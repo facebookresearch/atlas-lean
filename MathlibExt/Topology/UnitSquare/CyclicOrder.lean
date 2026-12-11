@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Topology.UnitInterval
+public import MathlibExt.GroupTheory.BoundaryFixingHomeomorphismsOrderableKourovka17Problem20
 public import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Order.ProjIcc
@@ -31,7 +31,9 @@ open scoped unitInterval
 
 namespace UnitSquare
 
-private abbrev Sq := I × I
+open MathlibExt.GroupTheory.BoundaryFixingHomeomorphismsOrderableKourovka17Problem20Wanted
+  (Square squareBoundary)
+
 private abbrev J := Icc (0 : ℝ) 4
 
 private instance : BoundedOrder J where
@@ -39,11 +41,6 @@ private instance : BoundedOrder J where
   top := ⟨4, by norm_num⟩
   bot_le x := x.2.1
   le_top x := x.2.2
-
-/-- The boundary of the closed unit square consists of points with a coordinate equal to zero
-or one.
-Sources: elementary Cartesian description of the square boundary. -/
-def boundary : Set (I × I) := {p | p.1 = 0 ∨ p.2 = 0 ∨ p.1 = 1 ∨ p.2 = 1}
 
 /-- The counterclockwise unit-speed boundary walk starts at the upper left corner. At arclength
 `t` its coordinates on successive unit intervals of `[0,4]` are `(0,1-t)`, `(t-1,0)`, `(1, t-2)`,
@@ -96,8 +93,8 @@ private lemma endpoints : perimeter (0 : ℝ) = perimeter 4 := by
 
 private lemma perimeter_fiber {t u : J} (h : perimeter t = perimeter u) :
     t = u ∨ (t = ⊥ ∧ u = ⊤) ∨ (t = ⊤ ∧ u = ⊥) := by
-  have ex := congrArg (fun p : Sq => (p.1 : ℝ)) h
-  have ey := congrArg (fun p : Sq => (p.2 : ℝ)) h
+  have ex := congrArg (fun p : Square => (p.1 : ℝ)) h
+  have ey := congrArg (fun p : Square => (p.2 : ℝ)) h
   change ((perimeter t).1 : ℝ) = (perimeter u).1 at ex
   change ((perimeter t).2 : ℝ) = (perimeter u).2 at ey
   suffices (t : ℝ) = u ∨ ((t : ℝ) = 0 ∧ (u : ℝ) = 4) ∨ ((t : ℝ) = 4 ∧ (u : ℝ) = 0) by
@@ -108,7 +105,8 @@ private lemma perimeter_fiber {t u : J} (h : perimeter t = perimeter u) :
   rcases sectors t with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
     rcases sectors u with ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩ <;> grind
 
-private lemma perimeter_covers {p : Sq} (hp : p ∈ boundary) : ∃ t : J, perimeter t = p := by
+private lemma perimeter_covers {p : Square} (hp : p ∈ squareBoundary) :
+    ∃ t : J, perimeter t = p := by
   have hxy {t : ℝ} (hx : ((perimeter t).1 : ℝ) = p.1) (hy : ((perimeter t).2 : ℝ) = p.2) :
       perimeter t = p := Prod.ext (Subtype.ext hx) (Subtype.ext hy)
   obtain ⟨hx, hx'⟩ := p.1.property
@@ -117,22 +115,22 @@ private lemma perimeter_covers {p : Sq} (hp : p ∈ boundary) : ∃ t : J, perim
   · refine ⟨⟨1 - (p.2 : ℝ), by constructor <;> linarith⟩, ?_⟩
     obtain ⟨h₁, h₂⟩ := left_side (t := 1 - (p.2 : ℝ)) (by linarith) (by linarith)
     exact hxy (by simpa [h] using h₁) (by linarith)
-  · refine ⟨⟨1 + (p.1 : ℝ), by constructor <;> linarith⟩, ?_⟩
-    obtain ⟨h₁, h₂⟩ := bottom_side (t := 1 + (p.1 : ℝ)) (by linarith) (by linarith)
-    exact hxy (by linarith) (by simpa [h] using h₂)
   · refine ⟨⟨2 + (p.2 : ℝ), by constructor <;> linarith⟩, ?_⟩
     obtain ⟨h₁, h₂⟩ := right_side (t := 2 + (p.2 : ℝ)) (by linarith) (by linarith)
     exact hxy (by simpa [h] using h₁) (by linarith)
+  · refine ⟨⟨1 + (p.1 : ℝ), by constructor <;> linarith⟩, ?_⟩
+    obtain ⟨h₁, h₂⟩ := bottom_side (t := 1 + (p.1 : ℝ)) (by linarith) (by linarith)
+    exact hxy (by linarith) (by simpa [h] using h₂)
   · refine ⟨⟨4 - (p.1 : ℝ), by constructor <;> linarith⟩, ?_⟩
     obtain ⟨h₁, h₂⟩ := top_side (t := 4 - (p.1 : ℝ)) (by linarith) (by linarith)
     exact hxy (by linarith) (by simpa [h] using h₂)
 
-private noncomputable def radius (p : Sq) : ℝ := max |2 * (p.1 : ℝ) - 1| |2 * (p.2 : ℝ) - 1|
+private noncomputable def radius (p : Square) : ℝ := max |2 * (p.1 : ℝ) - 1| |2 * (p.2 : ℝ) - 1|
 
 private lemma abs_coord (x : I) : |2 * (x : ℝ) - 1| ≤ 1 := by
   rw [abs_le]; constructor <;> linarith [x.2.1, x.2.2]
 
-private lemma radius_one_iff (p : Sq) : radius p = 1 ↔ p ∈ boundary := by
+private lemma radius_one_iff (p : Square) : radius p = 1 ↔ p ∈ squareBoundary := by
   have coord (x : I) : |2 * (x : ℝ) - 1| = 1 ↔ x = 0 ∨ x = 1 := by
     constructor
     · intro h; rw [abs_eq (by norm_num : (0 : ℝ) ≤ 1)] at h
@@ -143,7 +141,7 @@ private lemma radius_one_iff (p : Sq) : radius p = 1 ↔ p ∈ boundary := by
   change max _ _ = 1 ↔ _
   have h₁ := abs_coord p.1
   have h₂ := abs_coord p.2
-  change _ ↔ p.1 = 0 ∨ p.2 = 0 ∨ p.1 = 1 ∨ p.2 = 1
+  change _ ↔ p.1 = 0 ∨ p.1 = 1 ∨ p.2 = 0 ∨ p.2 = 1
   grind
 
 private noncomputable def blend (k x : I) : I :=
@@ -151,16 +149,16 @@ private noncomputable def blend (k x : I) : I :=
     constructor <;> nlinarith [k.2.1, k.2.2, mul_nonneg k.2.1 x.2.1,
       mul_nonneg k.2.1 (sub_nonneg.mpr x.2.2)]⟩
 
-private noncomputable def ray (k : I) (p : Sq) : Sq := (blend k p.1, blend k p.2)
+private noncomputable def ray (k : I) (p : Square) : Square := (blend k p.1, blend k p.2)
 
-private lemma ray_radius (k : I) (p : Sq) : radius (ray k p) = k * radius p := by
+private lemma ray_radius (k : I) (p : Square) : radius (ray k p) = k * radius p := by
   have hc (x : I) : 2 * (blend k x : ℝ) - 1 = k * (2 * (x : ℝ) - 1) := by dsimp [blend]; ring
   simp only [radius, ray, hc, abs_mul, abs_of_nonneg k.2.1, mul_max_of_nonneg _ _ k.2.1]
 
-private lemma ray_one (p : Sq) : ray 1 p = p := by
+private lemma ray_one (p : Square) : ray 1 p = p := by
   apply Prod.ext <;> apply Subtype.ext <;> simp [ray, blend]
 
-private lemma ray_zero (p q : Sq) : ray 0 p = ray 0 q := by
+private lemma ray_zero (p q : Square) : ray 0 p = ray 0 q := by
   apply Prod.ext <;> apply Subtype.ext <;> simp [ray, blend]
 
 private noncomputable def cone (x : I × J) := ray x.1 (perimeter x.2)
@@ -169,8 +167,8 @@ private lemma cone_radius (x : I × J) : radius (cone x) = x.1 := by
   rw [cone, ray_radius, (radius_one_iff _).2, mul_one]
   rcases sectors x.2 with ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩ | ⟨-, h⟩
   · exact Or.inl (Subtype.ext h)
-  · exact Or.inr (.inl (Subtype.ext h))
   · exact Or.inr (.inr (.inl (Subtype.ext h)))
+  · exact Or.inr (.inl (Subtype.ext h))
   · exact Or.inr (.inr (.inr (Subtype.ext h)))
 
 private lemma cone_onto : Surjective cone := by
@@ -191,7 +189,7 @@ private lemma cone_onto : Surjective cone := by
       constructor <;> linarith⟩
   have restore (i : I) (hi) : blend k (lift i hi) = i := by
     apply Subtype.ext; dsimp [blend, lift]; field_simp; ring
-  let q : Sq := (lift p.1 (le_max_left ..), lift p.2 (le_max_right ..))
+  let q : Square := (lift p.1 (le_max_left ..), lift p.2 (le_max_right ..))
   have eq : ray k q = p := Prod.ext (restore p.1 (le_max_left ..)) (restore p.2 (le_max_right ..))
   have hrad := ray_radius k q
   rw [eq] at hrad
@@ -225,18 +223,18 @@ private lemma respects_fiber (e : J ≃o J) {x y : I × J} (h : cone x = cone y)
   · rw [e.map_bot, e.map_top]; exact congrArg (ray k) endpoints
   · rw [e.map_top, e.map_bot]; exact congrArg (ray k) endpoints.symm
 
-private lemma radial_extension (e : J ≃o J) : ∃ g : Sq ≃ₜ Sq,
+private lemma radial_extension (e : J ≃o J) : ∃ g : Square ≃ₜ Square,
     (∀ x : I × J, g (cone x) = cone (liftParam e x)) ∧ ∀ z, radius (g z) = radius z := by
   have hc : Continuous cone := by unfold cone ray blend perimeter; fun_prop
   have hq := Topology.IsQuotientMap.of_surjective_continuous cone_onto hc
-  let f (g : J ≃o J) (z : Sq) := cone (liftParam g (cone_onto z).choose)
+  let f (g : J ≃o J) (z : Square) := cone (liftParam g (cone_onto z).choose)
   have eval (g : J ≃o J) (x : I × J) : f g (cone x) = cone (liftParam g x) :=
     respects_fiber g (cone_onto (cone x)).choose_spec
-  have inv (g : J ≃o J) (z : Sq) : f g.symm (f g z) = z := by
+  have inv (g : J ≃o J) (z : Square) : f g.symm (f g z) = z := by
     obtain ⟨x, rfl⟩ := cone_onto z
     rw [eval g x, eval g.symm (liftParam g x)]
     simp [liftParam]
-  let E : Sq ≃ Sq := ⟨f e, f e.symm, inv e, inv e.symm⟩
+  let E : Square ≃ Square := ⟨f e, f e.symm, inv e, inv e.symm⟩
   have cont : Continuous (f e) := by
     apply hq.continuous_iff.mpr
     have he : Continuous (liftParam e) := continuous_fst.prodMk (e.continuous.comp continuous_snd)
@@ -302,8 +300,8 @@ private lemma spread {s t u v : ℝ} (hs : 0 ≤ s) (hst : s < t) (htu : t < u) 
   rcases key v 4 x hv with ⟨l₄, -⟩
   dsimp only [F, mem_Icc]; grind
 
-private abbrev Normalizes (a b c d : Sq) := ∃ g : Sq ≃ₜ Sq,
-  (∀ z, g z ∈ boundary ↔ z ∈ boundary) ∧
+private abbrev Normalizes (a b c d : Square) := ∃ g : Square ≃ₜ Square,
+  (∀ z, g z ∈ squareBoundary ↔ z ∈ squareBoundary) ∧
     (g a).1 = 0 ∧ (g b).2 = 0 ∧ (g c).1 = 1 ∧ (g d).2 = 1
 
 private lemma normalize_sorted {s t u v : ℝ} (hs : 0 ≤ s) (hst : s < t) (htu : t < u)
@@ -328,14 +326,14 @@ private lemma normalize_sorted {s t u v : ℝ} (hs : 0 ≤ s) (hst : s < t) (htu
   exact ⟨Subtype.ext (left_side s₀ s₁).1, Subtype.ext (bottom_side t₀ t₁).2,
     Subtype.ext (right_side u₀ u₁).1, Subtype.ext (top_side v₀ v₁).2⟩
 
-private lemma rotate {a b c d : Sq} (h : Normalizes a b c d) : Normalizes b c d a := by
+private lemma rotate {a b c d : Square} (h : Normalizes a b c d) : Normalizes b c d a := by
   obtain ⟨g, hg, ha, hb, hc, hd⟩ := h
   let rot := (Homeomorph.prodComm I I).trans ((Homeomorph.refl I).prodCongr
     unitInterval.symmHomeomorph)
-  have f (z : Sq) : rot z = (z.2, unitInterval.symm z.1) := rfl
+  have f (z : Square) : rot z = (z.2, unitInterval.symm z.1) := rfl
   refine ⟨g.trans rot, fun z => ?_, ?_⟩
-  · change rot (g z) ∈ boundary ↔ _
-    rw [← hg z, f]; simp only [boundary, mem_ofPred_eq, unitInterval.symm_eq_zero,
+  · change rot (g z) ∈ squareBoundary ↔ _
+    rw [← hg z, f]; simp only [squareBoundary, mem_ofPred_eq, unitInterval.symm_eq_zero,
       unitInterval.symm_eq_one]; tauto
   · change (rot (g b)).1 = 0 ∧ (rot (g c)).2 = 0 ∧ (rot (g d)).1 = 1 ∧ (rot (g a)).2 = 1
     simp [f, ha, hb, hc, hd]
@@ -346,7 +344,7 @@ both directions. The four original points can lie on any combination of sides.
 Sources: elementary piecewise-linear boundary reparametrization and radial extension, derived here
 for the cyclic-order hypothesis in Gorbounov and Kazakov, Theorem 3.9. -/
 theorem BoundaryCyclic.exists_homeomorph_sides {a b c d : I × I} (h : BoundaryCyclic a b c d) :
-    ∃ g : (I × I) ≃ₜ (I × I), (∀ z, g z ∈ boundary ↔ z ∈ boundary) ∧
+    ∃ g : (I × I) ≃ₜ (I × I), (∀ z, g z ∈ squareBoundary ↔ z ∈ squareBoundary) ∧
       (g a).1 = 0 ∧ (g b).2 = 0 ∧ (g c).1 = 1 ∧ (g d).2 = 1 := by
   obtain ⟨s, t, u, v, hs, hst, htu, huv, hv, h⟩ := h
   have ok := normalize_sorted hs hst htu huv hv
