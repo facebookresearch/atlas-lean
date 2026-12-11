@@ -26,7 +26,7 @@ loses only an absolute factor. Finite averaging is expressed by rounding one edg
 
 The proposition `squareFreeSubgraphTwoThirds` states Erdős Problem 1008. Source: T. F. Bloom,
 Erdős Problems, Problem #1008, https://www.erdosproblems.com/1008. UnsolvedMath record
-UM-30007122 (`EP-1008`), dataset ulamai/UnsolvedMath v1.8.0. Compared with the
+UM-30007122 (`EP-1008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. Compared with the
 formal-conjectures statement `ErdosProblems/1008.lean` (equivalent; no code imported).
 -/
 

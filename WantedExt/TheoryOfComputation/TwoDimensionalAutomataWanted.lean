@@ -59,7 +59,8 @@ letter at `(row - 1, col - 1)`; every other cell reads `none`, the border symbol
 def Picture.read {alphabetSize height width : ℕ}
     (p : Picture alphabetSize height width) (row col : ℕ) : Option ℕ :=
   if h : 0 < row ∧ row ≤ height ∧ 0 < col ∧ col ≤ width then
-    some (p ⟨row - 1, by omega⟩ ⟨col - 1, by omega⟩).val
+    some (p ⟨row - 1, Nat.lt_of_lt_of_le (Nat.sub_lt h.1 Nat.one_pos) h.2.1⟩
+      ⟨col - 1, Nat.lt_of_lt_of_le (Nat.sub_lt h.2.2.1 Nat.one_pos) h.2.2.2⟩).val
   else none
 
 /-- A configuration consists of a state and the row and column of the head. -/

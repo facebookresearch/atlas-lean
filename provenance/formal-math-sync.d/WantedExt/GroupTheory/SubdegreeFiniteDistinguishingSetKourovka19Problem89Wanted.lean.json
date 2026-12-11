@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SubdegreeFiniteDistinguishingSetKourovka19Problem89Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44be6161f4dc8708b38431438d57a93a490d45e60f2a684eb5e84115a7c65227", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "46fa5c74979ffd2574939c0798a09410b5186e047c87bbe4c52da8e902cf8976"}
-  ]
-}

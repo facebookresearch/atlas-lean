@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FreeMetabelianSameDistributionKourovka19Problem94Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a7a93d3bc27d17e2b5777944d21e5e92b5677ce3ccc66d682e81eafcc2c402b5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9ea3e0045d72d59f863116f1e7da9e40cb5da6e5c96369b96610a532e79b1af0"}
-  ]
-}

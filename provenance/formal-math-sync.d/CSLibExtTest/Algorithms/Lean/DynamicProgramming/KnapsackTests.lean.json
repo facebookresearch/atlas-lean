@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExtTest/Algorithms/Lean/DynamicProgramming/KnapsackTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5984e4d606c1fb21174d65dff5ec33cb959c88c208434c64b44721adaecdace5", "rationale": "Check original knapsack values and the selected-event counts of 40 and 18 on the two worked inputs.", "upstream_sha256": "2481503dc830ad2f23017c19d08697cdc01dbad515a88ac6e3e45732f58fafea"}
-  ]
-}

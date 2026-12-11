@@ -13,7 +13,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.BigOperators.Option
 import Mathlib.Data.Fintype.Option
 
-public section
+@[expose] public section
 
 /-! # Priced Wardrop equilibrium with reservation utility
 
@@ -42,7 +42,7 @@ open Finset
 variable {ι : Type*}
 
 -- Each path consists of its own edge; `none` is the outside option.
-private noncomputable def routingWithOutside (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (R : ℝ) :
+noncomputable def routingWithOutside (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (R : ℝ) :
     RoutingInstance (Option ι) Unit (Option ι) where
   commodity _ := ()
   edges j := {j}
@@ -50,7 +50,8 @@ private noncomputable def routingWithOutside (ℓ : ι → ℝ → ℝ) (p : ι 
 
 variable [Fintype ι]
 
-private noncomputable def flowWithOutside (d : ℝ) (x : ι → ℝ) : Option ι → ℝ :=
+-- The link flows `x`, with the unused demand `d - ∑ i, x i` on the outside option.
+noncomputable def flowWithOutside (d : ℝ) (x : ι → ℝ) : Option ι → ℝ :=
   fun j => j.elim (d - ∑ i, x i) x
 
 /-- **Priced Wardrop equilibrium with reservation utility.** On a finite set of parallel links,
@@ -67,7 +68,8 @@ def IsPricedWardrop (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (d R : ℝ) (x :
     (routingWithOutside ℓ p R).IsFeasible (fun _ => d) (flowWithOutside d x) ∧
     (routingWithOutside ℓ p R).IsWardrop (flowWithOutside d x)
 
-private theorem feasible_withOutside_iff (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (d R : ℝ) (x : ι → ℝ) :
+-- The augmented flow is feasible exactly when the link flows are nonnegative and use at most `d`.
+theorem feasible_withOutside_iff (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (d R : ℝ) (x : ι → ℝ) :
     (routingWithOutside ℓ p R).IsFeasible (fun _ => d) (flowWithOutside d x) ↔
       (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ d := by
   constructor
@@ -83,12 +85,17 @@ private theorem feasible_withOutside_iff (ℓ : ι → ℝ → ℝ) (p : ι → 
       simp [routingWithOutside, flowWithOutside, univ_option]
 
 open scoped Classical in
+-- Each path of the augmented instance is its own edge, so an edge's flow is its path's flow.
+theorem edgeFlow_withOutside (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (R : ℝ) (f : Option ι → ℝ)
+    (j : Option ι) : (routingWithOutside ℓ p R).edgeFlow f j = f j := by
+  simp [RoutingInstance.edgeFlow, routingWithOutside, Finset.sum_filter]
+
+open scoped Classical in
 private theorem pathLatency_withOutside (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (R : ℝ)
     (f : Option ι → ℝ) (j : Option ι) :
     (routingWithOutside ℓ p R).pathLatency f j = j.elim R (fun i => ℓ i (f (some i)) + p i) := by
   classical
-  have hedge : (routingWithOutside ℓ p R).edgeFlow f j = f j := by
-    simp [RoutingInstance.edgeFlow, routingWithOutside, Finset.sum_filter]
+  have hedge : (routingWithOutside ℓ p R).edgeFlow f j = f j := edgeFlow_withOutside ℓ p R f j
   unfold RoutingInstance.pathLatency
   change ∑ e ∈ ({j} : Finset (Option ι)),
     (routingWithOutside ℓ p R).latency e ((routingWithOutside ℓ p R).edgeFlow f e) = _

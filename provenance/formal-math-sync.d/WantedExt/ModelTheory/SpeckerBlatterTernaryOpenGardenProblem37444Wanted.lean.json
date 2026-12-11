@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/SpeckerBlatterTernaryOpenGardenProblem37444Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d2e0917b78d781fd0ed629c90b0607725a2e94b6cb0de2710d9f20d085236035", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "555f7585836f24ab8a78860b06ef4cf3cf430b221a52dab70942125ff27ef2a4"}
-  ]
-}

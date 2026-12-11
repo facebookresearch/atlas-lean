@@ -32,14 +32,15 @@ open InformationTheory
 on `Fin k`. There are `L - k + 1` overlapping windows. -/
 def kmerWindow {a L k : ℕ} (hk : k ≤ L) (s : Fin L → Fin a)
     (i : Fin (L - k + 1)) : Fin k → Fin a :=
-  fun j => s ⟨i.val + j.val, by have hi := i.isLt; have hj := j.isLt; omega⟩
+  fun j => s ⟨i.val + j.val, Nat.lt_of_lt_of_le
+    (Nat.add_lt_add_of_le_of_lt (Nat.le_of_lt_succ i.isLt) j.isLt) (Nat.sub_add_cancel hk).le⟩
 
 /-- The empirical `k`-mer distribution of `s`: the image of the uniform law on
 window positions under `kmerWindow`, so the mass of `w` is the fraction of the
 `L - k + 1` windows equal to `w`. -/
 noncomputable def kmerPMF {a L k : ℕ} (hk : k ≤ L)
     (s : Fin L → Fin a) : PMF (Fin k → Fin a) := by
-  haveI : Nonempty (Fin (L - k + 1)) := ⟨⟨0, by omega⟩⟩
+  haveI : Nonempty (Fin (L - k + 1)) := ⟨⟨0, Nat.succ_pos _⟩⟩
   exact PMF.map (kmerWindow hk s) (PMF.uniformFintype (Fin (L - k + 1)))
 
 /-- The `k`-mer entropy `H_k(s)`: the Shannon entropy in bits of the empirical
@@ -52,7 +53,7 @@ noncomputable def kmerEntropy {a L k : ℕ} (hk : k ≤ L)
 alphabet of size `a`. The alphabet has at least two letters, so a sequence exists. -/
 noncomputable def maxKmerEntropy (a L k : ℕ) (hk : k ≤ L) (ha : 2 ≤ a) : ℝ := by
   classical
-  haveI : Nonempty (Fin L → Fin a) := ⟨fun _ => ⟨0, by omega⟩⟩
+  haveI : Nonempty (Fin L → Fin a) := ⟨fun _ => ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two ha⟩⟩
   exact (Finset.univ.image (fun s : Fin L → Fin a => kmerEntropy hk s)).max'
     (Finset.image_nonempty.mpr Finset.univ_nonempty)
 

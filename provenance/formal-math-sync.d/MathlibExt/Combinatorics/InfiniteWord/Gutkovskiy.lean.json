@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/InfiniteWord/Gutkovskiy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82e1168926160f717564f53b979e599b96eab9199a2d78139a653ea4b18e86af", "rationale": "Move the Gutkovskiy sequence definitions and proved lemmas from WantedExt/Combinatorics/Words/IrvineConjectureWanted.lean when proving the parity-sum formula, preserving their statements and docstrings. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/DensityZeroThinBasisErdosProblem333.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a4f6eec902825152f1d8ce2de795e4cc0c0009386b008209250cfddc488cfe16", "rationale": "Moved `densityZeroHasThinBasis` from WantedExt/NumberTheory/DensityZeroThinBasisErdosProblem333Wanted.lean when `densityZeroHasThinBasis_refuted` was proved, preserving their names, definitions and statements."}
-  ]
-}
