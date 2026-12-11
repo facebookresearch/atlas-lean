@@ -25,7 +25,7 @@ Suppressing the binary tree's root yields the required rank-decomposition.
 ## References
 
 * S. Oum, *Rank-width is less than or equal to branch-width*, J. Graph Theory 57 (2008)
-  239–244, source of the theorem and separator argument.
+  239–244, source of the theorem; the separator argument is proved here.
 * S. Oum, *Rank-width: algorithmic and structural results*, Discrete Appl. Math. 231 (2017)
   15–24, arXiv:1601.03800v2, Section 4.2.
 -/
