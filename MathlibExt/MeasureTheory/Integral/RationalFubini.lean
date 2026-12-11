@@ -33,9 +33,7 @@ local notation "λ₁" => (volume.restrict I)
 For real $x\ne0$ and $b\ge0$, the Lebesgue integral on $[0,b]$ of
 $y\mapsto (x^2-y^2)/(x^2+y^2)^2$ equals $b/(x^2+b^2)$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, Exercise 1(a),
-p. 135, https://measure.axler.net/; the section formula for a general upper endpoint is
-derived here by differentiating $y/(x^2+y^2)$. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem integral_Icc_rational_fubini_section {x b : ℝ} (hx : x ≠ 0) (hb : 0 ≤ b) :
     (∫ y in Icc 0 b, K x y) = b / (x ^ 2 + b ^ 2) := by
   have hpos (y : ℝ) : 0 < x ^ 2 + y ^ 2 := add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hx)
@@ -64,8 +62,7 @@ Let $K(x,y)=(x^2-y^2)/(x^2+y^2)^2$ on the closed unit square, assigning the valu
 $(0,0)$. With Lebesgue measure on each copy of $I=[0,1]$,
 $\int_I(\int_I K(x,y)\,dy)\,dx=\pi/4$ and $\int_I(\int_I K(x,y)\,dx)\,dy=-\pi/4$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, Exercise 1(a),
-p. 135, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem iterated_integrals_rational_fubini :
     (∫ x in I, ∫ y in I, K x y) = π / 4 ∧ (∫ y in I, ∫ x in I, K x y) = -(π / 4) := by
   have hleft : (∫ x in I, ∫ y in I, K x y) = π / 4 := calc
@@ -89,8 +86,7 @@ With $I=[0,1]$, give $I^2$ the product of the two restricted Lebesgue measures. 
 $K(x,y)=(x^2-y^2)/(x^2+y^2)^2$, taken to be zero at $(0,0)$, is not integrable for this
 product measure and is not nonnegative almost everywhere for it.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, Exercise 1(b),
-p. 135, https://measure.axler.net/; the failures of the two hypotheses are made explicit here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem rational_fubini_not_integrable_not_nonneg_ae :
     ¬Integrable (fun p : ℝ × ℝ ↦ K p.1 p.2) (λ₁.prod λ₁) ∧
       ¬(∀ᵐ p : ℝ × ℝ ∂λ₁.prod λ₁, 0 ≤ K p.1 p.2) := by
