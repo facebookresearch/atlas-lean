@@ -23,9 +23,12 @@ $\mathbb F_4$ has sixteen linear endomorphisms. The identity and squaring are bo
 bijections. Their normalized polynomials are respectively $X$ and $X^2$, so only the
 second attains the degree bound two.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.3 and §13.4, Exercise 13.13, p. 288 (endomorphism diagnostic). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.3, Proposition 13.3.2, pp. 281–282, and §13.4, Exercise 13.13,
+p. 288. The book discusses trace coordinates; here the field of four elements gives an
+endomorphism example with sixteen maps, where the identity and squaring are bijections of
+different normalized degrees. -/
 public theorem quadratic_field_endomorphisms :
     let F := ZMod 2
     let K := GaloisField 2 2
