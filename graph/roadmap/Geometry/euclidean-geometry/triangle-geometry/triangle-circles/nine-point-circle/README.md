@@ -8,6 +8,13 @@ space. If $O$, $G$ and $R$ are its circumcentre, centroid and circumradius, the 
 centre $O+\tfrac{n+1}{n}(G-O)$ and radius $R/n$. This includes $n=0$, with division by
 zero interpreted as zero.
 
+## Idea
+
+Picture one diameter at a time. In a simplex of positive dimension, one endpoint is the
+centroid of a face opposite a vertex; the other is the Euler point of that same vertex.
+
+Source: Mathlib, [the diameter pairing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/NinePointCircle.lean#L206 "Affine.Simplex.isDiameter_ninePointCircle").
+
 ## Statements
 
 - [The nine-point sphere of a simplex](sphere-of-a-simplex.md)
