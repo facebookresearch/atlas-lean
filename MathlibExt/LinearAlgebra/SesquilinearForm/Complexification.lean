@@ -46,7 +46,7 @@ $\mathbb C\otimes_{\mathbb R}V$ that restricts to the real inner product on $1\o
 satisfies $H(z,z)=\|z\|^2$ for the real tensor-product norm. In particular, the form is positive
 definite. The first argument is conjugate-linear and the second is linear.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6A, Exercise 30(a–b), p. 194](https://linear.axler.net/LADR4e.pdf#page=208), for the
 complexified inner product and its squared norm. Uniqueness in the tensor-product formulation
 is derived here. -/
