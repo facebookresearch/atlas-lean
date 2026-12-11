@@ -1482,4 +1482,119 @@ theorem exists_simulating_circuit {m k : ℕ} (M : Machine m k) :
   obtain ⟨hc,ht,hb⟩ := circuit_simulates M (by norm_num) (by norm_num) hη bound w
   exact ⟨hc, ht, hb, circuit_accepts_iff M (by norm_num) (by norm_num) hη bound w⟩
 
+/-- A clock-budget computation either finishes with an output and unused ticks or fails
+when its budget runs out. The clock accounts for synchronous neural updates, not Lean reduction.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+abbrev Timed (α : Type) := ℕ → Option (α × ℕ)
+
+/-- Read an already available wire or register: return its value and leave the budget unchanged.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def wire {α : Type} (a : α) : Timed α := fun n => some (a, n)
+
+/-- One synchronous tick computes `f x` and consumes one tick; it fails on zero budget.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def tick {α β : Type} (f : α → β) (x : α) : Timed β
+  | 0 => none
+  | n + 1 => some (f x, n)
+
+/-- Compose dependent clocked stages using only the unused ticks of the preceding stage.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def serial {α β : Type} (p : Timed α) (q : α → Timed β) : Timed β :=
+  fun n => (p n).bind fun x => q x.1 x.2
+
+/-- Run disjoint synchronous subcircuits on the same budget: both must finish, and the
+longer branch determines the remaining budget.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def parallel {α β : Type} (p : Timed α) (q : Timed β) : Timed (α × β) :=
+  fun n => do
+    let (x, i) ← p n
+    let (y, j) ← q n
+    return ((x, y), min i j)
+
+/-- Advance a synchronous update `f` exactly `t` times with one charged tick per advance.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def ticks {α : Type} (f : α → α) : ℕ → α → Timed α
+  | 0, x => wire x
+  | n + 1, x => serial (tick f x) (ticks f n)
+
+private def Runs {α : Type} (p : Timed α) (v : α) (t : ℕ) :=
+  ∀ n, p (t + n) = some (v, n)
+
+private theorem runs_wire {α : Type} (a : α) : Runs (wire a) a 0 := by simp [Runs, wire]
+
+private theorem runs_tick {α β : Type} (f : α → β) (x : α) : Runs (tick f x) (f x) 1 := by
+  intro n; rw [Nat.add_comm]; rfl
+
+private theorem runs_serial {α β : Type} {p : Timed α} {q : α → Timed β} {x y i j}
+    (hp : Runs p x i) (hq : Runs (q x) y j) : Runs (serial p q) y (i + j) := by
+  intro n; simp only [serial, Nat.add_assoc, hp, Option.bind_some]; exact hq n
+
+private theorem runs_parallel {α β : Type} {p : Timed α} {q : Timed β} {x y i j}
+    (hp : Runs p x i) (hq : Runs q y j) : Runs (parallel p q) (x, y) (max i j) := by
+  intro n
+  have ep : max i j + n = i + (max i j + n - i) := by omega
+  have eq : max i j + n = j + (max i j + n - j) := by omega
+  unfold parallel
+  simp only [show p (max i j + n) = _ from ep ▸ hp (max i j + n - i),
+    show q (max i j + n) = _ from eq ▸ hq (max i j + n - j), Option.bind_some, pure]
+  congr 2 <;> omega
+
+private theorem runs_ticks {α : Type} (f : α → α) (t : ℕ) (x : α) : Runs (ticks f t x) (f^[t] x) t := by
+  induction t generalizing x with
+  | zero => exact runs_wire x
+  | succ t ih =>
+    simpa only [ticks, Function.iterate_succ_apply, Nat.add_comm 1 t] using
+      runs_serial (runs_tick f x) (ih (f x))
+
+/-- Execute the state-chain triples with an actual charged tick for each pair of driving
+weights. A triple ends with a quieting `(-2,-2)` pulse. The remaining depth is the corrected
+chain suffix, not an unbounded counter value.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 9 and Algorithm 1, lines 27–31;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def timedChain (lo hi η : ℚ) (up : Bool) : ℕ → StateCells → Timed StateCells
+  | 0, s => wire s
+  | d+1, s => serial (tick (if up then stateTick lo hi η 2 (-2) else stateTick lo hi η (-2) 2) s)
+      fun a => serial (tick (if up then stateTick lo hi η (-2) 2 else stateTick lo hi η 2 (-2)) a)
+      fun b => serial (tick (stateTick lo hi η (-2) (-2)) b) (timedChain lo hi η up d)
+
+private theorem runs_chain (lo hi η : ℚ) (up : Bool) (d : ℕ) (s : StateCells) :
+    Runs (timedChain lo hi η up d s) (chainTicks lo hi η up d s) (3 * d) := by
+  induction d generalizing s with
+  | zero => exact runs_wire s
+  | succ d ih =>
+    rw [show 3 * (d + 1) = 1 + (1 + (1 + 3*d)) by omega]
+    cases up <;> apply runs_serial (runs_tick _ _) <;> apply runs_serial (runs_tick _ _) <;>
+      apply runs_serial (runs_tick _ _) <;> exact ih _
+
+/-- Start the probe on the selected input lane, then charge six parallel ticks for the
+transmission, state, detector and counter cells before reading which rows fired.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Figs. 8–13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def timedProbe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (a : Option Bool) :=
+  let s : ProbeFrame m k := ⟨some a, none, none, none, none, 0, ⟨0, 0, x.control⟩, x.counts,
+    fun _ => false, fun _ => false, fun _ => false⟩
+  serial (ticks (probeTick lo hi η) 6 s) fun t => wire (M.rows.filter t.out)
+
+private theorem runs_probe {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (x : Boundary k) (a : Option Bool) :
+    Runs (timedProbe M lo hi η x a) (clockedProbe M lo hi η x a) 6 :=
+  runs_serial (runs_ticks _ 6 _) (runs_wire _)
+
+/-- Charge the four input-module ticks of a regular read: assert the request, advance two
+steps to the readout lines, then advance to the settled next input state.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 6;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def timedRead (x : InputCells) : Timed (Option Bool × InputCells) :=
+  serial (tick (inputTick 0 0 0 1) x) fun a => serial (ticks (inputTick 0 0 0 0) 2 a) fun y =>
+  serial (tick (inputTick 0 0 0 0) y) fun z =>
+    wire (if y.c19 = 1 then some false else if y.c20 = 1 then some true else none, z)
+
+private theorem runs_read (x : InputCells) : Runs (timedRead x) (readPorts x) 4 :=
+  runs_serial (runs_tick _ _) (runs_serial (runs_ticks _ 2 _) (runs_serial (runs_tick _ _) (runs_wire _)))
+
 end STDPCounterMachine
