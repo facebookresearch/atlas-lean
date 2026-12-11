@@ -9,8 +9,8 @@ The normalized cosine-power kernels $K_n(x)=c_n(1+\cos x)^n$ form a positive app
 
 ## Expansion
 
-Attach the concentration estimate using the strict maximum of $1+\cos x$ at the zero class, as invoked after (7.8) on p. 152.
+Attach a proof of (7.5) for the normalized cosine powers; the proof is posed as an exercise in §7.8, Exercise 7.1(a), p. 182.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=5), World Scientific, §7.1, Theorem 7.3, p. 152, the assertion of (7.5) following (7.7)–(7.8); the exercise cited there is 7.1(a), p. 182.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §7.1, proof of Theorem 7.3, p. 152](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=5), World Scientific (2001). The text asserts concentration (7.5) after (7.7)–(7.8); its proof is posed as an exercise in [§7.8, Exercise 7.1(a), p. 182](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=35).
