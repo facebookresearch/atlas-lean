@@ -127,7 +127,9 @@ The nilpotent case $j=1$, in which the number of chains equals the nullity, is p
 exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), §8C,
 exercise 13, p. 325 (doi:10.1007/978-3-031-41026-0; author's version of 26 November 2026,
 https://linear.axler.net/LADR4e.pdf). The labelled-chain nullity sum over an arbitrary field
-and the absent-scalar case are proved here. -/
+and the absent-scalar case are proved here.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §4.3. -/
 theorem jordanBlockCounts_of_chainBasis [DecidableEq K]
     (T : Module.End K V) (d : ι → ℕ) (μ : ι → K) (b : Basis (Σ i, Fin (d i + 1)) K V)
     (h0 : ∀ i, T (b ⟨i, 0⟩) = μ i • b ⟨i, 0⟩)
