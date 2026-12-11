@@ -180,7 +180,7 @@ positive infinity from the left at `δ`, precluding a continuous extension acros
 Sources: Feller, Farcot & Mazza, PLoS ONE 10:e0118238 (2015), Supplement §S.3,
 https://doi.org/10.1371/journal.pone.0118238.s001. -/
 theorem quadratic_ring_blowup (n : ℕ) {α β lambda αp βp μ u v : ℝ}
-    (hα : 0 < α) (hβ : 0 < β) (hλ : 0 < lambda) (hr : 0 < αp / βp) (hμ : 0 < μ) (hv : 0 ≤ v)
+    (hα : 0 < α) (hβ : 0 < β) (hlam : 0 < lambda) (hr : 0 < αp / βp) (hμ : 0 < μ) (hv : 0 ≤ v)
     (hgap : 1 / ((α / β) ^ 2 * (lambda * (αp / βp) / μ)) < u - v) :
     let a := α / β
     let k := lambda * (αp / βp)
@@ -198,7 +198,7 @@ theorem quadratic_ring_blowup (n : ℕ) {α β lambda αp βp μ u v : ℝ}
   let g := fun t => (u - v) / d t
   let b := fun t => v * exp (-μ * t)
   have ha : 0 < a := div_pos hα hβ
-  have hk : 0 < k := mul_pos hλ hr
+  have hk : 0 < k := mul_pos hlam hr
   have hac : 0 < a ^ 2 * (k / μ) := by positivity
   have hq : 0 < u - v := lt_trans (one_div_pos.mpr hac) hgap
   have hm : 1 < m := by simpa only [m, mul_comm (u - v)] using (div_lt_iff₀ hac).1 hgap
