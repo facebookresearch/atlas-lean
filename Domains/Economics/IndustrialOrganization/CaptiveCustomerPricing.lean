@@ -62,7 +62,7 @@ the quote $1/(2-u)$, taking values between one half and one.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91, for the equilibrium CDF;
-the inverse-transform realization is proved here. -/
+the inverse-transform realization is introduced here. -/
 noncomputable def quote (u : unitInterval) : unitInterval :=
   ⟨1 / (2 - (u : ℝ)), by
     have hd : (1:ℝ) ≤ 2-u := by linarith [u.2.2]
