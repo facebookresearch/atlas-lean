@@ -18,4 +18,4 @@ Then the two norms generate the same topology on $X$ if and only if they are equ
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.22, §5.2, p. 101, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§5.2, Definition 5.21, (5.10), and Theorem 5.22, p. 101](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=12) (two-sided norm comparison and equality of the induced topologies); [§1.1, (1.2), p. 4](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=4) (metric of a norm); [§1.5, open ball and Definition 1.36, pp. 14–15](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=14) (metric openness).
