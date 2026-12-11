@@ -25,6 +25,13 @@ in $[0,\infty]$. The constants $C$ and $d_0$ depend on neither $\mathcal V$ nor 
 - [Shannon entropy as a p log p sum](../../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/shannon-entropy-mul-log-two.md)
 - [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [Unit Sphere](../unit-sphere.md)
+- [Sphere Law](../sphere-law.md)
+- [Standard Gaussian measure via its density](../../../distributions/continuous/multivariate-normal-distribution/gaussian-density/std-gaussian-density-measure.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Regular conditional distribution (measure-valued family)](../../../foundations/regular-conditional-distributions/regular-conditional-distribution.md)
 
 ## Proof depends on
 
