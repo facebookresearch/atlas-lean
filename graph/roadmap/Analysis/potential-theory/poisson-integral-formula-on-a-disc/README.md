@@ -1,5 +1,7 @@
 # Poisson integral formula on a disc
 
+- [Fourier separation on the unit disc](fourier-separation/README.md)
+
 ## The Poisson kernel on a circle
 
 - [Continuous On poisson Kernel](continuous-on-poisson-kernel.md)
