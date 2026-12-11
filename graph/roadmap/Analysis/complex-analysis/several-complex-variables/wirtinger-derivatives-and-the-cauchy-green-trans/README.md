@@ -8,6 +8,7 @@
 - [Bar Deriv Along smul right](bar-deriv-along-smul-right.md)
 - [Bar Deriv Along eq](bar-deriv-along-eq.md)
 - [Bar Deriv Along eq zero of differentiable At](bar-deriv-along-eq-zero-of-differentiabl.md)
+- [The real Jacobian determinant of a holomorphic map is the squared modulus of its complex determinant](real-jacobian-as-the-squared-modulus-of-the-complex-jacobian.md)
 - [Bar Deriv Along comp clm](bar-deriv-along-comp-clm.md)
 - [Bar Deriv Along zero one](bar-deriv-along-zero-one.md)
 - [Bar Deriv Along](bar-deriv-along-2.md)
