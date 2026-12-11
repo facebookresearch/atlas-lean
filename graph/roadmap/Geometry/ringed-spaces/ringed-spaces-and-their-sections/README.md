@@ -4,7 +4,7 @@ A ringed space is a topological space $X$ with a sheaf $\mathcal O_X$ of commuta
 
 ## Idea
 
-A section is an element of a ring attached to an open set. Its germ records what survives on shrinking neighbourhoods of a point. Invertibility can be tested using these germs.
+A section is an element of a ring attached to an open set. Its germ records what survives on shrinking neighbourhoods of a point. With the points and section rings taken in the same universe, invertibility can be tested using these germs.
 
 ## Statements
 
