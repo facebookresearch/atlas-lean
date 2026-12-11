@@ -13,7 +13,7 @@ $$
 \sum_{i=1}^{N}\varphi_i=1,\qquad \varphi_j=0\quad(j>N).
 $$
 
-Local finiteness thus holds for the closed supports on $U$, not merely for the values at each point. The input bumps need not be locally finite: at a rational center in $U$, infinitely many admissible rational radii give bumps equal to one at that center.
+Local finiteness thus holds for the closed supports on $U$, not merely for the values at each point.
 
 ## Depends on
 
@@ -32,13 +32,14 @@ Put $P_0=1$ and $P_k=\prod_{j=1}^k(1-g_j)$. Then $\varphi_k=P_{k-1}-P_k$ and $\s
 
 ## Proof depends on
 
-- [Standard Friedrichs mollifier on Euclidean space](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): the kernel has mass one, is smooth, and vanishes outside its open ball of nonzero values.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on the fixed integration ball each difference quotient of a kernel derivative is bounded by the supremum of the next derivative, so differentiation passes under the integral.
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md): pass from the open half-ball cover to finitely many indices near the given compact set.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the convolution with a ball indicator, integrate over the fixed three-quarter ball. Difference quotients of each derivative of the translated kernel are bounded there by the supremum of the next derivative. The ball has finite measure, so differentiation passes under the integral at every order.
+- [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): finitely many open half-balls cover the compact set. Take the largest of their indices; on their union the corresponding initial product is zero and all later terms vanish on an open neighborhood. For an empty compact set the assertion is vacuous.
 
 ## Sources
 
 - Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§3.7, Theorem 3.29, rational-ball refinement, p. 82](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=85); [cutoffs and ordered products, p. 83](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=86); [finite-prefix argument near a compact set, p. 84](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=87).
+- For the smoothing step invoked in the proof, see Kinnunen, [Theorem 3.21, p. 73](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=76). The rational-center refinement uses [density of rational scalars](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Order/Archimedean.lean#L31-L35) coordinatewise, by [density of a product map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/NhdsWithin.lean#L438-L442).
+- Pinned Mathlib also gives [smoothness of convolution with a smooth compactly supported left factor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ContDiff/Convolution.lean#L427-L431). Its [ordered-product formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/PartitionOfUnity.lean#L575-L582) assumes a [bump covering with locally finite input supports](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/PartitionOfUnity.lean#L127-L137); it is a variant, not an implementation of this construction.
 
 ## Related topics
 
