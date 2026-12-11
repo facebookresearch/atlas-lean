@@ -12,6 +12,6 @@ coefficients to $S$, and $I^0=R$. No injectivity is required of $\varphi$.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 00H5](https://stacks.math.columbia.edu/tag/00H5), integrality of elements of the extended ideal; [versioned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L8421-L8429).
-- The Stacks Project Authors, [Tag 00H2](https://stacks.math.columbia.edu/tag/00H2), definition and the paragraph immediately following it; [versioned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L8347-L8362).
+- The Stacks Project Authors, [Tag 00H5](https://stacks.math.columbia.edu/tag/00H5), integrality of elements of the extended ideal; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 00H2](https://stacks.math.columbia.edu/tag/00H2), definition and the paragraph immediately following it; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
 - Pinned formal statement: [Polynomial.exists_monic_aeval_eq_zero_forall_mem_pow_of_mem_map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/Algebra/Ideal.lean#L71 "Polynomial.exists_monic_aeval_eq_zero_forall_mem_pow_of_mem_map").
