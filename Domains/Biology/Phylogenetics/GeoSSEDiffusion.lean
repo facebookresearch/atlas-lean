@@ -16,7 +16,9 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
@@ -443,12 +445,68 @@ theorem twoRegion_balanced_frequencies (r : Rates Bool) (x : LivingPopulation (R
   have hN : total x ≠ 0 := x.property.ne'
   have ht : total x = (x.val (endemic false) : ℝ) + x.val (endemic true) + x.val widespread :=
     sum_ranges _
-  simp only [frequency, div_eq_div_iff hN hD.ne', ht]
-  dsimp only [D]
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨(div_eq_div_iff hN hD.ne').2 ?_, (div_eq_div_iff hN hD.ne').2 ?_,
+    (div_eq_div_iff hN hD.ne').2 ?_⟩
+  all_goals rw [ht]; dsimp only [D]
   · linear_combination (u true + v true) * h false - v false * h true
   · linear_combination (u false + v false) * h true - v true * h false
   · linear_combination -u true * h false - u false * h true
+
+/-- For two regions with within-region rates 1, loss rates 1/10, and dispersal and split rates
+1/2, there is a positive frequency vector with zero leading-order frequency drift in all three
+states and strictly positive net count growth in each state. Thus balance is not necessary.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (7), (9), (44)–(46);
+positive-growth example derived here from the two-region fluxes. -/
+theorem symmetric_stationary_growth :
+    let r : Rates Bool := ⟨fun _ => 1, fun _ => 1 / 10, fun _ _ => 1 / 2, fun _ => 1 / 2⟩
+    ∃ x : LivingPopulation (Range Bool),
+      (∀ i, 0 < frequency x i) ∧
+      (∀ i, ∑ j, jacobian x i j * countDrift (channel r x.val) j = 0) ∧
+      ∀ i, signRate (channel r x.val) i (-1) < signRate (channel r x.val) i 1 := by
+  intro r
+  let g := Real.sqrt 761
+  have hg : 3 < g := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hsq : g ^ 2 = 761 := Real.sq_sqrt (by norm_num)
+  let a : ℝ≥0 := ⟨11 + g, by linarith⟩
+  let n : Range Bool → ℝ≥0 := fun i => if i = widespread then 20 else a
+  have ha (k : Bool) : n (endemic k) = a := by cases k <;> rfl
+  have hw : n widespread = 20 := if_pos rfl
+  have hpos (i : Range Bool) : 0 < (n i : ℝ) := by
+    by_cases h : i = widespread
+    · rw [h, hw]; norm_num
+    · simp only [n, if_neg h]; change 0 < 11 + g; linarith
+  let x : LivingPopulation (Range Bool) := ⟨n, by
+    rw [sum_ranges]; exact add_pos (add_pos (hpos _) (hpos _)) (hpos _)⟩
+  let λ₀ := (g - 3) / 20
+  have hλ : 0 < λ₀ := div_pos (sub_pos.mpr hg) (by norm_num)
+  have he (k : Bool) : countDrift (channel r n) (endemic k) = λ₀ * (n (endemic k) : ℝ) := by
+    rw [(twoRegion_countDrift r n).1, ha, hw]
+    norm_num [r, a, λ₀]
+    nlinarith only [hsq]
+  have hew : countDrift (channel r n) widespread = λ₀ * (n widespread : ℝ) := by
+    rw [(twoRegion_countDrift r n).2, ha, ha, hw]
+    norm_num [r, a, λ₀]
+    ring
+  have eig (i : Range Bool) : countDrift (channel r n) i = λ₀ * (n i : ℝ) := by
+    have casesRange : ∀ i : Range Bool, i = endemic false ∨ i = endemic true ∨ i = widespread := by
+      decide
+    rcases casesRange i with h | h | h <;> rw [h]
+    · exact he false
+    · exact he true
+    · exact hew
+  refine ⟨x, fun i => div_pos (hpos i) x.property, ?_, ?_⟩
+  · intro i
+    rw [jacobian_dot]
+    change (countDrift (channel r n) i - frequency x i * ∑ j, countDrift (channel r n) j) /
+      total x = 0
+    simp only [eig, ← Finset.mul_sum]
+    change (λ₀ * (n i : ℝ) - ((n i : ℝ) / total x) * (λ₀ * total x)) / total x = 0
+    field_simp [show total x ≠ 0 from x.property.ne']
+    <;> ring
+  · intro i
+    apply sub_pos.mp
+    rw [← (count_moments _ _).1]
+    exact (eig i).symm ▸ mul_pos hλ (hpos i)
 
 end TwoRegions
 
