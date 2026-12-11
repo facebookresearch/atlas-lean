@@ -52,6 +52,17 @@ namespace StatMech.FK.PeriodicPlanar
 
 /-! ## A. Fixing branches of three maxima -/
 
+/-- If `max (A0 n) (A1 n)` tends to one, then along some strictly monotone subsequence a fixed
+member of the pair tends to one: `A1` if the returned Boolean is `true`, `A0` if it is `false`. -/
+private lemma tendsto_max_one_fixedBranchBool_subsequence (A0 A1 : Nat -> Real)
+    (h : Tendsto (fun n => max (A0 n) (A1 n)) atTop (nhds 1)) :
+    exists psi : Nat -> Nat, StrictMono psi /\
+      exists b : Bool, Tendsto (fun n => if b then A1 (psi n) else A0 (psi n)) atTop (nhds 1) := by
+  rcases tendsto_max_one_fixedBranch_subsequence A0 A1 h with
+    ⟨psi, hpsi, _, hA0⟩ | ⟨psi, hpsi, _, hA1⟩
+  · exact ⟨psi, hpsi, false, by simpa using hA0⟩
+  · exact ⟨psi, hpsi, true, by simpa using hA1⟩
+
 /-- If `max (H0 n) (H1 n)`, `max (V0 n) (V1 n)` and `max (K0 n) (K1 n)` all tend to one, then along
 one strictly monotone subsequence a fixed member of each pair tends to one. See also
 `tendsto_two_max_one_fixedBranches_subsequence` (two pairs) and
@@ -69,84 +80,17 @@ lemma tendsto_three_max_one_fixedBranches_subsequence
           atTop (nhds 1) /\
         Tendsto (fun n => if kBranch then K1 (phi n) else K0 (phi n))
           atTop (nhds 1) := by
-  obtain hH0 | hH1 :=
-    tendsto_max_one_fixedBranch_subsequence H0 H1 hH
-  · obtain ⟨phiH, hphiH, _, hHfixed⟩ := hH0
-    have hVsub := hV.comp hphiH.tendsto_atTop
-    obtain hV0 | hV1 := tendsto_max_one_fixedBranch_subsequence
-      (fun n => V0 (phiH n)) (fun n => V1 (phiH n)) hVsub
-    · obtain ⟨phiV, hphiV, _, hVfixed⟩ := hV0
-      have hKsub := hK.comp (hphiH.comp hphiV).tendsto_atTop
-      obtain hK0 | hK1 := tendsto_max_one_fixedBranch_subsequence
-        (fun n => K0 (phiH (phiV n)))
-        (fun n => K1 (phiH (phiV n))) hKsub
-      · obtain ⟨phiK, hphiK, _, hKfixed⟩ := hK0
-        refine ⟨fun n => phiH (phiV (phiK n)),
-          hphiH.comp (hphiV.comp hphiK), false, false, false, ?_, ?_, ?_⟩
-        · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
-        · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
-        · simpa using hKfixed
-      · obtain ⟨phiK, hphiK, _, hKfixed⟩ := hK1
-        refine ⟨fun n => phiH (phiV (phiK n)),
-          hphiH.comp (hphiV.comp hphiK), false, false, true, ?_, ?_, ?_⟩
-        · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
-        · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
-        · simpa using hKfixed
-    · obtain ⟨phiV, hphiV, _, hVfixed⟩ := hV1
-      have hKsub := hK.comp (hphiH.comp hphiV).tendsto_atTop
-      obtain hK0 | hK1 := tendsto_max_one_fixedBranch_subsequence
-        (fun n => K0 (phiH (phiV n)))
-        (fun n => K1 (phiH (phiV n))) hKsub
-      · obtain ⟨phiK, hphiK, _, hKfixed⟩ := hK0
-        refine ⟨fun n => phiH (phiV (phiK n)),
-          hphiH.comp (hphiV.comp hphiK), false, true, false, ?_, ?_, ?_⟩
-        · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
-        · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
-        · simpa using hKfixed
-      · obtain ⟨phiK, hphiK, _, hKfixed⟩ := hK1
-        refine ⟨fun n => phiH (phiV (phiK n)),
-          hphiH.comp (hphiV.comp hphiK), false, true, true, ?_, ?_, ?_⟩
-        · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
-        · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
-        · simpa using hKfixed
-  · obtain ⟨phiH, hphiH, _, hHfixed⟩ := hH1
-    have hVsub := hV.comp hphiH.tendsto_atTop
-    obtain hV0 | hV1 := tendsto_max_one_fixedBranch_subsequence
-      (fun n => V0 (phiH n)) (fun n => V1 (phiH n)) hVsub
-    · obtain ⟨phiV, hphiV, _, hVfixed⟩ := hV0
-      have hKsub := hK.comp (hphiH.comp hphiV).tendsto_atTop
-      obtain hK0 | hK1 := tendsto_max_one_fixedBranch_subsequence
-        (fun n => K0 (phiH (phiV n)))
-        (fun n => K1 (phiH (phiV n))) hKsub
-      · obtain ⟨phiK, hphiK, _, hKfixed⟩ := hK0
-        refine ⟨fun n => phiH (phiV (phiK n)),
-          hphiH.comp (hphiV.comp hphiK), true, false, false, ?_, ?_, ?_⟩
-        · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
-        · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
-        · simpa using hKfixed
-      · obtain ⟨phiK, hphiK, _, hKfixed⟩ := hK1
-        refine ⟨fun n => phiH (phiV (phiK n)),
-          hphiH.comp (hphiV.comp hphiK), true, false, true, ?_, ?_, ?_⟩
-        · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
-        · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
-        · simpa using hKfixed
-    · obtain ⟨phiV, hphiV, _, hVfixed⟩ := hV1
-      have hKsub := hK.comp (hphiH.comp hphiV).tendsto_atTop
-      obtain hK0 | hK1 := tendsto_max_one_fixedBranch_subsequence
-        (fun n => K0 (phiH (phiV n)))
-        (fun n => K1 (phiH (phiV n))) hKsub
-      · obtain ⟨phiK, hphiK, _, hKfixed⟩ := hK0
-        refine ⟨fun n => phiH (phiV (phiK n)),
-          hphiH.comp (hphiV.comp hphiK), true, true, false, ?_, ?_, ?_⟩
-        · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
-        · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
-        · simpa using hKfixed
-      · obtain ⟨phiK, hphiK, _, hKfixed⟩ := hK1
-        refine ⟨fun n => phiH (phiV (phiK n)),
-          hphiH.comp (hphiV.comp hphiK), true, true, true, ?_, ?_, ?_⟩
-        · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
-        · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
-        · simpa using hKfixed
+  obtain ⟨phiH, hphiH, hBranch, hHfixed⟩ :=
+    tendsto_max_one_fixedBranchBool_subsequence H0 H1 hH
+  obtain ⟨phiV, hphiV, vBranch, hVfixed⟩ := tendsto_max_one_fixedBranchBool_subsequence
+    (fun n => V0 (phiH n)) (fun n => V1 (phiH n)) (hV.comp hphiH.tendsto_atTop)
+  obtain ⟨phiK, hphiK, kBranch, hKfixed⟩ := tendsto_max_one_fixedBranchBool_subsequence
+    (fun n => K0 (phiH (phiV n))) (fun n => K1 (phiH (phiV n)))
+    (hK.comp (hphiH.comp hphiV).tendsto_atTop)
+  refine ⟨fun n => phiH (phiV (phiK n)),
+    hphiH.comp (hphiV.comp hphiK), hBranch, vBranch, kBranch, ?_, ?_, hKfixed⟩
+  · simpa [Function.comp_def] using hHfixed.comp (hphiV.comp hphiK).tendsto_atTop
+  · simpa [Function.comp_def] using hVfixed.comp hphiK.tendsto_atTop
 
 /-- For endpoint limit data with one primal and two rotated dual crossing limits, one subsequence
 fixes which crossing (horizontal or vertical) carries each limit. -/

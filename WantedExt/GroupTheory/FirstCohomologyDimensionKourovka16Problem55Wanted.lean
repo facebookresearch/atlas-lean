@@ -58,10 +58,13 @@ def firstCohomologyDimAtMostTwo : Prop :=
     IsAbsolutelyIrreducible ρ → Module.finrank k (groupCohomology.H1 (Rep.of ρ)) ≤ 2
 
 /--
-**Mazurov's question on first cohomology (Kourovka 16.55) has a negative answer.** There exist a
-field $k$, a finite group $G$ and a faithful absolutely irreducible representation of $G$ on a
-finite-dimensional $k$-vector space $V$ such that the first cohomology group $H^1(G, V)$ has
-dimension greater than $2$ over $k$.
+**Negation of Kourovka Problem 16.55, as a statement to prove.**
+The statement that it is not the case that for every field $k$, every finite group $G$ and every
+faithful absolutely irreducible representation of $G$ on a finite-dimensional $k$-vector space $V$,
+the first cohomology group $H^1(G, V)$ has dimension at most $2$ over $k$.
+
+As of 7 December 2026, `firstCohomologyDimAtMostTwo_refuted` is proved in L. L. Scott, Some new
+examples in 1-cohomology, J. Algebra 260 (2003), 416–425, Corollary 5 (p. 421); not proved here.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved
 Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of

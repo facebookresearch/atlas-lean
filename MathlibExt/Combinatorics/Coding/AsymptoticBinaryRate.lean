@@ -9,11 +9,11 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`ComparatorChallenges/B_BinaryCodes.lean` (OpenAI, `openai/ten-proofs` at `94bc0feb`):
+`ComparatorChallenges/B_BinaryCodes.lean` (OpenAI, `openai/ten-proofs` at
+`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
 The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0
-(https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/LICENSE).
-Authors: OpenAI (no individual authors are named in the source).
+(https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
 Adapted portions: the formulas in `codeNumber`, `binaryRate`, `classicalRate`,
 `classicalRate_eq_logb`, and `asymptotic_binary_code_rate_and_classical_rate`.
 -/

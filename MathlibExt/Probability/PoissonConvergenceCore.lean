@@ -412,6 +412,29 @@ private theorem prod_univ_eq_prod_sdiff_mul {k : ℕ → ℕ} {n : ℕ} (q : Fin
   conv_lhs => rw [← Finset.sdiff_union_of_subset (Finset.subset_univ A)]
   rw [Finset.prod_union Finset.disjoint_sdiff.symm]
 
+/-- For nonnegative rows whose entries are eventually uniformly below every
+`ε > 0`: eventually, for every set `A` of indices, the product
+`∏_{i ∉ A} (1 - p_{n,i})` is at least `∏_i (1 - p_{n,i})` and at most
+`∏_i (1 - p_{n,i}) / (1 - rowMax p n) ^ |A|`. -/
+private theorem eventually_prod_sdiff_sandwich (hp : ∀ n i, 0 ≤ p n i)
+    (hMax : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ i : Fin (k n), p n i < ε) :
+    ∀ᶠ n in atTop, ∀ A : Finset (Fin (k n)),
+      (∏ i ∈ Finset.univ \ A, (1 - p n i))
+          ≤ (∏ i : Fin (k n), (1 - p n i)) / (1 - rowMax p n) ^ A.card ∧
+        (∏ i : Fin (k n), (1 - p n i)) ≤ ∏ i ∈ Finset.univ \ A, (1 - p n i) := by
+  filter_upwards [(tendsto_rowMax hp hMax).eventually_lt_const one_pos] with n hn A
+  have h1m : 0 < 1 - rowMax p n := sub_pos.mpr hn
+  have hle : ∀ i, 1 - rowMax p n ≤ 1 - p n i := fun i => sub_le_sub_left (le_rowMax n i) 1
+  have hComp_nonneg : 0 ≤ ∏ i ∈ Finset.univ \ A, (1 - p n i) :=
+    Finset.prod_nonneg (fun i _ => h1m.le.trans (hle i))
+  rw [prod_univ_eq_prod_sdiff_mul (p n) A, le_div_iff₀ (pow_pos h1m _)]
+  constructor
+  · apply mul_le_mul_of_nonneg_left _ hComp_nonneg
+    rw [← Finset.prod_const]
+    exact Finset.prod_le_prod₀ (fun _ _ => h1m.le) (fun i _ => hle i)
+  · apply mul_le_of_le_one_right hComp_nonneg
+    exact Finset.prod_le_one₀ (fun i _ => h1m.le.trans (hle i)) (fun i _ => by linarith [hp n i])
+
 /-- Lower sandwich bound, eventually: the Poisson-binomial mass is at least
 `(∏_i (1 - p_{n,i})) · e_j(p_n)`. -/
 private theorem probSum_ge (hp : ∀ n i, 0 ≤ p n i)
@@ -419,33 +442,14 @@ private theorem probSum_ge (hp : ∀ n i, 0 ≤ p n i)
     (j : ℕ) :
     ∀ᶠ n in atTop, (∏ i : Fin (k n), (1 - p n i)) * esymmSum (p n) j
       ≤ probSum (p n) j := by
-  have hSmall : ∀ᶠ n in atTop, rowMax p n < 1 / 2 :=
-    (tendsto_rowMax hp hMax).eventually_lt_const (by norm_num)
-  filter_upwards [hSmall] with n hn
+  filter_upwards [eventually_prod_sdiff_sandwich hp hMax] with n hSandwich
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
   intro A hA
-  have hA_nonneg : 0 ≤ ∏ i ∈ A, p n i := Finset.prod_nonneg (fun i _ => hp n i)
-  have hComp_nonneg : 0 ≤ ∏ i ∈ Finset.univ \ A, (1 - p n i) := by
-    apply Finset.prod_nonneg
-    intro i _
-    have hpi : p n i ≤ rowMax p n := le_rowMax n i
-    linarith [hp n i]
-  have hSub_le_one : (∏ i ∈ A, (1 - p n i)) ≤ 1 := by
-    apply Finset.prod_le_one₀ (fun i _ => by linarith [hp n i, le_rowMax (p := p) n i])
-    intro i _
-    linarith [hp n i]
-  have hProd_le : (∏ i : Fin (k n), (1 - p n i))
-      ≤ ∏ i ∈ Finset.univ \ A, (1 - p n i) := by
-    rw [prod_univ_eq_prod_sdiff_mul]
-    calc (∏ i ∈ Finset.univ \ A, (1 - p n i)) * (∏ i ∈ A, (1 - p n i))
-        ≤ (∏ i ∈ Finset.univ \ A, (1 - p n i)) * 1 :=
-          mul_le_mul_of_nonneg_left hSub_le_one hComp_nonneg
-      _ = ∏ i ∈ Finset.univ \ A, (1 - p n i) := mul_one _
   calc (∏ i : Fin (k n), (1 - p n i)) * (∏ i ∈ A, p n i)
       = (∏ i ∈ A, p n i) * (∏ i : Fin (k n), (1 - p n i)) := mul_comm _ _
     _ ≤ (∏ i ∈ A, p n i) * (∏ i ∈ Finset.univ \ A, (1 - p n i)) :=
-        mul_le_mul_of_nonneg_left hProd_le hA_nonneg
+        mul_le_mul_of_nonneg_left (hSandwich A).2 (Finset.prod_nonneg (fun i _ => hp n i))
 
 /-- Upper sandwich bound, eventually: the Poisson-binomial mass is at most
 `(∏_i (1 - p_{n,i})) · e_j(p_n) / (1 - rowMax p n) ^ j`. -/
@@ -454,35 +458,14 @@ private theorem probSum_le (hp : ∀ n i, 0 ≤ p n i)
     (j : ℕ) :
     ∀ᶠ n in atTop, probSum (p n) j
       ≤ (∏ i : Fin (k n), (1 - p n i)) * esymmSum (p n) j / (1 - rowMax p n) ^ j := by
-  have hSmall : ∀ᶠ n in atTop, rowMax p n < 1 / 2 :=
-    (tendsto_rowMax hp hMax).eventually_lt_const (by norm_num)
-  filter_upwards [hSmall] with n hn
-  have h1m : 0 < 1 - rowMax p n := by linarith [rowMax_nonneg hp n]
-  have h1m_pow : 0 < (1 - rowMax p n) ^ j := pow_pos h1m j
+  filter_upwards [eventually_prod_sdiff_sandwich hp hMax] with n hSandwich
   calc probSum (p n) j
       ≤ ∑ A ∈ Finset.univ.powersetCard j,
           (∏ i ∈ A, p n i) * ((∏ i : Fin (k n), (1 - p n i)) / (1 - rowMax p n) ^ j) := by
         apply Finset.sum_le_sum
         intro A hA
-        have hAcard : A.card = j := (Finset.mem_powersetCard.mp hA).2
-        have hComp_nonneg : 0 ≤ ∏ i ∈ Finset.univ \ A, (1 - p n i) := by
-          apply Finset.prod_nonneg
-          intro i _
-          have hpi : p n i ≤ rowMax p n := le_rowMax n i
-          linarith [hp n i]
-        have hw : (1 - rowMax p n) ^ j ≤ ∏ i ∈ A, (1 - p n i) := by
-          have hprod := Finset.prod_le_prod₀
-            (s := A) (f := fun _ => 1 - rowMax p n) (g := fun i => 1 - p n i)
-            (fun i _ => by linarith [rowMax_nonneg hp n])
-            (fun i _ => by linarith [le_rowMax (p := p) n i])
-          rwa [Finset.prod_const, hAcard] at hprod
-        have hComp_le : (∏ i ∈ Finset.univ \ A, (1 - p n i))
-            ≤ (∏ i : Fin (k n), (1 - p n i)) / (1 - rowMax p n) ^ j := by
-          rw [le_div_iff₀ h1m_pow]
-          calc (∏ i ∈ Finset.univ \ A, (1 - p n i)) * (1 - rowMax p n) ^ j
-              ≤ (∏ i ∈ Finset.univ \ A, (1 - p n i)) * (∏ i ∈ A, (1 - p n i)) :=
-                mul_le_mul_of_nonneg_left hw hComp_nonneg
-            _ = ∏ i : Fin (k n), (1 - p n i) := (prod_univ_eq_prod_sdiff_mul (p n) A).symm
+        have hComp_le := (hSandwich A).1
+        rw [(Finset.mem_powersetCard.mp hA).2] at hComp_le
         exact mul_le_mul_of_nonneg_left hComp_le
           (Finset.prod_nonneg (fun i _ => hp n i))
     _ = esymmSum (p n) j * ((∏ i : Fin (k n), (1 - p n i)) / (1 - rowMax p n) ^ j) := by
