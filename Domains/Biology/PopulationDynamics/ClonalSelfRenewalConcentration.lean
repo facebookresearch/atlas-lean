@@ -465,12 +465,13 @@ private theorem no_first_zero {Y : ℝ → ℝ} (hY : ContinuousOn Y (Ici 0)) (h
 /-- **Strong concentration from the two original differential equations.** Let `Ω` carry
 restricted Lebesgue measure, let `1/2 < A < 1`, and let the measurable self-renewal fraction
 `a` take values in `[0,A]` almost everywhere. Assume the set `{a=A} ∩ Ω` has positive
-Lebesgue measure and `p,d,K` are strictly positive. Let `u,v` have forward `L¹` derivatives
-`du,dv` satisfying the two compartment equations below almost everywhere in trait at each
-time. The initial dividing and mature densities are strictly positive almost everywhere.
-Then both trajectories converge in `L¹` to multiples of the initial dividing density on
-the plateau, normalized to the two positive equilibrium masses. Only the initial mature mass
-is needed to be positive; no positivity, boundedness or convergence of later masses is assumed.
+Lebesgue measure and `p,d,K` are strictly positive. With `Y(t) = ∫_Ω v(t,x) dx`, the forward
+`L¹` derivatives satisfy `du = (2a/(1+K Y) - 1) p u` and `dv = 2 (1 - a/(1+K Y)) p u - d v`
+almost everywhere in trait at each forward time, with right derivatives at zero. Both initial
+densities must be strictly positive almost everywhere; the proof uses the mature-density
+hypothesis `hv₀` only to deduce `Y(0) > 0`. No positivity, boundedness, or convergence of later
+masses is assumed. Both trajectories converge strongly in `L¹` to multiples of the initial
+dividing density on the plateau, normalized to the two positive equilibrium masses.
 Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eq. (3), Theorem 1(ii), Corollary 2;
 the domain-measure condition and mature-compartment profile are corrected here. -/
 theorem concentration_of_compartment_equations {Ω : Set ℝ} {a : ℝ → ℝ} {p d K A : ℝ}

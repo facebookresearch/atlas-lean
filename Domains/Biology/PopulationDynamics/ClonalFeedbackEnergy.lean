@@ -45,10 +45,11 @@ private theorem ent_deriv {x dx t : ℝ} {f : ℝ → ℝ} (hx : f t = x) (hp : 
   subst x
   exact (hf.sub_const 1).sub (hf.log hp.ne')
 
-/-- Suppose `p,d,b` are positive with `b ≤ 1`. Let `x,v,z` be positive on forward times,
-with `z` bounded below by a strictly positive constant. Suppose the relative loss rate `e`
-is nonpositive and bounded below, `z' = e z`, and `x,v` obey the two displayed rescaled
-feedback equations (right derivatives at zero). Then `x,v` are bounded above and `v → 1`.
+/-- Suppose `p,d,b > 0` with `b ≤ 1`. At every forward time assume `x,v > 0`, `z ≥ m > 0`,
+and `-B ≤ e ≤ 0`. The rescaled equations, with right derivatives at zero, are
+`z' = e z`, `x' = (p (1-v)/(1+v) + e) x`, and
+`v' = d (b (2v x/(1+v) - 1) - (v-1)) - (d b/p) e x`.
+Then `x` and `v` are bounded above on the forward half-line and `v → 1`.
 Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eqs. (20)–(25); the `log z`
 correction and non-strict dissipation argument for positive plateaus are derived here. -/
 theorem feedback_bounds_and_mature_limit {p d b m B : ℝ} (hp : 0 < p) (hd : 0 < d)
@@ -183,11 +184,10 @@ theorem feedback_bounds_and_mature_limit {p d b m B : ℝ} (hp : 0 < p) (hd : 0 
   have hs := (mul_lt_mul_iff_right₀ hC).mp ht
   constructor <;> nlinarith [sq_nonneg (v t - 1 - ε), sq_nonneg (v t - 1 + ε)]
 
-/-- Suppose `p,d,K > 0`, `1/2 < A < 1`, the dividing and mature masses `X,Y` are positive
-and nonnegative respectively, and the logarithmic selection correction `e` is nonpositive
-and bounded below. Suppose `z' = e z` with `z` bounded below by a positive number, `X` has
-the displayed feedback derivative, and `(X+Y)' = p X - d Y`, all on the forward half-line
-with right derivatives at zero. Both masses converge to the positive equilibrium values.
+/-- Suppose `p,d,K > 0` and `1/2 < A < 1`. At every forward time assume the dividing mass
+`X > 0`, the mature mass `Y ≥ 0`, `z ≥ m > 0`, and `-B ≤ e ≤ 0`. The feedback equations,
+with right derivatives at zero, are `z' = e z`, `X' = (p (2A/(1+K Y) - 1) + e) X`, and
+`(X+Y)' = p X - d Y`. Then `X → (d/p) R` and `Y → R`, where `R = (2A-1)/K`.
 Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eqs. (20)–(25) and Corollary 2;
 positive-plateau version via the corrected energy. -/
 theorem feedback_mass_limits {p d K A m B : ℝ} (hp : 0 < p) (hd : 0 < d) (hK : 0 < K)

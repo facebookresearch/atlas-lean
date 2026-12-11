@@ -64,8 +64,8 @@ private theorem coe_plateau (hw : Integrable w μ) (hg : Measurable g) :
 /-- A measurable real gap nonnegative almost everywhere and an integrable real weight yield
 strong `L¹(μ)` convergence of the exponential tilts to the initial weight on the zero-gap
 plateau, with no separation assumption on the remaining gaps.
-Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eqs. (13), (30); strong relative-weight
-limit derived here by dominated convergence. -/
+Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eq. (13) for the exponential
+representation. The strong relative-weight limit is derived here by dominated convergence. -/
 theorem tendsto_tilt (hw : Integrable w μ) (hg : Measurable g) (hn : ∀ᵐ x ∂μ, 0 ≤ g x) :
     Tendsto (tilt hw hg hn) atTop (𝓝 (plateau hw hg)) := by
   let s := {x | g x = 0}
@@ -105,9 +105,11 @@ theorem tendsto_tilt (hw : Integrable w μ) (hg : Measurable g) (hn : ∀ᵐ x �
   rw [hy]
   exact congrArg (fun z => dist z (s.indicator w x)) hx.symm
 
-/-- If `g` is measurable and nonnegative almost everywhere, `w` is integrable, and the
-integral of its zero-gap plateau density is nonzero, normalizing each exponential tilt by
-its own total mass gives strong `L¹(μ)` convergence to the normalized plateau density.
+/-- Suppose `g` is measurable and nonnegative almost everywhere and `w` is an integrable,
+possibly signed weight whose zero-gap plateau has nonzero total mass. The tilt mass tends to
+that nonzero mass, so it is nonzero for all sufficiently large times, though it may vanish
+earlier. From then on, dividing each tilt by its mass gives a normalized density that converges
+strongly in `L¹(μ)` to the plateau density divided by its mass.
 Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Theorem 1(ii); normalized
 relative-weight statement derived here. -/
 theorem tendsto_normalized_tilt (hw : Integrable w μ) (hg : Measurable g)
@@ -150,9 +152,12 @@ theorem plateau_mass_bounds (hw : Integrable w μ) (hg : Measurable g)
     · rw [indicator_of_notMem h]
       exact mul_nonneg hx.le (Real.exp_pos _).le
 
-/-- For an integrable a.e. nonnegative weight and a measurable gap taking values in `[0,1]`
-almost everywhere, the derivative of the Laplace-weighted mass at each nonnegative `s` is
-minus its gap-weighted mass. It lies between minus the mass and zero.
+/-- Suppose `w` is integrable and nonnegative almost everywhere and `g` is measurable with
+values in `[0,1]` almost everywhere. The untruncated mass `Z(r) = ∫ w exp(-g r) dμ` has a
+two-sided derivative at every `s ≥ 0`, including `s = 0`. Its derivative is
+`Z'(s) = -∫ g w exp(-g s) dμ`, with `-Z(s) ≤ Z'(s) ≤ 0`. In contrast, `tilt` uses
+`max r 0` in its exponent: at zero the same formula for its mass gives the right derivative,
+not in general a two-sided derivative.
 Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eqs. (13), (25);
 bounded-gap Laplace differentiation derived here. -/
 theorem hasDerivAt_tilt_mass (hw : Integrable w μ) (hg : Measurable g)
