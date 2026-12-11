@@ -13,6 +13,7 @@ public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.SimpleGraph.HypercubeHamiltonian
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Reticulation switchings and displayed cluster systems
@@ -36,6 +37,41 @@ counting incoming arcs with multiplicity.
 Sources: J. Döcker, S. Linz and C. Semple, *Hypercubes and Hamilton cycles of display sets of
 rooted phylogenetic networks*, arXiv:2211.06549, §2 (without parallel arcs there). -/
 abbrev Reticulation := {v : V // Nat.card {e : E // N.tgt e = v} = 2}
+
+/-- A finite rooted binary network (in the simple-digraph convention) has **level one** if it
+has no parallel arcs and any two underlying simple cycles sharing a vertex have the same edges.
+The test uses edge sets, not based walks, so reversing a traversal or changing its start does
+not create another cycle.
+
+Sources: J. Döcker, S. Linz and C. Semple, arXiv:2211.06549, §2, level-1 networks. -/
+def IsLevelOne : Prop :=
+  Function.Injective (fun e => (N.src e, N.tgt e)) ∧
+    ∀ ⦃a b⦄ (p : N.toGraph.toSimpleGraph.Walk a a) (q : N.toGraph.toSimpleGraph.Walk b b),
+      p.IsCycle → q.IsCycle → (∃ v, v ∈ p.support ∧ v ∈ q.support) →
+      ∀ e, e ∈ p.edges ↔ e ∈ q.edges
+
+/-- A reticulation lies on a non-trivial cycle when an underlying simple cycle through the vertex
+has at least four edges (equivalently, four distinct vertices). In a level-1 network its cycle
+is unique up to its edge set. This predicate does not count triangles.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, just before Observation 5.2. -/
+def IsNontrivialReticulation (r : N.Reticulation) : Prop :=
+  ∃ a, ∃ p : N.toGraph.toSimpleGraph.Walk a a,
+    p.IsCycle ∧ (⟨r.1, trivial⟩ : N.toGraph.vertexSet) ∈ p.support ∧ 4 ≤ p.length
+
+/-- In a finite rooted binary level-1 network, an underlying edge incident with a vertex of a
+simple cycle but not belonging to that cycle is a bridge. The edge can therefore separate a
+pendant component even when that component contains further reticulations.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2, 5; derived here from cycle disjointness. -/
+theorem IsLevelOne.isBridge_of_incident_cycle {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne)
+    {a v w} (p : N.toGraph.toSimpleGraph.Walk a a) (hp : p.IsCycle) (hv : v ∈ p.support)
+    (hvw : N.toGraph.toSimpleGraph.Adj v w) (hoff : s(v, w) ∉ p.edges) :
+    N.toGraph.toSimpleGraph.IsBridge s(v, w) := by
+  apply (SimpleGraph.isBridge_iff_forall_cycle_notMem
+    (N.toGraph.toSimpleGraph.mem_edgeSet.mpr hvw)).mpr
+  intro b q hq he
+  exact hoff ((hN.2 p q hp hq ⟨v, hv, q.fst_mem_support_of_mem_edges he⟩ _).mpr he)
 
 /-- In a finite rooted binary network `N`, a switching chooses one of the two actual incoming
 arcs at each reticulation, independently. No choice is needed at any other vertex.
@@ -567,6 +603,132 @@ theorem isBinaryHierarchy_displayedClusters [Fintype X] [DecidableEq X] [Nonempt
     · apply Finset.coe_injective
       simpa using he.trans hu
 
+private abbrev vertex (v : V) : N.toGraph.vertexSet := ⟨v, trivial⟩
+
+private theorem undirected_adj {a b : V} (h : N.toDigraph.Adj a b) :
+    N.toGraph.toSimpleGraph.Adj (N.vertex a) (N.vertex b) := by
+  refine ⟨?_, ?_⟩
+  · exact fun he => N.isAcyclic a (.single (show N.toDigraph.Adj a a by
+      simpa only [← show a = b from congrArg Subtype.val he] using h))
+  · obtain ⟨e, he, he'⟩ := h
+    exact ⟨e, Or.inl ⟨he, he'⟩⟩
+
+/-- Let `u → v` be an arc of a finite rooted binary network whose underlying undirected edge is a
+bridge. The cluster below `v` is independent of every reticulation choice: a label belongs to it
+exactly when its leaf is reachable from `v` after the undirected bridge is deleted.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3 and proof of Lemma 5.5;
+the bridge formulation is derived here. -/
+theorem switchedCluster_eq_bridgeSide {u v : V} (huv : N.toDigraph.Adj u v)
+    (hb : N.toGraph.toSimpleGraph.IsBridge s(⟨u, trivial⟩, ⟨v, trivial⟩)) (s : N.Switching) :
+    N.switchedCluster s v = {x | (N.toGraph.toSimpleGraph.deleteEdges
+      {s(⟨u, trivial⟩, ⟨v, trivial⟩)}).Reachable ⟨v, trivial⟩ ⟨N.leaf x, trivial⟩} := by
+  let G := N.toGraph.toSimpleGraph
+  let e := s(N.vertex u, N.vertex v)
+  let side (w : V) := (G.deleteEdges {e}).Reachable (N.vertex v) (N.vertex w)
+  have hv : side v := .rfl
+  have hu : ¬ side u := fun h => (SimpleGraph.isBridge_iff.mp hb) h.symm
+  have cross {a b : V} (h : N.toDigraph.Adj a b) : a = u ∧ b = v ∨ (side a ↔ side b) := by
+    by_cases he : s(N.vertex a, N.vertex b) = e
+    · rcases (Sym2.eq.trans Sym2.rel_iff).mp he with h' | h'
+      · exact Or.inl ⟨congrArg Subtype.val h'.1, congrArg Subtype.val h'.2⟩
+      · have ha : a = v := congrArg Subtype.val h'.1
+        have hbb : b = u := congrArg Subtype.val h'.2
+        subst a b
+        exact (N.isAcyclic u ((Relation.TransGen.single huv).tail h)).elim
+    · have hedge : (G.deleteEdges {e}).Adj (N.vertex a) (N.vertex b) :=
+        SimpleGraph.deleteEdges_adj.mpr ⟨N.undirected_adj h, he⟩
+      exact Or.inr ⟨fun ha => ha.trans hedge.reachable, fun hbb => hbb.trans hedge.reachable.symm⟩
+  have closed {a b : V} (h : N.toDigraph.Adj a b) : side a → side b := by
+    rcases cross h with ⟨rfl, rfl⟩ | hh
+    · exact fun _ => hv
+    · exact hh.mp
+  have stays {a b : V} (p : Relation.ReflTransGen N.toDigraph.Adj a b) (ha : side a) : side b := by
+    induction p with
+    | refl => exact ha
+    | tail _ h ih => exact closed h ih
+  have hroot : ¬ side N.root := fun hr => hu (stays (N.reflTransGen_root u) hr)
+  have enter {b : V} (p : N.Reach s N.root b) : side b → N.Reach s v b := by
+    induction p with
+    | refl => exact fun hr => (hroot hr).elim
+    | @tail a b _ h ih =>
+      intro hbb
+      rcases cross (N.switched_le s h) with ⟨_, he⟩ | h'
+      · exact he ▸ .refl
+      · exact (ih (h'.mpr hbb)).tail h
+  ext x
+  exact ⟨fun hx => stays (Relation.ReflTransGen.mono (fun _ _ h => N.switched_le s h) _ _ hx) hv,
+    enter ((N.switchedDigraph_isRootedTree s).2.2.2 (N.leaf x))⟩
+
+/-- A finite rooted binary network is **tree-child** if every vertex other than a labelled leaf
+has a child of indegree one. Such a child is either a tree vertex or a leaf.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2, phylogenetic network classes. -/
+def IsTreeChild : Prop := ∀ v, v ∉ Set.range N.leaf →
+  ∃ w, N.toDigraph.Adj v w ∧ Nat.card {e // N.tgt e = w} = 1
+
+/-- In a finite rooted binary tree-child network, each vertex `v` has at least one labelled
+descendant which is still below `v` in *every* switching. Follow indegree-one children until
+a leaf is reached; none of the arcs so traversed can be switched off.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3; derived here from tree-childness. -/
+theorem IsTreeChild.exists_persistent_leaf {N : RootedBinaryNetwork X V E} (hN : N.IsTreeChild)
+    (v : V) : ∃ x, ∀ s, x ∈ N.switchedCluster s v := by
+  induction v using N.wellFounded_flip_adj.induction with
+  | h v ih =>
+    by_cases hv : v ∈ Set.range N.leaf
+    · obtain ⟨x, rfl⟩ := hv
+      exact ⟨x, fun _ => .refl⟩
+    obtain ⟨w, hw, hcard⟩ := hN v hv
+    obtain ⟨x, hx⟩ := ih w hw
+    obtain ⟨e, he, he'⟩ := hw
+    exact ⟨x, fun s => (hx s).head ⟨e, he, he', fun h => by omega⟩⟩
+
+private theorem ancestor_full {s : N.Switching} {a b : V} (h : N.Reach s a b) :
+    Relation.ReflTransGen N.toDigraph.Adj a b :=
+  Relation.ReflTransGen.mono (fun _ _ h => N.switched_le s h) _ _ h
+
+private theorem switched_incoming (s : N.Switching) (r : N.Reticulation) :
+    (N.switchedDigraph s).Adj (N.src (s r).1) r.1 :=
+  ⟨(s r).1, rfl, (s r).2, fun _ => rfl⟩
+
+private theorem disjoint_switching_of_incomparable {p q : V}
+    (hpq : ¬ Relation.ReflTransGen N.toDigraph.Adj p q)
+    (hqp : ¬ Relation.ReflTransGen N.toDigraph.Adj q p) (s : N.Switching) :
+    Disjoint (N.switchedCluster s p) (N.switchedCluster s q) := by
+  intro A hA hB x hx
+  exact (N.ancestors_comparable s (hA hx) (hB hx)).elim
+    (fun h => hpq (N.ancestor_full h)) (fun h => hqp (N.ancestor_full h))
+
+/-- Let two switchings of a finite rooted binary tree-child network choose incomparable parents
+of the same reticulation: neither chosen parent reaches the other in the original network.
+Their displayed trees have different cluster families, even if the switchings differ elsewhere.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2–3, maximum display sets of normal
+networks; the local criterion is derived here using three persistent descendant leaves. -/
+theorem displayedClusters_ne_of_incomparable_parents (hN : N.IsTreeChild) (s t : N.Switching)
+    (r : N.Reticulation)
+    (hpq : ¬ Relation.ReflTransGen N.toDigraph.Adj (N.src (s r).1) (N.src (t r).1))
+    (hqp : ¬ Relation.ReflTransGen N.toDigraph.Adj (N.src (t r).1) (N.src (s r).1)) :
+    N.displayedClusters s ≠ N.displayedClusters t := by
+  let p := N.src (s r).1
+  let q := N.src (t r).1
+  obtain ⟨x, hx⟩ := hN.exists_persistent_leaf p
+  obtain ⟨y, hy⟩ := hN.exists_persistent_leaf q
+  obtain ⟨z, hz⟩ := hN.exists_persistent_leaf r.1
+  have hsp : z ∈ N.switchedCluster s p := (hz s).head (N.switched_incoming s r)
+  have htq : z ∈ N.switchedCluster t q := (hz t).head (N.switched_incoming t r)
+  intro he
+  have hmem : N.switchedCluster t q ∈ N.displayedClusters s :=
+    he ▸ (show N.switchedCluster t q ∈ N.displayedClusters t from ⟨⟨z, htq⟩, q, rfl⟩)
+  obtain ⟨_, w, hw⟩ := hmem
+  rcases N.ancestors_comparable s hsp (show z ∈ N.switchedCluster s w from hw.symm ▸ htq) with
+    h | h
+  · have hsy : y ∈ N.switchedCluster s w := hw.symm ▸ hy t
+    exact Set.disjoint_left.mp (N.disjoint_switching_of_incomparable hpq hqp s) (h.trans hsy) (hy s)
+  · have hsx : x ∈ N.switchedCluster s w := h.trans (hx s)
+    exact Set.disjoint_left.mp (N.disjoint_switching_of_incomparable hpq hqp t) (hx t) (hw ▸ hsx)
+
 section RootedDistance
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
@@ -711,8 +873,7 @@ theorem isRSPRStep_restriction_dichotomy {ρ : Y} {T U : UnrootedBinaryTree Y} {
   by_cases hBA : B ⊆ A
   · exact Or.inl (restriction_mono hin (hBA.trans (Finset.subset_insert _ _)))
   rcases hc with hab | hab | hd
-  · obtain ⟨b, hb, hbA⟩ : ∃ b ∈ B, b ∉ A := by
-      simpa only [Finset.subset_iff, not_forall, Classical.not_imp] using hBA
+  · obtain ⟨b, hb, hbA⟩ := Set.not_subset.mp (show ¬ (B : Set Y) ⊆ A from hBA)
     refine Or.inr ⟨b, hb, restriction_mono hout ?_⟩
     intro x hx
     rcases Finset.mem_insert.mp hx with rfl | hx
@@ -748,7 +909,7 @@ theorem two_le_reachIn_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTree
     (hout : ∀ b ∈ B, ¬ RootedRestrictionsAgree ρ T U (insert b Bᶜ)) {k : ℕ}
     (h : RSPRReachIn ρ k T U) : 2 ≤ k := by
   by_contra! hk
-  interval_cases k
+  rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
   · obtain ⟨f, rfl, hi, _⟩ := h
     have he := clusterSet_eq_of_iso hi ρ
     apply hin
