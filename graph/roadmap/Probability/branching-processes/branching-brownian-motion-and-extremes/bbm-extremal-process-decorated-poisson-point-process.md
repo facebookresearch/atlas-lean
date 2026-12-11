@@ -25,15 +25,10 @@ $$
 
 ## Expansion
 
-Break this frontier theorem into components following Arguin–Bovier–Kistler (2013) and Aïdékon–Berestycki–Brunet–Shi (2013):
-
-1. Genealogy localization of extremal particles: any two particles within $O(1)$ of $m(t)$ at time $t$ split either within $[0, r]$ or within $[t - r, t]$ with probability tending to $1$ as $r \to \infty$.
-2. Convergence of the thinned process of cluster maxima (auxiliary extremal process $\tilde{\mathcal{E}}_t$) to the Cox/Poisson random measure with random intensity $C Z_{\infty} \sqrt{2}\,e^{-\sqrt{2}\,x}\,dx$ via Laplace functionals and generalized FKPP equations.
-3. Construction and well-definedness of the universal decoration law $\mathcal{D}$ as the $t \to \infty$ conditional law of $\sum_{u \in \mathcal{N}(t)} \delta_{X_u(t) - M_t}$ given $M_t \ge \sqrt{2}\,t$.
-4. Superposition assembly proving vague convergence $\mathcal{E}_t \Rightarrow \sum_i \sum_j \delta_{p_i + \Delta_{i,j}}$.
+Add pages, each with its source, for: genealogy localization of extremal branching Brownian motion particles; convergence of the thinned cluster-leader process to the Cox random measure with intensity $C Z_{\infty} \sqrt{2}\,e^{-\sqrt{2}\,x}\,dx$; construction of the universal decoration law $\mathcal{D}$; and vague superposition convergence of the full extremal process.
 
 ## Sources
 
 - L.-P. Arguin, A. Bovier, and N. Kistler, *The extremal process of branching Brownian motion*, Probab. Theory Relat. Fields 157 (2013), 535–574, Theorem 2.1, [Springer](https://doi.org/10.1007/s00440-012-0464-x).
-- E. Aïdékon, J. Berestycki, É. Brunet, and Z. Shi, *Branching Brownian motion seen from its tip*, Probab. Theory Relat. Fields 157 (2013), 405–451, Theorem 1.1, [Springer](https://doi.org/10.1007/s00440-012-0461-0).
+- E. Aïdékon, J. Berestycki, É. Brunet, and Z. Shi, *Branching Brownian motion seen from its tip*, Probab. Theory Relat. Fields 157 (2013), 405–451, Theorem 2.1, [Springer](https://doi.org/10.1007/s00440-012-0461-0).
 - A. Bovier, *Gaussian Processes on Trees*, Cambridge University Press (2017), [Cambridge University Press](https://doi.org/10.1017/9781316675779).

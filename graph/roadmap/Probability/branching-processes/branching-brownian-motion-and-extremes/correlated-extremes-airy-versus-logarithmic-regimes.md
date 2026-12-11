@@ -14,7 +14,7 @@ Together with the Bramson / Lalley–Sellke randomly shifted Gumbel law for bran
 
 ## Depends on
 
-- [Universal logarithmic correction for log-correlated Gaussian fields](log-correlated-gaussian-fields-universal-extreme-shift.md)
+- [Logarithmic correction and randomly shifted Gumbel limit for the 2D discrete Gaussian free field](log-correlated-gaussian-fields-universal-extreme-shift.md)
 - [Airy kernel and the GUE Tracy–Widom distribution $F_2$](../../point-processes/determinantal-spectral-processes/airy-kernel-and-tracy-widom-f2-distribution.md)
 - [The KPZ fixed point from narrow-wedge data is the Airy$_2$ process](../../stochastic-processes/stochastic-heat-equation-and-kpz/airy2-process-from-narrow-wedge.md)
 
@@ -25,12 +25,7 @@ Together with the Bramson / Lalley–Sellke randomly shifted Gumbel law for bran
 
 ## Expansion
 
-Break into concrete theorems following Johansson (2003) and Corwin–Quastel–Remenik (2013):
-
-1. Continuum Fredholm determinant formula for $\mathbb{P}(\mathcal{A}_2(x) \le g(x) \text{ for all } x \in [a, b])$ in terms of the Brownian scattering operator and the Airy kernel $K_{\mathrm{Ai}}$.
-2. Exact kernel evaluation for the parabolic barrier $g(x) = s + x^2$ on $[-L, L]$ and passage to $L \to \infty$.
-3. Algebraic identification of the limiting Fredholm determinant with the GOE Tracy–Widom distribution $F_1(2^{2/3} s)$.
-4. Connection via point-to-line last-passage percolation / flat-initial TASEP to the KPZ fixed point variational formula.
+Add pages, each with its source, for: the GOE Tracy–Widom distribution $F_1$; the continuum Fredholm determinant formula for $\mathcal{A}_2$ below a barrier in terms of the Brownian scattering operator and the Airy kernel; evaluation for the parabolic barrier $g(x) = s + x^2$ on $[-L, L]$ as $L \to \infty$; and identification of the limiting determinant with $F_1(2^{2/3} s)$.
 
 ## Sources
 

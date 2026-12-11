@@ -1,6 +1,6 @@
 # Ruelle–Perron–Frobenius theorem on mixing subshifts of finite type
 
-For a real Hölder potential $\varphi$ on a topologically mixing one-sided SFT, the transfer operator $\mathcal{L}_\varphi$ has a simple strictly positive leading eigenvalue $\lambda = e^{P(\varphi)}$ separated by a spectral gap from the rest of its spectrum, with a strictly positive Hölder eigenfunction $h$ and unique conformal eigenmeasure $\nu$.
+For a real Hölder potential $\varphi$ on a topologically mixing one-sided SFT, the transfer operator $\mathcal{L}_\varphi$ has a simple strictly positive leading eigenvalue $\lambda > 0$ separated by a spectral gap from the rest of its spectrum, with a strictly positive Hölder eigenfunction $h$ and unique conformal eigenmeasure $\nu$.
 
 Let $(\Sigma_A^+, \sigma)$ be a topologically mixing one-sided SFT ($A$ essential and primitive) and let $\varphi \in \mathcal{F}_\theta(\Sigma_A^+, \mathbb{R})$ ($\theta \in (0, 1)$).
 

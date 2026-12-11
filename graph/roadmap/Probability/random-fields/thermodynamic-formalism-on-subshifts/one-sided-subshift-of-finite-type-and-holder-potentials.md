@@ -10,7 +10,7 @@ $$
 
 equipped with the left shift $(\sigma x)_k = x_{k+1}$. The SFT is **topologically mixing** (equivalently, $A$ is **primitive** when $A$ is essential) if there exists an integer $M \ge 1$ such that every entry of $A^M$ is strictly positive.
 
-Fix $\theta \in (0, 1)$. The metric $d_\theta(x, y) = \theta^{\inf\{k \ge 0 : x_k \neq y_k\}}$ (with $d_\theta(x, x) = 0$) metrizes the product topology on $\Sigma_A^+$. The Banach space $\mathcal{F}_\theta(\Sigma_A^+)$ of **$\theta$-Hölder continuous potentials** consists of all functions $\varphi : \Sigma_A^+ \to \mathbb{R}$ (or $\mathbb{C}$) with finite norm
+For any admissible word $(a_0, \dots, a_{n-1})$ ($n \ge 1$), the **$n$-cylinder** $[a_0 \dots a_{n-1}]$ consists of all $x \in \Sigma_A^+$ with $x_k = a_k$ for $0 \le k < n$. Fix $\theta \in (0, 1)$. The metric $d_\theta(x, y) = \theta^{\inf\{k \ge 0 : x_k \neq y_k\}}$ (with $d_\theta(x, x) = 0$) metrizes the product topology on $\Sigma_A^+$. The Banach space $\mathcal{F}_\theta(\Sigma_A^+)$ of **$\theta$-Hölder continuous potentials** consists of all functions $\varphi : \Sigma_A^+ \to \mathbb{R}$ (or $\mathbb{C}$) with finite norm
 
 $$
 \|\varphi\|_\theta = \|\varphi\|_\infty + |\varphi|_\theta, \qquad |\varphi|_\theta = \sup_{x \neq y} \frac{|\varphi(x) - \varphi(y)|}{d_\theta(x, y)} = \sup_{n \ge 0} \frac{\operatorname{var}_n(\varphi)}{\theta^n},

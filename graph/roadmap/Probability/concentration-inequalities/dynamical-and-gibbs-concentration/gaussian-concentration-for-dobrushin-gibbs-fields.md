@@ -24,11 +24,13 @@ $$
 
 - [Chazottes–Collet–Külske–Redig Gaussian concentration inequality](chazottes-collet-kulske-redig-gaussian-concentration.md)
 - [Conditional distribution given the outside of a region](../../random-fields/gibbs-conditional-distributions/gibbs-conditional.md)
+- [Dobrushin interdependence matrix and contraction constant](../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/dobrushin-interdependence-matrix.md)
 
 ## Proof depends on
 
 - [Chazottes–Collet–Külske–Redig Gaussian concentration inequality](chazottes-collet-kulske-redig-gaussian-concentration.md)
 - [Conditional distribution given the outside of a region](../../random-fields/gibbs-conditional-distributions/gibbs-conditional.md)
+- [Dobrushin interdependence matrix and contraction constant](../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/dobrushin-interdependence-matrix.md)
 
 ## Sources
 

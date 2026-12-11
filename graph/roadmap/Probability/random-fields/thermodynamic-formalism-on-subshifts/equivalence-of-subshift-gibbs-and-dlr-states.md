@@ -39,12 +39,14 @@ for all finite $\Lambda \subset \mathbb{Z}$ if and only if $\mu$ is the unique B
 - [Bowen's Gibbs property for Ruelle equilibrium measures](bowen-gibbs-measure-property-on-subshifts.md)
 - [Variational principle and uniqueness of equilibrium states on mixing subshifts](variational-principle-and-unique-equilibrium-state-on-sft.md)
 - [Conditional distribution given the outside of a region](../gibbs-conditional-distributions/gibbs-conditional.md)
+- [Gibbs specifications and the general DLR equation](../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/gibbs-specification-and-dlr-equation.md)
 
 ## Proof depends on
 
 - [Bowen's Gibbs property for Ruelle equilibrium measures](bowen-gibbs-measure-property-on-subshifts.md)
 - [Variational principle and uniqueness of equilibrium states on mixing subshifts](variational-principle-and-unique-equilibrium-state-on-sft.md)
 - [Conditional distribution given the outside of a region](../gibbs-conditional-distributions/gibbs-conditional.md)
+- [Gibbs specifications and the general DLR equation](../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/gibbs-specification-and-dlr-equation.md)
 
 ## Sources
 

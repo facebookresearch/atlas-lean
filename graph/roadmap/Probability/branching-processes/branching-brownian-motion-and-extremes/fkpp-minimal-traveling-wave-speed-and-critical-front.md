@@ -10,7 +10,7 @@ $$
 
 with boundary conditions $\lim_{y \to -\infty} w_c(y) = 1$, $\lim_{y \to +\infty} w_c(y) = 0$, and $0 \le w_c(y) \le 1$ for all $y \in \mathbb{R}$.
 
-**Existence threshold and uniqueness.** Such a traveling-wave profile $w_c$ exists if and only if $c \ge \sqrt{2}$. For $0 \le c < \sqrt{2}$, linearization at $w = 0$ yields complex roots $-c \pm i\sqrt{2 - c^2}$, forcing every nontrivial solution approaching $0$ to oscillate below zero. For every $c \ge \sqrt{2}$, $w_c$ is strictly decreasing on $\mathbb{R}$ and unique up to spatial translation $y \mapsto y + y_0$.
+**Existence threshold and uniqueness.** Specializing $c \ge 2\sqrt{r D}$ to $D = \frac{1}{2}$ and $r = 1$, such a traveling-wave profile $w_c$ exists if and only if $c \ge \sqrt{2}$. For $0 \le c < \sqrt{2}$, linearization at $w = 0$ yields complex roots $-c \pm i\sqrt{2 - c^2}$, forcing every nontrivial solution approaching $0$ to oscillate below zero. For every $c \ge \sqrt{2}$, $w_c$ is strictly decreasing on $\mathbb{R}$ and unique up to spatial translation $y \mapsto y + y_0$.
 
 **Critical decay asymptotics.** For $c > \sqrt{2}$, $w_c(y) \sim A_c e^{-\lambda_-(c) y}$ as $y \to +\infty$ where $\lambda_-(c) = c - \sqrt{c^2 - 2}$; at the minimal speed $c^* = \sqrt{2}$, the double characteristic root $\lambda = \sqrt{2}$ yields
 
@@ -29,6 +29,8 @@ for a strictly positive constant $A > 0$.
 
 - [Traveling front of the Fisher–KPP equation](../../../Analysis/ordinary-differential-equations/is-front.md)
 - [Traveling-wave profile of the Fisher–KPP equation](../../../Analysis/ordinary-differential-equations/is-wave-profile.md)
+- [Kolmogorov–Petrovsky–Piskunov: fronts exist at every speed $c \ge 2\sqrt{rD}$](../../../Biology/pattern-formation/fisher-kpp-travelling-waves/exists-is-front-of-le.md)
+- [Fronts of speed c exist exactly for c at or above the minimal speed](../../../Biology/pattern-formation/fisher-kpp-travelling-waves/exists-is-front-iff.md)
 
 ## Sources
 

@@ -1,8 +1,8 @@
-# Universal logarithmic correction for log-correlated Gaussian fields
+# Logarithmic correction and randomly shifted Gumbel limit for the 2D discrete Gaussian free field
 
-The maximum of the two-dimensional discrete Gaussian free field (and general log-correlated Gaussian fields) exhibits the universal coefficient $-\frac{3}{4}\sqrt{g}$ on the second-order $\ln \ln N$ term and converges to a randomly shifted Gumbel law driven by critical Gaussian multiplicative chaos.
+The maximum of the two-dimensional discrete Gaussian free field has second-order term $-\frac{3}{4}\sqrt{g}\,\ln \ln N$ and converges to a randomly shifted Gumbel law driven by critical Gaussian multiplicative chaos; Ding–Roy–Zeitouni (2017) prove convergence of the centered maximum for log-correlated Gaussian fields whose covariances converge in a suitable sense.
 
-Let $(\eta_v)_{v \in V_N}$ be the zero-boundary discrete Gaussian free field on the square box $V_N = \{0, 1, \dots, N\}^2 \subset \mathbb{Z}^2$ normalized so that $\operatorname{Var}(\eta_v) = g \ln N + O(1)$ in the bulk (specifically $g = 2 / \pi$ under unit-conductance discrete Laplacian normalization, or $g = 1$ under logarithmic covariance $\ln_+ \frac{N}{|u - v| + 1} + O(1)$). Define the centering sequence
+Let $(\eta_v)_{v \in V_N}$ be the zero-boundary discrete Gaussian free field on the square box $V_N = \{0, 1, \dots, N\}^2 \subset \mathbb{Z}^2$ normalized so that $\operatorname{Var}(\eta_v) = g \ln N + O(1)$ in the bulk (specifically $g = 2 / \pi$ when the covariance is the Green function of simple random walk on $\mathbb{Z}^2$, whereas under the unit-conductance discrete Laplacian $D - A$ the variance coefficient is $g = 1 / (2\pi)$, and $g = 1$ under logarithmic covariance $\ln_+ \frac{N}{|u - v| + 1} + O(1)$). Define the centering sequence
 
 $$
 m_N = 2\sqrt{g}\,\ln N - \frac{3}{4}\sqrt{g}\,\ln \ln N \qquad (N \ge 3)
@@ -30,12 +30,7 @@ where $Z_{\mathrm{GFF}} \in (0, \infty)$ is the total mass of the critical (deri
 
 ## Expansion
 
-Decompose into separate modules following Bramson–Ding–Zeitouni (2016), Ding–Roy–Zeitouni (2017), and Biskup–Louidor (2016, 2018):
-
-1. Multiscale Gaussian comparison (Slepian / Sudakov–Fernique) between the 2D discrete GFF and the modified branching random walk (MBRW), establishing tightness of $\max_{v \in V_N} \eta_v - m_N$.
-2. Exact right-tail asymptotic $c x e^{-\beta_c x}$ for $\max_{v \in V_N} \eta_v - m_N$ with $\beta_c = 2 / \sqrt{g}$ via the Gibbs–Markov property on sub-boxes.
-3. Construction and almost-sure positivity of the critical derivative Gaussian multiplicative chaos total mass $Z_{\mathrm{GFF}}$.
-4. Convergence in law to the randomly shifted Gumbel distribution for general $d$-dimensional log-correlated Gaussian fields satisfying covariance regularity assumptions.
+Add pages, each with its source, for: multiscale Gaussian comparison between the 2D discrete Gaussian free field and the modified branching random walk; the right-tail asymptotic of $\max_{v \in V_N} \eta_v - m_N$ via the Gibbs–Markov property; existence and positivity of the critical derivative Gaussian multiplicative chaos total mass $Z_{\mathrm{GFF}}$; and convergence of the centered maximum to the randomly shifted Gumbel law.
 
 ## Sources
 

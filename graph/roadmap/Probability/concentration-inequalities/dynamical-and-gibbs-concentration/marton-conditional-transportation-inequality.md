@@ -40,5 +40,5 @@ where $d_H(x, y) = \sum_{i=1}^n \mathbf{1}_{\{x_i \neq y_i\}}$, recovering Marto
 
 - S. G. Bobkov and F. Götze, *Exponential integrability and transportation cost related to logarithmic Sobolev inequalities*, J. Funct. Anal. 163(1) (1999), 1–28, Theorem 1.3, [DOI](https://doi.org/10.1006/jfan.1998.3326).
 - J.-R. Chazottes, P. Collet, C. Külske, and F. Redig, *Concentration inequalities for random fields via coupling*, Probab. Theory Relat. Fields 137(1–2) (2007), 201–225, Section 3, [Springer](https://doi.org/10.1007/s00440-006-0026-1).
-- K. Marton, *Bounding $\bar{d}$-distance by informational divergence: a method to prove measure concentration*, Ann. Probab. 24(2) (1996), 857–869, [Project Euclid](https://doi.org/10.1214/aop/1039639365).
+- K. Marton, *Bounding $\bar{d}$-distance by informational divergence: a method to prove measure concentration*, Ann. Probab. 24(2) (1996), 857–866, [Project Euclid](https://doi.org/10.1214/aop/1039639365).
 - K. Marton, *Measure concentration for Euclidean distance in the case of dependent random variables*, Ann. Probab. 32(3B) (2004), 2526–2555, [Project Euclid](https://doi.org/10.1214/009117904000000063).

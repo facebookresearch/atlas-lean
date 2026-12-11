@@ -1,6 +1,6 @@
 # Lalley–Sellke derivative martingale convergence and randomly shifted Gumbel limit
 
-The critical derivative martingale $Z(t)$ of branching Brownian motion converges almost surely to a strictly positive limit $Z_{\infty}$, and the limiting distribution of $M_t - m(t)$ is a Gumbel law randomly shifted by $\frac{1}{\sqrt{2}} \ln Z_{\infty}$.
+The critical derivative martingale $Z(t)$ of branching Brownian motion converges almost surely to a strictly positive limit $Z_{\infty}$, and the limiting distribution of $M_t - m(t)$ is a Gumbel law randomly shifted by $\frac{1}{\sqrt{2}} \ln(C Z_{\infty})$.
 
 Let $M_t$ be the maximum of standard 1D binary branching Brownian motion, let $m(t) = \sqrt{2}\,t - \frac{3}{2\sqrt{2}}\ln t$, and let $Z(t)$ be the critical derivative martingale.
 

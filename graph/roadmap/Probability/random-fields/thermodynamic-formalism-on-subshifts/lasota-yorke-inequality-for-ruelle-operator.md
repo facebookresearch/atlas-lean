@@ -22,7 +22,7 @@ $$
 |\mathcal{L}_\varphi^n f|_\theta \le \|\mathcal{L}_\varphi^n \mathbf{1}\|_\infty \Bigl(\theta^n |f|_\theta + \max(C_\varphi, 2)\,\|f\|_\infty\Bigr).
 $$
 
-Since the closed unit ball of $\mathcal{F}_\theta(\Sigma_A^+)$ is compact in $C(\Sigma_A^+)$ by Arzelà–Ascoli, the Ionescu-Tulcea–Marinescu theorem implies that $\mathcal{L}_\varphi$ is quasi-compact on $\mathcal{F}_\theta(\Sigma_A^+)$ with essential spectral radius at most $\theta\,\rho(\mathcal{L}_\varphi)$.
+Since the closed unit ball of $\mathcal{F}_\theta(\Sigma_A^+)$ is compact in $C(\Sigma_A^+)$ by Arzelà–Ascoli, Hennion's refinement of the Ionescu-Tulcea–Marinescu theorem implies that $\mathcal{L}_\varphi$ is quasi-compact on $\mathcal{F}_\theta(\Sigma_A^+)$ with essential spectral radius at most $\theta\,\rho(\mathcal{L}_\varphi)$.
 
 ## Depends on
 
@@ -36,5 +36,6 @@ Since the closed unit ball of $\mathcal{F}_\theta(\Sigma_A^+)$ is compact in $C(
 ## Sources
 
 - W. Parry and M. Pollicott, *Zeta Functions and the Periodic Orbit Structure of Hyperbolic Dynamics*, Astérisque 187–188 (1990), Chapter 2, [NUMDAM](https://www.numdam.org/item/AST_1990__187-188__1_0/).
+- H. Hennion, *Sur un théorème spectral et son application aux noyaux lipchitziens*, Proc. Amer. Math. Soc. 118(2) (1993), 627–634, [AMS](https://doi.org/10.1090/S0002-9939-1993-1129880-8).
 - V. Baladi, *Positive Transfer Operators and Decay of Correlations*, World Scientific (2000), Chapter 1, [World Scientific](https://doi.org/10.1142/3657).
 - R. Bowen, *Equilibrium States and the Ergodic Theory of Anosov Diffeomorphisms*, 2nd rev. ed., Springer (2008), Chapter 1, [Springer](https://doi.org/10.1007/978-3-540-77695-6).

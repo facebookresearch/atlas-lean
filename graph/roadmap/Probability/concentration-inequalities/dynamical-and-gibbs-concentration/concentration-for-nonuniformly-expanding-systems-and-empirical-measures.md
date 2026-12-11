@@ -33,12 +33,7 @@ for every $1 \le p < \beta - 1$.
 
 ## Expansion
 
-Decompose into separate steps following Chazottes–Gouëzel (2012) and Chazottes–Collet–Redig (2007):
-
-1. Definition of a Young tower $(\Delta, F)$ with base reference measure $m_0$, return time $R$, and the quotient Markov map on $\Delta_0$ with bounded distortion.
-2. Martingale-coboundary decomposition via the induced transfer operator on the tower, reducing $K(x, \dots, T^{n-1} x) - \mathbb{E}_\mu[K]$ to a reverse martingale difference array.
-3. Exponential moment estimates for the induced martingale increments under $m_0(R > n) = O(e^{-c n})$ (yielding Gaussian concentration) and Burkholder–Marcinkiewicz–Zygmund $L^{2p}$ moment bounds under $m_0(R > n) = O(n^{-\beta})$ ($1 \le p < \beta - 1$).
-4. Application via Kantorovich duality to $W_1(\mathcal{E}_n, \mu)$ for empirical measures of expanding and intermittent maps.
+Add pages, each with its source, for: Young towers with base reference measure $m_0$, return time $R$, and bounded-distortion quotient Markov maps; the induced-operator martingale-coboundary decomposition for separately Lipschitz observables; exponential and $L^{2p}$ martingale-difference concentration under exponential and polynomial base return-time tails; and Kantorovich–Wasserstein concentration for empirical measures.
 
 ## Sources
 

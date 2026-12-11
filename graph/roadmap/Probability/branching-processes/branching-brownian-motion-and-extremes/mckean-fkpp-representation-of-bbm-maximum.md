@@ -14,7 +14,7 @@ $$
 \partial_t u = \frac{1}{2} \partial_x^2 u + u(1 - u) \qquad (t > 0,\ x \in \mathbb{R}),
 $$
 
-and satisfies $\lim_{t \downarrow 0} u(t, x) = f(x)$ at every continuity point of $f$ (and Lebesgue-almost everywhere on $\mathbb{R}$), being the unique $[0, 1]$-valued solution with this initial trace. In particular, choosing the Heaviside step function $f(x) = \mathbf{1}_{(-\infty, 0]}(x)$ and using symmetry $X_u(t) \stackrel{d}{=} -X_u(t)$ yields
+and satisfies $\lim_{t \downarrow 0} u(t, x) = f(x)$ at every continuity point of $f$ (and Lebesgue-almost everywhere on $\mathbb{R}$), being the unique $[0, 1]$-valued solution with this initial trace. In particular, choosing the Heaviside step function $f(x) = \mathbf{1}_{(-\infty, 0]}(x)$ and using the joint reflection symmetry $(-X_u(t))_u \stackrel{d}{=} (X_u(t))_u$ of branching Brownian motion yields
 
 $$
 u(t, x) = \mathbb{P}(M_t \ge x) \qquad (t \ge 0,\ x \in \mathbb{R}).

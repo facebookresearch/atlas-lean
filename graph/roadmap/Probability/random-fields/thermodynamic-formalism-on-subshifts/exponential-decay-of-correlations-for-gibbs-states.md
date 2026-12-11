@@ -36,6 +36,6 @@ $$
 
 ## Sources
 
-- W. Parry and M. Pollicott, *Zeta Functions and the Periodic Orbit Structure of Hyperbolic Dynamics*, Astérisque 187–188 (1990), Chapter 4, [NUMDAM](https://www.numdam.org/item/AST_1990__187-188__1_0/).
+- W. Parry and M. Pollicott, *Zeta Functions and the Periodic Orbit Structure of Hyperbolic Dynamics*, Astérisque 187–188 (1990), Chapter 2 (pp. 27–28) and Chapter 4 (pp. 63–64), [NUMDAM](https://www.numdam.org/item/AST_1990__187-188__1_0/).
 - V. Baladi, *Positive Transfer Operators and Decay of Correlations*, World Scientific (2000), Chapter 1, [World Scientific](https://doi.org/10.1142/3657).
 - R. Bowen, *Equilibrium States and the Ergodic Theory of Anosov Diffeomorphisms*, 2nd rev. ed., Springer (2008), Chapter 1, [Springer](https://doi.org/10.1007/978-3-540-77695-6).
