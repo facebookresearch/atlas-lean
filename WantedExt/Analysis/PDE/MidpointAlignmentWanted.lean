@@ -39,12 +39,12 @@ The transport distance uses squared great-circle distance; `x∞` is not require
 Sources: Degond, Frouvelle & Raoul, *Local stability of perfect alignment for a spatially
 homogeneous kinetic model*, arXiv:1403.5233v2, Assumption 3.1, (10), Theorem 3.2. -/
 theorem_wanted local_stability_of_perfect_alignment (K : Kernel (S × S) S) :
-    letI : MetricSpace S := sphereAngleMetricSpace V
     let W := fun (μ : ProbabilityMeasure S) (x : S) ↦
-      wasserstein 2 μ ⟨Measure.dirac x, inferInstance⟩
+      @wasserstein S (sphereAngleMetricSpace V).toPseudoEMetricSpace _ 2 μ
+        ⟨Measure.dirac x, inferInstance⟩
     IsMarkovKernel K → IsMidpointKernel K →
     ∃ C₁ > (0 : ℝ), ∃ η > (0 : ℝ), ∀ (ρ : C(ℝ≥0, ProbabilityMeasure S)), IsSolution K ρ →
-      ∀ x₀ : S, W (ρ 0) x₀ < ENNReal.ofReal η → ∃ x∞ : S, ∀ t : ℝ≥0,
-        W (ρ t) x∞ ≤ ENNReal.ofReal C₁ * W (ρ 0) x₀ * ENNReal.ofReal (Real.exp (-(t : ℝ) / 4))
+      ∀ x₀ : S, W (ρ 0) x₀ < ENNReal.ofReal η → ∃ xLimit : S, ∀ t : ℝ≥0,
+        W (ρ t) xLimit ≤ ENNReal.ofReal C₁ * W (ρ 0) x₀ * ENNReal.ofReal (Real.exp (-(t : ℝ) / 4))
 
 end MidpointAlignment
