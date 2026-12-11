@@ -18,4 +18,4 @@ The induced norm is the energy norm used to complete $D_0$. No endpoint value of
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=90), 2nd ed., AMS Graduate Studies in Mathematics 157, §2.3, shifted inner product (2.47), p. 77, and Example (2.52)–(2.55), p. 78; integration by parts (2.119), p. 95.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=90), 2nd ed., AMS Graduate Studies in Mathematics 157, §2.3, shifted inner product (2.47), p. 77, and Example (2.52)–(2.55), p. 78. The interval computation is worked in (2.53)–(2.55). The general absolutely continuous integration-by-parts identity (2.119) is stated on p. 95; its proof is posed as an exercise in Problem 2.30, p. 96.

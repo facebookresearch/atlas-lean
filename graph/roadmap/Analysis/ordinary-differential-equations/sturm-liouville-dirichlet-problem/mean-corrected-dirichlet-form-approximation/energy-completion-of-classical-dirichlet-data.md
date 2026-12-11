@@ -1,6 +1,6 @@
 # Energy completion of classical Dirichlet data
 
-Complete $D_0=\{f\in C^2[0,\pi]:f(0)=f(\pi)=0\}$ in $\|f\|_A=(\|f'\|_2^2+\|f\|_2^2)^{1/2}$. Under its identification by spatial $L^2$ limits, this completion is $H^1_0(0,\pi)$: its representatives are absolutely continuous on $[0,\pi]$, have square-integrable derivative and vanish at both endpoints. This is the form completion; it is not the completion in the graph norm of the second derivative.
+Complete $D_0=\{f\in C^2[0,\pi]:f(0)=f(\pi)=0\}$ in $\|f\|_A=(\|f'\|_2^2+\|f\|_2^2)^{1/2}$. Under its identification by spatial $L^2$ limits, this completion is $H^1_0(0,\pi)$: it consists of the $L^2$ classes that admit an absolutely continuous representative on $[0,\pi]$ with square-integrable derivative and both endpoint values zero. This is the form completion; it is not the completion in the graph norm of the second derivative.
 
 ## Depends on
 
@@ -17,8 +17,8 @@ Complete $D_0=\{f\in C^2[0,\pi]:f(0)=f(\pi)=0\}$ in $\|f\|_A=(\|f'\|_2^2+\|f\|_2
 
 ## Expansion
 
-Attach identification of the limit of an energy-Cauchy sequence with the primitive of its $L^2$ derivative limit as in the proof after (2.55), p. 78; use (2.117)–(2.120) for its absolutely continuous representative.
+Attach the forward inclusion after (2.55), p. 78: completeness of complex $L^2(0,\pi)$ gives limits $f$ and $h$ of the Cauchy sequences of functions and derivatives. Their left primitives converge uniformly to $F(x)=\int_0^x h(t)\,dt$, so $F=f$ almost everywhere, $F(0)=F(\pi)=0$, and (2.117)–(2.120) give $F'=h$ almost everywhere. This identifies the $L^2$ class, not an arbitrary pointwise representative.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=90), 2nd ed., AMS Graduate Studies in Mathematics 157, §2.3, (2.47)–(2.49), p. 77; interval example part (ii), (2.55) and the approximation concluding on p. 79; §2.7, (2.120)–(2.122) and Lemma 2.31, pp. 95–96.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=90), 2nd ed., AMS Graduate Studies in Mathematics 157, §2.3, (2.47)–(2.49), p. 77; interval example part (ii), (2.55) and the approximation concluding on p. 79; §2.7, (2.120)–(2.122) and Lemma 2.31, pp. 95–96. For the completeness input, see [pinned Mathlib’s complete-space instance for $L^p$, $1\le p$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/LpSpace/Complete.lean#L387-L389), with $p=2$ and complex scalars.
