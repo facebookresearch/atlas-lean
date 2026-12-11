@@ -14,10 +14,13 @@ Let $U\subsetneq\mathbb C^n$ be a domain in which the relative holomorphic hull 
 
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): control the tail of the separating-function series on each compact set in the exhaustion.
 - [Weierstrass convergence theorem in several variables](../../locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md): the sum is holomorphic by locally uniform convergence.
+- [Ends of locally compact spaces](../../../../../Topology/compactness/ends-of-locally-compact-spaces.md): use only the compact-exhaustion statement, with interiors covering the domain so every compact subset lies in one stage.
+- [Tail of a geometric series](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): the $2^{-k}$ bounds control the tail on earlier compact sets and at earlier chosen points.
+- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): a proposed extension agreeing on an open part of the overlap agrees throughout its connected component there.
 
 ## Expansion
 
-Attach the exhaustion by compact holomorphically convex sets and the separating functions, small on the preceding compact and large at the new point, required in Theorem 2.6.3 and Exercise 2.6.14, pp. 101–102.
+Attach the compact exhaustion by sets equal to their relative hulls and the separating functions that force blow-up along points of the chosen overlap component approaching its boundary in $W$ (Theorem 2.6.3, p. 101; Exercise 2.6.14, p. 102).
 
 ## Sources
 

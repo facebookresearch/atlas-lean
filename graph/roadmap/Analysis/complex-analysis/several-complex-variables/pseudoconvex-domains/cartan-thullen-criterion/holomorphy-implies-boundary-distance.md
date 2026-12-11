@@ -12,12 +12,17 @@ Let $U\subsetneq\mathbb C^n$ be a domain of holomorphy: there are no nonempty op
 ## Proof depends on
 
 - [Holomorphic functions of several variables are smooth](../../regularity-of-holomorphic-functions-of-several-v/cont-diff-on-infty-of-differentiable-on.md): holomorphic functions have derivatives of all orders.
-- [Cauchy estimates on a polydisc, for mixed derivatives](../../holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-le-of-polydis.md): mixed-derivative bounds on a compact polydisc are related to the coefficient estimates used on the translates centered in $K$.
+- [Analytic At of differentiable On of mem nhds](../../holomorphic-functions-of-several-variables-are-a/analytic-at-of-differentiable-on-of-mem.md): after translating a hull point to zero, the holomorphic function is analytic there, as required by the local Taylor expansion.
+- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): local Taylor agreement propagates to a fixed small connected ball about the hull point in the overlap, the same ball for every test function.
 - [Eventually has Sum taylor Coeff](../../rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): after translation to the hull point, the Taylor expansion initially agrees with the given function locally.
 
 ## Expansion
 
-Attach the sharp polyradius Cauchy coefficient estimates of Proposition 1.2.2 (p. 22), their transfer to the hull, and the resulting common extension to a polydisc crossing the boundary in Theorem 2.6.3, pp. 100–101.
+Attach the choice of a rotated polydisc whose translates over $K$ stay relatively compact in $U$ but whose translate about the hull point crosses the boundary, and the transfer of the sharp coefficient bounds of Proposition 1.2.2 (p. 22) that makes the Taylor series converge on that whole polydisc (Theorem 2.6.3, pp. 100–101).
+
+## Related topics
+
+- [Cauchy estimates on a polydisc, for mixed derivatives](../../holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-le-of-polydis.md): Its mixed Fréchet bound contains a factor $k^k$ at order $k$; it is not the sharp multi-index coefficient bound for the prescribed polyradius.
 
 ## Sources
 

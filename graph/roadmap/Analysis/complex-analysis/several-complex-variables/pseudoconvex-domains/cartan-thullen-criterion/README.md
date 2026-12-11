@@ -1,6 +1,6 @@
 # The Cartan–Thullen boundary-distance criterion
 
-These pages describe the relative holomorphic hull and Cartan–Thullen’s three tests for a proper domain in complex coordinate space.
+These pages describe the relative holomorphic hull of a set, its distance from the boundary, and the relation between holomorphic convexity and extension of holomorphic functions on a proper domain.
 
 - [Holomorphic hull relative to a domain](relative-holomorphic-hull.md)
 - [Preservation of distance to the boundary by holomorphic hulls](boundary-distance-condition.md)
