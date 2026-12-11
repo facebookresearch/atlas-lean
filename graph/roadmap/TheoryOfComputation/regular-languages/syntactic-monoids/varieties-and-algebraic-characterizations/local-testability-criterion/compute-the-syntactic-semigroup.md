@@ -11,6 +11,8 @@ Let $A$ be a finite alphabet and let $L\subseteq A^+$ be regular. In the minimal
 ## Proof depends on
 
 - [Syntactic equivalence via transition actions](../../syntactic-monoid/syntactic-rel-iff-transition-action-eq.md)
+- [The syntactic monoid is the transition monoid of the minimized presentation](../../../minimization/the-syntactic-monoid-is-the-transition-monoid-of/syntactic-monoid-equiv-transition-monoid-3.md)
+- [The isomorphism for the minimized automaton on words](../../../minimization/the-syntactic-monoid-is-the-transition-monoid-of/syntactic-monoid-equiv-transition-monoid-4.md)
 
 ## Sources
 
