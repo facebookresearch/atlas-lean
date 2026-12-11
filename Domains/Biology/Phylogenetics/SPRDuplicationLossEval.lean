@@ -60,11 +60,10 @@ Return `none` for an invalid address, an empty restriction, or a missing label i
 Sources: M. S. Bansal, J. G. Burleigh and O. Eulenstein, BMC Bioinformatics 11 (2010),
 S42, Definitions 1–5, doi:10.1186/1471-2105-11-S1-S42. -/
 def scoreAt? {α : Type*} [DecidableEq α] (s g : PlaneTree α) (p : List Bool) :
-    Option (Nat × Nat × Nat) := do
-  let t ← restrictTree (fun a => decide (a ∈ g.leaves)) s
-  let h ← subtreeAt p g
-  let (_, d, l, localL) ← evaluate t h
-  return (d, l, localL)
+    Option (Nat × Nat × Nat) :=
+  match restrictTree (fun a => decide (a ∈ g.leaves)) s, subtreeAt p g with
+  | some t, some h => (evaluate t h).map fun (_, d, l, localL) => (d, l, localL)
+  | _, _ => none
 where
   restrictTree (keep : α → Bool) : PlaneTree α → Option (PlaneTree α)
     | .leaf a => if keep a then some (.leaf a) else none
@@ -107,6 +106,6 @@ S42, Definitions 4 and 7; compare Lemma 8(1), doi:10.1186/1471-2105-11-S1-S42. -
 theorem forkLoss_rootSideRegraft (r a : List Bool) :
     forkLoss (true :: false :: r) (false :: a) = forkLoss (false :: r) (true :: false :: a) := by
   change (r.length + 1) + a.length = r.length + (a.length + 1)
-  omega
+  exact (Nat.add_right_comm _ 1 _).trans (Nat.add_assoc _ _ 1)
 
 end Phylogenetics.Reconciliation
