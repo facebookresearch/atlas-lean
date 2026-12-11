@@ -12,7 +12,10 @@ public import Mathlib.Data.Nat.Log
 public import Mathlib.Algebra.Order.Round
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import MathlibExt.NumberTheory.Digits.BinaryDigitSum
+public import Mathlib.Data.Nat.Digits.Defs
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -406,7 +409,9 @@ binary digit sum below `n`. At zero the empty tree has both indices zero by conv
 
 Sources: Knüver and Fischer, Lemma 1 and Proposition 3, doi:10.1007/s00026-026-00860-8.
 The binary digit-sum expression is derived here from the recurrence. -/
-def minCollessSubSackin (n : ℕ) : ℤ := -2 * (bitsBelow n : ℤ)
+def minCollessSubSackin (n : ℕ) : ℤ := -2 * ((∑ i ∈ range n, (Nat.digits 2 i).sum : ℕ) : ℤ)
+
+private theorem min_eq_bits (n : ℕ) : minCollessSubSackin n = -2 * (bitsBelow n : ℤ) := rfl
 
 /-- With the empty-tree convention at zero, the minima `d` of Colless minus Sackin satisfy
 `d(0) = d(1) = 0`, `d(2n) = 2d(n) − 2n` and `d(2n+1) = d(n+1) + d(n) − 2n`.
@@ -416,7 +421,7 @@ theorem minCollessSubSackin_recurrence (n : ℕ) :
     minCollessSubSackin 0 = 0 ∧ minCollessSubSackin 1 = 0 ∧
     minCollessSubSackin (2 * n) = 2 * minCollessSubSackin n - 2 * n ∧
     minCollessSubSackin (2 * n + 1) = minCollessSubSackin (n + 1) + minCollessSubSackin n - 2 * n := by
-  refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [minCollessSubSackin, bits_even, bits_odd,
+  refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [min_eq_bits, bits_even, bits_odd,
     Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] <;> ring
 
 /-- Every finite rooted binary tree satisfies the lower bound for Colless minus Sackin.
@@ -434,7 +439,7 @@ theorem colless_sub_sackin_bound (t : PlaneTree α) :
   obtain ⟨u, hu, mu, _⟩ := attainable t.firstLabel _ _ lo hi
   have h := (optima t _ lo hi).1.mp
   have hm := minor_bound t
-  simp only [minCollessSubSackin, (subtreeSum_differences t).2.1]
+  simp only [min_eq_bits, (subtreeSum_differences t).2.1]
   exact ⟨by omega, fun hc => by rw [(h hc).1], u, hu, by rw [(subtreeSum_differences u).2.1, mu]⟩
 
 private def triangle (p n : ℕ) : ℕ := min (n % p) (p - n % p)
@@ -487,7 +492,7 @@ theorem minCollessSubSackin_closed {n : ℕ} (hn : 0 < n) :
       2 ^ h - n * (h + 1 : ℕ) := by
   dsimp only
   by_cases h1 : n = 1
-  · subst n; norm_num [minCollessSubSackin, bitsBelow, Nat.clog_of_right_le_one]
+  · subst n; norm_num [min_eq_bits, bitsBelow, Nat.clog_of_right_le_one]
   let k := Nat.clog 2 n - 1
   have hk : Nat.clog 2 n = k + 1 := by dsimp [k]; have := Nat.clog_pos one_lt_two (by omega : 1 < n); omega
   have hlo : 2 ^ k < n := Nat.pow_pred_clog_lt_self 2 (by omega)
@@ -506,11 +511,156 @@ theorem minCollessSubSackin_closed {n : ℕ} (hn : 0 < n) :
       |(n : ℝ) / 2 ^ (i + 1) - round ((n : ℝ) / 2 ^ (i + 1))| = triangle (2 ^ (i + 1)) n := by
     intro i
     have hp : ((2 ^ (i + 1) : ℕ) : ℝ) = (2 : ℝ) ^ (i + 1) := by norm_cast
-    rw [← hp, abs_sub_round_div_natCast_eq, ← triangle, mul_div_cancel₀' _ (by positivity)]
-  simp only [Nat.add_sub_cancel, he, minCollessSubSackin, Int.cast_mul, Int.cast_neg,
+    rw [← hp, abs_sub_round_div_natCast_eq, ← triangle]
+    field_simp
+  simp only [Nat.add_sub_cancel, he, min_eq_bits, Int.cast_mul, Int.cast_neg,
     Int.cast_ofNat, Int.cast_natCast, ← Nat.cast_sum]
   have eqR : (2 : ℝ) * bitsBelow n + (∑ i ∈ range k, triangle (2 ^ (i+1)) n : ℕ) +
       2 ^ (k+1) = n * ((k+2 : ℕ) : ℝ) := by exact_mod_cast eqn
   linarith
+
+-- If the larger child exceeds the dyadic breakpoint p, shifting it down by p reduces
+-- the question to strict superadditivity on two positive summands.
+private theorem not_above_half (k a b : ℕ) (hb : 0 < b) (h : 2 ^ k < a)
+    (hu : a + b ≤ 2 ^ k + 2 ^ k) : bitsBelow a + bitsBelow b + b < bitsBelow (a + b) := by
+  let x := a - 2 ^ k
+  have ea : a = 2 ^ k + x := by dsimp [x]; omega
+  have hx : 0 < x := by dsimp [x]; omega
+  rw [ea, Nat.add_assoc, bits_shift k x (by omega), bits_shift k (x + b) (by omega)]
+  have := bits_join x b; omega
+
+-- For n strictly above 2p, an optimal split with larger side strictly below 2p cannot
+-- have its smaller side below p. Reflect the two missing intervals in p and use bits_join.
+private theorem not_below_quarter (k a b : ℕ) (ha : a < 2 ^ (k + 1))
+    (hb : b < 2 ^ k) (hn : 2 ^ (k + 1) < a + b) :
+    bitsBelow a + bitsBelow b + b < bitsBelow (a + b) := by
+  let u := 2 ^ (k + 1) - a
+  let z := b - u
+  have hu : 0 < u := by dsimp [u]; omega
+  have eu : a + u = 2 ^ (k + 1) := by dsimp [u]; omega
+  have eb : z + u = b := by dsimp [z]; omega
+  have ez : a + b = 2 ^ (k + 1) + z := by omega
+  have hpow : 2 ^ k ≤ 2 ^ (k + 1) := by rw [pow_succ]; omega
+  have h₁ := bits_reflect (k + 1) u (by omega)
+  rw [show 2 ^ (k + 1) - u = a by omega, Nat.mul_succ] at h₁
+  have h₂ := bits_reflect k b (by omega)
+  have h₃ := bits_reflect k z (by omega)
+  have h₄ := bits_join (2 ^ k - b) u
+  rw [show 2 ^ k - b + u = 2 ^ k - z by omega] at h₄
+  have em : z * k + u * k = b * k := by rw [← Nat.add_mul, eb]
+  rw [ez, bits_shift (k + 1) z (by omega)]
+  omega
+
+/-- Two sizes form a Colless partition (with the larger size first) when some two
+Colless-minimizing rooted binary tree shapes of those sizes join to a Colless minimizer.
+Drawings with unit labels represent all shapes; the statistic is invariant under swaps.
+
+Sources: Knüver and Fischer, §2.2.4 and Theorem 3, doi:10.1007/s00026-026-00860-8. -/
+def IsCollessPartition (a b : ℕ) : Prop :=
+  b ≤ a ∧ ∃ l r : PlaneTree Unit, l.leaves.card = a ∧ r.leaves.card = b ∧
+    Minimizes collessIndex l ∧ Minimizes collessIndex r ∧ Minimizes collessIndex (node l r)
+
+private theorem colless_minor (t : PlaneTree α) (h : Minimizes collessIndex t) :
+    t.minorSum = bitsBelow t.leaves.card :=
+  let q := within_band _ (card_pos t)
+  ((optima t _ q.1 q.2).1.mp h).1
+
+private theorem partition_of_band (k a b : ℕ) (hb : 2 ^ k ≤ b) (hab : b ≤ a)
+    (ha : a ≤ 2 ^ (k + 1)) (e : bitsBelow a + bitsBelow b + b = bitsBelow (a + b)) :
+    IsCollessPartition a b := by
+  obtain ⟨l, hl, ml, sl⟩ := attainable () k a (by omega) ha
+  obtain ⟨r, hr, mr, sr⟩ := attainable () k b hb (by omega)
+  have hl' := optima l k (hl ▸ (by omega : 2 ^ k ≤ a)) (hl ▸ ha)
+  have hr' := optima r k (hr ▸ hb) (hr ▸ (by omega : b ≤ 2 ^ (k + 1)))
+  rw [hl] at hl'
+  rw [hr] at hr'
+  refine ⟨hab, l, r, hl, hr, hl'.1.mpr ⟨ml, sl⟩, hr'.1.mpr ⟨mr, sr⟩, ?_⟩
+  have en : (node l r).leaves.card = a + b := by simp [leaves, hl, hr]
+  have lo : 2 ^ (k + 1) ≤ a + b := by rw [pow_succ]; omega
+  have hi : a + b ≤ 2 ^ (k + 1 + 1) := by rw [pow_succ _ (k + 1)]; omega
+  apply (optima (node l r) (k + 1) (en ▸ lo) (en ▸ hi)).1.mpr
+  rw [en, minor_node, sackinIndex, hl, hr, ml, mr, min_eq_right hab]
+  refine ⟨e, ?_⟩
+  rw [pow_succ _ (k + 1), Nat.succ_mul, Nat.mul_add]; omega
+
+private theorem partition_split {a b : ℕ} (hb : 0 < b) (hab : b ≤ a) :
+    bitsBelow a + bitsBelow b + b = bitsBelow (a + b) ↔
+      IsCollessPartition a b ∨ a = 2 ^ (Nat.clog 2 (a + b) - 1) := by
+  let k := Nat.clog 2 (a + b) - 1
+  have hn : 1 < a + b := by omega
+  have hk : Nat.clog 2 (a + b) = k + 1 := by
+    dsimp [k]; have := Nat.clog_pos one_lt_two hn; omega
+  have lo : 2 ^ k < a + b := Nat.pow_pred_clog_lt_self 2 hn
+  have hi := Nat.le_pow_clog one_lt_two (a + b)
+  rw [hk, pow_succ] at hi
+  change _ ↔ IsCollessPartition a b ∨ a = 2 ^ k
+  constructor
+  · intro e
+    by_cases eq : a = 2 ^ k
+    · exact Or.inr eq
+    have ha : a < 2 ^ k := by
+      by_contra! h
+      have := not_above_half k a b hb (by omega) (by omega); omega
+    obtain ⟨j, hj⟩ : ∃ j, k = j + 1 := by
+      cases k with
+      | zero => simp_all
+      | succ j => exact ⟨j, rfl⟩
+    rw [hj] at ha lo
+    have hq : 2 ^ j ≤ b := by
+      by_contra! h
+      have := not_below_quarter j a b ha h lo; omega
+    exact Or.inl (partition_of_band j a b hq hab ha.le e)
+  · rintro (⟨_, l, r, hl, hr, ml, mr, mn⟩ | e)
+    · have eq := colless_minor (node l r) mn
+      simpa only [minor_node, leaves, Multiset.card_add, colless_minor l ml, colless_minor r mr,
+        hl, hr, min_eq_right hab] using eq
+    · rw [e, bits_shift k b (by omega)]
+
+/-- A rooted binary tree satisfies the admissible partition rule when at each inner vertex,
+with ordered child sizes `a ≥ b`, either `(a,b)` is a Colless partition or
+`a = 2^(⌈log₂(a+b)⌉−1)` (the echelon partition). A singleton satisfies the rule vacuously.
+
+Sources: Knüver and Fischer, Theorem 3, doi:10.1007/s00026-026-00860-8. -/
+def HasOptimalPartitions : PlaneTree α → Prop
+  | .leaf _ => True
+  | .node l r =>
+    let a := max l.leaves.card r.leaves.card
+    let b := min l.leaves.card r.leaves.card
+    (IsCollessPartition a b ∨ a = 2 ^ (Nat.clog 2 (a + b) - 1)) ∧
+      HasOptimalPartitions l ∧ HasOptimalPartitions r
+
+private theorem partitions_iff (t : PlaneTree α) :
+    t.HasOptimalPartitions ↔ t.minorSum = bitsBelow t.leaves.card := by
+  induction t with
+  | leaf a => exact iff_of_true trivial rfl
+  | node l r hl hr =>
+    have h := partition_split (a := max l.leaves.card r.leaves.card)
+      (b := min l.leaves.card r.leaves.card) (lt_min (card_pos l) (card_pos r))
+      (by omega)
+    simp only [HasOptimalPartitions, ← h, hl, hr, minor_node, leaves, Multiset.card_add]
+    have := minor_bound l
+    have := minor_bound r
+    have := bits_join l.leaves.card r.leaves.card
+    rcases le_total l.leaves.card r.leaves.card with e | e
+    · rw [min_eq_left e, max_eq_right e, add_comm r.leaves.card l.leaves.card]; omega
+    · rw [min_eq_right e, max_eq_left e]; omega
+
+/-- For any finite rooted binary tree, Colless minus Sackin is minimal among trees of its
+leaf count exactly when every inner vertex uses a Colless or echelon partition. These are
+also exactly the maximizers of the minor sum (expressed by minimizing its negative).
+
+Sources: Knüver and Fischer, Lemma 1 and Theorem 3, doi:10.1007/s00026-026-00860-8. -/
+theorem optimal_partitions_iff (t : PlaneTree α) :
+    (Minimizes (fun u => (u.collessIndex : ℤ) - u.sackinIndex) t ↔ t.HasOptimalPartitions) ∧
+    (Minimizes (fun u => -(u.minorSum : ℤ)) t ↔ t.HasOptimalPartitions) := by
+  obtain ⟨lo, hi⟩ := within_band _ (card_pos t)
+  obtain ⟨s, hs, ms, _⟩ := attainable t.firstLabel _ _ lo hi
+  have hm := minor_bound t
+  simp only [Minimizes, (subtreeSum_differences _).2.1, partitions_iff]
+  constructor <;> constructor
+  · intro h; have := h s hs; omega
+  · intro e u hu; have h := minor_bound u; rw [hu] at h; omega
+  · intro h; have := h s hs; omega
+  · intro e u hu; have h := minor_bound u; rw [hu] at h; omega
 
 end MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
