@@ -11,19 +11,21 @@ The normalization is on $h$, not an initial value for the possibly multivalued p
 ## Depends on
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the power is evaluated with a fixed logarithm on the slit, while $h$ is holomorphic through the center.
-- [Multiplicity of a pole](../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): order at most one allows a removable singularity.
+- [Multiplicity of a pole](../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): for a germ meromorphic at zero the allowed pole order is at most one, including the removable case. The hypothesis here is extension of $zp(z)$, not a bound on this numerical multiplicity without meromorphicity.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the scalar equation uses the complex derivative at punctured-disc points.
 
 ## Proof depends on
 
 - [The divided differences of a holomorphic function are holomorphic](differentiable-on-iterate-dslope.md): let $F$ be the holomorphic extension of $zp(z)$ and $r=F(0)$. The first divided difference of $F$ extends $p(z)-r/z$ to a holomorphic function $q$ at zero.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): integrate the regular part on a small disc, taking $Q'=q$ with $Q(0)=0$. The exponential $h=\exp(-Q)$ is the normalized factor for $\alpha=-r$.
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): conversely $h(0)=1$ keeps $h$ nonzero near zero. Logarithmic differentiation of the solution on the slit gives $p=-\alpha/z-h'/h$.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): differentiating $\exp(\alpha\operatorname{Log}z)$ on the slit gives $(z^\alpha)'/z^\alpha=\alpha/z$.
+- [Taylor Coeff mul](../../several-complex-variables/rings-of-convergent-power-series/taylor-coeff-mul.md): translate a point of the slit to zero and take the degree-one coefficient in one complex variable. This gives the product rule for $z^\alpha h$; division by its nonzero factors gives $p=-\alpha/z-h'/h$.
+- [Is Unit iff eval At Zero ne zero](../../several-complex-variables/rings-of-convergent-power-series/is-unit-iff-eval-at-zero-ne-zero.md): since $h(0)=1$, its one-variable holomorphic germ has a holomorphic inverse. Thus $h'/h$ is holomorphic on a smaller disc containing zero.
 - [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): the two sides coincide on the slit and are holomorphic on the smaller punctured disc. Thus the identity holds throughout that punctured disc and multiplying by $z$ gives the claimed extension and limit.
 
 ## Expansion
 
-Attach the disc primitive for the holomorphic regular part and the logarithmic derivative of a product of nonvanishing holomorphic factors, used in the proof of Lemma 4.4, p. 117.
+Attach the existence of a holomorphic primitive on a disc for the regular part $p(z)-r/z$, normalized by $Q(0)=0$, used in Teschl’s proof of Lemma 4.4, p. 117.
 
 ## Sources
 
