@@ -10,6 +10,14 @@ module
 
 public import MathlibExt.Analysis.Complex.HaymanAdmissibility
 
+/-!
+# Hayman admissibility for entire functions
+
+This file defines the infinite-radius case of Hayman admissibility, using the same auxiliary
+functions as the finite-radius predicate. The locality and decay conditions are uniform in the
+angle on their respective arcs as the real radius tends to infinity.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt
