@@ -103,7 +103,11 @@ private theorem score_tendsto (γ : Finset (Finset X) → Finset X → X → ℝ
       (𝓝 (∑ D ∈ (H.erase C).erase univ, γ H D x * ℓ D)) := by
   have eqn (t : ℝ) : allocationScore γ H (Function.update ℓ C t) x =
       γ H C x * t + ∑ D ∈ (H.erase C).erase univ, γ H D x * ℓ D := by
-    rw [allocationScore, ← add_sum_erase _ _ hC, erase_comm, Function.update_self]
+    have hE : (H.erase univ).erase C = (H.erase C).erase univ := by
+      ext B
+      simp only [mem_erase]
+      tauto
+    rw [allocationScore, ← add_sum_erase _ _ hC, hE, Function.update_self]
     congr 1
     refine sum_congr rfl fun D hD => ?_
     rw [Function.update_of_ne (mem_erase.mp (mem_of_mem_erase hD)).1]
@@ -112,9 +116,10 @@ private theorem score_tendsto (γ : Finset (Finset X) → Finset X → X → ℝ
     tendsto_const_nhds : Tendsto (fun t : ℝ => γ H C x * t +
       ∑ D ∈ (H.erase C).erase univ, γ H D x * ℓ D) (𝓝[>] 0) _)
 
-private theorem coeff_identifiable {ι : Type*} [DecidableEq ι] {E : Finset ι} {a b : ι → ℝ}
+private theorem coeff_identifiable {ι : Type*} {E : Finset ι} {a b : ι → ℝ}
     (h : ∀ ℓ : ι → ℝ, (∀ i ∈ E, 0 < ℓ i) → ∑ i ∈ E, a i * ℓ i = ∑ i ∈ E, b i * ℓ i)
     {j : ι} (hj : j ∈ E) : a j = b j := by
+  classical
   have h₁ := h (fun _ => 1) (by simp)
   simp only [mul_one] at h₁
   have h₂ := h (fun i => 1 + if i = j then 1 else 0) (by intro i _; split_ifs <;> norm_num)
@@ -156,7 +161,7 @@ private theorem uniform_coeff {γ : Finset (Finset X) → Finset X → X → ℝ
     rw [heq, sum_const, nsmul_eq_mul] at hsum
     exact (eq_div_iff (Nat.cast_ne_zero.mpr (card_pos.mpr ⟨x, hx⟩).ne')).2
       (by rwa [mul_comm])
-  · push_neg at hf
+  · push Not at hf
     obtain ⟨B, hB, hBC, hne, hi⟩ := hf
     have hbRoot : B ≠ univ := fun he => (mem_erase.mp hC).1
       (Finset.Subset.antisymm (subset_univ _) (he ▸ hBC))
