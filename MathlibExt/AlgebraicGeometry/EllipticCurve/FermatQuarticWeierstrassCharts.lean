@@ -72,7 +72,7 @@ $u^2=v^3+v$. For $c=1$ the maps give $v=2(z+x^2),u=2xv$ and $x=u/(2v),z=v/2-x^2$
 For $c=-4$ they give $v=(z+x^2)/2,u=xv$ and $x=u/v,z=2v-x^2$.
 The excluded affine cubic point is $(0,0)$; no points at infinity are part of these charts.
 
-Source: F. Lemmermeyer, [*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problems 1–2, p. 1.
+Source: posed as an exercise in F. Lemmermeyer, [*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problems 1–2, p. 1.
 The displayed charts and inverse identities are derived here. -/
 public theorem fermat_quartic_weierstrass_charts :
     let Q (c : ℚ) := {P : ℚ × ℚ // P.2^2=P.1^4+c}
