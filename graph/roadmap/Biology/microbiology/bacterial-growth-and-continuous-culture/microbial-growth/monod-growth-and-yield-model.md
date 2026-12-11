@@ -19,7 +19,7 @@ In algebraic form $\mu(S)$ coincides with the Michaelis–Menten saturation func
 ## Depends on
 
 - [Specific growth rate of exponential growth is ln 2 over the generation time](specific-growth-rate-and-generation-time.md)
-- [Michaelis–Menten rate law](../../systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
+- [Michaelis–Menten rate law](../../../systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
 
 ## Proof depends on
 

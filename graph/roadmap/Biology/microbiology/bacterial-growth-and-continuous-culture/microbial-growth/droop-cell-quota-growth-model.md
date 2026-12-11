@@ -17,7 +17,7 @@ Total nutrient per unit volume $T(t) = S(t) + Q(t) X(t)$ obeys $\dot{T} = D(S_{\
 ## Depends on
 
 - [Monod growth kinetics and batch-culture yield model](monod-growth-and-yield-model.md)
-- [The chemostat vector field](../../population-dynamics/chemostat/vector-field.md)
+- [The chemostat vector field](../../../population-dynamics/chemostat/vector-field.md)
 
 ## Proof depends on
 

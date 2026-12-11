@@ -21,7 +21,7 @@ The two linear conservation combinations $Z_j = R_j + c_{1j} N_1 + c_{2j} N_2$ (
 ## Depends on
 
 - [Monod growth kinetics and batch-culture yield model](../microbial-growth/monod-growth-and-yield-model.md)
-- [Competitive exclusion in the chemostat](../../population-dynamics/chemostat/competitive-exclusion-in-the-chemostat.md)
+- [Competitive exclusion in the chemostat](../../../population-dynamics/chemostat/competitive-exclusion-in-the-chemostat.md)
 
 ## Proof depends on
 
