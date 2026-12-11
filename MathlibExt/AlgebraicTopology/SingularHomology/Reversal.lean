@@ -14,6 +14,7 @@ public import MathlibExt.AlgebraicTopology.SimplicialObject.AlexanderWhitney
 import Mathlib.AlgebraicTopology.SimplicialSet.TopAdj
 import Mathlib.Data.Fin.Rev
 import Mathlib.Data.Nat.Choose.Basic
+import MathlibExt.Algebra.Ring.NegOnePow
 
 /-!
 # Signed reversal of singular simplices
@@ -74,6 +75,22 @@ theorem simplex_restrict {n m : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) (s : TopCat.toSSe
   simpa only [SimplicialObject.δ, SimplexCategory.rev_map_δ] using
     simplex_restrict (SimplexCategory.δ i) s
 
+private abbrev sign (n : ℕ) : ℤ := (Int.triangularSign n : ℤ)
+
+private lemma sign_choose (n : ℕ) : sign n = (-1 : ℤ) ^ ((n+1).choose 2) := by
+  rw [← Int.coe_negOnePow_natCast, Nat.choose_two_right]
+  simp [sign, Int.triangularSign, Int.natCast_ediv, mul_comm]
+
+private lemma sign_succ (n : ℕ) : sign (n+1) = sign n * (-1 : ℤ) ^ (n+1) := by
+  simpa only [sign, Nat.cast_add, Nat.cast_one, Int.triangularSign_succ, Units.val_mul] using
+    congrArg (fun a : ℤ => sign n * a) (Int.coe_negOnePow_natCast (n+1))
+
+private lemma sign_add (p q : ℕ) : sign (p+q) = (-1 : ℤ)^(p*q) * (sign p * sign q) := by
+  induction q with
+  | zero => simp [sign]
+  | succ q ih => rw [Nat.add_succ, sign_succ, ih, sign_succ, Nat.mul_succ,
+      show p+q+1 = p+(q+1) by omega, pow_add (-1 : ℤ) p (q+1), pow_add (-1 : ℤ) (p*q) p]; ring
+
 open AlexanderWhitney in
 private lemma rev_front (p q : ℕ) :
     SimplexCategory.rev.map (frontInclusion q p (p+q) (Nat.add_comm q p)) =
@@ -98,50 +115,42 @@ private lemma rev_back (p q : ℕ) :
 
 open AlexanderWhitney in
 /-- **Signed reversal exchanges the two factors in the front–back evaluation.**
-Let $a,b$ take values in a commutative ring on singular simplices of degrees $p,q$,
-respectively. Write $F_r,B_r$ for the front and back $r$-faces, $\bar s$ for reversal,
+Let $a,b$ be functions on singular simplices of degrees $p,q$,
+respectively, with values in a commutative ring that need not have a unit.
+Write $F_r,B_r$ for the front and back $r$-faces, $\bar s$ for reversal,
 and $\epsilon_r=(-1)^{r(r+1)/2}$. On every singular $(p+q)$-simplex $s$,
 $\epsilon_{p+q} b(F_q\bar s)a(B_p\bar s)$ equals
 $(-1)^{pq}\bigl(\epsilon_p a(\overline{F_p s})\bigr)\bigl(\epsilon_q b(\overline{B_q s})\bigr)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, proof of Theorem 3.11, p. 211, for the cochain evaluation formula. -/
-theorem exchange {A : Type*} [CommRing A] {p q : ℕ} (a : TopCat.toSSet.obj X _⦋p⦌ → A)
+online edition, proof of Theorem 3.11, p. 211, for the cochain evaluation formula. See p. 207
+for the distinction between multiplication and the extra hypothesis for a cup-product identity. -/
+theorem exchange {A : Type*} [NonUnitalCommRing A] {p q : ℕ} (a : TopCat.toSSet.obj X _⦋p⦌ → A)
     (b : TopCat.toSSet.obj X _⦋q⦌ → A) (s : TopCat.toSSet.obj X _⦋p + q⦌) :
     let S := TopCat.toSSet.obj X
-    let ε (r : ℕ) := (-1 : A) ^ ((r+1).choose 2)
-    ε (p+q) * (b (frontFace S (Nat.add_comm q p) (simplex s)) *
-      a (backFace S (Nat.add_comm q p) (simplex s))) = (-1 : A) ^ (p*q) *
-        ((ε p * a (simplex (frontFace S (q := q) rfl s))) *
-          (ε q * b (simplex (backFace S (p := p) rfl s)))) := by
+    let ε (r : ℕ) := (-1 : ℤ) ^ ((r+1).choose 2)
+    ε (p+q) • (b (frontFace S (Nat.add_comm q p) (simplex s)) *
+      a (backFace S (Nat.add_comm q p) (simplex s))) = (-1 : ℤ) ^ (p*q) •
+        ((ε p • a (simplex (frontFace S (q := q) rfl s))) *
+          (ε q • b (simplex (backFace S (p := p) rfl s)))) := by
   intro S ε
   have hf := simplex_restrict (frontInclusion q p (p+q) (Nat.add_comm q p)) s
   have hg := simplex_restrict (backInclusion q p (p+q) (Nat.add_comm q p)) s
   rw [rev_front] at hf; rw [rev_back] at hg
   change frontFace S (Nat.add_comm q p) (simplex s) = simplex (backFace S (p := p) rfl s) at hf
   change backFace S (Nat.add_comm q p) (simplex s) = simplex (frontFace S (q := q) rfl s) at hg
-  have h (r : ℕ) : (p+r+1).choose 2 = p*r + (p+1).choose 2 + (r+1).choose 2 := by
-    induction r with
-    | zero => simp
-    | succ r ih =>
-      rw [show p + (r+1) + 1 = (p+r+1)+1 by omega, Nat.choose_succ_succ, Nat.choose_one_right,
-        ih, Nat.choose_succ_succ (r+1) 1, Nat.choose_one_right, Nat.mul_succ]
-      simp only [Nat.reduceSucc]; omega
-  rw [hf, hg]; dsimp [ε]; rw [h, pow_add, pow_add]; ring
+  rw [hf, hg]; dsimp only [ε]; simp_rw [← sign_choose]
+  rw [smul_mul_assoc, mul_smul_comm, smul_smul, smul_smul, sign_add, mul_comm (b _), mul_assoc]
 
 @[simp] theorem map_simplex (f : X ⟶ Y) {n : ℕ} (s : TopCat.toSSet.obj X _⦋n⦌) :
     (TopCat.toSSet.map f).app _ (simplex s) = simplex ((TopCat.toSSet.map f).app _ s) := rfl
 
-private abbrev sign (n : ℕ) : ℤ := (-1) ^ ((n + 1).choose 2)
-
 private lemma sign_face (n : ℕ) (i : Fin (n + 2)) :
     sign (n + 1) * (-1) ^ i.val = (-1) ^ i.rev.val * sign n := by
-  simp only [sign, ← pow_add]
-  apply neg_one_pow_congr
-  rw [Nat.choose_succ_succ, Nat.choose_one_right]
-  change Even (n + 1 + (n + 1).choose 2 + i.val) ↔ Even (i.rev.val + (n + 1).choose 2)
-  simp only [Fin.val_rev, Nat.even_iff]
-  omega
+  have e : (-1 : ℤ) ^ (n+1) * (-1) ^ i.val = (-1) ^ i.rev.val := by
+    rw [← pow_add]; apply neg_one_pow_congr
+    simp only [Fin.val_rev, Nat.even_iff]; omega
+  rw [sign_succ, mul_assoc, e, mul_comm]
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] (R : C)
 
@@ -186,7 +195,7 @@ def chainMap : (singularChainComplexFunctor C).obj R ⟶ (singularChainComplexFu
 @[reassoc] theorem ι_chainMap {n : ℕ} (s : TopCat.toSSet.obj X _⦋n⦌) :
     (TopCat.toSSet.obj X).ιChainComplex (R := R) s ≫ ((chainMap R).app X).f n =
       (-1 : ℤ) ^ ((n + 1).choose 2) • (TopCat.toSSet.obj X).ιChainComplex (R := R) (simplex s) :=
-  ins_component R s
+  (ins_component R s).trans (by rw [sign_choose])
 
 @[simp] theorem chainMap_f_zero (X : TopCat.{w}) : ((chainMap R).app X).f 0 = 𝟙 _ := by
   apply SSet.chainComplex_hom_ext; intro s
@@ -195,7 +204,7 @@ def chainMap : (singularChainComplexFunctor C).obj R ⟶ (singularChainComplexFu
   have hs : simplex s = s := by
     apply (X.toSSetObjEquiv _).injective; ext t
     exact congrArg (X.toSSetObjEquiv _ s) (Subsingleton.elim _ t)
-  simp [hs]
+  simp [hs, sign_choose]
 
 /-- **Signed vertex reversal is a chain involution.**
 On singular chains with coefficients in a preadditive category admitting the required
@@ -210,6 +219,6 @@ The involution identity in the stated generality is derived here. -/
   change ins R s ≫ component R X n ≫ component R X n = ins R s ≫ 𝟙 _
   rw [← Category.assoc, ins_component, Preadditive.zsmul_comp, ins_component, simplex_simplex,
     smul_smul, Category.comp_id]
-  simp [sign, ← mul_pow]
+  simp [sign_choose, ← mul_pow]
 
 end AlgebraicTopology.SingularReversal

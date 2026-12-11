@@ -12,7 +12,7 @@ public import MathlibExt.AlgebraicTopology.SingularHomology.Reversal
 public import Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance
 import Mathlib.Algebra.Homology.Functor
 import Mathlib.Analysis.Convex.Contractible
-import MathlibExt.Analysis.Convex.StdSimplexHull
+import MathlibExt.AlgebraicTopology.SingularHomology.SingularSubdivision.Geometry
 
 /-!
 # A natural homotopy from signed reversal to the identity
@@ -72,13 +72,9 @@ private lemma fill_cycle (X : TopCat.{w}) [ContractibleSpace X] (n : ℕ)
 
 private instance instContractibleModel (n : ℕ) :
     ContractibleSpace (SimplexCategory.toTop.{w}.obj ⦋n⦌) := by
-  let ι := Fin (n + 1)
-  have : ContractibleSpace (Set.range (fun t : StdSimplex ℝ ι => ⇑t.weights)) :=
-    MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights.contractibleSpace
-      (Set.range_nonempty _)
-  have : ContractibleSpace (SimplexCategory.toTop₀.obj ⦋n⦌) :=
-    (StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).toHomeomorph.contractibleSpace
-  exact (TopCat.uliftFunctorObjHomeo (SimplexCategory.toTop₀.obj ⦋n⦌)).symm.contractibleSpace
+  let _ : ContractibleSpace (liftedStdSimplex.{w} n : Type w) :=
+    (convex_liftedStdSimplex n).contractibleSpace ⟨_, liftedStdAffine_mem_liftedStdSimplex n 0⟩
+  exact (liftedStdSimplexHomeo.{w} n).symm.contractibleSpace
 
 private def system : ChainComplex (TopCat.{w} ⥤ C) ℕ where
   X n := chains R ⋙ eval C (.down ℕ) n
