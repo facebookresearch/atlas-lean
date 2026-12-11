@@ -88,7 +88,8 @@ def binaryDegrees {α : Type*} : MathlibExt.Biology.Phylogenetics.TreeCount.Plan
 
 Sources: Janson (2012), Lemma 14.2, https://doi.org/10.1214/11-PS188. -/
 theorem isTreeWord_binaryDegrees {α : Type*}
-    (t : MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree α) : IsTreeWord (binaryDegrees t) := by
+    (t : MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree α) :
+    IsTreeWord (binaryDegrees t) := by
   induction t with
   | leaf a =>
     change IsTreeWord [0]
