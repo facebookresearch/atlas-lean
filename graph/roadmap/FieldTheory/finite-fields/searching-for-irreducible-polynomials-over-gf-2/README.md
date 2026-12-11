@@ -4,6 +4,8 @@
 
 - [Monic irreducible binary polynomials exist in every degree](exists-monic-irreducible-zmod-two.md)
 
+- [Factor-count parity for sparse binary polynomials](sparse-binary-factor-parity/README.md)
+
 ## Bit Vec
 
 - [Exhaustive inverse test for a binary polynomial modulus](passes-inverse-test.md)
