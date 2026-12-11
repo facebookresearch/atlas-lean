@@ -21,10 +21,9 @@ Let $T$ be an endomorphism of a finite-dimensional vector space over a field. Su
 all $v\ne 0$, some scalar $a$ and exponent $k$ satisfy $(T-aI)^k v=0$. Then there is a single
 scalar $\lambda$ for which $T-\lambda I$ is nilpotent on the whole space.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§8A, exercise 12, p. 307](https://linear.axler.net/LADR4e.pdf#page=321), for nonzero real or
-complex spaces (chapter assumptions, p. 297). The extension to arbitrary fields and the zero
-space is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§8A, Exercise 12, p. 307](https://linear.axler.net/LADR4e.pdf#page=321), for nonzero real or
+complex spaces. The extensions to arbitrary fields and the zero space are derived here. -/
 public theorem exists_isNilpotent_sub_smul_one_of_forall_hasGenEigenvector {K V : Type*}
     [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] (T : End K V)
     (h : ∀ v : V, v ≠ 0 → ∃ (a : K) (k : ℕ), T.HasGenEigenvector a k v) :
