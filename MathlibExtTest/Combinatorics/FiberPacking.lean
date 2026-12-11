@@ -18,8 +18,8 @@ example : ¬ ∃ e : Bool ≃ Bool, (id ∘ e).FactorsThrough (fun _ : Bool => (
   have he : e false = e true := h (a := false) (b := true) rfl
   exact Bool.noConfusion (e.injective he)
 
--- Two singleton blocks can be sent to one block, and the packing criterion gives its capacities.
-example : ∃ f : Bool → Unit, ∀ j, Fintype.card {x : Bool // f x = j} =
-    Fintype.card {_ : Bool // () = j} := by
-  apply (Function.exists_equiv_factorsThrough_iff_fiber_card id (fun _ : Bool => ())).mp
-  exact ⟨Equiv.refl _, fun _ _ _ => rfl⟩
+-- A permutation of the singleton target blocks does not change packability.
+example : ∃ f : Bool → Bool, ∀ j, Fintype.card {x : Bool // f x = j} =
+    Fintype.card {y : Bool // Bool.not y = j} := by
+  apply (Function.exists_equiv_factorsThrough_iff_fiber_card id Bool.not).mp
+  exact ⟨Equiv.refl _, fun _ _ h => congrArg Bool.not h⟩

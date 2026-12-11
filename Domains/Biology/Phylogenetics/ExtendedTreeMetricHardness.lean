@@ -190,6 +190,6 @@ theorem orderedSquaredCost_eq_assignment {L K I J : Type*} [Fintype L] [Fintype 
   have h := (Finset.mem_offDiag.mp hp).2.2
   have h' := e.injective.ne h
   by_cases ha : a p.1 = a p.2 <;> by_cases hb : b (e p.1) = b (e p.2) <;>
-    simp only [pathLength, if_neg h, if_neg h', ha, hb, ↓reduceIte] <;> decide
+    simp only [pathLength, ite_eq_right h, ite_eq_right h', ha, hb, ↓reduceIte] <;> decide
 
 end Phylogenetics.WeightedStar
