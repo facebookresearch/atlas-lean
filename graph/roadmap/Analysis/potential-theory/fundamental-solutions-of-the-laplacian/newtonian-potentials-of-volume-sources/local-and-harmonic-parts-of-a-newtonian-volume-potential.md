@@ -1,4 +1,4 @@
-# Local source and harmonic remainder of a Newtonian volume potential
+# Poisson equation for a Newtonian volume potential and its local and harmonic parts
 
 For $n\ge1$, write $s_{n-1}$ for the surface area of the unit sphere in $\mathbb R^n$. For $z\ne0$ put
 
@@ -21,6 +21,8 @@ One has $U=U_{\rm near}+U_{\rm far}$. On a neighborhood of $x_0$, the two terms 
 $$
 -\Delta U_{\rm near}=\rho,\qquad \Delta U_{\rm far}=0.
 $$
+
+Consequently $U$ is twice differentiable on $\Omega$ and $-\Delta U=\rho$ there.
 
 ## Depends on
 
@@ -53,4 +55,4 @@ Attach the uniform bounds away from the pole that permit the two spatial derivat
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part II](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=125), UC San Diego lecture notes, June 9, 2003, Chapter 43, Notation 43.3, (43.4)–(43.5), p. 898; Theorem 43.9, cutoff argument and (43.14)–(43.16), p. 903.
+- Bruce K. Driver, [*Analysis Tools with Applications*, Part II](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=125), UC San Diego lecture notes, June 9, 2003, Chapter 43, Theorem 43.9 (statement) and the cutoff argument of its proof, (43.14)–(43.16), p. 903; Notation 43.3, (43.4)–(43.5), p. 898.
