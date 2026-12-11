@@ -28,6 +28,17 @@ example : ¬ InSpikingZone (fun x ↦ x ^ 2) 1 0 1 1 := by
   have := h.2 1 le_rfl
   norm_num at this
 
+-- With zero coupling and adaptation rate the Euler voltage increases but the adaptation is flat.
+example : StrictMono (fun n : ℕ ↦ (n : ℝ)) ∧ Monotone (fun _ : ℕ ↦ (0 : ℝ)) := by
+  have hz : InSpikingZone (fun _ ↦ 1) 0 0 (0 : ℕ) 0 := by
+    constructor
+    · simp
+    · intro x _; simp
+  have h := euler_spikingZone (F := fun _ ↦ 1) (i := fun _ ↦ 0) (v := fun n ↦ (n : ℝ))
+    (w := fun _ ↦ 0) (a := 0) (h := 1) continuous_const le_rfl le_rfl zero_lt_one (by norm_num)
+    (fun _ ↦ le_rfl) hz (fun n ↦ by simp) (fun _ ↦ by simp)
+  exact ⟨h.2.1, h.2.2.1⟩
+
 namespace AdaptiveIAFTest
 
 /-- For `F(x) = x²`, `a = b = 1` and `I₀ = 1/2`, there exist a smooth current, a global solution
@@ -37,7 +48,7 @@ strict spiking zone, but `|v| ≤ 2` everywhere, so `v` does not explode at any 
 Sources: counterexample derived here to extending the local current bound in J. Touboul,
 *On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*, arXiv:1008.1954,
 Theorem 2(ii), beyond the interval on which it holds. -/
-public theorem bounded_solution_of_local_current_bound :
+theorem bounded_solution_of_local_current_bound :
     ∃ v w I : ℝ → ℝ, ContDiff ℝ ∞ I ∧
       (∀ t, HasDerivAt v (v t ^ 2 - w t + I t) t ∧ HasDerivAt w (v t - w t) t) ∧
       InSpikingZone (fun x ↦ x ^ 2) 1 (1 / 2) (v 0) (w 0) ∧
@@ -54,7 +65,8 @@ public theorem bounded_solution_of_local_current_bound :
   · intro t
     constructor
     · exact ((Real.hasDerivAt_sin t).const_mul 2).congr_deriv (by dsimp [v, w, I]; ring)
-    · exact ((Real.hasDerivAt_sin t).sub (Real.hasDerivAt_cos t)).congr_deriv (by dsimp [v, w]; ring)
+    · exact ((Real.hasDerivAt_sin t).sub (Real.hasDerivAt_cos t)).congr_deriv
+        (by dsimp [v, w]; ring)
   · constructor
     · norm_num [v, w]
     · intro x _

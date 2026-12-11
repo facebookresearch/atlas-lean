@@ -214,7 +214,8 @@ theorem adaptation_limit {T W F I : ℝ → ℝ} {c a b I₀ α p : ℝ} (ha : 0
     (by norm_num; exact hp) hg
   have hk : MeasureTheory.IntegrableOn (fun x ↦ a * b * (x / q x) - a * W c * (1 / q x))
       (Ici c) := by
-    simpa only [q, pow_zero, pow_one] using (h1.const_mul (a * b)).sub (h0.const_mul (a * W c))
+    simpa only [MeasureTheory.IntegrableOn, Pi.sub_def, q, pow_zero, pow_one] using
+      (h1.const_mul (a * b)).sub (h0.const_mul (a * W c))
   obtain ⟨L, hL, _⟩ := MathlibExt.Analysis.ODE.exists_tendsto_of_deriv_le_integrable hc hd
     (k := fun x ↦ a * b * (x / q x) - a * W c * (1 / q x)) (fun x hx ↦ ⟨hpos x hx, by
       calc
