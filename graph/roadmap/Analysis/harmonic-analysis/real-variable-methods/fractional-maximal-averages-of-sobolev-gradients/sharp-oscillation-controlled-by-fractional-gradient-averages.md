@@ -13,13 +13,14 @@ Here $u_B=|B|^{-1}\int_B u$, $|\nabla u|$ is the Euclidean length of the weak gr
 
 - [Fractional maximal function with a radius cutoff](fractional-maximal-function-with-a-radius-cutoff.md)
 - [Spatial mean](../../../function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md)
-- [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
+- [Sobolev class `W^{k,p}(U)`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): require order-one, exponent-one Sobolev membership on every relatively compact open set, not global integrability on the whole space.
+- [Weak gradient on a set](../../../../Biology/cancer-genomics/adaptive-therapy-and-tumour-control/controllability-of-adaptive-cancer-therapy/is-weak-gradient-on.md): the quantity averaged on the right is the Euclidean length of the vector of weak first derivatives.
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 
 ## Proof depends on
 
-- [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): apply the exponent-one mean Poincaré inequality on each ball: the mean of $|u-u_B|$ is at most $C(n)r$ times the mean of $|\nabla u|$. The unit-ball estimate scales by $r$. Multiply by $r^{\alpha-1}$ and take the supremum over $0<r<R$.
+- [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): use $p=1$ on the unit ball and rescale by $z\mapsto x+rz$. The resulting ball-mean inequality has factor $C(n)r$ in every dimension $n\ge1$; multiplication by $r^{\alpha-1}$ and the supremum over the same radii give (5.52).
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.5, estimate (5.52) and its preceding ball inequality, p. 150](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=153).
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.5, estimate (5.52) and its preceding ball inequality, p. 150](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=153). The text points to Theorem 5.28 (p. 138) for the ball estimate; for $n>1$ its normalized $L^{n/(n-1)}$ estimate implies the displayed $L^1$ oscillation bound. The unit-ball proof input also covers an interval when $n=1$.
