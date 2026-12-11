@@ -32,10 +32,10 @@ For real functions $g(x)$ and $h(x,t)$, set $P(x,y)=g(x)+\int_0^y h(x,t)\,dt$. T
 is oriented, so a negative upper endpoint reverses the sign; the interval integral is assigned
 zero for a nonintegrable section.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise 9.1.9,
-p. 70. The book defines this primitive with differentiable initial data and a continuous
-integrand with continuous first partial in $x$; the total interval-integral convention is used
-here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§9.1, Exercise 9.1.9, p. 70. The book defines this primitive with differentiable initial data and a
+continuous integrand with continuous first partial in $x$; the total interval-integral convention is
+used here. -/
 noncomputable def primitive (g : ℝ → ℝ) (h : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   g x + ∫ t in 0..y, h x t
 
@@ -75,8 +75,9 @@ plane, and $d(x,t)=\partial_x h(x,t)$ exists everywhere and is jointly continuou
 derivative of $P(x,y)=g(x)+\int_0^y h(x,t)\,dt$ at $(x,y)$ sends $(u,v)$ to
 $u(g'(x)+\int_0^y d(x,t)\,dt)+v h(x,y)$. No derivative of $h$ in its second variable is assumed.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise 9.1.9,
-p. 70, and Theorem 9.1.1, pp. 65–66. The explicit joint differential is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§9.1, Exercise 9.1.9, p. 70, and Theorem 9.1.1, pp. 65–66. The explicit joint differential is
+derived here. -/
 theorem hasFDerivAt_primitive (hg : ContDiff ℝ 1 g) (hh : Continuous h.uncurry)
     (hd : Continuous d.uncurry) (hhx : ∀ x t, HasDerivAt (fun s => h s t) (d x t) x)
     (x y : ℝ) : HasFDerivAt (primitive g h).uncurry
@@ -104,8 +105,8 @@ Let $g$ be $C^1$ on the real line and let $h$ be continuous on the real plane wi
 first partial derivative in its first coordinate everywhere. Then $P(x,y)=g(x)+\int_0^y h(x,t)\,dt$
 is jointly $C^1$, has $P(x,0)=g(x)$, and satisfies $\partial_y P(x,y)=h(x,y)$ everywhere.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise 9.1.9,
-p. 70. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§9.1, Exercise 9.1.9, p. 70. -/
 theorem contDiff_primitive_and_initial_value (hg : ContDiff ℝ 1 g) (hh : Continuous h.uncurry)
     (hd : Continuous d.uncurry) (hhx : ∀ x t, HasDerivAt (fun s => h s t) (d x t) x) :
     ContDiff ℝ 1 (primitive g h).uncurry ∧ (∀ x, primitive g h x 0 = g x) ∧
@@ -123,8 +124,9 @@ Suppose $h(x,t)$ is continuous on the plane and $G(x,0)=g(x)$ for all real $x$. 
 the derivative of $t\mapsto G(x,t)$ exists at every $y$ and equals $h(x,y)$, then
 $G(x,y)=g(x)+\int_0^y h(x,t)\,dt$ for all $x,y$. No differentiability in $x$ is required.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise 9.1.9,
-p. 70. Uniqueness among solutions only differentiable in the endpoint variable is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§9.1, Exercise 9.1.9, p. 70. Uniqueness among solutions only differentiable in the endpoint variable
+is derived here. -/
 theorem eq_primitive_of_initial_value (hh : Continuous h.uncurry) {G : ℝ → ℝ → ℝ}
     (h0 : ∀ x, G x 0 = g x) (hG : ∀ x y, HasDerivAt (G x) (h x y) y) : G = primitive g h := by
   funext x y
