@@ -376,7 +376,6 @@ theorem rateVoltage_derivative {K : {f : ℝ → ℝ // Function.Periodic f (2 *
     simp only [map_add, map_one, conj_conj, map_zero] at h'
     exact hz (by linear_combination h')
   apply ((hc.const_sub 1).fun_div (hc.const_add 1) hden).congr_deriv
-  dsimp only
   simp only [rateVoltage, field, map_add, map_div₀, map_sub, map_mul, map_pow, map_one,
     map_ofNat, conj_ofReal, conj_I, ofReal_add, ofReal_mul]
   field_simp [hden] <;> ring
@@ -454,7 +453,7 @@ theorem voltageDensity_eq_cauchy {z : ℂ} (hz : ‖z‖ < 1) (v : ℝ) :
         Function.comp_apply, herglotzRieszKernel_def, sub_zero, e]
     _ = π⁻¹ * W.re * ((v - W.im) ^ 2 + W.re ^ 2)⁻¹ := by
       rw [hr]
-      field_simp [show 1 + v ^ 2 ≠ 0 by positivity] <;> ring
+      field_simp [show 1 + v ^ 2 ≠ 0 by positivity]
     _ = _ := rfl
 
 -- The centered part of v times a Cauchy density has a logarithmic primitive. At symmetric
