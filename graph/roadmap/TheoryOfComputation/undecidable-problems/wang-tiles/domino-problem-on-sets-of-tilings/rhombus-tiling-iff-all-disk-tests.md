@@ -10,10 +10,11 @@ Let $X$ be an edge-to-edge rhombus subshift specified by forbidden patterns $F$ 
 ## Proof depends on
 
 - [Compactness of rhombus tiling spaces](compactness-of-rhombus-tiling-spaces.md)
+- [Passing from centered finite patches to a whole-plane tiling](local-limit-of-centered-rhombus-patches.md)
 
 ## Expansion
 
-The forward direction takes patches of a tiling. The reverse direction does not require the chosen patches to be nested. Center them at their disk vertices and take a subsequential limit as their radii grow. For each fixed forbidden pattern, all sufficiently late patches avoid it, so it cannot occur in the limit.
+The forward direction takes patches of a tiling. For the reverse direction, center each finite witness at its disk vertex. The finite-patch limit step supplies a subsequence converging locally to a matching whole-plane tiling; the witnesses need not be nested or individually extendable. For each fixed forbidden pattern, all sufficiently late patches avoid it, so it cannot occur in the limit.
 
 ## Sources
 

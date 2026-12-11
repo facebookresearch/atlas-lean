@@ -1,11 +1,12 @@
 # Coding nonhalting by plane Wang tilings
 
-From a Turing machine $M$ one can effectively construct a finite set of square Wang tiles that admits a matching tiling of the whole plane if and only if $M$ does not halt on the empty tape.
+From a Turing machine $M$ one can effectively construct a finite set of square Wang tiles that admits a matching tiling of the whole plane if and only if $M$ does not halt on the empty input word $\varepsilon$: the simulated computation starts on an empty tape.
 
 ## Depends on
 
 - [Wang tiles and valid tilings](../wang-tiles-and-valid-tilings.md)
 - [Mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Halting of a machine on an input word](../../../equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/tm2-halts-on.md)
 
 ## Proof depends on
 

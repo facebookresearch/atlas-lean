@@ -10,11 +10,11 @@ Let $X$ be an edge-to-edge rhombus subshift on a fixed finite shapeset, defined 
 ## Proof depends on
 
 - [A rhombus tiling exists exactly when every disk test succeeds](rhombus-tiling-iff-all-disk-tests.md)
-- [Effective enumeration of the patches used in the disk test](effective-enumeration-of-disk-patches.md)
+- [Effective finite obstructions for rhombus tileability](effective-enumeration-of-disk-patches.md)
 
 ## Expansion
 
-For each radius, take the initial forbidden patterns and test the finite patches. Compactness identifies a negative instance with failure at some radius. With an enumeration of forbidden patterns supplied as an oracle, the source gives the corresponding upper bound relative to that oracle; it does not give relative hardness.
+The source tests finite patches against initial segments of the forbidden patterns. The disk criterion explains why a failed test witnesses nonexistence and why a negative instance eventually has such a witness. Obtaining an effective finite test from the given presentation is a separate proof obligation. With an enumeration of forbidden patterns supplied as an oracle, the source gives the corresponding upper bound relative to that oracle; it does not give relative hardness.
 
 ## Sources
 

@@ -20,8 +20,9 @@ The hardness proof reads a square Wang tiling from occurrences of a recurrent rh
 
 - [The finite disk test for a rhombus tiling](finite-disk-test-for-rhombus-tilings.md)
 - [Compactness of rhombus tiling spaces](compactness-of-rhombus-tiling-spaces.md)
+- [Passing from centered finite patches to a whole-plane tiling](local-limit-of-centered-rhombus-patches.md)
 - [A rhombus tiling exists exactly when every disk test succeeds](rhombus-tiling-iff-all-disk-tests.md)
-- [Effective enumeration of the patches used in the disk test](effective-enumeration-of-disk-patches.md)
+- [Effective finite obstructions for rhombus tileability](effective-enumeration-of-disk-patches.md)
 - [The effective rhombus domino problem is co-computably enumerable](effective-rhombus-domino-upper-bound.md)
 
 ### The lower bound: a square grid in a rhombus tiling
