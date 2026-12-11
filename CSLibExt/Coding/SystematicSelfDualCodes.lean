@@ -15,9 +15,12 @@ import Mathlib.Tactic
 /-!
 # The hull and self-duality of a systematic code
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercises 2.30 and 2.33(1)–(2), p. 50.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercises 2.30 and 2.33(1)–(2), p. 50, ask for a nontrivial
+hull example, the dimension of a self-dual code, and binary repeated-block self-duality. The
+systematic hull rank formula and the test $AA^{\mathsf T}=-I$ for a general systematic
+generator are proved here.
 -/
 
 @[expose] public section
