@@ -129,4 +129,65 @@ theorem parameterCylinder_volume_pos {n : ℕ} (x : V n) {D : ℝ} (hD : 0 < D) 
   exact ENNReal.mul_pos (measure_ball_pos volume _ hD).ne' (by
     rw [Ne, ENNReal.ofReal_eq_zero, not_le]; linarith)
 
+private theorem reliability_of_count_le {z φ : ℝ} (hz : 0 < z) (hz' : z < 1)
+    (hφ : 0 < φ) {M : ℕ} (hM : (M : ℝ) ≤ -Real.log φ * ((1 - z) / z)) :
+    φ ≤ (1 - z) ^ M := by
+  have h1 : 0 < 1 - z := sub_pos.mpr hz'
+  have hl : -(z / (1 - z)) ≤ Real.log (1 - z) := by
+    calc
+      _ = 1 - (1 - z)⁻¹ := by field_simp; ring
+      _ ≤ _ := Real.one_sub_inv_le_log_of_pos h1
+  have hc : (M : ℝ) * z ≤ -Real.log φ * (1 - z) := by
+    rw [← mul_div_assoc] at hM
+    exact (le_div_iff₀ hz).mp hM
+  apply (Real.log_le_log_iff hφ (pow_pos h1 _)).mp
+  rw [Real.log_pow]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg M))
+  rw [mul_neg, ← mul_div_assoc, le_neg_comm, div_le_iff₀ h1]
+  exact hc
+
+/-- With `0 < θ < ‖w‖` and reliability `0 < φ < 1`, write
+`α = log (‖w‖ / sqrt (‖w‖² - θ²))`. Then `α > 0`, and for every natural number of background
+stimuli up to `floor (-log φ * (2 exp (α n) - 1))`, the lower bound in (15) is at least `φ`.
+This is the integer capacity guarantee; it does not round a real-valued capacity upwards.
+Sources: Tyukin et al., *High-Dimensional Brain*, Corollary 1, (18) and Appendix C, (34)–(35),
+https://doi.org/10.1007/s11538-018-0415-5. -/
+theorem capacity_lower_bound {n : ℕ} (w : V n) {θ φ : ℝ} (hθ : 0 < θ) (hw : θ < ‖w‖)
+    (hφ : 0 < φ) (hφ' : φ < 1) :
+    let α := Real.log (‖w‖ / Real.sqrt (‖w‖ ^ 2 - θ ^ 2))
+    0 < α ∧ ∀ M : ℕ, M ≤ ⌊-Real.log φ * (2 * Real.exp (α * n) - 1)⌋₊ →
+      φ ≤ (1 - (1 - (θ / ‖w‖) ^ 2) ^ ((n : ℝ) / 2) / 2) ^ M := by
+  let r := Real.sqrt (‖w‖ ^ 2 - θ ^ 2)
+  have hw' := hθ.trans hw
+  have hs : 0 < ‖w‖ ^ 2 - θ ^ 2 := by nlinarith [mul_pos (sub_pos.mpr hw) (add_pos hw' hθ)]
+  have hr : 0 < r := Real.sqrt_pos.2 hs
+  have hrw : r < ‖w‖ := by
+    apply (Real.sqrt_lt (by positivity) hw').2
+    nlinarith [sq_pos_of_pos hθ]
+  have hα := Real.log_pos ((one_lt_div hr).2 hrw)
+  refine ⟨hα, fun M hM => ?_⟩
+  let q := r / ‖w‖
+  have hq : 0 < q := div_pos hr hw'
+  have hq' : q ≤ 1 := (div_le_one hw').2 hrw.le
+  have hfrac : 1 - (θ / ‖w‖) ^ 2 = (‖w‖ ^ 2 - θ ^ 2) / ‖w‖ ^ 2 := by
+    field_simp; ring
+  have hpow : (1 - (θ / ‖w‖) ^ 2) ^ ((n : ℝ) / 2) = q ^ n := by
+    rw [hfrac, Real.rpow_div_two_eq_sqrt _ (by positivity), Real.rpow_natCast,
+      Real.sqrt_div hs.le, Real.sqrt_sq hw'.le]
+  have hexp : Real.exp (Real.log (‖w‖ / r) * n) = (q ^ n)⁻¹ := by
+    rw [mul_comm, Real.exp_nat_mul, Real.exp_log (div_pos hw' hr), ← inv_pow]
+    simp [q]
+  change M ≤ ⌊-Real.log φ * (2 * Real.exp (Real.log (‖w‖ / r) * n) - 1)⌋₊ at hM
+  rw [hexp] at hM
+  have hp := pow_pos hq n
+  have hp' := pow_le_one₀ hq.le hq' (n := n)
+  have hcoef : 2 * (q ^ n)⁻¹ - 1 = (1 - q ^ n / 2) / (q ^ n / 2) := by
+    field_simp; ring
+  rw [hcoef] at hM
+  have hM' := (Nat.cast_le.mpr hM : (M : ℝ) ≤ _).trans (Nat.floor_le (by
+    apply mul_nonneg (neg_nonneg.mpr (Real.log_nonpos hφ.le hφ'.le))
+    exact div_nonneg (by linarith) (by positivity)))
+  rw [hpow]
+  exact reliability_of_count_le (by positivity) (by linarith) hφ hM'
+
 end ThresholdNeuron
