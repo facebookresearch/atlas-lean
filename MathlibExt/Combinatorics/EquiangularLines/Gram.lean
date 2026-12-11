@@ -11,6 +11,8 @@ module
 public import MathlibExt.Combinatorics.EquiangularLines.Basic
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Analysis.InnerProductSpace.GramMatrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Equiangular families and Gram forms of graphs
@@ -30,6 +32,48 @@ namespace MathlibExt.Combinatorics.EquiangularLines
 
 open Matrix
 
+/-- Entries of `gramForm G μ`. -/
+private lemma gramForm_apply {V : Type*} [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (μ : ℝ) (i j : V) :
+    gramForm G μ i j = (if i = j then μ else 0) - (if G.Adj i j then 1 else 0) + 1 / 2 := by
+  unfold gramForm
+  simp [Matrix.one_apply]
+
+/-- Entries of `2α • gramForm G μ` for `μ = (1 - α) / (2α)`: `1` on the diagonal, `-α` on edges
+and `α` on non-edges. -/
+private lemma smul_gramForm_apply {α : ℝ} (hα : 0 < α) {V : Type*} [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (i j : V) :
+    ((2 * α) • gramForm G ((1 - α) / (2 * α))) i j =
+      if i = j then 1 else if G.Adj i j then -α else α := by
+  rw [Matrix.smul_apply, gramForm_apply, smul_eq_mul]
+  split_ifs with h₁ h₂ h₂
+  · exact absurd h₂ (h₁ ▸ G.loopless.irrefl i)
+  · field_simp
+    ring
+  · ring
+  · ring
+
+/-- The Gram form of the negative-inner-product graph is a positive multiple of the Gram matrix
+of the family. -/
+private lemma gramForm_negGraph_eq_smul_gram {α : ℝ} (hα : 0 < α) {d : ℕ} {V : Type*}
+    [DecidableEq V] (w : V → EuclideanSpace ℝ (Fin d)) (hw : ∀ i, ‖w i‖ = 1)
+    (hwα : ∀ i j, i ≠ j → |inner ℝ (w i) (w j)| = α) :
+    gramForm (negGraph w α) ((1 - α) / (2 * α)) = (1 / (2 * α)) • gram ℝ w := by
+  refine Matrix.ext fun i j => ?_
+  rw [gramForm_apply, Matrix.smul_apply, gram_apply, smul_eq_mul]
+  split_ifs with hij hadj hadj
+  · exact absurd hadj (hij ▸ (negGraph w α).loopless.irrefl i)
+  · subst hij
+    rw [real_inner_self_eq_norm_sq, hw]
+    field_simp
+    ring
+  · rw [hadj.2]
+    field_simp
+    ring
+  · rw [((abs_eq hα.le).1 (hwα i j hij)).resolve_right fun h => hadj ⟨hij, h⟩]
+    field_simp
+    ring
+
 /-- **Gram form of an equiangular family.** Let $0 < \alpha$ and let $w_i$ ($i \in V$) be unit
 vectors in $\mathbb{R}^d$ with $|\langle w_i, w_j \rangle| = \alpha$ for $i \ne j$. With
 $\mu = (1 - \alpha)/(2\alpha)$ and $G$ the graph of negative inner products, the matrix
@@ -42,8 +86,12 @@ theorem gramForm_negGraph {α : ℝ} (hα : 0 < α) {d : ℕ} {V : Type*} [Finty
     (hwα : ∀ i j, i ≠ j → |inner ℝ (w i) (w j)| = α) :
     (gramForm (negGraph w α) ((1 - α) / (2 * α))).PosSemidef ∧
       (gramForm (negGraph w α) ((1 - α) / (2 * α))).rank ≤ d := by
-  sorry
+  rw [gramForm_negGraph_eq_smul_gram hα w hw hwα]
+  refine ⟨(posSemidef_gram ℝ w).smul (by positivity), ?_⟩
+  rw [gram_eq_conjTranspose_mul (EuclideanSpace.basisFun (Fin d) ℝ) w, ← smul_mul]
+  exact (rank_mul_le_right _ _).trans ((rank_le_card_height _).trans (Fintype.card_fin d).le)
 
+open scoped MatrixOrder in
 /-- **Equiangular family of a graph.** Let $0 < \alpha < 1$, $\mu = (1 - \alpha)/(2\alpha)$, and
 let $G$ be a finite simple graph on $V$ whose matrix $\mu I - A_G + J/2$ is positive
 semidefinite of rank at most $d$. Then there is a set of $|V|$ unit vectors in $\mathbb{R}^d$
@@ -57,6 +105,67 @@ theorem exists_finset_of_gramForm {α : ℝ} (hα : α ∈ Set.Ioo 0 1) {d : ℕ
     (hrank : (gramForm G ((1 - α) / (2 * α))).rank ≤ d) :
     ∃ s : Finset (EuclideanSpace ℝ (Fin d)), s.card = Fintype.card V ∧ (∀ x ∈ s, ‖x‖ = 1) ∧
       (s : Set (EuclideanSpace ℝ (Fin d))).Pairwise fun x y => |inner ℝ x y| = α := by
-  sorry
+  obtain ⟨hα0, hα1⟩ := hα
+  obtain ⟨B, hB⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp
+    (hpsd.smul (by positivity : (0 : ℝ) ≤ 2 * α)).nonneg
+  have hΓ : ∀ i j, (star B * B) i j = if i = j then 1 else if G.Adj i j then -α else α := by
+    intro i j
+    rw [← hB, smul_gramForm_apply hα0]
+  have hrankB : B.rank ≤ d := by
+    rw [← rank_conjTranspose_mul_self, ← star_eq_conjTranspose, ← hB, ← smul_one_mul]
+    exact (rank_mul_le_right _ _).trans hrank
+  let e : (V → ℝ) ≃ₗ[ℝ] EuclideanSpace ℝ V := (WithLp.linearEquiv 2 ℝ (V → ℝ)).symm
+  let c : V → EuclideanSpace ℝ V := fun i => e (B.col i)
+  have hc : ∀ i j, inner ℝ (c i) (c j) = (star B * B) i j := by
+    intro i j
+    rw [star_eq_conjTranspose, Matrix.mul_apply]
+    simp [c, e, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, mul_comm]
+  let W := Submodule.span ℝ (Set.range c)
+  have hW : Module.finrank ℝ W ≤ d := by
+    have hWeq : W = (Submodule.span ℝ (Set.range B.col)).map (e : (V → ℝ) →ₗ[ℝ] _) := by
+      rw [← Submodule.span_image, ← Set.range_comp]
+      rfl
+    rw [hWeq, LinearEquiv.finrank_map_eq, ← rank_eq_finrank_span_cols]
+    exact hrankB
+  let b := stdOrthonormalBasis ℝ W
+  let v : Fin (Module.finrank ℝ W) → EuclideanSpace ℝ (Fin d) :=
+    fun k => EuclideanSpace.single (Fin.castLE hW k) 1
+  have hv : Orthonormal ℝ v :=
+    EuclideanSpace.orthonormal_single.comp _ (Fin.castLE_injective hW)
+  let x : V → W := fun i => ⟨c i, Submodule.subset_span (Set.mem_range_self i)⟩
+  let u : V → EuclideanSpace ℝ (Fin d) := fun i => ∑ k, b.repr (x i) k • v k
+  have hu : ∀ i j, inner ℝ (u i) (u j) = if i = j then 1 else if G.Adj i j then -α else α := by
+    intro i j
+    have hx : inner ℝ (x i) (x j) = inner ℝ (c i) (c j) := rfl
+    rw [← hΓ, ← hc, ← hx, ← b.repr.inner_map_map (x i) (x j), hv.inner_sum]
+    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+    exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+  have hnorm : ∀ i, ‖u i‖ = 1 := by
+    intro i
+    have h : ‖u i‖ ^ 2 = 1 := by
+      rw [← real_inner_self_eq_norm_sq, hu]
+      simp
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h
+  have hoff : ∀ i j, i ≠ j → |inner ℝ (u i) (u j)| = α := by
+    intro i j hij
+    rw [hu]
+    simp only [hij, ↓reduceIte]
+    split_ifs <;> simp [abs_of_pos hα0]
+  have hinj : Function.Injective u := by
+    intro i j h
+    by_contra hij
+    have h' := hoff i j hij
+    rw [h, real_inner_self_eq_norm_sq, hnorm] at h'
+    norm_num at h'
+    linarith
+  refine ⟨Finset.univ.image u, ?_, ?_, ?_⟩
+  · rw [Finset.card_image_of_injective _ hinj, Finset.card_univ]
+  · intro y hy
+    obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hy
+    exact hnorm i
+  · intro y hy z hz hyz
+    obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hy)
+    obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hz)
+    exact hoff i j fun h => hyz (h ▸ rfl)
 
 end MathlibExt.Combinatorics.EquiangularLines
