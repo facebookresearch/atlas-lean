@@ -87,7 +87,12 @@ private theorem arc_deriv {a : ℝ} (ha : 0 < a) (b u x t : ℝ) :
     HasDerivAt (arc a (b * u / a) x) (-a * arc a (b * u / a) x t + b * u) t := by
   let E := b * u / a
   have hd := (((hasDerivAt_id t).const_mul a).neg.exp.const_mul (E - x)).const_sub E
-  convert hd using 1 <;> dsimp [arc, E] <;> field_simp [ha.ne'] <;> ring
+  change HasDerivAt (fun s => E - (E - x) * exp (-(a * s))) _ t
+  apply hd.congr_deriv
+  change -((E - x) * (exp (-(a * t)) * -(a * 1))) = -a * arc a E x t + b * u
+  dsimp [arc, E]
+  field_simp [ha.ne']
+  ring
 
 private theorem voltage_left (p : TwoArc) (a b x : ℝ) {t : ℝ} (ht : t ≤ p.switch) :
     p.voltage a b x t = arc a (b * p.left / a) x t := by simp [TwoArc.voltage, ht]
