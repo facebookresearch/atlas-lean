@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationDynamics.LogisticPatchCharacteristics
+import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FieldSimp
@@ -29,7 +31,8 @@ private lemma stock_deriv {z : ℝ} (hz : 0 ≤ z) {a : ℝ} (ha : 0 ≤ a) :
     simpa using (hasDerivAt_id a).neg.exp
   have hd := (((he.const_sub 1).const_mul z).const_add 1)
   convert (he.const_mul z).div hd (hden ha hz).ne' using 1
-  unfold stock; field_simp [(hden ha hz).ne']; ring
+  · funext s; rfl
+  · unfold stock; field_simp [(hden ha hz).ne']; ring
 
 private def patch (r : ℝ) (hr : 0 < r) : LogisticWindow Unit where
   B := 2
@@ -58,7 +61,8 @@ private def patch (r : ℝ) (hr : 0 < r) : LogisticWindow Unit where
   linear_deriv := fun x a _ i => by
     simpa [Matrix.mulVec, dotProduct, mul_assoc] using ((hasDerivAt_id a).neg.exp.mul_const (x ()))
   flow_zero := fun x _ => by ext i; cases i; simp [stock]
-  flow_nonneg := fun x hx a ha i => div_nonneg (mul_nonneg (hx ()) (exp_pos _).le) (hden ha.1 (hx ())).le
+  flow_nonneg := fun x hx a ha _ =>
+    div_nonneg (mul_nonneg (hx ()) (exp_pos _).le) (hden ha.1 (hx ())).le
   flow_cont := fun x hx i a ha => (stock_deriv (hx ()) ha.1).continuousAt.continuousWithinAt
   flow_deriv := fun x hx a ha i => by
     simpa [Matrix.mulVec, dotProduct] using stock_deriv (hx ()) ha.1.le
@@ -75,7 +79,9 @@ private lemma accessible {r : ℝ} (hr : 0 < r) : ∀ i : Unit, ∃ b ∈ Ioo 0 
 private lemma reproduction {r : ℝ} (hr : 0 < r) (i j : Unit) :
     nextGeneration (patch r hr).B (patch r hr).m (patch r hr).Y i j = r := by
   change (∫ a in Ioo (0 : ℝ) 2, 2 * r * max (a - 1) 0 * exp a * exp (-a)) = r
-  simp_rw [mul_assoc, ← exp_add, add_neg_cancel, exp_zero, mul_one]
+  have hh (a : ℝ) : 2 * r * max (a - 1) 0 * exp a * exp (-a) = 2 * r * max (a - 1) 0 := by
+    rw [mul_assoc _ (exp a), ← exp_add, add_neg_cancel, exp_zero, mul_one]
+  simp_rw [hh]
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le (by norm_num)]
   let f (a : ℝ) := 2 * r * max (a - 1) 0
   have hcont : Continuous f := by dsimp [f]; fun_prop
@@ -106,7 +112,7 @@ example {x : Unit → ℝ} (hx : 0 ≤ x)
   have he : (nextGeneration (patch 1 one_pos).B (patch 1 one_pos).m (patch 1 one_pos).Y).map
       Complex.ofReal = (1 : Matrix Unit Unit ℂ) := by
     ext i j; cases i; cases j; simp [Matrix.map_apply, reproduction]
-  rw [he, spectralRadius_one]
+  simp only [he, spectrum.spectralRadius_one, le_rfl]
 
 example : ∃! x : Unit → ℝ, 0 ≤ x ∧ x ≠ 0 ∧
     newbornReturn 2 (patch 2 (by norm_num)).m (patch 2 (by norm_num)).Φ x = x := by

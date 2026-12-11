@@ -360,4 +360,30 @@ theorem infinite_lifespan_counterexample :
       exact mul_nonneg (by positivity) (density_bounds b (le_of_lt ha) ht).1
     simp [density, ht, cohort, survival, abs_of_nonneg hn]
 
+/-- A compatible bounded continuous newborn trace gives a continuous nonnegative density on
+the closed age-time quadrant, uniformly bounded by `max ‖b‖ 1` there. In particular, continuity
+holds where the initial and newborn characteristics meet, not just on the two open regions.
+Hypotheses: `b` is a bounded continuous real trace with `b 0 = 1`.
+Sources: arXiv:1608.04492v1, §§2–3, (1)–(3); gluing the explicit characteristics is derived here. -/
+theorem density_regular (b : ℝ →ᵇ ℝ) (hb : b 0 = 1) :
+    ContinuousOn (fun p : ℝ × ℝ => density b p.1 p.2) (Ici 0 ×ˢ Ici 0) ∧
+      ∀ a ≥ 0, ∀ t ≥ 0, 0 ≤ density b a t ∧ density b a t ≤ max ‖b‖ 1 := by
+  refine ⟨?_, fun _ ha _ ht => density_bounds b ha ht⟩
+  let s (p : ℝ × ℝ) := max (p.1 - p.2) 0
+  let z (p : ℝ × ℝ) := |b (max (p.2 - p.1) 0)| * exp (-(s p))
+  have hs : Continuous s := by dsimp [s]; fun_prop
+  have hz : Continuous z := by dsimp [z]; fun_prop
+  apply ContinuousOn.congr (f := fun p : ℝ × ℝ => cohort (z p) (s p) p.1)
+  · unfold cohort survival
+    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    intro p hp
+    exact (den_pos (mul_nonneg (abs_nonneg _) (exp_pos _).le)
+      (max_le (sub_le_self _ hp.2) hp.1)).ne'
+  · rintro ⟨a,t⟩ h
+    by_cases hat : a ≤ t
+    · simp [density, hat, s, z, max_eq_left (sub_nonneg.mpr hat), max_eq_right (sub_nonpos.mpr hat)]
+    · have hta := (lt_of_not_ge hat).le
+      simp [density, hat, s, z, max_eq_left (sub_nonneg.mpr hta), max_eq_right (sub_nonpos.mpr hta),
+        hb]
+
 end AgeStructuredPatch
