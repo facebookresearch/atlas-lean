@@ -8,7 +8,7 @@ Indeed, subtracting the two differential equations after cross-multiplication gi
 
 $$(\lambda-\mu)\int_a^b u(t)v(t)\,dt=\bigl[u(t)v'(t)-u'(t)v(t)\bigr]_{t=a}^{t=b}.$$
 
-The endpoint expressions are equal by periodicity; neither expression has to vanish separately.
+The endpoint expressions are equal by the two periodic conditions.
 
 ## Depends on
 
