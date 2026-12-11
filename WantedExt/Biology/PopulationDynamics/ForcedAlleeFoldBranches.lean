@@ -37,7 +37,7 @@ namespace ForcedAllee
  agreeing a.e. parameter by parameter on a left neighborhood including `c`, with the order,
  regularity, invariance and domination properties of `SkewProduct.FoldBranches` at time one.
  This construction is the deferred input, not the exponent comparison or its limits.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, (2)–(9), §§2.1–2.4 and proof of Theorem 4.1,
  arXiv:1904.06507v2; Nonlinearity 35 (2022), 6485–6527, doi:10.1088/1361-6544/ac98ee. -/
 theorem_wanted System.exists_regular_fold_representatives {Ω : Type*} [MeasurableSpace Ω]

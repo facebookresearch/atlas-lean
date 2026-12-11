@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 import Mathlib.Tactic.Linarith
 
@@ -33,7 +34,7 @@ namespace SkewProduct
 /-- The one-step graph exponent is the integral of `log |∂ₓ f(θ, φ(θ))|` against `μ`.
 For an arbitrary fibre map and section this is a totalized integral: the dynamical interpretation
 requires an invariant graph over a stationary base and an integrable log derivative.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, §2.1, (18), arXiv:1904.06507. -/
 noncomputable def graphExponent {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (f : Ω → ℝ → ℝ) (φ : Ω → ℝ) : ℝ := ∫ θ, Real.log (deriv (f θ) (φ θ)) ∂μ
@@ -43,7 +44,7 @@ noncomputable def graphExponent {Ω : Type*} [MeasurableSpace Ω] (μ : Measure 
  continuity of the fibre derivative at the limiting parameter and graph point almost everywhere,
  and nonvanishing there. The log derivatives along the approaching graphs must eventually be
  a.e. strongly measurable and bounded in absolute value a.e. by a common integrable function.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, proof of Theorem 4.1, arXiv:1904.06507. -/
 theorem tendsto_graphExponent {Ω P : Type*} [MeasurableSpace Ω] [TopologicalSpace P]
     {μ : Measure Ω} {l : Filter P} [l.IsCountablyGenerated] {c : P}
@@ -113,7 +114,7 @@ private theorem integral_strict {Ω : Type*} [MeasurableSpace Ω] {μ : Measure 
  measure. Almost every fibre map is strictly concave on a set containing both graph points and
  differentiable at both, with positive derivative at the upper point. Both endpoint log
  derivatives are integrable. No uniform lower bound on the graph separation is needed.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, Theorems 2.2 and 2.5 (critical signs);
  the secant and truncation argument is given here. arXiv:1904.06507. -/
 theorem graphExponent_signs_of_strictConcave {Ω : Type*} [MeasurableSpace Ω]
@@ -155,7 +156,7 @@ theorem graphExponent_signs_of_strictConcave {Ω : Type*} [MeasurableSpace Ω]
  nonzero a.e. along the graph and its logarithm is integrable. For each positive integer time
  the next fibre agrees locally at the graph, a.e., with one step followed by the remaining
  steps over the shifted base. These local identities suffice: no global inverse is needed.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, (14)–(18), arXiv:1904.06507v2. -/
 theorem graphExponent_eq_of_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {T : Ω → Ω} {F : ℝ≥0 → Ω → ℝ → ℝ} {φ : Ω → ℝ} {a : ℝ} (hT : MeasurePreserving T μ μ)
@@ -177,8 +178,9 @@ theorem graphExponent_eq_of_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
       have hm : ∀ᵐ θ ∂μ, deriv (F (k + 1 + 1) θ) (φ θ) =
           deriv (F (k + 1) (T θ)) (φ (T θ)) * deriv (F 1 θ) (φ θ) := by
         filter_upwards [hc', hinv, hd, hT.quasiMeasurePreserving.ae hn] with θ hcomp hv h1 h2
-        rw [hcomp.deriv_eq, deriv_comp (φ θ) _ (differentiableAt_of_deriv_ne_zero h1), hv]
-        exact hv ▸ differentiableAt_of_deriv_ne_zero h2
+        have houter : DifferentiableAt ℝ (F (k + 1) (T θ)) (F 1 θ (φ θ)) :=
+          hv.symm ▸ differentiableAt_of_deriv_ne_zero h2
+        rw [hcomp.deriv_eq, deriv_comp (φ θ) houter (differentiableAt_of_deriv_ne_zero h1), hv]
       have hlog : g (k + 1 + 1) =ᵐ[μ] fun θ ↦ g (k + 1) (T θ) + g 1 θ := by
         filter_upwards [hm, hd, hT.quasiMeasurePreserving.ae hn] with θ hmθ h1 h2
         simp only [g, hmθ, Real.log_mul h2 h1]
@@ -193,7 +195,7 @@ theorem graphExponent_eq_of_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
       · change (∫ θ, g (k + 1 + 1) θ ∂μ) = _
         rw [integral_congr_ae hlog, integral_add hj hi, ← hmap]
         change graphExponent μ (F (k + 1)) φ + graphExponent μ (F 1) φ = _
-        rw [he, add_mul, one_mul]
+        rw [he, add_mul ((k : ℝ) + 1) 1, one_mul]
   have hs : Tendsto (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ≥0)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
   apply tendsto_nhds_unique tendsto_const_nhds ((ha.comp hs).congr _)

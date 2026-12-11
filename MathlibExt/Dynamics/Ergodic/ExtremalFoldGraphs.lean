@@ -29,7 +29,7 @@ namespace SkewProduct
 /-- A measurable section (up to null sets) takes values a.e. in the fibre sets `I θ` and is
  invariant if, for each time `t`, `f t θ (φ θ) = φ (T t θ)` almost everywhere. Null sets can
  depend on time. There are no continuity or uniform-separation requirements.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, §2.1, (16), arXiv:1904.06507v2. -/
 def IsInvariantGraphIn {Ω τ : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T : τ → Ω → Ω)
     (f : τ → Ω → ℝ → ℝ) (I : Ω → Set ℝ) (φ : Ω → ℝ) : Prop :=
@@ -62,11 +62,12 @@ private theorem graph_limit_mem {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measu
 
 /-- Lower and upper monotone extremal branches converge pointwise a.e. from the left. The base
  maps preserve `μ`, the fibre sets are closed a.e., and for each time the fibre maps are jointly
- continuous in parameter and state a.e. Both branches are invariant in the strip just below `c`.
+ jointly continuous in parameter and state at each critical strip point a.e. Both branches are
+ invariant in the strip just below `c`.
  Use versions extended monotonically in the parameter: a.e. the lower increases and the upper
  decreases, including their values at `c`. Every invariant graph in the critical strip lies
  between the two critical sections a.e. No continuity of the branches is assumed.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, proof of Theorem 4.1, arXiv:1904.06507v2. -/
 theorem tendsto_extremal_graphs {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {T : τ → Ω → Ω} {f : ℝ → τ → Ω → ℝ → ℝ} {I : Ω → Set ℝ} {lo hi : ℝ → Ω → ℝ}

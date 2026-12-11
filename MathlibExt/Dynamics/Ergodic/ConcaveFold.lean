@@ -27,14 +27,15 @@ namespace SkewProduct
 
 /-- Regular extremal branches of a scalar fold with sampled time `t₁`. The base preserves `μ`;
  the fibre strip is closed a.e.; at each time the fibre maps are jointly continuous in parameter
- and state a.e. The measurable lower and upper sections are invariant in that strip just below
+ and state at critical strip points a.e. The measurable lower and upper sections are invariant in
+ that strip just below
  and at `c`; every critical invariant section lies between them. Almost everywhere the branches
  (extended constantly outside the parameter interval) are respectively increasing and decreasing
  in the weak sense and they are strictly ordered a.e. before `c`. At the sampled time the maps
  are strictly concave between the graphs, differentiable with positive derivatives at the two
  endpoints; the derivatives are jointly continuous there at `c`. The endpoint log derivatives
  are measurable and dominated in absolute value by one integrable envelope near and at `c`.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, Theorems 2.2, 2.5 and proof of 4.1,
  arXiv:1904.06507v2. -/
 structure FoldBranches {Ω τ : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T : τ → Ω → Ω)
@@ -62,7 +63,7 @@ structure FoldBranches {Ω τ : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T
  both sampled log-derivative means converge from below to their critical values. At a
  non-smooth collision with a.e. distinct ordered critical graphs the upper exponent is strictly
  negative and the lower strictly positive. If the critical graphs agree a.e., both are zero.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, Theorem 4.1 and (39), arXiv:1904.06507v2. -/
 theorem FoldBranches.lyapunovGap {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {T : τ → Ω → Ω} {f : ℝ → τ → Ω → ℝ → ℝ} {t₁ : τ}

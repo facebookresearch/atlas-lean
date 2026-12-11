@@ -34,7 +34,7 @@ namespace ForcedAllee
 /-- For growth `r`, capacity `K`, threshold `S`, mortality `β`, amplitude `κ` and forcing value
  `z`, the population velocity at `x` is `(r/K²)x(K-x)(x-S) - (β+κz)x`. This expression is
  totalized at `K = 0`; the population model uses `r > 0` and `0 < S < K`.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, (2), arXiv:1904.06507v2. -/
 noncomputable def velocity (r K S β κ z x : ℝ) : ℝ :=
   r / K ^ 2 * x * (K - x) * (x - S) - (β + κ * z) * x
@@ -47,7 +47,7 @@ private theorem velocity_deriv (r K S β κ z x : ℝ) : deriv (velocity r K S �
 
 /-- At every real state and for all real coefficients the second state derivative of (2) is
  `(r/K²)(-6x+2(K+S))`, independent of mortality and of the forcing signal.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, §2.3 following (20), arXiv:1904.06507v2. -/
 theorem velocity_deriv_two (r K S β κ z x : ℝ) :
     deriv (deriv (velocity r K S β κ z)) x = r / K ^ 2 * (-6 * x + 2 * (K + S)) := by
@@ -60,7 +60,7 @@ theorem velocity_deriv_two (r K S β κ z x : ℝ) :
 /-- For `r > 0` and `0 < K`, any threshold, mortality, forcing amplitude and forcing value,
  the Allee velocity is strictly concave on the closed half-line starting at `(K+S)/3`.
  Its second derivative vanishes at that endpoint and is strictly negative in the interior.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, §2.3, arXiv:1904.06507v2. -/
 theorem strictConcaveOn_velocity {r K : ℝ} (hr : 0 < r) (hK : 0 < K) (S β κ z : ℝ) :
     StrictConcaveOn ℝ (Ici ((K + S) / 3)) (velocity r K S β κ z) := by
@@ -80,7 +80,7 @@ theorem strictConcaveOn_velocity {r K : ℝ} (hr : 0 < r) (hK : 0 < K) (S β κ 
  rationally independent frequencies, or (ii) `(1+sin(θ₀+Wₜ))/2` for a real Brownian motion
  under `μ`. The identity with `z(Tₜω)` holds a.e. for the entire forward path. Phases are
  real representatives, with the sine providing the periodic identification.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, (3), (4) and §2.4, arXiv:1904.06507v2. -/
 def IsForcing {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T : ℝ≥0 → Ω → Ω)
     (z : Ω → ℝ) : Prop :=
@@ -96,7 +96,7 @@ def IsForcing {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T : ℝ≥0 �
  (2) at the current forcing and population. The fibre maps are defined on real inputs, with
  only nonnegative initial populations constrained by the ODE. The signal and each fixed-time
  fibre map are measurable. The equations hold pathwise almost surely.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, (2)–(4), (14)–(16), arXiv:1904.06507v2. -/
 structure System (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) (r K S κ : ℝ) where
   base : ℝ≥0 → Ω → Ω
@@ -124,7 +124,7 @@ structure System (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) (r K S κ :
  sections a.e. give two zero limits. The representative hypothesis is geometric, requires
  strictly concave fibres and domination as in `SkewProduct.FoldBranches`, and assumes neither
  exponent signs nor convergence. The parameter window locates the fold, not this implication.
-Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing of fold bifurcations and
+Sources: Remo, Fuhrmann and Jäger, *On the effect of forcing on fold bifurcations and
  early-warning signals in population dynamics*, Theorems 1 and 4.1, arXiv:1904.06507v2. -/
 theorem System.lyapunovGap {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {r K S κ c : ℝ} (M : System Ω μ r K S κ) {lo hi : ℝ → Ω → ℝ}
