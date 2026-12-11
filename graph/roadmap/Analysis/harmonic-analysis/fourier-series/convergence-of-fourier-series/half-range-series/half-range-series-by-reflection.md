@@ -33,4 +33,4 @@ Supply the full-period midpoint convergence result of Lebl’s Theorem 4.3.1 (p.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §4.4.1, p. 218, reflection and endpoint convention; §4.4.2, pp. 219–220, parity of the coefficient integrands and Theorem 4.4.1; §4.3.2, Theorem 4.3.1 and the paragraph on values at discontinuities, p. 211.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §4.4.1, p. 218, reflects the given values and normally assumes zero odd endpoint data; checking parity under this convention is posed as an exercise in Exercise 4.4.2. Here the odd representative is set to zero at both endpoints, which changes neither coefficient integrals nor one-sided limits. For the half-range coefficients see §§4.4.1–2, pp. 218–220, Theorem 4.4.1; for convergence to the periodic midpoint see §4.3.2, Theorem 4.3.1 and the following paragraph, p. 211.
