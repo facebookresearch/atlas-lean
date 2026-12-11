@@ -65,9 +65,11 @@ family of unit vectors in a real inner-product space. If $\langle v_i,v_j\rangle
 for distinct indices, the number of indices is at most $1+1/\varepsilon$. No dimension
 hypothesis on the ambient space is needed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.4, Lemma 4.4.3(2), pp. 83–85. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.4, Lemma 4.4.3(2), pp. 83–85, gives the bound $1+1/\varepsilon$
+for unit vectors in $\mathbb R^N$. Here the same bound is proved for a finite family in any
+real inner-product space, without assuming that the ambient dimension is finite. -/
 theorem card_le_one_add_inv (v : ι → E) {ε : ℝ} (hε : 0 < ε) (hu : ∀ i, ‖v i‖ = 1)
     (hip : Pairwise fun i j ↦ inner ℝ (v i) (v j) ≤ -ε) : (Fintype.card ι : ℝ) ≤ 1 + 1/ε := by
   classical
