@@ -206,6 +206,17 @@ private theorem common_ratio (c βA βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (n 
   simp only [slope, NNReal.coe_mul]
   ring
 
+/-- **No-immigration specialization.**
+For any nonnegative offspring means, `0 < t < 1`, and any initial count and horizon, the
+no-immigration path integral equals `exp(aₙ x)`, with the same geometric and arithmetic means
+as in the exact formula. Equal rates and the empty initial population are included.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, Theorem 2.2(a); the degenerate cases are
+derived here. -/
+theorem hellinger_noImmigration (βA βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (n x : ℕ) :
+    hellinger 0 βA 0 βH t n x = exp (slope ((βA : ℝ) ^ (t : ℝ) * (βH : ℝ) ^ (1 - (t : ℝ)))
+      ((t : ℝ) * βA + (1 - (t : ℝ)) * βH) n * x) := by
+  simpa using common_ratio 0 βA βH t n x
+
 private theorem slope_strictAnti {q b : ℝ} (hq : 0 < q) (hqb : q < b) : StrictAnti (slope q b) := by
   apply strictAnti_nat_of_succ_lt
   intro n

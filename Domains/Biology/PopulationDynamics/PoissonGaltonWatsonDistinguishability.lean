@@ -126,13 +126,16 @@ theorem separating_events {αA βA αH βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < �
 
 private theorem zero_path_lower (β : ℝ≥0) (x n : ℕ) :
     exp (-(β : ℝ) * x) ≤ pathMass 0 β n x (fun _ => 0) := by
+  have tail0 (m : ℕ) : Fin.tail (fun _ : Fin (m + 1) => (0 : ℕ)) = (fun _ => 0) := rfl
   have hz (m : ℕ) : pathMass 0 β m 0 (fun _ => 0) = 1 := by
     induction m with
     | zero => rfl
-    | succ m ih => simpa [pathMass, ProbabilityTheory.poissonMeasure_real_singleton, Fin.tail] using ih
+    | succ m ih => simp [pathMass, ProbabilityTheory.poissonMeasure_real_singleton, tail0, ih]
   cases n with
-  | zero => exact exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by positivity) (by positivity))
-  | succ n => simp [pathMass, ProbabilityTheory.poissonMeasure_real_singleton, Fin.tail, hz, neg_mul]
+  | zero =>
+    apply exp_le_one_iff.mpr
+    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr β.coe_nonneg) (Nat.cast_nonneg x)
+  | succ n => simp [pathMass, ProbabilityTheory.poissonMeasure_real_singleton, tail0, hz, neg_mul]
 
 /-- **Without immigration the two sequences cannot be entirely separated.**
 For any nonnegative offspring means `βA,βH` and deterministic initial population `x`,
@@ -152,7 +155,7 @@ theorem not_entirelySeparated_noImmigration (βA βH : ℝ≥0) (x : ℕ) :
     (hH.eventually_lt_const (exp_pos (-(βH : ℝ) * x)))).exists
   have atom (β : ℝ≥0) (S : Set (Fin (φ j) → ℕ)) (hw : (fun _ => 0) ∈ S) :
       exp (-(β : ℝ) * x) ≤ eventProb 0 β x S := by
-    refine (zero_path_lower β x _).trans ?_
+    refine (zero_path_lower β x (φ j)).trans ?_
     have h := le_hasSum (event_hasSum 0 β x S) (fun _ => 0) (fun w _ =>
       show 0 ≤ S.indicator (pathMass 0 β (φ j) x) w by
         by_cases h : w ∈ S <;> simp [h, mass_nonneg])
@@ -160,5 +163,114 @@ theorem not_entirelySeparated_noImmigration (βA βH : ℝ≥0) (x : ℕ) :
   by_cases hw : (fun _ => 0) ∈ E j
   · exact (not_le.mpr hjH) (atom βH _ hw)
   · exact (not_le.mpr hjA) (atom βA _ hw)
+
+private theorem event_defect (βA βH : ℝ≥0) (x n : ℕ) (E : Set (Fin n → ℕ))
+    (t : Ioo (0 : ℝ) 1) :
+    let u := 1 - (t : ℝ)
+    (t : ℝ) / 2 * eventProb 0 βA x E ≤ 1 - hellinger 0 βA 0 βH t n x +
+      u * exp (log 2 * t / u) * eventProb 0 βH x E := by
+  let u := 1 - (t : ℝ)
+  let C := u * exp (log 2 * t / u)
+  have hu : 0 < u := sub_pos.mpr t.2.2
+  let p := pathMass 0 βA n x
+  let q := pathMass 0 βH n x
+  have tilted (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : a ^ (t : ℝ) * b ^ u ≤ t / 2 * a + C * b := by
+    let v := log 2 * t / u
+    have h := Real.geom_mean_le_arith_mean2_weighted t.2.1.le hu.le
+      (mul_nonneg (exp_nonneg (-log 2)) ha) (mul_nonneg (exp_nonneg v) hb)
+      (show (t : ℝ) + u = 1 by dsimp [u]; ring)
+    have hh : exp (-log 2 * (t : ℝ)) * exp (v * u) = 1 := by
+      rw [← exp_add, show v * u = log 2 * t from div_mul_cancel₀ _ hu.ne']
+      simp
+    rw [mul_rpow (exp_nonneg _) ha, mul_rpow (exp_nonneg _) hb, ← exp_mul, ← exp_mul] at h
+    have hprod : exp (-log 2 * (t : ℝ)) * a ^ (t : ℝ) * (exp (v * u) * b ^ u) =
+        a ^ (t : ℝ) * b ^ u := by
+      calc _ = (exp (-log 2 * (t : ℝ)) * exp (v * u)) * (a ^ (t : ℝ) * b ^ u) := by ring
+           _ = _ := by rw [hh, one_mul]
+    rw [hprod, exp_neg, exp_log (by norm_num : 0 < (2 : ℝ))] at h
+    dsimp only [C]
+    change _ ≤ _ + u * exp v * b
+    linarith
+  have hcmp := hasSum_le (f := fun w => p w ^ (t : ℝ) * q w ^ u)
+    (g := fun w => ((t : ℝ) * p w + u * q w - ((t : ℝ)/2) * E.indicator p w) + C * E.indicator q w)
+    (fun w => by
+      have hp := mass_nonneg 0 βA n x w
+      have hq := mass_nonneg 0 βH n x w
+      by_cases hw : w ∈ E
+      · simp only [Set.indicator_of_mem hw]
+        linarith [tilted _ _ hp hq, mul_nonneg hu.le hq]
+      · simp only [Set.indicator_of_notMem hw, mul_zero, sub_zero, add_zero]
+        exact Real.geom_mean_le_arith_mean2_weighted t.2.1.le hu.le hp hq (by dsimp [u]; ring))
+    (hasSum_mix 0 βA 0 βH t n x) (((((hasSum_pathMass 0 βA n x).mul_left (t : ℝ)).add
+      ((hasSum_pathMass 0 βH n x).mul_left u)).sub ((event_hasSum 0 βA x E).mul_left _)).add
+      ((event_hasSum 0 βH x E).mul_left C))
+  change _ ≤ _ + C * _
+  dsimp only [u] at hcmp
+  linarith
+
+private noncomputable def geom (A H : ℝ≥0) (z : ℝ) : ℝ := (A : ℝ) ^ z * (H : ℝ) ^ (1-z)
+
+private noncomputable def arith (A H : ℝ≥0) (z : ℝ) : ℝ := z * A + (1-z) * H
+
+private theorem geom_cont {A H : ℝ≥0} (hA : 0 < A) (hH : 0 < H) : Continuous (geom A H) :=
+  (Real.continuous_const_rpow (show (A : ℝ) ≠ 0 from hA.ne')).mul
+    ((Real.continuous_const_rpow (show (H : ℝ) ≠ 0 from hH.ne')).comp (continuous_const.sub continuous_id))
+
+private theorem pick_left {a : ℝ} {P : ℝ → Prop} (h : ∀ᶠ z in 𝓝 a, P z) : ∃ z < a, P z := by
+  obtain ⟨l, u, ⟨hl, hu⟩, hi⟩ := h.exists_Ioo_subset
+  obtain ⟨z, hlz, hza⟩ := exists_between hl
+  exact ⟨z, hza, hi ⟨hlz, hza.trans hu⟩⟩
+
+private theorem pick_order {P : ℝ → Prop} (hp : ∀ᶠ z in 𝓝 (1 : ℝ), P z) :
+    ∃ t : Ioo (0 : ℝ) 1, 1/2 < (t : ℝ) ∧ P t := by
+  obtain ⟨z, hz, hhalf, h⟩ := pick_left ((eventually_gt_nhds (by norm_num : (1:ℝ)/2 < 1)).and hp)
+  exact ⟨⟨z, by constructor <;> linarith⟩, hhalf, h⟩
+
+-- At the critical boundary it is the strict inequality exp(d) > 1+d for d<0
+-- that provides the lower barrier, not a contraction with Lipschitz constant less than one.
+private theorem subcritical_barrier {A H : ℝ≥0} (hA : 0 < A) (hH : 0 < H) (hc : A ≤ 1)
+    (x : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ t : Ioo (0 : ℝ) 1, 1/2 < (t : ℝ) ∧ ∀ n, 1-ε < hellinger 0 A 0 H t n x := by
+  have hd0 : Tendsto (fun d : ℝ => exp (d * x)) (𝓝 0) (𝓝 1) := by
+    simpa using (continuous_exp.comp (continuous_id.mul_const (x : ℝ))).tendsto 0
+  obtain ⟨d, hd, hde⟩ := pick_left (hd0.eventually_const_lt (by linarith : 1-ε < 1))
+  have hv : d < (A : ℝ) * exp d - A := by
+    have h₁ := mul_lt_mul_of_pos_left (Real.add_one_lt_exp hd.ne) (show 0 < (A : ℝ) from hA)
+    nlinarith [mul_nonneg (show 0 ≤ 1 - (A : ℝ) from sub_nonneg.mpr hc) (neg_nonneg.mpr hd.le)]
+  have hF : Continuous (fun z : ℝ => geom A H z * exp d - arith A H z) :=
+    ((geom_cont hA hH).mul_const _).sub (by unfold arith; fun_prop)
+  have hF1 : d < geom A H 1 * exp d - arith A H 1 := by simpa [geom, arith] using hv
+  obtain ⟨t, ht, hi⟩ := pick_order ((hF.tendsto 1).eventually_const_lt hF1)
+  refine ⟨t, ht, fun n => ?_⟩
+  have hinv (m : ℕ) : d ≤ slope (geom A H t) (arith A H t) m := by
+    induction m with
+    | zero => exact hd.le
+    | succ m ih =>
+      exact hi.le.trans (sub_le_sub_right (mul_le_mul_of_nonneg_left (exp_le_exp.mpr ih)
+        (mul_nonneg (rpow_nonneg A.coe_nonneg _) (rpow_nonneg H.coe_nonneg _))) _)
+  rw [hellinger_noImmigration]
+  exact hde.trans_le (exp_le_exp.mpr (mul_le_mul_of_nonneg_right (hinv n) (Nat.cast_nonneg x)))
+
+/-- **Directional contiguity without immigration at or below criticality.**
+Both offspring means `βA,βH` are positive, `βA ≤ 1`, and there is no immigration.
+For any initial count and sequence of events, convergence of their hypothesis probabilities to
+zero implies convergence of their alternative probabilities to zero. No bound on `βH` is needed.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, §3.4 (CEa) and Corollary 3.6(b);
+the inclusion of equal means and zero initial count is derived here. -/
+theorem contiguous_noImmigration {βA βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < βH) (hc : βA ≤ 1)
+    (x : ℕ) (E : (n : ℕ) → Set (Fin n → ℕ))
+    (hE : Tendsto (fun n => eventProb 0 βH x (E n)) atTop (𝓝 0)) :
+    Tendsto (fun n => eventProb 0 βA x (E n)) atTop (𝓝 0) := by
+  apply tendsto_order.mpr
+  refine ⟨fun b hb => .of_forall fun n => hb.trans_le (event_nonneg ..), fun ε hε => ?_⟩
+  obtain ⟨t, ht, hbar⟩ := subcritical_barrier hA hH hc x (show 0 < ε/8 by positivity)
+  let C := (1-(t : ℝ)) * exp (log 2 * t / (1-(t : ℝ)))
+  have hC : Tendsto (fun n => C * eventProb 0 βH x (E n)) atTop (𝓝 0) := by simpa using hE.const_mul C
+  filter_upwards [hC.eventually_lt_const (show 0 < ε/8 by positivity)] with n hn
+  have h := event_defect βA βH x n (E n) t
+  change _ ≤ 1 - _ + C * _ at h
+  by_contra! hge
+  have := mul_le_mul_of_nonneg_left hge (show 0 ≤ (t : ℝ)/2 by have := t.2.1; positivity)
+  nlinarith [hbar n, mul_lt_mul_of_pos_right ht hε]
 
 end PoissonGaltonWatson
