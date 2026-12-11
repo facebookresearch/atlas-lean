@@ -61,15 +61,17 @@ theorem ncard_le (n s : ℕ) : (computableFunctions nand n s).ncard ≤ (n + s +
     _ ≤ a * (a ^ 2) ^ s * a := by gcongr <;> dsimp [a] <;> omega
     _ = a ^ (2 * s + 2) := by rw [← pow_mul, pow_add]; ring
 
-/-- **Sample admitting a bad bounded circuit.** Fix a distribution $D$ on $n$-bit inputs, a
-Boolean target $f$, a gate budget $s$, a sample length $m$, and a risk threshold $ε$. The event
-consists of input samples on which some single-output circuit using at most $s$ binary NAND
-gates agrees with $f$ at every observation although its probability of disagreement with $f$
-on a fresh input from $D$ exceeds $ε$.
+/-- **Sample admitting a bad bounded circuit.** Fix a measure $D$ on $n$-bit inputs, a Boolean
+target $f$, a gate budget $s$, a sample length $m$, and a risk threshold $ε$. The event consists of
+input samples on which some single-output circuit using at most $s$ binary NAND gates agrees with
+$f$ at every observation although the $D$-measure of the inputs where it disagrees with $f$ exceeds
+$ε$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 Exercise 5.11, p. 213, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The risk here measures unequal outputs, and the gate bound applies to each candidate. -/
+The exercise motivates the probability-measure case. Here the target is arbitrary, the gate
+budget applies to each candidate, and the error is disagreement mass rather than an order
+comparison of output bits. -/
 @[expose] def badSamples {n : ℕ} (D : Measure (Fin n → Bool)) (f : (Fin n → Bool) → Bool)
     (s m : ℕ) (ε : ℝ≥0∞) : Set (Fin m → Fin n → Bool) :=
   {x | ∃ h ∈ computableFunctions nand n s, ε < trueError D f h ∧ ∀ i, h (x i) = f (x i)}
@@ -109,11 +111,12 @@ theorem badSamples_le {n : ℕ} (D : Measure (Fin n → Bool)) [IsProbabilityMea
   apply mul_le_mul_left
   exact_mod_cast hc
 
-/-- **Logarithmic sample budget at one-percent error.** Let $D$ be any law on $n$ input bits
-and $f$ a fixed Boolean target. Suppose $2\le s$, $n\le s$, and $m\ge 1400s\ln s$, where
-$\ln$ is the natural logarithm. With failure probability at most $1/1000$ over $m$ independent
-inputs with law $D$, every single-output binary NAND circuit with at most $s$ gates matching
-all the sampled labels has disagreement probability at most $1/100$ against $f$ under $D$.
+/-- **A sufficient sample size for one-percent disagreement in bounded NAND circuits.** Let $D$ be
+any law on $n$ input bits and $f$ a fixed Boolean target. Suppose $2\le s$, $n\le s$, and
+$m\ge 1400s\ln s$, where $\ln$ is the natural logarithm. With failure probability at most $1/1000$
+over $m$ independent inputs with law $D$, every single-output binary NAND circuit with at most $s$
+gates matching all the sampled labels has disagreement probability at most $1/100$ against $f$ under
+$D$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 Exercise 5.11, p. 213, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
