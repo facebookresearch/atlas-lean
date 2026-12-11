@@ -47,7 +47,9 @@ theorem quadratic_mean_le_integral_of_ae_le {X : Type*} [MeasurableSpace X] {ν 
 /-- For a family of real functions on a probability space, a filter of times `l`, and an
 extended-real exponent `p ≥ 1` (including infinity), if the `L¹` seminorm has infinite
 limit superior along `l`, then so does the `Lᵖ` seminorm. This covers normalized volume
-on a domain of positive finite volume.
+on a domain of positive finite volume. The implication itself does not assume measurability.
+To interpret the infinite limit superior as analytic blow-up, the spatial profiles must be
+a.e. strongly measurable: otherwise Mathlib sets `eLpNorm` to infinity by definition.
 
 Sources: the probability-measure form of Hölder's inequality; Parshad et al.,
 *Large and small data blow-up solutions in the Trojan Y chromosome model*, §3,
