@@ -40,11 +40,9 @@ private def tree : RootedBinTree (Fin 5) where
     fin_cases u <;> simp [Fin.univ_succ, Finset.filter_insert, parent]
 
 private theorem leaf_of_lt {v : Fin 5} (hv : v.val < 3) : tree.IsLeaf v := by
-  classical
-  apply Finset.eq_empty_iff_forall_notMem.mpr
-  intro c hc
-  have hp : parent c = some v := by simpa [RootedBinTree.children, tree] using hc
-  fin_cases c <;> simp_all [parent] <;> omega
+  fin_cases v <;>
+    simp_all [RootedBinTree.IsLeaf, RootedBinTree.children, tree, parent, Fin.univ_succ,
+      Finset.filter_insert]
 
 private def history (n : Fin 4) : History (Fin 5) where
   tree := tree
@@ -120,7 +118,7 @@ example : ¬ (history 3).IsolocalizedOn (pairClade tree Subtype.val) Set.univ :=
 -- Moving the mutant out of the isorthologs' cluster changes the observed rooted topology.
 example : z ∈ pairClade tree Subtype.val a b ∧
     z ∉ pairClade tree (fun i : (history 3).extant => Equiv.swap (0 : Fin 5) 2 i.val) a b := by
-  simp only [pairClade, Set.mem_setOf_eq, le_iff]
+  simp only [pairClade, Set.mem_ofPred_eq, le_iff]
   decide
 
 example : ¬ ∃ x y, (history 2).ParalogsAt 3 x y := by
