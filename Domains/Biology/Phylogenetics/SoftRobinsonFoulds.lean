@@ -63,32 +63,33 @@ structure ClusterNetwork (X V : Type*) [Fintype V] [DecidableEq V] where
   /-- Every reticulation has exactly one outgoing edge. -/
   reticulation_child : ∀ v, 1 < (parents v).card → (univ.filter (fun w ↦ v ∈ parents w)).card = 1
 
-variable {X V W U : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
-  [Fintype U] [DecidableEq U]
-
 namespace ClusterNetwork
 
 /-- A switching of a finite rooted phylogenetic network chooses one of the actual parents of
 **each** non-root vertex. At an in-degree-one vertex there is no choice.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-abbrev Switching (N : ClusterNetwork X V) := (v : {w : V // w ≠ N.root}) → ↥(N.parents v)
+abbrev Switching {X V : Type*}
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) := (v : {w : V // w ≠ N.root}) → ↥(N.parents v)
 
 /-- The parents after switching a finite rooted phylogenetic network: none at the root and the
 singleton containing the chosen parent everywhere else.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-def switchedParents (N : ClusterNetwork X V) (p : N.Switching) (v : V) : Finset V :=
+def switchedParents {X V : Type*}
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) (p : N.Switching) (v : V) : Finset V :=
   if h : v = N.root then ∅ else {(p ⟨v, h⟩).val}
-
-variable [Fintype X] [DecidableEq X]
 
 /-- Given a finite rooted network with finitely many labelled taxa, parent sets `P` on its
 vertices and a vertex `v`, these are the taxa reachable from `v` along the edges of `P`.
 Paths of length zero count, so a labelled leaf reaches its own label.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-def taxaBelow (N : ClusterNetwork X V) (P : V → Finset V) (v : V) : Finset X :=
+def taxaBelow {X V : Type*} [Fintype X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) (P : V → Finset V) (v : V) : Finset X :=
   letI := Relation.decidableReflTransGen (fun a b ↦ a ∈ P b)
   univ.filter fun x ↦ Relation.ReflTransGen (fun a b ↦ a ∈ P b) v (N.label x).val
 
@@ -96,7 +97,9 @@ def taxaBelow (N : ClusterNetwork X V) (P : V → Finset V) (v : V) : Finset X :
 when there is a path (possibly of length zero) from `v` to the leaf labelled `x` in `P`.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-theorem mem_taxaBelow (N : ClusterNetwork X V) (P : V → Finset V) (v : V) (x : X) :
+theorem mem_taxaBelow {X V : Type*} [Fintype X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) (P : V → Finset V) (v : V) (x : X) :
     x ∈ N.taxaBelow P v ↔ Relation.ReflTransGen (fun a b ↦ a ∈ P b) v (N.label x).val := by
   simp [taxaBelow]
 
@@ -104,18 +107,28 @@ theorem mem_taxaBelow (N : ClusterNetwork X V) (P : V → Finset V) (v : V) (x :
 finite taxa: they retain the edge from `v` and reach at least one labelled leaf.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-def liveChildren (N : ClusterNetwork X V) (p : N.Switching) (v : V) : Finset V :=
+def liveChildren {X V : Type*} [Fintype X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) (p : N.Switching) (v : V) : Finset V :=
   univ.filter fun w ↦ v ∈ N.switchedParents p w ∧ (N.taxaBelow (N.switchedParents p) w).Nonempty
 
 /-- For a finite rooted network on finite taxa, the switchings that yield a binary phylogenetic
- tree after pruning and suppression. No vertex has more than two surviving children, and the root
- does not have exactly one: only a *non-root* unary vertex has in-degree and out-degree one.
+tree after pruning and suppression. No vertex has more than two surviving children, and the root
+does not have exactly one: only a *non-root* unary vertex has in-degree and out-degree one.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-def displayingSwitchings (N : ClusterNetwork X V) : Finset N.Switching :=
+def displayingSwitchings {X V : Type*} [Fintype X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) : Finset N.Switching :=
   univ.filter fun p ↦ (∀ v, (N.liveChildren p v).card ≤ 2) ∧ (N.liveChildren p N.root).card ≠ 1
 
-private def properClusters (N : ClusterNetwork X V) (P : V → Finset V) (nodes : Finset V) :
+/-- For a finite rooted network on finite taxa, parent sets `P` and a selected set of vertices,
+collect their distinct nonempty proper sets of reachable taxa.
+
+Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
+def properClusters {X V : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) (P : V → Finset V) (nodes : Finset V) :
     Finset (Finset X) :=
   (nodes.image (N.taxaBelow P)).filter fun B ↦ B.Nonempty ∧ B ≠ univ
 
@@ -124,7 +137,9 @@ of descendant taxa of its non-reticulation vertices, using all edges simultaneou
 
 Sources: Lu, Zhang and Leong (2017), “Background” and “Concepts and notation”,
 doi:10.1186/s12864-017-3500-5. -/
-def hardClusters (N : ClusterNetwork X V) : Finset (Finset X) :=
+def hardClusters {X V : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) : Finset (Finset X) :=
   properClusters N N.parents (univ.filter fun v ↦ (N.parents v).card ≤ 1)
 
 /-- The soft clusters of a finite rooted network on finite taxa are the union, over switchings
@@ -133,7 +148,9 @@ Dead vertices contribute no taxa; non-root unary vertices are suppressed. Multip
 vertices or across displayed trees does not count.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-def softClusters (N : ClusterNetwork X V) : Finset (Finset X) :=
+def softClusters {X V : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) : Finset (Finset X) :=
   N.displayingSwitchings.biUnion fun p ↦ properClusters N (N.switchedParents p)
     (univ.filter fun v ↦ (N.liveChildren p v).card ≠ 1)
 
@@ -145,7 +162,9 @@ outside `B`.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, CLUSTER CONTAINMENT,
 doi:10.1186/s12864-017-3500-5. -/
-theorem mem_softClusters_iff (N : ClusterNetwork X V) (B : Finset X) :
+theorem mem_softClusters_iff {X V : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) (B : Finset X) :
     B ∈ N.softClusters ↔ B.Nonempty ∧ B ≠ univ ∧ ∃ p ∈ N.displayingSwitchings,
       ∃ v, (N.liveChildren p v).card ≠ 1 ∧ ∀ x, x ∈ B ↔
         Relation.ReflTransGen (fun a b ↦ a ∈ N.switchedParents p b) v (N.label x).val := by
@@ -159,20 +178,22 @@ theorem mem_softClusters_iff (N : ClusterNetwork X V) (B : Finset X) :
 
 end ClusterNetwork
 
-variable [Fintype X] [DecidableEq X]
-
 /-- The hard Robinson–Foulds distance between finite rooted networks on the same finite taxon
 set is half the cardinality of the symmetric difference of their hard-cluster families.
 
 Sources: Lu, Zhang and Leong (2017), “Background”, doi:10.1186/s12864-017-3500-5. -/
-def hardRF (N : ClusterNetwork X V) (M : ClusterNetwork X W) : ℚ :=
+def hardRF {X V W : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    (N : ClusterNetwork X V) (M : ClusterNetwork X W) : ℚ :=
   ((N.hardClusters ∆ M.hardClusters).card : ℚ) / 2
 
 /-- The soft Robinson–Foulds distance between finite rooted networks on the same finite taxon
 set is half the cardinality of the symmetric difference of their soft-cluster families.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-def softRF (N : ClusterNetwork X V) (M : ClusterNetwork X W) : ℚ :=
+def softRF {X V W : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    (N : ClusterNetwork X V) (M : ClusterNetwork X W) : ℚ :=
   ((N.softClusters ∆ M.softClusters).card : ℚ) / 2
 
 /-- For finite rooted networks on the same finite taxa, the soft Robinson–Foulds distance is
@@ -180,7 +201,9 @@ half the number of subsets for which exactly one network answers yes to cluster 
 The empty and full subsets do not contribute, since neither network contains them as clusters.
 
 Sources: Lu, Zhang and Leong (2017), “The SRF distance algorithm”, doi:10.1186/s12864-017-3500-5. -/
-theorem softRF_eq_half_disagreements (N : ClusterNetwork X V) (M : ClusterNetwork X W) :
+theorem softRF_eq_half_disagreements {X V W : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    (N : ClusterNetwork X V) (M : ClusterNetwork X W) :
     softRF N M = ((univ.filter fun B : Finset X ↦
       ¬ (B ∈ N.softClusters ↔ B ∈ M.softClusters)).card : ℚ) / 2 := by
   have he : N.softClusters ∆ M.softClusters = univ.filter
@@ -194,7 +217,9 @@ theorem softRF_eq_half_disagreements (N : ClusterNetwork X V) (M : ClusterNetwor
 
 Sources: Derived here from Lu, Zhang and Leong (2017), “Concepts and notation”,
 doi:10.1186/s12864-017-3500-5. -/
-theorem softRF_nonneg (N : ClusterNetwork X V) (M : ClusterNetwork X W) : 0 ≤ softRF N M := by
+theorem softRF_nonneg {X V W : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    (N : ClusterNetwork X V) (M : ClusterNetwork X W) : 0 ≤ softRF N M := by
   unfold softRF
   positivity
 
@@ -202,13 +227,17 @@ theorem softRF_nonneg (N : ClusterNetwork X V) (M : ClusterNetwork X W) : 0 ≤ 
 
 Sources: Derived here from Lu, Zhang and Leong (2017), “Concepts and notation”,
 doi:10.1186/s12864-017-3500-5. -/
-@[simp] theorem softRF_self (N : ClusterNetwork X V) : softRF N N = 0 := by simp [softRF]
+@[simp] theorem softRF_self {X V : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) : softRF N N = 0 := by simp [softRF]
 
 /-- Soft RF distance is symmetric for finite rooted networks on the same finite taxon set.
 
 Sources: Derived here from Lu, Zhang and Leong (2017), “Concepts and notation”,
 doi:10.1186/s12864-017-3500-5. -/
-theorem softRF_comm (N : ClusterNetwork X V) (M : ClusterNetwork X W) :
+theorem softRF_comm {X V W : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    (N : ClusterNetwork X V) (M : ClusterNetwork X W) :
     softRF N M = softRF M N := by
   rw [softRF, softRF, symmDiff_comm]
 
@@ -217,7 +246,9 @@ satisfies the triangle inequality, even if their vertex sets differ.
 
 Sources: Derived here from Lu, Zhang and Leong (2017), “Concepts and notation”,
 doi:10.1186/s12864-017-3500-5. -/
-theorem softRF_triangle (N : ClusterNetwork X V) (M : ClusterNetwork X W)
+theorem softRF_triangle {X V W U : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] [Fintype U] [DecidableEq U]
+    (N : ClusterNetwork X V) (M : ClusterNetwork X W)
     (K : ClusterNetwork X U) : softRF N K ≤ softRF N M + softRF M K := by
   have h := (Finset.card_le_card
     (symmDiff_triangle N.softClusters M.softClusters K.softClusters)).trans (card_union_le _ _)
@@ -230,7 +261,9 @@ if they have exactly the same soft clusters. Thus the distance separates soft-cl
 it need not separate networks.
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
-@[simp] theorem softRF_eq_zero_iff (N : ClusterNetwork X V) (M : ClusterNetwork X W) :
+@[simp] theorem softRF_eq_zero_iff {X V W : Type*} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    (N : ClusterNetwork X V) (M : ClusterNetwork X W) :
     softRF N M = 0 ↔ N.softClusters = M.softClusters := by
   simp [softRF]
 
