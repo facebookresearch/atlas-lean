@@ -44,7 +44,7 @@ namespace DomainsTest.Biology.Neuroscience.GaussianCueCombination
 
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Statistics.MetaAnalysis
-open Domains.Biology.Neuroscience.GaussianCueCombination
+open WantedExt.Biology.GaussianCueCombinationWanted
 
 private theorem coordinate_law {n : ℕ} (σ : Fin n → ℝ) (i : Fin n) :
     HasLaw (fun ω : Fin n → ℝ => ω i) (gaussianReal 0 (Real.toNNReal (σ i ^ 2)))
