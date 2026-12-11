@@ -15,6 +15,7 @@ Formal division writes a series as a multiple of the divisor plus a polynomial o
 - [Reading the prepared factors from division of a monomial](from-the-monomial.md)
 - [The degree of the prepared polynomial is the residue order](degree.md)
 - [Uniqueness of prepared factors over a separated local ring](preparation-uniqueness.md)
+- [Products and unit rescaling of prepared series](products-and-unit-rescaling-of-prepared-series/README.md)
 - [Polynomial and formal power series quotients by a distinguished polynomial](quotient.md)
 
 ## Related settings
