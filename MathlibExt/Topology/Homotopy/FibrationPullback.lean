@@ -45,43 +45,6 @@ local notation "leftP" => homotopyPullbackLeft f g
 local notation "rightP" => homotopyPullbackRight f g
 local notation "track" => homotopyPullbackPath f g
 
--- A continuously varying triple of compatible coordinates defines a map to the pullback.
-private def assemble {W : TopCat.{u}} (a : W ⟶ X) (b : W ⟶ Y) (p : W ⟶ pathObject B)
-    (h₀ : ∀ w, p w 0 = f (a w)) (h₁ : ∀ w, p w 1 = g (b w)) : W ⟶ HP := by
-  refine pullback.lift (prod.lift a b) p ?_
-  apply prod.hom_ext
-  · simp only [Category.assoc, prod.map_fst, pathEndpoints, prod.lift_fst]
-    rw [← Category.assoc, prod.lift_fst]
-    exact ConcreteCategory.hom_ext _ _ fun w ↦ (h₀ w).symm
-  · simp only [Category.assoc, prod.map_snd, pathEndpoints, prod.lift_snd]
-    rw [← Category.assoc, prod.lift_snd]
-    exact ConcreteCategory.hom_ext _ _ fun w ↦ (h₁ w).symm
-
-private theorem assemble_left {W : TopCat.{u}} (a : W ⟶ X) (b : W ⟶ Y) (p : W ⟶ pathObject B)
-    (h₀ h₁) (w : W) : leftP (assemble f g a b p h₀ h₁ w) = a w := by
-  have h : assemble f g a b p h₀ h₁ ≫ leftP = a := by simp [assemble, homotopyPullbackLeft]
-  exact ConcreteCategory.congr_hom h w
-
-private theorem assemble_right {W : TopCat.{u}} (a : W ⟶ X) (b : W ⟶ Y) (p : W ⟶ pathObject B)
-    (h₀ h₁) (w : W) : rightP (assemble f g a b p h₀ h₁ w) = b w := by
-  have h : assemble f g a b p h₀ h₁ ≫ rightP = b := by simp [assemble, homotopyPullbackRight]
-  exact ConcreteCategory.congr_hom h w
-
-private theorem assemble_track {W : TopCat.{u}} (a : W ⟶ X) (b : W ⟶ Y) (p : W ⟶ pathObject B)
-    (h₀ h₁) (w : W) : track (assemble f g a b p h₀ h₁ w) = p w := by
-  have h : assemble f g a b p h₀ h₁ ≫ track = p := by simp [assemble, homotopyPullbackPath]
-  exact ConcreteCategory.congr_hom h w
-
-private theorem hp_ext {v w : HP} (ha : leftP v = leftP w) (hb : rightP v = rightP w)
-    (hp : track v = track w) : v = w := by
-  let U := TopCat.of PUnit.{u + 1}
-  have h : (TopCat.const v : U ⟶ HP) = TopCat.const w := by
-    apply homotopyPullback_hom_ext
-    · exact ConcreteCategory.hom_ext _ _ fun _ ↦ ha
-    · exact ConcreteCategory.hom_ext _ _ fun _ ↦ hb
-    · exact ConcreteCategory.hom_ext _ _ fun _ ↦ hp
-  exact ConcreteCategory.congr_hom h PUnit.unit
-
 /-- **Constant paths compare strict and homotopy pullbacks.** For maps $f:X\to B$ and
 $g:Y\to B$, a point $(x,y)$ of the strict pullback determines the homotopy-pullback point
 with the same two coordinates and the constant path at $f(x)=g(y)$.
@@ -90,19 +53,19 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 online edition, §4.3, pp. 407–408, for the inclusion by constant paths in the mapping path
 space and its fibers; here the pullback is taken along an arbitrary map. -/
 def pullbackToHomotopyPullback : P ⟶ HP :=
-  assemble f g (pullback.fst _ _) (pullback.snd _ _)
+  homotopyPullbackLift f g (pullback.fst _ _) (pullback.snd _ _)
     (ofHom (ContinuousMap.const'.comp (pullback.fst f g ≫ f).hom))
     (fun _ ↦ rfl) (fun w ↦ ConcreteCategory.congr_hom (pullback.condition (f := f) (g := g)) w)
 
 @[simp] theorem pullbackToHomotopyPullback_left (w : P) :
-    leftP (pullbackToHomotopyPullback f g w) = pullback.fst f g w := assemble_left ..
+    leftP (pullbackToHomotopyPullback f g w) = pullback.fst f g w := homotopyPullbackLift_left ..
 
 @[simp] theorem pullbackToHomotopyPullback_right (w : P) :
-    rightP (pullbackToHomotopyPullback f g w) = pullback.snd f g w := assemble_right ..
+    rightP (pullbackToHomotopyPullback f g w) = pullback.snd f g w := homotopyPullbackLift_right ..
 
 @[simp] theorem pullbackToHomotopyPullback_path (w : P) :
     track (pullbackToHomotopyPullback f g w) = ContinuousMap.const I (f (pullback.fst f g w)) :=
-  assemble_track ..
+  homotopyPullbackLift_path ..
 
 private abbrev cyl := TopCat.of (unitInterval × HP)
 
@@ -193,17 +156,19 @@ theorem exists_pullbackHomotopyInverse (hf : ∀ W : TopCat.{u}, HasLiftingPrope
   · let l : cyl f g ⟶ X := ofHom L
     let b : cyl f g ⟶ Y := ofHom ((rightP).hom.comp .snd)
     let p : cyl f g ⟶ pathObject B := ofHom (tails f g)
-    let H := assemble f g l b p (fun z ↦ (tails_begin f g z.1 z.2).trans (hL z.1 z.2).symm)
+    let H := homotopyPullbackLift f g l b p
+      (fun z ↦ (tails_begin f g z.1 z.2).trans (hL z.1 z.2).symm)
       (fun z ↦ tails_end f g z.1 z.2)
-    have hl (t w) : leftP (H (t, w)) = L (t, w) := assemble_left ..
-    have hr (t w) : rightP (H (t, w)) = rightP w := assemble_right ..
-    have hp (t w) : track (H (t, w)) = tails f g (t, w) := assemble_track ..
+    have hl (t w) : leftP (H (t, w)) = L (t, w) := homotopyPullbackLift_left ..
+    have hr (t w) : rightP (H (t, w)) = rightP w := homotopyPullbackLift_right ..
+    have hp (t w) : track (H (t, w)) = tails f g (t, w) := homotopyPullbackLift_path ..
     refine ⟨{ toContinuousMap := H.hom
-              map_zero_left := fun w ↦ hp_ext f g ((hl 0 w).trans (h₀ w)) (hr 0 w)
+              map_zero_left := fun w ↦ homotopyPullback_point_ext f g
+                ((hl 0 w).trans (h₀ w)) (hr 0 w)
                 ((hp 0 w).trans (tails_zero f g w))
               map_one_left := ?_
               prop' := hr }⟩
-    intro w; apply hp_ext f g
+    intro w; apply homotopyPullback_point_ext f g
     · exact (hl 1 w).trans ((pullbackToHomotopyPullback_left f g (r w)).trans (rl w)).symm
     · exact (hr 1 w).trans ((pullbackToHomotopyPullback_right f g (r w)).trans (rr w)).symm
     · refine ((hp 1 w).trans (tails_one f g w)).trans ?_
@@ -216,8 +181,9 @@ theorem isEmbedding_pullbackToHomotopyPullback : IsEmbedding (pullbackToHomotopy
   apply IsEmbedding.of_comp (pullbackToHomotopyPullback f g).hom.continuous pr.hom.continuous
   have h : pullbackToHomotopyPullback f g ≫ pr =
       prod.lift (pullback.fst f g) (pullback.snd f g) := by
-    change assemble .. ≫ pullback.fst _ _ = _
-    simp [assemble]
+    apply prod.hom_ext
+    · rw [prod.lift_fst]; exact ConcreteCategory.hom_ext _ _ (pullbackToHomotopyPullback_left f g)
+    · rw [prod.lift_snd]; exact ConcreteCategory.hom_ext _ _ (pullbackToHomotopyPullback_right f g)
   exact (congrArg (fun k : P ⟶ X ⨯ Y ↦ IsEmbedding k) h).mpr (isEmbedding_pullback_to_prod f g)
 
 -- Keep the forward map prescribed, rather than selecting an unspecified equivalence.
@@ -235,7 +201,7 @@ private abbrev fiberPoint (b : B) := (TopCat.const b : TopCat.of PUnit.{u + 1} �
 
 private def strictFiberHomeo (b : B) : (f ⁻¹' {b}) ≃ₜ (pullback f (fiberPoint b) : TopCat) := by
   have he : IsEmbedding (fiberPoint b) :=
-    ⟨⟨Subsingleton.elim _ _⟩, fun _ _ _ ↦ Subsingleton.elim _ _⟩
+    IsEmbedding.of_subsingleton _
   have hr : range (fiberPoint b) = {b} := range_const
   let e := pullbackHomeoPreimage f f.hom.continuous (fiberPoint b) he
   exact ((Homeomorph.setCongr (congrArg (fun S ↦ f ⁻¹' S) hr.symm)).trans e.symm).trans
