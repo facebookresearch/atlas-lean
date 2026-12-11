@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 open Filter Topology PadicInt
-local instance : Fact (Nat.Prime 2) := ⟨by decide⟩
+local instance taeofm1Inst1 : Fact (Nat.Prime 2) := ⟨by decide⟩
 private abbrev K := ℚ_[2]
 private lemma normP : ‖(2:K)‖=1/2 := by simpa using Padic.norm_p (p:=2)
 private lemma bound {x : K} {d n m k : ℕ} (hm : m ≠ 0) (X : ‖x‖ = (2 : ℝ) ^ (-(d : ℤ)))
