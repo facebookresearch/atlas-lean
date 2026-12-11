@@ -95,7 +95,7 @@ A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2\big).$$
 
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
 Section 2, the LPAA model (2.1), which is stated there for $b > 0$, mortalities in $(0, 1)$ and
-$c_1, c_2 > 0$; here the parameters are any real numbers. -/
+$c_1, c_2 \ge 0$; here the parameters are any real numbers. -/
 noncomputable def lpaaMap (b μl μp μa c₁ c₂ : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![b * x 3 * exp (-(c₁ * x 3)), (1 - μl) * x 0, (1 - μp) * x 1,
     x 2 * exp (-(c₂ * x 3)) + (1 - μa) * x 3]
@@ -114,16 +114,11 @@ private theorem lpaaMap_apply_two (x : Fin 4 → ℝ) :
 private theorem lpaaMap_apply_three (x : Fin 4 → ℝ) :
     lpaaMap b μl μp μa c₁ c₂ x 3 = x 2 * exp (-(c₂ * x 3)) + (1 - μa) * x 3 := rfl
 
--- `s e^{-cs} ≤ 1 / (e c)` for every real `s` and `c > 0`.
+-- `s e^{-cs} ≤ 1 / (e c)` for every real `s` and `c > 0`, from Mathlib's `y e^{-y} ≤ e^{-1}`.
 private theorem mul_exp_neg_le {c s : ℝ} (hc : 0 < c) : s * exp (-(c * s)) ≤ 1 / (exp 1 * c) := by
-  have h := add_one_le_exp (c * s - 1)
-  have h2 : c * s * exp (-(c * s)) ≤ exp (-1) := by
-    calc c * s * exp (-(c * s)) ≤ exp (c * s - 1) * exp (-(c * s)) :=
-          mul_le_mul_of_nonneg_right (by linarith) (exp_pos _).le
-      _ = exp (-1) := by rw [← exp_add]; ring_nf
   rw [le_div_iff₀ (by positivity)]
   calc s * exp (-(c * s)) * (exp 1 * c) = c * s * exp (-(c * s)) * exp 1 := by ring
-    _ ≤ exp (-1) * exp 1 := mul_le_mul_of_nonneg_right h2 (exp_pos 1).le
+    _ ≤ exp (-1) * exp 1 := mul_le_mul_of_nonneg_right (mul_exp_neg_le_exp_neg_one _) (exp_pos 1).le
     _ = 1 := by rw [← exp_add]; simp
 
 -- The nonnegative orthant is mapped into itself.
@@ -136,18 +131,23 @@ private theorem lpaaMap_nonneg (hb : 0 ≤ b) (hμl : μl ≤ 1) (hμp : μp ≤
   · exact mul_nonneg (by linarith) (hx 1)
   · exact add_nonneg (mul_nonneg (hx 2) (exp_pos _).le) (mul_nonneg (by linarith) (hx 3))
 
-/-- **A box of states is mapped into itself by the LPAA model.** Let $b \ge 0$,
-$\mu_l, \mu_p \le 1$, $0 < \mu_a \le 1$, $c_1 > 0$, $c_2 \ge 0$ and $K \ge 0$, and let
-$\hat L = b / (e c_1)$, $\hat P = (1 - \mu_l) \hat L$ and $\hat A_1 = (1 - \mu_p) \hat P$. Then one
-step of the LPAA model (`lpaaMap`) maps the set of states $(L, P, A_1, A_2)$ with nonnegative
-coordinates, $L \le \hat L$, $P \le \hat P$, $A_1 \le \hat A_1$ and $A_2 \le \hat A_1 / \mu_a + K$
-into itself. For $K = A_2(0)$ this set is the region $\Omega$ of the source; it contains the
-initial state when the coordinates of that state are nonnegative and its first three satisfy the
-bounds.
+/-- **A box of states is mapped into itself by the LPAA model.** One step of the LPAA model of a
+flour beetle population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults
+and mature adults to
+$(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$, where $b$
+is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and $c_1, c_2$
+are the cannibalism coefficients. Let $b \ge 0$, $\mu_l, \mu_p \le 1$, $0 < \mu_a \le 1$, $c_1 > 0$,
+$c_2 \ge 0$ and $K \ge 0$, and let $\hat L = b / (e c_1)$, $\hat P = (1 - \mu_l) \hat L$ and
+$\hat A_1 = (1 - \mu_p) \hat P$. Then the model maps the set of states with nonnegative coordinates,
+$L \le \hat L$, $P \le \hat P$, $A_1 \le \hat A_1$ and $A_2 \le \hat A_1 / \mu_a + K$ into itself.
+For $K = A_2(0)$ this set is the region $\Omega$ of the source; it contains the initial state when
+the coordinates of that state are nonnegative and its first three satisfy the bounds.
 
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
 Lemma 4.1, which states that the region $\Omega$ with $K = A_2(0)$ is positively invariant for
-$b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$; here $K$ is any nonnegative number. -/
+$b > 0$, mortalities in $(0, 1)$, $c_1 > 0$, which its $\hat L$ needs, and $c_2 \ge 0$; here
+$b \ge 0$, $\mu_l$ and $\mu_p$ are any numbers up to $1$, $\mu_a = 1$ is allowed, and $K$ is any
+nonnegative number. -/
 theorem mapsTo_lpaaMap {K : ℝ} (hb : 0 ≤ b) (hμl : μl ≤ 1) (hμp : μp ≤ 1) (hμa : 0 < μa)
     (hμa₁ : μa ≤ 1) (hc₁ : 0 < c₁) (hc₂ : 0 ≤ c₂) (hK : 0 ≤ K) :
     MapsTo (lpaaMap b μl μp μa c₁ c₂)
@@ -421,10 +421,13 @@ private theorem extinction_unstable (hb : 0 ≤ b) (hμl : μl < 1) (hμp : μp 
     rw [div_lt_iff₀ hWy] at hn
     nlinarith [mul_le_mul_of_nonneg_left h3.le hWs]
 
-/-- **Extinction threshold of the LPAA model.** Let $b \ge 0$, $\mu_l, \mu_p < 1$,
-$0 < \mu_a \le 1$ and $c_1, c_2 \ge 0$, let $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$, and let $S$
-be the set of states with nonnegative coordinates. For one step of the LPAA model (`lpaaMap`) and
-the extinction state $0$:
+/-- **Extinction threshold of the LPAA model.** One step of the LPAA model of a flour beetle
+population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults and mature
+adults to $(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$,
+where $b$ is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and
+$c_1, c_2$ are the cannibalism coefficients. Let $b \ge 0$, $\mu_l, \mu_p < 1$, $0 < \mu_a \le 1$
+and $c_1, c_2 \ge 0$, let $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$, and let $S$ be the set of states
+with nonnegative coordinates. For the model and the extinction state $0$:
 
 1. if $R_0 < 1$, then $0$ is locally asymptotically stable relative to $S$, and every orbit that
    starts in $S$ tends to $0$;
@@ -435,7 +438,8 @@ The two properties in item 1 together are the global asymptotic stability of $0$
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
 Theorem 5.1, which states that the extinction equilibrium is locally and globally asymptotically
 stable when $R_0 < 1$ and unstable when $R_0 > 1$, for $b > 0$, mortalities in $(0, 1)$ and
-$c_1, c_2 > 0$. The proof is derived here, with explicit linear functions in place of the
+$c_1, c_2 \ge 0$; here $b \ge 0$, $\mu_l$ and $\mu_p$ are any numbers below $1$, and $\mu_a = 1$
+is allowed. The proof is derived here, with explicit linear functions in place of the
 Perron–Frobenius theorem. -/
 theorem lpaaMap_extinction {R₀ : ℝ} (hb : 0 ≤ b) (hμl : μl < 1) (hμp : μp < 1) (hμa : 0 < μa)
     (hμa₁ : μa ≤ 1) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa) :
@@ -447,22 +451,26 @@ theorem lpaaMap_extinction {R₀ : ℝ} (hb : 0 ≤ b) (hμl : μl < 1) (hμp : 
   refine ⟨fun hR => extinction_stable hb hμl hμp hμa₁ hc₁ hc₂ (by nlinarith),
     fun hR => extinction_unstable hb hμl hμp hμa hμa₁ hc₁ hc₂ (by nlinarith)⟩
 
-/-- **The positive equilibrium of the LPAA model.** Let $b > 0$, $\mu_l < 1$, $\mu_a > 0$ and
+/-- **The positive equilibrium of the LPAA model.** One step of the LPAA model of a flour beetle
+population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults and mature
+adults to $(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$,
+where $b$ is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and
+$c_1, c_2$ are the cannibalism coefficients. Let $b > 0$, $\mu_l < 1$, $\mu_a > 0$ and
 $c_1 + c_2 > 0$, let $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$ with $R_0 > 1$, let
 $A_2^* = \ln R_0 / (c_1 + c_2)$, and let $E^* = (L^*, P^*, A_1^*, A_2^*)$ with
 $L^* = b A_2^* e^{-c_1 A_2^*}$, $P^* = (1 - \mu_l) L^*$ and $A_1^* = \mu_a A_2^* e^{c_2 A_2^*}$.
 Then:
 
-1. a state $x \in \mathbb R^4$ is a fixed point of one step of the LPAA model (`lpaaMap`) if and
-   only if $x = 0$ or $x = E^*$;
+1. a state $x \in \mathbb R^4$ is a fixed point of the model if and only if $x = 0$ or $x = E^*$;
 2. every coordinate of $E^*$ is positive.
 
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
 Section 4, which states that the steady states are the extinction state and, when $R_0 > 1$, a
 unique positive one, with $A_2^* = \ln R_0 / (c_1 + c_2)$, $L^* = b A_2^* e^{-c_1 A_2^*}$,
 $P^* = (1 - \mu_l) L^*$ and $A_1^* = (1 - \mu_p) P^*$, for $b > 0$, mortalities in $(0, 1)$ and
-$c_1, c_2 > 0$. Here $\mu_p$ is any real number and $c_1 + c_2 > 0$, and the proof is derived
-here. -/
+$c_1, c_2 \ge 0$ with $c_1 + c_2 > 0$, which $A_2^*$ needs. Here $\mu_l$ is any number below $1$,
+no condition is put on $\mu_p$ (which $R_0 > 1$ forces below $1$), $\mu_a$ is any positive number,
+and $c_1$ and $c_2$ may have any signs with $c_1 + c_2 > 0$; the proof is derived here. -/
 theorem lpaaMap_eq_self_iff {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμa : 0 < μa)
     (hc : 0 < c₁ + c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa) (hR : 1 < R₀)
     (ha : a = log R₀ / (c₁ + c₂)) :
@@ -662,22 +670,28 @@ private theorem bounds_of_lt_min {R₀ a : ℝ} (hμa : 0 < μa) (hc₁ : 0 < c�
       div_lt_iff₀ hc]
     exact h'
 
-/-- **Local stability threshold of the positive equilibrium of the LPAA model.** Let $b > 0$,
-$\mu_l, \mu_p < 1$, $\mu_a > 0$ and $c_1, c_2 > 0$, let $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$,
-let $A_2^* = \ln R_0 / (c_1 + c_2)$, and let $E^* = (L^*, P^*, A_1^*, A_2^*)$ with
-$L^* = b A_2^* e^{-c_1 A_2^*}$, $P^* = (1 - \mu_l) L^*$ and $A_1^* = \mu_a A_2^* e^{c_2 A_2^*}$, the
-positive equilibrium of the LPAA model (`lpaaMap`). If
+/-- **Local stability threshold of the positive equilibrium of the LPAA model.** One step of the
+LPAA model of a flour beetle population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae,
+pupae, callow adults and mature adults to
+$(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$, where $b$
+is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and $c_1, c_2$
+are the cannibalism coefficients. Let $b > 0$, $\mu_l, \mu_p < 1$, $\mu_a > 0$ and $c_1, c_2 > 0$,
+let $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$, let $A_2^* = \ln R_0 / (c_1 + c_2)$, and let
+$E^* = (L^*, P^*, A_1^*, A_2^*)$ with $L^* = b A_2^* e^{-c_1 A_2^*}$, $P^* = (1 - \mu_l) L^*$ and
+$A_1^* = \mu_a A_2^* e^{c_2 A_2^*}$, the positive equilibrium of the model. If
 
 $$1 < R_0 < \min\Big\{\exp\Big(1 + \frac{c_2}{c_1}\Big),\
 \exp\Big(\frac{1 - \mu_a}{\mu_a}\Big(1 + \frac{c_1}{c_2}\Big)\Big)\Big\},$$
 
-then $E^*$ is locally asymptotically stable for one step of the model, relative to all states in
-$\mathbb R^4$.
+then $E^*$ is locally asymptotically stable for the model, relative to all states in
+$\mathbb R^4$. This range of $R_0$ is empty unless $\mu_a < 1$.
 
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
-Theorem 6.1, which states this for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$. The proof
-is derived here: on this range the linearization at $E^*$ is a nonnegative matrix, and a weighted
-largest-coordinate distance to $E^*$ contracts near $E^*$. -/
+Theorem 6.1, which states this for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$; here
+$\mu_l$ and $\mu_p$ are any numbers below $1$, $\mu_a$ is any positive number, and the stability is
+relative to all of $\mathbb R^4$. The proof is derived here: on this range the linearization at
+$E^*$ is a nonnegative matrix, and a weighted largest-coordinate distance to $E^*$ contracts near
+$E^*$. -/
 theorem isLocallyAsymptoticallyStableOn_lpaaMap {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1)
     (hμp : μp < 1) (hμa : 0 < μa) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa) (hR : 1 < R₀)
@@ -1285,12 +1299,16 @@ private theorem tendsto_adults {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμ
       show t + 3 + (T + 3) = t + T + 3 + 3 by omega, show t + (T + 3) = t + T + 3 by omega]
     exact hrecA (t + T + 3)
 
-/-- **Global stability of the positive equilibrium of the LPAA model.** Let $b > 0$,
-$\mu_l, \mu_p < 1$, $\mu_a > 0$ and $c_1, c_2 > 0$, let $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$,
-let $A_2^* = \ln R_0 / (c_1 + c_2)$, let $E^* = (L^*, P^*, A_1^*, A_2^*)$ with
-$L^* = b A_2^* e^{-c_1 A_2^*}$, $P^* = (1 - \mu_l) L^*$ and $A_1^* = \mu_a A_2^* e^{c_2 A_2^*}$, the
-positive equilibrium of the LPAA model (`lpaaMap`), and let $S$ be the set of states with
-nonnegative coordinates. If
+/-- **Global stability of the positive equilibrium of the LPAA model.** One step of the LPAA model
+of a flour beetle population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow
+adults and mature adults to
+$(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$, where $b$
+is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and $c_1, c_2$
+are the cannibalism coefficients. Let $b > 0$, $\mu_l, \mu_p < 1$, $\mu_a > 0$ and $c_1, c_2 > 0$,
+let $R_0 = b (1 - \mu_l)(1 - \mu_p) / \mu_a$, let $A_2^* = \ln R_0 / (c_1 + c_2)$, let
+$E^* = (L^*, P^*, A_1^*, A_2^*)$ with $L^* = b A_2^* e^{-c_1 A_2^*}$, $P^* = (1 - \mu_l) L^*$ and
+$A_1^* = \mu_a A_2^* e^{c_2 A_2^*}$, the positive equilibrium of the model, and let $S$ be the set
+of states with nonnegative coordinates. If
 
 $$1 < R_0 < \min\Big\{e,\ \frac{e c_1 (1 - \mu_a)}{c_2 \mu_a}\Big\},$$
 
@@ -1299,13 +1317,16 @@ then:
 1. $E^*$ is locally asymptotically stable relative to $S$;
 2. every orbit that starts at a state of $S$ other than $0$ tends to $E^*$.
 
-Item 2 excludes the extinction state $0$, which is a fixed point (`lpaaMap_eq_self_iff`).
+Item 2 excludes the extinction state $0$, which is a fixed point (`lpaaMap_eq_self_iff`). This
+range of $R_0$ is empty unless $\mu_a < 1$.
 
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
 Theorem 7.1, which states that the positive steady state is globally asymptotically stable on
-this range of $R_0$, for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$. The proof is derived
-here: the mature adults satisfy a delay equation that is monotone on a box the orbit enters, and
-the largest and the smallest of four consecutive values of its solution converge to $A_2^*$. -/
+this range of $R_0$, for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$; here $\mu_l$ and
+$\mu_p$ are any numbers below $1$, $\mu_a$ is any positive number, and the orbits start at every
+nonzero state of $S$, where the source's proof takes $A_2(0) > 0$. The proof is derived here: the
+mature adults satisfy a delay equation that is monotone on a box the orbit enters, and the largest
+and the smallest of four consecutive values of its solution converge to $A_2^*$. -/
 theorem lpaaMap_global_stability {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμp : μp < 1)
     (hμa : 0 < μa) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa)
     (hR : 1 < R₀) (hR' : R₀ < min (exp 1) (exp 1 * c₁ * (1 - μa) / (c₂ * μa)))
