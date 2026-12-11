@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import MathlibExt.Analysis.ODE.BandBarrier
+import MathlibExt.Analysis.ODE.RectangularInvariant
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -759,8 +760,8 @@ private theorem relative_decay {z : Bool → ℝ → ℝ} {k w : Bool → ℝ}
       have he' : z i t = l := neg_inj.mp he
       have hj : l ≤ z (!i) t := neg_le_neg_iff.mp (hall (!i))
       dsimp only [dz]; rw [he']; apply neg_lt_zero.mpr
-      exact add_pos_of_pos_of_nonneg (by nlinarith only [mul_pos (mul_pos (hk i) hl)
-        (sub_pos.mpr hl₁)]) (mul_nonneg (hw i).le (sub_nonneg.mpr hj)))
+      have hfirst := mul_pos (mul_pos (hk i) hl) (sub_pos.mpr hl₁)
+      linarith [mul_nonneg (hw i).le (sub_nonneg.mpr hj)])
   let a := l * min (k false) (k true)
   have ha : 0 < a := mul_pos hl (lt_min (hk false) (hk true))
   have hak (i : Bool) (t : ℝ) (ht : 0 ≤ t) : a < k i * z i t := by
@@ -805,6 +806,55 @@ Sources: Nguyen et al. (2026), §3, equation (3.2) with common competition coeff
 def IsTrajectory (θ : ℝ) (x y : ℝ → ℝ) : Prop := ∀ t ≥ 0,
   HasDerivAt x (x t * (p.r₁ - θ * p.H - p.c * x t) - (p.d + p.q) * x t + p.d * y t) t ∧
   HasDerivAt y (y t * (p.r₂ - (1 - θ) * p.H - p.c * y t) + (p.d + p.q) * x t - p.d * y t) t
+
+/-- For positive dispersal, drift, common competition and budget, any real patch growth rates,
+any split `0 ≤ θ ≤ 1` and nonnegative initial densities, there exists a forward trajectory on all
+nonnegative times that starts at those densities and remains nonnegative.
+Sources: Derived here for Nguyen et al. (2026), §3, equation (3.2), by an invariant rectangle. -/
+theorem exists_trajectory {θ x₀ y₀ : ℝ} (hθ : θ ∈ Icc 0 1) (hx : 0 ≤ x₀) (hy : 0 ≤ y₀) :
+    ∃ x y : ℝ → ℝ, x 0 = x₀ ∧ y 0 = y₀ ∧ p.IsTrajectory θ x y ∧
+      ∀ t ≥ 0, 0 ≤ x t ∧ 0 ≤ y t := by
+  classical
+  let B := max (max x₀ y₀) ((max p.r₁ p.r₂ + p.q) / p.c)
+  have hB : 0 ≤ B := hx.trans ((le_max_left _ _).trans (le_max_left _ _))
+  have hcap : max p.r₁ p.r₂ + p.q ≤ B * p.c := (div_le_iff₀ p.c_pos).mp (le_max_right _ _)
+  let a (i : Bool) := if i then p.b θ else p.a θ
+  let w (i : Bool) := if i then p.m else p.d
+  let F (u : Bool → ℝ) (i : Bool) := u i * (a i - p.c * u i) + w i * u (!i)
+  have hw (i : Bool) : 0 < w i := by cases i <;> first | exact p.d_pos | exact p.m_pos
+  have hsum (i : Bool) : a i + w i ≤ p.c * B := by
+    cases i <;> simp [a, w, Stream.a, b, m] <;>
+      linarith [le_max_left p.r₁ p.r₂, le_max_right p.r₁ p.r₂, p.q_pos,
+        mul_nonneg hθ.1 p.H_pos.le, mul_nonneg (sub_nonneg.mpr hθ.2) p.H_pos.le]
+  let lo : Bool → ℝ := fun _ => 0
+  let hi : Bool → ℝ := fun _ => B
+  let u₀ (i : Bool) := if i then y₀ else x₀
+  have hF : ContDiff ℝ 1 F := contDiff_pi.mpr fun i => by dsimp [F]; fun_prop
+  obtain ⟨C, hC⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    (isCompact_Icc : IsCompact (Icc lo hi)) hF.locallyLipschitz.locallyLipschitzOn
+  have hin (u : Bool → ℝ) (hu : u ∈ Icc lo hi) (i : Bool) :
+      (u i = lo i → 0 ≤ F u i) ∧ (u i = hi i → F u i ≤ 0) := by
+    constructor
+    · intro he; dsimp only [F]; rw [he]; simpa [lo] using mul_nonneg (hw i).le (hu.1 (!i))
+    · intro he; change u i = B at he; dsimp only [F]; rw [he]
+      have h := mul_nonpos_of_nonneg_of_nonpos hB (sub_nonpos.mpr (hsum i))
+      linarith [mul_le_mul_of_nonneg_left (show u (!i) ≤ B from hu.2 (!i)) (hw i).le]
+  have hu₀ : u₀ ∈ Icc lo hi := by
+    constructor
+    · intro i; cases i <;> assumption
+    · intro i; cases i
+      · exact (le_max_left _ _).trans (le_max_left _ _)
+      · exact (le_max_right _ _).trans (le_max_left _ _)
+  obtain ⟨u, hu, hb, hd⟩ := MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc
+    (fun _ => hB) hC hin 0 hu₀
+  refine ⟨fun t => u t false, fun t => u t true, congrFun hu false, congrFun hu true, ?_,
+    fun t ht => ⟨(hb t ht).1 false, (hb t ht).1 true⟩⟩
+  intro t ht
+  constructor
+  · apply (hasDerivAt_pi.mp (hd t ht) false).congr_deriv
+    simp [F, a, w, Stream.a, m]; ring
+  · apply (hasDerivAt_pi.mp (hd t ht) true).congr_deriv
+    simp [F, a, w, b, m]; ring
 
 /-- Maximum absolute relative error of the upstream and downstream densities `x,y` from a pair
 `u`, namely `max(|x/u₁-1|, |y/u₂-1|)`. A zero denominator uses real division by zero, equal to
