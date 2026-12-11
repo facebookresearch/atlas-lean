@@ -55,8 +55,8 @@ noncomputable def coordinates (α β γ : ℝ) (hα : α ≠ 0) (hD : 0 < β ^ 2
       invFun := fun p ↦ ((p.1 - β * (p.2 / s)) / α, p.2 / s)
       map_add' := by intro p q; ext <;> dsimp <;> ring
       map_smul' := by intro c p; ext <;> dsimp <;> ring
-      left_inv := by intro p; ext <;> dsimp <;> field_simp <;> ring
-      right_inv := by intro p; ext <;> dsimp <;> field_simp <;> ring }
+      left_inv := by intro p; ext <;> dsimp <;> field_simp; ring
+      right_inv := by intro p; ext <;> dsimp <;> field_simp; ring }
   exact e.toContinuousLinearEquiv
 
 open MathlibExt.Analysis.Calculus.TaylorLittleoRemainderWanted in
@@ -130,7 +130,8 @@ theorem transcritical_normal_form {f g : ℝ × ℝ → ℝ} {α β γ : ℝ}
       α * (f x - Q x) + β / s * (-s * g 0 * η) * (-(g 0)⁻¹ * (g x - g 0)),
       -s * g 0 * η * (-1 + -(g 0)⁻¹ * (g x - g 0)))
   ext <;> dsimp only [Q] <;> try rw [mul_pow, hsq]
-  all_goals field_simp [hs.ne', hg0.ne] <;> ring
+  all_goals field_simp [hs.ne', hg0.ne]
+  all_goals ring
 
 /-- The truncated fast voltage velocity at recovery coordinate `w`, rescaled input `I` and
 voltage `v` is `v² - w² + I`. No assertion is made that the cubic remainder vanishes in the
@@ -152,8 +153,8 @@ theorem quadraticLayer_crossing (w : ℝ) :
     HasDerivAt (quadraticFast w 0) (2 * w) w ∧ HasDerivAt (quadraticFast w 0) (-2 * w) (-w) := by
   have hd (v : ℝ) : HasDerivAt (quadraticFast w 0) (2 * v) v := by
     change HasDerivAt (fun u : ℝ ↦ u ^ 2 - w ^ 2 + 0) (2 * v) v
-    simpa only [add_zero, Nat.cast_ofNat, Nat.reduceSub, pow_one, id_eq, mul_one] using
-      (((hasDerivAt_id v).pow 2).sub_const (w ^ 2))
+    simpa only [add_zero, Nat.cast_ofNat, Nat.reduceSub, pow_one] using
+      ((hasDerivAt_pow 2 v).sub_const (w ^ 2))
   refine ⟨fun v ↦ ?_, hd w, by simpa using hd (-w)⟩
   rw [quadraticFast, add_zero, sub_eq_zero, sq_eq_sq_iff_eq_or_eq_neg]
 
@@ -186,8 +187,9 @@ Sources: A. Franci, G. Drion, V. Seutin and R. Sepulchre, *A Novel Phase Portrai
 Neuronal Excitability*, arXiv:1112.2588v1, supplement (S9a) and (S12); the spectrum of the
 quadratic truncation is derived here. -/
 theorem quadraticLayer_hasEigenvalue_iff (v w I μ : ℝ) :
-    (fderiv ℝ (fun z : ℝ × ℝ ↦ (quadraticFast z.2 I z.1, (0 : ℝ))) (v, w)).toLinearMap.HasEigenvalue
-      μ ↔ μ = 0 ∨ μ = 2 * v := by
+    Module.End.HasEigenvalue
+      (fderiv ℝ (fun z : ℝ × ℝ ↦ (quadraticFast z.2 I z.1, (0 : ℝ))) (v, w)).toLinearMap μ ↔
+      μ = 0 ∨ μ = 2 * v := by
   let X := ContinuousLinearMap.fst ℝ ℝ ℝ
   let Y := ContinuousLinearMap.snd ℝ ℝ ℝ
   have hx : HasFDerivAt (@Prod.fst ℝ ℝ) X (v, w) := hasFDerivAt_fst
@@ -197,7 +199,7 @@ theorem quadraticLayer_hasEigenvalue_iff (v w I μ : ℝ) :
     simpa only [quadraticFast, pow_two, Pi.mul_apply, Pi.sub_apply] using
       ((((hx.mul hx).sub (hy.mul hy)).add_const I).prodMk (hasFDerivAt_const (0 : ℝ) (v, w)))
   rw [hd.fderiv]
-  have hfast : L.toLinearMap.HasEigenvalue (2 * v) := by
+  have hfast : Module.End.HasEigenvalue L.toLinearMap (2 * v) := by
     apply Module.End.hasEigenvalue_of_hasEigenvector (x := (1, 0))
     refine ⟨Module.End.mem_eigenspace_iff.mpr ?_, by simp⟩
     change (v * 1 + v * 1 - (w * 0 + w * 0), (0 : ℝ)) = (2 * v * 1, 2 * v * 0)
