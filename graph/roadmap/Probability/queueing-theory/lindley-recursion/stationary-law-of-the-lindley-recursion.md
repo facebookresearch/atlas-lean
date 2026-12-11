@@ -1,22 +1,29 @@
 # The supremum of the random walk is a stationary law of Lindley's recursion
 
-Let $X_1,X_2,\ldots$ be i.i.d. real random variables on a probability space. Put $S_0=0$, $S_k=X_1+\cdots+X_k$ and $M_\infty=\sup_{k\ge0}S_k$, and assume that $M_\infty$ is finite almost surely. If $W$ has the law of $M_\infty$ and $X$ is independent of $W$ with the law of $X_1$, then
+Let $X_1,X_2,\ldots$ be i.i.d. real random variables on a probability space, with the Borel σ-algebra on $\mathbb R$. Put $S_0=0$, $S_k=X_1+\cdots+X_k$ for $k\ge1$, and $M_\infty=\sup_{k\ge0}S_k$, with $M_\infty=+\infty$ on outcomes where the partial sums are unbounded above. Assume $M_\infty$ is finite almost surely, and use the real-valued version that replaces $+\infty$ by zero when taking its law. If $W$ has the law of $M_\infty$ and $X$ is independent of $W$ with the law of $X_1$, then
 
 $$
 \operatorname{Law}\bigl(\max\{0,W+X\}\bigr)=\operatorname{Law}(M_\infty).
 $$
 
-Thus this law is stationary for Lindley's recursion $W_{n+1}=\max(0,W_n+X_{n+1})$ when the initial workload is independent of the increments. The claim is invariance only, not uniqueness or convergence from another initial law.
+This law is stationary for Lindley's recursion $W_{n+1}=\max(0,W_n+X_{n+1})$: when $W_0$ has this law and is independent of the increment sequence, every $W_n$ has the same law. The claim is invariance only, not uniqueness or convergence from another initial law.
 
 ## Depends on
 
-- [Partial sums of a random walk](../../random-walks/drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
 - [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Partial sums of a random walk](../../random-walks/drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
 
 ## Proof depends on
 
 - [First-step decomposition of the random-walk supremum](first-step-decomposition-of-the-random-walk-supremum.md)
 - [Joint law of a finite independent family of random variables](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Grouping independent σ-algebras into disjoint blocks](../../foundations/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md): the past used to compute $W_n$ and the next increment.
 
 ## Background
 
