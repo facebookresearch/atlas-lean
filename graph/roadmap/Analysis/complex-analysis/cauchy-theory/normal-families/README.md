@@ -6,5 +6,4 @@
 - [Montel's theorem](montel.md)
 - [Vitali's convergence theorem](vitali.md)
 - [Hurwitz’s theorem on zeros in a disc](hurwitz-zero-count.md)
-- [Limits of nowhere-zero holomorphic functions](limit-of-a-sequence-with-zero-free-terms.md)
 - [Limits of injective holomorphic functions](limit-of-injective-holomorphic-functions.md)
