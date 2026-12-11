@@ -314,8 +314,9 @@ both ends. On `(0, 1)` its derivative is the relative chemical potential
 `x/(1-x)` and the activity coefficient relative to `x` is `1/(1-x)`, which tends to `+∞` as
 `x → 1⁻`.
 
-Source: M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare (2014),
-Lecture 11, Eqs. (1)–(2), and Lecture 8, §1, Eqs. (8)–(9); M. Z. Bazant, *Theory of Chemical
+Source: *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare (2014), lecture notes:
+Lecture 11 by MIT Student (and M. Z. Bazant), Eqs. (1)–(2), and Lecture 8, notes by MIT Student
+rewritten by M. Z. Bazant, §1, Eqs. (8)–(9); M. Z. Bazant, *Theory of Chemical
 Kinetics and Charge Transfer Based on Nonequilibrium Thermodynamics*, Acc. Chem. Res. 46
 (2013), 1144–1160, arXiv:1208.1587v5, Eqs. (59)–(60), https://doi.org/10.1021/ar300145c. -/
 theorem regularSolution_intercalation (Ω k_B T : ℝ) (hk : 0 < k_B) (hT : 0 < T) :

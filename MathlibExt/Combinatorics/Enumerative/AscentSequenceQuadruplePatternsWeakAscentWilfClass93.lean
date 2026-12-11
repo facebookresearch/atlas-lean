@@ -56,7 +56,7 @@ private def Bad (side : Bool) (a b c : ℕ) : Prop :=
 private def Avoid (side : Bool) (w : List ℕ) : Prop :=
   ∀ ⦃a b c : ℕ⦄, [a, b, c] <+ w → ¬ Bad side a b c
 
-private theorem contains_triple (w : List ℕ) (x y z : ℕ) :
+public theorem contains_triple (w : List ℕ) (x y z : ℕ) :
     ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
       ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧
         (c < a ↔ z < x) ∧ (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
@@ -75,19 +75,19 @@ private theorem avoid_iff (side : Bool) (w : List ℕ) :
     (∀ p ∈ patterns side, ¬ ContainsPattern w p) ↔ Avoid side w := by
   cases side <;> simp [patterns, contains_triple, Avoid, Bad] <;> grind
 
-private theorem pair_append (a b : ℕ) (u v : List ℕ) :
+public theorem pair_append (a b : ℕ) (u v : List ℕ) :
     [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
   rw [sublist_append_iff]
   simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
 
-private theorem triple_append (a b c : ℕ) (u v : List ℕ) :
+public theorem triple_append (a b c : ℕ) (u v : List ℕ) :
     [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
       (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
   rw [sublist_append_iff]
   simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm,
     or_assoc]
 
-private theorem wasc_mono (w : List ℕ) (i j : ℕ) (hij : i ≤ j) :
+public theorem wasc_mono (w : List ℕ) (i j : ℕ) (hij : i ≤ j) :
     wordWeakAscents (w.take i) ≤ wordWeakAscents (w.take j) := by
   induction w generalizing i j with
   | nil => simp [wordWeakAscents]
@@ -111,7 +111,7 @@ private theorem wasc_mono (w : List ℕ) (i j : ℕ) (hij : i ≤ j) :
               simpa [wordWeakAscents] using Nat.add_le_add_left h
                 (if a ≤ b then 1 else 0)
 
-private theorem wasc_sorted (w : List ℕ) (hw : w.Pairwise (· ≤ ·)) :
+public theorem wasc_sorted (w : List ℕ) (hw : w.Pairwise (· ≤ ·)) :
     wordWeakAscents w = w.length - 1 := by
   induction w with
   | nil => rfl

@@ -149,6 +149,33 @@ private theorem odd_not_mem_even (k m : ℕ) (hm : m ≤ 2 * k) (hodd : Odd m) :
   intro hcon
   omega
 
+/-- **Reindexing the carry-free set along `j ↦ 2 * j + c`.** Let $s(m)$ denote the binary digit
+sum and let $c \le d \le 1$. Summing $x^{s(m)} y^{s(2k + d - m)}$ over the image of
+$\{j \le k : s(j) + s(k - j) = s(k)\}$ under $j \mapsto 2j + c$ gives $x^c y^{d - c}$ times the
+sum of $x^{s(j)} y^{s(k - j)}$ over that set, in any commutative semiring. -/
+private theorem sum_image_two_mul_add {R : Type*} [CommSemiring R] (x y : R) (k c d : ℕ)
+    (hcd : c ≤ d) (hd : d ≤ 1) :
+    ∑ m ∈ Finset.image (fun j => 2 * j + c)
+        (Finset.filter
+          (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
+          (Finset.range (k + 1))),
+        x ^ binDigitSum m * y ^ binDigitSum (2 * k + d - m) =
+      x ^ c * y ^ (d - c) *
+        ∑ j ∈ Finset.filter
+          (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
+          (Finset.range (k + 1)),
+          x ^ binDigitSum j * y ^ binDigitSum (k - j) := by
+  have hinj : ∀ a b : ℕ, 2 * a + c = 2 * b + c → a = b := by omega
+  rw [Finset.sum_image fun a _ b _ h => hinj a b h, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hjk : j < k + 1 := Finset.mem_range.mp (Finset.mem_filter.mp hj).1
+  have hdig : ∀ t e, e ≤ 1 → binDigitSum (2 * t + e) = binDigitSum t + e := by
+    intro t e he
+    rcases (by omega : e = 0 ∨ e = 1) with rfl | rfl <;> simp
+  have hsub : 2 * k + d - (2 * j + c) = 2 * (k - j) + (d - c) := by omega
+  rw [hsub, hdig j c (by omega), hdig (k - j) (d - c) (by omega), pow_add, pow_add]
+  ring
+
 /--
 **Digital binomial theorem over a commutative semiring.** Let $s(m)$ denote the binary digit sum
 of a natural number $m$. For every natural number $n$ and all elements $x$, $y$ of a commutative
@@ -176,36 +203,26 @@ theorem digital_binomial_theorem_general
         have ihk := ih k (by omega)
         have hpow : (x + y) ^ binDigitSum (2 * k) = (x + y) ^ binDigitSum k := by
           rw [binDigitSum_two_mul]
-        rw [hpow, ihk]
-        apply Finset.sum_bij (fun j _ => 2 * j)
-        · intro j hj
-          simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
-          obtain ⟨hjmem, hjcond⟩ := hj
-          refine ⟨by omega, ?_⟩
-          show binDigitSum (2 * j) + binDigitSum (2 * k - 2 * j) =
-            binDigitSum (2 * k)
-          exact (transfer_even k j (by omega)).mpr hjcond
-        · intro a₁ _ a₂ _ h
-          have h2 : 2 * a₁ = 2 * a₂ := h
-          omega
-        · intro m hm
-          simp only [Finset.mem_filter, Finset.mem_range] at hm
-          obtain ⟨hmem, hmcond⟩ := hm
-          have heven : Even m := by
-            by_contra hcon
-            rw [Nat.not_even_iff_odd] at hcon
-            exact odd_not_mem_even k m (by omega) hcon hmcond
-          obtain ⟨j, rfl⟩ := even_iff_two_dvd.mp heven
-          exact ⟨j, Finset.mem_filter.mpr
-            ⟨Finset.mem_range.mpr (by omega),
-              (transfer_even k j (by omega)).mp hmcond⟩, rfl⟩
-        · intro j hj
-          simp only [Finset.mem_filter, Finset.mem_range] at hj
-          obtain ⟨hjmem, hjcond⟩ := hj
-          have hsub : 2 * k - 2 * j = 2 * (k - j) := by omega
-          change x ^ binDigitSum j * y ^ binDigitSum (k - j) =
-            x ^ binDigitSum (2 * j) * y ^ binDigitSum (2 * k - 2 * j)
-          rw [binDigitSum_two_mul, hsub, binDigitSum_two_mul]
+        have hset : Finset.filter
+              (fun m => binDigitSum m + binDigitSum (2 * k - m) = binDigitSum (2 * k))
+              (Finset.range (2 * k + 1)) =
+              Finset.image (fun j => 2 * j)
+                (Finset.filter
+                  (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
+                  (Finset.range (k + 1))) := by
+          ext m
+          simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image]
+          constructor
+          · rintro ⟨hmem, hmcond⟩
+            obtain ⟨j, rfl | rfl⟩ : ∃ t, m = 2 * t ∨ m = 2 * t + 1 :=
+              ⟨m / 2, by omega⟩
+            · exact ⟨j, ⟨by omega, (transfer_even k j (by omega)).mp hmcond⟩, rfl⟩
+            · exact absurd hmcond (odd_not_mem_even k _ (by omega) ⟨j, rfl⟩)
+          · rintro ⟨j, ⟨hjmem, hjcond⟩, rfl⟩
+            exact ⟨by omega, (transfer_even k j (by omega)).mpr hjcond⟩
+        have h := sum_image_two_mul_add x y k 0 0 le_rfl zero_le_one
+        simp only [add_zero, Nat.sub_self, pow_zero, one_mul] at h
+        rw [hpow, ihk, hset, h]
       · -- odd case: split into even and odd `m`, each copy gives the sum for `k`
         have ihk := ih k (by omega)
         have hpow : (x + y) ^ binDigitSum (2 * k + 1) =
@@ -255,58 +272,10 @@ theorem digital_binomial_theorem_general
           obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hm2
           have ht2 : 2 * t + 1 = 2 * j := ht
           omega
-        have hinj1 : Set.InjOn (fun j => 2 * j)
-            ↑(Finset.filter
-              (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
-              (Finset.range (k + 1))) := by
-          intro a _ b _ h
-          have h2 : 2 * a = 2 * b := h
-          omega
-        have hinj2 : Set.InjOn (fun j => 2 * j + 1)
-            ↑(Finset.filter
-              (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
-              (Finset.range (k + 1))) := by
-          intro a _ b _ h
-          have h2 : 2 * a + 1 = 2 * b + 1 := h
-          omega
-        have hE : (∑ m ∈ Finset.image (fun j => 2 * j)
-              (Finset.filter
-                (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
-                (Finset.range (k + 1))),
-              x ^ binDigitSum m * y ^ binDigitSum (2 * k + 1 - m)) =
-            (∑ j ∈ Finset.filter
-              (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
-              (Finset.range (k + 1)),
-              x ^ binDigitSum j * y ^ binDigitSum (k - j)) * y := by
-          rw [Finset.sum_image hinj1, Finset.sum_mul]
-          apply Finset.sum_congr rfl
-          intro j hj
-          simp only [Finset.mem_filter, Finset.mem_range] at hj
-          obtain ⟨hjmem, hjcond⟩ := hj
-          have hsub : 2 * k + 1 - 2 * j = 2 * (k - j) + 1 := by omega
-          change x ^ binDigitSum (2 * j) * y ^ binDigitSum (2 * k + 1 - 2 * j) =
-            x ^ binDigitSum j * y ^ binDigitSum (k - j) * y
-          rw [binDigitSum_two_mul, hsub, binDigitSum_two_mul_add_one, pow_succ]
-          ring
-        have hO : (∑ m ∈ Finset.image (fun j => 2 * j + 1)
-              (Finset.filter
-                (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
-                (Finset.range (k + 1))),
-              x ^ binDigitSum m * y ^ binDigitSum (2 * k + 1 - m)) =
-            x * (∑ j ∈ Finset.filter
-              (fun m => binDigitSum m + binDigitSum (k - m) = binDigitSum k)
-              (Finset.range (k + 1)),
-              x ^ binDigitSum j * y ^ binDigitSum (k - j)) := by
-          rw [Finset.sum_image hinj2, Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro j hj
-          simp only [Finset.mem_filter, Finset.mem_range] at hj
-          obtain ⟨hjmem, hjcond⟩ := hj
-          have hsub : 2 * k + 1 - (2 * j + 1) = 2 * (k - j) := by omega
-          change x ^ binDigitSum (2 * j + 1) * y ^ binDigitSum (2 * k + 1 - (2 * j + 1)) =
-            x * (x ^ binDigitSum j * y ^ binDigitSum (k - j))
-          rw [binDigitSum_two_mul_add_one, hsub, binDigitSum_two_mul, pow_succ']
-          ring
+        have hE := sum_image_two_mul_add x y k 0 1 zero_le_one le_rfl
+        have hO := sum_image_two_mul_add x y k 1 1 le_rfl le_rfl
+        simp only [add_zero, Nat.sub_zero, Nat.sub_self, pow_zero, pow_one, one_mul,
+          mul_one] at hE hO
         rw [hsplit, Finset.sum_union hdisj, hE, hO, ihk]
         ring
 
