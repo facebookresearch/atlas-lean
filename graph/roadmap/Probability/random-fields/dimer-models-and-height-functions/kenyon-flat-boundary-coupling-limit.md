@@ -15,7 +15,7 @@ Here $F_1^U(x,w)$ is the boundary value in the first variable of the continuum k
 
 ## Proof depends on
 
-- [Fourier formula and large-distance behavior of the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-function.md)
+- [Large-distance asymptotics of the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-asymptotics.md)
 
 ## Expansion
 
