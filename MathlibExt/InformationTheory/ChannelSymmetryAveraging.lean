@@ -26,7 +26,10 @@ invariant input law and cannot decrease mutual information in nats. Thus averagi
 capacity-achieving input again achieves capacity. Transitivity of the action is not required.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §19.4, (19.13)–(19.17) and the invariant-input conclusion, pp. 382–383.
+of August 16, 2024, §19.4, (19.13)–(19.17), pp. 382–383, defines the invariant average and states
+that an invariant capacity achiever can be chosen. Theorem 5.3, p. 92, gives concavity in the
+input law. This formalization proves nondecrease under finite-group averaging for every input
+law.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem channel_symmetry_averaging {G X Y : Type*} [Group G] [Fintype G]
     [Fintype X] [Fintype Y] [MulAction G X] [MulAction G Y] (W : X → Y → ℝ)
