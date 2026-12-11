@@ -23,7 +23,10 @@ $(n+1)^{\max\{k-1,0\}}$ for an input alphabet of size $k\ge1$. A fixed-compositi
 possible reference law, giving success at most $1/M$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §22.3, constant-composition reference bound, p. 429.
+of August 16, 2024, §22.3, p. 429, bounds success by counting output laws for a particular
+type-dependent product reference and gives the single-law case. This formalization proves the
+bound in terms of the number of types actually used, for any type-dependent reference and
+randomized decoder.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem type_class_reference_converse {A Y : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     [Fintype Y] {m n : ℕ} (hm : 0 < m) (enc : Fin m → Fin n → A) (K : Sym A n → Y → ℝ)
