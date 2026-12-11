@@ -16,7 +16,7 @@ Going down starts with a prime upstairs; it lifts smaller primes downstairs *bel
 ## Prime chains and height
 
 - [Lifting a finite prime chain with its top prime prescribed](chains-ending-at-a-prime.md)
-- [A height formula under going down](height-over-a-contracted-prime.md)
+- [A height formula under going down](../../local-rings/krull-dimension/height-over-a-contracted-prime.md)
 
 ## Related results
 
