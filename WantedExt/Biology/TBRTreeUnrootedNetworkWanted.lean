@@ -27,6 +27,14 @@ arXiv:1906.04468v2, §§4, 6, 7.
 
 namespace Phylogenetics.UnrootedTBR
 
+/-- If a proper unrooted binary network `N` of tier `r` displays a tree `T` on the same `n`
+taxa, then `N` reaches `T` by exactly `r` legal edge deletions through proper networks. Here
+`T` is a tier-zero network and display means a label-preserving subdivision embedding.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Lemma 4.5 (display implies deletions). -/
+public theorem_wanted deletions_of_displays_tree {n r : ℕ} (N T : Network (Fin n))
+    (hN : N.val.surplus = r) (hT : T.val.surplus = 0) (hd : Displays N T) :
+    Sequence (· = .delete) r N T
+
 /-- If a proper network `N` of tier `r` displays a proper network `M` of tier `s` on the same
 `n` taxa, the distance from `M` to `N` is `r − s`, and there is a sequence of `r − s` legal
 deletions from `N` to `M`.
