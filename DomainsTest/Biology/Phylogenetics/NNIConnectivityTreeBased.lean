@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.NNIConnectivityTreeBased
+import Mathlib.Data.Fintype.Powerset
 
 /-! # Tests for the two-leaf cross-tier counterexample -/
 
@@ -42,7 +43,10 @@ private def expandedDiamond : Network 2 where
   leaf := ⟨fun i => if i = 0 then 0 else 7, by decide⟩
   two_le := le_rfl
   binary := by simp only [SimpleGraph.ncard_neighborSet]; decide
-  proper := by unfold IsProper; decide
+  proper := by
+    simp only [IsProper, Finset.nonempty_iff_ne_empty, expandedGraph, SimpleGraph.sup_adj,
+      SimpleGraph.pathGraph_adj, SimpleGraph.fromEdgeSet_adj]
+    decide
   treeBased := ⟨SimpleGraph.pathGraph 8, le_sup_left, SimpleGraph.isTree_pathGraph_add_one 7, by
     simp only [SimpleGraph.ncard_neighborSet]; decide⟩
 

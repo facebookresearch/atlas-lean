@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Data.Fintype.Powerset
 
 /-!
 # A two-leaf exception to cross-tier connectivity
@@ -162,7 +163,7 @@ def twoLeafDiamond : Network 2 where
   two_le := le_rfl
   binary := by simp only [ncard_neighborSet]; decide
   proper := by
-    unfold IsProper
+    simp only [IsProper, Finset.nonempty_iff_ne_empty, sup_adj, pathGraph_adj, fromEdgeSet_adj]
     decide
   treeBased := ⟨pathGraph 6, le_sup_left, isTree_pathGraph_add_one 5, by
     simp only [ncard_neighborSet]; decide⟩
@@ -173,8 +174,11 @@ six-vertex two-leaf network with additional edges `ac,bd`.
 Sources: M. Fischer and A. Francis, *The space of tree-based phylogenetic networks*,
 arXiv:1910.05679, §2 (support trees); explicit witness derived here. -/
 theorem path_supports_twoLeafDiamond :
-    IsSupportTree twoLeafDiamond.graph (pathGraph 6) twoLeafDiamond.leaf :=
-  ⟨le_sup_left, isTree_pathGraph_add_one 5, by simp only [ncard_neighborSet]; decide⟩
+    IsSupportTree twoLeafDiamond.graph (pathGraph 6) twoLeafDiamond.leaf := by
+  unfold twoLeafDiamond
+  refine ⟨le_sup_left, isTree_pathGraph_add_one 5, ?_⟩
+  simp only [ncard_neighborSet]
+  decide
 
 /-- The network consisting of one edge between two labelled leaves has tier zero.
 
