@@ -63,9 +63,11 @@ uniform codeword transmission followed by a uniform choice from that ball, the p
 $y$ is instead $L(y)/(MV)$. In the volume formula the natural difference $q-1$ is clipped at
 zero; this also covers the empty alphabet at length zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §23.7, Exercise 23.15(1)–(5), p. 449. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §23.7, Exercise 23.15(1)–(5), p. 449, asks for ball degrees, their
+uniform-center mean, and sampling a uniform edge at radius $(1-\varepsilon)d$. Here those
+counts give the exact received-word PMF $L(y)/(MV)$ at any natural radius. -/
 theorem receivedCenter_mass (C : Finset (Fin n → α)) (hC : C.Nonempty) (r : ℕ) :
     let q := Fintype.card α
     let V := ∑ j ∈ range (r + 1), n.choose j * (q - 1) ^ j
@@ -161,10 +163,13 @@ uniform closed-ball noise of radius $\lfloor\rho n\rfloor$ yield at most $\exp((
 candidates with probability at most $\exp(-cn)$. The reference value $\delta$ need not be the
 code's relative distance.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §23.7, Exercise 23.15(7), p. 449, using the ball-volume estimate
-from Proposition 3.3.3(ii). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §23.7, Exercise 23.15(7), p. 449, asks for exponentially many
+candidates except with exponentially small probability beyond the GV bound at the code’s
+relative distance. Using Proposition 3.3.3(ii), here the reference radius need not equal that
+distance; the rate slack and exponents are in nats, and the smaller radius is fixed
+independently of the code. -/
 theorem receivedCenter_above_capacity (α : Type*) [Fintype α] [DecidableEq α]
     (hq : 2 ≤ Fintype.card α) {δ ε c : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 - 1 / (Fintype.card α : ℝ))
     (hc : 0 < c) (hgap : c < ε) :
