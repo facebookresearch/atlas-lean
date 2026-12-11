@@ -32,7 +32,8 @@ namespace MathlibExt.NumberTheory
 For a field $K$ of characteristic different from two, sixteen has an eighth root in $K$
 if and only if at least one of $-1$, $2$, and $-2$ is a square in $K$.
 
-Source: K. Kedlaya, Math 204B, winter 2021, problem set 17, problem 4(a), p. 1,
+Source: posed as an exercise in K. Kedlaya, Math 204B, winter 2021, problem set 17, problem 4(a),
+p. 1,
 <https://kskedlaya.org/math204b-win21/ps17.pdf>. The explicit witnesses are derived here. -/
 public theorem sixteen_eighth_power_iff (K : Type*) [Field K] (h2 : (2 : K) ≠ 0) :
     (∃ x : K, x ^ 8 = 16) ↔ IsSquare (-1 : K) ∨ IsSquare (2 : K) ∨ IsSquare (-2 : K) := by
@@ -73,7 +74,8 @@ private lemma scalar_square (a : ℚ) (ha : IsSquare (QuadraticAlgebra.C a : K7)
 In the rational quadratic field with generator $s$ satisfying $s^2=7$, the equation
 $x^8=16$ has no solution.
 
-Source: K. Kedlaya, Math 204B, winter 2021, problem set 17, problem 4(b), p. 1,
+Source: posed as an exercise in K. Kedlaya, Math 204B, winter 2021, problem set 17, problem 4(b),
+p. 1,
 <https://kskedlaya.org/math204b-win21/ps17.pdf>. Only the global obstruction is derived here. -/
 public theorem sixteen_not_eighth_power_sqrt_seven :
     ¬ ∃ x : QuadraticAlgebra ℚ 7 0, x ^ 8 = 16 := by
