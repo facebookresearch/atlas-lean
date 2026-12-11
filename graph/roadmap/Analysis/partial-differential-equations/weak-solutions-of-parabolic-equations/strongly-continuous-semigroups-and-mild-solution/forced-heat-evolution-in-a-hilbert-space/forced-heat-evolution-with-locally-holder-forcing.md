@@ -8,6 +8,7 @@ is the unique classical solution of $u'(t)=Au(t)+h(t)$ for $0<t\le T$, with $u(0
 
 ## Depends on
 
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 - [Hölder continuity on a set](../../../singularity-formation-for-the-euler-equations/holder-on.md)

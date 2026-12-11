@@ -8,6 +8,7 @@ The integral uses $s<t$; the formula does not apply $A$ to $h(t)$.
 
 ## Depends on
 
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 - [Hölder continuity on a set](../../../singularity-formation-for-the-euler-equations/holder-on.md)
