@@ -194,8 +194,9 @@ growth of the founding phenotype in isolation. The formula takes the real suprem
 real parts of the complex roots of its characteristic polynomial (zero for the empty class).
 
 Sources: Baar and Bovier, (3.70)–(3.72), https://doi.org/10.1214/18-EJP194. -/
-def invasionFitness {I : Type*} [Fintype I] (b d : I → ℝ) (s : I → I → ℝ) : ℝ :=
-  sSup {r : ℝ | ∃ z : ℂ, (branchingMeanMatrix b d s).charpoly.IsRoot z ∧ z.re = r}
+def invasionFitness {I : Type*} [Fintype I] (b d : I → ℝ) (s : I → I → ℝ) : ℝ := by
+  classical
+  exact sSup {r : ℝ | ∃ z : ℂ, (branchingMeanMatrix b d s).charpoly.IsRoot z ∧ z.re = r}
 
 /-- In a one-phenotype class, for any real birth, effective death and switching coefficients,
 the class invasion fitness equals birth minus effective death. Even a nonzero self-switch rate
@@ -219,7 +220,12 @@ theorem invasionFitness_singleton (b d : Unit → ℝ) (s : Unit → Unit → �
   have hset : {r : ℝ | ∃ z : ℂ, (branchingMeanMatrix b d s).charpoly.IsRoot z ∧ z.re = r} =
       {b () - d ()} := by
     ext r
-    simp [hr, eq_comm]
+    change (∃ z : ℂ, (branchingMeanMatrix b d s).charpoly.IsRoot z ∧ z.re = r) ↔ r = _
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      exact congrArg Complex.re ((hr z).mp hz)
+    · rintro rfl
+      exact ⟨_, (hr _).mpr rfl, rfl⟩
   rw [invasionFitness, hset, csSup_singleton]
 
 end PhenotypicPlasticity
