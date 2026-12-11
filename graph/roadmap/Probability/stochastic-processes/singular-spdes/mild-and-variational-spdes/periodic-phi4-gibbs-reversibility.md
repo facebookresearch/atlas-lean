@@ -6,7 +6,7 @@ $$
 \nu(d\phi)=\mathcal N^{-1}\exp\left(-\frac12\int_{\mathbb T^2}:\!\phi(z)^4\!:\,dz\right)\mu(d\phi),
 $$
 
-where Wick ordering is relative to $\mu$, the integral pairs the Wick distribution with the constant test function $1$, and $\mathcal N$ normalizes the measure. This uses the mass term in the Gaussian reference and not an additional copy of it in the quartic potential.
+where Wick ordering is relative to $\mu$, the integral pairs the Wick distribution with the constant test function $1$, and $\mathcal N$ is the positive finite integral of the displayed exponential with respect to $\mu$ on the Borel space $E$. The normalized exponential is the density of the probability measure $\nu$ with respect to $\mu$. The mass term is in the Gaussian reference, not an additional term in the quartic potential.
 
 The measure $\nu$ is invariant and reversible. In semigroup notation, for every $t\ge0$ and bounded Borel $f,g:E\to\mathbb R$,
 
@@ -17,6 +17,10 @@ $$
 
 ## Depends on
 
+- [Borel sigma-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Expectation of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Restart and Markov property for periodic Φ⁴₂](periodic-phi4-restart-and-markov.md)
 - [Wick-renormalized powers of the stationary 2D heat convolution](wick-renormalized-stochastic-convolution-on-t2.md) (Gaussian covariance and stationary quartic Wick power)
 
@@ -31,4 +35,4 @@ Record the Wick-quartic Gibbs density and its integrability with respect to the 
 ## Sources
 
 - P. Tsatsoulis and H. Weber, *Spectral gap for the stochastic quantization equation on the 2-dimensional torus*, Ann. Inst. H. Poincaré Probab. Statist. 54 (2018), 1204–1249, [journal version](https://doi.org/10.1214/17-AIHP837), (1.1)–(1.2) and the identification and reversibility discussion citing [21], pp. 1204–1205. Here the polynomial is $a_3=1$, $a_0=a_1=a_2=0$. Equations (2.3)–(2.5), p. 1208, specify the stationary Gaussian reference.
-- M. Röckner, R. Zhu, and X. Zhu, *Restricted Markov uniqueness for the stochastic quantization of $P(\Phi)_2$ and its applications*, J. Funct. Anal. 272 (2017), 4263–4303, [journal record](https://doi.org/10.1016/j.jfa.2017.01.023), §3.3, Theorem 3.10 and the transition-semigroup symmetry argument immediately after its proof (author version [arXiv:1511.08030v2](https://arxiv.org/abs/1511.08030v2), pp. 18–22). The Gibbs normalization in the statement above is that of (1.2) in Tsatsoulis–Weber.
+- M. Röckner, R. Zhu, and X. Zhu, *Restricted Markov uniqueness for the stochastic quantization of $P(\Phi)_2$ and its applications*, J. Funct. Anal. 272 (2017), 4263–4303, [journal record](https://doi.org/10.1016/j.jfa.2017.01.023), §3.1 (Gibbs density and integrability), §3.3, Theorem 3.10 and the transition-semigroup symmetry argument immediately after its proof (author version [arXiv:1511.08030v2](https://arxiv.org/abs/1511.08030v2), pp. 13–14 and 18–22). The Gibbs normalization in the statement above is that of (1.2) in Tsatsoulis–Weber.

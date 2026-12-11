@@ -1,6 +1,6 @@
 # Even-power energy identity for the periodic Φ⁴₂ remainder
 
-Let $v$ be a [mild periodic remainder](periodic-phi4-shifted-local-lifespan.md) on $(0,T]$ for the generator $\Delta-1$ and the drift $-F(v,A)$. As there, $F(v,A)=\sum_{j=0}^3v^j A_{3-j}$ and $A_0=a_3>0$. For an even integer $p\ge 2$, all $0<s<t\le T$ satisfy
+Let $v$ be a [mild periodic remainder](periodic-phi4-shifted-local-lifespan.md) on $(0,T]$ for the generator $\Delta-1$ and the drift $-F(v,A)$. Use its continuous coefficient paths and let $F(v,A)=\sum_{j=0}^3v^j A_{3-j}$, where $A_0=a_3>0$. All spatial integrals and $\|u\|_{L^r}=(\int_{\mathbb T^2}|u|^r\,dz)^{1/r}$ use Lebesgue measure on the unit period square. For positive times $\nabla v$ denotes the spatial gradient: its $j$-th component represents the distribution $\varphi\mapsto-\int_{\mathbb T^2}v\,\partial_j\varphi\,dz$ on smooth periodic tests. For an even integer $p\ge 2$, all $0<s<t\le T$ satisfy
 
 $$
 \begin{aligned}
@@ -15,6 +15,7 @@ Here $\langle\cdot,\cdot\rangle$ agrees with the real $L^2$ pairing on smooth fu
 
 ## Depends on
 
+- [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Short-time control for the shifted periodic Φ⁴₂ remainder](periodic-phi4-shifted-local-lifespan.md) (mild equation and coefficient convention)
 - [Besov dual pairing on the torus](periodic-besov-dual-pairing.md)
 
@@ -25,7 +26,7 @@ Here $\langle\cdot,\cdot\rangle$ agrees with the real $L^2$ pairing on smooth fu
 
 ## Expansion
 
-Record the positive-time regularity and the weak formulation allowing $v^{p-1}$ as a test. Include the time-increment estimate used to identify the change in $\|v\|_{L^p}^p$ with the integral of the dual pairing; absence of an $L^p$ trace at time zero must not be used as a restriction on $x$.
+Record the positive-time regularity and weak integration by parts on the torus: in the spatial weak formulation, testing the Laplacian with $v^{p-1}$ gives $-(p-1)\int v^{p-2}|\nabla v|^2\,dz$ with no boundary term. State the regularity under which this power is an admissible test. Include the time-increment estimate used to identify the change in $\|v\|_{L^p}^p$ with the integral of the dual pairing; absence of an $L^p$ trace at time zero must not be used as a restriction on $x$.
 
 ## Sources
 

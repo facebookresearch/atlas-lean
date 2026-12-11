@@ -1,6 +1,6 @@
 # Besov dual pairing on the torus
 
-For $d\ge1$ use inhomogeneous [dyadic Besov norms](../paracontrolled-distributions/littlewood-paley-decomposition-and-besov-spaces.md) on the unit torus $\mathbb T^d$. Write $B^s_{p,q}$ for the completion of smooth functions under that norm, including when an integrability index is $\infty$. Let $1\le p,q\le\infty$, $p',q'$ be the conjugate indices, and $0\le s<1$. The pairing $(f,g)\mapsto\int_{\mathbb T^d}f(z)g(z)\,dz$ of smooth real-valued functions extends uniquely to a continuous bilinear pairing on $B^s_{p,q}\times B^{-s}_{p',q'}$, with
+For $d\ge1$ use inhomogeneous [dyadic Besov norms](../paracontrolled-distributions/littlewood-paley-decomposition-and-besov-spaces.md) on the unit torus $\mathbb T^d$. Write $B^s_{p,q}$ for the completion of smooth functions under that norm, including when an integrability index is $\infty$. Let $1\le p,q\le\infty$, $p',q'$ be the conjugate indices, defined by $1/p+1/p'=1$ and $1/q+1/q'=1$ with $1/\infty=0$, and $0\le s<1$. Use Lebesgue measure $dz$ of total mass one on the period square for integration and the spatial $L^p$ norms. The pairing $(f,g)\mapsto\int_{\mathbb T^d}f(z)g(z)\,dz$ of smooth real-valued functions extends uniquely to a continuous bilinear pairing on $B^s_{p,q}\times B^{-s}_{p',q'}$, with
 
 $$
 |\langle f,g\rangle|\le C\|f\|_{B^s_{p,q}}\|g\|_{B^{-s}_{p',q'}}.
@@ -10,6 +10,7 @@ In particular, a negative-Hölder coefficient in $B^{-s}_{\infty,\infty}$ may be
 
 ## Depends on
 
+- [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Littlewood–Paley dyadic blocks and Besov–Hölder spaces](../paracontrolled-distributions/littlewood-paley-decomposition-and-besov-spaces.md) (norm; take the smooth completion)
 
 ## Proof depends on

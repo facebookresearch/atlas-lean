@@ -1,6 +1,6 @@
 # Comparison for superlinear damping with bounded forcing
 
-Let $T>0$, $\lambda>1$, $c_1>0$, $c_2\ge0$, and $f:[0,T]\to[0,\infty)$ be differentiable. If $f'(s)+c_1 f(s)^\lambda\le c_2$ for $s\in[0,T]$, then for $0<t\le T$,
+Let $T>0$, $\lambda>1$, $c_1>0$, $c_2\ge0$, and $f:[0,T]\to[0,\infty)$ be differentiable. Here $f'(s)$ is the limit of $(f(s+h)-f(s))/h$ as $h\to0$ within the interval, one-sided at $0$ and $T$. Powers of nonnegative bases are real powers. If $f'(s)+c_1 f(s)^\lambda\le c_2$ for every $s\in[0,T]$, then for $0<t\le T$,
 
 $$
 \begin{aligned}
@@ -14,11 +14,12 @@ The second bound is independent of $f(0)$; the first expression also applies whe
 
 ## Depends on
 
-None.
+- [Real powers](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
 
-None.
+- [Derivative of a power law on positive inputs](../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md)
+- [Mean-value theorem](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Expansion
 

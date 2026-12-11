@@ -12,11 +12,13 @@ The supremum over data and time is outside the expectation. This is a bound on t
 
 ## Depends on
 
+- [Expectation of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Global well-posedness for periodic Φ⁴₂ from distributional data](global-well-posedness-of-dynamic-phi4-2.md)
 - [Shifted Wick powers for the periodic stochastic quantization equation](periodic-shifted-wick-powers.md)
 
 ## Proof depends on
 
+- [Comparison of $L^p$ seminorms on a finite measure space](../../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/e-lp-norm-le-e-lp-norm-mul-rpow-measure-univ.md)
 - [Initial-data-independent energy bound for periodic Φ⁴₂](periodic-phi4-uniform-energy-bound.md)
 - [Shifted Wick powers for the periodic stochastic quantization equation](periodic-shifted-wick-powers.md) (weighted moments and time-homogeneous restart law)
 - [Restart and Markov property for periodic Φ⁴₂](periodic-phi4-restart-and-markov.md) (restart at time $t-1$)

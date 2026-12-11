@@ -2,10 +2,11 @@
 
 Let $\mathbb T^2$ be the unit torus. Use $\mathcal C^s$ for the closure of smooth functions in the inhomogeneous $B^s_{\infty,\infty}$ norm. Fix $0<\alpha_0<1/3$ and $\beta,\gamma>0$ such that $(\beta+\alpha_0)/2<\gamma<1/3$. For each $x\in\mathcal C^{-\alpha_0}$ and real polynomial coefficients $a_0,a_1,a_2,a_3$ with $a_3>0$, use the [periodic shifted mild equation](periodic-phi4-shifted-local-lifespan.md), driven by the [unit-noise shifted Wick fields](periodic-shifted-wick-powers.md) with start time zero.
 
-For the shifted stochastic enhancement, almost surely there exists a unique global mild remainder $v\in C((0,\infty),\mathcal C^\beta)$ with initial datum $x$. Thus $X(t;x)=Z_0(t)+v(t)$ gives the global solution with this renormalization convention. In the pure cubic case the drift is $-:X^3:$ and the linear generator is $\Delta-1$. There is no restriction that the initial distribution belong to a set of full Gibbs measure.
+With the probability law of the shifted enhancement, for each fixed deterministic $x$ there almost surely exists a unique global mild remainder $v\in C((0,\infty),\mathcal C^\beta)$ with initial datum $x$. Thus $X(t;x)=Z_0(t)+v(t)$ gives the global solution with this renormalization convention. In the pure cubic case the drift is $-:X^3:$ and the linear generator is $\Delta-1$. The initial condition is not sampled from a Gibbs law.
 
 ## Depends on
 
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 - [Short-time control for the shifted periodic Φ⁴₂ remainder](periodic-phi4-shifted-local-lifespan.md) (precise mild-solution class)
 - [Shifted Wick powers for the periodic stochastic quantization equation](periodic-shifted-wick-powers.md) (noise, coefficients, and spaces)
 
@@ -17,7 +18,7 @@ For the shifted stochastic enhancement, almost surely there exists a unique glob
 
 ## Expansion
 
-State the finite-volume embedding $L^p(\mathbb T^2)\hookrightarrow\mathcal C^{-\alpha_0}$ in the smooth-completion convention, using Proposition A.3 and (A.6) with an even $p>2/\alpha_0$. Record the restart estimate for the shifted remainder on a compact interval away from zero and the continuation argument using the resulting lower bound on short-time lifetimes.
+State the finite-volume embedding $L^p(\mathbb T^2)\hookrightarrow\mathcal C^{-\alpha_0}$ in the smooth-completion convention, using Proposition A.3 and (A.6) with an even $p>2/\alpha_0$. State the bound on the translated coefficient paths on a compact interval away from zero and the continuation with initial condition given by the remainder at the new left endpoint, as in the proof of Theorem 3.9. This continuation uses the same translated coefficient paths; it does not require the fresh-noise Markov restart.
 
 ## Sources
 
