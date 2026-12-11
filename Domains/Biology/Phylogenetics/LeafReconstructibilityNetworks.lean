@@ -255,8 +255,18 @@ set_option maxHeartbeats 2000000 in
 private theorem cherry_witness : ∀ P : Finset (Fin 5), P.card = 2 →
     (cherry P).IsPhylogenetic ∧ (cherry P).IsPhylogeneticTree ∧
     ∀ x ∈ P, (cherry P).matchesVia fiveStar x (fun _ => 0) := by
-  unfold IsPhylogenetic IsPhylogeneticTree coreConnected matchesVia
-  decide
+  have net : ∀ P : Finset (Fin 5), P.card = 2 → (cherry P).IsPhylogenetic := by
+    unfold IsPhylogenetic coreConnected
+    dsimp only
+    decide
+  have tree : ∀ P : Finset (Fin 5), P.card = 2 → (cherry P).IsPhylogeneticTree := by
+    unfold IsPhylogeneticTree coreConnected
+    decide
+  have matching : ∀ P : Finset (Fin 5), P.card = 2 →
+      ∀ x ∈ P, (cherry P).matchesVia fiveStar x (fun _ => 0) := by
+    unfold matchesVia
+    decide
+  exact fun P hP => ⟨net P hP, tree P hP, matching P hP⟩
 
 /-- Given any two distinct deletion labels on the five-leaf star, there is a seven-vertex
 phylogenetic tree with matching cards at both labels but not isomorphic to the star. The
