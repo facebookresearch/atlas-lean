@@ -20,11 +20,14 @@ of ground elements. A fixed bound limits the number of configurations with any o
 The dimension is the maximum size of a defining set (zero when there are no configurations).
 A configuration is active on a sample if the sample contains its defining set and avoids its
 killing set. The degree of a sampled element counts the active configurations it helps define.
+Adding a new element to a sample keeps exactly the active configurations not in conflict with it,
+and adds those it helps define.
 
 ## References
 
 * *Computational Geometry*, ETH Zürich lecture notes, autumn 2013, Chapter 8,
-  "The Configuration Space Framework", Definition 8.3 (p. 79) and Definition 8.4 (p. 80).
+  "The Configuration Space Framework", Definition 8.3 (p. 79), Definition 8.4 (p. 80) and
+  Lemma 8.6 (p. 84).
   <https://ti.inf.ethz.ch/ew/courses/CG13/lecture/Chapter%208.pdf>
 * Sariel Har-Peled, *Geometric Approximation Algorithms*, revised online Chapter 22,
   "Linear Programming in Low Dimensions", Definition 22.6.4 (p. 452), gives the corresponding
@@ -108,6 +111,47 @@ theorem degree_eq_card_filter (Q : Finset X) (s : Q) :
   ext Δ
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_active_iff]
   exact and_comm
+
+/-- **Active configurations after adding one element.** Let $S = (X, \Pi, D, K)$ be a
+configuration space, with ground set $X$, set of configurations $\Pi$, and, for each configuration
+$\Delta$, its set $D(\Delta) \subseteq X$ of defining elements and its set $K(\Delta) \subseteq X$
+of elements in conflict with it. For $Q \subseteq X$, let $T(Q)$ be the set of configurations
+$\Delta$ with $D(\Delta) \subseteq Q$ and $K(\Delta) \cap Q = \emptyset$, the configurations
+active with respect to $Q$, and for $s \in Q$, let $\deg(s, Q)$ be the number of configurations
+of $T(Q)$ with $s$ in their defining set. Let $R \subseteq X$ and $y \in X \setminus R$. Then:
+1. the configurations in $T(R)$ that are not in conflict with $y$ are exactly the configurations
+   in $T(R \cup \{y\})$ that do not have $y$ in their defining set;
+2. $|T(R)| - |\{\Delta \in T(R) : y \in K(\Delta)\}| = |T(R \cup \{y\})| - \deg(y, R \cup \{y\})$.
+
+Source: *Computational Geometry*, lecture notes, ETH Zürich, autumn 2013 (the version read: the
+course's posting), Chapter 8, "The Configuration Space Framework", Lemma 8.6 and its proof
+(p. 84), which is stated there for an element $y$ outside $R$, as in the sum before it (p. 83). -/
+theorem active_insert_of_notMem {R : Finset X} {y : X} (hy : y ∉ R) :
+    (S.active R).filter (fun Δ => y ∉ S.killing Δ) =
+        (S.active (insert y R)).filter (fun Δ => y ∉ S.defining Δ) ∧
+      ((S.active R).card : ℤ) - ((S.active R).filter fun Δ => y ∈ S.killing Δ).card =
+        (S.active (insert y R)).card - S.degree (insert y R) ⟨y, Finset.mem_insert_self y R⟩ := by
+  have h1 : (S.active R).filter (fun Δ => y ∉ S.killing Δ) =
+      (S.active (insert y R)).filter (fun Δ => y ∉ S.defining Δ) := by
+    ext Δ
+    simp only [Finset.mem_filter, mem_active_iff, Finset.disjoint_insert_right]
+    constructor
+    · rintro ⟨⟨hD, hK⟩, hyK⟩
+      exact ⟨⟨hD.trans (Finset.subset_insert y R), hyK, hK⟩, fun h => hy (hD h)⟩
+    · rintro ⟨⟨hD, hyK, hK⟩, hyD⟩
+      refine ⟨⟨fun z hz => ?_, hK⟩, hyK⟩
+      rcases Finset.mem_insert.1 (hD hz) with rfl | h
+      · exact absurd hz hyD
+      · exact h
+  refine ⟨h1, ?_⟩
+  have hR := Finset.card_filter_add_card_filter_not (s := S.active R)
+    (fun Δ => y ∈ S.killing Δ)
+  have hRy := Finset.card_filter_add_card_filter_not (s := S.active (insert y R))
+    (fun Δ => y ∈ S.defining Δ)
+  have hdeg : S.degree (insert y R) ⟨y, Finset.mem_insert_self y R⟩ =
+      ((S.active (insert y R)).filter fun Δ => y ∈ S.defining Δ).card := rfl
+  rw [hdeg, ← hR, ← hRy, h1]
+  omega
 
 end ConfigurationSpace
 
