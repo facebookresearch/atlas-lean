@@ -37,8 +37,9 @@ variable {f : ℝ² → ℝ³}
 
 /-! ### Flat regions -/
 
-/-- **Flat regions are affine.** If $V$ is an open convex subset of the interior of the strip
-containing no non-flat point, then $f$ agrees with an affine map on the closure of $V$. -/
+/-- **Flat regions are affine.** Let $f$ be smooth on the unit strip. If $V$ is an open convex
+subset of the interior of the strip containing no non-flat point, then $f$ agrees with an affine map
+on the closure of $V$. -/
 theorem affine_of_flat (hs : ContDiffOn ℝ ∞ f unitStrip) {V : Set ℝ²} (hVo : IsOpen V)
     (hVc : Convex ℝ V) (hVs : V ⊆ interior unitStrip) (hVU : V ∩ nonflatSet f = ∅) :
     ∃ (L : ℝ² →L[ℝ] ℝ³) (c : ℝ³), ∀ x ∈ closure V, f x = L x + c := by
@@ -75,8 +76,9 @@ theorem affine_of_flat (hs : ContDiffOn ℝ ∞ f unitStrip) {V : Set ℝ²} (hV
   rw [← this]
   abel
 
-/-- **Flat regions are affine**, chord form: $f$ maps segments in the closure of a flat open
-convex region of the interior affinely. -/
+/-- **Flat regions are affine**, chord form. Let $f$ be smooth on the unit strip. If $V$ is an open
+convex subset of the interior of the strip containing no non-flat point, then $f$ maps every segment
+with endpoints in the closure of $V$ affinely. -/
 theorem lineMap_of_flat (hs : ContDiffOn ℝ ∞ f unitStrip) {V : Set ℝ²} (hVo : IsOpen V)
     (hVc : Convex ℝ V) (hVs : V ⊆ interior unitStrip) (hVU : V ∩ nonflatSet f = ∅)
     {p q : ℝ²} (hp : p ∈ closure V) (hq : q ∈ closure V) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
@@ -94,7 +96,8 @@ theorem lineMap_of_flat (hs : ContDiffOn ℝ ∞ f unitStrip) {V : Set ℝ²} (h
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- Finding the `T2Space` instance on iterated continuous linear maps needs a longer search.
-/-- The non-flat set is the trace on the strip of an open set. -/
+/-- Let $f$ be smooth on the unit strip. Then its non-flat set is the trace on the strip of an open
+set. -/
 theorem nonflatSet_eq_inter (hs : ContDiffOn ℝ ∞ f unitStrip) :
     ∃ W : Set ℝ², IsOpen W ∧ nonflatSet f = W ∩ unitStrip := by
   have : T2Space (ℝ² →L[ℝ] ℝ² →L[ℝ] ℝ³) := inferInstance
@@ -107,7 +110,8 @@ theorem nonflatSet_eq_inter (hs : ContDiffOn ℝ ∞ f unitStrip) :
     mem_singleton_iff]
   tauto
 
-/-- Non-flat points have relative neighborhoods of non-flat points. -/
+/-- Let $f$ be smooth on the unit strip. Then every non-flat point has a neighborhood within the
+strip consisting of non-flat points. -/
 theorem eventually_mem_nonflatSet (hs : ContDiffOn ℝ ∞ f unitStrip) {p : ℝ²}
     (hp : p ∈ nonflatSet f) : ∀ᶠ q in 𝓝[unitStrip] p, q ∈ nonflatSet f := by
   obtain ⟨W, hW, hWeq⟩ := nonflatSet_eq_inter hs
@@ -191,7 +195,9 @@ lemma stripHess_period {x : ℝ²} (hx : x ∈ unitStrip) (X Y : ℝ²) :
   simp only [Function.comp_apply, stripHess_eq hq, stripHess_eq (period_mem_openStrip hq)]
   exact fderiv_fderiv_period hs hp hq X Y
 
-/-- **Glide invariance.** The glide reflection preserves the non-flat set. -/
+/-- **Glide invariance.** Let $f$ be smooth on the unit strip with $f(1 - x, y + a) = f(x, y)$
+there. For a point $x$ of the strip, its image $(1 - x_0, x_1 + a)$ under the glide reflection
+is in the non-flat set if and only if $x$ is. -/
 theorem period_mem_nonflatSet_iff {x : ℝ²} (hx : x ∈ unitStrip) :
     period a x ∈ nonflatSet f ↔ x ∈ nonflatSet f := by
   have hgx := period_mem_unitStrip (a := a) hx
@@ -212,7 +218,8 @@ end Glide
 
 /-! ### Non-emptiness -/
 
-/-- **A Moebius band is not flat.** Some point of the strip is non-flat. -/
+/-- **A Moebius band is not flat.** Let $f$ be a Moebius embedding of aspect ratio $a$. Then
+some point of the strip is non-flat. -/
 theorem nonflatSet_nonempty {a : ℝ} (hf : IsMoebiusEmbedding a f) : (nonflatSet f).Nonempty := by
   by_contra hne
   rw [not_nonempty_iff_eq_empty] at hne

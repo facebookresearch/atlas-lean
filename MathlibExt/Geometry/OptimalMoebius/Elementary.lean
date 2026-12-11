@@ -82,7 +82,8 @@ lemma IsMoebiusEmbedding.norm_fderivWithin_le (hf : IsMoebiusEmbedding a f) {p :
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
     rw [(AddMonoidHomClass.isometry_iff_norm _).1 (hf.isometry p hp) v, one_mul]
 
-/-- The map is `1`-Lipschitz on the strip. -/
+/-- Let $f$ be a Moebius embedding of aspect ratio $a$. For $p, q$ in the strip,
+$\|f(q) - f(p)\| \le \|q - p\|$: the map is `1`-Lipschitz on the strip. -/
 lemma IsMoebiusEmbedding.norm_sub_le (hf : IsMoebiusEmbedding a f) {p q : ℝ²} (hp : p ∈ unitStrip)
     (hq : q ∈ unitStrip) : ‖f q - f p‖ ≤ ‖q - p‖ := by
   simpa using convex_unitStrip.norm_image_sub_le_of_norm_fderivWithin_le (𝕜 := ℝ)
@@ -93,7 +94,9 @@ lemma IsMoebiusEmbedding.norm_sub_vert (hf : IsMoebiusEmbedding a f) {x : ℝ}
   have := hf.norm_sub_le (vec_mem_unitStrip y' hx) (vec_mem_unitStrip y hx)
   rwa [norm_vec_sub_vec_same] at this
 
-/-- The image of a ruling from `(0, y₀)` to `(1, y₁)` has length `√(1 + (y₁ - y₀)²)`. -/
+/-- Let $f$ be a Moebius embedding of aspect ratio $a$. If the segment from `(0, y₀)` to
+`(1, y₁)` is a ruling, its image chord satisfies $\|f(1, y_1) - f(0, y_0)\|^2 = 1 + (y_1 - y_0)^2$.
+-/
 lemma IsMoebiusEmbedding.norm_ruling_sq (hf : IsMoebiusEmbedding a f) {y₀ y₁ : ℝ}
     (hT : IsRuling f y₀ y₁) :
     ‖f !₂[1, y₁] - f !₂[0, y₀]‖ ^ 2 = 1 + (y₁ - y₀) ^ 2 := by
@@ -158,7 +161,9 @@ lemma IsMoebiusEmbedding.exists_mem_fundamentalDomain (hf : IsMoebiusEmbedding a
       push_cast
       ring
 
-/-- Two points of the strip with the same image differ by a power of the glide reflection. -/
+/-- Let $f$ be a Moebius embedding of aspect ratio $a > 0$. Two points $p, q$ of the strip with
+the same image differ by a power of the glide reflection: for some integer $m$, either
+$q = (p_0, p_1 + 2 m a)$ or $q = (1 - p_0, p_1 + 2 m a + a)$. -/
 theorem IsMoebiusEmbedding.exists_int_of_apply_eq (hf : IsMoebiusEmbedding a f) (ha : 0 < a)
     {p q : ℝ²} (hp : p ∈ unitStrip) (hq : q ∈ unitStrip) (h : f p = f q) :
     ∃ m : ℤ,
@@ -248,9 +253,10 @@ lemma norm_add_norm_sq_ge {w x u : E} {ρ : ℝ}
   · rw [norm_ne_zero_iff, sub_ne_zero]
     exact hx
 
-/-- The final step of Lemma G: a point `u` at distance at least `1` from the line of a segment
-`[w, x]` of length `√(1 + s²)`, with the two broken paths bounded by `a + s` and `a - s`, forces
-`a > √3`, provided one of the two inequalities in Lemma 2.3 or in the height is strict. -/
+/-- The final step of Lemma G, in a real inner product space. Let $P = (1 - \rho) w + \rho x$
+be the foot of `u` on the line through `w` and `x`, with $\|x - w\|^2 = 1 + s^2$,
+$\|w - u\| + \|u - x\| \le a + s$, $\|x - w\| \le a - s$ and $\|u - P\| \ge 1$. If
+$\|u - P\| > 1$ or $\rho \ne 1/2$, then $a > \sqrt{3}$. -/
 theorem sqrt_three_lt_of_far {w x u : E} {a s ρ : ℝ} (hL : ‖x - w‖ ^ 2 = 1 + s ^ 2)
     (hu : ‖w - u‖ + ‖u - x‖ ≤ a + s) (hv : ‖x - w‖ ≤ a - s)
     (hfoot : inner ℝ (u - AffineMap.lineMap w x ρ) (x - w) = 0)

@@ -93,7 +93,9 @@ lemma fderiv_inner_apply (hs : ContDiffOn ℝ ∞ f unitStrip) {q : ℝ²} (hq :
   rw [((hasFDerivAt_const m q).inner ℝ (hasFDerivAt_fderiv hs hq)).fderiv]
   simp [fderivInnerCLM_apply]
 
-/-- The Hessian of $\langle m, f \rangle$ in the interior is $\langle m, D^2 f \rangle$. -/
+/-- Let $f$ be smooth on the unit strip. At a point $x$ of the open strip, the Hessian of
+$\langle m, f \rangle$ is $\langle m, D^2 f(x) \rangle$, with $D^2 f$ the second derivative
+within the strip. -/
 lemma fderiv_fderiv_inner (hs : ContDiffOn ℝ ∞ f unitStrip) {x : ℝ²} (hx : x ∈ openStrip)
     (m : ℝ³) (X Y : ℝ²) :
     fderiv ℝ (fderiv ℝ fun q => inner ℝ m (f q)) x X Y = inner ℝ m (stripHess f x X Y) := by
@@ -122,8 +124,10 @@ variable (hs : ContDiffOn ℝ ∞ f unitStrip)
   (hi : ∀ x ∈ unitStrip, Isometry (fderivWithin ℝ f unitStrip x))
 include hs hi
 
-/-- At a non-flat point the scalar second fundamental form `⟪m, D²f⟫` for a suitable `m` has a
-kernel vector `v` and a transverse vector `w` with nonzero entry. -/
+/-- Let $f$ be smooth on the unit strip with isometric derivative within it. At a non-flat point
+$p$ there are $m$ and linearly independent $v, w$ with
+$\langle m, D^2 f(p)(v, v) \rangle = \langle m, D^2 f(p)(v, w) \rangle = 0$ and
+$\langle m, D^2 f(p)(w, w) \rangle \ne 0$ (second derivatives within the strip). -/
 lemma exists_kernel_of_mem_nonflatSet {p : ℝ²} (hp : p ∈ nonflatSet f) :
     ∃ (m : ℝ³) (v w : ℝ²), v 0 * w 1 - v 1 * w 0 ≠ 0 ∧
       inner ℝ m (stripHess f p v v) = 0 ∧ inner ℝ m (stripHess f p v w) = 0 ∧
@@ -194,9 +198,11 @@ lemma continuousOn_inner_stripHess_line (m : ℝ³) (p v X Y : ℝ²) {I : Set �
   (continuousOn_const.inner (continuousOn_stripHess_apply₂ hs X Y)).comp
     (continuous_const.add (continuous_id.smul continuous_const)).continuousOn hI
 
-/-- **Propagation of the kernel.** Along the line `p + t • v`, as long as the line stays in the
-open strip, the kernel conditions at `t = 0` hold for every `t ∈ [0, T]`, including the endpoint
-`T` where the line may reach the boundary. -/
+/-- **Propagation of the kernel.** Let $f$ be smooth on the unit strip with isometric derivative
+within it. Suppose $p + t v$ lies in the open strip for $0 \le t < T$ and in the strip for $t = T$.
+If $\langle m, D^2 f(p)(v, v) \rangle = \langle m, D^2 f(p)(v, w) \rangle = 0$ and
+$\langle m, D^2 f(p)(w, w) \rangle \ne 0$, then the same holds at $p + t v$ for every
+$t \in [0, T]$, the endpoint $T$ included. -/
 lemma kernel_forward {m : ℝ³} {p v w : ℝ²} {T : ℝ}
     (hint : ∀ t ∈ Ico 0 T, p + t • v ∈ openStrip) (hT : p + T • v ∈ unitStrip)
     (h0 : inner ℝ m (stripHess f p v v) = 0 ∧ inner ℝ m (stripHess f p v w) = 0 ∧
@@ -313,8 +319,9 @@ end Propagation
 
 /-! ### Affine along a segment -/
 
-/-- If the second derivative vanishes in the direction of a segment whose interior lies in the
-open strip, then `f` is affine on the closed segment. -/
+/-- Let $f$ be smooth on the unit strip. Let $P, Q$ be in the strip with the open segment between
+them in the open strip, and let $D^2 f(\cdot)(Q - P, Q - P)$ (second derivative within the strip)
+vanish on that open segment. Then $f$ is affine on the closed segment from $P$ to $Q$. -/
 lemma lineMap_of_stripHess_dir (hs : ContDiffOn ℝ ∞ f unitStrip) {P Q : ℝ²} (hP : P ∈ unitStrip)
     (hQ : Q ∈ unitStrip) (hint : ∀ s ∈ Ioo (0 : ℝ) 1, AffineMap.lineMap P Q s ∈ openStrip)
     (hzero : ∀ s ∈ Ioo (0 : ℝ) 1, stripHess f (AffineMap.lineMap P Q s) (Q - P) (Q - P) = 0) :
@@ -382,7 +389,11 @@ variable (hs : ContDiffOn ℝ ∞ f unitStrip)
   (hi : ∀ x ∈ unitStrip, Isometry (fderivWithin ℝ f unitStrip x))
 include hs hi
 
-/-- A non-flat point whose kernel direction is not vertical lies on a non-flat ruling. -/
+/-- Let $f$ be smooth on the unit strip with isometric derivative within it. Let $p$ be in the
+open strip, and let $m$, a kernel direction $v$ with $v_0 > 0$, and $w$ satisfy
+$\langle m, D^2 f(p)(v, v) \rangle = \langle m, D^2 f(p)(v, w) \rangle = 0$ and
+$\langle m, D^2 f(p)(w, w) \rangle \ne 0$. Then $p$ lies on a ruling whose segment consists of
+non-flat points. -/
 lemma exists_ruling_of_kernel {m : ℝ³} {p v w : ℝ²} (hp : p ∈ openStrip) (hv : 0 < v 0)
     (h0 : inner ℝ m (stripHess f p v v) = 0 ∧ inner ℝ m (stripHess f p v w) = 0 ∧
       inner ℝ m (stripHess f p w w) ≠ 0) :
@@ -525,8 +536,9 @@ lemma kernel_not_vertical {a : ℝ} (hf : IsMoebiusEmbedding a f) (ha : 0 < a) {
   simp only [hdiff, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply, hcv] at h5
   linarith
 
-/-- **Lemma 2.2 (Schwartz).** Every non-flat point of the open strip lies on a ruling, and every
-point of that ruling, endpoints included, is non-flat. -/
+/-- **Lemma 2.2 (Schwartz).** Let $f$ be a Moebius embedding of aspect ratio $a > 0$. Every
+non-flat point of the open strip lies on a ruling, and every point of that ruling, endpoints
+included, is non-flat. -/
 theorem exists_ruling_of_mem_nonflatSet {a : ℝ} (hf : IsMoebiusEmbedding a f) (ha : 0 < a) {p : ℝ²}
     (hp0 : 0 < p 0) (hp1 : p 0 < 1) (hpU : p ∈ nonflatSet f) :
     ∃ y₀ y₁ : ℝ, IsRuling f y₀ y₁ ∧ p ∈ segment ℝ !₂[0, y₀] !₂[1, y₁] ∧

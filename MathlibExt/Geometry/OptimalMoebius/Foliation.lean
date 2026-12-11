@@ -106,7 +106,8 @@ private theorem exists_cross {y₀ y₁ z₀ z₁ : ℝ} (hs : y₀ + y₁ < z�
 
 variable {f : ℝ² → ℝ³}
 
-/-- The glide reflection maps the ruling $(y_0, y_1)$ to the ruling $(y_1 + a, y_0 + a)$. -/
+/-- If $f(1 - x, y + a) = f(x, y)$ on the strip, the glide reflection maps the ruling
+$(y_0, y_1)$ to the ruling $(y_1 + a, y_0 + a)$. -/
 theorem IsRuling.reflect {a : ℝ} (hfg : ∀ p ∈ unitStrip, f (period a p) = f p) {y₀ y₁ : ℝ}
     (h : IsRuling f y₀ y₁) : IsRuling f (y₁ + a) (y₀ + a) := by
   intro t ht
@@ -122,7 +123,8 @@ theorem IsRuling.reflect {a : ℝ} (hfg : ∀ p ∈ unitStrip, f (period a p) = 
   rw [hg, hfg _ (lineMap_ruling_mem_unitStrip (y₀ := y₀) (y₁ := y₁) ht'), h (1 - t) ht', h0, h1,
     AffineMap.lineMap_apply_one_sub]
 
-/-- Rulings along continuous endpoint functions form a closed set of parameters. -/
+/-- If $f$ is continuous on the strip and $g_0, g_1$ are continuous, the set of $c$ for which
+the segment from $(0, g_0(c))$ to $(1, g_1(c))$ is a ruling is closed. -/
 theorem isClosed_setOf_isRuling (hfc : ContinuousOn f unitStrip) {g₀ g₁ : ℝ → ℝ}
     (h₀ : Continuous g₀) (h₁ : Continuous g₁) : IsClosed {c | IsRuling f (g₀ c) (g₁ c)} := by
   have hend : ∀ x ∈ Icc (0 : ℝ) 1, ∀ g : ℝ → ℝ, Continuous g →
@@ -389,14 +391,15 @@ end Slopes
 
 /-! ### The foliation -/
 
-/-- **The bend foliation.** Let `f` be continuous and glide-invariant on the strip and let
-`U ⊆ unitStrip` satisfy:
+/-- **The bend foliation.** Let $a > 0$, let `f` be continuous on the strip with
+$f(1 - x, y + a) = f(x, y)$ there, and let `U ⊆ unitStrip` satisfy:
 
 * `H1`: through every point of `U` in the open strip passes a ruling contained in `U`;
 * `H2`: two different rulings never meet in a point of `U`;
 * `H3`: `f` is affine on the closure of every open convex subset of the open strip
   disjoint from `U`;
-* `U` is relatively open in the strip, glide-invariant and nonempty.
+* `U` is relatively open in the strip, invariant under the glide reflection
+  $(x, y) \mapsto (1 - x, y + a)$ and nonempty.
 
 Then there is a `2`-Lipschitz slope function `s` with `s (c + a) = -s c` such that, for
 every `c`, the segment from $(0, c - s(c)/2)$ to $(1, c + s(c)/2)$ is a ruling. -/

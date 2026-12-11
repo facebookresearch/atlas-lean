@@ -80,7 +80,8 @@ lemma uniqueDiffOn_unitStrip : UniqueDiffOn ℝ unitStrip :=
   uniqueDiffOn_convex convex_unitStrip (by
     rw [interior_unitStrip]; exact ⟨!₂[1 / 2, 0], by norm_num [openStrip]⟩)
 
-/-- A continuous identity on the strip follows from the same identity on the open strip. -/
+/-- If $g$ and $h$ are continuous on the unit strip, take values in a Hausdorff space and agree
+on the open strip, then they agree on the unit strip. -/
 lemma eqOn_unitStrip_of_openStrip {Y : Type*} [TopologicalSpace Y] [T2Space Y] {g h : ℝ² → Y}
     (hg : ContinuousOn g unitStrip) (hh : ContinuousOn h unitStrip) (heq : EqOn g h openStrip) :
     EqOn g h unitStrip :=
@@ -175,7 +176,9 @@ variable (hs : ContDiffOn ℝ ∞ f unitStrip)
   (hi : ∀ x ∈ unitStrip, Isometry (fderivWithin ℝ f unitStrip x))
 include hs hi
 
-/-- In the interior, second derivatives are normal to the tangent plane. -/
+/-- Let $f$ be smooth on the unit strip with isometric derivative within it. At a point $x$ of the
+open strip, every second derivative $D^2 f(x)(X, Y)$ is orthogonal to every $Df(x)(Z)$: second
+derivatives are normal to the tangent plane. -/
 lemma normal_fderiv_fderiv {x : ℝ²} (hx : x ∈ openStrip) (X Y Z : ℝ²) :
     inner ℝ (fderiv ℝ (fderiv ℝ f) x X Y) (fderiv ℝ f x Z) = 0 := by
   -- `T X Y Z = ⟪D²f X Y, Df Z⟫` is symmetric in `X, Y` and antisymmetric in `Y, Z`.
@@ -203,7 +206,10 @@ lemma normal_fderiv_fderiv {x : ℝ²} (hx : x ∈ openStrip) (X Y Z : ℝ²) :
   rw [hsym Z X, hsym Z Y] at k3
   linarith
 
-/-- The Gauss equation in the interior, in polarized form. -/
+/-- **The Gauss equation in the interior, polarized form.** Let $f$ be smooth on the unit strip with
+isometric derivative within it. At a point $x$ of the open strip,
+$\langle D^2 f(x)(X, Y), D^2 f(x)(W, Z) \rangle = \langle D^2 f(x)(W, Y), D^2 f(x)(X, Z) \rangle$.
+-/
 lemma gauss_fderiv_fderiv {x : ℝ²} (hx : x ∈ openStrip) (X Y W Z : ℝ²) :
     inner ℝ (fderiv ℝ (fderiv ℝ f) x X Y) (fderiv ℝ (fderiv ℝ f) x W Z) =
       inner ℝ (fderiv ℝ (fderiv ℝ f) x W Y) (fderiv ℝ (fderiv ℝ f) x X Z) := by
@@ -248,7 +254,8 @@ lemma continuousOn_fderivWithin_apply (Z : ℝ²) :
     ContinuousOn (fun q => fderivWithin ℝ f unitStrip q Z) unitStrip :=
   (continuousOn_fderivWithin_unitStrip hs).clm_apply continuousOn_const
 
-/-- Second derivatives within the strip are symmetric. -/
+/-- Let $f$ be smooth on the unit strip. At every point of the strip the second derivative of $f$
+within the strip is symmetric. -/
 lemma stripHess_symm {x : ℝ²} (hx : x ∈ unitStrip) (X Y : ℝ²) :
     stripHess f x X Y = stripHess f x Y X := by
   refine eqOn_unitStrip_of_openStrip (continuousOn_stripHess_apply₂ hs X Y)
@@ -258,7 +265,9 @@ lemma stripHess_symm {x : ℝ²} (hx : x ∈ unitStrip) (X Y : ℝ²) :
 
 include hi
 
-/-- Second derivatives within the strip are normal to the tangent plane. -/
+/-- Let $f$ be smooth on the unit strip with isometric derivative within it. At every point $x$ of
+the strip, every second derivative within the strip $D^2 f(x)(X, Y)$ is orthogonal to every
+$Df(x)(Z)$, the derivative being taken within the strip. -/
 lemma normal_stripHess {x : ℝ²} (hx : x ∈ unitStrip) (X Y Z : ℝ²) :
     inner ℝ (stripHess f x X Y) (fderivWithin ℝ f unitStrip x Z) = 0 := by
   refine eqOn_unitStrip_of_openStrip (g := fun q => inner ℝ (stripHess f q X Y)
@@ -268,7 +277,11 @@ lemma normal_stripHess {x : ℝ²} (hx : x ∈ unitStrip) (X Y Z : ℝ²) :
   simp only [stripHess_eq hq, fderivWithin_unitStrip_eq hq]
   exact normal_fderiv_fderiv hs hi hq X Y Z
 
-/-- The Gauss equation on the strip. -/
+/-- **The Gauss equation on the strip.** Let $f$ be smooth on the unit strip with isometric
+derivative within it. At every point $x$ of the strip, with second derivatives taken within the
+strip,
+$\langle D^2 f(x)(X, X), D^2 f(x)(Y, Y) \rangle = \langle D^2 f(x)(X, Y), D^2 f(x)(X, Y) \rangle$.
+-/
 lemma inner_stripHess_gauss {x : ℝ²} (hx : x ∈ unitStrip) (X Y : ℝ²) :
     inner ℝ (stripHess f x X X) (stripHess f x Y Y) =
       inner ℝ (stripHess f x X Y) (stripHess f x X Y) := by
@@ -324,13 +337,16 @@ variable (hs : ContDiffOn ℝ ∞ f unitStrip)
   (hi : ∀ x ∈ unitStrip, Isometry (fderivWithin ℝ f unitStrip x))
 include hs hi
 
-/-- All second derivatives at a strip point are multiples of one vector. -/
+/-- Let $f$ be smooth on the unit strip with isometric derivative within it. At every point of the
+strip, all second derivatives of $f$ within the strip are multiples of one vector. -/
 lemma exists_stripHess_generator {x : ℝ²} (hx : x ∈ unitStrip) :
     ∃ u : ℝ³, ∀ X Y : ℝ², ∃ c : ℝ, stripHess f x X Y = c • u := by
   obtain ⟨u, hu⟩ := exists_normal_generator (hi x hx)
   exact ⟨u, fun X Y => hu _ (normal_stripHess hs hi hx X Y)⟩
 
-/-- The scalar second fundamental form `⟪m, D²f⟫` is degenerate: its determinant vanishes. -/
+/-- Let $f$ be smooth on the unit strip with isometric derivative within it. At every point $x$ of
+the strip and for every $m$, the scalar form $B(X, Y) = \langle m, D^2 f(x)(X, Y) \rangle$ (second
+derivative within the strip) is degenerate: $B(X, X) \, B(Y, Y) = B(X, Y)^2$. -/
 lemma inner_stripHess_det {x : ℝ²} (hx : x ∈ unitStrip) (m : ℝ³) (X Y : ℝ²) :
     inner ℝ m (stripHess f x X X) * inner ℝ m (stripHess f x Y Y) =
       inner ℝ m (stripHess f x X Y) ^ 2 := by
@@ -349,8 +365,9 @@ lemma inner_stripHess_det {x : ℝ²} (hx : x ∈ unitStrip) (m : ℝ³) (X Y : 
       apply mul_right_cancel₀ hpos; linarith
     linear_combination (inner ℝ m u) ^ 2 * this
 
-/-- A second derivative whose pairing with `m` vanishes is zero, provided some second derivative
-at the same point pairs nontrivially with `m`. -/
+/-- Let $f$ be smooth on the unit strip with isometric derivative within it. At a point $x$ of the
+strip, if $\langle m, D^2 f(x)(Z, W) \rangle \ne 0$ and $\langle m, D^2 f(x)(X, Y) \rangle = 0$,
+then $D^2 f(x)(X, Y) = 0$ (second derivatives within the strip). -/
 lemma stripHess_eq_zero_of_inner {x : ℝ²} (hx : x ∈ unitStrip) {m : ℝ³} {X Y Z W : ℝ²}
     (hZW : inner ℝ m (stripHess f x Z W) ≠ 0) (hXY : inner ℝ m (stripHess f x X Y) = 0) :
     stripHess f x X Y = 0 := by
@@ -366,8 +383,9 @@ lemma stripHess_eq_zero_of_inner {x : ℝ²} (hx : x ∈ unitStrip) {m : ℝ³} 
     · exact absurd h hmu
   rw [hα, this, zero_smul]
 
-/-- If two independent directions are null for the second derivative at a strip point, then the
-whole second derivative vanishes there. -/
+/-- Let $f$ be smooth on the unit strip with isometric derivative within it. If $x$ is in the
+strip and $v, w$ are linearly independent with $D^2 f(x)(v, v) = D^2 f(x)(w, w) = 0$ (second
+derivatives within the strip), then $D^2 f(x) = 0$. -/
 lemma stripHess_eq_zero_of_null {x : ℝ²} (hx : x ∈ unitStrip) {v w : ℝ²}
     (hvw : v 0 * w 1 - v 1 * w 0 ≠ 0) (hv : stripHess f x v v = 0)
     (hw : stripHess f x w w = 0) : stripHess f x = 0 := by
@@ -392,7 +410,9 @@ section Ruling
 variable (hs : ContDiffOn ℝ ∞ f unitStrip)
 include hs
 
-/-- Along the open part of a ruling, the derivative in the ruling direction is the chord. -/
+/-- Let $f$ be smooth on the unit strip. If the segment from $(0, y_0)$ to $(1, y_1)$ is a ruling,
+then at every point of it with parameter $t \in (0, 1)$ the derivative of $f$ in the direction
+$(1, y_1) - (0, y_0)$ is the chord $f(1, y_1) - f(0, y_0)$. -/
 lemma fderiv_ruling_dir {y₀ y₁ : ℝ} (hr : IsRuling f y₀ y₁) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     fderiv ℝ f (AffineMap.lineMap !₂[0, y₀] !₂[1, y₁] t) (!₂[1, y₁] - !₂[0, y₀]) =
       f !₂[1, y₁] - f !₂[0, y₀] := by
@@ -406,7 +426,9 @@ lemma fderiv_ruling_dir {y₀ y₁ : ℝ} (hr : IsRuling f y₀ y₁) {t : ℝ} 
     exact hr s (Ioo_subset_Icc_self hs')
   exact h1.unique h2
 
-/-- On a ruling, the second derivative in the ruling direction vanishes, endpoints included. -/
+/-- Let $f$ be smooth on the unit strip. If the segment from $(0, y_0)$ to $(1, y_1)$ is a ruling,
+then at every point of it, endpoints included, the second derivative of $f$ within the strip in the
+ruling direction vanishes. -/
 lemma stripHess_ruling_dir {y₀ y₁ : ℝ} (hr : IsRuling f y₀ y₁) {t : ℝ}
     (ht : t ∈ Icc (0 : ℝ) 1) :
     stripHess f (AffineMap.lineMap !₂[0, y₀] !₂[1, y₁] t) (!₂[1, y₁] - !₂[0, y₀])
@@ -430,7 +452,8 @@ lemma stripHess_ruling_dir {y₀ y₁ : ℝ} (hr : IsRuling f y₀ y₁) {t : �
   have := h1.unique h2
   simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply] using this
 
-/-- **Two rulings through a point.** A point lying on two different rulings is a flat point. -/
+/-- **Two rulings through a point.** Let $f$ be smooth on the unit strip with isometric derivative
+within it. A point lying on the segments of two different rulings is not in the non-flat set. -/
 theorem not_mem_nonflatSet_of_rulings
     (hi : ∀ x ∈ unitStrip, Isometry (fderivWithin ℝ f unitStrip x))
     {y₀ y₁ z₀ z₁ : ℝ} (hy : IsRuling f y₀ y₁) (hz : IsRuling f z₀ z₁)

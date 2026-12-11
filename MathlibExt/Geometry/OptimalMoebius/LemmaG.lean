@@ -171,9 +171,11 @@ private lemma interior_eq {a y₀ y₁ z₀ z₁ ρ τ : ℝ} {m : ℤ} (ha : 0 
         linarith
     · rcases mul_eq_zero.1 (show (1 - ρ) * (z₁ - y₀ - a) = 0 by linarith) with h | h <;> linarith
 
-/-- **Lemma G** (Schwartz). Let `T` be the ruling from `(0, y₀)` to `(1, y₁)` and `B` the ruling
-from `(0, z₀)` to `(1, z₁)`, with `B` weakly between `T` and its glide image. If the images of
-`T` and `B` lie on perpendicular intersecting lines, then the aspect ratio satisfies `a > √3`. -/
+/-- **Lemma G** (Schwartz). Let $f$ be a Moebius embedding of aspect ratio $a > 0$. Let `T` be
+the ruling from `(0, y₀)` to `(1, y₁)` and `B` the ruling from `(0, z₀)` to `(1, z₁)`, with
+$y_0 \le z_0 \le y_1 + a$ and $y_1 \le z_1 \le y_0 + a$ (so `B` lies weakly between `T` and its
+glide image). If the image segments of `T` and `B` are perpendicular and their lines meet, then
+the aspect ratio satisfies `a > √3`. -/
 theorem lemmaG {a : ℝ} {f : ℝ² → ℝ³} (ha : 0 < a) (hf : IsMoebiusEmbedding a f) {y₀ y₁ z₀ z₁ : ℝ}
     (hT : IsRuling f y₀ y₁) (hB : IsRuling f z₀ z₁)
     (hz₀ : y₀ ≤ z₀) (hz₀' : z₀ ≤ y₁ + a) (hz₁ : y₁ ≤ z₁) (hz₁' : z₁ ≤ y₀ + a)
