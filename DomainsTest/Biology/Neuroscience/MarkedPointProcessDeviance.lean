@@ -36,6 +36,11 @@ example : adaptiveLogLikelihood (M := Unit) (H := Fin 0) (k := 1) (W := 1)
       -(Real.log 2) / 2 := by
   norm_num [adaptiveLogLikelihood, log_windowLikelihood, markLogit, div_eq_mul_inv, mul_comm]
 
+-- Equal-length shifts give the same law, not merely the same expected squared norm.
+example : contrastLaw ![(3 : ℝ), 4] = contrastLaw ![(5 : ℝ), 0] := by
+  apply contrastLaw_eq_of_sum_sq_eq _ _ rfl
+  norm_num [Fin.sum_univ_succ]
+
 -- The scalar plug-in version returns zero for a central law, at a nontrivial level.
 example : plugInYouden 2 0 ⟨1 / 20, by constructor <;> norm_num⟩ = 0 := by
   have hα : (1 / 20 : ℝ) ∈ Set.Ioo 0 1 := by constructor <;> norm_num

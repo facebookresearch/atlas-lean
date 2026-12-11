@@ -12,9 +12,9 @@ public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 public import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
 public import MathlibExt.Probability.Distributions.CochranTheorem
 public import Mathlib.Data.Fintype.Powerset
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import MathlibExt.Probability.Statistics.LikelihoodNewton
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 
 /-!
 # Marked bins and adaptive de-biased deviance for ensemble spike trains
@@ -40,7 +40,7 @@ noncomputable section
 
 namespace MarkedSpiking
 
-open Finset MeasureTheory ProbabilityTheory Filter
+open Finset MeasureTheory ProbabilityTheory ProbabilityTheory.LikelihoodNewton Filter
 open scoped BigOperators NNReal
 
 /-- A mark for `C` neurons is a nonempty subset of the neuron indices `Fin C`. A bin
@@ -197,6 +197,24 @@ theorem log_independentMass_ratio {C : ℕ} (p : Fin C → ℝ) (hp : ∀ c, p c
           by_cases hc : c ∈ s <;> simp [hc, Real.log_div (hp c).1.ne' (sub_pos.mpr (hp c).2).ne']
        _ = _ := by rw [← Finset.sum_filter]; simp
 
+/-- In a two-neuron table with cells `a,b,c,d` (silence, singleton 1, singleton 2, pair),
+the pair-versus-silence odds equal the product of the fitted marginal odds exactly when
+`a=d` or `ad=bc`. Thus the plug-in contrast can vanish even for dependent neurons. The
+algebra only needs positive denominators; for a probability table the cells sum to one.
+Hypotheses:
+* The silent cell `a` is strictly positive.
+* The singleton cells `b` and `c` are nonnegative.
+
+Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (15)–(17); two-cell-pair algebra
+is derived here. -/
+theorem pair_odds_eq_independent_iff {a b c d : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
+    d / a = ((b + d) / (a + c)) * ((c + d) / (a + b)) ↔ a = d ∨ a * d = b * c := by
+  rw [div_mul_div_comm, div_eq_div_iff ha.ne'
+    (mul_ne_zero (add_pos_of_pos_of_nonneg ha hc).ne' (add_pos_of_pos_of_nonneg ha hb).ne')]
+  have fac : d * ((a + c) * (a + b)) - ((b + d) * (c + d)) * a = (a - d) * (a * d - b * c) :=
+    by ring
+  rw [← sub_eq_zero, fac, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+
 /-- For `C` neurons, a finite set of history coordinates and order `r`, the restricted
 coordinates are exactly the intercepts of nonempty marks of cardinality `r`. In particular
 no history coefficients are restricted by this test; its intended order is `r ≥ 2`.
@@ -276,76 +294,6 @@ Hypotheses:
 Sources: Mukherjee and Babadi (2024), S1 Appendix Eq. (34), coordinate realization. -/
 def restrictedFit (s : Finset ι) (b : ι → ℝ) (η : {i : ι // i ∉ s} → ℝ) (i : ι) : ℝ :=
   if hi : i ∈ s then b i else η ⟨i, hi⟩
-
-/-- For a real objective on finitely many real coordinates, the score at `θ` has entry
-`i` equal to the Fréchet derivative evaluated on the `i`th standard basis vector. The
-Fréchet derivative is zero where the function is not differentiable.
-Hypotheses:
-* The coordinates are finite with decidable equality; the objective is real-valued.
-
-Sources: Mukherjee and Babadi (2024), S1 Appendix §D.1, Eqs. (31)–(32). -/
-def score (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ := fun i => fderiv ℝ ℓ θ (Pi.single i 1)
-
-/-- The coordinate Hessian of a log-likelihood on finitely many real coordinates. Its
-`(i,j)` entry is the derivative of the `i`th score component along the `j`th unit vector,
-using zero for nonexistent Fréchet derivatives.
-Hypotheses:
-* The coordinates are finite with decidable equality; the objective is real-valued.
-
-Sources: Mukherjee and Babadi (2024), S1 Appendix §D.1, Eq. (32). -/
-def scoreHessian (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : Matrix ι ι ℝ :=
-  fun i j => fderiv ℝ (fun v => score ℓ v i) θ (Pi.single j 1)
-
-/-- For a finite-coordinate real log-likelihood and fit `θ`, the step subtracted from the fit
-is its inverse Hessian times its score. The matrix inverse is zero for singular Hessians.
-Hypotheses:
-* The coordinates are finite with decidable equality; the objective is real-valued.
-
-Sources: Mukherjee and Babadi (2024), S1 Appendix Eq. (32). -/
-def newtonCorrection (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ :=
-  (scoreHessian ℓ θ)⁻¹.mulVec (score ℓ θ)
-
-/-- For a real likelihood objective on a finite coordinate space and fitted parameter `θ`,
-the bias term is `gᵀ H⁻¹ g`, where `g` and `H` are the score and Hessian at `θ`. It uses
-the Hessian of the log-likelihood, *not* the negative Hessian. Its statistical use requires
-a twice differentiable objective and invertible Hessian; derivatives and inverse are totalized.
-Hypotheses:
-* The coordinates are finite with decidable equality; the objective is real-valued.
-
-Sources: Mukherjee and Babadi (2024), S1 Appendix §B.1 following Eq. (28), Eq. (54). -/
-def fitBias (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ℝ := score ℓ θ ⬝ᵥ newtonCorrection ℓ θ
-
-/-- At any real log-likelihood fit with invertible coordinate Hessian `H`, evaluate the
-quadratic Taylor gain `gᵀd + dᵀHd/2` at the Newton displacement `d = -H⁻¹g`. The result
-is minus one half the signed bias `gᵀH⁻¹g`. No quadratic approximation error is discarded
-in this identity about the Taylor polynomial.
-Hypotheses:
-* The coordinates are finite with decidable equality.
-* The Hessian determinant at the fitted point is a unit (equivalently, nonzero).
-
-Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (32), (54)–(57); algebra derived here. -/
-theorem quadratic_gain_at_newton_step (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ)
-    (h : IsUnit (scoreHessian ℓ θ).det) :
-    let d := -newtonCorrection ℓ θ
-    (score ℓ θ ⬝ᵥ d) + (d ⬝ᵥ (scoreHessian ℓ θ).mulVec d) / 2 = -(fitBias ℓ θ) / 2 := by
-  dsimp only
-  have hsolve : (scoreHessian ℓ θ).mulVec (newtonCorrection ℓ θ) = score ℓ θ := by
-    rw [newtonCorrection, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ h, Matrix.one_mulVec]
-  rw [Matrix.mulVec_neg, hsolve, neg_dotProduct_neg, dotProduct_neg,
-    dotProduct_comm (newtonCorrection ℓ θ), fitBias]
-  ring
-
-/-- At an unconstrained local maximum of a real log-likelihood in finite coordinates,
-the score vanishes and so does its inverse-Hessian bias (even with totalized derivatives).
-Hypotheses:
-* The coordinate space is finite-dimensional with its real coordinate norm.
-* The fit is a local maximum of the log-likelihood.
-
-Sources: Mukherjee and Babadi (2024), S1 Appendix §E.2; local-maximum form derived here. -/
-theorem fitBias_eq_zero_of_isLocalMax {ℓ : (ι → ℝ) → ℝ} {θ : ι → ℝ} (h : IsLocalMax ℓ θ) :
-    fitBias ℓ θ = 0 := by
-  have hz : score ℓ θ = 0 := by funext i; simp [score, h.fderiv_eq_zero]
-  simp [fitBias, hz]
 
 /-- For `0 ≤ β < 1`, a common adaptive log-likelihood `ℓ`, a full fit `θ`, and a reduced fit
 `η` in the free coordinates outside `s`, set `L = ℓ ∘ restrictedFit s b`. The statistic is
@@ -431,6 +379,45 @@ Sources: Mukherjee and Babadi (2024), S1 Appendix §F.3, Eqs. (66)–(68). -/
 def contrastLaw {J : Type*} [Fintype J] (δ : J → ℝ) : Measure ℝ :=
   (Measure.pi fun _ : J => gaussianReal 0 1).map fun z => ∑ j, (z j + δ j) ^ 2
 
+private theorem contrastLaw_eq_euclidean {J : Type*} [Fintype J] (δ : J → ℝ) :
+    contrastLaw δ = (stdGaussian (EuclideanSpace ℝ J)).map
+      (fun z => ‖z + WithLp.toLp 2 δ‖ ^ 2) := by
+  rw [contrastLaw, ← map_pi_eq_stdGaussian, Measure.map_map (by fun_prop) (by fun_prop)]
+  congr 1
+  funext z
+  exact (EuclideanSpace.real_norm_sq_eq (WithLp.toLp 2 (z + δ))).symm
+
+/-- **The noncentrality determines the shifted chi-square law.** Two squared-norm statistics
+of independent unit-variance Gaussian coordinates have the same law if they have the same
+number of coordinates and their mean vectors have the same squared Euclidean length.
+This includes zero shifts and the empty coordinate system.
+Hypotheses:
+* Both coordinate sets are finite and have equal cardinality.
+* The sums of squared coordinates of the two real shift vectors are equal.
+
+Sources: Mukherjee and Babadi (2024), S1 Appendix §F.3, Eq. (68); invariance derived here. -/
+theorem contrastLaw_eq_of_sum_sq_eq {J K : Type*} [Fintype J] [Fintype K]
+    (μ : J → ℝ) (ν : K → ℝ) (hd : Fintype.card J = Fintype.card K)
+    (hs : ∑ j, μ j ^ 2 = ∑ j, ν j ^ 2) : contrastLaw μ = contrastLaw ν := by
+  let u : EuclideanSpace ℝ J := WithLp.toLp 2 μ
+  let v : EuclideanSpace ℝ K := WithLp.toLp 2 ν
+  let e := LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Fintype.equivOfCardEq hd)
+  have he : ‖e u‖ = ‖v‖ := by
+    rw [e.norm_map]
+    have hsq : ‖u‖ ^ 2 = ‖v‖ ^ 2 := by simpa only [EuclideanSpace.real_norm_sq_eq] using hs
+    nlinarith [norm_nonneg u, norm_nonneg v]
+  let T := e.trans (ℝ ∙ (e u - v))ᗮ.reflection
+  have hT : T u = v := Submodule.reflection_sub he
+  rw [contrastLaw_eq_euclidean, contrastLaw_eq_euclidean]
+  change (stdGaussian _).map (fun z => ‖z + u‖ ^ 2) = (stdGaussian _).map (fun z => ‖z + v‖ ^ 2)
+  calc _ = (stdGaussian (EuclideanSpace ℝ J)).map ((fun z => ‖z + v‖ ^ 2) ∘ T) := by
+            congr 1
+            funext z
+            simp only [Function.comp_apply, ← hT, ← T.map_add, T.norm_map]
+       _ = ((stdGaussian (EuclideanSpace ℝ J)).map T).map (fun z => ‖z + v‖ ^ 2) :=
+            (Measure.map_map (by fun_prop) T.continuous.measurable).symm
+       _ = _ := by rw [stdGaussian_map T]
+
 /-- With at least one restricted coordinate and zero local shift, the whitened contrast
 law is the central chi-square law with one degree of freedom per restricted coordinate.
 Hypotheses:
@@ -467,6 +454,30 @@ Sources: Mukherjee and Babadi (2024), Eq. (10). -/
 def plugInYouden (d : ℕ) (ν : ℝ≥0) (α : Set.Ioo (0 : ℝ) 1) : ℝ :=
   youden (Pi.single (0 : Fin (d + 1)) (Real.sqrt ν)) α.val
 
+/-- Scalar plug-in calibration agrees with direct calibration using the whole local shift:
+the CDF in the Youden statistic is the CDF of the very law of the shifted Gaussian
+squared norm, irrespective of which direction realizes the estimated noncentrality.
+Hypotheses:
+* The finite shift vector has `d+1` coordinates.
+* Its squared Euclidean length equals the nonnegative estimated noncentrality `ν`.
+* The significance level satisfies `0 < α < 1`.
+
+Sources: Mukherjee and Babadi (2024), Eq. (10), S1 Appendix Eq. (68); derived here. -/
+theorem plugInYouden_eq_of_sum_sq {J : Type*} [Fintype J] (δ : J → ℝ) (d : ℕ)
+    (ν : ℝ≥0) (α : Set.Ioo (0 : ℝ) 1) (hd : Fintype.card J = d + 1)
+    (hν : ∑ j, δ j ^ 2 = ν.val) :
+    plugInYouden d ν α = 1 - α.val - cdf (contrastLaw δ) (chiSquareCriticalValue (d + 1) α) := by
+  let v := Pi.single (0 : Fin (d + 1)) (Real.sqrt ν)
+  have hv : ∑ j, v j ^ 2 = ν.val := by
+    rw [Finset.sum_eq_single (0 : Fin (d + 1))]
+    · simp [v, Real.sq_sqrt ν.property]
+    · intro j _ hj
+      simp [v, Pi.single_eq_of_ne hj]
+    · simp
+  have hlaw := contrastLaw_eq_of_sum_sq_eq v δ (by simpa using hd.symm) (hv.trans hν.symm)
+  change 1 - α.val - cdf (contrastLaw v) _ = _
+  rw [hlaw, Fintype.card_fin]
+
 /-- For nonempty finite restricted coordinates and significance level strictly between
 zero and one, the unthresholded Youden statistic at zero local shift is zero.
 Hypotheses:
@@ -483,7 +494,7 @@ theorem youden_zero (J : Type*) [Fintype J] [Nonempty J] {α : ℝ} (hα : α �
       (show 1 - α ∈ Set.Ioo (0 : ℝ) 1 from ⟨sub_pos.mpr hα.2, by linarith [hα.1]⟩), sub_self]
 
 /-- **Distributional step for the adaptive de-biased deviance.** On a probability space,
-consider a sequence of full and restricted fits of real log-likelihoods, with finitely many
+consider a family of full and restricted fits of real log-likelihoods, with finitely many
 coordinates, fixed index set `s`, possibly data-dependent restricted values `b`, and
 `0 ≤ βₙ < 1` (in the paper `βₙ ↑ 1`). In whitened coordinates `A`, let `Qₙ` be the
 restricted contrast of the one-step fit divided by `sqrt((1-βₙ)/(1+βₙ))`. Suppose `Qₙ-δ`
@@ -493,6 +504,7 @@ converges to a variable with the shifted chi-square law on `|s|` coordinates, of
 noncentrality `∑ⱼ δⱼ²`. A zero shift gives the central law for nonempty `s`.
 The input CLT and quadratic expansion are hypotheses here, not conclusions about AdOMP.
 Hypotheses:
+* The indexing filter is countably generated.
 * The observations are on a probability space, with finitely many real parameter coordinates.
 * The tested index set and matrix are fixed; the fixed coordinate values may be random.
 * Every forgetting factor belongs to `[0,1)`.
@@ -501,26 +513,74 @@ Hypotheses:
 * Each deviance in the sequence is almost everywhere measurable.
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §F.3, Eqs. (65)–(68), and Corollary 2.2. -/
-theorem debiasedDeviance_limit_of_quadratic_expansion {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (s : Finset ι) (β : ℕ → Set.Ico (0 : ℝ) 1)
-    (ℓ : ℕ → Ω → (ι → ℝ) → ℝ) (b θ : ℕ → Ω → ι → ℝ)
-    (η : ℕ → Ω → {i : ι // i ∉ s} → ℝ) (A : Matrix s s ℝ) (δ : s → ℝ) :
+theorem debiasedDeviance_limit_of_quadratic_expansion {N Ω : Type*}
+    (l : Filter N) [l.IsCountablyGenerated] [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] (s : Finset ι) (β : N → Set.Ico (0 : ℝ) 1)
+    (ℓ : N → Ω → (ι → ℝ) → ℝ) (b θ : N → Ω → ι → ℝ)
+    (η : N → Ω → {i : ι // i ∉ s} → ℝ) (A : Matrix s s ℝ) (δ : s → ℝ) :
     let Q := fun n a => scaledContrast (β n) (ℓ n a) s (b n a) (θ n a) A
     let D := fun n a => debiasedDeviance (β n) (ℓ n a) s (b n a) (θ n a) (η n a)
     let G := Measure.pi fun _ : s => gaussianReal 0 1
-    TendstoInDistribution (fun n a j => Q n a j - δ j) atTop id (fun _ => P) G →
-    TendstoInMeasure P (fun n a => D n a - ∑ j, Q n a j ^ 2) atTop 0 →
+    TendstoInDistribution (fun n a j => Q n a j - δ j) l id (fun _ => P) G →
+    TendstoInMeasure P (fun n a => D n a - ∑ j, Q n a j ^ 2) l 0 →
     (∀ n, AEMeasurable (D n) P) →
-    TendstoInDistribution D atTop (fun z => ∑ j, (z j + δ j) ^ 2) (fun _ => P) G ∧
+    TendstoInDistribution D l (fun z => ∑ j, (z j + δ j) ^ 2) (fun _ => P) G ∧
       HasLaw (fun z => ∑ j, (z j + δ j) ^ 2) (contrastLaw δ) G := by
   intro Q D G hCLT hrem hD
   let f : (s → ℝ) → ℝ := fun z => ∑ j, (z j + δ j) ^ 2
   have hf : Continuous f := by unfold f; fun_prop
-  have hsq : TendstoInDistribution (fun n a => ∑ j, Q n a j ^ 2) atTop f (fun _ => P) G := by
+  have hsq : TendstoInDistribution (fun n a => ∑ j, Q n a j ^ 2) l f (fun _ => P) G := by
     apply (hCLT.continuous_comp (g := f) hf).congr _ (Filter.EventuallyEq.rfl)
     intro n
     exact ae_of_all _ fun a => by simp [Function.comp_apply, f]
   exact ⟨tendstoInDistribution_of_tendstoInMeasure_sub D f hsq hrem hD,
     ⟨hf.measurable.aemeasurable, rfl⟩⟩
+
+local notation "Factor" => Set.Ico (0 : ℝ) 1
+
+/-- **Conditional calibration of the fitted marked-bin test as the forgetting factor tends
+to one from below.** Use the marked likelihood and its actual estimated order-`r` intercept
+restriction in every experiment. If the centered one-step contrast has the standard normal
+limit and the quadratic remainder vanishes, the fitted statistic converges to the shifted
+sum of squares. Its law is exactly the one whose CDF gives the scalar plug-in Youden statistic.
+This is the final implication, not a derivation of those two inputs for greedy fits.
+Hypotheses:
+* The data live on a probability space, with finitely many neurons and history coordinates.
+* Window counts are positive and may depend on `β`; the common bin count per window is positive.
+* `β` approaches one through `[0,1)`; the fixed tested set has positive size `d+1`.
+* The squared length of the limiting whitened shift equals `ν ≥ 0`; the level is in `(0,1)`.
+* The centered, scaled contrast converges jointly in law to independent standard normals.
+* The difference of the coordination deviance and its squared contrast tends to zero in probability.
+* The coordination deviance is almost everywhere measurable for every forgetting factor.
+
+Sources: Mukherjee and Babadi (2024), Eqs. (8)–(10), S1 Appendix §F.3, Eqs. (65)–(68). -/
+theorem coordinationDeviance_limit_and_youden {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] [DecidableEq H] {C W : ℕ} (r d : ℕ) (k : Factor → ℕ)
+    (y : (β : Factor) → Ω → Fin (k β + 1) → Fin (W + 1) → Option (Mark C))
+    (x : (β : Factor) → Ω → Fin (k β + 1) → Fin (W + 1) → H → ℝ)
+    (θ : Factor → Ω → Mark C × Option H → ℝ)
+    (η : Factor → Ω → {i : Mark C × Option H // i ∉ restrictedBaselines C H r} → ℝ)
+    (A : Matrix (restrictedBaselines C H r) (restrictedBaselines C H r) ℝ)
+    (δ : restrictedBaselines C H r → ℝ) (ν : ℝ≥0) (α : Set.Ioo (0 : ℝ) 1)
+    (hd : (restrictedBaselines C H r).card = d + 1) (hν : ∑ j, δ j ^ 2 = ν.val) :
+    let l := Filter.comap (Subtype.val : Factor → ℝ) (nhdsWithin 1 (Set.Iio 1))
+    let s := restrictedBaselines C H r
+    let L := fun β a => adaptiveLogLikelihood β (y β a) (x β a)
+    let b := fun β a (i : Mark C × Option H) => nullBaseline (x β a (Fin.last (k β))) (θ β a) i.1
+    let Q := fun β a => scaledContrast β (L β a) s (b β a) (θ β a) A
+    let D := fun β a => coordinationDeviance r β (y β a) (x β a) (θ β a) (η β a)
+    let G := Measure.pi fun _ : s => gaussianReal 0 1
+    let Z := fun z : s → ℝ => ∑ j, (z j + δ j) ^ 2
+    TendstoInDistribution (fun β a j => Q β a j - δ j) l id (fun _ => P) G →
+    TendstoInMeasure P (fun β a => D β a - ∑ j, Q β a j ^ 2) l 0 →
+    (∀ β, AEMeasurable (D β) P) →
+    TendstoInDistribution D l Z (fun _ => P) G ∧ HasLaw Z (contrastLaw δ) G ∧
+      plugInYouden d ν α = 1 - α.val - cdf (G.map Z) (chiSquareCriticalValue (d + 1) α) := by
+  intro l s L b Q D G Z hCLT hrem hD
+  obtain ⟨hlim, hlaw⟩ := debiasedDeviance_limit_of_quadratic_expansion l P s id L b θ η A δ
+    hCLT hrem hD
+  refine ⟨hlim, hlaw, ?_⟩
+  rw [show G.map Z = contrastLaw δ from hlaw.map_eq]
+  exact plugInYouden_eq_of_sum_sq δ d ν α (by simpa using hd) hν
 
 end MarkedSpiking
