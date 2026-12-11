@@ -36,8 +36,7 @@ $x$, put $\alpha=x/K_R$ and $c=K_R/K_T$. Within each conformation the sites bind
 with $i$ occupied sites, the relative microstate weights are $\alpha^i$ in $R$ and
 $L(c\alpha)^i$ in $T$, relative to the unliganded $R$ weight $1$.
 
-Derived here: for $0\le i\le n$, summing the $\binom{n}{i}$ microstates with $i$ occupied
-sites in each conformation gives the species weights $\binom{n}{i}\alpha^i$ in $R$ and
+For $0\le i\le n$, the species weights are $\binom{n}{i}\alpha^i$ in $R$ and
 $L\binom{n}{i}(c\alpha)^i$ in $T$.
 
 The partition function is $Z=(1+\alpha)^n+L(1+c\alpha)^n$. The relaxed fraction is
