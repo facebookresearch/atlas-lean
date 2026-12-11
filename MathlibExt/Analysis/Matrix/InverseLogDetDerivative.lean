@@ -45,11 +45,9 @@ determinant this is the usual log determinant; `Real.log` gives the same formula
 theorem hasDerivAt_logDet_curve (h : HasDerivAt A H t) (hu : IsUnit (A t)) :
     HasDerivAt (fun s => Real.log (A s).det) (((A t)⁻¹ * H).trace) t := by
   have hdet := (isUnit_iff_isUnit_det _).mp hu
-  let d : ContinuousMultilinearMap ℝ (fun _ : n => n → ℝ) ℝ :=
-    { toMultilinearMap := (Matrix.detRowAlternating : (n → ℝ) [⋀^n]→ₗ[ℝ] ℝ).toMultilinearMap
-      cont := (continuous_id : Continuous (fun B : Matrix n n ℝ => B)).matrix_det }
   have hd : DifferentiableAt ℝ (fun s => (A s).det) t :=
-    ((d.hasFDerivAt (A t)).comp_hasDerivAt t h).differentiableAt
+    DifferentiableAt.matrix_det fun i j =>
+      differentiableAt_pi.1 (differentiableAt_pi.1 h.differentiableAt i) j
   have hh := hd.hasDerivAt.log hdet.ne_zero
   rw [deriv_det_eq_trace_adjugate_mul _ _ h.differentiableAt] at hh
   erw [h.deriv] at hh
