@@ -13,11 +13,12 @@ The exponential bounds are additive errors; they are not relative error statemen
 
 ## Proof depends on
 
-- [Gronwall inequality in integral form](../../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): the linked scalar Gronwall bound has a constant coefficient; to apply it with an integrable potential one first reparametrizes the weighted Volterra inequality by the cumulative integral of $1+|q|$. The source-located Volterra comparison is held above.
+- [Carathéodory solutions of linear systems with locally integrable inputs](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): at fixed $z$ use the constant free first-order system for $(u,u')$, treating $qu$ as integrable forcing on $[a,d]$; take real and imaginary parts to use the real matrix formula.
+- [Gronwall inequality in integral form](../../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): the linked scalar Gronwall bound has a constant coefficient; to apply it with an integrable potential one first reparametrizes the weighted Volterra inequality by the cumulative integral of $1+|q|$. This reparametrization is one way to use the linked bound; Problem 9.12 hints at the exponential weighting.
 
 ## Expansion
 
-Attach the variation-of-parameters kernel and its weighted Volterra bounds from Lemma 9.2 and the hint to Problem 9.12 for the stated Lemma 9.18, pp. 219–220, 239, 241.
+Attach the weighted Volterra bounds giving the two different remainder orders uniformly up to the fixed cut, using the kernel in the hint to Problem 9.12 for Lemma 9.18 ((9.77), pp. 239, 241; Lemma 9.2, pp. 219–220).
 
 ## Sources
 

@@ -17,12 +17,13 @@ The square root has positive real part on that ray. The conclusion is local to t
 ## Proof depends on
 
 - [High-energy comparison for the left fundamental pair](high-energy-comparison-for-the-left-fundamental-pair.md): the estimates control the growth of the entire comparison built from the two left-initial-value pairs; the common angle rotates the pairs by (9.76).
+- [Locally uniform limits of holomorphic functions are holomorphic](../../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): the Volterra partial sums for fixed initial data are polynomial in the spectral parameter and converge uniformly on compact parameter sets in the proof of Theorem 9.1; this gives the entire dependence used for the comparison function.
 - [An entire function of sublinear growth is constant](../../../../complex-analysis/entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md): after the sector argument gives boundedness, dividing by the spectral variable gives sublinear growth; constancy and decay on the ray force the comparison to vanish.
 
 ## Expansion
 
-Attach the normalized local Weyl comparison at the cut for the direct implication (with the boundary angle kept explicit), and the order-one-half entire-function comparison of the converse: sector estimates, Phragmén–Lindelöf on sectors, then the Wronskian identity recovering the differential coefficient (Theorem 9.21, pp. 240–241).
+Attach the angle-normalized comparison of the two Weyl coefficients at the cut giving little-o at the stated rate. For the converse attach entire dependence of the left solutions (Theorem 9.1), the diagonal Green estimate (9.81) and the resulting decay on the given ray and its conjugate, the sector Phragmén–Lindelöf bound, and recovery of the potential almost everywhere from the normalized Wronskian (Theorem 9.21, pp. 240–241).
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=252), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.4, Theorem 9.21 and proof, pp. 240–241; normalization and square-root convention in (9.45), (9.54), (9.76), pp. 234–235, 238. The section fixes $p=r=1$; coefficient equality is understood for Lebesgue equivalence classes.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=252), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.4, Theorem 9.21 and proof, pp. 240–241; normalization and square-root convention in (9.45), (9.54), (9.76), pp. 234–235, 238. The section fixes $p=r=1$; coefficient equality is understood for Lebesgue equivalence classes. See also Theorem 9.1, pp. 218–219, for entire dependence, (9.51) and (9.53), p. 235, for the Wronskian and conjugation convention, and the diagonal case of (9.81), p. 240.
