@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 # Four-site one-magnon tests
 
 Concrete polarized, hopping, momentum, basis, ground-energy and dispersion consequences of
-`PhyslibExt.Physics.one_magnon_states` for four sites with positive and negative unit coupling.
+`WantedExt.Physics.one_magnon_states` for four sites with positive and negative unit coupling.
 -/
 
 open scoped BigOperators Topology
@@ -80,7 +80,7 @@ private lemma four_site_facts :
     (IsLeast {E : ℝ | ∃ v : SpinSpace, v ≠ 0 ∧ H v = (E : ℂ) • v} Eg ∧
       (∀ k : ℝ, Eg ≤ energy k ∧ energy k ≤ Eg + 4 * 1) ∧
       Filter.Tendsto (fun k : ℝ => 2 * 1 * (1 - Real.cos k) / k ^ 2) (𝓝[≠] 0) (𝓝 1)) := by
-  have h := PhyslibExt.Physics.one_magnon_states 4 (by decide) 1
+  have h := WantedExt.Physics.one_magnon_states 4 (by decide) 1
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
     h.2.2.2.2.2.2 (by norm_num)⟩
 
@@ -106,7 +106,7 @@ private theorem nonzero_momentum : wave (Real.pi / 2) ≠ 0 ∧ H (wave (Real.pi
 
 private theorem antiferromagnetic_polarized_eigenstate :
     polarized ≠ 0 ∧ antiferromagneticH polarized = (2 : ℂ) • polarized := by
-  have h := PhyslibExt.Physics.one_magnon_states 4 (by decide) (-1)
+  have h := WantedExt.Physics.one_magnon_states 4 (by decide) (-1)
   have hp := h.2.1
   change antiferromagneticH polarized = ((-(4 : ℝ) * (-1) / 2 : ℝ) : ℂ) • polarized at hp
   norm_num at hp
@@ -114,7 +114,7 @@ private theorem antiferromagnetic_polarized_eigenstate :
 
 private theorem antiferromagnetic_nonzero_momentum :
     wave (Real.pi / 2) ≠ 0 ∧ antiferromagneticH (wave (Real.pi / 2)) = 0 := by
-  have h := (PhyslibExt.Physics.one_magnon_states 4 (by decide) (-1)).2.2.2.2.1 1
+  have h := (WantedExt.Physics.one_magnon_states 4 (by decide) (-1)).2.2.2.2.1 1
   dsimp only at h
   simp only [Int.cast_one, mul_one] at h
   change wave (2 * Real.pi / 4) ≠ 0 ∧

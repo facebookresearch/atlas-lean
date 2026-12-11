@@ -33,7 +33,7 @@ orthonormal plane-wave basis of the one-flip subspace, and the ground energy for
 
 ## ii. Key results
 
-- `PhyslibExt.Physics.one_magnon_states`: polarized and one-magnon eigenstates, an orthonormal
+- `WantedExt.Physics.one_magnon_states`: polarized and one-magnon eigenstates, an orthonormal
   basis of the one-flip subspace, the ferromagnetic ground energy, and the quadratic dispersion.
 
 ## iii. References
@@ -156,9 +156,6 @@ private lemma integer_momentum_phase (N : ℕ) [NeZero N] (q : ℤ) (m : ZMod N)
   push_cast
   congr 1
   ring
-private lemma char_conj (N : ℕ) [NeZero N] (x : ZMod N) :
-    starRingEnd ℂ (ZMod.stdAddChar x) = ZMod.stdAddChar (-x) := by
-  exact (AddChar.map_neg_eq_conj _ _).symm
 private lemma normalized_fourier_orthonormal (N : ℕ) [NeZero N]
     (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (v : ZMod N → E) (hv : Orthonormal ℂ v) :
@@ -174,7 +171,7 @@ private lemma normalized_fourier_orthonormal (N : ℕ) [NeZero N]
     simpa using hv.inner_sum (fun m => ZMod.stdAddChar (m * p))
       (fun m => ZMod.stdAddChar (m * q)) Finset.univ
   rw [hi]
-  simp_rw [char_conj, ← AddChar.map_add_eq_mul, ← mul_neg, ← mul_add]
+  simp_rw [← AddChar.map_neg_eq_conj, ← AddChar.map_add_eq_mul, ← mul_neg, ← mul_add]
   rw [AddChar.sum_mulShift (-p + q) (ZMod.isPrimitive_stdAddChar N)]
   by_cases hpq : p = q
   · subst q
@@ -540,10 +537,10 @@ The polarized product state is an eigenvector. The one-flip product states span 
 subspace, with site energy `Eg + 2 * A` and nearest-neighbour hopping term `-A`.
 For every integer `q`, the normalized wave at `k = 2 * pi * q / N` is an eigenvector of energy
 `Eg + 2 * A * (1 - cos k)`. Representatives `q = 0, ..., N - 1` give `N` distinct vectors
-forming an orthonormal basis of the one-flip span. If `A > 0`, `Eg` is the least eigenvalue of
-the full Hamiltonian and the one-magnon energies belong to `[Eg, Eg + 4 * A]`.
-The quadratic refinement is the punctured limit of the dispersion function as real `k → 0`;
-the allowed momenta for a fixed finite ring are discrete.
+forming an orthonormal basis of the one-flip span. If `0 < A`, then `Eg` is the least eigenvalue
+of the full Hamiltonian, the one-magnon energies belong to `[Eg, Eg + 4 * A]`, and
+`2 * A * (1 - cos k) / k ^ 2 → A` as the real number `k → 0` with `k ≠ 0`. The allowed momenta
+for a fixed finite ring are discrete.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Volume III, New Millennium Edition, Section 15-1, especially Eq. (15.6) and the spin-wave
@@ -647,10 +644,3 @@ public theorem one_magnon_states (N : ℕ) (hN : 3 ≤ N) (A : ℝ) :
 
 
 end WantedExt.Physics
-
-namespace PhyslibExt.Physics
-
-@[inherit_doc WantedExt.Physics.one_magnon_states]
-public alias one_magnon_states := WantedExt.Physics.one_magnon_states
-
-end PhyslibExt.Physics
