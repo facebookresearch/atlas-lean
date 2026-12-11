@@ -31,6 +31,12 @@ private def aboveA := node (node red a) b
 private def aboveB := node a (node red b)
 private def gene := node (node red a) b
 
+private def duplicationLoss? (s g : PlaneTree Nat) : Option (Nat × Nat) :=
+  (scoreAt? s g []).map fun (d, l, _) => (d, l)
+
+private def localLoss? (s g : PlaneTree Nat) (p : List Bool) : Option Nat :=
+  (scoreAt? s g p).map fun (_, _, k) => k
+
 -- The total duplication-plus-loss costs of the three regrafts are 4, 0 and 4.
 example : [aboveRoot, aboveA, aboveB].map (duplicationLoss? · gene) =
     [some (1, 3), some (0, 0), some (1, 3)] := by decide
