@@ -81,7 +81,7 @@ private theorem eq_zero_of_orbit (p k : ℕ) [Fact p.Prime] (hk0 : 0 < k) {a b :
 
 /-- For `k > 0`, a coloring constant on power orbits, with zero alone in its color class and
 symmetric under negation, has no rainbow solution of `x - y = z ^ k`. -/
-private theorem rainbowFree_of_zero_singleton_mono_neg (p k : ℕ) [Fact p.Prime]
+private theorem rainbowFree_of_zero_singleton_mono_neg (p k : ℕ)
     (c : ZMod p → Fin 3) (hk0 : 0 < k)
     (h0 : ∀ a : ZMod p, c a = c 0 → a = 0)
     (hcomp : ∀ a b : ZMod p, (∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n) → c a = c b)
