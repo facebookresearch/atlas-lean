@@ -78,13 +78,14 @@ private lemma share_spec {r k s : ℝ} (hr : 0 < r) (hk : 0 < k) (hs : 0 < s) :
   have ex : ∃ v : ℝ, 0 < v ∧ v < 1 ∧ v + s * k * v ^ r = 1 := ⟨v, hv0, hv1, he⟩
   unfold share; rw [dite_eq_left ex]; exact ex.choose_spec
 
-/-- **Second-route load for a marginal-cost ratio.**
+/-- **Second-route load with parameter $k$.**
 For real $0<p<q$, $k>0$ and demand $M>0$, the second-link load is $Mv$, where $v$ is the
 selected root in $(0,1)$ of $v+kM^{q/p-1}v^{q/p}=1$.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
 [*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
-Proposition 7.1; normalized split parametrization proved here. -/
+Proposition 7.1, whose two-link setting this load parametrizes; the source does not use
+this parametrization. -/
 def load (p q k M : ℝ) : ℝ := M * share (q / p) k (M ^ (q / p - 1))
 
 private lemma load_spec {p q k M : ℝ} (hp : 0 < p) (hq : p < q) (hk : 0 < k) (hM : 0 < M) :
@@ -112,7 +113,8 @@ feasible and satisfies Wardrop's used-link condition if and only if $y=Mv$.
 
 Source: Colini-Baldeschi, Cominetti, Mertikopoulos and Scarsini,
 [*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), 10 April 2018, §7,
-Proposition 7.1; uniqueness for the given links proved here. -/
+Proposition 7.1, which gives the price of anarchy (7.2)–(7.4) for these links; the
+equilibrium split and its uniqueness are proved here. -/
 theorem wardrop_iff {p q M : ℝ} (hp : 0 < p) (hq : p < q) (hM : 0 < M) (y : ℝ) :
     Wardrop p q M y ↔ y = load p q 1 M := by
   obtain ⟨hz, hzM, _, hlat⟩ := load_spec hp hq (by norm_num : (0:ℝ) < 1) hM
