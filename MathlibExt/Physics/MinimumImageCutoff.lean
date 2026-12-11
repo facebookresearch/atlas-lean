@@ -354,11 +354,12 @@ The first minimum is positive and is attained by a nonzero lattice vector. For `
 radius `r_c` about `x`. If an image lies in that ball, it is strictly closer than every other
 image, so it is the unique nearest image, including exclusion of distance ties.
 
-The relative decoding radius `r_c / λ` is less than `1 / 2`; translating by `-y` gives the
-bounded-distance problem with target `x - y`. For a rectangular box with positive edge lengths
-`L i`, the lattice is the integer span of the coordinate vectors `L i • eᵢ`, its first minimum
-is `minᵢ L i`, and the same conclusions hold when `r_c < (minᵢ L i) / 2`. The finite minimum
-is written `sInf (Set.range L)`.
+The relative decoding radius `r_c / λ` is less than `1 / 2`. For a rectangular box with
+positive edge lengths `L i`, the lattice is the integer span of the coordinate vectors
+`L i • eᵢ`, and its first minimum is `minᵢ L i`. For `r_c > 0` and `r_c < (minᵢ L i) / 2`, at
+most one periodic image of `y` lies in the closed ball of radius `r_c` about `x`, and an image in
+that ball is strictly closer than every other image. The finite minimum is written
+`sInf (Set.range L)`.
 
 Sources: H. Bennett and C. Peikert, *Hardness of Bounded Distance Decoding on Lattices in
 ℓₚ Norms*, CCC 2020, LIPIcs 169, Article 36, Section 1, p. 36:2,
