@@ -39,6 +39,13 @@ by replacing an edge with its detour.
 - T. F. Bloom, Erdős Problems, Problem #594, https://www.erdosproblems.com/594.
 - P. Erdős, A. Hajnal and S. Shelah, On some general properties of chromatic numbers,
   Topics in topology (Proc. Colloq., Keszthely, 1972) (1974), 243–255.
+
+UnsolvedMath record UM-30006945 (`EP-594`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
+Chromatic number at least `ℵ₁` means that there is no proper colouring with countably many colours,
+`IsEmpty (G.Coloring ℕ)`; an odd cycle of length `2k + 1` is a closed walk with `Walk.IsCycle`.
+Vertex types are in `Type`. Compared with the formal-conjectures statement `ErdosProblems/594.lean`
+(equivalent; no code imported).
 -/
 
 namespace MathlibExt.GraphTheory.UncountableChromaticOddCyclesErdosProblem594Wanted
