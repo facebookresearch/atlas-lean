@@ -198,12 +198,8 @@ public theorem vandermondeTypeConvolutionForSRestrictedWeightedCompositions
           exact hS _
         · intro i
           exact hS _
-      · have h1 := Function.Bijective.sum_comp e.bijective (fun k : Fin (j + d) => (π k : ℕ))
-        have h2 := Fintype.sum_sum_type (fun x : Fin j ⊕ Fin d => (π (e x) : ℕ))
-        have hsplit_sum : ∑ i, (π i : ℕ) =
-            (∑ i, (π (e (Sum.inl i)) : ℕ)) + (∑ i, (π (e (Sum.inr i)) : ℕ)) := by
-          exact h1.symm.trans h2
-        exact hsplit_sum.symm.trans hsum
+      · rw [← Equiv.sum_comp e (fun k => (π k : ℕ)), Fintype.sum_sum_type] at hsum
+        exact hsum
     · intro π1 h1 π2 h2 heq
       have hfst := congrArg Prod.fst heq
       have hsnd := congrArg Prod.snd heq
@@ -233,26 +229,9 @@ public theorem vandermondeTypeConvolutionForSRestrictedWeightedCompositions
             exact hS1 a
           | inr b =>
             exact hS2 b
-        · have hsum_eq : ∑ k, Sum.elim (fun i => (p.1 i : ℕ)) (fun i => (p.2 i : ℕ)) (e.symm k) =
-              (∑ i, (p.1 i : ℕ)) + (∑ i, (p.2 i : ℕ)) := by
-            have h1 := Function.Bijective.sum_comp e.bijective
-              (fun k : Fin (j + d) =>
-                Sum.elim (fun i => (p.1 i : ℕ)) (fun i => (p.2 i : ℕ)) (e.symm k))
-            have h2 := Fintype.sum_sum_type
-              (fun x : Fin j ⊕ Fin d => Sum.elim (fun i => (p.1 i : ℕ)) (fun i => (p.2 i : ℕ)) x)
-            have h4 : (∑ x, Sum.elim (fun i => (p.1 i : ℕ)) (fun i => (p.2 i : ℕ)) (e.symm (e x))) =
-                (∑ x, Sum.elim (fun i => (p.1 i : ℕ)) (fun i => (p.2 i : ℕ)) x) := by
-              simp only [e.symm_apply_apply]
-            exact h1.symm.trans (h4.trans h2)
-          have hbridge : (∑ k, Sum.elim (fun i => (p.1 i : ℕ)) (fun i => (p.2 i : ℕ)) (e.symm k)) =
-              (∑ x, (((Sum.elim p.1 p.2 (e.symm x) : Fin (n + 1))) : ℕ)) := by
-            apply Finset.sum_congr rfl
-            intro k _
-            cases h : e.symm k with
-            | inl a => rfl
-            | inr b => rfl
-          rw [← hbridge]
-          exact hsum_eq.trans hsum
+        · rw [Equiv.sum_comp e.symm (fun x => ((Sum.elim p.1 p.2 x : Fin (n + 1)) : ℕ)),
+            Fintype.sum_sum_type]
+          simpa only [Sum.elim_inl, Sum.elim_inr] using hsum
       · apply Prod.ext
         · apply funext
           intro i
@@ -261,9 +240,7 @@ public theorem vandermondeTypeConvolutionForSRestrictedWeightedCompositions
           intro i
           simp only [e.symm_apply_apply, Sum.elim_inr]
     · intro π hπ
-      have h1 := Equiv.prod_comp e (fun k : Fin (j + d) => f (π k))
-      have h2 := Fintype.prod_sum_type (fun x : Fin j ⊕ Fin d => f (π (e x)))
-      exact h1.symm.trans h2
+      rw [← Equiv.prod_comp e (fun k => f (π k)), Fintype.prod_sum_type]
   rw [hsplit]
   have hmaps : ∀ p ∈ (Finset.univ ×ˢ Finset.univ).filter
         (fun p : (Fin j → Fin (n + 1)) × (Fin d → Fin (n + 1)) =>
