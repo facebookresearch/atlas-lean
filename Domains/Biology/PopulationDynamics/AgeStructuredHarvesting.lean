@@ -257,8 +257,8 @@ theorem hasDerivAt_effortMortality {A a m' : ℝ} {μ : ℝ → ℝ → ℝ} {x 
   have hμ' : HasDerivAt (fun E => μ E a) m' (totalStock A x + 0 * totalStock A h) := by
     simpa only [zero_mul, add_zero] using hμ
   simp_rw [hstock]
-  simpa [Function.comp_def] using ((hμ'.comp 0 (hline (totalStock A x) (totalStock A h))).mul
-    (hline (x a) (h a)))
+  simpa only [Function.comp_apply, zero_mul, add_zero] using
+    ((hμ'.comp 0 (hline (totalStock A x) (totalStock A h))).fun_mul (hline (x a) (h a)))
 
 /-- At fixed time, the nonlocal part of the mortality variation can be paired in either order:
 `∫₀ᴬ h(a)(∫₀ᴬ δx)da = ∫₀ᴬ (∫₀ᴬ h)δx(a)da`, where `h(a)=∂₁μ(E,a)x(a)ℓ(a)` and `E = ∫₀ᴬ x`.
