@@ -32,9 +32,10 @@ in $H$.
 Sources:
 - Reinhard Diestel, *Graph Theory*, 6th ed., §1.3, p. 7.
 - M. Dębski, J. Grytczuk, P. Naroski and M. Śleszyńska-Nowak, *Strongly Proper Connected
-  Coloring of Graphs*, [definition before Theorem 4](https://doi.org/10.1007/s00026-023-00676-w),
-  for ears meeting the preceding graph at their endpoints and partitioning the edges. Here the
-  ear is relative to a specified subgraph; a one-edge ear must be a new edge. -/
+  Coloring of Graphs*, Ann. Comb. (2023), definition before Theorem 4.
+
+The definition above, relative to a specified subgraph and with a one-edge ear required to be
+a new edge, is formulated here. -/
 structure Subgraph.IsOpenEar (H : G.Subgraph) {a b : V} (p : G.Walk a b) : Prop where
   isPath : p.IsPath
   distinct : a ≠ b

@@ -116,8 +116,8 @@ theorem exists_subgraph_edgesPerVertex_lt_minDegree (G : SimpleGraph V) (hG : G.
   omega
 
 /-- **A long path and a long cycle from minimum degree.** Every finite nonempty simple graph $G$
-contains a path of length $\delta(G)$. If $\delta(G)\ge 2$, it also contains a cycle of length
-at least $\delta(G)+1$.
+with minimum degree $\delta(G)$ contains a path of length $\delta(G)$. If $\delta(G)\ge 2$, it
+also contains a cycle of length at least $\delta(G)+1$.
 
 Sources:
 - Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 1.3.1, p. 8.
