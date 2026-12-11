@@ -238,10 +238,9 @@ theorem tendsto_zero_of_subcritical {r w p : ℝ} (hr : 0 < r) (hw : 0 < w) (hp 
       (fun t ht => (hE t (interior_subset ht)).mono interior_subset)
       (fun t _ => neg_nonpos.mpr (mul_nonneg (by positivity) (mul_sinh_gap_nonneg (u t))))
   have hbound (t : ℝ) (ht : 0 ≤ t) : u t ^ 2 ≤ u 0 ^ 2 * exp (-(k * t)) := by
-    have h := hanti (show 0 ∈ Ici (0 : ℝ) by simp) ht ht
-    simp [E] at h
     rw [exp_neg, ← div_eq_mul_inv, le_div_iff₀ (exp_pos _), mul_comm]
-    exact h
+    simpa only [E, mul_zero, exp_zero, one_mul] using
+      hanti (show 0 ∈ Ici (0 : ℝ) by simp) ht ht
   have he : Tendsto (fun t : ℝ => exp (-(k * t))) atTop (𝓝 0) :=
     tendsto_exp_neg_atTop_nhds_zero.comp ((tendsto_const_mul_atTop_of_pos hk).mpr tendsto_id)
   have hs : Tendsto (fun t => u t ^ 2) atTop (𝓝 0) := by
