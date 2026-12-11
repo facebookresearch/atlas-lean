@@ -27,6 +27,10 @@ Here $O(t^{-1/5})$ denotes an error bounded in absolute value by $C t^{-1/5}$ fo
 
 Attach the uniform central-window estimate and a quadratic lower bound for the phase on both sides of its minimum that justify the complementary Gaussian tail in §17.4, proof of Theorem 39, pp. 68–69.
 
+## Related topics
+
+- [Stirling expansion in a complex sector](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/transfer-theorems/sectorial-stirling-expansion.md): its positive-real specialization gives the full gamma asymptotic, not this estimate on the finite central interval.
+
 ## Sources
 
 - Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=72), MAT 205A, revision of May 14, 2020, §17.4, proof of Theorem 39, estimates on the two parts of the central interval and the resulting main term, printed pp. 68–69.
