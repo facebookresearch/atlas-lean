@@ -146,7 +146,8 @@ theorem concaveOn_growth (ha : 0 ≤ a) (hb : 0 < b) (hy : 0 ≤ y) (hab : a ≤
       (by linarith [mul_le_mul_of_nonneg_left hpow ha])
 
 /-- The candidate inflection time for real parameters `a,b` is `(a/(b+1))^(1/b)-1`.
-For `b > 0` and `a > b+1` it lies in the physical time interval and is an inflection point.
+For `b > 0` and `a > b+1` it is positive. For initial size `y > 0`, it is then an inflection
+point of the growth curve.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §2.2, (20). -/
 noncomputable def inflectionTime (a b : ℝ) : ℝ := (a / (b + 1)) ^ (1 / b) - 1
 

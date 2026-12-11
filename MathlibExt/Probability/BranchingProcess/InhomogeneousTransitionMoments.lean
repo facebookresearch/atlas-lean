@@ -14,6 +14,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import Mathlib.RingTheory.PowerSeries.WellKnown
+import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
 # Kendall's law from several founders
@@ -128,10 +129,11 @@ private lemma hasSum_series_pow {f : PowerSeries ℝ} {u z : ℝ}
     rw [← mem_antidiagonal.mp hij, pow_add]
     ring
 
-/-- For birth and death rates integrable on the interval `s..t`, nonnegative birth integral `φ`
-(in particular for nonnegative birth rates), `y` natural founders and `0 ≤ z ≤ 1`, the
-transition series sums to `(1 - (1-z)/(ψ+(1-z)φ))^y`, where `ψ = exp(ρ)`. At `z=1` this
-also proves normalization. Nonnegativity of both rates gives nonnegative coefficients.
+/-- For rates integrable on the oriented interval `s..t`, a nonnegative birth integral `φ`,
+`y` natural founders and `0 ≤ z ≤ 1`, the series sums to `(1 - (1-z)/(ψ+(1-z)φ))^y`, where
+`ψ = exp(ρ)`. At `z=1` its coefficients sum to one, even if some are signed. In forward time
+`s ≤ t` nonnegative birth rates on `[s,∞)` imply `φ ≥ 0`; if the death rates are also
+nonnegative there, all coefficients are probabilities and this is their generating function.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, (27)–(28). -/
 theorem hasSum_transitionProb_pgf (hb : IntervalIntegrable b volume s t)
     (hd : IntervalIntegrable d volume s t) (hφ : 0 ≤ birthIntegral b d s t)
@@ -374,8 +376,9 @@ theorem transitionProb_binomial (hb : IntervalIntegrable b volume s t)
   rw [transitionProb, family_eq hb hd hφ, coeff_family_pow]
 
 /-- For locally interval-integrable rates on `[s,∞)` with nonnegative birth rate there,
-if `exp(ρ)+φ` has a finite nonzero limit `L`, extinction from `y` founders tends to
-`(1-1/L)^y`. This also applies when the two summands have finite limits adding to `L`.
+if `exp(ρ)+φ` has a finite nonzero limit `L`, the state-zero coefficient for `y` natural
+founders tends to `(1-1/L)^y`. This includes finite limits of the two summands adding to `L`.
+For `s ≤ t` with nonnegative death rates as well, the coefficient is the extinction probability.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §4, (33)–(34). -/
 theorem tendsto_transitionProb_extinction (hb : ∀ t, s ≤ t → IntervalIntegrable b volume s t)
     (hd : ∀ t, s ≤ t → IntervalIntegrable d volume s t) (hp : ∀ u, s ≤ u → 0 ≤ b u)
@@ -387,7 +390,8 @@ theorem tendsto_transitionProb_extinction (hb : ∀ t, s ≤ t → IntervalInteg
   exact (transitionProb_extinction (hb t ht) (hd t ht) (birthIntegral_nonneg hp ht) y).symm
 
 /-- For locally interval-integrable rates on `[s,∞)` with nonnegative birth rate there,
-if `exp(ρ)+φ` tends to infinity, extinction from `y` natural founders tends to one.
+if `exp(ρ)+φ` tends to infinity, the state-zero coefficient for `y` natural founders tends to one.
+For `s ≤ t` with nonnegative death rates as well, this is certain ultimate extinction.
 Sources: Di Crescenzo and Spina, arXiv:1610.09297, §4, (34). -/
 theorem tendsto_transitionProb_extinction_of_atTop
     (hb : ∀ t, s ≤ t → IntervalIntegrable b volume s t)
@@ -400,6 +404,56 @@ theorem tendsto_transitionProb_extinction_of_atTop
   filter_upwards [eventually_ge_atTop s] with t ht
   simpa only [one_div, Pi.inv_apply] using
     (transitionProb_extinction (hb t ht) (hd t ht) (birthIntegral_nonneg hp ht) y).symm
+
+/-- For per-capita birth and death rates nonnegative on `[s,∞)` and integrable on every
+finite `[s,t]`, put `D(t) = exp(ρ(s,t)) + φ(s,t)`. Then `D(s) = 1` and `D` is nondecreasing
+on `[s,∞)`. For any natural number `y` of founders the ultimate extinction probability exists:
+either `D` has finite limit `L ≥ 1` and the extinction probabilities tend to `(1-1/L)^y`,
+or `D` tends to positive infinity and the extinction probabilities tend to one. No separate
+limits of the two summands are required.
+Sources: Di Crescenzo and Spina, arXiv:1610.09297, §4, (28), (31), (33)–(34);
+exhaustiveness of the two cases derived here from the death integral. -/
+theorem ultimate_extinction_dichotomy (hb : ∀ t, s ≤ t → IntervalIntegrable b volume s t)
+    (hd : ∀ t, s ≤ t → IntervalIntegrable d volume s t)
+    (hb0 : ∀ u, s ≤ u → 0 ≤ b u) (hd0 : ∀ u, s ≤ u → 0 ≤ d u) (y : ℕ) :
+    let D := fun t ↦ exp (rho b d s t) + birthIntegral b d s t
+    let p := fun t ↦ transitionProb b d s t y 0
+    D s = 1 ∧ MonotoneOn D (Ici s) ∧
+      ((∃ L : ℝ, 1 ≤ L ∧ Tendsto D atTop (𝓝 L) ∧ Tendsto p atTop (𝓝 ((1 - 1 / L) ^ y))) ∨
+       (Tendsto D atTop atTop ∧ Tendsto p atTop (𝓝 1))) := by
+  let D := fun t ↦ exp (rho b d s t) + birthIntegral b d s t
+  have hinit : D s = 1 := by simp [D, rho, birthIntegral]
+  have hmono : MonotoneOn D (Ici s) := by
+    intro u hu v hv huv
+    have hρ : AbsolutelyContinuousOnInterval (rho b d s) s v :=
+      ((hd v hv).sub (hb v hv)).absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
+    have hI := (hd v hv).mul_continuousOn hρ.continuousOn.rexp
+    have hnn : 0 ≤ᵐ[volume.restrict (Ioc s v)] fun x ↦ d x * exp (rho b d s x) :=
+      (ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun x hx ↦
+        mul_nonneg (hd0 x hx.1.le) (exp_pos _).le)
+    have hu' := deathIntegral_identity (hb u hu) (hd u hu)
+    have hv' := deathIntegral_identity (hb v hv) (hd v hv)
+    change exp (rho b d s u) + birthIntegral b d s u ≤ exp (rho b d s v) + birthIntegral b d s v
+    rw [← hu', ← hv']
+    exact add_le_add_right (intervalIntegral.integral_mono_interval le_rfl hu huv hnn hI) 1
+  refine ⟨hinit, hmono, ?_⟩
+  let g := fun t ↦ D (max s t)
+  have hg : Monotone g := fun u v huv ↦
+    hmono (le_max_left s u) (le_max_left s v) (max_le_max_left s huv)
+  have he : g =ᶠ[atTop] D := by
+    filter_upwards [eventually_ge_atTop s] with t ht using congrArg D (max_eq_right ht)
+  by_cases bounded : BddAbove (Set.range g)
+  · have hgL := tendsto_atTop_ciSup hg bounded
+    have hL : 1 ≤ ⨆ t, g t := by simpa [g, hinit] using hg.ge_of_tendsto hgL s
+    have hDL := hgL.congr' he
+    exact Or.inl ⟨_, hL, hDL, tendsto_transitionProb_extinction hb hd hb0 (by linarith) hDL y⟩
+  · have hinf : Tendsto g atTop atTop := by
+      apply (tendsto_atTop_atTop_iff_of_monotone hg).mpr
+      intro c
+      obtain ⟨_, ⟨t, rfl⟩, ht⟩ := not_bddAbove_iff.mp bounded c
+      exact ⟨t, ht.le⟩
+    have hDinf := hinf.congr' he
+    exact Or.inr ⟨hDinf, tendsto_transitionProb_extinction_of_atTop hb hd hb0 hDinf y⟩
 
 /-- For birth and death rates continuous on `[s,∞)` with nonnegative birth rate there,
 the mean `m` from `y` founders has derivative `(b(t)-d(t)) m(t)` for every `t>s`.
