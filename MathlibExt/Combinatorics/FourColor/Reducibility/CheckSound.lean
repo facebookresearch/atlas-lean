@@ -70,8 +70,7 @@ theorem mem_progTraces_of_ringTrace {cp : Cprog} {et : Colseq}
 the shortened bitset of `dropLast` represents `progTraces cp`. -/
 theorem tracesB_dropLast_ofProg {n : ℕ} (hn : 0 < n) {cp : Cprog} (hD : (ofProg cp).D = n) :
     tracesB n (dropLast n (ofProg cp).vec) = progTraces cp := by
-  rw [tracesB_dropLast hn (by rw [(ofProg_canonical _).1, hD]) hD
-    (by rw [← hD]; exact (ofProg_canonical _).2), ofProg_traces]
+  rw [tracesB_dropLast hn (by rw [(ofProg_canonical _).1, hD]) hD, ofProg_traces]
   intro et het; rw [ofProg_traces] at het; exact progTraces_valid _ et het
 
 /-- **Soundness of the reducibility check**: if `checkConfig fuel cf = true` and the network for
@@ -90,7 +89,7 @@ theorem checkConfig_sound_of {fuel : ℕ} {cf : Config} (h : checkConfig fuel cf
   refine ⟨hvalid, fun et het => ?_⟩
   have hmem := mem_progTraces_of_ringTrace (hcc et het)
   rw [← tracesB_dropLast_ofProg hn0 hcD] at hmem
-  refine closure_sound hnet.wf hnet.two_le hnet.group hnet.prog _ _ hcl ?_ et hmem
+  refine closure_sound hnet.wf hnet.group hnet.prog _ _ hcl ?_ et hmem
   intro o ho hv
   rw [testBit_apply hnet.wf] at ho
   apply kempeCoclosure_of_mem

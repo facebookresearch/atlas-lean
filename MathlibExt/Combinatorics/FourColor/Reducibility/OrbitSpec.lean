@@ -156,7 +156,7 @@ theorem permCover_orbit (D x : ℕ) : PermCover D x (orbit D x) := by
 
 /-- **Colour-permutation closure on shortened bitsets**: every trace represented by
 `orbit (n - 1) x` is a colour permutation of a trace represented by `x`. -/
-theorem tracesB_orbit {n x : ℕ} (_hn : 2 ≤ n) :
+theorem tracesB_orbit {n x : ℕ} :
     ∀ et ∈ Trace3.tracesB n (orbit (n - 1) x),
       ∃ g : EdgePerm, ∃ et' ∈ Trace3.tracesB n x, et = permt g et' := by
   rintro _ ⟨t, ht, hb, hne, rfl⟩

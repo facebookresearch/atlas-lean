@@ -29,6 +29,8 @@ namespace Kempe
 
 open NetCheck
 
+-- The kernel checks below are memory-heavy (each keeps every intermediate number); elaborating
+-- them one after another keeps their memory from adding up.
 set_option Elab.async false
 
 theorem progCheck_all : ∀ i < 7, progCheck (2 * (i + 1)) = true := by decide +kernel
@@ -43,7 +45,12 @@ theorem netCheck12 : netCheck 12 (netFor 12) = true := by decide +kernel
 theorem netCheck13 : netCheck 13 (netFor 13) = true := by decide +kernel
 theorem netCheck14 : netCheck 14 (netFor 14) = true := by decide +kernel
 
-theorem netOK_of_netCheck {n : ℕ} (hn : n ≤ 15) (h : netCheck n (netFor n) = true) : NetOK n := by
+/-- **Correct networks from the network check**: if `netCheck n (netFor n)` holds, then
+`NetOK n`. -/
+theorem netOK_of_netCheck {n : ℕ} (h : netCheck n (netFor n) = true) : NetOK n := by
+  have hn : n < 16 := by
+    simp only [netCheck, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact h.1.1.2
   obtain ⟨h2, hwf, hg⟩ := groupOK_of_netCheck h
   exact ⟨h2, hwf, hg, fun i hi => progCheck_all i (by omega)⟩
 
@@ -52,11 +59,11 @@ theorem netOK {n : ℕ} (h6 : 6 ≤ n) (h14 : n ≤ 14) : NetOK n := by
   obtain h | h | h | h | h | h | h | h | h : n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 ∨ n = 10 ∨ n = 11 ∨
       n = 12 ∨ n = 13 ∨ n = 14 := by omega
   all_goals subst h
-  exacts [netOK_of_netCheck (by norm_num) netCheck6, netOK_of_netCheck (by norm_num) netCheck7,
-    netOK_of_netCheck (by norm_num) netCheck8, netOK_of_netCheck (by norm_num) netCheck9,
-    netOK_of_netCheck (by norm_num) netCheck10, netOK_of_netCheck (by norm_num) netCheck11,
-    netOK_of_netCheck (by norm_num) netCheck12, netOK_of_netCheck (by norm_num) netCheck13,
-    netOK_of_netCheck (by norm_num) netCheck14]
+  exacts [netOK_of_netCheck netCheck6, netOK_of_netCheck netCheck7,
+    netOK_of_netCheck netCheck8, netOK_of_netCheck netCheck9,
+    netOK_of_netCheck netCheck10, netOK_of_netCheck netCheck11,
+    netOK_of_netCheck netCheck12, netOK_of_netCheck netCheck13,
+    netOK_of_netCheck netCheck14]
 
 end Kempe
 

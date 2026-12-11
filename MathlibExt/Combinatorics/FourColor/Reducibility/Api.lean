@@ -57,7 +57,7 @@ theorem round_inv {n : ℕ} (hn : NetOK n) {P : Colseq → Prop} {r : ℕ}
   have het : packedTrace n (netFor n) o ∈
       tracesB n (orbit (n - 1) (applyInv (netFor n) (pass n r))) :=
     ⟨pos (netFor n) o, hv.1, ho, hv.2, rfl⟩
-  obtain ⟨g, et', het', he⟩ := tracesB_orbit hn.two_le _ het
+  obtain ⟨g, et', het', he⟩ := tracesB_orbit _ het
   obtain ⟨o', ho', hv', rfl⟩ := (tracesB_applyInv hn.wf _ et').mp het'
   rw [he]
   exact kempeCoclosure_permt (hpass o' ho' hv') g
@@ -122,26 +122,29 @@ theorem cfreducible_of_checkFrom {cf : Config} {fuel r : ℕ} (hn : NetOK (cprsi
   refine ⟨hvalid, fun et het => ?_⟩
   have hmem := mem_progTraces_of_ringTrace (hcc et het)
   rw [← tracesB_dropLast_ofProg (by have := hn.two_le; omega) hcD] at hmem
-  exact closure_sound hn.wf hn.two_le hn.group hn.prog _ _ h hr et hmem
+  exact closure_sound hn.wf hn.group hn.prog _ _ h hr et hmem
 
-/-- **The reducibility check proves reducibility** (ring sizes 6 to 14). -/
+/-- **The reducibility check proves reducibility**: if the ring size of `cf` is between 6 and
+14 and `checkConfig fuel cf = true`, then `cf` is reducible. -/
 theorem cfreducible_of_check {cf : Config} {fuel : ℕ} (h6 : 6 ≤ cprsize cf.prog)
     (h14 : cprsize cf.prog ≤ 14) (h : checkConfig fuel cf = true) : cfreducible cf :=
   checkConfig_sound_of h (netOK h6 h14)
 
-/-- **The start of a segmented check satisfies the invariant** (ring sizes 6 to 14). -/
+/-- **The start of a segmented check satisfies the invariant**: if the ring size of `cf` is
+between 6 and 14, then `CheckInv cf (checkStartSet cf)`. -/
 theorem checkInv_start {cf : Config} (h6 : 6 ≤ cprsize cf.prog) (h14 : cprsize cf.prog ≤ 14) :
     CheckInv cf (checkStartSet cf) :=
   checkInv_checkStartSet (netOK h6 h14)
 
-/-- **A checkpoint segment preserves the invariant**: if `checkRounds cf j r = r'` and the
-invariant holds for `r`, it holds for `r'` (ring sizes 6 to 14). -/
+/-- **A checkpoint segment preserves the invariant**: if the ring size of `cf` is between 6 and
+14, `CheckInv cf r` and `checkRounds cf j r = r'`, then `CheckInv cf r'`. -/
 theorem checkInv_step {cf : Config} {j r r' : ℕ} (h6 : 6 ≤ cprsize cf.prog)
     (h14 : cprsize cf.prog ≤ 14) (hr : CheckInv cf r) (he : checkRounds cf j r = r') :
     CheckInv cf r' :=
   he ▸ checkInv_checkRounds (netOK h6 h14) j r hr
 
-/-- **The last segment proves reducibility** (ring sizes 6 to 14). -/
+/-- **The last segment proves reducibility**: if the ring size of `cf` is between 6 and 14,
+`CheckInv cf r` and `checkFrom fuel cf r = true`, then `cf` is reducible. -/
 theorem cfreducible_of_fin {cf : Config} {fuel r : ℕ} (h6 : 6 ≤ cprsize cf.prog)
     (h14 : cprsize cf.prog ≤ 14) (hr : CheckInv cf r) (h : checkFrom fuel cf r = true) :
     cfreducible cf :=

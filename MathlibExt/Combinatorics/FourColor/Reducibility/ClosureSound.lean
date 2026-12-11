@@ -56,7 +56,7 @@ theorem tracesB_mono {n v v' : ℕ} (h : ∀ t, v.testBit t = true → v'.testBi
 slot structure and matching programs passing `progCheck`, if `closure n net c fuel r` succeeds
 and every valid trace stored in `r` is in the Kempe co-closure of `P`, then so is every trace of
 the shortened base-3 set `c`. -/
-theorem closure_sound {n : ℕ} {net : List (ℕ × ℕ)} (hnet : Wf net) (hn : 2 ≤ n)
+theorem closure_sound {n : ℕ} {net : List (ℕ × ℕ)} (hnet : Wf net)
     (hG : ∀ i < n / 2, GroupOK n net (2 * (i + 1)))
     (hP : ∀ i < n / 2, progCheck (2 * (i + 1)) = true) {P : Colseq → Prop} {c : ℕ} :
     ∀ (fuel r : ℕ), closure n net c fuel r = true →
@@ -73,7 +73,7 @@ theorem closure_sound {n : ℕ} {net : List (ℕ × ℕ)} (hnet : Wf net) (hn : 
     have hb : ∀ et ∈ tracesB n (orbit (n - 1) (applyInv net (pass n r))),
         KempeCoclosure P et := by
       intro et het
-      obtain ⟨g, et', het', rfl⟩ := tracesB_orbit hn et het
+      obtain ⟨g, et', het', rfl⟩ := tracesB_orbit et het
       obtain ⟨o, ho, hv, rfl⟩ := (tracesB_applyInv hnet _ et').mp het'
       exact kempeCoclosure_permt (hpass o ho hv) g
     simp only [closure] at h

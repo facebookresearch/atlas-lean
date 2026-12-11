@@ -5,14 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-/-
-Portions of this file are adapted from:
-
-`theories/proof/job*.v` (math-comp/fourcolor):
-Copyright (c) 2006-2018 Microsoft Corporation and Inria.
-Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
-Authors: Georges Gonthier
--/
 module
 
 public import MathlibExt.Combinatorics.FourColor.Configurations
@@ -23,10 +15,11 @@ meta import MathlibExt.Combinatorics.FourColor.Reducibility.Check
 /-!
 # Reducibility checks for configurations 281 to 287
 
-Ported from G. Gonthier's formal proof of the four colour theorem (math-comp/fourcolor,
-files `job*.v`): the bit-parallel reducibility check succeeds on configurations
-281 to 287 of `theConfigs`, one kernel evaluation per declaration. A configuration
-whose Kempe closure is long is checked in segments: `seg_cfNNN_i` proves each step
+The bit-parallel reducibility check succeeds on configurations 281 to 287 of `theConfigs`, one
+kernel evaluation per declaration. These modules play the part of the `job*.v` files of
+G. Gonthier's formal proof of the four colour theorem (math-comp/fourcolor), which check the same
+configurations with Gonthier's checker; the split into modules and the checks are new. A
+configuration whose Kempe closure is long is checked in segments: `seg_cfNNN_i` proves each step
 from one checkpoint to the next, and `fin_cfNNN` finishes from the last one.
 
 ## Main results

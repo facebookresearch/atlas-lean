@@ -185,7 +185,7 @@ theorem ofDigit_eq_ccode {d e : ℕ} (he : e < 3) (hd : d = 1 ∨ d = 2) :
     | 1, _ => simp [ccode, ofDigit]
     | 2, _ => simp [ccode, ofDigit]
 
-theorem testBit_colB {n p d : ℕ} (_hp : p < n) (hd : d = 1 ∨ d = 2) (t : ℕ) :
+theorem testBit_colB {n p d : ℕ} (hd : d = 1 ∨ d = 2) (t : ℕ) :
     (colB n p d).testBit t =
       decide (t < 3 ^ (n - 1) ∧ lastColor n t ≠ c0 ∧ colorAt n t p = ccode d) := by
   unfold colB colorAt
@@ -210,11 +210,11 @@ theorem testBit_colB {n p d : ℕ} (_hp : p < n) (hd : d = 1 ∨ d = 2) (t : ℕ
 theorem getElem?_packedTrace {n : ℕ} {net : List (ℕ × ℕ)} {o p : ℕ} (hp : p < n) :
     (packedTrace n net o)[p]? = some (colorAt n (pos net o) p) := getElem?_decodeB hp
 
-theorem testBit_apply_colB {n : ℕ} {net : List (ℕ × ℕ)} (hnet : Wf net) {p d : ℕ} (hp : p < n)
+theorem testBit_apply_colB {n : ℕ} {net : List (ℕ × ℕ)} (hnet : Wf net) {p d : ℕ}
     (hd : d = 1 ∨ d = 2) (o : ℕ) :
     (apply net (colB n p d)).testBit o = true ↔
       PValid n net o ∧ colorAt n (pos net o) p = ccode d := by
-  rw [testBit_apply hnet, testBit_colB hp hd]
+  rw [testBit_apply hnet, testBit_colB hd]
   simp only [PValid, lastColor, and_assoc]
   exact decide_eq_true_iff
 
@@ -462,7 +462,7 @@ theorem testBit_g2f (hnet : Wf net) {p : ℕ} (hp : p < n) (j : ℕ) :
     (g2f n k (colSets n net) p).testBit j = true ↔ j < groupWidth n k ∧
       PValid n net (groupOffset n k + j) ∧
       colorAt n (pos net (groupOffset n k + j)) p = c2 := by
-  rw [g2f, colSets_getD hp, testBit_gw, Bool.and_eq_true, testBit_apply_colB hnet hp (Or.inl rfl)]
+  rw [g2f, colSets_getD hp, testBit_gw, Bool.and_eq_true, testBit_apply_colB hnet (Or.inl rfl)]
   simp only [ccode, ↓reduceIte, decide_eq_true_eq]
   tauto
 
@@ -470,7 +470,7 @@ theorem testBit_g3f (hnet : Wf net) {p : ℕ} (hp : p < n) (j : ℕ) :
     (g3f n k (colSets n net) p).testBit j = true ↔ j < groupWidth n k ∧
       PValid n net (groupOffset n k + j) ∧
       colorAt n (pos net (groupOffset n k + j)) p = c3 := by
-  rw [g3f, colSets_getD hp, testBit_gw, Bool.and_eq_true, testBit_apply_colB hnet hp (Or.inr rfl)]
+  rw [g3f, colSets_getD hp, testBit_gw, Bool.and_eq_true, testBit_apply_colB hnet (Or.inr rfl)]
   simp only [ccode, show (2 = 1) = False by simp, ↓reduceIte, decide_eq_true_eq]
   tauto
 
