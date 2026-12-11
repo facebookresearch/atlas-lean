@@ -81,10 +81,12 @@ For a finite field $F$ of size $r$ and an extension $E$ of size $r^m$, index row
 by elements of $E$. The entry at $(x,y)$ is the norm of $x+y$, embedded back into $E$. The
 matrix rank over $E$ equals $2^m$, one for each subset of the $m$ Frobenius powers.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.7, p. 265 (shifted-norm hint; exact matrix rank
-formulation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.7, p. 265. The hint proposes finding $2^m$
+base-field-linearly independent shifted polynomials. It does not state equality for a matrix
+rank: the exact rank $2^m$ over the extension field of the full shifted-norm evaluation matrix
+is proved here. -/
 theorem norm_rank (F E : Type*) [Field F] [Fintype F] [Field E] [Fintype E] [Algebra F E]
     (m : ℕ) (hc : Fintype.card E = Fintype.card F ^ m) :
     let M : Matrix E E E := fun x y ↦ algebraMap F E (Algebra.norm F (x+y))
@@ -114,10 +116,12 @@ polynomials in one family whose evaluations all lie in the embedded $F$. Their w
 $E$ are distinct, so they all survive the same zero-error lists of size $r$. The degree bound
 is inclusive. Natural subtraction truncates at zero; here $r\ge2$ and $r^m\ge1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.7, p. 265 (full-field evaluation and constant
-subfield lists). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.7, p. 265. For $n=q=r^m$ and $k=(q-1)/(r-1)$,
+the exercise asks for at least $r^{2^m}$ polynomials of degree at most $k$ with all values in
+the subfield. The shifted-norm span and distinctness of its full evaluation words are proved
+here; the bound on degree is inclusive. -/
 theorem exists_norm_shift_family (F E : Type*) [Field F] [Fintype F] [Field E] [Fintype E]
     [Algebra F E] (m : ℕ) (hc : Fintype.card E = Fintype.card F ^ m) :
     let r := Fintype.card F
@@ -178,9 +182,12 @@ words from full-field evaluation, with degrees bounded above by
 $k=\max\{r^m-1,0\}/\max\{r-1,0\}$. The natural subtractions are exact since $r\ge2$ and
 $r^m\ge1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.7, p. 265 (zero-error output size). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.7, p. 265. The exercise asks for a
+polynomial-count lower bound at zero error with the same subfield list at every point. Here a
+family of $r^{2^m}$ distinct full evaluation words is exhibited; this is not an upper bound on
+the entire list. -/
 theorem exists_zero_error_words (F E : Type*) [Field F] [Fintype F] [Field E] [Fintype E]
     [Algebra F E] (m : ℕ) (hc : Fintype.card E = Fintype.card F ^ m) :
     let r := Fintype.card F
@@ -205,9 +212,11 @@ inclusive degree limit $k=\max\{n-1,0\}/\max\{r-1,0\}$. Then $k>0$ and $\lceil n
 $r$ is a prime power, this is the size of the constant subfield list in the construction over
 $\mathbb F_{r^m}$. Both natural subtractions here agree with ordinary subtraction.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.7, p. 265 (threshold arithmetic). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.7, p. 265. The exercise asks about the threshold
+$\lceil n/k\rceil$ in its finite-field construction. Here $k>0$ and $\lceil r^m/k\rceil=r$ are
+proved arithmetically for every integer $r\ge2$ and $m>0$, without a prime-power hypothesis. -/
 theorem ceil_length_div_degree {r m : ℕ} (hr : 2 ≤ r) (hm : 0 < m) :
     let k := (r ^ m - 1) / (r - 1)
     0 < k ∧ (r ^ m) ⌈/⌉ k = r := by
@@ -228,9 +237,11 @@ Fix any base size $r\ge2$ and any natural polynomial exponent $d$. Whenever $m\g
 word count $r^{2^m}$ exceeds $(r^m)^d$. Thus no fixed power of the block length bounds the
 output size along the extensions of a fixed finite base field.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.7, p. 265 (growth in full-field block length).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.7, p. 265. The exercise asks for superpolynomial
+growth for fixed prime-power $r$. Here $m\ge 2d+2$ is an explicit sufficient threshold for
+$(r^m)^d<r^{2^m}$, proved for every integer $r\ge2$.
 -/
 theorem pow_length_lt_list {r m d : ℕ} (hr : 2 ≤ r) (hm : 2 * d + 2 ≤ m) :
     (r ^ m) ^ d < r ^ (2 ^ m) := by
@@ -252,10 +263,12 @@ n/k\rceil$ and more than $n^d$ distinct words coming from degree-at-most-$k$ pol
 satisfying every coordinate list. The subtractions in $k$ truncate at zero but are exact in
 this range.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.7, p. 265 (explicit-output obstruction at zero
-error). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.7, p. 265. The exercise asks for a zero-error
+output-size obstruction at $\ell=\lceil n/k\rceil$ with degree at most $k$. Here each fixed
+finite base field and $m\ge2d+2$ give more than $n^d$ distinct full evaluation words; this
+counts explicit outputs, not the running time of other output representations. -/
 theorem extension_obstruction (F : Type*) [Field F] [Fintype F] (p : ℕ) [Fact p.Prime] [CharP F p]
     (d m : ℕ) (hm : 2 * d + 2 ≤ m) :
     let E := FiniteField.Extension F p m
