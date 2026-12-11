@@ -72,7 +72,8 @@ private theorem singleton_lsa : lowestStableAncestor sample {4} = 1 := by
 private theorem selected_paths : belowLSA sample {4} = {viaTwo, oneEdge} := by
   ext q
   rw [mem_belowLSA, singleton_lsa]
-  simp [sample, viaMiddle, shortcut, toFive, toSix, viaTwo, oneEdge, Route.ext_iff]
+  simp only [sample, Finset.mem_insert, Finset.mem_singleton, or_and_right, exists_or, exists_eq_left]
+  simp [viaMiddle, shortcut, toFive, toSix, viaTwo, oneEdge, Route.ext_iff]
 
 -- The longest path reduces to the direct arc already present. The result has one arc,
 -- rather than two parallel arcs or an isolated taxon.
@@ -83,7 +84,9 @@ example : restrict sample {4} = {oneEdge} := by
   · apply Relation.ReflTransGen.single
     refine ⟨2, ⟨viaTwo, by decide, by decide⟩, by decide, ⟨0, 4, ?_⟩, ?_⟩
     · unfold Route.Arc; decide
-    · intro q; simp [viaTwo, oneEdge, Route.ext_iff]
+    · intro q
+      simp only [Finset.mem_insert, Finset.mem_singleton, or_and_right, exists_or, exists_eq_left]
+      simp [viaTwo, oneEdge, Route.ext_iff]
   · rintro H ⟨v, ⟨p, hp, hv⟩, -⟩
     obtain rfl := Finset.mem_singleton.mp hp
     exact Finset.notMem_empty v hv

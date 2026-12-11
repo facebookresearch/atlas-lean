@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Union
 public import Mathlib.Logic.Relation
@@ -812,7 +813,8 @@ private structure Tracks (e : ℕ ≃ ℕ) (F G : Family) : Prop where
   forth : ∀ p ∈ F, ∃ q ∈ G, p.Matches e q
   back : ∀ q ∈ G, ∃ p ∈ F, p.Matches e q
 
-private theorem Tracks.reverse {F G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) : Tracks e.symm G F := by
+private theorem Tracks.reverse {F G : Family} {e : ℕ ≃ ℕ} (h : Tracks e F G) :
+    Tracks e.symm G F := by
   refine ⟨by simpa only [h.root] using e.symm_apply_apply 0, ?_, ?_⟩
   · intro q hq; obtain ⟨p, hp, hm⟩ := h.back q hq; exact ⟨p, hp, matches_symm hm h.root⟩
   · intro p hp; obtain ⟨q, hq, hm⟩ := h.forth p hp; exact ⟨q, hq, matches_symm hm h.root⟩
@@ -873,8 +875,8 @@ vertices. The empty selection is allowed by the totalization of restriction.
 
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Lemma 1;
 the restriction-wise form is derived here. -/
-@[no_expose] noncomputable def LeafIsomorphism.restrictTo {F G : Finset Route} (i : LeafIsomorphism F G)
-    (Y : Finset ℕ) : LeafIsomorphism (restrict F Y) (restrict G Y) := by
+@[no_expose] noncomputable def LeafIsomorphism.restrictTo {F G : Finset Route}
+    (i : LeafIsomorphism F G) (Y : Finset ℕ) : LeafIsomorphism (restrict F Y) (restrict G Y) := by
   have h : Tracks i.vertex (select F Y) (select G Y) := by
     refine ⟨i.root, ?_, ?_⟩
     · intro p hp
@@ -911,5 +913,79 @@ for the path transport.
 Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Lemma 1. -/
 theorem LeafIsomorphism.networkEquivalent {F G : Finset Route} (i : LeafIsomorphism F G) :
     NetworkEquivalent F G (taxa F) := fun Y _ _ => ⟨i.restrictTo Y⟩
+
+/-- The directed graph of a finite path presentation has as vertices exactly the coordinates
+occurring on a path (including root and tips), and as arcs the consecutive pairs on paths.
+Adjacency is a relation, so repeated occurrences of an arc give a single arc.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
+def digraph (F : Finset Route) : Digraph ↥(F.biUnion Route.vertices) where
+  Adj u v := ∃ p ∈ F, p.Arc u.val v.val
+
+/-- For every finite path presentation `F`, the resulting digraph is acyclic: each arc
+strictly increases the topological coordinate.
+
+Sources: derived here from Huber, van Iersel, Moulton and Wu (2015), Digraphs. -/
+theorem digraph_isAcyclic (F : Finset Route) : (digraph F).IsAcyclic := by
+  have inc {u v} (h : Relation.TransGen (digraph F).Adj u v) : u.val < v.val := by
+    induction h with
+    | single h => obtain ⟨_, _, hp⟩ := h; exact hp.2.2.1
+    | tail _ h ih => obtain ⟨_, _, hp⟩ := h; exact ih.trans hp.2.2.1
+  exact fun v h => (lt_irrefl v.val) (inc h)
+
+/-- A vertex of a finite path presentation is a **reticulation** if two distinct parents
+have arcs into it. This does not exclude leaves.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
+def IsReticulation (F : Finset Route) (v : ↥(F.biUnion Route.vertices)) : Prop :=
+  ∃ a b, a ≠ b ∧ (digraph F).Adj a v ∧ (digraph F).Adj b v
+
+/-- A **phylogenetic tree** on `X` is a phylogenetic network on `X` with no reticulations.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+def IsPhylogeneticTree (F : Finset Route) (X : Finset ℕ) : Prop :=
+  NetworkOn F X ∧ ∀ v, ¬ IsReticulation F v
+
+/-- A phylogenetic network on `X` is **binary** if its root has outdegree two and at each
+interior vertex the sum of indegree and outdegree is three. No degree condition is imposed
+on leaves by this binary convention.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
+def IsBinary (F : Finset Route) (X : Finset ℕ) : Prop :=
+  NetworkOn F X ∧ ∀ v : ↥(F.biUnion Route.vertices),
+    (v.val = 0 → Nat.card {w // (digraph F).Adj v w} = 2) ∧
+    (v.val ≠ 0 → v.val ∉ X →
+      Nat.card {u // (digraph F).Adj u v} + Nat.card {w // (digraph F).Adj v w} = 3)
+
+/-- A phylogenetic network on an arbitrary taxon type `X` consists of a finite network in
+topological coordinates and a bijection from `X` to its terminal coordinates. In particular
+taxa need not be natural numbers or carry an order.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+structure LabelledNetwork (X : Type*) where
+  /-- All root-to-leaf paths in topological coordinates. -/
+  paths : Finset Route
+  /-- The path presentation satisfies the phylogenetic network conditions. -/
+  network : NetworkOn paths (taxa paths)
+  /-- Each taxon names exactly one leaf and every leaf has a name. -/
+  label : X ≃ ↥(taxa paths)
+
+/-- On arbitrary taxon names, an induced subnetwork on a nonempty selection `Y` is the
+restriction to the corresponding terminal coordinates, with the inherited labels on `Y`.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+noncomputable def LabelledNetwork.induce {X : Type*} (N : LabelledNetwork X) (Y : Finset X)
+    (hne : Y.Nonempty) : LabelledNetwork ↥Y := by
+  let f (x : X) := (N.label x).val
+  let S := Y.image f
+  have hS : S ⊆ taxa N.paths := by
+    intro t ht; obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp ht; exact (N.label x).property
+  have hn := N.network.of_restrict (hne.image f) hS
+  refine ⟨restrict N.paths S, hn.labels.symm ▸ hn, Equiv.ofBijective
+    (fun x => ⟨f x.val, hn.labels.symm ▸ Finset.mem_image_of_mem f x.property⟩) ⟨?_, ?_⟩⟩
+  · intro x y h; exact Subtype.ext (N.label.injective (Subtype.ext (congrArg Subtype.val h)))
+  · intro t
+    obtain ⟨x, hx, heq⟩ := Finset.mem_image.mp (hn.labels ▸ t.property)
+    exact ⟨⟨x, hx⟩, Subtype.ext heq⟩
 
 end Phylogenetics.InducedSubnetwork
