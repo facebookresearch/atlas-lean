@@ -18,3 +18,9 @@
 - [At most two limit cycles in the quintic Liénard model, as a statement](quintic-lienard-at-most-two-limit-cycles.md)
 - [Two limit cycles attained in the quintic Liénard model](quintic-lienard-two-limit-cycles-attained.md)
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)
+
+## Divergence and closed trajectories in planar regions
+
+- [Strict-sign Bendixson criterion for planar systems](strict-sign-bendixson-criterion.md)
+- [Periodic solutions of $x'=y+y^2 e^x$, $y'=x$](periodic-solutions-of-a-system-with-exponential-drift.md)
+- [A periodic orbit in a region of positive divergence](periodic-orbit-in-a-region-of-positive-divergence.md)
