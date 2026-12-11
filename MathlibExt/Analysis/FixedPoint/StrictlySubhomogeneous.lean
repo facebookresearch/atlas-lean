@@ -54,14 +54,16 @@ private theorem box_fixed {ι : Type*} {F : (ι → ℝ) → ι → ℝ} {l U : 
   have hFbox : F z ∈ Icc l U := ⟨hbox.1.trans hz, hU z hbox⟩
   exact ⟨z, hbox, le_antisymm (hle ⟨hFbox, hm hbox hFbox hz⟩) hz⟩
 
-private theorem ratio_max {ι : Type*} [Fintype ι] [Nonempty ι] (x y : ι → ℝ)
+private theorem ratio_max {ι : Type*} [Finite ι] [Nonempty ι] (x y : ι → ℝ)
     (hx : ∀ i, 0 < x i) (hy : ∀ i, 0 < y i) :
     ∃ (c : ℝ) (j : ι), 0 < c ∧ x ≤ c • y ∧ x j = c * y j := by
+  classical
+  let _ := Fintype.ofFinite ι
   obtain ⟨j, _, hj⟩ := Finset.univ.exists_max_image (fun i => x i / y i) Finset.univ_nonempty
   refine ⟨x j / y j, j, div_pos (hx j) (hy j), fun i => ?_, (div_mul_cancel₀ _ (hy j).ne').symm⟩
   exact (div_le_iff₀ (hy i)).mp (hj i (Finset.mem_univ i))
 
-private theorem fixed_le {ι : Type*} [Fintype ι] [Nonempty ι] {F : (ι → ℝ) → ι → ℝ}
+private theorem fixed_le {ι : Type*} [Finite ι] [Nonempty ι] {F : (ι → ℝ) → ι → ℝ}
     (hm : MonotoneOn F (Ici 0))
     (hs : ∀ x, (∀ i, 0 < x i) → ∀ i, StrictAntiOn (fun t : ℝ => F (t • x) i / t) (Ioi 0))
     {x y : ι → ℝ} (hx : ∀ i, 0 < x i) (hy : ∀ i, 0 < y i) (hFx : F x = x) (hFy : F y = y) :
@@ -91,7 +93,6 @@ theorem exists_pos_fixed_iff {ι : Type*} [Finite ι] [Nonempty ι] (F : (ι →
     ((∃ x, (∀ i, 0 < x i) ∧ F x = x) ↔ 1 < r) ∧
       ((∃! x, (∀ i, 0 < x i) ∧ F x = x) ↔ 1 < r) := by
   classical
-  letI := Fintype.ofFinite ι
   have he : (∃ x, (∀ i, 0 < x i) ∧ F x = x) ↔ 1 < r := by
     constructor
     · rintro ⟨x, hx, hFx⟩

@@ -14,7 +14,7 @@ import Mathlib.Tactic.FieldSimp
 open Set Filter
 open scoped Topology
 
-private def stock (x : Unit → ℝ) (_ : Unit) : ℝ := 2 * x () / (1 + x ())
+private noncomputable def stock (x : Unit → ℝ) (_ : Unit) : ℝ := 2 * x () / (1 + x ())
 
 example : ∃! x : Unit → ℝ, (∀ i, 0 < x i) ∧ stock x = x := by
   apply (StrictlySubhomogeneous.exists_pos_fixed_iff stock ?_ ?_ ?_ (fun _ => 1)
@@ -37,6 +37,5 @@ example : ∃! x : Unit → ℝ, (∀ i, 0 < x i) ∧ stock x = x := by
     · filter_upwards [self_mem_nhdsWithin] with t ht
       change 2 / (1 + t) = 2 * (t * 1) / (1 + t * 1) / t
       rw [mul_one]; field_simp [(show 0 < t from ht).ne']
-    · simpa using (((continuousAt_const (y := (2 : ℝ))).div
-        (continuousAt_const.add continuousAt_id) (by norm_num : 1 + (0 : ℝ) ≠ 0)).tendsto.mono_left
-        (nhdsWithin_le_nhds (s := Ioi 0)))
+    · have H : ContinuousAt (fun t : ℝ => 2 / (1 + t)) 0 := by fun_prop (disch := norm_num)
+      simpa using H.continuousWithinAt (s := Ioi 0)
