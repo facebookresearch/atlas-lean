@@ -46,7 +46,7 @@ private lemma residue_unit {p : ℕ} [Fact p.Prime] (a : ℤ_[p]) :
 matrix over $\mathbb Z_p$, including a singular one, admits an integral change of basis
 of unit determinant that puts it in diagonal form.
 
-Source: P. Garrett, [*A Hodge-podge of Exercises*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exer.pdf), 1995, exercises 32–33, p. 4. The integral binary change of basis is derived here. -/
+Source: posed as an exercise in P. Garrett, [*A Hodge-podge of Exercises*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exer.pdf), 1995, exercises 32–33, p. 4. The integral binary change of basis is derived here. -/
 public theorem binary_integral_diagonalization {p : ℕ} [hp : Fact p.Prime] (hp₂ : p ≠ 2)
     (a b c : ℤ_[p]) : ∃ M : Matrix (Fin 2) (Fin 2) ℤ_[p],
       IsUnit M.det ∧ (Mᵀ * !![a,b;b,c] * M).IsDiag := by
@@ -76,7 +76,7 @@ public theorem binary_integral_diagonalization {p : ℕ} [hp : Fact p.Prime] (hp
 /-- **The dyadic hyperbolic plane cannot be integrally diagonalized.** No invertible
 integral change of basis over $\mathbb Z_2$ makes its two basis vectors orthogonal.
 
-Source: P. Garrett, [*A Hodge-podge of Exercises*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exer.pdf), 1995, exercises 32–33, p. 4. This explicit obstruction is derived here by reducing the determinant modulo $2$. -/
+Source: posed as an exercise in P. Garrett, [*A Hodge-podge of Exercises*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exer.pdf), 1995, exercises 32–33, p. 4. This explicit obstruction is derived here by reducing the determinant modulo $2$. -/
 public theorem dyadic_hyperbolic_not_diagonalizable :
     ¬∃ M : Matrix (Fin 2) (Fin 2) ℤ_[2],
       IsUnit M.det ∧ (Mᵀ * !![0,1;1,0] * M).IsDiag := by
