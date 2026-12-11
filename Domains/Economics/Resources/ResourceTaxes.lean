@@ -184,8 +184,9 @@ theorem discountedCashFlow_eq (R S : ℝ → ℝ) (u : ℝ) :
 noncomputable def presentValue (R S : ℝ → ℝ) : ℝ := ∫ u in Ioi 0, M.discountedCashFlow R S u
 
 /-- **Optimal extraction plan of the resource owner.** In the resource owner's model under cash
-flow and sales taxes, the owner faces the consumer price path $P$, the unit extraction cost $g(S)$
-at the stock $S$, the interest rate $i$, the expropriation hazard $\pi$, a cash flow tax factor
+flow and sales taxes, the owner of a stock of carbon in situ with initial value $S_0$ faces the
+consumer price path $P$, the unit extraction cost $g(S)$ at the stock $S$, the interest rate $i$,
+the expropriation hazard $\pi$, a cash flow tax factor
 $\theta^*(t) = \theta^*(0)\, e^{\hat\theta^* t}$ and the sales tax factor $\theta$. An extraction
 plan $(R, S)$, of an extraction path $R$ and a stock path $S$, is *optimal*, solving the owner's
 problem, if it maximizes the present value of the taxed cash flow,
