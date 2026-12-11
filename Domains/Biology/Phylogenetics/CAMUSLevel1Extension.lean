@@ -208,11 +208,25 @@ rows. At each vertex choose the heaviest of the empty assignment and the combina
 earlier subtree optima; an absent vertex returns the empty assignment.
 Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245,
 §2.2, equations (2)–(5). -/
-def bestTable (f : Arc → Nat) (next : Path → List Row) : List Path → Path → Plan
-  | [], _ => []
-  | v :: vs, x =>
-    let previous := bestTable f next vs
-    if x = v then pick f ((next v).map (combine previous)) else previous x
+def bestTable (f : Arc → Nat) (next : Path → List Row) (vs : List Path) (x : Path) : Plan :=
+  ((fill vs).lookup x).getD []
+where
+  /-- Store the arc assignment at a vertex once so later transitions can look it up.
+  Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, §2.2. -/
+  fill : List Path → List (Path × Plan)
+    | [] => []
+    | v :: rest =>
+      let previous := fill rest
+      let get := fun i => (previous.lookup i).getD []
+      (v, pick f ((next v).map (combine get))) :: previous
+
+private theorem bestTable_cons (f : Arc → Nat) (next : Path → List Row) (v x : Path)
+    (vs : List Path) : bestTable f next (v :: vs) x =
+      if x = v then pick f ((next v).map (combine (bestTable f next vs)))
+      else bestTable f next vs x := by
+  by_cases h : x = v
+  · subst x; simp [bestTable, bestTable.fill]
+  · simp [bestTable, bestTable.fill, h, Ne.symm h]
 
 /-- Enumerate, in reverse postorder, the empty assignment and every combination admitted by
 the supplied transition rows; an absent vertex has only the empty assignment.
@@ -282,9 +296,9 @@ private theorem combine_good (f : Arc → Nat) (best : Path → Plan) (all : Pat
 private theorem table_good (f : Arc → Nat) (next : Path → List Row) (vs : List Path) (x : Path) :
     Good f (bestTable f next vs x) (allTable next vs x) := by
   induction vs generalizing x with
-  | nil => simp [bestTable, allTable, Good]
+  | nil => simp [bestTable, bestTable.fill, allTable, Good]
   | cons v vs ih =>
-    simp only [bestTable, allTable]
+    simp only [bestTable_cons, allTable]
     split
     · obtain ⟨hm, hu⟩ := pick_good f ((next v).map (combine (bestTable f next vs)))
       refine ⟨?_, ?_⟩
@@ -353,6 +367,19 @@ Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition
 def displayedScore {α : Type*} [DecidableEq α] (t : FreeMagma α) (qs : List (α × α × α × α))
     (es : Plan) : Nat :=
   qs.countP fun q => !shows q t && (displayedTrees t es).any (shows q)
+
+/-- For any constraint tree, input quartet list, and ordered arc, scoring the two incoming-edge
+choices of its one-reticulation network is exactly its single-arc score (with multiplicity).
+The identity also holds for the stated totalized operations on missing endpoints.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definitions 1 and 4. -/
+theorem displayedScore_singleton {α : Type*} [DecidableEq α] (t : FreeMagma α)
+    (qs : List (α × α × α × α)) (e : Arc) : displayedScore t qs [e] = arcScore t qs e := by
+  induction qs with
+  | nil => rfl
+  | cons q qs ih =>
+    unfold displayedScore arcScore at ih ⊢
+    simp only [List.countP_cons, ih]
+    cases hs : switchTree t e <;> cases hq : shows q t <;> simp [displayedTrees, hs, hq]
 
 /-- For any constraint tree, input list and arc list, the number of input occurrences satisfied
 by a displayed tree is bounded by the length of the input, regardless of their multiplicities.
