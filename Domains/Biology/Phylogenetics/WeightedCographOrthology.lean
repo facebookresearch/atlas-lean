@@ -81,9 +81,9 @@ noncomputable def minWES {V S : Type*} (species : V → S) (R : SimpleGraph V)
     ∀ x ∈ Z, ∀ y ∈ Z, H.Adj x y → species x ≠ species y), editCost R H w Z
 
 /-- For finite disjoint gene sets `X` and `Y`, the sum of their two induced MinWES optima is at
- most the optimum on their union. This includes empty blocks, zero weights, and infinite weights.
- The input consists of a species map, a simple graph and extended nonnegative unordered-pair
- weights; the inequality does not need any further restrictions on the input.
+ most the optimum on their union. The input consists of a species map, a simple graph and
+ extended nonnegative unordered-pair weights. The extensions to empty blocks and to input graphs
+ with same-species edges are derived here; the weights may also be zero or infinite.
 
 Sources: Dondi, Lafond and El-Mabrouk (2017), Lemma 5, doi:10.1186/s13015-017-0096-x. -/
 theorem minWES_superadditive {V S : Type*} [DecidableEq V] (species : V → S) (R : SimpleGraph V)
@@ -155,11 +155,12 @@ def ConsistentWithSpecies {V S : Type*} [Fintype S] (T : RootedBinTree S)
       (∀ x, lab (gene x) = species x) ∧ IsLCAReconciliation G T lab M ∧
       ∀ u ∈ spec, ∀ a ∈ G.children u, ∀ b ∈ G.children u, a ≠ b → ¬ T.Le (M a) (M b)
 
-/-- For a finite nonempty gene family, a rooted binary species tree, a species assignment to its
- leaves, a relation graph `R` and unordered-pair weights `w`, the MinWEC optimum is the infimum
+/-- Given a finite gene family, a rooted binary species tree, an assignment of genes to its
+ leaves, a relation graph `R` and unordered-pair weights `w`, the MinWEC value is the infimum
  of edit costs to graphs displayed by a species-consistent gene tree. On biological inputs,
- same-species pairs are nonedges of infinite weight. The formula uses all gene pairs once and
- extends to arbitrary extended nonnegative weights; an empty feasible set has infimum infinity.
+ same-species pairs are nonedges of infinite weight. The formula also allows arbitrary extended
+ nonnegative weights. For an empty gene family no rooted binary gene tree has the required leaf
+ set, so the infimum is over no feasible graphs and equals infinity, not zero.
 
 Sources: Dondi, Lafond and El-Mabrouk (2017), “Minimum weighted editing for consistency”,
  doi:10.1186/s13015-017-0096-x. -/
