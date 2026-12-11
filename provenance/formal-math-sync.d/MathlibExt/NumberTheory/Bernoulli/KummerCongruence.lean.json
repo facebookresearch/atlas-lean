@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Bernoulli/KummerCongruence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ac4b43d9dc8a2a581cc3a2ef5f4bf1efd72612c1b6ec263e0de3557daa65d667", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9d6784e6e305c951025f58f21ac1acc7b2db99edc35bbd1daa2d32e003a41dac"}
-  ]
-}

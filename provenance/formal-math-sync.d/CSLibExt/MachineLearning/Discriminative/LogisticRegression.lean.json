@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/MachineLearning/Discriminative/LogisticRegression.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff9e443027e0aacece6469937a8dfcc5fb7f8e805625a2c66eabb3fe3a581f5a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki re-check of the exponential-family and logistic-regression results)", "upstream_sha256": "ddc73836fa14077232c57e3de0e708dc286013364ed9ca3548d472341f12a895"}
-  ]
-}
