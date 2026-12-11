@@ -1,22 +1,26 @@
 # Positive moments of subcritical Gaussian multiplicative chaos
 
-The mass that subcritical Gaussian multiplicative chaos gives an open set has finite moments of every order $q$ with $0 < q < 2d/\gamma^2$.
+For $0<\gamma<\min(2,\sqrt{2d})$, the mass of an open set under mollified Gaussian multiplicative chaos has finite moments of orders $0<q<2d/\gamma^2$.
 
-Let $d \ge 1$, let $D \subset \mathbb{R}^d$ be a bounded domain, and let $h$ be a log-correlated Gaussian field on $D$ whose covariance kernel
-
-$$
-K(x, y) = \log\frac{1}{|x - y|} + g(x, y)
-$$
-
-has $g$ continuous on $\bar D \times \bar D$ and satisfies $\iint K(x, y) f(x) f(y)\, dx\, dy > 0$ for every nonzero smooth function $f$ with compact support in $D$. Let $0 < \gamma < 2$ with $\gamma < \sqrt{2d}$, and let $M_\gamma$ be the Gaussian multiplicative chaos of $h$ with respect to Lebesgue measure given by Kahane's theorem. Then for every open set $S \subseteq D$ and every $q$ with
+Let $d$ be a positive integer, let $D \subset \mathbb R^d$ be a bounded domain, and let $h$ be a centered log-correlated Gaussian field on $D$ with covariance kernel
 
 $$
-0 < q < \frac{2d}{\gamma^2},
+K(x,y)=\log\frac{1}{|x-y|}+g(x,y).
 $$
 
-the expected value $\mathbb{E}[M_\gamma(S)^q]$ is finite.
+Assume that $g$ is continuous on $\overline D\times\overline D$ and that $\iint_{D\times D}K(x,y)f(x)f(y)\,dx\,dy>0$ for every nonzero smooth real test function $f$ of compact support in $D$.
 
-The source states this theorem for $\gamma \in (0, 2)$. For $d \ge 3$ that is only part of the range $0 \le \gamma < \sqrt{2d}$ in which Kahane's theorem defines $M_\gamma$.
+Extend $h$ by zero outside $D$. Let $\theta$ be a Borel probability measure supported on the closed unit ball whose logarithmic potential $x\mapsto\int \log(1/|x-y|)\,\theta(dy)$ is continuous on the closed ball of radius $5$ centered at $0$. For $\varepsilon>0$, let $h_\varepsilon(x)$ be the field tested against the image of $\theta$ under $y\mapsto x+\varepsilon y$. Let $0<\gamma<2$ with $\gamma<\sqrt{2d}$. Write $M_\gamma$ for the Lebesgue-reference chaos, defined for each Borel $S\subseteq D$ by the limit in probability
+
+$$
+M_\gamma(S)=\lim_{\varepsilon\downarrow0}\int_S\exp\left(\gamma h_\varepsilon(x)-\frac{\gamma^2}{2}\mathbb E[h_\varepsilon(x)^2]\right)\,dx.
+$$
+
+Then for every open $S\subseteq D$, including $S=D$ and $S=\varnothing$, and every $0<q<2d/\gamma^2$,
+
+$$
+\mathbb E[M_\gamma(S)^q]<\infty.
+$$
 
 ## Depends on
 
@@ -28,16 +32,18 @@ The source states this theorem for $\gamma \in (0, 2)$. For $d \ge 3$ that is on
 
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](kahane-gaussian-multiplicative-chaos-existence.md)
 - [Kahane's convexity inequality for Gaussian multiplicative chaos](kahane-convexity-inequality.md)
+- [Uniform integrability](../../martingales/uniform-integrability/uniform-integrability.md)
+- [Fatou's lemma](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
+- [Convergence in probability via subsequential almost-sure convergence](../../convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md)
 
 ## Expansion
 
-Link the exactly scale-invariant log-correlated field of Berestycki and Powell (Theorem 3.23: for fixed $R > 0$ and every $\lambda < 1$, the field $(X_{\lambda\varepsilon, R}(\lambda x))_{x \in B(0, R/2)}$ has the law of $(\Omega_\lambda + X_{\varepsilon, R}(x))_{x \in B(0, R/2)}$, where $\Omega_\lambda$ is an independent centred Gaussian variable of variance $\log(1/\lambda)$), and the scaling estimate for the moments of the regularized chaos of small balls that Kahane's convexity inequality derives from it, displays (3.53)–(3.55) in the proof of Theorem 3.27. The proof of Theorem 3.30 uses that estimate in Lemma 3.31, beside Lemmas 3.32 and 3.33.
+Link the exactly scale-invariant centered Gaussian cutoffs (Theorem 3.23, (3.44) for $0<\lambda<1$ and covariance estimate (3.45)), the covariance estimate for the original mollified field (Lemma 3.6, (3.13)), and the comparison and small-ball moment scaling estimates (3.52)–(3.55). Link the diagonal and separated-cube moment bounds in Lemmas 3.31–3.33.
 
 ## Remarks
 
-The source's claims beyond the statement above. Rhodes and Vargas work with Kahane's chaos $M_\gamma$ of a kernel of σ-positive type $K(x, y) = \ln_+\frac{T}{|x - y|} + g(x, y)$, with $T > 0$ and $g$ bounded and continuous, acting on Lebesgue measure on a domain $D \subset \mathbb{R}^d$ (Section 2.1, (2.5)). Their Theorem 2.11 reads: "Positive Moments. [Kahane, 1985]. If the measure $M_\gamma$ is non degenerate, that is $\gamma^2 < 2d$, the measure $M_\gamma$ admits finite positive moments of order $p$ for all $p \in \left]0, \frac{2d}{\gamma^2}\right[$. More precisely, for all compact set $A \subset D$ and $p \in \left]0, \frac{2d}{\gamma^2}\right[$, we have $E[M_\gamma(A)^p] < +\infty$." This is quoted from the arXiv version of the survey, arXiv:1305.6221v1.
+[Positive moments on compact sets in the martingale construction](martingale-chaos/gmc-compact-positive-moments.md) and [negative moments on balls in that construction](martingale-chaos/gmc-ball-negative-moments.md) are separate statements.
 
 ## Sources
 
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492); numbering and pages as in arXiv:2404.16642v2: Chapter 3, Section 3.2 (the field and its regularization, pp. 77–80), Section 3.3, Theorem 3.2 (the chaos, p. 81), and Section 3.9, Theorem 3.30 (p. 104, proof pp. 105–108).
-- R. Rhodes and V. Vargas, *Gaussian multiplicative chaos and applications: a review*, Probab. Surv. 11 (2014), 315–392, [Project Euclid](https://doi.org/10.1214/13-PS218); read in its arXiv version, [arXiv:1305.6221v1](https://arxiv.org/abs/1305.6221v1), Section 2.1, (2.5) and Theorem 2.11.
+- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press, [Chapter 3](https://doi.org/10.1017/9781009405492.005); locators in the [authors’ February 2025 version](https://arxiv.org/abs/2404.16642v2): Section 3.2, (3.1)–(3.4) and (3.8)–(3.9), pp. 77–80, and Theorem 3.2, p. 81, for the setup and construction; Lemma 3.6, (3.13), p. 83, Theorem 3.23, p. 100, (3.52)–(3.55), pp. 103–104, and Theorem 3.30 and Lemmas 3.31–3.33, pp. 104–108.
