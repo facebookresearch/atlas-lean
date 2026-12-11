@@ -256,4 +256,25 @@ public theorem volume_convexHull_fin_succ_eq_zero_iff {n : ℕ} (hn : 0 < n)
   exact ⟨fun h => not_not_intro (abs_eq_zero.mp (le_antisymm h (abs_nonneg _))),
     fun h => by simp [not_not.mp h]⟩
 
+/-- **Volume of a simplex as a determinant.** Let $n \ge 1$ and let
+$p_0, p_1, \dots, p_n \in \mathbb{R}^n$ be any $n + 1$ points. Then the Lebesgue measure of their
+convex hull is
+$\operatorname{vol}(\operatorname{conv}\{p_0, \dots, p_n\}) =
+\frac{1}{n!} \lvert \det [p_1 - p_0, \dots, p_n - p_0] \rvert$, where the matrix has the column
+vectors $p_i - p_0$. Both sides vanish exactly when the points are affinely dependent, so the
+formula needs no nondegeneracy hypothesis.
+
+This combines `volume_convexHull_fin_succ_eq_det` and `volume_convexHull_fin_succ_eq_zero_iff`. -/
+public theorem volume_convexHull_fin_succ_eq_det_and_eq_zero_iff {n : ℕ} (hn : 0 < n)
+    (p : Fin (n + 1) → (Fin n → ℝ)) :
+    volume (convexHull ℝ (Set.range p)) =
+        ENNReal.ofReal |(Matrix.of fun i j : Fin n => p j.succ i - p 0 i).det| /
+          (n.factorial : ℝ≥0∞) ∧
+      (volume (convexHull ℝ (Set.range p)) = 0 ↔ ¬ AffineIndependent ℝ p) ∧
+      (ENNReal.ofReal |(Matrix.of fun i j : Fin n => p j.succ i - p 0 i).det| /
+          (n.factorial : ℝ≥0∞) = 0 ↔ ¬ AffineIndependent ℝ p) := by
+  refine ⟨volume_convexHull_fin_succ_eq_det hn p, volume_convexHull_fin_succ_eq_zero_iff hn p, ?_⟩
+  rw [← volume_convexHull_fin_succ_eq_det hn p]
+  exact volume_convexHull_fin_succ_eq_zero_iff hn p
+
 end MeasureTheory
