@@ -7,9 +7,13 @@ At a point $p$ of the smooth boundary of an open set $U\subseteq\mathbb C^n$, an
 - [Levi form on the complex tangent of an oriented boundary](oriented-boundary-levi-form.md)
 - [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md)
 
+## Proof depends on
+
+- [Leibniz rule for Wirtinger derivatives](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): apply the product rule to the local multiple of the defining function when restricting its mixed Hessian to the common complex tangent.
+
 ## Expansion
 
-Attach the defining-function comparison on the common complex tangent for the same interior side, left to Exercise 2.3.8, p. 68.
+Attach the smooth positive-factor comparison for two defining functions of the same side (§2.2, Exercise 2.2.2(a), p. 56, and the hint to Exercise 2.2.4, p. 59) used on the common complex tangent in Proposition 2.3.6 and Exercise 2.3.8, p. 68.
 
 ## Sources
 
