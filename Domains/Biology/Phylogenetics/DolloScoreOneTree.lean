@@ -31,7 +31,7 @@ uniqueness, not just equality of the optimal scores.
 ## References
 
 * R. Bouckaert, M. Fischer and K. Wicke, *Combinatorial perspectives on Dollo-k characters in
-  phylogenetics*, [arXiv:2011.13479v2](https://arxiv.org/abs/2011.13479v2), §§2–3.
+  phylogenetics*, [arXiv:2011.13479v2](https://arxiv.org/abs/2011.13479v2), §§2–3 and §4.1.
 -/
 
 @[expose] public section
@@ -208,7 +208,8 @@ private theorem paint_included (f : α → Bool) (t : PlaneTree α) (b p : Bool)
 /-- For any binary character on a rooted binary tree, the 1-tree is an extension with at most
 one gain from an ancestral state zero, and is contained in every such extension.
 
-Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 10 and the one lemma. -/
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 10 and Lemma 4 for optimal
+labelings. Containment for every extension with at most one gain is derived here. -/
 theorem oneTree_least (f : α → Bool) (t : PlaneTree α) :
     transitions f true t false (oneTree f t) ≤ 1 ∧
       ∀ x : Extension t, transitions f true t false x ≤ 1 → Included t (oneTree f t) x := by
@@ -459,8 +460,8 @@ private theorem zeroRoots_eq_losses (f : α → Bool) (t : PlaneTree α) (p : Bo
       cases p <;> simp [ha, hb, joinState]
 
 /-- For every binary character on a rooted binary tree, its minimum number of losses is the
-number of maximal zero clades strictly below the common ancestor of the positive leaves; the
-count is zero if there are no positive leaves.
+number of maximal zero clades strictly below the most recent common ancestor of the positive
+leaves; the count is zero if there are no positive leaves.
 
 Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Corollary 2. -/
 theorem score_eq_maximalZeroRoots (f : α → Bool) (t : PlaneTree α) :
