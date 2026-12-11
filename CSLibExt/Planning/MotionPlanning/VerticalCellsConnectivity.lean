@@ -252,36 +252,39 @@ theorem TrapDecomp.disjoint_carrier_reachUnion_of_not_reachable {F : Set plane}
   subst heq
   exact hnot hreach
 
+/-- If `F` is open, the union of the carriers of the cells satisfying `P` is open,
+provided `P` is closed under incidence adjacency: trap points use the open
+carrier, wall points use the wall neighborhood, whose incident trapezoids also
+satisfy `P`. -/
+private theorem TrapDecomp.isOpen_setOf_exists_carrier {F : Set plane} (D : TrapDecomp F)
+    (hF : IsOpen F) (P : D.Cell → Prop)
+    (hP : ∀ c c', D.incidenceGraph.Adj c c' → P c → P c') :
+    IsOpen {p | ∃ c, P c ∧ p ∈ D.carrier c} := by
+  rw [isOpen_iff_mem_nhds]
+  intro p hp
+  obtain ⟨c, hc, hmem⟩ := hp
+  cases c with
+  | inl i =>
+    have hmem' : (D.trap i).carrier ∈ 𝓝 p := (D.trap i).isOpen_carrier.mem_nhds hmem
+    exact Filter.mem_of_superset hmem' fun q hq => ⟨.inl i, hc, hq⟩
+  | inr j =>
+    obtain ⟨U, hUmem, hUsub⟩ := D.wall_neighborhood hF j p hmem
+    refine Filter.mem_of_superset hUmem fun q hq => ?_
+    have hq' := hUsub hq
+    simp only [Set.mem_union, Set.mem_iUnion] at hq'
+    cases hq' with
+    | inl hwall => exact ⟨.inr j, hc, hwall⟩
+    | inr hex =>
+      obtain ⟨i, hadj, hqi⟩ := hex
+      exact ⟨.inl i, hP (.inr j) (.inl i) (D.adj_inr_inl_of_has i j hadj) hc, hqi⟩
+
 /-- The reachability union is open: trap points use the open carrier, wall points
 use the wall neighborhood, whose incident trapezoids are also reachable.
 LaValle, Planning Algorithms, Sec. 6.2.2. -/
 theorem TrapDecomp.isOpen_reachUnion {F : Set plane} (D : TrapDecomp F)
-    (hF : IsOpen F) (cI : D.Cell) : IsOpen (D.reachUnion cI) := by
-  rw [isOpen_iff_mem_nhds]
-  intro p hp
-  obtain ⟨c, hreach, hmem⟩ := hp
-  cases c with
-  | inl i =>
-    have ho : IsOpen (D.trap i).carrier := (D.trap i).isOpen_carrier
-    have hmem' : (D.trap i).carrier ∈ 𝓝 p := ho.mem_nhds hmem
-    have hsub : (D.trap i).carrier ⊆ D.reachUnion cI :=
-      D.carrier_subset_reachUnion cI (.inl i) hreach
-    exact Filter.mem_of_superset hmem' hsub
-  | inr j =>
-    obtain ⟨U, hUmem, hUsub⟩ := D.wall_neighborhood hF j p hmem
-    have hsub : U ⊆ D.reachUnion cI := by
-      intro q hq
-      have hq' := hUsub hq
-      simp only [Set.mem_union, Set.mem_iUnion] at hq'
-      cases hq' with
-      | inl hwall =>
-        exact D.mem_reachUnion cI (.inr j) hreach hwall
-      | inr hex =>
-        obtain ⟨i, hadj, hqi⟩ := hex
-        have hreach_i : D.incidenceGraph.Reachable cI (.inl i) :=
-          D.reachable_inl_of_inr cI i j hreach hadj
-        exact D.mem_reachUnion cI (.inl i) hreach_i hqi
-    exact Filter.mem_of_superset hUmem hsub
+    (hF : IsOpen F) (cI : D.Cell) : IsOpen (D.reachUnion cI) :=
+  D.isOpen_setOf_exists_carrier hF (D.incidenceGraph.Reachable cI)
+    fun _ _ hadj hreach => hreach.trans hadj.reachable
 
 /-- Points of `F` outside the union have a neighborhood whose trace on `F` stays
 outside: trap points use the open carrier, wall points use the wall neighborhood,
@@ -295,36 +298,15 @@ theorem TrapDecomp.exists_nhds_inter_subset_diff {F : Set plane} (D : TrapDecomp
   have hnot : ¬ D.incidenceGraph.Reachable cI c' := by
     intro hreach
     exact hpnS (D.mem_reachUnion cI c' hreach hpc')
-  cases c' with
-  | inl i =>
-    have ho : IsOpen (D.trap i).carrier := (D.trap i).isOpen_carrier
-    have hmem : (D.trap i).carrier ∈ 𝓝 p := ho.mem_nhds hpc'
-    refine ⟨(D.trap i).carrier, hmem, ?_⟩
-    intro q hq
-    obtain ⟨hqcar, hqF⟩ := hq
-    refine ⟨hqF, ?_⟩
-    intro hqS
-    have hdisj := D.disjoint_carrier_reachUnion_of_not_reachable cI (.inl i) hnot
-    exact (Set.disjoint_left.mp hdisj hqcar hqS).elim
-  | inr j =>
-    obtain ⟨U, hUmem, hUsub⟩ := D.wall_neighborhood hF j p hpc'
-    refine ⟨U, hUmem, ?_⟩
-    intro q hq
-    obtain ⟨hqU, hqF⟩ := hq
-    refine ⟨hqF, ?_⟩
-    intro hqS
-    have hq' := hUsub hqU
-    simp only [Set.mem_union, Set.mem_iUnion] at hq'
-    cases hq' with
-    | inl hwall =>
-      have hdisj := D.disjoint_carrier_reachUnion_of_not_reachable cI (.inr j) hnot
-      exact (Set.disjoint_left.mp hdisj hwall hqS).elim
-    | inr hex =>
-      obtain ⟨i, hadj, hqi⟩ := hex
-      have hnot_i : ¬ D.incidenceGraph.Reachable cI (.inl i) :=
-        D.not_reachable_inl_of_not_reachable_inr cI i j hadj hnot
-      have hdisj := D.disjoint_carrier_reachUnion_of_not_reachable cI (.inl i) hnot_i
-      exact (Set.disjoint_left.mp hdisj hqi hqS).elim
+  let U : Set plane := {q | ∃ c, ¬ D.incidenceGraph.Reachable cI c ∧ q ∈ D.carrier c}
+  have hopen : IsOpen U :=
+    D.isOpen_setOf_exists_carrier hF (fun c => ¬ D.incidenceGraph.Reachable cI c)
+      fun _ _ hadj hnot_c hreach => hnot_c (hreach.trans hadj.symm.reachable)
+  refine ⟨U, hopen.mem_nhds ⟨c', hnot, hpc'⟩, ?_⟩
+  intro q hq
+  obtain ⟨⟨c, hnot_c, hqc⟩, hqF⟩ := hq
+  exact ⟨hqF, Set.disjoint_left.mp
+    (D.disjoint_carrier_reachUnion_of_not_reachable cI c hnot_c) hqc⟩
 
 /-- Path-to-graph direction: points joined in `F` lie in reachable cells. The
 union of carriers of reachable cells is relatively clopen in `F`, so a path in
