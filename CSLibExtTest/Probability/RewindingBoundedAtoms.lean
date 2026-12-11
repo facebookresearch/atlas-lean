@@ -15,7 +15,7 @@ import CSLibExt.Crypto.Framework.Averaging
 # Tests of PMF rewinding bounds
 
 The examples instantiate
-`CSLibExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind` with a fair
+`WantedExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind` with a fair
 Boolean state, state-dependent challenge masses `2/3` and `1/3`, and independent answers
 whose success probabilities are `3/4` and `4/5`. They compute both game probabilities
 and exercise both conclusions, including the uniform-challenge specialization.
@@ -95,7 +95,7 @@ example : (23 / 30 : ℝ) ^ 2 - (2 / 3) * (23 / 30) ≤ 4 / 15 ∧
     intro s t
     rw [challenges_mass]
     split_ifs <;> norm_num
-  have h := CSLibExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind
+  have h := WantedExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind
     fairCoin challenges answers (fun _ _ a => a) (2 / 3) hκ
   change winProb (oneGame challenges answers) ^ 2 -
       (2 / 3) * winProb (oneGame challenges answers) ≤
@@ -115,7 +115,7 @@ example : (31 / 40 : ℝ) ^ 2 - (31 / 40) / 2 ≤ 3 / 10 ∧
   have hκ : ∀ _ : Bool, ∀ t : Bool, (fairCoin t).toReal ≤ (1 / 2 : ℝ) := by
     intro s t
     norm_num [fairCoin, uniformOfFintype_apply]
-  have h := CSLibExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind
+  have h := WantedExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind
     fairCoin (fun _ => fairCoin) answers (fun _ _ a => a) (1 / 2) hκ
   change winProb (oneGame (fun _ => fairCoin) answers) ^ 2 -
       (1 / 2) * winProb (oneGame (fun _ => fairCoin) answers) ≤
