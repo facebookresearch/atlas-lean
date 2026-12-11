@@ -13,8 +13,8 @@ For $1<p<\infty$ and any $E\subseteq\mathbb R^n$, the inhomogeneous capacity $\o
 
 ## Expansion
 
-Attach the weak-gradient truncation rule in §2.2, Remarks 2.4, used to bound the energy of the clipped function in Remark 4.2 (p. 93).
+Attach the weak-gradient rule for truncation by constants in §2.2, Remarks 2.4(4), p. 31, used in Remark 4.2, p. 93; the clipped function and its weak gradient are globally $L^p$ because their magnitudes are bounded by those of the original function and gradient.
 
 ## Sources
 
-- Juha Kinnunen, [*Sobolev Spaces*, §4.1, “Sobolev capacity”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=96), Department of Mathematics, Aalto University, 2026, Remark 4.2 and its proof, printed p. 93; §2.2, Remarks 2.4, for truncation.
+- Juha Kinnunen, [*Sobolev Spaces*, §4.1, “Sobolev capacity”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=96), Department of Mathematics, Aalto University, 2026, Remark 4.2 and its proof, printed p. 93; §2.2, Remarks 2.4(4), p. 31, for truncation by constants.
