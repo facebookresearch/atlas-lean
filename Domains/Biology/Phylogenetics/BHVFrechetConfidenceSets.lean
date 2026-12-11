@@ -24,16 +24,19 @@ very anisotropic; the adjustment for the estimated base changes its second margi
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix Real Set Filter Topology
-open scoped Matrix
+open scoped Matrix NNReal
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted
 
 namespace BHVFrechetConfidence
 
-private abbrev Clade := Finset (Fin 5)
-private abbrev Plane := EuclideanSpace ℝ (Fin 2)
+local notation "Clade" => Finset (Fin 5)
+local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-private def edge (opposite : Bool) : Fin 2 → Clade :=
+/-- The two internal splits of the original (false) or opposite (true) orthant.
+Inputs: the Boolean selects the orthant and the binary index selects its first or second split.
+Sources: Billera, Holmes and Vogtmann (2001), §3.2; the labels are chosen here. -/
+def edge (opposite : Bool) : Fin 2 → Clade :=
   if opposite then ![{1, 3}, {2, 4}] else ![{1, 2}, {3, 4}]
 
 private theorem edge_ne (s : Bool) : edge s 0 ≠ edge s 1 := by cases s <;> decide
@@ -47,7 +50,10 @@ private theorem compat_edge (s : Bool) (i j : Fin 2) : Compatible (edge s i) (ed
 private theorem incompat_edge (i j : Fin 2) : ¬ Compatible (edge false i) (edge true j) := by
   fin_cases i <;> fin_cases j <;> unfold Compatible <;> decide
 
-private def onOrthant (s : Bool) (x y : ℝ≥0) : TreeSpace 4 := by
+/-- A tree with two specified nonnegative edge lengths, zero on all other splits.
+Inputs: the Boolean selects the orthant; the two nonnegative reals are its internal lengths.
+Sources: Billera, Holmes and Vogtmann (2001), §3.2. -/
+noncomputable def onOrthant (s : Bool) (x y : ℝ≥0) : TreeSpace 4 := by
   let f : Clade → ℝ := fun C => if C = edge s 0 then x.val else if C = edge s 1 then y.val else 0
   have supp (C : Clade) (h : 0 < f C) : ∃ i, C = edge s i := by
     by_cases h₀ : C = edge s 0
@@ -65,7 +71,7 @@ private def onOrthant (s : Bool) (x y : ℝ≥0) : TreeSpace 4 := by
 
 /-- The five-leaf base tree has length one on splits `12` and `34`, and zero elsewhere.
 Sources: example derived here in Billera, Holmes and Vogtmann (2001), §3.2, split coordinates. -/
-def baseTree : TreeSpace 4 := onOrthant false 1 1
+noncomputable def baseTree : TreeSpace 4 := onOrthant false 1 1
 
 /-- Three trees: lengths `(1000/499,1999/499)` and `(1000,1)` on cherries `12,34`, and
 `(2,2)` on cherries `13,24`.
@@ -100,8 +106,11 @@ theorem baseTree_in_open_maximal_orthant :
   · unfold IsThick Compatible
     decide
 
-private def plane (x y : ℝ) : Plane := WithLp.toLp 2 ![x, y]
-private def coords (s : Bool) (T : TreeSpace 4) : Plane := WithLp.toLp 2 (fun i => T.val (edge s i))
+local notation "plane" => (fun x y : ℝ => (WithLp.toLp 2 ![x, y] : Plane))
+/-- The coordinates of a tree on the selected two splits, without changing the tree.
+Inputs: the Boolean selects the orthant and `T` is an arbitrary five-leaf tree.
+Sources: Billera, Holmes and Vogtmann (2001), §3.2, orthant coordinates. -/
+noncomputable def coords (s : Bool) (T : TreeSpace 4) : Plane := WithLp.toLp 2 (fun i => T.val (edge s i))
 
 /-- Modified log coordinates for the three atoms seen from a positive base `x` in orthant
 `12,34`: keep a same-orthant atom's coordinates; for the other atom use `−‖t‖ x/‖x‖`.
@@ -122,13 +131,13 @@ private lemma norm_diag (c : ℝ) (hc : 0 ≤ c) : ‖plane c c‖ = c * √2 :=
 private lemma projected_base (k : Fin 3) : projected (plane 1 1) k =
     ![plane (1000 / 499) (1999 / 499), plane 1000 1, plane (-2) (-2)] k := by
   fin_cases k
-  · ext i; fin_cases i <;> norm_num [plane, projected, coords, tree, onOrthant, edge]
-  · ext i; fin_cases i <;> norm_num [plane, projected, coords, tree, onOrthant, edge]
+  · ext i; fin_cases i <;> norm_num [projected, coords, tree, onOrthant, edge]
+  · ext i; fin_cases i <;> norm_num [projected, coords, tree, onOrthant, edge]
   · have he : coords true (tree 2) = plane 2 2 := by
-      ext i; fin_cases i <;> norm_num [plane, coords, tree, onOrthant, edge]
+      ext i; fin_cases i <;> norm_num [coords, tree, onOrthant, edge]
     simp [projected, he, norm_diag (1 : ℝ) (by norm_num), norm_diag (2 : ℝ) (by norm_num),
       show (√(2 : ℝ)) ≠ 0 by positivity]
-    <;> ext i <;> fin_cases i <;> norm_num [plane]
+    <;> ext i <;> fin_cases i <;> norm_num [WithLp.toLp]
 
 /-- The population average of the three modified log images at `(1,1)` equals the base.
 Inputs: `j` selects either coordinate.
@@ -149,7 +158,7 @@ Sources: direct evaluation of the finite sum in Barden, Le and Owen, arXiv:1409.
 theorem logCov_eq : logCov = !![500499 / 499, 2997 / 499; 2997 / 499, 8991 / 998] := by
   ext i j
   simp only [logCov, projected_base]
-  fin_cases i <;> fin_cases j <;> norm_num [mass, plane, Fin.sum_univ_succ]
+  fin_cases i <;> fin_cases j <;> norm_num [mass, Fin.sum_univ_succ]
 
 /-- The log-map covariance is nonsingular, with determinant `8982009/998`.
 Sources: direct calculation for the three atoms from Barden, Le and Owen, arXiv:1409.7602,
@@ -168,7 +177,7 @@ private lemma logCov_psd : logCov.PosSemidef := by
 /-- The adjustment acts as the identity along `(1,1)` and as multiplication by `1/2`
 perpendicular to it: `A=(I+uuᵀ)/2` for `u=(1,1)/√2`.
 Sources: Barden, Le and Owen, arXiv:1409.7602, Lemma 4 and Theorem 2, (13), specialized here. -/
-def adjustment : Matrix (Fin 2) (Fin 2) ℝ := !![3/4, 1/4; 1/4, 3/4]
+noncomputable def adjustment : Matrix (Fin 2) (Fin 2) ℝ := !![3/4, 1/4; 1/4, 3/4]
 
 /-- The transformed covariance is the congruence `Aᵀ V A`.
 Sources: Barden, Le and Owen, arXiv:1409.7602, Theorem 2, (13). -/
@@ -273,7 +282,7 @@ private lemma segment_chart (s : Bool) (x y a b : ℝ≥0) :
     have h₀ : C ≠ edge s 0 := fun h => hC (by simp [S, h])
     have h₁ : C ≠ edge s 1 := fun h => hC (by simp [S, h])
     simp [onOrthant_eval, h₀, h₁])]
-  simp [S, he, Ne.symm he, onOrthant_eval, Fin.sum_univ_two, plane, Real.norm_eq_abs, sq_abs]
+  simp [S, he, Ne.symm he, onOrthant_eval, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
 
 private lemma star_eq (s : Bool) : starTree = onOrthant s 0 0 := by
   apply Subtype.ext; funext C; simp [onOrthant_eval, starTree]
@@ -311,14 +320,14 @@ private lemma proj_le (s : Bool) (T U : TreeSpace 4) :
     (f := fun C : Clade => (T.val C - U.val C)^2) (Finset.subset_univ _) (fun _ _ _ => sq_nonneg _)
   simpa [S, edge_ne, Fin.sum_univ_two, coords, Real.norm_eq_abs, sq_abs] using h
 
-private def fold (u : Plane) (T : TreeSpace 4) : Plane :=
+private noncomputable def fold (u : Plane) (T : TreeSpace 4) : Plane :=
   coords false T - ‖coords true T‖ • u
 
 private lemma fold_chart (u : Plane) (s : Bool) (x y : ℝ≥0) :
     fold u (onOrthant s x y) = if s then -(‖plane x y‖ • u) else plane x y := by
   have hcoords (b : Bool) : coords b (onOrthant s x y) = if b = s then plane x y else 0 := by
     ext i; cases b <;> cases s <;> fin_cases i <;>
-      norm_num [coords, plane, onOrthant_eval, edge, Finset.ext_iff]
+      norm_num [coords, onOrthant_eval, edge, Finset.ext_iff]
   cases s <;> simp [fold, hcoords]
 
 private lemma fold_segment (u : Plane) (hu : ‖u‖ = 1) {T U : TreeSpace 4}
@@ -389,7 +398,7 @@ private lemma chart_dist_exact (x y a b : ℝ≥0) (hx : plane x y ≠ 0) (s : B
 
 private lemma fold_atom (x : Plane) (k : Fin 3) :
     fold (direction x) (tree k) = projected x k := by
-  fin_cases k <;> simp [tree, fold_chart, projected, coords, plane, onOrthant_eval, edge,
+  fin_cases k <;> simp [tree, fold_chart, projected, coords, onOrthant_eval, edge,
     direction, div_eq_mul_inv, smul_smul, neg_smul]
 
 private lemma atom_dist (x y : ℝ≥0) (hx : plane x y ≠ 0) (k : Fin 3) :
@@ -411,7 +420,7 @@ Inputs: `T` is any five-leaf tree.
 Sources: the minimization criterion is Willis, arXiv:1607.08288v2, §3, Theorem 1;
 the metric comparison for this example is derived directly from segmented paths. -/
 theorem baseTree_is_frechet_mean (T : TreeSpace 4) : frechet baseTree ≤ frechet T := by
-  have hx : plane 1 1 ≠ 0 := by intro h; have h' := congrArg (fun p : Plane => p 0) h; norm_num [plane] at h'
+  have hx : plane 1 1 ≠ 0 := by intro h; have h' := congrArg (fun p : Plane => p 0) h; norm_num [WithLp.toLp] at h'
   let t := fold (direction (plane 1 1)) T
   have hlow (k : Fin 3) : dist t (projected (plane 1 1) k) ≤ bhvDist T (tree k) := by
     rw [← fold_atom]; exact fold_lower _ (norm_direction hx) _ _
@@ -421,7 +430,7 @@ theorem baseTree_is_frechet_mean (T : TreeSpace 4) : frechet baseTree ≤ freche
   apply le_trans _ hupper
   unfold frechet baseTree
   simp_rw [atom_dist 1 1 hx, projected_base, dist_plane_sq]
-  norm_num [mass, plane, Fin.sum_univ_succ]
+  norm_num [mass, Fin.sum_univ_succ]
   nlinarith [sq_nonneg (t 0 - 1), sq_nonneg (t 1 - 1)]
 
 /-- For each support tree its modified log coordinates are continuous as the positive base
@@ -433,7 +442,7 @@ theorem projected_continuousAt (k : Fin 3) : ContinuousAt (fun x => projected x 
   · simp only [projected, h, ↓reduceIte]
     apply ContinuousAt.smul _ continuousAt_id
     exact continuousAt_const.div continuous_norm.continuousAt (by rw [norm_diag 1 (by norm_num)]; positivity)
-  · simpa only [projected, h, ↓reduceIte] using (continuousAt_const (c := coords false (tree k)))
+  · simpa only [projected, h, ↓reduceIte] using (continuousAt_const (y := coords false (tree k)))
 
 /-- The unstructured confidence set for a sample represented in its fitted chart is the inverse
 image of the open sample-covariance Wald ellipsoid, with Hotelling's finite-sample cutoff.
