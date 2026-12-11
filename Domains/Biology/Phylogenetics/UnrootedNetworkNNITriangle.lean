@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.NetworkMoves
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Basic.Finite.Sum
 
@@ -196,14 +196,14 @@ def NNI {X : Type u} (s t : Shape X) : Prop :=
   ∃ (N : UnrootedNetwork X) (H : SimpleGraph N.Vertex) (hc : H.Connected)
     (hl : ∀ x, Nat.card (H.neighborSet (N.leaf x)) = 1)
     (hi : ∀ w, w ∉ Set.range N.leaf → Nat.card (H.neighborSet w) = 3),
-    s = N.shape ∧ t = shape ⟨N.Vertex, N.finite, H, hc, N.leaf, hl, hi⟩ ∧ N.graph.IsNNI H
+    s = N.shape ∧ t = shape ⟨N.Vertex, H, hc, N.leaf, hl, hi⟩ ∧ N.graph.IsNNI H
 
 /-- A single NNI on leaf-labelled network shapes is reversible.
 
 Sources: Huber, Moulton and Wu, arXiv:1601.01788, §1, Figure 1(ii). -/
 theorem NNI.symm {X : Type u} {s t : Shape X} (h : NNI s t) : NNI t s := by
   obtain ⟨N, H, hc, hl, hi, rfl, rfl, h⟩ := h
-  let M : UnrootedNetwork X := ⟨N.Vertex, N.finite, H, hc, N.leaf, hl, hi⟩
+  let M : UnrootedNetwork X := ⟨N.Vertex, H, hc, N.leaf, hl, hi⟩
   exact ⟨M, N.graph, N.connected, N.leaf_degree, N.internal_degree, rfl, rfl, h.symm⟩
 
 private noncomputable def order {X : Type u} (s : Shape X) : ℕ :=
