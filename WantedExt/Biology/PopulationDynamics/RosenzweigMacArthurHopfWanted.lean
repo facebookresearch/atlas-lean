@@ -1,0 +1,58 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Domains.Biology.PopulationDynamics.RosenzweigMacArthurHopf
+public import Mathlib.Dynamics.OmegaLimit
+public import Mathlib.Topology.Connected.Basic
+
+/-! # Periodic orbits below the Rosenzweig–MacArthur threshold -/
+
+@[expose] public section
+
+open Set Filter Bornology
+open MathlibExt.Analysis.ODE
+open Domains.Biology.PopulationDynamics.RosenzweigMacArthur
+
+namespace WantedExt.Biology.PopulationDynamics.RosenzweigMacArthur
+
+/-- For `0<r<1`, `k>0` and `0<H<(1-r)/(1+r)`, each strictly positive initial state other
+than coexistence has a forward solution. For every such forward solution, its ω-limit set
+is the range of a nonconstant, positive periodic solution. The orbit may depend on the state.
+
+Sources: Feng and Li, arXiv:1104.4355v2, Theorem 6.1 and Remark 6.2. -/
+theorem_wanted periodic_omegaLimit {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
+    (hk : 0 < k) (hc : H < hopfThreshold r) (q : Fin 2 → ℝ) (hq : ∀ i, 0 < q i)
+    (hne : q ≠ coexistence H r) :
+    (∃ x, x 0 = q ∧ IsForwardSolution (field H r k) x) ∧
+      ∀ x, x 0 = q → IsForwardSolution (field H r k) x →
+        ∃ c : ℝ → Fin 2 → ℝ, (∀ t, HasDerivAt c (field H r k (c t)) t) ∧
+          (∀ t i, 0 < c t i) ∧ (∃ T > 0, Function.Periodic c T) ∧ (∃ t, c t ≠ c 0) ∧
+          omegaLimit atTop (fun t (_ : Unit) => x t) univ = range c
+
+/-- For `0<r<1`, `k>0` and `0<H<(1-r)/(1+r)`, suppose `c` is a positive, nonconstant
+periodic solution whose orbit is Lyapunov stable and is the ω-limit set of every positive
+nonequilibrium initial state. Then coexistence lies outside the orbit, in a bounded connected
+component of its complement: the orbit encircles coexistence. Stability means that solutions
+starting sufficiently close to the orbit stay arbitrarily close for all future time.
+
+Sources: Feng and Li, arXiv:1104.4355v2, Theorem 6.3; the common-cycle hypothesis is conditional. -/
+theorem_wanted common_cycle_encircles {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
+    (hk : 0 < k) (hc : H < hopfThreshold r) (c : ℝ → Fin 2 → ℝ)
+    (hcSol : ∀ t, HasDerivAt c (field H r k (c t)) t) (hcPos : ∀ t i, 0 < c t i)
+    (hper : ∃ T > 0, Function.Periodic c T) (hnc : ∃ t, c t ≠ c 0)
+    (hstable : ∀ ε > 0, ∃ δ > 0, ∀ x, IsForwardSolution (field H r k) x →
+      (∀ i, 0 < x 0 i) → (∃ s, dist (x 0) (c s) < δ) → ∀ t ≥ 0, ∃ s, dist (x t) (c s) < ε)
+    (hcommon : ∀ q : Fin 2 → ℝ, (∀ i, 0 < q i) → q ≠ coexistence H r →
+      (∃ x, x 0 = q ∧ IsForwardSolution (field H r k) x) ∧ ∀ x, x 0 = q →
+        IsForwardSolution (field H r k) x → omegaLimit atTop (fun t (_ : Unit) => x t) univ = range c) :
+    coexistence H r ∉ range c ∧ IsBounded (connectedComponentIn (range c)ᶜ (coexistence H r))
+
+end WantedExt.Biology.PopulationDynamics.RosenzweigMacArthur
