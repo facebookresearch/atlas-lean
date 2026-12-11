@@ -1,4 +1,4 @@
-# Integral of $x^r (1 - x)^r$ over $(0, 1)$
+# Integral of $x^r (1 - x)^r$ over $[0, 1]$
 
 For every natural number $r$ (including
 $r = 0$),

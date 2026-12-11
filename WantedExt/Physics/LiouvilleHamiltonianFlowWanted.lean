@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.LiouvilleArnoldWanted
+public import MathlibExt.Geometry.LiouvilleArnold
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.MeasureTheory.Function.Jacobian
 

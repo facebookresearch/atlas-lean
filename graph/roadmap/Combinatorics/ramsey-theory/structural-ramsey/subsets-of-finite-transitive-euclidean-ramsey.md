@@ -19,5 +19,5 @@ Separate the transitive parent from inheritance by its nonempty subsets. Match t
 
 ## Sources
 
-- [Comparator statement: `OAI.EuclideanRamsey.TransitiveConsequence.subset_of_finite_transitive_ramsey`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyTransitive.lean#L19-L26)
+- [Claimed statement: `OAI.EuclideanRamsey.TransitiveConsequence.subset_of_finite_transitive_ramsey`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyTransitive.lean#L19-L26)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)

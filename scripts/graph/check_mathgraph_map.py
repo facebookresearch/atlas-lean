@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check scripts/mathgraph-map.jsonl, the record of the pages imported from mathgraph (docs/mathgraph-import.md).
+"""Check scripts/mathgraph-map.jsonl, the record of the pages imported from mathgraph (docs/graph/maintaining.md, The map).
 
     python scripts/graph/check_mathgraph_map.py [--base REV]
 
@@ -24,7 +24,6 @@ import sys
 from pathlib import Path
 
 import jsonschema
-from autoform_cli.markdown import article_parts
 
 if __package__:
     from . import generate_wiki as wiki
@@ -34,6 +33,7 @@ else:
     import generate_wiki as wiki
     import graph_folder
     import sync_wiki as sync
+from autoform_cli.markdown import article_parts  # noqa: E402  (autoform/'s, which generate_wiki puts on sys.path)
 
 MAP = wiki.ROOT / "scripts" / "mathgraph-map.jsonl"
 SKETCH = "Proof sketch"
@@ -571,7 +571,7 @@ def check_map(rev: str | None) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check scripts/mathgraph-map.jsonl (docs/mathgraph-import.md); write "
+    parser = argparse.ArgumentParser(description="Check scripts/mathgraph-map.jsonl (docs/graph/maintaining.md); write "
                                                  "nothing.")
     parser.add_argument("--base", metavar="REV", help="the commit whose map must be the map's start; each line "
                                                       "appended since must record a page the change adds")

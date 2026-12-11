@@ -8,6 +8,10 @@ Size-graded classes, ordinary and exponential generating functions, and construc
 
 - [Labelled symbolic method](labelled-symbolic-method/README.md)
 
+- [Pointing, substitution and symmetry](pointing-substitution-and-symmetry/README.md)
+
+- [Labelled enumerative families](labelled-enumerative-families/README.md)
+
 ## Related topics
 
 - [Formal power series](../../../../RingTheory/formal-power-series/README.md)

@@ -162,11 +162,19 @@ CI_WORKFLOW = ".github/workflows/ci.yml"
 # so this job's checkout of the same merge commit says which main CI merged the head into.
 SCOPE_JOB = "decide which checks to run"
 ACTIONS_APP_ID = 15368  # GitHub Actions
-APPROVAL_RULES = "docs/infra/merging.md, Who may approve"  # who may approve a pull request; preflight cannot tell
-# Check runs that Codex review, now retired with its workflow, left on heads pushed while it ran. They decide nothing
-# any more, whatever their outcome: summarize_checks ignores them, so a stale one never counts as a failed advisory
-# check (a warning). A check that main's rules require is read as required, whatever its name.
-RETIRED_CHECKS = ("codex", "codex-verdict")
+# Who may approve a pull request, beyond the association and authorship that preflight checks (summarize_reviews).
+APPROVAL_RULES = "docs/infra/merging.md, Who may approve"
+# The author_association of an owner, member or collaborator of the repository: only their approvals count.
+APPROVER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
+LISTED_COMMITS = 250  # the most commits GitHub lists for a pull request (/pulls/N/commits)
+# A line of a commit message that names a co-author: one that starts, after any blank space, with "co-authored-by" in
+# any case, however it goes on (a Co-authored-by trailer, well formed or not).
+CO_AUTHOR_LINE = re.compile(r"\s*co-authored-by\b", re.I)
+# The one form of such a line whose co-author preflight can name: "Co-authored-by:", a name, and the noreply address of
+# the co-author's GitHub account in angle brackets, `[<id>+]<login>@users.noreply.github.com`, which names its login;
+# with any blank space around them.
+CO_AUTHOR = re.compile(r"\s*co-authored-by\s*:[^<>@]*<\s*(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)"
+                       r"@users\.noreply\.github\.com\s*>\s*", re.I)
 DEFAULT_MAX_AGE_HOURS = 6.0
 # A build this long, or this many times the recent median, is a heavy rebuild: every merge group behind
 # the pull request includes its changes, so each waits for that rebuild and does it again.
@@ -542,14 +550,39 @@ def is_bot(login: str) -> bool:
     return login.endswith("[bot]")
 
 
-def summarize_reviews(reviews: list[dict], head: str | None = None, author: str | None = None) -> dict:
+def commit_writers(commits: list[dict]) -> dict:
+    """Who wrote the pull request's `commits`, as /pulls/N/commits lists them: the logins of the GitHub accounts that
+    authored, committed or co-authored one (`writers`, sorted), a co-author by the noreply address of their account in a
+    Co-authored-by line of its message (CO_AUTHOR); the commits with an author or committer that is no GitHub account,
+    or a line naming a co-author (CO_AUTHOR_LINE) in any other form, by another address, by none or malformed, whose
+    writers preflight cannot name (`unattributed`); whether GitHub listed as many as it lists, so possibly not all
+    (`listed_in_part`); and whether it listed none (`listed_none`), which a pull request never has, so that who wrote
+    its commits is unknown, never "nobody"."""
+    writers, unattributed = set(), []
+    for commit in commits:
+        logins = [(commit.get(role) or {}).get("login") for role in ("author", "committer")]
+        writers.update(login for login in logins if login)
+        message = str((commit.get("commit") or {}).get("message") or "")
+        # Every line that names a co-author, whatever ends the lines (str.splitlines): one in another form is no one.
+        co_authors = [CO_AUTHOR.fullmatch(line) for line in message.splitlines() if CO_AUTHOR_LINE.match(line)]
+        writers.update(match.group(1) for match in co_authors if match)
+        if not all(logins) or not all(co_authors):
+            unattributed.append(str(commit.get("sha") or "?"))
+    return {"writers": sorted(writers), "unattributed": unattributed, "listed_in_part": len(commits) >= LISTED_COMMITS,
+            "listed_none": not commits}
+
+
+def summarize_reviews(reviews: list[dict], head: str | None = None, author: str | None = None,
+                      writers: list[str] | tuple = ()) -> dict:
     """The change requests that stand, and the approvals of `head` that count.
 
     A person's latest review stands: their later approval or dismissal replaces their change request, a
     comment does not. A `[bot]` login's reviews speak for no one in particular (see is_bot): its approvals
     count for nothing, neither as an approval nor against a change request, and each of its change
     requests stands until it is dismissed. An approval counts when it is its reviewer's latest review, of
-    `head`, by a person other than `author`."""
+    `head`, by an owner, member or collaborator of the repository (APPROVER_ASSOCIATIONS) other than `author`
+    who wrote none of its commits (`writers`, as commit_writers gives them); the other approvals of `head` by a
+    person other than `author` are set aside, each saying why."""
     latest_by_user, bot_requests = {}, []
     for review in sorted(reviews, key=lambda r: (r.get("submitted_at") or "", r.get("id") or 0)):
         login = (review.get("user") or {}).get("login") or ""
@@ -557,15 +590,28 @@ def summarize_reviews(reviews: list[dict], head: str | None = None, author: str 
         if state not in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
             continue
         entry = {"id": review.get("id"), "state": state, "commit": review.get("commit_id"),
-                 "submitted_at": review.get("submitted_at"), "login": login}
+                 "submitted_at": review.get("submitted_at"), "login": login,
+                 "association": review.get("author_association")}
         if not is_bot(login):
             latest_by_user[login] = entry
         elif state == "CHANGES_REQUESTED":
             bot_requests.append(entry)
     people = latest_by_user.values()
+    wrote = {login.casefold() for login in writers}
+    approvals, set_aside = [], []
+    for e in people:
+        if e["state"] != "APPROVED" or not head or e["commit"] != head or not e["login"] \
+                or e["login"].casefold() == (author or "").casefold():
+            continue
+        if e["association"] not in APPROVER_ASSOCIATIONS:
+            set_aside.append(dict(e, why=f"{e['login']} is not an owner, member or collaborator "
+                                        f"({e['association'] or 'not said'})"))
+        elif e["login"].casefold() in wrote:
+            set_aside.append(dict(e, why=f"{e['login']} wrote one of its commits"))
+        else:
+            approvals.append(e)
     return {"change_requests": [e for e in people if e["state"] == "CHANGES_REQUESTED"] + bot_requests,
-            "approvals": [e for e in people if e["state"] == "APPROVED" and head and e["commit"] == head
-                          and e["login"] and e["login"].casefold() != (author or "").casefold()]}
+            "approvals": approvals, "set_aside": set_aside}
 
 
 DETAILS_URL = re.compile(r"/actions/runs/(\d+)/job/(\d+)")
@@ -707,7 +753,10 @@ fails if any string in the JSON listed here names a tracked file that is not dat
 
 
 def is_data(path: str) -> bool:
-    """Whether `path` is content that the checks check: see DATA."""
+    """Whether `path` is content that the checks check: see DATA. Nothing in autoform/, AutoformBot's engine, is: its
+    prompts, templates, reference docs and Lean probes are code."""
+    if path.startswith("autoform/"):
+        return False
     if path.endswith(".lean"):
         return not path.startswith(("scripts/", ".github/"))  # a module CI builds, not a checker
     return path.endswith(".md") or any(_layout(path.split("/"), entry.split("/")) for entry in DATA)
@@ -895,7 +944,7 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
         else:
             result.append({"name": context, "status": "in_progress" if status else None, "conclusion": None,
                            "url": None})
-    covered = {c["context"] for c in required} | set(RETIRED_CHECKS)  # a stale retired check never warns
+    covered = {c["context"] for c in required}
     advisory_failed = sorted({run["name"] for key, run in latest.items() if isinstance(key, str)
                               and key not in covered and run.get("conclusion") in ("failure", "timed_out")})
     return {"required": result, "advisory_failed": advisory_failed}
@@ -1341,7 +1390,12 @@ class Git:
 # --------------------------------------------------------------------------------------------------
 # Lean declarations
 
-_TOP_LEVEL = re.compile(r'«[^»\n]*»|/-|--[^\n]*|(?<![\w.\'])r#*"|"(?:[^"\\]|\\[\s\S])*"|\'"\'|\'\\"\'')  # «-- a name»
+# Lean's opaque tokens, each kept whole so that no `--` or `/-` inside one opens a comment: a guillemet name («-- a
+# name», also after a backtick), a block comment's start, a line comment, a raw string's start, a string, and a char
+# literal ('"', '\\', '«', ...; a quote after a name character is part of the name, as in h'). A lone `"` or `«`
+# that no rule completes is an unterminated literal: strip_comments then fails rather than guess where the code is.
+_TOP_LEVEL = re.compile(r'«[^»\n]*»|/-|--[^\n]*|(?<![\w.\'])r#*"|"(?:[^"\\]|\\[\s\S])*"'
+                        r"|(?<![\w'!?.₀-₉ₐ-ₜᵢ-ᵪ])'(?:\\(?:u\{[0-9A-Fa-f]+\}|x[0-9A-Fa-f]{2}|.)|[^\\'\n])'|\"|«")
 _NESTED = re.compile(r"/-|-/")
 _IN_PREFIX = re.compile(r"^(?:(?:(?:open|set_option|omit|include|variable|#guard_msgs|#count_heartbeats)\b.*?\bin|#time)\s+)+")
 _WORD = re.compile(r"([A-Za-z_]+)\b\s*")
@@ -1483,9 +1537,49 @@ def _blank(text: str) -> str:
     return re.sub(r"[^\n]", " ", text)
 
 
+def _interpolated_end(text: str, start: int) -> int:
+    """The end of the interpolated string (s!"...", m!"...", f!"...") whose quote is at `start`: each `{...}` term in it
+    is code, whose own strings, char literals, guillemet names and braces are skipped whole, so that a `"` inside a
+    term (s!"a {f "x"} b", s!"q{'"'}q") does not end the string. Fails on an unterminated string or term."""
+    pos, depth = start + 1, 0
+    while pos < len(text):
+        char = text[pos]
+        if depth == 0:
+            if char == "\\":
+                pos += 2
+                continue
+            if char == '"':
+                return pos + 1
+            depth += char == "{"
+            pos += 1
+            continue
+        found = _TOP_LEVEL.match(text, pos)
+        if found and found.group() not in ('"', "«", "/-") and not found.group().startswith("--"):
+            token = found.group()
+            if token.startswith('"') and text[pos - 1:pos] == "!":
+                pos = _interpolated_end(text, pos)
+            elif token.startswith("r"):
+                closing = '"' + token[1:-1]
+                end = text.find(closing, found.end())
+                if end < 0:
+                    raise Failure(f"an unterminated raw string at line {text.count(chr(10), 0, pos) + 1}: the file cannot be read reliably")
+                pos = end + len(closing)
+            else:
+                pos = found.end()
+            continue
+        if found and found.group() in ('"', "«"):
+            raise Failure(f"an unterminated literal at line {text.count(chr(10), 0, pos) + 1}: the file cannot be read reliably")
+        depth += (char == "{") - (char == "}")
+        pos += 1
+    raise Failure(f"an unterminated interpolated string at line {text.count(chr(10), 0, start) + 1}: the file cannot be read reliably")
+
+
 def strip_comments(text: str, keep_strings: bool = False) -> str:
     """Blank out comments (nested block comments included) and, unless `keep_strings`, the contents of
-    strings, keeping every line where it was."""
+    strings, keeping every line where it was. Guillemet names, strings (raw and interpolated ones included) and
+    char literals are opaque: a comment marker inside one is text. Anything unterminated (a string, a raw string,
+    an interpolated string or its term, a guillemet name, a block comment) fails the check (Failure), since where
+    the code resumes cannot be known."""
     out, pos = [], 0
     while pos < len(text):
         found = _TOP_LEVEL.search(text, pos)
@@ -1494,29 +1588,39 @@ def strip_comments(text: str, keep_strings: bool = False) -> str:
             break
         out.append(text[pos:found.start()])
         token = found.group()
+        line = text.count("\n", 0, found.start()) + 1
         if token.startswith("--"):
             out.append(" " * len(token))
             pos = found.end()
+        elif token.startswith('"') and text[found.start() - 1:found.start()] == "!" \
+                and re.match(r"[\w'!?.₀-₉ₐ-ₜᵢ-ᵪ]", text[found.start() - 2:found.start() - 1] or " "):
+            end = _interpolated_end(text, found.start())  # s!"...{term}...": a quote inside a term ends nothing
+            token = text[found.start():end]
+            out.append(token if keep_strings else '"' + _blank(token[1:-1]) + '"')
+            pos = end
+        elif token in ('"', "«"):
+            kind = "string" if token == '"' else "guillemet name"
+            raise Failure(f"an unterminated {kind} at line {line}: the file cannot be read reliably")
         elif token.startswith('"'):
             out.append(token if keep_strings else '"' + _blank(token[1:-1]) + '"')
             pos = found.end()
         elif token.startswith("r"):  # a raw string r"..." or r#"..."#, which no escape ends
             closing = '"' + token[1:-1]
             end = text.find(closing, found.end())
-            end = len(text) if end < 0 else end
+            if end < 0:
+                raise Failure(f"an unterminated raw string at line {line}: the file cannot be read reliably")
             content = text[found.end():end]
             out.append(token + (content if keep_strings else _blank(content)) + text[end:end + len(closing)])
             pos = end + len(closing)
         elif token != "/-":
-            out.append(token)  # the character literal '"'
+            out.append(token)  # a char literal, kept whole
             pos = found.end()
         else:
             depth, end = 1, found.end()
             while depth:
                 nested = _NESTED.search(text, end)
                 if not nested:
-                    end = len(text)
-                    break
+                    raise Failure(f"an unterminated block comment at line {line}: the file cannot be read reliably")
                 depth += 1 if nested.group() == "/-" else -1
                 end = nested.end()
             out.append(_blank(text[found.start():end]))
@@ -3126,8 +3230,9 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
     reads_runs = wanted("checks", "freshness", "workflows", "heavy-rebuild", "duplicates")
     runs = gh.paged(f"/repos/{gh.repo}/commits/{head}/check-runs", "check_runs") if reads_runs else []
     if wanted("reviews"):
-        facts["reviews"] = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews"), head,
-                                             facts.get("author"))
+        reviews = gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews")
+        written = commit_writers(gh.paged(f"/repos/{gh.repo}/pulls/{number}/commits"))
+        facts["reviews"] = summarize_reviews(reviews, head, facts.get("author"), written["writers"]) | written
     if only is not None and not only - {"reviews"}:  # `--only reviews`: no clone, nothing more to read
         return facts
     supplied = wanted("checks", "freshness", "workflows", "heavy-rebuild")  # what main's rules and workflows feed
@@ -3531,14 +3636,26 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
             f"{r['login']} (on {short(r['commit'])})" for r in reviews["change_requests"]),
             "address the requested changes, then ask the reviewer to review again")
     elif not reviews.get("approvals"):
-        check("reviews", False, "no approval of the exact head by a reviewer other than its author",
+        aside = "".join(f"; {a['why']}" for a in reviews.get("set_aside") or [])
+        check("reviews", False, "no approval of the exact head by an owner, member or collaborator, other than its "
+              f"author and the writers of its commits{aside}",
               f"ask someone who may approve ({APPROVAL_RULES}) to review {short(head)}",
               hand_check=f"that someone who may approve approved {short(head)} (preflight counts no [bot] login's "
               f"approval, and who may approve is the queuer's to check: {APPROVAL_RULES})")
+    elif reviews.get("unattributed") or reviews.get("listed_in_part") or reviews.get("listed_none"):
+        approvers = ", ".join(sorted({a["login"] for a in reviews["approvals"]}))
+        unknown = ", ".join([short(sha) for sha in reviews.get("unattributed") or []] + (
+            [f"the commits after the first {LISTED_COMMITS}, which GitHub does not list"]
+            if reviews.get("listed_in_part") else []) + (
+            ["its commits, of which GitHub lists none"] if reviews.get("listed_none") else []))
+        check("reviews", False, f"{approvers} approved {short(head)}, but preflight cannot tell who wrote {unknown}",
+              f"check that {approvers} wrote none of {unknown}",
+              hand_check=f"that {approvers}, who approved {short(head)}, wrote none of {unknown}")
     else:
         approvers = ", ".join(sorted({a["login"] for a in reviews["approvals"]}))
         check("reviews", True, f"{approvers} approved {short(head)}, and no reviewer's latest review requests "
-              f"changes; whether they may approve is the queuer's to check ({APPROVAL_RULES})")
+              f"changes; each is an owner, member or collaborator and wrote none of its commits, and whether they may "
+              f"approve is the queuer's to check ({APPROVAL_RULES})")
 
     # 3. Required checks
     required = (facts.get("checks") or {}).get("required") or []
@@ -3856,8 +3973,9 @@ def enqueue(gh: GitHub, result: dict) -> dict:
            "the queue changed" if now != checked else None)
     if not why:
         pr = gh.get(f"/repos/{gh.repo}/pulls/{facts['pr']}")
+        # Its head is checked below to be READY's, so its commits, and who wrote them, are those READY read.
         reviews = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{facts['pr']}/reviews"), facts["head"],
-                                    facts.get("author"))
+                                    facts.get("author"), facts["reviews"].get("writers") or ())
         counted = {a["id"] for a in facts["reviews"]["approvals"]}  # what READY found: approvals, no change request
         if pr["head"]["sha"] != facts["head"] or pr.get("state") != "open" or pr.get("draft") \
                 or (pr.get("base") or {}).get("ref") != facts["base"]:

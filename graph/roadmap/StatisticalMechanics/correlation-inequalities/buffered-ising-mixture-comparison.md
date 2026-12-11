@@ -22,6 +22,6 @@ Establish correspondence between the finite labelled-bond and native random-clus
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BufferedIsing.lean#L96-L110)
+- [Claimed statement: `BufferedIsing.lean`, lines 96–110](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BufferedIsing.lean#L96-L110)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/218.md)
 - [Accompanying manuscript: Buffered comparison and stopping-band resolution in critical Ising](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Buffered-comparison-and-stopping-band-resolution-in-critical-Ising-September-23-2026/paper.pdf)
