@@ -99,10 +99,13 @@ theorem slice_energy_split {L y : ℝ} {f : ℝ × ℝ → ℝ} (hL : 0 < L)
       dsimp [g, m, fluctuation]
       ring
     _ = _ := by
-      rw [intervalIntegral.integral_add (((hg.pow 2).add hcg).intervalIntegrable 0 L)
-        intervalIntegrable_const, intervalIntegral.integral_add ((hg.pow 2).intervalIntegrable 0 L)
-        (hcg.intervalIntegrable 0 L),
-        intervalIntegral.integral_const_mul, hzero, intervalIntegral.integral_const]
+      have hsum := intervalIntegral.integral_add (a := 0) (b := L)
+        (f := fun x => g x ^ 2 + (2 * m) * g x) (g := fun _ => m ^ 2)
+        (((hg.pow 2).add hcg).intervalIntegrable 0 L) (intervalIntegrable_const (μ := volume))
+      rw [hsum, intervalIntegral.integral_add (f := fun x => g x ^ 2)
+        (g := fun x => (2 * m) * g x) ((hg.pow 2).intervalIntegrable 0 L)
+        (hcg.intervalIntegrable 0 L), intervalIntegral.integral_const_mul, hzero,
+        intervalIntegral.integral_const]
       simp [g, m]
 
 private theorem sliceX {f : ℝ × ℝ → ℝ} (hf : Differentiable ℝ f) (x y : ℝ) :
@@ -173,10 +176,14 @@ theorem projected_chemical_equation {L A : ℝ} {u : ℝ → ℝ} {n c : ℝ × 
     linarith [he (x, y)]
   rw [mean_deriv hL hc1, mean_deriv hL hy]
   simp only [mean_eq]
-  rw [hn, intervalIntegral.integral_add (((hcs.sub hyy).sub hxx).intervalIntegrable 0 L)
+  rw [hn, intervalIntegral.integral_add
+    (f := fun x => c (x, y) - dy (dy c) (x, y) - dx (dx c) (x, y))
+    (g := fun x => (A * u y) * dx c (x, y)) (((hcs.sub hyy).sub hxx).intervalIntegrable 0 L)
     (ha.intervalIntegrable 0 L), intervalIntegral.integral_sub
+    (f := fun x => c (x, y) - dy (dy c) (x, y)) (g := fun x => dx (dx c) (x, y))
     ((hcs.sub hyy).intervalIntegrable 0 L) (hxx.intervalIntegrable 0 L),
-    intervalIntegral.integral_sub (hcs.intervalIntegrable 0 L) (hyy.intervalIntegrable 0 L),
+    intervalIntegral.integral_sub (f := fun x => c (x, y)) (g := fun x => dy (dy c) (x, y))
+    (hcs.intervalIntegrable 0 L) (hyy.intervalIntegrable 0 L),
     intervalIntegral.integral_const_mul, x_integral_zero hx y hpx, x_integral_zero hc1 y (hp y)]
   ring
 
@@ -205,7 +212,8 @@ theorem projected_mass_energy {L : ℝ} {m q : ℝ → ℝ} (hm : ContDiff ℝ 2
       (hm'.continuous.intervalIntegrable 0 L) (hm''.intervalIntegrable 0 L)
     rw [hmL, hdL, sub_self, zero_sub] at hibp
     simp_rw [hq, mul_sub, ← sq]
-    rw [intervalIntegral.integral_sub ((hm.continuous.pow 2).intervalIntegrable 0 L)
+    rw [intervalIntegral.integral_sub (f := fun y => m y ^ 2)
+      (g := fun y => m y * deriv (deriv m) y) ((hm.continuous.pow 2).intervalIntegrable 0 L)
       ((hm.continuous.mul hm'').intervalIntegrable 0 L), hibp]
     simp only [← sq]
     ring
@@ -273,7 +281,9 @@ private theorem periodic_resolvent_unique {L : ℝ} (hL : 0 < L) {f g : ℝ → 
   have hk₀ : k 0 ≠ 0 := by simpa [k] using sub_ne_zero.mpr hne
   have hpos := intervalIntegral.integral_pos hL (hk.continuous.pow 2).continuousOn
     (fun x _ => sq_nonneg (k x)) ⟨0, ⟨le_rfl, hL.le⟩, sq_pos_of_ne_zero hk₀⟩
-  linarith [intervalIntegral.integral_nonneg_of_forall hL.le (fun s => sq_nonneg (deriv k s))]
+  change 0 < ∫ s in 0..L, k s ^ 2 at hpos
+  linarith [intervalIntegral.integral_nonneg_of_forall (μ := volume) hL.le
+    (fun s => sq_nonneg (deriv k s))]
 
 /-- Two classical `C²` chemical fields on the same square torus of period `L>0`, with the same
 source `n`, have identical horizontal means even if their amplitudes and shear profiles differ.

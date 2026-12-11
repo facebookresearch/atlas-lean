@@ -43,6 +43,8 @@ example : ((15, -5) : ℝ × ℝ) ∈ targetDisk 10 1 := by
 
 -- A nonconstant vertical mode fixes the sign of the averaged elliptic operator.
 example (y : ℝ) : -deriv (deriv Real.cos) y + Real.cos y = 2 * Real.cos y := by
-  simp [Real.deriv_cos, Real.deriv_sin, deriv.fun_neg, two_mul]
+  have h : deriv (fun x => -Real.sin x) y = -Real.cos y := (Real.hasDerivAt_sin y).neg.deriv
+  rw [Real.deriv_cos', h]
+  ring
 
 end ShearFlowSearch
