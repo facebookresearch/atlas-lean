@@ -19,7 +19,8 @@ Break this interface-convergence theorem into intermediate results:
 
 ## Depends on
 
-- [Conformal invariance of the critical 2D Ising fermionic observables](conformal-invariance-of-ising-fermionic-observable.md)
+- [Bulk comparison for the critical FK-Ising fermionic observable](fk-ising-fermionic-observable-bulk-comparison.md)
+- [Bulk comparison for the critical spin-Ising fermionic observable](spin-ising-fermionic-observable-bulk-comparison.md)
 - [Schramm's characterization of chordal $\mathrm{SLE}_\kappa$](../schramm-loewner-evolution/schramm-conformal-invariance-domain-markov-characterization.md)
 - [Rohde–Schramm theorem on existence of the chordal $\mathrm{SLE}_\kappa$ trace](../schramm-loewner-evolution/rohde-schramm-existence-of-sle-trace.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
@@ -27,7 +28,8 @@ Break this interface-convergence theorem into intermediate results:
 
 ## Proof depends on
 
-- [Conformal invariance of the critical 2D Ising fermionic observables](conformal-invariance-of-ising-fermionic-observable.md)
+- [Bulk comparison for the critical FK-Ising fermionic observable](fk-ising-fermionic-observable-bulk-comparison.md)
+- [Bulk comparison for the critical spin-Ising fermionic observable](spin-ising-fermionic-observable-bulk-comparison.md)
 - [Schramm's characterization of chordal $\mathrm{SLE}_\kappa$](../schramm-loewner-evolution/schramm-conformal-invariance-domain-markov-characterization.md)
 - [Rohde–Schramm theorem on existence of the chordal $\mathrm{SLE}_\kappa$ trace](../schramm-loewner-evolution/rohde-schramm-existence-of-sle-trace.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](../schramm-loewner-evolution/sle-phase-transitions-at-four-and-eight.md)
