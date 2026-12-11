@@ -16510,6 +16510,7 @@
   "MathlibExt/Combinatorics/ClusterFreeErdosKoRadoOWR1386Problem011": {"to": "Combinatorics/extremal-set-theory/intersecting-families", "title": "Erdős–Ko–Rado for d-cluster-free families"},
   "MathlibExt/Combinatorics/Coding/AsymptoticBinaryRate": {"to": "InformationTheory/error-correcting-codes", "title": "Asymptotic bounds and linear code existence"},
   "MathlibExt/Combinatorics/Coding/CycleCode": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
+  "MathlibExt/Combinatorics/Coding/CycleProfileAmplification": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
   "MathlibExt/Combinatorics/Coding/CycleShannonBounds": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
   "MathlibExt/Combinatorics/Coding/CycleShannonBoundsBpz2026CycleElevenConstruction": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
   "MathlibExt/Combinatorics/Coding/CycleShannonBoundsBpz2026CycleNineteenConstruction": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
