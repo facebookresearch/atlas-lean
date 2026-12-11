@@ -164,7 +164,8 @@ theorem one_lt_boundedBrownian_correctedMean {k : ℕ} (y : Fin (k + 1) → ℝ)
 /-- Fix any `k+1`-leaf star rooted at zero with independent unit-variance Brownian branches
 of length `t = 2 log(2)/π²`. Fold each independent `N(0,t)` endpoint `x` to the reflecting
 interval `[0,1]` by `y = arccos(cos(πx))/π`. With strictly positive probability, the mean
-of the corrected scores `cos(πy)/(1/2)` is outside `[-1,1]`.
+of the corrected scores `cos(πy)/(1/2)` is outside `[-1,1]`, the image of the score. Thus
+the inverse on its image cannot be applied almost surely to this unmodified statistic.
 
 Sources: Derived here using the method-of-images marginal law and score of Vu et al.,
 Theorem 4.3, and the estimator in their proof of Theorem 3.3, doi:10.1007/s00285-023-01922-8. -/
@@ -332,8 +333,8 @@ def LineageTree.OverlappingScreenedCuts [MeasurableSpace Ω] [MeasurableSpace S]
         ∀ n, ∃ K : Kernel (C → S) (Fin n → S), IsMarkovKernel K ∧ ∀ ρ,
           (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω) = K ∘ₘ Q ρ
 
-/-- When the big bang condition fails for a nested lineage tree, assume that the node states
-are measurable under each root-conditioned probability law and that finite cuts satisfy
+/-- When the big bang condition fails for a nested lineage tree, assume that each node-state
+map is measurable, the root-conditioned laws are probability measures, and finite cuts satisfy
 `OverlappingScreenedCuts`: positive common density mass for two distinct roots and
 root-independent downstream Markov screening at each sample size. Then there are a positive
 cut depth, a fixed pair of distinct roots, and a single `C₀ < 1` such that leaf total
@@ -382,7 +383,8 @@ theorem LineageTree.exists_uniform_leaf_tv_bound_of_not_bigBang
   have contract (n : ℕ) : tvDist (leaf n a) (leaf n b) / 2 ≤ tvDist (Q a) (Q b) / 2 := by
     obtain ⟨K, hmk, hk⟩ := hK n
     change ∀ ρ, leaf n ρ = K ∘ₘ Q ρ at hk
-    rw [hk a, hk b, MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist,
+    rw [hk a, hk b,
+      MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist,
       MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist]
     linarith [MathlibExt.InformationTheory.DobrushinContraction.totalVariationDist_comp_le_self
       K (Q a) (Q b)]
