@@ -29,7 +29,8 @@
 - [Full-permutation mixing and supporting estimates for the Thorp shuffle, as a statement](thorp-mixing-and-supporting-estimates.md)
 - [Weighted compatibility on balanced rectangles](weighted-row-column-compatibility.md)
 - [Uniform weighted Schatten moment bound for Thorp sweeps](uniform-weighted-schatten-moment-bound.md)
-- [Uniform Specht operator-norm bound for Thorp sweeps](uniform-specht-operator-norm-bound.md)
+- [Decay exponent comparison for the Thorp sweep bound](thorp-sweep-decay-exponent-comparison.md)
+- [Specht operator-norm bound with the Thorp moment witnesses](thorp-sweep-operator-norm-with-shared-witnesses.md)
 
 - [Coordinate-fiber sweeps on the binary cube](binary-sweep-step-law.md)
 - [Probability of a specified sweep permutation](sweep-law-apply.md)
