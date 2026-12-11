@@ -40,6 +40,4 @@ Attach Teschl's constant-coefficient boundedness estimate (3.43) and the integra
 
 ## Sources
 
-- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
-  Mathematics 140, American Mathematical Society (2012), Corollary 3.25, §3.7, p. 100, with the system (3.149) on p. 97, in the
-  [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §3.7, (3.149), p. 97, and Corollary 3.25, p. 100, for boundedness under an integrable periodic-system perturbation (the underlying system is periodic, not necessarily the perturbation). The proof of Theorem 3.23, p. 100, uses variable-coefficient Gronwall, §2.4, Lemma 2.7, (2.36), p. 42, with coefficient $C\|B(s)\|$; a constant-coefficient bound alone is not this input.

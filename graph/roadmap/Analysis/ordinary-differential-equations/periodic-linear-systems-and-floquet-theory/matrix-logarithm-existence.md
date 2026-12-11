@@ -20,6 +20,4 @@ Let $n \ge 1$ and let $A \in \mathbb{C}^{n \times n}$. For $B \in \mathbb{C}^{n 
 
 ## Sources
 
-- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
-  Mathematics 140, American Mathematical Society (2012), Lemma 3.34 and the definition (3.200) of a matrix logarithm, §3.8, pp. 108–109, in the
-  [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §3.8, (3.200) and Lemma 3.34, pp. 108–109. The claim about a real logarithm of $A^2$ is read under the standing assumption $\det A\ne0$ on p. 108, made explicit in item 3 here.

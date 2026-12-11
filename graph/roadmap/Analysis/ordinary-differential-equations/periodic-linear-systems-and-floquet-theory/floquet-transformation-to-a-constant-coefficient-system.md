@@ -22,6 +22,4 @@ That is, a function $x : \mathbb{R} \to \mathbb{C}^n$ is differentiable with $\d
 
 ## Sources
 
-- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
-  Mathematics 140, American Mathematical Society (2012), Corollary 3.18, §3.6, p. 93 (its proof is Problem 3.42, p. 97), in the
-  [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §3.6, Corollary 3.18 and (3.128), p. 93, for the invertible change of variables; its proof is posed as an exercise in Problem 3.42, p. 97.
