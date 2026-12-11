@@ -16,12 +16,12 @@ The complementary summand uses $(n_i-k_i)e_i$ in the same cyclic order. A **prop
 ## Proof depends on
 
 - [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
-- [How edges are inherited in a polygonal Minkowski sum](adding-exposed-edges.md)
+- [Minkowski sum of two convex polygons](../../../../ComputerScience/computational-geometry/minkowski-sums/minkowski-sum-of-two-convex-polygons.md)
 - [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
 
 ## Expansion
 
-An edge contribution in the direction $e_i$ from an integral summand has integer length in that primitive direction and cannot exceed $n_i$. Its boundary closes. Conversely the selected and complementary paths both close and retain the inherited order of directions. One must identify their convex hulls as complementary Minkowski summands, including the point and segment cases. Discarding the trivial selections leaves two nonpoint summands.
+Formalize the test of Gao–Lauder, Lemma 13 (p. 13), including zero selections, complementary selections and segment summands.
 
 ## Sources
 

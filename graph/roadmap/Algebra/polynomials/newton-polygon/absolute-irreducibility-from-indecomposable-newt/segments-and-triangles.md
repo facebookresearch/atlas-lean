@@ -23,7 +23,7 @@ This is one gcd across all four coordinates. It does not require every edge to b
 
 ## Expansion
 
-For a segment the two summands must also run in its direction; split its length in primitive lattice steps. In a triangle the three boundary displacements have a unique linear relation up to scaling, so any closed edge selection uses one common fraction of the three edge lengths. Identify the common denominator allowed by the lattice with the common divisor of the two displacement vectors. This gives the planar specializations without assuming that the lattice triangle is unimodular.
+Specialize Gao’s criterion as recalled in Gao–Lauder, Theorem 7 (p. 8), to a point base for the segment and a segment base for the triangle.
 
 ## Sources
 

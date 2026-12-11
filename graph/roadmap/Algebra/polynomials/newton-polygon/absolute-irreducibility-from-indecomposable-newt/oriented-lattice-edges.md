@@ -8,6 +8,7 @@ The integer $n_i$ is positive and the coordinates of $e_i$ are relatively prime.
 
 ## Depends on
 
+- [Edge Vectors](../../../../ComputerScience/computational-geometry/minkowski-sums/edge-vectors.md)
 - [Convex polygons](../../../../Geometry/convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/is-convex-polygon.md)
 - [Lattice polygon](../../../../Geometry/discrete-geometry/part-01/pick-s-theorem/lat-poly.md)
 - [Lattice points in the plane](../../../../Geometry/discrete-geometry/part-01/pick-s-theorem/to-plane.md)
@@ -19,7 +20,7 @@ None; this is a definition.
 
 ## Expansion
 
-Use successive distinct vertices, including the edge returning to the first one. Divide a nonzero integer displacement by the gcd of its two coordinates, retaining its oriented sign. Closure is the telescoping sum of the displacements.
+Record the clockwise edge sequence with its primitive lattice directions and integer lengths, as in Gao–Lauder, §4.1, pp. 12–13.
 
 ## Sources
 

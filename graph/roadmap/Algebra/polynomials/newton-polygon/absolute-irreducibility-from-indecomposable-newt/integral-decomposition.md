@@ -16,7 +16,7 @@ None; this is a definition.
 
 ## Expansion
 
-Express the sum as equality of sets, using the lattice in the same ambient space for both summands. Require positive size of both summands explicitly rather than just testing that neither equals the given polytope.
+Define proper integral decomposition using two nonpoint lattice summands, as in Gao–Lauder, §2.1, p. 5.
 
 ## Sources
 

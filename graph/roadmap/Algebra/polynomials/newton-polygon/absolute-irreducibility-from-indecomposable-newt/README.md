@@ -10,12 +10,12 @@ The Newton polygon of a product is the sum of the factors’ Newton polygons. If
 ## Testing a lattice shape
 
 - [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
-- [How edges are inherited in a polygonal Minkowski sum](adding-exposed-edges.md)
 - [Integral summands from closed selections of edge vectors](closed-edge-selections.md)
 - [Gcd tests for lattice segments and triangles](segments-and-triangles.md)
 
 ## Related results
 
+- [Minkowski sum of two convex polygons](../../../../ComputerScience/computational-geometry/minkowski-sums/minkowski-sum-of-two-convex-polygons.md)
 - [Newton support](../newton-support.md)
 - [Membership in the Newton support](../mem-newton-support.md)
 - [Newton polygon](../newton-polygon.md)

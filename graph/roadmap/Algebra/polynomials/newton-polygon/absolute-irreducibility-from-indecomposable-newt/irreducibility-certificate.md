@@ -7,6 +7,7 @@ This is a sufficient test. Finding a decomposition of the polygon does not by it
 ## Depends on
 
 - [Field](../../../rings-and-fields/field.md)
+- [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md)
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
 - [Newton polygon](../newton-polygon.md)
 - [Newton support](../newton-support.md)
@@ -22,7 +23,7 @@ This is a sufficient test. Finding a decomposition of the polygon does not by it
 
 ## Expansion
 
-Pass to the algebraic closure; the field embedding preserves exactly the nonzero coefficients. For a factorization there, apply the product formula for Newton polygons. Indecomposability forces one factor’s polygon to be a single point, so that factor is a scalar times a monomial. A nonconstant monomial factor would make $X$ or $Y$ divide $f$. The support comparison under the coefficient embedding and this monomial-divisibility step are needed.
+Formalize the planar case of Gao’s criterion as recalled in Gao–Lauder, Corollary 2 (p. 5), keeping the coefficient embedding and the exclusion of variable factors explicit.
 
 ## Sources
 
