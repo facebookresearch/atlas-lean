@@ -86,9 +86,9 @@ private theorem unique_qr_factors {Q P : unitaryGroup (Fin n) 𝕜} {R S : Matri
 $\mathbb C$ with independent columns, allowing $n=0$. There is a unique pair $(Q,R)$ with
 $A=QR$, where $Q$ is unitary and $R$ is upper triangular with positive real diagonal entries.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, §7D, 7.58, p. 264
-(https://linear.axler.net/LADR4e.pdf#page=278), for positive matrix size
-(chapter assumptions, p. 227). -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, [§7D, Theorem 7.58, p.
+264](https://linear.axler.net/LADR4e.pdf#page=278), for existence and uniqueness at positive
+matrix size under the chapter assumptions (p. 227). The empty-matrix case is derived here. -/
 theorem existsUnique_unitary_mul_upperTriangular (A : Matrix (Fin n) (Fin n) 𝕜)
     (hA : LinearIndependent 𝕜 A.col) :
     ∃! p : unitaryGroup (Fin n) 𝕜 × Matrix (Fin n) (Fin n) 𝕜,
