@@ -11,7 +11,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import MathlibExt.Analysis.InnerProductSpace.SingularValuePerturbation
-import Mathlib.Analysis.Matrix.Normed
+public import MathlibExt.Analysis.InnerProductSpace.BestRankOneFrobenius
 
 /-!
 # Generalized phase locking analysis
@@ -127,6 +127,8 @@ theorem normalizedPLV_phaseCouplingMatrix_mem {S : Fin nu → Type*} [∀ j, Fin
     refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ ?_
     have h := Matrix.frobenius_norm_mul C (Matrix.replicateCol Unit (ofLp x))
     change ‖Matrix.replicateCol Unit (C *ᵥ ofLp x)‖ ≤ _ at h
+    change ‖Matrix.toLpLin 2 2 C x‖ ≤ ‖C‖ * ‖x‖
+    rw [Matrix.toLpLin_apply]
     simpa only [Matrix.frobenius_norm_replicateCol, toLp_ofLp] using h
   change 0 ≤ generalizedPLV C / _ ∧ generalizedPLV C / _ ≤ 1
   rw [generalizedPLV_eq_opNorm]
@@ -254,8 +256,8 @@ theorem leadingMode_spec [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ)
   have hn : ‖T v‖ = d := by
     have hi := T.adjoint_inner_right v (T v)
     rw [he', inner_smul_right, inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, hv] at hi
-    simp only [Complex.ofReal_one, one_pow, mul_one, ← Complex.ofReal_pow] at hi
-    have hs : d ^ 2 = ‖T v‖ ^ 2 := Complex.ofReal_injective hi
+    change (↑(d ^ 2) : ℂ) * ((1 : ℝ) : ℂ) ^ 2 = ((‖T v‖ : ℝ) : ℂ) ^ 2 at hi
+    have hs : d ^ 2 * (1 : ℝ) ^ 2 = ‖T v‖ ^ 2 := by exact_mod_cast hi
     nlinarith [norm_nonneg (T v), show 0 < d from hd]
   change ‖v‖ = 1 ∧ ‖d⁻¹ • T v‖ = 1 ∧ T v = d • d⁻¹ • T v ∧
     T.adjoint (d⁻¹ • T v) = d • v
@@ -265,6 +267,21 @@ theorem leadingMode_spec [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ)
   · rw [smul_smul, mul_inv_cancel₀ hd0, one_smul]
   · change T.adjoint (((d⁻¹ : ℝ) : ℂ) • T v) = (d : ℂ) • v
     rw [map_smul, he', smul_smul, ← Complex.ofReal_mul, sq, inv_mul_cancel_left₀ hd0]
+
+open scoped Matrix.Norms.Frobenius in
+/-- With a positive unit count and positive gPLV, the leading coupling mode
+`d₁ u₁ v₁ᴴ` has rank at most one and attains the least Frobenius error among all complex
+matrices of rank at most one. A tied leading singular value need not give a unique mode.
+
+Sources: Safavi et al. (2023), Eqs. (18)–(19), “Low rank decomposition”. -/
+theorem leadingMode_bestRankOne [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ)
+    (hd : 0 < generalizedPLV C) :
+    let P := Matrix.vecMulVec (⇑(generalizedPLV C • lfpVector C)) (star (⇑(spikeVector C)))
+    P.rank ≤ 1 ∧ ∀ B : Matrix (Fin nc) (Fin nu) ℂ, B.rank ≤ 1 → ‖C - P‖ ≤ ‖C - B‖ := by
+  obtain ⟨hv, hu, hCv, -⟩ := leadingMode_spec C hd
+  have hmax : ‖C.toEuclideanLin (spikeVector C)‖ = ‖C.toEuclideanLin.toContinuousLinearMap‖ := by
+    rw [hCv, norm_smul, Real.norm_eq_abs, abs_of_pos hd, hu, mul_one, generalizedPLV_eq_opNorm]
+  simpa only [← hCv] using Matrix.bestRankOne_frobenius_of_norm_eq_opNorm C (spikeVector C) hv hmax
 
 /-- For a finite coupling matrix with at least one unit, the complex gPLV is the raw gPLV
 multiplied by `exp(-i Φ)`, where `Φ` is the argument of the sum of LFP-vector entries minus
