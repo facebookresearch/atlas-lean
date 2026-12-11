@@ -29,7 +29,7 @@ namespace MolecularEvolution
 
 Sources: Wilf and Ewens, *There's plenty of time for evolution*, PNAS 107 (2010), 22454–22456,
 §2 of arXiv:1010.5178. -/
-def uniformMatchChance (A : ℕ) (hA : 0 < A) : unitInterval :=
+noncomputable def uniformMatchChance (A : ℕ) (hA : 0 < A) : unitInterval :=
   ⟨(A : ℝ)⁻¹, inv_nonneg.mpr (by positivity), inv_le_one_of_one_le₀ (by exact_mod_cast hA)⟩
 
 private theorem match_ne_zero (A : ℕ) (hA : 0 < A) : uniformMatchChance A hA ≠ 0 := by

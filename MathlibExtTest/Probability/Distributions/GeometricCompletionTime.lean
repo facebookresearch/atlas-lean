@@ -13,9 +13,13 @@ import Mathlib.Tactic.NormNum
 
 open ProbabilityTheory MeasureTheory Finset
 
-private def fair : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+private noncomputable def fair : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
 
-private theorem fair_ne_zero : fair ≠ 0 := by intro h; norm_num [fair] at h
+private theorem fair_ne_zero : fair ≠ 0 := by
+  intro h
+  have he := congrArg Subtype.val h
+  change (1 / 2 : ℝ) = 0 at he
+  norm_num at he
 
 example (w : Fin 0 → ℕ) : geometricCompletionTime w = 0 := by simp [geometricCompletionTime]
 

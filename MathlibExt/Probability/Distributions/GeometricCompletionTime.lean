@@ -67,7 +67,7 @@ theorem measureReal_geometricCompletionTime_gt {p : unitInterval} (hp : p ≠ 0)
     change t < geometricCompletionTime w ↔ ¬ w ∈ Set.univ.pi fun _ => Set.Iio t
     rw [lt_iff_not_ge]
     apply not_congr
-    simp [geometricCompletionTime, Finset.sup_le_iff, Nat.succ_le_iff]
+    simp [geometricCompletionTime, Finset.sup_le_iff]
   rw [hevent, probReal_compl_eq_one_sub (MeasurableSet.univ_pi fun _ => measurableSet_Iio),
     measureReal_def, Measure.pi_pi, ENNReal.toReal_prod]
   simp [← measureReal_def, geometricMeasure_real_Iio hp]
