@@ -49,8 +49,8 @@ theorem one_sub_scaleRatio_lt_iff_of_affine {g : ℝ → ℝ} {a b x : ℝ}
         (((hasDerivAt_pow 2 t).const_mul (b - a)).div_const 2)) using 1 <;> ring
     have hi := integral_eq_sub_of_hasDerivAt (a := 0) (b := y) (fun t _ => hder t)
       ((by fun_prop : Continuous fun t : ℝ => a * (1 - t) + b * t).intervalIntegrable 0 y)
-    have hcongr := integral_congr_Ioo_of_le (f := g) hy.1 (g := fun t => a * (1 - t) + b * t)
-      (fun t ht => hg t ⟨ht.1, ht.2.trans_le hy.2⟩)
+    have hcongr := integral_congr_Ioo_of_le (μ := MeasureTheory.volume) (f := g) hy.1
+      (g := fun t => a * (1 - t) + b * t) (fun t ht => hg t ⟨ht.1, ht.2.trans_le hy.2⟩)
     change Real.exp (-(∫ t in (0 : ℝ)..y, g t)) = Real.exp (-H y)
     rw [hcongr, hi]
     simp [H]
@@ -62,8 +62,8 @@ theorem one_sub_scaleRatio_lt_iff_of_affine {g : ℝ → ℝ} {a b x : ℝ}
   have hZ : 0 < ∫ t in (0 : ℝ)..1, w t :=
     integral_pos zero_lt_one hw.continuousOn (fun t _ => (Real.exp_pos _).le)
       ⟨0, ⟨le_rfl, zero_le_one⟩, Real.exp_pos _⟩
-  have hadd := integral_add_adjacent_intervals (hw.intervalIntegrable 0 (1 - x))
-    (hw.intervalIntegrable (1 - x) 1)
+  have hadd := integral_add_adjacent_intervals (μ := MeasureTheory.volume)
+    (hw.intervalIntegrable 0 (1 - x)) (hw.intervalIntegrable (1 - x) 1)
   have href : (∫ t in (0 : ℝ)..x, w (1 - t)) = ∫ t in 1 - x..1, w t := by
     simpa only [sub_zero] using (integral_comp_sub_left (a := (0 : ℝ)) (b := x) w 1)
   have htail : 1 - (∫ t in (0 : ℝ)..1 - x, w t) / (∫ t in (0 : ℝ)..1, w t) =
