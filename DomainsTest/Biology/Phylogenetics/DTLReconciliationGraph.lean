@@ -8,6 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Phylogenetics.DTLReconciliationGraph
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # A zero-cost boundary case for the undated reconciliation graph
@@ -32,16 +35,15 @@ example : classify [false] [false] [true] = some (.transfer, [false], [true]) :=
 example : classify [] [false] [true] = some (.speciation, [false], [true]) := by decide
 example : classify [] [false] [false] = some (.duplication, [], []) := by decide
 
-example : cost 2 5 3 [(([], []), .fork .duplication [] []),
+example : cost (2 : ℕ) 5 3 [(([], []), .fork .duplication [] []),
     (([false], []), .loss false), (([true], []), .fork .transfer [] [true])] = 10 := by decide
 
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 2000000 in
-/-- With nonnegative costs there are finite rooted binary trees, a leaf map and a finite height
-bound such that, at zero duplication, transfer and loss cost, there are 15 distinct optimal
-mappings, 15 distinct induced event sequences, and 17 distinct traversals of their union graph.
-Every path at every source is exhausted at the stated bound. Every induced sequence is a
-traversal, but two traversal sequences have no preimage among the minimum-cost mappings.
+/-- At zero duplication, transfer and loss cost, some finite rooted binary trees and leaf map
+have 15 optimal mappings but 17 traversal event sets. Every mapping's event set is represented,
+two traversal sets have no preimage, and no bijection between the two finite types exists.
+The height certificate checks every source, so increasing the enumeration bound changes nothing.
 Sources: counterexample derived here from Mawhorter and Libeskind-Hadas (2019), “Maximum
 parsimony reconciliations” and “Reconciliation graphs and traversals”. -/
 theorem zero_cost_traversal_surplus :
@@ -49,12 +51,19 @@ theorem zero_cost_traversal_surplus :
       let rs := minimumCost (0 : ℕ) 0 0 (reconciliations species gene leafMap)
       let es := graphEvents rs
       let starts := sourceMappings leafMap rs
-      let encoded := (rs.map Prod.snd).eraseDups
-      let walked := (starts.flatMap (traversals es h)).eraseDups
-      starts.all (exhausts es h) = true ∧ (rs.map Prod.fst).eraseDups.length = 15 ∧
-        encoded.length = 15 ∧ walked.length = 17 ∧ encoded.all walked.contains = true ∧
-        (walked.filter fun path => !encoded.contains path).length = 2 := by
+      let maps := (rs.map Prod.fst).toFinset
+      let encoded := (rs.map fun r => r.2.toFinset).toFinset
+      let walked := ((starts.flatMap (traversals es h)).map List.toFinset).toFinset
+      starts.all (exhausts es h) = true ∧ maps.card = 15 ∧ encoded.card = 15 ∧
+        walked.card = 17 ∧ encoded ⊆ walked ∧ (walked \ encoded).card = 2 ∧
+        ¬ Nonempty (↥maps ≃ ↥walked) := by
   refine ⟨cherry, paired, leafSpecies, 4, ?_⟩
+  dsimp only
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, ?_⟩
+  rintro ⟨e⟩
+  have eq := Fintype.card_congr e
+  simp only [Fintype.card_coe] at eq
+  revert eq
   decide
 
 end DTLReconciliation
