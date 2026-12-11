@@ -13,6 +13,8 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+public import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -97,6 +99,7 @@ private theorem feedback_deriv {c : ℝ} (hc : 0 < c) (γ : ℝ) :
   have hd := ((hasDerivAt_const c c).div (hasDerivAt_id c) hc.ne').rpow_const
     (p := γ) (Or.inl (show c / c ≠ 0 by simp [hc.ne']))
   convert hd.sub_const 1 using 1
+  · rfl
   change -γ / c = (0 * c - c * 1) / c ^ 2 * γ * (c / c) ^ (γ - 1)
   rw [div_self hc.ne', Real.one_rpow]
   field_simp
@@ -372,9 +375,63 @@ theorem critical_pair {k : ℝ} (hk : 0 < k) :
   have hy : (s * w) ^ 2 = w ^ 2 := by
     rcases hs with hs | hs <;> change s = _ at hs <;> subst s <;> ring
   apply (locus_iff 0 (s * w) criticalGain).2
-  dsimp only
   rw [zero_add, hy, one_pow, hw, hg]
   constructor <;> ring
+
+open Filter Topology in
+/-- For a positive transit rate `k`, each of the two imaginary modes at the critical gain
+continues locally as a differentiable eigenvalue branch, whose real part has positive
+slope as a function of real feedback gain. This is a transverse spectral crossing; it makes
+no assertion about the existence or stability of nonlinear periodic orbits.
+
+Sources: Fornari, Pin, Yates, Mettetal & Collins (2020), Results, classical Friberg model,
+Fig. 2, https://doi.org/10.1002/psp4.12514; transversality derived here. -/
+theorem critical_crossing {k : ℝ} (hk : 0 < k) {s : ℝ} (hs : s ∈ ({-1, 1} : Set ℝ)) :
+    ∃ r : ℝ → ℂ, r criticalGain = (k : ℂ) * ⟨0, s * (Real.sqrt 2 - 1)⟩ ∧
+      (∀ᶠ g in 𝓝 criticalGain, r g ∈ spectrum ℂ ((homeostaticMatrix k g).map (algebraMap ℝ ℂ))) ∧
+      ∃ d > 0, HasDerivAt (fun g => (r g).re) d criticalGain := by
+  let y := s * (Real.sqrt 2 - 1)
+  let z : ℂ := ⟨0, y⟩
+  let f (u : ℂ) := -(u * (u + 1) ^ 4)
+  let D := -((z + 1) ^ 3 * (1 + 5 * z))
+  have hr := (scaled_spec hk z).1 (critical_pair hk s hs)
+  have hfz : f z = (criticalGain : ℂ) := by dsimp [f]; linear_combination -hr
+  have hd : HasStrictDerivAt f D z := by
+    have h := ((hasStrictDerivAt_id z).mul (((hasStrictDerivAt_id z).add_const 1).pow 4)).neg
+    convert h using 1 <;> first | rfl | (dsimp [D]; ring)
+  have hy : y ^ 2 = (Real.sqrt 2 - 1) ^ 2 := by
+    dsimp [y]; rcases hs with h | h <;> change s = _ at h <;> subst s <;> ring
+  have hratio : 1 - y ^ 2 = 2 * (Real.sqrt 2 - 1) := by
+    rw [hy]; linear_combination -Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have hquart : y ^ 4 - 6 * y ^ 2 + 1 = 0 := by
+    have H := congrArg (fun a : ℝ => a ^ 2) hratio
+    dsimp only at H
+    linear_combination H + 4 * (hy.symm)
+  have hb : y ^ 2 < 1 / 4 := by
+    rw [hy, ← offset_zero]
+    nlinarith [offset_zero_bounds.2, offset_nonneg 0]
+  have hre : D.re = -1 + 18 * y ^ 2 - 5 * y ^ 4 := by
+    simp only [D, z, pow_succ, pow_zero, Complex.neg_re, Complex.mul_re, Complex.mul_im,
+      Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, Complex.ofNat_re,
+      Complex.ofNat_im]
+    ring
+  have hD : 0 < D.re := by linarith [hre, hquart]
+  have hn : D ≠ 0 := fun h => (ne_of_gt hD) (by rw [h, Complex.zero_re])
+  let b := hd.localInverse f D z hn
+  have hleft : b (f z) = z := (hd.eventually_left_inverse hn).self_of_nhds
+  have hright : ∀ᶠ u in 𝓝 (f z), f (b u) = u := hd.eventually_right_inverse hn
+  have hder : HasStrictDerivAt b D⁻¹ (f z) := hd.to_localInverse hn
+  rw [hfz] at hleft hright hder
+  refine ⟨fun g => (k : ℂ) * b g, by rw [hleft], ?_, k * (D⁻¹).re, ?_, ?_⟩
+  · filter_upwards [Complex.continuous_ofReal.continuousAt.eventually hright] with g hg
+    apply (scaled_spec hk _).2
+    change -(b g * (b g + 1) ^ 4) = (g : ℂ) at hg
+    linear_combination -hg
+  · rw [Complex.inv_re]
+    have hN := Complex.normSq_pos.mpr hn
+    exact mul_pos hk (by positivity)
+  · simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] using
+      hder.hasDerivAt.real_of_complex.const_mul k
 
 /-- For positive common rate `k` and feedback gain `γ > 40 √2 - 56`, the drug-free
 homeostatic Jacobian has an eigenvalue with strictly positive real part.
