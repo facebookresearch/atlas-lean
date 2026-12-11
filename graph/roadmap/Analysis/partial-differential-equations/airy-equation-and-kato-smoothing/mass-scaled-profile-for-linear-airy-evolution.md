@@ -1,6 +1,6 @@
 # Mass-scaled profile for linear Airy evolution
 
-For $u_t=u_{xxx}$ on the line at $t>0$, use the similarity form $u(x,t)=t^{-1/3}\phi(\xi)$ with $\xi=xt^{-1/3}$. This is the normalization in which the spatial dilation and amplitude have the same weight. A sufficiently differentiable profile satisfies
+Let $\phi:\mathbb R\to\mathbb R$ be three times differentiable. Suppose $u(x,t)=t^{-1/3}\phi(\xi)$, with $\xi=xt^{-1/3}$, solves $u_t=u_{xxx}$ on the line for $t>0$. This choice gives the spatial dilation and the amplitude the same weight. Then the profile satisfies
 
 $$\phi'''=-\tfrac13(\xi\phi)'.$$
 
@@ -15,6 +15,7 @@ With the integration constant set to zero, its second-order equation is $\phi''=
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): differentiate the amplitude and similarity variable at fixed $x$, and take three spatial derivatives at fixed $t$.
+- [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): differentiating the amplitude times the profile in time gives the two terms proportional to $\phi$ and $\xi\phi'$, whose sum is $(\xi\phi)'$.
 - [Zero derivative within a closed interval gives a constant function](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): integrate the derivative identity on intervals before selecting the zero integration constant.
 
 ## Sources

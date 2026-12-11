@@ -15,6 +15,7 @@ For the zero-integration-constant branch chosen in the worked example, it become
 
 - [Scaling weights for the viscous Burgers equation](scaling-weights-for-the-viscous-burgers-equation.md): use the two matched weights in the fixed-dilation profile.
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): differentiate at fixed space and at fixed time separately.
+- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): at fixed space differentiate $t^{-1/2}\phi(xt^{-1/2})$ as a product; in the profile variable $(\phi^2/2)'=\phi\phi'$ gives the nonlinear term in the integrated equation.
 - [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): the integrated expression is constant on intervals; the example selects zero.
 
 ## Sources
