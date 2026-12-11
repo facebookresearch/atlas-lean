@@ -8,20 +8,27 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Economics.Preference.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Support
+import Domains.Economics.Risk.FiniteLotteryCriteria
 import Mathlib.MeasureTheory.Integral.IntegrableOn
+import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.Order.Compact
 
 /-!
 # Matching choices make random self-control more temptation averse
 
 Let `Z` be a finite set of prizes. A lottery is a probability vector in the standard simplex
-`Δ(Z) ⊆ ℝ^Z`, an expected-utility (EU) function is identified with its payoff vector `w ∈ ℝ^Z`,
-with value `w(α) = ∑ z, w z * α z` at a lottery `α`, and a menu is a nonempty compact set of
-lotteries. A random Strotz representation `(u, μ)` values a menu `x` by
-`V_RS(x) = ∫ max_{β ∈ B_w(x)} u(β) μ(dw)`, where `B_w(x)` is the set of best elements of `x` for
-`w`, and a random GP (Gul–Pesendorfer) representation `(û, ν)` values it by
+`Δ(Z) ⊆ ℝ^Z`, the weights of an element of Mathlib's `StdSimplex ℝ Z`; an expected-utility (EU)
+function is identified with its payoff vector `w ∈ ℝ^Z`, with value `w(α) = w ⬝ᵥ α`
+(`dotProduct`) at a lottery `α`, and a menu is a nonempty compact set of lotteries. The best
+elements `B_w(x)` of a menu `x` for `w` are the choice from `x` of the relation `w(α) ≤ w(β)`
+(`MathlibExt.Economics.PreferenceRelation.choice`). A random Strotz representation `(u, μ)` values
+a menu `x` by `V_RS(x) = ∫ max_{β ∈ B_w(x)} u(β) μ(dw)`, and a random GP (Gul–Pesendorfer)
+representation `(û, ν)` values it by
 `V_RGP(x) = ∫ [max_{α ∈ x} (û(α) + v(α)) - max_{α ∈ x} v(α)] ν(dv)`. Their selection functions
 describe choices from menus. Dekel and Lipman show that if one random choice function is generated
 by selection functions of both, and `û` is a positive affine transformation of `u`, then the
@@ -39,14 +46,17 @@ in the EU function for each menu, whose values matter on the support of the meas
 choice function assigns a measure on `ℝ^Z` to each menu, and only its values on measurable subsets
 of the menu are constrained.
 
-For a menu `x`, the random Strotz value is the integral of `u(β*(x, w))`, and the random GP value
-is at most the integral of `û(β̂*(x, v))`; both are integrals of `u` and `û` against the choice
-measure of `x` (`map_eq_map_of_generates`), and `û = a u + c` on lotteries.
+Under the theorem's hypotheses, let $P_x$ be the common law of the two selections from menu $x$.
+Then $V_{RS}(x)=\int u\,dP_x$ and $V_{RGP}(x)\le\int \hat u\,dP_x$.
+The measure $P_x$ agrees with $\rho_x$ on the menu; $\rho_x$ may have additional mass outside it.
 
-Public helpers: `eu`, `IsLottery`, `IsMenu`, `bestSet`, `randomStrotzValue`, `randomGPValue`,
-`IsStrotzSelection`, `IsGPSelection`, `Generates`, `IsMoreTemptationAverse`, `eu_add`,
-`continuous_eu`, `abs_eu_le`, `eu_of_affine`, `bestSet_singleton`, `randomStrotzValue_singleton`,
-`randomGPValue_singleton`, `randomStrotzValue_eq`, `randomGPValue_le` and `map_eq_map_of_generates`.
+On a lottery, `û = a u + c` gives `û(α) = a u(α) + c` by
+`MathlibExt.Economics.Risk.expectedUtility_comp_affine`.
+
+Public helpers: `IsMenu`, `randomStrotzValue`, `randomGPValue`, `IsStrotzSelection`,
+`IsGPSelection`, `Generates`, `IsMoreTemptationAverse`, `abs_dotProduct_le`, `dotProduct_of_affine`,
+`choice_singleton`, `randomStrotzValue_singleton`, `randomGPValue_singleton`,
+`randomStrotzValue_eq`, `randomGPValue_le` and `map_eq_map_of_generates`.
 
 ## References
 
@@ -58,91 +68,91 @@ Public helpers: `eu`, `IsLottery`, `IsMenu`, `bestSet`, `randomStrotzValue`, `ra
 
 namespace Domains.Economics.Temptation
 
-open MeasureTheory Set
+open MeasureTheory Set Matrix Convexity MathlibExt.Economics
 
 variable {Z : Type*} [Fintype Z]
 
-/-! ### Lotteries, menus and the two values -/
+/-! ### Menus and the two values -/
 
--- The value `w(α) = ∑ z, w z * α z` of the lottery `α` for the EU function with payoff vector `w`.
-def eu (w α : Z → ℝ) : ℝ := ∑ z, w z * α z
+-- A menu: a nonempty compact set of lotteries, the weight vectors of `StdSimplex ℝ Z`.
+@[nolint docBlame]
+def IsMenu (x : Set (Z → ℝ)) : Prop :=
+  x.Nonempty ∧ IsCompact x ∧ x ⊆ range (fun t : StdSimplex ℝ Z => ⇑t.weights)
 
--- A lottery: a probability vector on `Z`, with nonnegative entries summing to `1`.
-def IsLottery (α : Z → ℝ) : Prop := (∀ z, 0 ≤ α z) ∧ ∑ z, α z = 1
-
--- A menu: a nonempty compact set of lotteries.
-def IsMenu (x : Set (Z → ℝ)) : Prop := x.Nonempty ∧ IsCompact x ∧ ∀ α ∈ x, IsLottery α
-
--- The best elements `B_w(x) = {β ∈ x | w(β) ≥ w(α) for all α ∈ x}` of `x` for `w`.
-def bestSet (w : Z → ℝ) (x : Set (Z → ℝ)) : Set (Z → ℝ) :=
-  {β | β ∈ x ∧ ∀ α ∈ x, eu w α ≤ eu w β}
-
--- The random Strotz value `V_RS(x) = ∫ max_{β ∈ B_w(x)} u(β) μ(dw)` of a menu `x`.
+-- The random Strotz value `V_RS(x) = ∫ max_{β ∈ B_w(x)} u(β) μ(dw)` of a menu `x`, where
+-- `B_w(x)` is the choice from `x` of the relation `w ⬝ᵥ α ≤ w ⬝ᵥ β`.
+@[nolint docBlame]
 noncomputable def randomStrotzValue (u : Z → ℝ) (μ : Measure (Z → ℝ)) (x : Set (Z → ℝ)) : ℝ :=
-  ∫ w, sSup (eu u '' bestSet w x) ∂μ
+  ∫ w, sSup ((u ⬝ᵥ ·) '' PreferenceRelation.choice (fun b a => w ⬝ᵥ a ≤ w ⬝ᵥ b) x) ∂μ
 
 -- The random GP value `V_RGP(x) = ∫ [max_{α ∈ x} (u(α) + v(α)) - max_{α ∈ x} v(α)] ν(dv)`.
+@[nolint docBlame]
 noncomputable def randomGPValue (u : Z → ℝ) (ν : Measure (Z → ℝ)) (x : Set (Z → ℝ)) : ℝ :=
-  ∫ v, (sSup ((fun α => eu u α + eu v α) '' x) - sSup (eu v '' x)) ∂ν
+  ∫ v, (sSup ((fun α => u ⬝ᵥ α + v ⬝ᵥ α) '' x) - sSup ((v ⬝ᵥ ·) '' x)) ∂ν
 
 -- A selection function for the random Strotz representation `(u, μ)`: for every menu `x`, a
 -- measurable map `w ↦ β*(x, w)` with `β*(x, w) ∈ B_u(B_w(x))` for every `w` in the support of `μ`.
+@[nolint docBlame]
 def IsStrotzSelection (u : Z → ℝ) (μ : Measure (Z → ℝ))
     (β : Set (Z → ℝ) → (Z → ℝ) → Z → ℝ) : Prop :=
-  ∀ x, IsMenu x → Measurable (β x) ∧ ∀ w ∈ μ.support, β x w ∈ bestSet u (bestSet w x)
+  ∀ x, IsMenu x → Measurable (β x) ∧ ∀ w ∈ μ.support,
+    β x w ∈ PreferenceRelation.choice (fun b a => u ⬝ᵥ a ≤ u ⬝ᵥ b)
+      (PreferenceRelation.choice (fun b a => w ⬝ᵥ a ≤ w ⬝ᵥ b) x)
 
 -- A selection function for the random GP representation `(u, ν)`: for every menu `x`, a measurable
 -- map `v ↦ β̂*(x, v)` with `β̂*(x, v) ∈ B_{u+v}(x)` for every `v` in the support of `ν`.
+@[nolint docBlame]
 def IsGPSelection (u : Z → ℝ) (ν : Measure (Z → ℝ))
     (β : Set (Z → ℝ) → (Z → ℝ) → Z → ℝ) : Prop :=
-  ∀ x, IsMenu x → Measurable (β x) ∧ ∀ v ∈ ν.support, β x v ∈ bestSet (u + v) x
+  ∀ x, IsMenu x → Measurable (β x) ∧ ∀ v ∈ ν.support,
+    β x v ∈ PreferenceRelation.choice (fun b a => (u + v) ⬝ᵥ a ≤ (u + v) ⬝ᵥ b) x
 
 -- The random choice function `ρ` is generated by the selection function `β` for the measure `μ`:
 -- `ρ_x(E) = μ({w | β(x, w) ∈ E})` for every menu `x` and every measurable `E ⊆ x`.
+@[nolint docBlame]
 def Generates (μ : Measure (Z → ℝ)) (β : Set (Z → ℝ) → (Z → ℝ) → Z → ℝ)
     (ρ : Set (Z → ℝ) → Measure (Z → ℝ)) : Prop :=
   ∀ x, IsMenu x → ∀ E, MeasurableSet E → E ⊆ x → ρ x E = μ {w | β x w ∈ E}
 
 -- The weak preference `pref₂` on menus (`pref x y` meaning `x ⪰ y`) is more temptation averse than
--- `pref₁`: the two agree on singleton menus, and for every menu `x` and `α ∈ x`, `{α} ≻₁ x`
--- implies `{α} ≻₂ x`.
+-- `pref₁`: the two agree on the menus of one lottery, and for every menu `x` and `α ∈ x`,
+-- `{α} ≻₁ x` implies `{α} ≻₂ x`.
+@[nolint docBlame]
 def IsMoreTemptationAverse (pref₁ pref₂ : Set (Z → ℝ) → Set (Z → ℝ) → Prop) : Prop :=
-  (∀ α β, IsLottery α → IsLottery β → (pref₁ {α} {β} ↔ pref₂ {α} {β})) ∧
+  (∀ s t : StdSimplex ℝ Z, pref₁ {⇑s.weights} {⇑t.weights} ↔ pref₂ {⇑s.weights} {⇑t.weights}) ∧
     ∀ x, IsMenu x → ∀ α ∈ x, pref₁ {α} x ∧ ¬ pref₁ x {α} → pref₂ {α} x ∧ ¬ pref₂ x {α}
 
 /-! ### Expected utility -/
 
--- The value of a lottery is additive in the EU function.
-theorem eu_add (u v α : Z → ℝ) : eu (u + v) α = eu u α + eu v α := by
-  simp only [eu, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
--- The value is jointly continuous in the EU function and the lottery.
-theorem continuous_eu : Continuous fun p : (Z → ℝ) × (Z → ℝ) => eu p.1 p.2 := by
-  unfold eu
-  fun_prop
-
-private theorem continuous_eu_left (w : Z → ℝ) : Continuous (eu w) :=
-  continuous_eu.comp (Continuous.prodMk continuous_const continuous_id)
+private theorem continuous_dotProduct_left (w : Z → ℝ) : Continuous (w ⬝ᵥ ·) :=
+  continuous_const.dotProduct continuous_id
 
 -- On lotteries, the value is bounded by `∑ z, |w z|`.
-theorem abs_eu_le (w : Z → ℝ) {α : Z → ℝ} (hα : IsLottery α) : |eu w α| ≤ ∑ z, |w z| := by
-  unfold eu
+theorem abs_dotProduct_le (w : Z → ℝ) {α : Z → ℝ}
+    (hα : α ∈ range (fun t : StdSimplex ℝ Z => ⇑t.weights)) : |w ⬝ᵥ α| ≤ ∑ z, |w z| := by
+  obtain ⟨t, rfl⟩ := hα
+  unfold dotProduct
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun z _ => ?_)
-  have h1 : α z ≤ 1 :=
-    hα.2 ▸ Finset.single_le_sum (fun i _ => hα.1 i) (Finset.mem_univ z)
-  rw [abs_mul, abs_of_nonneg (hα.1 z)]
+  have h1 : t.weights z ≤ 1 :=
+    t.total_of_fintype ▸ Finset.single_le_sum (fun i _ => t.weights_nonneg i) (Finset.mem_univ z)
+  rw [abs_mul, abs_of_nonneg (t.weights_nonneg z)]
   exact mul_le_of_le_one_right (abs_nonneg _) h1
 
 -- On lotteries, `û = a u + c` coordinatewise gives `û(α) = a u(α) + c`.
-theorem eu_of_affine {u û : Z → ℝ} {a c : ℝ} (hû : ∀ z, û z = a * u z + c) {α : Z → ℝ}
-    (hα : IsLottery α) : eu û α = a * eu u α + c := by
-  simp only [eu, hû, add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum, hα.2, mul_one]
+theorem dotProduct_of_affine {u û : Z → ℝ} {a c : ℝ} (hû : ∀ z, û z = a * u z + c) {α : Z → ℝ}
+    (hα : α ∈ range (fun t : StdSimplex ℝ Z => ⇑t.weights)) : û ⬝ᵥ α = a * (u ⬝ᵥ α) + c := by
+  obtain ⟨t, rfl⟩ := hα
+  have h : ∀ v : Z → ℝ, v ⬝ᵥ ⇑t.weights = ExpectedUtility.expectedUtility v t := fun v => by
+    simp only [dotProduct, ExpectedUtility.expectedUtility, mul_comm]
+  rw [h, h, show û = (fun w => a * w + c) ∘ u from funext hû]
+  exact Risk.expectedUtility_comp_affine a c t u
 
 omit [Fintype Z] in
 private theorem sSup_image_eq {f : (Z → ℝ) → ℝ} {s : Set (Z → ℝ)} {b : Z → ℝ} (hb : b ∈ s)
     (h : ∀ a ∈ s, f a ≤ f b) : sSup (f '' s) = f b :=
   IsGreatest.csSup_eq ⟨mem_image_of_mem f hb, by rintro _ ⟨a, ha, rfl⟩; exact h a ha⟩
 
+omit [Fintype Z] in
 private theorem exists_eq_sSup_image {x : Set (Z → ℝ)} (hx : IsMenu x) {f : (Z → ℝ) → ℝ}
     (hf : Continuous f) : ∃ b ∈ x, sSup (f '' x) = f b ∧ ∀ a ∈ x, f a ≤ f b := by
   obtain ⟨b, hb, hmax⟩ := hx.2.1.exists_isMaxOn hx.1 hf.continuousOn
@@ -151,7 +161,8 @@ private theorem exists_eq_sSup_image {x : Set (Z → ℝ)} (hx : IsMenu x) {f : 
 /-! ### Singleton menus -/
 
 -- The only best element of a singleton menu is its lottery.
-theorem bestSet_singleton (w α : Z → ℝ) : bestSet w {α} = {α} := by
+theorem choice_singleton (w α : Z → ℝ) :
+    PreferenceRelation.choice (fun b a => w ⬝ᵥ a ≤ w ⬝ᵥ b) {α} = {α} := by
   ext β
   constructor
   · exact fun h => h.1
@@ -162,12 +173,12 @@ theorem bestSet_singleton (w α : Z → ℝ) : bestSet w {α} = {α} := by
 
 -- The random Strotz value of a singleton menu `{α}` is `u(α)`.
 theorem randomStrotzValue_singleton (u : Z → ℝ) (μ : Measure (Z → ℝ)) [IsProbabilityMeasure μ]
-    (α : Z → ℝ) : randomStrotzValue u μ {α} = eu u α := by
-  simp [randomStrotzValue, bestSet_singleton]
+    (α : Z → ℝ) : randomStrotzValue u μ {α} = u ⬝ᵥ α := by
+  simp [randomStrotzValue, choice_singleton]
 
 -- The random GP value of a singleton menu `{α}` is `u(α)`.
 theorem randomGPValue_singleton (u : Z → ℝ) (ν : Measure (Z → ℝ)) [IsProbabilityMeasure ν]
-    (α : Z → ℝ) : randomGPValue u ν {α} = eu u α := by
+    (α : Z → ℝ) : randomGPValue u ν {α} = u ⬝ᵥ α := by
   simp [randomGPValue]
 
 /-! ### The two values and the selection functions -/
@@ -175,7 +186,7 @@ theorem randomGPValue_singleton (u : Z → ℝ) (ν : Measure (Z → ℝ)) [IsPr
 -- The random Strotz value of a menu is the integral of `u(β*(x, w))`.
 theorem randomStrotzValue_eq {u : Z → ℝ} {μ : Measure (Z → ℝ)}
     {β : Set (Z → ℝ) → (Z → ℝ) → Z → ℝ} (hβ : IsStrotzSelection u μ β) {x : Set (Z → ℝ)}
-    (hx : IsMenu x) : randomStrotzValue u μ x = ∫ w, eu u (β x w) ∂μ := by
+    (hx : IsMenu x) : randomStrotzValue u μ x = ∫ w, u ⬝ᵥ β x w ∂μ := by
   refine integral_congr_ae ?_
   filter_upwards [Measure.support_mem_ae (μ := μ)] with w hw
   obtain ⟨hbx, hmax⟩ := (hβ x hx).2 w hw
@@ -184,39 +195,42 @@ theorem randomStrotzValue_eq {u : Z → ℝ} {μ : Measure (Z → ℝ)}
 -- The random GP value of a menu is at most the integral of `u(β̂*(x, v))`.
 theorem randomGPValue_le {u : Z → ℝ} {ν : Measure (Z → ℝ)} [IsFiniteMeasure ν]
     {β : Set (Z → ℝ) → (Z → ℝ) → Z → ℝ} (hβ : IsGPSelection u ν β) {x : Set (Z → ℝ)}
-    (hx : IsMenu x) : randomGPValue u ν x ≤ ∫ v, eu u (β x v) ∂ν := by
+    (hx : IsMenu x) : randomGPValue u ν x ≤ ∫ v, u ⬝ᵥ β x v ∂ν := by
   obtain ⟨hmeas, hsel⟩ := hβ x hx
   have hcont : Continuous fun v : Z → ℝ =>
-      sSup ((fun α => eu u α + eu v α) '' x) - sSup (eu v '' x) := by
+      sSup ((fun α => u ⬝ᵥ α + v ⬝ᵥ α) '' x) - sSup ((v ⬝ᵥ ·) '' x) := by
     refine Continuous.sub ?_ ?_
-    · exact hx.2.1.continuous_sSup (f := fun v α => eu u α + eu v α)
-        (((continuous_eu_left u).comp continuous_snd).add continuous_eu)
-    · exact hx.2.1.continuous_sSup (f := fun v α => eu v α) continuous_eu
+    · exact hx.2.1.continuous_sSup (f := fun v α => u ⬝ᵥ α + v ⬝ᵥ α)
+        ((continuous_const.dotProduct continuous_snd).add
+          (continuous_fst.dotProduct continuous_snd))
+    · exact hx.2.1.continuous_sSup (f := fun v α => v ⬝ᵥ α)
+        (continuous_fst.dotProduct continuous_snd)
   -- The integrand is bounded by `∑ z, |u z|`.
   have hbound : ∀ v : Z → ℝ,
-      ‖sSup ((fun α => eu u α + eu v α) '' x) - sSup (eu v '' x)‖ ≤ ∑ z, |u z| := by
+      ‖sSup ((fun α => u ⬝ᵥ α + v ⬝ᵥ α) '' x) - sSup ((v ⬝ᵥ ·) '' x)‖ ≤ ∑ z, |u z| := by
     intro v
-    obtain ⟨b₁, hb₁, h₁, hmax₁⟩ := exists_eq_sSup_image hx (f := fun α => eu u α + eu v α)
-      ((continuous_eu_left u).add (continuous_eu_left v))
-    obtain ⟨b₂, hb₂, h₂, hmax₂⟩ := exists_eq_sSup_image hx (continuous_eu_left v)
+    obtain ⟨b₁, hb₁, h₁, hmax₁⟩ := exists_eq_sSup_image hx (f := fun α => u ⬝ᵥ α + v ⬝ᵥ α)
+      ((continuous_dotProduct_left u).add (continuous_dotProduct_left v))
+    obtain ⟨b₂, hb₂, h₂, hmax₂⟩ := exists_eq_sSup_image hx (continuous_dotProduct_left v)
     rw [h₁, h₂, Real.norm_eq_abs, abs_le]
-    have hu₁ := abs_le.1 (abs_eu_le u (hx.2.2 b₁ hb₁))
-    have hu₂ := abs_le.1 (abs_eu_le u (hx.2.2 b₂ hb₂))
+    have hu₁ := abs_le.1 (abs_dotProduct_le u (hx.2.2 hb₁))
+    have hu₂ := abs_le.1 (abs_dotProduct_le u (hx.2.2 hb₂))
     have hv := hmax₂ b₁ hb₁
     have huv := hmax₁ b₂ hb₂
     constructor <;> linarith
-  have hgmeas : Measurable fun v => eu u (β x v) := (continuous_eu_left u).measurable.comp hmeas
-  have hgbound : ∀ᵐ v ∂ν, ‖eu u (β x v)‖ ≤ ∑ z, |u z| := by
+  have hgmeas : Measurable fun v => u ⬝ᵥ β x v :=
+    (continuous_dotProduct_left u).measurable.comp hmeas
+  have hgbound : ∀ᵐ v ∂ν, ‖u ⬝ᵥ β x v‖ ≤ ∑ z, |u z| := by
     filter_upwards [Measure.support_mem_ae (μ := ν)] with v hv
-    exact abs_eu_le u (hx.2.2 _ (hsel v hv).1)
+    exact abs_dotProduct_le u (hx.2.2 (hsel v hv).1)
   refine integral_mono_ae (Integrable.of_bound hcont.aestronglyMeasurable _ (ae_of_all _ hbound))
     (Integrable.of_bound hgmeas.aestronglyMeasurable _ hgbound) ?_
   filter_upwards [Measure.support_mem_ae (μ := ν)] with v hv
   obtain ⟨hbx, hmax⟩ := hsel v hv
-  have h1 : sSup ((fun α => eu u α + eu v α) '' x) = eu u (β x v) + eu v (β x v) :=
-    sSup_image_eq hbx fun a ha => by simpa only [eu_add] using hmax a ha
-  have h2 : eu v (β x v) ≤ sSup (eu v '' x) :=
-    le_csSup ((hx.2.1.image (continuous_eu_left v)).bddAbove) (mem_image_of_mem _ hbx)
+  have h1 : sSup ((fun α => u ⬝ᵥ α + v ⬝ᵥ α) '' x) = u ⬝ᵥ β x v + v ⬝ᵥ β x v :=
+    sSup_image_eq hbx fun a ha => by simpa only [add_dotProduct] using hmax a ha
+  have h2 : v ⬝ᵥ β x v ≤ sSup ((v ⬝ᵥ ·) '' x) :=
+    le_csSup ((hx.2.1.image (continuous_dotProduct_left v)).bddAbove) (mem_image_of_mem _ hbx)
   rw [h1]
   linarith
 
@@ -284,39 +298,40 @@ theorem isMoreTemptationAverse_of_generates {μ ν : Measure (Z → ℝ)} [IsPro
     (hρs : Generates μ βs ρ) (hβh : IsGPSelection û ν βh) (hρh : Generates ν βh ρ) :
     IsMoreTemptationAverse (fun x y => randomStrotzValue u μ y ≤ randomStrotzValue u μ x)
       (fun x y => randomGPValue û ν y ≤ randomGPValue û ν x) := by
-  refine ⟨fun α β hα hβ => ?_, fun x hx α hα => ?_⟩
-  · simp only [randomStrotzValue_singleton, randomGPValue_singleton, eu_of_affine hû hα,
-      eu_of_affine hû hβ]
+  refine ⟨fun s t => ?_, fun x hx α hα => ?_⟩
+  · simp only [randomStrotzValue_singleton, randomGPValue_singleton,
+      dotProduct_of_affine hû (mem_range_self s), dotProduct_of_affine hû (mem_range_self t)]
     constructor
     · intro h
       nlinarith
     · intro h
       exact le_of_mul_le_mul_left (by linarith) ha
   · rintro ⟨-, hlt⟩
-    have hαs : IsLottery α := hx.2.2 α hα
     dsimp only at hlt ⊢
     rw [randomStrotzValue_singleton] at hlt
-    rw [randomGPValue_singleton, eu_of_affine hû hαs]
+    rw [randomGPValue_singleton, dotProduct_of_affine hû (hx.2.2 hα)]
     -- The random GP value of `x` is at most `a V_RS(x) + c`.
     have hS := randomStrotzValue_eq hβs hx
-    have hint : Integrable (fun w => eu u (βs x w)) μ := by
-      refine Integrable.of_bound ((continuous_eu_left u).measurable.comp
+    have hint : Integrable (fun w => u ⬝ᵥ βs x w) μ := by
+      refine Integrable.of_bound ((continuous_dotProduct_left u).measurable.comp
         (hβs x hx).1).aestronglyMeasurable (∑ z, |u z|) ?_
       filter_upwards [Measure.support_mem_ae (μ := μ)] with w hw
-      exact abs_eu_le u (hx.2.2 _ ((hβs x hx).2 w hw).1.1)
+      exact abs_dotProduct_le u (hx.2.2 ((hβs x hx).2 w hw).1.1)
     have hGP : randomGPValue û ν x ≤ a * randomStrotzValue u μ x + c := by
       refine (randomGPValue_le hβh hx).trans (le_of_eq ?_)
-      rw [← integral_map (hβh x hx).1.aemeasurable (continuous_eu_left û).aestronglyMeasurable,
+      rw [← integral_map (hβh x hx).1.aemeasurable
+          (continuous_dotProduct_left û).aestronglyMeasurable,
         ← map_eq_map_of_generates hβs hρs hβh hρh hx,
-        integral_map (hβs x hx).1.aemeasurable (continuous_eu_left û).aestronglyMeasurable, hS]
-      have hae : (fun w => eu û (βs x w)) =ᵐ[μ] fun w => a * eu u (βs x w) + c := by
+        integral_map (hβs x hx).1.aemeasurable
+          (continuous_dotProduct_left û).aestronglyMeasurable, hS]
+      have hae : (fun w => û ⬝ᵥ βs x w) =ᵐ[μ] fun w => a * (u ⬝ᵥ βs x w) + c := by
         filter_upwards [Measure.support_mem_ae (μ := μ)] with w hw
-        exact eu_of_affine hû (hx.2.2 _ ((hβs x hx).2 w hw).1.1)
+        exact dotProduct_of_affine hû (hx.2.2 ((hβs x hx).2 w hw).1.1)
       rw [integral_congr_ae hae, integral_add (hint.const_mul a) (integrable_const c),
         integral_const_mul]
       simp
-    have hlt' : randomStrotzValue u μ x < eu u α := lt_of_not_ge hlt
-    have hfin : randomGPValue û ν x < a * eu u α + c := by nlinarith
+    have hlt' : randomStrotzValue u μ x < u ⬝ᵥ α := lt_of_not_ge hlt
+    have hfin : randomGPValue û ν x < a * (u ⬝ᵥ α) + c := by nlinarith
     exact ⟨hfin.le, not_le.2 hfin⟩
 
 end Domains.Economics.Temptation
