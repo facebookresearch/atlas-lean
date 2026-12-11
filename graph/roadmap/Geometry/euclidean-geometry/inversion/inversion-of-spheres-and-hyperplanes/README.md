@@ -4,7 +4,7 @@ In a metric affine space modelled on a real inner product space with its norm di
 
 ## Idea
 
-The centre matters here: inversion fixes $c$ rather than sending it to infinity. The sphere through $c$ therefore contributes one point beyond the bisector. For the different case of a plane circle missing the centre, see [the image of a circle under inversion](../inversion-and-circle-chains/inversion-image-of-circle.md).
+The image of the sphere includes the inversion centre; the image of the perpendicular bisector omits it. For the different case of a plane circle missing the centre, see [the image of a circle under inversion](../inversion-and-circle-chains/inversion-image-of-circle.md).
 
 ## Statements
 
