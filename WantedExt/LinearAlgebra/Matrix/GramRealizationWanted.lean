@@ -28,15 +28,18 @@ semidefinite and `rank G ≤ d`. Moreover, any two real `d × m` matrices `P₁`
 
 For real matrices, `Matrix.IsHermitian` says that `G` is symmetric, `Matrix.PosSemidef` says that
 `G` is symmetric and `vᵀ G v ≥ 0` for every vector `v`, and `Matrix.orthogonalGroup (Fin d) ℝ` is
-the group of real `d × d` matrices `U` with `Uᵀ U = 1`. The hypotheses `_hm`, `_hd` and `_hG` state
-the ranges `m, d ≥ 1` and the symmetry of `G`; the type does not use their proofs.
+the group of real `d × d` matrices `U` with `Uᵀ U = 1`. The hypotheses `_hm` and `_hd` retain the
+page's positive dimensions, excluding the degenerate empty-matrix cases. The hypothesis `_hG`
+retains the page's symmetry convention; both positive semidefiniteness and a factorization
+`G = Pᵀ P` already imply symmetry.
 
-Sources: R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge University Press,
-2012, Theorem 7.2.10. A. B. Taylor, J. M. Hendrickx and F. Glineur, *Smooth strongly convex
-interpolation and exact worst-case performance of first-order methods*, Mathematical Programming
-161 (2017), 307–345, §3.2, state both directions of the equivalence for the Gram matrix of the
-initial point and the gradients of a first-order method,
-<https://doi.org/10.1007/s10107-016-1009-3>.
+Source: A. B. Taylor, J. M. Hendrickx and F. Glineur, *Smooth strongly convex interpolation and
+exact worst-case performance of first-order methods*, Mathematical Programming 161 (2017),
+307–345, [doi:10.1007/s10107-016-1009-3](https://doi.org/10.1007/s10107-016-1009-3).
+Section 3.2 of the accepted version (arXiv:1502.05666v6, pp. 12–13) states both directions of the
+rank-constrained equivalence for the Gram matrix of the initial point and gradients of a
+first-order method. The source notes that the factor is not unique but does not prove the
+orthogonal equivalence of any two factors.
 -/
 public theorem_wanted gram_realization (m d : ℕ) (_hm : 1 ≤ m) (_hd : 1 ≤ d)
     (G : Matrix (Fin m) (Fin m) ℝ) (_hG : G.IsHermitian) :
