@@ -19,7 +19,7 @@ The first inclusion is simultaneous: for any positive $r_1,\ldots,r_s$ a **singl
 
 For the upper inclusion fix $i$ and let $\lambda_j$ be the real numbers in the necklace power-sum formula. The weights $w_j=\lambda_j^4/\sum_h\lambda_h^4$ are nonnegative and sum to one. The two ratios become $\sum_jw_j^2$ and $\sum_jw_j^3$; the power-sum bound of Appendix A puts this pair in $\mathcal R$. Closedness preserves the inclusion in the limit.
 
-For the other inclusion, the authors construct host tournaments from Alon's triangle-free regular graphs. For coordinate $i$ the conditional-density matrix, up to zero rows and columns, is a positive multiple of the adjacency matrix of $r_i$ disjoint copies of the same graph. Its top adjacency eigenvalue dominates the fourth, eighth and twelfth power sums along the sequence. The scalar cancels in the ratios, leaving the limits $1/r_i$ and $1/r_i^2$.
+For the other inclusion, take one of [Alon's triangle-free regular graphs](alon-triangle-free-spectral-graphs.md) and apply the [host-matrix realization](tournament-host-matrix-realization.md) to all the prescribed multiplicities $r_i$. In a single copy of Alon's graph, the leading adjacency eigenvalue dominates the fourth, eighth and twelfth power sums along the sequence. For coordinate $i$, the matrix contains $r_i$ copies of that adjacency matrix up to a common scalar and zero rows and columns. Each power sum acquires a factor $r_i$; the scalar cancels in the ratios, leaving limits $1/r_i$ and $1/r_i^2$.
 
 ## Depends on
 
@@ -30,6 +30,8 @@ For the other inclusion, the authors construct host tournaments from Alon's tria
 ## Proof depends on
 
 - [Necklace densities as real power sums](necklace-density-power-sums.md)
+- [A tournament realizing disjoint-copy adjacency matrices](tournament-host-matrix-realization.md)
+- [Alon's triangle-free regular graphs with small nontrivial eigenvalues](alon-triangle-free-spectral-graphs.md)
 
 ## Sources
 

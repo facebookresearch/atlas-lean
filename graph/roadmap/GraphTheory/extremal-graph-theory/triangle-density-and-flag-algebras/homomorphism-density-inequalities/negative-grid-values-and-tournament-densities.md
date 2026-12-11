@@ -1,6 +1,6 @@
 # Negative grid values and negative tournament densities
 
-Fix $s\ge 1$ and a real polynomial $p$ in $s$ variables. Form the [quantum digraph $f(p)$ by clearing the necklace denominators](quantum-digraph-denominator-clearing.md). Then
+Fix $s\ge 1$ and an integer polynomial $p$ in $s$ variables. Take the [quantum digraph $f(p)$ encoding the sign of its penalty polynomial](quantum-digraph-denominator-clearing.md). Then
 
 $$
 \bigl(\exists\,r_1,\ldots,r_s\in\mathbb Z_{>0}:\ p(1/r_1,\ldots,1/r_s)<0\bigr)
@@ -12,9 +12,9 @@ where $T$ ranges over nonempty finite tournaments. The density of a quantum digr
 
 ## Proof sketch
 
-At a negative reciprocal tuple $u$, the penalty polynomial is negative at $(u,u^2)$, where squares are taken coordinatewise. By the inner inclusion of the necklace ratio lemma, there is one sequence of tournaments with positive denominators whose ratio pairs converge to all these coordinates simultaneously. Strict negativity persists by continuity. On such a tournament the factor clearing the denominators is positive, so $t(f(p),T)<0$.
+At a negative reciprocal tuple $u$, the penalty polynomial is negative at $(u,u^2)$, where squares are taken coordinatewise. By the inner inclusion of the necklace ratio lemma, there is one sequence of tournaments with positive denominators whose ratio pairs converge to all these coordinates simultaneously. Strict negativity persists by continuity, so the sign property of the encoding gives $t(f(p),T)<0$ for some tournament in the sequence.
 
-Conversely, a negative tournament density rules out a zero denominator, since the construction has density zero there. Its ratio pairs lie in $\mathcal R$ by the outer inclusion of the ratio lemma. The positive clearing factor makes the penalty polynomial negative at these pairs. The penalty lemma then gives a negative value of $p$ on the reciprocal grid.
+Conversely, a negative tournament density rules out a zero denominator, since the encoding has density zero there. Its ratio pairs lie in $\mathcal R$ by the outer inclusion of the ratio lemma. The sign property makes the penalty polynomial negative at these pairs. The penalty lemma then gives a negative value of $p$ on the reciprocal grid.
 
 ## Depends on
 

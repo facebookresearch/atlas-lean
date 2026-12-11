@@ -14,8 +14,6 @@ Theorem 1.4 of Chen, Lin, Ma and Wei is stated with real coefficients. Its proof
 
 ## Remarks
 
-If the empty tournament is admitted with density $1$ for an empty source and $0$ for every nonempty source, its inequality only tests the sum of the coefficients of empty sources. All digraphs in the hard instances may be taken nonempty: each monomial after clearing has a positive power of a length-four necklace density. Thus admitting this target does not change undecidability.
-
 Disjoint union multiplies homomorphism densities in the same target, so polynomial inequalities in these densities can also be written as linear ones. The [finite graph theorem](linear-graph-density-undecidability.md) and the [kernel theorem](validity-of-kernel-homomorphism-density-inequal.md) concern different classes of hosts.
 
 ## Depends on

@@ -10,14 +10,7 @@ Here $t(D,T)$ counts arc-preserving maps from $D$ to $T$, divided by $n^{|V(D)|}
 
 ## Proof sketch
 
-For $a,b\in V(T)$, let $M_{ab}$ be the proportion of maps of the nonroot vertices into $T$ that preserve all arcs when the two roots map to $a,b$, respectively. The root-swapping symmetry gives $M_{ab}=M_{ba}$. Condition on the images $a_1,\ldots,a_\ell$ of the cyclically ordered necklace vertices. The remaining vertices of different beads are disjoint, so their conditional densities multiply. Averaging over all $n^\ell$ choices gives
-
-$$
-\frac{1}{n^\ell}\sum_{a_1,\ldots,a_\ell}M_{a_1a_2}\cdots M_{a_\ell a_1}
-=\operatorname{tr}\bigl((M/n)^\ell\bigr).
-$$
-
-Thus the $\lambda_j$ are the eigenvalues, with multiplicities, of the real symmetric matrix $M/n$. The division by $n$ comes from averaging the image of each necklace vertex; $M$ itself contains the conditional densities, not those averaged entries.
+Fix the images of the two roots of a bead. Interchanging the two copies used to form the bead swaps the roots, so their conditional homomorphism density is symmetric in the two images. Lemma 4.5 represents the necklace density as a cycle density for this symmetric weighted graph and obtains real power sums for all lengths. The symmetry is that of the bead, not of the tournament's adjacency matrix.
 
 ## Depends on
 
@@ -30,4 +23,4 @@ Thus the $\lambda_j$ are the eigenvalues, with multiplicities, of the real symme
 
 ## Sources
 
-- H. Chen, Y. Lin, J. Ma and F. Wei, “Undecidability of polynomial inequalities in tournaments”, *International Mathematics Research Notices* 2025(11), [rnaf131](https://doi.org/10.1093/imrn/rnaf131). [arXiv:2412.04972v2](https://arxiv.org/abs/2412.04972v2), §2.1 (conditional density), §4.1.2 (the conditional-density matrix and the necklace power-sum lemma), and §4.3 (cycle counts divided by the host order to the cycle length).
+- H. Chen, Y. Lin, J. Ma and F. Wei, “Undecidability of polynomial inequalities in tournaments”, *International Mathematics Research Notices* 2025(11), [rnaf131](https://doi.org/10.1093/imrn/rnaf131). [arXiv:2412.04972v2](https://arxiv.org/abs/2412.04972v2), §2.1 (conditional density), Definition 4.4 and Lemma 4.5 (the symmetric weighted graph and the power-sum representation).

@@ -15,12 +15,14 @@ For tournaments the sign test uses the unshifted grid of positive reciprocals. S
 - [Symmetrized necklace digraphs](symmetrized-necklace-digraphs.md)
 - [Necklace densities as real power sums](necklace-density-power-sums.md)
 - [The region bounded by reciprocal points on the parabola](reciprocal-parabola-region.md)
+- [A tournament realizing disjoint-copy adjacency matrices](tournament-host-matrix-realization.md)
+- [Alon's triangle-free regular graphs with small nontrivial eigenvalues](alon-triangle-free-spectral-graphs.md)
 - [Extremal ratios of tournament necklace densities](tournament-necklace-ratio-profile.md)
 - [A penalty polynomial for the reciprocal parabola](reciprocal-parabola-penalty.md)
 - [Clearing necklace denominators with a quantum digraph](quantum-digraph-denominator-clearing.md)
 - [Negative grid values and negative tournament densities](negative-grid-values-and-tournament-densities.md)
 - [Undecidability of linear tournament homomorphism density inequalities](linear-tournament-density-undecidability.md)
 
-For weighted graphs the host is a symmetric measurable function rather than a tournament.
+For the kernel theorem, the host is a bounded symmetric measurable function.
 
 - [Validity of linear inequalities in kernel homomorphism densities is undecidable](validity-of-kernel-homomorphism-density-inequal.md)
