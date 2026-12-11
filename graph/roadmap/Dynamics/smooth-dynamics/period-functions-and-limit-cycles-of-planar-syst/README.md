@@ -1,5 +1,7 @@
 # Period functions and limit cycles of planar systems
 
+- [The Van der Pol oscillator and its attracting cycle](van-der-pol-oscillator/README.md)
+
 - [A curve turning at angular speed bounded away from zero returns to its initial ray](exists-pos-mul-eq-of-le-abs-im-div.md)
 - [The equivariant vector field iz + (z z̄)^n z^(k+1)](field.md)
 - [Global solutions of the equivariant planar vector field](is-solution.md)
