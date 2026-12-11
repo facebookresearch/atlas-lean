@@ -35,7 +35,10 @@ theorem isStationary_of_tendsto_row {n : ℕ} (P : StochasticMatrix n) {i : Fin 
   intro j
   have hs := tendsto_finsetSum Finset.univ fun z _ => (h z).mul_const (P.prob z j)
   have hrow (t : ℕ) : (∑ z, P.matPow t i z * P.prob z j) = P.matPow (t + 1) i j := by
-    simp only [matPow_eq_pow, pow_succ, Matrix.mul_apply, toMatrix]
+    simp only [matPow_eq_pow]
+    calc
+      _ = (P.toMatrix ^ t * P.toMatrix) i j := Matrix.mul_apply.symm
+      _ = _ := by rw [pow_succ]
   simp only [hrow] at hs
   exact tendsto_nhds_unique hs ((h j).comp (tendsto_add_atTop_nat 1))
 
@@ -48,9 +51,8 @@ and Methods, “Calculation of ξᵢ”, https://doi.org/10.1073/pnas.1908936116
 theorem second_mass_of_tendsto_rows (P : StochasticMatrix 1) {u : Distribution 1}
     (h : ∀ i j, Tendsto (fun t => P.matPow t i j) atTop (𝓝 (u.val j))) :
     0 < P.prob 0 1 + P.prob 1 0 ∧ u.val 1 = P.prob 0 1 / (P.prob 0 1 + P.prob 1 0) := by
-  have hr₀ := P.row_sum 0
-  have hr₁ := P.row_sum 1
-  simp only [Fin.sum_univ_two] at hr₀ hr₁
+  have hr₀ : P.prob 0 0 + P.prob 0 1 = 1 := (Fin.sum_univ_two (P.prob 0)).symm.trans (P.row_sum 0)
+  have hr₁ : P.prob 1 0 + P.prob 1 1 = 1 := (Fin.sum_univ_two (P.prob 1)).symm.trans (P.row_sum 1)
   have hd : 0 < P.prob 0 1 + P.prob 1 0 := by
     by_contra! hn
     have hp : P.prob 0 1 = 0 := by linarith [P.nonneg 0 1, P.nonneg 1 0]
@@ -66,9 +68,9 @@ theorem second_mass_of_tendsto_rows (P : StochasticMatrix 1) {u : Distribution 1
     have e₁ : u.val 1 = 1 := tendsto_nhds_unique h₁ tendsto_const_nhds
     linarith
   refine ⟨hd, (eq_div_iff hd.ne').2 ?_⟩
-  have he := P.isStationary_of_tendsto_row (h 0) 1
-  have hu := u.sum_one
-  simp only [Fin.sum_univ_two] at he hu
+  have he : u.val 0 * P.prob 0 1 + u.val 1 * P.prob 1 1 = u.val 1 :=
+    (Fin.sum_univ_two _).symm.trans (P.isStationary_of_tendsto_row (h 0) 1)
+  have hu : u.val 0 + u.val 1 = 1 := (Fin.sum_univ_two u.val).symm.trans u.sum_one
   rw [show P.prob 1 1 = 1 - P.prob 1 0 by linarith] at he
   rw [show u.val 0 = 1 - u.val 1 by linarith] at he
   nlinarith only [he]

@@ -47,17 +47,37 @@ transient states are allowed). The payoffs in state `i` are `(bᵢ-c,-c,bᵢ,0)`
 Sources: Su, McAvoy, Wang and Nowak, *Evolutionary dynamics with game transitions*, Model and
 Materials and Methods, “Calculation of ξᵢ”, https://doi.org/10.1073/pnas.1908936116. -/
 structure DonationGame (n : ℕ) where
-  /-- Cost paid by a cooperator. -/
+  /-- The cooperator pays `cost > 0`.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, Model. -/
   cost : ℝ
-  /-- Benefit received by the cooperator's partner, indexed by game. -/
+  /-- Game `i` awards `benefit i` to the partner of a cooperator.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, SI Eq. 54. -/
   benefit : Fin (n + 1) → ℝ
+  /-- All cooperation costs are strictly positive.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, Model. -/
   cost_pos : 0 < cost
+  /-- The partner receives more than the donor pays in every game.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, Results. -/
   cost_lt_benefit : ∀ i, cost < benefit i
+  /-- No game awards a greater benefit than the reference game.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, Eq. 4. -/
   benefit_le_first : ∀ i, benefit i ≤ benefit 0
-  /-- Edge-game transition probabilities, conditional on the number of cooperators. -/
+  /-- `transition s` is the row-stochastic edge-game transition matrix after `s` cooperators.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, Materials and Methods. -/
   transition : Fin 3 → StochasticMatrix n
-  /-- Common limiting row for each of the three edge chains. -/
+  /-- `law s` is the limiting edge-game probability vector for `s` cooperators.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, SI §3B. -/
   law : Fin 3 → StochasticMatrix.Distribution n
+  /-- Each row of the powers of the chain for `s` cooperators converges to `law s`.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, SI §3B. -/
   mixes : ∀ s i j, Tendsto (fun t => (transition s).matPow t i j) atTop (𝓝 ((law s).val j))
 
 /-- Death–birth replaces a uniformly chosen player by a fitness-weighted neighbor; birth–death
@@ -67,8 +87,17 @@ uniformly chosen player copy a random neighbor by the logistic payoff-comparison
 Sources: Su, McAvoy, Wang and Nowak, *Evolutionary dynamics with game transitions*, Model and
 Results, “Game transitions between 2 states”, https://doi.org/10.1073/pnas.1908936116. -/
 inductive UpdateRule where
+  /-- Uniform death followed by fitness-proportionate reproduction among the neighbors.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, Model. -/
   | deathBirth
+  /-- Fitness-proportionate birth followed by replacement of a uniformly selected neighbor.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, Results. -/
   | birthDeath
+  /-- A uniform focal player and neighbor are compared by the Fermi copying probability.
+
+Sources: Su et al., *Evolutionary dynamics with game transitions*, SI Eq. 66. -/
   | pairwiseComparison
   deriving DecidableEq
 
