@@ -34,9 +34,10 @@ unital ring homomorphism. Suppose that for every Cauchy sequence of rationals (w
 usual absolute-value distance), the sequence of its images in $K$ has a limit in $K$.
 Then $e$ maps onto $\mathbb R$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.4, Exercise 2.4.3, p. 86,
-https://www.jirka.org/ra/. The exercise asks for the least-upper-bound property of an ordered
-field; this surjectivity criterion for a given homomorphism is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.4, Exercise 2.4.3, p. 86, https://www.jirka.org/ra/. The exercise asks for the
+least-upper-bound property of an ordered field; this surjectivity criterion for a given
+homomorphism is derived here. -/
 theorem surjective_of_rat_cauchy_convergence (e : K →+*o ℝ)
     (h : ∀ u : ℕ → ℚ, CauchySeq u → ∃ a : K, Tendsto (fun n ↦ (u n : K)) atTop (𝓝 a)) :
     Function.Surjective e := by
@@ -61,9 +62,9 @@ rational is strictly between $x$ and $y$. Then the following are equivalent: eve
 Cauchy sequence, for the ordinary distance on $\mathbb Q$, converges in $K$ after applying
 the rational embedding; there is an order-preserving field isomorphism from $K$ onto $\mathbb R$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.4, Theorem 2.4.5, p. 85 and Exercise 2.4.3,
-p. 86, and §1.2, Theorem 1.2.1, p. 29, https://www.jirka.org/ra/. The equivalence with an
-ordered-field isomorphism is derived here; the exercise asks for order completeness. -/
+Source: The rational-sequence implication is posed as an exercise in Jiří Lebl, *Basic Analysis
+I*, v6.3, §2.4, Exercise 2.4.3, p. 86, https://www.jirka.org/ra/. The order-isomorphism
+equivalence is derived here using §2.4, Theorem 2.4.5, p. 85, and §1.2, Theorem 1.2.1, p. 29. -/
 theorem rat_cauchy_convergence_iff_orderRingIso_real
     (hd : ∀ x y : K, x < y → ∃ q : ℚ, x < q ∧ (q : K) < y) :
     (∀ u : ℕ → ℚ, CauchySeq u → ∃ a : K, Tendsto (fun n ↦ (u n : K)) atTop (𝓝 a)) ↔
@@ -90,8 +91,8 @@ in $K$ under the rational embedding whenever it satisfies the following conditio
 rational $\varepsilon>0$ there is an $N$ with $|u_m-u_n|<\varepsilon$ for all $m,n\ge N$.
 Every nonempty subset of $K$ bounded above in $K$ then has a least upper bound in $K$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.4, Exercise 2.4.3, p. 86,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.4, Exercise 2.4.3, p. 86, https://www.jirka.org/ra/. -/
 theorem exists_isLUB_of_rat_cauchy_convergence
     (hd : ∀ x y : K, x < y → ∃ q : ℚ, x < q ∧ (q : K) < y)
     (h : ∀ u : ℕ → ℚ, (∀ ε : ℚ, 0 < ε → ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, |u m - u n| < ε) →
