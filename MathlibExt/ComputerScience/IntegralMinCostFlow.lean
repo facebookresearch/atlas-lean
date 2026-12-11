@@ -580,7 +580,7 @@ private theorem minimumCostFlow_iff {V E : Type*} [Fintype V] [Fintype E] [Decid
 /-- **Integral minimum-cost flow setup and maximum-flow specialization.**
 `IsIntegralInstance` specifies finite integer data with `|V| ≤ |E|`, total demand zero,
 `lower ≤ upper`, bounds `U, C ≥ 1`, capacities and demands bounded by `U` and costs by `C`, while
-`IsFeasibleFlow` and `IsCirculation` allow real vectors. `IsOptimalValue` records an
+`IsFeasibleFlow` allows real vectors. `IsOptimalValue` records an
 attained least cost, and `IsMinimumCostFlow` records a feasible flow attaining it.
 The bounds do not stipulate a polynomial exponent or guarantee feasibility.
 

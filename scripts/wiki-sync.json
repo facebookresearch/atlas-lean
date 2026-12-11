@@ -110179,7 +110179,7 @@
 "MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsMinimumCostFlow": "d07cd130f605d5e9",
 "MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsOptimalValue": "1bf670652090da35",
 "MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.cost": "5ffac276714ac3f7",
-"MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.maximumFlow_specialization": "2677ba0f61e050bd",
+"MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.maximumFlow_specialization": "ff11ed4b36ac3461",
 "MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.returnCost": "97a1a0564561c412",
 "MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.withReturnCapacity": "325d830b48651415",
 "MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.withReturnHead": "0d8d5c2a44a01668",
