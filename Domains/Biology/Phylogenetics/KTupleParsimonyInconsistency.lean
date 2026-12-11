@@ -238,7 +238,7 @@ private theorem short_cost {A : Type*} [DecidableEq A] (s : Fin 5 → A)
       (if s 0 = s 3 ∧ s 0 ≠ s 1 then 1 else 0) := by
   by_cases h₁ : s 0 = s 1 <;> by_cases h₂ : s 0 = s 3 <;> by_cases h₃ : s 1 = s 3 <;>
     simp_all [fiveLeafCost, fitch, Finset.Nonempty, eq_comm]
-  all_goals norm_num
+  norm_num
 
 private theorem five_gap_at_zero {r k : ℕ} (hr : 2 ≤ r) (hk : 0 < k) {p : ℝ} (hp : 0 < p)
     (hs : 0 < 1 - (r - 1 : ℝ) * p) :
