@@ -97,8 +97,10 @@ private theorem feedback_deriv {c : ℝ} (hc : 0 < c) (γ : ℝ) :
   have hd := ((hasDerivAt_const c c).div (hasDerivAt_id c) hc.ne').rpow_const
     (p := γ) (Or.inl (show c / c ≠ 0 by simp [hc.ne']))
   convert hd.sub_const 1 using 1
-  simp [hc.ne']
+  change -γ / c = (0 * c - c * 1) / c ^ 2 * γ * (c / c) ^ (γ - 1)
+  rw [div_self hc.ne', Real.one_rpow]
   field_simp
+  <;> ring
 
 /-- At the constant state of positive baseline `c`, without drug, the field with real common
 rate `k` and exponent `γ` has Fréchet derivative given by multiplication by the homeostatic
@@ -123,7 +125,6 @@ theorem hasFDerivAt_homeostasis (k γ : ℝ) {c : ℝ} (hc : 0 < c) :
       (homeostaticMatrix k γ *ᵥ v) 0
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix, hc.ne']
     field_simp
-    ring
   · apply (((hp 0).sub (hp 1)).const_mul k).congr_fderiv
     apply ContinuousLinearMap.ext
     intro v
@@ -360,12 +361,20 @@ theorem critical_pair {k : ℝ} (hk : 0 < k) :
       spectrum ℂ ((homeostaticMatrix k criticalGain).map (algebraMap ℝ ℂ)) := by
   intro s hs
   apply (scaled_spec hk _).2
-  apply (locus_iff 0 (s * (Real.sqrt 2 - 1)) criticalGain).2
-  have ht := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
-  have h₃ : Real.sqrt 2 ^ 3 = 2 * Real.sqrt 2 := by rw [pow_succ, ht]
-  have h₄ : Real.sqrt 2 ^ 4 = 4 := by rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, ht]; norm_num
-  rcases hs with hs | hs <;> change s = _ at hs <;> subst s <;>
-    norm_num [criticalGain] <;> constructor <;> ring_nf <;> simp [ht, h₃, h₄] <;> first | exact Or.inr (by ring) | ring
+  let w := Real.sqrt 2 - 1
+  have hw : 1 - w ^ 2 = 2 * w := by
+    dsimp [w]
+    linear_combination -Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have hg : criticalGain = 8 * w ^ 3 := by
+    rw [← gain_zero]
+    simp only [gain, zero_add, one_pow, mul_one, offset_zero]
+    dsimp [w]; ring
+  have hy : (s * w) ^ 2 = w ^ 2 := by
+    rcases hs with hs | hs <;> change s = _ at hs <;> subst s <;> ring
+  apply (locus_iff 0 (s * w) criticalGain).2
+  dsimp only
+  rw [zero_add, hy, one_pow, hw, hg]
+  constructor <;> ring
 
 /-- For positive common rate `k` and feedback gain `γ > 40 √2 - 56`, the drug-free
 homeostatic Jacobian has an eigenvalue with strictly positive real part.
