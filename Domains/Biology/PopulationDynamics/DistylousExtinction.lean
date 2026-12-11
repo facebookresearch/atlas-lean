@@ -146,7 +146,8 @@ theorem wrightDensity_solves {r t x y : ℝ} (d : ℝ) (hr : 0 ≤ r) (ht : 0 �
   have he (a : ℝ) := ((hasDerivAt_id' t).const_mul a).exp
   apply (((he (r - d)).mul ((hasDerivAt_const t (x + y)).add
     ((he (-r)).const_mul (x - y)))).div_const 2).congr_deriv
-  simp only [drift, ite_eq_left (And.intro hu hv), wrightDensity, interiorBirth, id_eq]
+  simp only [drift, ite_eq_left (And.intro hu hv)]
+  simp only [wrightDensity, interiorBirth]
   ring
 
 /-- When `r>0`, for any real `d,x,y`, the explicit Wright density divided by `exp((r-d)t)`
@@ -163,7 +164,6 @@ theorem wrightDensity_scaled_limit {r : ℝ} (hr : 0 < r) (d x y : ℝ) :
   intro t
   unfold wrightDensity
   field_simp
-  ring
 
 /-- On the positive diagonal `x=y` with `α,β,d>0` and `d<r<d(1+β)`, the dependence model's
 threshold `log(βd/(r-d))/α` is positive; drift of either type is positive exactly above it
@@ -718,11 +718,10 @@ private def axes : Set (ℕ × ℕ) := {z | z.1 = 0 ∨ z.2 = 0}
 private theorem jump_pow_axes (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
     (n i j : ℕ) : ((jumpKernel m r d ^ n) (i, j)) axes =
       ENNReal.ofReal (hitWithin m r d n i j) := by
-  let κ := jumpKernel m r d
   induction n generalizing i j with
   | zero =>
     change Measure.dirac (i, j) axes = _
-    by_cases h : i = 0 ∨ j = 0 <;> simp [Measure.dirac_apply', axes, h, hitWithin]
+    by_cases h : i = 0 ∨ j = 0 <;> simp [axes, h, hitWithin]
   | succ n ih =>
     rw [show n + 1 = 1 + n by omega, Kernel.pow_add_apply_eq_lintegral _ _ _ _ (.of_discrete),
       pow_one]
@@ -743,7 +742,7 @@ theorem extinction_eq_path_probability (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r
     extinction m r d i j = (markovChainMeasure (jumpKernel m r d) (Measure.dirac (i,j))).real
       {ω | ∃ n, (ω n).1 = 0 ∨ (ω n).2 = 0} := by
   let κ := jumpKernel m r d
-  letI : IsMarkovKernel κ := jumpKernel_isMarkov m hr hd
+  let _ : IsMarkovKernel κ := jumpKernel_isMarkov m hr hd
   let μ := markovChainMeasure κ (Measure.dirac (i,j))
   let X (n : ℕ) (ω : ℕ → ℕ × ℕ) := ω n
   let E (n : ℕ) := X n ⁻¹' axes
@@ -761,7 +760,7 @@ theorem extinction_eq_path_probability (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r
     let f : (ℕ → ℕ × ℕ) → ℝ := (E (n+1))ᶜ.indicator 1
     have hf : Integrable f μ := (integrable_const 1).indicator (hE _).compl
     have hf' : (axesᶜ.indicator (fun _ => (1 : ℝ))) ∘ X (n+1) = f := by
-      funext ω; by_cases h : X (n+1) ω ∈ axes <;> simp [f, E, h, Function.comp_def]
+      funext ω; by_cases h : X (n+1) ω ∈ axes <;> simp [f, E, h]
     have hcond := hX.markov_prop n _ hA.compl
     change μ[(axesᶜ.indicator (fun _ => (1 : ℝ))) ∘ X (n+1) | Filtration.piLE n] =ᵐ[μ] _ at hcond
     rw [hf'] at hcond
@@ -774,12 +773,12 @@ theorem extinction_eq_path_probability (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r
       have haω : ω n ∈ axes := hω
       rcases hz : ω n with ⟨a,b⟩
       rw [hz] at haω
-      simp [κ, jumpKernel, haω, show a = 0 ∨ b = 0 from haω, hz, Measure.dirac_apply', hA.compl]
+      simp [κ, jumpKernel, haω, show a = 0 ∨ b = 0 from haω, Measure.dirac_apply', hA.compl]
     have hm : μ.real (E n ∩ (E (n+1))ᶜ) = 0 := by
-      simpa only [f, setIntegral_indicator (hE _).compl, setIntegral_one_eq_measureReal,
+      simpa only [f, setIntegral_indicator (hE _).compl, Pi.one_apply, setIntegral_one_eq_measureReal,
         Set.inter_comm] using hz
     rw [ae_iff]
-    simpa only [Set.compl_setOf, not_imp, Set.inter_def, Set.mem_compl_iff] using
+    simpa only [Set.compl_ofPred, not_imp, Set.inter_def, Set.mem_compl_iff] using
       (measureReal_eq_zero_iff (measure_ne_top μ _)).1 hm
   have hall := ae_all_iff.2 hstay
   have hacc (n : ℕ) : Set.accumulate E n =ᵐ[μ] E n := by
@@ -789,7 +788,7 @@ theorem extinction_eq_path_probability (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r
       obtain ⟨k, hk, hkω⟩ := Set.mem_accumulate.1 hmem
       induction n, hk using Nat.le_induction with
       | base => exact hkω
-      | succ n _ ih => exact h n ih
+      | succ n hkn ih => exact h n (ih (Set.mem_accumulate.2 ⟨k, hkn, hkω⟩))
     · exact fun hn => Set.mem_accumulate.2 ⟨n, le_rfl, hn⟩
   have hlim := tendsto_measure_iUnion_atTop (μ := μ) (Set.monotone_accumulate (s := E))
   rw [Set.iUnion_accumulate] at hlim
@@ -798,6 +797,6 @@ theorem extinction_eq_path_probability (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r
   rw [← hu]
   apply tendsto_nhds_unique (hit_tendsto m hr hd i j)
   refine ((ENNReal.tendsto_toReal (measure_ne_top μ _)).comp hlim).congr fun n => ?_
-  simpa only [Function.comp_apply, measure_congr (hacc n)] using hmass n
+  simpa only [Function.comp_apply, measureReal_def, measure_congr (hacc n)] using hmass n
 
 end Distylous
