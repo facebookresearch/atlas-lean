@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import MathlibExt.Probability.OrnsteinUhlenbeck
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -121,6 +122,7 @@ theorem error_decomposition (lam b w : ℕ → ℝ) (θ α T : ℝ) (N : ℕ)
     rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro k hk
+    dsimp only
     rw [hmode k (Finset.mem_range.mp hk)]
     ring
   unfold estimate
@@ -138,15 +140,43 @@ this finite-time reference information uses the zero-start OU covariance. -/
 def heatInformation (lam : ℕ → ℝ) (θ T : ℝ) (N : ℕ) : ℝ :=
   ∑ k ∈ Finset.range N, ∫ t in 0..T, lam k / (2 * θ) * (1 - Real.exp (-2 * θ * lam k * t))
 
+open ProbabilityTheory in
+open scoped NNReal ProbabilityTheory in
+/-- Suppose `T ≥ 0` and each of the first `N` modes is zero-start Ornstein–Uhlenbeck under `P`,
+with positive decay `θ λₖ`, nonzero volatility `bₖ`, and `θ` and every retained `λₖ` positive.
+Then the linear-reference information is the sum of the time-integrated variances multiplied by
+`λₖ²/bₖ²`. The modes need not be independent for this diagonal identity.
+Sources: Pasemann et al., arXiv:2005.09421, (14), (21) at `α = γ`, and Lemma 4;
+the equality follows from the zero-start OU covariance. -/
+theorem heatInformation_eq_integrated_variance {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (lam b : ℕ → ℝ) (X : ℕ → ℝ≥0 → Ω → ℝ) {θ T : ℝ} (N : ℕ) (hT : 0 ≤ T) (hθ : 0 < θ)
+    (hl : ∀ k < N, 0 < lam k) (hb : ∀ k < N, b k ≠ 0)
+    (hX : ∀ k < N, IsOrnsteinUhlenbeckFromZero (θ * lam k) (b k) (X k) P) :
+    heatInformation lam θ T N = ∑ k ∈ Finset.range N,
+      ∫ t in 0..T, lam k ^ 2 / b k ^ 2 * Var[X k t.toNNReal; P] := by
+  unfold heatInformation
+  refine Finset.sum_congr rfl fun k hk ↦ intervalIntegral.integral_congr fun t ht ↦ ?_
+  have hkn := Finset.mem_range.mp hk
+  have h := hX k hkn
+  rw [Set.uIcc_of_le hT] at ht
+  rw [← covariance_self (h.isGaussianProcess.aemeasurable _), h.covariance_eval,
+    ouCovariance_self, Real.coe_toNNReal _ ht.1]
+  rw [show -2 * (θ * lam k) * t = -2 * θ * lam k * t by ring]
+  field_simp [hθ.ne', (hl k hkn).ne', hb k hkn]
+  <;> ring
+
 private theorem mode_information {l θ T : ℝ} (hθ : 0 < θ) :
     (∫ t in 0..T, l / (2 * θ) * (1 - Real.exp (-2 * θ * l * t))) =
       T * l / (2 * θ) - (1 - Real.exp (-2 * θ * l * T)) / (4 * θ ^ 2) := by
   let F := fun t : ℝ ↦ t * l / (2 * θ) + Real.exp (-2 * θ * l * t) / (4 * θ ^ 2)
   have h (t : ℝ) : HasDerivAt F (l / (2 * θ) * (1 - Real.exp (-2 * θ * l * t))) t := by
-    dsimp [F]
-    convert ((((hasDerivAt_id t).mul_const l).div_const (2 * θ)).add
-      ((((hasDerivAt_id t).const_mul (-2 * θ * l)).exp).div_const (4 * θ ^ 2)) using 1 <;>
-      first | rfl | (field_simp [hθ.ne']; ring)
+    have h₁ := ((hasDerivAt_id t).mul_const l).div_const (2 * θ)
+    have h₂ := (((hasDerivAt_id t).const_mul (-2 * θ * l)).exp).div_const (4 * θ ^ 2)
+    convert h₁.add h₂ using 1
+    · rfl
+    · simp only [id_eq, one_mul, mul_one]
+      field_simp [hθ.ne']
+      <;> ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ h t)
     (by apply Continuous.intervalIntegrable; fun_prop)]
   simp [F]
@@ -169,7 +199,6 @@ private theorem increment_limit {p : ℝ} :
   simp only [Function.comp_apply, smul_eq_mul, inv_inv, Real.one_rpow]
   rw [he, Real.mul_rpow hn'.le (by positivity), Real.rpow_add_one hn'.ne']
   field_simp [ne_of_gt (Real.rpow_pos_of_pos hn' p)]
-  <;> ring
 
 /-- For positive diffusivity and horizon, positive eigenvalues and positive spatial dimension
 `d`, assume the Weyl asymptotic `λₖ/k^(2/d) → Λ` (mode subscripts here start at zero; the
@@ -208,9 +237,10 @@ theorem heatInformation_limit (lam : ℕ → ℝ) {θ T Λ : ℝ} {d : ℕ} (hθ
       rw [mode_information hθ]
       dsimp [p, R]
       ring
-    · ring
+    · simp
   change Tendsto _ atTop (𝓝 (T * Λ / (2 * θ * (p + 1))))
-  rw [show T * Λ / (2 * θ * (p + 1)) = (T / (2 * θ) * Λ) / (p + 1) by ring]
+  rw [show T * Λ / (2 * θ * (p + 1)) = (T / (2 * θ) * Λ) / (p + 1) by
+    field_simp [hθ.ne', hu.ne']]
   apply MetaMathlibExt.stolz_cesaro
   · intro i j hij
     exact Real.rpow_lt_rpow (Nat.cast_nonneg _) (Nat.cast_lt.mpr hij) hu
