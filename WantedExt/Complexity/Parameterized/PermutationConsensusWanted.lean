@@ -8,11 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Complexity.Parameterized.PermutationConsensus
+public import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockInterchange
+public import CSLibExt.Complexity.Parameterized.PermutationConsensus.ClosestTime
 public import CSLibExt.Computability.Complexity.Classes
+public import CSLibExt.Complexity.Parameterized.PermutationConsensusAdjacency
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
-public import WantedExt.Biology.ComputationalBiology.KFlowDecompositionWanted
+public import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian
+public import CSLibExt.Computability.Complexity.PolyAdviceKernels
 
 /-!
 # Complexity of median and closest permutations
@@ -38,25 +41,11 @@ namespace Cslib.Complexity.PermutationConsensus
 
 open MetaMathlibExt.BitstringEncoding (bitDecode bitEncode)
 
-/-- The fixed slice of BLOCK-INTERCHANGE MEDIAN at three inputs belongs to NP. -/
-public theorem_wanted blockMedianThree_mem_NP :
-    language (.moves .blockInterchange) .median (some 3) ∈ NP
-
 /-- SAT reduces to BLOCK-INTERCHANGE MEDIAN already on its three-input slice. Together
 with membership this is NP-completeness, and a fixed NP-hard slice witnesses para-NP-hardness
 with the number of inputs as parameter. -/
 public theorem_wanted sat_to_blockMedianThree :
     PolyManyOneRed Cslib.CookLevin.satDec (language (.moves .blockInterchange) .median (some 3))
-
-/-- Block-interchange distance to the identity adds across a separated union. In
-sublevel-set notation a budget is feasible precisely when it can be split between the
-components. This does not require an optimal path to respect the separator at every step. -/
-public theorem_wanted blockUnion_toIdentity (a b : List ℕ)
-    (ha : a.Perm (List.range' 1 a.length)) (hb : b.Perm (List.range' 1 b.length)) (t : ℕ) :
-    within (.moves .blockInterchange) (separatedUnion a b)
-        (List.range' 1 (a.length + b.length + 1)) t = true ↔
-      ∃ u ≤ t, within (.moves .blockInterchange) a (List.range' 1 a.length) u = true ∧
-        within (.moves .blockInterchange) b (List.range' 1 b.length) (t - u) = true
 
 /-- A median of the three inputs, repeated six times, is a closest permutation of the
 three constructed rows, and conversely. Optimality on the right is among *all*
@@ -95,26 +84,6 @@ number of input permutations except that imposed by the actual encoding. The sou
 this for its four move metrics and its own breakpoint distance; for `.breakpoint`, whose
 count differs from the source's, it is stated here without a source. -/
 public theorem_wanted median_polynomialKernel (m : Metric) : HasPolynomialKernel m .median
-
-/-- A common framed adjacency is retained by some median under block interchange or
-transposition. The existential is not a claim about *every* median. -/
-public theorem_wanted exists_median_preserving_adjacency (m : Move)
-    (hm : m = .blockInterchange ∨ m = .transposition) (rows : List (List ℕ))
-    (hrows : wellFormed rows = true) (e : ℕ × ℕ)
-    (he : ∀ x ∈ rows, e ∈ (frame x).zip (frame x).tail) :
-    ∃ s, IsOptimal (.moves m) .median s rows ∧ e ∈ (frame s).zip (frame s).tail
-
-/-- One finite-state deterministic machine decides CLOSEST on every word within
-`poly(|w|) * (d+2)^(c*(d+1))` steps, for a constant `c` and the encoded radius `d`.
-The shifts include `d = 0,1` without changing the `O*(d^{O(d)})` bound. Unlike a
-decision kernel this assertion puts no polynomial-in-`d` bound on any reduced input. -/
-public theorem_wanted closest_time (m : Move)
-    (hm : m = .swap ∨ m = .shortBlock ∨ m = .blockInterchange) :
-    ∃ (k states c : ℕ) (p : Polynomial ℕ) (tm : _root_.Turing.MultiTapeTM k Bool (Fin states)),
-      ∀ w,
-        let d := ((bitDecode (α := Instance) w).map Prod.snd).getD 0
-        tm.Computes w [language (.moves m) .closest none w] ∧
-          tm.RunsInTime w (p.eval w.length * (d + 2) ^ (c * (d + 1)))
 
 /-- For each of the five CLOSEST decisions, a polynomial kernel for the radius implies
 `NP ⊆ coNP/poly`. This is not an unconditional impossibility result, and does not rule

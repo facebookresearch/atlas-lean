@@ -21,7 +21,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Module.SpanRank
 public import Mathlib.GroupTheory.Coprod.Basic
 public import Mathlib.GroupTheory.Finiteness
-public import WantedExt.GroupTheory.GroupRingRightIdealShared
+public import MathlibExt.GroupTheory.GroupRingRightIdealShared
 
 @[expose] public section
 

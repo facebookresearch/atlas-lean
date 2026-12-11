@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Ends.Defs
-public import WantedExt.GraphTheory.UniversalHighlyArcTransitiveOpenGardenProblem677Wanted
+public import MathlibExt.Combinatorics.Digraph.HighlyArcTransitive
 
 @[expose] public section
 
@@ -30,9 +30,10 @@ E. Praeger and N. C. Wormald),
 http://www.openproblemgarden.org/op/highly_arc_transitive_two_ended_digraphs. UnsolvedMath record
 UM-00003305 (`OPG-691`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-Digraphs, `s`-arcs and high arc transitivity are the source page's, from the Open Problem Garden 677
-module, imported; a digraph with a level map as below has no 2-cycles, and on such digraphs these
-`s`-arcs are DeVos-Mohar-Šámal's directed walks (Section 1). As on the source page the digraph is
+Digraphs, `s`-arcs and high arc transitivity are the source page's, from
+`MathlibExt.Combinatorics.Digraph.HighlyArcTransitive`, imported; a digraph with a level map as
+below has no 2-cycles, and on such digraphs these `s`-arcs are DeVos-Mohar-Šámal's directed walks
+(Section 1). As on the source page the digraph is
 connected (its underlying undirected graph is, and the page's tiles come from Dunwoody's theorem for
 connected graphs) and has two ends (Mathlib's `SimpleGraph.end` of the underlying graph has two
 elements). The page's system of imprimitivity `{X_i}` with every edge between consecutive blocks is
