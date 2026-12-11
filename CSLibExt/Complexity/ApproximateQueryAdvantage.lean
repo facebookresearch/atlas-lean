@@ -78,9 +78,9 @@ Then $2(b-e)$ is at most the expected sum, over distinct positions read on the r
 probabilities that flipping those positions changes $f$ on a fresh uniform input.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, decision tree process and OSSS inequality, pp. 232–235; Exercise
-8.46(a–c), p. 243.
-This is the uniform binary, deterministic case of the approximate-tree inequality. -/
+May 2021 edition, Exercise 8.46(a–c), p. 243, asks for an approximate-tree inequality related
+to OSSS and the decision-tree process on pp. 232–235. The stated best-constant advantage bound
+for the deterministic read-once-path uniform binary case is proved here. -/
 theorem approximate_query_advantage {n} (T : DecisionTree (Fin n)) (f : BoolCube n → Bool) :
     let once := T.rec (fun _ => True) (fun i l r L R =>
       L ∧ R ∧ ∀ x, i ∉ l.queried x ∧ i ∉ r.queried x)
