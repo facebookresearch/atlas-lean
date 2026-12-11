@@ -19,10 +19,11 @@ This is a nonzero solution of $U_t=U_{xx}$ on $\mathbb R\times(-\infty,0)$ with 
 ## Proof depends on
 
 - [Interchange of limits and derivatives at interior points](../../../../real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md)
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): for fixed $x$, a summable majorant uniform in $t$ just below zero makes the series tails uniformly small. Each finite partial sum tends to zero by flatness of the seed, so the full sum has zero terminal trace.
 
 ## Expansion
 
-Attach bounds for the derivative series on compact sets of negative times and for the series near zero that justify differentiation and passage to the terminal trace in Example 5.19 (Kinnunen, §5.5, pp. 161–162).
+Supply local bounds for the differentiated series at negative times and, for each fixed $x$, a summable majorant near $t=0$ for the original series, to justify the interchanges in Example 5.19 (Kinnunen, §5.5, pp. 161–162).
 
 ## Sources
 
