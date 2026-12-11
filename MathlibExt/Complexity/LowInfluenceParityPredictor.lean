@@ -52,8 +52,9 @@ product of the signs in $S$. Choosing the better output sign for this parity giv
 accuracy $(1+|\widehat f(S)|)/2$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §9.6, Corollary 9.32, p. 270.
-The finite expression specifies a lower bound of the stated exponential order. -/
+May 2021 edition, Corollary 9.32, p. 270, gives a nonempty parity of degree $O(I)$ with
+squared coefficient at least $\exp(-O(I^2))$ when variance is at least one half. The concrete
+cutoff and finite lower bound are proved here. -/
 theorem low_influence_parity_predictor {n : ℕ} (f : BoolCube n → ℝ)
     (hf : ∀ x, f x = 1 ∨ f x = -1) (var : 1 / 2 ≤ boolVariance f) :
     let I := boolTotalInfluence f
