@@ -60,7 +60,9 @@ number, so the minimum of the condition numbers in that order is finite.
 
 Source: B. Alexeev, J. Jasper and D. G. Mixon, *Asymptotically optimal approximate Hadamard
 matrices*, [arXiv:2511.14653v2](https://arxiv.org/pdf/2511.14653v2), §1, pp. 1–2, for the
-definition and the stronger uniform boundedness result attributed there to Dong and Rudelson. -/
+definition and the stronger uniform boundedness result attributed there to Dong and Rudelson.
+Finiteness in each order, a consequence of that result, is derived here with an explicit
+nonsingular sign matrix. -/
 public theorem minimumConditionNumber_lt_top :
     ∀ n : {n : ℕ // 0 < n}, minimumConditionNumber n < ⊤ := by
   rintro ⟨_ | n, hn⟩
