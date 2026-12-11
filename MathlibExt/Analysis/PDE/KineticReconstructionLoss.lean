@@ -55,7 +55,7 @@ private theorem coord_weighted_sum {ι κ : Type*} [Fintype ι] [Finite κ] [Dec
     (c : ℝ) (F : ι → (κ → ℝ) → ℝ) (k : κ → ℝ) (i : κ)
     (h : ∀ l, DifferentiableAt ℝ (F l) k) :
     coordDeriv (fun p => c * ∑ l, F l p) i k = c * ∑ l, coordDeriv (F l) i k := by
-  letI := Fintype.ofFinite κ
+  let := Fintype.ofFinite κ
   unfold coordDeriv
   rw [fderiv_const_mul (DifferentiableAt.fun_sum (u := Finset.univ) (fun l _ => h l)),
     fderiv_fun_sum (u := Finset.univ) (fun l _ => h l)]
@@ -66,7 +66,7 @@ private theorem coord_loss {ι κ : Type*} [Fintype ι] [Finite κ] [DecidableEq
     (h : ∀ l, DifferentiableAt ℝ (M l) k) :
     coordDeriv (loss M y) i k =
       (Fintype.card ι : ℝ)⁻¹ * ∑ l, (M l k - y l) * coordDeriv (M l) i k := by
-  letI := Fintype.ofFinite κ
+  let := Fintype.ofFinite κ
   unfold loss
   rw [coord_weighted_sum _ (fun l p => (2 : ℝ)⁻¹ * (M l p - y l) ^ 2) k i (fun l => by
     have d := (h l).sub_const (y l)
@@ -93,7 +93,7 @@ theorem hessian_loss_apply {ι κ : Type*} [Fintype ι] [Finite κ] [DecidableEq
     hessian (loss M y) k i j = (Fintype.card ι : ℝ)⁻¹ * ∑ l,
       (coordDeriv (M l) i k * coordDeriv (M l) j k +
         (M l k - y l) * hessian (M l) k i j) := by
-  letI := Fintype.ofFinite κ
+  let := Fintype.ofFinite κ
   have he : coordDeriv (loss M y) j =ᶠ[𝓝 k] fun p =>
       (Fintype.card ι : ℝ)⁻¹ * ∑ l, (M l p - y l) * coordDeriv (M l) j p := by
     filter_upwards [h] with p hp using coord_loss M y p j hp
