@@ -32,8 +32,8 @@ $|x_{n,m}-L|<\varepsilon$ whenever $n\ge M$ and $m\ge M$. If $\lim_{m\to\infty}x
 every $n$ and $\lim_{n\to\infty}x_{n,m}=b_m$ for every $m$, then $a_n\to L$ and $b_m\to L$; that
 is, both iterated limits exist and equal $L$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.13, p. 244,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.13, p. 244, https://www.jirka.org/ra/. -/
 theorem tendsto_iterated_of_tendsto_prod {x : ℕ → ℕ → ℝ} {L : ℝ} {a b : ℕ → ℝ}
     (hx : Tendsto (fun p : ℕ × ℕ ↦ x p.1 p.2) (atTop ×ˢ atTop) (𝓝 L))
     (ha : ∀ n, Tendsto (fun m ↦ x n m) atTop (𝓝 (a n)))
@@ -99,8 +99,8 @@ $n,m\ge1$. Every fixed row diverges as its column index grows, and every fixed c
 as its row index grows. The indices are shifted to start at $0$ here, so the entry with indices
 $n,m$ is $(-1)^{n+m}/\min\{n+1,m+1\}$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.14(a), p. 244,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.14(a), p. 244, https://www.jirka.org/ra/. -/
 theorem not_tendsto_rows_and_columns_alternating :
     (∀ n : ℕ, ¬ ∃ L : ℝ, Tendsto (fun m : ℕ ↦
       (-1) ^ (n + m) / ((min (n + 1) (m + 1) : ℕ) : ℝ)) atTop (𝓝 L)) ∧
@@ -117,8 +117,8 @@ $x_{n,m}=(-1)^{n+m}/\min\{n,m\}$ for $n,m\ge1$. Its joint limit is $0$: for ever
 $\varepsilon>0$ there is $M$ with $|x_{n,m}|<\varepsilon$ whenever $n,m\ge M$. The indices are
 shifted to start at $0$ here, so the entry with indices $n,m$ is $(-1)^{n+m}/\min\{n+1,m+1\}$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.14(b), p. 244,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.14(b), p. 244, https://www.jirka.org/ra/. -/
 theorem tendsto_prod_alternating :
     Tendsto (fun p : ℕ × ℕ ↦ (-1) ^ (p.1 + p.2) / ((min (p.1 + 1) (p.2 + 1) : ℕ) : ℝ))
       (atTop ×ˢ atTop) (𝓝 0) := by
