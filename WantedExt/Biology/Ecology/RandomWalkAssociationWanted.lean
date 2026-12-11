@@ -101,9 +101,11 @@ Source: P. Cermelli, S. Marchese, L. Sacerdote and C. Zucca, *Animal social netw
 intersection graphs of random walks*, J. Math. Biol. 93 (2026), art. 72,
 <https://doi.org/10.1007/s00285-026-02484-1>. Locators in the authors' arXiv:2511.11130v1:
 §§3.1–3.3, Eqs. (14)–(16), (29); Proposition 1 and Corollary 1; Propositions 2–4,
-Eqs. (35), (37)–(40) and Remarks 1–2, pp. 15–17; Proposition 9, Eq. (50), pp. 21–22.
-The odd first-arrival range follows the time-one terms in Remark 1; the odd cumulative
-range is derived by summing those first-arrival masses from time one. -/
+Eqs. (35), (37)–(40) and Remarks 1–2, pp. 15–17; Proposition 9, Eq. (50), pp. 21–22; and,
+for the edge probability, §5.1, Eq. (52), p. 23. The source does not prove the two
+odd-parity formulas in the form stated here: its Eq. (37) sums the odd first-arrival terms
+over $0 \le k \le m - 1$, and its Eq. (40) sums the odd singleton terms from $h = 1$; the
+time-one terms included here are those of the examples in its Remark 1. -/
 public theorem_wanted sharedSiteProbabilities (N T : ℕ) (F : Finset Site) :
     (∀ (w : Fin N → Walk T) (i j : Fin N),
       (associationGraph F w).Adj i j ↔ i ≠ j ∧ (usedSites F (w i) ∩ usedSites F (w j)).Nonempty) ∧
