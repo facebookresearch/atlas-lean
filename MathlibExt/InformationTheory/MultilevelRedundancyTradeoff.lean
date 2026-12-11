@@ -15,9 +15,9 @@ import Mathlib.Tactic
 /-!
 # High-rate parameter design for multilevel concatenation
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198, asks for large-alphabet code
+families. Here numerical threshold designs and finite conditional distance/rate bounds are
+proved; the constituent codes and their existence are not constructed.
 -/
 
 public section
@@ -31,9 +31,11 @@ There are $c$ layers, with message types $M_i$ and outer symbol types $A_i$. App
 outer map to its message and pass the resulting symbol tuple at each of the $n$ positions
 through one common length-$T$ inner encoder. Output indices pair outer and inner positions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12, pp. 197–198 (multilevel encoding). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12, pp. 197–198, defines the encoder with linear
+finite-field component codes. Here the coordinate map is defined more generally for message and
+symbol types with supplied maps. -/
 @[expose] def compose {c n T : ℕ} {M A : Fin c → Type*} {B : Type*}
     (outer : ∀ i, M i → Fin n → A i) (inner : ((i : Fin c) → A i) → Fin T → B)
     (m : (i : Fin c) → M i) (z : Fin n × Fin T) : B := inner (fun i ↦ outer i (m i) z.1) z.2
@@ -85,10 +87,11 @@ use $b_0$ plus the sum of $\delta b_{i+1}/b_i$. The $i$th inner layer occupies a
 $b_{i+1}-b_i$ of an inner block. At ideal outer redundancy $\delta/b_i$ the true redundancy
 is this sum of losses minus $c\delta$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198 (a nested-threshold
-objective). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198, gives a two-level hint and
+asks for a multilevel code-rate extension. The nested-threshold sum and its $c\delta$
+correction are the numerical design used here. -/
 @[expose] noncomputable def loss (c : ℕ) (δ : ℝ) (b : ℕ → ℝ) :=
   b 0 + ∑ i ∈ range c, δ * b (i + 1) / b i
 
@@ -98,10 +101,9 @@ outer rate is $R_i\ge1-\delta/b_i-\eta$. Redundancy of the resulting weighted to
 at most the design loss minus $c\delta$, plus $(1-b_0)\eta$. The latter is the rate slack
 paid on occupied coordinates, not a separate full penalty for each layer.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(1),(5)–(6), p. 198 (conditional parameter
-bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §10.5, Exercise 10.12(1),(5)–(6), p. 198, asks for the linear-code
+rate identity and for high-rate families. The bound with finite constituent slack $(1-b_0)\eta$
+is derived here under the specified layer assumptions. -/
 theorem rate_from_layers (c : ℕ) (δ η : ℝ) (b R : ℕ → ℝ) (hend : b c = 1)
     (hb : ∀ i < c, 0 < b i) (hmono : ∀ i < c, b i ≤ b (i + 1))
     (hr : ∀ i < c, 1 - δ / b i - η ≤ R i) :
@@ -125,10 +127,9 @@ outer rates $R_i=1-\delta/b_i$. The redundancy of their width-weighted sum is ex
 loss objective minus $c\delta$. For a feasible rate design the thresholds are nondecreasing
 and each $b_i$ is at least $\delta$; the algebraic identity itself does not require these.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198 (exact normalized parameter
-identity). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198, motivates an ideal
+Singleton-rate calculation. Equality to the normalized loss minus $c\delta$ is an algebraic
+identity derived here, not a code-existence statement. -/
 theorem ideal_redundancy (c : ℕ) (δ : ℝ) (b : ℕ → ℝ) (hb : ∀ i < c, 0 < b i) (hend : b c = 1) :
     1 - ∑ i ∈ range c, (b (i + 1) - b i) * (1 - δ / b i) = loss c δ b - c * δ := by
   have he (i) (hi : i ∈ range c) : (b (i + 1) - b i) * (1 - δ / b i) =
@@ -145,9 +146,11 @@ For $c$ levels, target $\delta$ and positive nested thresholds $b_i$, multiply t
 loss $b_0$ by each $\delta b_{i+1}/b_i$. All intermediate thresholds cancel, leaving
 $\delta^c b_c$, or just $\delta^c$ at the usual endpoint $b_c=1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198 (multilevel product). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198, asks for rate guarantees. The
+telescoping product of the particular nested-threshold loss terms is an auxiliary identity
+proved here. -/
 theorem telescope (δ : ℝ) (b : ℕ → ℝ) (c : ℕ) (hp : ∀ i ≤ c, 0 < b i) :
     b 0 * (∏ i ∈ range c, δ * b (i + 1) / b i) = δ ^ c * b c := by
   induction c with
@@ -161,10 +164,11 @@ For $0<\delta\le1$ and positive thresholds ending at one, the $c+1$ losses have 
 $\delta^c$. Their sum is therefore at least $(c+1)\delta^{c/(c+1)}$. This lower bound concerns
 the design expression itself; it is not a lower bound on redundancy of arbitrary codes.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198 (optimization of the design
-terms). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198, asks for code-rate lower
+bounds. The lower bound $(c+1)\delta^{c/(c+1)}$ is proved here only for the chosen sum of
+design losses, not for code redundancy in general. -/
 theorem loss_lower (c : ℕ) {δ : ℝ} (hd : 0 < δ) (b : ℕ → ℝ) (hp : ∀ i ≤ c, 0 < b i)
     (hend : b c = 1) : (c + 1 : ℕ) * δ ^ ((c : ℝ) / (c + 1)) ≤ loss c δ b := by
   have hs : ∑ i ∈ range (c + 1), term δ b c i = loss c δ b := by
@@ -192,10 +196,11 @@ For $c$ levels, $0<u\le1$ and indices $0\le i\le c$, take $b_i=u^{c-i}$. The las
 is one and the first is $u^c$. For indices beyond $c$ the natural difference is clipped to
 zero, so the definition stays at one; only the indices through $c$ enter the design.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198 (balanced choice of nested
-rates). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198, suggests optimizing the
+two-level envelope and asks for a multilevel extension. The balanced sequence $b_i=u^{c-i}$ is
+chosen here. -/
 @[expose] noncomputable def balanced (c : ℕ) (u : ℝ) (i : ℕ) := u ^ (c - i)
 
 private lemma equal_term {c i : ℕ} (hi : i < c) {u : ℝ} (hu : 0 < u) :
@@ -208,9 +213,9 @@ For $0<\delta\le1$, let $u=\delta^{1/(c+1)}$. The balanced thresholds start at
 $\delta^{c/(c+1)}$, end at one, and attain total loss $(c+1)\delta^{c/(c+1)}$ exactly.
 This proves attainability for the numerical design objective, not for a family of codes.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198 (balancing all losses). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198, asks for code families; part
+(6) prints the exponent $1-1/c$. For the $c$ layers and $c+1$ losses used here the attained
+numerical objective is $(c+1)\delta^{c/(c+1)}$, not an existence claim. -/
 theorem balanced_optimum (c : ℕ) {δ : ℝ} (hd : δ ∈ Set.Ioc 0 1) :
     let u := δ ^ (((c + 1 : ℕ) : ℝ)⁻¹)
     0 < u ∧ u ≤ 1 ∧ u ^ (c + 1) = δ ∧ balanced c u 0 = δ ^ ((c : ℝ) / (c + 1)) ∧
@@ -237,10 +242,11 @@ miss these targets by at most $e,f\ge0$, with $D_i\in[0,1]$, and outer rates $R_
 least $1-\delta/b_i-\eta$. Then every distance product is at least $\delta-e-f$, and the
 weighted-rate redundancy is at most $(c+1)u^c-c\delta+(1-u^c)\eta$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198 (conditional distance and
-rate design). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(5)–(6), p. 198, asks for asymptotic code
+families. Here the distance loss $e+f$ and the rate correction for finite slack follow
+conditionally from supplied constituent bounds. -/
 theorem balanced_parameters (c : ℕ) {u e f η : ℝ} (hu : u ∈ Set.Ioc 0 1) (he : 0 ≤ e) (hf : 0 ≤ f)
     (A D R : ℕ → ℝ) (hD : ∀ i < c, D i ∈ Set.Icc 0 1) (ha : ∀ i < c, balanced c u i - e ≤ A i)
     (hd : ∀ i < c, u ^ (c + 1) / balanced c u i - f ≤ D i)
@@ -274,10 +280,10 @@ are at least $\delta/b_i-f$ and inner distances for a first difference at $i$ at
 $b_i-e$, where $e,f\ge0$. Distinct tuples of messages then produce $nT$-symbol words at
 distance at least $(\delta-e-f)nT$. Negative local floors do not require positive distances.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(3),(5)–(6), p. 198 (conditional
-finite-distance guarantee). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §10.5, Exercise 10.12(3),(5)–(6), p. 198, uses the first differing
+layer to estimate distance and asks for asymptotic existence. Here actual encoded words obey
+the finite lower bound under assumed inner and outer floors; equality and constituent existence
+are not proved. -/
 theorem designed_distance {c n T : ℕ} {M A : Fin c → Type*} {B : Type*} [DecidableEq B]
     [∀ i, DecidableEq (A i)] (outer : ∀ i, M i → Fin n → A i)
     (inner : ((i : Fin c) → A i) → Fin T → B) {u e f : ℝ} (hu : u ∈ Set.Ioc 0 1)
@@ -312,9 +318,9 @@ $1-(1-\rho)(1-\gamma)\ge\gamma$. If the two outer rates are at least $1-\delta/\
 $1-\delta/\gamma-\eta$, respectively, with nonnegative $\delta,\eta$, the normalized total
 rate has redundancy at most $\rho+\gamma\delta/\rho+\delta/\gamma+\eta$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5), p. 198 (two-level rate envelope). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §10.5, Exercise 10.12(5), p. 198, hints at the ideal upper envelope
+$\rho+\gamma\delta/\rho+\delta/\gamma$ while ignoring $\varepsilon$. Here an explicit additive
+slack is retained under hypotheses on the two outer rates. -/
 theorem two_level_rate {ρ γ δ η R S : ℝ} (ha : ρ ∈ Set.Ioc 0 1) (hb : γ ∈ Set.Ioc 0 1) (hd : 0 ≤ δ)
     (he : 0 ≤ η) (hr : 1 - δ / ρ - η ≤ R) (hs : 1 - δ / γ - η ≤ S) :
     γ ≤ 1 - (1 - ρ) * (1 - γ) ∧
@@ -334,10 +340,9 @@ attained at $\gamma=\delta^{1/3}$ and $\rho=\gamma^2$. The minimization runs ove
 pairs $0<\rho\le\gamma\le1$ with $\delta\le\rho$; the lower bound even holds without the
 ordering constraints. The expression is a redundancy upper bound, not a converse on codes.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(5), p. 198 (sharp minimum for the displayed
-envelope). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §10.5, Exercise 10.12(5), p. 198, asks to optimize the hinted
+envelope in seeking a two-level code family. Its exact minimum $3\delta^{2/3}$ is proved here;
+this is not the printed existence claim with rate $1-\delta^{2/3}-O(\varepsilon)$. -/
 theorem two_level_min {δ : ℝ} (hd : δ ∈ Set.Ioc 0 1) :
     let γ := δ ^ ((3 : ℝ)⁻¹)
     let ρ := γ ^ 2
