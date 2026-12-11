@@ -67,6 +67,6 @@ example (p : GrowingRates) {z : ℝ} (hz : 2 < z) (hz' : z < 4) :
       0 < (2 : ℝ) ∧ ([1] : List ℝ).Disjoint []
     exact ⟨⟨lt_trans (by norm_num) hz, hz'⟩, ⟨by norm_num, hz⟩,
       ⟨by norm_num, by norm_num⟩, by norm_num, by simp⟩
-  · decide
+  · norm_num [SampledTree.events]
 
 end DomainsTest.Biology.FossilizedBirthDeath

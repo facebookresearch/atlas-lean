@@ -483,7 +483,7 @@ theorem factor_derivatives (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) :
     change (2 * b * ((S + c * ((A t - B) / (A t + B))) / (2 * b)) - S) *
       (4 * E t / (A t + B) ^ 2) = _
     simp only [Pi.pow_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one]
-    field_simp [hD, hb.ne'] <;> ring
+    field_simp [hD, hb.ne']; ring
 
 /-- Sufficient node data in the FBD density: number `n` of extant tips, number `k` of sampled
 ancestors, bifurcation ages `xᵢ`, and terminal-fossil ages `yᵢ` (their count is `m`).
