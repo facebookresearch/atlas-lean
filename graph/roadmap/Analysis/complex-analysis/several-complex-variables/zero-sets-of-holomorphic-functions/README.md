@@ -12,3 +12,7 @@
 - [Zeros are not isolated in dimension `≥ 2`](frequently-eq-zero-nhds-ne.md)
 - [Fibres of entire functions are unbounded in dimension `≥ 2`](exists-eq-and-lt-norm.md)
 - [Not is Bounded preimage singleton](not-is-bounded-preimage-singleton.md)
+
+## Defining equations at a crossing
+
+- [Three defining equations for two crossing complex lines](three-defining-equations-for-two-crossing-lines.md)
