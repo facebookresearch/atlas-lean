@@ -79,8 +79,8 @@ section Balance
 
 variable [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
-/-- **The cost gap of flows with equal balances in reduced costs.** For flows of equal balances,
-adding a potential difference to each cost leaves the cost gap unchanged. No feasibility
+/-- **Reduced costs preserve the cost gap between flows with equal balances.** For flows of equal
+balances, adding a potential difference to each cost leaves the cost gap unchanged. No feasibility
 inequalities or sign conditions are needed here. -/
 theorem cost_sub_eq_sum_reducedCost (tail head : E → V) (c f g : E → ℝ) (π : V → ℝ)
     (hbal : (incidenceMatrix tail head) *ᵥ g = (incidenceMatrix tail head) *ᵥ f) :
@@ -182,10 +182,10 @@ private theorem exists_least_walk [Finite E]
 
 end Walks
 
-/-- **No negative residual cycle gives a residual potential.** Suppose the original arc set is
-finite. If no elementary directed cycle in the positive-capacity residual network has negative cost,
-there is a potential with nonnegative reduced cost on every residual arc. The vertex type need not
-be finite, and no single source need reach every vertex. -/
+/-- **A residual network without negative cycles admits a residual potential.** Suppose the original
+arc set is finite. If no elementary directed cycle in the positive-capacity residual network has
+negative cost, there is a potential with nonnegative reduced cost on every residual arc. The vertex
+type need not be finite, and no single source need reach every vertex. -/
 theorem exists_residualPotential_of_no_negative_cycle [Finite E] {tail head : E → V} {c : E → ℝ}
     (hc : ∀ v (p : List (ResidualArc l u f)),
       IsElementaryCycle (ResidualArc.tail tail head) (ResidualArc.head tail head) v p →
