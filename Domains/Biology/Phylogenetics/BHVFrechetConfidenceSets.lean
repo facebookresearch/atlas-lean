@@ -515,10 +515,12 @@ private lemma continuousAt_fitted : ContinuousAt fitted mass := by
   unfold fitted
   fun_prop (disch := first | (rw [same_weighted, norm_diag 2 (by norm_num)]; positivity))
 
-/-- Weighted sample covariance of the estimated projections: the outer products of the
-self-centered projected observations, with Bessel factor `n/(n-1)`.
-Inputs: `n` is the sample size and `p` the empirical atom proportions. For arbitrary real weights
-the displayed algebraic function is defined using the same formula and totalized division.
+/-- Weighted sample covariance of the estimated projections: the weighted sum of their
+centered outer products times `n/(n-1)`. This agrees with Willis's equation (3) when:
+* The sample size satisfies `n > 1`.
+* `p` gives the empirical proportions of the three atoms.
+* The fitted Fréchet mean lies in the interior of the original orthant.
+Otherwise the formula is an algebraic extension, with division by zero taken to be zero.
 Sources: Willis, arXiv:1607.08288v2, §3.3, equation (3). -/
 noncomputable def sampleCov (n : ℕ) (p : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ := fun i j =>
   (n : ℝ) / (n - 1 : ℝ) * ∑ k, p k * (projected (fitted p) k i - fitted p i) *

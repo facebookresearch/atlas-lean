@@ -102,7 +102,9 @@ theorem std_normal_interval_upper {r : ℝ} (hr : 0 ≤ r) :
   rw [hpdf, ← div_eq_inv_mul, ← hint]
   exact div_le_div_of_nonneg_right hle (Real.sqrt_nonneg _)
 
-/-- A quadratic acceptance region is no more probable than an interval of a normal marginal.
+/-- The outer probability of the acceptance set `{ω | Q ω < c}` is at most the standard
+normal probability of `(-r, r)`. For a measurable acceptance set this bounds its ordinary
+probability; measurability of `Q` is not required.
 Hypothesis: `Y` has the standard normal law under the probability measure `P`.
 Hypothesis: the constant `k` is positive.
 Hypothesis: `k Y² ≤ Q` pointwise.
