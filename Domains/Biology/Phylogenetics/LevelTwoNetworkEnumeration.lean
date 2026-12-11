@@ -180,7 +180,8 @@ theorem egf_rootWeight (outer : Bool) (f : Family) :
     egf outer f = X + rootWeight outer f (egf outer f) (1 - egf outer f)⁻¹ := by
   let A := PowerSeries ℚ
   let F := FractionRing A
-  letI : Algebra ℚ F := DivisionRing.toRatAlgebra
+  have : CharZero F := algebraRat.charZero F
+  let _ : Algebra ℚ F := DivisionRing.toRatAlgebra
   let t := egf outer f
   let φ : A →ₐ[ℚ] F := { algebraMap A F with commutes' := RingHom.map_rat_algebraMap _ }
   have hi : Function.Injective φ := IsFractionRing.injective A F
@@ -203,8 +204,7 @@ theorem egf_rootWeight (outer : Bool) (f : Family) :
   apply hi
   change φ t = φ (X + rootWeight outer f t (1 - t)⁻¹)
   rw [map_add, map_rootWeight, hu]
-  apply (mul_left_injective₀ (pow_ne_zero 6 hn))
-  linear_combination hR + hA
+  exact sub_eq_iff_eq_add.mp (mul_right_cancel₀ (pow_ne_zero 6 hn) (hR.trans hA))
 
 /-- For each outer-planarity flag and structural class, extract the labelled coefficient at
 positive size `n+1` as `n!` times coefficient `n` in the `(n+1)`-st power of the rational
