@@ -26,6 +26,12 @@ Isolate the affine simulation with unused Gaussian coordinates, its preservation
 
 - [Affine subsphere tests and fixed-horizon Gaussian streams](../models/subsphere-tests-and-fixed-horizon-streams.md)
 - [Characterization of Borel rules](../borel-rules-iff.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Measurable space](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Unit Sphere](../unit-sphere.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
 - [Characterization of unit output concentration](../unit-concentrated-iff.md)
 - [Angular error](../angular-error.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)

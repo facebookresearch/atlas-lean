@@ -26,6 +26,10 @@ State the classification of block-orthogonally invariant laws by squared complem
 
 - [Beta density](../../../distributions/continuous/beta-distribution/beta-pdfreal-mul-pow.md)
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
+- [Measurable space](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on

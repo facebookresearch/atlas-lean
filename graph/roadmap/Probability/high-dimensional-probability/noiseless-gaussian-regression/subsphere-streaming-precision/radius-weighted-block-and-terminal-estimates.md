@@ -41,6 +41,10 @@ State the Gaussian reconstruction on a single affine test, the polynomial mass b
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Unit Sphere](../unit-sphere.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 

@@ -9,6 +9,10 @@ There is no strict dimension gap between $N$ and $E$ in this boundary statement.
 ## Depends on
 
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
+- [Measurable space](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 
