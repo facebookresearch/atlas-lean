@@ -68,24 +68,6 @@ def IsGrowthLaw (μ : ProbabilityMeasure ℝ) : Prop :=
   (∀ᵐ r ∂(μ : Measure ℝ), 0 ≤ r) ∧ (μ : Measure ℝ) ≠ Measure.dirac 0 ∧
     Integrable (fun r : ℝ => r ^ 2) (μ : Measure ℝ)
 
-/-- For a real growth law `μ` and real `κ`, the GOE parameter triple obeys `δ > 1/√2`, `s > 0`,
-`0 < γ < 1`, `κ = δ + γ/δ`, `s² = E[(Y₊)²]/δ²` and `γ = P(Y > 0)`, for
-`Y = sZ + R` with independent `Z ∼ N(0,1)` and `R ∼ μ`.
-Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, Theorem 1(i), equations (5a–c). -/
-def IsGOETriple (μ : ProbabilityMeasure ℝ) (κ δ s γ : ℝ) : Prop :=
-  let ν : Measure ℝ := inputLaw μ s
-  1 / Real.sqrt 2 < δ ∧ 0 < s ∧ γ ∈ Set.Ioo 0 1 ∧ κ = δ + γ / δ ∧
-    s ^ 2 = 1 / δ ^ 2 * ∫ y, (max y 0) ^ 2 ∂ν ∧ γ = ν.real (Set.Ioi 0)
-
-/-- For a real growth law `μ` and real `c,κ`, the Wishart triple obeys `δ > √(c/2)`, `s > 0`,
-`0 < γ < 1`, `κ = (δ + cγ)(1 + 1/δ)`, `s² = c E[(Y₊)²]/δ²`, and `γ = P(Y > 0)`,
-where `Y = sZ + R` with independent `Z ∼ N(0,1)` and `R ∼ μ`.
-Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, Theorem 2(i), equations (8a–c). -/
-def IsWishartTriple (μ : ProbabilityMeasure ℝ) (c κ δ s γ : ℝ) : Prop :=
-  let ν : Measure ℝ := inputLaw μ s
-  Real.sqrt (c / 2) < δ ∧ 0 < s ∧ γ ∈ Set.Ioo 0 1 ∧ κ = (δ + c * γ) * (1 + 1 / δ) ∧
-    s ^ 2 = c / δ ^ 2 * ∫ y, (max y 0) ^ 2 ∂ν ∧ γ = ν.real (Set.Ioi 0)
-
 /-- For a nonnegative growth law distinct from the point mass at zero, with finite second
 moment, and `κ > √2`, the GOE equations (5a–c) have exactly one solution with `δ > 1/√2`,
 `s > 0`, `0 < γ < 1`. This parameter threshold is separate from the edge `κ > 2`.

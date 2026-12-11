@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.PopulationDynamics.RandomLotkaVolterraAbundance
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.MeasureTheory.Measure.DiracProba
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -44,7 +45,6 @@ example : equilibrium (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 = 0 := by
 
 -- With deterministic growth, the Gaussian mixture has just one component.
 example (r s : ℝ) {S : Set ℝ} (hS : MeasurableSet S) :
-    (inputLaw ⟨Measure.dirac r, inferInstance⟩ s : Measure ℝ) S =
+    (inputLaw (diracProba r) s : Measure ℝ) S =
       gaussianReal r (NNReal.mk (s ^ 2) (sq_nonneg s)) S := by
-  rw [inputLaw_apply _ _ hS]
-  simp
+  exact (inputLaw_apply (diracProba r) s hS).trans (lintegral_dirac _ _)

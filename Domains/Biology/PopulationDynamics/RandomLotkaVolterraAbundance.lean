@@ -56,9 +56,7 @@ private theorem complementarity_iff {u t : ℝ} :
       subst t
       exact (max_eq_left hu).symm
   · rintro rfl
-    rcases le_total t 0 with h | h
-    · simp [max_eq_right h, h]
-    · simp [max_eq_left h, h]
+    rcases le_total t 0 with h | h <;> simp [h]
 
 /-- For any finite real interaction matrix `A` and real vectors `r,x`, non-invasibility
 and complementarity are equivalent to the coordinatewise fixed point `x = (r + Ax)₊`.
@@ -93,7 +91,7 @@ theorem existsUnique_equilibrium (A : Matrix (Fin n) (Fin n) ℝ) (r : Fin n →
           (WithLp.toLp 2 r + L u) (WithLp.toLp 2 r + L v)
       _ ≤ _ := by
         rw [dist_add_left]
-        exact L.lipschitz.dist_le_mul u v
+        exact L.lipschitzWith.dist_le_mul u v
   have hfix (x : Fin n → ℝ) : IsEquilibrium A r x ↔ Function.IsFixedPt F (WithLp.toLp 2 x) := by
     rw [isEquilibrium_iff_fixedPoint]
     constructor
@@ -178,5 +176,54 @@ theorem abundanceLaw_restrict_pos (ν : ProbabilityMeasure ℝ) {a : ℝ} (ha : 
   apply Measure.map_congr
   filter_upwards [ae_restrict_mem (μ := (ν : Measure ℝ)) measurableSet_Ioi] with y hy
   exact congrArg (a * ·) (max_eq_left (le_of_lt hy))
+
+/-- For a real growth law `μ` and real `κ`, the GOE parameter triple obeys `δ > 1/√2`, `s > 0`,
+`0 < γ < 1`, `κ = δ + γ/δ`, `s² = E[(Y₊)²]/δ²` and `γ = P(Y > 0)`, for
+`Y = sZ + R` with independent `Z ∼ N(0,1)` and `R ∼ μ`.
+Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, Theorem 1(i), equations (5a–c). -/
+def IsGOETriple (μ : ProbabilityMeasure ℝ) (κ δ s γ : ℝ) : Prop :=
+  let ν : Measure ℝ := inputLaw μ s
+  1 / Real.sqrt 2 < δ ∧ 0 < s ∧ γ ∈ Set.Ioo 0 1 ∧ κ = δ + γ / δ ∧
+    s ^ 2 = 1 / δ ^ 2 * ∫ y, (max y 0) ^ 2 ∂ν ∧ γ = ν.real (Set.Ioi 0)
+
+/-- For a real growth law `μ` and real `c,κ`, the Wishart triple obeys `δ > √(c/2)`, `s > 0`,
+`0 < γ < 1`, `κ = (δ + cγ)(1 + 1/δ)`, `s² = c E[(Y₊)²]/δ²`, and `γ = P(Y > 0)`,
+where `Y = sZ + R` with independent `Z ∼ N(0,1)` and `R ∼ μ`.
+Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, Theorem 2(i), equations (8a–c). -/
+def IsWishartTriple (μ : ProbabilityMeasure ℝ) (c κ δ s γ : ℝ) : Prop :=
+  let ν : Measure ℝ := inputLaw μ s
+  Real.sqrt (c / 2) < δ ∧ 0 < s ∧ γ ∈ Set.Ioo 0 1 ∧ κ = (δ + c * γ) * (1 + 1 / δ) ∧
+    s ^ 2 = c / δ ^ 2 * ∫ y, (max y 0) ^ 2 ∂ν ∧ γ = ν.real (Set.Ioi 0)
+
+/-- For any real growth law and admissible GOE solution `(δ,s,γ)` of (5a–c), the abundance
+scale `1 + γ/δ²` equals `κ/δ`.
+Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, equations (5a) and (6);
+the identity is derived here. -/
+theorem IsGOETriple.scale_eq {μ : ProbabilityMeasure ℝ} {κ δ s γ : ℝ} (h : IsGOETriple μ κ δ s γ) :
+    1 + γ / δ ^ 2 = κ / δ := by
+  have hδ : 0 < δ := lt_trans (by positivity) h.1
+  rw [h.2.2.2.1, add_div, div_self hδ.ne', div_div, pow_two]
+
+/-- For any real growth law and admissible solution `(δ,s,γ)` of the GOE equations (5a–c),
+the law of `(1 + γ/δ²)(sZ + R)₊` has mass exactly `γ` on the positive half-line.
+Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, equations (5c) and (6);
+this asserts a property of the limiting law, not convergence of survival counts. -/
+theorem IsGOETriple.positive_mass {μ : ProbabilityMeasure ℝ} {κ δ s γ : ℝ}
+    (h : IsGOETriple μ κ δ s γ) :
+    (abundanceLaw (inputLaw μ s) (1 + γ / δ ^ 2) : Measure ℝ).real (Set.Ioi 0) = γ := by
+  have hγ : 0 < γ := h.2.2.1.1
+  exact (congrArg ENNReal.toReal (abundanceLaw_mass_pos (inputLaw μ s)
+    (show 0 < 1 + γ / δ ^ 2 by positivity))).trans h.2.2.2.2.2.symm
+
+/-- For any real growth law and admissible solution `(δ,s,γ)` of the Wishart equations (8a–c),
+the law of `(1 + 1/δ)(sZ + R)₊` has mass exactly `γ` on the positive half-line.
+Sources: Akjouj, Hachem, Maïda and Najim, arXiv:2302.07820v2, equations (8c) and (9);
+the mass identity is derived here. -/
+theorem IsWishartTriple.positive_mass {μ : ProbabilityMeasure ℝ} {c κ δ s γ : ℝ}
+    (h : IsWishartTriple μ c κ δ s γ) :
+    (abundanceLaw (inputLaw μ s) (1 + 1 / δ) : Measure ℝ).real (Set.Ioi 0) = γ := by
+  have hδ : 0 < δ := (Real.sqrt_nonneg _).trans_lt h.1
+  exact (congrArg ENNReal.toReal (abundanceLaw_mass_pos (inputLaw μ s)
+    (show 0 < 1 + 1 / δ by positivity))).trans h.2.2.2.2.2.symm
 
 end LotkaVolterraAbundance
