@@ -44,3 +44,23 @@ example {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω) (F : Filtration �
   refine ⟨fun _ _ => 0, adapted_const F _, Filter.Eventually.of_forall fun _ t => ?_⟩
   refine ⟨⟨le_rfl, le_rfl⟩, fun _ => ?_⟩
   simp
+
+-- With zero seeding the drift (x₂, 0) would produce (t, 1) from (0, 1), violating absorption.
+example : ¬ NoSpontaneousRepopulation 0
+    (fun (t : ℝ≥0) (i : Fin 2) => if i = 0 then (t : ℝ) else 1) := by
+  intro h
+  have h' := h 0 0 1 zero_le_one (by norm_num) rfl
+  norm_num at h'
+
+-- Seeding only the second species does not license revival of the first.
+example : ¬ NoSpontaneousRepopulation
+    (fun (t : ℝ≥0) (i : Fin 2) => if i = 0 then 0 else (t : ℝ))
+    (fun (t : ℝ≥0) (i : Fin 2) => if i = 0 then (t : ℝ) else 1) := by
+  intro h
+  have h' := h 0 0 1 zero_le_one (by norm_num) (by norm_num)
+  norm_num at h'
+
+-- Repopulation by seeding the extinct species itself is allowed.
+example (z : ℝ≥0 → Fin 2 → ℝ) : NoSpontaneousRepopulation z z := by
+  intro i s t _ hs hz
+  exact hz.trans hs

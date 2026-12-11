@@ -203,12 +203,23 @@ def IsPopulationState (P : Measure Ω) (F : Filtration ℝ≥0 m) (W : PROC)
         σ (X (t * k / n) ω) i j * (W (t * (k + 1 : ℕ) / n) ω j - W (t * k / n) ω j)) atTop
       (fun ω => X t ω i - x i - (∫ s in (0 : ℝ)..(t : ℝ), b (X s.toNNReal ω) i) - K t ω i)
 
+/-- A population path `x` has no spontaneous repopulation relative to cumulative seeding `z`
+if, for every species `i` and all times `s ≤ t`, `xᵢ(s) = 0` and `zᵢ(t) = zᵢ(s)` imply
+`xᵢ(t) = 0`. With nondecreasing `z`, equality at the endpoints means no seeding of that
+species in `(s,t]`. Other species may still be seeded. For the uncontrolled path take `z = 0`.
+
+Sources: Hening and Tran, [§2, p. 5, following (2.1)](https://arxiv.org/abs/1911.00734);
+the interval formulation distinguishes seeding from spontaneous repopulation. -/
+def NoSpontaneousRepopulation (z x : ℝ≥0 → VEC) : Prop :=
+  ∀ (i : Fin d) (s t : ℝ≥0), s ≤ t → x s i = 0 → z t i = z s i → x t i = 0
+
 /-- The standing diffusion and price assumptions: `W` is adapted with independent real Brownian
 coordinates under `P` and its vector increments after `s` are independent of `F s`. The drift
 and noise are locally Lipschitz on the closed orthant and vanish at zero. From each nonnegative
 initial state there is a global nonnegative uncontrolled solution, unique up to
-indistinguishability; from strictly positive starts it stays strictly positive. On the closed
-orthant `f, g` are continuous and non-increasing in the product order, with
+indistinguishability. Almost surely, each coordinate that reaches zero stays zero thereafter;
+from strictly positive starts the state stays strictly positive. On the closed orthant
+`f, g` are continuous and non-increasing in the product order, with
 `0 < fᵢ(x) < gᵢ(x)` for each species. The probability and usual-filtration conditions are
 supplied separately in the targets.
 
@@ -222,6 +233,7 @@ def PopulationAssumptions (P : Measure Ω) (F : Filtration ℝ≥0 m) (W : PROC)
       (F s) P) ∧
     LocallyLipschitzOn (Ici 0) b ∧ LocallyLipschitzOn (Ici 0) σ ∧ b 0 = 0 ∧ σ 0 = 0 ∧
     (∀ x : VEC, 0 ≤ x → ∃ X : PROC, IsPopulationState P F W b σ x 0 X ∧
+      (∀ᵐ ω ∂P, NoSpontaneousRepopulation 0 (fun t => X t ω)) ∧
       ((∀ i, 0 < x i) → ∀ᵐ ω ∂P, ∀ t i, 0 < X t ω i) ∧
       ∀ X', IsPopulationState P F W b σ x 0 X' → ∀ᵐ ω ∂P, ∀ t, X' t ω = X t ω) ∧
     ContinuousOn f (Ici 0) ∧ ContinuousOn g (Ici 0) ∧ AntitoneOn f (Ici 0) ∧
@@ -229,7 +241,8 @@ def PopulationAssumptions (P : Measure Ω) (F : Filtration ℝ≥0 m) (W : PROC)
 
 /-- A cumulative control `Y` with bound `cap` is the time integral from zero of an adapted
 rate `r`. Almost surely `0 ≤ r(t) ≤ cap` at all times and each component is integrable on each
-finite time interval. In particular a bounded-rate control cannot have a time-zero jump.
+finite time interval. Thus `Yᵢ(0) = 0` almost surely. The cap does not constrain `Y` at
+negative times: absence of a jump at zero also uses the zero history in `attainableProfits`.
 
 Sources: Hening and Tran, [§2, the three rate regimes](https://arxiv.org/abs/1911.00734). -/
 def HasRateCap (P : Measure Ω) (F : Filtration ℝ≥0 m) (cap : VEC) (Y : CUM) : Prop :=
@@ -238,7 +251,8 @@ def HasRateCap (P : Measure Ω) (F : Filtration ℝ≥0 m) (cap : VEC) (Y : CUM)
       Y ω i (t : ℝ) = ∫ s in (0 : ℝ)..(t : ℝ), r s.toNNReal ω i
 
 /-- If a cumulative control `Y` is the time integral of an adapted nonnegative bounded rate
-under `P` and `F`, all its species have zero initial harvest or seeding almost surely.
+under `P` and `F`, then `Yᵢ(0) = 0` for every species almost surely. No left-limit or jump
+condition follows from the cap alone.
 
 Sources: Hening and Tran, [§2, bounded-rate controls](https://arxiv.org/abs/1911.00734);
 this initial-time consequence is derived here. -/
@@ -251,7 +265,8 @@ theorem HasRateCap.initial_eq_zero {P : Measure Ω} {F : Filtration ℝ≥0 m} {
 /-- Attainable finite, nonnegative expected discounted profits from `x`. The cumulative harvest
 `Y` and seed `Z` are adapted, monotone and right-continuous, with zero history before time zero.
 An optional cap requires an integral of an adapted bounded rate; `none` allows singular control.
-`X` is the unique nonnegative state for `K = Z - Y`, up to indistinguishability. An optional
+`X` is the unique nonnegative state for `K = Z - Y`, up to indistinguishability. Almost surely
+an extinct species stays at zero on each interval without new seeding of that species. An optional
 ceiling `U` requires every coordinate of `X` to stay at most `U`, including after a time-zero
 jump. The integrable profit is the expected sum over species of the discounted Stieltjes
 integral of price `fᵢ(X(t-))` against `Yᵢ` less that of cost `gᵢ(X(t-))` against `Zᵢ`;
@@ -277,6 +292,7 @@ noncomputable def attainableProfits (P : Measure Ω) (F : Filtration ℝ≥0 m) 
       Adapted F (fun (t : ℝ≥0) ω i => Z ω i (t : ℝ)) ∧
       (∀ cap ∈ harvestCap, HasRateCap P F cap Y) ∧ (∀ cap ∈ seedCap, HasRateCap P F cap Z) ∧
       IsPopulationState P F W b σ x K X ∧
+      (∀ᵐ ω ∂P, NoSpontaneousRepopulation (fun t i => Z ω i (t : ℝ)) (fun t => X t ω)) ∧
       (∀ X', IsPopulationState P F W b σ x K X' → ∀ᵐ ω ∂P, ∀ t, X' t ω = X t ω) ∧
       (∀ U ∈ ceiling, ∀ᵐ ω ∂P, ∀ t i, X t ω i ≤ U) ∧
       (∀ᵐ ω ∂P, ∀ i, IntegrableOn (cash f i ω) (Ici 0) (Y ω i).measure ∧
