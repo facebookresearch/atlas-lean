@@ -8,8 +8,8 @@ The continuity equation for an already paired endpoint rules out positive weight
 
 ## Depends on
 
-- [Continuity and adjacency equations for graph isomorphism](isomorphism-equations.md)
-- [Local isomorphisms of pebbled positions](local-isomorphism.md)
+- [Continuity and adjacency equations for graph isomorphism](../isomorphism-equations.md)
+- [Local isomorphisms of pebbled positions](../local-isomorphism.md)
 
 ## Proof depends on
 

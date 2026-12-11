@@ -4,9 +4,9 @@ For each $k\ge3$, identify witnesses and strategies separating the ordinary $(k-
 
 ## Depends on
 
-- [The ordinary reusable pebble game](ordinary-pebble-game.md)
-- [The weak pebble game without counting](weak-ordinary-game.md)
-- [Parity companions of a multigraph](parity-companions.md)
+- [The ordinary reusable pebble game](../ordinary-pebble-game.md)
+- [The weak pebble game without counting](../weak-ordinary-game.md)
+- [Parity companions of a multigraph](../parity-companions.md)
 
 ## Sources
 

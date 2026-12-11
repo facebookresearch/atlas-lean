@@ -10,7 +10,7 @@ Start all vertices of two disjoint finite simple graphs $G,H$ with the same colo
 
 ## Proof depends on
 
-- [Refinement rounds and counting types](refinement-types.md)
+- [Refinement rounds and counting types](proof-components/refinement-types.md)
 
 ## Sources
 

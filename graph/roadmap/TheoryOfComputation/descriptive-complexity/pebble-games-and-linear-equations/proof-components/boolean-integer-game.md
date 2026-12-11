@@ -4,8 +4,8 @@ Identify the precise weak-game move condition for the integer Boolean graph-isom
 
 ## Depends on
 
-- [The weak pebble game without counting](weak-ordinary-game.md)
-- [Boolean isomorphism equations at integer and intermediate levels](boolean-isomorphism-levels.md)
+- [The weak pebble game without counting](../weak-ordinary-game.md)
+- [Boolean isomorphism equations at integer and intermediate levels](../boolean-isomorphism-levels.md)
 - [Good solutions in tuple coordinates](good-tuple-solutions.md)
 
 ## Sources

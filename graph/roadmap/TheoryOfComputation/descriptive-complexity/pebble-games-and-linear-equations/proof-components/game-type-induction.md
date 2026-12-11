@@ -4,10 +4,10 @@ This proof topic concerns positions with a tuple of already assigned variables. 
 
 ## Depends on
 
-- [Local isomorphisms of pebbled positions](local-isomorphism.md)
-- [Equivalence in finite-variable logic with or without counting](finite-variable-equivalence.md)
-- [The ordinary reusable pebble game](ordinary-pebble-game.md)
-- [The bijective pebble game](bijective-pebble-game.md)
+- [Local isomorphisms of pebbled positions](../local-isomorphism.md)
+- [Equivalence in finite-variable logic with or without counting](../finite-variable-equivalence.md)
+- [The ordinary reusable pebble game](../ordinary-pebble-game.md)
+- [The bijective pebble game](../bijective-pebble-game.md)
 
 ## Sources
 

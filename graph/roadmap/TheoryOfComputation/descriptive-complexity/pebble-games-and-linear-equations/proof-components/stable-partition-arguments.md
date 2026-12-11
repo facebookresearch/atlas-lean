@@ -4,9 +4,9 @@ For the real case, use partitions of the two vertex sets with matched class size
 
 ## Depends on
 
-- [Integer and intermediate real levels of graph isomorphism](real-isomorphism-levels.md)
-- [Boolean isomorphism equations at integer and intermediate levels](boolean-isomorphism-levels.md)
-- [Vertex color refinement](../../../ComputerScience/machine-learning/supervised-learning/message-passing-gnns-and-1-wl-color-refinement.md)
+- [Integer and intermediate real levels of graph isomorphism](../real-isomorphism-levels.md)
+- [Boolean isomorphism equations at integer and intermediate levels](../boolean-isomorphism-levels.md)
+- [Vertex color refinement](../../../../ComputerScience/machine-learning/supervised-learning/message-passing-gnns-and-1-wl-color-refinement.md)
 
 ## Sources
 

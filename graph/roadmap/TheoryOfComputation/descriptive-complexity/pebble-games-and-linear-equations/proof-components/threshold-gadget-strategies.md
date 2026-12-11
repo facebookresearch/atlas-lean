@@ -4,9 +4,9 @@ In the second separation construction, replace each edge $vw$ of the complete gr
 
 ## Depends on
 
-- [Parity companions of a multigraph](parity-companions.md)
-- [The weak bijective pebble game](weak-bijective-game.md)
-- [The bijective pebble game](bijective-pebble-game.md)
+- [Parity companions of a multigraph](../parity-companions.md)
+- [The weak bijective pebble game](../weak-bijective-game.md)
+- [The bijective pebble game](../bijective-pebble-game.md)
 
 ## Sources
 

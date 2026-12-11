@@ -9,7 +9,7 @@ Let $A,B$ be finite structures of the same finite relational signature and $k\ge
 
 ## Proof depends on
 
-- [Back-and-forth arguments for finite-variable types](game-type-induction.md)
+- [Back-and-forth arguments for finite-variable types](proof-components/game-type-induction.md)
 
 ## Sources
 

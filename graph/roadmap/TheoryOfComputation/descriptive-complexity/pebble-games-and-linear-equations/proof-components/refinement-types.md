@@ -4,9 +4,9 @@ The proof task is to relate a round of color refinement to the counting types of
 
 ## Depends on
 
-- [Coordinatewise Weisfeiler–Leman refinement](coordinate-color-refinement.md)
-- [Equivalence in finite-variable logic with or without counting](finite-variable-equivalence.md)
-- [Vertex color refinement](../../../ComputerScience/machine-learning/supervised-learning/message-passing-gnns-and-1-wl-color-refinement.md)
+- [Coordinatewise Weisfeiler–Leman refinement](../coordinate-color-refinement.md)
+- [Equivalence in finite-variable logic with or without counting](../finite-variable-equivalence.md)
+- [Vertex color refinement](../../../../ComputerScience/machine-learning/supervised-learning/message-passing-gnns-and-1-wl-color-refinement.md)
 
 ## Sources
 

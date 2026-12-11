@@ -16,7 +16,7 @@ From equivalent stable partitions, put the reciprocal of the class size on each 
 
 - [Vertex color refinement characterizes two-variable counting equivalence](vertex-colors-and-two-variables.md)
 - [The bijective pebble game characterizes counting logic](counting-game-characterization.md)
-- [Stable partition arguments for fractional and Boolean isomorphism](stable-partition-arguments.md)
+- [Stable partition arguments for fractional and Boolean isomorphism](proof-components/stable-partition-arguments.md)
 
 ## Sources
 

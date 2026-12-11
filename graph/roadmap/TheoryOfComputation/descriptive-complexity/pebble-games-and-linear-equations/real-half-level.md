@@ -14,9 +14,9 @@ The forward construction from logical equivalence uses counts of tuple types. In
 
 ## Proof depends on
 
-- [Weights from counting types solve the intermediate system](type-weights.md)
-- [Level-two compatibility forces local-isomorphism support](positive-support.md)
-- [Good solutions in tuple coordinates](good-tuple-solutions.md)
+- [Weights from counting types solve the intermediate system](proof-components/type-weights.md)
+- [Level-two compatibility forces local-isomorphism support](proof-components/positive-support.md)
+- [Good solutions in tuple coordinates](proof-components/good-tuple-solutions.md)
 - [The bijective pebble game characterizes counting logic](counting-game-characterization.md)
 - [Fractional isomorphism and two-variable counting logic](fractional-isomorphism.md)
 

@@ -4,9 +4,9 @@ This proof topic concerns tuples in $C^k$-equivalent finite graphs. For the cont
 
 ## Depends on
 
-- [Equivalence in finite-variable logic with or without counting](finite-variable-equivalence.md)
-- [The weak bijective pebble game](weak-bijective-game.md)
-- [Continuity and adjacency equations for graph isomorphism](isomorphism-equations.md)
+- [Equivalence in finite-variable logic with or without counting](../finite-variable-equivalence.md)
+- [The weak bijective pebble game](../weak-bijective-game.md)
+- [Continuity and adjacency equations for graph isomorphism](../isomorphism-equations.md)
 
 ## Sources
 

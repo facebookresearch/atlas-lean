@@ -2,7 +2,7 @@
 
 A $k$-pebble game asks which differences between two finite structures can be exposed while remembering only $k$ pairs of elements. With counting, Duplicator must commit to a bijection before seeing the next vertex. The graph-isomorphism equations offer a different test: an isomorphism is a permutation matrix, whereas a relaxation permits fractional weights. At the first level, fractional isomorphism detects precisely the differences found by vertex color refinement (Tinhofer; Ramana, Scheinerman and Ullman).
 
-At higher levels, the integer Sherali–Adams system matches a weak bijective game. Adding one more level of continuity, but not compatibility, gives the ordinary counting game. The two strict gaps start at three pebbles. Without counting, the corresponding equations use Boolean arithmetic and also test the loop-free complement.
+At higher levels, the integer Sherali–Adams system matches a weak bijective game. Adding one more level of continuity, but not compatibility, gives the ordinary counting game. The two strict gaps start at three pebbles. The numerical equations use nonnegative real or rational weights. Without counting, the corresponding equations use Boolean arithmetic and also test the loop-free complement.
 
 ## Games and finite-variable logic
 
@@ -23,8 +23,6 @@ At higher levels, the integer Sherali–Adams system matches a weak bijective ga
 - [Boolean isomorphism equations at integer and intermediate levels](boolean-isomorphism-levels.md)
 - [Fractional isomorphism and two-variable counting logic](fractional-isomorphism.md)
 - [Boolean isomorphism and two-variable logic without counting](boolean-isomorphism.md)
-- [Weights from counting types solve the intermediate system](type-weights.md)
-- [Level-two compatibility forces local-isomorphism support](positive-support.md)
 - [The real intermediate level characterizes counting equivalence](real-half-level.md)
 - [The weak bijective pebble game](weak-bijective-game.md)
 - [The real integer level characterizes the weak bijective game](real-integer-level.md)
@@ -38,17 +36,9 @@ At higher levels, the integer Sherali–Adams system matches a weak bijective ga
 - [Full counting equivalence separates graphs that the weak game cannot](counting-upper-gap.md)
 - [The weak pebble game without counting](weak-ordinary-game.md)
 
-## Proof components and weak-game obligations
+## Proofs and further obligations
 
-- [Back-and-forth arguments for finite-variable types](game-type-induction.md)
-- [Refinement rounds and counting types](refinement-types.md)
-- [Stable partition arguments for fractional and Boolean isomorphism](stable-partition-arguments.md)
-- [Counting realizations of extension types](type-counts.md)
-- [Good solutions in tuple coordinates](good-tuple-solutions.md)
-- [Moving information across a threshold gadget](threshold-gadget-strategies.md)
-- [The weak game for integer Boolean levels](boolean-integer-game.md)
-- [The lower separation without counting](plain-lower-gap.md)
-- [The upper separation without counting](plain-upper-gap.md)
+- [Proof components for pebble games and linear equations](proof-components/README.md)
 
 ## Depends on
 

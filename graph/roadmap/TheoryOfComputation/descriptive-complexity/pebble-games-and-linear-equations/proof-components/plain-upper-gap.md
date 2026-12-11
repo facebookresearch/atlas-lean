@@ -4,8 +4,8 @@ For each $k\ge3$, identify witnesses and strategies separating the weak and ordi
 
 ## Depends on
 
-- [The ordinary reusable pebble game](ordinary-pebble-game.md)
-- [The weak pebble game without counting](weak-ordinary-game.md)
+- [The ordinary reusable pebble game](../ordinary-pebble-game.md)
+- [The weak pebble game without counting](../weak-ordinary-game.md)
 - [Moving information across a threshold gadget](threshold-gadget-strategies.md)
 
 ## Sources

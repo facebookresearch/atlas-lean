@@ -16,9 +16,9 @@ For the higher levels, the solution yields stable tuple classes for coordinate r
 - [The weak bijective game lies between consecutive counting logics](weak-game-interleaving.md)
 - [Fractional isomorphism and two-variable counting logic](fractional-isomorphism.md)
 - [The bijective pebble game characterizes counting logic](counting-game-characterization.md)
-- [Level-two compatibility forces local-isomorphism support](positive-support.md)
-- [Good solutions in tuple coordinates](good-tuple-solutions.md)
-- [Counting realizations of extension types](type-counts.md)
+- [Level-two compatibility forces local-isomorphism support](proof-components/positive-support.md)
+- [Good solutions in tuple coordinates](proof-components/good-tuple-solutions.md)
+- [Counting realizations of extension types](proof-components/type-counts.md)
 
 ## Sources
 

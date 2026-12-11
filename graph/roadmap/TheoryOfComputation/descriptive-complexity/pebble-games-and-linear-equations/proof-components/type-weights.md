@@ -8,8 +8,8 @@ The construction gives weight zero to unequal tuple types. For matching types it
 
 ## Depends on
 
-- [Equivalence in finite-variable logic with or without counting](finite-variable-equivalence.md)
-- [Integer and intermediate real levels of graph isomorphism](real-isomorphism-levels.md)
+- [Equivalence in finite-variable logic with or without counting](../finite-variable-equivalence.md)
+- [Integer and intermediate real levels of graph isomorphism](../real-isomorphism-levels.md)
 
 ## Proof depends on
 

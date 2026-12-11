@@ -10,7 +10,7 @@ Let $G,H$ be finite simple graphs and $k\ge1$. The graphs satisfy the same $C^k$
 
 ## Proof depends on
 
-- [Refinement rounds and counting types](refinement-types.md)
+- [Refinement rounds and counting types](proof-components/refinement-types.md)
 
 ## Sources
 

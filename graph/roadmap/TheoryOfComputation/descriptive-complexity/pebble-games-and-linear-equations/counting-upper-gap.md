@@ -15,7 +15,7 @@ The construction inserts a threshold gadget at every edge of the complete graph 
 ## Proof depends on
 
 - [Parity companions of a multigraph](parity-companions.md)
-- [Moving information across a threshold gadget](threshold-gadget-strategies.md)
+- [Moving information across a threshold gadget](proof-components/threshold-gadget-strategies.md)
 - [The bijective pebble game characterizes counting logic](counting-game-characterization.md)
 
 ## Sources

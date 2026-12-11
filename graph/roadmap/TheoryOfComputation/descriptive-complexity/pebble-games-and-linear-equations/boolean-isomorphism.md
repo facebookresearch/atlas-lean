@@ -16,7 +16,7 @@ Here $A,B$ are their adjacency matrices and $A^c,B^c$ are the adjacency matrices
 ## Proof depends on
 
 - [The ordinary pebble game characterizes finite-variable logic](plain-game-characterization.md)
-- [Stable partition arguments for fractional and Boolean isomorphism](stable-partition-arguments.md)
+- [Stable partition arguments for fractional and Boolean isomorphism](proof-components/stable-partition-arguments.md)
 
 ## Sources
 

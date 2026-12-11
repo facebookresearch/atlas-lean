@@ -15,7 +15,7 @@ From equivalent pointed tuples, use their equivalence indicator as a Boolean wei
 ## Proof depends on
 
 - [The ordinary pebble game characterizes finite-variable logic](plain-game-characterization.md)
-- [Good solutions in tuple coordinates](good-tuple-solutions.md)
+- [Good solutions in tuple coordinates](proof-components/good-tuple-solutions.md)
 - [Boolean isomorphism and two-variable logic without counting](boolean-isomorphism.md)
 
 ## Sources

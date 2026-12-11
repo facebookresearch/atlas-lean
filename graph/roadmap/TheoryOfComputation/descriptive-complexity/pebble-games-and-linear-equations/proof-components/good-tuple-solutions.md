@@ -4,9 +4,9 @@ The normalization problem for lifted solutions is to pass from set weights to tu
 
 ## Depends on
 
-- [Continuity and adjacency equations for graph isomorphism](isomorphism-equations.md)
-- [Boolean isomorphism equations at integer and intermediate levels](boolean-isomorphism-levels.md)
-- [Local isomorphisms of pebbled positions](local-isomorphism.md)
+- [Continuity and adjacency equations for graph isomorphism](../isomorphism-equations.md)
+- [Boolean isomorphism equations at integer and intermediate levels](../boolean-isomorphism-levels.md)
+- [Local isomorphisms of pebbled positions](../local-isomorphism.md)
 
 ## Sources
 
