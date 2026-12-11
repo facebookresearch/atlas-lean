@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
-/-! # Jordan block sizes under polynomial evaluation -/
+/-! # Nullities of polynomials in a Jordan block -/
 
 open Module LinearMap Polynomial
 open MathlibExt.LinearAlgebra.Matrix.JordanNormalFormWanted
@@ -187,19 +187,17 @@ private theorem clamp_mul (m e k : ℕ) : min m (e * k) = min m (min m e * k) :=
     · rw [min_eq_left (h.trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))),
         min_eq_left (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))]
 
-/-- **Jordan block sizes of a polynomial evaluated on a single Jordan block.**
+/-- **Nullities of a polynomial evaluated on a single Jordan block.**
 Let $J$ be a size-$m$ Jordan block at $a$, with $m>0$, and let $p$ be a nonconstant polynomial.
-Set $d$ to the smaller of $m$ and the order of vanishing of $p(X)-p(a)$ at $a$. Write
-$m=qd+r$ with $0≤r<d$. Then $p(J)$ has $r$ blocks of size $q+1$ and $d-r$ blocks of size $q$,
-all at $p(a)$. This is expressed through the nullities $n_k$ of the powers of $B=p(J)-p(a)I$:
-$B$ is nilpotent, $n_k=\min(m,dk)$, and this equals the sum of the displayed blocks' nullities.
-The number of blocks of size $j+1$ is $(n_{j+1}-n_j)-(n_{j+2}-n_{j+1})$.
+Set $d$ to the smaller of $m$ and the order of vanishing of $p(X)-p(a)$ at $a$, and write
+$m=qd+r$ with $0≤r<d$. Let $B=p(J)-p(a)I$ and let $n_k$ be the nullity of $B^k$. Then $d>0$, $B$
+is nilpotent, and for every $k$, $n_k=\min(m,dk)=r\min(k,q+1)+(d-r)\min(k,q)$. For every $j$,
+$(n_{j+1}-n_j)-(n_{j+2}-n_{j+1})$ equals $d-r$ if $j+1=q$, $r$ if $j+1=q+1$, and $0$ otherwise.
 
 Source: P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
 **9** (2002), 32–41, [DOI](https://doi.org/10.13001/1081-3810.1071), §3, property (P2), p. 38,
 records that the $k$th nullity increment counts the zero-eigenvalue blocks of size at least $k$
-for a complex matrix. The polynomial block-size and nullity formulas over an arbitrary field are
-derived here.
+for a complex matrix. The nullity formulas over an arbitrary field are derived here.
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §4.3. -/
 public theorem jordanBlock_aeval_nullity_profile {m : ℕ} (hm : 0 < m) (a : K) (p : K[X])
     (hp : 0 < p.natDegree) :
