@@ -24,9 +24,11 @@ has reachable state set $R(w)$ after the word $w$, then $\{w:R(w)\in\mathcal F\}
 for any fixed family $\mathcal F$ of state sets. The initial set may be empty or have several
 members, and the alphabet may be infinite.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 2(a–c),
-pp. 15–16, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for three
-tests with one initial state and a finite alphabet. The arbitrary-family form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 2(a–c), pp. 15–16,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity for three tests on final states, with a single initial state.
+The arbitrary family of reachable-set tests and the unrestricted initial set and alphabet are
+treated here. -/
 theorem isRegular_reachableSet_test (M : NFA α σ) [Finite σ] (F : Set (Set σ)) :
     Language.IsRegular {w : List α | M.eval w ∈ F} := by
   classical
@@ -38,9 +40,10 @@ be the states reachable on $w$ and $A$ its final states. Each of $A\subseteq R(w
 $R(w)\subseteq A$, and $R(w)=A$ specifies a regular language. None of the tests requires
 that an accepting run exist.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 2(a–c),
-pp. 15–16, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for
-finite alphabets and one initial state; those restrictions are not needed here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 2(a–c), pp. 15–16,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity under containment in either direction and equality with the
+accepting set. The proof here allows any initial set and an arbitrary alphabet. -/
 theorem isRegular_all_only_exact_final_states (M : NFA α σ) [Finite σ] :
     Language.IsRegular {w : List α | M.accept ⊆ M.eval w} ∧
     Language.IsRegular {w : List α | M.eval w ⊆ M.accept} ∧
@@ -90,8 +93,9 @@ with $n$ states over an $n$-letter alphabet, allowing a set of initial states, s
 DFA deciding whether its full reachable set equals its final set needs at least $2^n$ states.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 2(c), p. 16,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for regularity of
-the exact-set test. The lower bound with multiple initial states is proved here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks only for regularity of equality with the final-state set. The $2^n$ lower bound
+on $n$ states with multiple initial states is proved here. -/
 theorem exists_exact_final_states_lower_bound (n : ℕ) :
     ∃ M : NFA (Fin n) (Fin n), ∀ {τ : Type} [Fintype τ] (D : DFA (Fin n) τ),
       (∀ w, w ∈ D.accepts ↔ M.eval w = M.accept) → 2 ^ n ≤ Fintype.card τ := by
