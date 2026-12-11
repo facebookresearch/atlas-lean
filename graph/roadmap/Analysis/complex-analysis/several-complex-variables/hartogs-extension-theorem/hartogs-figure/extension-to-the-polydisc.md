@@ -10,7 +10,7 @@ For $m,k\ge1$ and $0<a,b<1$, every holomorphic function on $H_{a,b}^{m,k}$ is th
 ## Proof depends on
 
 - [Cauchy integral inside a Hartogs figure](torus-integral-on-a-smaller-polydisc.md): the Cauchy construction agrees with the original function on the overlap for each admissible radius.
-- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): the constructions for nested radii agree on the smaller product because they agree on an open inner block.
+- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): ATLAS completion of the last gluing step: for $c_1<c_2$ the two constructions agree on the inner block of the smaller product, hence throughout that connected product. Taking $c\uparrow1$ covers the full polydisc.
 
 ## Related topics
 
@@ -18,4 +18,4 @@ For $m,k\ge1$ and $0<a,b<1$, every holomorphic function on $H_{a,b}^{m,k}$ is th
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.1, Theorem 2.1.4 and Figure 2.2, p. 49 and the conclusion of its proof, p. 50.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.1, Theorem 2.1.4, p. 49, for the full-polydisc result; pp. 49–50 for the fixed-radius integral and agreement on the overlap. For multiple shell coordinates, exhaustion by nested radii is the additional gluing argument used here.
