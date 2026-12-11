@@ -70,8 +70,10 @@ $(1-(1-p)^n)/p$, and a tree that stops upon reading its first true bit attains t
 Repeated or unnecessary queries are permitted in the lower bound.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, Example 8.65, p. 231; §8.7, Exercise 8.39(a), p. 242.
-The equality concerns the minimum over exact trees, not the cost of every exact tree. -/
+May 2021 edition, Example 8.65, p. 231, gives the optimal biased OR cost $(1-(1-p)^n)/p$;
+Exercise 8.39(a), p. 242, asks for its calculation. The distinct-query lower bound with
+repeated or unnecessary inspections allowed and attainment by first-true stopping, including
+$p=1$, are proved here. -/
 theorem optimal_disjunction_queries (n : ℕ) (p : ℝ) (hp : 0 < p) (h1 : p ≤ 1) :
     let ν : Fin n → Bool → ℝ := bernoulliWeight p
     let solves := fun T : DecisionTree (Fin n) => ∀ x : ConfigSpace (Fin n),
