@@ -34,8 +34,9 @@ input code, and its rate in the block alphabet equals the input rate divided by 
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.5, Definition 11.5.1 and Lemma 11.5.2, p. 219, for binary linear
-codes on biregular graphs. The input code need not be linear. -/
+version of August 26, 2025, §11.5, Definition 11.5.1 and Lemma 11.5.2, p. 219, which state the
+rate $R(C)/c$ for binary linear codes on biregular graphs. The version for any code over a
+finite alphabet is proved here. -/
 theorem card_and_rate_of_regular_blocks {n m d c : ℕ} (hc : 0 < c) (hd : 0 < d) (hm : 0 < m)
     {A : Type*} [Fintype A] [DecidableEq A] (hq : 2 ≤ Fintype.card A)
     (neighbor : Fin m → Fin d → Fin n)
