@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.MarkovChain.BirthDeathBalance
 public import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -81,7 +82,8 @@ Sources: M. Costa, arXiv:1503.02492v5, (5), (18); the identity follows from thes
 theorem Parameters.equilibrium_drift (p : Parameters) (k : ℕ) (ε : ℝ) :
     p.equilibrium k / ε * (p.growth k - p.C * p.equilibrium k) = 0 := by
   by_cases h : 0 ≤ p.growth k / p.C
-  · simp [Parameters.equilibrium, max_eq_left h, mul_div_cancel₀' _ p.hC.ne']
+  · rw [Parameters.equilibrium, max_eq_left h, mul_comm p.C, div_mul_cancel₀ _ p.hC.ne',
+      sub_self, mul_zero]
   · simp [Parameters.equilibrium, max_eq_right (le_of_not_ge h)]
 
 /-- With `k+1` prey and demographic parameters `p`, write `a = rB(k+1) − D`. For scale
@@ -96,6 +98,57 @@ noncomputable def Parameters.predator (p : Parameters) (ε : ℝ) (k : ℕ) (h t
   let a := p.growth k
   if ε = 0 then p.equilibrium k else if a = 0 then h / (1 + p.C * h * t / ε)
   else let e := Real.exp (a * t / ε); h * e / (1 + p.C * h / a * (e - 1))
+
+/-- Assume the demographic parameters of §2.1, `rB>D`, at least one prey, initial density
+`h ≥ h*₁`, a positive scale `ε` and elapsed time `t ≥ 0`. Then the distance of the frozen
+flow from `h*` contracts by at least the factor `exp(−(rB−D)t/ε)`, uniformly in prey count.
+
+Sources: M. Costa, arXiv:1503.02492v5, Prop. 4.1, (20)–(21); the explicit choice
+`δ = rB − D` follows here by convexity of the exponential. -/
+theorem Parameters.flow_contraction (p : Parameters) (hp : p.D < p.r * p.B) (k : ℕ)
+    {ε h t : ℝ} (hε : 0 < ε) (hh : p.equilibrium 0 ≤ h) (ht : 0 ≤ t) :
+    |p.predator ε k h t - p.equilibrium k| ≤
+      |h - p.equilibrium k| * Real.exp (-(p.growth 0 * (t / ε))) := by
+  let δ := p.growth 0
+  let a := p.growth k
+  let x := t / ε
+  have hδ : 0 < δ := by simpa [δ, Parameters.growth] using sub_pos.mpr hp
+  have hδa : δ ≤ a := by
+    dsimp [δ, a, Parameters.growth]
+    push_cast
+    nlinarith only [mul_nonneg (mul_nonneg p.hr.le p.hB.le) (Nat.cast_nonneg (R := ℝ) k)]
+  have ha := hδ.trans_le hδa
+  have hxh : 0 ≤ x := div_nonneg ht hε.le
+  have hδh : δ ≤ p.C * h := by
+    have h₁ : δ / p.C ≤ h := (le_max_left _ _).trans hh
+    simpa only [mul_comm h p.C] using (div_le_iff₀ p.hC).mp h₁
+  let θ := δ / a
+  have hθ : 0 ≤ θ := div_nonneg hδ.le ha.le
+  have hθ' : θ ≤ 1 := (div_le_one ha).mpr hδa
+  let e := Real.exp (a * x)
+  let den := 1 + p.C * h / a * (e - 1)
+  have he : 1 ≤ e := Real.one_le_exp (mul_nonneg ha.le hxh)
+  have hconv := Real.convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (a * x))
+    (sub_nonneg.mpr hθ') hθ (sub_add_cancel 1 θ)
+  change Real.exp ((1 - θ) * 0 + θ * (a * x)) ≤ (1 - θ) * Real.exp 0 + θ * e at hconv
+  have hθax : θ * (a * x) = δ * x := by dsimp [θ]; field_simp
+  rw [mul_zero, zero_add, hθax, Real.exp_zero, mul_one] at hconv
+  have hden : Real.exp (δ * x) ≤ den := by
+    have hco : θ ≤ p.C * h / a := div_le_div_of_nonneg_right hδh ha.le
+    dsimp only [den]
+    nlinarith only [hconv, mul_nonneg (sub_nonneg.mpr hco) (sub_nonneg.mpr he)]
+  have hd := (Real.exp_pos _).trans_le hden
+  have heq : p.equilibrium k = a / p.C := max_eq_left (div_nonneg ha.le p.hC.le)
+  have hflow : p.predator ε k h t = h * e / den := by
+    simp only [Parameters.predator, if_neg hε.ne', if_neg ha.ne']
+    rw [show p.growth k * t / ε = a * x by dsimp [a, x]; ring]
+  have herr : p.predator ε k h t - p.equilibrium k = (h - p.equilibrium k) / den := by
+    rw [hflow, heq, eq_div_iff hd.ne', sub_mul, div_mul_cancel₀ _ hd.ne']
+    dsimp only [den]
+    field_simp [ha.ne', p.hC.ne']
+    ring
+  rw [herr, abs_div, abs_of_pos hd, Real.exp_neg, ← div_eq_mul_inv]
+  exact div_le_div_of_nonneg_left (abs_nonneg _) (Real.exp_pos _) hden
 
 /-- For demographic parameters `p`, the total birth rate with `k+1` living prey is `b(k+1)`.
 
@@ -155,9 +208,9 @@ theorem Parameters.weight_formula (p : Parameters) (k : ℕ) :
     rw [show p.weight (k + 1) = p.weight k *
       (p.birth k / p.death (k + 1) (p.equilibrium (k + 1))) from Finset.prod_range_succ ..,
       ih, Finset.prod_range_succ, pow_succ]
-    simp only [Parameters.birth, Parameters.death, Nat.succ_ne_zero, if_false, Nat.cast_succ]
+    simp only [Parameters.birth, Parameters.death, Nat.succ_ne_zero, ite_false, Nat.cast_succ]
     have hk : (k : ℝ) + 1 ≠ 0 := by positivity
-    field_simp [hk] <;> ring
+    field_simp [hk]
 
 /-- For demographic parameters `p`, equilibrium balance weights on all positive prey counts
 are summable. Eventually the reverse mortality factor exceeds `2b`, giving geometric decay.
@@ -165,7 +218,7 @@ are summable. Eventually the reverse mortality factor exceeds `2b`, giving geome
 Sources: M. Costa, arXiv:1503.02492v5, Prop. 4.4; the tail estimate is derived here. -/
 theorem Parameters.summable_weight (p : Parameters) : Summable p.weight := by
   obtain ⟨N, hN⟩ := exists_nat_gt (2 * p.b / p.c)
-  apply summable_of_ratio_norm_eventually_le (r := 1 / 2 : ℝ) (by norm_num)
+  apply summable_of_ratio_norm_eventually_le (r := (1 / 2 : ℝ)) (by norm_num)
   filter_upwards [Filter.eventually_ge_atTop N] with k hk
   have hfloor : 2 * p.b ≤ (k : ℝ) * p.c :=
     ((div_lt_iff₀ p.hc).mp hN).le.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) p.hc.le)
@@ -179,11 +232,11 @@ theorem Parameters.summable_weight (p : Parameters) : Summable p.weight := by
   have hk' : 0 < (k : ℝ) + 1 + 1 := by positivity
   have hrate : p.birth k / p.death (k + 1) (p.equilibrium (k + 1)) ≤ 1 / 2 := by
     change p.birth k / (if k + 1 = 0 then 0 else _ * m) ≤ _
-    simp only [Nat.succ_ne_zero, if_false, Nat.cast_succ, Parameters.birth]
+    simp only [Nat.succ_ne_zero, ite_false, Nat.cast_succ, Parameters.birth]
     apply (div_le_iff₀ (mul_pos hk' hm)).2
     nlinarith only [mul_nonneg hk'.le (sub_nonneg.mpr hbound), p.hb]
   have hr : 0 ≤ p.birth k / p.death (k + 1) (p.equilibrium (k + 1)) := by
-    simp only [Parameters.birth, Parameters.death, Nat.succ_ne_zero, if_false]
+    simp only [Parameters.birth, Parameters.death, Nat.succ_ne_zero, ite_false]
     exact div_nonneg (mul_nonneg p.hb.le (by positivity)) (mul_nonneg (by positivity) hm.le)
   rw [show p.weight (k + 1) = p.weight k * _ from Finset.prod_range_succ .., norm_mul,
     Real.norm_of_nonneg hr, mul_comm (1 / 2 : ℝ)]
@@ -201,10 +254,10 @@ theorem Parameters.normalized_balance_iff (p : Parameters) (π : ℕ → ℝ) :
       ∀ k, π k = p.weight k / ∑' j, p.weight j := by
   have hb (k : ℕ) : 0 ≤ p.birth k := mul_nonneg p.hb.le (by positivity)
   have hd (k : ℕ) : 0 < p.death (k + 1) (p.equilibrium (k + 1)) := by
-    simp only [Parameters.death, Nat.succ_ne_zero, if_false]
+    simp only [Parameters.death, Nat.succ_ne_zero, ite_false]
     exact mul_pos (by positivity) (p.mortality_equilibrium_pos _)
-  simpa only [← Parameters.weight, p.summable_weight, true_and] using
-    (ProbabilityTheory.birthDeathBalanceWeights_normalized p.birth
-      (fun j => p.death j (p.equilibrium j)) hb hd).1 π
+  exact ((ProbabilityTheory.birthDeathBalanceWeights_normalized p.birth
+    (fun j => p.death j (p.equilibrium j)) hb hd).1 π).trans
+    ⟨fun h => h.2, fun h => ⟨p.summable_weight, h⟩⟩
 
 end FastPredator
