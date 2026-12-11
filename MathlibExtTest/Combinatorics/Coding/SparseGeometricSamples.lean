@@ -29,9 +29,11 @@ four and sparsity two, $X^3+X^2$ and $-(X+1)$ each have two nonzero coefficients
 degree below four. The nodes $1,2,2^2,2^3$ are distinct; at $2,2^2,2^3$ the polynomials
 agree, while at $2^4$ they take different values.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.2(1), pp. 262–263 (test of the sample bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.2(1), pp. 262–263, asks for the sufficiency of
+$2t$ samples. The two polynomials over the five-element field exhibiting failure at three
+samples are chosen here. -/
 public theorem three_samples_collide :
     let p := (X ^ 3 + X ^ 2 : (ZMod 5)[X])
     let q := -(X + 1 : (ZMod 5)[X])

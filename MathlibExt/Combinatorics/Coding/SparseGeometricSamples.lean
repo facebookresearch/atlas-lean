@@ -15,9 +15,11 @@ import Mathlib.Tactic
 /-!
 # Sparse polynomials from consecutive geometric evaluations
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.2(1), pp. 262–263.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.2(1), pp. 262–263, asks for finite-field sparse
+uniqueness from at least $2t$ geometric samples. Here uniqueness is proved over any field with
+suitable nodes, and a collision at $2t-1$ points proves sharpness.
 -/
 
 namespace MathlibExt.Combinatorics.Coding
@@ -86,9 +88,10 @@ numbers, and $α$ a nonzero element of multiplicative order at least $n$. For an
 $ℓ$ field values with $ℓ≥2t$, at most one polynomial of degree less than $n$ with at most $t$
 nonzero coefficients takes those successive values at $α,α^2,\ldots,α^ℓ$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.2(1), pp. 262–263. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.2(1), pp. 262–263, asks for this at-most-one
+assertion over a finite field. Here the multiplicative-order criterion works over any field. -/
 public theorem subsingleton_sparse_geometric_fiber {n t ℓ : ℕ} {α : F} (ha : α ≠ 0)
     (ho : n ≤ orderOf α) (hℓ : 2 * t ≤ ℓ) (β : Fin ℓ → F) :
     Set.Subsingleton {p : F[X] | p.degree < n ∧ p.support.card ≤ t ∧
