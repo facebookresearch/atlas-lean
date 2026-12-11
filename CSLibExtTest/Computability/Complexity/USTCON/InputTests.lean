@@ -15,7 +15,7 @@ public meta import CSLibExt.Computability.Complexity.USTCON.Input
 
 namespace Cslib.Complexity.USTCON.Tests
 
-open MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.BitstringEncoding Cslib.Complexity.BitstringSpan
 
 /-- A sample instance with three edges, one endpoint out of range. -/
 private def i₀ : ℕ × List (ℕ × ℕ) × ℕ × ℕ := (3, [(0, 1), (1, 2), (5, 0)], 0, 2)

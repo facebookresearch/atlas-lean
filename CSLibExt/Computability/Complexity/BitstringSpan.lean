@@ -11,9 +11,10 @@ module
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
+import CSLibExt.Computability.CookLevin
 
 /-!
-# Spans of a bitstring input
+# Spans of a bitstring
 
 A log-space algorithm cannot copy a field of its input to a work tape; it reads the input in
 place. A `Span` names an arithmetic progression of input positions (start, stride, length), so a
@@ -25,13 +26,16 @@ again a span, with the stride doubled at each level of nesting.
 * `Represents x f L`: the span `f` of `x` fits `x` and holds the bits of the list `L`.
 * `Represents.delimit_append`: if `f` represents `delimit P ++ R`, the scan returns `|P|`,
   `payload x f` represents `P` and `rest x f` represents `R`.
+* `blocksFrom`, `blockCount`: iterated remainders of a span after self-delimiting blocks, and the
+  number of blocks; `Represents.blockCount_eq` and `Represents.exists_blocks` relate them to
+  concatenations of self-delimiting blocks.
 * `Span.Fits`: all positions of a span are inside the input; `payload` and `rest` preserve it
   for every input, well formed or not.
 -/
 
 @[expose] public section
 
-namespace Cslib.Complexity.USTCON
+namespace Cslib.Complexity.BitstringSpan
 
 open MetaMathlibExt.BitstringEncoding
 
@@ -126,7 +130,7 @@ theorem Fits.pos_lt {x : List Bool} {f : Span} (h : f.Fits x) {k : ℕ} (hk : k 
 
 end Span
 
-open Cslib.Complexity.USTCON.Span
+open Cslib.Complexity.BitstringSpan.Span
 
 /-- **The block scan from an index.** With `fuel` steps left, checks bit $2k$ of $f$: false
 returns $k$; true with bit $2k + 1$ present continues at $k + 1$; anything else fails. -/
@@ -190,14 +194,14 @@ theorem stride_rest (x : List Bool) (f : Span) : (rest x f).stride = f.stride :=
 
 /-- **Payloads fit.** If $f$ fits $x$, so does the payload span of $f$. -/
 theorem Span.Fits.payload {x : List Bool} {f : Span} (h : f.Fits x) : (payload x f).Fits x := by
-  unfold USTCON.payload
+  unfold BitstringSpan.payload
   split
   · next k hk => exact h.sub (by norm_num) (by have := blockLen?_lt hk; omega)
   · exact h.sub (by norm_num) (by omega)
 
 /-- **Rests fit.** If $f$ fits $x$, so does the rest span of $f$. -/
 theorem Span.Fits.rest {x : List Bool} {f : Span} (h : f.Fits x) : (rest x f).Fits x := by
-  unfold USTCON.rest
+  unfold BitstringSpan.rest
   split
   · next k hk => exact h.sub (by norm_num) (by have := blockLen?_lt hk; omega)
   · exact h.sub (by norm_num) (by omega)
@@ -231,29 +235,6 @@ theorem Represents.of_eq {x : List Bool} {f : Span} {L L' : List Bool} (h : Repr
 /-- **The whole span represents the input.** The whole span of $x$ represents $x$. -/
 theorem represents_whole (x : List Bool) : Represents x (whole x) x :=
   ⟨rfl, fits_whole x, fun k _ => bit_whole x k⟩
-
-/-- **Parsing one block inverts `delimit`.** Parsing one self-delimiting block from $L$ returns $(P,
-R)$ exactly when $L = \mathrm{delimit}(P) \mathbin{+\!\!+} R$. -/
-theorem undelimit_eq_some_iff {L P R : List Bool} :
-    undelimit L = some (P, R) ↔ L = delimit P ++ R := by
-  refine ⟨fun h => ?_, fun h => h ▸ undelimit_delimit P R⟩
-  induction P generalizing L with
-  | nil =>
-    match L, h with
-    | false :: L', h => simp [undelimit] at h; simp [delimit, h]
-    | true :: b :: L', h =>
-      simp only [undelimit, Option.map_eq_some_iff] at h
-      obtain ⟨_, _, h⟩ := h
-      simp at h
-  | cons p P ih =>
-    match L, h with
-    | false :: L', h => simp [undelimit] at h
-    | true :: b :: L', h =>
-      simp only [undelimit, Option.map_eq_some_iff] at h
-      obtain ⟨⟨P', R'⟩, h1, h2⟩ := h
-      simp only [Prod.mk.injEq, List.cons.injEq] at h2
-      obtain ⟨⟨rfl, rfl⟩, rfl⟩ := h2
-      simp [delimit, ih h1]
 
 /-- **The block scan parses a block.** If $f$ represents $L$ and $|f| \le \mathit{fuel} + k$, the
 block scan from index $k$ returns $k$ plus the payload length of the block parsed from $L$ with its
@@ -350,6 +331,158 @@ theorem Represents.exists_of_isSome {x : List Bool} {f : Span} {L : List Bool}
     ∃ P R, L = delimit P ++ R := by
   rw [h.blockLen?_eq, Option.isSome_map] at hs
   obtain ⟨⟨P, R⟩, hPR⟩ := Option.isSome_iff_exists.mp hs
-  exact ⟨P, R, undelimit_eq_some_iff.mp hPR⟩
+  exact ⟨P, R, (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hPR⟩
 
-end Cslib.Complexity.USTCON
+
+/-! ### Lists of self-delimiting blocks -/
+
+/-- **Iterated block remainders.** The span $g$, then the rest of $g$ after its first
+self-delimiting block, then the rest of that, and so on: `blocksFrom x g j` is what is left of
+$g$ after $j$ blocks. -/
+def blocksFrom (x : List Bool) (g : Span) : ℕ → Span
+  | 0 => g
+  | j + 1 => rest x (blocksFrom x g j)
+
+/-- **The block count search from an index.** With `fuel` steps left, returns the least
+$i$ with $j \le i < j + \mathit{fuel}$ whose block remainder is empty, and $j + \mathit{fuel}$ if
+there is none. -/
+def blockCountAux (x : List Bool) (g : Span) : ℕ → ℕ → ℕ
+  | 0, j => j
+  | fuel + 1, j => if (blocksFrom x g j).len = 0 then j else blockCountAux x g fuel (j + 1)
+
+/-- **Number of blocks of a span.** The least $j \le |g|$ such that the remainder of $g$ after
+$j$ self-delimiting blocks is empty (and $|g|$ if there is none). -/
+def blockCount (x : List Bool) (g : Span) : ℕ := blockCountAux x g g.len 0
+
+/-- **Block remainders fit.** If $g$ fits $x$, so does every remainder of $g$ after $j$ blocks. -/
+theorem Span.Fits.fits_blocksFrom {x : List Bool} {g : Span} (h : g.Fits x) (j : ℕ) :
+    (blocksFrom x g j).Fits x := by
+  induction j with
+  | zero => exact h
+  | succ j ih => exact ih.rest
+
+/-- **Block remainders shrink.** If the remainder of $g$ after $j$ blocks is nonempty, its length
+plus $j$ is at most $|g|$. -/
+theorem len_blocksFrom_add_le (x : List Bool) (g : Span) (j : ℕ)
+    (h : (blocksFrom x g j).len ≠ 0) : (blocksFrom x g j).len + j ≤ g.len := by
+  induction j with
+  | zero => simp [blocksFrom]
+  | succ j ih =>
+    have h1 := len_rest_lt h
+    have h2 : (blocksFrom x g j).len ≠ 0 := by omega
+    have := ih h2
+    simp only [blocksFrom] at h1 ⊢
+    omega
+
+/-- **The block count search.** If $|g| \le \mathit{fuel} + j$, the search from $j$ returns some $m$
+with $j \le m \le \mathit{fuel} + j$ such that the remainder after $m$ blocks is empty and the
+remainders after $j, \dots, m - 1$ blocks are not. -/
+theorem blockCountAux_spec (x : List Bool) (g : Span) :
+    ∀ fuel j, g.len ≤ fuel + j →
+      j ≤ blockCountAux x g fuel j ∧ blockCountAux x g fuel j ≤ fuel + j ∧
+        (blocksFrom x g (blockCountAux x g fuel j)).len = 0 ∧
+        ∀ i, j ≤ i → i < blockCountAux x g fuel j → (blocksFrom x g i).len ≠ 0 := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro j hj
+    refine ⟨le_rfl, by simp [blockCountAux], ?_,
+      fun i h1 h2 => by simp [blockCountAux] at h2; omega⟩
+    by_contra h
+    have := len_blocksFrom_add_le x g j h
+    simp only [blockCountAux] at h ⊢
+    omega
+  | succ fuel ih =>
+    intro j hj
+    by_cases h0 : (blocksFrom x g j).len = 0
+    · have e : blockCountAux x g (fuel + 1) j = j := by simp [blockCountAux, h0]
+      rw [e]
+      exact ⟨le_rfl, by omega, h0, fun i h1 h2 => by omega⟩
+    · have e : blockCountAux x g (fuel + 1) j = blockCountAux x g fuel (j + 1) := by
+        simp [blockCountAux, h0]
+      rw [e]
+      obtain ⟨h1, h2, h3, h4⟩ := ih (j + 1) (by omega)
+      refine ⟨by omega, by omega, h3, fun i hi1 hi2 => ?_⟩
+      rcases Nat.eq_or_lt_of_le hi1 with rfl | hi1
+      · exact h0
+      · exact h4 i hi1 hi2
+
+/-- **The block count.** The remainder after `blockCount x g` blocks is empty, every earlier
+remainder is not, and `blockCount x g ≤ |g|`. -/
+theorem blockCount_spec (x : List Bool) (g : Span) :
+    (blocksFrom x g (blockCount x g)).len = 0 ∧
+      (∀ i < blockCount x g, (blocksFrom x g i).len ≠ 0) ∧ blockCount x g ≤ g.len := by
+  obtain ⟨-, h2, h3, h4⟩ := blockCountAux_spec x g g.len 0 (by omega)
+  exact ⟨h3, fun i hi => h4 i (Nat.zero_le _) hi, by unfold blockCount; omega⟩
+
+/-! ### Represented block lists -/
+
+private theorem Represents.represents_blocksFrom {x : List Bool} {g : Span} {Ps : List (List Bool)}
+    (h : Represents x g (Ps.map delimit).flatten) :
+    ∀ j ≤ Ps.length, Represents x (blocksFrom x g j) ((Ps.drop j).map delimit).flatten := by
+  intro j
+  induction j with
+  | zero => intro _; simpa [blocksFrom] using h
+  | succ j ih =>
+    intro hj
+    have h' := ih (by omega)
+    rw [List.drop_eq_getElem_cons (by omega), List.map_cons, List.flatten_cons] at h'
+    exact h'.delimit_append.2.2
+
+/-- **Blocks of a block list.** If $g$ represents the concatenation of $\mathrm{delimit}(P_0),
+\dots, \mathrm{delimit}(P_{m-1})$ and $j < m$, the block scan of the remainder after $j$ blocks
+returns $|P_j|$ and its payload span represents $P_j$. -/
+theorem Represents.block_blocksFrom {x : List Bool} {g : Span} {Ps : List (List Bool)}
+    (h : Represents x g (Ps.map delimit).flatten) (j : ℕ) (hj : j < Ps.length) :
+    blockLen? x (blocksFrom x g j) = some Ps[j].length ∧
+      Represents x (payload x (blocksFrom x g j)) Ps[j] := by
+  have h' := h.represents_blocksFrom j hj.le
+  rw [List.drop_eq_getElem_cons hj, List.map_cons, List.flatten_cons] at h'
+  exact ⟨h'.delimit_append.1, h'.delimit_append.2.1⟩
+
+/-- **Counting the blocks of a block list.** If $g$ represents the concatenation of $m$
+self-delimiting blocks, the block count of $g$ is $m$. -/
+theorem Represents.blockCount_eq {x : List Bool} {g : Span} {Ps : List (List Bool)}
+    (h : Represents x g (Ps.map delimit).flatten) : blockCount x g = Ps.length := by
+  obtain ⟨h1, h2, -⟩ := blockCount_spec x g
+  have hlen : ∀ j ≤ Ps.length, ((blocksFrom x g j).len = 0 ↔ j = Ps.length) := by
+    intro j hj
+    rw [(h.represents_blocksFrom j hj).len_eq]
+    constructor
+    · intro h0
+      by_contra hne
+      have : 0 < ((Ps.drop j).map delimit).flatten.length := by
+        rw [List.drop_eq_getElem_cons (l := Ps) (i := j) (by omega)]
+        simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit]
+        omega
+      omega
+    · rintro rfl; simp
+  rcases lt_trichotomy (blockCount x g) Ps.length with hlt | heq | hgt
+  · exact absurd ((hlen _ hlt.le).mp h1) hlt.ne
+  · exact heq
+  · exact absurd ((hlen _ le_rfl).mpr rfl) (h2 _ hgt)
+
+/-- **Parsing successful block scans.** If $g$ represents $L$ and, for every $i < m$, the block scan
+of the remainder after $i$ blocks and that of its payload succeed, then $L$ starts with the
+concatenation of $m$ self-delimiting blocks $\mathrm{delimit}(P_i)$, each $P_i$ starting with a
+self-delimiting block, and the remainder after $m$ blocks represents the rest of $L$. -/
+theorem Represents.exists_blocks {x : List Bool} {g : Span} {L : List Bool}
+    (h : Represents x g L) (m : ℕ)
+    (hok : ∀ i < m, (blockLen? x (blocksFrom x g i)).isSome ∧
+      (blockLen? x (payload x (blocksFrom x g i))).isSome) :
+    ∃ Ps : List (List Bool), (∀ P ∈ Ps, (undelimit P).isSome) ∧
+      ∃ Lm, L = (Ps.map delimit).flatten ++ Lm ∧ Represents x (blocksFrom x g m) Lm := by
+  induction m with
+  | zero => exact ⟨[], by simp, L, by simp, h⟩
+  | succ m ih =>
+    obtain ⟨Ps, hPs, Lm, hL, hm⟩ := ih fun i hi => hok i (by omega)
+    obtain ⟨P, R, rfl⟩ := hm.exists_of_isSome (hok m (by omega)).1
+    obtain ⟨-, hP, hR⟩ := hm.delimit_append
+    obtain ⟨P1, R1, hP1⟩ := hP.exists_of_isSome (hok m (by omega)).2
+    refine ⟨Ps ++ [P], ?_, R, by simp [hL], hR⟩
+    intro Q hQ
+    rcases List.mem_append.mp hQ with hQ | hQ
+    · exact hPs Q hQ
+    · rw [List.mem_singleton.mp hQ, hP1, undelimit_delimit]; rfl
+
+end Cslib.Complexity.BitstringSpan

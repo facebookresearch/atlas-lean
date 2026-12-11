@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Input.Number
+public import CSLibExt.Computability.Complexity.BitstringSpan.Number
 public import MathlibExt.Computability.BinaryNatEncoding
+import CSLibExt.Computability.CookLevin
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 
 /-!
 # The input format of undirected s-t connectivity at the level of positions
@@ -20,12 +22,13 @@ a self-delimiting block holding one self-delimiting block per edge (itself a sel
 block holding the numeral of the first endpoint followed by the numeral of the second), a
 self-delimiting block holding the numeral of $s$, and the numeral of $t$. Since the numbers can
 be exponentially large in the input length, a log-space decider must not decode them. This file
-gives every part of the instance as a `Span` of the input, computed by scans with a constant
-number of counters, and proves that these position-level functions agree with `bitDecode`.
+gives every part of the instance as a `Cslib.Complexity.BitstringSpan.Span` of the input,
+computed by scans with a constant number of counters, and proves that these position-level
+functions agree with `bitDecode`.
 
-* Layout: `vertexCountSpan`, `edgesSpan`, `sourceSpan`, `targetSpan`, `edgeCount`, `edgeBlock`,
-  `endpointSpan`, and the test `wellFormed`. Their strides are the constants $2, 2, 2, 1$, $4$
-  and $8$ or $4$.
+* Layout spans and their strides: `vertexCountSpan` ($2$), `edgesSpan` ($2$), `sourceSpan`
+  ($2$), `targetSpan` ($1$), `edgeBlock` ($4$), and `endpointSpan` ($8$ for the first endpoint,
+  $4$ for the second). Also the edge count `edgeCount` and the test `wellFormed`.
 * `wellFormed_iff`: `wellFormed x = true ↔ ∃ i, bitDecode x = some i`.
 * `of_bitDecode_eq_some`, `fieldVal_slotSpan`, `fieldEq_slotSpan_iff`, `fieldLt_slotSpan_iff`:
   on a decodable input, the edge count is the number of edges and the bitwise comparisons of
@@ -39,7 +42,7 @@ number of counters, and proves that these position-level functions agree with `b
 
 namespace Cslib.Complexity.USTCON
 
-open MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.BitstringEncoding Cslib.Complexity.BitstringSpan
 
 /-! ### The layout of an instance -/
 
@@ -67,30 +70,14 @@ def sourceSpan (x : List Bool) : Span := payload x (afterEdges x)
 the numeral of the target $t$. -/
 def targetSpan (x : List Bool) : Span := rest x (afterEdges x)
 
-/-- **Iterated block remainders.** The span $g$, then the rest of $g$ after its first
-self-delimiting block, then the rest of that, and so on: `blocksFrom x g j` is what is left of
-$g$ after $j$ blocks. -/
-def blocksFrom (x : List Bool) (g : Span) : ℕ → Span
-  | 0 => g
-  | j + 1 => rest x (blocksFrom x g j)
-
-/-- **The block count search from an index.** With `fuel` steps left, returns the least
-$i$ with $j \le i < j + \mathit{fuel}$ whose block remainder is empty, and $j + \mathit{fuel}$ if
-there is none. -/
-def blockCountAux (x : List Bool) (g : Span) : ℕ → ℕ → ℕ
-  | 0, j => j
-  | fuel + 1, j => if (blocksFrom x g j).len = 0 then j else blockCountAux x g fuel (j + 1)
-
-/-- **Number of blocks of a span.** The least $j \le |g|$ such that the remainder of $g$ after
-$j$ self-delimiting blocks is empty (and $|g|$ if there is none). -/
-def blockCount (x : List Bool) (g : Span) : ℕ := blockCountAux x g g.len 0
-
 /-- **The edge remainder before edge $j$.** What is left of the edge list span of $x$ after the
 blocks of the first $j$ edges. -/
 def edgeRest (x : List Bool) (j : ℕ) : Span := blocksFrom x (edgesSpan x) j
 
-/-- **The number of edges.** The number of self-delimiting blocks of the edge list span of
-$x$. -/
+/-- **The number of edges.** The block count of the edge list span $g$ of $x$: the least
+$j \le |g|$ such that the remainder of $g$ after $j$ self-delimiting blocks is empty, and $|g|$ if
+there is none. A failed block parse leaves an empty remainder, so on malformed input it ends the
+count; on well-formed input this is the number of edges (`edgeCount_eq_of_bitDecode`). -/
 def edgeCount (x : List Bool) : ℕ := blockCount x (edgesSpan x)
 
 /-- **The block of edge $j$.** The payload of the self-delimiting block of edge $j$ (stride
@@ -115,13 +102,6 @@ def wellFormed (x : List Bool) : Bool :=
 
 /-! ### Strides and bounds -/
 
-theorem stride_blocksFrom (x : List Bool) (g : Span) (j : ℕ) :
-    (blocksFrom x g j).stride = g.stride := by
-  induction j with
-  | zero => rfl
-  | succ j ih => rw [blocksFrom, stride_rest, ih]
-
-/-- **Stride of the vertex count span.** It is $2$. -/
 theorem stride_vertexCountSpan (x : List Bool) : (vertexCountSpan x).stride = 2 := by
   simp [vertexCountSpan, stride_payload, Span.whole]
 
@@ -137,21 +117,19 @@ theorem stride_sourceSpan (x : List Bool) : (sourceSpan x).stride = 2 := by
 theorem stride_targetSpan (x : List Bool) : (targetSpan x).stride = 1 := by
   simp [targetSpan, afterEdges, afterVertexCount, stride_rest, Span.whole]
 
+private theorem stride_edgeRest (x : List Bool) (j : ℕ) : (edgeRest x j).stride = 2 := by
+  induction j with
+  | zero => exact stride_edgesSpan x
+  | succ j ih => rw [edgeRest, blocksFrom, stride_rest]; exact ih
+
 /-- **Stride of an edge block.** It is $4$. -/
 theorem stride_edgeBlock (x : List Bool) (j : ℕ) : (edgeBlock x j).stride = 4 := by
-  simp [edgeBlock, edgeRest, stride_payload, stride_blocksFrom, stride_edgesSpan]
+  simp [edgeBlock, stride_payload, stride_edgeRest]
 
 /-- **Stride of an endpoint span.** It is $4$ for side `true` and $8$ for side `false`. -/
 theorem stride_endpointSpan (x : List Bool) (j : ℕ) (side : Bool) :
     (endpointSpan x j side).stride = if side then 4 else 8 := by
   cases side <;> simp [endpointSpan, stride_payload, stride_rest, stride_edgeBlock]
-
-/-- **Block remainders fit.** If $g$ fits $x$, so does every remainder of $g$ after $j$ blocks. -/
-theorem Span.Fits.fits_blocksFrom {x : List Bool} {g : Span} (h : g.Fits x) (j : ℕ) :
-    (blocksFrom x g j).Fits x := by
-  induction j with
-  | zero => exact h
-  | succ j ih => exact ih.rest
 
 /-- **The vertex count span fits the input.** -/
 theorem fits_vertexCountSpan (x : List Bool) : (vertexCountSpan x).Fits x :=
@@ -192,138 +170,14 @@ theorem fits_endpointSpan (x : List Bool) (j : ℕ) (side : Bool) :
   · exact (fits_edgeBlock x j).payload
   · exact (fits_edgeBlock x j).rest
 
-/-- **Block remainders shrink.** If the remainder of $g$ after $j$ blocks is nonempty, its length
-plus $j$ is at most $|g|$. -/
-theorem len_blocksFrom_add_le (x : List Bool) (g : Span) (j : ℕ)
-    (h : (blocksFrom x g j).len ≠ 0) : (blocksFrom x g j).len + j ≤ g.len := by
-  induction j with
-  | zero => simp [blocksFrom]
-  | succ j ih =>
-    have h1 := len_rest_lt h
-    have h2 : (blocksFrom x g j).len ≠ 0 := by omega
-    have := ih h2
-    simp only [blocksFrom] at h1 ⊢
-    omega
-
-/-- **The block count search.** If $|g| \le \mathit{fuel} + j$, the search from $j$ returns some $m$
-with $j \le m \le \mathit{fuel} + j$ such that the remainder after $m$ blocks is empty and the
-remainders after $j, \dots, m - 1$ blocks are not. -/
-theorem blockCountAux_spec (x : List Bool) (g : Span) :
-    ∀ fuel j, g.len ≤ fuel + j →
-      j ≤ blockCountAux x g fuel j ∧ blockCountAux x g fuel j ≤ fuel + j ∧
-        (blocksFrom x g (blockCountAux x g fuel j)).len = 0 ∧
-        ∀ i, j ≤ i → i < blockCountAux x g fuel j → (blocksFrom x g i).len ≠ 0 := by
-  intro fuel
-  induction fuel with
-  | zero =>
-    intro j hj
-    refine ⟨le_rfl, by simp [blockCountAux], ?_,
-      fun i h1 h2 => by simp [blockCountAux] at h2; omega⟩
-    by_contra h
-    have := len_blocksFrom_add_le x g j h
-    simp only [blockCountAux] at h ⊢
-    omega
-  | succ fuel ih =>
-    intro j hj
-    by_cases h0 : (blocksFrom x g j).len = 0
-    · have e : blockCountAux x g (fuel + 1) j = j := by simp [blockCountAux, h0]
-      rw [e]
-      exact ⟨le_rfl, by omega, h0, fun i h1 h2 => by omega⟩
-    · have e : blockCountAux x g (fuel + 1) j = blockCountAux x g fuel (j + 1) := by
-        simp [blockCountAux, h0]
-      rw [e]
-      obtain ⟨h1, h2, h3, h4⟩ := ih (j + 1) (by omega)
-      refine ⟨by omega, by omega, h3, fun i hi1 hi2 => ?_⟩
-      rcases Nat.eq_or_lt_of_le hi1 with rfl | hi1
-      · exact h0
-      · exact h4 i hi1 hi2
-
-/-- **The block count.** The remainder after `blockCount x g` blocks is empty, every earlier
-remainder is not, and `blockCount x g ≤ |g|`. -/
-theorem blockCount_spec (x : List Bool) (g : Span) :
-    (blocksFrom x g (blockCount x g)).len = 0 ∧
-      (∀ i < blockCount x g, (blocksFrom x g i).len ≠ 0) ∧ blockCount x g ≤ g.len := by
-  obtain ⟨-, h2, h3, h4⟩ := blockCountAux_spec x g g.len 0 (by omega)
-  exact ⟨h3, fun i hi => h4 i (Nat.zero_le _) hi, by unfold blockCount; omega⟩
-
 /-- **Bound on the number of edges.** The number of edges of any bitstring $x$ is at most
 $|x|$. -/
 theorem edgeCount_le (x : List Bool) : edgeCount x ≤ x.length :=
   (blockCount_spec x _).2.2.trans (fits_edgesSpan x).len_le
 
-/-! ### Represented block lists -/
-
-theorem Represents.represents_blocksFrom {x : List Bool} {g : Span} {Ps : List (List Bool)}
-    (h : Represents x g (Ps.map delimit).flatten) :
-    ∀ j ≤ Ps.length, Represents x (blocksFrom x g j) ((Ps.drop j).map delimit).flatten := by
-  intro j
-  induction j with
-  | zero => intro _; simpa [blocksFrom] using h
-  | succ j ih =>
-    intro hj
-    have h' := ih (by omega)
-    rw [List.drop_eq_getElem_cons (by omega), List.map_cons, List.flatten_cons] at h'
-    exact h'.delimit_append.2.2
-
-/-- **Blocks of a block list.** If $g$ represents the concatenation of $\mathrm{delimit}(P_0),
-\dots, \mathrm{delimit}(P_{m-1})$ and $j < m$, the block scan of the remainder after $j$ blocks
-returns $|P_j|$ and its payload span represents $P_j$. -/
-theorem Represents.block_blocksFrom {x : List Bool} {g : Span} {Ps : List (List Bool)}
-    (h : Represents x g (Ps.map delimit).flatten) (j : ℕ) (hj : j < Ps.length) :
-    blockLen? x (blocksFrom x g j) = some Ps[j].length ∧
-      Represents x (payload x (blocksFrom x g j)) Ps[j] := by
-  have h' := h.represents_blocksFrom j hj.le
-  rw [List.drop_eq_getElem_cons hj, List.map_cons, List.flatten_cons] at h'
-  exact ⟨h'.delimit_append.1, h'.delimit_append.2.1⟩
-
-/-- **Counting the blocks of a block list.** If $g$ represents the concatenation of $m$
-self-delimiting blocks, the block count of $g$ is $m$. -/
-theorem Represents.blockCount_eq {x : List Bool} {g : Span} {Ps : List (List Bool)}
-    (h : Represents x g (Ps.map delimit).flatten) : blockCount x g = Ps.length := by
-  obtain ⟨h1, h2, -⟩ := blockCount_spec x g
-  have hlen : ∀ j ≤ Ps.length, ((blocksFrom x g j).len = 0 ↔ j = Ps.length) := by
-    intro j hj
-    rw [(h.represents_blocksFrom j hj).len_eq]
-    constructor
-    · intro h0
-      by_contra hne
-      have : 0 < ((Ps.drop j).map delimit).flatten.length := by
-        rw [List.drop_eq_getElem_cons (l := Ps) (i := j) (by omega)]
-        simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit]
-        omega
-      omega
-    · rintro rfl; simp
-  rcases lt_trichotomy (blockCount x g) Ps.length with hlt | heq | hgt
-  · exact absurd ((hlen _ hlt.le).mp h1) hlt.ne
-  · exact heq
-  · exact absurd ((hlen _ le_rfl).mpr rfl) (h2 _ hgt)
-
-/-- **Parsing successful block scans.** If $g$ represents $L$ and, for every $i < m$, the block scan
-of the remainder after $i$ blocks and that of its payload succeed, then $L$ starts with the
-concatenation of $m$ self-delimiting blocks $\mathrm{delimit}(P_i)$, each $P_i$ starting with a
-self-delimiting block, and the remainder after $m$ blocks represents the rest of $L$. -/
-theorem Represents.exists_blocks {x : List Bool} {g : Span} {L : List Bool}
-    (h : Represents x g L) (m : ℕ)
-    (hok : ∀ i < m, (blockLen? x (blocksFrom x g i)).isSome ∧
-      (blockLen? x (payload x (blocksFrom x g i))).isSome) :
-    ∃ Ps : List (List Bool), (∀ P ∈ Ps, (undelimit P).isSome) ∧
-      ∃ Lm, L = (Ps.map delimit).flatten ++ Lm ∧ Represents x (blocksFrom x g m) Lm := by
-  induction m with
-  | zero => exact ⟨[], by simp, L, by simp, h⟩
-  | succ m ih =>
-    obtain ⟨Ps, hPs, Lm, hL, hm⟩ := ih fun i hi => hok i (by omega)
-    obtain ⟨P, R, rfl⟩ := hm.exists_of_isSome (hok m (by omega)).1
-    obtain ⟨-, hP, hR⟩ := hm.delimit_append
-    obtain ⟨P1, R1, hP1⟩ := hP.exists_of_isSome (hok m (by omega)).2
-    refine ⟨Ps ++ [P], ?_, R, by simp [hL], hR⟩
-    intro Q hQ
-    rcases List.mem_append.mp hQ with hQ | hQ
-    · exact hPs Q hQ
-    · rw [List.mem_singleton.mp hQ, hP1, undelimit_delimit]; rfl
-
 /-! ### Decoding -/
 
-theorem bitDecode_prod {α β : Type*} [MetaMathlibExt.BitstringEncoding α]
+private theorem bitDecode_prod {α β : Type*} [MetaMathlibExt.BitstringEncoding α]
     [MetaMathlibExt.BitstringEncoding β] (l : List Bool) :
     bitDecode (α := α × β) l = (undelimit l).bind fun p =>
       (bitDecode (α := α) p.1).bind fun a => (bitDecode (α := β) p.2).map fun b => (a, b) := by
@@ -338,75 +192,19 @@ theorem bitDecode_prod {α β : Type*} [MetaMathlibExt.BitstringEncoding α]
   · simp only [Option.bind_some]
     cases bitDecode (α := α) b <;> cases bitDecode (α := β) r <;> rfl
 
-end Cslib.Complexity.USTCON
-
-namespace Cslib.Complexity.USTCON
-
-open MetaMathlibExt.BitstringEncoding
-
-/-- **Decoding a natural number.** Bitstring decoding of $\mathbb{N}$ always succeeds, with
-Mathlib's `Computability.decodeNat`. -/
-theorem bitDecode_nat (l : List Bool) :
+private theorem bitDecode_nat (l : List Bool) :
     bitDecode (α := ℕ) l = some (Computability.decodeNat l) := rfl
 
-/-- **Decoding a list.** Bitstring decoding of a list parses the input into self-delimiting blocks
-and decodes each block. -/
-theorem bitDecode_list {α : Type*} [MetaMathlibExt.BitstringEncoding α] (l : List Bool) :
+private theorem bitDecode_list {α : Type*} [MetaMathlibExt.BitstringEncoding α] (l : List Bool) :
     bitDecode (α := List α) l = (undelimitBlocks l).bind (·.mapM bitDecode) := rfl
 
-/-- **Decoding a pair of natural numbers.** It parses one self-delimiting block and decodes it and
-the rest with `Computability.decodeNat`. -/
-theorem bitDecode_pair_nat (l : List Bool) :
+private theorem bitDecode_pair_nat (l : List Bool) :
     bitDecode (α := ℕ × ℕ) l = (undelimit l).map fun p =>
       (Computability.decodeNat p.1, Computability.decodeNat p.2) := by
   rw [bitDecode_prod]
   cases undelimit l <;> rfl
 
-/-- **Successful block parses.** If the bounded block parse of $L$ returns $P_0, \dots, P_{m-1}$,
-then $L$ is the concatenation of $\mathrm{delimit}(P_0), \dots, \mathrm{delimit}(P_{m-1})$. -/
-theorem undelimitBlocksAux_eq_some {fuel : ℕ} {L : List Bool} {Ps : List (List Bool)}
-    (h : undelimitBlocksAux fuel L = some Ps) : L = (Ps.map delimit).flatten := by
-  induction fuel generalizing L Ps with
-  | zero =>
-    cases L with
-    | nil => simp only [undelimitBlocksAux, Option.some.injEq] at h; subst h; rfl
-    | cons _ _ => simp [undelimitBlocksAux] at h
-  | succ fuel ih =>
-    cases L with
-    | nil => simp only [undelimitBlocksAux, Option.some.injEq] at h; subst h; rfl
-    | cons b L =>
-      simp only [undelimitBlocksAux, Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
-      obtain ⟨⟨P, R⟩, h1, Ps', h2, rfl⟩ := h
-      dsimp only at h2 ⊢
-      rw [undelimit_eq_some_iff.mp h1, ih h2]
-      simp
-
-/-- **Successful `mapM` in `Option`.** If `l.mapM f = some E`, then $|E| = |l|$ and $f(l_j) =
-\mathrm{some}\,E_j$ for every $j$. -/
-theorem mapM_eq_some {α β : Type*} {f : α → Option β} :
-    ∀ {l : List α} {E : List β}, l.mapM f = some E →
-      E.length = l.length ∧ ∀ j (h₁ : j < l.length) (h₂ : j < E.length), f l[j] = some E[j]
-  | [], E, h => by simp at h; simp [← h]
-  | a :: l, E, h => by
-    rw [List.mapM_cons] at h
-    cases hb : f a with
-    | none => simp [hb] at h
-    | some b =>
-      cases hE' : l.mapM f with
-      | none => simp [hb, hE'] at h
-      | some E' =>
-        simp only [hb, hE', Option.bind_eq_bind, Option.bind_some, Option.pure_def,
-          Option.some.injEq] at h
-        subst h
-        obtain ⟨hlen, hall⟩ := mapM_eq_some hE'
-        refine ⟨by simp [hlen], fun j h₁ h₂ => ?_⟩
-        cases j with
-        | zero => simpa using hb
-        | succ j => simpa using hall j (by simpa using h₁) (by simpa using h₂)
-
-/-- **`mapM` in `Option` succeeds.** If $f(a)$ succeeds for every $a \in l$, then `l.mapM f`
-succeeds. -/
-theorem mapM_isSome {α β : Type*} {f : α → Option β} :
+private theorem mapM_isSome {α β : Type*} {f : α → Option β} :
     ∀ {l : List α}, (∀ a ∈ l, (f a).isSome) → ∃ E, l.mapM f = some E
   | [], _ => ⟨[], rfl⟩
   | a :: l, h => by
@@ -430,13 +228,16 @@ theorem of_bitDecode_eq_some {x : List Bool} {n s t : ℕ} {E : List (ℕ × ℕ
   simp only [Prod.mk.injEq] at h6
   obtain ⟨rfl, rfl, rfl, rfl⟩ := h6
   dsimp only at h2 h3 h5 ⊢
-  have h0 := (represents_whole x).of_eq (undelimit_eq_some_iff.mp h1)
+  have h0 := (represents_whole x).of_eq ((Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp h1)
   obtain ⟨hbN, hN, hR1⟩ := h0.delimit_append
-  obtain ⟨hbE, hE, hR2⟩ := (hR1.of_eq (undelimit_eq_some_iff.mp h2)).delimit_append
-  obtain ⟨hbS, hS, hT⟩ := (hR2.of_eq (undelimit_eq_some_iff.mp h5)).delimit_append
+  obtain ⟨hbE, hE, hR2⟩ :=
+    (hR1.of_eq ((Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp h2)).delimit_append
+  obtain ⟨hbS, hS, hT⟩ :=
+    (hR2.of_eq ((Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp h5)).delimit_append
   have hE' : Represents x (edgesSpan x) (Ps.map delimit).flatten :=
-    hE.of_eq (undelimitBlocksAux_eq_some h3)
-  obtain ⟨hlen, hPs⟩ := mapM_eq_some h4
+    hE.of_eq (Cslib.Complexity.PolynomialEncoding.blocks_decode_sound h3)
+  obtain ⟨hlen, hPs⟩ := List.forall₂_iff_get.mp (List.mapM_eq_some_iff_forall₂.mp h4)
+  simp only [List.get_eq_getElem] at hPs
   have hcount : edgeCount x = Ps.length := hE'.blockCount_eq
   have hedge : ∀ j (hj : j < Ps.length), ∃ A B, Ps[j] = delimit A ++ B ∧
       (E'[j]'(by omega)) = (Computability.decodeNat A, Computability.decodeNat B) := by
@@ -444,7 +245,7 @@ theorem of_bitDecode_eq_some {x : List Bool} {n s t : ℕ} {E : List (ℕ × ℕ
     have := hPs j hj (by omega)
     rw [bitDecode_pair_nat, Option.map_eq_some_iff] at this
     obtain ⟨⟨A, B⟩, hAB, hE⟩ := this
-    exact ⟨A, B, undelimit_eq_some_iff.mp hAB, hE.symm⟩
+    exact ⟨A, B, (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hAB, hE.symm⟩
   refine ⟨?_, by omega, hN.fieldVal_eq, hS.fieldVal_eq, hT.fieldVal_eq, fun j hj => ?_⟩
   · unfold wellFormed
     simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range]
@@ -462,8 +263,7 @@ theorem of_bitDecode_eq_some {x : List Bool} {n s t : ℕ} {E : List (ℕ × ℕ
     rw [hEj]
     exact ⟨hA.fieldVal_eq, hB.fieldVal_eq⟩
 
-/-- **Decoding succeeds on well-formed inputs.** If `wellFormed x` is true, `bitDecode (α := ℕ ×
-List (ℕ × ℕ) × ℕ × ℕ) x` succeeds. -/
+/-- **Decoding succeeds on well-formed inputs.** -/
 theorem exists_of_wellFormed {x : List Bool} (h : wellFormed x = true) :
     ∃ i, bitDecode (α := ℕ × List (ℕ × ℕ) × ℕ × ℕ) x = some i := by
   unfold wellFormed at h

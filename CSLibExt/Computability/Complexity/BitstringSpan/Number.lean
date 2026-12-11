@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Input.Span
+public import CSLibExt.Computability.Complexity.BitstringSpan
 
 /-!
-# Comparing numerals stored in input spans
+# Comparing numerals stored in spans
 
 Mathlib's `Computability.decodeNat` reads a list of bits least significant bit first and accepts
 every list: a nonempty list whose last bit is false reads as if a true bit followed it. The
@@ -25,7 +25,7 @@ equal, or ordered, exactly as their canonical forms are, compared from the top b
 
 @[expose] public section
 
-namespace Cslib.Complexity.USTCON
+namespace Cslib.Complexity.BitstringSpan
 
 open MetaMathlibExt.BitstringEncoding
 
@@ -206,12 +206,12 @@ theorem fieldLt_iff (x : List Bool) (f g : Span) :
 
 /-! ### Values of represented numerals -/
 
-theorem decodeNat_cons {b : Bool} {L : List Bool} (hL : L ≠ []) :
+private theorem decodeNat_cons {b : Bool} {L : List Bool} (hL : L ≠ []) :
     Computability.decodeNat (b :: L) = b.toNat + 2 * Computability.decodeNat L := by
   have key : Computability.decodeNat L = (Computability.decodePosNum L : ℕ) := by
     simp [Computability.decodeNat, Computability.decodeNum, hL]
-  simp only [Computability.decodeNat, Computability.decodeNum, List.cons_ne_nil, ↓reduceIte,
-    ] at key ⊢
+  simp only [Computability.decodeNat, Computability.decodeNum, List.cons_ne_nil,
+    ↓reduceIte] at key ⊢
   rw [key]
   cases b <;> simp [Computability.decodePosNum, hL, PosNum.cast_bit0, PosNum.cast_bit1] <;> ring
 
@@ -261,4 +261,4 @@ theorem Represents.fieldVal_eq {x : List Bool} {f : Span} {L : List Bool}
     · rw [h.bit_eq _ (by omega)]
   rw [fieldVal, hb, hc]
 
-end Cslib.Complexity.USTCON
+end Cslib.Complexity.BitstringSpan
