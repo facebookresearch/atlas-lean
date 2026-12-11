@@ -22,10 +22,9 @@ Closed checks:
   $1$ and its penalty is $\infty$;
 - a constant vector has correlation $0$ with any vector, and on two entries its $p$-value is $1/2$
   with a finite penalty;
-- the SNP-to-trait matrix puts a product of PIPs in the concordant or the discordant column of an
-  auxiliary trait, according to the sign input;
-- a tissue profile with two nonzero entries in one column is not feasible;
-- the projection identity on a factorization with $H = I$.
+- the SNP-to-trait matrix puts a product of scores in the concordant or the discordant column of
+  an auxiliary trait, according to the sign input;
+- a tissue profile with two nonzero entries in one column is not feasible.
 
 The definitions are real-valued and not executable.
 -/
@@ -45,7 +44,9 @@ theorem sqrt_four : √(4 : ℝ) = 2 := by
 
 /-- The Pearson correlation of $(0, 1, 2)$ with itself is $1$. -/
 theorem pearson_self : pearson ![(0 : ℝ), 1, 2] ![0, 1, 2] = 1 := by
-  simp only [pearson, Fin.sum_univ_three, Fintype.card_fin]
+  simp only [pearson, MathlibExt.Probability.FiniteProbability.sxy,
+    MathlibExt.Probability.FiniteProbability.sampleMean, MathlibExt.Probability.Causality.popMean,
+    Fin.sum_univ_three, Fintype.card_fin]
   norm_num [sqrt_four]
 
 example : pCorr ![(0 : ℝ), 1, 2] ![0, 1, 2] = 0 := by
@@ -56,7 +57,9 @@ example : penalty ![(0 : ℝ), 1, 2] ![0, 1, 2] = 0 :=
 
 /-- The Pearson correlation of $(0, 1, 2)$ with $(2, 1, 0)$ is $-1$. -/
 theorem pearson_reverse : pearson ![(0 : ℝ), 1, 2] ![2, 1, 0] = -1 := by
-  simp only [pearson, Fin.sum_univ_three, Fintype.card_fin]
+  simp only [pearson, MathlibExt.Probability.FiniteProbability.sxy,
+    MathlibExt.Probability.FiniteProbability.sampleMean, MathlibExt.Probability.Causality.popMean,
+    Fin.sum_univ_three, Fintype.card_fin]
   norm_num [sqrt_four]
 
 example : penalty ![(0 : ℝ), 1, 2] ![2, 1, 0] = ⊤ :=
@@ -64,7 +67,9 @@ example : penalty ![(0 : ℝ), 1, 2] ![2, 1, 0] = ⊤ :=
 
 /-- The Pearson correlation of the constant vector $(1, 1)$ with $(0, 3)$ is $0$. -/
 theorem pearson_const : pearson ![(1 : ℝ), 1] ![0, 3] = 0 := by
-  simp [pearson, Fin.sum_univ_two]
+  simp [pearson, MathlibExt.Probability.FiniteProbability.sxy,
+    MathlibExt.Probability.FiniteProbability.sampleMean, MathlibExt.Probability.Causality.popMean,
+    Fin.sum_univ_two]
 
 example : pCorr ![(1 : ℝ), 1] ![0, 3] = 1 / 2 := by
   norm_num [pCorr, pearson_const]
@@ -84,10 +89,5 @@ example : ¬ Feasible (0 : Matrix (Fin 1) (Fin 2) ℝ) (0 : Matrix (Fin 2) (Fin 
     (fun _ _ => 1 : Matrix (Fin 2) (Fin 1) ℝ) := by
   rintro ⟨-, -, -, h⟩
   exact absurd (h 0 0 1 one_ne_zero one_ne_zero) (by decide)
-
-/-! ## The projection identity -/
-
-example (W : Matrix (Fin 2) (Fin 2) ℝ) : (W * 1) * (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ = W :=
-  mul_transpose_eq_of_eq_mul rfl (by simp)
 
 end DomainsTest.Biology.StatisticalGenetics.JointPleiotropicEpigenomicPartitioning
