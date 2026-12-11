@@ -30,8 +30,10 @@ assignment has average payoff at least the initial multilinear value, as success
 variables to the sign giving the larger current score shows; the theorem states only existence.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.5, Exercises 7.20(c) and 7.21, pp. 198–199.
-The theorem proves the rounding guarantee, without a representation-level time bound. -/
+May 2021 edition, Exercises 7.20(c) and 7.21, pp. 198–199, ask for the multilinear
+interpretation of a Boolean randomized assignment and its derandomization without loss of
+value. The finite existence guarantee is proved here, not a representation-level runtime
+bound. -/
 theorem round_boolean_constraints {n : ℕ} {C : Type*} [Fintype C] (arity : C → ℕ)
     (scope : ∀ c, Fin (arity c) ↪ Fin n) (pay : ∀ c, BoolCube (arity c) → Bool) (x : Fin n → ℝ)
     (interval : ∀ i, x i ∈ Set.Icc (-1 : ℝ) 1) :
