@@ -41,7 +41,9 @@ all moduli are positive, $r$ lies below their product. The entries $a_i$ need no
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (received-word packing). -/
+version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (packing of a received word with
+entries in $\mathbb{Z}_{p_i}$, for $n$ distinct primes $p_i$); the exercise does not state it for
+other pairwise coprime moduli or for unreduced entries. -/
 def pack (h : Pairwise (Nat.Coprime on p)) : ℕ :=
   (Nat.chineseRemainderOfList a p (List.ofFn id) (moduli_pairwise p h)).val
 
@@ -51,7 +53,10 @@ received entry modulo its corresponding modulus.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (CRT representative). -/
+version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (the representative in
+$\mathbb{Z}_N$ of a received word with entries in $\mathbb{Z}_{p_i}$, for $n$ distinct primes
+$p_i$); the exercise does not state it for other pairwise coprime moduli or for unreduced entries.
+-/
 theorem pack_spec (hp : ∀ i, 0 < p i) (h : Pairwise (Nat.Coprime on p)) :
     pack p a h < ∏ i, p i ∧ ∀ i, pack p a h ≡ a i [MOD p i] := by
   constructor
@@ -67,8 +72,9 @@ gives the empty product one.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (weighted error condition).
--/
+version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (the product in condition (12.19),
+for $n$ distinct primes $p_i$ and received entries in $\mathbb{Z}_{p_i}$); the exercise does not
+state it for other moduli or for unreduced entries. -/
 def badProduct (m : ℕ) : ℕ := ∏ i ∈ univ.filter (fun i ↦ ¬ m ≡ a i [MOD p i]), p i
 
 /-- **Bounded congruence pair.** For natural $N,K,r$, a pair of naturals $(y,z)$ is admissible
@@ -77,7 +83,10 @@ the denominator bound permits equality.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2a–b), pp. 267–268 (squared bounds). -/
+version of August 26, 2025, §12.4, Exercise 12.11(2a–b), pp. 267–268 (states the conditions as
+$0\le y<\sqrt{NK}$, $1\le z\le\sqrt{N/K}$ and $y\equiv rz\pmod N$, for $N$ the product of $n$
+distinct primes, $K$ the product of the $k$ smallest of them and $r<N$); the exercise does not state
+them for other $N$, $K$ and $r$. -/
 abbrev Admissible (N K r y z : ℕ) : Prop :=
   y ^ 2 < N * K ∧ 0 < z ∧ K * z ^ 2 ≤ N ∧ y ≡ r * z [MOD N]
 
@@ -90,8 +99,10 @@ N$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2a), p. 267 (existence of a bounded pair).
--/
+version of August 26, 2025, §12.4, Exercise 12.11(2a), p. 267 (existence of such a pair when the
+disagreement product is at most $\sqrt{N/K}$, for $n$ distinct primes $p_i$, $K$ the product of the
+$k$ smallest of them, $m<K$ and received entries in $\mathbb{Z}_{p_i}$); the exercise does not state
+the pair $(mB,B)$, other moduli or other $K$. -/
 theorem badProduct_witness {K m : ℕ} (hp : ∀ i, 0 < p i) (h : Pairwise (Nat.Coprime on p))
     (hm : m < K) (hb : K * badProduct p a m ^ 2 ≤ ∏ i, p i) :
     Admissible (∏ i, p i) K (pack p a h) (m * badProduct p a m) (badProduct p a m) := by
@@ -128,15 +139,17 @@ private theorem scaled_bounds {N K m B y z : ℕ} (hm : m < K) (hB : 0 < B)
          _ = K * B * z := by ring
          _ ≤ N := hzB
 
-/-- **Certificate for every congruence solution.** For positive pairwise coprime moduli with
-product $N$, let $m<K$ satisfy $KB^2\le N$, where $B$ is its disagreement product against the
-received residues. For every admissible $(y,z)$ of the packed word, the integer $B(y-mz)$ is a
-multiple of $N$ with absolute value strictly below $N$. Consequently $y=mz$, regardless of
-which admissible solution was selected.
+/-- **Certificate for every congruence solution.** For positive pairwise coprime moduli with product
+$N$, let $m<K$ satisfy $KB^2\le N$, where $B$ is its disagreement product against the received
+residues. For every admissible $(y,z)$ of the packed word, the integer $B(y-mz)$ is a multiple of
+$N$ with absolute value strictly below $N$, and $y=mz$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2b), pp. 267–268 (quotient recovery). -/
+version of August 26, 2025, §12.4, Exercise 12.11(2b), pp. 267–268 (states $m=y/z$ for every such
+pair, for $n$ distinct primes $p_i$, $K$ the product of the $k$ smallest of them, $m<K$ and received
+entries in $\mathbb{Z}_{p_i}$); the exercise does not state the divisibility and the bound for
+$B(y-mz)$, other moduli or other $K$. -/
 theorem solution_certificate {K m y z : ℕ} (hp : ∀ i, 0 < p i) (h : Pairwise (Nat.Coprime on p))
     (hm : m < K) (hb : K * badProduct p a m ^ 2 ≤ ∏ i, p i)
     (hs : Admissible (∏ i, p i) K (pack p a h) y z) :
@@ -177,8 +190,9 @@ product of moduli at which $m$ disagrees. Otherwise report failure.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (finite search and
-validation). -/
+version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (the packing, the bounded pair and
+the recovery $m=y/z$, for $n$ distinct primes $p_i$); the exercise does not state a finite search
+over pairs, the validation step or other moduli. -/
 def decode (K : ℕ) (h : Pairwise (Nat.Coprime on p)) : Option ℕ :=
   let N := ∏ i, p i
   (search N K (pack p a h)).bind fun v ↦
@@ -192,8 +206,9 @@ these tests the result is `none`. Equality in the squared product test is allowe
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (finite decision criterion).
--/
+version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268 (condition (12.19) and the
+recovery $m=y/z$, for $n$ distinct primes $p_i$, $K$ the product of the $k$ smallest of them and
+$m<K$); the exercise does not state this decoder or a characterisation of its output. -/
 theorem decode_eq_some_iff {K m : ℕ} (hp : ∀ i, 0 < p i) (h : Pairwise (Nat.Coprime on p)) :
     decode p a K h = some m ↔ m < K ∧ K * badProduct p a m ^ 2 ≤ ∏ i, p i := by
   let N := ∏ i, p i
