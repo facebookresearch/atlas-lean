@@ -11,10 +11,6 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
 
-## Expansion
-
-Derived here, not stated by the cited sources: In the boundary cycle, allocate each edge with both endpoints free of red diagonals to its first vertex in cyclic order. No two edges are allocated to the same vertex. Distinct red diagonals use distinct endpoints since a red–red crossing cannot be on a blue circle. Claim 7 uses the count to bound Step 2, where a common edge with a bad $2$-quadrangle has neither endpoint on a red diagonal of $f$.
-
 ## Sources
 
 - E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Theorem 3 (p. 6) and §2 (no digons, p. 7; red diagonals and their endpoints, Step 1, pp. 9–10; common-edge restriction in Step 2 and the boundary count in the first paragraph of the proof of Claim 7, p. 11).
