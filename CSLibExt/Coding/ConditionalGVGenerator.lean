@@ -15,9 +15,12 @@ import Mathlib.Tactic
 /-!
 # Conditional-expectation construction of a generator matrix
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Algorithm 4.5.1 and Exercise 4.8(1)–(4), pp. 89–90.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Algorithm 4.5.1 and Exercise 4.8(1)–(4), pp. 89–90. The
+algorithm fixes columns by conditional expectation and the exercise asks for its GV guarantee.
+Here correctness is proved under a strict finite ball-volume inequality; no claim is made about
+the time to compute the scores.
 -/
 
 public section
@@ -95,9 +98,12 @@ minimizing the next score and update each tracked weight according to whether th
 dot product with that column is nonzero. This gives a generator with $k$ rows, one column
 per step; the choice of minimizer resolves ties.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Algorithm 4.5.1 and Exercise 4.8(2)–(4), pp. 89–90. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Algorithm 4.5.1 and Exercise 4.8(1)–(4), pp. 89–90. The
+algorithm minimizes the expected number of bad nonzero messages as columns are fixed. Here a
+minimizer is selected using unnormalized suffix counts from the accumulated weights, with an
+explicit continuation from each prefix. -/
 noncomputable def columns (d : ℕ) : (n : ℕ) → ((Fin k → F) → ℕ) → Matrix (Fin k) (Fin n) F
   | 0, _ => fun _ j ↦ Fin.elim0 j
   | n+1, w => let v := pick d n w; fun i ↦ Fin.cons (v i) (columns d n (bump w v) i)
@@ -192,9 +198,12 @@ theorem columns_correct (F : Type*) [Field F] [Fintype F] [DecidableEq F] (k n d
  The binary or nonbinary code spanned by the rows has dimension $k$ and Hamming distance at
  least $d$. The zero code is assigned infinite minimum distance.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.8(4) and Algorithm 4.5.1, p. 90 (code parameters). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Algorithm 4.5.1 and Exercise 4.8(1)–(4), pp. 89–90. Part (4)
+asks for distance and parameters of the constructed GV code. Here a finite strict inequality
+using q^k−1 nonzero messages and the ball of weight below d gives full dimension k and distance
+at least d, including the stated zero-code convention. -/
 theorem code_parameters (F : Type*) [Field F] [Fintype F] [DecidableEq F] (k n d : ℕ)
     (hd : 0 < d) (h : (Fintype.card F ^ k - 1) *
       (∑ j ∈ range d, n.choose j * (Fintype.card F - 1) ^ j) < Fintype.card F ^ n) :
