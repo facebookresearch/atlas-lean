@@ -18,28 +18,30 @@ import Mathlib.Order.ConditionallyCompleteLattice.Basic
 /-!
 # Lengths of Davenport–Schinzel sequences
 
-The extremal length `λₛ(n)` of order-`s` Davenport–Schinzel sequences over `n` symbols is
-superadditive in `n`, and `λ₁(n) = n` and `λ₂(n) = 2n - 1` for every `n ≥ 1`.
+The extremal length $\lambda_s(n)$ of order-$s$ Davenport–Schinzel sequences over $n$ symbols
+satisfies $\lambda_s(m) + \lambda_s(n) \le \lambda_s(m + n)$ for all $m, n, s \ge 1$, and
+$\lambda_1(n) = n$ and $\lambda_2(n) = 2n - 1$ for every $n \ge 1$.
 
 ## Main results
 
-* `extremalLength_add_extremalLength_le`: `λₛ(m) + λₛ(n) ≤ λₛ(m + n)`.
-* `extremalLength_one_and_two`: `λ₁(n) = n` and `λ₂(n) = 2n - 1`.
+* `extremalLength_add_extremalLength_le`: $\lambda_s(m) + \lambda_s(n) \le \lambda_s(m + n)$ for
+  $m, n, s \ge 1$.
+* `extremalLength_one_and_two`: $\lambda_1(n) = n$ and $\lambda_2(n) = 2n - 1$ for $n \ge 1$.
 
 ## Implementation notes
 
-* Superadditivity: a longest sequence over the first `m` of `m + n` symbols (`Fin.castAdd`),
-  followed by a longest sequence over the last `n` symbols (`Fin.natAdd`), is a sequence over
-  `m + n` symbols. An alternation of two symbols of the concatenation starts `a, b, a`, so it does
+* Superadditivity: a longest sequence over the first $m$ of $m + n$ symbols (`Fin.castAdd`),
+  followed by a longest sequence over the last $n$ symbols (`Fin.natAdd`), is a sequence over
+  $m + n$ symbols. An alternation of two symbols of the concatenation starts $a, b, a$, so it does
   not cross from one half to the other, and lies in one of the halves.
-* Order one: a repeated symbol `a` gives a subsequence `a, b, a`, where `b` follows the first `a`.
-  So a sequence of order one has distinct entries, and the list of all symbols attains `n`.
+* Order one: a repeated symbol $a$ gives a subsequence $a, b, a$, where $b$ follows the first $a$.
+  So a sequence of order one has distinct entries, and the list of all symbols attains $n$.
 * Order two: in a nonempty sequence, the symbol at the head, if it reappears, encloses a nonempty
   segment whose symbols occur nowhere else, and that segment contains a symbol occurring once.
   Deleting a symbol occurring once, and one of its two neighbors when they are equal, leaves a
   sequence of order two with one symbol fewer and at most two entries fewer, so a nonempty
-  sequence with `k` distinct symbols has at most `2k - 1` entries. The sequence
-  `0, 1, 0, 2, …, 0, n - 1, 0` attains `2n - 1`.
+  sequence with $k$ distinct symbols has at most $2k - 1$ entries. The sequence
+  $0, 1, 0, 2, \ldots, 0, n - 1, 0$ attains $2n - 1$.
 
 ## References
 
@@ -95,24 +97,6 @@ private theorem isDavenportSchinzel_map {m k s : ℕ} {f : Fin m → Fin k}
   have heq' := (List.map_injective_iff.2 hf) heq
   exact hab a' b' (fun h => hne (h ▸ rfl)) (by rw [heq']; exact hl)
 
--- A sublist of a concatenation, none of whose entries occurs in the second part, is a sublist of
--- the first part.
-private theorem sublist_left {α : Type*} {l xs ys : List α} (h : l.Sublist (xs ++ ys))
-    (hl : ∀ x ∈ l, x ∉ ys) : l.Sublist xs := by
-  obtain ⟨l₁, l₂, rfl, h₁, h₂⟩ := List.sublist_append_iff.1 h
-  cases l₂ with
-  | nil => simpa using h₁
-  | cons x l₂ => exact absurd (h₂.subset (by simp)) (hl x (by simp))
-
--- A sublist of a concatenation, none of whose entries occurs in the first part, is a sublist of
--- the second part.
-private theorem sublist_right {α : Type*} {l xs ys : List α} (h : l.Sublist (xs ++ ys))
-    (hl : ∀ x ∈ l, x ∉ xs) : l.Sublist ys := by
-  obtain ⟨l₁, l₂, rfl, h₁, h₂⟩ := List.sublist_append_iff.1 h
-  cases l₁ with
-  | nil => simpa using h₂
-  | cons x l₁ => exact absurd (h₁.subset (by simp)) (hl x (by simp))
-
 -- A subsequence `a, b, a` of a concatenation has both symbols in one of the two parts.
 private theorem mem_of_sublist_append {α : Type*} {a b : α} {xs ys : List α}
     (h : [a, b, a].Sublist (xs ++ ys)) : (a ∈ xs ∧ b ∈ xs) ∨ (a ∈ ys ∧ b ∈ ys) := by
@@ -141,11 +125,11 @@ private theorem isDavenportSchinzel_append {k s : ℕ} {xs ys : List (Fin k)}
     fun a b hne hsub => ?_⟩
   · exact hd x (List.mem_of_mem_getLast? hx) (hxy ▸ List.mem_of_mem_head? hy)
   · rcases mem_of_sublist_append ((sublist_pattern a b hs).trans hsub) with ⟨ha, hb⟩ | ⟨ha, hb⟩
-    · refine habx a b hne (sublist_left hsub fun x hx => ?_)
+    · refine habx a b hne (List.Sublist.of_sublist_append_left (fun x hx => ?_) hsub)
       rcases mem_pattern hx with rfl | rfl
       · exact hd x ha
       · exact hd x hb
-    · refine haby a b hne (sublist_right hsub fun x hx hxs => ?_)
+    · refine haby a b hne (List.Sublist.of_sublist_append_right (fun x hx hxs => ?_) hsub)
       rcases mem_pattern hx with rfl | rfl
       · exact hd x hxs ha
       · exact hd x hxs hb
@@ -187,15 +171,6 @@ private theorem isDavenportSchinzel_finRange {n : ℕ} (hn : 1 ≤ n) :
 
 /-! ### Order two -/
 
--- A list containing `x` splits at the first occurrence of `x`.
-private theorem exists_split_first {α : Type*} {x : α} :
-    ∀ {l : List α}, x ∈ l → ∃ u v, l = u ++ x :: v ∧ x ∉ u
-  | y :: l, h => by
-    by_cases hy : y = x
-    · exact ⟨[], l, by simp [hy], by simp⟩
-    · obtain ⟨u, v, rfl, hu⟩ := exists_split_first (List.mem_of_ne_of_mem (Ne.symm hy) h)
-      exact ⟨y :: u, v, rfl, by simp [Ne.symm hy, hu]⟩
-
 -- A nonempty list with distinct consecutive entries and no subsequence `a, b, a, b` with `a ≠ b`
 -- has an entry occurring exactly once.
 private theorem exists_count_eq_one {α : Type*} [DecidableEq α] :
@@ -205,7 +180,7 @@ private theorem exists_count_eq_one {α : Type*} [DecidableEq α] :
   | _, [], _, hne, _, _ => absurd rfl hne
   | k + 1, x :: rest, hk, _, hc, hab => by
     by_cases hx : x ∈ rest
-    · obtain ⟨u, v, rfl, hxu⟩ := exists_split_first hx
+    · obtain ⟨u, v, rfl, hxu⟩ := List.eq_append_cons_of_mem hx
       have hune : u ≠ [] := by
         rintro rfl
         exact (List.isChain_cons_cons.1 hc).1 rfl
@@ -229,7 +204,7 @@ private theorem exists_delete {α : Type*} [DecidableEq α] {xs : List α} {x : 
     (hc : xs.IsChain (· ≠ ·)) (hx : x ∈ xs) (hcount : xs.count x = 1) :
     ∃ ys : List α, ys.Sublist xs ∧ ys.IsChain (· ≠ ·) ∧ ys.toFinset = xs.toFinset.erase x ∧
       xs.length ≤ ys.length + 2 := by
-  obtain ⟨l, r, rfl, hxl⟩ := exists_split_first hx
+  obtain ⟨l, r, rfl, hxl⟩ := List.eq_append_cons_of_mem hx
   have hxr : x ∉ r := by
     have h : r.count x = 0 := by simpa [List.count_append, List.count_eq_zero.2 hxl] using hcount
     exact List.count_eq_zero.1 h
@@ -379,7 +354,7 @@ of such a sequence. For all $m, n, s \ge 1$, $\lambda_s(m) + \lambda_s(n) \le \l
 
 Source: *Computational Geometry*, lecture notes, ETH Zürich, autumn 2013, Chapter 12, as posted by
 the course (the version read): Proposition 12.2 (p. 136), with the sequences and $\lambda_s(n)$ of
-Definition 12.1 (p. 136); stated there for all $m$, $n$ and $s$. -/
+Definition 12.1 (p. 136), stated there for all $m$, $n$ and $s$. Here $m, n, s \ge 1$. -/
 theorem extremalLength_add_extremalLength_le {m n s : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hs : 1 ≤ s) :
     extremalLength m s + extremalLength n s ≤ extremalLength (m + n) s := by
   obtain ⟨⟨xs, hxs, hxl⟩, -⟩ := isGreatest_extremalLength hm hs
@@ -402,11 +377,11 @@ which no two consecutive entries are equal and no two distinct symbols $a$ and $
 $a, b, a, b, \ldots$ along a subsequence of $s + 2$ entries; $\lambda_s(n)$ is the greatest length
 of such a sequence. For every $n \ge 1$, $\lambda_1(n) = n$ and $\lambda_2(n) = 2n - 1$.
 
-Source: derived here, for the values $\lambda_1(n) = n$ and $\lambda_2(n) = 2n - 1$ of Lemma 12.5
-(p. 137) of *Computational Geometry*, lecture notes, ETH Zürich, autumn 2013, Chapter 12, as posted
-by the course (the version read), with the sequences and $\lambda_s(n)$ of Definition 12.1
-(p. 136); its proof calls the first value obvious and leaves the second as Exercise 12.6 (p. 139),
-and both are stated there for every $n$. -/
+Source: *Computational Geometry*, lecture notes, ETH Zürich, autumn 2013, Chapter 12, as posted by
+the course (the version read): the values $\lambda_1(n) = n$ and $\lambda_2(n) = 2n - 1$ of
+Lemma 12.5 (p. 137), with the sequences and $\lambda_s(n)$ of Definition 12.1 (p. 136), stated there
+for every $n$; its proof calls the first value obvious and leaves the second as Exercise 12.6
+(p. 139). Here $n \ge 1$. -/
 theorem extremalLength_one_and_two {n : ℕ} (hn : 1 ≤ n) :
     extremalLength n 1 = n ∧ extremalLength n 2 = 2 * n - 1 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
