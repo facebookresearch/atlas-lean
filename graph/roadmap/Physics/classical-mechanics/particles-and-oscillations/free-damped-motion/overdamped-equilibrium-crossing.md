@@ -17,7 +17,8 @@ Both roots are negative because $0<\sqrt{p^2-k/m}<p$. If one coefficient vanishe
 ## Proof depends on
 
 - [Damping regimes of the mass–spring–damper](../forced-damped-oscillator-and-resonance/regime-iff.md): the overdamped condition makes the characteristic roots real and distinct.
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md): the real exponential takes only positive values and is one-to-one there.
+- [The exponential product law](../../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar case gives $e^{r_2t}/e^{r_1t}=e^{(r_2-r_1)t}$ in the zero equation.
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md): a positive ratio determines at most one real exponent; a nonpositive ratio is never an exponential.
 - [Decaying exponential tends to zero](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): applies to each of the two negative-root modes.
 
 ## Sources
