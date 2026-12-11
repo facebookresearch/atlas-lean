@@ -1672,71 +1672,68 @@ def timedBlock {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
           | _ => wire none
 
 
-private def composeSpec {α β : Type} (s : α × ℕ) (f : α → β × ℕ) : β × ℕ :=
-  ((f s.1).1, s.2 + (f s.1).2)
+private theorem eval_runs {α : Type} {p : Timed α} {x : α} {t : ℕ} (hp : Runs p x t)
+    (n : ℕ) (hn : t ≤ n) : p n = some (x, n-t) := by
+  have h := hp (n-t)
+  rwa [show t + (n-t) = n by omega] at h
 
-private def Realizes {α : Type} (p : Timed α) (s : α × ℕ) := Runs p s.1 s.2
-
-private theorem realizes_bind {α β : Type} {p : Timed α} {q : α → Timed β}
-    {s : α × ℕ} {f : α → β × ℕ} (hp : Realizes p s) (hq : Realizes (q s.1) (f s.1)) :
-    Realizes (serial p q) (composeSpec s f) := runs_serial hp hq
-
-private def blockSpec {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :=
-  let finish (a : Option Bool) (r : Row m k) (x : InputCells) :=
-    composeSpec (circuitDrive lo hi η s r x, max 5 (3 * trainLength m r.src r.dst))
-      fun y => (some (a,y),0)
-  composeSpec (s,1) fun start => composeSpec (clockedProbe M lo hi η start none,6) fun eps =>
-    match eps with
-    | [r] => composeSpec (inputTick 0 0 0 0 start.input,1) (finish none r)
-    | _ => composeSpec (readPorts start.input,4) fun z => match z.1 with
-      | none => (none,0)
-      | some b => composeSpec (clockedProbe M lo hi η start (some b),6) fun rows =>
-        composeSpec (z.2,1) fun x => match rows with
-          | [r] => finish (some b) r x
-          | _ => (none,0)
-
-private theorem realizes_block {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (c : Config m k)
-    (phase : Bool) : let s := snapshot lo η c phase
-    Realizes (timedBlock M lo hi η s) (blockSpec M lo hi η s) := by
+private theorem budget_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (c : Config m k) (phase : Bool) :
+    let s := snapshot lo η c phase
+    let n := 18 + max 5 (3*m)
+    timedBlock M lo hi η s n = some ((circuitBlock M lo hi η s).1, n - (circuitBlock M lo hi η s).2) := by
   let s := snapshot lo η c phase
-  change Realizes (timedBlock M lo hi η s) (blockSpec M lo hi η s)
-  unfold timedBlock blockSpec
-  dsimp only
-  apply realizes_bind (runs_tick id s)
-  apply realizes_bind (runs_probe M lo hi η s none)
-  dsimp only
-  split
-  · apply realizes_bind (runs_tick _ _)
-    apply realizes_bind (runs_drive lo hi η c phase _ _)
-    exact runs_wire _
-  · apply realizes_bind (runs_read _)
-    dsimp only
-    split
-    · exact runs_wire _
-    · apply realizes_bind (runs_probe M lo hi η s (some _))
-      apply realizes_bind (runs_tick id _)
-      dsimp only
-      split
-      · apply realizes_bind (runs_drive lo hi η c phase _ _)
-        exact runs_wire _
-      · exact runs_wire _
-
-private theorem spec_eq {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
-    blockSpec M lo hi η s = circuitBlock M lo hi η s := by
-  cases he : clockedProbe M lo hi η s none with
-  | nil => skip
-  | cons r rs => cases rs with
-    | nil => simp [blockSpec, circuitBlock, composeSpec, he] <;> congr 2 <;> omega
-    | cons t ts => skip
-  all_goals
+  let n := 18 + max 5 (3*m)
+  change timedBlock M lo hi η s n = some ((circuitBlock M lo hi η s).1,n-(circuitBlock M lo hi η s).2)
+  have cap (r : Row m k) : 18 + max 5 (3 * trainLength m r.src r.dst) ≤ n := by
+    dsimp [n]; gcongr; exact train_bound _ _ _
+  have hn : 23 ≤ n := by dsimp [n]; omega
+  have query (a : Option Bool) : clockedProbe M lo hi η s a = (lookup M c a).toList :=
+    (clockedProbe_eq M hη hh c phase a).trans
+      ((circuitProbe_spec M h₀ h₁ hη hh c phase a).trans (probe_snapshot M lo η hη c phase a))
+  have ep (a : Option Bool) (N : ℕ) (hc : 6 ≤ N) := eval_runs (runs_probe M lo hi η s a) N hc
+  have er (N : ℕ) (hc : 4 ≤ N) := eval_runs (runs_read s.input) N hc
+  have ed (r : Row m k) (x : InputCells) (N : ℕ) (hc : max 5 (3 * trainLength m r.src r.dst) ≤ N) :
+      timedDrive lo hi η s r x N = some (circuitDrive lo hi η s r x,
+        N - max 5 (3 * trainLength m r.src r.dst)) := eval_runs (runs_drive lo hi η c phase r x) N hc
+  have et {α β : Type} (f : α → β) (v : α) (N : ℕ) (hc : 1 ≤ N) := eval_runs (runs_tick f v) N hc
+  unfold timedBlock circuitBlock
+  cases he : lookup M c none with
+  | some r =>
+    have hc := cap r
+    simp (disch := omega) [serial, wire, et, ep, query, he, ed, Nat.sub_sub]
+  | none =>
     obtain ⟨a,x,hx⟩ : ∃ a x, readPorts s.input = (a,x) := ⟨_,_,rfl⟩
     cases a with
-    | none => simp [blockSpec, circuitBlock, composeSpec, he, hx]
+    | none => simp (disch := omega) [serial, wire, et, ep, query, he, er, hx, Nat.sub_sub]
     | some b =>
-      cases hr : clockedProbe M lo hi η s (some b) with
-      | nil => skip
-      | cons v vs => cases vs with | nil => skip | cons y ys => skip
-      all_goals
-        simp [blockSpec, circuitBlock, composeSpec, he, hx, hr] <;> congr 2 <;> omega
+      cases hb : lookup M c (some b) with
+      | none => simp (disch := omega) [serial, wire, et, ep, query, he, er, hx, hb, Nat.sub_sub]
+      | some r =>
+        have hc := cap r
+        simp (disch := omega) [serial, wire, et, ep, query, he, er, hx, hb, ed, Nat.sub_sub]
+
+/-- For any reached circuit sample, run the program with the *same* `18 + max 5 (3m)`
+ticks, independent of the word and transition. It finishes with the sampled successor (or a
+halt) and exactly the unused ticks that pad the block to this period. An outer `none` would
+mean exhaustion; `some (none, _)` is an ordinary halt. Each charged tick advances a module or
+transmission line; parallel branches use the longer of the two actual executions.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1, real-time clock convention;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+theorem timedBlock_fixed_period {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h₀ : 0 < lo)
+    (h₁ : hi < 1) (hη : 0 < η) (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) (s : Boundary k)
+    (hs : sample (circuitStep M lo hi η) (initialNetwork k lo w) i = some s) :
+    let period := 18 + max 5 (3 * m)
+    timedBlock M lo hi η s period = some (circuitStep M lo hi η s,
+      period - (circuitBlock M lo hi η s).2) := by
+  rw [sample_circuit M h₀ h₁ hη hh] at hs
+  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+  rw [hs] at h
+  cases hc : sample (machineStep M) (initial m k w) i with
+  | none => simp [hc] at h
+  | some c =>
+    simp only [hc, Option.map_some, Option.some.injEq] at h
+    subst s
+    exact budget_snapshot M h₀ h₁ hη hh c b
 
 end STDPCounterMachine
