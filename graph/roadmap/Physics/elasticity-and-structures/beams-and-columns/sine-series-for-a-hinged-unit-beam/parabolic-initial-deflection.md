@@ -19,7 +19,7 @@ The even modes are absent and each odd coefficient is negative.
 ## Proof depends on
 
 - [Sine-series displacement of a hinged beam released from rest](released-beam-displacement-series.md): use the sine coefficients of the parabolic profile as the modal amplitudes.
-- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the odd periodic extension of the initial profile is continuous and of bounded variation over a period, so the sine series recovers it in the interior.
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the pointwise convergence input for recovering the initial profile from its sine series; Lebl's route is the piecewise smooth Theorem 4.3.1, p. 211.
 
 ## Expansion
 
