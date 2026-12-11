@@ -27,8 +27,8 @@ some rectangle has mass at least $(1-1/L)/2^c$ and a constant answer whose error
 is at most $L\varepsilon$ times the rectangle mass. No independence of the inputs is needed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 3, Theorem 3.8 and Corollary 3.9, p. 50. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem exists_large_biased_rectangle {X Y : Type*} [Fintype X] [Fintype Y]
     (μ : StdSimplex ℝ (X × Y)) (P : RandomizedProtocol X Y) (f : X → Y → Bool)
     {ε L : ℝ} (hε : 0 ≤ ε) (hL : 1 < L)
