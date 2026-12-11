@@ -12,3 +12,7 @@
 - [Zeros are not isolated in dimension `≥ 2`](frequently-eq-zero-nhds-ne.md)
 - [Fibres of entire functions are unbounded in dimension `≥ 2`](exists-eq-and-lt-norm.md)
 - [Not is Bounded preimage singleton](not-is-bounded-preimage-singleton.md)
+
+## Number of local defining equations
+
+- [The two-by-three rank-at-most-one cone needs three local holomorphic equations at zero](the-two-by-three-rank-one-cone-needs-three-local-equations.md)
