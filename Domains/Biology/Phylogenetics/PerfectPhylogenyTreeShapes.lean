@@ -326,7 +326,7 @@ theorem unranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
   simp only [Nat.sub_le_sub_right h 1, ↓reduceIte, card_root_unranked, he]
 
 /-- Suppose `p` and `q` have positive sample sizes in nondecreasing order, with `i` and `j`
-internal vertices in the respective subtrees (`weight - 1`). For unequal sizes each ordered pair admits
+internal vertices in the respective subtrees (`weight - 1`). Unequal sizes give each ordered pair
 `choose (i+j) i` interleavings. For equal positive rank counts, the child containing the earliest
 rank takes `i-1` of the remaining `2i-1` slots and the two assignments of compatible children
 overlap in `|A ∩ B|²` ordered pairs. Two singleton children have exactly one ranked shape.

@@ -40,6 +40,9 @@ example : Disjoint (compatibleShapes false (.fork (.leaf 1) (.leaf 3)))
   change Disjoint (rootShapes false 0 2 _ _) (rootShapes false 1 1 _ _)
   exact disjoint_rootShapes (by decide)
 
+-- The nine ordered cross-pairs lose exactly one pair when only two elements overlap.
+example : (sortedPairs ({0, 1, 2} : Finset ℕ) {0, 1, 3}).card = 8 := by decide
+
 -- Whole cherry collapse, sibling exchange, and an incompatible split.
 example : let p := Phylogeny.fork (.fork (.leaf 1) (.leaf 2)) (.leaf 2)
     Phylogeny.fork (.leaf 2) (.leaf 3) ∈ p.coarsenings ∧
