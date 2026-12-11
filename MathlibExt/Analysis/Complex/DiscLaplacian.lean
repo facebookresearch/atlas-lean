@@ -53,7 +53,7 @@ private def curvature (A B t u : ℝ) : ℝ :=
 
 private theorem num_hasDeriv (a t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ a - s ^ 2) (-2 * t) t := by
-  exact ((hasDerivAt_id t).pow 2 |>.const_sub a).congr_deriv (by simp <;> ring)
+  exact ((hasDerivAt_id t).pow 2 |>.const_sub a).congr_deriv (by simp)
 
 private theorem den_hasDeriv (u d t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (s - u) ^ 2 + d) (2 * (t - u)) t := by
@@ -68,7 +68,7 @@ private theorem lineWave_hasDeriv (c : ℂ) (a u d t : ℝ)
       (slope (a - t ^ 2) ((t - u) ^ 2 + d) t u) t := by
     apply h.congr_deriv
     dsimp [slope]
-    field_simp [hA, hB] <;> ring
+    field_simp [hA, hB]
   exact (h'.ofReal_comp.const_mul c).cexp
 
 private theorem slope_hasDeriv (a u d t : ℝ) (hA : a - t ^ 2 ≠ 0) (hB : (t - u) ^ 2 + d ≠ 0) :
@@ -78,7 +78,7 @@ private theorem slope_hasDeriv (a u d t : ℝ) (hA : a - t ^ 2 ≠ 0) (hB : (t -
     ((((hasDerivAt_id t).sub_const u).const_mul 2).fun_div (den_hasDeriv u d t) hB)
   apply h.congr_deriv
   dsimp [curvature]
-  field_simp [hA, hB] <;> ring
+  field_simp [hA, hB]; ring
 
 private theorem second_lineWave (c : ℂ) (a u d t : ℝ) (hA : a - t ^ 2 ≠ 0)
     (hB : (t - u) ^ 2 + d ≠ 0) :
@@ -92,7 +92,7 @@ private theorem second_lineWave (c : ℂ) (a u d t : ℝ) (hA : a - t ^ 2 ≠ 0)
     exact (lineWave_hasDeriv c a u d s hs hs').deriv
   rw [he.deriv_eq]
   have h := (lineWave_hasDeriv c a u d t hA hB).mul ((slope_hasDeriv a u d t hA hB).ofReal_comp.const_mul c)
-  exact h.congr_deriv (by dsimp; ring) |>.deriv
+  exact h.congr_deriv (by ring) |>.deriv
 
 private theorem polar_identities (x y u v A B : ℝ) (ha : A = 1 - x ^ 2 - y ^ 2)
     (hb : B = (x - u) ^ 2 + (y - v) ^ 2) (huv : u ^ 2 + v ^ 2 = 1) (hA : A ≠ 0) (hB : B ≠ 0) :
@@ -104,18 +104,17 @@ private theorem polar_identities (x y u v A B : ℝ) (ha : A = 1 - x ^ 2 - y ^ 2
   · calc
       _ = 4 * ((x ^ 2 + y ^ 2) / A ^ 2 + (2 * (x * (x - u) + y * (y - v))) / (A * B) +
           ((x - u) ^ 2 + (y - v) ^ 2) / B ^ 2) := by unfold slope; ring
-      _ = _ := by rw [hr, hd, ← hb]; field_simp [hA, hB] <;> ring
+      _ = _ := by rw [hr, hd, ← hb]; field_simp [hA, hB]; ring
   · calc
       _ = -4 / A - 4 * (x ^ 2 + y ^ 2) / A ^ 2 - 4 / B +
           4 * ((x - u) ^ 2 + (y - v) ^ 2) / B ^ 2 := by unfold curvature; ring
-      _ = _ := by rw [hr, ← hb]; field_simp [hA, hB] <;> ring
+      _ = _ := by rw [hr, ← hb]; field_simp [hA, hB]; ring
 
 private theorem kernel_xy (b : Circle) (x y : ℝ) :
     poissonKernel 0 (⟨x, y⟩ : ℂ) b =
       (1 - x ^ 2 - y ^ 2) / ((x - (b : ℂ).re) ^ 2 + (y - (b : ℂ).im) ^ 2) := by
   simp only [poissonKernel_def, sub_zero, Circle.norm_coe, one_pow, ← normSq_eq_norm_sq,
     normSq_apply, sub_re, sub_im]
-  dsimp
   ring
 
 /-- At every open disc point `z`, each horocyclic wave of complex spectral parameter `ρ` and
@@ -135,12 +134,13 @@ theorem discLaplacian_horocyclicWave (ρ : ℂ) (b : Circle) (z : UnitDisc) :
   have hb : u ^ 2 + v ^ 2 = 1 := by
     simpa [u, v, sq, normSq_apply] using Circle.normSq_coe b
   have hz : x ^ 2 + y ^ 2 < 1 := by
-    simpa [x, y, re, im, sq, normSq_apply] using z.normSq_lt_one
+    simpa only [x, y, re, im, sq, normSq_apply] using z.normSq_lt_one
   have hA : A ≠ 0 := by dsimp [A]; linarith
   have hB : B ≠ 0 := by
     intro h
-    have hx : x = u := by dsimp [B] at h; nlinarith [sq_nonneg (x - u), sq_nonneg (y - v)]
-    have hy : y = v := by dsimp [B] at h; nlinarith [sq_nonneg (x - u), sq_nonneg (y - v)]
+    have hzero : (x - u) ^ 2 + (y - v) ^ 2 = 0 := h
+    have hx : x = u := sub_eq_zero.mp (sq_eq_zero_iff.mp (by linarith [sq_nonneg (x-u), sq_nonneg (y-v)]))
+    have hy : y = v := sub_eq_zero.mp (sq_eq_zero_iff.mp (by linarith [sq_nonneg (x-u), sq_nonneg (y-v)]))
     rw [hx, hy, hb] at hz
     exact hz.false
   have hhor (t : ℝ) : horocyclicWave ρ b ⟨t, y⟩ = lineWave c (1 - y ^ 2) u ((y - v) ^ 2) t := by

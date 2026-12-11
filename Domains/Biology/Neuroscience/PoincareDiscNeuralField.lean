@@ -26,7 +26,7 @@ open MeasureTheory Complex
 
 namespace PoincareDiscNeuralField
 
-local instance : MeasurableSpace UnitDisc := borel UnitDisc
+noncomputable local instance : MeasurableSpace UnitDisc := borel UnitDisc
 
 /-- Suppose a measurable group acts on the open disc, its measure projects under `g ↦ g • 0`
 to disc area `m`, and the interaction kernel is invariant under simultaneous group action.
