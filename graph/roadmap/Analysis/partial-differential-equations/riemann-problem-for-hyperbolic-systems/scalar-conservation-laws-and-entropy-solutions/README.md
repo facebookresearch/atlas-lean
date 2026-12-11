@@ -18,7 +18,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 
 - [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md)
 - [Reconstruction along classical Burgers characteristics](reconstruction-along-classical-burgers-characteristics.md)
-- [A negative initial slope rules out global $C^2$ Burgers flow](negative-slope-obstruction-to-global-classical-burgers-flow.md)
+- [Decreasing initial velocities obstruct global classical Burgers flow](negative-slope-obstruction-to-global-classical-burgers-flow.md)
 
 ## Related topics
 

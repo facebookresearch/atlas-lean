@@ -1,11 +1,6 @@
-# A negative initial slope rules out global $C^2$ Burgers flow
+# Decreasing initial velocities obstruct global classical Burgers flow
 
-Let $g:\mathbb R\to[0,\infty)$ have a derivative at some $a\in\mathbb R$ with $g'(a)<0$. No $u\in C^2(\mathbb R^2;\mathbb R)$ can satisfy both
-
-$$
-u_t(t,x)+u(t,x)\,u_x(t,x)=0\quad\text{for all }(t,x)\in\mathbb R^2,
-\qquad u(0,x)=g(x)\quad\text{for all }x\in\mathbb R.
-$$
+For the inviscid Burgers equation $u_t+u\,u_x=0$ on the line with smooth initial velocity $g$, if $g$ is not nondecreasing, the solution cannot remain classical for all positive time. No assertion about the solution after breakdown is made.
 
 ## Depends on
 
@@ -19,12 +14,8 @@ $$
 
 - [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md): the straight characteristic through each initial position.
 - [Reconstruction along classical Burgers characteristics](reconstruction-along-classical-burgers-characteristics.md)
-- [Negative derivative at a point: $f$ is above $f(x_0)$ just left and below it just right](../../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/eventually-lt-of-has-deriv-at-neg.md)
-
-## Expansion
-
-Attach the intersection of the straight characteristics from two ordered labels with decreasing initial velocities used in Driver, §37.3, Example 37.23, p. 807 and Figure 37.5, p. 808.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): decreasing values give a negative derivative somewhere. At such a label $a$, $1+t g'(a)$ vanishes at a positive time. Differentiating the characteristic identity in the label would then give $0=g'(a)$ for a classical solution.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §37.3, Example 37.23, printed p. 807, with Figure 37.5 on p. 808; the initial-value problem is equation (37.49) in Example 37.21, p. 806.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=41), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.6, Example 2.1.7, pp. 31–32, (2.1.8) and the positive-time breakdown conclusion after (2.1.9).

@@ -1,18 +1,10 @@
 # Reconstruction along classical Burgers characteristics
 
-Let $g:\mathbb R\to\mathbb R$ be the initial velocity and let $I$ be an open time interval containing $0$. Suppose a real-valued $C^1$ function $u$ on $I\times\mathbb R$ satisfies
+Consider a classical solution of $u_t+u\,u_x=0$ with differentiable initial velocity $g(x)=u(0,x)$ on the line. Along a characteristic from the label $a$, the velocity stays equal to $g(a)$ and the position is $x=a+t\,g(a)$. Thus, wherever the label is locally determined as a differentiable function of $(t,x)$, the reconstructed velocity is $u(t,x)=g(a)$. Equivalently it satisfies
 
-$$
-u_t+u\,u_x=0,\qquad u(0,x)=g(x).
-$$
+$$u(t,x)=g(x-t\,u(t,x)).$$
 
-For each initial label $a\in\mathbb R$, let $\Psi_t(a)=a+t\,g(a)$. Then for every $t\in I$,
-
-$$
-u(t,\Psi_t(a))=g(a).
-$$
-
-At fixed $t$, if the restriction of $\Psi_t$ to a set of labels $A$ has inverse $h:\Psi_t(A)\to A$, then $u(t,x)=g(h(x))$ for $x\in\Psi_t(A)$.
+The nondegeneracy condition for recovering the label by the implicit function theorem is $1+t g'(a)\ne0$.
 
 ## Depends on
 
@@ -21,17 +13,13 @@ At fixed $t$, if the restriction of $\Psi_t$ to a set of labels $A$ has inverse 
 - [Space-time point](spacetime-point.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-- [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
-
-## Expansion
-
-Attach the graph-invariance lemma for an existing classical solution (Driver, §37.3, Lemma 37.17, p. 803), as used for the explicit characteristic system (37.50)–(37.51) on p. 807.
+- [Implicit function theorem](../../../real-functions/multivariable-calculus/implicit-function-theorem.md): apply it to the label equation for smooth initial data.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §37.3, Example 37.21, equations (37.49)–(37.52), printed pp. 806–807 (characteristic equations and reconstruction where the inverse exists).
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=41), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.6, Example 2.1.7, pp. 31–32, characteristic equations and the implicit reconstruction (2.1.8)–(2.1.9).
