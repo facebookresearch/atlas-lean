@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/ReversibleAcyclicOrientationGirthErdosProblem1006Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "55b9c9845ae7f8c77e9c65e4a2ea1e29714cb8dfebde0999f8d89987442bfa4f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "36673ea7857c4ee99a30b361b6194916750187e022f79261a291c4ce1aa610b1"}
-  ]
-}

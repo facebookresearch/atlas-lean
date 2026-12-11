@@ -251,17 +251,20 @@ private lemma insertion_table_perm {R : Type} [LinearOrder R] (table : List (Lis
       simpa only [List.map_cons, List.flatten_cons] using
         (TimeM.insertionSort_perm bucket).append ih
 
+/-- For `f : α → TimeM ℕ β`, the result of `table.mapM f` on a vector `table`, read as a
+list, is the list of the results of `f` on the entries of `table`. -/
+private lemma vector_mapM_ret {α β : Type} {n : Nat} (f : α → TimeM Nat β)
+    (table : _root_.Vector α n) :
+    (table.mapM f).ret.toList = table.toList.map (fun x => (f x).ret) := by
+  simpa only [TimeM.ret_map, list_mapM_ret] using
+    congrArg TimeM.ret (vector_mapM_toList f table)
+
 private lemma sorted_bucket_perm {R : Type} [LinearOrder R] {n : Nat}
     (table : _root_.Vector (List R) n) :
     ((table.mapM (m := TimeM Nat) (fun bucket => do
       ✓
       TimeM.insertionSort bucket)).ret).toList.flatten.Perm table.toList.flatten := by
-  have h := congrArg TimeM.ret (vector_mapM_toList (fun bucket => do
-    ✓
-    TimeM.insertionSort bucket) table)
-  simp only [TimeM.ret_map, list_mapM_ret, TimeM.ret_bind] at h
-  rw [h]
-  exact insertion_table_perm table.toList
+  simpa only [vector_mapM_ret, TimeM.ret_bind] using insertion_table_perm table.toList
 
 private lemma push_fold_ret {α : Type} (xs : List α) (initial : Array α) :
     ((xs.foldlM (m := TimeM Nat) (fun output x => do
@@ -363,14 +366,8 @@ private lemma bucket_sort_sorted {R : Type} [Field R] [LinearOrder R]
     List.Pairwise (fun x y => x ≤ y) (bucketSort xs hx).ret.toList := by
   by_cases hn : 0 < xs.size
   · simp only [bucketSort, dite_eq_left hn, TimeM.ret_bind]
-    rw [flatten_bucket_ret]
-    have h := congrArg TimeM.ret (vector_mapM_toList (fun bucket => do
-      ✓
-      TimeM.insertionSort bucket)
-        (placeBuckets xs hx hn (_root_.Vector.replicate xs.size [])).ret)
-    simp only [TimeM.ret_map, list_mapM_ret, TimeM.ret_bind] at h
-    rw [h]
-    exact insertion_table_sorted _ (sorted_bucket_cross xs hx hn)
+    simpa only [flatten_bucket_ret, vector_mapM_ret, TimeM.ret_bind] using
+      insertion_table_sorted _ (sorted_bucket_cross xs hx hn)
   · have hnil : xs = #[] := Array.size_eq_zero_iff.mp (by omega)
     subst xs
     simp [bucketSort]
