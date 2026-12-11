@@ -19,7 +19,19 @@ where $x(W_0)_i$ is the $i$-th coordinate of the displacement. Then $\langle v,\
 
 - [I.i.d. regeneration words under the no-drop law](iid-regeneration-words.md)
 - [Integrable height gain and radius of a regeneration word](regeneration-word-height-and-radius.md)
+- [A signed coordinate direction of transience](signed-coordinate-direction-of-transience.md)
 - [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+
+The prerequisites still to be written are listed under Expansion.
+
+## Expansion
+
+Give pages to the development's ingredients of this proof, and list them under Proof depends on:
+
+- the strong laws along the regeneration words: $P^+_\ell$-almost surely, $T_n/n\to E^+_\ell|W_0|$ (`conditioned_word_temporal_strong_law`) and, for every coordinate $i$, $\frac1n\sum_{j<n}x(W_j)_i\to E^+_\ell[x(W_0)_i]$ and $R(W_n)/n\to0$ (`conditioned_word_spatial_strong_laws`);
+- the positions at the regeneration times as sums over the words (`regeneration_coordinate_sum`), and the path between two regeneration times as the path of a regeneration word (`regeneration_span`);
+- the interpolation between cut times: for integers $0=T_0<T_1<T_2<\cdots$ and real sequences $Y$ and $R$ with $T_n/n\to t>0$, $Y(T_n)/n\to m$, $R(k)/k\to0$ and $|Y(n)-Y(T_k)|\le R(k)$ whenever $T_k\le n<T_{k+1}$, one has $Y(n)/n\to m/t$ (`scalar_cut_speed`);
+- the positivity of $E^+_\ell|W_0|$ (`conditioned_wordDuration_mean_positive`), and $\langle v,\ell\rangle$ as the mean height gain $E^+_\ell\langle x(W_0),\ell\rangle$ over $E^+_\ell|W_0|$ (`renewalVelocity_projection`).
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # Directional regeneration words
 
-The following definitions are those of the openai/math directional ballisticity formal development (revision 3344da59).
+The following definitions are those of the openai/math directional ballisticity formal development (revision 3344da59), for paths from the origin and a probability law on rows; the development defines the no-drop event from any reference site and the no-drop law for any measure on rows.
 
 Fix a vector $\ell\in\mathbb R^d$ and call $\langle x,\ell\rangle$ the height of a site $x\in\mathbb Z^d$. A path is a sequence $X=(X_n)_{n\ge0}$ in $\mathbb Z^d$. A word is a finite sequence $w=(w_1,\dots,w_m)$ of the $2d$ signed coordinate steps $\pm e_1,\dots,\pm e_d$. Its length is $|w|=m$, its partial sums are $x_j(w)=w_1+\dots+w_j$ for $0\le j\le m$, so that $x_0(w)=0$, and its displacement is $x(w)=x_m(w)$. A path follows $w$ when $X_j=x_j(w)$ for $0\le j\le|w|$; in particular it starts at the origin.
 
-- **No-drop event and no-drop law.** $D_\ell$ is the set of paths with $\langle X_n,\ell\rangle\ge0$ for every $n\ge0$. With $P_0$ the [annealed path law](nearest-neighbor-environment-law.md) from the origin, for a probability law $\nu$ on rows, the no-drop law is
+- **No-drop event and no-drop law.** $D_\ell$ is the set of paths with $\langle X_n,\ell\rangle\ge0$ for every $n\ge0$. With $P_0$ the [annealed path law](nearest-neighbor-environment-law.md) from the origin, for a probability law $\nu$ on rows, the no-drop law is, for every measurable set $B$ of paths,
 
     $$
     P^+_\ell(B)=\frac{P_0(B\cap D_\ell)}{P_0(D_\ell)},
