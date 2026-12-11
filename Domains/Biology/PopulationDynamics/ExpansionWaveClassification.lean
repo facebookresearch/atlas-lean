@@ -100,8 +100,9 @@ theorem classify_iff {D r v : ℝ} (hD : 0 < D) (hr : 0 < r) (hv : fisherSpeed D
   · subst v
     simp [classify, hD, hr, hr.not_gt, hf, hf.ne', critical_gt_one.not_ge]
   · have hq : 1 < v / fisherSpeed D r := (one_lt_div hf).2 he
-    by_cases ht : v / fisherSpeed D r < criticalRatio <;>
-      simp_all [classify, not_lt_of_ge hr.le, he.ne']
+    by_cases ht : v / fisherSpeed D r < criticalRatio
+    · simp [classify, hD, hv', hr, hr.not_gt, hv, he.ne', hq, ht, ht.not_ge]
+    · simp [classify, hD, hv', hr, hr.not_gt, hv, he.ne', hq, ht, le_of_not_gt ht]
 
 /-- For positive diffusion and a positive invasion speed, negative growth at zero density
 puts the wave in the fully pushed class, with no linear-speed ratio required.
@@ -177,13 +178,18 @@ theorem classify_cooperativeSpeed {D r : ℝ} (hD : 0 < D) (hr : 0 < r) (B : ℝ
   let f := fisherSpeed D r
   let v := cooperativeSpeed D r B
   have hf : 0 < f := by unfold f fisherSpeed; positivity
-  have hv : 0 < v := by simp only [v, cooperativeSpeed, if_neg hB]; positivity
+  have hv : 0 < v := by simp only [v, cooperativeSpeed, hB, ↓reduceIte]; positivity
   have hf2 : f ^ 2 = 4 * (D * r) := by
-    rw [f, fisherSpeed, mul_pow, Real.sq_sqrt (by positivity)]; ring
+    dsimp only [f, fisherSpeed]
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    ring
   have hq : 0 < v / f := div_pos hv hf
   have hq2 : (v / f) ^ 2 = (B + 2) ^ 2 / (8 * B) := by
-    rw [div_pow, hf2, v, cooperativeSpeed, if_neg hB, mul_pow, Real.sq_sqrt (by positivity)]
-    field_simp <;> ring
+    rw [div_pow, hf2]
+    simp only [v, cooperativeSpeed, hB, ↓reduceIte, mul_pow, Real.sq_sqrt (by positivity :
+      0 ≤ D * r * B / 2)]
+    field_simp
+    ring
   have h1 : 1 < v / f := by
     apply (sq_lt_sq₀ zero_le_one hq.le).mp
     rw [hq2, lt_div_iff₀ (by positivity)]
@@ -192,8 +198,9 @@ theorem classify_cooperativeSpeed {D r : ℝ} (hD : 0 < D) (hr : 0 < r) (B : ℝ
     rw [← sq_lt_sq₀ hq.le (zero_lt_one.trans critical_gt_one).le, hq2, critical_sq,
       div_lt_div_iff₀ (by positivity) (by norm_num)]
     have hprod : (B - 1) * (B - 4) < 0 ↔ B < 4 := by
-      rw [mul_neg_iff_of_pos_left (by linarith : 0 < B - 1), sub_neg]
-    convert hprod using 1 <;> constructor <;> intro h <;> linarith only [h]
+      simp [mul_neg_iff, show 0 < B - 1 by linarith, show ¬ B - 1 < 0 by linarith]
+    refine Iff.trans ?_ hprod
+    constructor <;> intro h <;> linarith only [h]
   have hs := classify_iff hD hr ((one_lt_div hf).mp h1).le
   by_cases h4 : B < 4
   · simpa [hB, h4] using hs.2.1.mpr ⟨h1, hcrit.mpr h4⟩
@@ -210,7 +217,11 @@ private lemma profile_deriv (k z : ℝ) : HasDerivAt (cubicProfile k)
     (-k * cubicProfile k z * (1 - cubicProfile k z)) z := by
   have h := ((((hasDerivAt_id z).const_mul k).exp).const_add 1).inv
     (by simpa using (show 1 + exp (k * z) ≠ 0 by positivity))
-  convert h using 1 <;> simp [cubicProfile] <;> field_simp <;> ring
+  convert h using 1
+  · rfl
+  · simp [cubicProfile]
+    field_simp
+    ring
 
 /-- With `D,g > 0` and any relative Allee threshold `θ = n*/N`, the cubic profile
 `u = 1/(1+exp(kz))`, `k = √(g/(2D))`, solves `D u'' + v u' + g u(1−u)(u−θ) = 0` at
@@ -362,5 +373,31 @@ theorem cubicFluctuations_eq {D g N θ : ℝ} (hD : 0 < D) (hg : 0 < g) (hN : 0 
   apply Prod.ext <;> dsimp only <;>
     field_simp [hs, hc, hx, ha, hb, ha', hb', hz, hk.ne', pi_pos.ne', hN.ne'] <;>
     dsimp only [x] <;> ring
+
+/-- In the cooperative parametrization `g = rB`, `θ = −1/B`, the constant-noise cubic
+coefficients have the S85 and S122 closed forms. The hypotheses are `D,r,N > 0` and `B > 4`;
+the equality case is classified as fully pushed but its perturbation integrals diverge.
+The real noise multipliers `γn, γf` are physically nonnegative, with no migration noise.
+
+Sources: Birzu, Hallatschek and Korolev (2018), SI Eqs. S16, S85, S122,
+https://doi.org/10.1073/pnas.1715737115. -/
+theorem cooperativeFluctuations_eq {D r N B : ℝ} (hD : 0 < D) (hr : 0 < r) (hN : 0 < N)
+    (hB : 4 < B) (γn γf : ℝ) :
+    cubicFluctuations D (r * B) N γn γf (-(1 / B)) =
+      (3 * γn / (16 * π * N) * √(2 * D / (r * B)) *
+          (B ^ 2 * (B + 4) * (3 * B + 4) / ((B + 2) * (B + 1) ^ 2)) * tan (2 * π / B),
+       γf / (4 * π * N) * √(r * B / (2 * D)) * (B + 4) * tan (2 * π / B)) := by
+  have hb : 0 < B := by linarith
+  have hi : 0 < 1 / B := by positivity
+  have hc : 1 / B < 1 / 4 := by rw [div_lt_div_iff₀ hb (by norm_num)]; linarith
+  rw [cubicFluctuations_eq hD (mul_pos hr hb) hN (neg_lt_neg hc) (by linarith)
+    (ne_of_lt (neg_lt_zero.mpr hi)) (by linarith),
+    show 2 * π * -(1 / B) = -(2 * π / B) by ring, tan_neg]
+  have ha : 0 < B + 1 := by linarith
+  have ha' : 0 < B + 2 := by linarith
+  have h2 : 0 < 1 - 2 * -(1 / B) := by linarith
+  have h1 : 0 < 1 - -(1 / B) := by linarith
+  apply Prod.ext <;> dsimp only <;>
+    field_simp [hb.ne', ha.ne', ha'.ne', h1.ne', h2.ne', hN.ne', pi_pos.ne'] <;> ring
 
 end Biology.ExpansionWave
