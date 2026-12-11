@@ -402,36 +402,18 @@ theorem rk4_stability (lam y h : ℝ) :
     simp
   have e1 : stage rk4 (fun _ y => lam * y) 0 y h 1 =
       lam * (y + h * (1 / 2 * (lam * y))) := by
-    rw [stage_eq, Fin.sum_univ_four,
-      ite_eq_left (show (0 : Fin 4) < 1 by decide),
-      ite_eq_right (show ¬ (1 : Fin 4) < 1 by decide),
-      ite_eq_right (show ¬ (2 : Fin 4) < 1 by decide),
-      ite_eq_right (show ¬ (3 : Fin 4) < 1 by decide), e0,
-      show rk4.a 1 0 = (1 / 2 : ℝ) from rfl]
-    simp only [add_zero, smul_eq_mul]
+    rw [stage_eq, Fin.sum_univ_four, e0]
+    simp [rk4]
   have e2 : stage rk4 (fun _ y => lam * y) 0 y h 2 =
       lam * (y + h * (1 / 2 * (lam * (y + h * (1 / 2 * (lam * y)))))) := by
-    rw [stage_eq, Fin.sum_univ_four,
-      ite_eq_left (show (0 : Fin 4) < 2 by decide),
-      ite_eq_left (show (1 : Fin 4) < 2 by decide),
-      ite_eq_right (show ¬ (2 : Fin 4) < 2 by decide),
-      ite_eq_right (show ¬ (3 : Fin 4) < 2 by decide), e0, e1,
-      show rk4.a 2 0 = (0 : ℝ) from rfl, show rk4.a 2 1 = (1 / 2 : ℝ) from rfl]
-    simp only [zero_mul, zero_add, add_zero, smul_eq_mul]
+    rw [stage_eq, Fin.sum_univ_four, e0, e1]
+    simp [rk4]
   have e3 : stage rk4 (fun _ y => lam * y) 0 y h 3 =
       lam * (y + h * (lam * (y + h * (1 / 2 * (lam * (y + h * (1 / 2 * (lam * y)))))))) := by
-    rw [stage_eq, Fin.sum_univ_four,
-      ite_eq_left (show (0 : Fin 4) < 3 by decide),
-      ite_eq_left (show (1 : Fin 4) < 3 by decide),
-      ite_eq_left (show (2 : Fin 4) < 3 by decide),
-      ite_eq_right (show ¬ (3 : Fin 4) < 3 by decide), e0, e1, e2,
-      show rk4.a 3 0 = (0 : ℝ) from rfl, show rk4.a 3 1 = (0 : ℝ) from rfl,
-      show rk4.a 3 2 = (1 : ℝ) from rfl]
-    simp only [zero_mul, zero_add, add_zero, one_mul, smul_eq_mul]
-  rw [rkStep]
-  simp only [Fin.sum_univ_four, e0, e1, e2, e3, smul_eq_mul,
-    show rk4.b 0 = (1 / 6 : ℝ) from rfl, show rk4.b 1 = (1 / 3 : ℝ) from rfl,
-    show rk4.b 2 = (1 / 3 : ℝ) from rfl, show rk4.b 3 = (1 / 6 : ℝ) from rfl]
+    rw [stage_eq, Fin.sum_univ_four, e0, e1, e2]
+    simp [rk4]
+  rw [rkStep, Fin.sum_univ_four, e0, e1, e2, e3]
+  simp [rk4]
   ring
 
 end Stability
