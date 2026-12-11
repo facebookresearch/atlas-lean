@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Limits of integrals and a non-uniform pointwise limit
 
 Dividing an integrand by $n$, or damping it by $e^{-nx^2}$ away from the origin, sends the
-integrals to zero, and uniform convergence to zero forces the $L^1$ norms to zero. Moving tents
+integrals to zero. Moving tents
 of height one converge pointwise to zero on the closed unit interval without converging uniformly
 even on the open interval.
 -/
@@ -33,9 +33,9 @@ $f:[0,1]\to\mathbb R$, $\lim_{n\to\infty}\int_0^1 f(x)/n\,dx=0$, the integral be
 $n\ge1$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.3, p. 243,
-https://www.jirka.org/ra/; the exercise assumes $f$ Riemann integrable, and the statement for
-every $f$, with the Lebesgue interval integral that is zero when $f$ is not integrable, is
-derived here. -/
+https://www.jirka.org/ra/; the exercise assumes $f$ Riemann integrable. The statement for every
+$f$ is derived here, using the totalized Lebesgue interval integral, which is zero when the
+integrand is not interval integrable. -/
 theorem tendsto_integral_div_nat (f : ℝ → ℝ) :
     Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, f x / ((n : ℝ) + 1)) atTop (𝓝 0) := by
   simp_rw [intervalIntegral.integral_div]
@@ -92,31 +92,5 @@ theorem exists_continuous_tendsto_zero_not_tendstoUniformlyOn :
     rw [Pi.zero_apply, mul_one_div_cancel hpos.ne', sub_self, abs_zero, sub_zero,
       max_eq_right zero_le_one, dist_zero_left, norm_one] at h
     norm_num at h
-
-/-- **Uniform convergence to zero forces the L¹ norms to zero.** If $f_n\to0$ uniformly on
-$[0,1]$, then $\lim_{n\to\infty}\int_0^1|f_n(x)|\,dx=0$.
-
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.8, p. 243,
-https://www.jirka.org/ra/; the exercise assumes each $f_n$ Riemann integrable, and the statement
-without that hypothesis, with the Lebesgue interval integral that is zero for nonintegrable
-functions, is derived here. -/
-theorem tendsto_integral_abs_of_tendstoUniformlyOn_zero {f : ℕ → ℝ → ℝ}
-    (hu : TendstoUniformlyOn f 0 atTop (Icc 0 1)) :
-    Tendsto (fun n ↦ ∫ x in (0 : ℝ)..1, |f n x|) atTop (𝓝 0) := by
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨N, hN⟩ := eventually_atTop.mp
-    (Metric.tendstoUniformlyOn_iff.mp hu (ε / 2) (half_pos hε))
-  refine ⟨N, fun n hn ↦ ?_⟩
-  have hb : ‖∫ x in (0 : ℝ)..1, |f n x|‖ ≤ ε / 2 * |(1 : ℝ) - 0| := by
-    refine intervalIntegral.norm_integral_le_of_norm_le_const fun x hx ↦ ?_
-    rw [uIoc_of_le zero_le_one] at hx
-    have := hN n hn x (Ioc_subset_Icc_self hx)
-    rw [Pi.zero_apply, dist_zero_left] at this
-    rw [Real.norm_eq_abs, abs_abs]
-    exact this.le
-  rw [Real.dist_eq, sub_zero]
-  rw [sub_zero, abs_one, mul_one] at hb
-  exact hb.trans_lt (half_lt_self hε)
 
 end Real

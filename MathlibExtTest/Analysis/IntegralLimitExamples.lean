@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.IntegralLimitExamples
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 open Filter Set Topology
 
@@ -26,14 +27,20 @@ example : ∃ f : ℕ → ℝ → ℝ, Tendsto (fun n ↦ f n 0) atTop (𝓝 0) 
   exact ⟨f, hp 0 ⟨le_rfl, zero_le_one⟩, hp (1 / 2) ⟨by norm_num, by norm_num⟩,
     fun h ↦ hu (h.mono Ioo_subset_Icc_self)⟩
 
--- Constant functions `1 / (n + 1)` converge uniformly to zero, so do their `L¹` norms.
+-- Exercise 6.2.8 is Mathlib's uniform-to-zero interval-integral theorem applied to absolute values
+-- (the totalized integral of `|f n|`); here for constant functions `1 / (n + 1)`.
 example : Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, |(fun _ : ℝ ↦ 1 / ((n : ℝ) + 1)) x|) atTop
     (𝓝 0) := by
-  refine Real.tendsto_integral_abs_of_tendstoUniformlyOn_zero
-    (f := fun n _ ↦ 1 / ((n : ℝ) + 1)) ?_
-  rw [Metric.tendstoUniformlyOn_iff]
-  intro ε hε
-  filter_upwards [tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds hε)] with n hn
-    x _
-  rw [Pi.zero_apply, dist_zero_left, Real.norm_eq_abs, abs_of_pos (by positivity)]
-  exact hn
+  have hu : TendstoUniformlyOn (fun (n : ℕ) (_ : ℝ) ↦ 1 / ((n : ℝ) + 1)) 0 atTop (Icc 0 1) := by
+    rw [Metric.tendstoUniformlyOn_iff]
+    intro ε hε
+    filter_upwards [tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds hε)]
+      with n hn x _
+    rw [Pi.zero_apply, dist_zero_left, Real.norm_eq_abs, abs_of_pos (by positivity)]
+    exact hn
+  apply TendstoUniformlyOn.tendsto_intervalIntegral_nhds_zero
+  rw [uIcc_of_le zero_le_one]
+  change TendstoUniformlyOn (fun (n : ℕ) (x : ℝ) ↦ |(fun _ : ℝ ↦ 1 / ((n : ℝ) + 1)) x|)
+    (fun _ : ℝ ↦ (0 : ℝ)) atTop (Icc 0 1)
+  simpa [Function.comp_def, Real.norm_eq_abs] using
+    (uniformContinuous_norm.comp_tendstoUniformlyOn hu)
