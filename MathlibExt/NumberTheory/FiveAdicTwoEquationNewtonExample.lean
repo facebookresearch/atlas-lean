@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 namespace MetaMathlibExt
 open PadicInt Polynomial
 
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance fateneInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 private abbrev O := ℤ_[5]
 private abbrev N {R : Type*} [CommRing R] (y : R) := 1-6*y^3-5*y
 private abbrev D {R : Type*} [CommRing R] (y : R) := y^2+y-5
