@@ -131,6 +131,13 @@ private theorem norm_param_le_orbit {c : ℂ} (hc : 3 ≤ ‖c‖) (n : ℕ) :
   rw [orbit_one, Nat.add_comm 1 n] at hg
   linarith [Nat.cast_nonneg (α := ℝ) n]
 
+/-- If `‖orbit (n + 1) c‖ ≥ 3`, then `‖c‖ ≤ ‖orbit (n + 1) c‖`. -/
+private theorem norm_param_le_orbit_of_three_le {c : ℂ} {n : ℕ} (h : 3 ≤ ‖orbit (n + 1) c‖) :
+    ‖c‖ ≤ ‖orbit (n + 1) c‖ := by
+  rcases le_total 3 ‖c‖ with hc | hc
+  · exact norm_param_le_orbit hc n
+  · exact hc.trans h
+
 private def sublevel (n : ℕ) : Set ℂ := {c | ‖orbit (n + 1) c‖ ≤ 3}
 
 private theorem antitone_sublevel : Antitone sublevel := by
@@ -139,11 +146,7 @@ private theorem antitone_sublevel : Antitone sublevel := by
   change ‖orbit (n + 2) c‖ ≤ 3 → ‖orbit (n + 1) c‖ ≤ 3
   intro h
   by_contra! hn
-  have hc : ‖c‖ ≤ ‖orbit (n + 1) c‖ := by
-    rcases le_total 3 ‖c‖ with h | h
-    · exact norm_param_le_orbit h n
-    · exact h.trans hn.le
-  linarith [norm_succ_ge hn.le hc]
+  linarith [norm_succ_ge hn.le (norm_param_le_orbit_of_three_le hn.le)]
 
 private theorem isClosed_sublevel (n : ℕ) : IsClosed (sublevel n) :=
   isClosed_le (continuous_orbit (n + 1)).norm continuous_const
@@ -161,10 +164,7 @@ private theorem mandelbrot_eq_iInter : Mandelbrot = ⋂ n, sublevel n := by
   · intro hm n
     change ‖orbit (n + 1) c‖ ≤ 3
     by_contra! hn
-    apply notMem_of_escape hn.le _ hm
-    rcases le_total ‖c‖ 3 with hc | hc
-    · exact hc.trans hn.le
-    · exact norm_param_le_orbit hc n
+    exact notMem_of_escape hn.le (norm_param_le_orbit_of_three_le hn.le) hm
   · intro h
     refine ⟨3, fun n => ?_⟩
     cases n with
@@ -208,10 +208,7 @@ private theorem norm_orbit_lt_of_mem_levelCurve {n m : ℕ} (hm : m < n + 1) (c 
   cases m with
   | zero => norm_num [orbit] at hn
   | succ m =>
-    have hc : ‖(c : ℂ)‖ ≤ ‖orbit (m + 1) c‖ := by
-      rcases le_total 3 ‖(c : ℂ)‖ with h | h
-      · exact norm_param_le_orbit h m
-      · exact h.trans hn
+    have hc := norm_param_le_orbit_of_three_le hn
     obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt hm)
     have he := norm_add_ge hn hc k
     rw [← hk] at he
