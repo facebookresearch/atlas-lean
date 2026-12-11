@@ -1,18 +1,12 @@
-# Sum of two partially defined Hilbert-space operators
+# Sum of two partial semilinear maps
 
-Let $H$ be a separable complex Hilbert space, and let $S:D(S)\to H$ and $T:D(T)\to H$ be linear maps on linear subspaces of $H$. The operator sum $S+T$ is the map
+Let $R$ and $S$ be rings, let $E$ be a left $R$-module and $F$ a left $S$-module, and let $\sigma:R\to S$ be a ring homomorphism. Suppose $f:D(f)\to F$ and $g:D(g)\to F$ are additive maps on $R$-submodules of $E$, both semilinear with respect to $\sigma$: multiplying an input by $r\in R$ multiplies its image by $\sigma(r)$. Their sum is the partial semilinear map given by
 
 $$
-D(S)\cap D(T)\longrightarrow H,\qquad x\longmapsto Sx+Tx.
+D(f+g)=D(f)\cap D(g),\qquad (f+g)(x)=f(x)+g(x)\quad(x\in D(f+g)).
 $$
-
-## Depends on
-
-- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Submodule](../../../../../Algebra/modules/submodule.md)
-- [Linear map](../../../../../Algebra/modules/linear-map.md)
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §2.2, definition of the sum after (2.14), p. 66; §1.2, p. 48 (separability convention).
+- [Mathlib, addition of partial semilinear maps](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/LinearPMap.lean#L473-L482), `LinearPMap.instAdd`, with `LinearPMap.add_domain` and `LinearPMap.add_apply`.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., GSM 157, AMS, 2014, §2.2, p. 66, after (2.14): the linear-operator case on a separable complex Hilbert space, with both modules equal to that space and the scalar homomorphism the identity.
