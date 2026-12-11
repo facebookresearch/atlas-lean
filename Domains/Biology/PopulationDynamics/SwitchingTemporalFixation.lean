@@ -367,11 +367,12 @@ if the network is disconnected or `p = 0`, when other solutions need not be excl
 two boundary values alone.
 
 Sources: Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, §3.4, Eqs. (18), (20)–(22);
-least-solution characterization derived here by finite-horizon iteration. -/
+least-solution characterization and the upper bound of one follow by finite-horizon iteration. -/
 theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 0 < r)
     (hp : p ∈ Set.Icc (0 : ℝ) 1) :
     IsLeast {f : Bool → Finset V → ℝ | 0 ≤ f ∧ (∀ b, f b ∅ = 0 ∧ f b univ = 1) ∧
-      markovStep A B r p f = f} (markovFixationFrom A B r p) := by
+      markovStep A B r p f = f} (markovFixationFrom A B r p) ∧
+        (∀ b S, markovFixationFrom A B r p b S ≤ 1) := by
   let F := markovStep A B r p
   let g : Bool → Finset V → ℝ := fun _ T => if T = univ then 1 else 0
   let f (n : ℕ) := F^[n] g
@@ -433,6 +434,7 @@ theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 
       · simp [f, g, h, (hb b).2]
       · simpa [f, g, h] using (show (0 : ℝ) ≤ u b S from hu b S)
     | succ n ih => rw [next, ← hF]; exact monoF ih
+  refine ⟨?_, fun b S => le_of_tendsto' (lim b S) (fun n => (bounds n).2 b S)⟩
   refine ⟨⟨fun b S => ge_of_tendsto' (lim b S) (fun n => (bounds n).1 b S), fun b => ⟨?_, ?_⟩,
     ?_⟩, ?_⟩
   · apply tendsto_nhds_unique (lim b ∅)
@@ -470,10 +472,86 @@ theorem sure_switch_eq_period_one [Nonempty V] (A B : Network V) {r : ℝ} (hr :
     (hc : JointlyConnected A B) :
     markovFixationFrom A B r 1 false = fixationProbFrom (period A B r 1) := by
   let f := markovFixationFrom A B r 1
-  obtain ⟨_, hb, hstep⟩ := (markov_fixation_system A B hr (p := 1) ⟨zero_le_one, le_rfl⟩).1
+  obtain ⟨_, hb, hstep⟩ := (markov_fixation_system A B hr (p := 1) ⟨zero_le_one, le_rfl⟩).1.1
   apply ((fastest_switching_iff A B hr hc (f false) (f true)).mpr ?_).1
   refine ⟨(hb false).1, (hb false).2, funext fun S => ?_, funext fun S => ?_⟩
   · simpa [markovStep, mulVec, dotProduct, f] using congrFun (congrFun hstep false) S
   · simpa [markovStep, mulVec, dotProduct, f] using congrFun (congrFun hstep true) S
+
+-- Compactness gives continuous dependence at any parameter where the linear system has a
+-- unique boundary-value solution. No rate or uniform absorption time is needed.
+private theorem tendsto_unique_solution [Nonempty V] (A B : Network V) {r q : ℝ} (hr : 0 < r)
+    (u : Bool → Finset V → ℝ)
+    (unique : ∀ g : Bool → Finset V → ℝ, (∀ b, g b ∅ = 0 ∧ g b univ = 1) →
+      markovStep A B r q g = g → g = u) :
+    Tendsto (markovFixationFrom A B r) (𝓝[Set.Icc 0 1] q) (𝓝 u) := by
+  let box : Set (Bool → Finset V → ℝ) := {g | ∀ b S, g b S ∈ Set.Icc 0 1}
+  have compact : IsCompact box := isCompact_pi_infinite fun _ =>
+    isCompact_pi_infinite fun _ => isCompact_Icc
+  let L := 𝓝[Set.Icc (0 : ℝ) 1] q
+  let f := markovFixationFrom A B r
+  have valid : ∀ᶠ p in L, p ∈ Set.Icc (0 : ℝ) 1 := self_mem_nhdsWithin
+  apply compact.tendsto_nhds_of_unique_mapClusterPt
+  · filter_upwards [valid] with p hp b S
+    have h := markov_fixation_system A B hr hp
+    exact ⟨h.1.1.1 b S, h.2 b S⟩
+  intro g _ hg
+  let l := comap f (𝓝 g) ⊓ L
+  haveI : l.NeBot := neBot_inf_comap_iff_map'.2 hg
+  have hv : ∀ᶠ p in l, p ∈ Set.Icc (0 : ℝ) 1 := valid.filter_mono inf_le_right
+  have hg' : Tendsto f l (𝓝 g) := tendsto_comap.mono_left inf_le_left
+  have ev (b S) := (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hg' b)) S
+  have param : Tendsto (fun p : ℝ => p) l (𝓝 q) :=
+    tendsto_id.mono_left (inf_le_right.trans nhdsWithin_le_nhds)
+  apply unique
+  · intro b
+    constructor
+    · apply tendsto_nhds_unique (ev b ∅)
+      apply tendsto_const_nhds.congr'
+      filter_upwards [hv] with p hp
+      exact ((markov_fixation_system A B hr hp).1.1.2.1 b).1.symm
+    · apply tendsto_nhds_unique (ev b univ)
+      apply tendsto_const_nhds.congr'
+      filter_upwards [hv] with p hp
+      exact ((markov_fixation_system A B hr hp).1.1.2.1 b).2.symm
+  · funext b S
+    apply tendsto_nhds_unique _ (ev b S)
+    have h : Tendsto (fun p => markovStep A B r p (f p) b S) l (𝓝 (markovStep A B r q g b S)) :=
+      tendsto_finsetSum _ fun T _ => (((tendsto_const_nhds.sub param).mul (ev b T)).add
+        (param.mul (ev (!b) T))).const_mul _
+    apply h.congr'
+    filter_upwards [hv] with p hp
+    exact congrFun (congrFun (markov_fixation_system A B hr hp).1.1.2.2 b) S
+
+/-- With two symmetric nonnegative networks of positive strengths and connected aggregate on
+one nonempty finite population, and positive fitness, the stochastic fixation vector starting
+on `A` converges as the switch probability tends to one within `[0,1]` to deterministic
+alternation starting on `A` with a single update per phase. The matrix specifying the limit
+is the ordered product of the two one-step matrices.
+
+Sources: derived here from the stochastic equations of Bhaumik and Masuda, *J. Math. Biol.*
+87 (2023), 64, Eqs. (18)–(22), and uniqueness for Eq. (7) at τ = 1. -/
+theorem fast_switching_limit [Nonempty V] (A B : Network V) {r : ℝ} (hr : 0 < r)
+    (hc : JointlyConnected A B) :
+    Tendsto (fun p => markovFixationFrom A B r p false) (𝓝[Set.Icc 0 1] 1)
+      (𝓝 (fixationProbFrom (period A B r 1))) := by
+  let u := markovFixationFrom A B r 1
+  have hl := tendsto_unique_solution (q := 1) A B hr u (by
+    intro g hb hg
+    have rows (b : Bool) (S : Finset V) := congrFun (congrFun hg b) S
+    have pair := (fastest_switching_iff A B hr hc (g false) (g true)).mpr
+      ⟨(hb false).1, (hb false).2, funext fun S => by
+        simpa [markovStep, mulVec, dotProduct] using rows false S, funext fun S => by
+        simpa [markovStep, mulVec, dotProduct] using rows true S⟩
+    have hfalse : g false = u false := pair.1.trans (sure_switch_eq_period_one A B hr hc).symm
+    have htrue (S : Finset V) := congrFun (congrFun
+      (markov_fixation_system A B hr (p := 1) ⟨zero_le_one, le_rfl⟩).1.1.2.2 true) S
+    funext b
+    cases b
+    · exact hfalse
+    · rw [pair.2, hfalse]
+      funext S
+      simpa [u, markovStep, mulVec, dotProduct] using htrue S)
+  simpa only [u, sure_switch_eq_period_one A B hr hc] using tendsto_pi_nhds.mp hl false
 
 end SwitchingTemporalFixation
