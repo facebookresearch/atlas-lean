@@ -1,6 +1,6 @@
 # Dimension of graphs
 
-- [Unit-distance embedding](has-unit-embedding.md)
-- [Dimension of a graph](graph-dimension.md)
-- [Erdős Problem 1007 (fewest edges in dimension four)](min-edges-dimension-four-eq-nine.md)
-- [A graph of dimension four has at least nine edges, and nine suffice](min-edges-dimension-four-eq-nine-holds.md)
+- [Unit-distance embedding of a graph](has-unit-embedding.md)
+- [Euclidean unit-distance dimension](graph-dimension.md)
+- [Minimum edge count in unit-distance dimension four](min-edges-dimension-four-eq-nine.md)
+- [Nine is the least edge count in unit-distance dimension four](min-edges-dimension-four-eq-nine-holds.md)
