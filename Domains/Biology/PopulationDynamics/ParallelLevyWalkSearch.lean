@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.IndependentSearch
 public import MathlibExt.Probability.LazyPowerLaw
+public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -71,15 +72,11 @@ trace `[0]`. At positive distance select a quarter, an endpoint in that quarter,
 jointly uniformly, then return the corresponding direct trace of length `d`.
 
 Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6, Def. 3.4. -/
-noncomputable def phaseOfLength (d : ℕ) : PMF (List Site) := by
-  let fair (A : Type) [Fintype A] [Nonempty A] : PMF A :=
-    PMF.ofFintype (fun _ => (Fintype.card A : ℝ≥0∞)⁻¹) (by
-      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      exact ENNReal.mul_inv_cancel (by exact_mod_cast Fintype.card_ne_zero) (by simp))
-  exact match d with
-    | 0 => PMF.pure [0]
-    | n + 1 => (fair (Fin 4 × Fin (n + 1) × (Fin (n + 1) → Bool))).map
-        fun c => directTrace n c.1 c.2.1 c.2.2
+noncomputable def phaseOfLength (d : ℕ) : PMF (List Site) :=
+  match d with
+  | 0 => PMF.pure [0]
+  | n + 1 => (PMF.uniformFintype (Fin 4 × Fin (n + 1) × (Fin (n + 1) → Bool))).map
+      fun c => directTrace n c.1 c.2.1 c.2.2
 
 /-- **Law of one relative phase.** For `a > 1`, draw the distance from the lazy power law and
 then sample its conditional direct trace. For `a ≤ 1` always take one holding step.
@@ -146,11 +143,6 @@ theorem parallelMiss_le_of_hitBy_ge (a : ℝ) (z : ℤ × ℤ) (t k : ℕ) {p : 
   refine (independent_miss_le_exp _ (measurableSet_singleton true) k).trans ?_
   exact Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left hp (Nat.cast_nonneg _)))
 
-private theorem measurable_countable_sum {I : Type*} [Countable I] (g : I → ℝ → ℝ≥0∞)
-    (hg : ∀ i, Measurable (g i)) : Measurable fun a => ∑' i, g i a := by
-  simp_rw [tsum_eq_iSup_sum]
-  exact Measurable.iSup fun s : Finset I => s.measurable_fun_sum fun i _ => hg i
-
 private theorem measurable_phase_mass (xs : List Site) : Measurable fun a => phase a xs := by
   let w (j : ℕ) (a : ℝ) := ENNReal.ofReal ((((j + 1 : ℕ) : ℝ) ^ a)⁻¹)
   have hw (j : ℕ) : Measurable (w j) := by dsimp [w]; fun_prop
@@ -160,7 +152,7 @@ private theorem measurable_phase_mass (xs : List Site) : Measurable fun a => pha
   have hm (d : ℕ) : Measurable fun a => mass a d := by
     cases d with
     | zero => exact measurable_const
-    | succ j => exact measurable_const.mul ((hw j).div (measurable_countable_sum w hw))
+    | succ j => exact measurable_const.mul ((hw j).div (Measurable.tsum hw))
   have eq : (fun a => phase a xs) = fun a => if 1 < a then
       ∑' d, mass a d * phaseOfLength d xs else PMF.pure [0] xs := by
     funext a
@@ -172,14 +164,14 @@ private theorem measurable_phase_mass (xs : List Site) : Measurable fun a => pha
     · simp [phase, ha]
   rw [eq]
   exact Measurable.ite measurableSet_Ioi
-    (measurable_countable_sum _ fun d => (hm d).mul measurable_const) measurable_const
+    (Measurable.tsum fun d => (hm d).mul measurable_const) measurable_const
 
 private theorem measurable_mapped_mass {X Y : Type*} [Countable X]
     (p : ℝ → PMF X) (h : ∀ x, Measurable fun a => p a x) (g : X → Y) (y : Y) :
     Measurable fun a => (p a |>.map g) y := by
   classical
   simp only [PMF.map_apply]
-  apply measurable_countable_sum
+  apply Measurable.tsum
   intro x
   by_cases hx : y = g x <;> simp [hx, h]
 
@@ -190,7 +182,7 @@ private theorem measurable_history_mass (n : ℕ) :
   | succ n ih =>
     intro xs
     simp only [history, PMF.bind_apply]
-    exact measurable_countable_sum _ fun p => (measurable_phase_mass p).mul
+    exact Measurable.tsum fun p => (measurable_phase_mass p).mul
       (measurable_mapped_mass (fun a => history a n) ih _ xs)
 
 /-- For each lattice target `z` and natural deadline `t`, the one-walk hit probability is a
