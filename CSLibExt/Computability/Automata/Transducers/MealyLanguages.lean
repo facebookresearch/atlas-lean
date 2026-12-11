@@ -29,10 +29,11 @@ variable {Q A B : Type*}
 The output language of a finite-state Mealy machine is regular: it consists of all
 words produced from the start state on some input word. The alphabets may differ.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 5(a),
-p. 18; machine and word semantics on pp. 17–18 (PDF pp. 76–77),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for finite alphabets; the arbitrary-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 5(a), pp. 17–18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the output range with finite alphabets. Here the proof needs only finitely many
+states. -/
 theorem isRegular_range_transduce [Finite Q] (M : MealyMachine Q A B) :
     Language.IsRegular (Set.range M.transduce) := by
   classical
@@ -69,10 +70,11 @@ theorem isRegular_range_transduce [Finite Q] (M : MealyMachine Q A B) :
 For a finite-state Mealy machine with the same input and output alphabet, the words
 that the machine maps to themselves form a regular language.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 5(b),
-p. 18; machine and word semantics on pp. 17–18 (PDF pp. 76–77),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for finite alphabets; the arbitrary-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 5(b), pp. 17–18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the fixed-word language with finite alphabets. Here the proof needs only finitely
+many states. -/
 theorem isRegular_fixedWords [Finite Q] (M : MealyMachine Q A A) :
     Language.IsRegular {w | M.transduce w = w} := by
   classical
@@ -100,10 +102,11 @@ For a finite-state Mealy machine with the same input and output alphabet, the wo
 mapped to themselves by two successive applications of its word function form a regular
 language. Each application starts in the designated start state.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 5(c),
-p. 18; machine and word semantics on pp. 17–18 (PDF pp. 76–77),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for finite alphabets; the arbitrary-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 5(c), pp. 17–18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the words fixed after two passes from the designated start with finite alphabets.
+Here the proof needs only finitely many states. -/
 theorem isRegular_fixedWords_secondIterate [Finite Q] (M : MealyMachine Q A A) :
     Language.IsRegular {w | M.transduce (M.transduce w) = w} := by
   let C : MealyMachine (Q × Q) A A :=
