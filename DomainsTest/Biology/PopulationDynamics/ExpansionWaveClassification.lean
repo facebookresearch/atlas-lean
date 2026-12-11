@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Domains.Biology.CancerGenomics.StemCellSlowManifold
 import Domains.Biology.PopulationDynamics.ExpansionWaveClassification
 import Mathlib.Tactic.NormNum
 
@@ -29,6 +30,24 @@ example : classify 1 (-1) 1 = some .fullyPushed := by norm_num [classify]
 example : classify 1 0 1 = none := by norm_num [classify]
 
 example : classify 1 1 1 = none := by norm_num [classify, fisherSpeed]
+
+-- A positive linear decay exponent supplies the Fisher bound for the ratio classifier.
+open Domains.Biology.CancerGenomics.StemCellSlowManifold in
+example {D r v k : ℝ} (hD : 0 < D) (hr : 0 < r) (hk : 0 < k)
+    (hchar : D * k ^ 2 - v * k + r = 0) :
+    classify D r v = some .pulled ↔ v = fisherSpeed D r :=
+  (classify_iff hD hr ((isLeast_linearSpreadingSpeed hD hr).2 ⟨k, hk, hchar⟩)).1
+
+-- For D = 1, g = 2 and θ = 0 the cubic speed is 1. There is no positive Fisher speed,
+-- but the profile still distinguishes this fully pushed front without a Fisher ratio.
+example : Real.sqrt (2 * 1 / 2) * (1 - 2 * (0 : ℝ)) = 1 ∧
+    classify 1 0 1 = none ∧ classifyCubic 1 2 0 = some .fullyPushed := by
+  norm_num [classify, classifyCubic]
+
+example : classifyCubic 1 2 (-(1 / 2)) = some .pulled ∧
+    classifyCubic 1 2 (-(3 / 8)) = some .semipushed ∧
+    classifyCubic 1 2 (-(1 / 4)) = some .fullyPushed ∧ classifyCubic 1 2 (1 / 2) = none := by
+  norm_num [classifyCubic]
 
 -- The trigonometric quotients cannot simply be read with Lean's division by zero.
 -- At zero Allee threshold the two defining beta-integral ratios are both positive.
