@@ -32,10 +32,17 @@ import Mathlib.Analysis.PSeries
 /-!
 # Main irrationality statement of Erdős Problem 1051
 
-This module defines `GrowthCondition`, `ErdosSeries`, and `mainIrrationality`, and proves
-`mainIrrationality_holds`. The proof uses polynomial bounds for the reciprocal-pair tails
-and record indices for normalized logarithms. A finite-prefix argument handles integer
-sequences whose initial terms are nonpositive.
+This module defines `MathlibExt.NumberTheory.ErdosProblem1051Wanted.GrowthCondition`,
+`MathlibExt.NumberTheory.ErdosProblem1051Wanted.ErdosSeries`, and
+`MathlibExt.NumberTheory.ErdosProblem1051Wanted.mainIrrationality`. The proof uses polynomial
+bounds for the reciprocal-pair tails and record indices for normalized logarithms. A
+finite-prefix argument handles integer sequences whose initial terms are nonpositive.
+
+## Main results
+
+- `MathlibExt.NumberTheory.ErdosProblem1051Wanted.mainIrrationality_holds`: every strictly
+  increasing integer sequence satisfying the eventual normalized-root lower bound has an
+  irrational reciprocal-pair sum, including sequences with nonpositive initial terms.
 
 Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovač, S. Zhang, Irrationality of rapidly converging
 series: a problem of Erdős and Graham, arXiv:2601.21442 (2026), https://arxiv.org/abs/2601.21442,

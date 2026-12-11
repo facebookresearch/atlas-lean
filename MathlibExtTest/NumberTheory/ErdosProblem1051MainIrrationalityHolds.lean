@@ -13,8 +13,16 @@ import MathlibExt.NumberTheory.ErdosProblem1051MainIrrationalityHolds
 /-!
 # Tests for the main irrationality statement of Erdős Problem 1051
 
-The theorem is applied to the sequences `2 ^ (2 ^ n)` and `2 ^ (3 ^ n)`, and to a sequence
-with a negative or zero initial term followed by `2 ^ (2 ^ n)`.
+`MathlibExt.NumberTheory.ErdosProblem1051Wanted.mainIrrationality_holds` is applied to the
+sequences `2 ^ (2 ^ n)` and `2 ^ (3 ^ n)`, and to a sequence with a negative or zero initial
+term followed by `2 ^ (2 ^ n)`.
+
+Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovač, S. Zhang, Irrationality of rapidly converging
+series: a problem of Erdős and Graham, arXiv:2601.21442 (2026), https://arxiv.org/abs/2601.21442,
+published as Bull. London Math. Soc. 58 (2026), e70457, doi:10.1112/blms.70457; T. Feng et al.,
+Semi-Autonomous Mathematics Discovery with Gemini: a case study on the Erdős problems,
+arXiv:2601.22401 (2026), https://arxiv.org/abs/2601.22401; Erdős Problems #1051,
+https://www.erdosproblems.com/1051.
 -/
 
 public section
