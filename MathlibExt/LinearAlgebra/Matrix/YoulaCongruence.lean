@@ -361,11 +361,17 @@ that $A=U D U^T$. Up to labeling the coordinates, $D$ is the direct sum of the z
 blocks with first row $(0,s_j)$ and second row $(-s_j,0)$. Every positive singular value occurs
 twice per block with that weight, and the multiplicity of zero is $k$.
 
-Source: M. Wimmer, *Algorithm 923: Efficient numerical computation of the Pfaffian for dense and
-banded skew-symmetric matrices*, ACM Trans. Math. Software 38 (2012), article 30, pp. 1–17
-(https://doi.org/10.1145/2331130.2331138), read in arXiv:1102.3440v2, §I.B, p. 3, equations
-(11)–(12) (https://arxiv.org/pdf/1102.3440v2#page=3), for the block form. The explicit count
-for every real $t$ and the empty-dimensional case are derived here. -/
+Source: J. Schliemann, J. I. Cirac, M. Kuś, M. Lewenstein and D. Loss, *Quantum correlations in
+two-fermion systems*, Physical Review A 64 (2001), 022303
+(https://doi.org/10.1103/PhysRevA.64.022303), read in arXiv:quant-ph/0012094v2, Lemma 1, (2), p. 3
+(https://arxiv.org/pdf/quant-ph/0012094v2#page=3). For a nonzero complex antisymmetric matrix
+the lemma gives unitary congruence to two-by-two skew blocks and a zero block. The authors
+introduce it as a generalization of Theorem 4.3.15 in M. L. Mehta's *Elements of Matrix Theory*,
+which was not read. Positive real block weights, the singular-value count including zero, and
+the zero matrix in all sizes, including the empty size, are proved here.
+See also M. Wimmer, *Algorithm 923: Efficient numerical computation of the Pfaffian for dense
+and banded skew-symmetric matrices*, ACM Transactions on Mathematical Software 38 (2012),
+article 30. -/
 theorem exists_youla_unitary_congruence {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (hA : Aᵀ = -A) :
     ∃ (r k : ℕ) (s : Fin r → ℝ) (e : ((Fin 2 × Fin r) ⊕ Fin k) ≃ Fin n)
       (U : unitaryGroup (Fin n) ℂ), (∀ j, 0 < s j) ∧
