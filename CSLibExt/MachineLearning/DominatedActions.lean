@@ -18,13 +18,14 @@ import Mathlib.Tactic
 /-!
 # Multiplicative updates and dominated actions
 
-An action `j` is `ε`-dominated in a round when its loss exceeds by at least `ε` the loss of some
-other action, or the average loss under some mixed strategy. Hedge and the multiplicative weights
-(polynomial weights) algorithm put bounded total weight on an action that is `ε`-dominated in every
-round, whatever the horizon: at most `1 / (1 - e^{-η ε})` for Hedge with rate `η`, and at most
-`1 / (η ε)` for polynomial weights. Low external regret alone gives no such guarantee: a
-deterministic play of nonpositive external regret can play an action dominated in every round
-half of the time.
+Hedge with rate `η > 0` puts total weight at most `1 / (1 - e^{-η ε})` on an action `j` whose loss
+in every round exceeds by at least `ε > 0` the average loss under one fixed mixed strategy `y`.
+The multiplicative weights (polynomial weights) algorithm with rate `η > 0` puts total weight at
+most `1 / (η ε)` on `j` when one fixed action `k` with nonnegative losses has, in every round, a
+loss at least `ε > 0` below that of `j`, and every factor `1 - η ℓ_s(i)` is positive. Both bounds
+hold whatever the horizon. Low external regret alone gives no such guarantee: a deterministic play
+of nonpositive external regret can play, half of the time, an action that another fixed action
+beats by `ε` in every round.
 
 ## Main results
 
@@ -32,26 +33,27 @@ half of the time.
 
 The bounds for each algorithm, `Hedge.sum_play_le_of_dominated` and
 `PolynomialWeights.sum_polynomialWeights_le_of_dominated`, the low-regret play
-`exists_lowRegret_play_dominated` and the lemmas behind them are helpers, with `--` comments.
+`exists_lowRegret_play_dominated` and the lemmas behind them are private, with comments.
 
 ## Implementation notes
 
-* Hedge is main's `Cslib.MachineLearning.Hedge`, with losses given as a list of rounds and run
-  from unit weights; its play in round `t` is the weights after the first `t` rounds divided by
-  their total. Polynomial weights is main's `Cslib.MachineLearning.PolynomialWeights`, with losses
-  given as a function of the round.
+* Hedge is `Cslib.MachineLearning.Hedge`, with losses given as a list of rounds and run from unit
+  weights; its play in round `t` is the weights after the first `t` rounds divided by their total.
+  Polynomial weights is `Cslib.MachineLearning.PolynomialWeights`, with losses given as a function
+  of the round.
 * The Hedge bound compares the weight of `j` with `exp` of the `y`-average of the logarithms of
   the weights, which is at most the total weight (convexity of `exp`). The polynomial-weights
   bound compares the weight of `j` with that of the dominating action `k`, round by round.
-* External regret is main's `MathlibExt.GameTheory.Regret.externalRegret`, with each round's play
-  the point mass at the action played.
+* External regret is `MathlibExt.GameTheory.Regret.externalRegret`, with each round's play the
+  point mass at the action played.
 
 ## References
 
 * A. Blum and Y. Mansour, "Learning, regret minimization, and equilibria", in N. Nisan,
   T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
-  University Press, 2007, Chapter 4: dominated strategies (p. 19) and Exercise 4.8 (p. 28); read in
-  Blum's copy, https://www.cs.cmu.edu/~avrim/ML07/avrim/Papers/regret-chapter.pdf.
+  University Press (2007), Chapter 4 (published version, not read); read as posted by A. Blum,
+  with its numbering, https://www.cs.cmu.edu/~avrim/ML07/avrim/Papers/regret-chapter.pdf:
+  dominated strategies (p. 19) and Exercise 4.8 (p. 28).
 -/
 
 @[expose] public section
@@ -72,7 +74,7 @@ variable {n : ℕ}
 
 -- If in every round of `l` the loss of `j` exceeds the `y`-average loss by `ε`, then
 -- `∑ i, y i L_i + ε |l| ≤ L_j` for the experts' total losses `L` over `l`.
-theorem sum_mul_expertLoss_add_le {y : Fin n → ℝ} {j : Fin n} {ε : ℝ} :
+private theorem sum_mul_expertLoss_add_le {y : Fin n → ℝ} {j : Fin n} {ε : ℝ} :
     ∀ l : List (Fin n → ℝ), (∀ ℓ ∈ l, ∑ i, y i * ℓ i + ε ≤ ℓ j) →
       ∑ i, y i * expertLoss i l + ε * l.length ≤ expertLoss j l
   | [], _ => by simp [expertLoss]
@@ -87,7 +89,7 @@ theorem sum_mul_expertLoss_add_le {y : Fin n → ℝ} {j : Fin n} {ε : ℝ} :
 
 -- After the rounds of `l`, Hedge from unit weights puts on `j` at most `e^{-η ε |l|}`, when `j` is
 -- `ε`-dominated by the mixed strategy `y` in every round of `l`.
-theorem play_le_of_dominated {η ε : ℝ} (hη : 0 < η) {y : Fin n → ℝ} {j : Fin n}
+private theorem play_le_of_dominated {η ε : ℝ} (hη : 0 < η) {y : Fin n → ℝ} {j : Fin n}
     (hy0 : ∀ i, 0 ≤ y i) (hy1 : ∑ i, y i = 1) (l : List (Fin n → ℝ))
     (hl : ∀ ℓ ∈ l, ∑ i, y i * ℓ i + ε ≤ ℓ j) :
     weights η l (fun _ => 1) j / total (weights η l (fun _ => 1)) ≤
@@ -126,7 +128,7 @@ theorem play_le_of_dominated {η ε : ℝ} (hη : 0 < η) {y : Fin n → ℝ} {j
 
 -- Over the rounds of `ls`, Hedge from unit weights puts total weight at most `1 / (1 - e^{-η ε})`
 -- on `j`, when `j` is `ε`-dominated by the mixed strategy `y` in every round.
-theorem sum_play_le_of_dominated {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) {y : Fin n → ℝ}
+private theorem sum_play_le_of_dominated {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) {y : Fin n → ℝ}
     {j : Fin n} (hy0 : ∀ i, 0 ≤ y i) (hy1 : ∑ i, y i = 1) (ls : List (Fin n → ℝ))
     (hls : ∀ ℓ ∈ ls, ∑ i, y i * ℓ i + ε ≤ ℓ j) :
     ∑ t ∈ range ls.length, weights η (ls.take t) (fun _ => 1) j /
@@ -151,7 +153,7 @@ variable {K : Type*} [Fintype K]
 omit [Fintype K] in
 -- While the factors are positive and `k` dominates `j` by `ε` with `ℓ s k ≥ 0`, the weight of `j`
 -- after `t` rounds is at most `(1 - η ε) ^ t` times that of `k`.
-theorem weight_le_of_dominated {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) {ℓ : ℕ → K → ℝ} {j k : K}
+private theorem weight_le_of_dominated {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) {ℓ : ℕ → K → ℝ} {j k : K}
     {T : ℕ} (hpos : ∀ s < T, ∀ i, 0 < 1 - η * ℓ s i)
     (hk : ∀ s < T, 0 ≤ ℓ s k ∧ ℓ s k + ε ≤ ℓ s j) :
     ∀ t ≤ T, weight η ℓ t j ≤ (1 - η * ε) ^ t * weight η ℓ t k := by
@@ -181,7 +183,7 @@ theorem weight_le_of_dominated {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) {ℓ 
 
 -- Over `T` rounds, polynomial weights puts total weight at most `1 / (η ε)` on `j` while the
 -- factors are positive and some `k` with `ℓ s k ≥ 0` dominates `j` by `ε` in every round.
-theorem sum_polynomialWeights_le_of_dominated {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε)
+private theorem sum_polynomialWeights_le_of_dominated {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε)
     {ℓ : ℕ → K → ℝ} {j k : K} {T : ℕ} (hpos : ∀ s < T, ∀ i, 0 < 1 - η * ℓ s i)
     (hk : ∀ s < T, 0 ≤ ℓ s k ∧ ℓ s k + ε ≤ ℓ s j) :
     ∑ t ∈ range T, polynomialWeights η ℓ t j ≤ 1 / (η * ε) := by
@@ -216,7 +218,7 @@ open MathlibExt.GameTheory.Regret in
 -- A deterministic play over `2m` rounds of nonpositive external regret that plays action `2`,
 -- which action `0` dominates by `ε` in every round, in `m` rounds: action `2` in the first `m`
 -- rounds, with losses `(0, 1, ε)`, and action `1` in the last `m`, with losses `(ε, 0, 2ε)`.
-theorem exists_lowRegret_play_dominated {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (m : ℕ) :
+private theorem exists_lowRegret_play_dominated {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (m : ℕ) :
     ∃ (a : Fin (2 * m) → Fin 3) (loss : Fin (2 * m) → Fin 3 → ℝ),
       (∀ t b, 0 ≤ loss t b ∧ loss t b ≤ 1) ∧ (∀ t, loss t 0 + ε ≤ loss t 2) ∧
       externalRegret (fun t => Pi.single (a t) 1) loss ≤ 0 ∧
@@ -271,23 +273,22 @@ theorem exists_lowRegret_play_dominated {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε 
     rw [h1, h2, add_zero]
 
 open MathlibExt.GameTheory.Regret in
-/-- **Multiplicative updates put bounded total weight on dominated actions, unlike general
-low-regret play.** Let $X$ be a finite set of actions, let $\eta > 0$ and $\varepsilon > 0$, and
-let $\ell_0, \ell_1, \dots \in \mathbb{R}^X$ be the loss vectors of the rounds. An algorithm plays a
-distribution $p_t$ on $X$ in round $t$, computed from the losses of the rounds before $t$, and the
-first $T$ rounds are the rounds $t < T$.
+/-- **Multiplicative updates bound the weight on dominated actions; low regret alone does not.**
+Let $X$ be a finite set of actions, let $\eta > 0$, and let $\ell_0, \ell_1, \dots \in \mathbb{R}^X$
+be the loss vectors of the rounds. An algorithm plays a distribution $p_t$ on $X$ in round $t$,
+computed from the losses of the rounds before $t$, and the first $T$ rounds are the rounds $t < T$.
 
 1. Hedge with rate $\eta$ starts every action at weight $1$, multiplies the weight of action $i$
-   by $e^{-\eta \ell_t(i)}$ after round $t$, and plays the weights divided by their total. If an
-   action $j$ is $\varepsilon$-dominated by a mixed strategy $y$, a probability distribution on
-   $X$, in each of the first $T$ rounds, that is
+   by $e^{-\eta \ell_t(i)}$ after round $t$, and plays the weights divided by their total. If
+   $\varepsilon > 0$ and an action $j$ is $\varepsilon$-dominated by a mixed strategy $y$, a
+   probability distribution on $X$, in each of the first $T$ rounds, that is
    $\sum_i y(i) \ell_s(i) + \varepsilon \le \ell_s(j)$ for every $s < T$, then Hedge satisfies
    $\sum_{t < T} p_t(j) \le 1/(1 - e^{-\eta\varepsilon})$.
 2. The multiplicative weights (polynomial weights) algorithm with rate $\eta$ starts every action
    at weight $1$, multiplies the weight of action $i$ by $1 - \eta \ell_t(i)$ after round $t$, and
-   plays the weights divided by their total. If all the factors $1 - \eta \ell_s(i)$ with $s < T$
-   are positive, and some action $k$ has $0 \le \ell_s(k)$ and
-   $\ell_s(k) + \varepsilon \le \ell_s(j)$ for every $s < T$, then the algorithm satisfies
+   plays the weights divided by their total. If $\varepsilon > 0$, all the factors
+   $1 - \eta \ell_s(i)$ with $s < T$ are positive, and actions $j$ and $k$ have $0 \le \ell_s(k)$
+   and $\ell_s(k) + \varepsilon \le \ell_s(j)$ for every $s < T$, then the algorithm satisfies
    $\sum_{t < T} p_t(j) \le 1/(\eta\varepsilon)$.
 3. For every $\varepsilon \in [0, 1/2]$ and every natural number $m$, there are actions
    $a_0, \dots, a_{2m-1}$ among the three actions $0$, $1$ and $2$, played deterministically, and
@@ -298,10 +299,13 @@ first $T$ rounds are the rounds $t < T$.
 
 Source: derived here, for Exercise 4.8 of A. Blum and Y. Mansour, "Learning, regret minimization,
 and equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic
-Game Theory*, Cambridge University Press, 2007, Chapter 4 (read in Blum's copy), p. 28, with the
-dominated actions of p. 19, which is stated there, for losses in $[0, 1]$, as giving
-$\varepsilon$-dominated actions small weight under the algorithms RWM and PW, and high weight in
-some cases of small external regret. -/
+Game Theory*, Cambridge University Press (2007), Chapter 4 (published version, not read), p. 28,
+with the dominated actions of p. 19 (read as posted by A. Blum, with its numbering), which is
+stated there, for losses in $[0, 1]$, as giving $\varepsilon$-dominated actions small weight under
+the algorithms RWM and PW, and high weight in some cases of small external regret. There, RWM
+multiplies the weight of an action by $(1 - \eta)^{\ell}$ for a loss $\ell$, which is Hedge with
+rate $-\ln(1 - \eta)$, and an action is $\varepsilon$-dominated when the inequality holds against
+every action of the other players, while here it is assumed for the losses of each round. -/
 theorem multiplicativeUpdates_dominatedWeight :
     (∀ {n : ℕ} {η ε : ℝ}, 0 < η → 0 < ε →
       ∀ (y : Fin n → ℝ) (j : Fin n) (ls : List (Fin n → ℝ)),
