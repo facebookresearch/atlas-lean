@@ -177,7 +177,7 @@ private lemma chord_eq {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X
     chord S T = dist (WithLp.toLp 2 S.val : EuclideanSpace ℝ (Finset X))
       (WithLp.toLp 2 T.val) / Real.sqrt 2 := by
   rw [chord, Real.sqrt_div (Finset.sum_nonneg fun _ _ => sq_nonneg _) _, EuclideanSpace.dist_eq]
-  simp only [WithLp.ofLp_toLp, Real.dist_eq, sq_abs]
+  simp only [Real.dist_eq, sq_abs]
 
 private lemma polygon_bound {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
     (p : Fin (k+1) → SplitTree X) : chord (p 0) (p (Fin.last k)) ≤
@@ -186,7 +186,7 @@ private lemma polygon_bound {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
   | zero => simp [chord]
   | succ k ih =>
     rw [Fin.sum_univ_castSucc]
-    apply le_trans _ (add_le_add_right (ih (fun i => p i.castSucc)) _)
+    refine le_trans ?_ (add_le_add (ih (fun i => p i.castSucc)) (le_refl _))
     simp only [chord_eq, ← add_div]
     exact div_le_div_of_nonneg_right (dist_triangle _ _ _) (Real.sqrt_nonneg _)
 
@@ -194,7 +194,7 @@ private lemma polygon_bound {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
 both orientations of each edge counted only once.
 Hypotheses: two weighted split trees on the same finite decidable taxa, with every positive split
 of the first compatible with every positive split of the second.
-Sources: Billera, Holmes and Vogtmann (2001), §4; Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+Sources: Billera, Holmes and Vogtmann (2001), §4; Dinh and Ho (2021), §2. -/
 theorem bhv_eq_of_compatible {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X)
     (h : ∀ A B, 0 < S.val A → 0 < T.val B → Compatible A B) :
     bhv S T = Real.sqrt ((∑ A : Finset X, (S.val A - T.val A)^2) / 2) := by
@@ -208,7 +208,7 @@ theorem bhv_eq_of_compatible {X : Type} [Fintype X] [DecidableEq X] (S T : Split
   have mem : chord S T ∈ lengths := by
     refine ⟨1, ![S,T], rfl, rfl, ?_, ?_⟩
     · intro i; fin_cases i; exact h
-    · simp [Fin.sum_univ_one]
+    · simp
   exact le_antisymm (csInf_le ⟨_, lower⟩ mem) (le_csInf ⟨_, mem⟩ lower)
 
 end SplitTree
