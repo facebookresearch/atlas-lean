@@ -63,3 +63,25 @@
 - [Symmetries of selection processes](symmetries-of-selection-processes/README.md)
 - [Price equation and fundamental theorem with stochastic reproductive value](price-equation-and-fundamental-theorem-with-stochastic-reproductive-value.md)
 - [Two-locus selection with mutation in changing environments](two-locus-selection-with-mutation-in-changing-environments/README.md)
+
+## Two-locus haploid selection with uniform mutation: a potential function
+
+- [Two-locus haploid selection with uniform mutation](mutation-map.md)
+- [Potential of two-locus selection with uniform mutation](potential.md)
+
+## Symmetries of a selection process preserve transition probabilities
+
+- [Selection process](selection-process.md)
+- [Next state of a selection process](next.md)
+- [Transition probabilities of a selection process](transition.md)
+- [Transition matrix of a selection process](transition-matrix.md)
+- [Symmetry of a selection process](is-symmetry.md)
+- [The symmetry group of a selection process](symmetry-group.md)
+- [Membership in the symmetry group](mem-symmetry-group.md)
+- [Equivalent sites](equivalent.md)
+- [Equivalence of sites is an equivalence relation](equivalence-equivalent.md)
+- [The classes of equivalent sites are the orbits of the symmetry group](equivalent-iff-mem-orbit.md)
+- [A transitive symmetry group makes all sites equivalent](equivalent-of-is-pretransitive.md)
+- [All-one occupation limit](all-one-occupancy-lim.md)
+- [Symmetry of the all-one occupation limit](all-one-occupancy-lim-comp-perm.md)
+- [Single mutants at equivalent sites](all-one-occupancy-lim-single-eq-of-equiv.md)
