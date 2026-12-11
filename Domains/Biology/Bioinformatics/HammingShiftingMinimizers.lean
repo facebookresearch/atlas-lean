@@ -151,11 +151,12 @@ def hammingShiftingGraph [DecidableEq α] (R : Multiset (Fin L → α)) (d : ℕ
   labels_comm x y := by
     by_cases h : x = y
     · subst y; rfl
-    · rw [if_neg h, if_neg h.symm, union_comm]
+    · have h' : y ≠ x := fun he => h he.symm
+      simp only [h, h', ite_false, union_comm]
   adj_iff_labels x y := by
     by_cases h : x = y
     · subst y; simp
-    · simp only [h, ne_eq, not_false_eq_true, true_and, if_false, union_nonempty, qualifyingLabels,
+    · simp only [h, ne_eq, not_false_eq_true, true_and, ite_false, union_nonempty, qualifyingLabels,
         image_nonempty, filter_nonempty_iff, mem_univ]
       grind
 
@@ -410,7 +411,8 @@ theorem uniform_occurrence_marginals [DecidableEq α] [LinearOrder U] [Measurabl
   have key_count (r : Fin L → α) (hr : Function.Injective (qGram r k)) :
       (readKeys code r).card = L + 1 - k := by
     unfold readKeys
-    rw [card_image_of_injective _ (code.injective.comp hr), card_univ, Fintype.card_fin]
+    have hinj : Function.Injective (fun i => code (qGram r k i)) := code.injective.comp hr
+    rw [card_image_of_injective _ hinj, card_univ, Fintype.card_fin]
   rw [uniform_key_mem _ ux, uniform_key_mem _ uy, inter_comm (readKeys code y), hc,
     key_count x hx, key_count y hy]
   exact ⟨rfl, rfl⟩
