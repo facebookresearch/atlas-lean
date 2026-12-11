@@ -15,7 +15,7 @@ $$
 - [Fourier transform of a complex Borel measure](fourier-transform-of-a-complex-borel-measure.md)
 - [Euclidean three-space](../../potential-theory/harmonic-extension-to-a-half-space/r3.md)
 - [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md): $S_R$ is the dilation by $R$ of this sphere.
-- [Surface Measure](../../not-yet-classified/sphere-restriction-exponent/surface-measure.md): ordinary surface area, not probability measure.
+- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): with $\Omega$ the open ball of radius $R$, this is ordinary surface area on $S_R$, not a probability measure.
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ $$
 
 ## Expansion
 
-Attach the surface-area change of variables from $S_R$ to polar angles with the frequency as polar axis, used in Driver’s Example 32.19, p. 693.
+Attach the $R^2$ scaling of surface area under dilation and its polar-angle formula after rotating the frequency to the polar axis, as used in Driver’s Example 32.19, p. 693.
 
 ## Sources
 
