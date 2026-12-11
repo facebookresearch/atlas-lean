@@ -32,6 +32,12 @@ In the upper half-plane of curvature $-1$, horizontal motion $z\mapsto z+1$ has 
 
 Completeness alone does not give the limiting ray. On the real Hilbert space $\ell^2(\mathbb Z)$, let $Ue_j=e_{j+1}$ and $T x=Ux+e_0$. The orbit of zero satisfies $\|T^n0\|=\sqrt n$, so it is unbounded and $T$ has no fixed point. Its first $n$ points average to a point moved by $\|T^n0\|/n=1/\sqrt n$ (the difference telescopes by affinity). The infimum is zero. A ray's direction would have to be a unit vector fixed by $U$ to define a fixed ideal point; a shift-invariant sequence is constant and no nonzero constant is square-summable.
 
+## Isometries of a compact quotient in negative curvature
+
+Let $X$ be a complete, simply connected, connected Riemannian manifold with strictly negative sectional curvature. Suppose a group $\Gamma$ acts freely by isometries, only finitely many group elements move any given compact set to meet itself, and $\Gamma C=X$ for some compact $C\subset X$. For $g\in\Gamma$ put $L_g=\inf_x d(x,gx)$.
+
+Paulin’s E.72 gives a nonempty, convex, $g$-invariant set of minimisers for each $g$. For $g\ne1$, $L_g>0$, and there is a unique geometric axis: it has an arclength parametrisation $c$ satisfying $gc(t)=c(t+L_g)$, unique up to shifting the parameter. Every nontrivial abelian subgroup of $\Gamma$ is infinite cyclic.
+
 ## Expansion
 
 - Displacement is 2-Lipschitz and convex on every affinely parametrised geodesic segment; its lowest level $M$ is closed and convex, possibly empty.
@@ -49,8 +55,16 @@ Completeness alone does not give the limiting ray. On the real Hilbert space $\e
 
 - [Local geodesics with specified speed](../geodesics-in-metric-spaces/is-geodesic-on-with-speed.md): the local condition at a join; global minimisation here uses CAT(0) comparison.
 
+## Related topics
+
+- [Centraliser of a subset of a group](../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
+- [Flat triangle equality](when-a-comparison-triangle-is-flat.md)
+- [Shortest geodesics in a free homotopy class](../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/shortest-geodesics-in-a-free-homotopy-class.md)
+- [Centralisers in word-hyperbolic groups](../../geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md)
+
 ## Sources
 
+- Frédéric Paulin, [*Groupes et géométries*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_georiem.pdf#page=363), Paris-Saclay / Institut Polytechnique de Paris, 2026–27, E.72(1)–(4), pp. 363–364, and [solution, pp. 375–376](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_georiem.pdf#page=375) (attainment, axis and abelian subgroups in the compact-quotient setting).
 - F. Paulin, [*Groupes et géométries*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_georiem.pdf), 2026–27, pp. 332–334 (distance convexity, Proposition 3.62 and Corollary 3.63), pp. 336–337 (translation length and Proposition 3.69 on axes), §3.7.1 and Exercise E.58, p. 346.
 - B. Duchesne, [*Groups and Amenability*, “Amenability and non-positive curvature”](https://www.imo.universite-paris-saclay.fr/~bruno.duchesne/enseignement/groups_and_amenability/amenability-and-non-positive-curvature.html), Proposition 4.4, Lemma 4.7, Lemma and Proposition 4.9: convex distance, the midpoint construction and the invariant end of nested sublevels.
 - K. Fujiwara, T. Shioya and S. Yamagata, [*Parabolic isometries of CAT(0) spaces and CAT(0) dimensions*](https://arxiv.org/pdf/math/0308274), §§3.1–3.2, printed pp. 868–870 (PDF pp. 8–10), especially Proposition 3.1 and the product example following it.
