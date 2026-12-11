@@ -25,7 +25,7 @@ By the circular law for i.i.d. Gaussian random matrices and a separate bound on 
 
 
 - [Sompolinsky–Crisanti–Sommers random recurrent rate network](sompolinsky-crisanti-sommers-random-rate-network.md)
-- [Circular law for non-Hermitian i.i.d. random matrices](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/circular-law-theorem.md)
+- [Circular law for non-Hermitian i.i.d. random matrices](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/circular-law/circular-law-for-iid-matrices.md)
 
 ## Expansion
 

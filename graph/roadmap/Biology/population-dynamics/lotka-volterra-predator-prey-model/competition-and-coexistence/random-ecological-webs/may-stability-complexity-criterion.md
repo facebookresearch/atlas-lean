@@ -23,7 +23,7 @@ Thus increasing species richness $S$, connectance $C$, or interaction variance $
 
 
 - [May's random ecological community matrix ensemble](may-random-community-matrix-model.md)
-- [Circular law for non-Hermitian i.i.d. random matrices](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/circular-law-theorem.md). It gives almost-sure convergence for the nested blocks of one infinite array. For any other coupling of the sizes, the limits hold in probability, since the law at each size is the same.
+- [Circular law for non-Hermitian i.i.d. random matrices](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/circular-law/circular-law-for-iid-matrices.md). It gives almost-sure convergence for the nested blocks of one infinite array. For any other coupling of the sizes, the limits hold in probability, since the law at each size is the same.
 - [Almost-sure replacement by log-determinant comparison](log-determinant-replacement.md), for the passage to a zero diagonal
 - [Uniform diagonal shift and the Hurwitz condition](may-hurwitz-spectral-shift.md)
 
