@@ -251,7 +251,7 @@ theorem isQuasifibration_of_compact_stages {ι : Type*} (U : ι → Set B)
 /-- **Quasifibrations over bases that contract to each point while fixing it.**
 Let $p:E\to B$, and suppose that for every $b\in B$ the identity of $B$ contracts to
 $b$ while fixing $b$. Then $p$ is a quasifibration if and only if $(E,p^{-1}(b))$ is
-$n$-connected for every $b$ and every $n\ge0$. In particular, every component of $E$
+$n$-connected for every $b$ and every $n\ge0$. In particular, every path component of $E$
 must meet every fiber; positive relative disk classes alone do not express this condition.
 
 Source: This equivalence is derived here from the interval-base observation for mapping
@@ -287,9 +287,9 @@ theorem isQuasifibration_iff_isNConnectedPair (p : C(E, B))
             ⟨fun z hz ↦ (H.prop t).1 hz, ((H.prop t).2).trans ha.2⟩⟩⟩
         exact (liftNull f hf).trans (liftNull g hg).symm
 
-/-- **Homeomorphisms are quasifibrations.** A continuous map $p:E\to B$ that is a
-homeomorphism satisfies the component test and induces bijections on relative disk
-classes from each fiber to the corresponding based disk classes of $B$.
+/-- **Homeomorphisms are quasifibrations.** A homeomorphism $p:E\to B$ is a quasifibration.
+For every $x\in E$ and $n\ge1$, projecting disks induces a bijection from the relative classes
+of $(E,p^{-1}(p(x)),x)$ to the based classes of $(B,p(x))$.
 
 Source: Derived here from the definition in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
