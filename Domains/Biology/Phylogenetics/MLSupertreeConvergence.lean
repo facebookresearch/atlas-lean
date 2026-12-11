@@ -13,8 +13,7 @@ public import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import MathlibExt.MeasureTheory.Measure.PiWithDensity
 import MathlibExt.InformationTheory.MeasurePinsker
-import MathlibExt.Probability.HoeffdingBounded
-import Mathlib.Probability.Independence.Basic
+public import MathlibExt.Probability.Concentration.FiniteLikelihood
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -399,8 +398,9 @@ theorem restrictionLaw_kl (T U : Tripod) (L : Finset (Fin 3)) :
   nlinarith [mul_nonneg (sub_nonneg.mpr hc) (show 0 ≤ D.toReal from ENNReal.toReal_nonneg),
     show 0 ≤ D.toReal from ENNReal.toReal_nonneg]
 
-private lemma exists_quartet_pair {X : Type} [Fintype X] [DecidableEq X]
+private lemma exists_quartet_pair {X : Type} [Fintype X]
     (hn : 4 ≤ Fintype.card X) (a b : X) : ∃ q : Finset X, q.card = 4 ∧ a ∈ q ∧ b ∈ q := by
+  classical
   obtain ⟨q, hq, hc⟩ := Finset.exists_superset_card_eq (s := {a,b}) (n := 4)
     (Finset.card_le_two.trans (by decide)) hn
   exact ⟨q, hc, hq (by simp), hq (by simp)⟩
@@ -475,48 +475,47 @@ theorem sum_kl_lower_of_path_ne {X : Type} [Fintype X] [DecidableEq X]
   have hc : ENNReal.ofReal (c * (k : ℝ)^γ) ≤ (I.card : ℝ≥0∞) := by
     simpa [I, coverCount] using ENNReal.ofReal_le_ofReal (hcover k hk q hq)
   calc
-    _ ≤ d * (I.card : ℝ≥0∞) := mul_le_mul_right' hc _
+    _ ≤ d * (I.card : ℝ≥0∞) := by gcongr
     _ = ∑ _i ∈ I, d := by simp [mul_comm]
     _ ≤ ∑ i ∈ I, D (L i) := Finset.sum_le_sum (fun i hi => (min_le_left _ _).trans
       (hmin _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2⟩)))
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-      (fun _ _ _ => zero_le _)
+      (fun _ _ _ => zero_le)
 
-/-- A finite list of candidate supertrees has a simultaneous Hoeffding bound for normalized
-empirical log-likelihood contrasts. Each mean is under the true product law; loci need not be
-identically distributed.
-Hypotheses: finitely many candidates `F`, `k` independent locus outcomes with probability laws
-`μᵢ`, and real weights with measurable log contrasts in `[-B,B]`. For positive densities these
-contrasts are log likelihood ratios; the formula uses the total real logarithm.
-The tolerance `t` is nonnegative; a zero denominator in the tail bound uses real division by zero.
-Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Lemma 3.4 (finite-net concentration step);
-W. Hoeffding (1963), *Probability inequalities for sums of bounded random variables*, Theorem 2. -/
-theorem finite_likelihood_concentration {k : ℕ} {Θ : Type*} (F : Finset Θ) {Y : Fin k → Type*}
-    [∀ i, MeasurableSpace (Y i)] (μ : (i : Fin k) → Measure (Y i))
-    [∀ i, IsProbabilityMeasure (μ i)] (p₀ : (i : Fin k) → Y i → ℝ)
-    (p : Θ → (i : Fin k) → Y i → ℝ) {B t : ℝ} (ht : 0 ≤ t)
-    (hmeas : ∀ T ∈ F, ∀ i, Measurable fun y => Real.log (p₀ i y) - Real.log (p T i y))
-    (hb : ∀ T ∈ F, ∀ i y, |Real.log (p₀ i y) - Real.log (p T i y)| ≤ B) :
-    let P := Measure.pi μ
-    let Z := fun T (i : Fin k) (x : (j : Fin k) → Y j) => Real.log (p₀ i (x i)) -
-      Real.log (p T i (x i))
-    P.real {x | ∃ T ∈ F, t ≤ |(1 / k : ℝ) * ∑ i, Z T i x -
-      (1 / k : ℝ) * ∑ i, ∫ z, Z T i z ∂P|} ≤
-        F.card * (2 * Real.exp (-2 * k * t^2 / (B - -B)^2)) := by
-  classical
-  intro P Z
-  let bad (T : Θ) := {x | t ≤ |(1 / k : ℝ) * ∑ i, Z T i x -
-    (1 / k : ℝ) * ∑ i, ∫ z, Z T i z ∂P|}
-  have hind (T : Θ) (hT : T ∈ F) : ProbabilityTheory.iIndepFun (Z T) P :=
-    ProbabilityTheory.iIndepFun_pi (μ := μ) (fun i => (hmeas T hT i).aemeasurable)
-  have hZ (T : Θ) (hT : T ∈ F) : P.real (bad T) ≤
-      2 * Real.exp (-2 * k * t^2 / (B - -B)^2) := by
-    apply MathlibExt.Probability.HoeffdingBounded.measureReal_abs_avg_sub_ge_le (hind T hT)
-      (fun i => ((hmeas T hT i).comp (measurable_pi_apply i)).aemeasurable) _ ht
-    exact fun i => ae_of_all _ fun x => abs_le.mp (hb T hT i (x i))
-  calc
-    _ ≤ P.real (⋃ T ∈ F, bad T) := measureReal_mono (by intro x hx; simpa [bad] using hx)
-    _ ≤ ∑ T ∈ F, P.real (bad T) := measureReal_biUnion_finset_le _ _
-    _ ≤ _ := (Finset.sum_le_sum hZ).trans_eq (by simp)
+
+/-- The two tripods in symmetric split coordinates: a singleton side and its complement both
+carry the pendant length of the corresponding leaf. These are coordinates in the full BHV space.
+Hypotheses: `b` selects `(1,2,1)` or `(2,1,2)` on the three labeled leaves.
+Sources: three-leaf instance of Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+noncomputable def splitTripod (b : Bool) : SplitTree (Fin 3) := by
+  let atom (A : Finset (Fin 3)) := ∑ i : Fin 3, if A = {i} then (tripod b).val i else 0
+  refine ⟨fun A => atom A + atom Aᶜ, ?_, ?_, ?_, ?_⟩
+  · have hp (A) : 0 ≤ atom A := Finset.sum_nonneg fun i _ => by
+      split_ifs <;> first | exact ((tripod b).2 i).1 | exact le_rfl
+    exact fun A => add_nonneg (hp _) (hp _)
+  · have h : ∀ i : Fin 3, (Finset.univ : Finset (Fin 3)) ≠ {i} := by decide
+    simp [atom, h]
+  · intro A; simp [add_comm]
+  · have h : ∀ A B : Finset (Fin 3), Cslib.Bioinformatics.Phylogenetics.Splits.Compatible A B := by
+      unfold Cslib.Bioinformatics.Phylogenetics.Splits.Compatible
+      decide
+    exact fun A B _ _ => h A B
+
+/-- The intrinsic path-metric BHV distance of the two weighted split trees is `√3 > 0`.
+Hypotheses: the two labeled tripods retain their singleton (pendant) splits.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2; explicit three-leaf calculation. -/
+theorem splitTripod_bhv : (splitTripod false).bhv (splitTripod true) = Real.sqrt 3 ∧
+    0 < Real.sqrt 3 := by
+  refine ⟨?_, by positivity⟩
+  have hc : ∀ A B : Finset (Fin 3), Cslib.Bioinformatics.Phylogenetics.Splits.Compatible A B := by
+    unfold Cslib.Bioinformatics.Phylogenetics.Splits.Compatible
+    decide
+  rw [SplitTree.bhv_eq_of_compatible _ _ (fun A B _ _ => hc A B)]
+  have hall : (Finset.univ : Finset (Finset (Fin 3))) =
+      {∅, {0}, {1}, {2}, {0,1}, {1,2}, {0,2}, {0,1,2}} := by decide
+  rw [hall]
+  norm_num [splitTripod, tripod, Fin.sum_univ_succ, Finset.sum_insert,
+    Finset.compl_eq_univ_sdiff, show (univ : Finset (Fin 3)) = {0,1,2} by decide,
+    Finset.sdiff_insert, Finset.erase_insert, Finset.erase_insert_of_ne]
 
 end Phylogenetics.Supertree
