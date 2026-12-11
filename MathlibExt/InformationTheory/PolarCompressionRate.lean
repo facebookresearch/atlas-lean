@@ -126,7 +126,9 @@ entropy in bits and the condition is empty at $i = 0$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.3, equations (16.5)–(16.6), pp. 315–316. -/
+version of August 26, 2025, §16.3, equations (16.5)–(16.6), pp. 315–316; the source defines it for
+$W = ZM$ with $Z$ a word of independent identically distributed bits and $M$ an invertible matrix
+over $\mathbb{F}_2$. -/
 @[expose] noncomputable def storedCoordinates {n : ℕ} (W : PMF (Fin n → Bool)) (τ : ℝ) :=
   univ.filter (fun i ↦ τ ≤ prefixBitEntropy W i)
 
@@ -139,8 +141,9 @@ $T(z)_i$ for $i \in S$: one output bit for each position of $S$, whatever $z$ is
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.3.2, Algorithm 16.3.1, p. 316, and §16.4.1, Definition 16.4.3,
-p. 321, which define this compressor for $T(z) = zP$ with $P$ an invertible matrix over
-$\mathbb{F}_2$ (Definition 16.4.3: the basic polarizing matrix and the threshold $n^{-2}$). -/
+p. 321, which define this compressor for an input word of $n$ independent bits, each equal to $1$
+with probability $p$, and $T(z) = zM$ with $M$ an invertible matrix over $\mathbb{F}_2$
+(Definition 16.4.3: the basic polarizing matrix and the threshold $n^{-2}$). -/
 @[expose] noncomputable def compress {n : ℕ} (P : PMF (Fin n → Bool))
     (T : (Fin n → Bool) ≃ (Fin n → Bool))
     (τ : ℝ) (z : Fin n → Bool) : storedCoordinates (P.map T) τ → Bool := fun i ↦ T z i.val
