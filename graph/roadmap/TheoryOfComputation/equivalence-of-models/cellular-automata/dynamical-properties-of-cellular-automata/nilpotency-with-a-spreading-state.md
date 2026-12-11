@@ -2,7 +2,7 @@
 
 Given a one-dimensional cellular automaton $N$ on a finite alphabet $A$ with a spreading state $\theta$, it is undecidable whether $N$ is nilpotent: whether some positive iterate of its global map sends every configuration in $A^{\mathbb Z}$ to the same configuration. The input alphabet is not fixed to two states.
 
-Guillon and Richard use the restriction on the automata **produced** by Kari's tiling reduction: they all have a spreading state. Undecidability for unrestricted inputs alone is not the premise of their reduction.
+Guillon and Richard invoke Kari's tiling reduction for automata with a spreading state. The linked tiling construction uses the two offsets $(0,1)$, whereas Guillon and Richard require spreading throughout a centered neighborhood. The conversion between those conventions is a separate proof obligation.
 
 ## Depends on
 
@@ -14,6 +14,7 @@ Guillon and Richard use the restriction on the automata **produced** by Kari's t
 
 - [The tiling problem for NW-deterministic tile sets is undecidable](../../../undecidable-problems/wang-tiles/the-tiling-problem-for-nw-deterministic-tile-sets.md)
 - [Kari's one-dimensional tiling construction for nilpotency](../nilpotency-of-cellular-automata-is-undecidable.md)
+- [Centering the tiling reduction for nilpotency](centering-the-tiling-reduction-for-nilpotency.md)
 
 ## Sources
 

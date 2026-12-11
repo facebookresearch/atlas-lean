@@ -19,6 +19,7 @@ Guillon and Richard fix the alphabet to two states. Their theorem concerns prope
 - [Opposite limit-set witnesses with a common quiescent state](common-quiescent-witnesses.md)
 - [A nilpotency switch for two binary limit sets](nilpotency-switch-for-two-binary-limit-sets.md)
 - [Undecidability of nilpotency with a spreading state](nilpotency-with-a-spreading-state.md)
+- [Centering the tiling reduction for nilpotency](centering-the-tiling-reduction-for-nilpotency.md)
 
 ### Limit sets and witnesses
 

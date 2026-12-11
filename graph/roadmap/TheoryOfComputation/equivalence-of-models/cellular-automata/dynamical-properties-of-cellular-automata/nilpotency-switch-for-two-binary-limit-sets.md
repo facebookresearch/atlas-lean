@@ -5,7 +5,9 @@ Let $G_0,G_1$ be nonsurjective one-dimensional cellular automata on $\{0,1\}$ wi
 - If $N$ is nilpotent, then $\Omega_{F_0}=\Omega_{G_0}$ and $\Omega_{F_1}=\Omega_{G_1}$.
 - If $N$ is not nilpotent, then $\Omega_{F_0}=\Omega_{F_1}$.
 
-The construction uses the same binary coding for both automata. After naming the common quiescent state $0$, the authors choose a word $u_i$ forbidden in each image $G_i(\{0,1\}^{\mathbb Z})$ and restrict both automata to the subshift forbidding the single word $1u_0u_1 1$. Each restriction has the same limit set as its original automaton; the two simulations differ only in the case of the local rule that applies the restricted automaton.
+The construction uses the same binary coding for both automata. After naming the common quiescent state $0$, the authors choose, for each $i$, a word $u_i$ forbidden in the image of $G_i$. They restrict both automata to the subshift $\Sigma$ forbidding the single word $1u_0u_1 1$. Each restriction has the same limit set as its original automaton.
+
+When $N$ is not nilpotent, both limit sets contain $\Sigma$. The proof of Lemma 4.2 uses a further fact about $\Lambda$, the configurations consisting of an aligned run of codewords with zeros outside it: $F_0(x)=F_1(x)$ for every $x\in\Lambda$. In the paper's decomposition, the contribution to each limit set besides $\Sigma$ comes from this common restriction to $\Lambda$. This is the step that identifies the two limit sets, not just their common upper bound $\Sigma\cup\Lambda$.
 
 ## Depends on
 
