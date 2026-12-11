@@ -52,7 +52,10 @@ constant density `b` has zero steady-state residual.
 Sources: Buttenschön and Hillen, arXiv:2001.00286, (4.1) and Lemma 4.2. -/
 theorem steadyResidual_const {L : ℝ} (hL : L ≠ 0) (b : ℝ) (h ω : ℝ → ℝ) (α : ℝ) :
     steadyResidual L b h ω α (fun _ => b) = 0 := by
-  ext <;> simp [steadyResidual, flux, signal, hL, mul_div_cancel_left₀, smul_eq_mul]
+  have hf : flux h ω α (fun _ => b) = fun _ => 0 := by
+    funext x
+    simp [flux, signal]
+  ext <;> simp [steadyResidual, hf, smul_eq_mul, mul_div_cancel_left₀, hL]
 
 /-- For any real reflection coordinate `a`, response `h`, weight `ω` and density `u`, applying
 `K` to the reflected density `u(a−x)` gives the negative of the reflected signal.
@@ -63,8 +66,25 @@ theorem signal_reflect (h ω u : ℝ → ℝ) (a x : ℝ) :
   rw [← intervalIntegral.integral_neg]
   apply intervalIntegral.integral_congr
   intro r _
+  dsimp only
   rw [show a - (x + r) = a - x - r by ring, show a - (x - r) = a - x + r by ring]
   ring
+
+/-- For any response `h`, weight `ω`, strength `α`, mean `b`, period `L` and profile `u`,
+reflection `x ↦ L−x` reflects the differential component of the residual and preserves its
+mean component. In particular, reflection preserves the zero set of the steady operator.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, Lemmas 4.4 and 4.6. -/
+theorem steadyResidual_reflect (L b : ℝ) (h ω : ℝ → ℝ) (α : ℝ) (u : ℝ → ℝ) :
+    steadyResidual L b h ω α (fun y => u (L - y)) =
+      (fun x => (steadyResidual L b h ω α u).1 (L - x), (steadyResidual L b h ω α u).2) := by
+  have hf : flux h ω α (fun y => u (L - y)) = -(fun y => flux h ω α u (L - y)) := by
+    funext y
+    simp only [flux, deriv_comp_const_sub, signal_reflect, Pi.neg_apply]
+    ring
+  apply Prod.ext
+  · funext x
+    simp only [steadyResidual, hf, deriv.neg, deriv_comp_const_sub, neg_neg]
+  · simp only [steadyResidual, intervalIntegral.integral_comp_sub_left, sub_self, sub_zero]
 
 private theorem flux_periodic (h ω : ℝ → ℝ) (α : ℝ) {u : ℝ → ℝ} {L : ℝ}
     (hu : Function.Periodic u L) : Function.Periodic (flux h ω α u) L := by
@@ -75,38 +95,41 @@ private theorem flux_periodic (h ω : ℝ → ℝ) (α : ℝ) {u : ℝ → ℝ} 
   have hk : signal h ω u (x + L) = signal h ω u x := by
     apply intervalIntegral.integral_congr
     intro r _
+    dsimp only
     rw [show x + L + r = (x + r) + L by ring, show x + L - r = (x - r) + L by ring,
       hu, hu]
   simp only [flux, hu x, hk, hd]
 
-/-- Conservation of total mass between real times `s` and `t`. Each spatial slice of `u` is
-continuous and `L`-periodic. The jointly continuous velocity `v` is both the classical time
-derivative of `u` and the spatial derivative of its flux for response `h`, weight `ω` and strength
-`α`. These hypotheses make both integrations in the classical conservation law legitimate.
+/-- Conservation of total mass between `s ≤ t`. Each spatial slice on `[s,t]` is continuous and
+`L`-periodic, and each time trace is continuous up to both endpoints. A jointly continuous `v`
+is the classical time derivative on `(s,t)` and the spatial derivative of the flux on `[s,t]`,
+for response `h`, weight `ω` and strength `α`. No evolution outside `[s,t]` is assumed.
 Sources: Buttenschön and Hillen, arXiv:2001.00286, Lemma 3.1. -/
-theorem mass_conservation (h ω : ℝ → ℝ) (α L : ℝ) (u v : ℝ → ℝ → ℝ)
-    (hu : ∀ t, Continuous (u t)) (hp : ∀ t, Function.Periodic (u t) L)
-    (hv : Continuous v.uncurry)
-    (ht : ∀ t x, HasDerivAt (fun τ => u τ x) (v t x) t)
-    (hx : ∀ t x, HasDerivAt (flux h ω α (u t)) (v t x) x) (s t : ℝ) :
+theorem mass_conservation (h ω : ℝ → ℝ) (α L : ℝ) (u v : ℝ → ℝ → ℝ) {s t : ℝ} (hst : s ≤ t)
+    (hu : ∀ τ ∈ Icc s t, Continuous (u τ)) (hp : ∀ τ ∈ Icc s t, Function.Periodic (u τ) L)
+    (hut : ∀ x, ContinuousOn (fun τ => u τ x) (Icc s t)) (hv : Continuous v.uncurry)
+    (ht : ∀ τ ∈ Ioo s t, ∀ x, HasDerivAt (fun z => u z x) (v τ x) τ)
+    (hx : ∀ τ ∈ Icc s t, ∀ x, HasDerivAt (flux h ω α (u τ)) (v τ x) x) :
     (∫ x in (0 : ℝ)..L, u t x) = ∫ x in (0 : ℝ)..L, u s x := by
   have h₁ (x : ℝ) : (∫ τ in s..t, v τ x) = u t x - u s x :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun τ _ => ht τ x)
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hst (hut x) (fun τ hτ => ht τ hτ x)
       ((hv.comp (continuous_id.prodMk continuous_const)).intervalIntegrable _ _)
-  have h₂ (τ : ℝ) : (∫ x in (0 : ℝ)..L, v τ x) = 0 := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hx τ x)
+  have h₂ (τ : ℝ) (hτ : τ ∈ Icc s t) : (∫ x in (0 : ℝ)..L, v τ x) = 0 := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hx τ hτ x)
       ((hv.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)]
-    have hh := flux_periodic h ω α (hp τ) 0
-    simpa using sub_eq_zero.mpr (by simpa using hh : flux h ω α (u τ) L = flux h ω α (u τ) 0)
+    exact sub_eq_zero.mpr (by simpa using flux_periodic h ω α (hp τ hτ) 0)
   have hi : IntegrableOn v.uncurry (uIoc s t ×ˢ uIoc 0 L) :=
     (hv.continuousOn.integrableOn_compact (isCompact_uIcc.prod isCompact_uIcc)).mono_set
       (Set.prod_mono uIoc_subset_uIcc uIoc_subset_uIcc)
   apply sub_eq_zero.mp
-  rw [← intervalIntegral.integral_sub ((hu t).intervalIntegrable _ _)
-    ((hu s).intervalIntegrable _ _)]
+  rw [← intervalIntegral.integral_sub ((hu t ⟨hst, le_rfl⟩).intervalIntegrable _ _)
+    ((hu s ⟨le_rfl, hst⟩).intervalIntegrable _ _)]
   simp_rw [← h₁]
   rw [← intervalIntegral_intervalIntegral_swap hi]
-  simp [h₂]
+  calc
+    _ = ∫ _ in s..t, (0 : ℝ) := intervalIntegral.integral_congr fun τ hτ =>
+      h₂ τ (uIcc_of_le hst ▸ hτ)
+    _ = 0 := by simp
 
 /-- The one-sided sine moment at angular wavenumber `q` is `∫₀¹ sin(qr) ω(r) dr`.
 The periodic mode with index `n` has `q = 2πn/L`.
@@ -145,11 +168,11 @@ private theorem signal_sin (ω : ℝ → ℝ) (q : ℝ) :
 
 private theorem cos_deriv (q x : ℝ) :
     HasDerivAt (fun y => cos (q * y)) (-q * sin (q * x)) x := by
-  convert ((hasDerivAt_id' x).const_mul q).cos using 1 <;> ring
+  convert ((hasDerivAt_id' x).const_mul q).cos using 1; ring
 
 private theorem sin_deriv (q x : ℝ) :
     HasDerivAt (fun y => sin (q * y)) (q * cos (q * x)) x := by
-  convert ((hasDerivAt_id' x).const_mul q).sin using 1 <;> ring
+  convert ((hasDerivAt_id' x).const_mul q).sin using 1; ring
 
 /-- For any response `h`, one-sided weight `ω`, homogeneous density `b`, strength `α` and
 wavenumber `q`, cosine and sine are multiplied by the evolution growth rate
@@ -157,9 +180,9 @@ wavenumber `q`, cosine and sine are multiplied by the evolution growth rate
 it asserts no simplicity or separation of different modes.
 Sources: Buttenschön and Hillen, arXiv:2001.00286, Lemma 3.11, (4.11) and Remark 4.10. -/
 theorem mode_dispersion (h ω : ℝ → ℝ) (b α q x : ℝ) :
-    let λq := q * (2 * α * b * deriv h b * sineMoment ω q - q)
-    linearEvolution h ω α b (fun y => cos (q * y)) x = λq * cos (q * x) ∧
-      linearEvolution h ω α b (fun y => sin (q * y)) x = λq * sin (q * x) := by
+    let rate := q * (2 * α * b * deriv h b * sineMoment ω q - q)
+    linearEvolution h ω α b (fun y => cos (q * y)) x = rate * cos (q * x) ∧
+      linearEvolution h ω α b (fun y => sin (q * y)) x = rate * sin (q * x) := by
   have hc := funext fun y => (cos_deriv q y).deriv
   have hs := funext fun y => (sin_deriv q y).deriv
   constructor
@@ -188,10 +211,9 @@ theorem neutral_mode_iff (h ω : ℝ → ℝ) {L b : ℝ} {n : ℕ} (hL : 0 < L)
   have hq : q ≠ 0 := by dsimp [q]; positivity
   have hfactor : (q * (2 * α * b * deriv h b * sineMoment ω q - q) = 0) ↔
       α = criticalStrength h ω L b n := by
-    rw [mul_eq_zero, or_iff_right hq, sub_eq_zero, criticalStrength,
-      eq_div_iff (by exact mul_ne_zero (mul_ne_zero (mul_ne_zero hb hd) hL.ne') hM)]
+    rw [mul_eq_zero, or_iff_right hq, sub_eq_zero, criticalStrength]
     change 2 * α * b * deriv h b * sineMoment ω q = 2 * π * n / L ↔ _
-    rw [eq_div_iff hL.ne']
+    rw [eq_div_iff hL.ne', eq_div_iff (mul_ne_zero (mul_ne_zero (mul_ne_zero hb hd) hL.ne') hM)]
     dsimp only [q]
     constructor <;> intro he <;> linarith only [he]
   constructor

@@ -42,11 +42,20 @@ Sources: Buttenschön and Hillen, arXiv:2001.00286, §4.3 and §5.1; Fourier coo
 def cosineProfile (L : ℝ) (d : ℕ) (a : EvenCoordinates) (x : ℝ) : ℝ :=
   ∑' j : ℕ, let q := 2 * π * d * j / L; a j / (1 + q ^ 2) * cos (q * x)
 
-private def IsSolution (L b : ℝ) (h ω : ℝ → ℝ) (d : ℕ) (z : ℝ × EvenCoordinates) : Prop :=
+/-- In period `L` and symmetry class `d`, a coefficient pair `(α,a)` solves the steady problem
+at mean `b`, response `h` and weight `ω` when its reconstructed profile is `C²` and the
+fixed-mean steady residual vanishes.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, (4.1)–(4.2) and (5.2). -/
+def IsSolution (L b : ℝ) (h ω : ℝ → ℝ) (d : ℕ) (z : ℝ × EvenCoordinates) : Prop :=
   let u := cosineProfile L d z.2
   ContDiff ℝ 2 u ∧ steadyResidual L b h ω z.1 u = 0
 
-private def LocalCurve (L b : ℝ) (h ω : ℝ → ℝ) (d j : ℕ) (a δ : ℝ)
+/-- For period `L`, mean `b`, response `h` and weight `ω` in cosine class `d`, a local curve
+through strength `a` and constant density `b` is continuous for `|s| < δ`, `δ > 0`, consists of
+solutions nontrivial for `s ≠ 0`, and contains every nearby nontrivial solution. Its profile
+derivative at zero has physical amplitude `a` in the cosine mode of frequency `2πdj/L`.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, Theorem 4.13 and (4.16)–(4.17). -/
+def LocalCurve (L b : ℝ) (h ω : ℝ → ℝ) (d j : ℕ) (a δ : ℝ)
     (γ : ℝ → ℝ × EvenCoordinates) : Prop :=
   let base : EvenCoordinates := lp.single 2 0 b
   let q := 2 * π * d * j / L
@@ -77,7 +86,11 @@ theorem_wanted local_simple_mode_branch {L b : ℝ} {n : ℕ} (h ω : ℝ → �
       criticalStrength h ω L b j ≠ criticalStrength h ω L b n) :
     ∃ δ γ, LocalCurve L b h ω 1 n (criticalStrength h ω L b n) δ γ
 
-private def Spiky (L : ℝ) (n : ℕ) (sign : ℝ) (u : ℝ → ℝ) : Prop :=
+/-- With `2n` equal tiles in `[0,L]`, the derivative of `u` vanishes simply at their left
+boundaries and `sign · (−1)ʲ · u′ > 0` on the interior of tile `j`. The two spiky classes use
+`sign = ±1`, for positive `L` and `n`; for `n = 0` the tile condition is empty.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, Definitions 5.4 and 5.6. -/
+def Spiky (L : ℝ) (n : ℕ) (sign : ℝ) (u : ℝ → ℝ) : Prop :=
   let z (j : ℕ) : ℝ := j * L / (2 * n)
   ∀ j < 2 * n, deriv u (z j) = 0 ∧ deriv (deriv u) (z j) ≠ 0 ∧
     ∀ x ∈ Ioo (z j) (z (j+1)), 0 < sign * (-1) ^ j * deriv u x
