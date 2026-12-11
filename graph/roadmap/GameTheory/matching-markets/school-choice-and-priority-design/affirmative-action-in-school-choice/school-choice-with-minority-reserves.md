@@ -27,4 +27,4 @@ None: a definition has no proof.
 
 ## Sources
 
-- Isa E. Hafalir, M. Bumin Yenmez and Muhammed A. Yildirim, "Effective affirmative action in school choice", Theoretical Economics 8 (2013), 325–363. <https://doi.org/10.3982/TE1135>
+- Isa E. Hafalir, M. Bumin Yenmez and Muhammed A. Yildirim, "Effective affirmative action in school choice", Theoretical Economics 8 (2013), 325–363, Section 2. <https://doi.org/10.3982/TE1135>
