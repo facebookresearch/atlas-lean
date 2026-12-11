@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Linarith
@@ -51,9 +52,11 @@ namespace GeoSSE
 increment (−1, 0 or 1) in every state. One channel may change more than one coordinate.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (4)–(6), Fig. 3. -/
 structure Channel (S : Type*) where
-  /-- Rate of the event at the current population. -/
+  /-- Rate of the event at the current population.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (4)–(6). -/
   intensity : ℝ≥0
-  /-- Net change of each state count in one occurrence. -/
+  /-- Net change of each state count in one occurrence.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Fig. 3. -/
   jump : S → SignType
 
 /-- Geographic states are precisely the nonempty subsets of a finite set of regions (represented
@@ -65,22 +68,34 @@ abbrev Range (R : Type*) := {s : Finset R // s.Nonempty}
 region, dispersal per ordered source/destination pair, and vicariance per unordered daughter pair.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Eqs. (13)–(14). -/
 structure Rates (R : Type*) where
-  /-- Within-region speciation. -/
+  /-- Within-region speciation.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eq. (13). -/
   withinRegion : R → ℝ≥0
-  /-- Loss of an occupied region. -/
+  /-- Loss of an occupied region.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (13)–(14). -/
   extinction : R → ℝ≥0
-  /-- Colonization from the first region to the second. -/
+  /-- Colonization from the first region to the second.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (13)–(14). -/
   dispersal : R → R → ℝ≥0
-  /-- Splitting the parent's range into an unordered pair of nonempty, disjoint daughter ranges. -/
+  /-- Splitting the parent's range into an unordered pair of nonempty, disjoint daughter ranges.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (13)–(14). -/
   vicariance : Sym2 (Finset R) → ℝ≥0
 
 /-- Per parental range, a channel is indexed by an occupied region for speciation or loss,
 a directed pair for dispersal, or the first daughter subset for a split.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Eqs. (13)–(14). -/
 inductive Mechanism (R : Type*)
+  /-- Within-region speciation indexed by the occupied region.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4. -/
   | speciate (region : R)
+  /-- Local extinction indexed by the lost region.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4. -/
   | lose (region : R)
+  /-- Dispersal indexed by an occupied source and a new destination.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4. -/
   | disperse (source destination : R)
+  /-- Vicariance indexed by one nonempty proper daughter subset.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4. -/
   | split (daughter : Finset R)
   deriving DecidableEq, Fintype
 
@@ -168,7 +183,7 @@ count covariance is positive semidefinite, even when its off-diagonal entries ar
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4; derived here by factorization. -/
 theorem countCov_posSemidef [Finite S] (c : E → Channel S) : (countCov c).PosSemidef := by
   classical
-  letI := Fintype.ofFinite S
+  let := Fintype.ofFinite S
   let D : Matrix S E ℝ := Matrix.of fun i e => ((c e).jump i : ℝ)
   let r : E → ℝ := fun e => (c e).intensity
   have h : (Matrix.diagonal r).PosSemidef := .diagonal fun e => (c e).intensity.coe_nonneg
@@ -366,6 +381,29 @@ theorem leading_stationary_of_balance {E : Type*} [Fintype E] (x : LivingPopulat
 
 end Frequencies
 
+/-- For any finite geography with decidable region equality, nonnegative GeoSSE rates, and
+nonnegative counts of positive total `N`, put `vᵢ = Pᵢ⁺+Pᵢ⁻`. The count drift and variance
+are `Pᵢ⁺−Pᵢ⁻` and `vᵢ`. In the approximation that discards off-diagonal count covariances,
+the two marginal Itô coefficients of `Πᵢ=Nᵢ/N` are the expressions below.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §§2.3–2.4, Eqs. (7)–(10), (13)–(14). -/
+theorem geosse_diffusion_coefficients {R : Type*} [Fintype R] [DecidableEq R] (r : Rates R)
+    (x : LivingPopulation (Range R)) (i : Range R) :
+    let c := channel r x.val
+    let μ := countDrift c
+    let v := fun j => signRate c j 1 + signRate c j (-1)
+    let C := Matrix.diagonal fun j => countCov c j j
+    μ i = signRate c i 1 - signRate c i (-1) ∧ countCov c i i = v i ∧
+    frequencyDrift x μ C i = 1 / total x * (μ i - v i / total x) +
+      frequency x i / total x * ∑ j, (-μ j + v j / total x) ∧
+    frequencyCov x C i i = (Real.sqrt (v i) / total x) ^ 2 * (1 - 2 * frequency x i) +
+      (frequency x i / total x) ^ 2 * ∑ j, v j := by
+  intro c μ v C
+  have hv (j) : countCov c j j = v j := (count_moments c j).2
+  have hs (j) : Real.sqrt (v j) ^ 2 = v j :=
+    Real.sq_sqrt (hv j ▸ (countCov_posSemidef c).diag_nonneg)
+  refine ⟨(count_moments c i).1, hv i, ?_⟩
+  simpa only [C, hv, hs] using diagonal_frequency_coefficients x μ (fun j => Real.sqrt (v j)) i
+
 section TwoRegions
 
 /-- The endemic state of a region has exactly that region as its range.
@@ -390,7 +428,17 @@ private theorem sum_mechanisms (f : Mechanism Bool → ℝ) : ∑ m, f m =
   rw [show (Finset.univ : Finset (Mechanism Bool)) =
     {.speciate false, .speciate true, .lose false, .lose true, .disperse false false,
       .disperse false true, .disperse true false, .disperse true true, .split ∅,
-      .split {false}, .split {true}, .split {false, true}} by decide]
+      .split {false}, .split {true}, .split {false, true}} by
+    ext m
+    simp only [Finset.mem_univ, true_iff]
+    cases m with
+    | speciate k => cases k <;> simp
+    | lose k => cases k <;> simp
+    | disperse k l => cases k <;> cases l <;> simp
+    | split s =>
+      have allSets : ∀ t : Finset Bool,
+          t = ∅ ∨ t = {false} ∨ t = {true} ∨ t = {false, true} := by decide
+      rcases allSets s with h | h | h | h <;> simp [h]]
   simp (config := {decide := true}) [Finset.sum_insert, add_assoc]
 
 /-- In two regions, for all nonnegative per-lineage rates and counts, the endemic count in region
@@ -414,7 +462,8 @@ theorem twoRegion_countDrift (r : Rates Bool) (n : Range Bool → ℝ≥0) :
       simp (config := {decide := true}) [countDrift, Fintype.sum_prod_type, sum_ranges,
         sum_mechanisms, channel, endemic, widespread, ha, hb, hswap] <;> ring
   · simp (config := {decide := true}) [countDrift, Fintype.sum_prod_type, sum_ranges,
-      sum_mechanisms, channel, endemic, widespread, ha, hb, hswap] <;> ring
+      sum_mechanisms, channel, endemic, widespread, ha, hb, hswap]
+    ring
 
 /-- For positive-total two-region counts, suppose both endemic deficits `uₖ=eₖ+dₖₗ−wₖ` are
 positive and both endemic drifts vanish. Put `vₖ=wₖ+b+eₗ` and
@@ -470,24 +519,24 @@ theorem symmetric_stationary_growth :
   let a : ℝ≥0 := ⟨11 + g, by linarith⟩
   let n : Range Bool → ℝ≥0 := fun i => if i = widespread then 20 else a
   have ha (k : Bool) : n (endemic k) = a := by cases k <;> rfl
-  have hw : n widespread = 20 := if_pos rfl
+  have hw : n widespread = 20 := by simp [n]
   have hpos (i : Range Bool) : 0 < (n i : ℝ) := by
     by_cases h : i = widespread
     · rw [h, hw]; norm_num
-    · simp only [n, if_neg h]; change 0 < 11 + g; linarith
+    · simp only [n, h, ↓reduceIte]; change 0 < 11 + g; linarith
   let x : LivingPopulation (Range Bool) := ⟨n, by
     rw [sum_ranges]; exact add_pos (add_pos (hpos _) (hpos _)) (hpos _)⟩
-  let λ₀ := (g - 3) / 20
-  have hλ : 0 < λ₀ := div_pos (sub_pos.mpr hg) (by norm_num)
-  have he (k : Bool) : countDrift (channel r n) (endemic k) = λ₀ * (n (endemic k) : ℝ) := by
+  let growth := (g - 3) / 20
+  have hλ : 0 < growth := div_pos (sub_pos.mpr hg) (by norm_num)
+  have he (k : Bool) : countDrift (channel r n) (endemic k) = growth * (n (endemic k) : ℝ) := by
     rw [(twoRegion_countDrift r n).1, ha, hw]
-    norm_num [r, a, λ₀]
+    norm_num [r, a, growth]
     nlinarith only [hsq]
-  have hew : countDrift (channel r n) widespread = λ₀ * (n widespread : ℝ) := by
+  have hew : countDrift (channel r n) widespread = growth * (n widespread : ℝ) := by
     rw [(twoRegion_countDrift r n).2, ha, ha, hw]
-    norm_num [r, a, λ₀]
+    norm_num [r, a, growth]
     ring
-  have eig (i : Range Bool) : countDrift (channel r n) i = λ₀ * (n i : ℝ) := by
+  have eig (i : Range Bool) : countDrift (channel r n) i = growth * (n i : ℝ) := by
     have casesRange : ∀ i : Range Bool, i = endemic false ∨ i = endemic true ∨ i = widespread := by
       decide
     rcases casesRange i with h | h | h <;> rw [h]
@@ -500,7 +549,7 @@ theorem symmetric_stationary_growth :
     change (countDrift (channel r n) i - frequency x i * ∑ j, countDrift (channel r n) j) /
       total x = 0
     simp only [eig, ← Finset.mul_sum]
-    change (λ₀ * (n i : ℝ) - ((n i : ℝ) / total x) * (λ₀ * total x)) / total x = 0
+    change (growth * (n i : ℝ) - ((n i : ℝ) / total x) * (growth * total x)) / total x = 0
     field_simp [show total x ≠ 0 from x.property.ne']
     <;> ring
   · intro i
