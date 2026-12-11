@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.EffectiveInfoGaussianMap
-import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Tactic.NormNum
 
 @[expose] public section
 

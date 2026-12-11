@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
@@ -43,7 +45,7 @@ Hypotheses: `n` is a natural number and `L` is a strictly positive real half-wid
 Sources: J. Zhang and K. Liu, *Neural Information Squeezer for Causal Emergence*, §3.3.3,
 Theorem 1, Eq. (16), doi:10.3390/e25010026. -/
 noncomputable def cubeIntervention (n : ℕ) (L : Set.Ioi (0 : ℝ)) : ProbabilityMeasure V[n] :=
-  ⟨cond volume Q[n,L], by
+  ⟨ProbabilityTheory.cond volume Q[n,L], by
     apply cond_isProbabilityMeasure_of_finite
     · rw [Real.volume_pi_closedBall _ L.property.le]
       exact (ENNReal.ofReal_pos.mpr (pow_pos (mul_pos zero_lt_two L.property) _)).ne'
@@ -166,13 +168,15 @@ theorem entropyEstimate_eq {n : ℕ} (L : Set.Ioi (0 : ℝ)) (f : V[n] → V[n])
       n / 2 * (1 + Real.log (2 * Real.pi)) - ∑ i, Real.log (σ i : ℝ) := by
   let U : Measure V[n] := cubeIntervention n L
   let J (x : V[n]) := |(fderiv ℝ f x).det|
+  have hdet := ContinuousLinearMap.continuous_det.comp (hf.continuous_fderiv (by decide))
   have hc : ContinuousOn (fun x => Real.log (J x)) Q[n,L] :=
-    (ContinuousLinearMap.continuous_det.comp (hf.continuous_fderiv (by decide))).abs.continuousOn.log
-      fun x hx => abs_ne_zero.mpr (hj x hx)
+    hdet.abs.continuousOn.log fun x hx => abs_ne_zero.mpr (hj x hx)
   have hint : Integrable (fun x => Real.log (J x)) U := by
+    change Integrable _ ((volume Q[n,L])⁻¹ • volume.restrict Q[n,L])
     apply (hc.integrableOn_compact (μ := volume) (isCompact_closedBall _ _)).smul_measure
     rw [Real.volume_pi_closedBall _ L.property.le]
-    exact ENNReal.inv_ne_top.mpr (ENNReal.ofReal_pos.mpr (pow_pos (mul_pos zero_lt_two L.property) _)).ne'
+    exact ENNReal.inv_ne_top.mpr
+      (ENNReal.ofReal_pos.mpr (pow_pos (mul_pos zero_lt_two L.property) _)).ne'
   have hae : (fun x => -Real.log (signalDensity L f (f x))) =ᵐ[U]
       fun x => (n : ℝ) * Real.log (2 * (L : ℝ)) + Real.log (J x) := by
     apply ae_cond_of_forall_mem measurableSet_closedBall
@@ -204,7 +208,6 @@ theorem entropyEstimate_perDimension_sub_logWidth {n : ℕ} (hn : 0 < n) (L : Se
       (1 + Real.log (2 * Real.pi)) / 2 - (∑ i, Real.log (σ i : ℝ)) / n := by
   rw [entropyEstimate_eq L f hf hi hj]
   have h : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  field_simp
-  <;> ring
+  field_simp [h] <;> ring
 
 end GaussianMapInformation
