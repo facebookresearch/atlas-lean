@@ -575,10 +575,17 @@ and $x = 1$ (all successes) are included.
 This is the real-valued binary case of the general Lean result
 `MathlibExt.InformationTheory.MethodOfTypes.iidProb_typeClass_le_exp`.
 
-Source: Csiszár, "The method of types", IEEE Trans. Inform. Theory 44 (1998), Lemma II.2,
-right half of (II.5), DOI: 10.1109/18.720546. This is the binary case of the finite-alphabet
-type-class probability bound, written in real values for an interior reference probability.
-<https://ieeexplore.ieee.org/document/720546>
+Source: I. Csiszár and P. C. Shields, *Information Theory and Statistics: A Tutorial*, Foundations
+and Trends in Communications and Information Theory 1(4) (2004), authors' copy
+<https://users.renyi.hu/~csiszar/Publications/Information_Theory_and_Statistics:_A_Tutorial.pdf>,
+Lemma 2.3, p. 430 (for a distribution $P$ on a finite alphabet and an $n$-type $Q$, the
+probability under $P^n$ of the type class of $Q$ is at most $2^{-n D(Q \| P)}$); here for the
+alphabet $\{0, 1\}$, in real values for an interior reference probability.
+
+Source: I. Csiszár, "The method of types", IEEE Trans. Inform. Theory 44 (1998), DOI
+10.1109/18.720546, <https://ieeexplore.ieee.org/document/720546>: the type-class probability
+bound, which main's `MathlibExt.InformationTheory.MethodOfTypes.iidProb_typeClass_le_exp` cites
+as Lemma II.2, right half of (II.5); the statement here is its binary case.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge
 University Press (2025), DOI: 10.1017/9781108966351. Proposition 1.5, p. 15 of the authors’
