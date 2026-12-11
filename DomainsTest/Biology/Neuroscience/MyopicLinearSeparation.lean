@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.MyopicLinearSeparation
+import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for one-step myopic control -/
@@ -46,5 +47,29 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {n m : ℕ} (f G : Ω
     linearizedFeedback (m := m) P f G (fun _ ↦ 0) γ = 0 := by
   simp [linearizedFeedback]
   exact Matrix.mulVec_zero _
+
+-- A fair sign has E[B] = 0, but B² = B(f − G) = 1 pointwise. Averaging B first would give 0.
+example :
+    let P := ProbabilityTheory.bernoulliMeasure (1 : ℝ) (-1) ⟨1 / 2, by constructor <;> norm_num⟩
+    let B := fun x : ℝ ↦ Matrix.of fun (_ _ : Fin 1) ↦ x
+    let f := fun (x : ℝ) (_ : Fin 1) ↦ x
+    (∫ x, B x 0 0 ∂P) = 0 ∧ ∀ u : Fin 1 → ℝ,
+      IsMinOn (cost P (fun x v ↦ f x + B x *ᵥ v) (fun _ ↦ 0) 1) Set.univ u ↔
+        u = fun _ ↦ -1 / 2 := by
+  intro P B f
+  have hL : MemLp (fun x : ℝ ↦ x) 2 P :=
+    (memLp_two_iff_integrable_sq (by fun_prop)).mpr
+      (ProbabilityTheory.integrable_bernoulliMeasure _ _ _ _)
+  constructor
+  · norm_num [P, B, ProbabilityTheory.integral_bernoulliMeasure, smul_eq_mul]
+  · intro u
+    rw [isMinOn_linearized_cost_iff f (fun _ ↦ 0) B (fun i ↦ by simpa [f] using hL)
+      (fun _ _ ↦ hL) zero_lt_one]
+    have hgain : linearizedFeedback P f (fun _ ↦ 0) B 1 = fun _ ↦ -1 / 2 := by
+      funext i
+      norm_num [linearizedFeedback, P, B, f, ProbabilityTheory.integral_bernoulliMeasure,
+        Matrix.inv_subsingleton, Matrix.mulVec, Matrix.mul_apply, dotProduct, Fin.sum_univ_one,
+        Ring.inverse_eq_inv, smul_eq_mul, Matrix.one_apply]
+    rw [hgain]
 
 end MyopicControlTest
