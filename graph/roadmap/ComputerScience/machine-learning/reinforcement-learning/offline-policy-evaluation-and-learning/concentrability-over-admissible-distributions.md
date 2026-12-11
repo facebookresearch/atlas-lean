@@ -22,19 +22,19 @@ A finite coefficient gives the norm transfer $\|g\|_{2,\nu}\le\sqrt C\,\|g\|_{2,
 
 This is a different coefficient from the two of Munos on approximate value iteration: the [transition concentration coefficient](../greedy-policies-of-approximate-values/transition-concentration-coefficient.md) bounds one-step transition probabilities against a state distribution, and the [future distribution coefficient](../greedy-policies-of-approximate-values/the-future-distribution-coefficient.md) bounds the state distribution after exactly $m$ steps of deterministic decision rules from a given initial law. The coefficient here compares state-action distributions, allows stochastic non-stationary policies, and takes the worst case over all time steps at once. The [single-policy concentrability coefficient](single-policy-concentrability.md) replaces the supremum over policies by one comparator policy.
 
-## Depends on
+## Expansion
+
+The norm transfer follows termwise: $\|g\|_{2,\nu}^2=\sum_{(s,a)}g(s,a)^2\nu(s,a)\le C\sum_{(s,a)}g(s,a)^2\mu(s,a)$. Chen and Jiang adopt this simplified form of Munos's coefficient so that their bounds are a priori; refinements that use the function class are discussed in their §6 and Appendix G.
+
+Statement prerequisites:
 
 - [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Stochastic Markov decision process](../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [History-dependent randomized policies and trajectory laws](../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page is a definition.
-
-## Expansion
-
-The norm transfer follows termwise: $\|g\|_{2,\nu}^2=\sum_{(s,a)}g(s,a)^2\nu(s,a)\le C\sum_{(s,a)}g(s,a)^2\mu(s,a)$. Chen and Jiang adopt this simplified form of Munos's coefficient so that their bounds are a priori; refinements that use the function class are discussed in their §6 and Appendix G.
 
 ## Sources
 
