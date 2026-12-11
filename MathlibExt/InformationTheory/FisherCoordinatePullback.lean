@@ -27,7 +27,10 @@ Both coordinate spaces have the same finite dimension; invertibility is unnecess
 these pointwise identities, which also hold for unnormalized positive weights.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §2.6, Remark 2.3, (2.35), pp. 39–40, and Remark 13.4, p. 253.
+of August 16, 2024, §2.6, Remark 2.3, (2.35), pp. 39–40, gives the Fisher matrix transformation
+for smooth invertible reparametrizations. Remark 13.4, p. 253, explains Jeffreys prior
+invariance. This formalization proves the pointwise matrix and determinant identities even for
+singular Jacobians and unnormalized positive weights.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fisher_coordinate_pullback {X J : Type*} [Fintype X] [Fintype J] [DecidableEq J]
     (p : (J → ℝ) → X → ℝ) (φ : (J → ℝ) → (J → ℝ)) (t : J → ℝ)
