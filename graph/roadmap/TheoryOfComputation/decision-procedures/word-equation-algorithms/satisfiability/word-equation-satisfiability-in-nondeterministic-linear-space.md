@@ -5,7 +5,7 @@ Satisfiability of word equations is decided in nondeterministic space linear in 
 
 Fix a uniquely decodable code that writes each letter and each variable as a fixed bitstring, so that the encoding of the two sides of an equation determines them, and let $m$ be the number of bits of the encoding of a word equation $U = V$ over letters $\Gamma$ and variables $\mathcal{X}$. There is a nondeterministic algorithm using $O(m)$ bits of space that accepts $U = V$ if and only if $U = V$ has a solution, a substitution of words over $\Gamma$ for the variables, possibly empty, with $\sigma(U) = \sigma(V)$. Hence the language of satisfiable word equations belongs to $\mathrm{NSPACE}(s)$ with $s(m) = m$.
 
-The bound holds for every such code, in particular for a Huffman code of the input symbols. It improves the $O(n \log n)$-bit bound of the [polynomial-space algorithm](word-equation-satisfiability-in-pspace.md); the source leaves the complexity of the problem between NP-hardness and this bound, and among deterministic classes it gives $\mathrm{PSPACE}$.
+The bound holds for every such code, in particular for a Huffman code of the input symbols. It improves the $O(n \log n)$-bit bound of the [recompression algorithm](recompression-space-bound.md); the source leaves the complexity of the problem between NP-hardness and this bound, and among deterministic classes it gives $\mathrm{PSPACE}$.
 
 
 ## Depends on
