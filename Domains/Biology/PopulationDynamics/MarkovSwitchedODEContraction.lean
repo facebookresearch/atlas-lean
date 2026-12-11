@@ -108,13 +108,13 @@ private theorem path_right (Q : Matrix ι ι ℝ) (i : ι) (ω : ℕ → (ι →
     have hu' : ∃ n, ENNReal.ofReal u < ctmcJumpTime Q i ω (n + 1) := ⟨_, hu⟩
     have heq : Nat.find hu' = Nat.find h := le_antisymm (Nat.find_min' hu' hu)
       (Nat.find_min' h ((ENNReal.ofReal_le_ofReal hsu).trans_lt (Nat.find_spec hu')))
-    unfold ctmcPath
-    rw [dif_pos hu', dif_pos h, heq]
+    simp only [ENNReal.ofReal] at h hu' heq
+    simp only [ctmcPath, dif_pos hu', dif_pos h, heq]
   · filter_upwards [self_mem_nhdsWithin] with u hsu
     have hu : ¬ ∃ n, ENNReal.ofReal u < ctmcJumpTime Q i ω (n + 1) :=
       fun ⟨n, hn⟩ => h ⟨n, (ENNReal.ofReal_le_ofReal hsu).trans_lt hn⟩
-    unfold ctmcPath
-    rw [dif_neg hu, dif_neg h]
+    simp only [ENNReal.ofReal] at hu h
+    simp only [ctmcPath, dif_neg hu, dif_neg h]
 
 private theorem mesh_limit {f : ℝ → ℝ} (hm : Measurable f) {B : ℝ} (hb : ∀ x, ‖f x‖ ≤ B)
     (hr : ∀ s, 0 ≤ s → ContinuousWithinAt f (Ici s) s) {t : ℝ} (ht : 0 < t) :
@@ -236,7 +236,8 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
       a (ctmcPath Q i ω s.toNNReal))) (fun _ => Real.exp (t * B)) (fun n => by
       have hm (k : Fin n) := (measurable_of_finite a).comp
         (measurable_ctmcPath (Q := Q) i ((k.val + 1 : ℕ) • δ n))
-      exact (measurable_const.mul (Finset.measurable_sum _ fun k _ => hm k)).exp.aestronglyMeasurable)
+      exact (measurable_const.mul
+        (Finset.measurable_sum _ fun k _ => hm k)).exp.aestronglyMeasurable)
     (integrable_const _) (fun n => .of_forall fun ω => by
       rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_exp]
       by_cases hn : n = 0
@@ -250,7 +251,8 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
       have hm : Measurable fun s : ℝ => a (ctmcPath Q i ω s.toNNReal) :=
         (measurable_of_finite a).comp ((measurable_ctmcPath_uncurry i).comp
           (continuous_real_toNNReal.measurable.prodMk measurable_const))
-      have h := mesh_limit hm (fun _ => hB _) (fun s _ => continuousWithinAt_const.congr_of_eventuallyEq
+      have h := mesh_limit hm (fun _ => hB _) (fun s _ =>
+        continuousWithinAt_const.congr_of_eventuallyEq
         ((path_right Q i ω s).mono fun _ he => congrArg a he) rfl) (t := t) ht
       convert h using 1
       funext n
@@ -262,7 +264,8 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
       congr 2
       apply NNReal.coe_injective
       push_cast
-      rw [Real.coe_toNNReal _ (by positivity)])
+      rw [Real.coe_toNNReal _ (by positivity)]
+      simp [nsmul_eq_mul])
   have he (n : ℕ) := mesh_expectation hQ i a (δ n) n
   have htrot : Tendsto (fun n : ℕ =>
       (ctmcTransition Q (δ n) * ctmcTransition (Matrix.diagonal a) (δ n)) ^ n)
@@ -274,9 +277,13 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
       rw [← Rat.cast_smul_eq_qsmul ℝ, smul_smul]
       congr 1
       simp [δ, div_eq_mul_inv, mul_comm]
-    simpa only [ctmcTransition, hscale, smul_add] using H
+    simp only [hscale] at H
+    unfold ctmcTransition
+    rw [smul_add]
+    exact H
   have H := ((show Continuous (fun A : Matrix ι ι ℝ => (A *ᵥ 1) i) from
-    (continuous_apply i).comp (continuous_id.matrix_mulVec continuous_const)).continuousAt.tendsto.comp htrot)
+    (continuous_apply i).comp
+      (continuous_id.matrix_mulVec continuous_const)).continuousAt.tendsto.comp htrot)
   exact tendsto_nhds_unique hlim (H.congr fun n => (he n).symm)
 
 /-- If the finite environment has rate matrix `Q` and every complex eigenvalue of
@@ -328,7 +335,8 @@ theorem synchronous_moment_decay {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) {�
       (measurable_of_finite a).comp ((measurable_ctmcPath_uncurry i).comp
         ((continuous_real_toNNReal.measurable.comp measurable_fst).prodMk measurable_snd))
     simp only [W, intervalIntegral.integral_of_le (show (0 : ℝ) ≤ (t : ℝ) from t.2)]
-    exact (m.stronglyMeasurable.integral_prod_left' (μ := volume.restrict (Ioc 0 (t : ℝ)))).measurable.exp
+    exact (m.stronglyMeasurable.integral_prod_left'
+      (μ := volume.restrict (Ioc 0 (t : ℝ)))).measurable.exp
   have hW : Integrable W (ctmcInputMeasure hQ) := by
     apply Integrable.of_bound hmeas.aestronglyMeasurable (Real.exp ((∑ j, ‖a j‖) * t))
     apply Eventually.of_forall
@@ -424,7 +432,8 @@ theorem eventually_hurwitz_of_average_pos {Q : Matrix ι ι ℝ} (hQ : IsRateMat
     let v : ι → ℝ := 1 + p • u
     have hoff (i j : ι) (hij : i ≠ j) : A i j = Q i j := by simp [A, hij]
     have hA : MetaMathlibExt.Matrix.IsSupportIrreducible A :=
-      .of_reachable (r := fun i j => i ≠ j ∧ Q i j ≠ 0) hirr (fun {_ _} h => ⟨h.1, by rwa [hoff _ _ h.1]⟩)
+      .of_reachable (r := fun i j => i ≠ j ∧ Q i j ≠ 0) hirr
+        (fun {_ _} h => ⟨h.1, by simpa only [hoff _ _ h.1] using h.2⟩)
     have hpos (i j : ι) (hij : i ≠ j) : 0 ≤ A i j := (hoff i j hij) ▸ hQ.nonneg_of_ne hij
     obtain ⟨r, b, _, hb, _, _, hbA⟩ := hA.exists_perron hpos
     have hv (j : ι) : 0 < v j := (hp j).1
