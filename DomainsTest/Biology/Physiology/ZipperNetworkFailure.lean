@@ -37,10 +37,9 @@ private noncomputable def stretch (L : ℝ) : Position := fun v =>
 
 private theorem first_length (L : ℝ) (hL : 0 ≤ L) (i : Fin 10) :
     measure (stretch L) (.inl (.row i 0)) = L := by
-  change dist (PiLp.single 2 (0 : Fin 2) (0 * L) : EuclideanSpace ℝ (Fin 2))
-    (PiLp.single 2 0 (1 * L)) = L
+  simp only [ZipperNetwork.measure, Bond.ends, stretch]
   rw [PiLp.dist_single_same, Real.dist_eq]
-  simp [abs_of_nonneg hL]
+  norm_num [abs_of_nonneg hL]
 
 -- An isolated elastin spring stores 6(L−1)²/2, with no spurious torsional energy.
 example (L : ℝ) (hL : 0 ≤ L) :
