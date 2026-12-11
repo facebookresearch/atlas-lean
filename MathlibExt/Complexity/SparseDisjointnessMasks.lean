@@ -63,9 +63,8 @@ each mask to contain its owner's set, and continue with the intersections with t
 masks. The value is the resulting expected total charge.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 3, Claims 3.1–3.2 and Figure 3.4, pp. 46–47.
-This is the finite-horizon cost recurrence used to bound the protocol. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 noncomputable def charge {α : Type*} [Fintype α] [DecidableEq α] : ℕ → Finset α → Finset α → ℝ
   | 0,_,_ => 2
   | r+1,X,Y => if X = ∅ ∨ Y = ∅ then 2 else
@@ -81,9 +80,8 @@ termination gives expected total charge at most $6(|X|+|Y|)+2$. A round is activ
 both inputs are nonempty; the bound is for the charge, not a fixed transcript length.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 3, Claims 3.1–3.2 and Figure 3.4, pp. 46–47.
-The finite-budget charge uses the expected round costs in the proof of Claim 3.2. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem public_mask_cost {α : Type*} [Fintype α] [DecidableEq α] (X Y : Finset α)
     (dis : Disjoint X Y) :
     let p := ((univ.filter fun R : Finset α => X ⊆ R).card:ℝ)/Fintype.card (Finset α)
