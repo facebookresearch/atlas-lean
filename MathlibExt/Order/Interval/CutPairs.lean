@@ -20,9 +20,9 @@ uniquely; if the interval has to contain `t`, the two cuts can be chosen indepen
 
 ## References
 
-* W. Crawley-Boevey, *Decomposition of pointwise finite-dimensional persistence modules*,
-  Journal of Algebra and Its Applications 14 (2015), article 1550066,
-  [author's version, arXiv:1210.0819v3](https://arxiv.org/pdf/1210.0819v3), §§1–3 and 7.
+* J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+  [arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), §2, p. 3, for the unique description
+  of a real rectangle by its boundary cuts. The two general equivalences are derived here.
 -/
 
 @[expose] public section
@@ -78,9 +78,11 @@ $$
 
 The inverse sends $(L,U)$ to $U\setminus L$.
 
-Source: For background, see W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional
-persistence modules*](https://arxiv.org/pdf/1210.0819v3#page=3), J. Algebra Appl. 14 (2015),
-§3, p. 3. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§2, p. 3](https://arxiv.org/pdf/1605.09726v4#page=3),
+for the unique cut description of nonempty rectangles in the real plane, using two cuts
+per coordinate. The explicit equivalence and inverse for an arbitrary linear order are
+derived here. -/
 noncomputable def nonemptyEquivCutPair (T : Type*) [LinearOrder T] :
     {I : Set T // I.Nonempty ∧ I.OrdConnected} ≃ {p : LowerSet T × LowerSet T // p.1 < p.2} where
   toFun I := ⟨((upperClosure I.val).compl, lowerClosure I.val), by exact cuts_lt I.2.1⟩
@@ -103,9 +105,11 @@ The inverse sends $(L,U)$ to $U\setminus L$. In the forward direction, $L$ consi
 indices strictly below every member of the interval, and $x$ belongs to $U$ precisely when $x\le y$
 for some $y$ in the interval.
 
-Source: For background, see W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional
-persistence modules*](https://arxiv.org/pdf/1210.0819v3#page=7), J. Algebra Appl. 14 (2015),
-§7, p. 7. -/
+Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
+[§2, p. 3](https://arxiv.org/pdf/1605.09726v4#page=3),
+for expressing each coordinate interval of a nonempty real rectangle by its boundary
+cuts. The product equivalence for intervals through a specified point of an arbitrary
+linear order is derived here. -/
 noncomputable def containingEquivCutPair (t : T) :
     {I : Set T // t ∈ I ∧ I.OrdConnected} ≃
       ({l : LowerSet T // t ∉ l} × {u : LowerSet T // t ∈ u}) where
