@@ -21,12 +21,13 @@ assuming aperiodicity. The reversal tests keep the initial and terminal boundary
 as indices, so the shift is visible even on a two-state space.
 -/
 
-open Matrix MeasureTheory SemiMarkovJumpProcess Set
+open Domains.Biology.Biophysics Domains.Biology.Biophysics.SemiMarkovJumpProcess
+open Matrix MeasureTheory Set
 open scoped NNReal
 
 noncomputable section
 
-namespace SemiMarkovJumpProcessTest
+namespace DomainsTest.Biology.Biophysics.SemiMarkovJumpProcess
 
 private def unitDensity (t : Ioi (0 : ℝ)) : ℝ≥0 :=
   (Ioc (0 : ℝ) 1).indicator (fun _ => 1) t.val
@@ -143,4 +144,4 @@ example (x : Fin 4 → Fin 2) :
     evenReversal.reversedStates x 0 = x 2 ∧ evenReversal.reversedStates x 2 = x 0 :=
   ⟨rfl, rfl⟩
 
-end SemiMarkovJumpProcessTest
+end DomainsTest.Biology.Biophysics.SemiMarkovJumpProcess
