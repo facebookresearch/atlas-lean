@@ -143,10 +143,11 @@ theorem flip_eq_conditional {ψ₁ ψ₂ : ℝ → ℝ} {m k : ℕ} (hk : k < m)
   let T := j * D + r
   let S := r + k * B
   let R := ((m : ℝ) - j) + j * B
-  have hz := mesh_pos m
+  have hz : 0 < z := mesh_pos m
   have hr : 0 < r := sub_pos.mpr (by exact_mod_cast hk)
   have hj : 0 < j := by dsimp [j]; positivity
-  have hjm : 0 ≤ (m : ℝ) - j := sub_nonneg.mpr (by exact_mod_cast hk)
+  have hjm : 0 ≤ (m : ℝ) - j := sub_nonneg.mpr (show ((k + 1 : ℕ) : ℝ) ≤ m by
+    exact_mod_cast (show k + 1 ≤ m from hk))
   have hpB : 0 < B := hB
   have hpD : 0 < D := hD
   have hT : 0 < T := by dsimp only [T]; positivity
@@ -156,8 +157,10 @@ theorem flip_eq_conditional {ψ₁ ψ₂ : ℝ → ℝ} {m k : ℕ} (hk : k < m)
     dsimp only [S, r, B]; linear_combination -(last_mesh m)
   have hd : 1 - z + j * z * (z * ψ₁ (j * z)) = z * R := by
     dsimp only [R, B]; linear_combination -(last_mesh m)
-  change z * D / (_ + z * D) = (D / T * (r / S)) / (D / T * (r / S) + r / T) ∧
-    z * B / (D * _ + z * B) = (1 / T * (j * B / R)) / (1 / T * (j * B / R) + j * D / T)
+  change z * D / ((1 - z + k * z * (z * ψ₁ (j * z))) + z * D) =
+      (D / T * (r / S)) / (D / T * (r / S) + r / T) ∧
+    z * B / (D * (1 - z + j * z * (z * ψ₁ (j * z))) + z * B) =
+      (1 / T * (j * B / R)) / (1 / T * (j * B / R) + j * D / T)
   rw [hc, hd]
   constructor <;> field_simp <;> ring
 
@@ -254,7 +257,7 @@ local notation "extendProfile" => fun p : ℝ → ℝ =>
 
 private theorem continuous_extend {p : ℝ → ℝ} (h : ContinuousOn p (Set.Icc 0 1)) :
     Continuous (extendProfile p) :=
-  continuous_IccExtend_iff.mpr (continuousOn_iff_continuous_restrict.mp h)
+  continuous_IccExtend_iff.mpr (continuousOn_iff_continuous_domRestrict.mp h)
 
 private def primitive (w : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y in (0 : ℝ)..x, w y
 
@@ -291,9 +294,9 @@ def corrector (ψ₁ ψ₂ : ℝ → ℝ) (z : ℝ) (b : Bool) (x : ℝ) : ℝ :
 /-- **The two backward differential systems on the star.**
 Assume `0≤z≤1` and the two selection profiles are continuous on `[0,1]` (in particular this
 includes smooth profiles). Then `f₁,f₂=leading` satisfy `f₁'=f₁-f₂=f₂'`, `f₁(1-z)=1`, `f₂(0)=0`.
-The quadratures `g₁,g₂=corrector` satisfy the two inhomogeneous equations (7) and the homogeneous
-boundary conditions `g₁(1-z)=g₂(0)=0`. The derivative statements hold for each `x∈[0,1]`,
-including the endpoints using the stated continuous extension of the integrands.
+The quadratures `g₁,g₂=corrector` satisfy `g₂+g₁'-g₁=(1-xψ₁(x)+ψ₂(x))/(2-z)` and
+`g₁-g₂'-g₂=((x-1)ψ₁(x)+ψ₂(x)-1)/(2-z)`, with `g₁(1-z)=g₂(0)=0`. The derivative statements
+hold for each `x∈[0,1]`, including the endpoints using the continuous extension of the integrands.
 Sources: da Silva and Souza, arXiv:2209.04572v2, §3.1, equations (5)–(7). -/
 theorem backward_ode {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set.Icc 0 1))
     (h₂ : ContinuousOn ψ₂ (Set.Icc 0 1)) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
