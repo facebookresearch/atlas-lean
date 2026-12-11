@@ -27,7 +27,7 @@ equal payoffs checks that both frequency fields vanish at their respective nullc
 
 namespace DomainsTest.Biology.Ecology.BackgroundMortalityEquivalence
 
-open Domains.Biology.Ecology.BackgroundMortalityEquivalence
+open WantedExt.Biology.BackgroundMortalityEquivalenceWanted
 open WantedExt.Biology.InteractionRatesReplicatorWanted (focalFertility)
 open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted (simplex replicatorField)
 

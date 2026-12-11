@@ -95,6 +95,14 @@ private theorem sum_affine_mean_scaled {ι : Type*} [Fintype ι] (q V s : ι →
       = (q k * V k) * J + c * (q k * s k) := fun k => by ring
   simp only [hterm, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
 
+end Domains.Biology.Ecology.BackgroundMortalityEquivalence
+
+namespace WantedExt.Biology.BackgroundMortalityEquivalenceWanted
+
+open Domains.Biology.Ecology.BackgroundMortalityEquivalence
+open WantedExt.Biology.InteractionRatesReplicatorWanted (focalFertility)
+open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted (simplex replicatorField)
+
 /-- **Equivalence of background mortality and post-reproductive survival.**
 For a finite nonempty strategy set, focal survival probabilities `s`, nonnegative offspring
 matrix `W`, and no background fertility, compare continuous background mortality `Ψ` with
@@ -199,4 +207,4 @@ public theorem background_mortality_post_reproductive_survival_equivalence
     rw [hfrac]
   exact ⟨⟨hGdyn, hGpf⟩, hiff, hscale, hJ, hn⟩
 
-end Domains.Biology.Ecology.BackgroundMortalityEquivalence
+end WantedExt.Biology.BackgroundMortalityEquivalenceWanted
