@@ -8,14 +8,14 @@ where $\rho$ is real-valued and real-analytic. Then $M$ contains the complex hyp
 
 ## Depends on
 
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): use real-analytic regularity, not just smoothness: the defining function has a convergent power series near the origin.
+- [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../potential-theory/regularity-of-harmonic-functions/real-analytic-function.md): in the real coordinates $(\operatorname{Re}z,\operatorname{Im}z,\operatorname{Re}w)$ the coefficient is locally given by a convergent real power series. Smoothness alone is not the hypothesis.
 - [Holomorphic Germs At](../rings-of-convergent-power-series/holomorphic-germs-at.md): a germ records the holomorphic function only up to agreement on a neighborhood.
 - [Zero Set](../analytic-nullstellensatz/zero-set.md): the conclusion identifies the local zero set of the specialized equation, not its global zero set.
 
 ## Proof depends on
 
-- [Analytic Rep](../rings-of-convergent-power-series/analytic-rep.md): in the convergent complexified equation, substitute $\bar z=0$ and $\bar w=0$ as independent variables. The equation becomes $w/(2i)=(w/2)\rho(z,0,w/2)$, where $\rho$ now denotes its complexification.
-- [Is Unit iff eval At Zero ne zero](../rings-of-convergent-power-series/is-unit-iff-eval-at-zero-ne-zero.md): after multiplying by two, the left side minus the right side factors as $w(1/i-\rho(z,0,w/2))$. The second factor has value $1/i$ at the origin, so it is a unit there. The zero set germ is consequently $w=0$, which already satisfies the real equation.
+- [Comap](../rings-of-convergent-power-series/comap.md): once the holomorphic complexification $R(z,\zeta,\tau)$ of $\rho$ is available, compose its germ with the complex-linear map $(z,w)\mapsto(z,0,w/2)$. Freezing the independent variables corresponding to $\bar z,\bar w$ at zero gives $w/(2i)=(w/2)R(z,0,w/2)$.
+- [Is Unit iff eval At Zero ne zero](../rings-of-convergent-power-series/is-unit-iff-eval-at-zero-ne-zero.md): after multiplying by two, the left side minus the right side factors as $w(1/i-R(z,0,w/2))$. The second factor has value $1/i$ at the origin, so it is a unit there. The zero set germ is consequently $w=0$, which already satisfies the real equation.
 
 ## Expansion
 
