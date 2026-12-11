@@ -16,19 +16,19 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for clearing vectors and payment equilibria
 
-Two banks each owe the other a face value of `1`, with a senior obligation of `1` and a recovery
-fraction of `1/2`.
+Two banks each owe the other a face value of 1.
 
-* With cash `2` each and a long-term return of `1`, both banks repay in full and liquidate
-  nothing.
-* With no cash and no long-term return, both banks default and repay nothing.
+* With a senior obligation of 1, a recovery fraction of 1/2, cash 2 each and a long-term return
+  of 1, both banks repay in full and liquidate nothing.
+* With the same senior obligation and recovery fraction, no cash and no long-term return, both
+  banks default and repay nothing.
 * For any cash, returns and parameters, a payment equilibrium exists.
-* Two institutions owing each other `1`, with outside assets `1` and `0` and no outside
-  obligations, clear in full; so, without senior obligations and long-term returns, full
-  repayment is a payment equilibrium of the two banks with cash `1` and `0`.
+* Two institutions owing each other 1, with outside assets 1 and 0 and no outside obligations,
+  clear in full; so, without senior obligations and long-term returns, full repayment is a
+  payment equilibrium of the two banks with cash 1 and 0, for any recovery fraction.
+* Conversely, without senior obligations and long-term returns, every payment equilibrium of the
+  two banks liquidates nothing, and each bank repays the other the payment of a clearing vector.
 -/
-
-set_option autoImplicit false
 
 namespace Domains.Economics.Finance.FinancialNetwork
 
@@ -100,18 +100,32 @@ private theorem isClearingVector_twoBanks (c : Fin 2 → ℝ) (hc : ∀ i, 0 ≤
 example : IsClearingVector ![1, 0] 0 0 twoBanks (fun _ => 1) :=
   isClearingVector_twoBanks _ fun i => by fin_cases i <;> norm_num
 
+-- The two banks owe each other the same face values.
+private theorem twoBanks_symm : (fun j i => twoBanks i j) = twoBanks := by
+  funext j i
+  simp only [twoBanks, eq_comm]
+
 -- So, without senior obligations and long-term returns, full repayment is a payment
 -- equilibrium of the two banks with cash `1` and `0`.
 example (ζ : ℝ) : IsPaymentEquilibrium twoBanks ![1, 0] (fun _ => 0) 0 ζ 0 twoBanks 0 := by
   rw [(exists_isPaymentEquilibrium_and_isPaymentEquilibrium_zero_iff twoBanks twoBanks_nonneg
     ![1, 0] (fun _ => 0) ζ).2]
-  have hsymm : (fun j i => twoBanks i j) = twoBanks := by
-    funext j i
-    simp only [twoBanks, eq_comm]
   refine ⟨rfl, fun _ => 1, ?_, fun i j hij => ?_⟩
-  · rw [hsymm]
+  · rw [twoBanks_symm]
     exact isClearingVector_twoBanks _ fun i => by fin_cases i <;> norm_num
   · rw [interbankLiabilities_twoBanks]
     simp [twoBanks, hij]
+
+-- Conversely, without senior obligations and long-term returns, a payment equilibrium of the two
+-- banks liquidates nothing, and each bank repays the other the payment of a clearing vector.
+example (c z : Fin 2 → ℝ) (ζ : ℝ) (x : Fin 2 → Fin 2 → ℝ) (ℓ : Fin 2 → ℝ)
+    (h : IsPaymentEquilibrium twoBanks c z 0 ζ 0 x ℓ) :
+    ℓ = 0 ∧ ∃ p, IsClearingVector (fun j => c j + z j) 0 0 twoBanks p ∧
+      ∀ i j, i ≠ j → x i j = p j := by
+  obtain ⟨hℓ, p, hp, hx⟩ := ((exists_isPaymentEquilibrium_and_isPaymentEquilibrium_zero_iff
+    twoBanks twoBanks_nonneg c z ζ).2 x ℓ).1 h
+  refine ⟨hℓ, p, twoBanks_symm ▸ hp, fun i j hij => ?_⟩
+  rw [hx i j hij, interbankLiabilities_twoBanks]
+  simp [twoBanks, hij]
 
 end Domains.Economics.Finance.FinancialNetwork
