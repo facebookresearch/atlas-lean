@@ -356,6 +356,21 @@ noncomputable def hexagonalOuterInnerSig
 
 /-! ## D. Covariance bounds and the differential inequality -/
 
+/-- For `n ≥ 1` and a family `c x k ≥ 0` indexed by box vertices `x` and naturals `k`, the
+OSSS denominator `2 (1 + max_x Σ_{k ∈ [1, n]} c x k) / n` is positive. -/
+private lemma hexagonalBox_denom_pos_of_nonneg (n : Nat) (hn : 1 ≤ n)
+    (c : HexagonalBoxVertex n → Nat → Real) (hc : ∀ x k, 0 ≤ c x k) :
+    0 < 2 * (1 + (Finset.univ : Finset (HexagonalBoxVertex n)).sup'
+      ⟨hexagonalBoxRoot n, Finset.mem_univ _⟩
+      (fun x => ∑ k : ↑(Finset.Icc 1 n), c x k)) / (n : Real) := by
+  have hM : 0 ≤ (Finset.univ : Finset (HexagonalBoxVertex n)).sup'
+      ⟨hexagonalBoxRoot n, Finset.mem_univ _⟩
+      (fun x => ∑ k : ↑(Finset.Icc 1 n), c x k) :=
+    Finset.le_sup'_of_le _ (Finset.mem_univ (hexagonalBoxRoot n))
+      (Finset.sum_nonneg fun k _ => hc (hexagonalBoxRoot n) k)
+  have hnR : 0 < (n : Real) := by exact_mod_cast hn
+  positivity
+
 open scoped Classical in
 lemma hexagonalOuterInnerDenom_pos
     (n : Nat) (hn : 1 ≤ n) (q beta : Real)
@@ -364,10 +379,6 @@ lemma hexagonalOuterInnerDenom_pos
   let mu := FK.activeBCProb (hexagonalBoxGraph (2 * n))
     (hexagonalBoxBoundaryGraph (2 * n))
     (FK.betaParams (fun _ => 1) beta) q
-  let M := (Finset.univ : Finset (HexagonalBoxVertex n)).sup'
-    ⟨hexagonalBoxRoot n, Finset.mem_univ _⟩
-    (fun x => ∑ k : ↑(Finset.Icc 1 n),
-      hexagonalOuterInnerConn n q beta x k)
   have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
     (FK.activeBCProb_pos _ _
@@ -377,20 +388,8 @@ lemma hexagonalOuterInnerDenom_pos
     intro x k
     unfold hexagonalOuterInnerConn
     exact RevealmentTranslation.mean_indicator_nonneg hmu0 _
-  have hM : 0 ≤ M := by
-    let x : HexagonalBoxVertex n := hexagonalBoxRoot n
-    have hx : x ∈ (Finset.univ : Finset (HexagonalBoxVertex n)) := Finset.mem_univ _
-    have hx0 : 0 ≤ ∑ k : ↑(Finset.Icc 1 n),
-        hexagonalOuterInnerConn n q beta x k :=
-      Finset.sum_nonneg fun k _ => hconn0 x k
-    exact hx0.trans (Finset.le_sup'
-      (fun y => ∑ k : ↑(Finset.Icc 1 n),
-        hexagonalOuterInnerConn n q beta y k) hx)
-  have hnR : 0 < (n : Real) := by
-    exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hn)
   unfold hexagonalOuterInnerDenom
-  change 0 < 2 * (1 + M) / (n : Real)
-  positivity
+  exact hexagonalBox_denom_pos_of_nonneg n hn (hexagonalOuterInnerConn n q beta) hconn0
 
 open scoped Classical in
 lemma hexagonal_outer_inner_hcov
@@ -450,6 +449,25 @@ lemma hexagonal_outer_inner_hcov
     n hn D hD hsum
   exact hmain
 
+/-- For `n ≥ 1`, any family `c x k` and any box vertices `u, v`, with
+`M = max_x Σ_{k ∈ [1, n]} c x k`, the endpoint sums satisfy
+`Σ_{k ∈ [1, n]} c u k + Σ_{k ∈ [1, n]} c v k ≤ |[1, n]| · (2 (1 + M) / n)`. -/
+private lemma hexagonalBox_endpoint_sum_le (n : Nat) (hn : 1 ≤ n)
+    (c : HexagonalBoxVertex n → Nat → Real) (u v : HexagonalBoxVertex n) :
+    (∑ k : ↑(Finset.Icc 1 n), c u k) + (∑ k : ↑(Finset.Icc 1 n), c v k) ≤
+      (Fintype.card (↑(Finset.Icc 1 n)) : Real) *
+        (2 * (1 + (Finset.univ : Finset (HexagonalBoxVertex n)).sup'
+          ⟨hexagonalBoxRoot n, Finset.mem_univ _⟩
+          (fun x => ∑ k : ↑(Finset.Icc 1 n), c x k)) / (n : Real)) := by
+  have hu := Finset.le_sup' (fun x => ∑ k : ↑(Finset.Icc 1 n), c x k) (Finset.mem_univ u)
+  have hv := Finset.le_sup' (fun x => ∑ k : ↑(Finset.Icc 1 n), c x k) (Finset.mem_univ v)
+  have hnR : 0 < (n : Real) := by exact_mod_cast hn
+  have hcard : (Fintype.card (↑(Finset.Icc 1 n)) : Real) = n := by
+    rw [Fintype.card_coe, Nat.card_Icc]
+    norm_num
+  rw [hcard, mul_div_cancel₀ _ hnR.ne']
+  linarith
+
 open scoped Classical in
 lemma hexagonal_outer_inner_hcov_geom
     (n : Nat) (hn : 1 ≤ n) (q beta : Real)
@@ -469,27 +487,7 @@ lemma hexagonal_outer_inner_hcov_geom
     (fun x => ∑ k : ↑(Finset.Icc 1 n),
       hexagonalOuterInnerConn n q beta x k)
   let D := 2 * (1 + M) / (n : Real)
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta) hq0 omega).le
-  have hconn0 : ∀ x k, 0 ≤ hexagonalOuterInnerConn n q beta x k := by
-    intro x k
-    unfold hexagonalOuterInnerConn
-    exact RevealmentTranslation.mean_indicator_nonneg hmu0 _
-  have hM : 0 ≤ M := by
-    let x : HexagonalBoxVertex n := hexagonalBoxRoot n
-    have hx : x ∈ (Finset.univ : Finset (HexagonalBoxVertex n)) := Finset.mem_univ _
-    have hx0 : 0 ≤ ∑ k : ↑(Finset.Icc 1 n),
-        hexagonalOuterInnerConn n q beta x k :=
-      Finset.sum_nonneg fun k _ => hconn0 x k
-    exact hx0.trans (Finset.le_sup'
-      (fun y => ∑ k : ↑(Finset.Icc 1 n),
-        hexagonalOuterInnerConn n q beta y k) hx)
-  have hnR : 0 < (n : Real) := by
-    exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hn)
-  have hD : 0 < D := by dsimp [D]; positivity
+  have hD : 0 < D := hexagonalOuterInnerDenom_pos n hn q beta hq hbeta
   have hsum : ∀ e : (hexagonalBoxGraph n).edgeSet,
       (∑ k : ↑(Finset.Icc 1 n),
         (Lindeberg.mean mu (fun omega => if ConnOpenSet
@@ -504,31 +502,9 @@ lemma hexagonal_outer_inner_hcov_geom
           then (1 : Real) else 0))) ≤
         (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D := by
     intro e
-    have hu := Finset.le_sup'
-      (fun x => ∑ k : ↑(Finset.Icc 1 n),
-        hexagonalOuterInnerConn n q beta x k)
-      (Finset.mem_univ (hexagonalBoxEndU n e))
-    have hv := Finset.le_sup'
-      (fun x => ∑ k : ↑(Finset.Icc 1 n),
-        hexagonalOuterInnerConn n q beta x k)
-      (Finset.mem_univ (hexagonalBoxEndV n e))
-    have hcard : (Fintype.card (↑(Finset.Icc 1 n)) : Real) = n := by
-      rw [Fintype.card_coe, Nat.card_Icc]
-      norm_num
     rw [Finset.sum_add_distrib]
-    change
-      (∑ k : ↑(Finset.Icc 1 n),
-          hexagonalOuterInnerConn n q beta (hexagonalBoxEndU n e) k) +
-        (∑ k : ↑(Finset.Icc 1 n),
-          hexagonalOuterInnerConn n q beta (hexagonalBoxEndV n e) k) ≤
-        (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D
-    calc
-      _ ≤ M + M := add_le_add hu hv
-      _ ≤ (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D := by
-        rw [hcard]
-        dsimp [D]
-        rw [mul_div_cancel₀ _ hnR.ne']
-        linarith
+    exact hexagonalBox_endpoint_sum_le n hn (hexagonalOuterInnerConn n q beta)
+      (hexagonalBoxEndU n e) (hexagonalBoxEndV n e)
   have hmain := hexagonal_outer_inner_hcov n hn q beta D hq hbeta hD
     (by simpa [mu] using hsum)
   simpa [hexagonalOuterInnerDenom, mu, M, D] using hmain
@@ -637,26 +613,14 @@ lemma hexagonalBox_differential_inequality
   let D := 2 * (1 + M) / (n : Real)
   have hconn0 : ∀ x k, 0 ≤ hexagonalBoxConnMass n q beta x k := by
     intro x k
-    unfold hexagonalBoxConnMass Lindeberg.mean
-    exact Finset.sum_nonneg fun omega _ => mul_nonneg (by
-      change 0 ≤ if ConnOpenSet (hexagonalBoxEndU n) (hexagonalBoxEndV n)
-        omega x (hexagonalBoxShell n k) then (1 : Real) else 0
-      split_ifs <;> norm_num)
-        (FK.activeBCProb_pos (hexagonalBoxGraph n) (hexagonalBoxBoundaryGraph n)
-          (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-          (FK.betaParams_lt_one (fun _ => 1) beta)
-          (zero_lt_one.trans_le hq) omega).le
-  have hM : 0 ≤ M := by
-    let x : HexagonalBoxVertex n := hexagonalBoxRoot n
-    have hx : x ∈ (Finset.univ : Finset (HexagonalBoxVertex n)) := Finset.mem_univ _
-    have hx0 : 0 ≤ ∑ k : ↑(Finset.Icc 1 n),
-        hexagonalBoxConnMass n q beta x k :=
-      Finset.sum_nonneg fun k _ => hconn0 x k
-    exact hx0.trans
-      (Finset.le_sup' (fun y => ∑ k : ↑(Finset.Icc 1 n),
-        hexagonalBoxConnMass n q beta y k) hx)
-  have hnR : 0 < (n : Real) := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hn)
-  have hD : 0 < D := by dsimp [D]; positivity
+    unfold hexagonalBoxConnMass
+    exact RevealmentTranslation.mean_indicator_nonneg (fun omega =>
+      (FK.activeBCProb_pos (hexagonalBoxGraph n) (hexagonalBoxBoundaryGraph n)
+        (FK.betaParams_pos (fun _ => by norm_num) hbeta)
+        (FK.betaParams_lt_one (fun _ => 1) beta)
+        (zero_lt_one.trans_le hq) omega).le) _
+  have hD : 0 < D :=
+    hexagonalBox_denom_pos_of_nonneg n hn (hexagonalBoxConnMass n q beta) hconn0
   have hsum : ∀ e : (hexagonalBoxGraph n).edgeSet,
       (∑ k : ↑(Finset.Icc 1 n),
         (Lindeberg.mean mu (fun omega => if ConnOpenSet
@@ -667,29 +631,9 @@ lemma hexagonalBox_differential_inequality
           (hexagonalBoxEndV n e) (hexagonalBoxShell n k) then 1 else 0))) ≤
         (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D := by
     intro e
-    have hu := Finset.le_sup' (fun x => ∑ k : ↑(Finset.Icc 1 n),
-      hexagonalBoxConnMass n q beta x k)
-      (Finset.mem_univ (hexagonalBoxEndU n e))
-    have hv := Finset.le_sup' (fun x => ∑ k : ↑(Finset.Icc 1 n),
-      hexagonalBoxConnMass n q beta x k)
-      (Finset.mem_univ (hexagonalBoxEndV n e))
-    have hcard : (Fintype.card (↑(Finset.Icc 1 n)) : Real) = n := by
-      rw [Fintype.card_coe, Nat.card_Icc]
-      norm_num
     rw [Finset.sum_add_distrib]
-    change
-      (∑ k : ↑(Finset.Icc 1 n),
-          hexagonalBoxConnMass n q beta (hexagonalBoxEndU n e) k) +
-        (∑ k : ↑(Finset.Icc 1 n),
-          hexagonalBoxConnMass n q beta (hexagonalBoxEndV n e) k) ≤
-        (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D
-    calc
-      _ ≤ M + M := add_le_add hu hv
-      _ ≤ (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D := by
-        rw [hcard]
-        dsimp [D]
-        rw [mul_div_cancel₀ _ hnR.ne']
-        linarith
+    exact hexagonalBox_endpoint_sum_le n hn (hexagonalBoxConnMass n q beta)
+      (hexagonalBoxEndU n e) (hexagonalBoxEndV n e)
   obtain ⟨c, hc, hmain⟩ := activeBC_openCross_differential_inequality
     (hexagonalBoxGraph n) (hexagonalBoxBoundaryGraph n) (fun _ => 1)
     (fun _ => by norm_num) q beta beta0 hq hbeta hbeta0
