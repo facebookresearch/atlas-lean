@@ -29,7 +29,9 @@ namespace Real
 be a real sequence with no zero term. If a real number $r<1$ satisfies
 $|x_{n+1}|/|x_n|\le r$ for all sufficiently large $n$, then $x_n\to0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.13(a), p. 71. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.13(a), p. 71, https://www.jirka.org/ra/. Indices are shifted to start at
+zero. -/
 theorem tendsto_zero_of_eventually_abs_ratio_le {x : ℕ → ℝ} (hx : ∀ n, x n ≠ 0)
     {r : ℝ} (hr : r < 1) (h : ∀ᶠ n in atTop, |x (n + 1)| / |x n| ≤ r) :
     Tendsto x atTop (𝓝 0) := by
@@ -43,7 +45,9 @@ $(x_n)_{n\ge0}$ be a real sequence with no zero term. If a real number $r>1$ sat
 $|x_{n+1}|/|x_n|\ge r$ for all sufficiently large $n$, the set of absolute values
 $\{|x_n|:n\ge0\}$ has no upper bound.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.13(b), p. 71. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.13(b), p. 71, https://www.jirka.org/ra/. Indices are shifted to start at
+zero. -/
 theorem not_bddAbove_abs_of_eventually_le_ratio {x : ℕ → ℝ} (hx : ∀ n, x n ≠ 0)
     {r : ℝ} (hr : 1 < r) (h : ∀ᶠ n in atTop, r ≤ |x (n + 1)| / |x n|) :
     ¬ BddAbove (range fun n ↦ |x n|) := by
@@ -79,7 +83,9 @@ theorem sequence_ratio_test {x : ℕ → ℝ} (hx : ∀ n, x n ≠ 0) {L : ℝ}
 be a real sequence without zero terms. If the limit superior of $|x_{n+1}|/|x_n|$ in the
 extended real line is strictly less than $1$, then $x_n\to0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.15(a), p. 82. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.15(a), p. 82, https://www.jirka.org/ra/. The extended-real formulation is
+derived here. -/
 theorem tendsto_zero_of_limsup_abs_ratio_lt_one {x : ℕ → ℝ} (hx : ∀ n, x n ≠ 0)
     (h : limsup (fun n ↦ ((|x (n + 1)| / |x n| : ℝ) : EReal)) atTop < 1) :
     Tendsto x atTop (𝓝 0) := by
@@ -93,7 +99,9 @@ $(x_n)_{n\ge0}$ be a real sequence without zero terms. If the limit inferior of
 $|x_{n+1}|/|x_n|$ in the extended real line exceeds $1$, then the set
 $\{|x_n|:n\ge0\}$ has no upper bound.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.3, Exercise 2.3.15(b), p. 82. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.3, Exercise 2.3.15(b), p. 82, https://www.jirka.org/ra/. The extended-real formulation is
+derived here. -/
 theorem not_bddAbove_abs_of_one_lt_liminf_ratio {x : ℕ → ℝ} (hx : ∀ n, x n ≠ 0)
     (h : 1 < liminf (fun n ↦ ((|x (n + 1)| / |x n| : ℝ) : EReal)) atTop) :
     ¬ BddAbove (range fun n ↦ |x n|) := by
