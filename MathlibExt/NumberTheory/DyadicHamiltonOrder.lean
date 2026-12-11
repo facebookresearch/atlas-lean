@@ -108,7 +108,8 @@ For a quaternion $q=t+xi+yj+zk$ over the dyadic field $\mathbb Q_2$, where $i^2=
 and $k=ij$, its reduced norm $t^2+x^2+y^2+z^2$ is in $\mathbb Z_2$ exactly when $q$
 belongs to the $\mathbb Z_2$-lattice with basis $1,i,j,(1+i+j+k)/2$.
 
-Source: J. Voight, *Quaternion Algebras*, v1.0.7u, Exercise 13.1(b), pp. 206–207,
+Source: posed as an exercise in J. Voight, *Quaternion Algebras*, v1.0.7u, Exercise 13.1(b), pp.
+206–207,
 <https://jvoight.github.io/quat-book.pdf>. The parity descent is derived here. -/
 public theorem dyadic_norm_integral_iff (q : Quaternion ℚ_[2]) :
     (∃ n : ℤ_[2], normSq q = n) ↔ ∃ a b c d : ℤ_[2],
