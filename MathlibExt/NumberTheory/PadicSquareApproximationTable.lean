@@ -37,7 +37,7 @@ $x\equiv\pm478\pmod{2197}$ for $B_{13}(-4,3)$, and $x\equiv\pm11,\pm21\pmod{64}$
 $B_2(-7,6)$. There are no solutions for $B_7(-14,4)$. For $B_5(-25,4)$ the answer is
 $x\equiv\pm35\pmod{125}$, and for $B_5(2/3,3)$ it is $x\equiv\pm47\pmod{125}$.
 
-Source: K. Buzzard, [*L-functions*, Problem Sheet 1](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht1.pdf),
+Source: posed as an exercise in K. Buzzard, [*L-functions*, Problem Sheet 1](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht1.pdf),
 problem 8(i–vii), p. 1; the complete residue sets are derived here. -/
 public theorem padic_square_approximation_residue_table (x : ℤ) :
     let B (p : ℕ) (r : ℚ) (m : ℕ) := padicNorm p (r-x^2) ≤ (p:ℚ)^(-(m:ℤ))
