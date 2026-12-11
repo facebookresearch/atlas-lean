@@ -21,10 +21,10 @@ import Mathlib.Tactic.Ring
 /-!
 # ConvexML for reconstructed irreversible mutations
 
-The optimization starts with the observed ancestor–descendant transitions of the conservative
-reconstruction (Eq. (11)), not an arbitrary product of leaf marginals. `maskedLikelihood_eq`
-derives this product times the independent mask mass from the local Markov law on the pruned
-reconstruction. `logLikelihood_eq_groupedScore` groups repeated observations into cut and uncut
+The optimization starts with the ancestor–descendant transitions in the conservative reconstruction.
+`maskedLikelihood_eq` separates the independent mask from the reconstructed transition product;
+`maskedLikelihood_of_prunable` derives its prefix law by summing over the original forest.
+`logLikelihood_eq_groupedScore` groups repeated observations into cut and uncut
 counts, and `penalizedScore_concave` permits fractional pseudocounts on individual edges. The
 only topology data required by the optimization are the edge sets on the observed paths and
 on the root-to-leaf paths. The results therefore apply to arbitrary fixed path families as well.
@@ -670,5 +670,331 @@ theorem maskedLikelihood_eq {Y J E Ψ : Type*} [MeasurableSpace Y] [MeasurableSi
   rw [hmask, hprod, likelihood, ENNReal.ofReal_prod_of_nonneg (fun i _ => hn i)]
 
 end Missingness
+
+/-- For finite edges and observations, fixed leaf paths `p`, observations `o`, label law `q`,
+nonnegative rate `c`, real weight `w ≥ 0`, and minimum relative length `ε ≥ 0`, the penalized
+score is concave over ultrametric assignments of some depth `d` with `l e ≥ ε * d` for every
+edge. Its finite domain requires positive data likelihood, and positive exposure on every edge
+if `w > 0`. The depth varies with the candidate; this is not a constant lower bound.
+
+Sources: Prillo et al., *ConvexML*, paragraph following Eq. (16), doi:10.1093/sysbio/syaf054. -/
+theorem penalizedScore_concave_relative {E L I : Type*} [Fintype E] [Fintype I]
+    (p : L → Finset E) (q : PMF ℕ) (o : I → Observation E) (ε : NNReal) {c w : ℝ}
+    (hc : 0 ≤ c) (hw : 0 ≤ w) :
+    ConcaveOn ℝ {l : E → ℝ | (∃ d, Chronogram p d l ∧ ∀ e, (ε : ℝ) * d ≤ l e) ∧
+      0 < likelihood q o c l ∧ (0 < w → ∀ e, 0 < c * l e)} (penalizedScore q o c w) := by
+  have H := penalizedScore_concave p q o 0 hc hw
+  let S := {l : E → ℝ | (∃ d, Chronogram p d l ∧ ∀ e, (ε : ℝ) * d ≤ l e) ∧
+    0 < likelihood q o c l ∧ (0 < w → ∀ e, 0 < c * l e)}
+  have sub (l : E → ℝ) (h : l ∈ S) :=
+    let ⟨d, hd, _⟩ := h.1
+    And.intro (And.intro (Exists.intro d hd) h.2.1) (And.intro hd.2.1 h.2.2)
+  refine H.subset (fun _ h => sub _ h) ?_
+  intro x hx y hy a b ha hb hab
+  obtain ⟨dx, hdx, hex⟩ := hx.1
+  obtain ⟨dy, hdy, hey⟩ := hy.1
+  have hz := H.1 (sub _ hx) (sub _ hy) ha hb hab
+  refine ⟨⟨_, (hdx.smul ha).add (hdy.smul hb), fun e => ?_⟩, hz.1.2, hz.2.2⟩
+  change (ε : ℝ) * (a * dx + b * dy) ≤ a * x e + b * y e
+  calc
+    _ = a * ((ε : ℝ) * dx) + b * ((ε : ℝ) * dy) := by ring
+    _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left (hex e) ha)
+      (mul_le_mul_of_nonneg_left (hey e) hb)
+
+/-- Given a chronogram `l` of positive depth `d`, finite edge and observation types, label law
+`q`, reconstructed observations `o`, relative minimum `ε ≥ 0`, and weight `w`, normalization
+`(1,l) ↦ (d,l/d)` produces a positive-rate unit-depth pair, preserves the penalized score, and
+carries `l e ≥ ε*d` exactly to `(l/d) e ≥ ε`. It also preserves the finite-domain conditions:
+positive data likelihood and positive edge exposures if `w > 0`. The algebraic score identity
+holds for every real `w`; the statistical interpretation uses `w ≥ 0`.
+
+Sources: Prillo et al., *ConvexML*, Eqs. (15)–(16) and the following paragraph,
+doi:10.1093/sysbio/syaf054. -/
+theorem normalize_penalizedScore {E L I : Type*} [Fintype E] [Fintype I] (p : L → Finset E)
+    (q : PMF ℕ) (o : I → Observation E) (ε : NNReal) (w : ℝ) {l : E → ℝ} {d : ℝ}
+    (hl : Chronogram p d l) (hd : 0 < d) :
+    let u := d⁻¹ • l
+    (d, u) ∈ unitParameters p ∧ penalizedScore q o d w u = penalizedScore q o 1 w l ∧
+      ((∀ e, (ε : ℝ) * d ≤ l e) ↔ ∀ e, (ε : ℝ) ≤ u e) ∧
+      ((0 < likelihood q o 1 l ∧ (0 < w → ∀ e, 0 < l e)) ↔
+        (0 < likelihood q o d u ∧ (0 < w → ∀ e, 0 < d * u e))) := by
+  intro u
+  have he (e : E) : d * u e = l e := by
+    change d * (d⁻¹ * l e) = l e
+    rw [← mul_assoc, mul_inv_cancel₀ hd.ne', one_mul]
+  have hL : likelihood q o d u = likelihood q o 1 l := by
+    rw [likelihood_scale, mul_inv_cancel₀ hd.ne']
+  refine ⟨(normalize_isMaxOn_iff p q o hl hd).1, ?_, ?_, ?_⟩
+  · simp only [penalizedScore, hL, he, one_mul]
+  · apply forall_congr'
+    intro e
+    rw [← le_div_iff₀ hd, div_eq_inv_mul]
+    rfl
+  · simp only [hL, he]
+
+section Pruning
+open scoped ENNReal
+
+private noncomputable def stay (t : NNReal) := ENNReal.ofReal (Real.exp (-(t : ℝ)))
+private noncomputable def cut (t : NNReal) := ENNReal.ofReal (1 - Real.exp (-(t : ℝ)))
+
+private theorem cut_nonneg (t : NNReal) : 0 ≤ 1 - Real.exp (-(t : ℝ)) := by
+  rw [sub_nonneg, Real.exp_le_one_iff]; exact neg_nonpos.mpr t.2
+
+private theorem stay_add_cut (t : NNReal) : stay t + cut t = 1 := by
+  rw [stay, cut, ← ENNReal.ofReal_add (Real.exp_pos _).le (cut_nonneg t)]
+  simp
+
+private theorem stay_add (x y : NNReal) : stay (x + y) = stay x * stay y := by
+  simp [stay, Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le, mul_comm]
+
+private theorem cut_add (x y : NNReal) : cut (x + y) = stay x * cut y + cut x := by
+  unfold cut stay
+  rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← ENNReal.ofReal_add
+    (mul_nonneg (Real.exp_pos _).le (cut_nonneg y)) (cut_nonneg x)]
+  congr 1
+  simp only [NNReal.coe_add, neg_add, Real.exp_add]
+  ring
+
+/-- Propagate a nonnegative extended-real subtree likelihood `f` backward through one edge
+of nonnegative exposure `t` with mutation label law `q`. From an uncut parent, sum the uncut
+outcome and all possible cut outcomes: `exp(-t) f(none) + (1-exp(-t)) ∑ⱼ qⱼ f(some j)`.
+From an already cut parent the state is retained and the result is `f` at that state.
+
+Sources: Prillo et al., *ConvexML*, Eq. (12) and Supplementary Theorem A.4,
+doi:10.1093/sysbio/syaf054. -/
+noncomputable def propagate (q : PMF ℕ) (t : NNReal) (f : Option ℕ → ℝ≥0∞) : Option ℕ → ℝ≥0∞
+  | none => ENNReal.ofReal (Real.exp (-(t : ℝ))) * f none +
+      ENNReal.ofReal (1 - Real.exp (-(t : ℝ))) * ∑' j, q j * f (some j)
+  | some j => f (some j)
+
+private theorem propagate_none (q : PMF ℕ) (t : NNReal) (f : Option ℕ → ℝ≥0∞) :
+    propagate q t f none = stay t * f none + cut t * ∑' j, q j * f (some j) := rfl
+
+private theorem propagate_one (q : PMF ℕ) (t : NNReal) (a : Option ℕ) :
+    propagate q t (fun _ => 1) a = 1 := by
+  cases a with
+  | some => rfl
+  | none => simp [propagate_none, q.tsum_coe, stay_add_cut]
+
+private theorem propagate_zero (q : PMF ℕ) (f : Option ℕ → ℝ≥0∞) (a : Option ℕ) :
+    propagate q 0 f a = f a := by cases a <;> simp [propagate]
+
+private theorem propagate_mul_const (q : PMF ℕ) (t : NNReal) (f : Option ℕ → ℝ≥0∞)
+    (k : ℝ≥0∞) (a : Option ℕ) : propagate q t (fun s => f s * k) a = propagate q t f a * k := by
+  cases a with
+  | some => rfl
+  | none =>
+    simp only [propagate, add_mul, mul_assoc]
+    congr 1
+    rw [← ENNReal.tsum_mul_right]
+    simp only [mul_assoc]
+
+private theorem propagate_point (q : PMF ℕ) (t : NNReal) (a b : Option ℕ) :
+    propagate q t (fun s => if s = b then 1 else 0) a = ENNReal.ofReal (transition q a b t) := by
+  cases a with
+  | none =>
+    cases b with
+    | none => simp [propagate, transition]
+    | some j =>
+      simp [propagate, transition, mul_ite, ENNReal.ofReal_mul (cut_nonneg t),
+        ENNReal.ofReal_toReal (q.apply_ne_top j)]
+  | some i =>
+    cases b with
+    | none => simp [propagate, transition]
+    | some j => by_cases h : i = j <;> simp [propagate, transition, h]
+
+/-- For a label law `q`, nonnegative exposures `x,y`, any subtree likelihood `f` valued in
+`ℝ≥0∞`, and any parent state `a`, summing through two edges in succession equals summing through
+one edge of exposure `x+y`. This includes the countably many mutation labels and zero exposure.
+
+Sources: Prillo et al., *ConvexML*, Eq. (2) and the edge contraction in Supplementary Theorem A.4,
+doi:10.1093/sysbio/syaf054. -/
+theorem propagate_comp (q : PMF ℕ) (x y : NNReal) (f : Option ℕ → ℝ≥0∞) (a : Option ℕ) :
+    propagate q x (propagate q y f) a = propagate q (x + y) f a := by
+  cases a with
+  | some => rfl
+  | none =>
+    simp only [propagate_none, stay_add, cut_add]
+    change _ * (_ * _ + _ * _) + _ * (∑' j, q j * f (some j)) = _
+    ring
+
+/-- A finite descendant forest for one character. `empty` has no child edges, `fork` joins
+conditionally independent sibling forests at the same parent, and `edge t m T` leads to a node
+of exposure `t ≥ 0` and recorded state `m`, with descendants `T`. `m = none` means unobserved;
+`m = some none` records an uncut state. Inputs are arbitrary, not necessarily prunable.
+
+Sources: Prillo et al., *ConvexML*, Eqs. (2), (11) and Supplementary Theorem A.4,
+doi:10.1093/sysbio/syaf054. -/
+inductive RecordingForest where
+  /-- No descendants.
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+  | empty
+  /-- Two independent sibling forests conditionally on the parent's state.
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+  | fork (left right : RecordingForest)
+  /-- An edge with nonnegative exposure, a possibly missing recording, and a descendant forest.
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+  | edge (t : NNReal) (recording : Option (Option ℕ)) (descendants : RecordingForest)
+
+/-- The conditional probability of the recorded states of `T` given the parent state `a` under
+mutation label law `q`. Multiply sibling likelihoods, sum over all states at a missing node, and
+at a recorded node use its transition probability times its descendants' likelihood.
+
+Sources: Prillo et al., *ConvexML*, Eqs. (11)–(12), Supplementary Theorem A.4,
+doi:10.1093/sysbio/syaf054. -/
+noncomputable def RecordingForest.marginal (q : PMF ℕ) : RecordingForest → Option ℕ → ℝ≥0∞
+  | .empty, _ => 1
+  | .fork l r, a => l.marginal q a * r.marginal q a
+  | .edge t none T, a => propagate q t (T.marginal q) a
+  | .edge t (some b) T, a => ENNReal.ofReal (transition q a b t) * T.marginal q b
+
+/-- A forest is completely missing when every edge leads to an unrecorded node; at a fork both
+sides must be completely missing, and the empty forest qualifies.
+
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+def RecordingForest.Blank : RecordingForest → Prop
+  | .empty => True
+  | .fork l r => l.Blank ∧ r.Blank
+  | .edge _ m T => m = none ∧ T.Blank
+
+private theorem marginal_blank (q : PMF ℕ) (T : RecordingForest) (h : T.Blank) :
+    T.marginal q = fun _ => 1 := by
+  induction T with
+  | empty => rfl
+  | fork l r il ir => funext a; simp [RecordingForest.marginal, il h.1, ir h.2]
+  | edge t m T ih =>
+    obtain ⟨rfl, hT⟩ := h
+    funext a
+    simp [RecordingForest.marginal, ih hT, propagate_one]
+
+/-- A rooted tree with one distinguished next coordinate, decomposed along the path to it.
+`target` stores the incoming edge and all descendants of that coordinate. `step` stores an
+intermediate edge, its endpoint recording, the entire forest of off-path siblings below that
+endpoint, and the remaining path. This decomposition does not restrict the number of siblings.
+
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054;
+the pointed representation is used here to compare successive observed prefixes. -/
+inductive ObservationSpine where
+  /-- Incoming edge of the next observed coordinate and its descendants.
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+  | target (t : NNReal) (below : RecordingForest)
+  /-- An intermediate edge, the recording there, its off-path forest, and the continuation.
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+  | step (t : NNReal) (m : Option (Option ℕ)) (side : RecordingForest) (rest : ObservationSpine)
+
+/-- Restore the full uncontracted forest on a distinguished path, recording `m` at its target
+and keeping every original edge, side forest, and intermediate recording.
+
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+def ObservationSpine.fill (m : Option (Option ℕ)) : ObservationSpine → RecordingForest
+  | .target t T => .edge t m T
+  | .step t b T r => .edge t b (.fork T (r.fill m))
+
+/-- The single-observed-child condition for a topological prefix with a distinguished next
+node: its descendants are entirely missing, and at every missing intermediate node on its path
+all off-path sibling subtrees are entirely missing. Recorded intermediate nodes may have any
+side observations; no constraint is imposed on branches unrelated to this conditional step.
+
+Sources: Prillo et al., *ConvexML*, Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+def ObservationSpine.Prunable : ObservationSpine → Prop
+  | .target _ T => T.Blank
+  | .step _ m T r => (m = none → T.Blank) ∧ r.Prunable
+
+/-- Given a previously observed state `a` and accumulated nonnegative exposure `d`, read off the
+nearest recorded ancestor of the target and sum exposures from it to the target. A recorded
+intermediate node resets the state and distance; a missing intermediate node adds its exposure.
+
+Sources: Prillo et al., *ConvexML*, nearest observed ancestor in Eqs. (11)–(12) and
+Supplementary Theorem A.4, doi:10.1093/sysbio/syaf054. -/
+def ObservationSpine.nearest : ObservationSpine → Option ℕ → NNReal → Option ℕ × NNReal
+  | .target t _, a, d => (a, d + t)
+  | .step t none _ r, a, d => r.nearest a (d + t)
+  | .step _ (some b) _ r, _, _ => r.nearest b 0
+
+private theorem propagate_spine (q : PMF ℕ) (r : ObservationSpine) (hr : r.Prunable)
+    (b : Option ℕ) : ∀ (a : Option ℕ) (d : NNReal),
+    propagate q d ((r.fill (some b)).marginal q) a = propagate q d ((r.fill none).marginal q) a *
+      ENNReal.ofReal (transition q (r.nearest a d).1 b (r.nearest a d).2) := by
+  induction r with
+  | target t T =>
+    intro a d
+    have h := marginal_blank q T hr
+    simp only [ObservationSpine.fill, RecordingForest.marginal, h, propagate_one, mul_one,
+      ObservationSpine.nearest, one_mul]
+    simp_rw [← propagate_point q t _ b]
+    rw [propagate_comp, propagate_point]
+  | step t m T r ih =>
+    intro a d
+    cases m with
+    | none =>
+      have hT := marginal_blank q T (hr.1 rfl)
+      simpa only [ObservationSpine.fill, RecordingForest.marginal, hT, one_mul,
+        ObservationSpine.nearest, propagate_comp] using ih hr.2 a (d + t)
+    | some v =>
+      have h := ih hr.2 v 0
+      simp only [propagate_zero] at h
+      simp only [ObservationSpine.fill, RecordingForest.marginal, ObservationSpine.nearest, h,
+        ← mul_assoc]
+      exact propagate_mul_const q d _ _ a
+
+/-- Given a forest of root siblings, a path to the next coordinate satisfying the
+single-observed-child condition, label law `q`, fixed root state `a`, and any candidate state
+`b`, the uncontracted marginal with `b` observed equals the previous marginal times the
+irreversible transition from the nearest recorded ancestor over the sum of intervening edge
+exposures. Neither a nonzero prefix mass nor an assumed conditional-product formula is needed.
+
+Sources: Prillo et al., *ConvexML*, Eq. (11) and Supplementary Theorem A.4,
+doi:10.1093/sysbio/syaf054. -/
+theorem pruned_prefix_law (q : PMF ℕ) (side : RecordingForest) (r : ObservationSpine)
+    (hr : r.Prunable) (a b : Option ℕ) :
+    (RecordingForest.fork side (r.fill (some b))).marginal q a =
+      (RecordingForest.fork side (r.fill none)).marginal q a *
+        ENNReal.ofReal (transition q (r.nearest a 0).1 b (r.nearest a 0).2) := by
+  have h := propagate_spine q r hr b a 0
+  simp only [propagate_zero] at h
+  simp only [RecordingForest.marginal, h, mul_assoc]
+
+end Pruning
+
+open scoped ENNReal in
+/-- For a discrete normalized complete-history law `F` under counting measure, independent
+mask law `g ψ`, realized history `y₀`, observed coordinates `j` and transitions `o`, suppose
+that, for each next coordinate, `side i` and `r i` describe the original Markov forest for
+that topological prefix: for either a free or a specified target state, the event mass is
+its **uncontracted** tree marginal given an uncut root. Assume the single-observed-child
+condition on each distinguished path and agreement of the realized endpoint, nearest ancestor,
+and accumulated exposure with `o`. For nonnegative `c,l`, the masked likelihood is the mask
+probability times the transition product. The conditional transition premise in
+`maskedLikelihood_eq` is derived, not assumed. This does not implement ancestral reconstruction.
+
+Sources: Prillo et al., *ConvexML*, Proposition 1, Eqs. (11)–(12), Supplementary Theorem A.4,
+doi:10.1093/sysbio/syaf054. -/
+theorem maskedLikelihood_of_prunable {Y J E Ψ : Type*} [MeasurableSpace Y]
+    [MeasurableSingletonClass Y] [DecidableEq J] {n : ℕ}
+    (F : ProbabilityTheory.NormalizedDensityFamily Y (ℝ × (E → ℝ)) MeasureTheory.Measure.count)
+    (z : Y → J → Option ℕ) (y₀ : Y) (j : Fin n → J) (g : Ψ → PMF (Finset J)) (ψ : Ψ)
+    (q : PMF ℕ) (o : Fin n → Observation E) (side : Fin n → RecordingForest)
+    (r : Fin n → ObservationSpine) {c : ℝ} {l : E → ℝ} (hc : 0 ≤ c) (hl : ∀ e, 0 ≤ l e)
+    (hend : ∀ i, z y₀ (j i) = (o i).final) (hr : ∀ i, (r i).Prunable)
+    (ha : ∀ i, ((r i).nearest none 0).1 = (o i).initial)
+    (ht : ∀ i, (((r i).nearest none 0).2 : ℝ) = c * pathLength (o i).path l) :
+    let θ := (c, l)
+    let m := Finset.univ.image j
+    let mass := fun A : Set Y => ∑' y, A.indicator (F.dens θ) y
+    (∀ i : Fin n, ∀ b : Option (Option ℕ),
+      mass (prefixEvent z y₀ j i.val ∩ {y | ∀ s, b = some s → z y (j i) = s}) =
+        (RecordingForest.fork (side i) ((r i).fill b)).marginal q none) →
+      (∑' y, {y | maskedHistory (z y) m = maskedHistory (z y₀) m}.indicator
+        (fun y => F.dens θ y * g ψ m) y) = g ψ m * ENNReal.ofReal (likelihood q o c l) := by
+  intro θ m mass htree
+  apply maskedLikelihood_eq F z y₀ j g ψ q o hc hl hend
+  intro i s
+  have hbefore := htree i none
+  have hafter := htree i (some s)
+  simp only [reduceCtorEq, false_implies, implies_true, Set.ofPred_true, inter_univ] at hbefore
+  simp only [Option.some.injEq, forall_eq'] at hafter
+  change mass _ = mass _ * ENNReal.ofReal _
+  rw [hafter, hbefore, pruned_prefix_law q (side i) (r i) (hr i), ha i, ht i]
 
 end Domains.Biology.Phylogenetics.ConvexML

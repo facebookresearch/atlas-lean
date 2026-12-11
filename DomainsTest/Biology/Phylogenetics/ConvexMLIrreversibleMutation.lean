@@ -104,3 +104,55 @@ example (F : ProbabilityTheory.NormalizedDensityFamily Bool (ℝ × (Unit → �
     intro i s
     cases s <;> simp [prefixEvent, z, o, transition])
   simpa [likelihood, o, transition, m] using h'
+
+-- The minimum may be tight, including after rescaling. At depth two, an edge of length one
+-- meets a relative half-depth bound but would not meet a bound of three quarters.
+example (q : PMF ℕ) {I : Type*} [Fintype I] (o : I → Observation Bool) :
+    let l := fun _ : Bool => (1 : ℝ)
+    penalizedScore q o 2 (1/3) ((2 : ℝ)⁻¹ • l) = penalizedScore q o 1 (1/3) l ∧
+      (∀ e, (1/2 : ℝ) ≤ ((2 : ℝ)⁻¹ • l) e) ∧ ¬(∀ e, (3/4 : ℝ) ≤ ((2 : ℝ)⁻¹ • l) e) := by
+  intro l
+  let p := fun _ : Unit => ({false, true} : Finset Bool)
+  have h : Chronogram p 2 l :=
+    ⟨by norm_num, fun _ => by norm_num [l], by norm_num [p, l, pathLength]⟩
+  have hh := normalize_penalizedScore p q o (1/2) (1/3) h (by norm_num)
+  refine ⟨hh.2.1, hh.2.2.1.mp (fun _ => by norm_num [l]), fun hbad => ?_⟩
+  have := hbad true
+  norm_num [l] at this
+
+-- A hidden intermediate vertex with an entirely missing sibling subtree can be contracted.
+-- This compares the original tree marginal against the previous prefix times the transition
+-- over exposure 2 + 3, including a nonempty original side branch.
+example (q : PMF ℕ) (b : Option ℕ) :
+    let side := RecordingForest.edge 4 none .empty
+    let r := ObservationSpine.step 2 none side (.target 3 .empty)
+    (r.fill (some b)).marginal q none = (r.fill none).marginal q none *
+      ENNReal.ofReal (transition q none b 5) := by
+  intro side r
+  have hr : r.Prunable := by simp [r, side, ObservationSpine.Prunable, RecordingForest.Blank]
+  have h := pruned_prefix_law q .empty r hr none b
+  norm_num [r, ObservationSpine.nearest, RecordingForest.marginal] at h
+  exact h
+
+-- A recorded ancestor resets the path. A missing one with a second recorded branch cannot
+-- be contracted, even if that other edge has exposure zero.
+example :
+    let side := RecordingForest.edge 0 (some none) .empty
+    let tail := ObservationSpine.step 3 none .empty (.target 2 .empty)
+    (ObservationSpine.step 7 (some (some 4)) side tail).nearest none 0 = (some 4, 5) ∧
+      ¬(ObservationSpine.step 7 none side tail).Prunable := by
+  norm_num [ObservationSpine.nearest, ObservationSpine.Prunable, RecordingForest.Blank]
+
+-- Removing a shared hidden branch when both child states are observed changes the likelihood.
+-- Two zero-length children inherit their common hidden state: the joint uncut probability is
+-- one half, not the product of two marginal halves.
+example (q : PMF ℕ) :
+    let t : NNReal := ⟨Real.log 2, (Real.log_pos (by norm_num : (1 : ℝ) < 2)).le⟩
+    let child := RecordingForest.edge 0 (some none) .empty
+    let tree := RecordingForest.edge t none (.fork child child)
+    (tree.marginal q none).toReal = 1 / 2 ∧ (transition q none none t) ^ 2 = 1 / 4 := by
+  intro t child tree
+  have he : Real.exp (-(t : ℝ)) = 1 / 2 := by
+    change Real.exp (-(Real.log 2)) = 1 / 2
+    rw [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2), one_div]
+  norm_num [tree, child, RecordingForest.marginal, propagate, transition, he]
