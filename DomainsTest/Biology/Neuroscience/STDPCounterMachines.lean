@@ -112,3 +112,12 @@ example : ((loopPhase true).input.c12, (loopPhase true).input.c13, (loopPhase tr
     ((loopPhase false).input.c12, (loopPhase false).input.c13, (loopPhase false).input.c14) =
       (3/4, 0, 3/4) := by
   norm_num [loopPhase, snapshot, initial, stackWeight]
+
+-- A finite accepting run is also accepted when the driver executes all padding ticks.
+example : ∃ i s, sample (periodStep acceptsZero (1/4) (3/4) (1/4))
+    (initialNetwork 0 (1/4) [false]) i = some s ∧
+    periodStep acceptsZero (1/4) (3/4) (1/4) s = none ∧ s.input.c14 = 0 ∧
+    ∃ q, acceptsZero.final q = true ∧ s.control = 1/4 + q.val * (1/4) := by
+  apply (fullPeriod_accepts_iff acceptsZero (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) [false]).mpr
+  exact ⟨1, finalZero, rfl, rfl, rfl, rfl⟩
