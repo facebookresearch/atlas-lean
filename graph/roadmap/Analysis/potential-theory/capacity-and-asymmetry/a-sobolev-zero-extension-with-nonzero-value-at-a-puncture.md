@@ -1,6 +1,6 @@
 # A Sobolev zero extension with nonzero limiting value at a puncture
 
-Let $\Omega=B(0,1)\setminus\{0\}\subset\mathbb R^n$, $n\ge1$, and set $u(x)=1-|x|$ on $\Omega$. For every $1<p<\infty$, extending $u$ by zero on the complement gives a class in $W^{1,p}(\mathbb R^n)$. Nevertheless,
+Let $\Omega=B(0,1)\setminus\{0\}\subset\mathbb R^n$, $n\ge1$, and set $u(x)=1-|x|$ on $\Omega$. Let $E_0u$ be $u$ on $\Omega$ and zero on its complement. For every $1<p<\infty$, $E_0u$ represents the same $W^{1,p}(\mathbb R^n)$ class as the continuous cone $U(x)=\max\{1-|x|,0\}$. In particular $E_0u(0)=0$, but $\lim_{\Omega\ni x\to0}u(x)=U(0)=1$. In this exponent range,
 
 $$
 u\in W^{1,p}_0(\Omega)\quad\Longleftrightarrow\quad p\le n.
@@ -13,23 +13,23 @@ In particular, when $p>n$, a zero extension can be a whole-space Sobolev functio
 - [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Lebesgue measure on Euclidean spaces](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/README.md)
+- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): almost-everywhere equality and the Sobolev norms use Lebesgue volume on the ambient Euclidean space.
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof sketch
 
-The cone $U(x)=\max\{1-|x|,0\}$ is Lipschitz and compactly supported. Its weak gradient is bounded and vanishes outside the closed unit ball, so it belongs to every whole-space $W^{1,p}$ in the stated range. The literal zero extension takes value zero at the puncture, whereas $U(0)=1$; the two functions agree Lebesgue-almost everywhere.
-
-For $1<p\le n$, the origin has zero Sobolev $p$-capacity. The continuous representative $U$ vanishes on the complement of $\Omega$ except at that one point. Thus it vanishes there $p$-quasieverywhere, as required by the zero-boundary characterization. For $p>n$, the origin has positive $p$-capacity. The exterior ball-average test would then require an average tending to zero at the origin itself. Instead, for $0<r<1$ the mean of $U$ on $B(0,r)$ lies between $1-r$ and $1$, and hence tends to one. Changing the value at the single point does not change any of these averages.
+For $1<p\le n$, the continuous cone is quasicontinuous and its only nonzero value outside $\Omega$ is on a set of zero Sobolev $p$-capacity. Corollary 4.35 therefore gives membership. For $p>n$, Remark 4.36 would require a continuous whole-space representative that vanishes at every exterior point, including the origin. It agrees with $u$ almost everywhere on the open punctured ball, hence everywhere there by continuity, so its limit at the origin is one instead. The example also uses the exterior ball-average criterion: the means at the origin tend to one, and this point cannot be discarded as a capacity-zero exception.
 
 ## Proof depends on
 
-- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): compare the integral of the cone on the centered ball with the integrals of the two constant bounds.
+- [Atomless measures have null singletons](../../../MeasureTheory/measures/atomless-measures/null-singleton-class.md): Euclidean Lebesgue volume in positive dimension assigns zero mass to the origin, so changing its value changes neither the Sobolev class nor any ball integral.
+- [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md): every nonempty open ball in $\Omega$ has positive volume, so a continuous candidate equal to $u$ almost everywhere on $\Omega$ equals it throughout $\Omega$.
+- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): compare the integral of the continuous cone $U$ on the centered ball with the integrals of the two constant bounds.
 
 ## Expansion
 
-Supply the inhomogeneous singleton-capacity threshold and the exterior vanishing criteria (quasicontinuous representative or ball averages) in Corollary 4.35 and Theorem 4.37.
+Attach the inhomogeneous singleton-capacity threshold (Remarks 4.12(2), 4.13 and Lemma 4.14) and the exterior zero-boundary characterization (Corollary 4.35 with Remark 4.36, or equivalently Theorem 4.37), as used in Example 4.40.
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.5, Example 4.40, p. 120](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=123); [Corollary 4.35, Remark 4.36 and Theorem 4.37, pp. 117–118](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=120). The singleton-capacity cases used in the example are [§4.2, Remark 4.12(2), p. 99](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=102) and [Remark 4.13 and Lemma 4.14, pp. 100–101](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=103).
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.5, Example 4.40, p. 120](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=123); [Corollary 4.35, Remark 4.36 and Theorem 4.37, pp. 117–118](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=120). The singleton-capacity cases used in the example are [§4.2, Remark 4.12(2), p. 99](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=102) and [Remark 4.13 and Lemma 4.14, pp. 100–101](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=103). For the bounded Lipschitz cone’s whole-space regularity, see [Theorem 3.31, pp. 79–80](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=82).
