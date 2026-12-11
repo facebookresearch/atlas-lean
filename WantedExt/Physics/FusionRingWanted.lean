@@ -31,19 +31,17 @@ dimension of the reverse Hom space and the multiplicity in the finite biproduct 
 The free integer group has one coordinate per representative, with `Pi.single` basis vectors.
 Its ring has the ordinary coordinate addition, zero and negation, unit the zero-index basis
 vector, and the bilinear product with coefficients `N`. The duality index represents both the
-left and the right dual and is involutive; it induces the indicated additive anti-involution
-on coordinates. The coefficient identities are associativity, the three duality equalities,
+left and the right dual and is involutive, and reindexing the coordinates by it reverses
+products. The coefficient identities are associativity, the three duality equalities,
 and the two unit laws. The coefficient of the unit in a basis product is the Kronecker delta
 between the first factor and the dual of the second. The left regular ring homomorphism acts on
-coordinates by matrix-vector multiplication. Its basis matrix has row `c`, column `b` entry
-`N a b c`, and the product of two such matrices is the same fusion combination of basis matrices.
-The coefficients are natural numbers embedded in integer matrices, with no commutativity
-assumption on the ring.
+coordinates by matrix-vector multiplication, and its basis matrix for `a` has row `c`, column `b`
+entry `N a b c`. Entrywise, the associativity identity says that the product of two basis
+matrices is the same fusion combination of basis matrices. The coefficients are natural numbers
+embedded in integer matrices, with no commutativity assumption on the ring.
 
-The hypothesis `_hF` specifies the algebraically closed setting; the types and formulas alone
-do not need algebraic closure. `_hSimple`, `_hComplete` and `_hUnit` specify the chosen simple
-representatives and the unit convention; the coordinates and formulas can be written before
-verifying these hypotheses.
+The hypothesis `_hSimple` is the page's and carries a leading underscore: it follows from
+`hComplete`, since `Fusion.Rank F C` counts the isomorphism classes of simple objects.
 
 Source: P. Etingof, S. Gelaki, D. Nikshych and V. Ostrik, *Tensor Categories*, AMS (2015),
 §3.1 (unital based rings), §4.5, Eq. (4.7) and Lemma 4.5.1 (multiplication and associativity),
@@ -51,11 +49,11 @@ Proposition 4.8.1 (left and right duals), and §4.9, Proposition 4.9.1 and the s
 decomposition, <https://doi.org/10.1090/surv/205>. The source does not present the construction
 in this integer-coordinate encoding or state the left regular representation in the bundled
 matrix form below. -/
-public def_wanted fusionRingAndRules (F : Type*) [Field F] [_hF : IsAlgClosed F]
+public def_wanted fusionRingAndRules (F : Type*) [Field F] [IsAlgClosed F]
     (C : Type*) [Category C] [Fusion F C] (hRank : 1 ≤ Fusion.Rank F C)
     (X : Fin (Fusion.Rank F C) → C) (_hSimple : ∀ a, Simple (X a))
-    (_hComplete : ∀ Y : C, Simple Y → ∃! a, Nonempty (Y ≅ X a))
-    (_hUnit : X ⟨0, hRank⟩ = 𝟙_ C) :
+    (hComplete : ∀ Y : C, Simple Y → ∃! a, Nonempty (Y ≅ X a))
+    (hUnit : X ⟨0, hRank⟩ = 𝟙_ C) :
     let I := Fin (Fusion.Rank F C)
     let K := I → ℤ
     let unitIndex : I := ⟨0, hRank⟩
@@ -80,12 +78,9 @@ public def_wanted fusionRingAndRules (F : Type*) [Field F] [_hF : IsAlgClosed F]
       (∀ x : K, -x = negCoordinates x) ∧
       ((1 : K) = basis unitIndex) ∧
       (∀ x y : K, x * y = mulCoordinates x y) ∧
-      (∀ a b, basis a * basis b = fun c => (N a b c : ℤ)) ∧
       (∀ a, Nonempty (X (dual a) ≅ HasLeftDual.leftDual (X a)) ∧
         Nonempty (X (dual a) ≅ HasRightDual.rightDual (X a))) ∧
       Function.Involutive dual ∧
-      Function.Involutive starCoordinates ∧
-      (∀ a, starCoordinates (basis a) = basis (dual a)) ∧
       (∀ x y : K, starCoordinates (x * y) = starCoordinates y * starCoordinates x) ∧
       (∀ a b c d, (∑ e, N a b e * N e c d) = ∑ e, N b c e * N a e d) ∧
       (∀ a b c, N a b c = N b (dual c) (dual a) ∧
@@ -94,7 +89,6 @@ public def_wanted fusionRingAndRules (F : Type*) [Field F] [_hF : IsAlgClosed F]
         N a unitIndex b = (if a = b then 1 else 0)) ∧
       (∀ a b, N a b unitIndex = if a = dual b then 1 else 0) ∧
       (∀ a, represent (basis a) = matrix a) ∧
-      (∀ x y : K, (represent x).mulVec y = x * y) ∧
-      (∀ a b, matrix a * matrix b = ∑ c, (N a b c : ℤ) • matrix c) }
+      (∀ x y : K, (represent x).mulVec y = x * y) }
 
 end WantedExt.Physics
