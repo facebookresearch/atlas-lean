@@ -13,18 +13,17 @@ Here the essential spectrum of a self-adjoint operator is its spectrum with the 
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): symmetry means that the inner-product pairing is unchanged on interchanging the action of the operator between its two arguments on its domain; a self-adjoint operator equals its adjoint in domain and values.
-- [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md): the two defect spaces are eigenspaces of the adjoint on its actual domain at $+i$ and $-i$.
+- [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md): for a partial operator $T:D(T)\to H$, its eigenspace at $\lambda$ means $\{u\in D(T):Tu=\lambda u\}$. Equivalently it is the kernel of $T-\lambda\iota_T:D(T)\to H$, where $\iota_T$ is the inclusion. Use this convention for the defect spaces of $A^*$ and for the eigenvalue multiplicities of the extensions.
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md): each of the two defect spaces has finite dimension.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability is the standing Hilbert-space convention in the book.
-- [Eigenspace of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md): the multiplicity removed at an isolated eigenvalue is the dimension of its eigenspace.
 
 ## Proof depends on
 
-- [Finite-rank operators are compact](../spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md): write $R_j=(A_j-iI)^{-1}$, which is bounded on $H$. The defect-space resolvent formula gives $\operatorname{Ran}(R_1-R_2)\subseteq\ker(A^*-iI)$: the output uses the defect space at $i$, not at $-i$. The finite-rank difference is therefore compact. Weyl’s resolvent comparison at this common nonreal point gives equality of essential spectra.
+- [Finite-rank operators are compact](../spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md): take the common nonreal resolvent point $i$ and put $R_j=(A_j-iI)^{-1}$. Since $A\subseteq A_j=A_j^*$, adjoint inclusion gives $A_j\subseteq A^*$. Thus $R_jx\in D(A^*)$ and $(A^*-iI)R_jx=x$ for every $x\in H$. Subtracting places the range of the bounded difference $R_1-R_2$ in $\ker(A^*-iI)$, so its rank is finite and it is compact. Apply Weyl’s resolvent comparison at $i$.
 
 ## Expansion
 
-Attach the finite-defect resolvent comparison from Lemma 2.30 and the passage from compact resolvent difference to equality of essential spectra for possibly unbounded self-adjoint operators from Theorem 6.19, used together in Theorem 6.20.
+Attach the unbounded self-adjoint resolvent comparison in Theorem 6.19, pp. 171–172. If using the pinned singular-sequence formulation, use Lemma 6.17, pp. 170–171, to identify its essential spectrum with the spectrum minus isolated eigenvalues of finite multiplicity.
 
 ## Related topics
 
