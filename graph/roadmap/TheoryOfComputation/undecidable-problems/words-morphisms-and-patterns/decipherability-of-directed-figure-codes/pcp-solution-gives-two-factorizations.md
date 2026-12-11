@@ -1,12 +1,10 @@
-# A Post correspondence solution gives two factorizations
+# Building the two tilings from a Post correspondence solution
 
-Let $P=((x_i,y_i))_{i=1}^k$ consist of pairs of nonempty words over a finite alphabet, with $x_i\ne y_i$ for each $i$. Let $X(P)$ be its hooked-square code, with catenation without merging. If there are indices $i_1,\ldots,i_n$, $n\geq 2$, such that
+The forward direction of Moczurad's reduction starts with a Post correspondence solution. Its proof obligation is to construct the two factorizations using the basic and annex figures of the hooked-square code, with catenation **without** merging.
 
-$$
-x_{i_1}\cdots x_{i_n}=y_{i_1}\cdots y_{i_n},
-$$
+## Expansion
 
-then $X(P)$ is not uniquely decipherable, not multiset decipherable and not set decipherable. The construction gives the same directed figure by a tiling on the $x$ side and a tiling on the $y$ side.
+Let $P=((x_i,y_i))_{i=1}^k$ consist of pairs of nonempty words over a finite alphabet, with $x_i\ne y_i$ for each $i$. Given indices $i_1,\ldots,i_n$, $n\geq2$, for which $x_{i_1}\cdots x_{i_n}=y_{i_1}\cdots y_{i_n}$, specify the $x$- and $y$-side sequences of factors. Check that the translated domains on each side are disjoint, including where the end basic figure meets the annex row. The required witness is equality of the resulting directed figures up to translation, with different sets of factors in the two sequences.
 
 ## Depends on
 
@@ -20,4 +18,4 @@ then $X(P)$ is not uniquely decipherable, not multiset decipherable and not set 
 
 ## Sources
 
-- Włodzimierz Moczurad, [“Decidability of multiset, set and numerically decipherable directed figure codes”](https://doi.org/10.23638/DMTCS-19-1-11), *DMTCS* 19(1), no. 11 (2017), §4.2, Lemma 1, pp. 21–22; application to the three notions after Lemma 2, p. 24.
+- Włodzimierz Moczurad, [“Decidability of multiset, set and numerically decipherable directed figure codes”](https://doi.org/10.23638/DMTCS-19-1-11), *DMTCS* 19(1), no. 11 (2017), §4.2: Figures 8–9, pp. 19–20 (the pieces); Lemma 1 and Example 7, Figures 10–11, pp. 21–23 (the forward tilings); discussion after Lemma 2, p. 24 (the three decipherability notions).

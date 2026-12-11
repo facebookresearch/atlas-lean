@@ -1,6 +1,6 @@
 # The 25-square replacement for numerical decipherability
 
-The two factorizations in the hooked-square reduction have the same number of figures. For numerical decipherability, Moczurad replaces each basic directed hooked square by 25 squares: on the $x$ side they are connected into one figure, whereas on the $y$ side they are disconnected. Figures 12 and 13 illustrate two orientations; their new hook symbols $p,p_i$ are chosen separately for each original square.
+The two sequences of factors in Moczurad’s forward construction have the same length. For numerical decipherability, Moczurad replaces each basic directed hooked square by 25 squares: on the $x$ side they are connected into one figure, whereas on the $y$ side they are disconnected. Figures 12 and 13 illustrate two orientations; their new hook symbols $p,p_i$ are chosen separately for each original square.
 
 ## Expansion
 
@@ -14,7 +14,7 @@ Specify the replacement pieces for each orientation used in the reduction and ve
 ## Proof depends on
 
 - [When two directed hooked squares can be catenated](hooked-square-catenation.md)
-- [A Post correspondence solution gives two factorizations](pcp-solution-gives-two-factorizations.md)
+- [Building the two tilings from a Post correspondence solution](pcp-solution-gives-two-factorizations.md)
 - [A double factorization yields a Post correspondence solution](double-factorization-gives-pcp-solution.md)
 
 ## Sources

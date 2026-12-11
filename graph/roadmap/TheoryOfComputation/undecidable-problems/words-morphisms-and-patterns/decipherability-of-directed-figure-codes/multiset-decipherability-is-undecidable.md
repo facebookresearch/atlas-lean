@@ -1,6 +1,6 @@
 # Multiset decipherability is undecidable for two-sided directed figure codes
 
-No algorithm decides whether a given two-sided code $X$ of directed figures is multiset decipherable under catenation without merging. Here $X$ is a finite nonempty set of nonempty directed figures over a finite nonempty alphabet. Multiset decipherability means that whenever two defined catenations of members of $X$ give the same directed figure up to translation, each member of $X$ occurs equally often in the two factorizations; the order may differ.
+Fix a finite nonempty alphabet $\Sigma$, and let the input $X$ range over two-sided codes of directed figures over $\Sigma$. No algorithm decides whether $X$ is multiset decipherable under catenation without merging. A code here is a finite nonempty set of nonempty directed figures. Multiset decipherability means that whenever two defined catenations of members of $X$ give the same directed figure up to translation, each member of $X$ occurs equally often in the two factorizations; the order may differ.
 
 ## Depends on
 
@@ -11,7 +11,7 @@ No algorithm decides whether a given two-sided code $X$ of directed figures is m
 
 - [The Post correspondence input for the hooked-square reduction](pcp-input-for-hooked-squares.md)
 - [The hooked-square code is two-sided](hooked-square-code-is-two-sided.md)
-- [A Post correspondence solution gives two factorizations](pcp-solution-gives-two-factorizations.md)
+- [Building the two tilings from a Post correspondence solution](pcp-solution-gives-two-factorizations.md)
 - [A double factorization yields a Post correspondence solution](double-factorization-gives-pcp-solution.md)
 
 ## Sources

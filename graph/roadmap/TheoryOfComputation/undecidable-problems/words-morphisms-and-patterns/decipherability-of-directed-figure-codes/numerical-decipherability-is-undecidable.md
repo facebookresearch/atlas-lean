@@ -1,6 +1,6 @@
 # Numerical decipherability is undecidable for two-sided directed figure codes
 
-No algorithm decides whether a given two-sided code $X$ of directed figures is numerically decipherable under catenation without merging. Here $X$ is a finite nonempty set of nonempty directed figures over a finite nonempty alphabet. Numerical decipherability means that whenever two defined catenations of members of $X$ give the same directed figure up to translation, they have the same number of factors, regardless of which figures occur.
+Fix a finite nonempty alphabet $\Sigma$, and let the input $X$ range over two-sided codes of directed figures over $\Sigma$. No algorithm decides whether $X$ is numerically decipherable under catenation without merging. A code here is a finite nonempty set of nonempty directed figures. Numerical decipherability means that whenever two defined catenations of members of $X$ give the same directed figure up to translation, they have the same number of factors, regardless of which figures occur.
 
 ## Depends on
 

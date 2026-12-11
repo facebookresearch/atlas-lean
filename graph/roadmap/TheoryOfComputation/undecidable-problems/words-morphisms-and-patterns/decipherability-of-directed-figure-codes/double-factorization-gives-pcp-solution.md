@@ -17,7 +17,7 @@ The same conclusion holds if $X(P)$ fails multiset decipherability or if it fail
 ## Proof depends on
 
 - [When two directed hooked squares can be catenated](hooked-square-catenation.md)
-- [A Post correspondence solution gives two factorizations](pcp-solution-gives-two-factorizations.md)
+- [Building the two tilings from a Post correspondence solution](pcp-solution-gives-two-factorizations.md)
 
 ## Sources
 
