@@ -387,18 +387,23 @@ theorem not_mem_baseSet {c b : I} (hb : height c b = 0) {F : Type*} [Topological
   have z := IntervalFamily.height_zero_on_chart (height c) q hq hb _ htU
   exact (not_le_of_gt hpos) (z ▸ along b c t)
 
+universe u
+
 /-- **The triangle projected onto an edge is a fibration but not a fiber bundle.** For
-any placement of the third vertex on the base edge, the resulting projection of the standard
-two-simplex has disk homotopy lifting. For any proposed model fiber there is a point of the
-edge over which no local trivialization with that model exists.
+any placement of the third vertex on the base edge, the projection of the standard two-simplex
+has homotopy lifting for every parameter space. For any proposed model fiber there is a point
+of the edge over which no local trivialization with that model exists.
 
 Source: Posed as Exercise 9 in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §4.3, p. 419. -/
+edition, §4.3, p. 419, with the all-space fibration convention of §4.2, p. 375. -/
 theorem fibration_not_bundle (c : I) (F : Type*) [TopologicalSpace F] :
-    (project c).IsSerreFibration ∧ ∃ b : I, ∀ e : Trivialization F (project c), b ∉ e.baseSet := by
-  refine ⟨fun _ g H hg ↦ ?_, ?_⟩
-  · obtain ⟨L, hL, pL, _⟩ := exists_regularLift c g H (fun x ↦ (hg x).symm)
+    (∀ (X : Type u) [TopologicalSpace X] (g : C(X, StdSimplex ℝ (Fin 3))) (H : C(I × X, I)),
+      (∀ x, project c (g x) = H (0, x)) → ∃ L : C(I × X, StdSimplex ℝ (Fin 3)),
+        (∀ x, L (0, x) = g x) ∧ ∀ z, project c (L z) = H z) ∧
+    ∃ b : I, ∀ e : Trivialization F (project c), b ∉ e.baseSet := by
+  refine ⟨fun X _ g H hg ↦ ?_, ?_⟩
+  · obtain ⟨L, hL, pL, _⟩ := exists_regularLift c g H hg
     exact ⟨L, hL, pL⟩
   · obtain ⟨b, hb⟩ := exists_collapsed c; exact ⟨b, fun e ↦ not_mem_baseSet hb e⟩
 
