@@ -10,7 +10,6 @@ module
 
 public import Domains.Biology.Neuroscience.DirectMethodNonstationaryInfo
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-! Checks for the trial and time indices, unobserved words, and deterministic responses. -/
 
@@ -29,7 +28,7 @@ example : directInformation (wordFrequency (fun (_ : ℕ) (t : Bool) => t) 1) = 
   rw [empirical_information_eq_mean_divergence]
   simp only [Fintype.expect_eq_sum_div_card, divergenceToPool, tsum_fintype,
     wordFrequency_eq_indicator_sum]
-  norm_num [Fintype.sum_bool] <;> ring
+  norm_num [Fintype.sum_bool]
 
 -- Pooling at a single observation time gives zero information, even on an infinite alphabet.
 example (x : ℕ → Unit → ℕ) (m : ℕ) : directInformation (wordFrequency x m) = 0 := by
