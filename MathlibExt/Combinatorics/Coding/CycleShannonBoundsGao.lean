@@ -14,11 +14,11 @@ import Mathlib.Data.Nat.Digits.Defs
 /-!
 # Gao's length-200 code for the seven-cycle
 
-Gao and Buys–Polak–Zuiddam use the same 367 starting words, eight pairs and forty-block product
-tree for the seven-cycle, but different auxiliary sets. Here the auxiliary words are generated
+Gao uses 367 starting words, eight pairs and a forty-block product tree for the seven-cycle (§4–§5).
+Here the auxiliary words are generated
 from the common base by Gao's coordinate transformation and one replacement (§4). Kernel checks
 verify pairwise separation, absence of words meeting both port labels, and the base profile with
-321 neutral words (not 322). The product then gives Gao's printed size directly, without
+321 neutral words. The product then gives Gao's printed size directly, without
 truncating a larger code or enumerating the words in dimension 200.
 -/
 
