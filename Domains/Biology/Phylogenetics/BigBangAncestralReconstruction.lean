@@ -358,7 +358,7 @@ theorem LineageTree.exists_uniform_leaf_tv_bound_of_not_bigBang
             tvDist (cut B a) (cut B b) / 2 ≤ C₀ := by
   classical
   rw [T.bigBang_iff_infinite_cut] at hbang
-  push_neg at hbang
+  push Not at hbang
   obtain ⟨s, hs, hfin⟩ := hbang
   let C := range (fun i ↦ T.path i s)
   let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
@@ -377,7 +377,7 @@ theorem LineageTree.exists_uniform_leaf_tv_bound_of_not_bigBang
   have hp : 0 < ν.real univ := ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)
   have hcut : tvDist (Q a) (Q b) / 2 ≤ 1 - ν.real univ := by
     have h := tvDist_triangle (Q a) ν (Q b)
-    rw [tvDist_of_ge hμ, tvDist_of_le hν, probReal_univ, probReal_univ] at h
+    rw [tvDist_of_ge hμ, tvDist_of_le hν, probReal_univ (μ := Q a), probReal_univ (μ := Q b)] at h
     linarith
   have contract (n : ℕ) : tvDist (leaf n a) (leaf n b) / 2 ≤ tvDist (Q a) (Q b) / 2 := by
     obtain ⟨K, hmk, hk⟩ := hK n
