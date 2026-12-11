@@ -54,8 +54,8 @@ example : (0 : Fin 3) ∈ weightedUncoveredSet condorcetProfile ((√5 - 1) / 2)
       norm_num
       linarith
 
-/-- Rules selecting from the $\varphi$-weighted uncovered set of the Condorcet elections have
-distortion at most $2 + \sqrt 5$. -/
+/-- Rules selecting from the $\varphi$-weighted uncovered set, for three voters and three
+candidates, have distortion at most $2 + \sqrt 5$. -/
 example (f : Profile (Fin 3) (Fin 3) → Fin 3)
     (hf : ∀ σ, f σ ∈ weightedUncoveredSet σ ((√5 - 1) / 2)) :
     distortion f ≤ ENNReal.ofReal (2 + √5) :=
