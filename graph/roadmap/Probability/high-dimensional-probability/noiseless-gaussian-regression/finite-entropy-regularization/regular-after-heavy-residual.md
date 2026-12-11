@@ -8,10 +8,12 @@ Let $n\ge1$, let $\mu$ be a probability measure on $\mathbb R^n$ and let $C$ be 
 
 - [First-heavy refinement with residual attempts](refinement-procedure.md)
 - [Regular laws on a dyadic cell](regular-law.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
 - [First-heavy cells are disjoint and lie above every heavy cell](first-heavy-cells.md)
+- [Measurable Set carrier](../measurable-set-carrier.md)
 
 ## Sources
 

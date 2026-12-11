@@ -31,6 +31,9 @@ There is $n_0$ such that for every $n\ge n_0$, every such cell $Q$ and every suc
 - [Carrier](../carrier.md)
 - [Uniform Cell](../uniform-cell.md)
 - [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
@@ -39,10 +42,13 @@ There is $n_0$ such that for every $n\ge n_0$, every such cell $Q$ and every suc
 - [Regularity of the terminal conditional laws](terminal-regularity.md)
 - [Entropy, depth and attempt budgets after finitely many attempts](truncated-budgets.md)
 
+## Remarks
+
+The development's comparison input for this theorem is the [Claimed statement: `GaussianFiniteEntropy.lean`, lines 198–200](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianFiniteEntropy.lean#L198-L200); its proof there is a placeholder. The proof cited under Sources is the development's own.
+
 ## Sources
 
 - [Claimed proof of `finite_expected_regularization`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/Main.lean#L12-L22)
 - [Claimed proofs of the terminal depth, attempt and relative entropy budgets, `terminal_depth_integrable`, `terminal_attempts_budget` and `terminal_ennreal_budget`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/TerminalBudget.lean#L12-L127)
-- [Claimed statement: `GaussianFiniteEntropy.lean`, lines 198–200](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianFiniteEntropy.lean#L198-L200)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/140.md)
 - OpenAI, [*Localization costs and information growth for exact Gaussian observations*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Localization-costs-and-information-growth-for-exact-Gaussian-observations-September-27-2026/paper.pdf#page=24), Lemma 5.2 (Finite expected regularization) and its proof, pp. 24–25, claimed (preprint, 27 Sep 2026)

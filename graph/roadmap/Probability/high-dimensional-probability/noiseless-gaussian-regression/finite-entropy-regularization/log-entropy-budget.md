@@ -22,8 +22,20 @@ Here $\ell(Q_h)-\ell(Q)$ is truncated at $0$, and $\log\frac{dP}{dU_Q}$ is the l
 - [First-heavy refinement with residual attempts](refinement-procedure.md)
 - [Uniform Cell](../uniform-cell.md)
 - [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
+
+- [Measurable Set carrier](../measurable-set-carrier.md)
+- [Volume carrier](../volume-carrier.md)
+
+## Expansion
+
+Give pages to the development's other ingredients of this proof, and list them under Proof depends on:
+
+- the relative entropy of conditioned laws: for probability measures $P\ll\nu$ with $D(P\|\nu)<\infty$ and measurable sets $E\subseteq R$ with $P(E)>0$ and $\nu(R)>0$, the relative entropy $D\bigl(P(\,\cdot\mid E)\,\big\|\,\nu(\,\cdot\mid R)\bigr)$ is finite and $P(E)\,D\bigl(P(\,\cdot\mid E)\,\big\|\,\nu(\,\cdot\mid R)\bigr)=\int_E\log\frac{dP}{d\nu}\,dP-P(E)\log P(E)+P(E)\log\nu(R)$ (`klDiv_cond_cond`);
+- the surprisal bound for the event of a log: if $P(Q)=1$ and $P(E_h)>0$, then $-\log P(E_h)\le\frac{n\log2}{2}\bigl(\ell(Q_h)-\ell(Q)\bigr)+J(h)$ (`path_label_surprisal`);
+- the uniform mass of a descendant: for $n\ge1$ and a descendant $R$ of a cell $C$, $U_C(R)=2^{-n(\ell(R)-\ell(C))}$ (`uniformCell_descendant_mass`).
 
 ## Sources
 
@@ -31,4 +43,5 @@ Here $\ell(Q_h)-\ell(Q)$ is truncated at $0$, and $\log\frac{dP}{dU_Q}$ is the l
 - [Source definition of the residual surprisals and their sum along a log](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/Rewards.lean#L12-L27)
 - [Claimed proof of the surprisal bound for the event of a log, `path_label_surprisal`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/Rewards.lean#L123-L171)
 - [Claimed proof of the relative entropy of conditioned laws, `klDiv_cond_cond`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/EntropyChain.lean#L84-L113)
+- [Claimed proof of the uniform mass of a descendant, `uniformCell_descendant_mass`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/ConditionalLaws.lean#L45-L55)
 - OpenAI, [*Localization costs and information growth for exact Gaussian observations*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Localization-costs-and-information-growth-for-exact-Gaussian-observations-September-27-2026/paper.pdf#page=23), equation (33), p. 23, and the density updates and path inequality (35) in the proof of Lemma 5.2, p. 24, claimed (preprint, 27 Sep 2026)

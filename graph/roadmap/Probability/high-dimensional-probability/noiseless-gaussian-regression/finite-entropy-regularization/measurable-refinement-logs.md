@@ -12,10 +12,12 @@ Let $n\ge1$, let $P$ be a measure on the Borel sets of $\mathbb R^n$ and let $Q$
 ## Depends on
 
 - [First-heavy refinement with residual attempts](refinement-procedure.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 
 - [First-heavy cells are disjoint and lie above every heavy cell](first-heavy-cells.md)
+- [Measurable Set carrier](../measurable-set-carrier.md)
 
 ## Sources
 
