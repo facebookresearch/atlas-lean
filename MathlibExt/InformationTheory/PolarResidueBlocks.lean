@@ -30,7 +30,9 @@ and odd rows separately; their entries in row $a$ are siblings and feed `polarBi
 two outputs at rows $2a$ and $2a+1$, respectively.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.7, pp. 329–330 (within-column recursion). -/
+version of August 26, 2025, §16.5.1, equation (16.11), p. 326, and §16.5.2, Proposition
+16.5.6(1) and Lemma 16.5.7, pp. 329–330 (the recursion on all positions of a word whose length is
+a power of two); the column form is introduced here. -/
 @[expose] def butterfly : (j : ℕ) → (Fin (2 ^ j) → Bool) → Fin (2 ^ j) → Bool
   | 0, w => w
   | j + 1, w => fun i ↦
@@ -39,11 +41,13 @@ version of August 26, 2025, §16.5.2, Lemma 16.5.7, pp. 329–330 (within-column
     if i.modNat = 0 then pair.1 else pair.2
 
 /-- **Intermediate layer on a whole word.** Write $j$ for the number of processed bits and
-$m$ for the number of suffix columns ($m=2^r$ for $r$ remaining bits). A word is recorded as
-`w c a`, at ordinary position $ma+c$. Apply the $j$ butterfly levels to every column.
+$m$ for the number of suffix columns. A word is recorded as $w(c,a)$, at ordinary position
+$ma+c$. Apply the $j$ butterfly levels to every column.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.7, pp. 329–330 (intermediate word). -/
+version of August 26, 2025, §16.5.1, equation (16.11), p. 326 (the intermediate word, for a word
+whose length is a power of two; §16.5.2, p. 329, groups its positions by residue); the grid form
+for any width $m$ is introduced here. -/
 @[expose] def layer (j : ℕ) {m : ℕ} (w : Fin m → Fin (2 ^ j) → Bool) : Fin m → Fin (2 ^ j) → Bool :=
   fun c ↦ butterfly j (w c)
 
@@ -51,17 +55,22 @@ version of August 26, 2025, §16.5.2, Lemma 16.5.7, pp. 329–330 (intermediate 
 $c<m$ still agree throughout that column after the intermediate polar layer.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Lemma 16.5.7, p. 330. -/
+version of August 26, 2025, §16.5.2, Lemma 16.5.7, p. 330 (stated there for words whose length
+is a power of two, with a power-of-two number of residue columns); the form for any width $m$ is
+proved here. -/
 theorem layer_local (j : ℕ) {m : ℕ} (c : Fin m) (v w : Fin m → Fin (2 ^ j) → Bool)
     (h : v c = w c) : layer j v c = layer j w c := congrArg (butterfly j) h
 
-/-- **Sibling residue classes.** At a level with suffix width $m>0$, siblings have flat
-positions $(2a)m+c$ and $(2a+1)m+c$ for $c<m$. Their common residue class modulo $m$ is the
-disjoint union of the preceding residue classes $c$ and $m+c$ modulo $2m$. The membership
-identity applies to every flat position $k$ (and hence to any finite word).
+/-- **Sibling residue classes.** At a level with suffix width $m>0$, for $c<m$ and every natural
+number $a$, siblings have flat positions $(2a)m+c$ and $(2a+1)m+c$, which lie in the residue
+classes $c$ and $m+c$ modulo $2m$. Their common residue class modulo $m$ is the disjoint union of
+the preceding residue classes $c$ and $m+c$ modulo $2m$: every natural number $k$ satisfies
+$k \equiv c \pmod{m}$ exactly when $k \equiv c$ or $k \equiv m+c \pmod{2m}$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(1), p. 329. -/
+version of August 26, 2025, §16.5.1, Definition 16.5.1, p. 326, and §16.5.2, Proposition
+16.5.6(1) and its proof, pp. 329–330 (the source numbers positions from 1 and takes $m$ a power
+of two); the form for any $m>0$ is proved here. -/
 theorem sibling_residues {m : ℕ} (c : Fin m) (a k : ℕ) :
     (2 * a * m + c) % (2 * m) = c ∧ ((2 * a + 1) * m + c) % (2 * m) = m + c ∧
     m + (c : ℕ) ≠ c ∧ (k % m = c ↔ k % (2 * m) = c ∨ k % (2 * m) = m + c) := by
@@ -87,7 +96,8 @@ their entries and places the outputs in column $c$ at rows $2a$ and $2a+1$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.5, equation (16.11), p. 326, and Proposition 16.5.6(1), pp.
-329–330. -/
+329–330 (stated there for words whose length is a power of two); the grid form for any width $m$
+is proved here. -/
 theorem layer_siblings (j : ℕ) {m : ℕ} (w : Fin m → Fin (2 ^ (j + 1)) → Bool)
     (a : Fin (2 ^ j)) (c : Fin m) :
     let old (d : Fin (2 * m)) (u : Fin (2 ^ j)) :=
@@ -107,8 +117,8 @@ mass equal to the product of the corresponding point masses. The value type is f
 Using this construction twice permits a different Bernoulli bias at every position.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(2), pp. 329–330 (independent source
-coordinates). -/
+version of August 26, 2025, §16.5.1, p. 326, and §16.5.2, Lemma 16.5.7, p. 330 (independent
+input bits that all have one Bernoulli law); the product of arbitrary laws is introduced here. -/
 @[expose] noncomputable def productLaw {C A : Type*} [Fintype C] [DecidableEq C] [Fintype A]
     (p : C → PMF A) : PMF (C → A) :=
   PMF.ofFintype (fun w ↦ ∏ c, p c (w c)) (by
@@ -136,7 +146,10 @@ column laws. In particular $p_c$ may be a product of distinct Bernoulli laws; no
 between two output bits in the same column is asserted.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(2) and Lemma 16.5.7, pp. 329–330. -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(2) and Lemma 16.5.7, pp. 329–330
+(stated there for one column against the others, with independent input bits that all have one
+Bernoulli law, on a word whose length is a power of two); the product over all columns for
+arbitrary column laws is proved here. -/
 theorem layer_product (j : ℕ) {m : ℕ} (p : Fin m → PMF (Fin (2 ^ j) → Bool)) :
     (productLaw p).map (layer j) = productLaw (fun c ↦ (p c).map (butterfly j)) :=
   map_product p (fun _ ↦ butterfly j)
@@ -147,7 +160,9 @@ into row $a$ of column $c$ and perform the intermediate transform. The resulting
 factors over residues $c$, without postulating any independence of the output.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(2) and Lemma 16.5.7, pp. 329–330. -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(2) and Lemma 16.5.7, pp. 329–330
+(stated there for independent input bits that all have one Bernoulli law, on a word whose length
+is a power of two); the form with one law per bit and any width $m$ is proved here. -/
 theorem independent_bits_layer (j m : ℕ) (p : Fin (2 ^ j * m) → PMF Bool) :
     (productLaw p).map (fun w ↦ layer j (fun c a ↦ w (finProdFinEquiv (a, c)))) =
       productLaw (fun c ↦ (productLaw (fun a ↦ p (finProdFinEquiv (a, c)))).map
@@ -186,7 +201,9 @@ $p_c$ at depth $j$. Splitting the resulting word into column $c$ and the array o
 columns yields an independent pair, with both component distributions explicitly identified.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(2), pp. 329–330. -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(2), pp. 329–330 (stated there for
+independent input bits that all have one Bernoulli law, on a word whose length is a power of
+two); the form for arbitrary independent column laws and any width $m$ is proved here. -/
 theorem column_complement (j : ℕ) {m : ℕ} (p : Fin m → PMF (Fin (2 ^ j) → Bool)) (c : Fin m) :
     ((productLaw p).map (layer j)).map (Equiv.piSplitAt c (fun _ ↦ Fin (2 ^ j) → Bool)) =
       prodJoint ((p c).map (butterfly j))
@@ -236,7 +253,8 @@ all its rows before $a$. It also supplies row $a$ exactly when $d<c$. These are 
 preceding the target in row-major order on the finite grid.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(3), pp. 329–330 (prefix indexing). -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(3), pp. 329–330 (the prefix of earlier
+flat positions); the grid indexing is introduced here. -/
 abbrev Earlier {R m : ℕ} (a : Fin R) (c d : Fin m) := {u : Fin R // u < a ∨ u = a ∧ d < c}
 
 /-- **Flat order equals row-major order.** At width $m$, position $(u,d)$ precedes $(a,c)$
@@ -244,7 +262,8 @@ exactly when its flat index $mu+d$ is smaller than $ma+c$. Thus the row and colu
 in `Earlier` describe the ordinary numerical prefix, including earlier columns on the same row.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(3), pp. 329–330 (prefix order). -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(3), pp. 329–330 (the prefix of earlier
+flat positions); this equivalence with the grid order is proved here. -/
 theorem flat_before_iff {R m : ℕ} (a u : Fin R) (c d : Fin m) :
     m * u.val + d.val < m * a.val + c.val ↔ u < a ∨ u = a ∧ d < c := by
   have step {x y : ℕ} (h : x < y) : m * x + m ≤ m * y := by
@@ -260,7 +279,9 @@ $D$. The result is the target bit's conditional entropy in bits given those two 
 $D$ to be all columns records every earlier bit, with no future bit or target bit included.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(3), pp. 329–330 (conditioning sets). -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(3), pp. 329–330 (conditioning on the
+full prefix or on the prefix within a residue class); conditioning on any set $D$ of columns is
+introduced here. -/
 @[expose] noncomputable def historyEntropy {R m : ℕ} (W : PMF (Fin m → Fin R → Bool))
     (a : Fin R) (c : Fin m) (D : Finset (Fin m)) : ℝ :=
   finiteConditionalEntropy (W.map fun w ↦
@@ -274,7 +295,10 @@ conditional entropy computed using just the transformed law of column $c$ and it
 rows. This includes the full prefix ($D$ universal) and all intermediate conditioning sets.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(2)–(3), pp. 329–330. -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(2)–(3), pp. 329–330 (stated there for
+the full prefix, with independent input bits that all have one Bernoulli law, on a word whose
+length is a power of two); the form for any set $D$ of columns and arbitrary column laws is
+proved here. -/
 theorem historyEntropy_local (j : ℕ) {m : ℕ} (p : Fin m → PMF (Fin (2 ^ j) → Bool))
     (a : Fin (2 ^ j)) (c : Fin m) (D : Finset (Fin m)) :
     historyEntropy ((productLaw p).map (layer j)) a c D =
@@ -298,7 +322,9 @@ residue column $c$ after $j$ levels, conditioning on every earlier output has th
 as conditioning on the earlier rows of the one column computed from its input bits alone.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(2)–(3) and Lemma 16.5.7, pp. 329–330. -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(2)–(3) and Lemma 16.5.7, pp. 329–330
+(stated there for independent input bits that all have one Bernoulli law, on a word whose length
+is a power of two); the form with one law per bit and any width $m$ is proved here. -/
 theorem flat_prefix_entropy (j m : ℕ) (p : Fin (2 ^ j * m) → PMF Bool)
     (a : Fin (2 ^ j)) (c : Fin m) :
     let W := (productLaw p).map (fun w ↦ layer j (fun d u ↦ w (finProdFinEquiv (u, d))))
@@ -314,7 +340,9 @@ column $c$ given its full prefix equals that given its own column's past; it als
 entropy given earlier bits from both children of the parent, those congruent to $c$ modulo $m$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.5.2, Proposition 16.5.6(3), pp. 329–330. -/
+version of August 26, 2025, §16.5.2, Proposition 16.5.6(3), pp. 329–330 (stated there for
+independent input bits that all have one Bernoulli law, on a word whose length is a power of
+two); the form for arbitrary independent column laws and any width $m$ is proved here. -/
 theorem historyEntropy_parent (j m : ℕ) (p : Fin (2 * m) → PMF (Fin (2 ^ j) → Bool))
     (a : Fin (2 ^ j)) (c : Fin (2 * m)) :
     let W := (productLaw p).map (layer j)
