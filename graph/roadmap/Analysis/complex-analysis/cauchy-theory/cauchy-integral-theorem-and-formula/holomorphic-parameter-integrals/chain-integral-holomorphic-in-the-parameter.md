@@ -1,6 +1,6 @@
 # Holomorphic dependence after integration over a planar chain
 
-Let $U\subseteq\mathbb C$ be open and $\Gamma$ a finite integer combination of piecewise $C^1$ paths in the plane. Let $K$ denote the union of their traces. Suppose $\psi:U\times K\to\mathbb C$ is jointly continuous and $\psi(\,\cdot\,,w)$ is holomorphic on $U$ at every fixed $w\in K$. Then
+Let $U\subseteq\mathbb C$ be open and $\Gamma$ a finite integer combination of continuous planar paths on compact real intervals, each $C^1$ on finitely many closed pieces with nonzero velocity there (one-sided at the ends of each piece). Let $K$ denote the union of their traces. Suppose $\psi:U\times K\to\mathbb C$ is jointly continuous and $\psi(\,\cdot\,,w)$ is holomorphic on $U$ at every fixed $w\in K$. Then
 
 $$z\longmapsto\int_\Gamma\psi(z,w)\,dw$$
 
@@ -16,8 +16,8 @@ is holomorphic on $U$. The chain is fixed independently of $z$; holomorphy in $w
 
 ## Proof depends on
 
-- [Holomorphic dependence after integration over a real interval](interval-integral-holomorphic-in-the-parameter.md): on each smooth piece, use the joint integrand $\psi(z,\gamma(t))\gamma'(t)$ after rescaling the real parameter interval; then add the finitely many integrals with their integer coefficients.
+- [Holomorphic dependence after integration over a real interval](interval-integral-holomorphic-in-the-parameter.md): integrate $\psi(z,\gamma(t))\gamma'(t)$ on each closed smooth piece using its own continuous derivative up to the two endpoints, rescale its real interval, and sum with the chain coefficients.
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §3.1.2, p. 53 (parametrized line integral), §3.1.4, Definition 3.1.9, pp. 58–59, and §3.4.1, Corollary 3.4.2 and its reduction to real intervals, p. 82.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §3.1.1, Definition 3.1.1, p. 52 (path regularity); §3.1.2, Definition 3.1.3, p. 53 (parametrized line integral), §3.1.4, Definition 3.1.9, pp. 58–59, and §3.4.1, Corollary 3.4.2 and its reduction to real intervals, p. 82.
