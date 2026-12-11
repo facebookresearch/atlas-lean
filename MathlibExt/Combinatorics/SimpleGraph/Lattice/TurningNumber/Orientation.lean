@@ -151,6 +151,10 @@ theorem leftCell_parity_eq_of_straight (d : Fin n → Fin 4) (hclosed : ∑ i, s
       = rayParity d (leftCell (d (k + 1)) (pos d (k + 1))).1
           (leftCell (d (k + 1)) (pos d (k + 1))).2 := by
   have hstep : pos d (k + 1) = pos d k + stepOf (d k) := pos_succ d hclosed k
+  -- the steps ending and starting at the vertex `pos d (k + 1)` both go in direction `d k`
+  have direction_eq_of_incident_index : ∀ j : Fin n, j = k + 1 ∨ j + 1 = k + 1 → d j = d k := by
+    rintro j (rfl | h)
+    exacts [hst, congrArg d (add_right_cancel h)]
   rw [hst]
   match hdk : d k with
   | 0 =>
@@ -159,54 +163,44 @@ theorem leftCell_parity_eq_of_straight (d : Fin n → Fin 4) (hclosed : ∑ i, s
     simp only [leftCell, hp1]
     apply rayParity_hstep d hclosed (pos d k).1 (pos d k).2
     intro j hvj hxj hstrd
-    rcases vEdge_lower_index d hclosed hsimple ((pos d k).1 + 1) (pos d k).2 (k + 1) hp1 j hvj hxj
-        ⟨hstrd.1, hstrd.2⟩ with h | h
-    · rw [h, hst, hdk] at hvj; exact absurd hvj (by decide)
-    · rw [add_right_cancel h, hdk] at hvj; exact absurd hvj (by decide)
+    have hj := direction_eq_of_incident_index j
+      (vEdge_lower_index d hclosed hsimple ((pos d k).1 + 1) (pos d k).2 (k + 1) hp1
+        j hvj hxj hstrd)
+    simp [isVertEdge, hj, hdk] at hvj
   | 1 =>
     have hp1 : pos d (k + 1) = ((pos d k).1, (pos d k).2 + 1) := by
       rw [hstep, hdk]; ext <;> simp [stepOf]
     simp only [leftCell, hp1]
     apply rayParity_vstep d ((pos d k).1 - 1) (pos d k).2
     intro j hhj hxj hyj
-    rcases hEdge_right_index d hclosed hsimple ((pos d k).1 - 1) ((pos d k).2 + 1) (k + 1)
-        (by rw [hp1]; ext <;> simp) j hhj hxj hyj with h | h
-    · rw [h, hst, hdk] at hhj; exact absurd hhj (by decide)
-    · rw [add_right_cancel h, hdk] at hhj; exact absurd hhj (by decide)
+    have hj := direction_eq_of_incident_index j
+      (hEdge_right_index d hclosed hsimple ((pos d k).1 - 1) ((pos d k).2 + 1)
+        (k + 1) (by rw [hp1]; ext <;> simp) j hhj hxj hyj)
+    simp [isHorizEdge, hj, hdk] at hhj
   | 2 =>
     have hp1 : pos d (k + 1) = ((pos d k).1 - 1, (pos d k).2) := by
       rw [hstep, hdk]; ext <;> simp [stepOf]; omega
-    have hstr' : ∀ j : Fin n, isVertEdge (d j) → (pos d j).1 = (((pos d k).1 - 1) - 1) + 1 →
-        ¬ (min ((pos d j).2) ((pos d (j + 1)).2) ≤ (pos d k).2 - 1 ∧
-           (pos d k).2 - 1 < max ((pos d j).2) ((pos d (j + 1)).2)) := by
-      intro j hvj hxj hstrd
-      rcases vEdge_upper_index d hclosed hsimple ((pos d k).1 - 1) ((pos d k).2 - 1) (k + 1)
-          (by rw [hp1, Prod.mk.injEq]; omega) j hvj (by omega) ⟨hstrd.1, hstrd.2⟩ with h | h
-      · rw [h, hst, hdk] at hvj; exact absurd hvj (by decide)
-      · rw [add_right_cancel h, hdk] at hvj; exact absurd hvj (by decide)
     simp only [leftCell, hp1]
-    have key : rayParity d (((pos d k).1 - 1) - 1) ((pos d k).2 - 1)
-             = rayParity d ((pos d k).1 - 1) ((pos d k).2 - 1) := by
-      have := rayParity_hstep d hclosed (((pos d k).1 - 1) - 1) ((pos d k).2 - 1) hstr'
-      rwa [show (((pos d k).1 - 1) - 1) + 1 = (pos d k).1 - 1 from by ring] at this
-    exact key.symm
+    conv_lhs => rw [← sub_add_cancel ((pos d k).1 - 1) 1]
+    symm
+    apply rayParity_hstep d hclosed ((pos d k).1 - 1 - 1) ((pos d k).2 - 1)
+    intro j hvj hxj hstrd
+    have hj := direction_eq_of_incident_index j
+      (vEdge_upper_index d hclosed hsimple ((pos d k).1 - 1) ((pos d k).2 - 1)
+        (k + 1) (by rw [hp1, Prod.mk.injEq]; omega) j hvj (by omega) hstrd)
+    simp [isVertEdge, hj, hdk] at hvj
   | 3 =>
     have hp1 : pos d (k + 1) = ((pos d k).1, (pos d k).2 - 1) := by
       rw [hstep, hdk]; ext <;> simp [stepOf]; omega
-    have hstr' : ∀ j : Fin n, isHorizEdge (d j) →
-        min ((pos d j).1) ((pos d (j + 1)).1) = (pos d k).1 →
-        (pos d j).2 ≠ (((pos d k).2 - 1) - 1) + 1 := by
-      intro j hhj hxj hyj
-      rcases hEdge_left_index d hclosed hsimple (pos d k).1 ((pos d k).2 - 1) (k + 1)
-          (by rw [hp1, Prod.mk.injEq]; omega) j hhj hxj (by omega) with h | h
-      · rw [h, hst, hdk] at hhj; exact absurd hhj (by decide)
-      · rw [add_right_cancel h, hdk] at hhj; exact absurd hhj (by decide)
     simp only [leftCell, hp1]
-    have key : rayParity d (pos d k).1 (((pos d k).2 - 1) - 1)
-             = rayParity d (pos d k).1 ((pos d k).2 - 1) := by
-      have := rayParity_vstep d (pos d k).1 (((pos d k).2 - 1) - 1) hstr'
-      rwa [show (((pos d k).2 - 1) - 1) + 1 = (pos d k).2 - 1 from by ring] at this
-    exact key.symm
+    conv_lhs => rw [← sub_add_cancel ((pos d k).2 - 1) 1]
+    symm
+    apply rayParity_vstep d (pos d k).1 ((pos d k).2 - 1 - 1)
+    intro j hhj hxj hyj
+    have hj := direction_eq_of_incident_index j
+      (hEdge_left_index d hclosed hsimple (pos d k).1 ((pos d k).2 - 1) (k + 1)
+        (by rw [hp1, Prod.mk.injEq]; omega) j hhj hxj (by omega))
+    simp [isHorizEdge, hj, hdk] at hhj
 
 /-- The ray parity of the cell to the left of step `k`. -/
 def leftParity (d : Fin n → Fin 4) (k : Fin n) : ZMod 2 :=
