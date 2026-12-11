@@ -27,7 +27,7 @@ The proof prerequisites from §9 are identified below.
 
 ## Expansion
 
-State the convergence of the actual differentiated exponential martingale (Lemma 9.2), the vanishing critical exponential mass and barrier-weight estimates (Lemmas 9.3–9.5), and the two-ray bound used for nonatomicity in the proof of Theorem 1.6. These are prerequisites of the dyadic limit; the positive-part masses $\mathcal B_{2^j}$ are not themselves claimed to be a martingale.
+State separately the two log-normalizer asymptotics (Lemma 9.2, p. 90), the dyadic upper-envelope estimate (Lemma 9.3, p. 91), the vanishing critical exponential mass and entropic-window bound (Lemma 9.4, pp. 91–92), and convergence of the differentiated martingale against test functions (Lemma 9.5, pp. 92–94). Link the transfer of the limit in (9.6) and the nonatomicity estimates (9.7)–(9.8), p. 94. The positive-part masses $\mathcal B_{2^j}$ are not themselves claimed to be a martingale.
 
 ## Sources
 

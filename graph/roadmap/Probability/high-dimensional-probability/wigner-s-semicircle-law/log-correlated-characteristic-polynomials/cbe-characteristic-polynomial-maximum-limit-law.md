@@ -35,8 +35,12 @@ $$
 
 - [Tightness of the centered maximum of the CUE and circular beta-ensemble characteristic polynomial](cue-and-cbe-characteristic-polynomial-maximum-tightness.md)
 - [Sequential decorated Poisson approximation of circular beta-ensemble local maxima](cbe-local-maxima-decorated-poisson-approximation.md)
-- [Shift regularity of the circular beta-ensemble decoration kernel](cbe-decoration-kernel-shift-regularity.md)
+- [Shift regularity of the circular beta-ensemble decoration kernel](cbe-decoration-kernel/cbe-decoration-kernel-shift-regularity.md)
 - [Poisson point process with finite intensity](../../../point-processes/poisson-point-processes/poisson-point-process.md)
+
+## Expansion
+
+State and link the almost-sure positivity of the real-part derivative mass, recorded in Remark 1.7, p. 5. The cited positivity argument uses the tightness and distributional limit of the centered reversed-OPUC maximum (Theorems 1.3 and 1.4, p. 4) and the dyadic derivative-measure limit (Theorem 1.6, p. 5). The auxiliary OPUC limit in that argument is distinct from the characteristic-polynomial limit stated here.
 
 ## Remarks
 

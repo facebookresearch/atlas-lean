@@ -14,7 +14,7 @@ Random matrix characteristic polynomials as one-dimensional log-correlated Gauss
 - [Paquette–Zeitouni limit law for the circular beta-ensemble maximum](cbe-characteristic-polynomial-maximum-limit-law.md)
 - [Dyadic convergence of the circular beta-ensemble derivative measure](cbe-derivative-measure-dyadic-convergence.md)
 - [Local diffusion coupling for circular beta-ensemble Prüfer phases](cbe-prufer-local-diffusion-coupling.md)
-- [Shift regularity of the circular beta-ensemble decoration kernel](cbe-decoration-kernel-shift-regularity.md)
+- [Circular beta-ensemble decoration kernel](cbe-decoration-kernel/README.md)
 - [Conditional Poisson approximation of the circular beta-ensemble coarse peak process](cbe-coarse-peaks-conditional-poisson-approximation.md)
 - [Sequential decorated Poisson approximation of circular beta-ensemble local maxima](cbe-local-maxima-decorated-poisson-approximation.md)
 - [Maximum of the characteristic polynomial and optimal rigidity of Wigner matrices](gue-and-wigner-characteristic-polynomial-maximum.md)
