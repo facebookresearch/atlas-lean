@@ -1,6 +1,6 @@
 # Oscillation and delta limits on Schwartz tests
 
-These pages compare an oscillating density whose pairings vanish, two nonnegative approximations to point evaluation, and a sign-changing approximation built from the sinc function.
+These pages cover three types of limits on Schwartz tests: a growing oscillatory density, shrinking box and Gaussian kernels, and a sign-changing sinc kernel.
 
 - [Growing oscillatory densities with zero distributional limit](growing-oscillatory-densities-with-zero-distributional-limit.md)
 - [Shrinking averages and normalized Gaussians as delta sequences](shrinking-averages-and-gaussians-as-delta-sequences.md)
