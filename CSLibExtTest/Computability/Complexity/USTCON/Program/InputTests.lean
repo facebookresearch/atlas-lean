@@ -19,6 +19,8 @@ the eval lemmas reduce the terms to (`findUp` and `findDown` searches) against t
 
 namespace Cslib.Complexity.USTCON.Program.InputTests
 
+open Cslib.Complexity.LogReg
+
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.BitstringSpan Cslib.Complexity.USTCON
 open Cslib.Complexity.USTCON.Program Tm
 

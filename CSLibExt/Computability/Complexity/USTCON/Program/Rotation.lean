@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Program.Arith
+public import CSLibExt.Computability.Complexity.LogReg.TermArith
 public import CSLibExt.Computability.Complexity.USTCON.Program.RotationMachine
 
 import Mathlib.Data.Fintype.Basic
@@ -37,20 +37,13 @@ rounds of a loop with five accumulators; `hT` is a term for the rotation map of 
 
 namespace Cslib.Complexity.USTCON.Program
 
+open Cslib.Complexity.LogReg
+
 open MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 
 variable {d N B : ℕ} {x : List Bool}
 
 /-! ### Arithmetic helpers -/
-
-/-- **Products of terms.** The product of the values of `a` and `b`. -/
-@[irreducible] def mulTm {n : ℕ} (a b : Tm n) : Tm n := Tm.app Tm.mulT ![a, b]
-
-/-- **Quotients of terms.** The quotient `⌊a / b⌋` of the values of `a` and `b`. -/
-@[irreducible] def divTm {n : ℕ} (a b : Tm n) : Tm n := Tm.app Tm.divT ![a, b]
-
-/-- **Remainders of terms.** The remainder `a mod b` of the values of `a` and `b`. -/
-@[irreducible] def modTm {n : ℕ} (a b : Tm n) : Tm n := Tm.app Tm.modT ![a, b]
 
 theorem eval_app1 {n : ℕ} (t : Tm 1) (a : Tm n) (env : Fin n → ℕ) :
     Tm.eval (Tm.app t ![a]) x env = Tm.eval t x ![Tm.eval a x env] := by
@@ -66,18 +59,6 @@ theorem eval_app2 {n : ℕ} (t : Tm 2) (a c : Tm n) (env : Fin n → ℕ) :
   congr 1
   funext j
   fin_cases j <;> rfl
-
-@[simp] theorem eval_mulTm {n : ℕ} (a b : Tm n) (env : Fin n → ℕ) :
-    Tm.eval (mulTm a b) x env = Tm.eval a x env * Tm.eval b x env := by
-  simp [mulTm]
-
-@[simp] theorem eval_divTm {n : ℕ} (a b : Tm n) (env : Fin n → ℕ) :
-    Tm.eval (divTm a b) x env = Tm.eval a x env / Tm.eval b x env := by
-  simp [divTm]
-
-@[simp] theorem eval_modTm {n : ℕ} (a b : Tm n) (env : Fin n → ℕ) :
-    Tm.eval (modTm a b) x env = Tm.eval a x env % Tm.eval b x env := by
-  simp [modTm]
 
 theorem bounded_app1 {n : ℕ} {t : Tm 1} {a : Tm n} {env : Fin n → ℕ}
     (ha : Tm.Bounded B x a env) (ht : Tm.Bounded B x t ![Tm.eval a x env]) :
@@ -100,25 +81,6 @@ theorem bounded_app2 {n : ℕ} {t : Tm 2} {a c : Tm n} {env : Fin n → ℕ}
   fin_cases j
   · exact ha
   · exact hc
-
-theorem bounded_mulTm {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Tm.Bounded B x a env)
-    (hb : Tm.Bounded B x b env) (h : Tm.eval a x env * Tm.eval b x env < B) :
-    Tm.Bounded B x (mulTm a b) env := by
-  unfold mulTm
-  exact bounded_app2 ha hb (Tm.bounded_mulT (by simpa using Tm.eval_lt ha)
-    (by simpa using Tm.eval_lt hb) (by simpa using h))
-
-theorem bounded_divTm {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Tm.Bounded B x a env)
-    (hb : Tm.Bounded B x b env) (h1 : 1 < B) : Tm.Bounded B x (divTm a b) env := by
-  unfold divTm
-  exact bounded_app2 ha hb (Tm.bounded_divT h1 (by simpa using Tm.eval_lt ha)
-    (by simpa using Tm.eval_lt hb))
-
-theorem bounded_modTm {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Tm.Bounded B x a env)
-    (hb : Tm.Bounded B x b env) (h1 : 1 < B) : Tm.Bounded B x (modTm a b) env := by
-  unfold modTm
-  exact bounded_app2 ha hb (Tm.bounded_modT h1 (by simpa using Tm.eval_lt ha)
-    (by simpa using Tm.eval_lt hb))
 
 /-! ### The table of `H` -/
 
@@ -198,23 +160,23 @@ def tabFun (hT : Tm 1) (x : List Bool) (r : ℕ) : ℕ := Tm.eval hT x ![r]
 
 /-- **First step in `H`.** `hT (V mod d⁴ · d + ⌊L / d⌋)`. -/
 def h1Tm (d : ℕ) (hT : Tm 1) : Tm (3 + 5) :=
-  Tm.app hT ![Tm.add (mulTm (modTm (sv 2) (Tm.const (d ^ 4))) (Tm.const d))
-    (divTm (sv 3) (Tm.const d))]
+  Tm.app hT ![Tm.add (Tm.mul (Tm.mod (sv 2) (Tm.const (d ^ 4))) (Tm.const d))
+    (Tm.div (sv 3) (Tm.const d))]
 
 /-- **Top frame.** The top frame `S mod 2 d⁴` of the stack `S`. -/
-def frTm (d : ℕ) : Tm (3 + 5) := modTm (sv 4) (Tm.const (2 * d ^ 4))
+def frTm (d : ℕ) : Tm (3 + 5) := Tm.mod (sv 4) (Tm.const (2 * d ^ 4))
 
 /-- **Field `(i', j)` of the top frame.** The field `(i', j)` of the top frame, as `j + d i'`. -/
-def ijTm (d : ℕ) : Tm (3 + 5) := divTm (divTm (frTm d) (Tm.const 2)) (Tm.const (d ^ 2))
+def ijTm (d : ℕ) : Tm (3 + 5) := Tm.div (Tm.div (frTm d) (Tm.const 2)) (Tm.const (d ^ 2))
 
 /-- **Field `q` or `r₁` of the top frame.** The field `q` (first phase) or `r₁` (second phase) of
 the top frame. -/
-def xTm (d : ℕ) : Tm (3 + 5) := modTm (divTm (frTm d) (Tm.const 2)) (Tm.const (d ^ 2))
+def xTm (d : ℕ) : Tm (3 + 5) := Tm.mod (Tm.div (frTm d) (Tm.const 2)) (Tm.const (d ^ 2))
 
 /-- **Second step in `H`.** `hT ((L d² + r₁) d + j)`. -/
 def h2Tm (d : ℕ) (hT : Tm 1) : Tm (3 + 5) :=
-  Tm.app hT ![Tm.add (mulTm (Tm.add (mulTm (sv 3) (Tm.const (d ^ 2))) (xTm d)) (Tm.const d))
-    (modTm (ijTm d) (Tm.const d))]
+  Tm.app hT ![Tm.add (Tm.mul (Tm.add (Tm.mul (sv 3) (Tm.const (d ^ 2))) (xTm d)) (Tm.const d))
+    (Tm.mod (ijTm d) (Tm.const d))]
 
 /-- **A base call as terms.** `RotState.callBase` as terms. -/
 def baseTm (b : Fin 2 → Tm 2) : Fin 5 → Tm (3 + 5) :=
@@ -222,32 +184,32 @@ def baseTm (b : Fin 2 → Tm 2) : Fin 5 → Tm (3 + 5) :=
 
 /-- **A recursive call as terms.** `RotState.callRec` as terms. -/
 def callTm (d : ℕ) (hT : Tm 1) : Fin 5 → Tm (3 + 5) :=
-  ![Tm.const 0, Tm.sub (sv 1) (Tm.const 1), divTm (sv 2) (Tm.const (d ^ 4)),
-    divTm (divTm (h1Tm d hT) (Tm.const d)) (Tm.const (d ^ 2)),
-    Tm.add (mulTm (sv 4) (Tm.const (2 * d ^ 4)))
-      (mulTm (Tm.const 2) (Tm.add (modTm (divTm (h1Tm d hT) (Tm.const d)) (Tm.const (d ^ 2)))
-        (mulTm (Tm.const (d ^ 2)) (Tm.add (modTm (sv 3) (Tm.const d))
-          (mulTm (Tm.const d) (modTm (h1Tm d hT) (Tm.const d)))))))]
+  ![Tm.const 0, Tm.sub (sv 1) (Tm.const 1), Tm.div (sv 2) (Tm.const (d ^ 4)),
+    Tm.div (Tm.div (h1Tm d hT) (Tm.const d)) (Tm.const (d ^ 2)),
+    Tm.add (Tm.mul (sv 4) (Tm.const (2 * d ^ 4)))
+      (Tm.mul (Tm.const 2) (Tm.add (Tm.mod (Tm.div (h1Tm d hT) (Tm.const d)) (Tm.const (d ^ 2)))
+        (Tm.mul (Tm.const (d ^ 2)) (Tm.add (Tm.mod (sv 3) (Tm.const d))
+          (Tm.mul (Tm.const d) (Tm.mod (h1Tm d hT) (Tm.const d)))))))]
 
 /-- **A return to a first-phase frame as terms.** `RotState.retPush` as terms. -/
 def pushTm (d : ℕ) : Fin 5 → Tm (3 + 5) :=
   ![Tm.const 0, sv 1, sv 2, xTm d,
-    Tm.add (mulTm (divTm (sv 4) (Tm.const (2 * d ^ 4))) (Tm.const (2 * d ^ 4)))
-      (Tm.add (Tm.const 1) (mulTm (Tm.const 2) (Tm.add (sv 3)
-        (mulTm (Tm.const (d ^ 2)) (ijTm d)))))]
+    Tm.add (Tm.mul (Tm.div (sv 4) (Tm.const (2 * d ^ 4))) (Tm.const (2 * d ^ 4)))
+      (Tm.add (Tm.const 1) (Tm.mul (Tm.const 2) (Tm.add (sv 3)
+        (Tm.mul (Tm.const (d ^ 2)) (ijTm d)))))]
 
 /-- **A return to a second-phase frame as terms.** `RotState.retPop` as terms. -/
 def popTm (d : ℕ) (hT : Tm 1) : Fin 5 → Tm (3 + 5) :=
   ![Tm.const 1, Tm.add (sv 1) (Tm.const 1),
-    Tm.add (mulTm (sv 2) (Tm.const (d ^ 4))) (divTm (h2Tm d hT) (Tm.const d)),
-    Tm.add (mulTm (modTm (h2Tm d hT) (Tm.const d)) (Tm.const d)) (divTm (ijTm d) (Tm.const d)),
-    divTm (sv 4) (Tm.const (2 * d ^ 4))]
+    Tm.add (Tm.mul (sv 2) (Tm.const (d ^ 4))) (Tm.div (h2Tm d hT) (Tm.const d)),
+    Tm.add (Tm.mul (Tm.mod (h2Tm d hT) (Tm.const d)) (Tm.const d)) (Tm.div (ijTm d) (Tm.const d)),
+    Tm.div (sv 4) (Tm.const (2 * d ^ 4))]
 
 /-- **Case distinction of a step.** The case distinction of `rotStep`: `a` in call mode at level
 `0`, `b` in call mode above, `c` and `e` in return mode below the level `t` by the phase bit, `o`
 otherwise. -/
 def selTm (d : ℕ) (a b c e o : Tm (3 + 5)) : Tm (3 + 5) :=
-  Tm.ite (sv 0) (Tm.ite (Tm.ltb (sv 1) tv) (Tm.ite (modTm (frTm d) (Tm.const 2)) e c) o)
+  Tm.ite (sv 0) (Tm.ite (Tm.ltb (sv 1) tv) (Tm.ite (Tm.mod (frTm d) (Tm.const 2)) e c) o)
     (Tm.ite (sv 1) b a)
 
 /-- **One step of the rotation machine as terms.** -/
@@ -275,7 +237,7 @@ theorem eval_selTm (a b' c e o : Tm (3 + 5)) (env : Fin 3 → ℕ) (s : RotState
         (if s.stk % (2 * d ^ 4) % 2 = 0 then Tm.eval c x (Fin.append env s.toVec)
           else Tm.eval e x (Fin.append env s.toVec))
       else Tm.eval o x (Fin.append env s.toVec) := by
-  simp only [selTm, frTm, Tm.eval_ite, Tm.eval_ltb, eval_sv, eval_tv, eval_modTm,
+  simp only [selTm, frTm, Tm.eval_ite, Tm.eval_ltb, eval_sv, eval_tv, Tm.eval_mod,
     Tm.eval_const, RotState.toVec_zero, RotState.toVec_one, RotState.toVec_four]
   by_cases h : s.lvl < env 0 <;> simp [h]
 
@@ -435,9 +397,9 @@ local macro "rot_bounded" ht:ident hb:ident : tactic =>
   `(tactic| repeat' (first
   | apply $ht
   | apply $hb
-  | apply bounded_mulTm
-  | apply bounded_divTm
-  | apply bounded_modTm
+  | refine (Tm.bounded_mul _ _ _).2 ⟨?_, ?_, ?_⟩
+  | apply Tm.bounded_div
+  | apply Tm.bounded_mod
   | apply bounded_app1
   | apply bounded_app2
   | apply bounded_sv
@@ -447,8 +409,8 @@ local macro "rot_bounded" ht:ident hb:ident : tactic =>
   | refine (Tm.bounded_sub _ _ _).2 ⟨?_, ?_⟩))
 
 /-- Computes the values in a value goal of the step terms and closes it by `omega`. -/
-local macro "rot_values" : tactic => `(tactic| ((try simp only [eval_mulTm, eval_divTm,
-  eval_modTm, eval_app1, eval_app2, eval_sv, eval_tv, Tm.eval_add, Tm.eval_sub, Tm.eval_const,
+local macro "rot_values" : tactic => `(tactic| ((try simp only [Tm.eval_mul, Tm.eval_div,
+  Tm.eval_mod, eval_app1, eval_app2, eval_sv, eval_tv, Tm.eval_add, Tm.eval_sub, Tm.eval_const,
   RotState.toVec_zero, RotState.toVec_one, RotState.toVec_two, RotState.toVec_three,
   RotState.toVec_four, h1Tm, h2Tm, frTm, ijTm, xTm]); omega))
 
@@ -464,10 +426,10 @@ theorem bounded_selTm {a b' c e o : Tm (3 + 5)} {env : Fin 3 → ℕ} {s : RotSt
       Tm.Bounded B x e (Fin.append env s.toVec))
     (ho : s.mode ≠ 0 → ¬ s.lvl < env 0 → Tm.Bounded B x o (Fin.append env s.toVec)) :
     Tm.Bounded B x (selTm d a b' c e o) (Fin.append env s.toVec) := by
-  have hpar : Tm.Bounded B x (modTm (frTm d) (Tm.const 2)) (Fin.append env s.toVec) :=
-    bounded_modTm (bounded_modTm (bounded_sv hS) ((Tm.bounded_const _ _).2 hF) h1)
+  have hpar : Tm.Bounded B x (Tm.mod (frTm d) (Tm.const 2)) (Fin.append env s.toVec) :=
+    Tm.bounded_mod (Tm.bounded_mod (bounded_sv hS) ((Tm.bounded_const _ _).2 hF) h1)
       ((Tm.bounded_const _ _).2 h2) h1
-  have ev : Tm.eval (modTm (frTm d) (Tm.const 2)) x (Fin.append env s.toVec) =
+  have ev : Tm.eval (Tm.mod (frTm d) (Tm.const 2)) x (Fin.append env s.toVec) =
       s.stk % (2 * d ^ 4) % 2 := by
     simp [frTm]
   simp only [selTm, Tm.bounded_ite, Tm.eval_ltb, eval_sv, eval_tv, RotState.toVec_zero,

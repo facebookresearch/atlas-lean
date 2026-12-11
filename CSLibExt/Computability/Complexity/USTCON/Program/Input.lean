@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Program.Arith
+public import CSLibExt.Computability.Complexity.LogReg.TermArith
 public import CSLibExt.Computability.Complexity.USTCON.Input
 public import CSLibExt.Computability.Complexity.USTCON.Spec
 
@@ -153,22 +153,6 @@ theorem bounded_letT {n : ℕ} {a : Tm n} {body : Tm (n + 1)} {env : Fin n → �
   simp only [letT, bounded_iter, bounded_const, eval_const, orbit_zero]
   exact ⟨h0, fun _ => ha, fun s hs => absurd hs (Nat.not_lt_zero _), hb⟩
 
-/-- **Products of terms.** -/
-def mulAt {n : ℕ} (a b : Tm n) : Tm n := app mulT ![a, b]
-
-@[simp] theorem eval_mulAt {n : ℕ} (a b : Tm n) (x : List Bool) (env : Fin n → ℕ) :
-    eval (mulAt a b) x env = eval a x env * eval b x env := by
-  simp [mulAt]
-
-theorem bounded_mulAt {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
-    (hb : Bounded B x b env) (hab : eval a x env * eval b x env < B) :
-    Bounded B x (mulAt a b) env := by
-  rw [mulAt, bounded_app]
-  refine ⟨Nat.zero_lt_of_lt (eval_lt ha), fun j => ?_, bounded_mulT (eval_lt ha) (eval_lt hb) hab⟩
-  fin_cases j
-  · exact ha
-  · exact hb
-
 /-- **Conjunction of terms.** -/
 def andAt {n : ℕ} (a b : Tm n) : Tm n := app andT ![a, b]
 
@@ -270,12 +254,12 @@ theorem bounded_bitT {env : Fin 1 → ℕ} (h : env 0 < B) (h2 : 2 < B) :
 
 /-- **A bit of a span.** Bit `k` of the span `f`, as `0` or `1`. -/
 def spanBitAt {n : ℕ} (f : Fin 3 → Tm n) (k : Tm n) : Tm n :=
-  app bitT ![add (f 0) (mulAt (f 1) k)]
+  app bitT ![add (f 0) (Tm.mul (f 1) k)]
 
 @[simp] theorem eval_spanBitAt {n : ℕ} (f : Fin 3 → Tm n) (k : Tm n) (x : List Bool)
     (env : Fin n → ℕ) :
     eval (spanBitAt f k) x env = ((evalSpan f x env).bit x (eval k x env)).toNat := by
-  simp only [spanBitAt, eval_app, eval_bitT, Matrix.cons_val_zero, eval_add, eval_mulAt]
+  simp only [spanBitAt, eval_app, eval_bitT, Matrix.cons_val_zero, eval_add, Tm.eval_mul]
   rfl
 
 theorem bounded_spanBitAt {n : ℕ} {f : Fin 3 → Tm n} {k : Tm n} {env : Fin n → ℕ}
@@ -286,15 +270,15 @@ theorem bounded_spanBitAt {n : ℕ} {f : Fin 3 → Tm n} {k : Tm n} {env : Fin n
   simp only [evalSpan, Span.stop] at hs hstop hlt
   have h1 : eval (f 1) x env * eval k x env < eval (f 1) x env * eval (f 2) x env :=
     Nat.mul_lt_mul_of_pos_left hlt hs
-  have hsum : Bounded B x (add (f 0) (mulAt (f 1) k)) env := by
-    rw [bounded_add, eval_mulAt]
-    exact ⟨hf 0, bounded_mulAt (hf 1) hk (by omega), by omega⟩
+  have hsum : Bounded B x (add (f 0) (Tm.mul (f 1) k)) env := by
+    rw [bounded_add, Tm.eval_mul]
+    exact ⟨hf 0, (Tm.bounded_mul _ _ _).2 ⟨hf 1, hk, by omega⟩, by omega⟩
   rw [spanBitAt, bounded_app]
   refine ⟨by omega, fun j => ?_, bounded_bitT ?_ h2⟩
   · fin_cases j
     exact hsum
-  · change eval (add (f 0) (mulAt (f 1) k)) x env < B
-    rw [eval_add, eval_mulAt]; omega
+  · change eval (add (f 0) (Tm.mul (f 1) k)) x env < B
+    rw [eval_add, Tm.eval_mul]; omega
 
 /-! ### Upward search -/
 
@@ -722,7 +706,7 @@ def restOffT : Tm 3 := sub (add blockLenT blockLenT) (const 1)
 /-- **The rest as terms.** The start, stride and length of `rest x f` for the span `f` in
 variables `0, 1, 2`. -/
 def restT : Fin 3 → Tm 3 :=
-  ![add (var 0) (mulAt (var 1) restOffT), var 1, Tm.ite blockLenT (sub (var 2) restOffT) (const 0)]
+  ![add (var 0) (Tm.mul (var 1) restOffT), var 1, Tm.ite blockLenT (sub (var 2) restOffT) (const 0)]
 
 theorem evalSpan_payloadT (f : Span) : evalSpan payloadT x (spanEnv f) = payload x f := by
   have h := eval_blockLenT (x := x) f
@@ -797,9 +781,9 @@ theorem bounded_restT {f : Span} (hf : f.Fits x) (hd : 2 * f.stride < B)
   have hmul : f.stride * eval restOffT x (spanEnv f) ≤ f.stride * f.len :=
     Nat.mul_le_mul_left _ hoff
   fin_cases j
-  · change Bounded B x (add (var 0) (mulAt (var 1) restOffT)) (spanEnv f)
-    simp only [bounded_add, bounded_var, eval_var, eval_mulAt, spanEnv_zero, spanEnv_one]
-    refine ⟨by omega, bounded_mulAt ?_ hoffb ?_, by omega⟩
+  · change Bounded B x (add (var 0) (Tm.mul (var 1) restOffT)) (spanEnv f)
+    simp only [bounded_add, bounded_var, eval_var, Tm.eval_mul, spanEnv_zero, spanEnv_one]
+    refine ⟨by omega, (Tm.bounded_mul _ _ _).2 ⟨?_, hoffb, ?_⟩, by omega⟩
     · simp only [bounded_var, spanEnv_one]; omega
     · simp only [eval_var, spanEnv_one]; omega
   · change Bounded B x (var 1) (spanEnv f)

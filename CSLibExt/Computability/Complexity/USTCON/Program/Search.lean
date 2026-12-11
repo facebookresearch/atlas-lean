@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Program.Arith
+public import CSLibExt.Computability.Complexity.LogReg.TermArith
 
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
@@ -38,25 +38,11 @@ whether `checkT` is nonzero for some `u < (d²)^M`. Also the size parameters `le
 
 namespace Cslib.Complexity.USTCON.Program
 
+open Cslib.Complexity.LogReg
+
 open Tm
 
 /-! ### Closed terms in any context -/
-
-/-- **Closed terms in a context.** A term without variables as a term with `n` variables. -/
-def Tm.closed {n : ℕ} (t : Tm 0) : Tm n := rename Fin.elim0 t
-
-@[simp] theorem Tm.eval_closed {n : ℕ} (t : Tm 0) (x : List Bool) (env : Fin n → ℕ) :
-    eval (closed t) x env = eval t x Fin.elim0 := by
-  simp only [closed, eval_rename]
-  congr 1
-  funext i
-  exact i.elim0
-
-@[simp] theorem Tm.bounded_closed {B n : ℕ} (t : Tm 0) (x : List Bool) (env : Fin n → ℕ) :
-    Bounded B x (closed t) env ↔ Bounded B x t Fin.elim0 := by
-  simp only [closed, bounded_rename]
-  have : env ∘ Fin.elim0 = Fin.elim0 := by funext i; exact i.elim0
-  rw [this]
 
 /-! ### Size parameters -/
 
@@ -217,7 +203,8 @@ theorem bounded_levelsT {d B : ℕ} {x : List Bool} (hd : 1 ≤ d)
   have hd2 : 1 ≤ d ^ 2 := Nat.one_le_pow 2 d hd
   have hY : (2 * x.length) ^ 2 ≤ 2 * d ^ 2 * (2 * x.length) ^ 2 :=
     Nat.le_mul_of_pos_left _ (by omega)
-  have hc := clog_le_self (2 * d ^ 2 * (2 * x.length) ^ 2)
+  have hc : Nat.clog 2 (2 * d ^ 2 * (2 * x.length) ^ 2) ≤ 2 * d ^ 2 * (2 * x.length) ^ 2 :=
+    Nat.clog_le_of_le_pow Nat.lt_two_pow_self.le
   have h0 : 0 < B := by omega
   have h1 : 1 < B := by omega
   unfold levelsT
@@ -245,7 +232,8 @@ theorem bounded_walkLenT {d B : ℕ} {x : List Bool} (env : Fin 1 → ℕ)
     (hB : 8 * (2 * x.length * (d ^ 4) ^ env 0) + 8 * (d ^ 4) ^ env 0 + 8 * d ^ 4 + 8 * env 0 +
       8 * x.length + 16 < B) :
     Bounded B x (walkLenT d) env := by
-  have hc := clog_le_self (2 * x.length * (d ^ 4) ^ env 0)
+  have hc : Nat.clog 2 (2 * x.length * (d ^ 4) ^ env 0) ≤ 2 * x.length * (d ^ 4) ^ env 0 :=
+    Nat.clog_le_of_le_pow Nat.lt_two_pow_self.le
   have h0 : 0 < B := by omega
   have h1 : 1 < B := by omega
   unfold walkLenT

@@ -24,6 +24,8 @@ import Mathlib.Tactic.FinCases
 
 namespace Cslib.Complexity.USTCON.Program
 
+open Cslib.Complexity.LogReg
+
 open Tm MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 open MetaMathlibExt.BitstringEncoding
 

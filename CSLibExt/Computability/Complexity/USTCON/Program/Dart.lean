@@ -40,25 +40,13 @@ spans bit by bit. On a decodable input these terms compute the functions of
 
 namespace Cslib.Complexity.USTCON.Program
 
+open Cslib.Complexity.LogReg
+
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.BitstringSpan Tm
 
 variable {B : ℕ} {x : List Bool}
 
 /-! ### Closed terms in any context -/
-
-/-- **A closed term in any context.** -/
-def liftT {n : ℕ} (t : Tm 0) : Tm n := rename Fin.elim0 t
-
-theorem elim0_comp {n : ℕ} (env : Fin n → ℕ) : env ∘ Fin.elim0 = (Fin.elim0 : Fin 0 → ℕ) :=
-  funext fun i => i.elim0
-
-@[simp] theorem eval_liftT {n : ℕ} (t : Tm 0) (x : List Bool) (env : Fin n → ℕ) :
-    eval (liftT t) x env = eval t x Fin.elim0 := by
-  rw [liftT, eval_rename, elim0_comp]
-
-theorem bounded_liftT {n : ℕ} {t : Tm 0} {env : Fin n → ℕ} (h : Bounded B x t Fin.elim0) :
-    Bounded B x (liftT t) env := by
-  rw [liftT, bounded_rename, elim0_comp]; exact h
 
 /-! ### Darts at the level of positions -/
 
@@ -155,11 +143,11 @@ theorem evalSpan_dartSpanT {n : ℕ} (k : Tm n) (x : List Bool) (env : Fin n →
   rw [dartSpanT, evalSpan_endpointT, eval_half, eval_parityT]; rfl
 
 /-- **The edge count in any context.** -/
-def ecT {n : ℕ} : Tm n := liftT edgeCountT
+def ecT {n : ℕ} : Tm n := Tm.closed edgeCountT
 
 @[simp] theorem eval_ecT {n : ℕ} (x : List Bool) (env : Fin n → ℕ) :
     eval (ecT : Tm n) x env = edgeCount x := by
-  rw [ecT, eval_liftT, eval_edgeCountT]
+  rw [ecT, Tm.eval_closed, eval_edgeCountT]
 
 /-- **Valid darts as a term.** `(posValid x k).toNat` for the dart `k`. -/
 def validAt {n : ℕ} (k : Tm n) : Tm n :=
@@ -201,7 +189,7 @@ variable {n : ℕ} {env : Fin n → ℕ} (hB : 32 * (x.length + 1) ≤ B)
 include hB
 
 theorem bounded_ecT : Bounded B x (ecT : Tm n) env :=
-  bounded_liftT (bounded_edgeCountT hB)
+  (Tm.bounded_closed _ _ _).2 (bounded_edgeCountT hB)
 
 theorem bounded_validAt {k : Tm n} (hk : Bounded B x k env) : Bounded B x (validAt k) env := by
   have hec := edgeCount_le x

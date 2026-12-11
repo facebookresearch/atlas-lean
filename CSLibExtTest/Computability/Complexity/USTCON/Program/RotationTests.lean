@@ -16,6 +16,8 @@ compared with `reingoldFamily` on a small `H` on `Fin 16` and a small `G₀` on 
 
 namespace Cslib.Complexity.USTCON.Program.RotationTests
 
+open Cslib.Complexity.LogReg
+
 open MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 
 /-- A rotation map on `Fin 16` with labels `Fin 2`: label `0` reverses, label `1` adds `8`. -/
@@ -38,7 +40,7 @@ def testGFun (j : Fin 2) (r : ℕ) : ℕ :=
 
 /-- Terms for the base rotation of `testG`. -/
 def testBase (j : Fin 2) : Tm 2 :=
-  Tm.app (Tm.table (testGFun j) 12) ![Tm.add (mulTm (Tm.v 0) (Tm.const 4)) (Tm.v 1)]
+  Tm.app (Tm.table (testGFun j) 12) ![Tm.add (Tm.mul (Tm.v 0) (Tm.const 4)) (Tm.v 1)]
 
 -- The base terms compute `testG`.
 #guard ∀ v : Fin 3, ∀ l : Fin 2 × Fin 2,

@@ -19,6 +19,8 @@ of the main results, not the terms on encoded instances. -/
 
 namespace Cslib.Complexity.USTCON.Program.Tests
 
+open Cslib.Complexity.LogReg
+
 -- The size parameters of the decider with `d = 2` on inputs of length `1`: `ℓ = 4 ⌈log₂ 32⌉`
 -- levels and walks of length `⌈log₂ (2 · (2⁴)^20)⌉ + 1`.
 #guard numLevels 2 2 1 = 20
@@ -31,6 +33,6 @@ end Cslib.Complexity.USTCON.Program.Tests
 #print axioms Cslib.Complexity.USTCON.Program.eval_mainT
 #print axioms Cslib.Complexity.USTCON.Program.bounded_mainT
 #print axioms Cslib.Complexity.USTCON.Program.polyBound_totalBound
-#print axioms Cslib.Complexity.USTCON.Program.Tm.exists_program
+#print axioms Cslib.Complexity.LogReg.Tm.exists_program
 #print axioms Cslib.Complexity.USTCON.Program.eval_rotT
 #print axioms Cslib.Complexity.USTCON.Program.bounded_rotT

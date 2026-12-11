@@ -18,6 +18,8 @@ check the plain functions the eval lemmas reduce the terms to. -/
 
 namespace Cslib.Complexity.USTCON.Program.SearchTests
 
+open Cslib.Complexity.LogReg
+
 open Cslib.Complexity.USTCON.Program Tm
 
 -- Numeric walks follow the digits of `u` from the least significant one.

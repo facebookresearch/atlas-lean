@@ -53,6 +53,8 @@ The walk and search terms `walkT`, `checkT`, `searchT` are in `Program.Search`.
 
 namespace Cslib.Complexity.USTCON.Program
 
+open Cslib.Complexity.LogReg
+
 open Tm MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 open MetaMathlibExt.BitstringEncoding
 
