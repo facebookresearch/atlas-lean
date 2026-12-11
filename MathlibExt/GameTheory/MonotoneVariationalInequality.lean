@@ -38,8 +38,8 @@ $\Pi_Z$ the nearest-point projection onto $Z$:
 ## Main results
 
 * `extragradientStep_apply_and_optimisticStep_apply`: on a product of sets in `PiLp 2`, each
-  block of either step uses only that block and that block of the operator, so that in a game each
-  player updates its own action with its own gradient.
+  block of either step uses only that block and that block of the operator: in a game, each player
+  updates its own action with its own gradient.
 * `gap_nonneg_and_gap_eq_zero_iff`: for compact $Z$ and $z \in Z$, the gap is nonnegative and is
   zero exactly when $z$ solves the variational inequality.
 * `exists_eq_gap_and_exists_eq_tangentResidual`: the supremum and the infimum are attained.
@@ -52,13 +52,18 @@ $\Pi_Z$ the nearest-point projection onto $Z$:
 
 * The projection is main's `convexProjection`, which is the nearest point for a nonempty complete
   convex set. The normal cone is Mathlib's inner dual cone `ProperCone.innerDual` of the
-  differences $z - z'$, $z' \in Z$, so it is a closed convex cone.
-* The gap is the real supremum `sSup` of the values $\langle F(z), z - z' \rangle$ and the tangent
-  residual the real infimum `sInf` of the norms: for compact nonempty $Z$, and in a complete space,
-  they are a maximum and a minimum.
+  differences $z - z'$, $z' \in Z$, a closed convex cone. The normal cone of `WantedExt`'s
+  continuous-time mirror descent is not reused: it is a set of vectors of a Euclidean space
+  `EuclideanSpace ℝ (Fin N)`, and is empty at points outside $Z$.
+* The gap is the real supremum `sSup` of the values $\langle F(z), z - z' \rangle$, which is $0$
+  when $Z$ is empty or the values are unbounded above, and the tangent residual the real infimum
+  `sInf` of the norms over the normal cone, which contains $0$: for compact nonempty $Z$, and in a
+  complete space, they are a maximum and a minimum.
 * Optimistic gradient descent-ascent follows the page's indexing: from $(w_t, z_t)$ it computes
   $w_{t+1} = \Pi_Z(w_t - \eta F(z_t))$ and then $z_{t+1} = \Pi_Z(w_{t+1} - \eta F(z_t))$. The
-  source's updates (6)–(7) are the same method with the secondary sequence indexed one step later.
+  source's updates (6)–(7) are the same method with the names of the two sequences exchanged and
+  the secondary sequence indexed one step later: the source's pair $(w_k, z_k)$ is the pair
+  $(z_k, w_{k+1})$ here.
 
 ## References
 
@@ -67,7 +72,7 @@ $\Pi_Z$ the nearest-point projection onto $Z$:
   arXiv:2204.09228v3 (the version read): Section 2, Definition 1 (the gap function, p. 7), the
   updates (4)–(5) of the extragradient method (p. 7) and (6)–(7) of optimistic gradient
   descent-ascent (p. 8); Section 3, Definitions 2 and 3 (the normal cone and the tangent residual,
-  p. 9) and Lemma 2 (p. 11); Appendix A, Lemma 7 (p. 27).
+  p. 9) and Lemma 2 (p. 11); Appendix A, the monotone games and Lemma 7 (p. 27).
 * G. M. Korpelevich, *The extragradient method for finding saddle points and other problems*,
   Ekonomika i Matematicheskie Metody 12 (1976) (not read).
 * L. D. Popov, *A modification of the Arrow–Hurwicz method for search of saddle points*,
@@ -112,12 +117,14 @@ noncomputable def extragradientStep (F : E → E) (Z : Set E) (η : ℝ) (z : E)
 $E$, a set $Z \subseteq E$, a step size $\eta$ and a pair $(w, z)$ of points, with $\Pi_Z$ the
 nearest-point projection onto $Z$ (the nearest point of $Z$ when $Z$ is nonempty, complete and
 convex), the pair $(w', \Pi_Z(w' - \eta F(z)))$, where $w' = \Pi_Z(w - \eta F(z))$; it evaluates
-$F$ only at $z$. Iterating it from a starting pair is optimistic gradient descent-ascent.
+$F$ only at $z$. Iterating it from a starting pair $(w_0, z_0)$ gives the pairs $(w_t, z_t)$ of
+optimistic gradient descent-ascent.
 
 Source: introduced here, for optimistic gradient descent-ascent of Y. Cai, A. Oikonomou and
 W. Zheng, arXiv:2204.09228v3 (the version read): Section 2, the updates (6)–(7) (p. 8), which are
-stated there for a closed convex set $Z \subseteq \mathbb{R}^n$, with the iterate $w$ indexed one
-step earlier; the method is L. D. Popov's (1980, not read). -/
+stated there for a closed convex set $Z \subseteq \mathbb{R}^n$, with the names of the two sequences
+exchanged and the secondary sequence indexed one step later: the source's pair $(w_k, z_k)$ is the
+pair $(z_k, w_{k+1})$ here; the method is L. D. Popov's (1980, not read). -/
 noncomputable def optimisticStep (F : E → E) (Z : Set E) (η : ℝ) (p : E × E) : E × E :=
   (convexProjection Z (p.1 - η • F p.2),
     convexProjection Z (convexProjection Z (p.1 - η • F p.2) - η • F p.2))
@@ -126,7 +133,8 @@ noncomputable def optimisticStep (F : E → E) (Z : Set E) (η : ℝ) (p : E × 
 
 /-- **Gap function of a variational inequality.** For an operator $F$ on a real inner product
 space $E$, a set $Z \subseteq E$ and a point $z$, the supremum of $\langle F(z), z - z' \rangle$
-over $z' \in Z$ (a maximum when $Z$ is compact and nonempty).
+over $z' \in Z$, taken to be $0$ when $Z$ is empty or these values are unbounded above; it is a
+maximum when $Z$ is compact and nonempty.
 
 Source: introduced here, for the gap function of Y. Cai, A. Oikonomou and W. Zheng,
 arXiv:2204.09228v3 (the version read): Section 2, Definition 1 (p. 7), which is stated there as
@@ -344,8 +352,8 @@ block $i$ of $F$ only:
    has $w'_i = \Pi_{X_i}(w_i - \eta F(y)_i)$ and second component with block $i$ equal to
    $\Pi_{X_i}(w'_i - \eta F(y)_i)$.
 
-For a game, with $F$ the players' own-action cost gradients, player $i$ updates its own action
-with its own gradient, so both methods are uncoupled learning dynamics.
+In a game, with $F$ the players' own-action cost gradients, this says that player $i$ updates its
+own action using only its own gradient: both methods are uncoupled learning dynamics.
 
 Source: derived here, for the extragradient method and optimistic gradient descent-ascent of
 Y. Cai, A. Oikonomou and W. Zheng, arXiv:2204.09228v3 (the version read): Section 2, the updates
@@ -389,7 +397,7 @@ of $\langle F(z), z - z' \rangle$ over $z' \in Z$.
 
 Source: derived here, for the gap function of Y. Cai, A. Oikonomou and W. Zheng,
 arXiv:2204.09228v3 (the version read): Section 2, Definition 1 (p. 7), and Appendix A, the
-monotone games, which are stated there for players with closed convex action sets in
+monotone games (p. 27), which are stated there for players with closed convex action sets in
 $\mathbb{R}^{n_i}$. -/
 theorem sum_sub_sInf_le_gap {X : ∀ i, Set (E i)} {f : ι → (∀ i, E i) → ℝ}
     (hG : IsContinuousGame X f) {z : ∀ i, E i} (hz : z ∈ univ.pi X) :
