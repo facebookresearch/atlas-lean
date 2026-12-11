@@ -6,7 +6,7 @@ $$
 \Delta(n)\le C_\varepsilon\,n^{-8/7+\varepsilon}.
 $$
 
-Source: D. Zakharov, *Upper bounds for Heilbronn’s triangle problem in higher dimensions*, Bulletin of the London Mathematical Society 56 (2024), 1687–1697, [§1, equation (1), right inequality](https://arxiv.org/html/2211.15715v4#S1.E1), attributing the bound to Komlós, Pintz and Szemerédi.
+Source: D. Zakharov, *Upper bounds for Heilbronn’s triangle problem in higher dimensions*, arXiv:2211.15715v4, [§1, equation (1), right inequality](https://arxiv.org/html/2211.15715v4#S1.E1), attributing the bound to Komlós, Pintz and Szemerédi.
 
 ## Depends on
 
