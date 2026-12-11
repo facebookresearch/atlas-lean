@@ -299,7 +299,8 @@ theorem not_consistent (E : (k : ℕ) → ((i : Fin k) → edgeSet (alternatingP
 private lemma lengthOn_sub_le (T U : Tripod) (L : Finset (Fin 3)) (j : edgeSet L) :
     |lengthOn T L j - lengthOn U L j| ≤ 3 * dist T U := by
   have hc (i : Fin 3) : |T.val i - U.val i| ≤ dist T U := by
-    simpa [Real.dist_eq] using PiLp.dist_apply_le T.val U.val i
+    change _ ≤ dist T.val U.val
+    simpa only [Real.dist_eq] using PiLp.dist_apply_le T.val U.val i
   by_cases h : L = univ
   · simp only [lengthOn, h, ite_true]
     linarith [hc j, dist_nonneg (x := T) (y := U)]
@@ -337,7 +338,7 @@ theorem restrictionLaw_density (T : Tripod) (L : Finset (Fin 3)) :
 
 /-- The restricted joint density is strictly positive and its log is globally Lipschitz in the
 tripod, uniformly in the observed gene tree.
-Hypotheses: any leaf subset `L`, two bounded tripods `T,U`, and any observation on the retained edges.
+Hypotheses: any leaf set `L`, bounded tripods `T,U`, and observed lengths on the retained edges.
 Sources: explicit model for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.3(a). -/
 theorem restrictionDensity_regular (T U : Tripod) (L : Finset (Fin 3)) (y : edgeSet L → ℝ) :
     0 < (∏ j, edgeDensity (lengthOn T L j) (y j)) ∧
