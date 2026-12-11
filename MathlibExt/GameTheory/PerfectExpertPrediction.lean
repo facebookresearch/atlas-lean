@@ -26,7 +26,9 @@ experts who have made no mistakes predict the majority outcome, follow it with p
 $1+\log_4 x$, where $1/2\le x\le1$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.1, Theorem 18.1.4, p. 314. -/
+authors' version of December 13, 2016, §18.1, Theorem 18.1.4, p. 314.
+The formula in the book is for a majority share between one half and one. Its extension as a
+real-valued function on every real input is a convention here. -/
 noncomputable def majorityProb (x : ℝ) : ℝ := 1 + Real.logb 4 x
 
 private theorem logHalf : Real.logb 4 (1 / 2) = -(1 / 2 : ℝ) := by
@@ -73,7 +75,9 @@ tables and realized outcomes.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.1, “Third approach” and Theorem 18.1.4, pp. 313–314,
-for histories with at least one perfect expert. -/
+for histories with at least one perfect expert.
+The book describes the binary rule; the recursion for this particular finite list and
+arbitrary initial survivor set is defined here. -/
 @[no_expose] noncomputable def expectedErrors {E : Type*} (leaders : Finset E) :
     List ((E → Bool) × Bool) → ℝ
   | [] => 0
@@ -104,7 +108,9 @@ outcome correctly, the randomized leader-majority algorithm makes at most $\log_
 in expectation over any finite horizon. Its majority-following probability stays in $[1/2,1]$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.1, Theorem 18.1.4, p. 314. -/
+authors' version of December 13, 2016, §18.1, Theorem 18.1.4, p. 314.
+The book states the base-four expected mistake guarantee with a perfect expert. Its list
+formulation and separate probability-range check are verified here. -/
 theorem expectedErrors_le_log_four {n : ℕ} (xs : List ((Fin n → Bool) × Bool))
     (perfect : ∃ e, ∀ r ∈ xs, r.1 e = r.2) :
     expectedErrors univ xs ≤ Real.logb 4 n ∧
