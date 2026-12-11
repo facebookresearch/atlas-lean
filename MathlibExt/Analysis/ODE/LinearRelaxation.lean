@@ -35,14 +35,17 @@ theorem tendsto_zero_of_input_tendsto_zero {E : Type*} [NormedAddCommGroup E] [N
   let C := Real.exp (d * T) * ‖f T‖
   have hsmall : Tendsto (fun t : ℝ => Real.exp (-d * t) * C) atTop (𝓝 0) := by
     simpa only [Function.comp_def, id_eq, zero_mul] using
-      (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hd))).mul_const C
-  filter_upwards [eventually_ge_atTop T, hsmall.eventually_lt_const (by linarith : 0 < ε / 2)] with t ht hs
+      (Real.tendsto_exp_atBot.comp
+        (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hd))).mul_const C
+  filter_upwards [eventually_ge_atTop T,
+    hsmall.eventually_lt_const (by linarith : 0 < ε / 2)] with t ht hs
   let F (s : ℝ) := Real.exp (d * s) • f s
   let B (s : ℝ) := C + Real.exp (d * s) * (ε / 2)
   have he (s : ℝ) : HasDerivAt (fun q => Real.exp (d * q)) (Real.exp (d * s) * d) s := by
     simpa using ((hasDerivAt_id s).const_mul d).exp
   have hF (s : ℝ) (h : T ≤ s) : HasDerivAt F (Real.exp (d * s) • v s) s := by
-    convert (he s).smul (hT s h).2 using 1 <;> module
+    convert (he s).smul (hT s h).2 using 1
+    module
   have hB (s : ℝ) : HasDerivAt B (Real.exp (d * s) * d * (ε / 2)) s :=
     ((he s).mul_const _).const_add _
   have hbound : ‖F t‖ ≤ B t := by

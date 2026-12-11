@@ -59,7 +59,7 @@ theorem tendsto_zero {H h D : ℝ → ℝ} (hc : ContinuousOn H (Ici 0))
   rw [Real.dist_eq, abs_lt] at hd
   have hder : h s ≤ -(ε / 2) := by linarith only [hdec s (ht₀.trans_lt hs.1), hd.1, hbad]
   rw [add_sub_cancel_left] at hsl
-  have hlower := csInf_le hb (show H (t + δ) ∈ H '' Ici 0 from ⟨_, by linarith, rfl⟩)
+  have hlower := csInf_le hb (show H (t + δ) ∈ H '' Ici 0 from ⟨t + δ, add_nonneg ht₀ hδ.le, rfl⟩)
   have hupper := hanti hT ht₀ ht
   have he := (eq_div_iff hδ.ne').mp hsl
   dsimp [L] at hnear
