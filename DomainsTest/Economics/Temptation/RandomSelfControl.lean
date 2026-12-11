@@ -10,6 +10,7 @@ module
 
 import Domains.Economics.Temptation.RandomSelfControl
 import Mathlib.Tactic
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Tests for random self-control and random Strotz
@@ -22,42 +23,46 @@ import Mathlib.Tactic
   that the random GP preference is more temptation averse than the random Strotz preference.
 -/
 
-open MeasureTheory Set Domains.Economics.Temptation
+open MeasureTheory Set Matrix MathlibExt.Economics Domains.Economics.Temptation
 
 namespace DomainsTest.Economics.Temptation.RandomSelfControl
 
 variable {Z : Type*} [Fintype Z]
 
-private theorem continuous_eu' (w : Z → ℝ) : Continuous (eu w) :=
-  continuous_eu.comp (Continuous.prodMk continuous_const continuous_id)
+-- The best elements `B_w(x)` of `x` for `w`.
+private abbrev best (w : Z → ℝ) (x : Set (Z → ℝ)) : Set (Z → ℝ) :=
+  PreferenceRelation.choice (fun b a => w ⬝ᵥ a ≤ w ⬝ᵥ b) x
 
-private theorem isCompact_bestSet {x : Set (Z → ℝ)} (hx : IsCompact x) (w : Z → ℝ) :
-    IsCompact (bestSet w x) := by
-  have hset : {β : Z → ℝ | ∀ α ∈ x, eu w α ≤ eu w β} = ⋂ α ∈ x, {β | eu w α ≤ eu w β} := by
+private theorem continuous_dotProduct' (w : Z → ℝ) : Continuous (w ⬝ᵥ ·) :=
+  continuous_const.dotProduct continuous_id
+
+private theorem isCompact_best {x : Set (Z → ℝ)} (hx : IsCompact x) (w : Z → ℝ) :
+    IsCompact (best w x) := by
+  have hset : {β : Z → ℝ | ∀ α ∈ x, w ⬝ᵥ α ≤ w ⬝ᵥ β} = ⋂ α ∈ x, {β | w ⬝ᵥ α ≤ w ⬝ᵥ β} := by
     ext β
     simp
-  have hcl : IsClosed {β : Z → ℝ | ∀ α ∈ x, eu w α ≤ eu w β} := by
+  have hcl : IsClosed {β : Z → ℝ | ∀ α ∈ x, w ⬝ᵥ α ≤ w ⬝ᵥ β} := by
     rw [hset]
-    exact isClosed_biInter fun α _ => isClosed_le continuous_const (continuous_eu' w)
+    exact isClosed_biInter fun α _ => isClosed_le continuous_const (continuous_dotProduct' w)
   exact hx.inter_right hcl
 
-private theorem bestSet_nonempty {x : Set (Z → ℝ)} (hne : x.Nonempty) (hx : IsCompact x)
-    (w : Z → ℝ) : (bestSet w x).Nonempty := by
-  obtain ⟨b, hb, hmax⟩ := hx.exists_isMaxOn hne (continuous_eu' w).continuousOn
+private theorem best_nonempty {x : Set (Z → ℝ)} (hne : x.Nonempty) (hx : IsCompact x)
+    (w : Z → ℝ) : (best w x).Nonempty := by
+  obtain ⟨b, hb, hmax⟩ := hx.exists_isMaxOn hne (continuous_dotProduct' w).continuousOn
   exact ⟨b, hb, fun a ha => hmax ha⟩
 
 -- Every menu has an element of `B_u(B_w(x))`.
-example {x : Set (Z → ℝ)} (hx : IsMenu x) (u w : Z → ℝ) : (bestSet u (bestSet w x)).Nonempty :=
-  bestSet_nonempty (bestSet_nonempty hx.1 hx.2.1 w) (isCompact_bestSet hx.2.1 w) u
+example {x : Set (Z → ℝ)} (hx : IsMenu x) (u w : Z → ℝ) : (best u (best w x)).Nonempty :=
+  best_nonempty (best_nonempty hx.1 hx.2.1 w) (isCompact_best hx.2.1 w) u
 
 -- An element of `B_u(B_w(x))`, for a menu `x`.
 private noncomputable def sel (u w : Z → ℝ) (x : Set (Z → ℝ)) : Z → ℝ := by
-  classical exact if h : (bestSet u (bestSet w x)).Nonempty then h.some else 0
+  classical exact if h : (best u (best w x)).Nonempty then h.some else 0
 
 private theorem sel_mem {u w : Z → ℝ} {x : Set (Z → ℝ)} (hx : IsMenu x) :
-    sel u w x ∈ bestSet u (bestSet w x) := by
-  have h : (bestSet u (bestSet w x)).Nonempty :=
-    bestSet_nonempty (bestSet_nonempty hx.1 hx.2.1 w) (isCompact_bestSet hx.2.1 w) u
+    sel u w x ∈ best u (best w x) := by
+  have h : (best u (best w x)).Nonempty :=
+    best_nonempty (best_nonempty hx.1 hx.2.1 w) (isCompact_best hx.2.1 w) u
   simp only [sel, h, ↓reduceDIte]
   exact h.some_mem
 
