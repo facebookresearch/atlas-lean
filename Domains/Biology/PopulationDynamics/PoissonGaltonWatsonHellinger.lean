@@ -297,4 +297,129 @@ theorem tendsto_hellinger_zero {αA βA αH βH : ℝ≥0} (hA : 0 < βA) (hH : 
   linarith [mul_le_mul_of_nonneg_left hsum hc.le,
     mul_nonpos_of_nonpos_of_nonneg hn (Nat.cast_nonneg x : 0 ≤ (x : ℝ))]
 
+private theorem integral_nonneg (αA βA αH βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (n x : ℕ) :
+    0 ≤ hellinger αA βA αH βH t n x :=
+  tsum_nonneg fun _ => mul_nonneg (rpow_nonneg (mass_nonneg ..) _) (rpow_nonneg (mass_nonneg ..) _)
+
+open Filter Topology in
+private theorem one_step_tail {αA βA αH βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < βH) (hne : βA ≠ βH)
+    (t : Set.Ioo (0 : ℝ) 1) : (∀ x, hellinger αA βA αH βH t 1 x ≤ 1) ∧
+      Tendsto (fun x => hellinger αA βA αH βH t 1 x) atTop (𝓝 0) := by
+  let u := (αA : ℝ) / βA
+  let v := (αH : ℝ) / βH
+  let q := (βA : ℝ) ^ (t : ℝ) * (βH : ℝ) ^ (1 - (t : ℝ))
+  let p := q * ((t : ℝ) * u + (1 - (t : ℝ)) * v)
+  let a := (t : ℝ) * αA + (1 - (t : ℝ)) * αH
+  let b := (t : ℝ) * βA + (1 - (t : ℝ)) * βH
+  have hq : 0 ≤ q := mul_nonneg (rpow_nonneg βA.coe_nonneg _) (rpow_nonneg βH.coe_nonneg _)
+  have hqb : q < b := (Real.geom_mean_lt_arith_mean2_weighted_iff_of_pos t.2.1 (sub_pos.mpr t.2.2)
+    βA.coe_nonneg βH.coe_nonneg (by ring)).2 (by exact_mod_cast hne)
+  have hscale (α β : ℝ≥0) (hβ : 0 < β) (x : ℕ) :
+      (α : ℝ) + β * x = (β : ℝ) * ((α : ℝ) / β + x) := by
+    rw [mul_add]
+    congr 1
+    field_simp [(show 0 < (β : ℝ) from hβ).ne']
+  have hu (x : ℕ) : ((αA : ℝ) + βA * x) ^ (t : ℝ) * ((αH : ℝ) + βH * x) ^ (1 - (t : ℝ)) ≤
+      p + q * x := by
+    have hx : 0 ≤ u + x := add_nonneg (div_nonneg αA.coe_nonneg βA.coe_nonneg) (Nat.cast_nonneg _)
+    have hy : 0 ≤ v + x := add_nonneg (div_nonneg αH.coe_nonneg βH.coe_nonneg) (Nat.cast_nonneg _)
+    rw [hscale αA βA hA, hscale αH βH hH, Real.mul_rpow βA.coe_nonneg hx,
+      Real.mul_rpow βH.coe_nonneg hy]
+    calc _ = q * ((u + x) ^ (t : ℝ) * (v + x) ^ (1 - (t : ℝ))) := by dsimp [q, u, v]; ring
+         _ ≤ q * ((t : ℝ) * (u + x) + (1 - (t : ℝ)) * (v + x)) :=
+           mul_le_mul_of_nonneg_left (Real.geom_mean_le_arith_mean2_weighted t.2.1.le
+             (sub_nonneg.mpr t.2.2.le) hx hy (by ring)) hq
+         _ = _ := by dsimp [p]; ring
+  have upper (x : ℕ) : hellinger αA βA αH βH t 1 x ≤ min (exp ((q-b) * x + (p-a))) 1 := by
+    have h := (hellinger_bounds αA βA αH βH t 0 0 p q
+      (fun j => ⟨by dsimp only; simp only [zero_mul, zero_add]; positivity, hu j⟩) 1 x).2
+    simpa [affineBound, slope, a, b] using h
+  refine ⟨fun x => (upper x).trans (min_le_right _ _), ?_⟩
+  have hz := tendsto_pow_atTop_nhds_zero_of_lt_one (exp_nonneg (q-b))
+    (exp_lt_one_iff.mpr (sub_neg.mpr hqb))
+  have hlim : Tendsto (fun x : ℕ => exp (q-b) ^ x * exp (p-a)) atTop (𝓝 0) := by
+    simpa using hz.mul_const (exp (p-a))
+  refine squeeze_zero (fun _ => integral_nonneg ..) (fun x => ?_) hlim
+  rw [← exp_nat_mul, ← exp_add, mul_comm (x : ℝ)]
+  exact (upper x).trans (min_le_left _ _)
+
+/-- **Uniform two-generation contraction for positive immigration.**
+Both Poisson immigration means are positive, the two offspring means are positive and distinct,
+and `0 < t < 1`. There exists `0 ≤ c < 1`, independent of the initial population `x : ℕ`, such
+that every finite-path Hellinger integral is at most `c^⌊n/2⌋`. This allows equal immigration
+means and a population where the transition rates coincide: the one-generation integral there
+is one, whereas the two-generation integral is strictly less than one.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, §3.3 and Appendix A.1, equations (30), (86);
+the uniform two-generation argument for all distinct offspring means is derived here. -/
+theorem hellinger_two_step_bound {αA βA αH βH : ℝ≥0} (hiA : 0 < αA) (hiH : 0 < αH)
+    (hA : 0 < βA) (hH : 0 < βH) (hne : βA ≠ βH) (t : Set.Ioo (0 : ℝ) 1) :
+    ∃ c : ℝ, 0 ≤ c ∧ c < 1 ∧ ∀ n x, hellinger αA βA αH βH t n x ≤ c ^ (n / 2) := by
+  let F := hellinger αA βA αH βH t
+  let W := fun x k : ℕ => (poissonMeasure (αA + βA * x)).real {k} ^ (t : ℝ) *
+    (poissonMeasure (αH + βH * x)).real {k} ^ (1 - (t : ℝ))
+  have hW (x k : ℕ) : 0 < W x k := mul_pos (rpow_pos_of_pos (poissonMeasure_real_singleton_pos k
+    (add_pos_of_pos_of_nonneg hiA (by positivity))) _) (rpow_pos_of_pos
+      (poissonMeasure_real_singleton_pos k (add_pos_of_pos_of_nonneg hiH (by positivity))) _)
+  have step (n x : ℕ) : HasSum (fun k => W x k * F n k) (F (n+1) x) := first_step ..
+  have h0 (x : ℕ) : F 0 x = 1 := by simp [F, hellinger, pathMass, tsum_fintype]
+  obtain ⟨h1, htail⟩ := one_step_tail (αA := αA) (αH := αH) hA hH hne t
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (htail.eventually_lt_const (by norm_num : 0 < (1:ℝ)/2))
+  have h2 (x : ℕ) : F 2 x < F 1 x := by
+    apply hasSum_lt (i := N) _ _ (step 1 x) (step 0 x)
+    · intro k
+      rw [h0]
+      exact mul_le_mul_of_nonneg_left (h1 _) (hW _ _).le
+    · rw [h0]
+      exact mul_lt_mul_of_pos_left ((hN N le_rfl).trans (by norm_num : (1:ℝ)/2 < 1)) (hW _ _)
+  have prefix (m : ℕ) : ∃ c : ℝ, 1/2 ≤ c ∧ c < 1 ∧ ∀ x < m, F 2 x ≤ c := by
+    induction m with
+    | zero => exact ⟨1/2, le_rfl, by norm_num, fun _ h => False.elim (Nat.not_lt_zero _ h)⟩
+    | succ m ih =>
+      obtain ⟨c, hc, hc', hm⟩ := ih
+      refine ⟨max c (F 2 m), hc.trans (le_max_left _ _), max_lt hc' ((h2 m).trans_le (h1 m)), ?_⟩
+      intro x hx
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hx) with h | rfl
+      · exact (hm x h).trans (le_max_left _ _)
+      · exact le_max_right _ _
+  obtain ⟨c, hc, hc1, hfin⟩ := prefix N
+  have hc0 : 0 ≤ c := (by norm_num : (0:ℝ) ≤ 1/2).trans hc
+  have block (x : ℕ) : F 2 x ≤ c := by
+    rcases lt_or_ge x N with h | h
+    · exact hfin _ h
+    · exact ((h2 x).le.trans (hN x h).le).trans hc
+  have shift {n : ℕ} {B : ℝ} (hB : ∀ x, F n x ≤ B) (k x : ℕ) : F (n+k) x ≤ B * F k x := by
+    induction k generalizing x with
+    | zero => simpa only [Nat.add_zero, h0, mul_one] using hB x
+    | succ k ih =>
+      apply hasSum_le _ (step (n+k) x) ((step k x).mul_left B)
+      intro j
+      calc _ ≤ W x j * (B * F k j) := mul_le_mul_of_nonneg_left (ih _) (hW _ _).le
+           _ = _ := by ring
+  refine ⟨c, hc0, hc1, ?_⟩
+  intro n
+  induction n using Nat.twoStepInduction with
+  | zero => exact fun x => by simpa only [Nat.zero_div, pow_zero] using (h0 x).le
+  | one => exact fun x => by simpa using h1 x
+  | more n ih _ =>
+    intro x
+    change F (n+2) x ≤ _
+    rw [show (n+2)/2 = n/2 + 1 by omega, pow_succ]
+    exact (shift ih 2 x).trans (mul_le_mul_of_nonneg_left (block x) (pow_nonneg hc0 _))
+
+open Filter Topology in
+/-- **Vanishing of the integral in all positive-immigration regions of Corollary 3.6(a).**
+The two immigration means are positive, the two offspring means are positive and distinct, and
+`0 < t < 1`. From any deterministic initial population the finite-path integral tends to zero,
+without a proportionality assumption or an exclusion at an integer crossing of the rates.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, Propositions 3.2(c), 3.5(c), §3.3(a2)–(a5),
+and Appendix A.1, equation (30); inclusion of the zero initial population is derived here. -/
+theorem tendsto_hellinger_zero_positiveImmigration {αA βA αH βH : ℝ≥0} (hiA : 0 < αA)
+    (hiH : 0 < αH) (hA : 0 < βA) (hH : 0 < βH) (hne : βA ≠ βH) (t : Set.Ioo (0 : ℝ) 1)
+    (x : ℕ) : Tendsto (fun n => hellinger αA βA αH βH t n x) atTop (𝓝 0) := by
+  obtain ⟨c, hc, hc1, h⟩ := hellinger_two_step_bound hiA hiH hA hH hne t
+  have hdiv : Tendsto (fun n : ℕ => n / 2) atTop atTop := tendsto_atTop.mpr fun k =>
+    (eventually_ge_atTop (2*k)).mono fun n hn => by omega
+  exact squeeze_zero (fun _ => integral_nonneg ..) (fun n => h n x)
+    ((tendsto_pow_atTop_nhds_zero_of_lt_one hc hc1).comp hdiv)
+
 end PoissonGaltonWatson

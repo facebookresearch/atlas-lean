@@ -91,21 +91,22 @@ private theorem threshold_errors (αA βA αH βH : ℝ≥0) (x n : ℕ) (z : �
     · rw [Set.indicator_of_notMem hw, mul_zero]
       exact mul_nonneg (rpow_nonneg hp _) (rpow_nonneg hq _)
 
-/-- **Entire separation with positive proportional immigration.**
-The offspring means `βA,βH` are positive and distinct.
-The immigration means are nonnegative, `αA > 0`, and `αA βH = αH βA`; the initial count is positive.
-The explicit events where the alternative joint mass exceeds the hypothesis joint mass have
-alternative probability tending to one and hypothesis probability tending to zero, along the
-full sequence of horizons (so also along a subsequence as in the definition of entire separation).
-Sources: Kammerer and Stummer, arXiv:1005.3758v1, §3.4 (CEb) and Corollary 3.6(a), equal ratios. -/
-theorem separating_events {αA βA αH βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < βH) (hne : βA ≠ βH)
-    (hr : αA * βH = αH * βA) (hi : 0 < αA) {x : ℕ} (hx : 0 < x) :
+/-- **Entire separation with positive immigration and distinct offspring means.**
+Both immigration means `αA,αH` and both offspring means `βA,βH` are positive, and `βA ≠ βH`.
+For any initial count, the events where the alternative joint mass exceeds the hypothesis joint
+mass have alternative probability tending to one and hypothesis probability tending to zero
+along the full sequence of horizons. Equal immigration means and integer rate crossings are allowed.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, Proposition 3.2(c) for the equal-ratio limit,
+Proposition 3.5(c), §3.3(a2)–(a5), and Corollary 3.6(a) for separation; the explicit
+full-sequence likelihood test and inclusion of zero initial count are derived here. -/
+theorem separating_events {αA βA αH βH : ℝ≥0} (hiA : 0 < αA) (hiH : 0 < αH)
+    (hA : 0 < βA) (hH : 0 < βH) (hne : βA ≠ βH) (x : ℕ) :
     let E := fun n => {w | pathMass αH βH n x w < pathMass αA βA n x w}
     Tendsto (fun n => eventProb αA βA x (E n)) atTop (𝓝 1) ∧
       Tendsto (fun n => eventProb αH βH x (E n)) atTop (𝓝 0) := by
   let E := fun n => {w | pathMass αH βH n x w < pathMass αA βA n x w}
   let t : Ioo (0 : ℝ) 1 := ⟨1/2, by constructor <;> norm_num⟩
-  have hz := tendsto_hellinger_zero hA hH hne hr hi t hx
+  have hz := tendsto_hellinger_zero_positiveImmigration hiA hiH hA hH hne t x
   have hc : Tendsto (fun n => eventProb αA βA x (E n)ᶜ) atTop (𝓝 0) := by
     refine squeeze_zero (fun _ => event_nonneg ..) (fun n => ?_) hz
     simpa [threshold, E] using (threshold_errors αA βA αH βH x n 0 t).2
