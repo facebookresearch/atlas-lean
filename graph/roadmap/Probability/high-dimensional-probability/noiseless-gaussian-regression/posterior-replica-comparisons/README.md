@@ -1,5 +1,20 @@
 # Posterior replica identities and Gaussian streaming information bounds
 
+Posterior replicas are conditionally independent draws from the same prescribed fiber after a row array and its labels are fixed. The definitions below give the exact fibers, density conventions, and observation experiments used in the pinned specification.
+
+## Statements
+
+- [Explicit tilted fibers for Gaussian and spherical priors](tilted-projection-fiber.md)
+- [Open-ball lower density for a Gaussian label map](open-ball-lower-density.md)
+- [Gaussian-convolution lower density for a Gaussian label map](gaussian-convolution-lower-density.md)
+- [Gaussian rows constrained to equal replica labels](constrained-replica-rows.md)
+- [Gaussian exact-label message and independent side experiment](exact-label-block-experiment.md)
+- [Joint experiment for a completed-kernel Gaussian learner](joint-completed-kernel-experiment.md)
+
+## Claims in the pinned research outline
+
+The following records the mathematical claims of the pinned comparator statement and unrefereed manuscript, without asserting them as settled theorems.
+
 Use Euclidean rows $A\in(\mathbb R^d)^k$ of law $\gamma_k$ (independent standard Gaussians), labels $Ax$, and a base measure $\mu_0$ that is either standard Gaussian or normalized sphere measure. For $A$ of full row rank let $L_Ay=A^{\mathsf T}(AA^{\mathsf T})^{-1}y$, $v(x)=x-L_AAx$. The explicit base fiber law $F_{A,y}$ is the law of $L_Ay+v(G)$ for Gaussian base, or $L_Ay+\sqrt{1-\|L_Ay\|^2}\,v(G)/\|v(G)\|$ for sphere base, with $G$ standard Gaussian and totalized real square root and division. The base label density is
 
 $$
@@ -28,21 +43,22 @@ Finally there is $c>0$ such that for every $M(d)=o(d^2)$ and all sufficiently la
 
 **Conventions.** Use explicit tilted projection fibers for two base laws, conditional KL, Gram and projected-row laws, and completed-kernel streaming semantics with independent seed and exact labels.
 
-## Depends on
+## Background
 
-- [Conditional information from marginal kernels](conditional-information-from-marginal-kernels.md)
-- [Noiseless Gaussian row and label density models](gaussian-projection-density-model.md)
-
-## Proof depends on
-
-Equal-label coarea, density-version agreement under the singular comparison measure (not just Lebesgue-almost-everywhere agreement in labels), five distinct replica information comparisons, and a finite-state block-to-precision argument.
-
-## Expansion
-
-Separate the measure identity and its density-version refinements, then treat the distinct row widths, priors and Gaussian versus Haar conditioning in the five information bounds. Only then lift the bound to the joint kernel experiment. Keep the stated two-thirds success threshold.
+- [Conditional information from marginal kernels](../conditional-information-from-marginal-kernels.md)
+- [Noiseless Gaussian row and label density models](../gaussian-projection-density-model.md)
+- [Finite kernel learner and terminal-tagged success](../models/kernel-learner-terminal-law.md)
+- [Sample lower bounds for angular accuracy at two memory scales](../angular-precision-memory-sample-theorem.md): a related seeded learner model with different measurability and output assumptions.
+- [Smoothed and exact Gaussian density bounds with actual rows](../actual-row-smoothed-and-exact-bounds.md): the actual-row setting is different from the independent side experiment here.
+- [Ambient Gram and ellipsoid estimates](../ambient-gram-ellipsoid-and-memory-precision.md): inverse-volume bounds for different support and growth assumptions.
+- [Fiber information drift across a Gaussian block](../fiber-block-information-drift.md): a comparison between successive states.
+- [Finite-entropy dyadic regularization](../finite-entropy-dyadic-regularization.md): a related localization problem.
 
 ## Sources
 
-- [Claimed statement: `PosteriorReplicas.lean`, lines 447–452](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PosteriorReplicas.lean#L447-L452)
-- [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/140.md)
-- [Accompanying manuscript: Posterior replicas and conditional information in Gaussian regression](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Posterior-replicas-and-conditional-information-in-Gaussian-regression-September-27-2026/paper.pdf)
+- [Claimed statement: `PosteriorReplicas.lean`, eight clauses](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PosteriorReplicas.lean#L447-L450); [Formalization scope, family 140](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/140.md#scope).
+- [OpenAI, *Posterior replicas and conditional information in Gaussian regression*, 27 September 2026, Theorems 1.1–1.2, §3.3, and §§5–9](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Posterior-replicas-and-conditional-information-in-Gaussian-regression-September-27-2026/paper.pdf) (unrefereed manuscript).
+
+## Remarks
+
+- Claimed solution: [`OAI.PosteriorReplicas.source_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/PosteriorReplicas/Main.lean#L19-L25); [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PosteriorReplicas.json).
