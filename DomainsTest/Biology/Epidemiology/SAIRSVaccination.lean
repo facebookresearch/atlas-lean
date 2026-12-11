@@ -34,10 +34,20 @@ example : field vaccinated ![2 / 5, 8 / 45, 4 / 45, 1 / 3] = 0 := by
   funext j
   fin_cases j <;> norm_num [field, vaccinated]
 
+-- A nonstationary point distinguishes the two transmission and recovery flows.
+private noncomputable def distinctRates : Rates :=
+  ⟨6, 3, 1, 2, 3, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num⟩
+
+example : field distinctRates ![1 / 2, 1 / 4, 1 / 8, 1 / 8] =
+    ![-13 / 16, -1 / 16, -1 / 4, 9 / 8] := by
+  funext j
+  fin_cases j <;> norm_num [field, distinctRates]
+
 -- With no vaccination or waning, choose equal rates to land exactly on the threshold.
 private noncomputable def critical : Rates :=
-  { vaccinated with βA := 2, βI := 2, ν := 0, γ := 0, βA_pos := by norm_num,
-    βI_pos := by norm_num, ν_nonneg := le_rfl, γ_nonneg := le_rfl }
+  ⟨2, 2, 1, 1, 1, 1, 0, 0, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, le_rfl, le_rfl⟩
 
 example : reproductionNumber critical = 1 ∧ endemic critical = diseaseFree critical ∧
     endemic critical ∉ positiveSimplex := by

@@ -95,7 +95,7 @@ noncomputable def diseaseFree (p : Rates) : State :=
 
 /-- The algebraic endemic branch of Lemma 9. Write `q = α/(δI+μ)`, `k = α+δA+μ`,
 `s = k/(βA+βI q)` and `a = (γ+μ-(ν+γ+μ)s)/(k+γ(1+q))`. The four coordinates are
-`(s,a,qa,1-s-a-qa)`. This is an interior state precisely when the reproduction number exceeds one. -/
+`(s,a,qa,1-s-a-qa)`. It is interior precisely when the reproduction number exceeds one. -/
 noncomputable def endemic (p : Rates) : State :=
   let q := p.α / (p.δI + p.μ)
   let k := p.α + p.δA + p.μ
@@ -136,7 +136,8 @@ theorem diseaseFree_equilibrium (p : Rates) :
     · intro j
       fin_cases j <;> simp [diseaseFree, div_nonneg hg.le hd.le, div_nonneg p.ν_nonneg hd.le]
     · change (p.γ + p.μ) / (hS p) + 0 + 0 + p.ν / (hS p) = 1
-      field_simp [hd.ne'] <;> ring
+      field_simp [hd.ne']
+      ring
   · funext j
     fin_cases j <;> simp [field, diseaseFree] <;> field_simp [hd.ne'] <;> ring
 
