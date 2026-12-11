@@ -11,7 +11,6 @@ This is the coefficient of first order at $\varepsilon=0$, not an identity betwe
 - [Signed displacement of the unstable and stable branches on a normal line](signed-displacement-of-the-two-branches.md)
 - [Homoclinic Melnikov integral with a phase shift](homoclinic-melnikov-integral.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/det2.md)
 - [Divergence of a vector field](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
 - [Jacobian matrix](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 
