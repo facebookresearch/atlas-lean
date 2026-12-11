@@ -41,8 +41,9 @@ If $T$ is an endomorphism of a finite-dimensional complex vector space with $T^5
 $\operatorname{tr}(T)\in\mathbb Z[i]$.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§8D, exercise 3, p. 330](https://linear.axler.net/LADR4e.pdf#page=344), for nonzero spaces
-(chapter assumptions, p. 297). The zero-dimensional case is included here. -/
+[§8D, exercise 3, p. 330](https://linear.axler.net/LADR4e.pdf#page=344), for nonzero complex
+spaces; the exercise is stated for real or complex spaces (chapter assumptions, p. 297), and
+the real case is not covered here. The zero-dimensional case is included here. -/
 public theorem exists_gaussianInt_trace_of_pow_five {V : Type*} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] (T : End ℂ V) (hT : T ^ 5 = T) :
     ∃ z : GaussianInt, trace ℂ V T = (z : ℂ) := by
