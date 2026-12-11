@@ -71,9 +71,11 @@ private theorem pairBuffer_output : ∀ w : List α,
 obtained from a regular language by swapping its words' first two letters, then their next two,
 and so on, form a regular language. An unmatched final letter is unchanged.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4, Exercise 6(r), printed p. 19 (PDF p. 78), forward-image closure. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 6(r), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity after swapping the disjoint pairs in every word of a regular language. The
+finite-alphabet closure is proved here. -/
 theorem IsRegular.swapPairs [Finite α] {L : Language α} (hL : L.IsRegular) :
     Language.IsRegular (List.swapPairs '' L) := by
   suffices List.swapPairs '' L = pairBuffer.preimage L by
@@ -145,9 +147,10 @@ private theorem oneSwap_eq_iSup {σ : Type*} (M : DFA α σ) :
 words obtained by interchanging one adjacent pair anywhere in a word of a regular language
 form a regular language. Equal neighbors may be interchanged, but a swap must take place.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4, Exercise 6(s), printed p. 19 (PDF p. 78), forward-image closure. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 6(s), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the image under exactly one adjacent swap. The finite-alphabet proof is given here. -/
 theorem IsRegular.oneSwap [Finite α] {L : Language α} (hL : L.IsRegular) :
     (Cslib.Language.oneSwap L).IsRegular := by
   obtain ⟨σ, _, M, rfl⟩ := hL
