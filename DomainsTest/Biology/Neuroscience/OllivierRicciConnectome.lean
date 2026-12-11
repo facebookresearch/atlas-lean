@@ -1,0 +1,113 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Neuroscience.OllivierRicciConnectome
+import Mathlib.Combinatorics.SimpleGraph.Hasse
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
+
+/-!
+# Curvature on a weighted four-region path
+
+The path has weights `3,1,3`. On its middle edge the coordinate gives a transport
+lower bound of two, and an explicit coupling achieves it. Thus curvature can be negative.
+-/
+
+namespace DomainsTest.Biology.Neuroscience.OllivierRicciConnectome
+
+open Connectome WeightedGraphSignal MathlibExt.Probability.FiniteTransport
+open scoped Matrix BigOperators
+
+private def weights : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![0, 3, 0, 0; 3, 0, 1, 0; 0, 1, 0, 3; 0, 0, 3, 0]
+
+private def network : Weights (Fin 4) where
+  weight := weights
+  symmetric := by ext i j; fin_cases i <;> fin_cases j <;> rfl
+  nonneg := by intro i j; fin_cases i <;> fin_cases j <;> norm_num [weights]
+  loopless := by intro i; fin_cases i <;> rfl
+
+private theorem graph_eq : posWeightGraph network.weight = SimpleGraph.pathGraph 4 := by
+  ext u v
+  rw [network.adj_iff_pos, SimpleGraph.pathGraph_adj]
+  fin_cases u <;> fin_cases v <;> norm_num [network, weights]
+
+local notation "G" => posWeightGraph network.weight
+
+private theorem middle : G.Adj 1 2 := network.adj_iff_pos.mpr (by norm_num [network, weights])
+
+private theorem left : G.Adj 0 1 := network.adj_iff_pos.mpr (by norm_num [network, weights])
+
+private theorem right : G.Adj 2 3 := network.adj_iff_pos.mpr (by norm_num [network, weights])
+
+-- Unequal strengths give unequal probabilities; full idleness is a point mass.
+example : (network.neighborLaw 1 (network.strength_pos middle)).val 0 = 3 / 4 ∧
+    (network.neighborLaw 1 (network.strength_pos middle)).val 2 = 1 / 4 ∧
+    (network.stepLaw 1 1 (network.strength_pos middle)).val 1 = 1 := by
+  norm_num [Weights.neighborLaw, Weights.stepLaw, degree, network, weights, Fin.sum_univ_succ]
+
+private theorem coordinate_le_hops (u v : Fin 4) : |(u.val : ℝ) - v.val| ≤ G.dist u v := by
+  have hc : G.Connected := graph_eq ▸ SimpleGraph.connected_pathGraph_add_one 3
+  obtain ⟨p, hp⟩ := hc.exists_walk_length_eq_dist u v
+  rw [← hp]
+  clear hp
+  induction p with
+  | nil => simp
+  | @cons a b c hab p ih =>
+    have hstep : |(a.val : ℝ) - b.val| ≤ 1 := by
+      rw [graph_eq, SimpleGraph.pathGraph_adj] at hab
+      rcases hab with h | h
+      · have hh : (a.val : ℝ) + 1 = b.val := by exact_mod_cast h
+        rw [abs_le]; constructor <;> linarith
+      · have hh : (b.val : ℝ) + 1 = a.val := by exact_mod_cast h
+        rw [abs_le]; constructor <;> linarith
+    simp only [SimpleGraph.Walk.length_cons, Nat.cast_add, Nat.cast_one]
+    linarith only [abs_sub_le (a.val : ℝ) b.val c.val, hstep, ih]
+
+private theorem middle_distance :
+    network.stepDistance 0 1 2 (network.strength_pos middle) (network.strength_pos middle.symm) = 2 := by
+  let p := network.stepLaw 0 1 (network.strength_pos middle)
+  let q := network.stepLaw 0 2 (network.strength_pos middle.symm)
+  change earthmover (fun u v => (G.dist u v : ℝ)) p q = 2
+  apply le_antisymm
+  · let π : Matrix (Fin 4) (Fin 4) ℝ :=
+      !![0, 1/4, 0, 1/2; 0, 0, 0, 0; 0, 0, 0, 1/4; 0, 0, 0, 0]
+    have hπ : IsCoupling p.val q.val π := by
+      refine ⟨?_, ?_, ?_⟩
+      · intro i j
+        fin_cases i <;> fin_cases j <;> norm_num [π]
+      · intro i
+        fin_cases i <;> norm_num [p, π, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
+      · intro j
+        fin_cases j <;> norm_num [q, π, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
+    refine (earthmover_le_transportCost hπ).trans ?_
+    have hd : G.dist 0 3 ≤ 3 := SimpleGraph.dist_le (.cons left (.cons middle (.cons right .nil)))
+    have hb : (G.dist 0 3 : ℝ) ≤ 3 := by exact_mod_cast hd
+    norm_num [transportCost, π, Fin.sum_univ_succ, SimpleGraph.dist_eq_one_iff_adj.mpr left,
+      SimpleGraph.dist_eq_one_iff_adj.mpr right] <;> linarith
+  · have h := bias_le_earthmover (S := p) (T := q) coordinate_le_hops
+    convert h using 1 <;>
+      norm_num [bias, p, q, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
+
+example : network.edgeCurvature 0 middle = -1 := by
+  simp [Weights.edgeCurvature, middle_distance, SimpleGraph.dist_eq_one_iff_adj.mpr middle]
+
+-- The node sum counts both incident edges once; the weighted sum uses 3/4 and 1/4.
+example : network.nodeCurvature 1 = network.edgeCurvature 0 left.symm + network.edgeCurvature 0 middle ∧
+    network.weightedNodeCurvature 1 = 3/4 * network.edgeCurvature 0 left.symm +
+      1/4 * network.edgeCurvature 0 middle := by
+  classical
+  have h11 : ¬ G.Adj 1 1 := G.loopless.irrefl _
+  have h13 : ¬ G.Adj 1 3 := by rw [network.adj_iff_pos]; norm_num [network, weights]
+  norm_num [Weights.nodeCurvature, Weights.weightedNodeCurvature, Fin.sum_univ_succ, left.symm,
+    middle, h11, h13, Weights.neighborLaw, degree, network, weights]
+
+end DomainsTest.Biology.Neuroscience.OllivierRicciConnectome
