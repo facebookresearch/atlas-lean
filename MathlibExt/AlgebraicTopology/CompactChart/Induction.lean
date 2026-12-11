@@ -153,10 +153,11 @@ theorem of_atlas (E : Type*) [TopologicalSpace E] [TopologicalSpace X] [T2Space 
     exact hc x _ (hD.image continuous_subtype_val) (fun _ ⟨z, _, hz⟩ => hz ▸ z.property) hd
 
 /-- **Induction on finite unions of compact convex sets in one chart.**
-Let $e:E\to X$ be a continuous injection from a Hausdorff real vector space and let $K$ be
-the image of a finite union of compact convex sets. Suppose a property holds for the empty
-set and for images in $K$ of compact convex subsets of $E$. If for compact $A,B\subseteq K$
-it passes from $A,B,A\cap B$ to $A\cup B$, it holds for $K$. The union need not be convex.
+Let $E$ be a Hausdorff additive commutative monoid with scalar multiplication by a semiring
+with a partial order, and let $e:E\to X$ be a continuous injection. Let $K$ be the image of a
+finite union of compact convex sets. Suppose $P$ holds for images in $K$ of compact convex sets.
+For compact $A,B\subseteq K$, assume $P(A)$, $P(B)$ and $P(A\cap B)$ imply $P(A\cup B)$.
+Then $P(K)$ holds, even when the union is not convex.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, proof of Lemma 3.27, step (3), p. 237, for finite unions in a Euclidean
@@ -165,7 +166,7 @@ theorem of_convex_chart_union (𝕜 : Type*) [Semiring 𝕜] [PartialOrder 𝕜]
     [TopologicalSpace E] [T2Space E] [AddCommMonoid E] [SMul 𝕜 E]
     [TopologicalSpace X] (e : E → X) (he : Continuous e) (hinj : Function.Injective e)
     (t : Finset ι) (C : ι → Set E) (hC : ∀ i ∈ t, IsCompact (C i) ∧ Convex 𝕜 (C i))
-    (P : Set X → Prop) (h₀ : P ∅)
+    (P : Set X → Prop)
     (hb : ∀ D : Set E, IsCompact D → Convex 𝕜 D → D ⊆ ⋃ i ∈ t, C i → P (e '' D))
     (hu : ∀ A B : Set X, IsCompact A → IsCompact B → A ⊆ e '' (⋃ i ∈ t, C i) →
       B ⊆ e '' (⋃ i ∈ t, C i) → P A → P B → P (A ∩ B) → P (A ∪ B)) : P (e '' (⋃ i ∈ t, C i)) := by
@@ -173,7 +174,7 @@ theorem of_convex_chart_union (𝕜 : Type*) [Semiring 𝕜] [PartialOrder 𝕜]
   let D (s : Set E) := IsCompact s ∧ Convex 𝕜 s ∧ s ⊆ L
   let Q (s : Set E) := IsCompact s ∧ s ⊆ L ∧ P (e '' s)
   have hQ : Q (⋃ i ∈ t, C i) := finite_induction D Q
-    ⟨isCompact_empty, empty_subset _, by simpa using h₀⟩
+    ⟨isCompact_empty, empty_subset _, hb ∅ isCompact_empty convex_empty (empty_subset _)⟩
     (fun s t hs ht => ⟨hs.1.inter ht.1, hs.2.1.inter ht.2.1, inter_subset_left.trans hs.2.2⟩)
     (fun s hs => ⟨hs.1, hs.2.2, hb s hs.1 hs.2.1 hs.2.2⟩)
     (fun s t hs ht hi => ⟨hs.1.union ht.1, union_subset hs.2.1 ht.2.1, by

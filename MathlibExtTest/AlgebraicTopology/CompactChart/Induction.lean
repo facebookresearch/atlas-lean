@@ -92,7 +92,7 @@ example {ι : Type*} (t : Finset ι) (a b : ι → ℝ) (m n : Set ℝ → ℤ)
   let C (i : ι) := Icc (a i) (b i)
   let P (s : Set ℝ) := m s = n s
   have hh : P (id '' (⋃ i ∈ t, C i)) := of_convex_chart_union ℝ id continuous_id
-    Function.injective_id t C (fun _ _ => ⟨isCompact_Icc, convex_Icc _ _⟩) P h₀
+    Function.injective_id t C (fun _ _ => ⟨isCompact_Icc, convex_Icc _ _⟩) P
     (fun D hd hc _ => by
       rw [Set.image_id]; rcases D.eq_empty_or_nonempty with rfl | h
       · exact h₀
