@@ -21,8 +21,7 @@ by a subset of the sites. The model specifies relative microstate and ligation-c
 and keeps the conformational and binding observables separate.
 -/
 
-namespace Domains.Biology.Biochemistry
-
+namespace Domains.Biology.Biochemistry.ConcertedAllostericModel
 open scoped NNReal
 
 /-- **Monod–Wyman–Changeux concerted allosteric model.** There are `n ≥ 1` identical ligand
@@ -35,9 +34,11 @@ A microstate has one conformation for the entire oligomer (`true` for relaxed $R
 for tense $T$) and a subset of occupied sites. At every nonnegative free ligand concentration
 $x$, put $\alpha=x/K_R$ and $c=K_R/K_T$. Within each conformation the sites bind independently:
 with $i$ occupied sites, the relative microstate weights are $\alpha^i$ in $R$ and
-$L(c\alpha)^i$ in $T$, relative to the unliganded $R$ weight $1$. The weights of the species
-with $i$ ligands bound are $\binom{n}{i}\alpha^i$ and $L\binom{n}{i}(c\alpha)^i$, respectively,
-for $0\le i\le n$.
+$L(c\alpha)^i$ in $T$, relative to the unliganded $R$ weight $1$.
+
+Derived here: for $0\le i\le n$, summing the $\binom{n}{i}$ microstates with $i$ occupied
+sites in each conformation gives the species weights $\binom{n}{i}\alpha^i$ in $R$ and
+$L\binom{n}{i}(c\alpha)^i$ in $T$.
 
 The partition function is $Z=(1+\alpha)^n+L(1+c\alpha)^n$. The relaxed fraction is
 $(1+\alpha)^n/Z$. Fractional saturation is the separate observable
@@ -73,4 +74,4 @@ Eqs. (2), (4)–(5) and Fig. 2(c), https://doi.org/10.1016/j.jmb.2013.03.013. -/
         relaxedFraction x = r / z ∧
         saturation x = (α * (1 + α) ^ (n - 1) + L * c * α * (1 + c * α) ^ (n - 1)) / z
 
-end Domains.Biology.Biochemistry
+end Domains.Biology.Biochemistry.ConcertedAllostericModel

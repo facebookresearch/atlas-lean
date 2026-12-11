@@ -16,8 +16,9 @@ import Mathlib.Tactic.NormNum
 # Tests for the concerted allosteric model
 -/
 
-namespace Domains.Biology.Biochemistry
+namespace DomainsTest.Biology.Biochemistry.ConcertedAllostericModel
 
+open Domains.Biology.Biochemistry.ConcertedAllostericModel
 open scoped NNReal
 
 private noncomputable def oneSiteWeight (x : ℝ≥0) (relaxed : Bool) (I : Finset (Fin 1)) : ℝ :=
@@ -69,4 +70,4 @@ example (w : ℝ≥0 → Bool → Finset (Fin 0) → ℝ) (wCount : ℝ≥0 → 
   intro h
   exact Nat.not_succ_le_zero 0 h.1
 
-end Domains.Biology.Biochemistry
+end DomainsTest.Biology.Biochemistry.ConcertedAllostericModel
