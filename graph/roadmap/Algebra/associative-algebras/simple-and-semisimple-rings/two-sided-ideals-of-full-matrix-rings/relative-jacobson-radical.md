@@ -8,5 +8,4 @@ Thus the radical on the left is taken relative to the given ideal, not necessari
 
 ## Sources
 
-- [*Matrix ring*](https://encyclopediaofmath.org/index.php?title=Matrix_ring&oldid=39111), *Encyclopedia of Mathematics*, oldid 39111, two-sided ideals paragraph.
 - The statement on this page is proved here in Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [TwoSidedIdeal.jacobson_matrix](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Ideal.lean#L352 "TwoSidedIdeal.jacobson_matrix").
