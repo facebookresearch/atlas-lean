@@ -1,6 +1,6 @@
 # The size-biased Galton–Watson tree and its spine
 
-Let $p_k=\mathbb P(L=k)$ be an offspring law on $\mathbb N$ with
+Let $p_k=\mathbb P(L=k)$ be an offspring law on $\mathbb N=\{0,1,2,\ldots\}$ with
 $0<m=\mathbb EL<\infty$. Work on the
 [labelled and marked tree spaces](ulam-harris-labelled-galton-watson-trees-and-pro.md),
 with ordinary tree law $P=\mathrm{GW}$, finite-level sigma-fields
@@ -40,4 +40,4 @@ reproduction. The distinguished individual itself is not an immigrant.
 
 ## Sources
 
-- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.1, equations (12.1)--(12.3), Figure 12.1, Exercise 12.5 and the off-spine immigration discussion.
+- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.1, equations (12.1)–(12.3), Figure 12.1, Exercise 12.5 (posed as an exercise there) and the off-spine immigration discussion.
