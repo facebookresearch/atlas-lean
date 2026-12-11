@@ -56,6 +56,7 @@ namespace Assignment
 variable {n : ℕ} {K : Type*}
 
 -- The assignment that gives player `i` the bundle of player `σ i`.
+@[nolint docBlame]
 def permute (B : Assignment n K) (σ : Equiv.Perm (Fin n)) : Assignment n K where
   bundle i := B.bundle (σ i)
   pairwise_disjoint _ _ hij := B.pairwise_disjoint (σ.injective.ne hij)
@@ -70,6 +71,7 @@ namespace Problem
 variable {n : ℕ} {K : Type*} (P : Problem n K)
 
 -- The weight `b i (B i) - b i (B j)` of the edge from player `j` to player `i`.
+@[nolint docBlame]
 def envyWeight (B : Assignment n K) (j i : Fin n) : ℝ :=
   P.bid i (B.bundle i) - P.bid i (B.bundle j)
 
@@ -170,8 +172,9 @@ $\sum_i b_i(B_i)$ over the admissible assignments. Then:
 1. there are contributions $c_1, \dots, c_n$ with $\sum_i c_i = C$ that are envy-free for
    $(B_1, \dots, B_n)$, that is, $b_i(B_j) - c_j \le b_i(B_i) - c_i$ for all players $i$ and $j$;
 2. if moreover $(B_1, \dots, B_n)$ satisfies the qualification condition,
-   $C \le \sum_j b_i(B_j)$ for every player $i$, the contributions can be chosen with
-   $c_i \le b_i(B_i)$ for every player $i$.
+   $C \le \sum_j b_i(B_j)$ for every player $i$, there are contributions $c_1, \dots, c_n$ with
+   $\sum_i c_i = C$ that are envy-free for $(B_1, \dots, B_n)$ and satisfy $c_i \le b_i(B_i)$
+   for every player $i$.
 
 Source: derived here, for the outcome of the compensation procedure of C.-J. Haake, M. G. Raith
 and F. E. Su, "Bidding for envy-freeness: A procedural approach to n-player fair-division
