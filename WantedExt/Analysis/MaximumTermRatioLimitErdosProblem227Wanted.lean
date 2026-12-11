@@ -59,14 +59,22 @@ def maximumTermRatioLimitIsZero : Prop :=
     ∀ L : ℝ, Tendsto (fun r => maxTerm a r / maxModulus a r) atTop (𝓝 L) → L = 0
 
 /--
-Resolved false: Clunie and Hayman showed that for transcendental entire `f(z) = ∑ a_n z^n` the limit
-of `μ(r) / M(r)` as `r → ∞` can take any value in `[0, 1/2]`, so any such `f` with a nonzero limit
-is a counterexample. (The answer yes when all `a_n ≥ 0` is an unpublished result attributed to
-Clunie, not a published proof.) erdosproblems.com/227 lists the problem as disproved. Source:
-T. F. Bloom, Erdős Problems, Problem #227, https://www.erdosproblems.com/227
-(status DISPROVED); resolution: J. Clunie and W. K. Hayman, The maximum term of a power series, J.
-Analyse Math. 12 (1964), 143-186, erdosproblems.com/227: disproved by Clunie and Hayman, who showed
-that the limit can take any value in [0, 1/2], https://doi.org/10.1007/BF02807433.
+**Negation of Erdős Problem 227 on maximum term and maximum modulus, as a statement.**
+This is the statement that some entire function $f(z) = \sum a_n z^n$ that is not a polynomial has
+$\mu(r)/M(r)$ converging, as $r \to \infty$, to a limit other than $0$, where
+$\mu(r) = \max_n |a_n| r^n$ is the maximum term and $M(r) = \max_{|z| = r} |f(z)|$ the maximum
+modulus.
+
+Source claims: T. F. Bloom, *Erdős Problems*, Problem #227: "Let $f=\sum_{n=0}^\infty a_nz^n$ be an
+entire function which is not a polynomial. Is it true that if
+$\lim_{r\to \infty} \frac{\max_n\lvert a_nr^n\rvert}{\max_{\lvert z\rvert=r}\lvert f(z)\rvert}$
+exists then it must be $0$?" "Clunie (unpublished) proved this if $a_n\geq 0$ for all $n$. This was
+disproved in general by Clunie and Hayman [ClHa64], who showed that the limit can take any value in
+$[0,1/2]$."
+
+Source: J. Clunie and W. K. Hayman, The maximum term of a power series, J. Analyse Math. 12 (1964),
+143–186, as reported in T. F. Bloom, *Erdős Problems*, Problem #227, resolution paragraph following
+the displayed quotient, <https://www.erdosproblems.com/latex/227>.
 -/
 public theorem_wanted maximumTermRatioLimitIsZero_refuted : ¬ maximumTermRatioLimitIsZero
 

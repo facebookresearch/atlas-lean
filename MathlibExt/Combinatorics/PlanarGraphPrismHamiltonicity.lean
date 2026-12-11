@@ -2788,10 +2788,10 @@ def conjecture : Prop :=
       (G □ SimpleGraph.completeGraph (Fin 2)).IsHamiltonian
 
 /--
-**Špacapan's counterexample to prism-Hamiltonicity.** The prism-Hamiltonicity conjecture for
-3-connected planar graphs is false: there is a finite simple graph $G$ that is
-$3$-vertex-connected and straight-line planar whose prism $G \mathbin{\square} K_2$ is not
-Hamiltonian.
+**Negation of prism-Hamiltonicity for 3-connected planar graphs, as a statement.** The
+prism-Hamiltonicity conjecture for 3-connected planar graphs is false: there is a finite simple
+graph $G$ that is $3$-vertex-connected and straight-line planar whose prism
+$G \mathbin{\square} K_2$ is not Hamiltonian.
 
 Source: S. Špacapan, A counterexample to prism-hamiltonicity
 of 3-connected planar graphs, Journal of Combinatorial Theory, Series B 146 (2021), 364–371,

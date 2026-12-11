@@ -166,7 +166,7 @@ private theorem exists_indices {n : ℕ} {l : List ℕ} (h : l.Perm (List.range 
   · intro i hi hi'
     simp [indices, f]
 
-/-- **Every number of distinct permuted products occurs (Kourovka 18.50).** For all natural
+/-- **Kourovka 18.50 on the numbers of distinct permuted products, as a statement.** For all natural
 numbers $n$ and $k$ with $1 \le k \le n!$ there are a group $G$ and pairwise distinct elements
 $g_1, \dots, g_n \in G$ such that the set
 $\lbrace g_{\sigma(1)} g_{\sigma(2)} \cdots g_{\sigma(n)} : \sigma \in S_n \rbrace$ of products

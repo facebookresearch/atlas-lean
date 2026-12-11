@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PiPiPrimeDirectDecompositionKourovka2Problem13Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1956e6f1aedd642df79c39d349ae5f6f51ad5f3eca3af7a9418e489596d0cc51", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "67efda47252093d1adf56e382b2cd72d881caa27864606e85e461077ee1158f9"}
-  ]
-}

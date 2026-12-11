@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Finpartition/Atomise.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "cfeaa34146213085c36457def496d10c7a6694a77318edcd2784b918f8267806", "rationale": "Metadata-only divergence: the attribution notice credits Tsutomu Okano (@toskua) with Meta Muse; the rest of the ported-with-permission notice is unchanged, and the body after it is byte-identical to upstream at the pin (upstream_sha256 unchanged). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "c6f6fa85452fd74ea765310c83a01a406627904e44f1678968cc9968ced703f6"}
-  ]
-}

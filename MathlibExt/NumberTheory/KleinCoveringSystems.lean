@@ -57,13 +57,18 @@ private theorem crtVal_modEq_right (R T : ℤ) (P U : ℕ) (a b : ℤ)
     unfold crtVal; ring
   rw [hrr, ← hub]; ring
 
-private theorem exists_bezout (P U : ℕ) (h : P.Coprime U) :
-    ∃ a b : ℤ, (P : ℤ) * a + (U : ℤ) * b = 1 := by
-  refine ⟨P.gcdA U, P.gcdB U, ?_⟩
+/-- For coprime `P` and `U`, the coefficients `P.gcdA U` and `P.gcdB U` give the Bezout
+identity `P * P.gcdA U + U * P.gcdB U = 1` over `ℤ`. -/
+private theorem bezout_gcdA_gcdB {P U : ℕ} (h : P.Coprime U) :
+    (P : ℤ) * P.gcdA U + (U : ℤ) * P.gcdB U = 1 := by
   have hg : P.gcd U = 1 := h
   have hbez := Nat.gcd_eq_gcd_ab P U
   rw [hg, Nat.cast_one] at hbez
   exact hbez.symm
+
+private theorem exists_bezout (P U : ℕ) (h : P.Coprime U) :
+    ∃ a b : ℤ, (P : ℤ) * a + (U : ℤ) * b = 1 :=
+  ⟨P.gcdA U, P.gcdB U, bezout_gcdA_gcdB h⟩
 
 /-- Re-encode the lowest `j` base-`q` digits of `b` as a base-`p` number. -/
 private def rebase (q p j b : ℕ) : ℕ :=
@@ -290,17 +295,9 @@ private theorem newRes_spec (res : ℕ → ℤ) (p q j u : ℕ) (hp : p.Prime)
     have hpu' : p ∣ u := (mul_dvd_mul_iff_left hP0.ne').mp hdvd
     exact hpu hpu'
   have hfact : (p ^ j * u).factorization p = j := le_antisymm hge hle
-  have hcop : u.Coprime (p ^ j) := by
-    have h1 : p.Coprime u := (hp.coprime_iff_not_dvd).mpr hpu
-    exact Nat.Coprime.pow_right _ h1.symm
   have hBez : ((p ^ j : ℕ) : ℤ) * ((p ^ j).gcdA u)
-      + ((u : ℕ) : ℤ) * ((p ^ j).gcdB u) = 1 := by
-    have hg : (p ^ j).gcd u = 1 := by
-      rw [Nat.gcd_comm]
-      exact hcop
-    have hbez := Nat.gcd_eq_gcd_ab (p ^ j) u
-    rw [hg, Nat.cast_one] at hbez
-    exact hbez.symm
+      + ((u : ℕ) : ℤ) * ((p ^ j).gcdB u) = 1 :=
+    bezout_gcdA_gcdB (hp.coprime_pow_of_not_dvd hpu).symm
   have hunfold : newRes res p q (p ^ j * u)
       = crtVal (res (q ^ j * u))
         (((rebase q p j ((res (q ^ j * u)).natMod (q ^ j)) : ℕ)) : ℤ)
@@ -318,6 +315,12 @@ public theorem exists_lift_modEq {M Q : ℕ} (hcop : M.Coprime Q) (x b : ℤ) :
   obtain ⟨a, bb, hBez⟩ := exists_bezout M Q hcop
   exact ⟨crtVal b x M a, crtVal_modEq_left _ _ _ _,
     crtVal_modEq_right _ _ _ _ _ _ hBez⟩
+
+/-- Assume `p ^ j ≠ 0`. A cast natural number `t` is congruent to `y` modulo `p ^ j` if and
+only if the natural remainder `t % p ^ j` equals the natural residue of `y` modulo `p ^ j`. -/
+private theorem natCast_modEq_iff (t p j : ℕ) (y : ℤ) (hP : p ^ j ≠ 0) :
+    (t : ℤ) ≡ y [ZMOD ((p ^ j : ℕ) : ℤ)] ↔ t % p ^ j = y.natMod (p ^ j) := by
+  rw [modEq_iff_natMod_eq _ _ _ hP, Nat.cast_pow, natMod_natCast]
 
 /-- **Replacing the largest prime factor of the modulus set.** Let $m, L \in \mathbb{N}$, let
 $p \ge m$ be a prime with $p \nmid L$, let $q > p$ be the largest prime dividing $L$, and write
@@ -361,9 +364,7 @@ public theorem exists_covering_divisors_replace_largest_prime {m p q L : ℕ}
         rw [hLM]
         exact dvd_mul_left M (q ^ e)
       exact hpL (hpdvd.trans hM_dvd)
-    have hMcop : M.Coprime (q ^ e) := by
-      have h1 : q.Coprime M := (hq.coprime_iff_not_dvd).mpr hqM
-      exact Nat.Coprime.pow_right _ h1.symm
+    have hMcop : M.Coprime (q ^ e) := hq.coprime_pow_of_not_dvd hqM
     have hL'0 : p ^ e * M ≠ 0 := mul_ne_zero (pow_pos hp.pos e).ne' hM0
     refine ⟨newRes res p q, ?_⟩
     intro x
@@ -418,14 +419,8 @@ public theorem exists_covering_divisors_replace_largest_prime {m p q L : ℕ}
         hxu.trans hspec.1.symm
       have hP0 : 0 < p ^ j := pow_pos hp.pos j
       have hQ0 : 0 < q ^ j := pow_pos hq.pos j
-      have hρ : b % q ^ j = (res (q ^ j * u)).natMod (q ^ j) := by
-        have h := (modEq_iff_natMod_eq (b : ℤ) (res (q ^ j * u)) (q ^ j)
-          hQ0.ne').mp hbx
-        rw [Nat.cast_pow] at h
-        have hnat : ((b : ℤ).natMod (q ^ j)) = b % q ^ j :=
-          natMod_natCast b q j
-        rw [hnat] at h
-        exact h
+      have hρ : b % q ^ j = (res (q ^ j * u)).natMod (q ^ j) :=
+        (natCast_modEq_iff b q j (res (q ^ j * u)) hQ0.ne').mp hbx
       have hanc := rebase_ancestry q p e j b (by omega) (by omega) hje
       rw [hlift, hρ] at hanc
       have htow := natMod_mod x (p ^ e) (p ^ j) hpe0.ne' hP0.ne'
@@ -440,18 +435,10 @@ public theorem exists_covering_divisors_replace_largest_prime {m p q L : ℕ}
         have hxmod' : x
             ≡ (((rebase q p j ((res (q ^ j * u)).natMod (q ^ j)) : ℕ)) : ℤ)
             [ZMOD ((p ^ j : ℕ) : ℤ)] := by
-          rw [modEq_iff_natMod_eq _ _ _ hP0.ne']
-          simp only [Nat.cast_pow]
-          rw [hxmod]
-          have hnat2 : ((((rebase q p j ((res (q ^ j * u)).natMod (q ^ j)) :
-            ℕ)) : ℤ).natMod (p ^ j))
-              = (rebase q p j ((res (q ^ j * u)).natMod (q ^ j))) % p ^ j :=
-            natMod_natCast _ p j
-          rw [hnat2, Nat.mod_eq_of_lt ht_lt]
+          refine ((natCast_modEq_iff _ p j x hP0.ne').mpr ?_).symm
+          rw [Nat.mod_eq_of_lt ht_lt, hxmod]
         exact hxmod'.trans hspec.2.symm
-      have hcop' : u.Coprime (p ^ j) := by
-        have h1 : p.Coprime u := (hp.coprime_iff_not_dvd).mpr hpu
-        exact Nat.Coprime.pow_right _ h1.symm
+      have hcop' : u.Coprime (p ^ j) := hp.coprime_pow_of_not_dvd hpu
       have hcomb : x ≡ newRes res p q (p ^ j * u) [ZMOD ((u * p ^ j : ℕ) : ℤ)] := by
         rw [Nat.cast_mul]
         exact (Int.modEq_and_modEq_iff_modEq_mul (by simpa using hcop')).mp ⟨hxU, hxP⟩

@@ -36,6 +36,7 @@ matrix `|Λ|`, so its existence, uniqueness and optimality conditions come from 
   a choice of a least abundant isoform `drop g` of each gene.
 * `FeatureType`, `Feature`, `Feature.gene`, `Feature.type`, `featureValue`: the TE features of the
   genes and the IR features of the isoforms that are not dropped, with their genes and types.
+* `AssociationType`, `associationType`: the label of an edge by the types of its two features.
 * `Penalties`, `penaltyMatrix`: the five penalties and the matrix `Λ` of Equation (2), for any
   features with a gene and a type.
 * `objective`, `IsEstimate`: the objective of Equation (1) and its minimizers over positive
@@ -261,6 +262,36 @@ regulation of transcription and splicing", Genome Research 27 (2017), 1843–185
 def Feature.type : Feature geneOf drop → FeatureType
   | .inl _ => .te
   | .inr _ => .ir
+
+/-- **Association types.** The label of a network edge by the types of its two features:
+`transcription` for co-regulated transcription, `expressionSplicing` for an association between a
+gene's total expression and another gene's splicing, and `splicing` for co-regulated splicing. The
+labels name statistical associations, not causal relations.
+
+Source: A. Saha, Y. Kim, A. D. H. Gewirtz et al., "Co-expression networks reveal the tissue-specific
+regulation of transcription and splicing", Genome Research 27 (2017), 1843–1858, Results,
+"Reconstructing Transcriptome-Wide Networks across human tissues", and Figure 1C. -/
+inductive AssociationType
+  /-- An edge between two total-expression features. -/
+  | transcription
+  /-- An edge between a total-expression feature and an isoform-ratio feature. -/
+  | expressionSplicing
+  /-- An edge between two isoform-ratio features. -/
+  | splicing
+  deriving DecidableEq
+
+/-- **Association type of a pair of feature types.** Two `te` types give `transcription`, a `te`
+and an `ir` type, in either order, give `expressionSplicing`, and two `ir` types give `splicing`.
+
+Source: A. Saha, Y. Kim, A. D. H. Gewirtz et al., "Co-expression networks reveal the tissue-specific
+regulation of transcription and splicing", Genome Research 27 (2017), 1843–1858, Results,
+"Reconstructing Transcriptome-Wide Networks across human tissues" (TE-TE, TE-IR and IR-IR
+edges). -/
+def associationType : FeatureType → FeatureType → AssociationType
+  | .te, .te => .transcription
+  | .te, .ir => .expressionSplicing
+  | .ir, .te => .expressionSplicing
+  | .ir, .ir => .splicing
 
 /-- **Feature values.** For the abundances `x`, a total-expression feature takes the value
 `totalExpression` and an isoform-ratio feature the value `isoformRatio` (before the normalization of

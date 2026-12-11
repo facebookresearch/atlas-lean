@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/SpherePackingEightTwentyFourAIMGeometryProblem280Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c7656b1997d3491856d958b25d8f83a1152fff9cbc028ec4be78c27122a8a9f8", "rationale": "Update the open namespace and module overview for the relocated optimal-density definition Δ, without changing the comparison in dimensions eight and twenty-four. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "567d4b02d2806e269764e7007b444a9fa84eda0acb0f3a363ece47960d31f8ea"}
-  ]
-}
