@@ -8,3 +8,4 @@
 - [L¹ integral upper bound of a character Fourier value](norm-fourier-integral-le-integral-norm.md)
 - [Integrable domain unchanged by the inverse-character kernel](fourier-integral-convergent-iff.md)
 - [Additivity of character Fourier integrals on the integrable domain](fourier-integral-add.md)
+- [Radial Fourier integrals in three dimensions](radial-fourier-integrals-in-three-dimensions/README.md)
