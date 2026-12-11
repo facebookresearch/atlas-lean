@@ -92,15 +92,17 @@ namespace Module.End
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 /-- **A Jordan presentation in pairs of equal or consecutive sizes.**
-The matrix in the witness basis consists of pairs of nilpotent Jordan blocks. The longer size
-$a$ is positive and the shorter size $b$ satisfies $b≤a≤b+1$. A zero shorter size contributes
-no coordinates: the pair $(1,0)$ denotes a single unpaired size-one block. Groups can be listed
-in any order, and the empty family represents the zero-dimensional space.
+In the witness basis the matrix of $T$ is block diagonal with blocks $J_a(0)\oplus J_b(0)$; each
+Jordan block has ones on the first superdiagonal. The longer size $a$ is positive and the
+shorter size $b$ satisfies $b≤a≤b+1$. A zero shorter size contributes no coordinates: the pair
+$(1,0)$ denotes a single unpaired size-one block. Groups can be listed in any order, and the
+empty family represents the zero-dimensional space.
 
-Source: The paired-basis formulation is defined here; its equivalence to square-root existence
-over an arbitrary field is proved here.
+Source: The paired-basis formulation is defined here. For a nilpotent operator on a
+finite-dimensional vector space over an arbitrary field, its equivalence to the existence of a
+square root is proved here (`exists_sq_eq_iff_pairedJordanBlocks`).
 See also P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
-9 (2002), 32–41, §3, (P2), p. 38, and Corollary 3.3, p. 40.
+9 (2002), 32–41.
 See also G. W. Cross and P. Lancaster, *Square roots of complex matrices*, Linear and Multilinear
 Algebra 1 (1974), 289–293. -/
 @[expose] public def HasPairedNilpotentJordanBlocks (T : End K V) : Prop :=
@@ -137,13 +139,14 @@ private theorem split_squared_blocks {k : ℕ} (s a b : Fin k → ℕ) (hs : ∀
   exact congrArg blockDiagonal' (funext he)
 
 /-- **A nilpotent operator has a square root exactly when its Jordan blocks can be paired.**
-Over any field, a finite-dimensional nilpotent operator has a square root if and only if its
-Jordan blocks can be placed in pairs whose sizes differ by at most one, with only size-one
-blocks allowed to stand alone. No assumption on the characteristic is needed.
+Over any field, a finite-dimensional nilpotent operator has a square root if and only if, in
+some basis, its matrix is block diagonal with nilpotent Jordan blocks grouped in pairs whose
+sizes differ by at most one, with only size-one blocks allowed to stand alone. No assumption on
+the characteristic is needed.
 
 Source: The paired-block criterion over an arbitrary field is proved here.
 See also P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
-9 (2002), 32–41, §3, (P2), p. 38, and Corollary 3.3, p. 40.
+9 (2002), 32–41.
 See also G. W. Cross and P. Lancaster, *Square roots of complex matrices*, Linear and Multilinear
 Algebra 1 (1974), 289–293. -/
 public theorem exists_sq_eq_iff_pairedJordanBlocks [FiniteDimensional K V] (T : End K V)
