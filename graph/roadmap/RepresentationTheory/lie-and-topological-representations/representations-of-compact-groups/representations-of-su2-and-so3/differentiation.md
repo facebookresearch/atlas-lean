@@ -16,12 +16,13 @@ Differentiation at the identity followed by complex-linear extension gives an eq
 
 - [Low-dimensional isomorphism Spin(3) ≅ SU(2)](../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/low-dimensional-isomorphism-spin3-su2.md)
 - [Simply Connected Space sphere](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected-space-sphere.md)
-- [Smooth vectors and K-finite vectors of continuous representations](../../smooth-and-k-finite-vectors.md)
 
 ## Expansion
 
-Attach the Lie subgroup–subalgebra correspondence and the integration theorem for Lie algebra homomorphisms with simply connected source (Etingof, §9.3, Theorems 9.11–9.12, p. 51; §11.1, Corollary 11.2, p. 59).
+Attach the integration of Lie algebra homomorphisms from a connected, simply connected group (Kirillov, Theorem 3.41, p. 40) and the automatic smoothness of continuous Lie group homomorphisms (Hall, Proposition 2.16, p. 22).
 
 ## Sources
 
-Source: P. Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.1, Corollary 11.2(i–iii), p. 59; §35.1, paragraph after Corollary 35.2, p. 176 (the simply connected group and its complexified Lie algebra); §35.2, Proposition 35.3, p. 177 (smoothness of matrix coefficients for a continuous finite-dimensional representation).
+Source: A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.1, Theorem 4.3(1–2), Lemma 4.4 and Example 4.5, p. 50 (differentiation, complexification and the intertwining maps); §4.8, proof of Theorem 4.52, p. 62 (the finite-dimensional case for $\mathrm{SU}(2)$).
+
+Source: B. C. Hall, [*An Elementary Introduction to Groups and Representations*](https://arxiv.org/pdf/math-ph/0005032v1), arXiv:math-ph/0005032v1, Definition 2.13, p. 19, and Proposition 2.16, p. 22 (continuous homomorphisms); Propositions 5.4–5.5, p. 68 (derivative and complex-linear extension); discussion before Proposition 6.2, p. 102 (the simply connected group $\mathrm{SU}(2)$ and $\mathfrak{sl}_2(\mathbb C)$).

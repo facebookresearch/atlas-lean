@@ -26,5 +26,3 @@ Attach the Weyl integration formula for $\mathrm{SU}(2)$ and the character-norm 
 ## Sources
 
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §20, opening paragraphs, p. 47; §21, Theorem 21.1 and Remark 21.2, p. 50, proof and Proposition 21.4 (the polynomial realization), p. 51.
-
-Source: P. Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, polynomial model and Theorem 11.16(i,iii–iv), pp. 63–65 (Lie algebra form); §35.1, Corollary 35.2 and the following paragraph, p. 176 (complete reducibility and passage to the group).

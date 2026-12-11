@@ -19,5 +19,3 @@ $$
 ## Sources
 
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §21.6, Theorem 21.7 and proof, pp. 51–52, for the group decomposition.
-
-Source: P. Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, Theorem 11.18, p. 65 (Lie algebra form); §35.1, p. 176, for the correspondence.
