@@ -132,4 +132,95 @@ example {w : ℕ → Bool} (hw : BothLettersInfinite w)
   simpa only [one_div, Real.inv_goldenRatio, sub_neg_eq_add, Real.goldenRatio_add_goldenConj] using
     h.2.2.2.2.1
 
+-- These two silver-mean substitutions have respectively matrices [2 1; 1 0] and
+-- [0 1; 1 2]. Neither matrix is strictly positive, but its square is.
+private def silver (reflected x : Bool) : List Bool :=
+  if reflected then (if x then [false] else [false, false, true])
+  else (if x then [true, true, false] else [true])
+
+example (reflected : Bool) {w : ℕ → Bool} (hw : BothLettersInfinite w)
+    (fixed : IsSubstitutionImage (silver reflected) w w) :
+    Tendsto (fun n : ℕ ↦ (relativePosition w n : ℝ) / n) atTop
+      (𝓝 (if reflected then (-2 : ℝ) else 2)) := by
+  have hp : ∃ p, ∀ i j, 0 < ((!![(silver reflected true).count true,
+      (silver reflected false).count true; (silver reflected true).count false,
+      (silver reflected false).count false] : Matrix (Fin 2) (Fin 2) ℕ) ^ p) i j := by
+    refine ⟨2, ?_⟩; intro i j; fin_cases i <;> fin_cases j <;> cases reflected <;> decide
+  have h := primitive_asymptotically_linear_classification _ hp hw fixed 2 (by decide)
+  cases reflected
+  · apply (h.1.out 3 1).mp
+    exact ⟨1, 0, by decide, rfl⟩
+  · apply (h.2.1.out 3 1).mp
+    exact ⟨1, 0, by decide, rfl⟩
+
+-- A genuine periodic fixed point with unequal row sums and unequal off-diagonal entries:
+-- it has the nonintegral slope 3/2, and cannot realize any of the three integral cases.
+example (start : Bool) (k : ℕ) (hk : 0 < k) :
+    let seq := fun n : ℕ ↦ (relativePosition (word start) n : ℝ) / n
+    ¬ Tendsto seq atTop (𝓝 (k : ℝ)) ∧ ¬ Tendsto seq atTop (𝓝 (-(k : ℝ))) ∧
+      ¬ Tendsto seq atTop (𝓝 0) := by
+  have hp : ∃ p, ∀ i j, 0 < ((!![(substitution start true).count true,
+      (substitution start false).count true; (substitution start true).count false,
+      (substitution start false).count false] : Matrix (Fin 2) (Fin 2) ℕ) ^ p) i j := by
+    refine ⟨1, ?_⟩; intro i j; fin_cases i <;> fin_cases j <;> cases start <;> decide
+  have h := primitive_asymptotically_linear_classification _ hp (word_infinite start)
+    (word_fixed start) k hk
+  constructor
+  · intro lim
+    obtain ⟨m,t,_,eq⟩ := (h.1.out 1 3).mp lim
+    have h₁ := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℕ ↦ N 0 1) eq
+    have h₂ := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℕ ↦ N 1 0) eq
+    cases start <;> simp [substitution] at h₁ h₂ <;> omega
+  constructor
+  · intro lim
+    obtain ⟨m,t,_,eq⟩ := (h.2.1.out 1 3).mp lim
+    have h₁ := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℕ ↦ N 0 1) eq
+    have h₂ := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℕ ↦ N 1 0) eq
+    cases start <;> simp [substitution] at h₁ h₂ <;> omega
+  · intro lim
+    have bad := (h.2.2.out 1 3).mp lim
+    cases start <;> norm_num [substitution] at bad
+
+-- A balanced example with *unequal column sums*: a → abab, b → ab fixes abab... .
+private def alternating (n : ℕ) := decide (n % 2 = 0)
+private def blocks (x : Bool) : List Bool := if x then [true,false,true,false] else [true,false]
+
+example : Tendsto (fun n : ℕ ↦ (relativePosition alternating n : ℝ) / n) atTop (𝓝 0) := by
+  let pre (m : ℕ) := List.ofFn (fun i : Fin m ↦ alternating i)
+  have append (s t : ℕ) : pre (2 * (s+t)) = pre (2*s) ++ pre (2*t) := by
+    simp [pre, Nat.mul_add, List.ofFn_add, alternating, Nat.add_mod]
+  have imagePrefix (m : ℕ) : ∃ t ≥ m, (pre m).flatMap blocks = pre (2*t) := by
+    induction m with
+    | zero => exact ⟨0, le_rfl, rfl⟩
+    | succ m ih =>
+      obtain ⟨t, ht, eq⟩ := ih
+      have step : pre (m+1) = pre m ++ [alternating m] := by
+        dsimp only [pre]; rw [List.ofFn_succ']; simp only [List.concat_eq_append, Fin.val_castSucc,
+          Fin.val_last]
+      rw [step, List.flatMap_append, eq, List.flatMap_singleton]
+      cases x : alternating m
+      · exact ⟨t+1, by omega, by rw [append]; rfl⟩
+      · exact ⟨t+2, by omega, by rw [append]; rfl⟩
+  have fixed : IsSubstitutionImage blocks alternating alternating := by
+    constructor
+    · intro N; obtain ⟨t, ht, eq⟩ := imagePrefix N
+      exact ⟨N, by change N ≤ ((pre N).flatMap blocks).length; rw [eq]; simp [pre]; omega⟩
+    · intro m i hi; obtain ⟨t, _, eq⟩ := imagePrefix m
+      change i < ((pre m).flatMap blocks).length at hi
+      change alternating i = ((pre m).flatMap blocks).getD i false
+      rw [eq] at hi ⊢
+      rw [List.getD_eq_getElem _ _ hi]; simp only [pre, List.getElem_ofFn]
+  have inf : BothLettersInfinite alternating := by
+    constructor
+    · exact Set.infinite_of_injective_forall_mem (f := fun n : ℕ ↦ 2*n)
+        (by intro i j h; dsimp at h; omega) (by intro i; simp [alternating])
+    · exact Set.infinite_of_injective_forall_mem (f := fun n : ℕ ↦ 2*n+1)
+        (by intro i j h; dsimp at h; omega) (by intro i; simp [alternating, Nat.add_mod])
+  have hp : ∃ p, ∀ i j, 0 < ((!![(blocks true).count true, (blocks false).count true;
+      (blocks true).count false, (blocks false).count false] : Matrix (Fin 2) (Fin 2) ℕ) ^ p) i j :=
+    ⟨1, by intro i j; fin_cases i <;> fin_cases j <;> decide⟩
+  have h := primitive_asymptotically_linear_classification blocks hp inf fixed 1 le_rfl
+  apply (h.2.2.out 3 1).mp
+  decide
+
 end MathlibExtTest.Combinatorics.RelativePositionBinaryWordsPrimitiveFixedPointMeanValues

@@ -10,6 +10,11 @@ module
 
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Data.List.TFAE
+public import Mathlib.Analysis.Real.Sqrt
+import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
+import MathlibExt.Combinatorics.Words.MetallicEigenvector
+import Mathlib.Tactic.TFAE
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 import Mathlib.Data.Bool.Count
@@ -477,6 +482,209 @@ public theorem primitive_fixed_point_mean_values (ϱ : Bool → List Bool) (hpri
     · exact K.add_mem K.one_mem (K.div_mem K.one_mem huK)
     · exact hu1
     · exact K.sub_mem huK (K.div_mem K.one_mem huK)
+
+/-! ### Recognizing the relative-position slope -/
+
+-- A normalized positive eigenvector exists. Use Perron–Frobenius on the real cast of the
+-- incidence matrix rather than solving its characteristic equation again.
+private theorem normalized_positive_eigenvector (M : Matrix (Fin 2) (Fin 2) ℕ)
+    (hp : ∃ p, ∀ i j, 0 < (M ^ p) i j) :
+    ∃ u c : ℝ, 0 < u ∧ (M.map (Nat.cast : ℕ → ℝ)).mulVec ![u, 1] = c • ![u, 1] := by
+  let A := M.map (Nat.cast : ℕ → ℝ)
+  have prim : A.IsPrimitive := by
+    refine ⟨fun i j ↦ Nat.cast_nonneg _, ?_⟩
+    obtain ⟨p, hp⟩ := hp
+    have pos : 0 < p := by
+      by_contra! hz
+      have h := hp 0 1
+      simp [show p = 0 by omega] at h
+    refine ⟨p, pos, fun i j ↦ ?_⟩
+    change 0 < (M.map (Nat.castRingHom ℝ) ^ p) i j
+    rw [← Matrix.map_pow]; exact Nat.cast_pos.mpr (hp i j)
+  obtain ⟨c, v, _, hv, he, _⟩ := prim.isIrreducible.perron_frobenius
+  have vec : ![v 0 / v 1, 1] = (v 1)⁻¹ • v := by
+    funext i; fin_cases i <;> simp [div_eq_inv_mul, (hv 1).ne']
+  refine ⟨v 0 / v 1, c, div_pos (hv 0) (hv 1), ?_⟩
+  rw [vec, Matrix.mulVec_smul, he, smul_comm]
+
+/-- **Positive eigenvector ratios characterize relative-position slopes.**
+Let $w$ be a one-sided fixed point of a primitive substitution on $a,b$ in which both letters
+occur infinitely often. Write $p_a(n),p_b(n)$ for the positions of their $n$-th occurrences,
+counted from zero, and let column $j$ of $M$ count the two letters in the image of letter $j$,
+in the order $a,b$. For every real $u>0$,
+$(p_b(n)-p_a(n))/n$ tends to $u-1/u$ if and only if $(u,1)^T$ is a right eigenvector of $M$.
+
+Source: M. Coons, C. Ramsey and N. Strungaru, *Relative Position in Binary Substitutions*,
+[Lemma 32, (4), and Proposition 33, pp. 15–16](https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=15),
+for the slope from the normalized Perron vector and the letter frequency from the slope,
+respectively. [Lemma 41, p. 20](https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=20)
+states the slope-one case. The equivalence for an arbitrary positive ratio is deduced here. -/
+public theorem primitive_relative_slope_iff_eigenvector (ϱ : Bool → List Bool)
+    (hprim : ∃ p, ∀ i j, 0 < ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+      (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) ^ p) i j)
+    {w : ℕ → Bool} (hw : BothLettersInfinite w) (hfix : IsSubstitutionImage ϱ w w)
+    {u : ℝ} (hu : 0 < u) :
+    Tendsto (fun n : ℕ ↦ (relativePosition w n : ℝ) / n) atTop (𝓝 (u - 1 / u)) ↔
+      ∃ c : ℝ, ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+        (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ)).mulVec
+          ![u, 1] = c • ![u, 1] := by
+  constructor
+  · intro lim
+    obtain ⟨v, c, hv, eig⟩ := normalized_positive_eigenvector _ hprim
+    have lim' := (primitive_fixed_point_mean_values ϱ hprim hv eig hw hfix).2.2.2.2.1
+    have mono : StrictMonoOn (fun x : ℝ ↦ x - 1 / x) (Set.Ioi 0) :=
+      fun x hx y _ h ↦ sub_lt_sub h (one_div_lt_one_div_of_lt hx h)
+    have eq : u = v := mono.injOn hu hv (tendsto_nhds_unique lim lim')
+    exact ⟨c, eq ▸ eig⟩
+  · rintro ⟨c, eig⟩
+    exact (primitive_fixed_point_mean_values ϱ hprim hu eig hw hfix).2.2.2.2.1
+
+private def hasDirection (M : Matrix (Fin 2) (Fin 2) ℕ) (x y : ℝ) : Prop :=
+  ∃ c : ℝ, (M.map (Nat.cast : ℕ → ℝ)).mulVec ![x, y] = c • ![x, y]
+
+private theorem direction_iff (a b g d : ℕ) (x y : ℝ) :
+    hasDirection !![a,b;g,d] x y ↔ ∃ c : ℝ, a*x + b*y = c*x ∧ g*x + d*y = c*y := by
+  constructor
+  · rintro ⟨c, h⟩
+    exact ⟨c, by simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h 0,
+      by simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h 1⟩
+  · rintro ⟨c, hx, hy⟩
+    refine ⟨c, ?_⟩; funext i; fin_cases i <;> simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+private theorem metallic_nat_direction (a b g d k : ℕ) (hb : 0 < b) (hk : 1 ≤ k) :
+    let τ : ℝ := (k + Real.sqrt (k ^ 2 + 4)) / 2
+    hasDirection !![a,b;g,d] τ 1 ↔ ∃ m t : ℕ, 1 ≤ m ∧
+      (!![a,b;g,d] : Matrix (Fin 2) (Fin 2) ℕ) = !![k*m+t,m;m,t] := by
+  intro τ
+  let Z : Matrix (Fin 2) (Fin 2) ℤ := !![(a:ℤ),b;g,d]
+  have castZ : Z.map (Int.cast : ℤ → ℝ) =
+      (!![a,b;g,d] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ) := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Z]
+  have spec := (metallic_eigenvector_iff k hk Z).1
+  rw [castZ] at spec
+  change (∃ c : ℝ, _ = c • ![τ,1]) ↔ _ at spec
+  constructor
+  · intro dir
+    obtain ⟨m,t,h⟩ := spec.mp dir
+    have e01 : (b : ℤ) = m := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℤ ↦ N 0 1) h
+    have e11 : (d : ℤ) = t := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℤ ↦ N 1 1) h
+    subst m; subst t
+    have e00 : (a : ℤ) = k * (b : ℤ) + d := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℤ ↦ N 0 0) h
+    have e10 : (g : ℤ) = b := congrArg (fun N : Matrix (Fin 2) (Fin 2) ℤ ↦ N 1 0) h
+    have ha : a = k*b+d := by exact_mod_cast e00
+    have hg : g = b := by exact_mod_cast e10
+    exact ⟨b,d,hb,by rw [ha,hg]⟩
+  · rintro ⟨m,t,_,h⟩
+    apply spec.mpr
+    refine ⟨m, t, ?_⟩
+    calc
+      Z = (!![a,b;g,d] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℤ) := by
+        ext i j; fin_cases i <;> fin_cases j <;> rfl
+      _ = _ := by rw [h]; ext i j; fin_cases i <;> fin_cases j <;> simp
+
+/-- **Primitive substitutions with asymptotically linear relative position.** Let $\varrho$ be a
+substitution on the letters $a, b$ with substitution matrix $M$, where $M_{11} = |\varrho(a)|_a$,
+$M_{12} = |\varrho(b)|_a$, $M_{21} = |\varrho(a)|_b$ and $M_{22} = |\varrho(b)|_b$ ($|v|_x$ is
+the number of letters $x$ in $v$). Suppose $\varrho$ is primitive (some power of $M$ has all
+entries positive), and let $w$ be a one-sided fixed point of $\varrho$ (so $\varrho(w) = w$) in
+which both letters occur infinitely often. Let $p_a(n)$ and $p_b(n)$ be the positions of the
+$n$-th $a$ and the $n$-th $b$ in $w$, let $r(n) = p_b(n) - p_a(n)$, let $k \ge 1$ be a natural
+number and let $\tau = (k + \sqrt{k^2 + 4})/2$. With all limits taken as $n \to \infty$:
+(a) the following are equivalent: $r(n)/n \to k$; $(\tau, 1)^T$ is an eigenvector of $M$;
+$M$ has rows $(km + t, m)$ and $(m, t)$ for some natural numbers $m \ge 1$ and $t \ge 0$.
+(b) the following are equivalent: $r(n)/n \to -k$; $(1, \tau)^T$ is an eigenvector of $M$;
+$M$ has rows $(t, m)$ and $(m, km + t)$ for some natural numbers $m \ge 1$ and $t \ge 0$.
+(c) the following are equivalent: $r(n)/n \to 0$; $(1, 1)^T$ is an eigenvector of $M$;
+$M_{11} + M_{12} = M_{21} + M_{22}$.
+
+These vectors are positive, so being an eigenvector of the primitive matrix $M$ is the same as
+being its right Perron–Frobenius eigenvector.
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
+Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 67
+(`jis-2025-25.1.5-thm-67`). -/
+public theorem primitive_asymptotically_linear_classification (ϱ : Bool → List Bool)
+    (hprim : ∃ p, ∀ i j, 0 < ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+        (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) ^ p) i j)
+    {w : ℕ → Bool} (hw : BothLettersInfinite w) (hfix : IsSubstitutionImage ϱ w w)
+    (k : ℕ) (hk : 1 ≤ k) :
+    let τ : ℝ := (k + Real.sqrt (k ^ 2 + 4)) / 2
+    [Tendsto (fun n : ℕ => (relativePosition w n : ℝ) / n) atTop (𝓝 (k : ℝ)),
+        ∃ c : ℝ, ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ)).mulVec ![τ,
+            1] = c • ![τ, 1],
+        ∃ m n : ℕ, 1 ≤ m ∧ (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) = !![k * m + n, m; m, n]].TFAE ∧
+      [Tendsto (fun n : ℕ => (relativePosition w n : ℝ) / n) atTop (𝓝 (-(k : ℝ))),
+        ∃ c : ℝ, ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ)).mulVec ![1,
+            τ] = c • ![1, τ],
+        ∃ m n : ℕ, 1 ≤ m ∧ (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) = !![n, m; m, k * m + n]].TFAE ∧
+      [Tendsto (fun n : ℕ => (relativePosition w n : ℝ) / n) atTop (𝓝 0),
+        ∃ c : ℝ, ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ)).mulVec ![1,
+            1] = c • ![1, 1],
+        (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 0 0 +
+            (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 0 1 =
+            (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 0 +
+            (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
+            (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE := by
+  intro τ
+  let a := (ϱ true).count true
+  let b := (ϱ false).count true
+  let g := (ϱ true).count false
+  let d := (ϱ false).count false
+  let M : Matrix (Fin 2) (Fin 2) ℕ := !![a,b;g,d]
+  let R := fun n : ℕ ↦ (relativePosition w n : ℝ) / n
+  obtain ⟨hb, hg, _⟩ := primitive_entries a b g d hprim
+  have ratio (u : ℝ) (hu : 0 < u) : Tendsto R atTop (𝓝 (u - 1/u)) ↔ hasDirection M u 1 :=
+    primitive_relative_slope_iff_eigenvector ϱ hprim hw hfix hu
+  have hτ : 0 < τ := by dsimp [τ]; positivity
+  have sq : τ ^ 2 = k * τ + 1 := by
+    dsimp [τ]
+    nlinarith [Real.sq_sqrt (show 0 ≤ (k : ℝ)^2 + 4 by positivity)]
+  have slope : τ - 1/τ = k := by field_simp; nlinarith
+  have negSlope : 1/τ - 1/(1/τ) = -(k : ℝ) := by
+    simp only [one_div, inv_inv] at slope ⊢; linarith
+  have pos := ratio τ hτ
+  rw [slope] at pos
+  have neg := ratio (1/τ) (by positivity)
+  rw [negSlope] at neg
+  have scale : hasDirection M (1/τ) 1 ↔ hasDirection M 1 τ := by
+    change hasDirection !![a,b;g,d] _ _ ↔ hasDirection !![a,b;g,d] _ _
+    rw [direction_iff, direction_iff]
+    constructor <;> rintro ⟨c, h₁, h₂⟩ <;> refine ⟨c, ?_, ?_⟩ <;>
+      field_simp [hτ.ne'] at h₁ h₂ ⊢ <;> linarith
+  have flip : hasDirection M 1 τ ↔ hasDirection !![d,g;b,a] τ 1 := by
+    change hasDirection !![a,b;g,d] _ _ ↔ _
+    rw [direction_iff, direction_iff]
+    constructor <;> rintro ⟨c, h₁, h₂⟩ <;> exact ⟨c, by linarith, by linarith⟩
+  have negForm : hasDirection M 1 τ ↔ ∃ m t : ℕ, 1 ≤ m ∧ M = !![t,m;m,k*m+t] := by
+    rw [flip]
+    apply (metallic_nat_direction d g b a k hg hk).trans
+    apply exists_congr; intro m; apply exists_congr; intro t; apply and_congr_right; intro _
+    simp [M, and_comm]
+  have zero := ratio 1 zero_lt_one
+  norm_num only [div_one, sub_self] at zero
+  have row : hasDirection M 1 1 ↔ a+b = g+d := by
+    change hasDirection !![a,b;g,d] _ _ ↔ _
+    rw [direction_iff]; simp only [mul_one]; constructor
+    · rintro ⟨c, ha, hd⟩; exact_mod_cast ha.trans hd.symm
+    · intro eq; exact ⟨(a:ℝ)+b, rfl, by exact_mod_cast eq.symm⟩
+  refine ⟨?_, ?_, ?_⟩
+  · tfae_have 1 ↔ 2 := pos
+    tfae_have 2 ↔ 3 := metallic_nat_direction a b g d k hb hk
+    tfae_finish
+  · tfae_have 1 ↔ 2 := neg.trans scale
+    tfae_have 2 ↔ 3 := negForm
+    tfae_finish
+  · tfae_have 1 ↔ 2 := zero
+    tfae_have 2 ↔ 3 := row
+    tfae_finish
 
 end
 
