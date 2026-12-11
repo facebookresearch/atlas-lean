@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Combinatorics.Digraph.PendantUnfolding
 public import Mathlib.Data.Multiset.Count
+import Mathlib.Data.Fin.VecNotation
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Data.Fintype.Card
 
@@ -322,4 +323,127 @@ theorem stable_characterization (h : N.SemiResolved) :
     fun ⟨c, s⟩ => ⟨c, (N.separated_iff h.toIsPhylogenetic c).2 s⟩⟩⟩
 
 end Network
+
+/-- The two-leaf phylogenetic tree: the root `0` has children `1,2` labelled `0,1`, respectively;
+there are no other arcs or reticulations.
+Sources: Derived here to test Huber et al. (2016), Theorem 1(iii),
+https://doi.org/10.1007/s00285-016-0993-5. -/
+def twoLeafTree : Network (Fin 3) (Fin 2) :=
+  Network.flat {
+    label := ![none, some 0, some 1]
+    next := ![{1, 2}, 0, 0]
+    wf := by
+      apply Subrelation.wf _ (measure (fun i : Fin 3 => 3 - i.val)).wf
+      decide } 0
+
+/-- The network drawn in Figure 4(iii): root `0` branches to `1,2`; their downstream leaf
+lists are `a,b,c` and `b,c,d`, with leaf vertices `3,4,5,6` labelled `0,1,2,3`. Each of `b,c`
+has a terminal reticulation with parents `1,2`; there are no stacked reticulations.
+Sources: Huber et al. (2016), Figure 4(iii), https://doi.org/10.1007/s00285-016-0993-5. -/
+def fourTaxonNetwork : Network (Fin 7) (Fin 4) :=
+  Network.flat {
+    label := ![none, none, none, some 0, some 1, some 2, some 3]
+    next := ![{1, 2}, {3, 4, 5}, {4, 5, 6}, 0, 0, 0, 0]
+    wf := by
+      apply Subrelation.wf _ (measure (fun i : Fin 7 => 7 - i.val)).wf
+      decide } 0
+
+private theorem rooted_of_numbering {n : ℕ} {X : Type*} (N : Network (Fin n) X)
+    (pred : ∀ v, v ≠ N.root → ∃ u : Fin n, u.val < v.val ∧ v ∈ N.dag.next u) : N.Rooted := by
+  intro v
+  induction v using (measure (fun v : Fin n => v.val)).wf.induction with
+  | h v ih =>
+    by_cases e : v = N.root
+    · subst v; exact .refl
+    obtain ⟨u, hu, he⟩ := pred v e
+    exact (ih u hu).tail he
+
+private theorem flat_phylogenetic {V X : Type*} [Finite V] [Nontrivial X]
+    (B : Branching V (Option X)) (r : V) (hr : (Network.flat B r).Rooted)
+    (src : ∀ u, r ∉ B.next u) (fork : 2 ≤ (B.next r).card) (arity : ∀ v, (B.next v).card ≠ 1)
+    (lab : ∀ v, B.label v = none ↔ B.next v ≠ 0) (bij : ∀ x, ∃! v, B.label v = some x)
+    (simplicity : ∀ v, (B.next v).Nodup) : (Network.flat B r).IsPhylogenetic := by
+  classical
+  refine ⟨inferInstance, hr, src, fork, arity, lab, bij, inferInstance, ?_, ?_, ?_, ?_, ?_⟩
+  · intro u t i j _
+    apply Fin.ext
+    have hn : multiplicity B u t ≤ 1 := Multiset.nodup_iff_count_le_one.mp (simplicity u) t
+    have hi := i.isLt
+    have hj := j.isLt
+    change i.val < multiplicity B u t at hi
+    change j.val < multiplicity B u t at hj
+    omega
+  · intro _; exact inferInstanceAs (Finite PEmpty)
+  · intro _; exact ⟨fun z => nomatch z⟩
+  · intro _ z; exact nomatch z
+  · rintro _ ⟨z⟩; exact nomatch z
+
+private theorem stable_of_local_signature {V X : Type*} [Finite V]
+    (N : Network V X) (hr : N.Rooted) (hc : N.Compressed)
+    (signature : ∀ v w, N.dag.label v = N.dag.label w →
+      (∀ x, x ∈ N.dag.next v ↔ x ∈ N.dag.next w) → v = w) : N.Stable := by
+  refine (N.stable_iff_compressed_irreducible hr).2 ⟨hc, (N.inj_iff_irreducible hr).1 ?_⟩
+  exact N.dag.unfold_injective_of_local fun v w he => signature v w ((N.dag.unfold_eq_iff v w).1 he).1
+
+/-- The two-leaf tree is semi-resolved and stable, yet its distinct non-root vertices `1` and `2`
+are leaves of different labels with identical (empty) sets of children. Thus clause (iii) of
+Theorem 1 cannot include leaves, which §2 includes among tree vertices.
+Sources: Counterexample derived here to the literal wording of Huber et al. (2016), Theorem 1(iii),
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem twoLeafTree_requires_nonleaf : twoLeafTree.SemiResolved ∧ twoLeafTree.Stable ∧
+    (1 : Fin 3) ≠ 2 ∧ (1 : Fin 3) ≠ twoLeafTree.root ∧ (2 : Fin 3) ≠ twoLeafTree.root ∧
+    twoLeafTree.dag.label 1 = some 0 ∧ twoLeafTree.dag.label 2 = some 1 ∧
+    twoLeafTree.dag.next 1 = 0 ∧ twoLeafTree.dag.next 2 = 0 ∧ twoLeafTree.SameChildren 1 2 := by
+  have hr := rooted_of_numbering twoLeafTree (by decide)
+  have hc : twoLeafTree.Compressed := fun _ => ⟨PEmpty.elim⟩
+  have ok : twoLeafTree.IsPhylogenetic :=
+    flat_phylogenetic twoLeafTree.dag 0 hr (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide)
+  exact ⟨⟨ok, by decide⟩, stable_of_local_signature _ hr hc (by decide), by decide, by decide,
+    by decide, rfl, rfl, rfl, rfl, (twoLeafTree.sameChildren_compressed hc 1 2).2 (by decide)⟩
+
+/-- On a phylogenetic network this is the tree-child condition: every reticulation has a tree
+child (compression) and every non-leaf tree vertex, including the root, has a child of tree type.
+In a compressed simple network such a child is exactly a reduced destination with no other parent.
+Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
+def Network.TreeChild {V X : Type*} (N : Network V X) : Prop := N.Compressed ∧
+  ∀ u, N.dag.next u ≠ 0 → ∃ t, t ∈ N.dag.next u ∧ ∀ w, t ∈ N.dag.next w → w = u
+
+/-- The singleton MUL-tree with taxon `x` at its root and no arcs.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def taxonLeaf {X : Type*} (x : X) : Shape (Option X) := unorderedNode (some x) 0
+
+/-- Figure 4(iii) is a non-semi-resolved, tree-child phylogenetic network on four taxa.
+Its unfolding has branches `(a,b,c)` and `(b,c,d)`, and its fold-up is isomorphic to the original
+network. Thus this particular diagram does not witness a non-binary tree-child network that fails
+stability. No assertion is made here about other examples.
+Sources: Huber et al. (2016), Figure 4(iii), https://doi.org/10.1007/s00285-016-0993-5;
+fold-up and unfolding of the diagram derived here from the definitions in §3. -/
+theorem fourTaxonNetwork_folds_back : fourTaxonNetwork.IsPhylogenetic ∧
+    fourTaxonNetwork.TreeChild ∧ ¬fourTaxonNetwork.SemiResolved ∧
+    fourTaxonNetwork.unfolding = unorderedNode none
+      {unorderedNode none {taxonLeaf 0, taxonLeaf 1, taxonLeaf 2},
+       unorderedNode none {taxonLeaf 1, taxonLeaf 2, taxonLeaf 3}} ∧ fourTaxonNetwork.Stable := by
+  have hr := rooted_of_numbering fourTaxonNetwork (by decide)
+  have hc : fourTaxonNetwork.Compressed := fun _ => ⟨PEmpty.elim⟩
+  refine ⟨flat_phylogenetic fourTaxonNetwork.dag 0 hr (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide), ⟨hc, by decide⟩, ?_, ?_,
+    stable_of_local_signature _ hr hc (by decide)⟩
+  · intro h
+    have bad := h.binaryFork 1 (by decide) rfl
+    exact (by decide : (3 : ℕ) ≠ 2) bad
+  · let U := fourTaxonNetwork.dag.unfold
+    have tip (v : Fin 7) (x : Fin 4) (l : fourTaxonNetwork.dag.label v = some x)
+        (h : fourTaxonNetwork.dag.next v = 0) : U v = taxonLeaf x := by
+      simpa only [l, h, Multiset.map_zero, taxonLeaf] using fourTaxonNetwork.dag.unfold_eq v
+    have root := fourTaxonNetwork.dag.unfold_eq 0
+    have left := fourTaxonNetwork.dag.unfold_eq 1
+    have right := fourTaxonNetwork.dag.unfold_eq 2
+    change U 0 = unorderedNode none (({1, 2} : Multiset (Fin 7)).map U) at root
+    change U 1 = unorderedNode none (({3, 4, 5} : Multiset (Fin 7)).map U) at left
+    change U 2 = unorderedNode none (({4, 5, 6} : Multiset (Fin 7)).map U) at right
+    change U 0 = _
+    simp only [Multiset.map_cons, Multiset.map_singleton] at root left right
+    rw [root, left, right, tip 3 0 rfl rfl, tip 4 1 rfl rfl, tip 5 2 rfl rfl, tip 6 3 rfl rfl]
+
 end StablePhylogenetics
