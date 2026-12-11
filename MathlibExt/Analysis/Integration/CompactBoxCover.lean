@@ -49,9 +49,10 @@ with disjoint cells covering $K$. The closure of each selected cell meets $K$, l
 has diameter less than $\eta$ in the maximum-coordinate norm. The half-open convention omits
 the lower face in every coordinate.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.7, Exercise
-10.7.2, p. 137. The book asks for a closed-rectangle cover of a compact Jordan measurable set
-with disjoint interiors. The fine half-open cover for any compact set is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.7, Exercise 10.7.2, p. 137. The book asks for a closed-rectangle cover of a compact Jordan
+measurable set with disjoint interiors. The fine half-open cover for any compact set is derived
+here. -/
 theorem exists_fine_prepartition {K U : Set E} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U)
     {η : ℝ} (hη : 0 < η) : ∃ (I : Box (Fin n)) (π : Prepartition I), K ⊆ π.iUnion ∧
       ∀ J ∈ π, (Box.Icc J ∩ K).Nonempty ∧ Box.Icc J ⊆ U ∧ diam (Box.Icc J) < η := by
@@ -87,9 +88,9 @@ rectangles with nondegenerate sides cover $K$, all lie inside $U$, and the inter
 rectangles in the family are disjoint. In particular no regularity of the boundary of $K$ is
 needed.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.7, Exercise
-10.7.2, p. 137. The source also assumes Jordan measurability of $K$; omitting that hypothesis
-and choosing nondegenerate rectangles is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.7, Exercise 10.7.2, p. 137. The source also assumes Jordan measurability of $K$; omitting that
+hypothesis and choosing nondegenerate rectangles is derived here. -/
 theorem exists_closed_rectangle_cover {K U : Set E} (hK : IsCompact K) (hU : IsOpen U)
     (hKU : K ⊆ U) : ∃ s : Finset (Box (Fin n)), K ⊆ ⋃ J ∈ s, Box.Icc J ∧
       (∀ J ∈ s, Box.Icc J ⊆ U) ∧ (s : Set (Box (Fin n))).Pairwise
@@ -108,9 +109,10 @@ nonnegative real bound $r$ strictly greater than the Lebesgue volume of $K$, a f
 of closed nondegenerate rectangles covers $K$ inside $U$ with the sum of their individual
 volumes strictly less than $r$. The underlying half-open cells are pairwise disjoint.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.7, Exercise
-10.7.2, p. 137, and §10.3, Proposition 10.3.7, p. 112. The prescribed volume bound for compact
-sets of arbitrary measure and restriction to a given open neighbourhood are derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.7, Exercise 10.7.2, p. 137, and §10.3, Proposition 10.3.7, p. 112. The prescribed volume bound
+for compact sets of arbitrary measure and restriction to a given open neighbourhood are derived
+here. -/
 theorem exists_prepartition_volume_lt {K U : Set E} (hK : IsCompact K) (hU : IsOpen U)
     (hKU : K ⊆ U) {r : ℝ≥0∞} (hr : volume K < r) : ∃ (I : Box (Fin n)) (π : Prepartition I),
       K ⊆ π.iUnion ∧ (∀ J ∈ π, Box.Icc J ⊆ U) ∧ (∑ J ∈ π.boxes, volume (Box.Icc J)) < r := by
