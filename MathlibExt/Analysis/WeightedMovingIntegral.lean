@@ -60,9 +60,11 @@ theorem abs_sub_weighted_movingIntegral_le {a b M D : ℝ} (hab : a ≤ b) {f w 
         intro u _
         change |f u * w (t - u) - f u * w (s - u)| ≤ _
         rw [← mul_sub, abs_mul]
-        exact mul_le_mul (hfM _) (by simpa only [sub_sub_sub_cancel_right] using hwD (t - u) (s - u))
+        exact mul_le_mul (hfM _)
+          (by simpa only [sub_sub_sub_cancel_right] using hwD (t - u) (s - u))
           (abs_nonneg _) hM)
-    simpa only [Real.norm_eq_abs, show s - a - (s - b) = b - a by ring, abs_of_nonneg (sub_nonneg.mpr hab)]
+    simpa only [Real.norm_eq_abs, show s - a - (s - b) = b - a by ring,
+      abs_of_nonneg (sub_nonneg.mpr hab)]
       using h
   change |(∫ x in t - b..t - a, g t x) - ∫ x in s - b..s - a, g s x| ≤ _
   calc _ ≤ |(∫ x in t - b..t - a, g t x) - ∫ x in s - b..s - a, g t x| +
@@ -121,13 +123,14 @@ theorem continuous_integral_varying_endpoints_of_bound {X : Type*} [TopologicalS
     let a := min 0 (v x) - 1
     let b := max 0 (v x) + 1
     have H := continuousAt_parametric_primitive_of_dominated (μ := volume) (F := F)
-      (fun _ => M) a b (a₀ := 0) (b₀ := v x) (x₀ := x) (fun q => (hi q a b).def'.aestronglyMeasurable)
+      (fun _ => M) a b (a₀ := 0) (b₀ := v x) (x₀ := x)
+      (fun q => (hi q a b).def'.aestronglyMeasurable)
       (.of_forall fun q => ae_of_all _ fun t => (Real.norm_eq_abs _).symm ▸ hM q t)
       intervalIntegrable_const (ae_of_all _ fun t => (hc t).continuousAt)
       ⟨by dsimp [a]; linarith [min_le_left 0 (v x)], by dsimp [b]; linarith [le_max_left 0 (v x)]⟩
       ⟨by dsimp [a]; linarith [min_le_right 0 (v x)], by dsimp [b]; linarith [le_max_right 0 (v x)]⟩
       (measure_singleton _)
-    exact H.comp (continuousAt_id.prodMk hv.continuousAt)
+    exact H.comp (f := fun y : X => (y, v y)) (continuousAt_id.prodMk hv.continuousAt)
   convert (prim hr).sub (prim hl) using 1
   exact funext fun x => (integral_interval_sub_left (hi x 0 (r x)) (hi x 0 (l x))).symm
 
