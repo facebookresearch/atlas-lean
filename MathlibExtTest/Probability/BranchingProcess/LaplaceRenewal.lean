@@ -23,3 +23,4 @@ example : HasSum (fun n : ℕ => 2 ^ n * (1 / 4 : ℝ) ^ (n + 1)) (1 / 2 : ℝ) 
   convert hasSum_binary_renewal_of_geometric (a := fun n => (1 / 4 : ℝ) ^ (n + 1))
     (A := 1) (L := 1 / 4) (r := fun _ => 0) (R := 0) (by simp) (by norm_num) (by norm_num)
     (by simp) using 1
+  norm_num
