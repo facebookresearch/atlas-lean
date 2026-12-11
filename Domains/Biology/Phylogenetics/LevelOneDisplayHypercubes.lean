@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Phylogenetics.TreeOfBlobs
+public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.SimpleGraph.HypercubeHamiltonian
 import Mathlib.Data.Fintype.EquivFin
@@ -457,12 +458,129 @@ theorem exists_iso_hypercube_of_atMostOne (hk : Nat.card N.Reticulation ≤ 1) :
     change P.ncard ≤ 2 ^ k at hb
     have hle : 2 ^ k ≤ 2 := Nat.pow_le_pow_right (by decide : 0 < 2) hk
     have hfinite : P.Finite := Set.finite_range _
-    have h₁ : P.ncard = 1 := by have := Set.ncard_pos.mpr ⟨hP, hfinite⟩; omega
+    have h₁ : P.ncard = 1 := by
+      have := (Set.ncard_pos hfinite).mpr hP
+      omega
     have hs : Subsingleton P := (Nat.card_eq_one_iff_unique.mp
-      (Nat.card_coe_set_eq.trans h₁)).1
+      ((Nat.card_coe_set_eq P).trans h₁)).1
     let e : (Fin 0 → Bool) ≃ P := ⟨fun _ => ⟨_, Set.mem_range_self s⟩, fun _ => Fin.elim0,
       fun _ => Subsingleton.elim _ _, fun _ => hs.elim _ _⟩
-    exact ⟨0, by decide, ⟨{ toEquiv := e, map_rel_iff' := fun {x y} => by
-      rw [Subsingleton.elim x y]; simp }⟩⟩
+    refine ⟨0, by decide, ⟨{ toEquiv := e, map_rel_iff' := ?_ }⟩⟩
+    intro x y
+    rw [Subsingleton.elim x y]
+    simp
+
+section RootedDistance
+
+open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
+open Cslib.Bioinformatics.Phylogenetics.Splits
+open WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted
+
+variable {Y : Type} [Fintype Y] [DecidableEq Y]
+
+/-- For a finite taxon type `Y` with distinguished root leaf `ρ`, the cluster family of a
+`ρ`-augmented binary tree consists of the ordinary taxon sets of all its clusters seen from `ρ`.
+The auxiliary label `ρ` belongs to none of these clusters.
+
+Sources: Bordewich and Semple, *On the computational complexity of the rooted subtree prune
+and regraft distance* (2005), §2; Döcker, Linz and Semple, arXiv:2211.06549, §2. -/
+def rootedClusterFamily (ρ : Y) (T : UnrootedBinaryTree Y) : Set (Set Y) :=
+  {A | ∃ C ∈ clusterSet T ρ, (C : Set Y) = A}
+
+private abbrev TripletIn (H : Set (Set Y)) (a b c : Y) :=
+  ∃ C ∈ H, a ∈ C ∧ b ∈ C ∧ c ∉ C
+
+private theorem rootedTriplet_iff (T : UnrootedBinaryTree Y) (ρ a b c : Y) :
+    Cslib.Bioinformatics.Phylogenetics.Splits.DisplaysQuartet T a b c ρ ↔
+      TripletIn (rootedClusterFamily ρ T) a b c := by
+  unfold Cslib.Bioinformatics.Phylogenetics.Splits.DisplaysQuartet
+  rw [← splitSet_eq_edgeSplits T ρ]
+  constructor
+  · rintro ⟨C, hC, ha, hb, hc, hρ⟩
+    rcases Finset.mem_union.mp hC with h | h
+    · exact ⟨C, ⟨C, h, rfl⟩, ha, hb, hc⟩
+    · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp h
+      exact (notMem_of_mem_clusterSet T ρ hD (by simpa using hρ)).elim
+  · rintro ⟨_, ⟨C, h, rfl⟩, ha, hb, hc⟩
+    exact ⟨C, Finset.mem_union_left _ h, ha, hb, hc, notMem_of_mem_clusterSet T ρ h⟩
+
+private theorem inside_triplet {ρ a b c : Y} {T U : UnrootedBinaryTree Y} {A : Set Y}
+    (hA : A ∈ rootedClusterFamily ρ T)
+    (hsub : ∀ D ⊆ A, D ∈ rootedClusterFamily ρ T → D ∈ rootedClusterFamily ρ U)
+    (ha : a ∈ A) (hc : c ∈ A) (h : TripletIn (rootedClusterFamily ρ T) a b c) :
+    TripletIn (rootedClusterFamily ρ U) a b c := by
+  obtain ⟨A', hA', rfl⟩ := hA
+  obtain ⟨_, ⟨C, hC, rfl⟩, h₁, h₂, h₃⟩ := h
+  have hn := (isBinaryHierarchy_clusterSet T ρ).2.2.2.1 C hC A' hA'
+  rcases hn with h₄ | h₄ | h₄
+  · exact ⟨C, hsub _ h₄ ⟨C, hC, rfl⟩, h₁, h₂, h₃⟩
+  · exact (h₃ (h₄ hc)).elim
+  · exact (Finset.disjoint_left.mp h₄ h₁ ha).elim
+
+private theorem outside_triplet {a b c : Y} {H K : Set (Set Y)} {A : Set Y}
+    (he : prunedClusters H A = prunedClusters K A) (ha : a ∉ A) (hb : b ∉ A) (hc : c ∉ A)
+    (h : TripletIn H a b c) : TripletIn K a b c := by
+  obtain ⟨C, hC, h₁, h₂, h₃⟩ := h
+  have hw : C \ A ∈ prunedClusters H A := ⟨⟨a, h₁, ha⟩, C, hC, rfl⟩
+  rw [he] at hw
+  obtain ⟨_, D, hD, hDC⟩ := hw
+  have key (z : Y) (hz : z ∉ A) : z ∈ D ↔ z ∈ C := by
+    simpa [hz] using Set.ext_iff.mp hDC z
+  exact ⟨D, hD, (key a ha).mpr h₁, (key b hb).mpr h₂, fun hz => h₃ ((key c hc).mp hz)⟩
+
+/-- If the cluster families of two rooted binary trees on a finite label type with auxiliary root
+leaf `ρ` are adjacent in the prune-and-regraft graph of a family containing both, their rooted
+subtree-prune-and-regraft distance is exactly one (not merely at most one).
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 and Theorem 6.8, proof, line 6;
+Bordewich and Semple (2005), §2, the rooted agreement-forest representation of an rSPR move. -/
+theorem rsprDist_eq_one_of_clusterSPRGraph_adj {ρ : Y} {T U : UnrootedBinaryTree Y}
+    {P : Set (Set (Set Y))} {hT : rootedClusterFamily ρ T ∈ P} {hU : rootedClusterFamily ρ U ∈ P}
+    (h : (clusterSPRGraph P).Adj ⟨_, hT⟩ ⟨_, hU⟩) : rsprDist ρ T U = 1 := by
+  obtain ⟨hne, A, hA, hA', hsub, he⟩ := h
+  have hnot : ¬ T.Iso U := by
+    intro hTU
+    apply hne
+    apply Subtype.ext
+    simp only [rootedClusterFamily, clusterSet_eq_of_iso hTU ρ]
+  obtain ⟨A', hA₀, rfl⟩ := hA
+  obtain ⟨A'', hA₁, hcoe⟩ := hA'
+  have hsame : A'' = A' := Finset.coe_injective hcoe
+  subst A''
+  have hroot := notMem_of_mem_clusterSet T ρ hA₀
+  have edge {V : UnrootedBinaryTree Y} (hC : A' ∈ clusterSet V ρ) : A' ∈ edgeSplits V := by
+    rw [← splitSet_eq_edgeSplits V ρ]; exact Finset.mem_union_left _ hC
+  have step : IsRSPRStep ρ T U := by
+    refine ⟨A', hroot, edge hA₀, edge hA₁, ?_, ?_⟩
+    · intro a ha b hb c hc _
+      rw [rootedTriplet_iff, rootedTriplet_iff]
+      exact ⟨outside_triplet he (Finset.mem_compl.mp ha) (Finset.mem_compl.mp hb)
+        (Finset.mem_compl.mp hc), outside_triplet he.symm (Finset.mem_compl.mp ha)
+        (Finset.mem_compl.mp hb) (Finset.mem_compl.mp hc)⟩
+    · intro a ha b _ c hc hd
+      rcases Finset.mem_insert.mp ha with rfl | ha
+      · simp at hd
+      rcases Finset.mem_insert.mp hc with rfl | hc
+      · simp at hd
+      rw [rootedTriplet_iff, rootedTriplet_iff]
+      exact ⟨inside_triplet ⟨A', hA₀, rfl⟩ (fun D hD => (hsub D hD).mp) ha hc,
+        inside_triplet ⟨A', hA₁, rfl⟩ (fun D hD => (hsub D hD).mpr) ha hc⟩
+  have h1 : RSPRReachIn ρ 1 T U := by
+    refine ⟨![T, U], rfl, ⟨SimpleGraph.Iso.refl _, fun _ => rfl⟩, ?_⟩
+    intro i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    exact step
+  have h0 : ¬ RSPRReachIn ρ 0 T U := by
+    rintro ⟨f, rfl, hi, _⟩
+    exact hnot hi
+  let D : Set ℕ := {k | RSPRReachIn ρ k T U}
+  have hmem : sInf D ∈ D := Nat.sInf_mem ⟨1, h1⟩
+  have hle : sInf D ≤ 1 := Nat.sInf_le (show 1 ∈ D from h1)
+  have hne0 : sInf D ≠ 0 := fun he => h0 (he ▸ hmem : 0 ∈ D)
+  change sInf D = 1
+  omega
+
+end RootedDistance
 
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
