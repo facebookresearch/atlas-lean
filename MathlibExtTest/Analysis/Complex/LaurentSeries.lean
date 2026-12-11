@@ -38,7 +38,6 @@ example : ∃ a : ℤ → ℂ, a 0 = 3 ∧ ∀ z : ℂ, ‖z‖ < 1 →
   simpa using ha z ⟨by simpa using (neg_one_lt_zero.trans_le (norm_nonneg z)), by simpa using hz⟩
 
 -- The constructive API can be consumed without reopening the implementation.
-open MathlibExt.Analysis.Complex.LaurentSeriesWanted in
 example {f : ℂ → ℂ} {c z : ℂ} {r R s t : ℝ}
     (hf : DifferentiableOn ℂ f {w : ℂ | r < ‖w - c‖ ∧ ‖w - c‖ < R})
     (hs : s ∈ Set.Ioo (max r 0) R) (ht : t ∈ Set.Ioo (max r 0) R)
@@ -46,3 +45,36 @@ example {f : ℂ → ℂ} {c z : ℂ} {r R s t : ℝ}
     (∀ n : ℤ, laurentCoeff f c s n = laurentCoeff f c t n) ∧
       HasSum (fun n : ℤ ↦ laurentCoeff f c s n * (z - c) ^ n) (f z) :=
   ⟨laurentCoeff_eq hf hs ht, hasSum_laurentCoeff hf hs hz⟩
+
+-- The principal part `(z - c)⁻¹` has precisely one nonzero Laurent coefficient.
+example (c : ℂ) {s : ℝ} (hs : 0 < s) (n : ℤ) :
+    laurentCoeff (fun z ↦ (z - c)⁻¹) c s n = if n = -1 then 1 else 0 := by
+  rw [laurentCoeff_eq_circleIntegral _ c hs.ne']
+  have hIntegral :
+      (∮ z in C(c, s), (z - c)⁻¹ * (z - c) ^ (-n) * (z - c)⁻¹) =
+        ∮ z in C(c, s), (z - c) ^ (-n - 2 : ℤ) := by
+    apply circleIntegral.integral_congr hs.le
+    intro z hz
+    have hzc : z - c ≠ 0 := by
+      intro h
+      have he : z = c := sub_eq_zero.mp h
+      have hd := Metric.mem_sphere.mp hz
+      rw [he, dist_self] at hd
+      exact hs.ne' hd.symm
+    change (z - c)⁻¹ * (z - c) ^ (-n) * (z - c)⁻¹ = (z - c) ^ (-n - 2 : ℤ)
+    simp only [← zpow_neg_one, ← zpow_add₀ hzc]
+    congr 1
+    omega
+  rw [hIntegral]
+  by_cases h : n = -1
+  · subst n
+    have hc : c ∈ Metric.ball c s := Metric.mem_ball_self hs
+    have hexp : -(-1 : ℤ) - 2 = -1 := by decide
+    simp only [hexp, zpow_neg_one]
+    rw [circleIntegral.integral_sub_inv_of_mem_ball hc]
+    change (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * (2 * (Real.pi : ℂ) * Complex.I) = 1
+    have htwo : (2 : ℂ) ≠ 0 := by norm_num
+    have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    exact inv_mul_cancel₀ (mul_ne_zero (mul_ne_zero htwo hpi) Complex.I_ne_zero)
+  · have hn : -n - 2 ≠ (-1 : ℤ) := by omega
+    simp [circleIntegral.integral_sub_zpow_of_ne hn c c, h]
