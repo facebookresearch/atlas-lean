@@ -259,7 +259,7 @@
     if (!record || !record.box || !record.data) return;
     var boxes = L.packPart(record.data, record.box, stageSize);
     record.kids.forEach(function (id) { part(id).box = boxes[id] || null; });
-    record.routes = boxes.$routes;
+    record.routes = boxes.$routes; record.routeZoom = boxes.$routeZoom;
     record.ownBox = boxes[record.id + "#results"] || null;
     var widths = record.kids.map(function (id) { return part(id).box ? part(id).box.w : 0; }).sort(function (a, b) { return a - b; });
     record.kidW = widths.length ? widths[widths.length >> 1] : null;
@@ -1043,14 +1043,16 @@
     return shown > 0;
   }
   // The links an open part's children show at rest, the few the layout keeps of the many between them (partDag), each
-  // from a child to what uses it, as wide as the layout spaced it for (clearRoutes). Where the part a reader picks, or
-  // opens with a second click, draws an arrow for one of its links (drawLinks, `arrowed`), that link goes here. A pick
-  // turns the other parts' links faint behind, drawn in a pale colour rather than translucent, since the paths of a
-  // trunk share pixels and would add up; an opened part's links between its children stay as they are. A selected
-  // result shows its own links, so none show here. partDag keeps one side of a pair linked both ways, so each has one
-  // head.
+  // from a child to what uses it, as wide as the layout spaced it for (clearRoutes). Their strokes keep those widths in
+  // pixels as the camera pulls back and their lanes close up, so they show only once the camera is close enough that no
+  // two of them run together (routeZoom), as it always is at the part's fit. Where the part a reader picks, or opens
+  // with a second click, draws an arrow for one of its links (drawLinks, `arrowed`), that link goes here. A pick turns
+  // the other parts' links faint behind, drawn in a pale colour rather than translucent, since the paths of a trunk
+  // share pixels and would add up; an opened part's links between its children stay as they are. A selected result
+  // shows its own links, so none show here. partDag keeps one side of a pair linked both ways, so each has one head.
   function drawPartRoutes(record, arrowed) {
-    if (state.selected) return;
+    // The slack keeps them at the part's fit, where opening it lands, whatever the rounding.
+    if (state.selected || camera.k * (1 + 1e-9) < record.routeZoom) return;
     var picked = state.picked, own = picked || (state.opened && viewPart() === part(state.opened) ? state.opened : null);
     function titleOf(id) { var p = part(id); return plain(p ? p.summary.title : id); }
     record.routes.forEach(function (route) {

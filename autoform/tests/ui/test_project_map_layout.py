@@ -81,18 +81,28 @@ function checkRoutes(routes, boxes, unit = 1) {
 }
 // A part's links at rest are 1 to 3 pixels wide by weight, and where two between four different boxes run along one
 // axis, closer than a lane end to end, a pixel shows between their strokes: side by side they would read as one band,
-// on one line as a link that isn't there.
-function checkStrokes(routes, unit = 1) {
+// on one line as a link that isn't there. The strokes keep their widths in pixels at any zoom (the camera's) as their
+// lanes close up, so the map draws them from boxes.$routeZoom: the least zoom where none crowd, and never past the
+// part's fit, where a pixel is `unit`.
+function checkStrokes(boxes, unit = 1) {
+  const routes = boxes.$routes, zoom = boxes.$routeZoom;
   const most = routes.reduce((top, route) => Math.max(top, route.weight), 1), all = routes.map(route => legs(route, EPS * unit));
   for (const route of routes) assert(Math.abs(route.width - 1 - 2 * Math.sqrt(route.weight / most)) < EPS, JSON.stringify(route));
-  for (let i = 0; i < routes.length; i++) for (let j = i + 1; j < routes.length; j++) {
-    const p = routes[i], q = routes[j], room = ((p.width + q.width) / 2 + 1) * unit;
-    if ([q.from, q.to].some(id => id === p.from || id === p.to)) continue;
-    for (const a of all[i]) for (const b of all[j]) {
-      const crowd = a.axis === b.axis && Math.abs(a.at - b.at) < room && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > -5 * unit;
-      assert(!crowd, [p.from, p.to, 'and', q.from, q.to, 'crowd', a.axis, '=', a.at.toFixed(1)].join(' '));
+  const crowding = z => {
+    for (let i = 0; i < routes.length; i++) for (let j = i + 1; j < routes.length; j++) {
+      const p = routes[i], q = routes[j];
+      if ([q.from, q.to].some(id => id === p.from || id === p.to)) continue;
+      for (const a of all[i]) for (const b of all[j]) {
+        if (a.axis === b.axis && Math.abs(a.at - b.at) * z - (p.width + q.width) / 2 < 1 &&
+            (Math.max(a.lo, b.lo) - Math.min(a.hi, b.hi)) * z < 5) return [p.from, p.to, 'and', q.from, q.to, 'crowd', a.axis, '=', a.at.toFixed(1)].join(' ');
+      }
     }
-  }
+    return null;
+  };
+  assert(zoom >= 0 && zoom * unit <= 1 + EPS, 'the links wait past the fit, for ' + zoom * unit + ' of it');
+  const crowded = crowding(zoom * (1 + EPS));
+  assert(!crowded, crowded);
+  assert(zoom === 0 || crowding(zoom * 0.99), 'the links wait longer than they need, for ' + zoom * unit + ' of the fit');
 }
 """
 
@@ -236,7 +246,7 @@ def test_every_part_at_every_depth_keeps_room_for_what_it_holds() -> None:
         if (kids.$routes && kids.$routes.length) {
           const unit = Object.values(kids)[0].unit;
           checkRoutes(kids.$routes, kids, unit);
-          checkStrokes(kids.$routes, unit);
+          checkStrokes(kids, unit);
         }
         if (Object.values(kids).some(kid => kid.layer !== undefined)) layered.set(stage, (layered.get(stage) || 0) + 1);
         const own = kids[node.summary.id + '#results'];
@@ -359,7 +369,7 @@ def test_linked_children_sit_in_layers_below_what_they_use() -> None:
       assert(routes.some(r => r.from === 'c3' && r.to === 'p#results'));
       assert(!routes.some(r => r.from === 'c5' && r.to === 'c9'));
       checkRoutes(routes, kids);
-      checkStrokes(routes);
+      checkStrokes(kids);
       for (const route of routes) {
         for (let k = 0; k < route.points.length; k += 2) assert(inside({x: route.points[k], y: route.points[k + 1], w: 0, h: 0}, parent));
       }
@@ -469,14 +479,14 @@ def test_layers_give_way_to_strips_where_they_would_not_help() -> None:
       const crowded = L.packPart({part: summary('t', 500), children: tangled, edges: knots}, parent, stage);
       assert(strips(crowded) && crowded.$routes.length > 6);
       checkRoutes(crowded.$routes, crowded);
-      checkStrokes(crowded.$routes);
+      checkStrokes(crowded);
       // So do fourteen in a binary tree, each using the one at half its number, where on a phone two routes would
       // otherwise end within a lane of each other, a stroke apart.
       const tree = sizes(14, 40).map((results, k) => summary('c' + k, results));
       const grown = L.packPart({part: summary('p', 1000), children: tree,
         edges: tree.slice(1).map((child, k) => [child.id, 'c' + Math.floor((k + 1) / 2), 1 + (k + 1) % 4, 0])}, parent, stage);
       checkRoutes(grown.$routes, grown);
-      checkStrokes(grown.$routes);
+      checkStrokes(grown);
     }
     const WIDE = {w: 1440, h: 900}, wide = parentOf(WIDE);
     // Links reaching three of eight children leave their strips, as do links reaching three children beside the part's

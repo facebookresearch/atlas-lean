@@ -413,7 +413,8 @@ def atlas(tmp_path_factory: pytest.TempPathFactory) -> tuple[_Map, dict[str | No
 
 
 def test_a_picked_part_draws_an_arrow_to_each_part_its_pane_lists(atlas: tuple[_Map, dict]) -> None:
-    """Each side names a part by the box the map draws for it, so arrows into a closed tile meet the parts it hides."""
+    """Each side names a part by the box the map draws for it, so arrows into a closed tile meet the parts it hides.
+    Only arrows count: a link drawn at rest stays where no arrow replaces it, and would hide a missing one."""
     tree, walks = atlas
     wrong, arrows = [], 0
     for walk in walks.values():
@@ -421,7 +422,8 @@ def test_a_picked_part_draws_an_arrow_to_each_part_its_pane_lists(atlas: tuple[_
             picked = states["picked"]
             if picked["picked"] != kid or picked["pane"]["title"] != tree.title[kid]:
                 raise _Drift(f"a click on {tree.title[kid]} did not pick it")
-            drawn = {(side, _shown(tree, picked, other)) for side, other in _around(picked, kid)}
+            only = dict(picked, paths=[path for path in picked["paths"] if str(path["key"]).startswith("link:")])
+            drawn = {(side, _shown(tree, picked, other)) for side, other in _around(only, kid)}
             listed = {(side, _shown(tree, picked, tree.named[title])) for side, role in (("uses", "uses"), ("used by", "usedBy"))
                       for title in picked["pane"][role]}
             arrows += len(drawn)

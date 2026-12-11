@@ -941,6 +941,68 @@ def test_a_picked_part_keeps_the_links_at_rest_its_arrows_leave_out(tmp_path: Pa
     """, path)
 
 
+def test_a_parts_links_at_rest_wait_for_the_zoom_where_their_strokes_keep_apart(tmp_path: Path) -> None:
+    """Sections 0.2 and 0.3 each use Sections 0.0 and 0.1, so in Chapter 0's layers two of its links cross between the
+    rows, side by side a lane apart at the chapter's fit. Strokes keep their widths in pixels as the camera pulls back,
+    so at the opening pose, where the chapter shows its sections at a fraction of its fit, the links wait; the chapter
+    opened by a second click shows them, and pulled back a tenth at a time, no two that show come within a pixel of each
+    other side by side, or within a lane end to end, until they go."""
+    path = tmp_path / "crossing"
+    relations = [("c0/s2/r0", "c0/s0/r0", 1, 0), ("c0/s2/r1", "c0/s1/r0", 1, 0), ("c0/s3/r0", "c0/s0/r1", 1, 0),
+                 ("c0/s3/r1", "c0/s1/r1", 1, 0)]
+    project_map.write_project_map(path, project_map.build_project_map(_sectioned(((3, 3, 3, 3), (3, 3, 3), (3, 3, 3))), relations))
+    _walk(tmp_path, _PICKED_ARROWS + r"""
+      await wait(30);
+      const canvas = $('.pm-stage').querySelector('svg');
+      const drawn = () => $$('path[data-key^="proute:"]').filter(path => !path.closest('.pm-ghost'));
+      // A route's corners on the screen, read from its path: its start, each rounded corner's point, and its end.
+      const corners = path => {
+        const t = path.getAttribute('d').match(/[MLQ]|-?[\d.]+/g), out = [];
+        for (let i = 0; i < t.length;) {
+          const command = t[i++];
+          if (command === 'Q') { out.push([+t[i], +t[i + 1]]); i += 4; continue; }
+          const point = [+t[i], +t[i + 1]];
+          i += 2;
+          if (t[i] !== 'Q') out.push(point);
+        }
+        return out;
+      };
+      const legsOf = points => points.slice(1).map((q, k) => {
+        const p = points[k];
+        return Math.abs(q[0] - p[0]) <= Math.abs(q[1] - p[1]) ? {axis: 'x', at: p[0], lo: Math.min(p[1], q[1]), hi: Math.max(p[1], q[1])}
+          : {axis: 'y', at: p[1], lo: Math.min(p[0], q[0]), hi: Math.max(p[0], q[0])};
+      });
+      // On the screen, give or take the paths' rounding to a tenth of a pixel; returns how many links show.
+      const keptApart = () => {
+        const routes = drawn().map(path => ({key: path.dataset.key, ends: path.dataset.key.slice(7).split('>'),
+          width: +path.getAttribute('stroke-width'), legs: legsOf(corners(path))}));
+        routes.forEach((p, i) => routes.slice(i + 1).forEach(q => {
+          if (p.ends.some(id => q.ends.includes(id))) return;
+          for (const a of p.legs) for (const b of q.legs) {
+            if (a.axis !== b.axis) continue;
+            const gap = Math.abs(a.at - b.at) - (p.width + q.width) / 2, ends = Math.max(a.lo, b.lo) - Math.min(a.hi, b.hi);
+            assert(gap >= 0.85 || ends >= 4.85, p.key + ' and ' + q.key + ' run together: ' + gap.toFixed(2) + ' px apart, ends ' + ends.toFixed(2) + ' px apart');
+          }
+        }));
+        return routes.length;
+      };
+      assert(tile('c0/s0') && tile('c0/s3'), 'the chapter shows its sections at the opening pose');
+      assert.strictEqual(keptApart(), 0, 'its links wait');
+      await tap('c0'); await tap('c0');
+      assert.strictEqual(keptApart(), 4);
+      for (const path of drawn()) assert.strictEqual(path.getAttribute('stroke-width'), '3.00', path.dataset.key);
+      let steps = 0;
+      while (drawn().length) {
+        assert(++steps < 20, 'the links go as the camera pulls back');
+        const c0 = box('c0');
+        emit(canvas, 'wheel', {deltaX: 0, deltaY: -Math.log(0.9) / 0.008, ctrlKey: true, clientX: c0.x + c0.w / 2, clientY: c0.y + c0.h / 2});
+        await wait(20);
+        keptApart();
+      }
+      assert(steps > 1 && tile('c0/s0'), 'the sections still show where the links go');
+    """, path)
+
+
 def _hidden_sections(path: Path, sections: int, extra: int = 0) -> Path:
     """Chapters 0 and 2 of two heavy sections each, and Chapter 1 of ``sections`` light ones. Section 0.0 uses Sections
     1.1, 1.2 and 0.1 and Section 2.1; Sections 1.3 and 2.0 use Sections 0.0 and 1.1; Section 1.1 uses Section 1.4.
@@ -1446,6 +1508,9 @@ def test_an_arrow_between_neighbours_keeps_off_a_folders_own_results(tmp_path: P
     _walk(tmp_path, _PICKED_ARROWS + r"""
       await wait(30);
       assert(tile('c0#results') && tile('c0/s3') && tile('c0/s4'), 'the chapter is open, with its own results');
+      // Strips draw their kept link at rest too, one side of the pair.
+      const resting = $$('path[data-key^="proute:"]').filter(path => !path.closest('.pm-ghost')).map(path => path.dataset.key.slice(7).split('>').sort());
+      assert.deepStrictEqual(resting, [['c0/s3', 'c0/s4']]);
       await tap('c0/s3');
       const drawn = arrows('c0/s3').filter(a => a.from === 'c0/s4' || a.to === 'c0/s4');
       const arrow = role => drawn.find(a => a.key === 'link:' + role + ':c0/s4');

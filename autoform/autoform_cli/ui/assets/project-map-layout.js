@@ -415,24 +415,26 @@
       boxes[child] = Object.assign({depth: box.depth + 1, parent: id}, packed[child]);
       if (child === ownId) boxes[child].own = true;
     }
-    // The at-rest links, routed once here, as the boxes never move.
+    // The at-rest links, routed once here, as the boxes never move, and the zoom from which the map draws them.
     var area = Object.assign(layered ? layered.area : Object.assign({}, content), {trunks: true});
-    Object.defineProperty(boxes, "$routes", {value: dag.length ? clearRoutes(boxes, dag, area) : []});
+    var routes = dag.length ? clearRoutes(boxes, dag, area) : [];
+    Object.defineProperty(boxes, "$routes", {value: routes});
+    Object.defineProperty(boxes, "$routeZoom", {value: routeZoom(routes, unit)});
     return boxes;
   }
 
-  // The routes of a part's kept links, each with its stroke's `width` in pixels at the part's fit, thicker for more
-  // links. Where two routes between four different boxes run along one axis, closer than a lane end to end, their
-  // strokes keep at least a pixel apart: on one line they would read as a link that isn't there, and side by side as
-  // one band. Of two that would not, the heavier keeps its place and the lighter goes, and the rest are routed again.
+  // The routes of a part's kept links, each with its stroke's `width` in pixels, thicker for more links. Where two
+  // routes between four different boxes run along one axis, closer than a lane end to end, their strokes keep at least
+  // a pixel apart at the part's fit: on one line they would read as a link that isn't there, and side by side as one
+  // band. Of two that would not, the heavier keeps its place and the lighter goes, and the rest are routed again.
   function clearRoutes(boxes, edges, area) {
     var unit = boxes[Object.keys(boxes)[0]].unit;
     for (;;) {
-      var routes = bundleEdges(boxes, edges, area, true), kept = [], gone = new Set();
+      var routes = bundleEdges(boxes, edges, area, true), kept = [], gone = new Set(), legs = legsOfRoutes(routes);
       var most = routes.reduce(function (top, route) { return Math.max(top, route.weight); }, 1);
       routes.forEach(function (route) { route.width = 1 + 2 * Math.sqrt(route.weight / most); });
       routes.slice().sort(function (p, q) { return q.weight - p.weight || byKey(p.from + p.to, q.from + q.to); }).forEach(function (route) {
-        if (kept.some(function (other) { return crowds(route, other, unit); })) gone.add(route.to + "\u0000" + route.from);
+        if (kept.some(function (other) { return crowdedBelow(route, other, legs, unit) > 1; })) gone.add(route.to + "\u0000" + route.from);
         else kept.push(route);
       });
       if (!gone.size) return routes;
@@ -440,15 +442,30 @@
       edges = edges.filter(function (edge) { return !gone.has(edge[0] + "\u0000" + edge[1]) && !gone.has(edge[1] + "\u0000" + edge[0]); });
     }
   }
-  function crowds(p, q, unit) {
-    if (p.from === q.from || p.from === q.to || p.to === q.from || p.to === q.to) return false;
-    var room = ((p.width + q.width) / 2 + 1) * unit, mine = legsOf(p.points), theirs = legsOf(q.points);
-    return mine.some(function (a) {
-      return theirs.some(function (b) {
-        return a.axis === b.axis && Math.abs(a.at - b.at) < room && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > -LANE * unit;
+  // The zoom, as a share of the part's fit, below which two routes between four different boxes crowd as clearRoutes
+  // tells it, their strokes as wide in pixels at every zoom while their lanes close up: 0 when they never do.
+  function crowdedBelow(p, q, legs, unit) {
+    if (p.from === q.from || p.from === q.to || p.to === q.from || p.to === q.to) return 0;
+    var room = (p.width + q.width) / 2 + 1, below = 0;
+    legs.get(p).forEach(function (a) {
+      legs.get(q).forEach(function (b) {
+        if (a.axis !== b.axis) return;
+        var apart = Math.abs(a.at - b.at) / unit, ends = (Math.max(a.lo, b.lo) - Math.min(a.hi, b.hi)) / unit;
+        below = Math.max(below, Math.min(room / apart, ends > 0 ? LANE / ends : Infinity));
       });
     });
+    return below;
   }
+  // The least zoom (the camera's, 1 / unit at the part's fit) from which no two of a part's routes crowd: at most
+  // 1 / unit, since clearRoutes keeps them apart at the fit.
+  function routeZoom(routes, unit) {
+    var legs = legsOfRoutes(routes), least = 0;
+    routes.forEach(function (p, i) {
+      for (var j = i + 1; j < routes.length; j++) least = Math.max(least, crowdedBelow(p, routes[j], legs, unit));
+    });
+    return least / unit;
+  }
+  function legsOfRoutes(routes) { return new Map(routes.map(function (route) { return [route, legsOf(route.points)]; })); }
   // An orthogonal polyline's legs, each as the axis it runs along, where it lies across it, and its span along it.
   function legsOf(points) {
     var legs = [];
