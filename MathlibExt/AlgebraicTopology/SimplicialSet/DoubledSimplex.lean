@@ -11,6 +11,8 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import Mathlib.Algebra.Homology.SingleHomology
 public import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexHomology
+public import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
+import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import Mathlib.CategoryTheory.Limits.Types.Pushouts
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
 
@@ -23,7 +25,7 @@ single-term summand of the normalized chain complex, in addition to a standard s
 ## References
 
 * Allen Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1,
   Example 2.5, p. 107. Page numbers refer to that edition.
 -/
 
@@ -46,7 +48,7 @@ corresponding boundary simplices and keeping the two interiors separate.
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Example 2.5, p. 107, for the two-simplex model of the sphere. -/
 @[expose]
-def obj (n : ℕ) : SSet.{u} := pushout (boundary.{u} n).ι (boundary n).ι
+def obj (n : ℕ) : SSet.{u} := pushout.codiagonalObj (boundary.{u} n).ι
 
 abbrev upper (n : ℕ) : (Δ[n] : SSet.{u}) ⟶ obj n := pushout.inl _ _
 abbrev lower (n : ℕ) : (Δ[n] : SSet.{u}) ⟶ obj n := pushout.inr _ _
@@ -57,7 +59,7 @@ identity on both copies, so it retains the underlying simplex but forgets its si
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Example 2.5, p. 107, for the common-boundary identification. The fold
 map is derived here. -/
-def fold (n : ℕ) : obj.{u} n ⟶ Δ[n] := pushout.desc (𝟙 _) (𝟙 _) (by simp)
+def fold (n : ℕ) : obj.{u} n ⟶ Δ[n] := pushout.codiagonal (inc n)
 
 /-- **Swapping the two halves of a doubled simplex.** The simplicial involution takes each
 copy of the standard simplex to the other with the same vertex order and fixes each simplex
@@ -65,16 +67,16 @@ of the common boundary.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Example 2.5, p. 107, for the two copies. The involution is derived here. -/
-def swap (n : ℕ) : obj.{u} n ⟶ obj n := pushout.desc (lower n) (upper n) pushout.condition.symm
+def swap (n : ℕ) : obj.{u} n ⟶ obj n := (pushoutSymmetry (inc n) (inc n)).hom
 
 @[reassoc (attr := simp)] lemma upper_fold (n : ℕ) : upper.{u} n ≫ fold n = 𝟙 _ :=
-  pushout.inl_desc ..
+  pushout.inl_codiagonal _
 @[reassoc (attr := simp)] lemma lower_fold (n : ℕ) : lower.{u} n ≫ fold n = 𝟙 _ :=
-  pushout.inr_desc ..
+  pushout.inr_codiagonal _
 @[reassoc (attr := simp)] lemma upper_swap (n : ℕ) : upper.{u} n ≫ swap n = lower n :=
-  pushout.inl_desc ..
+  inl_comp_pushoutSymmetry_hom _ _
 @[reassoc (attr := simp)] lemma lower_swap (n : ℕ) : lower.{u} n ≫ swap n = upper n :=
-  pushout.inr_desc ..
+  inr_comp_pushoutSymmetry_hom _ _
 
 private abbrev topCell (n : ℕ) : (X.{u} n) _⦋n⦌ := stdSimplex.objEquiv.symm (𝟙 ⦋n⦌)
 
@@ -113,14 +115,9 @@ private lemma nondeg_cases {n k : ℕ} (z : (obj.{u} n).nonDegenerate k) :
       exact Or.inl ⟨⟨x, hy⟩, (glued x (by rw [boundary_obj_eq_univ k n hk]; trivial)).symm.trans hx⟩
   · exact Or.inl ⟨⟨x, nonDegenerate_of_app_apply (lower n) (hx.symm ▸ z.property)⟩, hx⟩
 
-instance (n : ℕ) : (obj.{u} n).HasDimensionLE n where
-  degenerate_eq_top k hk := by
-    ext z
-    simp only [Set.top_eq_univ, Set.mem_univ, iff_true]
-    by_contra hz
-    have hnd : z ∈ (obj n).nonDegenerate k := hz
-    rcases nondeg_cases ⟨z, hnd⟩ with ⟨x, _⟩ | ⟨x, _, h⟩ <;>
-      have := (X n).dim_lt_of_nonDegenerate x (n + 1) <;> omega
+instance (n : ℕ) : (obj.{u} n).HasDimensionLE n := by
+  apply hasDimensionLT_of_isColimit (pushoutIsPushout (inc n) (inc n))
+  rintro (_ | (_ | _)) <;> dsimp [inc, X] <;> infer_instance
 
 variable {C : Type w} [Category.{v} C] [Preadditive C] [HasCoproducts.{u} C] (R : C)
 
@@ -218,39 +215,30 @@ private lemma lo_fold (n : ℕ) : loMap.{u} R n ≫ foldMap R n = 𝟙 _ := by
 
 private lemma fundamental_self (n : ℕ) :
     fundamentalChain.{u} R n ≫ extract R n = 𝟙 _ := by
-  apply HomologicalComplex.hom_ext; intro k
-  by_cases h : k = n
-  · subst k
-    simp only [comp_f, fundamentalChain, extract, mkHomFromSingle_f, mkHomToSingle_f,
-      Category.assoc]
-    rw [← Category.assoc (difference R n), difference, Preadditive.sub_comp, upper_read,
-      lower_read, sub_zero, Category.id_comp, Iso.hom_inv_id]; rfl
-  · exact (isZero_single_obj_X (.down ℕ) n R k h).eq_of_src _ _
+  apply from_single_hom_ext
+  simp only [comp_f, fundamentalChain, extract, mkHomFromSingle_f, mkHomToSingle_f,
+    Category.assoc]
+  rw [← Category.assoc (difference R n), difference, Preadditive.sub_comp, upper_read,
+    lower_read, sub_zero, Category.id_comp, Iso.hom_inv_id]; rfl
 
 private lemma fundamental_fold (n : ℕ) : fundamentalChain.{u} R n ≫ foldMap R n = 0 := by
-  apply HomologicalComplex.hom_ext; intro k
-  by_cases h : k = n
-  · subst k
-    simp only [comp_f, fundamentalChain, mkHomFromSingle_f, Category.assoc, difference, cell,
-      Preadditive.sub_comp, foldMap, ι_normalizedChainComplexMap_f]
-    have hu := ConcreteCategory.congr_hom (NatTrans.congr_app (upper_fold.{u} n) _) (topCell n)
-    have hl := ConcreteCategory.congr_hom (NatTrans.congr_app (lower_fold.{u} n) _) (topCell n)
-    change (fold n).app _ ((upper n).app _ (topCell n)) = topCell n at hu
-    change (fold n).app _ ((lower n).app _ (topCell n)) = topCell n at hl
-    rw [hu, hl, sub_self, comp_zero]; rfl
-  · exact (isZero_single_obj_X (.down ℕ) n R k h).eq_of_src _ _
+  apply from_single_hom_ext
+  simp only [comp_f, fundamentalChain, mkHomFromSingle_f, Category.assoc, difference, cell,
+    Preadditive.sub_comp, foldMap, ι_normalizedChainComplexMap_f]
+  have hu := ConcreteCategory.congr_hom (NatTrans.congr_app (upper_fold.{u} n) _) (topCell n)
+  have hl := ConcreteCategory.congr_hom (NatTrans.congr_app (lower_fold.{u} n) _) (topCell n)
+  change (fold n).app _ ((upper n).app _ (topCell n)) = topCell n at hu
+  change (fold n).app _ ((lower n).app _ (topCell n)) = topCell n at hl
+  rw [hu, hl, sub_self, comp_zero]; rfl
 
 private lemma lower_extract (n : ℕ) : loMap.{u} R n ≫ extract R n = 0 := by
-  apply HomologicalComplex.hom_ext; intro k
-  by_cases h : k = n
-  · subst k
-    apply (X n).normalizedChainComplex_hom_ext; intro x hx
-    rw [stdSimplex.nonDegenerate_top_dim] at hx
-    obtain rfl : x = topCell n := hx
-    simp only [comp_f, extract, mkHomToSingle_f, loMap, ι_normalizedChainComplexMap_f_assoc]
-    change cell R n (lower n) ≫ readUpper R n ≫ _ = _
-    rw [← Category.assoc, lower_read, zero_comp]; simp
-  · exact (isZero_single_obj_X (.down ℕ) n R k h).eq_of_tgt _ _
+  apply to_single_hom_ext
+  apply (X n).normalizedChainComplex_hom_ext; intro x hx
+  rw [stdSimplex.nonDegenerate_top_dim] at hx
+  obtain rfl : x = topCell n := hx
+  simp only [comp_f, extract, mkHomToSingle_f, loMap, ι_normalizedChainComplexMap_f_assoc]
+  change cell R n (lower n) ≫ readUpper R n ≫ _ = _
+  rw [← Category.assoc, lower_read, zero_comp]; simp
 
 private lemma complementary (n : ℕ) : foldMap.{u} R n ≫ loMap R n +
     extract R n ≫ fundamentalChain R n = 𝟙 _ := by
@@ -356,12 +344,9 @@ private def ordinaryChain (n : ℕ) : T R n ⟶ (obj.{u} n).chainComplex R :=
 
 private lemma ordinaryChain_toNormal (n : ℕ) : ordinaryChain.{u} R n ≫
     (obj n).toNormalizedChainComplex R = fundamentalChain R n := by
-  apply HomologicalComplex.hom_ext; intro k
-  by_cases h : k = n
-  · subst k
-    simp only [comp_f, ordinaryChain, fundamentalChain, mkHomFromSingle_f, Category.assoc,
-      Preadditive.sub_comp, ordCell, ιChainComplex_toNormalizedChainComplex_f]; rfl
-  · exact (isZero_single_obj_X (.down ℕ) n R k h).eq_of_src _ _
+  apply from_single_hom_ext
+  simp only [comp_f, ordinaryChain, fundamentalChain, mkHomFromSingle_f, Category.assoc,
+    Preadditive.sub_comp, ordCell, ιChainComplex_toNormalizedChainComplex_f]; rfl
 
 variable [CategoryWithHomology C]
 
@@ -481,17 +466,14 @@ theorem map_topClass {Y : SSet.{u}} (n : ℕ) (f : obj (n + 1) ⟶ Y) :
 omit [CategoryWithHomology C] in
 private lemma fundamental_swap (n : ℕ) : fundamentalChain.{u} R n ≫
     normalizedChainComplexMap (swap n) R = -fundamentalChain R n := by
-  apply HomologicalComplex.hom_ext; intro k
-  by_cases h : k = n
-  · subst k
-    have hu := ConcreteCategory.congr_hom (NatTrans.congr_app (upper_swap.{u} n) _) (topCell n)
-    have hl := ConcreteCategory.congr_hom (NatTrans.congr_app (lower_swap.{u} n) _) (topCell n)
-    change (swap n).app _ ((upper n).app _ (topCell n)) = (lower n).app _ (topCell n) at hu
-    change (swap n).app _ ((lower n).app _ (topCell n)) = (upper n).app _ (topCell n) at hl
-    simp only [comp_f, neg_f_apply, fundamentalChain, mkHomFromSingle_f, Category.assoc, difference,
-      cell, Preadditive.sub_comp, ι_normalizedChainComplexMap_f, hu, hl, ← Preadditive.comp_neg,
-      neg_sub]
-  · exact (isZero_single_obj_X (.down ℕ) n R k h).eq_of_src _ _
+  apply from_single_hom_ext
+  have hu := ConcreteCategory.congr_hom (NatTrans.congr_app (upper_swap.{u} n) _) (topCell n)
+  have hl := ConcreteCategory.congr_hom (NatTrans.congr_app (lower_swap.{u} n) _) (topCell n)
+  change (swap n).app _ ((upper n).app _ (topCell n)) = (lower n).app _ (topCell n) at hu
+  change (swap n).app _ ((lower n).app _ (topCell n)) = (upper n).app _ (topCell n) at hl
+  simp only [comp_f, neg_f_apply, fundamentalChain, mkHomFromSingle_f, Category.assoc, difference,
+    cell, Preadditive.sub_comp, ι_normalizedChainComplexMap_f, hu, hl, ← Preadditive.comp_neg,
+    neg_sub]
 
 /-- **Interchanging the two top simplices reverses the top homology class.** In every
 positive dimension the simplicial involution swapping the upper and lower copies and
@@ -549,8 +531,8 @@ ordinary zeroth simplicial homology is isomorphic to the coefficients. In every 
 degree other than the simplex dimension the homology object is zero.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.5, p. 107, for the two-cell model and the top-degree
-calculation. This computation in the remaining degrees for simplicial sets is derived here. -/
+online edition, §2.1, Example 2.5, p. 107, for the two top simplices glued along their boundary
+and the integral top-degree calculation. The remaining simplicial homology is derived here. -/
 theorem remainingHomology (n : ℕ) : Nonempty ((obj.{u} (n + 1)).homology R 0 ≅ R) ∧
     ∀ k, k + 1 ≠ n + 1 → IsZero ((obj.{u} (n + 1)).homology R (k + 1)) := by
   refine ⟨⟨foldHomologyIso R (Nat.succ_ne_zero n).symm ≪≫ asIso ((X (n+1)).homology₀ε R)⟩,
@@ -564,8 +546,9 @@ $R\oplus R$, not just the one coefficient summand generated by the difference.
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Example 2.5, p. 107, for the gluing, and Proposition 2.7, p. 109,
 for ordinary zeroth singular homology. The simplicial zero-dimensional case is derived here. -/
-def zeroDoubleHomologyIso [HasBinaryBiproducts C] [HasBinaryBiproducts (ChainComplex C ℕ)] :
-    (obj.{u} 0).homology R 0 ≅ R ⊞ R := by
+def zeroDoubleHomologyIso [HasBinaryBiproducts C] : (obj.{u} 0).homology R 0 ≅ R ⊞ R := by
+  have : HasFiniteCoproducts C := hasFiniteCoproducts_of_hasCoproducts.{u} C
+  have : HasBinaryBiproducts (ChainComplex C ℕ) := HasBinaryBiproducts.of_hasBinaryCoproducts
   let F := HomologicalComplex.homologyFunctor C (.down ℕ) 0
   letI : PreservesBinaryBiproducts F := preservesBinaryBiproducts_of_preservesBiproducts F
   let e : (K.{u} R 0).homology 0 ≅ R := (normIso R (X 0) 0).symm ≪≫ asIso ((X 0).homology₀ε R)

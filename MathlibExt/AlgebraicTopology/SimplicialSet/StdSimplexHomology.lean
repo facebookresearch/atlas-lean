@@ -19,7 +19,7 @@ import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexContraction
 ## References
 
 * Allen Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1,
   Proposition 2.8, p. 110, and Corollary 2.11, p. 111. Page numbers refer to that edition.
 -/
 
