@@ -29,25 +29,6 @@ open scoped NNReal ENNReal Topology
 
 noncomputable section
 
-/-- The supremum of the absolute value of a scalar field over its lift; this agrees with the
-sup norm for a continuous periodic field, since its range is bounded.
-Sources: Gong, He and Kiselev, *Random search in fluid flow aided by chemotaxis*,
-arXiv:2107.02913v2, (4.10). -/
-def fieldSup (f : ℝ × ℝ → ℝ) : ℝ := ⨆ z, |f z|
-
-/-- A shear satisfies the target-level condition if its lift is `C²` and `L`-periodic, it
-vanishes at `L/2`, and some `d > 0` bounds `|u′|` from below throughout `|y−L/2| ≤ 2δ`.
-Sources: Gong, He and Kiselev, arXiv:2107.02913v2, Theorem 1, (4.5). -/
-def TargetShear (L δ : ℝ) (u : ℝ → ℝ) : Prop :=
-  ContDiff ℝ 2 u ∧ Function.Periodic u L ∧ u (L / 2) = 0 ∧
-    ∃ d > 0, ∀ y, |y - L / 2| ≤ 2 * δ → d ≤ |deriv u y|
-
-/-- In a fundamental period `[0,L)` the shear has finitely many critical points, and at every
-critical point its second derivative is nonzero. The definition is used for `C²` periodic `u`.
-Sources: Gong, He and Kiselev, arXiv:2107.02913v2, Theorem 2. -/
-def NondegenerateShear (L : ℝ) (u : ℝ → ℝ) : Prop :=
-  {y ∈ Ico 0 L | deriv u y = 0}.Finite ∧ ∀ y, deriv u y = 0 → deriv (deriv u) y ≠ 0
-
 /-- For `L > 0` (unit chemical diffusivity), there is a common positive constant such that,
 for every positive target radius smaller than `L/2`, `C²` periodic target shear with finitely
 many nondegenerate critical points, stationary `C²` periodic source supported vertically in
@@ -82,7 +63,7 @@ theorem_wanted passive_search_limit {Ω : Type*} [MeasurableSpace Ω] (P : Measu
     [IsProbabilityMeasure P] (B₁ B₂ : ℝ≥0 → Ω → ℝ) (h₁ : IsBrownianReal B₁ P)
     (h₂ : IsBrownianReal B₂ P) (hi : IndepFun (fun ω t => B₁ t ω) (fun ω t => B₂ t ω) P)
     (L δ ν x₀ y₀ : ℝ) (hL : 0 < L) (hδ : 0 < δ) (hr : δ < L / 2) (hν : 0 < ν)
-    (u : ℝ → ℝ) (hu : TargetShear L δ u) :
+    (u : ℝ → ℝ) (hu : TargetShear L δ u) (hu₀ : u (L / 2) = 0) :
     let Y := fun (t : ℝ≥0) ω => y₀ + Real.sqrt (2 * ν) * B₂ t ω
     let X := fun (A : ℝ) (t : ℝ≥0) ω =>
       (x₀ + Real.sqrt (2 * ν) * B₁ t ω + A * ∫ s in 0..(t : ℝ), u (Y s.toNNReal ω), Y t ω)
@@ -106,7 +87,8 @@ theorem_wanted chemotactic_search_limit {Ω : Type*} [MeasurableSpace Ω] (P : M
     [IsProbabilityMeasure P] (B₁ B₂ : ℝ≥0 → Ω → ℝ) (h₁ : IsBrownianReal B₁ P)
     (h₂ : IsBrownianReal B₂ P) (hi : IndepFun (fun ω t => B₁ t ω) (fun ω t => B₂ t ω) P)
     (L δ ν χ : ℝ) (hL : 0 < L) (hδ : 0 < δ) (hr : δ < L / 2) (hν : 0 < ν) (hχ : 0 ≤ χ)
-    (u φ : ℝ → ℝ) (hu : TargetShear L δ u) (hd : NondegenerateShear L u)
+    (u φ : ℝ → ℝ) (hu : TargetShear L δ u) (hu₀ : u (L / 2) = 0)
+    (hd : NondegenerateShear L u)
     (hφ : ContDiffOn ℝ 2 φ (Ici 0)) (hz : φ 0 = 0) (hmono : MonotoneOn φ (Ici 0))
     (hbdd : BddAbove (φ '' Ici 0)) (n : ℝ × ℝ → ℝ) (hn : ContDiff ℝ 2 n)
     (hper : DoublyPeriodic L n) (hnn : ∀ z, 0 ≤ n z) (hsupp : tsupport n ⊆ targetDisk L δ)

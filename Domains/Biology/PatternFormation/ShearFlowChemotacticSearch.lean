@@ -218,6 +218,33 @@ theorem projected_mass_energy {L : ℝ} {m q : ℝ → ℝ} (hm : ContDiff ℝ 2
     simp only [← sq]
     ring
 
+private theorem vertical_partials {m : ℝ → ℝ} (hm : Differentiable ℝ m) :
+    dx (fun z => m z.2) = (fun _ => 0) ∧ dy (fun z => m z.2) = (fun z => deriv m z.2) := by
+  have hf : Differentiable ℝ (fun z : ℝ × ℝ => m z.2) := hm.comp differentiable_snd
+  constructor
+  · funext z
+    simpa using (sliceX hf z.1 z.2).deriv.symm
+  · funext z
+    exact (sliceY hf z.1 z.2).deriv.symm
+
+/-- If the chemical `m` is `C²` and both it and the source `q` depend only on height, then for
+any amplitude `A` and shear `u`, their lifts solve the planar chemical equation if and only if
+`−m″+m=q` on the line. No period or boundary condition is needed for this equivalence.
+Sources: derived here from Gong, He and Kiselev, arXiv:2107.02913v2, (4.7), §7 before (7.5). -/
+theorem vertical_chemical_equation_iff (A : ℝ) (u : ℝ → ℝ) {m : ℝ → ℝ} (q : ℝ → ℝ)
+    (hm : ContDiff ℝ 2 m) : ChemicalEquation A u (fun z => q z.2) (fun z => m z.2) ↔
+    ∀ y, -deriv (deriv m) y + m y = q y := by
+  have h₁ := vertical_partials (hm.differentiable (by norm_num))
+  have hm' : ContDiff ℝ 1 (deriv m) := hm.deriv'
+  have h₂ := vertical_partials (hm'.differentiable (by norm_num))
+  have hzero : dx (fun _ => 0) = fun _ => 0 := by funext z; simp [dx]
+  simp only [ChemicalEquation, h₁.1, h₁.2, h₂.2, hzero, zero_add, mul_zero, add_zero]
+  constructor
+  · intro h y
+    linarith [h (0, y)]
+  · intro h z
+    linarith [h z.2]
+
 /-- Given sensitivity `χ`, limiter `φ` and gradient components `g`, the two-dimensional drift is
 `φ(χr)g/r`, with Euclidean length `r=√(gₓ²+gᵧ²)` and zero velocity for zero gradient.
 Sources: Gong, He and Kiselev, arXiv:2107.02913v2, (1.1b). -/
@@ -302,6 +329,25 @@ theorem mean_independent_of_shear {L A B : ℝ} {u v : ℝ → ℝ} {n c d : ℝ
   intro y
   exact (projected_chemical_equation hL hc pc.1 ec y).trans
     (projected_chemical_equation hL hd pd.1 ed y).symm
+
+/-- The supremum of the absolute value of a scalar field over its lift; this agrees with the
+sup norm for a continuous periodic field, since its range is bounded.
+Sources: Gong, He and Kiselev, *Random search in fluid flow aided by chemotaxis*,
+arXiv:2107.02913v2, (4.10). -/
+def fieldSup (f : ℝ × ℝ → ℝ) : ℝ := ⨆ z, |f z|
+
+/-- A shear satisfies the target-level condition if its lift is `C²` and `L`-periodic, it
+has some `d > 0` bounds `|u′|` from below throughout `|y−L/2| ≤ 2δ`.
+Sources: Gong, He and Kiselev, arXiv:2107.02913v2, Theorem 1, (4.5). -/
+def TargetShear (L δ : ℝ) (u : ℝ → ℝ) : Prop :=
+  ContDiff ℝ 2 u ∧ Function.Periodic u L ∧
+    ∃ d > 0, ∀ y, |y - L / 2| ≤ 2 * δ → d ≤ |deriv u y|
+
+/-- In a fundamental period `[0,L)` the shear has finitely many critical points, and at every
+critical point its second derivative is nonzero. The definition is used for `C²` periodic `u`.
+Sources: Gong, He and Kiselev, arXiv:2107.02913v2, Theorem 2. -/
+def NondegenerateShear (L : ℝ) (u : ℝ → ℝ) : Prop :=
+  {y ∈ Ico 0 L | deriv u y = 0}.Finite ∧ ∀ y, deriv u y = 0 → deriv (deriv u) y ≠ 0
 
 /-- The lift of the target strip consists of all integer translates by `L` of the closed
 interval `[L/2−δ,L/2+δ]`. The model takes `L>0` and `0<δ<L/2`.

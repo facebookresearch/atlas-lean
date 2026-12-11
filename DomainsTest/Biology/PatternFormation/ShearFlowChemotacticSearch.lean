@@ -17,14 +17,19 @@ import Mathlib.Tactic.NormNum
 
 namespace ShearFlowSearch
 
+private theorem linear_mean (y : ℝ) : horizontalMean 2 Prod.fst y = 1 := by
+  change (⨍ x in (0 : ℝ)..2, x) = 1
+  rw [interval_average_eq_div, integral_id]
+  norm_num
+
 -- A nonconstant slice has nonzero fluctuation: on a cell of width two the mean of x is one.
 example (y : ℝ) : fluctuation 2 Prod.fst (0, y) = -1 := by
-  norm_num [fluctuation, horizontalMean, interval_average_eq_div, integral_id]
+  simp [fluctuation, linear_mean]
 
 -- The fluctuation and mean contributions are respectively 2/3 and 2.
 example (y : ℝ) : (∫ x in (0 : ℝ)..2, fluctuation 2 Prod.fst (x, y) ^ 2) = 2 / 3 := by
   have h := slice_energy_split (L := 2) (y := y) (f := Prod.fst) (by norm_num) continuous_id
-  norm_num [horizontalMean, interval_average_eq_div, integral_id, integral_pow] at h
+  norm_num [linear_mean, integral_pow] at h
   linarith
 
 -- The effective drift points downwards for a negative gradient and vanishes at a critical point.
@@ -41,8 +46,11 @@ example : (16 : ℝ) ∈ targetStrip 10 1 := by
 example : ((15, -5) : ℝ × ℝ) ∈ targetDisk 10 1 := by
   exact ⟨1, -1, by norm_num⟩
 
--- A nonconstant vertical mode fixes the sign of the averaged elliptic operator.
-example (y : ℝ) : -deriv (deriv Real.cos) y + Real.cos y = 2 * Real.cos y := by
+-- A nonconstant vertical mode fixes the sign in the original two-dimensional equation.
+example (A : ℝ) (u : ℝ → ℝ) :
+    ChemicalEquation A u (fun z => 2 * Real.cos z.2) (fun z => Real.cos z.2) := by
+  apply (vertical_chemical_equation_iff A u (fun y => 2 * Real.cos y) Real.contDiff_cos).2
+  intro y
   have h : deriv (fun x => -Real.sin x) y = -Real.cos y := (Real.hasDerivAt_sin y).neg.deriv
   rw [Real.deriv_cos', h]
   ring
