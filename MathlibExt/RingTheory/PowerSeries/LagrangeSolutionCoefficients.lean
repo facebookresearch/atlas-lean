@@ -88,7 +88,7 @@ theorem lagrangeSolution_spec {K : Type*} [Field K] (f : PowerSeries K)
   rw [subst_mul hs, subst_X hs] at hi
   have hu : subst y f⁻¹ * subst y f = 1 := by
     rw [← subst_mul hs, PowerSeries.inv_mul_cancel f h]
-    exact (substAlgHom (R := K) hs).map_one
+    rw [← coe_substAlgHom (R := K) hs, map_one]
   refine ⟨h0, ?_⟩
   change y = X * subst y f
   rw [← hi, mul_assoc, hu, mul_one]
