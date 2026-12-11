@@ -61,7 +61,7 @@ private lemma reduce {n x y : ℤ} (hn : 1 ≤ n) :
 For integers $n\ge1,x,y$, the absolute norm $|x^2-(n^2+1)y^2|$ is either an integer square
 or at least $2n$.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 3, Exercise 4 (Davenport–Chowla), p. 25. -/
 public theorem davenport_chowla_norm_gap (n x y : ℤ) (hn : 1 ≤ n) :
     IsSquare |x^2-(n^2+1)*y^2| ∨ 2*n ≤ |x^2-(n^2+1)*y^2| := by
@@ -78,7 +78,7 @@ public theorem davenport_chowla_norm_gap (n x y : ℤ) (hn : 1 ≤ n) :
 The least real number $a+b\sqrt{82}>1$ with integers $a,b$ and norm $a^2-82b^2=\pm1$ is
 $9+\sqrt{82}$.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 8, Exercise 6, p. 78. -/
 public theorem least_norm_unit_sqrt_eighty_two :
     IsLeast {x : ℝ | 1 < x ∧ ∃ a b : ℤ, x = (a:ℝ)+(b:ℝ)*Real.sqrt 82 ∧ |a^2-82*b^2|=1}
@@ -114,7 +114,7 @@ public theorem least_norm_unit_sqrt_eighty_two :
 For an integer $m$ between $1$ and $100$ inclusive, $m=x^2-82y^2$ has an integer solution
 exactly when $m$ is one of $1,4,9,16,18,25,33,36,39,46,49,57,62,64,66,72,73,78,81,82,87,100$.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's draft, Chapter 8, Exercise 6, p. 78. The enumerated list is derived here. -/
 public theorem sqrt_eighty_two_norms_through_hundred {m : ℤ} (hm : 1 ≤ m) (hM : m ≤ 100) :
     (∃ x y : ℤ, x^2-82*y^2=m) ↔
