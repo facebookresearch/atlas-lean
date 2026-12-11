@@ -251,16 +251,17 @@ open MeasureTheory MathlibExt.Probability
 
 private theorem pgf_eq_gen (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     pgf id (r.offspring k).toMeasure z = r.gen k z := by
-  letI : MeasurableSpace Excursion := ⊤
-  letI : DiscreteMeasurableSpace Excursion := ⟨rfl⟩
-  have hm : Measurable marks := measurable_of_discrete
+  let _ : MeasurableSpace Excursion := ⊤
+  have hm : Measurable marks := fun _ _ => MeasurableSet.of_discrete
   have hi := integrable_pow_of_abs_le_one (μ := (r.historyLaw k).toMeasure) hm
-    (show |z| ≤ 1 by rwa [abs_of_nonneg hz.1])
+    (show |z| ≤ 1 by simpa only [abs_of_nonneg hz.1] using hz.2)
   rw [pgf_def, offspring, ← PMF.toMeasure_map _ _ hm,
     integral_map hm.aemeasurable (measurable_from_nat.aestronglyMeasurable)]
-  simpa only [id_eq, gen, gfTerm, historyLaw, smul_eq_mul,
-    ENNReal.toReal_ofReal (r.weight_nonneg _ _)] using
-    (r.historyLaw k).integral_eq_tsum (fun t => z ^ marks t) hi
+  rw [(r.historyLaw k).integral_eq_tsum _ hi]
+  apply tsum_congr
+  intro t
+  change (ENNReal.ofReal (r.weight t k)).toReal * z ^ marks t = r.weight t k * z ^ marks t
+  rw [ENNReal.toReal_ofReal (r.weight_nonneg t k)]
 
 /-- Finite continued fraction for positive rates `α, β, μ` and `0 ≤ z ≤ 1`. Starting at
 level `k + 1`, the depth-zero tail is zero. Each additional level replaces its deeper
@@ -286,8 +287,8 @@ private theorem convergent_error (z : unitInterval) (n k : ℕ) :
         r.gen k z * (r.gen (k + 1) z - r.convergent z n (k + 1)) /
           (1 + r.rho k - r.convergent z n (k + 1)) := by
       rw [convergent]
-      fold r.rho k
-      rw [sub_div' _ _ _ hp.ne', div_left_inj' hp.ne']
+      rw [← rho]
+      field_simp [hp.ne']
       linarith only [r.gen_step k z.2]
     rw [hd, prod_shift, ← div_eq_inv_mul]
     refine ⟨div_nonneg (mul_nonneg hg.1 hlo) hp.le, ?_⟩
@@ -308,6 +309,155 @@ theorem tendsto_convergent_pgf (z : unitInterval) (k : ℕ) :
     squeeze_zero (fun n => (r.convergent_error z n k).1)
       (fun n => (r.convergent_error z n k).2) (r.prod_summable k).tendsto_atTop_zero
   simpa using (tendsto_const_nhds (x := r.gen k z)).sub h0
+
+private def cap (k : ℕ) : ℝ := r.mutation * ∑' n, r.ratioProd k (n + 1)
+
+private theorem cap_nonneg (k : ℕ) : 0 ≤ r.cap k :=
+  mul_nonneg r.mutation_pos.le (tsum_nonneg fun _ => r.prod_nonneg _ _)
+
+private theorem cap_bound (k : ℕ) : r.cap k ≤ r.cap 0 := by
+  apply mul_le_mul_of_nonneg_left _ r.mutation_pos.le
+  apply Summable.tsum_le_tsum _ ((summable_nat_add_iff 1).2 (r.prod_summable k))
+    ((summable_nat_add_iff 1).2 (r.prod_summable 0))
+  intro n
+  apply Finset.prod_le_prod (fun i _ => (inv_pos.mpr (r.rho_pos (k + i))).le)
+  intro i _
+  apply inv_anti₀ (r.rho_pos _)
+  simp only [rho, zero_add, Nat.cast_add, add_mul]
+  linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) k) r.coal_pos.le]
+
+private theorem cap_step (k : ℕ) : r.rho k * r.cap k = r.mutation + r.cap (k + 1) := by
+  unfold cap
+  simp_rw [r.prod_shift k, tsum_mul_left]
+  rw [(r.prod_summable (k + 1)).tsum_eq_zero_add]
+  simp only [ratioProd, range_zero, prod_empty]
+  field_simp [(r.rho_pos k).ne']
+  <;> ring
+
+private def markTerm (k : ℕ) (t : Excursion) : ℝ := r.weight t k * marks t
+
+private def partialM (d k : ℕ) : ℝ := ∑ t ∈ levels d, r.markTerm k t
+
+private theorem massSum (d k : ℕ) :
+    ∑ t ∈ levels d, r.weight t k = r.partialG d k 1 := by simp [partialG, gfTerm]
+
+private theorem partialM_step (d k : ℕ) :
+    r.partialM (d + 1) k = (r.mutation + r.partialM d (k + 1) * r.partialG d k 1 +
+      r.partialG d (k + 1) 1 * r.partialM d k) / (1 + r.rho k) := by
+  rw [partialM, sum_succ]
+  simp only [markTerm, weight, marks, Bool.false_eq_true, ite_true, ite_false, Nat.cast_one,
+    Nat.cast_zero, mul_zero, mul_one, add_zero, Nat.cast_add]
+  simp_rw [show ∀ a b c d e : ℝ, a * b / e * (c + d) = ((a * c) * b + a * (b * d)) / e by
+    intros; ring, ← sum_div, sum_add_distrib, ← mul_sum, ← sum_mul]
+  simp only [massSum, partialM, markTerm]
+  ring
+
+private theorem partialM_bound (d k : ℕ) : r.partialM d k ≤ r.cap k := by
+  induction d generalizing k with
+  | zero => simpa [partialM, levels] using r.cap_nonneg k
+  | succ d ih =>
+    rw [partialM_step, div_le_iff₀ (by linarith [r.rho_pos k])]
+    have h1 : (1 : ℝ) ∈ Set.Icc 0 1 := ⟨zero_le_one, le_rfl⟩
+    have hA := mul_le_mul (ih (k + 1)) (r.partialG_le_one d k h1)
+      (r.partialG_nonneg d k zero_le_one) (r.cap_nonneg _)
+    have hB := mul_le_mul (r.partialG_le_one d (k + 1) h1) (ih k)
+      (show 0 ≤ r.partialM d k from sum_nonneg fun t _ =>
+        mul_nonneg (r.weight_nonneg t k) (Nat.cast_nonneg _)) zero_le_one
+    linarith only [hA, hB, r.cap_step k]
+
+private def meanMarks (k : ℕ) : ℝ := ∑' t, r.markTerm k t
+
+private theorem mark_nonneg (k : ℕ) (t : Excursion) : 0 ≤ r.markTerm k t :=
+  mul_nonneg (r.weight_nonneg t k) (Nat.cast_nonneg _)
+
+private theorem mark_summable (k : ℕ) : Summable (r.markTerm k) := by
+  apply summable_of_sum_le (r.mark_nonneg k) (c := r.cap k)
+  intro s
+  calc
+    _ ≤ r.partialM (s.sup height) k := sum_le_sum_of_subset_of_nonneg
+      (fun t ht => (mem_levels _ _).2 (le_sup ht)) (fun t _ _ => r.mark_nonneg k t)
+    _ ≤ r.cap k := r.partialM_bound _ _
+
+private theorem mean_limit (k : ℕ) : Tendsto (fun d => r.partialM d k) atTop (𝓝 (r.meanMarks k)) :=
+  (r.mark_summable k).hasSum.comp levels_tendsto
+
+private theorem mean_step (k : ℕ) : r.rho k * r.meanMarks k = r.mutation + r.meanMarks (k + 1) := by
+  have hg (j : ℕ) : Tendsto (fun d => r.partialG d j 1) atTop (𝓝 1) :=
+    r.gen_one j ▸ r.gen_limit j (z := 1) ⟨zero_le_one, le_rfl⟩
+  have h := ((tendsto_const_nhds (x := r.mutation)).add ((r.mean_limit (k + 1)).mul (hg k))).add
+    ((hg (k + 1)).mul (r.mean_limit k))
+  have he := tendsto_nhds_unique ((r.mean_limit k).comp (tendsto_add_atTop_nat 1))
+    ((h.div_const (1 + r.rho k)).congr (fun d => (r.partialM_step d k).symm))
+  have he' := (eq_div_iff (by linarith [r.rho_pos k] : 1 + r.rho k ≠ 0)).mp he
+  linarith only [he']
+
+private theorem mean_eq_cap (k : ℕ) : r.meanMarks k = r.cap k := by
+  have hb (j : ℕ) : r.meanMarks j ≤ r.cap j := le_of_tendsto' (r.mean_limit j) fun d =>
+    r.partialM_bound d j
+  have hd (n j : ℕ) : r.cap j - r.meanMarks j ≤ r.ratioProd j n * r.cap 0 := by
+    induction n generalizing j with
+    | zero =>
+      simp only [ratioProd, range_zero, prod_empty, one_mul]
+      linarith [r.cap_bound j, show 0 ≤ r.meanMarks j from tsum_nonneg (r.mark_nonneg j)]
+    | succ n ih =>
+      rw [prod_shift, mul_assoc, ← div_eq_inv_mul, le_div_iff₀ (r.rho_pos j)]
+      linarith only [r.mean_step j, r.cap_step j, ih (j + 1)]
+  have ht := ((r.prod_summable k).tendsto_atTop_zero.mul_const (r.cap 0))
+  have hu := ge_of_tendsto' ht (fun n => hd n k)
+  simpa using le_antisymm (hb k) (by linarith : r.cap k ≤ r.meanMarks k)
+
+private theorem lintegral_offspring (k : ℕ) (f : ℕ → ℝ≥0∞) :
+    ∫⁻ n, f n ∂(r.offspring k).toMeasure =
+      ∑' t, f (marks t) * ENNReal.ofReal (r.weight t k) := by
+  classical
+  rw [lintegral_countable']
+  simp_rw [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _), offspring, PMF.map_apply,
+    ← ENNReal.tsum_mul_left, mul_ite, mul_zero]
+  rw [tsum_comm]
+  apply tsum_congr
+  intro t
+  simp only [tsum_ite_eq, historyLaw]
+  rfl
+
+/-- For positive death, coalescence and mutation parameters `α, β, μ`, the expected number
+of mutations of the founding color is `μ` times the sum for `j ≥ 1` of the products
+of `1 / (α + μ + iβ)` over `0 ≤ i < j`. The sum converges to a finite real number.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Theorem 2.5, mean formula. -/
+theorem mean_offspring : GaltonWatson.mean (r.offspring 0).toMeasure = ENNReal.ofReal
+    (r.mutation * ∑' n : ℕ, ∏ i ∈ range (n + 1), (r.death + r.mutation + i * r.coal)⁻¹) := by
+  rw [GaltonWatson.mean, lintegral_offspring]
+  have he := ENNReal.ofReal_tsum_of_nonneg (r.mark_nonneg 0) (r.mark_summable 0)
+  have hc := r.mean_eq_cap 0
+  change (∑' t, (marks t : ℝ≥0∞) * ENNReal.ofReal (r.weight t 0)) = _
+  calc
+    _ = ∑' t, ENNReal.ofReal (r.markTerm 0 t) := tsum_congr fun t => by
+      simp [markTerm, ENNReal.ofReal_mul (r.weight_nonneg t 0), mul_comm]
+    _ = ENNReal.ofReal (r.meanMarks 0) := he.symm
+    _ = _ := by rw [hc]; simp [cap, ratioProd, rho]
+
+private theorem zero_support : 0 ∈ (r.offspring 0).support := by
+  apply (PMF.mem_support_map_iff ..).2
+  refine ⟨Excursion.down false, ?_, rfl⟩
+  apply (PMF.mem_support_iff _ _).2
+  change ENNReal.ofReal (r.weight (.down false) 0) ≠ 0
+  apply ENNReal.ofReal_ne_zero_iff.mpr
+  simpa only [weight, Bool.false_eq_true, ite_false, Nat.cast_zero, zero_mul, add_zero] using
+    div_pos r.death_pos (show 0 < 1 + r.rho 0 by linarith [r.rho_pos 0])
+
+/-- For positive `α, β, μ`, the color tree started with one color becomes extinct almost surely
+if and only if `μ ∑_{j≥1} ∏_{0≤i<j} (α + μ + iβ)⁻¹ ≤ 1`. Equality is included.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2 and Theorem 2.5. -/
+theorem extinction_iff : GaltonWatson.extinctionProb (r.offspring 0).toMeasure = 1 ↔
+    r.mutation * ∑' n : ℕ, ∏ i ∈ range (n + 1), (r.death + r.mutation + i * r.coal)⁻¹ ≤ 1 := by
+  have hne : (r.offspring 0).toMeasure {1} ≠ 1 := by
+    rw [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _), PMF.apply_eq_one_iff]
+    intro h
+    have := r.zero_support
+    simp [h] at this
+  rw [GaltonWatson.extinctionProb_eq_one_iff _ hne, r.mean_offspring]
+  exact_mod_cast (ENNReal.ofReal_le_ofReal_iff (by norm_num : (0 : ℝ) ≤ 1))
 
 end Rates
 
