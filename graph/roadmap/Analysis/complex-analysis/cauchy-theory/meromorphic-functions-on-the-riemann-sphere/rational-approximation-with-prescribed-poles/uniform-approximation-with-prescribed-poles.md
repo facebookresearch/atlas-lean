@@ -1,6 +1,6 @@
 # Uniform rational approximation with prescribed pole locations
 
-Take a compact $K\subset\mathbb C$ and a set $S\subseteq\widehat{\mathbb C}\setminus K$ meeting every component of the spherical complement. Uniform approximation on $K$ by rational functions with poles in $S$ means that for every $\varepsilon>0$ one can choose a rational $R$ with no pole outside $S$ such that $|R(z)-f(z)|<\varepsilon$ for every $z\in K$. A pole of $R$ at infinity is a pole of $w\mapsto R(1/w)$ at zero.
+Let $K\subset\mathbb C$ be compact, let $f:K\to\mathbb C$, and fix a set $S\subseteq\widehat{\mathbb C}\setminus K$ of allowed poles. Uniform approximation on $K$ by rational functions with poles in $S$ means that for every $\varepsilon>0$ one can choose a rational $R$ with no pole outside $S$ such that $|R(z)-f(z)|<\varepsilon$ for every $z\in K$. A pole of $R$ at infinity is a pole of $w\mapsto R(1/w)$ at zero.
 
 ## Depends on
 
