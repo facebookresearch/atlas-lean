@@ -2,6 +2,12 @@
 
 Let $x$ be a point of a convex space over a strictly ordered semiring $R$. A set $S$ is star-convex at $x$ if for every $y\in S$ it contains all combinations of $x$ and $y$ with nonnegative weights summing to one. Membership of $x$ in $S$ is not a separate hypothesis.
 
+## Idea
+
+One endpoint stays fixed at the centre. Only the other endpoint ranges over the set when checking which segments it must contain.
+
+Source: Mathlib, [`Convexity.IsStarConvexSet`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Star.lean#L49 "Convexity.IsStarConvexSet").
+
 ## Statements
 
 - [Star-convexity at a specified point](star-convexity-at-a-point.md)
