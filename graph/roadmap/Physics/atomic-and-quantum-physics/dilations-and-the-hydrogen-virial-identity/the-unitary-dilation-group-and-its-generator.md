@@ -19,7 +19,7 @@ This formula specifies its action on Schwartz functions, not its maximal domain.
 
 ## Expansion
 
-Attach the norm-limit argument giving strong continuity on the whole Hilbert space and the generator derivative on Schwartz functions in (10.8)–(10.9), p. 259.
+Supply the norm-limit argument for strong continuity on $L^2$ and for the generator derivative on Schwartz functions. Teschl states the group property and its generator after (10.8) and in (10.9), p. 259, without giving that argument there.
 
 ## Sources
 

@@ -20,4 +20,4 @@ where $V_\psi$ is computed with the attractive Coulomb multiplier. This is negat
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=272), AMS Graduate Studies in Mathematics 157, §10.2, p. 260, proof of Corollary 10.5, first displayed energy expectation and disjoint-support choice, with dilation convention (10.8)–(10.10), p. 259.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=272), §10.2, proof of Corollary 10.5, p. 260: the energy with weights $e^{-2s}$ and $e^{-s}$ and the choice of disjoint supports. With the convention (10.8)–(10.10) on p. 259, these expanding trial states are $U(s)\psi$ in $\mathbb R^3$, correcting the sign in the preceding choice of trial vector and using the dimension of (10.5).
