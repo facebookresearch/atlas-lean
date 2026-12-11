@@ -25,5 +25,6 @@ Still to attach: the adjoint module and the highest-weight classification of fin
 
 ## Sources
 
+- D. Baraglia, [*Cyclic Higgs bundles and the affine Toda equations*](https://arxiv.org/abs/1011.6421v3), §2.1, (3)–(4), p. 4 (principal decomposition into irreducibles indexed by the Lie exponents).
 - D. I. Panyushev, [*On the Dynkin index of a principal sl₂-subalgebra*](https://arxiv.org/pdf/0903.0398v1), arXiv:0903.0398v1, §4(B), p. 6 (decomposition, attributed there to Kostant, Corollary 8.7), and §1, Example 1.2(1), p. 2 (the simple module indexed by $d$ has dimension $d+1$).
 - A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.8, Theorem 4.59, p. 64 (highest-weight convention).
