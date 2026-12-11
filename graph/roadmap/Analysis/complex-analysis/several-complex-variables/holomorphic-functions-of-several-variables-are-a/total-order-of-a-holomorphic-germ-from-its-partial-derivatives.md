@@ -12,7 +12,8 @@ For $k\in\mathbb N_0$, the equality $\operatorname{ord}_p f=k$ holds exactly whe
 
 ## Proof depends on
 
-- [Eventually has Sum taylor Coeff](../rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): the degree-$j$ polynomial has exactly the coefficients $\partial^\alpha f(p)/\alpha!$ with $|\alpha|=j$. Since $\alpha!$ is nonzero, this polynomial vanishes identically exactly when all those derivatives vanish.
+- [Holomorphic maps of several complex variables are analytic](analytic-on-nhd-of-differentiable-on.md): the translated function $g(h)=f(p+h)$ is holomorphic near $0$, hence analytic there, as required by the Taylor expansion below.
+- [Eventually has Sum taylor Coeff](../rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): near zero, $g$ is the sum of its homogeneous Taylor parts. Lebl’s coefficient formula (Proposition 1.2.2, p. 22) identifies the coefficient of $h^\alpha$ with $\partial^\alpha f(p)/\alpha!$, where $\alpha!=\prod_i\alpha_i!$. Distinct monomials have independent coefficients and $\alpha!\ne0$, so $P_j=0$ exactly when all derivatives of total order $j$ vanish.
 - [Taylor Map injective](../rings-of-convergent-power-series/taylor-map-injective.md): if every homogeneous part is zero then the germ is zero, not just its value at the center.
 
 ## Related topics
