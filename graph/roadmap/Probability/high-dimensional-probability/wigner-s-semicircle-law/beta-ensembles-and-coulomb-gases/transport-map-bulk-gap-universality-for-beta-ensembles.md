@@ -1,0 +1,53 @@
+# Bulk gap universality for beta-ensembles via approximate transport maps
+
+For every $\beta > 0$ and two potentials $V$ and $V + W$ with $V', W \in C^{30}$ whose equilibrium measures have connected, non-critical supports, the joint law of $m$ consecutive rescaled gaps of the $\beta$-ensemble with potential $V + W$ is that of the $\beta$-ensemble with potential $V$, after a local change of scale given by an explicit transport map, up to an error $O(N^{-1/2}(\log N)^2)$.
+
+The source's normalization of the β-ensemble differs from that of the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md). Given $\beta > 0$ and a potential $V : \mathbb{R} \to \mathbb{R}$ with $V(x)/(\beta \log|x|) \to +\infty$ as $|x| \to \infty$, its β-matrix model is the probability measure
+
+$$
+\mathbb{P}^N_V(d\lambda_1, \dots, d\lambda_N) = \frac{1}{Z^N_V} \prod_{1 \le i < j \le N} |\lambda_i - \lambda_j|^\beta\, e^{-N \sum_{i=1}^N V(\lambda_i)}\, d\lambda_1 \cdots d\lambda_N
+$$
+
+on $\mathbb{R}^N$, and $\tilde{\mathbb{P}}^N_V$ is the law of its points listed in increasing order. Its equilibrium measure $\mu_V$ is the unique minimizer among probability measures of $I_V(\mu) = \frac12 \iint \bigl(V(x) + V(y) - \beta \log|x - y|\bigr)\, d\mu(x)\, d\mu(y)$, a rescaling of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md).
+
+This node covers Theorem 1.5(1) of the source. Let $V, W : \mathbb{R} \to \mathbb{R}$ with $V', W \in C^{30}$, with $V$ and $V + W$ both going to infinity faster than $\beta \log|x|$, and put $V_t := V + tW$. Assume, for $t = 0$ and $t = 1$:
+
+- (Hypothesis 1.1) $\mu_{V_t}$ has a connected support $[a_t, b_t]$ and is non-critical: there is $\bar c > 0$ with $\frac{d\mu_{V_t}}{dx} = S_t(x)\sqrt{(x - a_t)(b_t - x)}$ and $S_t \ge \bar c$ almost everywhere on $[a_t, b_t]$;
+- (Hypothesis 1.3) the function $U_{V_t}(x) := V_t(x) - \beta \int \log|x - y|\, d\mu_{V_t}(y)$ achieves its minimal value on $[a_t, b_t]^c$ at the boundary points $a_t, b_t$.
+
+Let $T_0 : \mathbb{R} \to \mathbb{R}$ be the smooth transport map of $\mu_V$ onto $\mu_{V+W}$ constructed in the source: $T_0 = X_{0,1}$, the time-one map of the flow (4.1) of the vector field $y_{0,t}$ that enters the ansatz (3.3). Then there is a constant $\hat C > 0$, independent of $N$, such that for every $M \in (0, \infty)$, every $m \in \mathbb{N}$, every Lipschitz function $f : \mathbb{R}^m \to \mathbb{R}$ supported in $[-M, M]^m$, and every index $i$ with $i + m \le N$,
+
+$$
+\begin{aligned}
+&\Bigl| \int f\bigl(N(\lambda_{i+1} - \lambda_i), \dots, N(\lambda_{i+m} - \lambda_i)\bigr)\, d\tilde{\mathbb{P}}^N_{V+W} - \int f\bigl(T_0'(\lambda_i) N(\lambda_{i+1} - \lambda_i), \dots, T_0'(\lambda_i) N(\lambda_{i+m} - \lambda_i)\bigr)\, d\tilde{\mathbb{P}}^N_V \Bigr| \\
+&\qquad \le \hat C \frac{(\log N)^3}{N} \|f\|_\infty + \hat C \Bigl(\sqrt{m}\, \frac{(\log N)^2}{N^{1/2}} + M^{1/2} \frac{\log N}{N} + \frac{M^2}{N}\Bigr) \|\nabla f\|_\infty.
+\end{aligned}
+$$
+
+## Remarks
+
+The source's claims beyond the statement above. Bekerman, Figalli and Guionnet (2015), p. 3, after Hypothesis 1.3: "All these assumptions are verified for instance if $V_t$ is uniformly convex for $t = 0, 1$."
+
+## Depends on
+
+- [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
+- [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
+- [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
+
+## Proof depends on
+
+- [Schwinger–Dyson (loop) equations for one-dimensional beta-ensembles](loop-equations-for-one-dimensional-beta-ensembles.md)
+
+## Expansion
+
+A good expansion links pages for:
+
+1. **The map $T_0$** (§3, ansatz (3.3) and the equations of §3.1 for $y_{0,t}$; §4, flow (4.1)): a definition page for the vector fields $y_{0,t}$ and the map $T_0 = X_{0,1}$, with the fact that $T_0$ transports $\mu_V$ onto $\mu_{V+W}$.
+2. **The approximate transport map** (Theorem 1.4, pp. 3–4): a map $T^N : \mathbb{R}^N \to \mathbb{R}^N$ with $|\int \chi \circ T^N\, d\mathbb{P}^N_V - \int \chi\, d\mathbb{P}^N_{V+W}| \le C (\log N)^3 N^{-1} \|\chi\|_\infty$, of the form $T^{N,i} = T_0(\lambda_i) + N^{-1} T_1^{N,i}$ with the bounds (1.5)–(1.6). Its proof solves the approximate Monge–Ampère equation of §2 through the ansatz of §3, using the first and second loop equations (§3, pp. 16–17), and expands the flow of the vector field (Lemma 4.1).
+3. **From transport to gaps** (§5, proof of Theorem 1.5, pp. 25–28).
+
+Theorem 1.5(2), the analogous comparison at the edge, is a separate result.
+
+## Sources
+
+- F. Bekerman, A. Figalli and A. Guionnet, *Transport maps for $\beta$-matrix models and universality*, Comm. Math. Phys. 338 (2015), no. 2, 589–619, [DOI](https://doi.org/10.1007/s00220-015-2384-y); read in [arXiv:1311.2315v4](https://arxiv.org/abs/1311.2315v4): equation (1.1), p. 1; equation (1.2), Hypotheses 1.1 and 1.3, and the sentence after Hypothesis 1.3, p. 3; Theorem 1.4, pp. 3–4; Theorem 1.5, p. 4; §§2–5, pp. 5–28.
