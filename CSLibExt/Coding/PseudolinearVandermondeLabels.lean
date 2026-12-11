@@ -15,9 +15,12 @@ public import Mathlib.LinearAlgebra.Vandermonde
 /-!
 # Short check columns for pseudolinear message labels
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise asks for existence of
+a pseudolinear family with O(kL) check rows. Here basis-packed extension-field powers give
+explicit short labels and a kernel distance lower bound; the later list-decoding guarantees are
+not proved.
 -/
 
 public section
@@ -30,9 +33,11 @@ open Module Matrix LinearCode Finset
 For extension degree $k$ and $t=L-1$ positive powers ($L\ge1$), one row stores a scalar
 constant and each positive power gets a block of $k$ rows. Index `none` is the constant row.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (row indexing). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise specifies an O(kL)
+redundancy target. Here the row layout is one scalar row and k scalar coordinates for each of
+L−1 positive powers. -/
 abbrev Rows (k t : ℕ) := Option (Fin t × Fin k)
 
 /-- **Nonzero base-field messages.**
@@ -51,10 +56,12 @@ Given an $F$-basis $b$ indexed by $k$ coordinates of an extension $E$, encode $a
 one scalar one followed by the basis coefficients of $a^1,\ldots,a^t$. This raw vector is
 defined even at zero; it is not the separately tagged zero-message label.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (extension-field column
-construction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise asks for short check
+columns and points to a BCH construction. Here the particular column uses a leading one
+followed by base coordinates of the positive extension-field powers; its raw value at zero is
+not the tagged zero column. -/
 @[expose] noncomputable def packed (b : Basis (Fin k) F E) (t : ℕ) (a : E) : Rows k t → F
   | none => 1
   | some (j, h) => b.equivFun (a ^ (j.val + 1)) h
@@ -85,9 +92,11 @@ labels, indexed by any finite type. Their packed columns are linearly independen
 base field. This includes the empty family; no relation among powers over the extension is
 assumed. The distinguished zero-message rule is handled separately below.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (Vandermonde independence). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise asks for a
+finite-field family with short checks. Here Vandermonde independence is proved for up to t+1
+distinct labels over any extension with the supplied finite basis. -/
 theorem packed_independent {ι : Type*} [Fintype ι] (b : Basis (Fin k) F E) {t : ℕ}
     (a : ι → E) (ha : Function.Injective a) (hm : Fintype.card ι ≤ t + 1) :
     LinearIndependent F (fun i ↦ packed b t (a i)) := by
@@ -100,10 +109,11 @@ Using a basis of $E/F$ of size $k$, interpret the nonzero length-$k$ base word a
 as an element of $E$. The column contains its packed powers through exponent $t$ and one
 scalar head. The scalar row count need not equal the rank of the check matrix.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (check matrix before extending by
-zero). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise uses a parity-check
+matrix on nonzero message indices. Here its entries come from packed powers of the
+corresponding extension elements; the raw row count is only an upper bound on rank. -/
 @[expose] noncomputable def check (b : Basis (Fin k) F E) (t : ℕ) :
     Matrix (Rows k t) (Position F k) F :=
   fun h a ↦ packed b t (b.equivFun.symm a.val) h
@@ -123,9 +133,11 @@ version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (extended column sys
 For every basis of a degree-$k$ extension and $L=t+1$, the extra zero-message label is
 identically zero, whereas the scalar head of every ordinary column is one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (zero boundary). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The book appends a zero column to
+its checks. Here the extra label is shown to be zero whereas ordinary columns have a nonzero
+scalar head by the particular packing construction. -/
 theorem label_boundary (b : Basis (Fin k) F E) (t : ℕ) :
     label b t 0 = 0 ∧ ∀ m : Position F k, label b t m.val none = 1 :=
   ⟨by simp [label], fun m ↦ by simp [label, m.property, check, col, packed]⟩
@@ -135,10 +147,11 @@ Fix a degree-$k$ extension basis and $L=t+1$. For any finite index type of size 
 $L$, an injective selection of nonzero base words gives base-linearly independent labels.
 The appended zero word cannot be included in a linearly independent collection.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (independence of the extended
-labels on nonzero inputs). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. Part (2) asks for the short family.
+Here up to L distinct nonzero inputs have independent extended labels by the packed-powers
+construction; the appended zero label is excluded from that assertion. -/
 theorem labels_independent {ι : Type*} [Fintype ι] (b : Basis (Fin k) F E) {t : ℕ}
     (m : ι → Position F k) (hm : Function.Injective m) (hc : Fintype.card ι ≤ t + 1) :
     LinearIndependent F (fun i ↦ label b t (m i).val) := by
@@ -164,10 +177,11 @@ For finite $F$, a fixed basis of $E/F$ of size $k$ and $L=t+1$, every nonzero wo
 packed check kernel has Hamming weight at least $L+1$. Minimum distance is in the extended
 naturals, so this bound remains true for a zero kernel and even for $L$ above the length.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (distance at least the required
-threshold). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise describes a
+distance-L+1 check-code parameter. Here the kernel is proved to have minimum distance at least
+L+1, including infinite distance when it is zero; exact attainment is not claimed. -/
 theorem minDist_code [Fintype F] [DecidableEq F] (b : Basis (Fin k) F E) (t : ℕ) :
     (t + 2 : ℕ) ≤ (code b t).minDist := by
   classical
@@ -196,9 +210,11 @@ For finite $F$ of size $q$, degree $k\ge1$ and $L=t+1$, the check has $q^k-1$ co
 $1+kt\le kL$ rows. The kernel's codimension is no larger than the row count; equality is
 not required. Natural subtraction in the length and codimension clips at zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (explicit redundancy bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise asks for redundancy
+O(kL). Here q^k−1 nonzero positions and 1+k(L−1)≤kL scalar rows are counted explicitly;
+codimension is bounded by, not identified with, that raw row count. -/
 theorem parameters [Fintype F] [DecidableEq F] (b : Basis (Fin k) F E) (t : ℕ) (hk : 0 < k) :
     Fintype.card (Position F k) = (Fintype.card F) ^ k - 1 ∧ Fintype.card (Rows k t) = 1 + k * t ∧
       Fintype.card (Position F k) - finrank F (code b t) ≤ 1 + k * t ∧ 1 + k * t ≤ k * (t + 1) := by
@@ -216,9 +232,11 @@ with $r$ rows of rank exactly $r$, where $r\le1+kt$. Coordinates are taken in a 
 the attained syndrome space. Thus $r$ can denote the actual codimension, even if the raw
 packed matrix has redundant checks.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (rank-sized check presentation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The book asks for a short
+parity-check presentation. Here coordinates on the actual syndrome image give a full-row-rank
+matrix with the same kernel and no more than the original number of rows. -/
 theorem full_rank_check [Fintype F] [DecidableEq F] (b : Basis (Fin k) F E) (t : ℕ) :
     ∃ r ≤ 1 + k * t, ∃ H : Matrix (Fin r) (Position F k) F,
       H.rank = r ∧ ofParityCheck H = code b t := by
@@ -245,9 +263,11 @@ Given a degree-$k$ extension basis, $t+1$ as list parameter, and any matrix $A$ 
 and $1+kt$ columns, map a length-$k$ base-field message to the product of $A$ and its label.
 The zero message always has output zero; injectivity for arbitrary $A$ is not asserted.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (family indexing). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise defines a pseudolinear
+encoder by multiplying the extended check label by A. Here that definition is instantiated with
+packed labels and 1+k(L−1) raw columns of A; not every choice gives an injection. -/
 @[expose] noncomputable def familyMap (b : Basis (Fin k) F E) {t n : ℕ}
     (A : Matrix (Fin n) (Rows k t) F) (m : Fin k → F) := A *ᵥ label b t m
 
@@ -257,9 +277,12 @@ indexed collection of at most $t+1$ nonzero messages. Some matrix realizes all t
 and sends the zero message to zero. This deterministic interpolation statement does not
 specify a probability measure or a list-decoding guarantee.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (the resulting family of maps). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise asks for existence of
+a short family. Here arbitrary outputs at at most L distinct nonzero inputs can be prescribed
+simultaneously by a matrix; this interpolation statement does not establish the random or
+list-decoding conclusions. -/
 theorem interpolate {ι : Type*} [Fintype ι] (b : Basis (Fin k) F E) {t n : ℕ}
     (m : ι → Position F k) (hm : Function.Injective m) (hc : Fintype.card ι ≤ t + 1)
     (y : ι → Fin n → F) : ∃ A : Matrix (Fin n) (Rows k t) F,
@@ -284,10 +307,12 @@ matrix on all $q^k-1$ nonzero messages. Its $1+k(L-1)$ scalar rows are at most $
 kernel has minimum distance at least $L+1$ and codimension at most the row count. Subtraction
 in these natural-number sizes clips at zero. No extension field need be supplied by the user.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154 (existence through a degree-$k$
-extension). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(2), p. 154. The exercise asks for a family with
+O(kL) redundancy over a finite field. Here for every finite base field the constructed check
+uses 1+k(L−1) rows, bounds the actual codimension above and the kernel distance below by L+1,
+without requiring an extension as additional input. -/
 theorem exists_check (F : Type*) [Field F] [Fintype F] [DecidableEq F] {k L : ℕ}
     (hk : 0 < k) (hL : 0 < L) : ∃ H : Matrix (Rows k (L - 1)) (Position F k) F,
       Fintype.card (Position F k) = (Fintype.card F) ^ k - 1 ∧
