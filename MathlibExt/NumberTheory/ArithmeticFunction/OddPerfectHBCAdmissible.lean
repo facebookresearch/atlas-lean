@@ -171,6 +171,26 @@ private lemma prod_filter_eq_prod_range {k : ℕ} (g : Fin k → ℝ) (G : ℕ �
       lt_of_lt_of_le (Finset.mem_filter.mp ha).2 hl
     rw [hG _ hak, Fin.eta a hak]
 
+/-- For `a b : ℕ → ℝ` positive on `range n`, the sum of `log (a i) - log (b i)` over `range n`
+is nonnegative iff `∏ b ≤ ∏ a` over `range n`, and it vanishes iff the two products are equal. -/
+private lemma sum_log_sub_nonneg_iff (n : ℕ) (a b : ℕ → ℝ)
+    (ha : ∀ i < n, 0 < a i) (hb : ∀ i < n, 0 < b i) :
+    (0 ≤ ∑ i ∈ Finset.range n, (Real.log (a i) - Real.log (b i))
+        ↔ ∏ i ∈ Finset.range n, b i ≤ ∏ i ∈ Finset.range n, a i) ∧
+      (∑ i ∈ Finset.range n, (Real.log (a i) - Real.log (b i)) = 0
+        ↔ ∏ i ∈ Finset.range n, a i = ∏ i ∈ Finset.range n, b i) := by
+  have hA : (0:ℝ) < ∏ i ∈ Finset.range n, a i :=
+    Finset.prod_pos (fun i hi => ha i (Finset.mem_range.mp hi))
+  have hB : (0:ℝ) < ∏ i ∈ Finset.range n, b i :=
+    Finset.prod_pos (fun i hi => hb i (Finset.mem_range.mp hi))
+  have hsum : ∑ i ∈ Finset.range n, (Real.log (a i) - Real.log (b i))
+      = Real.log (∏ i ∈ Finset.range n, a i) - Real.log (∏ i ∈ Finset.range n, b i) := by
+    rw [Finset.sum_sub_distrib,
+      Real.log_prod (fun i hi => ne_of_gt (ha i (Finset.mem_range.mp hi))),
+      Real.log_prod (fun i hi => ne_of_gt (hb i (Finset.mem_range.mp hi)))]
+  rw [hsum, sub_nonneg, sub_eq_zero, Real.log_le_log_iff hB hA]
+  exact ⟨Iff.rfl, Real.log_injOn_pos.eq_iff hA hB⟩
+
 -- Range version of the main inequality. Only the monotonicity of `yy` is used
 -- (for the weights); `zz`'s is kept for a symmetric interface.
 private theorem prod_range_h_le (k : ℕ) (zz yy : ℕ → ℝ)
@@ -199,26 +219,8 @@ private theorem prod_range_h_le (k : ℕ) (zz yy : ℕ → ℝ)
   set c : ℕ → ℝ := fun i => if i < k then (yy i - 1)⁻¹ else 0 with hc
   have hD : ∀ l ≤ k, 0 ≤ ∑ i ∈ Finset.range l, d i := by
     intro l hl
-    have hZ : (0:ℝ) < ∏ i ∈ Finset.range l, zz i := by
-      apply Finset.prod_pos
-      intro i hi
-      exact hzz_pos i (lt_of_lt_of_le (Finset.mem_range.mp hi) hl)
-    have hY : (0:ℝ) < ∏ i ∈ Finset.range l, yy i := by
-      apply Finset.prod_pos
-      intro i hi
-      exact hyy_pos i (lt_of_lt_of_le (Finset.mem_range.mp hi) hl)
-    have hneZ : ∀ i ∈ Finset.range l, zz i ≠ 0 :=
-      fun i hi => ne_of_gt (hzz_pos i (lt_of_lt_of_le (Finset.mem_range.mp hi) hl))
-    have hneY : ∀ i ∈ Finset.range l, yy i ≠ 0 :=
-      fun i hi => ne_of_gt (hyy_pos i (lt_of_lt_of_le (Finset.mem_range.mp hi) hl))
-    have hsum : ∑ i ∈ Finset.range l, d i
-        = Real.log (∏ i ∈ Finset.range l, yy i) - Real.log (∏ i ∈ Finset.range l, zz i) := by
-      simp only [hd, Finset.sum_sub_distrib]
-      rw [← Real.log_prod hneY, ← Real.log_prod hneZ]
-    rw [hsum, ← Real.log_div (ne_of_gt hY) (ne_of_gt hZ)]
-    apply Real.log_nonneg
-    rw [one_le_div hZ]
-    exact hprefix l hl
+    exact (sum_log_sub_nonneg_iff l yy zz (fun i hi => hyy_pos i (lt_of_lt_of_le hi hl))
+      (fun i hi => hzz_pos i (lt_of_lt_of_le hi hl))).1.mpr (hprefix l hl)
   have hc_anti : ∀ i j, i ≤ j → j ≤ k → c j ≤ c i := by
     intro i j hij hjk
     by_cases hj : j < k
@@ -272,35 +274,15 @@ private theorem prod_range_h_le (k : ℕ) (zz yy : ℕ → ℝ)
           ((Real.log (1 - 1 / yy i) - Real.log (1 - 1 / zz i)) - c i * d i) := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun i _ => by ring)
-  have hlogsum : ∑ i ∈ Finset.range k, (Real.log (1 - 1 / yy i) - Real.log (1 - 1 / zz i))
-      = Real.log (∏ i ∈ Finset.range k, (1 - 1 / yy i))
-        - Real.log (∏ i ∈ Finset.range k, (1 - 1 / zz i)) := by
-    have hneY : ∀ i ∈ Finset.range k, (1:ℝ) - 1 / yy i ≠ 0 :=
-      fun i hi => ne_of_gt (hyy_hpos i (Finset.mem_range.mp hi))
-    have hneZ : ∀ i ∈ Finset.range k, (1:ℝ) - 1 / zz i ≠ 0 :=
-      fun i hi => ne_of_gt (hzz_hpos i (Finset.mem_range.mp hi))
-    simp only [Finset.sum_sub_distrib]
-    rw [← Real.log_prod hneY, ← Real.log_prod hneZ]
-  have hPZ : (0:ℝ) < ∏ i ∈ Finset.range k, (1 - 1 / zz i) := by
-    apply Finset.prod_pos
-    intro i hi
-    exact hzz_hpos i (Finset.mem_range.mp hi)
-  have hPY : (0:ℝ) < ∏ i ∈ Finset.range k, (1 - 1 / yy i) := by
-    apply Finset.prod_pos
-    intro i hi
-    exact hyy_hpos i (Finset.mem_range.mp hi)
+  have hlogsum := sum_log_sub_nonneg_iff k (fun i => 1 - 1 / yy i) (fun i => 1 - 1 / zz i)
+    hyy_hpos hzz_hpos
   have hT : (0:ℝ) ≤ ∑ i ∈ Finset.range k, (Real.log (1 - 1 / yy i) - Real.log (1 - 1 / zz i)) := by
     rw [hTAG]
     exact add_nonneg hA hG
-  have hle : ∏ i ∈ Finset.range k, (1 - 1 / zz i) ≤ ∏ i ∈ Finset.range k, (1 - 1 / yy i) := by
-    rw [← Real.log_le_log_iff hPZ hPY, ← sub_nonneg, ← hlogsum]
-    exact hT
-  refine ⟨hle, ?_, ?_⟩
+  refine ⟨hlogsum.1.mp hT, ?_, ?_⟩
   · intro heq i hi
-    have hlog : Real.log (∏ i ∈ Finset.range k, (1 - 1 / zz i))
-        = Real.log (∏ i ∈ Finset.range k, (1 - 1 / yy i)) := congrArg _ heq
-    have hT0 : ∑ i ∈ Finset.range k, (Real.log (1 - 1 / yy i) - Real.log (1 - 1 / zz i)) = 0 := by
-      rw [hlogsum, hlog, sub_self]
+    have hT0 : ∑ i ∈ Finset.range k, (Real.log (1 - 1 / yy i) - Real.log (1 - 1 / zz i)) = 0 :=
+      hlogsum.2.mpr heq.symm
     have hAG0 : ∑ i ∈ Finset.range k, c i * d i
         + ∑ i ∈ Finset.range k,
           ((Real.log (1 - 1 / yy i) - Real.log (1 - 1 / zz i)) - c i * d i) = 0 :=
@@ -313,6 +295,31 @@ private theorem prod_range_h_le (k : ℕ) (zz yy : ℕ → ℝ)
     refine Finset.prod_congr rfl (fun i hi => ?_)
     have hi' := Finset.mem_range.mp hi
     rw [h i hi']
+
+/-- A monotone `g : Fin k → ℝ` with all values above `1` extends to `G : ℕ → ℝ` agreeing with
+`g` on indices `i < k`, monotone on `i ≤ j < k`, above `1` on `i < k`, and such that
+`∏ i, f (g i) = ∏ i ∈ range k, f (G i)` for every `f : ℝ → ℝ`. -/
+private lemma exists_range_extension {k : ℕ} (g : Fin k → ℝ) (hg : Monotone g)
+    (hg1 : ∀ i, 1 < g i) :
+    ∃ G : ℕ → ℝ, (∀ i (h : i < k), G i = g ⟨i, h⟩) ∧
+      (∀ i j, i ≤ j → j < k → G i ≤ G j) ∧ (∀ i < k, 1 < G i) ∧
+      ∀ f : ℝ → ℝ, ∏ i, f (g i) = ∏ i ∈ Finset.range k, f (G i) := by
+  set G : ℕ → ℝ := fun i => if h : i < k then g ⟨i, h⟩ else 1 with hGdef
+  have hG : ∀ i (h : i < k), G i = g ⟨i, h⟩ := by
+    intro i h
+    simp only [hGdef]
+    rw [dite_eq_left h]
+  refine ⟨G, hG, ?_, ?_, ?_⟩
+  · intro i j hij hjk
+    have hi : i < k := lt_of_le_of_lt hij hjk
+    rw [hG i hi, hG j hjk]
+    exact hg (Fin.mk_le_mk.mpr hij)
+  · intro i hi
+    rw [hG i hi]
+    exact hg1 _
+  · intro f
+    rw [← Fin.prod_univ_eq_prod_range (fun i => f (G i)) k]
+    exact Finset.prod_congr rfl (fun i _ => (congrArg f (hG (i : ℕ) i.isLt)).symm)
 
 end prod_one_sub_inv_le_of_prefix_prod_le
 
@@ -331,55 +338,17 @@ public theorem prod_one_sub_inv_le_of_prefix_prod_le (k : ℕ) (z y : Fin k → 
       ∏ i ∈ Finset.univ.filter (fun i : Fin k => (i : ℕ) < l), y i) :
     ∏ i, (1 - 1 / z i) ≤ ∏ i, (1 - 1 / y i) ∧
       (∏ i, (1 - 1 / z i) = ∏ i, (1 - 1 / y i) ↔ z = y) := by
-  set Z : ℕ → ℝ := fun i => if h : i < k then z ⟨i, h⟩ else 1 with hZdef
-  set Y : ℕ → ℝ := fun i => if h : i < k then y ⟨i, h⟩ else 1 with hYdef
-  have hZ : ∀ i (h : i < k), Z i = z ⟨i, h⟩ := by
-    intro i h
-    simp only [hZdef]
-    rw [dite_eq_left h]
-  have hY : ∀ i (h : i < k), Y i = y ⟨i, h⟩ := by
-    intro i h
-    simp only [hYdef]
-    rw [dite_eq_left h]
-  have hmonoZ : ∀ i j, i ≤ j → j < k → Z i ≤ Z j := by
-    intro i j hij hjk
-    have hi : i < k := lt_of_le_of_lt hij hjk
-    rw [hZ i hi, hZ j hjk]
-    exact hz (Fin.mk_le_mk.mpr hij)
-  have hmonoY : ∀ i j, i ≤ j → j < k → Y i ≤ Y j := by
-    intro i j hij hjk
-    have hi : i < k := lt_of_le_of_lt hij hjk
-    rw [hY i hi, hY j hjk]
-    exact hy (Fin.mk_le_mk.mpr hij)
-  have h1Z : ∀ i < k, 1 < Z i := by
-    intro i hi
-    rw [hZ i hi]
-    exact hz1 _
-  have h1Y : ∀ i < k, 1 < Y i := by
-    intro i hi
-    rw [hY i hi]
-    exact hy1 _
+  obtain ⟨Z, hZ, hmonoZ, h1Z, hmainZ⟩ := exists_range_extension z hz hz1
+  obtain ⟨Y, hY, hmonoY, h1Y, hmainY⟩ := exists_range_extension y hy hy1
   have hpre : ∀ l ≤ k, ∏ i ∈ Finset.range l, Z i ≤ ∏ i ∈ Finset.range l, Y i := by
     intro l hl
     rw [← prod_filter_eq_prod_range z Z hZ l hl, ← prod_filter_eq_prod_range y Y hY l hl]
     exact hprefix l hl
-  have hmainZ : ∏ i, (1 - 1 / z i) = ∏ i ∈ Finset.range k, (1 - 1 / Z i) := by
-    have hfil : Finset.univ.filter (fun i : Fin k => (i : ℕ) < k) = Finset.univ :=
-      Finset.filter_true_of_mem (fun i _ => Fin.isLt i)
-    rw [← hfil]
-    exact prod_filter_eq_prod_range (fun i => 1 - 1 / z i) (fun i => 1 - 1 / Z i)
-      (fun i h => by show 1 - 1 / Z i = 1 - 1 / z ⟨i, h⟩; rw [hZ i h]) k le_rfl
-  have hmainY : ∏ i, (1 - 1 / y i) = ∏ i ∈ Finset.range k, (1 - 1 / Y i) := by
-    have hfil : Finset.univ.filter (fun i : Fin k => (i : ℕ) < k) = Finset.univ :=
-      Finset.filter_true_of_mem (fun i _ => Fin.isLt i)
-    rw [← hfil]
-    exact prod_filter_eq_prod_range (fun i => 1 - 1 / y i) (fun i => 1 - 1 / Y i)
-      (fun i h => by show 1 - 1 / Y i = 1 - 1 / y ⟨i, h⟩; rw [hY i h]) k le_rfl
   obtain ⟨hle, heq⟩ := prod_range_h_le k Z Y hmonoZ hmonoY h1Z h1Y hpre
   refine ⟨?_, ?_⟩
-  · rw [hmainZ, hmainY]
+  · rw [hmainZ (fun x => 1 - 1 / x), hmainY (fun x => 1 - 1 / x)]
     exact hle
-  · rw [hmainZ, hmainY, heq]
+  · rw [hmainZ (fun x => 1 - 1 / x), hmainY (fun x => 1 - 1 / x), heq]
     constructor
     · intro h
       funext j

@@ -21,7 +21,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GraphTheory.GoldbergConjectureWanted
 
-/-! Source record `OPG-2242`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-2242`), CC BY 4.0. -/
 
 /-!
 # Goldberg–Seymour conjecture — proved statement (Chen–Jing–Zang)

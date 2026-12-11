@@ -640,24 +640,10 @@ theorem iIndepFun_iterLadder {β : Type*} [MeasurableSpace β] {φ : (ℕ → �
     iIndepFun (iterLadder φ) (Measure.infinitePi fun _ : ℕ => ν) ∧
       ∀ i, (Measure.infinitePi fun _ : ℕ => ν).map (iterLadder φ i) =
         (Measure.infinitePi fun _ : ℕ => ν).map φ := by
-  classical
   set μ := Measure.infinitePi fun _ : ℕ => ν
-  have hlaw : ∀ i (B : Set β), MeasurableSet B → μ (iterLadder φ i ⁻¹' B) = μ (φ ⁻¹' B) := by
-    intro i B hB
-    have h := infinitePi_iterLadder_inter hφ hpast hHas (i + 1)
-      (fun j => if j = i then B else Set.univ) fun j => by split_ifs <;> simp [hB]
-    have hl : ⋂ j ∈ range (i + 1), iterLadder φ j ⁻¹'
-        (if j = i then B else Set.univ) = iterLadder φ i ⁻¹' B := by
-      ext x; simp only [Set.mem_iInter, mem_range, Set.mem_preimage]
-      constructor
-      · intro hx; simpa using hx i (by omega)
-      · intro hx j _; split_ifs with hj
-        · exact hj ▸ hx
-        · trivial
-    rw [hl, prod_eq_single i (fun j _ hj => by simp [hj]) (fun h => by simp at h)] at h
-    simpa using h
-  refine ⟨?_, fun i => ?_⟩
-  · rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+  -- joint law over an arbitrary finite set `S` of excursion indices, from the `range k` case
+  have hinter : ∀ (S : Finset ℕ) (sets : ℕ → Set β), (∀ j ∈ S, MeasurableSet (sets j)) →
+      μ (⋂ j ∈ S, iterLadder φ j ⁻¹' sets j) = ∏ j ∈ S, μ (φ ⁻¹' sets j) := by
     intro S sets hsets
     set k := S.sup id + 1
     have hSk : ∀ j ∈ S, j < k := fun j hj => Nat.lt_succ_of_le (le_sup (f := id) hj)
@@ -677,9 +663,14 @@ theorem iIndepFun_iterLadder {β : Type*} [MeasurableSpace β] {φ : (ℕ → �
     rw [hl, ← prod_subset (s₁ := S) (fun j hj => mem_range.2 (hSk j hj))
       (fun j _ hj => by simp [hj])] at h
     rw [h]
-    refine prod_congr rfl fun j hj => ?_
-    simp only [hj, ite_true]
-    exact (hlaw j _ (hsets j hj)).symm
+    exact prod_congr rfl fun j hj => by simp [hj, μ]
+  have hlaw : ∀ i (B : Set β), MeasurableSet B → μ (iterLadder φ i ⁻¹' B) = μ (φ ⁻¹' B) :=
+    fun i B hB => by simpa using hinter {i} (fun _ => B) (by simp [hB])
+  refine ⟨?_, fun i => ?_⟩
+  · rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+    intro S sets hsets
+    rw [hinter S sets hsets]
+    exact prod_congr rfl fun j hj => (hlaw j _ (hsets j hj)).symm
   · ext B hB
     rw [Measure.map_apply (measurable_iterLadder hφ i) hB, Measure.map_apply hφ hB, hlaw i B hB]
 
@@ -693,9 +684,7 @@ almost surely, contradicting `E X < 0`. -/
 theorem mgf_half_lt_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {Z : Ω → ℝ} {θ : ℝ} (hneg : ∫ ω, Z ω ∂P < 0) (hθ : 0 < θ)
     (hmgf : mgf Z P θ = 1) : mgf Z P (θ / 2) < 1 := by
-  have hexp : Integrable (fun ω => Real.exp (θ * Z ω)) P := by
-    by_contra h
-    simp [mgf, integral_undef h] at hmgf
+  have hexp : Integrable (fun ω => Real.exp (θ * Z ω)) P := integrable_of_integral_eq_one hmgf
   have hhalf : Integrable (fun ω => Real.exp (θ / 2 * Z ω)) P :=
     integrable_exp_mul_of_nonneg_of_le hexp (by positivity) (by linarith)
   set g : Ω → ℝ := fun ω => (1 - Real.exp (θ / 2 * Z ω)) ^ 2
@@ -986,10 +975,8 @@ theorem map_path (h : CramerScores P X θ) :
 theorem integrable_exp_half (h : CramerScores P X θ) :
     Integrable (fun y => Real.exp (θ / 2 * y)) (P.map (X 0)) := by
   have := h.isProbabilityMeasure
-  have hexp : Integrable (fun ω => Real.exp (θ * X 0 ω)) P := by
-    by_contra hn
-    have h1 := h.mgf_eq_one
-    simp [mgf, integral_undef hn] at h1
+  have hexp : Integrable (fun ω => Real.exp (θ * X 0 ω)) P :=
+    integrable_of_integral_eq_one h.mgf_eq_one
   have hhalf : Integrable (fun ω => Real.exp (θ / 2 * X 0 ω)) P :=
     integrable_exp_mul_of_nonneg_of_le hexp (by linarith [h.pos]) (by linarith [h.pos])
   rw [integrable_map_measure (by fun_prop) (h.measurable 0).aemeasurable]

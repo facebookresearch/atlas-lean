@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem987Question2Wanted
 
-/-! Source record `UM-00002427-Q002`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-987`),
+CC BY 4.0. -/
 /-- The additive character `e(t) = exp(2πit)`. -/
 noncomputable def eCirc (t : ℝ) : ℂ :=
   Complex.exp ((↑(2 * Real.pi * t) : ℂ) * Complex.I)

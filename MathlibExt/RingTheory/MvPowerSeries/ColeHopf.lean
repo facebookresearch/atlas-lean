@@ -68,8 +68,17 @@ Its interpretation as a quotient requires a nonzero constant coefficient of φ. 
 noncomputable def coleHopf (ν : K) (x : σ) (φ : MvPowerSeries σ K) :
     MvPowerSeries σ K := C (-2 * ν) * (pderiv x φ * φ⁻¹)
 
-/-- The full Cole–Hopf residual identity. The heat residual need not vanish.
-This is the formal counterpart of Gesztesy–Holden, Lemma 3.1. -/
+/-- **Cole–Hopf residual identity.** Let `K` be a field, `ν ∈ K`, `t x : σ` variables, and `φ` a
+multivariate formal power series over `K` with nonzero constant coefficient. Writing `u = coleHopf ν
+x φ = -2ν (∂φ/∂X_x) φ⁻¹`, the Burgers residual of `u` is expressed through the heat residual of `φ`:
+
+`∂u/∂X_t + u ∂u/∂X_x - ν ∂²u/∂X_x² = -2ν ∂/∂X_x (φ⁻¹ (∂φ/∂X_t - ν ∂²φ/∂X_x²))`.
+
+No heat equation for `φ` is assumed. This is a formal power series version of Lemma 3.1, (3.2), of
+Gesztesy and Holden.
+
+Source: F. Gesztesy and H. Holden, [*The Cole–Hopf and Miura transformations
+revisited*](https://arxiv.org/abs/solv-int/9812025), arXiv:solv-int/9812025, Lemma 3.1, (3.2). -/
 theorem coleHopf_residual (ν : K) (t x : σ) (φ : MvPowerSeries σ K)
     (hc : constantCoeff φ ≠ 0) :
     pderiv t (coleHopf ν x φ) + coleHopf ν x φ * pderiv x (coleHopf ν x φ) -

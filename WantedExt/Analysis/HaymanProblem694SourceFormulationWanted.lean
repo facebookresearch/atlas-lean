@@ -24,7 +24,7 @@ namespace MathlibExt.Analysis.HaymanProblem694SourceFormulationWanted
 def IsPlaneDomain (Ω : Set ℂ) : Prop :=
   IsOpen Ω ∧ IsConnected Ω
 
-/-- The source's admissibility conditions on the domain. -/
+/-- The domain is open, connected and simply connected, with at least two boundary points in `ℂ`. -/
 def IsAdmissibleDomain (Ω : Set ℂ) : Prop :=
   IsPlaneDomain Ω ∧
     IsSimplyConnected Ω ∧
@@ -55,8 +55,9 @@ def IsCloseToConvex (Ω : Set ℂ) : Prop :=
     (∀ r ∈ R, ∀ s ∈ R, r ≠ s → Disjoint r s) ∧
     ⋃₀ R = Ωᶜ
 
-/-- The real exponents for which the asserted integral is finite uniformly over an indicated
-class of admissible domains and all conformal maps in the source. -/
+/-- The real exponents `p` for which `|φ'| ^ p` is integrable over `Ω` for every `Ω ⊆ ℂ` in the
+class `domainClass` that is open, connected and simply connected with at least two boundary points
+in `ℂ`, and every conformal map `φ` of `Ω` onto the unit disk. -/
 def UniversalExponents (domainClass : Set ℂ → Prop) : Set ℝ :=
   {p | ∀ (Ω : Set ℂ) (φ : ℂ → ℂ),
     IsAdmissibleDomain Ω →
@@ -64,44 +65,63 @@ def UniversalExponents (domainClass : Set ℂ → Prop) : Set ℝ :=
     IsConformalMapToUnitDisk Ω φ →
     HasFiniteDerivativeIntegral Ω φ p}
 
-/-- Known background for Problem 6.94: the sharp universal exponent range over
-star-like and close-to-convex domains. -/
+/-- Background for Problem 6.94 of W. K. Hayman and E. F. Lingham, *Research Problems in Function
+Theory* (2019): the statement that, over star-like or close-to-convex domains `Ω ⊆ ℂ` that are open,
+connected and simply connected with at least two boundary points in `ℂ`, the universal exponent
+range is exactly `(4/3, 4)`. D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral
+thesis, Royal Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan,
+"The integrability of the derivative in conformal mapping", J. London Math. Soc. (2) 18 (1978),
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261, credits the close-to-convex case to Dahlberg and
+Lewis (integrability for `4/3 < p < 4`) and notes that for the Koebe function the integral diverges
+when `p ≤ 4/3` or `p ≥ 4`. -/
 @[nolint defsWithUnderscore] -- Preserve the source helper name during relocation.
 def context_starLikeCloseToConvexRange : Prop :=
   UniversalExponents (fun Ω ↦ IsStarLike Ω ∨ IsCloseToConvex Ω) = Ioo (4 / 3 : ℝ) 4
 
-/-- Known background for Problem 6.94: a universal interval `(4/3, 3 + τ)` for
-some `τ` with `0 < τ < 1`. -/
+/-- Background for Problem 6.94 of W. K. Hayman and E. F. Lingham, *Research Problems in Function
+Theory* (2019): the statement that, for some `τ` with `0 < τ < 1`, every exponent `p` in
+`(4/3, 3 + τ)` lies in `UniversalExponents (fun _ ↦ True)`, that is, `|φ'| ^ p` is integrable over
+`Ω` for every open, connected and simply connected `Ω ⊆ ℂ` with at least two boundary points in `ℂ`
+and every conformal map `φ` of `Ω` onto the unit disk. D. Bertilsson, *On Brennan's conjecture in
+conformal mapping*, doctoral thesis, Royal Institute of Technology (KTH), Stockholm, 1999, §1.1,
+p. 5, which cites J. E. Brennan, "The integrability of the derivative in conformal mapping", J.
+London Math. Soc. (2) 18 (1978), 261–272, https://doi.org/10.1112/jlms/s2-18.2.261, reports that
+Brennan, using a harmonic-measure argument of Carleson, increased the upper end of the range
+`4/3 < p < 3` to `3 + ε`. -/
 @[nolint defsWithUnderscore] -- Preserve the source helper name during relocation.
 def context_universalThreePlusTauRange : Prop :=
   ∃ τ : ℝ,
     0 < τ ∧ τ < 1 ∧
       Ioo (4 / 3 : ℝ) (3 + τ) ⊆ UniversalExponents (fun _ ↦ True)
 
-/-- Problem 6.94 (Brennan's conjecture): is the sharp universal exponent range
-exactly `(4/3, 4)`? -/
+/-- Problem 6.94 (Brennan's conjecture) of W. K. Hayman and E. F. Lingham, *Research Problems in
+Function Theory*, Fiftieth Anniversary Edition, Springer, 2019, Chapter 6, pp. 133–184,
+https://doi.org/10.1007/978-3-030-25165-9_6: is the set of exponents `p` for which `|φ'| ^ p` is
+integrable over `Ω` for every open, connected and simply connected `Ω ⊆ ℂ` with at least two
+boundary points in `ℂ` and every conformal map `φ` of `Ω` onto the unit disk exactly `(4/3, 4)`? -/
 def statement : Prop :=
   UniversalExponents (fun _ ↦ True) = Ioo (4 / 3 : ℝ) 4
 
 /--
-Claimed to hold (unrefereed): Statement: the set of universally integrable exponents equals Ioo(4/3,4) exactly.
-Brennan (OpenAI Lean) gives (4/3,4) included; the Koebe domain gives divergence for every p<=4/3
-and p>=4 (Lean endpoints plus the classical local computation at z=1 and z=-1), so equality
-is claimed to hold. Replayed Brennan theorem gives (4/3,4) included in the universal exponents; the Koebe
-domain (BrennanSharp endpoints, replayed, plus the classical local computation for p<4/3 and
-p>4) gives failure outside, so the set is exactly Ioo (4/3) 4. Experts confirm Brennan. This
-records only the registered targets as reported, unrefereed. Retained companion definitions are
-not promoted to proved or wanted assertions; no external proof was replayed or imported by this
-migration. Source: OpenAI, "Brennan's conjecture and sharp inverse-square integral means" (Sep
-24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/HaymanProblem694SourceFormulation`.
+The statement that the exponents `p` for which `|φ'| ^ p` is integrable over `Ω` for every `Ω ⊆ ℂ`
+that is open, connected and simply connected with at least two boundary points in `ℂ` and every
+conformal map `φ` of `Ω` onto the unit disk form exactly the interval `(4/3, 4)` (Brennan's
+conjecture; Problem 6.94 in W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*,
+Fiftieth Anniversary Edition, Springer, 2019, Chapter 6, pp. 133–184,
+https://doi.org/10.1007/978-3-030-25165-9_6, cited here for the statement of the problem only, not
+for its updates).
+
+D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal Institute of
+Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, "The integrability of the
+derivative in conformal mapping", J. London Math. Soc. (2) 18 (1978), 261–272,
+https://doi.org/10.1112/jlms/s2-18.2.261, reports that Brennan formulated this conjecture and,
+using a harmonic-measure argument of Carleson, increased the upper end of the range `4/3 < p < 3`
+to `3 + ε`. A proof is claimed in the unrefereed preprint OpenAI, "Brennan's conjecture and sharp
+inverse-square integral means" (2026),
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf,
+and a shorter proof of a stronger statement in the unrefereed preprint I. Binder, O. Ivrii, I.
+Prause and S. Smirnov, "Brennan's Conjecture and the Universal Integral Means Spectrum",
+arXiv:2610.23853 (2026), https://arxiv.org/abs/2610.23853.
 -/
 public theorem_wanted statement_holds : statement
 

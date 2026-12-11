@@ -105,8 +105,8 @@ example : ‖weighted (shiftCLM (lp.single 2 0 1 : H))‖ = 1 / 2 := by
     Real.norm_of_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ)), mul_one]
 
 /--
-**Negative answer to Scottish Book Problem 167.** Ulam's claim in Problem 167 is false: there
-are an infinite-dimensional real Hilbert space $H$ with unit sphere $S$, a number
+**Negation of Scottish Book Problem 167, as a statement.** Ulam's claim in Problem 167 is false:
+there are an infinite-dimensional real Hilbert space $H$ with unit sphere $S$, a number
 $n \in \mathbb{N}$, continuous functions $f_1, \dots, f_n : S \to \mathbb{R}$ and a continuous map
 $T : S \to S$ such that no point $p_0 \in S$ satisfies $f_i(T(p_0)) = f_i(p_0)$ for every $i$.
 

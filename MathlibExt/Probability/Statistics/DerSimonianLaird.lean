@@ -173,6 +173,15 @@ private theorem RandomEffectsModel.variance_weighted_studyEstimates {Ω : Type*}
   · intro j _ hji
     rw [ite_eq_right hji.symm, mul_zero, mul_zero]
 
+/-- Under the random-effects model on a probability measure `μ`, each study estimate
+`m + δ_i + e_i` has mean `m`. -/
+private theorem RandomEffectsModel.integral_studyEstimate {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {δ e : Fin k → Ω → ℝ} {v : Fin k → ℝ} {Δsq : ℝ}
+    (hmodel : RandomEffectsModel μ δ e v Δsq) (m : ℝ) (i : Fin k) :
+    ∫ ω, m + δ i ω + e i ω ∂μ = m := by
+  simp [add_assoc, integral_add, (hmodel.memLp_δ i).integrable one_le_two,
+    (hmodel.memLp_e i).integrable one_le_two, hmodel.mean_δ, hmodel.mean_e]
+
 /-- **Expectation of Cochran's `Q`.** Let `μ` be a
 probability measure, `k ≥ 2`, `v_i > 0` known sampling variances, `Δ² ≥ 0`, and
 `y_i = m + δ_i + e_i` where `δ, e` satisfy the random-effects model assumptions (square
@@ -211,22 +220,18 @@ theorem integral_cochranQ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
   have hweighted (i : Fin k) : MemLp (fun ω => w i * Z i ω) 2 μ := (hZ i).const_mul (w i)
   have hT : MemLp T 2 μ := memLp_finsetSum Finset.univ (fun i _ => hweighted i)
   have hZmean (i : Fin k) : (∫ ω, Z i ω ∂μ) = 0 := by
-    dsimp only [Z]
-    rw [integral_add ((hmodel.memLp_δ i).integrable one_le_two)
-      ((hmodel.memLp_e i).integrable one_le_two), hmodel.mean_δ, hmodel.mean_e, add_zero]
+    simpa only [zero_add] using hmodel.integral_studyEstimate 0 i
   have hTmean : (∫ ω, T ω ∂μ) = 0 := by
     dsimp only [T]
     rw [integral_finsetSum _ fun i _ => (hweighted i).integrable one_le_two]
     simp [integral_const_mul, hZmean]
   have hZsq (i : Fin k) : (∫ ω, Z i ω ^ 2 ∂μ) = v i + Δsq := by
-    have hvar : Var[Z i; μ] = v i + Δsq := by
-      rw [← covariance_self (hZ i).aemeasurable]
-      simpa [Z] using hmodel.covariance_studyEstimates 0 i i
-    simpa only [variance_eq_integral (hZ i).aemeasurable, hZmean, sub_zero] using hvar
+    rw [← variance_of_integral_eq_zero (hZ i).aemeasurable (hZmean i),
+      ← covariance_self (hZ i).aemeasurable]
+    simpa [Z] using hmodel.covariance_studyEstimates 0 i i
   have hTsq : (∫ ω, T ω ^ 2 ∂μ) = ∑ i, w i ^ 2 * (v i + Δsq) := by
-    have hvar : Var[T; μ] = ∑ i, w i ^ 2 * (v i + Δsq) := by
-      simpa only [T, Z, zero_add] using hmodel.variance_weighted_studyEstimates 0 w
-    simpa only [variance_eq_integral hT.aemeasurable, hTmean, sub_zero] using hvar
+    rw [← variance_of_integral_eq_zero hT.aemeasurable hTmean]
+    simpa only [T, Z, zero_add] using hmodel.variance_weighted_studyEstimates 0 w
   have hQ (ω : Ω) : cochranQ v (fun i => m + δ i ω + e i ω) =
       (∑ i, w i * Z i ω ^ 2) - T ω ^ 2 / S := by
     simpa [w, S, T, Z, add_assoc] using
@@ -272,15 +277,6 @@ theorem pooledEstimate_optimal {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
   have hk₀ : 0 < k := by omega
   have hX : ∀ i, MemLp (X i) 2 μ := fun i =>
     ((memLp_const m).add (hmodel.memLp_δ i)).add (hmodel.memLp_e i)
-  have hmean (i : Fin k) : ∫ ω, X i ω ∂μ = m := by
-    have hδ := (hmodel.memLp_δ i).integrable one_le_two
-    have he := (hmodel.memLp_e i).integrable one_le_two
-    calc
-      (∫ ω, X i ω ∂μ) = (∫ ω, m + δ i ω ∂μ) + ∫ ω, e i ω ∂μ :=
-        integral_add ((integrable_const m).add hδ) he
-      _ = m := by
-        rw [integral_add (integrable_const m) hδ]
-        simp [hmodel.mean_δ, hmodel.mean_e]
   have hweighted (a : Fin k → ℝ) (i : Fin k) : MemLp (fun ω => a i * X i ω) 2 μ :=
     (hX i).const_mul (a i)
   have hvar (a : Fin k → ℝ) :
@@ -293,7 +289,7 @@ theorem pooledEstimate_optimal {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
   refine ⟨?_, ?_, ?_⟩
   · rw [integral_finsetSum _ fun i _ => (hweighted (inverseVarianceWeights s) i).integrable
       one_le_two]
-    simp_rw [integral_const_mul, hmean]
+    simp_rw [integral_const_mul, X, hmodel.integral_studyEstimate]
     rw [← Finset.sum_mul, sum_inverseVarianceWeights hs hk₀, one_mul]
   · rw [hvar, sum_sq_mul_inverseVarianceWeights hs hk₀]
   · rw [hvar]

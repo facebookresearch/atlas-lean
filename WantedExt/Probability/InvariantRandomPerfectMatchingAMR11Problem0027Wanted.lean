@@ -27,7 +27,7 @@ namespace MathlibExt.Probability.InvariantRandomPerfectMatchingAMR11Problem0027W
 
 /-!
 Source: M. Abért, Some questions (2010), Question 27, https://www.renyi.hu/~abert/questions.pdf.
-UnsolvedMath record UM-01200027 (`AMR-011-0027`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-01200027 (`AMR-011-0027`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Cayley graph of a group `Γ` for a finite generating set `S` is Mathlib's `SimpleGraph.mulCayley
 S`; it is connected because `S` generates. A random subgraph is a probability measure on edge

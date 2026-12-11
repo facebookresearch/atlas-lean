@@ -34,31 +34,40 @@ theorem staver_sign_sq (k : ℕ) : (-1 : ℚ) ^ k * (-1 : ℚ) ^ k = 1 := by
   rw [← pow_add]
   exact Even.neg_one_pow ⟨k, rfl⟩
 
+/-- **Reflecting a power of minus one.** For natural numbers $k \le n$, we have
+$(-1)^{n-k} = (-1)^n \cdot (-1)^k$ in $\mathbb{Q}$. -/
+private theorem staver_sign_sub {n k : ℕ} (hk : k ≤ n) :
+    (-1 : ℚ) ^ (n - k) = (-1 : ℚ) ^ n * (-1 : ℚ) ^ k := by
+  rw [← staver_sign_mul n k hk, mul_assoc, staver_sign_sq, mul_one]
+
 /-- **Reflecting a power of minus one, odd case.** If $n$ is an odd natural number and
 $k \le n$ is a natural number, then $(-1)^{n-k} = -(-1)^k$ in $\mathbb{Q}$. -/
 theorem staver_sign_odd {n k : ℕ} (hodd : Odd n) (hk : k ≤ n) :
     (-1 : ℚ) ^ (n - k) = -(-1 : ℚ) ^ k := by
-  have hmul := staver_sign_mul n k hk
-  have hsq := staver_sign_sq k
-  have he1 : (-1 : ℚ) ^ n = -1 := hodd.neg_one_pow
-  calc (-1 : ℚ) ^ (n - k) = (-1 : ℚ) ^ (n - k) * 1 := (mul_one _).symm
-    _ = (-1 : ℚ) ^ (n - k) * ((-1 : ℚ) ^ k * (-1 : ℚ) ^ k) := by rw [hsq]
-    _ = ((-1 : ℚ) ^ (n - k) * (-1 : ℚ) ^ k) * (-1 : ℚ) ^ k := by ring
-    _ = (-1 : ℚ) ^ n * (-1 : ℚ) ^ k := by rw [hmul]
-    _ = -(-1 : ℚ) ^ k := by rw [he1, neg_one_mul]
+  rw [staver_sign_sub hk, hodd.neg_one_pow, neg_one_mul]
 
 /-- **Reflecting a power of minus one, even case.** If $n$ is an even natural number and
 $k \le n$ is a natural number, then $(-1)^{n-k} = (-1)^k$ in $\mathbb{Q}$. -/
 theorem staver_sign_even {n k : ℕ} (heven : Even n) (hk : k ≤ n) :
     (-1 : ℚ) ^ (n - k) = (-1 : ℚ) ^ k := by
-  have hmul := staver_sign_mul n k hk
-  have hsq := staver_sign_sq k
-  have he1 : (-1 : ℚ) ^ n = 1 := heven.neg_one_pow
-  calc (-1 : ℚ) ^ (n - k) = (-1 : ℚ) ^ (n - k) * 1 := (mul_one _).symm
-    _ = (-1 : ℚ) ^ (n - k) * ((-1 : ℚ) ^ k * (-1 : ℚ) ^ k) := by rw [hsq]
-    _ = ((-1 : ℚ) ^ (n - k) * (-1 : ℚ) ^ k) * (-1 : ℚ) ^ k := by ring
-    _ = (-1 : ℚ) ^ n * (-1 : ℚ) ^ k := by rw [hmul]
-    _ = (-1 : ℚ) ^ k := by rw [he1, one_mul]
+  rw [staver_sign_sub hk, heven.neg_one_pow, one_mul]
+
+/-- **Reflection of a reciprocal binomial sum.** For every natural number $n$ and every
+$f : \mathbb{N} \to \mathbb{N} \to \mathbb{Q}$,
+$\sum_{k=0}^{n} f(k, n-k) \binom{n}{k}^{-1} = \sum_{k=0}^{n} f(n-k, k) \binom{n}{k}^{-1}$
+in $\mathbb{Q}$. -/
+private theorem staver_sum_reflect (n : ℕ) (f : ℕ → ℕ → ℚ) :
+    (∑ k ∈ Finset.range (n + 1), f k (n - k) * ((Nat.choose n k : ℚ))⁻¹) =
+    ∑ k ∈ Finset.range (n + 1), f (n - k) k * ((Nat.choose n k : ℚ))⁻¹ := by
+  rw [← Finset.sum_range_reflect
+    (fun k => f k (n - k) * ((Nat.choose n k : ℚ))⁻¹) (n + 1)]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkle : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  have e1 : n + 1 - 1 - k = n - k := by omega
+  have e2 : n - (n - k) = k := by omega
+  have e3 : Nat.choose n (n - k) = Nat.choose n k := Nat.choose_symm hkle
+  rw [e1, e2, e3]
 
 /-- **Reflection of the alternating reciprocal binomial sum.** For every natural number $n$,
 $\sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k}^{-1} = \sum_{k=0}^{n} (-1)^{k} \binom{n}{k}^{-1}$
@@ -67,16 +76,8 @@ theorem staver_reflect_zero (n : ℕ) :
     (∑ k ∈ Finset.range (n + 1),
       (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹) =
     ∑ k ∈ Finset.range (n + 1),
-      (-1 : ℚ) ^ k * ((Nat.choose n k : ℚ))⁻¹ := by
-  rw [← Finset.sum_range_reflect
-    (fun k => (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹) (n + 1)]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkle : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  have e1 : n + 1 - 1 - k = n - k := by omega
-  have e2 : n - (n - k) = k := by omega
-  have e3 : Nat.choose n (n - k) = Nat.choose n k := Nat.choose_symm hkle
-  rw [e1, e2, e3]
+      (-1 : ℚ) ^ k * ((Nat.choose n k : ℚ))⁻¹ :=
+  staver_sum_reflect n (fun _ j => (-1 : ℚ) ^ j)
 
 /-- **Reflection of the weighted alternating reciprocal binomial sum.** For every natural
 number $n$,
@@ -86,16 +87,8 @@ theorem staver_reflect_one (n : ℕ) :
     (∑ k ∈ Finset.range (n + 1),
       (-1 : ℚ) ^ (n - k) * (k : ℚ) * ((Nat.choose n k : ℚ))⁻¹) =
     ∑ k ∈ Finset.range (n + 1),
-      (-1 : ℚ) ^ k * ((n - k : ℕ) : ℚ) * ((Nat.choose n k : ℚ))⁻¹ := by
-  rw [← Finset.sum_range_reflect
-    (fun k => (-1 : ℚ) ^ (n - k) * (k : ℚ) * ((Nat.choose n k : ℚ))⁻¹) (n + 1)]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkle : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  have e1 : n + 1 - 1 - k = n - k := by omega
-  have e2 : n - (n - k) = k := by omega
-  have e3 : Nat.choose n (n - k) = Nat.choose n k := Nat.choose_symm hkle
-  rw [e1, e2, e3]
+      (-1 : ℚ) ^ k * ((n - k : ℕ) : ℚ) * ((Nat.choose n k : ℚ))⁻¹ :=
+  staver_sum_reflect n (fun i j => (-1 : ℚ) ^ j * (i : ℚ))
 
 /-- **Staver's identity for alternating reciprocal binomial sums.** For a natural number $n$,
 let $S_0(n) = \sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k}^{-1}$ and

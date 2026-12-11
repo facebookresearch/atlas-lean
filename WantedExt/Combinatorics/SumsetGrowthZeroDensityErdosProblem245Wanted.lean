@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.SumsetGrowthZeroDensityErdosProblem245Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #245, https://www.erdosproblems.com/245 (status
-PROVED). UnsolvedMath record UM-30006790 (`EP-245`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006790 (`EP-245`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `limsup ≥ 3` is stated without a real `limsup`, which Lean evaluates as `0` for unbounded sequences:
 for every `ε > 0`, infinitely many `N` have `|(A + A) ∩ [1, N]| > (3 - ε) |A ∩ [1, N]|`. Compared

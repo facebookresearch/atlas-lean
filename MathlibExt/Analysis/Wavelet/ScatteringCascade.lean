@@ -83,6 +83,26 @@ theorem tsum_paths_succ {m : ℕ} (g : (Fin (m + 1) → Λ) → ℝ≥0∞) :
   rw [← (Fin.consEquiv fun _ => Λ).tsum_eq, ← ENNReal.tsum_prod]
   rfl
 
+/-- **A cascade sum splits along the first index.** For every depth `m`, the cascade sum of
+depth `m + 1` at `x`, `∑_{n<m+1} ∑_{|p|=n} a (u[p] x) + ∑_{|p|=m+1} c (u[p] x)`, equals `a x`
+plus the sum over the first index `λ` of the cascade sums of depth `m` at `u λ x`. -/
+private theorem cascade_sum_succ (a c : X → ℝ≥0∞) (u : Λ → X → X) (m : ℕ) (x : X) :
+    ∑ n ∈ Finset.range (m + 1), ∑' p : Fin n → Λ, a (propagator u p x) +
+      ∑' p : Fin (m + 1) → Λ, c (propagator u p x) =
+    a x + ∑' l, (∑ n ∈ Finset.range m, ∑' p : Fin n → Λ, a (propagator u p (u l x)) +
+      ∑' p : Fin m → Λ, c (propagator u p (u l x))) := by
+  have h0 : ∑' p : Fin 0 → Λ, a (propagator u p x) = a x := by simp [tsum_fintype]
+  have h1 : ∀ n, ∑' p : Fin (n + 1) → Λ, a (propagator u p x) =
+      ∑' (l : Λ) (q : Fin n → Λ), a (propagator u q (u l x)) := fun n => by
+    rw [tsum_paths_succ]; simp only [propagator_cons]
+  have h2 : ∑' p : Fin (m + 1) → Λ, c (propagator u p x) =
+      ∑' (l : Λ) (q : Fin m → Λ), c (propagator u q (u l x)) := by
+    rw [tsum_paths_succ]; simp only [propagator_cons]
+  rw [Finset.sum_range_succ', h0, h2, ENNReal.tsum_add,
+    Summable.tsum_finsetSum (fun _ _ => ENNReal.summable)]
+  simp only [h1]
+  ring
+
 /-- **Cascade inequality.** On an abstract state space, if `a x + ∑_λ c (u λ x) ≤ c x` for
 every `x`, then `∑_{n<m} ∑_{|p|=n} a (u[p] x) + ∑_{|p|=m} c (u[p] x) ≤ c x` for every depth
 `m`: the one-layer bound propagates through any number of layers. -/
@@ -93,22 +113,8 @@ theorem cascade_le (a c : X → ℝ≥0∞) (u : Λ → X → X)
   induction m generalizing x with
   | zero => simp
   | succ m ih =>
-    calc ∑ n ∈ Finset.range (m + 1), ∑' p : Fin n → Λ, a (propagator u p x) +
-          ∑' p : Fin (m + 1) → Λ, c (propagator u p x)
-        = a x + ∑' l, (∑ n ∈ Finset.range m, ∑' p : Fin n → Λ, a (propagator u p (u l x)) +
-            ∑' p : Fin m → Λ, c (propagator u p (u l x))) := by
-          have h0 : ∑' p : Fin 0 → Λ, a (propagator u p x) = a x := by simp [tsum_fintype]
-          have h1 : ∀ n, ∑' p : Fin (n + 1) → Λ, a (propagator u p x) =
-              ∑' (l : Λ) (q : Fin n → Λ), a (propagator u q (u l x)) := fun n => by
-            rw [tsum_paths_succ]; simp only [propagator_cons]
-          have h2 : ∑' p : Fin (m + 1) → Λ, c (propagator u p x) =
-              ∑' (l : Λ) (q : Fin m → Λ), c (propagator u q (u l x)) := by
-            rw [tsum_paths_succ]; simp only [propagator_cons]
-          rw [Finset.sum_range_succ', h0, h2, ENNReal.tsum_add,
-            Summable.tsum_finsetSum (fun _ _ => ENNReal.summable)]
-          simp only [h1]
-          ring
-      _ ≤ a x + ∑' l, c (u l x) := by gcongr with l; exact ih (u l x)
+    rw [cascade_sum_succ]
+    calc _ ≤ a x + ∑' l, c (u l x) := by gcongr with l; exact ih (u l x)
       _ ≤ c x := h x
 
 /-- **Cascade identity.** On an abstract state space, if `a x + ∑_λ c (u λ x) = c x` for every
@@ -120,22 +126,8 @@ theorem cascade_eq (a c : X → ℝ≥0∞) (u : Λ → X → X)
   induction m generalizing x with
   | zero => simp
   | succ m ih =>
-    calc ∑ n ∈ Finset.range (m + 1), ∑' p : Fin n → Λ, a (propagator u p x) +
-          ∑' p : Fin (m + 1) → Λ, c (propagator u p x)
-        = a x + ∑' l, (∑ n ∈ Finset.range m, ∑' p : Fin n → Λ, a (propagator u p (u l x)) +
-            ∑' p : Fin m → Λ, c (propagator u p (u l x))) := by
-          have h0 : ∑' p : Fin 0 → Λ, a (propagator u p x) = a x := by simp [tsum_fintype]
-          have h1 : ∀ n, ∑' p : Fin (n + 1) → Λ, a (propagator u p x) =
-              ∑' (l : Λ) (q : Fin n → Λ), a (propagator u q (u l x)) := fun n => by
-            rw [tsum_paths_succ]; simp only [propagator_cons]
-          have h2 : ∑' p : Fin (m + 1) → Λ, c (propagator u p x) =
-              ∑' (l : Λ) (q : Fin m → Λ), c (propagator u q (u l x)) := by
-            rw [tsum_paths_succ]; simp only [propagator_cons]
-          rw [Finset.sum_range_succ', h0, h2, ENNReal.tsum_add,
-            Summable.tsum_finsetSum (fun _ _ => ENNReal.summable)]
-          simp only [h1]
-          ring
-      _ = a x + ∑' l, c (u l x) := by simp only [ih]
+    rw [cascade_sum_succ]
+    calc _ = a x + ∑' l, c (u l x) := by simp only [ih]
       _ = c x := h x
 
 section Metric

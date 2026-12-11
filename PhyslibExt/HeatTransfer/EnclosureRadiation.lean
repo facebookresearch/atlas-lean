@@ -85,7 +85,7 @@ factors satisfy reciprocity only for equal areas.
 - A. Enclosure data and net power
 - B. Conservation and sign results
 - C. Gray enclosures: radiosity
-- D. Gray net power: conservation and the black limit
+- D. Gray net power: emission minus absorption and the black limit
 - E. Equal-area parallel gray plates: the infinite-plane idealization
 
 ## iv. References
@@ -140,6 +140,34 @@ lemma netFlux_eq {σ : ℝ} {A : ι → ℝ} {F : ι → ι → ℝ} {T : ι →
   have hA' : A i ≠ 0 := ne_of_gt hA
   field_simp
 
+/-- Net radiative power leaving gray surface `i` with radiosities `J`:
+`q i = ∑ j, A i * F i j * (J i - J j)` (watts), the black `netPower` with `σ * T ^ 4` replaced
+by the radiosity. Positive values are a net outflow. -/
+def grayNetPower (A : ι → ℝ) (F : ι → ι → ℝ) (J : ι → ℝ) (i : ι) : ℝ :=
+  ∑ j, A i * F i j * (J i - J j)
+
+/-- Black limit, power: at the blackbody radiosities `J i = σ * T i ^ 4` the gray net power is
+the black `netPower`. -/
+lemma grayNetPower_blackbody (σ : ℝ) (A : ι → ℝ) (F : ι → ι → ℝ) (T : ι → ℝ) (i : ι) :
+    grayNetPower A F (fun j => σ * T j ^ 4) i = netPower σ A F T i := by
+  unfold grayNetPower netPower
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- Radiosity minus irradiation: in an enclosure, `q i = A i * (J i - ∑ j, F i j * J j)`. -/
+lemma grayNetPower_eq_radiosity_sub_irradiation {A : ι → ℝ} {F : ι → ι → ℝ}
+    (hE : IsBlackEnclosure A F) (J : ι → ℝ) (i : ι) :
+    grayNetPower A F J i = A i * (J i - ∑ j, F i j * J j) := by
+  unfold grayNetPower
+  have h1 : ∀ j : ι, A i * F i j * (J i - J j)
+      = A i * (F i j * J i) - A i * (F i j * J j) := fun j => by ring
+  simp_rw [h1, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  have hrow : (∑ j, F i j * J i) = J i := by
+    rw [← Finset.sum_mul, hE.rowSum_eq_one, one_mul]
+  rw [hrow]
+  ring
+
 /-- Emission minus absorption: in a black enclosure with `σ > 0` and absolute temperatures
 `T ≥ 0`, the net power of surface `i` is its area times the hemispheric integral of its
 Lambertian intensity `σ T i ^ 4 / π`, minus the power `A j * F j i` times the same integral for
@@ -157,63 +185,42 @@ lemma netPower_eq_emitted_sub_absorbed {σ : ℝ} {A : ι → ℝ} {F : ι → �
       = σ * T k ^ 4 :=
     fun k => EarthScience.integrated_blackbody_flux_eq hσ0 (hT k)
   simp only [hint]
-  unfold netPower
-  have hrow := hE.rowSum_eq_one i
-  have hsplit : (∑ j, A i * F i j * σ * (T i ^ 4 - T j ^ 4))
-      = (∑ j, A i * F i j * σ * T i ^ 4) - ∑ j, A i * F i j * σ * T j ^ 4 := by
-    rw [← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  have hfirst : (∑ j, A i * F i j * σ * T i ^ 4) = A i * (σ * T i ^ 4) := by
-    calc (∑ j, A i * F i j * σ * T i ^ 4)
-        = (∑ j, F i j) * (A i * σ * T i ^ 4) := by
-          rw [Finset.sum_mul]
-          apply Finset.sum_congr rfl
-          intro j _
-          ring
-      _ = A i * (σ * T i ^ 4) := by
-          rw [hrow, one_mul]
-          ring
-  have hsecond : (∑ j, A i * F i j * σ * T j ^ 4)
-      = ∑ j, A j * F j i * (σ * T j ^ 4) := by
-    apply Finset.sum_congr rfl
-    intro j _
-    have hr := hE.reciprocity i j
-    calc A i * F i j * σ * T j ^ 4
-        = (A i * F i j) * (σ * T j ^ 4) := by ring
-      _ = (A j * F j i) * (σ * T j ^ 4) := by rw [hr]
-      _ = A j * F j i * (σ * T j ^ 4) := by ring
-  rw [hsplit, hfirst, hsecond]
+  rw [← grayNetPower_blackbody σ A F T i, grayNetPower_eq_radiosity_sub_irradiation hE,
+    mul_sub, Finset.mul_sum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← mul_assoc, hE.reciprocity i j]
 
 /-! ## B. Conservation and sign results -/
+
+/-- Power conservation: the gray net powers of an enclosure sum to zero, for every radiosity
+field. Only reciprocity is used. -/
+lemma sum_grayNetPower_eq_zero {A : ι → ℝ} {F : ι → ι → ℝ} (hE : IsBlackEnclosure A F)
+    (J : ι → ℝ) :
+    ∑ i, grayNetPower A F J i = 0 := by
+  unfold grayNetPower
+  simp_rw [mul_sub, Finset.sum_sub_distrib]
+  rw [sub_eq_zero]
+  have hrec : ∀ i j : ι, A i * F i j * J j = A j * F j i * J j := by
+    intro i j
+    rw [hE.reciprocity i j]
+  have hswap : (∑ i, ∑ j, A i * F i j * J j) = ∑ i, ∑ j, A j * F j i * J j := by
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [hrec]
+  rw [hswap]
+  exact Finset.sum_comm
 
 /-- Power conservation: the net powers of a black enclosure sum to zero. Only reciprocity is
 used; no sign condition on `σ` or `T` is needed. -/
 lemma sum_netPower_eq_zero {A : ι → ℝ} {F : ι → ι → ℝ} (hE : IsBlackEnclosure A F)
     (σ : ℝ) (T : ι → ℝ) :
     ∑ i, netPower σ A F T i = 0 := by
-  unfold netPower
-  have hsym : ∀ i j, A j * F j i * σ * (T j ^ 4 - T i ^ 4)
-      = -(A i * F i j * σ * (T i ^ 4 - T j ^ 4)) := by
-    intro i j
-    have hrec := hE.reciprocity i j
-    rw [← hrec]
-    ring
-  have hcomm : (∑ i, ∑ j, A i * F i j * σ * (T i ^ 4 - T j ^ 4))
-      = ∑ i, ∑ j, A j * F j i * σ * (T j ^ 4 - T i ^ 4) := Finset.sum_comm
-  have hneg : (∑ i, ∑ j, A j * F j i * σ * (T j ^ 4 - T i ^ 4))
-      = -(∑ i, ∑ j, A i * F i j * σ * (T i ^ 4 - T j ^ 4)) := by
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro j _
-    exact hsym i j
-  have hself : (∑ i, ∑ j, A i * F i j * σ * (T i ^ 4 - T j ^ 4))
-      = -(∑ i, ∑ j, A i * F i j * σ * (T i ^ 4 - T j ^ 4)) := hcomm.trans hneg
-  linarith
+  simp_rw [← grayNetPower_blackbody σ A F T]
+  exact sum_grayNetPower_eq_zero hE (fun j => σ * T j ^ 4)
 
 /-- Zero exchange at equal temperatures: if every surface has the temperature of surface `i`,
 the net power of `i` is zero. -/
@@ -381,26 +388,7 @@ lemma existsUnique_isRadiosity {A : ι → ℝ} {F : ι → ι → ℝ} {ε : ι
   apply huniq
   exact radiosityMatrix_mulVec_eq_iff.mpr hJ
 
-/-! ## D. Gray net power: conservation and the black limit -/
-
-/-- Net radiative power leaving gray surface `i` with radiosities `J`:
-`q i = ∑ j, A i * F i j * (J i - J j)` (watts), the black `netPower` with `σ * T ^ 4` replaced
-by the radiosity. Positive values are a net outflow. -/
-def grayNetPower (A : ι → ℝ) (F : ι → ι → ℝ) (J : ι → ℝ) (i : ι) : ℝ :=
-  ∑ j, A i * F i j * (J i - J j)
-
-/-- Radiosity minus irradiation: in an enclosure, `q i = A i * (J i - ∑ j, F i j * J j)`. -/
-lemma grayNetPower_eq_radiosity_sub_irradiation {A : ι → ℝ} {F : ι → ι → ℝ}
-    (hE : IsBlackEnclosure A F) (J : ι → ℝ) (i : ι) :
-    grayNetPower A F J i = A i * (J i - ∑ j, F i j * J j) := by
-  unfold grayNetPower
-  have h1 : ∀ j : ι, A i * F i j * (J i - J j)
-      = A i * (F i j * J i) - A i * (F i j * J j) := fun j => by ring
-  simp_rw [h1, Finset.sum_sub_distrib, ← Finset.mul_sum]
-  have hrow : (∑ j, F i j * J i) = J i := by
-    rw [← Finset.sum_mul, hE.rowSum_eq_one, one_mul]
-  rw [hrow]
-  ring
+/-! ## D. Gray net power: emission minus absorption and the black limit -/
 
 /-- Emission minus absorption: for a radiosity solution in an enclosure, the net power of gray
 surface `i` is `A i * ε i * (σ * T i ^ 4 - ∑ j, F i j * J j)`, emitted power minus the absorbed
@@ -411,41 +399,12 @@ lemma grayNetPower_eq_emitted_sub_absorbed {A : ι → ℝ} {F : ι → ι → �
   rw [grayNetPower_eq_radiosity_sub_irradiation hE J i, hJ i]
   ring
 
-/-- Power conservation: the gray net powers of an enclosure sum to zero, for every radiosity
-field. Only reciprocity is used. -/
-lemma sum_grayNetPower_eq_zero {A : ι → ℝ} {F : ι → ι → ℝ} (hE : IsBlackEnclosure A F)
-    (J : ι → ℝ) :
-    ∑ i, grayNetPower A F J i = 0 := by
-  unfold grayNetPower
-  simp_rw [mul_sub, Finset.sum_sub_distrib]
-  rw [sub_eq_zero]
-  have hrec : ∀ i j : ι, A i * F i j * J j = A j * F j i * J j := by
-    intro i j
-    rw [hE.reciprocity i j]
-  have hswap : (∑ i, ∑ j, A i * F i j * J j) = ∑ i, ∑ j, A j * F j i * J j := by
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hrec]
-  rw [hswap]
-  exact Finset.sum_comm
-
 /-- Black limit, radiosities: with every emissivity one, `J` solves the radiosity equations
 exactly when it is the blackbody emissive power, `J i = σ * T i ^ 4`. -/
 lemma isRadiosity_iff_of_emissivity_eq_one {σ : ℝ} {ε : ι → ℝ} {F : ι → ι → ℝ}
     {T J : ι → ℝ} (hε : ∀ i, ε i = 1) :
     IsRadiosity σ ε F T J ↔ ∀ i, J i = σ * T i ^ 4 := by
   simp [IsRadiosity, hε]
-
-/-- Black limit, power: at the blackbody radiosities `J i = σ * T i ^ 4` the gray net power is
-the black `netPower`. -/
-lemma grayNetPower_blackbody (σ : ℝ) (A : ι → ℝ) (F : ι → ι → ℝ) (T : ι → ℝ) (i : ι) :
-    grayNetPower A F (fun j => σ * T j ^ 4) i = netPower σ A F T i := by
-  unfold grayNetPower netPower
-  apply Finset.sum_congr rfl
-  intro j _
-  ring
 
 /-- Reflectors only: with every emissivity zero, each constant radiosity solves the equations of
 an enclosure, whatever the temperatures. -/
@@ -529,6 +488,15 @@ lemma existsUnique_isRadiosity_parallelPlates {ε : Fin 2 → ℝ} (hε : ∀ i,
     ∃! J, IsRadiosity σ ε parallelPlateViewFactor T J := by
   exact existsUnique_isRadiosity (isBlackEnclosure_parallelPlates one_pos) hε hε₁ σ T
 
+/-- The parallel-plate denominator is positive: for emissivities `0 < ε₁ ≤ 1` and
+`0 < ε₂ ≤ 1`, `0 < 1 / ε₁ + 1 / ε₂ - 1`. -/
+private lemma parallelPlate_denom_pos {ε₁ ε₂ : ℝ} (hε₁ : 0 < ε₁) (hε₁' : ε₁ ≤ 1)
+    (hε₂ : 0 < ε₂) (hε₂' : ε₂ ≤ 1) :
+    0 < 1 / ε₁ + 1 / ε₂ - 1 := by
+  have g1 : (1 : ℝ) ≤ 1 / ε₁ := one_le_one_div hε₁ hε₁'
+  have g2 : (1 : ℝ) ≤ 1 / ε₂ := one_le_one_div hε₂ hε₂'
+  linarith
+
 /-- The parallel-plate formula from the radiosity equations of the infinite-plane idealization:
 for emissivities `0 < ε i ≤ 1` and radiosities `J` of the two plates with the view factors
 `parallelPlateViewFactor`, the net power leaving plate `0` is
@@ -563,16 +531,11 @@ lemma grayNetPower_parallelPlates {A σ : ℝ} {ε T J : Fin 2 → ℝ} (hε : �
     linear_combination (ε 1) * h0 - (ε 0) * h1
   have e0 : ε 0 ≠ 0 := ne_of_gt (hε 0)
   have e1 : ε 1 ≠ 0 := ne_of_gt (hε 1)
-  have hε0pos : 0 < ε 0 := hε 0
-  have hε1pos : 0 < ε 1 := hε 1
-  have hD : (0 : ℝ) < 1 / ε 0 + 1 / ε 1 - 1 := by
-    have g0 : (1 : ℝ) ≤ 1 / ε 0 := one_le_one_div (hε 0) (hε₁ 0)
-    have g1 : (0 : ℝ) < 1 / ε 1 := by positivity
-    linarith
-  have hD' : (1 / ε 0 + 1 / ε 1 - 1) ≠ 0 := ne_of_gt hD
+  have hD : (0 : ℝ) < 1 / ε 0 + 1 / ε 1 - 1 :=
+    parallelPlate_denom_pos (hε 0) (hε₁ 0) (hε 1) (hε₁ 1)
   rw [hq]
   unfold parallelPlatePower
-  rw [eq_div_iff hD']
+  rw [eq_div_iff hD.ne']
   field_simp
   linear_combination A * hd
 
@@ -631,10 +594,7 @@ lemma parallelPlatePower_pos {σ A ε₁ ε₂ T₁ T₂ : ℝ} (hσ : 0 < σ) (
   have hpow : T₂ ^ 4 < T₁ ^ 4 := pow_lt_pow_left₀ hT hT₂ (by norm_num)
   have hsub : (0 : ℝ) < T₁ ^ 4 - T₂ ^ 4 := sub_pos.mpr hpow
   have hnum : (0 : ℝ) < σ * A * (T₁ ^ 4 - T₂ ^ 4) := by positivity
-  have hden : (0 : ℝ) < 1 / ε₁ + 1 / ε₂ - 1 := by
-    have g1 : (1 : ℝ) ≤ 1 / ε₁ := one_le_one_div hε₁ hε₁'
-    have g2 : (1 : ℝ) ≤ 1 / ε₂ := one_le_one_div hε₂ hε₂'
-    linarith
+  have hden : (0 : ℝ) < 1 / ε₁ + 1 / ε₂ - 1 := parallelPlate_denom_pos hε₁ hε₁' hε₂ hε₂'
   unfold parallelPlatePower
   exact div_pos hnum hden
 
@@ -650,11 +610,7 @@ lemma parallelPlatePower_ne_zero {σ A ε₁ ε₂ T₁ T₂ : ℝ} (hσ : 0 < �
     · exact ne_of_gt (pow_lt_pow_left₀ h hT₂ (by norm_num))
   have hnum : σ * A * (T₁ ^ 4 - T₂ ^ 4) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (ne_of_gt hσ) (ne_of_gt hA)) (sub_ne_zero.mpr hpow)
-  have hden : (1 / ε₁ + 1 / ε₂ - 1) ≠ 0 := by
-    have g1 : (1 : ℝ) ≤ 1 / ε₁ := one_le_one_div hε₁ hε₁'
-    have g2 : (1 : ℝ) ≤ 1 / ε₂ := one_le_one_div hε₂ hε₂'
-    have hpos : (0 : ℝ) < 1 / ε₁ + 1 / ε₂ - 1 := by linarith
-    exact ne_of_gt hpos
+  have hden : (1 / ε₁ + 1 / ε₂ - 1) ≠ 0 := (parallelPlate_denom_pos hε₁ hε₁' hε₂ hε₂').ne'
   unfold parallelPlatePower
   exact div_ne_zero hnum hden
 

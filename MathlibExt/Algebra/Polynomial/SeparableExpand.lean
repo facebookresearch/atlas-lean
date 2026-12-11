@@ -70,6 +70,17 @@ theorem exists_irreducible_separable_expand_eq {f : K[X]}
     have : CharZero K := CharP.charP_to_charZero K
     exact ⟨0, f, hf, hf.separable, by rw [pow_zero, expand_one]⟩
 
+/-- Let $K$ be a field with ring characteristic zero. If $n \in \mathbb{N}$ and $f, g \in K[x]$
+satisfy $f(x) = g(x^{0^n})$ with $f$ irreducible, then $n = 0$. -/
+private lemma eq_zero_of_expand_ringChar_pow_eq_of_ringChar_eq_zero {f g : K[X]}
+    (hf : Irreducible f) (hp0 : ringChar K = 0) {n : ℕ}
+    (hgf : expand K ((ringChar K) ^ n) g = f) : n = 0 := by
+  by_contra hn
+  have hdeg : f.natDegree = g.natDegree * (ringChar K) ^ n := by
+    rw [← hgf, natDegree_expand]
+  rw [hp0, zero_pow hn, mul_zero] at hdeg
+  exact hf.natDegree_pos.ne' hdeg
+
 /-- **The separable irreducible underlying an irreducible polynomial is unique.** Let $K$ be a
 field of characteristic $p$ (with $p = 0$ in characteristic zero) and let $f \in K[x]$ be
 irreducible. If $n_1, n_2 \in \mathbb{N}$ and irreducible separable polynomials
@@ -89,24 +100,8 @@ theorem unique_irreducible_separable_expand_eq {f : K[X]}
   rcases CharP.char_is_prime_or_zero K (ringChar K) with hp | hp0
   · exact unique_separable_of_irreducible (ringChar K) hf hp.pos n₁ g₁
       hg₁_sep hgf₁ n₂ g₂ hg₂_sep hgf₂
-  · have hn₁ : n₁ = 0 := by
-      by_contra hn
-      have hpow : (ringChar K) ^ n₁ = 0 := by
-        rw [hp0]
-        exact zero_pow hn
-      have hdeg : f.natDegree = g₁.natDegree * (ringChar K) ^ n₁ := by
-        rw [← hgf₁, natDegree_expand]
-      rw [hpow, mul_zero] at hdeg
-      exact hf.natDegree_pos.ne' hdeg
-    have hn₂ : n₂ = 0 := by
-      by_contra hn
-      have hpow : (ringChar K) ^ n₂ = 0 := by
-        rw [hp0]
-        exact zero_pow hn
-      have hdeg : f.natDegree = g₂.natDegree * (ringChar K) ^ n₂ := by
-        rw [← hgf₂, natDegree_expand]
-      rw [hpow, mul_zero] at hdeg
-      exact hf.natDegree_pos.ne' hdeg
+  · have hn₁ := eq_zero_of_expand_ringChar_pow_eq_of_ringChar_eq_zero hf hp0 hgf₁
+    have hn₂ := eq_zero_of_expand_ringChar_pow_eq_of_ringChar_eq_zero hf hp0 hgf₂
     subst hn₁
     subst hn₂
     refine ⟨rfl, ?_⟩

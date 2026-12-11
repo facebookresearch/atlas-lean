@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
@@ -30,6 +31,10 @@ and a scalar nonvanishing criterion from a divergent reciprocal integral.
   two-sided derivatives).
 * `le_of_decay`, `abs_le_of_decay`: if `w' = -a w + g` with `a ≥ λ > 0` and `g ≤ G`
   (resp. `|g| ≤ G`), then `w(t) ≤ |w(0)| e^{-λ t} + G/λ` (resp. `|w(t)| ≤ …`).
+* `le_of_decay_from`: the same one-sided estimate from a time `T`,
+  `w(t) ≤ |w(T)| e^{-λ (t - T)} + G/λ` for `t ≥ T`.
+* `tendsto_zero_of_decay`: if `w' = -a w` with `a ≥ λ > 0` for `t ≥ T`, then `w(t) → 0` as
+  `t → ∞`.
 * `le_of_drift`, `abs_le_of_drift`: if `d' ≤ h` wherever `d ≥ 0` (and `-d' ≤ h` wherever
   `d ≤ 0` for the two-sided form), with `H' = h`, `H(0) = 0` and `H ≥ 0`, then
   `d(t) ≤ |d(0)| + H(t)` (resp. `|d(t)| ≤ …`).
@@ -102,6 +107,44 @@ theorem abs_le_of_decay {w a g : ℝ → ℝ} {lam G : ℝ} (hlam : 0 < lam)
     simp only [abs_neg] at this
     linarith
   · exact le_of_decay hlam hG hw ha (fun r hr ↦ (le_abs_self _).trans (hg r hr)) ht
+
+/-- **Decay estimate from a later time.** If `w' = -a w + g` for `t ≥ T`, with two-sided
+derivatives, `a ≥ λ > 0` and `g ≤ G` there, and `G ≥ 0`, then
+`w(t) ≤ |w(T)| e^{-λ (t - T)} + G/λ` for every `t ≥ T`.
+
+Source: derived here. -/
+theorem le_of_decay_from {w a g : ℝ → ℝ} {lam G T : ℝ} (hlam : 0 < lam) (hG : 0 ≤ G)
+    (hw : ∀ t, T ≤ t → HasDerivAt w (-a t * w t + g t) t) (ha : ∀ t, T ≤ t → lam ≤ a t)
+    (hg : ∀ t, T ≤ t → g t ≤ G) {t : ℝ} (ht : T ≤ t) :
+    w t ≤ |w T| * exp (-lam * (t - T)) + G / lam := by
+  have h := le_of_decay (w := fun s => w (T + s)) (a := fun s => a (T + s))
+    (g := fun s => g (T + s)) hlam hG
+    (fun s hs => by simpa using (hw (T + s) (by linarith)).comp_const_add T s)
+    (fun s hs => ha _ (by linarith)) (fun s hs => hg _ (by linarith)) (sub_nonneg.2 ht)
+  simpa using h
+
+/-- **Exponential decay to zero.** If `w' = -a w` for `t ≥ T`, with two-sided derivatives and
+`a ≥ λ > 0` there, then `w(t) → 0` as `t → ∞`.
+
+Source: derived here. -/
+theorem tendsto_zero_of_decay {w a : ℝ → ℝ} {lam T : ℝ} (hlam : 0 < lam)
+    (hw : ∀ t, T ≤ t → HasDerivAt w (-a t * w t) t) (ha : ∀ t, T ≤ t → lam ≤ a t) :
+    Filter.Tendsto w Filter.atTop (nhds 0) := by
+  have hb : ∀ t, T ≤ t → |w t| ≤ |w T| * exp (-lam * (t - T)) := by
+    intro t ht
+    have h := abs_le_of_decay (w := fun s => w (T + s)) (a := fun s => a (T + s))
+      (g := fun _ => 0) (G := 0) hlam
+      (fun s hs => by simpa using (hw (T + s) (by linarith)).comp_const_add T s)
+      (fun s hs => ha _ (by linarith)) (fun s _ => by simp) (sub_nonneg.2 ht)
+    simpa using h
+  have h1 : Filter.Tendsto (fun t : ℝ => lam * (t - T)) Filter.atTop Filter.atTop :=
+    (Filter.tendsto_atTop_add_const_right Filter.atTop (-T) Filter.tendsto_id).const_mul_atTop
+      hlam |>.congr fun t => by simp [sub_eq_add_neg]
+  have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).const_mul |w T|
+  have h3 : Filter.Tendsto (fun t => |w T| * exp (-lam * (t - T))) Filter.atTop (nhds 0) := by
+    simpa [Function.comp_def, neg_mul] using h2
+  exact squeeze_zero_norm' (Filter.eventually_atTop.2 ⟨T, fun t ht => by
+    rw [Real.norm_eq_abs]; exact hb t ht⟩) h3
 
 /-- One-sided drift estimate: if, on `t ≥ 0`, `d' ≤ h` wherever `d ≥ 0`, `H' = h` and `H ≥ 0`,
 with `H(0) = 0`, then `d(t) ≤ |d(0)| + H(t)` for every `t ≥ 0`. -/

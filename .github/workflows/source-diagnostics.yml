@@ -29,8 +29,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s scripts -p test_week2_ci.py -v
-          python3 scripts/check_duplicate_defs.py --report-only --require-declarations \
+          python3 -m unittest discover -s scripts/checks -p test_week2_ci.py -v
+          python3 scripts/checks/check_duplicate_defs.py --report-only --require-declarations \
             CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt
-          python3 scripts/check_hypothesis_debt.py --report-only --require-declarations \
+          python3 scripts/checks/check_hypothesis_debt.py --report-only --require-declarations \
             CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt

@@ -36,7 +36,7 @@ weight of a text representation depends only on its number of words.
 
 ## Main results
 
-* `weight_spec`: for `2 ≤ k`, every text representation `W` of `M` has weight
+* `weight_spec`: for `0 < k`, every text representation `W` of `M` has weight
   `|M| + k|W| - 1`; the text representations of `M` of least weight are exactly those with the
   fewest words; and every text representation `W` of `M` with `ω(W) < ω(M)` has compression ratio
   `ω(M) / ω(W) ≤ k + 1 - k² / (|M| + k - 1) < k + 1`.
@@ -90,7 +90,7 @@ private theorem weight_eq {k : ℕ} {M : Multiset (List α)} {W : Finset (List �
 
 /-- **Weight of a text representation of a `k`-mer multiset** (Chen, Kitaev, Lang, Pyatkin and
 Tang, *RAIRO Theor. Inform. Appl.* 59 (2025), 20, Theorem 2.2 and equations (2.5) and (2.6) in
-its proof). Fix `2 ≤ k` and a multiset `M` of words (one with a text representation consists of
+its proof). Fix `0 < k` and a multiset `M` of words (one with a text representation consists of
 `k`-mers). A text representation of `M` is a set `W` of words of length at least `k` whose
 `k`-mer multisets `kmers k w` have multiset union `M` (`IsTextRepresentation`); its weight is
 `ω(W) = ∑_{w ∈ W} |w| + |W| - 1` (`weight`), while the plain list of the `k`-mers of `M` has
@@ -101,7 +101,7 @@ weight `ω(M) = (k + 1)|M| - 1`. Then:
 `argmin ω(W) = argmin |W|` over the text representations `W` of `M`;
 3. every text representation `W` of `M` that is compressed, `ω(W) < ω(M)`, has compression ratio
 `ω(M) / ω(W) ≤ k + 1 - k² / (|M| + k - 1) < k + 1`, computed in `ℝ`. -/
-theorem weight_spec {k : ℕ} (hk : 2 ≤ k) (M : Multiset (List α)) :
+theorem weight_spec {k : ℕ} (hk : 0 < k) (M : Multiset (List α)) :
     (∀ W, IsTextRepresentation k M W → weight W = M.card + k * W.card - 1) ∧
     {W | IsTextRepresentation k M W ∧
         ∀ W', IsTextRepresentation k M W' → weight W ≤ weight W'} =
@@ -110,7 +110,7 @@ theorem weight_spec {k : ℕ} (hk : 2 ≤ k) (M : Multiset (List α)) :
     (∀ W, IsTextRepresentation k M W → weight W < (k + 1) * M.card - 1 →
       ((k + 1) * M.card - 1 : ℝ) / weight W ≤ k + 1 - k ^ 2 / (M.card + k - 1) ∧
       (k + 1 - k ^ 2 / (M.card + k - 1) : ℝ) < k + 1) := by
-  have hk0 : (0 : ℤ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hk0 : (0 : ℤ) < k := by exact_mod_cast hk
   refine ⟨fun W hW => weight_eq hW, ?_, fun W hW hc => ?_⟩
   · ext W
     simp only [Set.mem_ofPred_eq]
@@ -125,13 +125,13 @@ theorem weight_spec {k : ℕ} (hk : 2 ≤ k) (M : Multiset (List α)) :
       have h0 : W = ∅ := Finset.card_eq_zero.mp (by omega)
       have hM : M = 0 := by rw [← hW.2, h0, Finset.sum_empty]
       simp [hM, h0, weight] at hc
-    have hkR : (2 : ℝ) ≤ k := by exact_mod_cast hk
+    have hkR : (0 : ℝ) < k := by exact_mod_cast hk
     have hWR : (1 : ℝ) ≤ W.card := by exact_mod_cast hne
     have hwR : (weight W : ℝ) = M.card + k * W.card - 1 := by exact_mod_cast hw
     have hcR : (weight W : ℝ) < (k + 1) * M.card - 1 := by exact_mod_cast hc
-    have hden : (0 : ℝ) < M.card + k - 1 := by
-      have : (0 : ℝ) ≤ M.card := Nat.cast_nonneg _
-      linarith
+    -- Compression forces `|W| < |M|`, so `|M| + k - 1 > 0` even when `k = 1`.
+    have hMW : (W.card : ℝ) < M.card := by nlinarith
+    have hden : (0 : ℝ) < M.card + k - 1 := by linarith
     have hle : (M.card + k - 1 : ℝ) ≤ weight W := by nlinarith
     refine ⟨?_, ?_⟩
     · calc ((k + 1) * M.card - 1 : ℝ) / weight W

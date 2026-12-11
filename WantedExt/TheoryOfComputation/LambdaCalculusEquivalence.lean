@@ -82,7 +82,7 @@ inductive ULStep : ULTerm → ULTerm → Prop
   | appR {t u u' : ULTerm} (h : ULStep u u') : ULStep (.app t u) (.app t u')
   | lam {t t' : ULTerm} (h : ULStep t t') : ULStep (.lam t) (.lam t')
 
-/-- The reviewer's counterexample, computed: substituting `var 0` for the
+/-- A counterexample, computed: substituting `var 0` for the
 bound variable in `var 1` and removing the binder yields `var 0`. -/
 example : ULSubstTop (.var 0) (.var 1) = .var 0 := rfl
 

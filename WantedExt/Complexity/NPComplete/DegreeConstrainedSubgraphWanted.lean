@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.DegreeConstrainedSubgraphDefs
 
 @[expose] public section
 
@@ -62,35 +59,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the allowed degree sets `D_0, ..., D_{n-1}` (one list per vertex) and the edge
-list. -/
-abbrev DegreeConstrainedSubgraphInstance := List (List ℕ) × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`, `n` the number of allowed sets. -/
-def Graph (i : DegreeConstrainedSubgraphInstance) : SimpleGraph (Fin i.1.length) :=
-  Cslib.Complexity.Karp.edgeGraph i.1.length i.2
-
-/-- Well-formedness of an instance: each allowed set is a list without repetitions, and the
-edge list describes a simple graph on `0, ..., n - 1` (no duplicate edges in either
-orientation, no self-loops, endpoints in range). -/
-def WellFormed (i : DegreeConstrainedSubgraphInstance) : Prop :=
-  (∀ D ∈ i.1, D.Nodup) ∧
-    i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1.length ∧ e.2 < i.1.length ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
-
-open Classical in
-/-- Some spanning subgraph `H ≤ G` gives every vertex `v` a degree in `D_v`. -/
-def DegreeConstrainedSubgraphFeasible (i : DegreeConstrainedSubgraphInstance) : Prop :=
-  ∃ H : SimpleGraph (Fin i.1.length), H ≤ Graph i ∧ ∀ v, H.degree v ∈ i.1[v]
-
-open Classical in
-/-- DEGREE CONSTRAINED SUBGRAPH as a decision problem over bitstrings. -/
-noncomputable def degreeConstrainedSubgraphDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DegreeConstrainedSubgraphInstance) x with
-  | some i => decide (WellFormed i ∧ DegreeConstrainedSubgraphFeasible i)
-  | none => false
 
 /-- **DEGREE CONSTRAINED SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

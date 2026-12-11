@@ -19,7 +19,7 @@ Literals and negation-normal-form formulas of Cooper's fragment of linear intege
 arithmetic in a distinguished variable `x`, their semantics, and the operations
 Cooper's theorem uses: the divisor period `δ`, the lower bounds, the formula
 `φ_{-∞}`, and the normalization that brings every coefficient of `x` to `±1`.
-`WantedExt.TheoryOfComputation.CooperTheoremWanted` states Cooper's theorem with
+`CSLibExt.TheoryOfComputation.CooperTheorem` proves Cooper's theorem with
 them.
 
 Source: T. Nipkow, "Linear quantifier elimination", _Journal of Automated

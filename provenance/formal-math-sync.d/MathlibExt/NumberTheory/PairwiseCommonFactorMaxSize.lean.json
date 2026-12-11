@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PairwiseCommonFactorMaxSize.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ac9bb9240fe8a816c3307ec6fc641f8336211951a62ea79b32e3cd78403e5f61", "rationale": "Move the original Erdős Problem 534 definitions without modification and prove the upper bound under its existing declaration name."}
-  ]
-}

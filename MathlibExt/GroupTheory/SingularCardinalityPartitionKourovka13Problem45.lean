@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.SingularCardinalityPartitionKourovka13Problem45
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.45 (I. V.
-Protasov). UnsolvedMath record UM-00700963 (`KOU-13.45`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700963 (`KOU-13.45`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The target is the statement for every infinite group of singular cardinality, with `A₁ F` the
 pointwise product as in the problem. The resolving paper writes `F A₁`; its counterexamples are
@@ -90,11 +91,11 @@ private theorem exists_small_mul_eq_univ {G : Type} [CommGroup G] (hG : (#G).IsS
   exact Set.mem_mul.2 ⟨x * g j, hB, (g j)⁻¹, Set.mem_range_self j, mul_inv_cancel_right _ _⟩
 
 /--
-**Some group of singular cardinality has no such partition.** There is an infinite group $G$
-whose cardinality $\mathfrak{m} = |G|$ is singular (not regular) such that for all disjoint sets
-$A_1$ and $A_2$ with $A_1 \cup A_2 = G$ there is a subset $F \subseteq G$ with
-$|F| < \mathfrak{m}$ and $A_1 F = G$ or $A_2 F = G$, where $A F = \{a f : a \in A, f \in F\}$.
-That is, the statement of Kourovka Problem 13.45 fails.
+**Negation of partitions of groups of singular cardinality (Kourovka 13.45), as a statement.** There
+is an infinite group $G$ whose cardinality $\mathfrak{m} = |G|$ is singular (not regular) such that
+for all disjoint sets $A_1$ and $A_2$ with $A_1 \cup A_2 = G$ there is a subset $F \subseteq G$ with
+$|F| < \mathfrak{m}$ and $A_1 F = G$ or $A_2 F = G$, where $A F = \{a f : a \in A, f \in F\}$. That
+is, the statement of Kourovka Problem 13.45 fails.
 
 Protasov and Slobodianiuk show that the answer depends on the algebraic structure of $G$: such a
 partition exists for every free group, but not for abelian groups of singular cardinality. The

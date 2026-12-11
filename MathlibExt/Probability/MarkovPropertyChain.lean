@@ -49,6 +49,19 @@ open MathlibExt.Probability.MarkovChainPath
 
 namespace MathlibExt.Probability.MarkovPropertyChain
 
+/-- Let $S$ be a measurable space, $\kappa$ a Markov kernel on $S$,
+$Y : S^{\mathbb{N}} \to \mathbb{R}$, and $C \in \mathbb{R}$. If $|Y(\omega)| \le C$ for every
+path $\omega$, then for every $x \in S$ the integral $E_x[Y]$ against the path measure of the
+chain started at $x$ satisfies $|E_x[Y]| \le C$. -/
+private theorem abs_markovExpectation_le
+    (S : Type*) [MeasurableSpace S] (κ : Kernel S S) [IsMarkovKernel κ]
+    (Y : (ℕ → S) → ℝ) {C : ℝ} (hC : ∀ ω, |Y ω| ≤ C) (x : S) :
+    |markovExpectation S κ Y x| ≤ C := by
+  have h := norm_integral_le_of_norm_le_const (f := Y)
+    (μ := MarkovChainPathMeasure S (Measure.dirac x) κ)
+    (ae_of_all _ fun ω => (Real.norm_eq_abs (Y ω)).le.trans (hC ω))
+  simpa [markovExpectation] using h
+
 /-- **Markov property, set-integral form.** Let $S$ be a nonempty standard Borel space, $\mu$ a
 finite measure on $S$, $\kappa$ a Markov kernel on $S$, and $P_\mu$ the path measure on
 $S^{\mathbb{N}}$ of the Markov chain with initial measure $\mu$ and transition kernel $\kappa$.
@@ -91,19 +104,8 @@ theorem markov_setIntegral_shift
 
   have hg_meas_pi : Measurable (markovExpectation S κ Y) :=
     measurable_markovExpectation S κ Y hY_meas ⟨C, hC⟩
-  have hg_bdd : ∀ ω : ℕ → S, |markovExpectation S κ Y (ω n)| ≤ C := by
-    intro ω
-    simp only [markovExpectation]
-    calc |∫ ω', Y ω' ∂MarkovChainPathMeasure S (Measure.dirac (ω n)) κ|
-        ≤ ∫ ω', |Y ω'| ∂MarkovChainPathMeasure S (Measure.dirac (ω n)) κ :=
-          by have := norm_integral_le_integral_norm (f := Y) (μ := MarkovChainPathMeasure S (Measure.dirac (ω n)) κ)
-             rw [Real.norm_eq_abs] at this
-             simp_rw [Real.norm_eq_abs] at this
-             exact this
-      _ ≤ ∫ _ : ℕ → S, C ∂MarkovChainPathMeasure S (Measure.dirac (ω n)) κ :=
-          integral_mono_of_nonneg (ae_of_all _ (fun _ => abs_nonneg _))
-            (integrable_const C) (ae_of_all _ (fun ω' => hC ω'))
-      _ = C := by rw [MeasureTheory.integral_const, smul_eq_mul, mul_comm]; simp
+  have hg_bdd : ∀ ω : ℕ → S, |markovExpectation S κ Y (ω n)| ≤ C :=
+    fun ω => abs_markovExpectation_le S κ Y hC (ω n)
   have hg_int : IntegrableOn (fun ω => markovExpectation S κ Y (ω n)) A P_μ := by
     apply IntegrableOn.of_bound (measure_lt_top P_μ A)
       (hg_meas_pi.comp (measurable_pi_apply n)).aestronglyMeasurable.restrict C
@@ -180,24 +182,8 @@ theorem markov_property_full
   have hle : pathFiltration S n ≤ MeasurableSpace.pi := (pathFiltration S).le' n
   obtain ⟨C, hC⟩ := hY_bdd
   have hf_bdd : ∀ ω, |f ω| ≤ C := fun ω => hC (shiftPath n ω)
-  have hg_bdd : ∀ ω : ℕ → S, |g ω| ≤ C := by
-    intro ω
-    simp only [hg_def, markovExpectation]
-    have : ‖∫ ω', Y ω' ∂MarkovChainPathMeasure S (Measure.dirac (ω n)) κ‖ ≤
-        ∫ ω', ‖Y ω'‖ ∂MarkovChainPathMeasure S (Measure.dirac (ω n)) κ :=
-      norm_integral_le_integral_norm _
-    rw [Real.norm_eq_abs] at this
-    simp_rw [Real.norm_eq_abs] at this
-    calc |∫ ω', Y ω' ∂MarkovChainPathMeasure S (Measure.dirac (ω n)) κ|
-        ≤ ∫ ω', |Y ω'| ∂MarkovChainPathMeasure S (Measure.dirac (ω n)) κ := this
-      _ ≤ ∫ _ : ℕ → S, C ∂MarkovChainPathMeasure S (Measure.dirac (ω n)) κ := by
-            apply integral_mono_of_nonneg
-            · exact ae_of_all _ (fun ω' => abs_nonneg _)
-            · exact integrable_const C
-            · exact ae_of_all _ (fun ω' => hC ω')
-      _ = C := by
-            rw [MeasureTheory.integral_const, smul_eq_mul, mul_comm]
-            simp
+  have hg_bdd : ∀ ω : ℕ → S, |g ω| ≤ C :=
+    fun ω => abs_markovExpectation_le S κ Y hC (ω n)
   have hf_sm : @Measurable _ _ MeasurableSpace.pi _ f := hY_meas.comp (measurable_shiftPath n)
   have hf_int : Integrable f P_μ := by
     apply Integrable.of_bound hf_sm.aestronglyMeasurable C

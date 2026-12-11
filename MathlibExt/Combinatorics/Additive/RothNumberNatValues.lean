@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `SqueezeBench/Problems/Roth/README.md` (leansolving/SqueezeBench):
-Copyright the SqueezeBench contributors.
+The source file and the applicable license files name no copyright holder.
 Authors: P. Manrique, H. Xia, S. Szeider.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The statement expresses the values tabulated at commit e2e19eef093a77882da57f348def029533ec2d5e
