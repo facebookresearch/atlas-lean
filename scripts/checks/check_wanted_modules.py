@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Report a WantedExt module that declares nothing, and a wanted theorem that is already proved.
+"""Report a WantedExt module that declares nothing or that no wanted statement needs, and a wanted
+theorem that is already proved.
 
 When a module's last wanted statement is proved, its results move to a proved library and the
 module is deleted (WantedExt/README.md). A module left behind that only imports other modules,
 perhaps with `export`, `open` or local notation, declares nothing here; an `alias` counts as a
-declaration.
+declaration. A module with no wanted statement must be imported by a module that holds one,
+directly or through other WantedExt modules; otherwise no wanted statement needs it, and what it
+holds belongs in a proved library.
 
 A `theorem_wanted` whose full name is also the full name of a `theorem` or `lemma` in a library
 outside WantedExt (any other `lean_lib` of lakefile.toml) is proved under that name, so the wanted
@@ -49,6 +52,10 @@ NAME = r"(?:«[^»\n]*»|[^\s(){}\[\]⦃⦄:«])+"
 THEOREM = re.compile(
     r"^[ \t]*" + PREFIX + ATTRIBUTES + r"(?P<modifiers>" + MODIFIER + r"*)"
     r"(?P<kind>theorem_wanted|theorem|lemma)\s+(?P<name>" + NAME + r")", re.M)
+WANTED = re.compile(
+    r"^[ \t]*" + PREFIX + ATTRIBUTES + MODIFIER + r"*(?:theorem_wanted|proof_wanted|def_wanted|instance_wanted)\b",
+    re.M)
+IMPORT = re.compile(r"\bimport\s+(?:all\s+)?([\w.'«»!?]+(?:[ \t]+[\w.'«»!?]+)*)")
 CANDIDATE = re.compile(r"\b(?:theorem|lemma)\s+(" + NAME + r")")
 TOKEN = re.compile(r'/-|--|«|r#*"|"|\'|[{}]')
 CHAR = re.compile(r"'(?:\\(?:u\{[0-9A-Fa-f]+\}|x[0-9A-Fa-f]{2}|.)|[^\\'\n])'")
@@ -161,6 +168,21 @@ def declares_something(source: str) -> bool:
     return any("local" not in match["modifiers"].split() for match in DECLARATION.finditer(source))
 
 
+def unneeded(sources: dict[str, str]) -> list[str]:
+    """The modules of *sources* (module name to code) with no wanted statement that no module holding
+    one imports, directly or through other modules of *sources*."""
+    imports = {module: {name.replace("«", "").replace("»", "") for names in IMPORT.findall(text)
+                        for name in names.split()}
+               for module, text in sources.items()}
+    needed = {module for module, text in sources.items() if WANTED.search(text)}
+    pending = list(needed)
+    while pending:
+        for imported in imports[pending.pop()] & sources.keys() - needed:
+            needed.add(imported)
+            pending.append(imported)
+    return sorted(sources.keys() - needed)
+
+
 def theorems(source: str) -> list[tuple[str, str, set[str], int]]:
     """The kind, full name, modifiers and line of each `theorem_wanted`, `theorem` and `lemma` in
     *source*, the output of `code`."""
@@ -224,6 +246,19 @@ def main() -> int:
         for path in empty:
             print(f"  {path}", file=sys.stderr)
         status = 1
+    readable = {path: text for path, text in sources.items() if text is not None}
+    module = {path: path.relative_to(ROOT).with_suffix("").as_posix().replace("/", ".") for path in readable}
+    unused = set(unneeded({module[path]: text for path, text in readable.items()}))
+    orphans = [path.relative_to(ROOT).as_posix() for path in readable
+               if module[path] in unused and path.relative_to(ROOT).as_posix() not in empty]
+    if orphans:
+        print(f"{label} [wanted modules]: {len(orphans)} {LIBRARY} module(s) hold no wanted statement and no "
+              "wanted statement needs them: no module holding one imports them, directly or through other "
+              f"{LIBRARY} modules. Move each one to the matching proved library (WantedExt/README.md):",
+              file=sys.stderr)
+        for path in orphans:
+            print(f"  {path}", file=sys.stderr)
+        status = 1
 
     wanted: dict[str, list[str]] = {}
     for path, text in sources.items():
@@ -259,12 +294,12 @@ def main() -> int:
             print(entry, file=sys.stderr)
         status = 1
     if not status:
-        print(f"ok [wanted modules]: every {LIBRARY} module declares something, and no theorem_wanted is "
-              f"proved under its full name outside {LIBRARY}.")
+        print(f"ok [wanted modules]: every {LIBRARY} module declares something, a wanted statement needs "
+              f"each one, and no theorem_wanted is proved under its full name outside {LIBRARY}.")
         return 0
     if not FAIL_CLOSED:
-        print(f"report-only [wanted modules]: {len(empty) + len(proved)} finding(s) and {len(unreadable)} "
-              "unreadable file(s), listed above, do not fail the check yet (FAIL_CLOSED is False).")
+        print(f"report-only [wanted modules]: {len(empty) + len(orphans) + len(proved)} finding(s) and "
+              f"{len(unreadable)} unreadable file(s), listed above, do not fail the check yet (FAIL_CLOSED is False).")
         return 0
     return status
 
