@@ -1,6 +1,6 @@
 # Initial affine structure and refinement for single-prime Sudoku
 
-For a prime $p>48$ and a board width divisible by $p^2$, the initial structure theorem assigns to any solution of the single-prime line rule an integer affine form $An+Bm+C$ not identically zero modulo $p$. The digit at a cell agrees with that form modulo $p$ wherever the form is nonzero modulo $p$. The coefficients are unique modulo $p$, and every column is nonconstant if and only if $p\nmid B$.
+For a prime $p>48$ and a board width $N$ that is a positive multiple of $p^2$, the initial structure theorem assigns to any solution of the single-prime line rule an integer affine form $An+Bm+C$ not identically zero modulo $p$. The digit at a cell agrees with that form modulo $p$ wherever the form is nonzero modulo $p$. The coefficients are unique modulo $p$, and every column is nonconstant if and only if $p\nmid B$.
 
 ## Depends on
 

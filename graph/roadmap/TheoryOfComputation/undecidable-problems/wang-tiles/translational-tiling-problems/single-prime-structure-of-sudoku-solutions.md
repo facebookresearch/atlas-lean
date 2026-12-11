@@ -1,6 +1,6 @@
 # Single-prime structure in the decorated Sudoku construction
 
-The one-prime structure results concern fillings satisfying the single-prime Sudoku line rule for a prime $p>48$ and a width divisible by $p^2$. The initial structure theorem describes the filling modulo $p$ away from the zero set of an integer affine form. At each finite precision $r$, the intermediate structure theorem gives an integer affine form for a solution with every column nonconstant; its coefficients can depend on $r$.
+The one-prime structure results concern fillings satisfying the single-prime Sudoku line rule for a prime $p>48$ and a width $N$ that is a positive multiple of $p^2$. The initial structure theorem gives an integer affine form $L(n,m)$: at each cell where $L(n,m)\not\equiv0\pmod p$, the digit is the residue of $L(n,m)$ modulo $p$. At each finite precision $r$, the intermediate structure theorem gives an integer affine form for a solution with every column nonconstant; its coefficients can depend on $r$.
 
 ## Depends on
 
