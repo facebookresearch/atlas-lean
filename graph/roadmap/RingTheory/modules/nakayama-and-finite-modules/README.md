@@ -21,6 +21,10 @@ separate condition, that the relations too have a finite generating set.
 - [Lifting generators from the residue vector space](lifting-generators.md)
 - [The minimum number of generators over a local ring](generator-number.md)
 
+## Finite generation of quotients
+
+- [Submodules with finitely generated quotients](submodules-with-finitely-generated-quotients/README.md)
+
 ## Finite presentations
 
 - [Finite presentation of a module](finite-presentation.md)
