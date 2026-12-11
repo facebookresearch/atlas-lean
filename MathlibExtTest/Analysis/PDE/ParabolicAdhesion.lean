@@ -11,6 +11,7 @@ module
 import MathlibExt.Analysis.PDE.EmpiricalTransport
 import MathlibExt.Analysis.PDE.ParabolicAdhesion
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! # Checks of angular normalization, stress, and the vanishing sensing radius -/
 
