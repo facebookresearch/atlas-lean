@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Order.Lattice.Nat
-import Mathlib.Data.Fintype.Defs
 import Lean.Elab.Tactic.Omega
 
 /-!
@@ -258,8 +257,9 @@ private theorem rootOK {e t a} (h : Good e t a) : Allowed e (root e t a) := by
 private theorem chooseFork : ∀ e b x y : Bool, Allowed e b → Allowed e x → Allowed e y →
     ∃ u v, Allowed e u ∧ Allowed e v ∧ BranchGenomes e b u v ∧
       change u x + change v y = change b x + change b y - 1 := by
-  unfold Allowed BranchGenomes change
-  decide
+  intro e b x y hb hx hy
+  refine ⟨x, if b = x then y else b, hx, ?_⟩
+  cases e <;> cases b <;> cases x <;> cases y <;> simp_all [Allowed, BranchGenomes, change]
 
 private def Entry (e : Bool) (s : SpeciesTree) (p : List Bool) (t : GeneTree) : Prop :=
   ∀ a, Good e t a → ∀ b, Allowed e b →
@@ -302,7 +302,8 @@ private theorem upper {s p t} (h : Fits s p t) (e : Bool) : Entry e s p t := by
   | descend i other h ih =>
     intro a ha b hb
     have hh := History.lossSpe i (ih a ha b hb) (Extinct.loss (s := other))
-    convert hh using 1 <;> simp <;> omega
+    convert hh using 1 <;> simp
+    omega
   | leftAt hl hr ihl ihr =>
     exact branchEntry (.leftAt _) rfl (by simp [losses, Routes.left, Routes.right]) ihl ihr
   | rightAt hl hr ihl ihr =>
@@ -312,14 +313,16 @@ private theorem upper {s p t} (h : Fits s p t) (e : Bool) : Entry e s p t := by
     have hh := History.spe i (ihl a ha b hb) (ihr z hz b hb)
     simp only [List.isEmpty_nil, Bool.true_and, List.length_nil, Nat.zero_add, root]
     apply arrive hb hc
-    convert hh using 1 <;> simp only [total, dlTreeCost, extra, losses, dup, Nat.sub_zero] <;> omega
+    convert hh using 1
+    simp only [total, dlTreeCost, extra, losses, dup, Nat.sub_zero]
+    omega
 
 /-- A gene family with observed LCA at address `p` in `s` may originate at `s` itself, or in
 any successive child on that path; `q` is the remaining path from the chosen species `u`.
 Sources: Anselmetti et al. (2021), §2.1, Definition 1. -/
 inductive StartsAt : SpeciesTree → List Bool → SpeciesTree → List Bool → Prop where
   | here {s p} : StartsAt s p s p
-  | below {s p u q} (i : Bool) (other : SpeciesTree) : StartsAt s p u q →
+  | descend {s p u q} (i : Bool) (other : SpeciesTree) : StartsAt s p u q →
       StartsAt (.join i s other) (i :: p) u q
 
 /-- A reconciliation starts at an original vertex, either at the species root or in a daughter
@@ -343,7 +346,7 @@ private theorem origin {s p t} (h : Fits s p t) : ∃ u, StartsAt s p u [] ∧ F
     cases h with
     | descend _ other h =>
       obtain ⟨u, hh, hf⟩ := origin h
-      exact ⟨u, .below _ other hh, hf⟩
+      exact ⟨u, .descend _ other hh, hf⟩
 termination_by p.length
 
 private theorem attains {s p t e} (h : Fits s p t) (a : t.Labels) (ha : Good e t a) :
