@@ -522,18 +522,19 @@ $\sum_\theta \pi(\theta) t(\theta)$ of the mechanisms. For nonnegative numbers
 $\lambda[\theta \to \hat\theta]$, with $\lambda[\theta \to \theta] = 0$, and $\kappa[\theta]$
 satisfying the flow conservation equations
 
-$$\sum_{\hat\theta} \lambda[\hat\theta \to \theta]
-- \sum_{\hat\theta} \lambda[\theta \to \hat\theta] + \kappa[\theta] = \pi(\theta)
+$$\sum_{\hat\theta} \lambda[\hat\theta \to \theta] -
+\sum_{\hat\theta} \lambda[\theta \to \hat\theta] + \kappa[\theta] = \pi(\theta)
 \quad \text{for each } \theta,$$
 
 the generalized virtual value of an allocation $a$ for a type $\theta$ is
 
-$$\bar u(a, \theta) = u(a, \theta)
-- \sum_{\hat\theta} \frac{\lambda[\theta \to \hat\theta]}{\pi(\theta)}
+$$\bar u(a, \theta) = u(a, \theta) -
+\sum_{\hat\theta} \frac{\lambda[\theta \to \hat\theta]}{\pi(\theta)}
 \bigl(u(a, \hat\theta) - u(a, \theta)\bigr),$$
 
 with $E\bar u(p, \theta) = \sum_a p(a) \bar u(a, \theta)$ and
 $\bar u_{\max}(\theta) = \max_a \bar u(a, \theta)$. Then:
+
 1. for all such numbers, every mechanism $(x, t)$ satisfies
    $\sum_\theta \pi(\theta) t(\theta) \le \sum_\theta \pi(\theta) E\bar u(x(\theta), \theta)
    \le \sum_\theta \pi(\theta) \bar u_{\max}(\theta)$;
@@ -543,7 +544,7 @@ $\bar u_{\max}(\theta) = \max_a \bar u(a, \theta)$. Then:
 
 Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
 85(2) (2017), 453–488 (the version read: the published version, on the author's page),
-Section 4.1: the linear program (4.1)–(4.5) and its dual (4.6)–(4.8) (pp. 466–467), the flow
+Section 4.1: the linear program (4.2)–(4.5) and its dual (4.6)–(4.8) (pp. 466–467), the flow
 conservation equations (4.7) and the generalized virtual values (4.9) (p. 467), the chain (4.10)
 and its proof (pp. 468–469), and Lemma 4.1 (p. 469), which are stated there for finite $\Theta$
 and $X$ and a type distribution with full support, with the multipliers in the opposite
