@@ -5,6 +5,7 @@ Probabilistic finite automata, labeled Markov chains and nondeterministic probab
 - [Emptiness of polynomially ambiguous commutative probabilistic automata is undecidable](emptiness-of-polynomially-ambiguous-commutative.md)
 - [Equivalence of nondeterministic probabilistic automata is undecidable](equivalence-of-nondeterministic-probabilistic.md)
 - [Injectivity of linearly ambiguous four-state probabilistic automata is undecidable](injectivity-of-linearly-ambiguous-probabilistic.md)
+- [Strict emptiness at one half is undecidable for simple probabilistic automata](strict-emptiness-for-simple-probabilistic-automata.md)
 - [Stochastic resolvability of NFAs is undecidable](stochastic-resolvability-of-nfas-is-undecidable.md)
 - [The isolation problem is undecidable for linearly ambiguous probabilistic automata](isolation-for-linearly-ambiguous-probabilistic.md)
 - [The strict threshold problem for total variation distance is undecidable](strict-threshold-for-total-variation-distance-is.md)

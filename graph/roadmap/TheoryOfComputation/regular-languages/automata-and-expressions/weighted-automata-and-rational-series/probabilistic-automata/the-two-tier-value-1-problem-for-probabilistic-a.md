@@ -26,7 +26,7 @@ algorithm.
 
 ## Proof depends on
 
-- [Fixed-cut-point emptiness for probabilistic automata is undecidable](../fixed-cut-point-emptiness-is-undecidable.md)
+- [Strict emptiness at one half is undecidable for simple probabilistic automata](strict-emptiness-for-simple-probabilistic-automata.md)
 
 ## Expansion
 
@@ -34,10 +34,7 @@ The proof reuses the reduction of Gimbert and Oualhadj from emptiness to the val
 automaton $\mathcal{A}$ with transition probabilities $0$, $\frac{1}{2}$ or $1$, it builds an automaton $\mathcal{B}$ over the
 alphabet of $\mathcal{A}$ extended with two letters, with two copies of the states of $\mathcal{A}$ and three further states, such
 that some word $w$ has $P_{\mathcal{A}}(w) > \frac{1}{2}$ if and only if some two-tier sequence $(u v^n)^{2^n}$ has acceptance
-probability in $\mathcal{B}$ tending to $1$. Emptiness, whether some word is accepted with probability above $\frac{1}{2}$, is
-undecidable (Paz), and the reduction needs it for automata with transition probabilities $0$, $\frac12$ and $1$, which the proof
-of Gimbert and Oualhadj gives (as the source notes before the construction). A good expansion adds and links a page for that
-restricted emptiness result.
+probability in $\mathcal{B}$ tending to $1$. The source notes before the construction that its input must be simple; the strict half-threshold emptiness theorem of Gimbert and Oualhadj supplies exactly that case.
 
 ## Sources
 

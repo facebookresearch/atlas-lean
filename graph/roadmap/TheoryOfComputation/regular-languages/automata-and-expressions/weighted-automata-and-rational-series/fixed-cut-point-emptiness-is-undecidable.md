@@ -24,6 +24,7 @@ Each question asks whether its cut-point language is nonempty; deciding emptines
 
 - [The Post correspondence problem is undecidable for five pairs of words](../../../undecidable-problems/post-correspondence-problem/the-post-correspondence-problem-is-undecidable-f.md)
 - [Cut-point nonemptiness encodes Neary's five-pair instances](post-correspondence-reduction-to-cut-point-nonemptiness.md)
+- [Undecidability at cut-point $1/7$ for four positive doubly stochastic seven-state matrices (Theorem 1(a))](probabilistic-automata/probabilistic-automaton-emptiness-is-undecidable.md)
 - [Gap amplification for probabilistic automata](gap-amplification-for-probabilistic-automata.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
