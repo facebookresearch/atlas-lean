@@ -50,7 +50,8 @@ Lean's conventions $x / 0 = 0$, $\log 0 = 0$ and $\sqrt{x} = 0$ for $x < 0$ make
 bonus $0$ for $s = 0$ and for $s > T$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5, line 3 (p. 7).
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 noncomputable def horizonBonus (T s : ℕ) : ℝ := Real.sqrt (2 * Real.log ((T : ℝ) / s) / s)
@@ -59,7 +60,8 @@ noncomputable def horizonBonus (T s : ℕ) : ℝ := Real.sqrt (2 * Real.log ((T 
 bonus $\sqrt{2\log(T/s)/s}$ is nonnegative, including zero-count inputs.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5, line 3 (p. 7).
 This statement uses the total real square-root convention.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
@@ -70,18 +72,21 @@ horizon bonus equals the UCB($\delta$) bonus $\sqrt{2\log(1/\delta)/s}$ at $\del
 Both expressions use total real division at zero.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5, line 3 (p. 7).
 The source does not state the change of parameter.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem horizonBonus_eq_bonus (T s : ℕ) : horizonBonus T s = UCB.bonus ((s : ℝ) / T) s := by
   rw [horizonBonus, UCB.bonus, one_div_div]
 
-/-- **Squared horizon bonus.** For integer counts $1\le s\le T$, the squared exploration bonus
-at count $s$, multiplied by $s$, equals $2\log(T/s)$.
+/-- **Squared horizon bonus.** For the UCB$^\ast$ exploration bonus at horizon $T$ and arm-pull
+count $1\le s\le T$, multiplying the squared bonus by $s$ gives $2\log(T/s)$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5, line 3 (p. 7).
+The algorithm specifies the exploration bonus; the paper does not state this algebraic identity.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem mul_horizonBonus_sq {T s : ℕ} (hs : 0 < s) (hsT : s ≤ T) :
@@ -102,8 +107,9 @@ $\mu_j+\varepsilon$ with probability at most $\exp(-s\varepsilon^2/2)$ for every
 Probability is under the independent reward-stack law.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
-UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6;
+states the UCB$^\ast$ index in Algorithm 5 and gives Theorem 8, both on p. 7); the source
+does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem measureReal_empMean_ge
@@ -126,8 +132,9 @@ If the centered arm rewards are $1$-sub-Gaussian, then under the independent sta
 $T\Pr(M+B\le\mu-\varepsilon)\le s\exp(-s\varepsilon^2/2)$ for every $\varepsilon>0$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
-UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6;
+states the UCB$^\ast$ index in Algorithm 5 and gives Theorem 8, both on p. 7); the source
+does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem measureReal_empMean_add_bonus_le
@@ -171,8 +178,9 @@ theorem measureReal_empMean_add_bonus_le
 $C$ such that $\sum_{s=1}^T(1+s)\exp(-s\varepsilon^2/2)\le C$ for every natural $T$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
-UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6;
+states the UCB$^\ast$ index in Algorithm 5 and gives Theorem 8, both on p. 7); the source
+does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem sum_exp_tails_bounded {ε : ℝ} (hε : 0 < ε) :
