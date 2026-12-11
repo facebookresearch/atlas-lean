@@ -145,9 +145,10 @@ structure AssignmentNotions (E : LargeFirmEconomy) where
   DifferentiallyAssortative : Measure (ℝ≥0 × ℝ≥0 × ℝ≥0) → Prop
 
 /-- **Assignment economy with large firms.** Worker types $x$ and firm types $y$ in
-$[0, \infty)$ are distributed according to finite Borel measures $H_w$ and $H_f$. Output is given
-by a function $F(x, y, l, r)$: a firm of type $y$ that puts resources $r$ on $l$ workers of type
-$x$ produces $F(x, y, l, r)$. The function $F$ is twice continuously differentiable on
+$[0, \infty)$ are distributed according to finite Borel measures $H_w$ and $H_f$. Each firm owns
+one unit of a resource, such as a manager's time, which it can spread over worker types. Output
+is given by a function $F(x, y, l, r)$: a firm of type $y$ that puts resources $r$ on $l$ workers
+of type $x$ produces $F(x, y, l, r)$. The function $F$ is twice continuously differentiable on
 $(0, \infty)^4$, satisfies $F(x, y, c l, c r) = c\, F(x, y, l, r)$ for $c > 0$ on $[0, \infty)^4$
 and $F_{33} < 0$ on $(0, \infty)^4$, and is positive on $(0, \infty)^4$. It is strictly increasing
 and strictly concave in $l$ on $(0, \infty)$ when $x, y, r > 0$, and in $r$ when $x, y, l > 0$.
@@ -177,17 +178,15 @@ values of $F$ on $[0, \infty)^4$ enter. The economy comes with:
   $\{(x, \mu(x), \theta(x))\}$ for functions $\mu$ and $\theta$ that are differentiable on
   $[0, \infty)$, with $\theta > 0$ and $\mu$ strictly monotone there.
 
-Source: J. Eeckhout and P. Kircher, *Assortative matching with large firms*, Econometrica 86
-(2018), pp. 88–92: the agents, the output function with constant returns and its assumptions
-(p. 89, with the Inada conditions for $x, y, r > 0$ in footnote 3), $f$ (2), the firm's problem
-(3), feasibility (4), Definition 1 and the definitions of assortative matching. The source
-assumes $F$ twice differentiable; differentiability on $(0, \infty)^4$ rather than up to the
-boundary is introduced here, since the Inada condition at $l = 0$ rules out a continuous $F_3$
-there. The source describes allocations by each firm's distribution functions, asks for market
-clearing on intervals where wages are positive almost everywhere, and defines assortative
-matching with the supports of the firms' labor demands; the formulation with one measure on
-$(x, y, \theta)$, with wages positive at every point of the interval and with the support of the
-type allocation, is a restatement introduced here. -/
+Source: introduced here, for the assignment economy of J. Eeckhout and P. Kircher, *Assortative
+matching with large firms*, Econometrica 86 (2018), pp. 88–92 (the agents, the output function
+with constant returns and its assumptions, with the Inada conditions for $x, y, r > 0$ in
+footnote 3 on p. 89, $f$ (2), the firm's problem (3), feasibility (4), Definition 1 and the
+definitions of assortative matching), which is stated there with $F$ twice differentiable, the
+type distributions and each firm's allocation described by distribution functions, feasibility
+imposed on intervals of worker types, market clearing on intervals where wages are positive
+almost everywhere, and assortative matching defined through the supports of the firms' labor
+demands. -/
 noncomputable def assignmentEconomy (E : LargeFirmEconomy) : AssignmentNotions E where
   f x y θ := E.F (x, y, θ, 1)
   F_eq x y l r hr := by
@@ -352,10 +351,10 @@ Then $f$ is $\mathcal R$-integrable, and every feasible allocation $\mathcal R'$
 $\mathcal R'$-integrable has total output $\int f\, d\mathcal R' \le \int f\, d\mathcal R$.
 
 Source: J. Eeckhout and P. Kircher, *Assortative matching with large firms*, Econometrica 86
-(2018), p. 118, the proof of Proposition 1, Part I, with aggregate output (49), and p. 94: there
-the first welfare theorem, in this economy with quasi-linear utility, makes an equilibrium
-allocation give at least the aggregate output of every feasible allocation. The conditions on
-profits, wages and the use of resources, and the argument, are derived here. -/
+(2018), p. 118, the proof of Proposition 1, Part I, with aggregate output (49), and p. 94, where
+the authors appeal to the first welfare theorem, payoffs being linear in money, for an
+equilibrium allocation giving at least the aggregate output of every feasible allocation. The
+conditions on profits, wages and the use of resources, and the argument, are derived here. -/
 theorem integral_le_integral_of_isEquilibrium (E : LargeFirmEconomy) {w : ℝ≥0 → ℝ≥0}
     {R : Measure (ℝ≥0 × ℝ≥0 × ℝ≥0)} (hR : (assignmentEconomy E).IsEquilibrium w R)
     {π : ℝ≥0 → ℝ}
