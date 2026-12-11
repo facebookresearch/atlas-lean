@@ -9,8 +9,6 @@ For every $f$ in the domain $\mathcal D(A)$ and every $t,s\ge 0$,
 $$\mathbb E\!\left[\int_t^{t+s}(Af)(X_r)\,dr\;\middle|\;\mathcal F_t\right]
 =\int_0^s(T_u Af)(X_t)\,du\qquad\text{almost surely}.$$
 
-Indeed, $Af\in C(E)$ is bounded, and $(r,\omega)\mapsto (Af)(X_r(\omega))$ is jointly measurable. The map $(u,x)\mapsto(T_u Af)(x)$ is continuous by continuity in the supremum norm and continuity in $x$. Thus the right side is $\mathcal F_t$-measurable, and both integrals are bounded in absolute value by $s\lVert Af\rVert_\infty$. For $B\in\mathcal F_t$, apply Fubini to the left integral tested against $\mathbf 1_B$, use the Markov property at each fixed $u=r-t$, and apply Fubini again. This gives equal integrals over $B$ without requiring a single exceptional null set valid for all $u$.
-
 ## Depends on
 
 - [Strongly continuous semigroups and their generators](../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md)
@@ -24,4 +22,6 @@ Indeed, $Af\in C(E)$ is bounded, and $(r,\omega)\mapsto (Af)(X_r(\omega))$ is jo
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), Chapter 4, §1, proof of Proposition 1.7 (conditioning the time integral in the generator martingale), <https://doi.org/10.1002/9780470316658>.
+- T. G. Kurtz, [*Generators, martingale problems, and stochastic equations*](https://mathweb.ucsd.edu/~williams/seminars/stoch/kurtzlecture1a19.pdf), UC San Diego, January 17, 2019, slides 2–3. Slide 2 fixes the filtration in the Markov property; slide 3 identifies the semigroup integral with the conditional mean of the future drift relative to that filtration.
+- O. Kallenberg, *Foundations of Modern Probability*, 1st ed., Springer (1997), Lemma 7.1 (the extended Markov property for the given filtration, applied to the bounded time integral along the future path).
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), Chapter 4, §1, proof of Proposition 1.7 (the natural-filtration calculation), <https://doi.org/10.1002/9780470316658>.

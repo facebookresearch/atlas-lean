@@ -29,4 +29,6 @@ The time integral is adapted by progressive measurability, and $|M_t^f|\le 2\lVe
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), Chapter 4, Proposition 1.7 (the generator martingale) and §3 (the martingale problem with a specified initial law), <https://doi.org/10.1002/9780470316658>.
+- T. G. Kurtz, [*Generators, martingale problems, and stochastic equations*](https://mathweb.ucsd.edu/~williams/seminars/stoch/kurtzlecture1a19.pdf), UC San Diego, January 17, 2019, slides 2–4. The Markov property, the conditional drift identity and the martingale conclusion all use the same given filtration.
+- O. Kallenberg, *Foundations of Modern Probability*, 1st ed., Springer (1997), Lemma 7.1 (the conditional law of the future for a process Markov with respect to a given filtration) and Lemma 17.21 (Dynkin's formula for the canonical Feller process).
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), Chapter 4, Proposition 1.7 (the natural-filtration generator martingale) and §3 (the martingale problem with a specified filtration and initial law), <https://doi.org/10.1002/9780470316658>.
