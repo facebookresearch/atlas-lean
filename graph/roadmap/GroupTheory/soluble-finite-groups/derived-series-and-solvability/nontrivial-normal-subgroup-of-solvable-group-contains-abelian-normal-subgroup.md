@@ -13,7 +13,7 @@ Let $G$ be a nontrivial [solvable group](../solvable-group.md). Then every nontr
 - [A group that embeds in a solvable group is solvable](a-group-embedding-in-a-solvable-group-is-solvable.md), for the solvability of $N$
 - [Derived series](derived-series.md), to take $A$ the last nontrivial term of the derived series of $N$
 - [Terms of the derived series are characteristic](terms-of-the-derived-series-are-characteristic.md), applied inside $N$
-- [Characteristic subgroup](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/characteristic-subgroup.md), since each conjugation by an element of $G$ restricts to an automorphism of the normal subgroup $N$ and therefore preserves its characteristic terms
+- [Characteristic subgroup](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/characteristic-subgroup.md)
 
 ## Sources
 

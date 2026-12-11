@@ -14,9 +14,9 @@ Let $G$ be a nontrivial finite [solvable group](../solvable-group.md), and let $
 
 ## Proof depends on
 
-- [A nontrivial normal subgroup of a solvable group contains a nontrivial abelian normal subgroup](nontrivial-normal-subgroup-of-solvable-group-contains-abelian-normal-subgroup.md), applied to $N$: minimality forces that abelian subgroup to equal $N$
-- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md), so for a prime $p$ dividing $|N|$, the subgroup $N[p]=\{x\in N:x^p=1\}$ is nontrivial
-- [Characteristic subgroup](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/characteristic-subgroup.md), since every automorphism of $N$ preserves $N[p]$; conjugation by $G$ restricts to such automorphisms, so minimality gives $N[p]=N$
+- [A nontrivial normal subgroup of a solvable group contains a nontrivial abelian normal subgroup](nontrivial-normal-subgroup-of-solvable-group-contains-abelian-normal-subgroup.md)
+- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md)
+- [Characteristic subgroup](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/characteristic-subgroup.md)
 - [Invariant factor decomposition of finite abelian groups](../../abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md), for a finite abelian group in which every element satisfies $x^p = 1$
 
 ## Sources
