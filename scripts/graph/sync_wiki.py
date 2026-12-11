@@ -193,9 +193,12 @@ BOLD_LEAD = re.compile(rf"\*\*(?P<lead>{wiki.BOLD_RUN})\*\*(?P<stop>[.:]?)")
 # A folder page's list item, and a heading that links a part, as generate_wiki writes them.
 LIST_LINK = re.compile(r"^- \[.*\]\(([^()\s]+)\)$")
 HEADING_LINK = re.compile(r"^#{2,6} \[.*\]\(([^()\s]+)\)$")
+# A link's text as the site reads one in an item: escapes, one level of brackets written in matched pairs that open no
+# link of their own (no "(" right after), as in "on [-1, 1]" or "[0,1]-valued", and any other character but "]".
+ITEM_LABEL = r"(?:\\.|\[(?:\\.|[^\\\[\]])*\](?!\()|[^\\\]])*"
 # An item that links a page of the folder first, its title, that link and any text after it; and a part's heading, its
 # title and link.
-OWN_ITEM = re.compile(r"^- \[((?:\\.|[^\\\]])*)\]\((?!\.\./)([^():\s]+)\)(.*)$", re.S)
+OWN_ITEM = re.compile(rf"^- \[({ITEM_LABEL})\]\((?!\.\./)([^():\s]+)\)(.*)$", re.S)
 PART_HEADING = re.compile(r"^ {0,3}#{2,6}[ \t]+\[(.*)\]\((part-\d+/README\.md)\)$")
 # A part list's item that the sync copies, and a copy of one: "- [title](page)" and any text after it, on one line,
 # with no code or bracket in either text, no "<" that could open HTML and no backslash that could escape a bracket, a
