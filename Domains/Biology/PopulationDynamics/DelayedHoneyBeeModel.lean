@@ -149,7 +149,6 @@ theorem threshold_formula (p : Parameters) : p.threshold =
   unfold threshold midpoint survival ratio
   rw [Real.exp_neg]
   field_simp [p.db_pos.ne', p.dh_pos.ne', (Real.sqrt_pos.2 p.K_pos).ne']
-  <;> ring
 
 /-- The zero brood/adult pair always has both rates zero on its constant history.
 Sources: Chen et al., arXiv:2003.09796, Theorem 3.2. -/
@@ -337,22 +336,99 @@ theorem stability_inequalities (p : Parameters) (ha : p.α = 0) (ht : 1 < p.thre
     field_simp [p.dh_pos.ne'] at hq
     field_simp [(hden H).ne']
     linear_combination -p.K * hq
-  · have hs : p.lower ^ 2 < p.K := by nlinarith [sq_lt_sq' (by linarith [Real.sqrt_pos.2 p.K_pos]) hlo, p.sK]
+  · have hs : p.lower ^ 2 < p.K := by
+      nlinarith [sq_lt_sq' (by linarith [Real.sqrt_pos.2 p.K_pos]) hlo, p.sK]
     nlinarith [mul_lt_mul_of_pos_right hs p.dh_pos]
-  · have hs : p.K < p.upper ^ 2 := by nlinarith [sq_lt_sq' (by linarith [Real.sqrt_pos.2 p.K_pos]) hhi, p.sK]
+  · have hs : p.K < p.upper ^ 2 := by
+      nlinarith [sq_lt_sq' (by linarith [Real.sqrt_pos.2 p.K_pos]) hhi, p.sK]
     nlinarith [mul_lt_mul_of_pos_right hs p.dh_pos]
+
+-- Convexity of exp compares the brood-to-adult ratio at different brood mortalities.
+private theorem ratio_le (p q : Parameters) (ht : q.τ = p.τ) (hb : q.db ≤ p.db)
+    (hh : q.dh ≤ p.dh) : q.ratio ≤ p.ratio := by
+  have hq := mul_pos q.db_pos p.τ_pos
+  have hp := mul_pos p.db_pos p.τ_pos
+  have hsec := Real.convexOn_exp.secant_mono (a := 0) (x := q.db * p.τ) (y := p.db * p.τ)
+    (mem_univ _) (mem_univ _) (mem_univ _) hq.ne' hp.ne' (mul_le_mul_of_nonneg_right hb p.τ_pos.le)
+  simp only [Real.exp_zero, sub_zero] at hsec
+  have hfrac : (Real.exp (q.db * p.τ) - 1) / q.db ≤ (Real.exp (p.db * p.τ) - 1) / p.db := by
+    apply (div_le_div_iff₀ q.db_pos p.db_pos).2
+    apply (mul_le_mul_iff_left₀ p.τ_pos).mp
+    convert (div_le_div_iff₀ hq hp).mp hsec using 1 <;> ring
+  rw [ratio, ratio, ht, mul_div_assoc, mul_div_assoc]
+  exact mul_le_mul hh hfrac
+    (div_nonneg (sub_nonneg.2 (Real.one_le_exp_iff.mpr hq.le)) q.db_pos.le) p.dh_pos.le
+
+/-- Compare two colonies at the same delay. Suppose `p` is supercritical, `q.r ≥ p.r`, and
+`q.K ≤ p.K`, `q.α ≤ p.α`, `q.db ≤ p.db`, `q.dh ≤ p.dh`, with at least one strict improvement.
+Then `q` is also supercritical: its lower equilibrium is strictly smaller and its upper
+equilibrium strictly larger. Each one-parameter comparison follows by keeping the others fixed.
+Sources: Chen et al., arXiv:2003.09796, Proposition 3.1; the simultaneous comparison, including
+positive brood regulation when varying the death rates, is derived here from equation (7). -/
+theorem equilibrium_comparison (p q : Parameters) (hp : 1 < p.threshold) (ht : q.τ = p.τ)
+    (hr : p.r ≤ q.r) (hK : q.K ≤ p.K) (ha : q.α ≤ p.α) (hb : q.db ≤ p.db) (hh : q.dh ≤ p.dh)
+    (hne : p.r < q.r ∨ q.K < p.K ∨ q.α < p.α ∨ q.db < p.db ∨ q.dh < p.dh) :
+    1 < q.threshold ∧ q.lower < p.lower ∧ p.upper < q.upper := by
+  have hsurv : p.survival ≤ q.survival := by
+    rw [survival, survival, ht, Real.exp_le_exp]
+    exact neg_le_neg (mul_le_mul_of_nonneg_right hb p.τ_pos.le)
+  have hnum := mul_le_mul hr hsurv p.surv_pos.le q.r_pos.le
+  have hqnum := mul_pos q.r_pos q.surv_pos
+  have h₁ := div_le_div₀ hqnum.le hnum q.dh_pos hh
+  have hrat := p.ratio_le q ht hb hh
+  have h₂ := mul_le_mul ha hrat q.ratio_pos.le p.α_nonneg
+  have hm : p.midpoint ≤ q.midpoint := by unfold midpoint; linarith
+  have hstrict : p.midpoint < q.midpoint ∨ q.K < p.K := by
+    rcases hne with hr' | hk' | ha' | hb' | hh'
+    · have hn := mul_lt_mul_of_pos_right hr' p.surv_pos
+      have hs := mul_le_mul_of_nonneg_left hsurv q.r_pos.le
+      have := div_lt_div₀ (hn.trans_le hs) hh hqnum.le q.dh_pos
+      left; unfold midpoint; linarith
+    · exact Or.inr hk'
+    · have hn := mul_lt_mul_of_pos_right ha' q.ratio_pos
+      have hs := mul_le_mul_of_nonneg_left hrat p.α_nonneg
+      left; unfold midpoint; linarith
+    · have hS : p.survival < q.survival := by
+        rw [survival, survival, ht, Real.exp_lt_exp]
+        exact neg_lt_neg (mul_lt_mul_of_pos_right hb' p.τ_pos)
+      have hn := mul_lt_mul_of_pos_left hS p.r_pos
+      have hs := mul_le_mul_of_nonneg_right hr q.surv_pos.le
+      have := div_lt_div₀ (hn.trans_le hs) hh hqnum.le q.dh_pos
+      left; unfold midpoint; linarith
+    · have := div_lt_div₀' hnum hh' hqnum q.dh_pos
+      left; unfold midpoint; linarith
+  have hq : 1 < q.threshold := (lt_div_iff₀ (Real.sqrt_pos.2 q.K_pos)).2 (by
+    simpa only [one_mul] using (Real.sqrt_le_sqrt hK).trans_lt ((p.midpoint_gt hp).trans_le hm))
+  obtain ⟨hp₀, hpl, hpu, hpProd, _⟩ := p.two_equilibria hp
+  obtain ⟨_, hql, hqu, hqProd, _⟩ := q.two_equilibria hq
+  have sum (z : Parameters) : z.lower + z.upper = 2 * z.midpoint := by unfold lower upper; ring
+  have inside (x : ℝ) (hx : 0 < x) (hxq : x ^ 2 + p.K = 2 * p.midpoint * x) :
+      q.lower < x ∧ x < q.upper := by
+    have hlt : x ^ 2 + q.K < 2 * q.midpoint * x := by
+      rcases hstrict with hs | hs
+      · linarith [mul_lt_mul_of_pos_right hs hx]
+      · linarith [mul_le_mul_of_nonneg_right hm hx.le]
+    have hneg : (x - q.lower) * (x - q.upper) < 0 := by
+      nlinarith only [hlt, hqProd, congrArg (fun a : ℝ => a * x) (sum q)]
+    rcases mul_neg_iff.mp hneg with h | h
+    · exact ⟨by linarith [h.1], by linarith [h.2]⟩
+    · exfalso; linarith [h.1, h.2]
+  obtain ⟨_, _, hs⟩ := p.roots (p.midpoint_gt hp).le
+  exact ⟨hq, (inside _ hp₀ ((hs _).2 (Or.inl rfl))).1,
+    (inside _ ((Real.sqrt_pos.2 p.K_pos).trans hpu) ((hs _).2 (Or.inr rfl))).2⟩
 
 -- Integrating the weighted brood equation cancels the two translated recruitment integrals.
 private theorem brood_nonneg_on (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H)
     {t : ℝ} (ht : 0 ≤ t) (hd : ∀ s ∈ Icc (-p.τ) t, 0 < p.K + H s ^ 2 + p.α * B s) :
     0 ≤ B t := by
   let F (s : ℝ) := Real.exp (p.db * s) * p.recruitment (B s) (H s)
-  have hB := h.brood_cont.mono (Icc_subset_Ici_self (a := -p.τ) (b := t))
-  have hH := h.adult_cont.mono (Icc_subset_Ici_self (a := -p.τ) (b := t))
+  have hB : ContinuousOn B (Icc (-p.τ) t) := h.brood_cont.mono Icc_subset_Ici_self
+  have hH : ContinuousOn H (Icc (-p.τ) t) := h.adult_cont.mono Icc_subset_Ici_self
   have hF : ContinuousOn F (Icc (-p.τ) t) := by
     apply ContinuousOn.mul (f := fun s : ℝ => Real.exp (p.db * s)) (by fun_prop)
     exact (continuousOn_const.mul (hH.pow 2)).div
-      ((continuousOn_const.add (hH.pow 2)).add (continuousOn_const.mul hB)) (fun s hs => (hd s hs).ne')
+      ((continuousOn_const.add (hH.pow 2)).add (continuousOn_const.mul hB))
+      (fun s hs => (hd s hs).ne')
   have hI {a b : ℝ} (ha : a ∈ Icc (-p.τ) t) (hb : b ∈ Icc (-p.τ) t) :
       IntervalIntegrable F volume a b := by
     apply ContinuousOn.intervalIntegrable (μ := volume)
@@ -399,7 +475,8 @@ private theorem brood_nonneg_on (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSo
 continuous history on `[-τ,0]` has nonnegative brood and adult counts for every `t ≥ -τ`.
 Sources: Chen et al., arXiv:2003.09796, Theorem 3.1; integrating equation (1) gives the
 surviving-cohort integral over `[t-τ,t]`, with the constant of integration fixed by compatibility. -/
-theorem nonnegative (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) {t : ℝ} (ht : -p.τ ≤ t) :
+theorem nonnegative (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) {t : ℝ}
+    (ht : -p.τ ≤ t) :
     0 ≤ B t ∧ 0 ≤ H t := by
   rcases le_or_gt t 0 with hhist | hpos
   · exact h.history t ⟨ht, hhist⟩
@@ -413,8 +490,9 @@ theorem nonnegative (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) 
   have hzero := hhist 0 ⟨by linarith, le_rfl⟩
   have hn (s : ℝ) (hs : s ∈ Icc (-p.τ) t) : 0 < D s := by
     by_contra! hneg
-    have hspos : 0 < s := lt_of_not_ge fun hle => (p.K_pos.trans_le (hhist s ⟨hs.1, hle⟩)).not_ge hneg
-    have hc' : ContinuousOn D (Icc 0 s) := hc.mono fun x hx => by linarith [hx.1]
+    have hspos : 0 < s := lt_of_not_ge fun hle =>
+      (p.K_pos.trans_le (hhist s ⟨hs.1, hle⟩)).not_ge hneg
+    have hc' : ContinuousOn D (Icc 0 s) := hc.mono fun _ hx => (neg_nonpos.mpr hτ).trans hx.1
     let A := Icc (0 : ℝ) s ∩ D ⁻¹' {p.K / 2}
     have hnA : A.Nonempty := by
       obtain ⟨u, hu, heq⟩ := intermediate_value_Icc' hspos.le hc'
@@ -441,7 +519,8 @@ theorem nonnegative (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) 
   refine ⟨brood_nonneg_on p h hpos.le hn, ?_⟩
   apply MathlibExt.Analysis.ODE.DiscreteDelay.nonneg_of_hasDerivWithinAt_eq_mul_add
     (c := fun _ => -p.dh) (A := fun s => p.survival * p.recruitment (B (s - p.τ)) (H (s - p.τ)))
-    (t₀ := 0) (t₁ := t) continuous_const (h.adult_cont.mono fun s hs => by linarith [hs.1])
+    (t₀ := 0) (t₁ := t) continuous_const
+    (h.adult_cont.mono fun _ hs => (neg_nonpos.mpr hτ).trans hs.1)
     _ _ (h.history 0 ⟨by linarith, le_rfl⟩).2 t ⟨hpos.le, le_rfl⟩
   · intro s hs
     convert (h.derivatives s hs.1).2 using 1
