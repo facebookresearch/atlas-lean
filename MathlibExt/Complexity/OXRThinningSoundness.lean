@@ -34,9 +34,9 @@ $(3+d+\max\{a,\sqrt{(1-d)^t}\})/4$. For odd sign tables the formula measures acc
 of the OR-of-XOR predicate test.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 7.41, p. 192, and Exercise 7.29(b–d), equation (7.7) and its
-displayed bound, p. 201.
-This bounds the displayed spectral score rather than restating the complete tester theorem. -/
+May 2021 edition, Exercise 7.29(b–d), p. 201, asks for the OXR formula (7.7) and estimates in
+the odd-function test used for Theorem 7.41. The finite upper bound in the stated mean-zero
+setting with the supplied low-degree coefficient control is proved here. -/
 theorem oxr_thinning_soundness {n t : ℕ} (f : BoolCube n → ℝ) (unit : ∀ x, |f x| ≤ 1)
     (mean : (𝔼 x, f x) = 0) (d a : ℝ) (d0 : 0 < d) (d1 : d ≤ 1 / 2) (a0 : 0 ≤ a)
     (small : ∀ J : Finset (Fin n), J.Nonempty → J.card≤t → |boolFourierCoeff n f J|≤a) :
