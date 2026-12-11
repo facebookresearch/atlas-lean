@@ -6,6 +6,7 @@ Let $A$ be self-adjoint on a nonzero separable complex Hilbert space and have si
 
 - [Commutation with a conjugate resolvent pair](commutation-with-a-conjugate-resolvent-pair.md)
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
