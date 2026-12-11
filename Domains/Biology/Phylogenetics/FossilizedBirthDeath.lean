@@ -259,19 +259,24 @@ inductive SampledTree.Chart {X : Type} [MeasurableSpace X] : (X → SampledTree)
   | split {t : X → ℝ} {l r : X → SampledTree} (ht : Measurable t) (hl : Chart l) (hr : Chart r) :
       Chart (fun x => .split (t x) (l x) (r x))
 
-/-- A tree event is measurable when its preimage in every fixed-topology family with measurable
-ages is measurable. Equivalently, measurability is checked separately in each topology's age
-coordinates (taking the coordinate projections as the family).
-Sources: Gavryushkina et al. (2014), Fig. 1, doi:10.1371/journal.pcbi.1003919; coordinate
-σ-algebra. -/
-instance SampledTree.instMeasurableSpace : MeasurableSpace SampledTree where
-  MeasurableSet' A := ∀ {X : Type} [MeasurableSpace X] {g : X → SampledTree},
+/-- An event satisfies the fixed-topology Borel condition when its preimage under every
+fixed-topology measurable age chart is measurable.
+Sources: Gavryushkina et al. (2014), Fig. 1, doi:10.1371/journal.pcbi.1003919; age coordinates. -/
+structure SampledTree.MeasurableEvent (A : Set SampledTree) : Prop where
+  preimage {X : Type} [MeasurableSpace X] {g : X → SampledTree} :
     SampledTree.Chart g → MeasurableSet (g ⁻¹' A)
-  measurableSet_empty := by intro X _ g hg; exact MeasurableSet.empty
-  measurableSet_compl := by intro A h X _ g hg; exact (h hg).compl
-  measurableSet_iUnion f hf := by
+
+/-- A tree event is measurable when its preimage in every fixed-topology family with measurable
+ages is measurable. Thus measurability is checked separately in each topology's age coordinates.
+Sources: Gavryushkina et al. (2014), Fig. 1, doi:10.1371/journal.pcbi.1003919;
+coordinate σ-algebra. -/
+instance SampledTree.instMeasurableSpace : MeasurableSpace SampledTree where
+  MeasurableSet' := SampledTree.MeasurableEvent
+  measurableSet_empty := ⟨fun _ => MeasurableSet.empty⟩
+  measurableSet_compl _ h := ⟨fun hg => (h.preimage hg).compl⟩
+  measurableSet_iUnion f hf := ⟨by
     intro X _ g hg
-    rw [preimage_iUnion]; exact MeasurableSet.iUnion fun n => hf n hg
+    rw [preimage_iUnion]; exact MeasurableSet.iUnion fun n => (hf n).preimage hg⟩
 
 private lemma chart_comp {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
     {g : X → SampledTree} (hg : SampledTree.Chart g) {v : Y → X} (hv : Measurable v) :
@@ -509,8 +514,8 @@ private theorem finiteMass_tsum (p : Rates) (n : ℕ) {X : Type} [MeasurableSpac
       (ENNReal.ofReal p.death * F i x none + ENNReal.ofReal p.fossil * finiteMass p n t (M i t) +
         ENNReal.ofReal p.birth * finiteMass p n t (L i t))
     have hI (i : ℕ) : Measurable (I i) := by
-      have h₁ := finiteMass_meas p n measurable_id (hm i)
-      have h₂ := finiteMass_meas p n measurable_id (hl i)
+      have h₁ := finiteMass_meas p n (F := M i) measurable_id (hm i)
+      have h₂ := finiteMass_meas p n (F := L i) measurable_id (hl i)
       dsimp only [id_eq] at h₁ h₂
       dsimp only [I]; fun_prop
     unfold finiteMass
@@ -519,10 +524,11 @@ private theorem finiteMass_tsum (p : Rates) (n : ℕ) {X : Type} [MeasurableSpac
         (ENNReal.ofReal p.death * (∑' i, F i x none) +
           ENNReal.ofReal p.fossil * (∑' i, finiteMass p n t (M i t)) +
           ENNReal.ofReal p.birth * (∑' i, finiteMass p n t (L i t))) = ∑' i, I i t := by
-      simp only [I, ENNReal.tsum_mul_left, ENNReal.tsum_add]
-    simp_rw [hpoint]
-    rw [lintegral_tsum (fun i => (hI i).aemeasurable)]
-    simp only [ENNReal.tsum_add, ENNReal.tsum_mul_left, I, M, L, Function.comp_def]
+      simp only [I, ENNReal.tsum_mul_left, tsum_add]
+    have heq := (lintegral_tsum (μ := volume.restrict (Ioo 0 h)) (fun i => (hI i).aemeasurable))
+    simp_rw [← hpoint] at heq
+    rw [heq]
+    simp only [tsum_add, ENNReal.tsum_mul_left, I, M, L, Function.comp_def]
 
 private theorem finiteMass_mono (p : Rates) {n m : ℕ} (hn : n ≤ m) (h : ℝ)
     {F G : Option SampledTree → ℝ≥0∞} (hf : ∀ g, F g ≤ G g) :
@@ -550,12 +556,12 @@ private theorem regular_payoff {A : Set SampledTree} (hA : MeasurableSet A) :
   | none => exact measurable_const
   | some h =>
     obtain ⟨b, hb⟩ := chart_extant h
-    have hs := (show ∀ {Y : Type} [MeasurableSpace Y] {f : Y → SampledTree},
-      SampledTree.Chart f → MeasurableSet (f ⁻¹' A) from hA) h
+    have hs := (show SampledTree.MeasurableEvent A from hA).preimage h
     cases b with
-    | false => simpa [extantPayoff, hb] using (measurable_const (a := (0 : ℝ≥0∞)) (α := X))
-    | true => simpa [extantPayoff, hb, Set.indicator, Set.piecewise] using
-        (measurable_const (a := (1 : ℝ≥0∞))).indicator hs
+    | false => simp [extantPayoff, hb]
+    | true =>
+      simp only [extantPayoff, hb, true_and]
+      exact Measurable.ite hs measurable_const measurable_const
 
 private lemma payoff_union {A : ℕ → Set SampledTree} (hd : Pairwise (Disjoint on A))
     (g : Option SampledTree) : extantPayoff (⋃ i, A i) g = ∑' i, extantPayoff (A i) g := by
@@ -575,7 +581,10 @@ private lemma payoff_union {A : ℕ → Set SampledTree} (hd : Pairwise (Disjoin
         simp [extantPayoff, hx, hn]
     · simp [extantPayoff, hx]
 
-private theorem extantMass_empty (p : Rates) (h : Ioi (0 : ℝ)) : extantMass p h ∅ = 0 := by
+/-- For nonnegative rates, `0 < ρ ≤ 1` and `h > 0`, the empty event has zero extant-sampled mass.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+derived here from the recursion. -/
+theorem extantMass_empty (p : Rates) (h : Ioi (0 : ℝ)) : extantMass p h ∅ = 0 := by
   have hz (n : ℕ) (t : ℝ) : finiteMass p n t (fun _ => 0) = 0 := by
     induction n generalizing t with
     | zero => rfl
@@ -583,7 +592,11 @@ private theorem extantMass_empty (p : Rates) (h : Ioi (0 : ℝ)) : extantMass p 
   have he : extantPayoff ∅ = fun _ => 0 := by funext g; cases g <;> simp [extantPayoff]
   simp [extantMass, he, hz]
 
-private theorem extantMass_iUnion (p : Rates) (h : Ioi (0 : ℝ)) {A : ℕ → Set SampledTree}
+/-- For nonnegative rates, `0 < ρ ≤ 1`, `h > 0` and pairwise disjoint measurable tree events,
+the unnormalized extant-sampled mass of the union is the sum of the masses.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+derived here by monotone convergence in the depth budget. -/
+theorem extantMass_iUnion (p : Rates) (h : Ioi (0 : ℝ)) {A : ℕ → Set SampledTree}
     (hA : ∀ i, MeasurableSet (A i)) (hd : Pairwise (Disjoint on A)) :
     extantMass p h (⋃ i, A i) = ∑' i, extantMass p h (A i) := by
   let m (n i : ℕ) := finiteMass p n h.val (extantPayoff (A i))
@@ -597,7 +610,7 @@ private theorem extantMass_iUnion (p : Rates) (h : Ioi (0 : ℝ)) {A : ℕ → S
       exact finiteMass_tsum p n (fun i (_ : Unit) => extantPayoff (A i))
         (fun i => regular_payoff (hA i)) () h.val
     _ = ∫⁻ i, ⨆ n, m n i ∂Measure.count := by
-      rw [lintegral_iSup (fun _ => measurable_from_countable _) hm]
+      rw [lintegral_iSup (fun _ => measurable_from_nat) hm]
       simp only [lintegral_count]
     _ = _ := lintegral_count _
 
@@ -621,7 +634,7 @@ measure construction derived here. -/
 theorem fossilizedBirthDeath_apply (p : Rates) (h : Ioi (0 : ℝ)) {A : Set SampledTree}
     (hA : MeasurableSet A) :
     fossilizedBirthDeath p h A = extantMass p h A / extantMass p h univ := by
-  rw [fossilizedBirthDeath, Measure.smul_apply, Measure.ofMeasurable_apply A hA,
+  rw [fossilizedBirthDeath, smul_apply, Measure.ofMeasurable_apply A hA,
     smul_eq_mul, div_eq_mul_inv, mul_comm]
 
 /-- At nonnegative rates, positive sampling probability `ρ ≤ 1` and positive origin age, the
