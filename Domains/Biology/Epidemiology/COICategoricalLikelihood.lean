@@ -11,6 +11,10 @@ module
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.PNat.Basic
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
+public import Mathlib.Probability.Distributions.Bernoulli
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Kernel.Composition.Prod
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -311,7 +315,7 @@ theorem mhAcceptance_eq_likelihood_ratio {n k : ℕ} (cap : ℕ+)
       (likelihood (fun i => (y.coi i).toPNat') y.freq y.homoError y.mixedError B /
         likelihood (fun i => (x.coi i).toPNat') x.freq x.homoError x.mixedError B) := by
   rw [mhAcceptance_eq_min cap B x y hw]
-  simp only [posteriorWeight, if_pos hx, if_pos hy]
+  simp only [posteriorWeight, ite_eq_left hx, ite_eq_left hy]
   rw [div_div_div_cancel_right₀ (show (cap : ℝ) ^ n ≠ 0 by positivity)]
 
 @[simp] theorem mhAcceptance_of_outside {n k : ℕ} (cap : ℕ+)
@@ -346,5 +350,167 @@ theorem mhAcceptance_balance {n k : ℕ} (cap : ℕ+)
     · rw [mhAcceptance_eq_min cap B u v hu, mul_min_of_nonneg _ _ hu.le, mul_one,
         mul_comm (posteriorWeight cap B u) (_ / _), div_mul_cancel₀ _ hu.ne']
   rw [flow, flow, min_comm]
+
+/-! ## Coordinate proposal and transition kernels -/
+
+open MeasureTheory ProbabilityTheory
+open scoped unitInterval
+
+instance instMeasurableSpaceParameters {n k : ℕ} : MeasurableSpace (Parameters n k) :=
+  MeasurableSpace.comap (fun x : Parameters n k => (x.coi, x.freq, x.homoError, x.mixedError))
+    inferInstance
+
+private theorem measurable_fields {n k : ℕ} :
+    Measurable (fun x : Parameters n k => (x.coi, x.freq, x.homoError, x.mixedError)) :=
+  comap_measurable _
+
+@[fun_prop] private theorem measurable_coi {n k : ℕ} : Measurable (@Parameters.coi n k) :=
+  measurable_fields.fst
+
+@[fun_prop] private theorem measurable_freq {n k : ℕ} : Measurable (@Parameters.freq n k) :=
+  measurable_fields.snd.fst
+
+@[fun_prop] private theorem measurable_homoError {n k : ℕ} :
+    Measurable (@Parameters.homoError n k) := measurable_fields.snd.snd.fst
+
+@[fun_prop] private theorem measurable_mixedError {n k : ℕ} :
+    Measurable (@Parameters.mixedError n k) := measurable_fields.snd.snd.snd
+
+@[fun_prop] private theorem measurable_mk {n k : ℕ} {T : Type*} [MeasurableSpace T]
+    {m : T → Fin n → ℕ} {p : T → Fin k → ℝ} {a b : T → ℝ}
+    (hm : Measurable m) (hp : Measurable p) (ha : Measurable a) (hb : Measurable b) :
+    Measurable (fun t => (⟨m t, p t, a t, b t⟩ : Parameters n k)) :=
+  measurable_comap_iff.mpr (hm.prodMk (hp.prodMk (ha.prodMk hb)))
+
+private theorem measurableSet_support {n k : ℕ} (cap : ℕ+) :
+    MeasurableSet {x : Parameters n k | x.InPriorSupport cap} := by
+  refine MeasurableSet.inter ?_ (MeasurableSet.inter ?_
+    ((measurable_homoError measurableSet_Icc).inter (measurable_mixedError measurableSet_Icc)))
+  · rw [Set.setOf_forall]
+    exact MeasurableSet.iInter fun i => ((measurableSet_lt measurable_const
+      ((measurable_pi_apply i).comp measurable_coi))).inter (measurableSet_le
+        ((measurable_pi_apply i).comp measurable_coi) measurable_const)
+  · rw [Set.setOf_forall]
+    exact MeasurableSet.iInter fun j =>
+      ((measurable_pi_apply j).comp measurable_freq) measurableSet_Icc
+
+@[fun_prop] theorem measurable_posteriorWeight {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call) : Measurable (posteriorWeight cap B) := by
+  classical
+  unfold posteriorWeight
+  refine Measurable.ite (measurableSet_support cap) (Measurable.div_const ?_ _) measurable_const
+  unfold likelihood observedProb
+  refine Finset.measurable_prod _ fun i _ => Finset.measurable_prod _ fun j _ =>
+    Finset.measurable_sum _ fun b _ => Measurable.mul ?_ ?_
+  · cases b <;> cases B i j <;> dsimp [callError] <;> fun_prop
+  · have h : Measurable (fun z : ℝ × ℕ => trueProb z.2.toPNat' z.1 b) := by
+      apply measurable_from_prod_countable_left
+      intro t
+      cases b <;> dsimp [trueProb] <;> fun_prop
+    exact h.comp (((measurable_pi_apply j).comp measurable_freq).prodMk
+      ((measurable_pi_apply i).comp measurable_coi))
+
+private theorem measurable_acceptance {n k : ℕ} (cap : ℕ+) (B : Fin n → Fin k → Call) :
+    Measurable (fun z : Parameters n k × Parameters n k => mhAcceptance cap B z.1 z.2) := by
+  have hx := (measurable_posteriorWeight cap B).comp measurable_fst
+  have hy := (measurable_posteriorWeight cap B).comp measurable_snd
+  exact Measurable.ite (measurableSet_eq_fun hy measurable_const) measurable_const
+    (Measurable.ite (measurableSet_le hx hy) measurable_const (hy.div hx))
+
+/-- The COI proposal from `m ≥ 1` gives probability `1/2` to each of `m+1` and `m-1`,
+including an out-of-support neighbor at a boundary (Chang et al., S1 File, Eq. (s2)). On the
+extra state `m=0`, natural subtraction denotes zero; it is not a prior-supported COI. -/
+noncomputable def coiProposal : Kernel ℕ ℕ :=
+  Kernel.ofFunOfCountable fun m =>
+    bernoulliMeasure (m + 1) (m - 1) ⟨1 / 2, by constructor <;> norm_num⟩
+
+instance instMarkovCoiProposal : IsMarkovKernel coiProposal :=
+  ⟨fun m => (inferInstance : IsProbabilityMeasure (bernoulliMeasure (m + 1) (m - 1) _))⟩
+
+/-- The centered random-walk proposal from `r` is `N(r,v)` on the entire real line. The
+frequency update uses variance `1/10`; the optional error updates use `1/10000` (Chang et al.,
+S1 File, Eqs. (s3)–(s4)). There is no truncation and renormalization at the endpoints. -/
+noncomputable def gaussianProposal (v : ℝ≥0) : Kernel ℝ ℝ where
+  toFun r := gaussianReal r v
+  measurable' := measurable_gaussianReal.comp (measurable_id.prodMk measurable_const)
+
+instance instMarkovGaussianProposal (v : ℝ≥0) : IsMarkovKernel (gaussianProposal v) :=
+  ⟨fun r => (inferInstance : IsProbabilityMeasure (gaussianReal r v))⟩
+
+theorem gaussianProposal_density_symm (v : ℝ≥0) (x y : ℝ) :
+    gaussianPDFReal x v y = gaussianPDFReal y v x := by
+  unfold gaussianPDFReal
+  rw [show (y - x) ^ 2 = (x - y) ^ 2 by ring]
+
+/-- The coordinates are the count at host `i`, the frequency at locus `j`, or either of the two
+error rates. One update changes only the selected coordinate. -/
+inductive Coordinate (n k : ℕ) where
+  | count (i : Fin n)
+  | frequency (j : Fin k)
+  | homoError
+  | mixedError
+
+private noncomputable def liftProposal {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    (Q : Kernel T T) (get : S → T) (put : S × T → S) (hg : Measurable get) (hp : Measurable put) :
+    Kernel S S := (Kernel.deterministic put hp) ∘ₖ (Kernel.id ×ₖ Q.comap get hg)
+
+private instance instMarkovLiftProposal {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    (Q : Kernel T T) [IsMarkovKernel Q] (get : S → T) (put : S × T → S)
+    (hg : Measurable get) (hp : Measurable put) :
+    IsMarkovKernel (liftProposal Q get put hg hp) := by
+  unfold liftProposal
+  infer_instance
+
+/-- On the parameter vector, replace just the selected `mᵢ` by a fair `±1` proposal, the
+selected `pⱼ` by `N(pⱼ,1/10)`, or the selected error `e` by `N(e,1/10000)`. All other
+coordinates stay fixed, as in the sequential updates in Chang et al., S1 File, Text A. -/
+noncomputable def proposalKernel {n k : ℕ} :
+    Coordinate n k → Kernel (Parameters n k) (Parameters n k)
+  | .count i => liftProposal coiProposal (fun x => x.coi i)
+      (fun z => {z.1 with coi := Function.update z.1.coi i z.2})
+      ((measurable_pi_apply i).comp measurable_coi) (by apply measurable_mk <;> fun_prop)
+  | .frequency j => liftProposal (gaussianProposal (1 / 10)) (fun x => x.freq j)
+      (fun z => {z.1 with freq := Function.update z.1.freq j z.2})
+      ((measurable_pi_apply j).comp measurable_freq) (by apply measurable_mk <;> fun_prop)
+  | .homoError => liftProposal (gaussianProposal (1 / 10000)) Parameters.homoError
+      (fun z => {z.1 with homoError := z.2}) measurable_homoError
+      (by apply measurable_mk <;> fun_prop)
+  | .mixedError => liftProposal (gaussianProposal (1 / 10000)) Parameters.mixedError
+      (fun z => {z.1 with mixedError := z.2}) measurable_mixedError
+      (by apply measurable_mk <;> fun_prop)
+
+instance instMarkovProposalKernel {n k : ℕ} (c : Coordinate n k) :
+    IsMarkovKernel (proposalKernel c) := by cases c <;> unfold proposalKernel <;> infer_instance
+
+/-- Given current parameters `x`, proposed parameters `y`, and a uniform draw `u ∈ [0,1]`,
+return `y` if `u < α(x,y)`, otherwise stay at `x`. The strict comparison rejects zero acceptance
+for every draw; changing the decision at equality has no effect on a continuous uniform draw. -/
+noncomputable def acceptOrStay {n k : ℕ} (cap : ℕ+) (B : Fin n → Fin k → Call)
+    (x y : Parameters n k) (u : I) : Parameters n k :=
+  if (u : ℝ) < mhAcceptance cap B x y then y else x
+
+theorem acceptOrStay_inPriorSupport {n k : ℕ} (cap : ℕ+) (B : Fin n → Fin k → Call)
+    {x : Parameters n k} (hx : x.InPriorSupport cap) (y : Parameters n k) (u : I) :
+    (acceptOrStay cap B x y u).InPriorSupport cap := by
+  by_cases hy : y.InPriorSupport cap
+  · unfold acceptOrStay
+    split <;> assumption
+  · simpa [acceptOrStay, mhAcceptance_of_outside cap B x hy, not_lt.mpr u.2.1] using hx
+
+/-- The one-coordinate Metropolis–Hastings transition from `x`: draw `y` from its coordinate
+proposal, draw `u` independently and uniformly in `[0,1]`, and apply `acceptOrStay x y u`.
+This is the transition in S1 File, Text A, Eqs. (s2)–(s4), including rejected proposals. -/
+noncomputable def transitionKernel {n k : ℕ} (cap : ℕ+) (B : Fin n → Fin k → Call)
+    (c : Coordinate n k) : Kernel (Parameters n k) (Parameters n k) :=
+  (Kernel.deterministic (fun z : (Parameters n k × Parameters n k) × I =>
+    acceptOrStay cap B z.1.1 z.1.2 z.2) (by
+      exact Measurable.ite (measurableSet_lt (measurable_subtype_coe.comp measurable_snd)
+        ((measurable_acceptance cap B).comp measurable_fst)) measurable_fst.snd measurable_fst.fst))
+    ∘ₖ ((Kernel.id ×ₖ proposalKernel c) ×ₖ Kernel.const _ (volume : Measure I))
+
+instance instMarkovTransitionKernel {n k : ℕ} (cap : ℕ+) (B : Fin n → Fin k → Call)
+    (c : Coordinate n k) : IsMarkovKernel (transitionKernel cap B c) := by
+  unfold transitionKernel
+  infer_instance
 
 end Domains.Biology.Epidemiology.COICategoricalLikelihood

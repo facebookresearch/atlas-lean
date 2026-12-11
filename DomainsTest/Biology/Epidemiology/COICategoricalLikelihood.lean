@@ -88,3 +88,29 @@ example : let B : Fin 1 → Fin 1 → Call := fun _ _ => .mixed
     mhAcceptance 2 B x y = 1 ∧ mhAcceptance 2 B y x = 0 ∧ mhAcceptance 2 B x x = 0 := by
   norm_num [mhAcceptance, posteriorWeight, Parameters.InPriorSupport, singleLocus, Set.mem_Icc,
     likelihood, trueProb, Nat.toPNat', Nat.succPNat]
+
+open MeasureTheory ProbabilityTheory
+open scoped unitInterval
+
+-- A count of one can propose zero or two, each with probability one half. Invalid proposals
+-- are rejected by the subsequent step, not removed from the proposal and renormalized.
+example : (coiProposal 1).real {0} = 1 / 2 ∧ (coiProposal 1).real {2} = 1 / 2 := by
+  change (bernoulliMeasure (2 : ℕ) 0 _).real {0} = _ ∧
+    (bernoulliMeasure (2 : ℕ) 0 _).real {2} = _
+  norm_num [bernoulliMeasure_real_apply, unitInterval.toNNReal, unitInterval.symm]
+
+-- Frequency proposals use the full normal law even at a boundary, not a truncated normal.
+example : gaussianProposal (1 / 10) 0 = gaussianReal 0 (1 / 10) := rfl
+
+-- A move of acceptance 1/2 is taken below the threshold and rejected at equality.
+example : let B : Fin 1 → Fin 1 → Call := fun _ _ => .major
+    let x := singleLocus 1 (1 / 2)
+    let y := singleLocus 2 (1 / 2)
+    acceptOrStay 2 B x y ⟨1 / 4, by constructor <;> norm_num⟩ = y ∧
+      acceptOrStay 2 B x y ⟨1 / 2, by constructor <;> norm_num⟩ = x := by
+  norm_num [acceptOrStay, mhAcceptance, posteriorWeight, Parameters.InPriorSupport, singleLocus,
+    Set.mem_Icc, likelihood, trueProb, Nat.toPNat', Nat.succPNat]
+
+example (B : Fin 1 → Fin 1 → Call) (x : Parameters 1 1) :
+    transitionKernel 2 B (.frequency 0) x Set.univ = 1 ∧
+      transitionKernel 2 B (.count 0) x Set.univ = 1 := by simp
