@@ -7,13 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 @[expose] public section
 
+/-! # One-step mass-action ligand binding
+
+Equilibrium and time-dependent predicates for a single class of receptor sites.
+-/
+
 namespace WantedExt.Biology.OneStepMassActionLigandBindingWanted
 
+/-- Predicates and derived quantities of a one-step ligand-binding model. -/
 structure ModelData where
   isBindingEquilibrium : ℝ → ℝ → ℝ → Prop
   associationConstant : ℝ
@@ -52,7 +57,8 @@ Derivatives are within `Set.Ici 0` (`HasDerivWithinAt`), the right-sided derivat
 `t = 0` and the ordinary derivative at `t > 0`. Receptor conservation is imposed for
 `t ≥ 0`, the domain on which the kinetic model is posed. The positivity consequences
 `0 < associationConstant` and `0 < obsRelaxationRate c` (for `0 ≤ c`) follow from the
-hypotheses and are not restated as conditions.
+hypotheses and are not restated as conditions. The proof arguments specify this physical
+parameter regime; the fields themselves are given by the same formulas regardless of the proofs.
 
 Sources: E. C. Hulme and M. A. Trevethick, "Ligand binding assays at equilibrium:
 validation and interpretation", British Journal of Pharmacology 161(6) (2010), 1219–1237,
@@ -62,9 +68,9 @@ association and equilibrium binding"); I. Jarmoskaite, I. AlSadhan, P. P. Vaidya
 D. Herschlag, "How to measure and evaluate binding affinities", eLife 9 (2020), e57264,
 https://doi.org/10.7554/eLife.57264 ("Vary incubation time to test for equilibration",
 "Avoid the titration regime", Appendix 1). -/
-public def_wanted oneStepMassActionLigandBinding (RT Kd kon koff : ℝ)
-    (hRT : 0 < RT) (hKd : 0 < Kd) (hkon : 0 < kon) (hkoff : 0 < koff)
-    (hKd_eq : Kd = koff / kon) :
+noncomputable def oneStepMassActionLigandBinding (RT Kd kon koff : ℝ)
+    (_hRT : 0 < RT) (_hKd : 0 < Kd) (_hkon : 0 < kon) (_hkoff : 0 < koff)
+    (_hKd_eq : Kd = koff / kon) :
     { M : ModelData //
       (∀ r l rl : ℝ, M.isBindingEquilibrium r l rl ↔
         0 ≤ r ∧ 0 ≤ l ∧ 0 ≤ rl ∧ Kd * rl = r * l ∧ r + rl = RT) ∧
@@ -82,6 +88,24 @@ public def_wanted oneStepMassActionLigandBinding (RT Kd kon koff : ℝ)
         ∀ t : ℝ, 0 ≤ t →
           HasDerivWithinAt rl (kon * c * RT - (kon * c + koff) * rl t)
             (Set.Ici 0) t) ∧
-      ∀ c : ℝ, M.obsRelaxationRate c = kon * c + koff }
+      ∀ c : ℝ, M.obsRelaxationRate c = kon * c + koff } := by
+  let bindingEquilibrium (r l rl : ℝ) : Prop :=
+    0 ≤ r ∧ 0 ≤ l ∧ 0 ≤ rl ∧ Kd * rl = r * l ∧ r + rl = RT
+  refine ⟨{
+    isBindingEquilibrium := bindingEquilibrium
+    associationConstant := 1 / Kd
+    occupancy := fun rl => rl / RT
+    isClosedEquilibrium := fun LT r l rl => 0 ≤ LT ∧ bindingEquilibrium r l rl ∧ l + rl = LT
+    depletion := fun LT rl => rl / LT
+    isKineticSolution := fun r l rl =>
+      (∀ t : ℝ, 0 ≤ t → r t = RT - rl t) ∧
+      ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt rl (kon * r t * l t - koff * rl t) (Set.Ici 0) t
+    isClampedSolution := fun c l rl =>
+      0 ≤ c ∧ (∀ t : ℝ, 0 ≤ t → l t = c) ∧
+      ∀ t : ℝ, 0 ≤ t →
+        HasDerivWithinAt rl (kon * c * RT - (kon * c + koff) * rl t) (Set.Ici 0) t
+    obsRelaxationRate := fun c => kon * c + koff }, ?_⟩
+  exact ⟨fun _ _ _ => Iff.rfl, rfl, fun _ => rfl, fun _ _ _ _ => Iff.rfl,
+    fun _ _ _ => rfl, fun _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl, fun _ => rfl⟩
 
 end WantedExt.Biology.OneStepMassActionLigandBindingWanted
