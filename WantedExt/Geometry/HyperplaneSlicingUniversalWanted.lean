@@ -26,7 +26,7 @@ Source report: Mini-Workshop: Stochastic Analysis for Poisson Point Processes
 Stable identifier: [OWR-12337-001].
 UnsolvedMath record `OWR-12337-001`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-Klartag and Lehec prove the conjecture (Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168,
+Klartag and Lehec prove the conjecture (Geom. Funct. Anal. (2025),
 Theorem 1.1), building on Guan's bound, which their reference list records as an arXiv
 preprint (arXiv:2412.09075);
 `conjecture_holds` states their theorem. It was moved here from
@@ -108,7 +108,7 @@ This is Bourgain's slicing problem, recorded as a proposition in
 [Hyperplane slicing conjecture](conjecture.md).
 
 Source: B. Klartag and J. Lehec, Affirmative resolution of Bourgain's slicing problem using
-Guan's bound, Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168,
+Guan's bound, Geom. Funct. Anal. (2025),
 <https://doi.org/10.1007/s00039-025-00718-w> (Theorem 1.1, building on Guan's
 bound, and Theorem 1.2), read in arXiv:2412.15044. The published article's reference list records
 Guan's paper as "Guan, Q.: A note on Bourgain’s slicing problem. arXiv:2412.09075. Preprint".
