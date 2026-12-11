@@ -28,7 +28,8 @@ independent copies of the previous input layout. The parameter $d$ counts levels
 the bottom bits, so the total height is $d+1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.1, Theorem 3.4, pp. 70–71; §3.6, Exercises 3.24–3.25, p. 87. -/
+May 2021 edition, Exercises 3.24–3.25, p. 87, concern read-once trees and ask about their
+sizes and influence. The recursive bit layout and height convention are defined here. -/
 def SelectorInput : ℕ → Type
   | 0 => Bool
   | d+1 => Bool × SelectorInput d × SelectorInput d
@@ -47,7 +48,8 @@ the left child on false and the right child on true, and return the selected chi
 All nodes occupy distinct input positions.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.1, Theorem 3.4, pp. 70–71; §3.6, Exercises 3.24–3.25, p. 87. -/
+May 2021 edition, Exercise 3.25, p. 87, asks about a complete read-once tree with opposite
+labels below each bottom query. The concrete selector evaluator is defined here. -/
 def selectorValue : (d : ℕ) → SelectorInput d → Bool
   | 0,x => x
   | d+1,(b,x,y) => if b then selectorValue d y else selectorValue d x
@@ -58,7 +60,8 @@ bit, leaving every other node unchanged; if the address is deeper than the tree,
 The tree has $d+1$ bit levels and the empty list addresses its root.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.1, Theorem 3.4, pp. 70–71; §3.6, Exercises 3.24–3.25, p. 87. -/
+May 2021 edition, Exercise 3.25, p. 87, asks for total influence of the specified read-once
+tree. The node-addressed flip operation, including its out-of-range case, is defined here. -/
 def selectorToggle : (d : ℕ) → List Bool → SelectorInput d → SelectorInput d
   | 0,[],b => !b
   | 0,_::_,b => b
@@ -90,7 +93,8 @@ one of the $2^{d+1}-1$ node bits is therefore relevant, although each evaluation
 just one root-to-bottom path.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.1, Theorem 3.4, pp. 70–71; §3.6, Exercises 3.24–3.25, p. 87. -/
+May 2021 edition, Exercise 3.25, p. 87, asks for the total influence of a complete read-once
+tree. The address-by-address influence profile in the stated layout is proved here. -/
 theorem selector_tree_pivotality (d : ℕ) (path : List Bool) (valid : path.length ≤ d) :
     (𝔼 x : SelectorInput d, if selectorValue d (selectorToggle d path x) ≠ selectorValue d x
       then (1:ℝ) else 0) = (if path.length=d then (1:ℝ) else 1/2)/2^path.length := by
@@ -130,7 +134,9 @@ flip changes the output over all nodes yields $1+d/2$. Thus every routing level 
 one half, while the bottom level contributes one.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.1, Theorem 3.4, pp. 70–71; §3.6, Exercises 3.24–3.25, p. 87. -/
+May 2021 edition, Exercise 3.25, p. 87, asks for total influence but does not supply its
+value. The expression $1+d/2$ in the stated height convention and its level contributions are
+proved here. -/
 theorem selector_total_pivotality (d : ℕ) :
     (∑ j : Fin (d + 1), ∑ p : Fin j.val → Bool, 𝔼 x : SelectorInput d,
       if selectorValue d (selectorToggle d (List.ofFn p) x) ≠ selectorValue d x
