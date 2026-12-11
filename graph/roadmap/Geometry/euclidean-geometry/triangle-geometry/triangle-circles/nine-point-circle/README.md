@@ -10,8 +10,8 @@ zero interpreted as zero.
 
 ## Idea
 
-Picture one diameter at a time. In a simplex of positive dimension, one endpoint is the
-centroid of a face opposite a vertex; the other is the Euler point of that same vertex.
+For each vertex of a positive-dimensional simplex, the segment joining its Euler point to
+the centroid of the opposite face is a diameter of the nine-point sphere.
 
 Source: Mathlib, [the diameter pairing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/NinePointCircle.lean#L206 "Affine.Simplex.isDiameter_ninePointCircle").
 
