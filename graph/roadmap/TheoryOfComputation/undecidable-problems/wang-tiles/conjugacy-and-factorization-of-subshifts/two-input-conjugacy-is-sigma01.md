@@ -16,7 +16,7 @@ Fix $d\ge 2$. Given finite forbidden-pattern presentations of two subshifts of f
 
 ## Proof idea
 
-Guess two local rules $F$ and $G$ and a common radius. Require $F(X)\subseteq Y$ and $G(Y)\subseteq X$. On each admissible block of the chosen radius in $X$, $G\circ F$ must return its center symbol; on each such block in $Y$, $F\circ G$ must return its center symbol.
+Guess two local rules $F$ and $G$ and a common radius large enough to evaluate both compositions at the center. Require $F(X)\subseteq Y$ and $G(Y)\subseteq X$. On each admissible block of the chosen radius in $X$, $G\circ F$ must return its center symbol; on each such block in $Y$, $F\circ G$ must return its center symbol.
 
 ## Sources
 
