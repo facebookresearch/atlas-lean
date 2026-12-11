@@ -20,7 +20,10 @@ Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and l
 - [Random walks on Ramanujan graphs](random-walks-on-ramanujan-graphs/README.md)
 - [Bertrand's ballot theorem](bertrand-ballot.md)
 
-- [A universal factor of IID for the free uniform spanning forest, as a statement](free-spanning-forest-factor.md)
+- [Spanning-tree inclusion probabilities decrease under network enlargement](spanning-tree-inclusion-under-network-enlargement.md)
+- [Existence and uniqueness of the free uniform spanning forest law](free-uniform-spanning-forest-law.md)
+- [Graph-uniform sampler construction for the free uniform spanning forest](free-uniform-spanning-forest-sampler.md)
+- [A universal factor of IID for the free uniform spanning forest](free-uniform-spanning-forest-iid-factor.md)
 - [IID random environments](iid-random-environments/README.md)
 
 - [The ladder Cramér identity for an i.i.d. integer score walk](the-ladder-cram-r-identity-for-an-i-i-d-integer/README.md)
