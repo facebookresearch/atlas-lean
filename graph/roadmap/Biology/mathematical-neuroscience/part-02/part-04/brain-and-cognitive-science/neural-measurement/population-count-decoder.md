@@ -13,11 +13,13 @@ $$
 
 **Example.** For equal priors, one channel with means $4$ and $1$ gives a score $n\log 4-3$. Zero spikes favor $B$, as do two spikes; three spikes favor $A$. Dropping the expected-count term would erase this threshold.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Poisson spike-count encoding model](poisson-spike-count-encoding.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Poisson spike-count encoding model](poisson-spike-count-encoding.md)
 
