@@ -1,14 +1,12 @@
 # The amenable Garden-of-Eden theorem
 
-For a cellular automaton on a full shift over a countable amenable group, surjectivity is equivalent to pre-injectivity: no two distinct configurations differing only at finitely many sites have the same image. The proof links a local information-loss witness to a strict loss of pattern entropy. It does not confuse pre-injectivity with injectivity, and it needs no quiescent state.
-
-Start with [group foundations](../group-foundations/README.md), then follow the definitions, counting lemmas and two entropy implications below. The alphabet is always finite and nonempty. Pattern entropy is defined only for nonempty sets, so no argument relies on a value for $\log 0$. All entropy comparisons use one fixed right Følner sequence.
+These articles cover pattern entropy, pre-injectivity and surjectivity for cellular automata on full shifts over countable amenable groups, with a finite nonempty alphabet. After the [group foundations](../group-foundations/README.md), they follow pattern counts for nonempty sets along a fixed right Følner sequence, estimates for local information loss and the two implications of the Garden-of-Eden theorem.
 
 ## Følner sets and pattern counts
 
-- [Right Følner sequences](../../../../Geometry/geometric-group-theory/amenable-groups/right-folner-sequences.md)
-- [The countable Følner criterion](../../../../Geometry/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
-- [Finite thickening is negligible along a right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
+- [Right Følner sequences](../../../../Geometry/geometric-group-theory/amenable-groups/folner-sequences/right-folner-sequences.md)
+- [The countable Følner criterion](../../../../Geometry/geometric-group-theory/amenable-groups/folner-sequences/countable-folner-criterion.md)
+- [Finite thickening is negligible along a right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/folner-sequences/finite-thickening-is-negligible.md)
 - [Pattern entropy along a Følner sequence](pattern-entropy.md)
 - [Pattern entropy upper bound](folner-pattern-entropy-le-log-card.md)
 - [Restrictions of configurations to a finite window](pattern-set.md)
@@ -17,9 +15,9 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 
 ## Packing local losses
 
-- [$E$-tilings of groups](../../../../Geometry/geometric-group-theory/amenable-groups/separated-covering-sets.md)
-- [Existence of $E$-tilings](../../../../Geometry/geometric-group-theory/amenable-groups/existence-of-separated-coverings.md)
-- [Interior tiles have positive density along a right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/positive-density-of-tiles.md)
+- [$E$-tilings of groups](../../../../Geometry/geometric-group-theory/amenable-groups/group-tilings/separated-covering-sets.md)
+- [Existence of $E$-tilings](../../../../Geometry/geometric-group-theory/amenable-groups/group-tilings/existence-of-separated-coverings.md)
+- [Interior tiles have positive density along a right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/group-tilings/positive-density-of-tiles.md)
 - [A missing pattern on each tile forces an entropy gap](missing-pattern-entropy-gap.md)
 - [Proper nonempty subshifts have an entropy gap](proper-subshift-entropy-gap.md)
 

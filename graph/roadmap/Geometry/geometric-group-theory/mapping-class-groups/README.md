@@ -1,6 +1,6 @@
 # Mapping class groups and surfaces
 
-Mapping class groups of orientable surfaces, geometric and algebraic intersection numbers, the bigon criterion for minimal position, $\mathrm{Mod}(T^2) \cong \mathrm{SL}_2(\mathbb{Z})$, Dehn twists and their conjugation, commutativity, braid, and lantern relations, the Alexander method, the Birman exact sequence, Dehn–Lickorish and Humphries twist generation, the Dehn–Nielsen–Baer theorem, the symplectic representation and Torelli group, Harvey's curve complex, the Nielsen–Thurston classification, and Masur–Minsky hyperbolicity of the curve complex.
+The pages introduce mapping classes, intersection numbers, Dehn twists and their relations, then discuss generation, surface-group representations and the curve complex.
 
 - [Mapping class group of an orientable surface](mapping-class-group-of-a-surface.md)
 - [Geometric and algebraic intersection numbers on a surface](geometric-and-algebraic-intersection-numbers.md)

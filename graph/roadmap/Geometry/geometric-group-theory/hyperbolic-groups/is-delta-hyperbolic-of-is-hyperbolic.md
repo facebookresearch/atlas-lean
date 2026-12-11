@@ -4,7 +4,7 @@ If $G$ is word-hyperbolic, then for every finite generating family $P$ of $G$ th
 
 ## Background
 
-- [Change of finite generating set is bi-Lipschitz](../word-metrics-and-quasi-isometries/exists-word-length-bilipschitz.md): the comparison of the word metrics involved.
+- [Change of finite generating set is bi-Lipschitz](../actions-and-coarse-geometry/comparing-generating-sets/exists-word-length-bilipschitz.md): the comparison of the word metrics involved.
 
 ## Sources
 

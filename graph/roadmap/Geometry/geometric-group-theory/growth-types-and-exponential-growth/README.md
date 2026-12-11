@@ -1,30 +1,27 @@
-# Growth types and exponential growth
+# Growth types, rates and group structure
 
-Quasi-domination of growth functions, growth types and their quasi-isometry invariance, the bound by free groups, the growth of free groups, growth rates and exponential growth type, the growth of subgroups, uniform exponential growth, the Bass–Guivarc’h formula, the solvable case of the polynomial growth theorem, and groups of intermediate growth. Follows Löh, Chapter 5.
+The pages compare growth functions, examine growth under maps and distinguish exponential, polynomial and intermediate growth through examples.
 
+- [Generating sets and growth functions](generators-and-growth-functions/README.md)
 - [Quasi-domination and quasi-equivalence of growth functions](quasi-domination-of-growth-functions.md)
-- [Growth functions are monotone under quasi-isometric embeddings](growth-functions-under-quasi-isometric-embeddings.md)
-- [Monotone](monotone.md)
-- [Of pointwise le](of-pointwise-le.md)
-- [Trans](trans.md)
-- [Quasi Equivalent equivalence](quasi-equivalent-equivalence.md)
 - [Growth type of a finitely generated group](growth-type.md)
-- [Growth Type le iff](growth-type-le-iff.md)
-- [Growth Type eq iff](growth-type-eq-iff.md)
-- [Of Nat Ceil quasi Equivalent of Nat Floor](of-nat-ceil-quasi-equivalent-of-nat-floo.md)
-- [Exists incomparable growth types](exists-incomparable-growth-types.md)
-- [The growth of a group is bounded by that of the free group on its generators](growth-is-bounded-by-the-free-group.md)
-- [Growth function of a free group with respect to a free basis](growth-of-free-groups.md)
-- [A finitely generated group has exponential growth type exactly when its growth rate exceeds one](exponential-growth-rate.md)
-- [A finitely generated subgroup grows no faster than the group](growth-of-subgroups.md)
-- [A finitely generated group containing a non-abelian free subgroup has exponential growth](groups-with-free-subgroups-have-exponential-growth.md)
-- [Uniform exponential growth](uniform-exponential-growth.md)
-- [The free group of rank two has uniform exponential growth](free-group-of-rank-two-has-uniform-exponential-growth.md)
-- [Bass–Guivarc’h formula for the growth of nilpotent groups](growth-of-nilpotent-groups.md)
-- [A finitely generated solvable group has polynomial growth exactly when it is virtually nilpotent](growth-of-solvable-groups.md)
-- [There is a finitely generated group of intermediate growth](existence-of-groups-of-intermediate-growth.md)
-- [To Generators](to-generators.md)
+- [Growth functions are monotone under quasi-isometric embeddings](growth-functions-under-quasi-isometric-embeddings.md)
+- [Monotonicity of a growth function in the radius](monotone.md)
+- [Pointwise bounds and quasi-domination](of-pointwise-le.md)
+- [Transitivity of quasi-domination](trans.md)
+- [The equivalence relation on growth functions](quasi-equivalent-equivalence.md)
+- [Comparing growth types through their representatives](growth-type-le-iff.md)
+- [Equality of growth types](growth-type-eq-iff.md)
+- [Floor and ceiling extensions of growth functions](of-nat-ceil-quasi-equivalent-of-nat-floo.md)
+- [Incomparable growth types](exists-incomparable-growth-types.md)
+- [Growth bounds from subgroups and maps](bounds-under-maps/README.md)
+- [Free groups and exponential growth](exponential-growth/README.md)
+- [Polynomial growth and intermediate growth](polynomial-and-intermediate-growth/README.md)
 
 ## Related topics
 
-- [Growth of groups](../growth-of-groups/README.md): growth functions of generating families and Gromov's theorem.
+- [Growth functions and polynomial growth](../growth-of-groups/README.md)
+
+## Sources
+
+- Löh, Chapter 5.
