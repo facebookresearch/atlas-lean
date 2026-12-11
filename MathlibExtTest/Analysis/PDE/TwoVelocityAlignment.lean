@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.PDE.TwoVelocityAlignment
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the two-velocity alignment operator and its characteristics -/
@@ -50,3 +51,26 @@ example {F : Bool → C(𝕋, ℝ)} (hF : F true = 0) :
 
 example (F : Bool → C(𝕋, ℝ)) (f : Bool → ℝ → C(𝕋, ℝ)) : ¬ IsMildSolution 2 0 1 F f :=
   fun h => (lt_irrefl (0 : ℝ)) h.1
+
+-- For either direction and every threshold, the constant pair meets all the data hypotheses,
+-- including when the minority bounds coincide or the derivative bound is zero.
+example {μ L D c : ℝ} (hμ : 0 < μ) (hL : μ ≤ L) (hD : 0 ≤ D) (hc : 1 < c) (k : Bool) :
+    let F := fun j : Bool => ContinuousMap.const 𝕋 (if j = k then c * L + 1 else L)
+    (∀ j x, 0 ≤ F j x) ∧
+      (∀ j, ContDiff ℝ 2 (fun x : ℝ => F j (x : 𝕋))) ∧
+      (∀ x, F (!k) x ∈ Set.Icc μ L) ∧
+      (∀ j (x : ℝ), |deriv (fun y : ℝ => F j (y : 𝕋)) x| ≤ D) ∧
+      (∀ x y, c * F (!k) y ≤ F k x) := by
+  have hpos : 0 < L := hμ.trans_le hL
+  have hcpos : 0 < c := zero_lt_one.trans hc
+  refine ⟨?_, fun _ => contDiff_const, ?_, ?_, ?_⟩
+  · intro j x
+    change 0 ≤ (if j = k then c * L + 1 else L)
+    split <;> positivity
+  · intro x
+    simpa using (show L ∈ Set.Icc μ L from ⟨hL, le_rfl⟩)
+  · intro j x
+    change |deriv (fun _ : ℝ => if j = k then c * L + 1 else L) x| ≤ D
+    simpa only [deriv_const, abs_zero] using hD
+  · intro x y
+    simp
