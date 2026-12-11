@@ -19,12 +19,11 @@ converges in distribution to a finite law. A conformal isomorphism mapping the b
 ## Proof depends on
 
 - [Contour formula for mixed boundary-component height moments](kenyon-boundary-height-moment-contour-formula.md)
-- [Asymptotics of Kenyon’s inverse Kasteleyn coupling function](kenyon-discrete-harmonic-coupling-function-asymptotics.md)
 
 ## Expansion
 
-State and link Lemma 22, p. 788, on the positive radius of the joint moment-generating series for the boundary-component moments, and the moment-determinacy and convergence criterion invoked on p. 784 (Billingsley, *Probability and Measure*, §30 and Theorem 30.2, as cited there). The continuum moment integrals are Proposition 20, pp. 783–784. The boundary law does not assert a finite pointwise height law in the interior.
+State and link Lemma 22, p. 788, on the positive radius of the joint moment-generating series for the boundary-component moments, and the moment-determinacy and convergence criterion invoked on p. 784 (Billingsley, *Probability and Measure*, §30 and Theorem 30.2, as cited there). The continuum moment integrals are Proposition 20, pp. 783–784. State and link covariance of the marked multiply connected kernels (Proposition 15, Eqs. (7)–(8), pp. 778–779), which is used for invariance of the integrals on p. 784. The contour page records the missing convergence prerequisite with the inner-mark poles and the zero-net-current conditions of Eq. (6), pp. 776–777. The boundary law does not assert a finite pointwise height law in the interior.
 
 ## Sources
 
-- R. Kenyon, [*Conformal invariance of domino tiling*](https://doi.org/10.1214/aop/1019160260), Ann. Probab. 28 (2000), 759–795, §1, Theorem 1, p. 760; §2.1–2.2.1, pp. 762–765 (component conventions and tiling-independent height differences); §5.3, pp. 774–775 (approximation); §6.1, pp. 783–784, and Lemma 22, p. 788 (convergence in law).
+- R. Kenyon, [*Conformal invariance of domino tiling*](https://doi.org/10.1214/aop/1019160260), Ann. Probab. 28 (2000), 759–795, §1, Theorem 1, p. 760; §2.1–2.2.1, pp. 762–765 (component conventions and tiling-independent height differences); §5.3, pp. 774–775 (approximation); Proposition 15, Eqs. (7)–(8), pp. 778–779 (kernel covariance); §6.1, pp. 783–784, and Lemma 22, p. 788 (moment invariance and convergence in law).
