@@ -8,13 +8,13 @@ In particular $R_A(z)$ is Hilbert–Schmidt and compact. This assertion does not
 
 ## Depends on
 
-- [Canonical Green kernel from endpoint solutions](canonical-green-kernel-from-endpoint-solutions.md)
+- [Canonical Green kernel from endpoint solutions](canonical-green-kernel-from-endpoint-solutions.md): the all-parameter limit-circle criterion at both ends gives $u_a(z),u_b(z)\in L^2(I,r\,dx)$ at the chosen resolvent point, including when $z$ is real (Theorem 9.9).
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
 - [Operators determined by square-integrable kernels](../operators-and-kernel-norms.md): the finite square integral bounds the operator and gives compactness.
-- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): split into the two order regions and bound each product integral by the full product of the endpoint solutions’ squared norms.
+- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): On the two order regions in (9.28), each product integral is bounded by $\|u_a\|_2^2\|u_b\|_2^2/|W(u_b,u_a)|^2$.
 
 ## Sources
 
