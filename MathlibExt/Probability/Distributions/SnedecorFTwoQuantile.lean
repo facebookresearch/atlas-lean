@@ -38,7 +38,7 @@ theorem two_df_cdf {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 ≤ x) :
   have hn (t : ℝ) (ht : 0 ≤ t) : 0 < 1 + 2*t/k := by positivity
   have hc : ContinuousOn g (Icc 0 x) := by
     intro t ht
-    exact (ContinuousAt.rpow (by fun_prop) continuousAt_const (Or.inl (hn t ht.1).ne')).continuousWithinAt
+    unfold g; fun_prop (disch := first | exact (hn t ht.1).ne' | positivity)
   have hInt := hc.intervalIntegrable_of_Icc hx (μ := volume)
   have hpos : 0 ≤ᵐ[volume.restrict (Ioc 0 x)] g := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
@@ -53,7 +53,8 @@ theorem two_df_cdf {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 ≤ x) :
       rw [show ((2:ℝ)+k)/2 = (k:ℝ)/2+1 by ring, hG]
       norm_num [g, show -((2:ℝ)+k)/2 = -(k:ℝ)/2-1 by ring]
       field_simp [ne_of_gt (Real.Gamma_pos_of_pos (show 0 < (k:ℝ)/2 by positivity))]
-    · simp [ht, Set.indicator_of_notMem ht]
+      congr 1 <;> ring
+    · simp [ht, Set.indicator_of_notMem (show t ∉ Ioi (0:ℝ) from ht)]
   rw [cdf_eq_real, measureReal_def, hpdf, withDensity_apply _ measurableSet_Iic,
     lintegral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
     show Ioi (0:ℝ) ∩ Iic x = Ioc 0 x from rfl,
