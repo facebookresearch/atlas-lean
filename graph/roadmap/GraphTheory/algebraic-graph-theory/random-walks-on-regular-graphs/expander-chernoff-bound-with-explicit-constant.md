@@ -6,16 +6,14 @@ $$\Pr\Bigl[\Bigl|\frac{|\{i \le t : v_i \in B\}|}{t + 1} - \beta\Bigr| > \delta\
 
 Unlike the additive form $\lambda + \varepsilon$, this deviation bound is useful for every $\lambda < 1$.
 
-## Proof sketch
+## Expansion
 
-For $g$ of mean zero with $|g| \le 1$, the moment generating function $\mathbb{E}\exp(r\sum_i g(v_i))$ is the average of a weighted walk alternating $W$ with multiplication by $P = e^{rg}$. Track the mean $a$ and the root-mean-square $\|y\|$ of the mean-zero part: one step is dominated by a nonnegative $2\times 2$ matrix, and the potential $|a| + \theta\|y\|$ with $\theta = 4r/(1 - \lambda)$ grows by at most $1 + 9r^2/(1 - \lambda)$ when $4r \le 1 - \lambda$. Markov's inequality on each tail and a union bound give the claim.
-
-## Depends on
+Statement prerequisites:
 
 - [Probability of an event for a random walk on a regular graph](../../graph-families-and-operations/expander-graphs/walk-prob.md)
 - [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Chernoff bound for expander walks](../../graph-families-and-operations/expander-graphs/chernoff-bound-expander-walk.md)
 
