@@ -23,4 +23,4 @@ Attach the failure of a uniform bound between distinct conjugate Lebesgue norms 
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014: §5.4.3, equation (5.22) and the final paragraph following Theorem 5.29, printed p. 144 (fixed-time unboundedness); §5.3, Theorem 5.16, printed p. 138 (dispersive estimate).
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014: §5.4.3, equation (5.22) and the final paragraph following Theorem 5.29, printed p. 144; §5.3, Theorem 5.16, printed p. 138.
