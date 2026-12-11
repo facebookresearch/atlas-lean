@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.EndpointMapMultigraph.EffectiveResistance
+public import MathlibExt.Topology.UnitSquare.CyclicOrder
 public import Mathlib.Topology.Connected.PathConnected
 public import Mathlib.Topology.UnitInterval
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
@@ -328,5 +329,30 @@ theorem effectiveResistance_kalmanson (l r : E → V) {w : E → ℝ} (hw : ∀ 
   simp only [Pi.sub_apply] at first second
   rw [max_le_iff]; simp only [R]
   constructor <;> linarith [sym d b, sym d c, sym b d, sym b c]
+
+/-- **Effective resistance satisfies the Kalmanson inequality in boundary order.**
+The vertex and edge sets of the electrical multigraph are finite.
+The underlying graph is connected.
+Every edge has strictly positive conductance.
+The graph is drawn in the closed square, with disjoint traces for disjoint endpoint pairs.
+The four terminals are in strict cyclic order on its perimeter; they need not occupy distinct
+sides. Then the crossing sum of effective resistances dominates both noncrossing sums.
+Sources: V. Gorbounov and A. Kazakov, *Electrical networks and data analysis in phylogenetics*,
+Data Analytics and Topology 1 (2025), 33–45, Theorem 3.9 and Remark 3.10,
+<https://doi.org/10.4310/daat.250513011206>. -/
+theorem effectiveResistance_kalmanson_cyclic (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < w e)
+    (conn : (underlyingGraph l r).Connected) (D : (underlyingGraph l r).SquareDrawing)
+    {a b c d : V} (h : UnitSquare.BoundaryCyclic (D.point a) (D.point b) (D.point c) (D.point d)) :
+    let R := effectiveResistance l r w
+    max (R a b + R c d) (R a d + R b c) ≤ R a c + R b d := by
+  obtain ⟨g, -, ha, hb, hc, hd⟩ := h.exists_homeomorph_sides
+  let D' : (underlyingGraph l r).SquareDrawing :=
+    { point := g ∘ D.point
+      trace := fun u v => g '' D.trace u v
+      vertex_mem := fun u => Set.mem_image_of_mem _ (D.vertex_mem u)
+      edge := fun adj => (D.edge adj).map g.continuous.continuousOn
+      separate := fun h₁ h₂ h₃ h₄ => Set.disjoint_image_of_injective g.injective
+        (D.separate h₁ h₂ h₃ h₄) }
+  exact effectiveResistance_kalmanson l r hw conn D' ha hb hc hd
 
 end EndpointMapMultigraph
