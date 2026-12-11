@@ -452,7 +452,7 @@ def _site_route(page: object, site_url: str, node_id: str) -> str:
     record = _site_record(page, site_url, node_id)
     assert isinstance(record["route"], str)
     route = urljoin(f"{site_url}/dependencies/index.json", record["route"])
-    assert route.startswith(site_url + "/roadmap/"), "The reader permalink must be a canonical book page"
+    assert route.startswith(site_url + "/wiki/"), "The reader permalink must be a canonical book page"
     return route
 
 
@@ -993,7 +993,7 @@ def test_a_catalog_reads_its_full_inventory(desktop_page: object, explorer_consu
 def test_a_roadmap_without_articles_says_so(desktop_page: object, empty_consumer_url: str) -> None:
     page = desktop_page
     _offline(page, empty_consumer_url)
-    page.goto(empty_consumer_url + "/roadmap/index.html")
+    page.goto(empty_consumer_url + "/wiki/index.html")
     page.locator(".bp-dag-integrated .bp-dag-stage").wait_for()
     empty = page.locator(".bp-whole-map .pm-hint")
     playwright.expect(empty).to_be_visible()
@@ -1440,7 +1440,7 @@ def test_legacy_node_hash_resolves_through_the_global_index(desktop_page: object
     assert page.url.endswith("#node=unknown%2Fitem")
     # The old page, then the book page its script replaces it with.
     assert len(navigations) == 2 and "/dependencies/chapters/chapter.html" in navigations[0]
-    assert "/roadmap/" in navigations[1]
+    assert "/wiki/" in navigations[1]
     # Nothing is selected, in the book or on the map, once the map has drawn.
     playwright.expect(page.locator(".bp-whole-map .pm-part").first).to_be_visible()
     playwright.expect(page.locator(".bp-dag-has-selection")).to_have_count(0)
@@ -1752,16 +1752,16 @@ def _topic_line(page: object, root: str) -> list[object] | None:
 
 @pytest.mark.parametrize(("address", "trail", "line"), [
     # Without roadmap/README.md, the roadmap's page names the roadmap after Home, and a statement on it links it.
-    ("roadmap/index.html", [["Home", True], ["Roadmap", False]], None),
-    ("roadmap/index.html#top", [["Home", True], ["Roadmap", True], ["Top theorem", False]], None),
+    ("wiki/index.html", [["Home", True], ["Roadmap", False]], None),
+    ("wiki/index.html#top", [["Home", True], ["Roadmap", True], ["Top theorem", False]], None),
     # A topic's page says which topic it is where its address names a statement, and a section of the page is the page.
-    ("roadmap/algebra/index.html#main", [["Home", True], ["Algebra", True], ["Main theorem", False]], "← Algebra"),
-    ("roadmap/algebra/index.html#overview", [["Home", True], ["Algebra", False]], None),
+    ("wiki/algebra/index.html#main", [["Home", True], ["Algebra", True], ["Main theorem", False]], "← Algebra"),
+    ("wiki/algebra/index.html#overview", [["Home", True], ["Algebra", False]], None),
     # A section inside a statement's card, or the card's anchor with a letter percent-encoded, names no statement.
-    ("roadmap/algebra/index.html#remarks", [["Home", True], ["Algebra", False]], None),
-    ("roadmap/algebra/index.html#ma%69n", [["Home", True], ["Algebra", False]], None),
+    ("wiki/algebra/index.html#remarks", [["Home", True], ["Algebra", False]], None),
+    ("wiki/algebra/index.html#ma%69n", [["Home", True], ["Algebra", False]], None),
     # A section of a page in a topic is that page, linking its topic.
-    ("roadmap/algebra/note.html#background", [["Home", True], ["Algebra", True], ["A note", False]], "← Algebra"),
+    ("wiki/algebra/note.html#background", [["Home", True], ["Algebra", True], ["A note", False]], "← Algebra"),
 ], ids=["roadmap", "roadmap statement", "statement", "topic section", "card section", "encoded anchor", "note section"])
 def test_the_frame_and_the_first_commit_draw_the_same_trail_and_topic_line(
     desktop_page: object, readmeless_consumer_url: str, address: str, trail: list[list[object]], line: str | None,
@@ -1838,7 +1838,7 @@ def test_a_child_index_stays_hidden_from_the_first_paint_through_the_books_route
     bundle = _held(page, "**/javascripts/blueprint-dag.js")
     catalogue = _held(page, "**/dependencies/index.json")
     _offline(page, indexed_consumer_url)
-    page.goto(f"{indexed_consumer_url}/roadmap/index.html", wait_until="commit")
+    page.goto(f"{indexed_consumer_url}/wiki/index.html", wait_until="commit")
     frame = page.locator(".bp-book-frame")
     playwright.expect(frame).to_be_visible()
     playwright.expect(page.locator(".bp-reading-body #notes")).to_be_attached()
@@ -1863,7 +1863,7 @@ def test_a_child_index_stays_hidden_from_the_first_paint_through_the_books_route
     seen = page.evaluate("window.autoformIndexFrames")
     assert framed and not seen["shown"], (framed, seen)
     page.locator('.bp-dag-navigation [data-navigation-node-id="algebra"]').click()
-    page.wait_for_url(re.compile(r"/roadmap/algebra/"))
+    page.wait_for_url(re.compile(r"/wiki/algebra/"))
     playwright.expect(page.locator(".bp-reading-body h1")).to_have_text("Algebra")
     page.go_back()
     playwright.expect(page.locator(".bp-reading-body h1")).to_have_text("Indexed roadmap")
@@ -1891,7 +1891,7 @@ def test_a_child_index_shows_in_the_book_until_contents_can_list_its_topics(
 
     page.route("**/dependencies/index.json", late_index)
     _offline(page, indexed_consumer_url)
-    page.goto(f"{indexed_consumer_url}/roadmap/index.html")
+    page.goto(f"{indexed_consumer_url}/wiki/index.html")
     page.locator(".bp-dag-integrated .bp-dag-stage").wait_for(state="attached")
     playwright.expect(page.locator(".bp-book-frame")).to_have_count(0)
     page.wait_for_function("document.querySelector('.bp-dag-integrated')?.getAttribute('aria-busy') !== 'true'")
@@ -1933,7 +1933,7 @@ def test_a_child_index_shows_again_where_the_page_is_given_back(desktop_page: ob
     page = desktop_page
     page.route("**/javascripts/blueprint-dag.js", lambda route: route.abort())
     _offline(page, indexed_consumer_url)
-    page.goto(f"{indexed_consumer_url}/roadmap/index.html")
+    page.goto(f"{indexed_consumer_url}/wiki/index.html")
     playwright.expect(page.locator(".bp-book-frame")).to_have_count(0)
     source = page.locator(".bp-explorer-page > .bp-reading-source")
     playwright.expect(source.locator("#topics")).to_be_visible()
@@ -6323,6 +6323,32 @@ def test_a_head_without_a_textbook_link_has_no_blank_row(desktop_page: object, s
         _reading_card(page, "algebra/result")
         after = page.locator(".bp-dag-head").bounding_box()
         assert after is not None and abs(after["height"] - head["height"]) < 2
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    (("roadmap/algebra/index.html#result", "wiki/algebra/index.html#result"),
+     ("roadmap/index.html#view=list&status=can_prove", "wiki/index.html#view=list&status=can_prove")),
+)
+def test_an_old_address_loaded_directly_keeps_its_fragment_while_the_book_page_is_slow(
+    desktop_page: object, site_url: str, old: str, new: str
+) -> None:
+    """The stub at a page's old roadmap/ address hands its fragment, an anchor or the old explorer's filters, to the
+    page it names, so a slow page still opens where the old link pointed."""
+    page = desktop_page
+    held: list[object] = []
+    _offline(page, site_url)
+    page.route(f"{site_url}/{new.partition('#')[0]}", lambda route: held.append(route))
+    page.goto(f"{site_url}/{old}", wait_until="commit")
+    for _ in range(200):
+        if held:
+            break
+        page.wait_for_timeout(50)
+    assert held, "the stub never asked for the book page"
+    held.pop().continue_()
+    page.wait_for_url(f"{site_url}/{new}")
+    # The book mounts the page's reading; a list view keeps the map hidden, so the map is not waited for.
+    playwright.expect(page.locator(".bp-reading-body > .bp-reading-source")).to_have_count(1)
 
 
 @pytest.mark.parametrize("width", (390, 1000, 1440))

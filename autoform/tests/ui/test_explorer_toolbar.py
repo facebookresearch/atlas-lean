@@ -16,7 +16,7 @@ from autoform_cli.scaffold import scaffold_project
 from tests.explorer_fixture import ARTICLE, ORIGIN, build_site, run_book
 from tests.facts_fixture import write_annotated
 
-HERE = "roadmap/here/index.html"
+HERE = "wiki/here/index.html"
 INDEX = "dependencies/index.json"
 
 
@@ -39,7 +39,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def row(node_id: str, parent: str | None, *, scope: str | None = None, **extra: object) -> dict[str, object]:
     """An index row: a topic when it is its own *scope* (the default), else a statement on its scope's page."""
     scope = scope or node_id
-    route = "../roadmap/index.html" if scope == "roadmap" else f"../roadmap/{scope}/index.html"
+    route = "../wiki/index.html" if scope == "roadmap" else f"../wiki/{scope}/index.html"
     return {"id": node_id, "title": node_id, "kind": "scope" if scope == node_id else "node", "scope": scope, "parent": parent,
             "result": scope != node_id, "status": "planned",
             "route": route + ("" if scope == node_id else "#" + node_id.rsplit("/", 1)[-1]),
@@ -60,7 +60,7 @@ function list(label) { if (browse.textContent === 'Browse') { click(browse); cli
 """
 #: A topic with a source text under it, so Browse is a menu.
 SOURCES = index(row("roadmap", None), row("here", "roadmap"), row("here/result", "here", scope="here"),
-                row("track", "here", navigation="source", route="../roadmap/there/index.html"))
+                row("track", "here", navigation="source", route="../wiki/there/index.html"))
 
 
 def book(site: Path, body: str, *, page: str = HERE, **options: object) -> object:
@@ -81,8 +81,8 @@ def test_browse_nests_its_choices_and_back_to_map_shows_only_off_the_map(site: P
       list('Source texts'); result.push(state());
       click(toMap); result.push(state());
       // The root's list is the whole library's.
-      click($$('.bp-dag-breadcrumb a').find(link => link.href.endsWith('/roadmap/index.html')));
-      await waitFor(() => location.pathname === '/roadmap/index.html' && !host().hasAttribute('aria-busy'));
+      click($$('.bp-dag-breadcrumb a').find(link => link.href.endsWith('/wiki/index.html')));
+      await waitFor(() => location.pathname === '/wiki/index.html' && !host().hasAttribute('aria-busy'));
       result.push(choice('All statements') && true);
       return result;
     """, files={INDEX: SOURCES})
@@ -175,7 +175,7 @@ def _unreached(parent: str) -> list[dict[str, object]]:
     # Source texts are the source tracks authored below the topic, through collections and parts, not every source on its
     # page or under its path.
     pytest.param(HERE, _authored(), ["direct-source", "nested-source"], ["here/F"], id="authored-below-the-topic"),
-    pytest.param("roadmap/index.html", _authored(), ["here/source-looking-path", "direct-source", "nested-source", "unknown-source",
+    pytest.param("wiki/index.html", _authored(), ["here/source-looking-path", "direct-source", "nested-source", "unknown-source",
                                                      "cycle-source"], ["here/F"], id="the-root-holds-every-source"),
     # A parent chain that never reaches the topic, broken or circular, claims nothing.
     pytest.param(HERE, _unreached("absent-parent"), None, [], id="missing-parent"),
@@ -196,7 +196,7 @@ def test_the_source_pool_is_the_source_tracks_authored_below_the_topic(site: Pat
       const offered = browse.textContent === 'Browse' ? list('Source texts') : null;
       const summary = $('.bp-dag-inventory-summary').textContent;
       click(toMap);
-      return [offered && offered.length === 100 ? summary : offered, list(location.pathname === '/roadmap/index.html' ?
+      return [offered && offered.length === 100 ? summary : offered, list(location.pathname === '/wiki/index.html' ?
         'All statements' : 'Statements in this section'), offered && offered.slice(0, 2), work];
     """, page=page, before=_COUNT, files={INDEX: index(row("roadmap", None), *rows)})
     assert listed[:2] == [sources, statements]
@@ -244,13 +244,13 @@ def test_back_to_a_page_without_source_texts_closes_browse_and_returns_its_focus
       // From a page without source texts to one with them, then Back while the menu is open on its Source texts.
       await waitFor(() => browse.textContent === 'Statements');
       click($('[data-navigation-node-id="here"]'));
-      await waitFor(() => location.pathname === '/roadmap/here/index.html' && !host().hasAttribute('aria-busy')); await tick(200);
+      await waitFor(() => location.pathname === '/wiki/here/index.html' && !host().hasAttribute('aria-busy')); await tick(200);
       click(browse); choice('Source texts').focus();
-      await back(); await waitFor(() => location.pathname === '/roadmap/there/index.html' && !host().hasAttribute('aria-busy'));
+      await back(); await waitFor(() => location.pathname === '/wiki/there/index.html' && !host().hasAttribute('aria-busy'));
       return [popover.hidden, Boolean(choice('Source texts')), document.activeElement === browse,
         JSON.stringify(focusing.at(-1)[1]), browse.getAttribute('aria-controls'), browse.getAttribute('aria-expanded'),
         $('.bp-dag-stage').hidden];
-    """, page="roadmap/there/index.html", files=files) == [True, False, True, '{"preventScroll":true}', None, None, False]
+    """, page="wiki/there/index.html", files=files) == [True, False, True, '{"preventScroll":true}', None, None, False]
 
 
 def test_the_reader_leads_back_to_its_topic_and_lists_none_of_the_topics_other_pages(site: Path) -> None:

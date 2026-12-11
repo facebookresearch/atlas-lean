@@ -119,7 +119,7 @@ def _run(site: Path, page: str, body: str, *, observer: bool = False, engine: bo
 def test_a_summary_previews_only_closed_code_and_unambiguous_formulas(book: Path) -> None:
     table = [[f"summaries/case-{n:02d}", *case[1:]] for n, case in enumerate(_PREVIEWS)]
     table.append(["summaries/sequence", r"A term \(x\) and mu0.", [r"\(x\)"], ["mu0"]])
-    _run(book, "roadmap/summaries/", "const table = " + json.dumps(table) + ";\n" + r"""
+    _run(book, "wiki/summaries/", "const table = " + json.dumps(table) + ";\n" + r"""
       await openList();
       for (const [id, text, maths, code] of table) {
         // A summary that opens with its row's title shows only what follows the title.
@@ -140,7 +140,7 @@ def test_a_summarys_formulas_and_code_are_those_the_sites_converter_finds(book: 
         assert tree is not None
         maths = ["".join(node.itertext()) for node in tree.iter() if "arithmatex" in node.get("class", "").split()]
         table.append([f"summaries/converted-{n}", maths, ["".join(node.itertext()) for node in tree.iter("code")]])
-    _run(book, "roadmap/summaries/", "const table = " + json.dumps(table) + ";\n" + r"""
+    _run(book, "wiki/summaries/", "const table = " + json.dumps(table) + ";\n" + r"""
       await openList();
       for (const [id, maths, code] of table) {
         const line = rows().find(row => row.dataset.inventoryNodeId === id).querySelector('.bp-result-summary');
@@ -151,7 +151,7 @@ def test_a_summarys_formulas_and_code_are_those_the_sites_converter_finds(book: 
 
 
 def test_rows_near_the_view_are_typeset_six_at_most_a_pass_one_pass_at_a_time(book: Path) -> None:
-    _run(book, "roadmap/values/", r"""
+    _run(book, "wiki/values/", r"""
       await openList(); const all = rows(), observer = observers.at(-1);
       // The list's scroller watches every row with a formula; a row out of view is not read.
       assert.equal(observer.options.root, $('.bp-dag-inventory-scroll')); assert.equal(observer.targets.size, 14);
@@ -170,7 +170,7 @@ def test_rows_near_the_view_are_typeset_six_at_most_a_pass_one_pass_at_a_time(bo
 
 
 def test_without_an_observer_every_row_waits_for_its_pass_and_rows_gone_from_the_list_are_skipped(book: Path) -> None:
-    _run(book, "roadmap/values/", r"""
+    _run(book, "wiki/values/", r"""
       await openList(); const all = rows();
       assert.deepEqual(engine.passes, []); assert(all.every(waiting));
       // Rows the list dropped before their pass are not handed to MathJax: the first pass has none left, the next six.
@@ -181,7 +181,7 @@ def test_without_an_observer_every_row_waits_for_its_pass_and_rows_gone_from_the
 
 
 def test_a_pass_that_succeeded_leaves_rows_seen_later_to_their_own_passes(book: Path) -> None:
-    _run(book, "roadmap/values/", r"""
+    _run(book, "wiki/values/", r"""
       await openList(); const all = rows(), observer = observers.at(-1);
       // Six rows are seen and drawn, then the list sits idle past the two seconds a pass may take.
       observer.show(all.slice(0, 6)); await tick(100); await tick(3000);
@@ -193,7 +193,7 @@ def test_a_pass_that_succeeded_leaves_rows_seen_later_to_their_own_passes(book: 
 
 
 def test_a_slow_pass_that_answers_within_two_seconds_is_drawn_not_given_up(book: Path) -> None:
-    _run(book, "roadmap/values/", r"""
+    _run(book, "wiki/values/", r"""
       // MathJax answers each pass after a second: slow, not stalled.
       engine.answer = maths => new window.Promise(resolve => window.setTimeout(() => { draw(maths); resolve(true); }, 1000));
       await openList(); const all = rows();
@@ -207,7 +207,7 @@ def test_a_slow_pass_that_answers_within_two_seconds_is_drawn_not_given_up(book:
 
 @pytest.mark.parametrize("change", ["map", "statement", "pending", "gone"])
 def test_a_list_that_went_stale_before_its_pass_shows_its_formulas_as_typed(book: Path, change: str) -> None:
-    _run(book, "roadmap/values/", "const change = " + json.dumps(change) + ";\n" + r"""
+    _run(book, "wiki/values/", "const change = " + json.dumps(change) + ";\n" + r"""
       await openList(); const all = rows(), observer = observers.at(-1), trail = $('.bp-dag-breadcrumb a');
       observer.show(all);
       if (change === 'map') click(control('Back to map'));
@@ -222,13 +222,13 @@ def test_a_list_that_went_stale_before_its_pass_shows_its_formulas_as_typed(book
       // Even a later report from the list's observer starts nothing.
       observer.show(all); await tick(3000);
       assert.deepEqual(engine.passes, []); assert.equal(observer.connected, false); typed(all);
-      if (change === 'pending') assert.equal(location.href, 'https://blueprint.example.invalid/roadmap/values/index.html');
+      if (change === 'pending') assert.equal(location.href, 'https://blueprint.example.invalid/wiki/values/index.html');
     """, observer=True)
 
 
 @pytest.mark.parametrize("failure", ["absent", "vanishes", "throws", "rejects", "false", "stalls"])
 def test_a_math_service_that_is_missing_fails_or_stalls_leaves_the_formulas_as_typed(book: Path, failure: str) -> None:
-    _run(book, "roadmap/values/", "const failure = " + json.dumps(failure) + ";\n" + r"""
+    _run(book, "wiki/values/", "const failure = " + json.dumps(failure) + ";\n" + r"""
       if (failure !== 'absent') engine.answer = () => {
         if (failure === 'throws') throw new Error('MathJax is unavailable');
         if (failure === 'rejects') return window.Promise.reject(new Error('MathJax is unavailable'));
@@ -248,7 +248,7 @@ def test_a_math_service_that_is_missing_fails_or_stalls_leaves_the_formulas_as_t
 
 
 def test_a_link_followed_during_a_pass_leaves_the_formulas_mathjax_did_not_draw_as_typed(book: Path) -> None:
-    _run(book, "roadmap/values/", r"""
+    _run(book, "wiki/values/", r"""
       let finish; engine.answer = () => new window.Promise(resolve => { finish = resolve; });
       await openList(); const all = rows(); await tick(100);
       assert.deepEqual(engine.passes, [ids(all.slice(0, 6))]);
@@ -260,7 +260,7 @@ def test_a_link_followed_during_a_pass_leaves_the_formulas_mathjax_did_not_draw_
 
 
 def test_leaving_the_list_keeps_what_mathjax_drew_and_the_code_and_shows_the_rest_as_typed(book: Path) -> None:
-    _run(book, "roadmap/code/", r"""
+    _run(book, "wiki/code/", r"""
       // MathJax draws the first row's formula, then stalls.
       engine.answer = maths => { draw(maths.slice(0, 1)); return new window.Promise(() => {}); };
       await openList(); const all = rows(); await tick(100);
@@ -277,7 +277,7 @@ def test_leaving_the_list_keeps_what_mathjax_drew_and_the_code_and_shows_the_res
 
 @pytest.mark.parametrize("outcome", ["resolves", "rejects"])
 def test_an_old_lists_pass_and_observer_cannot_touch_the_new_list(book: Path, outcome: str) -> None:
-    _run(book, "roadmap/values/", "const outcome = " + json.dumps(outcome) + ";\n" + r"""
+    _run(book, "wiki/values/", "const outcome = " + json.dumps(outcome) + ";\n" + r"""
       const held = [];
       engine.answer = maths => new window.Promise((resolve, reject) => held.push({finish() { draw(maths); resolve(true); }, reject}));
       await openList(); const first = observers.at(-1); first.show(rows()); await tick(100);

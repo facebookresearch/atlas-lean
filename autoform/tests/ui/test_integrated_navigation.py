@@ -521,9 +521,39 @@ def test_an_old_dependency_page_opened_in_the_book_goes_on_to_the_page_it_names(
     """)
 
 
+def test_an_old_book_address_is_followed_in_place_through_the_stub_render_writes(tmp_path: Path) -> None:
+    # The bytes render writes at a page's old roadmap/ address: the router reads its marker and opens the page it names,
+    # keeping the anchor, as the stub's own script would.
+    stub = graph_pages.write_moved(tmp_path / "roadmap/old.md", tmp_path / "roadmap/a.md", "A theorem")
+    _route(r"""
+      const app=setup(),old=absolute('roadmap/old.html');
+      app.contents.set(old,args.stub);await app.nav.start();
+      const root=mount(app,await app.nav.navigateNode('b'));
+      const link=element(app.win,'a',{href:old+'#theorem-a'},'Old address');root.append(link);app.nav.bindReader(root);
+      assert.equal(click(link),true,'an old roadmap/ address is followed in place');
+      const opened=await app.nav.navigate(old+'#theorem-a');
+      assert.equal(opened.url,aSpec.route+'#theorem-a');
+      assert(opened.readingSource.textContent.includes('Complete source statement'));
+      assert(!opened.readingSource.textContent.includes('has moved'));
+      app.nav.dispose();
+    """, stub=stub.read_text(encoding="utf-8"))
+
+
+def test_the_book_folder_and_its_old_one_are_in_place_before_the_index_names_a_page() -> None:
+    _route(r"""
+      // No search row routes either page: the book's folder, wiki/, and its old one, roadmap/, are in place by their prefix.
+      const app=setup();await app.nav.start();const root=mount(app,await app.nav.navigateNode('a'));
+      const book=element(app.win,'a',{href:absolute('wiki/chapter/other.html')},'Book'),
+        old=element(app.win,'a',{href:absolute('roadmap/chapter/other.html')},'Old address'),
+        guide=element(app.win,'a',{href:absolute('guide/other.html')},'Guide');
+      root.append(book,old,guide);app.nav.bindReader(root);
+      assert.equal(click(guide),false);assert.equal(click(book),true);assert.equal(click(old),true);app.nav.dispose();
+    """)
+
+
 def test_an_old_dependency_page_script_keeps_the_fragment_and_drops_the_query(tmp_path: Path) -> None:
     # jsdom cannot leave a document, so the page's script runs against a location that records where it would go.
-    page = graph_pages._write_moved(tmp_path / "dependencies/chapters/a.md", "../../roadmap/a.html")
+    page = graph_pages.write_moved(tmp_path / "dependencies/chapters/a.md", tmp_path / "wiki/a.md", "Dependency explorer")
     script = re.search(r"<script>(.*?)</script>", page.read_text(encoding="utf-8"), re.DOTALL)[1]
     run_router(r"""
       const old='https://example.test/project/dependencies/chapters/a.html', replaced=[];
@@ -532,7 +562,7 @@ def test_an_old_dependency_page_script_keeps_the_fragment_and_drops_the_query(tm
         new Function('location',args.script)({href:url.href,search:url.search,hash:url.hash,replace(to){replaced.push(to);}});
       }
       // The book reads a node and the old view and filter links from the fragment; a query would only refetch the page.
-      const book='https://example.test/project/roadmap/a.html';
+      const book='https://example.test/project/wiki/a.html';
       assert.deepEqual(replaced,[book,book+'#node=a%2Fb',book+'#view=list&status=fully_proved',book+'#node=a',book]);
     """, args={"script": script})
 

@@ -236,11 +236,11 @@ def _see_also(site: Path, source: str, target: str) -> dict[str, object]:
 def _rows(*titles: tuple[str, object]) -> dict[str, object]:
     """An index of chapters with these titles and reading parts, the page's own topic among them."""
     nodes = [{"id": "roadmap", "title": "Library", "kind": "scope", "scope": "roadmap", "result": False, "status": "planned",
-              "route": "../roadmap/index.html"}]
+              "route": "../wiki/index.html"}]
     for at, (title, label) in enumerate(titles):
         node_id = "chapter" if at == 0 else f"t{at}"
         nodes.append({"id": node_id, "title": title, "kind": "scope", "scope": node_id, "parent": "roadmap", "result": False,
-                      "status": "planned", "route": f"../roadmap/{node_id}/index.html",
+                      "status": "planned", "route": f"../wiki/{node_id}/index.html",
                       **({"reading_title": label} if label is not None else {})})
     return {"schema": "autoform-dag-search/v1", "nodes": nodes, "relations": []}
 
@@ -252,7 +252,7 @@ const current = $('.bp-dag-breadcrumb [aria-current="page"]'), related = $('.bp-
 """
 
 
-def book(site: Path, body: str, *, page: str = "roadmap/chapter/index.html", **options: object) -> object:
+def book(site: Path, body: str, *, page: str = "wiki/chapter/index.html", **options: object) -> object:
     out = run_book(site, page, body, **options)
     return json.loads(out) if out else None
 
@@ -268,10 +268,10 @@ def test_the_books_labels_mark_the_formulas_inside_its_links_and_keep_code_as_ty
         [current.textContent, marked(current), current.querySelector('code').textContent, $$('a, button, [tabindex]', current).length,
          current.hasAttribute('tabindex')]];
     """, hash="#C", files={"dependencies/wiki-links.json": _see_also(site, "chapter", "chapter/A")}) == [
-        [ORIGIN + "roadmap/chapter/index.html", 1],
+        [ORIGIN + "wiki/chapter/index.html", 1],
         # A valid title entity is decoded once.
-        [ORIGIN + "roadmap/chapter/index.html#A", r"Groups & rings \(\mathbb{Z}/n\)", 1],
-        [ORIGIN + "roadmap/chapter/index.html", 1],
+        [ORIGIN + "wiki/chapter/index.html#A", r"Groups & rings \(\mathbb{Z}/n\)", 1],
+        [ORIGIN + "wiki/chapter/index.html", 1],
         [r"Cyclic groups \(\ZZ/n\) retain code $literal$.", 1, "$literal$", 0, False]]
 
 
@@ -307,14 +307,14 @@ def test_invalid_reading_parts_leave_the_title_as_typed(site: Path) -> None:
     """, hash="#statement", files={"dependencies/index.json": {**(rows := _rows((text, invalid[0]), *((text, value) for value in invalid[1:]))),
                                    "nodes": [*rows["nodes"], {"id": "chapter/statement", "title": "S", "kind": "node", "scope": "chapter",
                                                               "parent": "chapter", "result": True, "status": "planned",
-                                                              "route": "../roadmap/chapter/index.html#statement"}]}})
+                                                              "route": "../wiki/chapter/index.html#statement"}]}})
     assert shown == [[[text, 0]] * len(invalid), ["← " + text, 0]]
 
 
 def test_a_fallback_trail_keeps_the_parts_its_payload_publishes(site: Path, tmp_path: Path) -> None:
     published = tmp_path / "payload.json"
     dag_viewer.write_payload(published, GraphView(kind="full", title="Fallback", nodes=(), edges=()),
-                             breadcrumbs=(("Book", "../../roadmap/index.html"), (_SUMMARY, "../../roadmap/other-topic/index.html"),
+                             breadcrumbs=(("Book", "../../wiki/index.html"), (_SUMMARY, "../../wiki/other-topic/index.html"),
                                           (_TITLE, None)))
     payload = json.loads((site / "dependencies/chapters/chapter.json").read_text(encoding="utf-8"))
     payload["view"]["breadcrumbs"] = json.loads(published.read_text(encoding="utf-8"))["view"]["breadcrumbs"]
@@ -325,7 +325,7 @@ def test_a_fallback_trail_keeps_the_parts_its_payload_publishes(site: Path, tmp_
       const link = $$('.bp-dag-breadcrumb a')[1], current = $('.bp-dag-breadcrumb [aria-current="page"]');
       return [link.href, $$('.arithmatex', link).length, link.querySelector('code').textContent, $$('.arithmatex', current).length];
     """, files={"dependencies/index.json": rows, "dependencies/chapters/chapter.json": payload}) == [
-        ORIGIN + "roadmap/other-topic/index.html", 1, "$literal$", 1]
+        ORIGIN + "wiki/other-topic/index.html", 1, "$literal$", 1]
 
 
 @pytest.mark.parametrize(("title", "parts", "shown"), [
@@ -337,7 +337,7 @@ def test_a_fallback_trail_keeps_the_parts_its_payload_publishes(site: Path, tmp_
 def test_the_tab_title_reads_a_statements_formula_as_text(site: Path, title: str, parts: bool, shown: str) -> None:
     rows = _rows(("Here", None))
     rows["nodes"].append({"id": "chapter/S", "title": title, "kind": "node", "scope": "chapter", "parent": "chapter", "result": True,
-                          "status": "planned", "route": "../roadmap/chapter/index.html#S",
+                          "status": "planned", "route": "../wiki/chapter/index.html#S",
                           **({"reading_title": site_index._reading_label(title)} if parts else {})})
     assert book(site, "return document.title;", hash="#S", files={"dependencies/index.json": rows}) == shown
 

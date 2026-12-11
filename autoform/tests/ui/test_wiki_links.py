@@ -563,7 +563,7 @@ def test_real_render_forwards_publication_findings_without_reparsing_or_reopenin
     assert [[ids[a], ids[b]] for a, b in layer["references"]] == [["a", "b"]]
     assert index["relations"] == [[ids.index("a"), ids.index("b"), 1, 0]]
     assert {node["id"]: node["status"] for node in index["nodes"] if node["id"] in {"a", "b"}} == {"a": "can_state", "b": "planned"}
-    converted = markdown.site_converter().convert((output / "roadmap/README.md").read_text())
+    converted = markdown.site_converter().convert((output / "wiki/README.md").read_text())
     tree = html5lib.parseFragment(converted)
     card = next(node for node in tree.iter() if node.get("data-autoform-node-id") == "b"
                 and "bp-thmwrapper" in node.get("class", "").split())
@@ -588,9 +588,9 @@ def test_graph_pages_opt_in_is_registered_and_no_capture_callers_keep_original_i
     )
 
     assert not (plain / graph_pages.WIKI_LINKS).exists()
-    assert all(path.suffix == ".md" for path in plain_written)
+    assert all(path.suffix == ".html" for path in plain_written)
     assert captured / graph_pages.WIKI_LINKS in captured_written
-    assert sum(path.suffix == ".md" for path in captured_written) == len(plain_written)
+    assert sum(path.suffix == ".html" for path in captured_written) == len(plain_written)
     assert sum(path != captured / graph_pages.WIKI_LINKS for path in captured_written) == len(plain_written)
     assert (plain / graph_pages.SEARCH_INDEX).read_bytes() == (captured / graph_pages.SEARCH_INDEX).read_bytes()
     assert graph_pages.WIKI_LINKS not in graph_pages.graph_page_paths(graph)

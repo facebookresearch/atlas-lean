@@ -306,7 +306,7 @@ def _reading(page: object) -> object:
 
 def test_the_book_shows_the_map_beside_the_page_and_opens_what_is_picked_on_it(webkit_browser: object, map_url: str) -> None:
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _open_book(page, map_url, "roadmap/algebra/index.html")
+        _open_book(page, map_url, "wiki/algebra/index.html")
         book = page.locator(".bp-dag-viewer")
         # A chapter's page sends the map to its part. The book keeps its own outline, search and reader, so the map
         # shows none of its own.
@@ -424,7 +424,7 @@ def test_in_the_book_a_click_between_the_own_cards_of_the_folder_in_view_keeps_t
     folder in view, a click between their cards picks them and leaves the reader on its page, as a click between the
     sections does."""
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _open_book(page, own_results_url, "roadmap/logic/index.html")
+        _open_book(page, own_results_url, "wiki/logic/index.html")
         book = page.locator(".bp-dag-viewer")
         playwright.expect(book).to_have_attribute("data-map-start", "logic")
         # The reader opens Fages's theorem from the map, then closes its local graph: the map is back on Logic.
@@ -461,7 +461,7 @@ def test_in_the_book_a_click_between_the_own_cards_of_the_folder_in_view_keeps_t
 
 def test_back_in_the_book_from_the_result_a_local_graph_opened_on_returns_to_the_map(webkit_browser: object, map_url: str) -> None:
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _open_book(page, map_url, "roadmap/algebra/index.html")
+        _open_book(page, map_url, "wiki/algebra/index.html")
         book, local = page.locator(".bp-dag-viewer"), page.locator(".bp-whole-map .pm-local")
         card = page.locator('.bp-whole-map .pm-result[data-result="algebra/lagrange"]')
         playwright.expect(page.locator('.bp-whole-map .pm-part.pm-focus[data-part="algebra"]')).to_have_count(1)
@@ -502,7 +502,7 @@ def test_a_local_graph_opened_on_the_books_own_result_stays_open_when_the_map_sh
     webkit_browser: object, map_url: str,
 ) -> None:
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _open_book(page, map_url, "roadmap/algebra/index.html")
+        _open_book(page, map_url, "wiki/algebra/index.html")
         book, local = page.locator(".bp-dag-viewer"), page.locator(".bp-whole-map .pm-local")
         card = page.locator('.bp-whole-map .pm-result[data-result="algebra/lagrange"]')
         card.click()
@@ -536,9 +536,9 @@ def test_a_page_that_states_nothing_opens_the_map_on_its_part(webkit_browser: ob
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
         if not map_path:
             # As on a page written before pages named the map's chain.
-            page.route(f"{map_url}/roadmap/algebra/notes.html", lambda route: route.fulfill(
+            page.route(f"{map_url}/wiki/algebra/notes.html", lambda route: route.fulfill(
                 content_type="text/html", body=re.sub(r' data-map-path(?:-for)?="[^"]*"', "", route.fetch().text())))
-        _open_book(page, map_url, "roadmap/algebra/notes.html")
+        _open_book(page, map_url, "wiki/algebra/notes.html")
         book = page.locator(".bp-dag-viewer")
         playwright.expect(book).to_have_attribute("data-map-start", "algebra/notes")
         playwright.expect(page.locator(".bp-dag-viewer[data-map-path]")).to_have_count(1 if map_path else 0)
@@ -578,7 +578,7 @@ def test_a_part_picked_on_the_map_opens_its_chapter_in_the_reader(webkit_browser
 
 def test_the_map_lets_go_of_a_result_when_the_book_does(webkit_browser: object, map_url: str) -> None:
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
-        _open_book(page, map_url, "roadmap/algebra/index.html")
+        _open_book(page, map_url, "wiki/algebra/index.html")
         book, selected = page.locator(".bp-dag-viewer"), page.locator(".bp-whole-map .pm-result.pm-selected")
         page.locator('.bp-whole-map .pm-result[data-result="algebra/lagrange"]').click()
         playwright.expect(selected).to_have_attribute("data-result", "algebra/lagrange")
@@ -598,7 +598,7 @@ def test_the_map_lets_go_of_a_result_when_the_book_does(webkit_browser: object, 
 def test_the_statement_being_read_lights_up_on_the_map(webkit_browser: object, map_url: str) -> None:
     # A short window, so the chapter's statements scroll past the top of the reader.
     with _page(webkit_browser, viewport={"width": 1440, "height": 420}, reduced_motion="reduce") as page:
-        _open_book(page, map_url, "roadmap/algebra/index.html")
+        _open_book(page, map_url, "wiki/algebra/index.html")
         # The first statement scrolls just past the top, so the next one is the one being read.
         page.locator(".bp-reading-body").evaluate("""body => {
             const first = body.querySelector('.bp-thmwrapper[data-autoform-node-id="algebra/index"]');
@@ -610,7 +610,7 @@ def test_the_statement_being_read_lights_up_on_the_map(webkit_browser: object, m
 def test_a_scroll_that_comes_with_a_reflow_moves_the_light_but_not_the_camera(webkit_browser: object, map_url: str) -> None:
     """As a pane moves, the reader's text reflows and the browser scrolls to keep its place; that flew the map."""
     with _page(webkit_browser, viewport={"width": 1440, "height": 420}, reduced_motion="reduce") as page:
-        _open_book(page, map_url, "roadmap/algebra/index.html")
+        _open_book(page, map_url, "wiki/algebra/index.html")
         lagrange = page.locator('.bp-whole-map .pm-result[data-result="algebra/lagrange"]')
         canvas = page.locator('.bp-whole-map svg[tabindex="0"]')
 
@@ -680,7 +680,7 @@ def _serve_mathjax(page: object, url: str) -> None:
 def test_the_map_typesets_a_title_with_a_formula_over_its_card(webkit_browser: object, map_url: str) -> None:
     with _page(webkit_browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as page:
         _serve_mathjax(page, map_url)
-        page.goto(f"{map_url}/roadmap/analysis/index.html")
+        page.goto(f"{map_url}/wiki/analysis/index.html")
         # Abel summation's card title is set by the site's MathJax, on its card, with no TeX and no SVG copy left.
         title = page.locator(".bp-whole-map .pm-tex.pm-card-title")
         playwright.expect(title.locator("mjx-container")).to_have_count(1)

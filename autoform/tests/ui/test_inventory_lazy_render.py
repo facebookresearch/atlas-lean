@@ -102,7 +102,7 @@ async function keep(...statuses) {
 
 
 def test_the_map_leaves_the_list_unbuilt_and_untouched_whatever_the_query_or_filter(library: Path) -> None:
-    run_book(library, "roadmap/", _LIST + r"""
+    run_book(library, "wiki/", _LIST + r"""
       // Nothing is built for a list the page has not shown.
       assert.equal(listed(), false); assert.deepEqual(rows(), []);
       await browse('All statements'); const built = $$('.bp-dag-inventory-row'), scroll = $('.bp-dag-inventory-scroll');
@@ -118,7 +118,7 @@ def test_the_map_leaves_the_list_unbuilt_and_untouched_whatever_the_query_or_fil
 
 
 def test_all_statements_pages_a_hundred_results_and_articles_at_a_time_and_source_texts_list_apart(library: Path) -> None:
-    run_book(library, "roadmap/", _LIST + r"""
+    run_book(library, "wiki/", _LIST + r"""
       await browse('All statements');
       assert.equal(listed(), true); assert.equal(rows().length, 100); assert.equal(counted(), '100 of 151');
       // The list holds the results and the module article, never the source texts, the note or the chapters.
@@ -134,7 +134,7 @@ def test_all_statements_pages_a_hundred_results_and_articles_at_a_time_and_sourc
       assert.equal($('.bp-dag-inventory h2').textContent, 'Source texts');
       // A row opens its statement.
       await browse('All statements'); click(row('results/result-149')); await tick(200);
-      assert.equal(location.href, 'https://blueprint.example.invalid/roadmap/results/index.html#result-149');
+      assert.equal(location.href, 'https://blueprint.example.invalid/wiki/results/index.html#result-149');
     """)
 
 
@@ -145,7 +145,7 @@ def test_a_related_list_saved_in_history_reopens_with_exactly_its_statements(lib
     saved = {"node": None, "requestedNode": "roadmap", "mode": "list", "relationIds": related}
     before = ("window.history.replaceState({autoformNavigation: {version: 1, url: location.href, key: 'saved', snapshot: "
               + json.dumps(saved) + "}}, '', location.href);")
-    run_book(library, "roadmap/", _LIST + "const related = " + json.dumps(related) + ";\n" + r"""
+    run_book(library, "wiki/", _LIST + "const related = " + json.dumps(related) + ";\n" + r"""
       assert.equal(listed(), true); assert.deepEqual(rows(), related); assert.equal(counted(), '7 statements');
       assert.equal($('.bp-dag-load-more').hidden, true);
       // The page saves the list it restored as the same related list.
@@ -154,13 +154,13 @@ def test_a_related_list_saved_in_history_reopens_with_exactly_its_statements(lib
 
 
 def test_back_rebuilds_the_saved_list_page_before_it_restores_scroll_and_focus(library: Path) -> None:
-    run_book(library, "roadmap/", _LIST + r"""
+    run_book(library, "wiki/", _LIST + r"""
       await browse('All statements'); click(control('Show 51 more')); await tick(0);
       const list = $('.bp-dag-inventory-scroll'), outline = $('.bp-dag-navigation'), reading = $('.bp-reading-body');
       for (const [pane, top] of [[list, 1800], [outline, 37], [reading, 71]]) { pane.scrollTop = top; emit(pane, 'scroll'); }
       await tick(100);
       row('results/result-130').focus(); click(row('results/result-130')); await tick(200);
-      assert.equal(location.href, 'https://blueprint.example.invalid/roadmap/results/index.html#result-130');
+      assert.equal(location.href, 'https://blueprint.example.invalid/wiki/results/index.html#result-130');
       // jsdom scrolls nothing itself: the panes move as the other page would move them. A browser scrolls to what takes
       // the focus unless the call asks it not to, so each focus records whether it asked.
       list.scrollTop = outline.scrollTop = 0;
@@ -171,7 +171,7 @@ def test_back_rebuilds_the_saved_list_page_before_it_restores_scroll_and_focus(l
       document.addEventListener('focusin', event => focused.push({id: event.target.dataset.inventoryNodeId, rows: rows().length, listed: listed(),
         top: list.scrollTop, quiet: quiet.get(event.target)}));
       await back();
-      assert.equal(location.href, 'https://blueprint.example.invalid/roadmap/index.html');
+      assert.equal(location.href, 'https://blueprint.example.invalid/wiki/index.html');
       // The saved second page is built first, then scrolled, and only then is its row focused, without a second scroll.
       assert.deepEqual(focused, [{id: 'results/result-130', rows: 151, listed: true, top: 1800, quiet: true}]);
       assert.equal(document.activeElement, row('results/result-130')); assert.equal(counted(), '151 articles');
@@ -185,7 +185,7 @@ def test_back_rebuilds_the_saved_list_page_before_it_restores_scroll_and_focus(l
 
 
 def test_a_query_and_a_status_filter_chosen_on_the_map_apply_when_the_list_opens(library: Path) -> None:
-    run_book(library, "roadmap/", _LIST + r"""
+    run_book(library, "wiki/", _LIST + r"""
       await search('Result 130'); assert.deepEqual(rows(), []);
       await browse('All statements'); assert.deepEqual(rows(), ['results/result-130']); assert.equal(counted(), '1 statement');
       await search(''); await keep('fully_proved');
@@ -196,7 +196,7 @@ def test_a_query_and_a_status_filter_chosen_on_the_map_apply_when_the_list_opens
 
 
 def test_show_filtered_out_counts_what_the_status_filter_hides_and_shows_it_again(library: Path) -> None:
-    run_book(library, "roadmap/", _LIST + r"""
+    run_book(library, "wiki/", _LIST + r"""
       await keep('fully_proved'); await browse('All statements');
       // The 75 proved results show; the 75 others and the module article do not.
       assert.equal(counted(), '75 statements');
@@ -216,7 +216,7 @@ def test_show_filtered_out_counts_what_the_status_filter_hides_and_shows_it_agai
 def test_typing_on_ranks_every_keystroke_as_ranking_every_entry_does(words: Path) -> None:
     # The index fails once and is slow the second time, so the search starts on the page's own entries.
     before = "net.fail('dependencies/index.json'); net.hold('dependencies/index.json');"
-    run_book(words, "roadmap/", r"""
+    run_book(words, "wiki/", r"""
       const box = $('.bp-dag-search');
       // Every match, read through the results' "Show more" button.
       async function results() {

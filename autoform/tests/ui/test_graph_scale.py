@@ -135,6 +135,8 @@ def test_book_order_follows_a_1200_deep_book(tmp_path: Path) -> None:
             (roadmap / f"{note}.md").write_text(f"# {note}\n", encoding="utf-8")
             nodes[note] = Node(note, note, roadmap / f"{note}.md", (), parent=node_id)
     graph = Graph(blueprint, nodes)
+    # The vault stands in for the site, where roadmap/ publishes under wiki/.
+    (blueprint / "wiki").symlink_to(roadmap, target_is_directory=True)
 
     ordered = _book_page_order(blueprint, blueprint, graph)
 
@@ -163,6 +165,8 @@ def test_book_order_sorts_unlinked_pages_of_a_1200_deep_book(tmp_path: Path) -> 
             depends = (f"z-note{index - 1:04d}",) if note[0] == "z" and index else ()
             nodes[note] = Node(note, note, roadmap / f"{note}.md", depends, parent=node_id)
     graph = Graph(blueprint, nodes)
+    # The vault stands in for the site, where roadmap/ publishes under wiki/.
+    (blueprint / "wiki").symlink_to(roadmap, target_is_directory=True)
 
     ordered = [path.stem for path in _book_page_order(blueprint, blueprint, graph)[1:]]
 
@@ -510,7 +514,7 @@ def test_site_rendering_does_not_scan_for_children_per_node(
 
     render_site(blueprint, tmp_path / "site")
 
-    assert (tmp_path / "site" / "dependencies" / "scopes" / "chapter" / "section0.md").is_file()
+    assert (tmp_path / "site" / "dependencies" / "scopes" / "chapter" / "section0.html").is_file()
 
 
 def _render_calls(blueprint: Path, monkeypatch: pytest.MonkeyPatch, owner: object, name: str) -> int:

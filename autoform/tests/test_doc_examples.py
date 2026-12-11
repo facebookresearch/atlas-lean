@@ -100,7 +100,7 @@ def test_the_example_static_site_contract(repo_root: Path, tmp_path: Path) -> No
 
     assert report.unresolved == []
     assert str(example) not in (site / "publication.json").read_text(encoding="utf-8")
-    chapter_path = site / "roadmap/infimum-loss/README.md"
+    chapter_path = site / "wiki/infimum-loss/README.md"
     for href in _HREF.findall(chapter_path.read_text(encoding="utf-8")):
         if href.startswith(("http", "#")):
             continue
@@ -112,7 +112,9 @@ def test_the_example_static_site_contract(repo_root: Path, tmp_path: Path) -> No
         elif not linked.is_file() and linked.suffix == ".html":
             linked = linked.with_suffix(".md")
         assert linked.is_file(), href
-    for generated_page in [site / "dependencies.md", *(site / "dependencies").rglob("*.md")]:
+    # The old dependency pages are stubs that send readers into the book.
+    stubs = [site / "dependencies.html", *(site / "dependencies").rglob("*.html")]
+    for generated_page in [stub for stub in stubs if stub != site / "dependencies/map/index.html"]:
         document = generated_page.read_text(encoding="utf-8")
         assert "```mermaid" not in document
         assert 'class="bp-dag-viewer"' in document

@@ -1,5 +1,4 @@
-"""The site's navigation: SUMMARY.md with the book's chapters, the published source notes in it, and the
-structure page."""
+"""The site's navigation: SUMMARY.md with the book's chapters and the published source notes in it."""
 
 from __future__ import annotations
 
@@ -10,45 +9,9 @@ from pathlib import Path
 from .._fs import is_within as _is_within
 from .._fs import relative as _relative
 from ..graph import SOURCES_DIR
-from ..markdown import name_text, relative_link, title_text
+from ..markdown import name_text, title_text
 from .page_links import _bracketed
 from .titles import _file_title, _first_h1, _header_title
-
-
-def _render_structure_page(
-    *,
-    page: Path,
-    entry: Path | None = None,
-) -> str:
-    """Keep the old structure route as a bounded doorway into the book.
-
-    The explorer owns hierarchy now. Republishing every source path as one raw
-    HTML tree made this compatibility page larger than the rest of a small
-    site, duplicated the explorer, and became unusable on repository-scale books.
-    """
-    target = entry or page.parent / "dependencies.md"
-    explorer = relative_link(target, page, ".md")
-    text = target.read_text(encoding="utf-8") if target.is_file() else ""
-    # A header title is visible text already, while an H1 is Markdown, as in
-    # the site's nav.
-    named = _header_title(text)
-    title = name_text(named) if named else title_text(_first_h1(text) or "")
-    return "\n".join(
-        [
-            "---",
-            "title: This page moved",
-            "search:",
-            "  exclude: true",
-            "hide:",
-            "  - toc",
-            "---",
-            "",
-            "# This page moved",
-            "",
-            f"The book starts at [{title or 'its contents'}]({explorer}).",
-            "",
-        ]
-    )
 
 
 def _render_summary_nav(

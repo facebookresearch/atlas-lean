@@ -101,7 +101,7 @@ def _book(site: Path, page: str, body: str, *, hold: bool = False, saved: dict |
 
 
 def test_a_statement_anchor_marks_and_opens_the_whole_card_then_focuses_its_heading_after_math(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       await mounted();
       const statement = card('chapter/b'), heading = statement.querySelector('.bp-thmheading');
       const relations = statement.querySelector('.bp-dependencies');
@@ -124,7 +124,7 @@ def test_a_statement_anchor_marks_and_opens_the_whole_card_then_focuses_its_head
 
 
 def test_a_section_anchor_asked_for_from_the_reading_is_marked_and_focused(book: Path) -> None:
-    _book(book, "roadmap/index.html", r"""
+    _book(book, "wiki/index.html", r"""
       const link = $('.bp-reading-body a[href$="#other-statements"]');
       assert(click(link)); await waitFor(() => location.hash === '#other-statements' && !host().hasAttribute('aria-busy'));
       await tick(200);
@@ -135,7 +135,7 @@ def test_a_section_anchor_asked_for_from_the_reading_is_marked_and_focused(book:
 
 
 def test_a_saved_reader_place_wins_over_the_statement_anchor_on_back(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       await readAt(211); await follow('topic'); assert.equal(document.title, 'Topic');
       holdMath = true; await back(); await waitFor(() => typesets.length === 1, 'Back never reopened the chapter');
       const statement = card('chapter/b'), heading = statement.querySelector('.bp-thmheading');
@@ -159,7 +159,7 @@ def test_a_saved_reader_place_wins_over_the_statement_anchor_on_back(book: Path)
 ], ids=["another-statement-at-this-ones-address", "another-pages-statement-at-a-section"])
 def test_a_foreign_snapshot_cannot_hide_or_refocus_the_new_reading(book: Path, hash: str, owner: dict[str, str]) -> None:
     saved = {**owner, "mode": "sources", "readingOpen": False, "focus": "search", "readingScroll": 211, "outlineScroll": 44}
-    _book(book, "roadmap/chapter/index.html", "const statement=" + json.dumps(hash == "#b") + r""";
+    _book(book, "wiki/chapter/index.html", "const statement=" + json.dumps(hash == "#b") + r""";
       await mounted(); if (statement) lay(card('chapter/b'));
       typesets[0].resolve(true); await tick(16); await tick(16);
       assert(host().classList.contains('bp-dag-sheet-open'), 'The closed reader is not this reading\'s');
@@ -174,7 +174,7 @@ def test_a_foreign_snapshot_cannot_hide_or_refocus_the_new_reading(book: Path, h
 
 
 def test_a_section_of_the_same_page_keeps_the_snapshot_statement_and_reader_place(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       // A section link of B's page keeps B selected; the entry it adds is saved with the reader's place there.
       window.location.hash = 'other-statements'; await tick(0); await readAt(211);
       await follow('topic'); await back(); await tick(32);
@@ -194,7 +194,7 @@ def test_a_snapshot_owned_by_no_statement_restores_the_list_the_closed_reader_an
     # has, as after a publication renamed or removed it: that is no proof the entry belongs to another page.
     saved = {"node": node, "requestedNode": requested, "mode": "list", "readingOpen": False, "focus": "search",
              "readingScroll": 89, "outlineScroll": 44, "inventoryScroll": 9, "listLimit": 200}
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       await tick(32);
       assert.equal($('.bp-dag-inventory').hidden, false); assert.equal($('.bp-dag-stage').hidden, true);
       assert(!host().classList.contains('bp-dag-sheet-open'));
@@ -206,7 +206,7 @@ def test_a_snapshot_owned_by_no_statement_restores_the_list_the_closed_reader_an
 
 @pytest.mark.parametrize("intent", ["search", "map"])
 def test_restoration_returns_the_focus_to_the_saved_search_or_map(book: Path, intent: str) -> None:
-    _book(book, "roadmap/chapter/index.html", "const intent=" + json.dumps(intent) + r""";
+    _book(book, "wiki/chapter/index.html", "const intent=" + json.dumps(intent) + r""";
       const control = () => intent === 'search' ? $('.bp-dag-search') : $('.bp-whole-map svg[tabindex="0"]');
       control().focus(); await follow('topic'); await back(); await tick(32);
       assert.equal(document.activeElement, control()); assert(quiet(control()));
@@ -215,7 +215,7 @@ def test_restoration_returns_the_focus_to_the_saved_search_or_map(book: Path, in
 
 
 def test_a_section_link_followed_while_the_statement_typesets_cancels_the_move_to_it(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       await mounted(); const statement = card('chapter/b'); lay(statement);
       window.location.hash = 'other-statements'; await tick(0);
       typesets[0].resolve(true); await tick(16); await tick(16);
@@ -226,7 +226,7 @@ def test_a_section_link_followed_while_the_statement_typesets_cancels_the_move_t
 
 
 def test_a_section_link_followed_while_the_page_restores_cancels_the_restoration(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       await readAt(211); await follow('topic');
       holdMath = true; await back(); await waitFor(() => typesets.length === 1, 'Back never reopened the chapter');
       typesets[0].resolve(true); await tick(16);
@@ -243,10 +243,10 @@ def test_a_section_link_followed_while_the_page_restores_cancels_the_restoration
 def test_a_page_that_arrives_closes_the_open_menu_and_returns_focus_before_the_reading_takes_it(
     book: Path, toggle: str, popover: str, control: str,
 ) -> None:
-    _book(book, "roadmap/index.html", "const [toggle, popover, control] = " + json.dumps([toggle, popover, control]) + r""";
-      net.hold('roadmap/chapter/index.html'); assert(click(outline('chapter')));
+    _book(book, "wiki/index.html", "const [toggle, popover, control] = " + json.dumps([toggle, popover, control]) + r""";
+      net.hold('wiki/chapter/index.html'); assert(click(outline('chapter')));
       click($(toggle)); assert.equal($(popover).hidden, false); $(popover).querySelector(control).focus();
-      net.release('roadmap/chapter/index.html'); await settle(() => document.title === 'Chapter');
+      net.release('wiki/chapter/index.html'); await settle(() => document.title === 'Chapter');
       assert.equal($(popover).hidden, true); assert.equal($(toggle).getAttribute('aria-expanded'), 'false');
       assert.equal(document.activeElement, $(toggle)); assert(quiet($(toggle)));
       await tick(16);
@@ -256,25 +256,25 @@ def test_a_page_that_arrives_closes_the_open_menu_and_returns_focus_before_the_r
 
 # How the page opens: "" (a cold start), "outline:ID" (its Contents link) or "search:QUERY" (the first result).
 _SHEETS = [
-    ("desktop-overview-opens-folded", "roadmap/topic/index.html", False, "", None, True, False, "body"),
-    ("desktop-overview-asked-map-first", "roadmap/chapter/index.html", False, "search:Topic", None, True, False, "map"),
-    ("desktop-overview-asked-for-its-reading", "roadmap/chapter/index.html", False, "outline:topic", None, False, True, "h1"),
-    ("desktop-overview-legacy-list-hash", "roadmap/topic/index.html#view=list", False, "", None, True, False, "body"),
+    ("desktop-overview-opens-folded", "wiki/topic/index.html", False, "", None, True, False, "body"),
+    ("desktop-overview-asked-map-first", "wiki/chapter/index.html", False, "search:Topic", None, True, False, "map"),
+    ("desktop-overview-asked-for-its-reading", "wiki/chapter/index.html", False, "outline:topic", None, False, True, "h1"),
+    ("desktop-overview-legacy-list-hash", "wiki/topic/index.html#view=list", False, "", None, True, False, "body"),
     # A section's address asks for its reading, on an overview too, even when the section is the child index it hides.
-    ("desktop-overview-section-opens-in-the-reader", "roadmap/topic/index.html#topics", False, "", None, False, True,
+    ("desktop-overview-section-opens-in-the-reader", "wiki/topic/index.html#topics", False, "", None, False, True,
      "body"),
-    ("desktop-chapter-asked-map-first-keeps-its-reading", "roadmap/topic/index.html", False, "search:Chapter", None, False, True,
+    ("desktop-chapter-asked-map-first-keeps-its-reading", "wiki/topic/index.html", False, "search:Chapter", None, False, True,
      "h1"),
-    ("desktop-saved-open-reader-over-the-overview", "roadmap/topic/index.html", False, "", True, True, True, "search"),
-    ("phone-chapter-opens-on-the-map", "roadmap/chapter/index.html", True, "", None, False, False, "body"),
-    ("phone-roadmap-opens-on-the-map", "roadmap/index.html", True, "", None, False, False, "body"),
-    ("phone-chapter-asked-for-its-reading", "roadmap/index.html", True, "outline:chapter", None, False, True, "h1"),
-    ("phone-chapter-asked-map-first", "roadmap/index.html", True, "search:Chapter", None, False, False, "map"),
-    ("phone-statement-opens-in-the-reader", "roadmap/chapter/index.html#b", True, "", None, False, True, "statement"),
-    ("phone-section-opens-in-the-reader", "roadmap/chapter/index.html#other-statements", True, "", None, False, True, "body"),
-    ("phone-source-text-opens-in-the-reader", "roadmap/chapter/library/index.html", True, "", None, False, True, "body"),
-    ("phone-saved-open-reader-over-the-map", "roadmap/chapter/index.html", True, "", True, False, True, "search"),
-    ("phone-saved-closed-reader-over-a-statement", "roadmap/chapter/index.html#b", True, "", False, False, False, "search"),
+    ("desktop-saved-open-reader-over-the-overview", "wiki/topic/index.html", False, "", True, True, True, "search"),
+    ("phone-chapter-opens-on-the-map", "wiki/chapter/index.html", True, "", None, False, False, "body"),
+    ("phone-roadmap-opens-on-the-map", "wiki/index.html", True, "", None, False, False, "body"),
+    ("phone-chapter-asked-for-its-reading", "wiki/index.html", True, "outline:chapter", None, False, True, "h1"),
+    ("phone-chapter-asked-map-first", "wiki/index.html", True, "search:Chapter", None, False, False, "map"),
+    ("phone-statement-opens-in-the-reader", "wiki/chapter/index.html#b", True, "", None, False, True, "statement"),
+    ("phone-section-opens-in-the-reader", "wiki/chapter/index.html#other-statements", True, "", None, False, True, "body"),
+    ("phone-source-text-opens-in-the-reader", "wiki/chapter/library/index.html", True, "", None, False, True, "body"),
+    ("phone-saved-open-reader-over-the-map", "wiki/chapter/index.html", True, "", True, False, True, "search"),
+    ("phone-saved-closed-reader-over-a-statement", "wiki/chapter/index.html#b", True, "", False, False, False, "search"),
 ]
 
 
@@ -284,7 +284,7 @@ def test_the_reader_opens_or_folds_as_the_route_and_the_layout_ask(
     book: Path, address: str, phone: bool, action: str, saved: bool | None, overview: bool, opened: bool, focus: str,
 ) -> None:
     page, _, anchor = address.partition("#")
-    node = {"roadmap/topic/index.html": "topic", "roadmap/chapter/index.html": "chapter"}.get(page)
+    node = {"wiki/topic/index.html": "topic", "wiki/chapter/index.html": "chapter"}.get(page)
     # A saved entry keeps the reader as it was, and its restoration places the focus.
     snapshot = None if saved is None else {"requestedNode": node, "node": None, "readingOpen": saved, "focus": "search"}
     if snapshot and anchor:
@@ -313,9 +313,9 @@ def test_the_reader_opens_or_folds_as_the_route_and_the_layout_ask(
 
 @pytest.mark.parametrize(("page", "named", "hidden"), [
     # Render names Chapters and the nested More chapters; Notes holds prose, and Elsewhere lists no child topic.
-    ("roadmap/index.html", "chapters more-chapters", ["chapters", "UL", "more-chapters", "UL"]),
+    ("wiki/index.html", "chapters more-chapters", ["chapters", "UL", "more-chapters", "UL"]),
     # The topic's index ends its page, in two lists, bulleted then numbered: the heading hides with both.
-    ("roadmap/topic/index.html", "topics", ["topics", "UL", "OL"]),
+    ("wiki/topic/index.html", "topics", ["topics", "UL", "OL"]),
 ], ids=["sections-follow", "ends-the-page-in-two-lists"])
 def test_the_book_hides_each_child_index_render_names_with_the_lists_under_it(
     book: Path, page: str, named: str, hidden: list[str],

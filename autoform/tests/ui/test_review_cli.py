@@ -238,7 +238,7 @@ def test_review_cli_prepares_records_and_checks_exact_evidence(
     assert _check(blueprint, tmp_path, "--timeout", "1800") == 0
     assert "OK: 2 statement review(s) complete and current\n" in capsys.readouterr().out
     assert _render(blueprint, tmp_path, "--timeout", "1800") == 0
-    assert "The statement Review.result asserts True." in (tmp_path / "site/roadmap/basics/README.md").read_text(
+    assert "The statement Review.result asserts True." in (tmp_path / "site/wiki/basics/README.md").read_text(
         encoding="utf-8"
     )
     # The record runs no Lean: one extraction per prepare, per check, and per render.
@@ -693,7 +693,7 @@ def test_a_pasted_current_hash_is_only_self_approved(
         ("basics/result", "self-approved"),
     ]
     assert _render(blueprint, tmp_path) == 0
-    page = (tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8")
     assert page.count('<span class="bp-review-self-approved">self-approved</span>') == 2
     # The hash to approve is a selectable row of the panel, not in its summary.
     assert len(re.findall(r'<span class="bp-key">Review hash</span><span class="bp-value"><code>sha256:[0-9a-f]{64}</code>', page)) == 2
@@ -751,9 +751,9 @@ def test_render_shows_the_review_of_a_vault_with_an_unpublished_folder(
 
     assert _check(blueprint, tmp_path) == 0
     assert _render(blueprint, tmp_path) == 0
-    page = (tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8")
     assert page.count('<details class="bp-review"') == 2
-    assert not (tmp_path / "site/roadmap/drafts").exists()
+    assert not (tmp_path / "site/wiki/drafts").exists()
 
 
 def _render_restoring(
@@ -903,7 +903,7 @@ def test_render_shows_a_passage_cited_after_a_note_the_copy_lacks(
     capsys.readouterr()
 
     assert _render(blueprint, tmp_path) == 0
-    panel = _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert "Source passage · sources/book.txt#L2-L2" in panel and "A published line." in panel
 
 
@@ -933,7 +933,7 @@ def test_render_follows_the_vault_past_a_locator_into_a_missing_note(
     capsys.readouterr()
 
     assert _render(blueprint, tmp_path) == 0
-    panel = _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert "Source passage" not in panel
 
 
@@ -967,7 +967,7 @@ def test_render_follows_the_vault_past_a_locator_into_an_unreadable_folder(
         assert _render(blueprint, lean) == 0
     finally:
         folder.chmod(0o755)
-    panel = _review_panel((lean / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((lean / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert "Source passage" not in panel
 
 
@@ -994,7 +994,7 @@ def test_the_site_shows_a_card_as_it_was_validated(
     assert _record(blueprint, record) == 0
     assert _render(blueprint, tmp_path) == 0
 
-    published = site_converter().convert((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"))
+    published = site_converter().convert((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"))
     body = (
         'For <span class="bp-card-formula">\\(a&lt;b\\)</span>, **this** and [src] are as typed.&#10;&#10;'
         "    &lt;b&gt;x&lt;/b&gt;&#9;&amp; `y`&#10;"
@@ -1037,7 +1037,7 @@ def test_the_site_keeps_a_card_on_one_line_whatever_it_holds(
 
     assert _render(blueprint, tmp_path) == 0
     # Read as MkDocs reads a page, which ends a line at a carriage return.
-    published = site_converter().convert((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"))
+    published = site_converter().convert((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"))
     assert published.count('<details class="bp-review"') == 2 and published.count('<pre class="bp-lean">') == 2
     assert "highlight" not in published and not re.search(r'class="[^"]*\bbp-x\b', published)
     bodies = re.findall(r'<div class="bp-readback-body">(.*?)</div>', published)
@@ -1055,8 +1055,8 @@ def test_a_review_shows_a_cards_lean_only_after_its_read_back(tmp_path: Path, ex
 
     assert main(["render", str(blueprint), "--lean-root", str(tmp_path), "-o", str(tmp_path / "book")]) == 0
     assert _render(blueprint, tmp_path) == 0
-    book = (tmp_path / "book/roadmap/basics/README.md").read_text(encoding="utf-8")
-    reviewed = (tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8")
+    book = (tmp_path / "book/wiki/basics/README.md").read_text(encoding="utf-8")
+    reviewed = (tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8")
     assert book.count('<div class="bp-lean-source"') == 2
     assert reviewed.count('<details class="bp-review"') == 2 and "bp-lean-source" not in reviewed
 
@@ -1083,11 +1083,11 @@ def test_the_site_shows_a_formula_it_cannot_typeset_as_typed_and_warns(
 
     assert _render(blueprint, tmp_path) == 0
     out = capsys.readouterr().out
-    published = site_converter().convert((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"))
+    published = site_converter().convert((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"))
     body = 'For <span class="bp-card-formula">\\(x \\le y\\)</span> and $a ~ &lt;b&gt;$, it costs $5 here.'
     assert f'<div class="bp-readback-body">{body}</div>' in published
     assert '<span class="bp-readback-status">current</span>' in published
-    assert "<b>" not in _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    assert "<b>" not in _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     prefix = "warning: basics/result: read-back for Review.result: "
     assert f"{prefix}the formula $a ~ <b>$ is shown as typed: ~, a space" in out
     assert f"{prefix}a dollar sign that no other closes is shown as typed" in out
@@ -1136,7 +1136,7 @@ def test_the_site_labels_each_review_state(
         _approve(blueprint / "roadmap" / "basics" / "result.md", "sha256:<i>x</i>")
 
     assert _render(blueprint, tmp_path) == 0
-    panel = _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert f'<span class="bp-review-{kind}">{html.escape(label)}</span></summary>' in panel
     assert "sha256:" not in re.search(r"<summary>.*?</summary>", panel, re.S)[0]
     assert ('<span class="bp-key">Approved</span>' in panel) == (setup in {"unverifiable", "drift", "pasted", "approved"})
@@ -1174,7 +1174,7 @@ def test_the_site_shows_a_passage_and_a_model_as_typed(
         assert main([*command, "--testimony", record["testimony"]]) == 0
 
     assert _render(blueprint, tmp_path) == 0
-    published = site_converter().convert((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"))
+    published = site_converter().convert((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"))
     title = r'<div class="bp-skeleton-title">Source passage[^<]*</div>\s*'
     (shown,) = re.findall(title + r"<pre><code>(.*?)</code></pre>", published, re.S)
     assert html.unescape(shown) == "<i>x</i>\n```\nnot a fence\n```\n\tp\tq"
@@ -1235,7 +1235,7 @@ def test_render_refuses_a_passage_from_a_file_the_site_leaves_out(
         ("notes/a.markdown", {"notes/a.mkd": b"\xff\n"}, "notes/a.html"),
         ("index.markdown", {}, None),
         ("roadmap/basics/index.markdown", {}, None),
-        ("roadmap/basics/result.markdown", {}, "roadmap/basics/result.html"),
+        ("roadmap/basics/result.markdown", {}, "wiki/basics/result.html"),
     ],
     ids=[
         "left-out-for-the-other",
@@ -1278,7 +1278,7 @@ def test_render_judges_a_passage_from_a_page_at_another_pages_url_as_the_site_do
         )
         return
     assert _render(blueprint, tmp_path) == 0
-    panel = _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert f"Source passage · {cited}#L1-L1" in panel and "A line." in panel
     # The page the review shows a passage from is the one the site publishes at that URL.
     inventory = json.loads((tmp_path / "site" / PUBLICATION_MANIFEST).read_text(encoding="utf-8"))["inventory"]
@@ -1304,7 +1304,7 @@ def test_render_shows_a_passage_from_a_file_the_site_publishes(
     _approve_every_article(blueprint, tmp_path, capsys)
 
     assert _render(blueprint, tmp_path) == 0
-    panel = _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert f"Source passage · {html.escape(path)}#L1-L1" in panel and "A published line." in panel
 
 
@@ -1325,7 +1325,7 @@ def test_render_shows_a_passage_from_a_file_the_commit_links_under_sources(
     ref = _git_commit(tmp_path, "fixture")
 
     assert _render(blueprint, tmp_path, "--repository-url", "https://github.com/owner/repo", "--ref", ref) == 0
-    panel = _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert "Source passage · sources/notes.js#L1-L1" in panel and "A line of a script." in panel
 
 
@@ -1383,7 +1383,7 @@ def test_render_judges_the_cards_it_captured(
     monkeypatch.setattr(render, "_load_graph", load_then_edit)
     assert _render(blueprint, tmp_path) == 0
 
-    panel = _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert "asserts True." in panel and "asserts nothing." not in panel
     assert '<span class="bp-review-self-approved">self-approved</span>' in panel
     capsys.readouterr()
@@ -1453,8 +1453,8 @@ def test_the_review_stays_on_the_chapter_pages(
         if path.is_file() and path.suffix in {".md", ".json", ".js"}
     }
     holding = sorted(name for name, text in pages.items() if "asserts True." in text or "bp-review" in text)
-    assert holding == ["roadmap/basics/README.md"]
-    assert pages["roadmap/basics/README.md"].count('<details class="bp-review" markdown="1" data-search-exclude>') == 2
+    assert holding == ["wiki/basics/README.md"]
+    assert pages["wiki/basics/README.md"].count('<details class="bp-review" markdown="1" data-search-exclude>') == 2
 
 
 def test_render_warns_only_about_the_cards_it_publishes(
@@ -1487,7 +1487,7 @@ def test_the_site_names_cards_from_the_vault_not_from_its_copy(
     card.with_name("Review.result.md").write_bytes(card.read_bytes())
 
     assert _render(blueprint, tmp_path) == 0
-    page = (tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8")
     duplicate = (
         f"multiple cards claim the same declaration identity: &#x27;readbacks/{_RESULT_ID}/{card.name}&#x27; "
         f"and &#x27;readbacks/{_RESULT_ID}/Review.result.md&#x27;"
@@ -1527,7 +1527,7 @@ def test_render_shows_no_review_for_a_module_catalog(
     capsys.readouterr()
 
     assert _render(blueprint, tmp_path) == 0
-    page = (tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8")
     assert 'id="catalog"' in page
     assert page.count('<details class="bp-review"') == 2
     assert "Review.cat_a" not in "".join(_review_panel(page, node) for node in ("result", "other"))
@@ -1550,7 +1550,7 @@ def test_render_judges_the_macros_it_captured(
     extraction.on_extract = lambda: macros.write_text('{"R": "\\\\mathbb{C}"}', encoding="utf-8")
 
     assert _render(blueprint, tmp_path) == 0
-    panel = _review_panel((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"), "result")
+    panel = _review_panel((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"), "result")
     assert '<span class="bp-review-self-approved">self-approved</span>' in panel
     extraction.on_extract = None
     capsys.readouterr()
@@ -1583,7 +1583,7 @@ def test_the_site_shows_each_name_a_statement_rests_on_as_typed(
     chapter.write_text(chapter.read_text(encoding="utf-8") + "\n```text\nA fenced note.\n```\n", encoding="utf-8")
 
     assert _render(blueprint, tmp_path) == 0
-    published = site_converter().convert((tmp_path / "site/roadmap/basics/README.md").read_text(encoding="utf-8"))
+    published = site_converter().convert((tmp_path / "site/wiki/basics/README.md").read_text(encoding="utf-8"))
     assert published.count('<details class="bp-review"') == 2 and published.count('<pre class="bp-lean">') == 2
     assert published.count('class="highlight"') == 1
     rows = re.findall(r'<span class="bp-key">(?:Assumes|Axioms)</span><span class="bp-value"><code>(.*?)</code>', published)
