@@ -136,10 +136,12 @@ private theorem pattern_forward [DecidableEq G] (s : E → G →+ X) (q : E → 
          simpa only [hf, dft_exp_circulant_col, AddChar.map_zero_eq_one, mul_one] using
            (dft_inversion (fun i => NormedSpace.exp (Matrix.circulant Q) i 0) x).symm
 
-/-- For finite abelian state and pattern groups and independent edges with transition kernel the
-first column of `exp (circulant qₑ)`, let `Q` be the aggregate pattern generator and `p` the
-pattern law. If `|Im (Q̂ χ)| < π` for every pattern character, then `p = H⁻¹ exp(HQ)` and
-`Q = H⁻¹ Log(Hp)` with principal logarithms. The hypothesis is on the combined eigenvalue.
+/-- For finite abelian state and pattern groups, let the weight of edge `e` be the first column
+of `exp (circulant qₑ)` for a complex kernel `qₑ`. Let `Q` be the aggregate pattern generator
+and `p` the pattern weight formed from the product of the edge weights. If `|Im (Q̂ χ)| < π` for
+every pattern character, then `p = H⁻¹ exp(HQ)` and `Q = H⁻¹ Log(Hp)` with principal logarithms.
+Here the bound is on each combined eigenvalue. When the edge weights are nonnegative and each
+edge's weights sum to one, `p` is the law of the pattern under independent edge changes.
 
 Sources: Sumner, Jarvis and Holland, arXiv:1212.3888, §§2, 4 (equation (5)), 7; the branch
 restriction is imposed here.
@@ -155,9 +157,9 @@ theorem pattern_conjugation_of_mem_strip [DecidableEq G] (s : E → G →+ X) (q
   exact conjugation_of_mem_strip _ h x
 
 /-- For real signed edge kernels on finite abelian groups with a pattern group of exponent
-dividing two, let `Q` be the aggregate generator and `p` the law obtained from independent
-matrix-exponential edge kernels. The transformed law is positive real and the forward and inverse
-formulas use the entrywise real exponential and logarithm, with no branch restriction.
+dividing two, let `Q` be the aggregate generator and `p` the pattern weight formed from the
+matrix-exponential edge kernels. Every Fourier coefficient of `p` is positive real. The forward
+and inverse formulas use the entrywise real exponential and logarithm, with no branch restriction.
 
 Sources: Sumner, Jarvis and Holland, arXiv:1212.3888, §§3, 5; exponent-two form derived here.
 -/
@@ -181,9 +183,11 @@ theorem pattern_hadamard_conjugation [DecidableEq G] (htwo : ∀ x : X, x + x = 
   exact hadamard_conjugation htwo (patternGenerator s q)
 
 omit [Fintype X] in
-/-- A substitution has an individually identifiable rate when its pattern increment is
-attained by exactly one edge and increment. For finite abelian groups and arbitrary signed edge
-kernels, the aggregate generator at that increment equals the original edge kernel entry.
+/-- Once the aggregate generator is known, its entry at an increment attained by exactly one
+edge and group element equals that edge kernel entry. This is a finite-sum identity for kernels
+valued in any additive commutative monoid. Recovering the generator from observed pattern weights
+is a separate step: the inverse here uses `|Im (Q̂ χ)| < π` for every combined eigenvalue, or the
+real-kernel, exponent-two case in which the Fourier coefficients of the generator are real.
 
 Sources: Sumner, Jarvis and Holland, arXiv:1212.3888, §§3, 7, placement of split parameters.
 -/
@@ -199,10 +203,12 @@ theorem patternGenerator_at_unique {R : Type*} [AddCommMonoid R] (s : E → G �
     exact ite_eq_right (fun heq => ha (h a heq))
   · simp
 
-/-- For distinct descendant splits indexed by edges, a nonzero state change `g` on an edge `e`
-with nonempty descendant set gives a pattern coordinate of the aggregate generator exactly equal
-to the signed edge rate `qₑ(g)`. Thus the inverse transform recovers individual off-zero rates,
-not just their sum. No compatibility assumption on the other splits is needed.
+/-- Suppose the descendant splits are distinct, edge `e` has a nonempty descendant set `A e`,
+and the group increment `g` is nonzero. Once the aggregate generator `Q` is known, the edge rate
+`qₑ(g)` is its entry at `splitShift (A e) g`; the rate itself may be zero. No compatibility of
+the other splits is needed. To first recover `Q` from observed pattern weights, the inversion here
+uses `|Im (Q̂ χ)| < π` for every combined eigenvalue, or real kernels on an exponent-two pattern
+group.
 
 Sources: Sumner, Jarvis and Holland, arXiv:1212.3888, §§3, 7, edge-length spectrum.
 -/
