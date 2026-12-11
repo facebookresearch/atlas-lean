@@ -35,10 +35,18 @@ This statement is conditional on the uniform block cost, and concerns finite his
 - [Dyadic cell](../cell.md)
 - [Cell carrier](../carrier.md)
 - [Gaussian block rule](../block-rule.md)
+- [Gaussian-integrated block output law](../on-signal.md)
 - [Rules on past output histories](../rules.md)
+- [Full message history](../history.md)
+- [History prefix](../prefix.md)
 - [History likelihood](../history-likelihood.md)
 - [Disclosure](../disclosure.md)
 - [Final level](../final-level.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
@@ -49,7 +57,7 @@ This statement is conditional on the uniform block cost, and concerns finite his
 The pinned proof is an induction on the number of blocks $t$. A good expansion states the following as pages and links them under `## Proof depends on`:
 
 - **The initial state and realization** ([`StateExpectation.lean`, lines 216–239](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateExpectation.lean#L216-L239), and [`Realization.lean`, lines 64–80](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/Realization.lean#L64-L80)): for $t=0$, the one-index channel equal to $1$, with the root cell and $B=1$, has potential zero, and it is realized by the empty disclosure sequence.
-- **The one-step realized refinement**, `OAI.RepeatedLocalization.analysis_extension_realized` with its extension witness ([`Refinement.lean`, lines 22–39](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/Refinement.lean#L22-L39)). Suppose that at every index of positive mass, the posterior's finite-output information for that index's next-block channel is at most $L+\log B_j$. Then there are a refined state and a map to (old index, new message) such that the refined channel coarsens to the composed channel, the potential increases by at most $L+2\log2+1$, and the new indices are chosen measurably, with cells that contain the signal and lie in their parent cells.
+- **The one-step realized refinement**, `OAI.RepeatedLocalization.analysis_extension_realized` with its extension witness ([`Refinement.lean`, lines 22–39](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/Refinement.lean#L22-L39)). Let $n>0$ and suppose that at every index of positive mass, the posterior's finite-output information for that index's next-block channel is at most $L+\log B_j$. Then there are a refined state and a map to (old index, new message) such that the refined channel coarsens to the composed channel and the potential increases by at most $L+2\log2+1$. The witness chooses the new index measurably for each pair of old index and new message. Every child cell lies in its parent cell; the chosen child contains the signal whenever the signal lies in that parent cell.
 - **The extension of a realization along such a witness**, `OAI.RepeatedLocalization.extendRealization` ([`RealizationStep.lean`, lines 27–30](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/RealizationStep.lean#L27-L30)).
 - **The history-channel recurrence**, `OAI.RepeatedLocalization.historyChannel_succ` ([`StateInformation.lean`, lines 64–72](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateInformation.lean#L64-L72)): composing the history channel of the first $t$ blocks with the channel of block $t+1$, and appending the new message, gives the history channel of $t+1$ blocks.
 

@@ -20,13 +20,26 @@ Here $I$ is the KL divergence of the joint law from the product of its two margi
 ## Depends on
 
 - [Dyadic cell disclosures and Gaussian block localization](../models/dyadic-cell-localization-model.md)
+- [Initial cube](../initial-cube.md)
+- [Cube prior](../cube-prior.md)
+- [Spherical chart](../chart.md)
+- [Dyadic cell](../cell.md)
+- [Cell carrier](../carrier.md)
+- [Gaussian block rule](../block-rule.md)
+- [Gaussian-integrated block output law](../on-signal.md)
 - [Rules on past output histories](../rules.md)
+- [Full message history](../history.md)
+- [History prefix](../prefix.md)
 - [Joint experiment law](../experiment-law.md)
 - [Disclosure](../disclosure.md)
 - [Valid disclosure](../valid-disclosure.md)
 - [Augmented history map](../transcript-map.md)
 - [Final level](../final-level.md)
 - [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 
@@ -39,8 +52,8 @@ Here $I$ is the KL divergence of the joint law from the product of its two margi
 Besides the pages above, the pinned proof uses the following results about the finite channels of [Realizing a Gaussian history by a finite refinement](realized-history-refinement.md). A good expansion states them as pages and links them under `## Proof depends on`:
 
 - **The information lower bound for a refined state**, `OAI.RepeatedLocalization.AnalysisState.information_lower` ([`StateExpectation.lean`, lines 157–182](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateExpectation.lean#L157-L182)): for $n>0$, $n\log2\sum_j a_j\operatorname{level}(Q_j)\le\mathcal I_{\mu_0}(p)$. It rests on `OAI.RepeatedLocalization.infoContribution_support_lower` ([`ChannelProducts.lean`, lines 76–81](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ChannelProducts.lean#L76-L81)). Let $\mu$ be a probability law, $S$ a measurable set with $\mu(S)>0$, and $p$ a measurable function with values in $[0,1]$ that vanishes almost everywhere outside $S$, and put $a=\int p\,d\mu$. Then $-a\log\mu(S)\le\int p\log p\,d\mu-a\log a$.
-- **The information of a finite channel**, `OAI.RepeatedLocalization.FiniteChannel.klDiv_law` ([`ChannelEntropy.lean`, lines 218–220](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ChannelEntropy.lean#L218-L220)): for a finite channel $p$ on a probability space $(\alpha,\mu)$, the KL divergence of the joint law of the input and output from the product of its marginals is $\mathcal I_\mu(p)$.
-- **The transfer from the refined state to the disclosed history**, `OAI.RepeatedLocalization.Realization.information_le` and `Realization.level_eq` ([`TranscriptLaw.lean`, lines 99–110](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/TranscriptLaw.lean#L99-L110)): when the refined channel coarsens to the history likelihood, the augmented history carries at most the state's information about the signal, and the expected final level equals $\sum_j a_j\operatorname{level}(Q_j)$.
+- **The information of a finite channel**, `OAI.RepeatedLocalization.FiniteChannel.klDiv_law` ([`ChannelEntropy.lean`, lines 218–220](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ChannelEntropy.lean#L218-L220)): for a finite channel $p$ on a probability space $(\alpha,\mu)$, the KL divergence of the joint law of the input and output from the product of its marginals is $\mathcal I_\mu(p)$ embedded in $[0,\infty]$ by taking its nonnegative part.
+- **The transfer from the refined state to the disclosed history**, `OAI.RepeatedLocalization.Realization.information_le` and `Realization.level_eq` ([`TranscriptLaw.lean`, lines 99–110](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/TranscriptLaw.lean#L99-L110)): let $n>0$ and take a realization of the refined state whose channel coarsens to the history channel of the given rules. The information of the augmented history is at most the state's information embedded in $[0,\infty]$ by taking its nonnegative part, and the expected final level equals $\sum_j a_j\operatorname{level}(Q_j)$.
 
 ## Remarks
 

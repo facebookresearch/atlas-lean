@@ -28,7 +28,13 @@ where $K=2\log(4T V)+3$, $T=13\max(1,3e\sqrt{\pi})$, and $V=4e\sqrt{\pi}$. The d
 - [Dyadic cell](../cell.md)
 - [Cell carrier](../carrier.md)
 - [Gaussian block rule](../block-rule.md)
+- [Gaussian-integrated block output law](../on-signal.md)
 - [Coordinate cube and chart](../chart.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 
 ## Expansion
 
