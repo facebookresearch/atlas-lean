@@ -12,4 +12,4 @@ Write the transformed equation as $P(s)Y(s)=G(s)$. The **transfer function** of 
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., version 6.11 (May 18, 2026), §0.3, equation (2), p. 18 (scalar linear equation); §6.2.4, p. 304 (definition preceding Example 6.2.3).
+- Jiří Lebl, [*Notes on Diffy Qs*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11 (18 May 2026), §0.3, (2), p. 18, specialized to constant coefficients; §6.2.4, p. 304, before Example 6.2.3, for the zero-initial-data transfer function and input–output identity. The page distinguishes the domain of the rational reciprocal from the common domain of the transforms and requires a nonzero denominator when taking their ratio.

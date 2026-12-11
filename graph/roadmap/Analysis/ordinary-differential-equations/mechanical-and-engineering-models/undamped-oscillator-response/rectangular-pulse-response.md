@@ -26,4 +26,4 @@ Attach the transform of a delayed unit step (Lebl, Example 6.1.4, pp. 294–295)
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., version 6.11 (May 18, 2026), §6.2.3, Example 6.2.2, pp. 302–303, and the time-shift identity (6.1), p. 302; §6.2.1, p. 300 (piecewise smooth derivative-transform convention).
+- Jiří Lebl, [*Notes on Diffy Qs*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11 (18 May 2026), §6.2.3, Example 6.2.2, pp. 302–303: the book gives the response for the input on $[1,5)$ using the time-shift rule (6.1), p. 302; verification of the unshifted transform pair for $1-\cos t$ is left to the reader, p. 303. The matching of $x,x'$ at the switches is read from the displayed response; see also §6.2.1, p. 300, for the continuous, piecewise-smooth transform rule.
