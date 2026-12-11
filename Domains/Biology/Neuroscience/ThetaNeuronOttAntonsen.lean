@@ -375,9 +375,10 @@ theorem rateVoltage_derivative {K : {f : ℝ → ℝ // Function.Periodic f (2 *
     have h' := congrArg (starRingEnd ℂ) h
     simp only [map_add, map_one, conj_conj, map_zero] at h'
     exact hz (by linear_combination h')
-  convert (hc.const_sub 1).div (hc.const_add 1) hden using 1
+  apply ((hc.const_sub 1).fun_div (hc.const_add 1) hden).congr_deriv
+  dsimp only
   simp only [rateVoltage, field, map_add, map_div₀, map_sub, map_mul, map_pow, map_one,
-    map_ofNat, conj_ofReal, conj_I]
+    map_ofNat, conj_ofReal, conj_I, ofReal_add, ofReal_mul]
   field_simp [hden] <;> ring
 
 private theorem phasor_voltage (v : ℝ) :
@@ -447,14 +448,14 @@ theorem voltageDensity_eq_cauchy {z : ℂ} (hz : ‖z‖ < 1) (v : ℝ) :
     simp only [q, U, add_re, mul_I_re, ofReal_im, neg_zero, zero_add, Complex.div_re,
       ofReal_re, conj_re, mul_I_im, add_im, conj_im, normSq_apply, zero_mul, zero_div, add_zero]
     ring
-  rw [cauchyPDFReal_def]
-  conv_lhs =>
-    unfold voltageDensity poissonDensity
-    simp only [conj_conj, poissonKernel_eq_re_herglotzRieszKernel, Function.comp_apply,
-      herglotzRieszKernel_def, sub_zero]
-  rw [hr]
-  change _ = π⁻¹ * W.re * ((v - W.im) ^ 2 + W.re ^ 2)⁻¹
-  field_simp [show 1 + v ^ 2 ≠ 0 by positivity] <;> ring
+  calc
+    voltageDensity z v = ((e + z) / (e - z)).re / (2 * π) * (2 / (1 + v ^ 2)) := by
+      simp only [voltageDensity, poissonDensity, conj_conj, poissonKernel_eq_re_herglotzRieszKernel,
+        Function.comp_apply, herglotzRieszKernel_def, sub_zero, e]
+    _ = π⁻¹ * W.re * ((v - W.im) ^ 2 + W.re ^ 2)⁻¹ := by
+      rw [hr]
+      field_simp [show 1 + v ^ 2 ≠ 0 by positivity] <;> ring
+    _ = _ := rfl
 
 -- The centered part of v times a Cauchy density has a logarithmic primitive. At symmetric
 -- endpoints the difference of logarithms tends to zero, even for a nonzero location.
