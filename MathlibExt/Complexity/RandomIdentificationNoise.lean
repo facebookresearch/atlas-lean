@@ -53,9 +53,10 @@ the output with probability at most $A/m$ under the uniform input law. Total inf
 the sum, over coordinates, of the probability that flipping that coordinate changes the sign.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.5, Theorem 5.35, pp. 131–132.
-This is the reciprocal-noise estimate, without the additional monotonicity argument for
-noise parameters between reciprocals. -/
+May 2021 edition, Theorem 5.35, pp. 131–132, bounds noise sensitivity for a class closed under
+sign changes and variable identification at $0<\delta\le1/2$. Its proof treats reciprocal
+noise. The single-function statement with the supplied influence bound on its identifications,
+including one bucket, is proved here. -/
 theorem random_identification_noise {n m : ℕ} [NeZero m] (f : BoolCube n → ℝ)
     (sign : ∀ x, f x = 1 ∨ f x = -1) (A : ℝ)
     (bound : ∀ (a : Fin n → Fin m) (z : BoolCube n),
