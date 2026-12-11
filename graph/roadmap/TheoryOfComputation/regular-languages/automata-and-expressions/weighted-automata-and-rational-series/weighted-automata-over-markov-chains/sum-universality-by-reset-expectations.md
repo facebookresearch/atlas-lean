@@ -15,8 +15,13 @@ $$
 
 ## Proof depends on
 
+- [Uniform letter-or-stop probabilities for finite words](../uniform-word-mass.md)
 - [The reset automaton has its own expected value almost surely](almost-sure-value-of-the-reset-automaton.md)
 - [Strong law of large numbers](../../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md)
+
+## Expansion
+
+The proof of Theorem 7 (pp. 12–13) refers back to the reset-block argument on p. 11. To expand the comparison, connect the finite letter-or-stop law of the successive independent blocks to the two per-letter limit averages. The comparison must count reset letters in the lengths and cover a block rejected by the original automaton.
 
 ## Sources
 

@@ -1,23 +1,30 @@
 # The reset automaton has its own expected value almost surely
 
-Let $A$ be a nondeterministic Sum-automaton with transition weights in $\{-1,0,1\}$. Form its fresh-letter reset $A_\infty$, drawing the letters of the enlarged alphabet independently and uniformly. For almost every infinite word $w$, its value in $A_\infty$ equals the expectation of that same LimAvg-automaton:
+Let $A$ be a nondeterministic Sum-automaton with transition weights in $\{-1,0,1\}$, and let $A'$ be the Sum-automaton constructed to have word values $L_{A'}(u)=\min\{L_A(u),0\}$. Form their fresh-letter resets $A_\infty$ and $A'_\infty$. Draw the letters of the enlarged alphabet independently and uniformly. For each of the two LimAvg-automata $B\in\{A_\infty,A'_\infty\}$, almost every infinite word has value equal to that automaton's own expectation:
 
 $$
-\mathbb P\bigl(\{w:L_{A_\infty}(w)=\mathbb E(A_\infty)\}\bigr)=1.
+\mathbb P\bigl(\{w:L_B(w)=\mathbb E(B)\}\bigr)=1.
 $$
 
 ## Depends on
 
 - [Weighted automata evaluated over Markov chains](weighted-automata-evaluated-over-markov-chains.md)
+- [Testing Sum-automaton universality by clipping at zero](sum-universality-by-clipping-at-zero.md)
 - [The fresh-letter reset of a Sum-automaton](fresh-letter-reset-automaton.md)
 - [The uniform law on infinite words](../uniform-word-law.md)
 
 ## Proof depends on
 
+- [Uniform letter-or-stop probabilities for finite words](../uniform-word-mass.md)
+- [A finite word with no accepting run has infinite Sum value](../sum-value-eq-top-iff.md)
 - [Strong law of large numbers](../../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md)
 - [Expectation of an almost surely constant finite value](../signed-mean-eq-of-ae-const.md)
 - [Finite expected length under a terminating source](../expected-length-lt-top.md)
 - [When a LimAvg-automaton has infinite expectation](../lim-avg-expectation-eq-top-iff.md)
+
+## Expansion
+
+To complete the block argument of the proofs of Theorems 6 and 7 (pp. 11–13), identify a result giving the joint law of the words between successive reset letters, including empty words, in terms of independent uniform letter-or-stop draws. Relate the optimal sums on accepted blocks to the limit average per input letter, counting the reset letters and handling unfinished blocks. Account separately for a block with no accepting run.
 
 ## Sources
 

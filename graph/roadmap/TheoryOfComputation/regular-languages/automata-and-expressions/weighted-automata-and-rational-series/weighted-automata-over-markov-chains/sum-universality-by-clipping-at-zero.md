@@ -1,6 +1,6 @@
 # Testing Sum-automaton universality by clipping at zero
 
-Given a nondeterministic Sum-automaton $A$ over a finite alphabet $\Sigma$ with transition weights in $\{-1,0,1\}$, one can construct a Sum-automaton $A'$ whose value on every finite word $w$ is
+Given a nondeterministic Sum-automaton $A$ over a finite alphabet $\Sigma$ with transition weights in $\{-1,0,1\}$, the construction in the proof of Theorem 7 gives a Sum-automaton $A'$ over the same alphabet whose value on every finite word $w$ is
 
 $$
 L_{A'}(w)=\min\{L_A(w),0\}.
