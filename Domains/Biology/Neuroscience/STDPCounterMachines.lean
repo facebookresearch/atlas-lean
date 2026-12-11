@@ -742,12 +742,43 @@ private lemma input_top (w : List Bool) : sigmoid (4 * stackWeight w - 2) = sign
 private lemma sp_code (w : List Bool) : sigmoid (stackWeight w) = stackWeight w :=
   clip_mid (stack_bounds w).1 (stack_bounds w).2.le
 
+private lemma smallSignal0 : spike 0 = 0 := by
+  norm_num [spike, min_def, max_def]
+
+private lemma smallSignal1 : spike 1 = 1 := by
+  norm_num [spike, min_def, max_def]
+
+private lemma smallSignal2 : spike (-1) = 0 := by
+  norm_num [spike, min_def, max_def]
+
+private lemma smallSignal3 : spike (-(4 : ℚ)⁻¹) = 0 := by
+  norm_num [spike, min_def, max_def]
+
+private lemma smallSignal4 : sigmoid 0 = 0 := by
+  norm_num [sigmoid, min_def, max_def]
+
+private lemma smallSignal5 : sigmoid 1 = 1 := by
+  norm_num [sigmoid, min_def, max_def]
+
+private lemma smallSignal6 : sigmoid (-1) = 0 := by
+  norm_num [sigmoid, min_def, max_def]
+
+private lemma smallSignal7 : sigmoid (-2) = 0 := by
+  norm_num [sigmoid, min_def, max_def]
+
+private lemma smallSignal8 : sigmoid (-5) = 0 := by
+  norm_num [sigmoid, min_def, max_def]
+
+attribute [local simp] smallSignal0 smallSignal1 smallSignal2 smallSignal3 smallSignal4
+attribute [local simp] smallSignal5 smallSignal6 smallSignal7 smallSignal8
+
 private lemma load_bit (b : Bool) (w : List Bool) :
     inputTick (bitVal (!b)) (bitVal b) 0 0 (loading (stackWeight w)) =
       loading (stackWeight (b :: w)) := by
-  have hb := stack_bounds w
+  obtain ⟨h₀, h₁⟩ := stack_bounds w
+  have h : sigmoid (stackWeight w - 1) = 0 := clip_below (by linarith)
   cases b <;> norm_num [inputTick, loading, bitVal, stackWeight, sigmoid, spike, min_def, max_def]
-    <;> split_ifs <;> first | rfl | exfalso; linarith [hb.1, hb.2] | congr 1 <;> ring
+    <;> split_ifs <;> simp_all <;> first | exfalso; linarith | constructor <;> linarith | linarith
 
 private def sendBits : List Bool → InputCells → InputCells
   | [], s => s
@@ -762,9 +793,13 @@ private theorem send_bits (bits w : List Bool) :
 private lemma end_load (w : List Bool) :
     unstack (inputTick 0 0 1 0 (loading (stackWeight w))) =
       revPhase (stackWeight w) (signalTop w) (hasBit w) 0 0 := by
+  let v := stackWeight w
   have hb := stack_bounds w
-  have a : sigmoid (stackWeight w / 4 - 1) = 0 := clip_below (by linarith [hb.2])
-  norm_num [inputTick, unstack, loading, revPhase, a, sp_code, input_top, sp_empty, sigmoid, spike,
-    min_def, max_def] <;> split_ifs <;> first | rfl | exfalso; linarith [hb.1, hb.2]
+  have a : sigmoid (v / 4 - 1) = 0 := clip_below (by dsimp [v]; linarith [hb.2])
+  have e : inputTick 0 0 1 0 (loading v) =
+      ⟨0,v,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0⟩ := by
+    norm_num [inputTick, loading, a, show sigmoid v = v from sp_code w]
+  rw [show stackWeight w = v from rfl, e]
+  norm_num [unstack, inputTick, revPhase, v, sp_code, input_top, sp_empty]
 
 end STDPCounterMachine
