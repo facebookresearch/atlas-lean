@@ -18,7 +18,8 @@ private def forward (a b : Bool) : Prop := a = false ∧ b = true
 
 example : (⊤ : SimpleGraph Bool).IsIndegreeOrientation (fun v => if v then 1 else 0) forward := by
   refine ⟨?_, Subrelation.wf (fun {a b} h => ?_) (measure Bool.toNat).wf, ?_⟩
-  · constructor <;> decide
+  · unfold IsOrientation forward
+    constructor <;> decide
   · obtain ⟨rfl, rfl⟩ := h
     decide
   · intro v

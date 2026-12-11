@@ -59,21 +59,27 @@ def subdivision (N : RootEdgeNetwork X G) : SimpleGraph (Option V) :=
   (G.deleteEdges {s(N.a, N.b)}).map Function.Embedding.some ⊔ edge none (some N.a) ⊔
     edge none (some N.b)
 
-private theorem root_adj (N : RootEdgeNetwork X G) (v : V) :
+/-- In a finite phylogenetic network subdivided at the distinguished edge, the fresh root is
+adjacent to precisely the two original endpoints.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, Def. 1. -/
+theorem root_adj (N : RootEdgeNetwork X G) (v : V) :
     N.subdivision.Adj none (some v) ↔ v = N.a ∨ v = N.b := by
-  simp [subdivision, sup_adj, map_adj, edge_adj]
+  simp [subdivision, sup_adj, map_adj', edge_adj]
 
-private theorem old_adj (N : RootEdgeNetwork X G) (u v : V) :
+/-- In a finite phylogenetic network subdivided at a distinguished edge, two original vertices
+remain adjacent exactly when they were adjacent and their pair was not the distinguished edge.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, Def. 1. -/
+theorem old_adj (N : RootEdgeNetwork X G) (u v : V) :
     N.subdivision.Adj (some u) (some v) ↔ G.Adj u v ∧ s(u,v) ≠ s(N.a,N.b) := by
-  simp [subdivision, sup_adj, map_adj, edge_adj]
+  simp [subdivision, sup_adj, map_adj', edge_adj]
 
 instance (N : RootEdgeNetwork X G) [DecidableEq V] : DecidableRel N.subdivision.Adj := by
   intro u v
   cases u <;> cases v
   · exact isFalse (N.subdivision.loopless.irrefl _)
-  · rw [root_adj]; infer_instance
-  · rw [N.subdivision.adj_comm, root_adj]; infer_instance
-  · rw [old_adj]; infer_instance
+  · exact decidable_of_iff' _ (root_adj N _)
+  · exact decidable_of_iff' _ ((N.subdivision.adj_comm _ _).trans (root_adj N _))
+  · exact decidable_of_iff' _ (old_adj N _ _)
 
 private theorem subdiv_preconnected (N : RootEdgeNetwork X G) : N.subdivision.Preconnected := by
   have ra := ((root_adj N N.a).2 (Or.inl rfl)).reachable
@@ -98,15 +104,17 @@ private theorem subdiv_preconnected (N : RootEdgeNetwork X G) : N.subdivision.Pr
 private theorem subdiv_card (N : RootEdgeNetwork X G) [DecidableEq V] :
     N.subdivision.edgeFinset.card = G.edgeFinset.card + 1 := by
   classical
-  let H := G.deleteEdges ({s(N.a, N.b)} : Finset (Sym2 V))
+  let H := G.deleteEdges {s(N.a, N.b)}
   let K := H.map Function.Embedding.some
-  have fresh (v : V) : ¬K.Adj none (some v) := by simp [K, map_adj]
+  have fresh (v : V) : ¬K.Adj none (some v) := by simp [K, map_adj']
   have bne : N.b ≠ N.a := N.rootEdge.ne.symm
   have fresh' : ¬(K ⊔ edge none (some N.a)).Adj none (some N.b) := by
     simp [sup_adj, fresh, edge_adj, bne]
   have he : s(N.a, N.b) ∈ G.edgeFinset := G.mem_edgeFinset.mpr N.rootEdge
   have erase : H.edgeFinset.card + 1 = G.edgeFinset.card := by
-    simpa [H, G.edgeFinset_deleteEdges, sdiff_singleton_eq_erase] using card_erase_add_one he
+    have edges := G.edgeFinset_deleteEdges ({s(N.a,N.b)} : Finset (Sym2 V))
+    simp only [coe_singleton, sdiff_singleton_eq_erase] at edges
+    exact (congrArg (fun t : Finset (Sym2 V) => t.card + 1) edges).trans (card_erase_add_one he)
   change (K ⊔ edge none (some N.a) ⊔ edge none (some N.b)).edgeFinset.card = _
   rw [card_edgeFinset_sup_edge _ fresh' (by simp), card_edgeFinset_sup_edge _ (fresh _) (by simp)]
   simpa only [K, card_edgeFinset_map, erase]
@@ -145,7 +153,7 @@ private theorem subdiv_degree_some (N : RootEdgeNetwork X G) [DecidableEq V] (v 
       ext x
       cases x with
       | none => simp [mem_neighborFinset, N.subdivision.adj_comm (some v) none, root_adj, hv]
-      | some x => simp [mem_neighborFinset, old_adj, ne_eq, Sym2.eq_iff, not_or.mp hv |>.1,
+      | some x => simp [mem_neighborFinset, old_adj, ne_eq, not_or.mp hv |>.1,
                       not_or.mp hv |>.2]
     rw [← card_neighborFinset_eq_degree, eqn, card_map, card_neighborFinset_eq_degree]
 
@@ -308,7 +316,11 @@ private abbrev Ten := Fin 10
 private def tenEdges : List (Ten × Ten) :=
   [(0, 1), (1, 2), (1, 4), (2, 3), (2, 4), (4, 5), (5, 6), (5, 8), (6, 7), (6, 8), (8, 9)]
 
-private abbrev tenGraph : SimpleGraph Ten := fromRel fun u v => (u, v) ∈ tenEdges
+private abbrev tenRel (u v : Ten) : Prop := (u, v) ∈ tenEdges
+
+private instance : DecidableRel tenRel := fun u v => inferInstanceAs (Decidable ((u, v) ∈ tenEdges))
+
+private abbrev tenGraph : SimpleGraph Ten := fromRel tenRel
 
 private theorem ten_connected : tenGraph.Preconnected := by
   have prev : ∀ v : Ten, v ≠ 0 → ∃ u : Ten, u.val < v.val ∧ tenGraph.Adj u v := by decide
@@ -352,8 +364,12 @@ private theorem ten_oriented : tenNetwork.IsConstrainedOrientation demand forwar
   · simp only [pred_count]
     decide
 
-private abbrev cutGraph : SimpleGraph (Option Ten) :=
-  edge (some 1) (some 4) ⊔ edge (some 2) (some 4)
+private abbrev removedArc (u v : Option Ten) : Prop := (u = some 1 ∨ u = some 2) ∧ v = some 4
+
+private instance : DecidableRel removedArc := fun u v =>
+  inferInstanceAs (Decidable ((u = some 1 ∨ u = some 2) ∧ v = some 4))
+
+private abbrev cutGraph : SimpleGraph (Option Ten) := fromRel removedArc
 
 /-- There is a binary phylogenetic network on ten vertices with eleven edges, a root edge and
 two prescribed reticulations whose rooted acyclic orientation exists uniquely. Nevertheless,
