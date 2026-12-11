@@ -20,8 +20,10 @@ import Mathlib.Topology.UniformSpace.UniformConvergence
 /-!
 # Capacity as an information radius
 
-Reference: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-§5.4, Theorem 5.9, equations (5.6)–(5.10).
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §5.4, Theorem 5.9, (5.6)–(5.10), p. 97, for Kemperman’s unique
+center and minimax identities. The fixed-input minimum is Corollary 4.2, (4.5), p. 68.
 -/
 
 @[expose] public section
@@ -70,7 +72,8 @@ output law.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §5.4, (5.6). -/
+version of August 16, 2024, Definition 3.1, p. 42, for mutual information as
+joint-versus-product KL; (5.6) uses it to define capacity. -/
 noncomputable def mutualInfoNats (P : ProbabilityMeasure X) : ℝ≥0∞ :=
   klDiv ((P : Measure X) ⊗ₘ W) ((P : Measure X).prod (W ∘ₘ (P : Measure X)))
 
@@ -198,7 +201,8 @@ to the output reference law $R$ against the input law $P$.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §5.4, (5.7). -/
+version of August 16, 2024, Definition 2.14, p. 32, for conditional divergence with standard
+Borel output. A constant reference channel gives the expected row divergence used in (5.7). -/
 noncomputable abbrev expectedRowKL (P : ProbabilityMeasure X) (R : ProbabilityMeasure Y) : ℝ≥0∞ :=
   ∫⁻ x, klDiv (W x) (R : Measure Y) ∂(P : Measure X)
 
@@ -236,9 +240,9 @@ output law $WP$ equals $I(P,W)$ in nats. No other output reference law gives a s
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §5.4, Theorem 5.9, (5.8), for the inner minimum on standard Borel
-spaces. The result also covers countable input or countably generated output with standard
-Borel input. -/
+version of August 16, 2024, Theorem 4.1, (4.2), and Corollary 4.2, (4.5), pp. 67–68, for
+minimization at the induced output. The fixed-input result here assumes standard Borel input
+and either countable input or countably generated output. -/
 theorem expectedRowKL_min_at_output (P : ProbabilityMeasure X) :
     let YP : ProbabilityMeasure Y := ⟨W ∘ₘ (P : Measure X), inferInstance⟩
     expectedRowKL W P YP = mutualInfoNats W P ∧
