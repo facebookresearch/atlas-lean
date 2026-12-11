@@ -53,7 +53,8 @@ theorem limit_eq_zero_of_integrableOn_div_id {f : ℝ → ℝ} {a c : ℝ} (hf :
 /-- **An integrable derivative need not give an integrable quotient on the half-line.**
 There is a measurable real function $f$ on $[1,\infty)$ with $f(1)=0$ and a continuous,
 bounded, Lebesgue integrable derivative there, yet $x\mapsto f(x)/x$ is not integrable on
-that half-line. The function is given on the real line and only its restriction is used.
+that half-line. The witness is globally measurable and has a two-sided derivative at $1$, so its
+restriction has the required right derivative there.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
 version 5.0, §15.5, Exercise 15.18, p. 157, https://bass.math.uconn.edu/. The hint on p. 443
