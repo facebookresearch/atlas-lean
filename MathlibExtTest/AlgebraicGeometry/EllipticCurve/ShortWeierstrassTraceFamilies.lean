@@ -12,8 +12,8 @@ import MathlibExt.AlgebraicGeometry.EllipticCurve.ShortWeierstrassTraceFamilies
 
 open MetaMathlibExt WeierstrassCurve.Affine
 
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
-local instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+local instance swtfInst2 : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance swtfInst3 : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 -- In particular a nonsingular short model with ten points exists.
 example : ∃ q : ZMod 5 × ZMod 5, -4*q.1^3-27*q.2^2≠0 ∧
