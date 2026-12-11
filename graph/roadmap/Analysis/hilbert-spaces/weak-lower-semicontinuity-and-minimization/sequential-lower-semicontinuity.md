@@ -13,7 +13,7 @@ For weakly closed $K$, $F$ is weakly sequentially lower semicontinuous if $F(u)\
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§1.1, Example 1.5, p. 3, and (1.2), p. 4](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=3) (the restricted metric and the metric induced by a norm).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§1.1, Example 1.5, p. 3, and (1.2), p. 4](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=3).
 - John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§1.3, Definition 1.23, p. 10](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=10), and [§1.4, Definition 1.35, p. 14](https://www.math.ucdavis.edu/~hunter/book/ch1.pdf#page=14).
 - John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, paragraph before Theorem 8.46, p. 209](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=23) (lower semicontinuity along weakly convergent sequences on a weakly closed set).
 - G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), [§A.3, paragraph before (A.16) and Problem A.11, p. 309](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=321). The paragraph defines lower semicontinuity by open strict upper-level sets; the equivalence with the metric lower-limit test is posed as an exercise in Problem A.11.
