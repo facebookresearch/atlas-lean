@@ -39,4 +39,9 @@ example : candidate (fun x ↦ 2 * x) cubic id 3 3 = 6 ∧
 
 example : candidate (fun x ↦ 2 * x) cubic id 3 5 =
     candidate (fun x ↦ 2 * x) cubic id 3 1 + (10 - 2) - 4 := by
-  simpa using candidate_reset (K := fun x ↦ 2 * x) cubic_band (x := 5) (by norm_num)
+  convert candidate_reset (K := fun x ↦ 2 * x) cubic_band (x := 5) (by norm_num) using 1 <;>
+    norm_num
+
+-- A stock introduced above the trigger has a separate pre-initial value at time zero.
+example (X : NNReal → Unit → ℝ) : preValue 5 X 0 () = 5 ∧ preValue 0 X 0 () = 0 := by
+  simp [preValue]

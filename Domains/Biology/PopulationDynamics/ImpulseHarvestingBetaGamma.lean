@@ -123,6 +123,7 @@ theorem candidate_smoothFit {K R ψ : ℝ → ℝ} {β kβ : ℝ} (hK : HasDeriv
     (hasDerivAt_const β (surplus R ψ β β)).hasDerivWithinAt.congr_of_mem
       (fun x hx ↦ by simp [f, min_eq_right hx]) le_rfl
   have hf : HasDerivAt f 0 β := by simpa [Iic_union_Ici] using hl.union hr
+  rw [show candidate K R ψ β = K + f by funext y; rfl]
   simpa only [add_zero] using hK.add hf
 
 /-- At a fitted band with `ψ(β) ≠ ψ(γ)`, suppose the running resolvent satisfies
@@ -174,6 +175,36 @@ theorem candidate_impulse_le {K R ψ : ℝ → ℝ} {c γ β u x : ℝ} (hc : 0 
   unfold candidate
   change surplus R ψ β (min u β) - surplus R ψ β (min x β) ≤ c at hs
   linarith
+
+/-- For positive `γ` and a real threshold `β`, let `R` and `ψ` be differentiable on positive
+stocks with `ψ' > 0`
+there. If `q ≥ q(β)` on `(0,γ]` and `q ≤ q(β)` on `[γ,β]`, the reduced continuation
+value `Dβ` is nondecreasing on `(0,γ]` and nonincreasing on `[γ,β]`, respectively.
+
+Sources: Liu and Zervos, arXiv:2403.17875v2, (69), (72), proof of Lemma 7. -/
+theorem surplus_monotonicity {R ψ : ℝ → ℝ} {γ β : ℝ} (hγ : 0 < γ)
+    (hR : ∀ x > 0, DifferentiableAt ℝ R x) (hψ : ∀ x > 0, DifferentiableAt ℝ ψ x)
+    (hpos : ∀ x > 0, 0 < deriv ψ x)
+    (hlo : ∀ x ∈ Ioc 0 γ, slope R ψ β ≤ slope R ψ x)
+    (hhi : ∀ x ∈ Icc γ β, slope R ψ x ≤ slope R ψ β) :
+    MonotoneOn (surplus R ψ β) (Ioc 0 γ) ∧ AntitoneOn (surplus R ψ β) (Icc γ β) := by
+  have hd (x : ℝ) (hx : 0 < x) := surplus_hasDerivAt (β := β) (hR x hx) (hψ x hx)
+  constructor
+  · apply monotoneOn_of_deriv_nonneg (convex_Ioc 0 γ)
+    · exact fun x hx ↦ (hd x hx.1).continuousAt.continuousWithinAt
+    · exact fun x hx ↦ (hd x (interior_subset hx).1).differentiableAt.differentiableWithinAt
+    · intro x hx
+      have hx' : x ∈ Ioc 0 γ := interior_subset hx
+      rw [(hd x hx'.1).deriv, sub_nonneg]
+      exact (le_div_iff₀ (hpos x hx'.1)).mp (hlo x hx')
+  · apply antitoneOn_of_deriv_nonpos (convex_Icc γ β)
+    · exact fun x hx ↦ (hd x (hγ.trans_le hx.1)).continuousAt.continuousWithinAt
+    · exact fun x hx ↦
+        (hd x (hγ.trans_le (interior_subset hx).1)).differentiableAt.differentiableWithinAt
+    · intro x hx
+      have hx' : x ∈ Icc γ β := interior_subset hx
+      rw [(hd x (hγ.trans_le hx'.1)).deriv, sub_nonpos]
+      exact (div_le_iff₀ (hpos x (hγ.trans_le hx'.1))).mp (hhi x hx')
 
 /-- Above the upper threshold, the discounted generator of the candidate plus the running
 reward equals `Θ(x) − r(x)Dβ(β)`, with `Θ(x) = h(x) + ℒK(x)`. This is the action-region
