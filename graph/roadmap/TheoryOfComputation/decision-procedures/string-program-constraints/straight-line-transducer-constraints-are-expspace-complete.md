@@ -16,6 +16,7 @@ The lower bound already holds with functional transducers.
 
 ## Proof depends on
 
+- [Normalizing Boolean regular constraints](normalizing-boolean-regular-constraints.md)
 - [PSPACE-completeness of acyclic transducer conjunctions](satisfiability-of-acyclic-transducer-conjunctions.md)
 - [Exponential witness bound for acyclic transducer conjunctions](exponential-witness-for-acyclic-transducer-conjunctions.md)
 - [Savitch's theorem](../../complexity-classes/savitch.md)

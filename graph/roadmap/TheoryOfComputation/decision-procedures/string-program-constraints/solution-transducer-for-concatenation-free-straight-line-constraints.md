@@ -12,8 +12,9 @@ An exponential-time algorithm constructs an $m$-track transducer $A=(\Gamma,Q,\d
 
 ## Proof depends on
 
+- [Normalizing Boolean regular constraints](normalizing-boolean-regular-constraints.md)
 - [Synchronizing solution tuples along a forest](synchronizing-multiple-tapes-along-a-forest.md)
 
 ## Sources
 
-- A. W. Lin and P. Barceló, [“String solving with word equations and transducers: towards a logic for analysing mutation XSS”](https://doi.org/10.1145/2837614.2837641), POPL 2016, pp. 123–136, [full version](https://arxiv.org/abs/1511.01633v1), Definition 4, §4.2.1 (the fragment $\mathrm{SL}_r$), and §5.1.3, Proposition 14 and the preceding definition of an $m$-track transducer.
+- A. W. Lin and P. Barceló, [“String solving with word equations and transducers: towards a logic for analysing mutation XSS”](https://doi.org/10.1145/2837614.2837641), POPL 2016, pp. 123–136, [full version](https://arxiv.org/abs/1511.01633v1), Definition 4, §4.2.1 (the fragment $\mathrm{SL}_r$ and Step 1, simplification of regular constraints), and §5.1.3, Proposition 14 and the preceding definition of an $m$-track transducer.

@@ -1,14 +1,15 @@
 # PSPACE-completeness of acyclic transducer conjunctions
 
-Satisfiability of acyclic conjunctions of regular-membership and binary transducer atoms is PSPACE-complete. The input gives the finite automata for the memberships and the finite transducers for the binary relations. A rational atom has distinct variables, and at each conjunction its two subformulas share at most one variable. The decision is whether one assignment of finite words satisfies the whole conjunction.
+Satisfiability of acyclic conjunctions of regular-membership and binary transducer atoms is PSPACE-complete. The input gives the finite automata for the memberships and the finite transducers for the binary relations. The undirected graph on variables, with one edge occurrence per binary atom, must be a forest: neither loops nor parallel edges are allowed. There is no test on the parentheses of the input. The decision is whether one assignment of finite words satisfies the whole conjunction.
 
 ## Depends on
 
-- [Acyclic conjunctions of binary transducer constraints](acyclic-binary-transducer-conjunctions.md)
+- [Forest conjunctions of binary transducer atoms](forest-conjunctions-of-binary-transducer-atoms.md)
 - [Polynomial space for decision problems](../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 
 ## Proof depends on
 
+- [Rebracketing a forest of transducer atoms](rebracketing-a-forest-of-transducer-atoms.md)
 - [Polynomial translation of acyclic conjunctions to alternating transducers](translating-acyclic-conjunctions-to-alternating-transducers.md)
 - [The emptiness bound for succinct alternating automata](space-bound-for-succinct-automata-emptiness.md)
 - [PSPACE-hardness for a path of identity transducers](identity-path-constraints-are-pspace-hard.md)

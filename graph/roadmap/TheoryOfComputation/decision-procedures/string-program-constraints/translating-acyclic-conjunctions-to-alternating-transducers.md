@@ -1,10 +1,10 @@
 # Polynomial translation of acyclic conjunctions to alternating transducers
 
-Given an acyclic conjunction of regular-membership atoms and binary rational atoms on variables $\bar x$, one can construct in polynomial time an equisatisfiable rational constraint $A(\bar x)$ represented by a succinct alternating finite transducer. The input automata and transducers are part of the formula. All membership atoms here are positive: the exception in Theorem 5.3 for a negated regular constraint represented by a non-normalized succinct automaton does not arise.
+Given a parenthesized conjunction of regular-membership atoms and binary rational atoms satisfying the one-shared-variable test at every conjunction on variables $\bar x$, one can construct in polynomial time an equisatisfiable rational constraint $A(\bar x)$ represented by a succinct alternating finite transducer. The input automata and transducers are part of the formula. All membership atoms here are positive: the exception in Theorem 5.3 for a negated regular constraint represented by a non-normalized succinct automaton does not arise.
 
 ## Depends on
 
-- [Acyclic conjunctions of binary transducer constraints](acyclic-binary-transducer-conjunctions.md)
+- [Acyclic parenthesized conjunctions of binary transducer atoms](acyclic-binary-transducer-conjunctions.md)
 - [Succinct alternating finite transducers](succinct-alternating-finite-transducers.md)
 
 ## Proof depends on

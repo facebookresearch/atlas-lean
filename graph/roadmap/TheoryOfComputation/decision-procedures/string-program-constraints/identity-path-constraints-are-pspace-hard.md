@@ -4,7 +4,7 @@ Satisfiability is PSPACE-hard even for constraints of the following form. The in
 
 ## Depends on
 
-- [Acyclic conjunctions of binary transducer constraints](acyclic-binary-transducer-conjunctions.md)
+- [Forest conjunctions of binary transducer atoms](forest-conjunctions-of-binary-transducer-atoms.md)
 - [Polynomial space for decision problems](../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 
 ## Proof depends on

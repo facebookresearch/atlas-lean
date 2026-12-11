@@ -1,4 +1,4 @@
-# Acyclic conjunctions of binary transducer constraints
+# Acyclic parenthesized conjunctions of binary transducer atoms
 
 Fix a finite alphabet $\Sigma$. The atoms are $P(x)$, with $P$ given by a nondeterministic finite automaton, and $R(x,y)$, with $R$ given by a finite transducer. An assignment $\iota$ maps the variables to words in $\Sigma^*$; it satisfies the first atom if $\iota(x)\in P$ and the second if $(\iota(x),\iota(y))\in R$. A solution satisfies every atom.
 
