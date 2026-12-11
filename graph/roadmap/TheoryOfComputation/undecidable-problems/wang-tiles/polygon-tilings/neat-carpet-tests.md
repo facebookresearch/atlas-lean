@@ -1,18 +1,21 @@
 # Neat carpets and extension of polygon patches
 
-A carpet is a topological disk glued from finitely many tiles, laid out in the plane with full angle $2\pi$ at interior vertices; different tiles may overlap in this layout. A patch is a carpet whose layout does not overlap itself. A carpet is neat within radius $r$ if every vertex at distance less than $r$ from the origin has a full interior angle or is a boundary vertex with contiguous incident angles totaling $\pi$.
+A carpet is *anchored* when one chosen tile is placed with its center of gravity at the origin and with a fixed canonical rotation. It is *neat within radius* $r$ if each vertex at Euclidean distance less than $r$ from the origin is either interior with total incident angle $2\pi$, or on the boundary with contiguous incident angles totaling $\pi$.
 
-The co-RE algorithm tests for carpets neat on disks of increasing radius. The steps to separate are the combinatorial gluing and local tests, the bounds from patches, and the extension from arbitrarily large disks to the plane, retaining the prescribed patch in the completion problem.
+For a computable radius $r>0$, the plane-tiling test asks whether there is an anchored carpet neat within that radius. In the completion test, one anchors a tile of the prescribed patch $P$ and tests extensions containing $P$, not arbitrary carpets. Lemma 4.8 gives the local test for a seamless patch: its combinatorial gluing and the position of its first tile determine all tile positions. The paper makes a prescribed patch seamless by adding a shared vertex along each seam without changing the tile shapes.
+
+The steps to expand are the local angle and edge-length equality tests, their co-RE composition, and the passage from anchored carpets neat at arbitrarily large radii to a plane tiling, retaining $P$ in the completion case (Lemma 4.12).
 
 ## Depends on
 
-- [Tiling by polygonal prototiles](tiling-by-polygonal-prototiles.md)
-- [Computable polygon input](computable-polygon-input.md)
+- [Carpets and patches of polygonal tiles](polygon-patches.md)
+- [Machine representation of a computable real number](computable-real-input.md)
 - [Co-recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 
 ## Proof depends on
 
-None.
+- [Equality of computable real numbers](computable-real-equality.md)
+- [Finite disjunctions and enumerable conjunctions of co-RE problems](co-re-closure.md)
 
 ## Sources
 

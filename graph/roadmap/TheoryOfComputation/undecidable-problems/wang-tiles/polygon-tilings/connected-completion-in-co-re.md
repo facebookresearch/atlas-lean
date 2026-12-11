@@ -1,16 +1,18 @@
 # Polygon tiling and connected tiling completion are in co-RE
 
-Given a finite set of computable polygon prototiles and a possibly empty connected set of already placed tiles, deciding whether this placement can be extended to a tiling of the plane is in co-RE. In particular, with no tiles preplaced, this is the plane tiling problem for the given prototiles.
+Let $T$ be a finite set of computable polygon prototiles. With no tiles preplaced, deciding whether $T$ tiles the plane is in co-RE. Given instead a finite connected patch $P$ of tiles from $T$, deciding whether $P$ extends to a tiling of the plane is also in co-RE. A patch is a topological disk glued from finitely many tiles whose layout in the plane does not overlap itself.
 
 ## Depends on
 
 - [Tiling by polygonal prototiles](tiling-by-polygonal-prototiles.md)
 - [Computable polygon input](computable-polygon-input.md)
+- [Carpets and patches of polygonal tiles](polygon-patches.md)
 - [Co-recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 
 ## Proof depends on
 
 - [Neat carpets and extension of polygon patches](neat-carpet-tests.md)
+- [Finite disjunctions and enumerable conjunctions of co-RE problems](co-re-closure.md)
 
 ## Sources
 

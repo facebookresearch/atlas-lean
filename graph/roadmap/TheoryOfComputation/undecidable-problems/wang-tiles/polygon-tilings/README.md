@@ -4,12 +4,15 @@ Three simple polygons suffice for plane tiling to be co-RE-complete, whether ref
 
 This is not a translation-only construction. Ollinger’s earlier construction used five polyominoes with rotations; for comparison, see [tiling by translates of eight polyominoes](../translational-tiling-problems/tiling-the-plane-with-8-polyominoes-is.md). The three-polygon reduction starts instead from [the Wang tiling problem](../the-tiling-problem-is-undecidable.md).
 
+In 2025 Demaine and Langerman left open whether an algorithm can decide if one or two given polygons with exact data, such as nice polygons, tile the **whole plane** (§1, p. 39:2). Their two-polygon result instead asks about a [given periodic subset](two-polygons-periodic-target.md). Their [one-pentagon hardness result](computable-pentagon.md) concerns a different input model: machines give approximations to the angles and lengths (§4.1, Theorem 4.3).
+
 ## Tiling and its inputs
 
 - [Tiling by polygonal prototiles](tiling-by-polygonal-prototiles.md)
 - [Machine representation of a computable real number](computable-real-input.md)
 - [Computable polygon input](computable-polygon-input.md)
 - [Nice polygons](nice-polygons.md)
+- [Carpets and patches of polygonal tiles](polygon-patches.md)
 
 ## From Wang tiles to polygons
 
@@ -25,6 +28,8 @@ This is not a translation-only construction. Ollinger’s earlier construction u
 
 ## Decision problems
 
+- [Equality of computable real numbers](computable-real-equality.md)
+- [Finite disjunctions and enumerable conjunctions of co-RE problems](co-re-closure.md)
 - [Neat carpets and extension of polygon patches](neat-carpet-tests.md)
 - [Polygon tiling and connected tiling completion are in co-RE](connected-completion-in-co-re.md)
 - [Tiling the plane with three polygons is co-RE-complete](three-polygon-tiling.md)
