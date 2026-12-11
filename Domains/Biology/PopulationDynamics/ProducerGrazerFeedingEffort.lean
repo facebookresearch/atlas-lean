@@ -508,8 +508,10 @@ private theorem faces {f : ℝ → ℝ} {a d ε : ℝ} (hε : 0 < ε) (h : HasDe
   have hr : 0 < r := half_pos (lt_min hε hs)
   have hr' : r < min ε s := half_lt_self (lt_min hε hs)
   have hrs := hr'.trans_le (min_le_right ε s)
-  have hn := hsub (a := -r) (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr, hr.ne'] using hrs)
-  have hp := hsub (a := r) (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr, hr.ne'] using hrs)
+  have hn := hsub (a := -r) (by
+    simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr, hr.ne'] using hrs)
+  have hp := hsub (a := r) (by
+    simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos hr, hr.ne'] using hrs)
   refine ⟨r, ⟨hr, hr'.trans_le (min_le_left _ _)⟩, ?_, ?_⟩
   · have hmul : (-r)⁻¹ * f (a - r) < 0 := by simpa [h0, sub_eq_add_neg] using hn
     exact (mul_neg_iff.mp hmul).resolve_left (by simp [hr.le]) |>.2
@@ -594,7 +596,8 @@ private theorem trapping (p : Parameters) {A : ℝ → ℝ → ℝ → ℝ} {z�
     fun_prop (disch := first | exact hd' | exact hk.ne')
   have sl (z : ℝ) : 0 < (p.biomassRates (k - b) 0 z).1 := by
     simp only [biomassRates, producerFactor, mul_zero, sub_zero]
-    exact mul_pos (sub_pos.mpr bk) (mul_pos p.b_pos (sub_pos.mpr ((div_lt_one hk).mpr (by linarith))))
+    exact mul_pos (sub_pos.mpr bk)
+      (mul_pos p.b_pos (sub_pos.mpr ((div_lt_one hk).mpr (by linarith))))
   have su (z : ℝ) : (p.biomassRates (k + b) 0 z).1 < 0 := by
     simp only [biomassRates, producerFactor, mul_zero, sub_zero]
     exact mul_neg_of_pos_of_neg (by linarith) (mul_neg_of_pos_of_neg p.b_pos
@@ -628,9 +631,10 @@ private theorem trapping (p : Parameters) {A : ℝ → ℝ → ℝ → ℝ} {z�
       have by' := fun s hs => (before s hs).2.1
       have bz := fun s hs => (before s hs).2.2
       have xb := closed_band (closedAtHit ht.1 (dx t mem).continuousAt bx)
-      have yb : |y t| ≤ c := by simpa using closed_band (closedAtHit ht.1 (dy t mem).continuousAt by')
+      have yb : |y t| ≤ c := by
+        simpa using closed_band (closedAtHit ht.1 (dy t mem).continuousAt by')
       have zb := closedAtHit ht.1 (dz t mem).continuousAt bz
-      have sg := (hGbox xb yb (closed_band zb)).trans (half_neg hg)
+      have sg := (hGbox xb yb (closed_band zb)).trans (div_neg_of_neg_of_pos hg (by norm_num))
       have sx := hXC (z t) zb (y t) (yb.trans cC)
       have sz := hAB (a := (x t, y t)) (by
         simpa [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq] using
@@ -676,6 +680,94 @@ theorem adaptiveGrazerFree_stable (p : Parameters) {z₀ v l u d : ℝ} (hz : 0 
   intro x y z T hT dx dy dz hx hy hz'
   obtain ⟨a, b, c, -⟩ := h x y z T hT dx dy dz hx hy hz'
   exact ⟨a, b, c⟩
+
+private theorem grazer_decay {y g : ℝ → ℝ} {c : ℝ} (hc : c < 0)
+    (dy : ∀ t, 0 ≤ t → HasDerivAt y (y t * g t) t)
+    (hg : ∀ t, 0 ≤ t → g t < c / 2) : Tendsto y atTop (𝓝 0) := by
+  have ds (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt (fun s => y s ^ 2)
+      (2 * y t ^ 2 * g t) (Ici 0) t :=
+    (((dy t ht).pow 2).congr_deriv (by ring)).hasDerivWithinAt
+  have hy2 : Tendsto (fun s => y s ^ 2) atTop (𝓝 0) := by
+    apply squeeze_zero' (.of_forall fun s => sq_nonneg (y s))
+    · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+      apply le_exp_mul_of_hasDerivWithinAt_Ici (a := -c) ds _ ht
+      intro s hs
+      nlinarith only [mul_nonneg (sq_nonneg (y s))
+        (show 0 ≤ c - 2 * g s by linarith [hg s hs])]
+    · simpa using (Real.tendsto_exp_atBot.comp
+        (tendsto_id.const_mul_atTop_of_neg hc)).mul_const (y 0 ^ 2)
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  simpa [Real.norm_eq_abs] using (Real.continuous_sqrt.tendsto 0).comp hy2
+
+/-- With fixed positive effort `z`, suppose the grazer's invasion fitness `G(k,0,z)` is negative
+at the producer-only equilibrium `k=min(K,P/q)`. It is locally asymptotically stable: for each
+positive tolerance there is a positive initial tolerance such that any forward biomass solution
+starting within it in both coordinates stays within the given tolerance for all `t ≥ 0` and
+converges to `(k,0)` as `t → ∞`. This includes a tie between the nutrient and light ceilings.
+
+Sources: Oladepo and Peace (2025), Theorem 3 and Eq. (11). -/
+theorem grazerFree_asymptoticallyStable (p : Parameters) {z : ℝ} (hz : 0 < z)
+    (hg : p.fitness (p.capacity 0) 0 z < 0) : ∀ ε > 0, ∃ δ > 0, ∀ x y : ℝ → ℝ,
+      (∀ t, 0 ≤ t → HasDerivAt x (p.biomassRates (x t) (y t) z).1 t) →
+      (∀ t, 0 ≤ t → HasDerivAt y (p.biomassRates (x t) (y t) z).2 t) →
+      |x 0 - p.capacity 0| < δ → |y 0| < δ →
+      (∀ t, 0 ≤ t → |x t - p.capacity 0| < ε ∧ |y t| < ε) ∧
+        Tendsto x atTop (𝓝 (p.capacity 0)) ∧ Tendsto y atTop (𝓝 0) := by
+  intro ε hε
+  let k := p.capacity 0
+  have hk : 0 < k := p.capacity_zero_pos
+  let E := min ε (min (k / 2) (p.P / p.θ))
+  have hE : 0 < E := lt_min hε (lt_min (half_pos hk) (div_pos p.P_pos p.θ_pos))
+  have dA : HasDerivAt (fun s : ℝ => z - s) (-1) z := (hasDerivAt_id z).const_sub z
+  obtain ⟨δ, hδ, h⟩ := p.trapping (A := fun _ _ s => z - s) hz hg hE
+    (fun _ _ => continuousAt_const) (sub_self _) dA (by norm_num)
+  refine ⟨δ, hδ, ?_⟩
+  intro x y dx dy hxi hyi
+  have hb (t : ℝ) (ht : 0 ≤ t) := h x y (fun _ => z) t ht (fun s hs => dx s hs.1)
+    (fun s hs => dy s hs.1) (fun s _ => by simpa using hasDerivAt_const s z) hxi hyi
+    (by simpa using hδ)
+  have ylim : Tendsto y atTop (𝓝 0) := grazer_decay hg dy (fun t ht => (hb t ht).2.2.2)
+  have xlb (t : ℝ) (ht : 0 ≤ t) : k / 2 ≤ x t := by
+    have h1 := (abs_lt.mp (hb t ht).1).1
+    have h2 : E ≤ k / 2 := (min_le_right _ _).trans (min_le_left _ _)
+    linarith
+  have xp (t : ℝ) (ht : 0 ≤ t) := (half_pos hk).trans_le (xlb t ht)
+  let m := fun t => p.saturationDenominator (x t) z * p.b * x t
+  let corr := fun t => (p.μ * z / m t) * y t
+  have ml (t : ℝ) (ht : 0 ≤ t) : p.b * (k / 2) ≤ m t := by
+    have hn : 1 ≤ p.saturationDenominator (x t) z := by
+      unfold saturationDenominator
+      linarith only [mul_nonneg (mul_nonneg (mul_nonneg p.μ_pos.le hz.le) p.τ_pos.le) (xp t ht).le]
+    calc p.b * (k / 2) ≤ p.b * x t := mul_le_mul_of_nonneg_left (xlb t ht) p.b_pos.le
+      _ = (1 * p.b) * x t := by ring
+      _ ≤ m t := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hn p.b_pos.le) (xp t ht).le
+  have mpos := mul_pos p.b_pos (half_pos hk)
+  have clim : Tendsto corr atTop (𝓝 0) := by
+    apply squeeze_zero_norm' (a := fun t => (p.μ * z / (p.b * (k / 2))) * |y t|)
+    · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+      change |(p.μ * z / m t) * y t| ≤ _
+      rw [abs_mul, abs_of_nonneg (div_nonneg (mul_pos p.μ_pos hz).le (mpos.le.trans (ml t ht)))]
+      exact mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_left (mul_pos p.μ_pos hz).le mpos (ml t ht)) (abs_nonneg _)
+    · simpa using ylim.abs.const_mul (p.μ * z / (p.b * (k / 2)))
+  have cc : ContinuousAt p.capacity 0 := by unfold capacity; fun_prop
+  have lim := ((cc.tendsto.comp ylim).inv₀ hk.ne').add clim
+  have invlim : Tendsto (fun t => (x t)⁻¹) atTop (𝓝 k⁻¹) := by
+    apply tendsto_of_hasDerivAt_mul_sub (w := fun t => (p.capacity (y t))⁻¹ + corr t) p.b_pos
+    · intro t ht
+      have hc : 0 < p.capacity (y t) := by
+        have h1 : y t < p.P / p.θ := (le_abs_self _).trans_lt ((hb t ht).2.1.trans_le
+          ((min_le_right _ _).trans (min_le_right _ _)))
+        have h2 := (lt_div_iff₀ p.θ_pos).mp h1
+        exact lt_min p.K_pos (div_pos (by linarith only [h2, mul_comm (y t) p.θ]) p.q_pos)
+      have hn := (p.den_pos (xp t ht).le hz.le).ne'
+      apply ((dx t ht).inv (xp t ht).ne').congr_deriv
+      dsimp only [biomassRates, producerFactor, corr, m]
+      field_simp [hn, hc.ne', p.b_pos.ne', (xp t ht).ne'] <;> ring
+    · simpa using lim
+  refine ⟨fun t ht => ⟨(hb t ht).1.trans_le (min_le_left _ _),
+    (hb t ht).2.1.trans_le (min_le_left _ _)⟩, ?_, ylim⟩
+  simpa using invlim.inv₀ (inv_ne_zero hk.ne')
 
 end Parameters
 end ProducerGrazer
