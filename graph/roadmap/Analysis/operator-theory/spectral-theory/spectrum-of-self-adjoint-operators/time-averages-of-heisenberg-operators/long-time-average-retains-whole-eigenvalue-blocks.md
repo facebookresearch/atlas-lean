@@ -16,7 +16,8 @@ The sum is over distinct eigenvalues; $P_\lambda$ need not have rank one. If $K$
 ## Proof depends on
 
 - [Mean-square decay on the continuous spectral subspace](mean-square-decay-on-the-continuous-spectral-subspace.md)
-- [Shifted unitary time average at an eigenvalue](shifted-unitary-time-average-at-an-eigenvalue.md): first use the shifted average on finite sums of eigenvectors; use truncation in the Hilbert norm for bounded $K$, and factor through the resolvent for the domain statement.
+- [Shifted unitary time average at an eigenvalue](shifted-unitary-time-average-at-an-eigenvalue.md): first apply the shifted average to finite sums of eigenvectors, then use the uniform bound on the averages for bounded $K$. For $\psi\in D(A)$ write $\psi=R_A(z)\eta$, $\eta=(A-zI)\psi$, and apply the bounded result to $KR_A(z)$ and $\eta$.
+- [Commutation of two bounded spectral integrals](../../../../not-yet-classified/integral-representation/spectral-integral-commute.md): the resolvent commutes with $e^{-itA}$ and with $P_\lambda$. Moving it past those factors gives the desired average and $P_\lambda K P_\lambda\psi$ on its natural domain; it is not commuted through $K$.
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bound the norm of the integral on the continuous subspace by the integral of the norm.
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): a vanishing mean square of the norm implies a vanishing mean of the norm.
 
