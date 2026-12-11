@@ -41,7 +41,7 @@ private theorem female_reaction_ge {β K δ f z s d₁ d₂ : ℝ} (hβ : 0 ≤ 
   have ha : 0 ≤ a := div_nonneg hβ (by positivity)
   have hz := h₁.trans hz₁
   have h1 := mul_nonneg (mul_nonneg ha (sq_nonneg f)) (sub_nonneg.mpr hz₁)
-  have h2 := mul_nonneg (mul_nonneg (half_nonneg hβ) hf) (sub_nonneg.mpr hz₂)
+  have h2 := mul_nonneg (mul_nonneg (div_nonneg hβ (by norm_num : (0 : ℝ) ≤ 2)) hf) (sub_nonneg.mpr hz₂)
   have h3 := mul_nonneg (mul_nonneg ha hf) (sub_nonneg.mpr (pow_le_pow_left₀ hz hz₂ 2))
   have h4 := mul_nonneg (mul_nonneg (mul_nonneg ha hf) hz) hs
   have he : matingCoefficient β K f (-z) s * f * (-z) =
@@ -136,7 +136,7 @@ theorem homogeneous_male_bounds {β δ K μ T : ℝ} {f m s : ℝ → ℝ}
       have hmt' := hK.trans hk
       have hr : 1 ≤ (f t + m t + s t) / K := (le_div_iff₀ hK).mpr (by linarith)
       have hb : matingCoefficient β K (f t) (m t) (s t) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (half_nonneg hβ) (sub_nonpos.mpr hr)
+        mul_nonpos_of_nonneg_of_nonpos (div_nonneg hβ (by norm_num : (0 : ℝ) ≤ 2)) (sub_nonpos.mpr hr)
       have hprod := mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hb hf')
         (show 0 ≤ m t + 2 * s t by linarith)
       linarith [mul_nonneg hδ.le hmt'.le])
