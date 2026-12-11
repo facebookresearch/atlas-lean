@@ -152,9 +152,11 @@ $(\lambda^{4s}+\lambda^{2t})\mathbb{E}[f^4]$. At time $2t$ it is at most
 $2\lambda^{2t}\mathbb{E}[f^4]$. For any real $f$, even without centering, applying $W$ cannot
 increase its fourth moment.
 
-Source: S. Hoory, N. Linial and A. Wigderson, *Expander Graphs and Their Applications* (2006),
-[§3.1.1, Theorem 3.3 and Lemma 3.4, p. 460](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=22),
-for the spectral contraction in the Euclidean norm. The fourth-moment bounds are proved here. -/
+Source: D. Rudolf, *Explicit error bounds for Markov chain Monte Carlo*,
+[§2.1, Lemma 2.6, p. 15](https://arxiv.org/pdf/1108.3201v2#page=15), gives one-step
+$L^4$ contraction for a transition matrix with a stationary distribution. The two decay bounds
+for mean-zero functions and the cases of zero degree or no vertices are not stated there and are
+proved here. -/
 theorem expanderWalk_fourth_moment (f : V → ℝ) :
     ((𝔼 v, (G.normalizedWalk f v) ^ 4) ≤ 𝔼 v, f v ^ 4) ∧
     ((𝔼 v, f v) = 0 →
