@@ -104,9 +104,6 @@ public theorem_wanted sum_neg_one_pow_choose_gammaBinom_complement (n : ℕ) (v 
           (gammaBinom ((n + v) / 2) (v / 2))⁻¹
       else 0
 
-/-! ## Identities attached to a polynomial identity
-`∑_{k=s}^n f(k) (1+t)^{p(k)} = ∑_{k=m}^r g(k) t^{q(k)}` (equation (28)) -/
-
 /-! ## Polynomial identities -/
 
 /-- **Polynomial identity for reciprocal generalized binomial coefficients.** For every natural
