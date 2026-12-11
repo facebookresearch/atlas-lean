@@ -115,7 +115,9 @@ probability that flipping its bit changes the sign.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §9.3, Lemma 9.3.4, pp. 174–175, deterministic decision
-trees on independent fair bits. -/
+trees on independent fair bits.
+The lemma counts variables examined on a uniform input. Here this is proved for the set of
+distinct queried coordinates even in trees which can query a coordinate repeatedly. -/
 theorem sq_boolTotalInfluence_le_expect_card_queried (hm : Monotone T.eval) :
     boolTotalInfluence (fun x => cubeVal (T.eval x)) ^ 2 ≤
       𝔼 x : BoolCube n, ((T.queried x).card : ℝ) := by
