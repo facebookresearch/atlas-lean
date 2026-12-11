@@ -16,7 +16,7 @@ $$
 \cdots \longrightarrow \widetilde{\operatorname{Kh}}^{i, j+1}(L, p; R) \longrightarrow \operatorname{Kh}^{i, j}(L; R) \longrightarrow \widetilde{\operatorname{Kh}}^{i, j-1}(L, p; R) \xrightarrow{\delta} \widetilde{\operatorname{Kh}}^{i+1, j+1}(L, p; R) \longrightarrow \cdots.
 $$
 
-Over $\mathbb{F}_2$, the connecting homomorphism vanishes and unreduced homology splits as $\operatorname{Kh}(L; \mathbb{F}_2) \cong \widetilde{\operatorname{Kh}}(L, p; \mathbb{F}_2)\{1\} \oplus \widetilde{\operatorname{Kh}}(L, p; \mathbb{F}_2)\{-1\}$ (Shumakovitch 2014); over $\mathbb{Q}$, the connecting homomorphism can be nonzero (for example, on the trefoil $T_{2,3}$, $\dim_{\mathbb{Q}} \widetilde{\operatorname{Kh}}(T_{2,3}; \mathbb{Q}) = 3$ whereas $\dim_{\mathbb{Q}} \operatorname{Kh}(T_{2,3}; \mathbb{Q}) = 4$).
+Over $\mathbb{F}_2$, the connecting homomorphism vanishes and unreduced homology splits as $\operatorname{Kh}(L; \mathbb{F}_2) \cong \widetilde{\operatorname{Kh}}(L, p; \mathbb{F}_2)\{1\} \oplus \widetilde{\operatorname{Kh}}(L, p; \mathbb{F}_2)\{-1\}$ (Shumakovitch 2014, Corollary 3.2.C).
 
 ## Depends on
 
@@ -31,4 +31,4 @@ Over $\mathbb{F}_2$, the connecting homomorphism vanishes and unreduced homology
 ## Sources
 
 - M. Khovanov, *Patterns in knot cohomology, I*, Experiment. Math. 12 (2003), no. 3, 365-374, Section 3, [doi:10.1080/10586458.2003.10504505](https://doi.org/10.1080/10586458.2003.10504505).
-- A. N. Shumakovitch, *Torsion of Khovanov homology*, Fund. Math. 225 (2014), 343-364, Section 3.2, [doi:10.4064/fm225-1-16](https://doi.org/10.4064/fm225-1-16).
+- A. N. Shumakovitch, *Torsion of Khovanov homology*, Fund. Math. 225 (2014), 343-364, Section 3.2, Corollary 3.2.C, [doi:10.4064/fm225-1-16](https://doi.org/10.4064/fm225-1-16).

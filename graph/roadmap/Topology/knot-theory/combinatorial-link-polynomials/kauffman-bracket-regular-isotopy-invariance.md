@@ -4,15 +4,13 @@ The normalized Kauffman bracket $\langle D \rangle_A$ is invariant under Reideme
 
 Let $D$ be a nonempty link diagram.
 
-1. **Reidemeister II invariance:** If $D'$ is obtained from $D$ by a single R2 move, then $\langle D' \rangle_A = \langle D \rangle_A$. Equivalently, expanding the two crossings in the R2 tangle yields coefficients $A^2 + A^{-2} + (-A^2 - A^{-2}) = 0$ on the cup-cap term and $1$ on the parallel-strands term.
-2. **Reidemeister III invariance:** If $D'$ is obtained from $D$ by a single R3 move, then $\langle D' \rangle_A = \langle D \rangle_A$, following from one crossing expansion and two applications of R2 invariance.
+1. **Reidemeister II invariance:** If $D'$ is obtained from $D$ by a single R2 move, then $\langle D' \rangle_A = \langle D \rangle_A$.
+2. **Reidemeister III invariance:** If $D'$ is obtained from $D$ by a single R3 move, then $\langle D' \rangle_A = \langle D \rangle_A$.
 3. **Reidemeister I framing law:** If $D_+$ (respectively $D_-$) is obtained from $D$ by adding a single positive (respectively negative) curl via R1, then
 
 $$
 \langle D_+ \rangle_A = -A^3 \langle D \rangle_A, \qquad \langle D_- \rangle_A = -A^{-3} \langle D \rangle_A.
 $$
-
-In the unnormalized $q$-bracket convention, an R2 move multiplies $\langle D \rangle_q$ by $-q$ (adding one positive and one negative crossing), an R3 move preserves $\langle D \rangle_q$, a positive R1 twist multiplies $\langle D \rangle_q$ by $q^{-1}$, and a negative R1 twist multiplies $\langle D \rangle_q$ by $-q^2$.
 
 ## Depends on
 
