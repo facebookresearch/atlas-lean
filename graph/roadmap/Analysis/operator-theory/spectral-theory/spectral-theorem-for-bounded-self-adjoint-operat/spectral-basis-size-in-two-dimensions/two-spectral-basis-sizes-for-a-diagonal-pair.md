@@ -4,7 +4,8 @@ On $\mathbb C^2$ let $A=\operatorname{diag}(0,1)$. The two coordinate unit vecto
 
 ## Depends on
 
-- [Spectral bases and minimal generator count](spectral-bases-and-minimal-generator-count.md)
+- [Spectral basis of a projection-valued measure](spectral-bases-and-minimal-generator-count.md)
+- [Spectral multiplicity of a projection-valued measure](spectral-multiplicity.md)
 - [Bounded diagonal operator on a Hilbert basis](../../../integral-and-multiplication/diagonal-operators/diagonal-operator.md)
 
 ## Proof depends on

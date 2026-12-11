@@ -4,7 +4,8 @@ For $A=I$ on $\mathbb C^2$, there is no cyclic vector for $P_A$. Indeed $g(P_A)v
 
 ## Depends on
 
-- [Spectral bases and minimal generator count](spectral-bases-and-minimal-generator-count.md)
+- [Spectral basis of a projection-valued measure](spectral-bases-and-minimal-generator-count.md)
+- [Spectral multiplicity of a projection-valued measure](spectral-multiplicity.md)
 - [Basis of a vector space](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 
 ## Proof depends on
