@@ -63,9 +63,11 @@ ring. In its positional product substitute $X_i+Y_i$ for each zero-bit factor an
 for each one-bit factor. The result is the sum over all binary words $v$ of their original
 positional products times $(-1)^{w\cdot v}$, using the binary dot product as a bit exponent.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.36(1), p. 51. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.36(1), p. 51. It asks for the wordwise character
+expansion with formal variables. Here it is proved for coordinate weights valued in an
+arbitrary commutative ring. -/
 theorem word_transform (w : ι → ZMod 2) (X Y : ι → R) :
     (∏ i, if w i = 0 then X i + Y i else X i - Y i) =
       ∑ v : ι → ZMod 2, (-1 : R) ^ (w ⬝ᵥ v).val * ∏ i, if v i = 0 then X i else Y i := by
@@ -110,9 +112,11 @@ enumerator by the cardinality of $C$ gives the primal enumerator at the coordina
 and differences of the weights. The formula requires no division, including in characteristic
 two. Independent polynomial variables may be used for all weights.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.36(2), p. 51 (denominators cleared). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.36(2), p. 51. It asks for the formal identity
+divided by |C|. Here the denominator-cleared identity is proved over any commutative ring,
+without assuming |C| invertible. -/
 theorem positional_identity (C : LinearCode (ZMod 2) ι) (X Y : ι → R) :
     (Nat.card C : R) * enumerator (dual C) X Y = enumerator C (X + Y) (X - Y) := by
   classical
@@ -137,10 +141,11 @@ $z^{\mathrm{wt}(w)}$ over codewords $w$, where weight counts nonzero positions. 
 given a subset $S$ of coordinates and ring elements $a,b$, giving each nonzero position weight
 $a$ inside $S$ and $b$ outside records the two support sizes separately.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.36(3), p. 51 (ordinary specialization and its
-coordinate-subset refinement). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.36(3), p. 51. It asks for the ordinary weight
+enumerator by the (1,z) substitution. The additional split weighting on a chosen coordinate
+subset is proved here. -/
 theorem enumerator_specializations [DecidableEq ι] (C : LinearCode (ZMod 2) ι) (z a b : R)
     (S : Finset ι) :
     enumerator C 1 (fun _ ↦ z) = ∑ w : C, z ^ hammingNorm w.val ∧
