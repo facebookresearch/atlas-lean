@@ -10,7 +10,7 @@ module
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import MathlibExt.Geometry.Metric.TropicalProjectiveDistance
 import Mathlib.Data.Finset.Powerset
-import Mathlib.Tactic.FinCases
+import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
@@ -471,9 +471,137 @@ theorem central_quartet_attains : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoo
   have hu := central_quartet_stability x y (hcen p) (hcen q)
   have he := attained (k := 4) (by norm_num) hlo hb (hs ▸ hu)
   refine ⟨x, y, hcen p, hcen q, ?_, ?_, ?_, he.1, he.2.trans hs⟩
-  · intro a
-    fin_cases a <;> norm_num [x, y, perturbedTree, rows, F, p, q, Finset.filter_insert]
-  · norm_num [x, y, perturbedTree, rows, F, p, q, Finset.filter_insert]
-  · norm_num [x, y, perturbedTree, rows, F, p, q, Finset.filter_insert]
+  · have hmem : ∀ a : Fin 4, ({a} ∈ rows F p ↔ a.val < 2) ∧
+        ({a} ∈ rows F q ↔ ¬ a.val < 2) := by decide
+    intro a
+    by_cases ha : a.val < 2 <;> simp [x, y, perturbedTree, (hmem a).1, (hmem a).2, ha]
+  · have h : p ∉ rows F p ∧ p ∉ rows F q := by decide
+    change x.length p = y.length p
+    simp [x, y, perturbedTree, h.1, h.2]
+  · have h : q ∉ rows F p ∧ q ∉ rows F q := by decide
+    change x.length q = y.length q
+    simp [x, y, perturbedTree, h.1, h.2]
+
+private theorem singleton_laminar {α : Type*} [DecidableEq α] (a : α) (C : Finset α) :
+    {a} ⊆ C ∨ C ⊆ {a} ∨ Disjoint {a} C := by
+  by_cases ha : a ∈ C
+  · exact Or.inl (singleton_subset_iff.mpr ha)
+  · exact Or.inr (Or.inr (disjoint_singleton_left.mpr ha))
+
+/-- For each `n ≥ 4` there are two rooted trees on `n` labeled leaves at tropical distance
+`n+1` and extended BHV distance `√(n+1)`. Thus no smaller uniform constant works for that
+`n`. The construction uses a caterpillar with one root child a leaf.
+
+Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, Theorem 11, optimality clause;
+the explicit realizing lengths here are derived for the same clade-coordinate convention. -/
+theorem stability_attains (hn : 4 ≤ n) : ∃ x y : Tree n,
+    tropicalDistance (by omega) x y = (n : ℝ) + 1 ∧ bhvDistance x y = √((n : ℝ) + 1) := by
+  classical
+  let a : Fin n := ⟨0, by omega⟩
+  let b : Fin n := ⟨1, by omega⟩
+  let c : Fin n := ⟨2, by omega⟩
+  let z : Fin n := ⟨n - 1, by omega⟩
+  have hab : a ≠ b := by simp [a, b]
+  have hac : a ≠ c := by simp [a, c]
+  have hbc : b ≠ c := by simp [b, c]
+  have haz : a ≠ z := fun h => by have e := congrArg Fin.val h; dsimp [a, z] at e; omega
+  have hbz : b ≠ z := fun h => by have e := congrArg Fin.val h; dsimp [b, z] at e; omega
+  have hcz : c ≠ z := fun h => by have e := congrArg Fin.val h; dsimp [c, z] at e; omega
+  let p : Finset (Fin n) := {a, z}
+  let q : Finset (Fin n) := {b, c}
+  let M : Finset (Fin n) := {a, b, c, z}
+  let S : Finset (Finset (Fin n)) := M.image fun i => {i}
+  let idx (i : Fin (n - 3)) : Fin n := ⟨i.val + 3, by omega⟩
+  let K (i : Fin (n - 3)) := Iio (idx i)
+  let T := univ.image K
+  let F := S ∪ T
+  have hK (i) : (K i).card = i.val + 3 := Fin.card_Iio _
+  have hinj : Function.Injective K := by
+    intro i j h
+    have h' := congrArg card h
+    rw [hK, hK] at h'
+    exact Fin.ext (by omega)
+  have hdis : Disjoint S T := by
+    apply Finset.disjoint_left.mpr
+    intro C hs ht
+    obtain ⟨i, _, rfl⟩ := mem_image.mp ht
+    obtain ⟨j, _, he⟩ := mem_image.mp hs
+    have h := congrArg card he
+    rw [card_singleton, hK] at h
+    omega
+  have hF : F.card = n + 1 := by
+    have hM : M.card = 4 := by simp [M, hab, hac, haz, hbc, hbz, hcz]
+    have hS : S.card = M.card := card_image_of_injective _ singleton_injective
+    have hT : T.card = n - 3 := (card_image_of_injective _ hinj).trans (by simp)
+    change (S ∪ T).card = _
+    rw [card_union_of_disjoint hdis, hS, hM, hT]
+    omega
+  have hroot : univ ∉ F := by
+    intro hf
+    rcases mem_union.mp hf with hs | ht
+    · obtain ⟨j, _, he⟩ := mem_image.mp hs
+      have := congrArg card he
+      simp at this
+      omega
+    · obtain ⟨i, _, he⟩ := mem_image.mp ht
+      have := congrArg card he
+      rw [hK, card_univ, Fintype.card_fin] at this
+      omega
+  have fit : ∃ H, IsBinaryHierarchy univ H ∧ F ⊆ H := by
+    apply exists_isBinaryHierarchy_superset (by exact ⟨a, mem_univ _⟩)
+    · intro C hC
+      refine ⟨?_, subset_univ _⟩
+      rcases mem_union.mp hC with hs | ht
+      · obtain ⟨j, _, rfl⟩ := mem_image.mp hs
+        exact singleton_nonempty _
+      · obtain ⟨i, _, rfl⟩ := mem_image.mp ht
+        exact card_pos.mp (by rw [hK]; omega)
+    · intro C hC D hD
+      rcases mem_union.mp hC with hs | ht
+      · obtain ⟨j, _, rfl⟩ := mem_image.mp hs
+        exact singleton_laminar j D
+      obtain ⟨i, _, rfl⟩ := mem_image.mp ht
+      rcases mem_union.mp hD with hs | ht
+      · obtain ⟨j, _, rfl⟩ := mem_image.mp hs
+        rcases singleton_laminar j (K i) with h | h | h
+        · exact Or.inr (Or.inl h)
+        · exact Or.inl h
+        · exact Or.inr (Or.inr h.symm)
+      · obtain ⟨j, _, rfl⟩ := mem_image.mp ht
+        rcases le_total (idx i) (idx j) with h | h
+        · exact Or.inl fun k hk => mem_Iio.mpr ((mem_Iio.mp hk).trans_le h)
+        · exact Or.inr (Or.inl fun k hk => mem_Iio.mpr ((mem_Iio.mp hk).trans_le h))
+  have hact : active F p q = F := by
+    apply Subset.antisymm (fun _ hm => (active_spec.mp hm).1)
+    intro C hC
+    apply active_spec.mpr ⟨hC, ?_⟩
+    rcases mem_union.mp hC with hs | ht
+    · obtain ⟨j, hj, rfl⟩ := mem_image.mp hs
+      simp only [M, mem_insert, mem_singleton] at hj
+      rcases hj with rfl | rfl | rfl | rfl <;>
+        simp [p, q, hab, hac, haz, hbc, hbz, hcz, Ne.symm hab, Ne.symm hac,
+          Ne.symm hbc, Ne.symm haz, Ne.symm hbz, Ne.symm hcz]
+    · obtain ⟨i, _, rfl⟩ := mem_image.mp ht
+      have ha : a ∈ K i := mem_Iio.mpr (show a.val < (idx i).val by dsimp [a, idx]; omega)
+      have hb : b ∈ K i := mem_Iio.mpr (show b.val < (idx i).val by dsimp [b, idx]; omega)
+      have hc : c ∈ K i := mem_Iio.mpr (show c.val < (idx i).val by dsimp [c, idx]; omega)
+      have hz : z ∉ K i := fun hm => by
+        have h : z.val < (idx i).val := mem_Iio.mp hm
+        dsimp [z, idx] at h
+        omega
+      have h1 : K i ∩ p = {a} := by ext t; simp [p]; grind
+      have h2 : K i ∩ q = q := inter_eq_right.mpr (insert_subset hb (singleton_subset_iff.mpr hc))
+      simp [h1, h2, q, hbc]
+  let x := perturbedTree F p hroot fit
+  let y := perturbedTree F q hroot fit
+  obtain ⟨hb, he⟩ := perturbed_data F p q hroot fit
+  have hp : p ∈ univ.powersetCard 2 := mem_powersetCard.mpr ⟨subset_univ _, by simp [p, haz]⟩
+  have hq : q ∈ univ.powersetCard 2 := mem_powersetCard.mpr ⟨subset_univ _, by simp [q, hbc]⟩
+  have hl := (TropicalProjective.distance_le_iff _).1
+    (le_refl (tropicalDistance (by omega) x y)) p hp q hq
+  change leafDistance x p - leafDistance y p - (leafDistance x q - leafDistance y q) ≤ _ at hl
+  rw [he, hact, hF, Nat.cast_add_one] at hl
+  rw [hact, hF, Nat.cast_add_one] at hb
+  exact ⟨x, y, attained (by positivity) hl hb (stability hn x y)⟩
 
 end Phylogenetics.Tropical
