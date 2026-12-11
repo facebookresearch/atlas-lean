@@ -35,8 +35,17 @@ example : log (exp (periodTime • cycleGenerator)) =
   rw [NormedSpace.log_eq_tsum ℝ]
   exact cycle_log_hasSum.tsum_eq
 
--- No different choice of sum of the same series can put it back on the generator line.
+-- Even convergence in the natural order cannot put the sum back on the generator line.
 example : ¬ ∃ L ∈ Submodule.span ℝ cycleCone, HasSum
-    (fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • (exp (periodTime • cycleGenerator) - 1) ^ n) L := by
+    (fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • (exp (periodTime • cycleGenerator) - 1) ^ n)
+    L (SummationFilter.conditional ℕ) := by
   rintro ⟨L, hL, hs⟩
-  exact cycle_log_not_mem_span (hs.unique cycle_log_hasSum ▸ hL)
+  have h := cycle_log_hasSum.mono_left (SummationFilter.conditional ℕ).le_atTop
+  exact cycle_log_not_mem_span (hs.unique h ▸ hL)
+
+-- The closure hypothesis accepts an ordered sum without assuming unconditional summability.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {C R : Set (Matrix ι ι ℝ)} (h : LogClosed C R)
+    {M L : Matrix ι ι ℝ} (hM : M ∈ Submonoid.closure (exp '' C))
+    (hL : HasSum (fun n : ℕ => ((-1) ^ (n + 1) / n : ℝ) • (M - 1) ^ n) L
+      (SummationFilter.conditional ℕ)) : L ∈ R := by
+  simpa only [one_smul] using h M hM L hL 1 zero_le_one
