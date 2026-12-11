@@ -11,6 +11,7 @@ module
 public import Mathlib.Topology.UnitInterval
 public import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -32,6 +33,12 @@ namespace UnitSquare
 
 private abbrev Sq := I × I
 private abbrev J := Icc (0 : ℝ) 4
+
+private instance : BoundedOrder J where
+  bot := ⟨0, by norm_num⟩
+  top := ⟨4, by norm_num⟩
+  bot_le x := x.2.1
+  le_top x := x.2.2
 
 /-- The boundary of the closed unit square consists of points with a coordinate equal to zero
 or one.
@@ -130,14 +137,14 @@ private lemma radius_one_iff (p : Sq) : radius p = 1 ↔ p ∈ boundary := by
     constructor
     · intro h; rw [abs_eq (by norm_num : (0 : ℝ) ≤ 1)] at h
       rcases h with k | k
-      · right; apply Subtype.ext; change 2 * (x : ℝ) - 1 = 1 at k; linarith
-      · left; apply Subtype.ext; change 2 * (x : ℝ) - 1 = -1 at k; linarith
+      · right; apply Subtype.ext; change (x : ℝ) = 1; linarith
+      · left; apply Subtype.ext; change (x : ℝ) = 0; linarith
     · rintro (rfl | rfl) <;> norm_num
   change max _ _ = 1 ↔ _
   have h₁ := abs_coord p.1
   have h₂ := abs_coord p.2
   change _ ↔ p.1 = 0 ∨ p.2 = 0 ∨ p.1 = 1 ∨ p.2 = 1
-  grind [coord, max_def]
+  grind [max_def]
 
 private noncomputable def blend (k x : I) : I :=
   ⟨(1 - (k : ℝ)) / 2 + k * x, by
@@ -189,8 +196,7 @@ private lemma cone_onto : Surjective cone := by
   have hrad := ray_radius k q
   rw [eq] at hrad
   change (k : ℝ) = k * radius q at hrad
-  have hone : radius q = 1 := by nlinarith [mul_left_cancel₀ hk
-    (show (k : ℝ) * radius q = k * 1 by simpa using hrad.symm)]
+  have hone : radius q = 1 := mul_left_cancel₀ hk (by simpa using hrad.symm)
   obtain ⟨t, ht⟩ := perimeter_covers ((radius_one_iff q).mp hone)
   exact ⟨(k, t), by simpa [cone, ht] using eq⟩
 
@@ -227,7 +233,8 @@ private lemma radial_extension (e : J ≃o J) : ∃ g : Sq ≃ₜ Sq,
     respects_fiber g (cone_onto (cone x)).choose_spec
   have inv (g : J ≃o J) (z : Sq) : f g.symm (f g z) = z := by
     obtain ⟨x,rfl⟩ := cone_onto z
-    rw [eval, eval]; simp [liftParam]
+    rw [eval g x, eval g.symm (liftParam g x)]
+    simp [liftParam]
   let E : Sq ≃ Sq := ⟨f e, f e.symm, inv e, inv e.symm⟩
   have cont : Continuous (f e) := by
     apply hq.continuous_iff.mpr
@@ -278,7 +285,7 @@ private lemma spread {s t u v : ℝ} (hs : 0 ≤ s) (hst : s < t) (htu : t < u) 
   have cf : Continuous F := by unfold F ramp; fun_prop
   have onto : Surjective f := by
     intro y
-    have hm : (y : ℝ) ∈ Icc (F 0) (F 4) := by simpa [f0, f4] using y.2
+    have hm : (y : ℝ) ∈ Icc (F 0) (F 4) := by simp [f0, f4]
     obtain ⟨x,hx,he⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 4) cf.continuousOn hm
     exact ⟨⟨x,hx⟩, Subtype.ext he⟩
   let e := StrictMono.orderIsoOfSurjective f (fun _ _ h => strict h) onto
@@ -327,7 +334,7 @@ private lemma rotate {a b c d : Sq} (h : Normalizes a b c d) : Normalizes b c d 
   have f (z : Sq) : rot z = (z.2, unitInterval.symm z.1) := rfl
   refine ⟨g.trans rot, fun z => ?_, ?_⟩
   · change rot (g z) ∈ boundary ↔ _
-    rw [← hg z, f]; simp only [boundary, mem_setOf_eq, unitInterval.symm_eq_zero,
+    rw [← hg z, f]; simp only [boundary, mem_ofPred_eq, unitInterval.symm_eq_zero,
       unitInterval.symm_eq_one]; tauto
   · change (rot (g b)).1 = 0 ∧ (rot (g c)).2 = 0 ∧ (rot (g d)).1 = 1 ∧ (rot (g a)).2 = 1
     simp [f, ha, hb, hc, hd]

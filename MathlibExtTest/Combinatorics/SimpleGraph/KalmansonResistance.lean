@@ -120,4 +120,56 @@ example : effectiveResistance id next (fun _ => 1) 0 1 = 3 / 4 := by
       norm_num [laplacian, orientedIncidence, Matrix.mulVec, dotProduct, Matrix.mul_apply,
         Matrix.diagonal, Fin.sum_univ_four, next, Pi.single_apply, -Matrix.transpose_of]
 
+-- Four distinct boundary terminals on one side: the path goes from x = 1/5 to x = 4/5.
+-- None of these terminals is on the left, right or top side.
+private noncomputable def bottom (x : ℝ) : I × I := (Set.projIcc 0 1 zero_le_one x, 0)
+
+private def pos (i : Fin 4) : ℝ := (i.val + 1) / 5
+
+private noncomputable def strip (p : I × I) : Fin 4 :=
+  if 5 * (p.1 : ℝ) < 2 then 0 else if 5 * (p.1 : ℝ) < 3 then 1
+  else if 5 * (p.1 : ℝ) < 4 then 2 else 3
+
+private noncomputable def bottomPath : (underlyingGraph (@Fin.castSucc 3) Fin.succ).SquareDrawing := by
+  have edges (i : Fin 3) : JoinedIn {p | strip p = i.castSucc ∨ strip p = i.succ}
+      (bottom (pos i.castSucc)) (bottom (pos i.succ)) := by
+    let S := Set.Icc (pos i.castSucc) (pos i.succ)
+    have le : pos i.castSucc ≤ pos i.succ := by fin_cases i <;> norm_num [pos]
+    have pc := (convex_Icc (𝕜 := ℝ) _ _).isPathConnected ⟨_, Set.left_mem_Icc.mpr le⟩
+    have path : JoinedIn S (pos i.castSucc) (pos i.succ) :=
+      pc.joinedIn _ (Set.left_mem_Icc.mpr le) _ (Set.right_mem_Icc.mpr le)
+    apply (path.map (f := bottom) (by unfold bottom; fun_prop)).mono
+    rintro _ ⟨x, hx, rfl⟩
+    change pos i.castSucc ≤ x ∧ x ≤ pos i.succ at hx
+    change strip (bottom x) = i.castSucc ∨ strip (bottom x) = i.succ
+    have inI : x ∈ Set.Icc (0 : ℝ) 1 := by fin_cases i <;> norm_num [pos] at hx <;> constructor <;> linarith
+    simp only [strip, bottom, Set.projIcc_of_mem _ inI]
+    fin_cases i <;> norm_num [pos] at hx ⊢ <;> split_ifs <;> first | decide | linarith
+  refine ⟨fun i => bottom (pos i), fun u v => {p | strip p = u ∨ strip p = v}, ?_, ?_, ?_⟩
+  · intro u; left; fin_cases u <;> norm_num [strip, bottom, pos, Set.coe_projIcc]
+  · intro u v h
+    obtain ⟨_, e, he⟩ := (underlyingGraph_adj _ _).mp h
+    rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact edges e
+    · exact (edges e).symm.mono fun _ hz => hz.symm
+  · intro a b c d hac had hbc hbd
+    exact Set.disjoint_left.mpr (by rintro z (h | h) (k | k) <;> grind)
+
+example : let R := effectiveResistance (@Fin.castSucc 3) Fin.succ (fun _ => 1)
+    max (R 0 1 + R 2 3) (R 0 3 + R 1 2) ≤ R 0 2 + R 1 3 := by
+  have adj (i : Fin 3) := (underlyingGraph_adj_of_ne (@Fin.castSucc 3) Fin.succ (e := i)
+    (by fin_cases i <;> decide)).reachable
+  have fromZero (i : Fin 4) : (underlyingGraph (@Fin.castSucc 3) Fin.succ).Reachable 0 i := by
+    fin_cases i
+    · rfl
+    · exact adj 0
+    · exact (adj 0).trans (adj 1)
+    · exact ((adj 0).trans (adj 1)).trans (adj 2)
+  apply effectiveResistance_kalmanson_cyclic _ _ (fun _ => zero_lt_one)
+    ⟨fun u v => (fromZero u).symm.trans (fromZero v)⟩ bottomPath (a := 0) (b := 1) (c := 2) (d := 3)
+  refine ⟨6/5, 7/5, 8/5, 9/5, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    Or.inl ?_⟩
+  change (bottom (pos 0), bottom (pos 1), bottom (pos 2), bottom (pos 3)) = _
+  norm_num [bottom, pos, UnitSquare.perimeter, Prod.ext_iff, Subtype.ext_iff, Set.coe_projIcc]
+
 end KalmansonResistanceTest
