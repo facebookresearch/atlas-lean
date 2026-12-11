@@ -296,4 +296,103 @@ theorem not_consistent (E : (k : ℕ) → ((i : Fin k) → edgeSet (alternatingP
   change P.real _ < 1/2 at hk₀ hk₁
   linarith
 
+private lemma lengthOn_sub_le (T U : Tripod) (L : Finset (Fin 3)) (j : edgeSet L) :
+    |lengthOn T L j - lengthOn U L j| ≤ 3 * dist T U := by
+  have hc (i : Fin 3) : |T.val i - U.val i| ≤ dist T U := by
+    simpa [Real.dist_eq] using PiLp.dist_apply_le T.val U.val i
+  by_cases h : L = univ
+  · simp only [lengthOn, h, ite_true]
+    linarith [hc j, dist_nonneg (x := T) (y := U)]
+  · simp only [lengthOn, ite_eq_right h, ← Finset.sum_sub_distrib]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc
+      _ ≤ ∑ _i ∈ L, dist T U := Finset.sum_le_sum fun i _ => hc i
+      _ = (L.card : ℝ) * dist T U := by simp
+      _ ≤ _ := by
+        gcongr
+        exact_mod_cast (L.card_le_univ.trans_eq (Fintype.card_fin 3))
+
+/-- The restricted observation law has product density with respect to product Lebesgue measure
+on the two unit intervals of each observed edge. It is a probability law even for no edges.
+Hypotheses: any bounded tripod `T` and any subset `L` of the three leaves.
+Sources: explicit model for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumptions 2.2–2.3. -/
+theorem restrictionLaw_density (T : Tripod) (L : Finset (Fin 3)) :
+    IsProbabilityMeasure (restrictionLaw T L) ∧ restrictionLaw T L =
+      (Measure.pi fun _ : edgeSet L => volume.restrict (Ioc (0:ℝ) 1) +
+        volume.restrict (Ioc 1 2)).withDensity (fun y =>
+          ∏ j, ENNReal.ofReal (edgeDensity (lengthOn T L j) (y j))) := by
+  refine ⟨inferInstance, ?_⟩
+  let μ := (volume : Measure ℝ).restrict (Ioc 0 1) + volume.restrict (Ioc 1 2)
+  let d (j : edgeSet L) (y : ℝ) := ENNReal.ofReal (edgeDensity (lengthOn T L j) y)
+  have hd (j : edgeSet L) : Measurable (d j) := by
+    apply ENNReal.measurable_ofReal.comp
+    exact Measurable.ite measurableSet_Iic measurable_const measurable_const
+  have he (j : edgeSet L) : edgeLaw (lengthOn T L j) = μ.withDensity (d j) :=
+    edgeLaw_eq_withDensity _
+  let _ (j : edgeSet L) : IsProbabilityMeasure (μ.withDensity (d j)) :=
+    he j ▸ law_prob (length_mem T L j)
+  change Measure.pi (fun j : edgeSet L => edgeLaw (lengthOn T L j)) = _
+  simp_rw [he]
+  exact Measure.pi_withDensity hd
+
+/-- The restricted joint density is strictly positive and its log is globally Lipschitz in the
+tripod, uniformly in the observed gene tree.
+Hypotheses: any leaf subset `L`, two bounded tripods `T,U`, and any observation on the retained edges.
+Sources: explicit model for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumption 2.3(a). -/
+theorem restrictionDensity_regular (T U : Tripod) (L : Finset (Fin 3)) (y : edgeSet L → ℝ) :
+    0 < (∏ j, edgeDensity (lengthOn T L j) (y j)) ∧
+      |Real.log (∏ j, edgeDensity (lengthOn T L j) (y j)) -
+        Real.log (∏ j, edgeDensity (lengthOn U L j) (y j))| ≤ 9 * dist T U := by
+  have hp (S : Tripod) (j : edgeSet L) :=
+    (edgeDensity_regular (length_mem S L j) (length_mem S L j) (y j)).1
+  refine ⟨Finset.prod_pos (fun j _ => hp T j), ?_⟩
+  rw [Real.log_prod (fun j _ => (hp T j).ne'), Real.log_prod (fun j _ => (hp U j).ne'),
+    ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ _j : edgeSet L, 3 * dist T U := by
+      apply Finset.sum_le_sum
+      intro j _
+      have he := (edgeDensity_regular (length_mem T L j) (length_mem U L j) (y j)).2
+      linarith [lengthOn_sub_le T U L j, dist_nonneg (x := T) (y := U)]
+    _ = ((edgeSet L).card : ℝ) * (3 * dist T U) := by simp
+    _ ≤ 3 * (3 * dist T U) := by
+      gcongr
+      exact_mod_cast ((edgeSet L).card_le_univ.trans_eq (Fintype.card_fin 3))
+    _ = _ := by ring
+
+/-- The actual measure-theoretic KL on any restricted tree is at least its squared Euclidean
+(BHV) displacement divided by 128. Thus distinct restrictions have strictly positive divergence.
+Hypotheses: any two bounded tripods and any subset of the three taxa; a pair has one retained edge,
+the full tree three, and smaller subsets none.
+Sources: explicit model for Dinh and Ho (2021), doi:10.3934/math.2021513, Assumptions 2.2–2.3(b). -/
+theorem restrictionLaw_kl (T U : Tripod) (L : Finset (Fin 3)) :
+    ENNReal.ofReal ((∑ j : edgeSet L, (lengthOn T L j - lengthOn U L j)^2) / 128) ≤
+      InformationTheory.klDiv (restrictionLaw T L) (restrictionLaw U L) := by
+  let D := InformationTheory.klDiv (restrictionLaw T L) (restrictionLaw U L)
+  change _ ≤ D
+  by_cases hd : D = ⊤
+  · simp [hd]
+  have hm (S : Tripod) (j : edgeSet L) :
+      (restrictionLaw S L).map (Function.eval j) = edgeLaw (lengthOn S L j) := by
+    let _ (i : edgeSet L) : IsProbabilityMeasure (edgeLaw (lengthOn S L i)) :=
+      law_prob (length_mem S L i)
+    exact (measurePreserving_eval (fun i => edgeLaw (lengthOn S L i)) j).map_eq
+  have bound (j : edgeSet L) : (lengthOn T L j - lengthOn U L j)^2 ≤ 32 * D.toReal := by
+    have h := InformationTheory.klDiv_map_le (restrictionLaw T L) (restrictionLaw U L)
+      (measurable_pi_apply j)
+    rw [hm, hm] at h
+    have h' := (edgeLaw_kl (length_mem T L j) (length_mem U L j)).trans h
+    change _ ≤ D at h'
+    rw [← ENNReal.ofReal_toReal hd, ENNReal.ofReal_le_ofReal_iff ENNReal.toReal_nonneg] at h'
+    linarith
+  have hs := Finset.sum_le_sum (s := (Finset.univ : Finset (edgeSet L))) (fun i _ => bound i)
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul] at hs
+  have hc : ((edgeSet L).card : ℝ) ≤ 3 := by
+    exact_mod_cast ((edgeSet L).card_le_univ.trans_eq (Fintype.card_fin 3))
+  rw [← ENNReal.ofReal_toReal hd]
+  apply ENNReal.ofReal_le_ofReal
+  nlinarith [mul_nonneg (sub_nonneg.mpr hc) (show 0 ≤ D.toReal from ENNReal.toReal_nonneg),
+    show 0 ≤ D.toReal from ENNReal.toReal_nonneg]
+
 end Phylogenetics.Supertree
