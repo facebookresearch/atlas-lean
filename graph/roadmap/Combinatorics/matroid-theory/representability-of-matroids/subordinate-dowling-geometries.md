@@ -2,12 +2,16 @@
 
 Let $P=\langle S\mid R\rangle$ be a symmetric triangular presentation. Both $S$ and $R$ are finite. The identity has a generator symbol $e$; for each $s\ne e$ in $S$ there is an inverse symbol $s^{-1}\in S$, with $ss^{-1}e\in R$. Every relator has length three, $eee\in R$, and $R$ is closed under cyclic shifts and under $abc\mapsto c^{-1}b^{-1}a^{-1}$. Relators need not be reduced.
 
-The incidence data for the partial Dowling geometry of $P$ use three basis points $b_1,b_2,b_3$ and three labelled points $s_1,s_2,s_3$ for each $s\in S$. For a rank-three matroid $M$ on these labels, the prescription for its lines (rank-two flats) with at least three points is as follows:
+In Definition 3.10, Kühne and Yashfe let $T$ be the set of all length-three words on $S$, with repetitions allowed. For each $X\subseteq T$ they symmetrize $R\cup X$ and denote the associated partial Dowling geometry by $M_X$. Their notation for the subordinate family is
 
-- For each cyclic shift $(i,j,k)$ of $(1,2,3)$, one line consists of $b_i,b_j$ and all the points $s_i$ for $s\in S$.
-- For each relator $wvu\in R$ and each such $(i,j,k)$, the three points $u_i,v_j,w_k$ form a line. Together with the three side lines, these are the prescribed lines with at least three points.
+$$
+\mathcal M_{S,R}=\{M_X\mid X\subseteq T\}.
+$$
 
-For a *subordinate* partial Dowling geometry the same prescription uses the symmetrization of $R\cup X$, where $X$ is a subset of the length-three words on $S$ and letters may repeat. Thus membership of a given matroid $M$ in the subordinate family $\mathcal M_{S,R}$ asks whether its labelled basis and lines are those prescribed by some such choice. The choice $X=\varnothing$ uses the original relators. This describes incidences of matroids, not a claim that every list of additional relators defines a matroid.
+For a subordinate partial Dowling geometry $M_X$, Definition 3.7 describes the following incidences. Its ground set consists of the three basis points $b_1,b_2,b_3$ and three labelled points $s_1,s_2,s_3$ for each $s\in S$.
+
+- For each cyclic shift $(i,j,k)$ of $(1,2,3)$, the line through $b_i,b_j$ consists of these two points and all the points $s_i$ for $s\in S$.
+- For each relator $wvu$ in the symmetrized $R\cup X$ and each such $(i,j,k)$, the three points $u_i,v_j,w_k$ form a rank-two flat.
 
 ## Depends on
 

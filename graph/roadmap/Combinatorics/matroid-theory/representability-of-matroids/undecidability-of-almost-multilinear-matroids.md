@@ -8,8 +8,6 @@ $$
 
 The maximum is over **all** subsets for the same choice of subspaces and scale. In this formulation no field is supplied; the approximating linear polymatroids may be over arbitrary fields. The paper's introductory Problem 1.3 instead includes a field $K$ with the input and asks for approximations over that field throughout; Theorem 1.4 states the undecidability of that problem.
 
-The reduction uses a fixed finitely presented torsion-free sofic group with undecidable word problem. Given a word, name it by a generator and put the presentation in symmetric triangular form. The resulting extended subordinate family is finite and computable. A nonidentity word gives an almost multilinear member over $\mathbb C$; if any member is almost multilinear even allowing arbitrary fields, the word is nonidentity. Testing each matroid would therefore decide the word problem in that group.
-
 ## Depends on
 
 - [Matroids](matroids-given-by-rank-functions.md)
@@ -24,4 +22,4 @@ The reduction uses a fixed finitely presented torsion-free sofic group with unde
 
 ## Sources
 
-- Lukas Kühne and Geva Yashfe, “On entropic and almost multilinear representability of matroids,” *Duke Mathematical Journal* 175 (2026), no. 8, 1363–1451, [doi:10.1215/00127094-2025-0047](https://doi.org/10.1215/00127094-2025-0047). In arXiv:2206.03465v3: Problem 1.3 and Theorem 1.4; Definition 2.4; Theorem 2.11; §3 following Definition 3.1; Theorems 9.16 and 9.17 and [Corollary 9.18](https://arxiv.org/html/2206.03465v3#S9.Thmtheorem18).
+- Lukas Kühne and Geva Yashfe, “On entropic and almost multilinear representability of matroids,” *Duke Mathematical Journal* 175 (2026), no. 8, 1363–1451, [doi:10.1215/00127094-2025-0047](https://doi.org/10.1215/00127094-2025-0047). In arXiv:2206.03465v3: Problem 1.3 and Theorem 1.4; Definition 2.4; Theorem 2.11; Theorems 9.16 and 9.17 and [Corollary 9.18](https://arxiv.org/html/2206.03465v3#S9.Thmtheorem18).
