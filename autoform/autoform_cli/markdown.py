@@ -1504,8 +1504,8 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
     loose = [(match, match.group(match.lastindex)) for match in _DESTINATION.finditer(page)]
     asked = {target for _, _, target in read} | {destination for _, destination in loose}
     changed = {target: new for target in sorted(asked) if target and (new := retarget(target)) not in (None, target)}
-    # And each loose destination as a definition's reads, without the '<' before it and the '>' after it.
-    readings = _readings(text) | {destination.lstrip("<").rstrip(">") for _, destination in loose}
+    # And each loose destination as the site could read less of it.
+    readings = _readings(text) | {cut for _, destination in loose for cut in _cut_readings(destination)}
     if not changed and all(retarget(reading) in (None, reading) for reading in sorted(readings - asked)):
         return Retargeted(text, (), (), ())
     try:
@@ -1654,6 +1654,17 @@ def _readings(text: str) -> set[str]:
     readings |= {reading.lstrip("<").rstrip(">") for reading in readings}
     readings.discard("")
     return readings
+
+
+def _cut_readings(destination: str) -> set[str]:
+    """What the site could read of *destination*, which the loose reading takes up to a blank: without the characters
+    Python-Markdown's preprocessor deletes, the '<' and backticks before it and the '>' and backticks after it, as the
+    site strips a definition's angle brackets and reads a code span's text, and up to each '<', '}' or backtick in it,
+    where a tag, a comment, an attribute's closing brace or a code span written against it can end it."""
+
+    text = destination.replace("\x02", "").replace("\x03", "").lstrip("<`")
+    ends = [index for index, character in enumerate(text) if character in "<}`"] + [len(text)]
+    return {cut for end in ends if (cut := text[:end].rstrip(">`"))}
 
 
 def _balanced(text: str, at: int) -> str:
@@ -1821,8 +1832,9 @@ def _left(
             if probes and at < probes[-1][0] + len(probes[-1][1]):
                 continue
             tag, number = f"{name}{index}", _spot(starts, at)[0]
-            row = (text[starts[number - 1] : starts[number]].splitlines() or [""])[0]
-            if (probed := _probed(row, at - starts[number - 1], left[at], tag, first=first)) is not None:
+            # The lines the place is written on.
+            rows = text[starts[number - 1] : starts[_spot(starts, at + max(len(left[at]) - 1, 0))[0]]]
+            if (probed := _probed(rows, at - starts[number - 1], left[at], tag, first=first)) is not None:
                 probes.append((at, left[at], probed[0]))
                 words[tag] = (at, probed[1])
         # What the readers find on the page so read, each word put back, and where each reading named a place.
@@ -1895,20 +1907,20 @@ def _left(
 
 
 def _probed(line: str, at: int, place: str, tag: str, *, first: bool) -> tuple[str, str] | None:
-    """*place*, which starts at *at* in *line*, with *tag* in place of its last word, or *first* word, outside square
-    brackets and comments, so a label and a comment stay, and that word; or, where no such word will do, with *tag*
-    at its end, before any comments it ends with and inside the angle brackets it is written in, and an empty word.
-    A word is a run of letters and digits. A word or the end will do only where the readers still take *line* as they
-    did, as :func:`_shape` reads it; where neither will, as on a line ``<math>``, None, and the place is not asked
-    about."""
+    """*place*, which starts at *at* in *line*, the lines it is written on, with *tag* in place of its last word, or
+    *first* word, outside square brackets and comments, so a label and a comment stay, and that word; or, where no
+    such word will do, with *tag* at its end, before any comments it ends with and inside the angle brackets it is
+    written in, and an empty word. A word is a run of letters and digits. A word or the end will do only where the
+    readers still take each of those lines as they did, as :func:`_shape` reads it; where neither will, as on a line
+    ``<math>``, None, and the place is not asked about."""
 
     def hidden(found: re.Match[str]) -> str:
         return "_" * len(found[0])
 
     def keeps(probed: str) -> bool:
-        return _shape(line[:at] + probed + line[at + len(place) :]) == shape
+        return [_shape(row) for row in (line[:at] + probed + line[at + len(place) :]).splitlines()] == shape
 
-    shape = _shape(line)
+    shape = [_shape(row) for row in line.splitlines()]
     words = list(_WORD.finditer(_BRACKETED.sub(hidden, _PLACE_COMMENT.sub(hidden, place))))
     for word in words if first else reversed(words):
         if keeps(probed := place[: word.start()] + tag + place[word.end() :]):
@@ -1923,15 +1935,16 @@ def _probed(line: str, at: int, place: str, tag: str, *, first: bool) -> tuple[s
 
 def _shape(line: str) -> tuple[object, ...]:
     """What the graph's readers take *line*, a line without its line break, for where they split a page into blocks
-    and mask its code, with its comments blanked as they blank them: how many quote markers open it, and whether it
-    starts raw HTML, a heading, a thematic break, a setext underline, a table's separator row, a list item, display
-    math, or a fence, with which marker, and one that can close a fence."""
+    and mask its code, with its comments cut out as they cut them: how many quote markers open it, whether anything
+    follows them, and whether it starts raw HTML, a heading, a thematic break, a setext underline, a table's separator
+    row, a list item, display math, or a fence, with which marker, and one that can close a fence."""
 
-    line = _PLACE_COMMENT.sub(lambda found: " " * len(found[0]), line)
+    line = strip_line_comments(line, False)[0]
     content, markers = _unquoted(line)
     fence = FENCE.match(content)
     return (
         markers,
+        not content.strip(),
         _raw_html(line),
         content.startswith("#"),
         bool(HEADING.match(content)),

@@ -1716,6 +1716,34 @@ def test_retarget_links_retargets_a_definition_the_site_strips_angle_brackets_fr
     assert (moved.text, moved.stale, moved.uncounted) == (source.replace(old, "new.md"), (), ())
 
 
+@pytest.mark.parametrize(
+    ("source", "old", "stale"),
+    [
+        # Up to the closing tag of a block written in Markdown, without a code span's backticks, up to an attribute's
+        # closing brace, and without a character the site's preprocessor deletes: the site reads less than the loose
+        # reading takes, and the link no reader counts is named.
+        (
+            '<details markdown="1">\n<summary>Proof</summary>\nSee [A][r].\n\n[r]: a.md</details>\n',
+            "a.md",
+            ((5, "a.md"),),
+        ),
+        ("See [A](`a.md`).\n", "a.md", ((1, "a.md"),)),
+        ("See [A](b.md){: href=a.md}.\n", "a.md", ((1, "a.md"),)),
+        ("See [A](a\x02.md).\n", "a.md", ((1, "a.md"),)),
+        # Up to a comment written against a definition's destination, which the site strips a '>' from: the
+        # definition is rewritten.
+        ("See [B][b].\n\n> [b]: b).md><!--c-->\n", "b).md", ()),
+        ("See [B][b].\n\n- [b]: b).md><!--c-->\n", "b).md", ()),
+    ],
+)
+def test_retarget_links_reads_a_destination_the_site_ends_before_the_loose_reading_does(
+    source: str, old: str, stale: tuple[tuple[int, str], ...]
+) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == old else None)
+
+    assert (moved.text, moved.stale, moved.uncounted) == (source if stale else source.replace(old, "new.md"), stale, ())
+
+
 @pytest.mark.parametrize("source", ["[^1]: chapter's lemma is used here.\n", "[^1]: chapter(2) has it.\n"])
 def test_retarget_links_reads_a_definition_s_destination_up_to_its_first_blank(source: str) -> None:
     # As the loose reading reads one: a footnote's prose is no destination named up to a quote or a '(' in it.
@@ -2143,7 +2171,7 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             (),
         ),
         # One they read over two places, from a '<' to the next link's '>', holds both their names when the page is
-        # read again: it is named on the line it starts on, and neither place is left uncounted.
+        # read again: it is named on the line it starts on, and the place there is counted.
         (
             "<div>\nSee [B](\n<x.md) and\nmore [A](<y>).\n</div>\n",
             {"x.md) and\nmore [A](<y": "../a/x.md) and\nmore [A](<y", "<x.md": "../a/<x.md", "y": "../a/y"},
@@ -2151,9 +2179,9 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             ((3, "x.md) and\nmore [A](<y"), (4, "y")),
             (),
         ),
-        # A place is asked only with a name that keeps its line what the readers took it for, read as they read it,
-        # without its line break, whichever it is, and with its comments blanked. No name keeps a fence that closes
-        # code or a thematic break, so neither is asked. Each link is named on the definition it reads.
+        # A place is asked only with a name that keeps each line it is on what the readers took it for, read as they
+        # read it, without its line break, whichever it is, and with its comments cut out. No name keeps a fence that
+        # closes code or a thematic break, so neither is asked. Each link is named on the definition it reads.
         (
             "<div>\nSee [A][o].\n</div>\n\n[o]:\nx.md\n\n[o]:\n<div\x1d\n",
             {"x.md": "../a/x.md", "<div": "../a/<div"},
@@ -2188,6 +2216,36 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             "<div>\nSee [A][o].\n</div>\n\n[o]: x.md\n\n<div>\n[o]:\n---\n</div>\n",
             ((5, "x.md"),),
             ((9, "---"),),
+        ),
+        # The same where a comment splits the break or the tag's name, which the readers cut out; on a quote's line of
+        # markers alone, which is blank to them; and where a place runs onto a list marker on the next line.
+        (
+            "<div>\nSee [A][o].\n</div>\n\n[o]: x.md\n\n<div>\n[o]:\n-<!--c-->--\n</div>\n",
+            {"x.md": "../a/x.md", "-<!--c-->--": "../a/-<!--c-->--"},
+            "<div>\nSee [A][o].\n</div>\n\n[o]: x.md\n\n<div>\n[o]:\n-<!--c-->--\n</div>\n",
+            ((5, "x.md"),),
+            ((9, "-<!--c-->--"),),
+        ),
+        (
+            "<div>\nSee [A][o].\n</div>\n\n[o]:\nx.md\n\n[o]:\n<d<!--c-->iv\n",
+            {"x.md": "../a/x.md", "<d<!--c-->iv": "../a/<d<!--c-->iv"},
+            "<div>\nSee [A][o].\n</div>\n\n[o]:\nx.md\n\n[o]:\n<d<!--c-->iv\n",
+            ((6, "x.md"),),
+            ((9, "<d<!--c-->iv"),),
+        ),
+        (
+            "<div>\n> [o]:\n>\n</div>\n\n[o]: x.md\n",
+            {"x.md": "../a/x.md", ">": "../a/>"},
+            "<div>\n> [o]:\n>\n</div>\n\n[o]: x.md\n",
+            ((6, "x.md"),),
+            ((3, ">"),),
+        ),
+        (
+            "See [A](-\n2. )\n\n    See [C][q].\n\n[q]: y.md\n",
+            {"-\n2.": "../a/-\n2.", "y.md": "../a/y.md"},
+            "See [A](-\n2. )\n\n    See [C][q].\n\n[q]: y.md\n",
+            ((1, "-\n2."), (6, "y.md")),
+            (),
         ),
     ],
 )
