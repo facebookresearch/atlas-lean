@@ -16,7 +16,7 @@ action of $M$ on the sheaf is an action on $V$ over $X$ by Yoneda.
 
 - [The torsor of a Galois covering](torsor-of-a-galois-covering.md), for Galois coverings and their
   torsors
-- [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules.md), for $M$-torsors
+- [Sheaf Torsor](../../../../CategoryTheory/sites-and-sheaves/torsors-under-a-sheaf-of-modules/sheaf-torsor.md), for $M$-torsors
 
 ## Proof depends on
 
