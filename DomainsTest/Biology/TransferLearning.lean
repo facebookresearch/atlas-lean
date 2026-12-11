@@ -15,7 +15,9 @@ import Mathlib.Tactic.NormNum
 # Transfer learning tests
 
 Concrete two-marker examples exercise the gradient, nonzero iterates, LD blocks,
-validation selection, exact summary statistics, and a mixture of distinct source effects.
+validation selection, exact and estimated summary statistics, and a mixture of distinct
+source effects. A one-row reference panel tests nonunit scaling and separates summary,
+blocked, and full steps on a coupled training Gram matrix.
 `DomainsTest.Biology.TransferLearning.one_block` checks a coupled Gram matrix in one block.
 -/
 
@@ -205,6 +207,97 @@ example : iterate (1 / 4) ![7, 10] (!![1, 1; 1, 2]) ![1, 2] source 1 ≠
     dotProduct, Matrix.vecHead, Matrix.vecTail, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
       smul_eq_mul,
     Fin.sum_univ_two] at h0
+
+private def coupledGenotypes : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, 1]
+private def coupledPhenotype : Fin 2 → ℝ := ![7, 3]
+private def referencePanel : Matrix (Fin 1) (Fin 2) ℝ := !![1, 2]
+private def targetCross : Fin 2 → ℝ := ![8, 12]
+private def covariateCross : Fin 2 → ℝ := ![2, 3]
+private abbrev coupledFacts := transferLearningUpdate 2 2 1 2 2 1
+  (by decide) (by decide) (by decide) (by decide)
+  coupledGenotypes covariates coupledPhenotype ![1, -1] ![1] source ![2, 3] ![1, 1] 0
+  (by intro i; fin_cases i <;> norm_num [covariates])
+  (by ext j; fin_cases j <;> norm_num [source])
+  (by ext i; fin_cases i <;>
+      norm_num [coupledPhenotype, coupledGenotypes, covariates, Pi.add_apply, mulVec,
+        dotProduct, Fin.sum_univ_two, Fin.sum_univ_one])
+  id genotypes covariates validationPhenotype
+  (by intro i; fin_cases i <;> norm_num [covariates])
+  validationAccuracy candidates candidates_nonempty rates_positive
+  targetCross covariateCross referencePanel
+  firstSource secondSource (1 / 3) (by constructor <;> norm_num)
+
+example : (coupledGenotypesᵀ * coupledGenotypes) 0 1 = 1 := by
+  norm_num [coupledGenotypes, Matrix.mul_apply, Fin.sum_univ_two]
+
+example : referenceGram 2 referencePanel = !![2, 4; 4, 8] := by
+  ext j k
+  fin_cases j <;> fin_cases k <;>
+    norm_num [referenceGram, referencePanel, Matrix.mul_apply, Fin.sum_univ_one,
+      Pi.smul_apply, smul_eq_mul]
+
+example : targetCross ≠ coupledGenotypesᵀ *ᵥ coupledPhenotype := by
+  intro h
+  have h0 := congrFun h 0
+  norm_num [targetCross, coupledGenotypes, coupledPhenotype, mulVec, dotProduct,
+    Fin.sum_univ_two] at h0
+
+example : covariateCross ≠ coupledGenotypesᵀ *ᵥ (covariates *ᵥ ![1]) := by
+  intro h
+  have h0 := congrFun h 0
+  norm_num [covariateCross, coupledGenotypes, covariates, mulVec, dotProduct,
+    Fin.sum_univ_two, Fin.sum_univ_one] at h0
+
+private noncomputable def coupledFull : Fin 2 → ℝ :=
+  iterate (1 / 4) (coupledGenotypesᵀ *ᵥ coupledPhenotype)
+    (coupledGenotypesᵀ * coupledGenotypes)
+    (coupledGenotypesᵀ *ᵥ (covariates *ᵥ ![1])) source 1
+private noncomputable def coupledBlocked : Fin 2 → ℝ :=
+  iterate (1 / 4) (coupledGenotypesᵀ *ᵥ coupledPhenotype)
+    (blockGram id (coupledGenotypesᵀ * coupledGenotypes))
+    (coupledGenotypesᵀ *ᵥ (covariates *ᵥ ![1])) source 1
+private noncomputable def coupledSummary : Fin 2 → ℝ :=
+  iterate (1 / 4) targetCross (blockGram id (referenceGram 2 referencePanel))
+    covariateCross source 1
+
+private theorem coupled_full_step : coupledFull = ![7 / 4, 11 / 4] := by
+  have h := (coupledFacts.2.2.1 (1 / 4)).2 0
+  dsimp only at h
+  ext j
+  change iterate (1 / 4) _ _ _ source 1 j = _
+  rw [h j]
+  fin_cases j <;>
+    norm_num [iterate, coupledGenotypes, coupledPhenotype, covariates, source,
+      Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, transpose_apply, mulVec,
+      dotProduct, Function.comp_def, Matrix.vecHead, Matrix.vecTail,
+      Fin.sum_univ_two, Fin.sum_univ_one]
+
+private theorem coupled_blocked_step : coupledBlocked = ![9 / 4, 3] := by
+  have h := (coupledFacts.2.2.2.1 (1 / 4)).2 0
+  dsimp only at h
+  ext j
+  change iterate (1 / 4) _ _ _ source 1 j = _
+  rw [h j]
+  fin_cases j <;>
+    norm_num [iterate, coupledGenotypes, coupledPhenotype, covariates, source,
+      Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mulVec, dotProduct,
+      Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_one]
+
+private theorem coupled_summary_step : coupledSummary = ![2, 1 / 4] := by
+  have h := (coupledFacts.2.2.2.2.2.2.1 (1 / 4)).2 0
+  dsimp only at h
+  ext j
+  change iterate (1 / 4) _ _ _ source 1 j = _
+  rw [h j]
+  fin_cases j <;>
+    norm_num [iterate, referenceGram, referencePanel, targetCross, covariateCross, source,
+      Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mulVec, dotProduct,
+      Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_one]
+
+example : coupledSummary ≠ coupledBlocked ∧ coupledSummary ≠ coupledFull ∧
+    coupledBlocked ≠ coupledFull := by
+  rw [coupled_summary_step, coupled_blocked_step, coupled_full_step]
+  refine ⟨?_, ?_, ?_⟩ <;> intro h <;> have h0 := congrFun h 0 <;> norm_num at h0
 
 /-- `DomainsTest.Biology.TransferLearning.one_block` preserves a coupled Gram matrix. -/
 public theorem one_block (α : ℝ) (r : ℕ) :
