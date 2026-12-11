@@ -129,7 +129,8 @@ where
   and the previous round's values at all legal one-heap reductions.
 
   Source: Silbernick and Campbell, [arXiv:1506.01042v1](https://arxiv.org/abs/1506.01042v1),
-  1 June 2015, §7, Theorem 3, pp. 5–6. -/
+  1 June 2015, §7, Theorem 3, pp. 5–6, for positive prefixes (one-step rule). The round-bounded
+  form and its extension to nonnegative and empty prefixes are proved here. -/
   table : ℕ → List ℕ → ℕ
     | 0, _ => 0
     | n + 1, q => maximumNimMex (q.toFinset ∪ (lowerPrefixes q).image (table n))
