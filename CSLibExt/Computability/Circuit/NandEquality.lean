@@ -91,9 +91,9 @@ private theorem eval_conjoin (k : ℕ) (t : Fin (k + 1) → Circuit NandBasis m 
 consecutive input blocks. The circuit tests corresponding bit pairs and joins the results using
 only binary NAND operations.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 5.2, p. 211, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The gate layout is one realization for positive widths. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two-word comparison circuit using only
+NAND gates is defined here. -/
 public def Circuit.nandWordEquality (k : ℕ) : Circuit NandBasis ((k + 1) + (k + 1)) 1 :=
   conjoin k fun i => agree.mapInputs ![i.castAdd (k + 1), i.natAdd (k + 1)]
 
@@ -101,9 +101,9 @@ public def Circuit.nandWordEquality (k : ℕ) : Circuit NandBasis ((k + 1) + (k 
 exactly when the two input blocks agree. Its gate count is $7k+5$, charging five gates for each
 bit pair and two for each conjunction that combines pairs.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 5.2, p. 211, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise gives the asymptotic target; the exact count belongs to this implementation. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness and the exact gate count for
+testing equality of two input words are proved here. -/
 public theorem Circuit.nandWordEquality_spec (k : ℕ) :
     (nandWordEquality k).size = 7 * k + 5 ∧ (nandWordEquality k).Computes nandSem
       (single fun x => decide (x ∘ Fin.castAdd (k + 1) = x ∘ Fin.natAdd (k + 1))) := by
@@ -127,9 +127,9 @@ the pattern, pass the corresponding input bit through; for each zero, negate it 
 both ports of one NAND gate to that input. Combine the resulting literals by conjunction. For
 the one-bit pattern $1$, copy the input through two inversions so a gate supplies the output.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 5.3, p. 211, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The pattern chooses the circuit; its bits are not supplied as constant gates. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The constant-free NAND circuit with a fixed
+comparison pattern is defined here. -/
 public def Circuit.nandPatternEquality {k : ℕ} (pattern : Fin (k + 1) → Bool) :
     Circuit NandBasis (k + 1) 1 :=
   if k = 0 ∧ pattern 0 = true then meet.mapInputs (fun _ => 0)
@@ -139,9 +139,9 @@ public def Circuit.nandPatternEquality {k : ℕ} (pattern : Fin (k + 1) → Bool
 accepts exactly that pattern and uses at most $3k+2$ gates. No truth-value constants are
 available as input wires or operations.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 5.3, p. 211, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The stated coefficient is a construction bound rather than a minimum. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness and the linear gate bound for
+the fixed pattern are proved here. -/
 public theorem Circuit.nandPatternEquality_spec {k : ℕ} (pattern : Fin (k + 1) → Bool) :
     (nandPatternEquality pattern).size ≤ 3 * k + 2 ∧ (nandPatternEquality pattern).Computes nandSem
       (single fun x => decide (x = pattern)) := by
@@ -209,9 +209,9 @@ private theorem program_zero_certificate (p : Program NandBasis m g) :
 circuit accepts exactly the equal pairs of $k$-bit words. Its number of gates is at least $2k$,
 regardless of how its intermediate wires are shared.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercise 5.2, p. 211, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The lower bound is an additional consequence for the pure NAND basis, not part of the exercise. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The gate lower bound for equality of two
+variable words is proved here. -/
 public theorem Circuit.size_ge_of_nandWordEquality {k : ℕ} (c : Circuit NandBasis (k + k) 1)
     (hc : c.Computes nandSem (single fun x => decide (x ∘ Fin.castAdd k = x ∘ Fin.natAdd k))) :
     2 * k ≤ c.size := by
@@ -257,9 +257,9 @@ private theorem noSource {g : ℕ} (p : Program NandBasis 0 g) (w : Wire 0 g) : 
 a first NAND gate cannot obtain its two arguments. Thus no one-output circuit exists, even
 though equality of two empty words is true.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Exercises 5.2–5.3, p. 211, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This boundary follows from the convention excluding free constant wires. -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Impossibility of a pure NAND output with no
+input wires is proved here. -/
 public theorem Circuit.no_nullary_nand_output : ¬ Nonempty (Circuit NandBasis 0 1) :=
   fun ⟨c⟩ => noSource c.program (c.outputs 0)
 
