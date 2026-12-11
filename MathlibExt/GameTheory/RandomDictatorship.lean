@@ -18,9 +18,9 @@ import Mathlib.Tactic.Linarith
 For finitely many agents reporting locations in a pseudometric space, random dictatorship places
 the facility at the report of an agent drawn uniformly at random. It is strategyproof, its expected
 social cost is at most `2 - 2 / n` times the optimal social cost, where `n` is the number of agents,
-no smaller factor bounds it once two locations are at positive distance, and on the star with three
-arms of length one it is not group strategyproof even in the weak sense that some member of every
-deviating coalition is not strictly better off.
+no smaller factor bounds it once two locations are at positive distance, and with three agents on
+the star with three arms of length one it is not group strategyproof even in the weak sense that
+some member of every deviating coalition is not strictly better off.
 
 ## Main definitions
 
@@ -186,8 +186,9 @@ cost of a location is the sum of the agents' distances to it.
 2. At every profile, its expected social cost is at most $2 - 2/n$ times the infimum of the social
    cost over the locations of $X$.
 3. At every profile, its expected social cost is at most $2$ times that infimum.
-4. If two points of $X$ are at positive distance, then for every $\beta < 2 - 2/n$ there is a
-   profile at which its expected social cost exceeds $\beta$ times that infimum.
+4. If two points of $X$ are at positive distance, then for every $\beta \ge 0$ with
+   $\beta < 2 - 2/n$ there is a profile at which its expected social cost exceeds $\beta$ times
+   that infimum.
 5. With three agents, random dictatorship is not weakly group strategyproof on $X$ whenever $X$
    contains points $c, u_1, u_2, u_3$ with $d(c, u_i) = 1$ for every $i$ and $d(u_i, u_j) = 2$ for
    $i \ne j$, as the center and the leaves of a star with three arms of length $1$ do.
