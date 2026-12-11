@@ -274,6 +274,7 @@ theorem tendsto_iInf_hellinger_noImmigration {βA βH : ℝ≥0} (hA : 0 < βA) 
     have hbd : BddBelow (Set.range (fun n => hellinger 0 βA 0 βH t n x)) := by
       refine ⟨0, ?_⟩
       rintro _ ⟨n, rfl⟩
+      change 0 ≤ hellinger 0 βA 0 βH t n x
       rw [hellinger_noImmigration]
       exact exp_nonneg _
     simpa only [hellinger_noImmigration, slope, zero_mul, exp_zero] using ciInf_le hbd 0
