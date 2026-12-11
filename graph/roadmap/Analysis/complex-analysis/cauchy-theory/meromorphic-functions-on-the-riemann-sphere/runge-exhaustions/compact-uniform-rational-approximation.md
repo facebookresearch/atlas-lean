@@ -7,7 +7,7 @@ Let $U\subseteq\mathbb C$ be open. Choose $S\subseteq\widehat{\mathbb C}\setminu
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Rational Functions](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md)
-- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md): a component here is a maximal connected subset of the indicated complement, with its subspace topology on the sphere.
 - [Chordal distance on the Riemann sphere](../../../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md)
 
 ## Proof depends on
