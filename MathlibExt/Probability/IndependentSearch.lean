@@ -36,8 +36,8 @@ theorem independent_miss_probability {Ω : Type*} [MeasurableSpace Ω]
   have h : {x : Fin k → Ω | ∀ i, x i ∉ s} = Set.univ.pi (fun _ => sᶜ) := by
     ext x
     simp [Set.mem_pi]
-  rw [h, measureReal_def, Measure.pi_pi]
-  simp [ENNReal.toReal_pow, ← probReal_compl_eq_one_sub hs, measureReal_def]
+  rw [← probReal_compl_eq_one_sub (μ := μ) hs, h, measureReal_def, Measure.pi_pi]
+  simp [measureReal_def]
 
 /-- For a probability measure `μ`, a measurable success event `s` and `k` independent draws,
 the probability that no draw lies in `s` is at most `exp (-k * μ.real s)`.
