@@ -17,8 +17,8 @@ open ConfoundedHawkes Matrix MeasureTheory ProbabilityTheory
 open scoped NNReal
 
 -- A spike at zero counts, one at the query time does not, and future spikes do not leak in.
-example : history (fun u => (u : ℝ)) {0, 2, 3} 2 = 2 := by
-  norm_num [history, Finset.filter_insert]
+example : history (fun u => (u : ℝ) + 1) {0, 2, 3} 2 = 3 := by
+  norm_num [history, Finset.filter_insert, Finset.filter_singleton]
 
 -- Two identical nonzero rates of excitation and inhibition cancel, rather than being rectified.
 example : intensity (I := Bool) (fun _ => 3)
@@ -41,7 +41,14 @@ example {O H Ω : Type*} [Fintype O] [Fintype H] [MeasurableSpace Ω]
   refine ⟨inferInstance, fun _ => stronglyMeasurable_const, fun _ => ⟨?_, ?_, ?_⟩⟩
   · exact stronglyMeasurable_const
   · exact Filter.Eventually.of_forall fun _ => ⟨fun _ => le_rfl, integrableOn_zero⟩
-  · exact martingale_zero _ _
+  · exact martingale_zero (E := ℝ) _ P
+
+-- A negative rate cannot define a conditional intensity, even when all spike records are empty.
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (T : ℝ≥0) :
+    ¬ IsConfoundedHawkes (O := Unit) (H := Empty) P T (fun _ _ => ∅) (fun _ => -1) 0 := by
+  rintro ⟨_, _, h⟩
+  have ha := ((h (.inl ())).2.1).mono (fun _ hw => hw.1 0)
+  simpa [intensity, history] using ha
 
 -- A completely shared history gives nonzero bias even with zero direct recorded coefficient.
 example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
