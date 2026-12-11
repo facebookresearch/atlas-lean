@@ -31,10 +31,8 @@ weight $c^k$, and every fractional cover of this conjunction costs at least $c^k
 when its rectangles need not split coordinatewise. The empty conjunction is true.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Definition 1.27, p. 27, Lemma 1.30 and Claim 1.31, pp. 28–29;
-Exercise 1.9, p. 31.
-The book discusses integral covers and projection of rectangles; this statement is fractional. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem fractional_rectangle_product {X Y I : Type*} [Fintype X] [Fintype Y] [Fintype I]
     (f : X → Y → Bool) (A : I → Finset X) (B : I → Finset Y) (v : I → ℝ)
     (w : X × Y → ℝ) (v0 : ∀ i, 0 ≤ v i) (w0 : ∀ t, 0 ≤ w t)
