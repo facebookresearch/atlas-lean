@@ -44,14 +44,19 @@ with time constant `1 / (α * q + β)` from its value at `a`. With zero concentr
 everywhere on the interval it decays from that value with time constant `1 / β`.
 
 Sources: A. Destexhe, Z. F. Mainen and T. J. Sejnowski, *An Efficient Method for Computing
-Synaptic Conductances Based on a Kinetic Model of Receptor Binding*, Eqs. (2)–(5),
-https://doi.org/10.1162/neco.1994.6.1.14, for the gating equation, conductance and exponential
-pulse and decay formulas; C. E. Jahr and C. F. Stevens, *Voltage dependence of NMDA-activated
-macroscopic conductances predicted by single-channel kinetics*,
-https://doi.org/10.1523/JNEUROSCI.10-09-03178.1990, for the voltage-dependent magnesium block.
-The rate signs and invariant interval, the open-equilibrium bounds and the block range are
-derived here from the formulas and positivity assumptions. Absolute continuity and the
-almost-everywhere equation specify the solution convention for locally integrable input. -/
+Synaptic Conductances Based on a Kinetic Model of Receptor Binding*, Neural Computation 6
+(1994), 14–18, https://doi.org/10.1162/neco.1994.6.1.14, p. 15: Eq. (2) for the binding scheme,
+Eq. (3) for the gating equation, Eqs. (4) and (5) for the exponential pulse and decay formulas,
+and the sentence after Eq. (5) for the conductance; C. E. Jahr and C. F. Stevens, *Voltage
+dependence of NMDA-activated macroscopic conductances predicted by single-channel kinetics*,
+Journal of Neuroscience 10 (1990), 3178–3182, https://doi.org/10.1523/JNEUROSCI.10-09-03178.1990,
+Eq. (5), p. 3179, for the magnesium block, with `V` in mV and `Mg` in mM. The sources do not
+prove the signs of the rate at 0 and 1, the invariance of `[0, 1]`, the bounds
+`0 < α q / (α q + β) < 1` or the range `(0, 1]` of the block, nor, for locally integrable
+input, the existence of the trajectory or that every trajectory follows Eqs. (4) and (5) on an
+interval of constant input: Destexhe et al. solve the equation for rectangular pulses only.
+Absolute continuity and the almost-everywhere equation specify the solution convention for
+locally integrable input. -/
 public def_wanted synapticGating (α β gMax Mg s₀ : ℝ) (C : ℝ → ℝ)
     (hα : 0 < α) (hβ : 0 < β) (_hgMax : 0 ≤ gMax) (hMg : 0 ≤ Mg)
     (hs₀ : s₀ ∈ Icc (0 : ℝ) 1) (hC : ∀ t : ℝ, 0 ≤ t → 0 ≤ C t)
