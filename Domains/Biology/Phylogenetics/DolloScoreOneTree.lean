@@ -119,7 +119,9 @@ private theorem paint_gains (f : α → Bool) (t : PlaneTree α) (p : Bool) :
     rw [hl, hr]
     change (if p != q && q == true then 1 else 0) + ((!q) && a).toNat +
       ((!q) && b).toNat = ((!p) && (a || b)).toNat
-    dsimp only [q]; cases p <;> cases a <;> cases b <;> decide
+    dsimp only [q]
+    rcases Bool.dichotomy a with ha | ha <;> rcases Bool.dichotomy b with hb | hb <;>
+      cases p <;> simp [ha, hb, joinState]
 
 private theorem needs_gain (f : α → Bool) (t : PlaneTree α) (p : Bool) (x : Extension t) :
     (hasOne f t).toNat ≤ p.toNat + transitions f true t p x := by
@@ -130,8 +132,9 @@ private theorem needs_gain (f : α → Bool) (t : PlaneTree α) (p : Bool) (x : 
     specialize hl q x; specialize hr q y
     change (hasOne f l || hasOne f r).toNat ≤ p.toNat +
       ((if p != q && q == true then 1 else 0) + _ + _)
-    cases p <;> cases q <;> cases ha : hasOne f l <;> cases hb : hasOne f r <;>
-      simp [ha, hb] at * <;> omega
+    cases p <;> cases q <;> rcases Bool.dichotomy (hasOne f l) with ha | ha <;>
+        rcases Bool.dichotomy (hasOne f r) with hb | hb <;>
+      simp_all <;> omega
 
 /-- For two extensions of the same binary character on the same rooted binary tree, `Included`
 means every internal vertex marked one by the first is marked one by the second. Leaves agree
@@ -156,8 +159,9 @@ private theorem paint_included (f : α → Bool) (t : PlaneTree α) (b p : Bool)
     have needR := needs_gain f r q y
     have hc : c.toNat ≤ q.toNat := by
       dsimp only [c, joinState]
-      cases b <;> cases p <;> cases q <;> cases ha : hasOne f l <;> cases hb : hasOne f r <;>
-        simp [ha, hb] at * <;> omega
+      cases b <;> cases p <;> cases q <;> rcases Bool.dichotomy (hasOne f l) with ha | ha <;>
+        rcases Bool.dichotomy (hasOne f r) with hb | hb <;>
+        simp_all <;> omega
     refine ⟨hc, hl c q x hc ?_, hr c q y hc ?_⟩ <;>
       cases p <;> cases q <;> simp at * <;> omega
 
@@ -283,7 +287,8 @@ private theorem root_paint_true (f : α → Bool) (t : PlaneTree α) :
   | leaf => rfl
   | node l r =>
     change joinState true (hasOne f l) (hasOne f r) = (hasOne f l || hasOne f r)
-    cases hasOne f l <;> cases hasOne f r <;> decide
+    rcases Bool.dichotomy (hasOne f l) with hl | hl <;>
+      rcases Bool.dichotomy (hasOne f r) with hr | hr <;> simp [hl, hr, joinState]
 
 private theorem degree_balance (f : α → Bool) (t : PlaneTree α) (p : Bool) :
     degreeTwo f t p (paint f t p) + (p && !hasOne f t).toNat =
@@ -300,8 +305,9 @@ private theorem degree_balance (f : α → Bool) (t : PlaneTree α) (p : Bool) :
       (p && !(a || b)).toNat = (if p != q && q == false then 1 else 0) + _ + _ +
       (if p = false ∧ 2 ≤ positiveLeaves f l + positiveLeaves f r then 1 else 0)
     dsimp only [q, a, b] at *
-    cases p <;> cases al : hasOne f l <;> cases ar : hasOne f r <;>
-      simp [al, ar, joinState, root_paint_true] at * <;> split_ifs at * <;> omega
+    cases p <;> rcases Bool.dichotomy (hasOne f l) with al | al <;>
+      rcases Bool.dichotomy (hasOne f r) with ar | ar <;>
+      simp_all [joinState, root_paint_true] <;> split_ifs at * <;> omega
 
 private theorem small_cost (f : α → Bool) (t : PlaneTree α) (h : positiveLeaves f t ≤ 1) :
     transitions f false t false (paint f t false) = 0 := by
@@ -312,7 +318,8 @@ private theorem small_cost (f : α → Bool) (t : PlaneTree α) (h : positiveLea
     specialize hl (by omega); specialize hr (by omega)
     have zl := hasOne_pos f l; have zr := hasOne_pos f r
     have hj : joinState false (hasOne f l) (hasOne f r) = false := by
-      cases al : hasOne f l <;> cases ar : hasOne f r <;> simp_all [joinState]; omega
+      rcases Bool.dichotomy (hasOne f l) with al | al <;>
+      rcases Bool.dichotomy (hasOne f r) with ar | ar <;> simp_all [joinState]; omega
     change (if false != joinState false (hasOne f l) (hasOne f r) && _ then 1 else 0) + _ + _ = 0
     rw [hj]; simpa using Nat.add_eq_zero_iff.mpr ⟨hl, hr⟩
 
@@ -343,7 +350,7 @@ theorem persistent_iff_degreeTwo_le_two (f : α → Bool) (t : PlaneTree α) :
   have iffScore : (∃ x : Extension t, transitions f true t false x ≤ 1 ∧
       transitions f false t false x ≤ 1) ↔ score f t ≤ 1 :=
     ⟨fun ⟨x, hx, hl⟩ => (score_le f t x hx).trans hl, fun h =>
-      ⟨_, (oneTree_least f t).1, (score_eq_oneTree_losses f t).symm ▸ h⟩⟩
+      ⟨_, (oneTree_least f t).1, (score_eq_oneTree_losses f t) ▸ h⟩⟩
   rw [iffScore]; simp at hd; split_ifs at hd <;> omega
 
 private theorem loss_leaf_bound (f : α → Bool) (t : PlaneTree α) (p : Bool) :
@@ -360,8 +367,9 @@ private theorem loss_leaf_bound (f : α → Bool) (t : PlaneTree α) (p : Bool) 
       transitions f false r q (paint f r q) + (positiveLeaves f l + positiveLeaves f r) ≤
       (l.leaves + r.leaves).card
     rw [Multiset.card_add]; dsimp only [q] at *
-    cases p <;> cases al : hasOne f l <;> cases ar : hasOne f r <;>
-      simp [al, ar, joinState] at * <;> omega
+    cases p <;> rcases Bool.dichotomy (hasOne f l) with al | al <;>
+      rcases Bool.dichotomy (hasOne f r) with ar | ar <;>
+      simp_all [joinState] <;> omega
 
 /-- For any binary character on a rooted binary tree with at least two leaves, the Dollo score
 lies between zero and the number of leaves minus two (equivalently, the score plus two is at most
@@ -399,7 +407,9 @@ private theorem zeroRoots_eq_losses (f : α → Bool) (t : PlaneTree α) (p : Bo
     change (p && !(a || b)).toNat + maximalZeroRoots f l q + maximalZeroRoots f r q =
       (if p != q && q == false then 1 else 0) + _ + _
     rw [hl, hr]; congr 2
-    dsimp only [q]; cases p <;> cases a <;> cases b <;> decide
+    dsimp only [q]
+    rcases Bool.dichotomy a with ha | ha <;> rcases Bool.dichotomy b with hb | hb <;>
+      cases p <;> simp [ha, hb, joinState]
 
 /-- For every binary character on a rooted binary tree, its minimum number of losses is the
 number of maximal zero clades strictly below the common ancestor of the positive leaves; the
