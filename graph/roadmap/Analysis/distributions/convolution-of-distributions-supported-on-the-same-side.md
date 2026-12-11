@@ -4,7 +4,7 @@ Let $S$ and $T$ be distributions on $\mathbb R$. If both supports are bounded be
 
 ## Depends on
 
-- [Convergence of test functions](spaces-of-test-functions/convergence-of-test-functions.md): distributions here are continuous linear functionals on smooth compactly supported test functions. The support of a distribution is the complement of the largest open set on which it vanishes.
+- [Vector-valued integrals and distributions on Lie groups](../../RepresentationTheory/lie-and-topological-representations/vector-valued-integrals-and-distributions-on-lie-groups.md): on the additive group $\mathbb R$, a distribution is a continuous linear functional on $C_c^\infty(\mathbb R)$. Its support is the complement of the largest open set on which it vanishes. The compact-support convolution on the linked page uses group multiplication, here addition.
 
 ## Proof depends on
 
