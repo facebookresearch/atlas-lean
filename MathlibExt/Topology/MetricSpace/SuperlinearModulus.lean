@@ -32,9 +32,9 @@ $x\in\mathbb R$, $K\ge0$ and $r>1$. If $\|f(y)-f(x)\|\le K|y-x|^r$ for all suffi
 nearby $y\in S$ distinct from $x$, then $f$ has derivative zero at $x$ relative to $S$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.5, p. 169, suggests computing the derivative for a global quadratic bound;
-the local relative statement for a normed target and arbitrary exponent greater than one is
-derived here. -/
+Exercise 4.2.5 (posed as an exercise), p. 169, suggests computing the derivative for a global
+quadratic bound; the local relative statement for a normed target and arbitrary exponent greater
+than one is derived here. -/
 theorem hasDerivWithinAt_zero_of_superlinear_increments {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : ℝ → E} {s : Set ℝ} {x r : ℝ} {K : ℝ≥0} (hr : 1 < r)
     (h : ∀ᶠ y in 𝓝[s \ {x}] x, ‖f y - f x‖ ≤ K * |y - x| ^ r) :
@@ -62,8 +62,8 @@ $d(f(x),f(y))\le K|x-y|^r$ on $S$ for some $K\ge0$ and $r>1$. The image of $S$ c
 most one point. No differentiability of $f$ is assumed.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.5, p. 169, treats a real-valued function on the line with a quadratic bound;
-the interval, metric target and general exponent are derived here. -/
+Exercise 4.2.5 (posed as an exercise), p. 169, treats a real-valued function on the line with a
+quadratic bound; the interval, metric target and general exponent are derived here. -/
 theorem HolderOnWith.subsingleton_image_of_one_lt {Y : Type*} [MetricSpace Y] {s : Set ℝ}
     (hs : s.OrdConnected) {f : ℝ → Y} {K r : ℝ≥0} (hf : HolderOnWith K r f s) (hr : 1 < r) :
     (f '' s).Subsingleton := by
@@ -87,8 +87,8 @@ namespace Real
 If $|f(x)-f(y)|\le|x-y|^2$ for all real $x,y$, then there exists a real number $c$ such that
 $f(x)=c$ for every $x\in\mathbb R$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.5, p. 169. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.5, p. 169. -/
 theorem exists_eq_const_of_quadratic_increment_bound {f : ℝ → ℝ}
     (h : ∀ x y, |f x - f y| ≤ |x - y| ^ 2) : ∃ c : ℝ, ∀ x, f x = c := by
   have hd (x : ℝ) : HasDerivAt f 0 x := by
