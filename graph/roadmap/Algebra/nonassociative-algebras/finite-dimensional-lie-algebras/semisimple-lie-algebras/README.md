@@ -16,5 +16,4 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [The Casimir element of a nondegenerate invariant form](casimir-element.md)
 - [The Casimir operator of a faithful representation](casimir-operator.md)
 - [A semisimple Lie algebra acts by zero on a line](one-dimensional-representations-are-trivial.md)
-- [Semisimple and nilpotent elements of a Lie algebra](semisimple-and-nilpotent-elements.md)
 - [Jordan decomposition in a semisimple Lie algebra](jordan-decomposition-in-a-semisimple-lie-algebra.md)

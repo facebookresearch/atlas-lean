@@ -22,8 +22,7 @@ Attach the ideal property of the orthogonal complement for an invariant form (Mi
 
 ## Sources
 
-- J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §4, Theorem 4.22 and its proof, p. 46, under the convention of that section that all Lie algebras are finite-dimensional over a field of characteristic $0$ (p. 40).
-- P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>: Proposition 17.9, p. 89, recalled in §18.2, p. 91, for semisimple Lie algebras over a field of characteristic $0$.
+Source: J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §4, Theorem 4.22 and its proof, p. 46, under the convention of that section that all Lie algebras are finite-dimensional over a field of characteristic $0$ (p. 40).
 
 ## Remarks
 

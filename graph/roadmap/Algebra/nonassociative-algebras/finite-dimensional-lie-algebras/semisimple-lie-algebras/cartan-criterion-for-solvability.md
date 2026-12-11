@@ -13,6 +13,7 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 ## Proof depends on
 
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for the reduction to an algebraically closed field
+- [The image of a solvable Lie algebra under a surjective homomorphism is solvable](../solvable-and-nilpotent-lie-algebras/solvable-image.md)
 - [Center of a Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra-center.md), the kernel of the adjoint representation
 - [Quotient of a Lie algebra by an ideal](../solvable-and-nilpotent-lie-algebras/quotient-lie-algebra.md), for the faithful action of the quotient by the center
 - [An extension of a solvable Lie algebra by a solvable ideal is solvable](../solvable-and-nilpotent-lie-algebras/solvable-extension.md), to lift solvability from the quotient by the center
@@ -21,11 +22,11 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 
 ## Expansion
 
-Attach preservation and descent of solvability under scalar extension (Milne, Proposition 3.3; Etingof, p. 86), Lemma 17.1 (the trace criterion on the derived algebra against the whole algebra) and the matrix Jordan decomposition used in its proof (Etingof, pp. 85–87).
+Attach the linear trace criterion on the algebra paired with its derived algebra, used for the adjoint image in Burde, Proposition 2.2.9 and Corollary 2.2.10, pp. 43–44.
 
 ## Sources
 
-- P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>: §16.3, Theorem 16.18, p. 85, for finite-dimensional Lie algebras (§16.1, p. 81); proof in §17.1, pp. 86–87.
+Source: D. Burde, [*Lie algebras and representation theory*](https://homepage.univie.ac.at/Dietrich.Burde/papers/burde_70_lie_algebra_course.pdf), 2021 lecture notes, §2.2, Corollary 2.2.10 and its proof, p. 44, for the equivalence over a characteristic-zero field; Proposition 2.2.9 and its proof, pp. 43–44, for the linear criterion.
 
 ## Remarks
 
