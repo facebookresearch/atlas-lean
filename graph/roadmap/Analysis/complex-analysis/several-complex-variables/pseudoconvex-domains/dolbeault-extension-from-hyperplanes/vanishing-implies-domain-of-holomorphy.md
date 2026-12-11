@@ -11,7 +11,7 @@ Let $U\subseteq\mathbb C^n$ be a domain. If $H^{0,q}_{\bar\partial}(U)=0$ for al
 
 ## Proof depends on
 
-- [Two consecutive ambient vanishings imply vanishing on a hyperplane section](vanishing-in-a-hyperplane-section.md): apply the degree range on a hyperplane meeting the boundary point transversely; the slice components are domains of holomorphy by induction in dimension.
+- [Two consecutive ambient vanishings imply vanishing on a hyperplane section](vanishing-in-a-hyperplane-section.md): choose the complex hyperplane through the contact point containing the radial normal to the interior comparison ball. Then the ball has a nonempty slice approaching the contact point; apply the vanishing range on this hyperplane and induct on the slice components.
 - [Vanishing one degree higher permits extension of a closed form from a hyperplane](extension-of-closed-forms.md): a nonextendible holomorphic slice function lifts to the ambient domain using the vanishing in degree (0,1). An ambient continuation agreeing on the interior ball would restrict to the forbidden slice continuation.
 - [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): continue agreement within the component of the overlap before testing on the ball through whose boundary the hyperplane is chosen.
 

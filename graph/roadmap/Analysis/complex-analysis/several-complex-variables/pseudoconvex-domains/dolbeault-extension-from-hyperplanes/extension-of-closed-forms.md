@@ -12,7 +12,8 @@ Let $U\subseteq\mathbb C^n$ be open, $L$ a complex affine hyperplane, and $H^{p,
 ## Proof depends on
 
 - [Existence of smooth partitions of unity](../../../../../Geometry/differential-geometry/differentiable-manifolds/partition-of-unity-existence.md): in coordinates $L=\{z_n=0\}$, separate the two relatively closed sets $U\cap L$ and the points of $U$ with $(z^{\prime},0)\notin U$ by a smooth cutoff $\chi$, equal to one near the former and zero near the latter.
-- [Leibniz rule for Wirtinger derivatives](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): extend $\psi$ first by projection where defined. The form $-\bar\partial\chi\wedge\psi/z_n$ extends smoothly by zero near $L$ and near points where the projection is undefined; it is closed since $1/z_n$ is holomorphic where the numerator may be nonzero. The vanishing group gives a primitive $\eta$. The correction $\chi\psi+z_n\eta$ is closed and restricts to $\psi$.
+- [Bar Deriv Along comp clm](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-comp-clm.md): for the coordinate projection $P(z',z_n)=z'$, the coefficients of $P^*\psi$ have the same tangential barred derivatives as on the slice and zero normal derivative. Thus $\bar\partial(P^*\psi)=0$ wherever the projection lands in the slice.
+- [Leibniz rule for Wirtinger derivatives](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): applying the product rule to coefficients gives $\bar\partial(\chi P^*\psi)=\bar\partial\chi\wedge P^*\psi$. The correction form $-\bar\partial(\chi P^*\psi)/z_n$ extends smoothly by zero near $L$ and where $P^*\psi$ is undefined. It is closed since $\bar\partial^2=0$ and $1/z_n$ is holomorphic off $L$. Ambient vanishing gives a primitive $\eta$; then $\chi P^*\psi+z_n\eta$ is closed and restricts to $\psi$.
 
 ## Sources
 
