@@ -18,7 +18,7 @@ A gamma variable with shape $4N_e\mu$ and scale $1/(4N_e s)$ has mean $\mu/s$ (t
 
 Statement prerequisites:
 
-- [Mean PTV count at mutation-selection balance](../../posterior-of-the-heterozygous-selection-coeffici/balance-mean.md): the mean count $n\mu/s$
+- [Mean PTV count at mutation-selection balance](../balance-mean.md): the mean count $n\mu/s$
 - [Marginal mass of a Poisson mixture](../../../../Probability/bayesian-statistics/empirical-bayes-and-tweedie-s-formula/poisson-mixture-mass.md): the Poisson–gamma sampling model
 
 Proof prerequisites:
