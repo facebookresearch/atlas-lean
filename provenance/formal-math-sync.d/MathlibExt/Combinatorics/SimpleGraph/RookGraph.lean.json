@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/RookGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3679a219752259f01301d665c540ab0db1e864f364c92c1bf23e57d8c1c954dc", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 64f526258 (Prove Mertens' rook-graph domination polynomial formulas); Restate docstrings to match the Lean statements (Atlas wiki audit, #971) Also: Move the existing computable rook-graph adjacency instance here from WantedExt, preserving its definition and namespace.", "upstream_sha256": "912b809fada9a0ea16ddf6d6e2aa12fd31afe96ff4e46a0e0c0f7cfdb9558887"}
-  ]
-}

@@ -54,21 +54,9 @@ omit [Fintype ι] in
 theorem fpe_integral_summand (A : ℝ) (cf : Finset ι → ℝ) (S : Finset ι) :
     (∫ u in (0 : ℝ)..1, 4 * (S.card : ℝ) * (A ^ (S.card - 1) / A) * (1 - u) ^ (S.card - 1) * cf S)
       = (if S = ∅ then 0 else 4 * (A ^ (S.card - 1) / A) * cf S) := by
-  rw [show (fun u => 4 * (S.card : ℝ) * (A ^ (S.card - 1) / A) * (1 - u) ^ (S.card - 1) * cf S)
-      = (fun u => (4 * (S.card : ℝ) * (A ^ (S.card - 1) / A) * cf S) * (1 - u) ^ (S.card - 1))
-      from by funext u; ring]
-  rw [intervalIntegral.integral_const_mul, cro2_integral_one_sub_pow]
-  by_cases hS : S = ∅
-  · subst hS; simp
-  · rw [ite_eq_right hS]
-    have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
-    have hh : (S.card - 1 : ℕ) + 1 = S.card := Nat.succ_pred_eq_of_pos hpos
-    have hc1 : (↑(S.card - 1) + 1 : ℝ) = (S.card : ℝ) := by
-      have := congrArg (Nat.cast (R := ℝ)) hh
-      push_cast at this; linarith
-    rw [hc1]
-    have hcardpos : (0 : ℝ) < (S.card : ℝ) := by exact_mod_cast hpos
-    field_simp
+  have h := cro2_integral_summand (fun S : Finset ι => A ^ (S.card - 1) / A * cf S) S
+  rw [mul_assoc 4 (A ^ (S.card - 1) / A) (cf S), ← h]
+  congr 1; funext u; ring
 
 /-- Integrating the damped total-influence weights over the noise parameter, with the `p`-biased
   scaling `A = 4p(1-p)`. -/
@@ -76,15 +64,8 @@ theorem fpe_integral_lhs (A : ℝ) (cf : Finset ι → ℝ) :
     (∫ u in (0 : ℝ)..1,
         ∑ S : Finset ι, 4 * (S.card : ℝ) * (A ^ (S.card - 1) / A) * (1 - u) ^ (S.card - 1) * cf S)
       = 4 * ∑ S ∈ (univ.erase (∅ : Finset ι)), (A ^ (S.card - 1) / A) * cf S := by
-  rw [intervalIntegral.integral_finsetSum
-      (fun S _ => fpe_summand_intervalIntegrable A cf S)]
-  simp_rw [fpe_integral_summand A cf]
-  rw [← Finset.add_sum_erase univ
-      (fun S => if S = ∅ then (0 : ℝ) else 4 * (A ^ (S.card - 1) / A) * cf S) (Finset.mem_univ ∅)]
-  rw [ite_eq_left rfl, zero_add, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro S hS
-  rw [ite_eq_right (Finset.ne_of_mem_erase hS)]; ring
+  rw [← cro2_integral_lhs (fun S : Finset ι => A ^ (S.card - 1) / A * cf S)]
+  congr 1; funext u; apply Finset.sum_congr rfl; intro S _; ring
 
 /-- The capped per-coordinate estimate under `μ_p` in the variable `u`, with `ρ² = A (1 - u)` and `A
   = 4p(1-p)`. -/

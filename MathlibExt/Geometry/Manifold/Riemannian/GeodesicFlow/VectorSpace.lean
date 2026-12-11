@@ -223,6 +223,58 @@ theorem isGeodesicVelocityCurve_vectorSpace_iff
       rw [hFunEq, ← hValEq]
       exact hInnerF
 
+/-- Let `F` be a finite-dimensional real inner product space with the Riemannian metric induced
+by its inner product, and identify each tangent space with `F`.
+Let `ι : X → TF` be an injective map into the tangent bundle of `F` and
+`φ : ℝ → X → X` a family of maps. Then `φ` satisfies `φ 0 = id`, the group law
+`φ (t + s) = φ t ∘ φ s`, and every orbit `t ↦ ι (φ t v)` is a geodesic velocity curve, if and
+only if `ι (φ t p) = (x + t v, v)` for every real `t` and every `p ∈ X` with `ι p = (x, v)`. -/
+private theorem flowLaws_iff_straightLine {X : Type*} (ι : X → TangentBundle 𝓘(ℝ, F) F)
+    (hι : Function.Injective ι) (φ : ℝ → X → X) :
+    ((∀ v, φ 0 v = v) ∧ (∀ t s v, φ (t + s) v = φ t (φ s v)) ∧
+      ∀ v, IsGeodesicVelocityCurve 𝓘(ℝ, F) (fun t => ι (φ t v))) ↔ ∀ t p,
+      (ι (φ t p)).proj = (ι p).proj +
+        t • NormedSpace.fromTangentSpace ((ι p).proj) ((ι p).snd) ∧
+      NormedSpace.fromTangentSpace ((ι (φ t p)).proj) ((ι (φ t p)).snd) =
+        NormedSpace.fromTangentSpace ((ι p).proj) ((ι p).snd) := by
+  constructor
+  · rintro ⟨hZero, -, hGeo⟩ t p
+    have h6 := (isGeodesicVelocityCurve_vectorSpace_iff
+      (fun s => ι (φ s p))).mp (hGeo p) t
+    rw [hZero p] at h6
+    exact h6
+  · intro hAff
+    have hZero : ∀ v, φ 0 v = v := by
+      intro v
+      have hP : (ι (φ 0 v)).proj = (ι v).proj := by
+        have h := (hAff 0 v).1
+        simpa using h
+      have hF := (hAff 0 v).2
+      exact hι (Bundle.TotalSpace.ext hP (heq_of_eq hF))
+    have hAdd : ∀ t s v, φ (t + s) v = φ t (φ s v) := by
+      intro t s v
+      have hL1 := (hAff (t + s) v).1
+      have hS1 := (hAff s v).1
+      have hS2 := (hAff s v).2
+      have hT1 := (hAff t (φ s v)).1
+      have hP : (ι (φ (t + s) v)).proj = (ι (φ t (φ s v))).proj := by
+        rw [hL1, hT1, hS2, hS1, add_smul, add_assoc]
+        congr 1
+        exact add_comm _ _
+      have hF : NormedSpace.fromTangentSpace ((ι (φ (t + s) v)).proj)
+          ((ι (φ (t + s) v)).snd) =
+          NormedSpace.fromTangentSpace ((ι (φ t (φ s v))).proj)
+            ((ι (φ t (φ s v))).snd) := by
+        rw [(hAff (t + s) v).2, (hAff t (φ s v)).2, (hAff s v).2]
+      exact hι (Bundle.TotalSpace.ext hP (heq_of_eq hF))
+    refine ⟨hZero, hAdd, fun v => ?_⟩
+    have hOrb : ∀ t, (ι (φ t v)).proj = (ι (φ 0 v)).proj + t •
+        NormedSpace.fromTangentSpace ((ι (φ 0 v)).proj) ((ι (φ 0 v)).snd) ∧
+        NormedSpace.fromTangentSpace ((ι (φ t v)).proj) ((ι (φ t v)).snd) =
+        NormedSpace.fromTangentSpace ((ι (φ 0 v)).proj) ((ι (φ 0 v)).snd) :=
+      fun t => by rw [hZero v]; exact hAff t v
+    exact (isGeodesicVelocityCurve_vectorSpace_iff _).mpr hOrb
+
 /-- **The geodesic flow of Euclidean space is the straight-line flow.** Let $F$ be a
 finite-dimensional real inner product space, viewed as a Riemannian manifold with the metric given
 by its inner product, and identify each tangent space of $F$ with $F$, so that a point of the
@@ -237,42 +289,13 @@ theorem isGeodesicFlow_vectorSpace_iff
       NormedSpace.fromTangentSpace ((φ t p).proj) ((φ t p).snd) =
         NormedSpace.fromTangentSpace (p.proj) (p.snd) := by
   constructor
-  · intro hFlow t p
-    have h6 := (isGeodesicVelocityCurve_vectorSpace_iff
-      (fun s => φ s p)).mp (hFlow.isGeodesicVelocityCurve p) t
-    rw [hFlow.map_zero p] at h6
-    exact h6
+  · intro hFlow
+    exact (flowLaws_iff_straightLine id Function.injective_id φ).mp
+      ⟨hFlow.map_zero, hFlow.map_add, hFlow.isGeodesicVelocityCurve⟩
   · intro hAff
-    have hZero : ∀ v, φ 0 v = v := by
-      intro v
-      have hP : (φ 0 v).proj = v.proj := by
-        have h := (hAff 0 v).1
-        simpa using h
-      have hF := (hAff 0 v).2
-      exact Bundle.TotalSpace.ext hP (heq_of_eq hF)
-    have hAdd : ∀ t s v, φ (t + s) v = φ t (φ s v) := by
-      intro t s v
-      have hL1 := (hAff (t + s) v).1
-      have hS1 := (hAff s v).1
-      have hS2 := (hAff s v).2
-      have hT1 := (hAff t (φ s v)).1
-      have hP : (φ (t + s) v).proj = (φ t (φ s v)).proj := by
-        rw [hL1, hT1, hS2, hS1, add_smul, add_assoc]
-        congr 1
-        exact add_comm _ _
-      have hF : NormedSpace.fromTangentSpace ((φ (t + s) v).proj)
-          ((φ (t + s) v).snd) =
-          NormedSpace.fromTangentSpace ((φ t (φ s v)).proj)
-            ((φ t (φ s v)).snd) := by
-        rw [(hAff (t + s) v).2, (hAff t (φ s v)).2, (hAff s v).2]
-      exact Bundle.TotalSpace.ext hP (heq_of_eq hF)
-    refine ⟨hZero, hAdd, fun v => ?_⟩
-    have hOrb : ∀ t, (φ t v).proj = (φ 0 v).proj + t •
-        NormedSpace.fromTangentSpace ((φ 0 v).proj) ((φ 0 v).snd) ∧
-        NormedSpace.fromTangentSpace ((φ t v).proj) ((φ t v).snd) =
-        NormedSpace.fromTangentSpace ((φ 0 v).proj) ((φ 0 v).snd) :=
-      fun t => by rw [hZero v]; exact hAff t v
-    exact (isGeodesicVelocityCurve_vectorSpace_iff _).mpr hOrb
+    obtain ⟨hZero, hAdd, hGeo⟩ :=
+      (flowLaws_iff_straightLine id Function.injective_id φ).mpr hAff
+    exact ⟨hZero, hAdd, hGeo⟩
 
 /-- **The unit geodesic flow of Euclidean space is the straight-line flow.** Let $F$ be a
 finite-dimensional real inner product space, viewed as a Riemannian manifold with the metric given
@@ -297,68 +320,12 @@ theorem isUnitGeodesicFlow_vectorSpace_iff
           (↑p : TangentBundle 𝓘(ℝ, F) F).proj
           (↑p : TangentBundle 𝓘(ℝ, F) F).snd := by
   constructor
-  · intro hFlow t p
-    have h6 := (isGeodesicVelocityCurve_vectorSpace_iff
-      (fun s => (↑(φ s p) : TangentBundle 𝓘(ℝ, F) F))).mp
-      (hFlow.isGeodesicVelocityCurve p) t
-    have hZ : (↑(φ 0 p) : TangentBundle 𝓘(ℝ, F) F) = (↑p : _):= by
-      rw [hFlow.map_zero p]
-    rw [hZ] at h6
-    exact h6
+  · intro hFlow
+    exact (flowLaws_iff_straightLine Subtype.val Subtype.val_injective φ).mp
+      ⟨hFlow.map_zero, hFlow.map_add, hFlow.isGeodesicVelocityCurve⟩
   · intro hAff
-    have hZero : ∀ v, φ 0 v = v := by
-      intro v
-      have hP : (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F).proj =
-          (↑v : TangentBundle 𝓘(ℝ, F) F).proj := by
-        have h := (hAff 0 v).1
-        simpa only [zero_smul, add_zero] using h
-      have hF : NormedSpace.fromTangentSpace
-          (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F).proj
-          (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F).snd =
-          NormedSpace.fromTangentSpace
-            (↑v : TangentBundle 𝓘(ℝ, F) F).proj
-            (↑v : TangentBundle 𝓘(ℝ, F) F).snd := (hAff 0 v).2
-      have hV : (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F) =
-          (↑v : TangentBundle 𝓘(ℝ, F) F) :=
-        Bundle.TotalSpace.ext hP (heq_of_eq hF)
-      exact Subtype.ext hV
-    have hAdd : ∀ t s v, φ (t + s) v = φ t (φ s v) := by
-      intro t s v
-      have hL1 := (hAff (t + s) v).1
-      have hS1 := (hAff s v).1
-      have hS2 := (hAff s v).2
-      have hT1 := (hAff t (φ s v)).1
-      have hP : (↑(φ (t + s) v) : TangentBundle 𝓘(ℝ, F) F).proj =
-          (↑(φ t (φ s v)) : TangentBundle 𝓘(ℝ, F) F).proj := by
-        rw [hL1, hT1, hS2, hS1, add_smul, add_assoc]
-        congr 1
-        exact add_comm _ _
-      have hF : NormedSpace.fromTangentSpace
-          (↑(φ (t + s) v) : TangentBundle 𝓘(ℝ, F) F).proj
-          (↑(φ (t + s) v) : TangentBundle 𝓘(ℝ, F) F).snd =
-          NormedSpace.fromTangentSpace
-            (↑(φ t (φ s v)) : TangentBundle 𝓘(ℝ, F) F).proj
-            (↑(φ t (φ s v)) : TangentBundle 𝓘(ℝ, F) F).snd := by
-        rw [(hAff (t + s) v).2, (hAff t (φ s v)).2, (hAff s v).2]
-      have hV : (↑(φ (t + s) v) : TangentBundle 𝓘(ℝ, F) F) =
-          (↑(φ t (φ s v)) : TangentBundle 𝓘(ℝ, F) F) :=
-        Bundle.TotalSpace.ext hP (heq_of_eq hF)
-      exact Subtype.ext hV
-    refine ⟨hZero, hAdd, fun v => ?_⟩
-    have hZ : (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F) = (↑v : _) := by
-      rw [hZero v]
-    have hOrb : ∀ t, (↑(φ t v) : TangentBundle 𝓘(ℝ, F) F).proj =
-        (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F).proj + t •
-          NormedSpace.fromTangentSpace
-            (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F).proj
-            (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F).snd ∧
-        NormedSpace.fromTangentSpace
-          (↑(φ t v) : TangentBundle 𝓘(ℝ, F) F).proj
-          (↑(φ t v) : TangentBundle 𝓘(ℝ, F) F).snd =
-        NormedSpace.fromTangentSpace
-          (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F).proj
-          (↑(φ 0 v) : TangentBundle 𝓘(ℝ, F) F).snd :=
-      fun t => by rw [hZ]; exact hAff t v
-    exact (isGeodesicVelocityCurve_vectorSpace_iff _).mpr hOrb
+    obtain ⟨hZero, hAdd, hGeo⟩ :=
+      (flowLaws_iff_straightLine Subtype.val Subtype.val_injective φ).mpr hAff
+    exact ⟨hZero, hAdd, hGeo⟩
 
 end Manifold

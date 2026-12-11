@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.EndomorphismPartialIsomorphismCountKourovka19Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.20 (P. J. Cameron). UnsolvedMath record
-UM-00701568 (`KOU-19.20`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701568 (`KOU-19.20`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `PIso(G)` is counted as the sigma type of triples `(H, K, H ≃* K)` of subgroups and an isomorphism
 between them. As in the resolving preprint, the trivial subgroup is included (its isomorphism onto

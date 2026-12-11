@@ -30,7 +30,7 @@ namespace MathlibExt.NumberTheory.LoxtonVanDerPoortenLacunaryAMR86Problem0067Wan
 /-!
 Source: M. Waldschmidt, Open Diophantine Problems, Moscow Math. J. 4 (2004), arXiv:math/0312440,
 Conjecture 5.4 (Loxton and van der Poorten). UnsolvedMath record UM-08700067 (`AMR-086-0067`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Algebraicity and rationality of `∑ z^{n_i}` are taken in the field `𝔽_p((z))` of Laurent series,
 made an `𝔽_p(z)`-algebra by Mathlib's (scoped) `RatFunc.liftAlgebra`, the embedding of `𝔽_p(z)`

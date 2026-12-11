@@ -28,8 +28,9 @@ a uniform random permutation), write `K_k` for the number of tables of `CRP(k)` 
 
 `P(the uniformly chosen table of CRP(n) has s customers) = e_{n - s} / s`
 
-(Freund and Siri-Jégousse 2014, Lemma 2(c) with the remark after it; Lemma 2.3 c) of the preprint
-arXiv:1301.2908v2), and for `n ≥ 1` the probability is `0` for every other `s`.
+(Freund and Siri-Jégousse 2014, Lemma 2(c) with the remark after it; Lemma 2.3 c) and the note
+after it, in the preprint arXiv:1301.2908v2), and for `n ≥ 1` the probability is `0` for every
+other `s`.
 The proof fixes the set `T` of the last `s` customers: they form one table exactly when
 customer `n - s` opens a new table and the next `s - 1` customers all join it, which has
 probability `(s - 1)! (n - s)! / n!` whatever the first `n - s` customers did, and then there
@@ -51,7 +52,8 @@ is one more table than among the first `n - s` customers. Exchangeability
 
 * F. Freund and A. Siri-Jégousse, *Minimal clade size in the Bolthausen–Sznitman coalescent*,
   J. Appl. Probab. 51 (2014), 657–668, doi:10.1239/jap/1409932665, Lemma 2(c) and the remark
-  after it (p. 662); Lemma 2.3 c) of the preprint arXiv:1301.2908v2.
+  after it (p. 662); Lemma 2.3 c) and the note after it, in the preprint
+  arXiv:1301.2908v2.
 * J. Pitman, *Combinatorial Stochastic Processes*, Lecture Notes in Math. 1875 (2006), ch. 3.
 -/
 
@@ -367,9 +369,9 @@ private lemma uniformTableSize_one_toReal_eq_sum {n : ℕ} (hn : 1 ≤ n) (s : �
     simp
 
 /-- **Size of a uniformly chosen table of the standard Chinese restaurant process**
-(Freund–Siri-Jégousse 2014, Lemma 2(c) and the remark after it; preprint Lemma 2.3 c)): for
-`1 ≤ s ≤ n`, the probability that a uniformly chosen table of `CRP(n)` (`θ = 1`) has `s` customers
-is `E[1 / (K_{n - s} + 1)] / s`, where `K_k` is the number of tables of `CRP(k)`. -/
+(Freund–Siri-Jégousse 2014, Lemma 2(c) and the remark after it; preprint Lemma 2.3 c) and the note
+after it): for `1 ≤ s ≤ n`, the probability that a uniformly chosen table of `CRP(n)` (`θ = 1`) has
+`s` customers is `E[1 / (K_{n - s} + 1)] / s`, where `K_k` is the number of tables of `CRP(k)`. -/
 theorem uniformTableSize_one_apply {n s : ℕ} (hs : 1 ≤ s) (hsn : s ≤ n) :
     (uniformTableSize 1 one_pos n s).toReal = meanInvTablesAddOne (n - s) / s := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + s := ⟨n - s, by omega⟩

@@ -28,7 +28,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.Kourovka21Problem117aWanted
 
-/-! Source record `KOU-21.117`, part (a). -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.117`), CC BY 4.0, part (a). -/
 
 /-- Word ball of radius `n` in the symmetric closure of `S`; see
 [KOU-21.117]. -/

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/WeaklyDecreasingWordPairs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3266630f045bb6c9f929cac7c625cd8bbe13fb4319375cd042b8e235092b95d0", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/WordPairIntersectionsWanted.lean when the wanted statement was proved, with the same name and statement. The moved docstring retains the Atlas wiki restatement pending backport. Also: Moved `weaklyDecreasingPairs_overlap_sum_eq_coeff` from WantedExt/Combinatorics/Enumerative/WordPairIntersectionsWanted.lean when proved, with the same names and statements. Count pairs of weakly decreasing words by overlap and give both coefficient formulas. Also: Prove `weaklyDecreasingNonIntersectingPairs_card_eq_coeff` using the existing count by first-word support size and the inverse-power coefficient identities. The original statement and source docstring are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

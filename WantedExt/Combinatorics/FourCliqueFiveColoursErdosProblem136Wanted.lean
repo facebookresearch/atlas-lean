@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.FourCliqueFiveColoursErdosProblem136Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #136, https://www.erdosproblems.com/136 (status
-SOLVED). UnsolvedMath record UM-30006737 (`EP-136`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006737 (`EP-136`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The determination is the asymptotic `f(n) = (5/6 + o(1)) n`. A colouring is a symmetric map on pairs
 of vertices (the diagonal is unused). Compared with the formal-conjectures statement

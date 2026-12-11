@@ -74,22 +74,31 @@ private theorem boards_zero (Q : Finset ℕ) : boards Q 0 = {∅} := by
 private theorem endings_zero (Q : Finset ℕ) : endings Q 0 = ∅ := by
   simp [endings, boards_zero]
 
+/-- A subset `s` of a board `t` of length `m` is a board of length `n`, provided every
+element of `s` is at most `n`. -/
+private theorem mem_boards_of_subset {Q s t : Finset ℕ} {m n : ℕ} (ht : t ∈ boards Q m)
+    (hst : s ⊆ t) (hn : s.sup id ≤ n) : s ∈ boards Q n :=
+  mem_boards.mpr ⟨fun _ ha => mem_Icc.mpr ⟨(mem_Icc.mp ((mem_boards.mp ht).1 (hst ha))).1,
+      (Finset.le_sup (f := id) ha).trans hn⟩,
+    fun a ha b hb => (mem_boards.mp ht).2 a (hst ha) b (hst hb)⟩
+
+/-- A subset `s` of a board `t` of length `n + 1` with `n + 1 ∉ s` is a board of length `n`. -/
+private theorem mem_boards_of_notMem {Q s t : Finset ℕ} {n : ℕ} (ht : t ∈ boards Q (n + 1))
+    (hst : s ⊆ t) (hs : n + 1 ∉ s) : s ∈ boards Q n :=
+  mem_boards_of_subset ht hst <| Finset.sup_le fun _ ha => Nat.le_of_lt_succ <|
+    (mem_Icc.mp ((mem_boards.mp ht).1 (hst ha))).2.lt_of_ne fun e => hs (e ▸ ha)
+
 private theorem weight_boards_succ (Q : Finset ℕ) (n : ℕ) :
     weight (boards Q (n + 1)) = weight (boards Q n) + weight (endings Q (n + 1)) := by
   have hfilter : (boards Q (n + 1)).filter (fun s => n + 1 ∉ s) = boards Q n := by
     ext s
-    simp only [mem_filter, mem_boards]
+    rw [mem_filter]
     constructor
-    · rintro ⟨⟨hsub, hsep⟩, hlast⟩
-      refine ⟨fun a ha => ?_, hsep⟩
-      have h := mem_Icc.mp (hsub ha)
-      have hne : a ≠ n + 1 := fun e => hlast (e ▸ ha)
-      exact mem_Icc.mpr ⟨h.1, by omega⟩
-    · rintro ⟨hsub, hsep⟩
-      refine ⟨⟨fun a ha => ?_, hsep⟩, fun h => ?_⟩
-      · obtain ⟨h₁, h₂⟩ := mem_Icc.mp (hsub ha)
-        exact mem_Icc.mpr ⟨h₁, by omega⟩
-      · exact (Nat.not_succ_le_self n) (mem_Icc.mp (hsub h)).2
+    · rintro ⟨hs, hlast⟩
+      exact mem_boards_of_notMem hs Subset.rfl hlast
+    · intro hs
+      exact ⟨mem_boards_of_subset hs Subset.rfl ((sup_le_of_mem_boards hs).trans (Nat.le_succ n)),
+        fun h => (Nat.not_succ_le_self n) (mem_Icc.mp ((mem_boards.mp hs).1 h)).2⟩
   unfold weight endings
   rw [← hfilter]
   exact (sum_filter_add_sum_filter_not (boards Q (n + 1)) (fun s => n + 1 ∈ s) _).symm.trans
@@ -131,23 +140,14 @@ private theorem endings_succ_eq_image {Q : Finset ℕ} (hQ : IsWellBased Q) (n :
   simp only [endings, mem_filter, mem_image]
   constructor
   · rintro ⟨ht, hlast⟩
-    have hsub : t.erase (n + 1) ⊆ Icc 1 n := by
-      intro a ha
-      obtain ⟨hne, ha⟩ := mem_erase.mp ha
-      have h := mem_Icc.mp ((mem_boards.mp ht).1 ha)
-      exact mem_Icc.mpr ⟨h.1, by omega⟩
-    have hsep : ∀ a ∈ t.erase (n + 1), ∀ b ∈ t.erase (n + 1), a < b → b - a ∉ Q :=
-      fun a ha b hb => (mem_boards.mp ht).2 a (mem_of_mem_erase ha) b (mem_of_mem_erase hb)
-    have hs := mem_boards.mpr ⟨hsub, hsep⟩
+    have hs := mem_boards_of_notMem ht (erase_subset (n + 1) t) (notMem_erase (n + 1) t)
     refine ⟨_, ⟨hs, (separated_insert_iff hQ hs).mp ?_⟩, insert_erase hlast⟩
     rw [insert_erase hlast]
     exact (mem_boards.mp ht).2
   · rintro ⟨s, ⟨hs, hgap⟩, rfl⟩
     refine ⟨mem_boards.mpr ⟨?_, (separated_insert_iff hQ hs).mpr hgap⟩, mem_insert_self _ _⟩
     rw [insert_subset_iff]
-    exact ⟨by simp, fun a ha =>
-      let h := mem_Icc.mp ((mem_boards.mp hs).1 ha)
-      mem_Icc.mpr ⟨h.1, Nat.le_succ_of_le h.2⟩⟩
+    exact ⟨by simp, (mem_boards.mp hs).1.trans (Icc_subset_Icc_right (Nat.le_succ n))⟩
 
 -- A positive maximum `p` specifies the same subsets on any board at least that long.
 private theorem boards_filter_sup {Q : Finset ℕ} {n p : ℕ} (hp : p ≤ n) (hp₀ : p ≠ 0) :
@@ -158,15 +158,11 @@ private theorem boards_filter_sup {Q : Finset ℕ} {n p : ℕ} (hp : p ≤ n) (h
   · rintro ⟨hs, hsup⟩
     have hne : s.Nonempty := nonempty_iff_ne_empty.mpr fun he => hp₀ (by simpa [he] using hsup.symm)
     obtain ⟨a, ha, heq⟩ := s.exists_mem_eq_sup hne id
-    refine ⟨mem_boards.mpr ⟨fun b hb => ?_, (mem_boards.mp hs).2⟩, ?_⟩
-    · exact mem_Icc.mpr ⟨(mem_Icc.mp ((mem_boards.mp hs).1 hb)).1,
-        hsup ▸ Finset.le_sup (f := id) hb⟩
-    · rwa [← hsup, heq]
+    refine ⟨mem_boards_of_subset hs Subset.rfl hsup.le, ?_⟩
+    rwa [← hsup, heq]
   · rintro ⟨hs, hmem⟩
-    refine ⟨mem_boards.mpr ⟨fun a ha => ?_, (mem_boards.mp hs).2⟩,
+    exact ⟨mem_boards_of_subset hs Subset.rfl ((sup_le_of_mem_boards hs).trans hp),
       (sup_le_of_mem_boards hs).antisymm (Finset.le_sup (f := id) hmem)⟩
-    obtain ⟨h₁, h₂⟩ := mem_Icc.mp ((mem_boards.mp hs).1 ha)
-    exact mem_Icc.mpr ⟨h₁, h₂.trans hp⟩
 
 private theorem weight_endings_succ {Q : Finset ℕ} (hQ : IsWellBased Q) (n : ℕ) :
     weight (endings Q (n + 1)) = Y * (1 + ∑ p ∈ range (n + 1),

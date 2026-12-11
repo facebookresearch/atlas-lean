@@ -164,14 +164,21 @@ def ons_decExpandedDartList
     (p : (ons_decGraph L).Walk u v) : List (ons_Dart (8 * L)) :=
   p.darts.flatMap (fun a => ons_decEdgeMicroDarts L a.fst a.snd)
 
-lemma ons_decExpandedDartList_sum_exponentX
-    (L : ℕ) [Fact (2 < L)] {u v : ons_Dart L}
-    (p : (ons_decGraph L).Walk u v) :
-    ((ons_decExpandedDartList L p).map
-      (fun a => ons_dirExponentX a.2)).sum =
-        2 * (ons_dirExponentX v.2 - ons_dirExponentX u.2) +
-          8 * ((ons_decWalkExternalDarts p).map
-            (fun a => ons_dirExponentX a.2)).sum := by
+/-- Let `2 < L`, and let `f` be an integer weight on directions that changes sign under dart
+reversal and whose sum over the micro darts of a decorated edge `d → e` is `4 f(d)` when
+`e = dartRev d` (external) and `2 (f(e) - f(d))` when `d → e` is internal. Then the sum of `f`
+over the expanded dart list of a decorated walk from `u` to `v` is `2 (f(v) - f(u))` plus eight
+times its sum over the external darts of the walk. -/
+private lemma ons_decExpandedDartList_sum_dirWeight
+    (L : ℕ) [Fact (2 < L)] (f : Fin 4 → ℤ)
+    (hfrev : ∀ d : ons_Dart L, f (ons_dartRev L d).2 = -f d.2)
+    (hfext : ∀ d e : ons_Dart L, e = ons_dartRev L d →
+      ((ons_decEdgeMicroDarts L d e).map (fun a => f a.2)).sum = 4 * f d.2)
+    (hfint : ∀ d e : ons_Dart L, ons_decInternalAdj d e →
+      ((ons_decEdgeMicroDarts L d e).map (fun a => f a.2)).sum = 2 * (f e.2 - f d.2))
+    {u v : ons_Dart L} (p : (ons_decGraph L).Walk u v) :
+    ((ons_decExpandedDartList L p).map (fun a => f a.2)).sum =
+      2 * (f v.2 - f u.2) + 8 * ((ons_decWalkExternalDarts p).map (fun a => f a.2)).sum := by
   induction p with
   | nil => simp [ons_decExpandedDartList, ons_decWalkExternalDarts]
   | @cons u w v huw p ih =>
@@ -180,30 +187,39 @@ lemma ons_decExpandedDartList_sum_exponentX
       have ih' :
           ((List.flatMap
             (fun a => ons_decEdgeMicroDarts L a.fst a.snd) p.darts).map
-              (fun a => ons_dirExponentX a.2)).sum =
-            2 * (ons_dirExponentX v.2 - ons_dirExponentX w.2) +
-              8 * ((ons_decWalkExternalDarts p).map
-                (fun a => ons_dirExponentX a.2)).sum := by
+              (fun a => f a.2)).sum =
+            2 * (f v.2 - f w.2) +
+              8 * ((ons_decWalkExternalDarts p).map (fun a => f a.2)).sum := by
         simpa only [ons_decExpandedDartList] using ih
       by_cases hrev : w = ons_dartRev L u
-      · rw [ons_decEdgeMicroDarts_sum_exponentX_external L u w hrev,
-          ons_decWalkExternalDarts_cons_external huw p hrev]
+      · rw [hfext u w hrev, ons_decWalkExternalDarts_cons_external huw p hrev]
         simp only [List.map_cons, List.sum_cons]
-        have hexp : ons_dirExponentX w.2 =
-            -ons_dirExponentX u.2 := by
-          rw [hrev, ons_dirExponentX_dartRev]
+        have hexp : f w.2 = -f u.2 := by
+          rw [hrev, hfrev]
         rw [ih', hexp]
         ring
       · have hint : ons_decInternalAdj u w := by
           change ons_decAdj L u w at huw
           exact huw.resolve_left hrev
-        rw [ons_decEdgeMicroDarts_sum_exponentX_internal L u w hint]
+        rw [hfint u w hint]
         have hext :
             ons_decWalkExternalDarts (SimpleGraph.Walk.cons huw p) =
               ons_decWalkExternalDarts p := by
           simp [ons_decWalkExternalDarts, ons_decDartIsExternal, hrev]
         rw [hext, ih']
         ring
+
+lemma ons_decExpandedDartList_sum_exponentX
+    (L : ℕ) [Fact (2 < L)] {u v : ons_Dart L}
+    (p : (ons_decGraph L).Walk u v) :
+    ((ons_decExpandedDartList L p).map
+      (fun a => ons_dirExponentX a.2)).sum =
+        2 * (ons_dirExponentX v.2 - ons_dirExponentX u.2) +
+          8 * ((ons_decWalkExternalDarts p).map
+            (fun a => ons_dirExponentX a.2)).sum :=
+  ons_decExpandedDartList_sum_dirWeight L ons_dirExponentX (ons_dirExponentX_dartRev L)
+    (ons_decEdgeMicroDarts_sum_exponentX_external L)
+    (ons_decEdgeMicroDarts_sum_exponentX_internal L) p
 
 lemma ons_decExpandedDartList_sum_exponentY
     (L : ℕ) [Fact (2 < L)] {u v : ons_Dart L}
@@ -212,39 +228,10 @@ lemma ons_decExpandedDartList_sum_exponentY
       (fun a => ons_dirExponentY a.2)).sum =
         2 * (ons_dirExponentY v.2 - ons_dirExponentY u.2) +
           8 * ((ons_decWalkExternalDarts p).map
-            (fun a => ons_dirExponentY a.2)).sum := by
-  induction p with
-  | nil => simp [ons_decExpandedDartList, ons_decWalkExternalDarts]
-  | @cons u w v huw p ih =>
-      simp only [ons_decExpandedDartList, SimpleGraph.Walk.darts_cons,
-        List.flatMap_cons, List.map_append, List.sum_append]
-      have ih' :
-          ((List.flatMap
-            (fun a => ons_decEdgeMicroDarts L a.fst a.snd) p.darts).map
-              (fun a => ons_dirExponentY a.2)).sum =
-            2 * (ons_dirExponentY v.2 - ons_dirExponentY w.2) +
-              8 * ((ons_decWalkExternalDarts p).map
-                (fun a => ons_dirExponentY a.2)).sum := by
-        simpa only [ons_decExpandedDartList] using ih
-      by_cases hrev : w = ons_dartRev L u
-      · rw [ons_decEdgeMicroDarts_sum_exponentY_external L u w hrev,
-          ons_decWalkExternalDarts_cons_external huw p hrev]
-        simp only [List.map_cons, List.sum_cons]
-        have hexp : ons_dirExponentY w.2 =
-            -ons_dirExponentY u.2 := by
-          rw [hrev, ons_dirExponentY_dartRev]
-        rw [ih', hexp]
-        ring
-      · have hint : ons_decInternalAdj u w := by
-          change ons_decAdj L u w at huw
-          exact huw.resolve_left hrev
-        rw [ons_decEdgeMicroDarts_sum_exponentY_internal L u w hint]
-        have hext :
-            ons_decWalkExternalDarts (SimpleGraph.Walk.cons huw p) =
-              ons_decWalkExternalDarts p := by
-          simp [ons_decWalkExternalDarts, ons_decDartIsExternal, hrev]
-        rw [hext, ih']
-        ring
+            (fun a => ons_dirExponentY a.2)).sum :=
+  ons_decExpandedDartList_sum_dirWeight L ons_dirExponentY (ons_dirExponentY_dartRev L)
+    (ons_decEdgeMicroDarts_sum_exponentY_external L)
+    (ons_decEdgeMicroDarts_sum_exponentY_internal L) p
 
 lemma ons_decWalkExternalDarts_sum_eq_cycleDartLoop
     {L : ℕ} [Fact (2 < L)] {d : ons_Dart L}
@@ -465,18 +452,10 @@ lemma ons_decExpandedGeometricLoop_sum_exponentX
     ∑ k, ons_dirExponentX (ons_decExpandedGeometricLoop L q k).2 =
       8 * ((ons_decWalkExternalDarts q).map
         (fun a => ons_dirExponentX a.2)).sum := by
-  let f : ons_Dart (8 * L) → ℤ := fun a => ons_dirExponentX a.2
-  calc
-    ∑ k, f (ons_decExpandedGeometricLoop L q k) =
-        (List.ofFn (fun k => f (ons_decExpandedGeometricLoop L q k))).sum :=
-      List.sum_ofFn.symm
-    _ = ((List.ofFn (ons_decExpandedGeometricLoop L q)).map f).sum := by
-      simp [List.map_ofFn, Function.comp_def]
-    _ = ((ons_decExpandedDartList L q).map f).sum := by
-      change ((List.ofFn (ons_decExpandedDartList L q).get).map f).sum = _
-      rw [List.ofFn_get]
-    _ = _ := by
-      simpa [f] using ons_decExpandedDartList_sum_exponentX L q
+  have hsum := Fin.sum_univ_fun_getElem (ons_decExpandedDartList L q)
+    (fun a => ons_dirExponentX a.2)
+  simpa [ons_decExpandedGeometricLoop, ← hsum] using
+    ons_decExpandedDartList_sum_exponentX L q
 
 lemma ons_decExpandedGeometricLoop_sum_exponentY
     (L : ℕ) [Fact (2 < L)] {d : ons_Dart L}
@@ -484,18 +463,10 @@ lemma ons_decExpandedGeometricLoop_sum_exponentY
     ∑ k, ons_dirExponentY (ons_decExpandedGeometricLoop L q k).2 =
       8 * ((ons_decWalkExternalDarts q).map
         (fun a => ons_dirExponentY a.2)).sum := by
-  let f : ons_Dart (8 * L) → ℤ := fun a => ons_dirExponentY a.2
-  calc
-    ∑ k, f (ons_decExpandedGeometricLoop L q k) =
-        (List.ofFn (fun k => f (ons_decExpandedGeometricLoop L q k))).sum :=
-      List.sum_ofFn.symm
-    _ = ((List.ofFn (ons_decExpandedGeometricLoop L q)).map f).sum := by
-      simp [List.map_ofFn, Function.comp_def]
-    _ = ((ons_decExpandedDartList L q).map f).sum := by
-      change ((List.ofFn (ons_decExpandedDartList L q).get).map f).sum = _
-      rw [List.ofFn_get]
-    _ = _ := by
-      simpa [f] using ons_decExpandedDartList_sum_exponentY L q
+  have hsum := Fin.sum_univ_fun_getElem (ons_decExpandedDartList L q)
+    (fun a => ons_dirExponentY a.2)
+  simpa [ons_decExpandedGeometricLoop, ← hsum] using
+    ons_decExpandedDartList_sum_exponentY L q
 
 lemma ons_decExpandedGeometricLoop_edgeSet
     (L : ℕ) [Fact (2 < L)] {d : ons_Dart L}
@@ -598,28 +569,28 @@ lemma ons_decExpandedKWLoop_edgeSet
   · rintro ⟨k, rfl⟩
     exact ⟨-k, by simp [ons_decExpandedKWLoop]⟩
 
+/-- For `2 < L`, the sum of an integer function `g` of the darts over the expanded Kac-Ward loop of
+a decorated cycle equals its sum over the expanded geometric loop, since the two differ by
+negating the index. -/
+private lemma ons_decExpandedKWLoop_sum_eq_geometricLoop
+    (L : ℕ) [Fact (2 < L)] {d : ons_Dart L}
+    (q : (ons_decGraph L).Walk d d) (hq : q.IsCycle) (g : ons_Dart (8 * L) → ℤ) :
+    ∑ k, g (ons_decExpandedKWLoop L q hq k) =
+      ∑ k, g (ons_decExpandedGeometricLoop L q k) := by
+  let : NeZero (ons_decExpandedDartList L q).length :=
+    ⟨Nat.ne_of_gt (ons_decExpandedDartList_length_pos L q hq)⟩
+  change (∑ k, g (ons_decExpandedGeometricLoop L q (-k))) = _
+  exact Equiv.sum_comp (Equiv.neg _) (fun k => g (ons_decExpandedGeometricLoop L q k))
+
 lemma ons_decExpandedKWLoop_sum_exponentX
     (L : ℕ) [Fact (2 < L)] {d : ons_Dart L}
     (q : (ons_decGraph L).Walk d d) (hq : q.IsCycle)
     (hsnd : q.snd = ons_dartRev L d) :
     ∑ k, ons_dirExponentX (ons_decExpandedKWLoop L q hq k).2 =
       8 * ∑ k, ons_dirExponentX (ons_decCycleDartLoop q k).2 := by
-  let : NeZero (ons_decExpandedDartList L q).length :=
-    ⟨Nat.ne_of_gt (ons_decExpandedDartList_length_pos L q hq)⟩
-  calc
-    ∑ k, ons_dirExponentX (ons_decExpandedKWLoop L q hq k).2 =
-        ∑ k, ons_dirExponentX
-          (ons_decExpandedGeometricLoop L q k).2 := by
-      change (∑ k, ons_dirExponentX
-        (ons_decExpandedGeometricLoop L q (-k)).2) = _
-      exact Equiv.sum_comp (Equiv.neg _)
-        (fun k => ons_dirExponentX
-          (ons_decExpandedGeometricLoop L q k).2)
-    _ = 8 * ((ons_decWalkExternalDarts q).map
-        (fun a => ons_dirExponentX a.2)).sum :=
-      ons_decExpandedGeometricLoop_sum_exponentX L q
-    _ = _ := by
-      rw [ons_decWalkExternalDarts_sum_eq_cycleDartLoop q hq hsnd]
+  rw [ons_decExpandedKWLoop_sum_eq_geometricLoop L q hq (fun a => ons_dirExponentX a.2),
+    ons_decExpandedGeometricLoop_sum_exponentX L q,
+    ons_decWalkExternalDarts_sum_eq_cycleDartLoop q hq hsnd]
 
 lemma ons_decExpandedKWLoop_sum_exponentY
     (L : ℕ) [Fact (2 < L)] {d : ons_Dart L}
@@ -627,22 +598,9 @@ lemma ons_decExpandedKWLoop_sum_exponentY
     (hsnd : q.snd = ons_dartRev L d) :
     ∑ k, ons_dirExponentY (ons_decExpandedKWLoop L q hq k).2 =
       8 * ∑ k, ons_dirExponentY (ons_decCycleDartLoop q k).2 := by
-  let : NeZero (ons_decExpandedDartList L q).length :=
-    ⟨Nat.ne_of_gt (ons_decExpandedDartList_length_pos L q hq)⟩
-  calc
-    ∑ k, ons_dirExponentY (ons_decExpandedKWLoop L q hq k).2 =
-        ∑ k, ons_dirExponentY
-          (ons_decExpandedGeometricLoop L q k).2 := by
-      change (∑ k, ons_dirExponentY
-        (ons_decExpandedGeometricLoop L q (-k)).2) = _
-      exact Equiv.sum_comp (Equiv.neg _)
-        (fun k => ons_dirExponentY
-          (ons_decExpandedGeometricLoop L q k).2)
-    _ = 8 * ((ons_decWalkExternalDarts q).map
-        (fun a => ons_dirExponentY a.2)).sum :=
-      ons_decExpandedGeometricLoop_sum_exponentY L q
-    _ = _ := by
-      rw [ons_decWalkExternalDarts_sum_eq_cycleDartLoop q hq hsnd]
+  rw [ons_decExpandedKWLoop_sum_eq_geometricLoop L q hq (fun a => ons_dirExponentY a.2),
+    ons_decExpandedGeometricLoop_sum_exponentY L q,
+    ons_decWalkExternalDarts_sum_eq_cycleDartLoop q hq hsnd]
 
 lemma ons_decExpandedKWLoop_valid
     (L : ℕ) [Fact (2 < L)] {d : ons_Dart L}

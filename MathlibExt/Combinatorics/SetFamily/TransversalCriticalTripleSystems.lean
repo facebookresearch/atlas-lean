@@ -24,7 +24,7 @@ applying Bollobás's inequality. This bounds the degree by six.
 From `WantedExt/Combinatorics/TransversalCriticalTripleSystemDegreeErdosProblem834Wanted.lean`:
 
 Source: T. F. Bloom, Erdős Problems, Problem #834, https://www.erdosproblems.com/834 (status
-SOLVED). UnsolvedMath record UM-30007054 (`EP-834`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007054 (`EP-834`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Erdős and Lovász did not define `3`-critical. The page gives two definitions and records Li's
 resolution of both. This module states the transversal one: there is a set of `3` vertices meeting
@@ -61,11 +61,11 @@ def transversalCriticalMinDegreeSeven : Prop :=
     ∀ v : Fin n, 7 ≤ (H.filter (v ∈ ·)).card
 
 /--
-**Erdős Problem 834 fails for transversal-critical triple systems.** There are no
-$n \in \mathbb{N}$ and $3$-uniform hypergraph $H$ on the vertex set $\{0, \dots, n-1\}$ such that
-some set of at most $3$ vertices meets every edge of $H$, no set of at most $2$ vertices meets
-every edge of $H$, for every edge $e$ of $H$ some set of at most $2$ vertices meets every edge of
-$H$ other than $e$, and every vertex lies in at least $7$ edges of $H$.
+**Negation of Erdős Problem 834 for transversal-critical triple systems, as a statement.** There are
+no $n \in \mathbb{N}$ and $3$-uniform hypergraph $H$ on the vertex set $\{0, \dots, n-1\}$ such that
+some set of at most $3$ vertices meets every edge of $H$, no set of at most $2$ vertices meets every
+edge of $H$, for every edge $e$ of $H$ some set of at most $2$ vertices meets every edge of $H$
+other than $e$, and every vertex lies in at least $7$ edges of $H$.
 
 Writing $\tau(H)$ for the least size of a vertex set meeting every edge of $H$ and $H - e$ for
 $H$ with the edge $e$ removed, Li proved that a $3$-uniform hypergraph $H$ with $\tau(H) = 3$ and

@@ -131,17 +131,22 @@ private theorem alternating_tails (u : ℕ → ℝ) (hu : StrictAnti u) (hs : Su
     apply eq_sub_iff_add_eq.mp
     simpa [t, pow_succ, Nat.add_right_comm, Nat.add_assoc, tsum_neg, sub_eq_add_neg] using h
 
+/-- If $q_0 = 1$, $q_1 = a_0 > 0$ and $q_{n+2} = a_{n+1} q_{n+1} + q_n$ for all $n$, then
+every $q_n$ is positive. -/
+private theorem continuant_pos (q a : ℕ → ℕ) (h₀ : q 0 = 1) (ha₀ : 0 < a 0) (h₁ : q 1 = a 0)
+    (hrec : ∀ n, q (n + 2) = a (n + 1) * q (n + 1) + q n) (n : ℕ) : 0 < q n := by
+  induction n using Nat.twoStepInduction with
+  | zero => simp [h₀]
+  | one => simpa [h₁] using ha₀
+  | more n ih _ => rw [hrec]; omega
+
 /-- The continuant recurrence gives linear denominator growth and decreasing term magnitudes. -/
 private theorem reciprocal_products (q a : ℕ → ℕ) (h₀ : q 0 = 1) (ha : ∀ n, 0 < a n)
     (h₁ : q 1 = a 0) (hrec : ∀ n, q (n + 2) = a (n + 1) * q (n + 1) + q n) :
     let u := fun n => 1 / ((q n : ℝ) * q (n + 1))
     (∀ n, 0 < q n) ∧ StrictAnti u ∧ Summable u := by
   intro u
-  have hq (n : ℕ) : 0 < q n := by
-    induction n using Nat.twoStepInduction with
-    | zero => simp [h₀]
-    | one => simpa [h₁] using ha 0
-    | more n ih _ => rw [hrec]; omega
+  have hq := continuant_pos q a h₀ (ha 0) h₁ hrec
   have inc (n : ℕ) : q (n + 1) < q (n + 2) := by
     rw [hrec]
     exact (Nat.le_mul_of_pos_left _ (ha _)).trans_lt (Nat.lt_add_of_pos_right (hq n))
@@ -228,6 +233,21 @@ private theorem digits_of_denominators (q a : ℕ → ℕ) (h₀ : q 0 = 1) (ha 
   refine ⟨?_, digits⟩
   simpa [s, div_eq_mul_inv] using hsum.alternating
 
+/-- Let $q_0 = 1$, $q_1 = a_0 > 0$, and $q_{n+2} = a_{n+1} q_{n+1} + q_n$ for all $n$. If every
+$\omega_m$ is positive and, for every $n$, the digit $a_{n+1}$ is either $1$ or
+$\omega_m q_n^\beta$ for some $m$, then every digit $a_n$ is positive. -/
+private theorem pattern_digits_pos (β : ℕ) (ω : ℕ → ℕ) (hω : ∀ n, 0 < ω n) (q a : ℕ → ℕ)
+    (h₀ : q 0 = 1) (ha₀ : 0 < a 0) (h₁ : q 1 = a 0)
+    (hrec : ∀ n, q (n + 2) = a (n + 1) * q (n + 1) + q n)
+    (ha : ∀ n, a (n + 1) = 1 ∨ ∃ m, ω m * q n ^ β = a (n + 1)) :
+    ∀ n, 0 < a n := by
+  have hq := continuant_pos q a h₀ ha₀ h₁ hrec
+  rintro (_ | n)
+  · exact ha₀
+  rcases ha n with h | ⟨m, h⟩
+  · rw [h]; exact Nat.one_pos
+  · rw [← h]; exact Nat.mul_pos (hω m) (pow_pos (hq n) β)
+
 end threeStepPattern_alternatingSeries_contFract
 
 /-- **Three-step pattern as an alternating series.** Let $\beta$ be a natural number, let
@@ -257,26 +277,12 @@ public theorem threeStepPattern_alternatingSeries_contFract (β : ℕ) (ω : ℕ
   let a : ℕ → ℕ
     | 0 => ω 0
     | n + 1 => if n % 3 = 2 then ω (n / 3 + 1) * q n ^ β else 1
-  have qpos (n : ℕ) : 0 < q n := by
-    induction n using Nat.twoStepInduction with
-    | zero => exact Nat.zero_lt_one
-    | one => exact hω 0
-    | more n ih _ =>
-      change 0 < threeStepPatternDen β ω (n + 2)
-      rw [threeStepPatternDen]
-      split <;> exact Nat.add_pos_right _ ih
-  have apos (n : ℕ) : 0 < a n := by
-    cases n with
-    | zero => exact hω 0
-    | succ n =>
-      dsimp [a]
-      split
-      · exact Nat.mul_pos (hω _) (pow_pos (qpos n) β)
-      · decide
   have hrec (n : ℕ) : q (n + 2) = a (n + 1) * q (n + 1) + q n := by
     dsimp only [q, a]
     rw [threeStepPatternDen]
     split <;> simp_all only [one_mul, mul_right_comm]
+  have apos := threeStepPattern_alternatingSeries_contFract.pattern_digits_pos β ω hω q a
+    rfl (hω 0) rfl hrec fun n => by dsimp [a]; split <;> simp [exists_or]
   obtain ⟨hs, hhead, hdigit⟩ :=
     threeStepPattern_alternatingSeries_contFract.digits_of_denominators q a rfl apos rfl hrec
   refine ⟨hs, hhead, hdigit 0, fun n => ⟨?_, ?_, ?_⟩⟩
@@ -311,26 +317,12 @@ public theorem twoStepPattern_alternatingSeries_contFract (β : ℕ) (ω : ℕ �
   let a : ℕ → ℕ
     | 0 => ω 0
     | n + 1 => if n % 2 = 0 then 1 else ω (n / 2 + 1) * q n ^ β
-  have qpos (n : ℕ) : 0 < q n := by
-    induction n using Nat.twoStepInduction with
-    | zero => exact Nat.zero_lt_one
-    | one => exact hω 0
-    | more n ih _ =>
-      change 0 < twoStepPatternDen β ω (n + 2)
-      rw [twoStepPatternDen]
-      split <;> exact Nat.add_pos_right _ ih
-  have apos (n : ℕ) : 0 < a n := by
-    cases n with
-    | zero => exact hω 0
-    | succ n =>
-      dsimp [a]
-      split
-      · decide
-      · exact Nat.mul_pos (hω _) (pow_pos (qpos n) β)
   have hrec (n : ℕ) : q (n + 2) = a (n + 1) * q (n + 1) + q n := by
     dsimp only [q, a]
     rw [twoStepPatternDen]
     split <;> simp_all only [one_mul]
+  have apos := threeStepPattern_alternatingSeries_contFract.pattern_digits_pos β ω hω q a
+    rfl (hω 0) rfl hrec fun n => by dsimp [a]; split <;> simp [exists_or]
   obtain ⟨hs, hhead, hdigit⟩ :=
     threeStepPattern_alternatingSeries_contFract.digits_of_denominators q a rfl apos rfl hrec
   refine ⟨hs, hhead, hdigit 0, fun n => ⟨?_, ?_⟩⟩
