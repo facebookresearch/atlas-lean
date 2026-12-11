@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Words.AntitoneRelativePosition
 public import MathlibExt.Combinatorics.Words.BalancedPrefixPositions
 public import MathlibExt.Combinatorics.Words.BoundedRunPositions
 public import MathlibExt.Combinatorics.Words.ClonedWordPositions
+public import MathlibExt.Combinatorics.Words.EquilibriousDeletion
 public import MathlibExt.Combinatorics.Words.EquilibriousWord
 public import MathlibExt.Combinatorics.Words.FibonacciIccanobiF
 public import MathlibExt.Combinatorics.Words.GoldenEigenvector
@@ -76,22 +77,6 @@ The Fibonacci word `f = abaab⋯` is `fun i => !fibInf i` (`fibInf` encodes `a` 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Prepending an equilibrious word is undone by deletion.** Let $u$ be a finite word in the
-letters $a$ and $b$ of length $2k$. Then $u$ is equilibrious, that is, $a$ and $b$ occur equally
-often in $u$, if and only if $D^k(uw) = w$ for every infinite binary word $w$ in which both
-letters occur infinitely often, where $D$ deletes the first $b$ and the first $a$ of a word.
-
-Here $a$ and $b$ play the roles of the letters $0$ and $1$ in the definition of equilibrious
-words.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 21
-(`jis-2025-25.1.5-lem-21`). -/
-public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List Bool) {k : ℕ}
-    (hu : u.length = 2 * k) :
-    IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
-      ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
 
 open Filter Topology in
 /-- **The frequency of $b$ from the growth of the relative position.** Let $w$ be an infinite
