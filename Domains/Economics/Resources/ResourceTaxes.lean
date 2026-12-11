@@ -21,8 +21,8 @@ import Mathlib.Tactic
 
 A competitive owner of a stock `S` of carbon in situ extracts at rate `R ≥ 0`, so that `Ṡ = -R`, at
 the unit cost `g(S)`, sells at the consumer price `P(t)`, and discounts at the interest rate `i`
-plus an expropriation hazard `π`. A cash flow tax leaves the owner the fraction
-`θ*(t) = θ*(0) e^{θ̂* t}` of the cash flow, and a sales tax the fraction `θ` of the price. Along a
+plus an expropriation hazard `π`. A cash flow tax multiplies the owner's cash flow by the factor
+`θ*(t) = θ*(0) e^{θ̂* t}`, and a sales tax leaves the owner the fraction `θ` of the price. Along a
 path that satisfies the stationarity system of the owner's problem, the price grows according to
 the Hotelling arbitrage condition `i + π - θ̂* = Ṗ / (P - g(S)/θ)`. With an ad valorem tax at a
 time-varying rate `τ`, if the producer price `P (1 - τ)` satisfies the arbitrage condition and the
@@ -32,8 +32,8 @@ absolute tax wedge `τ P` grows at the discount rate `i + π`, the tax rate grow
 ## Main definitions
 
 * `ResourceTaxModel`: the owner's model, with its parameters and taxes.
-* `ResourceTaxModel.IsAdmissible`, `ResourceTaxModel.IsOptimal`: extraction plans and the owner's
-  problem.
+* `ResourceTaxModel.IsAdmissible`, `ResourceTaxModel.IsOptimal`: extraction plans and optimal
+  extraction plans, which solve the owner's problem.
 * `ResourceTaxModel.hamiltonian`, `ResourceTaxModel.IsStationaryOn`,
   `ResourceTaxModel.IsTransversal`: the current-value Hamiltonian, the stationarity system and the
   transversality condition.
@@ -57,8 +57,11 @@ at `i + π`) are helpers, with `--` comments.
   `R ≥ 0`, `S(0) = S₀`, `S` differentiable with `Ṡ = -R` (from the right at `0`), and a discounted
   cash flow integrable on `(0, ∞)`, whose integral is the present value. The stock is not required
   to stay nonnegative.
-* The source's lower bound `θ̂* > c` for a constant `c < 0` holds for every real `θ̂*`, so the model
-  keeps only `θ̂* < i + π`.
+* The source's bounds are `i + π > θ̂* > c` and `i + π > θ̂ > c` for a constant `c < 0`, where `θ̂`
+  is the growth rate of its sales tax factor. For a constant `θ̂*` the lower bound `θ̂* > c` holds
+  for every real `θ̂*`, and for a constant sales tax factor the second bound reads `i + π > 0`. The
+  model keeps `θ̂* < i + π`, as the page does, and does not assume `i + π > 0`; the Hotelling
+  theorem takes `i + π > 0` as a hypothesis of its last comparison, as the page does.
 * The stationarity system is stated on a set of times; the arbitrage condition holds on every open
   set on which the system holds, `P` and `S` are differentiable and `θ P ≠ g(S)`, as the
   stationarity condition can then be differentiated.
@@ -83,16 +86,19 @@ stock $S(t)$ of carbon in situ, with $S(0) = S_0$, and extracts at rate $R(t) \g
 $\dot S = -R$. Extraction costs $g(S)$ per unit, with $g$ differentiable and $g' < 0$, and the
 extracted carbon sells at the consumer price $P(t)$, which the owner takes as given. The owner
 discounts at the market interest rate $i$ plus a constant expropriation hazard $\pi \ge 0$. A cash
-flow tax leaves the owner the fraction $\theta^*(t) = \theta^*(0)\, e^{\hat\theta^* t}$ of the cash
-flow, with $\theta^*(0) > 0$ and $\hat\theta^*$ constant, and a sales tax at rate $\tau$ on the
+flow tax multiplies the owner's cash flow by the factor
+$\theta^*(t) = \theta^*(0)\, e^{\hat\theta^* t}$, with $\theta^*(0) > 0$ and $\hat\theta^*$
+constant, and a sales tax at rate $\tau$ on the
 consumer price leaves the owner the fraction $\theta = 1 - \tau \in (0, 1]$ of the price. The
 discount rate exceeds the growth rate of the cash flow tax factor: $i + \pi > \hat\theta^*$.
 
 Source: introduced here, for the resource owner of H.-W. Sinn, "Public policies against global
 warming: a supply side approach", *International Tax and Public Finance* 15(4) (2008), 360–394 (read
 in the publisher's version), Section 3.1 (p. 366), Section 3.3 (p. 370), Section 5, (13) and (15)
-(pp. 377–379), and the Appendix (p. 389), which is stated there with a sales tax factor that may
-vary over time. -/
+(pp. 377–379), and the Appendix (p. 389), which is stated there with a sales tax factor $\theta(t)$
+that may vary over time and under the bounds $i + \pi > \hat\theta^* > c$ and
+$i + \pi > \hat\theta > c$ for a constant $c < 0$, where $\hat\theta$ is the growth rate of
+$\theta(t)$. -/
 structure ResourceTaxModel where
   /-- The initial stock in situ. -/
   S₀ : ℝ
@@ -149,8 +155,9 @@ is integrable on $(0, \infty)$.
 
 Source: introduced here, for the extraction paths of H.-W. Sinn, "Public policies against global
 warming: a supply side approach", *International Tax and Public Finance* 15(4) (2008), 360–394 (read
-in the publisher's version), Appendix, (A.1) (p. 389), which is stated there without a class of
-paths. -/
+in the publisher's version), Appendix, (A.1) (p. 389), which is stated there with $\dot S = -R$ and
+$S(0) = S_0$ and no regularity class, a path that exhausts the stock in finite time being
+infeasible (p. 390). -/
 def IsAdmissible (R S : ℝ → ℝ) : Prop :=
   (∀ t, 0 ≤ t → 0 ≤ R t) ∧ S 0 = M.S₀ ∧ (∀ t, 0 ≤ t → HasDerivWithinAt S (-R t) (Ici 0) t) ∧
     IntegrableOn (M.discountedCashFlow R S) (Ioi 0)
@@ -170,8 +177,8 @@ theorem discountedCashFlow_eq (R S : ℝ → ℝ) (u : ℝ) :
 -- The present value of an extraction plan.
 noncomputable def presentValue (R S : ℝ → ℝ) : ℝ := ∫ u in Ioi 0, M.discountedCashFlow R S u
 
-/-- **Resource owner's problem under cash flow and sales taxes.** In the resource owner's model
-under cash flow and sales taxes, an extraction plan $(R, S)$ solves the owner's problem if it
+/-- **Optimal extraction plan of the resource owner.** In the resource owner's model under cash
+flow and sales taxes, an extraction plan $(R, S)$ is *optimal*, solving the owner's problem, if it
 maximizes the present value of the taxed cash flow,
 $$\int_0^\infty \theta^*(0)\bigl(\theta P(u) R(u) - g(S(u)) R(u)\bigr)\,
   e^{-(i + \pi - \hat\theta^*) u}\, du,$$
@@ -180,7 +187,8 @@ among all extraction plans.
 Source: introduced here, for the resource owner's problem of H.-W. Sinn, "Public policies against
 global warming: a supply side approach", *International Tax and Public Finance* 15(4) (2008),
 360–394 (read in the publisher's version), Appendix, (A.1) (p. 389), which is stated there with a
-sales tax factor that may vary over time, over extraction paths that it does not specify. -/
+sales tax factor that may vary over time, over paths with $\dot S = -R$ and $S(0) = S_0$ and no
+regularity class, a path that exhausts the stock in finite time being infeasible (p. 390). -/
 def IsOptimal (R S : ℝ → ℝ) : Prop :=
   M.IsAdmissible R S ∧ ∀ R' S', M.IsAdmissible R' S' → M.presentValue R' S' ≤ M.presentValue R S
 
@@ -189,9 +197,10 @@ flow and sales taxes, the current-value Hamiltonian at time $t$, for extraction 
 shadow price $\lambda$, is
 $$H = \theta^*(0)\bigl(\theta P(t) R - g(S) R\bigr) - \lambda R.$$
 
-Source: H.-W. Sinn, "Public policies against global warming: a supply side approach",
-*International Tax and Public Finance* 15(4) (2008), 360–394 (read in the publisher's version),
-Appendix, (A.2) (p. 389). -/
+Source: introduced here, for the current-value Hamiltonian (A.2) of H.-W. Sinn, "Public policies
+against global warming: a supply side approach", *International Tax and Public Finance* 15(4)
+(2008), 360–394 (read in the publisher's version), Appendix (p. 389), which is stated there with a
+sales tax factor that may vary over time. -/
 noncomputable def hamiltonian (t R S lam : ℝ) : ℝ :=
   M.θstar₀ * (M.θ * M.P t * R - M.g S * R) - lam * R
 
@@ -258,7 +267,7 @@ $(R, S, \lambda)$ satisfy the stationarity system on an open set $U$ of times, f
 open interval, at every point of which $P$ is differentiable, $S$ is differentiable with
 $\dot S = -R$, and $\theta P - g(S) \ne 0$. Then at every $t \in U$:
 $$i + \pi - \hat\theta^* = \frac{\dot P}{P - g(S)/\theta}.$$
-In particular:
+Moreover, at every $t \in U$:
 1. without a sales tax ($\theta = 1$), $i + \pi - \hat\theta^* = \dot P/(P - g(S))$;
 2. with a cash flow tax at a constant rate ($\hat\theta^* = 0$),
    $i + \pi = \dot P/(P - g(S)/\theta)$;
@@ -266,15 +275,15 @@ In particular:
    rule with expropriation hazard, whatever the constant cash flow tax factor $\theta^*(0)$;
 4. without a sales tax, if $\hat\theta^* < 0$ and $P - g(S) > 0$, then
    $\dot P > (i + \pi)(P - g(S))$;
-5. with a cash flow tax at a constant rate, if $i + \pi > 0$, $g(S) > 0$, $\theta < 1$ and
-   $P - g(S)/\theta > 0$, then $0 < P - g(S)/\theta < P - g(S)$ and
-   $\dot P < (i + \pi)(P - g(S))$.
+5. with a cash flow tax at a constant rate, if $i + \pi > 0$, $g(S) > 0$ and $\theta < 1$, then
+   $P - g(S)/\theta < P - g(S)$ and $\dot P < (i + \pi)(P - g(S))$.
 
 Source: derived here, for (14) and (16) of H.-W. Sinn, "Public policies against global warming: a
 supply side approach", *International Tax and Public Finance* 15(4) (2008), 360–394 (read in the
-publisher's version), Section 5 (pp. 378–379), with the Hotelling rule with expropriation hazard (7)
-of Section 3.3 (p. 370), which are stated there separately, for a constant sales tax and for a
-changing cash flow tax, and obtained in its footnote 23 from (A.3) and (A.4) of the Appendix
+publisher's version), Section 5 (pp. 378–379), which are stated there for a constant sales tax and
+for a changing cash flow tax respectively, and for the Hotelling rule with expropriation hazard (7)
+of Section 3.3 (p. 370), which is stated there without taxes; its footnotes 19 (p. 370) and 23
+(p. 378) say that these equations can also be derived from (A.3) and (A.4) of the Appendix
 (p. 389). -/
 theorem hotelling_arbitrage {R S lam : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen U)
     (hsys : M.IsStationaryOn R S lam U) (hP : ∀ t ∈ U, DifferentiableAt ℝ M.P t)
@@ -286,8 +295,7 @@ theorem hotelling_arbitrage {R S lam : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen U
     (M.θ = 1 → M.θhatStar < 0 → ∀ t ∈ U, 0 < M.P t - M.g (S t) →
       (M.i + M.π) * (M.P t - M.g (S t)) < deriv M.P t) ∧
     (M.θhatStar = 0 → 0 < M.i + M.π → M.θ < 1 → ∀ t ∈ U, 0 < M.g (S t) →
-      0 < M.P t - M.g (S t) / M.θ →
-      0 < M.P t - M.g (S t) / M.θ ∧ M.P t - M.g (S t) / M.θ < M.P t - M.g (S t) ∧
+      M.P t - M.g (S t) / M.θ < M.P t - M.g (S t) ∧
         deriv M.P t < (M.i + M.π) * (M.P t - M.g (S t))) := by
   have hθ := M.θ_pos
   have hmain : ∀ t ∈ U, M.i + M.π - M.θhatStar = deriv M.P t / (M.P t - M.g (S t) / M.θ) := by
@@ -299,7 +307,7 @@ theorem hotelling_arbitrage {R S lam : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen U
       linarith
     rw [M.deriv_P_eq hU hsys ht (hP t ht) (hS t ht), mul_div_cancel_right₀ _ hne']
   refine ⟨hmain, fun h1 t ht => ?_, fun h0 t ht => ?_, fun h1 h0 t ht => ?_,
-    fun h1 hneg t ht hpos => ?_, fun h0 hr hθ1 t ht hg hpos => ?_⟩
+    fun h1 hneg t ht hpos => ?_, fun h0 hr hθ1 t ht hg => ?_⟩
   · simpa [h1] using hmain t ht
   · simpa [h0] using hmain t ht
   · simpa [h0, h1] using hmain t ht
@@ -312,7 +320,7 @@ theorem hotelling_arbitrage {R S lam : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen U
     have hlt : M.g (S t) < M.g (S t) / M.θ := by
       rw [lt_div_iff₀ hθ]
       nlinarith
-    refine ⟨hpos, by linarith, ?_⟩
+    refine ⟨by linarith, ?_⟩
     rw [hd]
     exact mul_lt_mul_of_pos_left (by linarith) hr
 
@@ -331,7 +339,7 @@ Write $\hat x = \dot x / x$ for growth rates.
 
 Source: H.-W. Sinn, "Public policies against global warming: a supply side approach",
 *International Tax and Public Finance* 15(4) (2008), 360–394 (read in the publisher's version),
-Section 5, (17) and (18) (p. 379), and the Appendix, "Derivation of (18)", (A.11)–(A.17)
+Section 5, (17) and (18) (pp. 379–380), and the Appendix, "Derivation of (18)", (A.11)–(A.17)
 (p. 391). -/
 theorem neutral_ad_valorem_growth {τ : ℝ → ℝ} {Sₜ t : ℝ} (hP : 0 < M.P t) (hτ : τ t ∈ Ioo 0 1)
     (hPd : DifferentiableAt ℝ M.P t) (hτd : DifferentiableAt ℝ τ t)
