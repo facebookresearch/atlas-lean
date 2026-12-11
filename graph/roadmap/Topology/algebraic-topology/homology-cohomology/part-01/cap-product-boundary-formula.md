@@ -10,13 +10,6 @@ in $C_{k-l-1}(X; R)$. By bilinearity, the same identity holds with $\sigma$ repl
 
 Expand all three terms using the definition of the singular boundary map and of the singular coboundary map, $\delta\varphi(\tau) = \varphi(\partial\tau)$. The terms $i = 0, \dots, l$ of $\partial\sigma \frown \varphi$ that delete a vertex among $v_0, \dots, v_{l+1}$ are exactly the terms $i = 0, \dots, l$ of $\sigma \frown \delta\varphi$, and they cancel in the difference. In particular the $i = l$ terms cancel. The $i = l+1$ term of $\sigma \frown \delta\varphi$, which carries the sign $-(-1)^{l+1}$ in the difference, gives $(-1)^l$ times the $i = l$ term of $\partial(\sigma \frown \varphi)$. The remaining terms $i \ge l+1$ of $\partial\sigma \frown \varphi$ give $(-1)^l$ times the other terms of $\partial(\sigma \frown \varphi)$. For $k = l$ both sides are $0$.
 
-## Depends on
-
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Singular homology functor](../singular-homology-functor.md)
-- [Singular chain complex functor](../singular-chain-complex-functor.md)
-- [Singular cohomology with coefficients in an abelian group](../singular-cohomology-coefficients.md)
-
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
