@@ -1,4 +1,4 @@
-# Smolensky: parity is not in AC0(mod 3)
+# Smolensky: parity is not in AC0[mod 3]
 
 The parity language, which accepts a bitstring
 exactly when an odd number of its entries are true, is not in $\mathsf{AC}^0[3]$, the class
