@@ -96,9 +96,10 @@ theorem supersequenceHull_eq_shuffle (L : Language α) : supersequenceHull L = s
 /-- **The scattered-subsequence hull of a regular language is regular.** Over a finite alphabet,
 if $L$ is regular, then the language of all subsequences of words of $L$ is regular.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(p),
-printed p. 19 (PDF p. 78),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(p), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity after taking all scattered subsequences. The finite-alphabet
+result for a regular starting language is proved here by substitution. -/
 theorem IsRegular.subsequenceHull [Finite α] {L : Language α} (hL : L.IsRegular) :
     (subsequenceHull L).IsRegular := by
   rw [subsequenceHull_eq_substitution]
@@ -108,10 +109,10 @@ theorem IsRegular.subsequenceHull [Finite α] {L : Language α} (hL : L.IsRegula
 if $L$ is regular, then the language of all words containing a word of $L$ as a subsequence
 is regular.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(q),
-printed p. 19 (PDF p. 78),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for the finite-alphabet case; the case of an arbitrary alphabet is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(q), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity after taking scattered supersequences over a finite alphabet.
+The arbitrary-alphabet result follows here by shuffle. -/
 theorem IsRegular.supersequenceHull {L : Language α} (hL : L.IsRegular) :
     (supersequenceHull L).IsRegular := by
   rw [supersequenceHull_eq_shuffle]
