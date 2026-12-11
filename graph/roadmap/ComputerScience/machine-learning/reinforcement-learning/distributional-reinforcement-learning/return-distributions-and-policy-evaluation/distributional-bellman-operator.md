@@ -6,13 +6,9 @@ Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-p
 
 $$(\mathcal{T}^\pi \eta)^{(x,a)}(B) = \sum_{(x',a') \in \mathcal{X} \times \mathcal{A}} \pi(a' \mid x') \int_{\mathbb{R}} (f_{r,\gamma})_\# \eta^{(x',a')}(B) \, \mathsf{p}(dr, x' \mid x,a)$$
 
-for Borel sets $B \subseteq \mathbb{R}$, with $\mathsf{p}(\cdot, x' \mid x,a)$ the [reward measures](../reward-measure.md). Writing $S_\gamma(t) = \gamma t$ and $*$ for convolution, with $P(x' \mid x,a)$ the [next-state masses](../transition-prob.md) and $\rho_{x,a,x'}$ the [conditional reward laws](../cond-reward-law.md), the same measure is
+for Borel sets $B \subseteq \mathbb{R}$, with $\mathsf{p}(\cdot, x' \mid x,a)$ the [reward measures](../reward-measure.md).
 
-$$(\mathcal{T}^\pi \eta)^{(x,a)} = \sum_{(x',a') : P(x' \mid x,a) > 0} P(x' \mid x,a) \, \pi(a' \mid x') \; \rho_{x,a,x'} * (S_\gamma)_\# \eta^{(x',a')}.$$
-
-In random-variable form this is $(\mathcal{T}^\pi \eta)^{(x,a)} = \text{law of } R + \gamma G'$ with $(R, X') \sim \mathsf{p}(\cdot \mid x,a)$, $A' \sim \pi(\cdot \mid X')$, and $G'$ of law $\eta^{(x',a')}$ conditionally on $(R, X', A') = (r, x', a')$. The next return $G'$ is drawn with fresh randomness conditionally on the selected pair $(X', A')$, and it is conditionally independent of $R$ given $(X', A')$. For a [product kernel](../law-eq-prod-iff.md) this is the operator of Bellemare, Dabney and Munos, in which the reward is independent of the successor $X'$; for a joint kernel $R$ and $X'$ may be dependent.
-
-$\mathcal{T}^\pi$ is defined on all return-distribution functions. If $1 \le q < \infty$ and the [reward moment](../reward-moment.md) $M_q$ is finite, it maps $\mathscr{P}_q(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ into itself. For $\gamma = 0$, $(\mathcal{T}^\pi \eta)^{(x,a)}$ is the reward marginal $\mathsf{p}(\cdot \times \mathcal{X} \mid x,a)$ whatever $\eta$ is.
+$\mathcal{T}^\pi$ is defined on all return-distribution functions.
 
 ## Expansion
 
