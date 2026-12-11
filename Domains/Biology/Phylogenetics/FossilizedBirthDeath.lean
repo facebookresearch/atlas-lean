@@ -34,6 +34,7 @@ noncomputable section
 namespace Domains.Biology.FossilizedBirthDeath
 
 open MeasureTheory Set
+open scoped Function
 open scoped ENNReal
 
 /-- Constant per-lineage speciation, extinction and Poisson fossil-sampling rates `λ, μ, ψ ≥ 0`,
@@ -266,8 +267,8 @@ Sources: Gavryushkina et al. (2014), Fig. 1, doi:10.1371/journal.pcbi.1003919; c
 instance SampledTree.instMeasurableSpace : MeasurableSpace SampledTree where
   MeasurableSet' A := ∀ {X : Type} [MeasurableSpace X] {g : X → SampledTree},
     SampledTree.Chart g → MeasurableSet (g ⁻¹' A)
-  measurableSet_empty := fun _ => MeasurableSet.empty
-  measurableSet_compl := fun _ h hg => (h hg).compl
+  measurableSet_empty := by intro X _ g hg; exact MeasurableSet.empty
+  measurableSet_compl := by intro A h X _ g hg; exact (h hg).compl
   measurableSet_iUnion f hf := by
     intro X _ g hg
     rw [preimage_iUnion]; exact MeasurableSet.iUnion fun n => hf n hg
@@ -341,7 +342,7 @@ private def EvalMeas (p : Rates) (n : ℕ) := ∀ {X : Type} [MeasurableSpace X]
 private lemma regular_mark {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
     {F : X → Option SampledTree → ℝ≥0∞} (hF : Regular F) {v : Y → X} (hv : Measurable v)
     {t : Y → ℝ} (ht : Measurable t) : Regular (fun y g => F (v y) (SampledTree.mark (t y) g)) :=
-  fun u g hu hg => hF (v ∘ u) _ (hv.comp hu) (plot_mark (ht.comp hu) hg)
+  fun u _ hu hg => hF (v ∘ u) _ (hv.comp hu) (plot_mark (ht.comp hu) hg)
 
 private lemma regular_split (p : Rates) {n : ℕ} (hn : EvalMeas p n) {X Y : Type}
     [MeasurableSpace X] [MeasurableSpace Y] {F : X → Option SampledTree → ℝ≥0∞} (hF : Regular F)
@@ -367,9 +368,14 @@ private lemma finiteMass_meas (p : Rates) (n : ℕ) : EvalMeas p n := by
   | zero => intro X _ h F hh hF; exact measurable_const
   | succ n ih =>
     intro X _ h F hh hF
-    have mk := ih measurable_snd (regular_mark hF (measurable_fst (α := X) (β := ℝ)) measurable_snd)
-    have sp := ih measurable_snd
-      (regular_split p ih hF (measurable_fst (α := X) (β := ℝ)) measurable_snd)
+    have mk : Measurable (fun z : X × ℝ => finiteMass p n z.2
+        (fun g => F z.1 (SampledTree.mark z.2 g))) :=
+      ih (F := fun z g => F z.1 (SampledTree.mark z.2 g)) measurable_snd
+        (regular_mark hF measurable_fst measurable_snd)
+    have sp : Measurable (fun z : X × ℝ => finiteMass p n z.2
+        (fun l => finiteMass p n z.2 (fun r => F z.1 (SampledTree.join z.2 l r)))) :=
+      ih (F := fun z l => finiteMass p n z.2 (fun r => F z.1 (SampledTree.join z.2 l r)))
+        measurable_snd (regular_split p ih hF measurable_fst measurable_snd)
     have h0 := hF id _ measurable_id (Plot.none (X := X))
     have h1 := hF id _ measurable_id (plot_const (X := X) (some .extant))
     unfold finiteMass
@@ -472,29 +478,177 @@ theorem extantMass_univ_bounds (p : Rates) (h : Ioi (0 : ℝ)) :
       (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
       (ENNReal.ofReal_pos.mpr p.present.property.1).ne')) le_self_add
   · refine iSup_le fun n => finiteMass_le_one p n h.property.le ?_
-    rintro (_ | g) <;> simp [extantPayoff] <;> split <;> simp
+    rintro (_ | g)
+    · exact zero_le _
+    · simp [extantPayoff]; split <;> simp
 
-/-- The origin-conditioned FBD event functional on reconstructed trees (with a traversal order).
+private theorem finiteMass_tsum (p : Rates) (n : ℕ) {X : Type} [MeasurableSpace X]
+    (F : ℕ → X → Option SampledTree → ℝ≥0∞) (hF : ∀ i, Regular (F i)) (x : X) (h : ℝ) :
+    finiteMass p n h (fun g => ∑' i, F i x g) = ∑' i, finiteMass p n h (F i x) := by
+  induction n generalizing X with
+  | zero => simp [finiteMass]
+  | succ n ih =>
+    let M (i : ℕ) (t : ℝ) (g : Option SampledTree) := F i x (SampledTree.mark t g)
+    let L (i : ℕ) (t : ℝ) (l : Option SampledTree) :=
+      finiteMass p n t (fun r => F i x (SampledTree.join t l r))
+    have hm i : Regular (M i) := regular_mark (hF i) measurable_const measurable_id
+    have hl i : Regular (L i) := regular_split p (finiteMass_meas p n) (hF i)
+      measurable_const measurable_id
+    have hm' (t : ℝ) : finiteMass p n t ((fun g => ∑' i, F i x g) ∘ SampledTree.mark t) =
+        ∑' i, finiteMass p n t (M i t) := ih M hm t t
+    have hi' (t : ℝ) (l : Option SampledTree) :
+        finiteMass p n t (fun r => ∑' i, F i x (SampledTree.join t l r)) = ∑' i, L i t l := by
+      apply ih (X := Unit) (fun i _ r => F i x (SampledTree.join t l r)) _ () t
+      intro i U _ v g _ hg
+      exact hF i (fun _ => x) _ measurable_const (plot_join measurable_const (plot_const l) hg)
+    have hl' (t : ℝ) : finiteMass p n t (fun l => finiteMass p n t
+          (fun r => ∑' i, F i x (SampledTree.join t l r))) = ∑' i, finiteMass p n t (L i t) := by
+      simp_rw [hi']; exact ih L hl t t
+    let a := p.birth + p.death + p.fossil
+    let I (i : ℕ) (t : ℝ) := ENNReal.ofReal (Real.exp (-a * (h - t))) *
+      (ENNReal.ofReal p.death * F i x none + ENNReal.ofReal p.fossil * finiteMass p n t (M i t) +
+        ENNReal.ofReal p.birth * finiteMass p n t (L i t))
+    have hI (i : ℕ) : Measurable (I i) := by
+      have h₁ := finiteMass_meas p n measurable_id (hm i)
+      have h₂ := finiteMass_meas p n measurable_id (hl i)
+      dsimp only [id_eq] at h₁ h₂
+      dsimp only [I]; fun_prop
+    unfold finiteMass
+    simp_rw [hm', hl']
+    have hpoint (t : ℝ) : ENNReal.ofReal (Real.exp (-a * (h - t))) *
+        (ENNReal.ofReal p.death * (∑' i, F i x none) +
+          ENNReal.ofReal p.fossil * (∑' i, finiteMass p n t (M i t)) +
+          ENNReal.ofReal p.birth * (∑' i, finiteMass p n t (L i t))) = ∑' i, I i t := by
+      simp only [I, ENNReal.tsum_mul_left, ENNReal.tsum_add]
+    simp_rw [hpoint]
+    rw [lintegral_tsum (fun i => (hI i).aemeasurable)]
+    simp only [ENNReal.tsum_add, ENNReal.tsum_mul_left, I, M, L, Function.comp_def]
+
+private theorem finiteMass_mono (p : Rates) {n m : ℕ} (hn : n ≤ m) (h : ℝ)
+    {F G : Option SampledTree → ℝ≥0∞} (hf : ∀ g, F g ≤ G g) :
+    finiteMass p n h F ≤ finiteMass p m h G := by
+  induction n generalizing m h F G with
+  | zero => simp [finiteMass]
+  | succ n ih =>
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
+    have hnm : n ≤ m := by omega
+    unfold finiteMass
+    apply add_le_add
+    · apply mul_le_mul_right
+      exact add_le_add (mul_le_mul_right (hf _) _) (mul_le_mul_right (hf _) _)
+    · apply lintegral_mono; intro t
+      apply mul_le_mul_right; apply add_le_add
+      · exact add_le_add (mul_le_mul_right (hf _) _)
+          (mul_le_mul_right (ih hnm t (fun _ => hf _)) _)
+      · exact mul_le_mul_right (ih hnm t (fun _ => ih hnm t (fun _ => hf _))) _
+
+private theorem regular_payoff {A : Set SampledTree} (hA : MeasurableSet A) :
+    Regular (fun (_ : Unit) => extantPayoff A) := by
+  classical
+  intro X _ v g _ hg
+  cases hg with
+  | none => exact measurable_const
+  | some h =>
+    obtain ⟨b, hb⟩ := chart_extant h
+    have hs := (show ∀ {Y : Type} [MeasurableSpace Y] {f : Y → SampledTree},
+      SampledTree.Chart f → MeasurableSet (f ⁻¹' A) from hA) h
+    cases b with
+    | false => simpa [extantPayoff, hb] using (measurable_const (a := (0 : ℝ≥0∞)) (α := X))
+    | true => simpa [extantPayoff, hb, Set.indicator, Set.piecewise] using
+        (measurable_const (a := (1 : ℝ≥0∞))).indicator hs
+
+private lemma payoff_union {A : ℕ → Set SampledTree} (hd : Pairwise (Disjoint on A))
+    (g : Option SampledTree) : extantPayoff (⋃ i, A i) g = ∑' i, extantPayoff (A i) g := by
+  classical
+  cases g with
+  | none => simp [extantPayoff]
+  | some x =>
+    by_cases hx : x.hasExtant = true
+    · by_cases hm : ∃ i, x ∈ A i
+      · obtain ⟨i, hi⟩ := hm
+        rw [tsum_eq_single i]
+        · simp [extantPayoff, hx, hi, show x ∈ ⋃ j, A j from mem_iUnion.mpr ⟨i, hi⟩]
+        · intro j hj
+          have hnot : x ∉ A j := fun h => Set.disjoint_left.mp (hd hj) h hi
+          simp [extantPayoff, hx, hnot]
+      · have hn : ∀ i, x ∉ A i := fun i h => hm ⟨i, h⟩
+        simp [extantPayoff, hx, hn]
+    · simp [extantPayoff, hx]
+
+private theorem extantMass_empty (p : Rates) (h : Ioi (0 : ℝ)) : extantMass p h ∅ = 0 := by
+  have hz (n : ℕ) (t : ℝ) : finiteMass p n t (fun _ => 0) = 0 := by
+    induction n generalizing t with
+    | zero => rfl
+    | succ n ih => simp [finiteMass, Function.comp_def, ih]
+  have he : extantPayoff ∅ = fun _ => 0 := by funext g; cases g <;> simp [extantPayoff]
+  simp [extantMass, he, hz]
+
+private theorem extantMass_iUnion (p : Rates) (h : Ioi (0 : ℝ)) {A : ℕ → Set SampledTree}
+    (hA : ∀ i, MeasurableSet (A i)) (hd : Pairwise (Disjoint on A)) :
+    extantMass p h (⋃ i, A i) = ∑' i, extantMass p h (A i) := by
+  let m (n i : ℕ) := finiteMass p n h.val (extantPayoff (A i))
+  have he : extantPayoff (⋃ i, A i) = fun g => ∑' i, extantPayoff (A i) g :=
+    funext (payoff_union hd)
+  have hm : Monotone m := fun _ _ hn i => finiteMass_mono p hn h.val fun _ => le_rfl
+  calc
+    _ = ⨆ n : ℕ, ∑' i, m n i := by
+      unfold extantMass; rw [he]
+      congr 1; funext n
+      exact finiteMass_tsum p n (fun i (_ : Unit) => extantPayoff (A i))
+        (fun i => regular_payoff (hA i)) () h.val
+    _ = ∫⁻ i, ⨆ n, m n i ∂Measure.count := by
+      rw [lintegral_iSup (fun _ => measurable_from_countable _) hm]
+      simp only [lintegral_count]
+    _ = _ := lintegral_count _
+
+/-- The origin-conditioned FBD probability measure on reconstructed trees (with a traversal order).
 For `λ, μ, ψ ≥ 0`, `0 < ρ ≤ 1`, start a single lineage at `h > 0`. Over a gap `u` its no-event
 factor is `exp(−(λ+μ+ψ)u)`. A split of rate `λ` starts two independent copies; extinction of rate
 `μ` leaves no sample; a fossil of rate `ψ` marks a continuing copy. At zero, retain an extant tip
 with probability `ρ`. Prune empty branches: a fossil with sampled descendants is a unary node,
-not a tip. For a tree event `A`, take the supremum of its finite-depth history masses restricted
-to trees with an extant tip and divide by that for all such trees. The probability interpretation
-is for measurable events; no normalization theorem on a space of ranked labeled trees is asserted.
+not a tip. For each measurable event, divide its extant-sampled mass by the total extant-sampled
+mass. The monotone limit of the finite-depth masses is countably additive.
 Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
 first-event recursion for the described process. -/
-def fossilizedBirthDeath (p : Rates) (h : Set.Ioi (0 : ℝ)) (A : Set SampledTree) : ℝ≥0∞ :=
-  extantMass p h A / extantMass p h univ
+def fossilizedBirthDeath (p : Rates) (h : Set.Ioi (0 : ℝ)) : Measure SampledTree :=
+  (extantMass p h univ)⁻¹ • Measure.ofMeasurable (fun A _ => extantMass p h A)
+    (extantMass_empty p h) (extantMass_iUnion p h)
+
+/-- For nonnegative rates, `0 < ρ ≤ 1`, positive origin age `h`, and a measurable tree event `A`,
+the conditioned law evaluates to the ratio of its extant-sampled mass to the total such mass.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+measure construction derived here. -/
+theorem fossilizedBirthDeath_apply (p : Rates) (h : Ioi (0 : ℝ)) {A : Set SampledTree}
+    (hA : MeasurableSet A) :
+    fossilizedBirthDeath p h A = extantMass p h A / extantMass p h univ := by
+  rw [fossilizedBirthDeath, Measure.smul_apply, Measure.ofMeasurable_apply A hA,
+    smul_eq_mul, div_eq_mul_inv, mul_comm]
 
 /-- At nonnegative rates, positive sampling probability `ρ ≤ 1` and positive origin age, the
 extant-conditioned mass of the whole tree space equals one.
 Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
 normalization derived here. -/
 theorem fossilizedBirthDeath_univ (p : Rates) (h : Ioi (0 : ℝ)) :
-    fossilizedBirthDeath p h univ = 1 :=
-  ENNReal.div_self (extantMass_univ_bounds p h).1.ne'
+    fossilizedBirthDeath p h univ = 1 := by
+  rw [fossilizedBirthDeath_apply p h MeasurableSet.univ]
+  exact ENNReal.div_self (extantMass_univ_bounds p h).1.ne'
     ((extantMass_univ_bounds p h).2.trans_lt ENNReal.one_lt_top).ne
+
+/-- The origin-conditioned reconstructed-tree law is a probability measure for all nonnegative
+rates, `0 < ρ ≤ 1` and `h > 0`.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+normalization derived here. -/
+instance instIsProbabilityMeasureFossilizedBirthDeath (p : Rates) (h : Ioi (0 : ℝ)) :
+    IsProbabilityMeasure (fossilizedBirthDeath p h) := ⟨fossilizedBirthDeath_univ p h⟩
+
+/-- For nonnegative rates, `0 < ρ ≤ 1`, `h > 0` and any sequence of pairwise disjoint measurable
+sampled-tree events, the probability of their union is the sum of their probabilities.
+Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:10.1093/sysbio/syw060;
+countable additivity of the finite-depth limit derived here. -/
+theorem fossilizedBirthDeath_iUnion (p : Rates) (h : Ioi (0 : ℝ)) {A : ℕ → Set SampledTree}
+    (hA : ∀ i, MeasurableSet (A i)) (hd : Pairwise (Disjoint on A)) :
+    fossilizedBirthDeath p h (⋃ i, A i) = ∑' i, fossilizedBirthDeath p h (A i) :=
+  measure_iUnion hd hA
 
 /-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, `c₁ = √((λ−μ−ψ)² + 4λψ)`.
 Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919. -/
