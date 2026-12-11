@@ -4,7 +4,7 @@ The pumping argument for the block-partition net concerns a proposed intersectio
 
 ## Expansion
 
-Use the three forms of accepting runs in §4.3 to describe which blocks can be pumped along with both suffixes. The local part of the argument must identify a common block index. The synchronization in §4.4 must also align the lengths: its output is one word accepted by all the proposed factors and rejected by the block-partition net. Separate this argument from its adaptation in §5, where the suffix comes after a fixed prefix and the first counter of the block-partition net need not start at zero.
+In §4.3 the proof uses two bounds from §4.2 to find a common block index. Lemma 1 bounds the counter along a one-letter run with no positive cycle. Lemma 2 forces a nonnegative cycle in every sufficiently long one-letter run from a fixed configuration. Track where each bound enters the three forms of accepting runs on pp. 238–239. The synchronization in §4.4 must also align the lengths: its output is one word accepted by all the proposed factors and rejected by the block-partition net. Separate this argument from its adaptation in §5, where the suffix comes after a fixed prefix and the first counter of the block-partition net need not start at zero.
 
 ## Depends on
 
@@ -13,6 +13,8 @@ Use the three forms of accepting runs in §4.3 to describe which blocks can be p
 
 ## Proof depends on
 
+- [Counter bound without a positive cycle](counter-bound-without-positive-cycle.md) (Lemma 1).
+- [Long one-letter runs contain a nonnegative cycle](long-one-letter-run-nonnegative-cycle.md) (Lemma 2).
 - [A pumpable simple cycle in a one-letter run](pumpable-simple-cycle.md)
 - [Pumping a one-letter run in factorial steps](factorial-pumping.md)
 

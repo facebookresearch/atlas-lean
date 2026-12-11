@@ -15,6 +15,8 @@ Counter nets, finite automata with counters over the natural numbers and no zero
 The two decision problems differ in how many lower-dimensional nets are allowed: primality rules out every finite intersection, whereas dimension-minimality rules out a single equivalent net. For one-counter nets both are undecidable because regularity is undecidable. The two-counter result uses the following witness and reduction instead. In contrast, regularity of deterministic counter nets is decidable (Almagor, Avni, Sinclair-Banks and Yeshurun, [FoSSaCS 2024](https://doi.org/10.1007/978-3-031-57231-9_11), §1 and Theorem 3).
 
 - [The two-counter net for partitioning blocks](block-partition-net.md)
+- [Counter bound without a positive cycle](counter-bound-without-positive-cycle.md)
+- [Long one-letter runs contain a nonnegative cycle](long-one-letter-run-nonnegative-cycle.md)
 - [A pumpable simple cycle in a one-letter run](pumpable-simple-cycle.md)
 - [Pumping a one-letter run in factorial steps](factorial-pumping.md)
 - [Pumping the same block in several one-counter nets](synchronizing-block-pumping.md)

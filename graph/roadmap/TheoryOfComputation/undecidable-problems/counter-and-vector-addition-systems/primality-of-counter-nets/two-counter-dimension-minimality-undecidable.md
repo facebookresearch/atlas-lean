@@ -10,6 +10,8 @@ No algorithm decides dimension-minimality for all two-counter nets. A two-counte
 
 ## Proof depends on
 
+The separator construction many-one reduces **non-containment** to dimension-minimality: given one-counter nets $\mathcal A,\mathcal B$, its output $\mathcal C$ is dimension-minimal exactly when $L(\mathcal A)\not\subseteq L(\mathcal B)$ (§5, footnote 5 and Figure 3). A decider for non-containment would decide containment by negating its answer.
+
 - [Language containment for one-counter nets is undecidable](one-counter-language-containment.md)
 - [The separator construction for two one-counter nets](separator-construction.md)
 - [Containment makes the second counter unnecessary](containment-case.md)
