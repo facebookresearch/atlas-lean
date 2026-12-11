@@ -14,9 +14,11 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 /-!
 # Cooperative binary hat guesses with abstention
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §1.9, Exercise 1.18(2)–(4), pp. 25–26.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.18(2)–(4), pp. 25–26, asks for the optimal sink
+fraction, its upper bound and attainment at Hamming lengths. The general sharpness result here
+is conditional on a supplied radius-one perfect code, with a concrete three-hat example.
 -/
 
 public section
@@ -67,7 +69,11 @@ For any $n$-player strategy $S$, assignment $x$ and index $i$, suppose that $i$ 
 correctly at $x$. On changing only the hat at $i$, the observation at $i$ is unchanged, so
 the new assignment loses regardless of all other guesses.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §1.9, Exercise 1.18(2)–(3), p. 26. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.18(2)–(3), p. 26, asks for the graph formulation
+and upper bound. The flipped-neighbor loss lemma is proved here from the fact that a player
+cannot observe their own bit. -/
 theorem loses_after_flip {n : ℕ} (S : Strategy n) (x : Hats n) (i : Fin n)
     (hi : S i (fun j ↦ x j) = some (x i)) : ¬ Wins S (flip x i) := by
   intro h
@@ -109,7 +115,10 @@ private lemma sink_rule {n} (S : Strategy n) (x : Hats n) : Sink (fromRule S) x 
 For a player $i$ among $n$, retain the supplied view on every other index and put the
 hypothetical color $b$ at $i$. This uses no information about the player's actual color.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §1.9, Exercise 1.18(2), p. 26 (local observations). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.18(2), p. 26, asks for the graph formulation. The
+two-completion operation is defined here to implement local observations. -/
 @[expose] def fill {n} (i : Fin n) (v : {j : Fin n // j ≠ i} → Bool) (b : Bool) : Hats n :=
   fun j ↦ if h : j = i then b else v ⟨j, h⟩
 
@@ -159,7 +168,11 @@ In any directed cube graph on $n$ binary hats, the number of positive-in-degree 
 most $n$ times the number of remaining vertices. Choose one incoming flip at each sink; its
 tail has an outgoing edge, and the tail and coordinate uniquely recover the sink.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §1.9, Exercise 1.18(3), p. 26. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.18(3), p. 26, asks for the sink-fraction upper
+bound from the out-degree bound. The injection from sinks into nonsinks paired with a
+coordinate is the counting proof used here. -/
 theorem sink_count_le {n : ℕ} (G : Graph n) :
     (univ.filter (Sink G)).card ≤ n * (univ.filter fun x ↦ ¬ Sink G x).card := by
   classical
@@ -230,7 +243,11 @@ theorem winProb_le {n : ℕ} (S : Strategy n) : winProb S ≤ n / ((n : ℝ) + 1
 A finite set $C$ of $n$-bit words is perfect here if every assignment belongs to the closed
 Hamming ball of radius one around exactly one member of $C$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §1.9, Exercise 1.18(4), p. 26 (perfect-code hypothesis). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.18(4), p. 26, asks for an attaining graph at
+$n=2^r-1$ and hints at Hamming codes. Unique radius-one covering is the hypothesis on a
+supplied code used here. -/
 abbrev Perfect {n : ℕ} (C : Finset (Hats n)) := ∀ x, ∃! c : C, x ∈ Hamming.ball c.val 1
 
 /-- **Guess away from the code.**
@@ -238,7 +255,11 @@ Given a set $C$ of binary words of length $n$, player $i$ tests the two completi
 observed hats. If precisely one completion belongs to $C$, guess the color of the other;
 otherwise abstain. The rule is defined even if $C$ is not perfect.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §1.9, Exercise 1.18(4), p. 26 (strategy from a code). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.18(4), p. 26, suggests a Hamming code for
+attainment. The two-completion rule guessing away from a given set, defined even without
+perfectness, is constructed here. -/
 @[expose] def codeStrategy {n : ℕ} (C : Finset (Hats n)) : Strategy n := fun i v ↦
   let f := decide (fill i v false ∈ C)
   let t := decide (fill i v true ∈ C)
@@ -263,7 +284,11 @@ from every assignment. Each player guesses the color giving an assignment outsid
 exactly one of their two completions lies in $C$; otherwise they abstain. The team makes at
 least one guess and no wrong guesses on $x$ exactly when $x\notin C$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §1.9, Exercise 1.18(4), p. 26 (perfect-code strategy). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.18(4), p. 26, asks for an attaining graph at
+Hamming lengths. Here the exact loss set is proved to be the supplied radius-one perfect code
+for the particular guessing rule. -/
 theorem wins_code_iff {n : ℕ} (C : Finset (Hats n)) (hp : Perfect C) (x : Hats n) :
     Wins (codeStrategy C) x ↔ x ∉ C := by
   let G : Graph n := fun w j ↦ match j with | none => false | some _ => decide (w ∈ C)
@@ -305,7 +330,11 @@ If $C$ is a radius-one perfect code on $n$ binary hats, its local guessing strat
 $n/(n+1)$ under independent fair hats. This assumes a perfect code at the indicated length;
 it does not assert their existence at arbitrary lengths.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §1.9, Exercise 1.18(4), p. 26 (conditional sharpness). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §1.9, Exercise 1.18(4), p. 26, asks for existence at $n=2^r-1$.
+Here the optimal probability follows from any supplied perfect binary radius-one code;
+existence at the family of lengths is not proved here. -/
 theorem winProb_code {n : ℕ} (C : Finset (Hats n)) (hp : Perfect C) :
     winProb (codeStrategy C) = n / ((n : ℝ) + 1) := by
   rw [prob_count]
