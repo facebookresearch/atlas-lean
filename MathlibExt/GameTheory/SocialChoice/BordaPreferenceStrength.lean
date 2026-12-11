@@ -21,7 +21,11 @@ signed number of ranks above $b$ in both profiles, the Borda score comparison of
 is unchanged, including a tie. Scores count the number of candidates below each candidate on
 each ballot; adding one point per voter to every score leaves the comparison unchanged.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §§13.5–13.6, pp. 220 and 222. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors’ version of 13 December 2016, §13.5(4), p. 220, defines signed preference strengths, and
+§13.6, p. 222, states the property for Borda scores with ranks worth $m$ through $1$. The
+zero-based scoring convention and exact preservation of score comparisons, including equality
+before any tie-break, are justified here. -/
 theorem borda_comparison_of_rank_gaps_eq {A I : Type*} [Fintype A] [DecidableEq A] [Fintype I]
     (P Q : Profile A I) (a b : A)
     (h : ∀ i, (rankAbove (P i) b : ℤ) - rankAbove (P i) a =
