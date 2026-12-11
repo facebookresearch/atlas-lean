@@ -45,9 +45,13 @@ $m$-by-$n$ binary check matrices, without conditioning on their rank, the expect
 of kernel words of positive weight $w$ is $\binom nw 2^{-m}$. The zero word is always in the
 code and is excluded from this formula.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, online
-Version 7.2, fourth printing March 28, 2005, §13.5, (13.8)–(13.12), p. 211.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*,
+August 26, 2025, Exercise 11.15(2), pp. 230–231, asks for the mean weight counts of
+independent Bernoulli parity checks in a sparse ensemble. The positive-weight formula for
+uniformly random binary matrices with arbitrary dimensions and no rank conditioning is proved
+here. <https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>
+The statement and proof here are this formalization’s own. -/
 public theorem random_parity_weight_spectrum (n m w : ℕ) (hw : 0 < w) :
     let M := Matrix (Fin m) (Fin n) (ZMod 2)
     let S := univ.filter fun x : Fin n → ZMod 2 => hammingNorm x = w
