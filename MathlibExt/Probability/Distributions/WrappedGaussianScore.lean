@@ -82,10 +82,12 @@ theorem hasDerivAt_log_wrappedNormalDensity (μ x v : Fin p → ℝ) {C : Matrix
       rw [dotProduct_mulVec, ← mulVec_transpose, ht, dotProduct_comm]
     change _ * exp (-((liftAngle (x + s • v) k - μ) ⬝ᵥ C⁻¹ *ᵥ (liftAngle (x + s • v) k - μ)) / 2) =
       (_ * exp (-(z ⬝ᵥ C⁻¹ *ᵥ z) / 2)) * exp (s * (-(v ⬝ᵥ C⁻¹ *ᵥ z))) * exp (-(s ^ 2 * d) / 2)
-    rw [hv, mul_assoc, mul_assoc, ← exp_add, ← exp_add]
-    congr 2
-    simp only [mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add, dotProduct_smul,
-      smul_dotProduct, smul_eq_mul, hsym, d]
+    have hq : -((z + s • v) ⬝ᵥ C⁻¹ *ᵥ (z + s • v)) / 2 =
+        -(z ⬝ᵥ C⁻¹ *ᵥ z) / 2 + s * (-(v ⬝ᵥ C⁻¹ *ᵥ z)) + -(s ^ 2 * d) / 2 := by
+      simp only [mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add, dotProduct_smul,
+        smul_dotProduct, smul_eq_mul, hsym, d]
+      ring
+    rw [hv, hq, exp_add, exp_add]
     ring
   have hse (s : ℝ) : Summable fun k => a k * exp (s * c k) := by
     refine ((summable_liftDensity μ (x + s • v) hC).div_const (e s)).congr fun k => ?_
@@ -102,7 +104,7 @@ theorem hasDerivAt_log_wrappedNormalDensity (μ x v : Fin p → ℝ) {C : Matrix
   have hder : HasDerivAt (fun s : ℝ => wrappedNormalDensity μ C (x + s • v))
       (∑' k, a k * c k) 0 := by
     simp only [hfun]
-    simpa [e] using hprod
+    simpa [e, Pi.mul_def] using hprod
   have hx := (wrappedNormalDensity_pos μ x hC).ne'
   have hlog := hder.log (by simpa using hx)
   apply hlog.congr_deriv
