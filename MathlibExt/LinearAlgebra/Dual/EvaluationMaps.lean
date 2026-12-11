@@ -48,10 +48,10 @@ private theorem linearCombination_eq_dualMap_comp (φ : Fin m → Dual K V) :
 a field $K$, with algebraic dual $V^*$. For a finite list $(v_i)_{i=1}^m$ in $V$, its span is
 $V$ if and only if $V^* \to K^m$, $f \mapsto (f(v_i))_{i=1}^m$, is injective.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, Exercise 24(a) in
-Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf), for finite-dimensional real or
-complex spaces (chapter assumptions, p. 51). The extension to arbitrary dimension and arbitrary
-fields is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Exercise 24(a) in Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf#page=131), for
+finite-dimensional real or complex spaces (chapter assumptions, p. 51). The extension to
+arbitrary dimension and arbitrary fields is derived here. -/
 theorem span_range_eq_top_iff_injective_pi_eval (v : Fin m → V) :
     Submodule.span K (Set.range v) = ⊤ ↔
       Function.Injective (LinearMap.pi fun i ↦ Dual.eval K V (v i)) := by
@@ -63,10 +63,10 @@ theorem span_range_eq_top_iff_injective_pi_eval (v : Fin m → V) :
 field $K$, with algebraic dual $V^*$. A finite list $(v_i)_{i=1}^m$ in $V$ is linearly independent
 if and only if the evaluation map $V^* \to K^m$, $f \mapsto (f(v_i))_{i=1}^m$, is surjective.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, Exercise 24(b) in
-Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf), for finite-dimensional real or
-complex spaces (chapter assumptions, p. 51). The extension to arbitrary dimension and arbitrary
-fields is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Exercise 24(b) in Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf#page=131), for
+finite-dimensional real or complex spaces (chapter assumptions, p. 51). The extension to
+arbitrary dimension and arbitrary fields is derived here. -/
 theorem linearIndependent_iff_surjective_pi_eval (v : Fin m → V) :
     LinearIndependent K v ↔
       Function.Surjective (LinearMap.pi fun i ↦ Dual.eval K V (v i)) := by
@@ -78,10 +78,10 @@ theorem linearIndependent_iff_surjective_pi_eval (v : Fin m → V) :
 over a field $K$, with algebraic dual $V^*$. A finite list $(f_i)_{i=1}^m$ in $V^*$ spans $V^*$
 if and only if $V \to K^m$, $x \mapsto (f_i(x))_{i=1}^m$, is injective.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, Exercise 25(a) in
-Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf), for finite-dimensional real or
-complex spaces (chapter assumptions, p. 51). The extension to arbitrary dimension and arbitrary
-fields is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Exercise 25(a) in Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf#page=131), for
+finite-dimensional real or complex spaces (chapter assumptions, p. 51). The extension to
+arbitrary dimension and arbitrary fields is derived here. -/
 theorem span_range_eq_top_iff_injective_pi (φ : Fin m → Dual K V) :
     Submodule.span K (Set.range φ) = ⊤ ↔ Function.Injective (LinearMap.pi φ) := by
   rw [← dualMap_surjective_iff, ← Fintype.range_linearCombination, range_eq_top,
@@ -92,10 +92,10 @@ theorem span_range_eq_top_iff_injective_pi (φ : Fin m → Dual K V) :
 a field $K$, with algebraic dual $V^*$. A finite list $(f_i)_{i=1}^m$ in $V^*$ is linearly
 independent if and only if $V \to K^m$, $x \mapsto (f_i(x))_{i=1}^m$, is surjective.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, Exercise 25(b) in
-Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf), for finite-dimensional real or
-complex spaces (chapter assumptions, p. 51). The extension to arbitrary dimension and arbitrary
-fields is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Exercise 25(b) in Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf#page=131), for
+finite-dimensional real or complex spaces (chapter assumptions, p. 51). The extension to
+arbitrary dimension and arbitrary fields is derived here. -/
 theorem linearIndependent_iff_surjective_pi (φ : Fin m → Dual K V) :
     LinearIndependent K φ ↔ Function.Surjective (LinearMap.pi φ) := by
   rw [← dualMap_injective_iff, linearIndependent_iff_injective_fintypeLinearCombination,
@@ -107,9 +107,9 @@ vector space over a field $K$. For a linearly independent list $f_1,\ldots,f_m$ 
 dual, $\dim (\bigcap_{i=1}^m \ker f_i) = \dim V-m$, with subtraction in the natural numbers.
 The empty intersection denotes $V$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, Exercise 28 in
-Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf), for real or complex scalars (chapter
-assumptions, p. 51). The extension to arbitrary fields is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Exercise 28 in Section 3F, p. 117 (https://linear.axler.net/LADR4e.pdf#page=131), for real or
+complex scalars (chapter assumptions, p. 51). The extension to arbitrary fields is derived here. -/
 theorem finrank_iInf_ker_of_linearIndependent [FiniteDimensional K V] {φ : Fin m → Dual K V}
     (h : LinearIndependent K φ) :
     finrank K ↥(⨅ i, ker (φ i)) = finrank K V - m := by
