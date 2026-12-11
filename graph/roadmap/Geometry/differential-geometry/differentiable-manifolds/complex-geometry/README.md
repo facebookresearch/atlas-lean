@@ -6,6 +6,7 @@ Manifolds with complex or almost complex structures and Riemann surfaces, with s
 - [Maximum modulus principle on complex manifolds](maximum-modulus-principle-on-complex-manifolds/README.md)
 - [Local polynomial approximation of smooth CR functions](local-polynomial-approximation-of-cr-data/README.md)
 - [Segre germs of real-analytic hypersurfaces](segre-varieties-of-real-hypersurfaces/README.md)
+- [Tangential CR functions and local holomorphic extension](cr-functions-on-real-hypersurfaces/README.md)
 - [Almost complex structures on vector spaces](almost-complex-structures-on-vector-spaces/README.md)
 - [Ample rank-two bundles without Griffiths-positive metrics](ample-quadric-bundles-without-positive-curvature.md)
 - [Automorphisms of Riemann surfaces](automorphisms-of-riemann-surfaces/README.md)
