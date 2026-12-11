@@ -33,15 +33,20 @@ example : IsLocallyExponentiallyStable (-(field (1 / 4) (1 / 2) 1)) (coexistence
   (repelling_coexistence (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num [hopfThreshold])).1
 
+example : ¬ IsLyapunovStable (field (1 / 4) (1 / 2) 1) (coexistence (1 / 4) (1 / 2)) :=
+  unstable_coexistence (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [hopfThreshold])
+
 -- At the crossing the complex eigenvalues have frequency √(1/6), including the factor r.
 example : let J := jacobian (1 / 3) (1 / 2) 1 (coexistence (1 / 3) (1 / 2))
     J.trace = 0 ∧ J.det = 1 / 6 := by
   norm_num [jacobian, coexistence, preyStar, Matrix.trace_fin_two, Matrix.det_fin_two]
 
 -- At the collision H = 1, no strictly positive equilibrium survives.
-example : ¬ ∃! x : Fin 2 → ℝ, (0 < x 0 ∧ 0 < x 1) ∧ field 1 (1 / 2) 1 x = 0 := by
-  rw [unique_coexistence_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-  norm_num
+example : ¬ ∃ x : Fin 2 → ℝ, (0 < x 0 ∧ 0 < x 1) ∧ field 1 (1 / 2) 1 x = 0 := by
+  rintro ⟨x, ⟨hu, hv⟩, hx⟩
+  rcases (equilibrium_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num) hu.le).1 hx with
+    h | h | h <;> rw [h] at hv <;> norm_num [coexistence, preyStar] at hv
 
 -- At the other boundary coexistence hits the prey axis, with zero determinant.
 example : coexistence 1 (1 / 2) = ![1, 0] ∧ (jacobian 1 (1 / 2) 1 ![1, 0]).det = 0 := by

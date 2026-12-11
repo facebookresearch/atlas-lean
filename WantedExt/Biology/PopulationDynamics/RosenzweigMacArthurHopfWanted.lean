@@ -13,7 +13,14 @@ public import Domains.Biology.PopulationDynamics.RosenzweigMacArthurHopf
 public import Mathlib.Dynamics.OmegaLimit
 public import Mathlib.Topology.Connected.Basic
 
-/-! # Periodic orbits below the Rosenzweig–MacArthur threshold -/
+/-!
+# Periodic orbits below the Rosenzweig–MacArthur threshold
+
+The `common_cycle_encircles` conclusion is exactly the geometric input to the proved
+`Domains.Biology.PopulationDynamics.RosenzweigMacArthur.enrichment_axis_approach`: for fixed
+`0 < r < 1` and `H → 0` from above, every positive encircling cycle visits prey densities
+below `rH/(1-r)`, without any assumption that cycles are unique or nested.
+-/
 
 @[expose] public section
 

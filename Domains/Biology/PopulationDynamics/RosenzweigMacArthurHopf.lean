@@ -13,6 +13,7 @@ public import Domains.Biology.Ecology.RosenzweigMacArthur
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import Mathlib.Analysis.RCLike.Sqrt
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
+import MathlibExt.Analysis.ODE.PolyhedralInvariant
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -84,22 +85,26 @@ theorem rescale_field (p : Ecology.RosenzweigMacArthur.Params) {U : ℝ} (hU : 0
   fin_cases i <;> simp [field, capacityPredation, Ecology.RosenzweigMacArthur.Params.field,
     ← add_div] <;> field_simp <;> ring
 
-/-- For any real `H, r`, the coexistence prey coordinate is `u* = r H/(1-r)`
-(the total quotient is zero at `r=1`).
+/-- The totalized candidate prey coordinate is `u* = rH/(1-r)`, zero by convention at `r=1`.
+In the biological regime `H>0`, `0<r<1`, it is the prey coordinate of a positive equilibrium
+precisely when `H < (1-r)/r`.
 
 Hypotheses: `H,r ∈ ℝ`; no sign restrictions.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.3). -/
 def preyStar (H r : ℝ) : ℝ := r * H / (1 - r)
 
 /-- For real `H, r`, the candidate coexistence point is `(u*, (1-u*)(u*+H))`, where
-`u*=rH/(1-r)`. The definition does not assert that the two coordinates are positive.
+`u*=rH/(1-r)`. In the biological regime `H>0`, `0<r<1`, both coordinates are positive exactly
+when `H < (1-r)/r`; evaluating the formula outside this regime does not assert coexistence.
 
 Hypotheses: `H,r ∈ ℝ`; no sign restrictions.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.3). -/
 def coexistence (H r : ℝ) : Fin 2 → ℝ :=
   ![preyStar H r, (1 - preyStar H r) * (preyStar H r + H)]
 
-/-- For real `r`, the critical value is `Hc = (1-r)/(1+r)`, with the quotient zero at `r=-1`.
+/-- The candidate threshold formula `Hc=(1-r)/(1+r)` is defined for every real `r`, with
+quotient zero at `r=-1`. Its interpretation as a positive critical value of `H` for the
+coexistence equilibrium uses `0<r<1`, `H>0` and `k>0` (`hopf_crossing`).
 
 Hypotheses: `r ∈ ℝ`; no sign restrictions.
 Sources: Feng and Li, arXiv:1104.4355v2, (4.5), (7.6). -/
@@ -504,17 +509,111 @@ theorem repelling_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r <
   · apply (isHurwitz_iff_trace_neg_and_det_pos _).2
     exact ⟨by simpa using htr, by simpa [J, Matrix.det_neg] using hdet⟩
 
-/-- Below the threshold the nonlinear system is unstable in forward time: some fixed `ε > 0`
-is reached by a solution segment starting within any prescribed `δ > 0` of coexistence.
+/-- Every nonnegative initial state admits a global forward solution with nonnegative coordinates.
+A weighted biomass `k u + v` is bounded by the larger of its initial value and `(1+kr)²/(4r)`.
+
+Hypotheses: `H,r,k > 0` and both coordinates of `q` are nonnegative.
+Sources: Derived here from Feng and Li, arXiv:1104.4355v2, (4.1)–(4.2), by invariance of the
+triangle cut out by the coordinate axes and the biomass bound. -/
+theorem exists_forward_nonneg {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hk : 0 < k)
+    {q : Fin 2 → ℝ} (hq₀ : 0 ≤ q 0) (hq₁ : 0 ≤ q 1) :
+    ∃ x, x 0 = q ∧ IsForwardSolution (field H r k) x ∧ ∀ t ≥ 0,
+      0 ≤ x t 0 ∧ 0 ≤ x t 1 ∧
+        k * x t 0 + x t 1 ≤ max (k * q 0 + q 1) ((1 + k * r) ^ 2 / (4 * r)) := by
+  let M := max (k * q 0 + q 1) ((1 + k * r) ^ 2 / (4 * r))
+  let U : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 0
+  let V : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 1
+  let L : Fin 3 → (Fin 2 → ℝ) →L[ℝ] ℝ := ![-U, -V, k • U + V]
+  let b : Fin 3 → ℝ := ![0, 0, M]
+  let P := polyhedron L b
+  have mem {z : Fin 2 → ℝ} : z ∈ P ↔ 0 ≤ z 0 ∧ 0 ≤ z 1 ∧ k * z 0 + z 1 ≤ M := by
+    constructor
+    · intro hz
+      exact ⟨by simpa [L, b, U] using hz 0, by simpa [L, b, V] using hz 1, hz 2⟩
+    · rintro ⟨hu, hv, hm⟩ i
+      fin_cases i
+      · simpa [L, b, U] using hu
+      · simpa [L, b, V] using hv
+      · exact hm
+  have hP : Bornology.IsBounded P := by
+    apply (isCompact_Icc (α := Fin 2 → ℝ) (a := 0) (b := ![M / k, M])).isBounded.subset
+    intro z hz
+    obtain ⟨hu, hv, hm⟩ := mem.1 hz
+    constructor
+    · intro i; fin_cases i <;> assumption
+    · intro i; fin_cases i
+      · change z 0 ≤ M / k
+        rw [le_div_iff₀ hk]; nlinarith
+      · change z 1 ≤ M
+        linarith [mul_nonneg hk.le hu]
+  have hC : ContDiffOn ℝ 1 (field H r k) P := fun z hz =>
+    (smooth_field (add_pos_of_nonneg_of_pos (mem.1 hz).1 hH).ne').contDiffWithinAt
+  obtain ⟨K, hK⟩ := hC.exists_lipschitzOnWith one_ne_zero (convex_polyhedron L b)
+    (Metric.isCompact_of_isClosed_isBounded (isClosed_polyhedron L b) hP)
+  obtain ⟨g, hg, hfg⟩ := hK.extend_pi
+  have faces : ∀ z ∈ P, ∀ i, L i z = b i → L i (g z) ≤ 0 := by
+    intro z hz i hi
+    rw [← hfg hz]
+    fin_cases i
+    · change -z 0 = 0 at hi
+      have hu : z 0 = 0 := neg_eq_zero.mp hi
+      simp [L, U, field, hu]
+    · change -z 1 = 0 at hi
+      have hv : z 1 = 0 := neg_eq_zero.mp hi
+      simp [L, V, field, hv]
+    · change k * z 0 + z 1 = M at hi
+      change k * (z 0 * (1 - z 0) - z 0 / (z 0 + H) * z 1) +
+        k * (z 0 / (z 0 + H) - r) * z 1 ≤ 0
+      have hb := (div_le_iff₀ (show 0 < 4 * r by positivity)).1 (le_max_right (k * q 0 + q 1)
+        ((1 + k * r) ^ 2 / (4 * r)))
+      change (1 + k * r) ^ 2 ≤ M * (4 * r) at hb
+      rw [← hi] at hb
+      have hmass : z 0 * (1 - z 0) - r * z 1 ≤ 0 := by
+        nlinarith [sq_nonneg (2 * z 0 - (1 + k * r))]
+      nlinarith [mul_nonpos_of_nonneg_of_nonpos hk.le hmass]
+  obtain ⟨x, hx, hall⟩ := exists_forward_solution_polyhedron hg.locallyLipschitz hP faces 0
+    (mem.2 ⟨hq₀, hq₁, le_max_left _ _⟩)
+  exact ⟨x, hx, fun t ht => (hfg (hall t ht).1).symm ▸ (hall t ht).2,
+    fun t ht => mem.1 (hall t ht).1⟩
+
+-- Join the reverse-time trajectory on the left to a forward trajectory on the right. At zero
+-- both the states and their derivatives agree, so the join is differentiable there too.
+private theorem glue_orbit {F : (Fin 2 → ℝ) → Fin 2 → ℝ} {y w : ℝ → Fin 2 → ℝ}
+    (hy : IsForwardSolution (-F) y) (hw : IsForwardSolution F w) (hm : y 0 = w 0) :
+    ∃ z : ℝ → Fin 2 → ℝ, (∀ t ≤ 0, z t = y (-t)) ∧ ∀ t, HasDerivAt z (F (z t)) t := by
+  let z := fun t : ℝ => if t ≤ 0 then y (-t) else w t
+  have left {t : ℝ} (ht : t ≤ 0) : z t = y (-t) := if_pos ht
+  have right {t : ℝ} (ht : 0 ≤ t) : z t = w t := by
+    rcases ht.eq_or_lt with h | h
+    · subst t; simpa [z] using hm
+    · exact if_neg h.not_ge
+  have dl {t : ℝ} (ht : t ≤ 0) : HasDerivAt (fun s => y (-s)) (F (y (-t))) t := by
+    simpa [Function.comp_def] using (hy (-t) (neg_nonneg.mpr ht)).scomp t (hasDerivAt_id t).neg
+  refine ⟨z, fun _ ht => left ht, fun t => ?_⟩
+  rcases lt_trichotomy t 0 with ht | rfl | ht
+  · rw [left ht.le]
+    apply (dl ht.le).congr_of_eventuallyEq
+    filter_upwards [gt_mem_nhds ht] with s hs using left hs.le
+  · have h₁ : HasDerivWithinAt z (F (z 0)) (Set.Iic 0) 0 := by
+      rw [left le_rfl]
+      exact (dl le_rfl).hasDerivWithinAt.congr_of_mem (fun _ hs => left hs) le_rfl
+    have h₂ : HasDerivWithinAt z (F (z 0)) (Set.Ici 0) 0 := by
+      rw [right le_rfl]
+      exact (hw 0 le_rfl).hasDerivWithinAt.congr_of_mem (fun _ hs => right hs) le_rfl
+    exact (h₁.union h₂).hasDerivAt (by simp)
+  · rw [right ht.le]
+    apply (hw t ht.le).congr_of_eventuallyEq
+    filter_upwards [lt_mem_nhds ht] with s hs using right hs.le
+
+/-- Below the threshold the nonlinear system is not Lyapunov stable: a fixed positive escape
+distance is reached by global forward solutions starting arbitrarily close to coexistence.
 
 Hypotheses: `H > 0`, `0 < r < 1`, `k > 0`, and `H < (1-r)/(1+r)`.
-Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.5); derived here by reversing an attracting
-trajectory of the negative field. -/
+Sources: Feng and Li, arXiv:1104.4355v2, §4, (4.5); derived here by extending reversed
+attracting trajectories with the forward existence theorem in the nonnegative quadrant. -/
 theorem unstable_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 1)
     (hk : 0 < k) (h : H < hopfThreshold r) :
-    ∃ ε > 0, ∀ δ > 0, ∃ T ≥ 0, ∃ x : ℝ → Fin 2 → ℝ,
-      ‖x 0 - coexistence H r‖ < δ ∧ (∀ t ∈ Set.Icc 0 T, HasDerivAt x (field H r k (x t)) t) ∧
-        ε ≤ ‖x T - coexistence H r‖ := by
+    ¬ IsLyapunovStable (field H r k) (coexistence H r) := by
   let e := coexistence H r
   obtain ⟨⟨ρ, C, α, hρ, _, hα, decay⟩, η, hη, existsSol⟩ :=
     repelling_coexistence hH hr hr' hk h
@@ -531,16 +630,73 @@ theorem unstable_coexistence {H r k : ℝ} (hH : 0 < H) (hr : 0 < r) (hr' : r < 
     have hpos : Tendsto (fun t : ℝ => α * t) atTop atTop := tendsto_id.const_mul_atTop hα
     simpa using ((Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp hpos)).const_mul C
       |>.mul_const d)
-  refine ⟨d, hd, fun δ hδ => ?_⟩
+  have hco := h.trans (div_lt_div_of_pos_left (sub_pos.mpr hr') hr (by linarith : r < 1 + r))
+  obtain ⟨he₀, he₁⟩ := (coexistence_pos_iff hH hr hr').2 hco
+  obtain ⟨w, hwq, hw, _⟩ := exists_forward_nonneg (q := q) hH hr hk
+    (add_nonneg he₀.le hd.le) (add_nonneg he₁.le hd.le)
+  obtain ⟨z, hzleft, hz⟩ := glue_orbit hsol hw (hy.trans hwq.symm)
+  apply not_isLyapunovStable_of_escape hd
+  intro δ hδ
   obtain ⟨T, hT, hsmall⟩ := ((eventually_ge_atTop (0 : ℝ)).and (hlim.eventually_lt_const hδ)).exists
-  refine ⟨T, hT, fun t => y (T - t), ?_, ?_, ?_⟩
+  refine ⟨fun t => z (t - T), fun t _ => ?_, ?_, T, hT, ?_⟩
+  · simpa [Function.comp_def] using (hz (t - T)).scomp t ((hasDerivAt_id t).sub_const T)
   · have hle := decay y hsol (hstart ▸ hdρ) T hT
     rw [hstart] at hle
-    simpa using hle.trans_lt hsmall
-  · intro t ht
-    have hrev : HasDerivAt (fun s : ℝ => T - s) (-1) t := (hasDerivAt_id t).const_sub T
-    simpa [Function.comp_def] using (hsol (T - t) (sub_nonneg.mpr ht.2)).scomp t hrev
-  · simpa [e] using hstart.ge
+    simpa [hzleft _ (neg_nonpos.mpr hT)] using hle.trans_lt hsmall
+  · simpa [hzleft 0 le_rfl, e] using hstart.ge
+
+-- A set enclosing `e` meets the horizontal half-line strictly to the left of `e`:
+-- otherwise that entire unbounded half-line lies in the complement component of `e`.
+private theorem exists_left_of_encircles {S : Set (Fin 2 → ℝ)} {e : Fin 2 → ℝ}
+    (he : e ∉ S) (hb : Bornology.IsBounded (connectedComponentIn Sᶜ e)) :
+    ∃ x ∈ S, x 0 < e 0 := by
+  by_contra! h
+  let ray := fun t : ℝ => ![e 0 - |t|, e 1]
+  have h₀ : ray 0 = e := by funext i; fin_cases i <;> simp [ray]
+  have hcont : Continuous ray := by
+    apply continuous_pi
+    intro i; fin_cases i
+    · exact continuous_const.sub continuous_abs
+    · exact continuous_const
+  have hsub : Set.range ray ⊆ Sᶜ := by
+    rintro _ ⟨t, rfl⟩ ht
+    have hx : e 0 ≤ e 0 - |t| := h _ ht
+    have ht₀ : t = 0 := abs_eq_zero.mp (by linarith [abs_nonneg t])
+    exact he (ht₀ ▸ h₀ ▸ ht)
+  have hcomp := (isPreconnected_range hcont).subset_connectedComponentIn ⟨0, h₀⟩ hsub
+  obtain ⟨R, hR⟩ := hb.subset_closedBall 0
+  let T := |e 0| + |R| + 1
+  have hT : 0 ≤ T := by dsimp [T]; positivity
+  have hball := hR (hcomp (Set.mem_range_self T))
+  rw [Metric.mem_closedBall, dist_zero_right] at hball
+  have hn := (norm_le_pi_norm (ray T) 0).trans hball
+  change |e 0 - |T|| ≤ R at hn
+  rw [abs_of_nonneg hT] at hn
+  have hleft := (abs_le.mp hn).1
+  dsimp [T] at hleft
+  linarith [le_abs_self (e 0), le_abs_self R]
+
+/-- For fixed `0<r<1`, the prey coordinate on any positive orbit encircling coexistence gets
+arbitrarily close to zero as `H` decreases to zero: for every `ε>0` and all sufficiently small
+`H>0`, some point has prey coordinate strictly between zero and `u*=rH/(1-r)<ε`. No uniqueness,
+nesting, or existence of a cycle is assumed by the bound.
+
+Hypotheses: `0<r<1`; the parametrized orbit has positive prey, misses coexistence, and the
+component of its complement containing coexistence is bounded. No equation for the orbit is needed.
+Sources: Feng and Li, arXiv:1104.4355v2, (4.3), Theorem 6.3 and Figure 6; the uniform bound is
+derived here from encirclement, rather than inferred from the plotted cycles. -/
+theorem enrichment_axis_approach {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
+    ∀ ε > 0, ∃ η > 0, ∀ H ∈ Set.Ioo 0 η, ∀ c : ℝ → Fin 2 → ℝ, (∀ t, 0 < c t 0) →
+      coexistence H r ∉ Set.range c →
+      Bornology.IsBounded (connectedComponentIn (Set.range c)ᶜ (coexistence H r)) →
+        ∃ t, 0 < c t 0 ∧ c t 0 < preyStar H r ∧ preyStar H r < ε := by
+  intro ε hε
+  refine ⟨ε * (1 - r) / r, div_pos (mul_pos hε (sub_pos.mpr hr')) hr, ?_⟩
+  intro H hH c hp he hb
+  obtain ⟨_, ⟨t, rfl⟩, ht⟩ := exists_left_of_encircles he hb
+  refine ⟨t, hp t, ht, (div_lt_iff₀ (sub_pos.mpr hr')).2 ?_⟩
+  have := (lt_div_iff₀ hr).1 hH.2
+  linarith
 
 end Domains.Biology.PopulationDynamics.RosenzweigMacArthur
 
