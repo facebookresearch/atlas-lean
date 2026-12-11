@@ -97,12 +97,12 @@ $a$ is positive and the shorter size $b$ satisfies $b≤a≤b+1$. A zero shorter
 no coordinates: the pair $(1,0)$ denotes a single unpaired size-one block. Groups can be listed
 in any order, and the empty family represents the zero-dimensional space.
 
-Source: P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
-**9** (2002), 32–41, [DOI](https://doi.org/10.13001/1081-3810.1071),
-§3, property (P2), p. 38, and Corollary 3.3, p. 40,
-uses an equivalent criterion in terms of nullity increments for complex matrices, attributing
-the corollary to G. W. Cross and P. Lancaster (1974). The paired
-Jordan presentation used here is derived from that description. -/
+Source: The paired-basis formulation is defined here; its equivalence to square-root existence
+over an arbitrary field is proved here.
+See also P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
+9 (2002), 32–41, §3, (P2), p. 38, and Corollary 3.3, p. 40.
+See also G. W. Cross and P. Lancaster, *Square roots of complex matrices*, Linear and Multilinear
+Algebra 1 (1974), 289–293. -/
 @[expose] public def HasPairedNilpotentJordanBlocks (T : End K V) : Prop :=
   ∃ (k : ℕ) (a b : Fin k → ℕ) (v : Basis (Σ i, Fin (a i) ⊕ Fin (b i)) K V),
     (∀ i, 0 < a i ∧ b i ≤ a i ∧ a i ≤ b i + 1) ∧
@@ -141,14 +141,11 @@ Over any field, a finite-dimensional nilpotent operator has a square root if and
 Jordan blocks can be placed in pairs whose sizes differ by at most one, with only size-one
 blocks allowed to stand alone. No assumption on the characteristic is needed.
 
-Source: P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
-**9** (2002), 32–41, [DOI](https://doi.org/10.13001/1081-3810.1071),
-§3, property (P2), p. 38, and Corollary 3.3, p. 40; the paper attributes the corollary to
-G. W. Cross and P. Lancaster, *Linear and Multilinear Algebra* 1 (1974).
-The paper states the complex square-root criterion as nonrepetition of odd nullity increments
-and identifies each increment with the number of zero-eigenvalue blocks of at least that size.
-The paired-block formulation for nilpotent operators and its arbitrary-field proof are derived
-here. -/
+Source: The paired-block criterion over an arbitrary field is proved here.
+See also P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
+9 (2002), 32–41, §3, (P2), p. 38, and Corollary 3.3, p. 40.
+See also G. W. Cross and P. Lancaster, *Square roots of complex matrices*, Linear and Multilinear
+Algebra 1 (1974), 289–293. -/
 public theorem exists_sq_eq_iff_pairedJordanBlocks [FiniteDimensional K V] (T : End K V)
     (hT : IsNilpotent T) : (∃ R : End K V, R ^ 2 = T) ↔ T.HasPairedNilpotentJordanBlocks := by
   classical
