@@ -72,9 +72,9 @@ namespace Domains.Economics.IrreversibleEmissionReduction
 /-- **Model of the optimal timing of an irreversible emission reduction.** The model has a
 discount rate $r$, a drift $\alpha < r$ and a volatility $\sigma_1 \ge 0$ of the stochastic shift
 $\theta$ in the social cost of the pollutant, a natural decay rate $\delta \ge 0$, an emission
-coefficient $\beta$ and a volatility $\sigma_2 \ge 0$ of the pollutant stock $M$, emissions $E_0$
-before a policy is adopted, and a cost coefficient $k > 0$, the sunk cost of adoption being
-$K = k E_0$.
+coefficient $\beta$ and a volatility $\sigma_2 \ge 0$ of the pollutant stock $M$, emissions
+$E_0 \ge 0$ before a policy is adopted, and a cost coefficient $k > 0$, the sunk cost of adoption
+being $K = k E_0$.
 
 Source: introduced here, for the model of R. S. Pindyck, "Optimal timing problems in environmental
 economics", Journal of Economic Dynamics and Control 26(9–10) (2002), 1677–1697 (the version read:
@@ -82,7 +82,10 @@ the published version on the author's site): Section 2, equation (3) (p. 1680), 
 equations (28) and (29) (p. 1689), which is stated there with the dynamics
 $d\theta = \alpha\theta\, dt + \sigma_1\theta\, dz_1$ and
 $dM = (\beta E - \delta M)\, dt + \sigma_2\, dz_2$ for independent standard Brownian motions $z_1$
-and $z_2$, and with the objective (3) of a planner who chooses the time of adoption. -/
+and $z_2$, with the objective (3) of a planner who chooses the time of adoption, and with
+nonnegative emissions, which adoption cuts from $E_0$ to a level $E_1$ with $0 \le E_1 \le E_0$ in
+Section 2 (p. 1680) and to zero in Section 3 (p. 1689), negative emissions not being possible
+(footnote 9, p. 1688). -/
 structure Model where
   /-- The discount rate $r$. -/
   r : ℝ
@@ -104,6 +107,7 @@ structure Model where
   σ₁_nonneg : 0 ≤ σ₁
   δ_nonneg : 0 ≤ δ
   σ₂_nonneg : 0 ≤ σ₂
+  E₀_nonneg : 0 ≤ E₀
   k_pos : 0 < k
 
 /-- **Flow of social benefit.** In the model of the optimal timing of an irreversible emission
@@ -112,7 +116,8 @@ $B(\theta, M) = -\theta M^2$.
 
 Source: R. S. Pindyck, "Optimal timing problems in environmental economics", Journal of Economic
 Dynamics and Control 26(9–10) (2002), 1677–1697 (the version read: the published version on the
-author's site): Section 3, equation (30) (p. 1689). -/
+author's site): Section 3, equation (30) (p. 1689), which is stated there for the cost shift
+$\theta$ of (28) and the pollutant stock $M$ of (29). -/
 def socialBenefit (θ M : ℝ) : ℝ := -θ * M ^ 2
 
 namespace Model
@@ -120,9 +125,11 @@ namespace Model
 variable (P : Model)
 
 /-- **Bellman equation before adoption.** In the model of the optimal timing of an irreversible
-emission reduction, a function $W(\theta, M)$ solves the Bellman equation of the no-adopt region
-if it is twice continuously differentiable on $\theta > 0$ and, at every $\theta > 0$ and every
-$M$,
+emission reduction, with discount rate $r$, drift $\alpha$ and volatility $\sigma_1$ of the cost
+shift $\theta$ in the social cost of the pollutant, natural decay rate $\delta$, emission
+coefficient $\beta$ and volatility $\sigma_2$ of the pollutant stock $M$, and emissions $E_0$ before
+adoption, a function $W(\theta, M)$ solves the Bellman equation of the no-adopt region if it is
+twice continuously differentiable on $\theta > 0$ and, at every $\theta > 0$ and every $M$,
 $$rW = -\theta M^2 + (\beta E_0 - \delta M) W_M + \alpha\theta W_\theta
 + \tfrac12\sigma_1^2\theta^2 W_{\theta\theta} + \tfrac12\sigma_2^2 W_{MM},$$
 where the subscripts denote partial derivatives.
@@ -130,7 +137,8 @@ where the subscripts denote partial derivatives.
 Source: introduced here, for the Bellman equation (31) of R. S. Pindyck, "Optimal timing problems
 in environmental economics", Journal of Economic Dynamics and Control 26(9–10) (2002), 1677–1697
 (the version read: the published version on the author's site): Section 3 (p. 1689), which is
-stated there for the value function in the no-adopt region, where $\theta < \theta^*(M)$. -/
+stated there for the value function in the no-adopt region, where $\theta$ is below the free
+boundary $\theta^*(M)$ at which the policy is adopted. -/
 def SolvesNoAdoptBellman (W : ℝ → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 (Function.uncurry W) (Ioi 0 ×ˢ univ) ∧
   ∀ θ, 0 < θ → ∀ M, P.r * W θ M = socialBenefit θ M +
@@ -139,8 +147,11 @@ def SolvesNoAdoptBellman (W : ℝ → ℝ → ℝ) : Prop :=
     P.σ₂ ^ 2 / 2 * deriv (fun m => deriv (fun m' => W θ m') m) M
 
 /-- **Bellman equation after adoption.** In the model of the optimal timing of an irreversible
-emission reduction, a function $W(\theta, M)$ solves the Bellman equation of the adopt region if
-it is twice continuously differentiable on $\theta > 0$ and, at every $\theta > 0$ and every $M$,
+emission reduction, with discount rate $r$, drift $\alpha$ and volatility $\sigma_1$ of the cost
+shift $\theta$ in the social cost of the pollutant, and natural decay rate $\delta$ and volatility
+$\sigma_2$ of the pollutant stock $M$, a function $W(\theta, M)$ solves the Bellman equation of the
+adopt region if it is twice continuously differentiable on $\theta > 0$ and, at every $\theta > 0$
+and every $M$,
 $$rW = -\theta M^2 - \delta M W_M + \alpha\theta W_\theta
 + \tfrac12\sigma_1^2\theta^2 W_{\theta\theta} + \tfrac12\sigma_2^2 W_{MM},$$
 where the subscripts denote partial derivatives.
@@ -148,7 +159,8 @@ where the subscripts denote partial derivatives.
 Source: introduced here, for the Bellman equation (32) of R. S. Pindyck, "Optimal timing problems
 in environmental economics", Journal of Economic Dynamics and Control 26(9–10) (2002), 1677–1697
 (the version read: the published version on the author's site): Section 3 (p. 1689), which is
-stated there for the value function in the adopt region, where $\theta \ge \theta^*(M)$. -/
+stated there for the value function in the adopt region, where $\theta$ is at or above the free
+boundary $\theta^*(M)$ at which the policy is adopted. -/
 def SolvesAdoptBellman (W : ℝ → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 (Function.uncurry W) (Ioi 0 ×ˢ univ) ∧
   ∀ θ, 0 < θ → ∀ M, P.r * W θ M = socialBenefit θ M -
@@ -157,15 +169,17 @@ def SolvesAdoptBellman (W : ℝ → ℝ → ℝ) : Prop :=
     P.σ₂ ^ 2 / 2 * deriv (fun m => deriv (fun m' => W θ m') m) M
 
 /-- **Bellman system of the adoption problem.** In the model of the optimal timing of an
-irreversible emission reduction, functions $W^N$ and $W^A$ and a boundary $\theta^*(M)$ solve the
-Bellman system of the adoption problem if $W^N$ solves the Bellman equation of the no-adopt region,
-$W^A$ that of the adopt region, $W^A(0, M) = W^N(0, M) = 0$ and $W^A(\theta, M) \to 0$ and
-$W^N(\theta, M) \to 0$ as $\theta \to 0^+$ for every $M$, and, for every $M$, $\theta^*(M) > 0$
-and
+irreversible emission reduction, with cost shift $\theta$ in the social cost of the pollutant and
+pollutant stock $M$, functions $W^N$ and $W^A$ of $(\theta, M)$ and a boundary $\theta^*(M)$ in the
+cost shift solve the Bellman system of the adoption problem if $W^N$ solves the Bellman equation of
+the no-adopt region, $W^A$ that of the adopt region, $W^A(0, M) = W^N(0, M) = 0$ and
+$W^A(\theta, M) \to 0$ and $W^N(\theta, M) \to 0$ as $\theta \to 0^+$ for every $M$, and, for every
+$M$, $\theta^*(M) > 0$ and
 $$W^N(\theta^*(M), M) = W^A(\theta^*(M), M) - K, \qquad
 W^N_\theta(\theta^*(M), M) = W^A_\theta(\theta^*(M), M), \qquad
 W^N_M(\theta^*(M), M) = W^A_M(\theta^*(M), M),$$
-where $K = k E_0$ is the sunk cost and the subscripts denote partial derivatives.
+where $K = k E_0$ is the sunk cost, with cost coefficient $k$ and emissions $E_0$ before adoption,
+and the subscripts denote partial derivatives.
 
 Source: introduced here, for the Bellman system (31)–(37) of R. S. Pindyck, "Optimal timing
 problems in environmental economics", Journal of Economic Dynamics and Control 26(9–10) (2002),
@@ -292,8 +306,11 @@ private lemma residual_shape (P : Model) (b : ℝ) {θ : ℝ} (hθ : 0 < θ) (M 
 end Shape
 
 /-- **Bellman solutions for adopting emission reduction when the pollutant does not decay.** In the
-model of the optimal timing of an irreversible emission reduction with no natural decay of the
-pollutant, $\delta = 0$, let
+model of the optimal timing of an irreversible emission reduction, with discount rate $r$, drift
+$\alpha$ and volatility $\sigma_1$ of the cost shift $\theta$ in the social cost of the pollutant,
+natural decay rate $\delta$, emission coefficient $\beta$ and volatility $\sigma_2$ of the pollutant
+stock $M$, and emissions $E_0$ before adoption, with no natural decay of the pollutant,
+$\delta = 0$, let
 $$W^A(\theta, M) = -\frac{\theta M^2}{r - \alpha} - \frac{\sigma_2^2\theta}{(r - \alpha)^2}$$
 and, for constants $a$, $\gamma$ and $\eta$,
 $$W^N(\theta, M) = a\,\theta^\gamma e^{\eta M} - \frac{\theta M^2}{r - \alpha}
@@ -309,10 +326,12 @@ $$r = \alpha\gamma + \tfrac12\sigma_1^2\gamma(\gamma - 1) + \tfrac12\sigma_2^2\e
 Source: derived here, for equations (38)–(40) of R. S. Pindyck, "Optimal timing problems in
 environmental economics", Journal of Economic Dynamics and Control 26(9–10) (2002), 1677–1697 (the
 version read: the published version on the author's site): Section 3.1 (pp. 1690–1691), which are
-stated there with $W^N = \theta^\gamma G(M) - \cdots$ for an unknown $G$, the homogeneous solution
-$a\theta^\gamma e^{\eta M}$ and the characteristic equation (40) obtained by substituting it, and
-with $(r - \alpha)^2$ in the third term of (39) and $(r - \alpha)^3$ in the corresponding terms of
-(41) and (42). -/
+stated there with $W^N = \theta^\gamma G(M) - \cdots$ for an unknown $G$ with $G'(M) > 0$ and
+$G(0) > 0$, tried as $G(M) = ae^{\eta M}$ (p. 1690), the homogeneous solution
+$a\theta^\gamma e^{\eta M}$ and the characteristic equation (40) obtained by substituting it, one of
+whose two roots $\gamma$ condition (34) rules out (footnote 10, p. 1691), and with
+$(r - \alpha)^2$ in the third term of (39) and $(r - \alpha)^3$ in the corresponding terms of (41)
+and (42). -/
 theorem Model.bellmanSolutions_noDecay (P : Model) (hδ : P.δ = 0) :
     P.SolvesAdoptBellman
         (fun θ M => -(θ * M ^ 2) / (P.r - P.α) - P.σ₂ ^ 2 * θ / (P.r - P.α) ^ 2) ∧
