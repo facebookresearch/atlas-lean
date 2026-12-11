@@ -1,0 +1,41 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import Domains.Biology.PopulationDynamics.ColonialBranchingManyToOne
+import Mathlib.Tactic.NormNum
+
+@[expose] public section
+
+open Domains.Biology.ColonialBranching MeasureTheory
+open scoped NNReal ENNReal
+
+private noncomputable def family : BinaryTree (Set.Ioo (0 : ℝ) 1) :=
+  .node ⟨1 / 3, by constructor <;> norm_num⟩ .nil
+    (.node ⟨1 / 4, by constructor <;> norm_num⟩ .nil .nil)
+
+-- A founder of mass 12 has terminal masses 4, 2 and 6. Only the middle address scores.
+example : leafSum family 12 (fun u y => if u = [true, false] then y else 0) = 2 := by
+  norm_num [family, leafSum]
+
+example : spinalMean family 12 (fun u _ => if u = [true, false] then 1 else 0) = 1 / 6 := by
+  norm_num [family, spinalMean]
+
+-- The unweighted sum counts three leaves; biased sampling needs the reciprocal mass.
+example : 12 * spinalMean family 12 (fun _ y => 1 / y) = 3 := by
+  norm_num [family, spinalMean]
+
+example : 12 * spinalMean family 12 (fun _ y => 1 / (y * family.numLeaves)) = 1 := by
+  norm_num [family, spinalMean, BinaryTree.numLeaves]
+
+-- With an endpoint split a zero-mass daughter contributes one to the count, zero to the spine.
+example : (0 : ℝ) * (1 / 0) + 1 * (1 / 1) ≠ 2 := by norm_num
+
+example (p : Dynamics) (W : Measure C(ℝ≥0, ℝ)) (t : ℝ≥0)
+    (f : (ℝ≥0 → ℝ) → (ℝ≥0 → Measure ℝ) → ℕ → ℝ≥0∞) :
+    pathPayoff p W t [] true f = 0 := by simp [pathPayoff]
