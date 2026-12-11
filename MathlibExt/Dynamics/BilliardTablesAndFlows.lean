@@ -54,6 +54,8 @@ namespace WantedExt.Dynamics.BilliardTablesAndFlows
 open Set
 open scoped ContDiff
 
+-- `Plane` keeps the form it had in `WantedExt`, with no docstring.
+@[nolint docBlame]
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
 /-- `n` is the inward unit normal of `B` at `q` when `q ∈ ∂B`, `‖n‖ = 1`, and on an open
@@ -133,6 +135,10 @@ structure BilliardFlow (B : Set Plane) where
   compose : ∀ (s t : ℝ) (z z' z'' : PhaseSpace B),
     z' ∈ evolve s z → z'' ∈ evolve t z' → z'' ∈ evolve (s + t) z
   reverse : ∀ (t : ℝ) (z z' : PhaseSpace B), z' ∈ evolve t z → z ∈ evolve (-t) z'
+
+-- These structure fields keep the form they had in `WantedExt`, with no docstrings.
+attribute [nolint docBlame] RegularPath.timeDomain RegularPath.position RegularPath.velocity
+  BilliardFlow.evolve
 
 /-- Periodicity requires a positive return time and equality of both phase coordinates. -/
 def IsPeriodic (B : Set Plane) (φ : BilliardFlow B) (z : PhaseSpace B) : Prop :=
