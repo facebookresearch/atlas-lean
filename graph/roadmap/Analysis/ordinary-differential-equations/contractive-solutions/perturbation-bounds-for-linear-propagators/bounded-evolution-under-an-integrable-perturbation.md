@@ -27,4 +27,4 @@ Then there is a finite $D>0$ such that $\|\Pi_{A+B}(t,0)\|\le D$ for all $t\ge0$
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=110), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §3.7, Theorem 3.23 and proof, pp. 99–100, (3.158)–(3.160); §3.4, (3.88) and (3.97).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=110), AMS GSM 140, §3.7, Theorem 3.23, (3.158)–(3.160), pp. 99–100. For $t_0>0$ the proof here applies the variation formula (3.97) starting at $t_0$ with state $x(t_0)$ and uses (3.88) and bounded evolution on the compact initial interval to recover the bound from zero; the printed proof does not make this separation.
