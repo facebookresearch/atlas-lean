@@ -15,7 +15,7 @@ $$
 
 ## Sources
 
-- Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 5, §5.1, Definition 5.1.6, p. 3, with the standing open-set convention in 5.1.1, p. 1. [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003090304id_/https://faculty.math.illinois.edu/~r-ash/CV/CV5.pdf).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=155), version 1.10 (November 5, 2026), §6.2, compact-subset condition in Exercise 6.2.2, p. 155, following Definition 6.2.1, p. 154; the equivalence with the local-disc formulation is posed as an exercise in 6.2.2.
 
 ## Related topics
 
