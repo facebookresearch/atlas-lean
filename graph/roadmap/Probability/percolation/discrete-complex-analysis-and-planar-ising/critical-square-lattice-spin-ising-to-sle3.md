@@ -1,10 +1,10 @@
 # Critical square-lattice spin-Ising interface convergence to $\mathrm{SLE}_3$
 
-Let $\Omega$ be a bounded simply connected planar domain with distinct marked boundary points $a,b$ that are degenerate prime ends, meaning their impressions are singletons. Let $(\Omega_\delta;a_\delta,b_\delta)$ be simply connected approximations on the square grids $\delta\mathbb Z^2$, with $a_\delta,b_\delta$ near $a,b$. Use polygonal domains associated to the grids, with the marked conformal maps to the disk sending the marks to $-1,+1$ and converging locally uniformly in $\Omega$ to a conformal map with the same marking.
+Let $\Omega$ be a bounded simply connected planar domain with distinct marked boundary points $a,b$ that are degenerate prime ends, meaning their impressions are singletons. Let $(\Omega_\delta;a_\delta,b_\delta)$ be approximations on the square grids $\delta\mathbb Z^2$ that are simply connected in the discrete sense, connected and with connected complement, with $a_\delta,b_\delta$ near $a,b$. Use polygonal domains associated to the grids, with the marked conformal maps to the disk sending the marks to $-1,+1$ and converging locally uniformly in $\Omega$ to a conformal map with the same marking.
 
-Use the spin-Ising Gibbs law at $\beta_c=\tfrac12\log(1+\sqrt2)$ for unit nearest-neighbor coupling. Fix boundary spins $-1$ on the counterclockwise arc from $a_\delta$ to $b_\delta$ and $+1$ on the complementary arc. Draw the interface from $a_\delta$ to $b_\delta$, with $+$ spins on its left and $-$ spins on its right, in the auxiliary square-octagon lattice. At a face with four alternating spins, take the rightmost or the leftmost continuation; the same limit holds for local resolutions such as tossing a coin at each ambiguity.
+Use the spin-Ising Gibbs law at zero external field and $\beta_c=\tfrac12\log(1+\sqrt2)$ for unit nearest-neighbor coupling. Fix boundary spins $-1$ on the counterclockwise arc from $a_\delta$ to $b_\delta$ and $+1$ on the complementary arc. Draw the interface from $a_\delta$ to $b_\delta$, with $+$ spins on its left and $-$ spins on its right, in the auxiliary square-octagon lattice. At a face with four alternating spins, take the rightmost or the leftmost continuation; the same limit holds for local resolutions such as tossing a coin at each ambiguity.
 
-As $\delta\downarrow0$, the interface law converges weakly to chordal $\mathrm{SLE}_3$ from $a$ to $b$ in $\Omega$. The topology uses the infimum of the uniform distance between two oriented curves over their orientation-preserving reparametrizations, not just convergence of their Loewner drivers.
+As $\delta\downarrow0$, the interface law converges weakly to chordal $\mathrm{SLE}_3$ from $a$ to $b$ in $\Omega$. The topology is that of the Fréchet distance, the infimum of the uniform distance between two oriented curves over their orientation-preserving reparametrizations, not just convergence of their Loewner drivers.
 
 ## Depends on
 
@@ -15,6 +15,9 @@ As $\delta\downarrow0$, the interface law converges weakly to chordal $\mathrm{S
 - [Biholomorphic maps between open sets of the plane](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
 - [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
 - [Solution of the Loewner equation on a set of times](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-loewner-solution-on.md)
+- [Fréchet distance of curves](../../../ComputerScience/computational-geometry/curve-similarity/frechet-distance-of-curves.md)
+- [Hypercubic lattice $\mathbb{Z}^d$](../../../GraphTheory/graph-families-and-operations/hypercubic-lattice-graphs/hypercubic-lattice.md)
+- [Critical inverse temperature $\tfrac{1}{2}\log(1 + \sqrt{2})$ of the square lattice](../../../StatisticalMechanics/exact-solutions/onsager-s-solution-of-the-two-dimensional-ising/the-critical-point-of-the-square-lattice-ising-m/ons-beta-c.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ Let $\Omega$ be a bounded simply connected planar domain with distinct degenerat
 
 Assume the uniform unforced crossing estimate of Condition G from §2: at time zero, there is a single $C>1$ for all the domains such that the probability of crossing an annulus in a component that does not separate $a_\delta,b_\delta$ is less than $1/2$ whenever $R/r>C$ and the inner circle meets the boundary. In the interface setting of the theorem the law of the remaining curve conditional on its past is the corresponding interface law in the slit domain, and the same bound is assumed throughout the domain family.
 
-Then the laws of both $\gamma^\delta$ and $\gamma_{\mathbb D}^\delta$ are tight for the uniform curve metric modulo orientation-preserving reparametrizations. Along any subsequence on which $\gamma_{\mathbb D}^\delta$ converges weakly, its limit is almost surely described by a chordal Loewner evolution with a driver that is locally Hölder continuous for every exponent $\alpha<1/2$. The discrete driving processes converge weakly to that driver in the locally uniform topology, and for some $\epsilon>0$ they satisfy
+Then the laws of both $\gamma^\delta$ and $\gamma_{\mathbb D}^\delta$ are tight for the uniform curve metric modulo orientation-preserving reparametrizations, the Fréchet distance. Along any subsequence on which $\gamma_{\mathbb D}^\delta$ converges weakly, its limit is almost surely described by a chordal Loewner evolution with a driver that is locally Hölder continuous for every exponent $\alpha<1/2$. The discrete driving processes converge weakly to that driver in the locally uniform topology, and for some $\epsilon>0$ they satisfy
 
 $$
 \sup_{\delta>0}\mathbb E\!\left[\exp\!\left(\epsilon |W_t^\delta|/\sqrt t\right)\right]<\infty
@@ -26,6 +26,8 @@ Here the driver is for the image in the upper half-plane with endpoints $0,\inft
 - [Regular conditional distribution (kernel form)](../../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
+- [Fréchet distance of curves](../../../ComputerScience/computational-geometry/curve-similarity/frechet-distance-of-curves.md)
+- [Hypercubic lattice $\mathbb{Z}^d$](../../../GraphTheory/graph-families-and-operations/hypercubic-lattice-graphs/hypercubic-lattice.md)
 
 ## Proof depends on
 
@@ -38,4 +40,4 @@ Record the passage from disk laws to open curves in moving domains in Corollary 
 ## Sources
 
 - D. Chelkak, H. Duminil-Copin, C. Hongler, A. Kemppainen and S. Smirnov, *Convergence of Ising interfaces to Schramm's SLE curves*, C. R. Math. Acad. Sci. Paris 352 (2014), 157–161, [doi:10.1016/j.crma.2013.12.002](https://doi.org/10.1016/j.crma.2013.12.002), §1, p. 158; §2, p. 159, Theorem 3, Condition G and Remarks 1–2.
-- A. Kemppainen and S. Smirnov, *Random curves, scaling limits and Loewner evolutions*, Ann. Probab. 45 (2017), 698–779, [arXiv:1212.6215v3](https://arxiv.org/abs/1212.6215v3), pp. 9–10, Corollaries 1.7–1.8; §3.6, pp. 36–39.
+- A. Kemppainen and S. Smirnov, *Random curves, scaling limits and Loewner evolutions*, Ann. Probab. 45 (2017), 698–779, [arXiv:1212.6215v3](https://arxiv.org/abs/1212.6215v3), pp. 9–10, Corollaries 1.7–1.8; §3.6, pp. 37–39.

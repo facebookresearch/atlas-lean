@@ -1,10 +1,10 @@
 # Critical square-lattice FK-Ising interface convergence to $\mathrm{SLE}_{16/3}$
 
-Let $\Omega$ be a bounded simply connected planar domain with distinct marked boundary points $a,b$ that are degenerate prime ends, meaning their impressions are singletons. Let $(\Omega_\delta;a_\delta,b_\delta)$ be simply connected approximations on the square grids $\delta\mathbb Z^2$, with $a_\delta,b_\delta$ near $a,b$. Use polygonal domains associated to the grids, with the marked conformal maps to the disk sending the marks to $-1,+1$ and converging locally uniformly in $\Omega$ to a conformal map with the same marking.
+Let $\Omega$ be a bounded simply connected planar domain with distinct marked boundary points $a,b$ that are degenerate prime ends, meaning their impressions are singletons. Let $(\Omega_\delta;a_\delta,b_\delta)$ be approximations on the square grids $\delta\mathbb Z^2$ that are simply connected in the discrete sense, connected and with connected complement, with $a_\delta,b_\delta$ near $a,b$. Use polygonal domains associated to the grids, with the marked conformal maps to the disk sending the marks to $-1,+1$ and converging locally uniformly in $\Omega$ to a conformal map with the same marking.
 
-Use the Fortuin–Kasteleyn random-cluster law at $q=2$ and $p_c=\sqrt2/(1+\sqrt2)$. The primal boundary-wiring graph connects the vertices along the counterclockwise arc from $b_\delta$ to $a_\delta$ and leaves the complementary arc free. The dual law has the opposite wiring. Draw the unique exploration path from $a_\delta$ to $b_\delta$ separating the primal cluster joined to its wired arc from the dual cluster joined to the other arc, with the square-octagon resolution of medial self-touchings.
+Use the Fortuin–Kasteleyn random-cluster law at $q=2$ and $p_c=p_{sd}(2)=\sqrt2/(1+\sqrt2)$. The primal boundary-wiring graph connects the vertices along the counterclockwise arc from $b_\delta$ to $a_\delta$ and leaves the complementary arc free. The dual law has the opposite wiring. Draw the unique exploration path from $a_\delta$ to $b_\delta$ separating the primal cluster joined to its wired arc from the dual cluster joined to the other arc, with the square-octagon resolution of medial self-touchings.
 
-As $\delta\downarrow0$, the exploration law converges weakly to chordal $\mathrm{SLE}_{16/3}$ from $a$ to $b$ in $\Omega$. The topology uses the infimum of the uniform distance between two oriented curves over their orientation-preserving reparametrizations. The simplicity of the modified discrete path does not impose simplicity on the limiting trace.
+As $\delta\downarrow0$, the exploration law converges weakly to chordal $\mathrm{SLE}_{16/3}$ from $a$ to $b$ in $\Omega$. The topology is that of the Fréchet distance, the infimum of the uniform distance between two oriented curves over their orientation-preserving reparametrizations. The simplicity of the modified discrete path does not impose simplicity on the limiting trace.
 
 ## Depends on
 
@@ -14,6 +14,10 @@ As $\delta\downarrow0$, the exploration law converges weakly to chordal $\mathrm
 - [Normalized Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
 - [Biholomorphic maps between open sets of the plane](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
 - [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
+- [Fréchet distance of curves](../../../ComputerScience/computational-geometry/curve-similarity/frechet-distance-of-curves.md)
+- [Hypercubic lattice $\mathbb{Z}^d$](../../../GraphTheory/graph-families-and-operations/hypercubic-lattice-graphs/hypercubic-lattice.md)
+- [Dual square lattice](../../../GraphTheory/planar-graphs-and-minors/self-duality-of-the-square-lattice/dual-lattice.md)
+- [Self-dual point $p_{sd}(q) = \sqrt q/(1 + \sqrt q)$](../../../StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/the-self-dual-point-of-the-planar-random-cluster/self-dual-point.md)
 
 ## Proof depends on
 
