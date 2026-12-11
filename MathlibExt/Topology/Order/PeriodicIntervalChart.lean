@@ -105,9 +105,9 @@ private theorem continuous_of_period_window {f : ℝ → ℝ} (hp : Periodic f 2
 
 /-- **A two-periodic continuity test using both limits at infinity.**
 Let $f:\mathbb R\to\mathbb R$ have period $2$. Suppose $g(0)=f(0)$ and
-$g(x)=f((\sqrt{x^2+1}-1)/x)$ for $x\ne0$. Then $f$ is continuous if and only if $g$ is
-continuous, $g(x)\to f(1)$ as $x\to+\infty$, $g(x)\to f(-1)$ as $x\to-\infty$,
-and $f(1)=f(-1)$.
+$g(x)=f((\sqrt{x^2+1}-1)/x)$ away from zero. Continuity of $f$ is equivalent to these
+conditions: $g$ is continuous, its limits at $+\infty$ and $-\infty$ are $f(1)$ and $f(-1)$
+respectively, and these endpoint values agree.
 
 Source: Posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §3.5,
 Exercise 3.5.9(b), p. 148, https://www.jirka.org/ra/. -/
