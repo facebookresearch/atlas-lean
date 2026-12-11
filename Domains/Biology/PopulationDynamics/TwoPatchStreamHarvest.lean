@@ -86,7 +86,7 @@ private noncomputable def ratio (θ : ℝ) : ℝ := by
 
 private theorem ratio_spec {θ : ℝ} (h : ∃ t, p.Root θ t) : p.Root θ (p.ratio θ) := by
   classical
-  simpa [ratio, dif_pos h] using h.choose_spec
+  simpa [ratio, dite_eq_left h] using h.choose_spec
 
 private def poly (θ t : ℝ) : ℝ := t ^ 2 * (p.b θ + p.m * t) - p.a θ * t - p.d
 
@@ -134,7 +134,8 @@ private theorem probe {θ t : ℝ} (h : p.Root θ t) {v : ℝ} (hv : 0 < v) :
     v * (p.b θ + p.m * v) - p.a θ - p.d / v =
       (v - t) * (p.b θ + p.m * t + p.m * v + p.d / (t * v)) := by
   obtain ⟨ht, _, he⟩ := h
-  field_simp [ht.ne', hv.ne'] at he ⊢ <;> linear_combination v * he
+  field_simp [ht.ne', hv.ne'] at he ⊢
+  linear_combination v * he
 
 private theorem root_unique {θ t v : ℝ} (ht : p.Root θ t) (hv : p.Root θ v) : t = v := by
   have h := p.probe ht hv.1
@@ -152,7 +153,8 @@ private theorem ratio_of_root {θ t : ℝ} (ht : p.Root θ t) : p.ratio θ = t :
 
 /-- The selected equilibrium is the positive solution of the two equilibrium equations when one
 exists, and the zero pair otherwise.
-Sources: Nguyen et al. (2026), §3, Lemma 3.2 and equation (3.4); zero is a totalization convention. -/
+Sources: Nguyen et al. (2026), §3, Lemma 3.2 and equation (3.4). Zero is a totalization
+convention. -/
 noncomputable def equilibrium (θ : ℝ) : ℝ × ℝ := by
   classical
   exact if h : ∃ u : ℝ × ℝ, 0 < u.1 ∧ 0 < u.2 ∧ p.IsEquilibrium θ u then h.choose else (0, 0)
@@ -188,8 +190,9 @@ private theorem reconstruct {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
 private theorem positive_equilibrium {θ t : ℝ} (h : p.Root θ t) :
     0 < (p.equilibrium θ).1 ∧ 0 < (p.equilibrium θ).2 ∧ p.IsEquilibrium θ (p.equilibrium θ) := by
   classical
-  have he : ∃ u : ℝ × ℝ, 0 < u.1 ∧ 0 < u.2 ∧ p.IsEquilibrium θ u := ⟨_, p.candidate h⟩
-  simpa only [equilibrium, dif_pos he] using he.choose_spec
+  have he : ∃ u : ℝ × ℝ, 0 < u.1 ∧ 0 < u.2 ∧ p.IsEquilibrium θ u :=
+    ⟨(t * ((p.b θ + p.m * t) / p.c), (p.b θ + p.m * t) / p.c), p.candidate h⟩
+  simpa only [equilibrium, dite_eq_left he] using he.choose_spec
 
 private theorem density_spec {θ t : ℝ} (h : p.Root θ t) :
     p.equilibrium θ = (t * ((p.b θ + p.m * t) / p.c), (p.b θ + p.m * t) / p.c) := by
@@ -207,7 +210,8 @@ private theorem identify {θ x y : ℝ} (hx : 0 < x) (hy : 0 < y)
 /-- With positive dispersal, drift, competition and budget, an allocation `0 ≤ θ ≤ 1` and
 `H(d+q) < d r₁ + (d+q)r₂`, the selected equilibrium is positive. A nonnegative pair solves the
 equilibrium equations exactly when it is zero or is that selected pair.
-Sources: Nguyen et al. (2026), §3, Lemma 3.2 and equation (3.4); boundary classification derived here. -/
+Sources: Nguyen et al. (2026), §3, Lemma 3.2 and equation (3.4). Boundary classification
+is derived here. -/
 theorem equilibria {θ : ℝ} (hθ : θ ∈ Icc 0 1)
     (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
     0 < (p.equilibrium θ).1 ∧ 0 < (p.equilibrium θ).2 ∧
@@ -259,12 +263,20 @@ private theorem residual_shift (θ φ t : ℝ) :
     p.residual θ t - p.residual φ t = (θ - φ) * ((1 + t) * p.H) := by
   dsimp only [residual, a, b]; ring
 
+private theorem nonpos_product {x y : ℝ} (hy : 0 < y) : x * y ≤ 0 ↔ x ≤ 0 := by
+  constructor
+  · intro h
+    by_contra! hx
+    exact (not_lt_of_ge h) (mul_pos hx hy)
+  · exact fun h => mul_nonpos_of_nonpos_of_nonneg h hy.le
+
 private theorem probe_sign {θ t : ℝ} (ht : p.Root θ t) {v : ℝ} (hv : 0 < v) :
     (0 ≤ p.residual θ v ↔ t ≤ v) ∧ (p.residual θ v ≤ 0 ↔ v ≤ t) := by
   have hp : 0 < p.b θ + p.m * t + p.m * v + p.d / (t * v) := by
     exact add_pos (add_pos ht.2.1 (mul_pos p.m_pos hv)) (div_pos p.d_pos (mul_pos ht.1 hv))
   rw [show p.residual θ v = _ from p.probe ht hv]
-  simp [hp, hp.le]
+  exact ⟨(mul_nonneg_iff_of_pos_right hp).trans sub_nonneg,
+    (nonpos_product hp).trans sub_nonpos⟩
 
 private theorem root_antitone {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v)
     (h : θ ≤ φ) : v ≤ t := by
@@ -282,11 +294,11 @@ private theorem mass_eq {θ t : ℝ} (h : p.Root θ t) :
   rw [biomass, p.density_spec h]; dsimp only [Prod.fst, Prod.snd, K]
   have he := h.2.2
   dsimp only [a, b] at *
-  linear_combination (norm := field_simp [h.1.ne', p.c_pos.ne'] <;> ring) he
+  linear_combination (norm := field_simp [h.1.ne', p.c_pos.ne']; ring) he
 
 private theorem mass_difference {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v) :
     (p.biomass θ - p.biomass φ) * (p.c * t * v) = (t - v) * (p.m * t * v - p.d) := by
-  linear_combination (norm := field_simp [ht.1.ne', hv.1.ne'] <;> ring)
+  linear_combination (norm := field_simp [ht.1.ne', hv.1.ne']; ring)
     t * v * (p.mass_eq ht - p.mass_eq hv)
 
 private theorem corner {θ t u v : ℝ} (hθ : θ ∈ Icc 0 1)
@@ -297,13 +309,13 @@ private theorem corner {θ t u v : ℝ} (hθ : θ ∈ Icc 0 1)
   by_cases hprod : p.m * t * v ≤ p.d
   · right
     have hd := p.mass_difference h h₁
-    exact sub_nonpos.mp ((mul_nonpos_iff_of_pos_right (mul_pos (mul_pos p.c_pos h.1) h₁.1)).mp
+    exact sub_nonpos.mp ((nonpos_product (mul_pos (mul_pos p.c_pos h.1) h₁.1)).mp
       (hd ▸ mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hl) (sub_nonpos.mpr hprod)))
   · left
     have hp : p.d ≤ p.m * t * u := (lt_of_not_ge hprod).le.trans
       (mul_le_mul_of_nonneg_left (hl.trans hu) (mul_pos p.m_pos h.1).le)
     have hd := p.mass_difference h h₀
-    exact sub_nonpos.mp ((mul_nonpos_iff_of_pos_right (mul_pos (mul_pos p.c_pos h.1) h₀.1)).mp
+    exact sub_nonpos.mp ((nonpos_product (mul_pos (mul_pos p.c_pos h.1) h₀.1)).mp
       (hd ▸ mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hu) (sub_nonneg.mpr hp)))
 
 private theorem reflected_residual {v : ℝ} (h : p.Root 1 v) (hr : p.r₂ = p.r₁) :
@@ -312,7 +324,7 @@ private theorem reflected_residual {v : ℝ} (h : p.Root 1 v) (hr : p.r₂ = p.r
   have he := h.2.2
   dsimp only [residual, a, b] at *
   rw [hr] at he ⊢
-  linear_combination (norm := field_simp [p.m_pos.ne', p.d_pos.ne', h.1.ne'] <;> unfold m <;> ring)
+  linear_combination (norm := field_simp [p.m_pos.ne', p.d_pos.ne', h.1.ne']; ring)
     -((p.d + p.m * v) / v) * he
 
 /-- For positive dispersal, downstream drift, competition and harvest budget, equal patch growth
@@ -340,7 +352,7 @@ theorem biomass_maximizing_allocation (hr : p.r₂ = p.r₁)
   have diff := p.mass_difference h₀ h₁
   have hi (hh : 2 * p.d + p.q + p.H / 2 ≤ p.r₁) : p.biomass 1 ≤ p.biomass 0 := by
     have hsign : 0 ≤ 2 * p.r₁ - p.H - 2 * (p.m + p.d) := by dsimp only [m]; linarith
-    have hres := (mul_nonpos_iff_of_pos_right hm).mp
+    have hres := (nonpos_product hm).mp
       (href ▸ mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr p.q_pos.le) hsign)
     have hprod := (div_le_iff₀ hmv).mp (hs.2.mp hres)
     apply sub_nonneg.mp ((mul_nonneg_iff_of_pos_right hcuv).mp ?_)
@@ -350,7 +362,7 @@ theorem biomass_maximizing_allocation (hr : p.r₂ = p.r₁)
     have hres := (mul_nonneg_iff_of_pos_right hm).mp
       (href ▸ mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr p.q_pos.le) hsign)
     have hprod := (le_div_iff₀ hmv).mp (hs.1.mp hres)
-    apply sub_nonpos.mp ((mul_nonpos_iff_of_pos_right hcuv).mp ?_)
+    apply sub_nonpos.mp ((nonpos_product hcuv).mp ?_)
     rw [diff]; exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr huv) (by linarith)
   exact ⟨fun hh => hc.elim id (·.trans (hi hh.le)), fun hh => hc.elim (·.trans (lo hh.le)) id,
     fun hh => ⟨hc.elim id (·.trans (hi hh.ge)), le_antisymm (lo hh.le) (hi hh.ge)⟩⟩
