@@ -1,30 +1,30 @@
 # Averages of coordinate products on the unit sphere
 
-Let $n\ge1$, let $S^{n-1}=\{\omega\in\mathbb R^n:|\omega|=1\}$, and write $\sigma$ for its surface measure. For any two coordinate indices $i,j\in\{1,\ldots,n\}$,
+Let $d\ge 2$, and give the Euclidean unit sphere $S^{d-1}\subset\mathbb R^d$ its surface measure normalized to total mass one, denoted by $\mu$. For any two coordinate indices $1\le i,j\le d$, the mean of the product of the corresponding coordinates is
 
 $$
-\frac{1}{\sigma(S^{n-1})}\int_{S^{n-1}}\omega_i\omega_j\,d\sigma(\omega)
-=\begin{cases} 1/n,&i=j,\\ 0,&i\ne j.\end{cases}
+\int_{S^{d-1}} x_i x_j\,d\mu(x)=
+\begin{cases}
+1/d,& i=j,\\
+0,& i\ne j.
+\end{cases}
 $$
 
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): take the boundary of the unit ball; divide its surface measure by its total area to form the average.
+- [Unit sphere](../../../Geometry/convex-geometry/convex-bodies/ulam-s-floating-body-problem/s.md)
+- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): here normalized by the area of the unit sphere.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): for the finite average over coordinate sign changes.
 
 ## Expansion
 
-Attach the invariance of unit-sphere surface measure under the coordinate reflections and permutations used in Driver’s symmetry argument in the proof of Proposition 43.14, p. 907.
+Attach the invariance under coordinate sign changes and the cylindrical-coordinate calculation of the diagonal moment used in the proofs of Propositions 15 and 9, respectively (pp. 15 and 8).
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part II](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=127), UC San Diego lecture notes, June 9, 2003, §43.1, proof of Proposition 43.14, printed p. 907, the two coordinate-average displays following (43.25).
-
-## Related topics
-
-- [Effect sizes given selection in Fisher's geometric model](../../../Biology/quantitative-genetics/linear-mixed-models-and-blup/combining-ability-and-genotype-by-environment-models/pleiotropy-and-stabilizing-selection/stabilizing-selection-on-pleiotropic-traits/effect-sizes-given-selection-in-fisher-s-geometric-model.md): a one-coordinate second moment for an isotropic direction in a genetics model.
+- J. Cantarella, K. Chapman, P. Reiter and C. Shonkwiler, [*Open and closed random walks with fixed edgelengths in $\mathbb R^d$*](https://www.math.colostate.edu/~clayton/research/papers/closure.pdf#page=8), author version dated 4 June 2018, *Journal of Physics A* **51** (2018), 434002. In §3 the proof of Proposition 9 computes the diagonal entries on p. 8, and the proof of Proposition 10 states the second-moment matrix on p. 9 just before (2). The [proof of Proposition 15, p. 15](https://www.math.colostate.edu/~clayton/research/papers/closure.pdf#page=15), calculates the off-diagonal cancellation and gives the same matrix identity.
