@@ -30,7 +30,7 @@ example : HasCorrelationOrder pairRate 1 1 ∧ HasCorrelationOrder pairRate 1 2 
   · exact (hasCorrelationOrder_iff_group _ (by norm_num : (0 : ℝ≥0) < 1) (by decide)).2
       ⟨pair, by decide, pos⟩
   · intro h
-    obtain ⟨M, hM, hr⟩ := (hasCorrelationOrder_iff_group _ (by decide) (by decide)).1 h
+    obtain ⟨M, hM, hr⟩ := (hasCorrelationOrder_iff_group _ (by norm_num) (by decide)).1 h
     by_cases he : M = pair
     · subst M
       exact (by decide : ¬ 3 ≤ pair.val.card) hM
@@ -39,7 +39,7 @@ example : HasCorrelationOrder pairRate 1 1 ∧ HasCorrelationOrder pairRate 1 2 
 -- Repeating one of the two participating coordinates does not change the shared rate.
 example : mixedCumulant pairRate 3 (fun _ : Fin 4 ↦ (0 : Fin 3)) = 6 := by
   rw [mixedCumulant_eq]
-  norm_num [pairRate, Finset.sum_filter, pair, Finset.sum_ite_irrel, Finset.sum_ite_eq']
+  norm_num [pairRate, apply_ite, Finset.image_subset_iff, pair]
 
 -- Even a positive-rate coincidence disappears if the bin has zero width.
 example {N k : ℕ} (r : Group N → ℝ≥0) (J : Fin (k + 1) → Fin N) :

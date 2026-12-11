@@ -93,8 +93,11 @@ private lemma expGroup_deriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
       a * ∏ j, L (v j) := by
   have hs : ContDiff ℝ (k + 1 : ℕ) (Real.exp ∘ L) := Real.contDiff_exp.comp L.contDiff
   change iteratedFDeriv ℝ (k + 1) (a • ((Real.exp ∘ L) - fun _ ↦ (1 : ℝ))) 0 v = _
-  rw [iteratedFDeriv_const_smul_apply ((hs.sub contDiff_const).contDiffAt),
-    iteratedFDeriv_sub_apply hs.contDiffAt contDiffAt_const, iteratedFDeriv_succ_const,
+  have hsub : ContDiffAt ℝ (k + 1 : ℕ) ((Real.exp ∘ L) - fun _ : E ↦ (1 : ℝ)) 0 :=
+    hs.contDiffAt.sub contDiffAt_const
+  rw [iteratedFDeriv_const_smul_apply (a := a) hsub,
+    iteratedFDeriv_sub_apply (f := Real.exp ∘ L) (g := fun _ : E ↦ (1 : ℝ))
+      hs.contDiffAt contDiffAt_const, iteratedFDeriv_succ_const,
     Pi.zero_apply, sub_zero, L.iteratedFDeriv_comp_right Real.contDiff_exp 0 (le_refl _)]
   simp [ContinuousMultilinearMap.compContinuousLinearMap_apply,
     iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod, iteratedDeriv_eq_iterate, Real.iter_deriv_exp]
@@ -128,7 +131,7 @@ theorem mixedCumulant_eq (r : Group N → ℝ≥0) (h : ℝ≥0) {k : ℕ} (J : 
   rw [mixedCumulant, countCGF_deriv, Finset.mul_sum, Finset.sum_filter]
   refine sum_congr rfl fun M _ ↦ ?_
   have hs (j) : groupSum M (Pi.single (J j) 1) = if J j ∈ M.val then 1 else 0 := by
-    simp [groupSum_apply, Pi.single_apply, eq_comm]
+    simp [groupSum_apply, Pi.single_apply]
   by_cases hMJ : univ.image J ⊆ M.val
   · have hall (j) := hMJ (mem_image_of_mem J (mem_univ j))
     simp [hs, hall, hMJ]
