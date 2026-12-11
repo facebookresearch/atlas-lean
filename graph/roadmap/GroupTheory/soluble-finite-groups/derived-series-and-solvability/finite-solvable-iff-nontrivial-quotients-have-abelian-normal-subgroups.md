@@ -12,9 +12,9 @@ Let $G$ be a nontrivial finite group. Then $G$ is [solvable](../solvable-group.m
 ## Proof depends on
 
 - [A nontrivial normal subgroup of a solvable group contains a nontrivial abelian normal subgroup](nontrivial-normal-subgroup-of-solvable-group-contains-abelian-normal-subgroup.md), for the forward direction
-- [Surjective images of solvable groups are solvable](surjective-images-of-solvable-groups-are-solvable.md), since the quotients of $G$ are solvable
-- [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md): composing two quotient maps gives a surjection from $G$, so every quotient of $G/N$ is isomorphic to a quotient of $G$
-- [A group is solvable exactly when it has a subnormal series with abelian factors](a-group-is-solvable-exactly-when-it-has-a-subnormal-series-with-abelian-factors.md), since the abelian normal subgroup is solvable by its one-factor series
+- [Surjective images of solvable groups are solvable](surjective-images-of-solvable-groups-are-solvable.md)
+- [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
+- [A group is solvable exactly when it has a subnormal series with abelian factors](a-group-is-solvable-exactly-when-it-has-a-subnormal-series-with-abelian-factors.md)
 - [An extension of solvable groups is solvable](an-extension-of-solvable-groups-is-solvable.md), for the converse by induction on $|G|$
 
 ## Sources

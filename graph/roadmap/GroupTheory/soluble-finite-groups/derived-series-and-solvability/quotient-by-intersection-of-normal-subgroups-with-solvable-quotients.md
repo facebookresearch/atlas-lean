@@ -11,7 +11,7 @@ Let $G$ be a group and let $H$ and $K$ be normal subgroups of $G$. If the [quoti
 ## Proof depends on
 
 - [A direct product of two solvable groups is solvable](a-direct-product-of-two-solvable-groups-is-solvable.md), for the solvability of $G/H \times G/K$
-- [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md), since $H \cap K$ is the kernel of $g \mapsto (gH, gK)$
+- [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
 - [A group that embeds in a solvable group is solvable](a-group-embedding-in-a-solvable-group-is-solvable.md), for the image of $G/(H \cap K)$ in $G/H \times G/K$
 
 ## Sources
