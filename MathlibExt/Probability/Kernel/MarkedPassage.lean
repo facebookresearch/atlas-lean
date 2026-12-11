@@ -24,14 +24,15 @@ open scoped ENNReal ProbabilityTheory
 namespace ProbabilityTheory
 
 /-- **Renewal decomposition on a time window.**
-For a finite measure `μ`, measurable time `T` and mark `Z`, and an a.e. measurable observation
-`Y`, let `w` be a measurable time window and `a` a measurable observation set. The mark and
-observation spaces are nonempty standard Borel spaces. Suppose that `Y ∈ a` implies `T ∈ w`,
-and that on the joint law of `(T,Z)` restricted to `w × univ`, `κ` agrees almost everywhere
-with the conditional law of `Y` given `(T,Z)`. The mass of `Y ∈ a` is the integral over `w`
+Assume `μ` is a finite measure, and the mark and observation spaces are nonempty standard Borel.
+Assume the time `T` and mark `Z` are measurable and the observation `Y` is a.e. measurable.
+Assume `w` is a measurable time window and `a` a measurable observation set.
+Assume `Y ∈ a` implies `T ∈ w`.
+Assume `κ` agrees almost everywhere with the conditional law of `Y` given `(T,Z)` for their
+joint law restricted to `w × univ`. Then the mass of `Y ∈ a` is the integral over `w`
 of the `κ`-mass of `a`, averaged against the conditional mark law given each time.
 
-Sources: E. Benedetto, L. Sacerdote and C. Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
+Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
 Theorem 1, equations (5) and (7), and equation (18); the measurable-window form is derived here. -/
 theorem measure_preimage_eq_setLIntegral_marked {Ω ι M E : Type*}
     [MeasurableSpace Ω] [MeasurableSpace ι] [MeasurableSpace M] [StandardBorelSpace M]

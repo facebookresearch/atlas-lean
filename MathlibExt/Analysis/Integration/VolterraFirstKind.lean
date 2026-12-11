@@ -27,9 +27,11 @@ open scoped Topology
 
 namespace Volterra
 
-/-- **Regular Volterra kernel.** A pair of real functions `K(s,t), D(s,t)` is regular if both
-are continuous on `0 ≤ s ≤ t` and, for every `s ≥ 0` and `t ≥ s`, `K(s,·)` has derivative
-`D(s,t)` relative to `[s,∞)` at `t`. Values outside the triangle are unrestricted. The diagonal
+/-- **Regular Volterra kernel.** A pair of real functions `K(s,t), D(s,t)` is regular if:
+`K` is continuous on `0 ≤ s ≤ t`;
+`D` is continuous on the same triangle; and
+for every `s ≥ 0` and `t ≥ s`, `K(s,·)` has derivative `D(s,t)` relative to `[s,∞)` at `t`.
+Values outside the triangle are unrestricted. The diagonal
 value is the continuous trace from within the triangle.
 
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
@@ -61,8 +63,10 @@ private theorem moving_part {F : ℝ × ℝ → ℝ}
   have hut : u ≠ t := fun h => hu.2 (mem_singleton_iff.mpr h)
   simp [slope_def_field, ← hscaled, sub_ne_zero.mpr hut]
 
-/-- **Differentiating a first-kind Volterra integral.** For a regular pair `K,D` on
-`0 ≤ s ≤ t`, a continuous real weight `g` on `[0,∞)` and `t ≥ 0`, the right derivative of
+/-- **Differentiating a first-kind Volterra integral.**
+Assume `K,D` are regular on `0 ≤ s ≤ t`.
+Assume the real weight `g` is continuous on `[0,∞)`.
+Fix `t ≥ 0`. The right derivative of
 `∫₀ᵗ g(s) K(s,t) ds` is `g(t) K(t,t) + ∫₀ᵗ g(s) D(s,t) ds`. The derivative is taken relative
 to `[t,t+1]`, which has the same right-hand neighborhoods at `t` as `[t,∞)`.
 
@@ -92,9 +96,11 @@ theorem RegularKernel.hasDerivWithinAt_integral {K D : ℝ × ℝ → ℝ} (h : 
   change _ = (∫ s in t..u, g s * K (s, u)) + ∫ s in (0 : ℝ)..t, g s * K (s, u)
   rw [add_comm, intervalIntegral.integral_add_adjacent_intervals h₁ h₂]
 
-/-- **Uniqueness for a regular first-kind Volterra equation.** Suppose `K,D` are regular on
-`0 ≤ s ≤ t`, `K(t,t) ≠ 0` for all `t ≥ 0`, and `g,h` are continuous on `[0,∞)`. If their
-Volterra integrals agree at every nonnegative time, then the two functions agree there.
+/-- **Uniqueness for a regular first-kind Volterra equation.**
+Assume `K,D` are regular on `0 ≤ s ≤ t`.
+Assume `K(t,t) ≠ 0` for all `t ≥ 0`.
+Assume `g,h` are continuous on `[0,∞)`.
+If their Volterra integrals agree at every nonnegative time, then the two functions agree there.
 
 Sources: Benedetto, Sacerdote and Zucca, [arXiv:1204.5307v2](https://arxiv.org/abs/1204.5307),
 Theorem 2, uniqueness following equation (16); the proof here uses Gronwall's inequality. -/
