@@ -11,9 +11,13 @@ For $x'=kx(M-x)-h$ with $k,M>0$ and $h\ge0$, let $h_*=kM^2/4$. The real equilibr
 - [Logistic equation with a constant removal rate](constant-removal-equation.md)
 - [Real square root](../../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md): the displayed roots are real only for nonnegative radicand.
 
+## Proof depends on
+
+- [Number of positive roots of a real quadratic](../../../../../Algebra/zeros-of-polynomials/ncard-set-of-pos-quadratic-eq-zero.md): apply the discriminant count to $ks^2-kMs+h$; when $h=0$, the zero equilibrium is additional to the positive root.
+
 ## Expansion
 
-Attach the real quadratic root and discriminant calculation for $ks(M-s)-h=0$ used in Lebl, §1.6, p. 53.
+Attach the quadratic formula identifying the actual roots, rather than just counting positive roots, in Lebl’s calculation of $A$ and $B$ (§1.6, p. 53).
 
 ## Related topics
 
@@ -21,4 +25,4 @@ Attach the real quadratic root and discriminant calculation for $ks(M-s)-h=0$ us
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §1.6, p. 53, displayed equilibrium quadratic and formulas for $A$ and $B$ immediately before Exercise 1.6.2; the note in that exercise distinguishes the distinct, coincident and nonreal cases.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §1.6, p. 53, displayed equilibrium quadratic and formulas for $A$ and $B$ immediately before Exercise 1.6.2; the note in that exercise distinguishes the distinct, coincident and nonreal cases. The notation $h_*$ rewrites the sign of that discriminant; Lebl does not introduce a separate threshold symbol.
