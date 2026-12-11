@@ -24,7 +24,9 @@ value at most $\varepsilon\ge0$. The convolution of $d+1$ copies of $\phi$ is ag
 nonnegative density of mean one and has bias at most $\varepsilon^{d+1}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.6, Exercise 6.4, p. 164; convolution in §1.5, pp. 29–30. -/
+May 2021 edition, Exercise 6.4, p. 164, asks for the bias-power estimate for each positive
+convolution power; §1.5, pp. 29–30, defines density and convolution. Mean-one normalization,
+nonnegativity and the bias estimate for the stated iteration are proved here. -/
 theorem convolution_power_bias {n : ℕ} (φ : BoolCube n → ℝ) {ε : ℝ} (hε : 0 ≤ ε)
     (hn : ∀ x, 0 ≤ φ x) (hm : (𝔼 x, φ x) = 1)
     (hb : ∀ S : Finset (Fin n), S ≠ ∅ → |boolFourierCoeff n φ S| ≤ ε) (d : ℕ) :
