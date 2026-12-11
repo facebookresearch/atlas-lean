@@ -16,7 +16,9 @@ import Mathlib.Data.Fintype.BigOperators
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.1, Algorithm 14.1.1 and Proposition 14.1.1, pp. 290–291.
+version of August 26, 2025, §14.1, Algorithm 14.1.1 and Proposition 14.1.1, pp. 290–291, for a
+linear outer $[N,K,D]_{q^k}$ code and a linear inner $[n,k,d]_q$ code; the version for arbitrary
+codes over arbitrary alphabets is derived here.
 -/
 
 public section
@@ -46,8 +48,9 @@ Ties at either step may be resolved arbitrarily.
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §14.1, Algorithm 14.1.1 and Figure 14.1, pp. 290–291. The algorithm
-applies inner then outer unique decoding. Here both stages choose a nearest message, allowing
-arbitrary ties; no running time is claimed. -/
+applies inner then outer unique decoding to $q$-ary codes. Here both stages choose a nearest
+message, allowing arbitrary ties, and the decoder is given for arbitrary finite message and
+outer-symbol types and an arbitrary inner alphabet; no running time is claimed. -/
 noncomputable def decode (outer : M → I → A) (inner : A → J → B) (r : I × J → B) : M :=
   nearest outer fun i ↦ nearest inner fun j ↦ r (i, j)
 
@@ -57,7 +60,9 @@ whenever the received word has strictly fewer than $Dd/4$ errors in total.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.1, Proposition 14.1.1, pp. 290–291. -/
+version of August 26, 2025, §14.1, Proposition 14.1.1, pp. 290–291, for a linear outer
+$[N,K,D]_{q^k}$ code and a linear inner $[n,k,d]_q$ code. The statement for arbitrary codes over
+arbitrary alphabets, with nearest-codeword decoding at both levels, is derived here. -/
 theorem decode_eq_of_four_mul_distance_lt (outer : M → I → A) (inner : A → J → B) {D d : ℕ}
     (ho : ∀ a b, a ≠ b → D ≤ hammingDist (outer a) (outer b))
     (hi : ∀ a b, a ≠ b → d ≤ hammingDist (inner a) (inner b)) (m : M) (r : I × J → B)
