@@ -32,10 +32,10 @@ namespace Real
 $f:[0,1]\to\mathbb R$, $\lim_{n\to\infty}\int_0^1 f(x)/n\,dx=0$, the integral being indexed by
 $n\ge1$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.3, p. 243,
-https://www.jirka.org/ra/; the exercise assumes $f$ Riemann integrable. The statement for every
-$f$ is derived here, using the totalized Lebesgue interval integral, which is zero when the
-integrand is not interval integrable. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.3, p. 243, https://www.jirka.org/ra/; the exercise assumes $f$ Riemann integrable. The
+statement for every $f$ is derived here, using the totalized Lebesgue interval integral, which is
+zero when the integrand is not interval integrable. -/
 theorem tendsto_integral_div_nat (f : ℝ → ℝ) :
     Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, f x / ((n : ℝ) + 1)) atTop (𝓝 0) := by
   simp_rw [intervalIntegral.integral_div]
@@ -45,8 +45,8 @@ theorem tendsto_integral_div_nat (f : ℝ → ℝ) :
 /-- **Integrals of a damped Gaussian away from the origin tend to zero.**
 $\lim_{n\to\infty}\int_1^2e^{-nx^2}\,dx=0$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.4, p. 243,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.4, p. 243, https://www.jirka.org/ra/. -/
 theorem tendsto_integral_exp_neg_mul_sq :
     Tendsto (fun n : ℕ ↦ ∫ x in (1 : ℝ)..2, exp (-(n * x ^ 2))) atTop (𝓝 0) := by
   have hb : ∀ n : ℕ, ‖∫ x in (1 : ℝ)..2, exp (-(n * x ^ 2))‖ ≤ exp (-(n : ℝ)) * |2 - 1| := by
@@ -65,8 +65,9 @@ $f_n:\mathbb R\to\mathbb R$ with $f_n(x)\to0$ for every $x\in[0,1]$ such that $f
 converge to $0$ uniformly on the open interval $(0,1)$; a fortiori the convergence is not uniform
 on $[0,1]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.5 and the note after it, p. 243,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.5
+and the note after it, p. 243, https://www.jirka.org/ra/. The height-one tents, their global
+continuity, and their particular zero limit are derived here. -/
 theorem exists_continuous_tendsto_zero_not_tendstoUniformlyOn :
     ∃ f : ℕ → ℝ → ℝ, (∀ n, Continuous (f n)) ∧
       (∀ x ∈ Icc (0 : ℝ) 1, Tendsto (fun n ↦ f n x) atTop (𝓝 0)) ∧
