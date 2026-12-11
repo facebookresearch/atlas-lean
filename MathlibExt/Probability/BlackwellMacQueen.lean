@@ -51,8 +51,8 @@ of the two-step predictive probability
 
 The Dirichlet marginal law (Sethuraman 1994, Theorem 3.4) for finite measurable partitions
 with positive `H`-mass in each cell is proved in `DirichletProcessMarginals`
-(`map_dirichletProcess_partition`). Ferguson's posterior conjugacy remains wanted in
-`WantedExt/Probability/DirichletProcessWanted.lean`. The tie law assumes an atomless base
+(`map_dirichletProcess_partition`). Ferguson's posterior conjugacy is proved in
+`DirichletProcessConjugacy`. The tie law assumes an atomless base
 measure: with atoms, distinct tables can receive equal values (for `H = δ_b` all draws are equal).
 
 ## References
