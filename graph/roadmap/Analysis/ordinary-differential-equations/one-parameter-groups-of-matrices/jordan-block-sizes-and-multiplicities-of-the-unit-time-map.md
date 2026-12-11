@@ -19,6 +19,10 @@ In particular, for an eigenvalue $\nu$ of $T$, its algebraic multiplicity (multi
 - [Exponential of a nilpotent matrix](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-exp-eq-sum-of-is-nilpotent.md): $N^s=0$, hence $\exp(N)=I+N+\cdots+N^{s-1}/(s-1)!$.
 - [Falling factorial in terms of signed Stirling numbers](../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/desc-pochhammer-eq-sum-signed-stirling-f.md): the signed coefficients of the falling factorials specify the triangular chain change in the source proof. In the factorial-scaled monomial basis of polynomials of degree less than $s$, differentiation has matrix $N$, and its exponential translates a polynomial by one. The difference of the normalized falling factorial of degree $k$ at $x+1$ and $x$ is the normalized falling factorial of degree $k-1$ for $k\ge1$. These basis elements therefore form a single chain for $\exp(N)-I$. Multiplying by the nonzero scalar $e^\alpha$ does not change its length.
 
+## Related topics
+
+- [Determinant of the matrix exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-det-exp-eq-exp-trace.md): its discussion of real matrix logarithms proves preservation of the length of a single Jordan chain by factoring $\exp(N)-I$ as $N$ times an invertible polynomial in $N$. The time-one result also groups the blocks of distinct complex eigenvalues with the same exponential and gives both multiplicity sums.
+
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=75), author-hosted AMS preliminary edition, GSM 140, §3.1, **Jordan structure and multiplicity assertion** of Lemma 3.3, printed p. 64, with (3.14)–(3.19), pp. 61–63. Verification of the signed Stirling coefficient recurrence of the chain change is posed as an exercise in Problem 3.6, p. 66.
