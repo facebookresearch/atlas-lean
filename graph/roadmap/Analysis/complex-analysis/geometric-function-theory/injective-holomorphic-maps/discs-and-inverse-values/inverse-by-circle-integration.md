@@ -19,7 +19,7 @@ where the circle is traced counterclockwise. Here $w$ is taken in the image of t
 
 ## Expansion
 
-Attach the quotient-residue calculation of Proposition 5.3.5 (p. 133) for $z f'(z)/(f(z)-w)$ in Lemma 5.6.2, p. 147.
+Attach Proposition 5.3.5 (p. 133; proof assigned in Exercise 5.3.2) for the quotient residue used in the proof of Lemma 5.6.2 (p. 147).
 
 ## Related topics
 
@@ -27,4 +27,4 @@ Attach the quotient-residue calculation of Proposition 5.3.5 (p. 133) for $z f'(
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §5.6, Lemma 5.6.2, pp. 146–147 and the proof on p. 147; §5.3, Proposition 5.3.5, p. 133, for a quotient with a simple denominator zero.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §5.6, Lemma 5.6.2, pp. 146–147 and the proof on p. 147; §5.3, Proposition 5.3.5, p. 133, for a quotient with a simple denominator zero. The proof of Proposition 5.3.5 is posed as Exercise 5.3.2, p. 133.
