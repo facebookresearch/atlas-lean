@@ -6,23 +6,27 @@ Let $L \subseteq H_A$ be a forest language over a finite alphabet $A$. A forest 
 
 The syntactic morphism recognizes $L$ and is surjective, and $(H_L, V_L)$ divides every forest algebra that recognizes $L$, division meaning being a quotient of a subalgebra.
 
-**Remarks.** Contexts here include those whose hole has no parent, such as $\square + t$, so two forests are equivalent only if they behave the same when siblings are added beside them, not only when they are placed below a node. For the language of forests having a node labelled $a$, two forests are equivalent exactly when both or neither contain an $a$, and the syntactic forest algebra is the two-element algebra $\{0, 1\}$ with maximum as addition described on the [forest algebra](forest-algebra.md) page.
+**Remarks.** Contexts here include those whose hole has no parent, such as $\square + t$, so two forests are equivalent only if they behave the same when siblings are added beside them, not only when they are placed below a node. For a finite alphabet $A$ with at least two letters and $a\in A$, the language of forests containing a node labelled $a$ has syntactic forest algebra $\mathcal U_1$: its horizontal monoid is $\{0,\infty\}$, with identity $0$ and absorbing element $\infty$, and its vertical monoid consists of the identity and the constant map with value $\infty$ (Bojańczyk, Straubing and Walukiewicz, §5, p. 15).
 
 ## Depends on
 
-- [Forest algebra](forest-algebra.md)
+- [The forest algebra of forests and contexts](forest-algebra-of-forests-and-contexts.md)
+- [Homomorphisms of forest algebras](forest-algebra-homomorphisms.md)
+- [Insertion-preserving forest algebra morphisms](insertion-preserving-forest-algebra-morphisms.md)
 
 ## Proof depends on
 
-None.
+- [The forest algebra of forests and contexts](forest-algebra-of-forests-and-contexts.md)
+- [Insertion-preserving forest algebra morphisms](insertion-preserving-forest-algebra-morphisms.md)
 
 ## Expansion
 
 Separate pages could state that $\sim_L$ is a congruence of $A^\Delta$ and the minimality property (factorization through every surjective morphism recognizing $L$) as lemmas, with the definition of division of forest algebras; Bojańczyk, Straubing and Walukiewicz prove that division and transformation-monoid division coincide (Section 4.2, Lemma 4.1).
 
-Derived, not stated in the sources: the syntactic morphism factors through every surjective morphism recognizing $L$. If a morphism $\beta \colon A^\Delta \to (H, V)$ recognizes $L$, then $\beta(s) = \beta(s')$ implies $\beta(ps) = \beta(ps')$ for every context $p$, so $s \sim_L s'$, and $\beta(p) = \beta(p')$ implies $\beta(ps) = \beta(p's)$ for every forest $s$, so $p \sim_L p'$; hence $\alpha_L = \gamma \circ \beta$ for a morphism $\gamma$ defined on the image of $\beta$, which is all of $(H, V)$ when $\beta$ is surjective. Applied to the image of any morphism recognizing $L$, a subalgebra onto which that morphism is surjective, this makes $(H_L, V_L)$ a quotient of that subalgebra, which is the division in the statement.
+For the factorization claim, Bojańczyk and Walukiewicz use surjective, insertion-preserving recognizing morphisms (Definition 3.7 and Proposition 3.14).
 
 ## Sources
 
-- M. Bojańczyk, H. Straubing and I. Walukiewicz, "Wreath products of forest algebras, with applications to tree logics", *Logical Methods in Computer Science* 8(3:19), 2012, [doi:10.2168/LMCS-8(3:19)2012](https://doi.org/10.2168/LMCS-8%283%3A19%292012), published journal edition: Section 4.2 (recognition, syntactic morphism and syntactic forest algebra, minimality, the syntactic congruence on forests, and division). Section 4.2 states the factorization for every homomorphism that recognizes $L$; the surjective form is the one that holds (see the Expansion).
+- M. Bojańczyk, H. Straubing and I. Walukiewicz, "Wreath products of forest algebras, with applications to tree logics", *Logical Methods in Computer Science* 8(3:19), 2012, [doi:10.2168/LMCS-8(3:19)2012](https://doi.org/10.2168/LMCS-8%283%3A19%292012), published journal edition: Section 4.2 (recognition, syntactic morphism and syntactic forest algebra, minimality, the syntactic congruence on forests, and division), and Section 5, p. 15 (the syntactic algebra $\mathcal U_1$).
+- M. Bojańczyk and I. Walukiewicz, “Forest algebras”, in [*Logic and Automata: History and Perspectives*](https://archive.illc.uva.nl/TLG/index.php%3Fpage=10_1_3_2.html), Amsterdam University Press, 2008, §3, Definitions 3.7, 3.11 and 3.13, Lemma 3.12 and Proposition 3.14, pp. 113–115 (surjective recognition, congruence, quotient and factorization).
 - M. Bojańczyk, L. Segoufin and H. Straubing, "Piecewise testable tree languages", *Logical Methods in Computer Science* 8(3:26), 2012, [doi:10.2168/LMCS-8(3:26)2012](https://doi.org/10.2168/LMCS-8%283%3A26%292012), published journal edition: Section 3, paragraph after the universal property (the relations $\sim_L$ on forests and on contexts, the congruence, the quotient $(H_L, V_L)$ and the syntactic morphism $\alpha_L$, which recognizes $L$).
