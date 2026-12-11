@@ -30,6 +30,7 @@ public import MathlibExt.Combinatorics.Enumerative.BoundedCompositionParity
 public import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.CompositionIndexSets
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
+public import MathlibExt.Combinatorics.Enumerative.CyclicCompositionParity
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.NStepFibonacciSequence
@@ -114,30 +115,6 @@ public theorem cyclicCompositionCountMod_id_one_zero_three :
     cyclicCompositionCountMod id 1 0 3 = 6 := by
   decide
 
-/-- Corollary 6 (cyclic part), coefficient of `xⁿ` in
-`h^A_{2,0} = (1/2)∑_{k ≥ 1} (φ(k)/k) log (1/(1 - j^A(x^k)²))
-  + (1/2)∑_{r ≥ 1} (φ(2r)/(2r)) log ((1 + j^A(x^{2r}))/(1 - j^A(x^{2r})))` and
-`h^A_{2,1} = (1/2)∑_{r ≥ 0} (φ(2r+1)/(2r+1)) log ((1 + j^A(x^{2r+1}))/(1 - j^A(x^{2r+1})))`,
-writing `log (1/(1 - y²)) = 2 L_{2,0}(y)` and `log ((1 + y)/(1 - y)) = 2 L_{2,1}(y)` and
-extracting the `xⁿ` coefficient of a series in `x^k` as in
-`cyclicCompositionCountMod_eq_sum_logSeriesMod`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Corollary 6 (`jis-2024-24.3.6-cor-6`). -/
-public theorem_wanted cyclicCompositionCountMod_two_eq_sum (A : Set ℕ)
-    [DecidablePred (· ∈ A)] (n : ℕ) :
-    (cyclicCompositionCountMod (setMultiplicity A) 2 0 n : ℚ)
-        = (1 / 2 : ℚ) * ∑ k ∈ n.divisors, ((Nat.totient k : ℚ) / k)
-            * (2 * PowerSeries.coeff (n / k)
-                ((logSeriesMod 2 0).subst (partSeries (setMultiplicity A))))
-          + (1 / 2 : ℚ) * ∑ k ∈ n.divisors.filter Even, ((Nat.totient k : ℚ) / k)
-            * (2 * PowerSeries.coeff (n / k)
-                ((logSeriesMod 2 1).subst (partSeries (setMultiplicity A)))) ∧
-      (cyclicCompositionCountMod (setMultiplicity A) 2 1 n : ℚ)
-        = (1 / 2 : ℚ) * ∑ k ∈ n.divisors.filter Odd, ((Nat.totient k : ℚ) / k)
-            * (2 * PowerSeries.coeff (n / k)
-                ((logSeriesMod 2 1).subst (partSeries (setMultiplicity A))))
 
 /-- Theorem 17: for `m ≥ 1`, `0 ≤ q < m` and `n ≥ 1`, with `ν(a) = a` colors for a part `a`
 (the multiset `ℕ_[ν]`) and `T(m, n, q) = {k : k ≡ n - q (mod m), 0 ≤ k ≤ n - 1}`:
