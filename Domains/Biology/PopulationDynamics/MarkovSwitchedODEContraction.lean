@@ -242,7 +242,7 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
       rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_exp]
       by_cases hn : n = 0
       · subst n
-        simpa [S, δ] using mul_nonneg t.2 (Finset.sum_nonneg fun j _ => norm_nonneg (a j))
+        simpa [S, δ, B] using mul_nonneg t.2 (Finset.sum_nonneg fun j _ => norm_nonneg (a j))
       have hd : (δ n : ℝ) * (n : ℝ) = t := by simp [δ, hn]
       calc S n ω ≤ (δ n : ℝ) * ∑ _ : Fin n, B := by
               apply mul_le_mul_of_nonneg_left _ (δ n).2
