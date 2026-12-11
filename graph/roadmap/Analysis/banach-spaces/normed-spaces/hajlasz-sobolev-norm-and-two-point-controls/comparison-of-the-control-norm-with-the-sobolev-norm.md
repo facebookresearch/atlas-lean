@@ -8,12 +8,13 @@ C^{-1}\|u\|_{W^{1,p}}
 \le C\|u\|_{W^{1,p}}.
 $$
 
-The infimum ranges over all nonnegative measurable $L^p$ controls for which $|u(x)-u(y)|\le |x-y|(g(x)+g(y))$ for every pair of distinct points off one Lebesgue-null set.
+The infimum ranges over all nonnegative measurable $L^p$ controls for which $|u(x)-u(y)|\le |x-y|(g(x)+g(y))$ for every pair of distinct points off one Lebesgue-null set. Here $\|u\|_{W^{1,p}}=(\|u\|_p^p+\sum_{j=1}^n\|D_j u\|_p^p)^{1/p}$, with $D_j u$ the first weak partial derivatives.
 
 ## Depends on
 
 - [The infimum norm of two-point controls](the-infimum-norm-of-two-point-controls.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/sobolev-norm.md): on the whole space at order one this page uses the sum of the component $L^p$ norms. It is equivalent, by the finite-dimensional norm comparison, to the $p$-sum displayed here.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
@@ -27,4 +28,4 @@ Supply the maximal-function control and its strong bound for the upper estimate 
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.4, Theorem 5.41, p. 145 and proof on p. 146](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=148).
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.4, Theorem 5.41, p. 145 and proof on p. 146](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=148). For the first-order norm convention and its equivalent alternatives see Remark 1.9(2)–(3), p. 5.
