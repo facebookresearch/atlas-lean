@@ -1,6 +1,6 @@
 # Airy’s equation at the origin
 
-At the origin, the two free coefficients in a power-series solution of Airy’s equation generate terms of degrees $3n$ and $3n+1$. The resulting pair of series is normalized by the value and first derivative at zero.
+The pages here define Airy’s equation, and give the coefficient recurrence at zero, the normalized pair of power-series solutions and the solution determined by its data at zero.
 
 - [Airy’s ordinary differential equation](airy-equation.md)
 - [Coefficient recurrence for Airy’s equation at zero](coefficient-recurrence.md)
