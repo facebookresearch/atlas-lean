@@ -33,9 +33,8 @@ the success probability minus one; a true output predicts the positive sign. Arb
 many changes of speaker are allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 5, Lemma 5.5 and Theorem 5.6, pp. 66–67.
-This is a leaf-density refinement of the rectangle discrepancy estimate. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem interactive_inner_product_bias {n : ℕ} (p : Protocol (Finset (Fin n)) (BoolCube n)) :
     let b := 𝔼 S, 𝔼 y, cubeVal (p.eval S y)*cubeChi n S y
     (2:ℝ)^n*b^2 ≤ 2^p.depth := by
