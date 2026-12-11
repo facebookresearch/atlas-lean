@@ -25,6 +25,10 @@ example : (List.range 3).map (oneComponentCount 3) = [3, 18, 18] ∧
 
 example : componentCount 0 = 0 := by decide
 
+-- Later entries exercise forests with several non-singleton child blocks.
+example : [7, 8, 9, 10].map componentCount =
+    [734112540, 101717195895, 17813516259420, 3857230509496875] := by decide +kernel
+
 -- A rooted star has two leaf children and no compulsory marks.
 private def cherry : ComponentHierarchy 2 :=
   ⟨{Finset.univ, {0}, {1}}, by decide +kernel⟩

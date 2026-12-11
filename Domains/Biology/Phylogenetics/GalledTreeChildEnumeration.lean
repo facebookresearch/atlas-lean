@@ -36,6 +36,59 @@ def fixedLabelCount : ℕ → ℕ → ℕ
   | 0, _ => 0
   | m + 1, k => (2 * m - 1).doubleFactorial * m.descFactorial k
 
+open Classical in
+/-- In a finite directed graph satisfying the conditions below, there are strictly fewer
+vertices with two distinct parents than leaves. In a binary tree-child network this gives
+at most `n−1` reticulations on `n` leaves, without needing the gall condition.
+
+Hypothesis: the distinguished root has no parent.
+Hypothesis: every non-leaf has a child for which it is the unique parent.
+
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Lemma 19;
+the injection proof is given here, https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+theorem reticulations_lt_leaves {V : Type*} [Fintype V] (E : V → V → Prop) (root : V)
+    (hroot : ∀ x, ¬ E x root)
+    (hchild : ∀ x, (∃ y, E x y) → ∃ y, E x y ∧ ∀ z, E z y → z = x) :
+    (Finset.univ.filter fun v => ∃ a b, a ≠ b ∧ E a v ∧ E b v).card <
+      (Finset.univ.filter fun v => ¬ ∃ y, E v y).card := by
+  let L := Finset.univ.filter fun v => ¬ ∃ y, E v y
+  let R := Finset.univ.filter fun v => ∃ a b, a ≠ b ∧ E a v ∧ E b v
+  change R.card < L.card
+  have hr : root ∉ R := by
+    intro h
+    obtain ⟨a, _, _, ha, _⟩ := (Finset.mem_filter.mp h).2
+    exact hroot a ha
+  have sel (x : ↥(Lᶜ)) : ∃ y, E x.val y ∧ ∀ z, E z y → z = x.val := by
+    apply hchild
+    by_contra hy
+    exact (Finset.mem_compl.mp x.property) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩)
+  choose f hf hu using sel
+  have good (x : ↥(Lᶜ)) : f x ∈ (insert root R)ᶜ := by
+    apply Finset.mem_compl.mpr
+    intro h
+    rcases Finset.mem_insert.mp h with he | he
+    · exact hroot _ (he ▸ hf x)
+    · obtain ⟨u, w, hne, h₁, h₂⟩ := (Finset.mem_filter.mp he).2
+      exact hne ((hu x u h₁).trans (hu x w h₂).symm)
+  let g (x : ↥(Lᶜ)) : ↥((insert root R)ᶜ) := ⟨f x, good x⟩
+  have inj : Function.Injective g := by
+    intro a b he
+    have e : f a = f b := congrArg Subtype.val he
+    exact Subtype.ext (hu b _ (e ▸ hf a))
+  have h := Fintype.card_le_of_injective g inj
+  have hR := Finset.card_le_univ (insert root R)
+  simp only [Fintype.card_coe, Finset.card_compl, Finset.card_insert_of_notMem hr] at h
+  rw [Finset.card_insert_of_notMem hr] at hR
+  omega
+
+/-- On `m+1` leaves the one-component weight for the maximal `m` prescribed reticulation
+labels is positive, including the one-leaf tree when `m = 0`.
+
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Prop. 17(i), Lemma 19,
+https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+theorem fixedLabelCount_max_pos (m : ℕ) : 0 < fixedLabelCount (m + 1) m :=
+  Nat.mul_pos (Nat.doubleFactorial_pos _) (Nat.descFactorial_pos.mpr (Nat.le_refl m))
+
 private theorem even_factorization (m : ℕ) :
     (2 * m).factorial = (2 * m - 1).doubleFactorial * (2 ^ m * m.factorial) := by
   cases m with
@@ -152,7 +205,7 @@ theorem card_decoratedHierarchy (n : ℕ) :
   rw [Fintype.card_sigma]
   apply Finset.sum_congr rfl
   intro T _
-  simpa only [Fintype.card_fin] using card_componentDecorations
+  simpa only [Fintype.card_pi, Fintype.card_sigma, Fintype.card_fin] using card_componentDecorations
     {a // a ∈ T.val ∧ 1 < a.card} (fun v => Fin (childProfile T v.val).2)
     (fun v => (childProfile T v.val).1)
 
