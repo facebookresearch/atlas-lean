@@ -18,4 +18,4 @@ Let $S_1(q,Q)$ be a smooth real function near a pair $(q_0,Q_0)$ of positions in
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS Graduate Studies in Mathematics 140, §8.4, p. 243, signed coefficient identities (8.60)–(8.61) and mixed-derivative condition and local construction (8.62)–(8.63).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS GSM 140, §8.4, p. 243: (8.60)–(8.61) give $p=\partial_q S_1$ and $P=-\partial_Q S_1$; (8.62) and the sentence before (8.63) solve locally for $Q$. The first component of the map here uses the sign in (8.61), not the missing minus in (8.63).
