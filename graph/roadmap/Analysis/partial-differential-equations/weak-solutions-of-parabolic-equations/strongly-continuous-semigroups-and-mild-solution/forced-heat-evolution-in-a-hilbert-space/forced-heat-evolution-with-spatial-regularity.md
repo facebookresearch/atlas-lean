@@ -12,6 +12,7 @@ is the unique classical solution of $u'=Au+h$, $u(0)=x$: it is continuous into $
 
 ## Depends on
 
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
