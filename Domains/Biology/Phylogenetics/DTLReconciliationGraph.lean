@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Batteries.Data.List.Basic
 public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Order.Defs.LinearOrder
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Logic.Relation
 import Mathlib.Data.List.Basic
@@ -59,13 +61,13 @@ Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation graph”. -/
 abbrev Event := Mapping × Action
 
 /-- Addresses of all vertices of a binary tree below path `p`, including the root at `p`.
-Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”; path encoding. -/
+Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”. -/
 def addresses (p : List Bool) : BinaryTree Unit → List (List Bool)
   | .nil => [p]
   | .node _ l r => p :: (addresses (p ++ [false]) l ++ addresses (p ++ [true]) r)
 
 /-- Addresses of just the leaves of the binary subtree with root address `p`.
-Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”; path encoding. -/
+Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”. -/
 def leaves (p : List Bool) : BinaryTree Unit → List (List Bool)
   | .nil => [p]
   | .node _ l r => leaves (p ++ [false]) l ++ leaves (p ++ [true]) r
@@ -155,7 +157,8 @@ those whose cost is no greater than any cost in the input. With the list from `r
 and nonnegative duplication, transfer and loss costs, these are the MPRs. Ties are retained.
 Sources: Mawhorter and Libeskind-Hadas (2019), “Maximum parsimony reconciliations”. -/
 def minimumCost {C : Type*} [AddMonoid C] [LinearOrder C] (d t l : C)
-    (rs : List (BinaryTree (List Bool) × List Event)) : List (BinaryTree (List Bool) × List Event) :=
+    (rs : List (BinaryTree (List Bool) × List Event)) :
+    List (BinaryTree (List Bool) × List Event) :=
   let scored := rs.map fun r => (r, cost d t l r.2)
   (scored.filter fun x => scored.all fun y => decide (x.2 ≤ y.2)).map Prod.fst
 
@@ -193,12 +196,13 @@ private def before (x y : Vertex) : Prop :=
   (rank x).1 < (rank y).1 ∨ ((rank x).1 = (rank y).1 ∧ (rank x).2 < (rank y).2)
 
 private theorem rises {es : List Event} {x y : Vertex} (h : Arc es x y) : before x y := by
-  cases h <;> simp [before, rank] <;> omega
+  cases h <;> simp [before, rank]
+  omega
 
 /-- For every collection of undated DTL event tuples and every vertex `v`, there is no nonempty
 path of alternating mapping/event arcs from `v` to itself. No optimality or positivity of event
 costs is required: a branching event descends in the gene tree, and a loss descends in species.
-Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation graph”; ranking proof derived here. -/
+Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation graph”; proof derived here. -/
 theorem graph_acyclic (es : List Event) (v : Vertex) : ¬ Relation.TransGen (Arc es) v v := by
   have grow {x y : Vertex} (p : Relation.TransGen (Arc es) x y) : before x y := by
     induction p with
@@ -218,7 +222,7 @@ def choices (es : List Event) (m : Mapping) : List Action :=
 /-- Extend the child traversal lists supplied by `next` at mapping `m` under one chosen event:
 prepend a leaf, prepend a loss to each child traversal, or join each ordered pair of branching
 child traversals below its parent event.
-Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”; expansion derived here. -/
+Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”; derived here. -/
 def extend (m : Mapping) (next : Mapping → List (List Event)) (a : Action) :
     List (List Event) :=
   match a with
@@ -240,7 +244,7 @@ def traversals (es : List Event) : ℕ → Mapping → List (List Event)
 
 /-- For one event choice at `m`, use a supplied table of child counts: a leaf contributes one,
 a loss its unique child count, and a branching event the product for its two children.
-Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”; recurrence derived here. -/
+Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”; derived here. -/
 def weight (m : Mapping) (next : Mapping → ℕ) : Action → ℕ
   | .leaf => 1
   | .loss b => next (m.1, m.2 ++ [b])
@@ -249,7 +253,7 @@ def weight (m : Mapping) (next : Mapping → ℕ) : Action → ℕ
 /-- For a mapping `m` and positive height, sum over its event children: one for a leaf
 association, the child count for loss, and the product of both child counts for a branching
 event. At height zero the count is zero. This counts graph choices, not a priori optimal maps.
-Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”; recurrence derived here. -/
+Sources: Mawhorter and Libeskind-Hadas (2019), “Reconciliation traversal”; derived here. -/
 def traversalCount (es : List Event) : ℕ → Mapping → ℕ
   | 0, _ => 0
   | h + 1, m => ((choices es m).map (weight m (traversalCount es h))).sum
