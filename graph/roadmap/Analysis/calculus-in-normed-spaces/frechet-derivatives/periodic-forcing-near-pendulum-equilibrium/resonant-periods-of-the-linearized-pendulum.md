@@ -21,9 +21,9 @@ Here isomorphism means that the bounded linear map is bijective and has a bounde
 
 ## Expansion
 
-Attach the period-rescaling step for the nonresonant direction of Example 13.21, p. 398, and the completeness of its periodic spaces with the interval norms of Examples 5.3–5.4, p. 92.
+Attach the rescaling to the fixed-period nonresonant oscillator and the completeness of the periodic spaces. Example 13.21, p. 398, states the criterion without that calculation; Examples 5.3–5.4, p. 92, give the norms and completeness on a compact interval.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=21), World Scientific, §13.4, Example 13.21, p. 398, nonsingularity criterion for the derivative and the following resonance interpretation.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §13.4, Example 13.21, p. 398](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=21), World Scientific (2001), for the linearisation and resonance at the positive integer multiples of $2\pi$. The exclusion here follows the resonance sentence: the existential qualifier attached to the printed inequality is a quantifier slip.
 - Mathlib: [Periodicity of real cosine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L312 "Real.cos_periodic") and [natural multiples of a period](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Periodic.lean#L129 "Function.Periodic.nat_mul"): this same solution lies in the kernel for every excluded $T$.
