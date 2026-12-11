@@ -35,9 +35,9 @@ example : IsNNI twoLeafDiamond twoLeafDiamond := by
   let p : Fin 4 ↪ Fin 6 :=
     ⟨fun i => if i = 3 then 4 else ⟨i.val, by omega⟩, by decide⟩
   dsimp only [IsNNI, twoLeafDiamond]
-  refine ⟨p, Equiv.swap (1 : Fin 6) (2 : Fin 6), ?_⟩
-  dsimp only [p]
-  decide
+  refine ⟨p, Equiv.swap (1 : Fin 6) (2 : Fin 6), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [p, SimpleGraph.sup_adj, SimpleGraph.pathGraph_adj, SimpleGraph.fromEdgeSet_adj,
+      Function.Embedding.coeFn_mk] <;> decide
 
 -- Expand b (vertex 2) in the diamond to the triangle on 2,3,4. In the expanded
 -- graph the Hamiltonian support path still follows the numbering, now from 0 to 7.
