@@ -85,7 +85,7 @@ def Diversification.toRates (v : Diversification) : GrowingRates :=
   let m := r * b
   have hb : 0 < b := div_pos v.net.property (sub_pos.mpr v.turnover.property.2)
   have hm : 0 < m := mul_pos v.turnover.property.1 hb
-  exact ⟨⟨b, m, s * m / (1 - s), v.present, hb.le, hm.le,
+  ⟨⟨b, m, s * m / (1 - s), v.present, hb.le, hm.le,
     div_nonneg (mul_nonneg v.sampling.property.1 hm.le) (sub_pos.mpr v.sampling.property.2).le⟩,
     hm, (mul_lt_iff_lt_one_left hb).2 v.turnover.property.2⟩
 
@@ -146,7 +146,7 @@ theorem fossil_first (p : GrowingRates) :
   have h := add_pos_of_pos_of_nonneg p.2.1 p.1.fossil_nonneg
   rw [integral_const_mul, integral_exp_mul_Ioi (neg_lt_zero.mpr h)]
   change _ = p.1.fossil / (p.1.death + p.1.fossil)
-  simp [div_eq_mul_inv]
+  rw [mul_zero, Real.exp_zero, neg_div_neg_eq, one_div, div_eq_mul_inv]
 
 /-- On a probability space, let two measurable independent clocks `X₀, X₁` have exponential
 laws of rates `ψ, μ` when `ψ > 0`. If `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, the probability
@@ -173,11 +173,11 @@ theorem prob_fossil_before_extinction (p : GrowingRates) {Ω : Type*} [Measurabl
         change (0 < p.1.fossil ∧ X 0 ω < X 1 ω) ↔ J ω = 0
         rw [and_iff_right hf]
         by_cases hj : J ω = 0
-        · have h := hω.2 1 (by omega)
+        · have h := hω.2 1 (by rw [hj]; decide)
           rw [hω.1, hj] at h
           exact ⟨fun _ => hj, fun _ => h⟩
         · have h := hω.2 0 (Ne.symm hj)
-          have hj' : J ω = 1 := by omega
+          have hj' := (show ∀ j : Fin 2, j ≠ 0 → j = 1 by decide) (J ω) hj
           rw [hω.1, hj'] at h
           exact ⟨fun hx => (not_lt_of_ge h.le hx).elim, fun hx => (hj hx).elim⟩
       _ = _ := by simpa [a, Fin.sum_univ_two, add_comm] using hmass 0
@@ -357,7 +357,7 @@ theorem q_expanded (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) :
     change _ = (E * (1 - c₂ p) + (1 + c₂ p)) ^ 2 / E
     field_simp; ring
   change 4 * E / denom p t ^ 2 = 4 / _
-  rw [hh]; field_simp [(denom_pos p ht).ne']; ring
+  rw [hh]; field_simp [(denom_pos p ht).ne']
 
 /-- At the present, `p₀(0) = 1−ρ` and `q(0) = 1` for `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`.
 Sources: Gavryushkina et al. (2014), Eqs. (1)–(2), doi:10.1371/journal.pcbi.1003919; derived
@@ -405,7 +405,8 @@ theorem p₀_mem (p : GrowingRates) {t : ℝ} (ht : 0 ≤ t) : p₀ p t ∈ Set.
     rw [div_mul_eq_mul_div, div_eq_iff (by positivity : 2 * b ≠ 0), add_mul,
       mul_assoc (c₁ p), div_mul_cancel₀ _ hD.ne']
     dsimp only [u, L]
-    rw [add_mul, mul_assoc ((1 + c₂ p) * (1 - E)), div_mul_cancel₀ _ (by positivity : 2 * b ≠ 0),
+    rw [add_mul (2 * E * (1 - r)), mul_assoc ((1 + c₂ p) * (1 - E)),
+      div_mul_cancel₀ _ (by positivity : 2 * b ≠ 0),
       hden, mul_assoc (2 * E), sub_mul, hcenter]
     ring
   constructor
@@ -514,6 +515,9 @@ private def nodeProduct (p : GrowingRates) (e : Events) : ℝ :=
     (e.splits.map (fun t => 2 * p.1.birth * q p t)).prod *
     (e.tips.map (fun t => p.1.fossil * p₀ p t / q p t)).prod
 
+private theorem cancel_edge (x a b : ℝ) {y : ℝ} (hy : y ≠ 0) :
+    x / y * a * (y * b) = x * a * b := by field_simp
+
 private theorem edge_product (p : GrowingRates) (g : SampledTree) {h : ℝ} (hg : g.Dated h) :
     edgeWeight p g h = q p h * nodeProduct p g.events := by
   induction g generalizing h with
@@ -521,17 +525,15 @@ private theorem edge_product (p : GrowingRates) (g : SampledTree) {h : ℝ} (hg 
   | tip t => simp [edgeWeight, nodeProduct, SampledTree.events]; ring
   | ancestor t g ih =>
     have hq := (q_pos p hg.1.1.le).ne'
-    rw [edgeWeight, ih hg.2]
+    rw [edgeWeight, ih hg.2, cancel_edge _ _ _ hq]
     simp only [nodeProduct, SampledTree.events, pow_succ]
-    generalize q p t = Q at hq ⊢
-    field_simp only [hq] <;> ring
+    ring
   | split t l r il ir =>
     have hq := (q_pos p hg.1.1.le).ne'
-    rw [edgeWeight, il hg.2.1, ir hg.2.2]
+    rw [edgeWeight, il hg.2.1, ir hg.2.2, cancel_edge _ _ _ hq]
     simp only [nodeProduct, SampledTree.events, List.map_cons, List.map_append,
       List.prod_cons, List.prod_append, pow_add]
-    generalize q p t = Q at hq ⊢
-    field_simp only [hq] <;> ring
+    ring
 
 /-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, strictly descending ages from the origin `h` with
 positive fossil and bifurcation ages, and `n > 0` sampled extant tips, the density of each labeled,
@@ -549,5 +551,33 @@ theorem treeDensity_eq_product (p : GrowingRates) (g : SampledTree) {h : ℝ}
         (g.events.tips.map (fun t => p.1.fossil * p₀ p t / q p t)).prod := by
   rw [treeDensity, ite_eq_left ⟨hg, hn⟩, edge_product p g hg]
   simp only [nodeProduct, div_eq_mul_inv, mul_inv_rev]; ring
+
+/-- For `λ > μ > 0`, `ψ ≥ 0`, `0 < ρ ≤ 1`, the tree density is nonnegative for every traversal
+and real origin age. Incompatible ages and samples with no extant tip have density zero.
+Sources: Gavryushkina et al. (2014), Eq. (2), doi:10.1371/journal.pcbi.1003919; derived here. -/
+theorem treeDensity_nonneg (p : GrowingRates) (g : SampledTree) (h : ℝ) :
+    0 ≤ treeDensity p g h := by
+  have hweight (x : SampledTree) {a : ℝ} (hx : x.Dated a) : 0 < a ∧ 0 ≤ edgeWeight p x a := by
+    induction x generalizing a with
+    | extant => exact ⟨hx, mul_nonneg (q_pos p hx.le).le p.1.present.property.1.le⟩
+    | tip t =>
+      have ha := hx.1.trans hx.2
+      exact ⟨ha, mul_nonneg (div_nonneg (q_pos p ha.le).le (q_pos p hx.1.le).le)
+        (mul_nonneg p.1.fossil_nonneg (p₀_mem p hx.1.le).1)⟩
+    | ancestor t x ih =>
+      have ha := hx.1.1.trans hx.1.2
+      exact ⟨ha, mul_nonneg (mul_nonneg (div_nonneg (q_pos p ha.le).le (q_pos p hx.1.1.le).le)
+        p.1.fossil_nonneg) (ih hx.2).2⟩
+    | split t l r il ir =>
+      have ha := hx.1.1.trans hx.1.2
+      exact ⟨ha, mul_nonneg (mul_nonneg (mul_nonneg
+        (div_nonneg (q_pos p ha.le).le (q_pos p hx.1.1.le).le)
+        (mul_nonneg (by norm_num) p.1.birth_nonneg)) (il hx.2.1).2) (ir hx.2.2).2⟩
+  unfold treeDensity
+  split
+  · rename_i hs
+    obtain ⟨ha, hw⟩ := hweight g hs.1
+    exact div_nonneg (div_nonneg hw (Nat.cast_nonneg _)) (extantSurvival_mem p ha.le).1.le
+  · exact le_rfl
 
 end Domains.Biology.FossilizedBirthDeath

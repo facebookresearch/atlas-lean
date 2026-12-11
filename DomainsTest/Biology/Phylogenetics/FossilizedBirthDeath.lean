@@ -39,7 +39,14 @@ example : let v : Diversification :=
     p.birth = 3 ∧ p.death = 1 ∧ p.fossil = 3 ∧ p.present.val = 1 / 2 := by
   dsimp only
   change (2 : ℝ) / (1 - 1 / 3) = 3 ∧ _ ∧ _ ∧ _
-  norm_num [diversificationEquiv]
+  norm_num [diversificationEquiv, Diversification.toRates]
+
+-- With all three event rates zero and complete sampling, only the extant tip remains.
+example (h : ℝ) :
+    let p : Rates := ⟨0, 0, 0, ⟨1, by norm_num, le_rfl⟩, le_rfl, le_rfl, le_rfl⟩
+    ∀ F : Option SampledTree → ENNReal, finiteMass p 1 h F = F (some .extant) := by
+  intro p F
+  simp [finiteMass, p]
 
 -- A terminal fossil alone cannot satisfy the conditioning on extant sampling.
 example (p : GrowingRates) : treeDensity p (.tip 1) 3 = 0 := by
