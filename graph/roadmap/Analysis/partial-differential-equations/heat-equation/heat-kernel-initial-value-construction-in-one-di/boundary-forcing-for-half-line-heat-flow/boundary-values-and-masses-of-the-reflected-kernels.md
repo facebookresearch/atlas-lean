@@ -11,10 +11,11 @@ Their masses obey distinct statements: for each fixed $x>0$, $\int_0^\infty G_D(
 
 ## Proof depends on
 
-- [The heat kernel solves the heat equation](../../heat-kernel-has-deriv-at-time-eq-laplaci.md)
+- [The heat kernel solves the heat equation](../../heat-kernel-has-deriv-at-time-eq-laplaci.md): the whole-line kernel has unit diffusivity; use time $ks$ before translating and reflecting the space coordinate.
 - [First spatial derivative of the heat kernel](../../one-dimensional-heat-kernel-derivatives-and-domi/heat-kernel-dx.md)
 - [The heat kernel has total mass one](../../integral-heat-kernel.md)
 - [Change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md): reflect one half of the whole-line Gaussian integral for the Neumann mass; for the Dirichlet limit the subtracted image has mass in a receding Gaussian tail after rescaling.
+- [Gaussian integral](../../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): the rescaled image tail tends to zero for fixed $x>0$ because the Gaussian is integrable.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Temperature and inward derivative forcing in heat flow
 
-For the homogeneous heat equation on $x>0$, take a classical solution in the sub-Gaussian growth class with initial temperature $g$. For $x,t>0$, prescribing its continuous endpoint temperature $p$ gives
+Consider a classical solution of the homogeneous heat equation under the trace and growth hypotheses of the signed endpoint representation. For $x,t>0$, prescribing its continuous endpoint temperature $p$ gives
 
 $$u_D(x,t)=\int_0^\infty G_D(x,y,t)g(y)\,dy+k\int_0^t \partial_yG_D(x,0,t-\tau)p(\tau)\,d\tau.$$
 
@@ -8,7 +8,7 @@ Prescribing instead its continuous increasing-coordinate derivative $q$ gives
 
 $$u_N(x,t)=\int_0^\infty G_N(x,y,t)g(y)\,dy-k\int_0^t G_N(x,0,t-\tau)q(\tau)\,d\tau.$$
 
-The prescribed quantities are alternatives: the second formula takes a derivative as input, not the temperature at the endpoint.
+The prescribed quantities are alternatives: the second formula takes a derivative as input, not the temperature at the endpoint. The two traces in the common Green identity are regularity assumptions for that derivation, not two independently prescribed data.
 
 ## Depends on
 
