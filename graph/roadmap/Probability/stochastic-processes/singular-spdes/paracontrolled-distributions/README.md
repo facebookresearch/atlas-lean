@@ -9,5 +9,5 @@ Littlewood–Paley decomposition and Besov spaces, Bony paraproduct and resonant
 - [Parabolic commutator estimate for the Duhamel integral and paraproducts](parabolic-commutator-for-paraproducts.md)
 - [Paracontrolled distributions and multiplication theorem](paracontrolled-distributions-and-multiplication.md)
 - [Paracontrolled local well-posedness of the 1D KPZ equation](paracontrolled-local-well-posedness-of-1d-kpz.md)
-- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
+- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](phi4-3-local-solution/README.md)
 - [Global well-posedness and coming down from infinity for 3D $\Phi^4_3$](global-well-posedness-of-3d-phi4-coming-down-from-infinity.md)

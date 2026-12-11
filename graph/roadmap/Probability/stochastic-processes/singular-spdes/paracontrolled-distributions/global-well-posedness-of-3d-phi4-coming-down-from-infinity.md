@@ -17,11 +17,11 @@ In particular, the transition semigroup on $\mathcal{C}^{-1/2 - \kappa}(\mathbb{
 
 ## Depends on
 
-- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
+- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](phi4-3-local-solution/mollified-solutions-converge.md)
 
 ## Proof depends on
 
-- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
+- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](phi4-3-local-solution/mollified-solutions-converge.md)
 
 ## Expansion
 
