@@ -45,8 +45,10 @@ Source: A. M. Harris and M. DeGiorgio, "An unbiased estimator of gene diversity 
 variance for samples containing related and inbred individuals of any ploidy", G3: Genes,
 Genomes, Genetics 7(2) (2017), 671–691, Methods following Eq. (5), Proposition 1 (Eq. (6)),
 Corollaries 2 and 3 (Eqs. (7)–(8)), and Appendix (Eq. (A1) and proofs of Proposition 1 and
-Corollaries 2–3), https://doi.org/10.1534/g3.116.037168. The source gives real-valued formulas;
-it does not state the `Option`-valued formulation of the correction. -/
+Corollaries 2–3), https://doi.org/10.1534/g3.116.037168. The minimum-variance weights are due to
+M. S. McPeek, X. Wu and C. Ober, "Best linear unbiased allele-frequency estimation in complex
+pedigrees", Biometrics 60(2) (2004), 359–367, as reported before Corollary 3. Harris and DeGiorgio
+give real-valued formulas; they do not state the `Option`-valued formulation of the correction. -/
 public theorem_wanted kinship_corrected_gene_diversity_unbiased {I n : ℕ}
     (hI : 0 < I) (hn : 0 < n) (p : Fin I → ℝ) (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1)
     (hpSum : ∑ i, p i = 1) (m : Fin n → ℕ) (hm : ∀ k, 0 < m k)
