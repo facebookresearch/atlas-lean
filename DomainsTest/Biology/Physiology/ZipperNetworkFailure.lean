@@ -70,4 +70,40 @@ example (r p : Position) (w ε : ℝ) :
     clamp r p w ε (4, 20) = r (4, 20) + EuclideanSpace.single 0 (ε * w) := by
   norm_num [clamp]
 
+-- Each horizontal row of the rectangular rest grid is straight, including at its elastin joints.
+example (ts : Tips) (i : Fin 10) :
+    ¬ HasRestBend ts (fun v => !₂[(v.2.val : ℝ), (v.1.val : ℝ)]) i := by
+  rintro ⟨j, _, _, hturn⟩
+  simp [Bond.ends] at hturn
+
+-- Even with zero energy change, the fixed stream moves its chosen free joint. The first ten
+-- trials qualify, and the unchanged start cannot be a second valid output for that same stream.
+example (r p : Position) (a : Trial) (hmoved : a.proposal ≠ p a.pin.val) :
+    Anneals tips r ∅ 1 (fun _ => a) p (Function.update p a.pin.val a.proposal) ∧
+      ¬ Anneals tips r ∅ 1 (fun _ => a) p p := by
+  have hm : modes ∅ = ∅ := by decide
+  have he (z : Position) : energy tips r ∅ z = 0 := by simp [energy, hm]
+  have update (z : Position) : annealTrial tips r ∅ z a =
+      Function.update z a.pin.val a.proposal := by
+    simp [annealTrial, he, a.draw.property.2]
+  have path (n : ℕ) : annealPath tips r ∅ p (fun _ => a) (n + 1) =
+      Function.update p a.pin.val a.proposal := by
+    induction n with
+    | zero => exact update p
+    | succ n ih => rw [annealPath, ih, update, Function.update_idem]
+  have good : Anneals tips r ∅ 1 (fun _ => a) p (Function.update p a.pin.val a.proposal) := by
+    refine ⟨by norm_num, 10, ⟨⟨le_rfl, ?_⟩, ?_⟩, path 9⟩
+    · simp [he]
+    · exact fun _ hk => hk.1
+  refine ⟨good, fun h => hmoved ?_⟩
+  simpa using congrFun (good.deterministic h) a.pin.val
+
+-- An unloaded branch with no intact modes has zero point stress, even if the supplied free
+-- coordinates are arbitrary: there is no assumption that a numerical secant is a point value.
+example (r : Position) (w : {x : ℝ // 0 < x}) (free : ℝ → Position) (ε : ℝ) :
+    HasPointStress tips r ∅ w free ε 0 := by
+  have hm : modes ∅ = ∅ := by decide
+  simp only [HasPointStress, loadingEnergy, energy, hm, Finset.sum_empty]
+  exact hasDerivAt_const ε 0
+
 end ZipperNetworkTest

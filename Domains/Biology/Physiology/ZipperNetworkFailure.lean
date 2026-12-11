@@ -258,60 +258,113 @@ noncomputable def annealTrial (tips : Tips) (r : Position) (s : Finset Bond)
   let d := energy tips r s q - energy tips r s p
   if d < 0 ∨ a.draw.val < Real.exp (-d / a.temperature.val) then q else p
 
-/-- A finite run from `p` to `q` follows the supplied trials until ten consecutive relative
-energy changes are below a positive tolerance. We use the magnitude relative to the preceding
-energy and count an unchanged zero-energy state as quiet; no global optimality is required.
+/-- Starting from `p`, apply the first `n` trials of the supplied stream in order, accepting or
+rejecting each proposal by the energy rule for the current coordinates and intact set.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
-def Anneals (tips : Tips) (r : Position) (s : Finset Bond) (tol : ℝ) (p q : Position) : Prop :=
-  ∃ (n : ℕ) (path : ℕ → Position) (trial : ℕ → Trial), 0 < tol ∧ path 0 = p ∧ path n = q ∧
-    (∀ i < n, path (i + 1) = annealTrial tips r s (path i) (trial i)) ∧
-    let quiet := fun i =>
-      let old := energy tips r s (path i)
-      let new := energy tips r s (path (i + 1))
-      if old = 0 then new = 0 else |(new - old) / old| < tol
-    let stopped := fun k => 10 ≤ k ∧ ∀ j : Fin 10, quiet (k - 10 + j.val)
-    stopped n ∧ ∀ k < n, ¬ stopped k
+noncomputable def annealPath (tips : Tips) (r : Position) (s : Finset Bond)
+    (p : Position) (trials : ℕ → Trial) : ℕ → Position
+  | 0 => p
+  | n + 1 => annealTrial tips r s (annealPath tips r s p trials n) (trials n)
 
-/-- A fixed-strain avalanche alternates full annealing and simultaneous threshold removal. It
-stops with no break; otherwise it restarts from the relaxed positions with the strictly smaller
-intact set. The natural-number index counts rounds with at least one rupture.
+/-- With positive tolerance, `q` is the actual state at the first iteration ending ten consecutive
+quiet steps of the given trial stream, starting from `p`. Quiet means a relative energy-change
+magnitude below tolerance; at zero preceding energy it means unchanged energy. The stream is
+fixed before the run. It need not stop or return an exact minimum.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
+def Anneals (tips : Tips) (r : Position) (s : Finset Bond) (tol : ℝ) (trials : ℕ → Trial)
+    (p q : Position) : Prop :=
+  let path := annealPath tips r s p trials
+  let quiet := fun i =>
+    let old := energy tips r s (path i)
+    let new := energy tips r s (path (i + 1))
+    if old = 0 then new = 0 else |(new - old) / old| < tol
+  0 < tol ∧ ∃ n, IsLeast {k : ℕ | 10 ≤ k ∧ ∀ j : Fin 10, quiet (k - 10 + j.val)} n ∧ path n = q
+
+/-- Two completed annealings with the same intact network, rest and starting positions, fiber tips,
+positive tolerance and trial stream have the same endpoint. No termination assumption for other
+streams is made.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
+derived here. -/
+theorem Anneals.deterministic {tips : Tips} {r p q z : Position} {s : Finset Bond} {tol : ℝ}
+    {trials : ℕ → Trial} (hq : Anneals tips r s tol trials p q)
+    (hz : Anneals tips r s tol trials p z) : q = z := by
+  obtain ⟨_, n, hn, rfl⟩ := hq
+  obtain ⟨_, m, hm, rfl⟩ := hz
+  rw [hn.unique hm]
+
+/-- A fixed-strain avalanche alternates full annealing and simultaneous threshold removal. Its
+input schedule is indexed by relaxation round and trial number. It stops with no break; otherwise
+it restarts from the relaxed positions with the strictly smaller intact set and the next round's
+stream. The final natural-number index counts rounds with at least one rupture.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Testing the ZNM”. -/
 inductive Avalanche (tips : Tips) (r : Position) (tol : ℝ) :
-    Finset Bond → Position → Finset Bond → Position → ℕ → Prop where
-  | stop {s p q} (relax : Anneals tips r s tol p q) (stable : survivors tips r q s = s) :
-      Avalanche tips r tol s p s q 0
-  | step {s p q t z n} (relax : Anneals tips r s tol p q) (broken : survivors tips r q s ≠ s)
-      (next : Avalanche tips r tol (survivors tips r q s) q t z n) :
-      Avalanche tips r tol s p t z (n + 1)
+    (ℕ → ℕ → Trial) → Finset Bond → Position → Finset Bond → Position → ℕ → Prop where
+  | stop {schedule s p q} (relax : Anneals tips r s tol (schedule 0) p q)
+      (stable : survivors tips r q s = s) : Avalanche tips r tol schedule s p s q 0
+  | step {schedule s p q t z n} (relax : Anneals tips r s tol (schedule 0) p q)
+      (broken : survivors tips r q s ≠ s)
+      (next : Avalanche tips r tol (fun k => schedule (k + 1)) (survivors tips r q s) q t z n) :
+      Avalanche tips r tol schedule s p t z (n + 1)
 
-/-- For any completed avalanche, the number of breaking rounds plus the final number of bonds
-is at most the initial number, and the final configuration has no over-threshold intact bond.
-This bounds cascades, not the number of annealing iterations or the global failure strain.
+/-- For any completed avalanche with supplied trial streams, the number of breaking rounds plus
+the final number of bonds is at most the initial number, and the final configuration has no
+over-threshold intact bond. This bounds cascades, not annealing iterations or global failure strain.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Testing the ZNM”;
 derived here. -/
 theorem Avalanche.bound_and_stability {tips : Tips} {r : Position} {tol : ℝ} {s t : Finset Bond}
-    {p q : Position} {n : ℕ} (h : Avalanche tips r tol s p t q n) :
+    {schedule : ℕ → ℕ → Trial} {p q : Position} {n : ℕ}
+    (h : Avalanche tips r tol schedule s p t q n) :
     n + t.card ≤ s.card ∧ survivors tips r q t = t := by
   induction h with
   | stop _ stable => exact ⟨by simp, stable⟩
-  | @step s p q t z n _ broken _ ih =>
+  | @step _ s p q t z n _ broken _ ih =>
     have hsub : survivors tips r q s ⊆ s := Finset.filter_subset _ _
     have hlt := Finset.card_lt_card (ssubset_of_subset_of_ne hsub broken)
     exact ⟨by omega, ih.2⟩
+
+/-- A row has a rest bend when two consecutive elastin springs in it have noncollinear rest
+vectors: their planar determinant is nonzero. This requires no particular curvature or waveform.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Results, Fig. 1. -/
+def HasRestBend (tips : Tips) (r : Position) (row : Fin 10) : Prop :=
+  ∃ j : Fin 19,
+    let e := Bond.row row j.castSucc
+    let f := Bond.row row j.succ
+    let a := r e.ends.1
+    let b := r e.ends.2
+    let c := r f.ends.2
+    e.isElastin tips = true ∧ f.isElastin tips = true ∧
+      (b 0 - a 0) * (c 1 - b 1) ≠ (b 1 - a 1) * (c 0 - b 0)
+
+/-- Energy along a uniaxial loading branch with fixed intact set `s`: at strain `ε` the left
+grip stays at rest and the right moves horizontally by `ε` times positive width `w`. The
+supplied path `free` determines only the ungripped coordinates.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
+noncomputable def loadingEnergy (tips : Tips) (r : Position) (s : Finset Bond)
+    (w : {x : ℝ // 0 < x}) (free : ℝ → Position) (ε : ℝ) : ℝ :=
+  energy tips r s (clamp r (free ε) w.val ε)
+
+/-- The point stress `σ` at strain `ε` means that the energy of the grip-constrained loading
+path, with fixed intact set and positive width, has strain derivative `σ` at `ε`. This relation
+asserts differentiability rather than assigning a stress at a corner or rupture.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
+def HasPointStress (tips : Tips) (r : Position) (s : Finset Bond) (w : {x : ℝ // 0 < x})
+    (free : ℝ → Position) (ε σ : ℝ) : Prop := HasDerivAt (loadingEnergy tips r s w free) σ ε
 
 /-- **Zipper network model of extracellular-matrix failure.** A finite stretching history starts
 with all 286 bonds and injective planar rest positions. At 5% strain increments the left grip
 is fixed and the right grip translated by strain times the positive initial width `w`. The input
 `δ ∈ [0, 1/4)` specifies what counts as approximately three quarters of the width for each
-fiber's horizontal reach. The rest mesh is noncrossing, with abscissae
-increasing along each row. At each step an avalanche anneals the sum of stretch and joint-bending
-energies, removes bonds strictly above their material threshold, and repeats at the same strain
-until stable. The stress samples `σ i j` are the two-point numerical derivatives between any two
-distinct ordered observations; no particular differentiation stencil is prescribed.
+fiber's horizontal reach. The rest mesh is noncrossing with increasing abscissae along each row;
+each of the eight elastin fibers contains a nonstraight pair of adjacent bonds. At each step the
+supplied schedule (load-step index, rupture round, then trial index, all zero-based) determines
+each annealing run. Remove all bonds strictly above threshold and repeat at the same strain until
+stable. `intervalEstimate i j` is only the energy secant across distinct observed strains, not
+the stress at either endpoint. Point stress on a differentiable loading branch is `HasPointStress`.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”, “ZNM”,
 “Testing the ZNM”; Fig. 1. -/
 def IsFailureTest (tips : Tips) (r : Position) (w δ tol : ℝ) (steps : ℕ)
-    (intact : ℕ → Finset Bond) (pos : ℕ → Position) (σ : ℕ → ℕ → ℝ) : Prop :=
+    (schedule : ℕ → ℕ → ℕ → Trial) (intact : ℕ → Finset Bond) (pos : ℕ → Position)
+    (intervalEstimate : ℕ → ℕ → ℝ) : Prop :=
   0 < w ∧ 0 ≤ δ ∧ δ < 1 / 4 ∧ 0 < tol ∧ Function.Injective r ∧
     (∀ i j : Fin 10, (r (j, 20)) 0 - (r (i, 0)) 0 = w) ∧
     (∀ i : Fin 10, StrictMono fun j : Fin 21 => r (i, j) 0) ∧
@@ -324,46 +377,71 @@ def IsFailureTest (tips : Tips) (r : Position) (w δ tol : ℝ) (steps : ℕ)
       let tip : Fin 21 := if row.val % 2 = 1 then ⟨span, by dsimp [span]; omega⟩
         else ⟨20 - span, by omega⟩
       let grip : Fin 21 := if row.val % 2 = 1 then 0 else 20
-      |(|r (row, tip) 0 - r (row, grip) 0| / w) - 3 / 4| ≤ δ) ∧
+      HasRestBend tips r row ∧ |(|r (row, tip) 0 - r (row, grip) 0| / w) - 3 / 4| ≤ δ) ∧
     intact 0 = Finset.univ ∧ pos 0 = r ∧
-    (∀ i < steps, ∃ n, Avalanche tips r tol (intact i)
+    (∀ i < steps, ∃ n, Avalanche tips r tol (schedule i) (intact i)
       (clamp r (pos i) w (((i + 1 : ℕ) : ℝ) / 20)) (intact (i + 1)) (pos (i + 1)) n) ∧
-    ∀ i j : ℕ, i < j → j ≤ steps → σ i j =
+    ∀ i j : ℕ, i < j → j ≤ steps → intervalEstimate i j =
       (energy tips r (intact j) (pos j) - energy tips r (intact i) (pos i)) /
         (((j : ℝ) - i) / 20)
 
-/-- On a fixed intact set, if each mode has strain derivative `v a` at `ε`, the secant stresses
-of the resulting energy curve converge to the weighted virtual work as the second strain tends
-to `ε` through distinct strains. No finite-difference stencil or differentiability across a
-rupture is assumed.
+/-- If all intact length and angle modes of the grip-constrained loading branch have strain
+rates `v` at `ε`, the point stress is `∑ c Δm v` there and the interval energy secants converge
+to that value as the other strain approaches `ε`. Width is positive, the left grip is fixed and
+the right grip translates by width times imposed strain. No derivative across a rupture is assumed.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
 derived here. -/
-theorem stress_secant_limit (tips : Tips) (r : Position) (s : Finset Bond) (p : ℝ → Position)
-    (ε : ℝ) (v : Mode → ℝ) (hv : ∀ a ∈ modes s, HasDerivAt (fun t => measure (p t) a) (v a) ε) :
-    Filter.Tendsto (slope (fun t => energy tips r s (p t)) ε) (𝓝[≠] ε)
-      (𝓝 (∑ a ∈ modes s, coefficient tips a * (measure (p ε) a - measure r a) * v a)) :=
-  (energy_hasDerivAt tips r s p ε v hv).tendsto_slope
+theorem stress_secant_limit (tips : Tips) (r : Position) (s : Finset Bond) (w : {x : ℝ // 0 < x})
+    (free : ℝ → Position) (ε : ℝ) (v : Mode → ℝ) (hv : ∀ m ∈ modes s,
+      HasDerivAt (fun t => measure (clamp r (free t) w.val t) m) (v m) ε) :
+    let σ := ∑ m ∈ modes s, coefficient tips m *
+      (measure (clamp r (free ε) w.val ε) m - measure r m) * v m
+    HasPointStress tips r s w free ε σ ∧
+      Tendsto (slope (loadingEnergy tips r s w free) ε) (𝓝[≠] ε) (𝓝 σ) := by
+  have h := energy_hasDerivAt tips r s (fun t => clamp r (free t) w.val t) ε v hv
+  exact ⟨h, h.tendsto_slope⟩
 
-/-- For a twice differentiable strain path on an unchanged network, the local stiffness at 20%
-strain is the sum of `c ((m′)² + Δm m″)` over intact modes. More precisely, suppose the mode
-rates `v` are derivatives in a neighborhood of 1/5 and have derivatives `a` at 1/5. Secant
+/-- When two ordered observations `i < j ≤ steps` of a failure test have the same intact set
+`s` and their positions agree with one grip-constrained loading branch at strains `i/20` and
+`j/20`, their recorded interval estimate is the secant of that branch's energy. This does not
+identify either endpoint's point stress with that secant.
+Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
+derived here. -/
+theorem IsFailureTest.intervalEstimate_eq_slope {tips : Tips} {r : Position}
+    {w : {x : ℝ // 0 < x}} {δ tol : ℝ} {steps : ℕ} {sched : ℕ → ℕ → ℕ → Trial}
+    {intact : ℕ → Finset Bond} {pos : ℕ → Position} {est : ℕ → ℕ → ℝ}
+    (h : IsFailureTest tips r w.val δ tol steps sched intact pos est) {i j : ℕ}
+    (hij : i < j) (hj : j ≤ steps) (s : Finset Bond) (free : ℝ → Position)
+    (hsi : intact i = s) (hsj : intact j = s)
+    (hpi : clamp r (free ((i : ℝ) / 20)) w.val ((i : ℝ) / 20) = pos i)
+    (hpj : clamp r (free ((j : ℝ) / 20)) w.val ((j : ℝ) / 20) = pos j) :
+    est i j = slope (loadingEnergy tips r s w free) ((i : ℝ) / 20) ((j : ℝ) / 20) := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hsec⟩ := h
+  rw [hsec i j hij hj, slope_def_field]
+  simp only [loadingEnergy, hpi, hpj, hsi, hsj, sub_div]
+
+/-- On a grip-constrained strain path of positive width with unchanged intact set, local stiffness
+at 20% strain is the sum of `c ((m′)² + Δm m″)` over intact modes. More precisely, suppose the
+mode rates `v` are derivatives in a neighborhood of 1/5 and have derivatives `a` at 1/5. Secant
 slopes of the stress (the strain derivative of energy) tend to that sum. No law of linear
 stiffness loss across different damaged networks is asserted.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Results, Fig. 4; Methods,
 “Mechanical Testing”; derivative formula
 derived here. -/
 theorem stiffness_at_twenty_percent (tips : Tips) (r : Position) (s : Finset Bond)
-    (p : ℝ → Position) (v : ℝ → Mode → ℝ) (a : Mode → ℝ)
+    (w : {x : ℝ // 0 < x}) (free : ℝ → Position) (v : ℝ → Mode → ℝ) (a : Mode → ℝ)
     (hv : ∀ᶠ x in 𝓝 (1 / 5 : ℝ), ∀ m ∈ modes s,
-      HasDerivAt (fun t => measure (p t) m) (v x m) x)
+      HasDerivAt (fun t => measure (clamp r (free t) w.val t) m) (v x m) x)
     (ha : ∀ m ∈ modes s, HasDerivAt (fun t => v t m) (a m) (1 / 5 : ℝ)) :
-    Filter.Tendsto (slope (deriv (fun t => energy tips r s (p t))) (1 / 5 : ℝ))
+    Filter.Tendsto (slope (deriv (loadingEnergy tips r s w free)) (1 / 5 : ℝ))
       (𝓝[≠] (1 / 5 : ℝ)) (𝓝 (∑ m ∈ modes s, coefficient tips m *
-        (v (1 / 5) m ^ 2 + (measure (p (1 / 5)) m - measure r m) * a m))) := by
+        (v (1 / 5) m ^ 2 +
+          (measure (clamp r (free (1 / 5)) w.val (1 / 5)) m - measure r m) * a m))) := by
   have hd : HasDerivAt (fun x => ∑ m ∈ modes s,
-      coefficient tips m * (measure (p x) m - measure r m) * v x m)
+      coefficient tips m * (measure (clamp r (free x) w.val x) m - measure r m) * v x m)
       (∑ m ∈ modes s, coefficient tips m *
-        (v (1 / 5) m ^ 2 + (measure (p (1 / 5)) m - measure r m) * a m)) (1 / 5 : ℝ) := by
+        (v (1 / 5) m ^ 2 +
+          (measure (clamp r (free (1 / 5)) w.val (1 / 5)) m - measure r m) * a m)) (1 / 5 : ℝ) := by
     apply HasDerivAt.fun_sum
     intro m hm
     have h := (((hv.self_of_nhds m hm).sub_const (measure r m)).const_mul
@@ -371,6 +449,7 @@ theorem stiffness_at_twenty_percent (tips : Tips) (r : Position) (s : Finset Bon
     exact h.congr_deriv (by ring)
   apply HasDerivAt.tendsto_slope
   apply hd.congr_of_eventuallyEq
-  exact hv.mono fun x hx => (energy_hasDerivAt tips r s p x (v x) hx).deriv
+  exact hv.mono fun x hx =>
+    (energy_hasDerivAt tips r s (fun t => clamp r (free t) w.val t) x (v x) hx).deriv
 
 end ZipperNetwork
