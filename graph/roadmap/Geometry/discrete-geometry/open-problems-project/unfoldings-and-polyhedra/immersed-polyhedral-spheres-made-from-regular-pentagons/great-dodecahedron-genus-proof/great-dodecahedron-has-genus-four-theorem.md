@@ -16,7 +16,7 @@ The abstract regular map of the great dodecahedron is orientable of genus four. 
 
 ## Remarks
 
-The authors note that faces intersect in Figure 3.4, so that picture is not an embedding. [TOPP 72](https://topp.openproblem.net/p72) gives the great dodecahedron as a related non-spherical example and records $V-E+F=-6$. The counts above are for the abstract map, not a subdivision of the intersecting picture. This is not an example of the abstract sphere required by the [open question](../immersed-pentagon-spheres-from-dodecahedra.md).
+The authors note that faces intersect in Figure 3.4, so that picture is not an embedding. [TOPP 72](https://topp.openproblem.net/p72) gives the great dodecahedron as a related non-spherical example and records $V-E+F=-6$. The counts above are for the abstract map, not a subdivision of the intersecting picture. This is not an example of the abstract sphere required by the [immersed TOPP 72 question](../facet-gluing-for-immersed-pentagon-faced-spheres.md).
 
 ## Sources
 

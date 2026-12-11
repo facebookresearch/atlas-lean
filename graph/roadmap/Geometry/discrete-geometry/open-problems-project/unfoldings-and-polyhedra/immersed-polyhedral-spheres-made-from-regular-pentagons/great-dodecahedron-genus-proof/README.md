@@ -6,4 +6,4 @@ The great dodecahedron's abstract surface is built from the graph of an icosahed
 - [Orientability of the neighbor-pentagon map](orientability-of-the-neighbor-pentagon-map.md) gives coherent orientations to the pentagons.
 - [The abstract surface of the great dodecahedron has genus four](great-dodecahedron-has-genus-four-theorem.md) computes the genus from those facts.
 
-This map is not a sphere and therefore does not meet the hypothesis of the [TOPP 72 question](../immersed-pentagon-spheres-from-dodecahedra.md).
+This map is not a sphere and therefore does not meet the hypothesis of the [immersed TOPP 72 question](../facet-gluing-for-immersed-pentagon-faced-spheres.md).
