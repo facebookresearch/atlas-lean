@@ -1,38 +1,35 @@
 # Approximation of compactly supported distributions by test functions
 
-Let $U\subseteq\mathbb R^n$ be open and let $T\in\mathcal D'(U)$ have support contained in a compact subset of $U$. There is a sequence $g_m\in C_c^\infty(U;\mathbb C)$ such that, for every $\psi\in C_c^\infty(U;\mathbb C)$,
+For every compactly supported distribution $T$ on $\mathbb R^n$, there is a sequence $f_j\in C_c^\infty(\mathbb R^n;\mathbb C)$ such that
 
 $$
- \lim_{m\to\infty}\int_U g_m(x)\psi(x)\,dx=\langle T,\psi\rangle.
+\lim_{j\to\infty}\int_{\mathbb R^n} f_j(x)h(x)\,dx=\langle T,h\rangle
+\qquad\text{for every } h\in C^\infty(\mathbb R^n;\mathbb C).
 $$
 
-One can take the tail of the mollifications of $T$ (extended to $\mathbb R^n$ using a cutoff equal to one near its support); their supports lie inside $U$ for all sufficiently large $m$.
+The functions $h$ testing the convergence need not have compact support.
 
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Variable-order neighbourhoods in the space of test functions](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): the complex-valued smooth tests of compact support carry their usual test-function topology.
-- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md): a distribution here is a continuous complex-linear functional on the test space.
+- [Variable-order neighbourhoods in the space of test functions](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)
+- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
+- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Convolution of a distribution with a compactly supported test function](convolution-of-a-distribution-with-a-test-function.md)
-- [Mollifier Rescaled](../../function-spaces/sobolev-spaces-and-variational-foundations/mollifier-rescaled.md): isotropic rescaling with total mass unchanged.
+- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 
 ## Proof depends on
 
 - [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md)
 - [Smoothness and derivatives of a distribution convolved with a test function](smoothness-and-derivatives-of-a-test-function-regularization.md)
 - [Support bound for convolution of a distribution with a test function](support-of-a-test-function-regularization.md)
-- [Testing a regularized distribution with the reflected kernel](reflected-test-kernel-pairing-for-a-regularized-distribution.md)
-- [Standard Friedrichs mollifier on Euclidean space](../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): a smooth even kernel of integral one and shrinking support.
-- [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md)
+- [Testing a distribution after mollification](reflected-test-kernel-pairing-for-a-regularized-distribution.md)
 
 ## Expansion
 
-Attach convergence of the mollified test function to the original test in every derivative on a fixed compact set, as used in Driver’s proof of Theorem 35.5, p. 767.
+Attach the compact-support-dual version of the mollifier convergence theorem invoked in Dyatlov’s second proof of Proposition 8.3, p. 88; Theorem 6.7 on p. 71 itself gives convergence against compactly supported tests.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=777), UC San Diego lecture notes, June 9, 2003, §35.1, Theorem 35.5, p. 766, and its cutoff and mollification proof, p. 767; §34.1, Definition 34.4, p. 726 (testing convergence); §34.4, Lemma 34.41, p. 741 (cutoff pairing).
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=88), 1 December 2026, §8.1, Proposition 8.3, second proof, p. 88 (the sequence of smooth approximants); §6.2, p. 71 (density in the compact-support dual); §4.2, Definition 4.8, p. 48 (testing on smooth functions), and §2.1, (2.3)–(2.4), p. 28.
