@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Phylogenetics.DTLINonBinaryReconciliation
+public import Domains.Biology.Phylogenetics.DTLINonBinaryReconciliation
+import Mathlib.Data.Fintype.Option
 
 /-! # Tests for DTLI histories: a gene cherry and a species trifurcation -/
 
@@ -36,9 +37,18 @@ private def sampledCherry : Input (Option Bool) (Option (Fin 3)) where
   speciesRoot := none
   geneTree := rooted _
   speciesTree := rooted _
-  binary := by dsimp [star]; decide
-  branching := by dsimp [star]; decide
-  sample := fun _ => ⟨some 0, fun _ h => Option.noConfusion h.1⟩
+  binary := by
+    intro p hp
+    obtain ⟨c, rfl, _⟩ := hp
+    refine ⟨some false, some true, by decide, ?_⟩
+    rintro (_ | b)
+    · simp [star]
+    · cases b <;> simp [star]
+  branching := by
+    intro p hp
+    obtain ⟨c, rfl, _⟩ := hp
+    exact ⟨some 0, some 1, by decide, ⟨rfl, by simp⟩, ⟨rfl, by simp⟩⟩
+  sample := fun _ => ⟨some 0, fun _ h => nomatch h.1⟩
 
 private def sameSpecies : History sampledCherry where
   location := fun _ => some 0
@@ -69,6 +79,50 @@ example : ∃ σ, sameSpecies.timingGraph.IsTopologicalOrder σ := by
 example : sameSpecies.lossCount = 0 := by
   classical
   simp [History.lossCount, sameSpecies]
+
+-- The same-species annotation satisfies not just the overlap test but the event and loss rules.
+example : sameSpecies ∈ History.candidates sampledCherry Set.univ := by
+  classical
+  constructor
+  · intro p a b ha hb hab
+    refine ⟨Set.mem_univ _, Or.inl ⟨.refl, .refl, fun _ h _ => h, Or.inl ?_⟩⟩
+    refine ⟨⟨some 0, ?_, ?_⟩, rfl⟩ <;>
+      simp [History.inherited, sameSpecies, sampledCherry, star]
+  · intro c p edge s
+    have noDescent (z : Option (Fin 3)) :
+        ¬Relation.TransGen (star (Fin 3)).Adj (some 0) z := by
+      intro h
+      obtain ⟨_, step, _⟩ := Relation.TransGen.head'_iff.mp h
+      exact nomatch step.1
+    simp [History.LossOn, History.inherited, sameSpecies, sampledCherry, star, noDescent]
+
+private def splitSamples : Input (Option Bool) (Option (Fin 3)) :=
+  { sampledCherry with sample := fun l =>
+      ⟨some (if l.val = some true then 1 else 0), fun _ h => nomatch h.1⟩ }
+
+private def singleTransfer : History splitSamples where
+  location := fun g => some (if g = some true then 1 else 0)
+  event := fun _ => .transfer
+  losses := fun _ => ∅
+  sample_eq := fun _ => rfl
+
+private theorem fromStarLeaf {α : Type} {i : α} {z : Option α}
+    (h : Relation.ReflTransGen (star α).Adj (some i) z) : some i = z := by
+  rcases Relation.ReflTransGen.cases_head_iff.mp h with hz | ⟨_, step, _⟩
+  · exact hz
+  · exact nomatch step.1
+
+-- Of the two children of a transfer node only the child mapped to the other species switches.
+example : singleTransfer.TransferEdge none (some true) := by
+  refine ⟨⟨rfl, by decide⟩, rfl, ?_, ?_⟩
+  · intro h
+    exact (by decide : (some (0 : Fin 3)) ≠ some 1) (fromStarLeaf h)
+  · intro h
+    exact (by decide : (some (1 : Fin 3)) ≠ some 0) (fromStarLeaf h)
+
+example : ¬singleTransfer.TransferEdge none (some false) := by
+  rintro ⟨_, _, h, _⟩
+  exact h .refl
 
 -- Two incoming edges annotated with a loss in the very same species count separately.
 private def repeatedLoss : History sampledCherry :=
