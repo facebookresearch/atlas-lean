@@ -4,7 +4,7 @@ Let $\mu$ be a finite positive Borel measure on $\mathbb R$ and let $F(z)=\int_{
 
 $$M=\left\{x\in\mathbb R:\liminf_{y\downarrow0}\operatorname{Im}F(x+iy)>0\right\}.$$
 
-Then $\sigma(\mu)=\overline M$, with ordinary closure in $\mathbb R$. Here $\sigma(\mu)$ is the closed support of $\mu$: it consists of the real $x$ for which every centered open interval has positive $\mu$-mass. It is the spectrum of coordinate multiplication on $L^2(\mathbb R,\mu)$. The lower limit may be $+\infty$.
+Then $\sigma(\mu)=\overline M$, with ordinary closure in $\mathbb R$. Here $\sigma(\mu)$ is the closed support of $\mu$: it consists of the real $x$ for which every centered open interval has positive $\mu$-mass. It is also the spectrum of the maximal operator $Af(t)=t f(t)$ on $L^2(\mathbb R,\mu)$, with domain $\{f\in L^2:t f(t)\in L^2\}$. The lower limit may be $+\infty$.
 
 ## Depends on
 
@@ -24,4 +24,4 @@ Attach the boundary-value result giving full measure to the positive-liminf set 
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=128), second edition, AMS Graduate Studies in Mathematics 157, §3.2, Lemma 3.13 and (3.80), p. 116; the measure spectrum and transform are (3.61)–(3.62), p. 112. The lower limit printed in (3.80) is used here. See also Theorem 3.9, p. 112, Lemma 3.25, p. 125, and Theorem 3.27, p. 126. Pinned Mathlib gives [neighborhoods of a point in the measure support](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Support.lean#L70-L76) and [analyticity of the resolvent transform off the support](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/ResolventTransform.lean#L178-L184).
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=128), second edition, AMS Graduate Studies in Mathematics 157, §3.2, Lemma 3.13 and (3.80), p. 116; the measure spectrum and transform are (3.61)–(3.62), p. 112. The coordinate-multiplier domain and its spectral identification are (3.64)–(3.65), p. 113; see also the maximal-multiplier spectrum formula (2.77), p. 84. The lower limit printed in (3.80) is used here. See also Theorem 3.9, p. 112, Lemma 3.25, p. 125, and Theorem 3.27, p. 126. Pinned Mathlib gives [neighborhoods of a point in the measure support](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Support.lean#L70-L76) and [analyticity of the resolvent transform off the support](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/ResolventTransform.lean#L178-L184).
