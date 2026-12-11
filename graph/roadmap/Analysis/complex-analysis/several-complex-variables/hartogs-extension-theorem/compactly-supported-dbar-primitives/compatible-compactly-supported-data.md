@@ -1,6 +1,6 @@
 # Compatible compactly supported data for the scalar ∂̄ equation
 
-On $\mathbb C^n$ write a smooth $(0,1)$-form as $g=\sum_{j=1}^n g_j\,d\bar z_j$. The coefficients are compactly supported if the closure of the set on which each $g_j$ is nonzero is compact. The compatibility condition for the scalar $\bar\partial$ equation is
+On $\mathbb C^n$ write a smooth $(0,1)$-form as $g=\sum_{j=1}^n g_j\,d\bar z_j$. For each $j$, let $K_j=\overline{\{z:g_j(z)\ne 0\}}$. The data are compactly supported if every $K_j$ is compact; the support of $g$ is their finite union $K=\bigcup_{j=1}^n K_j$. The compatibility condition for the scalar $\bar\partial$ equation is
 
 $$\frac{\partial g_k}{\partial\bar z_\ell}=\frac{\partial g_\ell}{\partial\bar z_k}\quad(1\le k,\ell\le n).$$
 

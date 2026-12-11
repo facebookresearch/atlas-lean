@@ -12,8 +12,8 @@ For $n\ge2$, every smooth compactly supported $(0,1)$-form on $\mathbb C^n$ sati
 ## Proof depends on
 
 - [Integration in one coordinate gives a smooth primitive](one-coordinate-integral.md): if a transverse coordinate is sufficiently large, the whole first-coordinate slice of the first coefficient vanishes, and so does the integral.
-- [Cauchy–Riemann criterion for complex differentiability](../differentiable-at-of-bar-deriv-eq-zero.md): apply the Cauchy–Riemann test on each coordinate slice off the support, where all barred derivatives vanish.
-- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): a smooth scalar function with vanishing coordinate barred derivatives has complex-linear differential, so it is holomorphic there; vanishing on the open transverse exterior region propagates through the unbounded complementary component. The difference of two compact primitives is entire and vanishes on an exterior open set.
+- [Cauchy–Riemann criterion for complex differentiability](../differentiable-at-of-bar-deriv-eq-zero.md): off $K=\operatorname{supp}g$ the test applies on each coordinate slice. For the real differential $L$ this gives $L(i e_j)=iL(e_j)$ for every standard basis vector, so by real linearity $L(iv)=iL(v)$ for all $v$ and the smooth primitive is jointly holomorphic there.
+- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): in dimension at least two the transverse exterior region is a nonempty open zero set in the unbounded component of $\mathbb C^n\setminus K$, hence the primitive vanishes throughout that component. The exterior of a sufficiently large ball lies in it, giving compact support. The difference of two compactly supported primitives is entire and zero on an exterior open set, hence zero everywhere.
 
 ## Related topics
 

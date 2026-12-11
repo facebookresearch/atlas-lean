@@ -1,10 +1,10 @@
 # Integration in one coordinate gives a smooth primitive
 
-Let $g$ be compatible, smooth, compactly supported $(0,1)$-data on $\mathbb C^n$, $n\ge2$. Write $z=(z_1,z')$. With planar area measure $dA=dx\,dy$, set
+Let $g$ be compatible, smooth, compactly supported $(0,1)$-data on $\mathbb C^n$, $n\ge1$. Write $z=(z_1,z')$. With planar area measure $dA=dx\,dy$, set
 
 $$u(z_1,z')=\frac1\pi\int_{\mathbb C}\frac{g_1(\zeta,z')}{z_1-\zeta}\,dA(\zeta).$$
 
-This defines a smooth function on $\mathbb C^n$ satisfying all $n$ equations $\partial u/\partial\bar z_k=g_k$. The normalization is equivalently $(2\pi i)^{-1}\int g_1(\zeta,z')(\zeta-z_1)^{-1}\,d\zeta\wedge d\bar\zeta$. The integration is in one complex coordinate only.
+This defines a smooth function on $\mathbb C^n$ satisfying all $n$ equations $\partial u/\partial\bar z_k=g_k$. The normalization is equivalently $(2\pi i)^{-1}\int g_1(\zeta,z')(\zeta-z_1)^{-1}\,d\zeta\wedge d\bar\zeta$. The integration is in one complex coordinate only. For $n=1$ there is just the first equation: the same integral still solves it, but the solution need not have compact support.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ This defines a smooth function on $\mathbb C^n$ satisfying all $n$ equations $\p
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.2, Theorem 4.2.1, p. 132, the two forms of its integral and the component calculation on p. 133, and Exercise 4.2.2, p. 134.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.2, Theorem 4.2.1, p. 132, the two forms of its integral and the component calculation on p. 133, and the paragraph following Figure 4.2 on p. 134, which explicitly notes that the solution formula still works in one variable; Exercise 4.2.2 concerns differentiating the translated integral.
