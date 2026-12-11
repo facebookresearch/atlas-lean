@@ -94,12 +94,7 @@ private lemma splitLower_mono (n : ℕ) (a : Fin n → Fin n) (ha : Monotone a �
   have hjk' : j.val ≤ k.val := Fin.le_def.mp hjk
   change (splitLower n a ha i0 j).val ≤ (splitLower n a ha i0 k).val
   simp only [splitLower]
-  have hmon : a ⟨j.val, by omega⟩ ≤ a ⟨k.val, by omega⟩ := by
-    apply ha.1
-    rw [Fin.le_def]
-    simp only
-    exact hjk'
-  exact Fin.le_def.mp hmon
+  exact Fin.val_le_of_le (ha.1 (Fin.mk_le_mk.mpr hjk'))
 
 private lemma splitLower_bound (n : ℕ) (a : Fin n → Fin n)
     (ha : Monotone a ∧ ∀ i, (a i).val ≤ i.val) (i0 : Fin n)
@@ -125,12 +120,8 @@ private lemma splitUpper_mono (n : ℕ) (a : Fin n → Fin n) (ha : Monotone a �
   have hle' : k1.val ≤ k2.val := Fin.le_def.mp hle
   change (splitUpper n a ha i0 hi k1).val ≤ (splitUpper n a ha i0 hi k2).val
   simp only [splitUpper]
-  have hmon : a ⟨i0.val + k1.val, by omega⟩ ≤ a ⟨i0.val + k2.val, by omega⟩ := by
-    apply ha.1
-    rw [Fin.le_def]
-    simp only
-    omega
-  have h := Fin.le_def.mp hmon
+  have h : (a ⟨i0.val + k1.val, by omega⟩).val ≤ (a ⟨i0.val + k2.val, by omega⟩).val :=
+    Fin.val_le_of_le (ha.1 (Fin.mk_le_mk.mpr (by omega)))
   omega
 
 private lemma splitUpper_bound (n : ℕ) (a : Fin n → Fin n)
@@ -185,12 +176,7 @@ private lemma joinFun_mono (n : ℕ) (i0 : Fin n) (l : Park i0.val)
     · rw [Fin.le_def]
       rw [joinFun_val_of_lt n i0 l u j1 h1]
       rw [joinFun_val_of_lt n i0 l u j2 h2]
-      have hmon : l.1 ⟨j1.val, h1⟩ ≤ l.1 ⟨j2.val, h2⟩ := by
-        apply l.2.1
-        rw [Fin.le_def]
-        simp only
-        omega
-      exact Fin.le_def.mp hmon
+      exact Fin.val_le_of_le (l.2.1 (Fin.mk_le_mk.mpr hle'))
     · rw [Fin.le_def]
       rw [joinFun_val_of_lt n i0 l u j1 h1]
       rw [joinFun_val_of_ge n i0 l u j2 h2]
@@ -205,20 +191,16 @@ private lemma joinFun_mono (n : ℕ) (i0 : Fin n) (l : Park i0.val)
       rw [joinFun_val_of_ge n i0 l u j2 h2]
       have hle_sub : j1.val - i0.val ≤ j2.val - i0.val := by
         omega
-      have hmon :
-          u.1 ⟨j1.val - i0.val, by
+      have h :
+          (u.1 ⟨j1.val - i0.val, by
             have _hj := j1.isLt
             have _hi := i0.isLt
-            omega⟩ ≤
-          u.1 ⟨j2.val - i0.val, by
+            omega⟩).val ≤
+          (u.1 ⟨j2.val - i0.val, by
             have _hj := j2.isLt
             have _hi := i0.isLt
-            omega⟩ := by
-        apply u.2.1
-        rw [Fin.le_def]
-        simp only
-        exact hle_sub
-      have h := Fin.le_def.mp hmon
+            omega⟩).val :=
+        Fin.val_le_of_le (u.2.1 (Fin.mk_le_mk.mpr hle_sub))
       omega
 
 private lemma joinFun_bound (n : ℕ) (i0 : Fin n) (l : Park i0.val)
@@ -407,12 +389,7 @@ private lemma plainFun_mono (n : ℕ) (a : Fin n → Fin n)
     · rw [Fin.le_def]
       rw [plainFun_val_of_ne n a k1 h1]
       rw [plainFun_val_of_ne n a k2 h2]
-      have hmon : a ⟨k1.val - 1, by omega⟩ ≤ a ⟨k2.val - 1, by omega⟩ := by
-        apply ha.1
-        rw [Fin.le_def]
-        simp only
-        omega
-      exact Fin.le_def.mp hmon
+      exact Fin.val_le_of_le (ha.1 (Fin.mk_le_mk.mpr (by omega)))
 
 private lemma plainFun_bound (n : ℕ) (a : Fin n → Fin n)
     (ha : Monotone a ∧ ∀ i, (a i).val ≤ i.val) (k : Fin (n + 1)) :
@@ -489,23 +466,12 @@ private lemma markedFun_mono (n : ℕ) (a : Fin n → Fin n)
         · rw [Fin.le_def]
           rw [markedFun_val_of_lt n a i0 k1 h10 h11]
           rw [markedFun_val_of_lt n a i0 k2 h20 h21]
-          have hmon :
-              a ⟨k1.val - 1, by omega⟩ ≤ a ⟨k2.val - 1, by omega⟩ := by
-            apply ha.1
-            rw [Fin.le_def]
-            simp only
-            omega
-          exact Fin.le_def.mp hmon
+          exact Fin.val_le_of_le (ha.1 (Fin.mk_le_mk.mpr (by omega)))
         · rw [Fin.le_def]
           rw [markedFun_val_of_lt n a i0 k1 h10 h11]
           rw [markedFun_val_of_ge n a i0 k2 h20 h21]
-          have hmon :
-              a ⟨k1.val - 1, by omega⟩ ≤ a ⟨k2.val - 1, by omega⟩ := by
-            apply ha.1
-            rw [Fin.le_def]
-            simp only
-            omega
-          have h := Fin.le_def.mp hmon
+          have h : (a ⟨k1.val - 1, by omega⟩).val ≤ (a ⟨k2.val - 1, by omega⟩).val :=
+            Fin.val_le_of_le (ha.1 (Fin.mk_le_mk.mpr (by omega)))
           omega
       · by_cases h21 : k2.val - 1 < i0.val
         · have hcon : k1.val - 1 < i0.val := by
@@ -514,13 +480,8 @@ private lemma markedFun_mono (n : ℕ) (a : Fin n → Fin n)
         · rw [Fin.le_def]
           rw [markedFun_val_of_ge n a i0 k1 h10 h11]
           rw [markedFun_val_of_ge n a i0 k2 h20 h21]
-          have hmon :
-              a ⟨k1.val - 1, by omega⟩ ≤ a ⟨k2.val - 1, by omega⟩ := by
-            apply ha.1
-            rw [Fin.le_def]
-            simp only
-            omega
-          have h := Fin.le_def.mp hmon
+          have h : (a ⟨k1.val - 1, by omega⟩).val ≤ (a ⟨k2.val - 1, by omega⟩).val :=
+            Fin.val_le_of_le (ha.1 (Fin.mk_le_mk.mpr (by omega)))
           omega
 
 private lemma markedFun_bound (n : ℕ) (a : Fin n → Fin n)
@@ -620,58 +581,25 @@ private lemma embedPlain_injective (n : ℕ) :
   rw [h1, h2] at hval
   exact hval
 
+/-- Marked parking functions `m1`, `m2` whose marked fixed points satisfy
+`m1.2.1.val < m2.2.1.val` have different embeddings: index `m1.2.1.val + 1` is fixed by
+`embedMarked n m1` but not by `embedMarked n m2`. -/
+private lemma embedMarked_ne_of_lt (n : ℕ) (m1 m2 : Marked n)
+    (hlt : m1.2.1.val < m2.2.1.val) : embedMarked n m1 ≠ embedMarked n m2 := by
+  intro heq
+  have hNe := marked_no_small_fixed n m2 ⟨m1.2.1.val + 1, by omega⟩
+    (Nat.succ_pos m1.2.1.val) (Nat.succ_lt_succ hlt)
+  rw [← heq] at hNe
+  exact hNe (marked_fixed n m1)
+
 private lemma embedMarked_injective (n : ℕ) :
     Function.Injective (embedMarked n) := by
   intro m1 m2 heq
   have hi_eq : m1.2.1.val = m2.2.1.val := by
-    have h12 : ¬ m1.2.1.val < m2.2.1.val := by
-      intro hlt
-      have hpos :
-          0 < (⟨m1.2.1.val + 1, by omega⟩ : Fin (n + 1)).val := by
-        simp only
-        omega
-      have hlt2 :
-          (⟨m1.2.1.val + 1, by omega⟩ : Fin (n + 1)).val <
-            m2.2.1.val + 1 := by
-        simp only
-        omega
-      have hNe := marked_no_small_fixed n m2 ⟨m1.2.1.val + 1, by omega⟩
-        hpos hlt2
-      have hFix1 := marked_fixed n m1
-      have heq' :
-          (embedMarked n m1).1 ⟨m1.2.1.val + 1, by omega⟩ =
-            (embedMarked n m2).1 ⟨m1.2.1.val + 1, by omega⟩ := by
-        rw [heq]
-      have hFix2 :
-          (embedMarked n m2).1 ⟨m1.2.1.val + 1, by omega⟩ =
-            ⟨m1.2.1.val + 1, by omega⟩ := by
-        rw [← heq']
-        exact hFix1
-      exact hNe hFix2
-    have h21 : ¬ m2.2.1.val < m1.2.1.val := by
-      intro hlt
-      have hpos :
-          0 < (⟨m2.2.1.val + 1, by omega⟩ : Fin (n + 1)).val := by
-        simp only
-        omega
-      have hlt2 :
-          (⟨m2.2.1.val + 1, by omega⟩ : Fin (n + 1)).val <
-            m1.2.1.val + 1 := by
-        simp only
-        omega
-      have hNe := marked_no_small_fixed n m1 ⟨m2.2.1.val + 1, by omega⟩
-        hpos hlt2
-      have hFix2 := marked_fixed n m2
-      have heq' :
-          (embedMarked n m1).1 ⟨m2.2.1.val + 1, by omega⟩ =
-            (embedMarked n m2).1 ⟨m2.2.1.val + 1, by omega⟩ := by
-        rw [heq]
-      have hFix1 :
-          (embedMarked n m1).1 ⟨m2.2.1.val + 1, by omega⟩ =
-            ⟨m2.2.1.val + 1, by omega⟩ := by
-        rw [heq']
-        exact hFix2
-      exact hNe hFix1
+    have h12 : ¬ m1.2.1.val < m2.2.1.val :=
+      fun hlt => embedMarked_ne_of_lt n m1 m2 hlt heq
+    have h21 : ¬ m2.2.1.val < m1.2.1.val :=
+      fun hlt => embedMarked_ne_of_lt n m2 m1 hlt heq.symm
     omega
   have ha_eq : m1.1.1 = m2.1.1 := by
     funext j
@@ -761,24 +689,19 @@ private lemma sumToPark_injective (n : ℕ) :
         exact hxy)
       rw [hm]
 
+/-- If a parking function `b : Park m` does not fix `k`, then `b k < k`. -/
+private lemma park_val_lt_of_ne {m : ℕ} (b : Park m) (k : Fin m) (h : b.1 k ≠ k) :
+    (b.1 k).val < k.val :=
+  lt_of_le_of_ne (b.2.2 k) (Fin.val_ne_of_ne h)
+
 private def unplainFun (n : ℕ) (b : Park (n + 1))
     (hNo : ∀ k : Fin (n + 1), 0 < k.val → b.1 k ≠ k) :
     Fin n → Fin n :=
   fun j =>
     ⟨(b.1 ⟨j.val + 1, by omega⟩).val, by
-      have hpos :
-          0 < (⟨j.val + 1, by omega⟩ : Fin (n + 1)).val := by
-        simp only
-        omega
-      have hNe := hNo ⟨j.val + 1, by omega⟩ hpos
-      have hb := b.2.2 ⟨j.val + 1, by omega⟩
-      simp only at hb
-      have hval_ne :
-          (b.1 ⟨j.val + 1, by omega⟩).val ≠
-            (⟨j.val + 1, by omega⟩ : Fin (n + 1)).val := by
-        intro hEq
-        exact hNe (Fin.ext hEq)
-      simp only at hval_ne
+      have hlt := park_val_lt_of_ne b ⟨j.val + 1, by omega⟩
+        (hNo _ (Nat.succ_pos j.val))
+      simp only at hlt
       omega⟩
 
 private lemma unplainFun_mono (n : ℕ) (b : Park (n + 1))
@@ -786,29 +709,15 @@ private lemma unplainFun_mono (n : ℕ) (b : Park (n + 1))
     Monotone (unplainFun n b hNo) := by
   intro j1 j2 hle
   have hle' : j1.val ≤ j2.val := Fin.le_def.mp hle
-  have hmon : b.1 ⟨j1.val + 1, by omega⟩ ≤ b.1 ⟨j2.val + 1, by omega⟩ := by
-    apply b.2.1
-    rw [Fin.le_def]
-    simp only
-    omega
   rw [Fin.le_def]
-  exact Fin.le_def.mp hmon
+  exact Fin.val_le_of_le (b.2.1 (Fin.mk_le_mk.mpr (by omega)))
 
 private lemma unplainFun_bound (n : ℕ) (b : Park (n + 1))
     (hNo : ∀ k : Fin (n + 1), 0 < k.val → b.1 k ≠ k) (j : Fin n) :
     (unplainFun n b hNo j).val ≤ j.val := by
-  have hpos : 0 < (⟨j.val + 1, by omega⟩ : Fin (n + 1)).val := by
-    simp only
-    omega
-  have hNe := hNo ⟨j.val + 1, by omega⟩ hpos
-  have hb := b.2.2 ⟨j.val + 1, by omega⟩
-  simp only at hb
-  have hval_ne :
-      (b.1 ⟨j.val + 1, by omega⟩).val ≠
-        (⟨j.val + 1, by omega⟩ : Fin (n + 1)).val := by
-    intro hEq
-    exact hNe (Fin.ext hEq)
-  simp only at hval_ne
+  have hlt := park_val_lt_of_ne b ⟨j.val + 1, by omega⟩
+    (hNo _ (Nat.succ_pos j.val))
+  simp only at hlt
   change (b.1 ⟨j.val + 1, by omega⟩).val ≤ j.val
   omega
 
@@ -875,40 +784,24 @@ private lemma unmarkedFun_mono (n : ℕ) (b : Park (n + 1)) (i0 : Fin n)
   · by_cases h2 : j2.val < i0.val
     · rw [Fin.le_def, unmarkedFun_val_of_lt n b i0 j1 h1,
         unmarkedFun_val_of_lt n b i0 j2 h2]
-      have hmon : b.1 ⟨j1.val + 1, by omega⟩ ≤
-          b.1 ⟨j2.val + 1, by omega⟩ := by
-        apply b.2.1
-        rw [Fin.le_def]
-        simp only
-        omega
-      exact Fin.le_def.mp hmon
+      exact Fin.val_le_of_le (b.2.1 (Fin.mk_le_mk.mpr (by omega)))
     · rw [Fin.le_def, unmarkedFun_val_of_lt n b i0 j1 h1,
         unmarkedFun_val_of_ge n b i0 j2 h2]
       have hb1 := b.2.2 ⟨j1.val + 1, by omega⟩
       simp only at hb1
-      have hleK : (⟨i0.val + 1, by omega⟩ : Fin (n + 1)) ≤
-          ⟨j2.val + 1, by omega⟩ := by
-        rw [Fin.le_def]
-        simp only
-        omega
-      have hmon : b.1 ⟨i0.val + 1, by omega⟩ ≤
-          b.1 ⟨j2.val + 1, by omega⟩ := b.2.1 hleK
+      have hle2 : (b.1 ⟨i0.val + 1, by omega⟩).val ≤
+          (b.1 ⟨j2.val + 1, by omega⟩).val :=
+        Fin.val_le_of_le (b.2.1 (Fin.mk_le_mk.mpr (by omega)))
       have hfixV : (b.1 ⟨i0.val + 1, by omega⟩).val = i0.val + 1 :=
         congrArg Fin.val hfix
-      have hle2 := Fin.le_def.mp hmon
       omega
   · by_cases h2 : j2.val < i0.val
     · have hcon : j1.val < i0.val := lt_of_le_of_lt hle' h2
       exact absurd hcon h1
     · rw [Fin.le_def, unmarkedFun_val_of_ge n b i0 j1 h1,
         unmarkedFun_val_of_ge n b i0 j2 h2]
-      have hmon : b.1 ⟨j1.val + 1, by omega⟩ ≤
-          b.1 ⟨j2.val + 1, by omega⟩ := by
-        apply b.2.1
-        rw [Fin.le_def]
-        simp only
-        omega
-      have h := Fin.le_def.mp hmon
+      have h : (b.1 ⟨j1.val + 1, by omega⟩).val ≤ (b.1 ⟨j2.val + 1, by omega⟩).val :=
+        Fin.val_le_of_le (b.2.1 (Fin.mk_le_mk.mpr (by omega)))
       omega
 
 private lemma unmarkedFun_bound (n : ℕ) (b : Park (n + 1)) (i0 : Fin n)
@@ -916,20 +809,9 @@ private lemma unmarkedFun_bound (n : ℕ) (b : Park (n + 1)) (i0 : Fin n)
     (j : Fin n) : (unmarkedFun n b i0 j).val ≤ j.val := by
   by_cases h : j.val < i0.val
   · rw [unmarkedFun_val_of_lt n b i0 j h]
-    have hb := b.2.2 ⟨j.val + 1, by omega⟩
-    simp only at hb
-    have hpos : 0 < (⟨j.val + 1, by omega⟩ : Fin (n + 1)).val := by
-      simp only
-      omega
-    have hlt : (⟨j.val + 1, by omega⟩ : Fin (n + 1)).val < i0.val + 1 := by
-      simp only
-      omega
-    have hNe := hmin ⟨j.val + 1, by omega⟩ hpos hlt
-    have hval_ne : (b.1 ⟨j.val + 1, by omega⟩).val ≠
-        (⟨j.val + 1, by omega⟩ : Fin (n + 1)).val := by
-      intro hEq
-      exact hNe (Fin.ext hEq)
-    simp only at hval_ne
+    have hlt := park_val_lt_of_ne b ⟨j.val + 1, by omega⟩
+      (hmin _ (Nat.succ_pos j.val) (Nat.succ_lt_succ h))
+    simp only at hlt
     omega
   · rw [unmarkedFun_val_of_ge n b i0 j h]
     have hb := b.2.2 ⟨j.val + 1, by omega⟩
