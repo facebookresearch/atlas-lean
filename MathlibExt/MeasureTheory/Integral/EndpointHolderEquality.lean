@@ -35,9 +35,7 @@ almost everywhere. Suppose $g:X\to\mathbb R$ agrees almost everywhere with a mea
 function and $0\le g\le M$ almost everywhere for a real $M$. Then
 $\int w g\,d\mu=M\int w\,d\mu$ if and only if $g=M$ almost everywhere where $w\ne0$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, Exercise 6,
-p. 200, https://measure.axler.net/; the weighted statement for an arbitrary upper bound
-is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem integral_weight_mul_eq_bound_iff {w g : X → ℝ} {M : ℝ} (hw : Integrable w μ)
     (hw0 : ∀ᵐ x ∂μ, 0 ≤ w x) (hg : AEMeasurable g μ) (hb : ∀ᵐ x ∂μ, g x ∈ Icc 0 M) :
     (∫ x, w x * g x ∂μ) = (∫ x, w x ∂μ) * M ↔ ∀ᵐ x ∂μ, w x ≠ 0 → g x = M := by
@@ -70,8 +68,7 @@ $\int |f|\,d\mu<\infty$ and $\|h\|_\infty<\infty$. Then
 $\|fh\|_1=\|f\|_1\|h\|_\infty$ if and only if $|h(x)|=\|h\|_\infty$ at almost every point
 where $f(x)\ne0$. Here $\|h\|_\infty$ is the essential supremum of $|h|$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, Exercise 6,
-p. 200, with Definitions 7.1 and 7.3, p. 194, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem lpNorm_mul_eq_one_mul_top_iff (hf : Measurable f) (hh : Measurable h)
     (hfint : (∫⁻ x, ‖f x‖ₑ ∂μ) ≠ ∞) (hbound : eLpNormEssSup h μ ≠ ∞) :
     lpNorm (fun x ↦ f x * h x) 1 μ = lpNorm f 1 μ * lpNorm h ∞ μ ↔
@@ -86,9 +83,7 @@ essentially bounded, both real- or complex-valued. Write $M=\|h\|_\infty$. Then
 $\|fh\|_1<\|f\|_1M$ if and only if the set $\{x:f(x)\ne0,\ |h(x)|<M\}$ has positive
 outer measure. No assumption that $\mu(X)$ is finite is needed.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, Exercise 6,
-p. 200, https://measure.axler.net/; the strict inequality criterion and the formulation
-for almost-everywhere measurable representatives are derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem lpNorm_mul_lt_one_mul_top_iff (hf : MemLp f 1 μ) (hh : MemLp h ∞ μ) :
     lpNorm (fun x ↦ f x * h x) 1 μ < lpNorm f 1 μ * lpNorm h ∞ μ ↔
       0 < μ {x | f x ≠ 0 ∧ ‖h x‖ < lpNorm h ∞ μ} := by
