@@ -181,7 +181,7 @@ the construction by deleting an open cover of that null set is derived here. -/
 theorem exists_thick_nowhere_dense {a b ε : ℝ} (hab : a < b) (hε : 0 < ε) :
     ∃ F ⊆ Icc a b, IsClosed F ∧ interior F = ∅ ∧ 0 < volume F ∧
       volume (Icc a b \ F) < ENNReal.ofReal ε := by
-  obtain ⟨s, hsc, hsd⟩ := exists_countable_dense ℝ
+  obtain ⟨s, hsc, hsd⟩ := TopologicalSpace.exists_countable_dense ℝ
   let I := Icc a b
   have hI : 0 < volume I := by rw [show I = Icc a b from rfl, Real.volume_Icc]; positivity
   have hr : volume s < min (volume I) (ENNReal.ofReal ε) := by
@@ -193,7 +193,9 @@ theorem exists_thick_nowhere_dense {a b ε : ℝ} (hab : a < b) (hε : 0 < ε) :
     intro hzero
     have h := measure_sdiff_add_inter (μ := volume) I ho.measurableSet
     rw [hzero, zero_add] at h
-    exact (hU.trans_le (min_le_left _ _)).not_ge (h ▸ measure_mono inter_subset_right)
+    have hmono : volume (I ∩ U) ≤ volume U := measure_mono inter_subset_right
+    rw [h] at hmono
+    exact (hU.trans_le (min_le_left _ _)).not_ge hmono
   · refine (measure_mono ?_).trans_lt (hU.trans_le (min_le_right _ _))
     intro x hx
     by_contra hu
