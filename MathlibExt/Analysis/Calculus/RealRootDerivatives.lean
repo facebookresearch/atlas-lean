@@ -28,9 +28,11 @@ namespace Real
 For every positive even integer $n$ and every $x>0$, the unique negative solution of $y^n=x$ is
 $-x^{1/n}$. Its derivative with respect to $x$ is $-(1/n)x^{1/n-1}$.
 
-Source: Existence, uniqueness and the derivative are posed as an exercise in Jiří Lebl,
+Source: Existence, uniqueness and the derivative computation are posed as an exercise in Jiří Lebl,
 [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.4, Exercise 4.4.3, p. 179.
-The root order is positive, excluding the zeroth power. -/
+The root order is positive, excluding the zeroth power. Corollary 4.4.3, pp. 177–178, gives the
+positive-root formula for $x>0$. The negative branch and its derivative are computed here by
+negating the positive branch. -/
 theorem negative_even_root_and_derivative {n : ℕ} (hn : Even n) (hpos : 0 < n) {x : ℝ}
     (hx : 0 < x) :
     (∀ y : ℝ, y < 0 ∧ y ^ n = x ↔ y = -(x ^ (n : ℝ)⁻¹)) ∧
@@ -51,7 +53,8 @@ function $g$ has derivative $1/(n g(x)^{n-1})$, and $g$ is not differentiable at
 
 Source: Posed as an exercise in Jiří Lebl,
 [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.4, Exercise 4.4.4,
-p. 179. -/
+p. 179. The displayed reciprocal derivative formula for the odd root away from zero is computed
+here. -/
 theorem odd_root_and_derivative {n : ℕ} (hn : Odd n) (h3 : 3 ≤ n) :
     ∃ g : ℝ → ℝ, (∀ x y : ℝ, y ^ n = x ↔ y = g x) ∧
       (∀ x ≠ 0, HasDerivAt g ((n : ℝ) * g x ^ (n - 1))⁻¹ x) ∧ ¬ DifferentiableAt ℝ g 0 := by
