@@ -128,14 +128,6 @@ private theorem intertwine {E N Q : Type*} [Fintype N] [Fintype Q] [DecidableEq 
     simp only [List.map_cons, List.prod_cons, Matrix.mul_assoc]
     rw [ih]
 
-private theorem product_limit {E N : Type*} [Fintype N] [DecidableEq N]
-    (H : ℕ → E → Matrix N N ℝ) (B : E → Matrix N N ℝ)
-    (h : ∀ e, Tendsto (fun k => H k e) atTop (𝓝 (B e))) (w : List E) :
-    Tendsto (fun k => (w.map (H k)).prod) atTop (𝓝 ((w.map B).prod)) := by
-  induction w with
-  | nil => exact tendsto_const_nhds
-  | cons e w ih => exact (h e).mul ih
-
 /-- For a nonempty environment word, the full product converges to the final lifting matrix
 `Dη` times the reduced product over the preceding word times the initial aggregation `G`.
 The full and reduced state spaces are finite with decidable equality.
@@ -149,7 +141,7 @@ theorem finite_horizon_projection {E N Q : Type*} [Fintype N] [Fintype Q] [Decid
     Tendsto (fun k => ((η :: w).map (H k)).prod) atTop
       (𝓝 ((D η * (w.map fun e => G * D e).prod) * G)) := by
   rw [Matrix.mul_assoc, ← intertwine D G w, ← Matrix.mul_assoc]
-  exact (h η).mul (product_limit H _ h w)
+  exact (h η).mul (tendsto_list_prod w fun e _ => h e)
 
 /-- The aggregated full product converges to the product of the reduced matrices `G Dη`
 followed on the right by `G`.
@@ -163,7 +155,8 @@ theorem finite_horizon_aggregation {E N Q : Type*} [Fintype N] [Fintype Q] [Deci
     (h : ∀ e, Tendsto (fun k => H k e) atTop (𝓝 (D e * G))) (w : List E) :
     Tendsto (fun k => G * (w.map (H k)).prod) atTop (𝓝 ((w.map fun e => G * D e).prod * G)) := by
   rw [← intertwine D G w]
-  exact ((continuous_const.matrix_mul continuous_id).tendsto _).comp (product_limit H _ h w)
+  exact ((continuous_const.matrix_mul continuous_id).tendsto _).comp
+    (tendsto_list_prod w fun e _ => h e)
 
 /-- A finite-dimensional family has the positive-product property of span `g` when every
 word of exactly `g` environments gives an entrywise strictly positive product, repetitions
@@ -196,7 +189,8 @@ Each `Dη` and `G` are entrywise nonnegative.
 Each row of each `Dη` contains a positive entry.
 Each column of `G` contains a positive entry.
 Every reduced word of length `g` is strictly positive.
-Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, App. B, Prop. 2. -/
+Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829,
+App. B, Prop. 2 (eventual ergodicity); the explicit span `g+1` is derived here. -/
 theorem eventually_positive_products {E N Q : Type*} [Finite E] [Fintype N] [Fintype Q]
     [DecidableEq N] [DecidableEq Q] (H : ℕ → E → Matrix N N ℝ) (D : E → Matrix N Q ℝ)
     (G : Matrix Q N ℝ) (h : ∀ e, Tendsto (fun k => H k e) atTop (𝓝 (D e * G)))
@@ -214,7 +208,7 @@ theorem eventually_positive_products {E N Q : Type*} [Finite E] [Fintype N] [Fin
   unfold PositiveProducts
   simp only [Filter.eventually_all]
   intro w i j
-  have hl := product_limit H _ h (List.ofFn w)
+  have hl := tendsto_list_prod (List.ofFn w) fun e _ => h e
   exact tendsto_const_nhds.eventually_lt (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hl i) j)
     (aux w i j)
 

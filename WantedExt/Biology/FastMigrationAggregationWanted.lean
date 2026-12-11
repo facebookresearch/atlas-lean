@@ -29,6 +29,10 @@ open WantedExt.Biology.Ecology.WeakErgodicityWanted (forwardProduct)
 
 /-- The growth law for real projection matrices `B`, real growth factor `λ`, and real scale `σ`.
 The environmental transition matrix `P` is row-stochastic on `e+1` states.
+The population dimension `n` is positive.
+Every projection matrix is entrywise nonnegative.
+Every column of every projection matrix has a strictly positive entry. Thus a nonzero
+nonnegative population has positive total mass after every projection.
 The predicate requires `λ > 0` and `σ ≥ 0`.
 The assertions below hold for every initial probability law of the homogeneous environment.
 They hold for every nonzero, entrywise nonnegative initial population `x₀` of dimension `n`.
@@ -40,7 +44,8 @@ Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, 
 Thm. 1 and App. B, formulas immediately before Thm. 3. -/
 def HasGrowthLaw {e n : ℕ} (P : StochasticMatrix e) (B : Fin (e + 1) → Matrix (Fin n) (Fin n) ℝ)
     (growth σ : ℝ) : Prop :=
-  0 < growth ∧ 0 ≤ σ ∧ ∀ (ν : Measure (Fin (e + 1))) [IsProbabilityMeasure ν]
+  0 < n ∧ (∀ η i j, 0 ≤ B η i j) ∧ (∀ η j, ∃ i, 0 < B η i j) ∧
+    0 < growth ∧ 0 ≤ σ ∧ ∀ (ν : Measure (Fin (e + 1))) [IsProbabilityMeasure ν]
     (x : Fin n → ℝ), (∀ i, 0 ≤ x i) → x ≠ 0 →
     let μ := markovChainMeasure (finiteChainKernel P) ν
     let L (t : ℕ) (ω : ℕ → Fin (e + 1)) :=
