@@ -4,6 +4,7 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](maximal-ideal-field.md)
 - [Units characterization of the Jacobson radical of a commutative ring](jacobson-radical-unit-characterization.md)
+- [Prime ideals and radicals](prime-ideals-and-radicals/README.md)
 - [Products and powers of ideals](products-and-powers-of-ideals/README.md)
 - [Finitely many elements spanning the unit ideal](exists-finite-span-range-eq-top-of-foral.md)
 - [Lifting a residual character through a characteristic-zero minimal prime](exists-char-zero-eigenvector-of-residual.md)
