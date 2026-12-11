@@ -169,7 +169,8 @@ def IsUnrootedNetwork {n : ℕ} (D : Diagram n) : Prop :=
 /-- For tree and network diagrams with the same taxa, `s` lists network vertices and `e` marks
 the last vertex of each incoming edge path. The endpoints increase strictly from zero to the
 last network position, labels agree, and all entering and consecutive edges of each path occur
-in the network. Bijection of `s` is imposed separately by `HasSpanningSubdivision`.
+in the network. This checks the paths only: `HasSpanningSubdivision` also checks that `T` is
+a valid tree presentation and `s` is bijective.
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1 (spanning
 subdivisions), arXiv:2001.06093; the block coordinates are used here. -/
 def SubdivisionBlocks {n : ℕ} (T N : Diagram n) (s e : ℕ → ℕ) : Prop :=
@@ -178,16 +179,30 @@ def SubdivisionBlocks {n : ℕ} (T N : Diagram n) (s e : ℕ → ℕ) : Prop :=
   ∀ p i, p < i + 1 → T.arc p (i + 1) →
     N.arc (s (e p)) (s (e i + 1)) ∧ ∀ j, e i < j → j < e (i + 1) → N.arc (s j) (s (j + 1))
 
-/-- A spanning, label-preserving subdivision of the tree diagram `T` in `N`. Number the support
-vertices by a permutation `s` of the vertex interval. The increasing endpoints `e`
-start at zero and end at the last vertex. For every outward-oriented tree edge `p → i + 1`,
-there is an edge from the image of `p` to the first vertex of the block `(e i, e (i+1)]`, then
-edges between all successive vertices in that block. These disjoint nonempty blocks exhaust
-all non-root vertices. In the symmetric diagram of an outgroup-rooted tree only the outward
-orientation is read. Thus deleting unused edges gives a support tree whose base tree is `T`.
+/-- A tree presentation in which vertex zero is the root of the numbering: every other vertex
+has exactly one adjacent earlier parent. Arcs are loopless and in range, and either all forward
+or symmetric. The labels are distinct and lie in the nonempty vertex interval. For symmetric
+trees this is a condition on the numbering, not on planar order.
+Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+arXiv:2001.06093; the parent-before-child coordinates are used here. -/
+def Diagram.IsTreePresentation {n : ℕ} (T : Diagram n) : Prop :=
+  (∀ i, i + 1 < T.size → ∃! p, p < i + 1 ∧ T.arc p (i + 1)) ∧ 0 < T.size ∧
+  (∀ u v, T.arc u v → u < T.size ∧ v < T.size ∧ u ≠ v) ∧
+  ((∀ u v, T.arc u v → u < v) ∨ Std.Symm T.arc) ∧
+  Function.Injective T.label ∧ (∀ x, T.label x < T.size)
+
+/-- A spanning, label-preserving subdivision of the tree diagram `T` in `N`. The source is a
+tree presentation with exactly one earlier parent per non-root vertex. A source with reverse
+arcs requires symmetric adjacency in the host. Number the support vertices by a permutation `s`
+of the vertex interval. The endpoints `e` increase from zero to the last vertex. Each parent
+edge `p → i + 1` enters its child's block `(e i, e (i+1)]` from the image of `p`, then traverses
+consecutive vertices of that block. Different tree edges have different child blocks, so their
+paths share neither an internal vertex nor an edge. The blocks exhaust all non-root vertices.
+Deleting unused edges therefore gives a support tree whose base tree is `T`.
 Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
 arXiv:2001.06093. -/
 def HasSpanningSubdivision {n : ℕ} (T N : Diagram n) : Prop :=
+  T.IsTreePresentation ∧ ((∀ u v, T.arc u v → u < v) ∨ Std.Symm N.arc) ∧
   ∃ s e : ℕ → ℕ, Set.BijOn s (Set.Iio N.size) (Set.Iio N.size) ∧ SubdivisionBlocks T N s e
 
 /-- A rooted network on `Fin n` is universal tree-based if at least one rooted phylogenetic tree
@@ -492,8 +507,68 @@ private theorem some_tree {n : ℕ} (hn : 0 < n) : Nonempty (Tree n) := by
     | zero => exact ⟨singletonTree⟩
     | succ j => exact ⟨star _ (by omega)⟩
 
-private theorem of_blocks {n : ℕ} {T N : Diagram n} {e : ℕ → ℕ} (h : SubdivisionBlocks T N id e) :
-    HasSpanningSubdivision T N := ⟨id, e, Set.bijOn_id _, h⟩
+private theorem tree_forward {n : ℕ} (T : Tree n) : ∀ u v, T.diagram.arc u v → u < v := by
+  rintro _ _ ⟨i, rfl, rfl⟩
+  exact T.earlier i
+
+/-- A rooted phylogenetic tree on `Fin n`, in its parent coordinates, is a tree presentation:
+labels are injective, arcs point forward, and each non-root vertex has a unique earlier parent.
+Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, §1,
+arXiv:2001.06093. -/
+theorem Tree.isTreePresentation {n : ℕ} (T : Tree n) : T.diagram.IsTreePresentation := by
+  refine ⟨?_, T.nonempty, ?_, Or.inl (tree_forward T), ?_, ?_⟩
+  · intro i hi
+    change i + 1 < T.forks + n at hi
+    let j : Fin (T.forks + n - 1) := ⟨i, by omega⟩
+    refine ⟨(T.parent j).val, ⟨T.earlier j, j, rfl, rfl⟩, ?_⟩
+    rintro _ ⟨_, a, rfl, ha⟩
+    have he : a = j := Fin.ext (Nat.succ.inj ha)
+    rw [he]
+  · rintro _ _ ⟨i, rfl, rfl⟩
+    have hf := T.earlier i
+    have hi := i.isLt
+    change _ < T.forks + n ∧ _ < T.forks + n ∧ _
+    omega
+  · intro a b h; exact Fin.ext (Nat.add_left_cancel h)
+  · intro x; exact Nat.add_lt_add_left x.isLt _
+
+private theorem outgroup_symm {n : ℕ} (D : Diagram n) : Std.Symm D.withOutgroup.arc := by
+  constructor
+  intro u v h; cases u <;> cases v <;> first | exact h | exact Or.symm h
+
+private theorem outgroup_presentation {n : ℕ} (T : Tree n) :
+    T.diagram.withOutgroup.IsTreePresentation := by
+  obtain ⟨hp, hs, hb, _, hi, hl⟩ := T.isTreePresentation
+  refine ⟨?_, Nat.zero_lt_succ _, ?_, Or.inr (outgroup_symm _), ?_, ?_⟩
+  · intro i hi'
+    cases i with
+    | zero => exact ⟨0, ⟨by decide, rfl⟩, fun a h => by omega⟩
+    | succ i =>
+      obtain ⟨p, ⟨hlt, he⟩, hub⟩ := hp i (Nat.lt_of_succ_lt_succ hi')
+      refine ⟨p + 1, ⟨by omega, Or.inl he⟩, ?_⟩
+      rintro (_ | a) ⟨hle, h⟩
+      · exact (Nat.succ_ne_zero i h).elim
+      · rcases h with h | h
+        · exact congrArg Nat.succ (hub a ⟨by omega, h⟩)
+        · have := tree_forward T _ _ h; omega
+  · intro u v ha
+    cases u <;> cases v <;> simp only [Diagram.withOutgroup] at ha ⊢
+    · subst_vars; omega
+    · subst_vars; omega
+    · rcases ha with ha | ha <;> obtain ⟨_, _, _⟩ := hb _ _ ha <;> omega
+  · intro x y hxy
+    revert hxy
+    refine Fin.cases ?_ (fun i => ?_) x <;> refine Fin.cases ?_ (fun j => ?_) y
+    · exact fun _ => rfl
+    · simp [Diagram.withOutgroup]
+    · simp [Diagram.withOutgroup]
+    · exact fun he => congrArg Fin.succ (hi (Nat.succ.inj he))
+  · intro x
+    exact Fin.cases (Nat.zero_lt_succ _) (fun i => Nat.succ_lt_succ (hl i)) x
+
+private theorem of_blocks {n : ℕ} {T N : Diagram n} {e : ℕ → ℕ} (ht : T.IsTreePresentation)
+    (hr : (∀ u v, T.arc u v → u < v) ∨ Std.Symm N.arc) (h : SubdivisionBlocks T N id e) :
+    HasSpanningSubdivision T N := ⟨ht, hr, id, e, Set.bijOn_id _, h⟩
 
 /-- **Existence of rooted non-binary universal tree-based networks.** For every positive integer
 `n`, there is a rooted phylogenetic network on `Fin n` having every rooted phylogenetic tree on
@@ -504,7 +579,7 @@ Sources: Fischer, Galla and Wicke, *Non-binary universal tree-based networks*, T
 theorem exists_rooted_universal (n : ℕ) (hn : 0 < n) : ∃ N : Diagram n, RootedUniversal N := by
   have all (T : Tree n) : HasSpanningSubdivision T.diagram (canopy n) := by
     obtain ⟨e, he⟩ := canopy_blocks T
-    exact of_blocks he
+    exact of_blocks T.isTreePresentation (Or.inl (tree_forward T)) he
   obtain ⟨T⟩ := some_tree hn
   exact ⟨_, canopy_network hn, ⟨T, all T⟩, all⟩
 
@@ -520,16 +595,21 @@ theorem exists_unrooted_universal (n : ℕ) (hn : 0 < n) : ∃ N : Diagram n, Un
   | succ m => cases m with
     | zero =>
       have h : HasSpanningSubdivision UnrootedTree.singleton.diagram single := by
-        apply of_blocks (e := id)
+        have ht : UnrootedTree.singleton.diagram.IsTreePresentation := by
+          refine ⟨fun i h => ?_, Nat.zero_lt_one, fun _ _ h => False.elim h,
+            Or.inl (fun _ _ h => False.elim h), fun _ _ _ => Subsingleton.elim ..,
+            fun _ => Nat.zero_lt_one⟩
+          change i + 1 < 1 at h
+          omega
+        apply of_blocks (e := id) ht (Or.inl fun _ _ h => False.elim h)
         exact ⟨strictMono_id, rfl, rfl, fun _ => rfl, fun _ _ _ h => False.elim h⟩
       exact ⟨single, single_unrooted, ⟨.singleton, h⟩, fun | .singleton => h⟩
     | succ j =>
       have all (T : Tree (j + 1)) : HasSpanningSubdivision T.diagram.withOutgroup
           (canopy (j + 1)).withOutgroup := by
         obtain ⟨e, he⟩ := canopy_blocks T
-        apply of_blocks (lift_blocks he ?_ T.nonempty)
-        rintro u v ⟨i, rfl, rfl⟩
-        exact T.earlier i
+        exact of_blocks (outgroup_presentation T) (Or.inr (outgroup_symm _))
+          (lift_blocks he (tree_forward T) T.nonempty)
       obtain ⟨T⟩ := some_tree (Nat.zero_lt_succ j)
       refine ⟨_, outgroup_network (canopy_network (Nat.zero_lt_succ j)) (by omega),
         ⟨.outgroup T, all T⟩, ?_⟩
