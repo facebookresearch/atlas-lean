@@ -16,7 +16,7 @@ public import CSLibExt.Computability.Complexity.QuantumGates.DraperAdder
 Adding `3` to `|2⟩` on two qubits gives `|1⟩`; the phase `e^{2πi · 5 / 8}` on three qubits is
 `R_3 R_1`, one rotation for each bit of `5 = 101₂`; the two-register adder on `2 + 2` qubits has
 the three rotations `R_2`, `R_1`, `R_1`; and the banded transform with `kmax = 1` keeps only the
-Hadamard gates and the swap.
+Hadamard gates and the swap, and moves the adder of `5` on three qubits by at most `6π`.
 -/
 
 @[expose] public section
@@ -56,7 +56,10 @@ example : ((Matrix.reindex (qubitSplit 2 2) (qubitSplit 2 2) (1 ⊗ₖ qftMatrix
         qftCircuitMatrix (2 + 2) (draperRegisterGates 2) *
         Matrix.reindex (qubitSplit 2 2) (qubitSplit 2 2) (1 ⊗ₖ qftMatrix (2 ^ 2))) *ᵥ
       Pi.single (qubitSplit 2 2 (3, 2)) 1 = Pi.single (qubitSplit 2 2 (3, 1)) 1 :=
-  (draper_qft_phase_adder 2).2.2.1 3 2
+  (draper_qft_phase_adder 2).2.2.1.1 3 2
+
+-- The adder of two registers on `3 + 3` qubits has `3 · 4 / 2 = 6` controlled rotations.
+example : (draperRegisterGates 3).length = 6 := (draper_qft_phase_adder 3).2.2.1.2
 
 -- With `kmax = 1` the banded transform on three qubits keeps only the Hadamard gates and the
 -- swap: four gates, within `2π · 3 / 2` of the transform.
@@ -66,7 +69,18 @@ example : qftBandedGates 3 1 =
 
 example : ‖qftCircuitMatrix 3 (qftBandedGates 3 1) - qftMatrix (2 ^ 3)‖ ≤
     2 * Real.pi * (3 : ℕ) / 2 ^ 1 :=
-  ((draper_qft_phase_adder 3).2.2.2.1 1).1
+  ((draper_qft_phase_adder 3).2.2.2.2.1 1).1
+
+-- Adding `5` with these banded transforms instead of the exact ones moves the adder by at most
+-- `4π · 3 / 2`.
+example : ‖(qftCircuitMatrix 3 (qftBandedGates 3 1))ᴴ * draperPhaseLayer 3 5 *
+        qftCircuitMatrix 3 (qftBandedGates 3 1) -
+      (qftMatrix (2 ^ 3))ᴴ * draperPhaseLayer 3 5 * qftMatrix (2 ^ 3)‖ ≤
+    4 * Real.pi * (3 : ℕ) / 2 ^ 1 :=
+  (draper_qft_phase_adder 3).2.2.2.2.2.1 1 5
+
+-- The exact circuit on three qubits has at most `9` gates.
+example : (qftGates 3).length ≤ 3 ^ 2 := (draper_qft_phase_adder 3).2.2.2.1.2
 
 -- With `kmax = 3` no rotation of the three-qubit circuit is dropped.
 example : qftBandedGates 3 3 = qftGates 3 := by decide

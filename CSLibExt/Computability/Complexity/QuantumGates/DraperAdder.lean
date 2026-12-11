@@ -27,12 +27,14 @@ Qubit `k` of an `n`-qubit register is bit `k` of the basis index, least signific
 * **Adding a register.** On `n + n` qubits, `draperRegisterGates n` lists the controlled
   rotations from the bits of a first register to the Fourier qubits of a second. They multiply to
   the diagonal matrix with entry `e^{2πi a y / 2^n}` at `|a⟩|y⟩`, and conjugating them by the
-  Fourier transform of the second register maps `|a⟩|b⟩` to `|a⟩|(a + b) mod 2^n⟩`.
+  Fourier transform of the second register maps `|a⟩|b⟩` to `|a⟩|(a + b) mod 2^n⟩`. There are
+  `n (n + 1) / 2` of these rotations.
 * **The banded transform.** `qftBandedGates n kmax` drops from the exact circuit `qftGates n` its
   controlled rotations `R_k` with `k > kmax`. Each dropped gate is within `2π / 2^k` of the
   identity in the operator norm, and the telescoping bound `norm_circuit_sub_le` adds these
   distances, so the banded circuit is within `2π n / 2^kmax` of the transform. It has at most
-  `n (kmax + 1) + ⌊n / 2⌋` gates.
+  `n (kmax + 1) + ⌊n / 2⌋` gates. Conjugating the phase layer by it instead of by the transform
+  moves the adder by at most `4π n / 2^kmax`.
 
 The norm on matrices is the operator norm of `Matrix.Norms.L2Operator`. The main result is
 `draper_qft_phase_adder`.
@@ -59,7 +61,14 @@ open MathlibExt.Quantum.UnitaryErrorBudget
 $n$-qubit register $0, \dots, n - 1$, qubit $j$ being bit $j$ of the basis index, least
 significant first. The phase layer is the product of the $n$ single-qubit phase gates
 $\operatorname{diag}(1, e^{2\pi i c / 2^{n - j}})$, the gate for qubit $j$ acting on qubit $j$, over
-$j = 0, \dots, n - 1$. -/
+$j = 0, \dots, n - 1$.
+
+Source: introduced here, for the one-qubit gates $A_i$ of the adder $\phi\mathrm{ADD}(a)$ of a
+classical value $a$ in Section 2.1 and Fig. 3 of S. Beauregard, *Circuit for Shor's algorithm
+using $2n + 3$ qubits*, arXiv:quant-ph/0205095v3 (2003), which are described there, for a register
+of $n + 1$ qubits holding a quantum Fourier transform, as the products on each qubit of the
+conditional phase shifts of Draper's addition circuit in its Fig. 2, with their controls replaced
+by the classical bits of $a$. -/
 noncomputable def draperPhaseLayer (n c : ℕ) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   (List.ofFn fun j : Fin n => singleQubitGate n j
     (Matrix.diagonal ![1, Complex.exp (2 * Real.pi * Complex.I * c / 2 ^ (n - j.val))])).prod
@@ -70,7 +79,15 @@ with a first register in the qubits $0, \dots, n - 1$ and a second register in t
 $n, \dots, 2n - 1$, and write $R_k = \operatorname{diag}(1, e^{2\pi i/2^k})$. The list holds, for
 $j = 0, \dots, n - 1$ in turn and then $l = 0, \dots, n - j - 1$ in turn, the controlled
 $R_{n - j - l}$ with control qubit $l$ of the first register and target qubit $j$ of the second
-register (qubit $n + j$). -/
+register (qubit $n + j$).
+
+Source: introduced here, for the conditional phase shifts of Draper's addition circuit in Fig. 2 of
+S. Beauregard, *Circuit for Shor's algorithm using $2n + 3$ qubits*, arXiv:quant-ph/0205095v3
+(2003), which are drawn there for a first register holding a number $a$ with bits
+$a_0, \dots, a_{n - 1}$ and a second register holding the quantum Fourier transform $\phi(b)$ of a
+number $b$, with qubits $\phi_0(b), \dots, \phi_{n - 1}(b)$: for each $m < n$, the controlled
+$R_k$ on $\phi_m(b)$, our qubit $n - 1 - m$ of the second register, has control $a_{m + 1 - k}$
+for $1 \le k \le m + 1$, and the gates on $\phi_m(b)$ come in the order $k = 1, \dots, m + 1$. -/
 def draperRegisterGates (n : ℕ) : List QFTGate :=
   (List.range n).flatMap fun j =>
     (List.range (n - j)).map fun l => QFTGate.controlledR l (n + j) (n - j - l)
@@ -79,7 +96,16 @@ def draperRegisterGates (n : ℕ) : List QFTGate :=
 and $k_{\max}$, take the exact circuit for the $2^n$-point quantum Fourier transform on $n$ qubits
 (`qftGates n`: Hadamard gates and controlled gates $R_k = \operatorname{diag}(1, e^{2\pi i/2^k})$,
 then swaps reversing the qubit order). The banded circuit removes its controlled gates $R_k$ with
-$k > k_{\max}$ and keeps the other gates in order. -/
+$k > k_{\max}$ and keeps the other gates in order.
+
+Source: introduced here, for the approximate quantum Fourier transform in Section 2.5 of
+S. Beauregard, *Circuit for Shor's algorithm using $2n + 3$ qubits*, arXiv:quant-ph/0205095v3
+(2003), which is described there as the exact transform with its phase shifts $R_k$ for $k$ above a
+threshold $k_{\max}$ ignored, and for the approximate quantum Fourier transform of degree $m$ in
+Section 3 of A. Barenco, A. Ekert, K.-A. Suominen and P. Törmä, *Approximate quantum Fourier
+transform and decoherence*, arXiv:quant-ph/9601018v1 (1996), which is described there as the
+network of the exact transform without its two-qubit phase gates between qubits far apart in the
+register. -/
 def qftBandedGates (n kmax : ℕ) : List QFTGate :=
   (qftGates n).filter fun g =>
     match g with
@@ -263,7 +289,7 @@ private theorem qft_conj_phase_single (n c : ℕ) (b : Fin (2 ^ n)) :
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hshift, Matrix.mulVec_mulVec, hunit,
     Matrix.one_mulVec]
 
-/-- **Draper's adder of a constant.** -/
+-- Draper's adder of a constant.
 private theorem draper_add_const (n c : ℕ) (b : Fin (2 ^ n)) :
     ((qftMatrix (2 ^ n))ᴴ * draperPhaseLayer n c * qftMatrix (2 ^ n)) *ᵥ Pi.single b 1 =
       Pi.single ⟨(b.val + c) % 2 ^ n, Nat.mod_lt _ (Nat.two_pow_pos n)⟩ 1 := by
@@ -470,7 +496,7 @@ private theorem draperRegister_mulVec_tensorProd (n : ℕ) (a : Fin (2 ^ n))
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-/-- **Draper's adder of two registers.** -/
+-- Draper's adder of two registers.
 private theorem draper_add_registers (n : ℕ) (a b : Fin (2 ^ n)) :
     ((Matrix.reindex (qubitSplit n n) (qubitSplit n n) (1 ⊗ₖ qftMatrix (2 ^ n)))ᴴ *
         qftCircuitMatrix (n + n) (draperRegisterGates n) *
@@ -598,7 +624,7 @@ private theorem sum_map_flatMap {α : Type*} (L : List ℕ) (F : ℕ → List α
   | nil => simp
   | cons a L ih => simp [List.flatMap_cons, ih]
 
-private theorem list_range_map_sum (m : ℕ) (f : ℕ → ℝ) :
+private theorem list_range_map_sum {M : Type*} [AddCommMonoid M] (m : ℕ) (f : ℕ → M) :
     ((List.range m).map f).sum = ∑ i ∈ Finset.range m, f i := by
   induction m with
   | zero => simp
@@ -654,7 +680,7 @@ private theorem stage_dropWeight_le (kmax p : ℕ) :
       ≤ 2 * Real.pi * (1 / 2) ^ kmax := mul_le_mul_of_nonneg_left hS (by positivity)
     _ = 2 * Real.pi / 2 ^ kmax := by rw [one_div_pow, mul_one_div]
 
-/-- **Error of the banded transform.** -/
+-- Error of the banded transform.
 private theorem norm_qftBanded_sub_le (n kmax : ℕ) :
     ‖qftCircuitMatrix n (qftBandedGates n kmax) - qftMatrix (2 ^ n)‖ ≤
       2 * Real.pi * n / 2 ^ kmax := by
@@ -706,7 +732,7 @@ private theorem stage_filter_length_le (kmax p : ℕ) :
   have := range_filter_length_le kmax p
   omega
 
-/-- **Gate count of the banded transform.** -/
+-- Gate count of the banded transform.
 private theorem qftBandedGates_length_le (n kmax : ℕ) :
     (qftBandedGates n kmax).length ≤ n * (kmax + 1) + n / 2 := by
   rw [qftBandedGates_eq, qftGates, List.filter_append, List.length_append]
@@ -756,6 +782,98 @@ private theorem exists_kmax (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
       rw [hx, div_le_iff₀ hε] at h2k
       linarith
 
+/-- The adder of two registers has `n (n + 1) / 2` controlled rotations. -/
+private theorem draperRegisterGates_length (n : ℕ) :
+    (draperRegisterGates n).length = n * (n + 1) / 2 := by
+  rw [draperRegisterGates, List.length_flatMap]
+  simp only [List.length_map, List.length_range]
+  rw [list_range_map_sum]
+  have hreflect : ∑ j ∈ Finset.range n, (n - j) = ∑ j ∈ Finset.range n, (j + 1) := by
+    rw [← Finset.sum_range_reflect (fun j => j + 1) n]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    have := Finset.mem_range.mp hj
+    omega
+  have hgauss := Finset.sum_range_id_mul_two n
+  rw [hreflect, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
+  symm
+  apply Nat.div_eq_of_eq_mul_left (by norm_num)
+  rw [add_mul, hgauss]
+  cases n with
+  | zero => simp
+  | succ m =>
+    rw [Nat.add_sub_cancel]
+    ring
+
+/-! ## The adder with banded transforms -/
+
+/-- A unitary matrix on a register of qubits has operator norm at most one. -/
+private theorem norm_le_one_of_mem_unitaryGroup {N : ℕ}
+    {U : Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ} (hU : U ∈ Matrix.unitaryGroup (Fin (2 ^ N)) ℂ) :
+    ‖U‖ ≤ 1 := by
+  have : Nonempty (Fin (2 ^ N)) := ⟨⟨0, Nat.two_pow_pos N⟩⟩
+  exact (CStarRing.norm_of_mem_unitary hU).le
+
+/-- The matrix of a list of well-formed gates is unitary. -/
+private theorem qftCircuitMatrix_mem_unitaryGroup (n : ℕ) (gs : List QFTGate)
+    (hgs : ∀ g ∈ gs, QFTGateWellFormed n g) :
+    qftCircuitMatrix n gs ∈ Matrix.unitaryGroup (Fin (2 ^ n)) ℂ := by
+  rw [qftCircuitMatrix_eq_reverse_prod]
+  refine Submonoid.list_prod_mem _ fun M hM => ?_
+  rw [List.mem_reverse, List.mem_map] at hM
+  obtain ⟨g, hg, rfl⟩ := hM
+  exact qftGateMatrix_mem_unitaryGroup (hgs g hg)
+
+/-- The Draper phase layer has operator norm at most one. -/
+private theorem norm_draperPhaseLayer_le_one (n c : ℕ) : ‖draperPhaseLayer n c‖ ≤ 1 := by
+  rw [draperPhaseLayer_eq_diagonal, Matrix.l2_opNorm_diagonal]
+  refine (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun y => le_of_eq ?_
+  rw [show 2 * (Real.pi : ℂ) * Complex.I * c * y.val / 2 ^ n =
+      ((2 * Real.pi * c * y.val / 2 ^ n : ℝ) : ℂ) * Complex.I by push_cast; ring]
+  exact Complex.norm_exp_ofReal_mul_I _
+
+/-- Conjugating a matrix of norm at most one by two matrices of norm at most one moves it by at
+most twice their distance. -/
+private theorem norm_conj_sub_le {N : ℕ} {U V Φ : Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ}
+    (hU : ‖U‖ ≤ 1) (hV : ‖V‖ ≤ 1) (hΦ : ‖Φ‖ ≤ 1) :
+    ‖Uᴴ * Φ * U - Vᴴ * Φ * V‖ ≤ 2 * ‖U - V‖ := by
+  have hsplit : Uᴴ * Φ * U - Vᴴ * Φ * V = (U - V)ᴴ * Φ * U + Vᴴ * Φ * (U - V) := by
+    rw [Matrix.conjTranspose_sub]
+    noncomm_ring
+  have h1 : ‖(U - V)ᴴ * Φ * U‖ ≤ ‖U - V‖ := by
+    calc ‖(U - V)ᴴ * Φ * U‖ ≤ ‖(U - V)ᴴ‖ * ‖Φ‖ * ‖U‖ :=
+          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+      _ ≤ ‖U - V‖ * 1 * 1 := by
+          rw [Matrix.l2_opNorm_conjTranspose]
+          gcongr
+      _ = ‖U - V‖ := by ring
+  have h2 : ‖Vᴴ * Φ * (U - V)‖ ≤ ‖U - V‖ := by
+    calc ‖Vᴴ * Φ * (U - V)‖ ≤ ‖Vᴴ‖ * ‖Φ‖ * ‖U - V‖ :=
+          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+      _ ≤ 1 * 1 * ‖U - V‖ := by
+          rw [Matrix.l2_opNorm_conjTranspose]
+          gcongr
+      _ = ‖U - V‖ := by ring
+  rw [hsplit]
+  linarith [norm_add_le ((U - V)ᴴ * Φ * U) (Vᴴ * Φ * (U - V))]
+
+-- Draper's adder with banded transforms.
+private theorem norm_draper_banded_sub_le (n kmax c : ℕ) :
+    ‖(qftCircuitMatrix n (qftBandedGates n kmax))ᴴ * draperPhaseLayer n c *
+          qftCircuitMatrix n (qftBandedGates n kmax) -
+        (qftMatrix (2 ^ n))ᴴ * draperPhaseLayer n c * qftMatrix (2 ^ n)‖ ≤
+      4 * Real.pi * n / 2 ^ kmax := by
+  have hU : ‖qftCircuitMatrix n (qftBandedGates n kmax)‖ ≤ 1 := by
+    refine norm_le_one_of_mem_unitaryGroup (qftCircuitMatrix_mem_unitaryGroup n _ fun g hg => ?_)
+    rw [qftBandedGates_eq] at hg
+    exact qftGates_wellFormed n g (List.mem_of_mem_filter hg)
+  have hQ : ‖qftMatrix (2 ^ n)‖ ≤ 1 :=
+    norm_le_one_of_mem_unitaryGroup (qftMatrix_mem_unitaryGroup (2 ^ n))
+  refine (norm_conj_sub_le hU hQ (norm_draperPhaseLayer_le_one n c)).trans ?_
+  have h := norm_qftBanded_sub_le n kmax
+  calc 2 * ‖qftCircuitMatrix n (qftBandedGates n kmax) - qftMatrix (2 ^ n)‖
+      ≤ 2 * (2 * Real.pi * n / 2 ^ kmax) := by linarith
+    _ = 4 * Real.pi * n / 2 ^ kmax := by ring
+
 /-! ## Draper's adder -/
 
 /-- **Draper quantum Fourier-transform adder.** Let $n$ be a natural number and number the qubits
@@ -769,9 +887,10 @@ the qubits $j = 0, \dots, n - 1$. Then:
 
 1. for every natural number $c$ and every basis state $|b\rangle$,
    $\mathrm{QFT}^\dagger\, \Phi(c)\, \mathrm{QFT}\, |b\rangle = |(b + c) \bmod 2^n\rangle$;
-2. for all natural numbers $c$ and $j$, the gate $\operatorname{diag}(1, e^{2\pi i c / 2^{n - j}})$,
-   which $\Phi(c)$ applies to qubit $j$ when $j < n$, is the product of the gates $R_{n - j - l}$
-   over the bits $l < n - j$ of $c$ that are $1$, which are at most $n - j$ gates;
+2. for all natural numbers $c$ and $j$, with $n - j$ read as $0$ when $j > n$, the gate
+   $\operatorname{diag}(1, e^{2\pi i c / 2^{n - j}})$, which $\Phi(c)$ applies to qubit $j$ when
+   $j < n$, is the product of the gates $R_{n - j - l}$ over the bits $l < n - j$ of $c$ that are
+   $1$, which are at most $n - j$ gates;
 3. on $n + n$ qubits, again qubit $k$ being bit $k$ of the basis index, with a first register in
    the qubits $0, \dots, n - 1$ and a second register in the qubits $n, \dots, 2n - 1$, let $C$
    be the product of the controlled $R_{n - j - l}$ with control qubit $l$ of the first register
@@ -779,23 +898,29 @@ the qubits $j = 0, \dots, n - 1$. Then:
    $I \otimes \mathrm{QFT}$ apply the transform to the second register and the identity to the
    first; then for all basis states $|a\rangle$ and $|b\rangle$,
    $(I \otimes \mathrm{QFT})^\dagger\, C\, (I \otimes \mathrm{QFT})\, |a\rangle |b\rangle =
-   |a\rangle |(a + b) \bmod 2^n\rangle$;
-4. for every natural number $k_{\max}$, let $U$ be the matrix of the circuit obtained from the
-   exact circuit for $\mathrm{QFT}$ (Hadamard gates, controlled gates $R_k$, then the reversal of
-   the qubit order by swaps) by dropping its controlled gates $R_k$ with $k > k_{\max}$; then
-   $\lVert U - \mathrm{QFT} \rVert \le 2\pi n / 2^{k_{\max}}$ in the operator norm for the
-   Euclidean norm on $\mathbb C^{2^n}$, and the circuit has at most
+   |a\rangle |(a + b) \bmod 2^n\rangle$, and $C$ is a product of $n(n + 1)/2$ controlled gates;
+4. the exact circuit for $\mathrm{QFT}$ on $n$ qubits, made of Hadamard gates and controlled gates
+   $R_k$ followed by swaps that reverse the qubit order, multiplies to $\mathrm{QFT}$ and has at
+   most $n^2$ gates;
+5. for every natural number $k_{\max}$, let $\tilde U$ be the matrix of the circuit obtained from
+   the circuit of item 4 by dropping its controlled gates $R_k$ with $k > k_{\max}$; then
+   $\lVert \tilde U - \mathrm{QFT} \rVert \le 2\pi n / 2^{k_{\max}}$ in the operator norm for
+   the Euclidean norm on $\mathbb C^{2^n}$, and the circuit has at most
    $n (k_{\max} + 1) + \lfloor n / 2 \rfloor$ gates;
-5. for every $\varepsilon > 0$, some $k_{\max}$ with
-   $2^{k_{\max}} \le \max(1, 16 n / \varepsilon)$ makes the matrix $U$ of item 4 satisfy
-   $\lVert U - \mathrm{QFT} \rVert \le \varepsilon$.
+6. for all natural numbers $k_{\max}$ and $c$, with $\tilde U$ as in item 5,
+   $\lVert \tilde U^\dagger\, \Phi(c)\, \tilde U - \mathrm{QFT}^\dagger\, \Phi(c)\, \mathrm{QFT}
+   \rVert \le 4\pi n / 2^{k_{\max}}$ in the same norm;
+7. for every $\varepsilon > 0$, some $k_{\max}$ with
+   $2^{k_{\max}} \le \max(1, 16 n / \varepsilon)$ makes the matrix $\tilde U$ of item 5 satisfy
+   $\lVert \tilde U - \mathrm{QFT} \rVert \le \varepsilon$.
 
 Source: derived here, for the adder of a classical constant in Section 2.1, the adder of two
-registers in Fig. 2 and the approximate transform in Section 2.5 of S. Beauregard, *Circuit for
-Shor's algorithm using $2n + 3$ qubits*, arXiv:quant-ph/0205095v3 (2003), which are stated there
-for a register holding the Fourier transform of $b$, with $n + 1$ qubits in Section 2.1 to prevent
-overflow, and for the approximate transform with an error of order $n 2^{-k_{\max}}$, a cutoff
-$k_{\max}$ of order $\lg(n / \varepsilon)$ and $O(n \lg n)$ gates; and for the approximate
+registers in Fig. 2 and the exact and approximate transforms in Section 2.5 of S. Beauregard,
+*Circuit for Shor's algorithm using $2n + 3$ qubits*, arXiv:quant-ph/0205095v3 (2003), which are
+stated there for a register holding the Fourier transform of $b$, with $n + 1$ qubits in Section
+2.1 to prevent overflow, for the exact transform with $O(n^2)$ operations, and for the approximate
+transform with an error of order $n 2^{-k_{\max}}$, a cutoff $k_{\max}$ of order
+$\lg(n / \varepsilon)$ and $O(n \lg n)$ gates; and for the approximate
 transform of degree $m$ in Section 3 of A. Barenco, A. Ekert, K.-A. Suominen and P. Törmä,
 *Approximate quantum Fourier transform and decoherence*, arXiv:quant-ph/9601018v1 (1996), which is
 stated there with its count of gates and with entries differing from those of the exact transform
@@ -809,22 +934,31 @@ theorem draper_qft_phase_adder (n : ℕ) :
         (((List.range (n - j)).filter fun l => decide (qBit l c = 1)).map fun l =>
           Matrix.diagonal ![1, Complex.exp (2 * Real.pi * Complex.I / 2 ^ (n - j - l))]).prod ∧
       ((List.range (n - j)).filter fun l => decide (qBit l c = 1)).length ≤ n - j) ∧
-    (∀ a b : Fin (2 ^ n),
+    ((∀ a b : Fin (2 ^ n),
       ((Matrix.reindex (qubitSplit n n) (qubitSplit n n) (1 ⊗ₖ qftMatrix (2 ^ n)))ᴴ *
           qftCircuitMatrix (n + n) (draperRegisterGates n) *
           Matrix.reindex (qubitSplit n n) (qubitSplit n n) (1 ⊗ₖ qftMatrix (2 ^ n))) *ᵥ
         Pi.single (qubitSplit n n (a, b)) 1 =
       Pi.single (qubitSplit n n
         (a, ⟨(a.val + b.val) % 2 ^ n, Nat.mod_lt _ (Nat.two_pow_pos n)⟩)) 1) ∧
+      (draperRegisterGates n).length = n * (n + 1) / 2) ∧
+    (qftCircuitMatrix n (qftGates n) = qftMatrix (2 ^ n) ∧ (qftGates n).length ≤ n ^ 2) ∧
     (∀ kmax : ℕ,
       ‖qftCircuitMatrix n (qftBandedGates n kmax) - qftMatrix (2 ^ n)‖ ≤
           2 * Real.pi * n / 2 ^ kmax ∧
         (qftBandedGates n kmax).length ≤ n * (kmax + 1) + n / 2) ∧
+    (∀ kmax c : ℕ,
+      ‖(qftCircuitMatrix n (qftBandedGates n kmax))ᴴ * draperPhaseLayer n c *
+            qftCircuitMatrix n (qftBandedGates n kmax) -
+          (qftMatrix (2 ^ n))ᴴ * draperPhaseLayer n c * qftMatrix (2 ^ n)‖ ≤
+        4 * Real.pi * n / 2 ^ kmax) ∧
     (∀ ε : ℝ, 0 < ε → ∃ kmax : ℕ, (2 : ℝ) ^ kmax ≤ max 1 (16 * n / ε) ∧
       ‖qftCircuitMatrix n (qftBandedGates n kmax) - qftMatrix (2 ^ n)‖ ≤ ε) := by
   refine ⟨draper_add_const n, fun c j => ⟨diagonal_phase_eq_prod c (n - j), ?_⟩,
-    draper_add_registers n,
-    fun kmax => ⟨norm_qftBanded_sub_le n kmax, qftBandedGates_length_le n kmax⟩, fun ε hε => ?_⟩
+    ⟨draper_add_registers n, draperRegisterGates_length n⟩,
+    ⟨qftCircuitMatrix_qftGates n, qftGates_length_le n⟩,
+    fun kmax => ⟨norm_qftBanded_sub_le n kmax, qftBandedGates_length_le n kmax⟩,
+    norm_draper_banded_sub_le n, fun ε hε => ?_⟩
   · exact (List.length_filter_le _ _).trans (List.length_range).le
   · obtain ⟨kmax, hk, herr⟩ := exists_kmax n hε
     exact ⟨kmax, hk, (norm_qftBanded_sub_le n kmax).trans herr⟩
