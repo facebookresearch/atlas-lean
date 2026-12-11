@@ -56,8 +56,10 @@ theorem preyFold_iff {β₁ β₂ x y z : ℝ} (hx : x ≠ 0) (h₁ : β₁ + x 
     ((hasDerivAt_const x z).fun_div (hi.const_add β₂) h₂)
   have hg : HasDerivAt (fun a => preyGrowth β₁ β₂ a y z)
       (-1 + y / (β₁ + x) ^ 2 + z / (β₂ + x) ^ 2) x := by
-    simpa only [preyGrowth, Pi.sub_apply, id_eq, zero_mul, mul_one, zero_sub,
-      neg_div, sub_neg_eq_add] using hφ'
+    apply (hφ'.congr_of_eventuallyEq (f₁ := fun a => preyGrowth β₁ β₂ a y z) (by
+      filter_upwards [] with a
+      rfl)).congr_deriv
+    simp only [id_eq, zero_mul, mul_one, zero_sub, neg_div, sub_neg_eq_add]
   have hd : HasDerivAt (fun a => a * preyGrowth β₁ β₂ a y z)
       (1 * preyGrowth β₁ β₂ x y z + x * (-1 + y / (β₁ + x) ^ 2 + z / (β₂ + x) ^ 2)) x :=
     hi.mul hg
