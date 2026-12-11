@@ -55,7 +55,7 @@ public theorem sixteen_eighth_power_iff (K : Type*) [Field K] (h2 : (2 : K) ≠ 
     · refine ⟨u,?_⟩; rw [show 8 = 2*4 by decide,pow_mul, sq,← h]; ring
 
 private abbrev K7 := QuadraticAlgebra ℚ 7 0
-private instance : Fact (∀ r : ℚ, r^2 ≠ 7+0*r) := ⟨by
+private instance sepInst1 : Fact (∀ r : ℚ, r^2 ≠ 7+0*r) := ⟨by
   intro r he; have H : IsSquare (7:ℚ) := ⟨r,by linear_combination -he⟩
   exact (by norm_num : ¬IsSquare (7:ℚ)) H⟩
 
