@@ -1,14 +1,10 @@
 # Subharmonic functions with second partial derivatives have nonnegative Laplacian
 
-Let
-$\varphi : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ be subharmonic, and suppose that its
-partial derivatives $\varphi_x$, $\varphi_{xx}$, $\varphi_y$ and $\varphi_{yy}$ exist at every
-point of the plane. Then $\varphi_{xx}(p) + \varphi_{yy}(p) \ge 0$ for every point $p$ of the
-plane.
+Let $\varphi:\mathbb R\times\mathbb R\to\mathbb R$ be subharmonic. If the partial derivatives $\varphi_x$, $\varphi_{xx}$, $\varphi_y$ and $\varphi_{yy}$ exist at every point of the plane, then $\varphi_{xx}(p)+\varphi_{yy}(p)\ge 0$ at every point $p$.
 
-The point is that this is not immediate outside the (dense) set where the second derivatives
-are continuous.
+This answers Problem 184 of the Scottish Book, posed by S. Saks. A. Eremenko’s paper (arXiv version 1, read 10 December 2026) reproduces the problem and proves the inequality at a point for subharmonic functions in the usual sense: the first partial derivatives need only exist on the two coordinate lines through that point and the pure second partial derivatives at the point itself. The case of a circle on which $\varphi$ is not integrable, with its average taken to be zero, is derived here rather than attributed to Eremenko.
 
 ## Sources
 
-- S. Saks, Problem 184 of the Scottish Book; solved by A. Eremenko, "A problem of Stanislaw Saks", Mat. Stud. 52 (2019), 173-175 (arXiv:1911.09530). See the commentary in R. D. Mauldin (ed.), The Scottish Book, 2nd ed. (Birkhäuser, 2015).
+- A. Eremenko, [*A problem of Stanislaw Saks*](https://arxiv.org/abs/1911.09530), Mat. Stud. 52 (2019), no. 2, 173–175.
+- S. Saks, Problem 184, in R. D. Mauldin (ed.), *The Scottish Book*, 2nd ed., Birkhäuser, 2015.
