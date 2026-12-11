@@ -89,22 +89,32 @@ private theorem join_eq_tail {pref tail : ℕ → State} {i k : ℕ} (hi : k ≤
     join pref tail k i = tail (i - k) := by
   simp only [join, ite_eq_right (not_lt_of_ge hi)]
 
+/-- Position `k + j` of the join is position `j` of the tail. -/
+private theorem join_eq_tail_add {pref tail : ℕ → State} (k j : ℕ) :
+    join pref tail k (k + j) = tail j := by
+  rw [join_eq_tail (Nat.le_add_right k j), Nat.add_sub_cancel_left]
+
 private theorem join_shift {pref tail : ℕ → State} (k : ℕ) :
     Semantics.shiftSeq (join pref tail k) k = tail := by
   funext i
-  rw [Semantics.shiftSeq, join_eq_tail (Nat.le_add_left _ _), Nat.add_sub_cancel]
+  rw [Semantics.shiftSeq, Nat.add_comm i k, join_eq_tail_add]
+
+private theorem finiteRun_join {pref tail : ℕ → State} {k m : ℕ}
+    (hp : lts.FiniteRun pref k) (ht : lts.FiniteRun tail m) (h : tail 0 = pref k) :
+    lts.FiniteRun (join pref tail k) (k + m) := by
+  intro i hi
+  by_cases hik : i < k
+  · rw [join_eq_prefix h (by omega : i ≤ k), join_eq_prefix h (by omega : i + 1 ≤ k)]
+    exact hp i hik
+  · rw [join_eq_tail (by omega : k ≤ i), join_eq_tail (by omega : k ≤ i + 1)]
+    have he : i + 1 - k = (i - k) + 1 := by omega
+    rw [he]
+    exact ht (i - k) (by omega)
 
 private theorem omegaRun_join {pref tail : ℕ → State} {k : ℕ}
     (hp : lts.FiniteRun pref k) (ht : lts.OmegaRun tail) (h : tail 0 = pref k) :
-    lts.OmegaRun (join pref tail k) := by
-  intro i
-  by_cases hi : i < k
-  · rw [join_eq_prefix h (by omega : i ≤ k), join_eq_prefix h (by omega : i + 1 ≤ k)]
-    exact hp i hi
-  · rw [join_eq_tail (by omega : k ≤ i), join_eq_tail (by omega : k ≤ i + 1)]
-    have eq : i + 1 - k = (i - k) + 1 := by omega
-    rw [eq]
-    exact ht (i - k)
+    lts.OmegaRun (join pref tail k) :=
+  fun i => finiteRun_join (m := i + 1) hp (Cslib.LTS.omegaRun_finiteRun ht) h i (by omega)
 
 private theorem fair_join {accept : Index → Set State} {pref tail : ℕ → State} {k : ℕ}
     (ht : VisitsInfinitelyOften accept tail) : VisitsInfinitelyOften accept (join pref tail k) :=
@@ -242,18 +252,6 @@ theorem ExistsGlobally.reachesAcceptingComponent [Finite State]
     · rw [← hjq, ← hkc]
       exact reach_of_indices hr hk
 
-private theorem finiteRun_join {pref tail : ℕ → State} {k m : ℕ}
-    (hp : lts.FiniteRun pref k) (ht : lts.FiniteRun tail m) (h : tail 0 = pref k) :
-    lts.FiniteRun (join pref tail k) (k + m) := by
-  intro i hi
-  by_cases hik : i < k
-  · rw [join_eq_prefix h (by omega : i ≤ k), join_eq_prefix h (by omega : i + 1 ≤ k)]
-    exact hp i hik
-  · rw [join_eq_tail (by omega : k ≤ i), join_eq_tail (by omega : k ≤ i + 1)]
-    have he : i + 1 - k = (i - k) + 1 := by omega
-    rw [he]
-    exact ht (i - k) (by omega)
-
 -- Start with a walk through the internal edge so the tour is nonempty even with no obligations.
 private theorem exists_closed_tour [Finite Index] {accept : Index → Set State} {c : State}
     (hedge : ∃ (u v : State) (label : Label), u ∈ component lts c ∧
@@ -290,25 +288,19 @@ private theorem exists_closed_tour [Finite Index] {accept : Index → Set State}
         have hround0 : roundTrip 0 = c := (join_eq_prefix hmeet (Nat.zero_le m)).trans hout0
         have hroundEnd : roundTrip (m + n) = c := by
           change join out back m (m + n) = c
-          rw [join_eq_tail (Nat.le_add_right m n)]
-          have hi : m + n - m = n := by omega
-          rw [hi]
+          rw [join_eq_tail_add m n]
           exact hbackc
         have hstart : roundTrip 0 = ss k := hround0.trans hc.symm
         refine ⟨join ss roundTrip k, k + (m + n), by omega,
           (join_eq_prefix hstart (Nat.zero_le k)).trans h0, ?_,
           finiteRun_join hr (finiteRun_join hout hback hmeet) hstart, ?_⟩
-        · rw [join_eq_tail (Nat.le_add_right k (m + n))]
-          have hi : k + (m + n) - k = m + n := by omega
-          rw [hi]
+        · rw [join_eq_tail_add k (m + n)]
           exact hroundEnd
         · intro a' hmem
           rcases Finset.mem_insert.mp hmem with heq | hmem'
           · subst a'
             refine ⟨k + m, by omega, ?_⟩
-            rw [join_eq_tail (Nat.le_add_right k m)]
-            have hi : k + m - k = m := by omega
-            rw [hi]
+            rw [join_eq_tail_add k m]
             change join out back m m ∈ accept a
             rw [join_eq_prefix hmeet le_rfl, houtq]
             exact ha
