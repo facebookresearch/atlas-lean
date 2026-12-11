@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.Analysis.ODE.LinearizedStability
+public import MathlibExt.LinearAlgebra.Matrix.MetzlerDecayCertificate
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -347,12 +348,96 @@ theorem synchronous_moment_decay {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) {�
     rw [Real.mul_rpow (Real.exp_pos _).le (norm_nonneg _), ← Real.exp_mul] at b
     change _ ≤ Real.exp (∫ s in (0 : ℝ)..(t : ℝ), -p * ρ (ctmcPath Q i ω s.toNNReal)) * _
     rw [intervalIntegral.integral_const_mul]
-    convert b using 2 <;> congr 2 <;> ring
+    rw [neg_mul, mul_comm p]
+    simpa only [neg_mul] using b
   have hi := hW.mul_const (‖x - y‖ ^ p)
   have hxy := hi.mono' hm (bd.mono fun ω hb => by
     simpa only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] using hb)
   calc _ ≤ ∫ ω, W ω * ‖x - y‖ ^ p ∂ctmcInputMeasure hQ := integral_mono_ae hxy hi bd
     _ ≤ _ := by rw [integral_mul_const]; exact mul_le_mul_of_nonneg_right (H i t)
                   (Real.rpow_nonneg (norm_nonneg _) _)
+
+section SmallMoments
+
+omit [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
+
+-- Solve the Poisson equation by removing the constant right nullspace.
+private theorem exists_corrector {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q)
+    (hirr : MetaMathlibExt.Matrix.IsSupportIrreducible Q) {ν : ι → ℝ}
+    (hs : ∑ j, ν j = 1) (hν : ν ᵥ* Q = 0) (ρ : ι → ℝ) :
+    ∃ u, Q *ᵥ u = ρ - (ν ⬝ᵥ ρ) • 1 := by
+  let B := Q - Matrix.vecMulVec 1 ν
+  have h1 : ν ⬝ᵥ 1 = 1 := (dotProduct_one ν).trans hs
+  have hB (v : ι → ℝ) : B *ᵥ v = Q *ᵥ v - (ν ⬝ᵥ v) • 1 := by
+    rw [B, Matrix.sub_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul]
+  have hav (v : ι → ℝ) : ν ⬝ᵥ (B *ᵥ v) = -(ν ⬝ᵥ v) := by
+    rw [hB, dotProduct_sub, Matrix.dotProduct_mulVec, hν, zero_dotProduct,
+      dotProduct_smul, h1, smul_eq_mul, mul_one, zero_sub]
+  have hdet : B.det ≠ 0 := by
+    intro h
+    obtain ⟨v, hv, hzero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
+    have hcenter : ν ⬝ᵥ v = 0 := by simpa [hzero] using (hav v).symm
+    have hker : Q *ᵥ v = 0 := by simpa [hB, hcenter] using hzero
+    obtain ⟨c, hc⟩ := hirr.eq_smul_of_mulVec_eq_smul (fun _ _ => hQ.nonneg_of_ne)
+      (v := 1) (r := 0) (fun _ => zero_lt_one) (by simpa using hQ.mulVec_one)
+      (by simpa using hker)
+    have hc0 : c = 0 := by simpa [hc, dotProduct_smul, h1] using hcenter
+    exact hv (by simp [hc, hc0])
+  obtain ⟨u, hu⟩ := (Matrix.mulVec_surjective_iff_isUnit.mpr
+    (B.isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hdet))) ρ
+  have hmean : ν ⬝ᵥ ρ = -(ν ⬝ᵥ u) := by simpa only [hu] using hav u
+  refine ⟨u, ?_⟩
+  rw [hB] at hu
+  rw [hmean, neg_smul, ← hu]
+  abel
+
+/-- Suppose the finite conservative generator `Q` has strongly connected off-diagonal
+support, `ν Q = 0`, the entries of `ν` sum to one, and `ν·ρ > 0`. For every sufficiently
+small positive `p`, the tilted generator `Q + diag(-pρ)` has all its complex eigenvalues
+in the open left half-plane. In particular this applies to the invariant probability vector;
+the proof only uses stationarity and normalization of `ν`.
+
+Sources: Cloez et al., arXiv:1706.09163v1, §1.1, proof of Lemma 1.1, with `a = -ρ`.
+The proof here uses a solution of the finite Poisson equation instead of differentiating
+a family of eigenvectors. -/
+theorem eventually_hurwitz_of_average_pos {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q)
+    (hirr : MetaMathlibExt.Matrix.IsSupportIrreducible Q) {ν ρ : ι → ℝ}
+    (hs : ∑ j, ν j = 1) (hν : ν ᵥ* Q = 0) (hm : 0 < ν ⬝ᵥ ρ) :
+    ∀ᶠ p : ℝ in 𝓝[>] 0, (Q + diagonal (fun j => -p * ρ j)).IsHurwitz := by
+  classical
+  cases isEmpty_or_nonempty ι with
+  | inl he => simp at hs
+  | inr he =>
+    obtain ⟨u, hu⟩ := exists_corrector hQ hirr hs hν ρ
+    have H : ∀ᶠ p : ℝ in 𝓝 0, ∀ j,
+        0 < 1 + p * u j ∧ 0 < ν ⬝ᵥ ρ + p * ρ j * u j := by
+      refine eventually_all.mpr fun j => ?_
+      exact (continuousAt_const.eventually_lt (g := fun p : ℝ => 1 + p * u j)
+        (by fun_prop) (by simp)).and (continuousAt_const.eventually_lt
+        (g := fun p : ℝ => ν ⬝ᵥ ρ + p * ρ j * u j) (by fun_prop) (by simpa using hm))
+    filter_upwards [H.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with p hp hp0
+    let A := Q + diagonal (fun j => -p * ρ j)
+    let v : ι → ℝ := 1 + p • u
+    have hoff (i j : ι) (hij : i ≠ j) : A i j = Q i j := by simp [A, hij]
+    have hA : MetaMathlibExt.Matrix.IsSupportIrreducible A :=
+      .of_reachable (r := fun i j => i ≠ j ∧ Q i j ≠ 0) hirr (fun h => ⟨h.1, by rwa [hoff _ _ h.1]⟩)
+    have hpos (i j : ι) (hij : i ≠ j) : 0 ≤ A i j := (hoff i j hij) ▸ hQ.nonneg_of_ne hij
+    obtain ⟨r, b, _, hb, _, _, hbA⟩ := hA.exists_perron hpos
+    have hv (j : ι) : 0 < v j := (hp j).1
+    have hAv (j : ι) : (A *ᵥ v) j < 0 := by
+      have hj := congrFun hu j
+      have hlt := mul_pos (show 0 < p from hp0) (hp j).2
+      simp only [A, v, Matrix.add_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul,
+        hQ.mulVec_one, zero_add, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.one_apply,
+        Matrix.mulVec_diagonal, Pi.sub_apply] at hj ⊢
+      nlinarith
+    have hdot : 0 < b ⬝ᵥ v := Finset.sum_pos (fun j _ => mul_pos (hb j) (hv j)) Finset.univ_nonempty
+    have hneg : b ⬝ᵥ (A *ᵥ v) < 0 := Finset.sum_neg
+      (fun j _ => mul_neg_of_pos_of_neg (hb j) (hAv j)) Finset.univ_nonempty
+    rw [Matrix.dotProduct_mulVec, hbA, smul_dotProduct, smul_eq_mul] at hneg
+    have hr : r < 0 := neg_of_mul_neg_left hneg hdot.le
+    exact fun z hz => (hA.re_le_of_mem_spectrum hpos hb hbA hz).trans_lt hr
+
+end SmallMoments
 
 end MarkovSwitchedODE
