@@ -6,7 +6,7 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and $p\in M$. There is
 
 - [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Bar Deriv Along](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
+- [Bar Deriv Along](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md): for hypersurface data use the tangential differential: $d_Mf(X)+i\,d_Mf(iX)=0$ whenever both real vectors $X,iX$ are tangent. The linked ambient formula describes these directions in local coordinates; no extension of $f$ is assumed.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Complex Hessian](../../complex-hessian/complex-hessian.md): use the Hermitian matrix with entries $r_{\bar z_j z_k}$ (the transpose of the linked convention), restricted to $\sum_k r_{z_k}v_k=0$.
@@ -14,7 +14,8 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and $p\in M$. There is
 ## Proof depends on
 
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../../cauchy-theory/maximum-modulus-principle.md): using one positive square in boundary normal coordinates, take complex line slices on the negative side with their entire relative boundary on the compact approximation patch. Apply the boundary maximum principle to differences of the approximating polynomials on each slice.
-- [Weierstrass convergence theorem in several variables](../../locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md): the resulting uniform Cauchy estimates give a holomorphic limit on the chosen side and continuity up to the prescribed trace. Changing the defining function to its negative yields the negative-eigenvalue case.
+- [Weierstrass convergence theorem in several variables](../../locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md): the slice estimates make the approximating polynomials uniformly Cauchy on the negative side; their limit is holomorphic on its interior.
+- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): the same polynomials converge uniformly on the union of the negative side and the boundary patch, since they converge uniformly to $f$ on the compact approximation patch. Their limit is continuous on that union and has trace $f$. Replacing $r$ by $-r$ gives the opposite-sign case.
 
 ## Expansion
 
