@@ -79,13 +79,13 @@ publishes. `\bmod`, `\pmod`, `\mod`, `\varliminf`, `\varlimsup`, `\varinjlim`
 and `\varprojlim`, which MathJax builds from `\mmlToken`, are written again
 without it, and a project macro of the same name replaces one. Each read-back
 card has its own TeX input with only base, ams, and noundefined. Only renderer-marked
-formulas, such as `$...$` in Markdown, are typeset. Formulas in links, controls and
-navigation get no extra MathJax tab stop, menu or accessibility explorer. Refreshes
-retain earlier glyph styles; metadata titles and Material navigation read formulas as
-text, while `discussion:` values and Material ToC stay as typed. Explorer reading links and
-breadcrumbs typeset publisher-derived title parts with project macros. A formula paints only within
-its own line and block, and an inline formula wider than its paragraph is cut at
-its edge, so write one that wide as a display, which scrolls.
+formulas, such as `$...$` in Markdown or a `$$` display in a block of its own, are typeset.
+Formulas in links, controls and navigation get no extra MathJax tab stop, menu or
+accessibility explorer. Refreshes retain earlier glyph styles; metadata titles and Material
+navigation read formulas as text, while `discussion:` values and Material ToC stay as typed.
+Explorer reading links and breadcrumbs typeset publisher-derived title parts with project
+macros. A formula paints only within its own line and block, and an inline formula wider
+than its paragraph is cut at its edge, so write one that wide as a display, which scrolls.
 
 ## Pages deploys
 
