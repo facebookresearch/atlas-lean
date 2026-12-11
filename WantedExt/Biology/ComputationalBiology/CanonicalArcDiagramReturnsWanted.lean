@@ -92,8 +92,11 @@ Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:09
 §4, Proposition 2. -/
 noncomputable def exponent (k : ℕ) : ℝ := ((k : ℝ) - 1) ^ 2 + ((k : ℝ) - 1) / 2
 
-/-- The prefix ending at one-based return position `i` must not be obtained from a length-`i-1`
-diagram by appending an isolated vertex. The suffix is an arbitrary length-`n-i` diagram.
+/-- For `2 ≤ k`, `1 ≤ σ`, and `1 ≤ i ≤ n`, the number of canonical diagrams of length `n`
+with a return at position `i` is `Tₖ,σ(n - i) * (Tₖ,σ(i) - Tₖ,σ(i - 1))`.
+
+The prefix ending at `i` must not be obtained from a length-`i-1` diagram by appending an
+isolated vertex. The suffix is an arbitrary length-`n-i` diagram.
 
 Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
 proof of Proposition 2 (the count in the numerator of equation (7.7)). -/
@@ -102,9 +105,13 @@ theorem_wanted returnCount_eq_mul_sub (k σ n i : ℕ) :
     returnCount k σ n i =
       diagramCount k σ (n - i) * (diagramCount k σ i - diagramCount k σ (i - 1))
 
-/-- Return-location asymptotics for a uniform sample, with `c` and `α` the leading constant
-and exponential parameter of the total count. The filter on `(i,j)` is componentwise, so
-one-based position `i` and remaining length `j = n-i` both tend to infinity.
+/-- Return-location asymptotics for a uniform sample. For `2 ≤ k` and `1 ≤ σ`, assume
+`0 < c`, `0 < α < 1`, and `Tₖ,σ(n) ~ c * n^(-μ) * α^(-n)`, where `μ = exponent k`.
+
+Let `Pₙ(i)` be the probability of a return at one-based position `i` and let `j = n - i`.
+As `i` and `j` tend to infinity componentwise, `Pₙ(i)` is asymptotic to
+`c * (1 - i/n)^(-μ) * (i^(-μ) - α * (i - 1)^(-μ))`, and the ratio
+`Pₙ(i + 1) / Pₙ(i)` is asymptotic to `(j / (j - 1))^μ`.
 
 Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784,
 §4, Proposition 2 and the proof's equation (7.7). The source's display omits the prefactor
