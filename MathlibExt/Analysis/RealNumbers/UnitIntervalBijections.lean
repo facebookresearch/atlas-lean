@@ -30,9 +30,10 @@ Define $S(0)=1$ and $S(1/n)=1/(n+1)$ for each positive integer $n$. At every oth
 real number $x$, set $S(x)=x$. For nonzero $x$ the exceptional case is detected by
 checking whether $1/x$ equals its floor truncated to a nonnegative integer.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Exercises 1.4.4–5, p. 43,
-https://www.jirka.org/ra/. The exercises ask for explicit bijections; this reciprocal
-shift is a construction derived here, not the interval rearrangement in the hint. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.4, Exercises 1.4.4–5, p. 43, https://www.jirka.org/ra/. The exercises ask for explicit
+bijections; this reciprocal shift is a construction derived here, not the interval rearrangement
+in the hint. -/
 @[expose] noncomputable def unitReciprocalShift (x : ℝ) : ℝ :=
   if x⁻¹ = (⌊x⁻¹⌋₊ : ℝ) then ((⌊x⁻¹⌋₊ + 1 : ℕ) : ℝ)⁻¹ else x
 
@@ -88,8 +89,9 @@ private lemma preimage_of_mem_open {y : ℝ} (hy : y ∈ Ioo 0 1) :
 On $(0,1]$ the map sending $1/n$ to $1/(n+1)$ for each positive integer $n$ and fixing
 all other points is a bijection onto $(0,1)$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Exercise 1.4.4, p. 43,
-https://www.jirka.org/ra/. The reciprocal-shift formula is the explicit solution given here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.4, Exercise 1.4.4, p. 43, https://www.jirka.org/ra/. The reciprocal-shift solution is derived
+here. -/
 theorem bijOn_unitReciprocalShift_Ioc_Ioo : BijOn unitReciprocalShift (Ioc 0 1) (Ioo 0 1) := by
   refine ⟨shift_maps, ?_, ?_⟩
   · intro x hx y hy hxy
@@ -101,8 +103,9 @@ theorem bijOn_unitReciprocalShift_Ioc_Ioo : BijOn unitReciprocalShift (Ioc 0 1) 
 On $[0,1]$, send zero to one, send $1/n$ to $1/(n+1)$ for every positive integer $n$,
 and fix the other points. This map is a bijection onto $(0,1]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Exercises 1.4.4–5, p. 43,
-https://www.jirka.org/ra/. This intermediate bijection is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.4, Exercises 1.4.4–5, p. 43, https://www.jirka.org/ra/. This intermediate bijection is
+derived here. -/
 theorem bijOn_unitReciprocalShift_Icc_Ioc : BijOn unitReciprocalShift (Icc 0 1) (Ioc 0 1) := by
   have hz : unitReciprocalShift 0 = 1 := by simp [unitReciprocalShift]
   have h := bijOn_unitReciprocalShift_Ioc_Ioo.insert (a := 0) (by simp [hz])
@@ -113,8 +116,9 @@ Applying the reciprocal shift twice maps $[0,1]$ bijectively onto $(0,1)$. Expli
 zero goes to $1/2$, each $1/n$ with $n$ a positive integer goes to $1/(n+2)$, and all
 other points stay fixed.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §1.4, Exercise 1.4.5, p. 43,
-https://www.jirka.org/ra/. The two-step formula is the construction given here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§1.4, Exercise 1.4.5, p. 43, https://www.jirka.org/ra/. The two-step solution using the same
+shift is derived here. -/
 theorem bijOn_twice_unitReciprocalShift_Icc_Ioo :
     BijOn (unitReciprocalShift ∘ unitReciprocalShift) (Icc 0 1) (Ioo 0 1) :=
   bijOn_unitReciprocalShift_Ioc_Ioo.comp bijOn_unitReciprocalShift_Icc_Ioc
