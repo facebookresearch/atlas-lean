@@ -34,9 +34,10 @@ Let $e:E\to F$ be a bijection between real normed spaces. If $e$ is differentiab
 $e^{-1}$ is differentiable at $e(p)$, the derivative of $e$ at $p$ is a continuous linear
 isomorphism whose inverse is the derivative of $e^{-1}$ at $e(p)$.
 
-Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
 §8.3, Exercise 8.3.7(a), p. 45, for a Euclidean self-bijection differentiable in both directions
-everywhere. The pointwise assumptions and the formulation between normed spaces are derived here. -/
+everywhere. The chain-rule argument follows the exercise's hint to compose the map with its
+inverse. The pointwise assumptions and the formulation between normed spaces are derived here. -/
 theorem exists_inverse_differentials (e : E ≃ F) {p : E} (he : DifferentiableAt ℝ e p)
     (hi : DifferentiableAt ℝ e.symm (e p)) : ∃ A : E ≃L[ℝ] F,
       (A : E →L[ℝ] F) = fderiv ℝ e p ∧ (A.symm : F →L[ℝ] E) = fderiv ℝ e.symm (e p) := by
