@@ -110,8 +110,9 @@ private lemma jordan_range_dimension [DecidableEq K]
   simpa [P, c, Fintype.card_sigma] using finrank_span_eq_card hlin
 
 /-- **Jordan block counts from nullities of shifted powers.**
-Let $T$ have a basis of Jordan chains, with chain $i$ of length $s_i=d_i+1$ at the scalar
-$\mu_i$. For any scalar $a$ put $\nu_j=\dim\ker((T-aI)^j)$. Then
+Let $T$ be a linear endomorphism over a field $K$ with a basis partitioned into a finite family
+of Jordan chains. Chain $i$ has length $s_i=d_i+1$ and eigenvalue $\mu_i$.
+For any scalar $a$ put $\nu_j=\dim\ker((T-aI)^j)$. Then
 $\nu_j=\sum_{\mu_i=a}\min(j,s_i)$. For $j\ge1$ the number of chains at $a$ of length at
 least $j$ is $\nu_j-\nu_{j-1}$, and the number of length exactly $j$ is
 $2\nu_j-\nu_{j-1}-\nu_{j+1}$.
