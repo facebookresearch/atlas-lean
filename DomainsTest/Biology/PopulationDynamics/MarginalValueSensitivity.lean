@@ -35,7 +35,8 @@ private theorem moving_optimal {x : ℝ} (hx : 0 < 1 + 2 * x) :
     moving.IsOptimal x (moving.stay x) := by
   refine ⟨fun _ => hx.le, fun t ht => ?_⟩
   rw [moving_rate, moving_rate]
-  change _ ≤ ((1 + (1 + 2 * x)) * (2 + x) - ((1 + 2 * x) - (1 + 2 * x)) ^ 2) / _
+  change _ ≤ ((1 + (1 + 2 * x)) * (2 + x) - ((1 + 2 * x) - (1 + 2 * x)) ^ 2) /
+    (1 + (1 + 2 * x))
   rw [sub_self, zero_pow (by decide : 2 ≠ 0), sub_zero,
     mul_div_cancel_left₀ _ (by linarith : 1 + (1 + 2 * x) ≠ 0)]
   apply (div_le_iff₀ (by linarith [ht ()] : 0 < 1 + t ())).2
@@ -55,7 +56,9 @@ example : moving.slope () (0, 1) = 2 := by
   have h := moving.slope_eq_rate (moving_optimal (x := 0) (by norm_num))
     (by norm_num [Habitat.meanTravel, moving]) () (by norm_num [moving])
     (by dsimp [moving]; fun_prop)
-  simpa [moving_rate, moving] using h
+  rw [moving_rate] at h
+  norm_num [moving] at h ⊢
+  exact h
 
 -- The optimized fitness and the moving residence time have distinct responses.
 private theorem moving_fitness_response : deriv moving.fitness 0 = 1 := by
@@ -64,7 +67,7 @@ private theorem moving_fitness_response : deriv moving.fitness 0 = 1 := by
       (1 + (1 : ℝ)) * (2 + y) - (1 - (1 + 2 * y)) ^ 2 := by
     funext y; simp [moving, Habitat.meanGain]
   have ht : moving.meanTravel = fun _ => 1 := by funext y; simp [Habitat.meanTravel, moving]
-  have d := (((hasDerivAt_id' (0 : ℝ)).const_add 2).const_mul (1 + 1 : ℝ)).sub
+  have d := (((hasDerivAt_id' (0 : ℝ)).const_add 2).const_mul (1 + 1 : ℝ)).fun_sub
     ((((hasDerivAt_id' (0 : ℝ)).const_mul 2).const_add 1).const_sub 1 |>.fun_pow 2)
   rw [hf, ht, deriv_const, d.deriv]
   norm_num [Habitat.cycle, Habitat.meanTravel, moving]
@@ -81,12 +84,9 @@ example : deriv (fun y => moving.stay y ()) 0 = 2 := by
   have hs : DifferentiableAt ℝ (moving.slope ()) (0, moving.stay 0 ()) := by
     rw [funext moving_slope]; fun_prop
   have curv : deriv (fun t => moving.slope () (0, t)) (moving.stay 0 ()) = -2 := by
-    simp only [moving_slope, mul_zero, add_zero]
-    simpa using (((hasDerivAt_id' (moving.stay 0 ())).const_mul 2).const_sub 4).deriv
+    simp [moving_slope]
   have mixed : deriv (fun y => moving.slope () (y, moving.stay 0 ())) 0 = 5 := by
-    simp only [moving_slope]
-    simpa using ((((hasDerivAt_id' (0 : ℝ)).const_mul 5).const_add 4).sub_const
-      (2 * moving.stay 0 ())).deriv
+    simp [moving_slope]
   rw [Habitat.residence_deriv moving_regular (by norm_num [moving]) hs (by rw [curv]; norm_num),
     curv, mixed, moving_fitness_response]
   norm_num
