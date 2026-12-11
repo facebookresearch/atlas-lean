@@ -1,4 +1,4 @@
-# The letter $x_k(n)$ can be read off $\tau_k^n(k)$
+# The letter $x_k[n]$ can be read off $\tau_k^n(k)$
 
 For a natural number $k$, let $\tau_k$ be
 the Hofstadter substitution on finite words over $\mathbb{N}$ ($k \mapsto k\,1$, $i \mapsto i + 1$

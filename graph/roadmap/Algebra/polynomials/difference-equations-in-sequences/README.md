@@ -4,7 +4,7 @@ Systems of polynomial difference equations solved in rings of sequences indexed 
 
 - [Monoid action on a semiring by semiring endomorphisms](monoid-actions-on-rings.md)
 - [Equivariant semiring homomorphisms](equivariant-ring-homomorphisms.md)
-- [Rings of sequences indexed by a monoid](rings-of-sequences-indexed-by-a-monoid.md)
+- [Rings of sequences indexed by a monoid](right-shift-action.md)
 - [Rings of M-polynomials](rings-of-m-polynomials.md)
 - [Solutions of systems of M-polynomial equations](solutions-of-difference-equations.md)
 - [Computable subfields](computable-subfields.md)
@@ -18,7 +18,6 @@ Systems of polynomial difference equations solved in rings of sequences indexed 
 - [Shift succ](shift-succ.md)
 - [Map X eq smul](map-x-eq-smul.md)
 - [Specialize unique](specialize-unique.md)
-- [Right Shift Action](right-shift-action.md)
 - [Right Shift Action const](right-shift-action-const.md)
 - [Right Shift Action of Add](right-shift-action-of-add.md)
 - [Right Shift Action of List](right-shift-action-of-list.md)

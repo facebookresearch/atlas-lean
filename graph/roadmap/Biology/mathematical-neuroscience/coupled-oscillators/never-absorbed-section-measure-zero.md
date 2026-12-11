@@ -14,4 +14,4 @@ Let $N \ge 2$, let $f, g : [0, 1] \to [0, 1]$ satisfy the [state-function](state
 
 ## Sources
 
-- R. E. Mirollo and S. H. Strogatz, Synchronization of pulse-coupled biological oscillators, SIAM J. Appl. Math. 50 (1990), 1645–1662, Section 3.5, Theorem 3.1 and its proof, on the state space of Section 3.1. <https://doi.org/10.1137/0150098>
+- R. E. Mirollo and S. H. Strogatz, Synchronization of pulse-coupled biological oscillators, SIAM J. Appl. Math. 50 (1990), 1645–1662: the theorem on non-absorbing states and its proof, on the paper's state space. <https://doi.org/10.1137/0150098>

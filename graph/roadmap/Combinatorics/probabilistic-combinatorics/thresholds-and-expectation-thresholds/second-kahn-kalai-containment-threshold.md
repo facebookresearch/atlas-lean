@@ -16,5 +16,5 @@ Reconcile copy counting and isolated vertices with the native graph API, then se
 
 ## Sources
 
-- [Comparator statement: `OAI.LeanBlast.SecondKahnKalai.secondKahnKalaiBounds`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SecondKahnKalai.lean#L65-L69)
+- [Claimed statement: `OAI.LeanBlast.SecondKahnKalai.secondKahnKalaiBounds`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SecondKahnKalai.lean#L65-L69)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/176.md)
