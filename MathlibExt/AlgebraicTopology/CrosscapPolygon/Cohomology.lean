@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Logic.Equiv.Fin.Rotate
-public import Mathlib.Algebra.Homology.ShortComplex.Ab
+public import MathlibExt.AlgebraicTopology.OrderedPolygonCochains
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.VecNotation
@@ -89,22 +89,16 @@ lemma face_identity {n : ℕ} (i j : Fin (n + 2)) (h : i ≤ j) (x : Cells g (n 
 
 variable (g)
 
-@[expose] def d₀ : (Bool → F) →+ (Edge g → F) where
-  toFun v e := v (face (g := g) (n := 0) 0 e) - v (face (g := g) (n := 0) 1 e)
-  map_zero' := by ext; exact sub_self (0 : F)
-  map_add' _ _ := by ext; simp [face]; abel
+@[expose] def d₀ : (Bool → F) →+ (Edge g → F) :=
+  OrderedPolygonCochains.dZero F (fun _ => true) start
 
-@[expose] def d₁ : (Edge g → F) →+ (Triangle g → F) where
-  toFun w t := w (face (n := 1) 0 t) - w (face (n := 1) 1 t) + w (face (n := 1) 2 t)
-  map_zero' := by funext; change (0 : F) - 0 + 0 = 0; simp
-  map_add' _ _ := by ext; simp [face]; abel
+@[expose] def d₁ : (Edge g → F) →+ (Triangle g → F) :=
+  OrderedPolygonCochains.dOne F (fun t k => face (n := 1) k t)
 
 @[expose] def cochains : ShortComplex AddCommGrpCat.{0} :=
-  ShortComplex.mk (AddCommGrpCat.ofHom (d₀ g)) (AddCommGrpCat.ofHom (d₁ g)) (by
-    apply ConcreteCategory.ext_apply
-    intro u
-    funext ⟨j, b⟩
-    cases b <;> change u true - u true - (u true - u false) + (u true - u false) = 0 <;> abel)
+  OrderedPolygonCochains.complex (E := Edge g) (T := Triangle g) F (fun _ => true) start
+    (fun t k => face (n := 1) k t) (fun _ => rfl) (fun _ => rfl)
+    (by rintro ⟨j, b⟩; cases b <;> rfl)
 
 abbrev Cocycles := (d₁ g).ker
 abbrev HOne := Cocycles g ⧸ (cochains g).abToCycles.range
