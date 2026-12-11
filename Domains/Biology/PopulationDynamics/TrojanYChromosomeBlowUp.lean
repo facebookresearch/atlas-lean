@@ -182,7 +182,7 @@ theorem homogeneous_male_limsup_lt_top {X : Type*} [MeasurableSpace X] (ν : Mea
     limsup (fun t => eLpNorm (fun _ : X => m t) p ν) (𝓝[<] T) < ⊤ := by
   let C := max (2 * max (s 0) (μ / δ)) (max K (m 0))
   refine lt_of_le_of_lt (b := eLpNorm (fun _ : X => C) p ν) (limsup_le_of_le ?_ ?_)
-    (memLp_const C).2
+    (memLp_const (μ := ν) (p := p) C)
   · isBoundedDefault
   filter_upwards [Ioo_mem_nhdsLT hT] with t ht
   have H' : IsHomogeneousSolutionOn (Icc 0 t) β δ K μ f m s :=
