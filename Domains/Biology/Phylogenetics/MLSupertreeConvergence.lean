@@ -7,11 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Domains.Biology.Phylogenetics.WeightedSplitRestriction
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import MathlibExt.MeasureTheory.Measure.PiWithDensity
 import MathlibExt.InformationTheory.MeasurePinsker
+import MathlibExt.Probability.HoeffdingBounded
+import Mathlib.Probability.Independence.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -395,5 +398,125 @@ theorem restrictionLaw_kl (T U : Tripod) (L : Finset (Fin 3)) :
   apply ENNReal.ofReal_le_ofReal
   nlinarith [mul_nonneg (sub_nonneg.mpr hc) (show 0 ≤ D.toReal from ENNReal.toReal_nonneg),
     show 0 ≤ D.toReal from ENNReal.toReal_nonneg]
+
+private lemma exists_quartet_pair {X : Type} [Fintype X] [DecidableEq X]
+    (hn : 4 ≤ Fintype.card X) (a b : X) : ∃ q : Finset X, q.card = 4 ∧ a ∈ q ∧ b ∈ q := by
+  obtain ⟨q, hq, hc⟩ := Finset.exists_superset_card_eq (s := {a,b}) (n := 4)
+    (Finset.card_le_two.trans (by decide)) hn
+  exact ⟨q, hc, hq (by simp), hq (by simp)⟩
+
+private lemma restrict_ne_of_path_ne {X : Type} [Fintype X] [DecidableEq X]
+    {T U : SplitTree X} {a b : X} (h : T.pathLength a b ≠ U.pathLength a b)
+    {S : Finset X} (ha : a ∈ S) (hb : b ∈ S) : T.restrict S ≠ U.restrict S := by
+  intro he
+  apply h
+  have := congrArg (fun V : SplitTree S => V.pathLength ⟨a,ha⟩ ⟨b,hb⟩) he
+  simpa only [SplitTree.pathLength_restrict] using this
+
+/-- Positive quartet coverage identifies every weighted leaf-to-leaf path length from the joint
+observation law: if any path length differs, the KL of the two independent samples is positive.
+Hypotheses: at least four decidable taxa, positive `k ≥ K`, positive coverage coefficient, arbitrary
+real exponent, and two weighted split trees with a differing pair. For each possible leaf set the
+two locus laws are probability measures, distinct whenever the restricted trees differ.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Assumptions 2.1–2.2 and §3.1. -/
+theorem joint_kl_pos_of_path_ne {X : Type} [Fintype X] [DecidableEq X]
+    (hn : 4 ≤ Fintype.card X) {T U : SplitTree X} {a b : X}
+    (hab : T.pathLength a b ≠ U.pathLength a b) {L : ℕ → Finset X} {c γ : ℝ} {K k : ℕ}
+    (hc : 0 < c) (hk : 0 < k) (hK : K ≤ k) (hcover : QuartetCoverage L c γ K)
+    {Y : Finset X → Type*} [∀ S, MeasurableSpace (Y S)] (P Q : (S : Finset X) → Measure (Y S))
+    [∀ S, IsProbabilityMeasure (P S)] [∀ S, IsProbabilityMeasure (Q S)]
+    (hid : ∀ S, T.restrict S ≠ U.restrict S → P S ≠ Q S) :
+    0 < InformationTheory.klDiv (Measure.pi fun i : Fin k => P (L i))
+      (Measure.pi fun i : Fin k => Q (L i)) := by
+  obtain ⟨q, hq, ha, hb⟩ := exists_quartet_pair hn a b
+  have hpos := lt_of_lt_of_le (mul_pos hc (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hk) γ))
+    (hcover k hK q hq)
+  have hn' : 0 < coverCount L k q := by exact_mod_cast hpos
+  obtain ⟨i, hi⟩ := Finset.card_pos.mp hn'
+  obtain ⟨hi, hsub⟩ := Finset.mem_filter.mp hi
+  let j : Fin k := ⟨i, Finset.mem_range.mp hi⟩
+  have hne := hid (L i) (restrict_ne_of_path_ne hab (hsub ha) (hsub hb))
+  apply pos_iff_ne_zero.mpr
+  intro he
+  apply hne
+  have h := congrArg (fun M : Measure ((z : Fin k) → Y (L z)) => M.map (Function.eval j))
+    (InformationTheory.klDiv_eq_zero_iff.mp he)
+  simpa only [(measurePreserving_eval (fun z : Fin k => P (L z)) j).map_eq,
+    (measurePreserving_eval (fun z : Fin k => Q (L z)) j).map_eq] using h
+
+/-- A fixed alternative differing in a path length incurs at least `d c k^γ` total locus KL,
+for one `d > 0` independent of `k`. No nesting of the probability models is required.
+Hypotheses: at least four decidable taxa, two weighted trees with a differing pair, quartet
+coverage with coefficient `c`, and two probability laws per leaf subset `S` which are
+distinct when the restrictions to `S` differ. Divergences may be infinite; `k ≥ K` is arbitrary.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §3.1, fixed-alternative part of Lemma 3.3. -/
+theorem sum_kl_lower_of_path_ne {X : Type} [Fintype X] [DecidableEq X]
+    (hn : 4 ≤ Fintype.card X) {T U : SplitTree X} {a b : X}
+    (hab : T.pathLength a b ≠ U.pathLength a b) {L : ℕ → Finset X} {c γ : ℝ} {K : ℕ}
+    (hcover : QuartetCoverage L c γ K)
+    {Y : Finset X → Type*} [∀ S, MeasurableSpace (Y S)] (P Q : (S : Finset X) → Measure (Y S))
+    [∀ S, IsProbabilityMeasure (P S)] [∀ S, IsProbabilityMeasure (Q S)]
+    (hid : ∀ S, T.restrict S ≠ U.restrict S → P S ≠ Q S) :
+    ∃ d : ℝ≥0∞, 0 < d ∧ d ≤ 1 ∧ ∀ k ≥ K, d * ENNReal.ofReal (c * (k : ℝ)^γ) ≤
+      ∑ i ∈ Finset.range k, InformationTheory.klDiv (P (L i)) (Q (L i)) := by
+  classical
+  obtain ⟨q, hq, ha, hb⟩ := exists_quartet_pair hn a b
+  let F := Finset.univ.filter fun S : Finset X => q ⊆ S
+  let D (S : Finset X) := InformationTheory.klDiv (P S) (Q S)
+  have hqF : q ∈ F := Finset.mem_filter.mpr ⟨Finset.mem_univ _, le_rfl⟩
+  obtain ⟨S, hS, hmin⟩ := Finset.exists_min_image F D ⟨q, hqF⟩
+  have hs := (Finset.mem_filter.mp hS).2
+  have hd : 0 < D S := pos_iff_ne_zero.mpr fun h =>
+    hid S (restrict_ne_of_path_ne hab (hs ha) (hs hb)) (InformationTheory.klDiv_eq_zero_iff.mp h)
+  let d := min (D S) 1
+  refine ⟨d, lt_min hd zero_lt_one, min_le_right _ _, ?_⟩
+  intro k hk
+  let I := (Finset.range k).filter fun i => q ⊆ L i
+  have hc : ENNReal.ofReal (c * (k : ℝ)^γ) ≤ (I.card : ℝ≥0∞) := by
+    simpa [I, coverCount] using ENNReal.ofReal_le_ofReal (hcover k hk q hq)
+  calc
+    _ ≤ d * (I.card : ℝ≥0∞) := mul_le_mul_right' hc _
+    _ = ∑ _i ∈ I, d := by simp [mul_comm]
+    _ ≤ ∑ i ∈ I, D (L i) := Finset.sum_le_sum (fun i hi => (min_le_left _ _).trans
+      (hmin _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2⟩)))
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      (fun _ _ _ => zero_le _)
+
+/-- A finite list of candidate supertrees has a simultaneous Hoeffding bound for normalized
+empirical log-likelihood contrasts. Each mean is under the true product law; loci need not be
+identically distributed.
+Hypotheses: finitely many candidates `F`, `k` independent locus outcomes with probability laws
+`μᵢ`, and real weights with measurable log contrasts in `[-B,B]`. For positive densities these
+contrasts are log likelihood ratios; the formula uses the total real logarithm.
+The tolerance `t` is nonnegative; a zero denominator in the tail bound uses real division by zero.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Lemma 3.4 (finite-net concentration step);
+W. Hoeffding (1963), *Probability inequalities for sums of bounded random variables*, Theorem 2. -/
+theorem finite_likelihood_concentration {k : ℕ} {Θ : Type*} (F : Finset Θ) {Y : Fin k → Type*}
+    [∀ i, MeasurableSpace (Y i)] (μ : (i : Fin k) → Measure (Y i))
+    [∀ i, IsProbabilityMeasure (μ i)] (p₀ : (i : Fin k) → Y i → ℝ)
+    (p : Θ → (i : Fin k) → Y i → ℝ) {B t : ℝ} (ht : 0 ≤ t)
+    (hmeas : ∀ T ∈ F, ∀ i, Measurable fun y => Real.log (p₀ i y) - Real.log (p T i y))
+    (hb : ∀ T ∈ F, ∀ i y, |Real.log (p₀ i y) - Real.log (p T i y)| ≤ B) :
+    let P := Measure.pi μ
+    let Z := fun T (i : Fin k) (x : (j : Fin k) → Y j) => Real.log (p₀ i (x i)) -
+      Real.log (p T i (x i))
+    P.real {x | ∃ T ∈ F, t ≤ |(1 / k : ℝ) * ∑ i, Z T i x -
+      (1 / k : ℝ) * ∑ i, ∫ z, Z T i z ∂P|} ≤
+        F.card * (2 * Real.exp (-2 * k * t^2 / (B - -B)^2)) := by
+  classical
+  intro P Z
+  let bad (T : Θ) := {x | t ≤ |(1 / k : ℝ) * ∑ i, Z T i x -
+    (1 / k : ℝ) * ∑ i, ∫ z, Z T i z ∂P|}
+  have hind (T : Θ) (hT : T ∈ F) : ProbabilityTheory.iIndepFun (Z T) P :=
+    ProbabilityTheory.iIndepFun_pi (μ := μ) (fun i => (hmeas T hT i).aemeasurable)
+  have hZ (T : Θ) (hT : T ∈ F) : P.real (bad T) ≤
+      2 * Real.exp (-2 * k * t^2 / (B - -B)^2) := by
+    apply MathlibExt.Probability.HoeffdingBounded.measureReal_abs_avg_sub_ge_le (hind T hT)
+      (fun i => ((hmeas T hT i).comp (measurable_pi_apply i)).aemeasurable) _ ht
+    exact fun i => ae_of_all _ fun x => abs_le.mp (hb T hT i (x i))
+  calc
+    _ ≤ P.real (⋃ T ∈ F, bad T) := measureReal_mono (by intro x hx; simpa [bad] using hx)
+    _ ≤ ∑ T ∈ F, P.real (bad T) := measureReal_biUnion_finset_le _ _
+    _ ≤ _ := (Finset.sum_le_sum hZ).trans_eq (by simp)
 
 end Phylogenetics.Supertree
