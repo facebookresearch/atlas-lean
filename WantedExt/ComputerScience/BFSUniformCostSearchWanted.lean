@@ -63,4 +63,32 @@ public theorem_wanted breadthFirst_and_uniformCost_complete_optimal {State : Typ
           ∃ removals : ℕ, 0 < removals ∧
             ∀ fuel ≥ removals, ucs actions mode fuel = .success sol.val sol.val.cost)
 
+/-- **Uniform-cost search can fail without its hypotheses.** In the finite two-state problem
+below, the start has a zero-cost self-loop and a cost-one action to the goal. The goal is
+reachable, but uniform-cost tree search exhausts every finite fuel, for any action enumeration.
+
+In the second two-state problem, the start has one action to the goal for each `n : ℕ`, with
+cost `1 + 1 / (n + 1)`, and the goal has no actions. The goal is reachable and all costs are at
+least one, but every solution has a strictly cheaper solution. This is failure of minimum-cost
+attainment, not a run of `bestFirst`, which requires a finite action enumeration.
+
+Source: P. E. Hart, N. J. Nilsson and B. Raphael, *A formal basis for the heuristic determination
+of minimum cost paths*, §I-B and Theorem 1, https://doi.org/10.1109/TSSC.1968.300136, for the
+positive-cost setting. The source does not prove these counterexamples. -/
+public theorem_wanted uniformCostSearch_failure_without_hypotheses :
+    (let P : Problem Bool :=
+        Problem.mk false (fun _ => Bool) (fun s a => s || a) (· = true)
+          (fun _ => inferInstance) (fun _ a => if a then 1 else 0);
+      P.FinitelyBranching ∧ Nonempty (P.Solution P.initial) ∧
+        ∀ (actions : ∀ s, FinEnum (P.Action s)) (fuel : ℕ),
+          @bestFirst Bool ℝ≥0 P (Classical.decEq Bool) actions inferInstance
+            (fun _ _ g => g) .tree fuel = .exhausted) ∧
+    (let P : Problem Bool :=
+        Problem.mk false (fun s => Subtype fun _ : ℕ => s = false) (fun _ _ => true) (· = true)
+          (fun _ => inferInstance) (fun _ a => 1 + 1 / ((a.val : ℝ≥0) + 1));
+      ¬ P.FinitelyBranching ∧ Nonempty (P.Solution P.initial) ∧
+        (∀ (s : Bool) (a : P.Action s), 1 ≤ P.stepCost s a) ∧
+        ∀ sol : P.Solution P.initial, ∃ cheaper : P.Solution P.initial,
+          cheaper.val.cost < sol.val.cost)
+
 end Cslib.Planning.DeterministicSearch
