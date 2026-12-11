@@ -9,7 +9,6 @@ form one orbit of least period three. Starting at the first point, $L_4$ visits 
 ## Depends on
 
 - [Logistic Map](logistic-map.md)
-- [Minimal Period](../../not-yet-classified/minimal-period-eq-iff.md)
 
 ## Expansion
 

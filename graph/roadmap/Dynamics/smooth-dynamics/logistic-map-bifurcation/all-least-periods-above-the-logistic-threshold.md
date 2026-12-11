@@ -1,11 +1,10 @@
 # All least periods from the logistic three-cycle threshold
 
-For every $\mu\in[1+2\sqrt2,4]$ and every integer $n\ge1$, the interval map $L_\mu(x)=\mu x(1-x)$ has a point of least period $n$ in $[0,1]$. This includes the threshold parameter itself. The assertion is about existence of periodic orbits, not their attraction.
+For every $\mu\in[1+2\sqrt2,4]$ and every integer $n\ge1$, the interval map $L_\mu(x)=\mu x(1-x)$ has a point of least period $n$ in $[0,1]$. Here least period $n$ means that the $n$th iterate returns the point to itself and none of the first $n-1$ positive iterates does. This includes the threshold parameter itself. The assertion is about existence of periodic orbits, not their attraction.
 
 ## Depends on
 
 - [Logistic Map](logistic-map.md)
-- [Minimal Period](../../not-yet-classified/minimal-period-eq-iff.md)
 
 ## Proof depends on
 
