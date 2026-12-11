@@ -12,7 +12,6 @@ Let $T\in\mathcal D'(\mathbb R^n)$ be a distribution: a continuous complex-linea
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the real and imaginary parts of a test function.
 - [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)
 - [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)

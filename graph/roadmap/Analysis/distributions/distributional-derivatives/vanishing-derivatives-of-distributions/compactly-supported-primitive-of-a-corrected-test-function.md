@@ -11,7 +11,7 @@ is smooth and compactly supported on $\mathbb R^n$, with $\partial_z h(y,z)=\var
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the real and imaginary parts of a test function.
+- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): here the test space is $C_c^\infty$ with complex values.
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
@@ -20,7 +20,7 @@ is smooth and compactly supported on $\mathbb R^n$, with $\partial_z h(y,z)=\var
 
 - [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
-- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): projection of the support onto the remaining coordinates.
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): projection of the support onto the remaining coordinates. Choose $R$ large enough to contain the last-coordinate supports of $\varphi$ and $\theta$ in $[-R,R]$. The primitive is zero below $-R$ and also above $R$, because for each $y$ the corrected integrand has integral $A(y)-A(y)\int\theta=0$. Its support therefore lies in the compact product of the projected support of $\varphi$ with $[-R,R]$.
 
 ## Sources
 
