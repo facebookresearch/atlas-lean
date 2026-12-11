@@ -31,7 +31,7 @@ Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networ
 implications for tree-based networks*, §4.1, https://doi.org/10.1137/19M1297403. -/
 def zigZagGraph : SimpleGraph G.Arc where
   Adj e f := e ≠ f ∧ (e.val.1 = f.val.1 ∨ e.val.2 = f.val.2)
-  symm _ _ h := ⟨h.1.symm, h.2.imp Eq.symm Eq.symm⟩
+  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.imp Eq.symm Eq.symm⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
 /-- The incoming arcs at a vertex are the arcs whose head is that vertex.
