@@ -1,16 +1,19 @@
 # Closedness of a symmetric operator and its Cayley isometry
 
-Let $A$ be densely defined and symmetric on a separable complex Hilbert space, and let $V$ be its Cayley isometry with domain $\operatorname{Ran}(A+iI)$ and image $\operatorname{Ran}(A-iI)$. The following four conditions are equivalent: $A$ is closed; $\operatorname{Ran}(A+iI)$ is closed; $\operatorname{Ran}(A-iI)$ is closed; and $V$ is closed as an operator on its given domain. Neither shifted range is required to equal the whole space.
+Let $A$ be densely defined and symmetric on a separable complex Hilbert space. Define $V$ on $\operatorname{Ran}(A+iI)$ by $V((A+iI)x)=(A-iI)x$ for $x\in D(A)$; its image is $\operatorname{Ran}(A-iI)$. The following four conditions are equivalent: $A$ is closed; $\operatorname{Ran}(A+iI)$ is closed; $\operatorname{Ran}(A-iI)$ is closed; and $V$ is closed as an operator on its given domain. Neither shifted range is required to equal the whole space.
 
 ## Depends on
 
-- [The Cayley correspondence on the range of a shifted symmetric operator](cayley-correspondence-on-the-range-of-a-shift.md)
+- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Closedness of a partial linear map](../closed-partial-linear-map.md)
 
-## Proof depends on
+## Expansion
 
-- [Closedness of a partial linear map](../closed-partial-linear-map.md): the graph norm $\sqrt{\|x\|^2+\|Ax\|^2}$ equals $\|(A\pm iI)x\|$ on $D(A)$. Thus the graph is complete exactly when either shifted range is complete. Each is a subspace of the complete ambient Hilbert space. For $V$ its graph norm is $\sqrt{2}\|y\|$ on $D(V)$, so its graph is closed precisely when that domain is closed.
+Attach the bounded-operator closed-domain criterion (§2.2, p. 72) and the inverse-graph argument for the two shifts (Lemma 2.4(iii), pp. 73–74; Lemma 2.7, pp. 74–75), used in Lemma 2.28.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=103), second edition, AMS Graduate Studies in Mathematics 157, §2.6, Lemma 2.28, p. 93, with §2.2, Lemma 2.7, pp. 74–75.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=105), second edition, AMS Graduate Studies in Mathematics 157, §2.6, Lemma 2.28 and the paragraph introducing it, p. 93; the range convention is (2.105), p. 91. For the proof inputs see §2.2, the bounded-operator example on p. 72, Lemma 2.4(iii), pp. 73–74, and Lemma 2.7, pp. 74–75.
+- Pinned PhyslibAlpha [defines the partial Cayley expression](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ProbabilisticTheory/HilbertSpace/Unbounded/Cayley/Basic.lean#L138-L145) for a general partial linear map. Its [isometry and surjectivity results for an everywhere-defined Cayley transform](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ProbabilisticTheory/HilbertSpace/Unbounded/Cayley/Basic.lean#L402-L432) assume self-adjointness; [the inverse construction](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ProbabilisticTheory/HilbertSpace/Unbounded/Cayley/Inverse.lean#L74-L81) starts with a unitary on the whole space, with [self-adjoint inverse when the difference from the identity has trivial kernel](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ProbabilisticTheory/HilbertSpace/Unbounded/Cayley/Inverse.lean#L635-L639). These subcases do not establish the four closedness equivalences here.
