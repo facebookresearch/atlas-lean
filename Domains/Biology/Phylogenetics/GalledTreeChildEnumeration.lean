@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Powerset
@@ -112,15 +113,16 @@ theorem fixedLabelCount_mul_denominator (m k : ℕ) (hk : k ≤ m) :
   rw [even_factorization, ← Nat.factorial_mul_descFactorial hk]
   ac_rfl
 
-/-- With `n` leaves and `k` reticulations, the one-component multiplicity for arbitrary
-reticulation labels is `choose(n,k) B(n,k)`, zero outside `0 ≤ k < n`.
+/-- The algebraic one-component weight with freely chosen reticulation labels is
+`choose(n,k) B(n,k)`, zero outside `0 ≤ k < n`.
 
 Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, (6),
 https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
 def oneComponentCount (n k : ℕ) : ℕ := n.choose k * fixedLabelCount n k
 
-/-- For `n = m+1` leaves, the one-component count is the binomial choice of `k` labels times
-`(2m)! / (2^m (m−k)!)`.
+/-- For `n = m+1` leaves, the algebraic weight `oneComponentCount (m+1) k` equals the binomial
+choice of `k` reticulation labels times `(2m)! / (2^m (m−k)!)`. This is an identity between
+two expressions for the weight, not an enumeration of DAG isomorphism classes.
 
 Hypothesis: `k ≤ m`.
 
@@ -167,8 +169,7 @@ Sources: cluster representation of the labelled nonbinary trees in Chang, Fuchs 
 *Galled Tree-Child Networks*, AofA 2024, Proposition 15,
 https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
 abbrev ComponentHierarchy (n : ℕ) := {H : Finset (Finset (Fin n)) //
-  Finset.univ ∈ H ∧ ∅ ∉ H ∧ (∀ x : Fin n, {x} ∈ H) ∧
-    ∀ a ∈ H, ∀ b ∈ H, a ⊆ b ∨ b ⊆ a ∨ Disjoint a b}
+  Cslib.Bioinformatics.Phylogenetics.Splits.IsHierarchy Finset.univ H}
 
 /-- For a component hierarchy and a cluster `a`, return the number of internal and leaf
 children, respectively. Children are the maximal strict subclusters of `a`; singleton

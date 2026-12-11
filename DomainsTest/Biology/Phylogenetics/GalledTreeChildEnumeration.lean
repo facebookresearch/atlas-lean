@@ -31,7 +31,9 @@ example : [7, 8, 9, 10].map componentCount =
 
 -- A rooted star has two leaf children and no compulsory marks.
 private def cherry : ComponentHierarchy 2 :=
-  ⟨{Finset.univ, {0}, {1}}, by decide +kernel⟩
+  ⟨{Finset.univ, {0}, {1}}, by
+    unfold Cslib.Bioinformatics.Phylogenetics.Splits.IsHierarchy
+    decide +kernel⟩
 
 example : childProfile cherry Finset.univ = (0, 2) := by decide +kernel
 

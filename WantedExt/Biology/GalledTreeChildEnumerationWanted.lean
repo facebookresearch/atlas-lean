@@ -75,6 +75,16 @@ noncomputable def jointCount (n k i : ℕ) : ℕ :=
   let P := {p : LeafLabelledPresentation n k // IsGalled p.val.1 ∧ innerCount p.val.1 = i}
   Nat.card (Quot (fun a b : P => LeafLabelledIso n k a.val b.val))
 
+/-- For every leaf count `n` and reticulation count `k`, the number of galled tree-child DAGs
+with these counts and no reticulation followed by an internal vertex equals the one-component
+weight `choose(n,k) B(n,k)`. The DAGs are counted up to root- and leaf-label-preserving
+isomorphism; the set of labels below reticulations is not prescribed.
+
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Definition 11, Lemma 14,
+equation (6) and Proposition 17(i), https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+public theorem_wanted jointCount_zero_eq_oneComponentCount :
+    ∀ n k : ℕ, jointCount n k 0 = oneComponentCount n k
+
 /-- `GTC(n,k)` sums the joint counts for `i = 0,…,k`: the number not followed by a leaf
 cannot exceed the total number of reticulations.
 
