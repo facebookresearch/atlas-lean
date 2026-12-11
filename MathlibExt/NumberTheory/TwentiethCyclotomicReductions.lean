@@ -61,7 +61,7 @@ cyclotomic polynomial $\Phi_{20}$ over $\mathbb F_p$ have common degree $d$, and
 $8/d$ distinct monic irreducible factors. Here $d=1$ for $p\equiv1\pmod{20}$, $d=2$ for residues
 $9,11,19$, and $d=4$ for the remaining invertible residues modulo twenty.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
 §3, Exercise 18, p. 39. The residue table is derived here using the multiplicative order. -/
 public theorem twentieth_cyclotomic_factor_degrees (p : ℕ) [hp : Fact p.Prime]
     (h₂ : p ≠ 2) (h₅ : p ≠ 5) :
@@ -91,7 +91,7 @@ is reducible for every rational prime $p$. At $p=2$ it is the square of the irre
 quartic $\Phi_5$; at $p=5$ it is
 $(X-2)^4(X+2)^4$.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
 §3, Exercise 18, p. 39. The explicit repeated factors are derived here. -/
 public theorem cyclotomic_twenty_reducible_mod_every_prime :
     Irreducible (cyclotomic 20 ℚ) ∧ (∀ p : ℕ, p.Prime → ¬Irreducible (cyclotomic 20 (ZMod p))) ∧
