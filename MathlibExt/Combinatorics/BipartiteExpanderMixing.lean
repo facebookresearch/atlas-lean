@@ -94,8 +94,9 @@ Both sides may be empty; when $N=0$, the quotient is interpreted as zero.
 Sources:
 - S. De Winter, J. Schillewaert and J. Verstraete, *Large incidence-free sets in geometries*,
   [§3.2, Lemma 8, p. 7](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v19i4p24/pdf#page=7),
-  state a density-corrected inequality for simple bipartite graphs. The equal-degree multigraph
-  form with parallel edges counted separately is proved here.
+  state a density-corrected inequality for simple biregular bipartite graphs (every left vertex
+  of degree $a$, every right vertex of degree $b$). The equal-degree multigraph form with
+  parallel edges counted separately is proved here.
 - S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
   [§2.4, Lemma 2.5, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
   give the mixing bound for two subsets of one regular graph, using the absolute nontrivial
