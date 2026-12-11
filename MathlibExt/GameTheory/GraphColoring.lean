@@ -43,9 +43,10 @@ undirected graph $G$ on $n$ vertices, there is a proper coloring using exactly $
 that is a pure Nash equilibrium even when all $n$ colors are available to each vertex. This
 includes the empty graph, with its empty coloring.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
-December 13, 2016, Corollary 4.4.11. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Authors’ version of 13 December 2016, Corollary 4.4.11, p. 90, gives a pure equilibrium using the
+chromatic number of colors for the game with the displayed payoff of Example 4.4.9, p. 89. The
+empty-graph case with zero colors is included here. -/
 theorem exists_chromatic_equilibrium (G : SimpleGraph (Fin n)) :
     ∃ C : G.Coloring (Fin n), (game G).IsNash C ∧
       ((univ.image C).card : ℕ∞) = G.chromaticNumber := by
@@ -126,9 +127,9 @@ theorem exists_chromatic_equilibrium (G : SimpleGraph (Fin n)) :
 of a finite simple undirected graph and as many colors as vertices, some profile admits no
 profitable single-vertex recoloring.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
-December 13, 2016, Lemma 4.4.10. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Authors’ version of 13 December 2016, Lemma 4.4.10, p. 90, states pure equilibrium existence for
+Example 4.4.9, p. 89. The zero-player case under the empty-coloring convention is included here. -/
 theorem exists_equilibrium (G : SimpleGraph (Fin n)) : ∃ s, (game G).IsNash s := by
   obtain ⟨C, h, _⟩ := exists_chromatic_equilibrium G
   exact ⟨C, h⟩
