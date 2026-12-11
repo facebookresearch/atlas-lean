@@ -51,10 +51,6 @@ Théorème 8.1 [Bost's lower bound](../../stable-faltings-height/bost-lower-boun
 - [The $L^2$ normalization of $F_\tau$](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-norm-sq-normalized-theta.md)
 - [Properties of the normalized theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/normalized-theta-properties-of-mem-funda.md)
 
-## Expansion
-
-The two forms agree: in the coordinates $z = \tau_\sigma p + q$ the Haar probability measure of $A_\sigma(\mathbb{C})$ is $dp \, dq$; Autissier's metric of the cube on the theta section (p. 5), $\lVert s \rVert(z) = \det(y_\sigma)^{1/4} \exp\bigl(-\pi\, {}^t(\operatorname{Im} z)\, y_\sigma^{-1} (\operatorname{Im} z)\bigr) \lvert \theta_{\tau_\sigma}(z) \rvert$, satisfies $\lvert F_\sigma \rvert = 2^{g/4} \lVert s \rVert$; $I$ does not change when the metric is multiplied by a constant; and $\int \lvert F_\sigma \rvert^2 \, dp \, dq = 1$ (Gaudron and Rémond, Lemme 8.2 (1), pp. 34–35). Hence $I(A_\sigma; L_\sigma) = -\int \log \lvert F_\sigma \rvert \, dp \, dq$, and Théorème 8.1 is the bound above. (the comparison is derived, not stated in the sources; its ingredients are cited as above)
-
 ## Sources
 
 - P. Autissier, *Un lemme matriciel effectif*, read in the version arXiv:1104.5644 (version 1),
