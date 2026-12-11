@@ -10,7 +10,9 @@ module
 import Domains.Biology.Phylogenetics.MLSupertreeConvergence
 import Mathlib.Tactic.FinCases
 
-/-! # Boundary tests for the quartet and tripod experiments -/
+/-! # Boundary tests for the quartet and tripod experiments
+
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Assumptions 2.1–2.3, Lemma 3.1. -/
 
 open Phylogenetics.Supertree MeasureTheory
 

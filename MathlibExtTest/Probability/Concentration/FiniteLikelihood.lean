@@ -9,7 +9,9 @@ module
 
 import MathlibExt.Probability.Concentration.FiniteLikelihood
 
-/-! # Tests for simultaneous likelihood concentration -/
+/-! # Tests for simultaneous likelihood concentration
+
+Sources: Hoeffding (1963), doi:10.1080/01621459.1963.10500830, Theorem 2. -/
 
 open MeasureTheory ProbabilityTheory
 
