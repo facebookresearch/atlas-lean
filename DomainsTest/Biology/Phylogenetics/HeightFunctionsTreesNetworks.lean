@@ -17,9 +17,8 @@ open Domains.Biology.Phylogenetics.TripNet
 -- Definition 2 has no diagonal: a one-taxon set admits exactly one height function.
 example (h g : HeightFunction (Fin 1)) : h = g := by
   funext p
-  have := Finset.card_le_univ p.1
-  have := p.2
-  simp at *
+  have hle := Finset.card_le_one_of_subsingleton p.1
+  have heq := p.2
   omega
 
 -- The four-leaf tree (((a,b),c),d) displays ab|c and ac|d. In the order

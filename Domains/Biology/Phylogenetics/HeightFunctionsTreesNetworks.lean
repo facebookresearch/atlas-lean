@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Combinatorics.Digraph.PathsBetween
 public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.List.Chain
 
 /-!
@@ -42,7 +43,11 @@ empty or singleton taxon set, in which case there are no pairs.
 Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 2. -/
 abbrev HeightFunction (X : Type*) := {s : Finset X // s.card = 2} → ℕ
 
-variable {V : Type*} [Fintype V]
+variable {V : Type*}
+
+section Paths
+
+variable [Finite V]
 
 /-- For vertices `r,v` of a finite digraph, the maximum number of edges of a directed simple
 path from `r` to `v`, with zero for an empty path family. In a rooted DAG every vertex is
@@ -93,14 +98,22 @@ private theorem depth_lt_path {G : Digraph V} {r u v : V} (hG : G.IsAcyclic)
   | single e => exact depth_lt_edge hG (hr _) e
   | tail _ e ih => exact ih.trans (depth_lt_edge hG (hr _) e)
 
-private def common (G : Digraph V) (s : Finset V) : Finset V := by
+end Paths
+
+variable [Fintype V]
+
+/-- The common ancestors of a vertex set in a finite digraph are exactly the vertices from
+which every member can be reached, including by a path of length zero.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, before Definition 5. -/
+noncomputable def commonAncestors (G : Digraph V) (s : Finset V) : Finset V := by
   classical
   exact univ.filter fun c => ∀ v ∈ s, ReflTransGen G.Adj c v
 
 private theorem mem_common {G : Digraph V} {s : Finset V} {c : V} :
-    c ∈ common G s ↔ ∀ v ∈ s, ReflTransGen G.Adj c v := by
+    c ∈ commonAncestors G s ↔ ∀ v ∈ s, ReflTransGen G.Adj c v := by
   classical
-  simp [common]
+  simp [commonAncestors]
 
 /-- A lowest common ancestor of a set of vertices in a digraph reaches all of them, and no
 strict descendant (a vertex reached by a positive-length walk) also reaches them all.
@@ -116,7 +129,7 @@ this is the minimum height over its lowest common ancestors, as `isLeast_height`
 
 Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definitions 3 and 5. -/
 noncomputable def height (G : Digraph V) (r : V) (s : Finset V) : ℕ :=
-  univ.sup (rootDepth G r) - (common G s).sup (rootDepth G r)
+  univ.sup (rootDepth G r) - (commonAncestors G s).sup (rootDepth G r)
 
 /-- The network height function takes an unordered two-element set of sinks of a finite
 digraph to its height. For a rooted DAG the formula is the longest root-to-leaf distance
@@ -143,8 +156,8 @@ theorem exists_leaf_max_depth {G : Digraph V} {r : V} (hG : G.IsAcyclic)
 
 private theorem deepest {G : Digraph V} {r : V} (hG : G.IsAcyclic)
     (hr : ∀ v, ReflTransGen G.Adj r v) (s : Finset V) :
-    ∃ c, IsLowest G s c ∧ (common G s).sup (rootDepth G r) = rootDepth G r c := by
-  have hne : (common G s).Nonempty := ⟨r, mem_common.mpr fun v _ => hr v⟩
+    ∃ c, IsLowest G s c ∧ (commonAncestors G s).sup (rootDepth G r) = rootDepth G r c := by
+  have hne : (commonAncestors G s).Nonempty := ⟨r, mem_common.mpr fun v _ => hr v⟩
   obtain ⟨c, hc, hmax⟩ := Finset.exists_mem_eq_sup _ hne (rootDepth G r)
   refine ⟨c, ⟨mem_common.mp hc, fun d hcd hd => ?_⟩, hmax⟩
   have hlt := depth_lt_path hG hr hcd
@@ -166,7 +179,8 @@ theorem isLeast_height {G : Digraph V} {r : V} (hG : G.IsAcyclic)
   rintro _ ⟨d, hd, rfl⟩
   exact Nat.sub_le_sub_left (Finset.le_sup (f := rootDepth G r) (mem_common.mpr hd.1)) _
 
-private theorem comparable {G : Digraph V} {r : V} (hT : G.IsRootedTree r) (v : V) :
+omit [Fintype V] in
+private theorem comparable [Finite V] {G : Digraph V} {r : V} (hT : G.IsRootedTree r) (v : V) :
     ∀ {a b}, ReflTransGen G.Adj a v → ReflTransGen G.Adj b v →
       ReflTransGen G.Adj a b ∨ ReflTransGen G.Adj b a := by
   induction v using (Digraph.isAcyclic_iff_wellFounded.mp hT.1).induction with
@@ -210,7 +224,8 @@ def Displays {V : Type*} (G : Digraph V) (r i j k : V) : Prop :=
   ∃ T : Digraph V, (∀ a b, T.Adj a b → G.Adj a b) ∧ T.IsRootedTree r ∧
     ∃ u, ReflTransGen T.Adj u i ∧ ReflTransGen T.Adj u j ∧ ¬ ReflTransGen T.Adj u k
 
-private theorem switching {G : Digraph V} {r : V} (hG : G.IsAcyclic)
+omit [Fintype V] in
+private theorem switching [Finite V] {G : Digraph V} {r : V} (hG : G.IsAcyclic)
     (hr : ∀ v, ReflTransGen G.Adj r v) (u : V) :
     ∃ T : Digraph V, (∀ a b, T.Adj a b → G.Adj a b) ∧ T.IsRootedTree r ∧
       ∀ v, ReflTransGen G.Adj u v → ReflTransGen T.Adj u v := by
@@ -258,7 +273,7 @@ private theorem separates_of_lt [DecidableEq V] {G : Digraph V} {r i j k : V}
   obtain ⟨c, hc, hm⟩ := deepest hG hr {i,j}
   have hi := hc.1 i (by simp)
   refine ⟨c, hi, hc.1 j (by simp), fun hk => ?_⟩
-  have mem : c ∈ common G {i,k} := mem_common.mpr (by simpa using And.intro hi hk)
+  have mem : c ∈ commonAncestors G {i,k} := mem_common.mpr (by simpa using And.intro hi hk)
   have hle := Finset.le_sup (f := rootDepth G r) mem
   simp only [height, hm] at hlt
   omega
@@ -285,6 +300,7 @@ theorem displays_of_height_lt [DecidableEq V] {G : Digraph V} {r i j k : V}
   exact ⟨hij, hik, hjk, hi, hj, hk, T, sub, tree, c, lift i ci, lift j cj,
     fun h => ck (ReflTransGen.mono sub _ _ h)⟩
 
+omit [Fintype V] in
 private theorem tree_edges {G T : Digraph V} {r : V} (g : G.IsRootedTree r)
     (t : T.IsRootedTree r) (sub : ∀ a b, T.Adj a b → G.Adj a b) : T = G := by
   apply Digraph.ext
@@ -318,9 +334,9 @@ theorem tree_displays_iff_height_lt [DecidableEq V] {G : Digraph V} {r i j k : V
       · exact False.elim (ak (he ▸ bk))
       · exact ht
   have lt := depth_lt_path hT.1 hT.2.2.2 hba
-  have mem : a ∈ common T {i,j} := mem_common.mpr (by simpa using And.intro ai aj)
+  have mem : a ∈ commonAncestors T {i,j} := mem_common.mpr (by simpa using And.intro ai aj)
   have le := Finset.le_sup (f := rootDepth T r) mem
-  have cap : (common T {i,j}).sup (rootDepth T r) ≤ univ.sup (rootDepth T r) :=
+  have cap : (commonAncestors T {i,j}).sup (rootDepth T r) ≤ univ.sup (rootDepth T r) :=
     Finset.sup_mono (Finset.subset_univ _)
   left
   simp only [height, hm]
