@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry14Xoversin.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eea9a630714601401d59267e6255dbb3fd6ba5f276c5d9981b0232bda870f981", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change a96a9c762 (Analysis: delete private copies of Mathlib lemmas (pilot for #1083)); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e815ce38d328bab3f5b4936bf58583a712143909b763813919c2424d686f8186"}
-  ]
-}

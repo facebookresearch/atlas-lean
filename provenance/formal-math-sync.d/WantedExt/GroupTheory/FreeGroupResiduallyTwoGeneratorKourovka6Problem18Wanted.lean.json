@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FreeGroupResiduallyTwoGeneratorKourovka6Problem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0cf511ccfd3eefee1b29328840724807e9405b4093f6759bfd09c35c43965be3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "78a11c0e3857eb9568570ae7b578babf85ea6d8a616b8411e3b93fcf1483f8a5"}
-  ]
-}

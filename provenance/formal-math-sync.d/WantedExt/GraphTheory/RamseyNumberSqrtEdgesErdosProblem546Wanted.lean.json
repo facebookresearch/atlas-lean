@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/RamseyNumberSqrtEdgesErdosProblem546Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5dbf0fe76fe3d4947ba9c11069eb9e6437f41a1af895ad81d4fd0f6099771a1b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6cd33d7cc2f8f31d265ed909a4f8969418ee424962c1b664d8008f3cfa509ba8"}
-  ]
-}

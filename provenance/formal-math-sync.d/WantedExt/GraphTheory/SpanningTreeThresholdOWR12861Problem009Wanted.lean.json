@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/SpanningTreeThresholdOWR12861Problem009Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "382fffb54012e615b46179b8c5cf6ee1b815a290ef1bda66e363167577c94d40", "rationale": "ATLAS-side docstring edit not in formal-math: the logEdgeProb docstring states that the edge probability is 0 at n = 0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6d0b57ece8d6a3051d3990a2722334ce224d30b532662fdd7816760e0dfedf80"}
-  ]
-}

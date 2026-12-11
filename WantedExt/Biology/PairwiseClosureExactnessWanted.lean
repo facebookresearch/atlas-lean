@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Biology.PoissonTypeDegreeDistributionsWanted
-public import WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted
+public import Domains.Biology.Epidemiology.ConfigurationModelSIR
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Data.Matrix.Basic

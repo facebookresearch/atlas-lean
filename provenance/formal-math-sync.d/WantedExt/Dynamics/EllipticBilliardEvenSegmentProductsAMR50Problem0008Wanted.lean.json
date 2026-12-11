@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/EllipticBilliardEvenSegmentProductsAMR50Problem0008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8bc55bbc740e2a0b69dfd158782be511451e5d314b94c173782f2ff680c90ef6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "981da9ee9b407cb1b5acc22db2b0d69821f17e978949331e0cd4939c7b4c2d69"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/ProjectiveGroupRingModuleFreeKourovka11Problem5.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "05e9bfcb37180c120d2444d6fcee508a23cd7ef4581cc2a7b16445aba1b34945", "rationale": "Move the proposition and refutation of Kourovka Notebook Problem 11.5 from WantedExt/GroupTheory/ProjectiveGroupRingModuleFreeKourovka11Problem5Wanted.lean, keeping their names and statements, and prove the counterexample. Also: Credit The Stacks Project, Lemma 10.78.2, for the direct-summand criterion. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
-  ]
-}

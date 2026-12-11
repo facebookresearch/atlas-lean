@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/RudinHInfinityArcLimitsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d5499d4ddd8d8efd685884f1e9f4f89e05e60747fadbbc0e25108d3603d3cfd", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: restate the Hayman–Lingham Problem 5.76 docstrings as statements quoting the source verbatim, without status talk, the audit tag or the false account of Update 5.76 (Atlas docstring corrections)", "upstream_sha256": "dafac629dd1c37ee5e7b992e252afaa92e048a65c654095c1811460ff09b8e26"}
-  ]
-}
