@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockInterchange
+public import CSLibExt.Complexity.Parameterized.PermutationConsensus.ClosestTime
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Complexity.Parameterized.PermutationConsensusAdjacency
 public import CSLibExt.Computability.CookLevin
@@ -83,18 +84,6 @@ number of input permutations except that imposed by the actual encoding. The sou
 this for its four move metrics and its own breakpoint distance; for `.breakpoint`, whose
 count differs from the source's, it is stated here without a source. -/
 public theorem_wanted median_polynomialKernel (m : Metric) : HasPolynomialKernel m .median
-
-/-- One finite-state deterministic machine decides CLOSEST on every word within
-`poly(|w|) * (d+2)^(c*(d+1))` steps, for a constant `c` and the encoded radius `d`.
-The shifts include `d = 0,1` without changing the `O*(d^{O(d)})` bound. Unlike a
-decision kernel this assertion puts no polynomial-in-`d` bound on any reduced input. -/
-public theorem_wanted closest_time (m : Move)
-    (hm : m = .swap ∨ m = .shortBlock ∨ m = .blockInterchange) :
-    ∃ (k states c : ℕ) (p : Polynomial ℕ) (tm : _root_.Turing.MultiTapeTM k Bool (Fin states)),
-      ∀ w,
-        let d := ((bitDecode (α := Instance) w).map Prod.snd).getD 0
-        tm.Computes w [language (.moves m) .closest none w] ∧
-          tm.RunsInTime w (p.eval w.length * (d + 2) ^ (c * (d + 1)))
 
 /-- For each of the five CLOSEST decisions, a polynomial kernel for the radius implies
 `NP ⊆ coNP/poly`. This is not an unconditional impossibility result, and does not rule
