@@ -31,8 +31,13 @@ and the density of the intermediate position conditional on the endpoints.
 The variances `u` and `v` are both nonzero. The intermediate mean is `(u*x + v*y)/(u+v)`
 and its variance is `u*v/(u+v)` for starting point `y` and endpoint `x`.
 
+Hypotheses:
+- The incoming variance satisfies `u ≠ 0`.
+- The outgoing variance satisfies `v ≠ 0`.
+
 Sources: Schlägel and Lewis, *Robustness of movement models*, Appendix B, equation (38)
-(equal variances); the unequal-variance formula is derived here by completing the square. -/
+(equal variances); the unequal-variance formula is derived here by completing the square.
+https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem gaussianPDFReal_bridge_product {u v : ℝ≥0} (hu : u ≠ 0) (hv : v ≠ 0) (x y z : ℝ) :
     gaussianPDFReal z v x * gaussianPDFReal y u z =
       gaussianPDFReal y (u + v) x *
@@ -58,7 +63,12 @@ theorem gaussianPDFReal_bridge_product {u v : ℝ≥0} (hu : u ≠ 0) (hv : v �
 /-- Integrating over an intermediate point gives the Gaussian transition of summed variance,
 pointwise in both endpoints. The two variances `u` and `v` must be nonzero.
 
-Sources: Schlägel and Lewis, *Robustness of movement models*, Appendix A, equations (27)–(28). -/
+Hypotheses:
+- The incoming variance satisfies `u ≠ 0`.
+- The outgoing variance satisfies `v ≠ 0`.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, Appendix A, equations (27)–(28).
+https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem integral_gaussianPDFReal_transition {u v : ℝ≥0} (hu : u ≠ 0) (hv : v ≠ 0)
     (x y : ℝ) : ∫ z, gaussianPDFReal z v x * gaussianPDFReal y u z =
       gaussianPDFReal y (u + v) x := by
@@ -97,8 +107,14 @@ variance, uniformly in its center. Both `w` and its derivative are differentiabl
 whole line and the absolute second derivative is everywhere at most `M`. No bound on `w`
 itself or on its first derivative is required. Integrability is part of the conclusion.
 
+Hypotheses:
+- The function `w : ℝ → ℝ` is differentiable everywhere.
+- Its derivative is differentiable everywhere.
+- There is a common bound `|w′′(t)| ≤ M` for every `t`.
+
 Sources: Schlägel and Lewis, *Robustness of movement models*, Appendix B, equations (40)–(42);
-the bound with the non-sharp constant `M` follows from two mean-value estimates. -/
+the bound with the non-sharp constant `M` follows from two mean-value estimates.
+https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem gaussianReal_integrable_mean_error {w : ℝ → ℝ} (hw : Differentiable ℝ w)
     (hd : Differentiable ℝ (deriv w)) {M : ℝ} (hM : ∀ t, |deriv (deriv w) t| ≤ M)
     (y : ℝ) (v : ℝ≥0) : Integrable w (gaussianReal y v) ∧

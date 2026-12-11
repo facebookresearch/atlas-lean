@@ -30,7 +30,8 @@ namespace StepSelection
 /-- Gaussian habitat normalizer: the expectation of the weight `w` at a Gaussian destination
 with starting point `y` and variance `v`. At zero variance the Gaussian law is a point mass.
 
-Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14). -/
+Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14).
+https://doi.org/10.1007/s00285-016-1005-5. -/
 noncomputable def normalizer (w : ℝ → ℝ) (v : ℝ≥0) (y : ℝ) : ℝ :=
   ∫ z, w z ∂gaussianReal y v
 
@@ -39,14 +40,16 @@ weight at the destination `x` divided by the Gaussian mean of the weight startin
 Real division returns zero for a zero normalizer. The formula need not be nonnegative for
 signed weights; nonzero variance and a positive integrable weight give a probability density.
 
-Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14). -/
+Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14).
+https://doi.org/10.1007/s00285-016-1005-5. -/
 noncomputable def step (w : ℝ → ℝ) (v : ℝ≥0) (y x : ℝ) : ℝ :=
   gaussianPDFReal y v x * w x / normalizer w v y
 
 /-- The density of `k + 1` successive transitions with density `p`: zero *additional* steps
 means `p` itself, and each further step integrates over the previous location on the real line.
 
-Sources: Schlägel and Lewis, *Robustness of movement models*, equation (26). -/
+Sources: Schlägel and Lewis, *Robustness of movement models*, equation (26).
+https://doi.org/10.1007/s00285-016-1005-5. -/
 noncomputable def successive (p : ℝ → ℝ → ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => p
   | k + 1 => fun y x => ∫ z, p z x * successive p k y z
@@ -91,7 +94,8 @@ private theorem scale_sq (k : ℕ) (σ : ℝ≥0) :
 /-- Multiplying the step standard deviation by `√(k+1)` is injective, so this rescaling
 loses no scale parameter; all habitat parameters are left unchanged.
 
-Sources: Schlägel and Lewis, *Robustness of movement models*, Definition 1 and Theorem 2. -/
+Sources: Schlägel and Lewis, *Robustness of movement models*, Definition 1 and Theorem 2.
+https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem rescale_injective (k : ℕ) :
     Function.Injective (fun σ : ℝ≥0 => NNReal.sqrt (k + 1) * σ) := by
   intro σ ρ h
@@ -102,8 +106,13 @@ theorem rescale_injective (k : ℕ) :
 and `a*y+b ≠ 0` at the starting point. Integration is over the entire real line; for a
 nonconstant affine weight this is a signed-kernel identity, not half-line Markov closure.
 
+Hypotheses:
+- The standard deviation satisfies `σ > 0`.
+- The initial location satisfies `a*y+b ≠ 0`.
+
 Sources: Schlägel and Lewis, *Robustness of movement models*, Appendix A, equations (24)–(28);
-the full-line signed interpretation is derived here. -/
+the full-line signed interpretation is derived here.
+https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem affine_aggregation (a b : ℝ) {σ : ℝ≥0} (hσ : σ ≠ 0) (k : ℕ) (y x : ℝ)
     (hy : a * y + b ≠ 0) :
     successive (step (fun z => a * z + b) (σ ^ 2)) k y x =
@@ -133,6 +142,10 @@ private theorem exp_normalizer (C a b : ℝ) (v : ℝ≥0) (y : ℝ) :
 `√(k+1) σ`, leaving the weight `C exp(a x+b)` unchanged. The scale `σ` and the prefactor `C`
 are positive (`σ` is nonnegative and nonzero); there is no spatial restriction.
 
+Hypotheses:
+- The weight prefactor satisfies `C > 0`.
+- The standard deviation satisfies `σ > 0`.
+
 Sources: Schlägel and Lewis, *Robustness of movement models*, Theorem 2 and Appendix A,
 equations (29)–(30), https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem exponential_aggregation {C : ℝ} (hC : 0 < C) (a b : ℝ) {σ : ℝ≥0} (hσ : σ ≠ 0)
@@ -146,6 +159,26 @@ theorem exponential_aggregation {C : ℝ} (hC : 0 < C) (a b : ℝ) {σ : ℝ≥0
   push_cast
   congr 3
   ring
+
+/-- Exponential habitat weighting tilts the Gaussian step by shifting its mean to `y + a*v`
+without changing its variance. In particular the prefactor and intercept cancel.
+
+Hypotheses:
+- The prefactor satisfies `C > 0`.
+- The variance satisfies `v ≠ 0`.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, Appendix A, equation (29)
+and completion of the square, https://doi.org/10.1007/s00285-016-1005-5. -/
+theorem exponential_step_eq_shift {C : ℝ} (hC : 0 < C) (a b : ℝ) {v : ℝ≥0} (hv : v ≠ 0)
+    (y x : ℝ) : step (fun z => C * Real.exp (a * z + b)) v y x =
+      gaussianPDFReal (y + a * v) v x := by
+  have hv' : (v : ℝ) ≠ 0 := by exact_mod_cast hv
+  rw [step, exp_normalizer, gaussianPDFReal, gaussianPDFReal]
+  have h : -(x - y) ^ 2 / (2 * v) + (a * x + b) - ((v : ℝ) * a ^ 2 / 2 + (a * y + b)) =
+      -(x - (y + a * v)) ^ 2 / (2 * v) := by field_simp; ring
+  rw [← h]
+  simp only [Real.exp_sub, Real.exp_add]
+  field_simp [hC.ne', Real.exp_ne_zero]
 
 private theorem measurable_normalizer {w : ℝ → ℝ} (hw : Measurable w) {v : ℝ≥0} (hv : v ≠ 0) :
     Measurable (normalizer w v) := by
@@ -256,6 +289,14 @@ the ratio of the two-step density to one step at scale `√2 σ` differs from on
 Both `C > 0` and the cutoff are independent of the start and endpoint. No upper bound on `w`
 and no continuity of its second derivative are needed.
 
+Hypotheses:
+- The function `w : ℝ → ℝ` is differentiable everywhere.
+- Its derivative is differentiable everywhere.
+- At every location `t`, the absolute second derivative is bounded by `M`.
+- The common lower bound satisfies `L > 0`.
+- At every location `z`, the weight satisfies `L ≤ w z`.
+- The fixed diffusion parameter satisfies `ω > 0`.
+
 Sources: Schlägel and Lewis, *Robustness of movement models*, Theorem 3 and Appendix B,
 equations (31)–(42), https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem two_step_asymptotic_robustness {w : ℝ → ℝ} (hw : Differentiable ℝ w)
@@ -277,12 +318,19 @@ theorem two_step_asymptotic_robustness {w : ℝ → ℝ} (hw : Differentiable �
   change _ ≤ B * ((ω : ℝ) * τ) at h
   calc
     _ ≤ B * ((ω : ℝ) * τ) := h
-    _ ≤ _ := by rw [← mul_assoc, add_mul, one_mul]; exact le_add_of_nonneg_right τ.2
+    _ ≤ _ := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) τ.2
 
 /-- At nonzero variance and a nonzero Gaussian mean weight at the starting point, the
 full-line step density has integral one, including when the weight takes both signs.
 
-Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14). -/
+Hypotheses:
+- The variance satisfies `v ≠ 0`.
+- The Gaussian mean weight at `y` is nonzero.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14).
+https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem step_integral {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0) {y : ℝ}
     (hy : normalizer w v y ≠ 0) : ∫ x, step w v y x = 1 := by
   have h := integral_gaussianReal_eq_integral_smul (μ := y) (f := w) hv
@@ -292,8 +340,13 @@ theorem step_integral {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0) {y : ℝ}
 /-- For a nonzero variance and an affine weight nonzero at the start `y`, the full-line
 normalized density is nonnegative everywhere exactly when the slope is zero.
 
+Hypotheses:
+- The variance satisfies `v ≠ 0`.
+- The initial location satisfies `a*y+b ≠ 0`.
+
 Sources: Schlägel and Lewis, *Robustness of movement models*, discussion of equation (23);
-the characterization on the whole line is derived here. -/
+the characterization on the whole line is derived here.
+https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem affine_nonnegative_iff {a b y : ℝ} {v : ℝ≥0} (hv : v ≠ 0) (hy : a * y + b ≠ 0) :
     (∀ x, 0 ≤ step (fun t => a * t + b) v y x) ↔ a = 0 := by
   constructor
@@ -306,7 +359,8 @@ theorem affine_nonnegative_iff {a b y : ℝ} {v : ℝ≥0} (hv : v ≠ 0) (hy : 
     linarith [gaussianPDFReal_pos y v x hv]
   · rintro rfl x
     have hb : b ≠ 0 := by simpa using hy
-    simpa [step, affine_normalizer, hb] using gaussianPDFReal_nonneg y v x
+    rw [step, affine_normalizer]
+    simpa only [zero_mul, zero_add, mul_div_cancel_right₀ _ hb] using gaussianPDFReal_nonneg y v x
 
 private def positivePart (z : ℝ) := max z 0
 
@@ -315,17 +369,17 @@ private theorem positivePart_le_mean (y : ℝ) (v : ℝ≥0) :
   have hi : Integrable (fun z : ℝ => z) (gaussianReal y v) :=
     (memLp_id_gaussianReal 1).integrable (by norm_num)
   apply max_le
-  · rw [← integral_id_gaussianReal (μ := y) (v := v)]
-    change _ ≤ ∫ z, positivePart z ∂gaussianReal _ _
-    convert integral_mono hi hi.pos_part (fun z => le_max_left z 0) using 1
-    simp
+  · calc
+      y = ∫ z, z ∂gaussianReal y v := integral_id_gaussianReal.symm
+      _ ≤ _ := integral_mono hi hi.pos_part (fun z => le_max_left z 0)
   · exact integral_nonneg fun z => le_max_right z 0
 
 private theorem positivePart_normalizer_shift (y : ℝ) (v : ℝ≥0) :
     normalizer positivePart v y = ∫ z, positivePart (z + y) ∂gaussianReal 0 v := by
   have h : gaussianReal y v = (gaussianReal 0 v).map (· + y) := by
     rw [gaussianReal_map_add_const, zero_add]
-  rw [normalizer, h, integral_map (by fun_prop) (by dsimp [positivePart]; fun_prop)]
+  have hm : Measurable positivePart := measurable_id.max measurable_const
+  rw [normalizer, h, integral_map (measurable_id.add_const y).aemeasurable hm.aestronglyMeasurable]
 
 private theorem positivePart_normalizer_two {y : ℝ} (hy : 0 ≤ y) :
     normalizer positivePart 2 y ≤ Real.sqrt 2 * normalizer positivePart 1 y := by
@@ -353,8 +407,11 @@ private theorem bridge_positive_mass :
     rw [Real.norm_eq_abs, abs_of_nonneg (gaussianPDFReal_nonneg ..), gaussianPDFReal]
     have h₁ : 1 ≤ Real.sqrt (2 * Real.pi * ((1 : ℝ≥0) : ℝ)) :=
       Real.one_le_sqrt.mpr (by norm_num; linarith [Real.two_le_pi])
-    exact mul_le_one₀ (inv_le_one_of_one_le₀ h₁) (Real.exp_pos _).le
-      (Real.exp_le_one_iff.mpr (by positivity))
+    have he : Real.exp (-(t - 0) ^ 2 / (2 * ((1 : ℝ≥0) : ℝ))) ≤ 1 := by
+      apply Real.exp_le_one_iff.mpr
+      exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (by norm_num)
+    exact (mul_le_mul_of_nonneg_right (inv_le_one_of_one_le₀ h₁) (Real.exp_pos _).le).trans
+      (by rwa [one_mul])
   have hl (t : ℝ) : |cdf (gaussianReal 0 1) t - 1/2| ≤ |t| := by
     have hc : Convex ℝ (Set.univ : Set ℝ) := convex_univ
     have h := hc.norm_image_sub_le_of_norm_hasDerivWithin_le
@@ -382,7 +439,8 @@ This refutes the specified rescaling, not every possible reparameterization.
 
 Sources: Schlägel and Lewis, *Robustness of movement models*, equation (14) for the model and
 Appendix A, equations (24)–(28) for the full-line calculation. This half-line counterexample
-is derived here, not asserted by that calculation. -/
+is derived here, not asserted by that calculation.
+https://doi.org/10.1007/s00285-016-1005-5. -/
 theorem positive_half_line_not_closed :
     successive (step (fun z : ℝ => max z 0) 1) 1 (1/16) (1/16) <
       step (fun z : ℝ => max z 0) 2 (1/16) (1/16) := by
@@ -402,7 +460,9 @@ theorem positive_half_line_not_closed :
     · rw [Set.indicator_of_mem hz, Pi.one_apply]
       exact (div_le_one (hz.trans_le ((le_max_left ..).trans (positivePart_le_mean z 1)))).2
         (positivePart_le_mean z 1)
-    · simp [r, positivePart, max_eq_right (le_of_not_gt hz), Set.indicator_of_notMem hz]
+    · have hz' : z ∉ Set.Ioi (0 : ℝ) := hz
+      rw [Set.indicator_of_notMem hz']
+      simp [r, positivePart, max_eq_right (le_of_not_gt hz)]
   have he := density_ratio (w := positivePart) (v := 1) one_ne_zero y y hw.ne'
     (hZ 1).ne' (hZ _).ne'
   norm_num [← two_mul] at he
@@ -414,6 +474,7 @@ theorem positive_half_line_not_closed :
       (Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩) (hZ 1).le)
   have hcoarse : 0 < step positivePart 2 y y :=
     div_pos (mul_pos (gaussianPDFReal_pos _ _ _ (by norm_num)) hw) (hZ 2)
+  change successive (step positivePart 1) 1 y y < step positivePart 2 y y
   apply (div_lt_one hcoarse).mp
   rw [he]
   refine lt_of_le_of_lt (mul_le_mul hQ (hI.trans bridge_positive_mass)
