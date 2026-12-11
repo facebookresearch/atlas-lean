@@ -74,10 +74,10 @@ theorem tendsto_sin_nat_mul_iff {x L : ℝ} :
     simp only [sin_nat_mul_eq_zero (sin_eq_zero_iff.mpr h)]
     exact tendsto_const_nhds
 
-/-- **Uniform convergence of the sine sequence on its convergence sets.** For a subset $S$ of the real
-line, the functions $x\mapsto\sin(nx)$, $n\in\mathbb N$, converge uniformly to zero on $S$ as
-$n\to\infty$ exactly when every $x\in S$ is an integer multiple of $\pi$. This includes the empty
-set.
+/-- **Uniform convergence of the sine sequence on its convergence sets.** For a subset $S$ of
+the real line, the functions $x\mapsto\sin(nx)$, $n\in\mathbb N$, converge uniformly to zero on
+$S$ as $n\to\infty$ exactly when every $x\in S$ is an integer multiple of $\pi$. This includes
+the empty set.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §6.1,
 Example 6.1.4, p. 229, discusses pointwise convergence; the setwise uniform criterion is derived
