@@ -8,17 +8,21 @@ The assumptions are:
 2. There are a countably additive probability $\mu$ on $\sigma(\Delta)$ with $0 < \mu(J) < 1$ for some $J \in \sigma(\Delta)$ and a continuous strictly increasing $v : C \to \mathbb R$ such that $f \succsim_2 g$ iff $\int_\Delta v(f(\pi))\, d\mu \ge \int_\Delta v(g(\pi))\, d\mu$; $\mu$ is unique and $v$ unique up to positive affine transformations.
 3. For acts $f, g \in \mathcal F$, $f \succsim g$ iff $f^2 \succsim_2 g^2$, where $f^2(\pi)$ is the certainty equivalent (under Assumption 1) of a lottery whose distribution equals the distribution $\pi \circ f^{-1}$ of consequences induced by $f$ and $\pi$.
 
-**Theorem.** Under Assumptions 1–3, with $U = u(C)$, there is a continuous strictly increasing $\varphi : U \to \mathbb R$ such that $\succsim$ is represented on $\mathcal F$ by
+**Theorem.** Under Assumptions 1–3, with $U = u(C)$, there is a continuous strictly increasing $\varphi : U \to \mathbb R$ such that $f \succsim_2 g$ iff $\int_\Delta \varphi(u(f(\pi)))\, d\mu \ge \int_\Delta \varphi(u(g(\pi)))\, d\mu$ for second-order acts $f, g$, and $\succsim$ is represented on $\mathcal F$ by
 
 $$V(f) = \int_\Delta \varphi\Big(\int_S u(f(s))\, d\pi(s)\Big)\, d\mu(\pi).$$
 
-Given $u$, $\varphi$ is unique up to positive affine transformations; if $\tilde u = \alpha u + \beta$ with $\alpha > 0$, the associated $\tilde\varphi$ satisfies $\tilde\varphi(\alpha y + \beta) = \varphi(y)$ for $y \in U$.
+Given $u$, a $\varphi$ with both properties is unique up to positive affine transformations; if $\tilde u = \alpha u + \beta$ with $\alpha > 0$, the associated $\tilde\varphi$ satisfies $\tilde\varphi(\alpha y + \beta) = \varphi(y)$ for $y \in U$.
 
-## Depends on
+The representation of $\succsim$ on $\mathcal F$ alone does not determine $\varphi$: if only lotteries are bounded for $\succsim$, then $\int_S u(f(s))\, d\pi(s)$ is the same for every $\pi \in \Delta$ when $f \in \mathcal F$, and every continuous strictly increasing function on $U$ represents $\succsim$ on $\mathcal F$ in this way.
+
+## Expansion
+
+Statement prerequisites:
 
 - [Utility representation of a preference](../../ordinal-utility-representation/represents.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Inverse transform sampling](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/inverse-transform-sampling/map-cdf-quantile-restrict-icc.md)
 
