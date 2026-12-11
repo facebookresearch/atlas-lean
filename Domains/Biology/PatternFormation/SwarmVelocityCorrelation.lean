@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Finset.Prod
+public import Mathlib.LinearAlgebra.Determinant
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.Linarith
 
@@ -22,10 +23,12 @@ Their two frames are one time step apart in real Euclidean three-space. The fini
 below work in any real inner product space. `IsCollectiveFit` specifies the two successive
 least-squares fits; the centering identity does not require optimality or uniqueness.
 
-The radial correlation and its cumulative sum both omit the diagonal. It is the **diagonal**
-mean that equals one, not the first radial bin. Consequently the large-radius cumulative sum
-is **minus one**, not zero (Supporting Information, §2, Eq. (9)). Exact zeros need not occur
-on a sampled grid, and an empty bin is not an observed zero.
+The radial and cumulative correlations both omit the diagonal. At positive mean square, the
+mean **diagonal** self-correlation is one; the first radial bin need not be. If the residuals
+also sum to zero, the cumulative correlation is **minus one** at and beyond the diameter
+(Supporting Information, §2, Eq. (9)). For a sampled positive-to-nonpositive crossing we use
+the first nonpositive sample after a positive one, without interpolation. Empty bins do not
+count; a later exact zero does not supersede an earlier sign change.
 -/
 
 @[expose] public section
@@ -52,13 +55,17 @@ Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Methods, Eqs. (5)–
 def fluctuation (x y : ι → E) (R : E ≃ₗᵢ[ℝ] E) (a : ℝ) (i : ι) : E :=
   centered y i - a • R (centered x i)
 
-/-- For two finite frames one time unit apart, `R` minimizes the sum of squared residual
-norms over orthogonal maps with scale fixed to one. With this `R` fixed, `a` minimizes
-the same loss over real scales. Neither optimizer is required to be unique.
-Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Methods, Eqs. (6)–(7). -/
+/-- For two finite frames one time unit apart, a collective fit requires finite-dimensional
+real space and a proper rotation `R` (orthogonal, determinant `+1`). At scale one, `R`
+minimizes the squared residual loss over **proper rotations**. Holding `R` fixed, the real
+scale `a` minimizes that loss over real scales. Neither optimizer need be unique.
+Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Methods, Eqs. (6)–(7);
+W. Kabsch, “A discussion of the solution for the best rotation to relate two sets of vectors”,
+Acta Cryst. A34 (1978), 827–828. -/
 def IsCollectiveFit (x y : ι → E) (R : E ≃ₗᵢ[ℝ] E) (a : ℝ) : Prop :=
-  (∀ S : E ≃ₗᵢ[ℝ] E, ∑ i, ‖fluctuation x y R 1 i‖ ^ 2 ≤
-    ∑ i, ‖fluctuation x y S 1 i‖ ^ 2) ∧
+  FiniteDimensional ℝ E ∧ R.toLinearEquiv.toLinearMap.det = 1 ∧
+  (∀ S : E ≃ₗᵢ[ℝ] E, S.toLinearEquiv.toLinearMap.det = 1 →
+    ∑ i, ‖fluctuation x y R 1 i‖ ^ 2 ≤ ∑ i, ‖fluctuation x y S 1 i‖ ^ 2) ∧
   ∀ b : ℝ, ∑ i, ‖fluctuation x y R a i‖ ^ 2 ≤ ∑ i, ‖fluctuation x y R b i‖ ^ 2
 
 private theorem sum_centered [Nonempty ι] (x : ι → E) : ∑ i, centered x i = 0 := by
@@ -97,6 +104,14 @@ def meanSquare (v : ι → E) : ℝ := (∑ i, ⟪v i, v i⟫_ℝ) / Fintype.car
 It is extended by zero if the RMS vanishes.
 Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Eq. (1). -/
 def dimensionless (v : ι → E) (i : ι) : E := (Real.sqrt (meanSquare v))⁻¹ • v i
+
+/-- For finite residuals of positive mean square, the inner product of two dimensionless
+fluctuations is the raw inner product divided by the mean square.
+Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Eqs. (1)–(2); derived here. -/
+theorem inner_dimensionless (v : ι → E) (hv : 0 < meanSquare v) (i j : ι) :
+    ⟪dimensionless v i, dimensionless v j⟫_ℝ = ⟪v i, v j⟫_ℝ / meanSquare v := by
+  simp only [dimensionless, real_inner_smul_left, real_inner_smul_right, ← mul_assoc,
+    ← mul_inv_rev, Real.mul_self_sqrt hv.le, div_eq_inv_mul]
 
 /-- For finite residuals of positive mean square, the mean diagonal self-correlation
 of their dimensionless fluctuations is exactly one. This does not concern distinct pairs.
@@ -153,18 +168,32 @@ def cumulativeCorrelation {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v : 
   (∑ p ∈ radialPairs x (Set.Iic r), ⟪dimensionless v p.1, dimensionless v p.2⟫_ℝ) /
     Fintype.card ι
 
-/-- For finite positions and residuals, `r₀` is a correlation length on the specified
-radial sampling set if it is the least nonnegative sampled radius with a populated,
-zero-valued bin of width `dr` at positive RMS. Existence is not assumed.
-Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Eq. (2) and Fig. 3
-(first zero); the sampling set makes the discrete convention explicit. -/
-def IsCorrelationLength {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v : ι → E)
+/-- For finite positions and residuals, `r₀` is the least nonnegative sampled radius at
+which a populated bin of width `dr` has correlation **exactly zero** at positive RMS.
+An earlier change from positive to negative may occur without such an exact bin.
+Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Eq. (2), Fig. 3;
+exact-equality diagnostic distinguished here from a sampled zero-crossing. -/
+def IsFirstZeroBin {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v : ι → E)
     (samples : Set ℝ) (dr r₀ : ℝ) : Prop :=
   IsLeast {r | r ∈ samples ∧ 0 ≤ r ∧ connectedCorrelation x v r dr = some 0} r₀
 
-/-- Given finite positions and residuals and a least nonnegative sampled zero of the
-populated, width-`dr` correlation bins at positive RMS, the susceptibility is `Q(r₀)`.
-Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Fig. 3, Text S1 §2, Eq. (10). -/
+/-- For finite positions and residuals, measure `C` in width-`dr` bins at nonnegative
+sampled radii. The first downward zero-crossing is recorded at the **least** sampled
+radius with measured `C ≤ 0` after some strictly earlier sampled radius with measured
+`C > 0`. Both bins must be populated and have positive RMS. This uses the right sample,
+not interpolation, ignores missing values, and requires no exactly zero bin or existence.
+Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Results, “Correlation”
+after Eq. (2) and Fig. 3; the right-sample discretization is specified here. -/
+def IsCorrelationLength {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v : ι → E)
+    (samples : Set ℝ) (dr r₀ : ℝ) : Prop :=
+  IsLeast {r | r ∈ samples ∧ (∃ c ≤ 0, connectedCorrelation x v r dr = some c) ∧
+    ∃ s ∈ samples, 0 ≤ s ∧ s < r ∧ ∃ c > 0, connectedCorrelation x v s dr = some c} r₀
+
+/-- Given finite positions and residuals, take the first populated nonpositive bin after a
+populated positive bin on the nonnegative sampled radii, at the specified width and positive
+RMS. The susceptibility is `Q(r₀)` at this right-hand sample of the first crossing.
+Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Fig. 3, Text S1 §2, Eq. (10);
+right-sample discretization as in `IsCorrelationLength`. -/
 def susceptibility {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v : ι → E)
     {samples : Set ℝ} {dr : ℝ} (r₀ : {r // IsCorrelationLength x v samples dr r}) : ℝ :=
   cumulativeCorrelation x v r₀.val
@@ -215,11 +244,12 @@ private theorem cumulative_by_shell {P : Type*} [PseudoMetricSpace P] (x : ι �
   congr 1
   exact Finset.sum_filter (· ≤ r) (shellWeight x v)
 
-/-- For finite positions and residuals and a least populated sampled zero `r₀` of `C`
-(with the specified sampling set and width), suppose every exact-distance shell up to
-`r₀` has nonnegative total weight and every later shell has nonpositive total weight.
-Then `χ = Q(r₀)` is nonnegative and dominates `Q(r)` at every real cutoff. The zero of
-a binned average alone does not imply these sign conditions or uniqueness of the peak.
+/-- For finite positions and residuals at positive RMS, let `r₀` be the first nonpositive
+populated sample of `C` after a positive one on the nonnegative sampling grid, with the
+specified bin width. Suppose every exact-distance shell through `r₀` has nonnegative total
+weight and every later shell has nonpositive total weight. Then `χ = Q(r₀)` is nonnegative
+and dominates `Q(r)` at every real cutoff. A sign change between binned averages alone
+does not imply these shell signs or uniqueness of the peak.
 Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Fig. 3, Text S1 §2,
 Eqs. (6), (10); finite-shell sufficient conditions derived here. -/
 theorem susceptibility_peak {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v : ι → E)
@@ -242,9 +272,10 @@ theorem susceptibility_peak {P : Type*} [PseudoMetricSpace P] (x : ι → P) (v 
     · split_ifs <;> simp_all [hpos s h]
     · split_ifs <;> simp_all [hneg s (lt_of_not_ge h)]
 
-/-- For finite positions and residuals, let `r₀` be the least populated zero among the
-nonnegative sampled radii at the specified width and positive RMS. Suppose the total weight
-of every exact shell is nonnegative through `r₀` and nonpositive afterwards. If every
+/-- For finite positions and residuals, let `r₀` be the first nonpositive populated sample
+after a positive one on the nonnegative sampled radii at the specified width and positive
+RMS. Suppose the total weight of every exact shell is nonnegative through `r₀` and
+nonpositive afterwards. If every
 earlier sampled cutoff misses at least one strictly positive shell included at `r₀`, then
 `r₀` is the first sampled maximizer of `Q` (later sampled radii may tie).
 Sources: Attanasi et al., doi:10.1371/journal.pcbi.1003697, Fig. 3, Text S1 §2, Eq. (10);
