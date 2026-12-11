@@ -36,7 +36,7 @@ finite-dimensional vector space of dimension at least two over a field. If the r
 dimension one, its minimal polynomial is $X(X-\operatorname{tr} T)$, including $X^2$ when the
 trace vanishes.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 3(b), p. 151](https://linear.axler.net/LADR4e.pdf#page=165), for the operator
 whose matrix has every entry equal to one over the reals or the complex numbers. The formula
 for arbitrary rank-one operators over any field is derived here. -/
