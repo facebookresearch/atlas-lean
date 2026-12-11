@@ -251,7 +251,7 @@ private theorem counterexample_coefficients :
   simp only [deriv_id', deriv_const, id_eq]
   have ev := (eventually_ge_atTop (2 : ℝ)).mono fun x hx => polynomial_tail_bounds x hx
   refine ⟨by fun_prop, by norm_num, zero_lt_one, ⟨-1, by norm_num, ev.mono fun _ h => h.1⟩,
-    by fun_prop, by norm_num, one_ne_zero, by fun_prop, rfl, ?_, fun _ h => h,
+    by fun_prop, by norm_num, one_ne_zero, by fun_prop, trivial, ?_, fun _ h => h,
     ⟨1, ev.mono fun _ h => h.2.1⟩, ?_, ?_, ?_, ?_⟩
   · rw [DifferentiableAt.derivWithin (by fun_prop) ud, deriv_id]; norm_num
   · apply tendsto_atBot.mpr
@@ -283,21 +283,23 @@ theorem interiorAbsorptionCounterexample :
     let growth := derivWithin b (Ici 0) 0 - |derivWithin σ (Ici 0) 0| ^ 2 / 2
     SatisfiesCoefficientHypotheses b σ a ∧ growth = 1 / 2 ∧ 0 < growth ∧
       b 1 = 0 ∧ σ 1 = 0 ∧
-      IsStationaryEnvironmentalSolution b σ (⊤ : Filtration ℝ≥0 (inferInstance : MeasurableSpace Unit))
+      IsStationaryEnvironmentalSolution b σ
+        (⊤ : Filtration ℝ≥0 (inferInstance : MeasurableSpace Unit))
         (Measure.dirac ()) (fun _ _ => 1) (Measure.dirac 1) ∧
       ¬ (Measure.dirac (1 : ℝ) ≪ volume) := by
   dsimp only
   obtain ⟨hH, hb, hσ⟩ := counterexample_coefficients
   refine ⟨hH, by norm_num [hb, hσ], by norm_num [hb, hσ], by norm_num, by norm_num, ?_, ?_⟩
   · refine ⟨inferInstance, adapted_const _ _, ?_, ?_, fun _ => rfl, ?_⟩
-    · simp
-    · intro t; simp
+    · simp [continuous_const]
+    · intro t
+      simp
     · intro f _ _
       simpa [generator, localVariance] using
         (martingale_const (⊤ : Filtration ℝ≥0 (inferInstance : MeasurableSpace Unit))
           (Measure.dirac ()) (0 : ℝ))
   · intro h
     have bad := h (s := ({1} : Set ℝ)) (by simp)
-    simpa using bad
+    simp at bad
 
 end PopulationDiffusion

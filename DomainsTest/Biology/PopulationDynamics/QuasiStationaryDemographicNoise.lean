@@ -40,6 +40,11 @@ example : Tendsto (generator (fun x => x - x ^ 4) (fun x => x * (1 - x)) id 0 Re
   norm_num at h ⊢
   exact h
 
+-- An interior law with a Lebesgue density cannot be the stationary atom of the example.
+example (ν : Measure ℝ) (hν : ν ≪ volume) : ν ≠ Measure.dirac 1 := by
+  rintro rfl
+  exact interiorAbsorptionCounterexample.2.2.2.2.2.2 hν
+
 -- Test measures need not be supported exactly at zero for the boundary to be the weak limit.
 example (x : ℝ → ℝ≥0) (hx : Tendsto x (𝓝[>] 0) (𝓝 0)) :
     ∀ f : ℝ≥0 →ᵇ ℝ, f 0 = 0 →
