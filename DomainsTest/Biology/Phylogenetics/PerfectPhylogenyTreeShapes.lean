@@ -49,6 +49,15 @@ example : let t := Shape.root 0 ∅ .tip .tip
   change _ ∈ t.eraseRanks.coarsenings ∧ _ ∉ t.eraseRanks.coarsenings
   decide +revert +kernel
 
+-- Regardless of the ranking, a balanced four-tip topology cannot collapse to a 1+3 split.
+example {r t} (ht : t ∈ allShapes r 3)
+    (he : t.eraseRanks = .fork (.fork (.leaf 1) (.leaf 1)) (.fork (.leaf 1) (.leaf 1))) :
+    t ∈ compatibleShapes r (.fork (.leaf 2) (.leaf 2)) ∧
+    t ∉ compatibleShapes r (.fork (.leaf 1) (.leaf 3)) := by
+  rw [mem_compatibleShapes_iff_refines ht, mem_compatibleShapes_iff_refines ht, he]
+  change _ ∈ Phylogeny.coarsenings _ ∧ _ ∉ Phylogeny.coarsenings _
+  decide
+
 -- The nine ordered cross-pairs lose exactly one pair when only two elements overlap.
 example : (sortedPairs ({0, 1, 2} : Finset ℕ) {0, 1, 3}).card = 8 := by decide
 

@@ -248,7 +248,7 @@ private theorem index_eq_iff {p q : Phylogeny} : index p = index q ↔ p.weight 
   · intro h
     apply PNat.coe_injective
     apply Nat.pred_inj p.weight.property q.weight.property
-    simpa only [Nat.pred_eq_sub_one] using h
+    simpa only [Nat.pred_eq_sub_one, index] using h
   · intro h
     simp only [index, h]
 
@@ -302,16 +302,17 @@ private theorem mem_pack {i k s a b} {S : Finset (Finset ℕ)} {D : Finset (Shap
 -- The part of a root record that is independent of the two compatibility constraints.
 private def rootFormat (r : Bool) (i j : ℕ) (s : Finset ℕ) (a b : Shape) : Prop :=
   if i = j then
-    if r = true ∧ 0 < i then s ∈ (range (2*i-1)).powersetCard (i-1)
+    if r = true ∧ 0 < i then s ∈ (range (2 * i - 1)).powersetCard (i - 1)
     else s = ∅ ∧ a ≤ b
-  else s ∈ (if r then (range (i+j)).powersetCard i else {∅})
+  else s ∈ (if r then (range (i + j)).powersetCard i else {∅})
 
 private theorem mem_root {r i j A B k s a b} :
     Shape.root k s a b ∈ rootShapes r i j A B ↔ k = i ∧ rootFormat r i j s a b ∧
       ((a ∈ A ∧ b ∈ B) ∨ (i = j ∧ a ∈ B ∧ b ∈ A)) := by
   unfold rootShapes rootFormat
   split_ifs <;> simp_all only [mem_pack, mem_union, mem_product, mem_singleton,
-    pair_mem_sorted, true_and, false_and, or_false] <;> tauto
+    pair_mem_sorted, true_and, false_and, or_false]
+  tauto
 
 private theorem tip_not_root {r i j A B} : Shape.tip ∉ rootShapes r i j A B := by
   intro h
@@ -319,7 +320,7 @@ private theorem tip_not_root {r i j A B} : Shape.tip ∉ rootShapes r i j A B :=
   cases he
 
 private theorem root_view {r n k s a b} (ht : Shape.root k s a b ∈ allShapes r n) :
-    ∃ i j : ℕ, i ≤ j ∧ n = i+j+1 ∧ k = i ∧ rootFormat r i j s a b ∧
+    ∃ i j : ℕ, i ≤ j ∧ n = i + j + 1 ∧ k = i ∧ rootFormat r i j s a b ∧
       a ∈ allShapes r i ∧ b ∈ allShapes r j := by
   cases n with
   | zero => simp [allShapes] at ht
@@ -328,7 +329,7 @@ private theorem root_view {r n k s a b} (ht : Shape.root k s a b ∈ allShapes r
     obtain ⟨l, _, hm⟩ := mem_biUnion.mp ht
     obtain ⟨hk, hf, hc⟩ := mem_root.mp hm
     have hl := l.isLt
-    refine ⟨l, n-l, by omega, by omega, hk, hf, ?_⟩
+    refine ⟨l, n - l, by omega, by omega, hk, hf, ?_⟩
     rcases hc with h | ⟨he, ha, hb⟩
     · exact h
     · rw [← he] at ha ⊢
@@ -392,15 +393,15 @@ private theorem enumeration_iff_collapse {r n t} (ht : t ∈ allShapes r n) (p :
           · have hj := ib hu
             have hi := ia hv
             have he : i = j := by omega
-            subst j
-            rw [hj, hi]
-            exact ⟨hk, hf, Or.inr ⟨rfl, hv, hu⟩⟩
+            rw [hj.trans he.symm, hi]
+            exact ⟨hk, by simpa only [← he] using hf, Or.inr ⟨rfl, hv, hu⟩⟩
       change _ ↔ Phylogeny.fork p q ∈ (Phylogeny.fork a.eraseRanks b.eraseRanks).coarsenings
       rw [coarsen_fork]
       simp only [compatibleShapes]
       split
       · exact ordered p q ‹_›
-      · exact (ordered q p (by change index q ≤ index p; omega)).trans or_comm
+      · rename_i h
+        exact (ordered q p (le_of_not_ge h)).trans or_comm
 
 /-- For either ranking convention, a canonical tree shape `t` with `n` internal vertices
 belongs to the shapes compatible with a binary perfect phylogeny `p` if and only if forgetting
