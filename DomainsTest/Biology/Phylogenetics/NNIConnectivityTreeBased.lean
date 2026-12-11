@@ -22,6 +22,12 @@ example : twoLeafDiamond.graph.Adj 1 3 ∧ twoLeafDiamond.graph.Adj 2 4 ∧
   unfold twoLeafDiamond
   decide
 
+-- The parents of this witness's two leaves are not adjacent.
+example : ∀ a b : Fin 6, twoLeafDiamond.graph.Adj 0 a → twoLeafDiamond.graph.Adj 5 b →
+    ¬ twoLeafDiamond.graph.Adj a b := by
+  unfold twoLeafDiamond
+  decide
+
 -- A legal NNI on the diamond: on (x,a,b,d), exchange xa and bd for xb and ad.
 -- The resulting network is the diamond with the two interior vertices a,b exchanged.
 example : IsNNI twoLeafDiamond twoLeafDiamond := by

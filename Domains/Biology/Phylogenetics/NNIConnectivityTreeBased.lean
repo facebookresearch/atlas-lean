@@ -200,7 +200,7 @@ theorem twoLeafDiamond_tier : twoLeafDiamond.tier = 2 := by
     unfold twoLeafDiamond
     dsimp only [E]
     decide
-  have edges : twoLeafDiamond.graph.edgeSet = (E : Set _) := by
+  have edges : twoLeafDiamond.graph.edgeSet = (↑E : Set (Sym2 (Fin 6))) := by
     apply Set.ext
     rintro ⟨a, b⟩
     exact pairs a b
