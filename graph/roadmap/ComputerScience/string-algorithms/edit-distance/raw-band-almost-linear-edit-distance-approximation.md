@@ -21,6 +21,6 @@ First realize the branch, key spaces and all three output/cost functions in one 
 
 ## Sources
 
-- [Comparator statement: `OAI.EditApproximation.almostLinearEditDistanceRawBand`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditApproximation.lean#L19146-L19167)
+- [Claimed statement: `OAI.EditApproximation.almostLinearEditDistanceRawBand`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditApproximation.lean#L19146-L19167)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/121.md)
 - [Raw-band target and bridge to the proved pipeline](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/EditApproximation/Specification/RawBandMain.lean)

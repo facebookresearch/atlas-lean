@@ -16,7 +16,8 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.CDF
 public import Mathlib.Analysis.Matrix.PosDef
-public import WantedExt.Biology.SibPairHasemanElstonWanted
+public import Domains.Biology.StatisticalGenetics.SibPairHasemanElstonWald
+public import Domains.Biology.StatisticalGenetics.EffectiveSampleSizeBenchmark
 
 @[expose] public section
 
@@ -28,23 +29,12 @@ open MathlibExt.Probability.Statistics.LinearModel
 open MathlibExt.Biology.StatisticalGenetics.ProximalContamination
 open WantedExt.Biology.SibPairHasemanElstonWanted (waldNoncentrality)
 
-/-- The `ι × 1` design matrix whose single column is the genotype vector `w`. -/
-def genotypeDesign {ι : Type*} (w : ι → ℝ) : Matrix ι (Fin 1) ℝ :=
-  fun i _ => w i
-
 /-- The generalized least-squares estimate of the effect of the genotype vector `w` on the
 phenotype vector `y` under the covariance `V`: the single entry of
 `glsMatrix (genotypeDesign w) V *ᵥ y`. -/
 noncomputable def glsEstimate {ι : Type*} [Fintype ι] [DecidableEq ι]
     (V : Matrix ι ι ℝ) (w y : ι → ℝ) : ℝ :=
   (glsMatrix (genotypeDesign w) V *ᵥ y) 0
-
-/-- The GLS sampling variance `(B V Bᵀ)₀₀` of the scalar estimate, where `B` is the GLS matrix of
-the one-column design `w` under `V`. -/
-noncomputable def samplingVariance {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (V : Matrix ι ι ℝ) (w : ι → ℝ) : ℝ :=
-  let B := glsMatrix (genotypeDesign w) V
-  (B * V * Bᵀ) 0 0
 
 /-- The ESS multiplier `samplingVariance 1 w / samplingVariance V w`: the unrelated-regression
 sampling variance (identity covariance, unit residual variance) divided by the GLS sampling
@@ -57,12 +47,6 @@ noncomputable def essMultiplier {ι : Type*} [Fintype ι] [DecidableEq ι]
 noncomputable def effectiveSampleSize {ι : Type*} [Fintype ι] [DecidableEq ι]
     (V : Matrix ι ι ℝ) (w : ι → ℝ) : ℝ :=
   (Fintype.card ι : ℝ) * essMultiplier V w
-
-/-- The ESS multiplier with the unrelated-regression sampling variance replaced by the benchmark
-`1/N`, where `N` is the number of individuals: `(1/N) / samplingVariance V w`. -/
-noncomputable def benchmarkMultiplier {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (V : Matrix ι ι ℝ) (w : ι → ℝ) : ℝ :=
-  1 / ((Fintype.card ι : ℝ) * samplingVariance V w)
 
 /-- The noncentral chi-square law with one degree of freedom and noncentrality `δ`: the law of
 the square of a unit-variance Gaussian with mean `√δ`. A negative `δ` gives the central law, as

@@ -134,6 +134,6 @@
 - [Residual stratification produces covariance between a polygenic score and ancestry](residual-stratification-produces-prs-ancestry-co.md)
 - [Effective polygenicity and LD fourth moments](effective-polygenicity-and-ld-fourth-moments/README.md)
 - [Expression-mediated heritability](expression-mediated-heritability/README.md)
-- [Covariate-adjusted LD score regression (cov-LDSC)](covariate-adjusted-ld-score-regression.md)
+- [Covariate-adjusted in-sample LD scores (cov-LDSC)](covariate-adjusted-ld-score-regression.md)
 - [Expected association statistic under covariate adjustment](covariate-adjusted-expected-association-statistic.md)
 - [Genomic structural equation modelling](genomic-structural-equation-modelling/README.md)

@@ -2,7 +2,7 @@
 
 The return distribution of a policy in a finite MDP with a joint reward and next-state kernel, the distributional Bellman operator, the maximal Wasserstein metric, and, under finite reward moments, the γ-contraction that makes the return distribution the limit of distributional Bellman iterates.
 
-- [Finite MDP with a joint reward and next-state kernel](reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](reward-and-transition-kernel-mdp.md)
 - [Return-distribution function](return-distribution-function.md)
 - [Return distribution of a policy](return-distribution-of-a-policy.md)
 - [The return distribution has finite moments](return-distribution-has-finite-moments.md)

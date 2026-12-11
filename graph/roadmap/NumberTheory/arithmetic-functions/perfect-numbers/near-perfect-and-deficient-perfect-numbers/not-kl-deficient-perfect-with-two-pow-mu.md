@@ -1,4 +1,4 @@
-# $2^a p$ is not $(k,\ell)$-deficient-perfect with divisor $1$ or $p$
+# $2^a p$ is not $[k,\ell]$-deficient-perfect with divisor $1$ or $p$
 
 Let $k$, $\ell$, $a$
 be natural numbers with $\ell \ge 1$ and let $p$ be an odd prime. Call $n$

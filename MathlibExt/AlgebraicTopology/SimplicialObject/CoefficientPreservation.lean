@@ -1002,21 +1002,16 @@ variable (e : C ≌ D) (k : ℕ)
 variable [HasColimitsOfShape (latchingIndex k) C]
   [HasColimitsOfShape (latchingIndex k) D] [HasPushouts C] [HasPushouts D]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.isDefEq.respectTransparency false in
-private theorem coefficientRelativeLatching_mate :
-    mateEquiv
-        (Functor.mapArrowEquivalence (Equivalence.congrRight
-            (E := SimplexCategoryᵒᵖ) e)).toAdjunction
-        (Functor.mapArrowEquivalence e).toAdjunction
-        (coefficientRelativeLatchingArrowIso e.functor k).hom =
-      (coefficientRelativeLatchingArrowIso e.inverse k).inv := by
-  let A := Functor.mapArrowEquivalence e
-  let B := Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e)
-  let QC := relativeLatchingMapArrowFunctor (C := C) k
-  let QD := relativeLatchingMapArrowFunctor (C := D) k
-  let α : QC ⋙ A.functor ≅ B.functor ⋙ QD := coefficientRelativeLatchingArrowIso e.functor k
-  let β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC := coefficientRelativeLatchingArrowIso e.inverse k
+/-- For equivalences `A` and `B` and isos `α : QC ⋙ A.functor ≅ B.functor ⋙ QD` and
+`β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC`, if for every `x` the composite of `A.unitIso.hom`,
+`A.inverse.map (α.hom.app x)` and `β.hom` equals `QC.map (B.unitIso.hom.app x)`, then the mate of
+`α.hom` along `B.toAdjunction` and `A.toAdjunction` is `β.inv`. -/
+private theorem mateEquiv_eq_inv_of_unit {𝒳 𝒳' 𝒴 𝒴' : Type*} [Category 𝒳] [Category 𝒳']
+    [Category 𝒴] [Category 𝒴'] (A : 𝒳 ≌ 𝒳') (B : 𝒴 ≌ 𝒴') (QC : 𝒴 ⥤ 𝒳) (QD : 𝒴' ⥤ 𝒳')
+    (α : QC ⋙ A.functor ≅ B.functor ⋙ QD) (β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC)
+    (hunit : ∀ x, A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) ≫
+      β.hom.app (B.functor.obj x) = QC.map (B.unitIso.hom.app x)) :
+    mateEquiv B.toAdjunction A.toAdjunction α.hom = β.inv := by
   apply NatTrans.ext
   funext g
   let x := B.inverse.obj g
@@ -1026,11 +1021,7 @@ private theorem coefficientRelativeLatching_mate :
       _ = (A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) ≫
           β.hom.app (B.functor.obj x)) ≫ β.inv.app (B.functor.obj x) := by
         simp only [Category.assoc, β.hom_inv_id_app, Functor.comp_obj, Category.comp_id]
-      _ = _ := by
-        have hh : A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) ≫
-            β.hom.app (B.functor.obj x) = QC.map (B.unitIso.hom.app x) :=
-          coefficientRelativeLatching_unit_hom e k x
-        exact congrArg (fun t => t ≫ β.inv.app (B.functor.obj x)) hh
+      _ = _ := congrArg (fun t => t ≫ β.inv.app (B.functor.obj x)) (hunit x)
   have hn : β.inv.app (B.functor.obj x) ≫ A.inverse.map (QD.map (B.counitIso.hom.app g)) =
       QC.map (B.inverse.map (B.counitIso.hom.app g)) ≫ β.inv.app g := by
     simpa only [Functor.comp_map, Functor.comp_obj, Functor.id_obj, x] using
@@ -1057,28 +1048,31 @@ private theorem coefficientRelativeLatching_mate :
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
-/-- The same coefficient constructions for an equivalence and its inverse satisfy the native
-mate unit and counit equations on the whole relative latching arrows. -/
-theorem coefficientRelativeLatching_unit_counit
-    (f : Arrow (SimplicialObject C)) (g : Arrow (SimplicialObject D)) :
-    let A := Functor.mapArrowEquivalence e
-    let B := Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e)
-    let QC := relativeLatchingMapArrowFunctor (C := C) k
-    let QD := relativeLatchingMapArrowFunctor (C := D) k
-    let α := coefficientRelativeLatchingArrowIso e.functor k
-    let β := coefficientRelativeLatchingArrowIso e.inverse k
+private theorem coefficientRelativeLatching_mate :
+    mateEquiv
+        (Functor.mapArrowEquivalence (Equivalence.congrRight
+            (E := SimplexCategoryᵒᵖ) e)).toAdjunction
+        (Functor.mapArrowEquivalence e).toAdjunction
+        (coefficientRelativeLatchingArrowIso e.functor k).hom =
+      (coefficientRelativeLatchingArrowIso e.inverse k).inv :=
+  mateEquiv_eq_inv_of_unit (Functor.mapArrowEquivalence e)
+    (Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e))
+    (relativeLatchingMapArrowFunctor (C := C) k) (relativeLatchingMapArrowFunctor (C := D) k)
+    (coefficientRelativeLatchingArrowIso e.functor k)
+    (coefficientRelativeLatchingArrowIso e.inverse k) (coefficientRelativeLatching_unit_hom e k)
+
+/-- For equivalences `A` and `B` and isos `α : QC ⋙ A.functor ≅ B.functor ⋙ QD` and
+`β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC`, if the mate of `α.hom` along `B.toAdjunction` and
+`A.toAdjunction` is `β.inv`, then `α` and `β` satisfy the unit equation at every `f` and the
+counit equation at every `g`. -/
+private theorem unit_counit_of_mateEquiv_eq_inv {𝒳 𝒳' 𝒴 𝒴' : Type*} [Category 𝒳]
+    [Category 𝒳'] [Category 𝒴] [Category 𝒴'] (A : 𝒳 ≌ 𝒳') (B : 𝒴 ≌ 𝒴') (QC : 𝒴 ⥤ 𝒳)
+    (QD : 𝒴' ⥤ 𝒳') (α : QC ⋙ A.functor ≅ B.functor ⋙ QD) (β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC)
+    (hm : mateEquiv B.toAdjunction A.toAdjunction α.hom = β.inv) (f : 𝒴) (g : 𝒴') :
     (A.unitIso.app (QC.obj f) ≪≫ A.inverse.mapIso (α.app f) ≪≫ β.app (B.functor.obj f) =
       QC.mapIso (B.unitIso.app f)) ∧
     (A.functor.mapIso (β.app g) ≪≫ α.app (B.inverse.obj g) ≪≫ QD.mapIso (B.counitIso.app g) =
       A.counitIso.app (QD.obj g)) := by
-  let A := Functor.mapArrowEquivalence e
-  let B := Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e)
-  let QC := relativeLatchingMapArrowFunctor (C := C) k
-  let QD := relativeLatchingMapArrowFunctor (C := D) k
-  let α : QC ⋙ A.functor ≅ B.functor ⋙ QD := coefficientRelativeLatchingArrowIso e.functor k
-  let β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC := coefficientRelativeLatchingArrowIso e.inverse k
-  have hm : mateEquiv B.toAdjunction A.toAdjunction α.hom = β.inv :=
-    coefficientRelativeLatching_mate e k
   constructor
   · apply Iso.ext
     change A.unitIso.hom.app (QC.obj f) ≫ A.inverse.map (α.hom.app f) ≫
@@ -1107,6 +1101,28 @@ theorem coefficientRelativeLatching_unit_counit
         rw [← Category.assoc, ← A.functor.map_comp, β.hom_inv_id_app,
           A.functor.map_id]
         simp only [Functor.comp_obj, Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
+/-- The same coefficient constructions for an equivalence and its inverse satisfy the native
+mate unit and counit equations on the whole relative latching arrows. -/
+theorem coefficientRelativeLatching_unit_counit
+    (f : Arrow (SimplicialObject C)) (g : Arrow (SimplicialObject D)) :
+    let A := Functor.mapArrowEquivalence e
+    let B := Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e)
+    let QC := relativeLatchingMapArrowFunctor (C := C) k
+    let QD := relativeLatchingMapArrowFunctor (C := D) k
+    let α := coefficientRelativeLatchingArrowIso e.functor k
+    let β := coefficientRelativeLatchingArrowIso e.inverse k
+    (A.unitIso.app (QC.obj f) ≪≫ A.inverse.mapIso (α.app f) ≪≫ β.app (B.functor.obj f) =
+      QC.mapIso (B.unitIso.app f)) ∧
+    (A.functor.mapIso (β.app g) ≪≫ α.app (B.inverse.obj g) ≪≫ QD.mapIso (B.counitIso.app g) =
+      A.counitIso.app (QD.obj g)) :=
+  unit_counit_of_mateEquiv_eq_inv (Functor.mapArrowEquivalence e)
+    (Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e))
+    (relativeLatchingMapArrowFunctor (C := C) k) (relativeLatchingMapArrowFunctor (C := D) k)
+    (coefficientRelativeLatchingArrowIso e.functor k)
+    (coefficientRelativeLatchingArrowIso e.inverse k) (coefficientRelativeLatching_mate e k) f g
 
 end LatchingCoherence
 
@@ -1277,50 +1293,12 @@ private theorem coefficientRelativeMatching_mate :
             (E := SimplexCategoryᵒᵖ) e)).toAdjunction
         (Functor.mapArrowEquivalence e).toAdjunction
         (coefficientRelativeMatchingArrowIso e.functor k).hom =
-      (coefficientRelativeMatchingArrowIso e.inverse k).inv := by
-  let A := Functor.mapArrowEquivalence e
-  let B := Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e)
-  let QC := relativeMatchingMapArrowFunctor (C := C) k
-  let QD := relativeMatchingMapArrowFunctor (C := D) k
-  let α : QC ⋙ A.functor ≅ B.functor ⋙ QD := coefficientRelativeMatchingArrowIso e.functor k
-  let β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC := coefficientRelativeMatchingArrowIso e.inverse k
-  apply NatTrans.ext
-  funext g
-  let x := B.inverse.obj g
-  have hu : A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) =
-      QC.map (B.unitIso.hom.app x) ≫ β.inv.app (B.functor.obj x) := by
-    calc
-      _ = (A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) ≫
-          β.hom.app (B.functor.obj x)) ≫ β.inv.app (B.functor.obj x) := by
-        simp only [Category.assoc, β.hom_inv_id_app, Functor.comp_obj, Category.comp_id]
-      _ = _ := by
-        have hh : A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) ≫
-            β.hom.app (B.functor.obj x) = QC.map (B.unitIso.hom.app x) :=
-          coefficientRelativeMatching_unit_hom e k x
-        exact congrArg (fun t => t ≫ β.inv.app (B.functor.obj x)) hh
-  have hn : β.inv.app (B.functor.obj x) ≫ A.inverse.map (QD.map (B.counitIso.hom.app g)) =
-      QC.map (B.inverse.map (B.counitIso.hom.app g)) ≫ β.inv.app g := by
-    simpa only [Functor.comp_map, Functor.comp_obj, Functor.id_obj, x] using
-      (β.inv.naturality (B.counitIso.hom.app g)).symm
-  have ht : B.unitIso.hom.app x ≫ B.inverse.map (B.counitIso.hom.app g) = 𝟙 x :=
-    B.unit_inverse_comp g
-  calc
-    (mateEquiv B.toAdjunction A.toAdjunction α.hom).app g =
-        (A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x)) ≫
-          A.inverse.map (QD.map (B.counitIso.hom.app g)) := by
-      simp [mateEquiv, Equivalence.toAdjunction, x, Category.assoc]
-    _ = (QC.map (B.unitIso.hom.app x) ≫ β.inv.app (B.functor.obj x)) ≫
-        A.inverse.map (QD.map (B.counitIso.hom.app g)) := by rw [hu]
-    _ = QC.map (B.unitIso.hom.app x) ≫
-        QC.map (B.inverse.map (B.counitIso.hom.app g)) ≫ β.inv.app g := by
-      rw [Category.assoc, hn]
-    _ = β.inv.app g := by
-      rw [← Category.assoc, ← QC.map_comp, ht]
-      calc
-        QC.map (𝟙 x) ≫ β.inv.app g = (𝟙 (QC.obj x)) ≫ β.inv.app g :=
-          congrArg (fun t => t ≫ β.inv.app g) (QC.map_id x)
-        _ = β.inv.app g := by
-          simpa only [Functor.comp_obj, x] using Category.id_comp (β.inv.app g)
+      (coefficientRelativeMatchingArrowIso e.inverse k).inv :=
+  mateEquiv_eq_inv_of_unit (Functor.mapArrowEquivalence e)
+    (Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e))
+    (relativeMatchingMapArrowFunctor (C := C) k) (relativeMatchingMapArrowFunctor (C := D) k)
+    (coefficientRelativeMatchingArrowIso e.functor k)
+    (coefficientRelativeMatchingArrowIso e.inverse k) (coefficientRelativeMatching_unit_hom e k)
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -1337,43 +1315,12 @@ theorem coefficientRelativeMatching_unit_counit
     (A.unitIso.app (QC.obj f) ≪≫ A.inverse.mapIso (α.app f) ≪≫ β.app (B.functor.obj f) =
       QC.mapIso (B.unitIso.app f)) ∧
     (A.functor.mapIso (β.app g) ≪≫ α.app (B.inverse.obj g) ≪≫ QD.mapIso (B.counitIso.app g) =
-      A.counitIso.app (QD.obj g)) := by
-  let A := Functor.mapArrowEquivalence e
-  let B := Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e)
-  let QC := relativeMatchingMapArrowFunctor (C := C) k
-  let QD := relativeMatchingMapArrowFunctor (C := D) k
-  let α : QC ⋙ A.functor ≅ B.functor ⋙ QD := coefficientRelativeMatchingArrowIso e.functor k
-  let β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC := coefficientRelativeMatchingArrowIso e.inverse k
-  have hm : mateEquiv B.toAdjunction A.toAdjunction α.hom = β.inv :=
-    coefficientRelativeMatching_mate e k
-  constructor
-  · apply Iso.ext
-    change A.unitIso.hom.app (QC.obj f) ≫ A.inverse.map (α.hom.app f) ≫
-        β.hom.app (B.functor.obj f) = QC.map (B.unitIso.hom.app f)
-    have h := unit_mateEquiv B.toAdjunction A.toAdjunction α.hom f
-    rw [hm] at h
-    dsimp only [Equivalence.toAdjunction, Equivalence.unit, Equivalence.counit, Functor.id_obj] at h
-    calc
-      _ = (QC.map (B.unitIso.hom.app f) ≫ β.inv.app (B.functor.obj f)) ≫
-          β.hom.app (B.functor.obj f) := by
-        simpa only [Category.assoc] using
-          congrArg (fun t => t ≫ β.hom.app (B.functor.obj f)) h.symm
-      _ = _ := by simp only [Category.assoc, β.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
-  · apply Iso.ext
-    change A.functor.map (β.hom.app g) ≫ α.hom.app (B.inverse.obj g) ≫
-        QD.map (B.counitIso.hom.app g) = A.counitIso.hom.app (QD.obj g)
-    have h := mateEquiv_counit B.toAdjunction A.toAdjunction α.hom g
-    rw [hm] at h
-    dsimp only [Equivalence.toAdjunction, Equivalence.unit, Equivalence.counit, Functor.id_obj] at h
-    calc
-      _ = A.functor.map (β.hom.app g) ≫
-          (A.functor.map (β.inv.app g) ≫ A.counitIso.hom.app (QD.obj g)) := by
-        simpa only [Category.assoc] using
-          congrArg (fun t => A.functor.map (β.hom.app g) ≫ t) h.symm
-      _ = _ := by
-        rw [← Category.assoc, ← A.functor.map_comp, β.hom_inv_id_app,
-          A.functor.map_id]
-        simp only [Functor.comp_obj, Category.id_comp]
+      A.counitIso.app (QD.obj g)) :=
+  unit_counit_of_mateEquiv_eq_inv (Functor.mapArrowEquivalence e)
+    (Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e))
+    (relativeMatchingMapArrowFunctor (C := C) k) (relativeMatchingMapArrowFunctor (C := D) k)
+    (coefficientRelativeMatchingArrowIso e.functor k)
+    (coefficientRelativeMatchingArrowIso e.inverse k) (coefficientRelativeMatching_mate e k) f g
 
 end MatchingCoherence
 

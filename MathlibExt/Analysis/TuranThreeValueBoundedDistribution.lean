@@ -19,6 +19,8 @@ import MathlibExt.Analysis.Complex.Rouche
 /-!
 # Hayman Research Problems in Function Theory (2018), Problem 2.28 [AMR-022-2028]
 
+UnsolvedMath record `AMR-022-2028`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
 The Jacobi theta function gives the counterexample in
 `exists_bounded_each_value_not_isBoundedValueDistribution` and `conjecture_refuted`. Its
 quasi-periodicity and Rouché's theorem give a bound on the number of preimages of each fixed
@@ -548,7 +550,8 @@ particular, Turán's question has a negative answer even when the three values a
 be finite.
 
 Source: Hayman - Research Problems in Function Theory (2018), Problem 2.28 [AMR-022-2028],
-`https://arxiv.org/abs/1809.07200`, question by P. Turán. -/
+`https://arxiv.org/abs/1809.07200`, question by P. Turán.
+UnsolvedMath record `AMR-022-2028`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 theorem exists_bounded_each_value_not_isBoundedValueDistribution :
     ∃ f : ℂ → ℂ, MeromorphicOn f Set.univ ∧
       (∀ w : ℂ, ∃ z : ℂ, meromorphicOrderAt (fun t => f t - w) z ≠ ⊤) ∧

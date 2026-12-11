@@ -2,7 +2,7 @@
 
 The full website, kept as the workflow's `blueprint-site-full` artifact for
 hosting outside GitHub Pages, has a page for every Mathlib module of the graph's
-[Mathlib layer](../mathlib-layer.md), grouped by the topics of
+[Mathlib layer](mathlib-layer.md), grouped by the topics of
 `scripts/taxonomy.json`, and links the ATLAS statements to the Mathlib
 declarations they use. `scripts/website/build_mathlib_pages.py` writes it from the built
 website and the layer's `mathlib-graph` artifact of the same revision. These
