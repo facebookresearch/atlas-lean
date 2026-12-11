@@ -63,8 +63,9 @@ noncomputable def commutatorLength (x : G) : ℕ∞ :=
 `stableCommutatorLength g` is the infimum over `n ≥ 1` of `commutatorLength (gⁿ) / n`, computed
 in `[0, ∞]`.
 
-Source: D. Calegari, *scl*, MSJ Memoirs 20 (2009), Definition 2.2 and the paragraph after it,
-pp. 13–14. See also `tendsto_commutatorLength_pow_div`, `stableCommutatorLength_eq_div` and
+Source: D. Calegari, *scl*, MSJ Memoirs 20 (2009), Definition 2.2 and the following paragraph,
+pp. 13–14, define the limit and its extension. The equivalent infimum formulation is derived
+here; see `tendsto_commutatorLength_pow_div`, `stableCommutatorLength_eq_div`, and
 `stableCommutatorLength_eq_top`. -/
 noncomputable def stableCommutatorLength (g : G) : ℝ≥0∞ :=
   ⨅ (n : ℕ) (_ : 0 < n), (commutatorLength (g ^ n) : ℝ≥0∞) / n
