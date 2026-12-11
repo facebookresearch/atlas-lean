@@ -158,8 +158,9 @@ positions and all individual track contents agree.
 
 Source: Jeff Erickson, *Models of Computation*, Lecture 6, “Turing Machines” (Fall 2016,
 compiled December 28, 2018), §6.6 “Multiple Tracks”, printed p. 10,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. Injectivity of the
-column representation for the two-sided configuration space. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. Erickson describes the
+product-symbol representation for a shared head on a semi-infinite tape; injectivity for the
+two-sided configuration space is proved here. -/
 theorem encode_injective (δ : Rule q Γ) : Function.Injective (encode δ) := by
   intro c b h
   apply Config.ext (congrArg Configuration.state h) (congrArg Configuration.head h)
