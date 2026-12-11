@@ -743,31 +743,31 @@ private lemma sp_code (w : List Bool) : sigmoid (stackWeight w) = stackWeight w 
   clip_mid (stack_bounds w).1 (stack_bounds w).2.le
 
 private lemma smallSignal0 : spike 0 = 0 := by
-  norm_num [spike, min_def, max_def]
+  norm_num [spike]
 
 private lemma smallSignal1 : spike 1 = 1 := by
-  norm_num [spike, min_def, max_def]
+  norm_num [spike]
 
 private lemma smallSignal2 : spike (-1) = 0 := by
-  norm_num [spike, min_def, max_def]
+  norm_num [spike]
 
-private lemma smallSignal3 : spike (-(4 : ℚ)⁻¹) = 0 := by
-  norm_num [spike, min_def, max_def]
+private lemma smallSignal3 : spike (-(1 / 4 : ℚ)) = 0 := by
+  norm_num [spike]
 
 private lemma smallSignal4 : sigmoid 0 = 0 := by
-  norm_num [sigmoid, min_def, max_def]
+  norm_num [sigmoid]
 
 private lemma smallSignal5 : sigmoid 1 = 1 := by
-  norm_num [sigmoid, min_def, max_def]
+  norm_num [sigmoid]
 
 private lemma smallSignal6 : sigmoid (-1) = 0 := by
-  norm_num [sigmoid, min_def, max_def]
+  norm_num [sigmoid]
 
 private lemma smallSignal7 : sigmoid (-2) = 0 := by
-  norm_num [sigmoid, min_def, max_def]
+  norm_num [sigmoid]
 
 private lemma smallSignal8 : sigmoid (-5) = 0 := by
-  norm_num [sigmoid, min_def, max_def]
+  norm_num [sigmoid]
 
 attribute [local simp] smallSignal0 smallSignal1 smallSignal2 smallSignal3 smallSignal4
 attribute [local simp] smallSignal5 smallSignal6 smallSignal7 smallSignal8
@@ -776,9 +776,14 @@ private lemma load_bit (b : Bool) (w : List Bool) :
     inputTick (bitVal (!b)) (bitVal b) 0 0 (loading (stackWeight w)) =
       loading (stackWeight (b :: w)) := by
   obtain ⟨h₀, h₁⟩ := stack_bounds w
-  have h : sigmoid (stackWeight w - 1) = 0 := clip_below (by linarith)
-  cases b <;> norm_num [inputTick, loading, bitVal, stackWeight, sigmoid, spike, min_def, max_def]
-    <;> split_ifs <;> simp_all <;> first | exfalso; linarith | constructor <;> linarith | linarith
+  have neg : sigmoid (stackWeight w - 1) = 0 := clip_below (by linarith)
+  have ap (d : ℚ) (hd : d = 1 ∨ d = 3) : sigmoid ((d + stackWeight w) / 4) =
+      (stackWeight w + d) / 4 := by
+    rw [clip_mid, add_comm]
+    · rcases hd with rfl | rfl <;> linarith
+    · rcases hd with rfl | rfl <;> linarith
+  cases b <;> norm_num [bitVal, inputTick, loading, stackWeight, neg,
+    ap 1 (Or.inl rfl), ap 3 (Or.inr rfl)]
 
 private def sendBits : List Bool → InputCells → InputCells
   | [], s => s
@@ -801,5 +806,52 @@ private lemma end_load (w : List Bool) :
     norm_num [inputTick, loading, a, show sigmoid v = v from sp_code w]
   rw [show stackWeight w = v from rfl, e]
   norm_num [unstack, inputTick, revPhase, v, sp_code, input_top, sp_empty]
+
+private def revMiddle (b : Bool) (t a : ℚ) : InputCells :=
+  ⟨0,t,1,1,0,0,0,bitVal b,bitVal (!b),0,a,a,0,0,0,0,0,0,0,0⟩
+
+private lemma rev_next (b : Bool) (w acc : List Bool) (h : ℚ) (hh : h < 1) :
+    unstack^[2] (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 (stackWeight acc) h) =
+      revPhase (stackWeight w) (signalTop w) (hasBit w) (stackWeight (b :: acc))
+        (stackWeight acc) := by
+  let a := stackWeight acc
+  have ha := stack_bounds acc
+  have h₁ : sigmoid (4 * h - 5) = 0 := clip_below (by linarith)
+  have h₂ : sigmoid (h - 1) = 0 := clip_below (by linarith)
+  have h₃ : spike (h - 1 / 4) = 0 := silent_lt _ (by linarith)
+  have hp : sigmoid (0 - 1 - 2 * bitVal b + 4 * stackWeight (b :: w)) = stackWeight w := by
+    have e := (top_pop b w).2
+    unfold popSignal at e
+    rw [(top_pop b w).1] at e
+    convert e using 2 <;> unfold bitVal <;> ring
+  have step₁ : unstack (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 a h) =
+      revMiddle b (stackWeight w) a := by
+    cases b <;> norm_num [unstack, revPhase, revMiddle, inputTick, bitVal, signalTop,
+      a, sp_code, h₁, h₂, h₃] at hp ⊢ <;> simp_all
+  rw [show (unstack^[2]) (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 a h) =
+    unstack (unstack (revPhase (stackWeight (b :: w)) (signalTop (b :: w)) 1 a h)) from rfl, step₁]
+  have hn : sigmoid (a - 4 * a) = 0 := clip_below (by dsimp [a]; linarith [ha.1])
+  have hc : sigmoid ((3 * bitVal b + bitVal (!b) + a) / 4) = stackWeight (b :: acc) := by
+    convert sp_code (b :: acc) using 2
+    cases b <;> simp only [bitVal, stackWeight, Bool.not_true, Bool.not_false, Bool.false_eq_true,
+      ↓reduceIte, a] <;> ring
+  norm_num [unstack, inputTick, revMiddle, revPhase, sp_empty, sp_code, input_top, hn, hc, a]
+
+private def reverseScan (w : List Bool) (a h : ℚ) :=
+  revPhase (stackWeight w) (signalTop w) (hasBit w) a h
+
+private lemma reverse_scan (w acc : List Bool) (h : ℚ) (hh : h < 1) :
+    ∃ h' < (1 : ℚ), unstack^[2 * w.length] (reverseScan w (stackWeight acc) h) =
+      reverseScan [] (stackWeight (w.reverse ++ acc)) h' := by
+  induction w generalizing acc h with
+  | nil => exact ⟨h, hh, rfl⟩
+  | cons b w ih =>
+    obtain ⟨v, hv, hr⟩ := ih (b :: acc) (stackWeight acc) (stack_bounds acc).2
+    refine ⟨v, hv, ?_⟩
+    rw [List.length_cons, Nat.mul_add, Nat.mul_one, Function.iterate_add_apply]
+    change (unstack^[2 * w.length]) (unstack^[2] _) = _
+    rw [show unstack^[2] (reverseScan (b :: w) (stackWeight acc) h) =
+        reverseScan w (stackWeight (b :: acc)) (stackWeight acc) from rev_next b w acc h hh]
+    simpa using hr
 
 end STDPCounterMachine
