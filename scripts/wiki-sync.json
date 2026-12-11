@@ -40852,7 +40852,7 @@
 "Cslib.Complexity.PermutationConsensus.Move": "fab62cf601d2ce0b",
 "Cslib.Complexity.PermutationConsensus.Objective": "987dcdf29de4989b",
 "Cslib.Complexity.PermutationConsensus.accepts": "a29d8e712cecf0a0",
-"Cslib.Complexity.PermutationConsensus.blockMedianThree_mem_NP": "44a93f3977a1e2e1",
+"Cslib.Complexity.PermutationConsensus.blockMedianThree_mem_NP": "92bc5987236fb613",
 "Cslib.Complexity.PermutationConsensus.blockUnion_toIdentity": "e85654d41f70c246",
 "Cslib.Complexity.PermutationConsensus.breakpoints": "ee72bf7f19d7c84b",
 "Cslib.Complexity.PermutationConsensus.closestTriple": "1b4542bbe9a679b8",

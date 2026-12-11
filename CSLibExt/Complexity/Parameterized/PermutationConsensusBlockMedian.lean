@@ -35,7 +35,8 @@ The fixed slice of BLOCK-INTERCHANGE MEDIAN at three inputs belongs to NP.
 Source: L. Cunha, I. Sau and U. Souza, "On the parameterized complexity of the median and closest
 problems under some permutation metrics", Algorithms Mol. Biol. 19 (2024),
 doi:10.1186/s13015-024-00269-z, Theorem 4.1 (states that Block-interchange Median is NP-complete
-even when the input consists of three permutations). -/
+even when the input consists of three permutations; this declaration states only membership in NP).
+-/
 theorem blockMedianThree_mem_NP :
     language (.moves .blockInterchange) .median (some 3) ∈ NP := by
   use Polynomial.C 1000 * (Polynomial.X + 1) ^ 3, fun q => MachineSpec.check q.1 q.2
