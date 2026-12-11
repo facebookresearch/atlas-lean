@@ -53,8 +53,10 @@ A parity character multiplies the input signs at the positions of its index. Rep
 are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.2, Proposition 3.16, p. 74.
-These are the sparsity and granularity clauses, stated for integer-valued output labels. -/
+May 2021 arXiv edition, §3.2, Proposition 3.16, p. 74, for decision trees as in Definition 3.13,
+p. 73, which never query a coordinate twice on a path. There the sparsity clause is stated for
+real-valued and the granularity clause for integer-valued functions; the extension to trees with
+repeated queries is proved here. -/
 theorem decision_tree_spectral_granularity {n : ℕ} (T : StatMech.OSSS.DecisionTree (Fin n))
     (b : Bool → ℤ) :
     let s : ℕ := T.rec (motive := fun _ => ℕ) (fun _ => 1) (fun _ _ _ u v => u+v)
