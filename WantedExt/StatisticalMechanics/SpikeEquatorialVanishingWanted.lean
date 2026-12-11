@@ -35,9 +35,11 @@ signal amplitude in the landscape model; the equatorial equalities do not use it
 
 Source: G. Ben Arous, S. Mei, A. Montanari, and M. Nica, *The Landscape of the Spiked Tensor
 Model*, CPAM 72 (2019), 2282–2330, [published edition](https://par.nsf.gov/servlets/purl/10122318),
-§1, Eq. (1.3), and §4.3, Eqs. (4.24), (4.30)–(4.31), for the spike and its derivative terms.
-The source does not prove this spike-only equatorial specialization with the radial extension
-encoding, or state it for a possibly non-unit direction. -/
+§1, p. 2284, Eq. (1.4) defines the spike, and the following paragraph states the equatorial
+vanishing of its spherical gradient and Hessian for $p\ge3$ and a unit signal direction.
+Section 4.3, Eqs. (4.24), (4.30)–(4.31), gives the spike and projected derivative terms. The
+source does not prove this statement in the radially constant extension encoding or state it
+for a possibly non-unit signal direction. -/
 theorem_wanted rankOneSpike_equatorial_vanishing (N p : ℕ) (hp : 3 ≤ p)
     (amplitude : ℝ) (_hAmplitude : 0 < amplitude)
     (u σ : EuclideanSpace ℝ (Fin N)) (hσ : ‖σ‖ = 1) (heq : inner ℝ σ u = 0) :
