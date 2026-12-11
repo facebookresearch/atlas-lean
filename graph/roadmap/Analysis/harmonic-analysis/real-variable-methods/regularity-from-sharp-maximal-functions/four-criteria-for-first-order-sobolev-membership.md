@@ -3,10 +3,8 @@
 Fix $1<p<\infty$ and a real measurable function $u$ on $\mathbb R^n$. The following conditions are equivalent, with $L^p$ taken for Lebesgue measure:
 
 1. $u\in W^{1,p}(\mathbb R^n)$.
-2. $u\in L^p(\mathbb R^n)$ and there are a nonnegative $g\in L^p(\mathbb R^n)$ and a null set $E$ such that for all distinct $x,y\notin E$,
-   $$|u(x)-u(y)|\le |x-y|\bigl(g(x)+g(y)\bigr).$$
-3. $u\in L^p(\mathbb R^n)$ and there are a nonnegative $g\in L^p(\mathbb R^n)$ and a finite constant $C$ such that for every ball $B=B(x,r)$ of positive radius,
-   $$\frac{1}{|B|}\int_B |u-u_B|\,dz\le Cr\,\frac{1}{|B|}\int_B g\,dz.$$
+2. $u\in L^p(\mathbb R^n)$ and there are a nonnegative $g\in L^p(\mathbb R^n)$ and a null set $E$ such that for all distinct points $x,y$ outside $E$, the estimate $|u(x)-u(y)|\le |x-y|\bigl(g(x)+g(y)\bigr)$ holds.
+3. $u\in L^p(\mathbb R^n)$ and there are a nonnegative $g\in L^p(\mathbb R^n)$ and a finite constant $C$ such that for every ball $B=B(x,r)$ of positive radius, its mean oscillation satisfies $|B|^{-1}\int_B |u-u_B|\,dz\le Cr\,|B|^{-1}\int_B g\,dz$.
 4. Both $u$ and $u^{\#}_1$ are in $L^p(\mathbb R^n)$.
 
 Here $u_B$ is the average of $u$ on $B$. The witnesses $g$ in the two conditions are existential and need not be the same function.
