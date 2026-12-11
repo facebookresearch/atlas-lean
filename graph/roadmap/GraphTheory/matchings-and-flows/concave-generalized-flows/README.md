@@ -8,7 +8,7 @@ Generalized flows let flow be gained or lost along arcs; concave gains model dim
 
 ## Statements
 
-- [Concave generalized flow problem](concave-generalized-flow-problem.md)
+- [The concave generalized flow problem](concave-generalized-flow-problem.md)
 
 ## Sources
 
