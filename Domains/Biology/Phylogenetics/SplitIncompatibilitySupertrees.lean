@@ -378,6 +378,7 @@ private theorem bounds {Y : Finset α} {S G E : Clusters α} (he : prune Y E = G
 /-- RF distances from `S` to extensions on `X` pruning exactly to the input `G` on `Y`.
 With `binary = true` only binary extensions (edge grafts) are admitted; with `false` all
 hierarchies (edge or node grafts) are admitted. Taxon sets omit the common orienting leaf.
+`true` models Kupczok’s `d⁺` only for binary inputs: it does not resolve input multifurcations.
 
 Sources: A. Kupczok, *Split-based computation of majority-rule supertrees*, Methods,
 “Distance computations for MR supertrees”, https://doi.org/10.1186/1471-2148-11-205. -/
