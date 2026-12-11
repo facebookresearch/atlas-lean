@@ -13,8 +13,12 @@ with all partial derivatives of $F$ evaluated at $(x(t),v(t),p(t))$. If $F$ is i
 
 ## Proof depends on
 
-- [Directional derivative from the gradient](../../../real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md): evaluating $Du$ on the characteristic velocity gives $\dot v=p\cdot F_p$. Evaluating $D(\partial_j u)$ on the same velocity gives the $j$th component of $\dot p$.
+- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule to $u\circ x$ and $(\partial_j u)\circ x$ along the characteristic curve, and to $x\mapsto F(x,u(x),\nabla u(x))$. The latter derivative is zero because the composite vanishes on the open set.
 - [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): differentiate $F(x,u(x),\nabla u(x))=0$ in direction $e_j$. The Hessian term is $\sum_k F_{p_k}\partial_j\partial_k u$; symmetry makes it $\dot p_j$, leaving $-F_{x_j}-F_vp_j$.
+
+## Related topics
+
+- [Geometric Hamilton–Jacobi theorem](../../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/hamilton-jacobi-equation-and-lagrangian-submanifolds.md): for $S_t+H(q,t,\nabla_q S)=0$ the spatial gradient graph lifts to Hamilton’s equations. That Hamiltonian does not depend on the value of $S$.
 
 ## Sources
 
