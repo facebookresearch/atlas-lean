@@ -1,6 +1,6 @@
 # Tensor polynomial on the common power domain
 
-Let $A_j$ be self-adjoint on a separable complex Hilbert space $H_j$ for $1\le j\le n$, with $n\ge1$. Work in the completed Hilbert tensor product of the $H_j$: on pure tensors the inner product is the product of the factor inner products. Let $P(x)=\sum_\alpha c_\alpha x_1^{\alpha_1}\cdots x_n^{\alpha_n}$ be a real polynomial of total degree $N$, with finitely many nonzero coefficients. Use $A_j^0=I$ and take powers by composition on their actual domains.
+Let $A_j$ be self-adjoint on a separable complex Hilbert space $H_j$ for $1\le j\le n$, with $n\ge1$. Work in the completed Hilbert tensor product of the $H_j$: on pure tensors the inner product is the product of the factor inner products. Let $P(x)=\sum_\alpha c_\alpha x_1^{\alpha_1}\cdots x_n^{\alpha_n}$ be a real polynomial, with finitely many nonzero coefficients. Put $N=\deg P$ for $P\ne0$ and take $N=0$ for the zero polynomial. Use $A_j^0=I$ and take powers by composition on their actual domains.
 
 The initial domain $\mathcal D_N$ consists of finite linear combinations of tensors $u_1\otimes\cdots\otimes u_n$ with $u_j\in D(A_j^N)$ for every $j$. On that span the tensor polynomial $T_P$ is defined by linear extension of
 

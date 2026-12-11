@@ -15,7 +15,7 @@ For self-adjoint factors $A_j$ and a real polynomial $P$, the operator $T_P$ on 
 
 ## Expansion
 
-Attach the product spectral representation and graph-norm density argument for the compactly supported factor tensors in the maximal polynomial multiplier domain in the proof of Theorem 4.17, p. 143.
+Attach the product spectral representation and the graph-core argument from Theorem 4.17, p. 143: truncate to bounded boxes in the spectral values of the factors, approximate there by finite sums of pure tensors with the same spectral cutoffs, and remove the cutoffs in graph norm.
 
 ## Sources
 
