@@ -152,7 +152,8 @@ private theorem measurable_normalizer {w : ℝ → ℝ} (hw : Measurable w) {v :
     (measurable_uncurry_gaussianPDFReal.comp
       (measurable_fst.prodMk (measurable_const.prodMk measurable_snd))).mul (hw.comp measurable_snd)
   have h := hm.stronglyMeasurable.integral_prod_right' (ν := (volume : Measure ℝ))
-  simpa only [normalizer, integral_gaussianReal_eq_integral_smul hv, smul_eq_mul] using h.measurable
+  change Measurable (fun y => ∫ z, w z ∂gaussianReal y v)
+  simpa only [integral_gaussianReal_eq_integral_smul hv, smul_eq_mul] using h.measurable
 
 private theorem density_ratio {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0) (y x : ℝ)
     (hx : w x ≠ 0) (hZ : normalizer w v y ≠ 0) (hZ' : normalizer w (v + v) y ≠ 0) :
@@ -176,8 +177,11 @@ private theorem density_ratio {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0) (y 
       _ = _ := by rw [gaussianPDFReal_bridge_product hv hv]; dsimp [K]; ring
   simp_rw [heq]
   rw [integral_const_mul]
-  dsimp [K]
-  field_simp [hZ, hZ', hk, hx]
+  change (K * w x / normalizer w v y * _) / (K * w x / normalizer w (v + v) y) = _
+  have hK : K ≠ 0 := hk
+  generalize (normalizer w v y) = a at hZ ⊢
+  generalize (normalizer w (v + v) y) = b at hZ' ⊢
+  field_simp [hZ, hZ', hK, hx]
 
 private theorem small_variance_error {w : ℝ → ℝ} (hw : Differentiable ℝ w)
     (hd : Differentiable ℝ (deriv w)) {M L : ℝ} (hM : ∀ t, |deriv (deriv w) t| ≤ M)
@@ -238,8 +242,8 @@ private theorem small_variance_error {w : ℝ → ℝ} (hw : Differentiable ℝ 
   rw [hratio]
   calc
     _ = |(Q - 1) * (∫ z, r z ∂μ) + ((∫ z, r z ∂μ) - 1)| := by congr 1; ring
-    _ ≤ |Q - 1| * |∫ z, r z ∂μ| + |(∫ z, r z ∂μ) - 1| := by simpa only [abs_mul] using
-        abs_add_le ((Q - 1) * ∫ z, r z ∂μ) ((∫ z, r z ∂μ) - 1)
+    _ ≤ |Q - 1| * |∫ z, r z ∂μ| + |(∫ z, r z ∂μ) - 1| := by
+      simpa only [abs_mul] using abs_add_le ((Q - 1) * ∫ z, r z ∂μ) ((∫ z, r z ∂μ) - 1)
     _ ≤ (3 * A * v) * (1 + A) + A * v :=
       add_le_add (mul_le_mul hq hb (abs_nonneg _) (by positivity)) hi
     _ = _ := by dsimp [A]; ring
@@ -270,6 +274,8 @@ theorem two_step_asymptotic_robustness {w : ℝ → ℝ} (hw : Differentiable �
   have h := small_variance_error hw hd hM hL hl (mul_pos hω hτ).ne' hv y x
   simp only [mul_pow, NNReal.sq_sqrt, two_mul]
   change _ ≤ B * ((ω : ℝ) * τ) at h
-  linarith [mul_nonneg (show (0 : ℝ) ≤ τ from τ.2) zero_le_one]
+  calc
+    _ ≤ B * ((ω : ℝ) * τ) := h
+    _ ≤ _ := by nlinarith [τ.2]
 
 end StepSelection

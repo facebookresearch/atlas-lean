@@ -17,6 +17,12 @@ example : ∫ z : ℝ, gaussianPDFReal z 2 5 * gaussianPDFReal 1 1 z =
   rw [integral_gaussianPDFReal_transition (u := 1) (v := 2) (by norm_num) (by norm_num)]
   norm_num
 
+-- A nonconstant, linearly growing weight has zero curvature and exactly its central mean.
+example (y : ℝ) (v : NNReal) : (∫ z : ℝ, z ∂gaussianReal y v) = y := by
+  have h := gaussianReal_integrable_mean_error (w := fun z : ℝ => z) differentiable_id
+    (by simp) (M := 0) (by simp) y v
+  simpa using h.2
+
 -- A zero-variance Lebesgue density cannot be treated like a positive-variance transition.
 example : (∫ z : ℝ, gaussianPDFReal z 0 0 * gaussianPDFReal 0 1 z) < gaussianPDFReal 0 1 0 := by
   simpa using gaussianPDFReal_pos 0 1 0 one_ne_zero
