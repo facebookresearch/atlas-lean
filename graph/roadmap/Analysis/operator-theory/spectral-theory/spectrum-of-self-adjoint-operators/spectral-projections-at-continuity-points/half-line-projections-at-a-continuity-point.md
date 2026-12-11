@@ -13,6 +13,7 @@ The condition is on the limiting spectral projection at $\lambda$; it does not r
 - [Strong resolvent convergence on subspaces](strong-resolvent-convergence-on-subspaces.md)
 - [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md): $\operatorname{s-lim}$ denotes the limit in the strong operator topology, $B_nx\to Bx$ for every $x\in H$.
 
 ## Proof depends on
 

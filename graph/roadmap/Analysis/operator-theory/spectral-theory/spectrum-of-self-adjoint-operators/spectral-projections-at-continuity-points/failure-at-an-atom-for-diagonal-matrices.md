@@ -12,6 +12,7 @@ In contrast $P_A((-\infty,0))=0$ and $P_A((-\infty,0])=I$. Neither sequence conv
 - [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
+- [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md): strong convergence means $B_nx\to Bx$ for every $x$.
 
 ## Proof depends on
 
