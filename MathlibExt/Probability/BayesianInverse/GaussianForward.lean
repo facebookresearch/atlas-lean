@@ -100,8 +100,8 @@ theorem hellingerDist_squaredMisfit_of_integrable {P Y : Type*} [TopologicalSpac
             (add_nonneg (add_nonneg hr (norm_nonneg _)) (add_nonneg hr (norm_nonneg _)))
       _ = M p * ‖y - y'‖ := by dsimp [M]; ring
   have H := hellingerDist_posterior_le μ (hF y) (hF y') (M₁ := fun _ ↦ 0)
-    measurable_const hM.measurable (fun p ↦ by simpa [F] using sq_nonneg ‖y - G p‖)
-    (fun p ↦ by simpa [F] using sq_nonneg ‖y' - G p‖) hd hw (W := W) le_rfl hz (hZ y hy) (hZ y' hy')
+    measurable_const hM.measurable (fun p ↦ by simp [F]) (fun p ↦ by simp [F]) hd hw
+    (W := W) le_rfl hz (hZ y hy) (hZ y' hy')
   simpa only [abs_of_nonneg (norm_nonneg _), mul_comm ‖y - y'‖] using H
 
 /-- On a real separable Banach parameter space with its Borel Gaussian prior, suppose the forward

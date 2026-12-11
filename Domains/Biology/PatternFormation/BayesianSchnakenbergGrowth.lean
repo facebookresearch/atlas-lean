@@ -136,7 +136,8 @@ theorem exists_growthScale_eqOn {T R : ℝ} (hT : 0 < T) {ρ : ℝ → ℝ}
   have hL : ContDiffOn ℝ 1 L unitInterval :=
     (hρ.comp (contDiff_const.mul contDiff_id).contDiffOn hm).log fun s hs ↦ (hp _ (hm hs)).ne'
   have hu : UniqueDiffOn ℝ unitInterval := uniqueDiffOn_Icc zero_lt_one
-  let q : C(unitInterval, ℝ) := ⟨_, (hL.continuousOn_derivWithin hu le_rfl).continuous_restrict⟩
+  let q : C(unitInterval, ℝ) := ⟨_, continuousOn_iff_continuous_restrict.mp
+    (hL.continuousOn_derivWithin hu le_rfl)⟩
   have hq := q.continuous.comp (continuous_projIcc (a := (0 : ℝ)) (b := 1) (h := zero_le_one))
   have hQ (s : ℝ) (hs : s ∈ unitInterval) : logPrimitive q s = L s - L 0 := by
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs.1
