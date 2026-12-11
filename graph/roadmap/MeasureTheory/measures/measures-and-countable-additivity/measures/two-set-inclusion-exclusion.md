@@ -13,4 +13,5 @@ If $D$ and $E$ are measurable subsets of a measure space $(X,\mathcal S,\mu)$ an
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2C, result 2.61, p. 45.
+- Mathlib: the [additive union–intersection identity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Basic.lean#L100-L104) and [cancellation of a finite extended nonnegative summand](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/ENNReal/Operations.lean#L349-L350).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
