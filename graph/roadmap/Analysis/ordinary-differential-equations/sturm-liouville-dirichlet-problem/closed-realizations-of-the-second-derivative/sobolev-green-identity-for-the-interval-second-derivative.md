@@ -23,4 +23,4 @@ The bracket means the value at one minus the value at zero, with all endpoint en
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=24), §10.4, Proposition 10.27, printed p. 267, specializing (10.4) and (10.6) of §10.2, pp. 249–250, to the second derivative.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=24), §10.2, (10.4) on p. 249 and Proposition 10.8, (10.6), on pp. 250–251; Example 10.10, pp. 251–252, gives the classical second-derivative case. Proposition 10.27, p. 267, extends the formula to $H^2$; Theorem 10.22, pp. 264–265, and Theorem 10.25, p. 266, give the approximation and endpoint convergence used in its proof.
