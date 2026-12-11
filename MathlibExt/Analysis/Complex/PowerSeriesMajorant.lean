@@ -11,10 +11,10 @@ public import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# A geometric majorant for power series on the unit disk
+# Pointwise sharpness of the geometric majorant on the unit disk
 
-Bound each summand by the corresponding term of a real geometric series. Rotating the geometric
-series so its terms have the same argument at a prescribed point shows the bound is sharp there.
+Rotate the geometric series so all its terms have the same argument at the prescribed point.
+This gives equality in the norm bound there. The rotation may depend on the point.
 -/
 
 public section
@@ -22,40 +22,6 @@ public section
 open Metric
 
 namespace Complex
-
-/-- **Geometric remainder bound for a power series with bounded coefficients.**
-If $|c_n|\le M$, $|z|<1$ and $s=\sum_n c_n z^n$, then the error after the first $N$ terms
-has modulus at most $M|z|^N/(1-|z|)$.
-
-Source: A bound for the full sum with $M=1$ is posed as an exercise in Jiří Lebl,
-[*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.3, Exercise 11.3.11,
-p. 162. The remainder estimate for arbitrary $M$ and $N$ is derived here. -/
-theorem norm_power_series_remainder_le {c : ℕ → ℂ} {M : ℝ} (hc : ∀ n, ‖c n‖ ≤ M)
-    {z s : ℂ} (hz : ‖z‖ < 1) (hs : HasSum (fun n => c n * z ^ n) s) (N : ℕ) :
-    ‖s - ∑ n ∈ Finset.range N, c n * z ^ n‖ ≤ M * ‖z‖ ^ N / (1 - ‖z‖) := by
-  have ht := (hasSum_nat_add_iff (f := fun n => c n * z ^ n)
-    (g := s - ∑ n ∈ Finset.range N, c n * z ^ n) N).mpr (by simpa using hs)
-  rw [div_eq_mul_inv]
-  apply ht.norm_le_of_bounded ((hasSum_geometric_of_lt_one (norm_nonneg _) hz).mul_left
-    (M * ‖z‖ ^ N))
-  intro n
-  rw [norm_mul, norm_pow, pow_add]
-  calc
-    ‖c (n + N)‖ * (‖z‖ ^ n * ‖z‖ ^ N) ≤ M * (‖z‖ ^ n * ‖z‖ ^ N) := by gcongr; exact hc _
-    _ = M * ‖z‖ ^ N * ‖z‖ ^ n := by ring
-
-/-- **Unit-bounded coefficients control the value throughout the unit disk.**
-Suppose $f$ has a power series about zero on the open unit disk and every coefficient has
-modulus at most one. Then $|f(z)|\le 1/(1-|z|)$ for every point $z$ of that disk.
-
-Source: Posed as an exercise in Jiří Lebl,
-[*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.3, Exercise 11.3.11,
-p. 162. The power-series expansion on the disk is assumed directly. -/
-theorem norm_le_of_unit_bounded_power_series {f : ℂ → ℂ} {c : ℕ → ℂ} (hc : ∀ n, ‖c n‖ ≤ 1)
-    (hs : ∀ z ∈ ball (0 : ℂ) 1, HasSum (fun n => c n * z ^ n) (f z)) :
-    ∀ z ∈ ball (0 : ℂ) 1, ‖f z‖ ≤ 1 / (1 - ‖z‖) := by
-  intro z hz
-  simpa using norm_power_series_remainder_le hc (mem_ball_zero_iff.mp hz) (hs z hz) 0
 
 /-- **The geometric majorant is attained at every prescribed disk point.**
 For each $z$ with $|z|<1$, there is a function analytic on the open unit disk with a power
