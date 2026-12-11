@@ -25,6 +25,9 @@ open WantedExt.Biology.MeanAgeSystemWanted
 /-- In an autonomous compartmental system `x' = B *ᵥ x + s`, assume `s` is nonzero and
 nonnegative, `B` has strictly negative diagonal, nonnegative off-diagonal entries and
 nonpositive column sums, and every complex eigenvalue of `B` has strictly negative real part.
+The diagonal and column-sum conditions `_hdiag` and `_hcol` are part of the source's definition
+of a compartmental matrix. For the stated input `s`, the conclusions need only the off-diagonal
+sign condition and stability of `B`.
 The equilibrium stock `xStar = -(B⁻¹ *ᵥ s)` is the unique zero of the mass vector field, and
 the matrix exponential of `t • B` decays exponentially in operator norm for `t ≥ 0`.
 
@@ -42,13 +45,15 @@ The exit flux equals the total input and is positive.
 
 Source: M. Rasmussen et al., “Transit times and mean ages for nonautonomous and autonomous
 compartmental systems”, *Journal of Mathematical Biology* 73 (2016), 1379–1398, §2,
-Eqs. (1)–(5) and Example 1, and “Consistency with the autonomous case” for the age-density
-interpretation, https://doi.org/10.1007/s00285-016-0990-8. The source uses the survival-time
-mean via first-step analysis; it does not prove the survival-integral formulation or the
-explicit integrability and normalization clauses in this generality, which are recorded here. -/
+Eqs. (1)–(5) and Example 1; §5, Eqs. (13)–(14) and Theorem 2 for the age densities and pool
+mean ages; and Proposition 1 for the autonomous `R` and `M`,
+https://doi.org/10.1007/s00285-016-0990-8. The source does not state the stationary age density
+`exp (a • B)` applied to `s`, the time-independent solution of (13)–(14). It uses first-step
+analysis for the survival-time mean and does not prove the survival-integral formulation or
+the explicit integrability and normalization clauses in this generality. -/
 public theorem_wanted transitTime_meanAge_at_equilibrium {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ)
-    (s : Fin d → ℝ) (hs : s ≠ 0) (hsNonneg : ∀ i, 0 ≤ s i) (hdiag : ∀ i, B i i < 0)
-    (hoffdiag : ∀ i j, i ≠ j → 0 ≤ B i j) (hcol : ∀ j, ∑ i, B i j ≤ 0)
+    (s : Fin d → ℝ) (hs : s ≠ 0) (hsNonneg : ∀ i, 0 ≤ s i) (_hdiag : ∀ i, B i i < 0)
+    (hoffdiag : ∀ i j, i ≠ j → 0 ≤ B i j) (_hcol : ∀ j, ∑ i, B i j ≤ 0)
     (hstable : ∀ z ∈ spectrum ℂ (B.map (algebraMap ℝ ℂ)), z.re < 0) :
     let flow (t : ℝ) := NormedSpace.exp (t • B)
     let xStar := -(B⁻¹ *ᵥ s)
