@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
@@ -29,8 +30,9 @@ Three facts about distances in a connected simple graph $G$:
   the distance from $u$ by at most $2d$, and only at the vertices whose chosen first step from
   $u$ is $v$ (`SimpleGraph.sum_edist_deleteEdges_le`).
 
-The other declarations are private lemmas: a shortest walk from a vertex closer to the target
-avoids the farther vertex, and the distance from $u$ to $v$ after deleting $uv$.
+The second and third are public helpers with `--` comments, steps of the proof of Lemma 19.4 of
+Tardos and Wexler. The other declarations are private lemmas: a shortest walk from a vertex closer
+to the target avoids the farther vertex, and the distance from $u$ to $v$ after deleting $uv$.
 
 ## Implementation notes
 
@@ -61,7 +63,8 @@ Source: derived here, for the count of cut edges in the proof of Lemma 19.4 of �
 T. Wexler, "Network Formation Games and the Potential Function Method", in N. Nisan,
 T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
 University Press (2007), Chapter 19 (published version, not read), read as posted by É. Tardos,
-with its numbering: Section 19.2.3. -/
+with its numbering, which is stated there for the graph of a Nash equilibrium
+(Section 19.2.3). -/
 theorem Connected.ncard_isBridge_add_one_le [Finite V] (hG : G.Connected) :
     {e | e ∈ G.edgeSet ∧ G.IsBridge e}.ncard + 1 ≤ Nat.card V := by
   classical
@@ -89,23 +92,18 @@ theorem Connected.ncard_isBridge_add_one_le [Finite V] (hG : G.Connected) :
     _ = T.edgeFinset.card + 1 := by rw [Set.ncard_coe_finset]
     _ = Nat.card V := by rw [hT.card_edgeFinset, Nat.card_eq_fintype_card]
 
-/-- **First steps of shortest walks.** In a connected simple graph, every vertex $u$ has a map
-$f$ sending each vertex $w \ne u$ to a neighbor $f(w)$ of $u$ with $d(f(w), w) + 1 = d(u, w)$,
-where $d$ is the graph distance. -/
+-- Helper, a step of the proof of Lemma 19.4 of Tardos and Wexler: in a connected graph, every
+-- vertex `u` has a choice of first steps, sending each vertex `w ≠ u` to a neighbor of `u` one
+-- step closer to `w`. Each first step is a parent of `u` towards `w` (`SimpleGraph.exists_parent`).
+@[nolint docBlame]
 theorem Connected.exists_adj_dist_add_one (hG : G.Connected) (u : V) :
     ∃ f : V → V, ∀ w, w ≠ u → G.Adj u (f w) ∧ G.dist (f w) w + 1 = G.dist u w := by
   have key : ∀ w, ∃ x, w ≠ u → G.Adj u x ∧ G.dist x w + 1 = G.dist u w := by
     intro w
     by_cases hw : w = u
     · exact ⟨u, fun h => (h hw).elim⟩
-    · obtain ⟨p, -, hlen⟩ := hG.exists_path_of_dist u w
-      have hnil : ¬ p.Nil := fun h => hw h.eq.symm
-      refine ⟨p.snd, fun _ => ⟨p.adj_snd hnil, ?_⟩⟩
-      have h1 : G.dist p.snd w ≤ p.tail.length := dist_le _
-      have h2 := p.length_tail_add_one hnil
-      have h3 : G.dist u w ≤ G.dist u p.snd + G.dist p.snd w := hG.dist_triangle
-      rw [dist_eq_one_iff_adj.mpr (p.adj_snd hnil)] at h3
-      omega
+    · obtain ⟨p, hp, hd⟩ := exists_parent hG (Ne.symm hw : u ≠ w)
+      exact ⟨p, fun _ => ⟨hp, by rwa [dist_comm, dist_comm (u := w)] at hd⟩⟩
   choose f hf using key
   exact ⟨f, hf⟩
 
@@ -196,17 +194,12 @@ private theorem edist_deleteEdges_self_le (hG : G.Connected) {d : ℕ}
         have : d + (1 + G.dist v b) ≤ 2 * d := by omega
         exact_mod_cast this
 
-/-- **Deleting an edge that is not a bridge.** Let $G$ be a connected simple graph on a finite
-vertex set whose distances are all at most $d$, let $uv$ be an edge of $G$ that is not a bridge,
-and let $f$ send each vertex $w \ne u$ to a neighbor $f(w)$ of $u$ with
-$d(f(w), w) + 1 = d(u, w)$. Deleting the edge $uv$ raises the sum of the distances from $u$ by at
-most $2d$ times the number of vertices $w \ne u$ with $f(w) = v$.
-
-Source: derived here, for the bound on the distance from $u$ to $v$ after deleting the edge in
-the proof of Lemma 19.4 of É. Tardos and T. Wexler, "Network Formation Games and the Potential
-Function Method", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
-*Algorithmic Game Theory*, Cambridge University Press (2007), Chapter 19 (published version, not
-read), read as posted by É. Tardos, with its numbering: Section 19.2.3. -/
+-- Helper, the step of the proof of Lemma 19.4 of Tardos and Wexler where deleting an edge `e`
+-- bought by `u` raises the total distance from `u` by at most `2d |V_e|`: in a connected graph
+-- with all distances at most `d`, deleting an edge `uv` that is not a bridge raises the sum of the
+-- distances from `u` by at most `2d` times the number of vertices `w ≠ u` whose chosen first step
+-- from `u` is `v`.
+@[nolint docBlame]
 theorem sum_edist_deleteEdges_le [Fintype V] [DecidableEq V] (hG : G.Connected) {d : ℕ}
     (hd : ∀ x y, G.edist x y ≤ d) (huv : G.Adj u v) (hnb : ¬ G.IsBridge s(u, v))
     (hf : ∀ w, w ≠ u → G.Adj u (f w) ∧ G.dist (f w) w + 1 = G.dist u w) :
