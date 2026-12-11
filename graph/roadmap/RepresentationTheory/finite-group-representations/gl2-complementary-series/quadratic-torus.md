@@ -12,4 +12,4 @@ $$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.1, pp. 135–136 (odd characteristic and quadratic extension), and the opening of §5.25.4, p. 141.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.1, pp. 135–136; §5.25.4, opening paragraph, p. 141.

@@ -14,4 +14,4 @@ For a finite group $G$, consider an integer combination $\chi$ of its irreducibl
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.7, Definition 5.7.1 and Lemma 5.7.2, p. 107.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.7, Definition 5.7.1 and Lemma 5.7.2, p. 107.

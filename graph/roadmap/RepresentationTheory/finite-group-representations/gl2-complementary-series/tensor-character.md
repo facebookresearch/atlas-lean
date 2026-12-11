@@ -26,4 +26,4 @@ Attach The representation of finite GL₂ induced from two diagonal characters, 
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.4, p. 142, the tensor-product character immediately before the virtual difference; §5.25.3, Theorem 5.25.2(2), p. 139, for the constituent.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.4, p. 142; §5.25.3, Theorem 5.25.2(2), p. 139.

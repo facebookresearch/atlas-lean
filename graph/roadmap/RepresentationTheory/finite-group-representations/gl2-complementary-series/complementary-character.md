@@ -29,4 +29,4 @@ Attach Character of the representation induced from two diagonal characters and 
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.4, pp. 142–143, four character values on p. 143 before the restriction on $\nu$; §5.25.1, pp. 136–137, for the conjugacy types.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.4, pp. 142–143; §5.25.1, pp. 136–137.
