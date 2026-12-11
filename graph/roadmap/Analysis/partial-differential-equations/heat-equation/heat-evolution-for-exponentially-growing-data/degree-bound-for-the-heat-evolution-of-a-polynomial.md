@@ -22,7 +22,6 @@ is a polynomial in $x$ of total degree at most $D$.
 
 - [Total Degree aeval X add C](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/total-degree-aeval-x-add-c.md)
 - [Absolute moments of a centered Gaussian are integrable](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/integrable-abs-rpow-gaussian-real.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 
 ## Sources
 
