@@ -46,7 +46,8 @@ theorem one_sub_scaleRatio_lt_iff_of_affine {g : ℝ → ℝ} {a b x : ℝ}
     have hder (t : ℝ) : HasDerivAt H (a * (1 - t) + b * t) t := by
       dsimp [H]
       convert (((hasDerivAt_id' t).const_mul a).fun_add
-        (((hasDerivAt_pow 2 t).const_mul (b - a)).div_const 2)) using 1 <;> ring
+        (((hasDerivAt_pow 2 t).const_mul (b - a)).div_const 2)) using 1
+      ring
     have hi := integral_eq_sub_of_hasDerivAt (a := 0) (b := y) (fun t _ => hder t)
       ((by fun_prop : Continuous fun t : ℝ => a * (1 - t) + b * t).intervalIntegrable 0 y)
     have hcongr := integral_congr_Ioo_of_le (μ := MeasureTheory.volume) (f := g) hy.1
@@ -92,6 +93,7 @@ theorem one_sub_scaleRatio_lt_iff_of_affine {g : ℝ → ℝ} {a b x : ℝ}
       have := mul_nonneg (show 0 ≤ 1 - 2 * t by linarith [ht.2]) (half_pos h).le
       linarith [hsym t]
     · refine ⟨0, ⟨le_rfl, hx.le⟩, Real.exp_lt_exp.mpr ?_⟩
-      norm_num [H] <;> linarith only [h]
+      norm_num [H]
+      linarith only [h]
 
 end intervalIntegral
