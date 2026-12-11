@@ -1,0 +1,238 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Probability.Kernel.Invariance
+import Mathlib.Topology.Sion
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Invasion rates on the extinction boundary
+
+The environmental coordinate is retained in the measure. The rate integral therefore includes
+both the integration over population densities and the sum over the finite environmental states.
+The separation argument concerns a compact convex set of *rate vectors*: compactness is not
+inferred from pointwise positivity on an arbitrary family of measures.
+-/
+
+@[expose] public section
+
+namespace PopulationDynamics.Invasion
+
+open MeasureTheory ProbabilityTheory Set Matrix
+open scoped NNReal ENNReal
+
+/-- A state consists of `n` nonnegative densities and one of `m` environments.
+A single environment models an unswitched system.
+
+Sources: Hening and Li, *Stationary distributions of persistent ecological systems*,
+arXiv:2003.04398v2, Sections 2–4. -/
+abbrev State (n m : ℕ) := (Fin n → ℝ≥0) × Fin m
+
+/-- A boundary law is a probability invariant at every nonnegative time under `K`, assigning
+zero mass to states at which all `n` species have positive density. No ergodicity is required.
+
+Sources: Hening and Li, arXiv:2003.04398v2, Sections 2, 3.1 and 4.1 (the set `Conv M`). -/
+def IsBoundaryLaw {n m : ℕ} (K : ℝ≥0 → Kernel (State n m) (State n m))
+    (μ : Measure (State n m)) : Prop :=
+  IsProbabilityMeasure μ ∧ (∀ t, (K t).Invariant μ) ∧ μ {z | ∀ i, 0 < z.1 i} = 0
+
+/-- A binary convex mixture of boundary laws for the same transition family remains a boundary
+law. The weights are nonnegative reals with sum one; either may be zero.
+
+Sources: Hening and Li, arXiv:2003.04398v2, Sections 2–4; convex closure derived here. -/
+theorem IsBoundaryLaw.mix {n m : ℕ} {K : ℝ≥0 → Kernel (State n m) (State n m)}
+    {μ ν : Measure (State n m)} (hμ : IsBoundaryLaw K μ) (hν : IsBoundaryLaw K ν)
+    (a b : ℝ≥0) (hab : a + b = 1) :
+    IsBoundaryLaw K ((a : ℝ≥0∞) • μ + (b : ℝ≥0∞) • ν) := by
+  obtain ⟨hμp, hμi, hμb⟩ := hμ
+  obtain ⟨hνp, hνi, hνb⟩ := hν
+  refine ⟨⟨?_⟩, fun t => ?_, ?_⟩
+  · simpa [add_apply, smul_apply, ← ENNReal.coe_add] using
+      congrArg (fun u : ℝ≥0 => (u : ℝ≥0∞)) hab
+  · change (K t) ∘ₘ _ = _
+    rw [Measure.comp_add, Measure.comp_smul, Measure.comp_smul, (hμi t).def, (hνi t).def]
+  · simp [add_apply, smul_apply, hμb, hνb]
+
+/-- For per-capita drift `f`, noise amplitude `g`, and environmental covariance `σ`, the
+logarithmic drift of species `i` at state `z` is `fᵢ(z) − σᵢᵢ gᵢ(z)² / 2`. A PDMP has `g = 0`.
+
+Sources: Hening and Li, arXiv:2003.04398v2, equations (2.3), (3.3), (4.3). -/
+noncomputable def logGrowth {n m : ℕ} (f g : Fin n → State n m → ℝ)
+    (σ : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) (z : State n m) : ℝ :=
+  f i z - σ i i * g i z ^ 2 / 2
+
+/-- For a joint law `μ` of densities and environment and corrected per-capita drifts `hᵢ`,
+`λᵢ(μ) = ∫ hᵢ dμ`. On a boundary probability law this integrates over extinction states.
+The integral is zero by convention if `hᵢ` is not integrable.
+
+Sources: Hening and Li, arXiv:2003.04398v2, equations (2.3), (3.3) and (4.3). -/
+noncomputable def invasionRate {n m : ℕ} (h : Fin n → State n m → ℝ)
+    (μ : Measure (State n m)) (i : Fin n) : ℝ := ∫ z, h i z ∂μ
+
+/-- In a finite mixture of measures the invasion rate is the same weighted sum of the component
+rates, provided the species' corrected drift is integrable under each component. The nonnegative
+weights need not sum to one for this identity; with unit sum they give a convex mixture.
+
+Sources: Hening and Li, arXiv:2003.04398v2, (2.3), (3.3), (4.3); linearity derived here. -/
+theorem invasionRate_mixture {n m k : ℕ} (h : Fin n → State n m → ℝ)
+    (μ : Fin k → Measure (State n m)) (w : Fin k → ℝ≥0) (i : Fin n)
+    (hint : ∀ j, Integrable (h i) (μ j)) :
+    invasionRate h (∑ j, (w j : ℝ≥0∞) • μ j) i = ∑ j, (w j : ℝ) * invasionRate h (μ j) i := by
+  unfold invasionRate
+  rw [integral_finsetSum_measure (fun j _ => (hint j).smul_measure (by simp))]
+  simp [integral_smul_measure]
+
+/-- The mean drift of the negative weighted log densities is the negative weighted sum of
+invasion rates: integrate `−∑ᵢ pᵢ hᵢ` where `hᵢ` is the Itô-corrected per-capita drift. This
+identity holds for all real species weights and any measure under which every `hᵢ` is integrable.
+It concerns the logarithm, not the generator of the exponential Lyapunov function.
+
+Sources: Hening and Li, arXiv:2003.04398v2, introduction and (2.3), (3.3), (4.3);
+weighted identity derived here. -/
+theorem integral_neg_weighted_logGrowth {n m : ℕ} (h : Fin n → State n m → ℝ)
+    (μ : Measure (State n m)) (p : Fin n → ℝ) (hint : ∀ i, Integrable (h i) μ) :
+    (∫ z, -(∑ i, p i * h i z) ∂μ) = -(p ⬝ᵥ invasionRate h μ) := by
+  rw [integral_neg, integral_finsetSum _ (fun i _ => (hint i).const_mul _)]
+  simp only [integral_const_mul, invasionRate, dotProduct]
+
+/-- On a state with all densities strictly positive, applying the drift and diagonal diffusion
+terms of the population generator to the separable potential `−∑ᵢ pᵢ log xᵢ` gives minus the
+weighted corrected growth. Mixed second derivatives and the switching term vanish for this
+potential. Weights, drift, amplitude, and the entries of the covariance are real; the algebraic
+identity itself needs no definiteness assumption. It does not evaluate logarithms on the boundary.
+
+Sources: Hening and Li, arXiv:2003.04398v2, (2.1), (3.1), (4.1), (4.3);
+Benaïm, *Stochastic persistence*, arXiv:1806.08450, proofs of Theorems 5.1 and 6.1. -/
+theorem generator_neg_weighted_log {n m : ℕ} (f g : Fin n → State n m → ℝ)
+    (σ : Matrix (Fin n) (Fin n) ℝ) (p : Fin n → ℝ) (z : State n m)
+    (hz : ∀ i, 0 < z.1 i) :
+    (∑ i, (-p i) * (deriv Real.log (z.1 i) * (z.1 i : ℝ) * f i z +
+      deriv (deriv Real.log) (z.1 i) * (z.1 i : ℝ) ^ 2 * σ i i * g i z ^ 2 / 2)) =
+      -(p ⬝ᵥ fun i => logGrowth f g σ i z) := by
+  rw [dotProduct, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hx : (z.1 i : ℝ) ≠ 0 := by exact_mod_cast (hz i).ne'
+  rw [Real.deriv_log, Real.deriv_log']
+  change -p i * (_ + deriv (fun x : ℝ => x⁻¹) _ * _ * _ * _ / 2) = _
+  rw [deriv_inv]
+  unfold logGrowth
+  field_simp
+  <;> ring
+
+private noncomputable def payoff {n : ℕ} (r : Fin n → ℝ) : (Fin n → ℝ) →ₗ[ℝ] ℝ where
+  toFun p := r ⬝ᵥ p
+  map_add' _ _ := dotProduct_add _ _ _
+  map_smul' _ _ := dotProduct_smul _ _ _
+
+private theorem continuous_payoff {n : ℕ} (r : Fin n → ℝ) : Continuous (payoff r) := by
+  change Continuous fun p : Fin n → ℝ => ∑ i, r i * p i
+  fun_prop
+
+/-- For a nonempty compact convex set `C` of invasion-rate vectors in finitely many species,
+each vector has a positive component if and only if one strictly positive weight per species
+makes **every** weighted rate at least one. The unit margin is a normalization by positive
+rescaling, not a lower bound on the growth rate of any particular species.
+
+Sources: Hening and Li, arXiv:2003.04398v2, introduction and Theorems 2.1, 3.1, 4.1
+(boundary criterion); compact convex minimax equivalence derived here using Sion's theorem. -/
+theorem invasion_criterion_iff_weighted {n : ℕ} {C : Set (Fin n → ℝ)}
+    (hne : C.Nonempty) (hcompact : IsCompact C) (hconv : Convex ℝ C) :
+    (∀ r ∈ C, ∃ i, 0 < r i) ↔
+      ∃ p : Fin n → ℝ, (∀ i, 0 < p i) ∧ ∀ r ∈ C, 1 ≤ p ⬝ᵥ r := by
+  classical
+  constructor
+  · intro hinv
+    let W : Set (Fin n → ℝ) := Icc 0 1
+    have hW : Convex ℝ W := convex_Icc _ _
+    obtain ⟨r, hr, p, hp, hs⟩ := Sion.exists_isSaddlePointOn
+      (f := fun r p : Fin n → ℝ => r ⬝ᵥ p) hne hconv hcompact
+      (fun q _ => by simpa only [dotProduct_comm _ q] using
+        (continuous_payoff q).continuousOn.lowerSemicontinuousOn (s := C))
+      (fun q _ => by simpa only [dotProduct_comm _ q] using ((payoff q).convexOn hconv).quasiconvexOn)
+      hW (show W.Nonempty from ⟨0, le_rfl, zero_le_one⟩) isCompact_Icc
+      (fun v _ => (continuous_payoff v).continuousOn.upperSemicontinuousOn)
+      (fun v _ => ((payoff v).concaveOn hW).quasiconcaveOn)
+    obtain ⟨i, hi⟩ := hinv r hr
+    have he : Pi.single i (1 : ℝ) ∈ W := by
+      constructor <;> intro j <;> by_cases hij : j = i <;> simp [Pi.single_apply, hij, eq_comm]
+    have hmin (v) (hv : v ∈ C) : r i ≤ v ⬝ᵥ p := by
+      simpa only [dotProduct_single_one] using hs v hv _ he
+    obtain ⟨u, _, hu⟩ := hcompact.exists_isMinOn hne (continuous_payoff (fun _ => 1)).continuousOn
+    let a := (|payoff (fun _ => 1) u| + 1) / r i
+    have ha : 0 < a := div_pos (by positivity) hi
+    refine ⟨fun j => a * p j + 1, fun j => by linarith [mul_nonneg ha.le (hp.1 j)],
+      fun v hv => ?_⟩
+    have hscale := mul_le_mul_of_nonneg_left (hmin v hv) ha.le
+    have heq : a * r i = |payoff (fun _ => 1) u| + 1 := div_mul_cancel₀ _ hi.ne'
+    rw [heq, dotProduct_comm v p] at hscale
+    change 1 ≤ (a • p + 1) ⬝ᵥ v
+    rw [add_dotProduct, smul_dotProduct, smul_eq_mul]
+    have hsum : payoff (fun _ => 1) u ≤ (1 : Fin n → ℝ) ⬝ᵥ v := hu hv
+    linarith [neg_abs_le (payoff (fun _ => 1) u)]
+  · rintro ⟨p, hp, h⟩ r hr
+    by_contra! hn
+    have hnon : p ⬝ᵥ r ≤ 0 := Finset.sum_nonpos fun i _ => mul_nonpos_of_nonneg_of_nonpos (hp i).le (hn i)
+    linarith [h r hr]
+
+/-- Suppose the vectors of integrated log-growth rates of **all** invariant boundary probabilities
+form a nonempty compact convex set, and all the species' log drifts are integrable under each
+such law. If every such law has a positive invasion rate, then a single positive species weighting
+makes the expected negative log drift at most `−1` for every boundary law.
+
+Sources: Hening and Li, arXiv:2003.04398v2, introduction and (2.3), (3.3), (4.3);
+quantitative weighted-drift consequence derived here. -/
+theorem exists_uniform_boundary_drift {n m : ℕ} (K : ℝ≥0 → Kernel (State n m) (State n m))
+    (h : Fin n → State n m → ℝ) (hne : ∃ μ, IsBoundaryLaw K μ)
+    (hcompact : IsCompact (invasionRate h '' {μ | IsBoundaryLaw K μ}))
+    (hconv : Convex ℝ (invasionRate h '' {μ | IsBoundaryLaw K μ}))
+    (hint : ∀ μ, IsBoundaryLaw K μ → ∀ i, Integrable (h i) μ)
+    (hpos : ∀ μ, IsBoundaryLaw K μ → ∃ i, 0 < invasionRate h μ i) :
+    ∃ p : Fin n → ℝ, (∀ i, 0 < p i) ∧ ∀ μ, IsBoundaryLaw K μ →
+      (∫ z, -(∑ i, p i * h i z) ∂μ) ≤ -1 := by
+  have hn : ({μ | IsBoundaryLaw K μ} : Set _).Nonempty := hne
+  obtain ⟨p, hp, hbound⟩ := (invasion_criterion_iff_weighted (hn.image _) hcompact hconv).1
+    (by rintro _ ⟨μ, hμ, rfl⟩; exact hpos μ hμ)
+  exact ⟨p, hp, fun μ hμ => by
+    rw [integral_neg_weighted_logGrowth h μ p (hint μ hμ)]
+    exact neg_le_neg (hbound _ ⟨μ, hμ, rfl⟩)⟩
+
+/-- In the two-competitor boundary rate diagram, suppose both rates at the empty community are
+positive. On each single-species axis suppose the resident rate is zero and the other species'
+rate is positive. Then every vector in the convex hull of these three rate vectors has a positive
+coordinate. The sum of the two rates is a separating functional even on the edges and vertices.
+
+Sources: Hening and Li, arXiv:2003.04398v2, Section 6.3, Theorem 6.1; convex-hull calculation
+derived here. -/
+theorem two_species_mutual_invasion {o a b : Fin 2 → ℝ}
+    (ho : ∀ i, 0 < o i) (ha : a 0 = 0 ∧ 0 < a 1) (hb : 0 < b 0 ∧ b 1 = 0) :
+    ∀ v ∈ convexHull ℝ ({o, a, b} : Set (Fin 2 → ℝ)), ∃ i, 0 < v i := by
+  let L := payoff (fun _ : Fin 2 => 1)
+  have hL (v : Fin 2 → ℝ) : L v = v 0 + v 1 := by simp [L, payoff, dotProduct, Fin.sum_univ_two]
+  have hsub : ({o, a, b} : Set (Fin 2 → ℝ)) ⊆ L ⁻¹' Ioi 0 := by
+    intro v hv
+    change 0 < L v
+    rw [hL]
+    rcases hv with (rfl | rfl | hv)
+    · exact add_pos (ho _) (ho _)
+    · simpa [ha.1] using ha.2
+    · obtain rfl : v = b := hv
+      simpa [hb.2] using hb.1
+  intro v hv
+  have hh : 0 < L v := convexHull_min hsub ((convex_Ioi (0 : ℝ)).linear_preimage L) hv
+  rw [hL] at hh
+  by_contra! h
+  linarith [h 0, h 1]
+
+end PopulationDynamics.Invasion
