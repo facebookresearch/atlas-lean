@@ -28,7 +28,8 @@ private noncomputable def params : Parameters 1 2 2 2 1 where
   calibration := 3 / 2
   reference := fun _ => 1
   covariate := fun _ _ => 2
-  prevalence := fun _ _ => ⟨1 / 2, by constructor <;> norm_num⟩
+  prevalence d := if d = 0 then ⟨1 / 2, by constructor <;> norm_num⟩
+    else ⟨1 / 3, by constructor <;> norm_num⟩
   association := fun _ _ => -1
   effectSD := 1
   loadingAmplitude := 2
@@ -69,6 +70,11 @@ example (j : Fin 2) :
 example (j : Fin 2) :
     (∫ x, x ∂(model.diseasePrior 0 0 : Measure (GridVector 2))) j = -1 := by
   norm_num [model, signatureMixtureDiseaseHazardWithGaussianProcessLoadings, gaussian, params]
+
+example (j : Fin 2) :
+    (∫ x, x ∂(model.diseasePrior 0 1 : Measure (GridVector 2))) j = Real.log (1 / 2) - 1 := by
+  norm_num [model, signatureMixtureDiseaseHazardWithGaussianProcessLoadings, gaussian, params,
+    sub_eq_add_neg]
 
 example : firstOnset (T := 2) (fun _ => true) = 0 := by decide
 
