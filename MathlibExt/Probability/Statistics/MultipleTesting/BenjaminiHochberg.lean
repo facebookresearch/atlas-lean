@@ -23,10 +23,11 @@ finds the largest `k ≤ m` such that at least `k` p-values are `≤ q k / m` (e
 `≤ q k / m`. With `H0` the set of true null hypotheses, the false discovery proportion is
 `|R ∩ H0| / max |R| 1`, and the false discovery rate (FDR) is its expectation.
 
-Benjamini and Hochberg proved that for independent p-values, with the true-null p-values
-super-uniform (valid: `P(p_i ≤ t) ≤ t` for `t ∈ [0, 1]`, as for uniform or properly calibrated
-discrete p-values), the procedure controls the FDR at level `q |H0| / m ≤ q`, whatever the
-distribution of the false-null p-values. This is the multiple-testing guarantee used for
+Benjamini and Hochberg proved that for independent p-values with uniform true-null p-values the
+procedure controls the FDR at level `q |H0| / m ≤ q`, whatever the distribution of the false-null
+p-values; Benjamini and Yekutieli (2001, Theorem 5.1) extended this to super-uniform (valid:
+`P(p_i ≤ t) ≤ t` for `t ∈ [0, 1]`) true-null p-values, such as properly calibrated discrete
+p-values. This is the multiple-testing guarantee used for
 genome-wide association and differential-expression analyses. Benjamini and Yekutieli showed
 that, with no assumption on the dependence among the p-values, running BH at the smaller level
 `q / H_m` (`H_m = ∑_{k=1}^m 1/k` the harmonic number) still controls the FDR at `q |H0| / m`, and
@@ -62,6 +63,7 @@ GWAS p-values) satisfies it.
 
 * `bhIndex_le_numBelow`, `le_bhIndex`: `bhIndex q p` is the largest qualifying `k`.
 * `card_bhRejections`: BH at level `q ≥ 0` rejects exactly `bhIndex q p` hypotheses.
+* `le_of_mem_bhRejections`: at a level `q ≥ 0`, every p-value that BH rejects is at most `q`.
 * `mem_bhRejections_iff_le_bhIndex_update`, `mem_bhRejections_iff_bhIndex_eq_update`: the
   leave-one-out characterisation of a rejection, via the index with the p-value replaced by `0`
   (Fithian–Lei 2020, Lemma 1).
@@ -137,6 +139,19 @@ theorem le_bhIndex {q : ℝ} {p : Fin m → ℝ} {k : ℕ} (hk : k ≤ m)
 theorem card_bhRejections {q : ℝ} (hq : 0 ≤ q) (p : Fin m → ℝ) :
     (bhRejections q p).card = bhIndex q p :=
   numBelow_stepUpIndex (c := fun k => q * (k : ℝ) / m) (fun _ _ h => by dsimp only; gcongr) p
+
+/-- **Benjamini–Hochberg rejects only p-values at most the level.** At a level `q ≥ 0`, every
+hypothesis `i` that the BH procedure rejects has p-value `p i ≤ q`: its threshold `q k / m`, at
+the step-up index `k ≤ m`, is at most `q`. So BH rejects a subset of the hypotheses that the
+uncorrected test at level `q` rejects. -/
+theorem le_of_mem_bhRejections {q : ℝ} (hq : 0 ≤ q) {p : Fin m → ℝ} {i : Fin m}
+    (hi : i ∈ bhRejections q p) : p i ≤ q := by
+  have hm : (0 : ℝ) < m := by exact_mod_cast i.pos
+  have hk : (bhIndex q p : ℝ) ≤ m := by exact_mod_cast bhIndex_le q p
+  simp only [bhRejections, Finset.mem_filter, Finset.mem_univ, true_and] at hi
+  refine hi.trans ?_
+  rw [div_le_iff₀ hm]
+  exact mul_le_mul_of_nonneg_left hk hq
 
 private theorem threshold_mono {m k l : ℕ} {q : ℝ} (hq : 0 ≤ q) (hkl : k ≤ l) :
     q * (k : ℝ) / m ≤ q * (l : ℝ) / m := by
@@ -556,19 +571,15 @@ theorem integral_falseDiscoveryProportion_bhRejections_le_of_arbitrary_dependenc
 
 /-! ### Positive regression dependency on the true nulls (PRDS) -/
 
-/-- **PRDS on `H0`** (Benjamini–Yekutieli 2001, §2.2), stated for the p-value vector
-`P = (p 0, …, p (m - 1))`: for every true null `i ∈ H0` and every measurable increasing set
-`D ⊆ ℝ^m` (`IsUpperSet D` for the coordinatewise order), the conditional probability
-`x ↦ P(P ∈ D | p i = x)` has a nondecreasing version. The conditional probability is Mathlib's
-regular conditional distribution `condDistrib P (p i) μ`, which is determined only up to
-`μ.map (p i)`-null sets, hence the "version" (`=ᵐ`) quantifier. Larger p-values are less
-significant, so `D` increasing means "closed under making p-values larger". It is stated for a
-nonzero finite measure, and depends on `μ` only up to a positive factor; under the zero measure,
-which is excluded, every almost-everywhere statement holds and every p-value vector would be
-PRDS. It is a statement about the laws of the p-values only when they are almost everywhere
-measurable, as in every result below: for a non-measurable `p i`, `μ.map (p i)` is not the law
-of `p i` but Mathlib's fallback, an arbitrary Dirac mass, and the condition then holds with a
-constant `g`. -/
+/-- **Positive regression dependence on a subset.** On a nonzero finite measure space, p-values
+$p_1, \dots, p_m$ are positively regression dependent on a subset $H_0$ (PRDS) if, for every
+$i \in H_0$ and every measurable increasing set $D \subseteq \mathbb{R}^m$,
+$x \mapsto P((p_1, \dots, p_m) \in D \mid p_i = x)$ has a nondecreasing version (a version of the
+regular conditional distribution, determined up to null sets of the law of $p_i$). Larger p-values
+being less significant, this is positive dependence.
+
+Source: Y. Benjamini and D. Yekutieli, "The control of the false discovery rate in multiple testing
+under dependency", *Annals of Statistics* 29 (2001), 1165–1188. -/
 def IsPRDSOn {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ] [NeZero μ]
     (p : Fin m → Ω → ℝ) (H0 : Finset (Fin m)) : Prop :=
   ∀ i ∈ H0, ∀ D : Set (Fin m → ℝ), MeasurableSet D → IsUpperSet D →
@@ -740,10 +751,10 @@ theorem isPRDSOn_empty {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFi
   intro i hi
   simp at hi
 
-/-- **Deterministic positive dependence is PRDS.** If for each true null `i` the whole p-value
-vector is a coordinatewise nondecreasing function `F` of `p i`, then `p` is PRDS on `H0`: the
-conditional probability of an increasing set is the indicator of the upper set `F ⁻¹' D`. The
-comonotone family `p j = U` for all `j` (perfect positive dependence) is the main instance. -/
+/-- **Deterministic positive dependence is positive regression dependence.** On a nonzero finite
+measure space, let the p-values be measurable, and suppose for each $i \in H_0$ the whole vector
+$(p_1, \dots, p_m)$ is a coordinatewise nondecreasing function of $p_i$. Then the p-values are PRDS
+on $H_0$. -/
 theorem isPRDSOn_of_monotone_comp {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsFiniteMeasure μ] [NeZero μ]
     (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i)) (H0 : Finset (Fin m))
@@ -971,14 +982,10 @@ private theorem integral_bh_contribution_le_of_isPRDSOn {Ω : Type*} [Measurable
       linarith
     _ = q / m := mul_one _
 
-/-- **Benjamini–Yekutieli FDR control under PRDS.** If the p-values are PRDS on the set `H0` of
-true nulls (`IsPRDSOn`) and every true-null p-value is valid (super-uniform:
-`μ {p i ≤ t} ≤ t` for `t ∈ [0, 1]`), then the unmodified BH procedure at level `q ∈ [0, 1]` has
-false discovery rate at most `q |H0| / m`. Nothing is assumed about the false-null p-values beyond
-measurability and the joint PRDS condition. Independent p-values are PRDS
-(`isPRDSOn_of_iIndepFun`), so this generalizes
-`integral_falseDiscoveryProportion_bhRejections_le_of_isValidPValue`. (For `m = 0` both sides
-are `0`.)
+/-- **False discovery rate control of Benjamini–Hochberg under positive regression dependence.** Let
+$p_1, \dots, p_m$ be measurable p-values on a probability space, PRDS on the set $H_0$ of true
+nulls, with every true-null p-value valid ($P(p_i \le t) \le t$ for $t \in [0, 1]$). Then the
+Benjamini–Hochberg procedure at level $q \in [0, 1]$ has false discovery rate at most $q|H_0|/m$.
 
 Source: Benjamini & Yekutieli, *The control of the false discovery rate in multiple testing under
 dependency*, Ann. Statist. 29 (2001), 1165–1188, Theorem 1.2. -/

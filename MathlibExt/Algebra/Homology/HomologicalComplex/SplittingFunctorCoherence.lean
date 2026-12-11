@@ -51,13 +51,9 @@ r=h d h commutes with transport: (s.ofIso e).reflexive=s.reflexive.ofIso e.
 lemma ofIso_reflexive (s : Splitting K) (e : K ≅ L) :
     (s.ofIso e).reflexive = s.reflexive.ofIso e := by
   ext i j
-  have hi : e.hom.f i ≫ e.inv.f i = 𝟙 (K.X i) := by
-    simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
-      congrArg (fun f : K ⟶ K => f.f i) e.hom_inv_id
-  have hi' {Y : C} (f : K.X i ⟶ Y) : e.hom.f i ≫ e.inv.f i ≫ f = f := by
-    rw [← Category.assoc, hi, Category.id_comp]
   simp only [reflexive_hom, ofIso_hom, Category.assoc]
-  rw [e.hom.comm_assoc j i, hi']
+  rw [e.hom.comm_assoc j i]
+  simp only [← Hom.isoApp_hom e, ← Hom.isoApp_inv e, Iso.hom_inv_id_assoc]
 
 variable {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D]
 
@@ -123,9 +119,6 @@ e).normalize=s.normalize.ofIso e.
 -/
 lemma ofIso_normalize (s : Splitting K) (e : K ≅ L) :
     (s.ofIso e).normalize = s.normalize.ofIso e := by
-  have hi (i : ι) : e.hom.f i ≫ e.inv.f i = 𝟙 (K.X i) := by
-    simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
-      congrArg (fun f : K ⟶ K => f.f i) e.hom_inv_id
   have ha (i : ι) :
       (𝟙 (L.X i) - L.d i (c.next i) ≫ e.inv.f (c.next i) ≫
           s.reflexive.hom (c.next i) i ≫ e.hom.f i) ≫ e.inv.f i =
@@ -133,7 +126,8 @@ lemma ofIso_normalize (s : Splitting K) (e : K ≅ L) :
           (𝟙 (K.X i) - K.d i (c.next i) ≫ s.reflexive.hom (c.next i) i) := by
     simp only [Preadditive.sub_comp, Preadditive.comp_sub,
       Category.id_comp, Category.comp_id, Category.assoc]
-    rw [← e.inv.comm_assoc i (c.next i), hi i, Category.comp_id]
+    rw [← e.inv.comm_assoc i (c.next i)]
+    simp only [← Hom.isoApp_hom e, ← Hom.isoApp_inv e, Iso.hom_inv_id, Category.comp_id]
   ext i j
   simp only [normalize_hom, ofIso_reflexive, ofIso_hom, Category.assoc]
   calc

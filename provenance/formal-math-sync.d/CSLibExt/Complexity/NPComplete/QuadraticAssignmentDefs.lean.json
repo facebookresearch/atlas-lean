@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/QuadraticAssignmentDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62955f00ea7d56c725546e94630a4b9538d43f13c75f1c193a83b5945537bf5a", "rationale": "Moved `QuadraticAssignmentInstance`, `WellFormed`, `QuadraticAssignmentFeasible`, `quadraticAssignmentDec` from WantedExt/Complexity/NPComplete/QuadraticAssignmentWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
-  ]
-}

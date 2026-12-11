@@ -166,6 +166,28 @@ private lemma norm_sgn {κ : Type*} (y : κ → Complex) (i : κ) :
       Real.norm_eq_abs, abs_of_nonneg (Complex.norm_nonneg _), ite_eq_right h]
     exact div_self (fun e => h (norm_eq_zero.mp e))
 
+/-- For complex-valued `y` on a finite measurable type with measurable singletons and an
+exponent `r` with `r ≠ 0` and `r ≠ ⊤`, the real counting-measure `L^r` norm of `y`, raised to
+the power `r.toReal`, is `∑ i, ‖y i‖ ^ r.toReal`. -/
+private lemma eLpNorm_count_toReal_rpow {α : Type*} [Fintype α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (y : α → Complex) {r : ENNReal}
+    (hr0 : r ≠ 0) (hrt : r ≠ ⊤) :
+    (eLpNorm y r Measure.count).toReal ^ r.toReal = ∑ i, ‖y i‖ ^ r.toReal := by
+  have hSnn : 0 ≤ ∑ i, ‖y i‖ ^ r.toReal :=
+    Finset.sum_nonneg fun i _ => Real.rpow_nonneg (Complex.norm_nonneg _) _
+  have hinner : (∑ i, ‖y i‖ₑ ^ r.toReal) =
+      ENNReal.ofReal (∑ i, ‖y i‖ ^ r.toReal) := by
+    rw [ENNReal.ofReal_sum_of_nonneg (fun i _ =>
+      Real.rpow_nonneg (Complex.norm_nonneg _) _)]
+    apply Finset.sum_congr rfl; intro i _
+    rw [enorm_complex_eq_ofReal,
+      ENNReal.ofReal_rpow_of_nonneg (Complex.norm_nonneg _)
+        ENNReal.toReal_nonneg]
+  have hy : AEStronglyMeasurable y Measure.count := .of_discrete
+  rw [ENNReal.toReal_rpow, eLpNorm_eq_eLpNorm' hr0 hrt hy,
+    ← lintegral_rpow_eNorm_eq_rpow_eLpNorm' (ENNReal.toReal_pos hr0 hrt),
+    lintegral_count, tsum_fintype, hinner, ENNReal.toReal_ofReal hSnn]
+
 private lemma dual_attain {κ : Type*} [Fintype κ]
     [MeasurableSpace κ]
     [MeasurableSingletonClass κ] (y : κ → Complex) (hy : y ≠ 0)
@@ -231,27 +253,8 @@ private lemma dual_attain {κ : Type*} [Fintype κ]
       rwa [ENNReal.toReal_one] at h
     have hqpos : 0 < q.toReal := one_pos.trans_le hq1r
     have hqne0 : q.toReal ≠ 0 := ne_of_gt hqpos
-    have hinner : (∑ k, ‖y k‖ₑ ^ q.toReal) =
-        ENNReal.ofReal (∑ k, ‖y k‖ ^ q.toReal) := by
-      rw [ENNReal.ofReal_sum_of_nonneg (fun k _ =>
-        Real.rpow_nonneg (Complex.norm_nonneg _) _)]
-      apply Finset.sum_congr rfl; intro k _
-      rw [enorm_complex_eq_ofReal,
-        ENNReal.ofReal_rpow_of_nonneg (Complex.norm_nonneg _)
-          ENNReal.toReal_nonneg]
-    have h1qnn : 0 ≤ 1 / q.toReal := le_of_lt (one_div_pos.mpr hqpos)
-    have hSnn : 0 ≤ ∑ k, ‖y k‖ ^ q.toReal :=
-      Finset.sum_nonneg fun k _ =>
-        Real.rpow_nonneg (Complex.norm_nonneg _) _
-    have hAeq : A = (∑ k, ‖y k‖ ^ q.toReal) ^ (1 / q.toReal) := by
-      rw [hA, eLpNorm_count_eq_sum y hq0 hqtop, hinner,
-        ENNReal.ofReal_rpow_of_nonneg hSnn h1qnn,
-        ENNReal.toReal_ofReal (Real.rpow_nonneg hSnn _)]
-    have hS : ∑ k, ‖y k‖ ^ q.toReal = A ^ q.toReal := by
-      have h1 : ((∑ k, ‖y k‖ ^ q.toReal) ^ (1 / q.toReal)) ^ q.toReal
-          = (∑ k, ‖y k‖ ^ q.toReal) := by
-        rw [← Real.rpow_mul hSnn, div_mul_cancel₀ 1 hqne0, Real.rpow_one]
-      rw [← h1, hAeq]
+    have hS : ∑ k, ‖y k‖ ^ q.toReal = A ^ q.toReal :=
+      (eLpNorm_count_toReal_rpow y hq0 hqtop).symm
     set e := q.toReal - 1 with he
     have he_nn : 0 ≤ e := by rw [he]; linarith [hq1r]
     have hAe : A ^ e ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hApos e)
@@ -517,27 +520,9 @@ private lemma fam_bound {α : Type*} [Finite α]
           simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
             mul_zero, sub_zero]
         rw [hre, mul_comm, ← Real.rpow_def_of_pos hpos, ite_eq_right hh]
-    have hSnn : 0 ≤ ∑ i, ‖h i‖ ^ r.toReal :=
-      Finset.sum_nonneg fun i _ => Real.rpow_nonneg (Complex.norm_nonneg _) _
-    have h1Pnn : (0 : ℝ) ≤ 1 / r.toReal := le_of_lt (one_div_pos.mpr hP)
-    have hinner_h : (∑ i, ‖h i‖ₑ ^ r.toReal) =
-        ENNReal.ofReal (∑ i, ‖h i‖ ^ r.toReal) := by
-      rw [ENNReal.ofReal_sum_of_nonneg (fun i _ =>
-        Real.rpow_nonneg (Complex.norm_nonneg _) _)]
-      apply Finset.sum_congr rfl; intro i _
-      rw [enorm_complex_eq_ofReal,
-        ENNReal.ofReal_rpow_of_nonneg (Complex.norm_nonneg _)
-          ENNReal.toReal_nonneg]
-    have hAeq_h : (eLpNorm h r Measure.count).toReal =
-        (∑ i, ‖h i‖ ^ r.toReal) ^ (1 / r.toReal) := by
-      rw [eLpNorm_count_eq_sum h hr_ne0 hrT, hinner_h,
-        ENNReal.ofReal_rpow_of_nonneg hSnn h1Pnn,
-        ENNReal.toReal_ofReal (Real.rpow_nonneg hSnn _)]
     have hSh : ∑ i, ‖h i‖ ^ r.toReal = 1 := by
-      have h4 : ((∑ i, ‖h i‖ ^ r.toReal) ^ (1 / r.toReal)) ^ r.toReal
-          = (∑ i, ‖h i‖ ^ r.toReal) := by
-        rw [← Real.rpow_mul hSnn, div_mul_cancel₀ 1 hP.ne', Real.rpow_one]
-      rw [← h4, ← hAeq_h, hnorm, ENNReal.toReal_one, Real.one_rpow]
+      rw [← eLpNorm_count_toReal_rpow h hr_ne0 hrT, hnorm, ENNReal.toReal_one,
+        Real.one_rpow]
     have hHθ : H ((θ : ℝ) : ℂ) = h := by
       funext i
       rw [hH]
@@ -562,20 +547,18 @@ private lemma fam_bound {α : Type*} [Finite α]
             Real.rpow_zero, ENNReal.ofReal_one]
         rw [← h1l]
         exact le_iSup (fun i => ‖H z i‖ₑ) i₁
-    have bnd_fin : ∀ s : ENNReal, 1 ≤ s → ∀ z : ℂ,
-        (A z).re * s.toReal = r.toReal →
+    have bnd_fin : ∀ s : ENNReal, 1 ≤ s → s ≠ ⊤ → ∀ z : ℂ,
+        (A z).re = r.toReal * (s⁻¹).toReal →
         eLpNorm (H z) s Measure.count = 1 := by
-      intro s hs z hre
-      have hsT : s ≠ ⊤ := by
-        rintro rfl
-        rw [ENNReal.toReal_top, mul_zero] at hre
-        exact hP.ne' hre.symm
+      intro s hs hsT z hre
       have hs0 : s ≠ 0 := ne_of_gt (one_pos.trans_le hs)
       have hRle : 1 ≤ s.toReal := by
         have h := (ENNReal.toReal_le_toReal (by simp : (1 : ENNReal) ≠ ⊤)
           hsT).mpr hs
         rwa [ENNReal.toReal_one] at h
       have hR : 0 < s.toReal := zero_lt_one.trans_le hRle
+      have hreP : (A z).re * s.toReal = r.toReal := by
+        rw [hre, mul_assoc, ENNReal.toReal_inv, inv_mul_cancel₀ hR.ne', mul_one]
       have hpt : ∀ i, ‖H z i‖ ^ s.toReal = ‖h i‖ ^ r.toReal := by
         intro i
         rw [hHnorm z i]
@@ -583,21 +566,19 @@ private lemma fam_bound {α : Type*} [Finite α]
         · rw [ite_eq_left hh]
           have hh0 : ‖h i‖ = 0 := norm_eq_zero.mpr hh
           rw [hh0, Real.zero_rpow (ne_of_gt hR), Real.zero_rpow hP.ne']
-        · rw [ite_eq_right hh, ← Real.rpow_mul (Complex.norm_nonneg _), hre]
-      have htm : ∀ i, ‖H z i‖ₑ ^ s.toReal =
-          ENNReal.ofReal (‖h i‖ ^ r.toReal) := by
-        intro i
-        rw [enorm_complex_eq_ofReal,
-          ENNReal.ofReal_rpow_of_nonneg (Complex.norm_nonneg _)
-            ENNReal.toReal_nonneg,
-          hpt i]
-      have hsumH : (∑ i, ‖H z i‖ₑ ^ s.toReal) = 1 := by
-        rw [Finset.sum_congr rfl (fun i _ => htm i),
-          ← ENNReal.ofReal_sum_of_nonneg (fun i _ =>
-            Real.rpow_nonneg (Complex.norm_nonneg _) _),
-          hSh, ENNReal.ofReal_one]
-      rw [eLpNorm_count_eq_sum _ hs0 hsT, hsumH]
-      simp
+        · rw [ite_eq_right hh, ← Real.rpow_mul (Complex.norm_nonneg _), hreP]
+      rw [← ENNReal.toReal_eq_one_iff,
+        ← Real.rpow_left_inj ENNReal.toReal_nonneg zero_le_one hR.ne',
+        eLpNorm_count_toReal_rpow (H z) hs0 hsT,
+        Finset.sum_congr rfl (fun i _ => hpt i),
+        hSh, Real.one_rpow]
+    have bnd_end : ∀ s : ENNReal, 1 ≤ s → ∀ z : ℂ,
+        (A z).re = r.toReal * (s⁻¹).toReal →
+        eLpNorm (H z) s Measure.count = 1 := by
+      intro s hs z hre
+      rcases eq_or_ne s ⊤ with rfl | hsT
+      · exact bnd_top z (by rw [hre]; simp)
+      · exact bnd_fin s hs hsT z hre
     have hre_z0 : ∀ z : ℂ, z.re = 0 → (A z).re =
         r.toReal * (r₀⁻¹).toReal := by
       intro z hz
@@ -606,40 +587,10 @@ private lemma fam_bound {α : Type*} [Finite α]
         r.toReal * (r₁⁻¹).toReal := by
       intro z hz
       rw [hAre z, hz, sub_self, zero_mul, one_mul, zero_add]
-    have bnd0 : ∀ z : ℂ, z.re = 0 → eLpNorm (H z) r₀ Measure.count = 1 := by
-      intro z hz
-      rcases eq_or_ne r₀ ⊤ with rfl | hr0T
-      · have hre0 : (A z).re = 0 := by
-          rw [hre_z0 z hz]
-          simp
-        exact bnd_top z hre0
-      · have hR₀le : 1 ≤ r₀.toReal := by
-          have h := (ENNReal.toReal_le_toReal (by simp : (1 : ENNReal) ≠ ⊤)
-            hr0T).mpr hr0
-          rwa [ENNReal.toReal_one] at h
-        have hPR : (r₀⁻¹).toReal * r₀.toReal = 1 := by
-          rw [ENNReal.toReal_inv,
-            inv_mul_cancel₀ (ne_of_gt (zero_lt_one.trans_le hR₀le))]
-        have hreP : (A z).re * r₀.toReal = r.toReal := by
-          rw [hre_z0 z hz, mul_assoc, hPR, mul_one]
-        exact bnd_fin r₀ hr0 z hreP
-    have bnd1 : ∀ z : ℂ, z.re = 1 → eLpNorm (H z) r₁ Measure.count = 1 := by
-      intro z hz
-      rcases eq_or_ne r₁ ⊤ with rfl | hr1T
-      · have hre1 : (A z).re = 0 := by
-          rw [hre_z1 z hz]
-          simp
-        exact bnd_top z hre1
-      · have hR₁le : 1 ≤ r₁.toReal := by
-          have h := (ENNReal.toReal_le_toReal (by simp : (1 : ENNReal) ≠ ⊤)
-            hr1T).mpr hr1
-          rwa [ENNReal.toReal_one] at h
-        have hPR : (r₁⁻¹).toReal * r₁.toReal = 1 := by
-          rw [ENNReal.toReal_inv,
-            inv_mul_cancel₀ (ne_of_gt (zero_lt_one.trans_le hR₁le))]
-        have hreP : (A z).re * r₁.toReal = r.toReal := by
-          rw [hre_z1 z hz, mul_assoc, hPR, mul_one]
-        exact bnd_fin r₁ hr1 z hreP
+    have bnd0 : ∀ z : ℂ, z.re = 0 → eLpNorm (H z) r₀ Measure.count = 1 :=
+      fun z hz => bnd_end r₀ hr0 z (hre_z0 z hz)
+    have bnd1 : ∀ z : ℂ, z.re = 1 → eLpNorm (H z) r₁ Measure.count = 1 :=
+      fun z hz => bnd_end r₁ hr1 z (hre_z1 z hz)
     have hA_diff : Differentiable ℂ A := by
       rw [hA]
       show Differentiable ℂ (fun z : ℂ =>
@@ -721,6 +672,30 @@ private lemma fam_bound {α : Type*} [Finite α]
             _ ≤ _ + _ := le_add_of_nonneg_left
                 (Real.rpow_nonneg (Complex.norm_nonneg _) _)
     exact ⟨H, hHθ, bnd0, bnd1, hHdiff, hHbdd⟩
+
+/-- Boundary estimate for the pairing of complex-valued functions `f` on a measurable type `ι`
+and `y`, `g` on a finite measurable type `κ` with measurable singletons: if
+`q⁻¹ + q'⁻¹ = 1`, `M ≠ ⊤`,
+`eLpNorm y q count ≤ M * eLpNorm f p count`, `eLpNorm f p count = 1` and
+`eLpNorm g q' count = 1`, then `‖∑ k, y k * g k‖ ≤ M.toReal`. -/
+private lemma pairing_le_toReal {ι κ : Type*} [Fintype κ] [MeasurableSpace ι]
+    [MeasurableSpace κ] [MeasurableSingletonClass κ] {f : ι → Complex}
+    {y g : κ → Complex} {p q q' M : ENNReal}
+    (hq : q⁻¹ + q'⁻¹ = 1) (hM : M ≠ ⊤)
+    (hy : eLpNorm y q Measure.count ≤ M * eLpNorm f p Measure.count)
+    (hf : eLpNorm f p Measure.count = 1) (hg : eLpNorm g q' Measure.count = 1) :
+    ‖∑ k, y k * g k‖ ≤ M.toReal := by
+  have hle : ‖∑ k, y k * g k‖ₑ ≤ M := by
+    calc ‖∑ k, y k * g k‖ₑ
+        ≤ eLpNorm y q Measure.count * eLpNorm g q' Measure.count :=
+          pairing_le y g hq
+      _ = eLpNorm y q Measure.count := by rw [hg, mul_one]
+      _ ≤ M * eLpNorm f p Measure.count := hy
+      _ = M := by rw [hf, mul_one]
+  calc ‖∑ k, y k * g k‖
+      = (‖∑ k, y k * g k‖ₑ).toReal := by
+        rw [enorm_complex_eq_ofReal, ENNReal.toReal_ofReal (norm_nonneg _)]
+    _ ≤ M.toReal := ENNReal.toReal_mono hM hle
 
 private lemma unit_bound {ι κ : Type*} [Finite ι] [Fintype κ]
     [MeasurableSpace ι] [MeasurableSpace κ]
@@ -875,39 +850,11 @@ private lemma unit_bound {ι κ : Type*} [Finite ι] [Fintype κ]
                 mul_nonneg (le_trans (norm_nonneg _) (hBF z hz i))
                   (norm_nonneg _))
   have bndry0 : ∀ z : ℂ, z.re = 0 →
-      ‖∑ k, (T (F z)) k * G z k‖ ≤ M₀.toReal := by
-    intro z hz
-    have hle : ‖∑ k, (T (F z)) k * G z k‖ₑ ≤ M₀ := by
-      calc ‖∑ k, (T (F z)) k * G z k‖ₑ
-          ≤ eLpNorm (T (F z)) q₀ _ * eLpNorm (G z) q₀' _ :=
-            pairing_le _ _ hq₀c
-        _ = eLpNorm (T (F z)) q₀ _ * 1 := by rw [hG0 z hz]
-        _ = eLpNorm (T (F z)) q₀ _ := mul_one _
-        _ ≤ M₀ * eLpNorm (F z) p₀ _ := h₀ _
-        _ = M₀ * 1 := by rw [hF0 z hz]
-        _ = M₀ := mul_one _
-    calc ‖∑ k, (T (F z)) k * G z k‖
-        = (‖∑ k, (T (F z)) k * G z k‖ₑ).toReal := by
-          rw [enorm_complex_eq_ofReal,
-            ENNReal.toReal_ofReal (norm_nonneg _)]
-      _ ≤ M₀.toReal := ENNReal.toReal_mono hM₀ hle
+      ‖∑ k, (T (F z)) k * G z k‖ ≤ M₀.toReal := fun z hz =>
+    pairing_le_toReal hq₀c hM₀ (h₀ (F z)) (hF0 z hz) (hG0 z hz)
   have bndry1 : ∀ z : ℂ, z.re = 1 →
-      ‖∑ k, (T (F z)) k * G z k‖ ≤ M₁.toReal := by
-    intro z hz
-    have hle : ‖∑ k, (T (F z)) k * G z k‖ₑ ≤ M₁ := by
-      calc ‖∑ k, (T (F z)) k * G z k‖ₑ
-          ≤ eLpNorm (T (F z)) q₁ _ * eLpNorm (G z) q₁' _ :=
-            pairing_le _ _ hq₁c
-        _ = eLpNorm (T (F z)) q₁ _ * 1 := by rw [hG1 z hz]
-        _ = eLpNorm (T (F z)) q₁ _ := mul_one _
-        _ ≤ M₁ * eLpNorm (F z) p₁ _ := h₁ _
-        _ = M₁ * 1 := by rw [hF1 z hz]
-        _ = M₁ := mul_one _
-    calc ‖∑ k, (T (F z)) k * G z k‖
-        = (‖∑ k, (T (F z)) k * G z k‖ₑ).toReal := by
-          rw [enorm_complex_eq_ofReal,
-            ENNReal.toReal_ofReal (norm_nonneg _)]
-      _ ≤ M₁.toReal := ENNReal.toReal_mono hM₁ hle
+      ‖∑ k, (T (F z)) k * G z k‖ ≤ M₁.toReal := fun z hz =>
+    pairing_le_toReal hq₁c hM₁ (h₁ (F z)) (hF1 z hz) (hG1 z hz)
   have hmem : ((θ : ℝ) : ℂ) ∈
       Complex.HadamardThreeLines.verticalClosedStrip 0 1 := by
     unfold Complex.HadamardThreeLines.verticalClosedStrip

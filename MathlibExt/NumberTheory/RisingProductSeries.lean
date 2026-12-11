@@ -34,7 +34,7 @@ namespace MathlibExt.NumberTheory.RisingProductSeriesIrrationalErdosProblem270Wa
 Source: T. F. Bloom, Erdős Problems, Problem #270, https://www.erdosproblems.com/270 (status
 DISPROVED (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial
 number theory (1980), p. 66. UnsolvedMath record UM-30006800 (`EP-270`), dataset ulamai/UnsolvedMath
-v1.8.0.
+v1.8.0, CC BY 4.0.
 
 `f : ℕ → ℕ` with `f n → ∞`; the term with index `m` is the source's term `n = m + 1`, i.e. `1 / ∏_{i
 = n + 1}^{n + f n} i`. Since `f n ≥ 2` eventually, the series converges, so the `tsum` is the actual
@@ -279,21 +279,23 @@ private theorem half_productTerm_le_stageDelta (j l : ℕ) :
 private theorem stageDelta_pos (j l : ℕ) : 0 < stageDelta j l :=
   (div_pos (productTerm_pos _ _) (by norm_num)).trans_le (half_productTerm_le_stageDelta j l)
 
-private theorem stageDelta_summable (j : ℕ) : Summable (stageDelta j) := by
+/-- Product terms `productTerm (e i) (k i)` with injective start points `e` and lengths
+`k i ≥ 2` are summable, by comparison with `1 / (n + 1) ^ 2`. -/
+private theorem summable_productTerm (e : ℕ → ℕ) (he : Function.Injective e) (k : ℕ → ℕ)
+    (hk : ∀ i, 2 ≤ k i) : Summable (fun i ↦ productTerm (e i) (k i)) := by
   have hmajor : Summable (fun n : ℕ ↦ 1 / ((n : ℝ) + 1) ^ 2) := by
-    have hs := Real.summable_one_div_nat_pow.mpr (show 1 < (2 : ℕ) by decide)
-    have hshift : Function.Injective (fun n : ℕ ↦ n + 1) := by
-      intro a b hab
-      exact Nat.add_right_cancel hab
-    simpa only [Function.comp_def, Nat.cast_add, Nat.cast_one] using hs.comp_injective hshift
+    simpa using (summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.mpr one_lt_two)
+  exact Summable.of_nonneg_of_le (fun i ↦ (productTerm_pos _ _).le)
+    (fun i ↦ productTerm_bound (e i) (k i) (hk i)) (hmajor.comp_injective he)
+
+private theorem stageDelta_summable (j : ℕ) : Summable (stageDelta j) := by
   have hinj : Function.Injective (dyadicIndex j) := by
     intro u v h
     have h' : (j, u) = (j, v) := dyadicIndex_injective h
     exact congrArg Prod.snd h'
-  refine Summable.of_nonneg_of_le (fun l ↦ (stageDelta_pos j l).le) ?_
-    (hmajor.comp_injective hinj)
-  intro l
-  exact (sub_le_self _ (productTerm_pos _ _).le).trans (productTerm_bound _ _ (by omega))
+  refine Summable.of_nonneg_of_le (fun l ↦ (stageDelta_pos j l).le)
+    (fun l ↦ sub_le_self _ (productTerm_pos _ _).le)
+    (summable_productTerm (dyadicIndex j) hinj (fun _ ↦ j + 2) fun _ ↦ by omega)
 
 private theorem stageDelta_le_tail (j l : ℕ) : stageDelta j l ≤ ∑' k, stageDelta j (l + 1 + k) := by
   let n := dyadicIndex j l
@@ -403,19 +405,9 @@ private theorem rational_rising_product_sum :
     · dsimp only [f]
       rw [dite_eq_right hm]
       exact ha.trans (Nat.le_add_right n 3)
-  have hsbound : Summable (fun m : ℕ => 1 / (((m + 1 : ℕ) : ℝ) + 1) ^ 2) := by
-    have hs : Summable (fun m : ℕ => 1 / (m : ℝ) ^ 2) :=
-      Real.summable_one_div_nat_pow.mpr (by decide)
-    have htwo : (1 : ℝ) + 1 = 2 := by norm_num
-    simpa [Nat.cast_add, add_assoc, htwo] using (summable_nat_add_iff 2).2 hs
   have hsum (g : ℕ → ℕ) (hg : ∀ m, 2 ≤ g m) :
-      Summable (fun m : ℕ => productTerm (m + 1) (g (m + 1))) := by
-    apply Summable.of_nonneg_of_le _ _ hsbound
-    · intro m
-      unfold productTerm
-      exact div_nonneg zero_le_one (prod_nonneg fun i _ => Nat.cast_nonneg i)
-    · intro m
-      exact productTerm_bound (m + 1) (g (m + 1)) (hg (m + 1))
+      Summable (fun m : ℕ => productTerm (m + 1) (g (m + 1))) :=
+    summable_productTerm (· + 1) (add_left_injective 1) (fun m ↦ g (m + 1)) fun m ↦ hg (m + 1)
   have hfSum := hsum f hmin
   have hbSum := hsum baseline (fun n => by dsimp [baseline]; omega)
   let diff (m : ℕ) := productTerm (m + 1) (f (m + 1)) -

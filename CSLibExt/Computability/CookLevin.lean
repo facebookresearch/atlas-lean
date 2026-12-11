@@ -282,98 +282,66 @@ theorem decodeLit_eq_some_iff (input : List Bool) (literal : Nat × Bool)
   · rintro rfl
     exact decodeLit_encodeLit_append (target, targetPolarity) rest
 
+/-- **Decoding a counted list item by item.** Suppose `dec 0 w` returns the empty list with
+remainder `w`, `dec (n + 1) w` reads one item with `item` and then `n` more items with `dec n`
+from the remaining bits, and `item` reads `a` from `w` leaving `r` exactly when `w` is `enc a`
+followed by `r`. Then `dec n w` returns the list `xs` with remainder `r` if and only if `xs` has
+length `n` and `w` is the concatenation of the codes `enc x` for `x` in `xs`, followed by `r`. -/
+private theorem decodeCount_eq_some_iff {α : Type} (item : List Bool → Option (α × List Bool))
+    (enc : α → List Bool) (dec : Nat → List Bool → Option (List α × List Bool))
+    (hitem : ∀ input a rest, item input = some (a, rest) ↔ input = enc a ++ rest)
+    (h0 : ∀ input, dec 0 input = some ([], input))
+    (hs : ∀ n input, dec (n + 1) input = do
+      let (a, rest) ← item input
+      let (as, tail) ← dec n rest
+      some (a :: as, tail))
+    (count : Nat) (input : List Bool) (xs : List α) (rest : List Bool) :
+    dec count input = some (xs, rest) ↔
+      xs.length = count ∧ input = xs.flatMap enc ++ rest := by
+  induction count generalizing input xs rest with
+  | zero => cases xs <;> simp [h0, eq_comm]
+  | succ count ih =>
+      cases xs <;> simp [hs, Option.bind_eq_some_iff, hitem, ih, List.append_assoc, and_comm]
+
 theorem decodeLits_eq_some_iff (count : Nat) (input : List Bool)
     (literals : CNFClause) (rest : List Bool) :
     decodeLits count input = some (literals, rest) ↔
-      literals.length = count ∧ input = literals.flatMap encodeLit ++ rest := by
-  constructor
-  · intro h
-    induction count generalizing input literals rest with
-    | zero =>
-        simp only [decodeLits, Option.some.injEq, Prod.mk.injEq] at h
-        rcases h with ⟨rfl, rfl⟩
-        simp
-    | succ count ih =>
-        rcases Option.bind_eq_some_iff.mp h with ⟨⟨literal, suffix⟩, hliteral, h⟩
-        rcases Option.bind_eq_some_iff.mp h with
-          ⟨⟨tailLiterals, tail⟩, htail, hresult⟩
-        simp only [Option.some.injEq, Prod.mk.injEq] at hresult
-        rcases hresult with ⟨rfl, rfl⟩
-        rcases ih suffix tailLiterals tail htail with ⟨hlength, hsuffix⟩
-        refine ⟨by simp [hlength], ?_⟩
-        calc
-          input = encodeLit literal ++ suffix :=
-            (decodeLit_eq_some_iff input literal suffix).mp hliteral
-          _ = encodeLit literal ++ (tailLiterals.flatMap encodeLit ++ tail) := by rw [hsuffix]
-          _ = (literal :: tailLiterals).flatMap encodeLit ++ tail := by
-            simp [List.append_assoc]
-  · rintro ⟨hlength, rfl⟩
-    simpa [hlength] using decodeLits_encode_append literals rest
+      literals.length = count ∧ input = literals.flatMap encodeLit ++ rest :=
+  decodeCount_eq_some_iff decodeLit encodeLit decodeLits decodeLit_eq_some_iff
+    (fun _ => rfl) (fun _ _ => rfl) count input literals rest
+
+/-- **Decoding a unary length prefix followed by a counted list.** Suppose `body n w` returns the
+list `xs` with remainder `r` exactly when `xs` has length `n` and `w` is the concatenation of the
+codes `enc x` for `x` in `xs`, followed by `r`. Then reading a unary length prefix `n` from `w` and
+running `body n` on the remaining bits returns `xs` with remainder `r` if and only if `w` is
+`1^k 0`, with `k` the length of `xs`, followed by the codes of the items of `xs` and by `r`. -/
+private theorem readUnaryLength_bind_eq_some_iff {α : Type}
+    (body : Nat → List Bool → Option (List α × List Bool)) (enc : α → List Bool)
+    (hbody : ∀ n input xs rest, body n input = some (xs, rest) ↔
+      xs.length = n ∧ input = xs.flatMap enc ++ rest)
+    (input : List Bool) (xs : List α) (rest : List Bool) :
+    (do let (n, suffix) ← readUnaryLength input; body n suffix) = some (xs, rest) ↔
+      input = List.replicate xs.length true ++ false :: (xs.flatMap enc ++ rest) := by
+  simp [Option.bind_eq_some_iff, readUnaryLength_eq_some_iff, hbody]
 
 theorem decodeClause_eq_some_iff (input : List Bool) (clause : CNFClause)
     (rest : List Bool) :
     decodeClause input = some (clause, rest) ↔ input = encodeClause clause ++ rest := by
-  constructor
-  · intro h
-    unfold decodeClause at h
-    rcases Option.bind_eq_some_iff.mp h with ⟨⟨n, suffix⟩, hread, hdecode⟩
-    rcases (decodeLits_eq_some_iff n suffix clause rest).mp hdecode with
-      ⟨hlength, hsuffix⟩
-    subst n
-    calc
-      input = List.replicate clause.length true ++ false :: suffix :=
-        (readUnaryLength_eq_some_iff input clause.length suffix).mp hread
-      _ = encodeClause clause ++ rest := by
-        rw [hsuffix]
-        simp [encodeClause, List.append_assoc]
-  · rintro rfl
-    exact decodeClause_encodeClause_append clause rest
+  simpa [decodeClause, encodeClause] using
+    readUnaryLength_bind_eq_some_iff decodeLits encodeLit decodeLits_eq_some_iff input clause rest
 
 theorem decodeClauses_eq_some_iff (count : Nat) (input : List Bool)
     (clauses : CNF) (rest : List Bool) :
     decodeClauses count input = some (clauses, rest) ↔
-      clauses.length = count ∧ input = clauses.flatMap encodeClause ++ rest := by
-  constructor
-  · intro h
-    induction count generalizing input clauses rest with
-    | zero =>
-        simp only [decodeClauses, Option.some.injEq, Prod.mk.injEq] at h
-        rcases h with ⟨rfl, rfl⟩
-        simp
-    | succ count ih =>
-        rcases Option.bind_eq_some_iff.mp h with ⟨⟨clause, suffix⟩, hclause, h⟩
-        rcases Option.bind_eq_some_iff.mp h with ⟨⟨tailClauses, tail⟩, htail, hresult⟩
-        simp only [Option.some.injEq, Prod.mk.injEq] at hresult
-        rcases hresult with ⟨rfl, rfl⟩
-        rcases ih suffix tailClauses tail htail with ⟨hlength, hsuffix⟩
-        refine ⟨by simp [hlength], ?_⟩
-        calc
-          input = encodeClause clause ++ suffix :=
-            (decodeClause_eq_some_iff input clause suffix).mp hclause
-          _ = encodeClause clause ++ (tailClauses.flatMap encodeClause ++ tail) := by
-            rw [hsuffix]
-          _ = (clause :: tailClauses).flatMap encodeClause ++ tail := by
-            simp [List.append_assoc]
-  · rintro ⟨hlength, rfl⟩
-    simpa [hlength] using decodeClauses_encode_append clauses rest
+      clauses.length = count ∧ input = clauses.flatMap encodeClause ++ rest :=
+  decodeCount_eq_some_iff decodeClause encodeClause decodeClauses decodeClause_eq_some_iff
+    (fun _ => rfl) (fun _ _ => rfl) count input clauses rest
 
 theorem decodeCNFAux_eq_some_iff (input : List Bool) (φ : CNF) (rest : List Bool) :
     decodeCNFAux input = some (φ, rest) ↔ input = encodeCNF φ ++ rest := by
-  constructor
-  · intro h
-    unfold decodeCNFAux at h
-    rcases Option.bind_eq_some_iff.mp h with ⟨⟨n, suffix⟩, hread, hdecode⟩
-    rcases (decodeClauses_eq_some_iff n suffix φ rest).mp hdecode with
-      ⟨hlength, hsuffix⟩
-    subst n
-    calc
-      input = List.replicate φ.length true ++ false :: suffix :=
-        (readUnaryLength_eq_some_iff input φ.length suffix).mp hread
-      _ = encodeCNF φ ++ rest := by
-        rw [hsuffix]
-        simp [encodeCNF, List.append_assoc]
-  · rintro rfl
-    exact decodeCNFAux_encodeCNF_append φ rest
+  simpa [decodeCNFAux, encodeCNF] using
+    readUnaryLength_bind_eq_some_iff decodeClauses encodeClause decodeClauses_eq_some_iff
+      input φ rest
 
 /-- **The CNF decoder inverts the length-prefixed CNF code.** For every bit string $w$ and every
 CNF formula $\varphi$, the complete CNF decoder returns $\varphi$ on input $w$ if and only if $w$

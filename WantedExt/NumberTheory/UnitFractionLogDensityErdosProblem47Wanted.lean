@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.UnitFractionLogDensityErdosProblem47Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #47, https://www.erdosproblems.com/47 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006696 (`EP-47`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006696 (`EP-47`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sums are real. `S` is a finite subset of `A`; a sum equal to `1` forces `S` nonempty. Compared with
 the formal-conjectures statement `ErdosProblems/47.lean` (equivalent; no code imported).

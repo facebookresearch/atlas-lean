@@ -21,9 +21,9 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import WantedExt.GroupTheory.FreeSolubleNormalClosureConjugacyKourovka1Problem89Wanted
+public import MathlibExt.GroupTheory.FreeSolubleGroup
 public import MathlibExt.GroupTheory.GroupClassesShared
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -32,7 +32,8 @@ namespace MathlibExt.GroupTheory.ConjugacySeparableClassesKourovka2Problem16Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.16 (M. I.
-Kargapolov). UnsolvedMath record UM-00700092 (`KOU-2.16`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700092 (`KOU-2.16`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Conjugacy separable: elements whose images are conjugate in every finite quotient `G / N` (`N`
 normal of finite index, written as `g x g⁻¹ y⁻¹ ∈ N` for some `g`) are conjugate in `G`. Polycyclic
@@ -40,8 +41,8 @@ is `IsPolycyclic` of `GroupClassesShared`: a finite subnormal series with cyclic
 stated for free soluble groups `F_r / F_r^{(l)}` of finite rank `r` and every derived length `l`.
 (c) is `GLₙ(ℤ)` for every `n`; (d) finitely generated subgroups of `GLₙ(K)` over a field `K : Type`;
 (e) finitely generated groups with `Subgroup.derivedSeries G 2 = ⊥`. `IsConjugacySeparable` is the
-shared definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is that
-of the Kourovka 1.89 entry, reused here.
+shared definition in `MathlibExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is
+that of the Kourovka 1.89 entry, reused here.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared

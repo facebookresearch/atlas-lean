@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-9.47`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-9.47`), CC BY 4.0.
 # Scattered compacta in spaces of closed non-compact subgroups
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 9.47 (I. V. Protasov).

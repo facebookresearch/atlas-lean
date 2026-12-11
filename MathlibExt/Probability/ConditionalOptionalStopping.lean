@@ -79,6 +79,16 @@ theorem IsStoppingTime.stoppedFiltration_apply (ℱ : Filtration ℕ m0)
     (hτ.stoppedFiltration ℱ) n = (hτ.min_const n).measurableSpace :=
   rfl
 
+/-- A set that is measurable both for the σ-algebra $\mathcal{F}_\tau$ of a stopping time $\tau$
+and for $\mathcal{F}_n$ is measurable for $\mathcal{F}_{\tau \wedge n}$, and hence for
+$\bigvee_k \mathcal{F}_{\tau \wedge k}$. -/
+private theorem IsStoppingTime.measurableSet_iSup_stoppedFiltration_of_measurableSet
+    {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime ℱ τ) (n : ℕ) {s : Set Ω}
+    (hsτ : MeasurableSet[hτ.measurableSpace] s) (hsn : MeasurableSet[ℱ n] s) :
+    MeasurableSet[⨆ k, (hτ.stoppedFiltration ℱ) k] s :=
+  le_iSup (fun k => (hτ.stoppedFiltration ℱ) k) n s
+    ((hτ.measurableSet_min_const_iff s).mpr ⟨hsτ, hsn⟩)
+
 /-- **The event that the stopping time is infinite is measurable for the stopped filtration.** Let
 $(\mathcal{F}_n)_{n \in \mathbb{N}}$ be a filtration on a measurable space $\Omega$ and let $\tau$
 be a stopping time for it with values in $\mathbb{N} \cup \{\infty\}$. For each $n$, let
@@ -104,13 +114,8 @@ theorem IsStoppingTime.measurableSet_eq_top_iSup_stoppedFiltration
   rw [hset]
   apply MeasurableSet.iInter
   intro n
-  have h1 : MeasurableSet[(hτ.min_const n).measurableSpace]
-      {ω | ((n : WithTop ℕ)) < τ ω} := by
-    have hinf : MeasurableSet[hτ.measurableSpace ⊓ ℱ n]
-        {ω | ((n : WithTop ℕ)) < τ ω} :=
-      MeasurableSpace.measurableSet_inf.mpr ⟨hτ.measurableSet_gt' n, hτ.measurableSet_gt n⟩
-    exact (IsStoppingTime.measurableSpace_min_const hτ).symm ▸ hinf
-  exact (le_iSup (fun k => (hτ.stoppedFiltration ℱ) k) n) _ h1
+  exact hτ.measurableSet_iSup_stoppedFiltration_of_measurableSet n
+    (hτ.measurableSet_gt' n) (hτ.measurableSet_gt n)
 
 /-- **Infinite-time parts of limit-σ-algebra sets are measurable for the stopped filtration.** Let
 $(\mathcal{F}_n)_{n \in \mathbb{N}}$ be a filtration on a measurable space $\Omega$ and let $\tau$
@@ -193,13 +198,7 @@ theorem IsStoppingTime.measurableSet_inter_eq_top_iSup_stoppedFiltration
         MeasurableSet[⨆ k, (hτ.stoppedFiltration ℱ) k]
           ((t ∩ {ω | (m : WithTop ℕ) < τ ω}) ∪ {ω | τ ω ≤ (m : WithTop ℕ)}) := by
       intro m hmn
-      have h1 : MeasurableSet[(hτ.min_const m).measurableSpace]
-          ((t ∩ {ω | (m : WithTop ℕ) < τ ω}) ∪ {ω | τ ω ≤ (m : WithTop ℕ)}) := by
-        have hinf : MeasurableSet[hτ.measurableSpace ⊓ ℱ m]
-            ((t ∩ {ω | (m : WithTop ℕ) < τ ω}) ∪ {ω | τ ω ≤ (m : WithTop ℕ)}) :=
-          MeasurableSpace.measurableSet_inf.mpr ⟨hBτ m hmn, hBℱ m hmn⟩
-        exact (IsStoppingTime.measurableSpace_min_const hτ).symm ▸ hinf
-      exact (le_iSup (fun k => (hτ.stoppedFiltration ℱ) k) m) _ h1
+      exact hτ.measurableSet_iSup_stoppedFiltration_of_measurableSet m (hBτ m hmn) (hBℱ m hmn)
     have hInter : (⋂ m ∈ Set.Ici n,
             ((t ∩ {ω | (m : WithTop ℕ) < τ ω}) ∪ {ω | τ ω ≤ (m : WithTop ℕ)})) ∩ {ω | τ ω = ⊤}
         = t ∩ {ω | τ ω = ⊤} := by
@@ -269,14 +268,8 @@ theorem IsStoppingTime.iSup_stoppedFiltration (ℱ : Filtration ℕ m0)
       rw [hset]
       apply MeasurableSet.iUnion
       intro n
-      have hinf : MeasurableSet[hτ.measurableSpace ⊓ ℱ n]
-          (s ∩ {ω | τ ω ≤ ((n : WithTop ℕ))}) :=
-        MeasurableSpace.measurableSet_inf.mpr
-          ⟨hs.inter (hτ.measurableSet_le' n), hs_split.2 n⟩
-      have hmin : MeasurableSet[(hτ.min_const n).measurableSpace]
-          (s ∩ {ω | τ ω ≤ ((n : WithTop ℕ))}) :=
-        (IsStoppingTime.measurableSpace_min_const hτ).symm ▸ hinf
-      exact (le_iSup (fun k => (hτ.stoppedFiltration ℱ) k) n) _ hmin
+      exact hτ.measurableSet_iSup_stoppedFiltration_of_measurableSet n
+        (hs.inter (hτ.measurableSet_le' n)) (hs_split.2 n)
     have hsplit : s = (s ∩ {ω | τ ω = ⊤}) ∪ (s ∩ {ω | τ ω < ⊤}) := by
       ext ω
       simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_ofPred_eq]

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Languages/LambdaCalculus/DeBruijn/Stlc/SubstitutionLaws.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e345810df5ad39edcb214710154ba49512afc93af3fa28e18bbea4e8c8a65bcb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e4b6e9aea0e94829fd0484dedc9dd3bb7d5635d7e7eff152dcc3a8add4bce1b7"}
-  ]
-}

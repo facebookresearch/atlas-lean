@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.SmoothNumberGapsInfinitePrimesErdosProblem240W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #240, https://www.erdosproblems.com/240 (status
-PROVED). UnsolvedMath record UM-30006788 (`EP-240`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006788 (`EP-240`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The integers are the `n ≥ 1` with all prime factors in `P` (including `1`), enumerated by `Nat.nth`;
 the set is infinite because `P` is nonempty.

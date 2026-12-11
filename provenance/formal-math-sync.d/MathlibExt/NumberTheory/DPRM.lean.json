@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/DPRM.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2a7881eaa47509dc6c07d817349d3288b1acb36006aa18eedec2a23e297e0eef", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ee534df8a6462eedf586a106b96ce7c62626805b19d2280e36bf2172b043b63f"}
-  ]
-}

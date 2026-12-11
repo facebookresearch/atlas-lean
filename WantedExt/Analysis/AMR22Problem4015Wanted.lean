@@ -20,7 +20,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Analysis.AMR22Problem4015Wanted
 
-/-! Source record `UM-02304015-Q001`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-4015`), CC BY 4.0. -/
 open Polynomial
 
 /-- `P(z) = ∑_{k=1}^n ε_k z^k` with `ε_k ∈ {-1, 1}`, encoded via `Bool` (true = 1, false = -1);

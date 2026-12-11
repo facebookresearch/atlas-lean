@@ -329,14 +329,19 @@ private theorem ch8Entry15_sum_step (y : ℝ) (N : ℕ) :
   simpa only [ch8Entry15_step, Nat.cast_add, Nat.cast_one, add_assoc, Nat.cast_zero,
     add_zero] using Finset.sum_range_sub' (fun j : ℕ => ch8Entry15_remainder (y + j)) N
 
+/-- For `2 ≤ y`, the terms `step (y + j)` are dominated in norm by the summable sequence
+`14 * (1 / (y + j) ^ 9)`. -/
+private theorem ch8Entry15_step_dominated {y : ℝ} (hy : 2 ≤ y) :
+    Summable (fun j : ℕ => 14 * (1 / (y + j) ^ 9)) ∧
+      ∀ j : ℕ, ‖ch8Entry15_step (y + j)‖ ≤ 14 * (1 / (y + j) ^ 9) := by
+  refine ⟨(ch8Entry15_summable_inv_pow hy).1.mul_left 14, fun j => ?_⟩
+  have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+  have hb := ch8Entry15_step_bound (y := y + j) (by linarith)
+  simpa only [Real.norm_eq_abs, div_eq_mul_inv, one_mul] using hb
+
 private theorem ch8Entry15_summable_step {y : ℝ} (hy : 2 ≤ y) :
-    Summable (fun j : ℕ => ch8Entry15_step (y + j)) := by
-  have hp := (ch8Entry15_summable_inv_pow hy).1
-  have hmajor : Summable (fun j : ℕ => 14 * (1 / (y + j) ^ 9)) := hp.mul_left 14
-  exact Summable.of_norm_bounded hmajor (fun j => by
-    have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-    have hb := ch8Entry15_step_bound (y := y + j) (by linarith)
-    simpa only [Real.norm_eq_abs, div_eq_mul_inv, one_mul] using hb)
+    Summable (fun j : ℕ => ch8Entry15_step (y + j)) :=
+  Summable.of_norm_bounded (ch8Entry15_step_dominated hy).1 (ch8Entry15_step_dominated hy).2
 
 private theorem ch8Entry15_remainder_eq_tsum {y : ℝ} (hy : 2 ≤ y) :
     ch8Entry15_remainder y = ∑' j : ℕ, ch8Entry15_step (y + j) := by
@@ -355,15 +360,9 @@ private theorem ch8Entry15_remainder_eq_tsum {y : ℝ} (hy : 2 ≤ y) :
 private theorem ch8Entry15_remainder_bound {y : ℝ} (hy : 2 ≤ y) :
     |ch8Entry15_remainder y| ≤ 3584 / y ^ 8 := by
   rw [ch8Entry15_remainder_eq_tsum hy]
-  have hp := (ch8Entry15_summable_inv_pow hy).1
   have hpBound := (ch8Entry15_summable_inv_pow hy).2
   have hstep := ch8Entry15_summable_step hy
-  have hmajor : Summable (fun j : ℕ => 14 * (1 / (y + j) ^ 9)) := hp.mul_left 14
-  have hle : ∀ j : ℕ, ‖ch8Entry15_step (y + j)‖ ≤ 14 * (1 / (y + j) ^ 9) :=
-    fun j => by
-      have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-      have hb := ch8Entry15_step_bound (y := y + j) (by linarith)
-      simpa only [Real.norm_eq_abs, div_eq_mul_inv, one_mul] using hb
+  obtain ⟨hmajor, hle⟩ := ch8Entry15_step_dominated hy
   calc
     |∑' j : ℕ, ch8Entry15_step (y + j)| = ‖∑' j : ℕ, ch8Entry15_step (y + j)‖ :=
       (Real.norm_eq_abs _).symm
@@ -501,24 +500,25 @@ private theorem ch8Entry15_tendsto_d :
   have h := herr.add ch8Entry15_tendsto_p
   simpa only [sub_add_cancel, zero_add] using h
 
+/-- If `f x = Q x ^ m * (a + b * Q x + c * Q x ^ 2)` for every `x`, then `f = O(Q ^ m)`,
+since the quadratic factor tends to `a`. -/
+private theorem ch8Entry15_isBigO_q_pow_of_eq {f : ℝ → ℂ} (m : ℕ) (a b c : ℂ)
+    (hf : ∀ x, f x = ch8Entry15Q x ^ m * (a + b * ch8Entry15Q x + c * ch8Entry15Q x ^ 2)) :
+    f =O[atTop] (fun x => ch8Entry15Q x ^ m) := by
+  have hq := ch8Entry15_tendsto_q
+  have hb : Tendsto (fun x : ℝ => a + b * ch8Entry15Q x + c * ch8Entry15Q x ^ 2)
+      atTop (𝓝 a) := by
+    simpa using (tendsto_const_nhds.add (hq.const_mul b)).add ((hq.pow 2).const_mul c)
+  have h := (isBigO_refl (fun x : ℝ => ch8Entry15Q x ^ m) atTop).mul (hb.isBigO_one ℂ)
+  exact h.congr (fun x => (hf x).symm) (fun x => mul_one _)
+
 private theorem ch8Entry15_p_isBigO_q :
     ch8Entry15P =O[atTop] ch8Entry15Q := by
-  have hb : Tendsto (fun x : ℝ => 1 / 24 - 7 / 960 * ch8Entry15Q x +
-      31 / 8064 * ch8Entry15Q x ^ 2) atTop (𝓝 (1 / 24)) := by
-    have hc : Tendsto (fun _ : ℝ => (1 / 24 : ℂ)) atTop (𝓝 (1 / 24)) :=
-      tendsto_const_nhds
-    have h := hc.sub
-      (ch8Entry15_tendsto_q.const_mul (7 / 960)) |>.add
-        ((ch8Entry15_tendsto_q.pow 2).const_mul (31 / 8064))
-    convert h using 1
-    norm_num
-  have h := (isBigO_refl ch8Entry15Q atTop).mul (hb.isBigO_one ℂ)
-  convert h using 1
-  · ext x
-    rw [ch8Entry15_p_eq]
-    ring
-  · ext x
-    ring
+  have h := ch8Entry15_isBigO_q_pow_of_eq (f := ch8Entry15P) 1 (1 / 24) (-7 / 960) (31 / 8064)
+      fun x => by
+        rw [ch8Entry15_p_eq]
+        ring
+  simpa only [pow_one] using h
 
 private theorem ch8Entry15_d_isBigO_q :
     ch8Entry15D =O[atTop] ch8Entry15Q := by
@@ -534,20 +534,9 @@ private theorem ch8Entry15_d_isBigO_q :
 private theorem ch8Entry15_p_sub_linear_isBigO :
     (fun x : ℝ => ch8Entry15P x - ch8Entry15Q x / 24) =O[atTop]
       (fun x => ch8Entry15Q x ^ 2) := by
-  have hb : Tendsto (fun x : ℝ => -7 / 960 + 31 / 8064 * ch8Entry15Q x)
-      atTop (𝓝 (-7 / 960)) := by
-    have hc : Tendsto (fun _ : ℝ => (-7 / 960 : ℂ)) atTop (𝓝 (-7 / 960)) :=
-      tendsto_const_nhds
-    convert hc.add (ch8Entry15_tendsto_q.const_mul (31 / 8064)) using 1
-    norm_num
-  have h := (isBigO_refl (fun x : ℝ => ch8Entry15Q x ^ 2) atTop).mul
-    (hb.isBigO_one ℂ)
-  convert h using 1
-  · ext x
-    rw [ch8Entry15_p_eq]
-    ring
-  · ext x
-    ring
+  refine ch8Entry15_isBigO_q_pow_of_eq 2 (-7 / 960) (31 / 8064) 0 fun x => ?_
+  rw [ch8Entry15_p_eq]
+  ring
 
 private theorem ch8Entry15_p_sq_isBigO :
     (fun x : ℝ => ch8Entry15P x ^ 2 - ch8Entry15Q x ^ 2 / 24 ^ 2 +
@@ -749,21 +738,10 @@ private theorem ch8Entry15_s_sub_q_isBigO :
       (fun x => ch8Entry15Q x ^ 2) := by
   have hrem := ch8Entry15_s_sub_sPoly_isBigO.trans
     (ch8Entry15_q_pow_add_isBigO 2 2)
-  have hb : Tendsto (fun x : ℝ => -1 / 12 + 13 / 720 * ch8Entry15Q x)
-      atTop (𝓝 (-1 / 12)) := by
-    have hc : Tendsto (fun _ : ℝ => (-1 / 12 : ℂ)) atTop (𝓝 (-1 / 12)) :=
-      tendsto_const_nhds
-    convert hc.add (ch8Entry15_tendsto_q.const_mul (13 / 720)) using 1
-    norm_num
-  have hpoly := (isBigO_refl (fun x : ℝ => ch8Entry15Q x ^ 2) atTop).mul
-    (hb.isBigO_one ℂ)
   have hpoly' : (fun x : ℝ => ch8Entry15SPoly x - ch8Entry15Q x) =O[atTop]
-      (fun x => ch8Entry15Q x ^ 2) := by
-    convert hpoly using 1
-    · ext x
+      (fun x => ch8Entry15Q x ^ 2) :=
+    ch8Entry15_isBigO_q_pow_of_eq 2 (-1 / 12) (13 / 720) 0 fun x => by
       unfold ch8Entry15SPoly
-      ring
-    · ext x
       ring
   have h := hrem.add hpoly'
   convert h using 1
@@ -796,26 +774,13 @@ private theorem ch8Entry15_s_sq_isBigO :
       ring
     · ext x
       ring
-  have hb : Tendsto (fun x : ℝ => (1 / 12 : ℂ) ^ 2 + 26 / 720 +
-      2 * (-1 / 12) * (13 / 720) * ch8Entry15Q x +
-      (13 / 720) ^ 2 * ch8Entry15Q x ^ 2)
-      atTop (𝓝 ((1 / 12 : ℂ) ^ 2 + 26 / 720)) := by
-    have hq := ch8Entry15_tendsto_q
-    convert tendsto_const_nhds.add
-      (hq.const_mul (2 * (-1 / 12) * (13 / 720))) |>.add
-        ((hq.pow 2).const_mul ((13 / 720) ^ 2)) using 1
-    norm_num
-  have hpoly := (isBigO_refl (fun x : ℝ => ch8Entry15Q x ^ 4) atTop).mul
-    (hb.isBigO_one ℂ)
   have hpoly' : (fun x : ℝ => ch8Entry15SPoly x ^ 2 -
       (ch8Entry15Q x ^ 2 - ch8Entry15Q x ^ 3 / 6)) =O[atTop]
-      (fun x => ch8Entry15Q x ^ 4) := by
-    convert hpoly using 1
-    · ext x
-      unfold ch8Entry15SPoly
-      ring
-    · ext x
-      ring
+      (fun x => ch8Entry15Q x ^ 4) :=
+    ch8Entry15_isBigO_q_pow_of_eq 4 ((1 / 12) ^ 2 + 26 / 720)
+      (2 * (-1 / 12) * (13 / 720)) ((13 / 720) ^ 2) fun x => by
+        unfold ch8Entry15SPoly
+        ring
   have h := hdiff'.add hpoly'
   convert h using 1
   ext x

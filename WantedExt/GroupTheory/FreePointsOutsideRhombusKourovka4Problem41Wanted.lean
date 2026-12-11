@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.FreePointsOutsideRhombusKourovka4Problem41Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.41 (Yu. I.
-Merzlyakov). UnsolvedMath record UM-00700249 (`KOU-4.41`), dataset ulamai/UnsolvedMath v1.8.0.
+Merzlyakov). UnsolvedMath record UM-00700249 (`KOU-4.41`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The matrices are taken in `SL₂(ℂ)`. For `z ≠ 0` they do not commute, so they generate a free group
 exactly when they freely generate a free group of rank `2` (a `2`-generated non-abelian free group
