@@ -12,7 +12,7 @@ The matrix $R$ is upper trapezoidal: $R_{ij}=0$ whenever $i>j$. Its first $n$ ro
 
 ## Informally uses
 
-- [A Householder reflection maps a vector to a multiple of the first unit vector](householder-reflection-maps-a-vector-to-a-multiple-of-e1.md): Demmel applies this to the current column from the pivot down.
+- [A Householder reflection maps a vector to a multiple of the first unit vector](householder-reflection-maps-a-vector-to-a-multiple-of-e1.md): the reflection acts on the current column from the pivot down.
 
 ## Related topics
 
@@ -21,4 +21,4 @@ The matrix $R$ is upper trapezoidal: $R_{ij}=0$ whenever $i>j$. Its first $n$ ro
 
 ## Sources
 
-- J. W. Demmel, [Math 221, Lecture 7: Least squares](https://people.eecs.berkeley.edu/~demmel/ma221_Fall24/Lectures/Lecture_07.txt), University of California, Berkeley, 4 October 2024, lines 199–216 (choosing the reflection), 218–230 (loop bounds and trailing update), and 240–242 (factor order). The zero normal for an identity step and the empty products above extend the algorithm to zero subcolumns and empty runs.
+- J. W. Demmel, [Math 221, Lecture 7: Least squares](https://people.eecs.berkeley.edu/~demmel/ma221_Fall24/Lectures/Lecture_07.txt), University of California, Berkeley, Fall 2024, lines 199–216, 218–230 and 240–242. The factorization, including identity steps and empty products, is proved here.
