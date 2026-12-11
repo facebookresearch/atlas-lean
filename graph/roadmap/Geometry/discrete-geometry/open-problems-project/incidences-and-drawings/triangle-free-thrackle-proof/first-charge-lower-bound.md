@@ -18,7 +18,7 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 
 ## Expansion
 
-Record the exclusion of two distinct $6$-cycles sharing a vertex, which the proceedings attribute to reference [4]. Derived here, not stated by the cited sources: check the passage from the forbidden dumbbells of [4] to the assertion for arbitrary intersections. For the face argument, use the counterexample hypothesis to account for two $6$-faces with the same facial cycle, show why every $6$-face has a large face on the other side of each edge, and give the bad-edge count on an $8$-face, including the possibility of eight bad edges.
+Record the exclusion of two distinct $6$-cycles sharing a vertex, which the proceedings attribute to reference [4].
 
 ## Sources
 
