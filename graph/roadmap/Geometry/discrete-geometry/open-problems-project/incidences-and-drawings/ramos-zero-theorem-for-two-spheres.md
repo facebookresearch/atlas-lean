@@ -25,6 +25,10 @@ Unit spheres with their antipodal maps, continuity on a product, and finite sums
 - The mod-two degree obstruction for products of spheres: a map with no zero normalizes to a map to the target sphere and has obstruction zero (Chan, Chen, Frick and Hull, §2, Lemmas 2.3–2.4).
 - Their recursion for this obstruction (Theorem 2.5) removes one row at a time. A $1$ in its first or second column contributes the term with the corresponding sphere dimension decreased by one. The [intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md) supplies the one-dimensional antipodal base case (Remark 2.6). Iterating counts, modulo two, precisely the choices in $P(A)$.
 
+## Expansion
+
+Give separate proof pages for the mod-two degree obstruction to a zero-free map (Chan, Chen, Frick and Hull, Lemmas 2.3–2.4) and the recursion that computes this obstruction from the antipodality matrix (Theorem 2.5). Link both as proof prerequisites here.
+
 ## Sources
 
 - T. Kaiser, [*Transversals of d-Intervals*](https://doi.org/10.1007/PL00009315), *Discrete & Computational Geometry* **18** (1997), §3, p. 202, Theorem 3.2 (Ramos), with two factors of dimension $n$. The proof of Lemma 3.3 on the same page uses the two blocks of rows above.
