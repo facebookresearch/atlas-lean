@@ -44,7 +44,7 @@ The source proves the convergence for one regularization and passes to the other
 ## Sources
 
 - M. Gubinelli and N. Perkowski, *KPZ reloaded*, Comm. Math. Phys. 349 (2017), 165–269, [doi:10.1007/s00220-016-2788-3](https://doi.org/10.1007/s00220-016-2788-3):
-  - Section 1, p. 3 (space-time white noise);
+  - Section 1, p. 3 (space-time white noise), and Section 2.1, p. 9 (Fourier multipliers);
   - Section 9, Theorem 9.3 and Remark 9.4, p. 70, with the proof in Sections 9.1–9.6, pp. 71–95.
 
   The locators are those of the authors' copy dated 22 September 2016, at https://www.mi.fu-berlin.de/math/groups/stoch/members/publ_Perkowski/2017_kpz-reloaded.pdf.
