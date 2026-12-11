@@ -234,8 +234,186 @@ private theorem root_tag {r i j A B t} (h : t ∈ rootShapes r i j A B) :
   · obtain ⟨⟨s, a, b⟩, _, rfl⟩ := mem_map.mp h
     exact ⟨s, a, b, rfl⟩
 
-/-- Roots carrying different smaller-side internal-node counts are disjoint, for arbitrary
-child-shape sets, complementary side counts, and ranking conventions.
+/-- Drop the root size tags and rank interleavings, preserving each fork and giving each tip
+sample weight one. For ranked shapes this is the underlying unranked perfect phylogeny.
+Sources: Palacios et al., arXiv:2108.04849, Definitions 5 and 8. -/
+def Shape.eraseRanks : Shape → Phylogeny
+  | .tip => .leaf 1
+  | .root _ _ a b => .fork a.eraseRanks b.eraseRanks
+
+private abbrev index (p : Phylogeny) : ℕ := p.weight.val - 1
+
+private theorem index_eq_iff {p q : Phylogeny} : index p = index q ↔ p.weight = q.weight := by
+  constructor
+  · intro h
+    apply PNat.coe_injective
+    apply Nat.pred_inj p.weight.property q.weight.property
+    simpa only [Nat.pred_eq_sub_one] using h
+  · intro h
+    simp only [index, h]
+
+private theorem index_fork (p q : Phylogeny) :
+    index (.fork p q) = index p + index q + 1 := by
+  have hp : 1 ≤ p.weight.val := p.weight.property
+  have hq : 1 ≤ q.weight.val := q.weight.property
+  change p.weight.val + q.weight.val - 1 = (p.weight.val - 1) + (q.weight.val - 1) + 1
+  omega
+
+private theorem coarsen_leaf {w : ℕ+} {t : Phylogeny} :
+    .leaf w ∈ t.coarsenings ↔ w = t.weight := by
+  cases t with
+  | leaf u => simp [Phylogeny.coarsenings, Phylogeny.weight]
+  | fork a b => simp [Phylogeny.coarsenings, Phylogeny.weight]
+
+private theorem coarsen_fork {p q a b : Phylogeny} :
+    .fork p q ∈ (Phylogeny.fork a b).coarsenings ↔
+      (p ∈ a.coarsenings ∧ q ∈ b.coarsenings) ∨ (q ∈ a.coarsenings ∧ p ∈ b.coarsenings) := by
+  simp [Phylogeny.coarsenings, mem_image, Prod.exists, and_assoc]
+
+private theorem coarsen_index {t p : Phylogeny} (h : p ∈ t.coarsenings) : index p = index t := by
+  induction t generalizing p with
+  | leaf w => exact congrArg index (mem_singleton.mp h)
+  | fork a b iha ihb =>
+    cases p with
+    | leaf w => exact index_eq_iff.mpr (coarsen_leaf.mp h)
+    | fork p q =>
+      rw [index_fork, index_fork]
+      rcases coarsen_fork.mp h with ⟨hp, hq⟩ | ⟨hq, hp⟩
+      · rw [iha hp, ihb hq]
+      · rw [iha hq, ihb hp, Nat.add_comm (index b) (index a)]
+
+private theorem pair_mem_sorted {α : Type*} [LinearOrder α] {A B : Finset α} {a b : α} :
+    (a, b) ∈ sortedPairs A B ↔ a ≤ b ∧ ((a ∈ A ∧ b ∈ B) ∨ (a ∈ B ∧ b ∈ A)) := by
+  simp only [sortedPairs, mem_union, mem_filter, mem_product, mem_map_equiv]
+  change ((a ∈ A ∧ b ∈ B) ∧ a ≤ b ∨ (b ∈ A ∧ a ∈ B) ∧ ¬ b ≤ a) ↔ _
+  grind
+
+private theorem mem_pack {i k s a b} {S : Finset (Finset ℕ)} {D : Finset (Shape × Shape)} :
+    .root k s a b ∈ (S ×ˢ D).map (pack i) ↔ k = i ∧ s ∈ S ∧ (a, b) ∈ D := by
+  constructor
+  · intro h
+    obtain ⟨⟨u, x, y⟩, hm, he⟩ := mem_map.mp h
+    change Shape.root i u x y = Shape.root k s a b at he
+    cases he
+    exact ⟨rfl, mem_product.mp hm⟩
+  · rintro ⟨rfl, hs, hab⟩
+    exact mem_map.mpr ⟨(s, a, b), mem_product.mpr ⟨hs, hab⟩, rfl⟩
+
+-- The part of a root record that is independent of the two compatibility constraints.
+private def rootFormat (r : Bool) (i j : ℕ) (s : Finset ℕ) (a b : Shape) : Prop :=
+  if i = j then
+    if r = true ∧ 0 < i then s ∈ (range (2*i-1)).powersetCard (i-1)
+    else s = ∅ ∧ a ≤ b
+  else s ∈ (if r then (range (i+j)).powersetCard i else {∅})
+
+private theorem mem_root {r i j A B k s a b} :
+    Shape.root k s a b ∈ rootShapes r i j A B ↔ k = i ∧ rootFormat r i j s a b ∧
+      ((a ∈ A ∧ b ∈ B) ∨ (i = j ∧ a ∈ B ∧ b ∈ A)) := by
+  unfold rootShapes rootFormat
+  split_ifs <;> simp_all only [mem_pack, mem_union, mem_product, mem_singleton,
+    pair_mem_sorted, true_and, false_and, or_false] <;> tauto
+
+private theorem tip_not_root {r i j A B} : Shape.tip ∉ rootShapes r i j A B := by
+  intro h
+  obtain ⟨s, a, b, he⟩ := root_tag h
+  cases he
+
+private theorem root_view {r n k s a b} (ht : Shape.root k s a b ∈ allShapes r n) :
+    ∃ i j : ℕ, i ≤ j ∧ n = i+j+1 ∧ k = i ∧ rootFormat r i j s a b ∧
+      a ∈ allShapes r i ∧ b ∈ allShapes r j := by
+  cases n with
+  | zero => simp [allShapes] at ht
+  | succ n =>
+    rw [allShapes] at ht
+    obtain ⟨l, _, hm⟩ := mem_biUnion.mp ht
+    obtain ⟨hk, hf, hc⟩ := mem_root.mp hm
+    have hl := l.isLt
+    refine ⟨l, n-l, by omega, by omega, hk, hf, ?_⟩
+    rcases hc with h | ⟨he, ha, hb⟩
+    · exact h
+    · rw [← he] at ha ⊢
+      exact ⟨ha, hb⟩
+
+private theorem erased_index {r n t} (ht : t ∈ allShapes r n) : index t.eraseRanks = n := by
+  induction t generalizing n with
+  | tip =>
+    cases n with
+    | zero => rfl
+    | succ n =>
+      rw [allShapes] at ht
+      obtain ⟨i, _, hi⟩ := mem_biUnion.mp ht
+      exact (tip_not_root hi).elim
+  | root k s a b iha ihb =>
+    obtain ⟨i, j, _, rfl, _, _, ha, hb⟩ := root_view ht
+    exact (index_fork a.eraseRanks b.eraseRanks).trans (by rw [iha ha, ihb hb])
+
+private theorem at_weighted_leaf {r n t} (ht : t ∈ allShapes r n) (w : ℕ+) :
+    t ∈ compatibleShapes r (.leaf w) ↔ .leaf w ∈ t.eraseRanks.coarsenings := by
+  change t ∈ allShapes r (index (.leaf w)) ↔ _
+  rw [coarsen_leaf]
+  constructor
+  · intro h
+    exact (index_eq_iff.mp (erased_index h)).symm
+  · intro h
+    have he : index (.leaf w) = index t.eraseRanks := index_eq_iff.mpr h
+    rwa [he, erased_index ht]
+
+private theorem enumeration_iff_collapse {r n t} (ht : t ∈ allShapes r n) (p : Phylogeny) :
+    t ∈ compatibleShapes r p ↔ p ∈ t.eraseRanks.coarsenings := by
+  induction t generalizing n p with
+  | tip =>
+    cases p with
+    | leaf w => exact at_weighted_leaf ht w
+    | fork p q =>
+      simp only [compatibleShapes, Shape.eraseRanks, Phylogeny.coarsenings, mem_singleton]
+      split <;> exact iff_of_false tip_not_root (by intro h; cases h)
+  | root k s a b iha ihb =>
+    cases p with
+    | leaf w => exact at_weighted_leaf ht w
+    | fork p q =>
+      obtain ⟨i, j, hij, _, hk, hf, ha, hb⟩ := root_view ht
+      have ia {v} (h : v ∈ a.eraseRanks.coarsenings) : index v = i :=
+        (coarsen_index h).trans (erased_index ha)
+      have ib {v} (h : v ∈ b.eraseRanks.coarsenings) : index v = j :=
+        (coarsen_index h).trans (erased_index hb)
+      have ordered (u v : Phylogeny) (h : index u ≤ index v) :
+          Shape.root k s a b ∈ rootShapes r (index u) (index v)
+            (compatibleShapes r u) (compatibleShapes r v) ↔
+          (u ∈ a.eraseRanks.coarsenings ∧ v ∈ b.eraseRanks.coarsenings) ∨
+            (v ∈ a.eraseRanks.coarsenings ∧ u ∈ b.eraseRanks.coarsenings) := by
+        rw [mem_root, iha ha u, ihb hb v, iha ha v, ihb hb u]
+        constructor
+        · rintro ⟨_, _, h₁ | ⟨_, h₂⟩⟩
+          · exact Or.inl h₁
+          · exact Or.inr h₂
+        · rintro (⟨hu, hv⟩ | ⟨hv, hu⟩)
+          · rw [ia hu, ib hv]
+            exact ⟨hk, hf, Or.inl ⟨hu, hv⟩⟩
+          · have hj := ib hu
+            have hi := ia hv
+            have he : i = j := by omega
+            subst j
+            rw [hj, hi]
+            exact ⟨hk, hf, Or.inr ⟨rfl, hv, hu⟩⟩
+      change _ ↔ Phylogeny.fork p q ∈ (Phylogeny.fork a.eraseRanks b.eraseRanks).coarsenings
+      rw [coarsen_fork]
+      simp only [compatibleShapes]
+      split
+      · exact ordered p q ‹_›
+      · exact (ordered q p (by change index q ≤ index p; omega)).trans or_comm
+
+/-- For either ranking convention, a canonical tree shape `t` with `n` internal vertices
+belongs to the shapes compatible with a binary perfect phylogeny `p` if and only if forgetting
+its ranks and assigning every leaf weight one gives a cherry-collapse refinement of `p`.
+The sizes need not be assumed equal: if `p` has other than `n+1` samples, both sides are false.
+Sources: Palacios et al., arXiv:2108.04849, Definitions 5 and 8. -/
+theorem mem_compatibleShapes_iff_refines {r n t} (ht : t ∈ allShapes r n) (p : Phylogeny) :
+    t ∈ compatibleShapes r p ↔ Refines (some t.eraseRanks) (some p) :=
+  enumeration_iff_collapse ht p
+
+/-- Roots with distinct first supplied indices are disjoint, for arbitrary second indices,
+child sets, and ranking conventions. On canonical inputs this tag is the smaller child's
+internal-node count; the disjointness does not require that size convention.
 Sources: Palacios et al., arXiv:2108.04849, §2.4, root decomposition by subtree size. -/
 theorem disjoint_rootShapes {r s i j k l A B C D} (h : i ≠ k) :
     Disjoint (rootShapes r i j A B) (rootShapes s k l C D) := by
@@ -326,10 +504,10 @@ theorem unranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
   simp only [Nat.sub_le_sub_right h 1, ↓reduceIte, card_root_unranked, he]
 
 /-- Suppose `p` and `q` have positive sample sizes in nondecreasing order, with `i` and `j`
-internal vertices in the respective subtrees (`weight - 1`). Unequal sizes give each ordered pair
-`choose (i+j) i` interleavings. For equal positive rank counts, the child containing the earliest
-rank takes `i-1` of the remaining `2i-1` slots and the two assignments of compatible children
-overlap in `|A ∩ B|²` ordered pairs. Two singleton children have exactly one ranked shape.
+internal vertices in the respective subtrees (`weight - 1`). Let `A,B` be their respective sets
+of compatible ranked shapes. For `i < j` the count is `choose (i+j) i · |A| · |B|`. For
+`i = j > 0` it is `choose (2i-1) (i-1) · (2|A|·|B| - |A ∩ B|²)`: the child containing the
+earliest rank takes `i-1` further rank positions. For `i = j = 0` the count is one.
 Sources: Palacios et al., arXiv:2108.04849, Propositions 9–10; the singleton exception and
 intersection formulation are derived here. -/
 theorem ranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :

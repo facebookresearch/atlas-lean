@@ -40,6 +40,15 @@ example : Disjoint (compatibleShapes false (.fork (.leaf 1) (.leaf 3)))
   change Disjoint (rootShapes false 0 2 _ _) (rootShapes false 1 1 _ _)
   exact disjoint_rootShapes (by decide)
 
+-- Rank erasure detects a proper cherry collapse, as well as a mismatched sample size.
+example : let t := Shape.root 0 ∅ .tip .tip
+    t ∈ compatibleShapes true (.leaf 2) ∧ t ∉ compatibleShapes true (.leaf 3) := by
+  intro t
+  have ht : t ∈ allShapes true 1 := by decide +revert +kernel
+  rw [mem_compatibleShapes_iff_refines ht, mem_compatibleShapes_iff_refines ht]
+  change _ ∈ t.eraseRanks.coarsenings ∧ _ ∉ t.eraseRanks.coarsenings
+  decide +revert +kernel
+
 -- The nine ordered cross-pairs lose exactly one pair when only two elements overlap.
 example : (sortedPairs ({0, 1, 2} : Finset ℕ) {0, 1, 3}).card = 8 := by decide
 
