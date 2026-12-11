@@ -1,6 +1,6 @@
 # Dissipation in Liénard systems
 
-The sign of $xf(x)$ determines whether a Liénard trajectory gains or loses quadratic energy. LaSalle’s principle gives convergence to the origin even when the energy derivative vanishes at some nonzero points.
+The pages here define the planar Liénard system with linear restoring term, give its quadratic energy balance, and give local stability, global convergence and local instability according to the sign of the dissipation.
 
 - [Planar Liénard system with linear restoring term](planar-lienard-system.md)
 - [Quadratic energy balance in the Liénard plane](quadratic-energy-balance.md)
