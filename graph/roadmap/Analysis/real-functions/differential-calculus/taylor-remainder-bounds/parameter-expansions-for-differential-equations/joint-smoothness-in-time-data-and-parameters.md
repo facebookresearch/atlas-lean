@@ -1,6 +1,6 @@
 # Joint smoothness in the times, initial state and parameter
 
-Let $f:U\times\Lambda\to\mathbb R^n$ be $C^k$, where $k\ge1$, $U\subseteq\mathbb R\times\mathbb R^n$ and $\Lambda\subseteq\mathbb R^p$ are open. Around every $(t_0,x_0,\lambda_0)\in U\times\Lambda$ there is a product neighborhood $I\times B\times\Lambda_0\subseteq U\times\Lambda$ on which the solution map is defined for *both* times in $I$ and satisfies
+Let $f:U\times\Lambda\to\mathbb R^n$ be $C^k$, where $k\ge1$, $U\subseteq\mathbb R\times\mathbb R^n$ and $\Lambda\subseteq\mathbb R^p$ are open. Around every $(t_0,x_0,\lambda_0)\in U\times\Lambda$ there is an open product neighborhood $I\times B\times\Lambda_0\subseteq U\times\Lambda$ on which the solution map is defined for *both* times in $I$ and satisfies
 
 $$
 (t,s,x,\lambda)\longmapsto\phi(t,s,x,\lambda)\quad\text{is }C^k\text{ on }I\times I\times B\times\Lambda_0.
