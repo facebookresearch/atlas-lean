@@ -1,12 +1,12 @@
 # Acceptance weight is nonnegative
 
-For any $N\geq 0$ and any vector $\psi\in\mathbb C^{2^N}$, the [acceptance weight](accept-prob.md) is nonnegative:
+For any $N\geq 0$ and any vector $\psi\in\mathbb C^{2^N}$, the [acceptance weight](../accept-prob.md) is nonnegative:
 
 $$
 0\leq\sum_{\substack{0\leq s<2^N\\s\bmod 2=1}}|\psi_s|^2.
 $$
 
-The sum selects indices with least significant [bit](q-bit.md) equal to $1$. It is empty for $N=0$. No unit-norm hypothesis is needed for this lower bound.
+The sum selects indices with least significant [bit](../q-bit.md) equal to $1$. It is empty for $N=0$. No unit-norm hypothesis is needed for this lower bound.
 
 ## Sources
 

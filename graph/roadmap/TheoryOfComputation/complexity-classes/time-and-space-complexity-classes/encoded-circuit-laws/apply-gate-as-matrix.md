@@ -1,6 +1,6 @@
 # A well-formed gate acts by its register matrix
 
-Let $g=(i,j,e)$ be a [well-formed gate](qgate-well-formed.md) on $N$ qubits: $i<j<N$ and the $4\times4$ entry matrix $U$ satisfies $U^*U=I_4$. Write $G$ for its [matrix on the full register](gate-matrix.md). For every amplitude vector $\psi\in\mathbb C^{2^N}$, [applying the gate](apply-gate.md) gives $G\psi$. In coordinates, the output amplitude at $0\leq s<2^N$ is
+Let $g=(i,j,e)$ be a [well-formed gate](../qgate-well-formed.md) on $N$ qubits: $i<j<N$ and the $4\times4$ entry matrix $U$ satisfies $U^*U=I_4$. Write $G$ for its [matrix on the full register](gate-matrix.md). For every amplitude vector $\psi\in\mathbb C^{2^N}$, [applying the gate](apply-gate.md) gives $G\psi$. In coordinates, the output amplitude at $0\leq s<2^N$ is
 
 $$
 (G\psi)_s=\sum_{t=0}^{2^N-1}G_{s,t}\,\psi_t.

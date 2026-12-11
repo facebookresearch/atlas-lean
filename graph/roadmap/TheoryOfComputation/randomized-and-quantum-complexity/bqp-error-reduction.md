@@ -12,7 +12,7 @@ at most $2 e^{-k/18} \le 2^{-p(n)}$.
 ## Depends on
 
 - [BQP](../complexity-classes/time-and-space-complexity-classes/bqp.md)
-- [Applying a 2-local gate to a state](../complexity-classes/time-and-space-complexity-classes/apply-gate.md)
+- [Applying a 2-local gate to a state](../complexity-classes/time-and-space-complexity-classes/encoded-circuit-laws/apply-gate.md)
 
 ## Proof depends on
 

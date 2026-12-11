@@ -1,6 +1,6 @@
 # Applying concatenated gate lists
 
-Fix $N\geq 0$. For a finite list $L$ of [encoded gates](qgate.md) and any $\psi\in\mathbb C^{2^N}$, let $C_L(\psi)$ denote the result of [applying $L$](apply-circuit.md) in list order. If $L_1\mathbin{+\!+}L_2$ is the list obtained by appending $L_2$ to $L_1$, then
+Fix $N\geq 0$. For a finite list $L$ of [encoded gates](../qgate.md) and any $\psi\in\mathbb C^{2^N}$, let $C_L(\psi)$ denote the result of [applying $L$](../apply-circuit.md) in list order. If $L_1\mathbin{+\!+}L_2$ is the list obtained by appending $L_2$ to $L_1$, then
 
 $$
 C_{L_1\mathbin{+\!+}L_2}(\psi)=C_{L_2}\bigl(C_{L_1}(\psi)\bigr).

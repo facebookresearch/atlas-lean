@@ -1,6 +1,6 @@
 # Acceptance probability of a unit vector is at most one
 
-Let $N\geq 0$, and let $\psi\in\mathbb C^{2^N}$ have [squared norm](sq-norm.md) $\sum_{s=0}^{2^N-1}|\psi_s|^2=1$. Its [acceptance probability](accept-prob.md), the weight of the indices whose least significant [bit](q-bit.md) equals $1$, satisfies
+Let $N\geq 0$, and let $\psi\in\mathbb C^{2^N}$ have [squared norm](../sq-norm.md) $\sum_{s=0}^{2^N-1}|\psi_s|^2=1$. Its [acceptance probability](../accept-prob.md), the weight of the indices whose least significant [bit](../q-bit.md) equals $1$, satisfies
 
 $$
 \sum_{\substack{0\leq s<2^N\\s\bmod 2=1}}|\psi_s|^2\leq 1.
