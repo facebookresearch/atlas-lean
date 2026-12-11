@@ -39855,6 +39855,8 @@
 "Cslib.CodingTheory.ReedSolomon.IsKeySolution": "f4246540fb3b1f1a",
 "Cslib.CodingTheory.ReedSolomon.KeySolver": "7907adac6a684db9",
 "Cslib.CodingTheory.ReedSolomon.KeySolver.ofChoice": "6ab7613ecb2405e6",
+"Cslib.CodingTheory.ReedSolomon.StreamCheck.fingerprint": "87e7e35b5b6d478b",
+"Cslib.CodingTheory.ReedSolomon.StreamCheck.fingerprint_test": "5142527c468094ad",
 "Cslib.CodingTheory.ReedSolomon.card_eval_eq_zero_le": "253a95f9d94782ca",
 "Cslib.CodingTheory.ReedSolomon.code": "1a7ed10ae16d9817",
 "Cslib.CodingTheory.ReedSolomon.correlatedAgreement_of_proximity": "c72e8bb1da743423",
