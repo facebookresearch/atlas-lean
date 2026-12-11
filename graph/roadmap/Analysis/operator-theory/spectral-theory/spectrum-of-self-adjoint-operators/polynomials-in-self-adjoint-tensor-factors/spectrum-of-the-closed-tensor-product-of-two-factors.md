@@ -4,7 +4,7 @@ For self-adjoint operators $A$ and $B$ on separate separable complex Hilbert spa
 
 $$\sigma(\overline{T_{xy}})=\overline{\{ab:a\in\sigma(A),\ b\in\sigma(B)\}}.$$
 
-This product acts as $Au\otimes Bv$ on the initial power-domain tensors, rather than as the composition of two operators on a single space.
+This product acts as $Au\otimes Bv$ on the common degree-two core $u\in D(A^2)$, $v\in D(B^2)$ of (4.52), rather than as the composition of two operators on a single space.
 
 ## Depends on
 
