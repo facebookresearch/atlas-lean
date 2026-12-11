@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Probability.Process.HittingTime
 import MathlibExt.Analysis.Integration.LeibnizRectangle
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -75,6 +76,7 @@ theorem integral_fluctuation {L y : ℝ} {f : ℝ × ℝ → ℝ} (hL : 0 < L)
   simp only [fluctuation, intervalIntegral.integral_sub hf intervalIntegrable_const,
     intervalIntegral.integral_const, sub_zero, smul_eq_mul, mean_eq]
   field_simp
+  ring
 
 /-- For `L > 0` and a continuous horizontal slice at `y`, its squared integral density splits:
 `∫ f² dx = ∫ (f−⟨f⟩)² dx + L ⟨f⟩²`. All integrals are over `[0,L]` at that height.
@@ -85,7 +87,10 @@ theorem slice_energy_split {L y : ℝ} {f : ℝ × ℝ → ℝ} (hL : 0 < L)
       (∫ x in 0..L, fluctuation L f (x, y) ^ 2) + L * horizontalMean L f y ^ 2 := by
   let m := horizontalMean L f y
   let g := fun x => fluctuation L f (x, y)
-  have hg : Continuous g := hf.sub continuous_const
+  have hg : Continuous g := by
+    change Continuous (fun x : ℝ => f (x, y) - m)
+    exact hf.sub (continuous_const (y := m))
+  have hcg : Continuous (fun x => (2 * m) * g x) := continuous_const.mul hg
   have hzero : (∫ x in 0..L, g x) = 0 := integral_fluctuation hL (hf.intervalIntegrable 0 L)
   calc
     _ = ∫ x in 0..L, (g x ^ 2 + (2 * m) * g x) + m ^ 2 := by
@@ -94,9 +99,9 @@ theorem slice_energy_split {L y : ℝ} {f : ℝ × ℝ → ℝ} (hL : 0 < L)
       dsimp [g, m, fluctuation]
       ring
     _ = _ := by
-      rw [intervalIntegral.integral_add (((hg.pow 2).add (continuous_const.mul hg)).intervalIntegrable
-        0 L) intervalIntegrable_const, intervalIntegral.integral_add ((hg.pow 2).intervalIntegrable
-        0 L) ((continuous_const.mul hg).intervalIntegrable 0 L),
+      rw [intervalIntegral.integral_add (((hg.pow 2).add hcg).intervalIntegrable 0 L)
+        intervalIntegrable_const, intervalIntegral.integral_add ((hg.pow 2).intervalIntegrable 0 L)
+        (hcg.intervalIntegrable 0 L),
         intervalIntegral.integral_const_mul, hzero, intervalIntegral.integral_const]
       simp [g, m]
 
@@ -112,12 +117,12 @@ private theorem sliceY {f : ℝ × ℝ → ℝ} (hf : Differentiable ℝ f) (x y
 
 private theorem mean_deriv {L : ℝ} (hL : 0 < L) {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 1 f) :
     deriv (horizontalMean L f) = horizontalMean L (dy f) := by
-  have hd : Continuous (dy f) := (hf.continuous_fderiv le_rfl).clm_apply continuous_const
+  have hd : Continuous (dy f) := (hf.continuous_fderiv (by norm_num)).clm_apply continuous_const
   funext y
   have hi := intervalIntegral.hasDerivWithinAt_integral_on_rectangle (a := 0) (b := L)
     (c := y - 1) (d := y + 1) (f := fun x z => f (x, z)) (p := fun x z => dy f (x, z))
     hL.le hf.continuous.continuousOn hd.continuousOn
-    (fun x _ z _ => (sliceY (hf.differentiable le_rfl) x z).hasDerivWithinAt)
+    (fun x _ z _ => (sliceY (hf.differentiable (by norm_num)) x z).hasDerivWithinAt)
     (y := y) (by constructor <;> linarith)
   have h := (hi.hasDerivAt (Icc_mem_nhds (by linarith) (by linarith))).div_const L
   simpa only [funext (mean_eq L f), mean_eq] using h.deriv
@@ -129,9 +134,9 @@ private theorem periodic_deriv {L : ℝ} {f : ℝ → ℝ} (hf : Function.Period
 
 private theorem x_integral_zero {L : ℝ} {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 1 f) (y : ℝ)
     (hp : Function.Periodic (fun x => f (x, y)) L) : (∫ x in 0..L, dx f (x, y)) = 0 := by
-  have hc : Continuous (dx f) := (hf.continuous_fderiv le_rfl).clm_apply continuous_const
+  have hc : Continuous (dx f) := (hf.continuous_fderiv (by norm_num)).clm_apply continuous_const
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun x _ => sliceX (hf.differentiable le_rfl) x y)
+    (fun x _ => sliceX (hf.differentiable (by norm_num)) x y)
     ((hc.comp (continuous_id.prodMk continuous_const)).intervalIntegrable 0 L)]
   simpa using sub_eq_zero.mpr (show f (0 + L, y) = f (0, y) from hp 0)
 
@@ -149,17 +154,19 @@ theorem projected_chemical_equation {L A : ℝ} {u : ℝ → ℝ} {n c : ℝ × 
   have hy : ContDiff ℝ 1 (dy c) := hDf.clm_apply contDiff_const
   have hpx : Function.Periodic (fun x => dx c (x, y)) L := by
     have hs : (fun x => dx c (x, y)) = deriv (fun x => c (x, y)) :=
-      funext fun x => (sliceX (hc1.differentiable le_rfl) x y).deriv.symm
+      funext fun x => (sliceX (hc1.differentiable (by norm_num)) x y).deriv.symm
     rw [hs]
     exact periodic_deriv (hp y)
   have hv (f : ℝ × ℝ → ℝ) (hf : ContDiff ℝ 1 f) (v : ℝ × ℝ) :
       Continuous (fun x : ℝ => fderiv ℝ f (x, y) v) :=
-    ((hf.continuous_fderiv le_rfl).clm_apply continuous_const).comp
+    ((hf.continuous_fderiv (by norm_num)).clm_apply continuous_const).comp
       (continuous_id.prodMk continuous_const)
   have hxx := hv (dx c) hx (1, 0)
   have hyy := hv (dy c) hy (0, 1)
   have hcx := hv c hc1 (1, 0)
-  have hcs := hc.continuous.comp (continuous_id.prodMk (continuous_const (y := y)))
+  have hcs : Continuous (fun x : ℝ => c (x, y)) :=
+    hc.continuous.comp (continuous_id.prodMk continuous_const)
+  have ha : Continuous (fun x => (A * u y) * dx c (x, y)) := continuous_const.mul hcx
   have hn : (fun x => n (x, y)) = fun x =>
       (c (x, y) - dy (dy c) (x, y)) - dx (dx c) (x, y) + (A * u y) * dx c (x, y) := by
     funext x
@@ -167,8 +174,8 @@ theorem projected_chemical_equation {L A : ℝ} {u : ℝ → ℝ} {n c : ℝ × 
   rw [mean_deriv hL hc1, mean_deriv hL hy]
   simp only [mean_eq]
   rw [hn, intervalIntegral.integral_add (((hcs.sub hyy).sub hxx).intervalIntegrable 0 L)
-    ((continuous_const.mul hcx).intervalIntegrable 0 L),
-    intervalIntegral.integral_sub ((hcs.sub hyy).intervalIntegrable 0 L) (hxx.intervalIntegrable 0 L),
+    (ha.intervalIntegrable 0 L), intervalIntegral.integral_sub
+    ((hcs.sub hyy).intervalIntegrable 0 L) (hxx.intervalIntegrable 0 L),
     intervalIntegral.integral_sub (hcs.intervalIntegrable 0 L) (hyy.intervalIntegrable 0 L),
     intervalIntegral.integral_const_mul, x_integral_zero hx y hpx, x_integral_zero hc1 y (hp y)]
   ring
@@ -182,19 +189,19 @@ theorem projected_mass_energy {L : ℝ} {m q : ℝ → ℝ} (hm : ContDiff ℝ 2
     (∫ y in 0..L, m y) = (∫ y in 0..L, q y) ∧
     (∫ y in 0..L, (deriv m y) ^ 2) + (∫ y in 0..L, m y ^ 2) = ∫ y in 0..L, m y * q y := by
   have hm' : ContDiff ℝ 1 (deriv m) := hm.deriv'
-  have hm'' : Continuous (deriv (deriv m)) := hm'.continuous_deriv le_rfl
+  have hm'' : Continuous (deriv (deriv m)) := hm'.continuous_deriv (by norm_num)
   have hmL : m L = m 0 := by simpa using hp 0
   have hdL : deriv m L = deriv m 0 := by simpa using periodic_deriv hp 0
   have hq : q = fun y => m y - deriv (deriv m) y := by funext y; linarith [he y]
   have hzero := intervalIntegral.integral_deriv_eq_sub (a := 0) (b := L)
-    (fun y _ => hm'.differentiable le_rfl y) (hm''.intervalIntegrable 0 L)
+    (fun y _ => hm'.differentiable (by norm_num) y) (hm''.intervalIntegrable 0 L)
   rw [hdL, sub_self] at hzero
   constructor
   · rw [hq, intervalIntegral.integral_sub (hm.continuous.intervalIntegrable 0 L)
       (hm''.intervalIntegrable 0 L), hzero, sub_zero]
   · have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := 0) (b := L)
       (fun y _ => (hm.differentiable (by norm_num) y).hasDerivAt)
-      (fun y _ => (hm'.differentiable le_rfl y).hasDerivAt)
+      (fun y _ => (hm'.differentiable (by norm_num) y).hasDerivAt)
       (hm'.continuous.intervalIntegrable 0 L) (hm''.intervalIntegrable 0 L)
     rw [hmL, hdL, sub_self, zero_sub] at hibp
     simp_rw [hq, mul_sub, ← sq]
@@ -229,6 +236,62 @@ Sources: Gong, He and Kiselev, arXiv:2107.02913v2, torus in (4.7). -/
 def DoublyPeriodic (L : ℝ) (f : ℝ × ℝ → ℝ) : Prop :=
   (∀ y, Function.Periodic (fun x => f (x, y)) L) ∧
   (∀ x, Function.Periodic (fun y => f (x, y)) L)
+
+private theorem mean_smooth {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 2 f) (L : ℝ) :
+    ContDiff ℝ 2 (horizontalMean L f) := by
+  rw [funext (mean_eq L f)]
+  have hs : ContDiff ℝ 2 (fun z : ℝ × ℝ => f (z.2, z.1)) :=
+    hf.comp (contDiff_snd.prodMk contDiff_fst)
+  exact (hs.parametric_intervalIntegral (μ := volume) (a := 0) (b := L)).div_const L
+
+private theorem periodic_resolvent_unique {L : ℝ} (hL : 0 < L) {f g : ℝ → ℝ}
+    (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g) (pf : Function.Periodic f L)
+    (pg : Function.Periodic g L) (he : ∀ s, -deriv (deriv f) s + f s = -deriv (deriv g) s + g s) :
+    f = g := by
+  funext y
+  let k := fun s : ℝ => f (s + y) - g (s + y)
+  have hsub {v w : ℝ → ℝ} (hv : Differentiable ℝ v) (hw : Differentiable ℝ w) :
+      deriv (fun s => v (s + y) - w (s + y)) = fun s => deriv v (s + y) - deriv w (s + y) := by
+    funext s
+    exact (((hv (s + y)).hasDerivAt.comp s ((hasDerivAt_id s).add_const y)).sub
+      ((hw (s + y)).hasDerivAt.comp s ((hasDerivAt_id s).add_const y))).deriv.trans (by simp)
+  have hk : ContDiff ℝ 2 k := (hf.comp (contDiff_id.add contDiff_const)).sub
+    (hg.comp (contDiff_id.add contDiff_const))
+  have pk : Function.Periodic k L := by
+    intro s
+    simp only [k, add_right_comm s L y, pf (s + y), pg (s + y)]
+  have hk' : deriv k = fun s => deriv f (s + y) - deriv g (s + y) :=
+    hsub (hf.differentiable (by norm_num)) (hg.differentiable (by norm_num))
+  have hf' : ContDiff ℝ 1 (deriv f) := hf.deriv'
+  have hg' : ContDiff ℝ 1 (deriv g) := hg.deriv'
+  have e := (projected_mass_energy (m := k) (q := fun _ => 0) hk pk (fun s => by
+    rw [hk', hsub (hf'.differentiable (by norm_num)) (hg'.differentiable (by norm_num))]
+    dsimp [k]
+    linarith [he (s + y)])).2
+  simp only [mul_zero, intervalIntegral.integral_zero] at e
+  by_contra hne
+  have hk₀ : k 0 ≠ 0 := by simpa [k] using sub_ne_zero.mpr hne
+  have hpos := intervalIntegral.integral_pos hL (hk.continuous.pow 2).continuousOn
+    (fun x _ => sq_nonneg (k x)) ⟨0, ⟨le_rfl, hL.le⟩, sq_pos_of_ne_zero hk₀⟩
+  linarith [intervalIntegral.integral_nonneg_of_forall hL.le (fun s => sq_nonneg (deriv k s))]
+
+/-- Two classical `C²` chemical fields on the same square torus of period `L>0`, with the same
+source `n`, have identical horizontal means even if their amplitudes and shear profiles differ.
+The periodic one-dimensional equation has a unique solution by its energy identity.
+Sources: derived here from Gong, He and Kiselev, arXiv:2107.02913v2, (4.7), §7 before (7.5). -/
+theorem mean_independent_of_shear {L A B : ℝ} {u v : ℝ → ℝ} {n c d : ℝ × ℝ → ℝ}
+    (hL : 0 < L) (hc : ContDiff ℝ 2 c) (hd : ContDiff ℝ 2 d) (pc : DoublyPeriodic L c)
+    (pd : DoublyPeriodic L d) (ec : ChemicalEquation A u n c) (ed : ChemicalEquation B v n d) :
+    horizontalMean L c = horizontalMean L d := by
+  have per {f : ℝ × ℝ → ℝ} (p : DoublyPeriodic L f) : Function.Periodic (horizontalMean L f) L := by
+    intro y
+    simp only [mean_eq]
+    congr 1
+    exact intervalIntegral.integral_congr fun x _ => p.2 x y
+  apply periodic_resolvent_unique hL (mean_smooth hc L) (mean_smooth hd L) (per pc) (per pd)
+  intro y
+  exact (projected_chemical_equation hL hc pc.1 ec y).trans
+    (projected_chemical_equation hL hd pd.1 ed y).symm
 
 /-- The lift of the target strip consists of all integer translates by `L` of the closed
 interval `[L/2−δ,L/2+δ]`. The model takes `L>0` and `0<δ<L/2`.

@@ -94,8 +94,9 @@ theorem_wanted passive_search_limit {Ω : Type*} [MeasurableSpace Ω] (P : Measu
 many nondegenerate critical points per period. Let `n` be a nonnegative `C²` periodic stationary
 density of unit mass on one cell, supported in the periodic target disk. Take a bounded
 nonnegative nondecreasing `C²` speed limiter on the nonnegative axis with `φ(0)=0`, periodic
-classical solutions `c_A` of the chemical equation for `A>0`, and a `C²` periodic solution `m`
-of `−m″+m=⟨n⟩`. On a probability space with independent standard Brownian coordinates, take
+classical solutions `c_A` of the chemical equation for `A>0`, and write `m=⟨c₁⟩` for the
+horizontal mode at unit amplitude. On a probability space with independent standard Brownian
+coordinates, take
 continuous solutions of the planar and effective equations driven by the indicated noises from
 the same starting height. Then the expected disk entrance time tends to the finite expected
 strip entrance time; their distance is eventually at most `C |log A|² / A^(1/6)` for some `C>0`.
@@ -111,12 +112,11 @@ theorem_wanted chemotactic_search_limit {Ω : Type*} [MeasurableSpace Ω] (P : M
     (hper : DoublyPeriodic L n) (hnn : ∀ z, 0 ≤ n z) (hsupp : tsupport n ⊆ targetDisk L δ)
     (hmass : (∫ y in 0..L, ∫ x in 0..L, n (x, y)) = 1) (c : ℝ → ℝ × ℝ → ℝ)
     (hc : ∀ A > 0, ContDiff ℝ 2 (c A) ∧ DoublyPeriodic L (c A) ∧ ChemicalEquation A u n (c A))
-    (m : ℝ → ℝ) (hm : ContDiff ℝ 2 m) (hmp : Function.Periodic m L)
-    (hme : ∀ y, -deriv (deriv m) y + m y = horizontalMean L n y) (z₀ : ℝ × ℝ)
-    (X : ℝ → ℝ≥0 → Ω → ℝ × ℝ) (Y : ℝ≥0 → Ω → ℝ)
+    (z₀ : ℝ × ℝ) (X : ℝ → ℝ≥0 → Ω → ℝ × ℝ) (Y : ℝ≥0 → Ω → ℝ)
     (hX : ∀ A > 0, DrivenSearch P ν z₀ (fun t ω => (B₁ t ω, B₂ t ω))
       (fun z => (A * u z.2, 0) + chemotacticVelocity φ χ (dx (c A) z, dy (c A) z)) (X A))
-    (hY : DrivenSearch P ν z₀.2 B₂ (fun y => verticalVelocity φ χ (deriv m y)) Y) :
+    (hY : DrivenSearch P ν z₀.2 B₂
+      (fun y => verticalVelocity φ χ (deriv (horizontalMean L (c 1)) y)) Y) :
     let T := expectedEntrance P Y (targetStrip L δ)
     let S := fun A => expectedEntrance P (X A) (targetDisk L δ)
     T ≠ ⊤ ∧ Tendsto S atTop (𝓝 T) ∧ ∃ C > (0 : ℝ), ∀ᶠ A in atTop,
