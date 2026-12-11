@@ -1,0 +1,14 @@
+# Abelianization of Thompson's group $F$
+
+Let $F$ be Thompson's group and let $[F,F]$ denote its commutator subgroup. The quotient $F/[F,F]$ is isomorphic to the additive group $\mathbb Z\oplus\mathbb Z$.
+
+Source: As stated in James M. Belk, *Thompson's Group F* (Cornell PhD thesis, 2004), [§1.4, Proposition 1.4.1, p. 14](https://arxiv.org/pdf/0708.3609v1#page=15).
+
+## Depends on
+
+- [Thompson's group $F$ by its standard presentation](thompson-f.md)
+- [Abelianization of a group](../../../../GroupTheory/commutators-and-engel-conditions/abelianization.md)
+
+## Proof depends on
+
+- [Relators of Thompson's group $F$](thompson-relators.md)
