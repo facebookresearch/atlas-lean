@@ -558,7 +558,7 @@ private theorem quartet_witness {T U : UnrootedBinaryTree X} {p : X → Fin 4} (
         omega
     · rintro rfl
       apply hna
-      simp [mask, ha] <;> decide
+      simp [mask, ha]
   · intro j h4 hj
     have ok : ∀ k : Fin 4, k.val ≠ 1 → (Finset.univ.filter fun i : Fin 4 =>
       min 1 k.val ≤ i.val ∧ i.val < max 1 k.val) ∈ new := by decide
@@ -577,8 +577,8 @@ private theorem four_arms {T U : UnrootedBinaryTree X} {A B C D : Finset X}
       (p x = 2 ↔ x ∈ C) ∧ (p x = 3 ↔ x ∈ D) := by
     have part : x ∈ C ∨ x ∈ D ↔ ¬(x ∈ A ∨ x ∈ B) := by
       rw [← Finset.mem_union, partition, Finset.mem_compl, Finset.mem_union]
-    have h₁ := @Finset.disjoint_left.mp _ _ _ hAB x
-    have h₂ := @Finset.disjoint_left.mp _ _ _ hCD x
+    have h₁ : x ∈ A → x ∉ B := fun hx => Finset.disjoint_left.mp hAB hx
+    have h₂ : x ∈ C → x ∉ D := fun hx => Finset.disjoint_left.mp hCD hx
     dsimp [p]
     split_ifs <;> simp_all
   obtain ⟨a, ha⟩ := nD
