@@ -38,7 +38,7 @@ has Debye length `D` (the prerequisite's `debye`), exponential profiles
 
 ## Main results
 
-* `Domains.Physics.debye_screening`: the Debye length satisfies `D > 0` with
+* `WantedExt.Physics.debye_screening`: the Debye length satisfies `D > 0` with
   `D ^ 2 = ε * k * T / (2 * n₀ * qₑ ^ 2)`; the nonlinear right-hand side equals the `sinh`
   form with cubic remainder `O (φ ^ 3)`; a function solves the linearized equation on
   `[0, ∞)` exactly when it agrees there with some exponential profile
@@ -142,6 +142,12 @@ private theorem contDiff_const_mul_exp_div (C D : ℝ) :
   have hm := ContDiff.const_smul C h.exp
   simpa [smul_eq_mul] using hm
 
+end Domains.Physics
+
+namespace WantedExt.Physics
+
+open Domains.Physics
+
 open MathlibExt.Biology.Biophysics.MembraneCable
   Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance in
 /-- **Debye screening near a charged plane.** Debye screening of a charged plane in a symmetric
@@ -163,7 +169,7 @@ These are exact statements about the linearized model. The qualitative small-pot
 condition `|qₑ φ| ≪ k T` motivates the approximation; no numerical cutoff is asserted.
 
 The cited source gives the first-order equation and decaying profile with the vacuum permittivity
-as coefficient. The cubic remainder estimate is derived here; this model allows any
+as coefficient. It does not prove the cubic remainder estimate stated here; this model allows any
 positive constant solvent permittivity.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
@@ -477,4 +483,4 @@ public theorem debye_screening {n₀ qₑ T k ε σ : ℝ}
     change Tendsto (diffusePotential (σ / ε) D) atTop (𝓝 0)
     exact tendsto_diffusePotential _ hD
 
-end Domains.Physics
+end WantedExt.Physics
