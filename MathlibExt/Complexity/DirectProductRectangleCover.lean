@@ -30,13 +30,15 @@ $b^k$ rectangles indexed by a nonempty family, $b\ge1$, each with a fixed vector
 A rectangle means a
 product of row and column subsets. If the number of one-copy input pairs is at most $2^t$
 with $t>0$, at most $bt$ one-copy rectangles cover all inputs, each with one constant answer.
-In particular one may take $t=2n$ for two positive-length $n$-bit inputs. No disjointness of
-the product cover is required.
+No disjointness of the product cover is required.
 
 Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
 author draft dated 2016-02-22, Chapter 1, Lemma 1.30 and Claim 1.31, pp. 28–29.
-The integer parameter $b$ can round the $k$th root of the product-cover size up. -/
+Lemma 1.30 and Claim 1.31 state it for Boolean functions on pairs of $n$-bit strings whose
+$k$-fold product can be computed with $\ell$ bits of communication, with $2n \cdot 2^{\ell/k}$
+monochromatic rectangles; they do not state it for arbitrary finite input sets, for a cover of
+the $k$-fold product that need not come from a protocol, or with an integer parameter $b$. -/
 theorem direct_product_rectangle_cover {X Y I : Type*} [Fintype X] [Fintype Y] [Fintype I]
     [Nonempty I] [DecidableEq X] [DecidableEq Y]
     {k b t : ℕ} (hk : 0 < k) (hb : 0 < b) (ht : 0 < t) (count : Fintype.card I ≤ b ^ k)
