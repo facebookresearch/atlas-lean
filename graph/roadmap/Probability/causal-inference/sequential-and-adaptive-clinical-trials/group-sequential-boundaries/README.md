@@ -5,7 +5,7 @@ Canonical joint-normal sequential test statistics on the Brownian information-ti
 - [Canonical joint-normal information-time test statistics](canonical-joint-normal-information-time-statistics.md)
 - [O'Brien–Fleming alpha-spending function](obrien-fleming-alpha-spending-function.md)
 - [Validity and early-look conservatism of O'Brien–Fleming spending](obrien-fleming-spending-validity-and-conservatism.md)
-- [Recursive stopping-boundary calibration for Type I error control](sequential-stopping-boundary-type-i-error-calibration.md)
+- [Recursive stopping-boundary calibration for Type I error control](recursive-calibration/README.md)
 - [Constant Brownian-scale boundary of the O'Brien–Fleming design](obrien-fleming-constant-information-scale-boundary.md)
 
 ## Related topics
