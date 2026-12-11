@@ -43,7 +43,7 @@ on the same nonzero finite-dimensional real or complex vector space. The largest
 which $A(x,y)=mB(x,y)$ holds for some nonzero $x$ and all $y$ exists and is positive. It is the
 supremum of $A(x,x)/B(x,x)$ over nonzero $x$, and $A(x,x)\le m B(x,x)$ for every $x$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercise 16, p. 209](https://linear.axler.net/LADR4e.pdf#page=223), for existence of a
 positive norm comparison constant. Its sharp value and generalized eigenvalue interpretation
 are derived here. -/
