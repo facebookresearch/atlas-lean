@@ -43,19 +43,39 @@ private lemma index_for {a w x : ℝ} {m : ℕ} (hw : 0 < w) (hx : a < x)
     have e : (k : ℝ) + 1 = (⌈q⌉₊ : ℝ) := by exact_mod_cast hk
     change x ≤ a + ((k : ℝ) + 1) * w; rw [e]; linarith
 
+/-- **Cell of an equally spaced rectangular grid.**
+In a box with corners $a,b$, choose a subdivision count $m_i$ along each axis and one index
+$0\le j_i<m_i$ for each axis. Put $w_i=(b_i-a_i)/m_i$. The cell indexed by $j$ has coordinate
+intervals $(a_i+j_iw_i,a_i+(j_i+1)w_i]$; its closed representative includes both endpoints.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.1, partition
+construction after Definition 10.1.1, pp. 91–92. The source forms closed cells using arbitrary
+coordinate cuts; the equally spaced cuts and half-open representative are used here. -/
+@[expose]
+noncomputable def gridCell (I : Box ι) (m : ι → ℕ) (j : ∀ i, Fin (m i)) : Box ι where
+  lower i := I.lower i + (j i : ℝ) * ((I.upper i - I.lower i) / m i)
+  upper i := I.lower i + ((j i : ℝ) + 1) * ((I.upper i - I.lower i) / m i)
+  lower_lt_upper i := by
+    have hn : 0 < m i := Nat.zero_lt_of_lt (j i).isLt
+    have hw : 0 < (I.upper i - I.lower i) / m i :=
+      div_pos (sub_pos.mpr (I.lower_lt_upper i)) (by exact_mod_cast hn)
+    linarith
+
 /-- **A rectangular grid with prescribed subdivision counts.**
 Let $I$ be a nondegenerate rectangular box in a finite real coordinate space. For any choice
 of positive integers $m_i$, there is a finite partition into precisely $\prod_i m_i$ half-open
 subboxes whose side in coordinate $i$ always has length $(b_i-a_i)/m_i$, where $a_i,b_i$ are
-the lower and upper endpoints of $I$. The corresponding closed subboxes cover the entire closed
-rectangle, including its lower faces. Half-open intervals here exclude the left endpoint.
+the lower and upper endpoints of $I$. The cells are precisely the Cartesian products of the
+coordinate intervals $(a_i+j_i w_i,a_i+(j_i+1)w_i]$, where $w_i=(b_i-a_i)/m_i$ and $j$ runs
+over all index tuples with $0\le j_i<m_i$. Their closures cover the entire closed rectangle.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.1, partition
 construction following Definition 10.1.1, pp. 91–92, and §10.7, Exercise 10.7.4, p. 138. The
-prescribed-count formula and the
-half-open partition with closed-face coverage are derived here for nondegenerate sides. -/
+prescribed-count formula and the half-open grid with closed-face coverage are derived here
+for nondegenerate sides. -/
 theorem exists_partition_of_counts [Fintype ι] (I : Box ι) (m : ι → ℕ) (hm : ∀ i, 0 < m i) :
-    ∃ π : Prepartition I, π.IsPartition ∧ π.boxes.card = ∏ i, m i ∧
+    ∃ π : Prepartition I, π.IsPartition ∧ (π.boxes : Set (Box ι)) = range (gridCell I m) ∧
+      π.boxes.card = ∏ i, m i ∧
       (∀ J ∈ π, ∀ i, J.upper i - J.lower i = (I.upper i - I.lower i) / m i) ∧
       Box.Icc I ⊆ ⋃ J ∈ π.boxes, Box.Icc J := by
   classical
@@ -63,10 +83,7 @@ theorem exists_partition_of_counts [Fintype ι] (I : Box ι) (m : ι → ℕ) (h
   have hw (i) : 0 < w i := div_pos (sub_pos.mpr (I.lower_lt_upper i)) (by exact_mod_cast hm i)
   have end_eq (i) : I.lower i + m i * w i = I.upper i := by
     dsimp [w]; field_simp [Nat.ne_of_gt (hm i)]; ring
-  let cell (j : ∀ i, Fin (m i)) : Box ι := {
-    lower := fun i => I.lower i + (j i : ℝ) * w i
-    upper := fun i => I.lower i + ((j i : ℝ) + 1) * w i
-    lower_lt_upper := fun i => by linarith [hw i] }
+  let cell := gridCell I m
   have le_cell (j) : cell j ≤ I := by
     apply Box.le_iff_bounds.mpr
     refine ⟨fun i => ?_, fun i => ?_⟩
@@ -97,10 +114,17 @@ theorem exists_partition_of_counts [Fintype ι] (I : Box ι) (m : ι → ℕ) (h
       obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hJ'
       exact disjoint_left.mpr (fun _ hx hy => hne (congrArg cell (eq_idx hx hy))) }
   have mem_cells (j) : cell j ∈ π := Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩
-  refine ⟨π, ?_, ?_, ?_, ?_⟩
+  refine ⟨π, ?_, ?_, ?_, ?_, ?_⟩
   · intro x hx
     choose j hj using fun i => index_for (m := m i) (hw i) (hx i).1 (by rw [end_eq]; exact (hx i).2)
     exact ⟨cell j, mem_cells j, fun i => hj i⟩
+  · ext J
+    constructor
+    · intro hJ
+      obtain ⟨j, -, hj⟩ := Finset.mem_image.mp (show J ∈ Finset.univ.image cell from hJ)
+      exact ⟨j, hj⟩
+    · rintro ⟨j, rfl⟩
+      exact mem_cells j
   · change (Finset.univ.image cell).card = _
     rw [Finset.card_image_of_injective _ inj]; simp [Fintype.card_pi]
   · intro J hJ i
@@ -121,23 +145,26 @@ variable [Finite ι]
 
 /-- **A rectangular partition without short remainder sides.**
 If $0<\delta$ is at most every side length of a nondegenerate rectangular box $I$, then $I$
-admits a finite partition with all subbox side lengths between $\delta/2$ and $\delta$,
-inclusive. The closed subboxes cover the closed rectangle; the half-open representatives
+admits a finite grid partition with all subbox side lengths between $\delta/2$ and $\delta$,
+inclusive. For some positive counts $m_i$, its cells are exactly the products of the equally
+spaced coordinate intervals. The closed cells cover the closed rectangle; the half-open cells
 partition the half-open rectangle exactly.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.7, Exercise
 10.7.4, p. 138, with the partition convention of §10.1. The explicit sufficient threshold and
-nondegenerate half-open representatives with closed-face coverage are specified here. -/
+equally spaced cuts for nondegenerate sides, with half-open representatives and closed-face
+coverage, are derived here. -/
 theorem exists_partition_side_between (I : Box ι) {δ : ℝ} (hδ : 0 < δ)
     (hle : ∀ i, δ ≤ I.upper i - I.lower i) : ∃ π : Prepartition I, π.IsPartition ∧
+      (∃ m : ι → ℕ, (∀ i, 0 < m i) ∧ (π.boxes : Set (Box ι)) = range (gridCell I m)) ∧
       (∀ J ∈ π, ∀ i, δ / 2 ≤ J.upper i - J.lower i ∧ J.upper i - J.lower i ≤ δ) ∧
       Box.Icc I ⊆ ⋃ J ∈ π.boxes, Box.Icc J := by
   let := Fintype.ofFinite ι
   let L := fun i => I.upper i - I.lower i
   let m := fun i => ⌈L i / δ⌉₊
   have hm (i) : 0 < m i := Nat.ceil_pos.mpr (div_pos (sub_pos.mpr (I.lower_lt_upper i)) hδ)
-  obtain ⟨π, hπ, -, hw, hc⟩ := exists_partition_of_counts I m hm
-  refine ⟨π, hπ, fun J hJ i => ?_, hc⟩
+  obtain ⟨π, hπ, hgrid, -, hw, hc⟩ := exists_partition_of_counts I m hm
+  refine ⟨π, hπ, ⟨m, hm, hgrid⟩, fun J hJ i => ?_, hc⟩
   rw [hw J hJ i]; change δ / 2 ≤ L i / m i ∧ L i / m i ≤ δ
   have H : (0 : ℝ) < m i := by exact_mod_cast hm i
   have hu := (div_le_iff₀ hδ).mp (Nat.le_ceil (L i / δ))
@@ -154,15 +181,19 @@ private lemma interior_subset_cell (J : Box ι) : interior (Box.Icc J) ⊆ J := 
 
 /-- **Partition of a closed rectangle at any sufficiently small positive mesh.**
 For every nondegenerate closed rectangle in a finite real coordinate space and all sufficiently
-small $\delta>0$, there is a finite family of closed subrectangles whose union is the given
-rectangle, with pairwise disjoint interiors. Every side of every subrectangle has length in
+small $\delta>0$, there is a grid of closed subrectangles whose union is the given rectangle,
+with pairwise disjoint interiors. Its cells are exactly the products formed by dividing side $i$
+into $m_i>0$ equal intervals for each $i$. Every side of every cell has length in
 $[\delta/2,\delta]$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.7, Exercise
 10.7.4, p. 138. The side lengths of the original rectangle are positive, as is necessary to
-partition it into subrectangles with a positive lower bound on each side. -/
+partition it into subrectangles with a positive lower bound on each side. Equally spaced
+subdivisions in each coordinate are obtained here. -/
 theorem eventually_closed_rectangle_partition (I : Box ι) :
-    ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∃ s : Finset (Box ι), (⋃ J ∈ s, Box.Icc J) = Box.Icc I ∧
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∃ s : Finset (Box ι),
+      (∃ m : ι → ℕ, (∀ i, 0 < m i) ∧ (s : Set (Box ι)) = range (gridCell I m)) ∧
+      (⋃ J ∈ s, Box.Icc J) = Box.Icc I ∧
       (s : Set (Box ι)).Pairwise
         (fun A B => Disjoint (interior (Box.Icc A)) (interior (Box.Icc B))) ∧
       ∀ J ∈ s, ∀ i, δ / 2 ≤ J.upper i - J.lower i ∧ J.upper i - J.lower i ≤ δ := by
@@ -170,8 +201,8 @@ theorem eventually_closed_rectangle_partition (I : Box ι) :
     eventually_all.mpr fun i => (eventually_lt_nhds (sub_pos.mpr (I.lower_lt_upper i))).filter_mono
       nhdsWithin_le_nhds
   filter_upwards [self_mem_nhdsWithin, hside] with δ hδ hle
-  obtain ⟨π, -, hw, hcov⟩ := exists_partition_side_between I hδ (fun i => (hle i).le)
-  refine ⟨π.boxes, Subset.antisymm ?_ hcov, ?_, hw⟩
+  obtain ⟨π, -, hgrid, hw, hcov⟩ := exists_partition_side_between I hδ (fun i => (hle i).le)
+  refine ⟨π.boxes, hgrid, Subset.antisymm ?_ hcov, ?_, hw⟩
   · exact iUnion₂_subset fun J hJ => Box.le_iff_Icc.mp (π.le_of_mem hJ)
   · intro A hA B hB hne
     exact (π.disjoint_coe_of_mem hA hB hne).mono (interior_subset_cell A) (interior_subset_cell B)
