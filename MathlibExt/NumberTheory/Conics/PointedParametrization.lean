@@ -95,11 +95,13 @@ public def pointedNormConicEquiv (D c u v : ℚ) (hd : ¬IsSquare D) (hc : c ≠
     (h : u ^ 2 - D * v ^ 2 = c) : Option ℚ ≃ {s : ℚ × ℚ // s.1 ^ 2 - D * s.2 ^ 2 = c} :=
   (chart D hd).trans (translate D c u v hc h)
 
-/-- **Coordinates of the pointed norm parametrization.** The finite slopes give the rational
-coordinate formulas, and the exceptional parameter is the antipodal point.
+/-- **Coordinates of the pointed norm parametrization.**
+Let $D,c,u,v\in\mathbb Q$ with $D$ nonsquare and $u^2-Dv^2=c\ne0$.
+For $t\in\mathbb Q$, put $A=(1+Dt^2)/(1-Dt^2)$ and $B=2t/(1-Dt^2)$.
+The parameter $t$ maps to $(uA+DvB,vA+uB)$; the exceptional parameter maps to $(-u,-v)$.
 
 Source: [*Rational parametrization of conics*](https://people.reed.edu/~jerry/131/conics.pdf),
-§2, pp. 1–2; the translated norm-fiber coordinates are obtained by multiplication. -/
+§2, pp. 1–2, for the unit-circle coordinates. -/
 public theorem pointedNormConicEquiv_apply (D c u v : ℚ) (hd : ¬IsSquare D) (hc : c ≠ 0)
     (h : u ^ 2 - D * v ^ 2 = c) (s : Option ℚ) :
     ((pointedNormConicEquiv D c u v hd hc h) s).val = match s with
