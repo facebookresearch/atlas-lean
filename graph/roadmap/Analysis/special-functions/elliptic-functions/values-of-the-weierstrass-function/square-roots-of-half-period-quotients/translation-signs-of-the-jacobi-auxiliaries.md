@@ -26,8 +26,8 @@ In particular $4\omega_1$ and $2\omega_2$ are a primitive period pair for $S$: i
 
 ## Expansion
 
-Attach the local orders of the auxiliary roots at the half-periods, the reflection sign test there and the exclusion of further periods of $S$ from its defining square in §9.6, Lemma 9.15 and the following translation formulas, printed p. 104.
+Attach the local orders and reflection signs needed for the translations and the primitive-period conclusion in §9.6, Lemma 9.15 and the four identities following it, p. 104; the last four identities are stated without individual proofs.
 
 ## Sources
 
-- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [section 9, “Elliptic Functions”](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=19), §9.6, Lemma 9.15 and the four translation identities immediately after its proof, printed p. 104.
+- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.6, Lemma 9.15, p. 104](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=19), states the two translation signs and primitive periods of S. The four translation signs for C and D are stated immediately afterward without individual proofs; the term “primitive periods” is defined on p. 90.
