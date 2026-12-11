@@ -9,20 +9,25 @@ LICENSE file in the root directory of this source tree.
 module
 
 import PhyslibExt.Chemistry.ResidenceTimeConversion
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # Tests for conversion from a residence-time distribution
 
-Concrete instances of `MathlibExt.Chemistry.residenceTimeConversion_segregation`: a constant
-batch conversion, first-order loss at rate one and at rate zero on the Dirac residence-time
-law at the interior age one, a two-atom mixture law, and a two-point convex mixture.
+Concrete instances of `MathlibExt.Chemistry.residenceTimeConversion_segregation`: the
+non-constant batch conversion `X_b t = t` on the uniform residence-time law on `[0, 1]`, which
+has no atoms; first-order loss at rate one half on the Dirac law at age two, for a batch
+conversion known only through the batch equation; rate zero on the Dirac law at age one; a
+two-atom mixture law; and a two-point convex mixture.
 
 ## Main results
 
-- `PhyslibExtTest.Chemistry.ResidenceTimeConversion.conversion_dirac_const_half`: a constant
-  batch conversion reproduces itself.
-- `PhyslibExtTest.Chemistry.ResidenceTimeConversion.firstOrder_dirac_one`: first-order loss
-  at rate one gives conversion one minus the exponential.
+- `PhyslibExtTest.Chemistry.ResidenceTimeConversion.conversion_uniform_id`: on the uniform
+  law on `[0, 1]` with `X_b t = t`, the outlet conversion is the mean residence time `1 / 2`.
+- `PhyslibExtTest.Chemistry.ResidenceTimeConversion.firstOrder_dirac_two`: first-order loss
+  at rate one half, for an unspecified `X_b` satisfying the batch equation, gives conversion
+  `1 - exp (-1)`.
 - `PhyslibExtTest.Chemistry.ResidenceTimeConversion.zeroRate_dirac_one`: at rate zero the
   outlet conversion is zero.
 - `PhyslibExtTest.Chemistry.ResidenceTimeConversion.firstOrder_twoAtom`: first-order loss
@@ -38,76 +43,66 @@ open scoped BigOperators NNReal ENNReal
 
 namespace PhyslibExtTest.Chemistry.ResidenceTimeConversion
 
-/-- On the Dirac residence-time law at age one, the constant batch conversion one half
-reproduces itself as the outlet conversion. -/
-theorem conversion_dirac_const_half :
-    (1 / 2 : ℝ) = ∫ t in Ici (0 : ℝ), (fun _ : ℝ => (1 / 2 : ℝ)) t ∂(Measure.dirac 1) := by
-  have hm1 : (1 : ℝ) ∈ Ici (0 : ℝ) := Set.mem_Ici.mpr zero_le_one
-  have hP_nonneg : ∀ᵐ t ∂(Measure.dirac (1 : ℝ)), 0 ≤ t := by
-    rw [ae_dirac_iff measurableSet_Ici]
-    exact zero_le_one
-  have hX : ∀ᵐ t ∂(Measure.dirac (1 : ℝ)),
-      (fun _ : ℝ => (1 / 2 : ℝ)) t ∈ Icc (0 : ℝ) 1 :=
-    Filter.Eventually.of_forall fun _ => Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩
-  have hseg : (1 : ℝ)
-      = ∫ t in Ici (0 : ℝ), 2 * (1 - (fun _ : ℝ => (1 / 2 : ℝ)) t) ∂(Measure.dirac 1) := by
-    rw [setIntegral_dirac]
-    simp only [hm1, ite_true]
-    norm_num
-  have hconv : (1 / 2 : ℝ) = 1 - (1 : ℝ) / 2 := by norm_num
-  obtain ⟨hmain, -⟩ := MathlibExt.Chemistry.residenceTimeConversion_segregation
-    (Measure.dirac 1) hP_nonneg 2 1 (1 / 2) (by norm_num) (fun _ => (1 / 2 : ℝ))
-    aemeasurable_const hX hseg hconv
-  exact hmain
+/-- The uniform residence-time law on `[0, 1]`. -/
+private noncomputable def unifLaw : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
 
-/-- First-order loss at rate one on the Dirac residence-time law at age one: the outlet
-conversion is one minus the exponential at age one, from the first-order clause. -/
-theorem firstOrder_dirac_one (X_out : ℝ)
-    (hconv : X_out = 1 - 2 * Real.exp (-1 : ℝ) / 2) :
+private instance : IsProbabilityMeasure unifLaw :=
+  ⟨by rw [unifLaw, Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, ENNReal.ofReal_one]⟩
+
+/-- On the uniform residence-time law on `[0, 1]`, which has no atoms, the non-constant batch
+conversion `X_b t = t` gives the outlet conversion `∫ t ∂P`, the mean residence time `1 / 2`,
+from the main clause. -/
+theorem conversion_uniform_id (c_out X_out : ℝ)
+    (hseg : c_out = ∫ t in Ici (0 : ℝ), 2 * (1 - t) ∂unifLaw)
+    (hconv : X_out = 1 - c_out / 2) :
+    X_out = (∫ t in Ici (0 : ℝ), t ∂unifLaw) ∧ X_out = 1 / 2 := by
+  have hP_nonneg : ∀ᵐ t ∂unifLaw, 0 ≤ t := by
+    rw [unifLaw, ae_restrict_iff' measurableSet_Icc]
+    exact Filter.Eventually.of_forall fun t ht => ht.1
+  have hX : ∀ᵐ t ∂unifLaw, (fun t : ℝ => t) t ∈ Icc (0 : ℝ) 1 := by
+    rw [unifLaw, ae_restrict_iff' measurableSet_Icc]
+    exact Filter.Eventually.of_forall fun t ht => ht
+  obtain ⟨hmain, -⟩ := MathlibExt.Chemistry.residenceTimeConversion_segregation
+    unifLaw hP_nonneg 2 c_out X_out (by norm_num) (fun t => t)
+    measurable_id.aemeasurable hX hseg hconv
+  have hcalc : (∫ t in Ici (0 : ℝ), t ∂unifLaw) = 1 / 2 := by
+    rw [unifLaw, Measure.restrict_restrict measurableSet_Ici,
+      Set.inter_eq_right.mpr Icc_subset_Ici_self, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le zero_le_one, integral_id]
+    norm_num
+  exact ⟨hmain, hmain.trans hcalc⟩
+
+/-- First-order loss at rate one half on the Dirac residence-time law at age two, for a batch
+conversion `X_b` known only through the batch equation `c_b = c₀ (1 - X_b)`: the first-order
+clause gives the outlet conversion `1 - exp (-1)`. The hypotheses hold for
+`X_b t = 1 - exp (-t / 2)`. -/
+theorem firstOrder_dirac_two (X_b : ℝ → ℝ) (hX_meas : AEMeasurable X_b (Measure.dirac 2))
+    (hX : ∀ᵐ t ∂(Measure.dirac (2 : ℝ)), X_b t ∈ Icc (0 : ℝ) 1)
+    (hbatch : ∀ᵐ t ∂(Measure.dirac (2 : ℝ)),
+      Chemistry.Kinetics.firstOrderSol 2 (1 / 2) t = 2 * (1 - X_b t))
+    (c_out X_out : ℝ)
+    (hseg : c_out = ∫ t in Ici (0 : ℝ), 2 * (1 - X_b t) ∂(Measure.dirac 2))
+    (hconv : X_out = 1 - c_out / 2) :
     X_out = 1 - Real.exp (-1) := by
-  have hm1 : (1 : ℝ) ∈ Ici (0 : ℝ) := Set.mem_Ici.mpr zero_le_one
-  have hP_nonneg : ∀ᵐ t ∂(Measure.dirac (1 : ℝ)), 0 ≤ t := by
+  have hm2 : (2 : ℝ) ∈ Ici (0 : ℝ) := Set.mem_Ici.mpr (by norm_num)
+  have hP_nonneg : ∀ᵐ t ∂(Measure.dirac (2 : ℝ)), 0 ≤ t := by
     rw [ae_dirac_iff measurableSet_Ici]
-    exact zero_le_one
-  have hcont : Continuous (fun t : ℝ => 1 - Real.exp (-1 * t)) :=
-    continuous_const.sub (Real.continuous_exp.comp (continuous_const.mul continuous_id'))
-  have hmeas : MeasurableSet {x : ℝ | 1 - Real.exp (-1 * x) ∈ Icc (0 : ℝ) 1} :=
-    hcont.measurable measurableSet_Icc
-  have hpt : (1 : ℝ) - Real.exp (-1 * 1) ∈ Icc (0 : ℝ) 1 := by
-    have he1 : Real.exp (-1 : ℝ) ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
-    have he0 : (0 : ℝ) < Real.exp (-1 : ℝ) := Real.exp_pos _
-    have harg : (-1 : ℝ) * 1 = -1 := by ring
-    rw [harg]
-    exact Set.mem_Icc.mpr ⟨by linarith, by linarith⟩
-  have hX : ∀ᵐ t ∂(Measure.dirac (1 : ℝ)), 1 - Real.exp (-1 * t) ∈ Icc (0 : ℝ) 1 :=
-    (ae_dirac_iff hmeas).mpr hpt
-  have hseg : 2 * Real.exp (-1 : ℝ)
-      = ∫ t in Ici (0 : ℝ), 2 * (1 - (1 - Real.exp (-1 * t))) ∂(Measure.dirac 1) := by
-    rw [setIntegral_dirac]
-    simp only [hm1, ite_true]
-    have harg : (-1 : ℝ) * 1 = -1 := by ring
-    rw [harg]
-    ring
+    norm_num
   have hderiv : ∀ t : ℝ, 0 ≤ t →
-      HasDerivAt (Chemistry.Kinetics.firstOrderSol 2 1)
-        (-1 * Chemistry.Kinetics.firstOrderSol 2 1 t) t :=
-    fun t _ => Chemistry.Kinetics.hasDerivAt_firstOrderSol 2 1 t
-  have hc_b0 : Chemistry.Kinetics.firstOrderSol 2 1 0 = 2 :=
-    Chemistry.Kinetics.firstOrderSol_zero 2 1
-  have hae : ∀ᵐ t ∂(Measure.dirac (1 : ℝ)),
-      Chemistry.Kinetics.firstOrderSol 2 1 t = 2 * (1 - (1 - Real.exp (-1 * t))) :=
-    Filter.Eventually.of_forall fun t => by
-      simp only [Chemistry.Kinetics.firstOrderSol]
-      ring
+      HasDerivAt (Chemistry.Kinetics.firstOrderSol 2 (1 / 2))
+        (-(1 / 2) * Chemistry.Kinetics.firstOrderSol 2 (1 / 2) t) t :=
+    fun t _ => Chemistry.Kinetics.hasDerivAt_firstOrderSol 2 (1 / 2) t
+  have hc_b0 : Chemistry.Kinetics.firstOrderSol 2 (1 / 2) 0 = 2 :=
+    Chemistry.Kinetics.firstOrderSol_zero 2 (1 / 2)
   obtain ⟨-, hrest⟩ := MathlibExt.Chemistry.residenceTimeConversion_segregation
-    (Measure.dirac 1) hP_nonneg 2 (2 * Real.exp (-1)) X_out (by norm_num)
-    (fun t => 1 - Real.exp (-1 * t)) hcont.aemeasurable hX hseg hconv
-  obtain ⟨hfo_all, -⟩ := hrest 1 (by norm_num)
-  obtain ⟨hfirst, -⟩ := hfo_all (Chemistry.Kinetics.firstOrderSol 2 1) hderiv hc_b0 hae
-  have hcalc : (∫ t in Ici (0 : ℝ), Real.exp (-1 * t) ∂(Measure.dirac 1))
+    (Measure.dirac 2) hP_nonneg 2 c_out X_out (by norm_num) X_b hX_meas hX hseg hconv
+  obtain ⟨hfo_all, -⟩ := hrest (1 / 2) (by norm_num)
+  obtain ⟨hfirst, -⟩ :=
+    hfo_all (Chemistry.Kinetics.firstOrderSol 2 (1 / 2)) hderiv hc_b0 hbatch
+  have hcalc : (∫ t in Ici (0 : ℝ), Real.exp (-(1 / 2) * t) ∂(Measure.dirac 2))
       = Real.exp (-1) := by
     rw [setIntegral_dirac]
-    simp only [hm1, ite_true]
+    simp only [hm2, ite_true]
     congr 1
     ring
   rw [hcalc] at hfirst
