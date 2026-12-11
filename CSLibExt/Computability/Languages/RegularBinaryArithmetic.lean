@@ -81,9 +81,11 @@ open Automata
 read bits least significant first. For each bit $d$ and carry $q$, emit the low bit of
 $ad+q$ and retain its quotient by two in the state set $0,\ldots,\max(a,b)$.
 
-Source: For the binary increment, doubling and tripling functions, Jeff Erickson,
-*Models of Computation*, Spring 2018, Lecture 4, Exercise 8(a–c), p. 20 (PDF p. 79),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 8(a–c), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity under truncated increment, doubling and tripling. The finite carry machine for
+arbitrary natural coefficients is defined here. -/
 def affineCarryMachine (a b : ℕ) : MealyMachine (Fin (max a b + 1)) Bool Bool where
   start := ⟨b, by omega⟩
   step q d :=
@@ -94,9 +96,11 @@ def affineCarryMachine (a b : ℕ) : MealyMachine (Fin (max a b + 1)) Bool Bool 
 compute the $k$-bit encoding of $an+b$, discarding overflow. Leading zeros count toward
 $k$, and the empty word maps to itself.
 
-Source: For the fixed-width convention for increment, doubling and tripling, Jeff Erickson,
-*Models of Computation*, Spring 2018, Lecture 4, Exercise 8(a–c), p. 20 (PDF p. 79),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 8(a–c), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The three fixed-width
+operations are specified in the exercise. The general affine map with overflow discarded is
+defined here. -/
 def affineBits (a b : ℕ) (w : List Bool) : List Bool :=
   ((affineCarryMachine a b).transduce w.reverse).reverse
 
@@ -126,9 +130,11 @@ private theorem carryRun (a b : ℕ) (q : Fin (max a b + 1)) (xs : List Bool) :
 /-- **Arithmetic semantics of the carry machine.** For all natural coefficients and every
 big-endian input word, the output is the affine value encoded at the original width.
 
-Source: For the fixed-width specification of increment, doubling and tripling, Jeff Erickson,
-*Models of Computation*, Spring 2018, Lecture 4, Exercise 8(a–c), p. 20 (PDF p. 79),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 8(a–c), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise specifies
+the three special fixed-width operations and asks for regularity. The semantics for all natural
+coefficients is proved here. -/
 theorem affineBits_eq_toBitsBE (a b : ℕ) (w : List Bool) :
     affineBits a b w = Nat.toBitsBE w.length (a * Nat.ofBitsBE w + b) := by
   have h := carryRun a b (affineCarryMachine a b).start w.reverse
@@ -138,9 +144,11 @@ theorem affineBits_eq_toBitsBE (a b : ℕ) (w : List Bool) :
 /-- **Value of the fixed-width affine image.** Decoding the output gives the affine value
 modulo $2^k$, where $k$ is the input length, including modulus one for the empty word.
 
-Source: For truncation to the original width in increment, doubling and tripling, Jeff Erickson,
-*Models of Computation*, Spring 2018, Lecture 4, Exercise 8(a–c), p. 20 (PDF p. 79),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 8(a–c), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise specifies
+truncation in those three special cases. The modular value formula for the general affine map,
+including width zero, is proved here. -/
 theorem ofBitsBE_affineBits (a b : ℕ) (w : List Bool) :
     Nat.ofBitsBE (affineBits a b w) = (a * Nat.ofBitsBE w + b) % 2 ^ w.length := by
   rw [affineBits_eq_toBitsBE, Nat.ofBitsBE_toBitsBE]
@@ -149,9 +157,11 @@ theorem ofBitsBE_affineBits (a b : ℕ) (w : List Bool) :
 word of a regular binary language by the big-endian encoding of $an+b$ at the input's
 width gives a regular language. Here $n$ is the input value; leading zeros are allowed.
 
-Source: For the increment, doubling and tripling cases, Jeff Erickson, *Models of Computation*,
-Spring 2018, Lecture 4, Exercise 8(a–c), p. 20 (PDF p. 79),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 8(a–c), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks about
+the images under increment, doubling and tripling. Regularity for all natural affine coefficients
+is proved here. -/
 theorem IsRegular.affineBits_image {L : Language Bool} (hL : L.IsRegular) (a b : ℕ) :
     Language.IsRegular (affineBits a b '' L) := by
   have h := ((affineCarryMachine a b).isRegular_carry_transduction hL.reverse).reverse
@@ -170,8 +180,11 @@ theorem IsRegular.affineBits_image {L : Language Bool} (hL : L.IsRegular) (a b :
 language by one, reading it big-endian and retaining exactly its original number of bits.
 The resulting language is regular.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 8(a), p. 20
-(PDF p. 79), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 8(a), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the fixed-width increment image of a regular binary language. The closure proof is
+supplied here. -/
 theorem IsRegular.incrementBits_image {L : Language Bool} (hL : L.IsRegular) :
     Language.IsRegular (affineBits 1 1 '' L) :=
   IsRegular.affineBits_image hL 1 1
@@ -180,8 +193,11 @@ theorem IsRegular.incrementBits_image {L : Language Bool} (hL : L.IsRegular) :
 reading it big-endian and retaining exactly its original number of bits. The resulting language
 is regular.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 8(b), p. 20
-(PDF p. 79), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 8(b), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the fixed-width doubling image of a regular binary language. The closure proof is
+supplied here. -/
 theorem IsRegular.doubleBits_image {L : Language Bool} (hL : L.IsRegular) :
     Language.IsRegular (affineBits 2 0 '' L) :=
   IsRegular.affineBits_image hL 2 0
@@ -190,8 +206,11 @@ theorem IsRegular.doubleBits_image {L : Language Bool} (hL : L.IsRegular) :
 reading it big-endian and retaining exactly its original number of bits. The resulting language
 is regular.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 8(c), p. 20
-(PDF p. 79), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 8(c), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the fixed-width tripling image of a regular binary language. The closure proof is
+supplied here. -/
 theorem IsRegular.tripleBits_image {L : Language Bool} (hL : L.IsRegular) :
     Language.IsRegular (affineBits 3 0 '' L) :=
   IsRegular.affineBits_image hL 3 0
