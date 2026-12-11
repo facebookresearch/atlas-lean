@@ -94,7 +94,6 @@ where
     | t, [] => some t
     | .nil, _ :: _ => none
     | .node _ l r, d :: ds => speciesAt (if d then r else l) ds
-
   fits : GeneTree → BinaryTree Unit → Bool
     | .extant, .nil | .loss, _ => true
     | .duplication a b, s => fits a s && fits b s
@@ -194,10 +193,8 @@ def forestCost? (i : GeneData) (gain brk : ℕ) (forest : List AdjacencyTree) : 
 where
   vertex (i : GeneData) (a : GeneAddress) : Option Vertex :=
     (familyVertices i a.family).find? (fun v => v.address == a)
-
   joinTrace (p : PairLabel) (l r : Trace) : Trace :=
     ⟨p :: (l.labels ++ r.labels), l.leaves ++ r.leaves, l.breaks + r.breaks⟩
-
   trace (i : GeneData) (p : PairLabel) (h : Descent) : Option Trace := do
     let x ← vertex i p.1
     let y ← vertex i p.2
@@ -228,14 +225,12 @@ where
       let a ← trace i (child p.1 false, child p.2 crossed) l
       let b ← trace i (child p.1 true, child p.2 (!crossed)) r
       return joinTrace p a b
-
   paidGain (x y : Vertex) : Bool :=
     match x.parent, y.parent with
     | none, none => false
     | none, some (_, s) => s == y.species
     | some (_, s), none => s == x.species
     | some (a, _), some (b, _) => a != b
-
   distinctPairs : List PairLabel → Bool
     | [] => true
     | p :: ps => !(ps.any (samePair p)) && distinctPairs ps
@@ -263,19 +258,15 @@ def decoCosts (i : GeneData) (gain brk : ℕ) (x y : GeneAddress) : ℕ∞ × �
   entry table x y
 where
   inherited (b : ℕ∞) (z : Costs) : ℕ∞ := min z.2 (z.1 + b)
-
   gained (g : ℕ∞) (z : Costs) : ℕ∞ := min z.1 (z.2 + g)
-
   singleCosts (g b : ℕ∞) (l r : Costs) : Costs :=
     (gained g l + gained g r,
      min (min (l.2 + r.1) (l.1 + r.2)) (min (l.2 + r.2 + g) (l.1 + r.1 + b)))
-
   -- The sixteen simultaneous-duplication rows group by the two possible perfect matchings:
   -- on matching edges a missing copy costs a break; on the other edges a present copy costs a gain.
   jointCost (g b : ℕ∞) (aa bb ab ba : Costs) : ℕ∞ :=
     min (inherited b aa + inherited b bb + gained g ab + gained g ba)
       (gained g aa + gained g bb + inherited b ab + inherited b ba)
-
   cell (i : GeneData) (g b : ℕ∞) (get : GeneAddress → GeneAddress → Costs)
       (x y : Vertex) : Costs := Id.run do
     let p := x.address
@@ -298,7 +289,6 @@ where
     | .duplication, _ => return singleCosts g b (get (child p false) q) (get (child p true) q)
     | _, .duplication => return singleCosts g b (get p (child q false)) (get p (child q true))
     | _, _ => return (⊤, ⊤)
-
   entry (t : List (PairLabel × Costs)) (x y : GeneAddress) : Costs := (t.lookup (x, y)).getD (⊤, ⊤)
 
 /-- The two gene families have species tree `(s,(t,(u,v)))`, with two nested duplications
@@ -337,7 +327,6 @@ def crossingForest : List AdjacencyTree :=
    ⟨pair [true, true, true] [true, true, true], .extant⟩]
 
 set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 /-- **Counterexample to optimality for unordered adjacency forests.** For `crossingData`,
 with both gain and break cost one, the gene trees are reconciled and the printed recurrence
 at their two roots gives `(c₀,c₁)=(4,4)`. In contrast, `crossingForest` is admissible and

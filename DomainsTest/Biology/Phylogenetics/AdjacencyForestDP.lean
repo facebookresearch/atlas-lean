@@ -55,6 +55,13 @@ example : forestCost? crossed 2 3 [⟨(x [], y []), .joint true .extant .extant�
 example : forestCost? crossed 2 3 [⟨(x [], y []), .joint false .extant .extant⟩] = none := by
   decide
 
+-- Check every row of the printed D12 table in isolation. The four mask bits, from high
+-- to low, are aa, bb, ab, ba. Unequal gain and break costs distinguish the event charges.
+example : (List.range 16).map (fun mask =>
+    let forced (bit : ℕ) : Costs := if mask.testBit bit then (⊤, 0) else (0, ⊤)
+    decoCosts.jointCost 2 3 (forced 3) (forced 2) (forced 1) (forced 0)) =
+      [6, 3, 3, 0, 3, 5, 5, 2, 3, 5, 5, 2, 0, 2, 2, 4] := by decide
+
 -- Speciation with one observed child separates the gain and break costs.
 def split := GeneTree.speciation .extant .extant
 def splitData : GeneData :=
