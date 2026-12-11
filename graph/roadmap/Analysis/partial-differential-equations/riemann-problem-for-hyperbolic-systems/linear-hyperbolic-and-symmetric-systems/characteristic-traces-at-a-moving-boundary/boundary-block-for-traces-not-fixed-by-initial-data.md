@@ -1,6 +1,6 @@
 # Boundary block for traces not fixed by initial data
 
-On $x=\mu t$, order the components of a separated real hyperbolic system by speed, with the first $m$ speeds below $\mu$ and the remaining $n-m$ above $\mu$. Write $V_<,V_>$ for the corresponding trace vectors. The boundary equation in these characteristic coordinates is $C_<V_<+C_>V_>=H(t)$ with $n-m$ scalar equations. Its last $n-m$ columns form the square matrix $C_>$. If this block is invertible, the boundary data and the already determined trace $V_<$ uniquely specify $V_>$. The number of rows alone does not guarantee this determination.
+On the wall $x=\mu t$ of the domain $t>0$, $x>\mu t$, order the components of a separated real hyperbolic system by speed, with the first $m$ speeds below $\mu$ and the remaining $n-m$ above $\mu$. Write $V_<,V_>$ for the corresponding trace vectors. For a constant real matrix $C=(C_<\;C_>)$, the boundary equation in these characteristic coordinates is $C_<V_<+C_>V_>=H(t)$ with $n-m$ scalar equations. Its last $n-m$ columns form the square matrix $C_>$. If this block is invertible, the boundary data and the already determined trace $V_<$ uniquely specify $V_>$. The number of rows alone does not guarantee this determination.
 
 ## Depends on
 
