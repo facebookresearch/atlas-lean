@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Program.Input
+public import CSLibExt.Computability.Complexity.USTCON.Program.InputCheck
 public import CSLibExt.Computability.Complexity.USTCON.Program.Labels
 
 import Mathlib.Data.Fintype.Basic
@@ -237,7 +237,8 @@ end DartBounds
 
 /-! ### The first dart and the target test -/
 
-/-- The test of `firstDartT` at the dart in variable `0`. -/
+/-- **Test of the first-dart search.** At the dart in variable `0` (the search index):
+`posValue x (sourceSpan x)`, whether it is valid with the numeral of the source. -/
 def firstP : Tm (0 + 2) := valueAt (accV 0) sourceSpanT
 
 /-- **The first dart of the source as a term.** `optEnc (firstDart n E s)` on a decodable
@@ -301,8 +302,8 @@ theorem bounded_targetT {y : ℕ} (hB : 32 * (x.length + 1) ≤ B) (hy : y < 2 *
 
 /-! ### One step of the dart graph -/
 
-/-- The test of the next and previous dart searches: the dart in variable `2` has the class of
-the dart in variable `0`. -/
+/-- **Test of the next and previous dart searches.** The dart in variable `2` (the search index)
+is valid with the numeral of the dart in variable `0` (`posSame`). -/
 def sameP : Tm (2 + 2) := valueAt (accV 0) (dartSpanT (var (Fin.castAdd 2 0)))
 
 theorem eval_sameP (env : Fin 2 → ℕ) (acc : Fin 2 → ℕ) :
@@ -317,14 +318,18 @@ def nextT : Tm 2 :=
 /-- **The previous dart of the same class, as a term.** -/
 def prevT : Tm 2 := findDownT sameP (var 0)
 
-/-- Decode the result of a dart search: the found dart, or the dart in variable `0`. -/
+/-- **Result of a dart search.** For a search term `r` with value `optEnc o`: `o.getD k`, the
+dart found, or the dart `k` in variable `0` if the search found none. -/
 def resolveT (r : Tm 2) : Tm 2 :=
   letT r (Tm.ite (accV 0) (sub (accV 0) (const 1)) (var (Fin.castAdd 1 0)))
 
 /-- **The partner dart, as a term.** -/
 def partnerT : Tm 2 := Tm.ite (parityT (var 0)) (sub (var 0) (const 1)) (add (var 0) (const 1))
 
-/-- The dart after one step. -/
+/-- **The dart after one step.** From the dart (variable `0`) and the label number (variable `1`),
+the dart of one step of the dart graph: the partner for label number `0`, the next dart of the same
+class for `1`, the previous one for `d`, and the dart itself otherwise or if it is
+not valid. -/
 def stepDartT (d : ℕ) : Tm 2 :=
   Tm.ite (validAt (var 0))
     (Tm.ite (eqAt (var 1) (const 0)) partnerT
@@ -332,7 +337,9 @@ def stepDartT (d : ℕ) : Tm 2 :=
         (Tm.ite (eqAt (var 1) (const d)) (resolveT prevT) (var 0))))
     (var 0)
 
-/-- The label number after one step. -/
+/-- **The label number after one step.** From the dart (variable `0`) and the label number
+(variable `1`), the label number of one step of the dart graph: `d` after a step to the next dart
+and `1` after a step to the previous one; otherwise unchanged. -/
 def stepLabelT (d : ℕ) : Tm 2 :=
   Tm.ite (validAt (var 0))
     (Tm.ite (eqAt (var 1) (const 0)) (var 1)

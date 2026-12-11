@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Complexity.USTCON.Program.Input
-public meta import CSLibExt.Computability.Complexity.USTCON.Program.Input
+public import CSLibExt.Computability.Complexity.USTCON.Program.InputCheck
+public meta import CSLibExt.Computability.Complexity.USTCON.Program.InputCheck
 
-/-! Tests for the input layer as terms. `Tm.eval` of a loop costs exponentially many steps in its
-round count, so the terms themselves are evaluated only on inputs of at most two bits; on encoded
-instances the tests check the position-level reformulations that the eval lemmas reduce the
-terms to (`findUp` and `findDown` searches) against the functions of `USTCON.Input`. -/
+/-! Tests for the input layer and the checks of an instance as terms. `Tm.eval` of a loop costs
+exponentially many steps in its round count, so the terms themselves are evaluated only on inputs
+of at most two bits; on encoded instances the tests check the position-level reformulations that
+the eval lemmas reduce the terms to (`findUp` and `findDown` searches) against the functions of
+`USTCON.Input`. -/
 
 namespace Cslib.Complexity.USTCON.Program.InputTests
 
