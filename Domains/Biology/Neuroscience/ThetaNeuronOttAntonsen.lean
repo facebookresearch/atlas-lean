@@ -36,9 +36,10 @@ Laing and Omel'chenko's finite ring and continuum equation use the same pulse. M
 `1 - cos θ` shifts a Fourier mode by one in each direction. This gives the entire pulse polynomial,
 including its boundary values, without integrating a singular density at a synchronized state.
 A Poisson integral identifies its values on the open disk with angular averages. The same integral
-applied to the lifted phase velocity gives the local drift; evaluating its continuation in the
-excitability at the upper Lorentzian pole gives the field. These identities do not assert a
-finite-population convergence theorem.
+applied to the lifted phase velocity gives the local drift. Changing variables in the real
+Lorentzian measure and applying the disk mean-value theorem evaluates the population order at the
+upper pole. Applying this to the regularized time derivative closes the field equation from the
+real-frequency conditional dynamics. None of these identities asserts finite-ring convergence.
 
 ## References
 
@@ -636,7 +637,8 @@ private theorem cauchy_circle {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     change 2 * (1 / (1 + ((η - b) / γ.val) ^ 2) * (1 / γ.val)) =
       2 * π * (π⁻¹ * (γ.val.toNNReal : ℝ) * ((η - b) ^ 2 + (γ.val.toNNReal : ℝ) ^ 2)⁻¹)
     rw [Real.coe_toNNReal _ γ.property.le]
-    field_simp [γ.property.ne'] <;> ring
+    field_simp [γ.property.ne']
+    ring
   have hm : Monotone θ := by
     intro u v huv
     exact mul_le_mul_of_nonneg_left (Real.arctan_mono
@@ -668,7 +670,8 @@ private theorem cauchy_circle {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     _ = ∫ s in Set.Ioo (-π) π, (2 * π)⁻¹ • g s := hsub.symm
     _ = (2 * π)⁻¹ • ∫ s in (-π)..π, g s := by
       rw [← integral_Ioc_eq_integral_Ioo,
-        ← intervalIntegral.integral_of_le (by linarith [Real.pi_pos]), intervalIntegral.integral_smul]
+        ← intervalIntegral.integral_of_le (by linarith [Real.pi_pos]),
+        intervalIntegral.integral_smul]
     _ = Real.circleAverage G 0 1 := by rw [hper]; rfl
 
 /-- The population order for a frequency profile `F` in disk coordinates is its average over

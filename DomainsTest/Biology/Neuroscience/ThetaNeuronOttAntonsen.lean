@@ -33,7 +33,9 @@ example (b : ℝ) (γ : {r : ℝ // 0 < r}) :
   simp [frequencyDisk]
 
 -- Outside the disk the algebraic real component is negative, not a physical firing rate.
-example : (rateVoltage 2).re = -(1 / 3) := by norm_num [rateVoltage]
+example : (rateVoltage 2).re = -(1 / 3) := by
+  rw [(rateVoltage_components 2).1]
+  norm_num [← normSq_eq_norm_sq, Complex.normSq_apply]
 
 -- One cell at rest sees its own phase through the kernel at zero.
 example (A θ : ℝ) : ringInput (cosineKernel A) 1 (fun _ : Fin 1 ↦ θ) 0 =
