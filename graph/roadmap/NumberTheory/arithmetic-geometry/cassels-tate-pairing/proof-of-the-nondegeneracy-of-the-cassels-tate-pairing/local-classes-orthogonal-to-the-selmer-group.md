@@ -36,9 +36,10 @@ exactness.
 This node is still to be broken down. A good expansion states and links:
 
 - at the real places, the compatibility of the duality of
-  [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md)
-  (its item 4) with the finite-level pairings of $A[m]$ and $A^\vee[m]$ through the Kummer sequences, the analogue of
-  its item 3, from the diagram of Milne's Remark I.3.7;
+  [Tate local duality for abelian varieties over the real numbers](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties-over-the-real-numbers.md)
+  (its item 1) with the finite-level pairings of $A[m]$ and $A^\vee[m]$ through the Kummer sequences, the analogue of
+  [the local duality of an abelian variety and of its n-torsion](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/proof-of-tate-local-duality-for-abelian-varieties/local-duality-of-an-abelian-variety-and-of-its-n-torsion.md),
+  from the diagram of Milne's Remark I.3.7;
 - the dualization of the Selmer sequence and the diagram chase above, with the topologies of the groups:
   $H^1(G_S, A^\vee_m)$, $S_S(K, A^\vee)_m$ and the local groups of $A_m$ and $A^\vee_m$ are finite, while
   $\bigoplus_{v \in S} H^1(K_v, A^\vee)$ is discrete and its dual $\prod_{v \in S} H^0(K_v, A)$ compact; or the same argument with
@@ -60,7 +61,9 @@ This node is still to be broken down. A good expansion states and links:
 - [Poitou–Tate exact sequence](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-exact-sequence.md), for the exactness at $P^1(G_S, A_m)$ and the maps $\gamma^1$
 - [Local Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/local-tate-duality.md), for the duality of $H^1(K_v, A_m)$ and $H^1(K_v, A^\vee_m)$ at the finite places
 - [Tate duality for the real numbers](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-duality-for-the-real-numbers.md), for the real places
-- [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md), for the dual of $H^1(K_v, A^\vee)$ and its compatibility with the Kummer maps (its items 2 to 4)
+- [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties-theorem.md), for the dual of $H^1(K_v, A^\vee)$ at the finite places (its item 2)
+- [The local duality of an abelian variety and of its n-torsion](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/proof-of-tate-local-duality-for-abelian-varieties/local-duality-of-an-abelian-variety-and-of-its-n-torsion.md), for its compatibility with the Kummer maps at the finite places
+- [Tate local duality for abelian varieties over the real numbers](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties-over-the-real-numbers.md), for the real places
 
 ## Sources
 

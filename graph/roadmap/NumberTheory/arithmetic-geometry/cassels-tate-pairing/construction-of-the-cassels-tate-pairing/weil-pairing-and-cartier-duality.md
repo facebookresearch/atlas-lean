@@ -39,7 +39,8 @@ This node is still to be broken down. A good expansion states and links:
 ## Proof depends on
 
 - [Lang's reciprocity law for divisors on a product](lang-reciprocity-law.md)
-- [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md), for the compatibility of the local pairing with the finite-level pairings through $\langle\,,\rangle_m$ (its item 3) and the real case (its item 4)
+- [The local duality of an abelian variety and of its n-torsion](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/proof-of-tate-local-duality-for-abelian-varieties/local-duality-of-an-abelian-variety-and-of-its-n-torsion.md), for the compatibility of the local pairing with the finite-level pairings through $\langle\,,\rangle_m$
+- [Tate local duality for abelian varieties over the real numbers](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties-over-the-real-numbers.md), for the real case
 
 ## Sources
 
