@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 ## Main results
 
-* `Domains.Biology.Neuroscience.GaussianCueCombination.maximum_likelihood_gaussian_cue_combination`
+* `WantedExt.Biology.GaussianCueCombinationWanted.maximum_likelihood_gaussian_cue_combination`
   proves pointwise likelihood uniqueness, the Gaussian law and unbiasedness, and optimal variance
   for independent Gaussian cues with positive standard deviations.
 
@@ -108,6 +108,14 @@ private theorem likelihood_maximum {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ)
     · intro h
       change s = m at h
       rw [h]
+
+end Domains.Biology.Neuroscience.GaussianCueCombination
+
+namespace WantedExt.Biology.GaussianCueCombinationWanted
+
+open MeasureTheory ProbabilityTheory
+open MathlibExt.Probability.Statistics.MetaAnalysis
+open Domains.Biology.Neuroscience.GaussianCueCombination
 
 /-- Maximum-likelihood combination of independent Gaussian cues. On a probability space,
 let `n ≥ 1`, let `S` be the true environmental parameter, and let the independent errors
@@ -225,4 +233,4 @@ public theorem maximum_likelihood_gaussian_cue_combination
   · intro a ha
     exact ⟨hmean a ha, hvar ▸ (hopt a ha).2⟩
 
-end Domains.Biology.Neuroscience.GaussianCueCombination
+end WantedExt.Biology.GaussianCueCombinationWanted
