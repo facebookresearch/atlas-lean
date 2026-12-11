@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSum
+public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumCyclic
 public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumZModTwo
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -20,6 +21,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Logic.Relation
+public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumHalfGoodThresholdPiZmodPrimePowLe
 
 namespace MetaMathlibExt
 
@@ -40,21 +42,6 @@ public theorem_wanted exists_zero_sum_cross_number_le_one {Γ : Type*} [AddCommG
     ∃ s : Finset (Fin (Fintype.card Γ)), s.Nonempty ∧ ∑ i ∈ s, g i = 0 ∧
       ∑ i ∈ s, (1 : ℚ) / addOrderOf (g i) ≤ 1
 
-/-- **Lemke–Kleitman theorem.** For every positive integer $n$, every sequence
-$g_1, \dots, g_n$ of $n$ elements of $\mathbb{Z}/n\mathbb{Z}$ has a nonempty zero-sum
-subsequence with cross number at most one: there is a nonempty set $S \subseteq \{1, \dots, n\}$
-of indices with $\sum_{i \in S} g_i = 0$ and $\sum_{i \in S} 1/\operatorname{ord}(g_i) \le 1$,
-where $\operatorname{ord}(g_i)$ is the additive order of $g_i$. The theorem is due to Lemke and
-Kleitman and to Chung.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small
-Cross Numbers in Abelian Groups*, INTEGERS 24 (2024), Article A93, Theorem 2
-(`integers-2024-A93-thm-2`). -/
-public theorem_wanted ZMod.exists_zero_sum_cross_number_le_one {n : ℕ} (hn : 0 < n)
-    (g : Fin n → ZMod n) :
-    ∃ s : Finset (Fin n), s.Nonempty ∧ ∑ i ∈ s, g i = 0 ∧
-      ∑ i ∈ s, (1 : ℚ) / addOrderOf (g i) ≤ 1
-
 /-- **Good-sequence probability at length zero.** For every finite abelian group $\Gamma$, the
 probability that a uniformly random sequence of length $0$ in $\Gamma$ is good equals $0$: the
 empty sequence has no nonempty zero-sum subsequence, so it is not good.
@@ -64,23 +51,11 @@ Abelian Groups*, INTEGERS 24 (2024), Article A93, characteristic lemma of the Se
 definition. -/
 theorem goodSequenceProb_zero (Γ : Type*) [AddCommGroup Γ] [Finite Γ] :
     goodSequenceProb Γ 0 = 0 := by
-  have h : {g : Fin 0 → Γ | IsGoodSequence g} = ∅ := by
-    ext g
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨s, ⟨i, -⟩, -⟩
-    exact i.elim0
-  simp [goodSequenceProb, h]
-
-/-- **Half-good threshold.** For a finite abelian group $\Gamma$, $P_{1/2}(\Gamma)$ is the least
-$t \ge 0$ such that a uniformly random sequence of $t$ elements of $\Gamma$ is good (has a
-nonempty zero-sum subsequence with cross number at most one) with probability at least $1/2$,
-that is, such that at least half of the $|\Gamma|^t$ sequences of length $t$ are good. If no
-such $t$ exists, $P_{1/2}(\Gamma)$ is defined to be $0$.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 1.1 (definition of `P_{1/2}(Γ)`). -/
-noncomputable def halfGoodThreshold (Γ : Type*) [AddCommGroup Γ] [Finite Γ] : ℕ :=
-  sInf {t : ℕ | (1 : ℝ) / 2 ≤ goodSequenceProb Γ t}
+  have h : {g : Fin 0 → Γ | IsGoodSequence g} = ∅ :=
+    Set.eq_empty_of_subset_empty fun g (hg : IsGoodSequence g) =>
+      Exists.elim hg fun _ hs => Exists.elim hs.1 fun i _ => i.elim0
+  unfold goodSequenceProb
+  rw [h, Set.ncard_empty, Nat.cast_zero, zero_div]
 
 /-- **Half-good threshold of a group of order at most two.** If $\Gamma$ is a finite abelian
 group with at most two elements, then its half-good threshold $P_{1/2}(\Gamma)$ equals $1$.
@@ -215,8 +190,10 @@ Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cro
 Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 2.1 (grids and cubes). -/
 def gridGraph (d k : ℕ) : SimpleGraph (Fin d → Fin k) where
   Adj x y := ∃ i, (∀ j, j ≠ i → x j = y j) ∧ ((x i : ℕ) + 1 = y i ∨ (y i : ℕ) + 1 = x i)
-  symm := ⟨fun _ _ ⟨i, h1, h2⟩ => ⟨i, fun j hj => (h1 j hj).symm, h2.symm⟩⟩
-  loopless := ⟨fun _ ⟨_, _, h2⟩ => by omega⟩
+  symm := ⟨fun _ _ hxy =>
+    Exists.elim hxy fun i h => ⟨i, fun j hj => (h.1 j hj).symm, h.2.symm⟩⟩
+  loopless := ⟨fun _ hxx =>
+    Exists.elim hxx fun _ h => h.2.elim (Nat.succ_ne_self _) (Nat.succ_ne_self _)⟩
 
 /-- **Grid edge costs.** Let $d$ and $k$ be natural numbers and let $w_0, \dots, w_{d-1}$ be
 natural numbers. The grid cost with cost $w_i$ in coordinate $i$ assigns to each unordered pair
@@ -227,8 +204,8 @@ $i$ costs $w_i$.
 Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
 Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 3.2 (cost `wᵢ` in coordinate `i`). -/
 def gridCost {d k : ℕ} (w : Fin d → ℕ) : Sym2 (Fin d → Fin k) → ℕ :=
-  Sym2.lift ⟨fun x y => ∑ i, if x i = y i then 0 else w i, fun x y =>
-    Finset.sum_congr rfl fun i _ => by simp only [eq_comm]⟩
+  Sym2.lift ⟨fun x y => ∑ i, if x i = y i then 0 else w i, fun _ _ =>
+    Finset.sum_congr rfl fun _ _ => if_congr eq_comm rfl rfl⟩
 
 /-- **Grid cost of a pair differing in one coordinate.** Let $d$ and $k$ be natural numbers, let
 $w_0, \dots, w_{d-1}$ be natural numbers, let $x, y \in \{0, \dots, k-1\}^d$, and let
@@ -243,30 +220,6 @@ theorem gridCost_eq_of_eq_off {d k : ℕ} (w : Fin d → ℕ) {x y : Fin d → F
   change (∑ j, if x j = y j then 0 else w j) = w i
   rw [Finset.sum_eq_single i (fun j _ hji => by simp [hj j hji]) (by simp)]
   simp [hi]
-
-/-- **Threshold version of Geroldinger's theorem.** Let $d \ge 0$, let $p_1, \dots, p_d$ be
-primes, not necessarily distinct, and for each $k$ let
-$\Gamma_k = \prod_{i=1}^d \mathbb{Z}/p_i^k\mathbb{Z}$, and let $P_{1/2}(\Gamma_k)$ be its
-half-good threshold. Write $\lg = \log_2$. Then there is a real constant $C$ such that for all
-sufficiently large $k$,
-
-$$
-P_{1/2}(\Gamma_k) \le k^d \exp\left(\left(\frac{(d+1)! \prod_{i=1}^d \lg p_i}{2}
-\lg k\right)^{1/(d+1)} - \frac{d}{d+1} \lg \lg k + C\right).
-$$
-
-This is an upper bound only, as in the journal record (the source's final comments say the bound
-need not be an equality). The case $d = 0$, where $\Gamma_k$ is trivial, is included.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Theorem 4 (`integers-2024-A93-thm-4`). -/
-public theorem_wanted halfGoodThreshold_pi_zmod_prime_pow_le (d : ℕ) (p : Fin d → ℕ)
-    [∀ i, Fact (p i).Prime] :
-    ∃ C : ℝ, ∀ᶠ k : ℕ in Filter.atTop,
-      (halfGoodThreshold ((i : Fin d) → ZMod (p i ^ k)) : ℝ) ≤
-        (k : ℝ) ^ d * Real.exp ((((d + 1).factorial : ℝ) * (∏ i, Real.logb 2 (p i)) / 2 *
-            Real.logb 2 k) ^ ((1 : ℝ) / (d + 1)) -
-          (d : ℝ) / (d + 1) * Real.logb 2 (Real.logb 2 k) + C)
 
 /-- **Bushaw–Kettle pebbling threshold for grids.** Let $d \ge 1$ and let $w_0, \dots, w_{d-1}$
 be natural numbers with $w_i \ge 2$ for every $i$. For each $k$ give the grid $P_k^d$ on

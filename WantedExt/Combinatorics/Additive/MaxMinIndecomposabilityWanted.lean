@@ -36,6 +36,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposability
 public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarHoeffdingExtremalSetNcardLe
+public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarLevelBound
 
 namespace MetaMathlibExt
 
@@ -174,7 +175,7 @@ public def lunarLevelDecomposableSet (b n : ℕ) : Set (Fin (n + 1) → Fin b) :
   {h | ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount (b / 2) f ∧
     2 ≤ lunarLevelCount (b / 2) g ∧ maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}
 
-private theorem digitSeq_one_one_zero_mul :
+public theorem digitSeq_one_one_zero_mul :
     maxMinMul (digitSeq (![1, 1, 0] : Fin 3 → Fin 2)) (digitSeq (![1, 1, 0] : Fin 3 → Fin 2)) =
       digitSeq (![1, 1, 1] : Fin 3 → Fin 2) := by
   funext k
@@ -182,21 +183,32 @@ private theorem digitSeq_one_one_zero_mul :
   · decide
   · decide
   · decide
-  · have h1 : digitSeq (![1, 1, 1] : Fin 3 → Fin 2) (k + 3) = 0 := digitSeq_of_le _ (by omega)
+  · have h1 : digitSeq (![1, 1, 1] : Fin 3 → Fin 2) (k + 3) = 0 :=
+      digitSeq_of_le _ (Nat.le_add_left 3 k)
     rw [h1, maxMinMul]
     refine le_antisymm (Finset.sup_le fun p hp => ?_) (Nat.zero_le _)
     rw [Finset.mem_antidiagonal] at hp
-    have : 2 ≤ p.1 ∨ 2 ≤ p.2 := by omega
-    rcases this with h | h
+    have hor : 2 ≤ p.1 ∨ 2 ≤ p.2 := by
+      by_contra hcon
+      obtain ⟨h1, h2⟩ := not_or.mp hcon
+      have g1 : p.1 ≤ 1 := Nat.le_of_lt_succ (lt_of_not_ge h1)
+      have g2 : p.2 ≤ 1 := Nat.le_of_lt_succ (lt_of_not_ge h2)
+      have hle : p.1 + p.2 ≤ 2 := Nat.add_le_add g1 g2
+      have hge : 3 ≤ p.1 + p.2 := by
+        rw [hp]
+        exact Nat.le_add_left 3 k
+      have hcon' : (3 : ℕ) ≤ 2 := le_trans hge hle
+      exact absurd hcon' (by decide)
+    rcases hor with h | h
     · have : digitSeq (![1, 1, 0] : Fin 3 → Fin 2) p.1 = 0 := by
         rcases Nat.lt_or_ge p.1 3 with h3 | h3
-        · rw [show p.1 = 2 by omega]
+        · rw [show p.1 = 2 from le_antisymm (Nat.le_of_lt_succ h3) h]
           decide
         · exact digitSeq_of_le _ h3
       simp [this]
     · have : digitSeq (![1, 1, 0] : Fin 3 → Fin 2) p.2 = 0 := by
         rcases Nat.lt_or_ge p.2 3 with h3 | h3
-        · rw [show p.2 = 2 by omega]
+        · rw [show p.2 = 2 from le_antisymm (Nat.le_of_lt_succ h3) h]
           decide
         · exact digitSeq_of_le _ h3
       simp [this]
@@ -250,23 +262,6 @@ public theorem_wanted lunarDecomposableSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
           v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v * (b : ℝ) ^ (d / 2 - n / b) +
           (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v))
 
-/-- **Level counts of a product that is not Hoeffding extremal.** Let $b$ and $n$ be natural
-numbers, $d$ a real number and $f, g, h$ lunar numbers of base $b$ and degree at most $n$ with
-$h = f \otimes g$ under the max-min product. For a natural number $i$ write $|f_i|$, $|g_i|$ and
-$|h_i|$ for the numbers of digits of $f$, $g$ and $h$ that are at least $i$. If $h$ is not in the
-set $\mathcal{H}_b^n(d)$ of $d$-Hoeffding extremal lunar numbers of base $b$ and degree at most
-$n$, then $|h_i| \le |f_i| + |g_i| + d$ for every $i$ with $1 \le i \le b - 1$.
-
-The source also assumes that $h$ lies in the set $\Sigma_b^n$ of decomposable lunar numbers of
-base $b$ and degree at most $n$, which is not needed, and prints $|b_i|$ for $|g_i|$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
-Lemma 25 (`jis-2025-25.2.7-lem-25`). -/
-public theorem_wanted lunarLevelCount_le_of_not_mem_lunarHoeffdingExtremalSet {b n : ℕ} {d : ℝ}
-    {f g h : Fin (n + 1) → Fin b} (hfg : maxMinMul (digitSeq f) (digitSeq g) = digitSeq h)
-    (hH : h ∉ lunarHoeffdingExtremalSet b n d) {i : ℕ} (hi : 1 ≤ i) (hib : i ≤ b - 1) :
-    (lunarLevelCount i h : ℝ) ≤ lunarLevelCount i f + lunarLevelCount i g + d
 
 /-- **Bound on level-decomposable lunar numbers that are not Hoeffding extremal.** Let $b \ge 2$
 and $n$ be natural numbers and $d > 0$ a real number. The number of elements of

@@ -73,6 +73,11 @@ def rightMate {X Y : IntConstruction T} (A : C)
   exact tensorRightHomEquiv X (⟨A, 𝟙_ C⟩ : IntConstruction T)
     (⟨𝟙_ C, A⟩ : IntConstruction T) Y f
 
+/-- For a symmetric trace `T`, tracing the rightmost `U` of `exchange A U U` gives the identity
+on `A ⊗ U`. -/
+private theorem trace_exchange (A U : C) : T.trace (exchange A U U) = 𝟙 _ := by
+  simpa [exchange, T.yanking] using T.superposing (β_ U U).hom (𝟙 A)
+
 set_option backward.defeqAttrib.useBackward true in
 private theorem hom_rightMate_positive (P A : C) {Y : IntConstruction T}
     (f : pos T P ⊗ pos T A ⟶ Y) :
@@ -98,10 +103,8 @@ private theorem hom_rightMate_positive (P A : C) {Y : IntConstruction T}
     exchange (P ⊗ A) A Y.negative
   have hk : T.trace k = 𝟙 ((P ⊗ A) ⊗ Y.negative) := by
     rw [show k = exchange (P ⊗ A) Y.negative A ≫ exchange P A A ▷ Y.negative ≫
-      exchange (P ⊗ A) A Y.negative from rfl, trace_whiskerRight]
-    have hx : T.trace (exchange P A A) = 𝟙 (P ⊗ A) := by
-      simpa [exchange, T.yanking] using T.superposing (β_ A A).hom (𝟙 P)
-    simp only [hx, id_whiskerRight]
+      exchange (P ⊗ A) A Y.negative from rfl, trace_whiskerRight, trace_exchange T P A,
+      id_whiskerRight]
   calc
     _ = T.trace (l ▷ A ≫ k ≫ r ▷ A) := by
       apply congrArg T.trace
@@ -109,8 +112,7 @@ private theorem hom_rightMate_positive (P A : C) {Y : IntConstruction T}
       simp only [exchange]
       monoidal
     _ = _ := by
-      rw [show T.trace (l ▷ A ≫ k ≫ r ▷ A) = l ≫ T.trace k ≫ r by
-        simpa only [tensorHom_id] using T.naturality k l r]
+      rw [← tensorHom_id l A, ← tensorHom_id r A, T.naturality k l r]
       simp only [hk, Category.id_comp, l, r]
 
 private theorem cup_right (A P : C) :
@@ -167,8 +169,6 @@ private theorem hom_leftMate (P A : C) {Y : IntConstruction T}
   let r₀ : A ⊗ (Y.positive ⊗ (𝟙_ C ⊗ A)) ⟶ (R ⊗ (𝟙_ C)) ⊗ A := 𝟙 _ ⊗≫ 𝟙 _
   let r : Y.positive ⊗ A ⟶ R ⊗ (𝟙_ C) := (β_ Y.positive A).hom ⊗≫ 𝟙 _
   let k := l ≫ hom T f ≫ Y.positive ◁ (λ_ A).hom
-  have hx : T.trace (exchange Y.positive A A) = 𝟙 (Y.positive ⊗ A) := by
-    simpa [exchange, T.yanking] using T.superposing (β_ A A).hom (𝟙 Y.positive)
   calc
     _ = (ρ_ L).inv ≫ T.trace (l ▷ A ≫ (β_ ((𝟙_ C ⊗ P) ⊗ Y.negative) A).hom ≫
       A ◁ hom T f ≫ r₀) ≫ (ρ_ R).hom := by
@@ -186,10 +186,8 @@ private theorem hom_leftMate (P A : C) {Y : IntConstruction T}
         braiding_tensorUnit_left]
       monoidal
     _ = _ := by
-      rw [show T.trace (k ▷ A ≫ exchange Y.positive A A ≫ r ▷ A) =
-        k ≫ T.trace (exchange Y.positive A A) ≫ r by
-          simpa only [tensorHom_id] using T.naturality (exchange Y.positive A A) k r]
-      rw [hx]
+      rw [← tensorHom_id k A, ← tensorHom_id r A, T.naturality (exchange Y.positive A A) k r,
+        trace_exchange T Y.positive A]
       dsimp only [l, r, k, L, R]
       monoidal
 

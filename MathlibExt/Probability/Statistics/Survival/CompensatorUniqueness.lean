@@ -428,7 +428,11 @@ theorem ae_forall_eq_of_isCompensator_history {A A' : ℝ → Ω → ℝ}
     (fun _ _ hB => history_inter_or_subset hT hC hB) hA hA' hApred hA'pred hAstop hA'stop
     hAfv hA'fv hAlim hA'lim
 
-/-- The compensator `A(t) = Λ((-∞, t ∧ X])` is stopped at the exit time `X`. -/
+/-- The compensator is stopped at the exit time `X`: for any measure `Λ` on `ℝ` (in the model,
+the hazard measure of the failure-time law; nothing here requires that),
+`A(t) = ∫_{(-∞, t]} Y dΛ`, computed in `[0, ∞]` and read as a real number with `A(t) = 0` if it is
+infinite (by `compensator_eq`, the mass `Λ((-∞, t ∧ X])` read the same way), satisfies
+`A(t) = A(t ∧ X)`. -/
 theorem compensator_min_obsTime (Λ : Measure ℝ) (t : ℝ) (ω : Ω) :
     compensator T C Λ t ω = compensator T C Λ (min t (obsTime T C ω)) ω := by
   rw [compensator_eq, compensator_eq, min_assoc, min_self]

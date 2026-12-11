@@ -17,7 +17,7 @@ is an automorphism of a finite soluble group `G`. Is the Fitting height of `G` b
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -26,13 +26,13 @@ namespace MathlibExt.GroupTheory.FittingHeightAutomorphismCentralizerKourovka19P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.43 (E. I. Khukhro). UnsolvedMath record
-UM-00701591 (`KOU-19.43`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701591 (`KOU-19.43`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Fitting height of a finite soluble group is the least length of a normal series with nilpotent
 factors; "at most `h`" is stated as the existence of such a series of length `h`, nilpotency of a
 factor `G_{i+1} / G_i` as `γ_c(G_{i+1}) ≤ G_i` for some `c`. `|φ|` is `orderOf φ` in `MulAut G` and
 `C_G(φ)` the fixed points of `φ`. `FittingHeightLE` is the shared definition in
-`WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared
