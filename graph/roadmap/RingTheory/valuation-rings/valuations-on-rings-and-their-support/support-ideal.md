@@ -6,7 +6,7 @@ $$
  \operatorname{supp}(v)=\{r\in R:v(r)=0\}.
 $$
 
-Here $0$ on the right is the absorbing value, not the multiplicative identity. The definition does not require $M$ to be nontrivial.
+Here $0$ denotes the absorbing element of $M$. The definition allows a one-element target, in which $0=1$.
 
 ## Sources
 
