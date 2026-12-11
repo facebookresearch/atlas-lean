@@ -5,11 +5,11 @@ Let $G$ be a finite loopless parity game with no dead ends and positive prioriti
 ## Depends on
 
 - [Dominion in a parity game](parity-game-dominion.md)
-- [Attractor](../parity-games/attractor.md)
+- [Attractor](../../parity-games/attractor.md)
 
 ## Proof depends on
 
-- [The complement of an attractor is a trap](../parity-games/is-trap-compl-attractor.md)
+- [The complement of an attractor is a trap](../../parity-games/is-trap-compl-attractor.md)
 
 ## Sources
 

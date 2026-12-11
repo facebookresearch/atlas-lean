@@ -5,11 +5,11 @@ Let $G$ be a finite loopless parity game with no dead ends and positive prioriti
 ## Depends on
 
 - [Dominion in a parity game](parity-game-dominion.md)
-- [Attractor](../parity-games/attractor.md)
+- [Attractor](../../parity-games/attractor.md)
 
 ## Proof depends on
 
-- [Characterization of the attractor](../parity-games/mem-attractor-iff.md)
+- [Characterization of the attractor](../../parity-games/mem-attractor-iff.md)
 
 ## Sources
 

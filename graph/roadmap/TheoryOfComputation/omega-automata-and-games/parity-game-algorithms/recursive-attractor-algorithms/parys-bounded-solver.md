@@ -12,14 +12,14 @@ First perform steps with $t=\lfloor b/2\rfloor$ until one reports the empty set.
 
 ## Depends on
 
-- [Parity game](../parity-games/parity-game.md)
-- [Attractor](../parity-games/attractor.md)
+- [Parity game](../../parity-games/parity-game.md)
+- [Attractor](../../parity-games/attractor.md)
 
 ## Proof depends on
 
-None.
+- [The complement of an attractor is a trap](../../parity-games/is-trap-compl-attractor.md): after either attractor is removed, every surviving vertex has a surviving successor.
 
 ## Sources
 
-- P. Parys, [“Parity Games: Zielonka's Algorithm in Quasi-Polynomial Time”](https://doi.org/10.4230/LIPIcs.MFCS.2019.10), MFCS 2019, §2 (arena convention) and §4, Algorithm 2, p. 10:6 (including the dual procedure).
+- P. Parys, [“Parity Games: Zielonka's Algorithm in Quasi-Polynomial Time”](https://doi.org/10.4230/LIPIcs.MFCS.2019.10), MFCS 2019, §2 (arena convention), §3, p. 10:5 (removing an attractor leaves a game), and §4, Algorithm 2, p. 10:6 (including the dual procedure).
 - J. Fearnley and N. Fijalkow, “Parity Games”, in N. Fijalkow (ed.), [*Games on Graphs: From Logic and Automata to Algorithms*](https://doi.org/10.1017/9781009500678), Cambridge University Press, 2026, §2.2, Algorithm 2.3 in [arXiv:2305.10546v2](https://arxiv.org/abs/2305.10546v2) (the three phases; the boundary and loop tests above follow Parys).

@@ -6,15 +6,15 @@ At a vertex $v$ with a self-loop, compare its owner $P$ with the parity of its p
 
 ## Depends on
 
-- [Parity game](../parity-games/parity-game.md)
-- [Winning region of a parity game](../parity-games/winning-region.md)
-- [Attractor](../parity-games/attractor.md)
+- [Parity game](../../parity-games/parity-game.md)
+- [Winning region of a parity game](../../parity-games/winning-region.md)
+- [Attractor](../../parity-games/attractor.md)
 
 ## Proof depends on
 
-- [Characterization of the attractor](../parity-games/mem-attractor-iff.md)
-- [Uniform positional winning strategies on winning regions](../parity-games/uniform-positional-winning-strategies-on.md)
-- [Winning is prefix independent](../parity-games/won-by-drop-iff.md)
+- [Characterization of the attractor](../../parity-games/mem-attractor-iff.md)
+- [Uniform positional winning strategies on winning regions](../../parity-games/uniform-positional-winning-strategies-on.md)
+- [Winning is prefix independent](../../parity-games/won-by-drop-iff.md)
 
 ## Sources
 

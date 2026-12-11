@@ -9,9 +9,9 @@ The same strategy must ensure both conditions against every choice of the oppone
 
 ## Depends on
 
-- [Parity game](../parity-games/parity-game.md)
-- [Arenas, strategies and memory structures](../muller-rabin-and-streett-games/arenas-strategies-and-memory-structures.md)
-- [Winner of a play in a parity game](../parity-games/won-by.md)
+- [Parity game](../../parity-games/parity-game.md)
+- [Arenas, strategies and memory structures](../../muller-rabin-and-streett-games/arenas-strategies-and-memory-structures.md)
+- [Winner of a play in a parity game](../../parity-games/won-by.md)
 
 ## Proof depends on
 

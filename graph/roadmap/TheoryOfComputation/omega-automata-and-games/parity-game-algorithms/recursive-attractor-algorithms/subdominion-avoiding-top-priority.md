@@ -8,7 +8,7 @@ Let $D$ be a nonempty dominion for a player $P$ in a finite loopless parity game
 
 ## Proof depends on
 
-- [Winning is prefix independent](../parity-games/won-by-drop-iff.md)
+- [Winning is prefix independent](../../parity-games/won-by-drop-iff.md)
 
 ## Sources
 
