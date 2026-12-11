@@ -52,9 +52,9 @@ $f$-values less than $e$ apart, and pairs of points of $T$ less than $s$ apart h
 $g$-values less than $h$ apart. If $x\in S$, $y\in T$, and $|x-y|<\min(r,s)$,
 then $d(f(x),g(y))<e+h$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.4, Exercise 3.4.5(a), p. 143,
-https://www.jirka.org/ra/. This quantitative estimate with separate tolerances and
-a pseudometric target is derived here from the gluing problem. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.4, Exercise 3.4.5(a), p. 143, https://www.jirka.org/ra/. This quantitative estimate with
+separate tolerances and a pseudometric target is derived here from the gluing problem. -/
 theorem dist_lt_add_across_overlapping_intervals {Y : Type*} [PseudoMetricSpace Y]
     {S T : Set ℝ} (hS : S.OrdConnected) (hT : T.OrdConnected) (hI : (S ∩ T).Nonempty)
     {f g : ℝ → Y} (he : EqOn f g (S ∩ T)) {r s e h : ℝ}
@@ -75,9 +75,10 @@ on $T$ be uniformly continuous maps into the same pseudometric space, agreeing a
 point of $S\cap T$. The function equal to $f$ on $S$ and $g$ on $T\setminus S$ is
 uniformly continuous on $S\cup T$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.4, Exercise 3.4.5(a), p. 143,
-https://www.jirka.org/ra/. The exercise is for real-valued functions on intervals;
-the pseudometric target and allowance for degenerate intervals are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.4, Exercise 3.4.5(a), p. 143, https://www.jirka.org/ra/. The exercise is for real-valued
+functions on intervals; the pseudometric target and allowance for degenerate intervals are
+derived here. -/
 theorem uniformContinuousOn_piecewise_of_interval_overlap {Y : Type*} [PseudoMetricSpace Y]
     {S T : Set ℝ} (hS : S.OrdConnected) (hT : T.OrdConnected) (hI : (S ∩ T).Nonempty)
     {f g : ℝ → Y} (hf : UniformContinuousOn f S) (hg : UniformContinuousOn g T)
@@ -111,8 +112,9 @@ There exist disjoint nontrivial real intervals $S,T$ and real-valued functions $
 uniformly continuous on $S,T$, respectively, for which the map equal to $f$ on $S$ and
 $g$ on $T$ is not continuous on $S\cup T$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.4, Exercise 3.4.5(b), p. 143,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.4, Exercise 3.4.5(b), p. 143, https://www.jirka.org/ra/. The choice of two adjacent disjoint
+half-lines and two different constants is derived here. -/
 theorem exists_disjoint_intervals_discontinuous_gluing : ∃ (S T : Set ℝ) (f g : ℝ → ℝ),
     S.OrdConnected ∧ T.OrdConnected ∧ S.Nontrivial ∧ T.Nontrivial ∧ Disjoint S T ∧
     UniformContinuousOn f S ∧ UniformContinuousOn g T ∧
