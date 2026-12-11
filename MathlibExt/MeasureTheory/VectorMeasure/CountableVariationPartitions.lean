@@ -33,9 +33,7 @@ abelian group, and a sequence of pairwise disjoint measurable sets $A_n$, the su
 nonnegative numbers $\|v(A_n)\|$ is at most the variation of $v$ on $\bigcup_n A_n$. Both
 sides may be infinite.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, 9.3(b), p. 257,
-and Exercise 4, p. 265, https://measure.axler.net/; the book treats scalar measures. The
-group-valued bound is derived here using variation domination and countable additivity. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem tsum_eNorm_le_variation_iUnion (v : VectorMeasure X V) (A : ℕ → Set X)
     (hm : ∀ n, MeasurableSet (A n)) (hd : Pairwise (Disjoint on A)) :
     ∑' n, ‖v (A n)‖ₑ ≤ v.variation (⋃ n, A n) := by
@@ -46,9 +44,7 @@ theorem tsum_eNorm_le_variation_iUnion (v : VectorMeasure X V) (A : ℕ → Set 
 $v$ be a measure valued in a normed abelian group. For pairwise disjoint measurable $A_n$
 whose union has finite variation, the series $\sum_n\|v(A_n)\|$ converges in $\mathbb R$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, 9.3(b), p. 257,
-https://measure.axler.net/; the source uses scalar measures. The assumption of finite variation
-on the union gives the extension to normed abelian groups. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem summable_norm_of_disjoint_of_variation_ne_top (v : VectorMeasure X V) (A : ℕ → Set X)
     (hm : ∀ n, MeasurableSet (A n)) (hd : Pairwise (Disjoint on A))
     (hf : v.variation (⋃ n, A n) ≠ ∞) : Summable (fun n ↦ ‖v (A n)‖) := by
@@ -106,9 +102,7 @@ $\sum_n\|v(A_n)\|$ over pairwise disjoint sequences of measurable sets with unio
 Empty cells are allowed, and neither finiteness of the variation nor completeness of the
 target group is assumed.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9A, Exercise 4,
-p. 265, https://measure.axler.net/; the exercise concerns complex measures. The normed-group
-version is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem variation_eq_iSup_tsum_partition (v : VectorMeasure X V) {E : Set X}
     (hE : MeasurableSet E) :
     v.variation E = ⨆ (A : ℕ → Set X) (_ : ∀ n, MeasurableSet (A n))
