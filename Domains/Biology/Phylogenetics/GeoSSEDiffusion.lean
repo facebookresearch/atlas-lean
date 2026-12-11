@@ -104,6 +104,9 @@ per-lineage rate times `n p`. Speciation adds an endemic lineage; loss removes t
 adds its reduced range unless it is empty; dispersal replaces the parent by its enlarged range.
 A proper nonempty daughter subset and its complement each index half the same split intensity.
 Inapplicable mechanisms have zero rate and zero jump.
+Hypothesis: All four families of per-lineage rates are nonnegative.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: Equality of regions is decidable.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Eqs. (13)–(15), Fig. 3. -/
 noncomputable def channel {R : Type*} [DecidableEq R] (r : Rates R) (n : Range R → ℝ≥0)
     (e : Range R × Mechanism R) : Channel (Range R) :=
@@ -129,23 +132,31 @@ variable {S E : Type*} [Fintype E]
 /-- At a count vector `x` with finite channels `c` evaluated there, the jump generator on `f`
 is the sum of intensity times `f(x + jump) − f(x)`. Real test functions extend off the lattice;
 for the count chain the starting counts are nonnegative integers.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (4)–(6); generator derived here. -/
 noncomputable def generator (c : E → Channel S) (x : S → ℝ) (f : (S → ℝ) → ℝ) : ℝ :=
   ∑ e, (c e).intensity * (f (fun i => x i + ((c e).jump i : ℝ)) - f x)
 
 /-- For finite channels, the rate of jumps having the specified sign in coordinate `i` is the
 sum of their intensities. Signs +1 and −1 give the up- and down-rates respectively.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (4)–(6). -/
 noncomputable def signRate (c : E → Channel S) (i : S) (s : SignType) : ℝ :=
   ∑ e, if (c e).jump i = s then ((c e).intensity : ℝ) else 0
 
 /-- For a finite event family the count drift at its current intensities is `Σₑ rₑ Δₑᵢ`.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eq. (7), Appendix 7.2. -/
 noncomputable def countDrift (c : E → Channel S) (i : S) : ℝ :=
   ∑ e, (c e).intensity * ((c e).jump i : ℝ)
 
 /-- For finite channels, entry `(i,j)` of the instantaneous count covariance is
 `Σₑ rₑ Δₑᵢ Δₑⱼ`, including simultaneous changes in distinct coordinates.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eq. (8) for the diagonal;
 the joint entries are derived here from the §2.4 events. -/
 noncomputable def countCov (c : E → Channel S) : Matrix S S ℝ :=
@@ -153,6 +164,8 @@ noncomputable def countCov (c : E → Channel S) : Matrix S S ℝ :=
 
 /-- For any finite channel family at `x`, the generator on a coordinate and on a centered
 product of coordinates gives the drift and the full covariance entry, respectively.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.2; joint case derived here. -/
 theorem generator_moments (c : E → Channel S) (x : S → ℝ) (i j : S) :
     generator c x (fun y => y i) = countDrift c i ∧
@@ -161,6 +174,8 @@ theorem generator_moments (c : E → Channel S) (x : S → ℝ) (i j : S) :
 
 /-- For finite unit-jump channels, marginal count drift is the up-rate minus the down-rate,
 and the diagonal covariance is their sum. No independence of coordinates is assumed.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Lemma 2, Eqs. (7)–(8). -/
 theorem count_moments (c : E → Channel S) (i : S) :
     countDrift c i = signRate c i 1 - signRate c i (-1) ∧
@@ -180,6 +195,9 @@ theorem count_moments (c : E → Channel S) (i : S) :
 
 /-- For any finite set of states and finite family of nonnegative-intensity channels, the full
 count covariance is positive semidefinite, even when its off-diagonal entries are negative.
+Hypothesis: The set of states is finite.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4; derived here by factorization. -/
 theorem countCov_posSemidef [Finite S] (c : E → Channel S) : (countCov c).PosSemidef := by
   classical
@@ -211,15 +229,24 @@ section Frequencies
 variable {S : Type*} [Fintype S]
 
 /-- For a nonnegative population with positive total, `N` is the sum of all range counts.
+Hypothesis: The set of states is finite.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3 before Lemma 3. -/
 noncomputable def total (x : LivingPopulation S) : ℝ := ∑ i, (x.val i : ℝ)
 
 /-- For a nonnegative population of positive total `N`, the frequency of state `i` is `Nᵢ/N`.
+Hypothesis: The set of states is finite.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3 before Lemma 3. -/
 noncomputable def frequency (x : LivingPopulation S) (i : S) : ℝ := x.val i / total x
 
 /-- At any nonnegative population of positive total, every frequency is nonnegative and their
 sum is one. The all-zero population is excluded, not assigned frequencies by division by zero.
+Hypothesis: The set of states is finite.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3 and Eq. (27). -/
 theorem frequency_simplex (x : LivingPopulation S) :
     (∀ i, 0 ≤ frequency x i) ∧ ∑ i, frequency x i = 1 := by
@@ -232,12 +259,20 @@ variable [DecidableEq S]
 
 /-- For finite states with decidable equality and nonnegative counts of positive total `N`,
 the normalization Jacobian has entries `(δᵢⱼ − Πᵢ)/N`.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.3. -/
 noncomputable def jacobian (x : LivingPopulation S) : Matrix S S ℝ :=
   Matrix.of fun i j => ((if i = j then (1 : ℝ) else 0) - frequency x i) / total x
 
 /-- For finite states with decidable equality and nonnegative counts of positive total `N`,
 the `(j,k)` entry of the Hessian of frequency `i` is `−(Jᵢⱼ + Jᵢₖ)/N`.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.3 (diagonal);
 mixed entries derived here. -/
 noncomputable def hessian (x : LivingPopulation S) (i j k : S) : ℝ :=
@@ -266,6 +301,10 @@ private theorem ratio_partials (u N d e : ℝ) (hN : N ≠ 0) :
 /-- At nonnegative counts of positive total and for any coordinates `i,j,k`, varying count `k`
 by `t` differentiates the frequency of `i` to `Jᵢₖ` and its `j`-partial to `Hᵢⱼₖ` at zero.
 The rational expressions use the ambient extension, also at boundary points of the orthant.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.3; mixed case derived here. -/
 theorem normalization_partials (x : LivingPopulation S) (i j k : S) :
     let g := fun t : ℝ => ((x.val i : ℝ) + t * (if i = k then 1 else 0)) / (total x + t)
@@ -277,6 +316,10 @@ theorem normalization_partials (x : LivingPopulation S) (i j k : S) :
 
 /-- At nonnegative counts of positive total, the frequency drift obtained from count drift `μ`
 and count covariance `C` is `Σⱼ Jᵢⱼ μⱼ + (1/2)Σⱼₖ Hᵢⱼₖ Cⱼₖ` on a finite state space.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.1, Eq. (38) for diagonal
 covariance; the full contraction is derived here. -/
 noncomputable def frequencyDrift (x : LivingPopulation S) (μ : S → ℝ) (C : Matrix S S ℝ)
@@ -285,6 +328,10 @@ noncomputable def frequencyDrift (x : LivingPopulation S) (μ : S → ℝ) (C : 
 
 /-- At nonnegative counts of positive total, the full frequency covariance for count covariance
 `C` on finitely many states is the matrix `J C Jᵀ`, where `J` is the normalization Jacobian.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.1, Eq. (39) for marginal
 variances under diagonal counts; joint form derived here. -/
 noncomputable def frequencyCov (x : LivingPopulation S) (C : Matrix S S ℝ) : Matrix S S ℝ :=
@@ -292,6 +339,11 @@ noncomputable def frequencyCov (x : LivingPopulation S) (C : Matrix S S ℝ) : M
 
 /-- For nonnegative counts of positive total on finitely many states, positive semidefiniteness
 of the count covariance implies positive semidefiniteness of the frequency covariance.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
+Hypothesis: The count covariance is positive semidefinite.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Lemma 3; matrix result derived here. -/
 theorem frequencyCov_posSemidef (x : LivingPopulation S) {C : Matrix S S ℝ} (hC : C.PosSemidef) :
     (frequencyCov x C).PosSemidef := by
@@ -307,6 +359,11 @@ private theorem jacobian_dot (x : LivingPopulation S) (i : S) (a : S → ℝ) :
 /-- On a finite state space, at nonnegative counts with positive total `N` and for any count
 drift `μ` and marginal standard deviations `σ`, replacing the count covariance by `diag(σ²)`
 gives exactly Eqs. (9) and (10). This is not a diagonality assertion about the jump process.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
+Hypothesis: The input count covariance is taken to be diagonal, with entries σⱼ².
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Lemma 3, Eqs. (9)–(10). -/
 theorem diagonal_frequency_coefficients (x : LivingPopulation S) (μ σ : S → ℝ) (i : S) :
     let C := Matrix.diagonal fun j => σ j ^ 2
@@ -349,6 +406,10 @@ private theorem sum_hessian (x : LivingPopulation S) (j k : S) : ∑ i, hessian 
 /-- At positive total in a finite nonnegative population, the frequency drifts sum to zero and
 every covariance row sums to zero, for any count drift and covariance matrix (no diagonal
 approximation). Thus the summed frequency has zero instantaneous drift and variance.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3; identities derived here. -/
 theorem frequency_conservation (x : LivingPopulation S) (μ : S → ℝ) (C : Matrix S S ℝ) :
     (∑ i, frequencyDrift x μ C i) = 0 ∧ ∀ i, ∑ j, frequencyCov x C i j = 0 := by
@@ -370,6 +431,12 @@ theorem frequency_conservation (x : LivingPopulation S) (μ : S → ℝ) (C : Ma
 of positive total, the first-order (Jacobian-only) frequency drift vanishes in every state iff
 each net up-rate is its frequency times the total net growth. Finite-size Itô corrections
 are not included in this stationarity condition.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (7), (9); criterion derived here. -/
 theorem leading_stationary_iff {E : Type*} [Fintype E] (x : LivingPopulation S)
     (c : E → Channel S) :
@@ -381,6 +448,13 @@ theorem leading_stationary_iff {E : Type*} [Fintype E] (x : LivingPopulation S)
 
 /-- For finite unit-jump channels on finitely many states at nonnegative counts of positive
 total, equality of the up- and down-rates in every state suffices for zero leading frequency drift.
+Hypothesis: The set of states is finite.
+Hypothesis: Equality of states is decidable.
+Hypothesis: The event family is finite.
+Hypothesis: Channel intensities are nonnegative, and each coordinate increment is −1, 0, or 1.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
+Hypothesis: The up-rate equals the down-rate in every state.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.6; sufficiency derived from Eq. (9). -/
 theorem leading_stationary_of_balance {E : Type*} [Fintype E] (x : LivingPopulation S)
     (c : E → Channel S) (h : ∀ i, signRate c i 1 = signRate c i (-1)) :
@@ -394,6 +468,11 @@ end Frequencies
 nonnegative counts of positive total `N`, put `vᵢ = Pᵢ⁺+Pᵢ⁻`. The count drift and variance
 are `Pᵢ⁺−Pᵢ⁻` and `vᵢ`. In the approximation that discards off-diagonal count covariances,
 the two marginal Itô coefficients of `Πᵢ=Nᵢ/N` are the expressions below.
+Hypothesis: The region set is finite and has decidable equality.
+Hypothesis: All four families of per-lineage rates are nonnegative.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
+Hypothesis: The frequency approximation discards all off-diagonal count covariances.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §§2.3–2.4, Eqs. (7)–(10), (13)–(14). -/
 theorem geosse_diffusion_coefficients {R : Type*} [Fintype R] [DecidableEq R] (r : Rates R)
     (x : LivingPopulation (Range R)) (i : Range R) :
@@ -453,6 +532,9 @@ private theorem sum_mechanisms (f : Mechanism Bool → ℝ) : ∑ m, f m =
 /-- In two regions, for all nonnegative per-lineage rates and counts, the endemic count in region
 `k` has drift `nₖ(wₖ−eₖ−dₖₗ) + nₖₗ(wₖ+b+eₗ)`, where `l` is the other region. The widespread
 count gains both dispersal fluxes and loses its vicariance and two extinction fluxes.
+Hypothesis: The geography consists of two regions.
+Hypothesis: All four families of per-lineage rates are nonnegative.
+Hypothesis: All component counts are nonnegative.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4 and Eqs. (44)–(46) for net fluxes. -/
 theorem twoRegion_countDrift (r : Rates Bool) (n : Range Bool → ℝ≥0) :
     let b : ℝ := r.vicariance (Sym2.mk {false} {true})
@@ -479,6 +561,12 @@ positive and both endemic drifts vanish. Put `vₖ=wₖ+b+eₗ` and
 `D=uₐuᵦ+vₐuᵦ+vᵦuₐ`. The three frequencies are `vₐuᵦ/D`, `vᵦuₐ/D` and `uₐuᵦ/D`.
 Full statewise balance also requires the widespread equation; no existence is assumed from the
 rate inequalities alone.
+Hypothesis: The geography consists of two regions.
+Hypothesis: All four families of per-lineage rates are nonnegative.
+Hypothesis: All component counts are nonnegative.
+Hypothesis: The sum of all counts is strictly positive.
+Hypothesis: Both endemic deficits are strictly positive.
+Hypothesis: Both endemic count drifts vanish.
 Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (29)–(31), (44)–(45);
 normalized solution of the two balance equations derived here. -/
 theorem twoRegion_balanced_frequencies (r : Rates Bool) (x : LivingPopulation (Range Bool)) :
