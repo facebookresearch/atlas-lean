@@ -179,4 +179,17 @@ theorem exists_conull_tendsto_zero_of_summable_integrals {X : Type*} [Measurable
   obtain ⟨N, hN, hmN, hμN⟩ := exists_measurable_superset_of_null (ae_iff.mp ht)
   exact ⟨Nᶜ, hmN.compl, by simpa using hμN, fun x hx ↦ by_contra fun h ↦ hx (hN h)⟩
 
+/-- **Pointwise decay of measurable functions with summable absolute integrals.**
+Let $(X,\mathcal S,\mu)$ be a measure space and let each $f_n:X\to\mathbb R$ be measurable.
+If $\sum_n\int_X |f_n|\,d\mu$ is finite, there is a measurable set $E$ with
+$\mu(X\setminus E)=0$ such that $f_n(x)\to0$ at every $x\in E$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, Exercise 11,
+p. 85, https://measure.axler.net/. -/
+theorem exists_conull_tendsto_zero_of_measurable_of_summable_integrals {X : Type*}
+    [MeasurableSpace X] {μ : Measure X} (f : ℕ → X → ℝ) (hm : ∀ n, Measurable (f n))
+    (hs : (∑' n, ∫⁻ x, ‖f n x‖ₑ ∂μ) ≠ ⊤) :
+    ∃ E : Set X, MeasurableSet E ∧ μ Eᶜ = 0 ∧ ∀ x ∈ E, Tendsto (fun n ↦ f n x) atTop (𝓝 0) :=
+  exists_conull_tendsto_zero_of_summable_integrals f (fun n ↦ (hm n).eNorm.aemeasurable) hs
+
 end MeasureTheory

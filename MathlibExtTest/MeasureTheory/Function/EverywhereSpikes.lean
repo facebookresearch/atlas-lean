@@ -38,3 +38,14 @@ example (f : ℕ → Bool → ℝ)
   apply h true
   by_contra hn
   simp [Measure.dirac_apply' _ hm.compl, hn] at hμ
+
+-- For counting measure, the exercise's full-measure set cannot omit either Boolean point.
+example (f : ℕ → Bool → ℝ) (hs : (∑' n, ∫⁻ b, ‖f n b‖ₑ ∂Measure.count) ≠ ⊤) :
+    ∀ b, Tendsto (fun n ↦ f n b) atTop (𝓝 0) := by
+  obtain ⟨E, _, hz, h⟩ := exists_conull_tendsto_zero_of_measurable_of_summable_integrals f
+    (fun _ ↦ Measurable.of_discrete) hs
+  intro b
+  apply h b
+  by_contra hn
+  have hle := measure_mono (μ := Measure.count) (singleton_subset_iff.mpr hn : {b} ⊆ Eᶜ)
+  simp [hz] at hle
