@@ -24,7 +24,9 @@ set uses only sequences present in the tree, including paths having zero probabi
 
 Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
 Revision 1.1 (2010), §5.2.3, Definitions 5.2.6 and 5.2.8–5.2.9, pp. 135–137, and (5.4)–(5.7),
-p. 138. The fixed-opponent formulation allowing chance moves and additional players is proved here.
+p. 138. The source states the flow equivalence for games of perfect recall; the version
+assuming only player $i$'s perfect recall is proved here. The fixed-opponent formulation allowing
+chance moves and additional players is proved here.
 -/
 
 @[expose] public section
@@ -150,7 +152,9 @@ nonempty and $i$ has perfect recall. A vector on the occurring sequences satisfi
 constraints exactly when some behavioral strategy has that realization vector.
 
 Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
-Revision 1.1 (2010), §5.2.3, Definitions 5.2.8–5.2.9 and recovery of behavior, pp. 136–137. -/
+Revision 1.1 (2010), §5.2.3, Definitions 5.2.8–5.2.9 and recovery of behavior, pp. 136–137,
+for games of perfect recall. The version assuming only player $i$'s perfect recall is proved here.
+-/
 theorem isSequenceFlow_iff (hr : t.PerfectRecall i) (x : t.sequenceSet i → ℝ) :
     t.IsSequenceFlow i x ↔ ∃ β, t.sequenceVector i β = x := by
   classical
