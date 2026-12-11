@@ -5,6 +5,9 @@ Let $F$ be a field and $G$ a finite group. For a finite-dimensional $F$-represen
 ## Depends on
 
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Action of a monoid or a group on a set](../../../GroupTheory/permutation-groups/group-actions/group-action.md), for the action underlying the representation.
+- [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md), for generation as an $F$-algebra.
+- [Finiteness over a subring containing the invariants](../module-finite-and-finite-type-of-finite.md), applied to the polynomial ring over $F$ and its fixed subring, for finite generation of the invariant algebra.
 
 ## Proof depends on
 

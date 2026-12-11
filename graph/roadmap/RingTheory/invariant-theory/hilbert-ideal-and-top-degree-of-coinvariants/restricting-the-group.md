@@ -11,7 +11,9 @@ Indeed, the quotient map between the coinvariant algebras goes from $C_G(V)$ ont
 - [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
 - [The graded algebra of polynomial coinvariants](coinvariant-algebra.md)
 - [Top degree of the coinvariant algebra](top-degree.md)
-- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Every vector space has a basis](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
+- [Any two bases are indexed by sets of the same cardinality](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md), so the number of elements of a finite basis defines dimension over $F$.
 
 ## Proof depends on
 
@@ -21,7 +23,7 @@ Indeed, the quotient map between the coinvariant algebras goes from $C_G(V)$ ont
 
 ## Expansion
 
-The inclusion of positive-degree invariant subspaces gives the inclusion of Hilbert ideals in the same direction. Pass to quotients in the opposite direction.
+For $S=F[V]$, the required quotient map is the graded surjection $S/I_G(V)\to S/I_H(V)$ induced by $I_G(V)\subseteq I_H(V)$ (Kohls–Sezer, Lemma 4).
 
 ## Sources
 

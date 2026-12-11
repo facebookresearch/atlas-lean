@@ -10,13 +10,16 @@ The left side counts all homogeneous parts together; the right side is one more 
 
 - [The graded algebra of polynomial coinvariants](coinvariant-algebra.md)
 - [Top degree of the coinvariant algebra](top-degree.md)
-- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Every vector space has a basis](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
+- [Any two bases are indexed by sets of the same cardinality](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md), so the number of elements of a finite basis defines dimension over $F$.
 
 ## Proof depends on
 
 - [Detecting top degree by monomials in the Hilbert ideal](monomial-cutoff.md)
 - [The Hilbert ideal of a finite group representation](hilbert-ideal.md)
 - [The graded algebra of polynomial coinvariants](coinvariant-algebra.md)
+- [A linearly independent family is no larger than a finite spanning set](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md), applied to the nonzero classes in distinct degrees and a basis of the coinvariant algebra.
 
 ## Expansion
 

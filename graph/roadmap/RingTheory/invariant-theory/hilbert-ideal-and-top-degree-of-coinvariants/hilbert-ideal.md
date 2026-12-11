@@ -10,6 +10,8 @@ Its generators are homogeneous invariant polynomials of positive degree, but the
 
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Action of a monoid or a group on a set](../../../GroupTheory/permutation-groups/group-actions/group-action.md), for the underlying action of $G$.
+- [ODual](../../../LinearAlgebra/linear-maps-and-duality/the-o-linear-dual-of-a-module-over-an-o-algebra/odual.md), for $V^*=\operatorname{Hom}_F(V,F)$.
 
 ## Proof depends on
 
@@ -17,7 +19,7 @@ None; this page gives a definition.
 
 ## Expansion
 
-The requisite construction uses the graded symmetric algebra on the dual representation and the extension of the positive-degree invariant ideal to that algebra.
+The remaining prerequisites are the action by linear automorphisms on the dual, its extension to the graded symmetric algebra, and the positive-degree part of the fixed subring that generates the Hilbert ideal.
 
 ## Related results
 

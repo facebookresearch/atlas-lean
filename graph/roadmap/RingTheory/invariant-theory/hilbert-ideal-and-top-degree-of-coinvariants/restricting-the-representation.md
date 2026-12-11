@@ -11,7 +11,10 @@ Restriction of polynomials induces a graded surjection $C_G(V)\to C_G(U)$. This 
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [The graded algebra of polynomial coinvariants](coinvariant-algebra.md)
 - [Top degree of the coinvariant algebra](top-degree.md)
-- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Every vector space has a basis](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
+- [Any two bases are indexed by sets of the same cardinality](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md), so the number of elements of a finite basis defines dimension over $F$.
+- [T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W](../../../LinearAlgebra/linear-maps-and-duality/invariant-subspace.md), applied to the action of each $g\in G$.
 
 ## Proof depends on
 

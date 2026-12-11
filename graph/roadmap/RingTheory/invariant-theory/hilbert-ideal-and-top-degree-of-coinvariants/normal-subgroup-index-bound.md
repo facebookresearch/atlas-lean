@@ -17,6 +17,7 @@ Here $d_H(V)$ uses the restricted action. The characteristic condition concerns 
 
 - [Detecting top degree by monomials in the Hilbert ideal](monomial-cutoff.md)
 - [The Hilbert ideal of a finite group representation](hilbert-ideal.md)
+- [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md), for the group $G/H$ acting on $F[V]^H$.
 
 ## Expansion
 
