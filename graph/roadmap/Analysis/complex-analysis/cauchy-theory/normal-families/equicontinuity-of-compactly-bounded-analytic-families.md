@@ -12,13 +12,10 @@ Let $U\subseteq\mathbb C$ be open and let $\mathcal F$ be a locally bounded fami
 
 ## Proof depends on
 
+- [Cauchy estimate for the first derivative on a ball](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-fderiv-le-of-forall-mem-closed-ball.md): for each $z$ in the open half-disc, the closed disc centered at $z$ of radius $r/2$ stays in the larger bounded disc. The derivative estimate there suffices for the uniform bound used along the segment.
 - [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md): shrink the disc in the local bound so that the same bound holds on its closure. If $|f|\le M$ on the closed disc of radius $r$ about $p$, the derivative Cauchy formula gives $|f^{\prime}|\le 4M/r$ on the concentric half-disc.
 - [Fundamental theorem of contour integration](../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): integrate $f^{\prime}$ along the segment from $p$ to $z$ in the half-disc to bound $|f(z)-f(p)|$ uniformly in the family.
 
-## Expansion
-
-Attach the first-derivative Cauchy integral formula on a smaller circle used in the proof of Theorem 6.2.2.
-
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=154), version 1.10 (November 5, 2026), §6.2, proof of Theorem 6.2.2, p. 154; equicontinuity at a point is Definition 6.1.3, p. 150.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=154), version 1.10 (November 5, 2026), §6.2, proof of Theorem 6.2.2, p. 154; equicontinuity at a point is Definition 6.1.3, p. 150. For Lebl’s contour calculation on the circle centered at $p$, see the [pinned first-derivative Cauchy formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/RemovableSingularity.lean#L130-L134).
