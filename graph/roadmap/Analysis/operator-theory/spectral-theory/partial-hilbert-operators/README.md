@@ -4,3 +4,4 @@ Partial linear maps retain their actual domains. The adjoint uses the inner prod
 
 - [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md)
 - [Closedness of a partial linear map](closed-partial-linear-map.md)
+- [Spectral partners of a closed operator](spectral-partners-of-a-closed-operator/README.md)
