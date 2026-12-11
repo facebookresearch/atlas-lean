@@ -16,7 +16,9 @@ first choice. The first wants the bits to match and the second wants them to dif
 proved here, show that this game has a behavioral Nash equilibrium but no deterministic one.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.2, Corollary 6.2.9, p. 122.
+Authors’ version of 13 December 2016, §6.2, Corollary 6.2.9, p. 122, states the general existence
+result. The two-bit test instance, its behavioral equilibrium and the exclusion of deterministic
+equilibria are checked here.
 -/
 
 namespace MathlibExtTest.GameTheory.ExtensiveFormGame.BehavioralNash

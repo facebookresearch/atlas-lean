@@ -23,7 +23,10 @@ into a chance factor and one personal-trace probability per player. It applies t
 opponents' mixtures, without successively treating the opponents as pure.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.2, Corollary 6.2.9, p. 122.
+Authors’ version of 13 December 2016, §6.2, Theorem 6.2.8 and Corollary 6.2.9, pp. 121–122. The
+theorem realizes an individual mixed strategy in a perfect-recall game, and the corollary states
+existence of a behavioral Nash equilibrium. The simultaneous leaf-law comparison for a profile and
+unilateral deviations and the trace factorization are proved here.
 -/
 
 @[expose] public section
@@ -40,7 +43,9 @@ terminal payoff by unilaterally replacing the distributions at any or all of the
 sets, with every other player's behavioral strategy unchanged.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.2, Corollary 6.2.9, p. 122. -/
+Authors’ version of 13 December 2016, §6.2, Corollary 6.2.9, p. 122, states existence in a finite
+extensive game of perfect recall. The expected-payoff predicate comparing arbitrary unilateral
+changes of behavioral policy is the formulation used here. -/
 def IsBehavioralNash [∀ i h, Fintype (A i h)] (t : ExtensiveFormGame ι I A)
     (β : ∀ i, BehaviorStrategy A i) : Prop :=
   ∀ i (δ : BehaviorStrategy A i),
@@ -100,9 +105,10 @@ $\delta$, the laws still agree: replace the player's mixture by independent plan
 $\delta$ and their behavior by $\delta$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.2, Corollary 6.2.9, p. 122, for existence of a
-behavioral equilibrium. The simultaneous comparison for a profile and its deviations is
-proved here. -/
+Authors’ version of 13 December 2016, §6.2, Definition 6.2.6 and Theorem 6.2.8, pp. 121–122, use
+reach probabilities at nodes and realization of an individual strategy; Corollary 6.2.9 states
+equilibrium existence. The simultaneous terminal-law comparison for the whole profile and all
+unilateral behavioral deviations is proved here. -/
 theorem exists_behaviorProfile_realizing_deviations [∀ i h, Nonempty (A i h)]
     (t : ExtensiveFormGame ι I A) (hr : ∀ i, t.PerfectRecall i) (μ : ∀ i, MixedStrategy A i) :
     ∃ β : ∀ i, BehaviorStrategy A i, t.mixedDistribution μ = t.behaviorDistribution β ∧
