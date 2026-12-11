@@ -1,7 +1,9 @@
 # Martingale problems
 
 - [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
-- [Diffusion approximation: tightness and a well-posed limit martingale problem give process-level convergence](diffusion-approximation-framework-process-level.md)
+- [A tight sequence with at most one weak subsequential limit converges](tight-laws-with-one-subsequential-limit.md)
+- [Tightness, identification and uniqueness give convergence of the rescaled Markov chains](diffusion-approximation-via-identified-limit-laws.md)
+- [C-tight diffusion approximation gives a continuous solution law](c-tight-diffusion-approximation-continuous-limit.md)
 - [Limits of rescaled Markov chains solve the limit martingale problem](existence-by-approximation-limits-of-chains-solv.md)
 - [Exponential martingale of a positive test function in a martingale problem](exponential-martingale-for-positive-test-functio.md)
 - [Feller processes solve the martingale problem of their generator](feller-markov-processes-solve-their-martingale-p.md)
