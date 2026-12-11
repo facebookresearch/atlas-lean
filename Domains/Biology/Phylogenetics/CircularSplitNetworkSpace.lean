@@ -75,7 +75,7 @@ private theorem chordSide_ordered {m : ℕ} (π : Equiv.Perm (Fin (m + 1)))
     {a b : Fin (m + 1)} (h : a < b) :
     chordSide π s(a, b) = let t := (Finset.Ioc a b).map π.toEmbedding
                          if 0 ∈ t then tᶜ else t := by
-  simp [chordSide, min_eq_left h.le, max_eq_right h.le]
+  simp only [chordSide, Sym2.lift_mk, min_eq_left h.le, max_eq_right h.le]
 
 private theorem chordSide_injOn {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) :
     Set.InjOn (chordSide π) (cycleGraph (m + 1))ᶜ.edgeSet := by
@@ -86,8 +86,8 @@ private theorem chordSide_injOn {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) :
   let A := (Finset.Ioc a b).map π.toEmbedding
   let B := (Finset.Ioc u v).map π.toEmbedding
   change (if 0 ∈ A then Aᶜ else A) = (if 0 ∈ B then Bᶜ else B) at h
-  have hA : π 0 ∉ A := by simp [A, mem_map_equiv]
-  have hB : π 0 ∉ B := by simp [B, mem_map_equiv]
+  have hA : π 0 ∉ A := by simp [A]
+  have hB : π 0 ∉ B := by simp [B]
   have hAB : A = B := by
     split at h <;> split at h
     · simpa using congrArg Compl.compl h
@@ -194,6 +194,59 @@ theorem card_support_le {m : ℕ} (hm : 2 ≤ m) (x : Space m) :
       _ ≤ (chamberSplits c.1).card := Finset.card_le_card hS
       _ ≤ (cycleGraph (m + 1))ᶜ.edgeFinset.card := Finset.card_image_le
       _ = _ := card_edgeFinset_compl_cycleGraph (by omega)
+
+private theorem chamberSplit_mem_index {m : ℕ} {π : Equiv.Perm (Fin (m + 1))}
+    {t : Finset (Fin (m + 1))} (ht : t ∈ chamberSplits π) :
+    t ∈ ((Finset.univ : Finset (Fin (m + 1))).erase 0).properSubsetsOfCardAtLeastTwo := by
+  obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp ht
+  obtain ⟨a, b, hab, rfl⟩ := diagonal_rep hd
+  have hnon := (((cycleGraph (m + 1)).compl_adj a b).mp (mem_edgeFinset.mp hd)).2
+  rw [cycleGraph_adj', Fin.sub_val_of_le hab.le, Fin.coe_sub_iff_lt.mpr hab] at hnon
+  let A := (Finset.Ioc a b).map π.toEmbedding
+  have hcard : A.card = b.val - a.val := by simp [A, Fin.card_Ioc]
+  have hcomp : Aᶜ.card = m + 1 - (b.val - a.val) := by
+    rw [Finset.card_compl, Fintype.card_fin, hcard]
+  have hother : ((Finset.univ : Finset (Fin (m + 1))).erase 0).card = m := by simp
+  rw [chordSide_ordered π hab]
+  let U := if 0 ∈ A then Aᶜ else A
+  have hz : 0 ∉ U := by by_cases h : 0 ∈ A <;> simp [U, h]
+  have hsize : 2 ≤ U.card ∧ U.card < m := by
+    have hlt : a.val < b.val := hab
+    dsimp only [U]; split <;> omega
+  refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, hsize.1, ?_⟩
+  · intro x hx
+    exact Finset.mem_erase.mpr ⟨fun h => hz (h ▸ hx), Finset.mem_univ _⟩
+  · intro heq
+    change U = _ at heq
+    have := congrArg Finset.card heq
+    omega
+
+/-- For `m + 1 ≥ 3` labels the support bound is attained in every polygon labelling `π`:
+there is a network represented in that orthant with exactly `(m + 1) * (m + 1 - 3) / 2`
+nonzero internal split weights.
+
+Sources: Devadoss and Petti, *A Space of Phylogenetic Networks*, §3.2, before Proposition 4. -/
+theorem exists_full_support {m : ℕ} (hm : 2 ≤ m) (π : Equiv.Perm (Fin (m + 1))) :
+    ∃ w : orthant π, (Finset.univ.filter fun s => w.val s ≠ 0).card =
+      (m + 1) * (m + 1 - 3) / 2 := by
+  let w (s : Split m) : ℝ := if s.val ∈ chamberSplits π then 1 else 0
+  have hw : w ∈ orthant π := by
+    refine ⟨fun s => ?_, fun s hs => by simp [w, hs]⟩
+    dsimp [w]; split <;> norm_num
+  refine ⟨⟨w, hw⟩, ?_⟩
+  let S := Finset.univ.filter fun s => w s ≠ 0
+  change S.card = _
+  have hS : S.image Subtype.val = chamberSplits π := by
+    ext t
+    constructor
+    · intro ht
+      obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp ht
+      by_contra h
+      exact (Finset.mem_filter.mp hs).2 (by simp [w, h])
+    · intro ht
+      refine Finset.mem_image.mpr ⟨⟨t, chamberSplit_mem_index ht⟩, ?_, rfl⟩
+      simp [S, w, ht]
+  rw [← Finset.card_image_of_injective S Subtype.val_injective, hS, card_chamberSplits hm]
 
 /-- The normalized link consists of the glued networks on `m + 1` labels whose internal
 split weights sum to one; there are no pendant-edge weights in this sum.
