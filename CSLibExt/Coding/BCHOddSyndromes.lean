@@ -40,9 +40,9 @@ $E$. It is a binary linear map, without a distinctness requirement on the labels
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105, hints that the full-length binary
-BCH checks are redundant. Here individual moments are defined for any list of nonzero labels,
-not necessarily distinct or exhaustive. -/
+version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105, hints that some of the full-length
+binary BCH parity checks are redundant. Here individual moments are defined for any list of nonzero
+labels, not necessarily distinct or exhaustive. -/
 def moment (a : Fin n → Eˣ) (j : ℕ) : (Fin n → B) →ₗ[B] E :=
   ∑ i, (LinearMap.proj (R := B) (φ := fun _ : Fin n ↦ B) i).smulRight ((a i : E) ^ j)
 
@@ -57,7 +57,7 @@ private lemma moment_support (a : Fin n → Eˣ) (j : ℕ) (c : Fin n → B) :
 /-- **Doubling the exponent squares the binary syndrome.**
 For nonzero labels $a_i$ in any extension of the binary field, any length-$n$ binary word $c$,
 and any natural $j$, the moment of exponent $2j$ is the square in the extension field of the
-moment of exponent $j$. Thus a zero syndrome propagates along repeated doubling.
+moment of exponent $j$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
