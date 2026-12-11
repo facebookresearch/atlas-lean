@@ -17,9 +17,11 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Binary packings on a constant-weight sphere
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §27.2, Theorem 27.6, (27.11)–(27.12), p. 528.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §27.2, Theorem 27.6, (27.11)–(27.12), p. 528, gives the Hamming-sphere
+packing bounds for $0≤k≤d$. The integer-radius inequality here also includes $k>d$, when the
+layer is empty and the binomial numerator is zero.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
 @[expose] public section
@@ -41,9 +43,10 @@ def supportDist {d : ℕ} (s t : Finset (Fin d)) : ℕ :=
 with pairwise distances strictly greater than $r$ and cardinality at least
 $\binom{d}{k}/\sum_{j=0}^r\binom{d}{j}$, expressed without division.
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §27.2, Theorem 27.6, eq. (27.11), p. 528. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §27.2, Theorem 27.6, (27.11), p. 528, bounds the packing number for weights
+$0≤k≤d$. This proof gives the division-free bound also for $k>d$, where its left side is zero.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem exists_packing (d k r : ℕ) : ∃ C : Finset (Finset (Fin d)),
     (∀ s ∈ C, s.card = k) ∧ (C : Set (Finset (Fin d))).Pairwise (fun s t ↦ r < supportDist s t) ∧
     d.choose k ≤ C.card * ∑ j ∈ range (r+1), d.choose j := by
