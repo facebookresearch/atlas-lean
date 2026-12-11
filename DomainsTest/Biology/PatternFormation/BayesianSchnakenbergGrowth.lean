@@ -29,3 +29,16 @@ example {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (x : ℝ) :
   have h := laplacian_dilation hf (by norm_num : (0 : ℝ) < 2) x
   norm_num [smul_eq_mul] at h ⊢
   exact h
+
+-- The different constant coordinates give exactly the same observed path.
+example {T R : ℝ} (hT : 0 < T) (hR : 0 < R) (c : ℝ) :
+    physicalGrowthProfile hT hR (ContinuousMap.const unitInterval c) =
+      physicalGrowthProfile hT hR 0 := by
+  ext t
+  change growthScale T R (ContinuousMap.const unitInterval c) t = growthScale T R 0 t
+  simp [growthScale, logPrimitive]
+
+-- Even the zero field cannot pass the boundary predicate on an unbounded spatial domain.
+example (T : ℝ) : ¬ NoFluxBalance (Set.univ : Set (EuclideanSpace ℝ (Fin 1))) T 1
+    (fun _ ↦ 1) (fun _ _ ↦ 0) (fun _ _ ↦ 0) :=
+  fun h ↦ NormedSpace.unbounded_univ ℝ (EuclideanSpace ℝ (Fin 1)) h.1.2.1

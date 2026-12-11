@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.TuringPatterns
+public import MathlibExt.Analysis.Domain.BoundedLipschitzDomain
 public import MathlibExt.Probability.BayesianInverse.GaussianForward
+public import MathlibExt.Probability.HellingerMap
+import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
@@ -154,7 +157,8 @@ onto the physical profiles, not uniqueness of the coordinate (adding a constant 
 the scale).
 Sources: derived here by integrating the derivative of the logarithm; the admissible profiles
 are those of Campillo-Funollet, Venkataraman and Madzvamuse (2019), Proposition 2, with `C¹`
-regularity up to the endpoints.
+regularity up to the endpoints. This does not cover merely interior-`C¹` profiles such as
+`1 + √t` with an unbounded derivative at zero.
 -/
 theorem exists_growthScale_eqOn {T R : ℝ} (hT : 0 < T) {ρ : ℝ → ℝ}
     (hρ : ContDiffOn ℝ 1 ρ (Icc 0 T)) (hp : ∀ t ∈ Icc 0 T, 0 < ρ t)
@@ -185,21 +189,53 @@ theorem exists_growthScale_eqOn {T R : ℝ} (hT : 0 < T) {ρ : ℝ → ℝ}
   simp [growthScale, hQ (t / T) hs, hQ 1 unitInterval.one_mem, L, ht', h₀, h₁,
     Real.exp_log (hp t ht)]
 
+/-- For `T,R > 0`, send a continuous log-rate coordinate to its physical scale, restricted to
+`[0,T]` as a continuous function. The image has fixed endpoints, is positive, and is `C¹` up to
+both endpoints; values of the extension outside the experiment are not observed.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), Proposition 2; this restriction
+uses the parametrization of `growthScale_admissible`.
+-/
+def physicalGrowthProfile {T R : ℝ} (hT : 0 < T) (hR : 0 < R) (q : C(unitInterval, ℝ)) :
+    C(Icc 0 T, ℝ) :=
+  ⟨fun t ↦ growthScale T R q t,
+    (growthScale_admissible hT hR q).1.continuous.comp continuous_subtype_val⟩
+
+/-- For positive horizon and prescribed final size, the map from continuous log-rate coordinates
+to physical profiles on the experimental interval is Borel measurable in the uniform topology.
+Sources: derived here for the growth identification in Campillo-Funollet, Venkataraman and
+Madzvamuse (2019), Proposition 2.
+-/
+theorem measurable_physicalGrowthProfile {T R : ℝ} (hT : 0 < T) (hR : 0 < R) :
+    Measurable (physicalGrowthProfile hT hR) := by
+  have hm (s : ℝ) : Measurable (fun q ↦ logPrimitive q s) := by
+    have hc : Continuous (fun z : C(unitInterval, ℝ) × ℝ ↦ z.1 (projIcc 0 1 zero_le_one z.2)) := by
+      fun_prop
+    simp only [logPrimitive, intervalIntegral.intervalIntegral_eq_integral_uIoc]
+    exact measurable_const.smul hc.stronglyMeasurable.integral_prod_right'.measurable
+  apply ContinuousMap.measurable_iff_eval.mpr
+  intro t
+  change Measurable (fun q ↦ Real.exp (_ + logPrimitive q _ - _ * logPrimitive q 1))
+  exact Real.measurable_exp.comp ((measurable_const.add (hm _)).sub (measurable_const.mul (hm 1)))
+
 local notation:max "Space" m:arg => EuclideanSpace ℝ (Fin m)
 
-/-- With `Ω` a reference region in `ℝᵐ`, `ρ` the dilation, `D` the diffusion coefficient, and
-`F` the full reaction term, this is the zero-flux balance for a scalar concentration `w` on
-`[0,T]`. Concentrations are nonnegative and square integrable; in the interior of the time
-interval they are spatially differentiable on `Ω`. Every smooth compactly supported ambient test
-`ψ` has continuous reference mass `ρᵐ ∫Ω wψ` through both endpoints, and its derivative is
+open MathlibExt.Analysis.Domain.BoundedLipschitzDomain (IsBoundedLipschitzDomain)
+
+/-- On a bounded Lipschitz reference domain `Ω` in `ℝᵐ`, with `ρ` the dilation, `D` the diffusion
+coefficient and `F` the full reaction, this is the zero-flux balance for a scalar concentration
+`w` on `[0,T]`. Concentrations are nonnegative and square integrable; at interior times they are
+spatially `C¹` on `Ω` with square-integrable gradient. Every smooth compactly supported ambient
+test `ψ` has continuous reference mass `ρᵐ ∫Ω wψ` through both endpoints, and its derivative is
 `ρᵐ (∫Ω Fψ - D/ρ² ∫Ω ∇w·∇ψ)`, with integrable terms. Tests need not vanish on the boundary.
+The one-sided Lipschitz boundary hypothesis excludes interior slits with two coincident faces.
 Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), equation (3); integrated
 conservation form of its homogeneous Neumann problem.
 -/
 def NoFluxBalance {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin m))) (T D : ℝ) (ρ : ℝ → ℝ)
     (w F : ℝ → Space m → ℝ) : Prop :=
+  IsBoundedLipschitzDomain Ω ∧
   (∀ t ∈ Icc 0 T, MemLp (w t) 2 (volume.restrict Ω) ∧ ∀ x ∈ Ω, 0 ≤ w t x) ∧
-  (∀ t ∈ Ioo 0 T, DifferentiableOn ℝ (w t) Ω) ∧
+  (∀ t ∈ Ioo 0 T, ContDiffOn ℝ 1 (w t) Ω ∧ MemLp (gradient (w t)) 2 (volume.restrict Ω)) ∧
   ∀ ψ : Space m → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ →
     let mass := fun t ↦ ρ t ^ m * ∫ x in Ω, w t x * ψ x
     ContinuousOn mass (Icc 0 T) ∧ ∀ t ∈ Ioo 0 T,
@@ -208,24 +244,44 @@ def NoFluxBalance {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin m))) (T D : ℝ) 
       IntegrableOn flux Ω ∧ IntegrableOn prod Ω ∧
       HasDerivAt mass (ρ t ^ m * ((∫ x in Ω, prod x) - D / ρ t ^ 2 * ∫ x in Ω, flux x)) t
 
-/-- `G` observes both concentrations at time `T` in `L²(Ω)` for each continuous log-rate
-coordinate, with fixed initial profiles `u₀,v₀`. For the associated growth scale of terminal
-size `R`, there must exist fields obeying both zero-flux balances on `[0,T]`, with diffusion
-coefficients `1,d` and reactions `γ(a-u+u²v), γ(b-u²v)`. Initial and observed terminal fields
-are identified almost everywhere on `Ω`. No growth or stability estimate is part of this relation.
-Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), equations (3)–(4), Proposition 2
-and the final-time observations in Example 1.
+/-- For fixed reference domain `Ω`, horizon `T`, parameters `a,b,d,γ`, initial fields `u₀,v₀`,
+and physical growth `ρ`, the terminal pair `z` in `L²(Ω)²` is attainable if two fields obey
+the zero-flux balances with diffusion coefficients `1,d` and reactions `γ(a-u+u²v), γ(b-u²v)`,
+start at the initial fields, and end at `z`, both equalities almost everywhere on `Ω`.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), equations (3)–(4) and Example 1.
 -/
-def IsTerminalPattern {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin m))) (T R a b d γ : ℝ)
-    (u₀ v₀ : Space m → ℝ)
-    (G : C(unitInterval, ℝ) → Lp ℝ 2 (volume.restrict Ω) × Lp ℝ 2 (volume.restrict Ω)) : Prop :=
-  ∀ q, ∃ u v : ℝ → Space m → ℝ,
-    NoFluxBalance Ω T 1 (growthScale T R q) u
-      (fun t x ↦ γ * schnakenberg a b ![u t x, v t x] 0) ∧
-    NoFluxBalance Ω T d (growthScale T R q) v
-      (fun t x ↦ γ * schnakenberg a b ![u t x, v t x] 1) ∧
+def IsTerminalValue {m : ℕ} (Ω : Set (Space m)) (T a b d γ : ℝ) (u₀ v₀ : Space m → ℝ)
+    (ρ : ℝ → ℝ) (z : Lp ℝ 2 (volume.restrict Ω) × Lp ℝ 2 (volume.restrict Ω)) : Prop :=
+  ∃ u v : ℝ → Space m → ℝ,
+    NoFluxBalance Ω T 1 ρ u (fun t x ↦ γ * schnakenberg a b ![u t x, v t x] 0) ∧
+    NoFluxBalance Ω T d ρ v (fun t x ↦ γ * schnakenberg a b ![u t x, v t x] 1) ∧
     u 0 =ᵐ[volume.restrict Ω] u₀ ∧ v 0 =ᵐ[volume.restrict Ω] v₀ ∧
-    u T =ᵐ[volume.restrict Ω] ⇑(G q).1 ∧ v T =ᵐ[volume.restrict Ω] ⇑(G q).2
+    u T =ᵐ[volume.restrict Ω] ⇑z.1 ∧ v T =ᵐ[volume.restrict Ω] ⇑z.2
+
+/-- For the specified domain, times, rates and initial data, `G` gives the unique attainable
+terminal pair for each physical growth represented by `q`: for every profile `ρ` agreeing with
+its scale on `[0,T]`, a pair `z` is attained if and only if `z = G q`. In particular the
+criterion requires a solution, not just agreement between solutions if any happen to exist.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), §2 (a well-defined observation
+operator) and Proposition 2 (domain growth).
+-/
+def IsTerminalPattern {m : ℕ} (Ω : Set (Space m)) (T R a b d γ : ℝ) (u₀ v₀ : Space m → ℝ)
+    (G : C(unitInterval, ℝ) → Lp ℝ 2 (volume.restrict Ω) × Lp ℝ 2 (volume.restrict Ω)) : Prop :=
+  ∀ q ρ, EqOn ρ (growthScale T R q) (Icc 0 T) → ∀ z,
+    IsTerminalValue Ω T a b d γ u₀ v₀ ρ z ↔ z = G q
+
+/-- For fixed model parameters, domain and initial data, if `G` gives the unique attainable
+terminal pair and two log-rate coordinates give the same growth on `[0,T]`, their observations
+are equal as pairs of `L²(Ω)` fields.
+Sources: derived here from the physical forward operator in Campillo-Funollet, Venkataraman
+and Madzvamuse (2019), Proposition 2.
+-/
+theorem IsTerminalPattern.eq_of_profile {m : ℕ} {Ω : Set (Space m)} {T R a b d γ : ℝ}
+    {u₀ v₀ : Space m → ℝ} {G : C(unitInterval, ℝ) →
+      Lp ℝ 2 (volume.restrict Ω) × Lp ℝ 2 (volume.restrict Ω)}
+    (hG : IsTerminalPattern Ω T R a b d γ u₀ v₀ G) {p q : C(unitInterval, ℝ)}
+    (h : EqOn (growthScale T R p) (growthScale T R q) (Icc 0 T)) : G p = G q :=
+  (hG q _ h _).mp ((hG p _ (fun _ _ ↦ rfl) _).mpr rfl)
 
 /-- Let `G` be the pair of terminal concentration fields in `L²(Ω)`, with a subexponential
 quadratic bound at every positive exponent and a Lipschitz constant on each parameter ball.
@@ -258,6 +314,47 @@ theorem terminalPattern_posterior {m : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin m
   · intro r hr
     obtain ⟨K, hK⟩ := hl r hr
     exact ⟨_, B.lipschitzWith.comp_lipschitzOnWith hK⟩
+
+/-- Suppose the horizon and final size are positive, the log-rate coordinates have a Borel
+Gaussian prior, and the terminal `L²` pattern map has the subexponential bound at every positive
+exponent and is Lipschitz on parameter balls. With any bounded linear observation `B`, push the
+posterior proportional to `exp (-‖y-B(G q)‖²)` through the physical growth map on `[0,T]`.
+This law on paths, not coordinates, has mass one for every datum and is Hellinger Lipschitz
+on bounded data balls, even when several coordinates represent the same trajectory. The
+paths modeled here are positive `C¹[0,T]` profiles with prescribed endpoint sizes.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), Propositions 1–2; passage to
+the law on physical profiles uses Hellinger contraction under a measurable map.
+-/
+theorem physicalGrowth_posterior {m : ℕ} {Ω : Set (Space m)} {T R : ℝ}
+    (hT : 0 < T) (hR : 0 < R) {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    (μ : Measure C(unitInterval, ℝ)) [IsGaussian μ]
+    {G : C(unitInterval, ℝ) → Lp ℝ 2 (volume.restrict Ω) × Lp ℝ 2 (volume.restrict Ω)}
+    (B : (Lp ℝ 2 (volume.restrict Ω) × Lp ℝ 2 (volume.restrict Ω)) →L[ℝ] Y)
+    (hg : ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, ∀ p, ‖G p‖ ≤ Real.exp (ε * ‖p‖ ^ 2 + M))
+    (hl : ∀ r : ℝ, 0 < r → ∃ K, LipschitzOnWith K G (ball 0 r)) :
+    let law := fun y : Y ↦ (posterior μ (fun p ↦ ‖y - B (G p)‖ ^ 2)).map
+      (physicalGrowthProfile hT hR)
+    (∀ y, IsProbabilityMeasure (law y)) ∧ ∀ r : ℝ, 0 ≤ r → ∃ C ≥ 0, ∀ y y' : Y,
+      ‖y‖ ≤ r → ‖y'‖ ≤ r → hellingerDist (law y) (law y') ≤ C * ‖y - y'‖ := by
+  let P := fun y : Y ↦ posterior μ (fun p ↦ ‖y - B (G p)‖ ^ 2)
+  obtain ⟨hprob, hdist⟩ := terminalPattern_posterior μ B hg hl
+  have hG : Continuous G := continuous_iff_continuousAt.mpr fun p ↦ by
+    obtain ⟨K, hK⟩ := hl (‖p‖ + 1) (by positivity)
+    have hp : p ∈ ball (0 : C(unitInterval, ℝ)) (‖p‖ + 1) := by simp
+    exact (hK.continuousOn p hp).continuousAt (isOpen_ball.mem_nhds hp)
+  have hm := measurable_physicalGrowthProfile hT hR
+  have hμ (y : Y) : μ ≪ P y := by
+    apply withDensity_absolutelyContinuous' (by fun_prop)
+    exact Filter.Eventually.of_forall fun p ↦ (ENNReal.ofReal_pos.mpr
+      (div_pos (Real.exp_pos _) (hprob y).1)).ne'
+  refine ⟨fun y ↦ (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr (hprob y).2,
+    fun r hr ↦ ?_⟩
+  obtain ⟨C, hC, h⟩ := hdist r hr
+  refine ⟨C, hC, fun y y' hy hy' ↦ ?_⟩
+  letI : IsProbabilityMeasure (P y) := (hprob y).2
+  letI : IsProbabilityMeasure (P y') := (hprob y').2
+  have hac : P y ≪ P y' := (withDensity_absolutelyContinuous μ _).trans (hμ y')
+  exact (hellingerDist_map_le_of_ac hac hm).trans (h y y' hy hy')
 
 end
 

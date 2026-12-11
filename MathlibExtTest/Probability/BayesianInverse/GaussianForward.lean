@@ -24,3 +24,9 @@ example : IsProbabilityMeasure (posterior (Measure.dirac (0 : ℝ)) (fun _ ↦ �
   ((gaussian_squaredMisfit_wellPosed (Measure.dirac (0 : ℝ)) (G := fun _ ↦ (0 : ℝ))
     (fun _ _ ↦ ⟨0, fun _ ↦ by simpa only [norm_zero] using (Real.exp_pos _).le⟩)
     (fun _ _ ↦ ⟨0, (LipschitzWith.const _).lipschitzOnWith⟩)).1 2).2
+
+-- With identity covariance the exponent is half the Euclidean squared residual.
+example (x : EuclideanSpace ℝ (Fin 2)) :
+    ‖gaussianPrecisionFactor (1 : Matrix (Fin 2) (Fin 2) ℝ) x‖ ^ 2 = ‖x‖ ^ 2 / 2 := by
+  rw [norm_gaussianPrecisionFactor_sq Matrix.PosDef.one]
+  simp [EuclideanSpace.real_norm_sq_eq, dotProduct, pow_two]

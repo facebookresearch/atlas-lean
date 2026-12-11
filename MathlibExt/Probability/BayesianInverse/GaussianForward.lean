@@ -9,14 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.BayesianInverse.WellPosedness
+public import MathlibExt.Probability.Distributions.GaussianDensity
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Bayesian stability for a Gaussian observation likelihood
 
-The norm on the observation space is the noise-weighted norm, or equivalently the ordinary
-norm after whitening the data and forward map. The potential has *no* factor of one half.
-The parameter space need not be finite-dimensional.
+The general theorem concerns a Gaussian **prior** and any normed observation group. Squaring
+an arbitrary norm (for example a maximum norm) does not make a Gaussian noise likelihood.
+The covariance specialization uses Euclidean observations and positive definite covariance `Σ`:
+its potential is the usual `½ zᵀΣ⁻¹z`. The factor `1/√2` in the precision factor reconciles
+this convention with the paper's squared weighted norm without an exterior half.
 -/
 
 @[expose] public section
@@ -133,7 +136,7 @@ theorem hellingerDist_squaredMisfit_of_integrable {P Y : Type*} [TopologicalSpac
   simpa only [abs_of_nonneg (norm_nonneg _), mul_comm ‖y - y'‖] using H
 
 /-- On a real separable Banach parameter space with its Borel Gaussian prior, suppose the forward
-map into the noise-weighted normed observation space is Lipschitz on every open ball about zero
+map into an arbitrary normed observation group is Lipschitz on every open ball about zero
 and, for every `ε > 0`, satisfies `‖G p‖ ≤ exp (ε ‖p‖² + M)` for some `M` independent of `p`.
 Then the squared-misfit posterior has positive normalizer, is a probability law at every datum,
 and is Lipschitz in Hellinger distance on each bounded data ball.
@@ -170,5 +173,65 @@ theorem gaussian_squaredMisfit_wellPosed {U Y : Type*} [NormedAddCommGroup U] [N
         _ = Real.exp (M + M) * Real.exp (c * ‖p‖ ^ 2) := by
               rw [sq, ← Real.exp_add, ← Real.exp_add]; congr 1; ring
     exact fun r hr ↦ hellingerDist_squaredMisfit_of_integrable μ hG hi hr
+
+open Matrix WithLp MetaMathlibExt
+open scoped MatrixOrder
+
+/-- For a real covariance matrix `S` on a finite set of coordinates, this is the Euclidean linear
+map `W = (√2)⁻¹ (√S)⁻¹`. Positive definiteness is needed for its precision interpretation.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), Proposition 1, weighted norm;
+Dashti and Stuart, *The Bayesian Approach to Inverse Problems*, Gaussian likelihood convention.
+-/
+noncomputable def gaussianPrecisionFactor {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (S : Matrix ι ι ℝ) : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι :=
+  (Real.sqrt 2)⁻¹ • toEuclideanCLM (𝕜 := ℝ) (CFC.sqrt S)⁻¹
+
+/-- For positive definite real covariance `S` in finite-dimensional Euclidean space, the squared
+norm of `Wz`, `W=(√2)⁻¹(√S)⁻¹`, is the Gaussian negative log likelihood `zᵀS⁻¹z/2` up to the
+additive constant independent of the residual.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), Proposition 1; the density
+normalization is the one in `MetaMathlibExt.multivariateGaussian_eq_withDensity`.
+-/
+theorem norm_gaussianPrecisionFactor_sq {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {S : Matrix ι ι ℝ} (hS : S.PosDef) (z : EuclideanSpace ℝ ι) :
+    ‖gaussianPrecisionFactor S z‖ ^ 2 = (ofLp z ⬝ᵥ S⁻¹ *ᵥ ofLp z) / 2 := by
+  rw [gaussianPrecisionFactor, ContinuousLinearMap.smul_apply, norm_smul, mul_pow,
+    norm_sq_sqrt_inv_apply hS, Real.norm_eq_abs, abs_of_pos (by positivity), inv_pow,
+    Real.sq_sqrt (by norm_num)]
+  ring
+
+/-- For a Borel Gaussian prior on a separable real Banach space and Euclidean data with positive
+definite noise covariance `S`, set `W=(√2)⁻¹(√S)⁻¹`. Suppose `W ∘ G` is Lipschitz on parameter
+balls and `‖W(G p)‖ ≤ exp (ε‖p‖²+M)` uniformly in `p` for each positive `ε` and some `M`.
+With `Φ(p;y)=(y-Gp)ᵀS⁻¹(y-Gp)/2`, the posterior has positive normalizer and mass one for every
+`y`, and on each ball `‖Wy‖ ≤ r` its Hellinger distance is bounded by `C ‖W(y-y')‖`.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), Proposition 1; Stuart (2010),
+Theorem 4.2. The determinant factor of the Gaussian density is constant in the parameter.
+-/
+theorem gaussian_covariance_wellPosed {U ι : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    [CompleteSpace U] [SecondCountableTopology U] [MeasurableSpace U] [BorelSpace U]
+    [Fintype ι] [DecidableEq ι] (μ : Measure U) [IsGaussian μ] {S : Matrix ι ι ℝ}
+    (hS : S.PosDef) {G : U → EuclideanSpace ℝ ι}
+    (hg : ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, ∀ p, ‖gaussianPrecisionFactor S (G p)‖ ≤
+      Real.exp (ε * ‖p‖ ^ 2 + M))
+    (hl : ∀ r : ℝ, 0 < r → ∃ K, LipschitzOnWith K (gaussianPrecisionFactor S ∘ G) (ball 0 r)) :
+    let W := gaussianPrecisionFactor S
+    let Φ := fun (y : EuclideanSpace ℝ ι) p ↦ (ofLp (y - G p) ⬝ᵥ S⁻¹ *ᵥ ofLp (y - G p)) / 2
+    (∀ y, 0 < normalizer μ (Φ y) ∧ IsProbabilityMeasure (posterior μ (Φ y))) ∧
+      ∀ r : ℝ, 0 ≤ r → ∃ C ≥ 0, ∀ y y', ‖W y‖ ≤ r → ‖W y'‖ ≤ r →
+        hellingerDist (posterior μ (Φ y)) (posterior μ (Φ y')) ≤ C * ‖W (y - y')‖ := by
+  dsimp only
+  obtain ⟨hprob, hdist⟩ := gaussian_squaredMisfit_wellPosed μ (G := gaussianPrecisionFactor S ∘ G)
+    hg hl
+  have he (y : EuclideanSpace ℝ ι) (p : U) :
+      ‖gaussianPrecisionFactor S y - (gaussianPrecisionFactor S ∘ G) p‖ ^ 2 =
+        (ofLp (y - G p) ⬝ᵥ S⁻¹ *ᵥ ofLp (y - G p)) / 2 := by
+    rw [Function.comp_apply, ← map_sub, norm_gaussianPrecisionFactor_sq hS]
+  refine ⟨fun y ↦ ?_, fun r hr ↦ ?_⟩
+  · simpa only [he] using hprob (gaussianPrecisionFactor S y)
+  · obtain ⟨C, hC, h⟩ := hdist r hr
+    refine ⟨C, hC, fun y y' hy hy' ↦ ?_⟩
+    simpa only [he, map_sub] using h (gaussianPrecisionFactor S y) (gaussianPrecisionFactor S y')
+      hy hy'
 
 end MathlibExt.Probability.BayesianInverse
