@@ -13,16 +13,14 @@ import MathlibExt.MeasureTheory.SetAlgebra.IntervalUnions
 open Set MeasureTheory Real
 
 -- A finite union can have no cells; a countable union can consist of a single point.
-example : IsFiniteIntervalUnion ∅ := ⟨∅, finite_empty, by simp, sUnion_empty⟩
+example : IsFiniteIntervalUnion ∅ := subset_supClosure ordConnected_empty
 
 private lemma singleton_countable (x : ℝ) : IsCountableIntervalUnion {x} :=
-  ⟨{{x}}, countable_singleton _, by simpa using (ordConnected_singleton (a := x)),
-    sUnion_singleton _⟩
+  subset_countableSupClosure ordConnected_singleton
 
 -- Removing a single point need not leave an interval, but it does leave a finite interval union.
 example : IsFiniteIntervalUnion ({0}ᶜ : Set ℝ) :=
-  IsFiniteIntervalUnion.compl ⟨{{0}}, finite_singleton _, by simpa using
-    (ordConnected_singleton (a := (0 : ℝ))), sUnion_singleton _⟩
+  IsFiniteIntervalUnion.compl (subset_supClosure ordConnected_singleton)
 
 -- The algebra also contains the whole line and is closed under binary set difference.
 example : IsFiniteIntervalUnion (univ : Set ℝ) := isSetAlgebra_finiteIntervalUnions.univ_mem
