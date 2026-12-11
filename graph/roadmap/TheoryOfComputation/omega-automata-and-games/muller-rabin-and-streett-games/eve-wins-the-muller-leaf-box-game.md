@@ -1,6 +1,6 @@
 # Eve wins the Muller leaf-box game
 
-Let $C$ be a finite nonempty color set and $\mathcal F\subseteq 2^C$ contain $C$. Let $T$ be a Zielonka subtree with the maximum number $m_{\mathcal F}>1$ of leaves, retaining all children at accepting nodes and one at each nonleaf rejecting node. In the [leaf-box arena](muller-leaf-box-arena.md) built from $T$, Eve has a strategy from the hub that ensures the set of infinitely recurring colors belongs to $\mathcal F$.
+Let $C$ be a finite nonempty color set and $\mathcal F\subseteq 2^C$ contain $C$. Form the Zielonka tree using all maximal subsets of opposite acceptance at each node, including $\varnothing$ when it is such a subset (Dziembowski, Jurdziński and Walukiewicz, Definition 2). Retain all children at accepting nodes and one at each nonleaf rejecting node, choosing a subtree $T$ with the maximum number $m_{\mathcal F}>1$ of leaves. In the [leaf-box arena](muller-leaf-box-arena.md) of $T$, including the final accepting–rejecting pair when its rejecting label is empty, Eve has a strategy from the hub that ensures the set of infinitely recurring colors belongs to $\mathcal F$.
 
 ## Proof idea
 

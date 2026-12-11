@@ -1,6 +1,6 @@
 # Omitting a leaf box loses the Muller game
 
-Let $C$ be a finite nonempty color set, $C\in\mathcal F\subseteq 2^C$, and let $T$ be a Zielonka subtree with the maximum number $m_{\mathcal F}>1$ of leaves, retaining all children at accepting nodes and one at each nonleaf rejecting node. Fix a strategy $\sigma$ for Eve from the hub of the [leaf-box arena](muller-leaf-box-arena.md) built from $T$. If there is a leaf $s$ whose box is never visited on **any** play from the hub consistent with $\sigma$, then $\sigma$ is not winning for Eve.
+Let $C$ be a finite nonempty color set and let $C\in\mathcal F\subseteq 2^C$. Form the Zielonka tree using all maximal subsets of opposite acceptance at each node, including $\varnothing$ when it is such a subset (Dziembowski, Jurdziński and Walukiewicz, Definition 2). Retain all children at accepting nodes and one at each nonleaf rejecting node, choosing a subtree $T$ with the maximum number $m_{\mathcal F}>1$ of leaves. In its [leaf-box arena](muller-leaf-box-arena.md) a final accepting–rejecting pair with empty rejecting label is retained. Fix a strategy $\sigma$ for Eve from the hub. If there is a leaf $s$ whose box is never visited on **any** play from the hub consistent with $\sigma$, then $\sigma$ is not winning for Eve.
 
 ## Proof idea
 

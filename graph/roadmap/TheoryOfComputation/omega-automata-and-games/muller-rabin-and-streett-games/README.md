@@ -16,6 +16,7 @@ Parity games, the special case with priorities, are in [parity games](../parity-
 - [Büchi–Landweber theorem](buchi-landweber-theorem.md)
 - [Latest appearance records turn Muller conditions into parity conditions](latest-appearance-record.md)
 - [The Zielonka tree automaton of a Muller condition](zielonka-tree-automaton.md)
+- [A positional strategy reaches the target from its transfinite attractor](transfinite-attractor-positional-strategy.md)
 - [Strategy construction on a Zielonka game tree](zielonka-game-tree-strategy-construction.md)
 - [The Zielonka memory bound for Eve in Muller games](muller-memory-upper-bound.md)
 - [The leaf-box arena for the Muller memory lower bound](muller-leaf-box-arena.md)
