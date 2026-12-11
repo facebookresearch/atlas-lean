@@ -388,14 +388,16 @@ theorem map_quantile_coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C]
     (show MeasurePreserving (cdfQuantile (L.map s)) _ _ from
       ⟨measurable_cdfQuantile _, map_cdfQuantile_restrict_Icc _⟩).comp
       unitInterval.measurePreserving_coe
-  have hpair := (hU.measurable.comp measurable_fst).prodMk (measurable_coupledCloud L hL s)
+  have hpair : Measurable (fun ω : unitInterval × unitInterval ↦
+      (cdfQuantile (L.map s) (ω.1 : ℝ), coupledCloud L hL s ω)) :=
+    (hU.measurable.comp measurable_fst).prodMk (measurable_coupledCloud L hL s)
   have hfst : J.fst = L.map s := Measure.fst_map_prodMk hs measurable_id
   change _ = J
   rw [← J.disintegrate κ]
   ext A hA
   rw [Measure.map_apply hpair hA, Measure.volume_eq_prod, Measure.prod_apply (hpair hA),
-    Measure.compProd_apply hA, hfst, ← hU.map_eq,
-    lintegral_map (κ.measurable_kernel_prodMk_left hA) hU.measurable]
+    Measure.compProd_apply hA, hfst]
+  conv_rhs => rw [← hU.map_eq, lintegral_map (κ.measurable_kernel_prodMk_left hA) hU.measurable]
   apply lintegral_congr
   intro z
   rw [← hf.2 (U z), Measure.map_apply hf.1.of_uncurry_left (measurable_prodMk_left hA)]
@@ -411,8 +413,9 @@ theorem map_coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C] [StandardB
     (L : Measure C) (hL : IsProbabilityMeasure L) (s : C → ℝ) (hs : Measurable s) :
     volume.map (coupledCloud L hL s) = L := by
   have h := congrArg Measure.snd (map_quantile_coupledCloud L hL s hs)
-  rwa [Measure.snd_map_prodMk
-    ((measurable_cdfQuantile _).comp (measurable_subtype_coe.comp measurable_fst))
-    (measurable_coupledCloud L hL s), Measure.snd_map_prodMk hs measurable_id, Measure.map_id] at h
+  have hq : Measurable (fun ω : unitInterval × unitInterval ↦ cdfQuantile (L.map s) (ω.1 : ℝ)) :=
+    (measurable_cdfQuantile _).comp (measurable_subtype_coe.comp measurable_fst)
+  rwa [Measure.snd_map_prodMk hq (measurable_coupledCloud L hL s),
+    Measure.snd_map_prodMk (Y := id) hs measurable_id, Measure.map_id] at h
 
 end Domains.Biology.Phylogenetics.OnlineSMC
