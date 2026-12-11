@@ -13,7 +13,9 @@ None.
 
 ## Expansion
 
-Separate Hooper's undecidability result for arbitrary machine configurations from Kari's effective encoding of the transition rules. Track the time indices in the affine problem: Kari's formulation below uses nonnegative iterates, whereas Aubrun and Kari use integer iterates.
+Separate Hooper's undecidability result for arbitrary machine configurations from Kari's effective encoding of the transition rules. Kari's formulation uses nonnegative iterates; Aubrun and Kari ask for an orbit indexed by all integers.
+
+To complete the argument, give a source for an effective reduction from machine immortality directly to existence of a two-sided affine orbit. Alternatively, for the affine systems produced by the forward-time reduction, give a source showing that if some forward orbit stays in the domain forever, then some two-sided orbit stays there. This is an existence question: the two-sided orbit is not required to pass through the starting point of the forward orbit.
 
 ## Sources
 

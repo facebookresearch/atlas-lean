@@ -9,7 +9,7 @@ No algorithm decides whether a finite system of rational affine maps of $\mathbb
 
 ## Proof depends on
 
-- [The machine argument for piecewise affine mortality](machine-argument-for-affine-mortality.md)
+- [The machine argument for piecewise affine mortality](machine-argument-for-affine-mortality.md): the proof needs a source for a reduction to two-sided immortality, either directly or by showing that existence of a forward orbit in the domain implies existence of a possibly different two-sided orbit there.
 
 ## Sources
 
