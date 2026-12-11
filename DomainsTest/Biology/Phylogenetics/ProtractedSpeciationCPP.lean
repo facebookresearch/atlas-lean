@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.ProtractedSpeciationCPP
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -69,7 +71,7 @@ example : (MeasureTheory.Measure.infinitePi (fun _ : ℕ => MeasureTheory.Measur
     (fun x _ => x) (fun _ _ => 0) 1
     (by
       convert (measurableSet_Iio (a := (1 : ℝ))).inter (measurableSet_Iic (a := 0)) using 1
-      ext x; simp)
+      ext x; simp; exact fun hx => lt_of_le_of_lt hx zero_lt_one)
     (by
       convert (measurableSet_Iio (a := (1 : ℝ))).inter (measurableSet_Ioi (a := 0)) using 1
       ext x; simp)
