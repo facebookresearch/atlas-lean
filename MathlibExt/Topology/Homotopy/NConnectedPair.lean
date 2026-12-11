@@ -164,7 +164,8 @@ $(X,A)$ with $n\ge 1$, inclusion induces a bijection between the path components
 those of $X$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §4.1, Theorem 4.3, p. 344, and the connectivity criterion on p. 346. -/
+online edition, §4.1, Theorem 4.3, p. 344, for exactness, and p. 346 for connectivity of a
+pair. The bijection on path components for a positively connected pair is deduced here. -/
 theorem bijective_zerothHomotopyMap (h : IsNConnectedPair (n + 1) A) : Function.Bijective
     (TopCat.zerothHomotopyMap
       (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(A, X)))) := by
