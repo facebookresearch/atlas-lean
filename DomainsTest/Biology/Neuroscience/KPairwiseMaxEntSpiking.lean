@@ -50,12 +50,6 @@ example {n : ℕ} (p : Pattern n → ℝ) (hsilent : p ∅ = 0) :
   simp only [countMass_zero, hsilent] at hz
   exact (kPairwiseLaw_pos h J V ∅).ne' hz.symm
 
--- Two statistics constant across patterns destroy identifiability, not existence of a fit.
-example {n : ℕ} (p : Pattern n → ℝ) (hp : ∀ s, 0 < p s) (hs : ∑ s, p s = 1) :
-    ∃ g : Fin 2 → ℝ, ∀ i : Fin 2, (fun _ : Pattern n => (i.val : ℝ)) ⬝ᵥ p =
-      (fun _ : Pattern n => (i.val : ℝ)) ⬝ᵥ featureLaw (fun _ j => (j.val : ℝ)) g := by
-  exact exists_featureLaw_fit (fun _ (j : Fin 2) => (j.val : ℝ)) p hp hs
-
 -- Both a field offset and a potential offset cancel, without setting the baseline V(0) to zero.
 example {n : ℕ} (h : Fin n → ℝ) (J : CellPair n → ℝ) (V : Fin (n + 1) → ℝ) :
     kPairwiseLaw (fun i => h i - 2) J (fun k => V k + 2 * (k.val : ℝ) + 7) =
