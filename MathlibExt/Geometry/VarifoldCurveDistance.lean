@@ -22,8 +22,9 @@ public import MathlibExt.Probability.KernelMeanEmbedding
 /-!
 # Oriented varifold kernel distance between curves
 
-An oriented arc is integrated with **positive arc length**, not signed velocity: its orientation
-is recorded by the unit tangent supplied to the test function. The kernel distance is a
+For ordered endpoints an oriented arc is integrated with **positive arc length**, not signed
+velocity: orientation is recorded by the unit tangent supplied to the test function. Reversing
+only the integration limits negates the interval integral. The kernel distance is a
 pseudometric on parametrizations, since even distinct parametrizations can represent the same arc.
 
 ## References
@@ -458,9 +459,10 @@ theorem varifold_apply_of_le (c : ℝ → E) {a b : ℝ} (hab : a ≤ b) (w : H)
   rw [varifold_apply H c a b w ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab).2 hc)]
   exact intervalIntegral.integral_of_le hab
 
-/-- For arcs `c,d` with interval-integrable kernel-section densities on `[a,b]` and `[u,v]`,
-the inner product of their Riesz representatives equals the double arc-length integral of the
-scalar RKHS kernel evaluated on positions and oriented unit tangents.
+/-- For `c,d` with interval-integrable kernel-section densities on `a..b` and `u..v`, the inner
+product of their Riesz representatives equals the signed iterated interval integral of the scalar
+RKHS kernel on positions and oriented unit tangents. If `a ≤ b` and `u ≤ v`, both arc-length
+weights are positive.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, (4)–(5). -/
 theorem inner_arcIntegral (c d : ℝ → E) (a b u v : ℝ)
@@ -493,7 +495,8 @@ theorem dist_eq_norm (a b : ℝ) (c d : ℝ → E) :
   dist_eq_norm_sub (varifold H c a b) (varifold H d a b)
 
 /-- When both kernel-section densities are interval integrable, zero pseudodistance between
-two parametrized arcs is equivalent to equality of their arc-length integrals on every RKHS test.
+two parametrized arcs is equivalent to equality of the signed integrals on every RKHS test
+(ordinary arc-length integrals for `a ≤ b`).
 Sources: derived from Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, (3) and (6). -/
 theorem dist_eq_zero_iff (a b : ℝ) (c d : ℝ → E)
@@ -506,16 +509,21 @@ theorem dist_eq_zero_iff (a b : ℝ) (c d : ℝ → E)
   exact ⟨fun h w => DFunLike.congr_fun h w, fun h => ContinuousLinearMap.ext h⟩
 
 /-- A common initial arc cancels from the dual norm distance. The parametrizations agree between
-`a` and `b`, and both kernel-section densities are integrable on each of `[a,b]` and `[b,e]`.
+`a` and `b`, the endpoints satisfy `a ≤ b ≤ e`, and both kernel-section densities are integrable
+on each of `(a,b]` and `(b,e]`.
 Endpoint velocities need not agree at the branching point.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
 §3, (3)–(6). -/
-theorem dist_cancel_initial (a b e : ℝ) (c d : ℝ → E) (heq : EqOn c d (uIoo a b))
-    (hc₁ : IntervalIntegrable (fun s => density (featureMap H) (c s) (deriv c s)) volume a b)
-    (hc₂ : IntervalIntegrable (fun s => density (featureMap H) (c s) (deriv c s)) volume b e)
-    (hd₁ : IntervalIntegrable (fun s => density (featureMap H) (d s) (deriv d s)) volume a b)
-    (hd₂ : IntervalIntegrable (fun s => density (featureMap H) (d s) (deriv d s)) volume b e) :
+theorem dist_cancel_initial {a b e : ℝ} (hab : a ≤ b) (hbe : b ≤ e) (c d : ℝ → E)
+    (heq : EqOn c d (Ioo a b))
+    (hc₁ : IntegrableOn (fun s => density (featureMap H) (c s) (deriv c s)) (Ioc a b))
+    (hc₂ : IntegrableOn (fun s => density (featureMap H) (c s) (deriv c s)) (Ioc b e))
+    (hd₁ : IntegrableOn (fun s => density (featureMap H) (d s) (deriv d s)) (Ioc a b))
+    (hd₂ : IntegrableOn (fun s => density (featureMap H) (d s) (deriv d s)) (Ioc b e)) :
     (pseudoMetric H a e).dist c d = (pseudoMetric H b e).dist c d := by
+  rw [← uIoo_of_le hab] at heq
+  rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le hab] at hc₁ hd₁
+  rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le hbe] at hc₂ hd₂
   rw [dist_eq_norm, dist_eq_norm]
   simp only [varifold, ← arcIntegral_append c a b e _ hc₁ hc₂,
     ← arcIntegral_append d a b e _ hd₁ hd₂, arcIntegral_congr c d heq, map_add,

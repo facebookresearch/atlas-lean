@@ -43,6 +43,10 @@ example : gaussianKernel 1 1 ((0 : ℝ), unitT) (0, -unitT) = Real.exp (-4) := b
 example : gaussianDistance 1 1 0 1 (fun _ : ℝ => (3 : ℝ)) (fun _ => 8) = 0 := by
   simp [gaussianDistance, arcIntegral, density]
 
+-- Reversing only integration limits is not a geometric orientation change.
+example : arcIntegral (id : ℝ → ℝ) 1 0 (fun _ => (1 : ℝ)) = -1 := by
+  simp [arcIntegral, density_one]
+
 -- A zero spatial bandwidth loses all spatial separation under real division by zero.
 example : gaussianKernel 0 1 ((0 : ℝ), unitT) (3, unitT) = 1 := by simp [gaussianKernel]
 
