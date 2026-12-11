@@ -59,8 +59,15 @@ private theorem score_eq [Fintype α] (P : ι → Finset α) (S : Finset α) :
     _ = _ := by
       apply sum_congr rfl
       intro x _
-      by_cases hx : x ∈ S <;>
-        simp [voteCost, hx, mem_symmDiff, ← Finset.sum_filter]
+      by_cases hx : x ∈ S
+      · rw [voteCost, if_pos hx, card_as_sum]
+        apply sum_congr rfl
+        intro i _
+        by_cases hi : x ∈ P i <;> simp [mem_symmDiff, hx, hi]
+      · rw [voteCost, if_neg hx, card_as_sum]
+        apply sum_congr rfl
+        intro i _
+        by_cases hi : x ∈ P i <;> simp [mem_symmDiff, hx, hi]
 
 private theorem vote_min [Fintype α] (P : ι → Finset α) (S : Finset α) (x : α) :
     voteCost P (strictMajority P) x ≤ voteCost P S x := by
