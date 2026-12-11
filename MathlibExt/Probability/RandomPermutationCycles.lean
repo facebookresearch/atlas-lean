@@ -24,6 +24,9 @@ labels still to read, record the rank of the next image among the remaining choi
 choice that closes the current cycle first. This encodes a permutation by one independent uniform
 digit of each radix $r=1,\ldots,n$. Its zero digits mark the ends of the cycles.
 
+The probability statements use the caller's measurable spaces on permutations and assume
+measurable singletons. The limit theorems accept a family of such spaces, inferred by default.
+
 Source: Rick Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Example 2.2.8 and Lemma 2.2.9, pp. 60–61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=68).
 -/
@@ -48,8 +51,17 @@ Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 @[expose] def cycleEnd {n : ℕ} (i : Fin n) (σ : Perm (Fin n)) : ℝ :=
   if encode n σ i = 0 then 1 else 0
 where
-  -- Splice out label 0. If its successor is nonzero, move that successor to the front of the
-  -- remaining labels, preserving the relative order of the others; otherwise start a new cycle.
+  /-- **Mixed-radix encoding of a permutation by cycle exploration.** For $n$ labels this is a
+  bijection between permutations and digit vectors $(d_j)_{0\le j<n}$ with $0\le d_j<j+1$.
+  Start each cycle at its least label and read cycles in increasing order of those labels.
+  When $n>0$, the first step sets $d_{n-1}$; each later step sets the next lower-indexed digit.
+  The digit is the zero-based rank of the next image among the unused images, with the image
+  closing the current cycle listed first and the other images in increasing order. Thus $0$
+  closes the current cycle; the empty permutation corresponds to the empty digit vector.
+
+  Source: R. Durrett, *Probability: Theory and Examples*, 5th ed., construction in the
+  [proof of Lemma 2.2.9, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69),
+  adapted here. -/
   encode : (m : ℕ) → Perm (Fin m) ≃ ((j : Fin m) → Fin (j.val + 1))
     | 0 => Equiv.ofUnique _ _
     | m + 1 => Perm.decomposeFin.trans <| (Equiv.prodCongrRight fun j ↦
@@ -66,7 +78,7 @@ including fixed points, is the sum of its $n$ cycle-ending indicators.
 
 Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Example 2.2.8, pp. 60–61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=68). -/
-theorem cycleCount_eq_sum : ∀ {n : ℕ} (σ : Perm (Fin n)),
+theorem cycleQuotientCount_eq_sum_cycleEnd : ∀ {n : ℕ} (σ : Perm (Fin n)),
     (cycleQuotientCount σ : ℝ) = ∑ i, cycleEnd i σ := by
   intro n
   induction n with
@@ -84,13 +96,16 @@ theorem cycleCount_eq_sum : ∀ {n : ℕ} (σ : Perm (Fin n)),
     | succ j => simp [cycleQuotientCount_decomposeFin_succ]
 
 variable {n : ℕ}
-local instance (n : ℕ) : MeasurableSpace (Perm (Fin n)) := ⊤
-local instance (n : ℕ) : MeasurableSingletonClass (Perm (Fin n)) := ⟨fun _ ↦ trivial⟩
 
 local notation:max "𝕌" n:arg => uniformOn (Set.univ : Set (Perm (Fin n)))
 private abbrev digitLaw (i : Fin n) := uniformOn (Set.univ : Set (Digit i))
 
-private lemma code_preserving (n : ℕ) :
+section FixedSize
+
+variable [MeasurableSpace (Perm (Fin n))] [MeasurableSingletonClass (Perm (Fin n))]
+
+variable (n) in
+private lemma code_preserving :
     MeasurePreserving (cycleEnd.encode n) (𝕌 n) (Measure.pi digitLaw) := by
   refine ⟨measurable_of_finite _, Measure.ext_of_singleton fun x ↦ ?_⟩
   have hpre : (cycleEnd.encode n) ⁻¹' {x} = {(cycleEnd.encode n).symm x} := by
@@ -106,12 +121,13 @@ private lemma digit_preserving (i : Fin n) :
     MeasurePreserving (fun σ ↦ cycleEnd.encode n σ i) (𝕌 n) (digitLaw i) :=
   (measurePreserving_eval digitLaw i).comp (code_preserving n)
 
+variable (n) in
 /-- **Independence of cycle endings.** For a uniform permutation of $n$ labels the $n$
 cycle-ending indicators are mutually independent.
 
 Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Lemma 2.2.9, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
-theorem iIndepFun_cycleEnd (n : ℕ) : iIndepFun (@cycleEnd n) (𝕌 n) := by
+theorem iIndepFun_cycleEnd : iIndepFun (@cycleEnd n) (𝕌 n) := by
   have hd : iIndepFun (fun (i : Fin n) (σ : Perm (Fin n)) ↦ cycleEnd.encode n σ i) (𝕌 n) := by
     apply (iIndepFun_iff_map_fun_eq_pi_map fun _ ↦ (measurable_of_finite _).aemeasurable).2
     simpa only [(digit_preserving _).map_eq] using (code_preserving n).map_eq
@@ -122,14 +138,15 @@ the probability of a cycle ending at position $n-i$ is $1/(i+1)$.
 
 Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Lemma 2.2.9, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
-theorem prob_cycleEnd (i : Fin n) : (𝕌 n).real {σ | cycleEnd i σ = 1} = ((i.val : ℝ) + 1)⁻¹ := by
+theorem measureReal_cycleEnd_eq_one (i : Fin n) :
+    (𝕌 n).real {σ | cycleEnd i σ = 1} = ((i.val : ℝ) + 1)⁻¹ := by
   have he : {σ | cycleEnd i σ = 1} = (fun σ ↦ cycleEnd.encode n σ i) ⁻¹' ({0} : Set (Digit i)) := by
     ext; simp [cycleEnd]
   rw [he, (digit_preserving i).measureReal_preimage (measurableSet_singleton _).nullMeasurableSet]
   simp [Measure.real_def, digitLaw, uniformOn_univ, ENNReal.toReal_add]
 
 private lemma mean_end (i : Fin n) : (∫ σ, cycleEnd i σ ∂𝕌 n) = ((i.val : ℝ) + 1)⁻¹ := by
-  rw [← prob_cycleEnd, ← integral_indicator_one (MeasurableSet.of_discrete)]
+  rw [← measureReal_cycleEnd_eq_one, ← integral_indicator_one (MeasurableSet.of_discrete)]
   apply integral_congr_ae
   filter_upwards with σ
   by_cases h : cycleEnd.encode n σ i = 0 <;> simp [cycleEnd, h]
@@ -138,32 +155,33 @@ private lemma sum_inv (n : ℕ) : ∑ i : Fin n, ((i.val : ℝ) + 1)⁻¹ = harm
   rw [Fin.sum_univ_eq_sum_range (fun i : ℕ ↦ ((i : ℝ) + 1)⁻¹)]
   simp [harmonic]
 
+variable (n) in
 /-- **Mean number of cycles.** For a uniform permutation of $n$ labels, the expected number of
 cycles, counting fixed points, is the harmonic number $H_n$.
 
 Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Example 2.2.8, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
-theorem mean_cycleCount (n : ℕ) : (∫ σ, (cycleQuotientCount σ : ℝ) ∂𝕌 n) = harmonic n := by
-  simp_rw [cycleCount_eq_sum]
+theorem integral_cycleQuotientCount : (∫ σ, (cycleQuotientCount σ : ℝ) ∂𝕌 n) = harmonic n := by
+  simp_rw [cycleQuotientCount_eq_sum_cycleEnd]
   rw [integral_finsetSum _ (fun _ _ ↦ Integrable.of_finite)]
   simp_rw [mean_end]
   exact sum_inv n
 
-/-- **Variance of the number of cycles.** For a uniform permutation of $n$ labels, the variance of
-the number of cycles, counting fixed points, equals $\sum_{r=1}^n(1/r-1/r^2)$ and is at most $H_n$.
+variable (n) in
+/-- **Exact variance of the number of cycles.** For a uniform permutation of $n$ labels, the
+variance of the number of cycles, counting fixed points, equals $\sum_{r=1}^n(1/r-1/r^2)$.
 
 Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
-[Example 2.2.8 and Lemma 2.2.9, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69).
-The exact sum is derived here from the Bernoulli probabilities; the example states the bound. -/
-theorem variance_cycleCount (n : ℕ) :
-    let v := Var[fun σ ↦ (cycleQuotientCount σ : ℝ); 𝕌 n]
-    v = ∑ i : Fin n, (((i.val : ℝ) + 1)⁻¹ - (((i.val : ℝ) + 1)⁻¹) ^ 2) ∧ v ≤ harmonic n := by
+[Lemma 2.2.9, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69),
+for the independent Bernoulli indicators and their probabilities. The exact sum is derived here. -/
+theorem variance_cycleQuotientCount :
+    Var[fun σ ↦ (cycleQuotientCount σ : ℝ); 𝕌 n] =
+      ∑ i : Fin n, (((i.val : ℝ) + 1)⁻¹ - (((i.val : ℝ) + 1)⁻¹) ^ 2) := by
   classical
   have heq : (fun σ : Perm (Fin n) ↦ (cycleQuotientCount σ : ℝ)) = ∑ i, cycleEnd i := by
-    ext σ; simpa only [Finset.sum_apply] using cycleCount_eq_sum σ
+    ext σ; simpa only [Finset.sum_apply] using cycleQuotientCount_eq_sum_cycleEnd σ
   have hLp (i : Fin n) : MemLp (cycleEnd i) 2 (𝕌 n) :=
     eLpNorm_lt_top_of_finite .of_discrete
-  dsimp only
   rw [heq, IndepFun.variance_sum (fun i _ ↦ hLp i) (fun _ _ _ _ hij ↦
     (iIndepFun_cycleEnd n).indepFun hij)]
   have hv (i : Fin n) : Var[cycleEnd i; 𝕌 n] = ((i.val : ℝ) + 1)⁻¹ - (((i.val : ℝ) + 1)⁻¹)^2 := by
@@ -171,9 +189,19 @@ theorem variance_cycleCount (n : ℕ) :
       ext σ; by_cases h : cycleEnd.encode n σ i = 0 <;> simp [cycleEnd, Pi.pow_apply, h]
     rw [variance_eq_sub (hLp i), hs, mean_end]
   simp_rw [hv]
-  refine ⟨trivial, ?_⟩
-  rw [← sum_inv]
+
+variable (n) in
+/-- **Harmonic upper bound on the variance of the cycle count.** For a uniform permutation of $n$
+labels, the variance of the number of cycles, counting fixed points, is at most $H_n$.
+
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+[Example 2.2.8, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
+theorem variance_cycleQuotientCount_le :
+    Var[fun σ ↦ (cycleQuotientCount σ : ℝ); 𝕌 n] ≤ harmonic n := by
+  rw [variance_cycleQuotientCount, ← sum_inv]
   exact Finset.sum_le_sum fun i _ ↦ sub_le_self _ (sq_nonneg _)
+
+end FixedSize
 
 private lemma log_nat_atTop : Tendsto (fun n : ℕ ↦ Real.log n) atTop atTop :=
   Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
@@ -195,7 +223,9 @@ the probability that its absolute value is at least $c$ tends to zero.
 
 Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Example 2.2.8, equation (∗), p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
-theorem tendsto_centered_cycleCount (a c : ℝ) (ha : 1 / 2 < a) (hc : 0 < c) :
+theorem tendsto_centered_cycleQuotientCount (a c : ℝ) (ha : 1 / 2 < a) (hc : 0 < c)
+    (mPerm : ∀ n : ℕ, MeasurableSpace (Perm (Fin n)) := by infer_instance)
+    [∀ n, MeasurableSingletonClass (Perm (Fin n))] :
     Tendsto (fun n : ℕ ↦ (𝕌 n) {σ | c ≤ |((cycleQuotientCount σ : ℝ) - harmonic n) /
       (Real.log n) ^ a|}) atTop (𝓝 0) := by
   have hpow := (tendsto_rpow_atTop (y := 2 * a - 1) (by linarith)).comp log_nat_atTop
@@ -212,13 +242,13 @@ theorem tendsto_centered_cycleCount (a c : ℝ) (ha : 1 / 2 < a) (hc : 0 < c) :
   have hX : MemLp (fun σ : Perm (Fin n) ↦ (cycleQuotientCount σ : ℝ)) 2 (𝕌 n) :=
     eLpNorm_lt_top_of_finite .of_discrete
   have h := meas_ge_le_variance_div_sq hX hp
-  rw [mean_cycleCount] at h
+  rw [integral_cycleQuotientCount] at h
   change (𝕌 n) {σ | c ≤ |((cycleQuotientCount σ : ℝ) - harmonic n) / L ^ a|} ≤ _
   simp_rw [abs_div, abs_of_pos hb, le_div_iff₀ hb]
   refine h.trans (ENNReal.ofReal_le_ofReal ?_)
   calc
     _ ≤ (harmonic n : ℝ) / (c * L ^ a) ^ 2 := by
-      exact div_le_div_of_nonneg_right (variance_cycleCount n).2 (sq_nonneg _)
+      exact div_le_div_of_nonneg_right (variance_cycleQuotientCount_le n) (sq_nonneg _)
     _ = (harmonic n : ℝ) / L / L ^ (2 * a - 1) / c ^ 2 := by
       have hid : (L ^ a) ^ (2 : ℕ) = L * L ^ (2 * a - 1) := calc
         _ = L ^ (a * 2) := by rw [Real.rpow_mul hL.le, Real.rpow_two]
@@ -232,10 +262,12 @@ $|K_n/\log n-1|\ge c$ tends to zero.
 
 Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Example 2.2.8, conclusion after (∗), p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
-theorem tendsto_cycleCount_div_log (c : ℝ) (hc : 0 < c) :
+theorem tendsto_cycleQuotientCount_div_log (c : ℝ) (hc : 0 < c)
+    (mPerm : ∀ n : ℕ, MeasurableSpace (Perm (Fin n)) := by infer_instance)
+    [∀ n, MeasurableSingletonClass (Perm (Fin n))] :
     Tendsto (fun n : ℕ ↦ (𝕌 n) {σ | c ≤ |(cycleQuotientCount σ : ℝ) / Real.log n - 1|})
       atTop (𝓝 0) := by
-  have h := tendsto_centered_cycleCount 1 (c / 2) (by norm_num) (half_pos hc)
+  have h := tendsto_centered_cycleQuotientCount 1 (c / 2) (by norm_num) (half_pos hc)
   simp only [Real.rpow_one] at h
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
     (Eventually.of_forall fun _ ↦ zero_le) _

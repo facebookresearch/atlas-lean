@@ -23,11 +23,21 @@ example (i : Fin 4) : cycleEnd i (swap (0 : Fin 4) 3 * swap 0 2) = (if i < 2 the
 
 -- Fixed points count, but the empty permutation has no cycles to close.
 example (σ : Perm (Fin 0)) : (cycleQuotientCount σ : ℝ) = 0 := by
-  simpa only [Finset.univ_eq_empty, Finset.sum_empty] using cycleCount_eq_sum σ
-
-local instance (n : ℕ) : MeasurableSpace (Perm (Fin n)) := ⊤
+  simpa only [Finset.univ_eq_empty, Finset.sum_empty] using cycleQuotientCount_eq_sum_cycleEnd σ
 
 -- On two labels the two possible cycle counts are 1 and 2, so the variance is 1/4.
-example : Var[fun σ : Perm (Fin 2) ↦ (cycleQuotientCount σ : ℝ); uniformOn Set.univ] = 1 / 4 := by
-  rw [(variance_cycleCount 2).1, Fin.sum_univ_two]
+example [MeasurableSpace (Perm (Fin 2))] [MeasurableSingletonClass (Perm (Fin 2))] :
+    Var[fun σ : Perm (Fin 2) ↦ (cycleQuotientCount σ : ℝ); uniformOn Set.univ] = 1 / 4 := by
+  rw [variance_cycleQuotientCount 2, Fin.sum_univ_two]
   norm_num
+
+-- With a caller-supplied family the weak law applies without installing top sigma-algebras
+-- or passing the measurable spaces to the theorem explicitly.
+open Filter in
+open scoped Topology in
+example (mPerm : ∀ n : ℕ, MeasurableSpace (Perm (Fin n)))
+    [∀ n, MeasurableSingletonClass (Perm (Fin n))] :
+    Tendsto (fun n : ℕ ↦ (uniformOn (Set.univ : Set (Perm (Fin n))))
+      {σ | (1 : ℝ) / 2 ≤ |(cycleQuotientCount σ : ℝ) / Real.log n - 1|}) atTop (𝓝 0) := by
+  have h := tendsto_cycleQuotientCount_div_log (1 / 2) (by norm_num)
+  exact h
