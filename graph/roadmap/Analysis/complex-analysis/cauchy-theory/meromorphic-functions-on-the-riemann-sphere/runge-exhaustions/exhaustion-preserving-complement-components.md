@@ -21,4 +21,4 @@ Attach the filling argument in Lemma 9.2.5, p. 213: the remaining complementary 
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §9.2, Lemma 9.2.5, p. 213, refining §6.1, Lemma 6.1.7, p. 152.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §9.2, Lemma 9.2.5, p. 213, refining §6.1, Lemma 6.1.7, p. 152. The interior formula and nesting for the initial distance-cutoff sets are posed in Exercise 6.1.8 (p. 152); the proof of Lemma 9.2.5 gives the filling step for the spherical complement (p. 213).
