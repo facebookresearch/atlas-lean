@@ -1,10 +1,9 @@
 # Conjugating a representation to a lift with the same characteristic polynomials
 
-Let $H$ be a finite group, $\mathcal{O}$ a commutative local ring with residue field $k$ in which $|H|$ is invertible, $n$ a finite type,
-and $\sigma \colon H \to \mathrm{GL}_n(\mathcal{O})$ and $r \colon H \to \mathrm{GL}_n(k)$ homomorphisms, where $\mathrm{GL}_n$ is the group of
-invertible matrices with rows and columns indexed by $n$; write $\bar\sigma(h)$ for the reduction of $\sigma(h)$ modulo the maximal ideal of
-$\mathcal{O}$. Suppose that $\det(T - \bar\sigma(h)) = \det(T - r(h))$ for every $h \in H$. Then there is $P \in \mathrm{GL}_n(\mathcal{O})$ such
-that the reduction of $P \sigma(h) P^{-1}$ is $r(h)$ for every $h \in H$.
+Let $H$ be a finite group, $\mathcal{O}$ a local ring with residue field $k$ in which $|H|$ is invertible, $\sigma \colon H \to \mathrm{GL}_n(\mathcal{O})$
+and $r \colon H \to \mathrm{GL}_n(k)$ homomorphisms, and $\bar\sigma$ the reduction of $\sigma$. Suppose that
+$\det(T - \bar\sigma(h)) = \det(T - r(h))$ for every $h \in H$. Then there is $P \in \mathrm{GL}_n(\mathcal{O})$ such that the reduction of
+$P \sigma(h) P^{-1}$ is $r(h)$ for every $h \in H$.
 
 ## Sources
 
