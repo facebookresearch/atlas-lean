@@ -42,7 +42,10 @@ namespace OrientedVarifold
 variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-private def direction (v : E) (hv : v ≠ 0) : sphere (0 : E) 1 :=
+/-- For a nonzero vector in a real normed space, its unit direction is `v / ‖v‖`, as a point
+of the unit sphere.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (3). -/
+def direction (v : E) (hv : v ≠ 0) : sphere (0 : E) 1 :=
   ⟨normalize v, by simpa [mem_sphere] using norm_normalize hv⟩
 
 /-- For a test function `f` on position and unit tangent with values in a real normed space,
@@ -50,7 +53,8 @@ its arc-length density at position `x` and velocity `v` in a real normed space i
 `‖v‖ • f (x, v / ‖v‖)` for `v ≠ 0`, and zero at rest.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (3). -/
 def density (f : E × sphere (0 : E) 1 → F) (x v : E) : F := by
-  classical exact if hv : v = 0 then 0 else ‖v‖ • f (x, direction v hv)
+  classical
+  exact if hv : v = 0 then 0 else ‖v‖ • f (x, direction v hv)
 
 /-- At a unit velocity the density of any normed-space-valued test is its value, with no
 speed factor. The position is arbitrary in the same real normed space as the velocity.
@@ -68,7 +72,8 @@ theorem density_unit (f : E × sphere (0 : E) 1 → F) (x : E) (t : sphere (0 : 
 positions and unit tangents valued in a real normed space. On a regular differentiable arc with
 `a ≤ b` this integrates the test against positive arc length. Stationary points contribute zero;
 the interval integral uses the usual Bochner convention for nonintegrable densities.
-Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (3)–(4). -/
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, (3)–(4). -/
 def arcIntegral (c : ℝ → E) (a b : ℝ) (f : E × sphere (0 : E) 1 → F) : F :=
   ∫ s in a..b, density f (c s) (deriv c s)
 
@@ -94,7 +99,8 @@ private theorem density_neg (f : E × sphere (0 : E) 1 → F) (x v : E) :
 /-- An increasing differentiable change of parameter leaves the varifold integral unchanged:
 `c ∘ g` on `[a,b]` gives `c` on `[g a,g b]`. The derivative of `g` is positive throughout the
 unordered interval, and `c` is differentiable at each of its images. The test is arbitrary.
-Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, after (3). -/
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, after (3). -/
 theorem arcIntegral_comp_increasing (c : ℝ → E) (g : ℝ → ℝ) {a b : ℝ}
     (hg : ∀ s ∈ uIcc a b, DifferentiableAt ℝ g s)
     (hpos : ∀ s ∈ uIcc a b, 0 < deriv g s)
@@ -105,6 +111,8 @@ theorem arcIntegral_comp_increasing (c : ℝ → E) (g : ℝ → ℝ) {a b : ℝ
     _ = ∫ s in a..b, deriv g s • ((fun u => density f (c u) (deriv c u)) ∘ g) s := by
       apply intervalIntegral.integral_congr
       intro s hs
+      change density f (c (g s)) (deriv (c ∘ g) s) =
+        deriv g s • density f (c (g s)) (deriv c (g s))
       rw [((hc s hs).hasDerivAt.scomp s (hg s hs).hasDerivAt).deriv]
       exact density_smul_pos _ _ _ (hpos s hs)
     _ = _ := intervalIntegral.integral_deriv_smul_comp_of_deriv_nonneg
@@ -126,12 +134,14 @@ theorem arcIntegral_reverse (c : ℝ → E) (a b d : ℝ)
   apply intervalIntegral.integral_congr
   intro s hs
   have hg : HasDerivAt (fun t : ℝ => d - t) (-1) s := by simpa using (hasDerivAt_id s).const_sub d
+  change density f (c (d - s)) (deriv (c ∘ fun t : ℝ => d - t) s) = _
   rw [((hc s hs).hasDerivAt.scomp s hg).deriv, neg_one_smul]
   exact density_neg _ _ _
 
 /-- Arc integrals add on adjoining parameter intervals if the test densities are interval
 integrable on both pieces. With increasing endpoints this splits the arc-length integral.
-Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, after (3). -/
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, after (3). -/
 theorem arcIntegral_append (c : ℝ → E) (a b d : ℝ) (f : E × sphere (0 : E) 1 → F)
     (hab : IntervalIntegrable (fun s => density f (c s) (deriv c s)) volume a b)
     (hbd : IntervalIntegrable (fun s => density f (c s) (deriv c s)) volume b d) :
@@ -149,7 +159,7 @@ theorem intervalIntegrable_density (c : ℝ → E) (a b : ℝ) (f : E × sphere 
     IntervalIntegrable (fun s => density f (c s) (deriv c s)) volume a b := by
   classical
   apply ContinuousOn.intervalIntegrable
-  rw [continuousOn_iff_continuous_restrict] at hc hv ⊢
+  rw [continuousOn_iff_continuous_domRestrict] at hc hv ⊢
   let t (s : uIcc a b) := direction (deriv c s) (hr s s.property)
   have ht : Continuous t := by
     apply Continuous.subtype_mk
@@ -157,7 +167,8 @@ theorem intervalIntegrable_density (c : ℝ → E) (a b : ℝ) (f : E × sphere 
   have h := hv.norm.smul (hf.comp (hc.prodMk ht))
   convert h using 1
   funext s
-  simp [Set.restrict, density, hr s s.property, t, Function.comp_def]
+  change density f (c s) (deriv c s) = ‖deriv c s‖ • f (c s, t s)
+  simp [density, hr s s.property, t]
 
 private theorem map_arcIntegral [CompleteSpace F] [CompleteSpace G]
     (L : F →L[ℝ] G) (c : ℝ → E) (a b : ℝ) (f : E × sphere (0 : E) 1 → F)
@@ -191,7 +202,7 @@ private theorem exp_entrywise_psd {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (h 
     | succ m ih => simpa [P, Matrix.hadamard, pow_succ] using ih.hadamard h
   let S (m : ℕ) := ((m.factorial : ℝ)⁻¹) • P m
   have hS (m : ℕ) : (S m).PosSemidef := (hP m).smul (by positivity : 0 ≤ (m.factorial : ℝ)⁻¹)
-  apply Matrix.isClosed_setOfPred_posSemidef.mem_of_tendsto
+  apply isClosed_setOfPred_posSemidef.mem_of_tendsto
     (f := fun N : ℕ => ∑ m ∈ Finset.range N, S m) (b := Matrix.of fun i j => Real.exp (A i j))
   · apply tendsto_pi_nhds.mpr
     intro i
@@ -219,7 +230,7 @@ private theorem gaussian_gram_psd {n : ℕ} (z : Fin n → V) (σ : ℝ) :
 position/unit-tangent pairs is positive definite in the kernel sense: every finite Gram matrix
 is positive semidefinite, including lists with repeated samples.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (5);
-positive semidefiniteness is derived here by the Schur product theorem and the exponential series. -/
+positive semidefiniteness is derived here by Schur products and the exponential series. -/
 theorem gaussianKernel_posDef (σx σt : ℝ) :
     IsPosDefKernel (gaussianKernel (V := V) σx σt) := by
   intro n p
@@ -237,7 +248,8 @@ variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 `c` over `[a,b]` is the continuous linear functional represented by the arc-length integral of
 its kernel sections. This uses the Bochner interval integral, zero for a nonintegrable density
 on an increasing interval.
-Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (3)–(4). -/
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, (3)–(4). -/
 def varifold (c : ℝ → E) (a b : ℝ) : StrongDual ℝ H :=
   InnerProductSpace.toDual ℝ H (arcIntegral c a b (featureMap H))
 
@@ -254,7 +266,8 @@ theorem varifold_apply (c : ℝ → E) (a b : ℝ) (w : H)
 /-- For arcs `c,d` with interval-integrable kernel-section densities on `[a,b]` and `[u,v]`,
 the inner product of their Riesz representatives equals the double arc-length integral of the
 scalar RKHS kernel evaluated on positions and oriented unit tangents.
-Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (4)–(5). -/
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, (4)–(5). -/
 theorem inner_arcIntegral (c d : ℝ → E) (a b u v : ℝ)
     (hc : IntervalIntegrable (fun s => density (featureMap H) (c s) (deriv c s)) volume a b)
     (hd : IntervalIntegrable (fun s => density (featureMap H) (d s) (deriv d s)) volume u v) :
@@ -274,7 +287,7 @@ pullback of the dual norm distance by the oriented varifold. This is a pseudomet
 on parametrizations: nonnegativity, symmetry, zero self-distance and the triangle inequality do
 not require injectivity.
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (6). -/
-def pseudoMetric (a b : ℝ) : PseudoMetricSpace (ℝ → E) :=
+@[instance_reducible] def pseudoMetric (a b : ℝ) : PseudoMetricSpace (ℝ → E) :=
   PseudoMetricSpace.induced (fun c => varifold H c a b) inferInstance
 
 /-- For any two parametrizations on the same interval, their varifold pseudodistance equals the
@@ -282,7 +295,7 @@ norm of the difference of the two continuous linear functionals on the real RKHS
 Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (6). -/
 theorem dist_eq_norm (a b : ℝ) (c d : ℝ → E) :
     (pseudoMetric (E := E) H a b).dist c d = ‖varifold H c a b - varifold H d a b‖ :=
-  dist_eq_norm_sub _ _
+  dist_eq_norm_sub (varifold H c a b) (varifold H d a b)
 
 end Hilbert
 
@@ -296,7 +309,8 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 of two oriented arcs is the double arc-length integral of that Gaussian. Each arc and its
 velocity are continuous on its compact parameter interval, with velocity nonzero there. The
 real bandwidths may be arbitrary under the division-by-zero convention of `gaussianKernel`.
-Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (4)–(5). -/
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, (4)–(5). -/
 theorem inner_arcIntegral_gaussian (σx σt : ℝ)
     (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
     (c d : ℝ → V) (a b u v : ℝ) (hc : ContinuousOn c (uIcc a b))
