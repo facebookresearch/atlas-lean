@@ -27,9 +27,10 @@ of $V$ to its adjoint. If $\dim V=1$, the sole eigenvalue of $A$ is $1$ and its 
 polynomial is $X-1$. If $\dim V\ge2$, its eigenvalues are $1$ and $-1$ and its minimal polynomial
 is $X^2-1$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§7A, exercise 13(a,b), p. 240](https://linear.axler.net/LADR4e.pdf#page=254), with the
-nonzero finite-dimensional hypothesis on p. 227. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§7A, Exercise 13(a,b), p. 240](https://linear.axler.net/LADR4e.pdf#page=254), for real spaces
+under the [chapter assumptions, p. 227](https://linear.axler.net/LADR4e.pdf#page=241).
+The dimension-dependent formulas are derived here. -/
 public theorem minpoly_and_hasEigenvalue_adjoint {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [Nontrivial V] :
     let A : End ℝ (End ℝ V) := LinearMap.adjoint.toLinearMap
