@@ -59,10 +59,11 @@ example : let b : Fin 2 → ZMod 5 := ![1, 2]
 three, $X^2$ and zero have distinct remainders modulo $X^3$ but identical ordinary derivative
 values of orders zero, one and two.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110 (diagnostic for the use of ordinary
-derivatives). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.21(3), p. 110. The exercise asks about
+repeated-node derivative blocks; the binary length-three example distinguishing ordinary jets
+from remainders above the characteristic is supplied here. -/
 public theorem binary_collision :
     jetRemainder (X ^ 2 : (ZMod 2)[X]) 0 3 ≠ jetRemainder 0 0 3 ∧
       ∀ j : Fin 3, ((derivative^[j.val]) (X ^ 2 : (ZMod 2)[X])).eval 0 =
