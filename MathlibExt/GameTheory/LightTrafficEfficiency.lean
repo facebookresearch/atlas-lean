@@ -67,9 +67,11 @@ feasible flows. Total demand is the sum over commodities; total time is the sum 
 times edge delay. This cost comparison includes zero costs without taking a ratio.
 
 Source: R. Colini-Baldeschi, R. Cominetti, P. Mertikopoulos and M. Scarsini,
-[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927), arXiv:1703.00927v2,
-10 April 2018, §3, equation (3.1) and Proposition 3.1, p. 8. The source states the result
-for positive coefficients; the nonnegative-coefficient cost inequality is proved here. -/
+[*When is selfish routing bad?*](https://arxiv.org/pdf/1703.00927v2), arXiv:1703.00927v2,
+10 April 2018, §3, (3.1) and Proposition 3.1, pp. 7–8, with proof in Appendix A: for positive
+coefficients and a common exponent, the low-demand price of anarchy is one. The
+uniform-in-demand-vector threshold and comparison without dividing by cost, allowing nonnegative
+coefficients and zero costs, are proved here. -/
 theorem exists_light_traffic_efficiency [Fintype E] [Fintype I] [Fintype P]
     [DecidableEq E] [DecidableEq I] (N : RoutingInstance E I P) (a b : E → ℝ)
     (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e) {d : ℝ} (hd : 0 < d)
