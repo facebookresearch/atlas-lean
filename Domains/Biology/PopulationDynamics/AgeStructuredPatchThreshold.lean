@@ -10,6 +10,7 @@ module
 public import MathlibExt.Analysis.SpectralRadiusSummableReal
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import MathlibExt.Analysis.FixedPoint.StrictlySubhomogeneous
+import MathlibExt.Analysis.ODE.CooperativeComparison
 import MathlibExt.LinearAlgebra.Matrix.PositivePerron
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
 import Mathlib.Tactic.Linarith
@@ -169,7 +170,7 @@ private theorem perron_radius {ι : Type*} [Fintype ι] [Nonempty ι]
     change (↑‖z‖₊ : ℝ≥0∞) ≤ ↑r.toNNReal
     apply ENNReal.coe_le_coe.mpr
     apply NNReal.coe_le_coe.mp
-    rw [Real.coe_toNNReal _ hr.le, coe_nnnorm]
+    rw [Real.coe_toNNReal _ hr.le, coe_nnNorm]
     exact hb
   · apply Matrix.le_spectralRadius_of_smul_le_mulVec (fun i j => (hA i j).le)
       (fun i => (hw i).le) _ hr.le he.ge
@@ -227,5 +228,90 @@ theorem stationary_newborn_threshold {ι : Type*} [Fintype ι] [Nonempty ι]
     by_contra hn
     exact (not_lt_of_ge hsub) (hrate.mpr (h.1.mp ⟨x, pos_of_fix x hx hn hF, hF⟩))
   · simpa only [hiff, hrate] using h.2
+
+private def IsLinearAgeFlow {ι : Type*} [Fintype ι] (B : ℝ) (G Y : ℝ → Matrix ι ι ℝ) : Prop :=
+  ∀ v : ι → ℝ, (∀ i, ContinuousOn (fun s => (Y s).mulVec v i) (Ico 0 B)) ∧
+    ∀ s ∈ Ioo 0 B, ∀ i, HasDerivAt (fun d => (Y d).mulVec v i)
+      ((G s).mulVec ((Y s).mulVec v) i) s
+
+private lemma positive_transport {ι : Type*} [Fintype ι] [DecidableEq ι] {B C : ℝ}
+    {G Y : ℝ → Matrix ι ι ℝ} (h0 : Y 0 = 1) (hY : IsLinearAgeFlow B G Y)
+    (hG : ∀ a ∈ Ioo 0 B, ∀ i j, i ≠ j → 0 ≤ G a i j)
+    (hC : ∀ a ∈ Ioo 0 B, ∀ i, ∑ j, G a i j ≤ C) :
+    ∀ a ∈ Ioo 0 B, ∀ i j, 0 ≤ Y a i j := by
+  intro a ha i j
+  let v : ι → ℝ := Pi.single j 1
+  have hv : 0 ≤ v := by intro k; simp [v, Pi.single_apply]; split <;> norm_num
+  have h := CooperativeComparison.nonneg_of_mulVec_le_deriv (b := a) (C := C) G
+    (fun t => (Y t).mulVec v) (fun t => (G t).mulVec ((Y t).mulVec v))
+    (fun k => ((hY v).1 k).mono fun _ hx => ⟨hx.1, hx.2.trans_lt ha.2⟩)
+    (fun s hs => (hY v).2 s ⟨hs.1, hs.2.trans_lt ha.2⟩) (by simpa [h0] using hv)
+    (fun _ _ => le_rfl) (fun s hs => hG s ⟨hs.1, hs.2.trans_lt ha.2⟩)
+    (fun s hs => hC s ⟨hs.1, hs.2.trans_lt ha.2⟩) a ⟨ha.1.le, le_rfl⟩ i
+  simpa [v, Matrix.mulVec_single_one] using h
+
+/-- For a nonnegative bounded-newborn solution of the finite-lifespan logistic patch model,
+`R₀ < 1` forces both the newborn vector and the total population to vanish componentwise in the
+limit. The linear comparison is deduced from the differential equations along characteristics.
+Hypotheses: finitely many patches; terminal age `B > 0`; Lebesgue integration on `(0,B)`.
+Hypotheses: `G = D - diag μ` has nonnegative off-diagonal entries and row sums bounded above by `C`.
+Hypotheses: the quadratic mortality coefficients `cᵢ = μᵢ/Lᵢ` and fertility `mᵢ` are nonnegative.
+Hypotheses: `Y(0) = I`; each `Y(a)v` is continuous on `[0,B)` and solves `y′ = G(a)y` on `(0,B)`.
+Hypotheses: entries `Yᵢⱼ` and `mᵢ Yᵢⱼ` are integrable on `(0,B)`.
+Hypotheses: `n(a,t)` is nonnegative and its newborn trace `ρ(t) = n(0,t)` is bounded above and
+ equals the fertility integral at every `t ≥ 0`.
+Hypotheses: along every newborn characteristic `u(s) = n(s,d+s)` with `d ≥ 0`, `u` is continuous
+ on `[0,B)` and `uᵢ′ = (G(s)u)ᵢ - cᵢ(s)uᵢ²` on `(0,B)`.
+Hypotheses: the complexified matrix with entries `∫ mᵢ Yᵢⱼ` has spectral radius less than one.
+Sources: arXiv:1608.04492v1, §§2–3, (1)–(3), Theorem 3; doi:10.1007/s00285-021-01701-3,
+ §§2.1–2.2, finite-lifespan time-independent logistic specialization of Theorem B. -/
+theorem logistic_extinction {ι : Type*} [Fintype ι] {B C : ℝ} (hB : 0 < B)
+    (G Y : ℝ → Matrix ι ι ℝ) (m c : ℝ → ι → ℝ)
+    (hG : ∀ a ∈ Ioo 0 B, ∀ i j, i ≠ j → 0 ≤ G a i j)
+    (hC : ∀ a ∈ Ioo 0 B, ∀ i, ∑ j, G a i j ≤ C)
+    (hc : ∀ a ∈ Ioo 0 B, 0 ≤ c a) (hm : ∀ a ∈ Ioo 0 B, 0 ≤ m a)
+    (hY0 : ∀ v : ι → ℝ, (Y 0).mulVec v = v)
+    (hY : ∀ v : ι → ℝ, (∀ i, ContinuousOn (fun a => (Y a).mulVec v i) (Ico 0 B)) ∧
+      ∀ a ∈ Ioo 0 B, ∀ i, HasDerivAt (fun s => (Y s).mulVec v i)
+        ((G a).mulVec ((Y a).mulVec v) i) a)
+    (hiY : ∀ i j, IntegrableOn (fun a => Y a i j) (Ioo 0 B))
+    (hiK : ∀ i j, IntegrableOn (fun a => m a i * Y a i j) (Ioo 0 B))
+    (n : ℝ → ℝ → ι → ℝ) (ρ : ℝ → ι → ℝ)
+    (hn : ∀ t ≥ 0, ∀ a ∈ Ioo 0 B, 0 ≤ n a t)
+    (hn0 : ∀ t ≥ 0, n 0 t = ρ t) (hrenew : ∀ t ≥ 0, ∀ i, ρ t i = ∫ a in Ioo 0 B, m a i * n a t i)
+    (hbound : ∃ M, ∀ t ≥ 0, ρ t ≤ M)
+    (hODE : ∀ d ≥ 0, (∀ i, ContinuousOn (fun s => n s (d + s) i) (Ico 0 B)) ∧
+      ∀ s ∈ Ioo 0 B, ∀ i, HasDerivAt (fun z => n z (d + z) i)
+        ((G s).mulVec (n s (d + s)) i - c s i * (n s (d + s) i) ^ 2) s)
+    (hR : spectralRadius ℂ ((nextGeneration B m Y).map Complex.ofReal) < 1) :
+    ∀ i, Tendsto (fun t => ρ t i) atTop (𝓝 0) ∧
+      Tendsto (fun t => ∫ a in Ioo 0 B, n a t i) atTop (𝓝 0) := by
+  classical
+  have hident : Y 0 = 1 := by
+    ext i j; have h := congrFun (hY0 (Pi.single j 1)) i
+    simpa [Pi.single_apply, Matrix.one_apply, eq_comm] using h
+  apply finite_lifespan_extinction hB m Y hm (positive_transport hident hY hG hC)
+    hiY hiK n ρ hn hrenew hbound _ hR
+  intro t ht a ha
+  let d := t - a
+  have hd : 0 ≤ d := sub_nonneg.mpr (ha.2.le.trans ht)
+  let u (s : ℝ) := n s (d + s)
+  let y (s : ℝ) := (Y s).mulVec (ρ d)
+  let du (s : ℝ) (i : ι) := (G s).mulVec (u s) i - c s i * (u s i)^2
+  have hs : ∀ s ∈ Ioc 0 a, s ∈ Ioo 0 B := fun s h => ⟨h.1, h.2.trans_lt ha.2⟩
+  have hh := CooperativeComparison.nonneg_of_mulVec_le_deriv (b := a) (C := C) G
+    (fun s => y s - u s) (fun s => (G s).mulVec (y s) - du s)
+    (fun i => (((hY (ρ d)).1 i).sub ((hODE d hd).1 i)).mono
+      fun _ h => ⟨h.1, h.2.trans_lt ha.2⟩)
+    (fun s h i => (((hY (ρ d)).2 s (hs s h) i).sub ((hODE d hd).2 s (hs s h) i)))
+    (by simp [y, u, hY0, hn0 d hd]) (by
+      intro s h i
+      rw [Matrix.mulVec_sub]
+      change (G s).mulVec (y s) i - (G s).mulVec (u s) i ≤
+        (G s).mulVec (y s) i - ((G s).mulVec (u s) i - c s i * (u s i)^2)
+      linarith [mul_nonneg (hc s (hs s h) i) (sq_nonneg (u s i))])
+    (fun s h => hG s (hs s h)) (fun s h => hC s (hs s h)) a ⟨ha.1.le, le_rfl⟩
+  have : u a ≤ y a := sub_nonneg.mp hh
+  simpa only [u, y, d, sub_add_cancel] using this
 
 end AgeStructuredPatch
