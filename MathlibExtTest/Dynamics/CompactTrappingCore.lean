@@ -17,7 +17,8 @@ open Set
 open scoped NNReal
 
 example : (⋂ n : ℕ, (Flow.id ℝ≥0 ℝ) (n : ℝ≥0) '' Icc (0 : ℝ) 1) = Icc 0 1 := by
-  simp [Flow.id]
+  ext x
+  simp [Flow.id, mem_iInter]
 
 example (φ : Flow ℝ≥0 ℝ) : ∀ s, φ s '' (⋂ n : ℕ, φ (n : ℝ≥0) '' (∅ : Set ℝ)) =
     ⋂ n : ℕ, φ (n : ℝ≥0) '' (∅ : Set ℝ) :=
