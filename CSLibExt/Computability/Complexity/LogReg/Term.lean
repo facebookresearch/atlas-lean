@@ -439,8 +439,8 @@ theorem bounded_ite_of {n : ℕ} {c t e : Tm n} {env : Fin n → ℕ} (hc : Boun
   rw [bounded_ite]
   refine ⟨hc, ?_⟩
   by_cases h : eval c x env = 0
-  · rw [if_pos h]; exact he h
-  · rw [if_neg h]; exact ht h
+  · simp only [h, ↓reduceIte]; exact he h
+  · simp only [h, ↓reduceIte]; exact ht h
 
 /-- **Bounds of branches on a comparison.** If `a` and `b` are bounded, `1 < B`, the branch `t`
 is bounded when `a < b` and the branch `e` is bounded otherwise, then `ite (ltb a b) t e` is
