@@ -90,7 +90,8 @@ $|ac| \ge (1 - \lambda) n$ and $|cb| \ge \lambda n$.
 Source: introduced here, for the $\lambda$-weighted uncovered set of K. Munagala and K. Wang,
 *Improved metric distortion for deterministic social choice rules*, EC 2019, arXiv:1905.01401v1
 (the version read): Definition 3.1 (p. 5), which is stated there for $\lambda \in [1/2, 1]$,
-finitely many candidates and $n$ voters. -/
+finitely many candidates and $n$ voters; for $\lambda < 1/2$ its Definition 3.9 (p. 9) defines the
+set differently, with first condition $|ab| \ge \lambda n$. -/
 def weightedUncoveredSet [Fintype V] (σ : Profile C V) (t : ℝ) : Set C :=
   {a | ∀ b, b ≠ a → (1 - t) * Fintype.card V ≤ (supporters σ a b).card ∨
     ∃ c, c ≠ a ∧ c ≠ b ∧ (1 - t) * Fintype.card V ≤ (supporters σ a c).card ∧
@@ -857,17 +858,17 @@ end Tight
 
 /-! ### The theorem -/
 
-/-- **Selecting from the golden-ratio weighted uncovered set gives metric distortion
-$2 + \sqrt 5$.** Let $V$ be a finite set of $n$ voters and $C$ a finite nonempty set of candidates.
-A ranking profile $\sigma$ gives each voter $v$ a strict total ranking $\succ_v$ of $C$, and $|ab|$
-is the number of voters $v$ with $a \succ_v b$. For a real number $\lambda$, the $\lambda$-weighted
-uncovered set $W_\lambda(\sigma)$ consists of the candidates $a$ such that for every candidate
-$b \ne a$, either $|ab| \ge (1 - \lambda) n$, or some candidate $c \notin \{a, b\}$ has
-$|ac| \ge (1 - \lambda) n$ and $|cb| \ge \lambda n$. A pseudometric $d$ on the voters and the
-candidates is consistent with $\sigma$ if $d(v, a) < d(v, b)$ implies $a \succ_v b$. The social
-cost of a candidate $c$ is $\mathrm{SC}(c) = \sum_{v \in V} d(v, c)$. A voting rule $f$ picks a
-candidate $f(\sigma)$ for every profile $\sigma$, and its metric distortion is the supremum, over
-all profiles $\sigma$ and all pseudometrics $d$ consistent with $\sigma$, of
+/-- **Selecting from the golden-ratio weighted uncovered set gives distortion $2 + \sqrt 5$.**
+Let $V$ be a finite set of $n$ voters and $C$ a finite nonempty set of candidates. A ranking profile
+$\sigma$ gives each voter $v$ a strict total ranking $\succ_v$ of $C$, and $|ab|$ is the number of
+voters $v$ with $a \succ_v b$. For a real number $\lambda$, the $\lambda$-weighted uncovered set
+$W_\lambda(\sigma)$ consists of the candidates $a$ such that for every candidate $b \ne a$, either
+$|ab| \ge (1 - \lambda) n$, or some candidate $c \notin \{a, b\}$ has $|ac| \ge (1 - \lambda) n$ and
+$|cb| \ge \lambda n$. A pseudometric $d$ on the voters and the candidates is consistent with
+$\sigma$ if $d(v, a) < d(v, b)$ implies $a \succ_v b$. The social cost of a candidate $c$ is
+$\mathrm{SC}(c) = \sum_{v \in V} d(v, c)$. A voting rule $f$ picks a candidate $f(\sigma)$ for every
+profile $\sigma$, and its metric distortion is the supremum, over all profiles $\sigma$ and all
+pseudometrics $d$ consistent with $\sigma$, of
 $\mathrm{SC}(f(\sigma)) / \min_{c \in C} \mathrm{SC}(c)$ in $[0, \infty]$, with $0/0 = 1$ and
 $x/0 = \infty$ for $x > 0$. Let $\varphi = (\sqrt 5 - 1)/2$. Then:
 
@@ -885,7 +886,8 @@ K. Munagala and K. Wang, *Improved metric distortion for deterministic social ch
 EC 2019, arXiv:1905.01401v1 (the version read), with the weighted uncovered set of Definition 3.1
 (p. 5), which are stated there for metrics, for the rule WeightedUncovered that picks the
 alphabetically smallest candidate of $W_\varphi$ (Definition 3.3, p. 6), and, in Theorem 3.10,
-for the alphabetically smallest candidate of $W_\lambda$ at every $\lambda \in [0, 1]$. -/
+for the alphabetically smallest candidate of the $\lambda$-weighted uncovered set at every
+$\lambda \in [0, 1]$, which for $\lambda < 1/2$ is that of its Definition 3.9 (p. 9). -/
 theorem weightedUncoveredSet_nonempty_and_distortion_le [Fintype V] [Finite C] [Nonempty C] :
     (∀ (σ : Profile C V) (t : ℝ), t ∈ Set.Icc (1 / 2 : ℝ) 1 →
       (weightedUncoveredSet σ t).Nonempty) ∧
