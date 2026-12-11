@@ -15,9 +15,11 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 /-!
 # The nonconstant adjacency spectrum of a finite regular graph
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.11(1)–(3), pp. 229–230.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.11(1)–(3), pp. 229–230 asks for a spectral floor
+using the trace of squared adjacency. Here the floor is for a two-sided bound on the remaining
+spectrum, not the minimum of the two extreme magnitudes printed in the exercise.
 -/
 
 public section
@@ -67,10 +69,12 @@ is repeated, the other copies remain in the sum. Thus any nonnegative two-sided 
 on the remaining magnitudes satisfies $(n-1)L^2\ge d(n-d)$. In particular, for any real
 $c\ge0$ with $n-d\ge c(n-1)$ one has $L\ge\sqrt{cd}$. Subtractions here are real.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.11(1)–(3), pp. 229–230, for the absolute
-nonconstant adjacency spectrum. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.11(1)–(3), pp. 229–230. The requested
+square-root bound is proved here for any common upper bound on all nonconstant magnitudes, not
+their printed extremal minimum. Deleting one occurrence of $d$ leaves squared mass exactly
+$d(n-d)$. -/
 theorem regular_adjMatrix_spectral_floor {d : ℕ} (hd : G.IsRegularOfDegree d)
     (hn : 2 ≤ Fintype.card V) :
     let n : ℝ := Fintype.card V
