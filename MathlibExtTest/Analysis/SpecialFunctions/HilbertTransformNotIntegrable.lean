@@ -8,30 +8,29 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.SpecialFunctions.HilbertTransformNotIntegrable
+import MathlibExt.Analysis.Distribution.CauchyPrincipalValue
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 open MeasureTheory Filter Topology
 
--- A smooth bump centred at `0` has a non-integrable Hilbert transform.
-example (φ : ContDiffBump (0 : ℝ)) {H : ℝ → ℝ}
-    (hH : ∀ x, Tendsto (fun p : ℝ × ℝ ↦
+-- A concrete bump with radii `1` and `2`: its Hilbert transform exists everywhere and is not
+-- integrable, with no assumption on the limit.
+example : let φ : ContDiffBump (0 : ℝ) := ⟨1, 2, by norm_num, by norm_num⟩
+    ∃ H : ℝ → ℝ, (∀ x, Tendsto (fun p : ℝ × ℝ ↦
       (1 / Real.pi) * ∫ y in {y : ℝ | p.1 < |y| ∧ |y| < p.2}, φ (x - y) / y)
-        (𝓝[>] 0 ×ˢ atTop) (𝓝 (H x))) :
-    ¬ Integrable H :=
-  HilbertTransformNotIntegrable.not_integrable_hilbertTransform (φ.contDiff (n := 1))
-    φ.hasCompactSupport (fun _ ↦ φ.nonneg) (fun h ↦ by
-      have := congrFun h 0
-      rw [φ.one_of_mem_closedBall (by simp [φ.rIn_pos.le])] at this
-      exact one_ne_zero this) hH
+        (𝓝[>] 0 ×ˢ atTop) (𝓝 (H x))) ∧ ¬ Integrable H := by
+  let φ : ContDiffBump (0 : ℝ) := ⟨1, 2, by norm_num, by norm_num⟩
+  exact HilbertTransformNotIntegrable.exists_hilbertTransform_not_integrable
+    (φ.contDiff (n := 1)) φ.hasCompactSupport (fun _ ↦ φ.nonneg) (fun h ↦ by
+      have he := congrFun h 0
+      rw [φ.one_of_mem_closedBall (by simp [φ.rIn_pos.le])] at he
+      exact one_ne_zero he)
 
--- The same holds for any smooth compactly supported `f ≥ 0` that is somewhere positive.
-example {f : ℝ → ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hsupp : HasCompactSupport f) (hpos : ∀ x, 0 ≤ f x)
-    {x₀ : ℝ} (hx₀ : 0 < f x₀) {H : ℝ → ℝ}
-    (hH : ∀ x, Tendsto (fun p : ℝ × ℝ ↦
-      (1 / Real.pi) * ∫ y in {y : ℝ | p.1 < |y| ∧ |y| < p.2}, f (x - y) / y)
-        (𝓝[>] 0 ×ˢ atTop) (𝓝 (H x))) :
-    ¬ Integrable H :=
-  HilbertTransformNotIntegrable.not_integrable_hilbertTransform (hf.of_le (by norm_cast)) hsupp
-    hpos
-    (fun h ↦ by simp [h] at hx₀) hH
+-- The Cauchy principal value of `φ(x)/x` exists for a differentiable integrable `φ`, here a
+-- smooth bump.
+open MathlibExt.Analysis.Distribution.CauchyPrincipalValueWanted in
+example (φ : ContDiffBump (0 : ℝ)) : ∃ L : ℝ, Tendsto
+    (fun ε : ℝ ↦ ∫ x in {x : ℝ | ε ≤ |x|}, φ x / x) (𝓝[>] 0) (𝓝 L) :=
+  cauchyPrincipalValue_exists_of_differentiable ((φ.contDiff (n := 1)).differentiable one_ne_zero)
+    φ.integrable

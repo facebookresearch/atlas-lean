@@ -17,6 +17,7 @@ import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import MathlibExt.Analysis.Distribution.CauchyPrincipalValue
 
 /-!
 # The Hilbert transform of a nonnegative bump is not integrable
@@ -31,19 +32,12 @@ at infinity.
 public section
 
 open MeasureTheory Set Filter Topology
+open MathlibExt.Analysis.Distribution.CauchyPrincipalValueWanted
 
 namespace HilbertTransformNotIntegrable
 
-/-- **The Hilbert transform of a nonnegative $C^1_K$ function is not integrable.** Let
-$f:\mathbb R\to\mathbb R$ be continuously differentiable with compact support, nonnegative and not
-identically zero, and let $Hf(x)=\lim_{\varepsilon\to0,N\to\infty}\frac1\pi
-\int_{\varepsilon<|y|<N}\frac{f(x-y)}{y}\,dy$ for every $x$. Then $Hf$ is not integrable on
-$\mathbb R$.
-
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 24.7, p. 367, with the Hilbert transform (24.6), p. 356,
-https://bass.math.uconn.edu/. The proof is derived here. -/
-theorem not_integrable_hilbertTransform {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
+/-- Any function given at each point by the Hilbert-transform limit of `f` is not integrable. -/
+private theorem not_integrable_hilbertTransform {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hsupp : HasCompactSupport f) (hpos : ∀ x, 0 ≤ f x) (hne : f ≠ 0) {H : ℝ → ℝ}
     (hH : ∀ x, Tendsto (fun p : ℝ × ℝ ↦
       (1 / Real.pi) * ∫ y in {y : ℝ | p.1 < |y| ∧ |y| < p.2}, f (x - y) / y)
@@ -143,5 +137,55 @@ theorem not_integrable_hilbertTransform {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f
                          exact this.trans hx
   rw [Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hx0), le_inv_mul_iff₀ hc]
   exact hlow x hx
+
+/-- **The Hilbert transform of a nonnegative $C^1_K$ function is not integrable.** Let
+$f:\mathbb R\to\mathbb R$ be continuously differentiable with compact support, nonnegative and not
+identically zero. Then $Hf(x)=\lim_{\varepsilon\to0,N\to\infty}\frac1\pi
+\int_{\varepsilon<|y|<N}\frac{f(x-y)}{y}\,dy$ exists for every $x$, and $Hf$ is not integrable
+on $\mathbb R$.
+
+Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
+5.0, Exercise 24.7, p. 367, with the Hilbert transform (24.6), p. 356; the existence of the limit
+at every point is Proposition 24.8, p. 357, https://bass.math.uconn.edu/. The proof of
+nonintegrability is derived here. -/
+theorem exists_hilbertTransform_not_integrable {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
+    (hsupp : HasCompactSupport f) (hpos : ∀ x, 0 ≤ f x) (hne : f ≠ 0) :
+    ∃ H : ℝ → ℝ, (∀ x, Tendsto (fun p : ℝ × ℝ ↦
+      (1 / Real.pi) * ∫ y in {y : ℝ | p.1 < |y| ∧ |y| < p.2}, f (x - y) / y)
+        (𝓝[>] 0 ×ˢ atTop) (𝓝 (H x))) ∧ ¬ Integrable H := by
+  obtain ⟨R, hR⟩ := hsupp.isCompact.isBounded.subset_closedBall 0
+  have hbd {z : ℝ} (hz : f z ≠ 0) : |z| ≤ R := by
+    have hz' := hR (subset_tsupport f (show z ∈ Function.support f from hz))
+    simpa only [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] using hz'
+  have hF (x : ℝ) := cauchyPrincipalValue_exists_of_differentiable (φ := fun y : ℝ ↦ f (x - y))
+      ((hf.differentiable one_ne_zero).comp
+        (show Differentiable ℝ (fun y : ℝ ↦ x - y) by fun_prop))
+      ((hf.continuous.integrable_of_hasCompactSupport hsupp).comp_sub_left x)
+  choose L hL using hF
+  set H := fun x ↦ (1 / Real.pi) * L x
+  have hH (x : ℝ) : Tendsto (fun p : ℝ × ℝ ↦
+      (1 / Real.pi) * ∫ y in {y : ℝ | p.1 < |y| ∧ |y| < p.2}, f (x - y) / y)
+        (𝓝[>] 0 ×ˢ atTop) (𝓝 (H x)) := by
+    apply (((hL x).comp tendsto_fst).const_mul (1 / Real.pi)).congr'
+    filter_upwards [(eventually_gt_atTop (|x| + R)).prod_inr (𝓝[>] (0 : ℝ))] with p hp
+    dsimp only [Function.comp_apply]
+    congr 1
+    have hS : MeasurableSet {y : ℝ | p.1 < |y| ∧ |y| < p.2} :=
+      (measurableSet_lt measurable_const continuous_abs.measurable).inter
+        (measurableSet_lt continuous_abs.measurable measurable_const)
+    rw [← integral_indicator (measurableSet_le measurable_const continuous_abs.measurable),
+      ← integral_indicator hS]
+    refine integral_congr_ae ?_
+    filter_upwards [volume.ae_ne p.1, volume.ae_ne (-p.1)] with y hne1 hne2
+    by_cases hy : f (x - y) = 0
+    · simp [indicator_apply, hy]
+    have hN : |y| < p.2 := by
+      have hb := hbd hy
+      have hu : |y| ≤ |x| + |x - y| := by simpa only [sub_sub_cancel] using abs_sub x (x - y)
+      linarith
+    have hd : |y| ≠ p.1 := by
+      rw [abs_eq_max_neg]; rw [max_def]; split <;> grind
+    simp only [indicator_apply, mem_ofPred_eq, hN, and_true, le_iff_lt_or_eq, hd.symm, or_false]
+  exact ⟨H, hH, not_integrable_hilbertTransform hf hsupp hpos hne hH⟩
 
 end HilbertTransformNotIntegrable
