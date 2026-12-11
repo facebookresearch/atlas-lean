@@ -71,6 +71,7 @@ private theorem allowLoops {b : Bool} (h : ReducesToEdge b V E) : ReducesToEdge 
   | parallel _ ih => exact .parallel ih
   | loop _ hx _ ih => exact .loop rfl hx ih
 
+omit [DecidableEq α] in
 private theorem neOfFresh {V : Finset α} {x z : α} (hx : x ∈ V) (hz : z ∉ V) : x ≠ z :=
   fun heq ↦ hz (heq ▸ hx)
 
@@ -106,8 +107,9 @@ theorem ReducesToEdge.eraseLoops (h : ReducesToEdge true V E) :
       exact .series hx hy hz ih
   | @parallel V E e _ ih =>
     by_cases hd : e.IsDiag
-    · simpa only [Multiset.filter_cons_of_neg _ (not_not_intro hd)] using ih
-    · simp only [Multiset.filter_cons_of_pos _ hd] at ih ⊢
+    · simpa only [Multiset.filter_cons_of_neg (p := fun f : Sym2 α ↦ ¬f.IsDiag) _
+        (not_not_intro hd)] using ih
+    · simp only [Multiset.filter_cons_of_pos (p := fun f : Sym2 α ↦ ¬f.IsDiag) _ hd] at ih ⊢
       exact .parallel ih
   | loop _ _ _ ih =>
     rw [dropLoop]
