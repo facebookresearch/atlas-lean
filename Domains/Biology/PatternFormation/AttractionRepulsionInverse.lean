@@ -45,8 +45,8 @@ theorem iteratedDeriv_logisticReaction (r μ : ℝ) {n : ℕ} {u : ℝ → ℝ} 
         (n.choose i : ℝ) * iteratedDeriv i u e * iteratedDeriv (n - i) u e := by
   have h₁ : ContDiffAt ℝ n (fun s => r * u s) e := contDiffAt_const.mul hu
   have h₂ : ContDiffAt ℝ n (fun s => μ * (u * u) s) e := contDiffAt_const.mul (hu.mul hu)
-  change iteratedDeriv n ((fun s => r * u s) - fun s => μ * (u s) ^ 2) e = _
   simp only [pow_two]
+  change iteratedDeriv n ((fun s => r * u s) - fun s => μ * (u * u) s) e = _
   rw [iteratedDeriv_sub h₁ h₂, iteratedDeriv_const_mul_field r u,
     iteratedDeriv_const_mul_field μ (u * u), iteratedDeriv_mul hu hu]
 
@@ -67,7 +67,8 @@ theorem secondVariation_mixedKinetics (a b c p q : ℝ) :
     funext s
     ring
   rw [he, iteratedDeriv_const_mul_field, iteratedDeriv_fun_pow_zero]
-  norm_num [Nat.factorial] <;> ring
+  norm_num [Nat.factorial]
+  ring
 
 /-- **First-variation moment in the spatially constant mode.**
 Let `T ≥ 0` and let real curves `u₁,u₂,w` be continuous on `[0,T]`. On `(0,T)` assume
@@ -109,7 +110,8 @@ theorem growthRates_eq_of_homogeneousTrace {T r₁ r₂ μ₁ μ₂ s t : ℝ} {
     (hus : u₁ s ≠ 0) (hut : u₁ t ≠ 0) (hne : u₁ s ≠ u₁ t) : r₁ = r₂ ∧ μ₁ = μ₂ := by
   have perCapita (z : ℝ) (hz : z ∈ Ioo 0 T) (huz : u₁ z ≠ 0) :
       r₁ - μ₁ * u₁ z = r₂ - μ₂ * u₁ z := by
-    have he : u₁ =ᶠ[𝓝 z] u₂ := (isOpen_Ioo.mem_nhds hz).mono fun x hx => hobs hx
+    have he : u₁ =ᶠ[𝓝 z] u₂ := by
+      filter_upwards [isOpen_Ioo.mem_nhds hz] with x hx using hobs hx
     have h := (hd₁ z hz).unique ((hd₂ z hz).congr_of_eventuallyEq he)
     rw [← hobs hz] at h
     apply mul_right_cancel₀ huz
