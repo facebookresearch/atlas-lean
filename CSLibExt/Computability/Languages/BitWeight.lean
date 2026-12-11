@@ -132,8 +132,9 @@ theorem not_isRegular_onesDensity {a q : ℕ} (ha : 0 < a) (haq : a < q) :
   rw [hsame, ← hboundary]
   exact (Nat.mul_lt_mul_of_pos_left hlong ha).not_ge
 
-/-- **The language of finite bitstrings with at least one quarter as many ones as bits is not
-regular.** Equality qualifies, in particular for the empty word.
+/-- **A quarter-density threshold is not regular.** The language of finite bitstrings with at least
+one quarter as many ones as bits is not regular. Equality qualifies, in particular for the empty
+word.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 Dec 2023),
 [Exercise 6.2, p. 249, second bullet](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
