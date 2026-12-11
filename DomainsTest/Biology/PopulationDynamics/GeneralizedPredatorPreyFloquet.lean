@@ -22,6 +22,11 @@ example : moduliField ![3, 5, 7, 11] ![2, 3, 4, 5] = ![-6, -100, -126, -176] := 
   funext i
   fin_cases i <;> norm_num [moduliField]
 
+-- Normalizing the Lotka–Volterra field at (2,3) fixes the reference orbit at unit densities.
+example : (Rates.mk id (fun z ↦ z.1 * z.2) id).normalizedField (2, 3) (1, 1) = 0 := by
+  funext i
+  fin_cases i <;> norm_num [Rates.normalizedField, Rates.scale]
+
 -- A constant scale of two and elasticity of three contribute four, not six.
 example : alignment (by norm_num : (0 : ℝ) < 5) (fun _ ↦ 2) (fun _ ↦ 3) = 4 := by
   rw [(alignment_formulas _ continuous_const continuous_const (fun _ ↦ rfl) (fun _ ↦ rfl)).1]

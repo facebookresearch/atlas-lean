@@ -142,6 +142,38 @@ private theorem linear_pair (L : ℝ × ℝ →L[ℝ] ℝ) (x y : ℝ) :
   rw [show (x, y) = x • ((1, 0) : ℝ × ℝ) + y • (0, 1) by ext <;> simp]
   simp only [map_add, map_smul, smul_eq_mul]
 
+/-- The elasticities are the four derivatives at one of the normalized rates: first `s` in
+its prey argument, then `g` in each coordinate with the other coordinate fixed at one, and
+finally `m` in its predator argument.
+
+* `S`, `G`, and `M` are differentiable at their reference arguments at `p=(u,v)`.
+
+The biological normalization uses nonzero reference rates; the identities hold for total division.
+
+Sources: Kuehn and Gross, arXiv:1105.3662, §3, (19) and the definitions following (21). -/
+theorem elasticity_hasDerivAt {r : Rates} {p : ℝ × ℝ} (hd : r.Regular p) :
+    HasDerivAt (fun x ↦ r.production (x * p.1) / r.production p.1) (r.elasticity p 0) 1 ∧
+    HasDerivAt (fun x ↦ r.predation (x * p.1, p.2) / r.predation p) (r.elasticity p 1) 1 ∧
+    HasDerivAt (fun y ↦ r.predation (p.1, y * p.2) / r.predation p) (r.elasticity p 2) 1 ∧
+    HasDerivAt (fun y ↦ r.mortality (y * p.2) / r.mortality p.2) (r.elasticity p 3) 1 := by
+  have du := (hasDerivAt_id' (𝕜 := ℝ) 1).mul_const p.1
+  have dv := (hasDerivAt_id' (𝕜 := ℝ) 1).mul_const p.2
+  simp only [one_mul] at du dv
+  have ds := hd.production_diff.hasDerivAt.comp_of_eq 1 du (by simp)
+  have dm := hd.mortality_diff.hasDerivAt.comp_of_eq 1 dv (by simp)
+  have dx := hd.predation_diff.hasFDerivAt.comp_hasDerivAt_of_eq 1
+    (du.prodMk (hasDerivAt_const 1 p.2)) (by simp)
+  have dy := hd.predation_diff.hasFDerivAt.comp_hasDerivAt_of_eq 1
+    ((hasDerivAt_const 1 p.1).prodMk dv) (by simp)
+  refine ⟨(ds.div_const _).congr_deriv ?_, (dx.div_const _).congr_deriv ?_,
+    (dy.div_const _).congr_deriv ?_, (dm.div_const _).congr_deriv ?_⟩
+  · simp [Rates.elasticity, mul_comm]
+  · rw [linear_pair _ p.1 0]
+    simp [Rates.elasticity]
+  · rw [linear_pair _ 0 p.2]
+    simp [Rates.elasticity]
+  · simp [Rates.elasticity, mul_comm]
+
 /-- The four scale ratios have derivative given by the moduli field (24) at `t`.
 
 * The reference path `p` solves (17).
@@ -377,9 +409,10 @@ theorem fourier_moduli {T : ℝ} (hT : 0 < T) (b e : Fin 4 → ℝ → ℝ)
   · exact congrFun (mulR (mulR (rb 3) rc) (subR (re 3) one)).2.2 k
 
 /-- The scale–elasticity correlation `C` is the real part of the zero-frequency convolution of
-`β̂` and `ê-δ₀`. Fourier coefficients are taken on `[0,T]` with `T > 0`; for continuous periodic
-signals the convolution converges. This is an uncentered scale times an elasticity minus one,
-not a covariance with both signals centered at their means.
+`β̂` and `ê-δ₀`. For continuous periodic signals the convolution converges. This is the
+mean of the product `β(e-1)`, not a covariance of two centered signals.
+
+* `T > 0`; the coefficients use the interval `[0,T]` and normalization `1/T`.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, Theorem 7.1, (39). -/
 noncomputable def alignment {T : ℝ} (hT : 0 < T) (b e : ℝ → ℝ) : ℝ :=
@@ -463,7 +496,8 @@ theorem floquet_stability {T : ℝ} (hT : 0 < T) {r : Rates} {p : ℝ → ℝ ×
     have hc₁ := (alignment_formulas hT (cb 0) (ce 0) (pb 0) (pe 0)).1
     have hc₂ := (alignment_formulas hT (cb 1) (ce 1) (pb 1) (pe 1)).1
     have hint (i : Fin 4) : IntervalIntegrable (fun t ↦ b i t * (e i t - 1))
-        MeasureTheory.volume 0 T := ((cb i).mul ((ce i).sub continuous_const)).intervalIntegrable 0 T
+        MeasureTheory.volume 0 T :=
+      ((cb i).mul ((ce i).sub continuous_const)).intervalIntegrable 0 T
     have heq : (∫ t in 0..T, b 0 t * (e 0 t - 1) - b 1 t * (e 1 t - 1)
         + b 2 t * (e 2 t - 1) - b 3 t * (e 3 t - 1)) = T * (c₁ - c₂) := by
       have he₂ (t : ℝ) : e 2 t = 1 := (hlin t).1
@@ -473,6 +507,7 @@ theorem floquet_stability {T : ℝ} (hT : 0 < T) {r : Rates} {p : ℝ → ℝ ×
       dsimp only [c₁, c₂]
       rw [hc₁, hc₂]
       field_simp
+      rfl
     exact congrArg (fun z ↦ (X - 1) * (X - C (Real.exp z))) heq
   · dsimp only [μ]
     rw [abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff]
