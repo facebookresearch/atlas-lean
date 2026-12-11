@@ -16,6 +16,7 @@ Each word value is the supremum of the payoffs of the automaton's runs on that w
 ## Proof depends on
 
 - [Universality is undecidable for nondeterministic mean-payoff automata](nondeterministic-universality.md)
+- [Universality is pointwise inclusion of the constant threshold language](../universal-at-iff-const-le.md)
 
 ## Sources
 
