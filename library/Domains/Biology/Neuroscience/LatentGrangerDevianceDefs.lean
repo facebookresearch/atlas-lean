@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.ChiSquare
+public import MathlibExt.Probability.Statistics.LikelihoodNewton
 public import Mathlib.Analysis.Calculus.FDeriv.Pi
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -69,19 +70,6 @@ def reducedVARCount (s : Specification) : ℕ := fullVARCount s - degrees s
 
 noncomputable def varPenalty (s : Specification) (θ : Parameter s) : ℝ :=
   ∑ a : Coefficient s, |varMatrix s θ a.1 a.2.1 a.2.2|
-
-/-- The score of a function `ℓ` at a point `θ`: its coordinate `a` is the Fréchet derivative of `ℓ`
-at `θ` applied to the unit vector $e_a$ with entry $1$ in coordinate `a` (`Pi.single`), the partial
-derivative in coordinate `a` ($0$ where `ℓ` is not differentiable). -/
-noncomputable def likelihoodScore {ι : Type*} [Fintype ι]
-    (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ := by
-  classical
-  exact fun a => fderiv ℝ ℓ θ (Pi.single a 1)
-
-noncomputable def likelihoodHessian {ι : Type*} [Fintype ι]
-    (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : Matrix ι ι ℝ := by
-  classical
-  exact fun a b => fderiv ℝ (fun η => likelihoodScore ℓ η a) θ (Pi.single b 1)
 
 /-- The empirical regularization bias is minus score-transpose times inverse Hessian times score.
 Matrix inversion is totalized; the local information hypothesis ensures asymptotic
