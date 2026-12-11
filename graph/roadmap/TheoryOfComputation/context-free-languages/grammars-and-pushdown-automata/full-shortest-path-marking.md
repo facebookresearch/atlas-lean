@@ -2,7 +2,7 @@
 
 Let $G_{\mathcal P}$ be the configuration graph of a deterministic real-time pushdown automaton over $A$, with rank $r(v)$ the distance from $v$ to a final configuration, or $\infty$ when no final configuration is reachable. Let $\underline A$ be a disjoint copy of $A$, with copy $\underline a$ of each letter $a$.
 
-The fully marked graph $\widetilde G_{\mathcal P}$ has the same vertices as $G_{\mathcal P}$. For each original edge $v\xrightarrow{a}w$ it has one edge with the same endpoints, labelled $\underline a$ if $r(w)<r(v)$, and $a$ otherwise. These are all its edges. Thus it marks every first step of a shortest nonempty path to a final configuration, including all choices in a tie, without adding vertex predicates to the signature.
+The fully marked graph $\widetilde G_{\mathcal P}$ has the same vertices as $G_{\mathcal P}$. For each original edge $v\xrightarrow{a}w$ it has one edge with the same endpoints, labelled $\underline a$ if $r(w)<r(v)$, and $a$ otherwise. These are all its edges. At each vertex of finite positive rank, it marks every first step of a shortest path to a final configuration, including all choices in a tie. At a final vertex, it marks no outgoing edge.
 
 ## Depends on
 
