@@ -16,7 +16,7 @@ Consider $x'=0.1x(8-x)-h$ starting at a positive state. In the population interp
 - [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md): the sign of the rate between equilibrium levels gives the direction of motion there.
 - [Intermediate value theorem](../../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): the continuous quadratic rate cannot change sign between consecutive equilibria without another zero.
 - [Inward-pointing coordinate boxes are forward invariant](../maps-to-icc-of-inward.md): in one dimension the attracting cases are trapped between the starting state and the attracting equilibrium.
-- [Forward solutions in an inward-pointing coordinate box](../exists-forward-solution-in-icc.md): on those trapping intervals the polynomial rate is Lipschitz, so the forward limiting statements have solutions for all positive time.
+- [Forward solutions in an inward-pointing coordinate box](../exists-forward-solution-in-icc.md): forward solutions on the trapping intervals in the attracting cases.
 
 ## Expansion
 
