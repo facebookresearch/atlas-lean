@@ -65,9 +65,11 @@ theorem irreducible_iff_prime_quotient [Finite F] (f : F[X]) (hs : 1 < f.natDegr
     exact (hp p (Nat.mem_primeFactors.mpr ⟨hprime, hps, by omega⟩)).of_isCoprime_of_dvd_right
       (dvd_pow_pow_sub_self_of_dvd hdp)
 
-/-- **Modular Frobenius chain.** For a polynomial $f$ over a field and natural $q$, start
-at the indeterminate. Each subsequent entry is the monic-division remainder of the $q$th
-power of the previous entry modulo $f$. The certificate uses this chain only for monic $f$.
+/-- **Modular Frobenius chain.** For a polynomial $f$ over a field and natural $q$, start at the
+indeterminate $X$. Each subsequent entry is the $q$th power of the previous entry, reduced by
+Mathlib's monic-division remainder modulo $f$; when $f$ is not monic this remainder leaves its
+argument unchanged, so the $n$th entry is then $X^{q^n}$. The certificate uses this chain only for
+monic $f$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -94,10 +96,11 @@ private theorem coprime_mod {f u v : F[X]} (h : f ∣ u - v) : IsCoprime f u ↔
   exact ⟨fun hc ↦ by simpa only [neg_mul, add_neg_cancel_right] using hc.add_mul_right_right (-a),
     fun hc ↦ hc.add_mul_right_right a⟩
 
-/-- **Remainder and gcd checks.** Fix a monic polynomial $f$ of degree $s>1$ over a finite
-field of size $q$. Check divisibility of the last residue minus $X$ by $f$. At each index
-$s/p$ for a prime factor $p$ of $s$, compute the Euclidean gcd of $f$ and the residue minus
-$X$ and check that it is a unit (equivalently its monic normalization is one).
+/-- **Remainder and gcd checks.** Fix a monic polynomial $f$ of degree $s>1$ over a finite field of
+size $q$, and let $r_n$ be the $n$th entry of the modular Frobenius chain of $f$ with exponent $q$
+(so $r_0=X$). Check that $f$ divides $r_s-X$. For each prime factor $p$ of $s$, compute the
+Euclidean gcd of $f$ and $r_{s/p}-X$ and check that it is a unit (equivalently its monic
+normalization is one).
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
