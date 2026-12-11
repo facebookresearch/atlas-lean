@@ -123,7 +123,8 @@ example (r p : Position) (cap : {h : ℝ // 0 < h}) :
     have valid : (stay p v).Admissible tips r ∅ cap p v := by
       refine ⟨eqm, fun _ => rfl, ?_⟩
       simpa [Trial.proposal, stay] using cap.property.le
-    simp [annealTrial, valid, Trial.proposal, stay, Function.update_eq_self]
+    simp only [annealTrial, valid, ↓reduceIte]
+    simp [Trial.proposal, stay, Function.update_eq_self]
   have visits (l : List FreePin) : l.foldlM
       (fun z v => annealTrial tips r ∅ cap z v (stay p v)) p = some p := by
     induction l with
@@ -131,10 +132,14 @@ example (r p : Position) (cap : {h : ℝ // 0 < h}) :
     | cons v l ih =>
       rw [List.foldlM_cons, one]
       exact ih
+  have full : (restSweep p).run tips r ∅ cap p = some p :=
+    visits (List.ofFn (restSweep p).order)
   have path (n : ℕ) : annealPath tips r ∅ cap p (fun _ => restSweep p) n = some p := by
     induction n with
     | zero => rfl
-    | succ n ih => rw [annealPath, ih]; exact visits _
+    | succ n ih =>
+      rw [annealPath, ih]
+      exact full
   refine ⟨by norm_num, 10, ⟨⟨le_rfl, ?_⟩, ?_⟩, path 10⟩
   · intro j
     exact ⟨p, p, path _, path _, by simp [he, QuietSweepChange]⟩
