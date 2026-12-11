@@ -49,9 +49,6 @@ noncomputable def edgeLaw (s δ ι : I) : List Bool → PMF (List Bool)
       if del then tailLaw else
         (bernoulliMeasure true false s).toPMF.bind fun f => tailLaw.map ((x ^^ f) :: ·)
 
-private theorem cons_nil_mass (p : PMF (List Bool)) (b : Bool) :
-    (p.map (b :: ·)) [] = 0 := by simp [PMF.map_apply]
-
 /-- **Probability of a completely empty trace.**
 For any finite parent word `x` and rates `s, δ, ι ∈ [0,1]`, the mass of the empty word after
 one edge is `[δ(1 − ι)] ^ x.length`. Every original bit must be deleted and none of its sites
@@ -66,7 +63,7 @@ theorem edgeLaw_empty_mass (s δ ι : I) (x : List Bool) :
   induction x with
   | nil => simp [edgeLaw]
   | cons b xs ih =>
-    simp [edgeLaw, tsum_fintype, cons_nil_mass, Measure.toPMF_apply, ih, pow_succ]
+    simp [edgeLaw, tsum_fintype, Measure.toPMF_apply, ih, pow_succ]
     ac_rfl
 
 private theorem coin_symm (s : I) :
