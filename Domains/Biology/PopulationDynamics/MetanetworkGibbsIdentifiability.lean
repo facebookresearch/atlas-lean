@@ -66,7 +66,10 @@ private theorem block_comm (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
   intro j _
   apply sum_congr rfl
   intro i _
-  rw [G.adj_comm i j]
+  by_cases h : G.Adj i j
+  · simp [h, h.symm]
+  · have h' : ¬ G.Adj j i := fun h' => h h'.symm
+    simp [h, h']
 
 private theorem block_partition (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (s t : Finset (Fin n)) : block G s t + block G sᶜ t = block G univ t :=
