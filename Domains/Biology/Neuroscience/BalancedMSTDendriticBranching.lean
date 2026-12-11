@@ -85,7 +85,7 @@ theorem dist_le_pathLength {ι : Type*} (y : ι → E) (root : ι) (vs : List ι
     dist (y root) (y p) ≤ pathLength y root vs p := by
   induction vs generalizing p with
   | nil => exact le_rfl
-  | cons v vs ih => exact (dist_triangle _ (y v) _).trans (add_le_add_right (ih v) _)
+  | cons v vs ih => exact (dist_triangle _ (y v) _).trans (add_le_add_left (ih v) _)
 
 private theorem root_state (h : Growth x r b S G routes) : r ∈ S ∧ routes r = [] := by
   induction h with
@@ -124,7 +124,7 @@ with root `r`, any completed balanced growth run (at its nonnegative factor) giv
 acyclic graph. This includes the one-vertex cloud and arbitrary ties.
 Sources: Derived here for Cuntz et al. (2010), doi:10.1371/journal.pcbi.1000877, Fig. 2A. -/
 theorem Growth.isTree (h : Growth x r b Finset.univ G routes) : G.IsTree := by
-  letI : Nonempty (Fin n) := ⟨r⟩
+  let : Nonempty (Fin n) := ⟨r⟩
   obtain ⟨ha, hc⟩ := topology h
   exact ⟨⟨fun u v => ((hc u (Finset.mem_univ _)).symm).trans (hc v (Finset.mem_univ _))⟩, ha⟩
 
@@ -140,7 +140,7 @@ theorem exists_completedGrowth (x : Fin n → E) (r : Fin n) {b : ℝ} (hb : 0 �
     extend _ _ _ _ rfl (.start hb)
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro S G routes hk prev
     by_cases hfull : S = Finset.univ
     · exact ⟨G, routes, hfull ▸ prev⟩
@@ -167,16 +167,19 @@ noncomputable def cableWeight (x : Fin n → E) : Sym2 (Fin n) → ℝ :=
 
 private theorem extendAtZero (h : Growth x r 0 S G routes) (H : SimpleGraph (Fin n))
     (ht : H.IsTree) : ∃ K : SimpleGraph (Fin n), K.IsTree ∧ G ≤ K ∧
-      SimpleGraph.totalEdgeWeight (cableWeight x) K ≤ SimpleGraph.totalEdgeWeight (cableWeight x) H := by
+      SimpleGraph.totalEdgeWeight (cableWeight x) K ≤
+        SimpleGraph.totalEdgeWeight (cableWeight x) H := by
   induction h with
   | start => exact ⟨H, ht, bot_le, le_rfl⟩
   | @attach S G routes v p prev hv hp hm ih =>
     obtain ⟨T, hT, hGT, hc⟩ := ih
     obtain ⟨K, -, hK, hGK, hcost⟩ := SimpleGraph.respectedCut_exchange ⊤ T G (cableWeight x)
-      (↑S) v p le_top hT hGT (fun hadj =>
-        ⟨fun _ => (boundaries prev _ _ hadj).2, fun _ => (boundaries prev _ _ hadj).1⟩)
-      ⟨hv, hp, top_adj.mpr (ne_of_mem_of_not_mem hv hp), fun _ ha hq => by
-        simpa [cableWeight, attachmentCost] using hm _ ha _ hq⟩
+      (↑S) v p le_top hT hGT (by
+        intro u w hadj
+        exact ⟨fun _ => (boundaries prev u w hadj).2, fun _ => (boundaries prev u w hadj).1⟩)
+      ⟨hv, hp, (top_adj ..).mpr (ne_of_mem_of_not_mem hv hp), by
+        intro a q _ ha hq
+        simpa [cableWeight, attachmentCost] using hm a ha q hq⟩
     exact ⟨K, hK, hGK, hcost.trans hc⟩
 
 open Classical in
@@ -233,7 +236,7 @@ private theorem starTrace {n : ℕ} {x : Fin n → E} {r : Fin n} {b : ℝ}
         (dist_le_pathLength x r (routes v) v)
       have hm := least r hr p hp
       rw [hroutes] at hm
-      simp only [pathLength, dist_self] at hm
+      simp only [pathLength, _root_.dist_self] at hm
       exact (not_lt_of_ge hm) hw
     subst v
     refine ⟨sup_le ih.1 ((edge_le_iff _).mpr (Or.inr (starGraph_center_adj hpr.symm))), ?_⟩
@@ -265,9 +268,13 @@ theorem exists_star_threshold {n : ℕ} (x : Fin n → E) (r : Fin n)
   have win : ∀ v p, v ≠ r → p ≠ r → v ≠ p → ∀ l, dist (x r) (x v) ≤ l →
       attachmentCost b (dist (x r) (x p)) 0 < attachmentCost b (dist (x v) (x p)) l := by
     intro v p hv hp hvp l hl
-    have gap := dist_lt_dist_add_dist_iff.mpr fun w => hpos v p hv hp hvp w.mem_segment
+    have gap : dist (x r) (x p) < dist (x r) (x v) + dist (x v) (x p) := by
+      apply (dist_lt_dist_add_dist_iff (V := E)).2
+      intro hbetween
+      exact hpos v p hv hp hvp (mem_segment_iff_wbtw.mpr hbetween)
     have hcut := (hz (v, p) (Finset.mem_univ _)).trans_lt ((le_max_right ..).trans_lt hb)
-    change (_ - _) / (_ + _ - _) < b at hcut
+    change (dist (x r) (x p) - dist (x v) (x p)) /
+      (dist (x r) (x v) + dist (x v) (x p) - dist (x r) (x p)) < b at hcut
     have hc := (div_lt_iff₀ (sub_pos.mpr gap)).mp hcut
     unfold attachmentCost
     nlinarith [mul_nonneg hb' (sub_nonneg.mpr hl)]
@@ -278,7 +285,7 @@ theorem exists_star_threshold {n : ℕ} (x : Fin n → E) (r : Fin n)
   by_cases hp : p = r
   · subst p
     simpa only [(root_state h).2, pathLength] using hd
-  · simpa only [hpaths p (Finset.mem_univ _) hp, pathLength, dist_self, zero_add] using hd
+  · simpa only [hpaths p (Finset.mem_univ _) hp, pathLength, _root_.dist_self, zero_add] using hd
 
 end Geometry
 
