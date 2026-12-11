@@ -24,6 +24,8 @@ is an expectation under a product of standard normal laws, not a limit in the nu
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016 text, Proposition 18.3.8, equation (18.10), pp. 320–321.
+The source gives the fixed-expert-count asymptotic for independent fair binary costs. The
+precise limits for the probability-space formulations in this file are proved here.
 -/
 
 @[expose] public section
@@ -43,7 +45,9 @@ private abbrev G := gaussianReal 0 1
 are independent. A true bit costs one and a false bit costs zero.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, Proposition 18.3.8, p. 320. -/
+13 December 2016 text, Proposition 18.3.8, p. 320.
+The book states independence across times and experts with equiprobable binary costs. The
+infinite product-path encoding is defined here. -/
 def lossLaw (n : ℕ) : Measure (Fin n → ℕ → Bool) :=
   Measure.pi fun _ => Measure.infinitePi fun _ : ℕ =>
     bernoulliMeasure true false (⟨1 / 2, by constructor <;> norm_num⟩ : I)
@@ -210,7 +214,9 @@ variable {n : ℕ} [NeZero n]
 corresponding binary costs, using one fixed expert over those rounds as comparator.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, Definitions 18.3.2 and 18.3.4 and Proposition 18.3.8. -/
+13 December 2016 text, Definitions 18.3.2 and 18.3.4 and Proposition 18.3.8.
+The book defines regret against the single best expert in hindsight. This pathwise function of
+a prefix of an infinite bit array is defined here. -/
 def regretOn (T : ℕ) (w : ℕ → StdSimplex ℝ (Fin n)) (b : Fin n → ℕ → Bool) : ℝ :=
   externalRegret (fun t : Fin T => (w t.val).weights) (fun t i => if b i t.val then 1 else 0)
 
@@ -354,7 +360,10 @@ fair binary costs and a fixed nonempty expert set, its mean external regret divi
 $\sqrt{T}$ converges to half the expected largest coordinate of a standard Gaussian product.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016 text, Proposition 18.3.8, equation (18.10), pp. 320–321. -/
+13 December 2016 text, Proposition 18.3.8, equation (18.10), pp. 320–321.
+The proposition states a fixed-expert-count asymptotic as the number of rounds grows. The
+normalized limit on the infinite product law for explicit finite-history policies is proved
+here. -/
 theorem tendsto_causal_regret (D : (t : ℕ) → (Fin t → Fin n → Bool) → StdSimplex ℝ (Fin n)) :
     Tendsto (fun T : ℕ => (∫ b, regretOn T (fun t => D t (fun s j => b j s.val)) b ∂lossLaw n)
       / √T) atTop
