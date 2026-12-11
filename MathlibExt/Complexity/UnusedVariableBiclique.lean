@@ -30,11 +30,8 @@ selected variable. Thus these blocks can all be simulated by a player missing pr
 those variables. No minimum size for either finite input type is assumed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 5, Lemma 5.4, p. 65; Chapter 8, proof of Theorem 8.6, p.
-103.
-The finite incidence criterion is the counting step; the asymptotic size estimate in the
-source is not asserted. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem unused_variable_biclique {B V : Type*} [Fintype B] [Fintype V]
     (avoids : V → Finset B) (k r : ℕ) (hk : k ≤ Fintype.card B)
     (budget : r * (Fintype.card B).choose k ≤ ∑ v, (avoids v).card.choose k) :
