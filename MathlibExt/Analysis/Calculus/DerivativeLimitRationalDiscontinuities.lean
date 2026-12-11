@@ -85,8 +85,8 @@ private theorem tendsto_one_div_nat_eventually {ε : ℝ} (hε : 0 < ε) :
 /-- **A uniformly null sequence of rational functions.** The functions
 $f_n(x)=x/(1+(nx)^2)$ converge to $0$ uniformly on $\mathbb R$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(a), p. 245,
-https://www.jirka.org/ra/. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.21(a), p. 245, https://www.jirka.org/ra/. -/
 theorem tendstoUniformly_div_one_add_sq :
     TendstoUniformly (fun (n : ℕ) (x : ℝ) ↦ x / (1 + ((n : ℝ) * x) ^ 2)) 0 atTop := by
   rw [Metric.tendstoUniformly_iff]
@@ -99,9 +99,9 @@ theorem tendstoUniformly_div_one_add_sq :
 $f_n(x)=x/(1+(nx)^2)$ one has $|f_n'(x)|\le1$ for all $n$ and $x$. Moreover $f_n'(x)\to1$ if
 $x=0$ and $f_n'(x)\to0$ if $x\ne0$, and this pointwise limit is discontinuous at the origin.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(b) and (c), p. 245,
-https://www.jirka.org/ra/. Part (c) asks for a limit discontinuous at zero; its explicit values
-are computed here. The derivative bound also holds at the extra initial index $n=0$. -/
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(b) (posed as an exercise) and (c), p.
+245, https://www.jirka.org/ra/. Part (c) asks for a limit discontinuous at zero; its explicit
+values are computed here. The derivative bound also holds at the extra initial index $n=0$. -/
 theorem abs_deriv_le_one_and_tendsto_deriv :
     (∀ (n : ℕ) (x : ℝ), |deriv (fun y : ℝ ↦ y / (1 + ((n : ℝ) * y) ^ 2)) x| ≤ 1) ∧
     (∀ x : ℝ, Tendsto (fun n : ℕ ↦ deriv (fun y : ℝ ↦ y / (1 + ((n : ℝ) * y) ^ 2)) x) atTop
@@ -140,10 +140,9 @@ $(a_k)_{k\ge0}$ be any sequence of rational numbers and
 $g_n(x)=\sum_{k=0}^{n-1}2^{-(k+1)}f_n(x-a_k)$, where $f_n(x)=x/(1+(nx)^2)$. Then $g_n\to0$
 uniformly on $\mathbb R$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(d), p. 245,
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(d) (posed as an exercise), p. 245,
 https://www.jirka.org/ra/. Lebl uses a one-based enumeration of the rationals. The zero-based
-formula for an arbitrary rational sequence, without injectivity or surjectivity, is derived
-here. -/
+formula for an arbitrary rational sequence, without injectivity or surjectivity, is derived here. -/
 theorem tendstoUniformly_sum_translates (a : ℕ → ℚ) :
     TendstoUniformly (fun (n : ℕ) (x : ℝ) ↦ ∑ k ∈ Finset.range n,
       (1 / 2 : ℝ) ^ (k + 1) * ((x - a k) / (1 + ((n : ℝ) * (x - a k)) ^ 2))) 0 atTop := by
@@ -173,8 +172,9 @@ $g_n(x)=\sum_{k=0}^{n-1}2^{-(k+1)}f_n(x-a_k)$. There is a function $\psi:\mathbb
 with $g_n'(x)\to\psi(x)$ for every real $x$, such that $\psi$ is discontinuous at every rational
 point, continuous at every irrational point, and $\psi(q)\ne0$ for every rational $q$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(e), p. 245,
-https://www.jirka.org/ra/; the book indexes the enumeration and the weights from $1$. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.21(e), p. 245, https://www.jirka.org/ra/; the book indexes the enumeration and the weights
+from $1$. -/
 theorem exists_tendsto_deriv_sum_translates (a : ℕ → ℚ) (ha : Function.Bijective a) :
     ∃ ψ : ℝ → ℝ,
       (∀ x : ℝ, Tendsto (fun n : ℕ ↦ deriv (fun y : ℝ ↦ ∑ k ∈ Finset.range n,
