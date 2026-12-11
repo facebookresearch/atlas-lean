@@ -30,15 +30,16 @@ open Unitary
 
 namespace Matrix.IsHermitian
 
-variable {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
-
 /-- The trace of the square of a real symmetric matrix is the sum of the squares of its
 real eigenvalues, with multiplicity. -/
-theorem trace_sq_eq_sum_sq_eigenvalues (h : A.IsHermitian) :
+theorem trace_sq_eq_sum_sq_eigenvalues {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : Matrix ι ι ℝ} (h : A.IsHermitian) :
     (A ^ 2).trace = ∑ i, h.eigenvalues i ^ 2 := by
   conv_lhs => rw [h.spectral_theorem, ← map_pow, diagonal_pow, conjStarAlgAut_apply,
     trace_mul_cycle, coe_star_mul_self, one_mul, trace_diagonal]
   rfl
+
+variable {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
 
 /-- Cauchy–Schwarz for the eigenvalues of a real symmetric matrix, in trace form. -/
 theorem trace_dispersion_nonneg (h : A.IsHermitian) :
