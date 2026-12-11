@@ -15,10 +15,12 @@ import Mathlib.FieldTheory.Finite.Trace
 /-!
 # Decoding low-degree Reed–Muller tables using Reed–Solomon decoding
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §13.3, Propositions 13.3.4–13.3.5 and Corollary 13.3.6, pp.
-282–284.
+282–284, reduce low-degree Reed–Muller decoding to Reed–Solomon decoding strictly below half
+the minimum distance. Here the degree upper bound suffices and the key-equation solver is
+supplied; no sharpness or time bound is proved.
 -/
 
 public section
