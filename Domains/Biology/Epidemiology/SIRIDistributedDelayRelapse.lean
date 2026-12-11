@@ -23,9 +23,9 @@ import Mathlib.Tactic.Ring
 # SIRI equilibria with distributed delay and relapse
 
 A normalized delay kernel disappears from the constant-solution equations, but not from the
-trajectory equation. Eliminating the recovered and susceptible coordinates gives a scalar
-balance for the infective coordinate. The per-infective incidence decreases along this balance;
-it crosses the effective removal rate exactly once above threshold.
+trajectory equation. Eliminating the recovered and susceptible coordinates gives the scalar
+balance `β * f(s, i) / i = k` for `i > 0`, with `s = (Λ − k i)/μ` and effective removal rate `k`.
+The left-hand side decreases strictly in `i` and crosses `k` exactly once above threshold.
 
 Source: A. Elazzouzi, A. Lamrani Alaoui, M. Tilioua and D. F. M. Torres, *Analysis of a SIRI
 Epidemic Model with Distributed Delay and Relapse*, Stat. Optim. Inf. Comput. 7 (2019), 545–557,
@@ -338,9 +338,11 @@ private theorem endemic_root (p : Rates) {f : ℝ × ℝ → ℝ} (hf : IsIncide
   have hib : i < b := lt_of_le_of_ne hi.2 (fun he => hGb.ne (he ▸ hroot))
   exact ⟨i, ha.trans_le hi.1, hSb ▸ susceptible_anti p hib, sub_eq_zero.mp hroot⟩
 
-/-- Above threshold there is exactly one positive equilibrium (Lemma 1). Its susceptible and
-recovered coordinates are fixed by its infective coordinate, and normalization makes this
-result independent of the delay distribution. -/
+/-- If `R₀ > 1` and `f` satisfies `IsIncidence` (in particular, continuity on the closed
+nonnegative quadrant, `C¹` regularity in its interior and (H1)–(H3)), there is exactly one
+strictly positive equilibrium. Its susceptible and recovered coordinates are fixed by its
+infective coordinate. Normalization makes this result independent of the delay distribution
+(Elazzouzi et al., §4.1, Lemma 1). -/
 theorem existsUnique_endemic (p : Rates) {f : ℝ × ℝ → ℝ} (hf : IsIncidence f)
     (hR : 1 < reproductionNumber p f) : ∃! x, IsEndemic p f x := by
   obtain ⟨i, hi, hs, h⟩ := endemic_root p hf hR
