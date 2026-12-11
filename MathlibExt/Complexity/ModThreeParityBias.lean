@@ -78,8 +78,10 @@ particular, the squared correlation of any one centered residue gate is at most
 $(4/9)(3/4)^n$. For nonempty $S$ the centering has no effect on the correlation.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.1, Definition 6.2, p. 144; §6.6, Exercise 6.21, p. 166.
-The energy form tracks all three residues, including the zero-residue divisibility gate. -/
+May 2021 edition, Definition 6.2, p. 144, specifies regularity. Exercise 6.21, p. 166, asks
+for the Fourier expansion and regularity of the indicator of divisibility by three. The energy
+identity across all three centered residue indicators and its individual bounds are proved
+here. -/
 theorem mod_three_parity_bias (n : ℕ) (S : Finset (Fin n)) :
     let a := fun r : Fin 3 => boolFourierCoeff n (fun x =>
       (if (∑ i, if x i then (1:Fin 3) else -1) = r then (1:ℝ) else 0)-1/3) S
