@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -71,7 +72,8 @@ theorem IsMidpointKernel.ae_angle_half {K : Kernel (S × S) S} (hK : IsMidpointK
            _ = -(x : V) := by rw [h, add_zero]
     filter_upwards [(K (x, y)).support_mem_ae] with z hz
     have hxz := (inner_eq_zero_iff_angle_eq_pi_div_two (x : V) (z : V)).mp (hK.2 x y h hz)
-    dsimp only
+    change angle (x : V) (z : V) = angle (x : V) (y : V) / 2 ∧
+      angle (y : V) (z : V) = angle (x : V) (y : V) / 2
     rw [hy, angle_self_neg_of_ne_zero (ne_zero_of_mem_unit_sphere x), angle_neg_left, hxz]
     constructor <;> ring
   · rw [hK.1 x y h, ae_dirac_eq]
