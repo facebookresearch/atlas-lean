@@ -11,7 +11,7 @@ module
 import MathlibExt.AlgebraicGeometry.EllipticCurve.QuadraticCharacterProfileRigidity
 
 open MetaMathlibExt Polynomial
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance qcprInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 example (f g : (ZMod 5)[X]) (hf : f.natDegree=2) (hg : g.natDegree=2)
     (h : ∀ t, quadraticChar (ZMod 5) (f.eval t)=quadraticChar (ZMod 5) (g.eval t)) :
