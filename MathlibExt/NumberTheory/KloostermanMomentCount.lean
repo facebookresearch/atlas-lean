@@ -76,7 +76,7 @@ positive integer $n$, let $C$ count ordered $n$-tuples of nonzero field elements
 and whose sum of inverses are both zero. For $K(a,b)=\sum_{x\ne0}e(ax+b/x)$, the moment
 $S_n=\sum_{b\ne0}K(1,b)^n$ satisfies $(p-1)S_n=p^2C-(p-1)^n-2(p-1)(-1)^n$.
 
-Source: N. Elkies, *An application of Kloosterman sums*, Exercise 5, p. 3,
+Source: posed as an exercise in N. Elkies, *An application of Kloosterman sums*, Exercise 5, p. 3,
 <https://people.math.harvard.edu/~elkies/M229.19/kloos.pdf>. The formulation with any
 nontrivial additive character is derived here by finite orthogonality. -/
 public theorem kloosterman_moment_count (e : AddChar (ZMod p) ℂ) (he : e ≠ 1)
@@ -126,7 +126,7 @@ For a prime $p$, a nontrivial complex additive character $e$ of $\mathbb F_p$, a
 Kloosterman sum $K(1,b)=\sum_{x\ne0}e(x+b/x)$, summation over nonzero $b$ gives first
 moment $1$ and second moment $p^2-p-1$.
 
-Source: N. Elkies, *An application of Kloosterman sums*, Exercise 5, p. 3,
+Source: posed as an exercise in N. Elkies, *An application of Kloosterman sums*, Exercise 5, p. 3,
 <https://people.math.harvard.edu/~elkies/M229.19/kloos.pdf>. -/
 public theorem kloosterman_first_second (e : AddChar (ZMod p) ℂ) (he : e ≠ 1) :
     (∑ b : (ZMod p)ˣ, primeKloosterman e 1 b) = 1 ∧
