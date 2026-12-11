@@ -346,6 +346,7 @@ theorem effort_variation_eq_adjoint_residual (A r t : ℝ) (μ : ℝ → ℝ →
     _ = ∫ s in (0 : ℝ)..A, Real.exp (-r * t) * (b s - g s * totalStock A h) := by
       apply intervalIntegral.integral_congr
       intro s hs
+      dsimp only
       rw [(hasDerivAt_effortHamiltonian_state (a := s) (μ := μ) r t (c s) (ℓ s) (w s)
         hx hh (hμ s hs).hasDerivAt).deriv]
       dsimp only [b, g]
@@ -403,7 +404,10 @@ theorem rate_green_of_parts (Q : Set (ℝ × ℝ)) (P dx μ du Pt Pa Bt Ba : ℝ
       filter_upwards [heq] with z hz
       rw [← hz]
       ring
-    _ = F + O - I := by rw [integral_add (ht.add hPt) (ha.add hPa), hFt, hFa]; ring
+    _ = F + O - I := by
+      rw [integral_add (f := fun z => Bt z + Pt z * dx z) (g := fun z => Ba z + Pa z * dx z)
+        (ht.add hPt) (ha.add hPa), hFt, hFa]
+      ring
 
 open Filter Topology in
 /-- Let `ν` be Lebesgue measure on `(0,A)`. Suppose `Cℓ ≥ 0`, `ρ+σ < r`, and, eventually in time
