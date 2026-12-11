@@ -30,3 +30,12 @@ example : Function.Injective (fun k : ℤ =>
   have h := primary_log_integer_shifts (1 : Matrix (Fin 1) (Fin 1) ℂ) 0
     (by intro i j; simp [Matrix.one_apply]) (by simp) ⟨0, by simp⟩
   simpa only [zero_add] using h.1
+
+-- A repeated negative eigenvalue on a nontrivial Jordan block is no obstruction to a
+-- complex primary logarithm, although a principal logarithm on the usual cut is unavailable.
+example : ∃ p : Polynomial ℂ,
+    NormedSpace.exp (Polynomial.aeval (!![-1, 1; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ) p) =
+      !![-1, 1; 0, -1] := by
+  apply Matrix.exists_primary_log_of_isUnit
+  rw [Matrix.isUnit_iff_isUnit_det]
+  norm_num [Matrix.det_fin_two]
