@@ -24,4 +24,4 @@ Attach the local residue calculation in the weighted argument principle (Theorem
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.2, proof of Theorem 6.2.3 on pp. 171–172 and Example 6.2.4, p. 172; Appendix B, Theorem B.25 (weighted formula), p. 212.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*, v4.5, Appendix B, Theorem B.25, p. 212](https://www.jirka.org/scv/scv.pdf#page=212), gives the weighted contour formula. The [proof of Theorem 6.2.3, pp. 171–172](https://www.jirka.org/scv/scv.pdf#page=171), applies it to power sums, differentiates under the contour and obtains holomorphic coefficients in the preparation setting. This page uses that argument on the stated fixed contour; it does not assume the central zeros coincide. The Newton identities are invoked on p. 171 and their verification is posed as an exercise in [Exercise 6.2.1, p. 173](https://www.jirka.org/scv/scv.pdf#page=173). Example 6.2.4, p. 172, shows why continuous root labels are not needed.
