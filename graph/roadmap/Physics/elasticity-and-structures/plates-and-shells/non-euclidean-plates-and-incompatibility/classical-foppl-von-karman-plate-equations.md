@@ -22,7 +22,9 @@ where $\Delta^2 = (\partial_x^2 + \partial_y^2)^2$ is the planar biharmonic oper
 
 ## Depends on
 
-- [Monge–Ampère bracket and Airy stress potential](monge-ampere-bracket-and-airy-stress-function.md)
+- [Monge–Ampère bracket](monge-amp-re-bracket.md)
+- [Airy stress tensor of a scalar potential](airy-stress-tensor-of-a-scalar-potential.md)
+- [Airy stress tensor is divergence-free](airy-stress-tensor-is-divergence-free.md)
 - [Bulk and shear moduli from Young's modulus and Poisson's ratio](../../isotropic-elastic-energy/bulk-and-shear-moduli-from-young-s-modulus-and-poisson-s-ratio.md)
 
 ## Proof depends on
