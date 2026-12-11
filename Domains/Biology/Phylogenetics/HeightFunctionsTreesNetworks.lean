@@ -171,7 +171,8 @@ vertex set `s` is the least of `L - depth c` over its lowest common ancestors `c
 is the longest root path. The least value is attained, even if there are several lowest
 common ancestors. Taking a two-element set of leaves gives the network pair formula.
 
-Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 5. -/
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 5 for leaf pairs;
+the extension to arbitrary vertex sets is derived here. -/
 theorem isLeast_height {G : Digraph V} {r : V} (hG : G.IsAcyclic)
     (hr : ∀ v, ReflTransGen G.Adj r v) (s : Finset V) :
     IsLeast ((fun c => univ.sup (rootDepth G r) - rootDepth G r c) '' {c | IsLowest G s c})
@@ -199,7 +200,8 @@ private theorem comparable [Finite V] {G : Digraph V} {r : V} (hT : G.IsRootedTr
 /-- In a finite rooted tree the LCA of any two vertices exists uniquely, and their height
 is the longest root path minus the depth of that LCA. Edges have unit length.
 
-Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 3. -/
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 3 for distinct leaf
+pairs; the extension to arbitrary vertices is derived here. -/
 theorem tree_lca_height [DecidableEq V] {G : Digraph V} {r : V} (hT : G.IsRootedTree r)
     (i j : V) : ∃ c, IsLowest G {i,j} c ∧ (∀ d, IsLowest G {i,j} d → d = c) ∧
       height G r {i,j} = univ.sup (rootDepth G r) - rootDepth G r c := by
@@ -527,8 +529,9 @@ private theorem feasible_suffix {G : Digraph V} (hG : G.IsAcyclic) {s : ℕ}
     omega
 
 /-- For any finite nonempty digraph, feasible positive integer heights at ceiling `s` exist
-exactly when the graph is acyclic and `s` exceeds its maximum directed path length. Thus the
-least ceiling is one plus that length; the empty graph is excluded because it needs no variable.
+exactly when the graph is acyclic and `s` exceeds its maximum directed path length.
+In the acyclic case, the least ceiling is one plus that length. The empty graph is excluded
+because it needs no variable.
 
 Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Theorem 3; the same
 path argument applies to arbitrary nonempty finite digraphs. -/

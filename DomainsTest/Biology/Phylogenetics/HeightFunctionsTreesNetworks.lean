@@ -8,6 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.HeightFunctionsTreesNetworks
+import Domains.Biology.Phylogenetics.AhoTreeCharacterization
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import Mathlib.Data.Fintype.Powerset
 
 /-! # Small networks for checking the pair-height and IP criteria -/
 
@@ -109,21 +112,94 @@ example : ∃ p, networkHeight (graph net) 0 p = 3 := by
 private def tree : Rows 7 := #[[],[0],[1],[2],[2],[1],[0]]
 private def treeAnc : Rows 7 := #[[0],[0,1],[0,1,2],[0,1,2,3],[0,1,2,4],[0,1,5],[0,6]]
 private def treeLevel : Vertex → ℕ := level #[0,1,2,3,3,2,1]
-private def pairs : Array (Vertex × Vertex) := #[(3,4),(3,5),(3,6),(4,5),(4,6),(5,6)]
-private def treeValues (i : Fin 6) : ℕ :=
-  tableHeight treeAnc treeLevel pairs[i.val]!.1 pairs[i.val]!.2
-private def optimum (i : Fin 6) : ℕ := if i = 0 then 1 else if i = 1 then 2 else 3
+private abbrev Taxon := Fin 4
+private abbrev TaxonPair := {s : Finset Taxon // s.card = 2}
+private def taxonT (x : Taxon) : Vertex := ⟨x.val + 3, by omega⟩
 
-example (i : Fin 6) : height (graph tree) 0 {pairs[i.val]!.1, pairs[i.val]!.2} = treeValues i :=
-  actual_height (by decide) (by decide) (by decide) (by decide) _ _
+-- One input for both algorithms. The taxa 0,1,2,3 denote a,b,c,d.
+private abbrev input (i j k : Taxon) : Prop :=
+  (i = 0 ∧ j = 1 ∧ k = 2) ∨ (i = 0 ∧ j = 2 ∧ k = 3)
 
--- ab, ac, ad, bc, bd, cd: the tree and the feasible competitor differ on bc alone.
-private def feasibleFour (h : Fin 6 → ℕ) : Prop :=
-  (∀ i, 1 ≤ h i ∧ h i ≤ 3) ∧ h 0 < h 1 ∧ h 0 < h 3 ∧ h 1 < h 2 ∧ h 1 < h 5
+open Cslib.Bioinformatics.Phylogenetics.Splits (Triplet)
+open WantedExt.Biology.AhoTreeCharacterizationWanted (ahoTree build ahoGraph ahoComponents)
 
-example : feasibleFour treeValues ∧ feasibleFour optimum ∧
-    (∑ i, treeValues i) = 14 ∧ (∑ i, optimum i) = 15 := by
-  unfold feasibleFour
+private def trips : Set (Triplet Taxon) := {t | input t.x t.y t.z}
+
+-- Give Mathlib's finite reachability algorithm the cherry edges of these two triplets.
+private abbrev cherry (C : Finset Taxon) (x y : Taxon) : Prop :=
+  x ∈ C ∧ y ∈ C ∧ x = 0 ∧ ((y = 1 ∧ 2 ∈ C) ∨ (y = 2 ∧ 3 ∈ C))
+
+private abbrev cherries (C : Finset Taxon) := SimpleGraph.fromRel (cherry C)
+
+private instance (C : Finset Taxon) : DecidableRel (cherries C).Adj := fun x y =>
+  inferInstanceAs (Decidable (x ≠ y ∧ (cherry C x y ∨ cherry C y x)))
+
+private theorem aho_eq (C : Finset Taxon) : ahoGraph trips C = cherries C := by
+  apply congrArg SimpleGraph.fromRel
+  funext x y
+  apply propext
+  constructor
+  · rintro ⟨hx, hy, ⟨i,j,k⟩, ht, rfl, rfl, hk⟩
+    change input i j k at ht
+    rcases ht with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact ⟨hx, hy, rfl, Or.inl ⟨rfl, hk⟩⟩
+    · exact ⟨hx, hy, rfl, Or.inr ⟨rfl, hk⟩⟩
+  · rintro ⟨hx, hy, rfl, ⟨rfl, hk⟩ | ⟨rfl, hk⟩⟩
+    · exact ⟨hx, hy, ⟨0,1,2⟩, Or.inl ⟨rfl,rfl,rfl⟩, rfl, rfl, hk⟩
+    · exact ⟨hx, hy, ⟨0,2,3⟩, Or.inr ⟨rfl,rfl,rfl⟩, rfl, rfl, hk⟩
+
+private def parts (C : Finset Taxon) := C.image fun x => C.filter ((cherries C).Reachable x)
+
+private theorem parts_eq (C : Finset Taxon) : ahoComponents trips C = parts C := by
+  apply Finset.image_congr
+  intro x _
+  ext y
+  simp only [Finset.mem_filter, aho_eq]
+
+private theorem singleton_build (k : ℕ) (a : Taxon) : build (k+1) trips {a} = some {{a}} := by
+  rw [build]
+  simp
+
+private theorem split_build (k : ℕ) (C D E : Finset Taxon) (A B : Finset (Finset Taxon))
+    (non : C.Nonempty) (big : C.card ≠ 1) (diff : D ≠ E) (split : parts C = {D,E})
+    (hd : build k trips D = some A) (he : build k trips E = some B) :
+    build (k+1) trips C = some (insert C (A ∪ B)) := by
+  rw [build]
+  simp [non, big, parts_eq, split, Finset.card_pair diff, hd, he]
+
+private def treeClusters : Finset (Finset Taxon) :=
+  univ.image fun c : Vertex => univ.filter fun x : Taxon => anc treeAnc c (taxonT x)
+
+-- The production BUILD returns exactly the descendant leaf sets of the tested seven-vertex tree.
+example : ahoTree trips = some treeClusters := by
+  let ab : Finset Taxon := {0,1}
+  let abc : Finset Taxon := {0,1,2}
+  have h₁ := split_build 1 ab {0} {1} {{0}} {{1}} (by decide) (by decide) (by decide)
+    (by decide) (singleton_build 0 0) (singleton_build 0 1)
+  have h₂ := split_build 2 abc ab {2} _ {{2}} (by decide) (by decide) (by decide)
+    (by decide) h₁ (singleton_build 1 2)
+  have h₃ := split_build 3 univ abc {3} _ {{3}} (by decide) (by decide) (by decide)
+    (by decide) h₂ (singleton_build 2 3)
+  change build 4 trips univ = some treeClusters
+  rw [h₃]
+  decide
+
+private def treeValues (p : TaxonPair) : ℕ :=
+  univ.sup treeLevel - (univ.filter fun c => ∀ x ∈ p.1, anc treeAnc c (taxonT x)).sup treeLevel
+
+example (i j : Taxon) (ne : i ≠ j) :
+    height (graph tree) 0 {taxonT i,taxonT j} = treeValues ⟨{i,j}, card_pair ne⟩ := by
+  rw [actual_height (A := treeAnc) (g := treeLevel) (by decide) (by decide) (by decide) (by decide)]
+  simp [treeValues, tableHeight]
+
+private def competitor (p : TaxonPair) : ℕ := if p.1 = {1,2} then 3 else treeValues p
+
+-- In the production IP, both assignments are feasible. Only bc changes, from 2 to 3.
+set_option maxRecDepth 8192 in
+example : Feasible (precedence input) 3 treeValues ∧ Feasible (precedence input) 3 competitor ∧
+    (∑ p, treeValues p) = 14 ∧ (∑ p, competitor p) = 15 := by
+  unfold Feasible precedence
+  dsimp only
   decide
 
 -- Figure 6: the network has nine vertices (one reticulation), the tree seven. On their
@@ -132,7 +208,6 @@ private def figSix : Rows 9 := #[[],[0],[1],[2],[0,2],[3],[3],[4],[1]]
 private def figSixAnc : Rows 9 := #[[0],[0,1],[0,1,2],[0,1,2,3],[0,1,2,4],
   [0,1,2,3,5],[0,1,2,3,6],[0,1,2,4,7],[0,1,8]]
 private def figSixLevel : Fin 9 → ℕ := level #[0,1,2,3,3,4,4,4,2]
-private def taxonT (x : Fin 4) : Fin 7 := ⟨x.val + 3, by omega⟩
 private def taxonN (x : Fin 4) : Fin 9 := ⟨x.val + 5, by omega⟩
 
 example : ¬ Nonempty (Fin 7 ≃ Fin 9) ∧ ∀ i j : Fin 4, i ≠ j →
