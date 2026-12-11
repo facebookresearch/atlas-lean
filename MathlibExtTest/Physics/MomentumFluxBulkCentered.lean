@@ -51,7 +51,7 @@ public theorem trace_identity
         m * n * (∑ i : Fin 3, (u i) ^ 2) +
           ∑ i : Fin 3, m * ∫ v, (v i - u i) * (v i - u i) * f v := by
   intro n u
-  obtain ⟨hraw, hsplit⟩ := MathlibExt.Physics.momentum_flux_bulk_centered
+  obtain ⟨hraw, hsplit⟩ := WantedExt.Physics.momentum_flux_bulk_centered
     m f hm hf hf_nonneg hf_integrable hf_second hn_pos
   refine ⟨integrable_finsetSum _ (fun i _ => hraw i i), ?_⟩
   rw [integral_finsetSum _ (fun i _ => hraw i i), Finset.mul_sum]
@@ -81,7 +81,7 @@ public theorem offDiagonal_positive
       (v 1 - (∫ w, w 1 * f w) / (∫ w, f w)) * f v) = 0) :
     Integrable (fun v => v 0 * v 1 * f v) volume ∧
       0 < m * ∫ v, v 0 * v 1 * f v := by
-  obtain ⟨hraw, hsplit⟩ := MathlibExt.Physics.momentum_flux_bulk_centered
+  obtain ⟨hraw, hsplit⟩ := WantedExt.Physics.momentum_flux_bulk_centered
     m f hm hf hf_nonneg hf_integrable hf_second hn_pos
   refine ⟨hraw 0 1, ?_⟩
   have h := hsplit 0 1

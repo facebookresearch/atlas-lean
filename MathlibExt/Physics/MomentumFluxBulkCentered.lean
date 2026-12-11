@@ -22,9 +22,9 @@ then integrates the expansion of the centered product for positive number densit
 
 ## Main results
 
-- `WantedExt.Physics.momentum_flux_bulk_centered`, declared in this module, proves
-  integrability of all raw second moments and decomposes every momentum-flux entry
-  into bulk and centered parts.
+- `WantedExt.Physics.momentum_flux_bulk_centered`, declared in this module under its full
+  name, proves integrability of all raw second moments and decomposes every momentum-flux
+  entry into bulk and centered parts.
 
 Sources: Richard Fitzpatrick, *Plasma Physics*, "Moments of Distribution Function",
 https://farside.ph.utexas.edu/teaching/plasma/Plasma/node45.html, Eqs. (4.9), (4.11)–(4.12)
@@ -35,7 +35,7 @@ public section
 
 open MeasureTheory
 
-namespace MathlibExt.Physics
+namespace WantedExt.Physics
 
 /-- Bulk and centered parts of the momentum-flux tensor: for a single species with mass `m > 0`
 and measurable nonnegative velocity density `f` on three-dimensional Euclidean space, with finite
@@ -113,4 +113,4 @@ public theorem momentum_flux_bulk_centered
   rw [hint, ← hmean i, ← hmean j]
   ring
 
-end MathlibExt.Physics
+end WantedExt.Physics
