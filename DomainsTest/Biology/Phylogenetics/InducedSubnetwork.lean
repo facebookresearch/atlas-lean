@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.InducedSubnetwork
+import Mathlib.Logic.Equiv.Basic
 
 @[expose] public section
 
@@ -96,3 +97,69 @@ example : restrict sample {4} = {oneEdge} := by
 
 example : restrict (restrict sample {4, 5}) {4} = restrict sample {4} :=
   restrict_restrict _ (by decide)
+
+private inductive Taxon | A | B deriving DecidableEq
+
+private def spoke (n : ℕ) (x : Taxon) : Route :=
+  ⟨match x with | .A => n + 1 | .B => n + 2, ∅, by cases x <;> omega, by simp⟩
+
+private def starPaths (n : ℕ) : Finset Route := {spoke n .A, spoke n .B}
+
+private theorem spoke_mem (n : ℕ) (x : Taxon) : spoke n x ∈ starPaths n := by
+  cases x <;> simp [starPaths]
+
+private theorem mem_starPaths {n : ℕ} {p : Route} (hp : p ∈ starPaths n) : ∃ x, p = spoke n x := by
+  rcases Finset.mem_insert.mp hp with h | h
+  · exact ⟨.A, h⟩
+  · exact ⟨.B, Finset.mem_singleton.mp h⟩
+
+private noncomputable def star (n : ℕ) : LabelledNetwork Taxon where
+  paths := starPaths n
+  network := by
+    have emptyInside {p} (hp : p ∈ starPaths n) : p.inside = ∅ := by
+      obtain ⟨x, rfl⟩ := mem_starPaths hp; rfl
+    refine ⟨⟨?_, ?_⟩, ⟨_, Finset.mem_image_of_mem Route.tip (spoke_mem n .A)⟩, rfl, ?_, ?_⟩
+    · intro p _ q hq; simp [emptyInside hq]
+    · intro p hp q hq v hv; simp [emptyInside hp] at hv
+    · intro p hp v hv; simp [emptyInside hp] at hv
+    · rintro ⟨v, ⟨p, hp, hv⟩, -⟩; simp [emptyInside hp] at hv
+  label := Equiv.ofBijective
+    (fun x => ⟨(spoke n x).tip, Finset.mem_image_of_mem Route.tip (spoke_mem n x)⟩) (by
+      constructor
+      · intro x y he
+        have h : (spoke n x).tip = (spoke n y).tip := congrArg Subtype.val he
+        cases x <;> cases y <;> simp_all [spoke]
+      · intro v
+        obtain ⟨p, hp, he⟩ := Finset.mem_image.mp v.property
+        obtain ⟨x, rfl⟩ := mem_starPaths hp
+        exact ⟨x, Subtype.ext he⟩)
+
+-- The same names A and B occupy coordinates (1, 2) and (3, 4), respectively.
+private def renumber : ℕ ≃ ℕ := (Equiv.swap 1 3).trans (Equiv.swap 2 4)
+
+private theorem spoke_match (x : Taxon) : (spoke 0 x).Matches renumber (spoke 2 x) := by
+  refine ⟨by decide, ?_, ?_, ?_⟩
+  · cases x <;> decide
+  · intro v; simp [spoke]
+  · cases x <;> decide
+
+private noncomputable def starIso : LeafIsomorphism (star 0) (star 2) where
+  vertex := renumber
+  root := by decide
+  leaves x := by cases x <;> decide
+  forth p hp := by
+    obtain ⟨x, rfl⟩ := mem_starPaths hp
+    exact ⟨spoke 2 x, spoke_mem 2 x, spoke_match x⟩
+  back q hq := by
+    obtain ⟨x, rfl⟩ := mem_starPaths hq
+    exact ⟨spoke 0 x, spoke_mem 0 x, spoke_match x⟩
+
+example : NetworkEquivalent (star 0) (star 2) := starIso.networkEquivalent
+
+example : (starIso.restrictTo {Taxon.A} (by decide)).vertex 1 = 3 :=
+  (starIso.restrictTo {Taxon.A} (by decide)).leaves ⟨Taxon.A, by decide⟩
+
+-- This permutation preserves the order of the two vertices on the path 0 → 2,
+-- but it moves the root. It is therefore not even a match of this path with itself.
+example : ¬ (spoke 0 .B).Matches (Equiv.swap 0 1) (spoke 0 .B) :=
+  fun h => (by decide : (Equiv.swap 0 1) (0 : ℕ) ≠ 0) h.root
