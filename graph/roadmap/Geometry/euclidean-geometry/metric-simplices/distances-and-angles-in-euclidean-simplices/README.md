@@ -10,7 +10,7 @@ Pick three vertices and read the angle at the middle one. Equal edge lengths fix
 
 - [Equal edge lengths give angles of sixty degrees](equal-edges.md)
 - [Acute angles of a simplex](acute-angles.md)
-- [Equilateral simplices are acute-angled](equilateral-implies-acute.md)
+- [Equilateral simplices are acute-angled](equilateral-implies-acute.md) — use this when only acuteness matters, not the exact angle.
 
 ## In Mathlib
 
