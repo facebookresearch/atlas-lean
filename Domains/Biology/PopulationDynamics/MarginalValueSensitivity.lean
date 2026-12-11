@@ -559,7 +559,6 @@ theorem vertical_scaling (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x 
       · intro hlt; by_contra! hle; exact (not_lt_of_ge (mul_nonneg hle hpos.le)) hlt
     rw [hsign, heq, sub_neg]
   · rw [div_eq_zero_iff, or_iff_left hc.ne]
-    change _ = 0 ↔ H.weight i * (x * G t) = H.meanGain x (H.stay x)
     conv_rhs => rw [← sub_eq_zero, ← heq, mul_eq_zero, or_iff_left hpos.ne']
 
 /-- **Vertical scaling lengthens focal residence in a heterogeneous habitat.** Suppose there
