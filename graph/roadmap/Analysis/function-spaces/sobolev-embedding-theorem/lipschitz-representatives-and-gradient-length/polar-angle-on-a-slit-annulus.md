@@ -12,12 +12,13 @@ For $x\in\Omega$, let $u(x)$ be the unique angle $\theta\in(0,2\pi)$ with $x=|x|
 
 - [Euclidean space $\mathbb{R}^n$](../e.md)
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
-- [Weak derivative](../is-weak-deriv.md)
+- [Weak derivative of order `m` on a set](../../sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md): take order one, with smooth test functions compactly supported inside the slit annulus. No derivative across the removed radius is being taken.
 
-## Expansion
+## Proof depends on
 
-Supply the bounded weak derivatives of the angle branch and the comparison across the deleted radius in Example 3.33 (p. 81).
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): for $z=x_1+ix_2$ in the slit annulus use $u(z)=\pi+\operatorname{Im}\operatorname{Log}(-z)$, not the principal argument of $z$. Thus $\nabla u=(-x_2,x_1)/|z|^2$, bounded on the annulus; integrating on a small ball contained in the domain gives local Lipschitz continuity. At radius $3/2$ the angles $h$ and $2\pi-h$ have values tending to opposite ends of the branch while their Euclidean distance tends to zero, ruling out every stated global Hölder bound.
+- [Integration by parts on `ℝⁿ`](../../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): for each compactly supported test in the domain, localize the smooth branch by a smooth cutoff equal to one near the test support before extending by zero. The classical partials therefore represent the weak partials on the domain; both they and $u$ are bounded.
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§3.4, Example 3.33, p. 81](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=84), with the Hölder convention in [§3.3, p. 75](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=78).
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§3.4, Example 3.33, p. 81](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=84), with the Hölder convention in [§3.3, p. 75](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=78). For the classical-to-weak derivative step see §1.1, Definition 1.2 and Remarks 1.3(1), pp. 2–3.
