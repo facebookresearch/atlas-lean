@@ -7,7 +7,7 @@ For a machine with $s$ states, $\ell$ tape letters and exactly $I$ instructions,
 ## Depends on
 
 - [Marked heptagonal tiles and the general tiling problem](marked-heptagonal-tiles.md)
-- [Halting of a single-tape machine](../../../computability/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
+- [Halting on a semi-infinite tape](semi-infinite-tape-halting.md)
 
 ## Proof depends on
 

@@ -10,6 +10,7 @@ No algorithm decides, given a finite set of marked heptagonal prototiles, whethe
 ## Proof depends on
 
 - [Reducing nonhalting to tiling the heptagrid](nonhalting-to-heptagrid-tiling.md)
+- [Simulating a two-way tape on a semi-infinite tape](two-way-to-semi-infinite-tape.md)
 - [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Sources
