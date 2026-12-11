@@ -118,14 +118,14 @@ theorem integral_signalDensity_mul {n : ℕ} (L : Set.Ioi (0 : ℝ)) (f : V[n] �
   rw [integral_image_eq_integral_abs_det_fderiv_smul volume measurableSet_closedBall
     (fun x _ => (hf x).hasFDerivAt.hasFDerivWithinAt) hi]
   change _ = ∫ x, g (f x) ∂(volume Q[n,L])⁻¹ • volume.restrict Q[n,L]
+  have hw := mul_pos zero_lt_two L.property
   rw [integral_smul_measure, ENNReal.toReal_inv, Real.volume_pi_closedBall _ L.property.le,
-    Fintype.card_fin, ENNReal.toReal_ofReal (pow_nonneg (by positivity) _), smul_eq_mul,
-    ← integral_const_mul]
+    Fintype.card_fin, ENNReal.toReal_ofReal (pow_nonneg hw.le _), smul_eq_mul, ← integral_const_mul]
   apply setIntegral_congr_fun measurableSet_closedBall
   intro x hx
-  rw [density_at_image L f hi hx, smul_eq_mul, mul_inv_rev]
-  have h := abs_ne_zero.mpr (hj x hx)
-  field_simp
+  change |(fderiv ℝ f x).det| * (signalDensity L f (f x) * g (f x)) = _
+  rw [density_at_image L f hi hx, mul_inv_rev]
+  rw [← mul_assoc, ← mul_assoc, mul_inv_cancel₀ (abs_ne_zero.mpr (hj x hx)), one_mul]
 
 /-- The small-noise estimate subtracts the sum of the one-dimensional Gaussian noise entropies
 from the noiseless signal entropy, the integral of `-p log p` on the image of the cube, with
@@ -181,14 +181,15 @@ theorem entropyEstimate_eq {n : ℕ} (L : Set.Ioi (0 : ℝ)) (f : V[n] → V[n])
       fun x => (n : ℝ) * Real.log (2 * (L : ℝ)) + Real.log (J x) := by
     apply ae_cond_of_forall_mem measurableSet_closedBall
     intro x hx
+    change -Real.log (signalDensity L f (f x)) = _
     rw [density_at_image L f hi hx, Real.log_inv, neg_neg,
       Real.log_mul (pow_ne_zero _ (mul_pos zero_lt_two L.property).ne') (abs_ne_zero.mpr (hj x hx)),
       Real.log_pow]
   rw [entropyEstimate, integral_signalDensity_mul L f (hf.differentiable (by decide)) hi hj,
-    sum_noise_entropy]
+    sum_noise_entropy σ hσ]
   change (∫ x, -Real.log (signalDensity L f (f x)) ∂U) - _ = _
+  have : IsProbabilityMeasure U := (cubeIntervention n L).property
   rw [integral_congr_ae hae, integral_add (integrable_const _) hint]
-  haveI : IsProbabilityMeasure U := (cubeIntervention n L).property
   simp only [integral_const, probReal_univ, one_smul]
   ring
 
@@ -208,6 +209,7 @@ theorem entropyEstimate_perDimension_sub_logWidth {n : ℕ} (hn : 0 < n) (L : Se
       (1 + Real.log (2 * Real.pi)) / 2 - (∑ i, Real.log (σ i : ℝ)) / n := by
   rw [entropyEstimate_eq L f hf hi hj]
   have h : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  field_simp [h] <;> ring
+  field_simp [h]
+  ring
 
 end GaussianMapInformation

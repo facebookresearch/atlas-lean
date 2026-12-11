@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.Neuroscience.EffectiveInfoGaussianMap
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 @[expose] public section
@@ -33,9 +34,11 @@ example (L : Set.Ioi (0 : ℝ)) (x : Fin 2 → ℝ) (hx : x ∈ Metric.closedBal
     signalDensity L id x = ((2 * (L : ℝ)) ^ 2)⁻¹ := by
   simp [signalDensity, hx, fderiv_id]
 
--- For the identity map with unit deviations, only the width and Gaussian constant remain.
+-- With the identity signal, deviations one and two contribute a single log two noise penalty.
 example (L : Set.Ioi (0 : ℝ)) :
-    entropyEstimate L (id : (Fin 2 → ℝ) → Fin 2 → ℝ) (fun _ => 1) (by simp) =
-      2 * Real.log (2 * (L : ℝ)) - (1 + Real.log (2 * Real.pi)) := by
-  rw [entropyEstimate_eq L id contDiff_id Function.injective_id.injOn (by simp [fderiv_id])]
-  norm_num [fderiv_id]
+    entropyEstimate L (id : (Fin 2 → ℝ) → Fin 2 → ℝ) ![1, 2]
+        (by intro i; fin_cases i <;> norm_num) =
+      2 * Real.log (2 * (L : ℝ)) - (1 + Real.log (2 * Real.pi)) - Real.log 2 := by
+  have hs (i : Fin 2) : (![1, 2] : Fin 2 → ℝ≥0) i ≠ 0 := by fin_cases i <;> norm_num
+  rw [entropyEstimate_eq L id contDiff_id Function.injective_id.injOn (by simp [fderiv_id]) _ hs]
+  norm_num [fderiv_id, Fin.sum_univ_two]
