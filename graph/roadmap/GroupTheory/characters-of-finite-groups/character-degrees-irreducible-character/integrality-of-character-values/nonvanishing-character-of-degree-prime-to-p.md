@@ -15,9 +15,9 @@ Let $G$ be a finite group, let $p$ be a prime, and let $C$ be a conjugacy class 
 - [Column orthogonality at the identity](../../burnside-s-p-a-q-b-theorem/regular-character-vanishes.md), for $\sum_V \dim V\,\chi_V(g) = 0$ over the irreducible representations up to isomorphism, as $g \ne 1$
 - [Character value at the identity](../../burnside-s-p-a-q-b-theorem/char-fun-one.md), for $\chi_V(1)=\dim V$.
 - [Character of the trivial representation](../../burnside-s-p-a-q-b-theorem/char-fun-triv.md), for the term $1$ of the trivial representation in that sum
-- [Character values are algebraic integers](../../burnside-s-p-a-q-b-theorem/character-is-integral.md), so that the terms with $p \mid \dim V$ add up to $p$ times an algebraic integer
+- [Character values are algebraic integers](../../burnside-s-p-a-q-b-theorem/character-is-integral.md)
 - [The elements integral over a commutative ring form a subalgebra](../../../../RingTheory/integral-extensions/algebraic-integers-ring.md), for that sum of algebraic integers
-- [An algebraic integer cannot solve $1 + p\beta = 0$ for a prime $p$](../../burnside-s-p-a-q-b-theorem/false-of-one-add-prime-mul-is-integral.md), so that the remaining terms cannot all vanish
+- [An algebraic integer cannot solve $1 + p\beta = 0$ for a prime $p$](../../burnside-s-p-a-q-b-theorem/false-of-one-add-prime-mul-is-integral.md)
 
 ## Sources
 
