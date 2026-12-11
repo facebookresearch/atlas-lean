@@ -1,34 +1,20 @@
-# Fourier transform of a polynomial as derivatives of the point mass
+# The Fourier transform of a polynomial distribution on the line
 
-Let $p(x)=\sum_\alpha c_\alpha x^\alpha$ be a complex polynomial in $n$ real variables (a finite sum). Regard $p$ as the tempered distribution $\langle T_p,\varphi\rangle=\int p(x)\varphi(x)\,d\lambda(x)$ for $d\lambda=(2\pi)^{-n/2}\,dm$ and ordinary Lebesgue measure $m$. For the angular Fourier transform,
-
-$$
- \mathcal F T_p=p(i\partial)\delta_0.
-$$
-
-Here $\delta_0$ is evaluation at the origin, and $p(i\partial)=\sum_\alpha c_\alpha i^{|\alpha|}\partial^\alpha$, where $|\alpha|$ is the sum of the entries of $\alpha$. In terms of a Schwartz test $\varphi$, the equality says precisely
-
-$$
- \langle\mathcal F T_p,\varphi\rangle=\bigl(p(-i\partial)\varphi\bigr)(0).
-$$
+On $\mathbb R$ use the forward Fourier transform with phase $e^{-2\pi i x\xi}$ and ordinary Lebesgue measure. Let a polynomial $p$ act on Schwartz tests by $\langle T_p,\varphi\rangle=\int_{\mathbb R}p(x)\varphi(x)\,dx$. The Fourier transform of $T_p$ is a finite linear combination of distributional derivatives of the point mass at zero, including the point mass itself. Here the $j$th derivative acts by $\langle\delta_0^{(j)},\varphi\rangle=(-1)^j\varphi^{(j)}(0)$.
 
 ## Depends on
 
-- [Angular Fourier transforms on tempered distributions](angular-fourier-transforms-on-tempered-distributions.md)
-- [Multi-index monomial](../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md)
+- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [Mixed Partial](../spaces-of-test-functions/mixed-partial.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [Fourier integral at an inverse continuous character](../../harmonic-analysis/continuous-character-fourier-integrals/fourier-integral.md)
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating the exponential kernel gives a frequency coordinate.
-- [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md): after integration by parts, invert the Schwartz transform at the origin.
-
-## Expansion
-
-Attach repeated coordinate integration by parts for a Schwartz test against the angular Fourier kernel in Driver’s Example 34.52, p. 747, using (32.5), p. 685.
+- [Fourier transforms of point masses and plane waves](fourier-duality-between-point-masses-and-characters.md): in cycle frequency the point mass at zero transforms to the constant one.
+- [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md): inversion on Schwartz tests gives the inverse on distributions. Differentiating the point mass repeatedly corresponds to multiplication by powers of the frequency; inversion and linearity give the stated span for polynomials.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=757), UC San Diego lecture notes, June 9, 2003, §34.5, Example 34.52, p. 747; §32.1, Theorem 32.3(7), (32.5), p. 685 (integration by parts); Notation 32.1, p. 683.
+- Peter Woit, [*Notes on Distributions*](https://www.math.columbia.edu/~woit/fourier-analysis/distributions.pdf#page=14), dated April 26, 2020, §5, pp. 11–14, especially p. 14 immediately after the displayed transform of the first derivative of the delta distribution.

@@ -1,10 +1,13 @@
-# Angular Fourier duality between point masses and characters
+# Fourier transforms of point masses and plane waves
 
-Let $a\in\mathbb R^n$ and let $\delta_a$ evaluate a Schwartz test at $a$. Set $e_a(\xi)=\exp(-ia\cdot\xi)$, interpreted as the distribution $T_{e_a}$ given by $\langle T_{e_a},\varphi\rangle=\int e_a(\xi)\varphi(\xi)\,d\lambda(\xi)$, where $d\lambda=(2\pi)^{-n/2}\,dm$ for Lebesgue measure $m$. In the angular-frequency convention,
+For $a\in\mathbb R$, let $\delta_a$ act on a Schwartz test by evaluation at $a$. Use cycle frequency on the line: $\mathcal F_c\varphi(\xi)=\int_{\mathbb R}e^{-2\pi i x\xi}\varphi(x)\,dx$, extended to distributions by bilinear transposition. Then, as tempered distributions,
 
 $$
- \mathcal F\delta_a=T_{e_a},\qquad \mathcal F^{-1}T_{e_a}=\delta_a.
+(\mathcal F_c\delta_a)(\xi)=e^{-2\pi i a\xi},\qquad
+\mathcal F_c\bigl(x\mapsto e^{2\pi i ax}\bigr)=\delta_a.
 $$
+
+With the symmetric angular normalization on $\mathbb R^n$ instead, the Fourier transform of the point mass at the origin is the constant distribution $(2\pi)^{-n/2}$. Each regular distribution here uses ordinary Lebesgue measure.
 
 ## Depends on
 
@@ -16,8 +19,10 @@ $$
 
 ## Proof depends on
 
-- [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md): Fourier inversion on Schwartz tests, with the frequency rescaled to the angular convention.
+- [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md): evaluate the transformed test at the support of the point mass.
+- [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md): Fourier inversion at $a$ evaluates the pairing of the positive-phase plane wave with the transform of a test.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=757), UC San Diego lecture notes, June 9, 2003, §34.5, Example 34.51, pp. 746–747, and Definition 34.45, p. 743; Notation 32.1, p. 683.
+- Peter Woit, [*Notes on Distributions*](https://www.math.columbia.edu/~woit/fourier-analysis/distributions.pdf#page=12), dated April 26, 2020, §5, both displayed shifted point-mass and plane-wave transforms on pp. 12–13.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=21), §11.6, Example 11.31, p. 307 (point mass at the origin in the symmetric angular convention).
