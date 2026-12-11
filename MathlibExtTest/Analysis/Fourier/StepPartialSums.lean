@@ -33,8 +33,17 @@ example : ∑ n ∈ Finset.Icc (-((5 : ℕ) : ℤ)) (5 : ℕ), (1 / (2 * π) : �
     Complex.exp ((n : ℂ) * I * (0 : ℝ)) = 1 / 2 :=
   FourierStepPartialSums.partialSum_step_zero stepAt stepAt_left stepAt_right 5
 
--- The limit of the partial sums at the jump.
+-- A genuinely `2π`-periodic step: `1` where `sin x > 0`, else `0`.
+private noncomputable def periodicStep : ℝ → ℂ := fun x ↦ if 0 < Real.sin x then 1 else 0
+
+private lemma periodicStep_periodic : Function.Periodic periodicStep (2 * π) := fun x ↦ by
+  simp [periodicStep, Real.sin_add_two_pi]
+
+-- The exercise's limit for the periodic step.
 example : Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc (-(N : ℤ)) N, (1 / (2 * π) : ℂ) *
-    (∫ x in (-π)..π, stepAt x * Complex.exp (-(n : ℂ) * I * x)) *
+    (∫ x in (-π)..π, periodicStep x * Complex.exp (-(n : ℂ) * I * x)) *
     Complex.exp ((n : ℂ) * I * (0 : ℝ))) atTop (𝓝 (1 / 2)) :=
-  FourierStepPartialSums.tendsto_partialSum_step_zero stepAt stepAt_left stepAt_right
+  FourierStepPartialSums.tendsto_partialSum_step_zero periodicStep periodicStep_periodic
+    (fun x hx ↦ by
+      simp [periodicStep, not_lt.mpr (Real.sin_neg_of_neg_of_neg_pi_lt hx.2 hx.1).le])
+    (fun x hx ↦ by simp [periodicStep, Real.sin_pos_of_pos_of_lt_pi hx.1 hx.2])
