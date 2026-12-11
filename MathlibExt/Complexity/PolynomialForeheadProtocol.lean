@@ -28,7 +28,10 @@ visible bits. Empty and unequal blocks are allowed.
 
 Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Exercise 4.4, p. 61. -/
+author draft dated 2016-02-22, Chapter 4, Exercise 4.4, p. 61. The exercise asks for $O(d)$
+bits in total for a degree-$d$ polynomial in $n$ bits split equally among $d+1$ players. The
+simultaneous protocol with one bit per player, its parity decoder, and its validity for arbitrary
+block sizes are proved here. -/
 theorem polynomial_forehead_protocol {V : Type*} {k : ℕ} (owner : V → Fin k)
     (terms : Finset (Finset V)) (degrees : ∀ S ∈ terms, S.card < k) :
     ∃ msg : (j : Fin k) → ({i : V // owner i ≠ j} → ZMod 2) → ZMod 2,
