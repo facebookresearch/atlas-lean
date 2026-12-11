@@ -36,7 +36,9 @@ $\prod_{i=1}^k (z - \lambda_i)$, where $\lambda_1, \dots, \lambda_k$ are
 `lam 0`, …, `lam (k - 1)`, with $|\lambda_1| > |\lambda_2| > \dots > |\lambda_k| > 0$.
 Let $S$ be the complex vector space of sequences $(u_n)_{n \ge 0}$ with
 $u_{n+k} + \sum_{j=0}^{k-1} c_j(n)\, u_{n+j} = 0$ for every $n \ge 0$. Quotients are read
-with $x / 0 = 0$.
+with $x / 0 = 0$. The page assumes every $\lambda_i$ nonzero; this hypothesis carries a leading
+underscore (`_hlam`) because the statement holds without it: Perron's theorems allow
+$\lambda_k = 0$ (§2, p. 25, and §3, p. 26), and clause 3 for $\lambda_i = 0$ follows from clause 1.
 
 1. (Poincaré) Every $u \in S$ either has $u_n = 0$ for all large $n$, or has $u_n \ne 0$ for
    all large $n$ and $u_{n+1}/u_n \to \lambda_i$ for some $i$.
@@ -51,15 +53,15 @@ convergent coefficients and roots of distinct moduli (clause 1), proved in §2, 
 aside the solutions that vanish from some index on) and p. 25, Eq. (11); §3, p. 26, Eq. (12),
 states clause 2 for an equation whose last coefficient, $c_0(n)$ here, is nonzero for every
 $n$, the general solution being a combination of the $k$ independent solutions it gives.
-Perron also allows $\lambda_k = 0$. H. Poincaré, *Sur les équations linéaires aux
-différentielles ordinaires et aux différences finies*, Amer. J. Math. 7 (1885), 203–258,
-<https://doi.org/10.2307/2369270>, §2, p. 213, states the ratio limit for coefficients that are
-polynomials in $n$. The sources do not prove clause 3. -/
+H. Poincaré, *Sur les équations linéaires aux différentielles ordinaires et aux différences
+finies*, Amer. J. Math. 7 (1885), 203–258, <https://doi.org/10.2307/2369270>, §2, p. 213,
+states the ratio limit for coefficients that are polynomials in $n$. The sources do not prove
+clause 3. -/
 public theorem_wanted poincare_perron_recurrence_asymptotics (k : ℕ) (hk : 0 < k)
     (c : Fin k → ℕ → ℂ) (cLim : Fin k → ℂ) (lam : Fin k → ℂ)
     (hc : ∀ j, Tendsto (c j) atTop (𝓝 (cLim j)))
     (hP : (X ^ k + ∑ j : Fin k, C (cLim j) * X ^ (j : ℕ) : ℂ[X]) = ∏ i : Fin k, (X - C (lam i)))
-    (hmod : StrictAnti fun i => ‖lam i‖) (hlam : ∀ i, lam i ≠ 0) :
+    (hmod : StrictAnti fun i => ‖lam i‖) (_hlam : ∀ i, lam i ≠ 0) :
     let S : Submodule ℂ (ℕ → ℂ) :=
       { carrier := {u | ∀ n, u (n + k) + ∑ j : Fin k, c j n * u (n + j) = 0}
         add_mem' := by
