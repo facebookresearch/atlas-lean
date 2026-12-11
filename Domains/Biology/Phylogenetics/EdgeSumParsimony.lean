@@ -425,7 +425,7 @@ noncomputable def switchingCost (s : N.retic → Bool) (x : ∀ v, N.State χ v)
 omit [Finite S] [Nonempty S] in
 /-- For a choice `s` of one incoming edge at each reticulation and an extension `x`, the
 network cost is its switching-tree cost plus the cost of the omitted edge at each reticulation.
-This identity uses the unsubdivided network edges, with no triangle inequality on `C`.
+This identity uses the original, unsuppressed network edges, with no triangle inequality on `C`.
 
 Sources: Kannan and Wheeler (2012), paragraph after Algorithm 3; real-cost identity derived here. -/
 theorem hardwiredCost_eq_switching_add (s : N.retic → Bool) (x : ∀ v, N.State χ v) :
@@ -438,6 +438,8 @@ theorem hardwiredCost_eq_switching_add (s : N.retic → Bool) (x : ∀ v, N.Stat
   congr 1
   · apply Finset.sum_congr rfl
     intro w _
+    let label (v : Option V) : S := (x v).val
+    change _ = C (label (N.switchedParent s w)) (label (some w))
     by_cases hw : w ∈ N.retic
     · cases hs : s ⟨w, hw⟩ <;> simp [hw, hs, switchedParent, a, b]
     · simp [hw, switchedParent, a]
@@ -466,10 +468,10 @@ theorem unit_switching_bounds [DecidableEq S] (s : N.retic → Bool) :
   refine ⟨x, hm.symm, le_ciInf (fun y => (min_le _ y).trans ?_), ?_⟩
   · rw [N.hardwiredCost_eq_switching_add χ c s]
     apply le_add_of_nonneg_right
-    apply Finset.sum_nonneg
-    intro r _
-    dsimp [c]
-    split <;> norm_num
+    have hn (i j : S) : 0 ≤ c i j := by
+      change 0 ≤ if i = j then (0 : ℝ) else 1
+      split <;> norm_num
+    exact Finset.sum_nonneg fun _ _ => hn _ _
   · rw [hm, ← N.hardwiredCost_eq_switching_add]
     exact min_le _ x
 
