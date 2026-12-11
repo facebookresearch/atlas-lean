@@ -241,7 +241,12 @@ theorem stepDistance_comm {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V
     change π u v * ((posWeightGraph C.weight).dist v u : ℝ) = _
     rw [SimpleGraph.dist_comm (u := v) (v := u)]
 
-private theorem strength_of_hops {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+/-- In a finite loopless connectome with symmetric nonnegative weights, a region at positive
+hop distance from another region has positive total connection strength.
+
+Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, after (9),
+<https://doi.org/10.1038/s41467-019-12915-x>; this follows from the first edge of a walk. -/
+theorem strength_of_hops {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     {x y : V} (h : 0 < (posWeightGraph C.weight).dist x y) : 0 < degree C.weight x := by
   obtain ⟨p⟩ := (SimpleGraph.dist_ne_zero_iff_ne_and_reachable.mp h.ne').2
   cases p with
