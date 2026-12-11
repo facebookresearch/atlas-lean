@@ -29,7 +29,7 @@ namespace MathlibExt.GraphTheory.ThomassePathConjectureAIMCombinatoricsProblem20
 Source: AIM workshop The Caccetta-Häggkvist conjecture, problem list (B. Sullivan, A summary of
 problems and results related to the Caccetta-Häggkvist conjecture),
 https://aimath.org/WWN/caccetta/caccetta.pdf, Conjecture 6.34 (Thomassé). UnsolvedMath record
-UM-20001079 (`AIM-COMBINATORICS-0204`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20001079 (`AIM-COMBINATORICS-0204`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Digraphs are Mathlib's `Digraph V` on a finite type `V`; a directed cycle with `m + 1` vertices is
 an injective cyclic sequence with consecutive arcs (`m = 0` a loop, `m = 1` a pair of opposite
