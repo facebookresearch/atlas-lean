@@ -70,9 +70,9 @@ private theorem scan_spec {β : Type*} (test : β → Bool) (words : List β) (n
 function $b$, on input $x$ this search returns a word $y$ of length $b(x)$ with $F(xy)$ true if
 one exists, and returns no word otherwise. The alphabet is given with a finite enumeration.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 7.7(4), p. 277, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, for the
-binary yes/no problem with $b(x)=|x|$; the witness search and length parameter are given here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The search over words of the prescribed
+suffix length is defined here. -/
 def suffixWitness (b : List α → ℕ) (F : List α → Bool) (x : List α) : Option (List α) :=
   let ys := EncodedDFA.wordsOfLength (α := α) (b x)
   scanSuffixCandidates (fun y => F (x ++ y)) ys ys.length
@@ -81,9 +81,9 @@ def suffixWitness (b : List α → ℕ) (F : List α → Bool) (x : List α) : O
 and passes the test on $xy$. No suffix is returned exactly when every suffix of that length
 fails the test.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 7.7(4), p. 277, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, for the
-binary equal-length existence predicate; the witness specification is proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The success and failure specifications
+of the search are proved here. -/
 theorem suffixWitness_spec (b : List α → ℕ) (F : List α → Bool) (x : List α) :
     (∀ y ∈ suffixWitness b F x, y.length = b x ∧ F (x ++ y) = true) ∧
     (suffixWitness b F x = none ↔ ∀ y, y.length = b x → F (x ++ y) = false) := by
@@ -102,9 +102,9 @@ theorem suffixWitness_spec (b : List α → ℕ) (F : List α → Bool) (x : Lis
 if the length function $b$ and test $F$ are total computable functions, so is the function that
 returns a successful suffix or reports that none exists.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 7.7(4), p. 277, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, which asks
-about existence of a binary suffix of length $|x|$; the general witness result is proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Computability of the witness-producing
+search for the given effective alphabet is proved here. -/
 theorem computable_suffixWitness [Primcodable α] {b : List α → ℕ} {F : List α → Bool}
     (hb : Computable b) (hF : Computable F) : Computable (suffixWitness b F) := by
   let ys (x : List α) := EncodedDFA.wordsOfLength (α := α) (b x)
@@ -136,8 +136,9 @@ theorem computable_suffixWitness [Primcodable α] {b : List α → ℕ} {F : Lis
 /-- **Deciding equal-length binary extensions.** If $F$ is a total computable Boolean test on
 binary words, then it is decidable whether some word $y$ with $|y|=|x|$ has $F(xy)$ true.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 7.7(4), p. 277, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Decidability of equal-length binary
+extension is proved here. -/
 theorem computablePred_exists_equalLength_suffix {F : List Bool → Bool} (hF : Computable F) :
     ComputablePred fun x => ∃ y : List Bool, y.length = x.length ∧ F (x ++ y) = true := by
   let _ : FinEnum Bool := FinEnum.ofList [false, true] (fun v => by cases v <;> simp)
