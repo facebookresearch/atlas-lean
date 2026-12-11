@@ -17,8 +17,8 @@ Suppose $U\subsetneq\mathbb C^n$ is a domain satisfying the disc compactness con
 
 ## Expansion
 
-Attach the directional disc radii, their logarithmic supremum, and the harmonic-majorant deformation proof on pp. 92–93, including the comparison-function approximation in Exercise 2.4.13, p. 82.
+Attach the directional radii, their logarithmic supremum and the analytic-disc deformation used on pp. 92–93. The proof takes its harmonic comparison function past the boundary by the reduction posed as an exercise in Exercise 2.4.13, p. 82.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.5, Theorem 2.5.6(iv) ⇒ (i), pp. 92–93, including Figure 2.15.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*, v4.5, §2.5, Theorem 2.5.6(iv) ⇒ (i), pp. 92–93](https://www.jirka.org/scv/scv.pdf#page=92), including Figure 2.15. The proof invokes the comparison-function reduction posed as an exercise in [§2.4, Exercise 2.4.13, p. 82](https://www.jirka.org/scv/scv.pdf#page=82).
