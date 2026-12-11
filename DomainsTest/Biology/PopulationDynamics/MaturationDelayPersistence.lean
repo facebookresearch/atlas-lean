@@ -52,10 +52,23 @@ example : (halfSurvival (1 / 6) (by norm_num)).update 0 (1 / 6) (1 / 6) = 1 / 6 
 example (M : Model) (h : Fin 1 → ℝ) :
     M.population 0 h 1 = M.update 0 (h 0) (h 0) := by
   rw [M.population_step 0 h 0]
-  simp [Model.population]
+  exact congrArg₂ (M.update 0) (M.population_initial 0 h 0) (M.population_initial 0 h 0)
 
 -- When the most recent history entry vanishes, a positive earlier entry still recruits.
 example (M : Model) (h : Fin 2 → ℝ) (h₀ : h 0 = 1) (h₁ : h 1 = 0) :
     M.population 1 h 2 = M.recruitment 1 := by
+  have hx : M.population 1 h 1 = 0 := (M.population_initial 1 h 1).trans h₁
+  have hy : M.population 1 h 0 = 1 := (M.population_initial 1 h 0).trans h₀
   rw [M.population_step 1 h 0]
-  simp [Model.population, Model.update, h₀, h₁]
+  change M.update 1 (M.population 1 h 1) (M.population 1 h 0) = _
+  simp [Model.update, hx, hy]
+
+-- At this peak the threshold is reached, not crossed: equality yields no persistence window.
+example (τ : ℕ) (hm : (halfSurvival (1 / 3) (by norm_num)).recruitment τ < 1) :
+    ¬ ∃ x, 0 < x ∧ (halfSurvival (1 / 3) (by norm_num)).update τ x x = x := by
+  apply Model.no_positive_of_peak_le _ _ hm
+  have hl : 0 < log 2 := log_pos (by norm_num)
+  have hr : log 2 / (log 2 + log 2) = (1 / 2 : ℝ) := by
+    apply (div_eq_iff (add_pos hl hl).ne').mpr
+    ring
+  norm_num [halfSurvival, hr, hl.ne']
