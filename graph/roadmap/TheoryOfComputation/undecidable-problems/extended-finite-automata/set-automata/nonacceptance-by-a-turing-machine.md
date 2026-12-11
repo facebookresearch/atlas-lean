@@ -12,7 +12,7 @@ Simulation recognizes acceptance. If a second machine recognized nonacceptance, 
 
 ## Proof depends on
 
-None.
+- [Universal simulation recognizes Turing-machine acceptance](universal-simulation-recognizes-acceptance.md)
 
 ## Sources
 
