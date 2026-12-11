@@ -70,11 +70,8 @@ Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (
 2026), a preprint, Chapter 3, Theorem 1.1.
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf
 
-Source: Claimed statement:
-`SoficGroups.SourceTopLevelCompressionFinal.exists_finitelyPresented_nonsofic_group`, in OpenAI's
-formal development `openai/ten-proofs` at `94bc0feb`, `ComparatorChallenges/D_NonSoficGroup.lean`,
-lines 30–33: a finitely presented group that is not sofic in that file's sense.
-https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/D_NonSoficGroup.lean#L30-L33
+Source: OpenAI's formal development `openai/ten-proofs` (revision 94bc0feb), an unrefereed
+development.
 -/
 public theorem_wanted NonsoficGroupExistence_holds : NonsoficGroupExistence
 
