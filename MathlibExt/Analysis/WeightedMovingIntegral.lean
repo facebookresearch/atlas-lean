@@ -38,17 +38,19 @@ theorem abs_sub_weighted_movingIntegral_le {a b M D : ℝ} (hab : a ≤ b) {f w 
     (hf u v).mul_continuousOn (hw.comp (continuous_const.sub continuous_id)).continuousOn
   have hM := (abs_nonneg (f 0)).trans (hfM 0)
   have edge (r u v : ℝ) : |∫ x in u..v, g r x| ≤ M * |v-u| := by
+    rw [← Real.norm_eq_abs]
     apply norm_integral_le_of_norm_le_const
     intro x _
+    rw [Real.norm_eq_abs]
     calc |f x * w (r - x)| = |f x| * |w (r - x)| := abs_mul _ _
          _ ≤ M * 1 := mul_le_mul (hfM _) (hw1 _) (abs_nonneg _) hM
          _ = M := mul_one _
   have ends : |(∫ x in t-b..t-a, g t x) - ∫ x in s-b..s-a, g t x| ≤
       M * |t-s| + M * |t-s| := by
     rw [integral_interval_sub_interval_comm' (hi ..) (hi ..) (hi ..)]
-    refine (abs_sub _ _).trans (add_le_add ?_ ?_)
-    · simpa only [sub_sub_sub_cancel_right] using edge t (s-a) (t-a)
-    · simpa only [sub_sub_sub_cancel_right] using edge t (s-b) (t-b)
+    refine (abs_sub_le _ 0 _).trans ?_
+    simpa only [sub_zero, zero_sub, abs_neg, sub_sub_sub_cancel_right] using
+      add_le_add (edge t (s-a) (t-a)) (edge t (s-b) (t-b))
   have mid : |(∫ x in s-b..s-a, g t x) - ∫ x in s-b..s-a, g s x| ≤
       (M * (D * |t-s|)) * (b-a) := by
     rw [← integral_sub (hi ..) (hi ..)]
