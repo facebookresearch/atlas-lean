@@ -1,6 +1,6 @@
 # The finite ratio gap for cut-point emptiness
 
-Let $\mathcal A$ be a rational probabilistic automaton over a finite alphabet $\Sigma$. Write $\mathcal A\in\mathrm{Empty}$ if its acceptance probability satisfies $\mathbb P_{\mathcal A}(w)\le 1/2$ for all $w\in\Sigma^*$. Let $s,s''$ be the corresponding starting states of the labeled Markov chain constructed from $\mathcal A$, and $r$ the ratio variation function of that chain.
+Let $\mathcal A$ be a rational probabilistic automaton over the binary alphabet $\Sigma=\{a,b\}$ with accepting set $F$ and start state $q_s\notin F$. Write $\mathcal A\in\mathrm{Empty}$ if its acceptance probability satisfies $\mathbb P_{\mathcal A}(w)\le 1/2$ for all $w\in\Sigma^*$. Let $s,s''$ be the corresponding starting states of the labeled Markov chain constructed from $\mathcal A$, and $r$ the ratio variation function of that chain.
 
 If $\mathcal A\notin\mathrm{Empty}$ then $49<r(s,s'')\le 51$. If $\mathcal A\in\mathrm{Empty}$ then $r(s,s'')\le 2$. In either case, $r(s'',s)\le 2$.
 
@@ -18,4 +18,4 @@ If $\mathcal A\notin\mathrm{Empty}$ then $49<r(s,s'')\le 51$. If $\mathcal A\in\
 
 ## Sources
 
-- D. Chistikov, S. Kiefer, A. S. Murawski and D. Purser, [“The Big-O Problem”](https://arxiv.org/pdf/2007.07694v6), *Logical Methods in Computer Science* 18(1):40 (2022), Lemma 4.7, pp. 40:12–40:13; Properties 4.3 and the definition of $\mathrm{Empty}$ following Theorem 4.2, p. 40:9.
+- D. Chistikov, S. Kiefer, A. S. Murawski and D. Purser, [“The Big-O Problem”](https://arxiv.org/pdf/2007.07694v6), *Logical Methods in Computer Science* 18(1):40 (2022), Lemma 4.7, pp. 40:12–40:14; Properties 4.3 and the definition of $\mathrm{Empty}$ following Theorem 4.2, p. 40:9.

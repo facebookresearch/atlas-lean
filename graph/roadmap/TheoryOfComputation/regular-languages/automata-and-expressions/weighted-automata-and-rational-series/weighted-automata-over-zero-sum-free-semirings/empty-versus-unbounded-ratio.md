@@ -1,6 +1,6 @@
 # Cut-point emptiness distinguishes bounded from infinite ratio variation
 
-Let $\mathcal A$ be a rational probabilistic automaton over a finite alphabet $\Sigma$. Write $\mathcal A\in\mathrm{Empty}$ if its acceptance probability satisfies $\mathbb P_{\mathcal A}(w)\le 1/2$ for all $w\in\Sigma^*$. Let $s,s'$ be the corresponding starting states of the labeled Markov chain constructed from $\mathcal A$, and $r$ the ratio variation function of that chain.
+Let $\mathcal A$ be a rational probabilistic automaton over the binary alphabet $\Sigma=\{a,b\}$ with accepting set $F$ and start state $q_s\notin F$. Write $\mathcal A\in\mathrm{Empty}$ if its acceptance probability satisfies $\mathbb P_{\mathcal A}(w)\le 1/2$ for all $w\in\Sigma^*$. Let $s,s'$ be the corresponding starting states of the labeled Markov chain constructed from $\mathcal A$, and $r$ the ratio variation function of that chain.
 
 If $\mathcal A\notin\mathrm{Empty}$ then $r(s,s')=\infty$. If $\mathcal A\in\mathrm{Empty}$ then $r(s,s')\le 2$. In either case, $r(s',s)\le 2$.
 
