@@ -22,4 +22,4 @@ A complex reflection is a nonidentity group element whose fixed space has comple
 
 Source: T. Douvropoulos, J. B. Lewis and A. H. Morales, *Hurwitz numbers for reflection groups III: Uniform formulas*, arXiv:2308.04751v1 (9 August 2023); *J. London Math. Soc.* 111 (2025), e70102, [§2.2, pp. 4–5, especially the combinatorial family on p. 5](https://arxiv.org/pdf/2308.04751v1#page=5), for the reflection-group definition, the product constraint and the two types of reflecting hyperplane.
 
-Source: F. Paulin, *Cours d’agrégation : algèbre et géométrie euclidienne et hermitienne*, Orsay, 2025–26, [E.56(3)–(4), pp. 142–143](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_Agregation.pdf#page=142), for the order and generation questions in the notation $m=de$, $p=e$.
+Source: F. Paulin, *Cours d’agrégation : algèbre et géométrie euclidienne et hermitienne*, Orsay, 2025–26, [Exercise E.56(4), pp. 142–143](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_Agregation.pdf#page=142), for generation by complex reflections, in the notation $m=de$, $p=e$.
