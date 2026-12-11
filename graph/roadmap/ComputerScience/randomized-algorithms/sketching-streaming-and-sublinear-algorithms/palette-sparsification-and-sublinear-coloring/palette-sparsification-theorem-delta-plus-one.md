@@ -12,7 +12,8 @@ Take the sparse-dense decomposition and split each list into three independent b
 
 ## Proof depends on
 
-- [Sparse-dense decomposition of graphs of maximum degree Delta into sparse vertices and almost-cliques](sparse-dense-decomposition-of-bounded-degree-graphs.md)
+- [Edge count in neighborhoods of sparse vertices](edge-count-in-neighborhoods-of-sparse-vertices.md)
+- [Sparse-dense decomposition into almost-cliques](sparse-dense-decomposition-into-almost-cliques.md)
 - [Almost-cliques are list-colorable from random samples via saturating matchings of the palette graph](almost-cliques-colored-via-palette-graph-matchings.md)
 - [$k$-degenerate graphs are $(k + 1)$-colorable](../../../../GraphTheory/graph-coloring/part-01/degeneracy-and-greedy-coloring/colorable.md)
 

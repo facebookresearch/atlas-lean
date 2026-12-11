@@ -16,7 +16,8 @@ Before the stream, sample the lists $L(v)$ of $O(\log n)$ colors, which fixes th
 - [Assadi-Chen-Khanna palette sparsification theorem for (Delta + 1)-coloring](palette-sparsification-theorem-delta-plus-one.md)
 - [The conflict graph of palette sparsification has O(n log^2 n) edges](conflict-graph-has-quasilinear-size.md)
 - [Jowhari-Sağlam-Tardos samplers: zero-relative-error L0 sampling in O(log^2 n) bits](../optimal-distinct-elements-and-lp-sampling/l0-sampler-with-log-squared-bits.md)
-- [Sparse-dense decomposition of graphs of maximum degree Delta into sparse vertices and almost-cliques](sparse-dense-decomposition-of-bounded-degree-graphs.md)
+- [Edge count in neighborhoods of sparse vertices](edge-count-in-neighborhoods-of-sparse-vertices.md)
+- [Sparse-dense decomposition into almost-cliques](sparse-dense-decomposition-into-almost-cliques.md)
 
 ## Sources
 
