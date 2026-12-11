@@ -245,6 +245,22 @@ public lemma descendedDifferential_apply
     (dΩ : ∀ p, TgtA A B Omega p →ₗ[A] TgtA A B Omega (p + 1)) (p : ℕ) (ω : ⋀[B]^p Omega) :
     descendedDifferential dΩ p ω = RestrictScalars.addEquiv A B _ (dΩ p ω) := rfl
 
+/-- Let `A` and `B` be commutative rings with `B` an `A`-algebra, and let `Omega` be a
+`B`-module. Given a family `dΩ` of `A`-linear maps between successive exterior powers of `Omega`
+after restriction of scalars, `descendedDifferential dΩ p` commutes with the action of
+`algebraMap A B a` on every degree-`p` form, for `p : ℕ` and `a : A`. -/
+private lemma descendedDifferential_algebraMap_smul
+    (dΩ : ∀ p, TgtA A B Omega p →ₗ[A] TgtA A B Omega (p + 1)) (p : ℕ) (a : A)
+    (ω : ⋀[B]^p Omega) :
+    descendedDifferential dΩ p (algebraMap A B a • ω) =
+      algebraMap A B a • descendedDifferential dΩ p ω := by
+  change RestrictScalars.addEquiv A B _ (dΩ p ((RestrictScalars.addEquiv A B
+      (⋀[B]^p Omega)).symm (algebraMap A B a • ω))) =
+    algebraMap A B a • RestrictScalars.addEquiv A B _
+      (dΩ p ((RestrictScalars.addEquiv A B (⋀[B]^p Omega)).symm ω))
+  rw [RestrictScalars.addEquiv_symm_map_algebraMap_smul, map_smul,
+    RestrictScalars.addEquiv_map_smul]
+
 /-- The squares of Tag 07HY, read on the exterior powers: a candidate family of descended
 differentials commutes with `⋀^p π` precisely when it agrees with the de Rham differential of
 `B` over `A` after applying `⋀^p π`. -/
@@ -360,12 +376,6 @@ private theorem descendedDifferential_leibniz
       b • descendedDifferential dΩ p ω + leftWedge p (SourceDeRham.targetD π b) ω := by
   let e := RestrictScalars.addEquiv A B (⋀[B]^(p + 1) Omega)
   let ei := RestrictScalars.addEquiv A B (⋀[B]^p Omega)
-  let _ : Module B (RestrictScalars A B (⋀[B]^p Omega)) :=
-    RestrictScalars.moduleOrig A B (⋀[B]^p Omega)
-  let _ : Module B (RestrictScalars A B (⋀[B]^(p + 1) Omega)) :=
-    RestrictScalars.moduleOrig A B (⋀[B]^(p + 1) Omega)
-  change e (dΩ p (ei.symm (b • ω))) = b • e (dΩ p (ei.symm ω)) +
-    leftWedge p (SourceDeRham.targetD π b) ω
   classical
   have hmem : ω ∈ Submodule.span A
       (Set.range fun c : Fin (p + 1) → B =>
@@ -418,19 +428,9 @@ private theorem descendedDifferential_leibniz
       have hswap : b • (a • v) = algebraMap A B a • (b • v) := by
         rw [IsScalarTower.algebraMap_smul B a (b • v)]
         exact (smul_comm a b v).symm
-      have hin : ei.symm (b • (a • v)) = a • ei.symm (b • v) := by
-        rw [hswap, RestrictScalars.addEquiv_symm_map_algebraMap_smul]
-      have hvsmul : ei.symm (a • v) = a • ei.symm v := by
-        rw [show a • v = algebraMap A B a • v from (IsScalarTower.algebraMap_smul B a v).symm,
-          RestrictScalars.addEquiv_symm_map_algebraMap_smul]
-      rw [hin, map_smul, RestrictScalars.addEquiv_map_smul, ih]
-      rw [hvsmul, smul_add, smul_smul]
-      have hleft : leftWedge p (SourceDeRham.targetD π b) (a • v) =
-          algebraMap A B a • leftWedge p (SourceDeRham.targetD π b) v := by
-        rw [show a • v = algebraMap A B a • v from
-          (IsScalarTower.algebraMap_smul B a v).symm, map_smul]
-      rw [hleft, map_smul, RestrictScalars.addEquiv_map_smul, smul_smul,
-        mul_comm (algebraMap A B a) b]
+      rw [hswap, descendedDifferential_algebraMap_smul, ih,
+        ← IsScalarTower.algebraMap_smul B a v, descendedDifferential_algebraMap_smul, map_smul,
+        smul_add, smul_comm (algebraMap A B a) b]
 
 /-- The biadditive map `(m, ω) ↦ (∇ m) ∧ ω + m ⊗ dΩ ω` whose lift is the extension of a
 connection to degree `p`. -/
@@ -506,10 +506,6 @@ public theorem connectionFormPair_algebraMap_smul
     (m : M) (ω : ⋀[B]^p Omega) (a : A) :
     connectionFormPair π dΩ nabla p m (algebraMap A B a • ω) =
       algebraMap A B a • connectionFormPair π dΩ nabla p m ω := by
-  let _ : Module B (RestrictScalars A B (⋀[B]^p Omega)) :=
-    RestrictScalars.moduleOrig A B (⋀[B]^p Omega)
-  let _ : Module B (RestrictScalars A B (⋀[B]^(p + 1) Omega)) :=
-    RestrictScalars.moduleOrig A B (⋀[B]^(p + 1) Omega)
   change TensorProduct.map LinearMap.id ((leftWedge p).flip (algebraMap A B a • ω))
         (nabla m) + m ⊗ₜ[B] descendedDifferential dΩ p (algebraMap A B a • ω) =
       algebraMap A B a •
@@ -518,15 +514,7 @@ public theorem connectionFormPair_algebraMap_smul
   rw [show (leftWedge p).flip (algebraMap A B a • ω) =
       algebraMap A B a • (leftWedge p).flip ω from map_smul _ _ _,
     TensorProduct.map_smul_right, LinearMap.smul_apply]
-  have hd : descendedDifferential dΩ p (algebraMap A B a • ω) =
-      algebraMap A B a • descendedDifferential dΩ p ω := by
-    change RestrictScalars.addEquiv A B _ (dΩ p ((RestrictScalars.addEquiv A B
-        (⋀[B]^p Omega)).symm (algebraMap A B a • ω))) =
-      algebraMap A B a • RestrictScalars.addEquiv A B _
-        (dΩ p ((RestrictScalars.addEquiv A B (⋀[B]^p Omega)).symm ω))
-    rw [RestrictScalars.addEquiv_symm_map_algebraMap_smul, map_smul,
-      RestrictScalars.addEquiv_map_smul]
-  rw [hd, TensorProduct.tmul_smul, ← smul_add]
+  rw [descendedDifferential_algebraMap_smul, TensorProduct.tmul_smul, ← smul_add]
 
 /-- The extension of a connection to degree `p`, as an additive map. -/
 public noncomputable def connectionFormAddMap
