@@ -21,6 +21,11 @@ open Function
 example : sym [false, true] 0 = 0 ∧ sym [false, true] 1 = 1 ∧ sym [false, true] 2 = 2 := by
   decide
 
+/-- Halving a symbol tells the bit `true` at position `1` from the end marker at position `2`. -/
+example : (if sym [false, true] 1 / 2 = 0 then sym [false, true] 1 else 0) = 1 ∧
+    (if sym [false, true] 2 / 2 = 0 then sym [false, true] 2 else 0) = 0 :=
+  ⟨sym_bit _ _, sym_bit _ _⟩
+
 /-- A one-statement program: `r₀ := |x|`. -/
 example : Exec [true, true] 3 (.prim (.len (0 : Fin 1))) (fun _ => 0) (fun _ => 2) := by
   have h : (fun _ : Fin 1 => 2) = (Prim.len (0 : Fin 1)).apply [true, true] (fun _ => 0) := by
@@ -30,5 +35,6 @@ example : Exec [true, true] 3 (.prim (.len (0 : Fin 1))) (fun _ => 0) (fun _ => 
 
 #print axioms Exec.det
 #print axioms Exec.bdd_left
+#print axioms sym_bit
 
 end Cslib.Complexity.LogReg
