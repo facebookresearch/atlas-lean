@@ -54,9 +54,12 @@ checking the predicted outcomes: a row is positive exactly when it contains a su
 item. Return the surviving set if these predictions match all observations, and no set
 otherwise. The second output counts matrix entries inspected by the two complete scans.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.3, Lemma 22.3.5 and Algorithm 22.3.2, pp. 419–420. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.3.1, Lemma 22.3.5 and Algorithm 22.3.2, pp. 419–420, give
+negative-test elimination and final consistency checking with $O(tN)$ time on disjunct
+matrices. Two full scans and the accompanying exact probe counter belong to this
+implementation. -/
 def decode (M : Matrix (Fin t) (Fin N) Bool) (y : Fin t → Bool) : Option (Finset (Fin N)) × ℕ :=
   let K := scans M y
   let R := rerun M K
