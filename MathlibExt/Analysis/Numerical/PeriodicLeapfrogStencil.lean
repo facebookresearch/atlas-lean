@@ -260,34 +260,18 @@ transposed forward difference equals `-D₋` as operators. -/
 theorem dPlusAdjoint_eq_neg_dMinus {N : ℕ} (h : ℝ) :
     dPlusAdjoint (N := N) h = -dMinus h := by
   funext u k
-  have hentry : ∀ j : Fin N, dPlusMatrix h j k =
-      ((if periodicSucc j = k then (1 : ℝ) else 0) - (if j = k then 1 else 0)) / h := by
-    intro j
-    show ((Pi.single k (1 : ℝ) : Fin N → ℝ) (periodicSucc j) -
-      (Pi.single k (1 : ℝ) : Fin N → ℝ) j) / h = _
-    rw [Pi.single_apply, Pi.single_apply]
-  have h1 : ∑ j : Fin N, (if periodicSucc j = k then (1 : ℝ) else 0) * u j =
-      u (periodicPred k) := by
-    have e : ∀ j : Fin N, (if periodicSucc j = k then (1 : ℝ) else 0) * u j =
-        if j = periodicPred k then u j else 0 := by
-      intro j
-      by_cases hje : periodicSucc j = k
-      · have hj : j = periodicPred k := by rw [← pred_succ j, hje]
-        rw [hj]; simp [succ_pred]
-      · have hj : j ≠ periodicPred k := fun hj => hje (by rw [hj, succ_pred])
-        simp [hje, hj]
-    rw [Finset.sum_congr rfl (fun j _ => e j)]
-    simp
-  have h2 : ∑ j : Fin N, (if j = k then (1 : ℝ) else 0) * u j = u k := by
-    simp
-  have hterm : ∀ j : Fin N, ((if periodicSucc j = k then (1 : ℝ) else 0) -
-      (if j = k then 1 else 0)) / h * u j =
-      ((if periodicSucc j = k then (1 : ℝ) else 0) * u j -
-        (if j = k then 1 else 0) * u j) * h⁻¹ := fun j => by ring
+  have h1 : ∑ j : Fin N, (Pi.single k (1 : ℝ) : Fin N → ℝ) (periodicSucc j) * u j =
+      u (periodicPred k) :=
+    (reindex_shift (Pi.single k 1) u).trans (sum_single_mul N k (fun j => u (periodicPred j)))
+  have hterm : ∀ j : Fin N, dPlusMatrix h j k * u j =
+      ((Pi.single k (1 : ℝ) : Fin N → ℝ) (periodicSucc j) * u j -
+        (Pi.single k (1 : ℝ) : Fin N → ℝ) j * u j) * h⁻¹ := fun j => by
+    simp only [dPlusMatrix, dPlus, Matrix.of_apply]
+    ring
   have hsum : dPlusAdjoint (N := N) h u k = ∑ j : Fin N, dPlusMatrix h j k * u j := by
     simp only [dPlusAdjoint, Matrix.mulVec, dotProduct, Matrix.transpose_apply]
-  rw [hsum, Finset.sum_congr rfl (fun j _ => by rw [hentry j, hterm j]), ← Finset.sum_mul,
-    Finset.sum_sub_distrib, h1, h2]
+  rw [hsum, Finset.sum_congr rfl (fun j _ => hterm j), ← Finset.sum_mul,
+    Finset.sum_sub_distrib, h1, sum_single_mul N k u]
   show (u (periodicPred k) - u k) * h⁻¹ = -(dMinus h u k)
   simp only [dMinus, Pi.neg_apply, div_eq_mul_inv]
   ring

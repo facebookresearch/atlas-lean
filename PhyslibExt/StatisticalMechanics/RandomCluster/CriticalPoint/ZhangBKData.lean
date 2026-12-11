@@ -75,34 +75,40 @@ lemma zbd_atLeastTwo_halfMeasure_zero :
 
 /-! ## A. Boxes hitting the infinite cluster -/
 
+/-- The event that some site of `S` is in an infinite cluster. -/
+def zbd_sideHasInfinite {d : ℕ} (S : Set (Site d)) :
+    Set (ConfigSpace (Sym2 (Site d))) :=
+  {omega | ∃ x ∈ S, (cluster d omega x).Infinite}
+
+lemma zbd_sideHasInfinite_measurableSet {d : ℕ} (S : Set (Site d)) :
+    MeasurableSet (zbd_sideHasInfinite S) := by
+  have heq : zbd_sideHasInfinite S =
+      ⋃ x : Site d, ⋃ (_hx : x ∈ S), {omega | (cluster d omega x).Infinite} := by
+    ext omega
+    simp [zbd_sideHasInfinite]
+  rw [heq]
+  apply MeasurableSet.iUnion
+  intro x
+  apply MeasurableSet.iUnion
+  intro hx
+  exact measurableSet_clusterInfinite x
+
+lemma zbd_sideHasInfinite_isIncreasing {d : ℕ} (S : Set (Site d)) :
+    IsIncreasing (zbd_sideHasInfinite S) := by
+  intro omega omega' hle
+  rintro ⟨x, hxS, hxinf⟩
+  exact ⟨x, hxS, hxinf.mono (cluster_mono hle x)⟩
+
 /-- The event that some site of the box of radius `n` is in an infinite cluster. -/
 def zbd_boxHitsInfinite (n : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {ω | ∃ x : Site 2, x ∈ box 2 n ∧ (cluster 2 ω x).Infinite}
 
-lemma zbd_boxHitsInfinite_isIncreasing (n : ℕ) : IsIncreasing (zbd_boxHitsInfinite n) := by
-  intro ω ω' hle
-  rintro ⟨x, hx, hinf⟩
-  exact ⟨x, hx, hinf.mono (cluster_mono hle x)⟩
+lemma zbd_boxHitsInfinite_isIncreasing (n : ℕ) : IsIncreasing (zbd_boxHitsInfinite n) :=
+  zbd_sideHasInfinite_isIncreasing (box 2 n)
 
 lemma zbd_boxHitsInfinite_measurableSet (n : ℕ) :
-    MeasurableSet (zbd_boxHitsInfinite n) := by
-  have heq : zbd_boxHitsInfinite n = ⋃ x : Site 2,
-      if x ∈ box 2 n then {ω | (cluster 2 ω x).Infinite} else ∅ := by
-    ext ω
-    simp only [zbd_boxHitsInfinite, Set.mem_ofPred_eq, Set.mem_iUnion]
-    constructor
-    · rintro ⟨x, hx, hinf⟩
-      exact ⟨x, by simp [hx, hinf]⟩
-    · rintro ⟨x, hx⟩
-      by_cases hxb : x ∈ box 2 n
-      · exact ⟨x, hxb, by simpa [hxb] using hx⟩
-      · simp [hxb] at hx
-  rw [heq]
-  apply MeasurableSet.iUnion
-  intro x
-  by_cases hx : x ∈ box 2 n
-  · simpa [hx] using (measurableSet_clusterInfinite (d := 2) x)
-  · simp [hx]
+    MeasurableSet (zbd_boxHitsInfinite n) :=
+  zbd_sideHasInfinite_measurableSet (box 2 n)
 
 lemma zbd_boxHitsInfinite_mono : Monotone zbd_boxHitsInfinite := by
   intro n m hnm ω
@@ -241,30 +247,6 @@ lemma zbd_connectedWithinBox_measurableSet {d : ℕ} (x y : Site d) (n : ℕ) :
       simp [zbd_connectedWithinBox, hx]
     rw [this]
     exact MeasurableSet.empty
-
-/-- The event that some site of `S` is in an infinite cluster. -/
-def zbd_sideHasInfinite {d : ℕ} (S : Set (Site d)) :
-    Set (ConfigSpace (Sym2 (Site d))) :=
-  {omega | ∃ x ∈ S, (cluster d omega x).Infinite}
-
-lemma zbd_sideHasInfinite_measurableSet {d : ℕ} (S : Set (Site d)) :
-    MeasurableSet (zbd_sideHasInfinite S) := by
-  have heq : zbd_sideHasInfinite S =
-      ⋃ x : Site d, ⋃ (_hx : x ∈ S), {omega | (cluster d omega x).Infinite} := by
-    ext omega
-    simp [zbd_sideHasInfinite]
-  rw [heq]
-  apply MeasurableSet.iUnion
-  intro x
-  apply MeasurableSet.iUnion
-  intro hx
-  exact measurableSet_clusterInfinite x
-
-lemma zbd_sideHasInfinite_isIncreasing {d : ℕ} (S : Set (Site d)) :
-    IsIncreasing (zbd_sideHasInfinite S) := by
-  intro omega omega' hle
-  rintro ⟨x, hxS, hxinf⟩
-  exact ⟨x, hxS, hxinf.mono (cluster_mono hle x)⟩
 
 /-! ## C. Two-scale merge -/
 
@@ -571,34 +553,36 @@ lemma zbd_neg_mem_box (n : ℕ) {x : Site 2} (h : x ∈ box 2 n) : -x ∈ box 2 
   intro i
   simpa using h i
 
+/-- A site set `S` meets an infinite cluster of the quarter-turned configuration
+  `kdi_rotConfig omega` iff `rot90Fun ⁻¹' S` meets an infinite cluster of `omega`. -/
+private lemma zbd_rotConfig_mem_sideHasInfinite_iff (omega : ConfigSpace (Sym2 (Site 2)))
+    (S : Set (Site 2)) :
+    kdi_rotConfig omega ∈ zbd_sideHasInfinite S ↔
+      omega ∈ zbd_sideHasInfinite (rot90Fun ⁻¹' S) := by
+  constructor
+  · rintro ⟨x, hx, hinf⟩
+    refine ⟨rot90Inv x, ?_, (zbd_rot_clusterInfinite_iff omega x).mp hinf⟩
+    have hfx : rot90Fun (rot90Inv x) = x := Equiv.apply_symm_apply rot90Equiv x
+    rw [Set.mem_preimage, hfx]
+    exact hx
+  · rintro ⟨y, hy, hinf⟩
+    refine ⟨rot90Fun y, hy, ?_⟩
+    have hiy : rot90Inv (rot90Fun y) = y := Equiv.symm_apply_apply rot90Equiv y
+    rw [zbd_rot_clusterInfinite_iff, hiy]
+    exact hinf
+
 lemma zbd_centered_opposite_rotation (n : ℕ) :
     zrs_sideFamily (zbd_sideHasInfinite (zbd_centeredLeftSide n)) 1 =
       zbd_sideHasInfinite (zbd_centeredRightSide n) := by
   ext omega
   change kdi_rotConfig (kdi_rotConfig omega) ∈
       zbd_sideHasInfinite (zbd_centeredLeftSide n) ↔ _
-  constructor
-  · rintro ⟨x, hx, hinf⟩
-    refine ⟨rot90Inv (rot90Inv x), ?_, ?_⟩
-    · rw [zbd_rotInv_sq]
-      exact ⟨zbd_neg_mem_box n hx.1, by rw [Pi.neg_apply, hx.2]; simp⟩
-    · exact (zbd_rot_clusterInfinite_iff omega (rot90Inv x)).mp
-        ((zbd_rot_clusterInfinite_iff (kdi_rotConfig omega) x).mp hinf)
-  · rintro ⟨y, hy, hinf⟩
-    let x := rot90Fun (rot90Fun y)
-    have hix : rot90Inv (rot90Inv x) = y := by
-      rw [zbd_rotInv_sq]
-      dsimp [x]
-      rw [Lattice.rot90Fun_rot90Fun]
-      simp
-    refine ⟨x, ?_, ?_⟩
-    · dsimp [x]
-      rw [Lattice.rot90Fun_rot90Fun]
-      exact ⟨zbd_neg_mem_box n hy.1, by rw [Pi.neg_apply, hy.2]⟩
-    · apply (zbd_rot_clusterInfinite_iff (kdi_rotConfig omega) x).mpr
-      apply (zbd_rot_clusterInfinite_iff omega (rot90Inv x)).mpr
-      rw [hix]
-      exact hinf
+  rw [zbd_rotConfig_mem_sideHasInfinite_iff, zbd_rotConfig_mem_sideHasInfinite_iff]
+  have hside : rot90Fun ⁻¹' (rot90Fun ⁻¹' zbd_centeredLeftSide n) =
+      zbd_centeredRightSide n := by
+    ext y
+    simp [zbd_centeredLeftSide, zbd_centeredRightSide, rot90Fun, mem_box, Fin.forall_fin_two]
+  rw [hside]
 
 lemma zbd_rotInv_cube (x : Site 2) :
     rot90Inv (rot90Inv (rot90Inv x)) = rot90Fun x := by
@@ -615,17 +599,12 @@ lemma zbd_centered_top_rotation (n : ℕ) :
       zbd_sideHasInfinite (zbd_centeredTopSide n) := by
   ext omega
   change kdi_rotConfig omega ∈ zbd_sideHasInfinite (zbd_centeredLeftSide n) ↔ _
-  constructor
-  · rintro ⟨x, hx, hinf⟩
-    refine ⟨rot90Inv x, ?_, (zbd_rot_clusterInfinite_iff omega x).mp hinf⟩
-    exact ⟨rot90Inv_mem_box n hx.1, by simp [rot90Inv, hx.2]⟩
-  · rintro ⟨y, hy, hinf⟩
-    refine ⟨rot90Fun y, ?_, ?_⟩
-    · exact ⟨rot90Fun_mem_box n hy.1, by simp [rot90Fun, hy.2]⟩
-    · apply (zbd_rot_clusterInfinite_iff omega (rot90Fun y)).mpr
-      have hiy : rot90Inv (rot90Fun y) = y := Equiv.symm_apply_apply rot90Equiv y
-      rw [hiy]
-      exact hinf
+  rw [zbd_rotConfig_mem_sideHasInfinite_iff]
+  have hside : rot90Fun ⁻¹' zbd_centeredLeftSide n = zbd_centeredTopSide n := by
+    ext y
+    simp [zbd_centeredLeftSide, zbd_centeredTopSide, rot90Fun, mem_box, Fin.forall_fin_two,
+      and_comm]
+  rw [hside]
 
 lemma zbd_centered_bottom_rotation (n : ℕ) :
     zrs_sideFamily (zbd_sideHasInfinite (zbd_centeredLeftSide n)) 3 =
@@ -633,30 +612,14 @@ lemma zbd_centered_bottom_rotation (n : ℕ) :
   ext omega
   change kdi_rotConfig (kdi_rotConfig (kdi_rotConfig omega)) ∈
       zbd_sideHasInfinite (zbd_centeredLeftSide n) ↔ _
-  constructor
-  · rintro ⟨x, hx, hinf⟩
-    refine ⟨rot90Inv (rot90Inv (rot90Inv x)), ?_, ?_⟩
-    · rw [zbd_rotInv_cube]
-      exact ⟨rot90Fun_mem_box n hx.1, by simp [rot90Fun, hx.2]⟩
-    · exact (zbd_rot_clusterInfinite_iff omega (rot90Inv (rot90Inv x))).mp
-        ((zbd_rot_clusterInfinite_iff (kdi_rotConfig omega) (rot90Inv x)).mp
-          ((zbd_rot_clusterInfinite_iff (kdi_rotConfig (kdi_rotConfig omega)) x).mp hinf))
-  · rintro ⟨y, hy, hinf⟩
-    let x := rot90Fun (rot90Fun (rot90Fun y))
-    have hix : rot90Inv (rot90Inv (rot90Inv x)) = y := by
-      rw [zbd_rotInv_cube]
-      dsimp [x]
-      rw [zbd_rotFun_cube]
-      exact Equiv.symm_apply_apply rot90Equiv y
-    refine ⟨x, ?_, ?_⟩
-    · dsimp [x]
-      rw [zbd_rotFun_cube]
-      exact ⟨rot90Inv_mem_box n hy.1, by simp [rot90Inv, hy.2]⟩
-    · apply (zbd_rot_clusterInfinite_iff (kdi_rotConfig (kdi_rotConfig omega)) x).mpr
-      apply (zbd_rot_clusterInfinite_iff (kdi_rotConfig omega) (rot90Inv x)).mpr
-      apply (zbd_rot_clusterInfinite_iff omega (rot90Inv (rot90Inv x))).mpr
-      rw [hix]
-      exact hinf
+  rw [zbd_rotConfig_mem_sideHasInfinite_iff, zbd_rotConfig_mem_sideHasInfinite_iff,
+    zbd_rotConfig_mem_sideHasInfinite_iff]
+  have hside : rot90Fun ⁻¹' (rot90Fun ⁻¹' (rot90Fun ⁻¹' zbd_centeredLeftSide n)) =
+      zbd_centeredBottomSide n := by
+    ext y
+    simp [zbd_centeredLeftSide, zbd_centeredBottomSide, rot90Fun, mem_box, Fin.forall_fin_two,
+      and_comm, neg_eq_iff_eq_neg]
+  rw [hside]
 
 lemma zbd_boundaryInfinite_mem_sideUnion (n : ℕ)
     {omega : ConfigSpace (Sym2 (Site 2))} {z : Site 2}

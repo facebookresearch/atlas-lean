@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/UniversalCountableOrderableKourovka3Problem18Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "953a3a4aca5c0943643c01137c7357480b9e288523043bf371bee9670776c681", "rationale": "Meta header and Adam Kiezun/Metamate-attribution port notice added (consolidation commit f204b2a6, PR #9859); body identical to upstream at the pin. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

@@ -30,6 +30,8 @@ the first `n` rounds.
 * `rewardStackLaw_zero`, `rewardStackLaw_succ`: the recursion that defines the model.
 * `map_stack_apply`, `iIndepFun_stack`: under the law of the stacks, each entry `x s i` has the
   reward law `P_i` of its arm, and the entries are mutually independent.
+* `integral_stack_apply`, `iIndepFun_stack_fin`: each entry `x s i` has the mean of arm `i`, and
+  the first `s` entries of the stack of one arm are mutually independent.
 * `map_fst_rewardStackLaw`: the stacks keep their law, the product of the reward laws, at every
   horizon.
 * `map_take_rewardStackLaw`: restricting the history to its first `m ≤ n` rounds gives the
@@ -162,6 +164,49 @@ theorem iIndepFun_stack :
     (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)]
   simp_rw [map_stack_apply, ← Measure.infinitePi_eq_pi]
   exact Measure.infinitePi_map_curry_symm fun (_ : ℕ) (j : Fin k) ↦ ν.law j
+
+/-- **Mean of a stack entry.** Let $\nu = (P_0, \dots, P_{k-1})$ be a stochastic $k$-armed
+bandit, with reward laws $P_j$ on $\mathbb{R}$, and let $\mu_i = \int y \, dP_i(y)$ be the mean
+of arm $i$ (`StochasticBandit.mean`), a Bochner integral, so that $\mu_i = 0$ when $P_i$ has no
+finite first moment. Under the law $\bigotimes_{s \ge 0} \bigotimes_{j=0}^{k-1} P_j$ of the
+reward stacks $x = (x_{s,j})_{s \ge 0,\ 0 \le j \le k - 1}$, for every position $s \ge 0$ and
+every arm $i$, the Bochner integral of the entry $x_{s,i}$ is $\mu_i$.
+
+Source: A. Garivier and O. Cappé, *The KL-UCB Algorithm for Bounded Stochastic Bandits and
+Beyond*, Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
+Section 2, p. 362 (states that the rewards $(X_{a,t})_{t \ge 1}$ of each action $a$ have the
+common expectation $\mu_a$); the source takes rewards in $[0, 1]$, while here the reward laws
+$P_j$ are any probability measures on $\mathbb{R}$, both sides being $0$ when $P_i$ has no finite
+first moment. The publisher's copy, the version read:
+<https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf> -/
+theorem integral_stack_apply (s : ℕ) (i : Fin k) :
+    ∫ x, x s i ∂(Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) = ν.mean i := by
+  have hm : Measurable fun x : ℕ → Fin k → ℝ ↦ x s i :=
+    (measurable_pi_apply i).comp (measurable_pi_apply s)
+  have h := integral_map (μ := Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law)
+    hm.aemeasurable (f := fun r : ℝ ↦ r) aestronglyMeasurable_id
+  rw [map_stack_apply] at h
+  exact h.symm
+
+/-- **Independence of the first entries of a stack.** Let $\nu = (P_0, \dots, P_{k-1})$ be a
+stochastic $k$-armed bandit, with reward laws $P_j$ on $\mathbb{R}$. Under the law
+$\bigotimes_{s \ge 0} \bigotimes_{j=0}^{k-1} P_j$ of the reward stacks
+$x = (x_{s,j})_{s \ge 0,\ 0 \le j \le k - 1}$, for every $s \ge 0$ and every arm $i$, the first
+$s$ entries $x_{0,i}, \dots, x_{s-1,i}$ of the stack of arm $i$ are mutually independent; for
+$s = 0$ the family is empty.
+
+Source: A. Garivier and O. Cappé, *The KL-UCB Algorithm for Bounded Stochastic Bandits and
+Beyond*, Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
+Section 2, p. 362 (states that, for each action $a$, the rewards $(X_{a,t})_{t \ge 1}$ are
+independent); the source states it for the whole sequence of rewards in $[0, 1]$, while here it
+is stated for the first $s$ entries of the stack of arm $i$, and the reward laws $P_j$ are any
+probability measures on $\mathbb{R}$. The publisher's copy, the version read:
+<https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf> -/
+theorem iIndepFun_stack_fin (s : ℕ) (i : Fin k) :
+    iIndepFun (fun (m : Fin s) (x : ℕ → Fin k → ℝ) ↦ x m i)
+      (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) :=
+  (iIndepFun_stack ν).precomp (g := fun m : Fin s ↦ ((m : ℕ), i))
+    fun _ _ h ↦ Fin.ext (Prod.mk.inj h).1
 
 end Stacks
 

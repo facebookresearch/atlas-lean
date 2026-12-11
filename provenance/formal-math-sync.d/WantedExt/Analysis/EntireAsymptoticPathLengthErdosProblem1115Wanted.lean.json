@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/EntireAsymptoticPathLengthErdosProblem1115Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b2a50caee2650780385c0f6bd95b7af517bb7c242f3922f329c819567b0cd7f", "rationale": "ATLAS-side docstring edit not in formal-math: the resolution docstring orders the quantifiers of the Gol'dberg-Eremenko theorem (for each phi an f) and says that the counterexamples are non-constant. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c3bc313a7dfb14f3dd8704d2538f4e70a06b7fa0b619dd941144f0ab18a9fe70"}
-  ]
-}

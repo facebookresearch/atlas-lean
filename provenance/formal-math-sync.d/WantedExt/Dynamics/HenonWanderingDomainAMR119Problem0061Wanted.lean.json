@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/HenonWanderingDomainAMR119Problem0061Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff02c234fc72241491704eacda21cc76f1a6b6177f4e18a509be67ad94db708f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "22bf40ee146e58cb8f7c0eae8a8247dcc08e8140f6c295b60d841f67ab20896d"}
-  ]
-}

@@ -39,8 +39,8 @@ import Mathlib.LinearAlgebra.Quotient.Defs
 # Lengths of principal quotients over a discrete valuation ring
 
 For an injective ring hom `φ : D →+* L` from a discrete valuation ring `D`
-to a local domain `L`, the length of `L / (φ f)` factors as the length of
-`D / (f)` times the length of `L / 𝔪_D L`.
+to a local domain `L` and a nonzero `f : D`, the length of `L / (φ f)`
+factors as the length of `D / (f)` times the length of `L / 𝔪_D L`.
 -/
 
 @[expose] public section
@@ -134,7 +134,8 @@ end IsDiscreteValuationRing.PrincipalQuotLength
 
 open IsDiscreteValuationRing.PrincipalQuotLength in
 /-- For `φ : D →+* L` injective, `D` a DVR, `L` a local domain and `f ∈ D` nonzero,
-`length_L (L / (φ f)) = length_D (D / (f)) * length_L (L / 𝔪_D L)`. -/
+`length_L (L / (φ f)) = length_D (D / (f)) * length_L (L / 𝔪_D L)`, with lengths in `ℕ∞` (so
+`0 * ⊤ = 0`, which matters when `f` is a unit). -/
 public theorem IsDiscreteValuationRing.length_quotient_map_span_eq_length_mul_length
     {D L : Type*} [CommRing D] [IsDomain D] [IsDiscreteValuationRing D]
     [CommRing L] [IsDomain L] [IsLocalRing L]

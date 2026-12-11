@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/StaverIdentity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "423cecb0ea615eae6c1d86defc74780803bfe7718bbb3938f0666d52d8c24115", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5f2f4eeff31bbb977865eedfb6c35eb63822fdb22108af4823c5b62b305bf03b"}
-  ]
-}

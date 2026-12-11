@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DataStructures/RedBlackTree/DeleteBalanced.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "009f8adda63ae3dfc3d2abf7718399d471a8d5bb9d190a1f065f78be731d4d09", "rationale": "Record the ATLAS-side changes already merged in fe958fe9484462f202f86e975aaff8dd18a5d407 (CSLibExt/Algorithms: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Also #1039: merge private copies of the same lemma into one shared declaration. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: remove tactics that linter.unusedTactic reports as unused. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3f265a0af5e9f9ad0d98f6140599f896d36add3b097897ba7f300de8bc577cb3"}
-  ]
-}

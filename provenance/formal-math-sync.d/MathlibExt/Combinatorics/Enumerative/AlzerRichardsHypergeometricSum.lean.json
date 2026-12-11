@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/AlzerRichardsHypergeometricSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a6ab3074c65543d165558b1e893b02f402ab01fa7505661e55c15661d096162", "rationale": "Moved the terminating hypergeometric sum from WantedExt/Combinatorics/Enumerative/AlzerRichardsIdentitiesWanted.lean when it was proved, preserving its name and statement. The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/AlzerRichardsIdentitiesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the terminating Alzer–Richards ₂F₁ identity (Theorem 9(ii)) and add module references for both hypergeometric formulas. Also: Prove Corollary 2(iii), the shifted binomial sum, preserving the Formal-Math-derived statement and its docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
