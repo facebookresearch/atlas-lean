@@ -9,13 +9,15 @@ Let finitely many variables $v$ take values in finite sets, let finitely many ba
 
 Correlated sampling from a shared enumeration makes two table entries drawn from $P$ and $Q$ differ with probability at most $2\,d_{TV}(P,Q)/(1 + d_{TV}(P,Q))$; for fixed estimates, a coupling of the two resampling runs shows they diverge only if some table entry read by one of them differs, giving the factor $4\sum_v d_{TV}$. the Moser-Tardos analysis bounds the expected number of resamplings by $|\iota|/(d+1)$ under the local lemma condition $e\,p\,(d+1) \le 1$, and Markov's inequality bounds the timeout probability.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Replicable algorithms with shared randomness](replicable-algorithms-with-shared-seed.md)
 - [Lovász local lemma, general form](../../../../Combinatorics/probabilistic-combinatorics/lovasz-local-lemma-general-finite.md)
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lovász local lemma, general form](../../../../Combinatorics/probabilistic-combinatorics/lovasz-local-lemma-general-finite.md)
 
