@@ -62,7 +62,11 @@ private def threeLeaves : RootedBinTree (Fin 5) where
   reach_root := by
     intro v
     fin_cases v <;> first | exact ⟨0, rfl⟩ | exact ⟨1, rfl⟩ | exact ⟨2, rfl⟩
-  binary := by decide
+  binary := by
+    have h : (Finset.univ : Finset (Fin 5)) = {0, 1, 2, 3, 4} := by decide
+    intro u
+    rw [h]
+    fin_cases u <;> simp +decide [Finset.filter_insert]
 
 open Classical in
 example : minWEC oneLeaf (fun _ : {v // threeLeaves.IsLeaf v} => ⟨0, leafOnly 0⟩)
