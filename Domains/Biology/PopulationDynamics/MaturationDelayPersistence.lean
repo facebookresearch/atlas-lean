@@ -66,6 +66,7 @@ variable (M : Model)
 
 /-- At integer maturation delay `τ ≥ 0` recruitment is `(a − b exp(−K(τ+1))) p^(τ+1)`,
 for the parameters of `Model`.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (17). -/
 noncomputable def recruitment (τ : ℕ) : ℝ :=
   (M.a - M.b * Real.exp (-M.K * (τ + 1 : ℝ))) * M.p ^ (τ + 1)
@@ -78,6 +79,7 @@ private theorem recruitment_pos (τ : ℕ) : 0 < M.recruitment τ := by
 
 /-- For current adult population `x` and delayed population `y`, the update at natural delay `τ`
 is `x/(1+α+βx) + m(τ)y`. Used on nonnegative populations.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (19). -/
 noncomputable def update (τ : ℕ) (x y : ℝ) : ℝ :=
   x / (1 + M.α + M.β * x) + M.recruitment τ * y
@@ -85,6 +87,7 @@ noncomputable def update (τ : ℕ) (x y : ℝ) : ℝ :=
 /-- For natural delay `τ`, entry `i` of the initial history `h` represents time `i−τ`.
 After its `τ+1` entries, `N(n+τ+1) = N(n+τ)/(1+α+β N(n+τ)) + m(τ) N(n)`.
 The recurrence is defined for any real history; the stability results require nonnegativity.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (19). -/
 noncomputable def population (M : Model) (τ : ℕ) (h : Fin (τ + 1) → ℝ) (n : ℕ) : ℝ :=
   if hn : n < τ + 1 then h ⟨n, hn⟩ else
@@ -97,14 +100,17 @@ private theorem initial (τ : ℕ) (h : Fin (τ + 1) → ℝ) (i : Fin (τ + 1))
 
 /-- For every natural delay `τ`, history `h` and `n ≥ 0`, the entry at `n+τ+1` is the
 Beverton–Holt update applied to the entries at `n+τ` and `n`.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (19). -/
 theorem population_step (τ : ℕ) (h : Fin (τ + 1) → ℝ) (n : ℕ) :
     M.population τ h (n + τ + 1) = M.update τ (M.population τ h (n + τ)) (M.population τ h n) := by
-  rw [population, dif_neg (by omega)]
-  congr 2 <;> omega
+  rw [population, dite_eq_right (by omega)]
+  congr 2
+  omega
 
 /-- At natural delay `τ` this is the candidate `((1+α)m(τ)−α)/(β(1−m(τ)))`.
 It represents a positive equilibrium only under the existence conditions below.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (20). -/
 noncomputable def equilibrium (τ : ℕ) : ℝ :=
   ((1 + M.α) * M.recruitment τ - M.α) / (M.β * (1 - M.recruitment τ))
@@ -114,6 +120,7 @@ private theorem denom {x : ℝ} (hx : 0 ≤ x) : 0 < 1 + M.α + M.β * x := by
 
 /-- For a natural delay with `m(τ)<1` and `x ≥ 0`, the constant population `x` is fixed
 if and only if `x=0` or `x=((1+α)m(τ)−α)/(β(1−m(τ)))`.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (19)–(21). -/
 theorem fixed_iff {τ : ℕ} (hm : M.recruitment τ < 1) {x : ℝ} (hx : 0 ≤ x) :
     M.update τ x x = x ↔ x = 0 ∨ x = M.equilibrium τ := by
@@ -135,7 +142,8 @@ private theorem eq_pos_iff {τ : ℕ} (hm : M.recruitment τ < 1) :
   rw [equilibrium, div_pos_iff_of_pos_right (mul_pos M.hβ (sub_pos.mpr hm)), sub_pos]
 
 /-- For any natural delay with `m(τ)<1`, a positive fixed population exists exactly when
-`α < (1+α)m(τ)`. In that case it is unique and equals the candidate in (20).
+`α < (1+α)m(τ)`.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (20)–(21). -/
 theorem exists_positive_iff {τ : ℕ} (hm : M.recruitment τ < 1) :
     (∃ x, 0 < x ∧ M.update τ x x = x) ↔ M.α < (1 + M.α) * M.recruitment τ := by
@@ -148,44 +156,62 @@ theorem exists_positive_iff {τ : ℕ} (hm : M.recruitment τ < 1) :
     have he := (M.eq_pos_iff hm).mpr h
     exact ⟨_, he, (M.fixed_iff hm he.le).mpr (Or.inr rfl)⟩
 
-private noncomputable def P : ℝ := Real.log (1 / M.p)
-private theorem P_pos : 0 < M.P := Real.log_pos ((one_lt_div M.hp).mpr M.hp₁)
-private noncomputable def curve (t : ℝ) :=
-  (M.a - M.b * Real.exp (-M.K * (t + 1))) * Real.exp (-M.P * (t + 1))
-private noncomputable def ratio := M.a * M.P / (M.b * (M.P + M.K))
+/-- The loss rate `P = log(1/p)` for juvenile survival probability `0 < p < 1`.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
+Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, Theorem 3.5. -/
+noncomputable def logLoss : ℝ := Real.log (1 / M.p)
+private theorem P_pos : 0 < M.logLoss := Real.log_pos ((one_lt_div M.hp).mpr M.hp₁)
+
+/-- At a real delay `t`, the extension of recruitment used to locate the window is
+`(a − b exp(−K(t+1))) exp(−P(t+1))`, where `P=log(1/p)`. A real argument need not be a
+biologically admissible delay.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
+Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (17) and Appendix B. -/
+noncomputable def recruitmentAt (t : ℝ) :=
+  (M.a - M.b * Real.exp (-M.K * (t + 1))) * Real.exp (-M.logLoss * (t + 1))
+private noncomputable def ratio := M.a * M.logLoss / (M.b * (M.logLoss + M.K))
 private theorem ratio_pos : 0 < M.ratio := div_pos (mul_pos M.ha M.P_pos)
   (mul_pos M.hb (add_pos M.P_pos M.hK))
 private noncomputable def turning := -(Real.log M.ratio) / M.K - 1
-private noncomputable def peak := M.ratio ^ (M.P / M.K) * (M.a * M.K / (M.P + M.K))
+private noncomputable def peak := M.ratio ^ (M.logLoss / M.K) * (M.a * M.K / (M.logLoss + M.K))
 
-private theorem curve_nat (τ : ℕ) : M.curve τ = M.recruitment τ := by
-  unfold curve recruitment P
+/-- At every natural delay, the real extension agrees with the discrete recruitment factor.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
+Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, (17), Appendix B. -/
+theorem recruitmentAt_nat (τ : ℕ) : M.recruitmentAt τ = M.recruitment τ := by
+  unfold recruitmentAt recruitment logLoss
   rw [one_div, Real.log_inv, neg_neg, mul_comm (Real.log M.p),
     ← Nat.cast_add_one, Real.exp_nat_mul, Real.exp_log M.hp]
 
 private theorem at_turning : Real.exp (-M.K * (M.turning + 1)) = M.ratio := by
   rw [turning, show -M.K * (-(Real.log M.ratio) / M.K - 1 + 1) = Real.log M.ratio by
-    field_simp [M.hK.ne'] <;> ring, Real.exp_log M.ratio_pos]
+    field_simp [M.hK.ne']; ring, Real.exp_log M.ratio_pos]
 
-private theorem curve_turning : M.curve M.turning = M.peak := by
-  rw [curve, M.at_turning, peak, Real.rpow_def_of_pos M.ratio_pos]
-  have h : -M.P * (M.turning + 1) = Real.log M.ratio * (M.P / M.K) := by unfold turning; ring
+private theorem curve_turning : M.recruitmentAt M.turning = M.peak := by
+  rw [recruitmentAt, M.at_turning, peak, Real.rpow_def_of_pos M.ratio_pos]
+  have h : -M.logLoss * (M.turning + 1) = Real.log M.ratio * (M.logLoss / M.K) := by
+    unfold turning
+    ring
   rw [h, mul_comm (Real.exp _)]
   congr 1
   unfold ratio
-  field_simp [M.hb.ne', (add_pos M.P_pos M.hK).ne'] <;> ring
+  field_simp [M.hb.ne', (add_pos M.P_pos M.hK).ne']
+  ring
 
 private theorem shape :
-    StrictMonoOn M.curve (Iic M.turning) ∧ StrictAntiOn M.curve (Ici M.turning) := by
-  have hd (t : ℝ) : HasDerivAt M.curve (Real.exp (-M.P * (t + 1)) *
-      (M.b * (M.P + M.K) * Real.exp (-M.K * (t + 1)) - M.a * M.P)) t := by
+    StrictMonoOn M.recruitmentAt (Iic M.turning) ∧
+      StrictAntiOn M.recruitmentAt (Ici M.turning) := by
+  have hd (t : ℝ) : HasDerivAt M.recruitmentAt (Real.exp (-M.logLoss * (t + 1)) *
+      (M.b * (M.logLoss + M.K) * Real.exp (-M.K * (t + 1)) - M.a * M.logLoss)) t := by
     have h (c : ℝ) := (((hasDerivAt_id t).add_const (1 : ℝ)).const_mul (-c)).exp
-    convert (((h M.K).const_mul M.b).const_sub M.a).mul (h M.P) using 1
-    simp only [id_eq]
-    ring
-  have hz : M.b * (M.P + M.K) * M.ratio = M.a * M.P := by
+    convert (((h M.K).const_mul M.b).const_sub M.a).mul (h M.logLoss) using 1
+    · rfl
+    · simp only [id_eq]
+      ring
+  have hz : M.b * (M.logLoss + M.K) * M.ratio = M.a * M.logLoss := by
     rw [ratio, mul_comm, div_mul_cancel₀ _ (mul_pos M.hb (add_pos M.P_pos M.hK)).ne']
-  have hc : Continuous M.curve := continuous_iff_continuousAt.mpr fun x => (hd x).continuousAt
+  have hc : Continuous M.recruitmentAt :=
+    continuous_iff_continuousAt.mpr fun x => (hd x).continuousAt
   constructor
   · apply strictMonoOn_of_deriv_pos (convex_Iic _) hc.continuousOn
     intro t ht
@@ -207,11 +233,12 @@ private theorem shape :
       (mul_pos M.hb (add_pos M.P_pos M.hK))
 
 private theorem threshold {τ : ℕ} : M.α < (1 + M.α) * M.recruitment τ ↔
-    M.α / (1 + M.α) < M.curve τ := by
-  rw [M.curve_nat, div_lt_iff₀ (by linarith [M.hα] : 0 < 1 + M.α), mul_comm]
+    M.α / (1 + M.α) < M.recruitmentAt τ := by
+  rw [M.recruitmentAt_nat, div_lt_iff₀ (by linarith [M.hα] : 0 < 1 + M.α), mul_comm]
 
 /-- Write `P=log(1/p)`. If `(aP/(b(P+K)))^(P/K)·aK/(P+K) ≤ α/(1+α)`, then no natural
 maturation delay with `m(τ)<1` admits a positive equilibrium, including equality at the peak.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, Theorem 3.5. -/
 theorem no_positive_of_peak_le (h : let P := Real.log (1 / M.p);
     (M.a * P / (M.b * (P + M.K))) ^ (P / M.K) * (M.a * M.K / (P + M.K)) ≤ M.α / (1 + M.α))
@@ -225,53 +252,60 @@ theorem no_positive_of_peak_le (h : let P := Real.log (1 / M.p);
   · exact M.shape.2.antitoneOn le_rfl ht ht
 
 private theorem level_interval {c : ℝ} (hc : 0 < c) (hpeak : c < M.peak) :
-    ∃ l r : ℝ, l < M.turning ∧ M.turning < r ∧ ∀ t, c < M.curve t ↔ l < t ∧ t < r := by
+    ∃ l r : ℝ, l < M.turning ∧ M.turning < r ∧ M.recruitmentAt l = c ∧ M.recruitmentAt r = c ∧
+      ∀ t, c < M.recruitmentAt t ↔ l < t ∧ t < r := by
   rw [← M.curve_turning] at hpeak
-  have cont : Continuous M.curve := by unfold curve; fun_prop
+  have cont : Continuous M.recruitmentAt := by unfold recruitmentAt; fun_prop
   let L := min M.turning (-(Real.log (M.a / M.b)) / M.K - 1)
-  have hL : M.curve L ≤ 0 := by
+  have hL : M.recruitmentAt L ≤ 0 := by
     apply mul_nonpos_of_nonpos_of_nonneg _ (Real.exp_pos _).le
     apply sub_nonpos.mpr
     rw [← div_le_iff₀' M.hb, ← Real.log_le_iff_le_exp (div_pos M.ha M.hb)]
     have h₁ : L ≤ -(Real.log (M.a / M.b)) / M.K - 1 := min_le_right ..
     have h₂ := (le_div_iff₀ M.hK).mp (show L + 1 ≤ -(Real.log (M.a / M.b)) / M.K by linarith)
     linarith
-  let R := max M.turning (-(Real.log (c / M.a)) / M.P - 1)
-  have hR : M.curve R ≤ c := by
-    have h₁ : -(Real.log (c / M.a)) / M.P - 1 ≤ R := le_max_right ..
-    have h₂ := (div_le_iff₀ M.P_pos).mp (show -(Real.log (c / M.a)) / M.P ≤ R + 1 by linarith)
-    have h₃ : Real.exp (-M.P * (R + 1)) ≤ c / M.a :=
+  let R := max M.turning (-(Real.log (c / M.a)) / M.logLoss - 1)
+  have hR : M.recruitmentAt R ≤ c := by
+    have h₁ : -(Real.log (c / M.a)) / M.logLoss - 1 ≤ R := le_max_right ..
+    have h₂ := (div_le_iff₀ M.P_pos).mp (show -(Real.log (c / M.a)) / M.logLoss ≤ R + 1 by linarith)
+    have h₃ : Real.exp (-M.logLoss * (R + 1)) ≤ c / M.a :=
       (Real.le_log_iff_exp_le (div_pos hc M.ha)).mp (by linarith)
-    calc M.curve R ≤ M.a * Real.exp (-M.P * (R + 1)) := by
+    calc M.recruitmentAt R ≤ M.a * Real.exp (-M.logLoss * (R + 1)) := by
            apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
            linarith [mul_pos M.hb (Real.exp_pos (-M.K * (R + 1)))]
          _ ≤ c := (le_div_iff₀' M.ha).mp h₃
   obtain ⟨l, hl, heL⟩ := intermediate_value_Icc (min_le_left M.turning _) cont.continuousOn
-    (show c ∈ Icc (M.curve L) (M.curve M.turning) from ⟨hL.trans hc.le, hpeak.le⟩)
+    (show c ∈ Icc (M.recruitmentAt L) (M.recruitmentAt M.turning) from ⟨hL.trans hc.le, hpeak.le⟩)
   obtain ⟨r, hr, heR⟩ := intermediate_value_Icc' (le_max_left M.turning _) cont.continuousOn
-    (show c ∈ Icc (M.curve R) (M.curve M.turning) from ⟨hR, hpeak.le⟩)
+    (show c ∈ Icc (M.recruitmentAt R) (M.recruitmentAt M.turning) from ⟨hR, hpeak.le⟩)
   have hl' : l < M.turning := lt_of_le_of_ne hl.2 (fun h => hpeak.ne (h ▸ heL).symm)
   have hr' : M.turning < r := lt_of_le_of_ne hr.1 (fun h => hpeak.ne (h.symm ▸ heR).symm)
-  refine ⟨l, r, hl', hr', fun t => ?_⟩
+  refine ⟨l, r, hl', hr', heL, heR, fun t => ?_⟩
   rcases le_total t M.turning with ht | ht
   · rw [← heL, M.shape.1.lt_iff_lt hl'.le ht, and_iff_left (ht.trans_lt hr')]
   · rw [← heR, M.shape.2.lt_iff_gt hr'.le ht, and_iff_right (hl'.trans_le ht)]
 
 /-- Write `P=log(1/p)`. If the peak `(aP/(b(P+K)))^(P/K)·aK/(P+K)` exceeds `α/(1+α)`,
-there exist real `l<r` such that at every natural delay `τ` with `m(τ)<1` a positive equilibrium
+there exist real `l<r` with recruitment equal to the threshold at both endpoints and strictly
+above it exactly on `(l,r)`. At every natural delay `τ` with `m(τ)<1` a positive equilibrium
 exists exactly when `l<τ<r`. There is no assertion that the real interval contains an integer.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, Theorem 3.5. -/
 theorem persistence_window (h : let P := Real.log (1 / M.p);
     M.α / (1 + M.α) < (M.a * P / (M.b * (P + M.K))) ^ (P / M.K) * (M.a * M.K / (P + M.K))) :
-    ∃ l r : ℝ, l < r ∧ ∀ τ : ℕ, M.recruitment τ < 1 →
-      ((∃ x, 0 < x ∧ M.update τ x x = x) ↔ l < τ ∧ (τ : ℝ) < r) := by
-  obtain ⟨l, r, hl, hr, hw⟩ := M.level_interval (div_pos M.hα (by linarith [M.hα])) h
-  exact ⟨l, r, hl.trans hr, fun τ hm => (M.exists_positive_iff hm).trans (M.threshold.trans (hw τ))⟩
+    ∃ l r : ℝ, l < r ∧ M.recruitmentAt l = M.α / (1 + M.α) ∧
+      M.recruitmentAt r = M.α / (1 + M.α) ∧
+      (∀ t, M.α / (1 + M.α) < M.recruitmentAt t ↔ l < t ∧ t < r) ∧
+      ∀ τ : ℕ, M.recruitment τ < 1 → ((∃ x, 0 < x ∧ M.update τ x x = x) ↔ l < τ ∧ (τ : ℝ) < r) := by
+  obtain ⟨l, r, hl, hr, h₁, h₂, hw⟩ := M.level_interval (div_pos M.hα (by linarith [M.hα])) h
+  exact ⟨l, r, hl.trans hr, h₁, h₂, hw, fun τ hm =>
+    (M.exists_positive_iff hm).trans (M.threshold.trans (hw τ))⟩
 
-private theorem turning_eq :
-    M.turning = 1 / M.K * Real.log (M.b * (M.P + M.K) / (M.a * Real.exp M.K * M.P)) := by
+private theorem turning_eq : M.turning =
+    1 / M.K * Real.log (M.b * (M.logLoss + M.K) / (M.a * Real.exp M.K * M.logLoss)) := by
   have h₁ := M.ratio_pos.ne'
-  have h₂ : M.b * (M.P + M.K) / (M.a * Real.exp M.K * M.P) = M.ratio⁻¹ / Real.exp M.K := by
+  have h₂ : M.b * (M.logLoss + M.K) / (M.a * Real.exp M.K * M.logLoss) =
+      M.ratio⁻¹ / Real.exp M.K := by
     unfold ratio
     rw [inv_div]
     ring
@@ -288,6 +322,7 @@ private theorem eq_strict {i j : ℕ} (hi : M.recruitment i < 1) (hj : M.recruit
 /-- For natural delays `i<j` with `m(i),m(j)<1`, write `P=log(1/p)` and
 `t=(1/K) log(b(P+K)/(a exp(K) P))`. The equilibrium formula increases if `j≤t` and decreases
 if `t≤i`; in particular this holds wherever both positive equilibria exist.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, Theorem 3.6. -/
 theorem equilibrium_shape {i j : ℕ} (hij : i < j) (hi : M.recruitment i < 1)
     (hj : M.recruitment j < 1) : let P := Real.log (1 / M.p);
@@ -295,17 +330,17 @@ theorem equilibrium_shape {i j : ℕ} (hij : i < j) (hi : M.recruitment i < 1)
     ((j : ℝ) ≤ t → M.equilibrium i < M.equilibrium j) ∧
     (t ≤ (i : ℝ) → M.equilibrium j < M.equilibrium i) := by
   have hturn := M.turning_eq
-  unfold P at hturn
+  unfold logLoss at hturn
   dsimp only
   rw [← hturn]
   have h : (i : ℝ) < j := by exact_mod_cast hij
   constructor
   · intro hjt
     apply M.eq_strict hi hj
-    simpa only [M.curve_nat] using M.shape.1 (h.le.trans hjt) hjt h
+    simpa only [M.recruitmentAt_nat] using M.shape.1 (h.le.trans hjt) hjt h
   · intro hti
     apply M.eq_strict hj hi
-    simpa only [M.curve_nat] using M.shape.2 hti (hti.trans h.le) h
+    simpa only [M.recruitmentAt_nat] using M.shape.2 hti (hti.trans h.le) h
 
 -- A property of a full block propagates if each update preserves it at its two inputs.
 private theorem propagate (τ s : ℕ) {A : ℕ → Prop}
@@ -411,6 +446,7 @@ private theorem contraction {τ s : ℕ} {u : ℕ → ℝ} {e q : ℝ} (hq : 0 �
 /-- An equilibrium value `e` at natural delay `τ` is Lyapunov stable relative to nonnegative
 histories if for every `ε>0` some `δ>0` ensures that histories within `δ` of `e` at each entry
 stay within `ε` at every later time (also including the initial block).
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, Theorems 3.8–3.10. -/
 def Stable (τ : ℕ) (e : ℝ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ h : Fin (τ + 1) → ℝ, (∀ i, 0 ≤ h i) → (∀ i, |h i - e| < δ) →
@@ -433,6 +469,7 @@ private theorem stable_of_slope {τ : ℕ} {e : ℝ} (he : 0 ≤ e) (hf : M.upda
 
 /-- If `(1+α)m(τ)<α` at a natural delay, zero is the only nonnegative fixed population. It is
 Lyapunov stable and every trajectory from a nonnegative history tends to zero.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, Theorem 3.8. -/
 theorem extinction {τ : ℕ} (hsub : (1 + M.α) * M.recruitment τ < M.α) :
     (∀ x : ℝ, 0 ≤ x → (M.update τ x x = x ↔ x = 0)) ∧ M.Stable τ 0 ∧
@@ -516,6 +553,7 @@ private theorem attractive {τ : ℕ} {e : ℝ} (he : 0 < e) (hf : M.update τ e
 /-- If `m(τ)<1` and `(1+α)m(τ)>α` at a natural delay, the equilibrium (20) is positive, is the
 unique positive fixed population and is Lyapunov stable. Every nonnegative initial history not
 identically zero converges to it, whereas the extinction equilibrium is unstable.
+Parameters: `α, β, a, b, K > 0`, `a > b exp(−K)` and `0 < p < 1`.
 Sources: Greyson-Gaito, Streipert and Wolkowicz, arXiv:2507.18765, Theorems 3.9 and 3.10. -/
 theorem persistence {τ : ℕ} (hm : M.recruitment τ < 1) (hsup : M.α < (1 + M.α) * M.recruitment τ) :
     let e := M.equilibrium τ
