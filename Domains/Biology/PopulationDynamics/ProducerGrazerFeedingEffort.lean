@@ -1083,7 +1083,7 @@ theorem fixed_global (p : Parameters) {x₀ y₀ z : ℝ} (hz : 0 < z)
       have h₂ := hasFDerivAt_snd.comp_hasDerivAt s h
       apply (h₁.prodMk (h₂.prodMk (hasDerivAt_const s z))).congr_deriv
       change (_, _, (0 : ℝ)) = (_, _, p.effortRate 0 z z (a s).1 (a s).2 z)
-      simp [effortRate]
+      simp [effortRate, b]
     have he := agree T hT b (by simp [b, h₀]) db
     intro t ht
     exact congrArg (fun s : State => (s.1, s.2.1)) (he ht)
