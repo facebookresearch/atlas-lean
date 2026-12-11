@@ -40,9 +40,9 @@ private lemma exists_sin_inv_eq_near_right {d y : ℝ} (hd : 0 < d) (hy : y ∈ 
 For each $d>0$, the image of $(0,d)$ under $x\mapsto\sin(1/x)$ is $[-1,1]$, and the
 image of $(-d,0)$ under the same function is also $[-1,1]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.4, p. 136,
-https://www.jirka.org/ra/. The exercise asks for intermediate values; the two full
-one-sided image formulas are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercise 3.3.4, p. 136, https://www.jirka.org/ra/. The exercise asks for intermediate
+values; the two full one-sided image formulas are derived here. -/
 theorem image_sin_inv_on_each_side_of_zero {d : ℝ} (hd : 0 < d) :
     (fun x : ℝ ↦ sin x⁻¹) '' Ioo 0 d = Icc (-1) 1 ∧
     (fun x : ℝ ↦ sin x⁻¹) '' Ioo (-d) 0 = Icc (-1) 1 := by
@@ -60,9 +60,9 @@ Let $f:\mathbb R\to\mathbb R$ agree with $x\mapsto\sin(1/x)$ for $x\ne0$. Then
 $f(0)\in[-1,1]$ if and only if the following holds: for every $a<b$, every $y$ strictly
 between $f(a)$ and $f(b)$ in either order is attained by $f$ at some point of $(a,b)$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.4, p. 136,
-https://www.jirka.org/ra/. The exercise prescribes zero at the origin; the criterion
-for an arbitrary assigned value there is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercise 3.3.4, p. 136, https://www.jirka.org/ra/. The exercise prescribes zero at the
+origin; the criterion for an arbitrary assigned value there is derived here. -/
 theorem intermediate_values_sin_inv_iff_value_at_zero {f : ℝ → ℝ}
     (h : ∀ x ≠ 0, f x = sin x⁻¹) :
     (∀ a b : ℝ, a < b → Ioo (f a) (f b) ∪ Ioo (f b) (f a) ⊆ f '' Ioo a b) ↔
@@ -112,8 +112,8 @@ theorem intermediate_values_sin_inv_iff_value_at_zero {f : ℝ → ℝ}
 Set $f(x)=\sin(1/x)$ for $x\ne0$ and $f(0)=0$. If $a<b$ and $y$ lies strictly between
 $f(a)$ and $f(b)$ in either order, there exists $x\in(a,b)$ with $f(x)=y$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.4, p. 136,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§3.3, Exercise 3.3.4, p. 136, https://www.jirka.org/ra/. -/
 theorem exists_sin_inv_eq_of_strictly_between (a b : ℝ) (hab : a < b) {y : ℝ}
     (hy : sin a⁻¹ < y ∧ y < sin b⁻¹ ∨ sin b⁻¹ < y ∧ y < sin a⁻¹) :
     ∃ x ∈ Ioo a b, sin x⁻¹ = y :=
