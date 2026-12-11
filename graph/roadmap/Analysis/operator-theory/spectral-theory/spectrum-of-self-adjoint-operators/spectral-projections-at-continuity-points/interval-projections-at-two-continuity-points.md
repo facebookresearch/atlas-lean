@@ -10,6 +10,7 @@ $$\operatorname{s-lim}_{n\to\infty}P_{A_n}((a,b))Q_n
 
 - [Strong resolvent convergence on subspaces](strong-resolvent-convergence-on-subspaces.md)
 - [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
+- [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md): $\operatorname{s-lim}$ denotes the limit in the strong operator topology, $B_nx\to Bx$ for every $x\in H$.
 
 ## Proof depends on
 
