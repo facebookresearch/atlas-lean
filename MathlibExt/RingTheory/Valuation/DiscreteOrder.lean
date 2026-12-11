@@ -184,57 +184,38 @@ theorem discreteOrder_eq_one_iff {u : Kˣ} :
   ⟨val_eq_exp_neg_one_of_discreteOrder_eq_one v u,
     discreteOrder_eq_one_of_val_eq_exp_neg_one v⟩
 
+/-- For a `ℤᵐ⁰`-valued valuation `v` on a field `K` and units `u w : Kˣ`, the discrete order
+reverses the order of valuations: `ord_v(u) ≤ ord_v(w) ↔ v w ≤ v u`. -/
+private theorem discreteOrder_le_discreteOrder_iff (u w : Kˣ) :
+    discreteOrder v u ≤ discreteOrder v w ↔ v w ≤ v u := by
+  rw [discreteOrder_eq, discreteOrder_eq, neg_le_neg_iff]
+  exact WithZero.log_le_log (ne_zero_of_unit v w) (ne_zero_of_unit v u)
+
+/-- For a `ℤᵐ⁰`-valued valuation `v` on a field `K` and units `u w : Kˣ`, the discrete order
+strictly reverses the order of valuations: `ord_v(u) < ord_v(w) ↔ v w < v u`. -/
+private theorem discreteOrder_lt_discreteOrder_iff (u w : Kˣ) :
+    discreteOrder v u < discreteOrder v w ↔ v w < v u := by
+  exact lt_iff_lt_of_le_iff_le (discreteOrder_le_discreteOrder_iff v w u)
+
 /-- Positivity criterion: `0 < ord_v(u) ↔ v u < 1`. -/
 theorem zero_lt_discreteOrder_iff {v : Valuation K ℤᵐ⁰} {u : Kˣ} :
     0 < discreteOrder v u ↔ v u < 1 := by
-  have hv : v u ≠ 0 := ne_zero_of_unit v u
-  have h1 : (1 : ℤᵐ⁰) ≠ 0 := by
-    rw [← WithZero.exp_zero]
-    exact WithZero.exp_ne_zero
-  calc
-    0 < discreteOrder v u ↔ 0 < -WithZero.log (v u) := by rw [discreteOrder_eq]
-    _ ↔ WithZero.log (v u) < 0 := neg_pos
-    _ ↔ WithZero.log (v u) < WithZero.log 1 := by rw [WithZero.log_one]
-    _ ↔ v u < 1 := WithZero.log_lt_log hv h1
+  simpa using discreteOrder_lt_discreteOrder_iff v 1 u
 
 /-- Nonnegativity criterion: `0 ≤ ord_v(u) ↔ v u ≤ 1`. -/
 theorem zero_le_discreteOrder_iff {v : Valuation K ℤᵐ⁰} {u : Kˣ} :
     0 ≤ discreteOrder v u ↔ v u ≤ 1 := by
-  have hv : v u ≠ 0 := ne_zero_of_unit v u
-  have h1 : (1 : ℤᵐ⁰) ≠ 0 := by
-    rw [← WithZero.exp_zero]
-    exact WithZero.exp_ne_zero
-  calc
-    0 ≤ discreteOrder v u ↔ 0 ≤ -WithZero.log (v u) := by rw [discreteOrder_eq]
-    _ ↔ WithZero.log (v u) ≤ 0 := neg_nonneg
-    _ ↔ WithZero.log (v u) ≤ WithZero.log 1 := by rw [WithZero.log_one]
-    _ ↔ v u ≤ 1 := WithZero.log_le_log hv h1
+  simpa using discreteOrder_le_discreteOrder_iff v 1 u
 
 /-- Negativity criterion: `ord_v(u) < 0 ↔ 1 < v u`. -/
 theorem discreteOrder_lt_zero_iff {v : Valuation K ℤᵐ⁰} {u : Kˣ} :
     discreteOrder v u < 0 ↔ 1 < v u := by
-  have hv : v u ≠ 0 := ne_zero_of_unit v u
-  have h1 : (1 : ℤᵐ⁰) ≠ 0 := by
-    rw [← WithZero.exp_zero]
-    exact WithZero.exp_ne_zero
-  calc
-    discreteOrder v u < 0 ↔ -WithZero.log (v u) < 0 := by rw [discreteOrder_eq]
-    _ ↔ 0 < WithZero.log (v u) := neg_lt_zero
-    _ ↔ WithZero.log 1 < WithZero.log (v u) := by rw [WithZero.log_one]
-    _ ↔ 1 < v u := WithZero.log_lt_log h1 hv
+  simpa using discreteOrder_lt_discreteOrder_iff v u 1
 
 /-- Nonpositivity criterion: `ord_v(u) ≤ 0 ↔ 1 ≤ v u`. -/
 theorem discreteOrder_le_zero_iff {v : Valuation K ℤᵐ⁰} {u : Kˣ} :
     discreteOrder v u ≤ 0 ↔ 1 ≤ v u := by
-  have hv : v u ≠ 0 := ne_zero_of_unit v u
-  have h1 : (1 : ℤᵐ⁰) ≠ 0 := by
-    rw [← WithZero.exp_zero]
-    exact WithZero.exp_ne_zero
-  calc
-    discreteOrder v u ≤ 0 ↔ -WithZero.log (v u) ≤ 0 := by rw [discreteOrder_eq]
-    _ ↔ 0 ≤ WithZero.log (v u) := neg_nonpos
-    _ ↔ WithZero.log 1 ≤ WithZero.log (v u) := by rw [WithZero.log_one]
-    _ ↔ 1 ≤ v u := WithZero.log_le_log h1 hv
+  simpa using discreteOrder_le_discreteOrder_iff v u 1
 
 end Properties
 
