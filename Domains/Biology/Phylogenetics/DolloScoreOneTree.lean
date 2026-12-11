@@ -67,11 +67,19 @@ def positiveLeaves (f : α → Bool) : PlaneTree α → ℕ
   | .leaf a => (f a).toNat
   | .node l r => positiveLeaves f l + positiveLeaves f r
 
-private def joinState (p a b : Bool) : Bool := (a && b) || (p && (a || b))
+/-- Given the mark on a parent `p` and the positive-leaf indicators `a,b` of the children, a
+fork belongs to the connecting paths if both children are positive or the marked parent connects
+to a positive child.
 
--- A synthesized attribute (some positive leaf) and a function of the inherited attribute
--- (a positive path entering from above). The child summaries are shared, not recomputed.
-private def scan (f : α → Bool) : (t : PlaneTree α) → Bool × (Bool → Extension t)
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 10 and Theorem 1. -/
+def joinState (p a b : Bool) : Bool := (a && b) || (p && (a || b))
+
+/-- For a binary character on a rooted binary tree, synthesize whether any leaf is positive and
+a function producing the connecting-path labels given the incoming mark. Each child summary is
+computed once and its labeling function is applied once during reconstruction.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Algorithm 1; recursion derived here. -/
+def scan (f : α → Bool) : (t : PlaneTree α) → Bool × (Bool → Extension t)
   | .leaf a => (f a, fun _ => ())
   | .node l r =>
     let a := scan f l
@@ -89,7 +97,7 @@ leaf, or if the parent is marked and at least one child contains a positive leaf
 its observed state. The parent of the root is unmarked.
 
 Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 10 and Theorem 1. -/
-def oneTree (f : α → Bool) (t : PlaneTree α) : Extension t := paint f t false
+def oneTree (f : α → Bool) (t : PlaneTree α) : Extension t := (scan f t).2 false
 
 private theorem hasOne_pos (f : α → Bool) (t : PlaneTree α) :
     hasOne f t = true ↔ 0 < positiveLeaves f t := by
@@ -206,11 +214,13 @@ noncomputable def score (f : α → Bool) (t : PlaneTree α) : ℕ := by
 private theorem score_spec (f : α → Bool) (t : PlaneTree α) : ∃ x : Extension t,
     transitions f true t false x ≤ 1 ∧ transitions f false t false x = score f t := by
   classical
+  unfold score
   exact Nat.find_spec _
 
 private theorem score_le (f : α → Bool) (t : PlaneTree α) (x : Extension t)
     (h : transitions f true t false x ≤ 1) : score f t ≤ transitions f false t false x := by
   classical
+  unfold score
   exact Nat.find_min' _ ⟨x, h, rfl⟩
 
 private theorem optimal (f : α → Bool) (t : PlaneTree α) (x : Extension t)
@@ -246,9 +256,13 @@ theorem isOptimal_iff_eq_oneTree (f : α → Bool) (t : PlaneTree α) (x : Exten
       x = oneTree f t := by
   rw [score_eq_oneTree_losses]
   exact ⟨fun ⟨h, e⟩ => ((optimal f t x h).2 e.symm).symm,
-    fun e => e ▸ ⟨(oneTree_least f t).1, rfl⟩⟩
+    fun e => by subst x; exact ⟨(oneTree_least f t).1, rfl⟩⟩
 
-private def rootState (f : α → Bool) : (t : PlaneTree α) → Extension t → Bool
+/-- For a binary character on a rooted binary tree and an extension to its internal vertices,
+read the state at the root: the observed character at a leaf or the assigned state at a fork.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 5. -/
+def rootState (f : α → Bool) : (t : PlaneTree α) → Extension t → Bool
   | .leaf a, _ => f a
   | .node _ _, (q, _, _) => q
 
@@ -298,7 +312,7 @@ private theorem small_cost (f : α → Bool) (t : PlaneTree α) (h : positiveLea
     specialize hl (by omega); specialize hr (by omega)
     have zl := hasOne_pos f l; have zr := hasOne_pos f r
     have hj : joinState false (hasOne f l) (hasOne f r) = false := by
-      cases al : hasOne f l <;> cases ar : hasOne f r <;> simp_all [joinState] <;> omega
+      cases al : hasOne f l <;> cases ar : hasOne f r <;> simp_all [joinState]; omega
     change (if false != joinState false (hasOne f l) (hasOne f r) && _ then 1 else 0) + _ + _ = 0
     rw [hj]; simpa using Nat.add_eq_zero_iff.mpr ⟨hl, hr⟩
 
@@ -331,5 +345,69 @@ theorem persistent_iff_degreeTwo_le_two (f : α → Bool) (t : PlaneTree α) :
     ⟨fun ⟨x, hx, hl⟩ => (score_le f t x hx).trans hl, fun h =>
       ⟨_, (oneTree_least f t).1, (score_eq_oneTree_losses f t).symm ▸ h⟩⟩
   rw [iffScore]; simp at hd; split_ifs at hd <;> omega
+
+private theorem loss_leaf_bound (f : α → Bool) (t : PlaneTree α) (p : Bool) :
+    transitions f false t p (paint f t p) + positiveLeaves f t ≤ t.leaves.card := by
+  induction t generalizing p with
+  | leaf a => cases p <;> cases h : f a <;> simp [transitions, positiveLeaves, PlaneTree.leaves, h]
+  | node l r hl hr =>
+    let q := joinState p (hasOne f l) (hasOne f r)
+    specialize hl q; specialize hr q
+    have zl := hasOne_pos f l; have zr := hasOne_pos f r
+    have sl := small_cost f l; have sr := small_cost f r
+    have sz := Multiset.card_pos.mpr l.leaves_ne_zero
+    change (if p != q && q == false then 1 else 0) + transitions f false l q (paint f l q) +
+      transitions f false r q (paint f r q) + (positiveLeaves f l + positiveLeaves f r) ≤
+      (l.leaves + r.leaves).card
+    rw [Multiset.card_add]; dsimp only [q] at *
+    cases p <;> cases al : hasOne f l <;> cases ar : hasOne f r <;>
+      simp [al, ar, joinState] at * <;> omega
+
+/-- For any binary character on a rooted binary tree with at least two leaves, the Dollo score
+lies between zero and the number of leaves minus two (equivalently, the score plus two is at most
+the leaf count). The lower bound is implicit in the natural-number score.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Proposition 1. -/
+theorem score_add_two_le_leaves (f : α → Bool) (t : PlaneTree α) (h : 2 ≤ t.leaves.card) :
+    score f t + 2 ≤ t.leaves.card := by
+  by_cases hsmall : positiveLeaves f t ≤ 1
+  · rw [(score_via_oneTree f t).1 hsmall]; exact h
+  · have hb := loss_leaf_bound f t false
+    change transitions f false t false (oneTree f t) + _ ≤ _ at hb
+    rw [← score_eq_oneTree_losses] at hb; omega
+
+/-- For a binary character on a rooted binary tree, count maximal all-zero clades below the
+birth node. Start with `p = false`. A subtree contributes its root when its parent is on a
+connecting path (`p = true`) but it has no positive leaf. Propagate the marked-parent flag into
+both children exactly when their parent lies on the connecting paths.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 11 and Corollary 2. -/
+def maximalZeroRoots (f : α → Bool) : PlaneTree α → Bool → ℕ
+  | .leaf a, p => (p && !f a).toNat
+  | .node l r, p =>
+    let a := (scan f l).1
+    let b := (scan f r).1
+    let q := joinState p a b
+    (p && !(a || b)).toNat + maximalZeroRoots f l q + maximalZeroRoots f r q
+
+private theorem zeroRoots_eq_losses (f : α → Bool) (t : PlaneTree α) (p : Bool) :
+    maximalZeroRoots f t p = transitions f false t p (paint f t p) := by
+  induction t generalizing p with
+  | leaf a => cases p <;> cases h : f a <;> simp [maximalZeroRoots, transitions, h]
+  | node l r hl hr =>
+    let a := hasOne f l; let b := hasOne f r; let q := joinState p a b
+    change (p && !(a || b)).toNat + maximalZeroRoots f l q + maximalZeroRoots f r q =
+      (if p != q && q == false then 1 else 0) + _ + _
+    rw [hl, hr]; congr 2
+    dsimp only [q]; cases p <;> cases a <;> cases b <;> decide
+
+/-- For every binary character on a rooted binary tree, its minimum number of losses is the
+number of maximal zero clades strictly below the common ancestor of the positive leaves; the
+count is zero if there are no positive leaves.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Corollary 2. -/
+theorem score_eq_maximalZeroRoots (f : α → Bool) (t : PlaneTree α) :
+    score f t = maximalZeroRoots f t false :=
+  (score_eq_oneTree_losses f t).trans (zeroRoots_eq_losses f t false).symm
 
 end Domains.Biology.Phylogenetics.Dollo
