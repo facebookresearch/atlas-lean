@@ -55,6 +55,42 @@ inductive Block where
   | both (a b : Block)
   deriving DecidableEq
 
+/-- The number of leaf taxa in a block: a tip contributes one, either one-sided embedding
+preserves the size, and a block meeting both children has the sum of their sizes.
+Sources: Kelk and Stamoulis (2017), §§2 and 4 (cardinality of a state). -/
+def Block.numTaxa : Block → ℕ
+  | .tip => 1
+  | .left a | .right a => a.numTaxa
+  | .both a b => a.numTaxa + b.numTaxa
+
+/-- If every pair of Boolean labels at a branch specifies which of its two child edges are
+retained, these are the nonempty leaf sets of the components after the cuts. The component
+containing the root is kept separately if it contains any leaves. An empty component makes
+no contribution. Leaf positions are distinguished by their left and right addresses.
+Sources: Kelk and Stamoulis (2017), §2 (connected state subtrees); edge-cut representation. -/
+def cutComponents : BinaryTree (Bool × Bool) → Multiset Block × Option Block
+  | .nil => (0, some .tip)
+  | .node (a, b) l r =>
+    let (p, i) := attach a (cutComponents l)
+    let (q, j) := attach b (cutComponents r)
+    (p.map .left + q.map .right, match i, j with
+      | none, none => none
+      | some x, none => some (.left x)
+      | none, some y => some (.right y)
+      | some x, some y => some (.both x y))
+where
+  attach (keep : Bool) (p : Multiset Block × Option Block) : Multiset Block × Option Block :=
+    if keep then p else (p.2.elim p.1 (· ::ₘ p.1), none)
+
+/-- The character induced by cutting the edges with false labels in an edge-rooted tree
+`d`: take the nonempty taxon sets of all surviving connected components, forgetting the
+root and disregarding components with no taxa. This retains no information about the
+colors of interior vertices that do not affect the leaf partition.
+Sources: Kelk and Stamoulis (2017), §2, definition of a convex character. -/
+def cutPartition (d : BinaryTree (Bool × Bool)) : Multiset Block :=
+  let p := cutComponents d
+  p.2.elim p.1 (· ::ₘ p.1)
+
 private abbrev Parts := Multiset Block
 private abbrev Marked := Parts × Block
 private abbrev Tables := Finset Parts × Finset Marked
@@ -79,14 +115,201 @@ private def tables (singletons : Bool) : BinaryTree Unit → Tables
   | .nil => (if singletons then {{Block.tip}} else ∅, {(0, .tip)})
   | .node _ l r => combine (tables singletons l) (tables singletons r)
 
-/-- The convex characters on the tree obtained by suppressing the degree-two root of `t`,
-represented as unordered partitions of its leaf positions. At a single leaf the sole partition
-is a singleton. If `singletons` is false every block must contain at least two leaves.
-Across a binary split, either the two partitions stay separate, or one block from each side
-reaches the split vertex and those two blocks form a single state.
-Sources: Kelk and Stamoulis (2017), §§2 and 4, equation (4). -/
+/-- The distinct convex characters on the tree obtained by suppressing the degree-two root
+of `t`: take the unordered leaf partition induced by each possible set of edge cuts, counting
+equal partitions only once. If `singletons` is false, retain only partitions whose every block
+contains at least two taxa. The one-leaf drawing is allowed as a boundary case.
+Sources: Kelk and Stamoulis (2017), §2, definitions of convexity and of `g₁` and `g₂`. -/
 def characters (t : BinaryTree Unit) (singletons : Bool) : Finset (Multiset Block) :=
-  (tables singletons t).1
+  ((drawings t).image cutPartition).filter (fun p => singletons = true ∨ ∀ b ∈ p, 2 ≤ b.numTaxa)
+where
+  drawings : BinaryTree Unit → Finset (BinaryTree (Bool × Bool))
+    | .nil => {.nil}
+    | .node _ l r => (Finset.univ ×ˢ (drawings l ×ˢ drawings r)).image
+        (fun (p : (Bool × Bool) × _ × _) => BinaryTree.node p.1 p.2.1 p.2.2)
+
+private abbrev Packet := Parts × Option Block
+
+private def finish (p : Packet) : Parts := p.2.elim p.1 (· ::ₘ p.1)
+
+private def stitch (p q : Packet) : Packet :=
+  (apart (p.1, q.1), match p.2, q.2 with
+    | none, none => none
+    | some a, none => some (.left a)
+    | none, some b => some (.right b)
+    | some a, some b => some (.both a b))
+
+private lemma cut_node (a b : Bool) (l r : BinaryTree (Bool × Bool)) :
+    cutComponents (.node (a, b) l r) = stitch (cutComponents.attach a (cutComponents l))
+      (cutComponents.attach b (cutComponents r)) := rfl
+
+@[simp] private lemma close_edge (t : BinaryTree (Bool × Bool)) :
+    cutComponents.attach false (cutComponents t) = (cutPartition t, none) := rfl
+
+@[simp] private lemma keep_edge (t : BinaryTree (Bool × Bool)) :
+    cutComponents.attach true (cutComponents t) = cutComponents t := rfl
+
+private lemma pair_mem {α β γ : Type} [DecidableEq γ] (f : α × β → γ)
+    {s : Finset α} {t : Finset β} {a b} (ha : a ∈ s) (hb : b ∈ t) :
+    f (a, b) ∈ pairs f s t := mem_image_of_mem _ (mem_product.2 ⟨ha, hb⟩)
+
+private def Admitted (s : Tables) (p : Packet) : Prop := finish p ∈ s.1 ∧
+  ∀ b, p.2 = some b → (p.1, b) ∈ s.2
+
+private lemma admitted_attach {s : Tables} {p : Packet} (hp : Admitted s p) (k : Bool) :
+    Admitted s (cutComponents.attach k p) := by
+  cases k with
+  | true => exact hp
+  | false => exact ⟨hp.1, fun _ h => by cases h⟩
+
+private lemma admitted_stitch {s t : Tables} {p q : Packet} (hp : Admitted s p)
+    (hq : Admitted t q) : Admitted (combine s t) (stitch p q) := by
+  obtain ⟨p, _ | a⟩ := p <;> obtain ⟨q, _ | b⟩ := q
+  · exact ⟨mem_union_left _ (pair_mem apart hp.1 hq.1), fun _ h => by cases h⟩
+  · constructor
+    · apply mem_union_left
+      simpa [stitch, finish, apart] using pair_mem apart hp.1 hq.1
+    · rintro _ rfl
+      exact mem_union_left _ (mem_union_right _ (pair_mem rightMark hp.1 (hq.2 b rfl)))
+  · constructor
+    · apply mem_union_left
+      simpa [stitch, finish, apart] using pair_mem apart hp.1 hq.1
+    · rintro _ rfl
+      exact mem_union_left _ (mem_union_left _ (pair_mem leftMark (hp.2 a rfl) hq.1))
+  · exact ⟨mem_union_right _ (pair_mem join (hp.2 a rfl) (hq.2 b rfl)),
+      fun _ h => by cases h; exact mem_union_right _ (pair_mem bothMark (hp.2 a rfl) (hq.2 b rfl))⟩
+
+private lemma cuts_admitted (t : BinaryTree Unit) : ∀ d ∈ characters.drawings t,
+    Admitted (tables true t) (cutComponents d) := by
+  induction t with
+  | nil =>
+    intro d hd
+    obtain rfl : d = .nil := mem_singleton.mp hd
+    exact ⟨by decide, fun _ h => by cases h; decide⟩
+  | node u l r hl hr =>
+    intro d hd
+    obtain ⟨⟨⟨a, b⟩, x, y⟩, h, rfl⟩ := mem_image.mp hd
+    have hxy := mem_product.mp (mem_product.mp h).2
+    rw [cut_node]
+    exact admitted_stitch (admitted_attach (hl x hxy.1) a) (admitted_attach (hr y hxy.2) b)
+
+private lemma drawing_node {l r : BinaryTree Unit} {x y} (hx : x ∈ characters.drawings l)
+    (hy : y ∈ characters.drawings r) (a b : Bool) :
+    BinaryTree.node (a, b) x y ∈ characters.drawings (.node () l r) :=
+  mem_image_of_mem (fun p : (Bool × Bool) × _ × _ => BinaryTree.node p.1 p.2.1 p.2.2)
+    (mem_product.2 ⟨mem_univ (a, b), mem_product.2 ⟨hx, hy⟩⟩)
+
+private lemma realize_tables (t : BinaryTree Unit) :
+    (∀ p ∈ (tables true t).1, ∃ d ∈ characters.drawings t, cutPartition d = p) ∧
+    (∀ p ∈ (tables true t).2, ∃ d ∈ characters.drawings t, cutComponents d = (p.1, some p.2)) := by
+  induction t with
+  | nil =>
+    constructor <;> intro p hp <;> obtain rfl := mem_singleton.mp hp <;> exact ⟨.nil, by decide, rfl⟩
+  | node u l r hl hr =>
+    cases u
+    constructor
+    · intro p hp
+      rcases mem_union.mp hp with h | h
+      · obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp h
+        obtain ⟨x, hx, ha⟩ := hl.1 a (mem_product.mp hab).1
+        obtain ⟨y, hy, hb⟩ := hr.1 b (mem_product.mp hab).2
+        refine ⟨_, drawing_node hx hy false false, ?_⟩
+        change finish (cutComponents _) = _
+        rw [cut_node, close_edge, close_edge, ha, hb]
+        rfl
+      · obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp h
+        obtain ⟨x, hx, ha⟩ := hl.2 a (mem_product.mp hab).1
+        obtain ⟨y, hy, hb⟩ := hr.2 b (mem_product.mp hab).2
+        refine ⟨_, drawing_node hx hy true true, ?_⟩
+        change finish (cutComponents _) = _
+        rw [cut_node, keep_edge, keep_edge, ha, hb]
+        rfl
+    · intro p hp
+      rcases mem_union.mp hp with h | h
+      · rcases mem_union.mp h with h | h
+        · obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp h
+          obtain ⟨x, hx, ha⟩ := hl.2 a (mem_product.mp hab).1
+          obtain ⟨y, hy, hb⟩ := hr.1 b (mem_product.mp hab).2
+          exact ⟨_, drawing_node hx hy true false, by rw [cut_node, keep_edge, close_edge, ha, hb]; rfl⟩
+        · obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp h
+          obtain ⟨x, hx, ha⟩ := hl.1 a (mem_product.mp hab).1
+          obtain ⟨y, hy, hb⟩ := hr.2 b (mem_product.mp hab).2
+          exact ⟨_, drawing_node hx hy false true, by rw [cut_node, close_edge, keep_edge, ha, hb]; rfl⟩
+      · obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp h
+        obtain ⟨x, hx, ha⟩ := hl.2 a (mem_product.mp hab).1
+        obtain ⟨y, hy, hb⟩ := hr.2 b (mem_product.mp hab).2
+        exact ⟨_, drawing_node hx hy true true, by rw [cut_node, keep_edge, keep_edge, ha, hb]; rfl⟩
+
+private lemma raw_eq_tables (t : BinaryTree Unit) :
+    (characters.drawings t).image cutPartition = (tables true t).1 := by
+  ext p
+  constructor
+  · intro h
+    obtain ⟨d, hd, rfl⟩ := mem_image.mp h
+    exact (cuts_admitted t d hd).1
+  · exact fun h => mem_image.mpr ((realize_tables t).1 p h)
+
+private def Good (p : Parts) : Prop := ∀ b ∈ p, 2 ≤ b.numTaxa
+private instance (p : Parts) : Decidable (Good p) := inferInstanceAs (Decidable (∀ b ∈ p, _))
+
+private lemma taxa_pos (b : Block) : 0 < b.numTaxa := by
+  induction b <;> simp_all [Block.numTaxa] <;> omega
+
+private lemma good_apart (a b : Parts) : Good (apart (a, b)) ↔ Good a ∧ Good b := by
+  simp [Good, apart, Multiset.mem_map, Block.numTaxa, or_imp, forall_and]
+
+private lemma good_join (a b : Marked) : Good (join (a, b)) ↔ Good a.1 ∧ Good b.1 := by
+  have ha := taxa_pos a.2
+  have hb := taxa_pos b.2
+  change Good (Block.both a.2 b.2 ::ₘ apart (a.1, b.1)) ↔ _
+  have h : ∀ (x : Block) (m : Parts), Good (x ::ₘ m) ↔ 2 ≤ x.numTaxa ∧ Good m := by
+    intro x m
+    simp [Good, Multiset.mem_cons, or_imp, forall_and]
+  rw [h, good_apart, Block.numTaxa, and_iff_right (by omega)]
+
+private lemma pairs_filter {α β γ : Type} [DecidableEq γ] (f : α × β → γ)
+    (s : Finset α) (t : Finset β) (P : α → Prop) (Q : β → Prop) (R : γ → Prop)
+    [DecidablePred P] [DecidablePred Q] [DecidablePred R] (h : ∀ a b, R (f (a, b)) ↔ P a ∧ Q b) :
+    (pairs f s t).filter R = pairs f (s.filter P) (t.filter Q) := by
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨hm, hr⟩ := mem_filter.mp hx
+    obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp hm
+    exact pair_mem f (mem_filter.mpr ⟨(mem_product.mp hab).1, ((h a b).mp hr).1⟩)
+      (mem_filter.mpr ⟨(mem_product.mp hab).2, ((h a b).mp hr).2⟩)
+  · intro hx
+    obtain ⟨⟨a, b⟩, hab, rfl⟩ := mem_image.mp hx
+    obtain ⟨ha, hb⟩ := mem_product.mp hab
+    exact mem_filter.mpr ⟨pair_mem _ (mem_filter.mp ha).1 (mem_filter.mp hb).1,
+      (h a b).mpr ⟨(mem_filter.mp ha).2, (mem_filter.mp hb).2⟩⟩
+
+private def restrict (t : Tables) : Tables := (t.1.filter Good, t.2.filter (fun p => Good p.1))
+
+private lemma restrict_combine (l r : Tables) : restrict (combine l r) =
+    combine (restrict l) (restrict r) := by
+  have h₁ := pairs_filter apart l.1 r.1 Good Good Good good_apart
+  have h₂ := pairs_filter join l.2 r.2 _ _ Good good_join
+  have h₃ := pairs_filter leftMark l.2 r.1 (fun p => Good p.1) Good (fun p => Good p.1)
+    (fun a b => good_apart a.1 b)
+  have h₄ := pairs_filter rightMark l.1 r.2 Good (fun p => Good p.1) (fun p => Good p.1)
+    (fun a b => good_apart a b.1)
+  have h₅ := pairs_filter bothMark l.2 r.2 (fun p => Good p.1) (fun p => Good p.1)
+    (fun a b => good_apart a.1 b.1)
+  simp only [restrict, combine, Finset.filter_union, h₁, h₂, h₃, h₄, h₅]
+
+private lemma tables_false (t : BinaryTree Unit) : restrict (tables true t) = tables false t := by
+  induction t with
+  | nil => decide
+  | node u l r hl hr => rw [tables, tables, restrict_combine, hl, hr]
+
+private lemma characters_eq (t : BinaryTree Unit) (s : Bool) :
+    characters t s = (tables s t).1 := by
+  cases s with
+  | true => simp [characters, raw_eq_tables]
+  | false =>
+    rw [characters, raw_eq_tables, ← tables_false]
+    simp [restrict, Good]
 
 private def projL : Block → Option Block
   | .left a => some a
@@ -150,7 +373,7 @@ private lemma leftMark_inj : Function.Injective leftMark := by
 
 private lemma rightMark_inj : Function.Injective rightMark := by
   rintro ⟨a,⟨b,c⟩⟩ ⟨e,⟨f,g⟩⟩ eq
-  obtain ⟨h, rfl⟩ := (show apart (a,b) = apart (e,f) ∧ c = g by simpa [rightMark] using eq)
+  obtain ⟨h, rfl⟩ := (show apart (a, b) = apart (e,f) ∧ c = g by simpa [rightMark] using eq)
   simpa using apart_inj h
 
 private lemma bothMark_inj : Function.Injective bothMark := by
@@ -177,7 +400,7 @@ private lemma mass_union {α : Type} [DecidableEq α] {s t : Finset α} (h : Dis
 
 private lemma mass_pairs {α β γ : Type} [DecidableEq γ] (f : α × β → γ)
     (hf : Function.Injective f) (s : Finset α) (t : Finset β) (w : γ → ℕ)
-    (u : α → ℕ) (v : β → ℕ) (k : ℕ) (hw : ∀ a b, w (f (a,b)) = u a + v b + k) :
+    (u : α → ℕ) (v : β → ℕ) (k : ℕ) (hw : ∀ a b, w (f (a, b)) = u a + v b + k) :
     mass (pairs f s t) w = mass s u * mass t v * X ^ k := by
   classical
   simp only [mass, pairs, Finset.sum_image (fun _ _ _ _ h => hf h), Finset.sum_product,
@@ -249,16 +472,17 @@ private lemma total (s : Bool) (t : BinaryTree Unit) :
   have hp : 0 < width s * t.numLeaves := Nat.mul_pos (by cases s <;> decide) t.numLeaves_pos
   obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
   rw [hm] at h ⊢
-  change (mass (characters t s) Multiset.card).eval 1 = _ at h
+  rw [characters_eq]
+  change (mass (tables s t).1 Multiset.card).eval 1 = _ at h
   rw [(eval_powers m).1] at h
   simpa [mass, Polynomial.eval_finsetSum] using h
 
 private lemma coeff_powers (n j : ℕ) : ((powers (n+1)).2).coeff j = (n-j).choose j := by
   induction n using Nat.twoStepInduction generalizing j with
-  | zero => cases j <;> simp [powers, Polynomial.coeff_one, AddMonoidAlgebra.coeff_one]
+  | zero => cases j <;> simp [powers, Polynomial.coeff_one]
   | one => cases j with
     | zero => simp [powers]
-    | succ j => simp [powers, Polynomial.coeff_one, AddMonoidAlgebra.coeff_one]
+    | succ j => simp [powers, Polynomial.coeff_one]
   | more n ih₀ ih₁ =>
     change (((X * (powers (n+1)).2) + (powers (n+2)).2) : Poly).coeff j = _
     rw [Polynomial.coeff_add, ih₁]
@@ -284,7 +508,8 @@ private lemma byStates (s : Bool) (t : BinaryTree Unit) (hn : 2 ≤ t.numLeaves)
   obtain ⟨n, he⟩ : ∃ n, width s * t.numLeaves = n+2 := ⟨_, (Nat.sub_add_cancel hbig).symm⟩
   have h := congrArg (fun p : Poly × Poly => p.1.coeff (j+1)) (polys_tables s t)
   rw [he] at h ⊢
-  change (mass (characters t s) Multiset.card).coeff (j+1) = (powers (n+2)).1.coeff (j+1) at h
+  rw [characters_eq]
+  change (mass (tables s t).1 Multiset.card).coeff (j+1) = (powers (n+2)).1.coeff (j+1) at h
   rw [show (powers (n+2)).1 = X * (powers (n+1)).2 from rfl, Polynomial.coeff_X_mul,
     coeff_powers] at h
   have heq : n + 2 - (j + 1) - 1 = n-j := by omega
