@@ -160,13 +160,13 @@ public theorem_wanted hydrodynamic_limit {d s : ℕ} (hd : 3 ≤ d) (hs : 0 < s)
     (hν : ∀ w, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → IsVoterLimit p w (ν w)) :
     ∃ u : ℝ≥0 → E[d] → Fin s → ℝ, Continuous (Function.uncurry u) ∧ u 0 = v ∧
       (∀ t x, (∀ i, 0 ≤ u t x i) ∧ ∑ i, u t x i = 1) ∧
-      (∀ t > 0, ∀ i : Fin s, ContDiff ℝ 2 (fun x => u t x i) ∧ ∀ x,
+      (∀ (t : ℝ≥0), 0 < t → ∀ i : Fin s, ContDiff ℝ 2 (fun x => u t x i) ∧ ∀ x,
         HasDerivAt (fun r : ℝ => u r.toNNReal x i)
           (variance / 2 * Laplacian.laplacian (fun y => u t y i) x +
             voterReaction db p G (ν (u t x)) i) (t : ℝ)) ∧
       ∀ P : ℝ → ProbabilityMeasure (GamePath d s),
         (∀ᶠ ε in 𝓝[>] (0 : ℝ), IsGameLaw db p G ε (P ε)) → HasLocalDensity P v →
-        ∀ t > 0, ∀ (i : Fin s) (x : E[d]) (z : ℝ → Z[d]),
+        ∀ (t : ℝ≥0), 0 < t → ∀ (i : Fin s) (x : E[d]) (z : ℝ → Z[d]),
           Tendsto (fun ε => WithLp.toLp 2 (fun k => ε * ((z ε k : ℤ) : ℝ))) (𝓝[>] 0) (𝓝 x) →
           Tendsto (fun ε => (P ε).toMeasure.real {ω | (ω (z ε)).val ((t : ℝ) / ε ^ 2).toNNReal = i})
             (𝓝[>] 0) (𝓝 (u t x i))
