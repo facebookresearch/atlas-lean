@@ -16,9 +16,11 @@ import Mathlib.Tactic
 /-!
 # Kernel dimension for the additive-folded linear root equation
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370. The exercise asks for a
+homogeneous solution-space dimension bound over the prime field for k<p. Here the coefficient
+argument includes k=p and a consequent affine-fiber bound.
 -/
 
 namespace Cslib.CodingTheory.AdditiveFoldedKernel
@@ -30,9 +32,11 @@ variable {F : Type*} [Field F] {s : ℕ}
 /-- **Scaled forward difference.** Over any field $F$, this linear operator on $F[X]$ sends
 $f$ to $X(f(X+1)-f(X))$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a),(f), pp. 368, 370 (operator). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(a),(f), pp. 368, 370. The book defines the
+weighted difference on the prime-field polynomial ring. Here it is defined as a linear operator
+over any field. -/
 @[expose] public noncomputable def diff (F : Type*) [Field F] : Module.End F F[X] :=
   (LinearMap.mulLeft F X).comp (taylor 1 - LinearMap.id)
 
@@ -87,9 +91,11 @@ private lemma powers {f : F[X]} {d : ℕ} (h : f.natDegree ≤ d) (j : ℕ) :
 $A_j$, send a polynomial $f$ to $\sum_{j<s}A_j L^j(f)$, where $L(f)=X(f(X+1)-f(X))$ and
 $L^0$ is the identity. This operator is linear over $F$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(f), equation (17.22), p. 370. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370. The exercise uses a
+homogeneous sum of iterated differences with polynomial multipliers over the prime field. Here
+that sum is defined as a field-linear operator over a general field. -/
 @[expose] public noncomputable def rootOp (A : Fin s → F[X]) : Module.End F F[X] :=
   ∑ j, (LinearMap.mulLeft F (A j)).comp (diff F ^ j.val)
 
@@ -97,9 +103,11 @@ version of August 26, 2025, §17.5, Exercise 17.5(f), equation (17.22), p. 370. 
 $k$, take the kernel of $f↦\sum_j A_j L^j(f)$ on polynomials of degree below $k$, where
 $L(f)=X(f(X+1)-f(X))$. Its elements are actual bounded-degree polynomial solutions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(f), p. 370. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370. The exercise asks for the
+dimension of bounded-degree prime-field solutions. Here the homogeneous solution set is
+represented as the actual kernel on degree-below-k polynomials over any field. -/
 @[expose] public noncomputable def solutions (A : Fin s → F[X]) (k : ℕ) :
     Submodule F (degreeLT F k) :=
   ((rootOp A).domRestrict (degreeLT F k)).ker
@@ -113,9 +121,12 @@ the degrees of $s$ coefficient polynomials $A_j$ and let $d$ bound the degree of
 $f$. If $B(Z)=\sum_{j<s}[X^D]A_j\,Z^j$, the coefficient at $D+d$ of $\sum_j A_j L^j(f)$ is
 $B(d)[X^d]f$, where $d$ is viewed in $F$ and $L(f)=X(f(X+1)-f(X))$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(f), p. 370 (highest-coefficient argument). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370. The exercise hints at
+inspecting high-order coefficients. Here the coefficient in degree D+d is explicitly proved
+equal to the auxiliary leading-coefficient polynomial evaluated at d times the degree-d
+coefficient of f. -/
 public theorem top_coefficient (A : Fin s → F[X]) {D d : ℕ} (hD : ∀ i, (A i).natDegree ≤ D)
     (f : F[X]) (hd : f.natDegree ≤ d) :
     (rootOp A f).coeff (D + d) =
@@ -188,10 +199,12 @@ Take $s$ polynomials $A_0,\ldots,A_{s-1}$ over $\mathbb F_p$, not all zero. The 
 space of degree-below-$k$ solutions of $\sum_{j<s} A_j L^j(f)=0$ has dimension at most
 $\max(0,s-1)$ and contains at most $p^{\max(0,s-1)}$ polynomials. Here $L(f)=X(f(X+1)-f(X))$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(f), equation (17.22), p. 370 (including the
-endpoint $k=p$). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370. For 1≤k<p the exercise
+asks for dimension at most s−1 in the homogeneous equation. Here the nonzero-multiplier
+hypothesis gives that dimension bound and the corresponding p^(s−1) cardinality bound also at
+k=p (and at cutoff zero). -/
 public theorem kernel_bound {p k : ℕ} [Fact p.Prime] (hk : k ≤ p) (A : Fin s → (ZMod p)[X])
     (hA : A ≠ 0) :
     finrank (ZMod p) (solutions A k) ≤ s - 1 ∧ Nat.card (solutions A k) ≤ p ^ (s - 1) := by

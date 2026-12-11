@@ -31,9 +31,11 @@ $s=2$ with coefficients $A_0=0$ and $A_1=1$, so the root operator is the scaled 
 difference alone. At cutoff $k=2$ its kernel has dimension exactly one. At cutoff $k=3$ its
 kernel has dimension at least two: $1$ and $X^2+X$ are independent shift-invariant messages.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(f), p. 370 (endpoint and boundary examples). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370. The exercise asks for the
+homogeneous bound in its prime-field range. Here one binary operator has dimension one at k=2
+but at least two at k=3, illustrating sharpness at and failure beyond the characteristic. -/
 public theorem binary_cutoffs :
     let a : Fin 2 → (ZMod 2)[X] := ![0, 1]
     finrank (ZMod 2) (solutions a 2) = 1 ∧ 2 ≤ finrank (ZMod 2) (solutions a 3) := by
