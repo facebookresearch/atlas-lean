@@ -311,7 +311,8 @@ private theorem degree_balance (f : α → Bool) (t : PlaneTree α) (p : Bool) :
     dsimp only [q, a, b] at *
     cases p <;> rcases Bool.dichotomy (hasOne f l) with al | al <;>
       rcases Bool.dichotomy (hasOne f r) with ar | ar <;>
-      simp_all [joinState, root_paint_true] <;> (try split_ifs at *) <;> omega
+      simp_all [joinState, root_paint_true] <;> (try split_ifs at *) <;>
+      dsimp only [paint] at * <;> omega
 
 private theorem small_cost (f : α → Bool) (t : PlaneTree α) (h : positiveLeaves f t ≤ 1) :
     transitions f false t false (paint f t false) = 0 := by
@@ -458,10 +459,10 @@ private theorem merge_penalty (A B : Finset Bool) (p q : Bool) :
       penalty (if (A ∩ B).Nonempty then A ∩ B else A ∪ B) p ≤
       penalty A q + penalty B q + (if p = q then 0 else 1) := by
   by_cases hi : (A ∩ B).Nonempty
-  · simp only [hi, if_true, Nat.zero_add, penalty, Finset.mem_inter]
+  · simp only [hi, ite_true, Nat.zero_add, penalty, Finset.mem_inter]
     split_ifs <;> grind
   · have hq : ¬(q ∈ A ∧ q ∈ B) := fun h => hi ⟨q, Finset.mem_inter.mpr h⟩
-    simp only [hi, if_false, penalty, Finset.mem_union]
+    simp only [hi, ite_false, penalty, Finset.mem_union]
     split_ifs <;> grind
 
 private theorem fitch_bound (f : α → Bool) (u : Bool → Bool) (t : PlaneTree α)
@@ -486,7 +487,7 @@ private theorem fitch_bound (f : α → Bool) (u : Bool → Bool) (t : PlaneTree
       (L.1 ∪ R.1, L.2 + R.2 + 1)).2 + penalty (if (L.1 ∩ R.1).Nonempty then
         (L.1 ∩ R.1, L.2 + R.2) else (L.1 ∪ R.1, L.2 + R.2 + 1)).1 (u p) ≤
       (if p = q then 0 else 1) + changeCount f l q x + changeCount f r q y
-    by_cases hi : (L.1 ∩ R.1).Nonempty <;> simp only [hi, if_true, if_false] at hm ⊢ <;> omega
+    by_cases hi : (L.1 ∩ R.1).Nonempty <;> simp only [hi, ite_true, ite_false] at hm ⊢ <;> omega
 
 private theorem fitch_le_score (f : α → Bool) (u : Bool → Bool) (t : PlaneTree α) :
     (fitch (u ∘ f) (fitchTree t)).2 ≤ score f t + 1 := by
@@ -508,5 +509,101 @@ theorem fitch_le_min_score (f : α → Bool) (t : PlaneTree α) :
   rw [e] at b
   change (fitch f (fitchTree t)).2 ≤ _ at a
   omega
+
+-- Two caterpillars, each ending in a cherry of opposite states. Every label is a distinct taxon.
+private def spine (b : Bool) : ℕ → PlaneTree (Bool × ℕ)
+  | 0 => .leaf (b, 0)
+  | n + 1 => .node (.leaf (b, n + 1)) (spine b n)
+
+private theorem spine_labels (b : Bool) (n : ℕ) :
+    (spine b n).leaves.Nodup ∧ ∀ z ∈ (spine b n).leaves, z.1 = b ∧ z.2 ≤ n := by
+  induction n with
+  | zero => simp [spine, PlaneTree.leaves]
+  | succ n ih =>
+    obtain ⟨hd, hm⟩ := ih
+    simp only [spine, PlaneTree.leaves, Multiset.singleton_add, Multiset.nodup_cons,
+      Multiset.mem_cons]
+    refine ⟨⟨fun h => ?_, hd⟩, ?_⟩
+    · have := (hm _ h).2; omega
+    · rintro z (rfl | hz)
+      · exact ⟨rfl, le_rfl⟩
+      · exact ⟨(hm _ hz).1, (hm _ hz).2.trans (Nat.le_succ n)⟩
+
+private theorem spine_zeros (f : Bool × ℕ → Bool) (b c : Bool) (h₀ : f (b, 0) = !c)
+    (h₁ : ∀ i, f (b, i + 1) = c) (n : ℕ) :
+    (scan f (spine b (n + 1))).1 = true ∧
+      maximalZeroRoots f (spine b (n + 1)) true = (if c then 1 else n + 1) := by
+  induction n with
+  | zero => cases c <;> simp [spine, scan, maximalZeroRoots, h₀, h₁, joinState]
+  | succ n ih =>
+    obtain ⟨hp, hz⟩ := ih
+    change (f (b, n + 2) || (scan f (spine b (n + 1))).1) = true ∧
+      (true && !(f (b, n + 2) || (scan f (spine b (n + 1))).1)).toNat +
+        maximalZeroRoots f (.leaf (b, n + 2))
+          (joinState true (f (b, n + 2)) (scan f (spine b (n + 1))).1) +
+        maximalZeroRoots f (spine b (n + 1))
+          (joinState true (f (b, n + 2)) (scan f (spine b (n + 1))).1) = _
+    cases c <;> simp [hp, hz, h₁, maximalZeroRoots, joinState, Nat.add_comm]
+
+private theorem twin_score (f : Bool × ℕ → Bool) (c : Bool) (n : ℕ)
+    (h₀ : f (false, 0) = !c) (h₁ : ∀ i, f (false, i + 1) = c)
+    (h₂ : f (true, 0) = !(!c)) (h₃ : ∀ i, f (true, i + 1) = !c) :
+    score f (.node (spine false (n + 1)) (spine true (n + 1))) = n + 2 := by
+  obtain ⟨al, hl⟩ := spine_zeros f false c h₀ h₁ n
+  obtain ⟨ar, hr⟩ := spine_zeros f true (!c) h₂ h₃ n
+  rw [score_eq_maximalZeroRoots, maximalZeroRoots]
+  cases c <;> simp [al, ar, hl, hr, joinState] <;> omega
+
+private def solid (q : Bool) : (t : PlaneTree α) → Extension t
+  | .leaf _ => ()
+  | .node l r => (q, solid q l, solid q r)
+
+private theorem spine_changes (f : Bool × ℕ → Bool) (b : Bool) (h₀ : f (b, 0) = !b)
+    (h₁ : ∀ i, f (b, i + 1) = b) (n : ℕ) :
+    changeCount f (spine b n) b (solid b _) = 1 := by
+  induction n with
+  | zero => cases b <;> simp [spine, changeCount, h₀]
+  | succ n ih => simpa only [spine, solid, changeCount, h₁, if_pos rfl, Nat.zero_add] using ih
+
+private theorem change_parent (f : α → Bool) (t : PlaneTree α) (x : Extension t) (p q : Bool) :
+    changeCount f t p x ≤ 1 + changeCount f t q x := by
+  cases t with
+  | leaf a => simp only [changeCount]; split_ifs <;> omega
+  | node l r => obtain ⟨s, a, b⟩ := x; simp only [changeCount]; split_ifs <;> omega
+
+/-- For every natural bound there is a rooted binary tree on distinct taxa with at least two
+leaves, and a binary character, such that *both* its Dollo score and its complement's Dollo
+score exceed its Fitch score by at least the given bound, on the very same tree.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Proposition 3; the two-caterpillar
+witness here is an alternative construction. -/
+theorem exists_simultaneous_fitch_gap (m : ℕ) :
+    ∃ (t : PlaneTree (Bool × ℕ)) (f : Bool × ℕ → Bool), t.leaves.Nodup ∧ 2 ≤ t.leaves.card ∧
+      (fitch f (fitchTree t)).2 + m ≤ score f t ∧
+      (fitch f (fitchTree t)).2 + m ≤ score (fun a => !f a) t := by
+  let n := m + 1
+  let l := spine false (n + 1); let r := spine true (n + 1)
+  let t := PlaneTree.node l r
+  let f : Bool × ℕ → Bool := fun z => if z.2 = 0 then !z.1 else z.1
+  have sl : score f t = n + 2 := twin_score f false n rfl (fun _ => rfl) rfl (fun _ => rfl)
+  have sr : score (fun a => !f a) t = n + 2 :=
+    twin_score _ true n rfl (fun _ => rfl) rfl (fun _ => rfl)
+  have hL := spine_changes f false rfl (fun _ => rfl) (n + 1)
+  have hR := spine_changes f true rfl (fun _ => rfl) (n + 1)
+  have hP := change_parent f r (solid true r) false true
+  have hf := fitch_bound f id t false (false, solid false l, solid true r)
+  change (fitch f (fitchTree t)).2 + _ ≤ 0 + changeCount f l false (solid false l) +
+    changeCount f r false (solid true r) at hf
+  change changeCount f l false (solid false l) = 1 at hL
+  change changeCount f r true (solid true r) = 1 at hR
+  have dl := spine_labels false (n + 1); have dr := spine_labels true (n + 1)
+  have hdis : Disjoint l.leaves r.leaves := Multiset.disjoint_left.mpr fun hx hy =>
+    Bool.noConfusion ((dl.2 _ hx).1.symm.trans (dr.2 _ hy).1)
+  have cl := Multiset.card_pos.mpr l.leaves_ne_zero
+  have cr := Multiset.card_pos.mpr r.leaves_ne_zero
+  refine ⟨t, f, Multiset.nodup_add.mpr ⟨dl.1, dr.1, hdis⟩, ?_, ?_, ?_⟩
+  · change 2 ≤ (l.leaves + r.leaves).card; rw [Multiset.card_add]; omega
+  · rw [sl]; dsimp only [n]; omega
+  · rw [sr]; dsimp only [n]; omega
 
 end Domains.Biology.Phylogenetics.Dollo
