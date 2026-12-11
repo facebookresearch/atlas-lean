@@ -102,7 +102,7 @@ theorem hasSum_binary_renewal_of_geometric {a r : ℕ → ℝ} {A L R : ℝ}
     HasSum (fun n => 2 ^ n * a n) (A * L / (1 - 2 * L) + R) := by
   convert ((hasSum_geometric_of_lt_one h₀ h₁).mul_left (A * L)).add hr using 1
   · funext n
-    simp only [ha, Pi.add_apply, pow_succ, mul_pow]
+    simp only [ha, pow_succ, mul_pow]
     ring
   · rw [div_eq_mul_inv]
 
@@ -115,6 +115,7 @@ theorem summable_binary_renewal_iff {a r : ℕ → ℝ} {A L : ℝ}
     (ha : ∀ n, a n = A * L ^ (n + 1) + r n) (hA : A ≠ 0) (hL : 0 ≤ L)
     (hr : Summable (fun n => 2 ^ n * r n)) :
     (Summable fun n => 2 ^ n * a n) ↔ 2 * L < 1 := by
+  have hg : 0 ≤ 2 * L := mul_nonneg (by norm_num) hL
   constructor
   · intro hs
     by_cases hz : L = 0
@@ -125,9 +126,9 @@ theorem summable_binary_renewal_iff {a r : ℕ → ℝ} {A L : ℝ}
       simp only [ha, pow_succ, mul_pow]
       ring
     have hgeom := (summable_mul_left_iff (mul_ne_zero hA hz)).mp hcoeff
-    simpa [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hL)] using
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hg] using
       summable_geometric_iff_norm_lt_one.mp hgeom
   · intro h
-    exact (hasSum_binary_renewal_of_geometric ha (by positivity) h hr.hasSum).summable
+    exact (hasSum_binary_renewal_of_geometric ha hg h hr.hasSum).summable
 
 end ProbabilityTheory

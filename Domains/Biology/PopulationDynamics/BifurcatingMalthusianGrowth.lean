@@ -141,6 +141,18 @@ theorem mean_population_le_exp [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabi
     _ = _ := by rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num)];
                 simp [S, mul_left_comm]
 
+/-- **Finite mean at every finite time.**
+For measurable, almost surely nonnegative lifetimes on a probability space, birth-stationarity
+and nonemptiness of the convergence set imply that the population at every nonnegative time
+has finite mean. No assumption on the Abel limit is needed for finiteness.
+Sources: Louhichi and Ycart, arXiv:1307.0343, Theorem 2.1, finiteness assertion. -/
+theorem mean_population_ne_top [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {T : List Bool → Ω → ℝ} (hm : ∀ v, Measurable (T v)) (hp : ∀ v, ∀ᵐ ω ∂μ, 0 ≤ T v ω)
+    (hs : BirthStationary T μ) (hne : (convergenceSet T μ).Nonempty) (t : ℝ≥0) :
+    (∫⁻ ω, population T t ω ∂μ) ≠ ⊤ := by
+  obtain ⟨g, hg⟩ := hne
+  exact (lt_of_le_of_lt (mean_population_le_exp hm hp hs hg t) (by finiteness)).ne
+
 /-- **Characteristic equation at the abscissa for a dependent lineage.**
 Let `ν > 0` be the greatest lower bound of a nonempty lineage convergence set. Near `ν` assume
 the Laplace expectations have a geometric leading term `A(g) L(g)^(n+1)` with `A(g) ≠ 0`,
