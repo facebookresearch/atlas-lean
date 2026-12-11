@@ -142,11 +142,11 @@ theorem hellinger_bounds (αA βA αH βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (
     let w := fun k : ℕ => (poissonMeasure r).real {k} ^ (t : ℝ) *
       (poissonMeasure u).real {k} ^ (1 - (t : ℝ))
     let d := fun p q : ℝ => ∑ k ∈ Finset.range n, (p * exp (slope q β k) - α)
-    let step := fun p q z : ℝ => exp (z * exp (slope q β n) - (t : ℝ) * r - (1 - (t : ℝ)) * u + d p q)
+    let step := fun p q z : ℝ =>
+      exp (z * exp (slope q β n) - (t : ℝ) * r - (1 - (t : ℝ)) * u + d p q)
     have hs (p q : ℝ) : HasSum (fun k => w k * affineBound p q α β n k) (step p q v) :=
       hasSum_poissonMeasure_hellinger_exp r u t (slope q β n) (d p q)
     have hm (p q : ℝ) : Monotone (step p q) := fun i j hij => exp_le_exp.mpr (by
-      dsimp only
       linarith [mul_le_mul_of_nonneg_right hij (exp_nonneg (slope q β n))])
     have ha (p q : ℝ) : step p q (p + q * x) = affineBound p q α β (n+1) x := by
       apply congrArg exp
@@ -172,35 +172,31 @@ theorem hellinger_bounds (αA βA αH βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (
 private theorem common_ratio (c βA βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (n x : ℕ) :
     let a := slope ((βA : ℝ) ^ (t : ℝ) * (βH : ℝ) ^ (1 - (t : ℝ)))
       ((t : ℝ) * βA + (1 - (t : ℝ)) * βH)
-    hellinger (c * βA) βA (c * βH) βH t n x = exp (a n * x + c * ∑ k ∈ Finset.range n, a (k+1)) := by
+    hellinger (c * βA) βA (c * βH) βH t n x =
+      exp (a n * x + c * ∑ k ∈ Finset.range n, a (k + 1)) := by
   let q := (βA : ℝ) ^ (t : ℝ) * (βH : ℝ) ^ (1 - (t : ℝ))
-  let b := (t : ℝ) * βA + (1 - (t : ℝ)) * βH
-  let a := slope q b
-  change _ = exp (a n * x + c * ∑ k ∈ Finset.range n, a (k+1))
-  induction n generalizing x with
-  | zero => simp [hellinger, pathMass, a, slope, tsum_fintype]
-  | succ n ih =>
-    let r := c * βA + βA * x
-    let u := c * βH + βH * x
-    have scale (v : ℝ≥0) : ((c * v + v * x : ℝ≥0) : ℝ) = (c + (x : ℝ)) * v := by
+  have hgeom (j : ℕ) : ((c * βA : ℝ≥0) + (βA : ℝ) * j) ^ (t : ℝ) *
+      ((c * βH : ℝ≥0) + (βH : ℝ) * j) ^ (1 - (t : ℝ)) = c * q + q * j := by
+    have scale (v : ℝ≥0) : ((c * v : ℝ≥0) : ℝ) + v * (j : ℝ) = (c + (j : ℝ)) * v := by
       push_cast
       ring
-    have hgeom : (r : ℝ) ^ (t : ℝ) * (u : ℝ) ^ (1 - (t : ℝ)) = (c + (x : ℝ)) * q := by
-      simp only [r, u, scale, Real.mul_rpow (by positivity : 0 ≤ (c : ℝ) + x) (NNReal.coe_nonneg _)]
-      calc _ = (((c : ℝ) + x) ^ (t : ℝ) * ((c : ℝ) + x) ^ (1 - (t : ℝ))) * q := by
-                 dsimp [q]
-                 ring
-           _ = _ := by rw [← Real.rpow_add_of_nonneg (by positivity) t.2.1.le
-                            (sub_nonneg.mpr t.2.2.le), show (t : ℝ) + (1 - (t : ℝ)) = 1 by ring,
-                            Real.rpow_one]
-    have h := hasSum_poissonMeasure_hellinger_exp r u t (a n) (c * ∑ k ∈ Finset.range n, a (k+1))
-    have hstep := first_step (c * βA) βA (c * βH) βH t n x
-    simp_rw [ih] at hstep
-    rw [hstep.unique h, hgeom, Finset.sum_range_succ]
-    apply congrArg exp
-    change _ = (q * exp (a n) - b) * x + c * (_ + (q * exp (a n) - b))
-    simp only [r, u, scale, b]
-    ring
+    rw [scale, scale, Real.mul_rpow (by positivity) βA.coe_nonneg,
+      Real.mul_rpow (by positivity) βH.coe_nonneg]
+    calc _ = (((c : ℝ) + j) ^ (t : ℝ) * ((c : ℝ) + j) ^ (1 - (t : ℝ))) * q := by
+               dsimp [q]
+               ring
+         _ = _ := by
+           rw [← Real.rpow_add_of_nonneg (by positivity) t.2.1.le (sub_nonneg.mpr t.2.2.le),
+             show (t : ℝ) + (1 - (t : ℝ)) = 1 by ring, Real.rpow_one]
+           ring
+  obtain ⟨hl, hu⟩ := hellinger_bounds (c * βA) βA (c * βH) βH t (c * q) q (c * q) q
+    (fun j => ⟨(hgeom j).ge, (hgeom j).le⟩) n x
+  rw [le_antisymm (hu.trans (min_le_left _ _)) hl]
+  apply congrArg exp
+  rw [Finset.mul_sum]
+  refine congrArg (_ + ·) (Finset.sum_congr rfl fun k _ => ?_)
+  simp only [slope, NNReal.coe_mul]
+  ring
 
 private theorem slope_strictAnti {q b : ℝ} (hq : 0 < q) (hqb : q < b) : StrictAnti (slope q b) := by
   apply strictAnti_nat_of_succ_lt
@@ -208,6 +204,15 @@ private theorem slope_strictAnti {q b : ℝ} (hq : 0 < q) (hqb : q < b) : Strict
   induction n with
   | zero => simpa [slope] using sub_neg.mpr hqb
   | succ n ih => exact sub_lt_sub_right (mul_lt_mul_of_pos_left (exp_lt_exp.mpr ih) hq) b
+
+private theorem exact_slope_strictAnti {βA βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < βH)
+    (hne : βA ≠ βH) (t : Set.Ioo (0 : ℝ) 1) :
+    StrictAnti (slope ((βA : ℝ) ^ (t : ℝ) * (βH : ℝ) ^ (1 - (t : ℝ)))
+      ((t : ℝ) * βA + (1 - (t : ℝ)) * βH)) := by
+  have hlt := (Real.geom_mean_lt_arith_mean2_weighted_iff_of_pos t.2.1 (sub_pos.mpr t.2.2)
+    βA.coe_nonneg βH.coe_nonneg (by ring)).2 (show (βA : ℝ) ≠ βH by exact_mod_cast hne)
+  exact slope_strictAnti (mul_pos (rpow_pos_of_pos (show 0 < (βA : ℝ) from hA) _)
+    (rpow_pos_of_pos (show 0 < (βH : ℝ) from hH) _)) hlt
 
 /-- **Exact Hellinger integrals of Poisson Galton–Watson processes with immigration.**
 The offspring means `βA,βH` are positive and distinct.
@@ -235,10 +240,7 @@ theorem hellinger_exact {αA βA αH βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < βH
   have heq (n : ℕ) := common_ratio c βA βH t n x
   simp only [hca, hch, c, NNReal.coe_div] at heq
   refine ⟨heq, strictAnti_nat_of_succ_lt fun n => ?_⟩
-  have hlt := (Real.geom_mean_lt_arith_mean2_weighted_iff_of_pos t.2.1 (sub_pos.mpr t.2.2)
-    βA.coe_nonneg βH.coe_nonneg (by ring)).2 (show (βA : ℝ) ≠ βH by exact_mod_cast hne)
-  have hanti := slope_strictAnti (mul_pos (rpow_pos_of_pos (show 0 < (βA : ℝ) from hA) _)
-    (rpow_pos_of_pos (show 0 < (βH : ℝ) from hH) _)) hlt
+  have hanti := exact_slope_strictAnti hA hH hne t
   have hdec := mul_lt_mul_of_pos_right (hanti (Nat.lt_succ_self n)) (show 0 < (x : ℝ) by positivity)
   have hneg := hanti (Nat.zero_lt_succ n)
   rw [heq, heq, exp_lt_exp, Finset.sum_range_succ, mul_add]
@@ -246,5 +248,34 @@ theorem hellinger_exact {αA βA αH βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < βH
     have := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ (αA : ℝ) / βA by positivity)
       (le_of_lt (show _ < (0 : ℝ) from hneg))
     linarith)
+
+open Filter Topology in
+/-- **Vanishing of the Hellinger integral under positive proportional immigration.**
+The offspring rates `βA,βH` are positive and distinct.
+The immigration rates are nonnegative, `αA > 0`, and `αA βH = αH βA`, so `αH > 0` as well.
+For `0 < t < 1` and a positive initial population `x`, the path integral tends to zero as the
+observation horizon increases.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, Proposition 3.2(c). -/
+theorem tendsto_hellinger_zero {αA βA αH βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < βH) (hne : βA ≠ βH)
+    (hr : αA * βH = αH * βA) (hi : 0 < αA) (t : Set.Ioo (0 : ℝ) 1) {x : ℕ} (hx : 0 < x) :
+    Tendsto (fun n => hellinger αA βA αH βH t n x) atTop (𝓝 0) := by
+  let c := (αA : ℝ) / βA
+  let a := slope ((βA : ℝ) ^ (t : ℝ) * (βH : ℝ) ^ (1 - (t : ℝ)))
+    ((t : ℝ) * βA + (1 - (t : ℝ)) * βH)
+  have hc : 0 < c := div_pos hi hA
+  have ha : StrictAnti a := exact_slope_strictAnti hA hH hne t
+  have h1 : a 1 < 0 := ha Nat.zero_lt_one
+  have heq := (hellinger_exact hA hH hne hr t hx).1
+  refine squeeze_zero (fun n => by rw [heq]; exact exp_nonneg _) (fun n => ?_)
+    (tendsto_pow_atTop_nhds_zero_of_lt_one (exp_nonneg (c * a 1))
+      (exp_lt_one_iff.mpr (mul_neg_of_pos_of_neg hc h1)))
+  rw [heq, ← exp_nat_mul, exp_le_exp]
+  change a n * x + c * ∑ k ∈ Finset.range n, a (k+1) ≤ n * (c * a 1)
+  have hsum : ∑ k ∈ Finset.range n, a (k+1) ≤ n * a 1 := by
+    calc _ ≤ ∑ _k ∈ Finset.range n, a 1 := Finset.sum_le_sum fun k _ => ha.antitone (by omega)
+         _ = _ := by simp
+  have hn : a n ≤ 0 := ha.antitone (Nat.zero_le n)
+  linarith [mul_le_mul_of_nonneg_left hsum hc.le,
+    mul_nonpos_of_nonpos_of_nonneg hn (Nat.cast_nonneg x : 0 ≤ (x : ℝ))]
 
 end PoissonGaltonWatson
