@@ -20,8 +20,8 @@ At a regular left endpoint, meaning $a$ is finite and $1/p,q,r$ are integrable u
 
 ## Expansion
 
-Attach the endpoint Lagrange identity (9.7), p. 218, the graph-closure/double-adjoint identity of Lemma 2.4(ii), pp. 73–74, and the one-end localization of maximal-domain tests used on p. 221 (with prescribed interior data as in Problem 9.1, p. 222).
+Attach the endpoint Lagrange identity (9.7), p. 218, the graph-closure/double-adjoint identity of Lemma 2.4(ii), pp. 73–74, and the one-end localization of maximal-domain tests used on p. 221; that localization is posed as an exercise in Problem 9.1, p. 222.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=232), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.1, (9.5), (9.7), p. 218, Lemma 9.4, (9.12), pp. 220–221, and the regular-left-endpoint example on p. 221. The endpoint-separation step in the proof refers to the prescribed-data construction in Problem 9.1, p. 222.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=232), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.1, (9.5), (9.7), p. 218, Lemma 9.4, (9.12), pp. 220–221, and the regular-left-endpoint example on p. 221. The one-end localization used in the endpoint-separation step is posed as an exercise in Problem 9.1, p. 222.
