@@ -197,8 +197,10 @@ private theorem step_average {k : ℕ} (h : History k) :
   simp [fringeCount]
 
 /-- With `n = k + 1` leaves, the uniform mean after one more event is
-`(1 - 3/n)²` times the previous mean plus `1 - 1/n`. This includes the initial forced split.
-Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Lemma 2; the one-lineage extension is derived here. -/
+`(1 - 3/n)²` times the previous mean plus `1 - 1/n`. The cited recurrence starts at `n = 2`;
+the `n = 1` case follows here from the initial forced split.
+Sources: Bienvenu, Lambert and Steel, arXiv:2007.09701, Proposition 4.7; also Fuchs, Liu and Yu,
+arXiv:2204.07676, Lemma 2. -/
 theorem tridentMean_succ (k : ℕ) : tridentMean (k + 1) =
     (1 - 3 / (k + 1 : ℝ)) ^ 2 * tridentMean k + 1 - 1 / (k + 1 : ℝ) := by
   classical
@@ -213,7 +215,8 @@ theorem tridentMean_succ (k : ℕ) : tridentMean (k + 1) =
 
 /-- For every `n ≥ 4`, the uniform trident mean with `n` leaves is
 `(15n³ - 85n² + 144n - 71)n / (105(n-1)(n-2)(n-3))`.
-Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Lemma 2, equation (5). -/
+Sources: Bienvenu, Lambert and Steel, arXiv:2007.09701, Proposition 4.7; also Fuchs, Liu and Yu,
+arXiv:2204.07676, Lemma 2, equation (5). -/
 theorem tridentMean_closed (n : ℕ) (hn : 4 ≤ n) : tridentMean (n - 1) =
     (15 * (n : ℝ) ^ 3 - 85 * (n : ℝ) ^ 2 + 144 * n - 71) * n /
       (105 * (n - 1 : ℝ) * (n - 2 : ℝ) * (n - 3 : ℝ)) := by
@@ -365,8 +368,11 @@ private theorem up_average {k : ℕ} (h : History k) :
 /-- For a fixed history with `n = k+1` leaves and `j` tridents, one uniform ordered choice
 changes the count by at most one. The probabilities of increments `+1`, `-1`, and `0` are
 `(n-3j)(n-3j-1)/n²`, `3j(3j-2)/n²`, and the remaining mass, respectively. This also covers
-`j=0` and `3j=n`, without identifying a decrement at zero with a holding step.
-Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Lemma 1, equation (4). -/
+`j=0` and `3j=n`, without identifying a decrement at zero with a holding step. The cited chain
+starts at two leaves with zero tridents. The one-lineage step is derived here: the forced split
+leaves the trident count at zero with probability one.
+Sources: Bienvenu, Lambert and Steel, arXiv:2007.09701, Proposition 4.6; also Fuchs, Liu and Yu,
+arXiv:2204.07676, Lemma 1, equation (4). -/
 theorem trident_transition {k : ℕ} (h : History k) :
     let n : ℝ := k + 1
     let j := fringeCount true h

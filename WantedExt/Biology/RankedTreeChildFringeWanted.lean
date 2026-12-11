@@ -41,7 +41,9 @@ Poisson(1/4), and the trident count centered at `n/7` and divided by `√(24n/63
 to the standard normal. Every moment of the trident count centered at its *exact mean* and
 divided by the same scale tends to the corresponding standard normal moment, including zero
 limits for odd orders.
-Sources: Fuchs, Liu and Yu, arXiv:2204.07676, (1), Theorem 1, Remark 1 and Proposition 1;
+Sources: Bienvenu, Lambert and Steel, arXiv:2007.09701, Theorem 4.2(i) (cherries), recalled in
+Fuchs, Liu and Yu, arXiv:2204.07676, (1). The trident normal and moment limits are due to Fuchs,
+Liu and Yu, Theorem 1 and Proposition 1, with the convention of Remark 1;
 Random Structures & Algorithms 64 (2024), 15–37, https://doi.org/10.1002/rsa.21177. -/
 public theorem_wanted heightOne_limitLaws :
     TendstoInDistribution (fun k (h : History k) => fringeCount false h) atTop id law
