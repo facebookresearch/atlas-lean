@@ -125,6 +125,21 @@ theorem chainIso_simplex (P : TopPair.{u}) {n : ℕ} (σ : (TopCat.toSSet.obj P.
   rw [one_zsmul] at he
   exact he
 
+/-- **Relative singular homology with coefficients in the tensor model.**
+Let $A$ be a subspace of a space $X$, and let $G$ be an abelian group. Put
+$Q_k=C_k(X;\mathbb Z)/C_k(A;\mathbb Z)$, with boundary $d_k$ induced by the singular boundary.
+On $Q_k\otimes_{\mathbb Z}G$ take the differential $D_k=d_k\otimes\mathrm{id}_G$, with $D_0=0$.
+For each $n\geq 0$, the tensor model for $H_n(X,A;G)$ is the abelian group
+$\ker D_n/\operatorname{im} D_{n+1}$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, p. 153 and §3.A, p. 261. -/
+abbrev tensorModelHomology {X : TopCat.{u}} (A : Set X) (n : ℕ) : AddCommGrpCat.{u} :=
+  let P := TopPair.ofSubset A
+  let S := ((tensorChains G).obj
+    ((relativeSingularChainFunctor _ singularIntegralCoefficients.{u}).obj P)).sc n
+  AddCommGrpCat.of (S.g.hom.ker ⧸ S.abToCycles.range)
+
 /-- **Relative singular homology with coefficients as a quotient of tensor cycles.**
 For a space $X$, a subspace $A\subseteq X$, and an abelian group $G$, form the complex whose
 $n$th group is $(C_n(X;\mathbb Z)/C_n(A;\mathbb Z))\otimes_{\mathbb Z} G$ and whose
@@ -135,12 +150,7 @@ image of the differential from degree $n+1$. The outgoing differential in degree
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, p. 153 and §3.A, p. 261. -/
 def homologyIso {X : TopCat.{u}} (A : Set X) (n : ℕ) :
-    let P := TopPair.ofSubset A
-    let K := (tensorChains G).obj
-      ((relativeSingularChainFunctor _ singularIntegralCoefficients.{u}).obj P)
-    let S := K.sc n
-    (relativeSingularHomologyFunctor _ G n).obj P ≅
-      AddCommGrpCat.of (S.g.hom.ker ⧸ S.abToCycles.range) :=
+    (relativeSingularHomologyFunctor _ G n).obj (TopPair.ofSubset A) ≅ tensorModelHomology G A n :=
   (HomologicalComplex.homologyMapIso ((chainIso G).app (TopPair.ofSubset A)) n).symm ≪≫
     ShortComplex.abHomologyIso _
 
