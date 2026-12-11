@@ -803,11 +803,12 @@ theorem IsLevelOne.exists_displayHamiltonCycle {N : RootedBinaryNetwork X V E} (
   obtain ⟨a, p, hp⟩ := hypercubeGraph_isHamiltonian hk (by simpa using (by omega : 2 ^ k ≠ 1))
   exact ⟨e a, p.map e.toHom, hp.map e.bijective⟩
 
-/-- In the exceptional one-vertex network on the lone taxon `x`, the only displayed tree has the
-single cluster `{x}`. The rSPR graph on this singleton display set is the zero-dimensional cube.
-This is the degenerate case outside the network model in which the root must bifurcate.
+/-- Fix a label `x` in an arbitrary type `X`. The cluster rSPR graph with exactly one vertex,
+namely the cluster family whose sole member is `{x}`, is isomorphic to the zero-dimensional
+hypercube. The vertex set is prescribed; no network or display operation is assumed here.
 
-Sources: Döcker, Linz and Semple, arXiv:2211.06549, §§2 and 5, single-vertex convention. -/
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 (the rSPR graph and `Q₀`);
+the singleton-graph calculation is derived here. -/
 theorem oneVertexDisplay_iso_hypercube_zero {X : Type*} (x : X) :
     Nonempty (hypercubeGraph 0 ≃g clusterSPRGraph ({{{x}}} : Set (Set (Set X)))) := by
   let H : Set (Set X) := {{x}}
