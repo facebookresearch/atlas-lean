@@ -10,6 +10,7 @@ Moore and Nilsson's wires and AND and OR gates can be built in sandpiles of dime
 
 ## Depends on
 
+- [Final-state halting for a write-and-move machine](write-and-move-machine-halting.md)
 - [One-shot fuse circuits](one-shot-fuse-circuits.md)
 - [Periodic-plus-finite abelian sandpiles on ℤ³](periodic-plus-finite-abelian-sandpiles-on-z3.md)
 

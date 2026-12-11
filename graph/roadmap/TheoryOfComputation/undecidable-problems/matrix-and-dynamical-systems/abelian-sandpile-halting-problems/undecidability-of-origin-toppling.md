@@ -4,7 +4,7 @@ No algorithm decides the following problem on every input. The input gives three
 
 ## Proof sketch
 
-Cairns transforms a machine and its initial tape into such finite sandpile data. An alarm wire through the origin topples exactly when the machine halts. A terminating yes-or-no test for the sandpile would therefore decide the single-tape halting problem.
+Cairns transforms a write-and-move machine and its initial tape into such finite sandpile data. An alarm wire through the origin topples exactly when the machine reaches a final state. A terminating yes-or-no test would decide halting even for a fixed machine in this model whose halting language is undecidable.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ Cairns transforms a machine and its initial tape into such finite sandpile data.
 ## Proof depends on
 
 - [Reducing machine halting to a toppling at the origin](halting-reduces-to-origin-toppling.md)
-- [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [A fixed write-and-move machine with an undecidable halting language](undecidable-halting-for-a-fixed-write-and-move-machine.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources

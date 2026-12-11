@@ -1,6 +1,6 @@
 # Reducing machine halting to a toppling at the origin
 
-From a finite description of a deterministic single-tape Turing machine $M$ one can effectively construct a periodic sandpile background $P_M$ on the cubic lattice $\mathbb Z^3$. From $M$ and an initial tape $T$ that is blank except at finitely many positions, one can effectively produce a finite list of chips to add to $P_M$. The origin topples at least once in the resulting sandpile **if and only if** $M$, started at position zero on $T$, reaches a final state. The periods and the chip counts in one period box depend on $M$ alone.
+Let $M$ be a deterministic single-tape machine that writes and moves left or right in each nonfinal step. Its finite description gives the state and symbol sets, start state, final states, blank symbol and transition table. From that description one can effectively construct a periodic sandpile background $P_M$ on the cubic lattice $\mathbb Z^3$. The initial tape $T$ is given by integers $a\le 0\le b$ and the word $T(a),\ldots,T(b)$, with every cell outside $[a,b]$ blank. From the machine description and these finite tape data one can effectively produce a finite list of chips to add to $P_M$. The origin topples at least once in the resulting sandpile **if and only if** $M$, started at position zero on $T$, reaches a final state. The periods and the chip counts in one period box depend on $M$ alone.
 
 ## Proof sketch
 
@@ -10,7 +10,7 @@ If the machine enters a final state, even at step zero, the corresponding cube f
 
 ## Depends on
 
-- [Halting of a single-tape machine](../../../computability/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
+- [Final-state halting for a write-and-move machine](write-and-move-machine-halting.md)
 - [Finite data for a periodic-plus-finite sandpile](periodic-plus-finite-sandpile.md)
 - [Vertex prediction](vertex-prediction.md)
 

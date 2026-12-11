@@ -26,6 +26,8 @@ An abelian sandpile on $\mathbb{Z}^3$ that starts from a periodic configuration 
 - [Vertex Prediction](vertex-prediction.md)
 - [Global Halting Prediction](global-halting-prediction.md)
 - [Local Halting Prediction](local-halting-prediction.md)
+- [Final-state halting for a write-and-move machine](write-and-move-machine-halting.md)
+- [A fixed write-and-move machine with an undecidable halting language](undecidable-halting-for-a-fixed-write-and-move-machine.md)
 - [One-shot fuse circuits](one-shot-fuse-circuits.md)
 - [The periodic tape circuit in a cubic sandpile](periodic-tape-circuit.md)
 - [Initializing the sandpile tape with finitely many chips](finite-input-for-the-tape-circuit.md)

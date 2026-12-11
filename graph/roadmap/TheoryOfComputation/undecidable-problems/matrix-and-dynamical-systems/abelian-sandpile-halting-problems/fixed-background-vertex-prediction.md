@@ -4,7 +4,7 @@ There exists a single periodic chip configuration $P$ on the six-neighbor lattic
 
 ## Proof sketch
 
-Use Cairns's alarm circuit for a universal Turing machine. The machine fixes the repeated wiring. Varying the list of extra chips varies its initial tape, so a decision procedure for this one background would decide whether the universal machine halts on its input.
+Fix a write-and-move machine whose halting language is undecidable; Cairns uses a universal machine. Its table fixes the repeated wiring. Put the input word on an otherwise blank tape starting at cell zero. Only the list of extra chips varies with the word, so a decision procedure for this background would decide the fixed machine's halting language.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ Use Cairns's alarm circuit for a universal Turing machine. The machine fixes the
 ## Proof depends on
 
 - [Reducing machine halting to a toppling at the origin](halting-reduces-to-origin-toppling.md)
-- [A fixed single-tape machine with undecidable halting set](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [A fixed write-and-move machine with an undecidable halting language](undecidable-halting-for-a-fixed-write-and-move-machine.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
