@@ -140,44 +140,6 @@ noncomputable def faceToBidegreeAdd
       (B.obj (Opposite.op ⦋p⦌)).obj (Opposite.op ⦋q⦌) :=
   faceToBidegreeOfEq B p q (p + q) rfl
 
-omit [Limits.HasFiniteCoproducts A] in
-/-- Naturality of the front/back face map for a fixed cut. -/
-theorem faceToBidegree_naturality
-    {B B' : SimplicialObject (SimplicialObject A)} (f : B ⟶ B')
-    (n : ℕ) (p : Fin (n + 1)) :
-    ((AlgebraicTopology.alternatingFaceMapComplex A).map
-      ((SimplicialObject.diagonalFunctor A).map f)).f n ≫
-        faceToBidegree B' n p =
-      faceToBidegree B n p ≫
-        (f.app (Opposite.op ⦋(p : ℕ)⦌)).app
-          (Opposite.op ⦋cutComplement n p⦌) := by
-  unfold faceToBidegree
-  change (f.app (Opposite.op ⦋n⦌)).app (Opposite.op ⦋n⦌) ≫ _ = _
-  have hfront := congrArg
-    (fun k => k.app (Opposite.op ⦋n⦌))
-    (AlgebraicTopology.AlexanderWhitney.frontFace_naturality f (cut_add n p))
-  change (AlgebraicTopology.AlexanderWhitney.frontFace
-      (C := SimplicialObject A) B (cut_add n p)).app (Opposite.op ⦋n⦌) ≫
-        (f.app (Opposite.op ⦋(p : ℕ)⦌)).app (Opposite.op ⦋n⦌) =
-    (f.app (Opposite.op ⦋n⦌)).app (Opposite.op ⦋n⦌) ≫
-      (AlgebraicTopology.AlexanderWhitney.frontFace
-        (C := SimplicialObject A) B' (cut_add n p)).app
-          (Opposite.op ⦋n⦌) at hfront
-  have hback := AlgebraicTopology.AlexanderWhitney.backFace_naturality
-    (f.app (Opposite.op ⦋(p : ℕ)⦌)) (cut_add n p)
-  let front := (AlgebraicTopology.AlexanderWhitney.frontFace
-    (C := SimplicialObject A) B (cut_add n p)).app (Opposite.op ⦋n⦌)
-  let back' := AlgebraicTopology.AlexanderWhitney.backFace
-    (B'.obj (Opposite.op ⦋(p : ℕ)⦌)) (cut_add n p)
-  let fp := (f.app (Opposite.op ⦋(p : ℕ)⦌)).app (Opposite.op ⦋n⦌)
-  have h₁ := (hfront =≫ back').symm
-  have h₂ := Category.assoc front fp back'
-  have h₃ := (front ≫= hback).symm
-  let hfinal := (Category.assoc _ _ _).symm.trans
-    ((h₁.trans (h₂.trans h₃)).trans (Category.assoc _ _ _).symm)
-  dsimp only [front, back'] at hfinal
-  exact hfinal
-
 omit [HasFiniteCoproducts A] in
 /-- Naturality of the equality-indexed front/back face map. -/
 theorem faceToBidegreeOfEq_naturality
@@ -213,6 +175,19 @@ theorem faceToBidegreeOfEq_naturality
     ((h₁.trans (h₂.trans h₃)).trans (Category.assoc _ _ _).symm)
   dsimp only [front, back'] at hfinal
   exact hfinal
+
+omit [Limits.HasFiniteCoproducts A] in
+/-- Naturality of the front/back face map for a fixed cut. -/
+theorem faceToBidegree_naturality
+    {B B' : SimplicialObject (SimplicialObject A)} (f : B ⟶ B')
+    (n : ℕ) (p : Fin (n + 1)) :
+    ((AlgebraicTopology.alternatingFaceMapComplex A).map
+      ((SimplicialObject.diagonalFunctor A).map f)).f n ≫
+        faceToBidegree B' n p =
+      faceToBidegree B n p ≫
+        (f.app (Opposite.op ⦋(p : ℕ)⦌)).app
+          (Opposite.op ⦋cutComplement n p⦌) :=
+  faceToBidegreeOfEq_naturality f (p : ℕ) (cutComplement n p) n (cut_add n p)
 
 /-- The `(p,q)` summand of the degree-`n` bisimplicial
 Alexander--Whitney component. -/
