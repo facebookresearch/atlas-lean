@@ -21,8 +21,8 @@ At a fixed state, keep the smooth part of the mechanical Hamiltonian separate fr
 absolute joint powers. On a single control slice its smooth derivative is the switching
 signal `ψ`. Linearizing the smooth part **at the applied torque**, not linearizing the
 absolute value at its kink, gives the pointwise maximum condition, including at the box
-constraints. A continuous switching signal cannot change from one active sign to the
-other instantaneously while the velocity stays nonzero.
+constraints. For a positive cost multiplier `p₀ > 0`, a continuous switching signal cannot
+cross from one active sign to the other instantaneously while the joint velocity stays nonzero.
 
 We use the nonnegative multiplier `p₀ = -λ` of the maximized Hamiltonian. The results
 concern its maximizers and canonical adjoint right-hand sides; they do not assert a
@@ -120,8 +120,8 @@ private theorem linearized_le {S : ℝ → ℝ} {lo hi c u v ψ : ℝ} (hc : 0 �
   have h := hF.isLocalMaxOn.hasFDerivWithinAt_nonpos dF.hasFDerivAt.hasFDerivWithinAt ht
   exact sub_nonpos.mp (by simpa using h)
 
-/-- For `p₀ ≥ 0`, feasible torque `u ∈ [lo,hi]`, and a smooth payoff `S` concave on the
-box interval with derivative `ψ` at `u`, maximizing `S(v) - p₀ |ω| |v|` at `u` is
+/-- Let `p₀ ≥ 0` and `u ∈ [lo,hi]`. Suppose the payoff `S` is concave on the interval and
+differentiable at `u` with derivative `ψ`. Then maximizing `S(v) - p₀ |ω| |v|` at `u` is
 equivalent to maximizing `ψ v - p₀ |ω| |v|` there. This keeps the absolute-value kink
 and includes extrema at torque bounds; it is not an unconstrained stationarity equation.
 Sources: Berret et al., *The inactivation principle* (2008), Eqs. (17), (18), (20),
