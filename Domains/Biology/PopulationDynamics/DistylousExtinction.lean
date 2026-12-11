@@ -356,15 +356,17 @@ private theorem strict_power (m : MatingLaw) {r d q : ℝ} (hr : 0 ≤ r) (hd : 
   simp only [firstStep, Nat.succ_ne_zero, false_or, ite_false, Nat.add_one_sub_one]
   apply (lt_div_iff₀ (by positivity)).2
   simp only [pow_add, pow_succ, Nat.cast_succ] at *
-  have hmul := mul_pos (mul_pos (mul_pos (pow_pos hq i) (pow_pos hq j)) hq)
-    (sub_pos.mpr hq')) (sub_pos.mpr hb)
+  have hp := mul_pos (mul_pos (pow_pos hq i) (pow_pos hq j)) hq
+  have hmul := mul_pos (mul_pos hp (sub_pos.mpr hq')) (sub_pos.mpr hb)
   linarith only [hmul]
 
 private theorem power_lower (m : MatingLaw) {r d c q : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
     (hc : 0 ≤ c) (hcap : ∀ i j : ℕ, 2 * interiorBirth m r i j ≤ c * (i + j))
     (hq : 0 < q) (hq' : q ≤ 1) (hqd : c * q ≤ d) (i j : ℕ) :
     q ^ (i + j) ≤ extinction m r d i j := by
-  apply le_of_tendsto (f := 𝓝[<] q) ((continuous_id.pow (i + j)).continuousWithinAt)
+  have ht : Tendsto (fun t : ℝ => t ^ (i + j)) (𝓝[<] q) (𝓝 (q ^ (i + j))) :=
+    (continuous_id.pow (i + j)).continuousWithinAt
+  apply le_of_tendsto ht
   filter_upwards [Ioo_mem_nhdsLT hq] with t ht
   apply power_le_extinction_of_strict m hr hd ht.1 (ht.2.trans_le hq') _ i j
   intro x y hx hy
@@ -380,7 +382,7 @@ private theorem power_lower (m : MatingLaw) {r d c q : ℝ} (hr : 0 ≤ r) (hd :
     _ < _ := mul_lt_mul_of_pos_right hct (by positivity)
 
 private theorem wright_cap (r : ℝ) (i j : ℕ) :
-    2 * interiorBirth .wright r i j ≤ r * (i + j) := by simp [interiorBirth]
+    2 * interiorBirth .wright r i j ≤ r * (i + j) := by unfold interiorBirth; linarith
 
 private theorem fecundity_cap {r : ℝ} (hr : 0 ≤ r) (i j : ℕ) :
     2 * interiorBirth .fecundity r i j ≤ r / 2 * (i + j) := by
@@ -418,7 +420,8 @@ theorem fecundity_lower_bound {r d : ℝ} (hd : 0 < d) (hr : 2 * d < r) (i j : �
       (2 * d / r) ^ (i + j) ≤ extinction .fecundity r d i j := by
   have hr' : 0 < r := by linarith
   constructor
-  · gcongr <;> linarith
+  · gcongr
+    linarith
   · apply power_lower .fecundity hr'.le hd (by positivity) (fecundity_cap hr'.le)
       (by positivity) ((div_lt_one hr').2 hr).le _ i j
     field_simp
@@ -475,8 +478,128 @@ theorem wright_extinction_bounds {r d : ℝ} (hd : 0 < d) (hr : d < r) {i j : �
   dsimp only at hu ⊢
   refine ⟨power_lower .wright hr'.le hd hr'.le (wright_cap r) hq hq'.le ?_ i j, hu, ?_⟩
   · field_simp
+    rfl
   · rw [pow_add] at hu
     nlinarith only [hu, mul_pos (sub_pos.mpr (pow_lt_one₀ hq.le hq' hi.ne'))
       (sub_pos.mpr (pow_lt_one₀ hq.le hq' hj.ne'))]
+
+-- Above a cutoff the sequence (a+1)q^a decreases. This gives a superharmonic
+-- function on a translated quadrant without assuming that the smaller type is a birth–death walk.
+private theorem fecundity_large_step {r d q c : ℝ} (hr : 0 < r) (hd : 0 < d)
+    (hq' : q < 1) (hdq : d = r * q / 2) (hc : 0 ≤ c) (a b : ℕ)
+    (hsign : ((a : ℝ) - b) * (((a : ℝ) + 1) * q ^ a - ((b : ℝ) + 1) * q ^ b) ≤ 0) :
+    firstStep .fecundity r d (fun i j => c * (q ^ i + q ^ j)) (a + 1) (b + 1) ≤
+      c * (q ^ (a + 1) + q ^ (b + 1)) := by
+  have hs : 0 < ((a : ℝ) + 1) + (b + 1) := by positivity
+  have hdiff := mul_nonpos_of_nonneg_of_nonpos
+    (mul_nonneg (mul_nonneg hc hd.le) (sub_nonneg.mpr hq'.le)) hsign
+  simp only [firstStep, Nat.succ_ne_zero, false_or, ite_false, Nat.add_one_sub_one,
+    interiorBirth, pow_succ, Nat.cast_succ]
+  apply (div_le_iff₀ (by positivity)).2
+  field_simp [hs.ne']
+  rw [hdq] at hdiff ⊢
+  linarith only [hdiff]
+
+private theorem fecundity_far_bound {r d : ℝ} (hd : 0 < d) (hr : 2 * d < r) :
+    ∃ q c : ℝ, 0 < q ∧ q < 1 ∧ 0 < c ∧ ∀ i j : ℕ,
+      extinction .fecundity r d i j ≤ c * (q ^ i + q ^ j) := by
+  have hr' : 0 < r := by linarith
+  let q := 2 * d / r
+  have hq : 0 < q := by dsimp [q]; positivity
+  have hq' : q < 1 := (div_lt_one hr').2 hr
+  have hdq : d = r * q / 2 := by dsimp [q]; field_simp
+  obtain ⟨K, hK⟩ := exists_nat_gt (1 / (1 - q))
+  have hK' := (div_lt_iff₀ (sub_pos.mpr hq')).1 hK
+  have hanti {a b : ℕ} (ha : K ≤ a) (hab : a ≤ b) :
+      ((b : ℝ) + 1) * q ^ b ≤ ((a : ℝ) + 1) * q ^ a := by
+    induction b, hab using Nat.le_induction with
+    | base => rfl
+    | succ b hab ih =>
+      have hk : (K : ℝ) ≤ b := by exact_mod_cast ha.trans hab
+      have hh : ((b : ℝ) + 2) * q ≤ b + 1 := by
+        nlinarith only [hK', hq', mul_nonneg (sub_nonneg.mpr hk) (sub_nonneg.mpr hq'.le)]
+      refine le_trans ?_ ih
+      simp only [Nat.cast_succ, pow_succ]
+      nlinarith only [mul_le_mul_of_nonneg_right hh (pow_nonneg hq.le b)]
+  let c := (q ^ K)⁻¹
+  have hc : 0 < c := inv_pos.mpr (pow_pos hq K)
+  have hnorm : c * q ^ K = 1 := inv_mul_cancel₀ (pow_ne_zero _ hq.ne')
+  let f (i j : ℕ) := c * (q ^ i + q ^ j)
+  refine ⟨q, c, hq, hq', hc, fun i j => le_trans ?_ (min_le_right 1 (f i j))⟩
+  apply extinction_le_of_superharmonic .fecundity hr'.le hd
+      (g := fun x y => min 1 (f x y)) _ _ i j
+  · intro x y
+    dsimp [f]; positivity
+  · intro x y
+    have hone : firstStep .fecundity r d (fun a b => min 1 (f a b)) x y ≤ 1 := by
+      by_cases h : x = 0 ∨ y = 0
+      · simp [firstStep, h]
+      · exact (step_mono .fecundity hr'.le hd (fun a b => min_le_left 1 (f a b)) x y).trans
+          (step_const .fecundity hr'.le hd (not_or.mp h).1 1 (not_or.mp h).2).le
+    apply le_min hone
+    by_cases h : 1 ≤ f x y
+    · exact hone.trans h
+    have hlarge (n k : ℕ) (he : f n k < 1) : K < n := by
+      by_contra! hn
+      have ht := pow_le_pow_of_le_one hq.le hq'.le hn
+      have hu := mul_le_mul_of_nonneg_left (le_add_of_le_of_nonneg ht (pow_nonneg hq.le k)) hc.le
+      exact he.not_ge (hnorm ▸ hu)
+    have hx := hlarge x y (lt_of_not_ge h)
+    have hy := hlarge y x (by simpa [f, add_comm] using lt_of_not_ge h)
+    obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : x ≠ 0)
+    obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : y ≠ 0)
+    refine (step_mono .fecundity hr'.le hd (fun u v => min_le_right 1 (f u v)) _ _).trans ?_
+    apply fecundity_large_step hr' hd hq' hdq hc.le
+    rcases le_total a b with hab | hba
+    · exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (by exact_mod_cast hab))
+        (sub_nonneg.mpr (hanti (by omega) hab))
+    · exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (by exact_mod_cast hba))
+        (sub_nonpos.mpr (hanti (by omega) hba))
+
+-- Probability one at an interior state propagates along either positive-intensity birth edge.
+private theorem fecundity_one_births {r d : ℝ} (hr : 0 < r) (hd : 0 < d) {i j : ℕ}
+    (hi : 0 < i) (hj : 0 < j) (h : extinction .fecundity r d i j = 1) :
+    extinction .fecundity r d (i + 1) j = 1 ∧ extinction .fecundity r d i (j + 1) = 1 := by
+  let p := extinction .fecundity r d
+  have hu (x y : ℕ) : p x y ≤ 1 := (extinction_mem_unit .fecundity hr.le hd x y).2
+  have hb : 0 < interiorBirth .fecundity r i j := by unfold interiorBirth; positivity
+  have hrec := extinction_firstStep .fecundity hr.le hd i j
+  rw [h] at hrec
+  simp only [firstStep, hi.ne', hj.ne', false_or, ite_false] at hrec
+  have he := (eq_div_iff (by positivity)).1 hrec
+  have hn : 2 ≤ p i (j + 1) + p (i + 1) j := by
+    by_contra! hn
+    have hb' := mul_lt_mul_of_pos_left hn hb
+    have hx := mul_le_mul_of_nonneg_left (hu (i - 1) j) (by positivity : 0 ≤ d * i)
+    have hy := mul_le_mul_of_nonneg_left (hu i (j - 1)) (by positivity : 0 ≤ d * j)
+    dsimp only [p] at hb' hx hy
+    linarith only [he, hb', hx, hy]
+  change p (i + 1) j = 1 ∧ p i (j + 1) = 1
+  constructor <;> linarith only [hn, hu (i + 1) j, hu i (j + 1)]
+
+/-- Under fecundity selection with positive death rate, nonnegative ovule rate and both
+initial counts positive, axis extinction is almost sure exactly when `r ≤ 2d`.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.6; the supercritical case is derived
+here by comparison outside a finite strip, without using the upper bound in (4.14). -/
+theorem fecundity_extinction_iff {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) {i j : ℕ}
+    (hi : 0 < i) (hj : 0 < j) : extinction .fecundity r d i j = 1 ↔ r ≤ 2 * d := by
+  refine ⟨fun h => ?_, fun hle => fecundity_extinction_of_le hr hd hle i j⟩
+  by_contra! hs
+  have hr' : 0 < r := by linarith
+  obtain ⟨q, c, hq, hq', hc, hbound⟩ := fecundity_far_bound hd hs
+  obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (by positivity : 0 < 1 / (2 * c)) hq'
+  have hboth (n : ℕ) : extinction .fecundity r d (i + n) (j + n) = 1 := by
+    induction n with
+    | zero => simpa using h
+    | succ n ih =>
+      have hx := (fecundity_one_births hr' hd (by omega) (by omega) ih).1
+      exact (fecundity_one_births hr' hd (by omega) (by omega) hx).2
+  have hB := hbound (i + N) (j + N)
+  rw [hboth] at hB
+  have hsum := add_le_add (pow_le_pow_of_le_one hq.le hq'.le (Nat.le_add_left N i))
+    (pow_le_pow_of_le_one hq.le hq'.le (Nat.le_add_left N j))
+  have hmul := mul_le_mul_of_nonneg_left hsum hc.le
+  have hlast := (lt_div_iff₀ (by positivity)).1 hN
+  linarith
 
 end Distylous
