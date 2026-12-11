@@ -52,7 +52,7 @@ Link the covariance domination on separated open restrictions by independent Gau
 
 The source's claims beyond the statement above. Berestycki and Powell note “strict positivity of the measures with probability one” (Section 3.12, p. 113) and that “the tail at zero” of the total mass “decays faster than any polynomial” (p. 117).
 
-See also [negative moments on balls in the martingale construction](martingale-chaos/gmc-ball-negative-moments.md).
+See also [negative moments on balls in the martingale construction](kahane-martingale-chaos/gmc-ball-negative-moments.md).
 
 ## Sources
 

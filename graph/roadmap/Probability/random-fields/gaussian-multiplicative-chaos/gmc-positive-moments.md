@@ -42,7 +42,7 @@ Link the exactly scale-invariant centered Gaussian cutoffs (Theorem 3.23, (3.44)
 
 ## Remarks
 
-[Positive moments on compact sets in the martingale construction](martingale-chaos/gmc-compact-positive-moments.md) and [negative moments on balls in that construction](martingale-chaos/gmc-ball-negative-moments.md) are separate statements.
+[Positive moments on compact sets in the martingale construction](kahane-martingale-chaos/gmc-compact-positive-moments.md) and [negative moments on balls in that construction](kahane-martingale-chaos/gmc-ball-negative-moments.md) are separate statements.
 
 ## Sources
 
