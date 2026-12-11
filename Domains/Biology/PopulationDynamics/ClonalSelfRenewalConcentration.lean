@@ -552,4 +552,66 @@ theorem concentration_of_compartment_equations {Ω : Set ℝ} {a : ℝ → ℝ} 
   simp only [h₁, h₂, Pi.add_apply, Pi.sub_apply, h₃, h₄, Pi.smul_apply, smul_eq_mul, h₅, h₆]
   ring
 
+/-- **Concentration on maximal self-renewal traits.** On a measurable real trait set `Ω`,
+let `a` be continuous on its closure and strictly between zero and one there, with attained
+maximum `A > 1/2`. Let `M` be the set of those closure points attaining `A`. Assume
+`volume (M ∩ Ω) > 0`. With positive `p,d,K`, suppose the two `L¹(Ω)` compartments have
+strictly positive initial densities almost everywhere, have the specified norm derivatives
+at forward times (right derivatives at zero), and satisfy Eq. (3) in each compartment.
+Then both densities converge strongly to the same normalized restriction of the initial
+dividing density to `M`, multiplied respectively by `(d/p)R` and `R`, where `R=(2A-1)/K`.
+Their integrals converge to these same two masses. No property of `a` off the closure is needed.
+Sources: Busse, Gwiazda and Marciniak-Czochra, *Mass concentration in a nonlocal model of
+clonal selection* (2016), Eq. (3), Assumption 1 and Theorem 1(ii), Corollary 2;
+corrected positive-measure case, including the initial profile in the mature compartment. -/
+theorem maximizer_concentration {Ω : Set ℝ} {a : ℝ → ℝ} {p d K A : ℝ} (hΩ : MeasurableSet Ω)
+    (hc : ContinuousOn a (closure Ω)) (ha : ∀ x ∈ closure Ω, a x ∈ Ioo 0 1)
+    (hmax : IsGreatest (a '' closure Ω) A) (hA : 1 / 2 < A)
+    (hp : 0 < p) (hd : 0 < d) (hK : 0 < K)
+    (hM : 0 < volume ({x ∈ closure Ω | a x = A} ∩ Ω))
+    {u v du dv : ℝ → ℝ →₁[volume.restrict Ω] ℝ}
+    (hu₀ : ∀ᵐ x ∂volume.restrict Ω, 0 < u 0 x) (hv₀ : ∀ᵐ x ∂volume.restrict Ω, 0 < v 0 x)
+    (hu : ∀ t ∈ Ici 0, HasDerivWithinAt u (du t) (Ici 0) t)
+    (hv : ∀ t ∈ Ici 0, HasDerivWithinAt v (dv t) (Ici 0) t)
+    (hdu : ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω,
+      du t x = (2 * a x / (1 + K * L1.integral (v t)) - 1) * p * u t x)
+    (hdv : ∀ t ∈ Ici 0, ∀ᵐ x ∂volume.restrict Ω,
+      dv t x = 2 * (1 - a x / (1 + K * L1.integral (v t))) * p * u t x - d * v t x) :
+    let M := {x ∈ closure Ω | a x = A}
+    let R := (2 * A - 1) / K
+    ∃ W : ℝ →₁[volume.restrict Ω] ℝ, ⇑W =ᵐ[volume.restrict Ω] M.indicator (⇑(u 0)) ∧
+      0 < L1.integral W ∧ Tendsto u atTop (𝓝 ((d / p * R / L1.integral W) • W)) ∧
+      Tendsto v atTop (𝓝 ((R / L1.integral W) • W)) ∧
+      Tendsto (fun t => ∫ x in Ω, u t x) atTop (𝓝 (d / p * R)) ∧
+      Tendsto (fun t => ∫ x in Ω, v t x) atTop (𝓝 R) := by
+  classical
+  let a' := (closure Ω).piecewise a (fun _ => 0)
+  have hm : Measurable a' := hc.measurable_piecewise continuousOn_const isClosed_closure.measurableSet
+  have hpos : 0 < A := by linarith
+  obtain ⟨x₀, hx₀, hxA⟩ := hmax.1
+  have hA₁ : A < 1 := hxA ▸ (ha x₀ hx₀).2
+  have he : {x | a' x = A} = {x ∈ closure Ω | a x = A} := by
+    ext x
+    by_cases hx : x ∈ closure Ω <;> simp [a', hx, hpos.ne]
+  have hae : a' =ᵐ[volume.restrict Ω] a := (ae_restrict_mem hΩ).mono fun x hx => by
+    simp [a', subset_closure hx]
+  have hbound : ∀ᵐ x ∂volume.restrict Ω, a' x ∈ Icc 0 A := by
+    filter_upwards [ae_restrict_mem hΩ, hae] with x hx h
+    exact h ▸ ⟨(ha x (subset_closure hx)).1.le, hmax.2 ⟨_, subset_closure hx, rfl⟩⟩
+  obtain ⟨hw, hul, hvl⟩ := concentration_of_compartment_equations hm hp hd hK hA hA₁ hbound
+    (by rwa [he]) hu₀ hv₀ hu hv (fun t ht => (hae.and (hdu t ht)).mono fun x hh => hh.1 ▸ hh.2)
+    (fun t ht => (hae.and (hdv t ht)).mono fun x hh => hh.1 ▸ hh.2)
+  let W := ((L1.integrable_coeFn (u 0)).indicator
+    (measurableSet_eq_fun hm measurable_const : MeasurableSet {x | a' x = A})).toL1 _
+  have hW : ⇑W =ᵐ[volume.restrict Ω] {x | a' x = A}.indicator (⇑(u 0)) :=
+    Integrable.coeFn_toL1 _
+  rw [he] at hW
+  refine ⟨W, hW, hw, hul, hvl, ?_, ?_⟩
+  · have h := (L1.continuous_integral.tendsto _).comp hul
+    rw [L1.integral_smul, smul_eq_mul, div_mul_cancel₀ _ hw.ne'] at h
+    simpa only [Function.comp_def, L1.integral_eq_integral] using h
+  · have h := (L1.continuous_integral.tendsto _).comp hvl
+    rw [L1.integral_smul, smul_eq_mul, div_mul_cancel₀ _ hw.ne'] at h
+    simpa only [Function.comp_def, L1.integral_eq_integral] using h
+
 end ClonalSelfRenewal

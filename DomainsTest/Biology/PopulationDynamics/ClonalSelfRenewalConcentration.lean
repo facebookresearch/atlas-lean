@@ -27,6 +27,7 @@ example : let F := SmithVolterraCantor.carrier
     let Ω := Ioo 0 1 \ F
     ¬ ∃ f : ℝ →₁[volume.restrict Ω] ℝ,
       (∀ᵐ x ∂volume.restrict Ω, x ∉ F → f x = 0) ∧ L1.integral f = 1 / 2 := by
+  dsimp only
   rintro ⟨f, hf, hm⟩
   have hd : Disjoint (Ioo 0 1 \ SmithVolterraCantor.carrier) SmithVolterraCantor.carrier :=
     disjoint_left.mpr fun _ hx h => hx.2 h
