@@ -145,7 +145,7 @@ private lemma transHom_bijective (hp : IsCoveringMap (proj ι)) : Bijective (tra
     change (n i : ℝ) + 0 = _
     simpa using hn i
 
-/-- **The universal torus cover acts on each fibre by integer translations.**
+/-- **Torus monodromy translates each fibre by the loop’s winding vector.**
 For a finite set $J$, coordinate reduction $p:\mathbb R^J\to T=(\mathbb R/\mathbb Z)^J$ modulo
 one is a surjective covering with contractible total space. There is a group isomorphism $D$
 from $\mathbb Z^J$ onto its deck group, with $D(n)(v)=n+v$. For every loop class $g$ at $x\in T$
