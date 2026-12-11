@@ -20,7 +20,7 @@ demonstrating that negatively curved edges act as information bottlenecks where 
 
 ## Depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Balanced Forman curvature of a graph edge](balanced-forman-curvature.md)
 - [Normalized](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
 

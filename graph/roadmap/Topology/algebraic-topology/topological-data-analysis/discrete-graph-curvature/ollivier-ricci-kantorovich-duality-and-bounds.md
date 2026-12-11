@@ -22,12 +22,12 @@ where $(t)_+ = \max(t, 0)$, with equality achieved on trees (where $\#(u, v) = 0
 
 ## Depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Kantorovich–Rubinstein formula](../../../../MeasureTheory/optimal-transport/wasserstein-distances/kantorovich-rubinstein-formula/wasserstein-one-eq-i-sup-lipschitz.md)
 
 ## Proof depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Kantorovich–Rubinstein formula](../../../../MeasureTheory/optimal-transport/wasserstein-distances/kantorovich-rubinstein-formula/wasserstein-one-eq-i-sup-lipschitz.md)
 - [Kantorovich duality on compact metric spaces](../../../../MeasureTheory/optimal-transport/kantorovich-duality/kantorovich-duality-compact.md)
 

@@ -14,14 +14,16 @@ $$\lambda_1(\Delta_{\mathrm{rw}}) \ge k_0.$$
 
 ## Depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
+- [Positive Ollivier–Ricci curvature implies spectral gap and ergodicity](../../../../Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/wasserstein-curvature-and-mcmc-couplings/ollivier-ricci-spectral-gap-and-uniqueness.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
 - [Random Walk](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md)
 - [Algebraic connectivity](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity.md)
 
 ## Proof depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
+- [Positive Ollivier–Ricci curvature implies spectral gap and ergodicity](../../../../Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/wasserstein-curvature-and-mcmc-couplings/ollivier-ricci-spectral-gap-and-uniqueness.md)
 - [Kantorovich duality and universal bounds for Ollivier–Ricci graph curvature](ollivier-ricci-kantorovich-duality-and-bounds.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
 

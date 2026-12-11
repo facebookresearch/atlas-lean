@@ -16,13 +16,13 @@ This is the discrete metric-Markov analogue of the smooth [Bonnet–Myers theore
 
 ## Depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
 - [Bonnet–Myers theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/sphere-theorem/comparison-geometry/bonnet-myers-theorem.md)
 
 ## Proof depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
 - [Wasserstein distance as an infimum over couplings](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-eq-i-inf.md)
 

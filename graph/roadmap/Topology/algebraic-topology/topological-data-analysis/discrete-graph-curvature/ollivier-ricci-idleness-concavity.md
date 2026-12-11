@@ -13,7 +13,7 @@ In particular, the difference quotient $h(\alpha) = \kappa_\alpha(u, v) / (1 - \
 
 ## Depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Kantorovich duality and universal bounds for Ollivier–Ricci graph curvature](ollivier-ricci-kantorovich-duality-and-bounds.md)
 
 ## Proof depends on

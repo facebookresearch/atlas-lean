@@ -10,7 +10,7 @@ By the locality property of coarse curvature along shortest paths (Ollivier 2009
 
 ## Depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Concavity and piecewise linearity of the Ollivier–Ricci idleness function](ollivier-ricci-idleness-concavity.md)
 
 ## Proof depends on

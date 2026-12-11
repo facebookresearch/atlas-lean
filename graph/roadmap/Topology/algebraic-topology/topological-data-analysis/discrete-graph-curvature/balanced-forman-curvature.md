@@ -22,7 +22,7 @@ where the final $4$-cycle term is taken to be $0$ whenever $\#_\square^i(i, j) +
 
 ## Proof depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Kantorovich duality and universal bounds for Ollivier–Ricci graph curvature](ollivier-ricci-kantorovich-duality-and-bounds.md)
 
 ## Sources

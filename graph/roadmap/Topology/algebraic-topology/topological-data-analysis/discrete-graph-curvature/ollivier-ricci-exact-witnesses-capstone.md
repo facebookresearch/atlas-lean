@@ -8,13 +8,13 @@ Let $\{u, v\}$ be an edge ($d_G(u, v) = 1$) in each of the three canonical model
 
 $$W_1(m_u^\alpha, m_v^\alpha) = \frac{|4\alpha - 1|}{3}, \qquad \kappa_\alpha(K_4) = 1 - \frac{|4\alpha - 1|}{3}.$$
 
-In particular, $\kappa_0(K_4) = +2/3 > 0$, $\kappa_{1/4}(K_4) = 1$, $\kappa_{1/2}(K_4) = +2/3 > 0$, and $\kappa_{\mathrm{LLY}}(K_4) = \lim_{\alpha \to 1^-} \kappa_\alpha / (1 - \alpha) = +4/3$, attaining exact equality in [discrete Lichnerowicz](discrete-lichnerowicz-spectral-gap-bound.md) ($\lambda_1(\Delta_{\mathrm{rw}}(K_4)) = 4/3$).
+In particular, $\kappa_0(K_4) = +2/3 > 0$, $\kappa_{1/4}(K_4) = 1$, $\kappa_{1/2}(K_4) = +2/3 > 0$, and $\kappa_{\mathrm{LLY}}(K_4) = \lim_{\alpha \to 1^-} \kappa_\alpha / (1 - \alpha) = +4/3$.
 
 **2. Four-cycle $C_4$ (zero non-lazy curvature, $\deg = 2$).** Label $C_4$ cyclically as $u - v - w - z - u$. Then $m_u^\alpha = \alpha\delta_u + \frac{1 - \alpha}{2}(\delta_v + \delta_z)$ and $m_v^\alpha = \alpha\delta_v + \frac{1 - \alpha}{2}(\delta_u + \delta_w)$. Mass $(1 - \alpha)/2$ transports along the parallel edge $z \to w$ at distance $1$, while the imbalance on $\{u, v\}$ is $|\alpha - (1 - \alpha)/2| = |3\alpha - 1|/2$ across distance $1$ (certified by $1$-Lipschitz potentials $\psi = (0, 1, 0, 1)$ for $\alpha \le 1/3$ and $\psi = (1, 0, -1, 0)$ for $\alpha \ge 1/3$), yielding
 
 $$W_1(m_u^\alpha, m_v^\alpha) = \frac{1 - \alpha}{2} + \frac{|3\alpha - 1|}{2}, \qquad \kappa_\alpha(C_4) = \min(2\alpha,\; 1 - \alpha).$$
 
-Thus for the non-lazy walk $\kappa_0(C_4) = 0$, whereas lazy walks yield $\kappa_{1/3}(C_4) = 2/3$, $\kappa_{1/2}(C_4) = +1/2$, and $\kappa_{\mathrm{LLY}}(C_4) = +1$ (again attaining exact equality in discrete Lichnerowicz since $\lambda_1(\Delta_{\mathrm{rw}}(C_4)) = 1$).
+Thus for the non-lazy walk $\kappa_0(C_4) = 0$, whereas lazy walks yield $\kappa_{1/3}(C_4) = 2/3$, $\kappa_{1/2}(C_4) = +1/2$, and $\kappa_{\mathrm{LLY}}(C_4) = +1$.
 
 **3. Infinite $3$-regular tree $T_3$ (negative curvature, $\deg = 3$).** Let $N(u) = \{v, a_1, a_2\}$ and $N(v) = \{u, b_1, b_2\}$. Every $a_i$ has distance $3$ to every $b_j$ and distance $2$ to $v$. Using the $1$-Lipschitz potential $\psi(a_1) = \psi(a_2) = 2$, $\psi(u) = 1$, $\psi(v) = 0$, $\psi(b_1) = \psi(b_2) = -1$ gives
 
@@ -28,11 +28,10 @@ Hence $\kappa_0(T_3) = -2/3 < 0$, $\kappa_{1/2}(T_3) = -1/3 < 0$, and $\kappa_{\
 
 ## Depends on
 
-- [Ollivier–Ricci coarse curvature of a Markov chain and graph](ollivier-ricci-curvature.md)
+- [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Kantorovich duality and universal bounds for Ollivier–Ricci graph curvature](ollivier-ricci-kantorovich-duality-and-bounds.md)
 - [Concavity and piecewise linearity of the Ollivier–Ricci idleness function](ollivier-ricci-idleness-concavity.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
-- [Discrete Lichnerowicz spectral-gap theorem for graph curvature](discrete-lichnerowicz-spectral-gap-bound.md)
 
 ## Proof depends on
 

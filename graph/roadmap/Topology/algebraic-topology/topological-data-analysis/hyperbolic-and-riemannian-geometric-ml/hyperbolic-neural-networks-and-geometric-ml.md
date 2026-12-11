@@ -2,7 +2,7 @@
 
 Hyperbolic neural networks lift linear maps, bias translations, pointwise nonlinearities, and multinomial logistic regression to the Poincaré ball $\mathbb{B}_c^n$ or Lorentz hyperboloid $\mathbb{H}^n$ via exponential/logarithmic conjugations and gyrovector parallel transport, trained via Riemannian gradient optimization.
 
-Fix curvature $-c < 0$ ($c > 0$) on the Poincaré ball $\mathbb{B}_c^n$ with [Möbius gyrovector operations](poincare-ball-mobius-gyrovector-and-exp-log.md) (or analogously on the [Lorentz hyperboloid](lorentz-hyperboloid-exp-log-and-parallel-transport.md) $\mathbb{H}^n$). For any linear map $M \colon \mathbb{R}^n \to \mathbb{R}^d$, bias $b \in \mathbb{B}_c^d$, and pointwise activation $\sigma \colon \mathbb{R}^d \to \mathbb{R}^d$:
+Fix $c > 0$ on the Poincaré ball $\mathbb{B}_c^n$ with [Möbius gyrovector operations](poincare-ball-mobius-gyrovector-and-exp-log.md) (or analogously on the [Lorentz hyperboloid](lorentz-hyperboloid-exp-log-and-parallel-transport.md) $\mathbb{H}^n$). For any linear map $M \colon \mathbb{R}^n \to \mathbb{R}^d$, bias $b \in \mathbb{B}_c^d$, and pointwise activation $\sigma \colon \mathbb{R}^d \to \mathbb{R}^d$:
 
 1. *Möbius matrix–vector multiplication:* $M^{\otimes_c}(x) = \exp_0^c(M \log_0^c(x))$ for $x \in \mathbb{B}_c^n$ (with $M^{\otimes_c}(0) = 0$), satisfying $(M_1 M_2)^{\otimes_c} = M_1^{\otimes_c} \circ M_2^{\otimes_c}$.
 2. *Möbius bias addition and activation:* $x \mapsto \exp_0^c(\sigma(\log_0^c(M^{\otimes_c}(x) \oplus_c b)))$ (where bias translation along $\exp_x^c(\mathrm{PT}_{0 \to x}^c(\log_0^c(b)))$ coincides with $x \oplus_c b$).

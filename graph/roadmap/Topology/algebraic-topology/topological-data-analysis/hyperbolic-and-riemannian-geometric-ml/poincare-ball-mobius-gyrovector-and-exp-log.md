@@ -30,4 +30,4 @@ $$\log_x^c(y) = \frac{2}{\sqrt{c}\,\lambda_x^c}\,\operatorname{artanh}\!\bigl(\s
 
 ## Sources
 
-- O.-E. Ganea, G. Bécigneul, and T. Hofmann, [Hyperbolic neural networks](https://proceedings.neurips.cc/paper/2018/hash/dbab2adc8f9d078009ee3fa810bea142-Abstract.html), *Advances in Neural Information Processing Systems (NeurIPS 2018)* 31 (2018), 5345–5355, §2 (Lemma 2 and §2.3).
+- O.-E. Ganea, G. Bécigneul, and T. Hofmann, [Hyperbolic neural networks](https://proceedings.neurips.cc/paper/2018/hash/dbab2adc8f9d078009ee3fa810bea142-Abstract.html), *Advances in Neural Information Processing Systems (NeurIPS 2018)* 31 (2018), 5345–5355, §2 (Lemma 2 and §2.4).

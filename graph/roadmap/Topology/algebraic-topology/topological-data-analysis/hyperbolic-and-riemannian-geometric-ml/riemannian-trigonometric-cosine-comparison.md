@@ -15,7 +15,7 @@ $$c^2 \le a^2 + \zeta\bigl(\sqrt{|\kappa|}\, a\bigr)\, b^2 - 2 a b \cos\gamma$$
 ## Depends on
 
 - [Sectional curvature bounded below](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature-ge.md)
-- [Geodesically convex sets, geodesically convex functions, and Riemannian L-smoothness](geodesic-convexity-and-smoothness.md)
+- [Geodesic metric space](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-geodesic-space.md)
 
 ## Proof depends on
 
