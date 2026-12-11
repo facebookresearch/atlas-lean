@@ -381,7 +381,7 @@ theorem density_regular (b : ℝ →ᵇ ℝ) (hb : b 0 = 1) :
       (max_le (sub_le_self _ hp.2) hp.1)).ne'
   · rintro ⟨a,t⟩ h
     by_cases hat : a ≤ t
-    · simp [density, hat, s, z, max_eq_left (sub_nonneg.mpr hat), max_eq_right (sub_nonpos.mpr hat)]
+    · simp [density, hat, s, z]
     · have hta := (lt_of_not_ge hat).le
       simp [density, hat, s, z, max_eq_left (sub_nonneg.mpr hta), max_eq_right (sub_nonpos.mpr hta),
         hb]
