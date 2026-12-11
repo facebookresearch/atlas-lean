@@ -65,7 +65,7 @@ $E_{a,b}:y^2=x^3+ax+b$, sum its Frobenius trace over all ordered coefficient pai
 with polynomial discriminant $-4a^3-27b^2=D$. This unweighted sum is zero; it counts models,
 not isomorphism classes.
 
-Source: F. Lemmermeyer, [*Elliptic Curves*, Take Home Exam 1](http://www.fen.bilkent.edu.tr/~franz/ta/th01.pdf), nos. 3–4, pp. 1–2.
+Source: posed as an exercise in F. Lemmermeyer, [*Elliptic Curves*, Take Home Exam 1](http://www.fen.bilkent.edu.tr/~franz/ta/th01.pdf), nos. 3–4, pp. 1–2.
 Cancellation for every nonzero $D$ is derived here. -/
 public theorem short_weierstrass_fixed_discriminant_trace_cancellation {p : ℕ} [Fact p.Prime]
     (hp : 3 < p) (hmod : p % 4 = 3) (D : ZMod p) (hD : D ≠ 0) :
@@ -132,7 +132,7 @@ points of $y^2=x^3+ax+b$, including infinity. The twenty pairs attain all counts
 to ten; their respective frequencies are $1,2,3,2,4,2,3,2,1$. Changing $b$ to $-b$ gives a
 bijection of point sets: on affine coordinates it is $(x,y)\mapsto(-x,2y)$.
 
-Source: F. Lemmermeyer, [*Elliptic Curves*, Take Home Exam 1](http://www.fen.bilkent.edu.tr/~franz/ta/th01.pdf), problem 5(a,b), p. 2.
+Source: posed as an exercise in F. Lemmermeyer, [*Elliptic Curves*, Take Home Exam 1](http://www.fen.bilkent.edu.tr/~franz/ta/th01.pdf), problem 5(a,b), p. 2.
 The frequency table by coefficient pair and the coordinate map are derived here. -/
 public theorem short_weierstrass_point_spectrum_five :
     let S := Finset.univ.filter fun q : ZMod 5 × ZMod 5 ↦ -4*q.1^3-27*q.2^2≠0
