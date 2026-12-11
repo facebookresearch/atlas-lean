@@ -126,7 +126,7 @@ public theorem_wanted Column.coexistence_of_opticallySeparated {m : Column}
   apply ❰Column.coexistence_of_decoupled_growth❱ hm hp
   intro i x _ p q _ _ hi
   unfold Column.netGrowth
-  rw [m.photons_eq_of_opticallySeparated i x hsep hi]
+  rw [m.photons_eq_of_opticallySeparated i x (p := p) (q := q) hsep hi]
 
 /-- In a regular column satisfying (P), a niche differentiation index of one implies persistence
 and a locally asymptotically stable positive equilibrium by separation on illuminated wavelengths.

@@ -508,7 +508,8 @@ theorem Column.OpticallySeparated.not_strictInteraction {m : Column} (hs : m.Opt
       fun _ => m.netGrowth false 0 p := by
     funext r
     unfold Column.netGrowth
-    rw [m.photons_eq_of_opticallySeparated false 0 hs (by simp)]
+    rw [m.photons_eq_of_opticallySeparated false 0 (p := Function.update p (!false) r)
+      (q := p) hs (by simp)]
   rw [hconst] at hder
   have h₁ : HasDerivAt (fun _ : ℝ => m.netGrowth false 0 p) d 1 :=
     hder.hasDerivAt (Ici_mem_nhds zero_lt_one)
@@ -520,9 +521,11 @@ Hypotheses: the coefficient data are regular, in particular the net rate is cont
 differentiable on the physical domain.
 Sources: Heggerud, Lam and Wang, arXiv:2109.02634, Definition 3.1 and equation (6). -/
 theorem Column.Regular.continuousOn_emptyGrowth {m : Column} (hm : m.Regular) (i : Bool) :
-    ContinuousOn (fun x => m.netGrowth i x 0) (Icc 0 m.L) :=
-  (hm.rate_smooth i).continuousOn.comp (continuousOn_id.prodMk continuousOn_const)
-    (fun _ hx => ⟨hx, le_rfl⟩)
+    ContinuousOn (fun x => m.netGrowth i x 0) (Icc 0 m.L) := by
+  let z := fun x : ℝ => (x, (0 : Bool → ℝ))
+  have hz : ContinuousOn z (Icc 0 m.L) := continuousOn_id.prodMk continuousOn_const
+  have hmz : MapsTo z (Icc 0 m.L) (Icc 0 m.L ×ˢ Ici 0) := fun _ hx => ⟨hx, le_rfl⟩
+  exact (hm.rate_smooth i).continuousOn.comp hz hmz
 
 /-- The two-species solution relation: each nonnegative density is jointly continuous on the
 closed forward cylinder. At positive times its continuous spatial flux `J=D∂ₓu-αu` vanishes
