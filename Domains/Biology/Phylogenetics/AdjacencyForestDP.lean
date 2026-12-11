@@ -34,7 +34,7 @@ namespace Phylogenetics.AdjacencyForest
 
 /-- An ordered binary gene genealogy. Leaves are extant genes or losses; the two children
 of a speciation follow the species children in their order, whereas both children of a
- duplication stay in the parent's species. Nodes are occurrences, not subtree shapes.
+duplication stay in the parent's species. Nodes are occurrences, not subtree shapes.
 
 Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
 inductive GeneTree where
@@ -53,15 +53,26 @@ structure GeneAddress where
   path : List Bool
   deriving DecidableEq, BEq
 
-private def child (a : GeneAddress) (side : Bool) : GeneAddress :=
+/-- The address of the indicated child (first for `false`, second for `true`), obtained
+by appending one edge to the parent path. At a leaf the resulting address is unoccupied.
+
+Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
+def child (a : GeneAddress) (side : Bool) : GeneAddress :=
   { a with path := a.path ++ [side] }
 
-private abbrev PairLabel := GeneAddress × GeneAddress
+/-- An ordered representation of an adjacency label by its two gene addresses. Forest
+validation compares such pairs up to exchange of the two endpoints.
 
-private def samePair (p q : PairLabel) : Bool := p == q || (p.1 == q.2 && p.2 == q.1)
+Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
+abbrev PairLabel := GeneAddress × GeneAddress
+
+/-- Test equality of two adjacency labels as unordered pairs of gene vertices.
+
+Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
+def samePair (p q : PairLabel) : Bool := p == q || (p.1 == q.2 && p.2 == q.1)
 
 /-- A binary species tree (species are paths), gene families given by the species path of
- their root and their genealogy, and a list representing the set of observed unordered
+their root and their genealogy, and a list representing the set of observed unordered
 extant adjacencies. Family numbers are zero-based positions in the family list.
 
 Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
@@ -69,17 +80,6 @@ structure GeneData where
   speciesTree : BinaryTree Unit
   families : List (List Bool × GeneTree)
   observed : List (GeneAddress × GeneAddress)
-
-private def speciesAt : BinaryTree Unit → List Bool → Option (BinaryTree Unit)
-  | t, [] => some t
-  | .nil, _ :: _ => none
-  | .node _ l r, d :: ds => speciesAt (if d then r else l) ds
-
-private def fits : GeneTree → BinaryTree Unit → Bool
-  | .extant, .nil | .loss, _ => true
-  | .duplication a b, s => fits a s && fits b s
-  | .speciation a b, .node _ l r => fits a l && fits b r
-  | _, _ => false
 
 /-- All family roots must be species-tree vertices. Extant genes must be in terminal species;
 a loss may occur in any species. A duplication keeps both children in the same species and
@@ -89,35 +89,56 @@ these rules assign each vertex the LCA of the extant species below its leaf-spec
 Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
 def GeneData.reconciled (i : GeneData) : Bool :=
   i.families.all fun (p, t) => ((speciesAt i.speciesTree p).map (fits t)).getD false
+where
+  speciesAt : BinaryTree Unit → List Bool → Option (BinaryTree Unit)
+    | t, [] => some t
+    | .nil, _ :: _ => none
+    | .node _ l r, d :: ds => speciesAt (if d then r else l) ds
 
-private inductive Event where
+  fits : GeneTree → BinaryTree Unit → Bool
+    | .extant, .nil | .loss, _ => true
+    | .duplication a b, s => fits a s && fits b s
+    | .speciation a b, .node _ l r => fits a l && fits b r
+    | _, _ => false
+
+/-- The four gene-vertex events: extant and loss are terminal; speciation and duplication
+are binary forks.
+
+Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
+inductive Event where
   | extant | loss | speciation | duplication
   deriving BEq
 
-private structure Vertex where
+/-- A gene-tree vertex records its address, its species path, its parent address and
+parent species when present, and its gene event.
+
+Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
+structure Vertex where
   address : GeneAddress
   species : List Bool
   parent : Option (GeneAddress × List Bool)
   event : Event
 
-private def vertices (a : GeneAddress) (s : List Bool) (p : Option (GeneAddress × List Bool)) :
-    GeneTree → List Vertex
-  | .extant => [⟨a, s, p, .extant⟩]
-  | .loss => [⟨a, s, p, .loss⟩]
-  | .speciation l r =>
-    vertices (child a false) (s ++ [false]) (some (a, s)) l ++
-      vertices (child a true) (s ++ [true]) (some (a, s)) r ++ [⟨a, s, p, .speciation⟩]
-  | .duplication l r =>
-    vertices (child a false) s (some (a, s)) l ++
-      vertices (child a true) s (some (a, s)) r ++ [⟨a, s, p, .duplication⟩]
+/-- The vertices of family `f` in left-right-root postorder, with species paths obtained
+from the family root species by following speciation, but not duplication, edges. A missing
+family has an empty vertex list.
 
-private def familyVertices (i : GeneData) (f : ℕ) : List Vertex :=
+Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
+def familyVertices (i : GeneData) (f : ℕ) : List Vertex :=
   match i.families[f]? with
   | none => []
   | some (s, t) => vertices ⟨f, []⟩ s none t
-
-private def vertex (i : GeneData) (a : GeneAddress) : Option Vertex :=
-  (familyVertices i a.family).find? (fun v => v.address == a)
+where
+  vertices (a : GeneAddress) (s : List Bool) (p : Option (GeneAddress × List Bool)) :
+      GeneTree → List Vertex
+    | .extant => [⟨a, s, p, .extant⟩]
+    | .loss => [⟨a, s, p, .loss⟩]
+    | .speciation l r =>
+      vertices (child a false) (s ++ [false]) (some (a, s)) l ++
+        vertices (child a true) (s ++ [true]) (some (a, s)) r ++ [⟨a, s, p, .speciation⟩]
+    | .duplication l r =>
+      vertices (child a false) s (some (a, s)) l ++
+        vertices (child a true) s (some (a, s)) r ++ [⟨a, s, p, .duplication⟩]
 
 /-- An adjacency history starting at a specified pair: an extant observation, loss of one
 or both genes, or a break ends a branch. Speciation follows the matching species children.
@@ -140,55 +161,14 @@ structure AdjacencyTree where
   root : GeneAddress × GeneAddress
   descent : Descent
 
-private structure Trace where
+/-- The non-break pair labels, extant leaves, and number of breaks of a traced
+adjacency history. Pair orientation follows the two endpoints of its root.
+
+Sources: Bérard et al. (2012), §2, doi:10.1093/bioinformatics/bts374. -/
+structure Trace where
   labels : List PairLabel
   leaves : List PairLabel
   breaks : ℕ
-
-private def joinTrace (p : PairLabel) (l r : Trace) : Trace :=
-  ⟨p :: (l.labels ++ r.labels), l.leaves ++ r.leaves, l.breaks + r.breaks⟩
-
-private def trace (i : GeneData) (p : PairLabel) (h : Descent) : Option Trace := do
-  let x ← vertex i p.1
-  let y ← vertex i p.2
-  guard (x.species == y.species)
-  match h with
-  | .breakage => return ⟨[], [], 1⟩
-  | .extant =>
-    guard (x.event == .extant && y.event == .extant && i.observed.any (samePair p))
-    return ⟨[p], [p], 0⟩
-  | .geneLoss =>
-    guard ((x.event == .loss) != (y.event == .loss))
-    return ⟨[p], [], 0⟩
-  | .adjacencyLoss =>
-    guard (x.event == .loss && y.event == .loss)
-    return ⟨[p], [], 0⟩
-  | .single rightGene copy next =>
-    guard ((if rightGene then y else x).event == .duplication)
-    let q := if rightGene then (p.1, child p.2 copy) else (child p.1 copy, p.2)
-    let t ← trace i q next
-    return { t with labels := p :: t.labels }
-  | .speciation l r =>
-    guard (x.event == .speciation && y.event == .speciation)
-    let a ← trace i (child p.1 false, child p.2 false) l
-    let b ← trace i (child p.1 true, child p.2 true) r
-    return joinTrace p a b
-  | .joint crossed l r =>
-    guard (x.event == .duplication && y.event == .duplication)
-    let a ← trace i (child p.1 false, child p.2 crossed) l
-    let b ← trace i (child p.1 true, child p.2 (!crossed)) r
-    return joinTrace p a b
-
-private def paidGain (x y : Vertex) : Bool :=
-  match x.parent, y.parent with
-  | none, none => false
-  | none, some (_, s) => s == y.species
-  | some (_, s), none => s == x.species
-  | some (a, _), some (b, _) => a != b
-
-private def distinctPairs : List PairLabel → Bool
-  | [] => true
-  | p :: ps => !(ps.any (samePair p)) && distinctPairs ps
 
 /-- For natural gain and break costs, return `some` of the forest's cost exactly when the
 families are reconciled, every descent follows its gene/species events, non-break labels are
@@ -211,49 +191,60 @@ def forestCost? (i : GeneData) (gain brk : ℕ) (forest : List AdjacencyTree) : 
   let observed := ts.flatMap fun t => t.1.leaves
   guard (i.observed.all fun p => observed.any (samePair p))
   return (ts.map Prod.snd).sum
+where
+  vertex (i : GeneData) (a : GeneAddress) : Option Vertex :=
+    (familyVertices i a.family).find? (fun v => v.address == a)
 
-private abbrev Costs := ℕ∞ × ℕ∞
+  joinTrace (p : PairLabel) (l r : Trace) : Trace :=
+    ⟨p :: (l.labels ++ r.labels), l.leaves ++ r.leaves, l.breaks + r.breaks⟩
 
-private def inherited (b : ℕ∞) (z : Costs) : ℕ∞ := min z.2 (z.1 + b)
+  trace (i : GeneData) (p : PairLabel) (h : Descent) : Option Trace := do
+    let x ← vertex i p.1
+    let y ← vertex i p.2
+    guard (x.species == y.species)
+    match h with
+    | .breakage => return ⟨[], [], 1⟩
+    | .extant =>
+      guard (x.event == .extant && y.event == .extant && i.observed.any (samePair p))
+      return ⟨[p], [p], 0⟩
+    | .geneLoss =>
+      guard ((x.event == .loss) != (y.event == .loss))
+      return ⟨[p], [], 0⟩
+    | .adjacencyLoss =>
+      guard (x.event == .loss && y.event == .loss)
+      return ⟨[p], [], 0⟩
+    | .single rightGene copy next =>
+      guard ((if rightGene then y else x).event == .duplication)
+      let q := if rightGene then (p.1, child p.2 copy) else (child p.1 copy, p.2)
+      let t ← trace i q next
+      return { t with labels := p :: t.labels }
+    | .speciation l r =>
+      guard (x.event == .speciation && y.event == .speciation)
+      let a ← trace i (child p.1 false, child p.2 false) l
+      let b ← trace i (child p.1 true, child p.2 true) r
+      return joinTrace p a b
+    | .joint crossed l r =>
+      guard (x.event == .duplication && y.event == .duplication)
+      let a ← trace i (child p.1 false, child p.2 crossed) l
+      let b ← trace i (child p.1 true, child p.2 (!crossed)) r
+      return joinTrace p a b
 
-private def gained (g : ℕ∞) (z : Costs) : ℕ∞ := min z.1 (z.2 + g)
+  paidGain (x y : Vertex) : Bool :=
+    match x.parent, y.parent with
+    | none, none => false
+    | none, some (_, s) => s == y.species
+    | some (_, s), none => s == x.species
+    | some (a, _), some (b, _) => a != b
 
-private def singleCosts (g b : ℕ∞) (l r : Costs) : Costs :=
-  (gained g l + gained g r,
-   min (min (l.2 + r.1) (l.1 + r.2)) (min (l.2 + r.2 + g) (l.1 + r.1 + b)))
+  distinctPairs : List PairLabel → Bool
+    | [] => true
+    | p :: ps => !(ps.any (samePair p)) && distinctPairs ps
 
--- The sixteen simultaneous-duplication rows group by the two possible perfect matchings:
--- on matching edges a missing copy costs a break; on the other edges a present copy costs a gain.
-private def jointCost (g b : ℕ∞) (aa bb ab ba : Costs) : ℕ∞ :=
-  min (inherited b aa + inherited b bb + gained g ab + gained g ba)
-    (gained g aa + gained g bb + inherited b ab + inherited b ba)
+/-- The costs for an absent and a present adjacency in that order, with `⊤` denoting
+a forbidden state. Finite costs count with natural gain and break weights.
 
-private def cell (i : GeneData) (g b : ℕ∞) (get : GeneAddress → GeneAddress → Costs)
-    (x y : Vertex) : Costs := Id.run do
-  let p := x.address
-  let q := y.address
-  if x.species != y.species then return (⊤, ⊤)
-  match x.event, y.event with
-  | .loss, _ | _, .loss => return (0, 0)
-  | .extant, .extant => return if i.observed.any (samePair (p, q)) then (⊤, 0) else (0, ⊤)
-  | .speciation, .speciation =>
-    let l := get (child p false) (child q false)
-    let r := get (child p true) (child q true)
-    return (gained g l + gained g r, inherited b l + inherited b r)
-  | .duplication, .duplication =>
-    let d₁ := singleCosts g b (get (child p false) q) (get (child p true) q)
-    let d₂ := singleCosts g b (get p (child q false)) (get p (child q true))
-    let d₁₂ := jointCost g b (get (child p false) (child q false))
-      (get (child p true) (child q true)) (get (child p false) (child q true))
-      (get (child p true) (child q false))
-    return (min d₁.1 d₂.1, min (min d₁.2 d₂.2) d₁₂)
-  | .duplication, _ => return singleCosts g b (get (child p false) q) (get (child p true) q)
-  | _, .duplication => return singleCosts g b (get p (child q false)) (get p (child q true))
-  | _, _ => return (⊤, ⊤)
-
-private abbrev Table := List (PairLabel × Costs)
-
-private def entry (t : Table) (x y : GeneAddress) : Costs := (t.lookup (x, y)).getD (⊤, ⊤)
+Sources: Bérard et al. (2012), §4.2, doi:10.1093/bioinformatics/bts374. -/
+abbrev Costs := ℕ∞ × ℕ∞
 
 /-- For gene vertices `x,y`, return `(c₀,c₁)` from the printed recurrence with natural gain
 and break costs and infinity for a forbidden state. Pairs are filled in postorder in each
@@ -265,17 +256,50 @@ These are recurrence values, not minima asserted over the unrestricted forests.
 Sources: Bérard et al. (2012), §4.2, Cases 1–6, doi:10.1093/bioinformatics/bts374. -/
 def decoCosts (i : GeneData) (gain brk : ℕ) (x y : GeneAddress) : ℕ∞ × ℕ∞ :=
   let ys := familyVertices i y.family
-  let table := (familyVertices i x.family).foldl (init := ([] : Table)) fun rows u =>
+  let empty : List (PairLabel × Costs) := []
+  let table := (familyVertices i x.family).foldl (init := empty) fun rows u =>
     ys.foldl (init := rows) fun t v =>
       ((u.address, v.address), cell i gain brk (entry t) u v) :: t
   entry table x y
+where
+  inherited (b : ℕ∞) (z : Costs) : ℕ∞ := min z.2 (z.1 + b)
 
-private def exampleFamily : GeneTree :=
-  let e := GeneTree.extant
-  let d := GeneTree.duplication (.duplication e e) e
-  .speciation d (.speciation e (.speciation e e))
+  gained (g : ℕ∞) (z : Costs) : ℕ∞ := min z.1 (z.2 + g)
 
-private def pair (p q : List Bool) : GeneAddress × GeneAddress := (⟨0, p⟩, ⟨1, q⟩)
+  singleCosts (g b : ℕ∞) (l r : Costs) : Costs :=
+    (gained g l + gained g r,
+     min (min (l.2 + r.1) (l.1 + r.2)) (min (l.2 + r.2 + g) (l.1 + r.1 + b)))
+
+  -- The sixteen simultaneous-duplication rows group by the two possible perfect matchings:
+  -- on matching edges a missing copy costs a break; on the other edges a present copy costs a gain.
+  jointCost (g b : ℕ∞) (aa bb ab ba : Costs) : ℕ∞ :=
+    min (inherited b aa + inherited b bb + gained g ab + gained g ba)
+      (gained g aa + gained g bb + inherited b ab + inherited b ba)
+
+  cell (i : GeneData) (g b : ℕ∞) (get : GeneAddress → GeneAddress → Costs)
+      (x y : Vertex) : Costs := Id.run do
+    let p := x.address
+    let q := y.address
+    if x.species != y.species then return (⊤, ⊤)
+    match x.event, y.event with
+    | .loss, _ | _, .loss => return (0, 0)
+    | .extant, .extant => return if i.observed.any (samePair (p, q)) then (⊤, 0) else (0, ⊤)
+    | .speciation, .speciation =>
+      let l := get (child p false) (child q false)
+      let r := get (child p true) (child q true)
+      return (gained g l + gained g r, inherited b l + inherited b r)
+    | .duplication, .duplication =>
+      let d₁ := singleCosts g b (get (child p false) q) (get (child p true) q)
+      let d₂ := singleCosts g b (get p (child q false)) (get p (child q true))
+      let d₁₂ := jointCost g b (get (child p false) (child q false))
+        (get (child p true) (child q true)) (get (child p false) (child q true))
+        (get (child p true) (child q false))
+      return (min d₁.1 d₂.1, min (min d₁.2 d₂.2) d₁₂)
+    | .duplication, _ => return singleCosts g b (get (child p false) q) (get (child p true) q)
+    | _, .duplication => return singleCosts g b (get p (child q false)) (get p (child q true))
+    | _, _ => return (⊤, ⊤)
+
+  entry (t : List (PairLabel × Costs)) (x y : GeneAddress) : Costs := (t.lookup (x, y)).getD (⊤, ⊤)
 
 /-- The two gene families have species tree `(s,(t,(u,v)))`, with two nested duplications
 in each family's `s` branch and no losses. Write the three `s` genes as `a,b,c` in family 0
@@ -287,12 +311,16 @@ whose roots are in the same species and span the observed extremities in each tr
 Sources: Example derived here for the input and equivalence relation of Bérard et al. (2012),
 §§2 and 4.1, doi:10.1093/bioinformatics/bts374. -/
 def crossingData : GeneData :=
+  let e := GeneTree.extant
+  let d := GeneTree.duplication (.duplication e e) e
+  let family := GeneTree.speciation d (.speciation e (.speciation e e))
+  let pair (p q : List Bool) : PairLabel := (⟨0, p⟩, ⟨1, q⟩)
   let s := BinaryTree.node () .nil (.node () .nil (.node () .nil .nil))
   let a := [false, false, false]
   let b := [false, false, true]
   let c := [false, true]
   let v := [true, true, true]
-  ⟨s, [([], exampleFamily), ([], exampleFamily)], [pair a a, pair b a, pair b c, pair c b,
+  ⟨s, [([], family), ([], family)], [pair a a, pair b a, pair b c, pair c b,
     pair v v]⟩
 
 /-- Three adjacency trees on `crossingData`. In `s`, let `X=((a,b),c)`, `A=(a,b)`,
@@ -303,6 +331,7 @@ followed by one single duplication. The third tree consists of the observation i
 Sources: Witness derived here for the adjacency-tree rules of Bérard et al. (2012), §2,
 doi:10.1093/bioinformatics/bts374. -/
 def crossingForest : List AdjacencyTree :=
+  let pair (p q : List Bool) : PairLabel := (⟨0, p⟩, ⟨1, q⟩)
   [⟨pair [false, false] [false], .joint false (.single true false .extant) .extant⟩,
    ⟨pair [false] [false, false], .joint false (.single false true .extant) .extant⟩,
    ⟨pair [true, true, true] [true, true, true], .extant⟩]

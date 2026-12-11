@@ -14,14 +14,14 @@ import Domains.Biology.Phylogenetics.AdjacencyForestDP
 
 open Phylogenetics.AdjacencyForest
 
-private def x (p : List Bool := []) : GeneAddress := ⟨0, p⟩
-private def y (p : List Bool := []) : GeneAddress := ⟨1, p⟩
+def x (p : List Bool) : GeneAddress := ⟨0, p⟩
+def y (p : List Bool) : GeneAddress := ⟨1, p⟩
 
-private def small (a b : GeneTree) (obs : List (GeneAddress × GeneAddress)) : GeneData :=
+def small (a b : GeneTree) (obs : List (GeneAddress × GeneAddress)) : GeneData :=
   ⟨.nil, [([], a), ([], b)], obs⟩
 
 -- The observed adjacency is unordered, including in the distinct-label check.
-private def tips := small .extant .extant [(y [], x [])]
+def tips := small .extant .extant [(y [], x [])]
 
 example : decoCosts tips 2 3 (x []) (y []) = (⊤, 0) := by decide
 example : decoCosts (small .extant .extant []) 2 3 (x []) (y []) = (0, ⊤) := by decide
@@ -39,7 +39,7 @@ example : forestCost? (small .loss .loss []) 2 3 [⟨(x [], y []), .adjacencyLos
   decide
 
 -- A gain between siblings is free; one between a root and a copy in its species is paid.
-private def dup := GeneTree.duplication .extant .extant
+def dup := GeneTree.duplication .extant .extant
 
 example : forestCost? (small dup .extant [(x [false], x [true])]) 2 3
     [⟨(x [false], x [true]), .extant⟩] = some 0 := by decide
@@ -47,7 +47,7 @@ example : forestCost? (small dup .extant [(x [false], y [])]) 2 3
     [⟨(x [false], y []), .extant⟩] = some 2 := by decide
 
 -- At a double duplication, one crossed joint event transmits both observed edges for free.
-private def crossed := small dup dup [(x [false], y [true]), (x [true], y [false])]
+def crossed := small dup dup [(x [false], y [true]), (x [true], y [false])]
 
 example : decoCosts crossed 2 3 (x []) (y []) = (4, 0) := by decide
 example : forestCost? crossed 2 3 [⟨(x [], y []), .joint true .extant .extant⟩] = some 0 := by
@@ -56,8 +56,8 @@ example : forestCost? crossed 2 3 [⟨(x [], y []), .joint false .extant .extant
   decide
 
 -- Speciation with one observed child separates the gain and break costs.
-private def split := GeneTree.speciation .extant .extant
-private def splitData : GeneData :=
+def split := GeneTree.speciation .extant .extant
+def splitData : GeneData :=
   ⟨.node () .nil .nil, [([], split), ([], split)], [(x [false], y [false])]⟩
 
 example : decoCosts splitData 2 3 (x []) (y []) = (2, 3) := by decide
