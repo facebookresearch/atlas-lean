@@ -1,0 +1,34 @@
+# Frobenius roots commute with completion of a local ring
+
+Let $(R,\mathfrak m)$ be a regular $F$-finite commutative local ring of prime characteristic $p$, let $q=p^e$ with $e\geq1$, and let $\widehat R$ be the $\mathfrak m$-adic completion. For an ideal $I$ of $R$,
+
+$$ (I\widehat R)^{[1/q]}=I^{[1/q]}\widehat R $$
+
+as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of an ideal. This comparison starts with an ideal in the local ring.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Ideal of a ring](../../ideal.md)
+- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
+- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
+- [Adically complete modules](../../../local-rings/adic-completion/adically-complete-module.md)
+- [The least ideal defining a Frobenius root](least-root.md)
+
+## Proof depends on
+
+- [Computing a Frobenius root from coefficients in a basis](basis-coefficients.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Adically complete modules](../../../local-rings/adic-completion/adically-complete-module.md)
+
+## Expansion
+
+The proof needs freeness over the $q$th-power subring in the local case and the fact that a basis stays a basis over the completed $q$th-power subring.
+
+## Related results
+
+- [The Frobenius power endomorphism](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md)
+
+## Sources
+
+- M. Blickle, M. Mustață and K. E. Smith, [*Discreteness and rationality of F-thresholds*](https://arxiv.org/pdf/math/0607660v2), arXiv:math/0607660v2 (1 May 2007), §2.1, Lemma 2.7(2) and its proof, p. 6, referring to the completion argument in Example 2.1, p. 3.
