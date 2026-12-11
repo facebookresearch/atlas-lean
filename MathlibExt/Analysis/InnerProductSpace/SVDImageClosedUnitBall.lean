@@ -29,10 +29,12 @@ orthonormal families $(e_i)$ and $(f_i)$ and $s_i>0$. A vector $y$ is the image 
 of norm at most one if and only if $y$ belongs to the range of $T$ and
 $\sum_i (\langle f_i,y\rangle/s_i)^2\leq 1$.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §4.1, pp. 180–181
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=190), for real
-coordinate spaces, including rectangular and rank-deficient maps. The extension to arbitrary
-real inner product spaces given a finite expansion is derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), §7F, 7.99 and its
+proof, p. 288 (https://linear.axler.net/LADR4e.pdf#page=302), gives the ellipsoid and singular
+coordinate test for the image of the open unit ball under an invertible operator. The closed-ball
+criterion with an explicit range condition for a possibly singular map between different spaces,
+assuming only a finite expansion, is derived here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §4.1. -/
 theorem mem_image_closedUnitBall_iff_of_singular_expansion {E F ι : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     [Fintype ι] (T : E →ₗ[ℝ] F) {s : ι → ℝ} (hs : ∀ i, 0 < s i) {e : ι → E} {f : ι → F}
