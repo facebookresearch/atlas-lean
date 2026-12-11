@@ -31,10 +31,11 @@ orthonormal, each $s_i$ is positive, and the inner product is linear in the seco
 Then $e_i$ is an eigenvector of $T^*T$ for $s_i^2$. Every positive real number occurs equally
 often among the $s_i$ and among the singular values of $T$.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §3.3, Lemma 3.7, p. 175
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=185), for recognition
-of a Schmidt decomposition; see its definition after (3.2), p. 174. The explicit counting
-identity for arbitrary finite labels is derived here. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024),
+§7E, Exercise 8(c)–(d), p. 278 (https://linear.axler.net/LADR4e.pdf#page=292), for a decreasing
+list of positive coefficients in an orthonormal expansion. The count for each positive value
+with arbitrary finite labels and no prescribed ordering is derived here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §3.3. -/
 theorem hasEigenvector_and_card_singularValues_of_schmidt_expansion {𝕜 E F ι : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E]
     [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F] [Fintype ι]
