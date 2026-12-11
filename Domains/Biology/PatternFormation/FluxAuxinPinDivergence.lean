@@ -224,7 +224,8 @@ theorem quadratic_ring_blowup (n : ℕ) {α β lambda αp βp μ u v : ℝ}
     change (_, _, _) = ringField α β k μ (fun _ => (a, b t + g t, b t)) i
     simp only [ringField, hJ, sub_self, add_zero, hprod,
       max_eq_left (mul_pos ha hg).le, max_eq_right (neg_nonpos.mpr (mul_pos ha hg).le)]
-    congr 1 <;> congr 1 <;> ring
+    congr 1
+    congr 1 <;> ring
   · intro i
     have hz : Tendsto d (𝓝[<] δ) (𝓝 (d δ)) := by
       apply ContinuousWithinAt.tendsto
