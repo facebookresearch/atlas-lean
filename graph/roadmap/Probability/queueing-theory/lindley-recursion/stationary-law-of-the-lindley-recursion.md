@@ -6,7 +6,7 @@ $$
 \operatorname{Law}\bigl(\max\{0,W+X\}\bigr)=\operatorname{Law}(M_\infty).
 $$
 
-This law is stationary for Lindley's recursion $W_{n+1}=\max(0,W_n+X_{n+1})$: when $W_0$ has this law and is independent of the increment sequence, every $W_n$ has the same law. The claim is invariance only, not uniqueness or convergence from another initial law.
+This law is stationary for Lindley's recursion $W_{n+1}=\max(0,W_n+X_{n+1})$: if $W_n$ has this law and $X_{n+1}$ is independent of $W_n$ with the law of $X_1$, then $W_{n+1}$ has this law. The claim is invariance only, not uniqueness or convergence from another initial law.
 
 ## Depends on
 
@@ -16,6 +16,7 @@ This law is stationary for Lindley's recursion $W_{n+1}=\max(0,W_n+X_{n+1})$: wh
 - [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
 - [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
 - [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Partial sums of a random walk](../../random-walks/drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
 
@@ -23,7 +24,6 @@ This law is stationary for Lindley's recursion $W_{n+1}=\max(0,W_n+X_{n+1})$: wh
 
 - [First-step decomposition of the random-walk supremum](first-step-decomposition-of-the-random-walk-supremum.md)
 - [Joint law of a finite independent family of random variables](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Grouping independent σ-algebras into disjoint blocks](../../foundations/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md): the past used to compute $W_n$ and the next increment.
 
 ## Background
 
