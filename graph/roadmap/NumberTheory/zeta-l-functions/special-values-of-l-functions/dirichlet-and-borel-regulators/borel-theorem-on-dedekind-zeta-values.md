@@ -24,13 +24,12 @@ This is an umbrella theorem bridging algebraic $K$-theory, continuous cohomology
 
 - Quillen's finite generation of $K_m(\mathcal{O}_K)$ for all $m \ge 0$;
 - Borel's stability theorem for $H^*(\mathrm{SL}_N(\mathcal{O}_K), \mathbb{R})$ in low degrees and comparison with relative Lie-algebra cohomology $H^*_{\mathrm{cont}}(\mathrm{SL}_N(K \otimes \mathbb{R}), \mathbb{R})$;
-- Tamagawa number $\tau(\mathrm{SL}_N) = 1$ and the volume computation of $\mathrm{SL}_N(\mathcal{O}_K) \backslash \mathrm{SL}_N(K \otimes \mathbb{R}) / K_\infty$ in terms of $\prod_{m=2}^N \zeta_K(m)$ (Weil/Siegel/Borel);
+- division algebras $D$ of degree $n$ over $K$ and Tamagawa number $\tau(\mathrm{SL}_1(D)) = 1$ computing the covolume of arithmetic lattices in terms of $\zeta_K(n)$ (Borel 1977, §5–§6);
 - extraction of the single-factor ratio $\zeta_K^*(1 - n) / R_n(K) \in \mathbb{Q}^\times$ via the functional equation of $\zeta_K(s)$.
 
 ## Depends on
 
 - [Borel regulator map and higher regulators](borel-regulator-map.md)
-- [Leading term of the Dedekind zeta function at s = 0](dedekind-zeta-leading-term-at-zero.md)
 - [Meromorphic continuation of Hecke L-functions](../../dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md)
 - [Functional equation of Hecke L-functions](../../dirichlet-l-functions/hecke-l-function-functional-equation.md)
 

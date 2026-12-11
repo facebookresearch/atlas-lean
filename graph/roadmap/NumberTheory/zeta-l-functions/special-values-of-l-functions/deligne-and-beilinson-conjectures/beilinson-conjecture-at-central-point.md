@@ -24,7 +24,7 @@ $$
 
 ## Expansion
 
-This is an open frontier conjecture generalizing BSD to higher-dimensional algebraic cycles. Key sub-nodes needed for partial expansions include:
+This conjecture generalizes BSD to higher-dimensional algebraic cycles. Key sub-nodes needed for partial expansions include:
 
 - construction of the unconditional Beilinson–Bloch local and global height pairings for homologically trivial cycles with disjoint supports (Beilinson 1987, Bloch 1984);
 - Gross–Zagier and Yuan–Zhang–Zhang formulas for $d = 1$ and Shimura curves;
@@ -43,5 +43,5 @@ This is an open frontier conjecture generalizing BSD to higher-dimensional algeb
 
 ## Sources
 
-- Alexander A. Beilinson, *Height pairing between algebraic cycles*, in *K-Theory, Arithmetic and Geometry*, Lecture Notes in Mathematics 1289, Springer, 1987, 1–26, <https://doi.org/10.1007/BFb0078365>.
+- Alexander A. Beilinson, *Height pairing between algebraic cycles*, in *K-Theory, Arithmetic and Geometry*, Lecture Notes in Mathematics 1289, Springer, 1987, 1–26, <https://doi.org/10.1007/BFb0078364>.
 - Spencer Bloch, *Height pairings for algebraic cycles*, Journal of Pure and Applied Algebra 34 (1984), no. 2–3, 119–145, <https://doi.org/10.1016/0022-4049(84)90032-X>.

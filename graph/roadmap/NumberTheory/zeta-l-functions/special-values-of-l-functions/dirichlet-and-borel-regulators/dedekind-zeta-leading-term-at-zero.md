@@ -8,10 +8,6 @@ $$
 \zeta_K^*(0) := \lim_{s \to 0} s^{-(r_1 + r_2 - 1)}\,\zeta_K(s) = -\frac{h_K\,R_K}{w_K}.
 $$
 
-## Proof sketch
-
-The completed Dedekind zeta function $\Lambda_K(s) = |D_K|^{s/2}\,\Gamma_{\mathbb{R}}(s)^{r_1}\,\Gamma_{\mathbb{C}}(s)^{r_2}\,\zeta_K(s)$ satisfies $\Lambda_K(s) = \Lambda_K(1 - s)$. As $s \to 0$, $\Gamma_{\mathbb{R}}(s) \sim 2/s$ and $\Gamma_{\mathbb{C}}(s) \sim 2/s$, while $\Gamma_{\mathbb{R}}(1) = 1$, $\Gamma_{\mathbb{C}}(1) = 1/\pi$, and $(s - 1)\zeta_K(s) \to 2^{r_1}(2\pi)^{r_2} R_K h_K / (w_K \sqrt{|D_K|})$ as $s \to 1^+$. Comparing the leading asymptotics on both sides of $\Lambda_K(s) = \Lambda_K(1 - s)$ cancels $|D_K|^{1/2}$, $2^{r_1 + r_2}$, and $\pi^{r_2}$ and yields $s^{1 - r_1 - r_2}\zeta_K(s) \to -h_K R_K / w_K$ (with the minus sign arising from $1 - (1 - s) = s$ versus $(1 - s) - 1 = -s$).
-
 ## Depends on
 
 - [Analytic class-number formula at s = 1](analytic-class-number-formula-at-one.md)
@@ -29,5 +25,5 @@ The completed Dedekind zeta function $\Lambda_K(s) = |D_K|^{s/2}\,\Gamma_{\mathb
 
 ## Sources
 
-- John Tate, *Les conjectures de Stark sur les fonctions $L$ d'Artin en $s = 0$*, Progress in Mathematics 47, Birkhäuser, 1984, Chapter I, §1, <https://doi.org/10.1007/978-1-4684-6730-7>.
+- John Tate, *Les conjectures de Stark sur les fonctions $L$ d'Artin en $s = 0$*, Progress in Mathematics 47, Birkhäuser, 1984, Chapter I, §1, ISBN 978-0-8176-3188-8.
 - Jürgen Neukirch, *Algebraic Number Theory*, Grundlehren der mathematischen Wissenschaften 322, Springer, 1999, Chapter VII, §5, <https://doi.org/10.1007/978-3-662-03983-0>.

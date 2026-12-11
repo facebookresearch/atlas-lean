@@ -18,13 +18,12 @@ and for every critical integer $n \in \mathbb{Z}$ for $M$, applying the conjectu
 
 ## Expansion
 
-This is a major open conjecture unifying classical algebraicity theorems for special $L$-values. Established cases and necessary sub-results for a partial or full expansion include:
+Sub-results for a partial or full expansion include:
 
-- Dirichlet $L$-functions and Tate motives $\mathbb{Q}(m)$ (Euler, Siegel–Klingen, Deligne §6);
-- Hecke $L$-functions of algebraic Hecke characters of CM fields (Damerell, Shimura, Blasius 1986);
-- critical values of $L$-functions of modular forms and Rankin–Selberg convolutions (Manin, Shimura 1976/1977);
-- automorphic $L$-functions for $\mathrm{GL}_n \times \mathrm{GL}_{n-1}$ (Grobner–Harris–Lin, Raghuram);
+- Tate motives $\mathbb{Q}(m)$ and Dirichlet $L$-functions (Deligne 1979, §6);
 - compatibility of Deligne's conjecture with the functional equation via $\varepsilon$-factors and $\delta(M) = \det(I_\infty)$ (Deligne 1979, §5).
+
+Status (as of 2026-12): proved for critical values of Hecke $L$-series of algebraic Hecke characters of CM fields (Blasius 1986).
 
 ## Depends on
 

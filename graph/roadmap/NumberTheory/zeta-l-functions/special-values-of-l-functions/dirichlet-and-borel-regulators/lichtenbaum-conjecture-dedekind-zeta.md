@@ -24,7 +24,7 @@ The denominators are nonzero because $H^1_{\mathrm{\acute{e}t}}(\mathcal{O}_K[1/
 
 ## Expansion
 
-This is a frontier conjecture whose odd-primary part for abelian number fields follows from the Mazur–Wiles/Wiles Iwasawa main conjecture together with the Voevodsky–Rost Bloch–Kato conjecture in motivic cohomology (establishing the Quillen–Lichtenbaum comparison between algebraic $K$-theory and étale cohomology). A complete expansion requires:
+A complete expansion requires:
 
 - the Quillen–Lichtenbaum spectral sequence relating $K_*(\mathcal{O}_K) \otimes \mathbb{Z}_\ell$ to $H^*_{\mathrm{\acute{e}t}}(\mathcal{O}_K[1/\ell], \mathbb{Z}_\ell(n))$;
 - the comparison between Borel's regulator and the Beilinson/Chern regulator (Burgos Gil 2002);

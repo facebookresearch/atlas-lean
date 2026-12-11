@@ -28,12 +28,11 @@ $$
 
 ## Depends on
 
-- [Borel regulator map and higher regulators](../dirichlet-and-borel-regulators/borel-regulator-map.md)
 - [Deligne periods of a pure motive](deligne-periods-of-a-motive.md)
 
 ## Proof depends on
 
-- [Borel regulator map and higher regulators](../dirichlet-and-borel-regulators/borel-regulator-map.md)
+- [Deligne periods of a pure motive](deligne-periods-of-a-motive.md)
 
 ## Sources
 

@@ -26,17 +26,16 @@ as $\mathbb{Q}$-subspaces of $\det_{\mathbb{R}} H^{i+1}_{\mathcal{D}}(X_{/\mathb
 
 ## Expansion
 
-This is an open frontier conjecture. Proved cases and required structural sub-nodes include:
+Required structural sub-nodes include:
 
-- $X = \operatorname{Spec} K$ (Dirichlet's class-number formula at $n = 0$ and Borel's theorem for $n \le -1$);
-- weak Beilinson conjecture for modular curves $X_1(N)$ and $X_0(N)$ at $s = 0$ via Siegel units (Beilinson 1984);
-- Rankin–Selberg products of modular curves (Beilinson 1984, Kings 1998) and Hilbert modular surfaces;
-- compatibility with Deligne's conjecture at critical points and with functional equations (Scholl, Schneider 1988).
+- the number-field case $X = \operatorname{Spec} K$ (Dirichlet's class-number formula at $n = 0$ and Borel's theorem for $n \le -1$; Beilinson 1985, §3);
+- compatibility with Deligne's conjecture at critical points and with functional equations (Schneider 1988, §4).
+
+Status (as of 2026-12): weak forms via Eisenstein symbols are proved for modular curves $X_1(N)$ and products of modular curves (Beilinson 1985, §5).
 
 ## Depends on
 
 - [Real Deligne–Beilinson cohomology and the Beilinson regulator](beilinson-deligne-cohomology-and-regulator.md)
-- [Deligne's period conjecture for critical L-values](deligne-period-conjecture.md)
 - [Borel's theorem on special values of Dedekind zeta functions](../dirichlet-and-borel-regulators/borel-theorem-on-dedekind-zeta-values.md)
 
 ## Proof depends on

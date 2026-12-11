@@ -28,7 +28,6 @@ Burgos Gil (2002) shows that with Borel's standard normalization, $r_n^{\mathrm{
 
 ## Depends on
 
-- [Dirichlet's unit theorem: the logarithmic image of the units is a full lattice](../../../algebraic-number-theory/discriminants-ramification/dirichlet-unit-theorem.md)
 - [The ring of integers of a number field is a Dedekind domain](../../../algebraic-number-theory/number-fields-embeddings/ring-of-integers-dedekind.md)
 
 ## Proof depends on

@@ -11,19 +11,14 @@ $$
 \operatorname{Tam}(M) = \frac{\# H^0\bigl(\mathbb{Q}, A^\vee(1)\bigr)}{\# \text{Ш}(M)}.
 $$
 
-Equivalently, substituting the definition of $\operatorname{Tam}(M)$ in leading-coefficient form when $L(M, 0) \ne 0$,
-
-$$
-L(M, 0) = \frac{\mu_{\infty, \omega}\bigl(A(\mathbb{R})\bigr) \cdot \# \text{Ш}(M) \cdot \prod_p \operatorname{Tam}_{p, \omega}(T_p)}{\# H^0(\mathbb{Q}, A) \cdot \# H^0\bigl(\mathbb{Q}, A^\vee(1)\bigr)}.
-$$
-
 ## Expansion
 
-This is one of the central unifying conjectures of arithmetic geometry. Required expansion milestones include:
+Required expansion milestones include:
 
-- Fontaine–Perrin-Riou fundamental line $\Delta_f(M)$ and motivic $\varepsilon$-isomorphism formulation for arbitrary weight $w \in \mathbb{Z}$ and arbitrary order of vanishing;
-- proof of the Bloch–Kato conjecture for Tate motives $\mathbb{Q}(2k)$ ($k \ge 1$, weight $-4k \le -4$) up to powers of $2$ (Bloch–Kato 1990, §6) and for Dirichlet/Tate motives away from the $2$-primary part via Iwasawa theory (Huber–Kings 2003; Burns–Greither 2003);
+- Fontaine–Perrin-Riou fundamental line $\Delta_f(M)$ and motivic $\varepsilon$-isomorphism formulation for arbitrary weight $w \in \mathbb{Z}$ and arbitrary order of vanishing (Fontaine–Perrin-Riou 1994, §III.4);
 - compatibility of the Tamagawa Number Conjecture with the functional equation (Fontaine–Perrin-Riou 1994, §III.4.5) and comparison with strong BSD for $M = h^1(E)(1)$.
+
+Status (as of 2026-12): proved for Tate motives $\mathbb{Q}(2k)$ ($k \ge 1$) up to powers of $2$ (Bloch–Kato 1990, §6), and for Dirichlet and Tate motives away from the $2$-primary part (Huber–Kings 2003; Burns–Greither 2003).
 
 ## Depends on
 

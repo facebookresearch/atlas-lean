@@ -47,4 +47,4 @@ This is an umbrella theorem of $p$-adic Iwasawa theory. A formalizable expansion
 
 - Bernadette Perrin-Riou, *Théorie d'Iwasawa des représentations $p$-adiques sur un corps local*, Inventiones Mathematicae 115 (1994), no. 1, 81–149, §3.2, <https://doi.org/10.1007/BF01231755>.
 - Pierre Colmez, *Théorie d'Iwasawa des représentations de de Rham d'un corps local*, Annals of Mathematics (2) 148 (1998), no. 2, 485–571, <https://doi.org/10.2307/120976>.
-- Laurent Berger, *Bloch and Kato's exponential map: three explicit formulas*, Documenta Mathematica, Extra Volume: Kazuya Kato's Fiftieth Birthday (2003), 99–129, Theorem II.13, <https://www.elibm.org/article/10011510>.
+- Laurent Berger, *Bloch and Kato's exponential map: three explicit formulas*, Documenta Mathematica, Extra Volume: Kazuya Kato's Fiftieth Birthday (2003), 99–129, Theorem II.13, <https://doi.org/10.4171/dms/3/3>.

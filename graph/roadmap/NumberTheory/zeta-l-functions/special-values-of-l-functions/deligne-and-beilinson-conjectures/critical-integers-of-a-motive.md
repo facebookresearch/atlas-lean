@@ -18,7 +18,7 @@ An integer $n \in \mathbb{Z}$ is **critical** for $M$ if neither $L_\infty(M, s)
 
 ## Remarks
 
-The poles of $\Gamma_{\mathbb{R}}(s)$ lie at $s \in 2\mathbb{Z}_{\le 0} = \{0, -2, -4, \dots\}$ and the poles of $\Gamma_{\mathbb{C}}(s)$ lie at $s \in \mathbb{Z}_{\le 0} = \{0, -1, -2, \dots\}$. Consequently, $M$ has at least one critical integer only if $h^{p,p} = 0$ or $F_\infty$ acts as a single scalar on $H^{p,p}$ when $w = 2p$.
+The poles of $\Gamma_{\mathbb{R}}(s)$ lie at $s \in 2\mathbb{Z}_{\le 0} = \{0, -2, -4, \dots\}$ and the poles of $\Gamma_{\mathbb{C}}(s)$ lie at $s \in \mathbb{Z}_{\le 0} = \{0, -1, -2, \dots\}$.
 
 ## Depends on
 
