@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.Normed.Group.BallSphere
 public import Mathlib.Analysis.Normed.Module.Normalize
@@ -232,6 +233,7 @@ theorem liftedLength_union {S U : Set E} (hS : MeasurableSet S) (hU : Measurable
     filter_upwards [ae_restrict_mem hS] with x hx
     simp [hx]
   · apply Measure.map_congr
+    change ∀ᵐ x ∂μH[1].restrict U, (x, S.piecewise T R x) = (x, R x)
     rw [ae_restrict_iff' hU]
     filter_upwards [measure_eq_zero_iff_ae_notMem.mp hnull] with x hx
     intro hxu
@@ -385,7 +387,7 @@ theorem gaussianKernel_strictPosDef {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
       apply (mul_eq_zero.mp ?_).resolve_right (Real.exp_ne_zero _ : radialWeight σx σt z.toAdd ≠ 0)
       rw [Finset.sum_mul]
-      simpa only [mul_assoc] using h0
+      simpa only [radialWeight, mul_assoc] using h0
     have hi0 := linearIndependent_iff'.mp hχ s (fun j => w j * radialWeight σx σt j) hz i hi
     exact (mul_eq_zero.mp hi0).resolve_right (Real.exp_ne_zero _)
   have hp : (Matrix.of (fullGaussian (V := V) σx σt)).PosDef := by
@@ -541,6 +543,26 @@ theorem polygonalAtoms_embedding {ι : Type*} [Fintype ι] (x y : ι → V) :
   apply Finset.sum_congr rfl
   intro i _
   by_cases h : y i - x i = 0 <;> simp [h, density]
+
+/-- The Gaussian pairing of two polygonal midpoint approximations is the finite double sum of
+segment-length products times the Gaussian on their midpoints and oriented unit directions.
+Both endpoint families are finite, possibly empty, and each segment has nonzero length. The real
+RKHS has the stated Gaussian kernel. This evaluates midpoint quadrature, not exact integration
+along the segments.
+Sources: Kaltenmark, Charlier and Charon, *A general framework for curve and surface comparison
+and registration with oriented varifolds*, CVPR 2017, §3.2; Maignant, Conrad and von Tycowicz,
+*Tree inference with varifold distances*, §3, (5)–(6). -/
+theorem inner_polygonalAtoms {ι κ : Type*} [Fintype ι] [Fintype κ] (σx σt : ℝ)
+    (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
+    (x y : ι → V) (u v : κ → V) (hx : ∀ i, y i - x i ≠ 0) (hu : ∀ j, v j - u j ≠ 0) :
+    ⟪Finsupp.linearCombination ℝ (featureMap H) (polygonalAtoms x y),
+      Finsupp.linearCombination ℝ (featureMap H) (polygonalAtoms u v)⟫ =
+      ∑ i, ∑ j, ‖y i - x i‖ * ‖v j - u j‖ * gaussianKernel σx σt
+        ((2 : ℝ)⁻¹ • (x i + y i), direction (y i - x i) (hx i))
+        ((2 : ℝ)⁻¹ • (u j + v j), direction (v j - u j) (hu j)) := by
+  classical
+  simp only [polygonalAtoms_embedding, sum_inner, inner_sum, density, dif_neg (hx _),
+    dif_neg (hu _), real_inner_smul_left, real_inner_smul_right, ← kernelValue, hk, mul_assoc]
 
 /-- For positive spatial and angular widths in a real Gaussian RKHS, two finitely supported
 real weight assignments to positions and unit tangents have distance zero exactly when their
@@ -710,7 +732,8 @@ theorem tendsto_dist_sq_deformation {σx σt : ℝ}
     have he : dist I A < ε / B := hn (d s) (mem_image_of_mem d hs)
     calc
       dist (deriv d s) (A (deriv d s)) ≤ dist I A * ‖deriv d s‖ :=
-        (I - A).le_opNorm _
+        by simpa only [dist_eq_norm, ContinuousLinearMap.sub_apply, I,
+          ContinuousLinearMap.id_apply] using (I - A).le_opNorm (deriv d s)
       _ ≤ dist I A * B := mul_le_mul_of_nonneg_left ((hC s hs).trans (le_max_left _ _)) dist_nonneg
       _ < ε := (lt_div_iff₀ hB).mp he
 
