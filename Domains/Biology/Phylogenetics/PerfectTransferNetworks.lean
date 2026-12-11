@@ -123,7 +123,8 @@ doi:10.1186/s13015-023-00242-2. -/
 def admissible {V C : Type*} (N : Network V) (σ : N.leaves → Set C) (c : C) : Set V :=
   {v | ∀ w : N.leaves, ReflTransGen N.support.Adj v w.val → c ∈ σ w}
 
-private theorem admissible_leaf {V C : Type*} (N : Network V) (σ : N.leaves → Set C) (c : C) (w : N.leaves) :
+private theorem admissible_leaf {V C : Type*} (N : Network V) (σ : N.leaves → Set C)
+    (c : C) (w : N.leaves) :
     w.val ∈ N.admissible σ c ↔ c ∈ σ w := by
   refine ⟨fun h ↦ h w .refl, fun hc z hz ↦ ?_⟩
   have he : z.val = w.val := (Relation.reflTransGen_iff_eq

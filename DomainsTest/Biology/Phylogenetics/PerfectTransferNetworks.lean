@@ -14,6 +14,8 @@ import Mathlib.Tactic.NormNum
 /-! A time-consistent binary tree with a universal character and a private character.
 The same tree cannot obey a zero-root, single-mutation-per-position convention. -/
 
+@[expose] public section
+
 open Domains.Biology.Phylogenetics.PerfectTransfer Relation
 
 private def cherry : Digraph (Fin 3) := ⟨fun x y ↦ x = 0 ∧ y ≠ 0⟩
@@ -74,6 +76,17 @@ private theorem explains_cherry : network.Explains dataSet labels := by
       exact ⟨a, fun v ↦ only v ▸ ReflTransGen.refl, fun b _ ↦ only b⟩
 
 example : ∃ l, network.Explains dataSet l := ⟨labels, explains_cherry⟩
+
+-- For a character present at both leaves, the root itself is the sole first appearance.
+example : network.firstAppearances dataSet false = {0} := by
+  have allAdmissible (v : Fin 3) : v ∈ network.admissible dataSet false := fun _ _ ↦ Or.inl rfl
+  ext v
+  constructor
+  · rintro ⟨_, first⟩
+    by_contra h
+    exact first 0 (show cherry.Adj 0 v from ⟨rfl, h⟩) (allAdmissible 0)
+  · rintro (rfl : v = 0)
+    exact ⟨allAdmissible 0, fun _ e ↦ (e.2 rfl).elim⟩
 
 -- Both edges are tree edges. The all-zero root forces two separate gains of `false`,
 -- independently of any crossover budget. The leaf data are distinct: only leaf 2 has `true`.

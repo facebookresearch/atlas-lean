@@ -12,6 +12,8 @@ import MathlibExt.Combinatorics.Digraph.RootedInducedConnectivity
 
 /-! A disconnected DAG has two sources; in particular acyclicity alone does not give an origin. -/
 
+@[expose] public section
+
 private def discrete : Digraph Bool := ⊥
 
 private theorem discrete_acyclic : discrete.IsAcyclic := by

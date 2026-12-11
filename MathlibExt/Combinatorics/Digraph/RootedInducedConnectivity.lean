@@ -57,7 +57,8 @@ and exactly one vertex has no incoming edge. On the empty graph both sides are f
 
 Sources: López Sánchez and Lafond (2024), graph argument in the proof of Theorem 2,
 doi:10.1186/s13015-023-00242-2; stated here for arbitrary finite DAGs. -/
-theorem IsAcyclic.existsUnique_reachesAll_iff {V : Type*} [Finite V] {G : Digraph V} (hG : G.IsAcyclic) :
+theorem IsAcyclic.existsUnique_reachesAll_iff {V : Type*} [Finite V] {G : Digraph V}
+    (hG : G.IsAcyclic) :
     (∃! a, ∀ v, ReflTransGen G.Adj a v) ↔
       (SimpleGraph.fromRel G.Adj).Connected ∧ ∃! a, ∀ u, ¬ G.Adj u a := by
   have source {a : V} (ha : ∀ v, ReflTransGen G.Adj a v) (u : V) (hua : G.Adj u a) :
@@ -185,6 +186,6 @@ theorem IsAcyclic.card_sources_le_extraEdges_add_one {V : Type*} [Finite V] {F G
     obtain ⟨x, ax, ox⟩ := cover a.val a.property
     obtain ⟨e, he⟩ := hit ox
     exact ⟨e, he.trans (same ax).symm⟩
-  simpa only [Nat.card_option] using Nat.card_le_card_of_surjective charge surj
+  simpa only [Finite.card_option] using Nat.card_le_card_of_surjective charge surj
 
 end Digraph
