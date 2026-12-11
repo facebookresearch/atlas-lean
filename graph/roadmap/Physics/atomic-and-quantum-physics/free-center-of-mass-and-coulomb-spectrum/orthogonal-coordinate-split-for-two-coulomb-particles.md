@@ -19,13 +19,10 @@ The free term acts on the center coordinate; the interaction acts only on the re
 
 ## Proof depends on
 
-- [Laplacian comp linear Isometry Equiv](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-comp-linear-isometry-equiv.md): the six-dimensional kinetic operator is the negative Euclidean Laplacian; its two three-dimensional blocks remain decoupled after the orthogonal rotation.
+- [Laplacian comp linear Isometry Equiv](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-comp-linear-isometry-equiv.md): apply the classical identity to smooth test functions; the weak-derivative change of variables below gives the conjugation on the full domain.
 - [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): absolute determinant one preserves Lebesgue measure and hence the spatial norm.
-
-## Expansion
-
-Attach the Sobolev-domain invariance of the orthogonal coordinate change in (11.2)–(11.4), pp. 275–276, e.g. by the Fourier realization (7.31)–(7.32), p. 198.
+- [Weak derivative](../../../Analysis/function-spaces/sobolev-embedding-theorem/is-weak-deriv.md): change variables by the orthogonal map in the test-function identity. The chain rule on smooth compactly supported tests expresses each pulled-back first or second weak derivative as a finite linear combination of the original derivatives composed with this map. These are in $L^2$; applying the inverse map gives equality of the $H^2$ domains.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=287), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.1, (11.2)–(11.4), pp. 275–276, with §7.3, (7.28)–(7.32), pp. 197–198.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=287), 2nd ed., AMS Graduate Studies in Mathematics 157, §11.1, (11.2)–(11.4), pp. 275–276, with §7.3, (7.28)–(7.32), pp. 197–198. The test-function argument verifies the domain passage; §11.1 displays the coordinate split.
