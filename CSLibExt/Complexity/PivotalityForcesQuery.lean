@@ -29,9 +29,10 @@ sign-valued $p$-biased influence, equal to $4p(1-p)$ times that pivotal probabil
 the same upper bound. Repeated inspections count only once in the probability of reading.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.7, Exercise 8.45(a), p. 243; the biased influence normalization is
-given in §8.4, Proposition 8.45, p. 223.
-The unscaled pivotal bound is proved as well. The tree randomness here has finite support. -/
+May 2021 edition, Exercise 8.45(a), p. 243, asks for an influence upper bound by the
+probability of querying a coordinate. Proposition 8.45, p. 223, identifies biased sign
+influence with normalized pivotal probability. The unscaled pivotal bound and the scaled
+inequality for a finite mixture of exact trees admitting repeated inspections are proved here. -/
 theorem pivotality_le_query_probability {E : Type*} [Fintype E] [DecidableEq E]
     (p : Set.Icc (0 : ℝ) 1) (f : ConfigSpace E → Bool) (D : StdSimplex ℝ (DecisionTree E))
     (ok : ∀ T ∈ D.weights.support, T.Computes f) (i : E) :
