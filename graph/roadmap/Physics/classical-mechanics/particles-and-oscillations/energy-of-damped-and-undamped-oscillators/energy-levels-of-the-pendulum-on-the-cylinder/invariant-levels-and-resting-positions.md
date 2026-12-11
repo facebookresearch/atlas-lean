@@ -10,6 +10,11 @@ For the normalized pendulum the value $H([\theta(t)],\dot\theta(t))$ is constant
 
 - [Rate of change of kinetic energy](../../kinetic-energy-and-power-of-a-force/has-deriv-at-kinetic-energy.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Zero derivative within a closed interval gives a constant function](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): apply this between any two times after (6.46) gives zero derivative of the energy.
+
+## Expansion
+
+Attach the equilibrium test $v=0$, $\sin\theta=0$ and the trigonometric level calculation on one full turn used in Theorem 6.16 and its pendulum application (§6.7, pp. 204–205).
 
 ## Sources
 

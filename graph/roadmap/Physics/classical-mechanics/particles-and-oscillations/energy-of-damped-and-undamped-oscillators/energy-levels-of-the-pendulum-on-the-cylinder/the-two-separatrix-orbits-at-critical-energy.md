@@ -6,7 +6,7 @@ The level $H^{-1}(2)$ consists of the inverted equilibrium $([\pi],0)$ and two n
 
 - [Normalized pendulum energy on the cylinder](normalized-pendulum-energy-on-the-cylinder.md)
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../../../Analysis/harmonic-analysis/fourier-series/convolutions-and-translates-on-the-circle/t.md)
-- [Is Periodic Orbit](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): the two nonconstant branches in the open angular strip do not return to an earlier phase point; identifying the two limiting rest positions does not turn a branch into a periodic trajectory.
 
 ## Proof depends on
 
