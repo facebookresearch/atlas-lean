@@ -19,9 +19,9 @@ import Mathlib.Tactic.Linarith
 Eisenberg and Noe's clearing vectors are the payments of interlinked institutions that settle
 their obligations pro rata from their outside assets and the payments they receive. Acemoglu,
 Ozdaglar and Tahbaz-Salehi add a senior outside obligation and costly early liquidation of a
-long-term project. Their payment equilibria always exist, and without senior obligations and
-long-term returns they are given by the clearing vectors of the network with no outside
-liabilities.
+long-term project. Their payment equilibria exist whenever the face values of the debts are
+nonnegative, and without senior obligations and long-term returns they are given by the clearing
+vectors of the network with no outside liabilities.
 
 ## Main definitions
 
@@ -301,10 +301,10 @@ Source: derived here, for Definition 2 and Proposition 1 of D. Acemoglu, A. Ozda
 A. Tahbaz-Salehi, *Systemic Risk and Stability in Financial Networks*, American Economic Review
 105(2) (2015), 564–608, as hosted by the MIT Department of Economics (the version read): §I
 (pp. 569–570), equations (1) and (2) (pp. 570–571), Definition 2 (p. 571) and Proposition 1
-(p. 572), its existence part, which are stated there for $0 \le \zeta < 1$, $v > 0$ and
-nonnegative cash, and the remark after Definition 2 (p. 571) that payment equilibria generalize
-the clearing vectors of L. Eisenberg and T. H. Noe, *Systemic Risk in Financial Systems*,
-Management Science 47(2) (2001), 236–249 (not read). -/
+(p. 572), its existence part, which are stated there for $\zeta < 1$ and $v > 0$, and the
+remark after Definition 2 (p. 571) that payment equilibria generalize the clearing vectors of
+L. Eisenberg and T. H. Noe, *Systemic Risk in Financial Systems*, Management Science 47(2) (2001),
+236–249 (not read). -/
 theorem exists_isPaymentEquilibrium_and_isPaymentEquilibrium_zero_iff (y : ι → ι → ℝ)
     (hy : ∀ i j, i ≠ j → 0 ≤ y i j) (c z : ι → ℝ) (ζ : ℝ) :
     (∀ v A : ℝ, ∃ x ℓ, IsPaymentEquilibrium y c z v ζ A x ℓ) ∧
