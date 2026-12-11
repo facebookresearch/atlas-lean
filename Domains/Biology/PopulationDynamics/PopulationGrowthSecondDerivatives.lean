@@ -164,7 +164,8 @@ theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
     simp only [hd] at hsum
     exact hsum
   · intro pos
-    have cont : ContinuousAt B x := (show DifferentiableAt ℝ B x from mem_of_mem_nhds hB).continuousAt
+    have dB₀ : DifferentiableAt ℝ B x := mem_of_mem_nhds hB
+    have cont := dB₀.continuousAt
     have d : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (L ∘ B) y := by
       filter_upwards [hB, cont ld] with y hdB hdL
       exact (show DifferentiableAt ℝ L (B y) from hdL).comp y hdB

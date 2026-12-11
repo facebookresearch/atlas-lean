@@ -142,24 +142,25 @@ theorem single_stage_transition_hessian (F U : Matrix (Fin n) (Fin n) ℝ)
   exact congrArg₂ (· + ·) (term i j k l) (term k l i j)
 
 /-- If offspring are produced only in stage zero, all rows of `F` except row zero vanish.
-For any fundamental matrix `N`, `(F N)₀₀` is a real eigenvalue; every real eigenvalue is
-zero or this value. This statement classifies real roots; it does not assume that the selected
-entry is nonnegative. The conclusion also holds if the entry is zero.
+For matrices over any field, `(F N)₀₀` is a characteristic root, and every characteristic
+root in that field is zero or this value. This includes the complex field and the case of a
+zero selected entry; no positivity is assumed.
 
 Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population growth rates
 for ecology and evolution* (2014), pp. 478–479, single-offspring case preceding (58),
 doi:10.1111/2041-210X.12179. -/
-theorem single_offspring_roots {n : ℕ} (F N : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+theorem single_offspring_roots {𝕜 : Type*} [Field 𝕜] {n : ℕ}
+    (F N : Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕜)
     (hf : ∀ i j, i ≠ 0 → F i j = 0) :
-    let R : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := F * N
-    (Matrix.charpoly R).IsRoot (R 0 0) ∧ ∀ z : ℝ,
+    let R : Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕜 := F * N
+    (Matrix.charpoly R).IsRoot (R 0 0) ∧ ∀ z : 𝕜,
       (Matrix.charpoly R).IsRoot z → z = 0 ∨ z = R 0 0 := by
-  let R : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := F * N
+  let R : Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕜 := F * N
   have row (i j) (hi : i ≠ 0) : R i j = 0 := by simp [R, Matrix.mul_apply, hf i _ hi]
   have tri : R.IsUpperTriangular := by
     intro i j hj
     exact row i j (by rintro rfl; exact (Fin.not_lt_zero j) hj)
-  have roots (z : ℝ) : R.charpoly.IsRoot z ↔ ∃ i, z = R i i := by
+  have roots (z : 𝕜) : R.charpoly.IsRoot z ↔ ∃ i, z = R i i := by
     rw [Polynomial.IsRoot, Matrix.charpoly_of_isUpperTriangular R tri]
     simp [Polynomial.eval_prod, Finset.prod_eq_zero_iff, sub_eq_zero]
   refine ⟨(roots _).mpr ⟨0, rfl⟩, fun z hz => ?_⟩
