@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/SnortFirework.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "94075f95d778b131fa6f00ff80a535e18247cb1cb714178ec2df6d8092bc7914", "rationale": "Move IsSnortResponsePair from WantedExt/GraphTheory/SnortOppositionsWanted.lean and redefine it as the source's two-sided notion (Definition 3 of On Graph Automorphisms Related to SNORT): the position after the two moves is lost by whoever moves next. Prove snortSecondPlayerWins_firework (Theorem 4) under the same name, without the hypothesis that the second player wins Snort on the graph, which the proof does not use."}
-  ]
-}

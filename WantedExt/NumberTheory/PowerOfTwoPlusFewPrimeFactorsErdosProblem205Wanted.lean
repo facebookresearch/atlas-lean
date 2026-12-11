@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.PowerOfTwoPlusFewPrimeFactorsErdosProblem205Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #205, https://www.erdosproblems.com/205 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006763 (`EP-205`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006763 (`EP-205`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `m` is a positive integer (the source's `log log m` presupposes it). Each of the three questions is
 a separate target. The second is stated for some `ε > 0`, so its refutation covers every `ε > 0`;

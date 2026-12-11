@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FinitelyPresentedNonamenableNoFreeSubgroupKouro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.7 (R. I.
-Grigorchuk). UnsolvedMath record UM-00700459 (`KOU-8.7`), dataset ulamai/UnsolvedMath v1.8.0.
+Grigorchuk). UnsolvedMath record UM-00700459 (`KOU-8.7`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finitely presented is Mathlib's `Group.IsFinitelyPresented`; amenable is MathlibExt's
 Følner-condition `IsAmenable`; a free subgroup of rank `2` is the image of an injective homomorphism

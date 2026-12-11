@@ -11,7 +11,7 @@ The source-facing signatures and integer-input ideal definition are adapted
 from `P2M/Sol/S_flt_regular.lean`, lines 328-329, 490-498, and 3496-3508,
 in anthropics/fermats-last-theorem, commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Copyright (c) the flt-regular authors, as recorded in that repository.
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).

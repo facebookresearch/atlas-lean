@@ -19,6 +19,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.CStarAlgebra.Classes
+public import MathlibExt.Analysis.OpenLemniscate
 
 @[expose] public section
 
@@ -27,7 +28,7 @@ namespace MathlibExt.Analysis.ConnectedLemniscateRadiusTwoErdosProblem1046Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1046, https://www.erdosproblems.com/1046 (status
 field DISPROVED, contradicted by the page text). UnsolvedMath record UM-30007145 (`EP-1046`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The disc is open; since `E` is open and bounded this is the same as a closed disc. The site's status
 field, and the UnsolvedMath record copied from it, say disproved, but the page text says "The answer
@@ -36,10 +37,6 @@ records that a separate guess of Erdős, Herzog and Piranian (width at most `2`)
 follows Pommerenke's theorem. Compared with the formal-conjectures statement
 `ErdosProblems/1046.lean` (equivalent, also stated as true; no code imported).
 -/
-
-/-- The open lemniscate `E = {z : |f(z)| < 1}` of a complex polynomial. -/
-def lemniscate (f : Polynomial ℂ) : Set ℂ :=
-  {z | ‖f.eval z‖ < 1}
 
 /-- Erdős Problem 1046: if `f ∈ ℂ[x]` is monic and `E = {z : |f(z)| < 1}` is connected, then `E`
 lies in a disc of radius `2`. -/

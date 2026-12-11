@@ -97,100 +97,23 @@ private theorem approx_core_exists
       · simp [h, hnn o h]
       · simp [h]
     have hWsum : ∑ o : Option (Finset Player), W o = 1 := by
-      have h0 : ∀ o ∈ (Finset.univ : Finset (Option (Finset Player))), o ∉ s → W o = 0 := by
-        intro o _ hos
-        simp [hW, hos]
-      have hsub := Finset.sum_subset (Finset.subset_univ s) (f := W) h0
-      have hcongr : (∑ o ∈ s, W o) = ∑ o ∈ s, w o := by
-        apply Finset.sum_congr rfl
-        intro o h
-        simp [hW, h]
-      have : (∑ o : Option (Finset Player), W o) = ∑ o ∈ s, w o := by
-        rw [← hcongr]
-        exact hsub.symm
-      rw [this]
+      simp only [hW, Fintype.sum_ite_mem]
       exact hsum1
     have hWcomb : ∑ o : Option (Finset Player), W o • g o = 0 := by
-      have h0 : ∀ o ∈ (Finset.univ : Finset (Option (Finset Player))),
-          o ∉ s → W o • g o = 0 := by
-        intro o _ hos
-        simp [hW, hos]
-      have hsub := Finset.sum_subset (Finset.subset_univ s) (f := fun o => W o • g o) h0
-      have hcongr : (∑ o ∈ s, W o • g o) = ∑ o ∈ s, w o • g o := by
-        apply Finset.sum_congr rfl
-        intro o h
-        simp [hW, h]
-      have : (∑ o : Option (Finset Player), W o • g o) = ∑ o ∈ s, w o • g o := by
-        rw [← hcongr]
-        exact hsub.symm
-      rw [this]
+      simp only [hW, ite_smul, zero_smul, Fintype.sum_ite_mem]
       exact haff
-    have hg_some1 : ∀ (S : Finset Player) (j : Player),
-        (g (some S)).1 j = (if j ∈ S then (1 : ℝ) else 0) := by
-      intro S j
-      simp [hg]
-    have hg_some2 : ∀ S : Finset Player,
-        (g (some S)).2 = v.charFun (S : Set Player) - (if S = ∅ then (1 : ℝ) else 0) := by
-      intro S
-      simp [hg]
-    have hg_none1 : ∀ j : Player, (g none).1 j = (-1 : ℝ) := by
-      intro j
-      simp [hg]
-    have hg_none2 : (g none).2 = -(v.charFun Set.univ + ε) := by
-      simp [hg]
     have hcoord1 : ∀ j : Player,
         ∑ S ∈ Finset.univ.filter (fun S => j ∈ S), W (some S) = W none := by
       intro j
-      have h0 : ((∑ o : Option (Finset Player), W o • g o).1) j = 0 := by
-        rw [hWcomb]
-        rfl
-      have hLHS : ((∑ o : Option (Finset Player), W o • g o).1) j
-          = ∑ o : Option (Finset Player), W o * (g o).1 j := by
-        rw [Prod.fst_sum]
-        rw [Finset.sum_apply]
-        apply Finset.sum_congr rfl
-        intro o _
-        rw [Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
-      rw [hLHS] at h0
-      have hsplit := Fintype.sum_option (fun o => W o * (g o).1 j)
-      rw [hsplit] at h0
-      rw [hg_none1 j] at h0
-      have hsome : (∑ S : Finset Player, W (some S) * (g (some S)).1 j)
-          = ∑ S ∈ Finset.univ.filter (fun S => j ∈ S), W (some S) := by
-        have e : ∀ S : Finset Player, W (some S) * (g (some S)).1 j
-            = (if j ∈ S then W (some S) else 0) := by
-          intro S
-          rw [hg_some1 S j]
-          by_cases h : j ∈ S
-          · simp [h]
-          · simp [h]
-        rw [Finset.sum_congr rfl (fun S _ => e S)]
-        rw [← Finset.sum_filter]
-      rw [hsome] at h0
-      have : W none * (-1 : ℝ) + ∑ S ∈ Finset.univ.filter (fun S => j ∈ S), W (some S) = 0 := h0
+      have h := congrFun (congrArg Prod.fst hWcomb) j
+      simp [E, hg, Prod.fst_sum, Finset.sum_apply] at h
+      rw [Finset.sum_filter]
       linarith
     have hcoord2 : (∑ S : Finset Player, W (some S)
           * (v.charFun (S : Set Player) - (if S = ∅ then (1 : ℝ) else 0)))
         + W none * (-(v.charFun Set.univ + ε)) = 0 := by
-      have h0 : (∑ o : Option (Finset Player), W o • g o).2 = 0 := by
-        rw [hWcomb]
-        rfl
-      have hLHS : (∑ o : Option (Finset Player), W o • g o).2
-          = ∑ o : Option (Finset Player), W o * (g o).2 := by
-        rw [Prod.snd_sum]
-        apply Finset.sum_congr rfl
-        intro o _
-        rw [Prod.smul_snd, smul_eq_mul]
-      rw [hLHS] at h0
-      have hsplit := Fintype.sum_option (fun o => W o * (g o).2)
-      rw [hsplit, hg_none2] at h0
-      have hsome : (∑ S : Finset Player, W (some S) * (g (some S)).2)
-          = ∑ S : Finset Player, W (some S)
-            * (v.charFun (S : Set Player) - (if S = ∅ then (1 : ℝ) else 0)) := by
-        apply Finset.sum_congr rfl
-        intro S _
-        rw [hg_some2 S]
-      rw [hsome] at h0
+      have h := congrArg Prod.snd hWcomb
+      simp [E, hg, Prod.snd_sum] at h
       linarith
     have hWnone_nn : 0 ≤ W none := hWnn none
     by_cases hWnone0 : W none = 0
@@ -340,6 +263,14 @@ private theorem approx_core_exists
     linarith
   have hnegc_pos : 0 < -c := by linarith
   set x : Player → ℝ := fun j => a j / (-c) with hx
+  have hsumx : ∀ T : Finset Player, ∑ j ∈ T, x j = (∑ j ∈ T, a j) / (-c) := by
+    intro T
+    simp only [hx]
+    rw [Finset.sum_div]
+  have hscale : ∀ A t : ℝ, 0 < A + t * c → t < A / (-c) := by
+    intro A t h
+    rw [lt_div_iff₀ hnegc_pos]
+    linarith
   refine ⟨x, ?_, ?_⟩
   · intro S
     by_cases hS : S = ∅
@@ -352,51 +283,19 @@ private theorem approx_core_exists
       rw [ite_eq_right hS] at hpos
       have hsum : (∑ j : Player, (if j ∈ S then (1 : ℝ) else 0) * a j)
           = ∑ j ∈ S, a j := by
-        have hSS : Finset.univ.filter (fun j => j ∈ S) = S := by
-          ext j
-          simp
-        have hthis : (∑ j : Player, (if j ∈ S then (1 : ℝ) else 0) * a j)
-            = ∑ j ∈ Finset.univ.filter (fun j => j ∈ S), (1 : ℝ) * a j := by
-          rw [Finset.sum_filter]
-          apply Finset.sum_congr rfl
-          intro j _
-          by_cases h : j ∈ S <;> simp [h]
-        rw [hthis, hSS]
-        apply Finset.sum_congr rfl
-        intro j _
-        rw [one_mul]
+        simp only [ite_mul, one_mul, zero_mul, Fintype.sum_ite_mem]
       rw [hsum, sub_zero] at hpos
-      have hA : (∑ j ∈ S, x j) = (∑ j ∈ S, a j) / (-c) := by
-        simp only [hx]
-        rw [Finset.sum_div]
-      have hcne : c ≠ 0 := ne_of_lt hc_neg
-      have hcdiv : c / (-c) = -1 := by
-        rw [div_neg, div_self hcne]
-      have hposdiv : 0 < ((∑ j ∈ S, a j) + v.charFun (S : Set Player) * c) / (-c) :=
-        div_pos hpos hnegc_pos
-      rw [add_div, mul_div_assoc, hcdiv, mul_neg, mul_one] at hposdiv
-      rw [hA]
-      linarith
+      rw [hsumx]
+      exact (hscale (∑ j ∈ S, a j) (v.charFun (S : Set Player)) hpos).le
   · have hpos := hfg_pos none
     have hgN_eq : g none = ((fun _ => (-1 : ℝ)), (-(v.charFun Set.univ + ε))) := rfl
     rw [hgN_eq, hf_decomp] at hpos
     have hsumN : (∑ j : Player, (-1 : ℝ) * a j) = -(∑ j : Player, a j) := by
       rw [← Finset.mul_sum, neg_one_mul]
     rw [hsumN] at hpos
-    have hX : (∑ j : Player, x j) = (∑ j : Player, a j) / (-c) := by
-      simp only [hx]
-      rw [Finset.sum_div]
-    have hcne : c ≠ 0 := ne_of_lt hc_neg
-    have hcdiv : c / (-c) = -1 := by
-      rw [div_neg, div_self hcne]
-    have hnegdiv : (-(∑ j : Player, a j)) / (-c)
-        = -((∑ j : Player, a j) / (-c)) := by
-      rw [neg_div]
-    have hneg1 : (-(v.charFun Set.univ + ε)) * (-1) = v.charFun Set.univ + ε := by
-      ring
-    have hposdiv : 0 < ((-(∑ j : Player, a j)) + (-(v.charFun Set.univ + ε)) * c) / (-c) :=
-      div_pos hpos hnegc_pos
-    rw [add_div, mul_div_assoc, hcdiv, hneg1, hnegdiv, ← hX] at hposdiv
+    have h := hscale (-(∑ j : Player, a j)) (-(v.charFun Set.univ + ε)) hpos
+    rw [neg_div] at h
+    rw [hsumx]
     linarith
 
 /-- Exact core from ε-approximate cores, via compactness. -/
@@ -533,15 +432,7 @@ theorem bondareva_shapley
       have step1 : ∀ S ∈ (Finset.univ : Finset (Finset Player)), lam S * (∑ i ∈ S, x i)
           = ∑ i ∈ (Finset.univ : Finset Player), (if i ∈ S then lam S * x i else 0) := by
         intro S _
-        rw [Finset.mul_sum]
-        have hSS : Finset.univ.filter (fun i => i ∈ S) = S := by
-          ext i
-          simp
-        have hcongr : (∑ i ∈ S, lam S * x i)
-            = (∑ i ∈ Finset.univ.filter (fun i => i ∈ S), lam S * x i) := by
-          rw [hSS]
-        rw [hcongr]
-        rw [Finset.sum_filter]
+        rw [Finset.mul_sum, Fintype.sum_ite_mem]
       have e1 : (∑ S : Finset Player, lam S * (∑ i ∈ S, x i))
           = ∑ S ∈ (Finset.univ : Finset (Finset Player)),
             ∑ i ∈ (Finset.univ : Finset Player), (if i ∈ S then lam S * x i else 0) := by

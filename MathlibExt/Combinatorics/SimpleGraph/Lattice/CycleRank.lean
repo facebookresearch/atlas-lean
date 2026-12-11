@@ -105,6 +105,19 @@ theorem card_subtype_ne_add_one {α : Type*} [Finite α] (a : α) :
 variable [Finite V] [DecidableEq V]
 
 omit [Finite V] [DecidableEq V] in
+/-- The components of `x` and `y` in `G` have the same image in `G ⊔ edge a b` iff, in `G`, `x`
+reaches `y`, or `x` reaches `a` and `b` reaches `y`, or `x` reaches `b` and `a` reaches `y`. -/
+private theorem map_ofLE_sup_edge_eq_iff (G : SimpleGraph V) (a b x y : V) :
+    ConnectedComponent.map (Hom.ofLE (le_sup_left : G ≤ G ⊔ edge a b)) (G.connectedComponentMk x) =
+        ConnectedComponent.map (Hom.ofLE (le_sup_left : G ≤ G ⊔ edge a b))
+          (G.connectedComponentMk y) ↔
+      G.Reachable x y ∨ (G.Reachable x a ∧ G.Reachable b y) ∨
+        (G.Reachable x b ∧ G.Reachable a y) := by
+  simp only [ConnectedComponent.map_mk]
+  rw [ConnectedComponent.eq]
+  exact reachable_sup_edge G a b x y
+
+omit [Finite V] [DecidableEq V] in
 theorem card_components_sup_edge_of_reachable (G : SimpleGraph V) (a b : V)
     (hab : G.Reachable a b) :
     Nat.card (G ⊔ edge a b).ConnectedComponent = Nat.card G.ConnectedComponent := by
@@ -114,11 +127,9 @@ theorem card_components_sup_edge_of_reachable (G : SimpleGraph V) (a b : V)
     intro c c'
     refine ConnectedComponent.ind₂ ?_ c c'
     intro x y h
-    simp only [ConnectedComponent.map_mk] at h
-    rw [ConnectedComponent.eq] at h ⊢
-    have h' : (G ⊔ edge a b).Reachable x y := h
-    rw [reachable_sup_edge] at h'
-    rcases h' with hg | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    rw [map_ofLE_sup_edge_eq_iff] at h
+    rw [ConnectedComponent.eq]
+    rcases h with hg | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact hg
     · exact h1.trans (hab.trans h2)
     · exact h1.trans (hab.symm.trans h2)
@@ -134,17 +145,10 @@ theorem card_components_sup_edge_of_not_reachable (G : SimpleGraph V) (a b : V)
     ConnectedComponent.map (Hom.ofLE (le_sup_left : G ≤ G ⊔ edge a b))
   let cb := G.connectedComponentMk b
   let ca := G.connectedComponentMk a
-  have hid : ∀ x : V, (Hom.ofLE (le_sup_left : G ≤ G ⊔ edge a b)) x = x := fun _ => rfl
-  have key : ∀ x y : V, (f (G.connectedComponentMk x) = f (G.connectedComponentMk y)) ↔
-      (G.Reachable x y ∨ (G.Reachable x a ∧ G.Reachable b y) ∨
-        (G.Reachable x b ∧ G.Reachable a y)) := by
-    intro x y
-    change (G ⊔ edge a b).connectedComponentMk _ = (G ⊔ edge a b).connectedComponentMk _ ↔ _
-    rw [hid, hid, ConnectedComponent.eq, reachable_sup_edge]
   have hane : ca ≠ cb := by simp only [ca, cb, Ne, ConnectedComponent.eq]; exact hab
   have hfeq : f ca = f cb := by
     rw [show ca = G.connectedComponentMk a from rfl, show cb = G.connectedComponentMk b from rfl,
-      key]
+      map_ofLE_sup_edge_eq_iff]
     right; left; exact ⟨Reachable.refl _, Reachable.refl _⟩
   let φ : {c : G.ConnectedComponent // c ≠ cb} → (G ⊔ edge a b).ConnectedComponent := fun c => f c.1
   have hφsurj : Function.Surjective φ := by
@@ -159,7 +163,7 @@ theorem card_components_sup_edge_of_not_reachable (G : SimpleGraph V) (a b : V)
     refine Subtype.ext ?_
     revert hc hc' h
     refine ConnectedComponent.ind₂ (fun x y hx hy h => ?_) c c'
-    rw [key] at h
+    rw [map_ofLE_sup_edge_eq_iff] at h
     rcases h with hg | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [ConnectedComponent.eq]; exact hg
     · exfalso; apply hy; show G.connectedComponentMk y = cb
@@ -236,31 +240,13 @@ theorem card_components_bot :
 omit [DecidableEq V] in
 theorem card_le_edgeSet_add_components (G : SimpleGraph V) :
     Nat.card V ≤ G.edgeSet.ncard + Nat.card G.ConnectedComponent := by
-  classical
-  generalize hn : G.edgeSet.ncard = n
-  induction n using Nat.strong_induction_on generalizing G with
-  | _ n ih =>
-    rcases Nat.eq_zero_or_pos n with hz | hpos
-    · subst hz
-      have hempty : G.edgeSet = ∅ := (Set.ncard_eq_zero (Set.toFinite G.edgeSet)).mp hn
-      have hbot : G = ⊥ := by rw [← edgeSet_eq_empty]; exact hempty
-      subst hbot; rw [card_components_bot]; simp
-    · have hne : G.edgeSet.Nonempty := by
-        rw [← Set.ncard_pos (Set.toFinite _), hn]; exact hpos
-      obtain ⟨e, he⟩ := hne
-      obtain ⟨a, b⟩ := e
-      set G' := G.deleteEdges {s(a, b)} with hG'
-      have hGeq : G = G' ⊔ edge a b := deleteEdges_sup_edge_eq G a b he
-      have hdrop : G'.edgeSet.ncard + 1 = G.edgeSet.ncard :=
-          card_edgeSet_deleteEdges_add_one G a b he
-      have hn' : G'.edgeSet.ncard = n - 1 := by omega
-      have ihG' : Nat.card V ≤ G'.edgeSet.ncard + Nat.card G'.ConnectedComponent := by
-        have := ih (n - 1) (by omega) G' hn'; rwa [hn']
-      by_cases hr : G'.Reachable a b
-      · have hc := card_components_sup_edge_of_reachable G' a b hr
-        rw [hGeq] at hdrop ⊢; rw [hc]; omega
-      · have hc := card_components_sup_edge_of_not_reachable G' a b hr
-        rw [hGeq] at hdrop ⊢; omega
+  obtain ⟨F, hle, hF, hreach⟩ := G.exists_isAcyclic_reachable_eq_le
+  have hcomp : Nat.card F.ConnectedComponent = Nat.card G.ConnectedComponent := by
+    simp only [SimpleGraph.ConnectedComponent, hreach]
+  have hedge : F.edgeSet.ncard ≤ G.edgeSet.ncard :=
+    Set.ncard_le_ncard (edgeSet_mono hle) (Set.toFinite G.edgeSet)
+  have hforest := hF.ncard_edgeSet_add_card_connectedComponent
+  omega
 
 /-- The cycle rank (nullity, first Betti number) `|E| + c - |V|` of a finite graph, where `c` is the
 number of connected components. -/
@@ -338,41 +324,7 @@ theorem euler_connected {G : SimpleGraph V} (hG : G.Connected) :
 omit [DecidableEq V] in
 theorem nullity_eq_zero_of_isAcyclic {G : SimpleGraph V} (hG : G.IsAcyclic) :
     nullity G = 0 := by
-  classical
-  revert hG
-  generalize hn : G.edgeSet.ncard = n
-  induction n using Nat.strong_induction_on generalizing G with
-  | _ n ih =>
-    intro hG
-    rcases Nat.eq_zero_or_pos n with hz | hpos
-    · subst hz
-      have hempty : G.edgeSet = ∅ := (Set.ncard_eq_zero (Set.toFinite G.edgeSet)).mp hn
-      have hbot : G = ⊥ := by rw [← edgeSet_eq_empty]; exact hempty
-      subst hbot
-      unfold nullity
-      rw [hn, card_components_bot]; simp
-    · have hne : G.edgeSet.Nonempty := by
-        rw [← Set.ncard_pos (Set.toFinite _), hn]; exact hpos
-      obtain ⟨e, he⟩ := hne
-      obtain ⟨a, b⟩ := e
-      set G' := G.deleteEdges {s(a, b)} with hG'
-      have hGeq : G = G' ⊔ edge a b := deleteEdges_sup_edge_eq G a b he
-      have hdrop : G'.edgeSet.ncard + 1 = G.edgeSet.ncard :=
-        card_edgeSet_deleteEdges_add_one G a b he
-      have hn' : G'.edgeSet.ncard = n - 1 := by omega
-      have hacyc' : G'.IsAcyclic := hG.anti (deleteEdges_le _)
-      have hbridge : G.IsBridge s(a, b) := (isAcyclic_iff_forall_isBridge.mp hG) he
-      have hnr : ¬ G'.Reachable a b := isBridge_iff.mp hbridge
-      have hne_ab : a ≠ b := G.ne_of_adj (by rwa [SimpleGraph.mem_edgeSet] at he)
-      have hadj' : ¬ G'.Adj a b := by simp [hG', deleteEdges_adj]
-      have ih' : nullity G' = 0 := ih (n - 1) (by omega) hn' hacyc'
-      have hface : faceCount G = faceCount G' := by
-        rw [hGeq]; exact faceCount_sup_edge_of_not_reachable G' hne_ab hadj' hnr
-      unfold faceCount nullity at hface
-      unfold nullity at ih' ⊢
-      have hbound := card_le_edgeSet_add_components G
-      have hbound' := card_le_edgeSet_add_components G'
-      omega
+  rw [nullity, hG.ncard_edgeSet_add_card_connectedComponent, Nat.sub_self]
 
 omit [DecidableEq V] in
 theorem faceCount_eq_one_of_isAcyclic {G : SimpleGraph V} (hG : G.IsAcyclic) :

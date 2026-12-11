@@ -234,6 +234,22 @@ private lemma measurable_squaredLoss {X : Type*} [MeasurableSpace X] {f g : X �
   ((lipschitz_clip.continuous.measurable.comp hg).sub
     (lipschitz_clip.continuous.measurable.comp hf)).pow_const 2
 
+/-- The squared loss between clipped values has absolute value at most `1`. -/
+private lemma abs_squaredLoss_le_one (y t : ℝ) : |squaredLoss y t| ≤ 1 := by
+  rw [squaredLoss, abs_of_nonneg (sq_nonneg _)]
+  exact sq_loss_le _ _
+
+/-- For a finite measure `μ` and a.e.-measurable `y`, `t`, `x ↦ squaredLoss (y x) (t x)` is
+integrable. -/
+private lemma integrable_squaredLoss {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    [IsFiniteMeasure μ] {y t : X → ℝ} (hy : AEMeasurable y μ) (ht : AEMeasurable t μ) :
+    Integrable (fun x => squaredLoss (y x) (t x)) μ := by
+  refine Integrable.mono' (integrable_const (1 : ℝ)) ?_
+    (ae_of_all _ fun x => (Real.norm_eq_abs _).trans_le (abs_squaredLoss_le_one _ _))
+  exact ((lipschitz_clip.continuous.measurable.comp_aemeasurable ht).sub
+    (lipschitz_clip.continuous.measurable.comp_aemeasurable hy)).pow_const 2
+    |>.aestronglyMeasurable
+
 private noncomputable def empiricalLoss {d n m : ℕ} (f : (Fin d → ℝ) → ℝ) (S : Fin n → Fin d → ℝ)
     (b : Fin m → ℝ) (w : Fin m → Fin d → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i, squaredLoss (f (S i)) (twoLayerReLU b w (S i))
@@ -259,11 +275,8 @@ private lemma empirical_objective_le {d n m : ℕ} (hn : 0 < n) (hm : 0 < m)
   have ha := memLp_two_of_lintegral
     (aestronglyMeasurable_coeff hsphere a fun x hx => (hrep x hx).1)
     (h₂.trans_lt ENNReal.ofReal_lt_top)
-  have hsP : ∀ᵐ W ∂P, ∀ k, ∑ j, |W k j| = 1 := by
-    rw [ae_all_iff]
-    intro k
-    have he := measurePreserving_eval (fun _ : Fin m => ν) k
-    exact ae_of_ae_map he.measurable.aemeasurable (he.map_eq.symm ▸ hsphere)
+  have hsP : ∀ᵐ W ∂P, ∀ k, ∑ j, |W k j| = 1 :=
+    ae_all_iff.2 fun _ => (Measure.tendsto_eval_ae_ae (μ := fun _ : Fin m => ν)).eventually hsphere
   have hpath : (fun W => pathNorm (c W) W) =ᵐ[P]
       fun W => (m : ℝ)⁻¹ * ∑ k, |a (W k)| := by
     filter_upwards [hsP] with W hW
@@ -296,13 +309,8 @@ private lemma empirical_objective_le {d n m : ℕ} (hn : 0 < n) (hm : 0 < m)
       simp only [twoLayerReLU, c, X, φ, Finset.mul_sum, mul_assoc]
     have hmX := (sample_mean hm hφ).1.aemeasurable
     have hi : Integrable (E i) P := by
-      refine Integrable.mono' (integrable_const (1 : ℝ)) ?_ (ae_of_all _ fun W => ?_)
-      · simp only [E, hX, squaredLoss]
-        exact ((lipschitz_clip.continuous.measurable.comp_aemeasurable hmX).sub_const _
-          |>.pow_const 2).aestronglyMeasurable
-      · dsimp only [E, squaredLoss]
-        rw [Real.norm_of_nonneg (sq_nonneg _)]
-        exact sq_loss_le _ _
+      simp only [E, hX]
+      exact integrable_squaredLoss aemeasurable_const hmX
     obtain ⟨hV, hEV⟩ := sample_mean_sq_error hm hp
     refine ⟨hi, (integral_mono hi hV fun W => ?_).trans (hEV.trans ?_)⟩
     · simp only [E, hX, squaredLoss, ← hmean]
@@ -448,19 +456,13 @@ private lemma uniform_loss {d n m : ℕ} (hd : 0 < d) (hn : 0 < n)
       fun_prop
     exact (((lipschitz_clip.continuous.comp (hnet.comp continuous_subtype_val)).sub
       continuous_const).pow 2)
-  have hFbd (p : Θ) (x : Fin d → ℝ) : |F p x| ≤ 1 := by
-    dsimp only [F, squaredLoss]
-    rw [abs_of_nonneg (sq_nonneg _)]
-    exact sq_loss_le _ _
+  have hFbd (p : Θ) (x : Fin d → ℝ) : |F p x| ≤ 1 := abs_squaredLoss_le_one _ _
   have hPop : Continuous fun p => ∫ x, F p x ∂ρ :=
     continuous_of_dominated (fun p => (hF p).aestronglyMeasurable)
       (fun p => ae_of_all _ fun x => by simpa only [Real.norm_eq_abs] using hFbd p x)
       (integrable_const _) (ae_of_all _ hFc)
-  have hPS : ∀ᵐ S ∂P, ∀ i, S i ∈ Set.univ.pi (fun _ => Set.Icc (-1 : ℝ) 1) := by
-    rw [ae_all_iff]
-    intro i
-    have he := measurePreserving_eval (fun _ : Fin n => ρ) i
-    exact ae_of_ae_map he.measurable.aemeasurable (he.map_eq.symm ▸ hρ)
+  have hPS : ∀ᵐ S ∂P, ∀ i, S i ∈ Set.univ.pi (fun _ => Set.Icc (-1 : ℝ) 1) :=
+    ae_all_iff.2 fun i => Measure.tendsto_eval_ae_ae.eventually hρ
   let r := √(2 * Real.log (2 * d) / n)
   let K := 8 * Q * r + (√(n : ℝ))⁻¹
   let u := √(2 * Real.log (1 / δ) / n)
@@ -653,14 +655,9 @@ theorem twoLayer_a_priori_estimate :
     linarith [hdev b w hp, show 0 ≤ γ ^ 2 / (m : ℝ) by positivity,
       mul_nonneg hlam₀.le ((zero_le_one : (0 : ℝ) ≤ 1).trans (le_max_left 1 γ)),
       show 0 ≤ (max 1 γ + √(Real.log (n / δ))) / √(n : ℝ) by positivity]
-  have hmeas : Measurable (fun x => squaredLoss (fstar x) (twoLayerReLU b w x)) := by
-    have hnet : Continuous (twoLayerReLU b w) := by unfold twoLayerReLU; fun_prop
-    exact measurable_squaredLoss hfstar hnet.measurable
-  have hi := Integrable.mono' (integrable_const (1 : ℝ))
-    (μ := ρx) hmeas.aestronglyMeasurable (ae_of_all _ fun x => by
-      change ‖(clip (twoLayerReLU b w x) - clip (fstar x)) ^ 2‖ ≤ 1
-      rw [Real.norm_of_nonneg (sq_nonneg _)]
-      exact sq_loss_le _ _)
+  have hnet : Continuous (twoLayerReLU b w) := by unfold twoLayerReLU; fun_prop
+  have hi : Integrable (fun x => squaredLoss (fstar x) (twoLayerReLU b w x)) ρx :=
+    integrable_squaredLoss hfstar.aemeasurable hnet.measurable.aemeasurable
   calc
     ∫⁻ x, ENNReal.ofReal ((max (min (twoLayerReLU b w x) 1) 0 - fstar x) ^ 2) ∂ρx =
         ∫⁻ x, ENNReal.ofReal (squaredLoss (fstar x) (twoLayerReLU b w x)) ∂ρx := by

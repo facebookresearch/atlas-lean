@@ -187,6 +187,17 @@ private theorem periodic_hits {X : ℕ → ℕ} (hX : ∀ i, 0 < X i) (hinj : Fu
   dsimp [clip] at eqhead
   omega
 
+/-- If `f n - c * n` eventually lies in a fixed interval `[lo, hi]`, then `f n / n` tends
+to `c`. -/
+private theorem tendsto_div_of_bounded_sub {f : ℕ → ℝ} {c lo hi : ℝ}
+    (hb : ∀ᶠ n in atTop, f n - c * n ∈ Set.Icc lo hi) :
+    Tendsto (fun n : ℕ => f n / n) atTop (nhds c) := by
+  have h := (tendsto_bdd_div_atTop_nhds_zero (hb.mono fun _ h => h.1) (hb.mono fun _ h => h.2)
+    tendsto_natCast_atTop_atTop).add_const c
+  rw [zero_add] at h
+  refine h.congr' ((eventually_ne_atTop 0).mono fun n hn => ?_)
+  rw [sub_div, mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr hn), sub_add_cancel]
+
 /-- Subtracting the mean count per period leaves a bounded error in every prefix count. -/
 private theorem frequency_of_period {P : ℕ → Prop} [DecidablePred P] {a d : ℕ}
     (hd : 0 < d) (ha : P a) (period : ∀ n ≥ a, P (n + d) ↔ P n) :
@@ -220,15 +231,9 @@ private theorem frequency_of_period {P : ℕ → Prop} [DecidablePred P] {a d : 
         exact ih (n - d) (by omega)
   obtain ⟨lo, hlo⟩ := finite_err.bddBelow
   obtain ⟨hi, hhi⟩ := finite_err.bddAbove
-  have hzero : Tendsto (fun n : ℕ => err n / n) atTop (nhds 0) :=
-    tendsto_bdd_div_atTop_nhds_zero (.of_forall fun n => hlo (Set.mem_range_self n))
-      (.of_forall fun n => hhi (Set.mem_range_self n)) tendsto_natCast_atTop_atTop
-  refine ⟨c, div_ne_zero (by exact_mod_cast hpos.ne') hd', ?_⟩
-  apply (show Tendsto (fun n : ℕ => err n / n + c) atTop (nhds c) by
-    simpa using hzero.add_const c).congr'
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  simp [err, sub_div, mul_div_cancel_right₀ _ hn']
+  exact ⟨c, div_ne_zero (by exact_mod_cast hpos.ne') hd',
+    tendsto_div_of_bounded_sub (.of_forall fun n =>
+      ⟨hlo (Set.mem_range_self n), hhi (Set.mem_range_self n)⟩)⟩
 
 -- The old leader is reinserted at its value, so a throwback permutes the row.
 private theorem row_range (X : ℕ → ℕ) (t : ℕ) : Set.range (row X t) = Set.range X := by
@@ -467,34 +472,24 @@ private theorem combined_frequency {X : ℕ → ℕ} (hX : ∀ i, 0 < X i)
     | base => rfl
     | succ n hn ih => rw [hstep n hn, ih]
   let c := err b + (rankAt hx b : ℝ)
-  have hlo : ∀ᶠ n in atTop, c - x ≤ err n := by
+  let B := fun n => Nat.count (fun t => row X t 0 < x) n
+  have hs (n : ℕ) : (G n : ℝ) + (B n : ℝ) = (n : ℝ) := by
+    exact_mod_cast count_partition (P := fun t => x ≤ row X t 0)
+      (Q := fun t => row X t 0 < x) (fun _ => not_lt.symm) n
+  -- By the partition `G n + B n = n`, the quantity `d * E n + B n - n` is `-err n`.
+  have hbound : ∀ᶠ n in atTop, (d : ℝ) * E n + B n - 1 * n ∈ Set.Icc (-c) (x - c) := by
     filter_upwards [eventually_ge_atTop b] with n hn
     have hbnd : rankAt hx n ≤ x :=
       (Nat.count_le (fun i => x ≤ row X n i)).trans
         (position_stays hinj hx ha' (by omega : a ≤ n))
     have hr : (rankAt hx n : ℝ) ≤ (x : ℝ) := by exact_mod_cast hbnd
-    have htel := ht n hn
-    dsimp only [c]
-    linarith only [hr, htel]
-  have hhi : ∀ᶠ n in atTop, err n ≤ c := by
-    filter_upwards [eventually_ge_atTop b] with n hn
-    have htel := ht n hn
-    have hr : 0 ≤ (rankAt hx n : ℝ) := Nat.cast_nonneg _
-    dsimp only [c]
-    linarith only [hr, htel]
-  have hz : Tendsto (fun n : ℕ => err n / n) atTop (nhds 0) :=
-    tendsto_bdd_div_atTop_nhds_zero hlo hhi tendsto_natCast_atTop_atTop
-  apply (show Tendsto (fun n : ℕ => 1 - err n / n) atTop (nhds 1) by
-    simpa only [sub_zero] using tendsto_const_nhds.sub hz).congr'
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hs : (G n : ℝ) + (Nat.count (fun t => row X t 0 < x) n : ℝ) = (n : ℝ) := by
-    exact_mod_cast count_partition (P := fun t => x ≤ row X t 0)
-      (Q := fun t => row X t 0 < x) (fun _ => not_lt.symm) n
-  simp only [hitFrequency, belowFrequency, err, E, ← mul_div_assoc, ← add_div]
-  rw [← div_self hn', ← sub_div]
-  congr 1
-  linarith only [hs]
+    have hr0 : 0 ≤ (rankAt hx n : ℝ) := Nat.cast_nonneg _
+    have htel : (G n : ℝ) - (d : ℝ) * E n + rankAt hx n = c := ht n hn
+    rw [Set.mem_Icc, one_mul]
+    constructor <;> linarith only [hr, hr0, htel, hs n]
+  refine (tendsto_div_of_bounded_sub (f := fun n => (d : ℝ) * E n + B n) hbound).congr
+    fun n => ?_
+  simp only [hitFrequency, belowFrequency, d, E, B, mul_div_assoc, add_div]
 
 
 open Classical in

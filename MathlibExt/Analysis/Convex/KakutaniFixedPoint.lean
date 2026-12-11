@@ -303,98 +303,33 @@ private theorem exists_fixedDim_approx {E : Type*} [NormedAddCommGroup E] [Norme
   have hΛ_dummy : ∀ i : Fin N, (¬∃ j : ι, e j = i) → Λ i = 0 := by
     intro i hi
     simpa [hΛdef] using Function.extend_apply' w2 (fun _ => 0) i hi
-  have hAK : ∀ i, A i ∈ K := by
+  -- pointwise facts about the padded data: split on whether `i` lies in the range of `e`
+  have hpadded : ∀ i, A i ∈ K ∧ B i ∈ K ∧ B i ∈ Φ (A i) ∧ dist x (A i) < ε ∧ 0 ≤ Λ i := by
     intro i
     by_cases h : ∃ j : ι, e j = i
     · obtain ⟨j, rfl⟩ := h
-      rw [hA_emb j]
-      exact haK j
-    · rw [hA_dummy i h]
-      exact hxK
-  have hBK : ∀ i, B i ∈ K := by
-    intro i
-    by_cases h : ∃ j : ι, e j = i
-    · obtain ⟨j, rfl⟩ := h
-      rw [hB_emb j]
-      exact hzK j
-    · rw [hB_dummy i h]
-      exact hyxK
-  have hBmem : ∀ i, B i ∈ Φ (A i) := by
-    intro i
-    by_cases h : ∃ j : ι, e j = i
-    · obtain ⟨j, rfl⟩ := h
-      rw [hA_emb j, hB_emb j]
-      exact hz_mem j
-    · rw [hA_dummy i h, hB_dummy i h]
-      exact hyx
-  have hdistA : ∀ i, dist x (A i) < ε := by
-    intro i
-    by_cases h : ∃ j : ι, e j = i
-    · obtain ⟨j, rfl⟩ := h
-      rw [hA_emb j]
-      exact hdist_a j
-    · rw [hA_dummy i h, dist_self]
-      exact hε
-  have hΛnn : ∀ i, 0 ≤ Λ i := by
-    intro i
-    by_cases h : ∃ j : ι, e j = i
-    · obtain ⟨j, rfl⟩ := h
-      rw [hΛ_emb j]
-      exact le_of_lt (hpos j)
-    · rw [hΛ_dummy i h]
-  -- sums via image
-  set s_img : Finset (Fin N) := Finset.univ.image e with hs_imgdef
-  have he_injOn : Set.InjOn e ↑(Finset.univ : Finset ι) := he_inj.injOn
-  have hsum_img : ∑ i ∈ s_img, Λ i = ∑ j ∈ Finset.univ, Λ (e j) :=
-    Finset.sum_image he_injOn
-  have hsum_emb_w2 : ∑ j ∈ Finset.univ, Λ (e j) = ∑ j ∈ Finset.univ, w2 j := by
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hΛ_emb j]
-  have hsum_w2_univ : ∑ j ∈ Finset.univ, w2 j = 1 := hsum1
-  have hsum_img_eq1 : ∑ i ∈ s_img, Λ i = 1 := by
-    rw [hsum_img, hsum_emb_w2, hsum_w2_univ]
-  have hΛ_zero_out : ∀ i ∈ (Finset.univ : Finset (Fin N)), i ∉ s_img → Λ i = 0 := by
-    intro i _ hi
-    have hne : ¬∃ j : ι, e j = i := by
-      intro hex
-      obtain ⟨j, hj⟩ := hex
-      apply hi
-      simp only [hs_imgdef, Finset.mem_image, Finset.mem_univ, true_and]
-      exact ⟨j, hj⟩
-    exact hΛ_dummy i hne
-  have hsum_univ_eq_img : ∑ i ∈ Finset.univ, Λ i = ∑ i ∈ s_img, Λ i := by
-    symm
-    apply Finset.sum_subset (Finset.subset_univ s_img)
-    intro i _ hi
-    exact hΛ_zero_out i (Finset.mem_univ i) hi
+      rw [hA_emb j, hB_emb j, hΛ_emb j]
+      exact ⟨haK j, hzK j, hz_mem j, hdist_a j, le_of_lt (hpos j)⟩
+    · rw [hA_dummy i h, hB_dummy i h, hΛ_dummy i h, dist_self]
+      exact ⟨hxK, hyxK, hyx, hε, le_rfl⟩
+  have hAK : ∀ i, A i ∈ K := fun i => (hpadded i).1
+  have hBK : ∀ i, B i ∈ K := fun i => (hpadded i).2.1
+  have hBmem : ∀ i, B i ∈ Φ (A i) := fun i => (hpadded i).2.2.1
+  have hdistA : ∀ i, dist x (A i) < ε := fun i => (hpadded i).2.2.2.1
+  have hΛnn : ∀ i, 0 ≤ Λ i := fun i => (hpadded i).2.2.2.2
+  -- sums over `Fin N` reduce to sums over `ι` along `e`, since `Λ` vanishes off its range
   have hΛ_sum : (∑ i, Λ i) = 1 := by
-    have h1 : (∑ i, Λ i) = ∑ i ∈ Finset.univ, Λ i := rfl
-    rw [h1, hsum_univ_eq_img, hsum_img_eq1]
-  have hsum_img_smul : ∑ i ∈ s_img, Λ i • B i = ∑ j ∈ Finset.univ, Λ (e j) • B (e j) :=
-    Finset.sum_image he_injOn
-  have hsum_emb_wz : ∑ j ∈ Finset.univ, Λ (e j) • B (e j) =
-      ∑ j ∈ Finset.univ, w2 j • z j := by
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hΛ_emb j, hB_emb j]
-  have hsum_wz_univ : ∑ j ∈ Finset.univ, w2 j • z j = x := hsumx
-  have hsum_img_eqx : ∑ i ∈ s_img, Λ i • B i = x := by
-    rw [hsum_img_smul, hsum_emb_wz, hsum_wz_univ]
-  have hsmul_zero_out : ∀ i ∈ (Finset.univ : Finset (Fin N)), i ∉ s_img →
-      Λ i • B i = 0 := by
-    intro i _ hi
-    have hΛ0 : Λ i = 0 := hΛ_zero_out i (Finset.mem_univ i) hi
-    rw [hΛ0, zero_smul]
-  have hsum_univ_eq_img_smul : ∑ i ∈ Finset.univ, Λ i • B i =
-      ∑ i ∈ s_img, Λ i • B i := by
-    symm
-    apply Finset.sum_subset (Finset.subset_univ s_img)
-    intro i _ hi
-    exact hsmul_zero_out i (Finset.mem_univ i) hi
+    rw [← hsum1]
+    refine (Fintype.sum_of_injective e he_inj w2 Λ hΛ_dummy ?_).symm
+    intro j
+    rw [hΛ_emb j]
   have hx_eq_sum : x = ∑ i, Λ i • B i := by
-    have h1 : (∑ i, Λ i • B i) = ∑ i ∈ Finset.univ, Λ i • B i := rfl
-    rw [h1, hsum_univ_eq_img_smul, hsum_img_eqx]
+    rw [← hsumx]
+    refine Fintype.sum_of_injective e he_inj (fun j => w2 j • z j) (fun i => Λ i • B i) ?_ ?_
+    · intro i hi
+      rw [hΛ_dummy i hi, zero_smul]
+    · intro j
+      rw [hΛ_emb j, hB_emb j]
   exact ⟨A, B, Λ, x, hxK, hAK, hBK, hΛnn, hΛ_sum, hx_eq_sum, hBmem, hdistA⟩
 
 /-- Kakutani's fixed-point theorem, derived from Brouwer's theorem on the same domain: let `K` be

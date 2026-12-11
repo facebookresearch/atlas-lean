@@ -77,10 +77,11 @@ admissible parameters (`Params.Valid`).
   `R₀ = 1613/2196 < 1`) the states `lowerEndemicState` and `upperEndemicState`, with forces of
   infection `1/4` and `2`, are two distinct equilibria with all entries positive.
 
-Positive invariance with global existence, and the backward bifurcation of the
-`bistableParams` family at `R₀ = 1`, are stated in
-`WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted`. The source's global
-stability theorem for `ρ = 1`, `ω = 0` is not formalized.
+Positive invariance with global existence is stated in
+`WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted`, and the backward
+bifurcation of the `bistableParams` family at `R₀ = 1` is proved in
+`Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcationBackwardBifurcationBistableParams`.
+The source's global stability theorem for `ρ = 1`, `ω = 0` is not formalized.
 -/
 
 @[expose] public section
@@ -152,7 +153,8 @@ structure Params where
 
 namespace Params
 
-/-- **Admissible parameters.** `Λ, μ > 0`, `0 ≤ ρ, η, ϕ ≤ 1`, `0 ≤ φ ≤ ω`, and every other
+/-- **Admissible parameters of the leaky-vaccine model.**
+`Λ, μ > 0`, `0 ≤ ρ, η, ϕ ≤ 1`, `0 ≤ φ ≤ ω`, and every other
 rate and modification parameter nonnegative.
 
 Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 2, Table 1 (`φ` is the part of `ω`
@@ -314,7 +316,8 @@ theorem totalPopulation_dfe (hP : P.Valid) : totalPopulation (dfe P) = P.Λ / P.
   field_simp
   ring
 
-/-- **The disease-free state is an equilibrium.** For admissible parameters,
+/-- **Disease-free equilibrium of the leaky-vaccine model, as a statement.**
+For admissible parameters,
 `field P (dfe P) = 0`.
 
 Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Eq. (14). -/

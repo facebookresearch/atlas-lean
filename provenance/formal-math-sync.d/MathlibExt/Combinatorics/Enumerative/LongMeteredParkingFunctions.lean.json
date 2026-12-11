@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/LongMeteredParkingFunctions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "64f79be68ec3d248d6641ebea74943cff2890d26298439468a486ecb4ed626b3", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/MeteredParkingFunctionsWanted.lean when the equivalence for long meters was proved. The declaration keeps its name, statement and docstring. Also: Move and prove the periodic vacancy criterion using the classical prefix and a rotating record of the last full cycle."}
-  ]
-}
