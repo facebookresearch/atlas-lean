@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Physics.MaxwellHomogeneousLinearMediumWanted
+public import PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves
 public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -21,31 +22,31 @@ open scoped Topology
 
 namespace WantedExt.Physics
 
+open PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves (fieldEnergyDensity)
+
 /-- **Transversality, field magnitudes and energy flux of a vacuum plane wave.**
 Let `ε₀, μ₀ > 0`, `c = 1/√(ε₀μ₀)` and `s ∈ ℝ³` a unit vector. For field values `E, B ∈ ℝ³`,
 write the energy density `u = (ε₀/2)|E|² + (1/(2μ₀))|B|²` and the Poynting vector
 `S = (1/μ₀) E × B`. Fields `E, B : ℝ³ × ℝ → ℝ³` solve the source-free vacuum Maxwell equations
 `∇·E = ∇·B = 0`, `∇×E = -∂ₜB` and `∇×B = ε₀μ₀ ∂ₜE` when `E` and `H = B/μ₀` satisfy
 `solvesMaxwell` with permittivity `ε₀`, permeability `μ₀` and conductivity `0` on all of space
-and time; this includes that both fields are continuously differentiable. The identities of
-part 1 for field values `E, B` are `s·E = s·B = 0`, `B = (1/c) s × E`, `|B| = |E|/c`,
-`E·B = 0`, equality of the electric and magnetic energy densities `(ε₀/2)|E|²` and
-`(1/(2μ₀))|B|²`, `u = ε₀|E|²` and `S = c u s`.
+and time; this includes that both fields are continuously differentiable. The shared identities
+for field values `E, B` are `s·E = s·B = 0`, `|B| = |E|/c`, `E·B = 0`, equality of the electric
+and magnetic energy densities `(ε₀/2)|E|²` and `(1/(2μ₀))|B|²`, `u = ε₀|E|²` and `S = c u s`.
 
 1. Let `e, b : ℝ → ℝ³` be continuously differentiable with `e(ξ), b(ξ) → 0` as `ξ → +∞`. If
    `E(x, t) = e(s·x - ct)` and `B(x, t) = b(s·x - ct)` solve the vacuum Maxwell equations, then
-   the identities of part 1 hold for `E(x, t), B(x, t)` at every `x` and `t`.
+   `B = (1/c) s × E` and the shared identities hold at every `x` and `t`.
 2. For such profiles without the decay condition, `a = s·e` is a constant scalar and
-   `B_c = b - (1/c) s × e` is a constant vector, and the identities of part 1 hold for
-   `E - a s` and `B - B_c`. Adding uniform fields `E_c, B_c` to a harmonic wave of part 3
-   increases its mean energy density, at every `x` and over every interval `[t₀, t₀ + T]`, by
-   `(ε₀/2)|E_c|² + (1/(2μ₀))|B_c|²`.
+   `B_c = b - (1/c) s × e` is a constant vector. The magnetic-field relation and the shared
+   identities hold for `E - a s` and `B - B_c` at every `x` and `t`. Adding uniform fields
+   `E_c, B_c` to a harmonic wave of part 3 increases its mean energy density, at every `x`
+   and over every interval `[t₀, t₀ + T]`, by `(ε₀/2)|E_c|² + (1/(2μ₀))|B_c|²`.
 3. Let `k > 0`, `δ ∈ ℝ` and `E₀ ∈ ℝ³` with `s·E₀ = 0`, and put `E = E₀ cos(k(s·x - ct) + δ)` and
-   `B = (1/c) s × E`. These fields solve the vacuum Maxwell equations, satisfy the identities of
-   part 1 at every `x` and `t`, and are periodic in `t` with period `T = 2π/(kc)`. At every `x`,
+   define `B = (1/c) s × E`. These fields solve the vacuum Maxwell equations, satisfy the shared
+   identities at every `x` and `t`, and are periodic in `t` with period `T = 2π/(kc)`. At every `x`,
    their means over any time interval `[t₀, t₀ + T]` are `⟨u⟩ = (1/2)ε₀|E₀|²` and
-   `⟨S⟩ = (1/2)cε₀|E₀|² s`. For `E₀ = 0` both fields vanish, and for `k = 0` they are
-   constant.
+   `⟨S⟩ = (1/2)cε₀|E₀|² s`. For `E₀ = 0` both fields vanish, and for `k = 0` they are constant.
 
 Here `s·x` is the coordinate sum `∑ᵢ sᵢ xᵢ`, and a mean over `[t₀, t₀ + T]` is `1/T` times
 the integral over that interval.
@@ -68,7 +69,7 @@ public theorem_wanted vacuumPlaneWave (ε₀ μ₀ : ℝ) (hε₀ : 0 < ε₀) (
     let c : ℝ := 1 / Real.sqrt (ε₀ * μ₀)
     let phase : Space 3 × ℝ → ℝ := fun p => (∑ i, s i * p.1 i) - c * p.2
     let u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ :=
-      fun E B => ε₀ / 2 * ‖E‖ ^ 2 + 1 / (2 * μ₀) * ‖B‖ ^ 2
+      fun E B => fieldEnergyDensity ε₀ ‖E‖ + fieldEnergyDensity (1 / μ₀) ‖B‖
     let S : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
       fun E B => (1 / μ₀) • (E ⨯ₑ₃ B)
     let SolvesVacuum :
@@ -77,8 +78,8 @@ public theorem_wanted vacuumPlaneWave (ε₀ μ₀ : ℝ) (hε₀ : 0 < ε₀) (
       fun E B => MaxwellHomogeneousLinearMedium.solvesMaxwell univ univ ε₀ μ₀ 0 E
         (fun p => (1 / μ₀) • B p)
     let Identities : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → Prop :=
-      fun E B => inner ℝ s E = 0 ∧ inner ℝ s B = 0 ∧ B = (1 / c) • (s ⨯ₑ₃ E) ∧
-        ‖B‖ = ‖E‖ / c ∧ inner ℝ E B = 0 ∧ ε₀ / 2 * ‖E‖ ^ 2 = 1 / (2 * μ₀) * ‖B‖ ^ 2 ∧
+      fun E B => inner ℝ s E = 0 ∧ inner ℝ s B = 0 ∧ ‖B‖ = ‖E‖ / c ∧ inner ℝ E B = 0 ∧
+        fieldEnergyDensity ε₀ ‖E‖ = fieldEnergyDensity (1 / μ₀) ‖B‖ ∧
         u E B = ε₀ * ‖E‖ ^ 2 ∧ S E B = (c * u E B) • s
     let harmonicE : ℝ → ℝ → EuclideanSpace ℝ (Fin 3) → Space 3 × ℝ →
         EuclideanSpace ℝ (Fin 3) :=
@@ -90,19 +91,22 @@ public theorem_wanted vacuumPlaneWave (ε₀ μ₀ : ℝ) (hε₀ : 0 < ε₀) (
     (∀ e b : ℝ → EuclideanSpace ℝ (Fin 3), ContDiff ℝ 1 e → ContDiff ℝ 1 b →
         Tendsto e atTop (𝓝 0) → Tendsto b atTop (𝓝 0) →
         SolvesVacuum (fun p => e (phase p)) (fun p => b (phase p)) →
-        ∀ x t, Identities (e (phase (x, t))) (b (phase (x, t)))) ∧
+        ∀ x t, b (phase (x, t)) = (1 / c) • (s ⨯ₑ₃ e (phase (x, t))) ∧
+          Identities (e (phase (x, t))) (b (phase (x, t)))) ∧
     (∀ e b : ℝ → EuclideanSpace ℝ (Fin 3), ContDiff ℝ 1 e → ContDiff ℝ 1 b →
         SolvesVacuum (fun p => e (phase p)) (fun p => b (phase p)) →
         ∃ (a : ℝ) (Bc : EuclideanSpace ℝ (Fin 3)),
           (∀ ξ, inner ℝ s (e ξ) = a) ∧ (∀ ξ, b ξ - (1 / c) • (s ⨯ₑ₃ e ξ) = Bc) ∧
-          ∀ x t, Identities (e (phase (x, t)) - a • s) (b (phase (x, t)) - Bc)) ∧
+          ∀ x t,
+            let E := e (phase (x, t)) - a • s
+            let B := b (phase (x, t)) - Bc
+            B = (1 / c) • (s ⨯ₑ₃ E) ∧ Identities E B) ∧
     (∀ k : ℝ, 0 < k → ∀ (δ : ℝ) (E₀ Ec Bc : EuclideanSpace ℝ (Fin 3)), inner ℝ s E₀ = 0 →
         ∀ (x : Space 3) (t₀ : ℝ),
           1 / period k * (∫ t in t₀..t₀ + period k,
               u (harmonicE k δ E₀ (x, t) + Ec) (harmonicB k δ E₀ (x, t) + Bc)) =
             1 / period k * (∫ t in t₀..t₀ + period k,
-              u (harmonicE k δ E₀ (x, t)) (harmonicB k δ E₀ (x, t))) +
-              (ε₀ / 2 * ‖Ec‖ ^ 2 + 1 / (2 * μ₀) * ‖Bc‖ ^ 2)) ∧
+              u (harmonicE k δ E₀ (x, t)) (harmonicB k δ E₀ (x, t))) + u Ec Bc) ∧
     (∀ k : ℝ, 0 < k → ∀ (δ : ℝ) (E₀ : EuclideanSpace ℝ (Fin 3)), inner ℝ s E₀ = 0 →
         SolvesVacuum (harmonicE k δ E₀) (harmonicB k δ E₀) ∧
         (∀ x t, Identities (harmonicE k δ E₀ (x, t)) (harmonicB k δ E₀ (x, t))) ∧
