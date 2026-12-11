@@ -18,11 +18,15 @@ If $K$ is also bounded on the whole Hilbert space, this holds for every $\psi\in
 ## Proof depends on
 
 - [Compact operators are norm limits of finite-rank operators](../../../compact-and-fredholm/finite-rank-approximation-of-compact-operators/exists-tendsto-finite-rank-approx.md): approximate compact operators in norm after testing finite-rank operators; for $\psi\in D(A)$ factor through a compact $KR_A(z)$, and for bounded $K$ extend by density.
-- [Scalar coefficient identity of the spectral integral](../../../../not-yet-classified/integral/inner-spectral-integral-apply.md): each evolving matrix coefficient is the Fourier transform of its spectral coefficient measure.
+- [Scalar coefficient identity of the spectral integral](../../../../not-yet-classified/integral/inner-spectral-integral-apply.md): each evolving matrix coefficient is the Fourier transform of its spectral coefficient measure. For $w=P^{\rm c}\psi$ the mass of any such coefficient measure at $\lambda$ is $\langle v,P_A(\{\lambda\})w\rangle=0$, since $P_A(\{\lambda\})w=0$.
 
 ## Expansion
 
-Attach the Wiener mean-square identity (5.14), pp. 150–151, for the atomless coefficient measures in the finite-rank step of Theorem 5.7, p. 152.
+Attach the continuous-time Wiener identity (5.14) for finite complex measures on the real line, applied to the atomless spectral coefficient measures in (5.15)–(5.18).
+
+## Related topics
+
+- [Wiener's atom-detection formula](../../../../harmonic-analysis/fourier-series/fourier-coefficients-of-measures-on-the-circle/wiener-atom-detection.md): the base theorem averages integer-indexed Fourier coefficients of a probability measure on the circle. Here the finite-rank argument averages a Fourier transform over real times for a finite complex spectral measure on the line.
 
 ## Sources
 

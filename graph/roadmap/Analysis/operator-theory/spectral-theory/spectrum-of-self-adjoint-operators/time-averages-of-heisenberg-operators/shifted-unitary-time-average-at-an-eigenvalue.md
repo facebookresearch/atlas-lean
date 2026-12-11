@@ -16,8 +16,13 @@ in the Hilbert norm. The average acts on each vector separately; this does not a
 
 ## Proof depends on
 
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md): in spectral coordinates, the vector average multiplies by $m_T(s)=T^{-1}\int_0^T e^{it(s-\lambda)}\,dt$. The squared norm of the error is the integral of $|m_T-1_{\{\lambda\}}|^2$ against the finite vector spectral measure.
 - [Spectral integral of a characteristic function](../../../../not-yet-classified/integral/spectral-integral-indicator.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the averaged scalar phase has modulus at most one, tends to zero away from $\lambda$, and equals one at $\lambda$; apply dominated convergence to its squared difference from the singleton indicator in the vector spectral measure.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the averaged scalar phase has modulus at most one, tends to zero away from $\lambda$, and equals one at $\lambda$; apply dominated convergence to its squared difference from the singleton indicator in the vector spectral measure. The squared error is bounded by $4$; this is convergence for each vector, not uniform convergence of the multipliers.
+
+## Related topics
+
+- [Mean ergodic theorem for measure-preserving flows](../../../../../Dynamics/ergodic-theory/von-neumann-mean-ergodic-theorem/mean-ergodic-theorem-for-measure-preserving-flows.md): this averages a Koopman flow toward its invariant observables. Here the fixed vectors of the shifted unitary group are exactly the whole $\lambda$-eigenspace.
 
 ## Sources
 
