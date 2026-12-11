@@ -22,7 +22,7 @@ The sign is strict for either edge value: the second derivative is negative at a
 
 ## Expansion
 
-Attach the endpoint-derivative identities (5.124)–(5.126) at scalar monodromy and the passage from almost-everywhere proportionality to a contradiction with the canonical initial data, p. 179.
+Attach the endpoint derivatives obtained by applying (5.124) to the canonical solutions $s,c$ at $M(E)=\pm I$: see (5.126) and the following displays on p. 179. Use the second, division-free form of (5.123), then rule out equality in weighted Cauchy–Schwarz by the independent initial data. The normalized-mode formula (5.125) assumes $s(E,\ell)\ne0$ and is not used at this edge.
 
 ## Sources
 
