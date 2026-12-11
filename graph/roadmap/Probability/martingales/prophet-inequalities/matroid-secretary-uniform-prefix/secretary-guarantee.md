@@ -22,22 +22,23 @@ The maximum includes the empty independent set. No independence condition is imp
 
 ## Proof depends on
 
-- [A binomial-length uniform prefix has a Bernoulli label set](binomial-length-prefix-mask.md)
-- [Reconstruction from a table of finite conditional laws](finite-conditional-table.md)
-- [Guarded replay of the hidden-vector rule](guarded-hidden-rule-replay.md)
 - [Hidden-vector matroid selection against worst order](../hidden-vector-matroid-selection.md)
 
 ## Expansion
 
-State the concrete branch-and-mask joint law in `source_random_prefix_joint_law` and its decoded-source consequences `coupling_source_law` and `coupling_mask_ae`. Link the arbitrary-probability-space transport and integral comparison of `reconstructed_product_lower`: the decoder uses the actual observed prefix, the reconstructed law uses only the independent seed and reference, and the reward is compared with the minimum over completed orders. Keep these proof inputs separate from the hypotheses of the secretary theorem.
+- Isolate the fixed-length prefix set law (`uniform_prefix_atom`) and the binomial mixture for the observed mask (`predrawn_mask_prefix_integral`), distinguishing the law given the length from the law after averaging it. Include the empty ground set and the zero- and full-length cases.
+- Isolate the finite conditional-table reconstruction (`conditional_table_joint`), including the fallback on null fibers. Then state the concrete branch-and-mask joint law (`source_random_prefix_joint_law`) and the decoded-source law and almost-sure mask agreement (`coupling_source_law` and `coupling_mask_ae`).
+- Isolate the inclusive-history and side-information agreement used by guarded replay, both accepted-set identities (`reconstructed_acceptedThrough` and `reconstructed_acceptedThrough_of_mismatch`), and the law transport and integral comparison (`reconstructed_product_lower`). Retain the distinction between pointwise feasibility and almost-sure mask agreement. Supply settling evidence for each interface before adding it as a statement page.
 
 ## Remarks
+
+Claimed statement: [`OAI.MatroidProphet.Assigned.secretary`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/MatroidSecretary.lean#L213-L242), the comparison input (the proposition is at lines 213–227; the assignment at lines 241–242 is a placeholder). The [family 111 scope note](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/docs/111.md#scope) describes the related one-sample and hidden-vector results.
 
 Babaioff, Immorlica, Kempe and Kleinberg wrote of the ordinary matroid secretary problem: “We leave as an open question the existence of constant-competitive algorithms for general matroids” (*J. ACM* 65 (2018), abstract). In the ordinary problem the entire permutation is uniform, not only the rejected prefix. Sahil Singla's independent [arXiv:2609.14555](https://arxiv.org/abs/2609.14555) (2026), abstract, claims a resolution for ordinary random arrivals. That source is a preprint.
 
 ## Sources
 
-- OpenAI, [`MatroidProphet.SecretaryChallenge`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/MatroidSecretary.lean#L213-L227) and the solution [`OAI.MatroidProphet.Assigned.secretary`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidSecretary/Contracts.lean#L118-L119), with [`OAI.MatroidProphet.secretary`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidSecretary/Secretary/Final.lean#L18-L24), at commit `fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb`.
-- [MatroidSecretary kernel receipt, 10 October 2026](https://github.com/carlostoledo1891/cert-machine/blob/3865dd2fbba2f8891b35795e980e05fb79b314fb/corpus/openai-math/kernel-runs/38051470892/MatroidSecretary.json); [Comparator configuration](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/MatroidSecretary.json); [family 111 formalization scope](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/docs/111.md).
+- OpenAI, pinned solution [`OAI.MatroidProphet.Assigned.secretary`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidSecretary/Contracts.lean#L118-L119), which uses the proof [`OAI.MatroidProphet.secretary`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/MatroidSecretary/Secretary/Final.lean#L18-L24), at commit `fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb`; [Comparator configuration](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/MatroidSecretary.json).
+- [MatroidSecretary kernel receipt, 10 October 2026](https://github.com/carlostoledo1891/cert-machine/blob/3865dd2fbba2f8891b35795e980e05fb79b314fb/corpus/openai-math/kernel-runs/38051470892/MatroidSecretary.json).
 - OpenAI, [*One Sample Suffices for Matroid Prophet Inequalities against an Almighty Adversary*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/One-Sample-Suffices-for-Matroid-Prophet-Inequalities-against-an-Almighty-Adversary-September-23-2026/final.pdf), preprint dated 23 September 2026, §7, Corollary 7.1 and (7.1)–(7.2), pp. 24–25.
 - M. Babaioff, N. Immorlica, D. Kempe and R. Kleinberg, [*Matroid Secretary Problems*](https://doi.org/10.1145/3212512), *J. ACM* 65 (2018), abstract (historical context).
