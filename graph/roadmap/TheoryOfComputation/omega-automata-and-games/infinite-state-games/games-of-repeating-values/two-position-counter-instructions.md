@@ -19,6 +19,10 @@ The datum in $k$ at the instruction is its *principal value*. A later decrement 
 - [Two-register Minsky programs and finite-run reachability](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [The logic of repeating values and its games](logic-of-repeating-values-and-its-games.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - D. Figueira, A. Majumdar and M. Praveen, [“Playing with Repetitions in Data Words Using Energy Games”](https://arxiv.org/pdf/1802.07435v7), *Logical Methods in Computer Science* 16(3):1 (2020), §2, pp. 1:6–1:7 (machine and target loop); §6, pp. 1:24–1:25 (labels, principal values and the counter interpretation), p. 1:28 (the three displayed instruction clauses and their $y$ counterparts).

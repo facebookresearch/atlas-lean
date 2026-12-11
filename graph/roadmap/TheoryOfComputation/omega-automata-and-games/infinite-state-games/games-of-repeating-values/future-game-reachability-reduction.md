@@ -20,11 +20,11 @@ The two directions to establish are that a target-reaching run yields a strategy
 
 - [Two-register Minsky programs and finite-run reachability](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [The logic of repeating values and its games](logic-of-repeating-values-and-its-games.md)
-- [Two-position encoding of counter instructions](two-position-counter-instructions.md)
-- [Boolean guards for challenging counter instructions](counter-challenge-guards.md)
 
 ## Proof depends on
 
+- [Two-position encoding of counter instructions](two-position-counter-instructions.md)
+- [Boolean guards for challenging counter instructions](counter-challenge-guards.md)
 - [An increment matches at most one later decrement](unique-future-decrement-match.md)
 
 ## Sources

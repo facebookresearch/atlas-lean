@@ -10,12 +10,16 @@ $$
 \pi_{2,k}=b\mathbin{\mathsf U}\bigl(\neg b\land D_k\land\mathsf X(\mathsf G b)\bigr).
 $$
 
-Here $\mathsf X$ means “at the next position,” $\mathsf G$ means “at every position from now on,” and $P\mathbin{\mathsf U}Q$ requires a position satisfying $Q$, with $P$ at every intervening position. The first guard starts a challenge at a zero test and looks ahead to a decrement of the same counter. The second marks a single decrement with a false bit and requires all later bits to be true. These are the guards of the challenges; the comparisons with the system's third data variable $z$ are separate from them.
+Here $\mathsf X$ means “at the next position” and $\mathsf G$ means “at every position from now on.” At position $i$, $P\mathbin{\mathsf U}Q$ holds exactly when there is a position $j\ge i$ where $Q$ holds and $P$ holds at every position $k$ with $i\le k<j$. The first guard starts a challenge at a zero test and looks ahead to a decrement of the same counter. The second marks a single decrement with a false bit and requires all later bits to be true. These are the guards of the challenges; the comparisons with the system's third data variable $z$ are separate from them.
 
 ## Depends on
 
 - [Two-position encoding of counter instructions](two-position-counter-instructions.md)
 - [The logic of repeating values and its games](logic-of-repeating-values-and-its-games.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
