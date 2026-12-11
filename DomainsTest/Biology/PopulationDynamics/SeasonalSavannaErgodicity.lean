@@ -14,7 +14,7 @@ import Domains.Biology.PopulationDynamics.SeasonalSavannaProcess
 @[expose] public section
 
 open SeasonalSavanna Filter Set
-open scoped Topology
+open scoped Topology NNReal
 
 -- The grass upper endpoint is admitted; unequal losses act on the correct components.
 example : let x : Biomass := (⟨1/2, by constructor <;> norm_num⟩, ⟨1, by constructor <;> norm_num⟩)

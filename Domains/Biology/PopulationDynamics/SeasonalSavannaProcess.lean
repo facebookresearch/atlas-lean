@@ -48,23 +48,59 @@ against the season's Borel reference measure. Neither fire characteristic depend
 Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, §§2–4,
 (2.3)–(2.8), (3.1)–(3.2), assumptions (i)–(ii) before Theorem 4.1. -/
 structure Model where
+  /-- Positive season durations, indexed by dry or wet.
+  Sources: Klimasara and Tyran-Kamińska, (4.3). -/
   length : Bool → ℝ
+  /-- Each season has strictly positive duration.
+  Sources: Klimasara and Tyran-Kamińska, §2, (4.3). -/
   length_pos : ∀ i, 0 < length i
+  /-- Woody growth rate in each season.
+  Sources: Klimasara and Tyran-Kamińska, (2.3). -/
   woodRate : Bool → ℝ
+  /-- Grass growth rate in each season.
+  Sources: Klimasara and Tyran-Kamińska, (2.3). -/
   grassRate : Bool → ℝ
+  /-- Woody growth rates are positive in both seasons.
+  Sources: Klimasara and Tyran-Kamińska, §2. -/
   woodRate_pos : ∀ i, 0 < woodRate i
+  /-- Grass growth rates are positive in both seasons.
+  Sources: Klimasara and Tyran-Kamińska, §2. -/
   grassRate_pos : ∀ i, 0 < grassRate i
+  /-- Coefficient of woody consumption by browsers.
+  Sources: Klimasara and Tyran-Kamińska, (3.1). -/
   consumeWood : ℝ
+  /-- Coefficient of grass consumption by grazers.
+  Sources: Klimasara and Tyran-Kamińska, (3.1). -/
   consumeGrass : ℝ
+  /-- Rate multiplying browser density times woody biomass minus browser density.
+  Sources: Klimasara and Tyran-Kamińska, (3.1). -/
   growBrowser : ℝ
+  /-- Rate multiplying grazer density times grass biomass minus grazer density.
+  Sources: Klimasara and Tyran-Kamińska, (3.1). -/
   growGrazer : ℝ
+  /-- Consumption and conversion coefficients are strictly positive.
+  Sources: Klimasara and Tyran-Kamińska, §3, (3.1). -/
   coefficients_pos : 0 < consumeWood ∧ 0 < consumeGrass ∧ 0 < growBrowser ∧ 0 < growGrazer
+  /-- Fire intensity depending on vegetation, age and season but not on herbivores.
+  Sources: Klimasara and Tyran-Kamińska, (2.4), hypothesis (i). -/
   rate : Biomass × Clock length → ℝ
+  /-- Continuity of the intensity on the seasonal state space.
+  Sources: Klimasara and Tyran-Kamińska, (2.4). -/
   rate_continuous : Continuous rate
+  /-- A fire is possible at every admissible state in each season.
+  Sources: Klimasara and Tyran-Kamińska, hypothesis (ii) before Theorem 4.1. -/
   rate_pos : ∀ p, 0 < rate p
+  /-- Season-specific Borel reference measure on the open square of loss fractions.
+  Sources: Klimasara and Tyran-Kamińska, (2.6). -/
   reference : Bool → Measure Loss
+  /-- Density of the loss fractions at the given vegetation, age, and season.
+  Sources: Klimasara and Tyran-Kamińska, (2.6), (4.5). -/
   density : (Biomass × Clock length) × Loss → ℝ≥0
+  /-- The loss density is jointly continuous in the state and mark.
+  Sources: Klimasara and Tyran-Kamińska, (2.6)–(2.7). -/
   density_continuous : Continuous density
+  /-- The integral of the density at every vegetation and clock value equals one.
+  Sources: Klimasara and Tyran-Kamińska, (2.7). -/
   normalized : ∀ p : Biomass × Clock length,
     ∫⁻ θ, (density (p, θ) : ℝ≥0∞) ∂reference p.2.val.2 = 1
 
@@ -94,9 +130,19 @@ are zero. The nonnegative-time evaluation is continuous jointly in time and init
 Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, (2.3), (3.1),
 (4.1)–(4.2). -/
 structure SeasonFlow (m : Model) (b : Bool) where
+  /-- Population at elapsed time `t` from a prescribed season and initial population;
+  only forward times are used.
+  Sources: Klimasara and Tyran-Kamińska, (4.1). -/
   evolve : Bool → ℝ → Population b → Population b
+  /-- Time zero leaves the starting population unchanged in each season.
+  Sources: Klimasara and Tyran-Kamińska, (4.1)–(4.2). -/
   initial : ∀ i v, evolve i 0 v = v
+  /-- Forward evaluation depends continuously on elapsed time and starting population.
+  Sources: Klimasara and Tyran-Kamińska, §4, the flow of (4.1). -/
   continuous_forward : ∀ i, Continuous fun p : ℝ≥0 × Population b => evolve i p.1 p.2
+  /-- The four real coordinates have the season's specified derivatives at each forward time,
+  one-sided at time zero; the two animal coordinates vanish in the plant-only case.
+  Sources: Klimasara and Tyran-Kamińska, (2.3), (3.1), (4.1). -/
   solves : ∀ i v t, 0 ≤ t →
     let y := evolve i t v
     let w := y.1.1.val

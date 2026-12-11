@@ -229,15 +229,16 @@ theorem exists_woodDrift_exponent (rw rate : Bool → ℝ) (m : Bool → Ioo (0 
       have hd' := (((((hasDerivAt_id (0 : ℝ)).neg.const_rpow hc).sub_const 1).const_mul
         (rate i)).sub ((hasDerivAt_id (0 : ℝ)).mul_const (rw i)))
       apply hd'.congr_deriv
-      simp only [id_eq, neg_zero, Real.rpow_zero]
+      change rate i * (Real.log c * (-1) * c ^ (-(0 : ℝ))) - 1 * rw i = _
+      rw [neg_zero, Real.rpow_zero]
       ring
     have hneg : -(rw i + rate i * Real.log c) < 0 := neg_lt_zero.mpr (h i)
     filter_upwards [hd.tendsto_slope_zero_right.eventually (Iio_mem_nhds hneg),
       self_mem_nhdsWithin] with a hs ha
     have hscaled : a⁻¹ * F a < 0 := by simpa [F, smul_eq_mul] using hs
-    exact (mul_neg_iff_of_pos_left (inv_pos.mpr ha)).mp hscaled
-  obtain ⟨a, hab, h₀, h₁⟩ := ((Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num) :
-    ∀ᶠ a in 𝓝[>] (0 : ℝ), a ∈ Ioo (0 : ℝ) 1).and ((hev false).and (hev true))).exists
+    exact lt_of_not_ge fun hn => hscaled.not_ge (mul_nonneg (inv_nonneg.mpr (le_of_lt ha)) hn)
+  have hI : ∀ᶠ a in 𝓝[>] (0 : ℝ), a ∈ Ioo (0 : ℝ) 1 := Ioo_mem_nhdsGT zero_lt_one
+  obtain ⟨a, hab, h₀, h₁⟩ := (Filter.Eventually.and hI ((hev false).and (hev true))).exists
   exact ⟨a, ⟨hab.1, hab.2.le⟩, fun i => by cases i <;> assumption⟩
 
 end SeasonalSavanna

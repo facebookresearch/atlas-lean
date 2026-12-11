@@ -29,7 +29,7 @@ Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, 
 (arXiv:2211.05859v1); formulated here for arbitrary measurable spaces. -/
 noncomputable def markedUpdate {X U Y : Type*} [MeasurableSpace X] [MeasurableSpace U]
     [MeasurableSpace Y] (κ : Kernel X U) (S : X × U → Y) (hS : Measurable S) : Kernel X Y :=
-  (Kernel.id ×ₖ κ).mapOfMeasurable S hS
+  Kernel.deterministic S hS ∘ₖ (Kernel.id ×ₖ κ)
 
 /-- For an s-finite mark kernel and jointly measurable update, the updated measure at `x`
 is the pushforward of `κ x` by `u ↦ S (x,u)`.
@@ -40,7 +40,7 @@ theorem markedUpdate_apply {X U Y : Type*} [MeasurableSpace X] [MeasurableSpace 
     [MeasurableSpace Y] (κ : Kernel X U) [IsSFiniteKernel κ] {S : X × U → Y}
     (hS : Measurable S) (x : X) : markedUpdate κ S hS x = (κ x).map (fun u => S (x, u)) := by
   ext B hB
-  change ((Kernel.id ×ₖ κ) x).map S B = _
+  rw [markedUpdate, deterministic_comp_eq_map hS, map_apply _ hS]
   have hm : Measurable (fun u => S (x, u)) := hS.comp (measurable_const.prodMk measurable_id)
   rw [Measure.map_apply hS hB, id_prod_apply' κ x (hS hB), Measure.map_apply hm hB]
   rfl
