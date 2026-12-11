@@ -4,7 +4,7 @@ Let $a\in\mathbb C$ and let $A(z)$ be an $n\times n$ matrix of holomorphic funct
 
 $$W(z)=U(z)\exp\bigl(M\log(z-a)\bigr),$$
 
-where $M$ is constant and $U$ is single-valued on the punctured disc with at most a pole at $a$. One can take $U$ holomorphic at $a$: multiplying it by $(z-a)^k$ to clear its poles replaces $M$ by $M-kI$. The value $U(a)$ need not be invertible.
+Here $M$ is a constant complex matrix and $U$ is single-valued and holomorphic on the punctured disc, with each entry removable or having a pole at $a$. Choose one integer $k\ge0$ clearing all its entrywise poles. Replacing $U$ by $(z-a)^kU$ and $M$ by $M-kI$ leaves $W$ unchanged and gives a prefactor holomorphic across $a$. Its value at $a$ need not be invertible.
 
 Then every entry of $A$ has at most a pole at $a$. Equivalently, some nonnegative integer $N$ makes $(z-a)^N A(z)$ holomorphic at $a$. This does not require $N=1$.
 
@@ -17,8 +17,9 @@ Then every entry of $A$ has at most a pole at $a$. Equivalently, some nonnegativ
 ## Proof depends on
 
 - [Determinant of the matrix exponential](../../../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-det-exp-eq-exp-trace.md): on the slit disc the matrix exponential has nonzero determinant and $W$ is invertible. Consequently the holomorphic choice of $\det U$ does not vanish identically on any neighborhood of $a$.
-- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the determinant and cofactors of $U$ are polynomials in its holomorphic entries. If $\det U(a)\ne0$, the inverse is holomorphic; otherwise its determinant has a zero of finite order.
-- [Local normal form, nonconstant case](../../local-normal-form-of-holomorphic-functions/exists-eq-add-pow.md): at that zero, $\det U$ is a finite power of a local coordinate. The adjugate formula then gives at most poles for $U^{-1}$. Differentiating $W$ gives $A=U' U^{-1}+(z-a)^{-1}UMU^{-1}$. Each summand has meromorphic entries.
+- [The exponential product law](../../../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar matrix $-kI$ commutes with $M$, so on the chosen branch $\exp((M-kI)\log(z-a))=(z-a)^{-k}\exp(M\log(z-a))$. This is the shift in (4.94).
+- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the determinant and cofactors of $U$ are polynomials in its holomorphic entries. If $\det U(a)\ne0$, then $U^{-1}$ is holomorphic near $a$. If $\det U(a)=0$, it is $\det U$ that has a zero of finite order.
+- [Local normal form, nonconstant case](../../local-normal-form-of-holomorphic-functions/exists-eq-add-pow.md): at that zero, $\det U$ is a finite power of a local coordinate. The adjugate formula then gives at most poles for $U^{-1}$. Differentiating $W$ on the slit gives $A=U'U^{-1}+(z-a)^{-1}UMU^{-1}$. The right-hand side has single-valued meromorphic entries near $a$; equality extends across the slit on a sufficiently small punctured disc by continuity.
 
 ## Expansion
 
