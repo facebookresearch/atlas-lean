@@ -13,7 +13,7 @@ The sign distinguishes odd continuation of the initial datum for zero Dirichlet 
 
 ## Related topics
 
-- [Brownian transition density killed at a barrier](../../../../../Probability/stochastic-calculus/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md): taking the barrier at zero, reflecting both spatial coordinates and using Brownian time $2ks$ gives the same Dirichlet kernel in the interior. It does not give the Neumann sum or the forced boundary terms.
+- [Brownian transition density killed at a barrier](../../../../../Probability/stochastic-calculus/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
 
 ## Sources
 

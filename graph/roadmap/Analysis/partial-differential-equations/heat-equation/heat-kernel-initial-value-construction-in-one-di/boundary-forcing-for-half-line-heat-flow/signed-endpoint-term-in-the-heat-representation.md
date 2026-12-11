@@ -16,13 +16,12 @@ The kernel derivative is in the source coordinate at $y=0$, not in the observati
 ## Proof depends on
 
 - [Boundary values and masses of the reflected kernels](boundary-values-and-masses-of-the-reflected-kernels.md)
-- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): use the product derivatives on truncated intervals before taking the endpoint limits.
-- [Product rule in integral form](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/add-integral-mul-add-integral.md): integrate once in time and twice in the source position on truncated intervals. The time derivative of $G(x,y,t-\tau)$ has the backward sign. At the lower spatial endpoint this leaves $k(G_yu-Gu_y)$.
-- [First spatial derivative of the heat kernel](../../one-dimensional-heat-kernel-derivatives-and-domi/heat-kernel-dx.md) and [Integrability of Gaussian moments of bounded data](../../../../real-functions/integration/gaussian-integrals-with-exponential-weights/integrable-gaussian-moment.md): use Gaussian bounds also for the kernel derivative after applying a spatial cutoff. The growth condition bounds $u$, not its derivative at infinity.
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integration of a derivative in the Green identity.
+- [Product rule in integral form](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/add-integral-mul-add-integral.md): Ivrii integrates once in time and twice in the source coordinate in deriving (3.2.13).
 
 ## Expansion
 
-Justify the spatial cutoff limit without a growth assumption on $u_x$, and the terminal Gaussian limit for the moving time slice $u(\cdot,t-\varepsilon)$, in the Green identity (3.2.13), pp. 108–109.
+Supply the justification at spatial infinity under Remark 3.2.1(d) and for the moving-time Gaussian limit in the derivation of (3.2.13), pp. 108–109; the text takes the terminal limit but supplies no spatial cutoff estimates.
 
 ## Sources
 

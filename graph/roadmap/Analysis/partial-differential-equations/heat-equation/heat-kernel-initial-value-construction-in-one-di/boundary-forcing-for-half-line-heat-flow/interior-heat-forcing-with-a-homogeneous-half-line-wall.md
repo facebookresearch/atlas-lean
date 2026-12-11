@@ -21,8 +21,8 @@ The elapsed time in the source kernel is $t-\tau$, and both spatial integrals us
 
 ## Expansion
 
-Justify the half-line Duhamel step in Theorem 3.2.1, p. 110, for the stated continuous sub-Gaussian forcing, including odd continuation when the source does not vanish at the wall.
+Attach the half-line representation step from Theorem 3.2.1, p. 110; the stated forcing bounds are working restrictions here, and the theorem gives no regularity argument for an odd continuation with a jump at the wall.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=120), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.3, Theorem 3.2.1, (3.2.16)–(3.2.17), p. 110; §3.2.1, (3.2.4)–(3.2.5), p. 107; whole-line Duhamel formula (3.1.20), p. 105.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=120), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.3, Theorem 3.2.1, (3.2.16)–(3.2.17), p. 110; §3.2.1, (3.2.4)–(3.2.5), p. 107; whole-line Duhamel formula (3.1.20), p. 105. The two convolution terms are stated in Theorem 3.2.1. Its whole-line input is Theorem 3.1.4, (3.1.20), p. 105; Exercise 3.1.1 there assigns the Duhamel justification. Neither theorem specifies the continuous, finite-time-uniform sub-Gaussian class for the forcing used here.
