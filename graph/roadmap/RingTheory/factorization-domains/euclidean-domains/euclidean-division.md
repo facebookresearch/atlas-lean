@@ -18,6 +18,6 @@ Judson and Conrad's Definition 1.1 use both conditions. Conrad's Definition 1.2 
 
 ## Sources
 
-- Keith Conrad, [*Remarks about Euclidean Domains*](https://kconrad.math.uconn.edu/blurbs/ringtheory/euclideanrk.pdf), PDF of March 3, 2024, Definitions 1.1–1.2, p. 1, for classical natural-number-valued Euclidean functions.
+- Keith Conrad, [*Remarks about Euclidean Domains*](https://kconrad.math.uconn.edu/blurbs/ringtheory/euclideanrk.pdf), Definitions 1.1–1.2, p. 1, for natural-number-valued Euclidean functions: Definition 1.1 includes monotonicity under nonzero multiplication; Definition 1.2 requires division with a smaller remainder but not that monotonicity.
 - Thomas W. Judson, *Abstract Algebra: Theory and Applications*, chapter “Integral Domains,” [pinned PreTeXt, definition in the Euclidean domains subsection](https://github.com/twjudson/aata/blob/a2ee960cb1dd024b791bb745289beab69316e22f/src/domains.xml#L750-L776).
 - Comparison with the pinned formal structure: [EuclideanDomain](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/EuclideanDomain/Defs.lean#L74 "EuclideanDomain").
