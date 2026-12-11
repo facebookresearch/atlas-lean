@@ -16,7 +16,7 @@ If $\lambda \le \lambda^*$, $f(t, \cdot)$ converges to $\delta_0$ (all groups be
 
 $$\langle G\rangle_{f_\theta^\lambda} = G(1) - \frac{\theta}{\lambda}\big(\pi_D(1) - \pi_C(1)\big) = \frac{\lambda^*}{\lambda} G(0) + \Big(1 - \frac{\lambda^*}{\lambda}\Big) G(1).$$
 
-**Shadow of lower-level selection.** The long-run mean payoff never exceeds $G(1)$, even as $\lambda \to \infty$. For the pairwise game with payoffs $b - c + d$ (mutual cooperation), $-c$, $b$, $0$, one has $\pi_C(x) = (b+d)x - c$, $\pi_D(x) = bx$, $G(x) = (b-c)x + dx^2$, a prisoner's dilemma for $c - b < d < c$, and $\lambda^*_{PD} = \theta(c - d)/(b - c + d)$. If $d < -(b-c)/2$, $G$ is maximized at the interior composition $x^* = (b-c)/(-2d) < 1$, which multilevel selection can never attain.
+**Shadow of lower-level selection.** The long-run mean payoff never exceeds $G(1)$, even as $\lambda \to \infty$.
 
 ## Expansion
 
