@@ -36,7 +36,7 @@ be positive definite Hermitian forms on a real or complex vector space. If every
 for $B$ is orthogonal for $A$, there is a positive real number $c$ such that
 $A(x,y)=cB(x,y)$ for every $x,y$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercise 15, p. 209](https://linear.axler.net/LADR4e.pdf#page=223), when the two inner
 products have the same orthogonal pairs. The one-directional hypothesis is derived here. -/
 theorem exists_pos_mul_of_orthogonality_imp {K V : Type*} [RCLike K] [AddCommGroup V] [Module K V]
