@@ -27,12 +27,12 @@ Consequently the exponent as $\epsilon$ decreases to zero has the same value. Re
 and the exponent take values in $[0,\infty]$; no domination, finite-alphabet or finite-divergence
 hypothesis is imposed.
 
-Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
-Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §14.5, Definition 14.13 and Theorem 14.14; the same authors' [MIT
-6.441 notes, Spring
-2016](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/lecture-notes/),
-§11.1, Theorem 11.1. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §14.5, Definition 14.13 and Theorem 14.14, pp. 286–288. The theorem
+states the exponent for every fixed tolerance strictly between zero and one and its limit at
+zero, including infinite divergence. The general statement is a Lean proof target; the
+non-dominated case is proved in this formalization.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem_wanted chernoff_stein_lemma (P Q : Measure Ω) [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] :
     (∀ ε ∈ Set.Ioo (0 : ℝ) 1, exponent P Q ε = klDiv P Q) ∧
