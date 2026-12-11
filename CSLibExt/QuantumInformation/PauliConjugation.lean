@@ -66,15 +66,14 @@ private theorem conj_mul (n : ℕ) (U P Q : MQ n) (hU : Uᴴ * U = 1) :
 /-- If `U` and `V` conjugate a Pauli operator to the same image, then `Vᴴ * U`
 commutes with that Pauli operator. -/
 private theorem comm_of_conj_eq (n : ℕ) (U V : UQ n)
-    (hPauli : ∀ a b : Fin n → ZMod 2,
-      (U : MQ n) * pauli a b * (U : MQ n)ᴴ =
-        (V : MQ n) * pauli a b * (V : MQ n)ᴴ)
-    (a b : Fin n → ZMod 2) :
+    (a b : Fin n → ZMod 2)
+    (hP : (U : MQ n) * pauli a b * (U : MQ n)ᴴ =
+      (V : MQ n) * pauli a b * (V : MQ n)ᴴ) :
     ((V : MQ n)ᴴ * (U : MQ n)) * pauli a b =
       pauli a b * ((V : MQ n)ᴴ * (U : MQ n)) := by
   have hU := (unitary_mul_conjTranspose n U).2
   have hV := (unitary_mul_conjTranspose n V).2
-  have h2 := congrArg (fun M : MQ n => (V : MQ n)ᴴ * M * (U : MQ n)) (hPauli a b)
+  have h2 := congrArg (fun M : MQ n => (V : MQ n)ᴴ * M * (U : MQ n)) hP
   simp only [mul_assoc] at h2
   rw [hU, mul_one] at h2
   rw [← mul_assoc (V : MQ n)ᴴ (V : MQ n), hV, one_mul] at h2
@@ -256,7 +255,7 @@ private theorem unitary_eq_of_pauli_conj_eq (n : ℕ) (U V : UQ n)
     ∃ θ : ℝ, (U : MQ n) = Complex.exp (Complex.I * (θ : ℂ)) • (V : MQ n) := by
   set W : MQ n := (V : MQ n)ᴴ * (U : MQ n) with hWdef
   have hWcomm : ∀ a b : Fin n → ZMod 2, W * pauli a b = pauli a b * W :=
-    fun a b => comm_of_conj_eq n U V hPauli a b
+    fun a b => comm_of_conj_eq n U V a b (hPauli a b)
   have hWherm : ∀ a b : Fin n → ZMod 2, W * hermPauli a b = hermPauli a b * W :=
     fun a b => comm_hermPauli n W hWcomm a b
   have hWall : ∀ M : MQ n, W * M = M * W :=
@@ -300,12 +299,12 @@ Quantum Information and Computation, Chapter 7 (1998), Section 7.2,
 equation (7.12). -/
 public theorem unitary_determined_up_to_phase (n : ℕ) :
     (∀ (U V : UQ n)
-      (hPauli : ∀ a b : Fin n → ZMod 2,
+      (_hPauli : ∀ a b : Fin n → ZMod 2,
         (U : MQ n) * pauli a b * (U : MQ n)ᴴ =
           (V : MQ n) * pauli a b * (V : MQ n)ᴴ),
       ∃ θ : ℝ, (U : MQ n) = Complex.exp (Complex.I * (θ : ℂ)) • (V : MQ n)) ∧
-    (∀ (U V : UQ n) (hU : U ∈ cliffordGroup n) (hV : V ∈ cliffordGroup n)
-      (hGenerators : ∀ j : Fin n,
+    (∀ (U V : UQ n) (_hU : U ∈ cliffordGroup n) (_hV : V ∈ cliffordGroup n)
+      (_hGenerators : ∀ j : Fin n,
         (U : MQ n) * pauli (Pi.single j 1) 0 * (U : MQ n)ᴴ =
           (V : MQ n) * pauli (Pi.single j 1) 0 * (V : MQ n)ᴴ ∧
         (U : MQ n) * pauli 0 (Pi.single j 1) * (U : MQ n)ᴴ =
