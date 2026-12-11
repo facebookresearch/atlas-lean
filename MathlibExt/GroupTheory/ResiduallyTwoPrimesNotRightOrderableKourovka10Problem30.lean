@@ -54,7 +54,8 @@ namespace MathlibExt.GroupTheory.ResiduallyTwoPrimesNotRightOrderableKourovka10P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.30 (N. Ya.
-Medvedev). UnsolvedMath record UM-00700645 (`KOU-10.30`), dataset ulamai/UnsolvedMath v1.8.0.
+Medvedev). UnsolvedMath record UM-00700645 (`KOU-10.30`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A group that is residually a finite `p`-group for every prime of a finite set with two distinct
 primes `p ≠ q` is residually `p` and residually `q`, so the statement uses two distinct primes; such
@@ -449,9 +450,9 @@ theorem not_isRightOrderable_congruenceSubgroup {m : ℕ} (hm : m ≠ 0) :
     exact hm h
 
 /--
-**A non-right-orderable group that is residually $p$ for two primes (Linnell).** There exist a
-group $G$ and distinct primes $p$ and $q$ such that $G$ is residually a finite $p$-group and
-residually a finite $q$-group but is not right-orderable.
+**Medvedev's question on right-orderability (Kourovka 10.30), as a statement.** There exist a group
+$G$ and distinct primes $p$ and $q$ such that $G$ is residually a finite $p$-group and residually a
+finite $q$-group but is not right-orderable.
 
 By Rhemtulla, a group that is residually a finite $p$-group for infinitely many primes $p$ is
 orderable.

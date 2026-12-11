@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.ForbiddenSubgraphCountErdosProblem59Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #59, https://www.erdosproblems.com/59 (status DISPROVED
-(LEAN)). UnsolvedMath record UM-30006705 (`EP-59`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006705 (`EP-59`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are labelled, on the vertex set `Fin n`; containment is `SimpleGraph.IsContained` (`H.Free G`
 for its negation) and `ex(n; H)` is Mathlib's `SimpleGraph.extremalNumber`. The `o(1)` is as `n → ∞`

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
 public import MathlibExt.NumberTheory.HigherANumbersDeltaDigitCriterion
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -31,25 +32,6 @@ open Finset
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **The correction term $F_y$ for sums of $\delta_0$.** For natural numbers $p$, $d$ and $e$
-and a rational number $y$, let $\delta_0$ be the variant of the rounding indicator for $p$ and
-$d$, let $\tau_D$ be the denominator in lowest terms of $\tau = (p + 1)/d$ (with $\tau = 0$ when
-$d = 0$), and let $m = \lfloor y p^e \rfloor \bmod \tau_D p$, where $\lfloor y p^e \rfloor$ is
-read as $0$ when $y p^e < 0$. Define
-$$F_y(e) = \sum_{k=1}^{m} \left(\delta_0(k) - \frac12 \left(1 - \frac1p\right)
-\left(1 - \frac1{\tau_D}\right)\right),$$
-with the conventions that $1/0 = 0$ and that reduction modulo $0$ is the identity (both matter
-only when $p = 0$).
-
-In Lemma 9 this is used with $y = x^{-1}$, written $F_{x^{-1}}$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 9 (`F_{x^{-1}}`). -/
-noncomputable def deltaZeroSumCorrection (p d : ℕ) (y : ℚ) (e : ℕ) : ℚ :=
-  ∑ k ∈ Icc 1 (⌊y * (p : ℚ) ^ e⌋₊ % (tauDen p d * p)),
-    ((higherANumberDeltaZero p d k : ℚ) - 1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ)))
 
 private lemma correction_periodic (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
     {x : ℚ} (hx : 0 < x) (hxD : primeToPDen p x = tauDen p d)

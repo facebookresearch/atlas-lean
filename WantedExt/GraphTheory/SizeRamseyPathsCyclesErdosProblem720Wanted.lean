@@ -31,14 +31,14 @@ namespace MathlibExt.GraphTheory.SizeRamseyPathsCyclesErdosProblem720Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #720, https://www.erdosproblems.com/720 (status
-PROVED). UnsolvedMath record UM-30006992 (`EP-720`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006992 (`EP-720`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `H` ranges over finite graphs on `Fin N`; a colouring is a red subgraph `R ≤ H` with blue graph `H \
 R`, and a monochromatic copy of `G` is `G ⊑ R` or `G ⊑ H \ R`. The size Ramsey number `R̂(G)` is the
 least edge count of such an `H`, so each bound is stated through host graphs: `R̂(G) ≤ m` iff some
 such `H` has at most `m` edges, and `R̂(G) > m` iff every such `H` has more than `m` edges. No size
 Ramsey function is defined here: the repository's `OpenProblem2177.sizeRamseyNumber` lives in
-OpenConjectures, which WantedExt may not import (`scripts/check_health.sh` layering). `P_n` is
+OpenConjectures, which WantedExt may not import (`scripts/checks/check_health.sh` layering). `P_n` is
 `pathGraph (n + 1)` (`n` edges) and `C_n` is `cycleGraph n`. One target per question. Compared with
 the formal-conjectures statement `ErdosProblems/720.lean` (equivalent; no code imported).
 -/
