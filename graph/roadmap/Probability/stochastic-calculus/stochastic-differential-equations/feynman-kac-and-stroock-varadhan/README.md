@@ -1,0 +1,9 @@
+# Feynman–Kac representation, Stroock–Varadhan martingale problems, and SDE duality
+
+Linear parabolic Feynman–Kac representation, multidimensional Stroock–Varadhan diffusion martingale problems, bidirectional equivalence with weak SDE solutions, and multidimensional Yamada–Watanabe–Engelbert duality.
+
+- [Feynman–Kac representation for linear parabolic PDEs](feynman-kac-parabolic-pde-representation.md)
+- [Stroock–Varadhan martingale problem for multidimensional diffusions](stroock-varadhan-diffusion-martingale-problem.md)
+- [Equivalence of weak SDE solutions and the Stroock–Varadhan martingale problem](equivalence-weak-sde-and-martingale-problem.md)
+- [Stroock–Varadhan well-posedness for continuous uniformly elliptic diffusions](stroock-varadhan-well-posedness-continuous-elliptic.md)
+- [Multidimensional Yamada–Watanabe–Engelbert duality for SDEs](yamada-watanabe-multidimensional-duality.md)

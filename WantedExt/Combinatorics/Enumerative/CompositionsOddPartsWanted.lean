@@ -35,6 +35,7 @@ public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.NStepFibonacciSequence
 public import MathlibExt.NumberTheory.NStepLucasSequence
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModOddEq
+public import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModIdEq
 
 namespace MetaMathlibExt
 
@@ -189,25 +190,6 @@ public theorem_wanted cyclicCompositionCountMod_two_eq_sum (A : Set ℕ)
         = (1 / 2 : ℚ) * ∑ k ∈ n.divisors.filter Odd, ((Nat.totient k : ℚ) / k)
             * (2 * PowerSeries.coeff (n / k)
                 ((logSeriesMod 2 1).subst (partSeries (setMultiplicity A))))
-
-/-- Theorem 17: for `m ≥ 1`, `0 ≤ q < m` and `n ≥ 1`, with `ν(a) = a` colors for a part `a`
-(the multiset `ℕ_[ν]`) and `T(m, n, q) = {k : k ≡ n - q (mod m), 0 ≤ k ≤ n - 1}`:
-`b(ℕ_[ν], m, q; n) = b(O, 2m, 2q; 2n) = ∑_{k ∈ T(m,n,q)} C(2n-k-1, k)` and
-`c(ℕ_[ν], m, q; n) = c(O, 2m, 2q; 2n) = ∑_{k ∈ T(m,n,q)} (2n/(2n-k)) C(2n-k, k)`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 17 (`jis-2024-24.3.6-thm-17`). -/
-public theorem_wanted compositionCountMod_id_eq {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
-    (compositionCountMod id m q n
-        = compositionCountMod (setMultiplicity {a | Odd a}) (2 * m) (2 * q) (2 * n) ∧
-      compositionCountMod id m q n
-        = ∑ᶠ k ∈ compositionIndexSet m n q, (2 * n - k - 1).choose k) ∧
-    (circularCompositionCountMod id m q n
-        = circularCompositionCountMod (setMultiplicity {a | Odd a}) (2 * m) (2 * q) (2 * n) ∧
-      (circularCompositionCountMod id m q n : ℚ)
-        = ∑ᶠ k ∈ compositionIndexSet m n q,
-            ((2 * n : ℚ) / (2 * n - k : ℕ)) * ((2 * n - k).choose k : ℚ))
 
 /-- Theorem 22: for `n ≥ 1`, with `n_O` the greatest odd divisor of `n` and
 `d*(n) = 2 d(O; 2n) - d(ℕ_[ν]; n)` (the paper's identification of the coefficients of

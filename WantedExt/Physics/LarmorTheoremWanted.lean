@@ -23,7 +23,7 @@ open scoped Matrix InnerProductSpace
 namespace WantedExt.Physics
 
 /-- The rotation `x ↦ exp(t[ω]×) x` of Euclidean three-space, where `[ω]× y = ω × y`. -/
-public noncomputable def larmorRotation (ω : EuclideanSpace ℝ (Fin 3)) (t : ℝ)
+@[expose] public noncomputable def larmorRotation (ω : EuclideanSpace ℝ (Fin 3)) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (EuclideanSpace.equiv (Fin 3) ℝ).symm
     (NormedSpace.exp (t • LinearMap.toMatrix'

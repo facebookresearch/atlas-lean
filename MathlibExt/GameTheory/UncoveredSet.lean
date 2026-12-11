@@ -121,20 +121,19 @@ private theorem exists_mem_winners_copeland {Alt Voter : Type*} [Fintype Alt] [N
   simp only [winners, Finset.mem_filter, Finset.mem_univ, true_and]
   exact fun b => hmax b (Finset.mem_univ b)
 
-/-- **The uncovered set of a finite tournament.** For a finite nonempty set of candidates
-and an odd finite electorate with strict preferences, the uncovered set is nonempty,
-contains every Copeland winner, and each of its members reaches every candidate by a directed
-majority path of length at most two (including the zero-length path to itself).
+/-- **The uncovered set is nonempty and contains every Copeland winner, as a statement.** Let $T$ be
+a tournament on a finite nonempty set $C$ of candidates, where $a \to b$ means that a strict
+majority prefers $a$ to $b$ (assume an odd number of voters with strict preferences). Candidate $a$
+covers $b$ if $a \to b$ and $a \to c$ whenever $b \to c$. The uncovered set is the set of candidates
+covered by no other candidate. It is nonempty, every candidate maximizing the number of pairwise
+victories (a Copeland winner) is uncovered, and every uncovered candidate $a$ reaches every other
+candidate by a directed path of length at most $2$.
 
-Candidate nonemptiness is explicit because the nonemptiness conclusion requires it.
-The strict orders in `Profile` and the odd electorate ensure that pairwise majority is a
-tournament. A Copeland winner is any candidate attaining the maximum of wins minus losses,
-including ties.
+Source: N. R. Miller, "A New Solution Set for Tournaments and Majority Voting", American Journal of
+Political Science 24(1) (1980).
 
-Sources: N. R. Miller, "A New Solution Set for Tournaments and Majority Voting",
-American Journal of Political Science 24(1) (1980); F. Brandt, V. Conitzer, U. Endriss,
-J. Lang and A. D. Procaccia (eds.), Handbook of Computational Social Choice,
-Cambridge University Press (2016). -/
+Source: F. Brandt, V. Conitzer, U. Endriss, J. Lang, A. D. Procaccia (eds.), "Handbook of
+Computational Social Choice", Cambridge University Press (2016). -/
 public theorem uncoveredSet_properties
     {Alt Voter : Type*} [Fintype Alt] [Nonempty Alt] [DecidableEq Alt] [Fintype Voter]
     (P : Profile Alt Voter) (hOdd : Odd (Fintype.card Voter)) :
