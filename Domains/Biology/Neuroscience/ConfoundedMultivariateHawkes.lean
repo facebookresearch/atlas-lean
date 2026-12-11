@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Process.Predictable
@@ -76,13 +77,13 @@ noncomputable def IsConfoundedHawkes {O H Ω : Type*} [Fintype O] [Fintype H] [M
     (P : Measure Ω) (T : ℝ≥0) (S : Ω → O ⊕ H → Finset ℝ≥0) (μ : O ⊕ H → ℝ)
     (K : O ⊕ H → O ⊕ H → ℝ≥0 → ℝ) : Prop :=
   let N (t : ℝ≥0) (w : Ω) (i : O ⊕ H) : ℝ := ((S w i).filter (· ≤ min t T)).card
-  let λi (i : O ⊕ H) (t : ℝ≥0) (w : Ω) := if t ≤ T then intensity μ K (S w) i t else 0
+  let rate (i : O ⊕ H) (t : ℝ≥0) (w : Ω) := if t ≤ T then intensity μ K (S w) i t else 0
   IsProbabilityMeasure P ∧ ∃ hN : ∀ t, StronglyMeasurable (N t),
     let F := Filtration.natural N hN
-    ∀ i, IsStronglyPredictable F (λi i) ∧
-      (∀ᵐ w ∂P, (∀ t, 0 ≤ λi i t w) ∧
-        IntegrableOn (fun s : ℝ => λi i s.toNNReal w) (Set.Ioc 0 (T : ℝ))) ∧
-      Martingale (fun t w => N t w i - ∫ s in Set.Ioc 0 (t : ℝ), λi i s.toNNReal w) F P
+    ∀ i, IsStronglyPredictable F (rate i) ∧
+      (∀ᵐ w ∂P, (∀ t, 0 ≤ rate i t w) ∧
+        IntegrableOn (fun s : ℝ => rate i s.toNNReal w) (Set.Ioc 0 (T : ℝ))) ∧
+      Martingale (fun t w => N t w i - ∫ s in Set.Ioc 0 (t : ℝ), rate i s.toNNReal w) F P
 
 /-- For finite recorded and hidden populations, nonnegative time `t`, finite spike records `S`
 and separable kernels `Kᵢⱼ(u) = Wᵢⱼ κⱼ(u)` with recorded-target weight blocks `A,B`, the
@@ -179,6 +180,30 @@ theorem isProjectionBias_iff_eq_inv {O H Ω : Type*} [Fintype O] [Fintype H] [Me
   · intro h
     rw [h, mulVec_mulVec, mul_nonsing_inv _ hdet, one_mulVec]
 
+/-- For finite observed and hidden families of square-integrable histories on a probability space,
+if the observed covariance is invertible and each column of `B` is the projection bias for the
+corresponding column of hidden weights `Δ`, then `B = Cov(X,X)⁻¹ Cov(X,Z) Δ` and its rank is at
+most the number of hidden channels. Columns index target equations here. Thus the perturbation of
+any sparse direct coefficient matrix in the observed regression has bounded rank.
+
+Sources: Wang and Shojaie (2021), §3.1, Eqs. (9)–(10); the rank factorization is derived here. -/
+theorem projectionBias_factorization {O H Ω : Type*} [Fintype O] [Fintype H] [DecidableEq O]
+    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : O → Ω → ℝ} {Z : H → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 P) (hZ : ∀ k, MemLp (Z k) 2 P)
+    (Δ : Matrix H O ℝ) (B : Matrix O O ℝ)
+    (hdet : IsUnit (of fun i j => covariance (X i) (X j) P).det)
+    (hb : ∀ j, IsProjectionBias P X Z (Δ.col j) (B.col j)) :
+    B = (of fun i j => covariance (X i) (X j) P)⁻¹ *
+      (of fun i k => covariance (X i) (Z k) P) * Δ ∧
+      B.rank ≤ Fintype.card H := by
+  have heq : B = (of fun i j => covariance (X i) (X j) P)⁻¹ *
+      (of fun i k => covariance (X i) (Z k) P) * Δ := by
+    ext i j
+    have hc := (isProjectionBias_iff_eq_inv hX hZ _ _ hdet).mp (hb j)
+    rw [mulVec_mulVec, ← col_mul_eq_mulVec_col] at hc
+    exact congrFun hc i
+  exact ⟨heq, heq ▸ (rank_mul_le_left _ _).trans (rank_le_card_width _)⟩
+
 /-- **Confounded regression decomposition.** On a probability space, take finite families of
 square-integrable observed and hidden histories `X,Z` and a square-integrable innovation `ε`
 uncorrelated with each `Xᵢ`. If `Y = μ + βᵀX + δᵀZ + ε` and `b` satisfies the projection
@@ -218,7 +243,7 @@ if `1−D` is invertible, `x` extends to a solution of the two balance equations
 exactly when `x = u + B(1−D)⁻¹v + (A + B(1−D)⁻¹C)x`. This eliminates a hidden response, not a
 random spike history.
 
-Sources: Brinkman et al. (2018), Eq. (2); the affine Schur-complement equivalence is derived here. -/
+Sources: Brinkman et al. (2018), Eq. (2); the affine Schur equivalence is derived here. -/
 theorem exists_hidden_response_iff {O H 𝕜 : Type*} [Fintype O] [Fintype H] [DecidableEq H]
     [Field 𝕜] (A : Matrix O O 𝕜) (B : Matrix O H 𝕜)
     (C : Matrix H O 𝕜) (D : Matrix H H 𝕜) (hD : IsUnit (1 - D).det)
@@ -264,7 +289,8 @@ row-sum test, not a characterization of stochastic stationarity.
 
 Sources: Wang and Shojaie (2021), §4, Assumption 4 (absolute kernel mass row sums);
 the matrix implication is derived here. -/
-theorem hidden_spectralRadius_lt_one {H : Type*} [Fintype H] (D : Matrix H H ℂ) (r : ℝ≥0) (hr : r < 1)
+theorem hidden_spectralRadius_lt_one {H : Type*} [Fintype H] (D : Matrix H H ℂ) (r : ℝ≥0)
+    (hr : r < 1)
     (h : ∀ i, ∑ j, ‖D i j‖₊ ≤ r) : spectralRadius ℂ D < 1 := by
   classical
   have hnorm : ‖D‖₊ ≤ r := by
@@ -282,7 +308,8 @@ row-sum bound); the hidden-block implication is derived here from Assumption 4. 
 theorem hidden_integrated_spectralRadius_lt_one {O H : Type*} [Fintype O] [Fintype H]
     (K : H → O ⊕ H → ℝ →₁[volume.restrict (Set.Ioi (0 : ℝ))] ℝ) (r : ℝ≥0) (hr : r < 1)
     (hrow : ∀ i, ∑ j, (∫ s in Set.Ioi (0 : ℝ), |K i j s|) ≤ (r : ℝ)) :
-    spectralRadius ℂ (of fun i j : H => (((∫ s in Set.Ioi (0 : ℝ), K i (.inr j) s) : ℝ) : ℂ)) < 1 := by
+    spectralRadius ℂ
+      (of fun i j : H => ((∫ s in Set.Ioi (0 : ℝ), K i (.inr j) s : ℝ) : ℂ)) < 1 := by
   classical
   apply hidden_spectralRadius_lt_one _ r hr
   intro i
@@ -291,8 +318,10 @@ theorem hidden_integrated_spectralRadius_lt_one {O H : Type*} [Fintype O] [Finty
   have hpos : 0 ≤ ∑ j : O, ∫ s in Set.Ioi (0 : ℝ), |K i (.inl j) s| :=
     Finset.sum_nonneg fun _ _ => integral_nonneg fun _ => abs_nonneg _
   have hsum : (∑ j : H, |∫ s in Set.Ioi (0 : ℝ), K i (.inr j) s|) ≤ (r : ℝ) :=
-    (Finset.sum_le_sum fun _ _ => abs_integral_le_integral_abs).trans
-      ((le_add_of_nonneg_left hpos).trans hall)
+    calc
+      _ ≤ ∑ j : H, ∫ s in Set.Ioi (0 : ℝ), |K i (.inr j) s| :=
+        Finset.sum_le_sum fun j _ => abs_integral_le_integral_abs
+      _ ≤ _ := (le_add_of_nonneg_left hpos).trans hall
   apply NNReal.coe_le_coe.mp
   simpa [Complex.norm_real, Real.norm_eq_abs] using hsum
 
