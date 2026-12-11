@@ -25445,6 +25445,7 @@
   "WantedExt/AlgebraicGeometry/ExtendedAmitsurWanted": {"to": "AlgebraicGeometry/algebraic-stacks", "title": "Flat topologies and descent theory", "folder": "flat-descent"},
   "WantedExt/AlgebraicGeometry/FaltingsHeightWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Stable Faltings height"},
   "WantedExt/AlgebraicGeometry/FaltingsWanted": {"to": "AlgebraicGeometry/arithmetic-geometry", "title": "Faltings's theorem"},
+  "WantedExt/AlgebraicGeometry/FiberedInGroupoidsWanted": {"to": "AlgebraicGeometry/algebraic-stacks", "title": "Categories fibered in groupoids and stacks", "folder": "fibered-categories-and-stacks"},
   "WantedExt/AlgebraicGeometry/FiniteEtaleSepClosedWanted": {"to": "AlgebraicGeometry/grothendieck-topologies", "title": "The étale fundamental group and first étale cohomology"},
   "WantedExt/AlgebraicGeometry/GaudronRemondIsogenyWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Gaudron–Rémond isogeny estimate"},
   "WantedExt/AlgebraicGeometry/GroupSchemesWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Flatness and etaleness criteria", "folder": "flatness-and-etaleness-criteria-steps"},
