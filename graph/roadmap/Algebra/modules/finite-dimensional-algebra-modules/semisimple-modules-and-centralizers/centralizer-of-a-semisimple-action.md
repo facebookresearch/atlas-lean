@@ -15,7 +15,7 @@ Let $V$ be a vector space of finite dimension over a field $F$ and let $A$ be a 
 
 ## Expansion
 
-Attach Schur’s lemma for arbitrary associative algebras, simplicity of matrices over a division algebra, and semisimplicity of finite products of simple algebras (Examples 7.19(a), 7.33 and Lemma 7.24).
+Attach Schur's lemma for finite-dimensional algebras over a field, simplicity of matrices over a division algebra, and semisimplicity of finite products of simple algebras (Examples 7.19(a), 7.33 and Lemma 7.24).
 
 ## Sources
 
