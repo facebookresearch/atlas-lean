@@ -1,0 +1,38 @@
+# Capacitary weak bound for the centered maximal function
+
+Fix $1<p<\infty$. For a real $u\in W^{1,p}(\mathbb R^n)$, let $Mu(x)$ be the supremum over $r>0$ of the average of $|u|$ on the open Euclidean ball $B(x,r)$, with respect to Lebesgue volume. There is a constant $C=C(n,p)$ such that for every $\lambda>0$,
+
+$$
+\operatorname{Cap}_p\bigl(\{x\in\mathbb R^n:Mu(x)>\lambda\}\bigr)
+\le \frac{C}{\lambda^p}\int_{\mathbb R^n}\bigl(|u|^p+|\nabla u|^p\bigr)\,dy.
+$$
+
+Use the full-energy capacity: $\operatorname{Cap}_p(A)$ is the infimum of
+
+$$
+\int_{\mathbb R^n}\bigl(|v(y)|^p+|\nabla v(y)|^p\bigr)\,dy
+$$
+
+over real $v\in W^{1,p}(\mathbb R^n)$ with $v\ge1$ Lebesgue-almost everywhere on some open neighborhood of $A$. Here $\nabla v$ is the weak gradient with its Euclidean norm; if the admissible class is empty, the infimum is $+\infty$.
+
+## Depends on
+
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [Weak derivative](../../../../Analysis/function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [Lebesgue integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
+
+## Proof depends on
+
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): use the energy of the admissible test $Mu/\lambda$ as an upper bound on the infimum.
+
+## Expansion
+
+Supply the openness of the strict maximal superlevel set and the Sobolev norm estimate (5.5) from Theorem 5.4 used in Theorem 4.29 (pp. 109, 123).
+
+## Sources
+
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.4, Theorem 4.29, p. 109](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=112); [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95) and [§5.1, Definition 5.1, p. 121](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=124) specify capacity and the maximal function.
