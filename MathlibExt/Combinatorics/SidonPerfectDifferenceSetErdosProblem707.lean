@@ -239,6 +239,15 @@ that $\{1,2,4,8\}$ cannot be extended to a perfect difference set modulo $p^2+p+
 $p$, and also that $\{1,2,4,8,13\}$ cannot be extended to any perfect difference set." Their paper
 is B. Alexeev and D. G. Mixon, Proc. Natl. Acad. Sci. U.S.A. 123(21) (2026).
 
+As of 7 December 2026, the Lean statement `sidonExtendsToPrimePerfectDifferenceSet_refuted` is
+proved in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom
+check: only `propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). Its refereed source is B. Alexeev and D. G. Mixon, Proc.
+Natl. Acad. Sci. U.S.A. 123(21) (2026), https://doi.org/10.1073/pnas.2531760123, in the form of its
+Theorem 8 (numbering of arXiv:2510.19804v2): "The finite Sidon set $\{1,2,4,8\}$, which is the first
+*four* terms of the Mian–Chowla sequence, does not extend to a finite perfect difference set modulo
+$v=p^{2}+p+1$ for any prime $p$."
+
 Source: B. Alexeev and D. G. Mixon, Forbidden Sidon subsets of perfect difference sets, featuring a
 human-assisted proof, Proc. Natl. Acad. Sci. U.S.A. 123(21) (2026),
 https://doi.org/10.1073/pnas.2531760123 (abstract); T. F. Bloom, Erdős Problems, Problem #707,
@@ -423,6 +432,15 @@ The abstract of B. Alexeev and D. G. Mixon's paper states: "… Paul Erdős repe
 “favorite” conjectures: every finite Sidon set can be extended to a finite perfect difference set.
 We establish that {1, 2, 4, 8, 13} is a counterexample to this conjecture." erdosproblems.com/707
 adds: "Hall proved that $\{1,3,9,10,13\}$ cannot be extended to any perfect difference set."
+
+As of 7 December 2026, the Lean statement `sidonExtendsToPerfectDifferenceSet_refuted` is proved in
+this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). Its refereed source is B. Alexeev and D. G. Mixon, Proc.
+Natl. Acad. Sci. U.S.A. 123(21) (2026), https://doi.org/10.1073/pnas.2531760123, in the form of its
+Theorem 9 (numbering of arXiv:2510.19804v2): "The finite Sidon set $\{1,2,4,8,13\}$, which is the
+first *five* terms of the Mian–Chowla sequence, does not extend to a finite perfect difference set
+modulo any $v>0$."
 
 Source: B. Alexeev and D. G. Mixon, Forbidden Sidon subsets of perfect difference sets, featuring a
 human-assisted proof, Proc. Natl. Acad. Sci. U.S.A. 123(21) (2026),

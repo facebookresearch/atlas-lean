@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/RamseyFiveFiveLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b17a9be870dc2f68371d7878d376dd9d0f9678333da602dafe49c7444dd38ea", "rationale": "Move Exoo's lower bound for R(5,5) from WantedExt/Combinatorics/SimpleGraph/SmallRamseyNumbersWanted.lean when proving it, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SimpleGraph/SmallRamseyNumbersWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
-  ]
-}
