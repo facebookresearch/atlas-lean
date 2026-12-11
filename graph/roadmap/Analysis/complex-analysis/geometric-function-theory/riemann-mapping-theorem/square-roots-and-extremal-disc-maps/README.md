@@ -1,6 +1,6 @@
 # Square roots and extremal disc maps
 
-These pages explain how square roots of nowhere-zero holomorphic functions lead to a disc map and how an omitted value gives a larger derivative at the base point.
+These pages cover the global square-root property, derivative comparison for injections omitting a disc value, and the relation to disc maps and simple connectedness of plane domains.
 
 - [The global holomorphic square-root property of a plane domain](global-square-root-property.md)
 - [An omitted disc value gives a strict improvement of the base-point derivative](derivative-improvement-at-an-omitted-value.md)
