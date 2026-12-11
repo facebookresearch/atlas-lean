@@ -23,4 +23,4 @@ Use addition coefficient by coefficient and the finite convolution sum in each d
 
 ## Sources
 
-- N. Epstein and J. Shapiro, [*A Dedekind–Mertens theorem for power series rings*](https://arxiv.org/pdf/1402.1100v2), arXiv:1402.1100v2 (8 October 2014), §2, proof of Lemma 2.4, p. 4 (subadditivity), and proof of Corollary 2.7, p. 7 (the product inclusion), in the Noetherian setting. Published in *Proceedings of the American Mathematical Society* 144 (2016), 917–924.
+- N. Epstein and J. Shapiro, [*A Dedekind–Mertens theorem for power series rings*](https://arxiv.org/pdf/1402.1100v2), arXiv:1402.1100v2 (8 October 2014), §2, proof of Lemma 2.2, p. 3, for the use of subadditivity over a Noetherian ring; proof of Corollary 2.7, p. 7, for the product inclusion. Published in *Proceedings of the American Mathematical Society* 144 (2016), 917–924.
