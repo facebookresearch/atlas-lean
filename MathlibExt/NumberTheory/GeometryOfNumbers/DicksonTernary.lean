@@ -54,7 +54,9 @@ private lemma from_even {n : ℕ} {x y z : ℤ} (h : x ^ 2 + y ^ 2 + z ^ 2 = 2 *
 /-- **Dickson's $(1,1,2)$ ternary form.** The integers $n\ge0$ not represented by
 $x^2+y^2+2z^2$ are exactly $2\cdot4^a(8b+7)$.
 
-Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §15.12, Theorems 15.39 and 15.40, pp. 105–106. -/
+Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015,
+§15.12, Theorem 15.39, p. 105 (states the criterion for positive integers; the Lean theorem
+also includes zero). -/
 public theorem dickson_one_one_two (n : ℕ) : (∃ x y z : ℤ, x ^ 2 + y ^ 2 + 2*z^2 = n) ↔
     ¬ ∃ a b : ℕ, n = 2 * 4 ^ a * (8*b+7) := by
   have H : (∃ x y z : ℤ, x^2+y^2+2*z^2=n) ↔ Three (2*n) := by
@@ -79,7 +81,9 @@ public theorem dickson_one_one_two (n : ℕ) : (∃ x y z : ℤ, x ^ 2 + y ^ 2 +
 /-- **Dickson's $(1,2,2)$ ternary form.** The integers $n\ge0$ not represented by
 $x^2+2y^2+2z^2$ are exactly $4^a(8b+7)$, the same exceptions as for three squares.
 
-Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §15.12, Theorems 15.39 and 15.40, pp. 105–106. -/
+Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015,
+§15.12, Theorem 15.40, pp. 105–106 (states the criterion for positive integers; the Lean
+theorem also includes zero). -/
 public theorem dickson_one_two_two (n : ℕ) : (∃ x y z : ℤ, x ^ 2 + 2*y^2 + 2*z^2 = n) ↔
     ¬ ∃ a b : ℕ, n = 4 ^ a * (8*b+7) := by
   rw [← three_iff]; constructor
