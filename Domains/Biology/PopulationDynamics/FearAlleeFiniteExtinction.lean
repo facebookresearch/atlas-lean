@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.SublinearExtinction
+import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ThresholdBarrier
 import MathlibExt.Analysis.ODE.ComparisonBounds
 import Mathlib.Tactic.FieldSimp
@@ -82,8 +83,10 @@ noncomputable def rates (q : Parameters) (s i p : ℝ) : ℝ × ℝ × ℝ :=
     q.d₂ * s ^ q.r * p + q.d₃ * i * p - q.a₂ * p)
 
 /-- **Solution on the nonnegative time axis.**
-For model parameters and three real trajectories `S,I,P`, at every `t ≥ 0` their derivatives
-are the three components of `rates` evaluated at `(max (S t) 0, max (I t) 0, max (P t) 0)`.
+For model parameters and three real trajectories `S,I,P`, their derivatives within `[0,∞)` at
+every `t ≥ 0` are the three components of `rates` evaluated at
+`(max (S t) 0, max (I t) 0, max (P t) 0)`. Only a right derivative is required at `t=0`;
+negative-time values are unrestricted.
 The positive-part extension specifies the otherwise undefined biological field outside the
 orthant; it agrees with (2.1) throughout the orthant, including its faces.
 
@@ -91,13 +94,33 @@ Sources: K. Antwi-Fordjour and E. M. Takyi, doi:10.3934/mbe.2026104, equation (2
 the positive-part extension off its state space is a convention used here. -/
 def IsSolution (q : Parameters) (S I P : ℝ → ℝ) : Prop :=
   ∀ t, 0 ≤ t → let v := rates q (max (S t) 0) (max (I t) 0) (max (P t) 0)
-    HasDerivAt S v.1 t ∧ HasDerivAt I v.2.1 t ∧ HasDerivAt P v.2.2 t
+    HasDerivWithinAt S v.1 (Ici 0) t ∧ HasDerivWithinAt I v.2.1 (Ici 0) t ∧
+      HasDerivWithinAt P v.2.2 (Ici 0) t
 
-private theorem nonneg_coordinate {x v : ℝ → ℝ} (hd : ∀ t, 0 ≤ t → HasDerivAt x (v t) t)
+-- Apply the two-sided threshold lemma to a linear extension, never to the original curve at 0.
+private theorem forward_barrier {x v : ℝ → ℝ} {a b c A : ℝ}
+    (hd : ∀ s, 0 ≤ s → HasDerivWithinAt x (v s) (Ici 0) s) (ha : 0 ≤ a) (hab : a ≤ b)
+    (hx : x a ≤ c) (hb : ∀ s ∈ Ico a b, c < x s → x s ≤ c + 1 → v s ≤ A * (x s - c)) :
+    x b ≤ c := by
+  let u := fun s => if 0 ≤ s then x s else x 0 + s • v 0
+  have hu (s : ℝ) (hs : 0 ≤ s) : u s = x s := ite_eq_left hs
+  have hd' (s : ℝ) (hs : 0 ≤ s) : HasDerivAt u (v s) s :=
+    BarrierDissipation.hasDerivAt_extend hd hs
+  have h := ThresholdBarrier.le_of_deriv_le_mul_sub (T := b - a) (c := c) (L := A)
+    (f := fun s => u (a + s)) (f' := fun s => v (a + s))
+    (fun s hs => (hd' (a + s) (add_nonneg ha hs.1)).comp_const_add a s)
+    (by simpa only [add_zero, hu a ha] using hx) (fun s hs => by
+      simp only [hu (a + s) (add_nonneg ha hs.1)]
+      exact hb (a + s) ⟨by linarith [hs.1], by linarith [hs.2]⟩)
+    (b - a) ⟨sub_nonneg.mpr hab, le_rfl⟩
+  simpa only [add_sub_cancel, hu b (ha.trans hab)] using h
+
+private theorem nonneg_coordinate {x v : ℝ → ℝ}
+    (hd : ∀ t, 0 ≤ t → HasDerivWithinAt x (v t) (Ici 0) t)
     (h0 : 0 ≤ x 0) (hz : ∀ t, x t ≤ 0 → v t = 0) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ x t := by
-  have h := ThresholdBarrier.le_of_deriv_le_mul_sub_Ici (f := fun s => -x s)
-    (c := 0) (L := 0) (fun s hs => (hd s hs).neg) (neg_nonpos.mpr h0)
-    (fun s _ hs _ => by simp [hz s (by linarith)]) t ht
+  have h := forward_barrier (x := fun s => -x s) (c := 0) (A := 0)
+    (fun s hs => (hd s hs).neg) le_rfl ht (neg_nonpos.mpr h0)
+    (fun s _ hs _ => by simp [hz s (by linarith)])
   simpa using h
 
 /-- **Nonnegative orthant invariance.**
@@ -118,9 +141,9 @@ theorem nonneg {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution q S I P)
 
 private theorem solution_rates {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution q S I P)
     {t : ℝ} (ht : 0 ≤ t) (hp : 0 ≤ S t ∧ 0 ≤ I t ∧ 0 ≤ P t) :
-    HasDerivAt S (rates q (S t) (I t) (P t)).1 t ∧
-    HasDerivAt I (rates q (S t) (I t) (P t)).2.1 t ∧
-    HasDerivAt P (rates q (S t) (I t) (P t)).2.2 t := by
+    HasDerivWithinAt S (rates q (S t) (I t) (P t)).1 (Ici 0) t ∧
+    HasDerivWithinAt I (rates q (S t) (I t) (P t)).2.1 (Ici 0) t ∧
+    HasDerivWithinAt P (rates q (S t) (I t) (P t)).2.2 (Ici 0) t := by
   simpa only [max_eq_left hp.1, max_eq_left hp.2.1, max_eq_left hp.2.2] using h t ht
 
 private theorem den_pos {k p : ℝ} (hk : 0 < k) (hp : 0 ≤ p) : 0 < 1 + k * p :=
@@ -149,11 +172,11 @@ theorem susceptible_first_zero {q : Parameters} {S I P : ℝ → ℝ} (h : IsSol
     ∃ T ∈ Ioc 0 (S 0 ^ (1 - q.r) / ((1 - q.r) * (q.d₀ * p₀))),
       S T = 0 ∧ ∀ s ∈ Ico 0 T, 0 < S s := by
   apply exists_first_zero_of_deriv_le_neg_mul_rpow q.r_lt_one (mul_pos q.d₀_pos hp₀) hS
-    (fun t ht => (h t ht).1.continuousAt.continuousWithinAt)
+    (fun t ht => (h t ht).1.continuousWithinAt)
   intro t ht hbefore
   obtain ⟨hs, hi, hp⟩ := nonneg h hS.le hI hP ht.le
   obtain ⟨hL, hK, hfloor⟩ := hphase t ht.le hbefore
-  refine ⟨_, (solution_rates h ht.le ⟨hs, hi, hp⟩).1, ?_⟩
+  refine ⟨_, (solution_rates h ht.le ⟨hs, hi, hp⟩).1.hasDerivAt (Ici_mem_nhds ht), ?_⟩
   have hb := mul_nonpos_of_nonneg_of_nonpos
     (mul_nonneg (div_nonneg (mul_nonneg q.b_pos.le hs) (den_pos q.k₁_pos hp).le)
       (sub_nonneg.mpr ((div_le_one q.K_pos).2 hK))) (sub_nonpos.mpr hL.le)
@@ -209,9 +232,11 @@ theorem weakAllee_bounds {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution 
   have posn := fun s (hs : 0 ≤ s) => nonneg h hS hI hP hs
   have eqs := fun s (hs : 0 ≤ s) => solution_rates h hs (posn s hs)
   have hB : ∀ s, 0 ≤ s → S s ≤ B := by
-    refine ThresholdBarrier.le_of_deriv_le_mul_sub_Ici (L := 0)
-      (fun s hs => (eqs s hs).1) (le_max_left _ _) ?_
-    intro s hs hex _
+    intro u hu
+    refine forward_barrier (A := 0) (fun s hs => (eqs s hs).1) le_rfl hu (le_max_left _ _) ?_
+    intro s hs
+    have hs := hs.1
+    intro hex _
     obtain ⟨h₁, h₂', h₃'⟩ := posn s hs
     have hb := birth_le h₁ h₂' h₃' hL
     have hcap : q.K ≤ S s := (le_max_right _ _).trans hex.le
@@ -223,9 +248,10 @@ theorem weakAllee_bounds {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution 
   refine ⟨hB t ht, ?_⟩
   change S t + I t + P t ≤ C
   have hbd : BddAbove (f '' Icc 0 B) := isCompact_Icc.bddAbove_image (by dsimp [f]; fun_prop)
-  refine ThresholdBarrier.le_of_deriv_le_mul_sub_Ici (c := C) (L := 0)
-    (fun s hs => ((eqs s hs).1.add (eqs s hs).2.1).add (eqs s hs).2.2) (le_max_left _ _)
-    (fun s hs hc _ => ?_) t ht
+  refine forward_barrier (x := fun s => S s + I s + P s) (c := C) (A := 0)
+    (fun s hs => ((eqs s hs).1.add (eqs s hs).2.1).add (eqs s hs).2.2) le_rfl ht
+    (le_max_left _ _) (fun s hs hc _ => ?_)
+  have hs := hs.1
   obtain ⟨h₁, h₂', h₃'⟩ := posn s hs
   have hm : f (S s) ≤ M := le_csSup hbd ⟨S s, ⟨h₁, hB s hs⟩, rfl⟩
   have hsum : M ≤ (S s + I s + P s) * μ :=
@@ -239,10 +265,11 @@ theorem weakAllee_bounds {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution 
 
 /-- **Susceptible-only equilibria.**
 For model parameters and any real `s`, the point `(s,0,0)` has zero vector field if and only
-if `s=0`, `s=K`, or `s=L`. Thus the threshold point occurs on the nonnegative axis only for
-`L≥0`, and coincides with another point at `L=0` or `L=K`.
+if `s=0`, `s=K`, or `s=L`. This algebraic classification imposes no feasibility restriction.
 
-Sources: K. Antwi-Fordjour and E. M. Takyi, doi:10.3934/mbe.2026104, §3.1, E₀–E₂. -/
+Sources: the all-real root classification is derived here from equation (2.1) of
+K. Antwi-Fordjour and E. M. Takyi, doi:10.3934/mbe.2026104. Section 3.1 lists E₀–E₂ and
+requires `0 < L ≤ K` for biological feasibility of E₂; at `L=K` it coincides with E₁. -/
 theorem susceptibleAxis_equilibria (q : Parameters) (s : ℝ) :
     rates q s 0 0 = (0, 0, 0) ↔ s = 0 ∨ s = q.K ∨ s = q.L := by
   have hk : 1 - s / q.K = 0 ↔ s = q.K := by
@@ -289,28 +316,25 @@ private theorem absorbed {q : Parameters} {S I P : ℝ → ℝ} (h : IsSolution 
   let g := fun s => q.b / (1 + q.k₁ * P s) * (1 - (S s + I s) / q.K) * (S s - q.L)
   have eqs := fun s (hs : 0 ≤ s) => solution_rates h hs (hn s hs)
   have hSc : ContinuousOn S (Icc T t) := fun s hs =>
-    (eqs s (hT.trans hs.1)).1.continuousAt.continuousWithinAt
+    (eqs s (hT.trans hs.1)).1.continuousWithinAt.mono (fun _ hu => hT.trans hu.1)
   have hIc : ContinuousOn I (Icc T t) := fun s hs =>
-    (eqs s (hT.trans hs.1)).2.1.continuousAt.continuousWithinAt
+    (eqs s (hT.trans hs.1)).2.1.continuousWithinAt.mono (fun _ hu => hT.trans hu.1)
   have hPc : ContinuousOn P (Icc T t) := fun s hs =>
-    (eqs s (hT.trans hs.1)).2.2.continuousAt.continuousWithinAt
+    (eqs s (hT.trans hs.1)).2.2.continuousWithinAt.mono (fun _ hu => hT.trans hu.1)
   have hden : ∀ s ∈ Icc T t, 1 + q.k₁ * P s ≠ 0 := fun s hs =>
     (den_pos q.k₁_pos (hn s (hT.trans hs.1)).2.2).ne'
   have hgc : ContinuousOn g (Icc T t) := by dsimp [g]; fun_prop (disch := assumption)
   obtain ⟨A, hA⟩ := isCompact_Icc.bddAbove_image hgc
-  have hb := ThresholdBarrier.le_of_deriv_le_mul_sub (f := fun s => S (T + s))
-    (T := t - T) (c := 0) (L := A)
-    (fun s hs => ((eqs (T + s) (by linarith [hs.1])).1).comp_const_add T s)
-    (by simpa using hz.le) (fun s hs _ _ => ?_) (t - T) ⟨sub_nonneg.mpr ht, le_rfl⟩
-  · exact le_antisymm (by simpa only [add_sub_cancel] using hb) (hn t (hT.trans ht)).1
-  · have hs' : T + s ∈ Icc T t := ⟨by linarith [hs.1], by linarith [hs.2]⟩
-    obtain ⟨hsn, hin, hpn⟩ := hn (T + s) (hT.trans hs'.1)
-    have hcomp := mul_le_mul_of_nonneg_right (hA (mem_image_of_mem g hs')) hsn
-    have hp := mul_nonneg (mul_nonneg q.d₀_pos.le (Real.rpow_nonneg hsn q.r)) hpn
-    have hi := div_nonneg (mul_nonneg (mul_nonneg q.e_pos.le hsn) hin) (den_pos q.k₂_pos hpn).le
-    dsimp [rates, g] at hcomp ⊢
-    simp only [div_eq_mul_inv] at hcomp hi ⊢
-    linarith only [hcomp, hi, hp]
+  apply le_antisymm _ (hn t (hT.trans ht)).1
+  refine forward_barrier (c := 0) (A := A) (fun s hs => (eqs s hs).1) hT ht hz.le ?_
+  intro s hs _ _
+  obtain ⟨hsn, hin, hpn⟩ := hn s (hT.trans hs.1)
+  have hcomp := mul_le_mul_of_nonneg_right (hA (mem_image_of_mem g (Ico_subset_Icc_self hs))) hsn
+  have hp := mul_nonneg (mul_nonneg q.d₀_pos.le (Real.rpow_nonneg hsn q.r)) hpn
+  have hi := div_nonneg (mul_nonneg (mul_nonneg q.e_pos.le hsn) hin) (den_pos q.k₂_pos hpn).le
+  dsimp [rates, g] at hcomp ⊢
+  simp only [div_eq_mul_inv] at hcomp hi ⊢
+  linarith only [hcomp, hi, hp]
 
 /-- **Cascade after susceptible extinction.**
 Fix model parameters and a solution of the positive-part extension of (2.1).
@@ -331,26 +355,29 @@ theorem cascade_after_first_zero {q : Parameters} {S I P : ℝ → ℝ} (h : IsS
   have he := fun t (ht : T ≤ t) => absorbed h hn hT hz ht
   have eqs := fun t (ht : T ≤ t) => solution_rates h (hT.trans ht) (hn t (hT.trans ht))
   have hlim : Tendsto I atTop (nhds 0) := by
-    apply ComparisonBounds.tendsto_zero_of_decay (T := T) (a := fun t => q.d₁ * P t + q.a₁) q.a₁_pos
+    apply ComparisonBounds.tendsto_zero_of_decay (T := T + 1)
+      (a := fun t => q.d₁ * P t + q.a₁) q.a₁_pos
     · intro t ht
-      apply (eqs t ht).2.1.congr_deriv
-      simp [rates, he t ht]
+      have hTt : T ≤ t := by linarith
+      apply ((eqs t hTt).2.1.hasDerivAt (Ici_mem_nhds (by linarith))).congr_deriv
+      simp [rates, he t hTt]
       ring
     · intro t ht
-      linarith [mul_nonneg q.d₁_pos.le (hn t (hT.trans ht)).2.2]
+      linarith [mul_nonneg q.d₁_pos.le (hn t (by linarith)).2.2]
   refine ⟨he, hlim, ?_⟩
   have hδ : 0 < q.a₂ / (2 * q.d₃) := div_pos q.a₂_pos (by linarith [q.d₃_pos])
   obtain ⟨u, hu⟩ := eventually_atTop.1 (hlim.eventually (gt_mem_nhds hδ))
-  apply ComparisonBounds.tendsto_zero_of_decay (T := max T u)
+  apply ComparisonBounds.tendsto_zero_of_decay (T := max (T + 1) u)
     (a := fun t => q.a₂ - q.d₃ * I t) (show 0 < q.a₂ / 2 by linarith [q.a₂_pos])
   · intro t ht
-    have ht' := (le_max_left T u).trans ht
-    apply (eqs t ht').2.2.congr_deriv
+    have ht1 := (le_max_left (T + 1) u).trans ht
+    have ht' : T ≤ t := by linarith
+    apply ((eqs t ht').2.2.hasDerivAt (Ici_mem_nhds (by linarith))).congr_deriv
     simp [rates, he t ht', Real.zero_rpow q.r_pos.ne']
     ring
   · intro t ht
     have hx := (lt_div_iff₀ (show 0 < 2 * q.d₃ by linarith [q.d₃_pos])).1
-      (hu t ((le_max_right T u).trans ht))
+      (hu t ((le_max_right (T + 1) u).trans ht))
     linarith only [hx]
 
 /-- **An unbounded solution on the predator-free face.**
@@ -373,6 +400,8 @@ theorem unbounded_predatorFree_solution (q : Parameters) (hL : q.L = q.K + q.K *
   have hI (t : ℝ) : 0 < I t := mul_pos hi (Real.exp_pos _)
   constructor
   · intro t _
+    apply And.imp HasDerivAt.hasDerivWithinAt
+      (And.imp HasDerivAt.hasDerivWithinAt HasDerivAt.hasDerivWithinAt)
     change HasDerivAt (fun _ : ℝ => q.K) (rates q (max q.K 0) (max (I t) 0) (max 0 0)).1 t ∧
       HasDerivAt I (rates q (max q.K 0) (max (I t) 0) (max 0 0)).2.1 t ∧
       HasDerivAt (fun _ : ℝ => 0) (rates q (max q.K 0) (max (I t) 0) (max 0 0)).2.2 t

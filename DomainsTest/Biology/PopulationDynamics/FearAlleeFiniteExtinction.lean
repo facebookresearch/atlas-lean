@@ -25,6 +25,16 @@ example {q : Parameters} (h : q.L < 0) {s : ℝ} (hs : 0 ≤ s) :
 -- Explicit zero trajectory tests the non-Lipschitz boundary with no predator pressure.
 example (q : Parameters) : IsSolution q (fun _ => 0) (fun _ => 0) (fun _ => 0) := by
   intro t _
-  simpa [rates, Real.zero_rpow q.r_pos.ne'] using
-    And.intro (hasDerivAt_const t (0 : ℝ))
-      (And.intro (hasDerivAt_const t (0 : ℝ)) (hasDerivAt_const t (0 : ℝ)))
+  have h := (hasDerivAt_const t (0 : ℝ)).hasDerivWithinAt (s := Set.Ici 0)
+  simpa [rates, Real.zero_rpow q.r_pos.ne'] using And.intro h (And.intro h h)
+
+-- This trajectory has a corner at zero: it is -t for negative times but identically zero
+-- on the solution domain. A two-sided derivative at time zero would reject it.
+example (q : Parameters) :
+    IsSolution q (fun t : ℝ => max (-t) 0) (fun _ => 0) (fun _ => 0) := by
+  intro t ht
+  have h := (hasDerivAt_const t (0 : ℝ)).hasDerivWithinAt (s := Set.Ici 0)
+  have hz (s : ℝ) (hs : s ∈ Set.Ici 0) : max (-s) 0 = 0 := max_eq_right (neg_nonpos.mpr hs)
+  have hc : HasDerivWithinAt (fun s : ℝ => max (-s) 0) 0 (Set.Ici 0) t :=
+    h.congr hz (hz t ht)
+  simpa [rates, hz t ht, Real.zero_rpow q.r_pos.ne'] using And.intro hc (And.intro h h)
