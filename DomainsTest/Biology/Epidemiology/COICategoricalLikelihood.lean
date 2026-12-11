@@ -58,3 +58,33 @@ example (P : Fin 3 → ℝ) (e₁ e₂ : ℝ) (B : Fin 0 → Fin 3 → Call) :
 
 example (M : Fin 2 → ℕ+) (e₁ e₂ : ℝ) (B : Fin 2 → Fin 0 → Call) :
     likelihood M (fun j => j.elim0) e₁ e₂ B = 1 := by simp [likelihood]
+
+private def singleLocus (m : ℕ) (p : ℝ) : Parameters 1 1 :=
+  ⟨fun _ => m, fun _ => p, 0, 0⟩
+
+-- One major call, cap two: increasing COI takes weight from 1/4 to 1/8. The reverse move
+-- is always accepted. A frequency proposal has the analogous likelihood ratio.
+example : let B : Fin 1 → Fin 1 → Call := fun _ _ => .major
+    let x := singleLocus 1 (1 / 2)
+    let y := singleLocus 2 (1 / 2)
+    posteriorWeight 2 B x = 1 / 4 ∧ posteriorWeight 2 B y = 1 / 8 ∧
+      mhAcceptance 2 B x y = 1 / 2 ∧ mhAcceptance 2 B y x = 1 ∧
+      mhAcceptance 2 B x (singleLocus 1 (1 / 4)) = 1 / 2 := by
+  norm_num [mhAcceptance, posteriorWeight, Parameters.InPriorSupport, singleLocus, Set.mem_Icc,
+    likelihood, trueProb, Nat.toPNat', Nat.succPNat]
+
+-- A move below one, above the prior cap, or outside the unit interval is rejected, not clipped.
+example : let B : Fin 1 → Fin 1 → Call := fun _ _ => .major
+    let x := singleLocus 1 1
+    mhAcceptance 2 B x (singleLocus 0 1) = 0 ∧ mhAcceptance 2 B x (singleLocus 3 1) = 0 ∧
+      mhAcceptance 2 B x (singleLocus 1 (3 / 2)) = 0 := by
+  norm_num [mhAcceptance, posteriorWeight, Parameters.InPriorSupport, singleLocus, Set.mem_Icc,
+    likelihood, trueProb, Nat.toPNat', Nat.succPNat]
+
+-- In-support states too can have zero likelihood: a true mixed call needs at least two lineages.
+example : let B : Fin 1 → Fin 1 → Call := fun _ _ => .mixed
+    let x := singleLocus 1 (1 / 2)
+    let y := singleLocus 2 (1 / 2)
+    mhAcceptance 2 B x y = 1 ∧ mhAcceptance 2 B y x = 0 ∧ mhAcceptance 2 B x x = 0 := by
+  norm_num [mhAcceptance, posteriorWeight, Parameters.InPriorSupport, singleLocus, Set.mem_Icc,
+    likelihood, trueProb, Nat.toPNat', Nat.succPNat]

@@ -15,6 +15,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -240,5 +241,110 @@ theorem identifiable_of_observedProb_eq {m n : ℕ+} {p q e₁ e₂ : ℝ}
     (le_of_not_gt (not_lt_coi_of_equal_powers hq ha hb))
   subst n
   exact ⟨rfl, (pow_left_inj₀ hp.1.le hq.1.le m.pos.ne').mp ha⟩
+
+/-! ## Uniform-prior posterior and coordinatewise Metropolis–Hastings updates -/
+
+/-- A proposed parameter vector `(M, P, e₁, e₂)`: one lineage count per host, one frequency
+per locus and two readout error rates. Proposals outside the prior support are representable;
+in particular, decrementing a count of one proposes zero rather than one. -/
+structure Parameters (n k : ℕ) where
+  coi : Fin n → ℕ
+  freq : Fin k → ℝ
+  homoError : ℝ
+  mixedError : ℝ
+
+/-- The support in Chang et al., S1 File, Text A: `1 ≤ Mᵢ ≤ cap` for every host, and every
+`Pⱼ`, `e₁` and `e₂` in `[0,1]`. Fixed errors restrict the model to a slice of this support. -/
+def Parameters.InPriorSupport {n k : ℕ} (x : Parameters n k) (cap : ℕ+) : Prop :=
+  (∀ i, 0 < x.coi i ∧ x.coi i ≤ (cap : ℕ)) ∧ (∀ j, x.freq j ∈ Set.Icc 0 1) ∧
+    x.homoError ∈ Set.Icc 0 1 ∧ x.mixedError ∈ Set.Icc 0 1
+
+/-- The unnormalized posterior weight relative to counting measure for COIs and Lebesgue
+measure for the continuous parameters is `L(M,P | B; e₁,e₂) / cap^n` on the prior support,
+zero outside. Each of the `n` independent uniform counts contributes `1/cap`; each uniform
+unit-interval density contributes one. This is not divided by the data evidence.
+Source: Chang et al., S1 File, Text A, “Sampling procedure for categorical method”. -/
+noncomputable def posteriorWeight {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call) (x : Parameters n k) : ℝ := by
+  classical
+  exact if x.InPriorSupport cap then
+    likelihood (fun i => (x.coi i).toPNat') x.freq x.homoError x.mixedError B / (cap : ℝ) ^ n
+  else 0
+
+theorem posteriorWeight_nonneg {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call) (x : Parameters n k) :
+    0 ≤ posteriorWeight cap B x := by
+  unfold posteriorWeight
+  split
+  · rename_i hx
+    exact div_nonneg (likelihood_nonneg _ hx.2.1 hx.2.2.1 hx.2.2.2 B) (by positivity)
+  · exact le_rfl
+
+/-- The acceptance probability for a symmetric proposal from `x` to `y`. In Chang et al.,
+S1 File, Text A, Eqs. (s2)–(s4), one coordinate changes at a time: an equiprobable `±1` COI
+step, or a centered normal increment (variance `0.1` for a frequency, `0.0001` for an error).
+Given such a proposal and positive current weight, the probability is `min(1, w(y)/w(x))`.
+Zero-weight proposals are rejected; from zero weight we use the convention of accepting a
+positive-weight proposal. This defines acceptance conditional on a proposal, not its generation. -/
+noncomputable def mhAcceptance {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call) (x y : Parameters n k) : ℝ :=
+  if posteriorWeight cap B y = 0 then 0
+  else if posteriorWeight cap B x ≤ posteriorWeight cap B y then 1
+  else posteriorWeight cap B y / posteriorWeight cap B x
+
+theorem mhAcceptance_eq_min {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call) (x y : Parameters n k)
+    (hx : 0 < posteriorWeight cap B x) : mhAcceptance cap B x y =
+      min 1 (posteriorWeight cap B y / posteriorWeight cap B x) := by
+  by_cases hy : posteriorWeight cap B y = 0
+  · simp [mhAcceptance, hy]
+  by_cases hxy : posteriorWeight cap B x ≤ posteriorWeight cap B y
+  · simp [mhAcceptance, hy, hxy, min_eq_left ((one_le_div hx).mpr hxy)]
+  · simp [mhAcceptance, hy, hxy, min_eq_right ((div_le_one hx).mpr (le_of_not_ge hxy))]
+
+/-- On support the prior constants cancel, so the acceptance probability is the ratio of the
+proposed and current *likelihoods*, capped at one, when the current weight is positive. -/
+theorem mhAcceptance_eq_likelihood_ratio {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call)
+    {x y : Parameters n k} (hx : x.InPriorSupport cap) (hy : y.InPriorSupport cap)
+    (hw : 0 < posteriorWeight cap B x) : mhAcceptance cap B x y = min 1
+      (likelihood (fun i => (y.coi i).toPNat') y.freq y.homoError y.mixedError B /
+        likelihood (fun i => (x.coi i).toPNat') x.freq x.homoError x.mixedError B) := by
+  rw [mhAcceptance_eq_min cap B x y hw]
+  simp only [posteriorWeight, if_pos hx, if_pos hy]
+  rw [div_div_div_cancel_right₀ (show (cap : ℝ) ^ n ≠ 0 by positivity)]
+
+@[simp] theorem mhAcceptance_of_outside {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call)
+    (x : Parameters n k) {y : Parameters n k} (hy : ¬ y.InPriorSupport cap) :
+    mhAcceptance cap B x y = 0 := by simp [mhAcceptance, posteriorWeight, hy]
+
+theorem mhAcceptance_mem_Icc {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call) (x y : Parameters n k) :
+    mhAcceptance cap B x y ∈ Set.Icc 0 1 := by
+  unfold mhAcceptance
+  split
+  · exact ⟨le_rfl, zero_le_one⟩
+  split
+  · exact ⟨zero_le_one, le_rfl⟩
+  · rename_i hxy
+    have hlt := lt_of_not_ge hxy
+    have hpos := (posteriorWeight_nonneg cap B y).trans_lt hlt
+    exact ⟨div_nonneg (posteriorWeight_nonneg cap B y) hpos.le, (div_le_one hpos).mpr hlt.le⟩
+
+/-- For the symmetric coordinate proposals, the accepted forward and reverse target weights
+agree: `w(x) α(x,y) = w(y) α(y,x)`. Multiplying both sides by their common proposal mass or
+density yields the pointwise detailed-balance identity (derived here). -/
+theorem mhAcceptance_balance {n k : ℕ} (cap : ℕ+)
+    (B : Fin n → Fin k → Call) (x y : Parameters n k) :
+    posteriorWeight cap B x * mhAcceptance cap B x y =
+      posteriorWeight cap B y * mhAcceptance cap B y x := by
+  have flow (u v : Parameters n k) : posteriorWeight cap B u * mhAcceptance cap B u v =
+      min (posteriorWeight cap B u) (posteriorWeight cap B v) := by
+    rcases (posteriorWeight_nonneg cap B u).eq_or_lt with hu | hu
+    · simp [← hu, min_eq_left (posteriorWeight_nonneg cap B v)]
+    · rw [mhAcceptance_eq_min cap B u v hu, mul_min_of_nonneg _ _ hu.le, mul_one,
+        mul_comm (posteriorWeight cap B u) (_ / _), div_mul_cancel₀ _ hu.ne']
+  rw [flow, flow, min_comm]
 
 end Domains.Biology.Epidemiology.COICategoricalLikelihood
