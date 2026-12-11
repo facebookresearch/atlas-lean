@@ -43,7 +43,9 @@ squared correlation, $1/(|V||W|)$, with every parity of the joint input. A linea
 maps a binary linear functional's output bit $t$ to the sign $(-1)^t$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.3, Propositions 6.27–6.28, p. 152. -/
+May 2021 edition, Propositions 6.27–6.28, p. 152, state bentness preservation by block
+product, signed-character multiplication and invertible linear changes of variables on binary
+cubes. The combined affine-space formulation is proved here. -/
 theorem bent_table_affine_products {V W : Type*} [AddCommGroup V] [AddCommGroup W]
     [Module (ZMod 2) V] [Module (ZMod 2) W] [Fintype V] [Fintype W]
     (f : V → ℝ) (g : W → ℝ)
@@ -81,8 +83,9 @@ satisfying $(2p-1)^2=1/N$. This applies in particular to the joint oracle obtain
 two bent tables by an affine change of variables and a signed parity multiplier.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.3, Propositions 6.27–6.28, p. 152.
-The prediction formulation interprets the flat correlations as agreement probabilities. -/
+May 2021 edition, Propositions 6.27–6.28, p. 152, preserve bentness under the indicated
+operations. The exact equation relating the quality of each affine prediction to the domain
+size after composition is proved here. -/
 theorem bent_parity_prediction_accuracy {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [Fintype V] (f : V → ℝ) (sign : ∀ x, f x = 1 ∨ f x = -1)
     (flat : ∀ l : V →ₗ[ZMod 2] ZMod 2,
