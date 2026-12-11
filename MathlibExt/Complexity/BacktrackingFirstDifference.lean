@@ -55,11 +55,9 @@ steps, the final address starts with the target's first $h$ bits. Addresses in t
 store their most recent branch first. For first-difference search the target bits name
 the nested halves containing the first unequal position; additional bits extend its leaf.
 
-Source: A. Rao and A. Yehudayoff, [*Communication
-Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf), 2016-02-22 author
-draft, Exercise 3.2(2), p. 51, asks for a correct-choice excess criterion in the
-first-difference protocol. The deterministic bound for arbitrary target paths and the stated
-root/backtracking convention is proved here. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem backtracking_first_difference (bits : ℕ → Bool) (h T : ℕ) (w : ℕ → List Bool)
     (start : w 0 = [])
     (move : ∀ i < T, w (i + 1) = (w i).tail ∨ ∃ b, w (i + 1) = b :: w i) :
