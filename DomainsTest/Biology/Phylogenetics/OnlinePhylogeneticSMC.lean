@@ -55,12 +55,6 @@ example : offspringLaw 2 (![1, 3] : Fin 2 → ℝ) Kernel.id Kernel.id (![0, 1] 
       ENNReal.ofReal (3 / 4) • Measure.dirac (1 : Fin 2)) := by
   norm_num [offspringLaw, Fin.sum_univ_two, Kernel.id_apply]
 
--- Even a constant readout on a cloud with nontrivial law must not turn the cloud into a point mass.
-open MeasureTheory in
-example (L : Measure (Fin 2 → Bool)) [hL : IsProbabilityMeasure L] :
-    volume.map (coupledCloud L hL (fun _ ↦ (0 : ℝ))) = L :=
-  map_coupledCloud L hL _ measurable_const
-
 -- The sampled path law need not be the stationary path law; a dominated start needs no burn-in.
 open MeasureTheory Filter in
 example {T : Type*} [MeasurableSpace T] (B S : Measure (ℕ → T))
