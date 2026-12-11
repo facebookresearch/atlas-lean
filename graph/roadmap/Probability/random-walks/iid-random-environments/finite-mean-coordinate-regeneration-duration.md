@@ -27,7 +27,7 @@ Give pages to the development's ingredients of this proof, and list them under P
 - The crossing estimate makes $P(a_N<N^{-1/2})$ decay rapidly, for the environment law $P$ and the quenched crossing probabilities $a_N$ of [Small quenched crossing probabilities are rare](small-quenched-crossing-probabilities-are-rare.md) (`bad_crossing_rapidDecay`).
 - Confinement before exit from a height strip: there are $C>0$ and $0<\varepsilon\le1$ such that, for every $N$, the $P_0$-probability that some time $n$ has $0\le\langle X_j,u\rangle\le N$ for all $j\le n$ and a signed coordinate of $X_n$ above $C(N+1)^2$ is at most $2d(1-\varepsilon)^N$ (`spatial_confinement`).
 - From these two, there is an integer $A>0$ such that the $P_0$-probability that $0\le\langle X_j,u\rangle<N+1$ for all $j\le A(N+1)^{2d+1}$ decays rapidly (`stripTime_rapidDecay`), and the $P_0$-probability of reaching height $(N+1)^2$ for the first time at a time $n$ with no true record among the times $1,\dots,n$ decays rapidly (`noTruePastSquare_rapidDecay`).
-- Hence $P^+_u(|W_0|>A(N+1)^{4d+2})$ decays rapidly for some integer $A>0$ (`duration_polynomial_rapidDecay`), and such a tail makes a natural-valued variable integrable (`natural_integrable_of_polynomial_rapid_tail`).
+- Hence, with that $A$, $P^+_u(|W_0|>A(N+1)^{4d+2})$ decays rapidly (`duration_polynomial_rapidDecay`), and such a tail makes a natural-valued variable integrable (`natural_integrable_of_polynomial_rapid_tail`).
 
 ## Sources
 
