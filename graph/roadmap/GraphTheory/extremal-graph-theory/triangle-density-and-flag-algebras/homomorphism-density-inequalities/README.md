@@ -9,5 +9,18 @@ The graph case proceeds from a discrete polynomial sign test to an inequality be
 - [A penalty polynomial for the edge–triangle region](edge-triangle-penalty-polynomial.md)
 - [Encoding a polynomial by a quantum graph](polynomial-quantum-graph-encoding.md)
 - [Undecidability of linear graph homomorphism density inequalities](linear-graph-density-undecidability.md)
-- [Validity of linear inequalities in digraph homomorphism densities for tournaments is undecidable](validity-of-tournament-density-inequalities.md)
+
+For tournaments the sign test uses the unshifted grid of positive reciprocals. Symmetrizing the beads of a necklace gives real power sums. Ratios at lengths four, eight and twelve then approximate several reciprocal coordinates in a single sequence of tournaments.
+
+- [Symmetrized necklace digraphs](symmetrized-necklace-digraphs.md)
+- [Necklace densities as real power sums](necklace-density-power-sums.md)
+- [The region bounded by reciprocal points on the parabola](reciprocal-parabola-region.md)
+- [Extremal ratios of tournament necklace densities](tournament-necklace-ratio-profile.md)
+- [A penalty polynomial for the reciprocal parabola](reciprocal-parabola-penalty.md)
+- [Clearing necklace denominators with a quantum digraph](quantum-digraph-denominator-clearing.md)
+- [Negative grid values and negative tournament densities](negative-grid-values-and-tournament-densities.md)
+- [Undecidability of linear tournament homomorphism density inequalities](linear-tournament-density-undecidability.md)
+
+For weighted graphs the host is a symmetric measurable function rather than a tournament.
+
 - [Validity of linear inequalities in kernel homomorphism densities is undecidable](validity-of-kernel-homomorphism-density-inequal.md)
