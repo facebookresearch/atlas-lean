@@ -26,7 +26,8 @@ including zero. The odd degree bound does not create a fourth coefficient.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.3(1), p. 366 (specialisation of the exact count proved here). -/
+version of August 26, 2025, §17.5, Exercise 17.3(1), p. 366 (specialisation of the exact count
+proved here). -/
 public theorem count_even_quintics :
     Nat.card {f : (ZMod 7)[X] // f.natDegree ≤ 5 ∧ f.comp (-X) = f} = 343 := by
   have h := card_fixed_polynomials (IsPrimitiveRoot.neg_one (R := K) 7 (by decide)) (by decide) 5
