@@ -16,13 +16,11 @@ The time-weighted cosine and the unweighted sine together give zero initial velo
 
 ## Proof depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the same spatial integration leaves $\tfrac12\sin(x)\int_0^t\sin(2(t-s))\sin(2s)\,ds$. One term after product-to-sum is independent of the integration variable, producing the factor $t$.
-- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): when the amplitude is differentiated, the derivative of $t\cos(2t)$ contains both $\cos(2t)$ and $-2t\sin(2t)$.
-- [Variation of constants on a compact interval](../../../../Analysis/ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): independently, the sine-mode amplitude solves $v''+4v=\sin(2t)$ with both initial values zero. The displayed amplitude satisfies these equations. The constant-coefficient first-order system gives uniqueness within this mode (reverse time on the negative half of the interval).
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the spatial integration leaves $\tfrac12\sin x\int_0^t\sin(2(t-s))\sin(2s)\,ds$. The product equals $\tfrac12[\cos(2t-4s)-\cos(2t)]$; integrating the term independent of $s$ produces the time-weighted cosine.
 
 ## Expansion
 
-Attach the inhomogeneous one-dimensional d’Alembert formula with zero initial data, §2.4.3 and §2.5.4, (2.5.14), p. 65, which gives the characteristic-triangle integral in the worked solution.
+Attach the zero-data inhomogeneous d’Alembert formula (2.4.11) and its validity for both time directions (Remark 2.4.1(b), p. 56), in the oriented iterated-integral form (2.5.14), p. 65, used in Example 2.4.3.
 
 ## Sources
 
