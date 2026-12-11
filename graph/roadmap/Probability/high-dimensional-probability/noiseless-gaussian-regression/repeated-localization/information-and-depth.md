@@ -15,12 +15,14 @@ I(Z;(W,D))\le C(n+1)t,
 \qquad \mathbb E[J_t]\le Ct.
 $$
 
-Here $I$ is the KL divergence of the joint law from the product of its two marginals, in nats and in $[0,\infty]$. The depth expectation is the real integral under the unaugmented signal–history law. The widths use natural floor division, and the divisions in the displayed bound are real ones, with the source's totalized inverse convention. The theorem concerns the uniform-cube, spherical-chart experiment, not arbitrary signal priors or independent substitutes for the actual row–label pair.
+Here $I$ is the KL divergence of the joint law from the product of its two marginals, in nats and in $[0,\infty]$. The depth expectation is the real integral under the unaugmented signal–history law. The widths use natural floor division. The divisions in the displayed bound are real, with $x/0=0$ as in the pinned Lean statement, so $2/m$ is read as $0$ when $m=0$. The theorem concerns the uniform-cube, spherical-chart experiment, not arbitrary signal priors or independent substitutes for the actual row–label pair.
 
 ## Depends on
 
 - [Dyadic cell disclosures and Gaussian block localization](../models/dyadic-cell-localization-model.md)
+- [Rules on past output histories](../rules.md)
 - [Joint experiment law](../experiment-law.md)
+- [Disclosure](../disclosure.md)
 - [Valid disclosure](../valid-disclosure.md)
 - [Augmented history map](../transcript-map.md)
 - [Final level](../final-level.md)
@@ -32,6 +34,14 @@ Here $I$ is the KL divergence of the joint law from the product of its two margi
 - [Realizing a Gaussian history by a finite refinement](realized-history-refinement.md)
 - [Data processing for relative entropy](../../../../InformationTheory/information-inequalities/data-processing-inequality/kl-div-map-le.md)
 
+## Expansion
+
+Besides the pages above, the pinned proof uses the following results about the finite channels of [Realizing a Gaussian history by a finite refinement](realized-history-refinement.md). A good expansion states them as pages and links them under `## Proof depends on`:
+
+- **The information lower bound for a refined state**, `OAI.RepeatedLocalization.AnalysisState.information_lower` ([`StateExpectation.lean`, lines 157–182](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateExpectation.lean#L157-L182)): for $n>0$, $n\log2\sum_j a_j\operatorname{level}(Q_j)\le\mathcal I_{\mu_0}(p)$. It rests on `OAI.RepeatedLocalization.infoContribution_support_lower` ([`ChannelProducts.lean`, lines 76–81](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ChannelProducts.lean#L76-L81)). Let $\mu$ be a probability law, $S$ a measurable set with $\mu(S)>0$, and $p$ a measurable function with values in $[0,1]$ that vanishes almost everywhere outside $S$, and put $a=\int p\,d\mu$. Then $-a\log\mu(S)\le\int p\log p\,d\mu-a\log a$.
+- **The information of a finite channel**, `OAI.RepeatedLocalization.FiniteChannel.klDiv_law` ([`ChannelEntropy.lean`, lines 218–220](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ChannelEntropy.lean#L218-L220)): for a finite channel $p$ on a probability space $(\alpha,\mu)$, the KL divergence of the joint law of the input and output from the product of its marginals is $\mathcal I_\mu(p)$.
+- **The transfer from the refined state to the disclosed history**, `OAI.RepeatedLocalization.Realization.information_le` and `Realization.level_eq` ([`TranscriptLaw.lean`, lines 99–110](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/TranscriptLaw.lean#L99-L110)): when the refined channel coarsens to the history likelihood, the augmented history carries at most the state's information about the signal, and the expected final level equals $\sum_j a_j\operatorname{level}(Q_j)$.
+
 ## Remarks
 
 - [Claimed statement in the comparator, lines 104–106](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianInformation.lean#L104-L106), with [its definitions and proposition, lines 11–102](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianInformation.lean#L11-L102). The comparator is a statement, not the proof cited below.
@@ -39,4 +49,3 @@ Here $I$ is the KL divergence of the joint law from the product of its two margi
 ## Sources
 
 - OpenAI Math, [`OAI.RepeatedLocalization.repeated_localization`, solution lines 22–71](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/Main.lean#L22-L71) and [its exact model and statement, lines 10–101](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/Model.lean#L10-L101).
-- Pinned proof locators: [depth and information bounds from the channel state, lines 157–194](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateExpectation.lean#L157-L194) and [transfer to the augmented information and final depth, lines 99–110](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/TranscriptLaw.lean#L99-L110).

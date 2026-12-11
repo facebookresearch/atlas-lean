@@ -25,15 +25,22 @@ where $K=2\log(4T V)+3$, $T=13\max(1,3e\sqrt{\pi})$, and $V=4e\sqrt{\pi}$. The d
 ## Depends on
 
 - [Dyadic cell disclosures and Gaussian block localization](../models/dyadic-cell-localization-model.md)
+- [Dyadic cell](../cell.md)
+- [Cell carrier](../carrier.md)
 - [Gaussian block rule](../block-rule.md)
 - [Coordinate cube and chart](../chart.md)
 
-## Proof depends on
+## Expansion
 
-The actual-block estimate with its explicit alphabet-size term.
+The pinned proof applies one estimate and rewrites its exponent. A good expansion states that estimate as a page and links it under `## Proof depends on`:
+
+- **The actual-block estimate**, `OAI.RepeatedLocalization.actual_block_information` ([`BlockInformation.lean`, lines 154–160](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/BlockInformation.lean#L154-L160)): for integers $n\ge32$ and $N\ge1$, a dyadic cell $Q$, a probability law $\mu$ on $\mathbb R^n$ giving the complement of $Q$ mass zero, a real $B\ge1$ with the dyadic mass bound above, and any block rule,
+
+    $$
+    \mathcal I_\mu(p)\le K(n+1)+\log B+\left(\frac{2}{\lfloor n/8\rfloor}+\exp\bigl(-\lfloor n/16\rfloor/2\bigr)\right)\log N.
+    $$
 
 ## Sources
 
-- [Proof prerequisite: actual-block estimate, lines 154–160](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/BlockInformation.lean#L154-L160).
 - OpenAI Math, [`OAI.RepeatedLocalization.actual_uniform_blockCost`, solution lines 120–130](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateInformation.lean#L120-L130); [uniform-cost predicate at lines 80–83](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateInformation.lean#L80-L83).
 - [Dyadic mass bound and tube constant](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ChartGeometry.lean#L223-L242), [label-volume constant](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/LabelBounds.lean#L149-L151), [information constant](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/LabelBounds.lean#L256-L259), and [finite-output information](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ScoreBounds.lean#L18-L19).
