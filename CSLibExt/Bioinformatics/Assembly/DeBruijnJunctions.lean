@@ -302,6 +302,17 @@ private theorem kmers_window {k m i : ℕ} {s : List α} (h : i + m + k ≤ s.le
     simp only [getElem_kmers, List.getElem_map, List.getElem_range]
     rw [List.drop_take, List.drop_drop, List.take_take, Nat.min_eq_left (by omega)]
 
+/-- If `1 ≤ p.length`, `i + (p.length - 1) + k ≤ s.length` and `p[l] = (s.drop (i + l)).take k`
+for all `l < p.length`, then `kmers k ((s.drop i).take (p.length - 1 + k)) = p`. -/
+private theorem kmers_window_eq_of_getElem {k i : ℕ} {p : List (List α)} {s : List α}
+    (hp : 1 ≤ p.length) (hi : i + (p.length - 1) + k ≤ s.length)
+    (hpl : ∀ l (hl : l < p.length), p[l] = (s.drop (i + l)).take k) :
+    kmers k ((s.drop i).take (p.length - 1 + k)) = p := by
+  rw [kmers_window hi]
+  apply List.ext_getElem (by simpa using Nat.sub_add_cancel hp)
+  intro l _ hl
+  simpa using (hpl l hl).symm
+
 private theorem dropLast_window {k i : ℕ} {s : List α} (h : i + k + 1 ≤ s.length) :
     ((s.drop i).take (k + 1)).dropLast = (s.drop i).take k := by
   rw [List.dropLast_take (by simp only [List.length_drop]; omega)]
@@ -511,6 +522,21 @@ private theorem mem_tail_dropLast_iff {β : Type*} {p : List β} {v : β} :
     rw [List.getElem_dropLast, List.getElem_tail]
     exact getElem_congr_idx (by omega)
 
+/-- A non-branching path whose first and last vertices are junctions is maximal. -/
+private theorem isMaximal_of_isNonBranchingPath {p : List (List α)}
+    (hnb : IsNonBranchingPath S k p) (h0 : ∀ v ∈ p.head?, IsJunction S k v)
+    (h1 : ∀ v ∈ p.getLast?, IsJunction S k v) : IsMaximalNonBranchingPath S k p := by
+  have h2 := hnb.1.two_le
+  refine ⟨hnb, fun w => ⟨fun h => ?_, fun h => ?_⟩⟩
+  · apply h.2 (p[0]'(by omega)) _ (h0 _ (by
+      rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl))
+    exact mem_tail_dropLast_iff.mpr ⟨1, by omega, by simp only [List.length_cons]; omega, by simp⟩
+  · apply h.2 (p[p.length - 1]'(by omega)) _ (h1 _ (by
+      rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl))
+    exact mem_tail_dropLast_iff.mpr ⟨p.length - 1, by omega,
+      by simp only [List.length_append, List.length_singleton]; omega,
+      List.getElem_append_left (by omega)⟩
+
 -- A window of a string of `S` whose first and last `k`-mers are junctions and whose other
 -- `k`-mers are not is a maximal non-branching path.
 theorem isMaximal_of_window {s : List α} (hs : s ∈ S) {i m : ℕ} (hm : 1 ≤ m)
@@ -545,7 +571,7 @@ theorem isMaximal_of_window {s : List α} (hs : s ∈ S) {i m : ℕ} (hm : 1 ≤
       ((List.range (m + 1)).map f)[l] = f l := by
     intro l hl
     simp
-  refine ⟨⟨⟨by omega, ?_, ?_, ?_⟩, ?_⟩, fun w => ⟨?_, ?_⟩⟩
+  refine isMaximal_of_isNonBranchingPath ⟨⟨by omega, ?_, ?_, ?_⟩, ?_⟩ ?_ ?_
   · rw [List.isChain_iff_getElem]
     intro l hl
     rw [hget, hget]
@@ -570,16 +596,8 @@ theorem isMaximal_of_window {s : List α} (hs : s ∈ S) {i m : ℕ} (hm : 1 ≤
     obtain ⟨l, hl0, hl, rfl⟩ := mem_tail_dropLast_iff.mp hv
     rw [hget]
     exact hin l hl0 (by omega)
-  · rintro ⟨-, hnb⟩
-    apply hnb (f 0) _ h0'
-    rw [List.tail_cons, List.mem_iff_getElem]
-    exact ⟨0, by simp only [List.length_dropLast]; omega,
-      by rw [List.getElem_dropLast, hget]⟩
-  · rintro ⟨-, hnb⟩
-    apply hnb (f m) _ hm''
-    rw [List.tail_append_of_ne_nil (by simp), List.dropLast_concat, List.mem_iff_getElem]
-    exact ⟨m - 1, by simp only [List.length_tail]; omega,
-      by rw [List.getElem_tail, hget]; simp only [hf, Nat.sub_add_cancel hm]⟩
+  · simpa [List.head?_range] using h0'
+  · simpa [List.getLast?_range] using hm''
 
 end Structure
 
@@ -730,20 +748,7 @@ theorem isMaximalNonBranchingPath_iff {p : List (List α)} :
         Option.some_inj] at hv
       exact hv ▸ h1
   · rintro ⟨hnb, h0, h1⟩
-    have h2 := hnb.1.two_le
-    have hne : p ≠ [] := by
-      intro h
-      simp [h] at h2
-    refine ⟨hnb, fun w => ⟨fun h => ?_, fun h => ?_⟩⟩
-    · apply h.2 (p[0]'(by omega)) _ (h0 _ (by
-        rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl))
-      rw [List.tail_cons, List.mem_iff_getElem]
-      exact ⟨0, by simp only [List.length_dropLast]; omega, by rw [List.getElem_dropLast]⟩
-    · apply h.2 (p[p.length - 1]'(by omega)) _ (h1 _ (by
-        rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl))
-      rw [List.tail_append_of_ne_nil hne, List.dropLast_concat, List.mem_iff_getElem]
-      exact ⟨p.length - 2, by simp only [List.length_tail]; omega, by
-        rw [List.getElem_tail]; exact getElem_congr_idx (by omega)⟩
+    exact isMaximal_of_isNonBranchingPath hnb h0 h1
 
 instance (S : Finset (List α)) (k : ℕ) : DecidablePred (IsMaximalNonBranchingPath S k) :=
   fun _ => decidable_of_iff _ isMaximalNonBranchingPath_iff.symm
@@ -808,14 +813,7 @@ theorem bijOn_kmers (hk : 1 ≤ k) :
     obtain ⟨s, hs, i, hi, hpl⟩ := hp.exists_window
     have hJ := hp.isJunction_ends
     have h2 := hp.isPath.two_le
-    have hpeq : kmers k ((s.drop i).take (p.length - 1 + k)) = p := by
-      rw [kmers_window hi]
-      apply List.ext_getElem
-      · simp only [List.length_map, List.length_range]
-        omega
-      · intro l h _
-        rw [hpl]
-        simp
+    have hpeq := kmers_window_eq_of_getElem (by omega) hi hpl
     refine ⟨(s.drop i).take (p.length - 1 + k), ⟨⟨s, hs, window_infix⟩, ?_, ?_, ?_, ?_⟩, hpeq⟩
     · rw [length_window (by omega)]
       omega
@@ -883,13 +881,8 @@ theorem compactedEdges_eq :
     · have := hp.1.inner (l - i) (by omega) (by omega)
       rw [hpl, Nat.add_sub_cancel' (by omega : i ≤ l)] at this
       exact this hJl
-    · rw [show i + (p.length - 1) + k - i = p.length - 1 + k by omega, kmers_window hi]
-      apply List.ext_getElem
-      · simp only [List.length_map, List.length_range]
-        omega
-      · intro l h _
-        rw [hpl]
-        simp
+    · rw [show i + (p.length - 1) + k - i = p.length - 1 + k by omega]
+      exact kmers_window_eq_of_getElem (by omega) hi hpl
   · rintro ⟨s, i, j, ⟨hs, hi, hJi⟩, ⟨-, hj, hJj⟩, hij, hcons, rfl⟩
     rw [show j + k - i = (j - i) + k by omega, kmers_window (by omega)]
     refine isMaximal_of_window hs (by omega) (by omega) (by simpa using hJi)

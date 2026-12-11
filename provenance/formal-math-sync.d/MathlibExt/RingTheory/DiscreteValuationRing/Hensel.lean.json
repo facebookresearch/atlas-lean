@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RingTheory/DiscreteValuationRing/Hensel.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42b7496ac3622cf4c7f796029901f3fb68bc9fb8fbf455c039f0b30c5f7fce6f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "fa07828803feadbc546c43842aeef965298e63994e427e898f046606b9f20810"}
-  ]
-}

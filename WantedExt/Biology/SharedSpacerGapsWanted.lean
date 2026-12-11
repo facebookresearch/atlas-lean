@@ -73,11 +73,10 @@ def survivesAncestor (ω : Noise) (ℓ : Fin 2) (t : ℝ) (k : ℕ) : Prop :=
 Surviving insertions are read in decreasing insertion index (newest first), followed by
 surviving ancestral spacers in their original order. Missing `Nat.nth` entries default
 to zero; almost-sure infinitude in the theorem excludes missing ancestral entries. -/
-noncomputable def array (ω : Noise) (ℓ : Fin 2) (t : ℝ) (n : ℕ) : unitInterval := by
-  classical
+noncomputable def array (ω : Noise) (ℓ : Fin 2) (t : ℝ) (n : ℕ) : unitInterval :=
   let J := survivingInsertions ω ℓ t
-  exact if n < J.card then
-    ω.1 (⟨ℓ.val + 1, by omega⟩, Nat.nth (fun k => k ∈ J) (J.card - 1 - n))
+  if n < J.card then
+    ω.1 (⟨ℓ.val + 1, Nat.succ_lt_succ ℓ.isLt⟩, Nat.nth (fun k => k ∈ J) (J.card - 1 - n))
   else
     ω.1 (0, Nat.nth (survivesAncestor ω ℓ t) (n - J.card))
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/HowardPotentialPolynomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f78d6b636a82d7ec769667e3a85e63a41aaa40f2ce18176295225c2dd7f1883e", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7b10f80459cd9bdc66ac8c4a471d5b8c4a9294545d86fd962fe559fd19bf5a5f"}
-  ]
-}

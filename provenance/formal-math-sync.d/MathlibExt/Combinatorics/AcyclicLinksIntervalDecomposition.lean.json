@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/AcyclicLinksIntervalDecomposition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe9129183eb6b64639faf4f3b6ac6c23a31c7ba78d32efe051f49b5cde326b8f", "rationale": "Moved from WantedExt/Combinatorics/AcyclicLinksIntervalDecompositionAMR156Problem0004Wanted.lean when the wanted statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/AcyclicLinksIntervalDecompositionAMR156Problem0004Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's docstring adds a dated status line. Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

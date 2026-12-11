@@ -54,9 +54,28 @@ Hayman function. -/
 noncomputable def haymanLimsup (f : ℂ → ℂ) : EReal :=
   Filter.limsup (fun r : ℝ => (haymanB f r : EReal)) Filter.atTop
 
-/-- Hayman's proved lower bound (background, not a target): an absolute constant
-`A` with `0.18 < A ≤ 1 / 4` bounds the limsup from below for every transcendental
-entire `f`. -/
+/-- **Hayman's lower bound for the limsup of b(r).**
+There is an absolute constant $A$ with $0.18 < A \le 1/4$ such that
+$\limsup_{r\to\infty} b(r) \ge A$ for every transcendental entire function $f$, where
+$b(r) = (r\,d/dr)^2 \log M(r, f)$, $M(r, f)$ is the maximum modulus of $f$ on $|z| \le r$, and the
+limsup is taken in the extended reals. At a radius where a derivative in $b(r)$ does not exist, this
+statement takes that derivative to be $0$; the convention is this statement's, not the source's, for
+which $b(r)$ exists except at isolated points where its one-sided limits may differ. The source
+states the bound for non-constant entire functions, with the monomials excluded; this statement
+restricts it to transcendental entire functions.
+
+Source claims: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth
+Anniversary Edition (2019), arXiv:1809.07200v2, p. 29. Problem 2.17: "If $f(z)$ is a non-constant
+entire function and $b(r) = \left(r\frac{d}{dr}\right)^2 \log M(r, f)$, then
+$\limsup_{r\to\infty} b(r) \ge A$ (2.4) where $A$ is an absolute constant, such that
+$0.18 < A \le \frac14$, see Hayman [399]." Update 2.17: "In this problem, and also in Problem 2.18,
+the monomials $az^n$ should be excluded." Problem 2.18: "Since $\log M(r, f)$ is an analytic
+function of $r$, except for isolated points, $b(r)$ exists except at isolated points where the right
+and left limits $b(r \mp 0)$ still exist, but may be different."
+
+Source: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth Anniversary
+Edition (2019), arXiv:1809.07200v2, Problem 2.17, Update 2.17 and Problem 2.18, p. 29.
+-/
 def haymanBound : Prop :=
   ∃ A : ℝ, 0.18 < A ∧ A ≤ 1 / 4 ∧
     ∀ f : ℂ → ℂ, Differentiable ℂ f → Complex.IsTranscendental f →
@@ -73,11 +92,26 @@ def conjecture : Prop :=
 -- Carried source audit `AMR-022-2017` (see the Moved/ record).
 
 /--
-Resolved false: Hayman--Lingham's Update 2.17 reports that Kjellberg disproved the proposed
-sharp constant 1/4 and obtained a constant strictly between 0.24 and 0.248. Source: W. K. Hayman
-and E. F. Lingham, Research Problems in Function Theory (Fiftieth Anniversary Edition),
-arXiv:1809.07200v2, Update 2.17, https://arxiv.org/abs/1809.07200v2. Moved from
-`OpenConjectures/Analysis/AMR22Problem2017`.
+**Negation of the conjectured lower bound $1/4$ for the limsup of $b(r)$, as a statement.**
+This is the statement that some transcendental entire function $f$ has
+$\limsup_{r\to\infty} b(r) < 1/4$, with $b(r) = (r\,d/dr)^2 \log M(r, f)$, $M(r, f)$ the maximum
+modulus of $f$ on $|z| \le r$, the limsup taken in the extended reals, and a derivative that does
+not exist taken to be $0$, as in Hayman's bound above. The source states the problem for "a
+non-constant entire function", with "the monomials $az^n$" excluded (Problem 2.17 and Update 2.17);
+the class of transcendental entire functions and the convention at radii where a derivative does not
+exist are this statement's.
+
+Source claims: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth
+Anniversary Edition (2019), arXiv:1809.07200v2, p. 29. Problem 2.17: "If $f(z)$ is a non-constant
+entire function and $b(r) = \left(r\frac{d}{dr}\right)^2 \log M(r, f)$, then
+$\limsup_{r\to\infty} b(r) \ge A$ (2.4) where $A$ is an absolute constant, such that
+$0.18 < A \le \frac14$, see Hayman [399]. What is the best value of $A$? It seems fair to conjecture
+that the correct constant in (2.4) is in fact $\frac14$." Update 2.17: "Kjellberg [476] proved that
+this conjecture is false, and that $0.24 < A < 0.248$. In this problem, and also in Problem 2.18,
+the monomials $az^n$ should be excluded."
+
+Source: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth Anniversary
+Edition (2019), arXiv:1809.07200v2, Problem 2.17 and Update 2.17, p. 29.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 

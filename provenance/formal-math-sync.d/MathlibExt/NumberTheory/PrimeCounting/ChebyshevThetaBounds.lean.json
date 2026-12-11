@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PrimeCounting/ChebyshevThetaBounds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "56f17caf6b82856c184b486e409b5efd6b4e0e6cc5ca0333efa918dcf0817ccb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "dd46dd2ca0f86ea6047c943ee363a17ce022121db85f9b867c4742ae4391e83b"}
-  ]
-}

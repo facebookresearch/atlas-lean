@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/DescriptiveSetTheory/BaireSpaceCharacterization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8203cb2277c7a57d33a10839b5b8957a3013a7d6575f3416351076e85b4a9a39", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "fde63c36d9341fb7b7feb96d3c962b35ff1d08bbf23ae8c4b66fb44aa1759ddb"}
-  ]
-}

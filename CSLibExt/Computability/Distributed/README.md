@@ -46,7 +46,3 @@ asynchronous consensus).
 - `VectorClock.lean`: vector clocks over the executions of `LamportClock.lean`
   characterize happened-before: one event happened before another exactly when
   its vector timestamp is smaller in the pointwise order.
-
-The directory index `CSLibExt/README.md`
-is maintained in batches by the documentation cluster of the CSLib curriculum
-plan.

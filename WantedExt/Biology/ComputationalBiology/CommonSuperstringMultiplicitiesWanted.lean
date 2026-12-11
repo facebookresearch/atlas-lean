@@ -65,8 +65,9 @@ theorem csmDec_fromSCSBits_eq (x : List Bool) :
   rcases MetaMathlibExt.BitstringEncoding.bitDecode
     (α := ShortestCommonSuperstring.ShortestCommonSuperstringInstance) x with _ | i
   · simp
-  · simp only [Option.some.injEq, exists_eq_left', ShortestCommonSuperstringBinary.WellFormed,
-      ShortestCommonSuperstring.WellFormed,
+  · simp only [Option.some.injEq]
+    rw [exists_eq_left']
+    simp only [ShortestCommonSuperstringBinary.WellFormed, ShortestCommonSuperstring.WellFormed,
       ShortestCommonSuperstring.ShortestCommonSuperstringFeasible]
     exact (fun (p : Prop) (inst : Decidable p) => (@decide_eq_true_iff p inst).symm) _ _
 

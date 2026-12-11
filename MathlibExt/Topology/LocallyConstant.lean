@@ -66,6 +66,11 @@ Mathlib's `LocallyConstant.freeOfProfinite` applies.
   6 (1968), no. 1, 41–55, Satz 1. https://doi.org/10.1007/BF01389832
 * Dagur Asgeirsson, *Towards Solid Abelian Groups: A Formal Proof of Nöbeling’s Theorem*,
   ITP 2024, LIPIcs 309 (2024), 6:1–6:17, §4. https://doi.org/10.4230/LIPIcs.ITP.2024.6
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.36 (V. I.
+Kuz'minov; question of J. de Groot). UnsolvedMath record UM-00700109 (`KOU-2.36`), dataset
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

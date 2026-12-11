@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/GolombRulers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f4f7828fe637ab65ffc137f7b4298a67c2516de2f91f1e0253ec62bbb46fa0c6", "rationale": "Moved from WantedExt/Combinatorics/GolombRulersWanted.lean when the three-to-eleven-mark table was proved, retaining the names, statements, and definition bodies. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/GolombRulersWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
-  ]
-}

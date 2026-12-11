@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/CloseDivisorPairDensityErdosProblem144Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b34847368eb0e1aff715a19ced8df2acfa2bec4f83b8e34baf643e7fa498d66f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fc2d85c5e1610ee9f7799411e279c623fff06f1e314acd7b1cf58bbe6d121fb3"}
-  ]
-}

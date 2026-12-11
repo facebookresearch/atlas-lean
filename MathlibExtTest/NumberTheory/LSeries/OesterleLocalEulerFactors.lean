@@ -53,4 +53,6 @@ example {D : ℤ} (hD : IsFundamentalDiscriminant D) {g α β α' β' : ℕ → 
   rw [hs s hs', eulerFactor]
   simp
 
+#check @MetaMathlibExt.OesterleFundamentalIdentity.eulerFactor_shape_of_kroneckerSym_neg
+
 end OesterleLocalEulerFactorsTest

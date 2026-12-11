@@ -106,8 +106,8 @@ public theorem_wanted feedbackVertexSetRegularHamiltonian_mem_NP (k : ℕ) (_hk 
 /-- **SAT reduces to FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs for every fixed `k ≥
 4`.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Cavallaro (2019), Theorem 3.29; Garey and Johnson (1979),
-[GT7] (parent problem). -/
+For the underlying NP-hardness result: Cavallaro (2019) (unrefereed bachelor thesis), Theorem
+3.29. -/
 public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetRegularHamiltonian (k : ℕ)
     (_hk : 4 ≤ k) :
     Cslib.Complexity.PolyManyOneRed

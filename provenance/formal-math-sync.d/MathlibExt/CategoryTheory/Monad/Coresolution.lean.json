@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Monad/Coresolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1ce53b2081772b101db7307e68c7e501754af622f3e0def95ec68e881c3550bc", "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. The module and declaration documentation states all mathematical objects, hypotheses, conventions and coordinate laws in Atlas style, preserving noncomment Lean tokens and legal credits.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "5cbf7332e8722849ddee274423546e87c42da6eb2a39a27f00294ba842183680"}
-  ]
-}
