@@ -26,6 +26,8 @@ The undecidability reductions already use inputs without silent transitions.
 
 ## Reductions and proof ingredients
 
+- [Eliminating silent transitions from history-deterministic one-counter VASS](eliminating-silent-transitions-from-one-counter-hd-vass.md)
+- [Final-state deterministic one-counter automata](final-state-deterministic-one-counter-automata.md)
 - [Two-counter nontermination as language inclusion](two-counter-nontermination-as-language-inclusion.md)
 - [Undecidability of visiting infinitely many distinct two-counter configurations](infinitely-many-two-counter-configurations.md)
 - [Two-counter configuration finiteness as language regularity](two-counter-configuration-finiteness-as-regularity.md)
@@ -35,7 +37,7 @@ The undecidability reductions already use inputs without silent transitions.
 - [The universality input for the reachability reduction](universality-input-for-the-reachability-reduction.md)
 - [Compiling a one-counter resolver into a deterministic automaton](one-counter-resolver-compilation.md)
 - [The one-zero-test product for the inclusion algorithm](one-zero-test-product-for-inclusion.md)
-- [The regularity test and silent transitions in dimension one](one-counter-regularity-algorithm-obligations.md)
+- [The regularity test on the compiled one-counter automaton](one-counter-regularity-algorithm-obligations.md)
 
 ## Sources
 
