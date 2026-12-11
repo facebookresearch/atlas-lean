@@ -333,7 +333,7 @@ private theorem up_iff {k : ℕ} (h : History k) (p : Fin (k + 1) × Fin (k + 1)
   by_cases hp : p.1 ≠ p.2
   · rw [ite_eq_left hp, Nat.add_right_cancel_iff]
     simp only [survivors, List.length_map, List.length_filter_eq_length_iff,
-      decide_eq_true_eq, Finset.mem_compl, mem_covered, hp, and_true]
+      decide_eq_true_eq, Finset.mem_compl, mem_covered]
     grind
   · rw [ite_eq_right hp, Nat.add_zero]
     have hlt : (survivors p xs).length < xs.length + 1 := by

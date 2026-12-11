@@ -65,7 +65,7 @@ Random Structures & Algorithms 64 (2024), 15–37, https://doi.org/10.1002/rsa.2
 public theorem_wanted heightTwo_limitLaws :
     (∀ s : TwoEventShape, s = .aI ∨ s = .aII →
       Tendsto (fun k : ℕ => 𝔼 h : History k, (twoEventCount s h : ℝ)) atTop (𝓝 0)) ∧
-    (∀ (s : TwoEventShape) (r : ℝ≥0),
+    (∀ (s : TwoEventShape) (r : NNReal),
       (s, r) ∈ [(.bI, 1/8), (.bII, 1/28), (.bIII, 1/56), (.bIV, 1/14), (.bV, 1/28)] →
       TendstoInDistribution (fun k (h : History k) => twoEventCount s h) atTop id law
         (poissonMeasure r)) ∧

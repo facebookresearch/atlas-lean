@@ -46,4 +46,4 @@ example : twoEventCount .aII (grow retic 2 2) = 0 := by decide
 example : tridentMean 4 = 19 / 24 := by
   have h := tridentMean_closed 5 (by decide)
   norm_num at h ⊢
-  linarith
+  exact h
