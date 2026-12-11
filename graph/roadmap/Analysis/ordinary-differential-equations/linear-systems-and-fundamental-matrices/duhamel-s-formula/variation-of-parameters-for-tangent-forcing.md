@@ -28,13 +28,11 @@ The coefficient matrix has determinant $\cos^2 x+\sin^2 x=1$. Eliminating gives 
 
 ## Proof depends on
 
-- [Testing independence of solutions at one point](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/independence-of-solutions-from-one-wronskian.md): the determinant for the two homogeneous solutions $\cos x,\sin x$ is one.
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the two computed primitives recover the varying coefficients up to constants, which belong to the complementary solution.
-
-## Expansion
-
-Supply the independence of successive tangent derivatives asserted on p. 107 and the secant antiderivative used on p. 109, both on intervals avoiding zeros of cosine.
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md): as an independent check of Lebl’s derivative obstruction, put $P_0(T)=T$ and $P_{j+1}(T)=(1+T^2)P_j'(T)$. The chain rule gives $(d/dx)^j\tan x=P_j(\tan x)$. These polynomials have successive degrees $1,2,\ldots$: if the leading term is $cT^d$, the next leading term is $dcT^{d+1}$. A nontrivial constant linear relation would yield a nonzero polynomial vanishing at infinitely many values of $\tan x$, since $(\tan x)'=1+\tan^2 x>0$ there.
+- [Testing independence of solutions at one point](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/independence-of-solutions-from-one-wronskian.md): for the ordered pair $\cos x,\sin x$ the Wronskian is one. For any solution, the resulting invertible matrix gives unique coefficient functions $a,b$ by matching both $y=a\cos x+b\sin x$ and $y'=-a\sin x+b\cos x$. Differentiating gives exactly the two equations in the calculation, so no solutions are lost.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): on the chosen interval, $w=\sec x+\tan x$ never vanishes because $w(\sec x-\tan x)=1$. Since $w'=\sec x\,w$, the real derivative of $\log|w|$ is $w'/w=\sec x$, including where $w<0$. This verifies the primitive for $a'$; integrating $b'=\sin x$ gives $-\cos x$, and the two integration constants give the complementary solution.
 
 ## Sources
 
 - Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, edition 6, version 6.12 (December 11, 2026), [§2.5.3, failure of the derivative-based trial for tangent, printed p. 107](https://www.jirka.org/diffyqs/diffyqs.pdf#page=107), [variation of the two coefficients, p. 108](https://www.jirka.org/diffyqs/diffyqs.pdf#page=108), and [their integration and the general solution, p. 109](https://www.jirka.org/diffyqs/diffyqs.pdf#page=109).
+- Pinned Mathlib supplies the [real tangent derivative away from its poles](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/ArctanDeriv.lean#L26-L30), [differentiation of polynomial evaluation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Polynomial.lean#L66-L68), and the [real logarithm derivative at a nonzero argument](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Log/Deriv.lean#L49-L54). These are inputs to the checks, not implementations of the forced ODE solution.
