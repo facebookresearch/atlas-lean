@@ -45,9 +45,10 @@ private theorem regular_outside {A B : Language α} (a : A.IsRegular) (h : L.IsR
 /-- **Prefix-maximal words.** The words in a regular language $L$ admitting no nonempty
 right extension in $L$ form a regular language.
 
-Source: Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 4, Exercise 6(j), p. 18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for finite alphabets;
-the arbitrary-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(j), p. 18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity of prefix-maximal words over a finite alphabet. The
+arbitrary-alphabet statement is proved here. -/
 theorem IsRegular.prefix_maximal_words (h : L.IsRegular) :
     Language.IsRegular {w : List α | w ∈ L ∧ ∀ v, w ++ v ∈ L → v = []} := by
   classical
@@ -66,9 +67,10 @@ theorem IsRegular.prefix_maximal_words (h : L.IsRegular) :
 /-- **Suffix-minimal words.** The words in a regular language $L$ with no proper suffix
 in $L$ form a regular language.
 
-Source: Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 4, Exercise 6(k), p. 18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for finite alphabets;
-the arbitrary-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(k), p. 18,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity of suffix-minimal words over a finite alphabet. The
+arbitrary-alphabet statement is proved here. -/
 theorem IsRegular.suffix_minimal_words (h : L.IsRegular) :
     Language.IsRegular {w : List α | w ∈ L ∧ ∀ u v, u ++ v = w → v ∈ L → u = []} := by
   classical
@@ -87,9 +89,10 @@ theorem IsRegular.suffix_minimal_words (h : L.IsRegular) :
 /-- **Factor-minimal words.** The words of a regular language $L$ having no proper
 contiguous factor in $L$ form a regular language.
 
-Source: Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 4, Exercise 6(l), p. 19,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for finite alphabets;
-the arbitrary-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(l), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity of words minimal for contiguous factors over a finite alphabet.
+The arbitrary-alphabet statement is proved here. -/
 theorem IsRegular.factor_minimal_words (h : L.IsRegular) :
     Language.IsRegular {w : List α | w ∈ L ∧
       ∀ u x v, u ++ x ++ v = w → x ∈ L → u = [] ∧ v = []} := by
@@ -116,9 +119,10 @@ theorem IsRegular.factor_minimal_words (h : L.IsRegular) :
 /-- **Factor-maximal words.** The words of a regular language $L$ that are not proper
 contiguous factors of any other word of $L$ form a regular language.
 
-Source: Jeff Erickson, *Models of Computation* (Spring 2018), Lecture 4, Exercise 6(m), p. 19,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for finite alphabets;
-the arbitrary-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(m), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity of words maximal for contiguous factors over a finite alphabet.
+The arbitrary-alphabet statement is proved here. -/
 theorem IsRegular.factor_maximal_words (h : L.IsRegular) :
     Language.IsRegular {w : List α | w ∈ L ∧ ∀ u v, u ++ w ++ v ∈ L → u = [] ∧ v = []} := by
   classical
