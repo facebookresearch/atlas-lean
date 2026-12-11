@@ -1,0 +1,19 @@
+# One outgoing ray at a double saddle
+
+For each $n$, let $C_n$ be a piecewise smooth contour oriented from $\zeta_n$ to $B_n$. Let $f_n$ be holomorphic on an open set containing the image of $C_n$, and put $F_n=e^{f_n}$. Suppose $\zeta_n$ is a double saddle of $|F_n|$: $f_n'(\zeta_n)=f_n''(\zeta_n)=0$ and $f_n^{(3)}(\zeta_n)\ne0$.
+
+Choose a nonzero cube root $c_n$ of $-f_n^{(3)}(\zeta_n)/3!$. The initial part of $C_n$ must be $z=\zeta_n+t/c_n$, traversed with $t$ increasing from $0$ to $L_n$. Assume $L_n\to+\infty$, that $f_n(z)-f_n(\zeta_n)-f_n^{(3)}(\zeta_n)(z-\zeta_n)^3/3!=o(1)$ uniformly on that part, and that the integral over the rest is $o(\int_{C_n}F_n(z)\,dz)$. Then
+
+$$\int_{C_n}F_n(z)\,dz\sim\frac{\Gamma(1/3)}{3c_n}e^{f_n(\zeta_n)}.$$
+
+## Depends on
+
+- [Saddle of a holomorphic modulus](modulus-saddle.md)
+
+## Sources
+
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VIII.10, three descending directions, p. 601, and Theorem VIII.10, Eq. (98) and its half-line computation, p. 602 (straight outgoing central part)](https://ac.cs.princeton.edu/home/AC.pdf).
+
+## Expansion
+
+Formalize the single-ray case of Theorem VIII.10 (p. 602), with the phase determined by the chosen cube root.

@@ -124,57 +124,14 @@ lemma exists_cofinalIndex_weightedFourDefects_tendsto_zero
   have hepsilon (n : Nat) : 0 < epsilon n := by
     dsimp only [epsilon]
     positivity
-  choose nBottom hnBottom using fun n =>
-    (Metric.tendsto_atTop.1 hfBottom) (epsilon n) (hepsilon n)
-  choose nTop hnTop using fun n =>
-    (Metric.tendsto_atTop.1 hfTop) (epsilon n) (hepsilon n)
-  choose nLeft hnLeft using fun n =>
-    (Metric.tendsto_atTop.1 hfLeft) (epsilon n) (hepsilon n)
-  choose nRight hnRight using fun n =>
-    (Metric.tendsto_atTop.1 hfRight) (epsilon n) (hepsilon n)
-  let index : Nat → Nat := fun n =>
-    max n (max (nBottom n) (max (nTop n) (max (nLeft n) (nRight n))))
-  have hindex (n : Nat) : n ≤ index n := by
-    exact Nat.le_max_left _ _
-  have hBottom (n : Nat) :
-      1 - fBottom (index n) < epsilon n := by
-    have hdist := hnBottom n (index n) (le_trans (Nat.le_max_left _ _)
-      (Nat.le_max_right n _))
-    rw [Real.dist_eq] at hdist
-    have habs : |fBottom (index n) - 1| = 1 - fBottom (index n) := by
-      rw [abs_of_nonpos (sub_nonpos.mpr (hfBottomLe (index n)))]
-      ring
-    rwa [habs] at hdist
-  have hTop (n : Nat) : 1 - fTop (index n) < epsilon n := by
-    have hle : nTop n ≤ index n := by
-      dsimp only [index]
-      omega
-    have hdist := hnTop n (index n) hle
-    rw [Real.dist_eq] at hdist
-    have habs : |fTop (index n) - 1| = 1 - fTop (index n) := by
-      rw [abs_of_nonpos (sub_nonpos.mpr (hfTopLe (index n)))]
-      ring
-    rwa [habs] at hdist
-  have hLeft (n : Nat) : 1 - fLeft (index n) < epsilon n := by
-    have hle : nLeft n ≤ index n := by
-      dsimp only [index]
-      omega
-    have hdist := hnLeft n (index n) hle
-    rw [Real.dist_eq] at hdist
-    have habs : |fLeft (index n) - 1| = 1 - fLeft (index n) := by
-      rw [abs_of_nonpos (sub_nonpos.mpr (hfLeftLe (index n)))]
-      ring
-    rwa [habs] at hdist
-  have hRight (n : Nat) : 1 - fRight (index n) < epsilon n := by
-    have hle : nRight n ≤ index n := by
-      dsimp only [index]
-      omega
-    have hdist := hnRight n (index n) hle
-    rw [Real.dist_eq] at hdist
-    have habs : |fRight (index n) - 1| = 1 - fRight (index n) := by
-      rw [abs_of_nonpos (sub_nonpos.mpr (hfRightLe (index n)))]
-      ring
-    rwa [habs] at hdist
+  choose threshold hthreshold using fun n => eventually_atTop.1
+    ((hfBottom.eventually_const_lt (sub_lt_self 1 (hepsilon n))).and
+      ((hfTop.eventually_const_lt (sub_lt_self 1 (hepsilon n))).and
+        ((hfLeft.eventually_const_lt (sub_lt_self 1 (hepsilon n))).and
+          (hfRight.eventually_const_lt (sub_lt_self 1 (hepsilon n))))))
+  let index : Nat → Nat := fun n => max n (threshold n)
+  have hindex (n : Nat) : n ≤ index n := Nat.le_max_left _ _
+  have hdefects (n : Nat) := hthreshold n (index n) (Nat.le_max_right _ _)
   refine ⟨index, hindex, ?_⟩
   have hnonneg (n : Nat) : 0 ≤
       (width n + 1 : Real) * (1 - fBottom (index n)) +
@@ -206,7 +163,8 @@ lemma exists_cofinalIndex_weightedFourDefects_tendsto_zero
             weight n * epsilon n := by
       have hw : 0 < (width n + 1 : Real) := by positivity
       have hh : 0 < (height n + 1 : Real) := by positivity
-      nlinarith [hBottom n, hTop n, hLeft n, hRight n]
+      nlinarith [(hdefects n).1, (hdefects n).2.1, (hdefects n).2.2.1,
+        (hdefects n).2.2.2]
     have heq : weight n * epsilon n = 1 / (n + 1 : Real) := by
       dsimp only [epsilon]
       field_simp [ne_of_gt (hweight n)]
@@ -249,6 +207,19 @@ lemma exists_cofinalIndex_finsetSum_tendsto_zero
 
 /-! ## C. Preference error and boundary defects -/
 
+/-- If `x i ≤ 1` and `1 - δ ≤ y i` for every `i : Fin (k + 1)`, with `0 ≤ δ`, then
+`∑ i, max (x i - y i) 0 ≤ (k + 1) δ`. -/
+private lemma sum_max_sub_zero_le_of_le_one_of_sub_le {k : Nat}
+    (x y : Fin (k + 1) → Real) (δ : Real) (hδ : 0 ≤ δ)
+    (hx : ∀ i, x i ≤ 1) (hy : ∀ i, 1 - δ ≤ y i) :
+    ∑ i, max (x i - y i) 0 ≤ (k + 1 : Real) * δ := by
+  calc
+    ∑ i, max (x i - y i) 0 ≤ ∑ _i : Fin (k + 1), δ := by
+      apply Finset.sum_le_sum
+      intro i _hi
+      exact max_le (by linarith [hx i, hy i]) hδ
+    _ = (k + 1 : Real) * δ := by simp
+
 /-- The preference error of a grid is at most `(n + 1) δBottom + (n + 1) δTop + (m + 1) δLeft + (m +
 1) δRight` when the boundary scores on each side are at least `1 - δ` and all scores are at most
 one. -/
@@ -271,51 +242,18 @@ lemma rectangleEndpointPreferenceError_le_boundaryDefects
     rectangleEndpointPreferenceError bottom top left right ≤
       (n + 1 : Real) * deltaBottom + (n + 1 : Real) * deltaTop +
         (m + 1 : Real) * deltaLeft + (m + 1 : Real) * deltaRight := by
-  have hB : ∑ i : Fin (n + 1),
-      max (top (i, 0) - bottom (i, 0)) 0 ≤
-        (n + 1 : Real) * deltaBottom := by
-    calc
-      ∑ i : Fin (n + 1), max (top (i, 0) - bottom (i, 0)) 0 ≤
-          ∑ _i : Fin (n + 1), deltaBottom := by
-            apply Finset.sum_le_sum
-            intro i _hi
-            exact max_le (by linarith [htopLe (i, 0), hbottom i])
-              hdeltaBottom
-      _ = (n + 1 : Real) * deltaBottom := by simp
-  have hT : ∑ i : Fin (n + 1),
-      max (bottom (i, Fin.last m) - top (i, Fin.last m)) 0 ≤
-        (n + 1 : Real) * deltaTop := by
-    calc
-      ∑ i : Fin (n + 1),
-          max (bottom (i, Fin.last m) - top (i, Fin.last m)) 0 ≤
-          ∑ _i : Fin (n + 1), deltaTop := by
-            apply Finset.sum_le_sum
-            intro i _hi
-            exact max_le (by linarith [hbottomLe (i, Fin.last m), htop i])
-              hdeltaTop
-      _ = (n + 1 : Real) * deltaTop := by simp
-  have hL : ∑ j : Fin (m + 1),
-      max (right (0, j) - left (0, j)) 0 ≤
-        (m + 1 : Real) * deltaLeft := by
-    calc
-      ∑ j : Fin (m + 1), max (right (0, j) - left (0, j)) 0 ≤
-          ∑ _j : Fin (m + 1), deltaLeft := by
-            apply Finset.sum_le_sum
-            intro j _hj
-            exact max_le (by linarith [hrightLe (0, j), hleft j]) hdeltaLeft
-      _ = (m + 1 : Real) * deltaLeft := by simp
-  have hR : ∑ j : Fin (m + 1),
-      max (left (Fin.last n, j) - right (Fin.last n, j)) 0 ≤
-        (m + 1 : Real) * deltaRight := by
-    calc
-      ∑ j : Fin (m + 1),
-          max (left (Fin.last n, j) - right (Fin.last n, j)) 0 ≤
-          ∑ _j : Fin (m + 1), deltaRight := by
-            apply Finset.sum_le_sum
-            intro j _hj
-            exact max_le (by linarith [hleftLe (Fin.last n, j), hright j])
-              hdeltaRight
-      _ = (m + 1 : Real) * deltaRight := by simp
+  have hB := sum_max_sub_zero_le_of_le_one_of_sub_le
+    (fun i => top (i, 0)) (fun i => bottom (i, 0)) deltaBottom hdeltaBottom
+    (fun i => htopLe (i, 0)) hbottom
+  have hT := sum_max_sub_zero_le_of_le_one_of_sub_le
+    (fun i => bottom (i, Fin.last m)) (fun i => top (i, Fin.last m)) deltaTop
+    hdeltaTop (fun i => hbottomLe (i, Fin.last m)) htop
+  have hL := sum_max_sub_zero_le_of_le_one_of_sub_le
+    (fun j => right (0, j)) (fun j => left (0, j)) deltaLeft hdeltaLeft
+    (fun j => hrightLe (0, j)) hleft
+  have hR := sum_max_sub_zero_le_of_le_one_of_sub_le
+    (fun j => left (Fin.last n, j)) (fun j => right (Fin.last n, j)) deltaRight
+    hdeltaRight (fun j => hleftLe (Fin.last n, j)) hright
   unfold rectangleEndpointPreferenceError
   linarith
 

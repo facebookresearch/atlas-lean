@@ -59,7 +59,8 @@ no matching cut. The weight and cycle-counting lemmas adapt the private helpers 
 
 namespace MathlibExt.Combinatorics.MatchingCutGirthWanted
 
-/-! Source record `OPG-37364`, ported from the Open Problem Garden entry
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-37364`), CC BY 4.0, ported from the Open Problem Garden entry
 "Matching cut and girth"
 (http://www.openproblemgarden.org/op/matching_cut_and_girth).
 
@@ -861,12 +862,12 @@ private theorem not_forall_hasMatchingCut (g : ℕ)
     exists_sparse_cut F Qᶜ ι hι hPι H hHadj (hg W H havg hgirth)
   rcases hcore S hSP hSne hRne with h | h <;> omega
 
-/-- **Negative answer to the matching cut and girth question.** It is not the case that for
-every real number $d$ there is a natural number $g$ such that every simple graph on a finite
-vertex set with at least two vertices, average degree less than $d$ and girth at least $g$ has a
-matching cut. That is, there is a real number $d$ such that for every natural number $g$ some
-simple graph on a finite vertex set with at least two vertices, average degree less than $d$ and
-girth at least $g$ has no matching cut.
+/-- **Negation of the matching cut and girth question, as a statement.** It is not the case that for
+every real number $d$ there is a natural number $g$ such that every simple graph on a finite vertex
+set with at least two vertices, average degree less than $d$ and girth at least $g$ has a matching
+cut. That is, there is a real number $d$ such that for every natural number $g$ some simple graph on
+a finite vertex set with at least two vertices, average degree less than $d$ and girth at least $g$
+has no matching cut.
 
 Feghali, Lucke, Paulusma and Ries (Lemma 5) construct, for every $g$, a connected 14-regular
 bipartite graph of girth at least $g$ with no matching cut; these graphs give $d = 15$.

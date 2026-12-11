@@ -206,26 +206,11 @@ public theorem weightedDavenport_squareSet_oddPrimePower_le_five (p r : ℕ)
   let : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
   apply weightedDavenport_le (ℓ := 5)
   intro s hs hfree
-  let x (i : Fin s.length) : ZMod (p ^ 2) := ZMod.cast (s.get i)
-  obtain ⟨J, hJ, a, ha, hsum⟩ := unitSquareSubseq_of_five_mod_primeSquare hpOdd hs x
-  let e := J.equivFin.symm
-  let T (i : Fin J.card) := s.get (e i).val
-  have hT : HasWeightedZeroSum (unitSquareSet (p ^ 2))
-      (fun i => (ZMod.cast (T i) : ZMod (p ^ 2))) := by
-    refine ⟨fun i => a (e i).val, fun i => ha _ (e i).property, ?_⟩
-    calc
-      _ = ∑ i : J, a i.val * x i.val := e.sum_comp (fun i : J => a i.val * x i.val)
-      _ = 0 := (Finset.sum_attach J fun i => a i * x i).trans hsum
-  obtain ⟨w, hw, hwSum⟩ := squareWeightedZeroSum_of_reduction_square p r J.card
-    hp.two_le hr0 hrEven T hT
-  let b (i : Fin s.length) : ℕ := if hi : i ∈ J then (w (e.symm ⟨i, hi⟩)).val else 0
-  refine hfree J hJ b (fun i hi => ?_) ?_
-  · exact mem_zmodWeightReps.mpr ⟨by simpa [b, hi] using (w (e.symm ⟨i, hi⟩)).val_lt,
-      by simpa [b, hi] using hw (e.symm ⟨i, hi⟩)⟩
-  · rw [← Finset.sum_attach]
-    change (∑ i : J, b i.val • s.get i.val) = 0
-    rw [← e.sum_comp (fun i : J => b i.val • s.get i.val)]
-    simpa [b, T, nsmul_eq_mul] using hwSum
+  obtain ⟨J, hJ, a, ha, hsum⟩ := unitSquareSubseq_of_five_mod_primeSquare hpOdd hs
+    (fun i => (ZMod.cast (s.get i) : ZMod (p ^ 2)))
+  obtain ⟨w, hw, hwSum⟩ := lift_weights_on_finset (S := s.get)
+    (fun T => squareWeightedZeroSum_of_reduction_square p r _ hp.two_le hr0 hrEven T) J ha hsum
+  exact (not_isWeightedZeroSumFree_iff_exists_zmod_weights.mpr ⟨J, hJ, w, hw, hwSum⟩) hfree
 
 /-- **The square-weighted Davenport constant of an odd square is five.** Let $n \ge 2$ be an odd
 perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set

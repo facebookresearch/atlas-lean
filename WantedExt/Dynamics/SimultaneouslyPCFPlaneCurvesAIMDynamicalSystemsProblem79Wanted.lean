@@ -30,7 +30,8 @@ namespace MathlibExt.Dynamics.SimultaneouslyPCFPlaneCurvesAIMDynamicalSystemsPro
 /-!
 Source: AimPL: Postcritically finite maps in complex and arithmetic dynamics, Section 2 (Moduli
 problems), Conjecture 2.2 (L. DeMarco, P. Ingram), item 1, http://aimpl.org/finitedynamics/2/.
-UnsolvedMath record UM-20001421 (`AIM-DYNAMICAL_SYSTEMS-0079`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-20001421 (`AIM-DYNAMICAL_SYSTEMS-0079`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A curve is an irreducible complex plane curve, given as the zero set of an irreducible
 `F ∈ ℂ[x, y]`; it is the vertical line `{x = a}`, the horizontal line `{y = b}` or the diagonal

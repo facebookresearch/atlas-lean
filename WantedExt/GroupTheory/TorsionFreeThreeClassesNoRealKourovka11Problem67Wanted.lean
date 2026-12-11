@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.TorsionFreeThreeClassesNoRealKourovka11Problem6
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.67 (B. Neumann). UnsolvedMath record
-UM-00700759 (`KOU-11.67`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700759 (`KOU-11.67`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "No non-trivial class contains a pair of inverse elements" is `¬ IsConj g g⁻¹` for every `g ≠ 1`.
 Torsion-free and "exactly three classes" are as in Kourovka 11.42.

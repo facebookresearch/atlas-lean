@@ -12,7 +12,7 @@ Portions of this file are adapted from:
 `Theorems/Thm_fermatLastTheoremSeven.lean` and `P2M/Sol/S_fermatLastTheoremSeven.lean`
 (Anthropic, https://github.com/anthropics/fermats-last-theorem at
 `6e837e75355538c7f80bab5b956861e86c4eacc2`):
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Anthropic (project attribution; no per-file author list).
 Adapted portion: the exponent-seven statement and its class-number-one proof route.

@@ -21,7 +21,8 @@ open scoped BigOperators
 
 namespace MathlibExt.GraphTheory.AMR11Problem33Wanted
 
-/-! Source record `AMR-011-0033`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-011-0033`), CC BY 4.0. -/
 
 namespace AMR11Q33
 

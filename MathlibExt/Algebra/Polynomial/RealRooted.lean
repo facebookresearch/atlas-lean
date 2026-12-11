@@ -107,6 +107,16 @@ public theorem coe_maxRealRoot_mem_roots {p : Polynomial ℂ} (hp : p.IsRealRoot
     · simpa using him
   rwa [← hzeq]
 
+/-- A monic real-rooted complex polynomial $p$ evaluated at a real number $x$ is the real number
+$\prod_z (x - \operatorname{Re} z)$, with $z$ running over the multiset of roots of $p$. -/
+private theorem eval_ofReal_eq_prod_sub_re {p : Polynomial ℂ} (hmonic : p.Monic)
+    (hrooted : p.IsRealRooted) (x : ℝ) :
+    p.eval (x : ℂ) = ((p.roots.map fun z ↦ x - z.re).prod : ℝ) := by
+  rw [(IsAlgClosed.splits p).eval_eq_prod_roots_of_monic hmonic,
+    ← Complex.ofRealHom_eq_coe (Multiset.prod _), map_multiset_prod, Multiset.map_map]
+  refine congrArg _ (Multiset.map_congr rfl fun z hz ↦ ?_)
+  apply Complex.ext <;> simp [hrooted z hz]
+
 /-- **Monic real-rooted polynomials have positive real part right of the largest root.**
 Let $p$ be a monic real-rooted complex polynomial, and let $\rho(p)$ be the largest real part of
 a root of $p$, or $0$ if $p$ has no roots. Then $\operatorname{Re} p(x) > 0$ for every real
@@ -114,16 +124,10 @@ number $x > \rho(p)$. -/
 public theorem eval_re_pos_of_maxRealRoot_lt {p : Polynomial ℂ} (hmonic : p.Monic)
     (hrooted : p.IsRealRooted) {x : ℝ} (hx : p.maxRealRoot < x) :
     0 < (p.eval (x : ℂ)).re := by
-  rw [(IsAlgClosed.splits p).eval_eq_prod_roots_of_monic hmonic]
-  have hprod : 0 < (p.roots.map (fun z ↦ (x : ℂ) - z)).prod := by
-    apply Multiset.prod_pos
-    intro w hw
-    obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hw
-    rw [RCLike.pos_iff]
-    constructor
-    · exact sub_pos.mpr (lt_of_le_of_lt (root_re_le_maxRealRoot hz) hx)
-    · simpa using hrooted z hz
-  exact (RCLike.pos_iff.mp hprod).1
+  rw [eval_ofReal_eq_prod_sub_re hmonic hrooted x, Complex.ofReal_re]
+  refine Multiset.prod_pos fun r hr ↦ ?_
+  obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hr
+  exact sub_pos.mpr (lt_of_le_of_lt (root_re_le_maxRealRoot hz) hx)
 
 /-- **Monic real-rooted polynomials have nonnegative real part from the largest root on.**
 Let $p$ be a monic real-rooted complex polynomial, and let $\rho(p)$ be the largest real part of
@@ -132,15 +136,7 @@ number $x \ge \rho(p)$. -/
 public theorem eval_re_nonneg_of_maxRealRoot_le {p : Polynomial ℂ} (hmonic : p.Monic)
     (hrooted : p.IsRealRooted) {x : ℝ} (hx : p.maxRealRoot ≤ x) :
     0 ≤ (p.eval (x : ℂ)).re := by
-  rw [(IsAlgClosed.splits p).eval_eq_prod_roots_of_monic hmonic]
-  have hprod : 0 ≤ (p.roots.map (fun z ↦ (x : ℂ) - z)).prod := by
-    apply Multiset.prod_nonneg
-    intro w hw
-    obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hw
-    rw [RCLike.nonneg_iff]
-    constructor
-    · exact sub_nonneg.mpr (root_re_le_maxRealRoot hz |>.trans hx)
-    · simpa using hrooted z hz
-  exact (RCLike.nonneg_iff.mp hprod).1
+  rw [eval_ofReal_eq_prod_sub_re hmonic hrooted x, Complex.ofReal_re]
+  exact Multiset.prod_map_nonneg fun z hz ↦ sub_nonneg.mpr (root_re_le_maxRealRoot hz |>.trans hx)
 
 end Polynomial

@@ -334,6 +334,72 @@ theorem consistencyEta_nonneg (L dt c Mt Mx h : ℝ) (_hL : 0 ≤ L)
   unfold consistencyEta
   positivity
 
+/-- Pointwise staggered consistency: let `F` and `G` be three times continuously
+differentiable with third derivatives bounded everywhere in absolute value by `MF` and
+`MG`, respectively, and suppose `F' a = c * G' b` with `0 < dt`, `0 < h` and `0 ≤ c`. Then the centred step
+`F (a + dt / 2) - F (a - dt / 2)` minus `c * dt` times the centred difference quotient
+`(G (b + h / 2) - G (b - h / 2)) / h` is at most `dt * (MF * dt ^ 2 + c * MG * h ^ 2) / 24`
+in absolute value. -/
+private theorem staggered_pointwise_bound {F G : ℝ → ℝ} {MF MG c dt h a b : ℝ}
+    (hF : ContDiff ℝ 3 F) (hG : ContDiff ℝ 3 G)
+    (hbF : ∀ t : ℝ, |iteratedDeriv 3 F t| ≤ MF) (hbG : ∀ y : ℝ, |iteratedDeriv 3 G y| ≤ MG)
+    (hpde : deriv F a = c * deriv G b) (hdt : 0 < dt) (hh : 0 < h) (hc : 0 ≤ c) :
+    |(F (a + dt / 2) - F (a - dt / 2)) - c * dt * ((G (b + h / 2) - G (b - h / 2)) / h)| ≤
+      dt * (MF * dt ^ 2 + c * MG * h ^ 2) / 24 := by
+  have htime : |F (a + dt / 2) - F (a - dt / 2) - dt * deriv F a| ≤ MF * dt ^ 3 / 24 := by
+    have h1 := centred_bound hF hbF a (dt / 2) (by linarith [hdt])
+    have e3 : MF * (dt / 2) ^ 3 / 3 = MF * dt ^ 3 / 24 := by ring
+    rw [e3] at h1
+    have e4 : (2 : ℝ) * (dt / 2) = dt := by ring
+    rw [e4] at h1
+    exact h1
+  have hspace : |(G (b + h / 2) - G (b - h / 2)) / h - deriv G b| ≤ MG * h ^ 2 / 24 := by
+    have h1 := centred_bound hG hbG b (h / 2) (by linarith [hh])
+    have e3 : MG * (h / 2) ^ 3 / 3 = MG * h ^ 3 / 24 := by ring
+    rw [e3] at h1
+    have hh0 : (h : ℝ) ≠ 0 := ne_of_gt hh
+    have heq : (G (b + h / 2) - G (b - h / 2)) / h - deriv G b =
+        (G (b + h / 2) - G (b - h / 2) - 2 * (h / 2) * deriv G b) / h := by
+      field_simp
+    rw [heq, abs_div, abs_of_nonneg hh.le, div_le_iff₀ hh]
+    have e4 : MG * h ^ 2 / 24 * h = MG * h ^ 3 / 24 := by ring
+    rw [e4]
+    exact h1
+  calc |(F (a + dt / 2) - F (a - dt / 2)) - c * dt * ((G (b + h / 2) - G (b - h / 2)) / h)|
+      = |(F (a + dt / 2) - F (a - dt / 2) - dt * deriv F a) -
+          c * dt * ((G (b + h / 2) - G (b - h / 2)) / h - deriv G b)| := by
+        congr 1
+        rw [hpde]
+        ring
+    _ ≤ |F (a + dt / 2) - F (a - dt / 2) - dt * deriv F a| +
+          |c * dt * ((G (b + h / 2) - G (b - h / 2)) / h - deriv G b)| := abs_sub _ _
+    _ ≤ MF * dt ^ 3 / 24 + c * dt * (MG * h ^ 2 / 24) := by
+        apply add_le_add htime
+        rw [abs_mul, abs_of_nonneg (mul_nonneg hc hdt.le)]
+        exact mul_le_mul_of_nonneg_left hspace (mul_nonneg hc hdt.le)
+    _ = dt * (MF * dt ^ 2 + c * MG * h ^ 2) / 24 := by ring
+
+/-- A grid function on `N` cells of width `0 < h`, with `L = N * h`, `0 < dt`, `0 < c`,
+`0 ≤ Mt` and `0 ≤ Mx`, whose entries are bounded in absolute value by
+`dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24` has weighted norm at most
+`consistencyEta L dt c Mt Mx h`. -/
+private theorem weightedNorm_le_consistencyEta {N : ℕ} {h dt c L Mt Mx : ℝ} (hh : 0 < h)
+    (hdt : 0 < dt) (hc : 0 < c) (hL : L = (N : ℝ) * h) (hMt : 0 ≤ Mt) (hMx : 0 ≤ Mx)
+    (w : Fin N → ℝ) (hpoint : ∀ j, |w j| ≤ dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24) :
+    weightedNorm h w ≤ consistencyEta L dt c Mt Mx h := by
+  have hBnn : 0 ≤ dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24 := by
+    apply div_nonneg _ (by norm_num)
+    apply mul_nonneg hdt.le
+    apply add_nonneg
+    · exact mul_nonneg hMt (pow_nonneg hdt.le 2)
+    · exact mul_nonneg (mul_nonneg hc.le hMx) (pow_nonneg hh.le 2)
+  have heta : consistencyEta L dt c Mt Mx h =
+      Real.sqrt L * (dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24) := by
+    unfold consistencyEta
+    ring
+  rw [heta]
+  exact weightedNorm_le_of_pointwise hh.le hL w hBnn hpoint
+
 /-- Consistency of the `u` update: its residual on exact staggered
 samples has weighted norm at most the stated bound. -/
 theorem uUpdateResidual_weightedNorm_le {N : ℕ} (hN : 0 < N)
@@ -345,92 +411,36 @@ theorem uUpdateResidual_weightedNorm_le {N : ℕ} (hN : 0 < N)
       consistencyEta L dt c Mt Mx h := by
   obtain ⟨hsys, hper, hu_t, _hv_t, _hu_x, hv_x, hb⟩ := hsol
   obtain ⟨hb_u_t, _hb_v_t, _hb_u_x, hb_v_x⟩ := hb
-  have hBnn : 0 ≤ dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24 := by
-    apply div_nonneg _ (by norm_num)
-    apply mul_nonneg hdt.le
-    apply add_nonneg
-    · exact mul_nonneg hMt (pow_nonneg hdt.le 2)
-    · exact mul_nonneg (mul_nonneg hc.le hMx) (pow_nonneg hh.le 2)
-  have hmain : weightedNorm h (uUpdateResidual (N := N) u v h c dt n) ≤
-      Real.sqrt L * (dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24) := by
-    apply weightedNorm_le_of_pointwise hh.le hL _ hBnn
-    intro j
-    set xj : ℝ := (j.val : ℝ) * h with hxj
-    set tmid : ℝ := (n : ℝ) * dt + dt / 2 with htmid
-    have hsSucc : sampledV v dt h (n + 1) (periodicSucc j) =
-        v tmid (xj + h / 2) := by
-      have h1 := sampledV_periodicSucc hN hL v hper.2 dt (n + 1) j
-      have htime : ((n + 1 : ℕ) : ℝ) * dt - dt / 2 = tmid := by
-        rw [htmid]; push_cast; ring
-      rw [htime] at h1
-      exact h1
-    have hsNorm : sampledV v dt h (n + 1) j = v tmid (xj - h / 2) := by
-      unfold sampledV
-      have htime : ((n + 1 : ℕ) : ℝ) * dt - dt / 2 = tmid := by
-        rw [htmid]; push_cast; ring
-      rw [htime]
-    have hres : (uUpdateResidual (N := N) u v h c dt n) j =
-        (u (((n + 1 : ℕ) : ℝ) * dt) xj - u ((n : ℝ) * dt) xj) -
-          c * dt * ((v tmid (xj + h / 2) - v tmid (xj - h / 2)) / h) := by
-      unfold uUpdateResidual dPlus
-      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sampledU]
-      rw [hsSucc, hsNorm]
-    rw [hres]
-    have hpde : deriv (fun s => u s xj) tmid =
-        c * deriv (fun y => v tmid y) xj := hsys.1 tmid xj
-    have htime : |u (((n + 1 : ℕ) : ℝ) * dt) xj - u ((n : ℝ) * dt) xj -
-        dt * deriv (fun s => u s xj) tmid| ≤ Mt * dt ^ 3 / 24 := by
-      have h1 := centred_bound (hu_t xj) (fun t => hb_u_t t xj) tmid (dt / 2)
-        (by linarith [hdt])
-      have e1 : tmid + dt / 2 = ((n + 1 : ℕ) : ℝ) * dt := by
-        rw [htmid]; push_cast; ring
-      have e2 : tmid - dt / 2 = (n : ℝ) * dt := by rw [htmid]; ring
-      rw [e1, e2] at h1
-      have e3 : Mt * (dt / 2) ^ 3 / 3 = Mt * dt ^ 3 / 24 := by ring
-      rw [e3] at h1
-      have e4 : (2 : ℝ) * (dt / 2) = dt := by ring
-      rw [e4] at h1
-      exact h1
-    have hspace : |(v tmid (xj + h / 2) - v tmid (xj - h / 2)) / h -
-        deriv (fun y => v tmid y) xj| ≤ Mx * h ^ 2 / 24 := by
-      have h1 := centred_bound (hv_x tmid) (fun y => hb_v_x tmid y) xj (h / 2)
-        (by linarith [hh])
-      have e3 : Mx * (h / 2) ^ 3 / 3 = Mx * h ^ 3 / 24 := by ring
-      rw [e3] at h1
-      have hh0 : (h : ℝ) ≠ 0 := ne_of_gt hh
-      have heq : (v tmid (xj + h / 2) - v tmid (xj - h / 2)) / h -
-            deriv (fun y => v tmid y) xj =
-          (v tmid (xj + h / 2) - v tmid (xj - h / 2) -
-            2 * (h / 2) * deriv (fun y => v tmid y) xj) / h := by
-        field_simp
-      rw [heq, abs_div, abs_of_nonneg hh.le, div_le_iff₀ hh]
-      have e4 : Mx * h ^ 2 / 24 * h = Mx * h ^ 3 / 24 := by ring
-      rw [e4]
-      exact h1
-    calc |(u (((n + 1 : ℕ) : ℝ) * dt) xj - u ((n : ℝ) * dt) xj) -
-          c * dt * ((v tmid (xj + h / 2) - v tmid (xj - h / 2)) / h)|
-        = |(u (((n + 1 : ℕ) : ℝ) * dt) xj - u ((n : ℝ) * dt) xj -
-            dt * deriv (fun s => u s xj) tmid) -
-            c * dt * ((v tmid (xj + h / 2) - v tmid (xj - h / 2)) / h -
-              deriv (fun y => v tmid y) xj)| := by
-          congr 1
-          rw [hpde]
-          ring
-      _ ≤ |u (((n + 1 : ℕ) : ℝ) * dt) xj - u ((n : ℝ) * dt) xj -
-            dt * deriv (fun s => u s xj) tmid| +
-            |c * dt * ((v tmid (xj + h / 2) - v tmid (xj - h / 2)) / h -
-              deriv (fun y => v tmid y) xj)| := abs_sub _ _
-      _ ≤ Mt * dt ^ 3 / 24 + c * dt * (Mx * h ^ 2 / 24) := by
-          apply add_le_add htime
-          rw [abs_mul, abs_of_nonneg (mul_nonneg hc.le hdt.le)]
-          exact mul_le_mul_of_nonneg_left hspace (mul_nonneg hc.le hdt.le)
-      _ = dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24 := by ring
-  have heta : consistencyEta L dt c Mt Mx h =
-      Real.sqrt L * (dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24) := by
-    unfold consistencyEta
-    ring
-  rw [heta]
-  exact hmain
+  apply weightedNorm_le_consistencyEta hh hdt hc hL hMt hMx
+  intro j
+  set xj : ℝ := (j.val : ℝ) * h with hxj
+  set tmid : ℝ := (n : ℝ) * dt + dt / 2 with htmid
+  have hsSucc : sampledV v dt h (n + 1) (periodicSucc j) =
+      v tmid (xj + h / 2) := by
+    have h1 := sampledV_periodicSucc hN hL v hper.2 dt (n + 1) j
+    have htime : ((n + 1 : ℕ) : ℝ) * dt - dt / 2 = tmid := by
+      rw [htmid]; push_cast; ring
+    rw [htime] at h1
+    exact h1
+  have hsNorm : sampledV v dt h (n + 1) j = v tmid (xj - h / 2) := by
+    unfold sampledV
+    have htime : ((n + 1 : ℕ) : ℝ) * dt - dt / 2 = tmid := by
+      rw [htmid]; push_cast; ring
+    rw [htime]
+  have hres : (uUpdateResidual (N := N) u v h c dt n) j =
+      (u (((n + 1 : ℕ) : ℝ) * dt) xj - u ((n : ℝ) * dt) xj) -
+        c * dt * ((v tmid (xj + h / 2) - v tmid (xj - h / 2)) / h) := by
+    unfold uUpdateResidual dPlus
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sampledU]
+    rw [hsSucc, hsNorm]
+  rw [hres]
+  have h1 := staggered_pointwise_bound (hu_t xj) (hv_x tmid) (fun t => hb_u_t t xj)
+    (fun y => hb_v_x tmid y) (hsys.1 tmid xj) hdt hh hc.le
+  have e1 : tmid + dt / 2 = ((n + 1 : ℕ) : ℝ) * dt := by
+    rw [htmid]; push_cast; ring
+  have e2 : tmid - dt / 2 = (n : ℝ) * dt := by rw [htmid]; ring
+  rw [e1, e2] at h1
+  exact h1
 
 /-- Consistency of the `v` update: its residual on exact staggered
 samples has weighted norm at most the stated bound. -/
@@ -443,95 +453,39 @@ theorem vUpdateResidual_weightedNorm_le {N : ℕ} (hN : 0 < N)
       consistencyEta L dt c Mt Mx h := by
   obtain ⟨hsys, hper, _hu_t, hv_t, hu_x, _hv_x, hb⟩ := hsol
   obtain ⟨_hb_u_t, hb_v_t, hb_u_x, _hb_v_x⟩ := hb
-  have hBnn : 0 ≤ dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24 := by
-    apply div_nonneg _ (by norm_num)
-    apply mul_nonneg hdt.le
-    apply add_nonneg
-    · exact mul_nonneg hMt (pow_nonneg hdt.le 2)
-    · exact mul_nonneg (mul_nonneg hc.le hMx) (pow_nonneg hh.le 2)
-  have hmain : weightedNorm h (vUpdateResidual (N := N) u v h c dt n) ≤
-      Real.sqrt L * (dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24) := by
-    apply weightedNorm_le_of_pointwise hh.le hL _ hBnn
-    intro j
-    set xj : ℝ := (j.val : ℝ) * h with hxj
-    set xc : ℝ := xj - h / 2 with hxc
-    set tn : ℝ := (n : ℝ) * dt with htn
-    have hsPlus : sampledV v dt h (n + 1) j = v (tn + dt / 2) xc := by
-      unfold sampledV
-      have htime : ((n + 1 : ℕ) : ℝ) * dt - dt / 2 = tn + dt / 2 := by
-        rw [htn]; push_cast; ring
-      rw [htime]
-    have hsMinus : sampledV v dt h n j = v (tn - dt / 2) xc := by
-      unfold sampledV
-      have htime : (n : ℝ) * dt - dt / 2 = tn - dt / 2 := by rw [htn]
-      rw [htime]
-    have hsU : sampledU u dt h n j = u tn xj := by
-      unfold sampledU
-      rw [htn]
-    have hsPred : sampledU u dt h n (periodicPred j) = u tn (xj - h) := by
-      have h1 := sampledU_periodicPred hN hL u hper.1 dt n j
-      exact h1
-    have hres : (vUpdateResidual (N := N) u v h c dt n) j =
-        (v (tn + dt / 2) xc - v (tn - dt / 2) xc) -
-          c * dt * ((u tn xj - u tn (xj - h)) / h) := by
-      unfold vUpdateResidual dMinus
-      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-      rw [hsPlus, hsMinus, hsU, hsPred]
-    rw [hres]
-    have hpde : deriv (fun s => v s xc) tn =
-        c * deriv (fun y => u tn y) xc := hsys.2 tn xc
-    have htime : |v (tn + dt / 2) xc - v (tn - dt / 2) xc -
-        dt * deriv (fun s => v s xc) tn| ≤ Mt * dt ^ 3 / 24 := by
-      have h1 := centred_bound (hv_t xc) (fun t => hb_v_t t xc) tn (dt / 2)
-        (by linarith [hdt])
-      have e3 : Mt * (dt / 2) ^ 3 / 3 = Mt * dt ^ 3 / 24 := by ring
-      rw [e3] at h1
-      have e4 : (2 : ℝ) * (dt / 2) = dt := by ring
-      rw [e4] at h1
-      exact h1
-    have hspace : |(u tn xj - u tn (xj - h)) / h -
-        deriv (fun y => u tn y) xc| ≤ Mx * h ^ 2 / 24 := by
-      have h1 := centred_bound (hu_x tn) (fun y => hb_u_x tn y) xc (h / 2)
-        (by linarith [hh])
-      have epos1 : xc + h / 2 = xj := by rw [hxc]; ring
-      have epos2 : xc - h / 2 = xj - h := by rw [hxc]; ring
-      rw [epos1, epos2] at h1
-      have e3 : Mx * (h / 2) ^ 3 / 3 = Mx * h ^ 3 / 24 := by ring
-      rw [e3] at h1
-      have hh0 : (h : ℝ) ≠ 0 := ne_of_gt hh
-      have heq : (u tn xj - u tn (xj - h)) / h -
-            deriv (fun y => u tn y) xc =
-          (u tn xj - u tn (xj - h) -
-            2 * (h / 2) * deriv (fun y => u tn y) xc) / h := by
-        field_simp
-      rw [heq, abs_div, abs_of_nonneg hh.le, div_le_iff₀ hh]
-      have e4 : Mx * h ^ 2 / 24 * h = Mx * h ^ 3 / 24 := by ring
-      rw [e4]
-      exact h1
-    calc |(v (tn + dt / 2) xc - v (tn - dt / 2) xc) -
-          c * dt * ((u tn xj - u tn (xj - h)) / h)|
-        = |(v (tn + dt / 2) xc - v (tn - dt / 2) xc -
-            dt * deriv (fun s => v s xc) tn) -
-            c * dt * ((u tn xj - u tn (xj - h)) / h -
-              deriv (fun y => u tn y) xc)| := by
-          congr 1
-          rw [hpde]
-          ring
-      _ ≤ |v (tn + dt / 2) xc - v (tn - dt / 2) xc -
-            dt * deriv (fun s => v s xc) tn| +
-            |c * dt * ((u tn xj - u tn (xj - h)) / h -
-              deriv (fun y => u tn y) xc)| := abs_sub _ _
-      _ ≤ Mt * dt ^ 3 / 24 + c * dt * (Mx * h ^ 2 / 24) := by
-          apply add_le_add htime
-          rw [abs_mul, abs_of_nonneg (mul_nonneg hc.le hdt.le)]
-          exact mul_le_mul_of_nonneg_left hspace (mul_nonneg hc.le hdt.le)
-      _ = dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24 := by ring
-  have heta : consistencyEta L dt c Mt Mx h =
-      Real.sqrt L * (dt * (Mt * dt ^ 2 + c * Mx * h ^ 2) / 24) := by
-    unfold consistencyEta
-    ring
-  rw [heta]
-  exact hmain
+  apply weightedNorm_le_consistencyEta hh hdt hc hL hMt hMx
+  intro j
+  set xj : ℝ := (j.val : ℝ) * h with hxj
+  set xc : ℝ := xj - h / 2 with hxc
+  set tn : ℝ := (n : ℝ) * dt with htn
+  have hsPlus : sampledV v dt h (n + 1) j = v (tn + dt / 2) xc := by
+    unfold sampledV
+    have htime : ((n + 1 : ℕ) : ℝ) * dt - dt / 2 = tn + dt / 2 := by
+      rw [htn]; push_cast; ring
+    rw [htime]
+  have hsMinus : sampledV v dt h n j = v (tn - dt / 2) xc := by
+    unfold sampledV
+    have htime : (n : ℝ) * dt - dt / 2 = tn - dt / 2 := by rw [htn]
+    rw [htime]
+  have hsU : sampledU u dt h n j = u tn xj := by
+    unfold sampledU
+    rw [htn]
+  have hsPred : sampledU u dt h n (periodicPred j) = u tn (xj - h) := by
+    have h1 := sampledU_periodicPred hN hL u hper.1 dt n j
+    exact h1
+  have hres : (vUpdateResidual (N := N) u v h c dt n) j =
+      (v (tn + dt / 2) xc - v (tn - dt / 2) xc) -
+        c * dt * ((u tn xj - u tn (xj - h)) / h) := by
+    unfold vUpdateResidual dMinus
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    rw [hsPlus, hsMinus, hsU, hsPred]
+  rw [hres]
+  have h1 := staggered_pointwise_bound (hv_t xc) (hu_x tn) (fun t => hb_v_t t xc)
+    (fun y => hb_u_x tn y) (hsys.2 tn xc) hdt hh hc.le
+  have epos1 : xc + h / 2 = xj := by rw [hxc]; ring
+  have epos2 : xc - h / 2 = xj - h := by rw [hxc]; ring
+  rw [epos1, epos2] at h1
+  exact h1
 
 /-- **Staggered-sample consistency.** For a smooth periodic
 solution of the wave system with the stated third-derivative

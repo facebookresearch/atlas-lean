@@ -128,14 +128,22 @@ noncomputable instance : CoeTC (c0 𝕜 ι) (lp (fun _ : ι => 𝕜) ∞) := ⟨
 
 @[simp] theorem c0ToLp_apply (x : c0 𝕜 ι) (i : ι) : c0ToLp x i = (x : ι → 𝕜) i := rfl
 
+/-- **A uniform bound on the coordinates bounds the $c_0$ norm.** Let $\mathbb{K}$ be
+$\mathbb{R}$ or $\mathbb{C}$, let $\iota$ be an index type and let $C \ge 0$. If
+$x \in c_0(\iota, \mathbb{K})$ satisfies $|x_i| \le C$ for every $i \in \iota$, then
+$\|x\| \le C$. -/
+private theorem c0_norm_le_of_forall_le (x : c0 𝕜 ι) {C : ℝ} (hC : 0 ≤ C)
+    (h : ∀ i, ‖(x : ι → 𝕜) i‖ ≤ C) : ‖x‖ ≤ C := by
+  letI : TopologicalSpace ι := ⊥
+  rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm (f := x)]
+  exact (BoundedContinuousFunction.norm_le hC).mpr h
+
 /-- **The $c_0$ norm is the supremum norm.** Let $\mathbb{K}$ be the real or complex field and
 $\iota$ an index type. For every $x \in c_0(\iota, \mathbb{K})$, the norm of $x$ equals the
 norm $\sup_{i \in \iota} |x_i|$ of $x$ viewed as an element of $\ell^\infty(\iota, \mathbb{K})$. -/
 theorem c0_norm (x : c0 𝕜 ι) : ‖x‖ = ‖(x : lp (fun _ : ι => 𝕜) ∞)‖ := by
-  letI : TopologicalSpace ι := ⊥
   apply le_antisymm
-  · rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm (f := x)]
-    apply (BoundedContinuousFunction.norm_le (norm_nonneg _)).mpr
+  · apply c0_norm_le_of_forall_le x (norm_nonneg _)
     intro i
     exact lp.norm_apply_le_norm (by simp : (∞ : ℝ≥0∞) ≠ 0) (x : lp (fun _ : ι => 𝕜) ∞) i
   · apply lp.norm_le_of_forall_le (norm_nonneg x)
@@ -301,12 +309,9 @@ $\mathbb{C}$ and let $\iota$ be a type. For every $a \in \ell^1(\iota, \mathbb{K
 $x \in c_0(\iota, \mathbb{K})$, the family $(a_i x_i)_{i \in \iota}$ is (unconditionally)
 summable. -/
 theorem summable_c0Pairing (a : lp (fun _ : ι => 𝕜) 1) (x : c0 𝕜 ι) :
-    Summable fun i => a i * (x : ι → 𝕜) i := by
-  apply Summable.of_norm_bounded (g := fun i => ‖a i‖ * ‖x‖)
-    ((summable_norm_lp_one a).mul_right ‖x‖)
-  intro i
-  rw [norm_mul]
-  exact mul_le_mul_of_nonneg_left (c0_apply_norm_le x i) (norm_nonneg _)
+    Summable fun i => a i * (x : ι → 𝕜) i :=
+  Summable.of_norm_bounded ((summable_norm_lp_one a).mul_right ‖x‖)
+    (fun i => norm_mul_le_of_le (a₁ := a i) le_rfl (c0_apply_norm_le x i))
 
 /-- **Pairing with an $\ell^1$ sequence as a linear functional on $c_0$.** Let $\mathbb{K}$
 be $\mathbb{R}$ or $\mathbb{C}$ and let $\iota$ be an index type. For
@@ -342,21 +347,9 @@ theorem norm_c0PairingLin_le (a : lp (fun _ : ι => 𝕜) 1) (x : c0 𝕜 ι) :
   have hnorm : ‖a‖ = ∑' i, ‖a i‖ := by
     rw [lp.norm_eq_tsum_rpow (p := (1 : ℝ≥0∞)) (E := fun _ : ι => 𝕜) (by simp) a]
     simp
-  have hsumNorm : Summable fun i => ‖a i * (x : ι → 𝕜) i‖ := by
-    apply Summable.of_norm_bounded (g := fun i => ‖a i‖ * ‖x‖)
-      ((summable_norm_lp_one a).mul_right ‖x‖)
-    intro i
-    simp only [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), norm_mul]
-    exact mul_le_mul_of_nonneg_left (c0_apply_norm_le x i) (norm_nonneg _)
-  calc ‖∑' i, a i * (x : ι → 𝕜) i‖
-      ≤ ∑' i, ‖a i * (x : ι → 𝕜) i‖ := norm_tsum_le_tsum_norm hsumNorm
-    _ ≤ ∑' i, ‖a i‖ * ‖x‖ := by
-        refine Summable.tsum_le_tsum (fun i => ?_) hsumNorm
-          ((summable_norm_lp_one a).mul_right ‖x‖)
-        rw [norm_mul]
-        exact mul_le_mul_of_nonneg_left (c0_apply_norm_le x i) (norm_nonneg _)
-    _ = (∑' i, ‖a i‖) * ‖x‖ := tsum_mul_right
-    _ = ‖a‖ * ‖x‖ := by rw [hnorm]
+  rw [hnorm]
+  exact tsum_of_norm_bounded ((summable_norm_lp_one a).hasSum.mul_right ‖x‖)
+    (fun i => norm_mul_le_of_le (a₁ := a i) le_rfl (c0_apply_norm_le x i))
 
 /-- **The $\ell^1$–$c_0$ pairing as a linear map.** Let $\mathbb{K}$ be $\mathbb{R}$ or
 $\mathbb{C}$, let $c_0(\iota, \mathbb{K})$ be the space of families in $\mathbb{K}$ indexed by
@@ -503,15 +496,12 @@ $s \subseteq \iota$, we have $\sum_{i \in s} |\Phi(e_i)| \le \|\Phi\|$, where $\
 operator norm. -/
 theorem c0Coeff_finset_sum_le (Φ : StrongDual 𝕜 (c0 𝕜 ι)) (s : Finset ι) :
     ∑ i ∈ s, ‖c0Coeff (𝕜 := 𝕜) (ι := ι) Φ i‖ ≤ ‖Φ‖ := by
-  letI : TopologicalSpace ι := ⊥
   classical
   set x : c0 𝕜 ι := c0FinsetSum (𝕜 := 𝕜) (ι := ι) s (fun i => c0UnitScalar (𝕜 := 𝕜) (c0Coeff Φ i))
     with hxdef
   have hnormx : ‖x‖ ≤ 1 := by
-    rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm (f := x)]
-    apply (BoundedContinuousFunction.norm_le (by norm_num : (0 : ℝ) ≤ 1)).mpr
+    apply c0_norm_le_of_forall_le x zero_le_one
     intro j
-    change ‖((x : c0 𝕜 ι) : ι → 𝕜) j‖ ≤ 1
     rw [hxdef, c0FinsetSum_apply]
     by_cases hj : j ∈ s
     · rw [ite_eq_left hj]
@@ -582,7 +572,6 @@ is surjective.
 The proof takes $a_i = \varphi(e_i)$, where $e_i$ is the sequence equal to $1$ at $i$ and $0$
 elsewhere, and recovers $\varphi(x)$ as the limit of $\varphi$ on the finite truncations of $x$. -/
 theorem c0DualPairing_surjective : Function.Surjective (c0DualPairing (𝕜 := 𝕜) (ι := ι)) := by
-  letI : TopologicalSpace ι := ⊥
   classical
   intro Φ
   refine ⟨c0CoeffLp Φ, ?_⟩
@@ -612,14 +601,9 @@ theorem c0DualPairing_surjective : Function.Surjective (c0DualPairing (𝕜 := �
       exact mul_comm _ _
     rw [htrunc, dist_eq_norm, ← map_sub]
     have hnorm : ‖c0Trunc (𝕜 := 𝕜) (ι := ι) s x - x‖ ≤ δ := by
-      rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm (f := c0Trunc s x - x)]
-      apply (BoundedContinuousFunction.norm_le hδpos.le).mpr
+      apply c0_norm_le_of_forall_le _ hδpos.le
       intro j
-      change ‖((c0Trunc s x - x : c0 𝕜 ι) : ι → 𝕜) j‖ ≤ δ
-      have hsub : ((c0Trunc (𝕜 := 𝕜) (ι := ι) s x - x : c0 𝕜 ι) : ι → 𝕜) j
-          = ((c0Trunc (𝕜 := 𝕜) (ι := ι) s x : c0 𝕜 ι) : ι → 𝕜) j - (x : ι → 𝕜) j := by
-        simp
-      rw [hsub, c0Trunc_apply]
+      rw [sub_apply, c0Trunc_apply]
       by_cases hj : j ∈ s
       · rw [ite_eq_left hj, sub_self, norm_zero]
         exact hδpos.le

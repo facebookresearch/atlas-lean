@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.HedetniemiTensorProductOpenGardenProblem806Want
 /-!
 Source: Open Problem Garden, Hedetniemi's Conjecture (node 806; S. T. Hedetniemi),
 http://www.openproblemgarden.org/op/hedetniemis_conjecture. UnsolvedMath record UM-00003233
-(`OPG-806`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OPG-806`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The tensor (direct, categorical) product has vertex set `V(G) × V(H)`, with `(g, h)` adjacent to
 `(g', h')` iff `g g' ∈ E(G)` and `h h' ∈ E(H)` (Shitov's definition). Chromatic numbers are

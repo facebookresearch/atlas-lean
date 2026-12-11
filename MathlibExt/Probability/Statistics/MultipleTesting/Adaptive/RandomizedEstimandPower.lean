@@ -106,16 +106,11 @@ variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] {m k : ℕ}
 
 /-! ### PRDS from a monotone representation with independent remainder -/
 
-/-- **PRDS from a monotone representation with an independent remainder.** Suppose that for
-every `i ∈ H0` the whole p-value vector is `F (p i) W`, where `W` is a random element independent
-of `p i` and `F` is jointly measurable and nondecreasing in its first argument. Then `p` is PRDS
-on `H0`: given `p i = x`, the vector is `F x W` with `W` keeping its law, so
+/-- **Positive regression dependence from a monotone representation.** Suppose that for every
+`i ∈ H0` the whole p-value vector is `F (p i) W`, where `W` is a random element independent of `p i`
+and `F` is jointly measurable and nondecreasing in its first argument. Then `p` is PRDS on `H0`:
+given `p i = x`, the vector is `F x W` with `W` keeping its law, so
 `P(P ∈ D | p i = x) = P(F x W ∈ D)`, nondecreasing in `x` for increasing `D`.
-
-For probability measures both merged criteria are special cases: `isPRDSOn_of_monotone_comp`
-(constant `W`; that theorem itself only needs a finite measure) and `isPRDSOn_of_iIndepFun` (`W` the
-other coordinates, `F` inserting `x` at coordinate `i`).
-The proof is the one of `isPRDSOn_of_iIndepFun`.
 
 Source: the PRDS definition of Benjamini & Yekutieli (2001); the criterion has no named source
 theorem and is proved directly from `isPRDSOn_iff_setLIntegral`. -/
@@ -200,12 +195,10 @@ theorem bonferroniRejections_subset_bhRejections {q : ℝ} (hq : 0 ≤ q) (p : F
 
 /-! ### The clustered Lehmann p-value family -/
 
-/-- The **clustered Lehmann p-values** with null noise `U`, cluster map `c` and exponents `θ`:
-endpoint `j` reports `max (U (c j)) 0 ^ θ j`. The `k` noise variables `U` are the null
-p-values of `k` clusters; endpoints in one cluster share their noise. With `U (c j)` uniform on
-`[0, 1]` and `θ j > 0`, the p-value of `j` has the Beta(`1 / θ j`, 1) law, the Lehmann
-alternative `P(p ≤ t) = t ^ (1 / θ j)`; `θ j = 1` is the null. Truncation at `0` makes `p j` a
-monotone function of the noise; under the uniform law it only matters on a null set. -/
+/-- **Clustered Lehmann p-values.** For real noise variables $U_1, \dots, U_k$, a cluster map $c$
+and real exponents $\theta_j$, endpoint $j$ reports the Lehmann p-value
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$; endpoints of one cluster share their noise. Here $0^0 = 1$ and
+$0^t = 0$ for $t \ne 0$. -/
 noncomputable def lehmannPValue (U : Fin k → Ω → ℝ) (c : Fin m → Fin k) (θ : Fin m → ℝ) :
     Fin m → Ω → ℝ :=
   fun j ω => max (U (c j) ω) 0 ^ θ j
@@ -222,7 +215,10 @@ theorem lehmannPValue_nonneg (U : Fin k → Ω → ℝ) (c : Fin m → Fin k) (�
   Real.rpow_nonneg (le_max_right _ _) _
 
 omit [MeasurableSpace Ω] in
-/-- With exponent `1` the Lehmann p-value is the (truncated) null noise. -/
+/-- **A Lehmann p-value with exponent one is the positive part of the cluster noise.** Let
+$U_1, \dots, U_k$ be noise variables and $c$ a map from endpoints to clusters, and let endpoint $j$
+report the Lehmann p-value $p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. If
+$\theta_j = 1$, then $p_j = \max(U_{c(j)}, 0)$. -/
 theorem lehmannPValue_of_eq_one {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ}
     {j : Fin m} (hj : θ j = 1) : lehmannPValue U c θ j = fun ω => max (U (c j) ω) 0 := by
   funext ω
@@ -325,12 +321,14 @@ private theorem measure_le_eq_of_hasLaw_uniform {μ : Measure Ω} {V : Ω → �
       exact ⟨hxs, hx0, hxs.trans hs₁⟩
   rw [h, Measure.restrict_apply measurableSet_Iic, hI, Real.volume_Icc, sub_zero]
 
-/-- **Power of a Lehmann p-value (Lehmann alternative).** If the noise of the cluster of `j` is
-uniform on `[0, 1]` and `θ j > 0`, then `P(p j ≤ t) = t ^ (1 / θ j)` for `t ∈ [0, 1]`: the
-p-value has the Beta(`1 / θ j`, 1) law.
+/-- **Power of a Lehmann p-value.** Let $U_1, \dots, U_k$ be noise variables and $c$ a map from
+endpoints to clusters, and let endpoint $j$ report the Lehmann p-value
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. Suppose $U_{c(j)}$ is uniform on
+$[0, 1]$. If $\theta_j > 0$, then $P(p_j \le t) = t^{1/\theta_j}$ for $t \in [0, 1]$.
 
-Source: Lehmann (1953), the alternatives `G = F ^ k`; for p-values, the Beta(`a`, 1)
-alternative of the beta-uniform mixture of Pounds & Morris (2003). -/
+Source: Lehmann (1953), for power-alternative background. For $\theta_j > 1$, the law here is the
+Beta($a$, 1) component of Pounds & Morris (2003), p. 1237, Eq. (2), with
+$a = 1/\theta_j \in (0, 1)$. -/
 theorem measure_lehmannPValue_le {μ : Measure Ω} {U : Fin k → Ω → ℝ} {c : Fin m → Fin k}
     {θ : Fin m → ℝ} {j : Fin m} (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ)
     (hθ : 0 < θ j) {t : ℝ} (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
@@ -404,9 +402,11 @@ theorem measure_mem_bonferroniRejections_lehmannPValue {μ : Measure Ω} {U : Fi
   simp only [bonferroniRejections, Finset.mem_filter, Finset.mem_univ, true_and]
   exact measure_lehmannPValue_le hU hθ (div_nonneg hα₀ (by linarith)) h₁
 
-/-- **Holm power, lower bound.** If the noise `U (c j)` of the cluster of `j` is uniform on
-`[0, 1]` and `θ j > 0`, Holm at level `α ∈ [0, 1]` rejects endpoint `j` with probability at least
-`(α / m) ^ (1 / θ j)`, the Bonferroni power. -/
+/-- **Holm power for Lehmann p-values.** Let $U_1, \dots, U_k$ be noise variables and $c$ a map from
+endpoints to clusters, and let endpoint $j$ report the Lehmann p-value
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. Suppose $U_{c(j)}$ is uniform on
+$[0, 1]$. If $\theta_j > 0$ and $\alpha \in [0, 1]$, Holm at level $\alpha$ rejects endpoint $j$
+with probability at least $(\alpha/m)^{1/\theta_j}$. -/
 theorem ofReal_le_measure_mem_holmRejections_lehmannPValue {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {α : ℝ}
@@ -416,9 +416,11 @@ theorem ofReal_le_measure_mem_holmRejections_lehmannPValue {μ : Measure Ω}
   rw [← measure_mem_bonferroniRejections_lehmannPValue hU hθ hα₀ hα₁]
   exact measure_mono fun ω hω => bonferroniRejections_subset_holmRejections hα₀ _ hω
 
-/-- **BH power, lower bound.** If the noise `U (c j)` of the cluster of `j` is uniform on `[0, 1]`
-and `θ j > 0`, BH at level `q ∈ [0, 1]` rejects endpoint `j` with probability at least
-`(q / m) ^ (1 / θ j)`, the Bonferroni power. -/
+/-- **Benjamini–Hochberg power for Lehmann p-values.** Let $U_1, \dots, U_k$ be noise variables and
+$c$ a map from endpoints to clusters, and let endpoint $j$ report the Lehmann p-value
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. Suppose $U_{c(j)}$ is uniform on
+$[0, 1]$. If $\theta_j > 0$ and $q \in [0, 1]$, Benjamini–Hochberg at level $q$ rejects endpoint $j$
+with probability at least $(q/m)^{1/\theta_j}$. -/
 theorem ofReal_le_measure_mem_bhRejections_lehmannPValue {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {q : ℝ}
@@ -489,9 +491,10 @@ variable {μ : Measure Ω} {T : Set Ω} {X : Ω → 𝒳} {Y : Fin m → Ω → 
 theorem ateLehmannExponent_pos (j : Fin m) : 0 < ateLehmannExponent μ T X Y κ j :=
   Real.exp_pos _
 
-/-- **Calibration for the observed-data IPW null.** If every cluster noise is uniform on
-`[0, 1]`, the ATE Lehmann p-values are calibrated for the observed-data IPW null: on an
-endpoint with `IsIPWNull`, the exponent is `1` and the p-value is the null noise. -/
+/-- **Calibration of the average-treatment-effect Lehmann p-values.** If every cluster noise is
+uniform on `[0, 1]`, the ATE Lehmann p-values are calibrated for the observed-data IPW null: on an
+endpoint with `IsIPWNull`, the exponent is `1` and the p-value equals the null noise almost surely.
+-/
 theorem isIPWNullCalibrated_ateLehmannPValue
     (hU : ∀ b, HasLaw (U b) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (c : Fin m → Fin k) :
     IsIPWNullCalibrated μ T X Y (ateLehmannPValue μ T X Y κ U c) := fun j hj =>
@@ -515,9 +518,13 @@ theorem measure_ateLehmannPValue_le {c : Fin m → Fin k} {j : Fin m}
   rw [ateLehmannPValue, measure_lehmannPValue_le hU (ateLehmannExponent_pos j) ht₀ ht₁,
     ateLehmannExponent, ← Real.exp_neg]
 
-/-- **Consistency of BH on the ATE Lehmann family.** If `κ j > 0` and the observed IPW contrast of
-`j` is positive, then as the common scale `s → ∞` (e.g. `κ = √n · (1 / σ)`), the probability that
-BH at level `q ∈ (0, 1]` rejects `j` tends to `1`. -/
+/-- **Consistency of Benjamini–Hochberg on average-treatment-effect Lehmann p-values.** For
+endpoints with observed outcomes $Y_j$ and scales $\kappa_j$, let
+$\theta_j = \exp(\kappa_j\Delta_j)$, where $\Delta_j$ is the inverse-probability-weighted contrast
+of $Y_j$, and $p_j = \max(U_{c(j)}, 0)^{\theta_j}$ the ATE Lehmann p-values. Under a probability
+measure, if $U_{c(j)}$ is uniform on $[0, 1]$, $\kappa_j > 0$ and $\Delta_j > 0$, then as the scales
+are multiplied by $s \to \infty$, the probability that Benjamini–Hochberg at level $q \in (0, 1]$
+rejects $j$ tends to $1$. -/
 theorem tendsto_measure_mem_bhRejections_ateLehmannPValue [IsProbabilityMeasure μ]
     {c : Fin m → Fin k} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hκ : 0 < κ j)
@@ -535,10 +542,14 @@ section Identification
 
 variable [Finite 𝒳] [MeasurableSpace 𝒳] [MeasurableSingletonClass 𝒳] [IsProbabilityMeasure μ]
 
-/-- **Power in terms of the average treatment effect.** If endpoint `j` is strongly ignorable
-given `X` (with measurable, integrable potential outcomes), the power of its ATE Lehmann test at
-level `t ∈ [0, 1]` is `t ^ exp (-(κ j * E[Y₁ j - Y₀ j]))`: identification
-(`ipwContrast_observed_eq_integral`) turns the observed contrast into the ATE. -/
+/-- **Power of an average-treatment-effect Lehmann test in terms of the effect.** For endpoints with
+potential outcomes $Y_{0j}, Y_{1j}$, observed outcomes $Y_j$ equal to $Y_{1j}$ on $T$ and to
+$Y_{0j}$ off $T$, and scales $\kappa_j$, let $\theta_j = \exp(\kappa_j\Delta_j)$, where $\Delta_j$
+is the inverse-probability-weighted contrast of this $Y_j$, and $p_j = \max(U_{c(j)}, 0)^{\theta_j}$
+the ATE Lehmann p-values. If $T$ is a measurable event, $X$ is a measurable covariate with finitely
+many values (singletons measurable), endpoint $j$ is strongly ignorable given $X$ with measurable
+integrable potential outcomes, and $U_{c(j)}$ is uniform on $[0, 1]$, then
+$P(p_j \le t) = t^{\exp(-\kappa_j\mathbb{E}[Y_{1j} - Y_{0j}])}$ for $t \in [0, 1]$. -/
 theorem measure_ateLehmannPValue_observed_le (hT : MeasurableSet T) (hX : Measurable X)
     {Y₀ Y₁ : Fin m → Ω → ℝ} {c : Fin m → Fin k} {j : Fin m} (hY₀ : Measurable (Y₀ j))
     (hY₁ : Measurable (Y₁ j)) (hY₀i : Integrable (Y₀ j) μ) (hY₁i : Integrable (Y₁ j) μ)
@@ -550,10 +561,14 @@ theorem measure_ateLehmannPValue_observed_le (hT : MeasurableSet T) (hX : Measur
   rw [measure_ateLehmannPValue_le hU ht₀ ht₁,
     ipwContrast_observed_eq_integral hT hX hY₀ hY₁ hY₀i hY₁i hign]
 
-/-- **BH power in terms of the average treatment effect.** If endpoint `j` is strongly ignorable
-given `X`, BH at level `q ∈ [0, 1]` on the ATE Lehmann p-values rejects `j` with probability at
-least `(q / m) ^ exp (-(κ j * E[Y₁ j - Y₀ j]))`. For a positive effect and `κ j > 0` this is at
-least the per-endpoint Bonferroni level `q / m`, strictly larger exactly when `0 < q / m < 1`. -/
+/-- **Benjamini–Hochberg power in terms of the average treatment effect.** For endpoints with
+observed outcomes $Y_j$ and scales $\kappa_j$, let $\theta_j = \exp(\kappa_j\Delta_j)$, where
+$\Delta_j$ is the inverse-probability-weighted contrast of $Y_j$, and
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$ the ATE Lehmann p-values. If $T$ is a measurable event, $X$ is
+a measurable covariate with finitely many values (singletons measurable), endpoint $j$ is strongly
+ignorable given $X$ with measurable integrable potential outcomes, and $U_{c(j)}$ is uniform on
+$[0, 1]$, then Benjamini–Hochberg at level $q \in [0, 1]$ rejects $j$ with probability at least
+$(q/m)^{\exp(-\kappa_j\mathbb{E}[Y_{1j} - Y_{0j}])}$. -/
 theorem ofReal_le_measure_mem_bhRejections_ateLehmannPValue_observed (hT : MeasurableSet T)
     (hX : Measurable X) {Y₀ Y₁ : Fin m → Ω → ℝ} {c : Fin m → Fin k} {j : Fin m}
     (hY₀ : Measurable (Y₀ j)) (hY₁ : Measurable (Y₁ j)) (hY₀i : Integrable (Y₀ j) μ)

@@ -20,8 +20,8 @@ Abel's five-term relation along the coupled recurrence. If $b<a$, dividing the n
 denominator of each coordinate by $(1-b)^n$ shows that the first tends to $(a-b)/(1-b)$ and the
 second to zero. The other order is obtained by exchanging $a,b$.
 
-For `0 < a < 1`, Sanford's symmetric series uses the same telescoping argument with
-complementary starting values, followed by the reflection identity at the endpoints.
+For `0 < a < 1`, Sanford's symmetric series is the principal series at complementary values
+`u + v = 1`, followed by the reflection identity at the endpoints.
 
 ## References
 
@@ -157,63 +157,18 @@ private lemma symmetric_series {u v : ℝ} (hv : 0 < v) (hvu : v < u) (hs : u + 
       (u ^ (n + 2) - v ^ (n + 2)) ^ 2)) (rogersDilog (v / u)) := by
   have hu := hv.trans hvu
   have hu₁ : u < 1 := by linarith
-  have hv₁ := hvu.trans hu₁
-  let r := v / u
-  have hr : r ∈ Ioo (0 : ℝ) 1 := ⟨div_pos hv hu, (div_lt_one hu).mpr hvu⟩
-  have hur : u * r = v := by dsimp [r]; field_simp
-  let D (n : ℕ) := u ^ (n + 2) - v ^ (n + 2)
-  let X (n : ℕ) := u * (u - v) * u ^ n / D n
-  let Y (n : ℕ) := v * (u - v) * v ^ n / D n
-  have hrec (n : ℕ) : X (n + 1) = step (X n) (Y n) ∧ Y (n + 1) = step (Y n) (X n) := by
-    dsimp only
-    rw [mul_comm (Y n) (X n)]
-    simpa only [X, Y, D, show 1 - v = u by linarith, show 1 - u = v by linarith, pow_succ']
-      using sanford_coupled_recurrence hu hu₁ hv hv₁ hvu.ne' n
-  have hD₀ : D 0 = u - v := by
-    change u ^ 2 - v ^ 2 = u - v
-    linear_combination (u - v) * hs
-  have hX₀ : X 0 = u := by simp [X, hD₀, sub_ne_zero.mpr hvu.ne']
-  have hY₀ : Y 0 = v := by simp [Y, hD₀, sub_ne_zero.mpr hvu.ne']
-  -- Divide both coordinates by the larger exponential before taking the limit.
-  have hvpow (k : ℕ) : v ^ k = u ^ k * r ^ k := by rw [← mul_pow, hur]
-  have hD (n : ℕ) : D n = u ^ (n + 2) * (1 - r ^ (n + 2)) := by
-    dsimp only [D]
-    rw [hvpow]
-    ring
-  have hX (n : ℕ) : X n = (1 - r) / (1 - r ^ (n + 2)) := by
-    have hnum : u * (u - v) * u ^ n = u ^ (n + 2) * (1 - r) := by
-      rw [← hur, pow_add]
-      ring
-    dsimp only [X]
-    rw [hD, hnum, mul_div_mul_left _ _ (pow_ne_zero _ hu.ne')]
-  have hY (n : ℕ) : Y n = X n * r ^ (n + 1) := by
-    dsimp only [Y, X]
-    rw [div_mul_eq_mul_div, hvpow, pow_succ r, ← hur]
-    ring
-  have hp (k : ℕ) : Tendsto (fun n : ℕ => r ^ (n + k)) atTop (𝓝 0) := by
-    simpa only [pow_add, zero_mul] using
-      (tendsto_pow_atTop_nhds_zero_of_lt_one hr.1.le hr.2).mul_const (r ^ k)
-  have limX : Tendsto X atTop (𝓝 (1 - r)) := by
-    rw [funext hX]
-    simpa only [Pi.div_def, sub_zero, div_one] using
-      (tendsto_const_nhds (x := 1 - r)).div ((hp 2).const_sub 1) (by norm_num)
-  have limY : Tendsto Y atTop (𝓝 0) := by
-    rw [funext hY]
-    simpa only [mul_zero] using limX.mul (hp 1)
-  have hsum := hasSum_products ⟨sub_nonneg.mpr hr.2.le, sub_le_self _ hr.1.le⟩ (by simp)
-    (hX₀ ▸ ⟨hu, hu₁⟩) (hY₀ ▸ ⟨hv, hv₁⟩) hrec limX limY
-  have hstart : rogersDilog (X 0) + rogersDilog (Y 0) = π ^ 2 / 6 := by
-    rw [hX₀, hY₀, show v = 1 - u by linarith]
+  have hr : v / u ∈ Ioo (0 : ℝ) 1 := ⟨div_pos hv hu, (div_lt_one hu).mpr hvu⟩
+  -- Since `u + v = 1`, the principal series at `(u, v)` is the symmetric series.
+  have hsum := principal_series_of_gt hu hu₁ hv hvu
+  rw [show 1 - v = u by linarith, show 1 - u = v by linarith,
+    show (u - v) / u = 1 - v / u by field_simp] at hsum
+  have hstart : rogersDilog u + rogersDilog v = π ^ 2 / 6 := by
+    rw [show v = 1 - u by linarith]
     exact rogersDilog_reflection (Ioo_subset_Icc_self (show u ∈ Ioo 0 1 from ⟨hu, hu₁⟩))
-  rw [hstart, rogersDilog_zero, add_zero, ← rogersDilog_reflection (Ioo_subset_Icc_self hr),
-    add_sub_cancel_right] at hsum
+  rw [hstart, ← rogersDilog_reflection (Ioo_subset_Icc_self hr), add_sub_cancel_right] at hsum
   apply hsum.congr_fun
   intro n
   congr 1
-  simp only [X, Y, div_mul_div_comm, ← sq (D n)]
-  change _ / (D n) ^ 2 = _ / (D n) ^ 2
-  congr 1
-  rw [pow_succ v, pow_succ u]
   ring
 
 end rogersDilog_sanford_symmetric_series

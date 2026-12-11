@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/ExteriorPower/Projection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "523f9e339eee67e940c69405c1e173670d7837ea305edfca4d16e89f68418718", "rationale": "Retain homogeneous projection through the native exterior direct-sum decomposition and DFinsupp coordinate map, with its original projection, involution and naturality formulas. Consolidate ExteriorAlgebra.involute_of_mem_exteriorPower here with its original implicit binders, for reuse by de Rham and coalgebra modules. Add Atlas legal headers, self-contained mathematical documentation and 100-column layout, preserving all original ring/module hypotheses and independent universes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "b24418fb94947e1e0ab29d054c5c516b108d7b2b118b552c728fa1f3de89cdaf"}
-  ]
-}

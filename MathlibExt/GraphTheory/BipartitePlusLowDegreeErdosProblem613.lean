@@ -28,6 +28,10 @@ monochromatic edges must all be in the other graph.
   https://pikhurko.github.io/E/Pikhurko01c.pdf
 * Terence Tao independently formalized the edge-colouring argument for the same witness:
   https://www.erdosproblems.com/forum/thread/613#post-1678.
+
+Source: T. F. Bloom, Erdős Problems, Problem #613, https://www.erdosproblems.com/613 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30006951 (`EP-613`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section
@@ -157,8 +161,13 @@ theorem pikhurko613Graph_exists_monochromatic_neighbors (c : Fin 16 → Fin 2) :
   · exact hob R false (filter_subset _ _) (fun v hv => by simpa using (mem_filter.mp hv).2)
       (by omega)
 
-/-- **Refutation of Erdős Problem 613.** For `n = 5`, Pikhurko's graph with 44 edges is not
-the union of a bipartite graph and a graph of maximum degree less than `5`.
+/-- **Negation of Erdős Problem 613, as a statement.** It is not the case that for every natural
+number $n \ge 3$, every simple graph $G$ on $\{0, \dots, m-1\}$, for any $m$, with exactly
+$\binom{2n+1}{2} - \binom{n}{2} - 1$ edges is the union $G = B \cup D$ of a bipartite graph $B$ and
+a graph $D$ on the same vertices in which every vertex has fewer than $n$ neighbours.
+
+For `n = 5`, Pikhurko's graph with 44 edges is not the union of a bipartite graph and a graph of
+maximum degree less than `5`.
 
 Source: O. Pikhurko, Size Ramsey numbers of stars versus 3-chromatic graphs,
 Combinatorica (2001), 403-412, p. 405, https://pikhurko.github.io/E/Pikhurko01c.pdf. -/

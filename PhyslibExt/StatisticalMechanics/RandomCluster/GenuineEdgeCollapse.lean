@@ -64,6 +64,17 @@ variable {d : ℕ}
 ## A. Bulk sandwich from rotation invariance
 -/
 
+/-- If `m = 0`, any two vertices `u` and `v` of `boxGraph d m` are nonadjacent. -/
+private lemma boxGraph_not_adj_of_eq_zero {m : ℕ} (hm : m = 0) (u v : boxVerts d m) :
+    ¬ (boxGraph d m).Adj u v := by
+  subst hm
+  have huv : (u : Site d) = (v : Site d) := by
+    have hu := u.2; have hv := v.2
+    funext i
+    have h1 := hu i; have h2 := hv i
+    omega
+  exact fun hadj => hadj.ne (Subtype.ext huv)
+
 /-- If every free `q = 2` edge density equals that of `e'`, then each box `Λ_n` has a bulk set of
 edges with that density whose free marginals are at least the density minus `δ_n → 0`, and the
 non-bulk edge fraction tends to zero. -/
@@ -103,22 +114,11 @@ lemma gec_freeSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ) (e' : Sym2 (boxVerts
         rw [SimpleGraph.mem_edgeSet] at heb
         exact ocs_free_bulk_lower N e' t n hn u v heb
     · exfalso
-      have hn0 : n = 0 := by omega
-      subst hn0
+      have hzero : n - Nat.sqrt n = 0 := by omega
       induction eb with
       | h u v =>
         rw [SimpleGraph.mem_edgeSet] at heb
-        have huv : (u : Site d) = (v : Site d) := by
-          have hu := u.2; have hv := v.2
-          funext i
-          have h1 := hu i; have h2 := hv i
-          simp only [Nat.zero_sub] at h1 h2; omega
-        rw [boxGraph, SimpleGraph.comap_adj] at heb
-        change NearestNeighbour d (u : Site d) (v : Site d) at heb
-        rw [huv] at heb
-        rw [show NearestNeighbour d (v : Site d) (v : Site d)
-              ↔ (∑ i, ((v : Site d) i - (v : Site d) i).natAbs) = 1 from Iff.rfl] at heb
-        simp at heb
+        exact boxGraph_not_adj_of_eq_zero hzero u v heb
   · have hcard : ∀ n, (ocs_bulkSet d n).card = (boxGraph d (n - Nat.sqrt n)).edgeFinset.card :=
       fun n => Finset.card_image_of_injective _
         (dfi_innerEdgeLE_injective d (Nat.sub_le n (Nat.sqrt n)))
@@ -172,17 +172,7 @@ lemma gec_wiredSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ) (e' : Sym2 (boxVert
       induction eb with
       | h u v =>
         rw [SimpleGraph.mem_edgeSet] at heb
-        have huv : (u : Site d) = (v : Site d) := by
-          have hu := u.2; have hv := v.2
-          funext i
-          have h1 := hu i; have h2 := hv i
-          simp only [hzero] at h1 h2; omega
-        rw [boxGraph, SimpleGraph.comap_adj] at heb
-        change NearestNeighbour d (u : Site d) (v : Site d) at heb
-        rw [huv] at heb
-        rw [show NearestNeighbour d (v : Site d) (v : Site d)
-              ↔ (∑ i, ((v : Site d) i - (v : Site d) i).natAbs) = 1 from Iff.rfl] at heb
-        simp at heb
+        exact boxGraph_not_adj_of_eq_zero hzero u v heb
   · have hcard : ∀ n, (ocs_wiredBulkSet d n).card
         = (boxGraph d (n - Nat.sqrt n - 1)).edgeFinset.card :=
       fun n => Finset.card_image_of_injective _ (dfi_innerEdgeLE_injective d _)

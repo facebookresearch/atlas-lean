@@ -23,7 +23,7 @@ one-way infinite path, whose edges join consecutive natural numbers.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.102 (I. V. Protasov). UnsolvedMath
-record UM-00701404 (`KOU-17.102`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701404 (`KOU-17.102`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `XAX` is the pointwise product of sets and cardinalities are `Cardinal.mk`; groups are taken in
 `Type`.
@@ -82,9 +82,9 @@ private theorem adjacent_of_swap_eq {a b n : ℕ} (hab : a ≠ b)
   omega
 
 /--
-**Small disjoint subsets of an infinite group need not be separated.** There exist an infinite
-group $G$ and disjoint subsets $A, B \subseteq G$ with $|A| < |G|$ and $|B| < |G|$ such that $A$
-and $B$ are not separated. That is, the statement of Kourovka Problem 17.102 is false.
+**Negation of separation of small disjoint subsets of infinite groups, as a statement.** There exist
+an infinite group $G$ and disjoint subsets $A, B \subseteq G$ with $|A| < |G|$ and $|B| < |G|$ such
+that $A$ and $B$ are not separated. That is, the statement of Kourovka Problem 17.102 is false.
 
 Resolved false: Wan (Theorem 1.1) takes $G = \mathrm{Sym}(\mathbb{N})$ and splits the set of
 transpositions into $A$ and $B$ using a graph on $\mathbb{N}$ with trivial automorphism group, so

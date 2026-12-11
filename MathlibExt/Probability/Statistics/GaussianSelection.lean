@@ -85,6 +85,16 @@ theorem hasLaw_standardizedValue {Ω : Type*} [MeasurableSpace Ω] {μ : Measure
       sub_self, zero_div, hsq _, div_self hne]
   exact hg.fun_comp ⟨_hf.aemeasurable, _hf.map_eq_gaussianReal⟩
 
+/-- For a measure `μ`, a score `f` with `Var[f; μ] > 0` and `z ∈ ℝ`, the standardized upper
+event of `f` at `z` is the set `{ω | z ≤ standardizedValue μ f ω}`. -/
+private theorem standardizedUpperEvent_eq_setOf_le_standardizedValue {Ω : Type*}
+    [MeasurableSpace Ω] {μ : Measure Ω} {f : Ω → ℝ} (hvar : 0 < Var[f; μ]) (z : ℝ) :
+    standardizedUpperEvent μ f z = {ω | z ≤ standardizedValue μ f ω} := by
+  ext ω
+  simp only [standardizedUpperEvent, Set.mem_ofPred_eq, standardizedValue]
+  rw [le_div_iff₀ (c := populationSD μ f) (Real.sqrt_pos.mpr hvar)]
+  constructor <;> intro h <;> linarith
+
 /-- **The selected proportion of a Gaussian score.** Let `μ` be a probability measure on `Ω`,
 `f : Ω → ℝ` a random variable with a Gaussian law under `μ` and `Var[f; μ] > 0`, and `z ∈ ℝ`.
 Then the probability of the standardized upper event `{ω | μ[f] + z σ_f ≤ f ω}` is the standard
@@ -93,16 +103,9 @@ theorem measureReal_standardizedUpperEvent {Ω : Type*} [MeasurableSpace Ω] {μ
     [IsProbabilityMeasure μ] {f : Ω → ℝ} (_hf : HasGaussianLaw f μ)
     (_hvar : 0 < Var[f; μ]) (z : ℝ) :
     μ.real (standardizedUpperEvent μ f z) = cdf (gaussianReal 0 1) (-z) := by
-  have hsd : 0 < populationSD μ f := Real.sqrt_pos.mpr _hvar
-  have hevent : standardizedUpperEvent μ f z =
-      {ω | -(-z) ≤ standardizedValue μ f ω} := by
-    ext ω
-    simp only [standardizedUpperEvent, Set.mem_ofPred_eq, standardizedValue, neg_neg]
-    rw [le_div_iff₀ hsd]
-    constructor <;> intro h <;> linarith
-  rw [hevent]
-  exact MathlibExt.Probability.Causality.MissingData.measureReal_selection_eq_cdf
-    (hasLaw_standardizedValue _hf _hvar)
+  simpa only [standardizedUpperEvent_eq_setOf_le_standardizedValue _hvar, neg_neg] using
+    MathlibExt.Probability.Causality.MissingData.measureReal_selection_eq_cdf (c := -z)
+      (hasLaw_standardizedValue _hf _hvar)
 
 /-- **Every finite threshold selects a proper fraction.** For every real `z`, the standard normal
 upper tail `Φ(-z) = cdf (gaussianReal 0 1) (-z)` lies in the open interval `(0, 1)`. -/
@@ -126,16 +129,9 @@ theorem integral_cond_standardizedValue {Ω : Type*} [MeasurableSpace Ω] {μ : 
     (_hf : HasGaussianLaw f μ) (_hvar : 0 < Var[f; μ]) (z : ℝ) :
     (∫ ω, standardizedValue μ f ω ∂μ[|standardizedUpperEvent μ f z]) =
       inverseMillsRatio (-z) := by
-  have hsd : 0 < populationSD μ f := Real.sqrt_pos.mpr _hvar
-  have hevent : standardizedUpperEvent μ f z =
-      {ω | -(-z) ≤ standardizedValue μ f ω} := by
-    ext ω
-    simp only [standardizedUpperEvent, Set.mem_ofPred_eq, standardizedValue, neg_neg]
-    rw [le_div_iff₀ hsd]
-    constructor <;> intro h <;> linarith
-  rw [hevent]
-  exact MathlibExt.Probability.Causality.MissingData.integral_cond_selectionError_eq
-    (hasLaw_standardizedValue _hf _hvar) ((_hfmeas.sub_const _).div_const _)
+  simpa only [standardizedUpperEvent_eq_setOf_le_standardizedValue _hvar, neg_neg] using
+    MathlibExt.Probability.Causality.MissingData.integral_cond_selectionError_eq (c := -z)
+      (hasLaw_standardizedValue _hf _hvar) ((_hfmeas.sub_const _).div_const _)
 
 /-- **The intensity of selection in upper-tail notation.** For every real `z`,
 `inverseMillsRatio (-z) = φ(z) / Φ(-z)`, where `φ = gaussianPDFReal 0 1` is the standard normal

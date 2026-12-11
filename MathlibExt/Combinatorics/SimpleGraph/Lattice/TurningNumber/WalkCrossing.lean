@@ -147,6 +147,16 @@ theorem upDown_card_eq (d : Fin n → Fin 4) (_hclosed : ∑ i, stepOf (d i) = 0
   rw [Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_boole, sub_eq_zero] at hsum
   exact_mod_cast hsum
 
+/-- In a nonempty closed lattice walk, a step whose endpoints have different y-coordinates is
+vertical. -/
+private theorem vert_of_snd_ne (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin n)
+    (h : (pos d (k + 1)).2 ≠ (pos d k).2) : isVertEdge (d k) := by
+  rcases stepOf_coords (d k) with ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩
+  · exact absurd (horiz_y_const d hclosed k (Or.inl hd)) h
+  · exact Or.inl hd
+  · exact absurd (horiz_y_const d hclosed k (Or.inr hd)) h
+  · exact Or.inr hd
+
 /-- A closed walk crosses each horizontal line `y = m + 1/2` an even number of times. -/
 theorem fullLineCross_even (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (m : ℤ) :
     Even (fullLineCross d m) := by
@@ -163,28 +173,12 @@ theorem fullLineCross_even (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) 
     · rintro (⟨ha, hb⟩ | ⟨ha, hb⟩)
       · rcases snd_step_bound d hclosed k with h | h | h
         · omega
-        · refine ⟨?_, by rw [h]; omega⟩
-          rcases show isVertEdge (d k) ∨ isHorizEdge (d k) from by
-            rcases stepOf_coords (d k) with ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩
-            · exact Or.inr (Or.inl hd)
-            · exact Or.inl (Or.inl hd)
-            · exact Or.inr (Or.inr hd)
-            · exact Or.inl (Or.inr hd) with hvv | hhh
-          · exact hvv
-          · exact absurd (horiz_y_const d hclosed k hhh) (by omega)
+        · exact ⟨vert_of_snd_ne d hclosed k (by omega), by rw [h]; omega⟩
         · omega
       · rcases snd_step_bound d hclosed k with h | h | h
         · omega
         · omega
-        · refine ⟨?_, by rw [h]; omega⟩
-          rcases show isVertEdge (d k) ∨ isHorizEdge (d k) from by
-            rcases stepOf_coords (d k) with ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩
-            · exact Or.inr (Or.inl hd)
-            · exact Or.inl (Or.inl hd)
-            · exact Or.inr (Or.inr hd)
-            · exact Or.inl (Or.inr hd) with hvv | hhh
-          · exact hvv
-          · exact absurd (horiz_y_const d hclosed k hhh) (by omega)
+        · exact ⟨vert_of_snd_ne d hclosed k (by omega), by rw [h]; omega⟩
   have hdisj : Disjoint (Finset.univ.filter Pup) (Finset.univ.filter Pdown) := by
     rw [Finset.disjoint_filter]
     intro k _ hup hdown

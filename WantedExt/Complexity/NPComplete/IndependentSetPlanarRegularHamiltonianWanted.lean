@@ -109,8 +109,9 @@ public theorem_wanted independentSetPlanarRegularHamiltonian_mem_NP (k : ℕ) (_
 /-- **SAT reduces to INDEPENDENT SET on planar `k`-regular Hamiltonian graphs for `k = 4` and `k =
 5`.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Fleischner, Sabidussi and Sarvanov (2010) (`k = 4`);
-Cavallaro (2019), Theorem 5.8 (`k = 5`); Garey and Johnson (1979), [GT20] (parent problem). -/
+For the underlying NP-hardness result: Fleischner, Sabidussi and Sarvanov (2010), Proposition 4.3,
+as recorded in Cavallaro (2019) (unrefereed bachelor thesis), Theorem 5.7 ($k = 4$); Cavallaro
+(2019), Theorem 5.8 ($k = 5$). -/
 public theorem_wanted satDec_polyManyOneRed_independentSetPlanarRegularHamiltonian (k : ℕ)
     (_hk : k = 4 ∨ k = 5) :
     Cslib.Complexity.PolyManyOneRed

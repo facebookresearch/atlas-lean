@@ -80,9 +80,8 @@ theorem closed_lift_nested :
   apply liftProc_eq_of_closedAt
   simp [Proc.ClosedAt, Name.ClosedAt]
 
-/-- The source snapshot's cutoff-zero dot-notation call shape works
-without a behavioural or contextual import. Source details are in
-`docs/provenance/pi-scoping/manifest.json`. -/
+/-- The cutoff-zero dot-notation call shape of the earlier finite-session
+module works without a behavioural or contextual import. -/
 theorem session_lift_call {n : ℕ} {b : Name} (h : b.ClosedAt n) :
     (liftName 0 b).ClosedAt (n + 1) := h.lift
 

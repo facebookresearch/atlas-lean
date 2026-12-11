@@ -166,6 +166,16 @@ lemma wiredOuterInnerConn_nonneg
     (FK.betaParams_pos (fun _ => by norm_num) hbeta)
     (FK.betaParams_lt_one (fun _ => 1) beta) (zero_lt_one.trans_le hq) omega).le
 
+/-- On configurations over a finite type with decidable equality, the mean of a function bounded
+  above by `1`, against a nonnegative weight of total mass `1`, is at most `1`. -/
+private lemma mean_le_one_of_le_one {E : Type*} [Fintype E] [DecidableEq E]
+    {mu f : ConfigSpace E -> Real} (hmu0 : forall omega, 0 <= mu omega)
+    (hmu1 : ∑ omega, mu omega = 1) (hf : forall omega, f omega <= 1) :
+    Lindeberg.mean mu f <= 1 := by
+  have h := (convex_Iic (1 : Real)).sum_mem (t := Finset.univ) (w := mu) (z := f)
+    (fun omega _ => hmu0 omega) hmu1 (fun omega _ => hf omega)
+  simpa [Set.mem_Iic, smul_eq_mul, Lindeberg.mean, mul_comm] using h
+
 open Classical in
 lemma wiredOuterInnerConn_le_one
     (d n : Nat) (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
@@ -182,19 +192,8 @@ lemma wiredOuterInnerConn_le_one
     FK.activeBCProb_sum_eq_one _ _
       (FK.betaParams_pos (fun _ => by norm_num) hbeta)
       (FK.betaParams_lt_one (fun _ => 1) beta) (zero_lt_one.trans_le hq)
-  calc
-    wiredOuterInnerConn d n q beta x j <=
-        Lindeberg.mean mu (fun _ => (1 : Real)) := by
-      unfold wiredOuterInnerConn Lindeberg.mean
-      apply Finset.sum_le_sum
-      intro omega _
-      apply mul_le_mul_of_nonneg_right _ (hmu0 omega)
-      change (if ConnectedToSet d
-        (liftCfg (boxActiveEdge d n)
-          (restrictConfig (boxActiveEdgeLE d (n_le_two_mul n)) omega))
-        x (centeredBoundary x j) then (1 : Real) else 0) <= 1
-      split <;> norm_num
-    _ = 1 := Lindeberg.mean_const mu hsum 1
+  unfold wiredOuterInnerConn
+  exact mean_le_one_of_le_one hmu0 hsum fun omega => by split <;> norm_num
 
 open Classical in
 lemma wiredOuterInnerTheta_nonneg
@@ -308,16 +307,16 @@ lemma wiredOuterInner_sup_le_two_sig_of_strict_comparison
       rw [wiredOuterInnerTheta_zero d q beta hq hbeta]
       exact wiredOuterInnerConn_le_one d n q beta hq hbeta x k)
 
-lemma wiredOuterInnerDenom_le_eight_sig_of_comparison
-    (d n : Nat) (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
-    (hcomp : forall x, x ∈ StatMech.Percolation.boxFinset d n -> forall k,
-      k ∈ Finset.Icc 1 (n / 2) ->
-      wiredOuterInnerConn d n q beta x k <=
-        wiredOuterInnerTheta d q beta k) :
+/-- If the maximum over the sites `x` of the box of radius `n` of
+  `∑ j < n, wiredOuterInnerConn d n q beta x j` is at most `2 * wiredOuterInnerSig d n q beta`,
+  then `wiredOuterInnerDenom d n q beta ≤ 8 * wiredOuterInnerSig d n q beta / n`. -/
+private lemma wiredOuterInnerDenom_le_eight_sig_of_sup_le (d n : Nat) (q beta : Real)
+    (hsup : (StatMech.Percolation.boxFinset d n).sup' ⟨0, origin_mem_osssBoxFinset d n⟩
+        (fun x => ∑ j ∈ Finset.range n,
+          wiredOuterInnerConn d n q beta x j) <=
+      2 * wiredOuterInnerSig d n q beta) :
     wiredOuterInnerDenom d n q beta <=
       8 * wiredOuterInnerSig d n q beta / (n : Real) := by
-  have hsup := wiredOuterInner_sup_le_two_sig_of_comparison
-    d n q beta hq hbeta hcomp
   unfold wiredOuterInnerDenom
   change 4 * (StatMech.Percolation.boxFinset d n).sup' ⟨0, origin_mem_osssBoxFinset d n⟩
       (fun x => ∑ j ∈ Finset.range n,
@@ -331,6 +330,17 @@ lemma wiredOuterInnerDenom_le_eight_sig_of_comparison
             (mul_le_mul_of_nonneg_left hsup (by norm_num)) (Nat.cast_nonneg n)
     _ = 8 * wiredOuterInnerSig d n q beta / (n : Real) := by ring
 
+lemma wiredOuterInnerDenom_le_eight_sig_of_comparison
+    (d n : Nat) (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
+    (hcomp : forall x, x ∈ StatMech.Percolation.boxFinset d n -> forall k,
+      k ∈ Finset.Icc 1 (n / 2) ->
+      wiredOuterInnerConn d n q beta x k <=
+        wiredOuterInnerTheta d q beta k) :
+    wiredOuterInnerDenom d n q beta <=
+      8 * wiredOuterInnerSig d n q beta / (n : Real) :=
+  wiredOuterInnerDenom_le_eight_sig_of_sup_le d n q beta
+    (wiredOuterInner_sup_le_two_sig_of_comparison d n q beta hq hbeta hcomp)
+
 lemma wiredOuterInnerDenom_le_eight_sig_of_strict_comparison
     (d n : Nat) (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
     (hcomp : forall x, x ∈ StatMech.Percolation.boxFinset d n -> forall k,
@@ -338,21 +348,9 @@ lemma wiredOuterInnerDenom_le_eight_sig_of_strict_comparison
       wiredOuterInnerConn d n q beta x k <=
         wiredOuterInnerTheta d q beta k) :
     wiredOuterInnerDenom d n q beta <=
-      8 * wiredOuterInnerSig d n q beta / (n : Real) := by
-  have hsup := wiredOuterInner_sup_le_two_sig_of_strict_comparison
-    d n q beta hq hbeta hcomp
-  unfold wiredOuterInnerDenom
-  change 4 * (StatMech.Percolation.boxFinset d n).sup' ⟨0, origin_mem_osssBoxFinset d n⟩
-      (fun x => ∑ j ∈ Finset.range n,
-        wiredOuterInnerConn d n q beta x j) / (n : Real) <= _
-  calc
-    4 * (StatMech.Percolation.boxFinset d n).sup' ⟨0, origin_mem_osssBoxFinset d n⟩
-          (fun x => ∑ j ∈ Finset.range n,
-            wiredOuterInnerConn d n q beta x j) / (n : Real)
-        <= 4 * (2 * wiredOuterInnerSig d n q beta) / (n : Real) := by
-          exact div_le_div_of_nonneg_right
-            (mul_le_mul_of_nonneg_left hsup (by norm_num)) (Nat.cast_nonneg n)
-    _ = 8 * wiredOuterInnerSig d n q beta / (n : Real) := by ring
+      8 * wiredOuterInnerSig d n q beta / (n : Real) :=
+  wiredOuterInnerDenom_le_eight_sig_of_sup_le d n q beta
+    (wiredOuterInner_sup_le_two_sig_of_strict_comparison d n q beta hq hbeta hcomp)
 
 lemma wiredOuterInnerDenom_pos
     (d n : Nat) (hn : 1 <= n) (q beta : Real)
@@ -510,38 +508,8 @@ lemma wired_outer_inner_hcov_geom
   have hmu0 : forall omega, 0 <= mu omega := fun omega =>
     (FK.activeBCProb_pos _ _ (FK.betaParams_pos hJ hbeta)
       (FK.betaParams_lt_one (fun _ => 1) beta) hq0 omega).le
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    FK.activeBCProb_sum_eq_one _ _ (FK.betaParams_pos hJ hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta) hq0
-  have hconn0 : forall x j, 0 <= conn x j := fun x j =>
-    RevealmentTranslation.mean_indicator_nonneg hmu0 _
-  have hMpos : 0 < M := by
-    have hconnzero : conn 0 0 = 1 := by
-      have hall : (fun omega : ConfigSpace (boxGraph d (2 * n)).edgeSet =>
-          if ConnectedToSet d
-            (liftCfg (boxActiveEdge d n) (restrictConfig iota omega)) 0
-            (centeredBoundary 0 0) then (1 : Real) else 0) = fun _ => 1 := by
-        funext omega
-        rw [ite_eq_left]
-        exact ⟨0, centeredRadius_self 0, connected_refl _ _⟩
-      change Lindeberg.mean mu (fun omega => if ConnectedToSet d
-        (liftCfg (boxActiveEdge d n) (restrictConfig iota omega)) 0
-        (centeredBoundary 0 0) then (1 : Real) else 0) = 1
-      rw [hall]
-      exact Lindeberg.mean_const mu hmu1 1
-    have hs : 1 <= ∑ j ∈ Finset.range n, conn 0 j := by
-      rw [← hconnzero]
-      apply Finset.single_le_sum (fun j _ => hconn0 0 j)
-      exact Finset.mem_range.mpr hn
-    have hsup := Finset.le_sup'
-      (fun x => ∑ j ∈ Finset.range n, conn x j)
-      (origin_mem_osssBoxFinset d n)
-    change _ <= M at hsup
-    linarith
   have hnR : (0 : Real) < n := by exact_mod_cast Nat.lt_of_lt_of_le Nat.zero_lt_one hn
-  have hDpos : 0 < D := by
-    unfold D
-    positivity
+  have hDpos : 0 < D := wiredOuterInnerDenom_pos d n hn q beta hq hbeta
   have hsum : forall i : (boxGraph d n).edgeSet,
       (∑ k : ↑(Finset.Icc 1 n), localizedBoxReveal mu iota
         (boxActiveEdge d n) (boxActiveEndU d n) (boxActiveEndV d n)
@@ -628,25 +596,14 @@ lemma wired_outer_inner_hcov_sharp_of_comparison
     FK.activeBCProb_sum_eq_one _ _ (FK.betaParams_pos hJ hbeta)
       (FK.betaParams_lt_one (fun _ => 1) beta) hq0
   have htheta0 : 0 <= theta := by
-    unfold theta Lindeberg.mean
-    apply Finset.sum_nonneg
-    intro omega _
-    apply mul_nonneg
-    · unfold innerCrossInd crossIndG
-      rw [Set.indicator_apply]
-      split_ifs <;> norm_num
-    · exact hmu0 omega
+    have h := wiredOuterInnerTheta_nonneg d q beta hq hbeta n
+    rwa [wiredOuterInnerTheta, ite_eq_right (show n ≠ 0 by omega)] at h
   have htheta1 : theta <= 1 := by
-    calc
-      theta <= Lindeberg.mean mu (fun _ => (1 : Real)) := by
-        unfold theta Lindeberg.mean
-        apply Finset.sum_le_sum
-        intro omega _
-        apply mul_le_mul_of_nonneg_right _ (hmu0 omega)
-        unfold innerCrossInd crossIndG
-        rw [Set.indicator_apply]
-        split_ifs <;> norm_num
-      _ = 1 := Lindeberg.mean_const mu hmu1 1
+    apply mean_le_one_of_le_one hmu0 hmu1
+    intro omega
+    unfold innerCrossInd crossIndG
+    rw [Set.indicator_apply]
+    split_ifs <;> norm_num
   have hnum : 0 <= theta * (1 - theta) := mul_nonneg htheta0 (sub_nonneg.mpr htheta1)
   have hDpos := wiredOuterInnerDenom_pos d n hn q beta hq hbeta
   have hDle := wiredOuterInnerDenom_le_eight_sig_of_comparison
