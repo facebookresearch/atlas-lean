@@ -1,6 +1,6 @@
 # Covariance row sums of strongly Rayleigh laws
 
-Let $X = (X_1, \dots, X_n)$, with $n\ge 1$, be a random vector with values in $\{0,1\}^n$ whose law is [strongly Rayleigh](binary-law-generating-models.md), that is, whose generating polynomial $\mathbb{E} \prod_{i : X_i = 1} z_i$ is real stable. Then every row of the covariance matrix of $X$ has a nonnegative sum:
+Let $X = (X_1, \dots, X_n)$, with $n\ge 1$, be a random vector with values in $\{0,1\}^n$ whose law is [strongly Rayleigh](binary-law-generating-models.md), that is, whose generating polynomial $\sum_{x\in\{0,1\}^n}\mathbb{P}(X=x)\prod_{i:x_i=1}z_i$ is real stable. Then every row of the covariance matrix of $X$ has a nonnegative sum:
 
 $$
 \sum_{j=1}^{n} \operatorname{Cov}(X_i, X_j) \ge 0 \qquad (1 \le i \le n).
@@ -17,6 +17,8 @@ Both statements cover every index $i$, including a coordinate that is almost sur
 ## Depends on
 
 - [Strongly Rayleigh generating polynomials and determinantal cylinder laws](binary-law-generating-models.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Real stable polynomials](../../../Algebra/zeros-of-polynomials/stable-polynomials/is-real-stable.md)
 - [Covariance under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/covariance.md)
 - [Variance under a finite weight](../../moments/finite-probability-moments-least-squares-and-mod/variance.md)
 - [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)

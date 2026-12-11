@@ -31,6 +31,7 @@ There is no nondegeneracy hypothesis on the individual coordinates; the bounds i
 - [Covariance row sums of strongly Rayleigh laws](strongly-rayleigh-covariance-rows.md)
 - [Negative dependence and Poisson-binomial counts under strongly Rayleigh measures](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/strongly-rayleigh-negative-dependence.md)
 - [Covariance derivative of a finite exponential tilt](finite-external-field-response.md)
+- [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Remarks
