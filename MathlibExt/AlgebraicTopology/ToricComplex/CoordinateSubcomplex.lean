@@ -143,14 +143,15 @@ def cellChart (s : Finset ι) : (s → Ioo (0 : ℝ) 1) ≃ₜ cell s := by
       (continuous_apply i))
   · exact continuous_pi fun i => ((continuous_apply i.val).comp continuous_subtype_val).subtype_mk _
 
-/-- **Closed cube parametrizing the closure of a torus cell.**
-For a set $s$ of circle coordinates, map $[0,1]^s$ into the torus by reducing each entry
-modulo one and setting all other entries to zero. Its image is the closed coordinate cell.
-In particular both endpoints in any active coordinate map to the same basepoint there.
+/-- **The closed cube on a finite set of torus coordinates.**
+Let $I$ be an index set and $s\subseteq I$ finite. Map $[0,1]^s$ into $(\mathbb R/\mathbb Z)^I$
+by reducing each active coordinate modulo one and setting the others to zero. Its image is the
+coordinate subtorus supported on $s$. For finite $I$ this is the closure of the cell labeled
+by $s$; opposite endpoints in each active coordinate have the same image.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Example 3.23, pp. 227–228, for the description by the cube quotient
-with opposite faces identified. -/
+online edition, §3.2, Example 3.23, pp. 227–228, for the finite torus as a cube with opposite
+faces identified. The map into a product with arbitrary index set is defined here. -/
 def cubeMap (s : Finset ι) : C(s → Icc (0 : ℝ) 1, UnitAddTorus ι) :=
   ⟨fun u => fill s (fun i => ((u i : ℝ) : UnitAddCircle)), (continuous_fill s).comp
     (continuous_pi fun i => (AddCircle.continuous_mk' 1).comp
@@ -292,12 +293,13 @@ def classification : PreAbstractSimplicialComplex ι ≃o CellUnions ι where
     (classification K).val = carrier K := by unfold classification; rfl
 
 /-- **A small simplex slice in the quotient cube of a torus.**
-For a real scale $\epsilon$, send standard barycentric coordinates $t_i$ to
-$(\epsilon t_i\bmod 1)_i$ in the torus. For $0<\epsilon<1$ these are the reductions of
-nonnegative cube coordinates summing to $\epsilon$.
+For an index set $I$ and a real number $\epsilon$, send finitely supported nonnegative
+barycentric weights $t_i$ of sum one to $(\epsilon t_i\bmod 1)_{i\in I}$. For finite $I$
+and $0<\epsilon<1$, this parametrizes the image of the cube section $\sum_i x_i=\epsilon$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Example 3.23, p. 228, for the small hyperplane slice of the cube. -/
+online edition, §3.2, Example 3.23, p. 228, for a small positive slice of a finite cube.
+The formula for arbitrary index sets and real scales is given here. -/
 @[expose] def slice (ε : ℝ) : C(StdSimplex ℝ ι, UnitAddTorus ι) :=
   ⟨fun t i => ((ε * t.weights i : ℝ) : UnitAddCircle), continuous_pi fun i =>
     (AddCircle.continuous_mk' 1).comp (continuous_const.mul
@@ -316,8 +318,8 @@ For $0<\epsilon<1$, reducing the scaled barycentric coordinates of a finite stan
 modulo one is a closed embedding into the torus.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Example 3.23, p. 228, for the simplex in the quotient cube. The
-closed-embedding statement is derived here. -/
+online edition, §3.2, Example 3.23, p. 228, for the small positive slice of the finite cube.
+The closed embedding for every $0<\epsilon<1$ is derived here. -/
 theorem isClosedEmbedding_slice [Finite ι] {ε : ℝ} (hε : ε ∈ Ioo 0 1) :
     IsClosedEmbedding (slice (ι := ι) ε) := by
   apply (slice ε).continuous.isClosedEmbedding
@@ -341,7 +343,8 @@ embedding is precisely the union of its simplex faces: the support of the baryce
 weights must be a face of $K$. The torus vertex does not add an empty face to this slice.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Example 3.23, p. 228. -/
+online edition, §3.2, Example 3.23, p. 228, for recovery by a small positive slice.
+The support formula for every $0<\epsilon<1$ is derived here. -/
 theorem preimage_carrier (K : PreAbstractSimplicialComplex ι) {ε : ℝ} (hε : ε ∈ Ioo 0 1) :
     slice ε ⁻¹' carrier K = {t | t.weights.support ∈ K} := by
   ext t; change (support (slice ε t) = ∅ ∨ support (slice ε t) ∈ K) ↔ _
@@ -352,8 +355,8 @@ For a nonempty label $s$ and $0<\epsilon<1$, the slice image of the barycenter o
 face on $s$ belongs to the toric subspace of $K$ if and only if $s$ is a face of $K$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Example 3.23, p. 228, for the recovery by a small hyperplane slice.
-The single-point membership test for each face is derived here. -/
+online edition, §3.2, Example 3.23, p. 228, for recovery by a small positive slice.
+The barycenter test for every $0<\epsilon<1$ is derived here. -/
 theorem slice_subBarycenter_mem (K : PreAbstractSimplicialComplex ι) {ε : ℝ}
     (hε : ε ∈ Ioo 0 1) (s : Finset ι) (hs : s.Nonempty) :
     slice ε (StdSimplex.subBarycenter s hs) ∈ carrier K ↔ s ∈ K := by
