@@ -16,16 +16,17 @@ namespace InformationTheory
 open Finset Real
 open MathlibExt.InformationTheory.Pinsker (csiszar_kullback_pinsker_of_support)
 
-/-- **Tao's conditional prediction inequality.** Take a joint probability law $w$ of finite
-observations $X,Z$ and a finite response $Y$ whose law given $(x,z)$ is a probability row $K_x$
-independent of $z$. For any statistic $v(Y)$ in the closed unit ball of a real normed space,
-the mean squared norm of the difference between its conditional means given $X$ and given $Z$
-is at most $2I(Y;X\mid Z)$ in nats. Here the latter information is the mean KL divergence
+/-- **A finite-statistic form of Tao's conditional prediction inequality.** Take a joint probability
+law $w$ of finite observations $X,Z$ and a finite response $Y$ whose law given $(x,z)$ is a
+probability row $K_x$ independent of $z$. For any statistic $v(Y)$ in the closed unit ball of a real
+normed space, the mean squared norm of the difference between its conditional means given $X$ and
+given $Z$ is at most $2I(Y;X\mid Z)$ in nats. Here the latter information is the mean KL divergence
 from $K_x$ to the response law given $z$; terms at zero joint or response mass contribute zero.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.4, Corollary 7.11 and (7.28), p. 127, for finite observations.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §7.4, Corollary 7.11 and (7.28), p. 127. The corollary predicts the bounded
+response itself and uses its conditional mutual information. Here the predictions are of $v(Y)$,
+but the information is that of $Y$. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem conditional_prediction_information {X Z Y E : Type*} [Fintype X] [Fintype Z]
     [Fintype Y] [NormedAddCommGroup E] [NormedSpace ℝ E] (w : X → Z → ℝ) (K : X → Y → ℝ)
     (hw : ∀ x z, 0 ≤ w x z) (wn : ∑ z, ∑ x, w x z = 1) (hk : ∀ x y, 0 ≤ K x y)
