@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -193,6 +194,7 @@ theorem no_orbit_of_no_periodic_scales {T : ℝ} {e : ℝ → Fin 4 → ℝ}
       have hu := (hr t).1.prey_pos.ne'
       have hv := (hr t).1.predator_pos.ne'
       simp [Rates.scale, hu, hv] at hx hy
+      change HasDerivAt p ((0, 0) : ℝ × ℝ) t
       simpa [hx, hy] using (hp t).1.prodMk (hp t).2
     exact hs (is_const_of_deriv_eq_zero (fun t ↦ (hz t).differentiableAt)
       (fun t ↦ (hz t).deriv) s 0)
@@ -231,11 +233,13 @@ theorem normalizedField_direction {r : Rates} {p : ℝ × ℝ}
   · apply (((ds.sub dx).const_mul (b 0)).sub ((dg.sub dx).const_mul (b 1))).congr_deriv
     rw [linear_pair _ (a * p.1) (c * p.2)]
     simp [jacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_two, b, Rates.scale, Rates.elasticity,
-      div_eq_mul_inv] <;> ring
+      div_eq_mul_inv]
+    ring
   · apply (((dg.sub dy).const_mul (b 2)).sub ((dm.sub dy).const_mul (b 3))).congr_deriv
     rw [linear_pair _ (a * p.1) (c * p.2)]
     simp [jacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_two, b, Rates.scale, Rates.elasticity,
-      div_eq_mul_inv] <;> ring
+      div_eq_mul_inv]
+    ring
 
 /-- For positive-density orbits the relative phase velocity is `(βs-β₁, β₂-βm)`, namely
 `(u'/u,v'/v)` by (17). This definition takes the four scales in the model's order.
@@ -259,7 +263,8 @@ theorem floquet_charpoly {r : Rates} {p : ℝ → ℝ × ℝ} {T : ℝ} (hp : r.
     ∃ Φ : ℝ → Matrix (Fin 2) (Fin 2) ℝ, Φ 0 = 1 ∧
       (∀ t, HasDerivAt Φ (jacobian (b t) (e t) * Φ t) t) ∧
       (Φ T).charpoly = (X - 1) * (X - C (Real.exp (∫ t in 0..T,
-        b t 0 * (e t 0 - 1) - b t 1 * (e t 1 - 1) + b t 2 * (e t 2 - 1) - b t 3 * (e t 3 - 1)))) := by
+        b t 0 * (e t 0 - 1) - b t 1 * (e t 1 - 1) + b t 2 * (e t 2 - 1)
+          - b t 3 * (e t 3 - 1)))) := by
   intro b e
   let v := fun t ↦ phaseVelocity (b t)
   have hv (t : ℝ) : HasDerivAt v ((jacobian (b t) (e t)).mulVec (v t)) t := by
@@ -268,11 +273,13 @@ theorem floquet_charpoly {r : Rates} {p : ℝ → ℝ × ℝ} {T : ℝ} (hp : r.
     intro i
     fin_cases i
     · apply ((hb 0).sub (hb 1)).congr_deriv
-      simp [v, phaseVelocity, moduliField, jacobian, b, e, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      <;> ring
+      simp [v, phaseVelocity, moduliField, jacobian, b, e, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_two]
+      ring
     · apply ((hb 2).sub (hb 3)).congr_deriv
-      simp [v, phaseVelocity, moduliField, jacobian, b, e, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      <;> ring
+      simp [v, phaseVelocity, moduliField, jacobian, b, e, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_two]
+      ring
   have hr : p T = p 0 := by simpa using hper 0
   obtain ⟨Φ, h0, hΦ, hc⟩ := PlanarFloquet.exists_fundamental_charpoly hA hn
     (congrArg (fun z ↦ phaseVelocity (r.scale z)) hr) hv
@@ -281,6 +288,6 @@ theorem floquet_charpoly {r : Rates} {p : ℝ → ℝ × ℝ} {T : ℝ} (hp : r.
   apply intervalIntegral.integral_congr
   intro t _
   simp [jacobian, Matrix.trace, Matrix.diag, Fin.sum_univ_two]
-  <;> ring
+  ring
 
 end GeneralizedPredatorPrey

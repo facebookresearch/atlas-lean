@@ -38,7 +38,7 @@ private theorem coeff_lift {T : ℝ} (hT : 0 < T) [Fact (0 < T)] (f : ℝ → �
 
 private theorem coeff_neg {T : ℝ} (hT : 0 < T) (f : ℝ → ℝ) (k : ℤ) :
     ℱ hT f (-k) = conj (ℱ hT f k) := by
-  letI : Fact (0 < T) := ⟨hT⟩
+  let _ : Fact (0 < T) := ⟨hT⟩
   rw [← coeff_lift hT, ← coeff_lift hT]
   simp only [fourierCoeff, neg_neg, smul_eq_mul, ← integral_conj]
   apply integral_congr_ae
@@ -53,7 +53,7 @@ follows here from the Hilbert-basis form of Parseval. -/
 theorem hasSum_product {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f)
     (hg : Continuous g) (pf : Function.Periodic f T) (pg : Function.Periodic g T) (n : ℤ) :
     HasSum (fun k : ℤ ↦ ℱ hT f k * ℱ hT g (n - k)) (ℱ hT (fun t ↦ f t * g t) n) := by
-  letI : Fact (0 < T) := ⟨hT⟩
+  let _ : Fact (0 < T) := ⟨hT⟩
   let lift (s : ℝ → ℝ) (hs : Continuous s) (ps : Function.Periodic s T) : C(AddCircle T, ℂ) :=
     ⟨liftIoc T 0 (fun t ↦ (s t : ℂ)), liftIoc_zero_continuous
       (by simpa using congrArg Complex.ofReal (ps 0).symm)
@@ -80,7 +80,11 @@ theorem hasSum_product {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuo
     change X t = F t at hx
     change Y t = U t at hy
     rw [hx, hy]
-    simp [U, F, G, lift, liftIoc, RCLike.inner_apply', mul_left_comm, mul_comm, mul_assoc]
+    simp only [U, ContinuousMap.mul_apply, RCLike.inner_apply', smul_eq_mul]
+    change conj (f _ : ℂ) * (fourier (-n) t * (g _ : ℂ)) =
+      fourier (-n) t * ((f _ * g _ : ℝ) : ℂ)
+    rw [Complex.conj_ofReal, Complex.ofReal_mul]
+    ring
   apply (Equiv.neg ℤ).hasSum_iff.mp
   simpa only [Function.comp_apply, Equiv.neg_apply, sub_neg_eq_add, add_comm n, hX, hY, hXY]
     using fourierBasis.hasSum_inner_mul_inner X Y
@@ -91,7 +95,7 @@ The integral and coefficient use the same total Bochner-integral convention.
 Sources: Kuehn and Gross, arXiv:1105.3662, §2.3 following (16). -/
 theorem coeff_zero {T : ℝ} (hT : 0 < T) (f : ℝ → ℝ) :
     ℱ hT f 0 = ((T⁻¹ * ∫ t in 0..T, f t : ℝ) : ℂ) := by
-  simp [fourierCoeffOn_eq_integral, fourier_zero, intervalIntegral.integral_ofReal, real_smul]
+  simp [fourierCoeffOn_eq_integral, intervalIntegral.integral_ofReal, real_smul]
 
 /-- Let `T > 0` and let `f,g` be continuous real `T`-periodic functions. Their mean product
 is the product of the real zero modes plus twice the sum, over strictly positive frequencies,
@@ -129,11 +133,50 @@ theorem coeff_derivative {T : ℝ} (hT : 0 < T) {f d : ℝ → ℝ} (pf : Functi
   · have h := MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.fourierCoeffOn_eq_of_hasDerivAt
         hT (f := fun t ↦ (f t : ℂ)) (fun t ↦ congrArg Complex.ofReal (pf t))
         (fun t ↦ (hd t).ofReal_comp) ((Complex.continuous_ofReal.comp hc).intervalIntegrable 0 T) hk
+    dsimp only
     rw [h]
     have hz : (T : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hT.ne'
     have hω : (2 * (Real.pi : ℂ) * I * k) ≠ 0 := by
       exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num)
         (Complex.ofReal_ne_zero.mpr Real.pi_pos.ne')) I_ne_zero) (by exact_mod_cast hk)
     field_simp
+
+private theorem weighted_integrable {T : ℝ} (hT : 0 < T) {f : ℝ → ℝ} (hf : Continuous f)
+    (n : ℤ) : IntervalIntegrable (fun x : ℝ ↦
+      fourier (-n) (x : AddCircle (T - 0)) * (f x : ℂ)) volume 0 T := by
+  let _ : Fact (0 < T - 0) := ⟨by simpa using hT⟩
+  exact (((fourier (-n)).continuous.comp (AddCircle.continuous_mk' _)).mul
+    (Complex.continuous_ofReal.comp hf)).intervalIntegrable 0 T
+
+/-- For two continuous real signals and `T > 0`, Fourier coefficients on `[0,T]` subtract
+pointwise. No periodic extension is needed for the identity on the interval.
+
+Sources: Kuehn and Gross, arXiv:1105.3662, §§2.3 and 6; linearity of (16). -/
+theorem coeff_sub {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    ℱ hT (f - g) = ℱ hT f - ℱ hT g := by
+  funext n
+  simp only [fourierCoeffOn_eq_integral, Pi.sub_apply, Complex.ofReal_sub, smul_eq_mul,
+    mul_sub, intervalIntegral.integral_sub (weighted_integrable hT hf n)
+      (weighted_integrable hT hg n), smul_sub]
+
+/-- For two continuous real signals and `T > 0`, Fourier coefficients on `[0,T]` add pointwise.
+
+Sources: Kuehn and Gross, arXiv:1105.3662, §§2.3 and 6; linearity of (16). -/
+theorem coeff_add {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    ℱ hT (f + g) = ℱ hT f + ℱ hT g := by
+  funext n
+  simp only [fourierCoeffOn_eq_integral, Pi.add_apply, Complex.ofReal_add, smul_eq_mul,
+    mul_add, intervalIntegral.integral_add (weighted_integrable hT hf n)
+      (weighted_integrable hT hg n), smul_add]
+
+/-- The Fourier coefficients on `[0,T]`, `T > 0`, of the constant one signal form a unit impulse
+at the zero mode.
+
+Sources: Kuehn and Gross, arXiv:1105.3662, Proposition 6.1 following (36). -/
+theorem coeff_one {T : ℝ} (hT : 0 < T) : ℱ hT (1 : ℝ → ℝ) = Pi.single 0 1 := by
+  let _ : Fact (0 < T) := ⟨hT⟩
+  funext k
+  rw [← coeff_lift hT]
+  simpa [liftIoc] using congrFun (fourierCoeff_const (T := T) (1 : ℂ)) k
 
 end PeriodicRealFourier
