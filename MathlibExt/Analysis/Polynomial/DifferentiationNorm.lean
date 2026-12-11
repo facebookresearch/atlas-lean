@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Polynomial.Norm
-public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
+public import Mathlib.Analysis.Normed.Module.Seminorm.Norm
 public import Mathlib.Algebra.Polynomial.Derivative
 
 /-!
@@ -25,15 +25,6 @@ open Set Polynomial
 
 namespace PolynomialDifferentiation
 
-private theorem smul_sup (a : ℝ) (p : ℝ[X]) : (a • p).supNorm = ‖a‖ * p.supNorm := by
-  obtain ⟨i, hi⟩ := (a • p).exists_eq_supNorm
-  obtain ⟨j, hj⟩ := p.exists_eq_supNorm
-  refine le_antisymm ?_ ?_
-  · rw [hi, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, norm_mul]
-    exact mul_le_mul_of_nonneg_left (p.le_supNorm i) (norm_nonneg _)
-  · rw [hj, ← norm_mul]
-    simpa only [← smul_eq_mul, ← AddMonoidAlgebra.coeff_smul_apply] using (a • p).le_supNorm j
-
 /-- **The coefficient maximum norm on real polynomials.**
 On $\mathbb R[X]$ the maximum of the absolute values of the coefficients is a real seminorm
 whose zero set is just the zero polynomial. Thus it is a norm of real vector spaces; it is not
@@ -43,16 +34,12 @@ Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https:/
 §8.2, Exercise 8.2.11(a), p. 32. -/
 theorem exists_coefficient_norm : ∃ q : Seminorm ℝ ℝ[X],
     (∀ p : ℝ[X], q p = p.supNorm) ∧ ∀ p, q p = 0 ↔ p = 0 := by
-  let q : Seminorm ℝ ℝ[X] :=
-    { toFun := supNorm
-      map_zero' := supNorm_zero
-      add_le' := fun p r => by
-        obtain ⟨i, hi⟩ := (p + r).exists_eq_supNorm
-        rw [hi, coeff_add]
-        exact (norm_add_le _ _).trans (add_le_add (p.le_supNorm i) (r.le_supNorm i))
-      neg' := fun p => by simpa using smul_sup (-1) p
-      smul' := smul_sup }
-  exact ⟨q, fun _ => rfl, fun p => p.supNorm_eq_zero_iff⟩
+  let e (i : ℕ) : Seminorm ℝ ℝ[X] := (normSeminorm ℝ ℝ).comp (lcoeff ℝ i)
+  have hb : BddAbove (range e) := Seminorm.bddAbove_range_iff.mpr fun p ↦
+    ⟨p.supNorm, forall_mem_range.mpr fun i ↦ p.le_supNorm i⟩
+  have he (p : ℝ[X]) : (⨆ i, e i) p = p.supNorm := by
+    rw [Seminorm.iSup_apply hb, p.supNorm_eq_iSup]; rfl
+  exact ⟨⨆ i, e i, he, fun p ↦ (he p) ▸ p.supNorm_eq_zero_iff⟩
 
 private theorem derivative_bound (p : ℝ[X]) (n k : ℕ) (hn : p.natDegree ≤ n) :
     (derivative^[k] p).supNorm ≤ (n.descFactorial k : ℝ) * p.supNorm := by
