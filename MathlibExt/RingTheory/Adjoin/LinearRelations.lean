@@ -11,7 +11,7 @@ Portions adapted from `P2M/Sol/` in anthropics/fermats-last-theorem,
 commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
 * S_Algebra_exists_algHom_adjoin_range_apply_eq_of_forall_sum_smul_eq_zero_of_algebra.lean
 * S_Algebra_exists_algHom_adjoin_range_apply_eq_of_forall_apply_mem_bot.lean
-Copyright 2026 Anthropic, PBC.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib, copyright its respective authors,
 released under the Apache License, Version 2.0. No individual authors are

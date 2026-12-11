@@ -233,28 +233,29 @@ theorem chiSquareRatio_measure_ge_exp {k l : ℕ} (hk : 0 < k) (hl : 0 < l)
     rw [chiSquareRatio_measure_ge_eq_zero hc]
     exact bot_le
 
+/-- A function with derivative `f' x ≥ 0` at every point `x` of a convex set `D ⊆ ℝ` is monotone
+on `D`. -/
+private theorem monotoneOn_of_hasDerivAt_nonneg {D : Set ℝ} (hD : Convex ℝ D) {f f' : ℝ → ℝ}
+    (hf : ∀ x ∈ D, HasDerivAt f (f' x) x) (hf' : ∀ x ∈ D, 0 ≤ f' x) : MonotoneOn f D :=
+  monotoneOn_of_hasDerivWithinAt_nonneg hD (fun x hx => (hf x hx).continuousAt.continuousWithinAt)
+    (fun x hx => (hf x (interior_subset hx)).hasDerivWithinAt)
+    (fun x hx => hf' x (interior_subset hx))
+
 private theorem log_one_sub_le_quadratic {ε : ℝ} (hε₀ : 0 ≤ ε) (hε₁ : ε < 1) :
     Real.log (1 - ε) ≤ -ε - ε ^ 2 / 2 := by
-  let f : ℝ → ℝ := fun x => Real.log (1 - x) + x + x ^ 2 / 2
-  have hD (x : ℝ) (hx : x ∈ Ico (0 : ℝ) 1) : HasDerivAt f (-(x ^ 2) / (1 - x)) x := by
+  let f : ℝ → ℝ := fun x => -Real.log (1 - x) - x - x ^ 2 / 2
+  have hD (x : ℝ) (hx : x ∈ Ico (0 : ℝ) 1) : HasDerivAt f (x ^ 2 / (1 - x)) x := by
     have hx' : 0 < 1 - x := sub_pos.mpr hx.2
     have hlog := ((hasDerivAt_id x).const_sub (1 : ℝ)).log hx'.ne'
-    have hadd := (hlog.add (hasDerivAt_id x)).add ((hasDerivAt_pow 2 x).div_const 2)
-    convert hadd using 1
+    have hsub := (hlog.neg.sub (hasDerivAt_id x)).sub ((hasDerivAt_pow 2 x).div_const 2)
+    convert hsub using 1
     · rfl
     · simp only [id_eq, Nat.reduceSub, Nat.cast_ofNat, pow_one]
       field_simp [hx'.ne']
       ring
-  have hanti : AntitoneOn f (Ico 0 1) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Ico 0 1) ?_ ?_ ?_
-    · exact fun x hx => (hD x hx).continuousAt.continuousWithinAt
-    · exact fun x hx => (hD x (interior_subset hx)).differentiableAt.differentiableWithinAt
-    · intro x hx
-      have hx' := interior_subset hx
-      rw [(hD x hx').deriv]
-      exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _))
-        (sub_nonneg.mpr hx'.2.le)
-  have h := hanti (by norm_num : (0 : ℝ) ∈ Ico 0 1) ⟨hε₀, hε₁⟩ hε₀
+  have hmono := monotoneOn_of_hasDerivAt_nonneg (convex_Ico 0 1) hD
+    (fun x hx => div_nonneg (sq_nonneg x) (sub_nonneg.mpr hx.2.le))
+  have h := hmono (by norm_num : (0 : ℝ) ∈ Ico 0 1) ⟨hε₀, hε₁⟩ hε₀
   dsimp [f] at h
   norm_num at h
   linarith
@@ -272,14 +273,8 @@ private theorem log_one_add_le_cubic_for_chiSquareRatio {ε : ℝ} (hε : 0 ≤ 
     · simp only [id_eq, Nat.reduceSub, Nat.cast_ofNat, pow_one]
       field_simp [hx'.ne']
       ring
-  have hmono : MonotoneOn f (Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) ?_ ?_ ?_
-    · exact fun x hx => (hD x hx).continuousAt.continuousWithinAt
-    · exact fun x hx => (hD x (interior_subset hx)).differentiableAt.differentiableWithinAt
-    · intro x hx
-      have hx' : 0 ≤ x := interior_subset hx
-      rw [(hD x hx').deriv]
-      positivity
+  have hmono := monotoneOn_of_hasDerivAt_nonneg (convex_Ici 0) hD
+    (fun x (hx : 0 ≤ x) => by positivity)
   have h := hmono (by norm_num : (0 : ℝ) ∈ Ici 0) hε hε
   dsimp [f] at h
   norm_num at h

@@ -24,7 +24,7 @@ The paper's `ℕ` is the positive integers. For positive `s, p, n`:
 * `D_{u,n}` is the set of Schreier sets `F ⊆ G_{u,n}` containing `⌊(un - 1)/(u - 1)⌋`, where
   `G_{u,n}` is the set of the first `n` positive integers not divisible by `u`
   (`schreierAvoidingMultiplesCount`), with `IsSchreier` from
-  `WantedExt/Combinatorics/Enumerative/SchreierTypeSetsWanted.lean`.
+  `MathlibExt/Combinatorics/Enumerative/SchreierSparseCount.lean`.
 -/
 module
 
@@ -34,7 +34,15 @@ public import MathlibExt.Combinatorics.Enumerative.FloorNonMultiples
 public import MathlibExt.Combinatorics.Enumerative.SchreierAvoidingMultiplesCount
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentBBinomial
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentDBinomial
-public import WantedExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Combinatorics.Enumerative.Composition
+public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.RefinedSchreierMinimum
+public import MathlibExt.Combinatorics.Enumerative.SchreierSparseCount
+public import MathlibExt.Combinatorics.Enumerative.SchreierStrongSparsePartitionCount
+public import MathlibExt.Combinatorics.Enumerative.StrongSchreierCount
 public import MathlibExt.Combinatorics.Enumerative.ColoredSchreierMultisetCount
 public import MathlibExt.Combinatorics.Enumerative.SchreierMultisetCount
 

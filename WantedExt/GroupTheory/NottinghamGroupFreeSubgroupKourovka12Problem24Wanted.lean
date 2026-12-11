@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.NottinghamGroupFreeSubgroupKourovka12Problem24W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.24 (D. L.
-Johnson). UnsolvedMath record UM-00700843 (`KOU-12.24`), dataset ulamai/UnsolvedMath v1.8.0.
+Johnson). UnsolvedMath record UM-00700843 (`KOU-12.24`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `N(R)` is taken literally as a set of ring automorphisms of `R⟦x⟧`: those `φ` with `φ x - x ∈ (x²)`.
 For `R = ℤ/pℤ` every ring automorphism is `ℤ/pℤ`-linear and preserves the maximal ideal, so it is

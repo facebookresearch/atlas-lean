@@ -11,8 +11,8 @@ module
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Data.Fin.Tuple.Reflection
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
@@ -89,14 +89,11 @@ theorem two_mul_compProdSum_trib_tetra_penta (n : ℕ)
     simpa using coeff_X_pow_mul_fibStepGF m 0 n
   simp only [map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul_fibStepGF, h₀] at h
   rw [coeff_X_pow_mul', ite_eq_left hn] at h
-  have hs : (fun i k => ![fibStep 3, fibStep 4, fibStep 5] i k) =
-      (fun (i : Fin 3) k => fibStep (![3, 4, 5] i) k) := by
-    funext i k
-    fin_cases i <;> rfl
-  rw [hs]
   apply Int.cast_injective (α := ℚ)
   push_cast
-  rw [cast_compProdSum_fibStep, Fin.prod_univ_three]
+  rw [show (fun i k => ![fibStep 3, fibStep 4, fibStep 5] i k) =
+      (fun (i : Fin 3) k => fibStep (![3, 4, 5] i) k) from FinVec.map_eq fibStep ![3, 4, 5],
+    cast_compProdSum_fibStep, Fin.prod_univ_three]
   exact h
 
 /-- **Two convolution forms of the Fibonacci–tribonacci–tetranacci triple sum.** Write $F_k$,
@@ -136,13 +133,10 @@ theorem compProdSum_fib_trib_tetra_eq (n : ℕ)
     show n + 1 - 3 = n - 2 by omega] at hc₃
   simp only [map_sub, coeff_fibStepGF_mul, ← Finset.sum_sub_distrib] at hc₂ hc₃
   simp only [← sub_mul] at hc₂ hc₃
-  have hs : (fun i k => ![fibStep 2, fibStep 3, fibStep 4] i k) =
-      (fun (i : Fin 3) k => fibStep (![2, 3, 4] i) k) := by
-    funext i k
-    fin_cases i <;> rfl
-  simp only [hs]
   constructor <;> apply Int.cast_injective (α := ℚ) <;> push_cast <;>
-    rw [cast_compProdSum_fibStep, Fin.prod_univ_three]
+    rw [show (fun i k => ![fibStep 2, fibStep 3, fibStep 4] i k) =
+        (fun (i : Fin 3) k => fibStep (![2, 3, 4] i) k) from FinVec.map_eq fibStep ![2, 3, 4],
+      cast_compProdSum_fibStep, Fin.prod_univ_three]
   · exact hc₂
   · refine hc₃.trans (Finset.sum_congr (congrArg Finset.range (Nat.add_assoc n 1 1)) ?_)
     intro j _

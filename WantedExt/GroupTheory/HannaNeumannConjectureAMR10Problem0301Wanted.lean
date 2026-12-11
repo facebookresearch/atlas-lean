@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.HannaNeumannConjectureAMR10Problem0301Wanted
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 3.1 (Hanna Neumann
 Conjecture), https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record
-UM-01100301 (`AMR-010-0301`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-01100301 (`AMR-010-0301`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The conjecture concerns finitely generated subgroups (as in Hanna Neumann's original statement and
 in Friedman's and Mineyev's theorems); the source's `rk` is the minimal number of generators,
