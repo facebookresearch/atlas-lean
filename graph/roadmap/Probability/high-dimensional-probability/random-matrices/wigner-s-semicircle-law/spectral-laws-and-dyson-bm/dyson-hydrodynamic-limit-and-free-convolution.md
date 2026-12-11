@@ -14,6 +14,8 @@ $$
 G_t(z) = G_0(z) - \int_0^t G_s(z)\, \partial_z G_s(z)\, ds, \qquad z \in \mathbb{C} \setminus \mathbb{R}.
 $$
 
+The equation has no Ornstein–Uhlenbeck drift and does not depend on $\beta$.
+
 ## Depends on
 
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
@@ -27,6 +29,13 @@ $$
 - [Stieltjes transforms and weak convergence](stieltjes-transform-weak-convergence-criterion.md)
 - [First Borel–Cantelli lemma for outer measures](../../../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
+## Proof sketch
+
+On the event of relative compactness take any convergent subsequence. For each point of a countable dense set of nonreal $z$, the martingale in the evolution equation of the empirical Cauchy transform tends to zero uniformly on $[0,T]$, almost surely, by its second-moment bound of order $N^{-2}$ and the Borel–Cantelli lemma. The term with the second derivative is of order $N^{-1}$. The kernel $(z-x)^{-1}$ and its derivative in $z$ are bounded continuous functions of $x$, so along the subsequence their integrals converge uniformly in time and the product in the drift passes to the limit. By continuity in $z$ the limit equation holds for every nonreal $z$.
+
+So every subsequential limit starts at $\mu$ and solves the same equation. By the uniqueness result all of them agree, and relative compactness gives the convergence of the whole sequence. The limit is deterministic, as $\mu$ and the equation are.
+
 ## Sources
 
 - G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 4, Section 4.3, Proposition 4.3.10.
+- S. Andraus and M. Katori, [*Characterizations of the hydrodynamic limit of the Dyson model*](https://arxiv.org/abs/1602.00449v1), RIMS Kôkyûroku Bessatsu B59 (2016), 157–173, Theorem I.1 and (1.1), (1.4)–(1.6), which restates the proposition with this normalization.
