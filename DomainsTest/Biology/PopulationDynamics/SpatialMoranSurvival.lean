@@ -25,3 +25,8 @@ example : (⨆ t, extinctionWithin 2 lineDirections t (mutantInterval 5 2)) = 3/
   norm_num at h ⊢; exact h
 
 example : flipRates 2 3 1 = (2/5, 3/5) := by norm_num [flipRates]
+
+-- At fitness two, in dimension two the first jump survives with probability 8/13.
+example : 1 - extinctionWithin 2 (latticeDirections 2) 1 {0} = 8/13 := by
+  rw [survive_first_jump 2 (by decide) (by norm_num)]
+  norm_num

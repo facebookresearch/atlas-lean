@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Probability.Martingale.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Tactic.Linarith
 
@@ -111,5 +112,45 @@ theorem tendsto_hitZeroWithin_of_harmonic {p f : ℕ → ℝ} (hp : ∀ k, 0 < p
       (sub_le_self _ (ge_of_tendsto (hlim k) (Eventually.of_forall fun t => hnon t k)))
   have he : f i = g i := sub_eq_zero.mp (le_antisymm hui (hu i))
   exact ⟨he ▸ hlim i, he.symm⟩
+
+open MeasureTheory
+
+/-- The transition average of `g` for a half-line walk: zero absorbs, and from `k+1` the up
+weight is `p k`, the down weight `1-p k`. The formula also accepts arbitrary real weights.
+
+Sources: R. Durrett, *Probability: Theory and Examples*, 5th ed., §5.3.
+-/
+noncomputable def halfLineMean (p g : ℕ → ℝ) : ℕ → ℝ
+  | 0 => g 0
+  | k + 1 => p k * g (k+2) + (1-p k) * g k
+
+/-- On a finite measure space, let `X` be adapted to a discrete-time filtration and have the
+conditional half-line transition rule with weights `p` for all test functions of absolute value
+at most one. If `f` is such a function and is harmonic at every positive state, then `f(Xₜ)` is
+a martingale. No restriction on the initial distribution is needed.
+
+Sources: R. Durrett, *Probability: Theory and Examples*, 5th ed., §§4.2, 5.3; derived here
+from the one-step conditional expectation rule.
+-/
+theorem martingale_halfLine_of_harmonic {Ω : Type*} {m : MeasurableSpace Ω}
+    {μ : Measure Ω} [IsFiniteMeasure μ] {ℱ : Filtration ℕ m} {X : ℕ → Ω → ℕ}
+    {p f : ℕ → ℝ} (hX : Adapted ℱ X) (hf : ∀ k, |f k| ≤ 1)
+    (hstep : ∀ t (g : ℕ → ℝ), (∀ k, |g k| ≤ 1) →
+      μ[fun ω => g (X (t+1) ω) | ℱ t] =ᵐ[μ] fun ω => halfLineMean p g (X t ω))
+    (hh : ∀ k, f (k+1) = p k * f (k+2) + (1-p k)*f k) :
+    Martingale (fun t ω => f (X t ω)) ℱ μ := by
+  have hm : Measurable f := (continuous_of_discreteTopology : Continuous f).measurable
+  have had : StronglyAdapted ℱ (fun t ω => f (X t ω)) :=
+    fun t => (hm.comp (hX t)).stronglyMeasurable
+  apply martingale_nat had
+  · intro t
+    apply (integrable_const (μ := μ) (1:ℝ)).mono'
+    · exact ((had t).mono (ℱ.le t)).aestronglyMeasurable
+    · exact Eventually.of_forall fun ω => hf (X t ω)
+  · intro t
+    filter_upwards [hstep t f hf] with ω hω
+    rw [hω]; cases X t ω with
+    | zero => rfl
+    | succ k => exact hh k
 
 end MathlibExt.Probability.BirthDeathChain

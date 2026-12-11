@@ -27,13 +27,29 @@ open Domains.Biology.PopulationDynamics.SpatialMoran
 
 namespace WantedExt.Biology.SpatialMoran
 
-private noncomputable def upper (d r : ℝ) : ℝ :=
+/-- The upper comparison bound is `(1 + ((2d-1+r)(1+(2d-1)r))/(2d(2d-1)(r²-1)))⁻¹`.
+Its application is for integer `d ≥ 2` and `r > 1`; the expression uses totalized division.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, (6.5).
+-/
+noncomputable def upper (d r : ℝ) : ℝ :=
   (1 + ((2*d-1+r)*(1+(2*d-1)*r))/(2*d*(2*d-1)*(r^2-1)))⁻¹
 
-private noncomputable def integralFactor (d : ℝ) : ℝ :=
+/-- `I(d)` is the Lebesgue integral of `exp(−x^((d−1)/d))` on the positive real half-line.
+It is used for integer `d ≥ 2`; the integral is totalized in other cases.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, Proposition 6.3.
+-/
+noncomputable def integralFactor (d : ℝ) : ℝ :=
   ∫ x in Set.Ioi (0 : ℝ), Real.exp (-(x ^ ((d-1)/d)))
 
-private noncomputable def lower (d r : ℝ) : ℝ :=
+/-- For integer dimension `d ≥ 2` and fitness `r > 1`, the lower comparison bound is
+`(1/p + ((1−p)/p) I(d) C₂^(−d/(d−1)))⁻¹`, with `p=2dr/((2d−1)+(2d+1)r)`,
+`C₁=(r−1)/(2d(1+(2d−1)r))` and `C₂=2C₁/(2d+1)`. The formula is totalized for real inputs.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, (6.3), (6.6), (6.7).
+-/
+noncomputable def lower (d r : ℝ) : ℝ :=
   let p := 2*d*r/((2*d-1)+(2*d+1)*r)
   let c₁ := (r-1)/(2*d*(1+(2*d-1)*r))
   let c₂ := 2*c₁/(2*d+1)
