@@ -1,0 +1,19 @@
+# Unique decipherability is undecidable for two-sided directed figure codes
+
+No algorithm decides whether a given two-sided code $X$ of directed figures is uniquely decipherable under catenation without merging. Here $X$ is a finite nonempty set of nonempty directed figures over a finite nonempty alphabet. Unique decipherability means that whenever two defined catenations of members of $X$ give the same directed figure up to translation, the two sequences of factors are identical, including their order.
+
+## Depends on
+
+- [Directed figures and decipherable directed figure codes](directed-figures-and-decipherable-directed-figur.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+## Proof depends on
+
+- [The Post correspondence input for the hooked-square reduction](pcp-input-for-hooked-squares.md)
+- [The hooked-square code is two-sided](hooked-square-code-is-two-sided.md)
+- [A Post correspondence solution gives two factorizations](pcp-solution-gives-two-factorizations.md)
+- [A double factorization yields a Post correspondence solution](double-factorization-gives-pcp-solution.md)
+
+## Sources
+
+- Włodzimierz Moczurad, [“Decidability of multiset, set and numerically decipherable directed figure codes”](https://doi.org/10.23638/DMTCS-19-1-11), *DMTCS* 19(1), no. 11 (2017), Definition 4, p. 4; §4.2, Proposition 6 (crediting Kolarz) and Theorem 4, p. 17, Lemmas 1–2, pp. 21–24.
