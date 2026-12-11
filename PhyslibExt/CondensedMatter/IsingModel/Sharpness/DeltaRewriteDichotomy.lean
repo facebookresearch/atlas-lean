@@ -129,18 +129,11 @@ lemma drd_deltaRewrite_full
           (fun m => (¬ connK ends m o g) ∧ (connK ends m o x ∧ connK ends m y g))
         + drd_pairSum ends ({o, x, y, g} : Finset V) F
           (fun m => (¬ connK ends m o g) ∧ (connK ends m o y ∧ connK ends m x g)) := by
-  classical
-  refine sdr_deltaRewrite_perEdge
+  exact drd_deltaRewrite_perEdge_dichotomy ends
     (drd_pairSum ends ({o, x, y, g} : Finset V) F (fun m => ¬ connK ends m o g))
     (drd_pairSum ends ({o, x, y, g} : Finset V) F)
     (fun P₁ P₂ _ _ _ hdisj => drd_pairSum_add ends _ F P₁ P₂ hdisj)
-    (disconn := fun m => ¬ connK ends m o g)
-    (caseA := fun m => connK ends m o x ∧ connK ends m y g)
-    (caseB := fun m => connK ends m o y ∧ connK ends m x g)
-    rfl ?_
-  intro m hdisc
-  exact disconnect_dichotomy_prop ends m (fun i _ => hnd i) hox hoy hog hxy hxg hyg
-    (hsrcSet m hdisc) hdisc
+    hox hoy hog hxy hxg hyg (fun _ i _ => hnd i) hsrcSet rfl
 
 open Classical in
 lemma drd_pairSum_disconnect_eq_gap
