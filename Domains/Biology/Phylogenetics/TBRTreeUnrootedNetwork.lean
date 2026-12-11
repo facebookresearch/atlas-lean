@@ -294,7 +294,6 @@ private theorem emb_trans {X : Type} {A B C : Diagram X}
   obtain ⟨v, e, hl, he⟩ := h
   obtain ⟨w, f, hm, hf⟩ := j
   refine ⟨v.trans w, e.trans f, fun x => (congrArg w (hl x)).trans (hm x), fun a => ?_⟩
-  change (_ ∧ _) ∨ (_ ∧ _)
   rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rcases hf (e a) with ⟨g₁, g₂⟩ | ⟨g₁, g₂⟩
   · exact Or.inl ⟨(congrArg w h₁).trans g₁, (congrArg w h₂).trans g₂⟩
   · exact Or.inr ⟨(congrArg w h₁).trans g₁, (congrArg w h₂).trans g₂⟩
@@ -396,5 +395,62 @@ theorem displays_of_deletions {X : Type} {k : ℕ} {N M : Network X}
   induction h with
   | nil h => exact ⟨_, .refl, emb_of_iso_rev h⟩
   | cons hk step _ ih => subst_vars; exact display_into_attachment ih step
+
+private theorem degree_count {X : Type} [Fintype X] (N : Network X) :
+    2 * Fintype.card N.val.graph.Edge + 2 * Fintype.card X = 3 * Fintype.card N.val.graph.Vertex := by
+  classical
+  let G := N.val.graph
+  let L : Finset G.Vertex := Finset.univ.image N.val.label
+  let deg := degreeWithin G.end₁ G.end₂ Finset.univ
+  have cardL : L.card = Fintype.card X := by
+    rw [show L = _ from rfl, Finset.card_image_of_injective _ N.property.labels, Finset.card_univ]
+  have fibers (f : G.Edge → G.Vertex) :
+      (∑ v : G.Vertex, (Finset.univ.filter (fun e => f e = v)).card) = Fintype.card G.Edge := by
+    simpa using Finset.sum_card_fiberwise_eq_card_filter Finset.univ Finset.univ f
+  have handshake : (∑ v : G.Vertex, deg v) = 2 * Fintype.card G.Edge := by
+    simp only [deg, degreeWithin, Finset.sum_add_distrib, fibers, two_mul]
+  have point (v : G.Vertex) : deg v + (if v ∈ L then 2 else 0) = 3 := by
+    by_cases h : v ∈ L
+    · have hv : v ∈ Set.range N.val.label := by simpa [L] using h
+      rw [if_pos h, show deg v = 1 from (N.property.leaves v).1 hv]
+    · have hv : v ∉ Set.range N.val.label := by simpa [L] using h
+      rw [if_neg h, show deg v = 3 from N.property.binary v hv]
+  have sumPoint := Finset.sum_congr (s := (Finset.univ : Finset G.Vertex)) rfl (fun v _ => point v)
+  have extra : (∑ v : G.Vertex, if v ∈ L then 2 else 0) = L.card * 2 := by simp
+  rw [Finset.sum_add_distrib, handshake, extra, cardL] at sumPoint
+  simpa [Nat.mul_comm, G] using sumPoint
+
+private theorem vertex_growth {X : Type} {A B : Diagram X}
+    (h : Relation.ReflTransGen (fun D F : Diagram X => ∃ a, F = D.subdivide a) A B) :
+    A = B ∨ Fintype.card A.graph.Vertex < Fintype.card B.graph.Vertex := by
+  induction h with
+  | refl => exact Or.inl rfl
+  | @tail B C _ step ih =>
+    obtain ⟨a, rfl⟩ := step
+    right
+    have inc : Nat.card (B.subdivide a).graph.Vertex = Nat.card B.graph.Vertex + 1 := by
+      change Nat.card (Option B.graph.Vertex) = Nat.card B.graph.Vertex + 1
+      simp [Nat.card_eq_fintype_card]
+    simp only [Nat.card_eq_fintype_card] at inc
+    rcases ih with rfl | hlt <;> omega
+
+/-- If one proper binary network displays another on the same finite taxa and the tiers agree,
+the two networks are isomorphic by bijections preserving labels and the unordered ends of edges.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Lemma 4.5 (tier-zero base case) and
+Corollary 4.6 (equal tiers); the counting proof is derived here. -/
+theorem iso_of_displays_of_tier_eq {X : Type} [Fintype X] {N M : Network X}
+    (hd : Displays N M) (ht : N.val.surplus = M.val.surplus) : M.val.Iso N.val := by
+  have n := degree_count N
+  have m := degree_count M
+  simp only [Diagram.surplus, Nat.card_eq_fintype_card] at ht
+  have cv : Fintype.card M.val.graph.Vertex = Fintype.card N.val.graph.Vertex := by omega
+  have ce : Fintype.card M.val.graph.Edge = Fintype.card N.val.graph.Edge := by omega
+  obtain ⟨D, path, v, e, hl, he⟩ := hd
+  have bound := Fintype.card_le_of_injective v v.injective
+  obtain h | h := vertex_growth path
+  · subst D
+    exact ⟨Equiv.ofBijective v ((Fintype.bijective_iff_injective_and_card v).2 ⟨v.injective, cv⟩),
+      Equiv.ofBijective e ((Fintype.bijective_iff_injective_and_card e).2 ⟨e.injective, ce⟩), hl, he⟩
+  · omega
 
 end Phylogenetics.UnrootedTBR

@@ -34,15 +34,19 @@ private def burl := segment.insertEdge (some none) none
 example : burl.graph.end₁ none = burl.graph.end₁ (some (some none)) ∧
     burl.graph.end₂ none = burl.graph.end₂ (some (some none)) := by decide
 
-example : (none : burl.graph.Edge) ≠ some (some none) := by decide
+example : (none : burl.graph.Edge) ≠ some (some none) := nofun
 
 private theorem singleEdge_tier : singleEdge.surplus = 0 := by
   change (Nat.card Unit : ℤ) - Nat.card Bool + 1 = 0
   simp [Nat.card_eq_fintype_card]
 
 example : burl.surplus = 1 := by
-  simpa only [burl, segment, Diagram.surplus_insertEdge, Diagram.surplus_subdivide,
-    singleEdge_tier] using (show (0 : ℤ) + 1 = 1 by decide)
+  calc
+    burl.surplus = segment.surplus + 1 := Diagram.surplus_insertEdge _ _ _
+    _ = singleEdge.surplus + 1 := by
+      unfold segment
+      rw [Diagram.surplus_subdivide, Diagram.surplus_subdivide]
+    _ = 1 := by rw [singleEdge_tier]
 
 example {X : Type} {k : ℕ} {N T : Network X} (h : Sequence (fun _ => True) k N T)
     (hT : T.val.surplus = 0) (hN : N.val.surplus = k) : Sequence (· = .delete) k N T :=

@@ -88,9 +88,12 @@ theorem_wanted treeSpace_isometric {n : ℕ} (T S : Network (Fin n))
       Step i A B → Sequence (fun _ => True) b B S → distance T S = ((a + b + 1 : ℕ) : ℕ∞) →
       i = .move
 
-private abbrev Raw := ℕ × List (ℕ × ℕ) × List ℕ
-
-private def presents {n : ℕ} (t : Raw) (N : Network (Fin n)) : Prop :=
+/-- A vertex count, an edge list and a leaf list present `N` on `n` taxa when vertex indices
+biject with the vertices, edge positions biject with the edges preserving unordered ends, and the
+`n` leaf indices list the labels in order.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, §§2, 7 (networks and distance inputs);
+the finite encoding is specified here. -/
+def PresentsNetwork {n : ℕ} (t : ℕ × List (ℕ × ℕ) × List ℕ) (N : Network (Fin n)) : Prop :=
   ∃ (v : N.val.graph.Vertex ≃ Fin t.1) (e : Fin t.2.1.length ≃ N.val.graph.Edge),
     t.2.2.length = n ∧ (∀ i, t.2.2[i.val]? = some (v (N.val.label i)).val) ∧
     ∀ j, let p := t.2.1.get j
@@ -106,17 +109,20 @@ Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 7.3 (fixed-tier dist
 the bitstring threshold language is the decision formulation used here. -/
 noncomputable def fixedTierDistanceLanguage (r : ℕ) : Cslib.Complexity.DecisionProblem := by
   classical
+  let Raw := ℕ × List (ℕ × ℕ) × List ℕ
   exact fun bits =>
     match MetaMathlibExt.BitstringEncoding.bitDecode (α := ℕ × Raw × Raw × ℕ) bits with
     | none => false
-    | some (n, a, b, k) => decide (∃ N M : Network (Fin n), presents a N ∧ presents b M ∧
-        N.val.surplus = r ∧ M.val.surplus = r ∧ distance N M ≤ k)
+    | some (n, a, b, k) => decide (∃ N M : Network (Fin n),
+        PresentsNetwork a N ∧ PresentsNetwork b M ∧ N.val.surplus = r ∧ M.val.surplus = r ∧
+          distance N M ≤ k)
 
 /-- For each fixed reticulation number `r`, deciding whether the TBR distance between two proper
 networks in tier `r` on the same variable-sized taxon set is at most the input bound is NP-hard
 under polynomial-time many-one reductions.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 7.3 and its distance-preserving
 reduction from tree TBR distance. -/
-theorem_wanted fixedTierDistance_npHard (r : ℕ) : Cslib.Complexity.NPHard (fixedTierDistanceLanguage r)
+theorem_wanted fixedTierDistance_npHard (r : ℕ) :
+    Cslib.Complexity.NPHard (fixedTierDistanceLanguage r)
 
 end Phylogenetics.UnrootedTBR
