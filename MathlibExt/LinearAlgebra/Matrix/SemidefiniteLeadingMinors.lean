@@ -66,7 +66,8 @@ $n\times n$ matrix. If the leading principal determinants of sizes $1,\ldots,n-1
 positive and $\det A$ is nonnegative, then $A$ is positive semidefinite. For $n=1$ there are
 no proper nonempty leading minors to test.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 7, Exercise 4.5, p. 214
+Source: posed as an exercise in S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 7,
+Exercise 4.5, p. 214
 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for Hermitian matrices.
 The empty matrix case is derived here. -/
 theorem IsHermitian.posSemidef_of_pos_proper_leading_minors {n : ℕ}
