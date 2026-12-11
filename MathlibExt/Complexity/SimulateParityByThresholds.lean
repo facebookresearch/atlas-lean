@@ -33,9 +33,9 @@ negative inputs reaches each cutoff from one to $n$. The replacement preserves t
 before the final sign.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.6, Exercise 5.12(a–b), p. 135.
-The source gives an upper bound of $2ns$ for the threshold simulation; the
-score identity here uses zero-one outputs for the lower gates. -/
+May 2021 edition, Exercise 5.12(a–b), p. 135, asks for a threshold-of-thresholds simulation
+using at most $2ns$ gates. The score-preserving identity with $sn$ zero-one lower gates and an
+offset is proved here. -/
 theorem threshold_of_parities_simulation {n s : ℕ} (sets : Fin s → Finset (Fin n))
     (w : Fin s → ℝ) (offset : ℝ) : ∃ (c : ℝ) (v : Fin s × Fin n → ℝ), ∀ x : BoolCube n,
       offset + ∑ i, w i * cubeChi n (sets i) x = c + ∑ g : Fin s × Fin n,
