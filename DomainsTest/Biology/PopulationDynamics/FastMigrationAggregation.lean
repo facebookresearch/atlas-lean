@@ -35,4 +35,5 @@ private theorem swap_sq : swap ^ 2 = 1 := by
   fin_cases i <;> fin_cases j <;> norm_num [pow_two, swap, Matrix.mul_apply, Fin.sum_univ_two]
 
 example (n : ℕ) : swap ^ (2 * n) = 1 ∧ swap ^ (2 * n + 1) = swap := by
-  simp [pow_succ, pow_mul, swap_sq]
+  have he : swap ^ (2 * n) = 1 := by rw [pow_mul, swap_sq, one_pow]
+  exact ⟨he, by rw [pow_succ, he, one_mul]⟩

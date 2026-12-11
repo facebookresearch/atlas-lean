@@ -12,6 +12,12 @@ public import Mathlib.Topology.Instances.Matrix
 public import MathlibExt.Probability.FiniteMarkovChainConvergence
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
+import MathlibExt.Probability.StationaryDistributionDerivative
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Tactic.Ring
+
 /-!
 # Fast migration and aggregation of a structured population
 
@@ -67,7 +73,8 @@ theorem exists_migration_profile {A : Type*} [Fintype A] [DecidableEq A] [Nonemp
   have ht : Pᵀ.IsPrimitive := ⟨fun a b => hp.nonneg b a, n, hn, fun a b => by
     simpa only [← transpose_pow, transpose_apply] using hpos b a⟩
   obtain ⟨v, hv, hsum, hstat⟩ := exists_stationary hr
-  refine ⟨v, stationary_pos ht hv hsum hstat, hsum, by simpa only [vecMul_transpose] using hstat, ?_⟩
+  refine ⟨v, stationary_pos ht hv hsum hstat, hsum, ?_, ?_⟩
+  · simpa only [vecMul_transpose] using hstat
   apply tendsto_pi_nhds.mpr
   intro a
   apply tendsto_pi_nhds.mpr
@@ -173,7 +180,8 @@ theorem eventually_positive_products {E N Q : Type*} [Finite E] [Fintype N] [Fin
     (hD : ∀ e i a, 0 ≤ D e i a) (hG : ∀ a j, 0 ≤ G a j)
     (hr : ∀ e i, ∃ a, 0 < D e i a) (hc : ∀ j, ∃ a, 0 < G a j)
     {g : ℕ} (hg : PositiveProducts (fun e => G * D e) g) :
-    PositiveProducts (fun e => D e * G) (g + 1) ∧ ∀ᶠ k in atTop, PositiveProducts (H k) (g + 1) := by
+    PositiveProducts (fun e => D e * G) (g + 1) ∧
+      ∀ᶠ k in atTop, PositiveProducts (H k) (g + 1) := by
   have aux : PositiveProducts (fun e => D e * G) (g + 1) := by
     intro w i j
     rw [List.ofFn_succ, List.map_cons, List.prod_cons, Matrix.mul_assoc, intertwine,
@@ -186,5 +194,196 @@ theorem eventually_positive_products {E N Q : Type*} [Finite E] [Fintype N] [Fin
   have hl := product_limit H _ h (List.ofFn w)
   exact tendsto_const_nhds.eventually_lt (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hl i) j)
     (aux w i j)
+
+-- A fixed mixing block is enough even when the transition varies with the power.
+private theorem varying_migration {A : Type*} [Fintype A] [DecidableEq A]
+    (Q : ℕ → Matrix A A ℝ) (R : Matrix A A ℝ) (v : A → ℝ)
+    (hQ : ∀ k, Q k ∈ rowStochastic ℝ A) (hQR : Tendsto Q atTop (𝓝 R))
+    (hmix : ∀ i j, Tendsto (fun k : ℕ => (R ^ k) i j) atTop (𝓝 (v j))) (i j : A) :
+    Tendsto (fun k => (Q k ^ k) i j) atTop (𝓝 (v j)) := by
+  apply tendsto_order_unbounded (exists_gt _) (exists_lt _)
+  intro l u hl hu
+  obtain ⟨l', hll, hl'⟩ := exists_between hl
+  obtain ⟨u', hu', huu⟩ := exists_between hu
+  have hblock : ∀ᶠ m in atTop, ∀ b, l' < (R ^ m) b j ∧ (R ^ m) b j < u' :=
+    Filter.eventually_all.mpr fun b =>
+      (tendsto_const_nhds.eventually_lt (hmix b j) hl').and
+        ((hmix b j).eventually_lt tendsto_const_nhds hu')
+  obtain ⟨m, hm⟩ := hblock.exists
+  have hp (b : A) := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (hQR.pow m) b) j
+  have hh : ∀ᶠ k in atTop, ∀ b, l' < (Q k ^ m) b j ∧ (Q k ^ m) b j < u' :=
+    Filter.eventually_all.mpr fun b =>
+      (tendsto_const_nhds.eventually_lt (hp b) (hm b).1).and
+        ((hp b).eventually_lt tendsto_const_nhds (hm b).2)
+  filter_upwards [hh, eventually_ge_atTop m] with k hk hkm
+  let M := Q k ^ (k - m)
+  have hM : M ∈ rowStochastic ℝ A := pow_mem (hQ k) _
+  have havg (c : ℝ) : ∑ b, M i b * c = c := by
+    rw [← Finset.sum_mul, sum_row_of_mem_rowStochastic hM, one_mul]
+  have he : Q k ^ k = M * Q k ^ m := by simp only [M, ← pow_add, Nat.sub_add_cancel hkm]
+  rw [he, Matrix.mul_apply]
+  exact ⟨hll.trans_le ((havg l').symm.le.trans (Finset.sum_le_sum fun b _ =>
+    mul_le_mul_of_nonneg_left (hk b).1.le (nonneg_of_mem_rowStochastic hM))),
+    ((Finset.sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hk b).2.le
+      (nonneg_of_mem_rowStochastic hM)).trans (havg u').le).trans_lt huu⟩
+
+private theorem pow_mono_entries {A : Type*} [Fintype A] [DecidableEq A]
+    {B C : Matrix A A ℝ} (hB : ∀ i j, 0 ≤ B i j) (h : ∀ i j, B i j ≤ C i j) (k : ℕ) :
+    ∀ i j, (B ^ k) i j ≤ (C ^ k) i j := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    intro i j
+    simp only [pow_succ, Matrix.mul_apply]
+    exact Finset.sum_le_sum fun b _ => mul_le_mul (ih i b) (h b j) (hB b j)
+      ((pow_apply_nonneg hB k i b).trans (ih i b))
+
+private theorem tilt_pow {A : Type*} [Fintype A] [DecidableEq A]
+    {B C : Matrix A A ℝ} (f : A → ℝ) (h : ∀ i j, B i j = C i j * Real.exp (f i - f j))
+    (k : ℕ) : ∀ i j, (B ^ k) i j = (C ^ k) i j * Real.exp (f i - f j) := by
+  induction k with
+  | zero => intro i j; by_cases hi : i = j <;> simp [Matrix.one_apply, hi]
+  | succ k ih =>
+    intro i j
+    simp only [pow_succ, Matrix.mul_apply, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [ih i b, h b j, mul_mul_mul_comm, ← Real.exp_add]
+    congr 2
+    ring
+
+private theorem finite_selector {A : Type*} [Finite A] (f : A → ℕ → ℝ) (s : ℕ → A) {c : ℝ}
+    (h : ∀ a, Tendsto (f a) atTop (𝓝 c)) : Tendsto (fun k => f (s k) k) atTop (𝓝 c) := by
+  intro U hU
+  have he : ∀ᶠ k in atTop, ∀ a, f a k ∈ U := Filter.eventually_all.mpr fun a => h a hU
+  exact he.mono fun k hk => hk (s k)
+
+-- The row normalizers of a conjugated survival step contribute one common exponential factor.
+private theorem row_normalized_limit {A : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
+    (C : ℕ → Matrix A A ℝ) (R : Matrix A A ℝ) (v : A → ℝ) (c : ℝ)
+    (hC : ∀ k i j, 0 ≤ C k i j) (hCR : Tendsto C atTop (𝓝 R))
+    (s : ℕ → A → ℝ) (hs : ∀ k i, ∑ j, C k i j = s k i)
+    (hs0 : ∀ k i, 0 < s k i) (hs1 : ∀ i, Tendsto (fun k => s k i) atTop (𝓝 1))
+    (hsc : ∀ i, Tendsto (fun k => s k i ^ k) atTop (𝓝 c))
+    (hmix : ∀ i j, Tendsto (fun k : ℕ => (R ^ k) i j) atTop (𝓝 (v j))) (i j : A) :
+    Tendsto (fun k => (C k ^ k) i j) atTop (𝓝 (c * v j)) := by
+  let Q (k : ℕ) : Matrix A A ℝ := of fun a b => C k a b / s k a
+  have hQ (k) : Q k ∈ rowStochastic ℝ A := mem_rowStochastic_iff_sum.mpr
+    ⟨fun a b => div_nonneg (hC k a b) (hs0 k a).le, fun a => by
+      simp only [Q, of_apply, ← Finset.sum_div, hs, div_self (hs0 k a).ne']⟩
+  have hq : Tendsto Q atTop (𝓝 R) := tendsto_pi_nhds.mpr fun a => tendsto_pi_nhds.mpr fun b => by
+    simpa only [div_one] using
+      (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hCR a) b).div (hs1 a) one_ne_zero
+  have hqk := varying_migration Q R v hQ hq hmix i j
+  choose lo _ hlo using fun k => Finset.univ.exists_mem_eq_inf' Finset.univ_nonempty (s k)
+  choose hi _ hhi using fun k => Finset.univ.exists_mem_eq_sup' Finset.univ_nonempty (s k)
+  have bounds (k a) : s k (lo k) ≤ s k a ∧ s k a ≤ s k (hi k) := by
+    rw [← hlo, ← hhi]
+    exact ⟨Finset.inf'_le _ (Finset.mem_univ a), Finset.le_sup' _ (Finset.mem_univ a)⟩
+  have eqrow (k a b) : s k a * Q k a b = C k a b := by
+    change s k a * (C k a b / s k a) = _
+    field_simp
+  have q0 (k a b) : 0 ≤ Q k a b := nonneg_of_mem_rowStochastic (hQ k)
+  have hlow (k a b) : (s k (lo k) • Q k) a b ≤ C k a b := by
+    rw [← eqrow k a b]
+    exact mul_le_mul_of_nonneg_right (bounds k a).1 (q0 k a b)
+  have hhigh (k a b) : C k a b ≤ (s k (hi k) • Q k) a b := by
+    rw [← eqrow k a b]
+    exact mul_le_mul_of_nonneg_right (bounds k a).2 (q0 k a b)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le ((finite_selector _ lo hsc).mul hqk)
+    ((finite_selector _ hi hsc).mul hqk)
+  · intro k
+    simpa only [smul_pow, Matrix.smul_apply, smul_eq_mul] using pow_mono_entries
+      (fun a b => mul_nonneg (hs0 k (lo k)).le (q0 k a b)) (hlow k) k i j
+  · intro k
+    simpa only [smul_pow, Matrix.smul_apply, smul_eq_mul] using
+      pow_mono_entries (hC k) (hhigh k) k i j
+
+/-- For a primitive column-stochastic migration matrix on a finite nonempty patch space, let
+`v` be a nonnegative normalized stationary profile and `s` strictly positive patch survivals.
+After `k` steps with survival `sᵢ^(1/k)` in the arrival patch, the limiting matrix is
+`exp(∑ᵢ vᵢ log sᵢ) v 1ᵀ`. The exponent is a patch-weighted mean of logs, not a mean of rates.
+Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, §2.2, (4),
+using Nguyen-Huu et al., *J. Difference Equ. Appl.* 17 (2011), 621–635, Theorem A.1. -/
+theorem rescaled_migration_limit {A : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
+    {P : Matrix A A ℝ} (hP : P ∈ colStochastic ℝ A) (hp : P.IsPrimitive)
+    {v : A → ℝ} (hv : ∀ i, 0 ≤ v i) (hsum : ∑ i, v i = 1) (hstat : P *ᵥ v = v)
+    (s : A → ℝ) (hs : ∀ i, 0 < s i) :
+    Tendsto (fun k : ℕ => (diagonal (fun i => s i ^ (k : ℝ)⁻¹) * P) ^ k) atTop
+      (𝓝 (Real.exp (∑ i, v i * Real.log (s i)) • vecMulVec v (1 : A → ℝ))) := by
+  let R := Pᵀ
+  let w i := Real.log (s i)
+  let a := v ⬝ᵥ w
+  have hr : R ∈ rowStochastic ℝ A := transpose_mem_rowStochastic_iff_mem_colStochastic.mpr hP
+  have hvR : v ᵥ* R = v := by simpa only [R, vecMul_transpose] using hstat
+  obtain ⟨n, hn, hpos⟩ := hp.exists_pos_pow
+  have hprim : R.IsPrimitive := ⟨fun i j => hp.nonneg j i, n, hn, fun i j => by
+    simpa only [R, ← transpose_pow, transpose_apply] using hpos j i⟩
+  have hcenter : v ⬝ᵥ (fun j => w j - a) = 0 := by
+    simp only [dotProduct, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum, one_mul]
+    exact sub_self _
+  obtain ⟨u, hu⟩ := MathlibExt.Probability.exists_sub_mulVec_eq hr ⟨hsum, hvR⟩
+    (fun z _ hz he => (stationary_unique hr hprim hv hsum hvR hz he).symm) hcenter
+  let h i := u i - w i
+  let z i j := w j + h j - h i
+  have hz (i) : ∑ j, R i j * z i j = a := by
+    have hh := congrFun hu i
+    change u i - (∑ j, R i j * u j) = w i - a at hh
+    simp only [z, h, add_sub_cancel, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
+      sum_row_of_mem_rowStochastic hr, one_mul]
+    linarith
+  let T (t : ℝ) : Matrix A A ℝ := of fun i j => R i j * Real.exp (t * z i j)
+  let r (t : ℝ) (i : A) := ∑ j, T t i j
+  have hT (t i j) : 0 ≤ T t i j :=
+    mul_nonneg (nonneg_of_mem_rowStochastic hr) (Real.exp_pos _).le
+  have hr0 (t i) : 0 < r t i := by
+    have hex : ∃ j, 0 < R i j := by
+      by_contra! hn
+      have hh := Finset.sum_nonpos (s := Finset.univ) fun j _ => hn j
+      rw [sum_row_of_mem_rowStochastic hr] at hh
+      exact (not_le_of_gt zero_lt_one) hh
+    obtain ⟨j, hj⟩ := hex
+    exact (mul_pos hj (Real.exp_pos _)).trans_le
+      (Finset.single_le_sum (f := fun j => T t i j) (fun j _ => hT t i j) (Finset.mem_univ j))
+  have hzero (i) : r 0 i = 1 := by simp [r, T, sum_row_of_mem_rowStochastic hr]
+  have dr (i) : HasDerivAt (fun t => r t i) a 0 := by
+    rw [← hz i]
+    apply HasDerivAt.fun_sum
+    intro j _
+    simpa [T] using (((hasDerivAt_id' (0 : ℝ)).mul_const (z i j)).exp.const_mul (R i j))
+  let t (k : ℕ) := (k : ℝ)⁻¹
+  have ht : Tendsto t atTop (𝓝 0) := tendsto_inv_atTop_nhds_zero_nat
+  have ht' : Tendsto t atTop (𝓝[>] 0) := tendsto_inv_atTop_nhdsGT_zero.comp tendsto_natCast_atTop_atTop
+  have hn (i) : Tendsto (fun k => r (t k) i ^ k) atTop (𝓝 (Real.exp a)) := by
+    have hd := (dr i).log ((hr0 0 i).ne')
+    have hh := hd.tendsto_slope_zero_right.comp ht'
+    have hl : Tendsto (fun k : ℕ => (k : ℝ) * Real.log (r (t k) i)) atTop (𝓝 a) := by
+      simpa only [Function.comp_def, zero_add, hzero, Real.log_one, sub_zero, smul_eq_mul,
+        div_one, t, inv_inv] using hh
+    simpa only [Real.exp_nat_mul, Real.exp_log (hr0 _ _)] using hl.exp
+  have hTR : Tendsto (fun k => T (t k)) atTop (𝓝 R) := tendsto_pi_nhds.mpr fun i =>
+    tendsto_pi_nhds.mpr fun j => by
+      simpa only [zero_mul, Real.exp_zero, mul_one] using ((ht.mul_const (z i j)).exp.const_mul (R i j))
+  have hlim := row_normalized_limit (fun k => T (t k)) R v (Real.exp a) (fun k => hT (t k)) hTR
+    (fun k => r (t k)) (fun _ _ => rfl) (fun k => hr0 (t k))
+    (fun i => by simpa only [hzero] using (dr i).continuousAt.tendsto.comp ht) hn
+    (tendsto_pow_apply hr hprim hv hsum hvR)
+  let B (k : ℕ) := (diagonal (fun i => s i ^ (k : ℝ)⁻¹) * P)ᵀ
+  have hid (k i j) : B k i j = T (t k) i j * Real.exp (t k * h i - t k * h j) := by
+    simp only [B, transpose_apply, diagonal_mul, Real.rpow_def_of_pos (hs j), T, of_apply, R,
+      mul_assoc, ← Real.exp_add]
+    rw [mul_comm (P j i)]
+    congr 2
+    dsimp [z, w, t]
+    ring
+  apply tendsto_pi_nhds.mpr
+  intro j
+  apply tendsto_pi_nhds.mpr
+  intro i
+  have he (k) := tilt_pow (fun i => t k * h i) (hid k) k i j
+  have hfac := ((ht.mul_const (h i)).sub (ht.mul_const (h j))).exp
+  have hres := (hlim i j).mul hfac
+  simpa only [← he, B, ← transpose_pow, transpose_apply, zero_mul, sub_self, Real.exp_zero,
+    mul_one, Matrix.smul_apply, smul_eq_mul, vecMulVec_apply, Pi.one_apply] using hres
 
 end Domains.Biology.FastMigration
