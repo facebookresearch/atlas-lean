@@ -90,7 +90,8 @@ dictator.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §7.1, Theorem 7.9, pp. 177–178.
-The source gives the query bound and rejection rate. This variant uses a selector check. -/
+The source states a 3-query tester with rejection rate .01 that uses the BLR and NAE tests and
+local correction; it does not state this selector-check variant or its rejection rate. -/
 theorem allowed_dictator_test {n : ℕ} (A : Finset (Fin n)) (f : BoolCube n → ℝ)
     (hf : ∀ x, f x = 1 ∨ f x = -1) :
     let z := fun i => decide (i ∉ A)
