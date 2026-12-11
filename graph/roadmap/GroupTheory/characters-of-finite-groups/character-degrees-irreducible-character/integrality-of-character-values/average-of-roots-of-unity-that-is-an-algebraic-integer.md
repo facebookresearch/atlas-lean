@@ -12,7 +12,7 @@ $\tfrac{1}{n}(\varepsilon_1 + \dots + \varepsilon_n)$ is an algebraic integer, t
 - [Strict triangle inequality for unit complex numbers](../../burnside-s-p-a-q-b-theorem/abs-sum-roots-of-unity-lt.md)
 - [Conjugates](../../../../NumberTheory/heights-mahler-measure/schur-siegel-smyth-trace-problem/conjugates.md), for the roots of the minimal polynomial over $\mathbb{Q}$.
 - Etingof et al., Lemma 4.14 (p. 51), for conjugates of a sum, so that every algebraic conjugate of the average has absolute value at most $1$.
-- [Integrality via the coefficients of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md), for the integer coefficients, so that the product of the algebraic conjugates of the average is an integer.
+- [Integrality via the coefficients of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md).
 
 ## Sources
 
