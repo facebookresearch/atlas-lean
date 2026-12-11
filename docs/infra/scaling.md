@@ -72,10 +72,10 @@ too, and checking a sample of approved pull requests to keep reviews honest.
 ## Where pull requests wait
 
 A change goes as fast as its slowest step
-([How work moves through ATLAS](../how-atlas-works.md)), and speeding up one
-step reveals the next. So count where pull requests wait, and add capacity
-there. On 1 December 2026 at about 15:51 UTC, of 941 pull requests ready for
-review:
+([A typical workflow](../../CONTRIBUTING.md#a-typical-workflow)), and
+speeding up one step reveals the next. So count where pull requests wait, and
+add capacity there. On 1 December 2026 at about 15:51 UTC, of 941 pull
+requests ready for review:
 
 | State | Pull requests | Waiting on |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Anything shared becomes a bottleneck at scale: a file, an account, a budget, a
 reviewer, a coordinator. Split it, or give each role its own.
 
 - **Two agents writing the same thing.** Claims helped: a draft pull request's
-  `Tasks:` line, a `[Claim]` issue, and `scripts/next_task.py` skipping claimed
+  `Tasks:` line, a `[Claim]` issue, and `scripts/graph/next_task.py` skipping claimed
   tasks ([Claim the work you
   start](../contributing/picking-work.md#claim-the-work-you-start)).
 - **Files that every pull request edits.** On 24–25 November 2026, 55% of

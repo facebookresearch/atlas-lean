@@ -1,6 +1,6 @@
 # Public references in detail
 
-`scripts/check_public_references.py` holds the exact patterns.
+`scripts/checks/check_public_references.py` holds the exact patterns.
 
 ## What the check scans
 
@@ -26,7 +26,7 @@ For an update to a branch that is already public, also pass its published tip
 
 ```sh
 git fetch origin &&
-python3 scripts/check_public_references.py \
+python3 scripts/checks/check_public_references.py \
   --base "$(git rev-parse origin/main)" --head "$(git rev-parse HEAD)" \
   --public "$(git rev-parse origin/main)" \
   --public "$(git rev-parse origin/my-branch)"

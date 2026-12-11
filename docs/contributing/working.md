@@ -6,7 +6,7 @@
   [next section](#say-how-a-pull-request-touches-the-graph) asks. It runs no
   sync: the next graph-sync batch writes its new declarations' pages,
   annotation rows, folder-list items, digests and placements.
-- **A graph pull request** changes the wiki: `blueprint/`,
+- **A graph pull request** changes the wiki: `graph/`,
   `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger
   (`scripts/card-moves.jsonl`, `scripts/card-moves.d/`) and
   `scripts/mathgraph-map.jsonl`. It changes Lean only as the
@@ -14,7 +14,7 @@
   statements or the docstring a page's fix needs, and runs the sync for its
   own declarations. A pull request that changes Lean and pages in any other
   way is a graph pull request in full; split it when you can.
-- **A graph-sync batch** is made with `scripts/graph_batch.py`, one at a time,
+- **A graph-sync batch** is made with `scripts/graph/graph_batch.py`, one at a time,
   every one or two hours, by a maintainer or an agent a maintainer runs, and
   reviewed by someone else; when none has merged for several hours, any
   maintainer may make one
@@ -68,7 +68,7 @@ Before the first push, check the whole outgoing range, with the branch name
 
 ```sh
 git fetch origin &&
-python3 scripts/check_public_references.py \
+python3 scripts/checks/check_public_references.py \
   --base "$(git rev-parse origin/main)" --head "$(git rev-parse HEAD)" \
   --metadata pr-metadata.json
 ```

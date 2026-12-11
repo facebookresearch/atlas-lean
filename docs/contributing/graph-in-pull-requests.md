@@ -65,7 +65,7 @@ Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields
 
 - Unlinking a page is never a Lean pull request's coupled edit: it makes a
   graph pull request.
-- A pull request whose only wiki changes are what `scripts/sync_wiki.py
+- A pull request whose only wiki changes are what `scripts/graph/sync_wiki.py
   declarations` writes for its own declarations, as `graph sync` reports,
   needs no issue for them. Any other wiki change, a new place in
   `scripts/taxonomy.json` included, makes it a graph PR in full.

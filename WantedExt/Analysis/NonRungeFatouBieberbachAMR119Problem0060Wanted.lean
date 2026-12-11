@@ -19,7 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import WantedExt.Analysis.SeveralComplexVariablesShared
+public import MathlibExt.Analysis.SeveralComplexVariablesShared
 
 @[expose] public section
 
