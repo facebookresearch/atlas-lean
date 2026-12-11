@@ -44,14 +44,10 @@ private def labelMap (k : ℤ) : S1 ⟶ B :=
     exact Subsingleton.elim _ _)
 
 private lemma labelled (k : ℤ) : (labelMap k).app _ (cutCoordinates 1 1) = edge k := by
-  have h : q ≫ labelMap k = SSet.yonedaEquiv.symm (edge k) :=
-    MathlibExt.SpectraSource.SSet.S1.quotient_desc ..
-  have t := congrArg (fun f : Δ[1] ⟶ B => f.app _ (stdSimplex.objMk₁ (1 : Fin 3))) h
-  have hi : stdSimplex.objMk₁ (1 : Fin 3) = SSet.yonedaEquiv (𝟙 Δ[1]) := by
-    ext j : 1; fin_cases j <;> rfl
-  change (labelMap k).app _ (q.app _ _) = _ at t
-  rw [quotient_cut, hi, yonedaEquiv_symm_app_id] at t
-  exact t
+  rw [cutCoordinates_one_one, ← SSet.yonedaEquiv_comp]
+  change SSet.yonedaEquiv (q ≫ labelMap k) = _
+  rw [show q ≫ labelMap k = SSet.yonedaEquiv.symm (edge k) from
+    MathlibExt.SpectraSource.SSet.S1.quotient_desc .., Equiv.apply_symm_apply]
 
 private abbrev weight (x : B _⦋1⦌) : ℤ := Multiplicative.toAdd x.hom
 private def readEdge : K.X 1 ⟶ R := Sigma.desc (fun x : B _⦋1⦌ => weight x • 𝟙 R)

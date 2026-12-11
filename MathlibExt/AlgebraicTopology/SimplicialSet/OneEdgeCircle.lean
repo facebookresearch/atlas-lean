@@ -60,12 +60,6 @@ private lemma identify : stdSimplex.δ (0 : Fin 2) ≫ q = stdSimplex.δ 1 ≫ q
   (MathlibExt.SpectraSource.SSet.S1.δ_quotient 0).trans
     (MathlibExt.SpectraSource.SSet.S1.δ_quotient 1).symm
 
-private def quotientColimit : IsColimit (Cofork.ofπ q identify) :=
-  Cofork.IsColimit.mk _ (fun s => MathlibExt.SpectraSource.SSet.S1.desc s.π s.condition)
-    (fun _ => MathlibExt.SpectraSource.SSet.S1.quotient_desc ..) (fun _ _ hm =>
-      MathlibExt.SpectraSource.SSet.S1.hom_ext
-        (hm.trans (MathlibExt.SpectraSource.SSet.S1.quotient_desc ..).symm))
-
 private lemma collapse_last (n : ℕ) : q.app _ (stdSimplex.objMk₁ (Fin.last (n + 1))) =
     q.app _ (stdSimplex.objMk₁ (0 : Fin (n + 2))) := by
   let x := stdSimplex.const 0 0 (op ⦋n⦌)
@@ -88,12 +82,13 @@ private lemma tag_condition (n : ℕ) : (ev n).map (stdSimplex.δ (0 : Fin 2)) �
   simp [wrap, Fin.ext_iff]
 
 private def decode (n : ℕ) : S1 _⦋n⦌ ⟶ Fin (n + 1) :=
-  (isColimitCoforkMapOfIsColimit (ev n) _ quotientColimit).desc
+  (isColimitCoforkMapOfIsColimit (ev n) _ MathlibExt.SpectraSource.SSet.S1.isColimitQuotient).desc
     (Cofork.ofπ (tag n) (tag_condition n))
 
 private lemma decode_q (n : ℕ) (x : Δ[1] _⦋n⦌) : decode n (q.app _ x) = tag n x := by
-  have h := (isColimitCoforkMapOfIsColimit (ev n) _ quotientColimit).fac
-    (Cofork.ofπ (tag n) (tag_condition n)) WalkingParallelPair.one
+  have h := (isColimitCoforkMapOfIsColimit (ev n) _
+    MathlibExt.SpectraSource.SSet.S1.isColimitQuotient).fac
+      (Cofork.ofπ (tag n) (tag_condition n)) WalkingParallelPair.one
   exact congrArg (fun f : Δ[1] _⦋n⦌ ⟶ Fin (n + 1) => f x) h
 
 /-- **Cut coordinates for the simplices of the one-edge circle.** For $n\ge0$, the
@@ -212,7 +207,10 @@ instance instIsConnected : S1.IsConnected := by
   obtain ⟨y, rfl⟩ := π₀.mk_surjective y
   exact congrArg π₀.mk ((singletonVertex x).trans (singletonVertex y).symm)
 
-private lemma generator_eq : generator = yonedaEquiv q := by
+-- The coordinate used by the homology theorem is exactly the Yoneda edge of the quotient.
+lemma cutCoordinates_one_one : cutCoordinates 1 1 =
+    yonedaEquiv MathlibExt.SpectraSource.SSet.S1.quotient := by
+  change generator = yonedaEquiv q
   rw [show generator = q.app _ (stdSimplex.objMk₁ (1 : Fin 3)) from rfl,
     ← Category.id_comp q, yonedaEquiv_comp]
   change q.app _ _ = q.app _ _
@@ -223,7 +221,7 @@ private lemma map_ext {X : SSet} {f g : S1 ⟶ X} (h : f.app _ generator = g.app
     f = g := by
   apply MathlibExt.SpectraSource.SSet.S1.hom_ext
   apply yonedaEquiv.injective
-  simpa only [yonedaEquiv_comp, ← generator_eq] using h
+  simpa only [yonedaEquiv_comp, ← cutCoordinates_one_one] using h
 
 /-- **Strict simplicial self-maps of the one-edge circle.** Every simplicial map from the
 interval with its two endpoints identified to itself is either the identity or constant at
@@ -253,12 +251,9 @@ private abbrev g := S1.ιNormalizedChainComplex (R := R) generator
 
 private lemma generator_iso : IsIso (g R) := by
   let _ := uniqueEdge
-  let e := (Cofan.isColimitMkOfUnique (Iso.refl R) (S1.nonDegenerate 1)).coconePointUniqueUpToIso
-    (S1.isColimitCofanNormalizedChainComplex R 1)
-  have he : 𝟙 R ≫ e.hom = g R :=
-    (Cofan.isColimitMkOfUnique (Iso.refl R) (S1.nonDegenerate 1)).comp_coconePointUniqueUpToIso_hom
-      (S1.isColimitCofanNormalizedChainComplex R 1) (Discrete.mk (default : S1.nonDegenerate 1))
-  rw [← he]; infer_instance
+  let t := Discrete.mk (default : S1.nonDegenerate 1)
+  exact (S1.isColimitCofanNormalizedChainComplex R 1).isIso_ι_app_of_isTerminal t
+    (.ofUniqueHom (fun j => eqToHom (Subsingleton.elim j t)) (fun _ _ => Subsingleton.elim ..))
 
 private lemma d_one : (N R).d 1 0 = 0 := by
   have hi := generator_iso R
