@@ -24,7 +24,8 @@ the base itself. The result does not require local path connectedness or Hausdor
 * A. Hatcher, *Algebraic Topology*, author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.3,
   proof of Proposition 3.25, pp. 234–235, for the orientation cover of a connected manifold.
-  Page numbers here are printed pages.
+  §1.3, Proposition 1.32, p. 61, gives the sheet count as a subgroup index for a path-connected
+  covering of a path-connected base. Page numbers here are those of the online edition.
 -/
 
 public noncomputable section
@@ -35,6 +36,13 @@ namespace IsCoveringMap.DoubleCover
 
 variable {E X : Type*} [TopologicalSpace E] [TopologicalSpace X] {p : E → X}
 
+/-- **Continuous sections of a projection.**
+For a map $p:E\to X$ between topological spaces, a continuous section is a continuous map
+$s:X\to E$ satisfying $p(s(x))=x$ for every $x\in X$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §3.3, p. 235, for the projection of local homology classes. The formulation
+for an arbitrary map of spaces is used here. -/
 abbrev Sections (p : E → X) := {s : C(X, E) // RightInverse s p}
 
 private lemma clopen_image (hp : IsCoveringMap p) (h₂ : ∀ x, Nat.card (p ⁻¹' {x}) = 2)
@@ -96,39 +104,34 @@ private lemma split_of_separation [PreconnectedSpace X] (hp : IsCoveringMap p)
   have h1 : p '' Uᶜ = univ := (clopen_image hp h₂ hU.compl).eq_univ (hne'.image p)
   let e0 := pieceEquiv hp h₂ hU.isOpen h0 h1
   let e1 := pieceEquiv hp h₂ hU.compl.isOpen h1 (by simpa using h0)
-  let f : X × Bool → E := fun (x, b) => if b then (e1.symm x).val else (e0.symm x).val
-  have proj (x : X) (b : Bool) : p (f (x, b)) = x := by
-    cases b
-    · exact e0.apply_symm_apply x
-    · exact e1.apply_symm_apply x
-  have sheet (x : X) (b : Bool) : f (x, b) ∈ U ↔ b = false := by
-    cases b
-    · exact iff_of_true (e0.symm x).property rfl
-    · exact iff_of_false (e1.symm x).property (by decide)
+  let f : X × Bool → E := fun (x, b) => if b then (e0.symm x).val else (e1.symm x).val
   have cont : Continuous f := continuous_prod_of_discrete_right.mpr fun b => by
     cases b
-    · exact continuous_subtype_val.comp e0.symm.continuous
     · exact continuous_subtype_val.comp e1.symm.continuous
-  have opn : IsOpenMap f := isOpenMap_prod_of_discrete_right.mpr fun b => by
-    cases b
-    · exact hU.isOpen.isOpenMap_subtype_val.comp e0.symm.isOpenMap
-    · exact hU.compl.isOpen.isOpenMap_subtype_val.comp e1.symm.isOpenMap
-  have inj : Injective f := by
-    rintro ⟨x, b⟩ ⟨y, c⟩ heq
-    refine Prod.ext ((proj x b).symm.trans ((congrArg p heq).trans (proj y c))) ?_
-    have hb : b = false ↔ c = false := (sheet x b).symm.trans (heq ▸ sheet y c)
-    cases b <;> cases c <;> simp_all
-  have sur : Surjective f := by
-    intro y; by_cases hy : y ∈ U
-    · exact ⟨(p y, false), congrArg Subtype.val (e0.symm_apply_apply ⟨y, hy⟩)⟩
-    · exact ⟨(p y, true), congrArg Subtype.val (e1.symm_apply_apply ⟨y, hy⟩)⟩
-  let e := (Equiv.ofBijective f ⟨inj, sur⟩).toHomeomorphOfContinuousOpen cont opn
-  exact ⟨e.symm, fun y => (proj _ _).symm.trans (congrArg p (e.apply_symm_apply y))⟩
+    · exact continuous_subtype_val.comp e0.symm.continuous
+  refine ⟨{
+    toFun := fun y => (p y, U.boolIndicator y)
+    invFun := f
+    continuous_toFun := hp.continuous.prodMk ((continuous_boolIndicator_iff_isClopen U).2 hU)
+    continuous_invFun := cont
+    left_inv := ?_
+    right_inv := ?_ }, fun _ => rfl⟩
+  · intro y
+    change f (p y, U.boolIndicator y) = y
+    by_cases hy : y ∈ U
+    · rw [(U.mem_iff_boolIndicator y).mp hy]
+      exact congrArg Subtype.val (e0.symm_apply_apply ⟨y, hy⟩)
+    · rw [(U.notMem_iff_boolIndicator y).mp hy]
+      exact congrArg Subtype.val (e1.symm_apply_apply ⟨y, hy⟩)
+  · rintro ⟨x, b⟩; cases b
+    · exact Prod.ext (e1.apply_symm_apply x)
+        ((U.notMem_iff_boolIndicator _).mp (e1.symm x).property)
+    · exact Prod.ext (e0.apply_symm_apply x) ((U.mem_iff_boolIndicator _).mp (e0.symm x).property)
 
-/-- **When a two-sheeted covering has a section.** For a covering $p:E\to X$ with exactly
-two points in each fibre and nonempty connected base, a continuous section exists if and only
-if $E$ is disconnected. In this case there is a homeomorphism $E\cong X\times\{0,1\}$ whose
-first coordinate is $p$.
+/-- **When a two-sheeted covering has a section.**
+Let $p:E\to X$ be a two-sheeted covering of a nonempty connected space $X$. The following
+are equivalent: $p$ has a continuous section; $E$ is disconnected; there is a homeomorphism
+$h:E\to X\times\{0,1\}$ with first coordinate $p$, where $\{0,1\}$ is discrete.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, proof of Proposition 3.25, pp. 234–235, for the orientation cover of a
@@ -185,7 +188,6 @@ theorem section_iff_two_components [ConnectedSpace X] (hp : IsCoveringMap p)
 /-- **Determination of sections of a split double cover by one value.**
 For a two-sheeted covering of a nonempty connected space admitting a continuous section,
 evaluation at any base point is a bijection from all continuous sections to that fibre.
-In particular the covering has exactly two continuous sections.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, proof of Proposition 3.25, p. 235, for the two orientations of a connected
@@ -208,6 +210,13 @@ theorem bijective_section_evaluation [ConnectedSpace X] (hp : IsCoveringMap p)
     refine ⟨⟨s, sec⟩, Subtype.ext (e.injective ?_)⟩
     exact (e.apply_symm_apply (x, b)).trans (Prod.ext ((he z.val).trans z.property).symm rfl)
 
+/-- **Number of sections of a split double cover.**
+If a two-sheeted covering of a nonempty connected base admits a continuous section, then it
+has precisely two continuous sections.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §3.3, proof of Proposition 3.25, p. 235, for the two orientations of a connected
+orientable manifold. The count for general two-sheeted coverings with a section is derived here. -/
 theorem card_sections [ConnectedSpace X] (hp : IsCoveringMap p)
     (h₂ : ∀ x, Nat.card (p ⁻¹' {x}) = 2) (hs : Nonempty (Sections p)) :
     Nat.card (Sections p) = 2 := by
