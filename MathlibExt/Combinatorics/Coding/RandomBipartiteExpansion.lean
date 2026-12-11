@@ -20,10 +20,12 @@ import Mathlib.Tactic
 /-!
 # Finite-size existence of simple left-regular bipartite expanders
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, with the probabilistic argument
-of §11.6, pp. 226–228.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, and §11.6, pp. 226–228, prove an
+asymptotic existence theorem by sampling with replacement. Here finite sufficient criteria are
+derived for distinct neighbors sampled without replacement; the asymptotic parameter choices
+are not established.
 -/
 
 public section
@@ -135,10 +137,11 @@ cutoff $k$ with $rk\le m$. If $nm^r\binom{\max\{rk-1,0\}}d/\binom md\le1/2$, the
 assignment in which every left set $S$ of at most $k$ vertices has at least $r|S|$ distinct
 neighbors.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.2, Theorem 11.2.3, p. 205, and §11.6, pp. 226–228 (finite
-geometric specialization of the probabilistic argument). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, and §11.6, pp. 226–228, use a
+probabilistic existence argument with replacement. The closed integer cutoff and the sufficient
+one-half criterion for distinct neighbors are derived here. -/
 theorem exists_of_geometric_bound {d k r : ℕ} (hd : d ≤ m) (hm : 0 < m) (hr : 0 < r)
     (hk : r * k ≤ m)
     (h : (n : ℚ) * (m : ℚ) ^ r * (((r * k - 1).choose d : ℚ) / m.choose d) ≤ 1 / 2) :
