@@ -26,7 +26,9 @@ mutual information in nats between the parameter and the observation. The estima
 belong to the packing. Multiplying the bound by $\epsilon/2$ also lower-bounds mean distance.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §31.4, Theorem 31.3, (31.10), pp. 599–600, for a fixed finite packing.
+of August 16, 2024, §31.4, proof of Theorem 31.3, pp. 599–600. The uniform prior on a fixed
+packing gives the mutual-information bound before (31.10) replaces it by channel capacity.
+Here the mean-distance bound follows by multiplying the tail bound by half the separation.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem metric_packing_fano {J Y E : Type*} [Fintype J] [Nonempty J]
     [Fintype Y] [Nonempty Y] [MetricSpace E] (M : 2 ≤ Fintype.card J) (v : J → E) {ε : ℝ}
