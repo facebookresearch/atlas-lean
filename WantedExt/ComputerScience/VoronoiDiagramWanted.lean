@@ -13,15 +13,4 @@ public import CSLibExt.Algorithms.Lean.Geometry.VoronoiDiagram
 public import Mathlib.Analysis.Convex.Topology
 public import CSLibExt.ComputerScience.VoronoiDiagram
 
-public section
-
 set_option autoImplicit false
-
-open Set
-open scoped RealInnerProductSpace
-
-namespace Cslib.Algorithms.Lean.Geometry
-
-local notation "Plane" => EuclideanSpace ℝ (Fin 2)
-
-end Cslib.Algorithms.Lean.Geometry
