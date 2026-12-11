@@ -18,6 +18,10 @@ import Mathlib.Tactic.NormNum
 
 open Domains.Biology.PopulationDynamics.GameTransitions Filter Topology
 
+-- The pair approximation degenerates on cycles: no update rule has a nonzero moment there.
+example (r : UpdateRule) (N δ R S T x : ℝ) : pairMoments r N 2 δ R S T x = (0, 0) := by
+  cases r <;> norm_num [pairMoments]
+
 -- One game: the correction is empty and the classical rule is recovered.
 example (G : DonationGame 0) {N k : ℕ} (hN : 2 ≤ N) (hk : 2 < k) {δ : ℝ} (hδ : 0 < δ) :
     1 - cooperatorFixation G .deathBirth N k δ (1 - 1 / N) <

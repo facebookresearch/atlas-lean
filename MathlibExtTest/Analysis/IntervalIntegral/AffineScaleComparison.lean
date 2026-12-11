@@ -14,7 +14,7 @@ import MathlibExt.Analysis.IntervalIntegral.AffineScaleComparison
 
 @[expose] public section
 
--- Zero midpoint, nonconstant slope: the two half-intervals have equal mass.
+-- At zero midpoint and nonconstant slope, the lower half does not have strictly greater mass.
 example :
     let G := fun y : ℝ => Real.exp (-(∫ t in (0 : ℝ)..y, 1 - 2 * t))
     let F := fun z : ℝ => (∫ y in (0 : ℝ)..z, G y) / ∫ y in (0 : ℝ)..1, G y
