@@ -137,7 +137,9 @@ lengths are allowed. No second pair of columns needs to be tested.
 Source: I. Bengtsson, Å. Ericsson, M. Kuś, W. Tadej and K. Życzkowski, *Birkhoff’s Polytope
 and Unistochastic Matrices, N = 3 and N = 4*, Communications in Mathematical Physics 259
 (2005), no. 2, 307–324 (https://doi.org/10.1007/s00220-005-1392-8), read in arXiv:math/0402325v2,
-(21)–(23), p. 13 (https://arxiv.org/pdf/math/0402325v2#page=13). -/
+(21)–(23), p. 13 (https://arxiv.org/pdf/math/0402325v2#page=13). They state the criterion,
+citing Y.-H. Au-Yeung and Y.-T. Poon (1979) and C. Jarlskog and R. Stora (1988); neither
+paper was read. -/
 theorem unistochastic_fin_three_iff_triangle {B : Matrix (Fin 3) (Fin 3) ℝ}
     (hb : B ∈ doublyStochastic ℝ (Fin 3)) :
     let L := fun i ↦ Real.sqrt (B i 0) * Real.sqrt (B i 1)
