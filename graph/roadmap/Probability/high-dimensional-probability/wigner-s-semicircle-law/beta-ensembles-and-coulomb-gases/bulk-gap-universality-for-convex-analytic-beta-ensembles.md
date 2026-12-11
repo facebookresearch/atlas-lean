@@ -28,6 +28,8 @@ For the distinct energy-averaged marginal statement, see [Averaged bulk universa
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
 - [The Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 - [Semicircle density](../semicircle-pdfreal.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 

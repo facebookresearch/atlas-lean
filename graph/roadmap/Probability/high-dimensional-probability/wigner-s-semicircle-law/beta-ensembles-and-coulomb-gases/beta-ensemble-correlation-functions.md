@@ -7,15 +7,16 @@ Let $N \ge 1$, $\beta > 0$, and let $V$ satisfy the growth and continuity hypoth
 For $1 \le n \le N$, the **$n$-point correlation function** of $\mathbb{P}_{N,\beta,V}$ is the function $\rho_n^{(N)} : \mathbb{R}^n \to [0, \infty]$ given by
 
 $$
-\rho_n^{(N)}(x_1, \dots, x_n) := \int_{\mathbb{R}^{N-n}} p_{N,\beta,V}(x_1, \dots, x_n, x_{n+1}, \dots, x_N)\, dx_{n+1} \cdots dx_N,
+\rho_n^{(N)}(x_1, \dots, x_n) := \int^-_{\mathbb{R}^{N-n}} p_{N,\beta,V}(x_1, \dots, x_n, x_{n+1}, \dots, x_N)\, dx_{n+1} \cdots dx_N,
 $$
 
-with $\rho_N^{(N)} := p_{N,\beta,V}$. It is the density of the law of $(\lambda_1, \dots, \lambda_n)$ under $\mathbb{P}_{N,\beta,V}$, so $\int_{\mathbb{R}^n} \rho_n^{(N)} = 1$; no factor $N!/(N-n)!$ is included. The sources list the points in increasing order, $\lambda_1 \le \dots \le \lambda_N$, and take the marginal of the symmetrized law on $\mathbb{R}^N$; that symmetrized law has density $p_{N,\beta,V}$. For the [Gaussian $\beta$-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), the β-ensemble with $V(x) = x^2/2$, the correlation functions are written $\rho_{\mathrm{Gauss},n}^{(N)}$.
+where $\int^-$ is the lower Lebesgue integral and $\rho_N^{(N)} := p_{N,\beta,V}$. It is the density of the law of $(\lambda_1, \dots, \lambda_n)$ under $\mathbb{P}_{N,\beta,V}$, so $\int^-_{\mathbb{R}^n} \rho_n^{(N)} = 1$; no factor $N!/(N-n)!$ is included. The sources list the points in increasing order, $\lambda_1 \le \dots \le \lambda_N$, and take the marginal of the symmetrized law on $\mathbb{R}^N$; that symmetrized law has density $p_{N,\beta,V}$. For the [Gaussian $\beta$-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md), the β-ensemble with $V(x) = x^2/2$, the correlation functions are written $\rho_{\mathrm{Gauss},n}^{(N)}$.
 
 ## Depends on
 
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
 - [The Gaussian β-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 

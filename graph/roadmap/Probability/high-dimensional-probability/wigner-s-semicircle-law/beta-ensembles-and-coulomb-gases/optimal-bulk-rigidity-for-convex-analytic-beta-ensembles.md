@@ -2,11 +2,13 @@
 
 For a real-analytic potential with $\inf V'' > 0$ and every $\beta > 0$, each point of a one-dimensional $\beta$-ensemble in the bulk lies within $N^{-1+\varepsilon}$ of its classical location, except on an event of probability at most $c_1 e^{-c_2 N^\delta}$.
 
-Let $\beta > 0$ and let $V : \mathbb{R} \to \mathbb{R}$ be real analytic with $\inf_{x \in \mathbb{R}} V''(x) > 0$. For $N \ge 1$, let $\lambda_1 \le \dots \le \lambda_N$ be the points of the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb{P}_{N,\beta,V}$, listed in increasing order. The [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) $\mu_V$ of $V$, the minimizer of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$, has a density $\rho_V$. For $1 \le k \le N$, the **classical location** $\gamma_k$ is defined by
+Let $\beta > 0$ and let $V : \mathbb{R} \to \mathbb{R}$ be real analytic with $\inf_{x \in \mathbb{R}} V''(x) > 0$. For $N \ge 1$, let $\lambda_1 \le \dots \le \lambda_N$ be the points of the [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb{P}_{N,\beta,V}$, listed in increasing order. The [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) $\mu_V$ of $V$, the minimizer of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$, has a density $\rho_V$ supported on a single interval $[A,B]$. For $1 \le k \le N$, the **classical location** $\gamma_k$ is the least point of $[A,B]$ satisfying
 
 $$
 \int_{-\infty}^{\gamma_k} \rho_V(s)\, ds = \frac{k}{N}.
 $$
+
+In particular, $\gamma_N=B$.
 
 Then for every $a > 0$ and $\varepsilon > 0$ there are constants $\delta, c_1, c_2 > 0$ such that for every $N \ge 1$ and every integer $k$ with $aN \le k \le (1 - a)N$,
 
@@ -19,6 +21,7 @@ $$
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
 - [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

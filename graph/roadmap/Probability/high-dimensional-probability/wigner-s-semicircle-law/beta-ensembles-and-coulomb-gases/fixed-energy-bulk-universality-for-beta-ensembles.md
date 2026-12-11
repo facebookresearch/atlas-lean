@@ -24,6 +24,7 @@ This is the matched-density case of the comparison; it does not equate two unnor
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
 - [The Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 - [Semicircle density](../semicircle-pdfreal.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

@@ -17,10 +17,10 @@ For the reference, take a central block of $K$ internal points of the [Gaussian 
 For every smooth compactly supported $G:\mathbb R\to\mathbb R$, the local comparison of Theorem 4.4 is
 
 $$
-\lim_{N\to\infty}\left(\mathbb E_{y\sim\mu}\mathbb E_{\mu_y^{\widehat\tau}}\!\left[\frac1K\sum_{i\in I}G\bigl(N(x_i-x_{i+1})\bigr)\right]-\mathbb E_{\sigma_\theta^{\widehat\tau}}\!\left[\frac1K\sum_{i\in I'}G\bigl(N(z_i-z_{i+1})\bigr)\right]\right)=0.
+\lim_{N\to\infty}\left(\mathbb E_{y\sim\mu}\mathbb E_{\mu_y^{\widehat\tau}}\!\left[\frac1K\sum_{i=L+1}^{L+K-1}G\bigl(N(x_i-x_{i+1})\bigr)\right]-\mathbb E_{\sigma_\theta^{\widehat\tau}}\!\left[\frac1K\sum_{i=L'+1}^{L'+K-1}G\bigl(N(z_i-z_{i+1})\bigr)\right]\right)=0.
 $$
 
-The outer expectation is over the marginal law of the original external points, not the relaxed law. A last gap uses the prescribed right boundary point. The reference block may be relabeled by $I$, as in the source. This is a comparison of local relaxed laws, not a conclusion about global gap universality for arbitrary rigid point processes.
+The outer expectation is over the marginal law of the original external points, not the relaxed law. The last summand of each block is set to zero, so only gaps between two internal points enter each sum. The reference block may be relabeled by $I$, as in the source. This is a comparison of local relaxed laws, not a conclusion about global gap universality for arbitrary rigid point processes.
 
 ## Depends on
 
@@ -29,6 +29,8 @@ The outer expectation is over the marginal law of the original external points, 
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
 - [The Gaussian beta-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 - [Semicircle density](../semicircle-pdfreal.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 
@@ -40,4 +42,4 @@ State the conditional and relaxed laws of (4.1)–(4.6), the good-boundary event
 
 ## Sources
 
-- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5), §2 (2.1)–(2.2), p. 4, and §§4.1–4.3, pp. 24–31. The local and relaxation laws are (4.2)–(4.6); the location matching is (4.20)–(4.24); the reference law and relabeling are (4.31)–(4.34) and their intervening text; the test-function limit is Theorem 4.4, (4.37). Proposition 4.5 and §5 give the remaining reference comparison.
+- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5), §2 (2.1)–(2.2), p. 4, and §§4.1–4.3, pp. 24–31. The local and relaxation laws are (4.2)–(4.6); the location matching is (4.20)–(4.24); the reference law and relabeling are (4.31)–(4.34) and their intervening text; the test-function limit is Theorem 4.4, (4.37), with the zero-last-summand convention given after (4.15). Proposition 4.5 and §5 give the remaining reference comparison.

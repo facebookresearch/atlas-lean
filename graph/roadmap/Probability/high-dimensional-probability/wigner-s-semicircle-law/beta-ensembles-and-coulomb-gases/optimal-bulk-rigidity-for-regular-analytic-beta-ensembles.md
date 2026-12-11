@@ -8,11 +8,13 @@ $$
 \liminf_{|x|\to\infty}\frac{V(x)}{\log|x|}>\max(2,2/\beta).
 $$
 
-Assume that the [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) $\mu_V$ of $V$, the minimizer of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$, has a density $\rho_V$ supported on a single interval $[A, B]$, and that $V$ is **regular** in the sense of Kuijlaars and McLaughlin, which the source recalls as follows: $\rho_V$ is positive on $(A, B)$, and there are constants $s_A, s_B > 0$ with
+Assume that the [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) $\mu_V$ of $V$, the minimizer of the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$, has a density $\rho_V$ supported on a single interval $[A, B]$, and that $V$ is **regular** in the sense of Kuijlaars and McLaughlin, as required in Theorem 1.1 of Bourgade–Erdős–Yau. The density conditions recalled in (1.4) are that $\rho_V$ is positive on $(A, B)$, and there are constants $s_A, s_B > 0$ with
 
 $$
 \rho_V(t) = s_A \sqrt{t - A}\,\bigl(1 + O(t - A)\bigr) \ \text{ as } t \to A^+, \qquad \rho_V(t) = s_B \sqrt{B - t}\,\bigl(1 + O(B - t)\bigr) \ \text{ as } t \to B^-.
 $$
+
+The strict exterior Frostman condition is also required: $U_{\mu_V}(x)+V(x)/2>c_V$ for all $x\notin[A,B]$, where $U_{\mu_V}(x)=-\int\log|x-y|\,d\mu_V(y)$ and $c_V$ is the constant value of $U_{\mu_V}+V/2$ on $[A,B]$.
 
 For each integer $N\ge1$, let $\lambda_1\le\cdots\le\lambda_N$ be the ordered points of the linked model $\mathbb P_{N,\beta,V}$. For $1\le k\le N$, let $\gamma_k$ be the least point of $[A,B]$ whose cumulative equilibrium mass is at least $k/N$, with $\gamma_N=B$.
 
@@ -27,6 +29,7 @@ $$
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
 - [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
@@ -47,3 +50,4 @@ The theorem follows from Proposition 3.7 by iterating Proposition 4.1 (p. 20).
 ## Sources
 
 - P. Bourgade, L. Erdős and H.-T. Yau, *Bulk universality of general $\beta$-ensembles with non-convex potential*, J. Math. Phys. 53 (2012), no. 9, 095221, [DOI](https://doi.org/10.1063/1.4751478); read in [arXiv:1201.2283v2](https://arxiv.org/abs/1201.2283v2): §1, equations (1.1)–(1.7) and footnote 2, pp. 2–3; Theorem 1.1, p. 4; §§2–4, pp. 4–21.
+- A. B. J. Kuijlaars and K. T.-R. McLaughlin, *Generic behavior of the density of states in random matrix theory and equilibrium problems in the presence of real analytic external fields*, Comm. Pure Appl. Math. 53 (2000), 736–785, [published abstract](https://explore.openaire.eu/search/publication?pid=10.1002%2F%28sici%291097-0312%28200006%2953%3A6%3C736%3A%3Aaid-cpa2%3E3.0.co%3B2-5), conditions (i)–(iii), with their external field equal to $V/2$ in the weighted-energy convention above.
