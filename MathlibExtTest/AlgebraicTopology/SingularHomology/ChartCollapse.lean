@@ -24,9 +24,9 @@ private abbrev T := TopCat.sphere.{0} 1
 private abbrev V := Model 1
 private abbrev b := sphereModel 1
 private abbrev X := TopCat.of (T ⊕ T)
-private instance : T2Space T :=
+private instance instT2SphereOne : T2Space T :=
   inferInstanceAs (T2Space (ULift.{0} (Metric.sphere (0 : Model 2) 1)))
-private instance : T2Space X := inferInstanceAs (T2Space (T ⊕ T))
+private instance instT2CircleSum : T2Space X := inferInstanceAs (T2Space (T ⊕ T))
 
 private abbrev insert (v : V) : X := Sum.inl (b (v : OnePoint V))
 private lemma openInsert : IsOpenEmbedding insert :=

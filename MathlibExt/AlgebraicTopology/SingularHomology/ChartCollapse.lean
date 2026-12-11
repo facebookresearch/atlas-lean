@@ -78,8 +78,9 @@ $H_i(X,X\setminus f^{-1}(K);G)\to H_i(Y,Y\setminus K;G)$ for every abelian group
 nonnegative degree $i$. The map need not be injective away from the indicated open sets.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Theorem 2.20, p. 119, for excision. The comparison along a map which is
-a homeomorphism over a neighborhood of the support is derived here. -/
+online edition, §2.1, Theorem 2.20, p. 119, for excision with integer coefficients; §2.2,
+p. 153, extends the results of §2.1 to abelian coefficient groups. The comparison for a map
+that is a homeomorphism over a neighborhood of the support is derived here. -/
 theorem isIso_supportedMap (f : X ⟶ Y) (K V : Set Y) (hc : IsClosed K) (ho : IsOpen V)
     (h : K ⊆ V) (he : IsHomeomorph (V.restrictPreimage f)) (G : AddCommGrpCat.{u}) (i : ℕ) :
     IsIso ((relativeSingularHomologyFunctor _ G i).map (supportedMap f K)) :=
@@ -173,8 +174,9 @@ omits the added point, then $q$ induces an isomorphism from $H_i(M,M\setminus q^
 to $H_i(S,S\setminus K;G)$ for every $i\ge0$ and every abelian group $G$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, proof of Corollary A.9, p. 527, for the chart collapse onto a sphere; the
-comparison on closed supports is derived here. -/
+online edition, proof of Corollary A.9, p. 527, for the collapse of the exterior of an open
+ball in a closed manifold onto the added point of a sphere. The result for a general chart
+and its effect on homology with closed support are derived here. -/
 theorem isIso_collapse (K : Set S) (hc : IsClosed K) (hk : b ∞ ∉ K) (G : AddCommGrpCat.{u})
     (i : ℕ) : IsIso ((relativeSingularHomologyFunctor _ G i).map
       (supportedMap (X := M) (Y := S) (TopCat.ofHom (collapse ho e b)) K)) := by
