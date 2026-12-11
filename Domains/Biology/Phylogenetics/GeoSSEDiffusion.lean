@@ -1,0 +1,352 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Basic.Sign.Defs
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+
+/-!
+# Diffusion coefficients for GeoSSE counts and frequencies
+
+An event changes several range counts at once. Its signed increment gives one column of the
+jump matrix. The full count covariance retains these shared events. Only when specializing the
+Itô coefficients to a diagonal count covariance do we obtain the marginal formulas (9)–(10).
+Normalization is defined only before total extinction. Stationarity below refers to the
+leading-order frequency drift, not to a stationary law of a stochastic process.
+
+## References
+
+* A. C. Soewongsono and M. J. Landis, “A Diffusion-Based Approach for Simulating Forward-in-Time
+  State-Dependent Speciation and Extinction Dynamics”, *Bulletin of Mathematical Biology* 86
+  (2024), 101, https://doi.org/10.1007/s11538-024-01337-6. Equation numbers below refer to
+  https://arxiv.org/abs/2402.00246, §§2.3–2.7 and Appendix 7.3.
+-/
+
+@[expose] public section
+
+open scoped BigOperators NNReal Matrix
+
+namespace GeoSSE
+
+/-- A jump channel pairs its nonnegative total intensity at the current counts with its signed
+increment (−1, 0 or 1) in every state. One channel may change more than one coordinate.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (4)–(6), Fig. 3. -/
+structure Channel (S : Type*) where
+  /-- Rate of the event at the current population. -/
+  intensity : ℝ≥0
+  /-- Net change of each state count in one occurrence. -/
+  jump : S → SignType
+
+/-- Geographic states are precisely the nonempty subsets of a finite set of regions (represented
+by finite sets, so the same type also describes finite ranges in a larger universe).
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4. -/
+abbrev Range (R : Type*) := {s : Finset R // s.Nonempty}
+
+/-- Nonnegative per-lineage rates: within-region speciation and local extinction per occupied
+region, dispersal per ordered source/destination pair, and vicariance per unordered daughter pair.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Eqs. (13)–(14). -/
+structure Rates (R : Type*) where
+  /-- Within-region speciation. -/
+  withinRegion : R → ℝ≥0
+  /-- Loss of an occupied region. -/
+  extinction : R → ℝ≥0
+  /-- Colonization from the first region to the second. -/
+  dispersal : R → R → ℝ≥0
+  /-- Splitting the parent's range into an unordered pair of nonempty, disjoint daughter ranges. -/
+  vicariance : Sym2 (Finset R) → ℝ≥0
+
+/-- Per parental range, a channel is indexed by an occupied region for speciation or loss,
+a directed pair for dispersal, or the first daughter subset for a split.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Eqs. (13)–(14). -/
+inductive Mechanism (R : Type*)
+  | speciate (region : R)
+  | lose (region : R)
+  | disperse (source destination : R)
+  | split (daughter : Finset R)
+  deriving DecidableEq, Fintype
+
+/-- For nonnegative range counts `n`, a parent `p` and a mechanism, the total intensity is its
+per-lineage rate times `n p`. Speciation adds an endemic lineage; loss removes the parent and
+adds its reduced range unless it is empty; dispersal replaces the parent by its enlarged range.
+A proper nonempty daughter subset and its complement each index half the same split intensity.
+Inapplicable mechanisms have zero rate and zero jump.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4, Eqs. (13)–(15), Fig. 3. -/
+noncomputable def channel {R : Type*} [DecidableEq R] (r : Rates R) (n : Range R → ℝ≥0)
+    (e : Range R × Mechanism R) : Channel (Range R) :=
+  let p := e.1
+  let inactive : Channel (Range R) := ⟨0, fun _ => 0⟩
+  match e.2 with
+  | .speciate k => if k ∈ p.val then
+      ⟨n p * r.withinRegion k, fun i => if i.val = {k} then 1 else 0⟩ else inactive
+  | .lose k => if k ∈ p.val then
+      ⟨n p * r.extinction k, fun i => if i = p then -1 else
+        if i.val = p.val.erase k then 1 else 0⟩ else inactive
+  | .disperse k l => if k ∈ p.val ∧ l ∉ p.val then
+      ⟨n p * r.dispersal k l, fun i => if i = p then -1 else
+        if i.val = insert l p.val then 1 else 0⟩ else inactive
+  | .split s => if s.Nonempty ∧ s ⊂ p.val then
+      ⟨n p * r.vicariance s(s, p.val \ s) / 2, fun i => if i = p then -1 else
+        if i.val = s ∨ i.val = p.val \ s then 1 else 0⟩ else inactive
+
+section Counts
+
+variable {S E : Type*} [Fintype E]
+
+/-- At a count vector `x` with finite channels `c` evaluated there, the jump generator on `f`
+is the sum of intensity times `f(x + jump) − f(x)`. Real test functions extend off the lattice;
+for the count chain the starting counts are nonnegative integers.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (4)–(6); generator derived here. -/
+noncomputable def generator (c : E → Channel S) (x : S → ℝ) (f : (S → ℝ) → ℝ) : ℝ :=
+  ∑ e, (c e).intensity * (f (fun i => x i + ((c e).jump i : ℝ)) - f x)
+
+/-- For finite channels, the rate of jumps having the specified sign in coordinate `i` is the
+sum of their intensities. Signs +1 and −1 give the up- and down-rates respectively.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (4)–(6). -/
+noncomputable def signRate (c : E → Channel S) (i : S) (s : SignType) : ℝ :=
+  ∑ e, if (c e).jump i = s then ((c e).intensity : ℝ) else 0
+
+/-- For a finite event family the count drift at its current intensities is `Σₑ rₑ Δₑᵢ`.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eq. (7), Appendix 7.2. -/
+noncomputable def countDrift (c : E → Channel S) (i : S) : ℝ :=
+  ∑ e, (c e).intensity * ((c e).jump i : ℝ)
+
+/-- For finite channels, entry `(i,j)` of the instantaneous count covariance is
+`Σₑ rₑ Δₑᵢ Δₑⱼ`, including simultaneous changes in distinct coordinates.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eq. (8) for the diagonal;
+the joint entries are derived here from the §2.4 events. -/
+noncomputable def countCov (c : E → Channel S) : Matrix S S ℝ :=
+  Matrix.of fun i j => ∑ e, (c e).intensity * ((c e).jump i : ℝ) * ((c e).jump j : ℝ)
+
+/-- For any finite channel family at `x`, the generator on a coordinate and on a centered
+product of coordinates gives the drift and the full covariance entry, respectively.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.2; joint identity derived here. -/
+theorem generator_moments (c : E → Channel S) (x : S → ℝ) (i j : S) :
+    generator c x (fun y => y i) = countDrift c i ∧
+    generator c x (fun y => (y i - x i) * (y j - x j)) = countCov c i j := by
+  simp [generator, countDrift, countCov, mul_assoc]
+
+/-- For finite unit-jump channels, marginal count drift is the up-rate minus the down-rate,
+and the diagonal covariance is their sum. No independence of coordinates is assumed.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Lemma 2, Eqs. (7)–(8). -/
+theorem count_moments (c : E → Channel S) (i : S) :
+    countDrift c i = signRate c i 1 - signRate c i (-1) ∧
+    countCov c i i = signRate c i 1 + signRate c i (-1) := by
+  constructor
+  · unfold countDrift signRate
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro e _
+    cases h : (c e).jump i <;> simp [h]
+  · change (∑ e, _ * _ * _) = _
+    unfold signRate
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro e _
+    cases h : (c e).jump i <;> simp [h]
+
+/-- For any finite set of states and finite family of nonnegative-intensity channels, the full
+count covariance is positive semidefinite, even when its off-diagonal entries are negative.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.4; derived here by Gram factorization. -/
+theorem countCov_posSemidef [Fintype S] (c : E → Channel S) : (countCov c).PosSemidef := by
+  classical
+  let D : Matrix S E ℝ := Matrix.of fun i e => ((c e).jump i : ℝ)
+  let r : E → ℝ := fun e => (c e).intensity
+  have h : (Matrix.diagonal r).PosSemidef := .diagonal fun e => (c e).intensity.coe_nonneg
+  convert h.mul_mul_conjTranspose_same D using 1
+  ext i j
+  simp [countCov, Matrix.mul_apply, Matrix.mul_diagonal, D, r, mul_comm, mul_left_comm]
+
+end Counts
+
+/-- A living population is a nonnegative count vector on finitely many states whose total is
+strictly positive. The diffusion allows real-valued counts, including zero in individual states.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3 after Eq. (10). -/
+abbrev LivingPopulation (S : Type*) [Fintype S] :=
+  {x : S → ℝ≥0 // 0 < ∑ i, (x i : ℝ)}
+
+section Frequencies
+
+variable {S : Type*} [Fintype S]
+
+/-- For a nonnegative population with positive total, `N` is the sum of all range counts.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3 before Lemma 3. -/
+noncomputable def total (x : LivingPopulation S) : ℝ := ∑ i, (x.val i : ℝ)
+
+/-- For a nonnegative population of positive total `N`, the frequency of state `i` is `Nᵢ/N`.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3 before Lemma 3. -/
+noncomputable def frequency (x : LivingPopulation S) (i : S) : ℝ := x.val i / total x
+
+/-- At any nonnegative population of positive total, every frequency is nonnegative and their
+sum is one. The all-zero population is excluded, not assigned frequencies by division by zero.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3 and Eq. (27). -/
+theorem frequency_simplex (x : LivingPopulation S) :
+    (∀ i, 0 ≤ frequency x i) ∧ ∑ i, frequency x i = 1 := by
+  constructor
+  · exact fun i => div_nonneg (x.val i).coe_nonneg x.property.le
+  · simp only [frequency, ← Finset.sum_div]
+    exact div_self x.property.ne'
+
+variable [DecidableEq S]
+
+private def indicator (i j : S) : ℝ := if i = j then 1 else 0
+
+/-- For finite states with decidable equality and nonnegative counts of positive total `N`,
+the normalization Jacobian has entries `(δᵢⱼ − Πᵢ)/N`.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.3. -/
+noncomputable def jacobian (x : LivingPopulation S) : Matrix S S ℝ :=
+  Matrix.of fun i j => (indicator i j - frequency x i) / total x
+
+/-- For finite states with decidable equality and nonnegative counts of positive total `N`,
+the `(j,k)` entry of the Hessian of frequency `i` is `−(Jᵢⱼ + Jᵢₖ)/N`.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.3 (diagonal);
+mixed entries derived here. -/
+noncomputable def hessian (x : LivingPopulation S) (i j k : S) : ℝ :=
+  -(jacobian x i j + jacobian x i k) / total x
+
+/-- At nonnegative counts of positive total and for any coordinates `i,j,k`, varying count `k`
+by `t` differentiates the frequency of `i` to `Jᵢₖ` and its `j`-partial to `Hᵢⱼₖ` at zero.
+The rational expressions use the ambient extension, also at boundary points of the orthant.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.3; mixed case derived here. -/
+theorem normalization_partials (x : LivingPopulation S) (i j k : S) :
+    let g := fun t : ℝ => ((x.val i : ℝ) + t * (if i = k then 1 else 0)) / (total x + t)
+    HasDerivAt g (jacobian x i k) 0 ∧
+      HasDerivAt (fun t => ((if i = j then 1 else 0) - g t) / (total x + t))
+        (hessian x i j k) 0 := by
+  dsimp only
+  have hn : total x ≠ 0 := x.property.ne'
+  have hd := (hasDerivAt_id (0 : ℝ)).const_add (total x)
+  have hu := ((hasDerivAt_id (0 : ℝ)).mul_const (indicator i k)).const_add (x.val i : ℝ)
+  have h := hu.fun_div hd (by simpa using hn)
+  have h₁ : HasDerivAt (fun t : ℝ => ((x.val i : ℝ) + t * indicator i k) / (total x + t))
+      (jacobian x i k) 0 := by
+    convert h using 1 <;> simp [jacobian, frequency, id] <;> field_simp <;> ring
+  refine ⟨h₁, ?_⟩
+  convert (h₁.const_sub (indicator i j)).fun_div hd (by simpa using hn) using 1 <;>
+    simp [hessian, jacobian, frequency, id, indicator] <;> field_simp <;> ring
+
+/-- At nonnegative counts of positive total, the frequency drift obtained from count drift `μ`
+and count covariance `C` is `Σⱼ Jᵢⱼ μⱼ + (1/2)Σⱼₖ Hᵢⱼₖ Cⱼₖ` on a finite state space.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.1, Eq. (38) for diagonal
+covariance; the full contraction is derived here. -/
+noncomputable def frequencyDrift (x : LivingPopulation S) (μ : S → ℝ) (C : Matrix S S ℝ)
+    (i : S) : ℝ :=
+  ∑ j, (jacobian x i j * μ j + ∑ k, hessian x i j k * (C j k / 2))
+
+/-- At nonnegative counts of positive total, the full frequency covariance for count covariance
+`C` on finitely many states is the matrix `J C Jᵀ`, where `J` is the normalization Jacobian.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Appendix 7.1, Eq. (39) for marginal
+variances under diagonal counts; joint form derived here. -/
+noncomputable def frequencyCov (x : LivingPopulation S) (C : Matrix S S ℝ) : Matrix S S ℝ :=
+  jacobian x * C * (jacobian x)ᵀ
+
+/-- For nonnegative counts of positive total on finitely many states, positive semidefiniteness
+of the count covariance implies positive semidefiniteness of the frequency covariance.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Lemma 3; matrix consequence derived here. -/
+theorem frequencyCov_posSemidef (x : LivingPopulation S) {C : Matrix S S ℝ} (hC : C.PosSemidef) :
+    (frequencyCov x C).PosSemidef := by
+  simpa only [frequencyCov, Matrix.conjTranspose_eq_transpose_of_trivial] using
+    hC.mul_mul_conjTranspose_same (jacobian x)
+
+private theorem jacobian_dot (x : LivingPopulation S) (i : S) (a : S → ℝ) :
+    ∑ j, jacobian x i j * a j = (a i - frequency x i * ∑ j, a j) / total x := by
+  simp only [jacobian, Matrix.of_apply, div_mul_eq_mul_div, sub_mul, ← Finset.sum_div,
+    Finset.sum_sub_distrib, ← Finset.mul_sum, indicator, ite_mul, one_mul, zero_mul,
+    Finset.sum_ite_eq, Finset.mem_univ, if_true]
+
+/-- On a finite state space, at nonnegative counts with positive total `N` and for any count
+drift `μ` and marginal standard deviations `σ`, replacing the count covariance by `diag(σ²)`
+gives exactly Eqs. (9) and (10). This is not a diagonality assertion about the jump process.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Lemma 3, Eqs. (9)–(10). -/
+theorem diagonal_frequency_coefficients (x : LivingPopulation S) (μ σ : S → ℝ) (i : S) :
+    let C := Matrix.diagonal fun j => σ j ^ 2
+    frequencyDrift x μ C i = 1 / total x * (μ i - σ i ^ 2 / total x) +
+      frequency x i / total x * ∑ j, (-μ j + σ j ^ 2 / total x) ∧
+    frequencyCov x C i i = (σ i / total x) ^ 2 * (1 - 2 * frequency x i) +
+      (frequency x i / total x) ^ 2 * ∑ j, σ j ^ 2 := by
+  dsimp only
+  constructor
+  · calc
+      _ = ∑ j, jacobian x i j * (μ j - σ j ^ 2 / total x) := by
+        unfold frequencyDrift
+        apply Finset.sum_congr rfl
+        intro j _
+        simp [Matrix.diagonal_apply, ite_div, mul_ite, hessian] <;> ring
+      _ = _ := by
+        rw [jacobian_dot]
+        simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_neg_distrib]
+        ring
+  · calc
+      _ = ∑ j, ((if i = j then (1 - 2 * frequency x i) * σ j ^ 2 else 0) +
+          frequency x i ^ 2 * σ j ^ 2) / total x ^ 2 := by
+        rw [frequencyCov, Matrix.mul_apply]
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [Matrix.mul_diagonal, Matrix.transpose_apply]
+        by_cases h : i = j <;> simp [jacobian, indicator, h] <;> ring
+      _ = _ := by
+        rw [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum]
+        simp <;> ring
+
+private theorem sum_jacobian (x : LivingPopulation S) (j : S) : ∑ i, jacobian x i j = 0 := by
+  simp [jacobian, indicator, ← Finset.sum_div, Finset.sum_sub_distrib, (frequency_simplex x).2]
+
+private theorem sum_hessian (x : LivingPopulation S) (j k : S) : ∑ i, hessian x i j k = 0 := by
+  simp [hessian, ← Finset.sum_div, Finset.sum_neg_distrib, Finset.sum_add_distrib, sum_jacobian]
+
+/-- At positive total in a finite nonnegative population, the frequency drifts sum to zero and
+every covariance row sums to zero, for any count drift and covariance matrix (no diagonal
+approximation). Thus the summed frequency has zero instantaneous drift and variance.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.3; identities derived here. -/
+theorem frequency_conservation (x : LivingPopulation S) (μ : S → ℝ) (C : Matrix S S ℝ) :
+    (∑ i, frequencyDrift x μ C i) = 0 ∧ ∀ i, ∑ j, frequencyCov x C i j = 0 := by
+  constructor
+  · simp only [frequencyDrift, Finset.sum_add_distrib]
+    rw [Finset.sum_comm (f := fun i j => jacobian x i j * μ j)]
+    simp only [← Finset.sum_mul, sum_jacobian, zero_mul, Finset.sum_const_zero, zero_add]
+    rw [Finset.sum_comm]
+    apply Finset.sum_eq_zero
+    intro j _
+    rw [Finset.sum_comm]
+    simp [← Finset.sum_mul, sum_hessian]
+  · intro i
+    simp only [frequencyCov, Matrix.mul_apply, Matrix.transpose_apply]
+    rw [Finset.sum_comm]
+    simp [← Finset.mul_sum, sum_jacobian]
+
+/-- Given a finite family of unit-jump channels on finitely many states at nonnegative counts
+of positive total, the first-order (Jacobian-only) frequency drift vanishes in every state iff
+each net up-rate is its frequency times the total net growth. Finite-size Itô corrections
+are not included in this stationarity condition.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, Eqs. (7), (9); criterion derived here. -/
+theorem leading_stationary_iff {E : Type*} [Fintype E] (x : LivingPopulation S)
+    (c : E → Channel S) :
+    (∀ i, ∑ j, jacobian x i j * countDrift c j = 0) ↔
+      ∀ i, signRate c i 1 - signRate c i (-1) =
+        frequency x i * ∑ j, (signRate c j 1 - signRate c j (-1)) := by
+  simp only [jacobian_dot, div_eq_zero_iff, show total x ≠ 0 from x.property.ne',
+    or_false, sub_eq_zero, (count_moments c _).1]
+
+/-- For finite unit-jump channels on finitely many states at nonnegative counts of positive
+total, equality of the up- and down-rates in every state suffices for zero leading frequency drift.
+Sources: Soewongsono and Landis (2024), arXiv:2402.00246, §2.6; sufficiency derived from Eq. (9). -/
+theorem leading_stationary_of_balance {E : Type*} [Fintype E] (x : LivingPopulation S)
+    (c : E → Channel S) (h : ∀ i, signRate c i 1 = signRate c i (-1)) :
+    ∀ i, ∑ j, jacobian x i j * countDrift c j = 0 := by
+  apply (leading_stationary_iff x c).2
+  simp [h]
+
+end Frequencies
+
+end GeoSSE
