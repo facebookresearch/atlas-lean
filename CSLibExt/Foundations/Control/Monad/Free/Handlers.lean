@@ -179,6 +179,16 @@ end FreeExcept
 
 namespace FreeState
 
+/-- Running `get` followed by `k` from state `s0` runs `k s0` from the
+unchanged state `s0`. -/
+private theorem run_get_bind {σ : Type u} {α : Type v}
+    (k : σ → FreeState σ α) (s0 : σ) :
+    run ((MonadStateOf.get : FreeState σ σ).bind k) s0 = run (k s0) s0 := by
+  have hget : (MonadStateOf.get : FreeState σ σ) =
+      (MonadState.get : FreeState σ σ) := rfl
+  rw [hget, FreeM.FreeState.get_def, FreeM.FreeState.run_bind,
+    FreeM.FreeState.run_get]
+
 /-- Get-get equation after running: reading twice feeds the same state
 twice. A Plotkin-Power state equation stated only for `run`, proved
 later from the pinned run lemmas; not an equality of raw syntax. -/
@@ -187,20 +197,16 @@ theorem run_get_get {σ : Type u} {α : Type v}
     run ((MonadStateOf.get : FreeState σ σ).bind fun s1 =>
       (MonadStateOf.get : FreeState σ σ).bind fun s2 => k s1 s2) s0 =
       run ((MonadStateOf.get : FreeState σ σ).bind fun s => k s s) s0 := by
-  have hget : (MonadStateOf.get : FreeState σ σ) =
-      (MonadState.get : FreeState σ σ) := rfl
-  rw [hget, FreeM.FreeState.get_def]
-  have hL : run ((FreeM.lift FreeM.StateF.get).bind fun s1 =>
-      (FreeM.lift FreeM.StateF.get).bind fun s2 => k s1 s2) s0 =
-      run (k s0 s0) s0 := by
-    rw [FreeM.FreeState.run_bind, FreeM.FreeState.run_get]
-    show run ((FreeM.lift FreeM.StateF.get).bind fun s2 => k s0 s2) s0 =
-      run (k s0 s0) s0
-    rw [FreeM.FreeState.run_bind, FreeM.FreeState.run_get]
-  have hR : run ((FreeM.lift FreeM.StateF.get).bind fun s => k s s) s0 =
-      run (k s0 s0) s0 := by
-    rw [FreeM.FreeState.run_bind, FreeM.FreeState.run_get]
-  rw [hL, hR]
+  rw [run_get_bind, run_get_bind, run_get_bind]
+
+/-- Running `set s` followed by `k` from any state `s0` runs `k PUnit.unit`
+from the new state `s`. -/
+private theorem run_set_bind {σ : Type u} {α : Type v} (s : σ)
+    (k : PUnit → FreeState σ α) (s0 : σ) :
+    run ((MonadStateOf.set s : FreeState σ PUnit).bind k) s0 =
+      run (k PUnit.unit) s := by
+  rw [FreeM.FreeState.set_def, FreeM.FreeState.run_bind,
+    FreeM.FreeState.run_set]
 
 /-- Get-put equation after running, with an arbitrary continuation:
 reading the state and writing it back before `k` runs exactly as `k`.
@@ -210,14 +216,7 @@ theorem run_get_set {σ : Type u} {α : Type v} (k : FreeState σ α) (s0 : σ) 
     run ((MonadStateOf.get : FreeState σ σ).bind fun s =>
       (MonadStateOf.set s : FreeState σ PUnit).bind fun _ => k) s0 =
       run k s0 := by
-  have hget : (MonadStateOf.get : FreeState σ σ) =
-      (MonadState.get : FreeState σ σ) := rfl
-  rw [hget, FreeM.FreeState.get_def]
-  rw [FreeM.FreeState.run_bind, FreeM.FreeState.run_get]
-  change run ((MonadStateOf.set s0 : FreeState σ PUnit).bind fun _ => k) s0 =
-    run k s0
-  rw [FreeM.FreeState.set_def]
-  rw [FreeM.FreeState.run_bind, FreeM.FreeState.run_set]
+  rw [run_get_bind, run_set_bind]
 
 /-- Return-specialized instance of `run_get_set` (`k := pure PUnit.unit`),
 with the final pair computed. -/
@@ -225,13 +224,7 @@ theorem run_get_set_pure {σ : Type u} (s0 : σ) :
     run ((MonadStateOf.get : FreeState σ σ).bind fun s =>
       (MonadStateOf.set s : FreeState σ PUnit)) s0 =
       (PUnit.unit, s0) := by
-  have hget : (MonadStateOf.get : FreeState σ σ) =
-      (MonadState.get : FreeState σ σ) := rfl
-  rw [hget, FreeM.FreeState.get_def]
-  rw [FreeM.FreeState.run_bind, FreeM.FreeState.run_get]
-  change run (MonadStateOf.set s0 : FreeState σ PUnit) s0 = (PUnit.unit, s0)
-  rw [FreeM.FreeState.set_def]
-  rw [FreeM.FreeState.run_set]
+  rw [run_get_bind, FreeM.FreeState.set_def, FreeM.FreeState.run_set]
 
 /-- Put-get equation after running, with an arbitrary continuation:
 a read right after writing `s` hands `s` to the continuation, which also
@@ -243,26 +236,15 @@ theorem run_set_get {σ : Type u} {α : Type v} (s : σ)
     run ((MonadStateOf.set s : FreeState σ PUnit).bind fun _ =>
       (MonadStateOf.get : FreeState σ σ).bind k) s0 =
       run ((MonadStateOf.set s : FreeState σ PUnit).bind fun _ => k s) s0 := by
-  have hget : (MonadStateOf.get : FreeState σ σ) =
-      (MonadState.get : FreeState σ σ) := rfl
-  rw [hget, FreeM.FreeState.set_def, FreeM.FreeState.get_def,
-    FreeM.FreeState.run_bind, FreeM.FreeState.run_set]
-  change run ((FreeM.lift FreeM.StateF.get).bind k) s =
-    run ((FreeM.lift (FreeM.StateF.set s)).bind fun _ => k s) s0
-  rw [FreeM.FreeState.run_bind, FreeM.FreeState.run_get,
-    FreeM.FreeState.run_bind, FreeM.FreeState.run_set]
+  rw [run_set_bind, run_set_bind, run_get_bind]
 
 /-- Return-specialized instance of `run_set_get` (`k := pure`),
 with the final pair computed. -/
 theorem run_set_get_pure {σ : Type u} (s s0 : σ) :
     run ((MonadStateOf.set s : FreeState σ PUnit).bind fun _ =>
       (MonadStateOf.get : FreeState σ σ)) s0 = (s, s) := by
-  have hget : (MonadStateOf.get : FreeState σ σ) =
-      (MonadState.get : FreeState σ σ) := rfl
-  rw [hget, FreeM.FreeState.set_def, FreeM.FreeState.get_def,
-    FreeM.FreeState.run_bind, FreeM.FreeState.run_set]
-  show run (FreeM.lift FreeM.StateF.get) s = (s, s)
-  rw [FreeM.FreeState.run_get]
+  rw [run_set_bind]
+  exact FreeM.FreeState.run_get s
 
 /-- Put-put equation after running, with an arbitrary continuation:
 the first of two writes is discarded. Stated only for `run`, proved
@@ -272,12 +254,7 @@ theorem run_set_set {σ : Type u} {α : Type v} (s s' : σ)
     run ((MonadStateOf.set s : FreeState σ PUnit).bind fun _ =>
       (MonadStateOf.set s' : FreeState σ PUnit).bind fun _ => k) s0 =
       run ((MonadStateOf.set s' : FreeState σ PUnit).bind fun _ => k) s0 := by
-  rw [FreeM.FreeState.set_def, FreeM.FreeState.set_def,
-    FreeM.FreeState.run_bind, FreeM.FreeState.run_set]
-  change run ((FreeM.lift (FreeM.StateF.set s')).bind fun _ => k) s =
-    run ((FreeM.lift (FreeM.StateF.set s')).bind fun _ => k) s0
-  rw [FreeM.FreeState.run_bind, FreeM.FreeState.run_set,
-    FreeM.FreeState.run_bind, FreeM.FreeState.run_set]
+  rw [run_set_bind, run_set_bind, run_set_bind]
 
 /-- Return-specialized instance of `run_set_set` (`k := pure PUnit.unit`),
 with the final pair computed. -/
@@ -285,8 +262,7 @@ theorem run_set_set_pure {σ : Type u} (s s' s0 : σ) :
     run ((MonadStateOf.set s : FreeState σ PUnit).bind fun _ =>
       (MonadStateOf.set s' : FreeState σ PUnit)) s0 =
       (PUnit.unit, s') := by
-  rw [FreeM.FreeState.set_def, FreeM.FreeState.set_def,
-    FreeM.FreeState.run_bind, FreeM.FreeState.run_set]
+  rw [run_set_bind, FreeM.FreeState.set_def, FreeM.FreeState.run_set]
 
 end FreeState
 

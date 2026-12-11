@@ -1,0 +1,27 @@
+# Moment equations of the Huxley crossbridge model
+
+In Huxley's crossbridge model with first-order kinetics, $n(x, t)$ is the fraction of attached crossbridges with
+displacement $x \in \mathbb{R}$ at time $t$. Given a shortening velocity $v(t)$, a binding rate $f(x) \ge 0$ and an
+unbinding rate $g(x) \ge 0$, it obeys
+
+$$\frac{\partial n}{\partial t} - v(t) \frac{\partial n}{\partial x} = f(x) - \bigl[ f(x) + g(x) \bigr] n .$$
+
+Its raw moments are $M_\lambda(t) = \int_{-\infty}^{\infty} x^\lambda n(x, t) \, dx$, for $\lambda = 0, 1, 2, \dots$. Write
+$b_\lambda = \int_{-\infty}^{\infty} x^\lambda f(x) \, dx$.
+
+Suppose that, for the $\lambda$ considered:
+
+- $b_\lambda$ and the moments are finite;
+- the equation may be multiplied by $x^\lambda$ and integrated term by term, with the time derivative taken outside the
+    integral;
+- the boundary terms $x^\lambda n(x, t)$ vanish as $|x| \to \infty$.
+
+Then
+
+$$M_\lambda'(t) + v(t) \, \lambda \, M_{\lambda - 1}(t) = b_\lambda - \int_{-\infty}^{\infty} x^\lambda \bigl[ f(x) + g(x) \bigr] n(x, t) \, dx ,$$
+
+where for $\lambda = 0$ the term $\lambda M_{\lambda - 1}$ is read as $0$.
+
+## Sources
+
+- G. M. Donovan, "Generalized distribution-moment approximation for kinetic theories of muscular contraction", *Mathematical Biosciences* 329 (2020), 108455, <https://doi.org/10.1016/j.mbs.2020.108455>, p. 2: Section 2.1, equation (1); Section 2.2, equations (2)–(4).
