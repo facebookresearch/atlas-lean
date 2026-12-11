@@ -65,7 +65,7 @@ are congruent modulo $m$, but $X^3-X-1$ has different numbers of roots in $\math
 and $\mathbb F_q$. Since neither prime divides the discriminant $-23$, their residue
 factorization types differ.
 
-Source: K. Kedlaya, Math 204A, fall 2022, problem set 4, problem 6, p. 1,
+Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 4, problem 6, p. 1,
 <https://kskedlaya.org/math204a-fall22/ps4.pdf>. The bounded prime certificates are derived here. -/
 public theorem selmer_cubic_no_small_modulus (m : ℕ) (hm : 1 ≤ m) (ht : m ≤ 100) :
     ∃ (p q : ℕ) (_ : NeZero p) (_ : NeZero q), p.Prime ∧ q.Prime ∧ p < q ∧ q ≤ 211 ∧
