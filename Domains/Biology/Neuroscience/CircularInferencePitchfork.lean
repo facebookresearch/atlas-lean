@@ -227,9 +227,11 @@ theorem tendsto_zero_of_subcritical {r w p : ℝ} (hr : 0 < r) (hw : 0 < w) (hp 
   let E := fun t => exp (k * t) * u t ^ 2
   have hE (t : ℝ) (ht : t ∈ Ici 0) : HasDerivWithinAt E
       (-(4 * r * exp (k * t) * (u t * (sinh (u t) - u t)))) (Ici 0) t := by
-    have h := ((((hasDerivAt_id t).const_mul k).exp).hasDerivWithinAt (s := Ici 0)).mul
-      ((hu t ht).pow 2)
-    convert h using 1 <;> simp [E, k, drift, id_def] <;> ring
+    have h := ((((hasDerivAt_id t).const_mul k).exp).hasDerivWithinAt (s := Ici 0)).fun_mul
+      ((hu t ht).fun_pow 2)
+    apply h.congr_deriv
+    dsimp [k, drift]
+    ring
   have hanti : AntitoneOn E (Ici 0) :=
     antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici _)
       (fun t ht => (hE t ht).continuousWithinAt)
