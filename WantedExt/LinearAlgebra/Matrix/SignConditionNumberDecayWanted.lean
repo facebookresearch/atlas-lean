@@ -12,6 +12,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.LinearAlgebra.Matrix.SignConditionOneHadamard
 public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberDecay
 
 @[expose] public section
@@ -45,11 +46,6 @@ private theorem_wanted minimumConditionNumberTendstoOne :
 /-- Source: AJM2025 introduction, quoting uniform boundedness through every positive order. -/
 private theorem_wanted minimumConditionNumberFinite :
   ∀ n : {n : ℕ // 0 < n}, minimumConditionNumber n < ⊤
-
-/-- Source: AJM2025 introduction, equality characterization by actual Hadamard matrices. -/
-private theorem_wanted minimumEqOneIffHadamard :
-  ∀ (n : ℕ) (hn : 0 < n), minimumConditionNumber ⟨n, hn⟩ = 1 ↔
-    ∃ A : SignMatrix n, Matrix.IsHadamard A.realize
 
 /-- Source: AJM2025, Theorem 1. The exponent is strictly positive and chosen before the order. -/
 private theorem_wanted positivePolynomialDecay :
