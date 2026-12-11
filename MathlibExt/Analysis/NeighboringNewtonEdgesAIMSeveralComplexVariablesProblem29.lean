@@ -32,6 +32,11 @@ edges meeting at `(2, 2)`. Its truncation to their union has complex-Hessian det
 zero, refuting the claim. The Hessian calculation uses real Fréchet derivatives of squared
 moduli of holomorphic polynomials.
 
+This development derives the witness `|zw + z³ + w³|²`, its two extreme edges, and the
+determinant computation. It is a simpler example than Simon and Stensønes’ example: its
+convex-hull truncation is the original plurisubharmonic polynomial. Simon and Stensønes’ §4
+is credited for the negative answer to Question 3.6, not for this witness.
+
 Source: AIM workshop Emerging applications of complexity for CR mappings, problem list,
 Plurisubharmonic polynomials, https://aimath.org/WWN/crmappings/crmappings.pdf, Problem 2
 (B. Stensønes) and its remark; resolution: L. Simon and B. Stensønes, On Newton diagrams of

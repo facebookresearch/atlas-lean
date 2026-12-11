@@ -16,10 +16,6 @@ real-valued polynomial on `ℂ²` and `N(p) = {(a, b) : a = α + β, b = γ + δ
 points of `N(p)` below. Can `q = ∑_{(α+β, γ+δ) ∈ Γ₁ ∪ Γ₂} p_{αβγδ} z^α z̄^β w^γ w̄^δ` be written as
 the sum of two plurisubharmonic weighted homogeneous polynomials? Remark: the polynomial `q` is
 plurisubharmonic but not necessarily weighted homogeneous.
-
-This module re-exports the proved statement, and the definitions that moved with it, from
-`MathlibExt.Analysis.NeighboringNewtonEdgesAIMSeveralComplexVariablesProblem29`, along with its
-other imports `Batteries.Util.ProofWanted` and `MathlibExt.Analysis.Complex.ComplexHessian`.
 -/
 
 module
