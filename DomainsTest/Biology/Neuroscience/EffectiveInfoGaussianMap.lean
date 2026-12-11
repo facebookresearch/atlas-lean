@@ -29,6 +29,10 @@ example (L : Set.Ioi (0 : ℝ)) (c : Fin 2 → ℝ) :
   intro x hx
   exact Set.piecewise_eq_of_mem _ _ _ hx
 
+private theorem det_plane_id : (ContinuousLinearMap.id ℝ (Fin 2 → ℝ)).det = 1 := LinearMap.det_id
+
+attribute [local simp] det_plane_id
+
 -- The noiseless identity channel sends uniform density to itself in dimension two.
 example (L : Set.Ioi (0 : ℝ)) (x : Fin 2 → ℝ) (hx : x ∈ Metric.closedBall 0 (L : ℝ)) :
     signalDensity L id x = ((2 * (L : ℝ)) ^ 2)⁻¹ := by
