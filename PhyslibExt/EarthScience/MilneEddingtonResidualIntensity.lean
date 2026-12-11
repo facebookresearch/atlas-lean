@@ -32,7 +32,7 @@ bounds, equality cases, monotonicity, and positive strong-opacity limit follow.
 
 ## ii. Key results
 
-- `WantedExt.Physics.milneEddington_residualIntensity`: the intensity and flux ratios,
+- `PhyslibExt.Physics.milneEddington_residualIntensity`: the intensity and flux ratios,
   their bounds and equality cases, and the monotonicity and limit of the residual flux.
 
 ## iii. Table of contents
