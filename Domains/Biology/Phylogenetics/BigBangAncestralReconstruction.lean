@@ -201,8 +201,9 @@ open scoped ProbabilityTheory ENNReal
 
 /-- A bounded nested rooted phylogeny in lineage coordinates. Tree `n` contains the first `n`
 leaves. `path i s` is the point on lineage `i` at depth `min s (height i)` and is the leaf
-itself past its tip. A leaf splits from itself at its tip. Distinct lineages agree up to and including their last common depth
-`split i j`, which is nonnegative and strictly below both tips. Heights are bounded by `H`.
+itself past its tip. A leaf splits from itself at its tip. Distinct lineages agree through
+their last common depth `split i j`, nonnegative and strictly below both tips. Heights are
+bounded by `H`.
 
 Sources: Vu et al., Section 2 and Definition 2.1, doi:10.1007/s00285-023-01922-8. -/
 structure LineageTree (V : Type*) where
@@ -288,6 +289,16 @@ private theorem cut_growth_iff (f : ℕ → V) [DecidableEq V] :
     intro v hv
     exact Finset.mem_image.mpr ⟨pick v, Finset.range_mono hn (hN (Finset.mem_image_of_mem _ hv)),
       hp hv⟩
+
+/-- For a bounded nested lineage tree, the big bang condition holds exactly when infinitely
+many distinct lineages are represented at each fixed positive cut depth in the full sequence.
+
+Sources: Vu et al., Definition 2.1, doi:10.1007/s00285-023-01922-8; reformulation derived here. -/
+theorem LineageTree.bigBang_iff_infinite_cut (T : LineageTree V) :
+    T.BigBang ↔ ∀ s : ℝ, 0 < s → (range (fun i ↦ T.path i s)).Infinite := by
+  classical
+  exact ⟨fun h s hs ↦ (cut_growth_iff _).mp (h s hs),
+    fun h s hs ↦ (cut_growth_iff _).mpr (h s hs)⟩
 
 /-- For a nested lineage tree, root-indexed laws `P` on a common sample space and observed
 node states `Y`, a consistent reconstruction is one measurable function of the first `n`
@@ -575,7 +586,7 @@ theorem LineageTree.reconstructible_of_bigBang [MeasurableSpace Ω] [MetricSpace
   have hR (k) : 0 < R k := by dsimp [R]; positivity
   have hsel (k) : ∃ a : Fin (k+1) → ℕ, Function.Injective (fun i ↦ T.path (a i) (R k)) := by
     let f := fun i ↦ T.path i (R k)
-    have hi := (cut_growth_iff f).mp (hbang _ (hR k))
+    have hi := T.bigBang_iff_infinite_cut.mp hbang _ (hR k)
     let e := hi.natEmbedding (range f)
     refine ⟨fun i ↦ (e i.val).property.choose, ?_⟩
     intro i j hij

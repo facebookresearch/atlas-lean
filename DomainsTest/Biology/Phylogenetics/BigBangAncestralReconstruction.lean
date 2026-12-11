@@ -41,12 +41,15 @@ private noncomputable def brownianTrait (H : ℝ) : AffineTrait ℝ H where
   continuous_v := continuousOn_const
   u_pos _ _ := zero_lt_one
   square_integrable t _ ρ := memLp_id_gaussianReal' 2 (by norm_num)
-  mean t _ ρ := by simpa using (integral_id_gaussianReal (μ := ρ) (v := t.toNNReal))
-  var_bound t ht ρ := by simpa [Real.coe_toNNReal _ ht.1] using
-    (variance_id_gaussianReal (μ := ρ) (v := t.toNNReal)).le
+  mean t _ ρ := by
+    change (∫ y, y ∂gaussianReal ρ t.toNNReal) = 1 * ρ + 0
+    simp
+  var_bound t ht ρ := by
+    change variance id (gaussianReal ρ t.toNNReal) ≤ 1 * t
+    simp [Real.coe_toNNReal _ ht.1]
 
 -- Equal-length branches issuing either from the root or from a common positive stem.
-private def stemStar (b : ℝ) (hb : 0 ≤ b) (hb₁ : b < 1) : LineageTree (ℝ × ℕ) where
+private noncomputable def stemStar (b : ℝ) (hb : 0 ≤ b) (hb₁ : b < 1) : LineageTree (ℝ × ℕ) where
   H := 1
   height _ := 1
   split i j := if i = j then 1 else b
@@ -68,23 +71,20 @@ private def stemStar (b : ℝ) (hb : 0 ≤ b) (hb₁ : b < 1) : LineageTree (ℝ
 
 example : (stemStar 0 le_rfl zero_lt_one).BigBang := by
   classical
+  apply LineageTree.bigBang_iff_infinite_cut.mpr
   intro s hs
   have hi : Function.Injective (fun i ↦ (stemStar 0 le_rfl zero_lt_one).path i s) := by
     intro i j h
     have hmin : ¬min s 1 ≤ 0 := not_le.mpr (lt_min hs zero_lt_one)
-    simpa [stemStar, hmin] using congrArg Prod.snd h
-  simpa only [Finset.card_image_of_injective _ hi, Finset.card_range] using
-    (Filter.tendsto_id : Filter.Tendsto (fun n : ℕ ↦ n) Filter.atTop Filter.atTop)
+    have he := congrArg Prod.snd h
+    change (if min s 1 ≤ 0 then 0 else i + 1) = (if min s 1 ≤ 0 then 0 else j + 1) at he
+    simpa only [ite_eq_right hmin, Nat.add_right_cancel_iff] using he
+  exact Set.infinite_range_of_injective hi
 
 example : ¬(stemStar (1 / 2) (by norm_num) (by norm_num)).BigBang := by
-  classical
   intro h
-  obtain ⟨n, hn⟩ := ((Filter.tendsto_atTop.mp (h (1/2) (by norm_num))) 2).exists
-  have hsub : ((Finset.range n).image (fun i ↦
-      (stemStar (1/2) (by norm_num) (by norm_num)).path i (1/2))) ⊆ {(1/2, 0)} := by
-    intro z hz
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
-    norm_num [stemStar]
-  have hle := Finset.card_le_card hsub
-  simp only [Finset.card_singleton] at hle
-  omega
+  have hi := (LineageTree.bigBang_iff_infinite_cut.mp h) (1 / 2) (by norm_num)
+  apply hi
+  apply (Set.finite_singleton ((1 / 2 : ℝ), (0 : ℕ))).subset
+  rintro _ ⟨i, rfl⟩
+  norm_num [stemStar]
