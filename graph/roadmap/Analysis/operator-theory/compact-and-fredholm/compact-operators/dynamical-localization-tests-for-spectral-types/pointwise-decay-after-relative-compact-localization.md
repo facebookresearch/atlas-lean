@@ -22,6 +22,10 @@ If $K$ is bounded on the whole Hilbert space, the conclusion holds for every $\p
 - [Compact operators send weakly null sequences to norm null sequences](../../complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): Fourier decay of all coefficients gives weak convergence to zero along every sequence $t_j\to+\infty$. Apply the compact product $K(A-iI)^{-1}$, not $K$ alone, to the orbit of $(A-iI)P^{\rm ac}\psi$.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the absolutely continuous subspace reduces $A$, so the latter initial vector remains absolutely continuous; the resolvent commutes with $U(t)$. For bounded $K$, approximate general data by domain vectors and use unitarity uniformly in time.
 
+## Expansion
+
+Attach the Riemann–Lebesgue lemma for integrable functions on the real line, which makes each absolutely continuous coefficient measure's Fourier transform vanish at infinity, as used in the proof of Theorem 5.7, p. 152.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, coefficient measures and time evolution on p. 151, (5.17), and the second limit of Theorem 5.7, (5.18), p. 152; Lemma 7.7, p. 191.
