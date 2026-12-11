@@ -26271,6 +26271,7 @@
   "WantedExt/Biology/StatisticalGenetics/PopulationAttributableFractionWanted": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "WantedExt/Biology/StatisticalGenetics/PrsCsShrinkageTpbWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/StatisticalGenetics/SelectedCovarianceBlocksWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
+  "WantedExt/Biology/StatisticalGenetics/SequencedImputedMetaAnalysisWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "SKAT variance-component test"},
   "Domains/Biology/StatisticalGenetics/SimpleMedianMendelianRandomization": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/StatisticalGenetics/WeightedMedianMRConsistencyWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/StatisticalGenetics/WeightedMedianMendelianRandomizationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},

@@ -6,11 +6,15 @@ $$Z_n^{\mathrm{seq}} \sim N(\eta \sqrt n, 1), \qquad Z_m^{\mathrm{imp}} \sim N(\
 
 where $\eta$ is an effect-size parameter ($\eta = 0$ under the null). Define the sample-size weighted meta-analysis statistic
 
-$$Z_{nm} = c_{nm}^{1/2} Z_n^{\mathrm{seq}} + (1 - c_{nm})^{1/2} Z_m^{\mathrm{imp}}, \qquad c_{nm} = \frac{n}{n + r^2 m}.$$
+$$Z_{nm} = c_{nm}^{1/2} Z_n^{\mathrm{seq}} + (1 - c_{nm})^{1/2} Z_m^{\mathrm{imp}}, \qquad c_{nm} = \frac{n}{n + r^2 m},$$
 
-Then $Z_{nm} \sim N\bigl(\eta \sqrt{n + r^2 m}, 1\bigr)$, so the combined design has the power of a fully sequenced study of $n + r^2 m$ individuals. For $\eta > 0$ this choice maximizes the mean among all $a Z_n^{\mathrm{seq}} + b Z_m^{\mathrm{imp}}$ with $a^2 + b^2 = 1$; for every $\eta$ it maximizes the absolute value of the mean. The two-sided level-$\alpha$ power is
+with $c_{nm} = 0$ when $n = m = 0$.
 
-$$1 - \int_{-z_{1-\alpha/2}}^{z_{1-\alpha/2}} \phi\bigl(u - \eta\sqrt{n + r^2 m}\bigr)\, du.$$
+Then $Z_{nm} \sim N\bigl(\eta \sqrt{n + r^2 m}, 1\bigr)$. For $\eta > 0$ this choice maximizes the mean among all $a Z_n^{\mathrm{seq}} + b Z_m^{\mathrm{imp}}$ with $a^2 + b^2 = 1$; for every $\eta$ it maximizes the absolute value of the mean. For $0 < \alpha < 1$, the two-sided level-$\alpha$ power is
+
+$$1 - \int_{-z_{1-\alpha/2}}^{z_{1-\alpha/2}} \phi\bigl(u - \eta\sqrt{n + r^2 m}\bigr)\, du,$$
+
+where $\phi$ is the standard normal density and $z_{1-\alpha/2}$ its $1 - \alpha/2$ quantile.
 
 ## Expansion
 
