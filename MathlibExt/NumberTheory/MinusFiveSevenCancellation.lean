@@ -29,7 +29,7 @@ We detect exact orders, not just a lower bound for the order of a sum. Reduction
 
 namespace Zsqrtd
 
-private instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+private instance mfscInst1 : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 private abbrev R := Zsqrtd (-5)
 private abbrev q : R := ⟨4,1⟩
