@@ -7,6 +7,8 @@ languages; their equivalence and intersection problems are undecidable. Rational
 decidable equivalence, and those mapping the empty word to the empty word factor into a left and a right sequential function. Sequential transducers that output one letter per
 step are in [sequential transducers, Mealy and Moore machines](../sequential-transducers-mealy-and-moore-machines/README.md).
 
+Producing an output and checking a supplied output are different tasks. On nonempty inputs the finite-valued relations recognized by deterministic two-tape automata form a proper subclass of those realized by finite-valued transducers that read one input letter per step, and likewise for functional relations. The nonempty-input convention matters: a transducer of this kind cannot produce a nonempty output on empty input. Burjons, Frei and Raszyk extend Fischer and Rosenberg's undecidability result for general two-tape automata to these restricted transducers ([LICS 2021](https://doi.org/10.1109/LICS52264.2021.9470688), [arXiv:2005.13710v3](https://arxiv.org/abs/2005.13710v3), Section I, Figure 1 and “Question of Decidability”).
+
 - [Rational relations and transducers](rational-relations-and-transducers.md)
 - [Transducers realize exactly the rational transductions](transducers-realize-exactly-the-rational-transductions.md)
 - [Nivat's theorem](nivat-s-theorem.md)
@@ -24,7 +26,13 @@ step are in [sequential transducers, Mealy and Moore machines](../sequential-tra
 - [Subsequentiality of a rational function is decidable](subsequentiality-of-a-rational-function-is-decidable.md)
 - [Antimorphic permutations and input-preserving transducers](theta-input-preserving-transducers/README.md)
 - [Uniformization of relations](uniformization-of-relations/README.md)
-- [Whether a finite-valued transducer has an equivalent deterministic two-tape automaton is undecidable](whether-a-finite-valued-transducer-has-an-equiva.md)
+- [Deterministic two-tape finite automata](deterministic-two-tape-finite-automata.md)
+- [Finite-valued nondeterministic transducers](finite-valued-nondeterministic-transducers.md)
+- [Bounded trailing of a transducer](bounded-trailing.md)
+- [Bounded trailing characterizes deterministic two-tape recognition](bounded-trailing-characterizes-two-tape-recognition.md)
+- [Unbounded configuration length on the empty tape is undecidable](unbounded-configuration-length-on-the-empty-tape.md)
+- [Bounded trailing is undecidable](bounded-trailing-is-undecidable.md)
+- [Existence of an equivalent deterministic two-tape automaton is undecidable](deterministic-two-tape-recognizability-is-undecidable.md)
 - [Lipschitz robustness of deterministic transducers is undecidable](lipschitz-robustness-of-transducers.md)
 - [Membership in the composition closure of synchronous subsequential relations is undecidable](membership-in-the-composition-closure-of-synchro.md)
 - [Origin transducers and resynchronizers](origin-transducers-and-resynchronizers/README.md)
