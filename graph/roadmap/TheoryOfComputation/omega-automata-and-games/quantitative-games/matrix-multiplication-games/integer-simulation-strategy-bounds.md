@@ -13,6 +13,8 @@ A complete expansion must specify a total translation on input programs and just
 
 - [Two-register Minsky programs and finite-run reachability](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [Matrix multiplication games](matrix-multiplication-games.md)
+- [Payoff upper bounds guaranteed by Adam](../adam-ensures.md)
+- [Payoff lower bounds guaranteed by Eve](../eve-ensures.md)
 
 ## Proof depends on
 

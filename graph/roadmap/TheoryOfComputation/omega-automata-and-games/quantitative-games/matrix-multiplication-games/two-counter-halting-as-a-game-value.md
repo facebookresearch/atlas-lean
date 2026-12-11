@@ -1,6 +1,6 @@
 # Two-counter halting as an integer matrix game value
 
-There is an algorithm that takes a deterministic two-counter machine $M$ and constructs finite sets $\mathcal A,\mathcal E$ of integer matrices for a determined matrix multiplication game. Its value is $0$ if $M$ halts from its initial instruction with both counters zero, and $1$ if that run is infinite.
+There is an algorithm that takes a deterministic two-counter machine $M$ and constructs finite nonempty sets $\mathcal A,\mathcal E$ of integer matrices for a determined matrix multiplication game. Its value is $0$ if $M$ halts from its initial instruction with both counters zero, and $1$ if that run is infinite.
 
 The machine has a finite set of instruction labels. An instruction increments one counter and jumps, tests one counter and chooses between a zero branch and a decrement-and-jump branch, or stops. In the game Adam chooses from $\mathcal A$ first in each round and Eve then chooses from $\mathcal E$. Determinacy with value $v$ means that Adam can keep the payoff at most $v$ against every Eve strategy and Eve can keep it at least $v$ against every Adam strategy.
 
@@ -8,6 +8,7 @@ The machine has a finite set of instruction labels. An instruction increments on
 
 - [Two-register Minsky programs and finite-run reachability](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [Matrix multiplication games](matrix-multiplication-games.md)
+- [Determination with a value](../determined-with-value.md)
 
 ## Proof depends on
 
