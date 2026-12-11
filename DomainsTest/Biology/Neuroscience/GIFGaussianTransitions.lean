@@ -21,6 +21,7 @@ example (a b : ℝ) : patternMass (ι := Bool) (fun i ↦ if i then a else b) id
     spikeTail a * (1 - spikeTail b) := by
   unfold patternMass
   rw [Fintype.prod_bool]
+  simp
 
 -- The empty pattern on a population of zero neurons has all the mass.
 example (x : Fin 0 → ℝ) (b : Fin 0 → Bool) : patternMass x b = 1 := by simp [patternMass]
@@ -29,4 +30,4 @@ example (x : Fin 0 → ℝ) (b : Fin 0 → Bool) : patternMass x b = 1 := by sim
 example (θ : ℝ) (b : Unit → Bool) :
     patternMass (fun _ ↦ θ / Real.sqrt (leakResetVariance none)) b =
       patternMass (fun _ ↦ θ / Real.sqrt (leakResetVariance (some 0))) b := by
-  simp [leakResetVariance_eq_one]
+  rw [leakResetVariance_eq_one none, leakResetVariance_eq_one (some 0)]
