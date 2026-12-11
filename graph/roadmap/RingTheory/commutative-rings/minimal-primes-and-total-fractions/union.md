@@ -9,7 +9,7 @@ $$
 =\{x\in R:\exists y\notin\sqrt I,\ xy\in\sqrt I\}.
 $$
 
-If $I=R$, the union and the set on the right are empty. The condition uses the radical
+The condition uses the radical
 on both sides of the membership test for $y$ and $xy$, even when $I$ is not radical.
 
 ## Sources

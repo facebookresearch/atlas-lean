@@ -17,12 +17,15 @@ $$
 - [Ideal of a ring](../ideal.md)
 - [Total Quotient](../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-- [Products of rings and fields](../../ideals-and-constructions/products-of-rings-and-fields/README.md)
 
 ## Proof depends on
 
 - [Detecting minimal primes of an extended ideal by contraction](localization.md)
 - [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
+
+## Expansion
+
+The statement uses the product of finitely many rings, which has no statement page yet. The proof of Tag 02LX uses prime avoidance to see that a nonminimal prime is not contained in the union of the minimal primes; see [Prime avoidance](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-avoidance.md).
 
 ## Sources
 
