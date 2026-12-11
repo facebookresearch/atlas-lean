@@ -17,10 +17,10 @@ import MathlibExt.GroupTheory.ResiduallyFinite.Hopfian
 /-!
 # Finitely generated free groups are Hopfian
 
-A finitely generated free group is Hopfian: every surjective endomorphism is injective, so it is
-an automorphism. Finite generation is needed: on a free basis $a_0, a_1, a_2, \ldots$ indexed by
-the natural numbers, sending $a_0$ to $1$ and each $a_{i+1}$ to $a_i$ defines a surjective
-endomorphism that is not injective
+A finitely generated free group is Hopfian: every surjective endomorphism is injective and is the
+underlying homomorphism of an automorphism. Finite generation is needed: on a free basis
+$a_0, a_1, a_2, \ldots$ indexed by the natural numbers, sending $a_0$ to $1$ and each $a_{i+1}$ to
+$a_i$ defines a surjective endomorphism that is not injective
 (`IsFreeGroup.injective_of_surjective_of_fg_and_shift_not_injective`).
 
 ## Implementation notes
@@ -28,13 +28,13 @@ endomorphism that is not injective
 * The first part is a corollary of Mal'cev's theorem,
   `MonoidHom.injective_of_surjective_of_fg_of_residuallyFinite`, applied to the free group on the
   generators of the free group, which is residually finite by `FreeGroup.instResiduallyFinite`.
-* A free group on a finite basis is finitely generated, so the first part covers it.
+* The first part applies to a free group on a finite basis, which is finitely generated.
 
 ## References
 
 * G. D. Torres, *Combinatorial Group Theory*, lecture notes, Spring 2021,
-  https://web.ma.utexas.edu/users/gdavtor/notes/comb_group_theory.pdf: Definition 2.29 and
-  Theorem 2.30 (p. 10), Corollary 2.31 (p. 11), Theorem 2.13 (p. 7).
+  https://web.ma.utexas.edu/users/gdavtor/notes/comb_group_theory.pdf: Section 2.2 (p. 6),
+  Theorem 2.13 (p. 7), Definition 2.29 and Theorem 2.30 (p. 10), Corollary 2.31 (p. 11).
 -/
 
 @[expose] public section
@@ -48,8 +48,8 @@ open Function
 /-- **Finitely generated free groups are Hopfian.**
 
 1. Let $F$ be a free group that is finitely generated, for instance a free group on a finite
-   basis. Then every surjective endomorphism $f : F \to F$ is injective, so it is an
-   automorphism: there is a group automorphism of $F$ whose underlying homomorphism is $f$.
+   basis. Then every surjective endomorphism $f : F \to F$ is injective and is the underlying
+   homomorphism of a group automorphism of $F$.
 2. Finite generation is needed. Let $F$ be a group with a free basis $a_0, a_1, a_2, \ldots$
    indexed by the natural numbers. There is an endomorphism $\varphi$ of $F$ with
    $\varphi(a_0) = 1$ and $\varphi(a_{i+1}) = a_i$ for every $i$, and every such endomorphism is
@@ -58,9 +58,11 @@ open Function
 Source: part 1 is Corollary 2.31 of G. D. Torres, "Combinatorial Group Theory", lecture notes,
 Spring 2021, p. 11, https://web.ma.utexas.edu/users/gdavtor/notes/comb_group_theory.pdf, which is
 stated there for the free group of rank $n$, a group being Hopfian when every surjective
-homomorphism from it to itself is an isomorphism (Definition 2.29, p. 10); the notes derive it
-from Mal'cev's theorem that finitely generated residually finite groups are Hopfian (Theorem 2.30,
-p. 10) and the residual finiteness of free groups (Theorem 2.13, p. 7). Part 2 is derived here. -/
+homomorphism from it to itself is an isomorphism (Definition 2.29, p. 10). The notes observe that
+a free group is finitely generated exactly when its rank is finite (p. 6), and derive the
+corollary from Mal'cev's theorem that finitely generated residually finite groups are Hopfian
+(Theorem 2.30, p. 10) and the residual finiteness of free groups (Theorem 2.13, p. 7). Part 2 is
+derived here. -/
 theorem injective_of_surjective_of_fg_and_shift_not_injective :
     (∀ (F : Type u) [Group F] [IsFreeGroup F] [Group.FG F] (f : F →* F), Surjective f →
         Injective f ∧ ∃ e : F ≃* F, e.toMonoidHom = f) ∧
