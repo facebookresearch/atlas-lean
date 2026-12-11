@@ -33,8 +33,8 @@ $G(x)=\sup(\{L\}\cup\{f(y):y\in S,\ y\le x\})$. This includes $S=\varnothing$, w
 formula gives the constant $L$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6,
-Exercise 3.6.10(a), p. 153, asks for a nondecreasing extension of bounded real data; the least
-extension with prescribed bounds is derived here. -/
+Exercise 3.6.10(a) (posed as an exercise), p. 153, asks for a nondecreasing extension of bounded
+real data; the least extension with prescribed bounds is derived here. -/
 theorem isLeast_bounded_monotone_extension {S : Set ℝ} {f : ℝ → ℝ} {L U : ℝ} (hLU : L ≤ U)
     (hf : MonotoneOn f S) (hb : ∀ x ∈ S, f x ∈ Icc L U) :
     IsLeast {g : ℝ → ℝ | Monotone g ∧ EqOn g f S ∧ ∀ x, g x ∈ Icc L U}
@@ -73,8 +73,8 @@ $f(y)<f(a)+\varepsilon$. Then every nondecreasing $g:\mathbb R\to\mathbb R$ agre
 on $S$ equals $f(a)$ everywhere on $[a,b]$ (an empty interval if $b<a$).
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6,
-Exercise 3.6.10(b), p. 153, asks for an example ruling out strict extension; this sufficient
-condition for a plateau is derived here. -/
+Exercise 3.6.10(b) (posed as an exercise), p. 153, asks for an example ruling out strict
+extension; this sufficient condition for a plateau is derived here. -/
 theorem monotone_extension_eqOn_plateau {S : Set ℝ} {f g : ℝ → ℝ} {a b : ℝ} (ha : a ∈ S)
     (hgap : ∀ ε > 0, ∃ y ∈ S, b ≤ y ∧ f y < f a + ε) (hg : Monotone g) (heq : EqOn g f S) :
     EqOn g (fun _ => f a) (Icc a b) := by
@@ -91,8 +91,8 @@ $S\subseteq\mathbb R$ and a real function $f$ strictly increasing on $S$ with bo
 $f(S)$, having a nondecreasing extension to $\mathbb R$ but no strictly increasing extension to
 $\mathbb R$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6,
-Exercise 3.6.10(b), p. 153. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6, Exercise 3.6.10(b), p. 153. -/
 theorem exists_strictMonoOn_bounded_no_strictMono_extension :
     ∃ (S : Set ℝ) (f : ℝ → ℝ), StrictMonoOn f S ∧ BddBelow (f '' S) ∧ BddAbove (f '' S) ∧
       (∃ g, Monotone g ∧ EqOn g f S) ∧ ¬ ∃ g, StrictMono g ∧ EqOn g f S := by
