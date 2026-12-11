@@ -4,7 +4,7 @@ Variants of circuit minimization with a fixed oracle, an oracle table given in t
 
 ## Minimum discrete complexity
 
-With only coordinate sets as generators, discrete complexity recovers the gate count in [ordinary circuit minimization](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md) for binary AND, binary OR and unary NOT, with variables as inputs. Ilango, Loff and Oliveira observe that MDCP belongs to NP (Definition 3 and the paragraph following it). Their hardness proof uses additional generators indexed by sets in a bounded Set Cover instance.
+With only coordinate sets as generators, [discrete complexity equals the minimum gate count](coordinate-generators-and-circuit-size.md) for circuits with variable inputs, binary AND and OR, unary NOT, and no constant gates; the related [ordinary MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md) also allows and counts constant gates. Ilango, Loff and Oliveira observe that MDCP belongs to NP (Definition 3 and the paragraph following it). Their hardness proof uses additional generators indexed by sets in a bounded Set Cover instance.
 
 - [Discrete complexity of a set](discrete-complexity-of-a-set.md)
 - [The Minimum Discrete Complexity Problem](minimum-discrete-complexity-problem.md)
