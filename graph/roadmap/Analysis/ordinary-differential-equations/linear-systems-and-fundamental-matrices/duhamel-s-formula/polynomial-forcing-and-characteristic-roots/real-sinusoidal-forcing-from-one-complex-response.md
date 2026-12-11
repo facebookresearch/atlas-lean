@@ -14,7 +14,7 @@ For a finite real linear combination of these forcings, one can take the same li
 ## Proof depends on
 
 - [Exact degree of a polynomial–exponential response](exact-degree-of-a-polynomial-exponential-response.md)
-- [Identities of planar rotation matrices](../../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): the complex action of a planar rotation on $1$ gives the cosine and sine parts of $e^{i\omega t}$.
+- [Identities of planar rotation matrices](../../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): the scalar identity used here is (3.37)–(3.38), p. 67; this link also realizes it by applying a rotation to $1$.
 
 ## Sources
 

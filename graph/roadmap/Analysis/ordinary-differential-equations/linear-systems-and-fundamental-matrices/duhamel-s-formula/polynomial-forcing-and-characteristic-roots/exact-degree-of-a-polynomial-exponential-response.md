@@ -18,8 +18,8 @@ There is a particular solution $x_p(t)=q(t)e^{\beta t}$ with $q$ a polynomial of
 
 ## Expansion
 
-Attach the repeated first-order integrations in the hint to Problem 3.22: integrating an exponential times a polynomial preserves the polynomial degree for a nonzero exponent and raises it by one for exponent zero, pp. 76, 80.
+Supply the factor-by-factor integration and induction posed as an exercise in Problem 3.22, p. 80, using its hint on the degree of an antiderivative of a polynomial times an exponential.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=87), AMS Graduate Studies in Mathematics 140, §3.3, Lemma 3.8, p. 76, for (3.56); the indicated factor-by-factor verification is in Problem 3.22, p. 80.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=87), AMS Graduate Studies in Mathematics 140, §3.3, Lemma 3.8, p. 76, states both exact degree formulas for (3.56). The factorization proof, first at order two and then by induction, is posed as an exercise in Problem 3.22, p. 80; the problem gives the first-order integration hint.
