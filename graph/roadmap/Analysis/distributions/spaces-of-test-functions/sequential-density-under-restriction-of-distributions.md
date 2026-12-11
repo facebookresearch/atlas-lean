@@ -15,6 +15,10 @@ Each inclusion preserves convergent sequences and has sequentially dense image. 
 
 - [Smooth partitions of unity subordinate to a finite open cover](../test-function-partition-of-unity.md): choose a compactly supported smooth cutoff equal to one on the closed unit ball, and dilate it so that it equals one on larger and larger balls. For compactly supported tests this multiplication is eventually the identity; for Schwartz tests it converges in the Schwartz topology.
 
+## Expansion
+
+Attach the test-space facts used with the dilated cutoffs $\chi_n=\chi(\cdot/n)$: multiplication by a fixed compactly supported smooth function is continuous from $\mathcal E$ into the test functions supported in a fixed compact set; $\chi_n\varphi\to\varphi$ in every Schwartz seminorm for each Schwartz $\varphi$; and the density of $\mathcal D$ in $\mathcal S$ and in $\mathcal E$ (Theorem 11.1.1, (11.1.3), p. 331), which makes the restriction maps injective.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=342), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.1.1–§11.1.2, Theorem 11.1.1 and (11.1.3), p. 331; Theorem 11.1.2, (11.1.4), Definition 11.1.4 and Remark 11.1.2(a)–(b), p. 332.
