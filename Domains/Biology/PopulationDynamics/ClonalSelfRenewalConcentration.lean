@@ -122,6 +122,34 @@ theorem smithVolterraCantor_counterexample :
   have := tendsto_nhds_unique hzero hmass
   norm_num at this
 
+/-- For the Smith–Volterra–Cantor boundary example, the open trait domain itself has
+Lebesgue measure one half. The unit initial density in each compartment is integrable,
+positive almost everywhere, and has integral `1/2`. With unit rates and maximum `3/4`,
+both predicted equilibrium masses are `1/2` as well.
+Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Assumption 1(iii), Corollary 2;
+unit initial data and parameter evaluation for the boundary example derived here. -/
+theorem boundary_unit_data :
+    let Ω := Ioo 0 1 \ SmithVolterraCantor.carrier
+    volume Ω = ENNReal.ofReal (1 / 2) ∧ IntegrableOn (fun _ : ℝ => (1 : ℝ)) Ω ∧
+    (∀ᵐ _ : ℝ ∂volume.restrict Ω, (0 : ℝ) < 1) ∧
+    (∫ _ in Ω, (1 : ℝ)) = 1 / 2 ∧
+    (1 / 1 : ℝ) * ((2 * (3 / 4) - 1) / 1) = 1 / 2 ∧ (2 * (3 / 4 : ℝ) - 1) / 1 = 1 / 2 := by
+  let F := SmithVolterraCantor.carrier
+  obtain ⟨hc, hsub, _, hv⟩ := SmithVolterraCantor.carrier_properties
+  have hinterval : Ioo (0 : ℝ) 1 =ᵐ[volume] Icc 0 1 := Ioo_ae_eq_Icc' (by simp) (by simp)
+  have he : Ioo (0 : ℝ) 1 \ F =ᵐ[volume] Icc 0 1 \ F := by
+    filter_upwards [hinterval] with x hx
+    change (x ∈ Ioo 0 1 ∧ x ∉ F) = (x ∈ Icc 0 1 ∧ x ∉ F)
+    rw [hx]
+  have hvol : volume (Ioo 0 1 \ F) = ENNReal.ofReal (1 / 2) := by
+    rw [measure_congr he, measure_sdiff hsub hc.measurableSet.nullMeasurableSet (by rw [hv]; simp),
+      Real.volume_Icc, hv, ← ENNReal.ofReal_sub _ (by norm_num)]
+    norm_num
+  refine ⟨hvol, integrableOn_const (hvol ▸ ENNReal.ofReal_ne_top),
+    Eventually.of_forall fun _ => zero_lt_one, ?_, by norm_num, by norm_num⟩
+  rw [setIntegral_const, measureReal_def, hvol, ENNReal.toReal_ofReal (by norm_num)]
+  simp
+
 private theorem clock_unbounded {J q : ℝ → ℝ} {c : ℝ} (hc : 0 < c)
     (hq : Tendsto q atTop (𝓝 c)) (hJ : ∀ t ∈ Ici 0, HasDerivWithinAt J (q t) (Ici 0) t) :
     Tendsto J atTop atTop := by
@@ -302,7 +330,7 @@ theorem positive_plateau_concentration {Ω : Set ℝ} {a w J : ℝ → ℝ} {p d
   rw [← hFeq]
   exact ⟨hm, hul, hvl⟩
 
-/-- Let `a` be measurable with `0 ≤ a ≤ A < 1` almost everywhere on `Ω` and let `p > 0`.
+/-- Let `a` be measurable with `0 ≤ a ≤ A < 1` almost everywhere on `Ω`.
 On forward times let a clock `J` start at zero and have derivative `q` in `[0,2p]`.
 If an `L¹(Ω)` trajectory starts from the integrable weight `w` and has `L¹` derivative `du`
 on forward times, represented by `(a q - p)u` on `[0,T]`, then its density at each time
@@ -311,7 +339,7 @@ derivative is used.
 Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eqs. (3), (13); strong-space
 justification via a dominated derivative and uniqueness. -/
 theorem dividing_density_formula {Ω : Set ℝ} {a w J q : ℝ → ℝ} {A p : ℝ}
-    (ha : Measurable a) (ha₁ : A < 1) (hp : 0 < p)
+    (ha : Measurable a) (ha₁ : A < 1)
     (hgap : ∀ᵐ x ∂volume.restrict Ω, a x ∈ Icc 0 A) (hw : Integrable w (volume.restrict Ω))
     (hJ₀ : J 0 = 0) (hq : ∀ t ∈ Ici 0, q t ∈ Icc 0 (2 * p))
     (hJ : ∀ t ∈ Ici 0, HasDerivWithinAt J (q t) (Ici 0) t)
@@ -428,7 +456,7 @@ private theorem no_first_zero {Y : ℝ → ℝ} (hY : ContinuousOn Y (Ici 0)) (h
     · exact hys.ge)
   have hsl : Tendsto (slope Y s) (𝓝[<] s) (𝓝 d) := hder.tendsto_slope.mono_left
     (nhdsWithin_mono _ (fun r (hr : r < s) => ne_of_lt hr))
-  obtain ⟨r, hr, hrs, hz⟩ := (((hsl.eventually_const_lt hd).and
+  obtain ⟨r, ⟨hr, hrs⟩, hz⟩ := (((hsl.eventually_const_lt hd).and
     (self_mem_nhdsWithin (s := Iio s))).and (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hsp))).exists
   rw [slope_def_field, hys, sub_zero] at hr
   exact (not_lt_of_ge (div_nonpos_of_nonneg_of_nonpos (hprev hz.le hrs).le
@@ -468,7 +496,8 @@ theorem concentration_of_compartment_equations {Ω : Set ℝ} {a : ℝ → ℝ} 
       Measure.restrict_apply (measurableSet_eq_fun ha measurable_const)
     exact (hh ▸ hM).trans_le (measure_mono (subset_univ _))
   have hDY (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt Y (L1.integral (dv t)) (Ici 0) t :=
-    (L1.integralCLM (μ := μ) (E := ℝ)).hasFDerivAt.comp_hasDerivWithinAt t (hv t ht)
+    by simpa only [Y, L1.integral_eq, Function.comp_def] using
+      (L1.integralCLM (μ := μ) (E := ℝ)).hasFDerivAt.comp_hasDerivWithinAt t (hv t ht)
   have hCY : ContinuousOn Y (Ici 0) := fun t ht => (hDY t ht).continuousWithinAt
   let q t := 2 * p / (1 + K * max (Y (max t 0)) 0)
   have hqC : Continuous q := by
@@ -486,7 +515,7 @@ theorem concentration_of_compartment_equations {Ω : Set ℝ} {a : ℝ → ℝ} 
       nlinarith only [mul_nonneg hp.le (mul_nonneg hK.le hy)])⟩
   have hform (T : ℝ) (hT : 0 ≤ T) (hs : ∀ s ∈ Icc 0 T, 0 ≤ Y s) :
       ∀ᵐ x ∂μ, u T x = u 0 x * Real.exp (a x * J T - p * T) := by
-    apply dividing_density_formula ha hA₁ hp hwa (L1.integrable_coeFn (u 0)) hJ₀ hqb
+    apply dividing_density_formula ha hA₁ hwa (L1.integrable_coeFn (u 0)) hJ₀ hqb
       (fun t _ => (hJ t).hasDerivWithinAt) EventuallyEq.rfl hu (endTime := T) _ T ⟨hT, le_rfl⟩
     intro t ht
     filter_upwards [hdu t ht.1] with x hx
