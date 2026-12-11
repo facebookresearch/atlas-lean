@@ -4,5 +4,5 @@ Let $I$ be an ideal in a commutative ring $R$ with identity. In the ring $R/I^2$
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [square-zero kernel in the universal first order thickening](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L40919-L40931), for the square-zero condition on a thickening kernel; [the quotient case](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L41017-L41023) identifies the thickening map as $R/I^2\to R/I$.
+- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Lemma 10.149.1 (Tag 04EB)](https://stacks.math.columbia.edu/tag/04EB), for the square-zero kernel of the universal thickening of a formally unramified ring map; [Lemma 10.149.3 (Tag 04ED)](https://stacks.math.columbia.edu/tag/04ED) identifies the map for a quotient.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Ideal.cotangentIdeal_square](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Cotangent.lean#L119 "Ideal.cotangentIdeal_square").
