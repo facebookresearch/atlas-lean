@@ -200,8 +200,9 @@ the minimum condition number among the $n\times n$ real matrices with entries $\
 is at least $1+c\log(n)/n$. A singular matrix has infinite condition number.
 
 Source: B. Alexeev, J. Jasper and D. G. Mixon, *Asymptotically optimal approximate Hadamard
-matrices*, [arXiv:2511.14653v2, Theorem 6, p. 5](https://arxiv.org/pdf/2511.14653v2#page=5).
-The proof here does not follow the source's. -/
+matrices*, [arXiv:2511.14653v2, Theorem 6, p. 5](https://arxiv.org/pdf/2511.14653v2#page=5), for
+the logarithmic lower bound with unspecified positive constant and threshold. The witnesses
+$c=1/12$ and $N=4$ and the shifted-Gram-column proof are derived here. -/
 public theorem exists_log_lower_bound_minimumConditionNumber :
   ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ (n : ℕ) (hn : 0 < n), N ≤ n → n % 4 ≠ 0 →
     1 + ENNReal.ofReal (c * Real.log (n : ℝ) / (n : ℝ)) ≤
