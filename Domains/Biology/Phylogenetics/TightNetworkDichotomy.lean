@@ -193,6 +193,23 @@ theorem IsTight.dichotomy {C N : Set Network} (hN : IsTight N) (hne : N.Nonempty
     simp [proportion, hslice, hpos]
   · exact Or.inr ⟨heq, (hN.2 C hsub hC).resolve_left heq⟩
 
+/-- For every tight class `N` and restriction-closed subclass `C ⊆ N`, the relative proportion
+converges to zero or to one. This includes the empty ambient class, for which all the sampled
+proportions are zero by the division convention.
+
+Sources: Fuchs and Steel (2025), §3.1, https://doi.org/10.1007/s11538-025-01536-9;
+the limit formulation with the empty case is derived here. -/
+theorem IsTight.tendsto_zero_or_one {C N : Set Network} (hN : IsTight N) (hsub : C ⊆ N)
+    (hC : IsRestrictionClosed C) :
+    Tendsto (proportion C N) atTop (𝓝 0) ∨ Tendsto (proportion C N) atTop (𝓝 1) := by
+  rcases N.eq_empty_or_nonempty with rfl | hne
+  · left
+    simpa [proportion, sample] using
+      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
+  · rcases hN.dichotomy hne hsub hC with ⟨_, h⟩ | ⟨_, h⟩
+    · exact Or.inr h
+    · exact Or.inl h
+
 /-- The union of all restriction-closed subclasses of `N`: membership means that some subclass
 satisfying (P1–P3) contains the network and is contained in `N`.
 
