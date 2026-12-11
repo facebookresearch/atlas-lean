@@ -30,10 +30,8 @@ requires one local predicate per player to hold, and that predicate sees all pos
 the other players but none of that player's inputs. Covers need not be disjoint.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Theorem 4.5, pp. 56–57, and Exercise 4.2, p. 60.
-This proves the monochromatic-line obstruction for accepting covers; it gives no explicit
-bound on the number of positions. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem cylinder_cover_conjunction_growth {k : ℕ} {V : Type*} [Finite V] (g : (Fin k → V) → Bool)
     (z : Fin k → V) (no : g z = false)
     (views : ∀ i, ∃ a, g a = true ∧ ∀ j, j ≠ i → a j = z j) (C : Type*) [Finite C] :
