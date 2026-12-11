@@ -1,6 +1,6 @@
 # Simultaneously direct and codirect Post embedding is Σ⁰₁-complete
 
-Let $\Sigma,\Gamma$ be finite alphabets. The inputs are two word morphisms $u,v:\Sigma^*\to\Gamma^*$ and a regular language $R\subseteq\Sigma^*$ given by a finite automaton. A solution is a word $\sigma\in R$ such that **for every** decomposition $\sigma=\tau\tau'$ one has
+An input instance specifies the finite alphabets $\Sigma,\Gamma$, two word morphisms $u,v:\Sigma^*\to\Gamma^*$, and a regular language $R\subseteq\Sigma^*$ given by a finite automaton. A solution is a word $\sigma\in R$ such that **for every** decomposition $\sigma=\tau\tau'$ one has
 
 $$
 u(\tau)\sqsubseteq v(\tau)\quad\text{and}\quad u(\tau')\sqsubseteq v(\tau').

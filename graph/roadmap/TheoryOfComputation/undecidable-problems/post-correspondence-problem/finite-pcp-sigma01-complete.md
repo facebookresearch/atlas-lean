@@ -14,6 +14,7 @@ The set of codes of yes-instances is $\Sigma^0_1$-complete: it belongs to $\Sigm
 ## Proof depends on
 
 - [PCP is recursively enumerable](re-pred-pcp.md)
+- [$\Sigma^0_1$ is the class of recursively enumerable predicates](../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 - [R.e. predicates are recognizable by single-tape machines](../../equivalence-of-models/single-tape-machines-decide-the-recursive-predic/of-re-pred.md)
 - [Single-tape halting many-one reduces to string rewriting reachability](many-one-reducible-tm0-halts-on-sr.md)
 - [Reachability for rules with nonempty sides many-one reduces to PCP](../string-rewriting-systems/many-one-reducible-sr-pcp.md)

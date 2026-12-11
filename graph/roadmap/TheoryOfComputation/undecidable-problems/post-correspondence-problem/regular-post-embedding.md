@@ -1,6 +1,6 @@
 # The regular Post embedding problem
 
-Let $\Sigma$ and $\Gamma$ be finite alphabets. An instance consists of two word morphisms $u,v:\Sigma^*\to\Gamma^*$, specified by the images of the letters, and a regular language $R\subseteq\Sigma^*$, given by a finite automaton. The morphisms act by concatenation; a letter may have empty image.
+An input instance specifies finite alphabets $\Sigma$ and $\Gamma$, two word morphisms $u,v:\Sigma^*\to\Gamma^*$ by the images of the letters, and a regular language $R\subseteq\Sigma^*$ by a finite automaton. The morphisms act by concatenation; a letter may have empty image.
 
 The regular Post embedding problem asks whether there is a word $\sigma\in R$ such that $u(\sigma)\sqsubseteq v(\sigma)$. Here $s\sqsubseteq t$ means that $s$ can be obtained by deleting letters of $t$ without changing the order of the others. One may delete all letters or none. The witness ranges over $R$, not just its nonempty words.
 

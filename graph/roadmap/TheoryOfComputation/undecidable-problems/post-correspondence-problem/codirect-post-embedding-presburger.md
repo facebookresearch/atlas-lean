@@ -1,6 +1,6 @@
 # Partial codirectness with a Presburger suffix filter is Σ⁰₁-complete
 
-Let $u,v:\Sigma^*\to\Gamma^*$ be word morphisms over finite alphabets, and let $R\subseteq\Sigma^*$ be a regular language given by a finite automaton. The suffix filter is specified by a Presburger formula for a set $S\subseteq\mathbb N^{|\Sigma|}$. It is the language of **all** words $\tau$ whose vector of letter counts $\Psi(\tau)$ belongs to $S$; equivalently, $S$ is given as a semilinear set.
+An input instance specifies the finite alphabets $\Sigma,\Gamma$, two word morphisms $u,v:\Sigma^*\to\Gamma^*$, a regular language $R\subseteq\Sigma^*$ given by a finite automaton, and a Presburger formula for a set $S\subseteq\mathbb N^{|\Sigma|}$. The suffix filter is the language of **all** words $\tau$ whose vector of letter counts $\Psi(\tau)$ belongs to $S$; equivalently, $S$ is given as a semilinear set.
 
 The question is whether some $\sigma\in R$ satisfies $u(\sigma)\sqsubseteq v(\sigma)$ and, for every suffix $\tau$ of $\sigma$ with $\Psi(\tau)\in S$, also $u(\tau)\sqsubseteq v(\tau)$. The symbol $\sqsubseteq$ denotes scattered subword embedding; the test on $\sigma$ itself is unconditional.
 
@@ -16,6 +16,8 @@ The set of yes-instances is $\Sigma^0_1$-complete under computable many-one redu
 
 ## Proof depends on
 
+- [Quantifier elimination decides Presburger formulas at a given vector of letter counts](../../../Logic/first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)
+- [Effective equivalence of semilinear sets and Presburger-definable sets](../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/semilinear-sets-are-the-presburger-definable-sets.md)
 - [The finite Post correspondence problem is Σ⁰₁-complete](finite-pcp-sigma01-complete.md)
 - [A two-marker reduction from PCP to partial codirectness](pcp-to-partial-codirect-post-embedding.md)
 

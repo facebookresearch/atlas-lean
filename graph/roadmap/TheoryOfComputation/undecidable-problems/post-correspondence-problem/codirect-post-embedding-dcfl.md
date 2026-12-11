@@ -1,6 +1,6 @@
 # Partial codirectness with a deterministic context-free suffix filter is Σ⁰₁-complete
 
-Let $\Sigma,\Gamma$ be finite alphabets. The inputs are word morphisms $u,v:\Sigma^*\to\Gamma^*$, a regular language $R\subseteq\Sigma^*$ given by a finite automaton, and a deterministic context-free language $R'\subseteq\Sigma^*$ given by a deterministic pushdown automaton.
+An input instance specifies the finite alphabets $\Sigma,\Gamma$, two word morphisms $u,v:\Sigma^*\to\Gamma^*$, a regular language $R\subseteq\Sigma^*$ given by a finite automaton, and a deterministic context-free language $R'\subseteq\Sigma^*$ given by a deterministic pushdown automaton.
 
 The question is whether there is a word $\sigma\in R$ such that $u(\sigma)\sqsubseteq v(\sigma)$ and, for every suffix $\tau$ of $\sigma$ **that belongs to $R'$**, $u(\tau)\sqsubseteq v(\tau)$. Here $\sqsubseteq$ is scattered subword embedding. The whole-word test is required even if $\sigma\notin R'$.
 
@@ -16,6 +16,9 @@ The set of yes-instances is $\Sigma^0_1$-complete: it is in $\Sigma^0_1$, and ev
 
 ## Proof depends on
 
+- [The triple grammar constructed from a finite pushdown automaton](../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata-and-context-free-grammars/pda-grammar.md)
+- [The triple grammar generates the language accepted by the automaton](../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata-and-context-free-grammars/pda-grammar-language.md)
+- [Deciding membership of a word in the supplied grammar](../../decision-procedures/emptiness-of-context-free-grammars/tm2-decidable-mem-language.md)
 - [The finite Post correspondence problem is Σ⁰₁-complete](finite-pcp-sigma01-complete.md)
 - [A two-marker reduction from PCP to partial codirectness](pcp-to-partial-codirect-post-embedding.md)
 
