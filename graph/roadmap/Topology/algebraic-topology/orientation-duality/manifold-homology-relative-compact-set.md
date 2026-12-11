@@ -11,13 +11,16 @@ The proof is one induction on $A$. For $A$ compact and convex in a chart $\mathb
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Covering space $M_R \to M$ of a topological $n$-manifold $M$ for a commutative ring $R$: the set of classes $\alpha_x \in H_n(M, M - \{x\}; R)$, $x \in M$, topologized by the sets $U(\alpha_B)$ of images of a class $\alpha_B \in H_n(M, M - B; R)$ for open balls $B$ in charts; Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$; Section of a continuous map $\pi\colon E \to M$ between topological spaces; Local homology of $\mathbb{R}^n$ at a point with coefficients in an abelian group $G$: $H_i(\mathbb{R}^n, \mathbb{R}^n - \{x\}; G) \cong G$ for $i = n$ and $0$ for $i \ne n$; Relative Mayer–Vietoris sequence in singular homology: for pairs $(A, C)$ and $(B, D)$ with $C \subseteq A$, $D \subseteq B$, $X = A \cup B$, $Y = C \cup D$, the interiors of $A, B$ covering $X$ and those of $C, D$ covering $Y$, there is an exact sequence $\cdots \to H_n(A \cap B, C \cap D) \to H_n(A, C) \oplus H_n(B, D) \to H_n(X, Y) \to H_{n-1}(A \cap B, C \cap D) \to \cdots$; A singular chain in a topological space has compact support: the union of the images of its finitely many singular simplices is compact.
+A good expansion of this node links each result it uses: Section of a continuous map $\pi\colon E \to M$ between topological spaces; Local homology of $\mathbb{R}^n$ at a point with coefficients in an abelian group $G$: $H_i(\mathbb{R}^n, \mathbb{R}^n - \{x\}; G) \cong G$ for $i = n$ and $0$ for $i \ne n$; Relative Mayer–Vietoris sequence in singular homology: for pairs $(A, C)$ and $(B, D)$ with $C \subseteq A$, $D \subseteq B$, $X = A \cup B$, $Y = C \cup D$, the interiors of $A, B$ covering $X$ and those of $C, D$ covering $Y$, there is an exact sequence $\cdots \to H_n(A \cap B, C \cap D) \to H_n(A, C) \oplus H_n(B, D) \to H_n(X, Y) \to H_{n-1}(A \cap B, C \cap D) \to \cdots$; A singular chain in a topological space has compact support: the union of the images of its finitely many singular simplices is compact.
 
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Compact space](../../topological-spaces/compact-space.md)
 - [Topological manifold](../../manifolds-geometric-topology/topological-manifold.md)
+- [The space $M_R$ of local homology classes of a manifold, with its projection to $M$](manifold-local-homology-covering-space.md)
+- [The projection $M_R \to M$ of local homology classes is a covering space](manifold-local-homology-covering-is-covering.md)
+- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md)
 
 ## Proof depends on
 
@@ -26,4 +29,4 @@ A good expansion of this node links each result it uses: Covering space $M_R \to
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§3.3, Lemma 3.27, p. 236](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=245).
