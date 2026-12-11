@@ -12,6 +12,8 @@ import MathlibExt.Probability.ProductGibbsIdentifiability
 
 /-! # Tests for finite product Gibbs identifiability -/
 
+@[expose] public section
+
 open Finset Real
 
 -- Scores that differ by a site-specific offset give exactly the same product probabilities.

@@ -54,7 +54,7 @@ Sources: Ohlmann et al., arXiv:2103.10433, Supplement S.2.1, Gibbs model before 
 
 variable {n : ℕ} {L : Type*}
 
-private def block (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (s t : Finset (Fin n)) : ℝ :=
+private noncomputable def block (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (s t : Finset (Fin n)) : ℝ :=
   ∑ i ∈ s, ∑ j ∈ t, G.adjMatrix ℝ i j
 
 private theorem block_comm (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
@@ -94,8 +94,9 @@ Each undirected edge is counted once (half the sum over ordered adjacent pairs).
 Sources: Ohlmann et al., arXiv:2103.10433, Supplement S.2.1, Gibbs law before Proposition 1. -/
 noncomputable def logWeight (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (p : Parameters n L) (l : L) (s : Finset (Fin n)) : ℝ :=
-  (∑ i ∈ s, (p.species i + p.site l)) + p.presence l * (block G s s / 2) +
-    p.absence l * (block G sᶜ sᶜ / 2)
+  (∑ i ∈ s, (p.species i + p.site l)) +
+    p.presence l * ((∑ i ∈ s, ∑ j ∈ s, G.adjMatrix ℝ i j) / 2) +
+    p.absence l * ((∑ i ∈ sᶜ, ∑ j ∈ sᶜ, G.adjMatrix ℝ i j) / 2)
 
 /-- **Joint metanetwork Gibbs probability.**
 For a finite simple species graph with decidable adjacency, finite independent locations and no
@@ -112,8 +113,11 @@ private theorem contrast (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     logWeight G p l s - logWeight G p l ∅ =
       (∑ i ∈ s, (p.species i + p.site l - p.absence l * G.degree i)) +
         (p.presence l + p.absence l) * (block G s s / 2) := by
+  have raw (t : Finset (Fin n)) : logWeight G p l t =
+      (∑ i ∈ t, (p.species i + p.site l)) + p.presence l * (block G t t / 2) +
+        p.absence l * (block G tᶜ tᶜ / 2) := rfl
   have hz : block G ∅ ∅ = 0 := by simp [block]
-  simp only [logWeight, hz, sum_empty, compl_empty, zero_div, mul_zero, add_zero, zero_add]
+  simp only [raw, hz, sum_empty, compl_empty, zero_div, mul_zero, add_zero, zero_add]
   rw [complement_edges, sum_sub_distrib, ← mul_sum]
   ring
 
@@ -123,7 +127,9 @@ private theorem fields [Fintype L] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj
       q.species i + q.site l - q.absence l * G.degree i := by
   have hc := (Real.prod_softmax_eq_iff_sub_eq (logWeight G p) (logWeight G q) ∅).1
     (congrFun h) l {i}
-  simpa [contrast, block] using hc
+  rw [contrast, contrast] at hc
+  simpa only [sum_singleton, block, SimpleGraph.adjMatrix_apply, G.irrefl,
+    if_false, zero_div, mul_zero, add_zero] using hc
 
 /-- **Identifiable combinations at each site.**
 For a finite simple species graph with decidable adjacency and at least one edge, finite independent
@@ -145,7 +151,10 @@ theorem identifiableCombinations [Fintype L] (G : SimpleGraph (Fin n)) [Decidabl
     (congrFun h) l {i, j}
   rw [contrast, contrast] at hc
   have hp : block G {i, j} {i, j} / 2 = 1 := by
-    norm_num [block, hij.ne, hij, hij.symm]
+    have hmem : i ∉ ({j} : Finset _) := by simpa using hij.ne
+    simp only [block, sum_insert hmem, sum_singleton, SimpleGraph.adjMatrix_apply,
+      G.irrefl, if_false, hij, hij.symm, if_true]
+    norm_num
   simp only [hp, mul_one, sum_insert (by simpa using hij.ne : i ∉ ({j} : Finset _)),
     sum_singleton, fields G h l i, fields G h l j] at hc
   have hk : p.presence l + p.absence l = q.presence l + q.absence l := by linarith
@@ -233,10 +242,13 @@ theorem probability_eq_iff_shift [Fintype L] [Nonempty L] (G : SimpleGraph (Fin 
     intro l s
     rw [contrast, contrast]
     have hf (i : Fin n) : (shift G p γ δ).species i + (shift G p γ δ).site l -
-        (shift G p γ δ).absence l * G.degree i = p.species i + p.site l - p.absence l * G.degree i := by
+        (shift G p γ δ).absence l * G.degree i =
+          p.species i + p.site l - p.absence l * G.degree i := by
       simp only [shift]
       ring
-    simp only [hf, shift]
+    simp_rw [hf]
+    congr 2
+    change p.presence l + p.absence l = (p.presence l - γ) + (p.absence l + γ)
     ring
 
 /-- **No interaction score on an edgeless graph.**
@@ -247,9 +259,10 @@ Sources: Ohlmann et al., arXiv:2103.10433, Supplement S.2.1, Gibbs formula speci
 @[simp]
 theorem logWeight_bot (p : Parameters n L) (l : L) (s : Finset (Fin n)) :
     logWeight ⊥ p l s = ∑ i ∈ s, (p.species i + p.site l) := by
-  simp [logWeight, block]
+  simp [logWeight]
 
-private def loss (d y : Fin n → ℝ) (a b : ℝ) : ℝ := ∑ i, (y i - a * d i - b) ^ 2
+private noncomputable def loss (d y : Fin n → ℝ) (a b : ℝ) : ℝ :=
+  ∑ i, (y i - a * d i - b) ^ 2
 
 private theorem unique_fit (d y : Fin n → ℝ) (hd : ∃ i j, d i ≠ d j) :
     ∃! c : ℝ × ℝ, ∀ a b, loss d y c.1 c.2 ≤ loss d y a b := by
@@ -297,7 +310,8 @@ theorem existsUnique_centered (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
       ∀ a b : ℝ, (∑ i, (q.species i) ^ 2) ≤ ∑ i, (q.species i - a * G.degree i - b) ^ 2 := by
   let d (i : Fin n) : ℝ := G.degree i
   obtain ⟨i, j, hij⟩ := hd
-  obtain ⟨c, hc, hu⟩ := unique_fit d p.species ⟨i, j, by exact_mod_cast hij⟩
+  have hd' : d i ≠ d j := by dsimp [d]; exact_mod_cast hij
+  obtain ⟨c, hc, hu⟩ := unique_fit d p.species ⟨i, j, hd'⟩
   have convertLoss (γ δ a b : ℝ) : loss d (shift G p γ δ).species a b =
       loss d p.species (a - γ) (b + δ) := by
     apply sum_congr rfl

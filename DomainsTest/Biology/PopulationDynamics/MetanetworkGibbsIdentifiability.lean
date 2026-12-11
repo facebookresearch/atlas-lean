@@ -9,8 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationDynamics.MetanetworkGibbsIdentifiability
+import Mathlib.Combinatorics.SimpleGraph.Star
 
 /-! # Boundary checks for the metanetwork Gibbs model -/
+
+@[expose] public section
 
 open MetanetworkGibbs Finset
 
@@ -33,3 +36,14 @@ example : probability (⊤ : SimpleGraph (Fin 2)) (flat 0) ≠ probability ⊤ (
   have he : (⊤ : SimpleGraph (Fin 2)).Adj 0 1 := by decide
   have eq := (identifiableCombinations ⊤ ⟨0, 1, he⟩ h ()).1
   norm_num [flat] at eq
+
+-- On the three-species star the degrees are unequal. Nonzero simultaneous shifts preserve
+-- the law on two sites despite changing both interaction parameters and the two intercepts.
+example (p : Parameters 3 (Fin 2)) :
+    let G := SimpleGraph.starGraph (0 : Fin 3)
+    probability G p = probability G (shift G p 2 3) := by
+  dsimp only
+  apply (probability_eq_iff_shift _ ?_ _ _).2 ⟨2, 3, rfl⟩
+  refine ⟨0, 1, ?_⟩
+  rw [SimpleGraph.degree_starGraph_center, SimpleGraph.degree_starGraph_of_ne_center (by decide)]
+  decide

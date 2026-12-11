@@ -29,7 +29,8 @@ the products of the sitewise softmax probabilities agree at every configuration 
 
 Sources: Ohlmann et al., *Quantifying the overall effect of biotic interactions on species
 distributions along environmental gradients*, arXiv:2103.10433, Supplement S.2.1, proof of
-Proposition 1 (log-probability contrasts); the arbitrary finite-score equivalence is derived here. -/
+Proposition 1 (log-probability contrasts); the arbitrary finite-score equivalence is derived
+here. -/
 theorem prod_softmax_eq_iff_sub_eq {L X : Type*} [Fintype L] [Fintype X]
     (f g : L → X → ℝ) (b : X) :
     (∀ z : L → X, ∏ l, softmax (f l) (z l) = ∏ l, softmax (g l) (z l)) ↔
