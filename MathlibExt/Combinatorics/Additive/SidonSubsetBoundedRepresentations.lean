@@ -43,6 +43,9 @@ using the count in the proof of Theorem 3.
 The restriction of the uniform average to the colors on an edge follows the product splitting
 in `mass_split` and `mass_restrict` in
 `MathlibExt.Combinatorics.ThreeChromaticHypergraphDegreeErdosProblem833`.
+
+Source: T. F. Bloom, Erdős Problems, Problem #772, https://www.erdosproblems.com/772 (status
+PROVED). UnsolvedMath record UM-30007026 (`EP-772`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 open Finset Filter

@@ -439,6 +439,14 @@ private theorem mul_negMulLog_one_div {i : ℕ} (hi : 0 < i) :
   have : (0 : ℝ) < i := by exact_mod_cast hi
   rw [negMulLog, one_div, log_inv]; field_simp
 
+/-- For `0 < i` and every `n`, the first case of the upper bound at `x = 1/i` is `log i`. -/
+private theorem upper_value_one_div {i : ℕ} (hi : 0 < i) (n : ℕ) :
+    (i : ℝ) * negMulLog (1 / i) + ((n : ℝ) - i) * negMulLog ((1 - i * (1 / i)) / (n - i)) =
+      log i := by
+  have : (0 : ℝ) < i := by exact_mod_cast hi
+  rw [show (1 : ℝ) - i * (1 / i) = 0 by field_simp; ring, zero_div, negMulLog_zero, mul_zero,
+    add_zero, mul_negMulLog_one_div hi]
+
 /-- The upper bound tends to `log i` as `x` tends to `1/i` from below. -/
 private theorem upper_tendsto {n i : ℕ} (hi : 2 ≤ i) (hin : i ≤ n) :
     Tendsto (fun x : ℝ => if 1 / (n : ℝ) ≤ x then
@@ -449,7 +457,6 @@ private theorem upper_tendsto {n i : ℕ} (hi : 2 ≤ i) (hin : i ≤ n) :
   have hi0 : (0 : ℝ) < i := by
     have : (2 : ℝ) ≤ i := by exact_mod_cast hi
     linarith
-  have hval := mul_negMulLog_one_div (show 0 < i by omega)
   rcases hin.lt_or_eq with hlt | heq
   · have hni : 1 / (n : ℝ) < 1 / i := one_div_lt_one_div_of_lt hi0 (by exact_mod_cast hlt)
     have hcont : Continuous fun x : ℝ =>
@@ -457,11 +464,7 @@ private theorem upper_tendsto {n i : ℕ} (hi : 2 ≤ i) (hin : i ≤ n) :
       fun_prop
     have hlim := (hcont.tendsto (1 / (i : ℝ))).mono_left
       (nhdsWithin_le_nhds (s := Set.Iio (1 / (i : ℝ))))
-    have h1 : (i : ℝ) * negMulLog (1 / i) +
-        ((n : ℝ) - i) * negMulLog ((1 - i * (1 / i)) / (n - i)) = log i := by
-      rw [show (1 : ℝ) - i * (1 / i) = 0 by field_simp; ring, zero_div, negMulLog_zero,
-        mul_zero, add_zero, hval]
-    rw [h1] at hlim
+    rw [upper_value_one_div (by omega) n] at hlim
     refine hlim.congr' ?_
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds hni)] with x hx
     rw [ite_eq_left (le_of_lt hx)]
@@ -477,31 +480,31 @@ private theorem upper_tendsto {n i : ℕ} (hi : 2 ≤ i) (hin : i ≤ n) :
         have : (2 : ℝ) ≤ i := by exact_mod_cast hi
         linarith
       rw [← heq, show (1 - ((i : ℝ) - i + 1) * (1 / i)) / (i - 1) = 1 / i by field_simp; ring,
-        ← hval]
+        ← mul_negMulLog_one_div (show 0 < i by omega)]
       ring
     rw [h1] at hlim
     refine hlim.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with x hx
     rw [ite_eq_right (by rw [← heq]; exact not_le.2 hx)]
 
+/-- For `0 < i`, the lower bound at `x = 1/i` is `log i`. -/
+private theorem lower_value_one_div {i : ℕ} (hi : 0 < i) :
+    negMulLog (1 - ((i : ℝ) - 1) * (1 / i)) + ((i : ℝ) - 1) * negMulLog (1 / i) = log i := by
+  have : (0 : ℝ) < i := by exact_mod_cast hi
+  rw [show 1 - ((i : ℝ) - 1) * (1 / i) = 1 / i by field_simp; ring,
+    ← mul_negMulLog_one_div hi]
+  ring
+
 /-- The lower bound tends to `log i` as `x` tends to `1/i` from below. -/
 private theorem lower_tendsto {i : ℕ} (hi : 2 ≤ i) :
     Tendsto (fun x : ℝ => negMulLog (1 - ((i : ℝ) - 1) * x) + ((i : ℝ) - 1) * negMulLog x)
       (𝓝[<] (1 / (i : ℝ))) (𝓝 (log i)) := by
-  have hi0 : (0 : ℝ) < i := by
-    have : (2 : ℝ) ≤ i := by exact_mod_cast hi
-    linarith
   have hcont : Continuous fun x : ℝ =>
       negMulLog (1 - ((i : ℝ) - 1) * x) + ((i : ℝ) - 1) * negMulLog x := by
     fun_prop
   have hlim := (hcont.tendsto (1 / (i : ℝ))).mono_left
     (nhdsWithin_le_nhds (s := Set.Iio (1 / (i : ℝ))))
-  have h1 : negMulLog (1 - ((i : ℝ) - 1) * (1 / i)) + ((i : ℝ) - 1) * negMulLog (1 / i) =
-      log i := by
-    rw [show 1 - ((i : ℝ) - 1) * (1 / i) = 1 / i by field_simp; ring,
-      ← mul_negMulLog_one_div (show 0 < i by omega)]
-    ring
-  rwa [h1] at hlim
+  rwa [lower_value_one_div (by omega)] at hlim
 
 /-- The range of the `i`-th largest entry `x` of a ranked vector `p : Fin n → ℝ` and the bounds on
 its entropy, read on the sequence that extends `p` by `0`. -/
@@ -713,14 +716,9 @@ theorem entropy_bounds_of_ith_largest_entry (n i : ℕ) (hi : 2 ≤ i) (hin : i 
       simp only [Real.dist_eq] at h1 h2
       rw [abs_lt] at h1 h2 ⊢
       constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
-    · rw [heq] at hlow hupp
-      rw [ite_eq_left (one_div_le_one_div_of_le hi0 hin')] at hupp
-      have hval := mul_negMulLog_one_div (show 0 < i by omega)
-      have e1 : (1 : ℝ) - i * (1 / i) = 0 := by field_simp; ring
-      have e2 : (1 : ℝ) - (i - 1) * (1 / i) = 1 / i := by field_simp; ring
-      rw [e1, zero_div, negMulLog_zero, mul_zero, add_zero, hval] at hupp
-      rw [e2, show negMulLog (1 / (i : ℝ)) + ((i : ℝ) - 1) * negMulLog (1 / i) =
-        (i : ℝ) * negMulLog (1 / i) by ring, hval] at hlow
+    · rw [heq, lower_value_one_div (by omega)] at hlow
+      rw [heq, ite_eq_left (one_div_le_one_div_of_le hi0 hin'), upper_value_one_div (by omega) n]
+        at hupp
       rw [show ∑ j, negMulLog (p j) = log i by linarith, sub_self, abs_zero]
       exact hε
 
