@@ -1,0 +1,24 @@
+# Dolbeault vanishing through degree n minus one implies a domain of holomorphy
+
+Let $U\subseteq\mathbb C^n$ be a domain. If $H^{0,q}_{\bar\partial}(U)=0$ for all $1\le q\le n-1$, then $U$ is a domain of holomorphy. That is, there are no fixed nonempty open sets $V\subseteq U\cap W$, with $W$ open and connected and meeting the complement of $U$, across which every holomorphic function on $U$ can be extended from $V$ to $W$. In dimension one the cohomology hypothesis is empty.
+
+## Depends on
+
+- [Dolbeault complex and cohomology](../../../../../AlgebraicGeometry/hodge-theory/kahler-hodge-theory/dolbeault-complex-and-cohomology.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
+
+## Proof depends on
+
+- [Two consecutive ambient vanishings imply vanishing on a hyperplane section](vanishing-in-a-hyperplane-section.md): apply the degree range on a hyperplane meeting the boundary point transversely; the slice components are domains of holomorphy by induction in dimension.
+- [Vanishing one degree higher permits extension of a closed form from a hyperplane](extension-of-closed-forms.md): a nonextendible holomorphic slice function lifts to the ambient domain using the vanishing in degree (0,1). An ambient continuation agreeing on the interior ball would restrict to the forbidden slice continuation.
+- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): continue agreement within the component of the overlap before testing on the ball through whose boundary the hyperplane is chosen.
+
+## Expansion
+
+Attach the interior comparison ball of Exercise 4.5.8 and the componentwise induction producing a slice function that cannot extend through its boundary point in the proof of Theorem 4.5.6, pp. 149–150.
+
+## Sources
+
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.5, Theorem 4.5.6 and its proof, pp. 149–150; the domain-of-holomorphy quantifiers are restated on p. 149.
