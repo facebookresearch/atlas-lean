@@ -20,7 +20,7 @@ For a nonzero spatial mode regular at the center, $P(r)$ is a nonzero constant m
 
 ## Expansion
 
-Attach the spherical-coordinate Laplacian (6.3.7), (8.1.1) and the exclusion of the second-kind solution at the center in the derivation of (8.1.20), pp. 222, 269, 274.
+Attach the spherical Laplacian (6.3.7), (8.1.1) and the center-regular branch selection used after (8.1.20) (pp. 222, 269, 274); the last passage selects the first kind without deriving second-kind behavior at zero.
 
 ## Sources
 

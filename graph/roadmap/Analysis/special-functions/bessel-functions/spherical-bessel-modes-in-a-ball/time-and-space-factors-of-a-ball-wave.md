@@ -16,7 +16,7 @@ The spatial factor satisfies the same homogeneous wall condition as the wave: $v
 
 ## Expansion
 
-Attach the separation in (8.1.17)–(8.1.19), p. 273, using one time with $T\ne0$ and one interior point with $v\ne0$ to obtain the two equations everywhere and transfer the homogeneous wall condition without dividing at nodes.
+Attach the product-separation step for the ball and the transfer of the homogeneous wall condition (§8.1.4, (8.1.17)–(8.1.19), p. 273); that passage states the separated equations without treating nodal division.
 
 ## Sources
 

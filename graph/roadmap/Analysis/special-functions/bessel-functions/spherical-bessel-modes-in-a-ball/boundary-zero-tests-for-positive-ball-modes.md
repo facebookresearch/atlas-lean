@@ -21,8 +21,8 @@ The constant spatial Neumann mode has $\lambda=0$ and is separate from these pos
 
 ## Expansion
 
-Attach the converse in (8.1.20)–(8.1.22), p. 274: for each positive root, the first-kind radial factor times a degree-$\ell$ spherical harmonic gives a nonzero spatial solution regular through the center, and a nonzero solution of the separated time equation gives the ball wave.
+Attach a justification that the separated product extends regularly through the center for the roots listed in (8.1.21)–(8.1.22) (§8.1.4, p. 274); the root list is stated there, not this extension argument.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=284), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §8.1.4, (8.1.17)–(8.1.22), pp. 273–274, in particular the zero conditions and squared-root expressions following (8.1.20); §7.1.1, Theorem 7.1.2(i) and Remark 7.1.1, p. 250, for the homogeneous Neumann constant.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=284), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §8.1.4, (8.1.17)–(8.1.22), pp. 273–274, in particular the zero conditions and squared-root expressions following (8.1.20); §7.1.1, Theorem 7.1.2(i) and Remark 7.1.1, p. 250, for the homogeneous Neumann constant. The passage lists the admissible values; it does not give a separate center-extension proof for the converse.
