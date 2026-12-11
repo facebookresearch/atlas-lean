@@ -31,8 +31,7 @@ Exponents enter through logarithmic bounds (`LogBound g`: `g n ≤ k (⌊log₂ 
 
 ## Main results
 
-* `Cslib.Complexity.LogReg.polynomiallyBounded_iff_le_two_pow`: polynomial bounds as powers of
-  two.
+* `Cslib.PolynomiallyBounded.iff_le_two_pow`: polynomial bounds as powers of two.
 * `LogBound.const`, `LogBound.add`, `LogBound.mul_left`, `LogBound.clog`,
   `LogBound.polynomiallyBounded`, `LogBound.pow`.
 * `Cslib.PolynomiallyBounded.exists_le_two_pow_log`: a polynomial bound has the form
@@ -45,7 +44,7 @@ namespace Cslib.Complexity.LogReg
 
 /-- **Polynomial bounds as powers of two.** `f` is polynomially bounded iff
 `f n ≤ 2 ^ (k (⌊log₂ (n + 1)⌋ + 1))` for some `k` and all `n`. -/
-theorem polynomiallyBounded_iff_le_two_pow {f : ℕ → ℕ} :
+theorem _root_.Cslib.PolynomiallyBounded.iff_le_two_pow {f : ℕ → ℕ} :
     PolynomiallyBounded f ↔ ∃ k, ∀ n, f n ≤ 2 ^ (k * (Nat.log 2 (n + 1) + 1)) := by
   rw [polynomiallyBounded_iff_le]
   constructor
@@ -95,19 +94,19 @@ theorem mul_left (c : ℕ) {f : ℕ → ℕ} (hf : LogBound f) : LogBound fun n 
 /-- **Binary logarithms of polynomial bounds.** If `f` is polynomially bounded, then
 `⌈log₂ (f n)⌉` has a logarithmic bound. -/
 theorem clog {f : ℕ → ℕ} (hf : PolynomiallyBounded f) : LogBound fun n => Nat.clog 2 (f n) := by
-  obtain ⟨k, hk⟩ := polynomiallyBounded_iff_le_two_pow.1 hf
+  obtain ⟨k, hk⟩ := PolynomiallyBounded.iff_le_two_pow.1 hf
   exact ⟨k, fun n => Nat.clog_le_of_le_pow (hk n)⟩
 
 /-- **Logarithmic bounds are polynomial bounds.** -/
 theorem polynomiallyBounded {g : ℕ → ℕ} (hg : LogBound g) : PolynomiallyBounded g := by
   obtain ⟨k, hk⟩ := hg
-  exact polynomiallyBounded_iff_le_two_pow.2 ⟨k, fun n => (hk n).trans Nat.lt_two_pow_self.le⟩
+  exact PolynomiallyBounded.iff_le_two_pow.2 ⟨k, fun n => (hk n).trans Nat.lt_two_pow_self.le⟩
 
 /-- **Exponentials of logarithmic bounds.** If `g` has a logarithmic bound, then `b ^ g n` is
 polynomially bounded. -/
 theorem pow (b : ℕ) {g : ℕ → ℕ} (hg : LogBound g) : PolynomiallyBounded fun n => b ^ g n := by
   obtain ⟨k, hk⟩ := hg
-  refine polynomiallyBounded_iff_le_two_pow.2 ⟨(Nat.log 2 b + 1) * k, fun n => ?_⟩
+  refine PolynomiallyBounded.iff_le_two_pow.2 ⟨(Nat.log 2 b + 1) * k, fun n => ?_⟩
   rcases Nat.eq_zero_or_pos b with rfl | hb
   · rcases Nat.eq_zero_or_pos (g n) with h | h
     · simp [h, Nat.one_le_two_pow]
@@ -126,7 +125,7 @@ end LogBound
 then `f n ≤ 2 ^ (c ⌊log₂ (n + 1)⌋ + c)` for some `c` and all `n`. -/
 theorem _root_.Cslib.PolynomiallyBounded.exists_le_two_pow_log {f : ℕ → ℕ}
     (hf : PolynomiallyBounded f) : ∃ c, ∀ n, f n ≤ 2 ^ (c * Nat.log 2 (n + 1) + c) := by
-  obtain ⟨k, hk⟩ := polynomiallyBounded_iff_le_two_pow.1 hf
+  obtain ⟨k, hk⟩ := PolynomiallyBounded.iff_le_two_pow.1 hf
   exact ⟨k, fun n => (hk n).trans_eq (by ring_nf)⟩
 
 end Cslib.Complexity.LogReg

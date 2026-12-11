@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.LogReg.Basic
-public import Cslib.Computability.Circuit.Composition
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Logic.Function.Iterate
+
+import Cslib.Computability.Circuit.Composition
 
 /-!
 # Terms over a read-only input
@@ -38,6 +39,8 @@ register bound `B`.
 * `Cslib.Complexity.LogReg.Tm`, `Tm.eval`, `Tm.orbit`, `Tm.Bounded`.
 * `Tm.rename`, `Tm.app` (a term with `k` variables applied to `k` argument terms), `Tm.closed`
   (a closed term in a context with `n` variables).
+* Derived forms: `Tm.accV` (accumulator variables), `Tm.letT` (local definitions),
+  `Tm.isSomeAt` (nonzero test), `Tm.bitT` (an input bit).
 
 ## Main results
 
@@ -377,6 +380,121 @@ def closed {n : ℕ} (t : Tm 0) : Tm n := rename Fin.elim0 t
   simp only [closed, bounded_rename]
   have : env ∘ Fin.elim0 = Fin.elim0 := by funext i; exact i.elim0
   rw [this]
+
+/-! ### Derived forms -/
+
+section Derived
+
+variable {B : ℕ} {x : List Bool}
+
+/-- **Accumulator variables.** In a term over `n` outer variables followed by `m` accumulators,
+`accV j` is accumulator `j`: the variable `var (Fin.natAdd n j)`. -/
+def accV {n m : ℕ} (j : Fin m) : Tm (n + m) := var (Fin.natAdd n j)
+
+/-- **Values of accumulator variables.** In `Fin.append env acc`, `accV j` has the value
+`acc j`. -/
+@[simp] theorem eval_accV {n m : ℕ} (j : Fin m) (x : List Bool) (env : Fin n → ℕ)
+    (acc : Fin m → ℕ) : eval (accV j : Tm (n + m)) x (Fin.append env acc) = acc j := by
+  simp [accV, Fin.append_right]
+
+/-- **Bounds of accumulator variables.** In `Fin.append env acc`, `accV j` is bounded iff
+`acc j < B`. -/
+@[simp] theorem bounded_accV {n m : ℕ} (j : Fin m) (env : Fin n → ℕ) (acc : Fin m → ℕ) :
+    Bounded B x (accV j : Tm (n + m)) (Fin.append env acc) ↔ acc j < B := by
+  simp [accV, Fin.append_right]
+
+/-- **Local definitions.** `letT a body` is `body` with the value of `a` as one more variable:
+a loop with one accumulator, started at `a`, and no rounds. -/
+def letT {n : ℕ} (a : Tm n) (body : Tm (n + 1)) : Tm n :=
+  iter 1 (const 0) (fun _ => a) (fun j => accV j) body
+
+/-- **Values of local definitions.** The value of `letT a body` is the value of `body` with the
+variables of `env` followed by the value of `a`. -/
+@[simp] theorem eval_letT {n : ℕ} (a : Tm n) (body : Tm (n + 1)) (x : List Bool)
+    (env : Fin n → ℕ) :
+    eval (letT a body) x env = eval body x (Fin.append env fun _ => eval a x env) := by
+  simp only [letT, eval_iter, eval_const, orbit_zero]
+
+/-- **Bounds of local definitions.** If `a` is bounded and `body` is bounded with the value of
+`a` as its last variable, then `letT a body` is bounded. -/
+theorem bounded_letT {n : ℕ} {a : Tm n} {body : Tm (n + 1)} {env : Fin n → ℕ}
+    (ha : Bounded B x a env) (hb : Bounded B x body (Fin.append env fun _ => eval a x env)) :
+    Bounded B x (letT a body) env := by
+  have h0 : 0 < B := Nat.zero_lt_of_lt (eval_lt ha)
+  simp only [letT, bounded_iter, bounded_const, eval_const, orbit_zero]
+  exact ⟨h0, fun _ => ha, fun s hs => absurd hs (Nat.not_lt_zero _), hb⟩
+
+/-- **Comparisons as Booleans.** The value of `ltb a b` is `(decide (a < b)).toNat` for the
+values `a` and `b` of the two terms. -/
+theorem eval_ltb_bool {n : ℕ} (a b : Tm n) (x : List Bool) (env : Fin n → ℕ) :
+    eval (ltb a b) x env = (decide (eval a x env < eval b x env)).toNat := by
+  rw [eval_ltb]; by_cases h : eval a x env < eval b x env <;> simp [h]
+
+/-- **Bounds of branches by cases.** If the condition `c` is bounded, the branch `t` is bounded
+when `c` is nonzero and the branch `e` is bounded when `c` is zero, then `ite c t e` is
+bounded. -/
+theorem bounded_ite_of {n : ℕ} {c t e : Tm n} {env : Fin n → ℕ} (hc : Bounded B x c env)
+    (ht : eval c x env ≠ 0 → Bounded B x t env) (he : eval c x env = 0 → Bounded B x e env) :
+    Bounded B x (Tm.ite c t e) env := by
+  rw [bounded_ite]
+  refine ⟨hc, ?_⟩
+  by_cases h : eval c x env = 0
+  · simp only [h, ↓reduceIte]; exact he h
+  · simp only [h, ↓reduceIte]; exact ht h
+
+/-- **Bounds of branches on a comparison.** If `a` and `b` are bounded, `1 < B`, the branch `t`
+is bounded when `a < b` and the branch `e` is bounded otherwise, then `ite (ltb a b) t e` is
+bounded. -/
+theorem bounded_ite_ltb {n : ℕ} {a b t e : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
+    (hb : Bounded B x b env) (h1 : 1 < B)
+    (ht : eval a x env < eval b x env → Bounded B x t env)
+    (he : ¬eval a x env < eval b x env → Bounded B x e env) :
+    Bounded B x (Tm.ite (ltb a b) t e) env := by
+  refine bounded_ite_of (by rw [bounded_ltb]; exact ⟨ha, hb, h1⟩) (fun h => ?_) (fun h => ?_)
+  · rw [eval_ltb] at h
+    by_cases h' : eval a x env < eval b x env
+    · exact ht h'
+    · simp [h'] at h
+  · rw [eval_ltb] at h
+    by_cases h' : eval a x env < eval b x env
+    · simp [h'] at h
+    · exact he h'
+
+/-- **Nonzero test.** `isSomeAt a = ltb (const 0) a`: `1` if the value of `a` is nonzero, else
+`0`. On an option coded as `0` for `none` and `k + 1` for `some k`, it tests `Option.isSome`. -/
+def isSomeAt {n : ℕ} (a : Tm n) : Tm n := ltb (const 0) a
+
+/-- **Values of nonzero tests.** The value of `isSomeAt a` is `(decide (0 < a)).toNat` for the
+value `a` of the term. -/
+theorem eval_isSomeAt {n : ℕ} (a : Tm n) (x : List Bool) (env : Fin n → ℕ) :
+    eval (isSomeAt a) x env = (decide (0 < eval a x env)).toNat := by
+  rw [isSomeAt, eval_ltb_bool, eval_const]
+
+/-- **Bounds of nonzero tests.** If `a` is bounded and `1 < B`, then `isSomeAt a` is
+bounded. -/
+theorem bounded_isSomeAt {n : ℕ} {a : Tm n} {env : Fin n → ℕ} (ha : Bounded B x a env)
+    (h1 : 1 < B) : Bounded B x (isSomeAt a) env := by
+  rw [isSomeAt, bounded_ltb, bounded_const]; exact ⟨by omega, ha, h1⟩
+
+/-- **An input bit.** `bitT` is the bit of `x` at the position given by its variable, as `0` or
+`1`, and `0` past the end: the symbol there if its half is `0`, else `0` (`LogReg.sym_bit`). -/
+def bitT : Tm 1 := Tm.ite (half (Tm.read (var 0))) (const 0) (Tm.read (var 0))
+
+/-- **Values of input bits.** The value of `bitT` at position `env 0` is
+`(x.getD (env 0) false).toNat`. -/
+@[simp] theorem eval_bitT (x : List Bool) (env : Fin 1 → ℕ) :
+    eval bitT x env = (x.getD (env 0) false).toNat :=
+  sym_bit x (env 0)
+
+/-- **Bounds of input bits.** If the position is below `B` and `2 < B`, then `bitT` is
+bounded. -/
+theorem bounded_bitT {env : Fin 1 → ℕ} (h : env 0 < B) (h2 : 2 < B) :
+    Bounded B x bitT env :=
+  bounded_ite_of ((bounded_half _ _).2 ((bounded_read _ _).2 ⟨(bounded_var _ _).2 h, h2⟩))
+    (fun _ => (bounded_const _ _).2 (by omega))
+    (fun _ => (bounded_read _ _).2 ⟨(bounded_var _ _).2 h, h2⟩)
+
+end Derived
 
 end Tm
 

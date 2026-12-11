@@ -211,4 +211,15 @@ end Exec
 theorem sym_le_two (x : List Bool) (j : ℕ) : sym x j ≤ 2 := by
   unfold sym; split <;> omega
 
+/-- **Input bits from symbols.** Halving tells a bit from the end marker: the value
+`if sym x a / 2 = 0 then sym x a else 0` is the bit of `x` at position `a` as `0` or `1`, and `0`
+past the end. -/
+theorem sym_bit (x : List Bool) (a : ℕ) :
+    (if sym x a / 2 = 0 then sym x a else 0) = (x.getD a false).toNat := by
+  unfold sym
+  rw [List.getD_eq_getElem?_getD]
+  cases x[a]? with
+  | none => rfl
+  | some b => cases b <;> rfl
+
 end Cslib.Complexity.LogReg
