@@ -14,9 +14,11 @@ import Mathlib.Tactic
 /-!
 # From zero-error list recovery to group tests
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.10, p. 431.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.10, p. 431, asks for a list-disjunct test matrix
+from an identity inner code. Here an inclusive candidate limit $L$ gives separation for
+disjoint sets with combined size strictly greater than $L$, not the printed equality boundary.
 -/
 
 @[expose] public section
@@ -42,9 +44,12 @@ each coordinate contains at most $L$ words of $C$ that match everywhere. For any
 most $d$ words from $C$, call a symbol test positive if it contains a word of $S$. The words
 of $C$ appearing only in positive tests form a set of size at most $L$, containing all of $S$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.10, p. 431 (list recovery at zero errors). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.10, p. 431, asks for a separation conclusion
+from zero-error list recovery with the identity inner code. Here it is the intermediate
+candidate bound that is proved: the surviving columns include the selected set and number at
+most $L$. -/
 theorem symbolTest_candidates [Fintype I] (C S : Finset (I → A)) {d L : ℕ}
     (h : IsListRecoverable C 0 d L) (hS : S ⊆ C) (hs : S.card ≤ d) :
     let T := C.filter fun w ↦ ∀ i, (w i) ∈ S.image (fun v ↦ v i)
@@ -68,10 +73,11 @@ lists of size at most $d$ admits at most $L$ matching codewords. Choose disjoint
 $S,T$ of $C$ with $|S|\le d$ and $|S|+|T|>L$. Some coordinate-symbol test includes a word
 from $T$ while excluding every word from $S$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.10, p. 431. The strict combined cardinality here
-corresponds to the convention that the list is allowed to contain $L$ words. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.10, p. 431, uses $|S|=d$ and $|T|=L-d$ in its
+definition. With at most $L$ list-recovery candidates, the conclusion proved here is for
+$|S|\le d$ and $|S|+|T|>L$; it does not include the printed boundary $|S|+|T|=L$. -/
 theorem exists_separating_symbolTest [Fintype I] (C S T : Finset (I → A)) {d L : ℕ}
     (h : IsListRecoverable C 0 d L) (hS : S ⊆ C) (hT : T ⊆ C) (hs : S.card ≤ d)
     (hdis : Disjoint S T) (hlt : L < S.card + T.card) :
