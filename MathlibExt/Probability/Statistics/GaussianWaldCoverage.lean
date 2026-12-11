@@ -249,7 +249,8 @@ private theorem prob_open_cut_tendsto {Ω Ω' : Type*} [MeasurableSpace Ω] [Mea
       rw [Measure.map_apply_of_aemeasurable h.aemeasurable_limit MeasurableSet.univ]; simp))
   change Tendsto (fun n => (P.map (X n)) (Iio 0)) atTop (𝓝 ((P'.map Z) (Iio 0))) at hprob
   have hr := (ENNReal.continuousAt_toReal hfin).tendsto.comp hprob
-  simpa only [ProbabilityMeasure.ennreal_coeFn_eq_coeFn_toMeasure, Function.comp_def,
+  have hpre {A : Type*} (g : A → ℝ) : g ⁻¹' Iio 0 = {ω | g ω < 0} := rfl
+  simpa only [hpre, Function.comp_def,
     Measure.map_apply_of_aemeasurable (h.forall_aemeasurable _) measurableSet_Iio,
     Measure.map_apply_of_aemeasurable h.aemeasurable_limit measurableSet_Iio, Measure.real] using hr
 

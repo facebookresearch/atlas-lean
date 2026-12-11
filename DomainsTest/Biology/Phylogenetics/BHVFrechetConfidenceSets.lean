@@ -17,3 +17,12 @@ example : transformedCov.trace < logCov.trace := by
   norm_num [Matrix.trace, transformedCov, adjustment, Matrix.mul_apply, logCov_eq, Fin.sum_univ_two]
 
 example : logCov.det ≠ 0 := by rw [logCov_det]; norm_num
+
+-- Choosing only the rare tree puts the fit at that tree, without any covariance adjustment.
+example : fitted ![0, 1, 0] = coords false (tree 1) := by
+  simp [fitted]
+
+-- The first chart has both internal edges; the opposite tree has neither.
+example : coords false (tree 2) = 0 := by
+  ext i
+  fin_cases i <;> norm_num [coords, tree, onOrthant, edge]
