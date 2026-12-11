@@ -229,9 +229,9 @@ rounds; both sides are in $[0, \infty]$.
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
 64(5), 2017, DOI 10.1145/3088510; corrected author copy
 http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, §2.1,
-equation (2) (p. A:8) (the expected number of plays of an arm as $\sum_t \Pr(i(t) = i)$); the
-source does not state this form with the policy's conditional chances, nor for general
-policies. -/
+equation (2) (p. A:8) (the expected number of plays of a suboptimal arm $i \ne 1$ as
+$\sum_t \Pr(i(t) = i)$); the source does not state this form with the policy's conditional
+chances, for general policies, or for every arm: those are proved here. -/
 theorem lintegral_pullCount_eq_sum_policy_singleton {T : ℕ} (i : Fin k) :
     ∫⁻ h, (pullCount i h : ℝ≥0∞) ∂canonicalLaw ν π T =
       ∑ t : Fin T, ∫⁻ h, π.kernel t h {i} ∂canonicalLaw ν π t := by
