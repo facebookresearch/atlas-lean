@@ -40,6 +40,7 @@ reset_fixture() {
     "$REPO_ROOT/scripts/checks/audit_compiled_modules.py" \
     "$REPO_ROOT/scripts/checks/audit_rebuilt_modules.py" \
     "$REPO_ROOT/scripts/checks/check_health.sh" \
+    "$REPO_ROOT/scripts/checks/check_wanted_modules.py" \
     "$TMP_ROOT/repo/scripts/checks/"
   cp "$REPO_ROOT/scripts/check_lake_surface.py" "$TMP_ROOT/repo/scripts/"
   printf '%s\n' 'def archived : Nat := 1' >"$TMP_ROOT/repo/v1/Archived.lean"
@@ -80,6 +81,60 @@ PY
 
 reset_fixture
 expect_pass "empty scaffold"
+
+# A WantedExt module that only imports others declares nothing: it is deleted instead.
+printf '%s\n' 'module' '' 'public import MathlibExt.Basic' '' 'export MathlibExt (one)' \
+  >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_failure "WantedExt module that declares nothing" 'declare nothing'
+printf '%s\n' '/- theorem_wanted hidden : True -/' 'public import MathlibExt.Basic' \
+  '-- def hidden : Nat := 0' 'local notation "x" => 0' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_failure "WantedExt module whose declarations are comments or local notation" 'declare nothing'
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted target : 1 = 1' \
+  >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_pass "WantedExt module with a wanted statement"
+rm "$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+
+# A theorem_wanted that a theorem outside WantedExt proves under the same full name is retired.
+wanted="$TMP_ROOT/repo/WantedExt/Target.lean"
+proved="$TMP_ROOT/repo/MathlibExt/Proved.lean"
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted Foo.bar : 1 = 1' >"$wanted"
+printf '%s\n' 'module' '' '@[simp, aesop safe [constructors]] theorem Foo.bar : 1 = 1 := rfl' >"$proved"
+expect_failure "theorem_wanted proved under its full name" \
+  'Foo.bar: wanted at WantedExt/Target.lean:5; proved at MathlibExt/Proved.lean:3'
+printf '%s\n' 'module' '' 'theorem bar : 1 = 1 := rfl' 'namespace Baz' 'theorem Foo.bar : 1 = 1 := rfl' 'end Baz' \
+  '-- theorem Foo.bar : 1 = 1 := rfl' '/- lemma Foo.bar : 1 = 1 := rfl -/' >"$proved"
+expect_pass "theorems whose full names differ from the theorem_wanted's"
+printf '%s\n' 'module' '' 'namespace A.B' 'section' '' 'theorem_wanted c : 1 = 1' '' 'end' 'end A.B' >"$wanted"
+printf '%s\n' 'module' '' 'namespace A' 'noncomputable section' 'theorem B.c : 1 = 1 := rfl' 'end' 'end A' >"$proved"
+expect_failure "theorem_wanted proved under its full name in nested namespaces" \
+  'A.B.c: wanted at WantedExt/Target.lean:6; proved at MathlibExt/Proved.lean:5'
+printf '%s\n' 'module' '' 'namespace A' 'theorem c : 1 = 1 := rfl' 'end A' 'namespace B' 'lemma c : 1 = 1 := rfl' 'end B' \
+  >"$proved"
+expect_pass "theorems with the wanted name in other namespaces"
+printf '%s\n' 'module' '' 'namespace A.B' 'private theorem c : 1 = 1 := rfl' 'end A.B' >"$proved"
+expect_pass "theorem_wanted whose name only a private theorem takes"
+printf '%s\n' 'module' '' 'namespace A.B' 'protected lemma c : 1 = 1 := rfl' 'end A.B' >"$proved"
+expect_failure "theorem_wanted proved by a protected lemma" 'A.B.c: wanted at'
+printf '%s\n' 'module' '' 'namespace A.B' '' 'private theorem_wanted c : 1 = 1' '' 'end A.B' >"$wanted"
+printf '%s\n' 'module' '' 'namespace Other' 'theorem _root_.A.B.c : 1 = 1 := rfl' 'end Other' >"$proved"
+expect_failure "private theorem_wanted proved under its full name with _root_" 'A.B.c: wanted at'
+printf '%s\n' 'module' '' 'theorem_wanted «a -- b» : 1 = 1' >"$wanted"
+printf '%s\n' 'module' '' 'theorem «a -- b» : 1 = 1 := rfl' >"$proved"
+expect_failure "theorem_wanted with a «…» name proved under it" 'a -- b: wanted at WantedExt/Target.lean:3'
+rm "$wanted" "$proved"
+
+# Literals, names and comments that look like comment or quote marks hide no declaration.
+module="$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+printf '%s\n' 'module' '' "#check '\"'" 'theorem_wanted after_quote : 1 = 1' >"$module"
+expect_pass "WantedExt module with a declaration after a quote char literal"
+printf '%s\n' 'module' '' '#eval r#"a "quoted" -- b"#' 'theorem_wanted after_raw : 1 = 1' >"$module"
+expect_pass "WantedExt module with a declaration after a raw string"
+printf '%s\n' 'module' '' '#eval s!"x {"}" ++ "y"} z"' '/- outer /- inner -/ still -/' 'meta def helper : Nat := 0' \
+  >"$module"
+expect_pass "WantedExt module with a meta definition after an interpolated string and a nested comment"
+printf '%s\n' 'module' '' '#eval "unterminated' >"$module"
+expect_failure "WantedExt module with an unterminated string" 'could not be read'
+rm "$module"
 
 # An older PR may add a standalone model that imports nothing from the old tree.
 for roots in MathlibExt:Domains MathlibExtTest:DomainsTest; do
