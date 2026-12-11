@@ -1,6 +1,8 @@
-# From two-counter halting to reachability with four bounded counters
+# From two-counter halting to four-counter reachability with a crash on overflow
 
-For a two-counter Minsky machine started with both counters zero, the bounded simulation of Bouchy, Finkel and San Pietro constructs a machine with four purely dense-choice, $1$-bounded, $1$-testable counters. Starting with its four counters zero, the simulator reaches its final state if and only if the Minsky machine has a halting computation.
+Use the bounded-counter convention of Bouchy, Finkel and San Pietro, §3.1: a counter with bound $1$ crashes on an attempt to set it above $1$, just as it crashes on an attempt to set it below $0$. An out-of-range valuation is not a configuration reached by that update.
+
+Under this convention, a two-counter Minsky machine started with both counters zero can be simulated by a machine with four purely dense-choice, $1$-bounded, $1$-testable counters. Starting with its four counters zero, the simulator reaches its final state if and only if the Minsky machine has a halting computation.
 
 For a fraction $\delta_0\in(0,1)$ chosen initially, the simulator represents the integer $k$ by $k\delta_0$. With bound $1$ it can represent integers up to $\lfloor 1/\delta_0\rfloor$. A choice too large for the computation makes the simulation crash on an attempted increase beyond $1$. Each halting computation has a bound on its two counter values, and the initial fraction can be chosen arbitrarily small.
 

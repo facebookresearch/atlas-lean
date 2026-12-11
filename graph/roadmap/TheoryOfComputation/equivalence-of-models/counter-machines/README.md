@@ -35,7 +35,8 @@
 - [Dense-choice counter machines](dense-choice-counter-machines.md)
 - [Reusing a dense choice with two counters](reusing-a-dense-choice-with-two-counters.md)
 - [Four purely dense-choice counters simulate a two-counter machine](four-purely-dense-counters-simulate-two-counters.md)
-- [From two-counter halting to reachability with four bounded counters](bounded-four-counter-simulation-of-halting.md)
-- [Undecidability of state reachability with four bounded purely dense-choice counters](undecidable-reachability-four-bounded-purely-dense-counters.md)
+- [From two-counter halting to four-counter reachability with a crash on overflow](bounded-four-counter-simulation-of-halting.md)
+- [Undecidability of four-counter state reachability with a crash on overflow](undecidable-reachability-four-bounded-purely-dense-counters.md)
+- [Transferring the four-counter reduction to old-value guards](four-counter-reduction-with-old-value-guards.md)
 
 Bounding an integer counter leaves only finitely many possible values; bounding a dense-choice counter need not. For comparison, in [Bouchy, Finkel and San Pietro (2009)](https://doi.org/10.4204/EPTCS.10.1), Proposition 3.2 expresses binary reachability for a single bounded $k$-testable counter by a mixed formula. The table in §3 of that paper lists state reachability for two and three bounded purely dense-choice $k$-testable counters as open in 2009.
