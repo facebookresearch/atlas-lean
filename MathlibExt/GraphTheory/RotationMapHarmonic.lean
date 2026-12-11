@@ -89,8 +89,10 @@ $1$ has algebraic multiplicity one in the characteristic polynomial of $W$.
 
 Source: S. Hoory, N. Linial and A. Wigderson, *Expander Graphs and Their Applications*,
 [§2.3, p. 453 and §3.1, p. 459](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=15),
-for the top adjacency eigenvalue and its constant eigenvector, the connectivity criterion for its
-simplicity, and normalization by the degree. The statement includes the one-vertex case. -/
+give the top adjacency eigenvalue $d$ and a constant eigenvector. When a second eigenvalue
+exists, §2.3 characterizes connectivity by $\lambda_1>\lambda_2$; §3.1 normalizes adjacency by
+$A/d$. The rotation-map formulation in terms of fixed functions and characteristic-polynomial
+root multiplicity, including the one-vertex case, is not stated there and is proved here. -/
 theorem normalizedWalk_fixed_iff_const_and_one_simple (G : RotationMap V L)
     (hc : (SimpleGraph.fromRel fun v w ↦ ∃ i : L, (G.rot (v, i)).1 = w).Connected) :
     (∀ f : V → ℝ, G.normalizedWalk f = f ↔ ∃ a : ℝ, f = fun _ ↦ a) ∧
