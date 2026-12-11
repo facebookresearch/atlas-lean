@@ -4,7 +4,8 @@ For $a<b$ and a bounded-above function $v:[a,b]\to[-\infty,\infty)$, its upper D
 
 ## Depends on
 
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Partition of an interval](../../real-functions/integration/riemann-integral/partition.md): the step majorant is constant on the open pieces of a finite partition and must majorize the data also at the partition points.
+- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): integrate the real step majorant with ordinary length measure, not the possibly minus-infinite function itself.
 
 ## Sources
 
