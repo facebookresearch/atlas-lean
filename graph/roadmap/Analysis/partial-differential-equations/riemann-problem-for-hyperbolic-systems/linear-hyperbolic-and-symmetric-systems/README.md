@@ -6,6 +6,7 @@ Second-order linear hyperbolic initial-boundary-value problems, Faedo–Galerkin
 - [Galerkin energy estimates, existence and uniqueness for second-order hyperbolic PDEs](hyperbolic-galerkin-energy-estimates-and-existence.md)
 - [Wave Energy](wave-energy.md)
 - [Finite speed of propagation and domain of dependence for the wave equation](finite-speed-of-propagation-for-wave-equation.md)
+- [Boundary profiles for waves on a half-line](boundary-profiles-for-waves-on-a-half-line/README.md)
 - [Friedrichs symmetric hyperbolic first-order system](symmetric-hyperbolic-first-order-system.md)
 - [L² energy estimate and uniqueness for symmetric hyperbolic systems](energy-estimate-for-symmetric-hyperbolic-systems.md)
 - [Global existence in Sobolev spaces for linear symmetric hyperbolic systems](existence-for-symmetric-hyperbolic-systems.md)
