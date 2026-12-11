@@ -15,7 +15,7 @@ Let $p\in\mathbb R\setminus\mathbb Z$. The two real functions $x\mapsto J_p(x)$ 
 
 ## Expansion
 
-Attach the construction and independence of the two power-series solutions with leading terms $x^p$ and $x^{-p}$ stated in Lebl, §7.3.3, p. 347, before the normalization on p. 348.
+Attach the construction and independence on $x>0$ of the two Frobenius solutions, $x^p$ and $x^{-p}$ times series in $x^2$ with constant term one, used in Lebl, §7.3.3, p. 347, before their normalization on p. 348.
 
 ## Sources
 
