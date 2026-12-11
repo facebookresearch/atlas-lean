@@ -23,7 +23,9 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 bulk tumour specimen. The genes `ι` of the specimen are ranked by decreasing expression, `r i`
 being the rank of gene `i`, and `stromal` and `immune` are two gene signatures. The stromal and
 immune scores are the single-sample enrichment scores `enrichmentScore r stromal` and
-`enrichmentScore r immune`, and the ESTIMATE score is their sum. The estimate is
+`enrichmentScore r immune`, and the ESTIMATE score is their sum (the source says that the two
+scores are combined as the ESTIMATE score; it does not state the combination rule). The
+estimate is
 `cos (0.6049872018 + 0.0001467884 * (enrichmentScore r stromal + enrichmentScore r immune))`,
 with the angle in radians and both printed coefficients taken as exact decimals.
 
