@@ -226,7 +226,7 @@ private theorem cut_growth_iff (f : ℕ → V) [DecidableEq V] :
     intro k
     obtain ⟨a, ha, hk⟩ := h.exists_subset_card_eq k
     let pick (v : V) : ℕ := if hv : v ∈ range f then hv.choose else 0
-    have hp {v} (hv : v ∈ a) : f (pick v) = v := by simp [pick, ha hv, (ha hv).choose_spec]
+    have hp {v} (hv : v ∈ a) : f (pick v) = v := by simp [pick, ha hv]
     obtain ⟨N, hN⟩ := (a.image pick).exists_nat_subset_range
     filter_upwards [eventually_ge_atTop N] with n hn
     rw [← hk]
@@ -274,22 +274,19 @@ theorem LineageTree.bigBang_of_reconstructible [MeasurableSpace Ω] [MetricSpace
   obtain ⟨⟨a, b, hab, hns⟩, hK⟩ := hcut s hs hfin
   let C := range (fun i ↦ T.path i s)
   let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
-  have hqm : Measurable (fun ω (v : C) ↦ Y v ω) := measurable_pi_lambda _ fun v ↦ hY v
-  haveI (ρ : S) : IsProbabilityMeasure (Q ρ) := Measure.isProbabilityMeasure_map hqm.aemeasurable
+  have hqm : Measurable (fun ω (v : C) ↦ Y v ω) := Measurable.of_eval fun v ↦ hY v
+  have (ρ : S) : IsProbabilityMeasure (Q ρ) := ⟨by simp [Q, Measure.map_apply hqm]⟩
   let ν := Q a ⊓ Q b
   have hn : ν ≠ 0 := fun he ↦ hns (Measure.mutuallySingular_iff_disjoint.mpr (disjoint_iff.mpr he))
-  haveI : IsFiniteMeasure ν := isFiniteMeasure_of_le (Q a) inf_le_left
-  haveI : NeZero ν := ⟨hn⟩
   let ε := dist a b / 2
   have hε : 0 < ε := half_pos (dist_pos.mpr hab)
   let err (ρ : S) (n : ℕ) := {z : Fin n → S | ε ≤ dist (d n z) ρ}
   have hme (ρ : S) (n : ℕ) : MeasurableSet (err ρ n) := measurableSet_le measurable_const
-    ((hd n).dist measurable_const)
+    ((continuous_id.dist continuous_const).measurable.comp (hd n))
   let leaf (n : ℕ) := fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω
-  have hm (n : ℕ) : Measurable (leaf n) := measurable_pi_lambda _ fun i ↦ hY _
+  have hm (n : ℕ) : Measurable (leaf n) := Measurable.of_eval fun i ↦ hY _
   have bound (n : ℕ) : ν univ ≤ P a (leaf n ⁻¹' err a n) + P b (leaf n ⁻¹' err b n) := by
     obtain ⟨K, hK₁, hmap⟩ := hK n
-    letI := hK₁
     have dom (ρ : S) (hle : ν ≤ Q ρ) :
         (K ∘ₘ ν) (err ρ n) ≤ P ρ (leaf n ⁻¹' err ρ n) := by
       rw [← Measure.map_apply (hm n) (hme ρ n), hmap,
@@ -297,7 +294,7 @@ theorem LineageTree.bigBang_of_reconstructible [MeasurableSpace Ω] [MetricSpace
       exact lintegral_mono' hle (fun _ ↦ le_rfl)
     have cover : univ ⊆ err a n ∪ err b n := by
       intro z _
-      by_contra! hz
+      by_contra hz
       have ha : dist (d n z) a < ε := lt_of_not_ge (fun h ↦ hz (Or.inl h))
       have hb : dist (d n z) b < ε := lt_of_not_ge (fun h ↦ hz (Or.inr h))
       dsimp [ε] at ha hb
@@ -310,6 +307,120 @@ theorem LineageTree.bigBang_of_reconstructible [MeasurableSpace Ω] [MetricSpace
     tendstoInMeasure_iff_dist.mp (hlim ρ) ε hε
   have hzero : ν univ ≤ 0 := le_of_tendsto_of_tendsto' tendsto_const_nhds
     (by simpa using (herr a).add (herr b)) bound
-  exact (measure_univ_pos (μ := ν)).not_ge hzero
+  exact hn (Measure.measure_univ_eq_zero.mp (le_antisymm hzero (zero_le _)))
+
+private theorem reconstructible_of_samples [MeasurableSpace Ω] [MetricSpace S]
+    [MeasurableSpace S] [Nonempty S] (T : LineageTree V) (P : S → Measure Ω) (Y : V → Ω → S)
+    (a : (k : ℕ) → Fin (k + 1) → ℕ) (g : (k : ℕ) → (Fin (k + 1) → S) → S)
+    (hg : ∀ k, Measurable (g k)) (h : ∀ ρ, TendstoInMeasure (P ρ)
+      (fun k ω ↦ g k (fun i ↦ Y (T.path (a k i) (T.height (a k i))) ω)) atTop (fun _ ↦ ρ)) :
+    T.Reconstructible P Y := by
+  classical
+  let ok n k := ∀ i, a k i < n
+  let k n := Nat.findGreatest (ok n) n
+  have hor (j : ℕ) : ∀ᶠ n in atTop, ok n j := by
+    rw [show (fun n ↦ ok n j) = (fun n ↦ ∀ i, a j i < n) by rfl]
+    exact eventually_all.mpr fun i ↦ eventually_gt_atTop _
+  have hk : Tendsto k atTop atTop := tendsto_atTop.mpr fun j ↦ by
+    filter_upwards [hor j, eventually_ge_atTop j] with n hn hj
+    exact Nat.le_findGreatest hj hn
+  have hok : ∀ᶠ n in atTop, ok n (k n) := (hor 0).mono fun _ hn ↦
+    Nat.findGreatest_spec (Nat.zero_le _) hn
+  let select (n : ℕ) (z : Fin n → S) (i : Fin (k n + 1)) : S :=
+    if hi : a (k n) i < n then z ⟨_, hi⟩ else Classical.arbitrary S
+  refine ⟨fun n z ↦ g (k n) (select n z), fun n ↦ (hg _).comp (Measurable.of_eval fun i ↦ ?_), ?_⟩
+  · by_cases hi : a (k n) i < n <;> simp [select, hi] <;> fun_prop
+  · intro ρ
+    apply ((h ρ).comp hk).congr' _ EventuallyEq.rfl
+    filter_upwards [hok] with n hn
+    exact ae_of_all _ fun ω ↦ by simp [select, hn]
+
+private theorem consistent_mean_of_covariance {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {θ D E : ℝ} (hE : 0 ≤ E)
+    (X : (k : ℕ) → Fin (k + 1) → Ω → ℝ) (hL : ∀ k i, MemLp (X k i) 2 μ)
+    (hm : ∀ k i, ∫ ω, X k i ω ∂μ = θ) (hv : ∀ k i, variance (X k i) μ ≤ D)
+    (hc : ∀ k i j, i ≠ j → covariance (X k i) (X k j) μ ≤ E / ((k : ℝ) + 1)) :
+    TendstoInMeasure μ (fun k ω ↦ (∑ i, X k i ω) / ((k : ℝ) + 1)) atTop (fun _ ↦ θ) := by
+  classical
+  let Z k := fun ω ↦ (∑ i, X k i ω) / ((k : ℝ) + 1)
+  have hZ (k) : MemLp (Z k) 2 μ := by
+    simpa [Z, div_eq_mul_inv] using
+      (memLp_finsetSum Finset.univ fun i _ ↦ hL k i).mul_const (((k : ℝ) + 1)⁻¹)
+  have hmZ (k) : ∫ ω, Z k ω ∂μ = θ := by
+    simp [Z, integral_div, integral_finsetSum _ (fun i _ ↦ (hL k i).integrable (by norm_num)),
+      hm, nsmul_eq_mul, add_ne_zero_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one]
+  have hvZ (k) : variance (Z k) μ ≤ (D + E) / ((k : ℝ) + 1) := by
+    have hn : 0 < (k : ℝ) + 1 := by positivity
+    have hpair (i j : Fin (k+1)) : covariance (X k i) (X k j) μ ≤
+        (if i = j then D else 0) + E / ((k : ℝ) + 1) := by
+      by_cases hij : i = j
+      · subst j; rw [if_pos rfl, covariance_self (hL k i).aemeasurable]
+        exact (hv k i).trans (le_add_of_nonneg_right (div_nonneg hE hn.le))
+      · simpa [hij] using hc k i j hij
+    have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin (k + 1))))
+      (fun i _ ↦ Finset.sum_le_sum (s := Finset.univ) (fun j _ ↦ hpair i j))
+    simp [Finset.sum_add_distrib, nsmul_eq_mul, hn.ne'] at hsum
+    simp only [Z, div_eq_mul_inv, variance_mul_const, variance_fun_sum (hL k)]
+    rw [← div_eq_mul_inv, ← sq, div_le_div_iff₀ (sq_pos_of_pos hn) hn] <;> first | positivity | nlinarith
+  rw [tendstoInMeasure_iff_dist]
+  intro ε hε
+  have hl : Tendsto (fun k : ℕ ↦ ENNReal.ofReal (((D + E) / ((k : ℝ) + 1)) / ε ^ 2))
+      atTop (𝓝 0) := by
+    have hlim := ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (D+E)).div_const (ε^2)
+    simpa [mul_one_div, Function.comp_def] using (ENNReal.continuous_ofReal.tendsto _).comp hlim
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl (fun _ ↦ zero_le)
+  intro k
+  have h := meas_ge_le_variance_div_sq (hZ k) hε
+  rw [hmZ k] at h
+  simpa only [Real.dist_eq] using h.trans (ENNReal.ofReal_le_ofReal (by gcongr; exact hvZ k))
+
+/-- A continuous-trait transition model on a known height interval `[0,H]`: `K t` is a
+Markov kernel on the Borel trait space, `φ` is a topological embedding into the reals,
+`u,v` are continuous on `[0,H]` with `u>0`, and under `K t ρ` the score is square integrable
+with mean `u(t) φ(ρ) + v(t)` and variance at most `C(ρ) t`. The nonnegative bound may depend
+on the starting state but not on time.
+
+Sources: Vu et al., Section 2, condition (A1), doi:10.1007/s00285-023-01922-8. -/
+structure AffineTrait (S : Type*) [MetricSpace S] [MeasurableSpace S] (H : ℝ) where
+  /-- Time-homogeneous transition law, indexed by elapsed branch length. -/
+  K : ℝ → Kernel S S
+  markov : ∀ t, IsMarkovKernel (K t)
+  /-- Score with continuous inverse on its image. -/
+  φ : S → ℝ
+  embedding : Topology.IsEmbedding φ
+  /-- Multiplicative coefficient of the conditional score mean. -/
+  u : ℝ → ℝ
+  /-- Additive coefficient of the conditional score mean. -/
+  v : ℝ → ℝ
+  /-- Root-dependent bound on the variance per unit time. -/
+  C : S → ℝ
+  C_nonneg : ∀ ρ, 0 ≤ C ρ
+  continuous_u : ContinuousOn u (Icc 0 H)
+  continuous_v : ContinuousOn v (Icc 0 H)
+  u_pos : ∀ t ∈ Icc 0 H, 0 < u t
+  square_integrable : ∀ t ∈ Icc 0 H, ∀ ρ, MemLp φ 2 (K t ρ)
+  mean : ∀ t ∈ Icc 0 H, ∀ ρ, ∫ y, φ y ∂K t ρ = u t * φ ρ + v t
+  var_bound : ∀ t ∈ Icc 0 H, ∀ ρ, variance φ (K t ρ) ≤ C ρ * t
+
+attribute [local instance] AffineTrait.markov
+
+/-- For root-indexed probability laws `P`, a lineage tree `T` and its affine trait model `A`,
+the two-tip branching law gives each leaf its root-to-tip transition law. For distinct tips
+and every pair of square-integrable test functions, their joint product moment is obtained
+by running the ancestral transition to their split, then integrating the two downstream
+transitions independently. This is the product-test-function form of the Markov fork law;
+it involves no asymptotic or estimation hypothesis.
+
+Sources: Vu et al., Sections 1–2 and the branching rule in Theorem 3.3,
+doi:10.1007/s00285-023-01922-8. -/
+def LineageTree.ForkLaw [MeasurableSpace Ω] [MetricSpace S] [MeasurableSpace S]
+    (T : LineageTree V) (A : AffineTrait S T.H) (P : S → Measure Ω) (Y : V → Ω → S) : Prop :=
+  let L := fun i ↦ Y (T.path i (T.height i))
+  (∀ ρ i, HasLaw (L i) (A.K (T.height i) ρ) (P ρ)) ∧
+    ∀ ρ i j, i ≠ j → ∀ f g : S → ℝ, MemLp f 2 (A.K (T.height i) ρ) →
+      MemLp g 2 (A.K (T.height j) ρ) →
+      ∫ ω, f (L i ω) * g (L j ω) ∂P ρ =
+        ∫ z, (∫ y, f y ∂A.K (T.height i - T.split i j) z) *
+          (∫ y, g y ∂A.K (T.height j - T.split i j) z) ∂A.K (T.split i j) ρ
 
 end Phylogenetics.AncestralState
