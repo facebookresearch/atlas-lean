@@ -6,7 +6,7 @@ For each energy $0<E<2$, the full level $H^{-1}(E)$ on the pendulum phase cylind
 
 - [Normalized pendulum energy on the cylinder](normalized-pendulum-energy-on-the-cylinder.md)
 - [Homeomorphism](../../../../../Topology/topological-spaces/homeomorphism.md)
-- [Is Periodic Orbit](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): in this energy range the angle stays away from the inverted class, so a lift in $(-\pi,\pi)$ describes the closed trajectory in planar coordinates.
 
 ## Proof depends on
 

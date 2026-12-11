@@ -1,12 +1,11 @@
 # Rotational orbits above the inverted energy
 
-For $E>2$, the pendulum level $H^{-1}(E)$ on the phase cylinder consists of two periodic orbits. One has $v>0$ everywhere and the other has $v<0$ everywhere. Periodicity is for the pair consisting of the angle modulo $2\pi$ and its velocity, not for a real-valued angle increasing or decreasing through successive turns.
+For $E>2$, the pendulum level $H^{-1}(E)$ on the phase cylinder consists of two periodic orbits. One has $v>0$ everywhere and the other has $v<0$ everywhere. Here periodicity means that for some $T>0$ the phase point $([\theta(t+T)],v(t+T))$ equals $([\theta(t)],v(t))$ for every $t$; the real lift of the angle does not repeat.
 
 ## Depends on
 
 - [Normalized pendulum energy on the cylinder](normalized-pendulum-energy-on-the-cylinder.md)
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../../../Analysis/harmonic-analysis/fourier-series/convolutions-and-translates-on-the-circle/t.md)
-- [Is Periodic Orbit](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Proof depends on
 
