@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Algebra.CharP.Algebra
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.SpecificDegree
 
 /-!
@@ -34,6 +35,14 @@ root-free, via descent lemmas that push a hypothetical root down the tower using
 coordinates from the degree-two power basis; each field structure comes from
 irreducibility of the defining quadratic, and the basis by induction over the
 two kinds of index subsets.
+
+The defining polynomial and the initial and successor stages are
+`WiedemannTower.quadratic`, `WiedemannTower.base`, and `WiedemannTower.next`.
+
+## Main results
+
+* `WiedemannTower.binaryFields` gives fieldness, cardinality, injective inclusions,
+  the subset count, and the monomial basis with unique binary coefficients.
 
 Sources: Doug Wiedemann, *An Iterated Quadratic Extension of GF(2)*, Fibonacci Quarterly
 (1988); Benjamin E. Diamond and Jim Posen, *Succinct Arguments over Towers of Binary Fields*,
@@ -385,12 +394,8 @@ private theorem tower_field_aux : ∀ n : ℕ,
   induction n with
   | zero =>
       refine ⟨?_, ?_, ?_⟩
-      · have h : IsField (ZMod 2) := by
-          refine IsField.mk ⟨0, 1, by decide⟩ mul_comm ?_
-          intro a ha
-          have hall : ∀ a : ZMod 2, a ≠ 0 → ∃ b, a * b = 1 := by decide
-          exact hall a ha
-        exact h
+      · change IsField (ZMod 2)
+        exact Field.toIsField (ZMod 2)
       · have key : ∀ r : ZMod 2, r ^ 2 + r + 1 ≠ 0 := by decide
         have h' : ∀ r : base.Carrier, (quadratic base).eval r ≠ 0 := by
           intro r

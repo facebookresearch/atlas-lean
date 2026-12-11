@@ -78,7 +78,7 @@ example : monomial 1 ∅ = 1 := Finset.prod_empty
 example : monomial 1 {0} = generator 1 0 := Finset.prod_singleton _ _
 
 example : generator 1 0 = (stage 1).previous := by
-  show generator (0 + 1) (Fin.last 0) = (stage (0 + 1)).previous
+  change generator (0 + 1) (Fin.last 0) = (stage (0 + 1)).previous
   simp only [generator, Fin.lastCases_last]
 
 example : ∃ b : Module.Basis (Finset (Fin 1)) (ZMod 2) (Tower 1),
