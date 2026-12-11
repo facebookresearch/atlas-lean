@@ -165,32 +165,18 @@ private theorem mass_gt_eq {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) (c : ℝ) :
     ∑ ω ∈ Finset.univ.filter (fun ω => c < X ω), p ω =
       1 - ∑ ω ∈ Finset.univ.filter (fun ω => X ω ≤ c), p ω := by
-  have h := Finset.sum_filter_add_sum_filter_not Finset.univ (fun ω => X ω ≤ c) p
-  have hfilter : Finset.univ.filter (fun ω => ¬X ω ≤ c) =
-      Finset.univ.filter (fun ω => c < X ω) := by
-    apply Finset.filter_congr
-    intro ω _
-    exact not_le
-  rw [hfilter] at h
-  have hp1' : ∑ x ∈ Finset.univ, p x = 1 := hp1
-  rw [hp1'] at h
-  linarith
+  rw [eq_sub_iff_add_eq]
+  simpa only [not_le] using
+    (Finset.sum_filter_not_add_sum_filter Finset.univ (fun ω => X ω ≤ c) p).trans hp1
 
 /-- Mass at or above `c` plus mass strictly below `c` is one. -/
 private theorem mass_ge_eq {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) (c : ℝ) :
     ∑ ω ∈ Finset.univ.filter (fun ω => c ≤ X ω), p ω =
       1 - ∑ ω ∈ Finset.univ.filter (fun ω => X ω < c), p ω := by
-  have h := Finset.sum_filter_add_sum_filter_not Finset.univ (fun ω => X ω < c) p
-  have hfilter : Finset.univ.filter (fun ω => ¬X ω < c) =
-      Finset.univ.filter (fun ω => c ≤ X ω) := by
-    apply Finset.filter_congr
-    intro ω _
-    exact not_lt
-  rw [hfilter] at h
-  have hp1' : ∑ x ∈ Finset.univ, p x = 1 := hp1
-  rw [hp1'] at h
-  linarith
+  rw [eq_sub_iff_add_eq]
+  simpa only [not_lt] using
+    (Finset.sum_filter_not_add_sum_filter Finset.univ (fun ω => X ω < c) p).trans hp1
 
 /-- Pointwise upper slope bound for the positive part. -/
 private theorem posPart_sub_le {q c x pw : ℝ} (hpw : 0 ≤ pw) (_hqc : q < c) :
@@ -290,15 +276,20 @@ theorem expectedShortfall_eq_valueAtRisk_add {Ω : Type*} [Fintype Ω] {p : Ω �
     (fun c => obj_ge_quantile hp hp1 hα0 hα1 X c)
     (fun _ ha' => ⟨cdfQuantile (lossLaw p X) α, ha'⟩)
 
+/-- On a finite outcome type, for nonnegative weights `p` summing to one, the cdf of the loss
+law is `1` at any `x` bounding every loss `X ω` from above. -/
+private theorem cdf_lossLaw_eq_one_of_le {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
+    (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) {x : ℝ} (hx : ∀ ω, X ω ≤ x) :
+    cdf (lossLaw p X) x = 1 := by
+  rw [cdf_lossLaw_eq hp hp1 X, Finset.filter_true_of_mem (fun ω _ => hx ω), hp1]
+
 /-- Upper bound for the quantile from a uniform upper bound on losses. -/
 private theorem quantile_le_of_cdf_eq_one {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) {u x : ℝ}
     (hu : u ∈ Ioo (0 : ℝ) 1) (hx : ∀ ω, X ω ≤ x) :
     cdfQuantile (lossLaw p X) u ≤ x := by
   apply (ProbabilityTheory.cdfQuantile_le_iff _ hu).mpr
-  have hfilter : Finset.univ.filter (fun ω => X ω ≤ x) = Finset.univ :=
-    Finset.filter_true_of_mem (fun ω _ => hx ω)
-  rw [cdf_lossLaw_eq hp hp1 X, hfilter, hp1]
+  rw [cdf_lossLaw_eq_one_of_le hp hp1 X hx]
   exact hu.2.le
 
 /-- Lower bound for the quantile from uniform bounds on losses. -/
@@ -310,9 +301,7 @@ private theorem le_quantile_of_cdf_eq_zero {Ω : Type*} [Fintype Ω] {p : Ω →
   simp only [hu, ite_true]
   refine le_csInf ⟨x, ?_⟩ (fun z hz => ?_)
   · change u ≤ cdf (lossLaw p X) x
-    have hfilter : Finset.univ.filter (fun ω => X ω ≤ x) = Finset.univ :=
-      Finset.filter_true_of_mem (fun ω _ => hx ω)
-    rw [cdf_lossLaw_eq hp hp1 X, hfilter, hp1]
+    rw [cdf_lossLaw_eq_one_of_le hp hp1 X hx]
     exact hu.2.le
   · have hz : u ≤ cdf (lossLaw p X) z := hz
     by_contra hcon
