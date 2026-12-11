@@ -194,13 +194,27 @@ Sources: Mukherjee and Babadi (2024), S1 Appendix Eq. (34), coordinate realizati
 def restrictedFit (s : Finset ι) (b : ι → ℝ) (η : {i : ι // i ∉ s} → ℝ) (i : ι) : ℝ :=
   if hi : i ∈ s then b i else η ⟨i, hi⟩
 
-private def score {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ := fun i => fderiv ℝ ℓ θ (Pi.single i 1)
+/-- For a real objective on finitely many real coordinates, the score at `θ` has entry
+`i` equal to the Fréchet derivative evaluated on the `i`th standard basis vector. The
+Fréchet derivative is zero where the function is not differentiable.
 
-private def newtonCorrection {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ :=
-  let hess : Matrix ι ι ℝ := fun i j => fderiv ℝ (fun v => score ℓ v i) θ (Pi.single j 1)
-  hess⁻¹.mulVec (score ℓ θ)
+Sources: Mukherjee and Babadi (2024), S1 Appendix §D.1, Eqs. (31)–(32). -/
+def score (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ := fun i => fderiv ℝ ℓ θ (Pi.single i 1)
+
+/-- The coordinate Hessian of a log-likelihood on finitely many real coordinates. Its
+`(i,j)` entry is the derivative of the `i`th score component along the `j`th unit vector,
+using zero for nonexistent Fréchet derivatives.
+
+Sources: Mukherjee and Babadi (2024), S1 Appendix §D.1, Eq. (32). -/
+def scoreHessian (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : Matrix ι ι ℝ :=
+  fun i j => fderiv ℝ (fun v => score ℓ v i) θ (Pi.single j 1)
+
+/-- For a finite-coordinate real log-likelihood and fit `θ`, the step subtracted from the fit
+is its inverse Hessian times its score. The matrix inverse is zero for singular Hessians.
+
+Sources: Mukherjee and Babadi (2024), S1 Appendix Eq. (32). -/
+def newtonCorrection (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ :=
+  (scoreHessian ℓ θ)⁻¹.mulVec (score ℓ θ)
 
 /-- For a real likelihood objective on a finite coordinate space and fitted parameter `θ`,
 the bias term is `gᵀ H⁻¹ g`, where `g` and `H` are the score and Hessian at `θ`. It uses
@@ -209,6 +223,23 @@ a twice differentiable objective and invertible Hessian; derivatives and inverse
 
 Sources: Mukherjee and Babadi (2024), S1 Appendix §B.1 following Eq. (28), Eq. (54). -/
 def fitBias (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ℝ := score ℓ θ ⬝ᵥ newtonCorrection ℓ θ
+
+/-- At any real log-likelihood fit with invertible coordinate Hessian `H`, evaluate the
+quadratic Taylor gain `gᵀd + dᵀHd/2` at the Newton displacement `d = -H⁻¹g`. The result
+is minus one half the signed bias `gᵀH⁻¹g`. No quadratic approximation error is discarded
+in this identity about the Taylor polynomial.
+
+Sources: Mukherjee and Babadi (2024), S1 Appendix Eqs. (32), (54)–(57); algebra derived here. -/
+theorem quadratic_gain_at_newton_step (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ)
+    (h : IsUnit (scoreHessian ℓ θ).det) :
+    let d := -newtonCorrection ℓ θ
+    (score ℓ θ ⬝ᵥ d) + (d ⬝ᵥ (scoreHessian ℓ θ).mulVec d) / 2 = -(fitBias ℓ θ) / 2 := by
+  dsimp only
+  have hsolve : (scoreHessian ℓ θ).mulVec (newtonCorrection ℓ θ) = score ℓ θ := by
+    rw [newtonCorrection, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ h, Matrix.one_mulVec]
+  rw [Matrix.mulVec_neg, hsolve, neg_dotProduct_neg, dotProduct_neg,
+    dotProduct_comm (newtonCorrection ℓ θ), fitBias]
+  ring
 
 /-- At an unconstrained local maximum of a real log-likelihood in finite coordinates,
 the score vanishes and so does its inverse-Hessian bias (even with totalized derivatives).
@@ -244,9 +275,8 @@ theorem debiasedDeviance_of_maxima (β : Set.Ico (0 : ℝ) 1) (ℓ : (ι → ℝ
   have hloc : IsLocalMax ℓ θ := Filter.Eventually.of_forall hF
   have he : debiasedDeviance β ℓ s b θ η =
       (1 + β.val) / (1 - β.val) * (2 * (ℓ θ - ℓ (restrictedFit s b η))) := by
-    unfold debiasedDeviance
-    rw [fitBias_eq_zero_of_isLocalMax hloc, fitBias_eq_zero_of_isLocalMax hR]
-    simp only [sub_self, sub_zero, Function.comp_apply]
+    simp only [debiasedDeviance, fitBias_eq_zero_of_isLocalMax hloc,
+      fitBias_eq_zero_of_isLocalMax hR, sub_self, sub_zero, Function.comp_apply]
   refine ⟨he, ?_⟩
   rw [he]
   exact mul_nonneg (div_nonneg (by linarith [β.property.1]) (sub_pos.mpr β.property.2).le)
@@ -311,7 +341,7 @@ Sources: Mukherjee and Babadi (2024), Eq. (10), central case derived here. -/
 theorem youden_zero (J : Type*) [Fintype J] [Nonempty J] {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     youden (0 : J → ℝ) α = 0 := by
   have hd : 0 < Fintype.card J := Fintype.card_pos
-  letI := isProbabilityMeasure_chiSquareMeasure hd
+  let := isProbabilityMeasure_chiSquareMeasure hd
   rw [youden, contrastLaw_zero, chiSquareCriticalValue,
     cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_chiSquareMeasure hd)
       (show 1 - α ∈ Set.Ioo (0 : ℝ) 1 from ⟨sub_pos.mpr hα.2, by linarith [hα.1]⟩), sub_self]
