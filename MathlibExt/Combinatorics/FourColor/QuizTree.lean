@@ -279,22 +279,19 @@ lemma fit_normq (x : G.Dart) (q : Question) : G.Fitq x (QuizTree.normq q) ↔ G.
 /-! ### Mirror images of questions -/
 
 lemma mirror_qstepL (hG : G.PlainCubic) (x : G.Dart) : G.mirror.qstepL x = G.qstepR x := by
-  show G.nodePerm.symm (G.face (G.node (G.nodePerm.symm x))) = G.node (G.edge x)
+  change G.nodePerm.symm (G.face (G.node (G.nodePerm.symm x))) = G.node (G.edge x)
   rw [show G.node (G.nodePerm.symm x) = x from G.nodePerm.apply_symm_apply x,
     Equiv.symm_apply_eq, nodePerm_apply, hG.cubic.node_node, hG.plain.edge_edge]
 
 lemma mirror_qstepR (hG : G.PlainCubic) (x : G.Dart) : G.mirror.qstepR x = G.qstepL x := by
-  show G.nodePerm.symm (G.face (G.node x)) = G.node (G.edge (G.node x))
+  change G.nodePerm.symm (G.face (G.node x)) = G.node (G.edge (G.node x))
   rw [Equiv.symm_apply_eq, nodePerm_apply, hG.cubic.node_node, hG.plain.edge_edge]
-
-lemma arity_edge_node (x : G.Dart) : G.arity (G.edge (G.node x)) = G.arity x := by
-  rw [← arity_face, face_edge_node]
 
 lemma fitq_flipq (hG : G.PlainCubic) (q : Question) (x : G.Dart) :
     G.Fitq x (flipq q) ↔ G.mirror.Fitq x q := by
   induction q generalizing x with
   | ask0 => exact ⟨fun _ => fitq_ask0 (G := G.mirror) x, fun _ => fitq_ask0 x⟩
-  | ask1 qa => show G.Fitq x (.ask1 qa) ↔ _; rw [fitq_ask1, fitq_ask1, arity_mirror]
+  | ask1 qa => change G.Fitq x (.ask1 qa) ↔ _; rw [fitq_ask1, fitq_ask1, arity_mirror]
   | askL qa q ih => rw [flipq, fitq_askR, fitq_askL, ih, arity_mirror, mirror_qstepL hG]
   | askR qa q ih => rw [flipq, fitq_askL, fitq_askR, ih, arity_mirror, mirror_qstepR hG]
   | askLR qa ql qr ihl ihr =>
@@ -323,11 +320,11 @@ lemma fitqz_flipqz (hG : G.PlainCubic) {qz : Quiz} (hqz : isQuizR qz = true) (x 
   have e1 : G.mirror.qstepR (G.face x) = G.qstepR (G.edge x) := by
     rw [mirror_qstepR hG, qstepL, qstepR, hG.plain.node_face, hG.plain.edge_edge]
   have e2 : G.mirror.qstepR (G.mirror.edge (G.face x)) = G.qstepR x := by
-    show G.mirror.qstepR (G.face (G.node (G.face x))) = _
+    change G.mirror.qstepR (G.face (G.node (G.face x))) = _
     rw [mirror_qstepR hG, qstepL, qstepR, hG.plain.node_face, hG.plain.edge_edge,
       hG.plain.node_face]
   have e3 : G.mirror.arity (G.mirror.edge (G.face x)) = G.arity (G.edge x) := by
-    show G.mirror.arity (G.face (G.node (G.face x))) = _
+    change G.mirror.arity (G.face (G.node (G.face x))) = _
     rw [arity_mirror, hG.plain.node_face, arity_face]
   simp only [flipqz]
   rw [fitqz_mk, fitqz_mk, fitq_askR, fitq_askR, fitq_askR, fitq_askR, fitq_flipq hG,

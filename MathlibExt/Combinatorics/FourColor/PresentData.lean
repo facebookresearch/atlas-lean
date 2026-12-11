@@ -8524,6 +8524,7 @@ def theQuizTree : QuizTree := QuizTreeData.tree
 (`theBTree_eq`). -/
 def theBTree : BTree := QuizTreeData.btree
 
+/-- The bucketed quiz tree data is the bucketing of `theQuizTree`. -/
 theorem theBTree_eq : theBTree = toB theQuizTree := by
   decide +kernel
 
@@ -8550,6 +8551,7 @@ def theDruleFork : ℕ → List Part × List Part
   | 11 => (forkSource11, forkTarget11)
   | n => druleFork n
 
+/-- The rule fork data is the rule fork, for every hub size. -/
 theorem theDruleFork_eq (n : ℕ) : theDruleFork n = druleFork n := by
   match n with
   | 0 | 1 | 2 | 3 | 4 => rfl
@@ -8566,6 +8568,7 @@ private lemma map_pair_eq_zip {α β γ : Type*} (f : α → β) (g : α → γ)
   induction l <;> simp_all
 
 set_option maxRecDepth 100000 in
+/-- The quiz tree data is the quiz tree of the configurations (Gonthier's `the_quiz_tree`). -/
 theorem cfquizTree_theConfigs : cfquizTree theConfigs = theQuizTree := by
   have hq : ∀ k ∈ List.range 20,
       (QuizTreeData.configChunk k).map (fun cf => (cfquiz cf, cf.sym)) =

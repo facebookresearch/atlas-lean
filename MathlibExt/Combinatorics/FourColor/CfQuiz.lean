@@ -42,7 +42,8 @@ invalid quiz `noquiz`.
 
 ## Main statements
 
-* `embeddable_cfquiz`: a configuration whose quiz is not `noquiz` is embeddable with its ring.
+* `embeddable_cfquiz`: a configuration `cf` with `isQuizR (cfquiz cf) = true` is embeddable with
+  its ring.
 * `valid_cfquiz`: such a configuration has a dart at which its quiz is valid for its ring.
 
 The soundness proof follows Gonthier's section `ConfigQuiz` (`cp_ok`, `cpradius2P`, `cfquizP`).
@@ -81,7 +82,7 @@ def badSmallArity : Qarity → Bool
   | .qa9 | .qa10 | .qa11 => true
   | _ => false
 
-/-- `largeQarity a` (Gonthier's `large_qarity`) is the `Qarity` of `a + 2`, for `a ≤ 9`. -/
+/-- `largeQarity a` (Gonthier's `large_qarity`) is the `Qarity` of `a + 2`, for `3 ≤ a ≤ 9`. -/
 def largeQarity : ℕ → Qarity
   | 7 => .qa9 | 8 => .qa10 | 9 => .qa11 | a => smallQarity a
 
@@ -228,13 +229,6 @@ private lemma simple_of_fband_iff {p q : List G.Dart} (hq : G.Simple q)
 private lemma simple_append_iff {p q : List G.Dart} :
     G.Simple (p ++ q) ↔ G.Simple p ∧ G.Simple q ∧ ∀ x ∈ p, ¬ G.fband q x := by
   simp only [Simple, List.pairwise_append, fband, not_exists, not_and]
-
-private lemma fband_rot (n : ℕ) (p : List G.Dart) (x : G.Dart) :
-    G.fband (rot n p) x ↔ G.fband p x :=
-  fband_of_perm (rot_perm n p) x
-
-private lemma simple_rot (n : ℕ) (p : List G.Dart) : G.Simple (rot n p) ↔ G.Simple p := by
-  exact simple_of_perm _ (rot_perm n p)
 
 open Classical in
 /-- Gonthier's `predI_cface_simple`, as a finset count: in a simple list, a dart is face-linked
@@ -580,8 +574,6 @@ open EcpDart
 
 variable {G : Hypermap} {x0 : G.Dart}
 
-private lemma ecpY_pt : (G.ecpY x0).pt = icpX := rfl
-
 private lemma mem_cpring_ecpY {u : (G.ecpY x0).map.Dart} :
     u ∈ (G.ecpY x0).map.cpring (G.ecpY x0).pt ↔
       u = icp icpXe ∨ u = icpX ∨ ∃ y ∈ (G.cpring x0).tail, G.icpY x0 y = u := by
@@ -793,7 +785,7 @@ private lemma rqsProper_ecpY_core {G0 : Hypermap} {x0' : G0.Dart}
     have hx1 : x ≠ G.node x0 := fun e => hxr (by simp [e])
     have hx2 : x ≠ x0 := fun e => hxr (by simp [e])
     refine ⟨fun hn => hn (G.edge (G.node x)) ?_, fun hF' => hF ((fband_face _ _).2 hF')⟩
-    show h (G.icpY x0 (G.edge (G.node x))) = u
+    change h (G.icpY x0 (G.edge (G.node x))) = u
     rw [← icpY_edge, ← icpY_node G x0 hx1 hx2, hh.edge, hnode x hxr, hx, G0.edge_node_face]
   have hQc : ∀ {u v}, G0.cface u v → ((NotImage (fun x => h (G.icpY x0 x)) u ∨ F1 u) ↔
       (NotImage (fun x => h (G.icpY x0 x)) v ∨ F1 v)) :=
@@ -869,7 +861,8 @@ private lemma fband_ite_cface {G : Hypermap} {a b : G.Dart} (hab : G.cface a b) 
     simp only [fband, List.mem_singleton, exists_eq_left]
     exact ⟨fun h => cface_trans h hab, fun h => cface_trans h (cface_symm hab)⟩
 
-private lemma arity_edge_node {G : Hypermap} (x : G.Dart) :
+/-- The face of `edge (node x)` is the face of `x`, so they have the same arity. -/
+lemma arity_edge_node {G : Hypermap} (x : G.Dart) :
     G.arity (G.edge (G.node x)) = G.arity x := by
   rw [← G.arity_face, G.face_edge_node]
 
@@ -1046,8 +1039,6 @@ section StepH
 open EcpDart
 
 variable {G : Hypermap} {x0 : G.Dart}
-
-private lemma ecpH_pt : (G.ecpH x0).pt = icpX := rfl
 
 private lemma ecpH_node_pt (hp : G.ProperCpring x0) :
     (G.ecpH x0).map.node (G.ecpH x0).pt = icp (icp icpXe) := by
@@ -1305,7 +1296,7 @@ private lemma rqsProper_ecpH_core {G0 : Hypermap} {x0' : G0.Dart}
     have hx2 : x ≠ x0 := fun e => hxr (by simp [e])
     have hx3 : x ≠ fe := fun e => hxr (by simp [e])
     refine ⟨fun hn => hn (G.edge (G.node x)) ?_, fun hF' => hF ((fband_face _ _).2 hF')⟩
-    show h (G.icpH x0 (G.edge (G.node x))) = u
+    change h (G.icpH x0 (G.edge (G.node x))) = u
     rw [← icpH_edge, ← icpH_node G x0 hx1 hx2 hx3, hh.edge, hnode x hxr, hx,
       G0.edge_node_face]
   have hQc : ∀ {u v}, G0.cface u v → ((NotImage (fun x => h (G.icpH x0 x)) u ∨ F1 u) ↔
@@ -1569,7 +1560,7 @@ private lemma embedProps_icpY {G0 G : Hypermap} {x0 : G.Dart} (hpr : G.ProperCpr
     have hr := head_proper_cpring G x0 hpr
     have h1 : x ≠ G.node x0 := fun e => hx (by rw [hr, e]; simp)
     have h2 : x ≠ x0 := fun e => hx (by rw [hr, e]; simp)
-    show h (G.icpY x0 (G.node x)) = G0.node (h (G.icpY x0 x))
+    change h (G.icpY x0 (G.node x)) = G0.node (h (G.icpY x0 x))
     rw [← icpY_node G x0 h1 h2]
     apply hh.node
     rw [icpY_mem_cpring_ecpY]
@@ -1589,7 +1580,7 @@ private lemma embedProps_icpH {G0 G : Hypermap} {x0 : G.Dart} (hpr : G.ProperCpr
     have h1 : x ≠ G.node x0 := fun e => hx (by rw [hr, e]; simp)
     have h2 : x ≠ x0 := fun e => hx (by rw [hr, e]; simp)
     have h3 : x ≠ G.face (G.edge x0) := fun e => hx (by rw [hr, e]; simp)
-    show h (G.icpH x0 (G.node x)) = G0.node (h (G.icpH x0 x))
+    change h (G.icpH x0 (G.node x)) = G0.node (h (G.icpH x0 x))
     rw [← icpH_node G x0 h1 h2 h3]
     apply hh.node
     rw [icpH_mem_cpring_ecpH hpr]
@@ -1599,7 +1590,7 @@ private lemma embedProps_icpH {G0 G : Hypermap} {x0 : G.Dart} (hpr : G.ProperCpr
 private lemma simple_cpring_of {cp : Cprog} (hcp : cp = [] ∨ configProg cp = true) :
     (cpmap cp).map.Simple ((cpmap cp).map.cpring (cpmap cp).pt) := by
   rcases hcp with rfl | hcp
-  · show cpmap0.Simple (cpmap0.cpring true)
+  · change cpmap0.Simple (cpmap0.cpring true)
     rw [cpring0]
     simp [Simple, cpmap0_cface]
   · exact (simple_append_iff.1 (cpmap_simple hcp)).1
@@ -1853,7 +1844,7 @@ end Hypermap
 open Hypermap
 
 /-- **Soundness of configuration quizzes for embeddability** (Gonthier's `embeddable_cfquiz`):
-a configuration whose quiz is not `noquiz` is embeddable with its ring. -/
+a configuration `cf` with `isQuizR (cfquiz cf) = true` is embeddable with its ring. -/
 theorem embeddable_cfquiz {cf : Config} (h : isQuizR (cfquiz cf) = true) :
     (cfmap cf).map.Embeddable (cfring cf) := by
   obtain ⟨hcp, hrad, hring, -⟩ := cfquizP h
@@ -1869,8 +1860,8 @@ theorem embeddable_cfquiz {cf : Config} (h : isQuizR (cfquiz cf) = true) :
       ring_arity := fun x hx => hring x (List.mem_reverse.1 hx)
       kernel_radius2 := cpradius2P hcp _ le_rfl hrad }
 
-/-- **Soundness of configuration quizzes** (Gonthier's `valid_cfquiz`): a configuration whose
-quiz is not `noquiz` has a dart at which its quiz is valid for its ring. -/
+/-- **Soundness of configuration quizzes** (Gonthier's `valid_cfquiz`): a configuration `cf` with
+`isQuizR (cfquiz cf) = true` has a dart at which its quiz is valid for its ring. -/
 theorem valid_cfquiz {cf : Config} (h : isQuizR (cfquiz cf) = true) :
     ∃ u, ValidQuiz (cfring cf) u (cfquiz cf) := by
   obtain ⟨-, -, -, x, hx⟩ := cfquizP h

@@ -43,7 +43,7 @@ checks; the matching semantics (`Hypermap.fitp`) is stated for hypermaps.
   a fixed spoke arity and known fans).
 * `cmpPart`, `meetPart`, `splitPart`, `Part.rot`, `Part.mirror`, `Part.converse`: comparison,
   intersection, refinement, rotation, reflection and converse of parts.
-* `Hypermap.fitp`, `Hypermap.exactFitp`: a dart fits a part (sector), exactly at the hub.
+* `Hypermap.fitp`, `Hypermap.ExactFitp`: a dart fits a part (sector), exactly at the hub.
 * `Hypermap.invFace2`: the dart `face⁻² x` of a plain cubic map, the new hub of a converse part.
 
 ## Main statements
@@ -1013,8 +1013,8 @@ lemma fitp_pcons_ (hG : G.Pentagonal) (x : G.Dart) (n : ℕ) : G.fitp x (Part.pc
   induction n generalizing x with
   | zero => trivial
   | succ n ih =>
-    refine ⟨?_, ?_, ih _⟩ <;> rw [Prange.mem_iff] <;> simp [Prange.lo, Prange.hi] <;>
-      exact hG _
+    refine ⟨?_, ?_, ih _⟩ <;> rw [Prange.mem_iff] <;>
+      simp only [Prange.lo, Prange.hi, true_or, and_true] <;> exact hG _
 
 lemma exactFitp_pcons_ (hG : G.Pentagonal) (x : G.Dart) :
     G.ExactFitp x (Part.pcons_ (G.arity x)) :=

@@ -292,8 +292,8 @@ def drule32 : Part :=
 
 
 /-- **Base discharge rules** (Gonthier's `base_drules`): the 38 parts of the rules, with `drule1`
-twice (it moves two units), `drule2`, `drule3`, `drule4` specialised by hub arity, and `drule10`,
-`drule31` specialised according to symmetry. -/
+twice (it moves two units), `drule2` and `drule3` specialised by hub arity, `drule4` split by its
+second spoke, and `drule10`, `drule31` specialised according to symmetry. -/
 def baseDrules : List Part :=
   [drule1, drule1, drule2, drule2', drule3, drule3', drule4, drule4', drule5,
    drule6, drule7, drule8, drule9, drule10, drule10',
@@ -554,7 +554,8 @@ lemma dscore1_face_face_eq {nhub : ℕ} {x : G.Dart} (hx : G.arity x = nhub) :
   simp only [decide_eq_true_eq, Bool.and_eq_true, beq_iff_eq, hx]
   tauto
 
-/-- Gonthier's `dboundK_eq`. -/
+/-- Gonthier's `dboundK_eq`: in a pentagonal map, for a hub `x` of arity `nhub`,
+`dboundK nhub = 60 - 10 * arity x`. -/
 lemma dboundK_eq {nhub : ℕ} {x : G.Dart} (hG : G.Pentagonal) (hx : G.arity x = nhub) :
     dboundK nhub = 60 - 10 * (G.arity x : ℤ) := by
   have h5 := hG x
@@ -657,8 +658,9 @@ theorem dscore2_face_face_le (hG : G.PlainCubicPentagonal) {nhub : ℕ} {x : G.D
     ((pickTargetDrules nhub theDrules).countP fun r => decide (G.fitp x r) : ℕ) by
       exact_mod_cast this]
 
-/-- The score of a hub `x` is bounded by `dboundK nhub` plus the transfer bounds over the darts
-`face^k (invFace2 x)`, given the single-edge bound `dscore2 (face (face y)) ≤ dbound2 rt rs y`
+/-- In a pentagonal map, the score of a hub `x` with `arity x = nhub` is bounded by
+`dboundK nhub` plus the transfer bounds over the darts `face^k (invFace2 x)`, given the
+single-edge bound `dscore2 (face (face y)) ≤ dbound2 rt rs y` for darts of arity `nhub`
 (Gonthier's `dbound2_leq`); this is the bound of Gonthier's `dscore_cap2`. -/
 lemma dscore_le_dboundK_add {nhub : ℕ} {rt rs : List Part} (hG : G.Pentagonal)
     (hle : ∀ y : G.Dart, G.arity y = nhub → G.dscore2 (G.face (G.face y)) ≤ G.dbound2 rt rs y)

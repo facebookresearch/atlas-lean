@@ -306,7 +306,8 @@ def C2State.child (s : C2State) : C2Dir → Option C2State
     | _, _, _ => none
   | .right =>
     match s.m, s.rt1 with
-    | m + 1, r :: rt1' => some ⟨s.p1, s.p2, rt1', s.rs1, r :: s.ru1, s.rt2, s.rs2, s.ru2, s.i, s.nt, m⟩
+    | m + 1, r :: rt1' =>
+      some ⟨s.p1, s.p2, rt1', s.rs1, r :: s.ru1, s.rt2, s.rs2, s.ru2, s.i, s.nt, m⟩
     | _, _ => none
   | .left =>
     match s.m, s.rt1 with
@@ -461,7 +462,8 @@ lemma check2Dbound2_eq_root (p1 : Part) (i : ℕ) (b : ℤ) :
 reached along `path` shows that the search from that state succeeds. -/
 lemma run_of_cutRun {holes : List (Part × ℕ × ℤ × List C2Dir)}
     (hholes : ∀ e ∈ holes, e.1.size = nhub → c2At nhub redp rs0 rt0 e = true) {p1 : Part}
-    (hp1 : p1.size = nhub) {i : ℕ} {b : ℤ} {s0 : C2State} (hroot : c2Root rs0 rt0 p1 i b = some s0) :
+    (hp1 : p1.size = nhub) {i : ℕ} {b : ℤ} {s0 : C2State}
+    (hroot : c2Root rs0 rt0 p1 i b = some s0) :
     ∀ (t : C2Cut) (path : List C2Dir) (s : C2State), s0.follow nhub path = some s →
       cutRun nhub redp holes p1 i b path s t = true → s.run nhub redp = true := by
   intro t
@@ -517,7 +519,8 @@ lemma run_of_cutRun {holes : List (Part × ℕ × ℤ × List C2Dir)}
 
 lemma check2Dbound2_of_cut {holes : List (Part × ℕ × ℤ × List C2Dir)}
     (hholes : ∀ e ∈ holes, e.1.size = nhub → c2At nhub redp rs0 rt0 e = true) {p1 : Part}
-    (hp1 : p1.size = nhub) {i : ℕ} {b : ℤ} {t : C2Cut} (h : check2Dbound2Cut nhub redp rs0 rt0 holes p1 i b t = true) :
+    (hp1 : p1.size = nhub) {i : ℕ} {b : ℤ} {t : C2Cut}
+    (h : check2Dbound2Cut nhub redp rs0 rt0 holes p1 i b t = true) :
     check2Dbound2 nhub redp rs0 rt0 p1 i b = true := by
   rw [check2Dbound2_eq_root]
   unfold check2Dbound2Cut at h
@@ -526,6 +529,8 @@ lemma check2Dbound2_of_cut {holes : List (Part × ℕ × ℤ × List C2Dir)}
     exact run_of_cutRun hholes hp1 hs t [] s rfl h
   · simp at h
 
+/-- If every table entry of size `nhub` passes `c2At`, the cut hubcap check implies the full
+`hubcapFit`, for a part of size `nhub`. -/
 lemma hubcapFit_of_cut {holes : List (Part × ℕ × ℤ × List C2Dir)}
     (hholes : ∀ e ∈ holes, e.1.size = nhub → c2At nhub redp rs0 rt0 e = true) {p : Part}
     (hp : p.size = nhub) :
@@ -649,7 +654,7 @@ lemma hubcapCoverRec_sound (v : List ℕ) (T : ℕ → ℤ) :
     · simp only [hubcapOcc] at hk
       by_cases hkj : k = j
       · subst hkj; omega
-      · simp [hkj] at hk; exact ih2 k hk
+      · simp only [hkj, ↓reduceIte, add_zero] at hk; exact ih2 k hk
   | two j1 j2 b hc ih =>
     intro b0 h hT
     simp only [hubcapCoverRec, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
@@ -669,7 +674,7 @@ lemma hubcapCoverRec_sound (v : List ℕ) (T : ℕ → ℤ) :
       · subst hk1; omega
       by_cases hk2 : k = j2
       · subst hk2; omega
-      simp [hk1, hk2] at hk; exact ih2 k hk
+      simp only [hk1, ↓reduceIte, add_zero, hk2] at hk; exact ih2 k hk
 
 lemma hubcapCover_index {nhub : ℕ} {hc : Hubcap} (h : hubcapCover nhub hc = true) :
     ∀ k, 0 < hubcapOcc k hc → k < nhub := by
@@ -682,7 +687,7 @@ lemma hubcapCover_index {nhub : ℕ} {hc : Hubcap} (h : hubcapCover nhub hc = tr
 
 /-- **Cover soundness** (Gonthier's `hubcap_cover`, the arithmetic of `hubcap_fit_bound`): if
 `hubcapCover nhub hc` holds and the constraints of `hc` hold for `T`, then
-`dboundK nhub + Σ_{k < nhub} T k ≤ 0`, and every index of `hc` is below `nhub`. -/
+`dboundK nhub + Σ_{k < nhub} T k ≤ 0`. -/
 theorem hubcapCover_sound {nhub : ℕ} {hc : Hubcap} (h : hubcapCover nhub hc = true)
     (T : ℕ → ℤ) (hT : HubcapHolds T hc) :
     dboundK nhub + ∑ k ∈ Finset.range nhub, T k ≤ 0 := by
@@ -775,8 +780,9 @@ lemma dbound1_le_of_checkDbound1Rec (hredp : ∀ q, redp q = true → ¬ G.Exact
     · rw [dbound1_cons_of_not_fitp hr]
       exact ih p rs' ns hp h2
 
-/-- Gonthier's `check_dbound1P`: a successful `checkDbound1 p ns` bounds the source rules of `rs0`
-fitting a dart that fits `p` exactly by `ns`. -/
+/-- Gonthier's `check_dbound1P`: if `redp` rejects every part fitting `x` exactly (`hredp`), a
+successful `checkDbound1 p ns` bounds by `ns` the source rules of `rs0` fitting `x`, for `x`
+fitting `p` exactly. -/
 theorem dbound1_le_of_checkDbound1 (rs0 : List Part)
     (hredp : ∀ q, redp q = true → ¬ G.ExactFitp x q) {p : Part} {ns : ℕ}
     (hp : G.ExactFitp x p) (h : checkDbound1 redp rs0 p ns = true) : G.dbound1 rs0 x ≤ ns :=
@@ -837,8 +843,9 @@ lemma dbound1_le_of_checkDbound2Rec (hredp : ∀ q, redp q = true → ¬ G.Exact
     · rw [dbound1_cons_of_not_fitp hr]
       exact ih p rt' rs (r :: ru) nt hp (by rw [dbound1_cons_of_not_fitp hr]; exact hru) h2
 
-/-- Gonthier's `check_dbound2P`: a successful `checkDbound2 p b` bounds the net transfer
-`dbound2 rt0 rs0 x` by `b` for every dart `x` fitting `p` exactly. -/
+/-- Gonthier's `check_dbound2P`: if `redp` rejects every part fitting `x` exactly (`hredp`), a
+successful `checkDbound2 p b` bounds the net transfer `dbound2 rt0 rs0 x` by `b`, for `x` fitting
+`p` exactly. -/
 theorem dbound2_le_of_checkDbound2 (rs0 rt0 : List Part)
     (hredp : ∀ q, redp q = true → ¬ G.ExactFitp x q) {p : Part} {b : ℤ}
     (hp : G.ExactFitp x p) (h : checkDbound2 redp rs0 rt0 p b = true) :
@@ -917,7 +924,8 @@ lemma dbound1_le_of_check2Dbound2Rec {nhub : ℕ}
       exact ih p1 p2 rt1' rs1 (r :: ru1) rt2 rs2 ru2 i nt x1 hx1 hi hp1 hp2
         (by rw [dbound1_cons_of_not_fitp hr]; exact hru1) hru2 h2
 
-/-- Gonthier's `check_2dbound2P`: a successful `check2Dbound2 p i b` bounds
+/-- Gonthier's `check_2dbound2P`: if `redp` rejects every part fitting any dart exactly
+(`hredp`), a successful `check2Dbound2 p i b` bounds
 `dbound2 rt0 rs0 x + dbound2 rt0 rs0 (face^i x)` by `b` for every dart `x` of arity `nhub`
 fitting `p` exactly, when `i ≤ nhub`. -/
 theorem dbound2_add_le_of_check2Dbound2 {nhub : ℕ} (rs0 rt0 : List Part)
@@ -951,15 +959,15 @@ lemma iterate_invFace2 {nhub : ℕ} (hx : G.arity x = nhub) (h2 : 2 ≤ nhub) (j
     G.face^[j] (G.invFace2 x) = G.face^[hubcapShift nhub j] x := by
   have hn : G.face^[nhub] x = x := by rw [← hx]; exact G.face_iterate_arity x
   rcases j with _ | _ | j'
-  · show G.invFace2 x = G.face^[nhub + 0 - 2] x
+  · change G.invFace2 x = G.face^[nhub + 0 - 2] x
     apply (G.face_injective.iterate 2)
     rw [← Function.iterate_add_apply, show 2 + (nhub + 0 - 2) = nhub by omega, hn]
     simp [invFace2_face_face']
-  · show G.face (G.invFace2 x) = G.face^[nhub + 1 - 2] x
+  · change G.face (G.invFace2 x) = G.face^[nhub + 1 - 2] x
     apply G.face_injective
     rw [invFace2_face_face', ← Function.iterate_succ_apply' G.face,
       show (nhub + 1 - 2).succ = nhub by omega, hn]
-  · show G.face^[j' + 2] (G.invFace2 x) = G.face^[j'] x
+  · change G.face^[j' + 2] (G.invFace2 x) = G.face^[j'] x
     rw [Function.iterate_add_apply]
     simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply,
       invFace2_face_face', Function.id_def]

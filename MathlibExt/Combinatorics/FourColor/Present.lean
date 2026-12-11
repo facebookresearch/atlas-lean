@@ -223,7 +223,7 @@ theorem checkScript_sound (redp : Part → Bool) (fork : ℕ → List Part × Li
       · exact ⟨G, x, hx, hfit⟩
       · refine ⟨G.mirror, x, hmirror G x hx, ?_⟩
         have hpc := (hgeo G hx.1).toPlainCubic
-        show G.mirror.ExactFitp x (Part.mirror p)
+        change G.mirror.ExactFitp x (Part.mirror p)
         rw [← exactFitp_mirror hpc, Part.mirror_mirror]
         exact hfit
     -- rotate
@@ -292,6 +292,8 @@ structure CheckHyps (redp : Part → Bool) (fork : ℕ → List Part × List Par
   /-- Valid hubs stay valid in mirror maps. -/
   mirror : ∀ (G : Hypermap) (x : G.Dart), ValidHub G x → ValidHub G.mirror x
 
+/-- Under `CheckHyps`, a successful check of a script without holes, whose cut hubcap search
+entries pass `c2At`, proves its goal. -/
 theorem ScriptGoal.holds_of_check {redp : Part → Bool} {fork : ℕ → List Part × List Part}
     (h : CheckHyps redp fork) {c2holes : List (Part × ℕ × ℤ × List C2Dir)}
     (hc2 : ∀ e ∈ c2holes, c2At e.1.size redp (fork e.1.size).1 (fork e.1.size).2 e = true)
@@ -299,14 +301,16 @@ theorem ScriptGoal.holds_of_check {redp : Part → Bool} {fork : ℕ → List Pa
     (hc : checkScript redp fork [] c2holes g.1 g.2.1 g.2.2 s = true) : g.Holds :=
   checkScript_sound redp fork [] c2holes h.red h.fork_eq h.geo h.mirror (by simp) hc2 s _ _ _ hc
 
+/-- The goals of a concatenation of goal lists hold if those of both lists hold. -/
 theorem ScriptGoal.holds_append {l₁ l₂ : List ScriptGoal} (h₁ : ∀ g ∈ l₁, g.Holds)
     (h₂ : ∀ g ∈ l₂, g.Holds) : ∀ g ∈ l₁ ++ l₂, g.Holds := by
   intro g hg
   rcases List.mem_append.1 hg with hg | hg
   exacts [h₁ g hg, h₂ g hg]
 
-/-- **Excluding a hub arity** (Gonthier's `exclude_arity`): a successful check of a script with
-holes from the free part `pcons_ n`, whose holes hold, shows that no valid hub has arity `n`. -/
+/-- **Excluding a hub arity** (Gonthier's `exclude_arity`): under the hypotheses `CheckHyps`, a
+successful check of a script from the free part `pcons_ n`, whose hole goals hold and whose cut
+hubcap search entries pass `c2At`, shows that no valid hub has arity `n`. -/
 theorem arity_ne_of_check {redp : Part → Bool} {fork : ℕ → List Part × List Part}
     (h : CheckHyps redp fork) {holes : List ScriptGoal} (hholes : ∀ g ∈ holes, g.Holds)
     {c2holes : List (Part × ℕ × ℤ × List C2Dir)}

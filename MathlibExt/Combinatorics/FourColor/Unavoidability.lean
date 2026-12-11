@@ -62,7 +62,8 @@ theorem checkDbound1_theRedpart (n : ℕ) (h5 : 5 ≤ n) (h8 : n ≤ 8) :
 `no_fit_the_redpart`, with the reducibility argument abstracted as `hqt`): if no dart of a
 minimal counterexample fits the quiz tree `theQuizTree`, then `CheckHyps theRedpart theDruleFork`
 holds. -/
-theorem checkHyps_the (hqt : ∀ G : Hypermap, G.MinimalCounterExample → ∀ y : G.Dart, ¬ G.QztFit y theQuizTree) :
+theorem checkHyps_the
+    (hqt : ∀ G : Hypermap, G.MinimalCounterExample → ∀ y : G.Dart, ¬ G.QztFit y theQuizTree) :
     CheckHyps theRedpart theDruleFork where
   red G hG x q hq := no_fit_theRedpart hG.toPlainCubicPentagonal (hqt G hG) hq x
   fork_eq := theDruleFork_eq

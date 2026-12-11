@@ -979,11 +979,6 @@ lemma zshiftr_eq_mk (zi : ZpartLoc) (zp : Zpart) :
   · exact ⟨_, _, rfl⟩
   all_goals cases pr <;> exact ⟨_, _, rfl⟩
 
-lemma proper_zshiftl (zi : ZpartLoc) (zp : Zpart) :
-    (zshiftl p0l p0r zi zp).proper = (Zpart.mk zi .nil .nil).proper := by
-  obtain ⟨pl, pr, e⟩ := zshiftl_eq_mk (p0l := p0l) (p0r := p0r) zi zp
-  rw [e]; cases zi <;> rfl
-
 lemma proper_zshiftr (zi : ZpartLoc) (zp : Zpart) :
     (zshiftr p0l p0r zi zp).proper = (Zpart.mk zi .nil .nil).proper := by
   obtain ⟨pl, pr, e⟩ := zshiftr_eq_mk (p0l := p0l) (p0r := p0r) zi zp
@@ -1302,7 +1297,7 @@ lemma redPcons_fit {ahub : Qarity} {redRec : Part → Bool}
     G.arity (G.locDart i (G.zorg x0 pl)) = qa.toNat := by
   set y := G.zorg x0 pl
   have hy : G.arity y = ahub.toNat := by
-    show G.arity (G.face^[pl.size] x0) = _; rw [arity_face_iterate, hx0]
+    change G.arity (G.face^[pl.size] x0) = _; rw [arity_face_iterate, hx0]
   have hsz := zValid_size hv
   obtain ⟨hpsz, hpfit⟩ := hpc r pr
   obtain ⟨hmem, hrep⟩ := hpfit y (fitp_zorg hfit hv)
@@ -1314,7 +1309,7 @@ lemma redPcons_fit {ahub : Qarity} {redRec : Part → Bool}
       rw [fitp_cat]
       refine ⟨hrep r' hr', ?_⟩
       have h2 : (pc r' pr).size = pr.size + 1 := (hpc r' pr).1
-      show G.fitp (G.face^[(pc r' pr).size] (G.face^[pl.size] x0)) p0r
+      change G.fitp (G.face^[(pc r' pr).size] (G.face^[pl.size] x0)) p0r
       rw [h2, ← Function.iterate_add_apply,
         show pr.size + 1 + pl.size = p0r.size + p0r.size by omega,
         Function.iterate_add_apply, face_iterate_size hfit, face_iterate_size hfit]
@@ -1875,11 +1870,11 @@ lemma redZpartStep_eq_false {T : Type} {R : RedTree T} {embed : QuizTree → T}
     obtain ⟨hfsl, -, -⟩ := qztGetr_fit hp2
     have htopR : G.arity (G.zdart x0 (.mk zhatr pl pr)) =
         (topqa (zrange ahub (.mk zhatr pl pr))).toNat := by
-      show _ = (topqa pr.getSpoke).toNat
+      change _ = (topqa pr.getSpoke).toNat
       rw [← redPoprSpoke_fit hrec hx0 hfit hv hfs hpS]; simp only [zdart, zmove]; zgeo_goal
     have htopL : G.arity (G.zdart x0 (.mk zhatl pl pr)) =
         (topqa (zrange ahub (.mk zhatl pl pr))).toNat := by
-      show _ = (topqa pl.getSpoke).toNat
+      change _ = (topqa pl.getSpoke).toNat
       rw [← redPoplSpoke_fit hG hrec hx0 hfit hv hfsl hlS]; simp only [zdart, zmove]; zgeo_goal
     have hR := zdart_zstepRt hG hl hfit htopR hv
     simp only [zstepRt, zshiftr_eq _ _ hpr] at hR
@@ -1899,7 +1894,9 @@ lemma redZpartStep_eq_false {T : Type} {R : RedTree T} {embed : QuizTree → T}
   have Dx1 : G.zorg x0 (shiftPart pr pl) = G.face (G.zorg x0 pl) := Ezp1 zhub
   rcases pr with _ | ⟨s, h, p⟩ | ⟨h, f1, p⟩ | ⟨h, f1, f2, p⟩ | ⟨h, f1, f2, f3, p⟩
   · simp [Part.size] at hpr
-  · cases s <;> dsimp only at hstep <;> simp at hstep
+  · cases s <;> dsimp only at hstep <;>
+      simp only [Bool.ite_false_right, Bool.decide_eq_true, Bool.and_eq_true,
+        Bool.false_eq_true] at hstep
     have ha : G.arity (G.edge (G.zorg x0 pl)) = _ := mem_pr55_eq hr.1
     obtain ⟨hleaf, hstep⟩ := hstep
     exact false_of_redQztLeaf hqt hT

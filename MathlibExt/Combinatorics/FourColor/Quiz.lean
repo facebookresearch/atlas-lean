@@ -306,13 +306,15 @@ private lemma embedqz_face_iterate (hqz : ValidQuiz rc x0c qz) (hfit : Gm.Fitqz 
   rw [hp, getD_eq_getElem' _ _ hi, getD_eq_getElem' _ _ hi']
   exact iterate_faceIndex_face_iterate _ har (cface_symm hy) n
 
-/-- **Face commutation** (Gonthier's `embedqz_face`): on the kernel, `embedqz` commutes with
-`face`. -/
+/-- **Face commutation** (Gonthier's `embedqz_face`): if `qz` is valid for `rc` at `x0c`
+(`ValidQuiz`) and fits `Gm` at `x0m` (`Fitqz`), then on the kernel of `rc`, `embedqz` commutes
+with `face`. -/
 theorem embedqz_face (hqz : ValidQuiz rc x0c qz) (hfit : Gm.Fitqz x0m qz) (x : Gc.Dart)
     (hx : Gc.kernel rc x) : embedqz x0m x0c qz (Gc.face x) = Gm.face (embedqz x0m x0c qz x) :=
   (embedqz_face_iterate hqz hfit hx 1).1
 
-/-- **Arity preservation** (Gonthier's `embedqz_arity`): on the kernel, `embedqz` preserves
+/-- **Arity preservation** (Gonthier's `embedqz_arity`): if `qz` is valid for `rc` at `x0c`
+(`ValidQuiz`) and fits `Gm` at `x0m` (`Fitqz`), then on the kernel of `rc`, `embedqz` preserves
 arities. -/
 theorem embedqz_arity (hqz : ValidQuiz rc x0c qz) (hfit : Gm.Fitqz x0m qz) (x : Gc.Dart)
     (hx : Gc.kernel rc x) : Gm.arity (embedqz x0m x0c qz x) = Gc.arity x :=
@@ -755,9 +757,9 @@ theorem embedqz_rlinked (hGm : Gm.PlainCubic) (hGc : Gc.PlainQuasicubic rc)
   intro y1 hy1 y2 hy2
   exact reach_trans (hconn' y1 hy1).1 (hconn' y2 hy2).2
 
-/-- **Quiz preembedding** (Gonthier's `quiz_preembedding`): a quiz valid for the configuration
-`Gc` with ring `rc` that also fits a plain cubic map `Gm` at `x0m` yields a preembedding of the
-kernel of `rc` into `Gm`. -/
+/-- **Quiz preembedding** (Gonthier's `quiz_preembedding`): for a configuration `Gc` that is
+plain and quasicubic for its ring `rc` (`hGc`), a quiz valid for `rc` that also fits a plain
+cubic map `Gm` at `x0m` yields a preembedding of the kernel of `rc` into `Gm`. -/
 theorem quiz_preembedding {Gm Gc : Hypermap} {rc : List Gc.Dart} (hGm : Gm.PlainCubic)
     (hGc : Gc.PlainQuasicubic rc) {x0m : Gm.Dart} {x0c : Gc.Dart} {qz : Quiz}
     (hqz : ValidQuiz rc x0c qz) (hfit : Gm.Fitqz x0m qz) :
