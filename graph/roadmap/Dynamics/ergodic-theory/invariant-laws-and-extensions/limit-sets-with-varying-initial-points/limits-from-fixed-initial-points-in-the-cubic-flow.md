@@ -1,0 +1,32 @@
+# Limits from fixed initial points in the cubic flow
+
+For the decoupled cubic flow, the trajectory from a single initial point $(a,b)$ has the forward limit
+
+$$
+\lim_{t\to\infty}\Phi(t,(a,b))=
+\begin{cases}(-1,0),&a<0,\\(0,0),&a=0,\\(1,0),&a>0.\end{cases}
+$$
+
+In particular, for every open ball $B_r(0)$ of positive radius centered at the origin, the union of the individual forward omega-limits is exactly $\{(-1,0),(0,0),(1,0)\}$. Here an individual omega-limit means the omega-limit of a singleton.
+
+## Depends on
+
+- [Decoupled cubic flow in the plane](decoupled-cubic-flow-in-the-plane.md)
+- [Omega-limit of an initial set](omega-limit-of-an-initial-set.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+
+## Proof depends on
+
+- [Monotone convergence from below](../../../smooth-dynamics/stability-of-equilibria/tendsto-of-forall-mem-ico-pos.md)
+- [Monotone convergence from above](../../../smooth-dynamics/stability-of-equilibria/tendsto-of-forall-mem-ioc-neg.md)
+- [Solutions trapped in an interval](../../../smooth-dynamics/stability-of-equilibria/exists-forall-has-deriv-at-mem-icc.md)
+- [Forward uniqueness](../../../smooth-dynamics/stability-of-equilibria/eq-on-ici-of-is-integral-curve-on.md)
+- [Scalar exponential solution](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
+
+## Expansion
+
+Attach the signs of the scalar cubic between and beyond its three zeros, and the decay of the independent second coordinate, used in the example (8.3)–(8.5), pp. 229–230.
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=241), AMS Graduate Studies in Mathematics 140, §8.1, pp. 229–230, (8.3), (8.5), and pp. 231, 233, the half-plane basins of the two endpoint equilibria.
