@@ -26,7 +26,9 @@ open BooleanCube
 numbers assigned to other leaves. An internal node carries both subtrees’ labelings.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.30, p. 89. -/
+May 2021 edition, Definition 3.13, p. 73, permits real labels in a decision tree with no
+repeated path query. Exercise 3.30, p. 89, asks about a specified leaf label. The separate
+recursive labeling is defined here. -/
 def RealLeafLabels {E : Type*} : StatMech.OSSS.DecisionTree E → Type
   | .leaf _ => ℝ
   | .node _ t u => RealLeafLabels t × RealLeafLabels u
@@ -35,7 +37,9 @@ def RealLeafLabels {E : Type*} : StatMech.OSSS.DecisionTree E → Type
 specified by each inspected bit and return the number on the leaf reached.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.30, p. 89. -/
+May 2021 edition, Definition 3.13, p. 73, describes traversal to a real-labeled leaf without
+repeated path queries. The evaluator on these labeled trees, including repeated queries, is
+defined here. -/
 def readLeaf {E : Type*} : (T : StatMech.OSSS.DecisionTree E) → T.RealLeafLabels → (E → Bool) → ℝ
   | .leaf _, b, _ => b
   | .node i t u, b, x => if x i then t.readLeaf b.1 x else u.readLeaf b.2 x
@@ -57,11 +61,9 @@ $b$, some parity of those positions has coefficient of magnitude at least $|b|/2
 real-valued output function.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.30, p. 89 (states, for decision trees in which no
-coordinate repeats on a root-to-leaf path, that a leaf at depth $k$ labeled $b$ gives some
-Fourier coefficient of magnitude at least $|b|/2^k$); the source does not state that this
-coefficient can be taken on a set of the queried positions. The query count here omits
-repetitions on a path. -/
+May 2021 edition, Exercise 3.30, p. 89, asks for a spectral maximum of at least $|b|/2^k$ from
+a depth-$k$ leaf of label $b$. For an actual run the support restricted to its queried
+positions and the bound using distinct positions when queries repeat are proved here. -/
 theorem shallow_leaf_fourier_correlation {n : ℕ} (T : StatMech.OSSS.DecisionTree (Fin n))
     (label : T.RealLeafLabels) (a : BoolCube n) :
     let J := T.queried a
