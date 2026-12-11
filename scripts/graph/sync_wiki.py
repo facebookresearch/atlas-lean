@@ -103,7 +103,9 @@ has none, laid out as above but with none of the parts generate_wiki splits a fo
 kept_layout), an annotation row for each page or folder page it adds, among its links file's rows in path order (see
 insert_rows), the copies of the parts that list a page or a folder it adds, and the baseline entries a whole run would
 change because of the changes: the digests of its own declarations and of those whose docstring they edit, and the
-entries of those they remove. It names each page whose declaration's docstring the changes edit or remove, for a reader.
+entries of those they remove. It names each page whose declaration's docstring the changes edit or remove, for a reader,
+and each page of a row taken from a docstring that they re-point to another declaration, add, move to another page or
+links file, or newly mark so, when the page is not the one its declaration's docstring gives (see row_changes).
 It writes no page for any other declaration, such as an older one of a module the changes touch, and neither the area
 catalog nor the coverage summary: the run over the whole project refreshes those. A link the changes leave naming a
 declaration the Lean no longer has, or a held marker they leave unusable, is an error, and the run then writes nothing:
@@ -3574,8 +3576,9 @@ def link_view(index) -> dict:
     (row, declaration), the row by its article id or else its page, with where each such row is, and apart each
     association of a row's declaration with a duplicate it lists where *index* lacks either, by the row, the duplicate,
     the declaration and the end that is gone, once for each such end; the problems of the held markers (see
-    held_markers) and of the duplicates lists (see duplicate_markers), by their keys, with their texts; and the rows
-    Autoform cannot read one way only (credit_problems and owner_problems), for which a run writes nothing."""
+    held_markers) and of the duplicates lists (see duplicate_markers), by their keys, with their texts; the rows
+    Autoform cannot read one way only (credit_problems and owner_problems), for which a run writes nothing; and each
+    row about a page, by its article id or else its page, with what row_changes compares of it."""
     rows = numbered_rows()
     stale: dict[tuple[str, str], list[str]] = defaultdict(list)
     # Which of them name a declaration the row does not credit: the repair differs, not the link.
@@ -3585,10 +3588,18 @@ def link_view(index) -> dict:
     # row keeping its credit, and a stale declaration's row is relinked.
     stale_duplicates: dict[tuple[str, str, str | None, str], list[str]] = defaultdict(list)
     files: dict[Path, list[dict]] = defaultdict(list)
+    # Each row about a page, by its article id or else its page: the declaration it credits, its page, its links file,
+    # and whether it is marked as taken from a docstring (see row_changes).
+    states: dict[str, tuple[str | None, str, str, bool]] = {}
     for path, number, row in rows:
         files[path].append(row)
         # Each declaration of this project the row names, whatever its role: the one it credits, and the others.
         credited = lean_name(row)
+        if subject_path(row) is not None:
+            extensions = row.get("extensions")
+            own = extensions.get(OWN) if isinstance(extensions, dict) else None
+            states[row.get("id") or page_name(row)] = (credited, page_name(row), path.name,
+                                                       isinstance(own, dict) and own.get("from") == "docstring")
         gone = [name for name in dict.fromkeys(name for name, _role, _place in lean_ends(row).own)
                 if not declared(name, index)]
         references.update((row.get("id") or page_name(row), name) for name in gone if name != credited)
@@ -3666,7 +3677,7 @@ def link_view(index) -> dict:
     listing_problems = duplicate_markers(keyed)[1]
     return {"stale": dict(stale), "references": references, "stale_duplicates": dict(stale_duplicates),
             "held_problems": Counter(held_problems), "duplicate_problems": Counter(key for key, _ in listing_problems),
-            "duplicate_texts": dict(listing_problems), "unreadable": broken + +excess + others}
+            "duplicate_texts": dict(listing_problems), "unreadable": broken + +excess + others, "rows": states}
 
 
 # The problems credit_problems and owner_problems give a page with several rows, and a declaration with several pages,
@@ -3782,6 +3793,9 @@ class Plan:
     duplicates: list[str] = field(default_factory=list)
     # Those of them the run was told to withhold (--withhold), which get none either.
     withheld: list[str] = field(default_factory=list)
+    # The pages of the rows taken from a docstring that the changes re-point, add, move or newly mark so, which are not
+    # the page their declaration's docstring gives, for an editor to check (see row_changes).
+    row_changes: list[str] = field(default_factory=list)
 
     def in_step(self) -> bool:
         return not (self.missing or self.digests or self.parts or self.blocking or self.problems)
@@ -3795,7 +3809,7 @@ NOTHING = {"lean files": 0, "added": 0, "changed": 0, "removed": 0}
 
 
 def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset[str],
-                withheld: frozenset[str] = frozenset()) -> Plan:
+                withheld: frozenset[str] = frozenset(), read_targets=None, base_page=None) -> Plan:
     """What a run scoped to the changes from a base has to do on the wiki at hand, given *base*, the base's views (see
     lean_view, link_view and base_view), and *head*, the working tree's Lean view. An own declaration that *withheld*
     names gets no page, as one held back gets none, and is listed (Plan.withheld): a graph-sync batch withholds those
@@ -3808,7 +3822,11 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
     declaration's and each whose docstring they edit takes its digest, and each declaration they remove from the pages,
     or from the Lean, loses its entry, but for a page whose declaration lost its docstring, which keeps the entry the
     base's baseline had; the baseline at hand only says which of them are still to write. A page whose declaration's
-    docstring the changes edit or remove is named for a reader whatever the baseline says. A link that names a
+    docstring the changes edit or remove is named for a reader whatever the baseline says, and so is the page of a row
+    taken from a docstring that they re-point, add, move or newly mark so, when it is not the page the docstring gives
+    (see row_changes): *targets*, or, when there are none, as when only the wiki changed, those *read_targets*() gives,
+    read only then; a row that only moved is compared with the base's page at its old place, *base_page*(page) (see
+    page_at). A link that names a
     declaration the Lean no longer has, or a held marker's problem or a duplicates list's, is the changes' when the base
     did not have it; a declaration a row lists as a duplicate gets no page, as one held back gets none. An
     own declaration's page must be a file, listed on its folder page, as must each folder on its way that the base did
@@ -3834,6 +3852,9 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
                      if old[key] != now[key] and key in named]
     changed_pages += [f"{key} ({os.path.relpath(named[key], wiki.ROADMAP)}; docstring removed)"
                       for key in sorted(old.keys() - now.keys()) if key in named and documented(key, index) is False]
+    rows_changed = row_changes(base["rows"], links["rows"],
+                               lambda: keyed or {key: target for target in (read_targets() if read_targets else [])
+                                                 if (key := declaration_key(target))}, base_page)
     blocking = [(f"{where} names {name}, which no longer name one declaration of the Lean: link the row to the one it "
                  "means, by its full name, and keep its article id, or remove them and keep the page as a planned page"
                  if name.endswith(BY_MODULE_AND_NAME) else
@@ -3889,7 +3910,55 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
                         "removed": len(old.keys() - now.keys())},
                 duplicates=[key for key in own if key not in named and key not in held and key in twins],
                 withheld=[key for key in own if key not in named and key not in held and key not in twins
-                          and key in withheld])
+                          and key in withheld],
+                row_changes=rows_changed)
+
+
+def row_changes(before: dict[str, tuple], after: dict[str, tuple], keyed, base_page=None) -> list[str]:
+    """The pages of the rows taken from a docstring that *after* re-points, adds, moves or newly marks so, compared with
+    *before* (both as link_view gives them), which are not the page their declaration's docstring gives: each with its
+    declaration, how its row changed and why. A row whose declaration, page, links file and mark are as they were is
+    not compared, nor is one no longer marked: its page is an editor's. Nor is one that only moved, to another page or
+    links file, when its page's text is the base's page at its old place, *base_page*(page): a move that changes
+    nothing of a page names nothing, though the page differs from its docstring's, as an editor may have made it.
+    *keyed*() gives the targets by declaration (declaration_key), asked for only when a row needs them; a page's text
+    is compared as page_text writes it, its frontmatter and Lean sections left out."""
+    def text_of(page: str | None) -> str | None:
+        return None if page is None else without_sections(split_frontmatter(page)[1], LEAN_SECTIONS)
+
+    found, targets = [], None
+    for identity, (name, page, links, fed) in sorted(after.items(), key=lambda item: item[1][1:3]):
+        was = before.get(identity)
+        if not fed or was == (name, page, links, True):
+            continue
+        how = ("added" if was is None else "newly marked as taken from a docstring" if not was[3]
+               else "re-pointed" if was[0] != name else "moved")
+        path = wiki.ROADMAP / page
+        text = text_of(path.read_text()) if path.is_file() else None
+        if how == "moved" and text is not None and base_page is not None and text_of(base_page(was[1])) == text:
+            continue
+        targets = keyed() if targets is None else targets
+        target = targets.get(name) if name else None
+        if target is None:
+            why = "its declaration has no docstring the page could be taken from"
+        elif text is None:
+            why = "it is no page"
+        elif text != page_text(dataclasses.replace(target, path=path))[0]:
+            why = "its text is not the page its declaration's docstring gives"
+        else:
+            continue
+        found.append(f"{name or 'no declaration'} ({page}; its row {how}: {why})")
+    return found
+
+
+def page_at(tree: str, page: str) -> str | None:
+    """The text of the page *page*, by its path in the roadmap, in *tree*, a commit or a tree as seen gives it in the
+    checkout's folder; None when it has none there, or none in UTF-8."""
+    path = f"{wiki_folder()}/{graph_folder.ROADMAP}/{page}"
+    try:
+        return git("cat-file", "blob", ":".join((tree, path))).decode("utf-8")
+    except (GitError, UnicodeDecodeError):
+        return None
 
 
 def page_problems(key: str, page: Path, folders: set[str], folder_rows: set[Path],
@@ -4026,6 +4095,8 @@ def print_plan(plan: Plan, base: str) -> None:
                                                                  for key, value in plan.digests.items()]),
                         ("Part lists whose copy lacks an entry of the changes, to refresh", plan.parts),
                         ("Pages whose declaration's docstring changed, to check", plan.changed),
+                        ("Pages of rows taken from a docstring that the changes re-point, add, move or newly mark so, "
+                         "which are not the page the docstring gives, to check", plan.row_changes),
                         ("Documented declarations the changes add that the Lean index lacks, for an editor",
                          plan.unindexed)):
         print(f"{title}: {len(rows)}")
@@ -4218,7 +4289,7 @@ def run_scoped(argv: list[str]) -> int:
                 "schema": "atlas-graph-sync/v1", "base": base, "check": options.check, "fix": fix,
                 "lean_files": sorted(lean), "counts": {**NOTHING, "lean files": len(lean)}, "new": {}, "missing": [],
                 "held": [], "duplicates": [], "withheld": [], "digests": {}, "parts": [], "changed": [],
-                "errors": errors, "unindexed": [],
+                "row_changes": [], "errors": errors, "unindexed": [],
                 "in_step": False, "wiki_changes": "other" if graph or staged_graph else "none", "written": [],
                 "differences": [f"{path}: the sync writes no link or other kind of file" for path in linked
                                 if path.replace(os.sep, "/") in graph]},
@@ -4237,7 +4308,7 @@ def run_scoped(argv: list[str]) -> int:
             else:
                 generated = wiki.generate(None, None, targets, index, unindexed)
             head, old = lean_view(index, targets, unindexed, lean), waiting()
-            plan = scoped_plan(old, head, index, targets, lean, withheld)
+            plan = scoped_plan(old, head, index, targets, lean, withheld, base_page=lambda page: page_at(tree, page))
         elif graph:
             # Only the wiki changed: one index serves both sides, and no declaration is the changes' own.
             index = index_project(wiki.ROOT, exclude_roots=EXCLUDED)
@@ -4248,7 +4319,8 @@ def run_scoped(argv: list[str]) -> int:
                 with relocated(vault=Path(scratch).resolve() / name):
                     old = {**head, **link_view(index), "folders": base_folders(tree, name),
                            "baseline": base_baseline(tree)}
-            plan = scoped_plan(old, head, index, targets, lean, withheld)
+            plan = scoped_plan(old, head, index, targets, lean, withheld,
+                               lambda: load_targets(index, wiki.load_taxonomy())[0], lambda page: page_at(tree, page))
         else:
             # Nothing the sync reads changed, as in a pull request of documentation or tooling alone.
             plan = Plan(new={}, missing=[], held=[], digests={}, changed=[], blocking=[], parts=[], problems=[],
@@ -4260,7 +4332,8 @@ def run_scoped(argv: list[str]) -> int:
                     "lean_files": sorted(lean), "counts": plan.counts, "new": plan.new, "missing": plan.missing,
                     "held": plan.held, "duplicates": plan.duplicates, "withheld": plan.withheld,
                     "digests": plan.digests, "parts": plan.parts,
-                    "changed": plan.changed, "errors": plan.blocking + plan.problems, "unindexed": plan.unindexed}
+                    "changed": plan.changed, "row_changes": plan.row_changes, "errors": plan.blocking + plan.problems,
+                    "unindexed": plan.unindexed}
     if options.check:
         real = wiki.VAULT
 

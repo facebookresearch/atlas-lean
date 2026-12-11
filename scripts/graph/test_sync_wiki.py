@@ -4334,6 +4334,122 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["missing"], report["fix"]), (1, ["Ext.third"], fix), out + err)
         self.assertIn(f"  {fix}\n", out)
 
+    # What row_changes says of a page that is not the one its declaration's docstring gives.
+    NOT_ITS_DOCSTRING = "its text is not the page its declaration's docstring gives"
+
+    def fed_base(self) -> None:
+        """A base whose Lagrange row is marked as taken from its docstring, as is the row of the page the sync writes
+        for a new declaration, Ext.fresh; both pages are what their docstrings give."""
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        self.assertEqual(self.run_sync()[0], 0)
+        self.mark("Ext.lagrange")
+        self.base = self.commit("rows taken from docstrings")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["row_changes"]), (0, []), out + err)
+
+    def mark(self, name: str, marked: bool = True) -> None:
+        """Mark the row crediting *name* as taken from its docstring, or take the mark away."""
+        links = self.root / "graph/links/Algebra.jsonl"
+        rows = [json.loads(line) for line in links.read_text().splitlines()]
+        for row in rows:
+            if sync.lean_name(row) == name:
+                if marked:
+                    row["extensions"] = {"org.atlas-wiki": {"from": "docstring"}}
+                else:
+                    row.pop("extensions")
+        links.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    def test_two_docstring_rows_swapped_name_both_pages(self) -> None:
+        # Each row now credits the other's declaration: neither page is what its new declaration's docstring gives,
+        # though no docstring changed.
+        self.fed_base()
+        links = self.root / "graph/links/Algebra.jsonl"
+        text = links.read_text().replace('"Ext.lagrange"', '"Ext.swap"').replace('"Ext.fresh"', '"Ext.lagrange"')
+        links.write_text(text.replace('"Ext.swap"', '"Ext.fresh"'))
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["changed"], [])
+        self.assertEqual(report["row_changes"], [
+            f"Ext.lagrange (Algebra/groups/group-basics/fresh.md; its row re-pointed: {self.NOT_ITS_DOCSTRING})",
+            f"Ext.fresh (Algebra/groups/group-basics/lagrange.md; its row re-pointed: {self.NOT_ITS_DOCSTRING})"])
+        self.assertIn("which are not the page the docstring gives, to check: 2\n", out)
+
+    def test_an_added_or_moved_docstring_row_names_a_page_its_docstring_does_not_give(self) -> None:
+        self.fed_base()
+        folder = self.root / "graph/roadmap/Algebra/groups/group-basics"
+        links = self.root / "graph/links/Algebra.jsonl"
+        # Added: a page by hand for Ext.backlog, marked as taken from its docstring.
+        self.write("graph/roadmap/Algebra/groups/group-basics/backlog.md", "# Backlog\n\nWritten by hand.\n")
+        (folder / "README.md").write_text((folder / "README.md").read_text() + "- [Backlog](backlog.md)\n")
+        row = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/backlog.md"}],
+               "id": "af_" + "b" * 24, "object": [{"location": {"declaration": "Ext.backlog"}}],
+               "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
+        links.write_text(links.read_text() + json.dumps(row) + "\n")
+        # Moved: Fresh's page and row to another name, its text edited on the way; Lagrange's page, edited in place, is
+        # no row's change.
+        (folder / "fresh.md").rename(folder / "fresh-result.md")
+        (folder / "fresh-result.md").write_text("# Fresh\n\nA new result, edited.\n")
+        (folder / "README.md").write_text((folder / "README.md").read_text().replace("(fresh.md)", "(fresh-result.md)"))
+        links.write_text(links.read_text().replace("group-basics/fresh.md", "group-basics/fresh-result.md"))
+        (folder / "lagrange.md").write_text("# Lagrange\n\nEdited by hand.\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], [
+            f"Ext.backlog (Algebra/groups/group-basics/backlog.md; its row added: {self.NOT_ITS_DOCSTRING})",
+            f"Ext.fresh (Algebra/groups/group-basics/fresh-result.md; its row moved: {self.NOT_ITS_DOCSTRING})"])
+        # The page a moved row names, unedited, is what its docstring gives: nothing to check.
+        (folder / "fresh-result.md").write_text("# Fresh\n\nA new result.\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], [
+            f"Ext.backlog (Algebra/groups/group-basics/backlog.md; its row added: {self.NOT_ITS_DOCSTRING})"])
+
+    def test_a_moved_docstring_row_names_its_page_only_once_the_move_changes_it(self) -> None:
+        # A docstring page may already differ from what its docstring gives (an editor's hand, an older renderer): a
+        # row that only moves, to another page or another links file, names nothing unless the move changes the page's
+        # text, and then only when the page is not what its docstring gives.
+        self.fed_base()
+        folder = self.root / "graph/roadmap/Algebra/groups/group-basics"
+        (folder / "lagrange.md").write_text("# Lagrange\n\nEdited by hand.\n")
+        self.base = self.commit("an edited docstring page")
+        links = self.root / "graph/links/Algebra.jsonl"
+        moved = ("Ext.lagrange (Algebra/groups/group-basics/lagrange-theorem.md; its row moved: "
+                 f"{self.NOT_ITS_DOCSTRING})")
+        (folder / "lagrange.md").rename(folder / "lagrange-theorem.md")
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text().replace("(lagrange.md)", "(lagrange-theorem.md)"))
+        links.write_text(links.read_text().replace("group-basics/lagrange.md", "group-basics/lagrange-theorem.md"))
+        self.assertEqual(self.run_sync("--check")[3]["row_changes"], [])
+        (folder / "lagrange-theorem.md").write_text("# Lagrange\n\nEdited again.\n")
+        self.assertEqual(self.run_sync("--check")[3]["row_changes"], [moved])
+
+    def test_a_docstring_row_moved_to_another_links_file_alone_names_nothing(self) -> None:
+        # Its page already differs from what its docstring gives, and stays as it was.
+        self.fed_base()
+        self.write("graph/roadmap/Algebra/groups/group-basics/lagrange.md", "# Lagrange\n\nEdited by hand.\n")
+        self.base = self.commit("an edited docstring page")
+        links = self.root / "graph/links/Algebra.jsonl"
+        rows = links.read_text().splitlines()
+        links.write_text("".join(f"{row}\n" for row in rows if '"Ext.lagrange"' not in row))
+        self.write("graph/links/Extra.jsonl", "".join(f"{row}\n" for row in rows if '"Ext.lagrange"' in row))
+        self.assertEqual(self.run_sync("--check")[3]["row_changes"], [])
+
+    def test_a_row_newly_marked_as_taken_from_a_docstring_names_its_page(self) -> None:
+        # The base's Lagrange row has no mark; the changes add it to a page an editor wrote.
+        self.write("graph/roadmap/Algebra/groups/group-basics/lagrange.md", "# Lagrange\n\nEdited by hand.\n")
+        self.mark("Ext.lagrange")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], ["Ext.lagrange (Algebra/groups/group-basics/lagrange.md; its row newly "
+                                                 f"marked as taken from a docstring: {self.NOT_ITS_DOCSTRING})"])
+
+    def test_an_unchanged_or_unmarked_docstring_row_is_not_compared(self) -> None:
+        # An edit to a page whose row the changes leave as it was is not compared with its docstring's page, nor is the
+        # page of a row the changes take the mark from: it is an editor's.
+        self.fed_base()
+        self.write("graph/roadmap/Algebra/groups/group-basics/lagrange.md", "# Lagrange\n\nEdited by hand.\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], [])
+        self.mark("Ext.lagrange", marked=False)
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], [])
+
     def test_a_docstring_edit_rewrites_its_digest_and_names_its_page(self) -> None:
         self.groups(lagrange="The order of a subgroup divides the order of a finite group.")
         status, out, err, report = self.run_sync("--check")
