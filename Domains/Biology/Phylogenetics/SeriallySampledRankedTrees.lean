@@ -61,7 +61,7 @@ instance (i d : ℕ) : Finite (Mergers i d) := by
     exact inferInstanceAs (Finite (LineagePair (i + d + 1) × Mergers i d))
 
 private theorem rankedCount_pos (i : ℕ) : 0 < rankedCount i :=
-  Finset.prod_pos fun k hk => Nat.choose_pos (Finset.mem_Icc.mp hk).1
+  Finset.prod_pos fun _ hk => Nat.choose_pos (Finset.mem_Icc.mp hk).1
 
 private theorem card_mergers_mul (i d : ℕ) (hi : 0 < i) :
     Nat.card (Mergers i d) * rankedCount i = rankedCount (i + d) := by

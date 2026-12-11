@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.SeriallySampledRankedTrees
+import Mathlib.Data.Sigma.Basic
 
 /-! # Boundary cases and labeled witnesses for serially sampled histories -/
 
@@ -37,9 +38,7 @@ private abbrev Both := (univ : Finset (Fin 2))
 private def first : ↥Both := ⟨0, mem_univ _⟩
 private def second : ↥Both := ⟨1, mem_univ _⟩
 
-private def rootMerge : RankedHistory 2 := fun t =>
-  ⟨univ, by have ht : t.val = 0 := by have := t.isLt; omega
-            simp [ht]⟩
+private def rootMerge : RankedHistory 2 := fun _ => ⟨univ, by simp⟩
 
 -- The younger labels C,D survive to the older epoch without merging. Both older samples A,B
 -- are unary. The only remaining merger creates the root above A and B.
@@ -48,13 +47,13 @@ private def twoTree (assignment : ↥Both ≃ ↥Both) : History true [2] 2 :=
 
 private theorem twoTree_injective : Function.Injective twoTree := by
   intro σ τ h
-  simpa [twoTree] using h
+  simpa [twoTree, Sigma.mk.inj_iff] using h
 
 -- C matches A versus B; the swap cannot be removed by exchanging the root's children.
 example : twoTree (Equiv.refl _) ≠ twoTree (Equiv.swap first second) := by
   intro h
   have he := twoTree_injective h
   have hv := congrArg (fun e : ↥Both ≃ ↥Both => (e first).val) he
-  simpa [first, second] using hv
+  simp [first, second] at hv
 
 end DomainsTest.Biology.Phylogenetics.SeriallySampledRankedTrees
