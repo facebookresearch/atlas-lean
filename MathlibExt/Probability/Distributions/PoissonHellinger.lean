@@ -29,7 +29,8 @@ For nonnegative rates `r,u`, order `0 < t < 1`, and real `s,d`, the sum of the p
 Poisson masses to powers `t,1-t`, weighted by `exp (s k + d)`, is
 `exp (r^t u^(1-t) exp s - t r - (1-t) u + d)`. In particular `s=d=0` gives the affinity
 of order `t`, including when a rate vanishes.
-Sources: Kammerer and Stummer, arXiv:1005.3758v1, equations (7)–(9) and (22). -/
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, equations (7)–(9) and (22);
+the tilt for arbitrary real `s,d` and the extension to either rate zero are derived here. -/
 theorem hasSum_poissonMeasure_hellinger_exp (r u : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (s d : ℝ) :
     HasSum (fun k : ℕ => (poissonMeasure r).real {k} ^ (t : ℝ) *
       (poissonMeasure u).real {k} ^ (1 - (t : ℝ)) * exp (s * k + d))

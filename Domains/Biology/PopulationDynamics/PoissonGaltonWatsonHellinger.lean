@@ -37,7 +37,11 @@ noncomputable def pathMass (α β : ℝ≥0) : (n : ℕ) → ℕ → (Fin n → 
   | 0, _, _ => 1
   | n + 1, x, w => (poissonMeasure (α + β * x)).real {w 0} * pathMass α β n (w 0) (Fin.tail w)
 
-private theorem mass_nonneg (α β : ℝ≥0) (n x : ℕ) (w : Fin n → ℕ) :
+/-- **Nonnegative path masses.**
+For nonnegative immigration and offspring means `α,β`, any horizon and initial count, the
+joint mass of any observed path is nonnegative.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, §2, equations (5)–(9). -/
+theorem mass_nonneg (α β : ℝ≥0) (n x : ℕ) (w : Fin n → ℕ) :
     0 ≤ pathMass α β n x w := by
   induction n generalizing x with
   | zero => exact zero_le_one
@@ -70,7 +74,11 @@ Sources: Kammerer and Stummer, arXiv:1005.3758v1, equations (3), (7)–(9). -/
 noncomputable def hellinger (αA βA αH βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (n x : ℕ) : ℝ :=
   ∑' w, pathMass αA βA n x w ^ (t : ℝ) * pathMass αH βH n x w ^ (1 - (t : ℝ))
 
-private theorem hasSum_mix (αA βA αH βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (n x : ℕ) :
+/-- **Convergence of the Hellinger sum.**
+For nonnegative Poisson rates, order `0 < t < 1`, any horizon `n` and initial count `x`,
+the geometric mixture of the joint masses has sum equal to the finite-path Hellinger integral.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, equations (3) and (9). -/
+theorem hasSum_mix (αA βA αH βH : ℝ≥0) (t : Set.Ioo (0 : ℝ) 1) (n x : ℕ) :
     HasSum (fun w => pathMass αA βA n x w ^ (t : ℝ) * pathMass αH βH n x w ^ (1 - (t : ℝ)))
       (hellinger αA βA αH βH t n x) := by
   apply Summable.hasSum
