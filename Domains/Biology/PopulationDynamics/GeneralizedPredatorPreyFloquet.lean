@@ -98,9 +98,13 @@ noncomputable def Rates.normalizedField (r : Rates) (p z : ℝ × ℝ) : Fin 2 �
   let m := r.mortality (z.2 * p.2) / r.mortality p.2
   ![b 0 * (s - z.1) - b 1 * (g - z.1), b 2 * (g - z.2) - b 3 * (m - z.2)]
 
-/-- Let `p,q` solve (17) and let `p(t)` have positive densities and nonzero reference rates.
-The derivative of their componentwise ratio at `t` is the normalized vector field at that ratio.
-In particular the reference orbit has both relative densities one.
+/-- The two relative densities have the normalized field as their derivative at `t`,
+and the reference orbit has relative densities `(1,1)`.
+
+* `p` solves (17).
+* `q` solves the same equations (17).
+* Both components of `p(t)` are positive.
+* `S`, `G`, and `M` are nonzero at their respective reference arguments at `t`.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §3, (18)–(21). -/
 theorem normalized_orbit {r : Rates} {p q : ℝ → ℝ × ℝ} (hp : r.IsOrbit p) (hq : r.IsOrbit q)
@@ -138,9 +142,12 @@ private theorem linear_pair (L : ℝ × ℝ →L[ℝ] ℝ) (x y : ℝ) :
   rw [show (x, y) = x • ((1, 0) : ℝ × ℝ) + y • (0, 1) by ext <;> simp]
   simp only [map_add, map_smul, smul_eq_mul]
 
-/-- Along an orbit `p` of (17), suppose the reference densities are positive, the rates are
-nonzero and differentiable at `p(t)`. The derivatives of the four scale ratios at `t` are the
-four components of the moduli field with elasticities calculated from those same rates.
+/-- The four scale ratios have derivative given by the moduli field (24) at `t`.
+
+* The reference path `p` solves (17).
+* At `p(t)` both densities are positive and all three reference rates are nonzero.
+* `S` at the prey density, `G` at the density pair, and `M` at the predator density are
+  differentiable.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, Theorem 4.2, (24). -/
 theorem scale_hasDerivAt {r : Rates} {p : ℝ → ℝ × ℝ} (hp : r.IsOrbit p) (t : ℝ)
@@ -173,10 +180,13 @@ theorem scale_hasDerivAt {r : Rates} {p : ℝ → ℝ × ℝ} (hp : r.IsOrbit p)
     dsimp [moduliField, Rates.scale, Rates.elasticity, Function.comp_def]
     field_simp
 
-/-- If the moduli flow for `e` has no `T`-periodic solution with a prey or predator gain–loss
-imbalance at some time, no nonconstant `T`-periodic orbit realizes `e` with positive densities and
-nonzero differentiable rates everywhere. Excluding only these solutions suffices: balanced constant
-scales solve the moduli equations for any elasticities but yield no cycling population.
+/-- No nonconstant `T`-periodic orbit can realize `e` with positive densities and nonzero,
+differentiable rates along it, under the following hypothesis.
+
+* The moduli equations for `e` have no `T`-periodic solution with a prey or predator gain–loss
+  imbalance at some time.
+
+Balanced constant scales solve the moduli equations for any elasticities but cannot yield a cycle.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, Corollary 4.3; imbalance refinement derived here. -/
 theorem no_orbit_of_no_periodic_scales {T : ℝ} {e : ℝ → Fin 4 → ℝ}
@@ -209,9 +219,12 @@ def jacobian (b e : Fin 4 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![b 0 * (e 0 - 1) - b 1 * (e 1 - 1), -b 1 * e 2;
     b 2 * e 1, b 2 * (e 2 - 1) - b 3 * (e 3 - 1)]
 
-/-- At a reference state `p` with differentiable rates, vary the relative densities through `(1,1)`
-at velocity `(a,c)`. The derivative of the normalized field on this line is `J (a,c)`. For model
-interpretation the denominators are nonzero; the formula also holds with Lean's totalized division.
+/-- Along the line through the normalized state `(1,1)` at any velocity `(a,c)`, the
+normalized field has derivative `J (a,c)`.
+
+* The three rates are differentiable at their reference arguments at `p`.
+
+Model interpretation uses nonzero denominators; the identity holds even for totalized division.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §3, derivative of (21). -/
 theorem normalizedField_direction {r : Rates} {p : ℝ × ℝ}
@@ -243,17 +256,22 @@ theorem normalizedField_direction {r : Rates} {p : ℝ × ℝ}
       div_eq_mul_inv]
     ring
 
-/-- For positive-density orbits the relative phase velocity is `(βs-β₁, β₂-βm)`, namely
-`(u'/u,v'/v)` by (17). This definition takes the four scales in the model's order.
+/-- The relative phase velocity is `(βs-β₁, β₂-βm)`. For a positive-density orbit of (17),
+these differences equal `(u'/u,v'/v)` by the definitions of the four scales.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §2.2 and (17)–(20); phase coordinates derived here. -/
 def phaseVelocity (b : Fin 4 → ℝ) : Fin 2 → ℝ := ![b 0 - b 1, b 2 - b 3]
 
-/-- Let a positive reference orbit solve (17), have differentiable and nonzero rates along it,
-and return after period `T`, with nonzero relative velocity at time zero. Suppose its normalized
-Jacobian depends continuously on time. There exists a principal fundamental matrix of that
-linearization whose characteristic polynomial after one period is `(X-1)(X-exp(∫₀ᵀ H(t) dt))`,
-where `H=βs(sx-1)-β₁(gx-1)+β₂(gy-1)-βm(my-1)`, also when the second root equals one.
+/-- There is a principal fundamental matrix of the normalized linearization whose
+characteristic polynomial after one period is `(X-1)(X-exp(∫₀ᵀ H(t) dt))`, where
+`H=βs(sx-1)-β₁(gx-1)+β₂(gy-1)-βm(my-1)`. The second root may equal one.
+
+* `p` solves (17).
+* `p` is `T`-periodic.
+* At every time the densities are positive and all three rates are nonzero.
+* The three rates are differentiable at their reference arguments at every time.
+* The relative velocity `(βs-β₁, β₂-βm)` at zero is nonzero.
+* The normalized Jacobian is continuous in time.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, §2.2 and §3, (21)–(22). -/
 theorem floquet_charpoly {r : Rates} {p : ℝ → ℝ × ℝ} {T : ℝ} (hp : r.IsOrbit p)
@@ -302,16 +320,19 @@ private theorem coeff_mul {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Conti
     (hg : Continuous g) (pf : Function.Periodic f T) (pg : Function.Periodic g T) :
     ℱ hT (f * g) = ℱ hT f ⋆ ℱ hT g := funext fun k ↦ (hasSum_product hT hf hg pf pg k).tsum_eq.symm
 
-/-- Suppose `T > 0`, the four real scale functions `b` and four elasticity functions `e` are
-continuous and `T`-periodic, and the scale derivatives satisfy (24). At each integer frequency
-`k`, multiplying each scale coefficient by `2πik/T` gives the corresponding right hand side
-of (24) with products replaced by discrete convolutions and one replaced by the unit impulse.
-In the mortality equation the elasticity is `my`, from the derivative of `M`.
+/-- At each integer `k`, multiply each scale coefficient by `2πik/T`. The result is the
+corresponding right hand side of (24) with products replaced by discrete convolutions and one
+replaced by the unit impulse. The mortality elasticity is `my`, from the derivative of `M`.
+
+* `T > 0`.
+* All four scale functions `b` are `T`-periodic.
+* All four elasticity functions `e` are continuous and `T`-periodic.
+* The four scales have derivatives given by the moduli equations (24) at every time.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, Theorem 4.2 and Proposition 6.1, (24) and (36);
 the mortality row is transformed directly from (24). -/
 theorem fourier_moduli {T : ℝ} (hT : 0 < T) (b e : Fin 4 → ℝ → ℝ)
-    (cb : ∀ i, Continuous (b i)) (ce : ∀ i, Continuous (e i))
+    (ce : ∀ i, Continuous (e i))
     (pb : ∀ i, Function.Periodic (b i) T) (pe : ∀ i, Function.Periodic (e i) T)
     (hb : ∀ i t, HasDerivAt (b i) (moduliField (fun j ↦ b j t) (fun j ↦ e j t) i) t)
     (i : Fin 4) (k : ℤ) :
@@ -324,6 +345,8 @@ theorem fourier_moduli {T : ℝ} (hT : 0 < T) (b e : Fin 4 → ℝ → ℝ)
       ![(B 0 ⋆ a) ⋆ (E 0 - δ), B 1 ⋆ ((a ⋆ E 1) - a + (c ⋆ E 2)),
         B 2 ⋆ ((c ⋆ E 2) - c + (a ⋆ E 1)), (B 3 ⋆ c) ⋆ (E 3 - δ)] i k := by
   dsimp only
+  have cb (j : Fin 4) : Continuous (b j) :=
+    continuous_iff_continuousAt.mpr fun t ↦ (hb j t).continuousAt
   let a := b 0 - b 1
   let c := b 2 - b 3
   let q : Fin 4 → ℝ → ℝ := ![b 0 * a * (e 0 - 1), b 1 * (a * e 1 - a + c * e 2),
@@ -362,9 +385,12 @@ Sources: Kuehn and Gross, arXiv:1105.3662, Theorem 7.1, (39). -/
 noncomputable def alignment {T : ℝ} (hT : 0 < T) (b e : ℝ → ℝ) : ℝ :=
   ((ℱ hT b ⋆ (ℱ hT e - Pi.single 0 1)) 0).re
 
-/-- For `T > 0` and real continuous `T`-periodic scale `b` and elasticity `e`, their alignment
-is the mean of `b(e-1)`. It is also the zero-mode product `Re b̂₀ (Re ê₀-1)` plus twice the sum
-of `Re b̂ₖ Re êₖ + Im b̂ₖ Im êₖ` over strictly positive frequencies.
+/-- The alignment equals the mean of `b(e-1)`. It is also the zero-mode product
+`Re b̂₀ (Re ê₀-1)` plus twice the sum of `Re b̂ₖ Re êₖ + Im b̂ₖ Im êₖ` over positive frequencies.
+
+* `T > 0`.
+* The real scale `b` is continuous and `T`-periodic.
+* The real elasticity `e` is continuous and `T`-periodic.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, Theorem 7.1 and Proposition 7.2, (39)–(41). -/
 theorem alignment_formulas {T : ℝ} (hT : 0 < T) {b e : ℝ → ℝ} (hb : Continuous b)
@@ -386,11 +412,18 @@ theorem alignment_formulas {T : ℝ} (hT : 0 < T) {b e : ℝ → ℝ} (hb : Cont
   have hk (k : ℕ+) : (k : ℤ) ≠ 0 := by exact_mod_cast k.ne_zero
   simpa [Pi.single_apply, hk, Ne.symm (hk _)] using h
 
-/-- Let `T > 0` and let a `T`-periodic orbit solve (17) with positive densities and nonzero,
-differentiable rates everywhere, nonzero phase velocity at zero, and continuous elasticities.
-If `gy = my = 1` along the orbit, its principal monodromy has characteristic polynomial
-`(X-1)(X-λ)` with `λ=exp(T(C₁-C₂))`. Its transverse multiplier has modulus below one exactly
-when the predation alignment `C₂` exceeds the production alignment `C₁`.
+/-- The principal monodromy has characteristic polynomial `(X-1)(X-λ)` with
+`λ=exp(T(C₁-C₂))`. Its transverse multiplier has modulus below one exactly when the predation
+alignment `C₂` exceeds the production alignment `C₁`.
+
+* `T > 0`.
+* The reference path solves (17).
+* The reference path is `T`-periodic.
+* Both densities are positive and all three reference rates are nonzero at every time.
+* All three rates are differentiable at their reference arguments at every time.
+* The relative phase velocity at time zero is nonzero.
+* All four elasticities are continuous along the orbit.
+* The predator elasticities satisfy `gy = my = 1` along the whole orbit.
 
 Sources: Kuehn and Gross, arXiv:1105.3662, (22), Theorem 7.1, (39). -/
 theorem floquet_stability {T : ℝ} (hT : 0 < T) {r : Rates} {p : ℝ → ℝ × ℝ}
@@ -429,7 +462,8 @@ theorem floquet_stability {T : ℝ} (hT : 0 < T) {r : Rates} {p : ℝ → ℝ ×
   · rw [hχ]
     have hc₁ := (alignment_formulas hT (cb 0) (ce 0) (pb 0) (pe 0)).1
     have hc₂ := (alignment_formulas hT (cb 1) (ce 1) (pb 1) (pe 1)).1
-    have hint (i : Fin 4) := ((cb i).mul ((ce i).sub continuous_const)).intervalIntegrable 0 T
+    have hint (i : Fin 4) : IntervalIntegrable (fun t ↦ b i t * (e i t - 1))
+        MeasureTheory.volume 0 T := ((cb i).mul ((ce i).sub continuous_const)).intervalIntegrable 0 T
     have heq : (∫ t in 0..T, b 0 t * (e 0 t - 1) - b 1 t * (e 1 t - 1)
         + b 2 t * (e 2 t - 1) - b 3 t * (e 3 t - 1)) = T * (c₁ - c₂) := by
       have he₂ (t : ℝ) : e 2 t = 1 := (hlin t).1
