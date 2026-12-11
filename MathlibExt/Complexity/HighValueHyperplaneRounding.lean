@@ -65,8 +65,10 @@ the endpoint inner product is at least $(1-\cos t)/2$, a cut by the signs of pro
 onto a standard Gaussian direction has expected weight at least $t/\pi$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 11.72, p. 366, with equations (11.34)–(11.36), p. 365.
-Here the bound applies directly to any feasible solution reaching the indicated value. -/
+May 2021 edition, Theorem 11.72, p. 366, gives the expected-cut guarantee in terms of the
+graph SDP optimum for its stated angle range; (11.34)–(11.36), p. 365, analyze hyperplane
+rounding. The weighted statement for a supplied feasible assignment under the displayed angle
+inequality is proved here. -/
 theorem high_value_hyperplane_rounding {V : Type*} [Fintype V] [LinearOrder V] {m : ℕ}
     (w : V → V → ℝ) (pos : ∀ i j, 0 ≤ w i j) (mass : ∑ e ∈ pairs V, w e.1 e.2 = 1)
     (v : V → EuclideanSpace ℝ (Fin m)) (unit : ∀ i, ‖v i‖ = 1) (t : ℝ) (lo : π / 2 ≤ t)
