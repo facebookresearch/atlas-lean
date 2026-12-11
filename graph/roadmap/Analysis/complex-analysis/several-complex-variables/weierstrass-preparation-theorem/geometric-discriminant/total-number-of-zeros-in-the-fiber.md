@@ -7,13 +7,15 @@ Let $U'\subseteq\mathbb C^{n-1}$ be a domain, $D\subseteq\mathbb C$ a bounded do
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Product topology](../../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): boundary accumulation is tested with both the parameter and the fiber point varying.
 - [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
 
 ## Proof depends on
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): boundedness gives compactness of the closed fiber. The no-boundary-accumulation hypothesis excludes an identically zero fiber and keeps all nearby roots in a compact subset of its interior.
+- [Identity theorem on open sets for one-dimensional complex manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-eq-on-of-is-open-2.md): a slice vanishing throughout a small disc would vanish on the connected domain $D$, contrary to the boundary condition.
 - [A holomorphic function not identically zero has finitely many zeros in a disc](../../../cauchy-theory/finite-zeros-in-ball-of-not-identically.md): one-variable isolated zeros are finite on this compact subset, using finitely many small interior discs.
-- [Argument principle on a closed disc, with an integrability hypothesis](../../../cauchy-theory/argument-principle/argument-principle-closed-ball.md): take disjoint interior circles enclosing the zeros; their integer contour counts are continuous for nearby parameters, and no new zeros can enter away from them. Local constancy on the connected base gives a single total.
+- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): on each fixed small circle about a root the logarithmic derivative depends continuously on the parameter while the circle stays zero-free. Its normalized integral is an integer and hence locally constant. No zeros outside the small discs can appear nearby: a sequence of such zeros would have a limit in the closed fiber, excluded on the boundary by hypothesis and in the remaining interior by continuity. Sum the local counts and use connectedness of the base.
 
 ## Sources
 
