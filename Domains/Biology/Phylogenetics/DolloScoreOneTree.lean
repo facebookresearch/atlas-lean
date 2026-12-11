@@ -130,7 +130,7 @@ Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Corollary 1; visit co
 theorem scan_linear (f : α → Bool) (t : PlaneTree α) (p : Bool) :
     ScanRun f t p (scan f t).1 ((scan f t).2 p) (4 * t.leaves.card - 2) := by
   induction t generalizing p with
-  | leaf a => simpa [PlaneTree.leaves] using ScanRun.leaf (f := f) a p
+  | leaf a => simpa [scan, PlaneTree.leaves] using ScanRun.leaf (f := f) a p
   | node l r hl hr =>
     have pl := Multiset.card_pos.mpr l.leaves_ne_zero
     have pr := Multiset.card_pos.mpr r.leaves_ne_zero
