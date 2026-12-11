@@ -231,9 +231,10 @@ private theorem pick_order {P : ℝ → Prop} (hp : ∀ᶠ z in 𝓝 (1 : ℝ), 
 -- that provides the lower barrier, not a contraction with Lipschitz constant less than one.
 private theorem subcritical_barrier {A H : ℝ≥0} (hA : 0 < A) (hH : 0 < H) (hc : A ≤ 1)
     (x : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ t : Ioo (0 : ℝ) 1, 1/2 < (t : ℝ) ∧ ∀ n, 1-ε < hellinger 0 A 0 H t n x := by
+    ∀ᶠ t : Ioo (0 : ℝ) 1 in comap Subtype.val (𝓝 1), ∀ n, 1 - ε < hellinger 0 A 0 H t n x := by
   have hd0 : Tendsto (fun d : ℝ => exp (d * x)) (𝓝 0) (𝓝 1) := by
-    simpa [Function.comp_def] using (continuous_exp.comp (continuous_id.mul_const (x : ℝ))).tendsto 0
+    simpa [Function.comp_def] using
+      (continuous_exp.comp (continuous_id.mul_const (x : ℝ))).tendsto 0
   obtain ⟨d, hd, hde⟩ := pick_left (hd0.eventually_const_lt (by linarith : 1-ε < 1))
   have hv : d < (A : ℝ) * exp d - A := by
     have h₁ := mul_lt_mul_of_pos_left (Real.add_one_lt_exp hd.ne) (show 0 < (A : ℝ) from hA)
@@ -241,8 +242,9 @@ private theorem subcritical_barrier {A H : ℝ≥0} (hA : 0 < A) (hH : 0 < H) (h
   have hF : Continuous (fun z : ℝ => geom A H z * exp d - arith A H z) :=
     ((geom_cont hA hH).mul_const _).sub (by unfold arith; fun_prop)
   have hF1 : d < geom A H 1 * exp d - arith A H 1 := by simpa [geom, arith] using hv
-  obtain ⟨t, ht, hi⟩ := pick_order ((hF.tendsto 1).eventually_const_lt hF1)
-  refine ⟨t, ht, fun n => ?_⟩
+  apply eventually_comap.mpr
+  filter_upwards [(hF.tendsto 1).eventually_const_lt hF1] with z hi
+  rintro t rfl n
   have hinv (m : ℕ) : d ≤ slope (geom A H t) (arith A H t) m := by
     induction m with
     | zero => exact hd.le
@@ -251,6 +253,30 @@ private theorem subcritical_barrier {A H : ℝ≥0} (hA : 0 < A) (hH : 0 < H) (h
         (mul_nonneg (rpow_nonneg A.coe_nonneg _) (rpow_nonneg H.coe_nonneg _))) _)
   rw [hellinger_noImmigration]
   exact hde.trans_le (exp_le_exp.mpr (mul_le_mul_of_nonneg_right (hinv n) (Nat.cast_nonneg x)))
+
+/-- **The near-order-one Hellinger limit is uniform in the horizon.**
+The offspring means `βA,βH` are positive, `βA ≤ 1`, immigration is zero, and the initial
+population is any nonnegative integer. As `t` approaches one through `(0,1)`, the infimum
+of the finite-path integrals over all horizons tends to one.
+Sources: Kammerer and Stummer, arXiv:1005.3758v1, §3.4 (CEa) and Corollary 3.6(b);
+the uniform bound follows here from equation (20). -/
+theorem tendsto_iInf_hellinger_noImmigration {βA βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < βH)
+    (hc : βA ≤ 1) (x : ℕ) : Tendsto (fun t : Ioo (0 : ℝ) 1 => ⨅ n, hellinger 0 βA 0 βH t n x)
+      (comap Subtype.val (𝓝 1)) (𝓝 1) := by
+  apply tendsto_order.mpr
+  constructor
+  · intro r hr
+    obtain ⟨s, hrs, hs⟩ := exists_between hr
+    filter_upwards [subcritical_barrier hA hH hc x (sub_pos.mpr hs)] with t ht
+    exact hrs.trans_le (le_ciInf fun n => by have := ht n; linarith)
+  · intro r hr
+    refine .of_forall fun t => lt_of_le_of_lt ?_ hr
+    have hbd : BddBelow (Set.range (fun n => hellinger 0 βA 0 βH t n x)) := by
+      refine ⟨0, ?_⟩
+      rintro _ ⟨n, rfl⟩
+      rw [hellinger_noImmigration]
+      exact exp_nonneg _
+    simpa only [hellinger_noImmigration, slope, zero_mul, exp_zero] using ciInf_le hbd 0
 
 /-- **Directional contiguity without immigration at or below criticality.**
 Both offspring means `βA,βH` are positive, `βA ≤ 1`, and there is no immigration.
@@ -264,7 +290,9 @@ theorem contiguous_noImmigration {βA βH : ℝ≥0} (hA : 0 < βA) (hH : 0 < β
     Tendsto (fun n => eventProb 0 βA x (E n)) atTop (𝓝 0) := by
   apply tendsto_order.mpr
   refine ⟨fun b hb => .of_forall fun n => hb.trans_le (event_nonneg ..), fun ε hε => ?_⟩
-  obtain ⟨t, ht, hbar⟩ := subcritical_barrier hA hH hc x (show 0 < ε/8 by positivity)
+  obtain ⟨t, ht, hb⟩ := pick_order
+    (eventually_comap.mp (subcritical_barrier hA hH hc x (show 0 < ε / 8 by positivity)))
+  have hbar := hb t rfl
   let C := (1-(t : ℝ)) * exp (log 2 * t / (1-(t : ℝ)))
   have hC : Tendsto (fun n => C * eventProb 0 βH x (E n)) atTop (𝓝 0) := by
     simpa using hE.const_mul C
@@ -362,6 +390,7 @@ theorem not_contiguous_noImmigration {βA βH : ℝ≥0} (hs : 1 < βA) (hH : 0 
   · exact (threshold_errors 0 βA 0 βH x n (K n) ⟨1/2, by constructor <;> norm_num⟩).1
   · intro hz
     obtain ⟨n, hsmall', hn⟩ := ((hz.eventually_lt_const hδ).and (eventually_ge_atTop (N 0))).exists
-    exact hsmall'.not_ge (hN (K n) n (Nat.findGreatest_spec (Nat.zero_le n) hn))
+    have hk := Nat.findGreatest_spec (P := fun k => N k ≤ n) (Nat.zero_le n) hn
+    exact hsmall'.not_ge (hN (K n) n hk)
 
 end PoissonGaltonWatson
