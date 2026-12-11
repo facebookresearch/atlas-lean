@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Analysis.Calculus.EigenpairPerturbation
 public import MathlibExt.Analysis.Calculus.SecondDifferential
+public import MathlibExt.LinearAlgebra.Matrix.SimpleEigenvalueResolvent
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
@@ -98,5 +99,62 @@ theorem entry_sensitivities (A Z : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w 
     erw [dT, fderiv_const_apply, map_zero, second]
     simp only [zero_apply, map_zero, add_zero]
     exact congrArg₂ (· + ·) (pair_two v w Z i j k l') (pair_two v w Z k l' i j)
+
+private theorem on_entries (D : Matrix (Fin n) (Fin n) ℝ →L[ℝ] ℝ)
+    (M : Matrix (Fin n) (Fin n) ℝ) :
+    D M = ∑ i, ∑ j, M i j * D (Matrix.single i j 1) := by
+  conv_lhs => rw [Matrix.matrix_eq_sum_single M]
+  simp only [map_sum]
+  congr 1
+  funext i
+  congr 1
+  funext j
+  have eq : Matrix.single i j (M i j) = M i j • Matrix.single i j (1 : ℝ) := by
+    simp [Matrix.smul_single]
+  rw [eq, map_smul, smul_eq_mul]
+
+/-- For a simple real eigenvalue `lam` of a finite stage matrix `A`, suppose the left and
+right eigenvectors satisfy `vᵀ A = lam vᵀ`, `A w = lam w`, and `vᵀw = 1`. Put
+`Z = (lam I - A + w vᵀ)⁻¹ - w vᵀ`. There is a twice continuously differentiable local
+branch `L` of eigenvalues of `A + H`, with the stated entry gradient and mixed Hessian.
+For any twice continuously differentiable matrix increment `B` vanishing at a parameter `x`,
+the parameter Hessian on two directions is the entry Hessian on the first variations plus
+the sum of entry sensitivities times entry curvatures. If `lam > 0`, the invasion exponent
+has the indicated logarithmic Hessian. This applies to the dominant eigenvalue without
+assuming diagonalizability of the other modes.
+
+Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population growth rates
+for ecology and evolution* (2014), equations (12), (25), (38), (42) and (44),
+doi:10.1111/2041-210X.12179; H. Caswell, *Matrix Population Models*, 2nd ed. (2001), §9.7.
+The group-inverse and direction-pair formulations are derived here. -/
+theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w : Fin n → ℝ)
+    (hs : A.charpoly.rootMultiplicity lam = 1) (hw : A *ᵥ w = lam • w)
+    (hv : v ᵥ* A = lam • v) (hn : v ⬝ᵥ w = 1) :
+    let P := vecMulVec w v
+    let Z := (lam • 1 - A + P)⁻¹ - P
+    ∃ (L : Matrix (Fin n) (Fin n) ℝ → ℝ) (W : Matrix (Fin n) (Fin n) ℝ → Fin n → ℝ),
+      L 0 = lam ∧ W 0 = w ∧ ContDiffAt ℝ 2 L 0 ∧
+      (∀ᶠ H in 𝓝 0, (A + H) *ᵥ W H = L H • W H ∧ v ⬝ᵥ W H = 1) ∧
+      (∀ i j, fderiv ℝ L 0 (Matrix.single i j 1) = v i * w j) ∧
+      (∀ i j k l, fderiv ℝ (fderiv ℝ L) 0 (Matrix.single i j 1) (Matrix.single k l 1) =
+        v i * Z j k * w l + v k * Z l i * w j) ∧
+      ∀ {s : ℕ} (B : (Fin s → ℝ) → Matrix (Fin n) (Fin n) ℝ) (x h k : Fin s → ℝ),
+        B x = 0 → ContDiffAt ℝ 2 B x →
+        fderiv ℝ (fderiv ℝ (L ∘ B)) x h k =
+          fderiv ℝ (fderiv ℝ L) 0 (fderiv ℝ B x h) (fderiv ℝ B x k) +
+            ∑ i, ∑ j, (fderiv ℝ (fderiv ℝ B) x h k) i j * (v i * w j) ∧
+        (0 < lam → fderiv ℝ (fderiv ℝ (fun y => Real.log (L (B y)))) x h k =
+          fderiv ℝ (fderiv ℝ (L ∘ B)) x h k / lam -
+          fderiv ℝ (L ∘ B) x h * fderiv ℝ (L ∘ B) x k / lam ^ 2) := by
+  obtain ⟨_, hz, _, hvz, _, _⟩ := EigenpairPerturbation.reduced_resolvent A lam v w hs hw hv hn
+  obtain ⟨L, W, hl, hw₀, hlreg, _, heig, hd, hh⟩ := entry_sensitivities A _ lam v w hw hn hz hvz
+  refine ⟨L, W, hl, hw₀, hlreg, heig, hd, hh, ?_⟩
+  intro s B x h k h0 hB
+  have hL : ContDiffAt ℝ 2 L (B x) := h0 ▸ hlreg
+  constructor
+  · rw [SecondDifferential.comp_apply hB hL, h0, on_entries (fderiv ℝ L 0), hd]
+  · intro pos
+    simpa only [Function.comp_apply, h0, hl] using SecondDifferential.log_apply
+      (hL.comp x hB) (by simpa [h0, hl] using pos) h k
 
 end PopulationGrowth

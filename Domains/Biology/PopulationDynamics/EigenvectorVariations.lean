@@ -88,21 +88,24 @@ theorem normalized_eigenvector_variations
     simp only [dotProduct_add, dotProduct_smul, smul_eq_mul, nv, mul_one] at hh
     rw [dotProduct_mulVec (V t) (A t), el, smul_dotProduct, smul_eq_mul] at hh
     linarith
+  have op_smul (a : ℝ) (u : Fin n → ℝ) : MulOpposite.op a • u = a • u := by
+    ext i
+    exact mul_comm _ _
   refine ⟨dlam, ?_, ?_⟩
   · have dw := congrArg (fun u => e ⬝ᵥ u) dr
     simp only [dotProduct_add, dotProduct_smul, smul_eq_mul, ne, de, mul_one, mul_zero,
       add_zero] at dw
-    letI := Matrix.invertibleOfIsUnitDet _ ((Matrix.isUnit_iff_isUnit_det _).mp hr)
+    let _ := Matrix.invertibleOfIsUnitDet _ ((Matrix.isUnit_iff_isUnit_det _).mp hr)
     apply Eq.symm ∘ Matrix.inv_mulVec_eq_vec
     simp only [Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
-      ← Matrix.mulVec_mulVec, Matrix.vecMulVec_mulVec]
+      ← Matrix.mulVec_mulVec, Matrix.vecMulVec_mulVec, op_smul]
     change _ - (e ⬝ᵥ _) • W t = _ - _ + (e ⬝ᵥ _) • W t
     rw [← dw, add_smul] at dr
     linear_combination (norm := abel) dr
-  · letI := Matrix.invertibleOfIsUnitDet _ ((Matrix.isUnit_iff_isUnit_det _).mp hs)
+  · let _ := Matrix.invertibleOfIsUnitDet _ ((Matrix.isUnit_iff_isUnit_det _).mp hs)
     apply Eq.symm ∘ Matrix.inv_mulVec_eq_vec
     simp only [Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
-      Matrix.vecMulVec_mulVec]
+      Matrix.vecMulVec_mulVec, op_smul]
     change _ - (W t ⬝ᵥ _) • V t - _ = _ - _ + l t • ((W t ⬝ᵥ _) • V t)
     rw [Matrix.dotProduct_transpose_mulVec, ← dlam, dotProduct_comm (W t),
       eq_neg_of_add_eq_zero_left dp, ← mul_smul, mul_neg, neg_smul]
