@@ -82,32 +82,38 @@ noncomputable def field (p : Rates) (x : State) : State :=
     p.α * x 1 - (p.δI + p.μ) * x 2,
     p.δA * x 1 + p.δI * x 2 + p.ν * x 0 - (p.γ + p.μ) * x 3]
 
-local notation:max "qI(" p ")" => ((p).α / ((p).δI + (p).μ))
-local notation:max "kA(" p ")" => ((p).α + (p).δA + (p).μ)
-local notation:max "bEff(" p ")" => ((p).βA + (p).βI * qI(p))
-local notation:max "hS(" p ")" => ((p).ν + (p).γ + (p).μ)
-local notation:max "kTot(" p ")" => (kA(p) + (p).γ * (1 + qI(p)))
-local notation:max "sStar(" p ")" => (kA(p) / bEff(p))
-local notation:max "aStar(" p ")" => (((p).γ + (p).μ - hS(p) * sStar(p)) / kTot(p))
-
 /-- The basic reproduction number in Lemma 2: `(βA + βI α/(δI+μ)) (γ+μ)` divided by
 `(α+δA+μ)(ν+γ+μ)`. The factor `(γ+μ)/(ν+γ+μ)` is the susceptible fraction at the DFE. -/
-noncomputable def reproductionNumber (p : Rates) : ℝ := bEff(p) * (p.γ + p.μ) / (kA(p) * hS(p))
+noncomputable def reproductionNumber (p : Rates) : ℝ :=
+  (p.βA + p.βI * (p.α / (p.δI + p.μ))) * (p.γ + p.μ) /
+    ((p.α + p.δA + p.μ) * (p.ν + p.γ + p.μ))
 
 /-- The disease-free state `((γ+μ)/(ν+γ+μ), 0, 0, ν/(ν+γ+μ))` (equation (4), restoring `R`). -/
 noncomputable def diseaseFree (p : Rates) : State :=
-  ![(p.γ + p.μ) / hS(p), 0, 0, p.ν / hS(p)]
+  let d := p.ν + p.γ + p.μ
+  ![(p.γ + p.μ) / d, 0, 0, p.ν / d]
 
 /-- The algebraic endemic branch of Lemma 9. Write `q = α/(δI+μ)`, `k = α+δA+μ`,
 `s = k/(βA+βI q)` and `a = (γ+μ-(ν+γ+μ)s)/(k+γ(1+q))`. The four coordinates are
 `(s,a,qa,1-s-a-qa)`. This is an interior state precisely when the reproduction number exceeds one. -/
 noncomputable def endemic (p : Rates) : State :=
-  let s := sStar(p)
-  let a := aStar(p)
-  ![s, a, qI(p) * a, 1 - s - a - qI(p) * a]
+  let q := p.α / (p.δI + p.μ)
+  let k := p.α + p.δA + p.μ
+  let s := k / (p.βA + p.βI * q)
+  let a := (p.γ + p.μ - (p.ν + p.γ + p.μ) * s) / (k + p.γ * (1 + q))
+  ![s, a, q * a, 1 - s - a - q * a]
+
+-- Abbreviations used only to keep the equilibrium calculations legible.
+private noncomputable abbrev qI (p : Rates) := p.α / (p.δI + p.μ)
+private noncomputable abbrev kA (p : Rates) := p.α + p.δA + p.μ
+private noncomputable abbrev bEff (p : Rates) := p.βA + p.βI * qI p
+private noncomputable abbrev hS (p : Rates) := p.ν + p.γ + p.μ
+private noncomputable abbrev kTot (p : Rates) := kA p + p.γ * (1 + qI p)
+private noncomputable abbrev sStar (p : Rates) := kA p / bEff p
+private noncomputable abbrev aStar (p : Rates) := (p.γ + p.μ - hS p * sStar p) / kTot p
 
 private theorem rate_bounds (p : Rates) :
-    0 < qI(p) ∧ 0 < kA(p) ∧ 0 < bEff(p) ∧ 0 < hS(p) ∧ 0 < kTot(p) := by
+    0 < (qI p) ∧ 0 < (kA p) ∧ 0 < (bEff p) ∧ 0 < (hS p) ∧ 0 < (kTot p) := by
   have hq := div_pos p.α_pos (add_pos p.δI_pos p.μ_pos)
   have hk := add_pos (add_pos p.α_pos p.δA_pos) p.μ_pos
   exact ⟨hq, hk, add_pos p.βA_pos (mul_pos p.βI_pos hq),
@@ -116,25 +122,27 @@ private theorem rate_bounds (p : Rates) :
 
 /-- With permanent immunity, Lemma 2 specializes to the SAIR reproduction number from §4.1.1. -/
 theorem reproductionNumber_of_no_waning (p : Rates) (h : p.γ = 0) :
-    reproductionNumber p = bEff(p) * p.μ / (kA(p) * (p.ν + p.μ)) := by
+    reproductionNumber p = (p.βA + p.βI * (p.α / (p.δI + p.μ))) * p.μ /
+      ((p.α + p.δA + p.μ) * (p.ν + p.μ)) := by
   simp [reproductionNumber, h]
 
 /-- At the disease-free state all four derivatives vanish, and this state is feasible. -/
-theorem diseaseFree_equilibrium (p : Rates) : diseaseFree p ∈ simplex ∧ field p (diseaseFree p) = 0 := by
-  have hd := (rate_bounds p).2.2.2.1
+theorem diseaseFree_equilibrium (p : Rates) :
+    diseaseFree p ∈ simplex ∧ field p (diseaseFree p) = 0 := by
+  have hd : 0 < p.ν + p.γ + p.μ := (rate_bounds p).2.2.2.1
   have hg := add_pos_of_nonneg_of_pos p.γ_nonneg p.μ_pos
   constructor
   · refine ⟨?_, ?_⟩
     · intro j
       fin_cases j <;> simp [diseaseFree, div_nonneg hg.le hd.le, div_nonneg p.ν_nonneg hd.le]
-    · change (p.γ + p.μ) / hS(p) + 0 + 0 + p.ν / hS(p) = 1
+    · change (p.γ + p.μ) / (hS p) + 0 + 0 + p.ν / (hS p) = 1
       field_simp [hd.ne'] <;> ring
   · funext j
     fin_cases j <;> simp [field, diseaseFree] <;> field_simp [hd.ne'] <;> ring
 
 private theorem endemic_balances (p : Rates) :
-    (p.δI + p.μ) * qI(p) = p.α ∧ bEff(p) * sStar(p) = kA(p) ∧
-      kTot(p) * aStar(p) = p.γ + p.μ - hS(p) * sStar(p) := by
+    (p.δI + p.μ) * (qI p) = p.α ∧ (bEff p) * (sStar p) = (kA p) ∧
+      (kTot p) * (aStar p) = p.γ + p.μ - (hS p) * (sStar p) := by
   obtain ⟨_, _, hb, _, hd⟩ := rate_bounds p
   exact ⟨mul_div_cancel₀ _ (add_pos p.δI_pos p.μ_pos).ne', mul_div_cancel₀ _ hb.ne',
     mul_div_cancel₀ _ hd.ne'⟩
@@ -142,19 +150,20 @@ private theorem endemic_balances (p : Rates) :
 /-- The endemic branch satisfies all four stationary equations, even when it is not physical. -/
 theorem endemic_equilibrium (p : Rates) : field p (endemic p) = 0 := by
   obtain ⟨hi, hs, ha⟩ := endemic_balances p
-  let q := qI(p)
-  let s := sStar(p)
-  let a := aStar(p)
+  let q := (qI p)
+  let s := (sStar p)
+  let a := (aStar p)
   change (p.δI + p.μ) * q = p.α at hi
-  change (p.βA + p.βI * q) * s = kA(p) at hs
-  change (kA(p) + p.γ * (1 + q)) * a = p.γ + p.μ - hS(p) * s at ha
+  change (p.βA + p.βI * q) * s = (kA p) at hs
+  change ((kA p) + p.γ * (1 + q)) * a = p.γ + p.μ - (hS p) * s at ha
+  dsimp only [kA, hS] at hs ha
   funext j
   change field p ![s, a, q * a, 1 - s - a - q * a] j = 0
   fin_cases j
   · change p.μ - (p.βA * a + p.βI * (q * a)) * s - (p.μ + p.ν) * s +
         p.γ * (1 - s - a - q * a) = 0
     linear_combination -a * hs - ha
-  · change (p.βA * a + p.βI * (q * a)) * s - kA(p) * a = 0
+  · change (p.βA * a + p.βI * (q * a)) * s - (p.α + p.δA + p.μ) * a = 0
     linear_combination a * hs
   · change p.α * a - (p.δI + p.μ) * (q * a) = 0
     linear_combination -a * hi
@@ -162,13 +171,15 @@ theorem endemic_equilibrium (p : Rates) : field p (endemic p) = 0 := by
     linear_combination ha + a * hi
 
 /-- The algebraic endemic branch lies in the relative interior exactly above threshold. -/
-theorem endemic_mem_iff (p : Rates) : endemic p ∈ positiveSimplex ↔ 1 < reproductionNumber p := by
+theorem endemic_mem_iff (p : Rates) :
+    endemic p ∈ positiveSimplex ↔ 1 < reproductionNumber p := by
   obtain ⟨hq, hk, hb, hh, hd⟩ := rate_bounds p
   have hs := div_pos hk hb
-  have hthr : 0 < aStar(p) ↔ 1 < reproductionNumber p := by
+  have hthr : 0 < (aStar p) ↔ 1 < reproductionNumber p := by
+    change 0 < (p.γ + p.μ - hS p * (kA p / bEff p)) / kTot p ↔
+      1 < bEff p * (p.γ + p.μ) / (kA p * hS p)
     rw [div_pos_iff_of_pos_right hd, sub_pos, ← mul_div_assoc, div_lt_iff₀ hb,
-      reproductionNumber, lt_div_iff₀ (mul_pos hk hh)]
-    constructor <;> intro h <;> linarith only [h]
+      lt_div_iff₀ (mul_pos hk hh), one_mul, mul_comm (hS p), mul_comm (p.γ + p.μ)]
   constructor
   · intro hx
     exact hthr.mp (hx.1 1)
@@ -176,15 +187,15 @@ theorem endemic_mem_iff (p : Rates) : endemic p ∈ positiveSimplex ↔ 1 < repr
     have ha := hthr.mpr h
     have hi := mul_pos hq ha
     have he := congrFun (endemic_equilibrium p) 3
-    change p.δA * aStar(p) + p.δI * (qI(p) * aStar(p)) + p.ν * sStar(p) -
+    change p.δA * (aStar p) + p.δI * ((qI p) * (aStar p)) + p.ν * (sStar p) -
       (p.γ + p.μ) * (endemic p 3) = 0 at he
     have hr : 0 < endemic p 3 := by
       apply (mul_pos_iff_of_pos_left (add_pos_of_nonneg_of_pos p.γ_nonneg p.μ_pos)).mp
       linarith only [he, mul_pos p.δA_pos ha, mul_pos p.δI_pos hi, mul_nonneg p.ν_nonneg hs.le]
     refine ⟨fun j => ?_, ?_⟩
     · fin_cases j <;> first | exact hs | exact ha | exact hi | exact hr
-    · change sStar(p) + aStar(p) + qI(p) * aStar(p) +
-        (1 - sStar(p) - aStar(p) - qI(p) * aStar(p)) = 1
+    · change (sStar p) + (aStar p) + (qI p) * (aStar p) +
+        (1 - (sStar p) - (aStar p) - (qI p) * (aStar p)) = 1
       ring
 
 /-- Any interior stationary state equals the explicit endemic branch (Lemma 9). -/
@@ -196,29 +207,31 @@ theorem eq_endemic_of_interior_equilibrium (p : Rates) {x : State} (hx : x ∈ p
   have eA := congrFun he 1
   have eI := congrFun he 2
   change p.μ - (p.βA * x 1 + p.βI * x 2) * x 0 - (p.μ + p.ν) * x 0 + p.γ * x 3 = 0 at eS
-  change (p.βA * x 1 + p.βI * x 2) * x 0 - kA(p) * x 1 = 0 at eA
+  change (p.βA * x 1 + p.βI * x 2) * x 0 - (kA p) * x 1 = 0 at eA
   change p.α * x 1 - (p.δI + p.μ) * x 2 = 0 at eI
-  have hi : x 2 = qI(p) * x 1 := by
+  have hi : x 2 = (qI p) * x 1 := by
     apply mul_left_cancel₀ (add_pos p.δI_pos p.μ_pos).ne'
     linear_combination -eI - x 1 * hq
-  have hS : x 0 = sStar(p) := by
+  have hS : x 0 = (sStar p) := by
     apply mul_left_cancel₀ hb.ne'
     apply mul_left_cancel₀ (hx.1 1).ne'
+    dsimp only [bEff] at hs ⊢
     rw [hi] at eA
     linear_combination eA - x 1 * hs
   have hmass : x 0 + x 1 + x 2 + x 3 = 1 := hx.2
   have hR : x 3 = 1 - x 0 - x 1 - x 2 := by linarith only [hmass]
-  have hA : x 1 = aStar(p) := by
+  have hA : x 1 = (aStar p) := by
     apply mul_left_cancel₀ hd.ne'
     rw [hR, hi, hS] at eS
     rw [hi, hS] at eA
+    dsimp only [kTot, hS] at ha ⊢
     linear_combination -eS - eA - ha
   funext j
   fin_cases j
   · exact hS
   · exact hA
-  · exact hi.trans (congrArg (qI(p) * ·) hA)
-  · change x 3 = 1 - sStar(p) - aStar(p) - qI(p) * aStar(p)
+  · exact hi.trans (congrArg ((qI p) * ·) hA)
+  · change x 3 = 1 - (sStar p) - (aStar p) - (qI p) * (aStar p)
     rw [hR, hi, hS, hA]
 
 /-- **Endemic equilibrium threshold.** Exactly one interior equilibrium exists if and only if
@@ -237,8 +250,9 @@ theorem field_mass_balance (p : Rates) (x : State) :
     field p x 0 + field p x 1 + field p x 2 + field p x 3 =
       p.μ * (1 - (x 0 + x 1 + x 2 + x 3)) := by
   change p.μ - (p.βA * x 1 + p.βI * x 2) * x 0 - (p.μ + p.ν) * x 0 + p.γ * x 3 +
-    ((p.βA * x 1 + p.βI * x 2) * x 0 - kA(p) * x 1) + (p.α * x 1 - (p.δI + p.μ) * x 2) +
+    ((p.βA * x 1 + p.βI * x 2) * x 0 - (kA p) * x 1) + (p.α * x 1 - (p.δI + p.μ) * x 2) +
     (p.δA * x 1 + p.δI * x 2 + p.ν * x 0 - (p.γ + p.μ) * x 3) = _
+  dsimp only [kA]
   ring
 
 private theorem field_boundary_nonneg (p : Rates) {x : State} (hx : ∀ j, 0 ≤ x j)
@@ -262,7 +276,7 @@ private theorem field_contDiff (p : Rates) : ContDiff ℝ 1 (field p) := by
   · change ContDiff ℝ 1 (fun x : State => p.μ - (p.βA * x 1 + p.βI * x 2) * x 0 -
         (p.μ + p.ν) * x 0 + p.γ * x 3)
     fun_prop
-  · change ContDiff ℝ 1 (fun x : State => (p.βA * x 1 + p.βI * x 2) * x 0 - kA(p) * x 1)
+  · change ContDiff ℝ 1 (fun x : State => (p.βA * x 1 + p.βI * x 2) * x 0 - (kA p) * x 1)
     fun_prop
   · change ContDiff ℝ 1 (fun x : State => p.α * x 1 - (p.δI + p.μ) * x 2)
     fun_prop
@@ -330,7 +344,8 @@ theorem exists_forwardSolution (p : Rates) (y : State) (hy : y ∈ simplex) :
   have hglobal : Ici 0 ⊆ J := by
     intro b hb
     by_contra hnot
-    obtain ⟨⟨a, ha, hleave⟩, _⟩ := hexit (Icc 0 b ×ˢ simplex) (isCompact_Icc.prod hK) (subset_univ _)
+    obtain ⟨⟨a, ha, hleave⟩, _⟩ :=
+      hexit (Icc 0 b ×ˢ simplex) (isCompact_Icc.prod hK) (subset_univ _)
     have hm : max a 0 ∈ J := by rcases max_cases a 0 with ⟨h, _⟩ | ⟨h, _⟩ <;> rwa [h]
     have hmb : max a 0 ≤ b := le_of_not_gt fun h => hnot (hseg 0 h₀ _ hm ⟨hb, h.le⟩)
     exact hleave _ hm (le_max_left ..) ⟨⟨le_max_right .., hmb⟩, hstay _ hm (le_max_right ..)⟩
