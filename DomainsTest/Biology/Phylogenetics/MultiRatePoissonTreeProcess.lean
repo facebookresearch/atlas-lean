@@ -115,7 +115,14 @@ example : let root : Delimitation (cherry 1) := .stop _
   change z.proposal o = _ ∧ z.proposal z = _ ∧ o.proposal z = _ ∧ o.proposal o = _
   have hall : Delimitation.allCuts (cherry 1) = {z, o} := by
     ext d
-    simp [cherry, Delimitation.allCuts, z, o]
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · intro _
+      dsimp only [z, o, cherry]
+      cases d with
+      | stop => exact Or.inl rfl
+      | split l r => cases l; cases r; exact Or.inr rfl
+    · exact fun _ => Delimitation.mem_allCuts d
   have hzz : ¬ z.SplitMove z := by
     intro h
     dsimp only [z, cherry] at h
