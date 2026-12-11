@@ -17,8 +17,9 @@ positive answer is the complete solution of the sphere packing problem there.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.KeplerConjectureWanted
+public import MathlibExt.Geometry.Spherical.KeplerPackingComparison
+import MathlibExt.Geometry.SpherePacking.Dim8.MainTheorem
+import MathlibExt.Geometry.SpherePacking.Dim24.MainTheorem
 
 @[expose] public section
 
@@ -34,9 +35,14 @@ Densities are those of `MathlibExt.Geometry.KeplerPackingComparison`: a packing 
 whose open unit balls are pairwise disjoint, its density is the limit superior of the covered
 fraction of `B_R(0)`, and `Δ d` is the supremum over all packings, lattice or not. The answer is
 stated as the optimal densities: `π⁴/384` is the density of the `E₈` lattice packing and `π¹²/12!`
-that of the Leech lattice packing (both papers). That these lattices attain the values, and the
-question's method clause (both proofs use the Cohn-Elkies linear programming bound), are not
-formalized, so the declaration is labeled `partial_scope`.
+that of the Leech lattice packing (both papers).
+
+The proof follows both papers: the Cohn-Elkies linear programming bound
+(`MathlibExt.Geometry.SpherePacking.euclideanPackingDensity_le_cohnElkies`) applied to Viazovska's
+magic function in `ℝ⁸` and to the Cohn-Kumar-Miller-Radchenko-Viazovska magic function in `ℝ²⁴`,
+with the modular form inequalities proved by S. Lee's method (arXiv:2406.14659), together with the
+densities of the `E₈` and Leech lattice packings. The statement does not record the method clause
+of the question.
 -/
 
 open MathlibExt.Geometry.KeplerPackingComparison (Δ)
@@ -63,7 +69,8 @@ packing of unit balls in ℝ⁸ has density greater than that of the E₈ lattic
 the Leech lattice achieves the optimal sphere packing density in ℝ²⁴, namely π¹²/12! =
 0.0019295743…, via the linear programming bound, https://doi.org/10.4007/annals.2017.185.3.8.
 -/
-public theorem_wanted spherePackingDensityEightTwentyFour_holds :
-    spherePackingDensityEightTwentyFour
+theorem spherePackingDensityEightTwentyFour_holds : spherePackingDensityEightTwentyFour :=
+  ⟨MathlibExt.Geometry.SpherePacking.optimalDensity_eight,
+    MathlibExt.Geometry.SpherePacking.Dim24.optimalDensity_twentyFour⟩
 
 end MathlibExt.Geometry.SpherePackingEightTwentyFourAIMGeometryProblem280Wanted
