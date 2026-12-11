@@ -9,7 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
+public import Mathlib.MeasureTheory.Measure.Support
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 public import Mathlib.Analysis.Normed.Group.BallSphere
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -200,11 +205,8 @@ private theorem map_arcIntegral [CompleteSpace F] [CompleteSpace G]
   by_cases hz : deriv c s = 0 <;> simp [density, hz]
 
 section GeometricUnion
-
 omit [NormedSpace ℝ E]
-
 open scoped MeasureTheory
-
 variable [MeasurableSpace E] [BorelSpace E]
 
 /-- The lifted length measure of an oriented image `S` in a real normed Borel space is the
@@ -275,7 +277,6 @@ theorem dist_liftedLength_union {S U V : Set E} (hS : MeasurableSet S) (hU : Mea
 end GeometricUnion
 
 section Kernel
-
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-- For real bandwidths `σx, σt` the separable oriented kernel multiplies
@@ -425,7 +426,6 @@ def gaussianDistance (σx σt : ℝ) (a b : ℝ) (c d : ℝ → V) : ℝ :=
 end Kernel
 
 section Hilbert
-
 variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [RKHS ℝ H (E × sphere (0 : E) 1) ℝ]
 
@@ -532,7 +532,6 @@ theorem dist_cancel_initial {a b e : ℝ} (hab : a ≤ b) (hbe : b ≤ e) (c d :
 end Hilbert
 
 section GaussianPairing
-
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [RKHS ℝ H (V × sphere (0 : V) 1) ℝ]
@@ -559,7 +558,8 @@ RKHS has the stated Gaussian kernel. This evaluates midpoint quadrature, not exa
 along the segments.
 Sources: Kaltenmark, Charlier and Charon, *A general framework for curve and surface comparison
 and registration with oriented varifolds*, CVPR 2017, §3.2; Maignant, Conrad and von Tycowicz,
-*Tree inference with varifold distances*, §3, (5)–(6). -/
+*Tree inference with varifold distances*,
+§3, (5)–(6). -/
 theorem inner_polygonalAtoms {ι κ : Type*} [Fintype ι] [Fintype κ] (σx σt : ℝ)
     (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
     (x y : ι → V) (u v : κ → V) (hx : ∀ i, y i - x i ≠ 0) (hu : ∀ j, v j - u j ≠ 0) :
@@ -750,5 +750,251 @@ theorem tendsto_dist_sq_deformation {σx σt : ℝ}
       _ < ε := (lt_div_iff₀ hB).mp he
 
 end GaussianPairing
+
+section MeasureSeparation
+open ProbabilityTheory
+open scoped ComplexConjugate
+variable {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G] [FiniteDimensional ℝ G]
+  [MeasurableSpace G] [BorelSpace G]
+
+private theorem openPos_stdGaussian : (stdGaussian G).IsOpenPosMeasure := by
+  let : (gaussianReal 0 1).IsOpenPosMeasure :=
+    (gaussianReal_absolutelyContinuous' 0 one_ne_zero).isOpenPosMeasure
+  rw [stdGaussian]
+  apply Continuous.isOpenPosMeasure_map (by fun_prop)
+  intro z
+  exact ⟨fun i => (stdOrthonormalBasis ℝ G).repr z i, (stdOrthonormalBasis ℝ G).sum_repr z⟩
+
+private def wave (x t : G) : ℂ := Complex.exp ((⟪x, t⟫ : ℝ) * Complex.I)
+
+omit [FiniteDimensional ℝ G] [MeasurableSpace G] [BorelSpace G] in
+private theorem wave_sub (x y t : G) : wave (x - y) t = wave x t * conj (wave y t) := by
+  unfold wave
+  rw [inner_sub_left, Complex.ofReal_sub, sub_mul, sub_eq_add_neg, Complex.exp_add]
+  simp [← Complex.exp_conj]
+
+variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
+  [SecondCountableTopology X]
+
+omit [SecondCountableTopology X] in
+private theorem charFun_map_wave (μ : Measure X) (e : X → G) (he : Continuous e) (t : G) :
+    charFun (μ.map e) t = ∫ x, wave (e x) t ∂μ := by
+  rw [charFun_apply, integral_map he.measurable.aemeasurable (by fun_prop)]
+  rfl
+
+private theorem spectral_pair (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (e : X → G) (he : Continuous e) :
+    ∫ t, charFun (μ.map e) t * conj (charFun (ν.map e) t) ∂stdGaussian G =
+      ∫ z : X × X, (Real.exp (-‖e z.1 - e z.2‖ ^ 2 / 2) : ℂ) ∂μ.prod ν := by
+  have hi : Integrable (Function.uncurry fun t (z : X × X) => wave (e z.1 - e z.2) t)
+      ((stdGaussian G).prod (μ.prod ν)) := by
+    apply Integrable.of_bound (C := 1)
+    · apply Continuous.aestronglyMeasurable
+      unfold Function.uncurry wave
+      fun_prop
+    · exact Eventually.of_forall fun z => by simp [Function.uncurry, wave, Complex.norm_exp]
+  calc
+    _ = ∫ t, ∫ z : X × X, wave (e z.1 - e z.2) t ∂μ.prod ν ∂stdGaussian G := by
+      apply integral_congr_ae
+      refine Eventually.of_forall fun t => ?_
+      change charFun (μ.map e) t * conj (charFun (ν.map e) t) = _
+      rw [charFun_map_wave μ e he, charFun_map_wave ν e he]
+      simp_rw [wave_sub]
+      simpa only [integral_conj] using (integral_prod_mul (μ := μ) (ν := ν)
+        (fun x => wave (e x) t) (fun y => conj (wave (e y) t))).symm
+    _ = ∫ z : X × X, ∫ t, wave (e z.1 - e z.2) t ∂stdGaussian G ∂μ.prod ν :=
+      integral_integral_swap hi
+    _ = _ := by
+      apply integral_congr_ae
+      refine Eventually.of_forall fun z => ?_
+      simpa [charFun_apply, wave, real_inner_comm (e z.1 - e z.2), Complex.ofReal_exp] using
+        charFun_stdGaussian (e z.1 - e z.2)
+
+private theorem spectral_self_zero {P Q : Measure G} [IsFiniteMeasure P] [IsFiniteMeasure Q]
+    (h : ∫ t, charFun P t * conj (charFun P t) ∂stdGaussian G =
+      ∫ t, charFun P t * conj (charFun Q t) ∂stdGaussian G)
+    (h' : ∫ t, charFun Q t * conj (charFun P t) ∂stdGaussian G =
+      ∫ t, charFun Q t * conj (charFun Q t) ∂stdGaussian G) : P = Q := by
+  let γ := stdGaussian G
+  let : γ.IsOpenPosMeasure := openPos_stdGaussian
+  have integ (M N : Measure G) [IsFiniteMeasure M] [IsFiniteMeasure N] :
+      Integrable (fun t => charFun M t * conj (charFun N t)) γ :=
+    Integrable.of_bound (by fun_prop) (M.real Set.univ * N.real Set.univ)
+      (Eventually.of_forall fun (t : G) => by
+        calc
+          _ = ‖charFun M t‖ * ‖charFun N t‖ := by simp
+          _ ≤ _ := mul_le_mul (norm_charFun_le t) (norm_charFun_le t) (norm_nonneg _)
+            ENNReal.toReal_nonneg)
+  have hzero : ∫ t, (charFun P t - charFun Q t) * conj (charFun P t - charFun Q t) ∂γ = 0 := by
+    simp only [map_sub, sub_mul, mul_sub]
+    have hsplit := integral_sub ((integ P P).sub (integ Q P)) ((integ P Q).sub (integ Q Q))
+    simp only [Pi.sub_apply] at hsplit
+    rw [hsplit, integral_sub (integ P P) (integ Q P), integral_sub (integ P Q) (integ Q Q)]
+    simp only [γ, h, h', sub_self]
+  have hh : ∫ t, ‖charFun P t - charFun Q t‖ ^ 2 ∂γ = 0 := by
+    simpa only [Complex.mul_conj', ← Complex.ofReal_pow, integral_complex_ofReal,
+      Complex.ofReal_eq_zero] using hzero
+  have hb (t : G) : ‖charFun P t - charFun Q t‖ ≤ P.real Set.univ + Q.real Set.univ :=
+    (norm_sub_le _ _).trans (add_le_add (norm_charFun_le _) (norm_charFun_le _))
+  have hi : Integrable (fun t => ‖charFun P t - charFun Q t‖ ^ 2) γ :=
+    Integrable.of_bound (by fun_prop) ((P.real Set.univ + Q.real Set.univ) ^ 2)
+      (Eventually.of_forall fun t => by simpa using pow_le_pow_left₀ (norm_nonneg _) (hb t) 2)
+  apply Measure.ext_of_charFun
+  apply Measure.eq_of_ae_eq (μ := γ) _ continuous_charFun continuous_charFun
+  filter_upwards [(integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) hi).mp hh] with t ht
+  exact sub_eq_zero.mp (by simpa using ht)
+
+private theorem gaussian_mean_injective {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H] [RKHS ℝ H X ℝ] (e : X → G) (he : Continuous e) (hm : MeasurableEmbedding e)
+    (hk : ∀ x y, kernelValue H x y = Real.exp (-‖e x - e y‖ ^ 2 / 2))
+    (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (h : meanEmbedding H μ = meanEmbedding H ν) : μ = ν := by
+  have hf : Continuous (featureMap H : X → H) := by
+    apply continuous_featureMap_of_continuous_kernelValue
+    simp only [hk]
+    fun_prop
+  have hi (M : Measure X) [IsFiniteMeasure M] : Integrable (featureMap H) M :=
+    Integrable.of_bound hf.aestronglyMeasurable 1
+      (Eventually.of_forall fun x => by simp [norm_featureMap, hk])
+  have pair (M N : Measure X) [IsFiniteMeasure M] [IsFiniteMeasure N] :
+      ∫ t, charFun (M.map e) t * conj (charFun (N.map e) t) ∂stdGaussian G =
+        (⟪meanEmbedding H M, meanEmbedding H N⟫ : ℝ) := by
+    rw [spectral_pair _ _ e he, inner_meanEmbedding_eq_integral_prod (hi M) (hi N)]
+    simp only [hk, integral_complex_ofReal]
+  apply hm.map_injective
+  apply spectral_self_zero
+  · rw [pair, pair, h]
+  · rw [pair, pair, h]
+
+end MeasureSeparation
+
+section LiftedSeparation
+variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+  [MeasurableSpace V] [BorelSpace V] [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+  [CompleteSpace H] [RKHS ℝ H (V × sphere (0 : V) 1) ℝ]
+
+/-- In finite-dimensional real inner product space, a Gaussian RKHS with strictly positive spatial
+and tangent bandwidths separates all finite Borel measures on positions and unit directions:
+the distance between their kernel means vanishes exactly when they are equal. The measures need
+not be atomic, probability measures, or compactly supported. Thus equality is of the full lifted
+measures, not merely their action on a finite list of test functions.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*, §3, (5)–(6);
+the finite-measure statement is derived here by uniqueness of characteristic functions. -/
+theorem gaussian_mean_dist_eq_zero_iff {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt)
+    (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
+    (μ ν : Measure (V × sphere (0 : V) 1)) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
+    dist (meanEmbedding H μ) (meanEmbedding H ν) = 0 ↔ μ = ν := by
+  classical
+  let W := WithLp 2 (V × V)
+  let : MeasurableSpace W := borel W
+  let : BorelSpace W := ⟨rfl⟩
+  let r := Real.sqrt 2 / σx
+  let s := Real.sqrt 2 / σt
+  let e (p : V × sphere (0 : V) 1) : W := WithLp.toLp 2 (r • p.1, s • (p.2 : V))
+  have he : Continuous e := by unfold e; fun_prop
+  have hr : 0 < r := by dsimp [r]; positivity
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hi : Function.Injective e := by
+    intro p q h
+    have h1 := congrArg (fun z : W => (WithLp.ofLp z).1) h
+    have h2 := congrArg (fun z : W => (WithLp.ofLp z).2) h
+    exact Prod.ext ((smul_right_injective _ hr.ne') h1)
+      (Subtype.ext ((smul_right_injective _ hs.ne') h2))
+  have hke (p q) : kernelValue H p q = Real.exp (-‖e p - e q‖ ^ 2 / 2) := by
+    rw [hk, gaussianKernel, ← Real.exp_add]
+    congr 1
+    rw [WithLp.prod_norm_sq_eq_of_L2]
+    change _ = -(‖r • p.1 - r • q.1‖ ^ 2 + ‖s • (p.2 : V) - s • (q.2 : V)‖ ^ 2) / 2
+    rw [← smul_sub, ← smul_sub]
+    simp only [norm_smul, Real.norm_eq_abs, abs_of_pos hr, abs_of_pos hs, mul_pow]
+    dsimp only [r, s]
+    rw [div_pow, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    ring
+  rw [dist_eq_zero]
+  exact ⟨gaussian_mean_injective e he (he.measurable.measurableEmbedding hi) hke μ ν, congrArg _⟩
+
+/-- For two finite lifted length measures in finite-dimensional real inner product space with a
+positive-bandwidth Gaussian RKHS, zero distance implies that the closed supports in the oriented
+position/tangent space agree. No claim about pointwise equality of nonclosed representatives is
+made: length-null modifications need not change a measure.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, equations (3)–(6); support equality is derived from measure equality. -/
+theorem support_liftedLength_eq_of_dist_zero {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt)
+    (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q)
+    (S U : Set V) (T R : V → sphere (0 : V) 1) [IsFiniteMeasure (liftedLength S T)]
+    [IsFiniteMeasure (liftedLength U R)]
+    (h : dist (meanEmbedding H (liftedLength S T)) (meanEmbedding H (liftedLength U R)) = 0) :
+    (liftedLength S T).support = (liftedLength U R).support :=
+  congrArg Measure.support ((gaussian_mean_dist_eq_zero_iff hx ht hk _ _).mp h)
+
+open scoped MeasureTheory
+
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
+private theorem length_pos_near {S : Set V} (hc : IsPreconnected S) (hn : S.Nontrivial)
+    {x : V} (hx : x ∈ S) {U : Set V} (hU : U ∈ 𝓝 x) : 0 < μH[1] (U ∩ S) := by
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hU
+  obtain ⟨y, hy, hyx⟩ := hn.exists_ne x
+  let r := min ε (dist x y)
+  have hr : 0 < r := lt_min hε (dist_pos.mpr hyx.symm)
+  have hsub : Ioo 0 r ⊆ dist x '' (U ∩ S) := by
+    intro t ht
+    have hI : t ∈ Icc (dist x x) (dist x y) :=
+      ⟨by simpa using ht.1.le, ht.2.le.trans (min_le_right _ _)⟩
+    obtain ⟨z, hz, hzt⟩ :=
+      hc.intermediate_value hx hy (continuous_const.dist continuous_id).continuousOn hI
+    change dist x z = t at hzt
+    have hzx : dist z x < ε :=
+      (dist_comm z x).trans_lt (hzt.trans_lt (ht.2.trans_le (min_le_left _ _)))
+    exact ⟨z, ⟨hball hzx, hz⟩, hzt⟩
+  have hl := (LipschitzWith.dist_right x).hausdorffMeasure_image_le (d := 1) zero_le_one (U ∩ S)
+  exact (show 0 < μH[1] (Ioo 0 r) by simp [hausdorffMeasure_real, Real.volume_Ioo, hr]).trans_le
+    ((measure_mono hsub).trans (by simpa using hl))
+
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
+/-- In a second-countable real normed Borel space, the support of lifted arc length is the entire
+positive-length oriented graph of a compact connected nonsingleton image when its measurable
+unit field is continuous along the image. In particular
+no endpoint of a closed nonconstant regular arc is lost from its support.
+Sources: derived from Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, (3): projecting to distance from a point gives positive length in every neighborhood. -/
+theorem support_liftedLength [SecondCountableTopology V] {S : Set V} (hs : IsCompact S)
+    (hc : IsPreconnected S) (hn : S.Nontrivial) {T : V → sphere (0 : V) 1}
+    (hm : Measurable T) (ht : ContinuousOn T S) :
+    (liftedLength S T).support = (fun x => (x, T x)) '' S := by
+  let f (x : V) := (x, T x)
+  have hf : Measurable f := measurable_id.prodMk hm
+  have hfc : ContinuousOn f S := continuousOn_id.prodMk ht
+  have hclosed := (hs.image_of_continuousOn hfc).isClosed
+  apply Subset.antisymm (Measure.support_subset_of_isClosed hclosed ?_)
+  · rintro _ ⟨x, hx, rfl⟩
+    rw [Measure.support_eq_forall_isOpen]
+    intro O hxo hO
+    have hN := hfc x hx (hO.mem_nhds hxo)
+    obtain ⟨U, hU, hsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hN
+    rw [liftedLength, Measure.map_apply hf hO.measurableSet,
+      Measure.restrict_apply (hf hO.measurableSet)]
+    exact (length_pos_near hc hn hx hU).trans_le (measure_mono fun z hz => ⟨hsub hz, hz.2⟩)
+  · exact (mem_ae_map_iff hf.aemeasurable hclosed.measurableSet).2
+      ((ae_restrict_mem hs.measurableSet).mono fun x hx => mem_image_of_mem f hx)
+
+/-- For compact connected images with at least two positions, measurable unit tangent fields
+continuous on their respective images, and finite lifted length, zero RKHS distance at positive
+Gaussian bandwidths forces equality of the embedded oriented images as sets of position/tangent
+pairs. These conditions include nondegenerate compact regular embedded oriented arcs.
+Sources: Maignant, Conrad and von Tycowicz, *Tree inference with varifold distances*,
+§3, (5)–(6). -/
+theorem oriented_image_eq_of_dist_zero {σx σt : ℝ} (hx : 0 < σx) (ht : 0 < σt)
+    (hk : ∀ p q, kernelValue H p q = gaussianKernel σx σt p q) {S U : Set V}
+    (hS : IsCompact S) (hcS : IsPreconnected S) (hnS : S.Nontrivial)
+    (hU : IsCompact U) (hcU : IsPreconnected U) (hnU : U.Nontrivial)
+    {T R : V → sphere (0 : V) 1} (mT : Measurable T) (cT : ContinuousOn T S)
+    (mR : Measurable R) (cR : ContinuousOn R U) [IsFiniteMeasure (liftedLength S T)]
+    [IsFiniteMeasure (liftedLength U R)]
+    (h : dist (meanEmbedding H (liftedLength S T)) (meanEmbedding H (liftedLength U R)) = 0) :
+    (fun x => (x, T x)) '' S = (fun x => (x, R x)) '' U := by
+  rw [← support_liftedLength hS hcS hnS mT cT, ← support_liftedLength hU hcU hnU mR cR]
+  exact support_liftedLength_eq_of_dist_zero hx ht hk S U T R h
+
+end LiftedSeparation
 
 end OrientedVarifold

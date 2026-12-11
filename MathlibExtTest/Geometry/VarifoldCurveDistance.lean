@@ -66,3 +66,37 @@ example : liftedLength (Icc (0 : ℝ) 1 ∪ Icc 2 3)
     intro x hx
     exact (by norm_num : ¬ (2 : ℝ) ≤ 1) (hx.2.1.trans hx.1.2)
   simp [h]
+
+open MeasureTheory Set in
+-- Both endpoints belong to the oriented support of a non-atomic unit segment.
+example : (liftedLength (Icc (0 : ℝ) 1) (fun _ => unitT)).support =
+    (fun x : ℝ => (x, unitT)) '' Icc 0 1 :=
+  support_liftedLength isCompact_Icc isPreconnected_Icc
+    ⟨0, by simp, 1, by simp, zero_ne_one⟩ measurable_const continuousOn_const
+
+open MeasureTheory Set in
+-- A singleton image has zero length and cannot be recovered from its measure.
+example : liftedLength ({(0 : ℝ)} : Set ℝ) (fun _ => unitT) = 0 := by
+  simp [liftedLength, hausdorffMeasure_real]
+
+open MeasureTheory Set MathlibExt.Probability.KernelMeanEmbedding in
+-- Full, non-atomic arc length on the same segment distinguishes its two orientations.
+example (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    [RKHS ℝ H (ℝ × sphere (0 : ℝ) 1) ℝ] (hk : ∀ p q, kernelValue H p q = gaussianKernel 1 1 p q) :
+    0 < dist (meanEmbedding H (liftedLength (Icc 0 1) (fun _ => unitT)))
+      (meanEmbedding H (liftedLength (Icc 0 1) (fun _ => -unitT))) := by
+  have fin (t : sphere (0 : ℝ) 1) : IsFiniteMeasure (liftedLength (Icc 0 1) (fun _ => t)) := by
+    rw [liftedLength, hausdorffMeasure_real]
+    exact Measure.isFiniteMeasure_map _ _
+  let : IsFiniteMeasure (liftedLength (Icc 0 1) (fun _ => unitT)) := fin _
+  let : IsFiniteMeasure (liftedLength (Icc 0 1) (fun _ => -unitT)) := fin _
+  refine lt_of_le_of_ne dist_nonneg fun h => ?_
+  have hn : (Icc (0 : ℝ) 1).Nontrivial := ⟨0, by simp, 1, by simp, zero_ne_one⟩
+  have he := oriented_image_eq_of_dist_zero zero_lt_one zero_lt_one hk
+    isCompact_Icc isPreconnected_Icc hn isCompact_Icc isPreconnected_Icc hn
+    measurable_const continuousOn_const measurable_const continuousOn_const h.symm
+  have hp : ((0 : ℝ), unitT) ∈ (fun x : ℝ => (x, -unitT)) '' Icc 0 1 :=
+    he ▸ ⟨0, by simp, rfl⟩
+  obtain ⟨x, _, hx⟩ := hp
+  have hbad := congrArg (fun z : ℝ × sphere (0 : ℝ) 1 => (z.2 : ℝ)) hx
+  norm_num [unitT] at hbad
