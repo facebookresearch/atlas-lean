@@ -29,6 +29,8 @@ coordinate realization of the topology, not a reconstruction of measured joint c
 Rest positions, fiber tips, annealing proposals, draws and stopping tolerance are inputs. The
 paper does not publish individual realizations or an annealing schedule. Local force balance is a
 consequence for an *exact* differentiable minimum, not an assertion about the annealer's output.
+A discrete failure test supplies energy secants. The derivative results instead take an entire
+loading path as input; matching two recorded configurations does not determine its derivative.
 
 ## Reference
 
@@ -190,8 +192,8 @@ theorem energy_rest (tips : Tips) (r : Position) (s : Finset Bond) : energy tips
   simp [energy]
 
 /-- If along a configuration path each intact mode has derivative `v a` at `x`, the total energy
-has derivative `∑ c Δm v` there. The free-coordinate forces include both length and angle terms;
-for paths parametrized by imposed strain this derivative is the model stress on a smooth branch.
+has derivative `∑ c Δm v` there. Both length and angle changes contribute to this derivative
+along the supplied path, which need not be a relaxed response of the network.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
 derived here. -/
 theorem energy_hasDerivAt (tips : Tips) (r : Position) (s : Finset Bond) (p : ℝ → Position)
@@ -337,18 +339,12 @@ def HasRestBend (tips : Tips) (r : Position) (row : Fin 10) : Prop :=
 
 /-- Energy along a uniaxial loading branch with fixed intact set `s`: at strain `ε` the left
 grip stays at rest and the right moves horizontally by `ε` times positive width `w`. The
-supplied path `free` determines only the ungripped coordinates.
+supplied path `free` determines the ungripped coordinates at every strain; it need not be a
+continuation of a simulated or equilibrated response.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
 noncomputable def loadingEnergy (tips : Tips) (r : Position) (s : Finset Bond)
     (w : {x : ℝ // 0 < x}) (free : ℝ → Position) (ε : ℝ) : ℝ :=
   energy tips r s (clamp r (free ε) w.val ε)
-
-/-- The point stress `σ` at strain `ε` means that the energy of the grip-constrained loading
-path, with fixed intact set and positive width, has strain derivative `σ` at `ε`. This relation
-asserts differentiability rather than assigning a stress at a corner or rupture.
-Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”. -/
-def HasPointStress (tips : Tips) (r : Position) (s : Finset Bond) (w : {x : ℝ // 0 < x})
-    (free : ℝ → Position) (ε σ : ℝ) : Prop := HasDerivAt (loadingEnergy tips r s w free) σ ε
 
 /-- **Zipper network model of extracellular-matrix failure.** A finite stretching history starts
 with all 286 bonds and injective planar rest positions. At 5% strain increments the left grip
@@ -358,8 +354,9 @@ fiber's horizontal reach. The rest mesh is noncrossing with increasing abscissae
 each of the eight elastin fibers contains a nonstraight pair of adjacent bonds. At each step the
 supplied schedule (load-step index, rupture round, then trial index, all zero-based) determines
 each annealing run. Remove all bonds strictly above threshold and repeat at the same strain until
-stable. `intervalEstimate i j` is only the energy secant across distinct observed strains, not
-the stress at either endpoint. Point stress on a differentiable loading branch is `HasPointStress`.
+stable. The source estimates stress by numerical differentiation. Here `intervalEstimate i j` is
+only the energy secant across distinct observed strains. No path between them, point stress at
+either endpoint, or choice of differentiation stencil is part of this discrete history.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”, “ZNM”,
 “Testing the ZNM”; Fig. 1. -/
 def IsFailureTest (tips : Tips) (r : Position) (w δ tol : ℝ) (steps : ℕ)
@@ -385,26 +382,28 @@ def IsFailureTest (tips : Tips) (r : Position) (w δ tol : ℝ) (steps : ℕ)
       (energy tips r (intact j) (pos j) - energy tips r (intact i) (pos i)) /
         (((j : ℝ) - i) / 20)
 
-/-- If all intact length and angle modes of the grip-constrained loading branch have strain
-rates `v` at `ε`, the point stress is `∑ c Δm v` there and the interval energy secants converge
-to that value as the other strain approaches `ε`. Width is positive, the left grip is fixed and
-the right grip translates by width times imposed strain. No derivative across a rupture is assumed.
+/-- Choose a free-coordinate path, a fixed intact set and positive width. If each clamped mode
+has strain derivative `v` at `ε`, the energy *along that chosen path* has derivative `∑ c Δm v`,
+and its secants converge to that value. The left grip is fixed and the right grip translates by
+width times strain. The path need not follow the simulated response near `ε`; the conclusion
+does not give a point stress for a discrete failure test.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
 derived here. -/
-theorem stress_secant_limit (tips : Tips) (r : Position) (s : Finset Bond) (w : {x : ℝ // 0 < x})
+theorem loadingEnergy_hasDerivAt_and_tendsto_slope (tips : Tips) (r : Position) (s : Finset Bond)
+    (w : {x : ℝ // 0 < x})
     (free : ℝ → Position) (ε : ℝ) (v : Mode → ℝ) (hv : ∀ m ∈ modes s,
       HasDerivAt (fun t => measure (clamp r (free t) w.val t) m) (v m) ε) :
-    let σ := ∑ m ∈ modes s, coefficient tips m *
+    let rate := ∑ m ∈ modes s, coefficient tips m *
       (measure (clamp r (free ε) w.val ε) m - measure r m) * v m
-    HasPointStress tips r s w free ε σ ∧
-      Tendsto (slope (loadingEnergy tips r s w free) ε) (𝓝[≠] ε) (𝓝 σ) := by
+    HasDerivAt (loadingEnergy tips r s w free) rate ε ∧
+      Tendsto (slope (loadingEnergy tips r s w free) ε) (𝓝[≠] ε) (𝓝 rate) := by
   have h := energy_hasDerivAt tips r s (fun t => clamp r (free t) w.val t) ε v hv
   exact ⟨h, h.tendsto_slope⟩
 
 /-- When two ordered observations `i < j ≤ steps` of a failure test have the same intact set
 `s` and their positions agree with one grip-constrained loading branch at strains `i/20` and
-`j/20`, their recorded interval estimate is the secant of that branch's energy. This does not
-identify either endpoint's point stress with that secant.
+`j/20`, their recorded interval estimate equals the secant of the chosen path's energy. Only
+the endpoints are used; paths with the same endpoints can have different energy derivatives.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Methods, “Network Model”;
 derived here. -/
 theorem IsFailureTest.intervalEstimate_eq_slope {tips : Tips} {r : Position}
@@ -420,15 +419,14 @@ theorem IsFailureTest.intervalEstimate_eq_slope {tips : Tips} {r : Position}
   rw [hsec i j hij hj, slope_def_field]
   simp only [loadingEnergy, hpi, hpj, hsi, hsj, sub_div]
 
-/-- On a grip-constrained strain path of positive width with unchanged intact set, local stiffness
-at 20% strain is the sum of `c ((m′)² + Δm m″)` over intact modes. More precisely, suppose the
-mode rates `v` are derivatives in a neighborhood of 1/5 and have derivatives `a` at 1/5. Secant
-slopes of the stress (the strain derivative of energy) tend to that sum. No law of linear
-stiffness loss across different damaged networks is asserted.
+/-- On a chosen grip-constrained path with positive width and a fixed intact set, suppose the
+mode rates `v` are derivatives near 1/5 and have derivatives `a` at 1/5. Secants of the
+path-energy derivative then tend to `∑ c ((m′)² + Δm m″)` at 20% strain. This is a second-order
+property of the chosen path, not a stiffness determined by the discrete failure-test samples.
 Sources: Ritter et al. (2009), doi:10.1073/pnas.0808414106, Results, Fig. 4; Methods,
 “Mechanical Testing”; derivative formula
 derived here. -/
-theorem stiffness_at_twenty_percent (tips : Tips) (r : Position) (s : Finset Bond)
+theorem loadingEnergy_deriv_secants_at_one_fifth (tips : Tips) (r : Position) (s : Finset Bond)
     (w : {x : ℝ // 0 < x}) (free : ℝ → Position) (v : ℝ → Mode → ℝ) (a : Mode → ℝ)
     (hv : ∀ᶠ x in 𝓝 (1 / 5 : ℝ), ∀ m ∈ modes s,
       HasDerivAt (fun t => measure (clamp r (free t) w.val t) m) (v x m) x)

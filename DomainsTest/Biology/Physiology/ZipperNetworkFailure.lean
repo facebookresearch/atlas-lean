@@ -101,32 +101,48 @@ example (r p : Position) (a : Trial) (hmoved : a.proposal ≠ p a.pin.val) :
   refine ⟨good, fun h => hmoved ?_⟩
   simpa using congrFun (good.deterministic h) a.pin.val
 
-private noncomputable def freePath (t : ℝ) : Position := stretch (1 + t ^ 2)
+private noncomputable def freePath (u : ℝ → ℝ) (t : ℝ) : Position := stretch (1 + (u t) ^ 2)
 
 private def width : {w : ℝ // 0 < w} := ⟨20, by norm_num⟩
 
-private theorem branch_energy (t : ℝ) :
-    loadingEnergy tips (stretch 1) {Bond.row 1 0} width freePath t = 3 * t ^ 4 := by
+private noncomputable def pathEnergy (u : ℝ → ℝ) : ℝ → ℝ :=
+  loadingEnergy tips (stretch 1) {Bond.row 1 0} width (freePath u)
+
+private theorem branch_energy (u : ℝ → ℝ) (t : ℝ) : pathEnergy u t = 3 * (u t) ^ 4 := by
   have hm : modes {Bond.row 1 0} = {Sum.inl (Bond.row 1 0)} := by decide
   have hc : coefficient tips (.inl (.row 1 0)) = 6 := by rfl
-  have hl : ZipperNetwork.measure (clamp (stretch 1) (freePath t) width.val t)
-      (.inl (.row 1 0)) = 1 + t ^ 2 := by
+  have hl : ZipperNetwork.measure (clamp (stretch 1) (freePath u t) width.val t)
+      (.inl (.row 1 0)) = 1 + (u t) ^ 2 := by
     calc
-      _ = ZipperNetwork.measure (stretch (1 + t ^ 2)) (.inl (.row 1 0)) := by
+      _ = ZipperNetwork.measure (stretch (1 + (u t) ^ 2)) (.inl (.row 1 0)) := by
         norm_num [ZipperNetwork.measure, Bond.ends, clamp, freePath, stretch]
       _ = _ := first_length _ (by positivity) 1
-  rw [loadingEnergy, energy, hm, Finset.sum_singleton, hc, hl, first_length 1 (by norm_num)]
+  rw [pathEnergy, loadingEnergy, energy, hm, Finset.sum_singleton, hc, hl,
+    first_length 1 (by norm_num)]
   ring
 
--- The clamped branch has energy 3t⁴: its point stress at zero is zero, but the secant from
--- zero to one is three. This branch checks the observables, not an equilibrium trajectory.
-example : HasPointStress tips (stretch 1) {Bond.row 1 0} width freePath 0 0 ∧
-    slope (loadingEnergy tips (stretch 1) {Bond.row 1 0} width freePath) 0 1 = 3 := by
-  have he := funext branch_energy
-  constructor
-  · rw [HasPointStress, he]
-    simpa using (((hasDerivAt_id (0 : ℝ)).fun_pow 4).const_mul (3 : ℝ))
-  · rw [slope_def_field, he]
+-- Two paths use the same grips, agree at both sampled configurations, and have interval
+-- secant three. Their energy derivatives at the right endpoint are nevertheless 12 and 24.
+example :
+    let p := freePath id
+    let q := freePath (fun t => t ^ 2)
+    clamp (stretch 1) (p 0) width.val 0 = clamp (stretch 1) (q 0) width.val 0 ∧
+    clamp (stretch 1) (p 1) width.val 1 = clamp (stretch 1) (q 1) width.val 1 ∧
+    slope (pathEnergy id) 0 1 = 3 ∧ slope (pathEnergy (fun t => t ^ 2)) 0 1 = 3 ∧
+    HasDerivAt (pathEnergy id) 12 1 ∧ HasDerivAt (pathEnergy (fun t => t ^ 2)) 24 1 := by
+  have h₁ : pathEnergy id = fun t => 3 * t ^ 4 := funext (branch_energy id)
+  have h₂ : pathEnergy (fun t => t ^ 2) = fun t => 3 * t ^ 8 := by
+    funext t
+    rw [branch_energy]
+    ring
+  refine ⟨by simp [freePath], by simp [freePath], ?_, ?_, ?_, ?_⟩
+  · rw [slope_def_field, h₁]
     norm_num
+  · rw [slope_def_field, h₂]
+    norm_num
+  · rw [h₁]
+    exact (((hasDerivAt_id (1 : ℝ)).fun_pow 4).const_mul (3 : ℝ)).congr_deriv (by norm_num)
+  · rw [h₂]
+    exact (((hasDerivAt_id (1 : ℝ)).fun_pow 8).const_mul (3 : ℝ)).congr_deriv (by norm_num)
 
 end ZipperNetworkTest
