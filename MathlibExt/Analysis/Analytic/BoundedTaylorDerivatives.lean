@@ -8,16 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# Real Taylor series with bounded derivatives at the center
+# Taylor series with bounded derivatives at the center
 
-The factorial in a Taylor coefficient turns a geometric derivative bound into an
-exponential-series majorant at every real argument. Only the Taylor series is global;
-its sum need only agree locally with the function that specified the derivatives.
+The complex Taylor series of an analytic germ with bounded derivatives at zero converges
+at every complex argument. The factorial in a Taylor coefficient also turns a geometric
+derivative bound into an exponential-series majorant at every real argument. Only the
+Taylor series is global; its sum need only agree locally with the original function.
 -/
 
 public section
@@ -101,3 +103,37 @@ theorem exists_global_taylor_sum_of_geometric_derivative_bound (h : HasFPowerSer
     (hloc.unique (hg.mono hloc.r_pos le_top))⟩
 
 end Real
+
+namespace Complex
+
+/-- **Global convergence of a complex Taylor series with bounded derivatives at zero.**
+Suppose $p$ is a power series with coefficients $c_n$ representing a complex function $f$
+near $0$, and there is a real $M$ with $|f^{(n)}(0)|\le M$ for all $n\ge0$. Then $p$ has
+infinite radius and $\sum_{n\ge0}z^n c_n$ converges for every $z\in\mathbb C$.
+
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, Exercise 11.3.6, p. 162, and the
+coefficient formula (11.1), p. 156, https://www.jirka.org/ra/. -/
+theorem taylor_summable_of_bounded_derivatives {f : ℂ → ℂ} {p : FormalMultilinearSeries ℂ ℂ ℂ}
+    {M : ℝ} (h : HasFPowerSeriesAt f p 0) (hb : ∀ n, ‖iteratedDeriv n f 0‖ ≤ M) :
+    p.radius = ⊤ ∧ ∀ z : ℂ, Summable (fun n ↦ z ^ n * p.coeff n) := by
+  obtain ⟨r, hr⟩ := h
+  have hcoeff (n : ℕ) : ‖p n‖ ≤ M / n.factorial := by
+    have hid : n.factorial • p.coeff n = iteratedDeriv n f 0 := by
+      simpa only [iteratedDeriv_eq_iteratedFDeriv, apply_eq_pow_smul_coeff, one_pow, one_smul]
+        using hr.factorial_smul (1 : ℂ) n
+    have hn := hb n
+    rw [← hid, RCLike.norm_nsmul ℂ, nsmul_eq_mul] at hn
+    rw [norm_apply_eq_norm_coef, le_div_iff₀ (by positivity : (0 : ℝ) < n.factorial), mul_comm]
+    exact hn
+  have ht : p.radius = ⊤ := by
+    apply p.radius_eq_top_of_summable_norm
+    intro s
+    refine ((Real.summable_pow_div_factorial (s : ℝ)).mul_left M).of_nonneg_of_le
+      (fun n ↦ mul_nonneg (norm_nonneg _) (pow_nonneg s.coe_nonneg _)) (fun n ↦ ?_)
+    calc ‖p n‖ * (s : ℝ) ^ n ≤ (M / n.factorial) * s ^ n := by gcongr; exact hcoeff n
+         _ = _ := by ring
+  refine ⟨ht, fun z ↦ ?_⟩
+  have hz : z ∈ Metric.eball (0 : ℂ) p.radius := by simp [ht]
+  simpa only [apply_eq_pow_smul_coeff, smul_eq_mul] using (p.summable_norm_apply hz).of_norm
+
+end Complex

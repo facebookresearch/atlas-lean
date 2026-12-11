@@ -49,4 +49,14 @@ example : ∃ g : ℝ → ℝ, spike =ᶠ[𝓝 0] g ∧ g 2 ≠ spike 2 := by
   have hg₂ : g 2 = 0 := hzero (by simp : (2 : ℝ) ∈ Metric.eball (0 : ℝ) ⊤)
   exact ⟨g, hlocal, by simp [hg₂, spike]⟩
 
+-- A genuinely nonreal increment tests convergence of the complex Taylor series, not its
+-- restriction to the real axis.
+example : Summable (fun n : ℕ ↦ Complex.I ^ n * (1 / (n.factorial : ℂ))) := by
+  have hd (n : ℕ) : iteratedDeriv n Complex.exp 0 = 1 := by
+    simp [iteratedDeriv_eq_iterate, Complex.iter_deriv_exp]
+  have hb (n : ℕ) : ‖iteratedDeriv n Complex.exp 0‖ ≤ 1 := by rw [hd]; norm_num
+  have ht := (Complex.taylor_summable_of_bounded_derivatives
+    (analyticAt_cexp (z := 0)).hasFPowerSeriesAt hb).2 Complex.I
+  simpa only [coeff_ofScalars, hd] using ht
+
 end BoundedTaylorDerivativesTest
