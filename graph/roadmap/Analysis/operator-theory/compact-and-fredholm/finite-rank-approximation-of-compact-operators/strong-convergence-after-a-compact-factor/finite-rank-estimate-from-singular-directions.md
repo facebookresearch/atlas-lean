@@ -26,7 +26,7 @@ The norm on the left is the operator norm over all unit inputs.
 
 ## Expansion
 
-Attach the finite orthonormal coefficient bound together with the triangle and Cauchy–Schwarz estimates applied to (6.7) in the proof of Lemma 6.9, p. 162.
+Attach finite Bessel inequality (1.11), p. 45, for the input family $(v_j)$ in the estimate following (6.7) in the proof of Lemma 6.9, p. 162.
 
 ## Sources
 
