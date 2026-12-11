@@ -16,8 +16,6 @@ $$\frac{dC}{dt} = rC(1 - \alpha - C).$$
 
 For $r > 0$ and $\alpha < 1$ this is logistic growth with intrinsic rate $r(1-\alpha)$ and carrying capacity $1 - \alpha$. For $\alpha = 1$ it is $dC/dt = -rC^2$, and for $r = 0$ it vanishes identically.
 
-The right-hand side of (4) is $C$ times a polynomial of degree at most six in $C$. That polynomial can vanish identically, for example when $r = R = 0$, or when $r = 0$, $R > 0$, $M = 5$ and $\beta = 0$; then every density in $[0, 1]$ is an equilibrium. Excluding such identically zero cases, the source shows that at most three equilibria lie in $(0, 1]$, and that the switch produces weak Allee, strong Allee, logistic-like and extinction regimes.
-
 ## Depends on
 
 This node has no prerequisites.
@@ -26,10 +24,10 @@ This node has no prerequisites.
 
 None beyond the statement prerequisites; this page is a definition.
 
-## Expansion
+## Remarks
 
-For the logistic reduction use $\binom5n \frac{6}{6-n} = \binom6n$ and the binomial theorem: $\sum_{n=0}^5 \binom5n C^n(1-C)^{5-n} = 1$ and $\sum_{n=0}^5 \binom6n C^n(1-C)^{5-n} = (1 - C^6)/(1 - C)$. Hence the per-capita rate is $r(1 - C) - r\alpha(1 - C^6) - r\alpha C^6 = r(1 - \alpha) - rC$, which gives $dC/dt = rC(1 - \alpha - C)$ without dividing by $1 - \alpha$. The factor $(1 - C)$ in (1) is the probability that a chosen neighbouring site is empty, and $\binom5n C^n(1-C)^{5-n}$ the probability that the proliferating individual has $n$ occupied neighbours among the other five. Where $r > 0$ and $\alpha < 1$, the reduced equation is the logistic equation, whose [explicit solution](../../../../logistic-growth-equation/logistic.md) then applies.
+The source's claims beyond the statement above. Fadai and Simpson (2020), Section 2, the paragraph after Table 2: "We will show that in the Binary Switch Model, a maximum of three equilibria can be present in (0, 1]." As printed, the source's statement omits the hypothesis that the right-hand side of (4) is not identically zero, without which it does not hold; the statement above does not make that claim. Conclusions: "Among these Allee effects are: (i) logistic growth, when no binary switch is present; (ii) the Weak Allee effect, which modifies the simpler logistic growth model without changing its equilibria or their stability; (iii) an Extinction regime, where all population densities will eventually go extinct; (iv) the Strong Allee effect, where population below a critical density will go extinct rather than grow, and (v) the Hyper-Allee effect, which has two distinct positive stable population densities."
 
 ## Sources
 
-- N. T. Fadai and M. J. Simpson, *Population dynamics with threshold effects give rise to a diverse family of Allee effects*, Bull. Math. Biol. (2020), <https://doi.org/10.1007/s11538-020-00756-5>, PMCID PMC7292819 (Section 2, equations (1), (3) and (4)).
+- N. T. Fadai and M. J. Simpson, *Population dynamics with threshold effects give rise to a diverse family of Allee effects*, Bull. Math. Biol. (2020), <https://doi.org/10.1007/s11538-020-00756-5>, PMCID PMC7292819 (Section 2, equations (1), (3) and (4), the paragraph after Table 2, and Cases 1–3; Conclusions).

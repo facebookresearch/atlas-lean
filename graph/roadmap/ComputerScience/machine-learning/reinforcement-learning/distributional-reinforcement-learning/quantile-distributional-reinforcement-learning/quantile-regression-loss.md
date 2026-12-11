@@ -1,25 +1,17 @@
 # Quantile regression loss
 
 For a quantile $\tau \in [0, 1]$ let
-
-$$\rho_\tau(u) = u\bigl(\tau - \delta_{\{u < 0\}}\bigr) \qquad (u \in \mathbb{R}),$$
-
-where $\delta_{\{u < 0\}}$ is $1$ if $u < 0$ and $0$ otherwise. For a [probability distribution](../../../../../Probability/foundations/probability-measures/is-probability-measure.md) $Z$ on $\mathbb{R}$ with finite first moment, $\mathbb{E}_{\hat Z \sim Z}\bigl[\lvert \hat Z \rvert\bigr] < \infty$, and $\theta \in \mathbb{R}$, the quantile regression loss is
-
-$$\mathcal{L}^\tau_{\mathrm{QR}}(\theta) = \mathbb{E}_{\hat Z \sim Z}\bigl[\rho_\tau(\hat Z - \theta)\bigr].$$
+$\rho_\tau(u) = u\,(\tau - \delta_{\{u < 0\}})$ for $u \in \mathbb{R}$, where
+$\delta_{\{u < 0\}}$ is $1$ if $u < 0$ and $0$ otherwise. For a probability distribution $Z$ on
+$\mathbb{R}$ and $\theta \in \mathbb{R}$, the quantile regression loss is the Bochner integral
+$\mathcal{L}^\tau_{\mathrm{QR}}(\theta) = \int \rho_\tau(z - \theta)\,dZ(z)$, which is $0$ when
+$z \mapsto \rho_\tau(z - \theta)$ is not $Z$-integrable. When $Z$ has finite first moment,
+$\mathbb{E}_{\hat Z \sim Z}[\lvert \hat Z \rvert] < \infty$, that function is $Z$-integrable and
+$\mathcal{L}^\tau_{\mathrm{QR}}(\theta) = \mathbb{E}_{\hat Z \sim Z}[\rho_\tau(\hat Z - \theta)]$.
 
 ## Remarks
 
-*The source.* Dabney, Rowland, Bellemare and Munos define, "for quantile $\tau \in [0, 1]$" and "a distribution $Z$", the quantile regression loss "$\mathcal{L}^\tau_{\mathrm{QR}}(\theta) := \mathbb{E}_{\hat Z \sim Z}[\rho_\tau(\hat Z - \theta)]$, where $\rho_\tau(u) = u(\tau - \delta_{\{u<0\}}), \forall u \in \mathbb{R}$. (8)" (p. 2895).
-
-## Depends on
-
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. Dabney, Rowland, Bellemare and Munos define, "for quantile $\tau \in [0, 1]$" and "a distribution $Z$", the quantile regression loss "$\mathcal{L}^\tau_{\mathrm{QR}}(\theta) := \mathbb{E}_{\hat Z \sim Z}[\rho_\tau(\hat Z - \theta)]$, where $\rho_\tau(u) = u(\tau - \delta_{\{u<0\}}), \forall u \in \mathbb{R}$. (8)" (p. 2895).
 
 ## Sources
 

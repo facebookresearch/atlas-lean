@@ -67,8 +67,8 @@ otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step 
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
 It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
-graph-sync check does. Run it with a Python that has Autoform installed at .github/autoform-ref and the site's
-Markdown extensions (see blueprint-pages.yml).
+graph-sync check does. Run it with a Python that has Autoform installed from autoform/ and the site's Markdown
+extensions (see blueprint-pages.yml).
 """
 
 from __future__ import annotations

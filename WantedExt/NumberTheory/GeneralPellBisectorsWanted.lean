@@ -113,7 +113,7 @@ theorem strictPrimitiveExponent_two_seven : strictPrimitiveExponent 2 7 = 1 := b
   have h1 := (Nat.find_spec hp.2).1
   have h2 : Nat.find hp.2 ≤ 1 :=
     Nat.find_min' hp.2 ⟨Nat.one_pos, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
-  omega
+  exact Nat.le_antisymm h2 (Nat.succ_le_of_lt h1)
 
 /-- **Strictly primitive primes are the split primes.** Let $d > 1$ be a square-free integer, let
 $K$ be any number field of degree $2$ over $\mathbb{Q}$ containing an element $s$ with $s^2 = d$,

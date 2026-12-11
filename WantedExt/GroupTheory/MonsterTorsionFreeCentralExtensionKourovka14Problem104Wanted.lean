@@ -19,6 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
+public import MathlibExt.GroupTheory.MonsterFirstKind
 
 @[expose] public section
 
@@ -35,16 +36,6 @@ relevant to the resolution (infinite groups all of whose proper subgroups are fi
 are periodic, so this choice does not affect them. "Central extension of a cyclic group by `M`" is a
 group `E` with a central cyclic subgroup `C` and `E / C ≅ M`.
 -/
-
-/-- **Monster of the first kind.** A group $G$ is a *monster of the first kind* (V. P. Shunkov)
-when $G$ is infinite, $G$ has an element of order greater than $2$, and for every element $a$ of
-order greater than $2$ and every proper subgroup $H$ of $G$ there is $g \in G \setminus H$ such
-that $a$ and $g^{-1} a g$ generate $G$. Here an element of infinite order counts as having order
-greater than $2$. -/
-def IsMonsterFirstKind (G : Type*) [Group G] : Prop :=
-  Infinite G ∧ (∃ a : G, orderOf a ∉ ({1, 2} : Set ℕ)) ∧
-    ∀ a : G, orderOf a ∉ ({1, 2} : Set ℕ) → ∀ H : Subgroup G, H ≠ ⊤ →
-      ∃ g ∉ H, Subgroup.closure {a, g⁻¹ * a * g} = ⊤
 
 /-- **Shunkov's question on central extensions of monsters.** Kourovka Problem 14.104
 (V. P. Shunkov) asks whether this proposition holds: for every monster of the first kind $M$ there
