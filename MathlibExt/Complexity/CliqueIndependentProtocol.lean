@@ -52,9 +52,11 @@ $t(2b+1)+2$. Empty sets and the empty graph are allowed. Each halving stage uses
 two vertex offers and one membership bit; the bound counts all bits from both parties.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, introductory clique versus independent set protocol,
-pp. 15–16. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+T. Roughgarden, [*Communication Complexity (for Algorithm
+Designers)*](https://arxiv.org/abs/1509.06257v1), September 2015, §4.2.2, pp. 51–53, gives the
+halving protocol with communication of order log squared in the number of vertices. The exact
+depth bound with fixed-width messages and the degenerate cases are proved here. -/
 theorem clique_independent_protocol {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (t b : ℕ)
     (size : Fintype.card V ≤ 2 ^ t) (encSize : Fintype.card V + 1 ≤ 2 ^ b) :
