@@ -24,4 +24,4 @@ For the initial condition $u(x,0)=0$ on $\mathbb R$, the solution is $u(x,t)=x(t
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=38), University of Toronto APM346 textbook, §2.1.4, characteristic equations (2.1.6)–(2.1.7), p. 29, and Example 2.1.4, p. 30.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=38), University of Toronto APM346 textbook, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.4, characteristic equations (2.1.6)–(2.1.7), p. 29, and Example 2.1.4, p. 30.
