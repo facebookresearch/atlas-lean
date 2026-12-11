@@ -124162,6 +124162,7 @@
 "MathlibExt.GameTheory.PeerPrediction.SignalModel.sum_statePosteriorGivenPeer": "c4d0d0a0d6c98d0e",
 "MathlibExt.GameTheory.PeerPrediction.SignalModel.truthful": "af9a2ea5a701981a",
 "MathlibExt.GameTheory.PeerPrediction.isStrictlyProperOnPositive_logRule": "1d3ff8e5b65fc2e9",
+"MathlibExt.GameTheory.PerfectExpertLower.exists_advice_expected_mistakes": "d95bca172b5f4599",
 "MathlibExt.GameTheory.PerfectInfoChanceGame": "59623c807c16d6f2",
 "MathlibExt.GameTheory.PerfectInfoChanceGame.IsBackwardInduction": "c320cf6e4f88936b",
 "MathlibExt.GameTheory.PerfectInfoChanceGame.IsSubgamePerfect": "630ac2877d43e8f9",
