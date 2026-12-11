@@ -11,6 +11,7 @@ public import Domains.Biology.Phylogenetics.LevelTwoNetworkEnumeration
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Inv

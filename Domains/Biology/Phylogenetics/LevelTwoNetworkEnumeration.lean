@@ -10,6 +10,7 @@ module
 public import MathlibExt.RingTheory.PowerSeries.LagrangeSolutionCoefficients
 public import Mathlib.Algebra.Polynomial.CoeffList
 public import Mathlib.Algebra.Algebra.Rat
+import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -163,6 +164,45 @@ theorem rootWeight_inverse {K : Type*} [Field K] [CharZero K] (outer : Bool) (f 
   cases outer <;> cases f <;>
     norm_num [rootWeight, feedback, Polynomial.ofCoeffList_cons, Polynomial.ofCoeffList_nil] <;>
     field_simp [h] <;> ring
+
+private theorem map_rootWeight {A B : Type*} [CommRing A] [CommRing B] [Algebra ℚ A]
+    [Algebra ℚ B] (φ : A →ₐ[ℚ] B) (outer : Bool) (f : Family) (t u : A) :
+    φ (rootWeight outer f t u) = rootWeight outer f (φ t) (φ u) := by
+  cases outer <;> cases f <;> simp [rootWeight]
+
+/-- For every structural class and planarity flag, the decorated-root exponential generating
+series `T` satisfies `T=X+rootWeight(T,(1-T)⁻¹)` in `ℚ⟦X⟧`. This is an untruncated identity;
+the inverse of `1-T` exists since its constant coefficient is one.
+Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, Lemma 3.1 and Fig. 2; Bouvel, Gambette
+and Mansouri, arXiv:1909.10460v3, §7.1, Fig. 4; the other restricted equations derived here. -/
+theorem egf_rootWeight (outer : Bool) (f : Family) :
+    egf outer f = X + rootWeight outer f (egf outer f) (1 - egf outer f)⁻¹ := by
+  let A := PowerSeries ℚ
+  let F := FractionRing A
+  let t := egf outer f
+  let φ : A →ₐ[ℚ] F := { algebraMap A F with commutes' := RingHom.map_rat_algebraMap _ }
+  have hi : Function.Injective φ := IsFractionRing.injective A F
+  have h0 : constantCoeff t = 0 := (lagrangeSolution_spec _ _).1
+  have h1 : constantCoeff (1 - t) ≠ 0 := by simp [h0]
+  have ht : φ t ≠ 1 := by
+    intro he
+    have h' := hi (he.trans φ.map_one.symm)
+    simpa [h0] using congrArg constantCoeff h'
+  have hn : 1 - φ t ≠ 0 := sub_ne_zero.mpr ht.symm
+  have hu : φ (1 - t)⁻¹ = (1 - φ t)⁻¹ := by
+    rw [← one_div, eq_div_iff hn]
+    calc
+      _ = φ ((1 - t)⁻¹ * (1 - t)) := by simp
+      _ = 1 := by rw [PowerSeries.inv_mul_cancel _ h1, map_one]
+  have hA := congrArg φ (egf_algebraic outer f)
+  change φ (t * (1 - t * Polynomial.aeval t _)) = φ (X * (1 - t) ^ 6) at hA
+  simp only [map_mul, map_sub, map_one, map_pow, ← Polynomial.aeval_algHom_apply] at hA
+  have hR := rootWeight_inverse outer f (φ t) ht
+  apply hi
+  change φ t = φ (X + rootWeight outer f t (1 - t)⁻¹)
+  rw [map_add, map_rootWeight, hu]
+  apply (mul_left_injective₀ (pow_ne_zero 6 hn))
+  linear_combination hR + hA
 
 /-- For each outer-planarity flag and structural class, extract the labelled coefficient at
 positive size `n+1` as `n!` times coefficient `n` in the `(n+1)`-st power of the rational

@@ -90,7 +90,7 @@ Sources: Liu, Lu, Wu and Yu, arXiv:2601.21578v1, §1, citing Gunawan, Rathin and
 *Counting and enumerating galled networks*, Discrete Appl. Math. 283 (2020), §2. -/
 def IsGalled {n : ℕ} (p : Presentation n) : Prop :=
   ∀ v, {u | p.graph.Adj u v}.ncard = 2 → ∃! c : Sym2 (List (Fin p.size)),
-    ∃ s (a b : List (Fin p.size)), s ≠ v ∧ a ≠ b ∧ a.Disjoint b ∧
+    ∃ s : Fin p.size, ∃ a b : List (Fin p.size), s ≠ v ∧ a ≠ b ∧ a.Disjoint b ∧
       (s :: (a ++ [v])) ∈ p.graph.paths ∧ (s :: (b ++ [v])) ∈ p.graph.paths ∧
       (∀ x ∈ a ++ b, ∃! u, p.graph.Adj u x) ∧
       c = s(s :: (a ++ [v]), s :: (b ++ [v]))
