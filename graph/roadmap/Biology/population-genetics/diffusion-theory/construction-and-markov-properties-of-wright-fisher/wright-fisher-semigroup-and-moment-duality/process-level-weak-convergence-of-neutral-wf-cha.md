@@ -23,7 +23,7 @@ This is convergence of the processes, stronger than [the generator form of the d
 
 ## Informally uses
 
-- [Diffusion-approximation framework (process-level convergence)](../../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-framework-process-level.md)
+- [Diffusion-approximation framework (process-level convergence)](../../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-via-identified-limit-laws.md)
 
 ## Expansion
 

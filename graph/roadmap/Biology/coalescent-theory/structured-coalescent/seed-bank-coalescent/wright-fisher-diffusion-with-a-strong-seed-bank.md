@@ -26,7 +26,7 @@ The seed bank only exchanges genes with the active population, so genetic drift 
 ## Proof depends on
 
 - The generator convergence in Proposition 2.4 of the source, whose open prerequisites are listed in [Discrete generator and limiting seed-bank operator](discrete-generator-and-limiting-seed-bank-operator.md).
-- The results cited by the source as Ethier–Kurtz, Theorems 4.8.2 and 3.7.8; see [Diffusion approximation: tightness and a well-posed limit martingale problem give process-level convergence](../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-framework-process-level.md).
+- The results cited by the source as Ethier–Kurtz, Theorems 4.8.2 and 3.7.8; see [Tightness, identification and uniqueness give convergence of the rescaled Markov chains](../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-via-identified-limit-laws.md).
 - The result cited by the source as Ethier–Kurtz, Chapter 8, Proposition 2.4, for the Markov-process generator assertion.
 - [Independent sampling counts in a seed-bank generation](independent-sampling-counts-in-a-seed-bank-generation.md), for the one-step transition law of item 1.
 - [Moment duality of the seed-bank diffusion](moment-duality-of-the-seed-bank-diffusion.md), for item 3.
@@ -36,7 +36,6 @@ The seed bank only exchanges genes with the active population, so genetic drift 
 - [Generator identity on seed-bank monomials](generator-identity-on-seed-bank-monomials.md)
 
 ## Expansion
-
 
 1. The one-step transition law as a sum over the hypergeometric number of germinating seeds of the type and two independent binomials (Proposition 2.2 of the source).
 2. Moments of the one-step increments under the scaling $\varepsilon = c/N$, $\delta_N = c/M_N$ with $N\delta_N \to cK$, and the Taylor expansion giving the generator limit.
