@@ -48,7 +48,8 @@ Then there are maps `Ṗ_j` for `j ∈ ℤ` and `P_{≤0}` from `𝓢(ℝ^d)` to
 * `f = P_{≤0} f + ∑_{j ≥ 1} Ṗ_j f` in `𝓢(ℝ^d)`: the partial sums
   `P_{≤0} f + ∑_{j = 1}^{N} Ṗ_j f` converge to `f` in the topology of `𝓢(ℝ^d)` as `N → ∞`;
 * for every `f` and `x`, the series `∑_{j ∈ ℤ} |Ṗ_j f(x)|²` converges, and
-  `S f(x) = (∑_{j ∈ ℤ} |Ṗ_j f(x)|²)^{1/2}` is its nonnegative square root.
+  `S f(x) = (∑_{j ∈ ℤ} |Ṗ_j f(x)|²)^{1/2}`;
+* for each `f`, the function `S f` is measurable and takes only nonnegative values.
 
 The page assumes `d ≥ 1`, that `φ` is compactly supported, that its values lie in `[0, 1]` and
 that it is radial; the specification does not need these, and the annulus condition already makes
@@ -58,9 +59,11 @@ Source: L. Grafakos, *Classical Fourier Analysis*, 3rd ed., Graduate Texts in Ma
 Springer (2014), doi:10.1007/978-1-4939-1194-3, §6.1.1, pp. 420–421: Definition 6.1.1 (the
 Littlewood–Paley operators `Δ_j`, whose multipliers are `ξ ↦ Ψ̂(2^{-j} ξ)`), the square function
 `(∑_{j ∈ ℤ} |Δ_j f|²)^{1/2}`, and condition (6.1.7) of Theorem 6.1.2 (`Ψ̂` compactly supported
-away from the origin with `∑_{j ∈ ℤ} Ψ̂(2^{-j} ξ) = 1` for `ξ ≠ 0`). The source does not prove
-that `P_{≤0}` exists, the properties of `ψ`, the identity in `𝓢(ℝ^d)`, or the convergence of the
-series defining the square function. -/
+away from the origin with `∑_{j ∈ ℤ} Ψ̂(2^{-j} ξ) = 1` for `ξ ≠ 0`). Exercise 6.1.10, p. 437,
+gives the low-frequency projection with symbol normalized to `1` at the origin and states the
+inhomogeneous decomposition identity. The source does not prove the complement-symbol support
+bound in this formulation, convergence in the Schwartz topology, or pointwise summability of
+the homogeneous square-function series at every `x`. -/
 public def_wanted littlewoodPaleyDecomposition (d : ℕ) (_hd : 1 ≤ d)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (hφ : ContDiff ℝ ∞ φ) (_hφc : HasCompactSupport φ)
     (_hφI : ∀ ξ, φ ξ ∈ Set.Icc (0 : ℝ) 1) (_hφr : ∀ ξ η, ‖ξ‖ = ‖η‖ → φ ξ = φ η)
@@ -82,6 +85,8 @@ public def_wanted littlewoodPaleyDecomposition (d : ℕ) (_hd : 1 ≤ d)
           atTop (𝓝 f)) ∧
       (∀ (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (x : EuclideanSpace ℝ (Fin d)),
         Summable (fun j : ℤ => ‖L.homogeneous j f x‖ ^ 2) ∧
-          L.squareFunction f x = Real.sqrt (∑' j : ℤ, ‖L.homogeneous j f x‖ ^ 2))}
+          L.squareFunction f x = Real.sqrt (∑' j : ℤ, ‖L.homogeneous j f x‖ ^ 2)) ∧
+      (∀ f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ),
+        Measurable (L.squareFunction f) ∧ ∀ x, 0 ≤ L.squareFunction f x)}
 
 end WantedExt.Analysis.LittlewoodPaley
