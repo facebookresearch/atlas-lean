@@ -23,10 +23,13 @@ of $B$. The dimension of the transmitted code plus the rank of the full check eq
 $\dim V+\operatorname{rank} B$. In particular, if the full check is onto and $B$ is
 injective, the code dimension plus $\dim S$ equals $\dim V+\dim H$.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (2003),
-online version 7.2, fourth printing (March 28, 2005), §49.5, (49.2)–(49.5), pp. 585–586,
-for generalized parity-check codes and their rank count in the independent case.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*,
+August 26, 2025, Exercise 2.34, p. 50, defines puncturing as deletion of a fixed set of
+coordinates in every codeword. The quotient-syndrome kernel characterization and the dimension
+identities for arbitrary visible and hidden linear spaces are proved here.
+<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf> The
+statement and proof here are this formalization’s own. -/
 public theorem punctured_check_rank {K V H S : Type*} [Field K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     [AddCommGroup H] [Module K H] [FiniteDimensional K H]
