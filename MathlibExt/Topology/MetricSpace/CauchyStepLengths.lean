@@ -32,9 +32,9 @@ In a first-countable topological space $X$, the singleton $\{p\}$ is not open if
 if some sequence $(u_n)_{n\ge0}$ converges to $p$ and has arbitrarily late indices $n$
 with $u_n=u_{n+1}=p$ but $u_{n+2}\ne p$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.4, Exercise 2.4.8, p. 86,
-https://www.jirka.org/ra/. This characterization is derived here to construct a Cauchy
-sequence whose step lengths keep increasing at arbitrarily late indices. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.4, Exercise 2.4.8, p. 86, https://www.jirka.org/ra/. This characterization is derived here to
+construct a Cauchy sequence whose step lengths keep increasing at arbitrarily late indices. -/
 theorem not_isOpen_singleton_iff_exists_repeated_departures {X : Type*} [TopologicalSpace X]
     [FirstCountableTopology X] (p : X) : ¬ IsOpen ({p} : Set X) ↔
       ∃ u : ℕ → X, Tendsto u atTop (𝓝 p) ∧
@@ -83,9 +83,10 @@ Let $(X,d)$ be a complete metric space. Its topology is discrete if and only if 
 Cauchy sequence $(u_n)_{n\ge0}$ satisfies $d(u_{n+2},u_{n+1})\le d(u_{n+1},u_n)$ for
 all sufficiently large $n$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.4, Exercise 2.4.8, p. 86,
-https://www.jirka.org/ra/. The exercise asks whether the step inequality holds for all
-real Cauchy sequences. The complete-space characterization is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.4, Exercise 2.4.8, p. 86, https://www.jirka.org/ra/. The exercise asks whether the step
+inequality holds for all real Cauchy sequences. The complete-space characterization is derived
+here. -/
 theorem discreteTopology_iff_cauchy_steps_eventually_nonincreasing {X : Type*} [MetricSpace X]
     [CompleteSpace X] : DiscreteTopology X ↔ ∀ u : ℕ → X, CauchySeq u →
       ∀ᶠ n in atTop, dist (u (n + 2)) (u (n + 1)) ≤ dist (u (n + 1)) (u n) := by
@@ -108,8 +109,9 @@ theorem discreteTopology_iff_cauchy_steps_eventually_nonincreasing {X : Type*} [
 There exists a real Cauchy sequence $(u_n)_{n\ge0}$ for which no index $M$ satisfies
 $|u_{n+2}-u_{n+1}|\le |u_{n+1}-u_n|$ for every $n\ge M$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.4, Exercise 2.4.8, p. 86,
-https://www.jirka.org/ra/. The consecutive differences are indexed starting at zero. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.4, Exercise 2.4.8, p. 86, https://www.jirka.org/ra/. The counterexample, including the choice
+of successive stops, is derived here; indices start at zero. -/
 theorem exists_cauchySeq_not_eventually_nonincreasing_abs_sub :
     ∃ u : ℕ → ℝ, CauchySeq u ∧ ¬ ∃ M : ℕ, ∀ n ≥ M,
       |u (n + 2) - u (n + 1)| ≤ |u (n + 1) - u n| := by
