@@ -47,4 +47,9 @@ private def check (a b : List Bool) : Bool :=
 #guard (List.range 6).all fun i => (List.range 6).all fun j =>
   (strings i).all fun a => (strings j).all fun b => check a b
 
+-- Spans are equal when their start, stride and length are.
+example (f g : Span) (h1 : f.start = g.start) (h2 : f.stride = g.stride) (h3 : f.len = g.len) :
+    f = g :=
+  Span.ext h1 h2 h3
+
 end Cslib.Complexity.BitstringSpan.Tests

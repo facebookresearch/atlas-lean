@@ -42,6 +42,7 @@ open MetaMathlibExt.BitstringEncoding
 /-- **Spans of a bitstring.** A span names the positions
 $s, s + d, s + 2d, \dots, s + (\ell - 1) d$ of a bitstring, for a start $s$, a stride $d$ and a
 length $\ell$; its $k$-th bit is the bit at position $s + d k$. -/
+@[ext]
 structure Span where
   /-- The position of bit `0`. -/
   start : ℕ
