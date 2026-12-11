@@ -16,3 +16,4 @@ Translation and modulation operators on $L^2(\mathbb{R}^d)$, the Heisenberg comm
 - [Segal–Bargmann–Fock space](segal-bargmann-fock-space.md)
 - [Bargmann transform and Gaussian Short-Time Fourier Transform](bargmann-transform-and-gaussian-stft.md)
 - [Unitarity of the Bargmann transform](bargmann-transform-unitarity.md)
+- [Matrix Gaussians and their Fourier transforms](matrix-gaussians-and-their-fourier-transforms/README.md)
