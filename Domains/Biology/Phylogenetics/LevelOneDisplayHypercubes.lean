@@ -1171,6 +1171,7 @@ theorem IsLevelOne.not_adj_of_two_nontrivial {N : RootedBinaryNetwork X V E} (hN
 private theorem trivial_switch (hN : N.IsLevelOne) (s t : N.Switching) (r : N.Reticulation)
     (hr : ¬ N.IsNontrivialReticulation r) (hoff : ∀ j, j ≠ r → s j = t j) :
     N.displayedClusters s = N.displayedClusters t := by
+  classical
   by_cases same : s r = t r
   · apply congrArg N.displayedClusters
     exact funext fun i => if h : i = r then h ▸ same else hoff i h
@@ -1251,7 +1252,8 @@ theorem IsLevelOne.displayGraph_iso_hypercube {N : RootedBinaryNetwork X V E} (h
     if hr : N.IsNontrivialReticulation r then arc ⟨r, hr⟩ (w (idx ⟨r, hr⟩)) else base r
   let f (w : Fin (Nat.card I) → Bool) := Set.rangeFactorization N.displayedClusters (ext w)
   have get (w : Fin (Nat.card I) → Bool) (i : I) : ext w i.1 = arc i (w (idx i)) := by
-    simp [ext, i.2]
+    obtain ⟨r, hr⟩ := i
+    simp only [ext, dif_pos hr]
   have eqbit (x y : Fin (Nat.card I) → Bool) (i : I) :
       ext x i.1 = ext y i.1 ↔ x (idx i) = y (idx i) := by rw [get, get, Equiv.apply_eq_iff_eq]
   have inj : Function.Injective f := by
@@ -1267,7 +1269,9 @@ theorem IsLevelOne.displayGraph_iso_hypercube {N : RootedBinaryNetwork X V E} (h
     intro r hr
     let i : I := ⟨r, hr⟩
     change ext w i.1 = s i.1
-    rw [get]; simp [w]
+    have hw : w (idx i) = (arc i).symm (s i.1) :=
+      congrArg (fun j : I => (arc j).symm (s j.1)) (idx.symm_apply_apply i)
+    rw [get, hw, Equiv.apply_symm_apply]
   refine ⟨{ toEquiv := Equiv.ofBijective f ⟨inj, surj⟩, map_rel_iff' := ?_ }⟩
   intro x y
   rw [hypercubeGraph_adj]

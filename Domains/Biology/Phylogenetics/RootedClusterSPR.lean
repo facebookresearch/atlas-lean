@@ -311,4 +311,132 @@ theorem two_le_rsprDist_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTre
 
 end RootedDistance
 
+section AugmentedTrees
+
+open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
+open Cslib.Bioinformatics.Phylogenetics.Splits
+open WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted
+
+/-- Relabel every ordinary taxon `x` by `some x` and reserve `none` for the artificial root leaf.
+For a family `H` the resulting ordinary clusters are exactly the images of its members; none of
+these contains the artificial label.
+
+Sources: Bordewich and Semple (2005), §2, root augmentation; Döcker, Linz and Semple,
+arXiv:2211.06549, §2. -/
+def rootAugmentedClusters {X : Type*} (H : Set (Set X)) : Set (Set (Option X)) :=
+  Set.image Option.some '' H
+
+private theorem prune_augmented {X : Type*} (H : Set (Set X)) (A : Set X) :
+    prunedClusters (rootAugmentedClusters H) (Option.some '' A) =
+      rootAugmentedClusters (prunedClusters H A) := by
+  ext D
+  constructor
+  · rintro ⟨hne, _, ⟨C, hC, rfl⟩, rfl⟩
+    rw [← Set.image_sdiff Option.some_injective] at hne ⊢
+    exact ⟨_, ⟨Set.image_nonempty.mp hne, C, hC, rfl⟩, rfl⟩
+  · rintro ⟨_, ⟨hne, C, hC, rfl⟩, rfl⟩
+    exact ⟨hne.image _, _, ⟨C, hC, rfl⟩, (Set.image_sdiff Option.some_injective _ _).symm⟩
+
+private theorem adj_augmented {X : Type*} {P : Set (Set (Set X))} {H K : P}
+    (h : (clusterSPRGraph P).Adj H K) : (clusterSPRGraph Set.univ).Adj
+      ⟨rootAugmentedClusters H.1, trivial⟩ ⟨rootAugmentedClusters K.1, trivial⟩ := by
+  obtain ⟨hne, A, hAH, hAK, sub, prune⟩ := h
+  have liftSub {J L : Set (Set X)} (hs : ∀ D ⊆ A, D ∈ J → D ∈ L) {W : Set (Option X)}
+      (hW : W ⊆ Option.some '' A) : W ∈ rootAugmentedClusters J → W ∈ rootAugmentedClusters L := by
+    rintro ⟨D, hD, rfl⟩
+    exact ⟨D, hs D ((Set.image_subset_image_iff Option.some_injective).mp hW) hD, rfl⟩
+  refine ⟨fun he => hne (Subtype.ext (Option.some_injective.image_injective.image_injective
+    (congrArg Subtype.val he))), _, ⟨A, hAH, rfl⟩, ⟨A, hAK, rfl⟩,
+    fun _ hW => ⟨liftSub (fun D hd => (sub D hd).mp) hW,
+      liftSub (fun D hd => (sub D hd).mpr) hW⟩, ?_⟩
+  rw [prune_augmented, prune_augmented, prune]
+
+variable {X : Type} [Fintype X] [DecidableEq X]
+
+private theorem augmented_hierarchy {H : Finset (Finset X)} (h : IsBinaryHierarchy Finset.univ H) :
+    IsBinaryHierarchy (Finset.univ.erase (none : Option X))
+      (H.image (Finset.map Function.Embedding.some)) := by
+  classical
+  let f : X ↪ Option X := Function.Embedding.some
+  have full : Finset.univ.map f = Finset.univ.erase none := by
+    ext j; cases j <;> simp [f, Finset.mem_map]
+  rw [← full]
+  refine ⟨Finset.mem_image.mpr ⟨_, h.1, rfl⟩, ?_, ?_, ?_, ?_⟩
+  · intro C hC
+    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hC
+    exact ⟨(h.2.1 C hC).1.map _, Finset.map_subset_map.mpr (Finset.subset_univ C)⟩
+  · intro x hx
+    obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hx
+    exact Finset.mem_image.mpr ⟨{y}, h.2.2.1 y (Finset.mem_univ _), by simp [f]⟩
+  · intro C hc D hd
+    obtain ⟨C, hc, rfl⟩ := Finset.mem_image.mp hc
+    obtain ⟨D, hd, rfl⟩ := Finset.mem_image.mp hd
+    rcases h.2.2.2.1 C hc D hd with a | a | a
+    · exact .inl (Finset.map_subset_map.mpr a)
+    · exact .inr (.inl (Finset.map_subset_map.mpr a))
+    · exact .inr (.inr ((Finset.disjoint_map f).mpr a))
+  · intro C hC hc
+    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hC
+    obtain ⟨D, hD, E, hE, hd, he⟩ := h.2.2.2.2 C hC (by simpa using hc)
+    exact ⟨_, Finset.mem_image_of_mem _ hD, _, Finset.mem_image_of_mem _ hE,
+      (Finset.disjoint_map f).mpr hd, by rw [← Finset.map_union, he]⟩
+
+open Classical in
+/-- Every binary hierarchy `H` on a finite taxon type is represented by a rooted binary tree
+with auxiliary leaf `none`: seen from that leaf the tree has exactly the clusters of `H`, with
+ordinary labels embedded by `some`.
+
+Sources: C. Semple and M. Steel, *Phylogenetics* (2003), §3.1 (hierarchies and rooted trees);
+Bordewich and Semple (2005), §2 (root augmentation). -/
+theorem exists_rootAugmentedTree (H : Set (Set X))
+    (hH : IsBinaryHierarchy Finset.univ (Finset.univ.filter fun C : Finset X => (C : Set X) ∈ H)) :
+    ∃ T : UnrootedBinaryTree (Option X), rootedClusterFamily none T = rootAugmentedClusters H := by
+  classical
+  obtain ⟨T, hT⟩ := exists_clusterSet_eq none _ (augmented_hierarchy hH)
+  refine ⟨T, Set.ext fun D => ?_⟩
+  constructor
+  · rintro ⟨C, hC, rfl⟩
+    rw [hT] at hC
+    obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
+    exact ⟨B, (Finset.mem_filter.mp hB).2, (Finset.coe_map _ _).symm⟩
+  · rintro ⟨B, hB, rfl⟩
+    refine ⟨B.toFinset.map Function.Embedding.some, hT ▸ Finset.mem_image_of_mem _ ?_, ?_⟩
+    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hB⟩
+    · simp [Finset.coe_map]
+
+private theorem step_of_adj_augmented {P : Set (Set (Set X))} {H K : P}
+    {T U : UnrootedBinaryTree (Option X)}
+    (hT : rootedClusterFamily none T = rootAugmentedClusters H.1)
+    (hU : rootedClusterFamily none U = rootAugmentedClusters K.1)
+    (h : (clusterSPRGraph P).Adj H K) :
+    IsRSPRStep none T U := by
+  have h' : (clusterSPRGraph Set.univ).Adj ⟨rootedClusterFamily none T, trivial⟩
+      ⟨rootedClusterFamily none U, trivial⟩ := by simpa only [hT, hU] using adj_augmented h
+  have hd := rsprDist_eq_one_of_clusterSPRGraph_adj h'
+  let D : Set ℕ := {k | RSPRReachIn none k T U}
+  change sInf D = 1 at hd
+  have hD : D.Nonempty := by
+    by_contra hn
+    rw [Set.not_nonempty_iff_eq_empty.mp hn] at hd
+    simp at hd
+  have h1 : RSPRReachIn none 1 T U := hd ▸ Nat.sInf_mem hD
+  obtain ⟨f, rfl, hi, move⟩ := h1
+  exact step_of_iso_target (move 0) hi
+
+/-- A walk of length `k` in a graph of cluster families gives a sequence of `k` genuine rSPR
+operations on augmented rooted tree representatives, provided each chosen representative has
+exactly the original family's clusters, with ordinary labels mapped by `some`.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §2 (rSPR graph and distance). -/
+theorem reachIn_of_clusterWalk {P : Set (Set (Set X))} (T : P → UnrootedBinaryTree (Option X))
+    (hT : ∀ H, rootedClusterFamily none (T H) = rootAugmentedClusters H.1) {H K : P}
+    (p : (clusterSPRGraph P).Walk H K) : RSPRReachIn none p.length (T H) (T K) := by
+  refine ⟨fun i => T (p.getVert i.val), by simp, ?_, ?_⟩
+  · simp only [Fin.val_last, SimpleGraph.Walk.getVert_length]
+    exact ⟨SimpleGraph.Iso.refl, fun _ => rfl⟩
+  · intro j
+    exact step_of_adj_augmented (hT _) (hT _) (p.adj_getVert_succ j.isLt)
+
+end AugmentedTrees
+
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
