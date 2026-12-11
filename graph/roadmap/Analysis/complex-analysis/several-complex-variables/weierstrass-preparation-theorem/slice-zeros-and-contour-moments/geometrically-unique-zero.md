@@ -12,7 +12,10 @@ Let $U'\subseteq\mathbb C^{n-1}$ and $D\subseteq\mathbb C$ be domains and $f:U'\
 
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md): near a chosen zero the slice is a nonvanishing factor times a monic polynomial of degree $k$ with holomorphic coefficients.
 - [Root bound](../../analytic-nullstellensatz/eventually-norm-lt-of-eval-spec-at-eq-ze.md): after translation and shrinking, all roots of this polynomial lie in the chosen vertical neighborhood inside $D$.
-- [Is Weierstrass Polynomial](../is-weierstrass-polynomial.md): with just one root, the polynomial is $(w-\alpha)^k$ in translated coordinates; its coefficient of degree $k-1$ is $-k\alpha$.
+
+## Expansion
+
+Attach the factorization of a monic complex polynomial into linear factors counted with multiplicity: in Proposition 6.3.1 (p. 177) the unique root makes the polynomial $(w-\alpha)^k$, whose next coefficient is $-k\alpha$.
 
 ## Sources
 
