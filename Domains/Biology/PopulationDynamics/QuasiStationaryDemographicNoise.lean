@@ -133,9 +133,9 @@ zero, has positive right derivative there and is eventually bounded above by a n
 The environmental coefficient is `C²`, vanishes at zero and has nonzero right derivative there.
 The demographic variance is `C²`, vanishes at zero, has positive right derivative there and is
 positive on the interior. At infinity `a/σ²` is bounded above, `b/|σ|` and `xb/σ²` tend to minus
-infinity, and the two derivative expressions in (H)(4) have limit zero. The latter expressions
-are nonnegative, so convergence to zero is equivalent to the stated zero upper limits. Values
-of the extensions on negative arguments are immaterial.
+infinity, and `(σ²/|b|) max(a'/a, |σ'|/|σ|)` and `(σ²/b²) max(a'', (σ²)'', |b'|)` tend to zero.
+Both expressions are nonnegative, so these limits are equivalent to the stated zero upper limits.
+Derivatives at zero are from the right. The extensions on negative arguments are immaterial.
 Sources: Hening, Qi, Shen and Yi, arXiv:2207.08883v2, §2, (H)(1)–(4). -/
 def SatisfiesCoefficientHypotheses (b σ a : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 1 b (Ici 0) ∧ b 0 = 0 ∧ 0 < derivWithin b (Ici 0) 0 ∧
