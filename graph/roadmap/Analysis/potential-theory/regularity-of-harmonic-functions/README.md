@@ -1,0 +1,28 @@
+# Regularity of harmonic functions
+
+Harmonic functions on open subsets of $\mathbb{R}^n$ are as regular as functions can be: a continuous function with
+the mean-value property is already smooth and harmonic, every harmonic function is real-analytic, and the
+derivatives of every order at a point are bounded by the size of the function on a surrounding ball. These interior
+estimates make harmonic functions rigid: bounded harmonic functions on $\mathbb{R}^n$ are constant, those of
+polynomial growth are polynomials, a harmonic function on a connected open set is determined by its derivatives at
+one point, and sequences bounded in $L^1$ on compact sets have subsequences converging with all their derivatives.
+
+- [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md)
+- [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
+- [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
+- [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
+- [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
+- [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
+- [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
+- [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
+- [Compactness of sequences of harmonic functions bounded in $L^1$ on compact sets](compactness-of-locally-integrable-bounded-harmonic-sequences.md)
+
+## Related topics
+
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): classical harmonicity on the open sets considered here.
+- [Maximum principle for harmonic functions](../maximum-principle-for-harmonic-functions/README.md): the
+  mean-value property used here, as well as the maximum principles and Harnack's inequality.
+- [Liouville-type theorems](../../complex-analysis/entire-functions/liouville-type-theorems/README.md): the
+  corresponding rigidity results for entire functions.
+- [Weak solutions of elliptic equations](../../partial-differential-equations/weak-solutions-of-elliptic-equations/README.md):
+  interior regularity for general elliptic equations.
