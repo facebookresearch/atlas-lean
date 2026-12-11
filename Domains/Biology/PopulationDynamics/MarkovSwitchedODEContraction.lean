@@ -240,7 +240,7 @@ theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι
     (integrable_const _) (fun n => .of_forall fun ω => by
       rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_exp]
       by_cases hn : n = 0
-      · subst n; simp [S, δ, B, mul_nonneg t.2 (Finset.sum_nonneg fun _ _ => norm_nonneg _)]
+      · subst n; simp [S, δ, B] <;> positivity
       have hd : (δ n : ℝ) * (n : ℝ) = t := by simp [δ, hn]
       calc S n ω ≤ (δ n : ℝ) * ∑ _ : Fin n, B := by
               apply mul_le_mul_of_nonneg_left _ (δ n).2
@@ -341,7 +341,8 @@ theorem synchronous_moment_decay {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) {�
         (fun s _ => Finset.single_le_sum (fun j _ => norm_nonneg (a j)) (Finset.mem_univ _))
   have bd : ∀ᵐ ω ∂ctmcInputMeasure hQ, ‖X ω t - Y ω t‖ ^ p ≤ W ω * ‖x - y‖ ^ p := by
     filter_upwards [hXY] with ω hω
-    have d := synchronous_distance_le ((measurable_ctmcPath_uncurry i).comp
+    have d := synchronous_distance_le (I := fun s => ctmcPath Q i ω s.toNNReal)
+      (t := (t : ℝ)) ((measurable_ctmcPath_uncurry (Q := Q) i).comp
       (continuous_real_toNNReal.measurable.prodMk measurable_const))
       (fun s _ => path_right Q i ω s) hV hω.1 hω.2 t.2
     have b := Real.rpow_le_rpow (norm_nonneg _) d hp.le
@@ -362,14 +363,17 @@ section SmallMoments
 omit [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
 
 -- Solve the Poisson equation by removing the constant right nullspace.
+omit [DecidableEq ι] in
 private theorem exists_corrector {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q)
     (hirr : MetaMathlibExt.Matrix.IsSupportIrreducible Q) {ν : ι → ℝ}
     (hs : ∑ j, ν j = 1) (hν : ν ᵥ* Q = 0) (ρ : ι → ℝ) :
     ∃ u, Q *ᵥ u = ρ - (ν ⬝ᵥ ρ) • 1 := by
+  classical
   let B := Q - Matrix.vecMulVec 1 ν
   have h1 : ν ⬝ᵥ 1 = 1 := (dotProduct_one ν).trans hs
   have hB (v : ι → ℝ) : B *ᵥ v = Q *ᵥ v - (ν ⬝ᵥ v) • 1 := by
-    rw [B, Matrix.sub_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul]
+    dsimp only [B]
+    rw [Matrix.sub_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul]
   have hav (v : ι → ℝ) : ν ⬝ᵥ (B *ᵥ v) = -(ν ⬝ᵥ v) := by
     rw [hB, dotProduct_sub, Matrix.dotProduct_mulVec, hν, zero_dotProduct,
       dotProduct_smul, h1, smul_eq_mul, mul_one, zero_sub]
@@ -378,7 +382,7 @@ private theorem exists_corrector {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q)
     obtain ⟨v, hv, hzero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
     have hcenter : ν ⬝ᵥ v = 0 := by simpa [hzero] using (hav v).symm
     have hker : Q *ᵥ v = 0 := by simpa [hB, hcenter] using hzero
-    obtain ⟨c, hc⟩ := hirr.eq_smul_of_mulVec_eq_smul (fun _ _ => hQ.nonneg_of_ne)
+    obtain ⟨c, hc⟩ := hirr.eq_smul_of_mulVec_eq_smul (fun _ _ hij => hQ.nonneg_of_ne hij)
       (v := 1) (r := 0) (fun _ => zero_lt_one) (by simpa using hQ.mulVec_one)
       (by simpa using hker)
     have hc0 : c = 0 := by simpa [hc, dotProduct_smul, h1] using hcenter
@@ -420,7 +424,7 @@ theorem eventually_hurwitz_of_average_pos {Q : Matrix ι ι ℝ} (hQ : IsRateMat
     let v : ι → ℝ := 1 + p • u
     have hoff (i j : ι) (hij : i ≠ j) : A i j = Q i j := by simp [A, hij]
     have hA : MetaMathlibExt.Matrix.IsSupportIrreducible A :=
-      .of_reachable (r := fun i j => i ≠ j ∧ Q i j ≠ 0) hirr (fun h => ⟨h.1, by rwa [hoff _ _ h.1]⟩)
+      .of_reachable (r := fun i j => i ≠ j ∧ Q i j ≠ 0) hirr (fun {_ _} h => ⟨h.1, by rwa [hoff _ _ h.1]⟩)
     have hpos (i j : ι) (hij : i ≠ j) : 0 ≤ A i j := (hoff i j hij) ▸ hQ.nonneg_of_ne hij
     obtain ⟨r, b, _, hb, _, _, hbA⟩ := hA.exists_perron hpos
     have hv (j : ι) : 0 < v j := (hp j).1
@@ -430,6 +434,7 @@ theorem eventually_hurwitz_of_average_pos {Q : Matrix ι ι ℝ} (hQ : IsRateMat
       simp only [A, v, Matrix.add_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul,
         hQ.mulVec_one, zero_add, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.one_apply,
         Matrix.mulVec_diagonal, Pi.sub_apply] at hj ⊢
+      rw [hj]
       nlinarith
     have hdot : 0 < b ⬝ᵥ v := Finset.sum_pos (fun j _ => mul_pos (hb j) (hv j)) Finset.univ_nonempty
     have hneg : b ⬝ᵥ (A *ᵥ v) < 0 := Finset.sum_neg
