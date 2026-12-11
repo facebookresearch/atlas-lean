@@ -101,8 +101,9 @@ private lemma integral_avg {n : ℕ} (hn : 0 < n) {S : Type*} [MeasurableSpace S
   have hi (j : Fin n) : (∫ u, X (u j) ∂Measure.pi (fun _ : Fin n ↦ Q)) = ∫ s, X s ∂Q := by
     simpa only [(hEval j).map_eq] using (integral_map (hEval j).aemeasurable
       (f := X) (by rw [(hEval j).map_eq]; exact hX.aestronglyMeasurable)).symm
-  simp only [avg, integral_div, integral_finsetSum _ (fun j _ ↦
-    (hX.comp_measurePreserving (hEval j)).integrable (by simp)), hi, Finset.sum_const,
+  have h (j : Fin n) : Integrable (fun u ↦ X (u j)) (Measure.pi (fun _ : Fin n ↦ Q)) :=
+    (hX.comp_measurePreserving (hEval j)).integrable (by simp)
+  simp only [avg, integral_div, integral_finsetSum _ (fun j _ ↦ h j), hi, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [Nat.cast_ne_zero.mpr hn.ne']
 
@@ -121,9 +122,14 @@ private lemma cov_avg {n : ℕ} (hn : 0 < n) {S : Type*} [MeasurableSpace S]
         mx.aestronglyMeasurable my.aestronglyMeasurable (hEval i).aemeasurable).symm
     · exact ((ind.indepFun h).comp mx my).covariance_eq_zero
         (hx.comp_measurePreserving (hEval i)) (hy.comp_measurePreserving (hEval j))
-  simp only [avg, covariance_fun_div_left, covariance_fun_div_right,
-    covariance_fun_sum_fun_sum (fun i ↦ hx.comp_measurePreserving (hEval i))
-      (fun j ↦ hy.comp_measurePreserving (hEval j)), e]
+  have hx' (i : Fin n) : MemLp (fun u ↦ X (u i)) 2 (Measure.pi (fun _ : Fin n ↦ Q)) :=
+    hx.comp_measurePreserving (hEval i)
+  have hy' (i : Fin n) : MemLp (fun u ↦ Y (u i)) 2 (Measure.pi (fun _ : Fin n ↦ Q)) :=
+    hy.comp_measurePreserving (hEval i)
+  change cov[fun u ↦ (∑ i, X (u i)) / n, fun u ↦ (∑ j, Y (u j)) / n;
+    Measure.pi (fun _ : Fin n ↦ Q)] = _
+  rw [covariance_fun_div_left, covariance_fun_div_right, covariance_fun_sum_fun_sum hx' hy']
+  simp_rw [e]
   simp [Nat.cast_ne_zero.mpr hn.ne', div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
 
 private lemma mix_cov {T U : Type*} [MeasurableSpace T] [MeasurableSpace U]
