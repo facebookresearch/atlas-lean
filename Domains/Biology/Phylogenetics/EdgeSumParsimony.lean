@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.Combinatorics.Digraph.EdgeCostPotential
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Lattice
 import Mathlib.Data.Fin.Rev

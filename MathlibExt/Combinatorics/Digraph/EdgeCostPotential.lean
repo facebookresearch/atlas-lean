@@ -36,6 +36,7 @@ theorem sum_outgoing_sub_potential {V E A : Type*} [Fintype V] [Fintype E] [Deci
     (∑ v, ((∑ w : {w // p w = v}, (a w + f (some w.val))) +
       (∑ e : {e // q e = v}, b e) - f v)) = (∑ w, a w) + (∑ e, b e) - f none := by
   simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Fintype.sum_fiberwise]
+  rw [Fintype.sum_fiberwise p (fun w => f (some w))]
   rw [show ∑ v, f v = f none + ∑ w, f (some w) from Finset.sum_insertNone f Finset.univ]
   abel
 
