@@ -11,7 +11,7 @@ Fix positive roots of a finite-dimensional simple complex Lie algebra. For a dom
 
 ## Proof depends on
 
-- Weights and multiplicities of a minuscule representation
+- [Weights and multiplicities of a minuscule representation](orbit-character.md)
 
 ## Expansion
 
