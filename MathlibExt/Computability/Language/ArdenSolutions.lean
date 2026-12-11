@@ -30,8 +30,12 @@ alphabet. Among the languages $L$ satisfying $L=AL\cup B$, the smallest under in
 $A^*B$. Juxtaposition denotes concatenation of languages, and $A^*$ consists of all finite
 concatenations of words from $A$, including the empty concatenation.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 2, Lemma 2.3, p. 3,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 2, Lemma 2.3 (Arden's
+rule), p. 3 (PDF p. 26),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+For $L=AL\cup B$ the lemma states $A^*B\subseteq L$, and gives an equivalence if $A$ omits the
+empty word. The least-solution formulation here also verifies that $A^*B$ solves the equation
+without that restriction. -/
 theorem isLeast_ardenSolutions (A B : Language α) :
     IsLeast {L : Language α | L = A * L + B} (A∗ * B) := by
   refine ⟨self_arden A B, ?_⟩
@@ -48,9 +52,11 @@ $L=AL\cup B$ holds exactly for the languages of the form $A^*(B\cup C)$, where $
 be any language on that alphabet. Products concatenate words; the star allows zero or more
 factors from $A$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 2, Lemma 2.3, p. 3,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the least
-solution and the case without the empty word. The family in the other case is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 2, Lemma 2.3 (Arden's
+rule), p. 3 (PDF p. 26),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The lemma gives containment of $A^*B$ in every solution and an exact answer when $A$ excludes
+the empty word. The family of all solutions when the empty word belongs to $A$ is proved here. -/
 theorem ardenSolutions_of_nil_mem (hA : [] ∈ A) :
     L = A * L + B ↔ ∃ C : Language α, L = A∗ * (B + C) := by
   constructor
