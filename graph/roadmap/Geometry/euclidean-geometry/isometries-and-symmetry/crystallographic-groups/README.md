@@ -31,8 +31,7 @@
 - [Lattice Hom](lattice-hom.md)
 - [Extension](extension.md)
 - [Extension conj Act](extension-conj-act.md)
-- [Bieberbach's third theorem](exists-finite-family-mul-equiv.md)
-- [Bieberbach's third theorem](exists-finite-family-affine-equiv-conj.md)
+- [Hilbert's eighteenth problem: crystallographic groups and tilings of space](hilbert-s-eighteenth-problem/README.md): Bieberbach's third theorem, with the answers to Hilbert's two other questions
 - [Is Full Scale](is-full-scale.md)
 - [Packing Bound](packing-bound.md)
 - [Packing Bound mono](packing-bound-mono.md)

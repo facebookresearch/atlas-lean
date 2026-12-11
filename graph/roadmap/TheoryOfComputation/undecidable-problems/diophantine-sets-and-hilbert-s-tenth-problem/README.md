@@ -1,5 +1,6 @@
 # Diophantine sets and Hilbert's tenth problem
 
+- [Hilbert's tenth problem: solvability of Diophantine equations](hilbert-s-tenth-problem/README.md)
 - [Diophantine sets](is-diophantine.md)
 - [Diophantine subsets of a ring](is-diophantine-set.md)
 - [Hilbert's tenth problem over a ring](hilbert-s-tenth-problem-over-a-ring.md)

@@ -21,7 +21,7 @@ Places, adeles and ideles, ray class groups, Artin map, Hilbert class fields, Ne
 - [Siegel sets and reduction theory for adelic groups](reduction-theory-for-adelic-groups.md)
 - [Neukirch–Uchida theorem](neukirch-uchida.md)
 - [Cohomology of the idèle class group](cohomology-of-idele-classes/README.md)
-- [Global reciprocity law](reciprocity-law/README.md)
+- [Hilbert's ninth problem: the general reciprocity law](reciprocity-law/README.md)
 - [Existence theorem](existence-theorem/README.md)
 - [Hasse norm theorem for cyclic extensions](hasse-norm-theorem.md)
 - [Chebotarev density theorem](chebotarev-density-theorem.md)
