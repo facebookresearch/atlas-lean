@@ -15,7 +15,8 @@ In one dimension the coefficient reduces to $1/(\zeta-z)$. In higher dimensions 
 
 ## Proof depends on
 
-- [Complex conjugation is nowhere complex-differentiable](../cauchy-riemann-equations/not-differentiable-at-conj.md): in dimension at least two, take an offset in the first coordinate and vary the second coordinate. At zero transverse displacement the second coefficient has a nonzero conjugate-linear first derivative, just as conjugation does.
+- [Regularity of operator inversion at an isomorphism](../../../calculus-in-normed-spaces/smooth-maps/regularity-of-operator-inversion.md): in dimension one, identify a complex scalar $a$ with the operator $v\mapsto av$ on $\mathbb C$. This identification and its inverse (evaluation at $1$) are continuous and complex-linear. For $a\ne0$, operator inversion is complex differentiable and sends multiplication by $a$ to multiplication by $1/a$. Composing with $a=\zeta-z$ proves holomorphy of the planar coefficient off $\zeta$.
+- [Complex conjugation is nowhere complex-differentiable](../cauchy-riemann-equations/not-differentiable-at-conj.md): in dimension at least two, set $z=\zeta+(1,t,0,\ldots,0)$. Up to the common normalization, the second coefficient is $-\bar t/(1+|t|^2)^n$. Its difference quotient at $t=0$ tends to $-1$ along the real axis and $+1$ along the imaginary axis.
 - [Iterated Deriv comp line](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/iterated-deriv-comp-line.md): holomorphy of the coefficient would imply complex differentiability of its restriction to this coordinate line.
 
 ## Related topics
