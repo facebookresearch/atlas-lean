@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Graph/Hierholzer.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1dcaaffb87fe3a97d8a217ac62a48b308572f10c6996ccac2c821c57f4bd447", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4a1fe32aff69e855e2f29e5036e89ddaca3f39704a0672e3864f16875bcebc1d"}
-  ]
-}

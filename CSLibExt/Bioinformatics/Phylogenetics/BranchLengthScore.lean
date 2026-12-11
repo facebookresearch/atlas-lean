@@ -200,26 +200,12 @@ theorem bls_mono {S S' : Finset X} (h : S ⊆ S') (T : UnrootedBinaryTree X)
 
 /-- The BLS of the empty set is `0`. -/
 theorem bls_empty (T : UnrootedBinaryTree X) (w : Sym2 T.V → ℝ) : bls ∅ T w = 0 := by
-  have hnot : ∀ t : T.G.Dart, ¬ Separates Finset.univ ∅ (edgeSide T t.fst t.snd) := by
-    intro t h
-    obtain ⟨x, hx⟩ := h.1
-    exact Finset.notMem_empty x (Finset.mem_inter.mp hx).1
-  have hterm : ∀ t : T.G.Dart, w t.edge *
-      (if Separates Finset.univ ∅ (edgeSide T t.fst t.snd) then (1 : ℝ) else 0) = 0 := by
-    intro t
-    rw [ite_eq_right (hnot t)]
-    simp
-  rw [bls, Finset.sum_eq_zero (fun t _ => hterm t), mul_zero]
+  simp [bls, Separates]
 
 /-- **A single species has BLS `0`** (a motif present in one genome is not conserved). -/
 theorem bls_singleton (x : X) (T : UnrootedBinaryTree X) (w : Sym2 T.V → ℝ) :
     bls {x} T w = 0 := by
-  have hterm : ∀ t : T.G.Dart, w t.edge *
-      (if Separates Finset.univ {x} (edgeSide T t.fst t.snd) then (1 : ℝ) else 0) = 0 := by
-    intro t
-    rw [ite_eq_right (separates_singleton x _)]
-    simp
-  rw [bls, Finset.sum_eq_zero (fun t _ => hterm t), mul_zero]
+  simp [bls, separates_singleton]
 
 /-- **All species give the whole tree**: the BLS of the set of all leaves is the total branch
 length. -/

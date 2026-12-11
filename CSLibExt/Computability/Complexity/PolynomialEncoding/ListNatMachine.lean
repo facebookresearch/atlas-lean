@@ -113,6 +113,22 @@ private theorem normalize_run (p x acc out : List Bool) (v : Bool) :
   rw [he] at run
   exact ⟨v', run⟩
 
+/-- If `S` agrees with `S₀` on every stack other than `a` and `b`, agrees
+with `T` on `a` and `b`, and `S₀` agrees with `T` on every stack other than `a`
+and `b`, then `S = T`. The last hypothesis is discharged by default by unfolding
+`st` on each stack. -/
+private theorem eq_of_frame {S S₀ T : K → List Bool} {a b : K}
+    (hk : ∀ k, k ≠ a → k ≠ b → S k = S₀ k) (ha : S a = T a) (hb : S b = T b)
+    (h₀ : ∀ k, k ≠ a → k ≠ b → S₀ k = T k := by
+      rintro (_ | _ | _ | (_ | _ | _)) <;> simp [st, NormalizeMachine.st]) :
+    S = T := by
+  funext k
+  by_cases hka : k = a
+  · exact hka ▸ ha
+  by_cases hkb : k = b
+  · exact hkb ▸ hb
+  exact (hk k hka hkb).trans (h₀ k hka hkb)
+
 private theorem block_run (p x acc out : List Bool) (v : Bool) :
     Run prog (p.length + 1)
       ⟨some .block, v, st (delimit p ++ x) acc out
@@ -125,17 +141,8 @@ private theorem block_run (p x acc out : List Bool) (v : Bool) :
     (bad := Lab.bad) rfl (by decide) id (fun _ => rfl) p x v
     (st (delimit p ++ x) acc out (NormalizeMachine.st [] [] []))
     (by simp [st])
-  have he : S = st x acc out (NormalizeMachine.st [] [] p.reverse) := by
-    funext k
-    cases k with
-    | input => exact ha
-    | acc => exact hk K.acc (by decide) (by decide)
-    | output => exact hk K.output (by decide) (by decide)
-    | nat k =>
-      cases k with
-      | input => exact hk (K.nat .input) (by decide) (by decide)
-      | buffer => exact hk (K.nat .buffer) (by decide) (by decide)
-      | output => simpa [st, NormalizeMachine.st] using hb
+  have he : S = st x acc out (NormalizeMachine.st [] [] p.reverse) :=
+    eq_of_frame hk ha (by simpa [st, NormalizeMachine.st] using hb)
   rwa [he] at run
 
 private theorem back_run (p x acc out : List Bool) (v : Bool) :
@@ -151,17 +158,8 @@ private theorem back_run (p x acc out : List Bool) (v : Bool) :
     p.reverse p.reverse [] v
     (st x acc out (NormalizeMachine.st [] [] p.reverse))
     (by simp [st, NormalizeMachine.st]) rfl rfl
-  have he : S = st x acc out (NormalizeMachine.st p [] []) := by
-    funext k
-    cases k with
-    | input => exact hk K.input (by decide) (by decide)
-    | acc => exact hk K.acc (by decide) (by decide)
-    | output => exact hk K.output (by decide) (by decide)
-    | nat k =>
-      cases k with
-      | input => simpa [st, NormalizeMachine.st] using hb
-      | buffer => exact hk (K.nat .buffer) (by decide) (by decide)
-      | output => exact ha
+  have he : S = st x acc out (NormalizeMachine.st p [] []) :=
+    eq_of_frame hk ha (by simpa [st, NormalizeMachine.st] using hb)
   refine ⟨v', ?_⟩
   simpa [he] using run
 
@@ -177,18 +175,21 @@ private theorem emit_run (p x acc out : List Bool) (v : Bool) :
     (st x acc out (NormalizeMachine.st [] [] p)) rfl
     (by simp [st, NormalizeMachine.st])
   have he : S = st x ((delimit p).reverse ++ acc) out
-      (NormalizeMachine.st [] [] []) := by
-    funext k
-    cases k with
-    | input => exact hk K.input (by decide) (by decide)
-    | acc => simpa [st] using hb
-    | output => exact hk K.output (by decide) (by decide)
-    | nat k =>
-      cases k with
-      | input => exact hk (K.nat .input) (by decide) (by decide)
-      | buffer => exact hk (K.nat .buffer) (by decide) (by decide)
-      | output => exact ha
+      (NormalizeMachine.st [] [] []) :=
+    eq_of_frame hk ha (by simpa [st] using hb)
   rwa [he] at run
+
+/-- From `.loop` with a nonempty input stack `x` and all three Nat workspace
+stacks empty, one step moves to `.block`, sets the flag to `true`, and leaves
+every stack unchanged. -/
+private theorem loop_block_step (x acc out : List Bool) (v : Bool)
+    (hx : x ≠ []) :
+    Run prog 1
+      ⟨some .loop, v, st x acc out (NormalizeMachine.st [] [] [])⟩
+      ⟨some .block, true, st x acc out (NormalizeMachine.st [] [] [])⟩ := by
+  cases x with
+  | nil => exact absurd rfl hx
+  | cons b xs => exact Run.single (by simp [prog, TM2.stepAux, st])
 
 /-- One list element is normalized and appended to the reverse
 accumulator; every scratch stack is ready for the next call. -/
@@ -199,13 +200,8 @@ theorem element_run (p x acc out : List Bool) (v : Bool) :
       ⟨some .loop, false, st x
         ((delimit (normalizeNat p)).reverse ++ acc) out
         (NormalizeMachine.st [] [] [])⟩ := by
-  have first : Run prog 1
-      ⟨some .loop, v, st (delimit p ++ x) acc out
-        (NormalizeMachine.st [] [] [])⟩
-      ⟨some .block, true, st (delimit p ++ x) acc out
-        (NormalizeMachine.st [] [] [])⟩ := by
-    apply Run.single
-    cases p <;> simp [prog, TM2.stepAux, st, delimit]
+  have first := loop_block_step (delimit p ++ x) acc out v
+    (by cases p <;> simp [delimit])
   obtain ⟨v₁, back⟩ := back_run p x acc out false
   obtain ⟨v₂, norm⟩ := normalize_run p x acc out v₁
   have initialRun := first.trans (block_run p x acc out true) |>.trans back
@@ -251,13 +247,8 @@ private theorem finish_run (acc out : List Bool) (v : Bool) :
     acc acc [] v (st [] acc out (NormalizeMachine.st [] [] []))
     (by simp [st]) rfl rfl
   have he : S = st [] [] (acc.reverse ++ out)
-      (NormalizeMachine.st [] [] []) := by
-    funext k
-    cases k with
-    | input => exact hk K.input (by decide) (by decide)
-    | acc => exact ha
-    | output => simpa [st] using hb
-    | nat k => exact hk (K.nat k) (by simp) (by simp)
+      (NormalizeMachine.st [] [] []) :=
+    eq_of_frame hk ha (by simpa [st] using hb)
   exact ⟨v', he ▸ run⟩
 
 /-- Successful raw List Nat decoding is implemented in linear time,
@@ -303,12 +294,8 @@ private theorem run_blocks_none (fuel : Nat) :
     | cons b xs =>
       cases hu : undelimit (b :: xs) with
       | none =>
-        have first : Run prog 1
-            ⟨some .loop, v, st (b :: xs) acc out
-              (NormalizeMachine.st [] [] [])⟩
-            ⟨some .block, true, st (b :: xs) acc out
-              (NormalizeMachine.st [] [] [])⟩ :=
-          Run.single (by simp [prog, TM2.stepAux, st])
+        have first := loop_block_step (b :: xs) acc out v
+          (List.cons_ne_nil b xs)
         obtain ⟨v', S, hr⟩ := Block.run_none (M := prog)
           (a := K.input) (b := K.nat .output) (d := some) (g := id)
           (self := Lab.block) (good := Lab.back) (bad := Lab.bad)
