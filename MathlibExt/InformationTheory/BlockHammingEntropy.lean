@@ -19,9 +19,11 @@ import Mathlib.Analysis.Convex.Jensen
 /-!
 # Conditional entropy and mean Hamming distortion
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §6.4, Proposition 6.6, (6.7), pp. 112–113.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §6.4, Proposition 6.6, (6.7), pp. 112–113, gives the conditional entropy
+bound for a positive block length and the actual mean symbol error rate. This formulation uses
+bits and also proves the empty-block case, taking the mean error to be zero.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
 public section
@@ -142,9 +144,11 @@ finite alphabet of $q\ge2$ letters, with words of length $n$. Write $\delta$ for
 fraction of unequal positions (zero when $n=0$) and $h_2$ for binary entropy in bits. Then
 $H(X\mid Y)\le n[h_2(\delta)+\delta\log_2(q-1)]$ in bits.
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §6.4, Proposition 6.6, pp. 112–113. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §6.4, Proposition 6.6, (6.7), pp. 112–113, gives the conditional entropy
+bound for a positive block length and the actual mean symbol error rate. This formulation uses
+bits and also proves the empty-block case, taking the mean error to be zero.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem finiteConditionalEntropy_le_blockHamming {α : Type*} [Fintype α] [DecidableEq α]
     {n : ℕ} (p : PMF ((Fin n → α) × (Fin n → α))) (hq : 2 ≤ Fintype.card α) :
     let δ := (∑ z, (p z).toReal * (hammingDist z.1 z.2 : ℝ)) / n
