@@ -24,7 +24,7 @@ observation laws agree after adding any fixed Borel probability noise law.
 
 ## Main results
 
-* `WantedExt.Probability.HistoryMatchingNullspace.historyMatchingNullspaceAmbiguity`
+* `MathlibExt.Probability.HistoryMatchingNullspace.historyMatchingNullspaceAmbiguity`
   characterizes the kernel,
   exhibits inventory ambiguity, proves noiseless contrast identifiability, and equates
   the two observation laws.
