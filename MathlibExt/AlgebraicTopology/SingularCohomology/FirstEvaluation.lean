@@ -12,6 +12,7 @@ public import MathlibExt.Algebra.Homology.LinearHomCochainComplex
 public import MathlibExt.AlgebraicTopology.SingularHomology.Integral
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.AlgebraicTopology.SingularHomology.HomologyZero
+import MathlibExt.Algebra.Homology.ChainComplex.HomologyZero
 
 /-!
 # Evaluation of first singular cohomology on first homology
@@ -95,13 +96,7 @@ private def dualHomologyEquiv (S : ShortComplex AddCommGrpCat.{u}) (G : AddCommG
     constructor
     · rintro ⟨η, rfl⟩
       rw [AddMonoidHom.mem_ker, evaluate_eq]
-      have hh : S.descOpcycles ((dual S G).abToCycles η).val ((dual S G).abToCycles η).2 =
-          b ≫ η := by
-        apply (cancel_epi p).mp
-        exact (S.p_descOpcycles _ _).trans ((congrArg (· ≫ η) hpb).symm.trans (Category.assoc ..))
-      rw [hh]
-      exact (Category.assoc S.homologyι b (show S.X₃ ⟶ G from η)).symm.trans
-        ((congrArg (· ≫ (show S.X₃ ⟶ G from η)) S.homologyι_comp_fromOpcycles).trans zero_comp)
+      exact S.homologyι_descOpcycles_eq_zero_of_boundary _ η rfl
     · intro hφ
       let a := S.descOpcycles φ.val (show S.f ≫ φ.val = 0 from φ.2)
       have ha : S.homologyι ≫ a = 0 := hφ
@@ -164,10 +159,7 @@ private theorem degreeOneSplit (X : TopCat.{u}) :
       singularIntegralCoefficients.{u}))
   have h₀ : Projective (K.homology 0) := Projective.of_iso
     (X.singularHomology₀Iso singularIntegralCoefficients).symm inferInstance
-  have e : K.homology 0 ≅ cokernel (K.d 1 0) :=
-    K.isoHomologyι₀ ≪≫ (K.opcyclesIsCokernel 1 0 (by simp)).coconePointUniqueUpToIso
-      (colimit.isColimit _)
-  have : Projective (cokernel (K.d 1 0)) := Projective.of_iso e h₀
+  have : Projective (cokernel (K.d 1 0)) := Projective.of_iso K.homologyZeroIsoCokernel h₀
   exact innerInverse (K.d 1 0)
 
 /-- **First singular cohomology is the dual of first integral homology.** For any topological
@@ -234,8 +226,9 @@ $u_*f^*a$ is the composite of $f_*:H_1(X;\mathbb Z)\to H_1(Y;\mathbb Z)$, the fu
 of $a$, and $u$. This uses integral homology on both spaces.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, pp. 191, 196, 198 and 201, for evaluation, naturality of the
-universal coefficient map and singular pullback. -/
+online edition, §3.1, p. 191 for evaluation, p. 198 for degree one, and pp. 196 and 201 for chain
+and space maps at fixed coefficients. The simultaneous coefficient-homomorphism formula is derived
+here. -/
 theorem singularFirstCohomologyEvaluationIso_naturality {X Y : TopCat.{u}} (f : X ⟶ Y)
     {G G' : AddCommGrpCat.{u}} (u : G ⟶ G') :
     let K := singularIntegralChainFunctor
