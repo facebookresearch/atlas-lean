@@ -1,0 +1,21 @@
+# Second coordinate derivatives of the diagonal kernel
+
+Let $d\ge2$ and let $D$ be the distribution on $\mathbb R^d\times\mathbb R^d$ given by $D(\Phi)=\int\Phi(x,x)\,dx$. With output coordinate $x$, input coordinate $y$ and real tests, the Schwartz kernel of $u\mapsto\partial_j\partial_k u$ is
+
+$$K_{jk}=\partial_{x_j}\partial_{x_k}D=-\partial_{x_j}\partial_{y_k}D=\partial_{y_j}\partial_{y_k}D.$$
+
+The indices need not be distinct. Moving one differentiation from output to input reverses the sign; moving both preserves it.
+
+## Depends on
+
+- [Schwartz kernel theorem](../schwartz-kernel-theorem.md)
+
+## Proof depends on
+
+- [Identity and first derivative kernels on the diagonal](identity-and-first-derivative-kernels-on-the-diagonal.md): differentiate $\partial_{x_k}D=-\partial_{y_k}D$. Moving the other differentiation in the same way gives the all-input expression.
+- [The full derivative of a distribution](../../distributional-derivatives/exists-fderiv-distribution.md): two input derivatives have two minus signs on a test $v(x)u(y)$, giving the pairing $\int v(x)\partial_j\partial_k u(x)\,dx$.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): successive distributional derivatives commute because their values on smooth tests involve the commuting mixed partials of the tests.
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=351), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.3.1, (11.3.2), p. 340, and the multidimensional clause of Example 11.3.1(d), p. 341; distributional derivative convention (11.1.9), p. 334.
