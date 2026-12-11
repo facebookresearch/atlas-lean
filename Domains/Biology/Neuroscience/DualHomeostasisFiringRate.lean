@@ -91,8 +91,7 @@ private theorem nullclines_iff (a b A B m v : ℝ) (hAB : A ≠ B)
       rw [hm]
       unfold nullcline characteristicMean characteristicVariance
       field_simp [hBA] <;> ring
-    rw [h, mul_eq_zero, sub_eq_zero]
-    simp [hBA]
+    simp only [h, mul_eq_zero, hBA, false_or, sub_eq_zero]
   constructor
   · rintro ⟨ha, hb⟩
     have hm := hmean.mp (by simp [ha, hb])
@@ -134,10 +133,12 @@ private theorem averaged_zero_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     f t - (∫ ω, f (R ω) ∂P) = 0 ↔
         deriv f t * ((∫ ω, R ω ∂P) - t) + iteratedDeriv 2 f t / 2 *
           (variance R P + ((∫ ω, R ω ∂P) - t) ^ 2) = 0 := by
-      rw [hTaylor, integral_add ((integrable_const _).add (h₁.const_mul _))
-        (hL.integrable_sq.const_mul _), integral_add (integrable_const _) (h₁.const_mul _),
+      have hlin : Integrable (fun ω => f t + deriv f t * (R ω - t)) P :=
+        (integrable_const (f t)).add (h₁.const_mul (deriv f t))
+      have hconst : (∫ _ : Ω, f t ∂P) = f t := by simp
+      rw [hTaylor, integral_add hlin (hL.integrable_sq.const_mul (iteratedDeriv 2 f t / 2)),
+        integral_add (integrable_const (f t)) (h₁.const_mul (deriv f t)), hconst,
         integral_const_mul, integral_const_mul, hE, eq_add_of_sub_eq hV.symm]
-      simp only [integral_const, measureReal_univ_eq_one, one_smul]
       constructor <;> intro h <;> linarith
     _ ↔ _ := by
       unfold relativeCurvature nullcline
@@ -193,7 +194,9 @@ theorem characteristicMoments_firstOrder (a A B : ℝ) (hAB : A ≠ B) :
       (1 + couplingRatio d A B ^ 2) - 2 * (A + B) * couplingRatio d A B)) / (B - A)) 0 := by
     fun_prop
   constructor
-  · apply Tendsto.congr' ?_ (by simpa [couplingRatio] using h₁)
+  · have hk₀ : couplingRatio 0 A B = (A + B) / (A - B) := by simp [couplingRatio]
+    rw [hk₀] at h₁
+    apply h₁.congr'
     filter_upwards [hd] with d hd
     simp only [characteristicMean, add_sub_cancel_left]
     field_simp [hd] <;> ring
