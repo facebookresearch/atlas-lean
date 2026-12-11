@@ -81,11 +81,11 @@ economics", Journal of Economic Dynamics and Control 26(9–10) (2002), 1677–1
 the published version on the author's site): Section 2, equation (3) (p. 1680), and Section 3,
 equations (28) and (29) (p. 1689), which is stated there with the dynamics
 $d\theta = \alpha\theta\, dt + \sigma_1\theta\, dz_1$ and
-$dM = (\beta E - \delta M)\, dt + \sigma_2\, dz_2$ for independent standard Brownian motions $z_1$
-and $z_2$, with the objective (3) of a planner who chooses the time of adoption, and with
-nonnegative emissions, which adoption cuts from $E_0$ to a level $E_1$ with $0 \le E_1 \le E_0$ in
-Section 2 (p. 1680) and to zero in Section 3 (p. 1689), negative emissions not being possible
-(footnote 9, p. 1688). -/
+$dM = (\beta E - \delta M)\, dt + \sigma_2\, dz_2$ for the emission rate $E$ and independent
+standard Brownian motions $z_1$ and $z_2$, with the objective (3) of a planner who chooses the time
+of adoption, and with nonnegative emissions, which adoption cuts from $E_0$ to a level $E_1$ with
+$0 \le E_1 \le E_0$ in Section 2 (p. 1680) and to zero in Section 3 (p. 1689), negative emissions
+not being possible (footnote 9, p. 1688). -/
 structure Model where
   /-- The discount rate $r$. -/
   r : ℝ
