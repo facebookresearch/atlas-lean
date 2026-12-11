@@ -49,7 +49,7 @@ def reflect : Fin n ⊕ Fin n → Fin n ⊕ Fin n
   | .inl i => .inr i.rev
   | .inr i => .inl i.rev
 
-/-- For two blocks `U,V` over a field of characteristic zero, with indices `Fin n`, the
+/-- For two blocks `U,V` over a field (with totalized division), with indices `Fin n`, the
 reconstructed matrix has upper blocks `(U+V)/2` and `(U-V)J/2`; reflection supplies the
 lower blocks. The negative Fourier basis is in paired order.
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemmas 5.6–5.7. -/
@@ -70,11 +70,11 @@ theorem exists_blocks_iff [Field K] [CharZero K]
   · rintro ⟨U, V, rfl⟩ (i | i) (j | j) <;> simp [ofBlocks, reflect]
   · intro h
     let A := M.toBlocks₁₁
-    let B := of fun i j => M (.inl i) (.inr j.rev)
+    let B : Matrix (Fin n) (Fin n) K := of fun i j => M (.inl i) (.inr j.rev)
     refine ⟨A + B, A - B, ?_⟩
     ext (i | i) (j | j)
     all_goals simp [ofBlocks, A, B, toBlocks₁₁]
-    all_goals first | ring | (rw [← h (.inr i) (.inl j)]; simp [reflect]; ring) |
+    all_goals first | (solve | ring) | (rw [← h (.inr i) (.inl j)]; simp [reflect]; ring) |
       (rw [← h (.inr i) (.inr j)]; simp [reflect]; ring)
 
 private theorem blocks_inj [Field K] [CharZero K] {A B C D : Matrix (Fin n) (Fin n) K}
@@ -116,7 +116,7 @@ private theorem basis_square [Field K] :
   constructor <;>
     simp only [basisMatrix, fromBlocks_transpose, transpose_one, transpose_neg, J_transpose,
       fromBlocks_multiply, one_mul, mul_one, neg_mul, mul_neg, neg_neg, J_sq,
-      add_neg_cancel, neg_add_cancel] <;>
+      add_neg_cancel] <;>
     rw [← fromBlocks_one (l := Fin n) (m := Fin n), fromBlocks_smul] <;> simp [two_smul]
 
 private noncomputable def basisUnit (K : Type*) [Field K] [CharZero K] (n : ℕ) :
@@ -127,7 +127,7 @@ private noncomputable def basisUnit (K : Type*) [Field K] [CharZero K] (n : ℕ)
   inv_val := by rw [Matrix.smul_mul, basis_square.1, smul_smul]; simp
 
 private theorem basis_conj [Field K] [CharZero K] (U V : Matrix (Fin n) (Fin n) K) :
-    (basisUnit K n : Matrix _ _ K) * fromBlocks U 0 0 V * ↑(basisUnit K n)⁻¹ = ofBlocks U V := by
+    (basisUnit K n).val * fromBlocks U 0 0 V * (basisUnit K n).inv = ofBlocks U V := by
   change basisMatrix K n * _ * ((2 : K)⁻¹ • (basisMatrix K n)ᵀ) = _
   rw [Matrix.mul_smul]
   simp only [basisMatrix, fromBlocks_transpose, transpose_one, transpose_neg, J_transpose,
@@ -140,7 +140,10 @@ private theorem basis_conj [Field K] [CharZero K] (U V : Matrix (Fin n) (Fin n) 
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.4
 (normalized, with the negative basis in paired order). -/
 noncomputable def fourier (n : ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
-  (Real.sqrt 2)⁻¹ • basisMatrix ℝ n
+  (Real.sqrt 2)⁻¹ • fromBlocks (1 : Matrix (Fin n) (Fin n) ℝ) 1
+    (Fin.revPerm.permMatrix ℝ) (-Fin.revPerm.permMatrix ℝ)
+
+private theorem fourier_eq : fourier n = (Real.sqrt 2)⁻¹ • basisMatrix ℝ n := rfl
 
 private theorem norm_factor : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ = (2 : ℝ)⁻¹ := by
   rw [← mul_inv, ← sq, Real.sq_sqrt (by norm_num)]
@@ -149,7 +152,7 @@ private theorem norm_factor : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ = (2 : ℝ
 Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.4. -/
 theorem fourier_orthogonal (n : ℕ) :
     (fourier n)ᵀ * fourier n = 1 ∧ fourier n * (fourier n)ᵀ = 1 := by
-  constructor <;> simp only [fourier, transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
+  constructor <;> simp only [fourier_eq, transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
     smul_smul, norm_factor, basis_square.1, basis_square.2] <;> norm_num [smul_smul]
 
 /-- For a real matrix invariant under simultaneous reflection in even order `2n`, orthogonal
@@ -170,7 +173,7 @@ theorem fourier_diagonalizes (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ
   have hrep : fourier n * D * (fourier n)ᵀ = ofBlocks U V := by
     rw [← basis_conj]
     change _ = basisMatrix ℝ n * D * ((2 : ℝ)⁻¹ • (basisMatrix ℝ n)ᵀ)
-    simp only [fourier, transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, norm_factor]
+    simp only [fourier_eq, transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, norm_factor]
   rw [← hrep]
   change (fourier n)ᵀ * (fourier n * D * (fourier n)ᵀ) * fourier n = D
   calc
@@ -215,8 +218,8 @@ private theorem exp_ofBlocks_aux [RCLike K] (U V : Matrix (Fin n) (Fin n) K) :
   have hg := NormedSpace.map_exp g g.toLinearMap.continuous_of_finiteDimensional (U, V)
   have hk := NormedSpace.map_exp k k.toLinearMap.continuous_of_finiteDimensional (U, V)
   have hp : exp (U, V) = (exp U, exp V) := Prod.ext hg hk
-  rw [hp] at hf
-  exact (congrArg exp (blockHom_apply U V)).symm.trans (hf.symm.trans (blockHom_apply _ _))
+  exact (congrArg exp (blockHom_apply U V)).symm.trans
+    (hf.symm.trans ((congrArg f hp).trans (blockHom_apply _ _)))
 
 /-- For real or complex Fourier blocks `U,V` of size `n`, matrix exponentiation acts
 separately on the two blocks, in particular preserving centrosymmetry.
@@ -270,7 +273,7 @@ theorem identity_nonprimary_log :
       by ext i j; fin_cases i <;> fin_cases j <;> norm_num [mul_apply, Fin.sum_univ_two],
       by ext i j; fin_cases i <;> fin_cases j <;> norm_num [mul_apply, Fin.sum_univ_two]⟩
   let d : Fin 2 → ℂ := ![0, 2 * Real.pi * Complex.I]
-  have hL : L = ↑u * diagonal d * ↑u⁻¹ := by
+  have hL : L = u.val * diagonal d * u.inv := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       norm_num [L, u, d, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply] <;> ring
