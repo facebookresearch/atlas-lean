@@ -814,6 +814,20 @@ private lemma shortChord_mgf_tendsto (k : ℕ) (hk : 2 ≤ k) (T : ℕ → ℕ �
   have hreal := (Complex.continuous_re.tendsto _).comp (hratio.congr' hEq)
   simpa only [Function.comp_def, ← Complex.ofReal_div, Complex.ofReal_re] using hreal
 
+/-- For `2 ≤ k`, writing `j = k - 1` and `q = j / k` as reals: `0 < j`, `0 < k`,
+`j + 1 = k`, `0 < q`, `q < 1` and `q + 1 / k = 1`. -/
+private lemma pred_div_bounds_and_sum (k : ℕ) (hk : 2 ≤ k) :
+    0 < ((k - 1 : ℕ) : ℝ) ∧ 0 < (k : ℝ) ∧ ((k - 1 : ℕ) : ℝ) + 1 = k ∧
+      0 < ((k - 1 : ℕ) : ℝ) / k ∧ ((k - 1 : ℕ) : ℝ) / k < 1 ∧
+      ((k - 1 : ℕ) : ℝ) / k + 1 / k = 1 := by
+  have hj : 0 < ((k - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < k - 1)
+  have hkR : 0 < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+  have hjk : ((k - 1 : ℕ) : ℝ) + 1 = k := by
+    rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
+    ring
+  refine ⟨hj, hkR, hjk, div_pos hj hkR, (div_lt_one hkR).2 (by linarith), ?_⟩
+  rw [← add_div, hjk, div_self hkR.ne']
+
 private lemma variance_pos (k : ℕ) (hk : 2 ≤ k) :
     let q : ℝ := ((k - 1 : ℕ) : ℝ) / k
     let a := q ^ (k - 1)
@@ -823,14 +837,7 @@ private lemma variance_pos (k : ℕ) (hk : 2 ≤ k) :
   let q : ℝ := j / k
   let a := q ^ (k - 1)
   change 0 < a - (1 + q) * a ^ 2
-  have hj : 0 < j := by dsimp [j]; exact_mod_cast (by omega : 0 < k - 1)
-  have hkR : 0 < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
-  have hjk : j + 1 = (k : ℝ) := by
-    dsimp [j]
-    rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
-    ring
-  have hq : 0 < q := div_pos hj hkR
-  have hq1 : q < 1 := (div_lt_one hkR).2 (by linarith)
+  obtain ⟨hj, -, hjk, hq, hq1, -⟩ := pred_div_bounds_and_sum k hk
   have ha : 0 < a := pow_pos hq _
   have hinv : q⁻¹ = 1 + j⁻¹ := by
     dsimp [q]
@@ -863,13 +870,9 @@ private lemma variance_eq (k : ℕ) (hk : 2 ≤ k) :
   let a := q ^ (k - 1)
   change q ^ (2 * k) * (k : ℝ) / j ^ 2 *
     (1 - 2 * (k : ℝ) + j * ((k : ℝ) / j) ^ k) = a - (1 + q) * a ^ 2
-  have hj : 0 < j := by dsimp [j]; exact_mod_cast (by omega : 0 < k - 1)
-  have hkR : 0 < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
-  have hjk : j + 1 = (k : ℝ) := by
-    dsimp [j]
-    rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
-    ring
-  have hq : 0 < q := div_pos hj hkR
+  obtain ⟨-, hkR, -, hq, -, hqp⟩ :
+      0 < j ∧ 0 < (k : ℝ) ∧ j + 1 = k ∧ 0 < q ∧ q < 1 ∧ q + 1 / k = 1 :=
+    pred_div_bounds_and_sum k hk
   have ha : 0 < a := pow_pos hq _
   have hpow : q ^ k = a * q := by
     conv_lhs => rw [show k = (k - 1) + 1 by omega, pow_succ]
@@ -883,15 +886,12 @@ private lemma variance_eq (k : ℕ) (hk : 2 ≤ k) :
   have hlast : a ^ 2 / (k : ℝ) * (j * (a * q)⁻¹) = a := by
     rw [← hqK]
     field_simp [ha.ne', hq.ne', hkR.ne']
-  have hqplus : q + (k : ℝ)⁻¹ = 1 := by
-    dsimp [q]
-    rw [← one_div, ← add_div, hjk, div_self hkR.ne']
   rw [hconst, mul_add, hlast]
   calc
     _ = a - (2 - (k : ℝ)⁻¹) * a ^ 2 := by
       field_simp [hkR.ne']
       ring
-    _ = _ := by rw [show (2 - (k : ℝ)⁻¹) = 1 + q by linarith]
+    _ = _ := by rw [show (2 - (k : ℝ)⁻¹) = 1 + q by linarith [one_div (k : ℝ)]]
 
 end MetaMathlibExt.noncrossingLinearKChordDiagram_shortChords_asymptoticallyNormal
 
@@ -943,14 +943,8 @@ public theorem noncrossingLinearKChordDiagram_shortChords_asymptoticallyNormal
   let q : ℝ := ((k - 1 : ℕ) : ℝ) / k
   let a : ℝ := q ^ (k - 1)
   let v : ℝ := a - (1 + q) * a ^ 2
-  have hkR : 0 < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+  obtain ⟨-, hkR, -, hq, -, hpq⟩ := pred_div_bounds_and_sum k hk
   have hp : 0 < p := by dsimp [p]; positivity
-  have hq : 0 < q := by
-    apply div_pos _ hkR
-    exact_mod_cast (by omega : 0 < k - 1)
-  have hpq : q + p = 1 := by
-    dsimp [p, q]
-    rw [← add_div, Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one, sub_add_cancel, div_self hkR.ne']
   have hkp : (k : ℝ) * p = 1 := by
     exact mul_one_div_cancel hkR.ne'
   have hv : 0 < v := variance_pos k hk
