@@ -28,9 +28,9 @@ Let $p,q$ be monic complex polynomials with the same set of roots and with $p$ d
 There is an endomorphism of $\mathbb C^{\deg q}$ whose minimal polynomial is $p$ and whose
 characteristic polynomial is $q$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§8B, exercise 21, p. 317](https://linear.axler.net/LADR4e.pdf#page=331). The case $p=q=1$
-is included, giving the operator on the zero space. -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§8B, Exercise 21, p. 317](https://linear.axler.net/LADR4e.pdf#page=331), over the complex
+numbers. The degree-zero case $p=q=1$, giving an operator on the zero space, is derived here. -/
 public theorem exists_minpoly_eq_and_charpoly_eq (p q : ℂ[X]) (hp : p.Monic) (hq : q.Monic)
     (hd : p ∣ q) (hroots : ∀ z, p.IsRoot z ↔ q.IsRoot z) :
     ∃ T : End ℂ (Fin q.natDegree → ℂ), minpoly ℂ T = p ∧ T.charpoly = q := by
