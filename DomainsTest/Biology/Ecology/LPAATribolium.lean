@@ -57,7 +57,7 @@ example : lpaaMap 4 (1 / 2) (1 / 2) (1 / 2) 1 1
   ((lpaaMap_eq_self_iff (R₀ := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)).1 _).2 (Or.inr rfl)
 
-/-- With $b = 4$, the zero state and the positive equilibrium are the only fixed points. -/
+/-- With $b = 4$, every fixed point with $A_2 \ne 0$ has $A_2 = \ln 2 / 2$. -/
 example (x : Fin 4 → ℝ) (hx : lpaaMap 4 (1 / 2) (1 / 2) (1 / 2) 1 1 x = x) (hx3 : x 3 ≠ 0) :
     x 3 = log 2 / 2 := by
   rcases ((lpaaMap_eq_self_iff (R₀ := 2) (a := log 2 / 2) (by norm_num) (by norm_num) (by norm_num)
