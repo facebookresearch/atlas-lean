@@ -34,8 +34,10 @@ influence $2p(1-p)^s$, meaning the probability that toggling that bit changes th
 Total influence, the sum over all positions, is $(s+1)(w+1)2p(1-p)^s$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.2, Fact 4.10 and Proposition 4.13, pp. 96–97.
-The formulas here are finite and apply to all positive block counts and widths. -/
+May 2021 arXiv edition, §4.2, pp. 96–97: Fact 4.10 (the probability of acceptance, for every
+width and size) and the proof of Proposition 4.13 (the probability that a bit is pivotal,
+written there for the size of Definition 4.11); the influence for other sizes and the total
+influence are derived here. -/
 theorem tribes_pivotality (s w : ℕ) :
     let ones : BoolCube (w+1) := fun _ => true
     let f := fun (x : Fin (s+1) → BoolCube (w+1)) => decide (∃ i, x i = ones)
@@ -119,16 +121,14 @@ theorem tribes_pivotality (s w : ℕ) :
   · simp_rw [prod,independent_blocks,pm]; simp
   · simp only [pivot,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_succ]; ring
 
-/-- **A quantitative balance window for tribes.** Take positive block width $w$ and a positive
-block count $s$ in the disjunction of $s$ disjoint conjunctions of $w$ uniform bits. Write
-$p=2^{-w}$ and $q=1-p$. Assume $q^s\ge1/2>q^{s+1}$, so adding one block first takes the
-acceptance probability above one half. Its total influence divided by $w$ equals
-$H=2spq^s/q$; it satisfies $q\log 2-p<H\le(\log 2)/q^2$, where the logarithm is natural.
-In particular the normalized total influence approaches $\log 2$ as the width increases.
+/-- **A quantitative balance window for tribes.** Let $w$ and $s$ be natural numbers with
+$w\ge1$. Write $p=2^{-w}$ and $q=1-p$, and assume $q^s\ge1/2>q^{s+1}$. Then
+$H=2spq^s/q$ satisfies $q\log 2-p<H\le(\log 2)/q^2$, where the logarithm is natural.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.2, Fact 4.10 and Proposition 4.13, pp. 96–97.
-The displayed bounds give a finite form of the total-influence asymptotic. -/
+May 2021 arXiv edition, §4.2, pp. 96–97: the condition on $s$ is the choice of size for width
+$w$ in Definition 4.11, and Proposition 4.13 states the total influence of that tribes function
+asymptotically, as $(\ln n)(1\pm o(1))$ with $n=sw$; these bounds are derived here. -/
 theorem tribes_balanced_window (w s : ℕ) (hw : 0 < w) :
     let p := 1/(2:ℝ)^w
     let q := 1-p
