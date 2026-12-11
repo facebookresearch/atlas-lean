@@ -1,0 +1,66 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Neuroscience.AdaptiveIAFSpikingBlowUp
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
+/-! # Tests of the strict spiking zone and of the time interval of the current bound -/
+
+open AdaptiveIAF Set Filter Topology
+
+-- The upper equilibrium is excluded, even when the initial state lies on the adaptation nullcline.
+example : ¬ InSpikingZone (fun x ↦ x ^ 2) 1 0 1 1 := by
+  intro h
+  have := h.2 1 le_rfl
+  norm_num at this
+
+namespace AdaptiveIAFTest
+
+/-- For `F(x) = x²`, `a = b = 1` and `I₀ = 1/2`, there exist a smooth current, a global solution
+of the two ODEs, and an open interval about zero on which `I > I₀`. The state at zero is in the
+strict spiking zone, but `|v| ≤ 2` everywhere, so `v` does not explode at any finite future time.
+
+Sources: counterexample derived here to extending the local current bound in J. Touboul,
+*On the Simulation of Nonlinear Bidimensional Spiking Neuron Models*, arXiv:1008.1954,
+Theorem 2(ii), beyond the interval on which it holds. -/
+public theorem bounded_solution_of_local_current_bound :
+    ∃ v w I : ℝ → ℝ, ContDiff ℝ ∞ I ∧
+      (∀ t, HasDerivAt v (v t ^ 2 - w t + I t) t ∧ HasDerivAt w (v t - w t) t) ∧
+      InSpikingZone (fun x ↦ x ^ 2) 1 (1 / 2) (v 0) (w 0) ∧
+      (∃ ε > 0, ∀ t ∈ Ioo (-ε) ε, 1 / 2 < I t) ∧ (∀ t, |v t| ≤ 2) ∧
+      ∀ T : ℝ, ¬ Tendsto v (𝓝[<] T) atTop := by
+  let v (t : ℝ) := 2 * Real.sin t
+  let w (t : ℝ) := Real.sin t - Real.cos t
+  let I (t : ℝ) := Real.cos t + Real.sin t - 4 * Real.sin t ^ 2
+  have hc : ContDiff ℝ ∞ I := by dsimp [I]; fun_prop
+  have hbound (t : ℝ) : |v t| ≤ 2 := by
+    rw [v, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    linarith [abs_le.mpr ⟨Real.neg_one_le_sin t, Real.sin_le_one t⟩]
+  refine ⟨v, w, I, hc, ?_, ?_, ?_, hbound, ?_⟩
+  · intro t
+    constructor
+    · exact ((Real.hasDerivAt_sin t).const_mul 2).congr_deriv (by dsimp [v, w, I]; ring)
+    · exact ((Real.hasDerivAt_sin t).sub (Real.hasDerivAt_cos t)).congr_deriv (by dsimp [v, w]; ring)
+  · constructor
+    · norm_num [v, w]
+    · intro x _
+      nlinarith [sq_nonneg (x - 1 / 2)]
+  · have hI : (1 : ℝ) / 2 < I 0 := by norm_num [I]
+    obtain ⟨ε, hε, he⟩ := Metric.eventually_nhds_iff.mp
+      (hc.continuous.continuousAt.eventually (lt_mem_nhds hI))
+    exact ⟨ε, hε, fun t ht ↦ he (by simpa only [Real.dist_eq, sub_zero, abs_lt] using ht)⟩
+  · intro T h
+    obtain ⟨t, ht⟩ := (h.eventually_gt_atTop 2).exists
+    exact (not_lt_of_ge ((le_abs_self _).trans (hbound t))) ht
+
+end AdaptiveIAFTest
