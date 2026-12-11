@@ -95,6 +95,18 @@ theorem seasonResidual_eq_zero_iff {T : ℝ} (hT : 0 < T) (A B : ℝ) (μ κ : M
       (u (t + T) x, w (t + T) x) = seasonStep A B T T (√T) μ κ (u t) (w t) x := by
   simp [seasonResidual, Prod.ext_iff, div_eq_zero_iff, hT.ne', sub_eq_zero]
 
+/-- A constant pair `(u,w)` is a fixed point of one season exactly when both reactions vanish.
+
+The growth scales `C,D` are positive.
+Both jump laws `μ,κ` are probabilities; the jump scale `s` and the site `x` are arbitrary.
+
+Sources:
+- L. Eigentler and J. A. Sherratt, DOI: 10.1007/s00285-020-01530-w, start of Section 3. -/
+theorem uniform_fixed_iff_reaction {C D : ℝ} (hC : 0 < C) (hD : 0 < D) (A B s : ℝ)
+    (μ κ : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure κ] (u w x : ℝ) :
+    seasonStep A B C D s μ κ (fun _ => u) (fun _ => w) x = (u, w) ↔ reaction A B u w = 0 := by
+  simp [seasonStep, Prod.ext_iff, hC.ne', hD.ne']
+
 /-- For probability jump laws, positive growth scales `C,D`, and any spatial scale and site,
 a constant pair is fixed by one season exactly when the constant fields have zero PDE residual.
 Neither dispersal widths nor flow and diffusion coefficients affect this equivalence.
@@ -171,7 +183,11 @@ private theorem taylor_bound {f : ℝ → ℝ} (hf : f.HasTemperateGrowth) (x : 
   have hs1 := hs.2
   by_cases he : x = x - s * z
   · have hz : s * z = 0 := by linarith
-    rcases mul_eq_zero.mp hz with rfl | rfl <;> simp [quadraticPart] <;> positivity
+    rcases mul_eq_zero.mp hz with rfl | rfl
+    · simp [quadraticPart]
+    · calc
+        _ = 0 := by simp [quadraticPart]
+        _ ≤ _ := by positivity
   obtain ⟨y, hy, ht⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := 2) he
     (hf.1.of_le (by norm_num) |>.contDiffOn)
   let I := uIcc x (x - s * z)
@@ -180,7 +196,8 @@ private theorem taylor_bound {f : ℝ → ℝ} (hf : f.HasTemperateGrowth) (x : 
       (hf.1.of_le (by exact_mod_cast (show (i : ℕ∞) ≤ ⊤ from le_top)) |>.contDiffAt) left_mem_uIcc
   have hpoly : taylorWithinEval f 2 I x (x - s * z) = quadraticPart f x s z := by
     rw [show 2 = 1 + 1 by rfl, taylorWithinEval_succ, show 1 = 0 + 1 by rfl, taylorWithinEval_succ]
-    simp [hdiff, quadraticPart, smul_eq_mul, iteratedDeriv_one] <;> ring
+    simp [hdiff, quadraticPart, smul_eq_mul, iteratedDeriv_one]
+    ring
   rw [hpoly] at ht
   have hz : |x - s * z| ≤ |x| + |z| := calc
     _ ≤ |x| + |s * z| := abs_sub _ _
@@ -235,8 +252,10 @@ private theorem avg_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
   have hq : Integrable q μ := hl₀.add hq₂
   have hIq : ∫ z, q z ∂μ = approx μ s f x := by
     dsimp [q, quadraticPart, approx]
-    rw [integral_add hl₀ hq₂, integral_add (integrable_const _) hl]
-    simp [integral_const_mul]
+    rw [integral_add hl₀ hq₂, integral_add (integrable_const _) hl,
+      integral_const_mul (-s * deriv f x) (fun z : ℝ => z),
+      integral_const_mul (s ^ 2 * iteratedDeriv 2 f x / 2) (fun z : ℝ => z ^ 2)]
+    simp
   let e := fun z => f (x - s * z) - q z
   have hmeas : AEStronglyMeasurable e μ := by
     have hc := hf.1.continuous
@@ -327,7 +346,8 @@ private theorem component_limit (μ : Measure ℝ) [IsProbabilityMeasure μ]
     linear_combination -(deriv f x) * hmean
   rw [integral_add (hi _ hs).1 ((hj _ hs).1.const_mul T), integral_const_mul, hx, he]
   unfold avg
-  field_simp [ht.ne'] <;> ring
+  field_simp [ht.ne']
+  ring
 
 /-- Equation-level consistency: at a site `x` and time `t`, the PDE residual minus the
 seasonal residual tends to zero as `T → 0⁺` (not a convergence theorem for solutions).
