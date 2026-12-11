@@ -19,8 +19,8 @@ import Mathlib.Tactic.Linarith
 namespace MetaMathlibExt
 open PadicInt
 
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
-local instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+local instance ssefpdsInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance ssefpdsInst2 : Fact (Nat.Prime 7) := ⟨by decide⟩
 private lemma shift {p : ℕ} [Fact p.Prime] {a b : ℤ_[p]} {d : ℕ} (hd : d < p) (h : a = d + p * b) :
     a.padicDigit 0=d ∧ ∀ n, a.padicDigit (n+1)=b.padicDigit n := by
   have aux (n : ℕ) : a.appr (n+1)=d+p*b.appr n := by
