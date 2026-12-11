@@ -296,7 +296,7 @@ It does not matter whether the prescribed pairs give loops or parallel graph edg
 
 Source: S. Janson, *The probability that a random multigraph is simple*,
 [§4, paragraph preceding Eq. (4.1), p. 8](https://arxiv.org/pdf/math/0609802v1#page=8),
-for the reciprocal product for prescribed distinct pairs in the parallel - edge count. The
+for the reciprocal product for prescribed distinct pairs in the parallel-edge count. The
 arbitrary prescribed set and the empty and complete exposures are proved here. -/
 public theorem configurationModel_prescribed_pairs {n : ℕ} (d : Fin n → ℕ) (m : ℕ)
     (size : ∑ i, d i = 2 * m) (S : Finset (HalfEdge d)) (r : ℕ) (hs : S.card = 2 * r)
@@ -324,8 +324,9 @@ public theorem configurationModel_prescribed_pairs {n : ℕ} (d : Fin n → ℕ)
   simp only [uniform, eq_comm (a := true), ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
     card, den, div_eq_mul_inv]
 
-/-- **Uniform partner of a labelled stub.** In a configuration with $2m$ stubs the partner
-of a prescribed stub is uniform on the other $2m-1$ labels. The stub itself has mass zero;
+/-- **Uniform partner of a labelled stub.** In a uniform configuration of $2m$ stubs (every
+perfect matching of the stubs has the same probability), the partner of a prescribed stub is
+uniform on the other $2m-1$ labels. The stub itself has mass zero;
 another stub at the same vertex is eligible and creates a loop.
 
 Source: S. Janson, *The probability that a random multigraph is simple*,
