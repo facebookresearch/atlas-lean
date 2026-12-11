@@ -1,6 +1,6 @@
 # Trapping and volume decay in the Lorenz system
 
-This folder covers the positive-parameter Lorenz equations, Teschl’s shifted quadratic and ellipsoid construction, forward existence, finite entry and contraction of flow volume.
+This folder covers the positive-parameter Lorenz equations, a shifted quadratic function and the ellipsoid built from it, forward existence, finite entry and contraction of flow volume.
 
 - [Lorenz system with positive parameters](lorenz-system-with-positive-parameters.md)
 - [Shifted quadratic function for the Lorenz system](shifted-quadratic-function.md)
