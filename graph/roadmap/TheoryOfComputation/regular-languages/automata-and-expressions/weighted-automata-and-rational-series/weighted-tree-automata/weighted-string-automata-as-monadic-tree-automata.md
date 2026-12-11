@@ -2,8 +2,7 @@
 
 Let $\Gamma$ be a finite nonempty alphabet and $B$ a strong bimonoid. Use the monadic ranked
 alphabet $\Sigma_\Gamma$ whose only nullary symbol is $e$ and whose unary symbols are the letters of
-$\Gamma$. The word-to-tree identification is a bijection from $\Gamma^*$ to $T_{\Sigma_\Gamma}$
-taking the empty word to $e$.
+$\Gamma$.
 
 For a weighted string automaton $A=(Q,\lambda,\mu,\gamma)$, with initial weights $\lambda$,
 letter-transition matrices $\mu(a)$ and final weights $\gamma$, its tree automaton is

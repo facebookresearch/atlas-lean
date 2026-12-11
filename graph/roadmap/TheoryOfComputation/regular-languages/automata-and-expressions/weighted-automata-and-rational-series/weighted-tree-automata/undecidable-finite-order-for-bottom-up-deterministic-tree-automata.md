@@ -13,6 +13,7 @@ decides whether $A$ has the finite order property.
 
 ## Proof depends on
 
+- [Effective input for the Mealy-machine reduction](effective-input-for-the-mealy-machine-reduction.md)
 - [Finiteness of automaton semigroups is undecidable](../../../../../GroupTheory/semigroups-and-monoids/automaton-semigroups/finiteness-of-automaton-semigroups-undecidable.md)
 - [The one-state weighted tree automaton of a Mealy machine](mealy-machine-as-a-one-state-weighted-tree-automaton.md)
 - [Image of the one-state Mealy simulation](image-of-the-mealy-simulation.md)

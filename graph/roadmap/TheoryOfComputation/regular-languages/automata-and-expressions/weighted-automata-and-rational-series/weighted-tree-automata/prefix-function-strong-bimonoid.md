@@ -20,9 +20,9 @@ None.
 
 ## Expansion
 
-Separate the longest-common-prefix monoid on $X$ from its pointwise lift to functions fixing
-$\infty$. For use of this algebra as input to the reductions, distinguish those algebraic laws from
-the recursive-carrier and computable-operations requirements at the beginning of §8.
+Separate the longest-common-prefix monoid on words extended by $\infty$ from the function
+construction in §8.1. Establish the strong-bimonoid laws and additive idempotence for the pointwise
+operation and composition.
 
 ## Sources
 

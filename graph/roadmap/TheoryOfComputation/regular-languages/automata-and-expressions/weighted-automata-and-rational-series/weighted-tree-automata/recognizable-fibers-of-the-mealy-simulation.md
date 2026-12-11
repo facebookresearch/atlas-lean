@@ -16,14 +16,9 @@ of its one-state weighted tree automaton. The following are equivalent:
 
 ## Proof depends on
 
+- [Myhill–Nerode theorem for tree languages](../../../../omega-automata-and-games/logic-and-tree-automata/myhill-nerode-theorem-for-tree-languages.md)
 - [Image of the one-state Mealy simulation](image-of-the-mealy-simulation.md)
 - [The Mealy simulation is a homomorphism of tree algebras](mealy-tree-semantics-is-a-homomorphism.md)
-
-## Expansion
-
-Break out the finite-algebra recognition step cited in the proof (Gécseg and Steinby, Corollary
-2.7.2): use the homomorphism onto its finite image for values in the image, and the empty tree
-language for values outside it.
 
 ## Sources
 

@@ -18,6 +18,7 @@ The crisp-determinizability decision problems below use **initial algebra semant
 
 - [The prefix-function strong bimonoid](prefix-function-strong-bimonoid.md)
 - [The one-state weighted tree automaton of a Mealy machine](mealy-machine-as-a-one-state-weighted-tree-automaton.md)
+- [Effective input for the Mealy-machine reduction](effective-input-for-the-mealy-machine-reduction.md)
 - [Value of a monadic tree in the Mealy simulation](value-of-a-monadic-mealy-tree.md)
 - [Image of the one-state Mealy simulation](image-of-the-mealy-simulation.md)
 - [The Mealy simulation is a homomorphism of tree algebras](mealy-tree-semantics-is-a-homomorphism.md)

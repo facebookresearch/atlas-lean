@@ -1,11 +1,19 @@
 # Semantics of the monadic encoding of a weighted string automaton
 
-Let $A$ be a weighted string automaton over a finite nonempty alphabet $\Gamma$ and a strong
-bimonoid $B$, and let $A_t$ be the corresponding tree automaton over the monadic ranked alphabet
-$\Sigma_\Gamma$. For every $w\in\Gamma^*$, the initial algebra semantics of $A$ on $w$ equals that
-of $A_t$ on $\operatorname{tree}(w)$, and the run semantics of $A$ on $w$ equals that of $A_t$ on
-$\operatorname{tree}(w)$. The same equations hold when one starts with a monadic tree automaton and
-takes its corresponding string automaton.
+Let $\Gamma$ be a finite nonempty alphabet and let $\Sigma_\Gamma$ have one nullary symbol $e$ and
+one unary symbol for each letter of $\Gamma$. There exists a bijection
+$u:\Gamma^*\to T_{\Sigma_\Gamma}$ from words to ground trees, with $u(\varepsilon)=e$, that
+preserves both semantics in the following sense. For every strong bimonoid $B$ and every weighted
+string automaton $A$ over $\Gamma$ and $B$, let $A_t$ be its corresponding monadic tree automaton.
+Then for every word $w\in\Gamma^*$,
+
+$$
+[\![A]\!]^{\mathrm{init}}(w)=[\![A_t]\!]^{\mathrm{init}}(u(w)),\qquad
+[\![A]\!]^{\mathrm{run}}(w)=[\![A_t]\!]^{\mathrm{run}}(u(w)).
+$$
+
+The superscripts denote initial algebra and run semantics, respectively. The same two equations
+hold when one starts with a monadic tree automaton and takes its corresponding string automaton.
 
 ## Depends on
 

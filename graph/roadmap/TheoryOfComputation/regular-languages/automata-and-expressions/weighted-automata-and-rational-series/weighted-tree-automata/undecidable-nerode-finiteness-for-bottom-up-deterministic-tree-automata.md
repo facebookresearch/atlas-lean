@@ -13,6 +13,7 @@ decides whether the carrier of its Nerode algebra $N(A)$ is finite.
 
 ## Proof depends on
 
+- [Effective input for the Mealy-machine reduction](effective-input-for-the-mealy-machine-reduction.md)
 - [Finiteness of automaton semigroups is undecidable](../../../../../GroupTheory/semigroups-and-monoids/automaton-semigroups/finiteness-of-automaton-semigroups-undecidable.md)
 - [The one-state weighted tree automaton of a Mealy machine](mealy-machine-as-a-one-state-weighted-tree-automaton.md)
 - [The carrier of the Nerode algebra is the image of tree evaluation](carrier-of-the-nerode-algebra.md)

@@ -13,7 +13,7 @@ $\{t\in T_\Sigma:r(t)=b\}$ is recognizable.
 
 ## Proof depends on
 
-None.
+- [The minimal deterministic tree automaton is unique](../../../../omega-automata-and-games/logic-and-tree-automata/minimal-deterministic-tree-automaton.md)
 
 ## Expansion
 
