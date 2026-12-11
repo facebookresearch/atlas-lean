@@ -415,7 +415,7 @@ theorem map_coupledCloud {C : Type*} [Nonempty C] [MeasurableSpace C] [StandardB
   have h := congrArg Measure.snd (map_quantile_coupledCloud L hL s hs)
   have hq : Measurable (fun ω : unitInterval × unitInterval ↦ cdfQuantile (L.map s) (ω.1 : ℝ)) :=
     (measurable_cdfQuantile _).comp (measurable_subtype_coe.comp measurable_fst)
-  rwa [Measure.snd_map_prodMk hq (measurable_coupledCloud L hL s),
-    Measure.snd_map_prodMk (Y := id) hs measurable_id, Measure.map_id] at h
+  rw [Measure.snd_map_prodMk hq (measurable_coupledCloud L hL s)] at h
+  exact h.trans ((Measure.snd_map_prodMk hs measurable_id).trans (Measure.map_id (μ := L)))
 
 end Domains.Biology.Phylogenetics.OnlineSMC
