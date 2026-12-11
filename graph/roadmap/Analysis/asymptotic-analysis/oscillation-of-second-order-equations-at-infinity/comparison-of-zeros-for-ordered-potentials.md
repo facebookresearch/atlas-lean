@@ -20,4 +20,4 @@ Attach the Prüfer-angle values at zeros in (5.87), p. 167, and the angle compar
 
 ## Related topics
 
-- [Sturm separation theorem](../sturm-separation.md)
+- [Sturm separation theorem](../../ordinary-differential-equations/sturm-separation.md)
