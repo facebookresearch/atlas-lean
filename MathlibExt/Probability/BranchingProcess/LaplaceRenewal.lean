@@ -96,7 +96,9 @@ theorem existsUnique_pos_mgf_neg_eq {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
 
 /-- **Sum of a binary renewal series with a geometric leading term.**
 Suppose the generation `n+1` coefficient is `A * L^(n+1) + r n`, `0 ≤ 2L < 1`, and the
-weighted errors `2^n * r n` sum to `R`. The full weighted series sums to `A*L/(1-2L) + R`.
+weighted errors `2^n * r n` are absolutely summable with sum `R`. The full weighted series is
+absolutely summable with sum `A*L/(1-2L) + R`. For real series, `HasSum` is unconditional;
+Definition 3.3(3) instead takes partial sums in generation order.
 Sources: Louhichi and Ycart, arXiv:1307.0343, equations (3.3)–(3.5), geometric summation. -/
 theorem hasSum_binary_renewal_of_geometric {a r : ℕ → ℝ} {A L R : ℝ}
     (ha : ∀ n, a n = A * L ^ (n + 1) + r n) (h₀ : 0 ≤ 2 * L) (h₁ : 2 * L < 1)
@@ -110,7 +112,8 @@ theorem hasSum_binary_renewal_of_geometric {a r : ℕ → ℝ} {A L R : ℝ}
 
 /-- **Convergence criterion for a binary renewal series.**
 Suppose the generation `n+1` coefficient is `A * L^(n+1) + r n`, the weighted remainder
-is summable, `A ≠ 0` and `L ≥ 0`. The weighted coefficient series converges iff `2L < 1`.
+`2^n * r n` is absolutely summable, `A ≠ 0`, and `L ≥ 0`. The weighted coefficient series is
+absolutely summable iff `2L < 1`. Both sums here are unconditional, not generation-ordered.
 Sources: Louhichi and Ycart, arXiv:1307.0343, observation following Definition 3.3;
 the nonvanishing of the leading coefficient is explicit here. -/
 theorem summable_binary_renewal_iff {a r : ℕ → ℝ} {A L : ℝ}

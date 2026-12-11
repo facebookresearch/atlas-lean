@@ -160,8 +160,9 @@ theorem mean_population_ne_top [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabi
 /-- **Characteristic equation at the abscissa for a dependent lineage.**
 Let `ν > 0` be the greatest lower bound of a nonempty lineage convergence set. Near `ν` assume
 the Laplace expectations have a geometric leading term `A(g) L(g)^(n+1)` with `A(g) ≠ 0`,
-`L(g) ≥ 0`, and a summable binary-weighted remainder. If `L` is continuous at `ν`, then
-`2 L(ν) = 1`. The root equation is a conclusion, not a spectral hypothesis. Measurable,
+`L(g) ≥ 0`, and `∑ₙ |2^n r(g,n)| < ∞` for each `g` in that neighborhood. This pointwise
+absolute summability is not the uniform convergence of generation-ordered partial sums in
+Definition 3.3(3). If `L` is continuous at `ν`, then `2 L(ν) = 1`. Measurable,
 nonnegative lifetimes under a probability law give the usual interpretation of `mgf`; the
 series argument also applies to its totalized values for any real lifetime functions and measure.
 Sources: Louhichi and Ycart, arXiv:1307.0343, equations (2.5), (3.3), (3.6), and (3.8);
@@ -200,7 +201,9 @@ theorem iid_characteristic [MeasurableSpace Ω] {μ : Measure Ω} [IsProbability
     {T : List Bool → Ω → ℝ} (hm : ∀ v, Measurable (T v)) (hp : ∀ᵐ ω ∂μ, 0 < T [] ω)
     (hind : iIndepFun (fun n : ℕ => T (List.replicate n false)) μ)
     (hid : ∀ i j : ℕ, IdentDistrib (T (List.replicate i false)) (T (List.replicate j false)) μ μ) :
-    ∃! ν : ℝ, (0 < ν ∧ 2 * mgf (T []) μ (-ν) = 1) ∧ convergenceSet T μ = Ioi ν := by
+    ∃ ν : ℝ, 0 < ν ∧ 2 * mgf (T []) μ (-ν) = 1 ∧
+      (∀ g : ℝ, 0 < g → 2 * mgf (T []) μ (-g) = 1 → g = ν) ∧
+      convergenceSet T μ = Ioi ν := by
   obtain ⟨ν, ⟨hν, he⟩, hu⟩ := existsUnique_pos_mgf_neg_eq (hm []) hp
     (q := (1 : ℝ) / 2) (by norm_num) (by norm_num)
   have hS (n : ℕ) : birthDate T (List.replicate n false) =
@@ -237,20 +240,22 @@ theorem iid_characteristic [MeasurableSpace Ω] {μ : Measure Ω} [IsProbability
         have hlt := hanti hν.le hg.le h
         linarith
     · simp [hg, not_lt.mpr ((le_of_not_gt hg).trans hν.le)]
-  refine ⟨ν, ⟨⟨hν, by linarith⟩, hc⟩, fun g h => hu g ⟨h.1.1, ?_⟩⟩
-  linarith [h.1.2]
+  refine ⟨ν, hν, by linarith, ?_, hc⟩
+  intro g hg heq
+  exact hu g ⟨hg, by linarith⟩
 
-/-- **Conditional birth law for one step along the first daughter.** Given a kernel `P`
-from maternal lifetime to the pair of daughter lifetimes and a residual birth-time kernel `K`
-indexed by daughter lifetime, draw `(y,z)` from `P u`, draw `s` from `K y`, and return `u+s`.
-For probability kernels this is the lineage's next birth-date law given maternal lifetime `u`.
+/-- **One-step measure along the first daughter.** Given kernels `P : ℝ → Measure (ℝ × ℝ)`
+and `K : ℝ → Measure ℝ` and a real `u`, mix `K y` against `P u` on pairs `(y,z)`, then
+translate the resulting measure by `u`. For probability kernels this describes sampling
+`(y,z)` from `P u` and `s` from `K y`, and returning `u+s`. Neither kernel is identified
+here with a conditional distribution of the lifetime process `T`.
 Sources: Louhichi and Ycart, arXiv:1307.0343, Definitions 2.1 and 3.2, equation (3.1). -/
 noncomputable def nextLineageLaw (P : Kernel ℝ (ℝ × ℝ)) (K : Kernel ℝ ℝ) (u : ℝ) : Measure ℝ :=
   ((P u).bind fun d => K d.1).map (u + ·)
 
-/-- **Conditional renewal identity.** For a daughter-pair kernel `P`, a residual birth-time
-kernel `K`, and real maternal lifetime `u` and time `t`, the next birth occurs by `t` with
-mass `∫ K(y,(-∞,t-u]) P(u,d(y,z))`. Neither independence of sisters nor symmetry is needed.
+/-- **Half-line mass of the one-step measure.** For any kernels `P,K` and real `u,t`, the
+mass `nextLineageLaw P K u` assigns to `(-∞,t]` is `∫ K(y,(-∞,t-u]) P(u,d(y,z))`.
+This identity for the constructed measure uses neither symmetry nor normalization.
 Sources: Louhichi and Ycart, arXiv:1307.0343, Definition 3.2 and equation (2.1); derived here. -/
 theorem nextLineageLaw_Iic (P : Kernel ℝ (ℝ × ℝ)) (K : Kernel ℝ ℝ) (u t : ℝ) :
     nextLineageLaw P K u (Iic t) = ∫⁻ d, K d.1 (Iic (t - u)) ∂P u := by
@@ -263,10 +268,10 @@ theorem nextLineageLaw_Iic (P : Kernel ℝ (ℝ × ℝ)) (K : Kernel ℝ ℝ) (u
   exact Measure.bind_apply measurableSet_Iic (f := fun d : ℝ × ℝ => K d.1)
     (K.measurable.comp measurable_fst).aemeasurable
 
-/-- **Conditional Laplace recursion.** For daughter-pair and residual birth-time kernels `P,K`,
-real `u,g`, the nonnegative Laplace integral for the next birth is `exp(-g u)` times the
-`P(u,·)`-average of the residual Laplace integrals at the first daughter's lifetime.
-This extended integral needs no integrability assumption.
+/-- **Laplace integral of the one-step measure.** For any kernels `P,K` and real `u,g`, the
+nonnegative Laplace integral of `nextLineageLaw P K u` is `exp(-g u)` times the integral
+against `P u` of the Laplace integral of `K y`, where `y` is the first coordinate of the pair.
+The identity for these extended integrals requires no integrability assumption.
 Sources: Louhichi and Ycart, arXiv:1307.0343, Definitions 2.1 and 3.2; derived here. -/
 theorem laplace_nextLineageLaw (P : Kernel ℝ (ℝ × ℝ)) (K : Kernel ℝ ℝ) (u g : ℝ) :
     ∫⁻ s, ENNReal.ofReal (exp (-g * s)) ∂nextLineageLaw P K u =

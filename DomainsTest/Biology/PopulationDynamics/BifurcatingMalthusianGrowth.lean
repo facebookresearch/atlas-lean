@@ -15,6 +15,16 @@ import Domains.Biology.PopulationDynamics.BifurcatingMalthusianGrowth
 open MeasureTheory ProbabilityTheory BifurcatingPopulation Set
 open scoped ENNReal
 
+-- A positive solution of the root equation determines the half-line without supplying any
+-- information about the convergence set as a hypothesis.
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {T : List Bool → Ω → ℝ} (hm : ∀ v, Measurable (T v)) (hp : ∀ᵐ ω ∂μ, 0 < T [] ω)
+    (hind : iIndepFun (fun n : ℕ => T (List.replicate n false)) μ)
+    (hid : ∀ i j : ℕ, IdentDistrib (T (List.replicate i false)) (T (List.replicate j false)) μ μ)
+    {g : ℝ} (hg : 0 < g) (he : 2 * mgf (T []) μ (-g) = 1) : convergenceSet T μ = Ioi g := by
+  obtain ⟨ν, _, _, hunique, hset⟩ := iid_characteristic hm hp hind hid
+  rwa [hunique g hg he]
+
 -- Sisters share their birth date, independently of their own lifetimes.
 example {Ω : Type*} (T : List Bool → Ω → ℝ) (v : List Bool) :
     birthDate T (true :: v) = birthDate T (false :: v) := rfl
