@@ -23,7 +23,7 @@ be disjoint. If every member meeting but not containing `A` is disjoint from `B`
 of `A` is disjoint from `B` and is nested with or disjoint from each member of `F`.
 Sources: Derived here for the split-compatibility argument in Dong, Fernández-Baca and McMorris,
 *Constructing majority-rule supertrees* (2010), Preliminaries, property (CW2). -/
-theorem exists_laminar_separator {α : Type*} [DecidableEq α] {F : Finset (Finset α)}
+theorem exists_laminar_separator {α : Type*} {F : Finset (Finset α)}
     {A B : Finset α} (hAB : Disjoint A B)
     (lam : ∀ C ∈ F, ∀ E ∈ F, C ⊆ E ∨ E ⊆ C ∨ Disjoint C E)
     (sep : ∀ C ∈ F, ¬ Disjoint C A → ¬ A ⊆ C → Disjoint C B) :
