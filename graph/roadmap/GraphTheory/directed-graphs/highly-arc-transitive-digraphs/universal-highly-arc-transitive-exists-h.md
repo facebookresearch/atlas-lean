@@ -1,11 +1,8 @@
-# A locally finite universal highly arc-transitive digraph exists
+# A locally finite universal highly arc transitive digraph exists
 
-There is a nonempty
-digraph with no loops, opposite arcs or isolated vertices and with finite in- and out-degrees.
-For every $s\ge0$, any two $s$-arcs are matched pointwise by an automorphism. Every pair
-of arcs occurs as the first and last arcs of an alternating walk.
+There is a digraph $D$ on a nonempty vertex set, with $u \to v$ never holding together with $v \to u$ (so no loops and no $2$-cycles), with every vertex on some arc, finitely many out-neighbours and in-neighbours at every vertex, highly arc transitive (for every $s \ge 0$ the automorphisms act transitively on $s$-arcs, sequences $x_0 \to x_1 \to \dots \to x_s$ with $x_i \ne x_{i+2}$) and universal (any two arcs are the first and last arcs of an alternating walk, one using arcs alternately forwards and backwards). That is, the proposition [Cameron–Praeger–Wormald question on universal highly arc transitive digraphs](universal-highly-arc-transitive-exists.md) holds.
 
 ## Sources
 
-- Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs), for the question of Cameron, Praeger and Wormald.
-- DeVos, Mohar and Šámal, *Highly arc-transitive digraphs – structure and counterexamples*, [Theorem 2.1, pp. 4–6](https://arxiv.org/pdf/1110.2945v2#page=4), for its affirmative answer.
+- Open Problem Garden, Universal highly arc transitive digraphs, http://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs.
+- M. DeVos, B. Mohar and R. Šámal, Highly arc-transitive digraphs: structure and counterexamples, Combinatorica 35 (2015), 553–571, arXiv:1110.2945, https://doi.org/10.1007/s00493-014-3040-4. Theorem 2.1.
