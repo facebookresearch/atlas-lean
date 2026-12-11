@@ -405,7 +405,7 @@ open Classical in
 private noncomputable def relocate (u v b c x y : V) : V :=
   if x = u ∧ y = b then v else if x = v ∧ y = c then u else x
 
-private theorem swapped_darts {u v b c x y : V} (huv : u ≠ v) (hub : G.Adj u b)
+private theorem swapped_darts {u v b c x y : V} (hub : G.Adj u b)
     (hbv : b ≠ v) (hvc : G.Adj v c) (hcu : c ≠ u) :
     (nniSwap G u v b c).Adj x y ↔ ∃ t z, G.Adj t z ∧
       x = relocate u v b c t z ∧ y = relocate u v b c z t := by
@@ -438,10 +438,10 @@ private theorem Crossing.transfer {P : Set V} {o i u v b c : V} (h : Crossing G 
   have keep (x y : V) : relocate u v b c x y ∈ P ↔ x ∈ P := by
     unfold relocate
     split_ifs <;> grind
-  refine ⟨(swapped_darts huv.ne hub hbv hvc hcu).mpr ⟨o, i, h.adj, rfl, rfl⟩,
+  refine ⟨(swapped_darts hub hbv hvc hcu).mpr ⟨o, i, h.adj, rfl, rfl⟩,
     fun ho => h.outside ((keep o i).mp ho), (keep i o).mpr h.inside, ?_⟩
   intro x y hxy hx hy
-  obtain ⟨t, z, ha, rfl, rfl⟩ := (swapped_darts huv.ne hub hbv hvc hcu).mp hxy
+  obtain ⟨t, z, ha, rfl, rfl⟩ := (swapped_darts hub hbv hvc hcu).mp hxy
   obtain ⟨rfl, rfl⟩ := h.only t z ha (fun ht => hx ((keep t z).mpr ht)) ((keep z t).mp hy)
   exact ⟨rfl, rfl⟩
 
@@ -553,8 +553,8 @@ private theorem quartet_witness {T U : UnrootedBinaryTree X} {p : X → Fin 4} (
       · have h₀' := hi x₀ (by simp [mask, h₀])
         have h₁' := hi x₁ (by simp [mask, h₁])
         omega
-      · have h₂' := hi x₂ (by simp [mask, h₂]; decide)
-        have h₃' := hi a (by simp [mask, ha]; decide)
+      · have h₂' := hi x₂ (by simp [mask, h₂])
+        have h₃' := hi a (by simp [mask, ha])
         omega
     · rintro rfl
       apply hna
@@ -563,6 +563,144 @@ private theorem quartet_witness {T U : UnrootedBinaryTree X} {p : X → Fin 4} (
     have ok : ∀ k : Fin 4, k.val ≠ 1 → (Finset.univ.filter fun i : Fin 4 =>
       min 1 k.val ≤ i.val ∧ i.val < max 1 k.val) ∈ new := by decide
     simpa [mask] using newCluster (ok ⟨j, h4⟩ hj)
+
+private theorem four_arms {T U : UnrootedBinaryTree X} {A B C D : Finset X}
+    (hAB : Disjoint A B) (hCD : Disjoint C D) (partition : C ∪ D = (A ∪ B)ᶜ)
+    (nA : A.Nonempty) (nB : B.Nonempty) (nC : C.Nonempty) (nD : D.Nonempty)
+    (tA : A ∈ edgeSplits T) (tB : B ∈ edgeSplits T) (tC : C ∈ edgeSplits T)
+    (tAB : A ∪ B ∈ edgeSplits T) (tD : Dᶜ ∈ edgeSplits T)
+    (uA : A ∈ edgeSplits U) (uB : B ∈ edgeSplits U) (uBC : B ∪ C ∈ edgeSplits U)
+    (keep : ∀ S ∈ edgeSplits T, S ≠ A ∪ B → S ≠ (A ∪ B)ᶜ → S ∈ edgeSplits U) :
+    ∃ p : X → Fin 4, IsEndReconnection T U p 1 := by
+  let p (x : X) : Fin 4 := if x ∈ A then 0 else if x ∈ B then 1 else if x ∈ C then 2 else 3
+  have lab (x : X) : (p x = 0 ↔ x ∈ A) ∧ (p x = 1 ↔ x ∈ B) ∧
+      (p x = 2 ↔ x ∈ C) ∧ (p x = 3 ↔ x ∈ D) := by
+    have part : x ∈ C ∨ x ∈ D ↔ ¬(x ∈ A ∨ x ∈ B) := by
+      rw [← Finset.mem_union, partition, Finset.mem_compl, Finset.mem_union]
+    have h₁ := @Finset.disjoint_left.mp _ _ _ hAB x
+    have h₂ := @Finset.disjoint_left.mp _ _ _ hCD x
+    dsimp [p]
+    split_ifs <;> simp_all
+  obtain ⟨a, ha⟩ := nD
+  have surj : Function.Surjective p := by
+    intro i
+    have enum : ∀ j : Fin 4, j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by decide
+    rcases enum i with rfl | rfl | rfl | rfl
+    · obtain ⟨x, hx⟩ := nA; exact ⟨x, (lab x).1.mpr hx⟩
+    · obtain ⟨x, hx⟩ := nB; exact ⟨x, (lab x).2.1.mpr hx⟩
+    · obtain ⟨x, hx⟩ := nC; exact ⟨x, (lab x).2.2.1.mpr hx⟩
+    · exact ⟨a, (lab a).2.2.2.mpr ha⟩
+  have eA : mask p {0} = A := by ext x; simpa [mask] using (lab x).1
+  have eB : mask p {1} = B := by ext x; simpa [mask] using (lab x).2.1
+  have eC : mask p {2} = C := by ext x; simpa [mask] using (lab x).2.2.1
+  have eAB : mask p {0, 1} = A ∪ B := by ext x; simp [mask, (lab x).1, (lab x).2.1]
+  have eBC : mask p {1, 2} = B ∪ C := by ext x; simp [mask, (lab x).2.1, (lab x).2.2.1]
+  have eD : mask p {0, 1, 2} = Dᶜ := by
+    ext x
+    have ok : ∀ j : Fin 4, j ∈ ({0, 1, 2} : Finset (Fin 4)) ↔ j ≠ 3 := by decide
+    simp only [mask, Finset.mem_filter, Finset.mem_univ, true_and, ok, Finset.mem_compl]
+    exact (lab x).2.2.2.not
+  refine ⟨p, quartet_witness a ((lab a).2.2.2.mpr ha) surj ?_ ?_ ?_⟩
+  · intro S hS
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hS
+    rcases hS with rfl | rfl | rfl | rfl | rfl <;> simp_all only [eA, eB, eC, eAB, eD]
+  · intro S hS
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hS
+    rcases hS with rfl | rfl | rfl <;> simp_all only [eA, eB, eBC]
+  · simpa only [eAB] using keep
+
+private theorem outside_arm {T : UnrootedBinaryTree X} {u v z : T.V} (huv : T.G.Adj u v)
+    (huz : T.G.Adj u z) (hz : z ≠ v) : edgeSide T u z ⊆ edgeSide T v u := by
+  rw [← compl_edgeSide T huv]
+  exact fun _ hx => Finset.mem_compl.mpr (Finset.disjoint_left.mp (arms_disjoint huz huv hz) hx)
+
+/-- **A graph nearest-neighbour interchange has a four-block split presentation.**
+Let `T,U` be unrooted binary trees on the same finite taxon set.
+Assume `IsNNIStep T U`: at an edge with two internal ends, one pendant branch on each side is
+exchanged, with a leaf-label-preserving graph isomorphism to `U`.
+Then the taxa map onto four blocks giving `IsEndReconnection T U p 1`.
+
+Sources: O. Chernomor, B. Q. Minh and A. von Haeseler, J. Comput. Biol. 22 (2015),
+§2.2, Fig. 1, https://doi.org/10.1089/cmb.2015.0146. -/
+theorem exists_endReconnection_of_isNNIStep {T U : UnrootedBinaryTree X} (h : IsNNIStep T U) :
+    ∃ p : X → Fin 4, IsEndReconnection T U p 1 := by
+  classical
+  obtain ⟨u, v, b, c, huv, hu, hv, hub, hbv, hvc, hcu, φ, hlab⟩ := h
+  obtain ⟨d, hdv, hdb, hud, hnu⟩ := third_arm hu huv hub hbv
+  obtain ⟨e, heu, hec, hve, hnv⟩ := third_arm hv huv.symm hvc hcu
+  let A := edgeSide T u b
+  let B := edgeSide T u d
+  let C := edgeSide T v c
+  let D := edgeSide T v e
+  have ab : A ∪ B = edgeSide T v u := central_union hu huv hub hud hbv hdv hnu
+  have cd : C ∪ D = edgeSide T u v := central_union hv huv.symm hvc hve hcu heu hnv
+  have partition : C ∪ D = (A ∪ B)ᶜ := by rw [ab, cd, compl_edgeSide T huv.symm]
+  have keepSide := fun {o i : T.V} (hoi : T.G.Adj o i) (hne : s(u, v) ≠ s(o, i)) =>
+    moved_side huv hub hbv hvc hcu φ hlab hoi hne
+  have hbu := hub.ne.symm
+  have hcv := hvc.ne.symm
+  have hdu := hud.ne.symm
+  have hev := hve.ne.symm
+  have huv' := huv.ne
+  have hvu' := huv.ne.symm
+  have mA : U.G.Adj (φ v) (φ b) ∧ A = edgeSide U (φ v) (φ b) := by
+    simpa [A, relocate, hbu, hbv] using keepSide hub (by grind [Sym2.eq_iff])
+  have mB : U.G.Adj (φ u) (φ d) ∧ B = edgeSide U (φ u) (φ d) := by
+    simpa [B, relocate, hdb, hdu, hdv, huv'] using keepSide hud (by grind [Sym2.eq_iff])
+  have mC : U.G.Adj (φ u) (φ c) ∧ C = edgeSide U (φ u) (φ c) := by
+    simpa [C, relocate, hvu', hcu, hcv] using keepSide hvc (by grind [Sym2.eq_iff])
+  have mD : U.G.Adj (φ v) (φ e) ∧ D = edgeSide U (φ v) (φ e) := by
+    simpa [D, relocate, hev, heu, hec, hvu'] using keepSide hve (by grind [Sym2.eq_iff])
+  have mid : U.G.Adj (φ u) (φ v) := by
+    apply φ.map_rel_iff.mpr
+    apply (swapped_darts hub hbv hvc hcu).mpr
+    exact ⟨u, v, huv, by simp [relocate, Ne.symm hbv, huv'],
+      by simp [relocate, hvu', Ne.symm hcu]⟩
+  have bc : B ∪ C = edgeSide U (φ v) (φ u) := by
+    have bL := outside_arm mid mB.1 (φ.injective.ne hdv)
+    have cL := outside_arm mid mC.1 (φ.injective.ne hcv)
+    have aR := outside_arm mid.symm mA.1 (φ.injective.ne hbu)
+    have dR := outside_arm mid.symm mD.1 (φ.injective.ne heu)
+    rw [← mB.2] at bL; rw [← mC.2] at cL; rw [← mA.2] at aR; rw [← mD.2] at dR
+    apply Finset.Subset.antisymm (Finset.union_subset bL cL)
+    intro x hx
+    have hr : x ∉ edgeSide U (φ u) (φ v) := Finset.mem_compl.mp (compl_edgeSide U mid ▸ hx)
+    have pc : x ∈ C ∨ x ∈ D ↔ ¬(x ∈ A ∨ x ∈ B) := by
+      rw [← Finset.mem_union, partition, Finset.mem_compl, Finset.mem_union]
+    rw [Finset.mem_union]
+    have na : x ∉ A := fun h => hr (aR h)
+    have nd : x ∉ D := fun h => hr (dR h)
+    tauto
+  letI : Nontrivial T.V := ⟨⟨u, v, huv.ne⟩⟩
+  obtain ⟨w, hw⟩ := T.isTree.exists_vert_degree_one_of_nontrivial
+  let a := T.label.symm ⟨w, hw⟩
+  apply four_arms (arms_disjoint hub hud hdb.symm) (arms_disjoint hvc hve hec.symm) partition
+    (side_nonempty a hub) (side_nonempty a hud) (side_nonempty a hvc) (side_nonempty a hve)
+    (side_mem hub) (side_mem hud) (side_mem hvc) (ab ▸ side_mem huv.symm)
+    (by rw [show Dᶜ = edgeSide T e v from compl_edgeSide T hve]; exact side_mem hve.symm)
+    (mA.2 ▸ side_mem mA.1) (mB.2 ▸ side_mem mB.1) (bc ▸ side_mem mid.symm)
+  intro S hs h₁ h₂
+  obtain ⟨⟨o, i⟩, hi, rfl⟩ := Finset.mem_image.mp hs
+  have hoi : T.G.Adj o i := (Finset.mem_filter.mp hi).2
+  have hn : s(u, v) ≠ s(o, i) := by
+    intro he
+    rcases Sym2.eq_iff.mp he with ⟨ho, hi⟩ | ⟨hi, ho⟩ <;> subst o <;> subst i
+    · exact h₂ (by rw [ab, compl_edgeSide T huv.symm])
+    · exact h₁ ab.symm
+  obtain ⟨ha, he⟩ := keepSide hoi hn
+  exact he ▸ side_mem ha
+
+/-- **A graph nearest-neighbour interchange has Robinson–Foulds distance two.**
+Let `T,U` be unrooted binary trees on the same finite taxon set, and let `a` be any taxon.
+Assume `IsNNIStep T U`: the two subtrees exchanged across an internal edge are reattached at
+opposite ends, up to a leaf-label-preserving graph isomorphism. Then `rfDist a T U = 2`.
+
+Sources: O. Chernomor, B. Q. Minh and A. von Haeseler, J. Comput. Biol. 22 (2015),
+§2.2, Fig. 1, https://doi.org/10.1089/cmb.2015.0146. -/
+theorem rfDist_of_isNNIStep {T U : UnrootedBinaryTree X} (h : IsNNIStep T U) (a : X) :
+    rfDist a T U = 2 := by
+  obtain ⟨p, hp⟩ := exists_endReconnection_of_isNNIStep h
+  exact rfDist_nni hp a
 
 end GraphNNI
 
