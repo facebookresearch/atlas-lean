@@ -179,12 +179,13 @@ theorem no_uniform_grassDrift (rate rg mw mg : ℝ) {a : ℝ} (ha : 0 < a) :
     unfold grassDrift
     fun_prop (disch := positivity)
   have hw (w : ℝ) (hm : w ∈ Ioo (0 : ℝ) 1) : -(a * rg * (1 - w)) ≤ -ε := by
-    have lim := ((inner w).continuousAt.continuousWithinAt (s := Ioi (0 : ℝ))).tendsto
+    have lim := ((inner w).tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
     simpa [grassDrift] using le_of_tendsto lim (h w hm)
   have cont : Continuous (fun w : ℝ => -(a * rg * (1 - w))) := by fun_prop
-  have hle := le_of_tendsto ((cont.continuousAt.continuousWithinAt (s := Iio (1 : ℝ))).tendsto)
-    ((Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)).mono hw)
-  simpa using (lt_of_le_of_lt hle (neg_neg_of_pos hε))
+  have hle := le_of_tendsto ((cont.tendsto 1).mono_left (nhdsWithin_le_nhds (s := Iio (1 : ℝ))))
+    (Filter.eventually_of_mem (Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)) hw)
+  have : (0 : ℝ) ≤ -ε := by simpa using hle
+  linarith
 
 /-- In a season with equal plant growth rates `r`, any positive grass solution has
 `(w/g)' = r*w`. This holds at every point of differentiability satisfying both growth equations.
