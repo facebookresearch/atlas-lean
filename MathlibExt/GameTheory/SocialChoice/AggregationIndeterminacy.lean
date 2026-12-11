@@ -258,8 +258,8 @@ Source: G. Kalai, "Social Indeterminacy", *Econometrica* 72(5) (2004), 1565–15
 read: the published version, posted on G. Kalai's page), Theorem 1.5, p. 1568, proved in
 Section 2.2, pp. 1570–1571, from Theorem 2.1, Corollary 2.2 and McGarvey's theorem, with the
 remark there that monotonicity is not needed. The source states it for its asymmetric relations,
-in which exactly one of $a R b$ and $b R a$ holds for any two distinct alternatives, with one
-index $k(m)$ for each number $m$ of alternatives. -/
+in which exactly one of $a R b$ and $b R a$ holds for any two distinct alternatives, with an
+index $k(m)$ for each number $m$ of alternatives and each asymmetric relation. -/
 theorem leadsToCompleteSocialIndeterminacy_of_hasAsymptoticallyCompleteAggregation
     {N : ℕ → Type*} [∀ k, Finite (N k)] (v : ∀ k, CoopGame (N k))
     (hsimple : ∀ k, IsSimple (v k)) (hstrong : ∀ k, IsStrong (v k))
