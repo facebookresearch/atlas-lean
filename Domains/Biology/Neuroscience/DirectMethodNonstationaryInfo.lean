@@ -227,7 +227,8 @@ private theorem entropy_majorant {x p : ℝ} (hx : 0 ≤ x) (hp : 0 ≤ p) (hz :
   rw [hxlog] at hid
   nlinarith [mul_le_mul_of_nonneg_left h hp.le]
 
-private theorem weighted_slln {T W : Type*} [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
+private theorem weighted_slln {T W : Type*} [MeasurableSpace W]
+    [MeasurableSingletonClass W] [Countable W]
     (μ : Measure (T → W)) [IsProbabilityMeasure μ] (t : T) (w : W → ℝ)
     (hw : Summable fun r => (μ.map (Function.eval t)).real {r} * ‖w r‖) :
     ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ),
@@ -246,7 +247,8 @@ private theorem weighted_slln {T W : Type*} [MeasurableSpace W] [MeasurableSingl
   simpa only [(weighted_frequency ..).tsum_eq, ← he, integral_countable hi, smul_eq_mul,
     Function.comp_apply, Function.eval_apply, ν] using hx
 
-private theorem null_words {T W : Type*} [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
+private theorem null_words {T W : Type*} [MeasurableSpace W]
+    [MeasurableSingletonClass W] [Countable W]
     (μ : Measure (T → W)) [IsProbabilityMeasure μ] (t : T) :
     ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ), ∀ r, (μ.map (Function.eval t)).real {r} = 0 →
       ∀ m, wordFrequency x m t r = 0 := by
@@ -255,7 +257,7 @@ private theorem null_words {T W : Type*} [MeasurableSpace W] [MeasurableSingleto
   · have hzero := (measureReal_eq_zero_iff (measure_ne_top _ _)).1 hz
     rw [Measure.map_apply (measurable_pi_apply t) (measurableSet_singleton r)] at hzero
     have hne : ∀ᵐ z ∂μ, z t ≠ r := by
-      simpa only [ae_iff, not_not, Set.preimage_singleton_eq_setOf] using hzero
+      simpa only [ae_iff, not_not, Set.preimage, Set.mem_singleton_iff] using hzero
     have hall : ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ => μ), ∀ k, x k t ≠ r :=
       ae_all_iff.2 fun k =>
         (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) k).quasiMeasurePreserving.ae hne
@@ -263,7 +265,8 @@ private theorem null_words {T W : Type*} [MeasurableSpace W] [MeasurableSingleto
     simp [wordFrequency, hx]
   · exact ae_of_all _ fun _ h => (hz h).elim
 
-private theorem row_limits {T W : Type*} [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
+private theorem row_limits {T W : Type*} [MeasurableSpace W]
+    [MeasurableSingletonClass W] [Countable W]
     (μ : Measure (T → W)) [IsProbabilityMeasure μ] (t : T)
     (hH : Summable fun r => negMulLog ((μ.map (Function.eval t)).real {r})) :
     let p := fun r => (μ.map (Function.eval t)).real {r}
@@ -336,7 +339,10 @@ theorem direct_information_limit {T W : Type*} [Fintype T] [Nonempty T] [Measura
   have hp (t : T) (r : W) : p t r ∈ Set.Icc 0 1 :=
     ⟨ENNReal.toReal_nonneg, by simp [p]⟩
   let n : ℝ := Fintype.card T
-  have hn : 0 < n := by exact_mod_cast Fintype.card_pos (α := T)
+  have hn : 0 < n := by
+    dsimp [n]
+    exact_mod_cast Fintype.card_pos (α := T)
+  have ps (t : T) : Summable (fun r => negMulLog (p t r)) := hH t
   have rows := ae_all_iff.2 fun t => row_limits μ t (hH t)
   filter_upwards [rows] with x hx
   let e := wordFrequency x
@@ -371,7 +377,7 @@ theorem direct_information_limit {T W : Type*} [Fintype T] [Nonempty T] [Measura
       apply tendsto_const_nhds.congr'
       filter_upwards [eventually_gt_atTop 0] with m hm
       rw [(weighted_frequency x m t (fun _ => log n)).tsum_eq]
-      simp [nsmul_eq_mul, ← mul_assoc, Nat.ne_of_gt hm]
+      simp [nsmul_eq_mul, Nat.ne_of_gt hm]
     apply moving_majorant (g := g) (b := b)
     · intro m r
       obtain ⟨hy, hxy⟩ := pool_bounds (fun u => e m u r) (fun u => he m u r) t
@@ -385,25 +391,26 @@ theorem direct_information_limit {T W : Type*} [Fintype T] [Nonempty T] [Measura
         change p t r ≤ n * q r at hle
         rw [hz, mul_zero] at hle
         have hzero := le_antisymm hle (hp t r).1
-        simpa [crossTerm, e, hzero, (hx t).2.2 r hzero] using
-          (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
+        simp [crossTerm, e, hzero, (hx t).2.2 r hzero]
       · exact (hf t r).mul ((continuousAt_log hz).tendsto.comp (hq r)).neg
     · exact fun r =>
         (continuous_negMulLog.continuousAt.tendsto.comp (hf t r)).add ((hf t r).mul_const _)
     · exact fun m => (ep m t).add (em m)
     · exact (hH t).add bm
     · have hadd m := (ep m t).tsum_add (em m)
-      simpa only [g, b, hadd, (hH t).tsum_add bm, wordEntropy] using
+      simpa only [g, b, hadd, (ps t).tsum_add bm, wordEntropy] using
         ((hx t).2.1.add hmass)
   obtain ⟨hpool, hdiv⟩ := pool_algebra hp hH pc
   have halg m := pool_algebra (he m) (ep m) (ec m)
   have total := mean_tendsto cross
   have htotal : Tendsto (fun m => wordEntropy (Q m)) atTop (𝓝 (wordEntropy q)) := by
-    have hpool' m := (halg m).1
-    simpa only [Q, q, hpool', hpool] using total
+    change Tendsto _ atTop (𝓝 (wordEntropy (fun r => timeMean fun t => p t r)))
+    rw [hpool]
+    exact total.congr fun m => (halg m).1.symm
   refine ⟨htotal.sub (mean_tendsto fun t => (hx t).2.1), information_identity hp hH pc,
     htotal, uniform_of_finite fun t => (hx t).2.1, uniform_of_finite fun t => ?_⟩
-  have hdiv' m := (halg m).2 t
-  simpa only [hdiv', hdiv] using (cross t).sub (hx t).2.1
+  change Tendsto (fun m => divergenceToPool (e m) t) atTop (𝓝 (divergenceToPool p t))
+  rw [hdiv t]
+  exact ((cross t).sub (hx t).2.1).congr fun m => ((halg m).2 t).symm
 
 end Neuroscience.DirectMethod
