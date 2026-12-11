@@ -31,6 +31,7 @@ private theorem squareOrder (a b c : Fin 3) (hb : b ∈ uIoo a c) :
   have flipped : HasSquareChart ((0, 0) : I × I) (0, 1) (1, 1) (1, 0) :=
     ⟨univ, (Homeomorph.prodComm I I).trans (Homeomorph.Set.univ _).symm,
       fun _ ↦ ⟨trivial, trivial, trivial, trivial⟩, rfl, rfl, rfl, rfl⟩
+  simp only [uIoo_eq_union, mem_union, mem_Ioo] at hb
   fin_cases a <;> fin_cases b <;> fin_cases c <;>
     first | exact corners | exact flipped | exact False.elim (by revert hb; decide)
 
