@@ -28,7 +28,9 @@ For convex $f$ this is the local divergence law; the formula itself requires no 
 restriction on $g(1)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.10, Theorem 7.20, (7.60), p. 139, for the finite chi-square case.
+of August 16, 2024, §7.10, Theorem 7.20, (7.60), p. 139, for the mixture limit with finite
+chi-square divergence under the book’s smoothness and growth assumptions. The finite-alphabet
+formula under local derivative assumptions alone, without convexity, is proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem local_fdiv_pearson_curvature {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 < q x) (pn : ∑ x, p x = 1) (qn : ∑ x, q x = 1)
