@@ -23,6 +23,7 @@ work over an algebraically closed field.
 - [Semisimplicity of the left regular module](../../modules/simple-and-semisimple-modules/semisimple-ring.md)
 - [Every module over a semisimple ring is semisimple](../../modules/simple-and-semisimple-modules/modules-over-a-semisimple-ring.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
+- [Two-sided ideals of full matrix rings](two-sided-ideals-of-full-matrix-rings/README.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
 
 ## Finite group algebras
