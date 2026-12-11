@@ -34,25 +34,25 @@ horizontal speed at `U > 0`. The graph is continuous up to `U` and satisfies
 Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14)–(17). -/
 structure IsFirstArc (f q : ℝ → ℝ) (U : ℝ) : Prop where
   /-- A first rightward arc has positive turning abscissa `U`.
-  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
+Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
   turn_pos : 0 < U
   /-- A first-arc graph is continuous on `[0,U]`, including the turning point.
-  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
+Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
   continuousOn : ContinuousOn q (Icc 0 U)
   /-- Before the first turn, `q(u) + f(u) > 0` for every `0 ≤ u < U`.
-  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14), (16). -/
+Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14), (16). -/
   speed_pos : ∀ u ∈ Ico 0 U, 0 < q u + f u
   /-- The horizontal speed `q(U) + f(U)` at the first turn is zero.
-  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
+Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, before (14). -/
   speed_turn : q U + f U = 0
   /-- For `0 ≤ u < U`, the graph derivative is `-u/(q(u)+f(u))`, from the right at zero.
-  Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14), (17). -/
+Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14), (17). -/
   slope : ∀ u ∈ Ico 0 U, HasDerivWithinAt q (-u / (q u + f u)) (Ici 0) u
 
-/-- On a first rightward arc of a differentiable drift `f`, at each interior `0 < x < U`,
-with `s = q(x) + f(x)`, the graph curvature derivative is
+/-- At an interior point `0 < x < U` of a first rightward arc, suppose the drift `f` is
+differentiable at `x`. Writing `s = q(x) + f(x)`, the graph has second derivative
 `q''(x) = (-s² + x f'(x) s - x²) / s³`.
-Sources: S. Sadhu, arXiv:2105.09411v1, §3.3.1, between (17) and (18). -/
+Sources: derived here by differentiating (17) in S. Sadhu, arXiv:2105.09411v1, §3.3.1. -/
 theorem IsFirstArc.secondDeriv {f q : ℝ → ℝ} {U x : ℝ}
     (h : IsFirstArc f q U) (hf : DifferentiableAt ℝ f x) (hx : x ∈ Ioo 0 U) :
     deriv (deriv q) x = (-(q x + f x) ^ 2 + x * deriv f x * (q x + f x) - x ^ 2) /
@@ -70,7 +70,7 @@ theorem IsFirstArc.secondDeriv {f q : ℝ → ℝ} {U x : ℝ}
 
 /-- If `f` is differentiable, `f'` is continuous, with `f'(u) < 2` beyond some real `R`,
 there is a height above which **every** first rightward arc has strictly negative second
- derivative throughout its interior. This does not presume existence of a first turn.
+derivative throughout its interior. This does not presume existence of a first turn.
 Sources: derived here from S. Sadhu, arXiv:2105.09411v1, §3.3.1, (14), (17)–(19). -/
 theorem eventually_concave_firstArc {f : ℝ → ℝ} (hf : Differentiable ℝ f)
     (hc : Continuous (deriv f)) {R : ℝ}
