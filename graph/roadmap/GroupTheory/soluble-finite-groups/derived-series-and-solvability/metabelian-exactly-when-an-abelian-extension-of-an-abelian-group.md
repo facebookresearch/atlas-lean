@@ -1,10 +1,10 @@
 # A group is metabelian exactly when it has an abelian normal subgroup with abelian quotient
 
-Let $G$ be a group. Then $G$ has a [normal subgroup](../../group-basics/normal-subgroup.md) $N$ such that both $N$ and the [quotient group](../../group-basics/quotient-group.md) $G/N$ are abelian if and only if $G$ is [metabelian](../../geometric-group-theory/permutation-stability/metabelian.md), that is, its second derived subgroup $G^{(2)} = [G', G']$ is trivial.
+Let $G$ be a group. Then $G$ has a [normal subgroup](../../group-basics/normal-subgroup.md) $N$ such that both $N$ and the [quotient group](../../group-basics/quotient-group.md) $G/N$ are abelian if and only if $G$ is [metabelian](../../../Geometry/geometric-group-theory/permutation-stability/metabelian.md), that is, its second derived subgroup $G^{(2)} = [G', G']$ is trivial.
 
 ## Depends on
 
-- [Metabelian groups](../../geometric-group-theory/permutation-stability/metabelian.md), for $G^{(2)} = 1$
+- [Metabelian groups](../../../Geometry/geometric-group-theory/permutation-stability/metabelian.md), for $G^{(2)} = 1$
 - [Derived series](derived-series.md), for $G^{(2)}$
 - [Normal subgroup](../../group-basics/normal-subgroup.md), for $N$
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md), for $G/N$
