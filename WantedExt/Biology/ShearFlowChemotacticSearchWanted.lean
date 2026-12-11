@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PatternFormation.ShearFlowChemotacticSearch
+public import WantedExt.Biology.FluxLimitedChemotaxisHalftimeWanted
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -28,6 +29,27 @@ open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal ENNReal Topology
 
 noncomputable section
+
+open WantedExt.Biology.FluxLimitedChemotaxisHalftimeWanted (chemotaxisVelocity)
+
+/-- For every planar Euclidean gradient `g`, every real sensitivity `χ` and every limiter `φ`,
+the shear-search velocity evaluated at `(g₀,g₁)` is the coordinate pair of the flux-limited
+velocity with radial profile `Ψ(r)=φ(χr)`. Both are zero when `g=0`, even if `φ(0)≠0`.
+Sources: derived here from Gong, He and Kiselev, arXiv:2107.02913v2, (1.1b), and An, Kiselev
+and Yao, *Reaction enhancement by flux-limited chemotaxis*, arXiv:2508.13704, §1.2. -/
+theorem chemotacticVelocity_eq_fluxLimited_coordinates (φ : ℝ → ℝ) (χ : ℝ)
+    (g : EuclideanSpace ℝ (Fin 2)) :
+    let v := chemotaxisVelocity (fun r => φ (χ * r)) g
+    chemotacticVelocity φ χ (g 0, g 1) = (v 0, v 1) := by
+  have hr : Real.sqrt ((g 0) ^ 2 + (g 1) ^ 2) = ‖g‖ := by
+    have hs := EuclideanSpace.real_norm_sq_eq g
+    rw [Fin.sum_univ_two] at hs
+    rw [← hs, Real.sqrt_sq (norm_nonneg g)]
+  by_cases hz : ‖g‖ = 0
+  · simp [chemotacticVelocity, chemotaxisVelocity, hr, hz]
+  · simp only [chemotacticVelocity, chemotaxisVelocity, hr, ite_eq_right hz, PiLp.smul_apply,
+      smul_eq_mul, Prod.mk.injEq]
+    constructor <;> ring
 
 /-- For `L > 0`, `0 < δ ≤ L/8`, let the `C²` periodic shear vanish at `L/2`, with `|u′|`
 bounded below by a positive constant within `2δ` of that level and finitely many nondegenerate
