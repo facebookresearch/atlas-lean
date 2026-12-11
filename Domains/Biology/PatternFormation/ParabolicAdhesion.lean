@@ -38,10 +38,11 @@ variable {d : ℕ}
 
 /-- A regular tested moment limit at time `t`: the zero-scale profile has finite velocity and
 locally integrable spatial moments (`HasFiniteMoments`). For every smooth compactly supported
-spatial test `g` and `C¹` velocity test `p`, the zero-scale tested moment is differentiable
-in time at `t`. Its tested time derivative, its relaxation, and the sum of its streaming and
-nonlinear force terms are the respective finite right limits of the same quantities at
-positive scales. No value of the limiting relaxation or rescaled current is prescribed.
+spatial test `g` and `C¹` velocity test `p`, the tested densities at `t` converge as `ε → 0⁺`
+to the tested zero-scale profile. This profile's tested moment is differentiable in time at
+`t`. Its time derivative, relaxation, and combined streaming and nonlinear force terms are the
+respective finite right limits of the same quantities at positive scales. No value of the
+limiting relaxation or rescaled current is prescribed.
 
 Sources: Analytic hypotheses for coefficient comparison in Zhigun and Rajendran,
 arXiv:2308.05676v2, §3.3, (3.13)–(3.18); the source's derivation is formal (Remark 3.7). -/
@@ -52,7 +53,8 @@ def HasRegularMomentLimit (a r t : ℝ) (F : ℝ → ℝ) (χ : E d → ℝ)
     let L := fun e => deriv (fun s => testedMoment (c e s) g p) t
     let R := fun e => turning a q (c e t) g p
     let W := fun e => streaming (c e t) g p + adhesion r F χ (c e t) g p
-    DifferentiableAt ℝ (fun s => testedMoment (c 0 s) g p) t ∧
+    Tendsto (fun e => testedMoment (c e t) g p) (𝓝[>] 0) (𝓝 (testedMoment (c 0 t) g p)) ∧
+      DifferentiableAt ℝ (fun s => testedMoment (c 0 s) g p) t ∧
       Tendsto L (𝓝[>] 0) (𝓝 (L 0)) ∧ Tendsto R (𝓝[>] 0) (𝓝 (R 0)) ∧
       Tendsto W (𝓝[>] 0) (𝓝 (W 0))
 
@@ -76,7 +78,7 @@ theorem relaxationCoefficients {a r t : ℝ} {F : ℝ → ℝ} {χ : E d → ℝ
     turning a q (c 0 t) g p = 0 ∧
       Tendsto (fun e => -turning a q (c e t) g p / e) (𝓝[>] 0)
         (𝓝 (streaming (c 0 t) g p + adhesion r F χ (c 0 t) g p)) := by
-  obtain ⟨_, hL, hR, hW⟩ := hreg.2 g hg hgc p hp
+  obtain ⟨_, _, hL, hR, hW⟩ := hreg.2 g hg hgc p hp
   apply ParabolicScaling.balanceCoefficients _ _ _ hL hR hW
   filter_upwards [small_scale] with e he
   have hb := ((h e he.1 he.2).2.2 g hg hgc p hp).deriv
@@ -152,10 +154,12 @@ private theorem adhesion_coord (r : ℝ) (F : ℝ → ℝ) (χ : E d → ℝ) (c
 Let `d > 0`, `a > 0` and `t` be fixed. Let `c(ε,s,x,v)` satisfy the scaled kinetic balance at
 `t` for `0 < ε ≤ 1` with radius `r`, profile `F`, strength `χ`, and angular density `q`. Assume
 a regular moment limit (`HasRegularMomentLimit`): the velocity and spatial integrals exist,
+the tested positive-scale densities at `t` converge weakly to the tested zero-scale density,
 and the tested time derivative, relaxation, and combined streaming and adhesion terms have
 the specified finite right limits. Assume `∫q(x,θ)dθ = 1` and `∫θᵢq(x,θ)dθ = 0` for each `x,i`.
-Then for every smooth compactly supported `ψ`, with `u(s,x) = ∫ c(0,s,x,v) dv` and
-`Dᵢⱼ(x) = ∫ θᵢθⱼ q(x,θ) dθ`, the derivative of `(a+1)∫ψu` at `t` is
+Then for every smooth compactly supported `ψ`, writing `u(s,x) = ∫ c(0,s,x,v) dv` and
+`Dᵢⱼ(x) = ∫ θᵢθⱼ q(x,θ) dθ`, the tested positive-scale macroscopic mass tends to `∫ψu(t)`.
+For this same `u`, the derivative of `(a+1)∫ψu` at `t` is
 `[d/((2a+1)(d+2))] ∑ᵢⱼ ∫ (∂ⱼ∂ᵢψ) Dᵢⱼ u + ∑ᵢ ∫ (∂ᵢψ) u χ (Aᵣu)ᵢ`.
 These hypotheses do not assume the equilibrium stress, any current coefficient, or the
 macroscopic density equation. They do not assert existence of a regular kinetic limit.
@@ -171,10 +175,11 @@ theorem parabolicLimit {d : ℕ} (hd : 0 < d) {a : ℝ} (ha : 0 < a) {r t : ℝ}
     (ψ : E d → ℝ) (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCompactSupport ψ) :
     let u := fun s x => velocityMoment (c 0 s x) 1
     let D := fun (i j : Fin d) x => angularMoment (q x) (fun v => v i * v j)
-    HasDerivAt (fun s => (a + 1) * ∫ x, ψ x * u s x)
-      ((2 * a + 1)⁻¹ * (d / ((d : ℝ) + 2)) *
-        (∑ i, ∑ j, ∫ x, partialDeriv j (partialDeriv i ψ) x * (D i j x * u t x)) +
-        ∑ i, ∫ x, partialDeriv i ψ x * (u t x * χ x * adhesionVelocity r F (u t) x i)) t := by
+    Tendsto (fun e => ∫ x, ψ x * velocityMoment (c e t x) 1) (𝓝[>] 0) (𝓝 (∫ x, ψ x * u t x)) ∧
+      HasDerivAt (fun s => (a + 1) * ∫ x, ψ x * u s x)
+        ((2 * a + 1)⁻¹ * (d / ((d : ℝ) + 2)) *
+          (∑ i, ∑ j, ∫ x, partialDeriv j (partialDeriv i ψ) x * (D i j x * u t x)) +
+          ∑ i, ∫ x, partialDeriv i ψ x * (u t x * χ x * adhesionVelocity r F (u t) x i)) t := by
   intro u D
   let G (i : Fin d) := partialDeriv i ψ
   have smooth' {f : E d → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin d) :
@@ -182,7 +187,8 @@ theorem parabolicLimit {d : ℕ} (hd : 0 < d) {a : ℝ} (ha : 0 < a) {r t : ℝ}
   have hg (i : Fin d) : ContDiff ℝ ∞ (G i) := smooth' hψ i
   have hgc (i : Fin d) : HasCompactSupport (G i) := hψc.fderiv_apply ℝ _
   let L (e : ℝ) := deriv (fun s => testedMoment (c e s) ψ 1) t
-  obtain ⟨hdt, hL, _, _⟩ := hreg.2 ψ hψ hψc 1 contDiff_const
+  obtain ⟨hweak, hdt, hL, _, _⟩ := hreg.2 ψ hψ hψc 1 contDiff_const
+  refine ⟨hweak, ?_⟩
   have hlim : Tendsto (fun e => (a + 1) * L e) (𝓝[>] 0) (𝓝 ((a + 1) * L 0)) :=
     tendsto_const_nhds.mul hL
   have hrow (i : Fin d) := (relaxationCoefficients h hreg (G i) (hg i) (hgc i)

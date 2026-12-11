@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.PatternFormation.ParabolicAdhesion
 import Domains.Biology.PatternFormation.AdhesionPotential
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Tactic.NormNum
 
 /-! # Admissibility and sensing-radius checks for the cell-adhesion equation -/
@@ -32,3 +33,18 @@ example {d : ℕ} {c : ℝ → E d → E d → ℝ} {ε a r t : ℝ} {F : ℝ �
     ¬ IsScaledKineticBalanceAt ε a r t F χ q c := by
   intro h
   exact hc (by simpa using h.1.1 t x (fun _ => 1) continuous_const)
+
+-- Zero positive-scale densities cannot select a different, nonzero tested mass at scale zero.
+open Filter Topology in
+open scoped ContDiff in
+example {d : ℕ} {c : ℝ → ℝ → E d → E d → ℝ} {a r t : ℝ} {F : ℝ → ℝ} {χ : E d → ℝ}
+    {q : E d → sphere (0 : E d) 1 → ℝ} (g : E d → ℝ) (hg : ContDiff ℝ ∞ g)
+    (hgc : HasCompactSupport g) (hz : ∀ e > 0, ∀ x v, c e t x v = 0)
+    (h₀ : testedMoment (c 0 t) g 1 ≠ 0) : ¬ HasRegularMomentLimit a r t F χ q c := by
+  intro h
+  have hweak := (h.2 g hg hgc 1 contDiff_const).1
+  apply h₀
+  apply tendsto_nhds_unique hweak
+  apply (tendsto_const_nhds (x := (0 : ℝ))).congr'
+  filter_upwards [self_mem_nhdsWithin] with e he
+  simp [testedMoment, KineticRelaxation.velocityMoment, hz e he]
