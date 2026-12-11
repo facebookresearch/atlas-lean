@@ -19,7 +19,7 @@ Moreover $\sup_{x\in\mathbb T}|T_nf(x)-f(x)|\to0$. Thus every continuous functio
 - [Normalized powers of one plus cosine](normalized-powers-of-one-plus-cosine.md)
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): linearity lets the integral pass through the finite mode sum on p. 152.
 
 ## Proof depends on
 
