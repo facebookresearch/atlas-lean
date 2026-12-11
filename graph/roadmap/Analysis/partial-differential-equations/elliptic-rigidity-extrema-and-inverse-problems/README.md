@@ -7,3 +7,4 @@
 - [Subcritical Hénon–Lane–Emden nonexistence off the origin](subcritical-henon-lane-emden-nonexistence.md)
 - [Regularity of domain boundaries](regularity-of-domain-boundaries/README.md)
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
+- [Normal variation of Dirichlet eigenvalues](normal-variation-of-dirichlet-eigenvalues/README.md)
