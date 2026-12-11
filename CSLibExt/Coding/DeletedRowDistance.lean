@@ -45,9 +45,12 @@ coordinates. For any coefficient vector $m$ and any index $i$ with $m_i\ne0$, pu
 There is a word $v$ in the span of the rows other than $i$ such that $G_i-v=m_i^{-1}u$.
 In particular the number of positions where $G_i$ and $v$ differ equals the weight of $u$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §23.7, Exercise 23.13(2), p. 448. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §23.7, Exercise 23.13(2), p. 448, asks for some deleted row at
+distance at most the weight of a nonzero codeword. Following its normalization hint, this
+proves an exact vector and weight identity for each nonzero coefficient of a given
+representation, even without row independence. -/
 theorem deletedRow_weight_witness (G : Matrix κ ι F) (m : κ → F) (i : κ) (hi : m i ≠ 0) :
     ∃ v ∈ deletedRowSpan G i, G.row i - v = (m i)⁻¹ • encode G m ∧
       hammingDist (G.row i) v = hammingNorm (encode G m) := by
@@ -77,9 +80,13 @@ $v$, counting disagreeing coordinates. Then $d(C)=\inf_i d_i$. Every nonzero wor
 weight equal to a distance from some row to some word in its deleted-row span. If the row set
 is nonempty, a row and a word attain both minima. With no rows, both infima are infinite.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §23.7, Exercise 23.13(1)–(3), pp. 448–449. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §23.7, Exercise 23.13(1)–(3), pp. 448–449, asks for lower bounds
+for the deleted rows of a finite-field generator and for one attaining the code distance. Here
+the infimum identity is proved for independent rows over any field, with simultaneous
+attainment when there is a row and infinite infima for the empty row set; no complexity
+reduction is claimed. -/
 theorem minDist_eq_iInf_deletedRow (G : Matrix κ ι F) (hG : LinearIndependent F G.row) :
     let d (i : κ) := ⨅ v : deletedRowSpan G i, (hammingDist (G.row i) v.val : ℕ∞)
     (ofGenerator G).minDist = ⨅ i, d i ∧
