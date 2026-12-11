@@ -22,6 +22,7 @@ public import Mathlib.Topology.UnitInterval
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Identifying isotropic growth from a Schnakenberg pattern
@@ -69,6 +70,33 @@ theorem relativeVolumeRate (m : ℕ) {ρ : ℝ → ℝ} {t v : ℝ} (h : HasDeri
     rw [(h.fun_pow (n + 1)).deriv]
     simp only [Nat.add_sub_cancel, pow_succ]
     field_simp [hp.ne']
+
+/-- At a material point `x` of an `m`-dimensional isotropic dilation, suppose `ρ(t)>0`, `ρ`
+has derivative `s` there, the physical field is spatially `C²` at that time (on the ambient
+space), and its value along the material trajectory has derivative `v`. Then conservation of
+`ρᵐ u` with physical diffusivity `D` and reaction `F` is equivalent to the reference equation
+with dilution `m s/ρ` and diffusion coefficient `D/ρ²`. Apply once per species, with `D=1,d`
+and its respective Schnakenberg reaction.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), equations (3)–(4).
+-/
+theorem material_balance_iff {m : ℕ} {ρ : ℝ → ℝ} {t s v : ℝ} (hρ : HasDerivAt ρ s t)
+    (hpos : 0 < ρ t) (x : EuclideanSpace ℝ (Fin m)) {u : ℝ → EuclideanSpace ℝ (Fin m) → ℝ}
+    (hspace : ContDiff ℝ 2 (u t)) (htime : HasDerivAt (fun τ ↦ u τ (ρ τ • x)) v t) (D F : ℝ) :
+    deriv (fun τ ↦ ρ τ ^ m * u τ (ρ τ • x)) t = ρ t ^ m *
+        (D * Laplacian.laplacian (u t) (ρ t • x) + F) ↔
+      v + m * s / ρ t * u t (ρ t • x) =
+        D / ρ t ^ 2 * Laplacian.laplacian (fun z ↦ u t (ρ t • z)) x + F := by
+  let J := ρ t ^ m
+  have hJ : J ≠ 0 := pow_ne_zero _ hpos.ne'
+  have hd := hρ.fun_pow m
+  have hlog := relativeVolumeRate m hρ hpos
+  rw [hd.deriv, div_eq_iff hJ] at hlog
+  rw [(hd.mul htime).deriv, hlog, laplacian_dilation hspace hpos x]
+  change _ * J * _ + J * v = J * _ ↔ _
+  constructor <;> intro h
+  · apply (mul_left_cancel₀ hJ)
+    linear_combination h
+  · linear_combination J * h
 
 /-- For a continuous log-rate coordinate on `[0,1]`, `Q(s)` integrates its constant extension
 from `0` to `s` (with the oriented interval convention).
