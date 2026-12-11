@@ -46,7 +46,7 @@ of two elements. The two-index presentation over $R$ is used here. -/
 abbrev ProductRing (a b : ℕ) := MvPolynomial (Fin 2) R ⧸
   Ideal.span ({X 0 ^ a, X 1 ^ b} : Set (MvPolynomial (Fin 2) R))
 
-/-- The residue of coordinate $i$ in the truncated product. -/
+-- The residue of coordinate i in the truncated product.
 abbrev coord (a b : ℕ) (i : Fin 2) : ProductRing R a b := Ideal.Quotient.mk _ (X i)
 
 /-- **Truncated polynomial source of an axial substitution.**
@@ -58,7 +58,7 @@ online edition, proof of Theorem 3.21, p. 223, for the mod-two source at positiv
 The general coefficient ring is used here. -/
 abbrev Source (n : ℕ) := AdjoinRoot (Polynomial.X ^ n : Polynomial R)
 
-/-- Its distinguished class of $t$. -/
+-- Its distinguished class of t.
 abbrev gen (n : ℕ) : Source R n := AdjoinRoot.root _
 
 /-- **Coefficient test in a rectangular truncated polynomial ring.**
