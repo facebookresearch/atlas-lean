@@ -1,6 +1,6 @@
 # A compact real-analytic hypersurface contains no positive-dimensional complex variety germ
 
-If $M\subseteq\mathbb C^n$ is a compact real-analytic hypersurface, then at no $q\in M$ is there a complex analytic subvariety germ $(X,q)$ of positive complex dimension contained in $(M,q)$. The obstruction is local at every point; it is not merely an obstruction to a closed global complex variety inside $M$.
+If $M\subseteq\mathbb C^n$ is a compact real-analytic hypersurface, then at no $q\in M$ is there a complex analytic subvariety germ $(X,q)$ of positive complex dimension contained in $(M,q)$. The obstruction is local at every point; it is not merely an obstruction to a closed global complex variety inside $M$. Here a real-analytic hypersurface is a set which, near each of its points, is the zero set of a real-valued function with nonzero differential that is locally the sum of a convergent power series in the $2n$ real coordinates.
 
 ## Depends on
 

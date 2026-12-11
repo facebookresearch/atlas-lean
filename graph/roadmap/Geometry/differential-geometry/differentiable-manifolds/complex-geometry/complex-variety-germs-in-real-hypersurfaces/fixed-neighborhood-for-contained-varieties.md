@@ -4,7 +4,7 @@ Let $M\subseteq\mathbb C^n$ be a real-analytic hypersurface. Every $p\in M$ has 
 
 $$Y\subseteq M,\qquad (X,q)\subseteq(Y,q).$$
 
-Here an analytic subvariety is locally a common zero set of holomorphic functions at every point of its ambient open set; in particular $Y$ is closed in $U$. Germ containment means containment after shrinking representatives around $q$. The neighborhood $U$ is chosen **before** $q$ and $(X,q)$, while $Y$ may depend on both. The two germs need not be equal.
+Here an analytic subvariety is locally a common zero set of holomorphic functions at every point of its ambient open set; in particular $Y$ is closed in $U$. Germ containment means containment after shrinking representatives around $q$. The neighborhood $U$ is chosen **before** $q$ and $(X,q)$, while $Y$ may depend on both. The two germs need not be equal. Here a real-analytic hypersurface is a set which, near each of its points, is the zero set of a real-valued function with nonzero differential that is locally the sum of a convergent power series in the $2n$ real coordinates.
 
 ## Depends on
 
