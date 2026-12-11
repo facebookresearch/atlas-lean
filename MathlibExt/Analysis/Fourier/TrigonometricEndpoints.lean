@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import MathlibExt.Analysis.Fourier.Fejer
 
 /-!
 # Trigonometric approximation on a closed period interval
@@ -25,12 +26,7 @@ open scoped Real
 
 namespace Real
 
-private theorem harmonic_eval (k : ℤ) (x : ℝ) :
-    fourier k (x : AddCircle (2 * π)) = Complex.exp (I * k * x) := by
-  rw [fourier_coe_apply]
-  congr 1
-  push_cast
-  field_simp [Complex.ofReal_ne_zero.mpr pi_ne_zero]
+open MathlibExt.Analysis.FourierConvergenceWanted.Analysis (fourier_coe_two_pi)
 
 private theorem endpoint_coe : ((π : ℝ) : AddCircle (2 * π)) = ((-π : ℝ) : AddCircle (2 * π)) := by
   simpa only [show -π + 2 * π = π by ring] using coe_add_period (2 * π) (-π)
@@ -73,7 +69,7 @@ theorem exists_trigonometric_approx_of_endpoints_eq {f : ℝ → ℂ} (hf : Cont
   have heval : P (x : AddCircle (2 * π)) =
       ∑ k ∈ Finset.Icc (-(N : ℤ)) N, c k * Complex.exp (I * k * x) := by
     rw [← hsum, Finsupp.sum, ContinuousMap.sum_apply]
-    simp only [ContinuousMap.smul_apply, smul_eq_mul, harmonic_eval]
+    simp only [ContinuousMap.smul_apply, smul_eq_mul, fourier_coe_two_pi]
     exact Finset.sum_subset hsub (fun k _ hk => by simp [Finsupp.notMem_support_iff.mp hk])
   have h := (ContinuousMap.dist_apply_le_dist (f := F) (g := P) (x : AddCircle (2 * π))).trans_lt
     (by simpa only [dist_comm F P] using hdist : dist F P < ε)
@@ -95,7 +91,7 @@ theorem exists_trigonometric_approx_iff_half_endpoint_gap_lt {f : ℝ → ℂ}
   constructor
   · rintro ⟨N, c, hp⟩
     let P (x : ℝ) := ∑ k ∈ Finset.Icc (-(N : ℤ)) N, c k * Complex.exp (I * k * x)
-    have hP : P π = P (-π) := by simp only [P, ← harmonic_eval, endpoint_coe]
+    have hP : P π = P (-π) := by simp only [P, ← fourier_coe_two_pi, endpoint_coe]
     have ha : dist (f (-π)) (P (-π)) < E := by
       rw [dist_eq_norm]
       exact hp _ (left_mem_Icc.mpr (neg_le_self pi_pos.le))
