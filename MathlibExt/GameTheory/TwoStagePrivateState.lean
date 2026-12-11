@@ -22,8 +22,10 @@ correlated choices by one player at different histories without exposing the oth
 current move. The minimizer receives the negative of the total score.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.3.3, Example 6.3.4, pp. 127–128, second matrix pair.
-The source gives the unit-reward game; the nonnegative reward scaling is proved here.
+Authors’ version of 13 December 2016, §6.3.3, Example 6.3.4, pp. 127–128: the second pair of
+matrices pays one at its selected cell, and the text gives a two-round value of $3/4$ with an
+informed row player. The contingent-plan representation, linear payoff scaling and saddle claim
+for nonnegative rewards are established here.
 -/
 
 @[expose] public section
@@ -68,7 +70,9 @@ noncomputable def payoffMatrix (r : ℝ) (x : RowPlan) (y : ColumnPlan) : ℝ :=
 the players' contingent plans.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.3.3, Example 6.3.4, p. 128, for the players' coins. -/
+Authors’ version of 13 December 2016, §6.3.3, Example 6.3.4, p. 128, describes fair random choices
+in the unit-reward strategies. The two-point probability vector used to sample complete plans is
+defined here. -/
 noncomputable def coin : StdSimplex ℝ Bool :=
   StdSimplex.ofWeights (fun _ => 1 / 2) (fun _ => by norm_num) (by norm_num [Fintype.sum_bool])
 
@@ -78,7 +82,9 @@ private def matchLast (a : Bool → Bool) : RowPlan := (a, fun s _ _ => s)
 state $s$; the second row is $s$ at every public history.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.3.3, Example 6.3.4, p. 128, informed player's strategy. -/
+Authors’ version of 13 December 2016, §6.3.3, Example 6.3.4, p. 128, second pair of matrices. The
+text gives the informed player a fair, state-independent opening and a second action selecting the
+rewarding row. Its lottery on complete plans is defined here. -/
 noncomputable def rowStrategy : StdSimplex ℝ RowPlan :=
   coin.map fun b => (fun _ => b, fun s _ _ => s)
 
@@ -87,7 +93,10 @@ with probability $1/2$ to oppose the observed first row in round two; otherwise 
 bit. Sampling all three coins before play gives a lottery on legal contingent plans.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.3.3, Example 6.3.4, p. 128, for the column policy. -/
+Authors’ version of 13 December 2016, §6.3.3, Example 6.3.4, p. 128, second pair of matrices. The
+text gives a fair opening and a second-round mixture of responding to the apparently greedy row
+and playing fairly. Sampling the three coins in advance as a product law on plans is the encoding
+here. -/
 noncomputable def columnStrategy : StdSimplex ℝ ColumnPlan :=
   (coin.prod (coin.prod coin)).map fun bits =>
     (bits.1, fun a _ => if bits.2.1 then !a else bits.2.2)
@@ -113,8 +122,9 @@ private theorem row_against_plan (r : ℝ) (y : ColumnPlan) :
 informed player's specified strategy has expected total payoff $3r/4$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.3.3, Example 6.3.4, p. 128, for the strategy and its
-unit-reward guarantee; the scaled equalizer identity is proved here. -/
+Authors’ version of 13 December 2016, §6.3.3, Example 6.3.4, p. 128, gives the informed policy and
+its guarantee for a unit reward. Exact equality against every opposing plan lottery and the
+identity for all real reward multipliers are proved here. -/
 theorem rowStrategy_equalizes (r : ℝ) (y : StdSimplex ℝ ColumnPlan) :
     bilinPayoff (payoffMatrix r) rowStrategy y = 3 * r / 4 := by
   rw [bilinPayoff_eq_right]
