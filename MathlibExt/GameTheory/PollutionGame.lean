@@ -23,7 +23,9 @@ firms pollute: when it purifies this requires both rivals to pollute, and when i
 this requires at least one rival to pollute.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §4.3, Example 4.3.2, pp. 82–85. -/
+Authors’ version of 13 December 2016, §4.3, Example 4.3.2, pp. 82–85, gives the pure action costs
+(negatives of utilities) and analyzes independent purification probabilities. The real polynomial
+here extends the expected-cost expression outside the probability interval only algebraically. -/
 noncomputable def cost (p q r : ℝ) : ℝ :=
   p * (1 + 3 * (1-q) * (1-r)) + (1-p) * 3 * (1-q*r)
 
@@ -32,7 +34,9 @@ randomization. Holding the other two rates fixed, no replacement probability for
 firm can lower its expected cost.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §4.3, Example 4.3.2 and its analysis, pp. 82–85. -/
+Authors’ version of 13 December 2016, §4.3, Definition 4.3.5, p. 83, defines mixed Nash
+equilibrium by unilateral payoff comparisons. Example 4.3.2, pp. 82–85, uses costs of purification
+and pollution; the three interval-valued cost-minimization tests are the encoding here. -/
 def IsEquilibrium (p q r : unitInterval) : Prop :=
   (∀ s : unitInterval, cost p q r ≤ cost s q r) ∧
     (∀ s : unitInterval, cost q p r ≤ cost s p r) ∧
@@ -120,7 +124,9 @@ constant triples with rate $(3\pm\sqrt{3})/6$. Including assignments to named fi
 four pure profiles, three partially mixed profiles and two fully mixed profiles.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §4.3, Example 4.3.2 and equations (4.2)–(4.4), pp. 82–85. -/
+Authors’ version of 13 December 2016, §4.3, Example 4.3.2 and equations (4.2)–(4.4), pp. 82–85.
+The analysis lists the pure, partly mixed and fully mixed equilibria, including the two common
+interior purification rates. Their sorted if-and-only-if formulation is proved here. -/
 theorem equilibrium_iff_sorted (p q r : unitInterval) (hpq : p ≤ q) (hqr : q ≤ r) :
     IsEquilibrium p q r ↔ ((p:ℝ)=0 ∧ (q:ℝ)=0 ∧ (r:ℝ)=0) ∨
       ((p:ℝ)=0 ∧ (q:ℝ)=1 ∧ (r:ℝ)=1) ∨ ((p:ℝ)=2/3 ∧ (q:ℝ)=2/3 ∧ (r:ℝ)=1) ∨
