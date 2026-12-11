@@ -10,6 +10,7 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.KrullDimension.Basic
 public import Mathlib.RingTheory.Nullstellensatz
+import Mathlib.Algebra.CharZero.Infinite
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.RingTheory.KrullDimension.Field
@@ -91,7 +92,7 @@ theorem cfnTriangle_vanishingIdeal : vanishingIdeal ℂ (Set.range cfnTriangleFo
   have hd : d ≠ 0 := by
     intro h
     have h' := congrArg (eval (fun i : Bool × Bool => if i.2 then (1 : ℂ) else 0)) h
-    simpa [d] using h'
+    simp [d] at h'
   refine le_antisymm (fun p hp => Ideal.mem_bot.mpr ?_) bot_le
   suffices h : p * d = 0 from (mul_eq_zero.mp h).resolve_right hd
   apply MvPolynomial.funext
@@ -132,7 +133,7 @@ theorem cfnTriangle_normalized_dimension_bound (S : Set (Bool × Bool → ℂ))
   have hp : p ≠ 0 := by
     intro he
     have he' := congrArg (eval (fun _ : Bool × Bool => (0 : ℂ))) he
-    simpa [p] using he'
+    simp [p] at he'
   have hmem : p ∈ vanishingIdeal ℂ S := by
     apply mem_vanishingIdeal_iff.mpr
     intro q hq
