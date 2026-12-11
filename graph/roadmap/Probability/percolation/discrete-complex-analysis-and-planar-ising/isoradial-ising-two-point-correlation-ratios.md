@@ -25,6 +25,7 @@ State the closedness and periods of the real logarithmic differential on the con
 
 ## Depends on
 
+- [Convergence of the normalized two-point Ising spinor on isoradial graphs](normalized-two-point-ising-spinor-on-isoradial-graphs.md)
 - [Local logarithmic derivative of the critical Ising two-point function](critical-ising-two-point-logarithmic-derivative.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
 - [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
