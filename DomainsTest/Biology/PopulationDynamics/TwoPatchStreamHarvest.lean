@@ -35,8 +35,8 @@ private def tieStream : Stream := ⟨1, 3, 1, 2, 6, 6, by norm_num, by norm_num,
 
 -- At the switching growth rate the two endpoint biomasses agree, despite downstream drift.
 example : tieStream.biomass 0 = tieStream.biomass 1 := by
-  exact ((tieStream.biomass_maximizing_allocation (by rfl) (by norm_num [tieStream])
-    (θ := 0) (by constructor <;> norm_num)).2.2 (by norm_num [tieStream])).2
+  exact ((tieStream.biomass_maximizing_allocation rfl (θ := 0)
+    (by constructor <;> norm_num)).2.2 (by norm_num [tieStream])).2
 
 example : tieStream.lowerGrowth = 3 ∧ tieStream.upperGrowth = 9 := by
   have hs : Real.sqrt 4 = 2 := (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).2 (by norm_num)
@@ -58,6 +58,21 @@ private def boundaryStream : Stream :=
   { exampleStream with r₁ := 2, r₂ := 2, H := 3, H_pos := by norm_num }
 
 example : boundaryStream.biomass 0 ≤ boundaryStream.biomass 1 := by
-  apply (boundaryStream.biomass_maximizing_allocation rfl
-    (by norm_num [boundaryStream, exampleStream]) (θ := 0) (by constructor <;> norm_num)).2.1
-  norm_num [boundaryStream, exampleStream]
+  exact (boundaryStream.biomass_maximizing_allocation rfl (θ := 0)
+    (by constructor <;> norm_num)).2.1 (by norm_num [boundaryStream, exampleStream])
+      (by norm_num [boundaryStream, exampleStream])
+
+-- Here rcrit = 16 but the switch is at 15, so neither branch below can use r ≥ rcrit.
+private def largeBudget (r : ℝ) : Stream :=
+  { exampleStream with r₁ := r, r₂ := r, H := 24, H_pos := by norm_num }
+
+example {θ : ℝ} (hθ : θ ∈ Set.Icc 0 1) :
+    (largeBudget 15).biomass θ ≤ (largeBudget 15).biomass 0 ∧
+      (largeBudget 15).biomass 0 = (largeBudget 15).biomass 1 := by
+  exact ((largeBudget 15).biomass_maximizing_allocation rfl hθ).2.2 (by
+    norm_num [largeBudget, exampleStream])
+
+example {θ : ℝ} (hθ : θ ∈ Set.Icc 0 1) :
+    (largeBudget (31 / 2)).biomass θ ≤ (largeBudget (31 / 2)).biomass 0 := by
+  exact ((largeBudget (31 / 2)).biomass_maximizing_allocation rfl hθ).1 (by
+    norm_num [largeBudget, exampleStream])

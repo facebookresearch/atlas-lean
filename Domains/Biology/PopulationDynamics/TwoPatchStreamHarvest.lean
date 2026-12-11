@@ -94,7 +94,7 @@ private theorem ratio_spec (p : Stream) {θ : ℝ} (h : ∃ t, p.Root θ t) : p.
 private def poly (p : Stream) (θ t : ℝ) : ℝ := t ^ 2 * (p.b θ + p.m * t) - p.a θ * t - p.d
 
 private theorem exists_root (p : Stream) {θ : ℝ}
-    (hw : 0 < p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d) ∨
+    (hw : 0 ≤ p.a θ + p.b θ ∨ 0 < p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d) ∨
       0 ≤ p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d) ∧ p.a θ + p.m ≠ 0) :
     ∃ t, p.Root θ t := by
   let T := 1 + (|p.a θ| + |p.b θ| + p.d + 1) / p.m
@@ -124,7 +124,11 @@ private theorem exists_root (p : Stream) {θ : ℝ}
       (show 0 ≤ t * (p.d * t + p.m) by positivity) h
     have halg : t * (p.d * (p.a θ + p.m) + p.m * (p.b θ + p.d)) + (p.d - p.m * t) ^ 2 =
         t * (p.d * t + p.m) * (p.b θ + p.m * t) := by linear_combination -p.d * he
-    rcases hw with hw | ⟨hw, hne⟩
+    rcases hw with hab | hw | ⟨hw, hne⟩
+    · have ha : p.a θ < 0 := by
+        by_contra! ha
+        linarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg t) h, mul_nonneg ha ht'.le]
+      linarith [mul_pos hm ht']
     · linarith [mul_pos ht' hw, sq_nonneg (p.d - p.m * t)]
     · have hn := mul_nonneg ht'.le hw
       have hz : p.d - p.m * t = 0 := by nlinarith only [hneg, hn, halg, sq_nonneg (p.d - p.m * t)]
@@ -140,7 +144,7 @@ private theorem exists_root (p : Stream) {θ : ℝ}
 
 private theorem feasible (p : Stream) {θ : ℝ} (hθ : θ ∈ Icc 0 1)
     (hp : p.H * p.m < p.d * p.r₁ + p.m * p.r₂) : ∃ t, p.Root θ t := by
-  apply p.exists_root (Or.inl ?_)
+  apply p.exists_root (.inr (.inl ?_))
   have := mul_nonneg (mul_nonneg hθ.1 p.H_pos.le) p.q_pos.le
   dsimp [a, b, m] at hp ⊢; linarith
 
@@ -360,32 +364,10 @@ private theorem reflected_residual (p : Stream) {v : ℝ} (h : p.Root 1 v) (hr :
   field_simp [p.m_pos.ne', p.d_pos.ne', h.1.ne']
   ring
 
-/-- For positive dispersal, downstream drift, competition and harvest budget, equal patch growth
-rates `r₁ = r₂ = r`, and persistence `H(d+q) ≤ (2d+q)r`, every split in `[0,1]` is dominated in
-biomass by downstream-only harvest above `r = 2d+q+H/2`, and by upstream-only harvest below it.
-At equality both endpoints attain the same maximum.
-Sources: Nguyen et al. (2026), §3.2, Theorem 3.6 (Theorem 3.5 in arXiv:2602.05071v1). -/
-theorem biomass_maximizing_allocation (p : Stream) (hr : p.r₂ = p.r₁)
-    (hp : p.H * (p.d + p.q) ≤ (2 * p.d + p.q) * p.r₁) {θ : ℝ} (hθ : θ ∈ Icc 0 1) :
-    (2 * p.d + p.q + p.H / 2 < p.r₁ → p.biomass θ ≤ p.biomass 0) ∧
-    (p.r₁ < 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 1) ∧
-    (p.r₁ = 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 0 ∧
-      p.biomass 0 = p.biomass 1) := by
-  have feasible' {k : ℝ} (hk : k ∈ Icc 0 1) : ∃ t, p.Root k t := by
-    apply p.exists_root
-    rcases hk.1.eq_or_lt with he | he
-    · subst k
-      have hpos : 0 < p.r₁ := by
-        by_contra! hnon
-        have hm : 0 < 2 * p.d + p.q := by linarith [p.d_pos, p.q_pos]
-        linarith [mul_pos p.H_pos p.m_pos, mul_nonpos_of_nonneg_of_nonpos hm.le hnon]
-      right; dsimp only [a, b, m]; rw [hr]; constructor <;> linarith
-    · left; dsimp only [a, b, m]; rw [hr]
-      linarith [mul_pos (mul_pos he p.H_pos) p.q_pos]
-  obtain ⟨u, h₀⟩ := feasible' (left_mem_Icc.mpr zero_le_one)
-  obtain ⟨v, h₁⟩ := feasible' (right_mem_Icc.mpr zero_le_one)
-  obtain ⟨t, ht⟩ := feasible' hθ
-  have hc := p.corner hθ ht h₀ h₁
+private theorem endpoint_order (p : Stream) (hr : p.r₂ = p.r₁) {u v : ℝ}
+    (h₀ : p.Root 0 u) (h₁ : p.Root 1 v) :
+    (2 * p.d + p.q + p.H / 2 ≤ p.r₁ → p.biomass 1 ≤ p.biomass 0) ∧
+    (p.r₁ ≤ 2 * p.d + p.q + p.H / 2 → p.biomass 0 ≤ p.biomass 1) := by
   have huv := p.root_antitone h₀ h₁ zero_le_one
   have hs := p.probe_sign h₀ (div_pos p.d_pos (mul_pos p.m_pos h₁.1))
   have href := p.reflected_residual h₁ hr
@@ -407,8 +389,49 @@ theorem biomass_maximizing_allocation (p : Stream) (hr : p.r₂ = p.r₁)
     have hprod := (le_div_iff₀ hmv).mp (hs.1.mp hres)
     apply sub_nonpos.mp ((nonpos_product hcuv).mp ?_)
     rw [diff]; exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr huv) (by linarith)
-  exact ⟨fun hh => hc.elim id (·.trans (hi hh.le)), fun hh => hc.elim (·.trans (lo hh.le)) id,
-    fun hh => ⟨hc.elim id (·.trans (hi hh.ge)), le_antisymm (lo hh.le) (hi hh.ge)⟩⟩
+  exact ⟨hi, lo⟩
+
+/-- For positive dispersal, downstream drift, competition and harvest budget, equal patch growth
+rates `r₁ = r₂ = r`, and any split `0 ≤ θ ≤ 1`, downstream-only harvest maximizes biomass if
+`r > 2d+q+H/2`; at equality both endpoints maximize biomass. Only the low-growth branch requires
+`H(d+q) ≤ (2d+q)r`: under this bound and `r < 2d+q+H/2`, upstream-only harvest maximizes biomass.
+Sources: Nguyen et al. (2026), §3.2, Theorem 3.6 (Theorem 3.5 in arXiv:2602.05071v1). -/
+theorem biomass_maximizing_allocation (p : Stream) (hr : p.r₂ = p.r₁) {θ : ℝ} (hθ : θ ∈ Icc 0 1) :
+    (2 * p.d + p.q + p.H / 2 < p.r₁ → p.biomass θ ≤ p.biomass 0) ∧
+    (p.H * (p.d + p.q) ≤ (2 * p.d + p.q) * p.r₁ →
+      p.r₁ < 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 1) ∧
+    (p.r₁ = 2 * p.d + p.q + p.H / 2 → p.biomass θ ≤ p.biomass 0 ∧
+      p.biomass 0 = p.biomass 1) := by
+  have compare (reg : 2 * p.d + p.q + p.H / 2 ≤ p.r₁ ∨
+      p.H * (p.d + p.q) ≤ (2 * p.d + p.q) * p.r₁) :
+      (p.biomass θ ≤ p.biomass 0 ∨ p.biomass θ ≤ p.biomass 1) ∧
+      (2 * p.d + p.q + p.H / 2 ≤ p.r₁ → p.biomass 1 ≤ p.biomass 0) ∧
+      (p.r₁ ≤ 2 * p.d + p.q + p.H / 2 → p.biomass 0 ≤ p.biomass 1) := by
+    have feasible' {k : ℝ} (hk : k ∈ Icc 0 1) : ∃ t, p.Root k t := by
+      apply p.exists_root
+      rcases reg with hh | hp
+      · left; dsimp only [a, b, m]; rw [hr]; linarith [p.d_pos, p.q_pos]
+      right
+      rcases hk.1.eq_or_lt with he | he
+      · subst k
+        have hpos : 0 < p.r₁ := by
+          by_contra! hnon
+          have hm : 0 < 2 * p.d + p.q := by linarith [p.d_pos, p.q_pos]
+          linarith [mul_pos p.H_pos p.m_pos, mul_nonpos_of_nonneg_of_nonpos hm.le hnon]
+        right; dsimp only [a, b, m]; rw [hr]; constructor <;> linarith
+      · left; dsimp only [a, b, m]; rw [hr]
+        linarith [mul_pos (mul_pos he p.H_pos) p.q_pos]
+    obtain ⟨u, h₀⟩ := feasible' (left_mem_Icc.mpr zero_le_one)
+    obtain ⟨v, h₁⟩ := feasible' (right_mem_Icc.mpr zero_le_one)
+    obtain ⟨t, ht⟩ := feasible' hθ
+    exact ⟨p.corner hθ ht h₀ h₁, p.endpoint_order hr h₀ h₁⟩
+  refine ⟨fun hh => ?_, fun hp hh => ?_, fun hh => ?_⟩
+  · obtain ⟨hc, hi, _⟩ := compare (.inl hh.le)
+    exact hc.elim id (·.trans (hi hh.le))
+  · obtain ⟨hc, _, lo⟩ := compare (.inr hp)
+    exact hc.elim (·.trans (lo hh.le)) id
+  · obtain ⟨hc, hi, lo⟩ := compare (.inl hh.ge)
+    exact ⟨hc.elim id (·.trans (hi hh.ge)), le_antisymm (lo hh.le) (hi hh.ge)⟩
 
 private abbrev slopeDen (p : Stream) (θ t : ℝ) := p.b θ + p.m * t + p.m * t + p.d / t ^ 2
 private abbrev changeRate (p : Stream) (θ t : ℝ) := -((1 + t) * p.H) / p.slopeDen θ t
@@ -766,55 +789,6 @@ theorem yield_maximizing_allocation (p : Stream) (hr : p.r₂ = p.r₁) (hg : p.
     have hb := (p.biomass_shape hp).1 ((p.effectiveGrowth_eq hr).symm ▸ hg)
     exact ⟨fun k hk => ha.antitoneOn (left_mem_Icc.mpr zero_le_one) hk hk.1,
       fun k hk => hb.antitoneOn (left_mem_Icc.mpr zero_le_one) hk hk.1⟩
-
-/-- Under positive dispersal, drift, common competition and budget, equal growth rates below the
-lower biomass threshold and weighted persistence, any yield maximizer on `[0,1]` has upstream
-share strictly greater than `1/2-q/(2H)`; a maximizing allocation exists.
-Sources: Nguyen et al. (2026), §3.3, Corollary 3.13(b). -/
-theorem low_growth_yield_allocation (p : Stream) (hr : p.r₂ = p.r₁) (hg : p.r₁ < p.lowerGrowth)
-    (hp : p.H * (p.d + p.q) < p.d * p.r₁ + (p.d + p.q) * p.r₂) :
-    (∃ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k) ∧
-    ∀ k ∈ Icc 0 1, IsMaxOn p.harvestYield (Icc 0 1) k → 1 / 2 - p.q / (2 * p.H) < k := by
-  have roots {k : ℝ} (hk : k ∈ Icc 0 1) := p.ratio_spec (p.feasible hk hp)
-  have cont : ContinuousOn p.harvestYield (Icc 0 1) :=
-    fun _ hk => (p.yield_deriv (roots hk)).continuousAt.continuousWithinAt
-  refine ⟨isCompact_Icc.exists_isMaxOn ⟨0, left_mem_Icc.mpr zero_le_one⟩ cont, ?_⟩
-  intro k hk hmax
-  by_contra! hn
-  have hh := p.H_pos
-  have hc := p.c_pos
-  have htwo : 0 < 2 * p.H := by positivity
-  have hq : p.q ≤ p.H * (1 - 2 * k) := by
-    have := (div_le_iff₀ htwo).mp (show p.q / (2 * p.H) ≤ 1 / 2 - k by linarith)
-    linarith
-  let t := p.ratio k
-  have h : p.Root k t := roots hk
-  have hD := p.slopeDen_pos h
-  have hres : 0 < p.residual k p.sRatio := by
-    apply lt_of_lt_of_le _ (p.residual_strictMono.monotone hk.1)
-    rw [p.threshold_endpoint.1, p.effectiveGrowth_eq hr]
-    exact mul_pos (sub_pos.mpr p.sRatio_lt) (sub_pos.mpr hg)
-  have hd := (p.deriv_sign h).1.mpr hres
-  rw [(p.biomass_deriv h).deriv] at hd
-  have hZ : p.m - p.d / t ^ 2 < 0 := by
-    by_contra! hz
-    have hrate : p.changeRate k t ≤ 0 := div_nonpos_of_nonpos_of_nonneg
-      (neg_nonpos.mpr (mul_pos (by linarith [h.1]) hh).le) hD.le
-    exact hd.not_ge (div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos hz hrate) hc.le)
-  have hL := add_nonneg (mul_nonneg hk.1 h.1.le) (sub_nonneg.mpr hk.2)
-  have hpen := mul_neg_of_neg_of_pos hZ (add_pos_of_pos_of_nonneg (mul_pos h.1 hD)
-    (mul_nonneg hh.le (show 0 ≤ harvestFactor k t from hL)))
-  have hpos : 0 < p.yieldRate k t := by
-    apply (mul_pos_iff_of_pos_right (div_pos (mul_pos hc hD) hh)).mp
-    rw [p.yield_identity h hr]
-    linarith [mul_nonneg (sub_nonneg.mpr hq) hD.le, mul_pos (p.q_pos.trans_le hq) h.2.1]
-  have hlt : k < 1 := by linarith [div_pos p.q_pos htwo]
-  have hs := (hasDerivAt_iff_tendsto_slope_left_right.mp (p.yield_deriv h)).2
-  have hneigh : ∀ᶠ s in 𝓝[>] k, s ∈ Ioo k 1 := Ioo_mem_nhdsGT hlt
-  obtain ⟨s, hks, hsl⟩ := (hneigh.and (hs.eventually_const_lt hpos)).exists
-  have hmax' := hmax (show s ∈ Icc 0 1 from ⟨hk.1.trans hks.1.le, hks.2.le⟩)
-  rw [slope_def_field] at hsl
-  exact hsl.not_ge (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hmax') (sub_nonneg.mpr hks.1.le))
 
 private theorem relative_decay {z : Bool → ℝ → ℝ} {k w : Bool → ℝ}
     (hk : ∀ i, 0 < k i) (hw : ∀ i, 0 < w i) (hz₀ : ∀ i, 0 < z i 0)
