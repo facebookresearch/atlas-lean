@@ -42,13 +42,17 @@ private abbrev complexify : Matrix ι ι ℝ →ₗ[ℝ] Matrix ι ι ℂ :=
 
 private def zeroColumns (ι : Type*) [Fintype ι] : Submodule ℝ (Matrix ι ι ℝ) where
   carrier := {Q | ∀ j, ∑ i, Q i j = 0}
-  zero_mem' := by simp
+  zero_mem' := by
+    intro j
+    simp
   add_mem' := by
     intro Q R hQ hR j
-    simpa [Matrix.add_apply, Finset.sum_add_distrib, hQ j, hR j]
+    change ∑ i, (Q i j + R i j) = 0
+    rw [Finset.sum_add_distrib, hQ j, hR j, add_zero]
   smul_mem' := by
     intro c Q hQ j
-    simp [Matrix.smul_apply, ← Finset.mul_sum, hQ j]
+    change ∑ i, c * Q i j = 0
+    rw [← Finset.mul_sum, hQ j, mul_zero]
 
 private abbrev offDiag (ι : Type*) := {p : ι × ι // p.1 ≠ p.2}
 
@@ -69,7 +73,8 @@ noncomputable def stochasticCone (L : Submodule ℂ (Matrix ι ι ℂ)) : Pointe
 matrix subspace `L` iff its entrywise complexification belongs to `L` and its transpose is a
 rate matrix (nonnegative off-diagonal entries and zero row sums of the transpose).
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams, [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
+Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
 §2, equation (1) and Definition 2.3. -/
 theorem mem_stochasticCone {L : Submodule ℂ (Matrix ι ι ℂ)} {Q : Matrix ι ι ℝ} :
     Q ∈ stochasticCone L ↔ Q.map Complex.ofReal ∈ L ∧ IsRateMatrix Q.transpose := by
@@ -87,17 +92,19 @@ theorem mem_stochasticCone {L : Submodule ℂ (Matrix ι ι ℂ)} {Q : Matrix ι
 complex-linearly independent subset of its real stochastic rate matrices (embedded in complex
 matrices entrywise) spans the whole subspace over `ℂ`. Zero rates are allowed.
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams, [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
+Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
 §2, paragraph preceding Definition 2.1 and Remark 1. -/
 def HasStochasticBasis (L : Submodule ℂ (Matrix ι ι ℂ)) : Prop :=
-  ∃ b ⊆ (fun Q : Matrix ι ι ℝ => Q.map Complex.ofReal) '' (stochasticCone L : Set _),
+  ∃ b ⊆ (fun Q : Matrix ι ι ℝ => Q.map Complex.ofReal) '' (stochasticCone L : Set (Matrix ι ι ℝ)),
     LinearIndepOn ℂ id b ∧ span ℂ b = L
 
 /-- A complex matrix Lie subalgebra `L` on a finite state set is a **Lie Markov model** when
 its matrices have zero column sums and it has a complex basis of real rate matrices with
 nonnegative off-diagonal entries. The Lie bracket is the matrix commutator.
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams, [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
+Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
 §2, Definition 2.1. -/
 def IsLieMarkovModel [DecidableEq ι] (L : LieSubalgebra ℂ (Matrix ι ι ℂ)) : Prop :=
   (∀ Q ∈ L, ∀ j, ∑ i, Q i j = 0) ∧ HasStochasticBasis L.toSubmodule
@@ -122,7 +129,8 @@ private theorem subspace_dualFG {V : Type*} [AddCommGroup V] [Module ℝ V]
     intro i
     have hp := h (Set.mem_union_left _ (Set.mem_range_self (f := f) i))
     have hn := h (Set.mem_union_right _ (Set.mem_range_self (f := -f) i))
-    simpa using le_antisymm (neg_nonneg.mp hn) hp
+    simpa only [map_zero, Finsupp.zero_apply] using
+      (show b.repr (Submodule.Quotient.mk x) i = 0 from le_antisymm (neg_nonneg.mp hn) hp)
   · intro hx g hg
     rcases hg with ⟨i, rfl⟩ | ⟨i, rfl⟩
     · change 0 ≤ b.coord i (Submodule.Quotient.mk x)
@@ -141,12 +149,16 @@ private theorem cone_salient (L : Submodule ℂ (Matrix ι ι ℂ)) :
   apply hne
   ext i j
   obtain rfl | hij := eq_or_ne i j
-  · simpa [off, Finset.ne_of_mem_erase] using hp.diag_eq i
+  · calc Q i i = -∑ j ∈ Finset.univ.erase i, Q j i := hp.diag_eq i
+         _ = 0 := by rw [Finset.sum_eq_zero (fun j hj => off j i (Finset.ne_of_mem_erase hj)),
+                         neg_zero]
   · exact off i j hij
 
 -- Separate the real and imaginary coefficients in a complex linear relation.
-private theorem independent_complexify {κ : Type*} [Fintype κ] {v : κ → Matrix ι ι ℝ}
+omit [Fintype ι] in
+private theorem independent_complexify {κ : Type*} [Finite κ] {v : κ → Matrix ι ι ℝ}
     (h : LinearIndependent ℝ v) : LinearIndependent ℂ (fun k => complexify (v k)) := by
+  let := Fintype.ofFinite κ
   rw [Fintype.linearIndependent_iff] at h ⊢
   intro c hc k
   have entry (i j : ι) : ∑ a, c a * (v a i j : ℂ) = 0 := by
@@ -161,12 +173,14 @@ private theorem independent_complexify {κ : Type*} [Fintype κ] {v : κ → Mat
     simpa [Matrix.sum_apply, Matrix.smul_apply, Complex.im_sum, Complex.mul_im] using
       congrArg Complex.im (entry i j)
 
-private theorem span_finrank_complexify (s : Set (Matrix ι ι ℝ)) :
+omit [Fintype ι] in
+private theorem span_finrank_complexify [Finite ι] (s : Set (Matrix ι ι ℝ)) :
     finrank ℝ (span ℝ s) = finrank ℂ (span ℂ (complexify '' s)) := by
   classical
+  let := Fintype.ofFinite ι
   obtain ⟨b, hbs, hb, hi⟩ := exists_linearIndependent ℝ s
-  letI : Finite b := hi.finite
-  letI := Fintype.ofFinite b
+  let : Finite b := hi.finite
+  let := Fintype.ofFinite b
   have hspan : span ℂ (complexify '' b) = span ℂ (complexify '' s) := by
     apply le_antisymm (span_mono (Set.image_mono hbs)) (span_le.mpr ?_)
     rintro _ ⟨x, hx, rfl⟩
@@ -179,7 +193,28 @@ private theorem span_finrank_complexify (s : Set (Matrix ι ι ℝ)) :
     ext y
     exact ⟨fun ⟨k, hk⟩ => ⟨k, k.property, hk⟩, fun ⟨k, hk, e⟩ => ⟨⟨k, hk⟩, e⟩⟩
   rw [he] at hc
-  simpa using hr.trans hc.symm
+  simpa only [Set.range_val] using hr.trans hc.symm
+
+/-- On a finite state set a complex matrix subspace `L` has a stochastic basis if and only
+if it is generated over `ℂ` by its real stochastic rate matrices, embedded entrywise. No
+independence is required of this generating set.
+
+Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2), §2, Remark 1. -/
+theorem hasStochasticBasis_iff_span (L : Submodule ℂ (Matrix ι ι ℂ)) :
+    HasStochasticBasis L ↔ span ℂ ((fun Q : Matrix ι ι ℝ => Q.map Complex.ofReal) ''
+      (stochasticCone L : Set (Matrix ι ι ℝ))) = L := by
+  let s := complexify '' (stochasticCone L : Set (Matrix ι ι ℝ))
+  have hle : span ℂ s ≤ L := by
+    apply span_le.mpr
+    rintro _ ⟨Q, hQ, rfl⟩
+    exact (mem_stochasticCone.mp hQ).1
+  constructor
+  · rintro ⟨b, hb, _, he⟩
+    exact le_antisymm hle (he ▸ span_mono hb)
+  · intro he
+    obtain ⟨b, hb, hspan, hi⟩ := exists_linearIndependent ℂ s
+    exact ⟨b, hb, hi, hspan.trans he⟩
 
 /-- **Stochastic cone theorem.** For a complex matrix subspace `L` on a finite set of states,
 its real zero-column-sum matrices with nonnegative off-diagonal entries form a strongly convex
@@ -188,26 +223,21 @@ inequalities. The dimension of its real span is at most the complex dimension of
 equality exactly when `L` has a stochastic basis (equivalently, a stochastic generating set).
 The statement applies in particular to every subspace of the general rate-matrix space.
 
-Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams, [arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
+Sources: Fernández-Sánchez, Sumner, Jarvis & Woodhams,
+[arXiv:1206.1401v2](https://arxiv.org/abs/1206.1401v2),
 §2, Theorem 2.2 and Remark 1. -/
 theorem stochasticCone_theorem (L : Submodule ℂ (Matrix ι ι ℂ)) :
     (stochasticCone L).toConvexCone.Salient ∧ (stochasticCone L).DualFG .id ∧
-    finrank ℝ (span ℝ (stochasticCone L : Set _)) ≤ finrank ℂ L ∧
-    (finrank ℝ (span ℝ (stochasticCone L : Set _)) = finrank ℂ L ↔ HasStochasticBasis L) := by
+    finrank ℝ (span ℝ (stochasticCone L : Set (Matrix ι ι ℝ))) ≤ finrank ℂ L ∧
+    (finrank ℝ (span ℝ (stochasticCone L : Set (Matrix ι ι ℝ))) = finrank ℂ L ↔ HasStochasticBasis L) := by
   classical
-  let s := complexify '' (stochasticCone L : Set _)
+  let s := complexify '' (stochasticCone L : Set (Matrix ι ι ℝ))
   have hle : span ℂ s ≤ L := span_le.mpr fun _ ⟨_, hQ, e⟩ => e ▸ (mem_stochasticCone.mp hQ).1
-  have hd : finrank ℝ (span ℝ (stochasticCone L : Set _)) = finrank ℂ (span ℂ s) :=
+  have hd : finrank ℝ (span ℝ (stochasticCone L : Set (Matrix ι ι ℝ))) = finrank ℂ (span ℂ s) :=
     span_finrank_complexify _
   refine ⟨cone_salient L, (subspace_dualFG _).inf (PointedCone.DualFG.dual_of_finite _
     (Set.finite_range _)), hd.trans_le (Submodule.finrank_mono hle), ?_⟩
-  rw [hd]
-  constructor
-  · intro h
-    obtain ⟨b, hb, hspan, hi⟩ := exists_linearIndependent ℂ s
-    exact ⟨b, hb, hi, hspan.trans (Submodule.eq_of_le_of_finrank_eq hle h)⟩
-  · rintro ⟨b, hb, _, he⟩
-    exact congrArg (fun U : Submodule ℂ (Matrix ι ι ℂ) => finrank ℂ U)
-      (le_antisymm hle (he ▸ span_mono hb))
+  rw [hd, hasStochasticBasis_iff_span]
+  exact ⟨Submodule.eq_of_le_of_finrank_eq hle, congrArg (fun U => finrank ℂ U)⟩
 
 end Phylogenetics.LieMarkov
