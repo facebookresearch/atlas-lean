@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
@@ -43,7 +44,7 @@ theorem equicorrelationMatrix_posSemidef (ι : Type*) [DecidableEq ι] {r : ℝ}
       (1 - r) • (1 : Matrix ι ι ℝ) + r • Matrix.vecMulVec u (star u) := by
     ext i j
     by_cases hij : i = j <;>
-      simp [equicorrelationMatrix, Matrix.one_apply, Matrix.vecMulVec, u, hij]
+      simp [equicorrelationMatrix, Matrix.vecMulVec, u, hij]
   rw [h]
   exact (Matrix.PosSemidef.one.smul (sub_nonneg.mpr hr.2)).add
     ((Matrix.posSemidef_vecMulVec_self_star u).smul hr.1)
@@ -141,16 +142,20 @@ theorem integral_Ioi_eq_twice_of_reciprocal {f : ℝ → ℝ} (hf : IntegrableOn
     · intro hx
       have h : 1 < x := hx
       exact ⟨x⁻¹, ⟨inv_pos.mpr (by linarith), (inv_lt_one₀ (by linarith)).mpr h⟩, inv_inv x⟩
-  have hu : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := by ext x; simp; grind
+  have hu : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := by ext x; simp
   have htail : (∫ t in Ioi 1, f t) = ∫ t in Ioo 0 1, f t := by
     rw [← hi, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
       (fun x hx ↦ (hasDerivAt_inv hx.1.ne').hasDerivWithinAt) inv_injective.injOn f]
     apply setIntegral_congr_fun measurableSet_Ioo
     intro x hx
-    rw [abs_neg, abs_of_nonneg (by positivity : 0 ≤ (x ^ 2)⁻¹), hinv x hx.1, smul_eq_mul]
+    change |(-(x ^ 2)⁻¹)| * f x⁻¹ = f x
+    rw [abs_neg, abs_of_nonneg (by positivity : 0 ≤ (x ^ 2)⁻¹), hinv x hx.1]
     field_simp [hx.1.ne']
-  rw [← hu, setIntegral_union (disjoint_left.2 fun _ hx hy ↦ (not_lt_of_ge hx.2) hy)
-    measurableSet_Ioi (hf.mono_set fun _ hx ↦ hx.1) (hf.mono_set fun _ hx ↦ lt_trans zero_lt_one hx),
+  have hd : Disjoint (Ioc (0 : ℝ) 1) (Ioi 1) :=
+    disjoint_left.2 fun _ hx hy ↦ (not_lt_of_ge hx.2) hy
+  have hleft : IntegrableOn f (Ioc 0 1) := hf.mono_set fun _ hx ↦ hx.1
+  have hright : IntegrableOn f (Ioi 1) := hf.mono_set fun _ hx ↦ lt_trans zero_lt_one hx
+  rw [← hu, setIntegral_union hd measurableSet_Ioi hleft hright,
     integral_Ioc_eq_integral_Ioo, htail, two_mul]
 
 end RandomPolynomial

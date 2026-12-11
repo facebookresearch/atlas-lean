@@ -11,7 +11,7 @@ module
 public import MathlibExt.Probability.RandomPolynomial.ReciprocalKernel
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Data.Set.Card
-import MathlibExt.Probability.Distributions.GaussianErfIntervals
+import MathlibExt.Probability.Distributions.GaussianCdf
 import MathlibExt.Probability.Distributions.SheppardArcsine
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Sum
@@ -242,7 +242,10 @@ theorem expected_internalCount_two_players {r : ℝ} (hr : r ∈ Icc 0 1) :
   have hhalf (i) : μ.real (A i) = 1 / 2 := by
     calc μ.real (A i) = (gaussianReal 0 1).real (Ioi 0) :=
             (marginal 1 hr i).measureReal_preimage measurableSet_Ioi.nullMeasurableSet
-      _ = 1 / 2 := by simp [gaussianReal_real_Ioi_eq_erf 0 0 one_ne_zero]
+      _ = 1 / 2 := by
+        rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ,
+          ← cdf_eq_real, cdf_gaussianReal_zero]
+        norm_num
   have hboth : μ.real B = 1 / 4 + Real.arcsin r / (2 * Real.pi) :=
     MathlibExt.Probability.Distributions.SheppardArcsine.sheppard_quadrant_probability_arcsine
       r ⟨by linarith [hr.1], hr'⟩
