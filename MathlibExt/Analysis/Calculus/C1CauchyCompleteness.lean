@@ -43,10 +43,10 @@ $|f_n(x)-f_k(x)|<\varepsilon$ and $|f_n'(x)-f_k'(x)|<\varepsilon$ for all $n,k\g
 $x\in[a,b]$. Then there is a continuously differentiable $f:[a,b]\to\mathbb R$ such that
 $f_n\to f$ and $f_n'\to f'$ uniformly on $[a,b]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.7, p. 243, https://www.jirka.org/ra/.
-The book states the Cauchy condition with the norm $\|g\|_{[a,b]}+\|g'\|_{[a,b]}$ and asks only
-for uniform convergence of $f_n$; the equivalent pointwise form of the condition and the uniform
-convergence of the derivatives are derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.2.7, p. 243, https://www.jirka.org/ra/. The book states the Cauchy condition with the norm
+$\|g\|_{[a,b]}+\|g'\|_{[a,b]}$ and asks only for uniform convergence of $f_n$; the equivalent
+pointwise form of the condition and the uniform convergence of the derivatives are derived here. -/
 theorem exists_contDiffOn_tendstoUniformlyOn_of_cauchy {a b : ℝ} (hab : a < b)
     {f : ℕ → ℝ → ℝ} (hf : ∀ n, ContDiffOn ℝ 1 (f n) (Icc a b))
     (hc : ∀ ε > 0, ∃ M : ℕ, ∀ n ≥ M, ∀ k ≥ M, ∀ x ∈ Icc a b, |f n x - f k x| < ε ∧
