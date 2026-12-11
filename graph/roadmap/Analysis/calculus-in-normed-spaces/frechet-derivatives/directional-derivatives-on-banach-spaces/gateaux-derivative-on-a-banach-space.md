@@ -16,4 +16,4 @@ when this two-sided limit exists. In this convention $f$ is Gâteaux differentia
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=12), §13.3, Definition 13.9, (13.15), printed p. 389.
-- [Pinned Mathlib line derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean#L81): the predicate for one direction asks for the derivative of the scalar-parameter restriction. The totalized line derivative is zero when the derivative does not exist; neither definition alone imposes linearity across directions.
+- [HasLineDerivAt](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean#L81 "HasLineDerivAt") specifies the derivative of the scalar-parameter restriction in one direction; it does not require the directional values to form a linear map.
