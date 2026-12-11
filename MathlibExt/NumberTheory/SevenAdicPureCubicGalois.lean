@@ -26,7 +26,7 @@ cube root of a given number.
 namespace MathlibExt.NumberTheory
 open Polynomial AdjoinRoot
 
-local instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+local instance sapcgInst1 : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 private lemma noCube (x : ℚ_[7]) : x^3≠2 := by
   intro h
