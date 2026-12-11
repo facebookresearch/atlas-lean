@@ -1,5 +1,6 @@
 # Simple and semisimple modules
 
+- [A simple subquotient detects a step with no intermediate submodule](simple-subquotient-and-cover.md)
 - [Descent of a Galois-stable semisimple module over a finite field](exists-base-change-linear-equiv-of-charp.md)
 - [The Galois conjugates of a nonzero submodule span the extension of scalars](i-sup-map-galois-semilinear-equiv-eq-top.md)
 - [The simple constituents of an extension of scalars are Galois conjugate](exists-semilinear-equiv-of-base-change.md)
