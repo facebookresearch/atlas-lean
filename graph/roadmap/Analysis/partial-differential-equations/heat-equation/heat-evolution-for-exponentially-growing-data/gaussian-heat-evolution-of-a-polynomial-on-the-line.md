@@ -20,9 +20,12 @@ $$
 - [Heat convolution](../heat-convolution.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
-## Expansion
+## Proof depends on
 
-Attach the comparison of the coefficients of powers of time in (16)–(17), and the identification with Gaussian convolution in Remark 3.8, in Tsai, §3.1, pp. 4–5.
+- [Derivative of a polynomial function via formal partial derivatives](../../../approximation-theory/polynomial-approximation-with-derivatives-in-sev/has-fderiv-at-mv-polynomial-eval.md): write the space-time polynomial as $\sum_k p_k(x)t^k$. Matching coefficients gives $p_0=q$ and $(k+1)p_{k+1}=p_k''$, so induction determines every coefficient. Conversely these coefficients satisfy the equation.
+- [High-order partial derivatives of a homogeneous polynomial vanish](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/partial-derivatives-of-homogeneous-polynomials/iterate-pderiv-eq-zero-of-lt.md): apply the one-variable case to each of the finitely many monomials of $q$; thus $q^{(2k)}$ eventually vanishes. For zero data every coefficient is zero directly.
+- [Integrability against the time-one Gaussian after an affine change](integrable-heat-kernel-mul-affine.md): for $t>0$ rescale $y=x-\sqrt{t}\,z$. The datum is continuous with at most exponential growth, so the convolution is an ordinary convergent integral.
+- [Uniqueness of the Gaussian heat solution in the exponential-growth class](../eq-heat-solution-of-exp-growth.md): on every strip $0\le t\le T$ the displayed polynomial is a classical solution bounded by $C_T(1+|x|)^m$, hence by an exponential in $|x|$. Apply the linked theorem with diffusivity one to identify it with the convolution at positive times.
 
 ## Sources
 
