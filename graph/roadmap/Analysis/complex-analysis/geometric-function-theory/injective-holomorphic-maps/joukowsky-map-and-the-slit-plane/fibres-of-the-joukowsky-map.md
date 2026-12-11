@@ -21,7 +21,7 @@ If $w\notin S$, there are two distinct preimages, one of modulus less than one a
 
 ## Expansion
 
-Attach the quadratic formula for the two preimages and the reciprocal-root modulus argument in chapter 6, “The Joukowsky map,” immediately after the unit-circle computation.
+Attach the quadratic formula displayed in chapter 6, “The Joukowsky map.” For the inside/outside classification stated there, one proof uses the fact that the roots have product one and that a root on the unit circle maps into the slit.
 
 ## Sources
 
