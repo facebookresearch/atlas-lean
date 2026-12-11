@@ -119,7 +119,7 @@ ones give deep coalescence. The transfer alternatives put the parent in either d
 species, when the daughters' species are incomparable or equal with disjoint retained sets.
 Sources: Stolzer et al. (2012), §2.1, Algorithm 2.1.1, lines 11–21,
 <https://doi.org/10.1093/bioinformatics/bts386>. -/
-def TableEvent (p a b : G) [Fintype S] (e : Event) : Prop :=
+def TableEvent [Fintype S] (p a b : G) (e : Event) : Prop :=
   let below := ReflTransGen I.species.Adj
   let s := R.location p
   let l := R.location a

@@ -85,7 +85,8 @@ example : sameSpecies ∈ History.candidates sampledCherry Set.univ := by
   classical
   constructor
   · intro p a b ha hb hab
-    refine ⟨Set.mem_univ _, Or.inl ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl, fun _ h _ => h, Or.inl ?_⟩⟩
+    refine ⟨Set.mem_univ _, Or.inl ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl,
+      fun _ h _ => h, Or.inl ?_⟩⟩
     refine ⟨⟨some 0, ?_, ?_⟩, rfl⟩ <;>
       simp [History.inherited, sameSpecies, sampledCherry, star]
   · intro c p edge s
@@ -142,7 +143,7 @@ private theorem inheritedLeaf (b : Bool) :
   have fork : ¬∀ s, ¬splitSamples.species.Adj (coalescence.location none) s :=
     fun h => h (some 0) ⟨rfl, by simp⟩
   ext s
-  simp only [History.inherited, if_neg fork, Finset.mem_filter, Finset.mem_univ,
+  simp only [History.inherited, ite_eq_right fork, Finset.mem_filter, Finset.mem_univ,
     true_and, Finset.mem_singleton]
   constructor
   · rintro ⟨hs, l, _, path, above⟩
@@ -152,11 +153,15 @@ private theorem inheritedLeaf (b : Bool) :
       | some k => exact fromStarLeaf above
     · exact nomatch step.1.1
   · rintro rfl
-    exact ⟨⟨rfl, by simp [coalescence]⟩, some b, fun _ ht => nomatch ht.1, Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
+    refine ⟨⟨rfl, by simp [coalescence]⟩, some b, ?_,
+      Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
+    intro d ht
+    exact nomatch ht.1
 
 example : coalescence.LocalEvent none (some false) (some true) .deepCoalescence := by
   classical
-  refine Or.inl ⟨Relation.ReflTransGen.single ⟨rfl, by decide⟩, Relation.ReflTransGen.single ⟨rfl, by decide⟩, ?_,
+  refine Or.inl ⟨Relation.ReflTransGen.single ⟨rfl, by decide⟩,
+    Relation.ReflTransGen.single ⟨rfl, by decide⟩, ?_,
     Or.inr ⟨?_, Or.inr ⟨?_, rfl⟩⟩⟩
   · rintro (_ | k) hl hr
     · exact Relation.ReflTransGen.refl
