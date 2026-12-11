@@ -16,9 +16,11 @@ import Mathlib.LinearAlgebra.Vandermonde
 /-!
 # Odd moment syndromes and one-bit parity augmentation
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(2),(4), p. 105.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.11(2),(4), p. 105, asks for improved dimension of
+the full-length RS subfield subcode and an even-distance global-parity variant. Here odd-moment
+kernels are treated directly, without proving equality to that RS-defined code.
 -/
 
 @[expose] public section
@@ -36,9 +38,11 @@ $n$ coordinates. At natural exponent $j$ the syndrome of a binary word $c$ is th
 $a_i^j$ over its nonzero positions, equivalently $\sum_i c_i a_i^j$ with each bit embedded in
 $E$. It is a binary linear map, without a distinctness requirement on the labels.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105 (power checks). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105, hints that the full-length binary
+BCH checks are redundant. Here individual moments are defined for any list of nonzero labels,
+not necessarily distinct or exhaustive. -/
 def moment (a : Fin n → Eˣ) (j : ℕ) : (Fin n → B) →ₗ[B] E :=
   ∑ i, (LinearMap.proj (R := B) (φ := fun _ : Fin n ↦ B) i).smulRight ((a i : E) ^ j)
 
@@ -55,9 +59,11 @@ For nonzero labels $a_i$ in any extension of the binary field, any length-$n$ bi
 and any natural $j$, the moment of exponent $2j$ is the square in the extension field of the
 moment of exponent $j$. Thus a zero syndrome propagates along repeated doubling.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105, asks for the better dimension bound
+and hints at binary redundancy. The exponent-doubling identity is proved here for arbitrary
+nonzero labels in a binary extension. -/
 theorem moment_double (a : Fin n → Eˣ) (j : ℕ) (c : Fin n → B) :
     moment a (2 * j) c = moment a j c ^ 2 := by
   have : CharP E 2 := (Algebra.charP_iff B E 2).mp (ZMod.charP 2)
@@ -70,9 +76,11 @@ designed distance $d$, send a binary word to its extension-valued syndromes at e
 $1,3,\ldots<d$. The code is the kernel of this tuple of $\lfloor d/2\rfloor$ linear checks.
 This is a moment-check presentation, not a definition by intersection with a Reed–Solomon code.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105, concerns the full-length RS
+subfield subcode. The kernel using only odd moments is the presentation defined here and is not
+identified here with that subfield subcode. -/
 def oddCode (a : Fin n → Eˣ) (d : ℕ) : LinearCode B (Fin n) :=
   (LinearMap.pi fun j : Fin (d / 2) ↦ moment a (2 * j.val + 1)).ker
 
@@ -81,9 +89,11 @@ For any list of $n$ nonzero labels $a_i$ in a binary extension field, a binary w
 the odd-check code of natural designed distance $d$ precisely when its syndrome vanishes at
 every positive exponent less than $d$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.11(2), p. 105, hints at redundant parity checks.
+Their reduction to positive odd exponents below $d$ is proved here for the more general label
+lists. -/
 theorem mem_oddCode_iff (a : Fin n → Eˣ) (d : ℕ) (c : Fin n → B) :
     c ∈ oddCode a d ↔ ∀ j, 0 < j → j < d → moment a j c = 0 := by
   constructor
@@ -139,9 +149,11 @@ odd checks with exponents below a natural cutoff $d$. Each nonzero codeword then
 at least $d$, while the binary codimension is at most $m\lfloor d/2\rfloor$. With the usual
 infinite distance for a code with fewer than two words, the distance bound also holds there.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(1)–(2), p. 105 (distinct-label moment form).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.11(1)–(2), p. 105, asks for distance and dimension
+bounds for the length-$2^m-1$ BCH subfield subcode. Here the analogous bounds are proved for
+moment kernels at any distinct nonzero labels in a degree-$m$ binary extension.
 -/
 theorem oddCode_parameters [FiniteDimensional B E] (a : Fin n → Eˣ) (ha : Function.Injective a)
     (d : ℕ) : (d : ℕ∞) ≤ (oddCode a d).minDist ∧
@@ -160,9 +172,11 @@ the first $s$ positive odd moment checks and require the binary sum of all coord
 vanish. The resulting code has distance bounded below by $2s+2$; its binary codimension is
 at most $ms+1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(4), p. 105. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.11(4), p. 105, asks for even distance $d$ by a
+global parity condition on a BCH code. Here the same distance and codimension estimates, with
+$d=2s+2$, are proved directly for moment checks at arbitrary distinct nonzero labels. -/
 theorem even_parameters [FiniteDimensional B E] (a : Fin n → Eˣ) (ha : Function.Injective a)
     (s : ℕ) :
     let C := oddCode a (2 * s + 1) ⊓ (∑ i : Fin n, LinearMap.proj (R := B) (φ := fun _ ↦ B) i).ker
