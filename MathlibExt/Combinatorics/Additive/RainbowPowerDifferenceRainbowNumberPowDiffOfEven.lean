@@ -25,6 +25,7 @@ import Mathlib.Logic.Function.Iterate
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 import Mathlib.RingTheory.IntegralDomain
 import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceNegation
+import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceComponents
 import MathlibExt.Combinatorics.Additive.RainbowPowerDifference
 
 /-!
@@ -80,51 +81,6 @@ private theorem eq_zero_of_orbit (p k : ℕ) [Fact p.Prime] (hk0 : 0 < k) {a b :
   subst ha
   rw [zero_pow (pow_ne_zero m hk0.ne')] at hmn
   exact (pow_eq_zero_iff (pow_ne_zero n hk0.ne')).mp hmn.symm
-
-/-- For `k > 0`, when every prime factor of `p - 1` divides `k`, every unit reaches `1` by
-iteration. -/
-private theorem exists_orbit_one_of_forall_prime_dvd (p k : ℕ) [Fact p.Prime] (hk0 : 0 < k)
-    (hcond : ∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k) (a : ZMod p) (ha : a ≠ 0) :
-    ∃ m n : ℕ, a ^ k ^ m = (1 : ZMod p) ^ k ^ n := by
-  have hp : p - 1 ≠ 0 := (Nat.sub_pos_of_lt (Fact.out : p.Prime).one_lt).ne'
-  have hpow : p - 1 ∣ k ^ (p - 1) := (Nat.dvd_pow_self_iff hp hk0.ne').mpr (by
-    intro q hq
-    rw [Nat.mem_primeFactors_of_ne_zero hp] at hq
-    exact (Nat.mem_primeFactors_of_ne_zero hk0.ne').mpr ⟨hq.1, hcond q hq.1 hq.2⟩)
-  obtain ⟨u, rfl⟩ := isUnit_iff_ne_zero.mpr ha
-  have hunit : u ^ k ^ (p - 1) = 1 :=
-    orderOf_dvd_iff_pow_eq_one.mp ((ZMod.orderOf_units_dvd_card_sub_one u).trans hpow)
-  have hau : (u : ZMod p) ^ k ^ (p - 1) = 1 := by
-    simpa only [Units.val_pow_eq_pow_val, Units.val_one] using
-      congrArg (fun v : (ZMod p)ˣ => (v : ZMod p)) hunit
-  exact ⟨p - 1, 0, hau.trans (one_pow _).symm⟩
-
-/-- Without the divisibility condition, some unit stays outside the orbit of `1`. -/
-private theorem exists_ne_zero_not_orbit_one (p k : ℕ) [Fact p.Prime]
-    (hncond : ¬ ∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k) :
-    ∃ a : ZMod p, a ≠ 0 ∧ ¬ ∃ m n : ℕ, a ^ k ^ m = (1 : ZMod p) ^ k ^ n := by
-  have hex : ∃ q : ℕ, q.Prime ∧ q ∣ p - 1 ∧ ¬ q ∣ k := by
-    by_contra hnex
-    apply hncond
-    intro q hq hdiv
-    by_contra hnk
-    exact hnex ⟨q, hq, hdiv, hnk⟩
-  obtain ⟨q, hq, hqdiv, hqk⟩ := hex
-  have hdiv : q ∣ Fintype.card (ZMod p)ˣ := by
-    rwa [ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : p.Prime)]
-  let S := Finset.univ.filter fun u : (ZMod p)ˣ => orderOf u = q
-  have hS : S.card = q.totient := IsCyclic.card_orderOf_eq_totient hdiv
-  have hSpos : 0 < S.card := by
-    rw [hS, Nat.totient_prime hq]
-    exact Nat.sub_pos_of_lt hq.one_lt
-  obtain ⟨u, hu⟩ := Finset.card_pos.mp hSpos
-  have huorder : orderOf u = q := (Finset.mem_filter.mp hu).2
-  refine ⟨(u : ZMod p), Units.ne_zero u, ?_⟩
-  rintro ⟨m, n, hmn⟩
-  have hm : (u : ZMod p) ^ k ^ m = 1 := hmn.trans (one_pow _)
-  have hdivpow := orderOf_dvd_of_pow_eq_one hm
-  rw [orderOf_units, huorder] at hdivpow
-  exact hqk (hq.dvd_of_dvd_pow hdivpow)
 
 /-- For `k > 0`, a coloring constant on power orbits, with zero alone in its color class and
 symmetric under negation, has no rainbow solution of `x - y = z ^ k`. -/
@@ -367,6 +323,8 @@ public theorem rainbowNumber_powDiff_of_even (p k : ℕ) [Fact p.Prime] (hk : Ev
     · intro hncond
       exact absurd (fun q _ _ => Nat.dvd_zero q) hncond
   · have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
+    have heqv : Equivalence (fun a b : ZMod p => ∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n) :=
+      ⟨fun _ => ⟨0, 0, rfl⟩, fun ⟨m, n, h⟩ => ⟨n, m, h.symm⟩, fun h1 h2 => orbit_trans p k h1 h2⟩
     constructor
     · intro hcond
       refine IsLeast.csInf_eq ⟨?_, fun r hr => hr.1⟩
@@ -380,7 +338,27 @@ public theorem rainbowNumber_powDiff_of_even (p k : ℕ) [Fact p.Prime] (hk : Ev
         eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff p k c hc hrf a ha
       have hunit : ∀ a : ZMod p, a ≠ 0 → c a = c 1 := by
         intro a ha
-        obtain ⟨m, n, hmn⟩ := exists_orbit_one_of_forall_prime_dvd p k hkpos hcond a ha
+        obtain ⟨m, n, hmn⟩ : ∃ m n : ℕ, a ^ k ^ m = (1 : ZMod p) ^ k ^ n := by
+          classical
+          let r := fun a b : ZMod p => ∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n
+          have hcard : Nat.card (Quot r) = 2 :=
+            (card_powMap_components_eq_two_iff_of_even p k hk hkpos).mpr hcond
+          by_contra hno
+          have h01 : Quot.mk r 0 ≠ Quot.mk r 1 := fun h =>
+            one_ne_zero (eq_zero_of_orbit p k hkpos (heqv.eqvGen_iff.mp (Quot.eqvGen_exact h)) rfl)
+          have h0a : Quot.mk r 0 ≠ Quot.mk r a := fun h =>
+            ha (eq_zero_of_orbit p k hkpos (heqv.eqvGen_iff.mp (Quot.eqvGen_exact h)) rfl)
+          have h1a : Quot.mk r 1 ≠ Quot.mk r a := fun h =>
+            hno (heqv.eqvGen_iff.mp (Quot.eqvGen_exact h.symm))
+          have : Finite (Quot r) := Finite.of_surjective (Quot.mk r) Quot.exists_rep
+          let _ : Fintype (Quot r) := Fintype.ofFinite _
+          have h3 : ({Quot.mk r 0, Quot.mk r 1, Quot.mk r a} : Finset (Quot r)).card = 3 := by
+            rw [Finset.card_insert_of_notMem (by simp [h01, h0a]),
+              Finset.card_insert_of_notMem (by simpa using h1a), Finset.card_singleton]
+          have hle :=
+            Finset.card_le_univ ({Quot.mk r 0, Quot.mk r 1, Quot.mk r a} : Finset (Quot r))
+          rw [h3, ← Nat.card_eq_fintype_card, hcard] at hle
+          omega
         have hiter : ∃ m' n' : ℕ, (fun b : ZMod p => b ^ k)^[m'] a =
             (fun b : ZMod p => b ^ k)^[n'] 1 := by
           refine ⟨m, n, ?_⟩
@@ -422,7 +400,28 @@ public theorem rainbowNumber_powDiff_of_even (p k : ℕ) [Fact p.Prime] (hk : Ev
           ∃ x y z : ZMod p, x - y = z ^ k ∧ c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z} := by
         intro h3mem
         obtain ⟨-, hall⟩ := h3mem
-        obtain ⟨a₂, ha₂, h₂⟩ := exists_ne_zero_not_orbit_one p k hncond
+        obtain ⟨a₂, ha₂, h₂⟩ :
+            ∃ a : ZMod p, a ≠ 0 ∧ ¬ ∃ m n : ℕ, a ^ k ^ m = (1 : ZMod p) ^ k ^ n := by
+          classical
+          by_contra hno
+          have hall : ∀ a : ZMod p, a ≠ 0 → ∃ m n : ℕ, a ^ k ^ m = (1 : ZMod p) ^ k ^ n :=
+            fun a ha => by_contra fun h => hno ⟨a, ha, h⟩
+          apply hncond
+          apply (card_powMap_components_eq_two_iff_of_even p k hk hkpos).mp
+          let r := fun a b : ZMod p => ∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n
+          have h01 : Quot.mk r 0 ≠ Quot.mk r 1 := fun h =>
+            one_ne_zero (eq_zero_of_orbit p k hkpos (heqv.eqvGen_iff.mp (Quot.eqvGen_exact h)) rfl)
+          have : Finite (Quot r) := Finite.of_surjective (Quot.mk r) Quot.exists_rep
+          let _ : Fintype (Quot r) := Fintype.ofFinite _
+          have huniv : (Finset.univ : Finset (Quot r)) = {Quot.mk r 0, Quot.mk r 1} := by
+            refine (Finset.eq_univ_of_forall fun Q => ?_).symm
+            obtain ⟨b, rfl⟩ := Quot.exists_rep Q
+            by_cases hb : b = 0
+            · subst hb
+              exact Finset.mem_insert_self _ _
+            · exact Finset.mem_insert_of_mem (Finset.mem_singleton.mpr (Quot.sound (hall b hb)))
+          change Nat.card (Quot r) = 2
+          rw [Nat.card_eq_fintype_card, ← Finset.card_univ, huniv, Finset.card_pair h01]
         have hexact := surjective_thm7color p k a₂ ha₂ h₂
         obtain ⟨x, y, z, hsol, h1, h2', h3'⟩ := hall (thm7color p k) hexact
         exact rainbowFree_thm7color p k hk hkpos x y z hsol ⟨h1, h2', h3'⟩
