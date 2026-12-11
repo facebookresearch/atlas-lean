@@ -222,20 +222,12 @@ public theorem existsUnique_ringHom_comp_eq_of_surjective_of_mul_eq_zero_of_isNi
   have hψ₀' : ψ₀'.comp (Ideal.Quotient.mk J) = ψ₀ := Ideal.Quotient.lift_comp_mk _ _ _
   have hcc' : cc'.comp (Ideal.Quotient.mk J) = constantCoeff := Ideal.Quotient.lift_comp_mk _ _ _
 
-  have hker_cc' : ∀ w : WittVector p k ⧸ J, cc' w = 0 → ∃ v : WittVector p k ⧸ J, w = (p :
-    WittVector p k ⧸ J) * v := by
-    intro w hw
-    obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective w
-    have hw' : constantCoeff w = 0 := by
-      have : (cc'.comp (Ideal.Quotient.mk J)) w = 0 := hw
-      rwa [hcc'] at this
-    have : w ∈ RingHom.ker (constantCoeff : WittVector p k →+* k) := hw'
-    rw [ker_constantCoeff, Ideal.mem_span_singleton'] at this
-    obtain ⟨v, rfl⟩ := this
-    exact ⟨Ideal.Quotient.mk J v, by rw [map_mul, map_natCast, mul_comm]⟩
-  have hpM_WM : (p : WittVector p k ⧸ J) ^ M = 0 := by
-    rw [← map_natCast (Ideal.Quotient.mk J), ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.subset_span rfl
+  have hker_pow : RingHom.ker cc' ^ M = ⊥ := by
+    change RingHom.ker (Ideal.Quotient.lift J (constantCoeff : WittVector p k →+* k)
+      (hJ _ hMk)) ^ M = ⊥
+    rw [Ideal.ker_quotient_lift (I := J) constantCoeff (hJ _ hMk), WittVector.ker_constantCoeff,
+      ← Ideal.map_pow, Ideal.span_singleton_pow]
+    exact Ideal.map_quotient_self J
 
   let P : Subring (B × (WittVector p k ⧸ J)) :=
     RingHom.eqLocus (q.comp (RingHom.fst B (WittVector p k ⧸ J))) (ψ₀'.comp (RingHom.snd B
@@ -262,17 +254,11 @@ public theorem existsUnique_ringHom_comp_eq_of_surjective_of_mul_eq_zero_of_isNi
 
   have hρn : IsNilpotent (RingHom.ker ρ) := by
 
-    have h1 : RingHom.ker ρ ≤ (Ideal.span {(p : WittVector p k ⧸ J)}).comap prW := by
-      intro x hx
-      obtain ⟨v, hv⟩ := hker_cc' (prW x) hx
-      rw [Ideal.mem_comap, hv]
-      exact Ideal.mul_mem_right _ _ (Ideal.subset_span rfl)
+    have h1 : RingHom.ker ρ = (RingHom.ker cc').comap prW := (RingHom.comap_ker cc' prW).symm
     have h2 : (RingHom.ker ρ) ^ M ≤ RingHom.ker prW := by
-      refine (Ideal.pow_right_mono h1 M).trans ?_
+      rw [h1]
       refine (Ideal.le_comap_pow _ M).trans ?_
-      rw [Ideal.span_singleton_pow, hpM_WM, Ideal.span_singleton_zero]
-      intro x hx
-      exact hx
+      rw [hker_pow, ← RingHom.ker_eq_comap_bot]
     have h3 : (RingHom.ker prW) ^ 2 = ⊥ := by
       rw [pow_two, ← le_bot_iff, Ideal.mul_le]
       intro x hx y hy
@@ -301,15 +287,7 @@ public theorem existsUnique_ringHom_comp_eq_of_surjective_of_mul_eq_zero_of_isNi
     have hs : Function.Surjective cc' := fun a => by
       obtain ⟨w, hw⟩ := constantCoeff_surjective (p := p) (R := k) a
       exact ⟨Ideal.Quotient.mk J w, by rw [← hw, ← hcc']; rfl⟩
-    have hn : IsNilpotent (RingHom.ker cc') := by
-      refine ⟨M, ?_⟩
-      have h1 : RingHom.ker cc' ≤ Ideal.span {(p : WittVector p k ⧸ J)} := by
-        intro w hw
-        obtain ⟨v, hv⟩ := hker_cc' w hw
-        rw [hv]; exact Ideal.mul_mem_right _ _ (Ideal.subset_span rfl)
-      apply le_bot_iff.mp
-      refine (Ideal.pow_right_mono h1 M).trans ?_
-      rw [Ideal.span_singleton_pow, hpM_WM, Ideal.span_singleton_zero]
+    have hn : IsNilpotent (RingHom.ker cc') := ⟨M, hker_pow⟩
     obtain ⟨G₀, -, hG₀u⟩ :=
       WittVector.existsUnique_ringHom_comp_eq_constantCoeff_of_isNilpotent_ker p k
         (WittVector p k ⧸ J) cc' hs hn

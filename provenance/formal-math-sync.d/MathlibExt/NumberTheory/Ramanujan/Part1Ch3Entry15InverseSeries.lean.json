@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch3Entry15InverseSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c39b36e0ce49dba3837062e4911e1bcf5c3ebc536b6e0e4a2d335046edb39cac", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "2bc98e756325eb958190e4ec04568e4ccd0a6940", "upstream_sha256": "5effa56e55fdd9c7d4766340f2a9d0f9cb5b8d7b43d8396980706cab9ea1c21a"}
-  ]
-}

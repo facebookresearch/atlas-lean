@@ -372,4 +372,31 @@ theorem holds_iff_exists_sat_toPositive [DecidableEq α] (p : Proposition (WordE
     have hr : Holds (τ ∘ Sum.inl) p := (sat_positive_spec p complete τ true).1 h
     simpa only [show τ ∘ Sum.inl = σ from funext hτ] using hr
 
+/-- **Elimination of word disequations.** Let `letters` list every letter of the alphabet. For
+each word equation `e`, the disequation has a solution exactly when the positive formula
+`WordEq.disequationFormula letters e`, over the original variables and three fresh ones, has a
+solution; and every propositional combination `p` of word equations has a solution exactly when
+the positive formula `toPositive letters p` over `ExtendedVars α V` has a solution.
+
+Source: V. Diekert, "Makanin's Algorithm for Solving Word Equations with Regular Constraints",
+Report 1998/02, Universität Stuttgart (1998), §2.4, Proposition 2.8; with minor modifications,
+Chapter 12 of M. Lothaire, Algebraic Combinatorics on Words, Cambridge University Press (2002),
+pp. 387–442, https://doi.org/10.1017/CBO9781107326019.013. -/
+theorem word_disequation_elimination [DecidableEq α] (letters : List α)
+    (complete : ∀ a : α, a ∈ letters) :
+    (∀ e : WordEq α V,
+      (∃ σ : V → List α, ¬e.Satisfies σ) ↔
+        ∃ τ : V ⊕ WordEq.DisequationSlot → List α, Sat τ (e.disequationFormula letters)) ∧
+    (∀ p : Proposition (WordEq α V),
+      (∃ σ : V → List α, Holds σ p) ↔
+        ∃ τ : ExtendedVars α V → List α, Sat τ (toPositive letters p)) := by
+  refine ⟨fun e => WordEq.exists_not_satisfies_iff_exists_sat_disequationFormula e complete,
+    fun p => ⟨?_, ?_⟩⟩
+  · rintro ⟨σ, h⟩
+    obtain ⟨τ, -, hτ⟩ := (holds_iff_exists_sat_toPositive p σ complete).mp h
+    exact ⟨τ, hτ⟩
+  · rintro ⟨τ, hτ⟩
+    exact ⟨fun v => τ (.inl v),
+      (holds_iff_exists_sat_toPositive p _ complete).mpr ⟨τ, fun _ => rfl, hτ⟩⟩
+
 end Cslib.AutomatedReasoning.StringConstraints.WordEquationProposition

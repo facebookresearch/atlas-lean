@@ -66,6 +66,46 @@ namespace StatMech.FK.PeriodicPlanar
 
 /-! ## A. Arrays of numbers -/
 
+/-- For arrays with values at most one, vertical values at index `0` tending to one and
+horizontal values at index `K n + 1` tending to one, there is a nonnegative error tending to zero
+with `horizontal n 0 ≤ vertical n 0 + error n` and
+`vertical n (K n + 1) ≤ horizontal n (K n + 1) + error n`. -/
+private lemma exists_endpoint_error
+    (horizontal vertical : Nat -> Nat -> Real) (K : Nat -> Nat)
+    (hhorizontal_le_one : forall n k, horizontal n k <= 1)
+    (hvertical_le_one : forall n k, vertical n k <= 1)
+    (hvertical_start : Tendsto (fun n => vertical n 0) atTop (nhds 1))
+    (hhorizontal_end : Tendsto (fun n => horizontal n (K n + 1)) atTop (nhds 1)) :
+    exists error : Nat -> Real, (forall n, 0 <= error n) /\
+      Tendsto error atTop (nhds 0) /\
+      (forall n, horizontal n 0 <= vertical n 0 + error n) /\
+      (forall n, vertical n (K n + 1) <= horizontal n (K n + 1) + error n) := by
+  let error : Nat -> Real := fun n =>
+    max (1 - vertical n 0) (1 - horizontal n (K n + 1))
+  have herror_nonneg : forall n, 0 <= error n := by
+    intro n
+    exact (sub_nonneg.mpr (hvertical_le_one n 0)).trans (le_max_left _ _)
+  have herror : Tendsto error atTop (nhds 0) := by
+    have hv : Tendsto (fun n => 1 - vertical n 0) atTop (nhds 0) := by
+      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hvertical_start
+    have hh : Tendsto (fun n => 1 - horizontal n (K n + 1))
+        atTop (nhds 0) := by
+      simpa using
+        (tendsto_const_nhds (x := (1 : Real))).sub hhorizontal_end
+    simpa [error] using hv.max hh
+  have hstart : forall n,
+      horizontal n 0 <= vertical n 0 + error n := by
+    intro n
+    have herr : 1 - vertical n 0 <= error n := le_max_left _ _
+    linarith [hhorizontal_le_one n 0]
+  have hend : forall n,
+      vertical n (K n + 1) <= horizontal n (K n + 1) + error n := by
+    intro n
+    have herr : 1 - horizontal n (K n + 1) <= error n :=
+      le_max_right _ _
+    linarith [hvertical_le_one n (K n + 1)]
+  exact ⟨error, herror_nonneg, herror, hstart, hend⟩
+
 /-- Real-number array contradiction: vertical values starting near one, horizontal values ending
 near one, adjacent maxima `max (horizontal k) (vertical (k + 1))` tending to one and each
 rectangle's minimum `min (vertical k) (horizontal k)` tending to zero, uniformly over index
@@ -90,31 +130,8 @@ lemma adjacent_height_array_contradiction_of_endpoint_and_uniform_limits
         Tendsto (fun n => min
           (vertical n (k n + 1)) (horizontal n (k n + 1)))
           atTop (nhds 0)) : False := by
-  let error : Nat -> Real := fun n =>
-    max (1 - vertical n 0) (1 - horizontal n (K n + 1))
-  have herror_nonneg : forall n, 0 <= error n := by
-    intro n
-    exact (sub_nonneg.mpr (hvertical_le_one n 0)).trans (le_max_left _ _)
-  have herror : Tendsto error atTop (nhds 0) := by
-    have hv : Tendsto (fun n => 1 - vertical n 0) atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hvertical_start
-    have hh : Tendsto (fun n => 1 - horizontal n (K n + 1))
-        atTop (nhds 0) := by
-      simpa using
-        (tendsto_const_nhds (x := (1 : Real))).sub hhorizontal_end
-    simpa [error] using hv.max hh
-  have hstart : forall n,
-      horizontal n 0 <= vertical n 0 + error n := by
-    intro n
-    have herr : 1 - vertical n 0 <= error n := le_max_left _ _
-    linarith [hhorizontal_le_one n 0]
-  have hend : forall n,
-      vertical n (K n + 1) <=
-        horizontal n (K n + 1) + error n := by
-    intro n
-    have herr : 1 - horizontal n (K n + 1) <= error n :=
-      le_max_right _ _
-    linarith [hvertical_le_one n (K n + 1)]
+  obtain ⟨error, herror_nonneg, herror, hstart, hend⟩ := exists_endpoint_error
+    horizontal vertical K hhorizontal_le_one hvertical_le_one hvertical_start hhorizontal_end
   exact approximate_balanced_height_sequence_contradiction
     horizontal vertical error K hhorizontal_nonneg hvertical_nonneg
     herror_nonneg herror hstart hend hlimits
@@ -327,30 +344,8 @@ lemma adjacent_height_array_contradiction_of_primal_dual_limits
       Tendsto (fun n => max
         (dualVertical n (k n)) (dualHorizontal n (k n)))
         atTop (nhds 1)) : False := by
-  let error : Nat -> Real := fun n =>
-    max (1 - vertical n 0) (1 - horizontal n (K n + 1))
-  have herror_nonneg : forall n, 0 <= error n := by
-    intro n
-    exact (sub_nonneg.mpr (hvertical_le_one n 0)).trans (le_max_left _ _)
-  have herror : Tendsto error atTop (nhds 0) := by
-    have hv : Tendsto (fun n => 1 - vertical n 0) atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hvertical_start
-    have hh : Tendsto (fun n => 1 - horizontal n (K n + 1))
-        atTop (nhds 0) := by
-      simpa using
-        (tendsto_const_nhds (x := (1 : Real))).sub hhorizontal_end
-    simpa [error] using hv.max hh
-  have hstart : forall n,
-      horizontal n 0 <= vertical n 0 + error n := by
-    intro n
-    have herr : 1 - vertical n 0 <= error n := le_max_left _ _
-    linarith [hhorizontal_le_one n 0]
-  have hend : forall n,
-      vertical n (K n + 1) <= horizontal n (K n + 1) + error n := by
-    intro n
-    have herr : 1 - horizontal n (K n + 1) <= error n :=
-      le_max_right _ _
-    linarith [hvertical_le_one n (K n + 1)]
+  obtain ⟨error, herror_nonneg, herror, hstart, hend⟩ := exists_endpoint_error
+    horizontal vertical K hhorizontal_le_one hvertical_le_one hvertical_start hhorizontal_end
   obtain ⟨k, hk⟩ := exists_adjacent_approximate_balanced_height_sequence
     horizontal vertical error K herror_nonneg hstart hend
   apply balancedAdjacentSelectorsComplementary_false
