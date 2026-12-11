@@ -167,4 +167,26 @@ noncomputable def minWEC {V S : Type*} [Fintype V] [Fintype S] (T : RootedBinTre
     (species : V → {v // T.IsLeaf v}) (R : SimpleGraph V) (w : Sym2 V → ℝ≥0∞) : ℝ≥0∞ :=
   ⨅ H : SimpleGraph V, ⨅ (_ : ConsistentWithSpecies T species H), editCost R H w Finset.univ
 
+/-- If a finite nonempty gene family has a rooted binary gene tree with exactly those leaves,
+ all its genes come from one leaf `s` of the finite rooted binary species tree `T`, and the
+ relation graph has no same-species edges, then its MinWEC optimum is zero, for arbitrary
+ extended nonnegative pair weights. Labelling every internal gene-tree node as a duplication
+ realizes the unchanged input; no speciation cut of the restricted species tree is needed.
+
+Sources: Derived here from Definitions 1–2 and the MinWEC objective in Dondi, Lafond and
+ El-Mabrouk (2017), doi:10.1186/s13015-017-0096-x. -/
+theorem minWEC_eq_zero_of_one_species {V S : Type*} [Fintype V] [Fintype S] {n : ℕ}
+    (T : RootedBinTree S) (s : {v // T.IsLeaf v}) (G : RootedBinTree (Fin n))
+    (gene : V ≃ {v // G.IsLeaf v}) (R : SimpleGraph V) (w : Sym2 V → ℝ≥0∞)
+    (hr : ∀ x y, ¬ R.Adj x y) : minWEC T (fun _ => s) R w = 0 := by
+  have h : ConsistentWithSpecies T (fun _ => s) R := by
+    refine ⟨n, G, gene, ∅, ?_, fun _ => s.val, fun _ => s.val, fun _ => rfl, ?_, ?_⟩
+    · simp [DisplaysOrthology, hr]
+    · refine ⟨fun _ _ => rfl, fun u hu => ⟨fun _ _ => ⟨0, rfl⟩, fun v hv => ?_⟩⟩
+      obtain ⟨c, hc⟩ := Finset.nonempty_iff_ne_empty.mpr (show G.children u ≠ ∅ from hu)
+      exact hv c hc
+    · simp
+  refine le_antisymm (iInf_le_of_le R (iInf_le_of_le h ?_)) bot_le
+  simp [editCost]
+
 end OrthologyEditing
