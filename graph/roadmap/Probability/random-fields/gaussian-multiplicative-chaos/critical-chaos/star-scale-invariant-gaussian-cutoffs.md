@@ -1,0 +1,17 @@
+# Star-scale-invariant Gaussian cutoffs
+
+Let $d\ge 1$ and let $k:\mathbb R^d\to\mathbb R$ be a positive-definite covariance kernel of class $C^1$, with compact support and $k(0)=1$. The star-scale-invariant cutoff family in the following construction is a jointly centered Gaussian family $(X_t(x))_{t\ge0,\,x\in\mathbb R^d}$ with
+
+$$\mathbb E[X_s(x)X_t(y)]=\int_1^{e^{s\wedge t}}k(u(x-y))\,\frac{du}{u}.$$
+
+It has independent increments in $t$ as a spatial field, is taken in its continuous version on finite time intervals, and has $\mathbb E[X_t(x)^2]=t$. The scale parameter is $\varepsilon=e^{-t}$, with $h_\varepsilon(x)=X_t(x)$. At criticality write $\gamma_c=\sqrt{2d}$ and use the [critical chaos approximations](../critical-gmc-derivative-martingale.md) with this cutoff, so $M_t^{\gamma_c}(dx)=e^{\gamma_c X_t(x)-dt}\,dx$ and $M'_t(dx)=(\gamma_c t-X_t(x))M_t^{\gamma_c}(dx)$.
+
+## Depends on
+
+- [Log-correlated Gaussian field](../log-correlated-gaussian-field.md)
+- [Critical Gaussian multiplicative chaos derivative martingale](../critical-gmc-derivative-martingale.md)
+
+## Sources
+
+- B. Duplantier, R. Rhodes, S. Sheffield, and V. Vargas, *Critical Gaussian multiplicative chaos: Convergence of the derivative martingale*, Ann. Probab. 42 (2014), 1769–1808, <https://doi.org/10.1214/13-AOP890>; [electronic reprint](https://arxiv.org/abs/1206.1671v3), §2.2, eqs. (6)–(7), §3, the definition of $M'_t$, and Appendix A.1, Proposition 13 and its proof.
+- B. Duplantier, R. Rhodes, S. Sheffield, and V. Vargas, *Renormalization of critical Gaussian multiplicative chaos and KPZ relation*, Comm. Math. Phys. 330 (2014), 283–330, <https://doi.org/10.1007/s00220-014-2000-6>; locators in [arXiv:1212.0529v3](https://arxiv.org/abs/1212.0529v3), §2.2, eqs. (11)–(12), pp. 6–7.
