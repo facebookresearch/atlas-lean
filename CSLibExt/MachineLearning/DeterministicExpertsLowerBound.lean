@@ -222,9 +222,9 @@ its total loss is its expected loss.
 Source: Theorem 4.3 of A. Blum and Y. Mansour, "Learning, Regret Minimization, and Equilibria", in
 N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
 Cambridge University Press (2007), Chapter 4, 79–102, doi:10.1017/CBO9780511800481.006 (published
-version, not read), Section 4.3 (read as posted by A. Blum, with its numbering), which states the
-total losses $T$ of $D$ and $\lfloor T/N \rfloor$ of the best action on a loss sequence; the
-external regret is derived here. -/
+version, not read), Section 4.3 (read as posted by A. Blum, with its numbering), which states, in
+its warm-up where all losses are $0$ or $1$, the total losses $T$ of $D$ and $\lfloor T/N \rfloor$
+of the best action on a loss sequence; the external regret is derived here. -/
 theorem exists_loss_expectedLoss_eq_and_bestLoss_eq [Nonempty X]
     (choose : (t : ℕ) → (Fin t → X → Set.Icc (0 : ℝ) 1) → X) (T : ℕ) :
     ∃ loss : ℕ → X → Set.Icc (0 : ℝ) 1, (∀ t i, (loss t i : ℝ) = 0 ∨ (loss t i : ℝ) = 1) ∧
