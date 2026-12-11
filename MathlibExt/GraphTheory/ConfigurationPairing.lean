@@ -31,16 +31,18 @@ open scoped ENNReal
 namespace MathlibExt.GraphTheory.UndirectedConfigurationModelWanted
 
 /-- The half-edges (stubs) of the degree sequence `d`: vertex `i` carries `d i` labeled
-half-edges. -/
+half-edges. A stub label is a pair $(i,r)$ with $0\le r<d_i$. -/
 abbrev HalfEdge {n : ℕ} (d : Fin n → ℕ) : Type :=
   WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted.HalfEdge d
 
-/-- A perfect matching of the half-edges: a fixed-point-free involution. -/
+/-- A perfect matching of the half-edges: a fixed-point-free involution. The two configuration
+model constructions use the same pairing: each labelled stub is paired with exactly one other
+stub, and applying the pairing twice returns the original stub. -/
 abbrev Matching {n : ℕ} (d : Fin n → ℕ) : Type :=
   WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted.Matching d
 
 /-- The entry `mult σ i j` counts the labeled half-edges at vertex `i` whose partner under `σ` is
-at vertex `j`. -/
+at vertex `j`. A loop at $i$ contributes two to the diagonal entry, one for each of its ends. -/
 @[expose] def mult {n : ℕ} {d : Fin n → ℕ} (σ : Matching d) (i j : Fin n) : ℕ :=
   WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted.mult σ i j
 
