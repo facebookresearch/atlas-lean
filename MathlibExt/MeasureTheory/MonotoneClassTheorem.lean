@@ -39,8 +39,7 @@ measurable rectangles; together with the monotone class theorem this shows that 
 
 ## References
 
-* S. Axler, *Measure, Integration & Real Analysis*, Graduate Texts in Mathematics 282, Springer,
-  2020, Section 5A.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 -/
 
 @[expose] public section
@@ -59,8 +58,7 @@ $\mathcal{M}$, the union $\bigcup_k E_k$ is in $\mathcal{M}$, and for every decr
 $E_0 \supseteq E_1 \supseteq E_2 \supseteq \cdots$ of sets in $\mathcal{M}$, the intersection
 $\bigcap_k E_k$ is in $\mathcal{M}$.
 
-Source: S. Axler, *Measure, Integration & Real Analysis*, Definition 5.15, §5A, p. 122 (sequences
-there are indexed by $k \ge 1$). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 structure IsMonotoneClass (𝓜 : Set (Set α)) : Prop where
   /-- The union of an increasing sequence of sets in the class is in the class. -/
   iUnion_mem : ∀ ⦃s : ℕ → Set α⦄, Monotone s → (∀ n, s n ∈ 𝓜) → ⋃ n, s n ∈ 𝓜
@@ -72,8 +70,7 @@ subsets of a set $W$, this is the intersection of all monotone classes on $W$ th
 $\mathcal{A}$: a subset of $W$ belongs to it if and only if it belongs to every monotone class on
 $W$ containing $\mathcal{A}$.
 
-Source: S. Axler, *Measure, Integration & Real Analysis*, §5A, p. 122, the paragraph after
-Example 5.16. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 def generateMonotoneClass (𝒜 : Set (Set α)) : Set (Set α) :=
   ⋂₀ {𝓜 | IsMonotoneClass 𝓜 ∧ 𝒜 ⊆ 𝓜}
 
@@ -98,8 +95,7 @@ family $\mathcal{A}$ of subsets of a set $W$, the intersection of all monotone c
 that contain $\mathcal{A}$ is a monotone class on $W$ containing $\mathcal{A}$, and it is
 contained in every monotone class on $W$ that contains $\mathcal{A}$.
 
-Source: S. Axler, *Measure, Integration & Real Analysis*, §5A, p. 122, the paragraph after
-Example 5.16. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem isLeast_generateMonotoneClass :
     IsLeast {𝓜 | IsMonotoneClass 𝓜 ∧ 𝒜 ⊆ 𝓜} (generateMonotoneClass 𝒜) :=
   ⟨⟨isMonotoneClass_generateMonotoneClass, subset_generateMonotoneClass⟩,
@@ -127,8 +123,7 @@ union of an increasing sequence of sets in $\mathcal{S}$ and the intersection of
 sequence of sets in $\mathcal{S}$ are in $\mathcal{S}$; that is, $\mathcal{S}$ is a monotone class
 on $W$.
 
-Source: S. Axler, *Measure, Integration & Real Analysis*, §5A, p. 122, the sentence after
-Definition 5.15. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem isMonotoneClass_measurableSet (m : MeasurableSpace α) :
     IsMonotoneClass {s | MeasurableSet[m] s} where
   iUnion_mem _ _ hs := MeasurableSet.iUnion hs
@@ -139,8 +134,7 @@ contains $\emptyset$ and is closed under complements in $W$ and under unions of 
 smallest monotone class on $W$ containing $\mathcal{A}$ equals the smallest σ-algebra on $W$
 containing $\mathcal{A}$, as families of subsets of $W$.
 
-Source: S. Axler, *Measure, Integration & Real Analysis*, result 5.17 (Monotone Class Theorem),
-§5A, p. 122, with algebras as in Definition 5.10, p. 120. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem IsSetAlgebra.generateMonotoneClass_eq (h𝒜 : IsSetAlgebra 𝒜) :
     generateMonotoneClass 𝒜 = {s | MeasurableSet[generateFrom 𝒜] s} := by
   refine Subset.antisymm (generateMonotoneClass_subset (isMonotoneClass_measurableSet _)
@@ -207,8 +201,7 @@ $R_1 \cup \cdots \cup R_n$ with $n \ge 0$, where each $R_j$ is a measurable rect
 set $A \times B$ with $A \in \mathcal{S}$ and $B \in \mathcal{T}$. The empty union ($n = 0$) is
 $\emptyset$, which is also the measurable rectangle $\emptyset \times \emptyset$.
 
-Source: S. Axler, *Measure, Integration & Real Analysis*, §5A, p. 121, the family in result 5.13,
-with measurable rectangles as in Definition 5.2, p. 117. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 def finiteUnionsMeasurableRectangles : Set (Set (α × β)) :=
   {E | ∃ J : Finset (Set (α × β)),
     ↑J ⊆ image2 (· ×ˢ ·) {A : Set α | MeasurableSet A} {B : Set β | MeasurableSet B} ∧
@@ -263,7 +256,7 @@ $A \times B$ ($A \in \mathcal{S}$, $B \in \mathcal{T}$) is an algebra of subsets
 it contains $\emptyset$ and is closed under complements in $X \times Y$ and under unions of two
 sets.
 
-Source: S. Axler, *Measure, Integration & Real Analysis*, result 5.13(a), §5A, p. 121. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem isSetAlgebra_finiteUnionsMeasurableRectangles :
     IsSetAlgebra (finiteUnionsMeasurableRectangles α β) where
   empty_mem := ⟨∅, by simp, by simp⟩
@@ -285,7 +278,7 @@ spaces $(X, \mathcal{S})$ and $(Y, \mathcal{T})$, every finite union of measurab
 $A \times B$ ($A \in \mathcal{S}$, $B \in \mathcal{T}$) in $X \times Y$ is the union of a finite
 family of pairwise disjoint measurable rectangles.
 
-Source: S. Axler, *Measure, Integration & Real Analysis*, result 5.13(b), §5A, p. 121. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_pairwiseDisjoint_of_mem_finiteUnionsMeasurableRectangles {E : Set (α × β)}
     (hE : E ∈ finiteUnionsMeasurableRectangles α β) :
     ∃ J : Finset (Set (α × β)),
@@ -303,9 +296,7 @@ $A \times B$ ($A \in \mathcal{S}$, $B \in \mathcal{T}$) is the product σ-algebr
 $\mathcal{S} \otimes \mathcal{T}$, the smallest σ-algebra on $X \times Y$ containing these
 rectangles.
 
-Source: derived here from S. Axler, *Measure, Integration & Real Analysis*, result 5.13(a)
-(p. 121) and the Monotone Class Theorem 5.17 (p. 122), §5A; Axler uses it in the proofs of
-results 5.20 (p. 124) and 5.28 (p. 129). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem generateMonotoneClass_finiteUnionsMeasurableRectangles :
     generateMonotoneClass (finiteUnionsMeasurableRectangles α β) =
       {E : Set (α × β) | MeasurableSet E} := by
