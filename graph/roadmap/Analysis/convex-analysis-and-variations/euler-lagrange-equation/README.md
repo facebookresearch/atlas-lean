@@ -6,3 +6,4 @@
 - [Euler–Lagrange equation](euler-lagrange-equation.md)
 - [Horn–Schunck optical flow](horn-schunck-optical-flow.md)
 - [Rank-one convexity and quasiconvexity](rank-one-convexity-and-quasiconvexity/README.md)
+- [Value-constrained Hessian energy](value-constrained-hessian-energy/README.md)
