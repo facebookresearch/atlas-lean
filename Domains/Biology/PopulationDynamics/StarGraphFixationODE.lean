@@ -10,7 +10,8 @@ module
 
 public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import MathlibExt.Analysis.CoupledBoundaryStability
+import MathlibExt.Analysis.CoupledBoundaryStability
+public import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
@@ -24,6 +25,11 @@ import Mathlib.Tactic.Ring
 `m` counts leaves, so `N = m + 1` counts all vertices. The Boolean records whether the centre is
 mutant. A state-changing update either flips the centre or moves the leaf count one step. The
 common factor from the death lottery cancels when conditioning on such an update.
+## References
+
+P. H. da Silva and M. O. Souza, *Continuous approximations for the fixation probability of the
+Moran processes on star graphs*, Journal of Mathematical Biology 92 (2026), article 11,
+<https://doi.org/10.1007/s00285-025-02309-7>, <https://arxiv.org/abs/2209.04572v2>.
 -/
 
 @[expose] public section
@@ -42,7 +48,7 @@ def mesh (m : ℕ) : ℝ := 1 / (m + 1 : ℝ)
 Division by zero is totalized to zero; this is a probability for nonnegative weights of positive
 sum.
 Sources: da Silva and Souza, arXiv:2209.04572v2, equation (3). -/
-def flipFraction (z s w : ℝ) : ℝ := z * s / (w + z * s)
+private def flipFraction (z s w : ℝ) : ℝ := z * s / (w + z * s)
 
 /-- On the grid `x=kz`, the relative birth and death fitnesses are `1+zψ₁` and `1+zψ₂`.
 With mutant centre evaluate these at `t=(k+1)z`, otherwise at `t=kz`. Write `B,D` for these
@@ -56,7 +62,7 @@ def flip (ψ₁ ψ₂ : ℝ → ℝ) (z : ℝ) (b : Bool) (k : ℕ) : ℝ :=
   let B := 1 + z * ψ₁ t
   let D := 1 + z * ψ₂ t
   let W := 1 - z + x * (z * ψ₁ t)
-  if b then flipFraction z D W else flipFraction z B (D * W)
+  if b then z * D / (W + z * D) else z * B / (D * W + z * B)
 
 /-- The index of the state with `k` mutant leaves on a grid with `m` leaves is `min(k,m)`.
 Sources: derived here to extend the finite grid of da Silva and Souza, arXiv:2209.04572v2, §2.2. -/
@@ -110,6 +116,50 @@ private theorem last_mesh (m : ℕ) : (m : ℝ) * mesh m = 1 - mesh m := by
   unfold mesh
   field_simp
   ring
+
+/-- **Conditioning a death-birth update on a change of state.**
+Take `k<m` on a star with `m` leaves, `z=1/(m+1)`, and positive relative birth and death
+fitnesses `B=1+zψ₁((k+1)z)`, `D=1+zψ₂((k+1)z)`. Both states on this edge have `j=k+1` mutants,
+so the total death weight is `T=jD+m-k`. With a mutant centre the two change probabilities are
+`(D/T)(m-k)/S` and `(m-k)/T`, where `S=m-k+kB` is the leaves' total birth weight. With a resident
+centre they are `(1/T)jB/R` and `jD/T`, where `R=m-j+jB`. In each case dividing the centre-flip
+probability by the sum of the two change probabilities gives the grid coefficient `flip`.
+Sources: da Silva and Souza, arXiv:2209.04572v2, §2.2, death-birth update rule and equation (3).
+-/
+theorem flip_eq_conditional {ψ₁ ψ₂ : ℝ → ℝ} {m k : ℕ} (hk : k < m)
+    (hB : 0 < 1 + mesh m * ψ₁ (((k + 1 : ℕ) : ℝ) * mesh m))
+    (hD : 0 < 1 + mesh m * ψ₂ (((k + 1 : ℕ) : ℝ) * mesh m)) :
+    let z := mesh m; let j := ((k + 1 : ℕ) : ℝ); let B := 1 + z * ψ₁ (j * z)
+    let D := 1 + z * ψ₂ (j * z); let r := (m : ℝ) - k; let T := j * D + r
+    let S := r + k * B; let R := (m - j) + j * B
+    let c := D / T * (r / S); let d := 1 / T * (j * B / R)
+    flip ψ₁ ψ₂ z true k = c / (c + r / T) ∧
+      flip ψ₁ ψ₂ z false (k + 1) = d / (d + j * D / T) := by
+  let z := mesh m
+  let j := ((k + 1 : ℕ) : ℝ)
+  let B := 1 + z * ψ₁ (j * z)
+  let D := 1 + z * ψ₂ (j * z)
+  let r := (m : ℝ) - k
+  let T := j * D + r
+  let S := r + k * B
+  let R := ((m : ℝ) - j) + j * B
+  have hz := mesh_pos m
+  have hr : 0 < r := sub_pos.mpr (by exact_mod_cast hk)
+  have hj : 0 < j := by dsimp [j]; positivity
+  have hjm : 0 ≤ (m : ℝ) - j := sub_nonneg.mpr (by exact_mod_cast hk)
+  have hpB : 0 < B := hB
+  have hpD : 0 < D := hD
+  have hT : 0 < T := by dsimp only [T]; positivity
+  have hS : 0 < S := by dsimp only [S]; positivity
+  have hR : 0 < R := by dsimp only [R]; positivity
+  have hc : 1 - z + (k : ℝ) * z * (z * ψ₁ (j * z)) = z * S := by
+    dsimp only [S, r, B]; linear_combination -(last_mesh m)
+  have hd : 1 - z + j * z * (z * ψ₁ (j * z)) = z * R := by
+    dsimp only [R, B]; linear_combination -(last_mesh m)
+  change z * D / (_ + z * D) = (D / T * (r / S)) / (D / T * (r / S) + r / T) ∧
+    z * B / (D * _ + z * B) = (1 / T * (j * B / R)) / (1 / T * (j * B / R) + j * D / T)
+  rw [hc, hd]
+  constructor <;> field_simp <;> ring
 
 private theorem frac_mem {z s w : ℝ} (hz : 0 < z) (hs : 0 < s) (hw : 0 ≤ w) :
     flipFraction z s w ∈ Set.Icc (0 : ℝ) 1 := by
@@ -199,16 +249,12 @@ theorem exact_system {ψ₁ ψ₂ : ℝ → ℝ} {m : ℕ}
 
 /-! ## The differential boundary-value problem -/
 
-/-- Clamp the argument of a real selection profile to `[0,1]`, giving its endpoint extension
-`x ↦ p(max(0,min(x,1)))`.
-Sources: derived here for the closed-interval fitness conventions in da Silva and Souza,
-arXiv:2209.04572v2, §2.1. -/
-def extendProfile (p : ℝ → ℝ) (x : ℝ) := p (max 0 (min x 1))
+local notation "extendProfile" => fun p : ℝ → ℝ =>
+  Set.IccExtend (show (0 : ℝ) ≤ 1 by norm_num) (fun y => p y)
 
 private theorem continuous_extend {p : ℝ → ℝ} (h : ContinuousOn p (Set.Icc 0 1)) :
     Continuous (extendProfile p) :=
-  h.comp_continuous (f := fun x : ℝ => max 0 (min x 1)) (by fun_prop)
-    (fun x => ⟨le_max_left .., max_le zero_le_one (min_le_right ..)⟩)
+  continuous_IccExtend_iff.mpr (continuousOn_iff_continuous_restrict.mp h)
 
 private def primitive (w : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y in (0 : ℝ)..x, w y
 
@@ -281,8 +327,8 @@ theorem backward_ode {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn ψ₁ (Set
   refine ⟨(hplus.div_const _).congr_deriv ?_, ((hasDerivAt_id x).div_const _).congr_deriv ?_,
     ((((hplus.mul hV).sub ((hasDerivAt_id x).mul hI)).div_const _)).congr_deriv ?_,
     (((((hasDerivAt_id x).mul hV).add (hminus.mul hI)).div_const _)).congr_deriv ?_⟩
-  all_goals simp only [leading, g₁, g₂, integrand, extendProfile,
-    min_eq_left hx.2, max_eq_right hx.1, Bool.false_eq_true, ↓reduceIte, id_eq]; ring
+  all_goals simp only [leading, g₁, g₂, integrand, Set.IccExtend_of_mem _ _ hx,
+    Bool.false_eq_true, ↓reduceIte, id_eq]; ring
 
 /-! ## Uniform estimates -/
 
@@ -496,7 +542,8 @@ theorem uniform_approximation {ψ₁ ψ₂ : ℝ → ℝ} (h₁ : ContinuousOn �
       ((mul_le_mul_of_nonneg_right hz₁ hG).trans_eq (one_mul G))
   have hn : 1 ≤ (M + 1 : ℝ) * mesh m := by
     unfold mesh; rw [← div_eq_mul_one_div, le_div_iff₀ (by positivity), one_mul]
-    exact add_le_add_right (by exact_mod_cast (Nat.le_of_lt (lt_of_not_ge hm))) 1
+    have hmn : (m : ℝ) ≤ (M : ℝ) := by exact_mod_cast (Nat.le_of_lt (lt_of_not_ge hm))
+    linarith
   have hb : 3 + G ≤ ((M + 1 : ℝ) * (3 + G)) * mesh m := by
     nlinarith [mul_le_mul_of_nonneg_right hn (show 0 ≤ 3 + G by linarith)]
   refine le_trans (b := 3 + G) ?_
