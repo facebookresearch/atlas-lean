@@ -215,8 +215,9 @@ private theorem mesh_expectation {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i
 the `i`th entry of `exp(t (Q + diag a)) 1`. The expectation is under the jump-chain and
 exponential holding-time construction, not an assumed solution of a backward equation.
 
-Sources: Cloez et al., arXiv:1706.09163v1, §1.1, proof of Lemma 1.1 (Feynman–Kac formula
-with deterministic initial environment and with the moment parameter absorbed into `a`). -/
+Sources: Cloez et al., arXiv:1706.09163v1, §1.1, proof of Lemma 1.1, for an irreducible
+chain with deterministic initial environment and the moment parameter absorbed into `a`.
+The extension to reducible finite conservative generators is derived here. -/
 theorem feynmanKac {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) (i : ι) (a : ι → ℝ)
     (t : ℝ≥0) :
     (∫ ω, Real.exp (∫ s in (0 : ℝ)..t, a (ctmcPath Q i ω s.toNNReal)) ∂ctmcInputMeasure hQ) =
@@ -311,8 +312,9 @@ with generator `Q`, assume the one-sided bounds `⟪u-v,Vᵢ(u)-Vᵢ(v)⟫ ≤ -
 `p > 0` such that every complex eigenvalue of `Q + diag(-pρ)` has negative real part. Then
 there are `C,γ > 0` independent of initial positions `x,y` and environment `i` such that
 the expected `p`th power of the separation at every `t ≥ 0` is at most
-`C exp(-γt) ‖x-y‖ᵖ`. The two paths are measurable at each observation time, start at `x,y`,
-and almost surely solve their right-derivative equations continuously with the same driver.
+`C exp(-γt) ‖x-y‖ᵖ`. At the observation time `t`, the scalar `‖X(t)-Y(t)‖ᵖ` is assumed
+a.e. strongly measurable under the chain's input law. Almost surely the paths start at `x,y`,
+are continuous on nonnegative time, and have the prescribed right derivatives with the same driver.
 
 Sources: derived here from Cloez et al., arXiv:1706.09163v1, §1.1 (proof of Lemma 1.1)
 and §1.3 (1.5), using the pathwise norm bound and Feynman–Kac. -/
