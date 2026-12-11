@@ -20,7 +20,6 @@ where $\mu_v$ is the signal component of $\mu$ at $v$, the image of $\mu$ restri
 
 - [Measurable transition Weight](../measurable-transition-weight.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
-- [Marginal of a measure with density on a finite product](../../../../MeasureTheory/integration/products-of-measures-with-densities/map-remove-nth-with-density.md)
 - [Integral of a nonnegative integrable function](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md)
 
 ## Expansion
