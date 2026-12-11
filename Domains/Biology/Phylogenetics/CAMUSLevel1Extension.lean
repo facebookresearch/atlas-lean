@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Free
-import Mathlib.Order.Basic
 
 /-!
 # The CAMUS dynamic program on a constraint tree
@@ -235,8 +234,8 @@ private theorem pick_good (f : Arc → Nat) (ps : List Plan) :
       rcases List.mem_cons.mp hz with rfl | hz
       · exact Nat.zero_le _
       rcases List.mem_cons.mp hz with rfl | hz
-      · exact le_rfl
-      · exact (hu z (List.mem_cons_of_mem _ hz)).trans h.le
+      · exact Nat.le_refl _
+      · exact Nat.le_trans (hu z (List.mem_cons_of_mem _ hz)) (Nat.le_of_lt h)
     · refine ⟨?_, ?_⟩
       · rcases List.mem_cons.mp hm with he | he
         · exact List.mem_cons.mpr (.inl he)
@@ -261,8 +260,8 @@ private theorem products_good (f : Arc → Nat) (best : Path → Plan) (all : Pa
     intro z hz
     obtain ⟨a, ha, hz⟩ := List.mem_flatMap.mp hz
     obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hz
-    exact (weight_append f a b).le.trans <| (Nat.add_le_add (ux a ha) (ut b hb)).trans
-      (weight_append f _ _).symm.le
+    rw [weight_append, weight_append]
+    exact Nat.add_le_add (ux a ha) (ut b hb)
 
 private theorem combine_good (f : Arc → Nat) (best : Path → Plan) (all : Path → List Plan)
     (h : ∀ x, Good f (best x) (all x)) (r : Row) :
@@ -292,7 +291,7 @@ private theorem table_good (f : Arc → Nat) (next : Path → List Row) (vs : Li
       rcases List.mem_cons.mp hz with rfl | hz
       · exact Nat.zero_le _
       obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hz
-      exact ((combine_good _ _ _ ih r).2 z hs).trans <|
+      exact Nat.le_trans ((combine_good _ _ _ ih r).2 z hs) <|
         hu _ (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨r, hr, rfl⟩))
     · exact ih x
 
