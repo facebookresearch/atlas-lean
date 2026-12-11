@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Domains.Biology.PopulationDynamics.RandomGamesCorrelatedEquilibria
 
 /-!
@@ -73,32 +72,16 @@ public theorem_wanted mean_stable_half_and_antitone (m : ℕ) :
     AntitoneOn (expectedStableInternalCount (m + 1)) (Icc 0 1)
 
 /-- For independent standard Gaussian differences (`r=0`), as the number `n` of co-players
-increases the predicted mean count is asymptotic to `√(2d-1)/2`, where `d=n+1` is the player
-count. The source calls its computation formal; for this independent case the leading
-asymptotic also follows from Can, Duong and Pham's theorem on the mean number of real zeros
-by sign symmetry. No Lean proof is claimed here.
+increases, the mean count is asymptotic to `√(2d-1)/2`, where `d=n+1` is the player count.
+Can, Duong and Pham give `√(2n)` for the mean number of all real zeros; sign symmetry gives
+half as many positive zeros in expectation, and `√(2n)` is asymptotic to `√(2d-1)`.
+This declaration states the independent-case result without a Lean proof.
 
 Sources:
 Duong, Tran and Han, arXiv:1708.01672v3, Proposition 4.1 and Theorem 1.1(3);
-Can, Duong and Pham, arXiv:2010.14198, Theorem 1.1 (`γ=1`). -/
+Can, Duong and Pham, arXiv:2010.14198v1, Theorem 1.2, eq. (1.9), `γ = 1`. -/
 public theorem_wanted independent_mean_asymptotic :
     (fun n : ℕ ↦ expectedInternalCount n 0) ~[atTop]
       (fun n ↦ Real.sqrt (2 * ((n : ℝ) + 1) - 1) / 2)
-
-/-- **Formal prediction, printed coefficient.** For each fixed `0 < r < 1` and `d=n+1` players,
-the proposed mean count is asymptotic to `8 Γ(5/4)²/√π` times
-`d^(1/4) √(1-r)/(2 π^(5/4) √r)` for standardized equicorrelated Gaussian differences.
-This target records the source's formal prediction for examination, not a verified asymptotic:
-(24) doubles the half-interval integral, whereas (25) integrates the displayed leading density
-on that half only. The coefficient should therefore not be inferred from (24)–(25) as a
-proved limit.
-
-Sources:
-Duong, Tran and Han, arXiv:1708.01672v3, Theorem 1.1(3), Proposition 4.1, and (24)–(25). -/
-public theorem_wanted correlated_mean_asymptotic_prediction (r : ℝ) (hr : r ∈ Ioo 0 1) :
-    (fun n : ℕ ↦ expectedInternalCount n r) ~[atTop]
-      (fun n ↦ (8 * Real.Gamma (5 / 4) ^ 2 / Real.sqrt Real.pi) *
-        ((((n : ℝ) + 1) ^ (1 / 4 : ℝ)) * Real.sqrt (1 - r) /
-          (2 * Real.pi ^ (5 / 4 : ℝ) * Real.sqrt r)))
 
 end EvolutionaryGame.CorrelatedPayoffs
