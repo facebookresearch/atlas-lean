@@ -30,7 +30,7 @@ $$
 
 where the history-dependent failure factor $\mu_{\mathrm{fail}} \in \{0, 1\}$ irreversibly drops to $0$ once $s$ exceeds a critical stretch $s_0 > 0$.
 
-**(3) Linearized bond-based Navier operator and Poisson ratio restriction.** Linearizing a homogeneous isotropic microelastic law about $\boldsymbol{\eta} = \mathbf{0}$ yields
+**(3) Linearized bond-based Navier operator and Poisson ratio restriction.** Linearizing a homogeneous isotropic microelastic law whose bonds carry no force in the reference configuration ($\mathbf{f}(\mathbf{0}, \boldsymbol{\xi}) = \mathbf{0}$) about $\boldsymbol{\eta} = \mathbf{0}$ yields
 
 $$
 \mathcal{L}_\delta^{\mathrm{PD}} \mathbf{u}(x) = \int_{B_\delta(x) \cap \widehat{\Omega}} \lambda_\delta(|y - x|)\,\frac{(y - x) \otimes (y - x)}{|y - x|^2}\bigl(\mathbf{u}(y) - \mathbf{u}(x)\bigr)\,dy,

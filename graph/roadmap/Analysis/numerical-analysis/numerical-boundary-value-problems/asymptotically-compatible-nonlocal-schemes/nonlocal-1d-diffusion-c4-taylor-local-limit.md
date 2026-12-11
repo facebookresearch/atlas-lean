@@ -22,7 +22,7 @@ $$
 L_\delta u(x) = u''(x) + \frac{\delta^2}{24} M_4 \,u^{(4)}(x) + o(\delta^2).
 $$
 
-**(3) Constant-kernel specialization.** For the constant normalized kernel $c(t) = 3\,\mathbf{1}_{[-1, 1]}(t)$, one has $\int_{-1}^1 3 t^2\,dt = 2$ and $M_4 = \int_{-1}^1 3 t^4\,dt = \frac{6}{5}$, giving
+**(3) Constant-kernel specialization.** For the constant normalized kernel $c(t) = 3\,\mathbf{1}_{[-1, 1]}(t)$, one has $\int_{-1}^1 3 t^2\,dt = 2$ and $M_4 = \int_{-1}^1 3 t^4\,dt = \frac{6}{5}$, so both $L_\delta u$ and the continuum Fourier symbol $\sigma_\delta(k)$ of $-L_\delta$ satisfy
 
 $$
 L_\delta u(x) = u''(x) + \frac{\delta^2}{20} u^{(4)}(x) + o(\delta^2), \qquad \sigma_\delta(k) = \frac{6}{\delta^2}\left(1 - \frac{\sin(k\delta)}{k\delta}\right) = k^2 - \frac{\delta^2}{20} k^4 + O(\delta^4 k^6).

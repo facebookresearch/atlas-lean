@@ -55,6 +55,7 @@ $$
 
 ## Sources
 
-- [H. Brezis, *How to recognize constant functions. Connections with Sobolev spaces*, Russian Math. Surveys 57(4) (2002), 693–708](https://doi.org/10.1070/rm2002v057n04abeh000533), Theorem 2 and Corollary 1 (exposing J. Bourgain, H. Brezis and P. Mironescu, *Another look at Sobolev spaces*, IOS Press, 2001, pp. 439–455).
+- [H. Brezis, *How to recognize constant functions. Connections with Sobolev spaces*, Russian Math. Surveys 57(4) (2002), 693–708](https://doi.org/10.1070/rm2002v057n04abeh000533), Theorem 2, Remark 7, Corollary 4, and equation (44) (exposing J. Bourgain, H. Brezis and P. Mironescu, *Another look at Sobolev spaces*, IOS Press, 2001, pp. 439–455).
 - [A. C. Ponce, *A new approach to Sobolev spaces and connections to $\Gamma$-convergence*, Calc. Var. Partial Differential Equations 19(3) (2004), 229–255](https://doi.org/10.1007/s00526-003-0195-z), Theorem 1.2.
+- [A. C. Ponce, *An estimate in the spirit of Poincaré's inequality*, J. Eur. Math. Soc. 6(1) (2004), 1–15](https://doi.org/10.4171/jems/1), Theorem 1.1.
 - [E. Di Nezza, G. Palatucci and E. Valdinoci, *Hitchhiker's guide to the fractional Sobolev spaces*, Bull. Sci. Math. 136(5) (2012), 521–573](https://doi.org/10.1016/j.bulsci.2011.12.004), Section 4.

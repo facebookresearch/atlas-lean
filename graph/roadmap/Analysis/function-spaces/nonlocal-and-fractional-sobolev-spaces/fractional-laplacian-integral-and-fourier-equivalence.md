@@ -11,7 +11,7 @@ $$
 Define the normalizing constant
 
 $$
-C_{d, s} = \frac{s \, 4^s \, \Gamma(d/2 + s)}{\pi^{d/2} \, \Gamma(1 - s)} = \left( \int_{\mathbb{R}^d} \frac{1 - \cos(\zeta_1)}{|\zeta|^{d + 2s}} \,d\zeta \right)^{-1} > 0.
+C_{d, s} = \left( \int_{\mathbb{R}^d} \frac{1 - \cos(\zeta_1)}{|\zeta|^{d + 2s}} \,d\zeta \right)^{-1} > 0.
 $$
 
 Then for every $u \in \mathcal{S}(\mathbb{R}^d)$, the following three identities hold.
@@ -42,6 +42,14 @@ and for every $u \in \mathcal{S}(\mathbb{R}^d)$,
 
 $$
 \langle (-\Delta)^s u, u \rangle_{L^2(\mathbb{R}^d)} = \frac{C_{d,s}}{2} [u]_{H^s(\mathbb{R}^d)}^2.
+$$
+
+## Remarks
+
+The source's claims beyond the statement above. Stinga (2019, Section 2, equation (11)) writes the constant of the same pointwise formula as
+
+$$
+c_{n, s} = \frac{4^s \,\Gamma(n/2 + s)}{|\Gamma(-s)|\,\pi^{n/2}} = \frac{s(1 - s)\,4^s \,\Gamma(n/2 + s)}{\Gamma(2 - s)\,\pi^{n/2}}.
 $$
 
 ## Depends on

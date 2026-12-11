@@ -8,7 +8,9 @@ $$
 \lim_{s \to 0^+} s \int_{\mathbb{R}^d} \int_{\mathbb{R}^d} \frac{|u(x) - u(y)|^p}{|x - y|^{d + sp}} \,dx\,dy = \frac{2 \, \omega_{d-1}}{p} \int_{\mathbb{R}^d} |u(x)|^p \,dx.
 $$
 
-For $u \in W^{1,p}(\mathbb{R}^d)$, combining this endpoint with the whole-space version of the [Bourgain–Brezis–Mironescu local limit theorem](bourgain-brezis-mironescu-limit-theorem.md) (Brezis 2002; Di Nezza–Palatucci–Valdinoci 2012, Section 4) shows that $s(1 - s) [u]_{W^{s,p}(\mathbb{R}^d)}^p$ recovers $\frac{2\omega_{d-1}}{p}\|u\|_{L^p}^p$ as $s \to 0^+$ and $\frac{\omega_{d-1}K_{p,d}}{p}\|\nabla u\|_{L^p}^p$ as $s \to 1^-$.
+## Remarks
+
+The source's claims beyond the statement above. Di Nezza, Palatucci, and Valdinoci (2012, Section 2, footnote 2) write: "in order to recover the classical $W^{1,p}$ and $L^p$ spaces, one may consider to add a factor $C(n,p,s)\approx s(1-s)$ in front of the double integral in (2.2)."
 
 ## Depends on
 

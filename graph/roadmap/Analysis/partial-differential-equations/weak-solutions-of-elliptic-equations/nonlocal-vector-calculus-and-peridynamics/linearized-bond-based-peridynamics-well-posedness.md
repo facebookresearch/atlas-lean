@@ -34,7 +34,7 @@ $$
 \mathcal{B}_\delta^{\mathrm{PD}}(\mathbf{u}, \mathbf{v}) = \langle \mathbf{b}, \mathbf{v} \rangle \qquad \text{for all } \mathbf{v} \in \mathcal{S}_{\delta, c}(\widehat{\Omega}),
 $$
 
-satisfying the energy stability bound
+satisfying (with dual norm taken relative to $|\cdot|_{\mathcal{S}_\delta}$) the energy stability bound
 
 $$
 |\mathbf{u}|_{\mathcal{S}_\delta} \le \|\mathbf{b}\|_{\mathcal{S}_{\delta, c}^*}.

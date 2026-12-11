@@ -26,7 +26,7 @@ $$
 
 with bounded higher-moment sum $\sum_j \omega_{i,j} |z_{i,j}|^3 \le C \delta$ (obtained, for instance, via Trask–You–Yu–Parks optimization-based GMLS quadrature weights whenever $\delta / h \ge r_{\min}$ ensures polynomial unisolvence on $B_\delta(x_i)$).
 
-Then for every smooth solution $u_0 \in C^4(\overline{\Omega})$ of $-\Delta u_0 = f$:
+Then for every smooth solution $u_0 \in C^4(\overline{\widehat{\Omega}})$ of $-\Delta u_0 = f$ with exact collar data $u_h = u_0$ on $\Omega_{\mathcal{I}}$:
 
 **(a) Quadratic reproduction.** Under condition (2), the truncation error obeys $\|\mathcal{L}_{\delta, h} u_0 - \Delta u_0\|_\infty = O(\delta)$ uniformly in $h$.
 

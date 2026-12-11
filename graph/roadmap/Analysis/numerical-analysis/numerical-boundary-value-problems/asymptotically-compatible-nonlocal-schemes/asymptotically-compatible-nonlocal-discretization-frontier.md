@@ -1,6 +1,6 @@
 # Adaptive and nonlinear peridynamic asymptotic compatibility frontier
 
-Extending asymptotic compatibility beyond linear scalar diffusion on uniform meshes to unstructured adaptive finite-element meshes, nonconforming discontinuous Galerkin methods, and nonlinear peridynamics with fracture requires discrete nonlocal compactness and energy-consistent quadrature.
+Tian and Du prove asymptotic compatibility for conforming Galerkin finite-element spaces containing continuous piecewise-linear functions for linear nonlocal diffusion and linear state-based peridynamics on general meshes in any dimension; extensions to meshfree, quadrature, discontinuous Galerkin, spectral, and nonlinear nonlocal models remain active research.
 
 Let $d \in \{2, 3\}$, let $\Omega \subset \mathbb{R}^d$ be a bounded Lipschitz domain, and consider a family of nonlocal variational or peridynamic problems $P_\delta$ with horizon $\delta > 0$ and local limit $P_0$ (linearized Navier elasticity or Griffith brittle fracture). Under shape-regular unstructured triangulations $\mathcal{T}_h$ (or quasi-uniform point clouds) of mesh size $h \to 0$:
 
@@ -30,5 +30,6 @@ A complete breakdown of this frontier node should separate the following sub-res
 
 ## Sources
 
-- [X. Tian and Q. Du, *Asymptotically Compatible Schemes for Robust Discretization of Parametrized Problems with Applications to Nonlocal Models*, SIAM Review 62(1) (2020), 199–227](https://doi.org/10.1137/19m1296720), Sections 3, 4, and 5.
+- [X. Tian and Q. Du, *Asymptotically Compatible Schemes for Robust Discretization of Parametrized Problems with Applications to Nonlocal Models*, SIAM Review 62(1) (2020), 199–227](https://doi.org/10.1137/19m1296720), Abstract, Sections 3, 4, 5, and 6.
+- [X. Tian and Q. Du, *Asymptotically Compatible Schemes and Applications to Robust Discretization of Nonlocal Models*, SIAM J. Numer. Anal. 52(4) (2014), 1641–1665](https://doi.org/10.1137/130942644), Section 3.2.
 - [Q. Du, *Nonlocal Modeling, Analysis, and Computation*, CBMS-NSF Regional Conference Series in Applied Mathematics 94, SIAM, 2019](https://doi.org/10.1137/1.9781611975628), Chapters 5 and 6.

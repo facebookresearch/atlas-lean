@@ -8,7 +8,7 @@ $$
 \int_0^\infty \int_{\mathbb{R}^d} y^{1-2s} |\nabla_{x,y} U(x, y)|^2 \,dx\,dy < \infty.
 $$
 
-For every $u \in \dot{H}^s(\mathbb{R}^d)$ (in particular, every $u \in \mathcal{S}(\mathbb{R}^d)$), there exists a unique weak solution $U \in \dot{H}^1(\mathbb{R}^{d+1}_+; y^{1-2s})$ to the degenerate elliptic boundary-value problem
+Let $\dot{H}^s(\mathbb{R}^d)$ denote the homogeneous fractional Sobolev space with finite seminorm $[u]_{H^s(\mathbb{R}^d)}$. For every $u \in \dot{H}^s(\mathbb{R}^d)$ (in particular, every $u \in \mathcal{S}(\mathbb{R}^d)$), there exists a unique weak solution $U \in \dot{H}^1(\mathbb{R}^{d+1}_+; y^{1-2s})$ to the degenerate elliptic boundary-value problem
 
 $$
 \operatorname{div}_{x,y}\bigl(y^{1-2s} \nabla_{x,y} U(x, y)\bigr) = 0 \quad \text{in } \mathbb{R}^d \times (0, \infty), \qquad U(x, 0) = u(x) \quad \text{on } \mathbb{R}^d,

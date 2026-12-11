@@ -10,7 +10,7 @@ $$
 B_\delta(u, v) = \langle f, v \rangle \qquad \text{for all } v \in V_{\delta, c}(\widehat{\Omega}).
 $$
 
-Moreover, $u$ satisfies the stability estimate
+Moreover, with dual norm $\|f\|_{V_{\delta, c}^*}$ taken relative to the energy seminorm $|\cdot|_{V_\delta(\widehat{\Omega})}$, $u$ satisfies the stability estimate
 
 $$
 |u - \tilde{g}|_{V_\delta(\widehat{\Omega})} \le \|f\|_{V_{\delta, c}^*} + |\tilde{g}|_{V_\delta(\widehat{\Omega})}

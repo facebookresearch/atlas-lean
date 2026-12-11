@@ -1,6 +1,6 @@
 # Tian–Du counterexample: wrong local limit of piecewise-constant nonlocal discretizations
 
-At every fixed ratio $r = \delta / h > 0$, piecewise-constant ($P_0$) Galerkin discretization of 1D nonlocal diffusion converges as $h, \delta \to 0$ to the wrong local limit $c_r u''(x)$ with $c_r > 1$, and exact cell-center $P_0$ collocation fails identically at every integer $r \ge 1$, demonstrating asymptotic incompatibility.
+At every fixed ratio $r = \delta / h > 0$, piecewise-constant ($P_0$) Galerkin discretization of 1D nonlocal diffusion converges as $h, \delta \to 0$ to the wrong local limit $c_r u''(x)$ with $c_r > 1$, and, for the constant kernel $c = 3\,\mathbf{1}_{[-1, 1]}$, exact cell-center $P_0$ collocation also converges to the wrong limit at every integer $r \ge 1$.
 
 Let $r > 0$ be fixed, set $\delta = r h$, and let $c \in L^1([-1, 1])$ be even, nonnegative, and normalized by $\int_{-1}^1 t^2 c(t)\,dt = 2$.
 
