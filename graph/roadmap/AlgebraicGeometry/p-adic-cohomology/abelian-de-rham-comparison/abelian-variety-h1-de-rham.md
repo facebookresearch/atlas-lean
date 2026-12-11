@@ -40,3 +40,16 @@ analytification agree); the corrigendum, Forum Math. Pi 4 (2016), e6,
 <https://doi.org/10.1017/fmp.2016.4>, keeps these results. For $i = 1$ the Hodge filtration of
 $H^1_{\mathrm{dR}}(A/F)$ has $\operatorname{Fil}^0 = H^1_{\mathrm{dR}}(A/F)$,
 $\operatorname{Fil}^1 = H^0(A, \Omega^1_A)$, of dimension $g$, and $\operatorname{Fil}^2 = 0$.
+
+## Informally uses
+
+- [De Rham comparison for proper smooth rigid-analytic varieties](../de-rham-comparison-for-proper-smooth-rigid-analytic-varieties.md),
+  for $i = 1$ and the analytification of $A$, a proper smooth rigid-analytic variety over $F$
+- [Coherent cohomology of the analytification of a proper scheme](../../nonarchimedean-geometry/coherent-cohomology-of-the-analytification-of-a-proper-scheme.md),
+  over $S_0 = \operatorname{Spec} F$, which identifies $H^1_{\mathrm{dR}}(A/F)$ and its Hodge filtration with those of the analytification
+- [Étale cohomology of the analytification of a proper scheme](../../nonarchimedean-geometry/etale-cohomology-of-the-analytification-of-a-proper-scheme.md),
+  with $m = p^n$, for the étale cohomology of $A$ over finite extensions of $F$ with coefficients $\mathbb{Z}/p^n\mathbb{Z}$
+- [First pro-étale cohomology with ℓ-adic coefficients as a limit](../../grothendieck-topologies/first-pro-etale-cohomology/first-pro-etale-cohomology-as-a-limit.md),
+  for $\ell = p$ and the connected scheme $A_{\overline{\mathbb{Q}}_p}$
+- [De Rham cohomology of abelian schemes](../../abelian-varieties/deformations-and-p-divisible-groups/de-rham-cohomology-of-abelian-schemes.md),
+  over $R = F$, for the Hodge filtration $0 \to \omega \to H^1_{\mathrm{dR}}(A/F) \to \operatorname{Lie}(A^t/F) \to 0$ with $\omega$ of dimension $g$
