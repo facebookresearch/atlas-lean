@@ -4,8 +4,8 @@ Primality and irreducibility need not agree. In $\mathbb Z[\sqrt{-5}]$, the irre
 
 ## Elements and ideals
 
-- [Prime elements in a commutative monoid with zero](prime-elements.md)
-- [Irreducible elements in a monoid](irreducible-elements.md)
+- [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md)
+- [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [Unique factorization tested by products of primes](prime-factor-test.md)
 - [Kaplansky’s prime-ideal criterion for unique factorization](kaplansky-criterion.md)
 
