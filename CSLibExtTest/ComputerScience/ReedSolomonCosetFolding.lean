@@ -414,14 +414,14 @@ theorem proper_coset13 :
     (1 : ZMod 13) ∉ Set.range (cosetPoints 2 3 (2 : ZMod 13) 4) := by
   decide
 
-/-- The fiber above `2` has two distinct points. -/
+/-- The fiber above `4` (through the point `2`) has two distinct points. -/
 theorem fiber13_inj : Function.Injective
     (fun j : Fin 2 ↦ (2 : ZMod 13) * 4 ^ (j.val * 3)) := by
   have hmem : (2 : ZMod 13) ∈ Set.range (cosetPoints 2 3 (2 : ZMod 13) 4) :=
     ⟨⟨0, by decide⟩, by decide⟩
   exact (folding13.2.2.2.2.2.1 _ hmem).1
 
-/-- The fiber above `2` is the squaring fiber. -/
+/-- The fiber above `4` (through the point `2`) is the squaring fiber. -/
 theorem fiber13_eq : {x : ZMod 13 | x ∈ Set.range (cosetPoints 2 3 (2 : ZMod 13) 4)
     ∧ x ^ 2 = (2 : ZMod 13) ^ 2}
     = Set.range (fun j : Fin 2 ↦ (2 : ZMod 13) * 4 ^ (j.val * 3)) := by
