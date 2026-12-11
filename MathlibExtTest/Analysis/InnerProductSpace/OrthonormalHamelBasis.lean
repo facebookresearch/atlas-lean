@@ -11,10 +11,13 @@ import MathlibExt.Analysis.InnerProductSpace.OrthonormalHamelBasis
 
 open OrthonormalHamelBasis
 
--- In real `ℓ²`, which is infinite-dimensional, no algebraic basis is orthonormal.
-example (b : Module.Basis ℕ ℝ (lp (fun _ : ℕ ↦ ℝ) 2))
-    (hV : ¬ FiniteDimensional ℝ (lp (fun _ : ℕ ↦ ℝ) 2)) : ¬ Orthonormal ℝ b :=
-  not_orthonormal_basis hV b
+-- In real `ℓ²`, the chosen algebraic basis is not orthonormal; infinite dimensionality comes from
+-- the canonical Hilbert basis.
+example : ¬ Orthonormal ℝ (Module.Free.chooseBasis ℝ (lp (fun _ : ℕ ↦ ℝ) 2)) := by
+  apply not_orthonormal_basis
+  intro h
+  let B : HilbertBasis ℕ ℝ (lp (fun _ : ℕ ↦ ℝ) 2) := default
+  exact Module.Finite.not_linearIndependent_of_infinite (R := ℝ) B B.orthonormal.linearIndependent
 
 -- The same over `ℂ`, for a basis indexed by an arbitrary type.
 example {ι : Type} (b : Module.Basis ι ℂ (lp (fun _ : ℕ ↦ ℂ) 2))
