@@ -28,3 +28,18 @@ example {γ : Finset (Finset Bool) → Finset Bool → Bool → ℝ} (h : IsDive
   rw [allocationScore, hE, sum_pair (by decide), (coefficient_bounds h isHierarchy_star ht).2.2
     true rfl, h.descent isHierarchy_star hf true (by decide)]
   simp
+
+/-! The seven-leaf witness keeps every edge positive. Only the edge entering the right
+triplet changes when passing between its two length assignments. -/
+
+example : (∀ C ∈ twinTriplets.erase univ, 0 < twinLengths 1 C ∧ 0 < twinLengths 2 C) ∧
+    (∀ C ∈ twinTriplets.erase univ, twinLengths 1 C ≠ twinLengths 2 C ↔ C = {3, 4, 5}) := by
+  constructor
+  · intro C _
+    unfold twinLengths
+    split_ifs <;> norm_num
+  · intro C _
+    by_cases h : C = {3, 4, 5}
+    · subst C
+      norm_num [twinLengths, show ({3, 4, 5} : Finset (Fin 7)) ≠ {0, 1, 2, 3, 4, 5} by decide]
+    · simp [twinLengths, h]
