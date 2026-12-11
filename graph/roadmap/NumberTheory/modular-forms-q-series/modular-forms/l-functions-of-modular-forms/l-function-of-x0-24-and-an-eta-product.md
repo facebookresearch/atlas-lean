@@ -41,17 +41,18 @@ $$L(X_0(24), s) = \sum_{n \ge 1} a_n(f) n^{-s}.$$
 
 - [Congruence subgroup $\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for $\Gamma_0(24)$
 - [Cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma_0(24))$
+- [The Dedekind eta function](../dedekind-eta-function-and-eta-products/eta.md), for $\eta$
 
 ## Proof depends on
 
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke eigenvalues of $f$
-
-The rest of its proof is that of the source below: the local factor at a prime of good reduction, due to
-Eichler and generalized by Shimura (Proposition 2.2.1), which, compared with the Euler product (2.1.3.1) of
-the Dirichlet series of the normalized cusp form, gives the local factors at the primes not dividing $24$
-(Proposition 2.2.2); the eta products of the table (3.1.2), from which the Hecke eigenvalues at the primes
-dividing $24$ are read in the table (3.1.3); and the comparison of the local factors at those primes, from
-the minimal equations of the table (4.2.6), in (4.3.4).
+- [Weight-two cusp forms on $\Gamma_0(24)$: a line of Hecke eigenforms, all new](l-function-of-x0-24-proof/weight-two-cusp-forms-on-gamma0-24.md), for the dimension of $S_2(\Gamma_0(24))$
+- [The normalized cusp form on $\Gamma_0(24)$ is $\eta(2z)\eta(4z)\eta(6z)\eta(12z)$](l-function-of-x0-24-proof/normalized-cusp-form-on-gamma0-24-is-an-eta-product.md), for $f$
+- [Hecke eigenvalues at $2$ and $3$ of the normalized cusp form on $\Gamma_0(24)$](l-function-of-x0-24-proof/hecke-eigenvalues-at-2-and-3-of-the-cusp-form-on-gamma0-24.md), for $a_2(f)$ and $a_3(f)$
+- [A minimal equation of the modular curve $X_0(24)$](l-function-of-x0-24-proof/minimal-weierstrass-equation-of-x0-24.md), for the minimal equation
+- [Hecke relations and Euler product of a weight-two newform on $\Gamma_0(N)$](hecke-relations-and-euler-product-of-a-weight-two-newform.md), for the Euler product of the Dirichlet series of $f$
+- [Local factors of the $L$-function of $X_0(24)$ at primes not dividing $24$](l-function-of-x0-24-proof/local-factors-of-the-l-function-of-x0-24-away-from-24.md), for the factors at $p \ne 2, 3$
+- [Local factors of the $L$-function of $X_0(24)$ at $2$ and $3$](l-function-of-x0-24-proof/local-factors-of-the-l-function-of-x0-24-at-2-and-3.md), for the factors at $2$ and $3$
 
 ## Sources
 
