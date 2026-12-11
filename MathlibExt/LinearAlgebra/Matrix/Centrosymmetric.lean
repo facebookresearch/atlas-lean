@@ -63,7 +63,8 @@ def ofBlocks [Field K] (U V : Matrix (Fin n) (Fin n) K) :
 
 /-- Over a characteristic-zero field, a matrix on two halves of length `n` is invariant under
 simultaneous reflection of row and column exactly when it is reconstructed from two blocks.
-Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemmas 5.6–5.7. -/
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemmas 5.6–5.7;
+the characteristic-zero field generalization is derived here. -/
 theorem exists_blocks_iff [Field K] [CharZero K]
     (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) :
     (∃ U V, ofBlocks U V = M) ↔ ∀ i j, M (reflect i) (reflect j) = M i j := by
@@ -184,9 +185,10 @@ theorem fourier_diagonalizes (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ
       simp only [Matrix.mul_assoc]
     _ = D := by simp [(fourier_orthogonal n).1]
 
-private def diagonalHom (K : Type*) [Field K] (n : ℕ) :
-    (Matrix (Fin n) (Fin n) K × Matrix (Fin n) (Fin n) K) →ₐ[K]
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K where
+private def diagonalHom (K : Type*) [Field K] (ι κ : Type*) [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] :
+    (Matrix ι ι K × Matrix κ κ K) →ₐ[K]
+      Matrix (ι ⊕ κ) (ι ⊕ κ) K where
   toFun x := fromBlocks x.1 0 0 x.2
   map_zero' := fromBlocks_zero
   map_one' := fromBlocks_one
@@ -195,7 +197,7 @@ private def diagonalHom (K : Type*) [Field K] (n : ℕ) :
   commutes' c := by
     change fromBlocks (algebraMap K _ c) 0 0 (algebraMap K _ c) = algebraMap K _ c
     simp only [Algebra.algebraMap_eq_smul_one]
-    rw [← fromBlocks_one (l := Fin n) (m := Fin n), fromBlocks_smul]; simp
+    rw [← fromBlocks_one (l := ι) (m := κ), fromBlocks_smul]; simp
 
 private def innerHom {R : Type*} [Field K] [Ring R] [Algebra K R] (u : Rˣ) : R →ₐ[K] R where
   toFun a := ↑u * a * ↑u⁻¹
@@ -206,7 +208,7 @@ private def innerHom {R : Type*} [Field K] [Ring R] [Algebra K R] (u : Rˣ) : R 
   commutes' c := by rw [← Algebra.commutes]; simp [mul_assoc]
 
 private noncomputable def blockHom (K : Type*) [Field K] [CharZero K] (n : ℕ) :=
-  (innerHom (K := K) (basisUnit K n)).comp (diagonalHom K n)
+  (innerHom (K := K) (basisUnit K n)).comp (diagonalHom K (Fin n) (Fin n))
 
 private theorem blockHom_apply [Field K] [CharZero K] (U V : Matrix (Fin n) (Fin n) K) :
     blockHom K n (U, V) = ofBlocks U V := basis_conj U V
@@ -262,7 +264,8 @@ theorem aeval_ofBlocks [Field K] [CharZero K] (U V : Matrix (Fin n) (Fin n) K) (
 
 /-- For an order-`n` matrix over a semiring, conjugation by the anti-diagonal exchange matrix
 fixes the matrix exactly when simultaneous reversal fixes every entry.
-Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.2. -/
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.2;
+the semiring generalization is derived here. -/
 theorem exchange_conj_iff [Semiring K] (M : Matrix (Fin n) (Fin n) K) :
     Fin.revPerm.permMatrix K * M * Fin.revPerm.permMatrix K = M ↔
       ∀ i j : Fin n, M i.rev j.rev = M i j := by
@@ -354,5 +357,169 @@ theorem identity_nonprimary_log :
         (A := Matrix (Fin 2) (Fin 2) ℂ) (1 : ℂ) p
     have h := congrArg (fun X : Matrix (Fin 2) (Fin 2) ℂ => X 0 1) (hscalar.symm.trans hp)
     simp [Algebra.algebraMap_eq_smul_one] at h
+
+section Odd
+
+local notation "OddIdx" => ((Fin n ⊕ Unit) ⊕ Fin n)
+local notation "PosIdx" => (Fin n ⊕ Unit)
+local notation "topIdx" => fun i : Fin n => (Sum.inl (Sum.inl i) : OddIdx)
+local notation "midIdx" => (Sum.inl (Sum.inr ()) : OddIdx)
+local notation "botIdx" => fun i : Fin n => (Sum.inr i : OddIdx)
+
+/-- In order `2n+1`, reversal exchanges the two outer halves in reverse order and fixes the
+single middle index. The positive-index type is `Fin n ⊕ Unit`.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.4. -/
+def oddReflect : OddIdx → OddIdx
+  | .inl (.inl i) => .inr i.rev
+  | .inl (.inr _) => .inl (.inr ())
+  | .inr i => .inl (.inl i.rev)
+
+/-- For a field and `n` pairs with a single middle index, the Fourier matrix at scale `c`
+fixes the center. On the paired coordinates it has blocks `cI,cJ,cJ,-cI` in row order.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Proposition 5.4
+(`c=1` for the basis, `c=1/2` for the inverse); the scalar parametrization is derived here. -/
+def oddParityMatrix [Field K] (c : K) : Matrix OddIdx OddIdx K := of fun i j =>
+  match i, j with
+  | .inl (.inl a), .inl (.inl b) => if a = b then c else 0
+  | .inl (.inl a), .inr b | .inr a, .inl (.inl b) => if a.rev = b then c else 0
+  | .inr a, .inr b => if a = b then -c else 0
+  | .inl (.inr _), .inl (.inr _) => 1
+  | _, _ => 0
+
+private theorem odd_left [Field K] (c : K) (M : Matrix OddIdx OddIdx K) (i j : OddIdx) :
+    (oddParityMatrix c * M) i j = match i with
+      | .inl (.inl a) => c * (M (topIdx a) j + M (botIdx a.rev) j)
+      | .inl (.inr _) => M midIdx j
+      | .inr a => c * (M (topIdx a.rev) j - M (botIdx a) j) := by
+  rcases i with (a | ⟨⟩) | a <;>
+    simp [mul_apply, Fintype.sum_sum_type, oddParityMatrix, ite_mul, mul_add, mul_sub, sub_eq_add_neg]
+
+private theorem odd_right [Field K] (M : Matrix OddIdx OddIdx K) (c : K) (i j : OddIdx) :
+    (M * oddParityMatrix c) i j = match j with
+      | .inl (.inl a) => (M i (topIdx a) + M i (botIdx a.rev)) * c
+      | .inl (.inr _) => M i midIdx
+      | .inr a => (M i (topIdx a.rev) - M i (botIdx a)) * c := by
+  rcases j with (a | ⟨⟩) | a <;>
+    simp [mul_apply, Fintype.sum_sum_type, oddParityMatrix, mul_ite, Fin.rev_eq_iff,
+      add_mul, sub_mul, sub_eq_add_neg]
+
+private theorem odd_inverse [Field K] [CharZero K] (a b : K) (h : 2 * a * b = 1) :
+    oddParityMatrix (n := n) a * oddParityMatrix b = 1 := by
+  ext i j
+  rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
+    simp [odd_left, oddParityMatrix, Matrix.one_apply, Fin.rev_eq_iff] <;>
+    split_ifs <;> first | ring | linear_combination h
+
+private def oddUnit (K : Type*) [Field K] [CharZero K] (n : ℕ) : (Matrix OddIdx OddIdx K)ˣ where
+  val := oddParityMatrix 1
+  inv := oddParityMatrix (1 / 2)
+  val_inv := odd_inverse _ _ (by norm_num)
+  inv_val := odd_inverse _ _ (by norm_num)
+
+/-- For an odd-order matrix over an additive semigroup, the positive block sums the two
+columns of each reflected pair in each representative row and keeps the center column.
+The block has `n+1` rows and columns, including the center.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemma 5.6;
+the entry formula over an additive semigroup is derived here. -/
+def oddPositive [Add K] (M : Matrix OddIdx OddIdx K) : Matrix PosIdx PosIdx K := of fun i j =>
+  match j with
+  | .inl a => M (.inl i) (topIdx a) + M (.inl i) (botIdx a.rev)
+  | .inr _ => M (.inl i) midIdx
+
+/-- For an odd-order matrix with subtraction, the negative block, of size `n`, subtracts the
+right-column entry from its reflected left-column entry in the reflected upper row.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, proof of Lemma 5.6;
+the subtraction-only entry formula is derived here. -/
+def oddNegative [Sub K] (M : Matrix OddIdx OddIdx K) : Matrix (Fin n) (Fin n) K :=
+  of fun i j => M (topIdx i.rev) (topIdx j.rev) - M (topIdx i.rev) (botIdx j)
+
+/-- Over a characteristic-zero field, if simultaneous reversal fixes a matrix of order
+`2n+1`, conjugation by the odd Fourier basis gives its positive block of size `n+1` and
+negative block of size `n`, with both off-diagonal blocks zero.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemma 5.6;
+the characteristic-zero field generalization is derived here. -/
+theorem odd_diagonalizes [Field K] [CharZero K] (M : Matrix OddIdx OddIdx K)
+    (h : ∀ i j, M (oddReflect i) (oddReflect j) = M i j) :
+    oddParityMatrix (1 / 2) * M * oddParityMatrix 1 = fromBlocks (oddPositive M) 0 0
+      (oddNegative M) := by
+  have bb (i j : Fin n) : M (botIdx i) (botIdx j) = M (topIdx i.rev) (topIdx j.rev) :=
+    (h (botIdx i) (botIdx j)).symm
+  have bt (i j : Fin n) : M (botIdx i) (topIdx j) = M (topIdx i.rev) (botIdx j.rev) :=
+    (h (botIdx i) (topIdx j)).symm
+  have bc (i : Fin n) : M (botIdx i) midIdx = M (topIdx i.rev) midIdx := (h (botIdx i) midIdx).symm
+  have cb (i : Fin n) : M midIdx (botIdx i) = M midIdx (topIdx i.rev) := (h midIdx (botIdx i)).symm
+  ext i j
+  rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
+    simp [odd_right, odd_left, oddPositive, oddNegative, bb, bt, bc, cb] <;> ring
+
+/-- From blocks `U` of size `n+1` and `V` of size `n` over a characteristic-zero field,
+reconstruct the odd-order matrix `S diag(U,V) S⁻¹` in the source's coordinate order.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemma 5.7;
+the characteristic-zero field generalization is derived here. -/
+def ofOddBlocks [Field K] (U : Matrix PosIdx PosIdx K) (V : Matrix (Fin n) (Fin n) K) :=
+  oddParityMatrix 1 * fromBlocks U 0 0 V * oddParityMatrix (1 / 2)
+
+private theorem odd_symmetric [Field K] (U : Matrix PosIdx PosIdx K) (V : Matrix (Fin n) (Fin n) K)
+    (i j : OddIdx) : ofOddBlocks U V (oddReflect i) (oddReflect j) = ofOddBlocks U V i j := by
+  rcases i with (i | ⟨⟩) | i <;> rcases j with (j | ⟨⟩) | j <;>
+    simp [ofOddBlocks, odd_right, odd_left, oddReflect] <;> ring
+
+private theorem odd_reconstruct [Field K] [CharZero K] (M : Matrix OddIdx OddIdx K)
+    (h : ∀ i j, M (oddReflect i) (oddReflect j) = M i j) :
+    ofOddBlocks (oddPositive M) (oddNegative M) = M := by
+  rw [ofOddBlocks, ← odd_diagonalizes M h]
+  let S := oddUnit K n
+  change S.val * (S.inv * M * S.val) * S.inv = M
+  calc
+    _ = (S.val * S.inv) * M * (S.val * S.inv) := by simp only [Matrix.mul_assoc]
+    _ = M := by rw [S.val_inv, one_mul, mul_one]
+
+private theorem odd_blocks_inj [Field K] [CharZero K] {A C : Matrix PosIdx PosIdx K}
+    {B D : Matrix (Fin n) (Fin n) K} (h : ofOddBlocks A B = ofOddBlocks C D) : A = C ∧ B = D := by
+  let S := oddUnit K n
+  have cancel (X : Matrix OddIdx OddIdx K) : S.inv * (S.val * X * S.inv) * S.val = X := by
+    calc
+      _ = (S.inv * S.val) * X * (S.inv * S.val) := by simp only [Matrix.mul_assoc]
+      _ = X := by rw [S.inv_val, one_mul, mul_one]
+  have e := congrArg (fun X => S.inv * X * S.val) h
+  change S.inv * (S.val * fromBlocks A 0 0 B * S.inv) * S.val =
+    S.inv * (S.val * fromBlocks C 0 0 D * S.inv) * S.val at e
+  rw [cancel, cancel, fromBlocks_inj] at e
+  exact ⟨e.1, e.2.2.2⟩
+
+open scoped Matrix.Norms.Operator in
+/-- For real or complex Fourier blocks of sizes `n+1` and `n`, exponentiation commutes with
+reconstruction in odd order, including the unscaled middle coordinate.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Theorem 5.8. -/
+theorem exp_ofOddBlocks [RCLike K] (U : Matrix PosIdx PosIdx K) (V : Matrix (Fin n) (Fin n) K) :
+    exp (ofOddBlocks U V) = ofOddBlocks (exp U) (exp V) := by
+  let f := (innerHom (K := K) (oddUnit K n)).comp (diagonalHom K PosIdx (Fin n))
+  let g := AlgHom.fst K (Matrix PosIdx PosIdx K) (Matrix (Fin n) (Fin n) K)
+  let k := AlgHom.snd K (Matrix PosIdx PosIdx K) (Matrix (Fin n) (Fin n) K)
+  have hf := NormedSpace.map_exp f f.toLinearMap.continuous_of_finiteDimensional (U, V)
+  have hg := NormedSpace.map_exp g g.toLinearMap.continuous_of_finiteDimensional (U, V)
+  have hk := NormedSpace.map_exp k k.toLinearMap.continuous_of_finiteDimensional (U, V)
+  have hp : exp (U, V) = (exp U, exp V) := Prod.ext hg hk
+  exact hf.symm.trans (congrArg f hp)
+
+/-- Over the real or complex field, an odd-order matrix fixed by simultaneous reversal has
+a reversal-invariant logarithm if and only if its positive and negative Fourier blocks each
+have a logarithm over the same field.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Theorem 5.8. -/
+theorem odd_exists_log_iff [RCLike K] (M : Matrix OddIdx OddIdx K)
+    (h : ∀ i j, M (oddReflect i) (oddReflect j) = M i j) :
+    (∃ L, (∀ i j, L (oddReflect i) (oddReflect j) = L i j) ∧ exp L = M) ↔
+      (∃ X, exp X = oddPositive M) ∧ (∃ Y, exp Y = oddNegative M) := by
+  constructor
+  · rintro ⟨L, hs, he⟩
+    have e : ofOddBlocks (exp (oddPositive L)) (exp (oddNegative L)) =
+        ofOddBlocks (oddPositive M) (oddNegative M) := by
+      rw [← exp_ofOddBlocks, odd_reconstruct L hs, odd_reconstruct M h, he]
+    exact ⟨⟨_, (odd_blocks_inj e).1⟩, ⟨_, (odd_blocks_inj e).2⟩⟩
+  · rintro ⟨⟨X, hx⟩, ⟨Y, hy⟩⟩
+    refine ⟨ofOddBlocks X Y, odd_symmetric X Y, ?_⟩
+    rw [exp_ofOddBlocks, hx, hy, odd_reconstruct M h]
+
+end Odd
 
 end Matrix.Centrosymmetric
