@@ -12,7 +12,7 @@ The *almost-quadratic Heilbronn conjecture* asserts that for every $\varepsilon>
 
 **Known bounds.** Below, the bound of Komlós, Pintz and Szemerédi above. Above, Cohen, Pohoata and Zakharov prove: "For any $\varepsilon>0$, every set of $n$ points in the unit square contains a triangle of area $\Delta\lesssim_\varepsilon n^{-7/6+\varepsilon}$." (Theorem 1.8).
 
-**An unrefereed claim.** OpenAI's unrefereed preprint (2026) claims a disproof of the statement above.
+**An unrefereed claim.** OpenAI (2026), unrefereed preprint, is cited for this page's question; its claim is not stated here.
 
 ## Sources
 
