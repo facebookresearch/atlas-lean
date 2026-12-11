@@ -59,7 +59,9 @@ individual bit flips changing the decision is at most $w2^n$. Equivalently, the 
 number of pivotal bits under uniform inputs is at most $w$. Empty certificates are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 4.7, p. 95, and Exercise 4.17, p. 109. -/
+May 2021 edition, Proposition 4.7, p. 95, gives the $2w$ bound for width-$w$ DNF; Exercise
+4.17, p. 109, asks for the sharper CNF bound $w$. The rejection-certificate formulation and
+its finite pivot count are proved here. -/
 theorem width_cnf_sensitivity {n w : ℕ} (f : BoolCube n → Bool)
     (cert : ∀ x, f x = false → ∃ S : Finset (Fin n), S.card ≤ w ∧
       ∀ y : BoolCube n, (∀ i ∈ S, y i=x i) → f y=false) :
