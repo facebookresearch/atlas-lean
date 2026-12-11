@@ -19,4 +19,4 @@ Let $q$ be an odd prime power and $G=\mathrm{GL}_2(\mathbb F_q)$. For a homomorp
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.4, conclusion after Lemma 5.25.3, p. 144; the parameter on scalars on p. 143 is determined by $\nu$.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.4, pp. 143–144, conclusion after Lemma 5.25.3.

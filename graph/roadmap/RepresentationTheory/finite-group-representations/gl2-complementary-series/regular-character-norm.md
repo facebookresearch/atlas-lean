@@ -24,4 +24,4 @@ Attach Conjugacy classes of GL₂ over a finite field of odd order.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.4, Lemma 5.25.3 and proof, pp. 143–144, including evaluation at the identity on p. 143.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.4, Lemma 5.25.3 and proof, pp. 143–144.

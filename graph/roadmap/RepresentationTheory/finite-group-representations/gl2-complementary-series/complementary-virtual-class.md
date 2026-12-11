@@ -22,4 +22,4 @@ Attach The representation of finite GL₂ induced from two diagonal characters a
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.4, pp. 142–143, the virtual difference and choice of scalar character; §5.25.3, pp. 138–139, including Theorem 5.25.2(2), for the constituent and induction notation; §5.7, Definition 5.7.1, p. 107.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.4, pp. 142–143; §5.25.3, Theorem 5.25.2(2), pp. 138–139; §5.7, Definition 5.7.1, p. 107.

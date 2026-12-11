@@ -27,4 +27,4 @@ the contribution of the $q(q-1)/2$ cuspidal representations of dimension $q-1$.
 ## Sources
 
 - A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), arXiv:0712.4051v1, §2.3, p. 11, immediately before and after Exercise 2.10 (squared-degree sums), and §3.4, paragraph after Corollary 3.31, p. 27.
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §4.1, Theorem 4.1.1(ii), p. 61 (general degree-square identity), and §5.25.4, p. 144 (families and degrees; the completeness argument there counts classes).
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §4.1, Theorem 4.1.1(ii), p. 61; §5.25.4, p. 144.

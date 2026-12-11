@@ -29,4 +29,4 @@ Attach Conjugacy classes of GL₂ over a finite field of odd order.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.4, definition on p. 141 and induced-character calculation on p. 142; §5.25.1, pp. 136–137, for the elliptic eigenvalues.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.4, pp. 141–142; §5.25.1, pp. 136–137.

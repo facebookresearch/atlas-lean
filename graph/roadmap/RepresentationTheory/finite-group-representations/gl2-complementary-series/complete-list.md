@@ -33,5 +33,5 @@ Missing statement prerequisites: the Borel induction indexed by two diagonal cha
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.2, p. 138; §5.25.3, Theorem 5.25.2, p. 139; §5.25.4, concluding count and completeness statement, p. 144.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.2, p. 138; §5.25.3, Theorem 5.25.2, p. 139; §5.25.4, p. 144.
 - A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), arXiv:0712.4051v1, §2.3, p. 11 (counts by principal-series degree), and §3.4, p. 27 (remaining count and degree).
