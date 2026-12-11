@@ -22,7 +22,7 @@ Continuity of $f$ itself is a hypothesis: corners are allowed, jumps of $f$ are 
 
 - [Derivative function of a sealed-end mode](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode.md): the derivative of the cosine term has multiplier $-q_n$ and a sine factor.
 - [Pointwise derivative of a Dirichlet sine eigenfunction](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-has-deriv-at.md): rescaling the argument by $1/L$ and removing the normalization gives the factor $q_n\cos(q_nt)$.
-- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../convergence-of-fourier-series/dirichlet-pointwise-convergence.md): after identifying the coefficients of the piecewise derivative and rescaling the period, its symmetric sums recover the derivative at its continuity points.
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the pointwise convergence input for the differentiated series; the steps connecting it to Lebl's hypotheses are in the Expansion.
 
 ## Expansion
 
