@@ -28,10 +28,8 @@ assigned a clique and each column an independent set; the table entry is true ex
 the two assigned sets intersect. Empty rectangles, cliques, and independent sets are allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, clique and independent set example, pp. 15–16, and
-Exercises 1.2 and 1.6, pp. 29–30.
-The representation uses the unique-intersection promise; it does not assert a protocol cost. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem unambiguous_clique_stable_representation {X Y : Type*} (f : X → Y → Bool) (r : ℕ) :
     (∃ (A : Fin r → Set X) (B : Fin r → Set Y),
       (∀ x y, f x y = true ↔ ∃ i, x ∈ A i ∧ y ∈ B i) ∧
