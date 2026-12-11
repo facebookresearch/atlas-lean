@@ -23,19 +23,20 @@ example (f : ℝ → ℝ) : generator (fun x => x - x ^ 4) (fun x => x * (1 - x)
 example (ε : ℝ) : generator (fun x => x - x ^ 4) (fun x => x * (1 - x)) id ε Real.log 1 =
     -(ε ^ 2) / 2 := by
   rw [generator_log _ _ _ _ zero_lt_one]
-  simp
+  simp [neg_div]
 
 -- Both right derivatives at extinction are one. The positive stochastic growth rate
 -- at zero coexists with the interior common zero above.
 example : Tendsto (generator (fun x => x - x ^ 4) (fun x => x * (1 - x)) id 0 Real.log)
     (𝓝[>] 0) (𝓝 (1 / 2 : ℝ)) := by
-  have hb := (hasDerivAt_id (0 : ℝ)).sub ((hasDerivAt_id (0 : ℝ)).pow 4)
+  have hb := (hasDerivAt_id (0 : ℝ)).sub (hasDerivAt_pow 4 (0 : ℝ))
   have hσ := (hasDerivAt_id (0 : ℝ)).mul
     ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub (hasDerivAt_id (0 : ℝ)))
+  norm_num [Pi.sub_def, id_def] at hb
+  norm_num [Pi.mul_def, Pi.sub_def, id_def] at hσ
   have h := tendsto_environmental_logDrift (b := fun x => x - x ^ 4)
     (σ := fun x => x * (1 - x)) id (β := 1) (s := 1) (by norm_num) (by norm_num)
-    (by convert hb.hasDerivWithinAt using 1 <;> norm_num)
-    (by convert hσ.hasDerivWithinAt using 1 <;> norm_num)
+    hb.hasDerivWithinAt hσ.hasDerivWithinAt
   norm_num at h ⊢
   exact h
 
