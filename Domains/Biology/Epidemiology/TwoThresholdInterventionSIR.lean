@@ -61,6 +61,9 @@ right derivatives at every `t ≥ 0`, so that the reproduction number may jump.
   stable and locally attractive, relative to its relay state.
 * `endemic_int_compare`: `E_int` has more susceptible and fewer infected and recovered
   individuals than `E_nat`.
+* `switchedSystem_equilibria`: the proposition in one statement: the infection-free saddle, the
+  four cases, the stability of every endemic equilibrium and the comparison of `E_int` with
+  `E_nat`.
 -/
 
 @[expose] public section
@@ -1352,6 +1355,70 @@ theorem stable_of_mem_endemicEquilibria (p : Policy) {x : ℝ × ℝ} (hx : x �
     exact (isSwitchedEquilibrium_iff _ _ _ _).2 ⟨isEquilibrium_endemic p.ρ
       (zero_lt_one.trans p.one_lt_R₀int).ne', fun _ => h,
       fun h' => absurd h' (by decide)⟩
+
+/-- **Endemic equilibria of the SIR model with a two-threshold intervention switch.** Take a
+two-threshold intervention policy: `0 < ρ < 1`, basic reproduction numbers `R₀nat > R₀int > 1`
+without and with intervention, and thresholds `0 < Inat < Iint < 1`. The switched system follows
+`I' = R₀ S I - I`, `S' = -R₀ S I - ρ S + ρ` (right derivatives at every `t ≥ 0`, with `I` and `S`
+continuous), where `R₀` is `R₀int` while the intervention is on and `R₀nat` otherwise. The
+intervention starts when `I` reaches `Iint` and is revoked when `I` falls to `Inat`. An
+equilibrium is a point `(I, S)` with a relay state whose constant trajectory solves the system
+and keeps that state; it is endemic when `I > 0`. Write `E_nat = (I*_nat, S*_nat)` and
+`E_int = (I*_int, S*_int)` for the endemic equilibria `((1 - 1/R₀) ρ, 1/R₀)` of the flows with
+constant `R₀ = R₀nat` and `R₀ = R₀int`. Then:
+
+* `(0, 1)` is an equilibrium with the intervention off, and the linearization of the flow with
+  `R₀ = R₀nat` there has the eigenvalue `R₀nat - 1 > 0`, with eigenvector
+  `(R₀nat - 1 + ρ, -R₀nat) ≠ 0`, and the eigenvalue `-ρ < 0`, with eigenvector `(0, 1)`: a saddle;
+* there is no endemic equilibrium if `I*_int < Inat` and `Iint < I*_nat`;
+* `E_nat` is the only one if `I*_int < Inat` and `I*_nat < Iint`;
+* `E_int` is the only one if `Inat < I*_int` and `Iint < I*_nat`;
+* `E_nat` and `E_int` are the two endemic equilibria, and they differ, if `Inat < I*_int` and
+  `I*_nat < Iint`;
+* every endemic equilibrium `x` is stable in a relay state `r` that it is an equilibrium with:
+  for every `ε > 0` there is `δ > 0` such that each solution started in state `r` within `δ` of
+  `x` stays within `ε` of `x` for all `t ≥ 0`, and each solution started in state `r` close
+  enough to `x` converges to `x`;
+* `E_int` has more susceptible and fewer infected and recovered individuals than `E_nat`:
+  `S*_nat < S*_int`, `I*_int < I*_nat` and `1 - I*_int - S*_int < 1 - I*_nat - S*_nat`.
+
+Distances are the larger of the two coordinate distances.
+
+Source: Dmitrii Rachinskii and Samiha Rouf, *Dynamics of SIR model with heterogeneous response
+to intervention policy*, arXiv:2103.07989 (2021), Section 2.3: the saddle `(0, 1)`,
+Proposition 1, and the remark after it. -/
+theorem switchedSystem_equilibria (p : Policy) :
+    (IsSwitchedEquilibrium p false 0 1 ∧
+      jacobian p.R₀nat p.ρ 0 1 *ᵥ ![p.R₀nat - 1 + p.ρ, -p.R₀nat] =
+        (p.R₀nat - 1) • ![p.R₀nat - 1 + p.ρ, -p.R₀nat] ∧
+      ![p.R₀nat - 1 + p.ρ, -p.R₀nat] ≠ 0 ∧ 0 < p.R₀nat - 1 ∧
+      jacobian p.R₀nat p.ρ 0 1 *ᵥ ![0, 1] = (-p.ρ) • ![0, 1] ∧ -p.ρ < 0) ∧
+    (endemicInfected p.R₀int p.ρ < p.Inat → p.Iint < endemicInfected p.R₀nat p.ρ →
+      endemicEquilibria p = ∅) ∧
+    (endemicInfected p.R₀int p.ρ < p.Inat → endemicInfected p.R₀nat p.ρ < p.Iint →
+      endemicEquilibria p = {endemic p.R₀nat p.ρ}) ∧
+    (p.Inat < endemicInfected p.R₀int p.ρ → p.Iint < endemicInfected p.R₀nat p.ρ →
+      endemicEquilibria p = {endemic p.R₀int p.ρ}) ∧
+    (p.Inat < endemicInfected p.R₀int p.ρ → endemicInfected p.R₀nat p.ρ < p.Iint →
+      endemicEquilibria p = {endemic p.R₀nat p.ρ, endemic p.R₀int p.ρ} ∧
+        endemic p.R₀nat p.ρ ≠ endemic p.R₀int p.ρ) ∧
+    (∀ x ∈ endemicEquilibria p, ∃ r, IsSwitchedEquilibrium p r x.1 x.2 ∧
+      (∀ ε > 0, ∃ δ > 0, ∀ I S : ℝ → ℝ, IsSwitchedSolution p r I S →
+        dist (I 0, S 0) x < δ → ∀ t, 0 ≤ t → dist (I t, S t) x < ε) ∧
+      ∃ δ > 0, ∀ I S : ℝ → ℝ, IsSwitchedSolution p r I S → dist (I 0, S 0) x < δ →
+        Tendsto (fun t => (I t, S t)) atTop (𝓝 x)) ∧
+    (endemicSusceptible p.R₀nat < endemicSusceptible p.R₀int ∧
+      endemicInfected p.R₀int p.ρ < endemicInfected p.R₀nat p.ρ ∧
+      1 - endemicInfected p.R₀int p.ρ - endemicSusceptible p.R₀int <
+        1 - endemicInfected p.R₀nat p.ρ - endemicSusceptible p.R₀nat) := by
+  have hnat : 1 < p.R₀nat := p.one_lt_R₀int.trans p.R₀int_lt_R₀nat
+  refine ⟨⟨isSwitchedEquilibrium_infectionFree p, jacobian_infectionFree_mulVec_unstable _ _,
+    fun h => ?_, by linarith, jacobian_infectionFree_mulVec_stable _ _, by linarith [p.ρ_pos]⟩,
+    fun h₁ h₂ => endemicEquilibria_eq_empty p h₁ h₂, fun h₁ h₂ => endemicEquilibria_eq_nat p h₁ h₂,
+    fun h₁ h₂ => endemicEquilibria_eq_int p h₁ h₂, fun h₁ h₂ => endemicEquilibria_eq_pair p h₁ h₂,
+    fun _ hx => stable_of_mem_endemicEquilibria p hx, endemic_int_compare p⟩
+  have h1 : p.R₀nat = 0 := by simpa using congrFun h 1
+  linarith
 
 /-- **The switched system keeps the domain invariant.** For a policy `p`, every solution of the
 switched system that starts in `I, S ≥ 0`, `I + S ≤ 1` stays there for all `t ≥ 0`.

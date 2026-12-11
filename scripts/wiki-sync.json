@@ -70398,6 +70398,7 @@
 "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.reproductionNumber_of_iff": "e568cf7d7b2484c9",
 "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.stable_of_mem_endemicEquilibria": "9390522d59a51a14",
 "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.susceptibleRate": "38f90345fd3b2aaf",
+"Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.switchedSystem_equilibria": "14c2c04189d11218",
 "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.tendsto_int": "5869053de6bfd693",
 "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.tendsto_nat": "bad009a3013b1152",
 "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.trace_jacobian_endemic": "70d52163c406ba48",
