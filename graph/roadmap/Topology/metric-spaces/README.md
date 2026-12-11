@@ -9,6 +9,7 @@ Metric, pseudometric and extended metric spaces: balls, boundedness and diameter
 - [The distance to a nonempty set vanishes exactly on its closure](distance-to-a-set-vanishes-exactly-on-the-closure.md)
 - [Dilations and similarities](dilations-and-similarities/README.md)
 - [Distances between orbits](distances-between-orbits/README.md)
+- [Hausdorff distance between sets](hausdorff-distance-between-sets/README.md)
 - [Lipschitz maps](lipschitz-maps/README.md)
 - [Metric on the orbit space of an isometric action](metric-on-the-orbit-space-of-an-isometric-action/README.md)
 - [Minkowski dimension](minkowski-dimension/README.md)
