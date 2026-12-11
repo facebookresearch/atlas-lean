@@ -43,15 +43,22 @@ def monochromaticPrimeProgressions : Prop :=
     (∀ n ∈ S, ∃ p : ℕ, p.Prime ∧ (p : ℤ) = n) ∧ ∃ γ : Fin r, ∀ n ∈ S, c n = γ
 
 /--
-Resolved true: with `r` colours one colour class contains a set of primes of relative upper density
-at least `1/r`, and Green and Tao proved (Theorem 1.2) that every set of primes of positive relative
-upper density contains arithmetic progressions of every length; erdosproblems.com/1187 records this
-answer. Source: T. F. Bloom, Erdős Problems, Problem #1187, https://www.erdosproblems.com/1187
-(status SOLVED); resolution: B. Green and T. Tao, The primes contain arbitrarily long arithmetic
-progressions, Ann. of Math. (2) 167 (2008), 481-547, Theorem 1.2: every set of primes of positive
-relative upper density contains arbitrarily long arithmetic progressions; with r colours some colour
-class has relative upper density ≥ 1/r (erdosproblems.com/1187),
-https://doi.org/10.4007/annals.2008.167.481.
+**Every finite colouring has monochromatic progressions of primes.** For every $k \ge 3$ and every
+colouring of the integers with finitely many colours there is a monochromatic set of $k$ primes in
+arithmetic progression.
+
+This resolves
+[Erdős Problem 1187 (monochromatic progressions of primes)](monochromatic-prime-progressions.md),
+the statement recorded as a proposition, in the affirmative.
+
+The statement above is proved in the library and was checked independently by the maintainers on
+10 December 2026 (all checks passed).
+
+Source: T. F. Bloom, Erdős Problems, Problem #1187, https://www.erdosproblems.com/1187.
+
+Source: B. Green and T. Tao, The primes contain arbitrarily long arithmetic progressions, Ann. of
+Math. (2) 167 (2008), 481–547, https://doi.org/10.4007/annals.2008.167.481, Theorem 1.2 (proves
+this).
 -/
 public theorem monochromaticPrimeProgressions_holds : monochromaticPrimeProgressions := by
   intro k _hk r c

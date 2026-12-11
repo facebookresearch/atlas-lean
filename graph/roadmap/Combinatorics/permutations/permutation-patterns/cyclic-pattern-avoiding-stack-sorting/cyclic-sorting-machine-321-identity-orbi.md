@@ -1,4 +1,4 @@
-# Eventual periodicity of the identity under $SC_{(321)}$
+# Eventual periodicity of the identity under $SC_{[321]}$
 
 Let $n \ge 4$, let
 $c = \lceil (2n-1)/3 \rceil$, and let $SC_{[321]}^k$ be the $k$-fold iterate of the cyclic

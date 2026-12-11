@@ -11,7 +11,7 @@ A monoid presentation $\mathrm{Mon}\langle A \mid u_1 = 1, \dots, u_k = 1 \rangl
 3. $M$ is word-hyperbolic;
 4. the Diophantine problem for $M$ is undecidable.
 
-The monoid is fixed and the system of equations is the input. Since the trivial group has decidable Diophantine problem, the theorem shows that decidability of the Diophantine problem does not pass from the group of units to a special monoid, and that the decidability of the Diophantine problem in [hyperbolic groups](../../geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) (Dahmani and Guirardel) does not extend to word-hyperbolic monoids, answering two questions of Garreta and Gray. The source notes that an explicit example with $71$ defining relations can be constructed (Remark 1).
+The monoid is fixed and the system of equations is the input. Since the trivial group has decidable Diophantine problem, the theorem shows that decidability of the Diophantine problem does not pass from the group of units to a special monoid, and that the decidability of the Diophantine problem in [hyperbolic groups](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) (Dahmani and Guirardel) does not extend to word-hyperbolic monoids, answering two questions of Garreta and Gray. The source notes that an explicit example with $71$ defining relations can be constructed (Remark 1).
 
 ## Depends on
 
