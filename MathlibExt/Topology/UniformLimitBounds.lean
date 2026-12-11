@@ -14,12 +14,12 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.MetricSpace.Lipschitz
 
 /-!
-# Boundedness and Lipschitz bounds under pointwise and uniform limits
+# Boundedness and Lipschitz properties under pointwise and uniform limits
 
 Peaks of height one at distinct points do not obstruct pointwise convergence to zero but do
 obstruct uniform convergence. A uniformly convergent sequence with bounded limit is eventually
-bounded, and a common bound or a common Lipschitz constant passes to a pointwise limit. A common
-Lipschitz constant is needed: Lipschitz functions can converge uniformly to $\sqrt x$.
+bounded, and a common bound passes to a pointwise limit. Lipschitz functions can converge
+uniformly to $\sqrt x$, which is not Lipschitz.
 -/
 
 public section
@@ -165,17 +165,5 @@ theorem exists_lipschitz_tendstoUniformlyOn_sqrt :
       ring
     rw [this, le_div_iff₀ (by positivity)] at h
     linarith
-
-/-- **A common Lipschitz constant passes to a pointwise limit.** Let $S\subseteq\mathbb R$,
-$K\ge0$, and let $f_n:S\to\mathbb R$ all be Lipschitz on $S$ with constant $K$. If $f_n\to f$
-pointwise on $S$, then $f$ is Lipschitz on $S$ with constant $K$.
-
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.18(b), p. 245,
-https://www.jirka.org/ra/. -/
-theorem lipschitzOnWith_of_tendsto {f : ℕ → ℝ → ℝ} {F : ℝ → ℝ} {S : Set ℝ} {K : NNReal}
-    (hL : ∀ n, LipschitzOnWith K (f n) S)
-    (hp : ∀ x ∈ S, Tendsto (fun n ↦ f n x) atTop (𝓝 (F x))) : LipschitzOnWith K F S :=
-  LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦
-    le_of_tendsto' ((hp x hx).dist (hp y hy)) fun n ↦ (hL n).dist_le_mul x hx y hy
 
 end Real

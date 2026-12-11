@@ -44,12 +44,19 @@ example (F : ℝ → ℝ) (hp : ∀ x ∈ Icc (0 : ℝ) 1, Tendsto (fun n : ℕ 
 example : ¬ ∃ K, LipschitzOnWith K (fun x : ℝ ↦ √x) (Icc 0 1) :=
   Real.exists_lipschitz_tendstoUniformlyOn_sqrt.choose_spec.2.2
 
--- A common Lipschitz constant `2` for `x / (n + 1) + x` passes to the pointwise limit.
+-- The square-root example has no common Lipschitz constant; with one (here `2`), Mathlib's
+-- closedness of Lipschitz maps passes it to the pointwise limit, as Exercise 6.2.18(b) asks.
 example (F : ℝ → ℝ) (hp : ∀ x ∈ (univ : Set ℝ),
     Tendsto (fun n : ℕ ↦ x / ((n : ℝ) + 1) + x) atTop (𝓝 (F x))) :
     LipschitzOnWith 2 F univ := by
-  refine Real.lipschitzOnWith_of_tendsto (fun n ↦ LipschitzOnWith.of_dist_le_mul fun x _ y _ ↦ ?_)
-    hp
+  -- Mathlib: Lipschitz maps with a fixed constant form a closed set for pointwise convergence.
+  refine lipschitzOnWith_iff_restrict.mpr <|
+    (isClosed_setOfPred_lipschitzWith (α := (univ : Set ℝ)) (β := ℝ) 2).mem_of_tendsto
+      (tendsto_pi_nhds.mpr (fun x : (univ : Set ℝ) ↦ hp x x.2) :
+        Tendsto (fun n : ℕ ↦ (univ : Set ℝ).domRestrict (fun x ↦ x / ((n : ℝ) + 1) + x)) atTop
+          (𝓝 ((univ : Set ℝ).domRestrict F)))
+      (.of_forall fun n ↦ LipschitzOnWith.to_restrict ?_)
+  refine LipschitzOnWith.of_dist_le_mul fun x _ y _ ↦ ?_
   rw [Real.dist_eq, Real.dist_eq]
   have hn : (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]; linarith [n.cast_nonneg (α := ℝ)]
