@@ -22,11 +22,11 @@ $$
 
 ## Expansion
 
-Supply the matching lower bound for the row-integral formula, stated without a proof in Example 5.17, p. 99.
+Supply the matching lower bound in the proof of the row-integral formula; the equality is stated in Example 5.17, p. 99, and its proof is posed as an exercise in Exercise 5.5, p. 121.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=10), §5.2, Example 5.17, printed p. 99; Definition 5.12 and the supremum characterization (5.3), p. 95.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §5.2, Example 5.17, p. 99](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=10), states the norm equality. Its proof is posed as an exercise in [Exercise 5.5, p. 121](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=32). The operator norm and its supremum characterizations are (5.2)–(5.3), p. 95; their equivalence is posed as an exercise in Exercise 5.1, p. 120.
 
 ## Related topics
 
