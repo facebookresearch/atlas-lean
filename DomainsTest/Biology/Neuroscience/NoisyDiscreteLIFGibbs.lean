@@ -13,7 +13,7 @@ import Mathlib.Tactic.NormNum
 open Neuroscience.NoisyDiscreteLIF
 
 -- Equality at threshold takes the reset branch, including the self-synaptic input.
-example : oneNeuronStep 1 (1 / 2) (1 / 2) (1 / 2) 1 1 (-2) = -1 := by
+example : oneNeuronStep 1 (1 / 2) 2 (1 / 2) 1 1 (-2) = 1 / 2 := by
   norm_num [oneNeuronStep]
 
 -- On a silent step the self-synaptic input vanishes and the leak retains voltage.
