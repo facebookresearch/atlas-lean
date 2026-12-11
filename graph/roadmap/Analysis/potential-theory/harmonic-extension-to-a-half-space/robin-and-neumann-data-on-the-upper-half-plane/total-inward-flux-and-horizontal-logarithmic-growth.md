@@ -16,14 +16,10 @@ It vanishes exactly when $Q=0$. Thus even a datum that is zero outside a bounded
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
-## Proof depends on
-
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): pass to the limit in the integrable remainder after removing the common logarithmic term.
-
 ## Expansion
 
-Attach the far-field comparison of the translated and untranslated logarithms for rapidly decreasing data at fixed height in Remark 5.3.5(b), p. 202.
+Attach a justification of the fixed-height far-field comparison used in Remark 5.3.5(b), p. 202, which identifies the growing term without a dominated-remainder estimate.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=212), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.3.4, Remark 5.3.5(b), p. 202, applied to the integral (5.3.25), p. 201; zero-flux condition (5.3.24).
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=212), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.3.4, Remark 5.3.5(b), p. 202, applied to the integral (5.3.25), p. 201; zero-flux condition (5.3.24). The comparison and coefficient are Ivrii’s; the continuous, rapidly decreasing class here is a sufficient setting for the integral.
