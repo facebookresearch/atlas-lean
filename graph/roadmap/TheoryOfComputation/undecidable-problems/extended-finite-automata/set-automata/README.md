@@ -26,7 +26,10 @@ Emptiness behaves differently. Rubtsov and Vyalyi show that testing whether a no
 ## Definitions and proof ingredients
 
 - [Languages accepted by deterministic set automata](deterministic-set-languages.md)
+- [Configurations of a one-tape Turing recognizer](configurations-of-a-turing-recognizer.md)
 - [Accepting computation histories](accepting-computation-histories.md)
+- [Nonacceptance by a Turing machine is not recognizable](nonacceptance-by-a-turing-machine.md)
+- [Emptiness of a Turing machine’s accepted language is not recognizable](emptiness-of-turing-machine-languages.md)
 - [Recognizing invalid computations with a set automaton](recognizing-invalid-computations.md)
 - [Proof reductions for regularity and deterministic realizability](language-class-reductions.md)
 

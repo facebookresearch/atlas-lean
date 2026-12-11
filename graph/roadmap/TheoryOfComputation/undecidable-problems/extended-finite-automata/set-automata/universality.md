@@ -4,7 +4,7 @@ No algorithm, given a finite description of a nondeterministic set automaton $A$
 
 ## Proof idea
 
-The invalid-computation argument turns absence of an accepting computation into universality. If the Turing machine has no accepting computation on any input, every word is invalid. If it has one, the word encoding that computation is missing. Thus a semi-decision procedure for universality would semi-decide emptiness for Turing machines, not just test whether a particular proposed history is valid.
+The invalid-computation argument turns absence of an accepting computation into universality. If the Turing machine has no accepting computation on any input, every word is invalid. If it has one, the word encoding that computation is missing. Thus the constructed automaton is universal exactly when the Turing machine’s accepted language is empty. A semi-decision procedure for universality would recognize $E_{\mathrm{TM}}$, not merely test whether a proposed history is valid.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ The invalid-computation argument turns absence of an accepting computation into 
 ## Proof depends on
 
 - [Recognizing invalid computations with a set automaton](recognizing-invalid-computations.md)
-- [Emptiness is not recognizable](../../../computability/emptiness-and-equivalence-problems-for-programs/not-tm2-recognizable-empty.md)
+- [Emptiness of a Turing machine’s accepted language is not recognizable](emptiness-of-turing-machine-languages.md)
 - [Recognizability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 
 ## Sources
