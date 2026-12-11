@@ -220,9 +220,10 @@ blocks, $U$ has $k$ planar rotation blocks, an identity block of size $r$, and a
 identity block of size $s$, with $2k+r+s=n$. Thus no negative scalar block remains for
 determinant $+1$, and exactly one remains for determinant $-1$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Theorem 5.1, pp. 187–188, and
-Theorem 5.2, p. 190 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for
-positive dimension. The empty matrix case is derived here. -/
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Theorem 5.1, pp. 187–190
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), proves the determinant $+1$
+case. Theorem 5.2, p. 190, states the determinant $-1$ case; its proof is posed as an exercise in
+§5, p. 191. The empty matrix case is derived here. -/
 theorem exists_rotation_blocks_of_det_sign {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ)
     (hU : U ∈ orthogonalGroup (Fin n) ℝ) (s : Fin 2) (hs : U.det = (-1 : ℝ) ^ s.val) :
     ∃ (P : Matrix (Fin n) (Fin n) ℝ), P ∈ orthogonalGroup (Fin n) ℝ ∧
