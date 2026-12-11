@@ -184,8 +184,9 @@ $s\le t$.
 
 Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
 [§3, equation (4), p. 6](https://arxiv.org/pdf/1605.09726v4#page=6),
-for the two coordinate image filtrations. Their inclusion in the general
-one-parameter setting is derived here. -/
+for the two coordinate image filtrations. The sentence before
+[equation (5), pp. 7–8](https://arxiv.org/pdf/1605.09726v4#page=8) gives their inclusion
+on a coordinate line. The inclusion over an arbitrary linear order is derived here. -/
 theorem imageMinus_le_imagePlus (t : {t : T // t ∉ c}) : imageMinus V c t ≤ imagePlus V c t := by
   refine iSup_le fun s ↦ le_iInf fun r ↦ ?_
   exact range_mono V t.val (a := ⟨s.val, (lower_lt_upper c s.2 t.2).le⟩)
@@ -199,8 +200,9 @@ $r\in c^+$.
 
 Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
 [§3, equation (4), p. 6](https://arxiv.org/pdf/1605.09726v4#page=6),
-for the two coordinate kernel filtrations. Their inclusion in the general
-one-parameter setting is derived here. -/
+for the two coordinate kernel filtrations. The sentence before
+[equation (5), pp. 7–8](https://arxiv.org/pdf/1605.09726v4#page=8) gives their inclusion
+on a coordinate line. The inclusion over an arbitrary linear order is derived here. -/
 theorem kernelMinus_le_kernelPlus (t : c) : kernelMinus V c t ≤ kernelPlus V c t := by
   refine iSup_le fun r ↦ le_iInf fun s ↦ ?_
   exact ker_mono V t.val (a := ⟨r.val, r.2.2⟩) (b := ⟨s.val, (lower_lt_upper c t.2 s.2).le⟩)
@@ -239,8 +241,8 @@ $\rho_{ts}(\operatorname{Im}^+_{cs})=\operatorname{Im}^+_{ct}$.
 Source: J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
 [§3, Corollary 3.5, p. 10](https://arxiv.org/pdf/1605.09726v4#page=10),
 for image transport of rectangle spaces of pointwise finite-dimensional bimodules
-satisfying (2). The one-parameter assertion with only the source image-chain condition
-is derived here. -/
+satisfying (2). The one-parameter assertion with only the chain condition on the images
+in $V_s$ is derived here. -/
 theorem map_imagePlus (s t : {t : T // t ∉ c}) (hst : s.val ≤ t.val)
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF) :
     (imagePlus V c s).map (V.map (homOfLE hst)).hom = imagePlus V c t := by
