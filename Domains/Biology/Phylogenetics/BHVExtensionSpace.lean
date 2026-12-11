@@ -65,15 +65,15 @@ noncomputable def interiorTree {n : ℕ} (x : WeightedTree n) : TreeSpace n := b
     exact x.property (side C (thick hC)) (side D (thick hD))
       (by simpa [w, thick hC] using hC) (by simpa [w, thick hD] using hD)
 
-private def inverseSide {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (C : Finset (Fin (n + 1))) :=
+private def inverseSide {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) (C : Finset (Fin (n + 1))) :=
   Finset.univ.filter fun a => f a ∈ C
 
-/-- Pull back a side `C` of a split along an inclusion of labeled leaf sets, taking its
+/-- Pull back a side `C` of a split along a map of finite labeled leaf sets, taking its
 complement if necessary so the resulting side avoids the distinguished retained label zero.
 The side can be empty even if `C` is nonempty.
 
 Sources: Grindstaff and Owen, arXiv:1807.04235, paragraph following Definition 2.4. -/
-def orientedSide {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) (C : Finset (Fin (n + 1))) :=
+def orientedSide {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) (C : Finset (Fin (n + 1))) :=
   let A := Finset.univ.filter fun a => f a ∈ C
   if f 0 ∈ C then Aᶜ else A
 
@@ -93,7 +93,7 @@ private theorem side_of_projection {m n : ℕ} {f : Fin (m + 1) ↪ Fin (n + 1)}
   · exact congrArg Subtype.val (Option.some.inj h)
   · contradiction
 
-private theorem compatible_orientedSide {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+private theorem compatible_orientedSide {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1))
     {C D : Finset (Fin (n + 1))} (h : Compatible C D) :
     Compatible (orientedSide f C) (orientedSide f D) := by
   have core : Compatible (inverseSide f C) (inverseSide f D) := by
@@ -269,6 +269,42 @@ theorem orthantPiece_nonempty_iff {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) 
     let x : WeightedTree n := ⟨v, fun a b ha hb => hO a (hm ha) b (hm hb)⟩
     exact ⟨x, (mem_orthantPiece_iff f O T x).mpr ⟨hv, Subtype.ext he⟩⟩
 
+/-- Every nonnegatively weighted tree on a nonempty finite leaf set extends along every
+inclusion into a larger finite label set: leaf restriction is surjective, including at faces
+where pendant or internal lengths vanish.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, Lemma 3.3 and Theorem 3.12; the boundary
+case follows here by lifting the compatible positive splits along a retraction of labels. -/
+theorem restrictTree_surjective {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1)) :
+    Function.Surjective (restrictTree f) := by
+  classical
+  intro T
+  let r := Function.invFun f
+  have hr (a) : r (f a) = a := Function.leftInverse_invFun f.injective a
+  have hside (s : EdgeSplit m) : orientedSide f (orientedSide r s.val) = s.val := by
+    ext a
+    by_cases hz : r 0 ∈ s.val <;> simp [orientedSide, hz, hr, s.property.1]
+  let lift (s : EdgeSplit m) : EdgeSplit n := ⟨orientedSide r s.val,
+    by by_cases hz : r 0 ∈ s.val <;> simp [orientedSide, hz], by
+      by_cases hz : r 0 ∈ s.val
+      · exact ⟨f 0, by simp [orientedSide, hz, hr, s.property.1]⟩
+      · obtain ⟨a, ha⟩ := s.property.2
+        exact ⟨f a, by simp [orientedSide, hz, hr, ha]⟩⟩
+  have hp (s) : splitProjection f (lift s) = some s := by
+    unfold splitProjection
+    split
+    · exact congrArg some (Subtype.ext (hside s))
+    · rename_i hn
+      exact (hn (by change (orientedSide f (orientedSide r s.val)).Nonempty; rw [hside];
+                    exact s.property.2)).elim
+  let O := lift '' {s | 0 < T.val s}
+  have hO : ∀ a ∈ O, ∀ b ∈ O, Compatible a.val b.val := by
+    rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+    exact compatible_orientedSide r (T.property a b ha hb)
+  obtain ⟨x, hx⟩ := (orthantPiece_nonempty_iff f T O hO).mpr fun s hs =>
+    ⟨lift s, ⟨s, hs, rfl⟩, hp s⟩
+  exact ⟨x, ((mem_orthantPiece_iff f O T x).mp hx).2⟩
+
 /-- The split-weight vectors in each extension piece are convex: for a pairwise compatible
 allowed family `O`, two trees in the cell, and nonnegative coefficients `a + b = 1`, another
 tree in the cell has their coordinatewise weighted average. Deleted coordinates stay free.
@@ -332,6 +368,24 @@ theorem treeEDist_eq_chord {n : ℕ} {x y : WeightedTree n} (h : inCommonOrthant
   refine ⟨1, p, by simp [p], by simp [p], fun i hi => ?_, by simp [p]⟩
   obtain rfl : i = 0 := Nat.lt_one_iff.mp hi
   simpa [p] using h
+
+/-- Any pair of ambient trees on the same leaf set is at finite BHV distance: each can be
+joined to the zero-length tree by a segment in a single orthant.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, §2.2, the orthants share their cone point. -/
+theorem treeEDist_lt_top {n : ℕ} (x y : WeightedTree n) : treeEDist x y < ⊤ := by
+  let z : WeightedTree n := ⟨0, fun _ _ h _ => (lt_irrefl _ h).elim⟩
+  let p (i : ℕ) := if i = 0 then x else if i = 1 then z else y
+  let d := ∑ i ∈ Finset.range 2, edist (WithLp.toLp 2 (p i).val) (WithLp.toLp 2 (p (i + 1)).val)
+  have hd : treeEDist x y ≤ d := by
+    apply sInf_le
+    refine ⟨2, p, by simp [p], by simp [p], ?_, rfl⟩
+    intro i hi
+    have hi' : i = 0 ∨ i = 1 := by omega
+    rcases hi' with rfl | rfl
+    · simpa [p, inCommonOrthant, z] using x.property
+    · simpa [p, inCommonOrthant, z] using y.property
+  exact hd.trans_lt (ENNReal.sum_lt_top.mpr fun _ _ => edist_lt_top _ _)
 
 private abbrev Weights (n : ℕ) := EdgeSplit n → ℝ≥0
 
@@ -407,6 +461,20 @@ noncomputable def extensionEDist {n m k : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
     (g : Fin (k + 1) ↪ Fin (n + 1)) (T : WeightedTree m) (U : WeightedTree k) : ℝ≥0∞ :=
   ⨅ x : extensionSpace f T, ⨅ y : extensionSpace g U, treeEDist x.val y.val
 
+/-- The infimal BHV separation between two extension spaces on a common finite ambient leaf
+set is finite, even if the targets are incompatible and the extension spaces unbounded.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, §§2.2 and 3.4; derived here. -/
+theorem extensionEDist_lt_top {n m k : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+    (g : Fin (k + 1) ↪ Fin (n + 1)) (T : WeightedTree m) (U : WeightedTree k) :
+    extensionEDist f g T U < ⊤ := by
+  obtain ⟨x, hx⟩ := restrictTree_surjective f T
+  obtain ⟨y, hy⟩ := restrictTree_surjective g U
+  have hx' : x ∈ extensionSpace f T := by rwa [extensionSpace_eq_preimage]
+  have hy' : y ∈ extensionSpace g U := by rwa [extensionSpace_eq_preimage]
+  exact (iInf_le_of_le (⟨x, hx'⟩ : extensionSpace f T)
+    (iInf_le_of_le (⟨y, hy'⟩ : extensionSpace g U) le_rfl)).trans_lt (treeEDist_lt_top x y)
+
 /-- For two leaf inclusions into the same ambient label set and any two nonnegatively weighted
 target trees, their extension spaces have zero BHV separation if and only if a single ambient
 tree restricts to both targets. No boundedness of the original extension spaces is assumed.
@@ -467,7 +535,7 @@ Sources: Grindstaff and Owen, arXiv:1807.04235, Definition 2.4; derived here. -/
   split
   · exact congrArg some (Subtype.ext hs)
   · rename_i hn
-    exact (hn (hs ▸ q.property.2)).elim
+    exact (hn (by rw [hs]; exact q.property.2)).elim
 
 /-- Restricting a nonnegatively weighted tree to all its labels with the identity inclusion
 preserves every edge length and hence the tree itself.
@@ -477,7 +545,7 @@ Sources: Grindstaff and Owen, arXiv:1807.04235, Definition 2.4 and Remark 3.16. 
     restrictTree (Function.Embedding.refl _) x = x := by
   apply Subtype.ext
   funext p
-  simp [restrictTree, Matrix.partialIncidence_mulVec_apply]
+  simp [restrictTree, Matrix.partialIncidence_mulVec_apply, Finset.sum_filter]
 
 /-- If two distinct trees on the full label set restrict to the same tree on a smaller set,
 their singleton extension spaces have strictly greater separation than the sum of the two
