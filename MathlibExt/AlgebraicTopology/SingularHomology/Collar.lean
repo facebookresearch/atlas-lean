@@ -133,13 +133,10 @@ private lemma positive_iso (hB : IsClosed B) (G : AddCommGrpCat.{u}) (n : ℤ) :
     IsIso ((relativeSingularHomologyIntFunctor _ G n).map (includePositive c)) := by
   let F := relativeSingularHomologyIntFunctor _ G n
   let k := TopPair.excisionHom X c.neighborhood Bᶜ
-  have cover : (univ : Set X) ⊆ interior c.neighborhood ∪ interior Bᶜ := by
-    rw [c.openEmbedding.isOpen_range.interior_eq, hB.isOpen_compl.interior_eq]
-    intro x _; by_cases h : x ∈ B
-    · exact Or.inl (boundary_subset c h)
-    · exact Or.inr h
-  have : IsIso (F.map k) := TopPair.HomologyTheoryData.IsExcisive.isIso_map_excision
-    (E := singularHomologyIntData _ G) n X c.neighborhood Bᶜ cover
+  have : IsIso (F.map k) := TopPair.HomologyTheoryData.IsExcisive.isIso_map_excision_compl
+    (singularHomologyIntData _ G) n X c.neighborhood B (by
+      rw [hB.closure_eq, c.openEmbedding.isOpen_range.interior_eq]
+      exact boundary_subset c)
   change IsIso (F.map ((positiveExcisionIso c).hom ≫ k))
   erw [F.map_comp]
   exact ((F.mapIso (positiveExcisionIso c)) ≪≫ asIso (F.map k)).isIso_hom
@@ -197,11 +194,9 @@ private lemma projected_boundary (H : TopPair.HomologyTheoryData.{u} AddCommGrpC
     (n : ℤ) {D : TopPair.{u}} (k : D ⟶ TopPair.ofSubset c.neighborhood) :
     (H.Hₚ n).map k ≫ H.boundary n _ ≫ (H.H (n - 1)).map (projection c) =
       H.boundary n D ≫ (H.H (n - 1)).map (TopPair.Hom.snd k ≫ projection c) := by
-  let A := H.H (n - 1)
-  have h := (H.δ n (n - 1)).naturality k
-  change (H.Hₚ n).map k ≫ H.boundary n _ = H.boundary n D ≫ A.map (TopPair.Hom.snd k) at h
-  rw [← Category.assoc, h, Category.assoc]
-  exact congrArg (fun g => H.boundary n D ≫ g) (A.map_comp (TopPair.Hom.snd k) (projection c)).symm
+  rw [← Category.assoc, H.boundary_naturality n k, Category.assoc]
+  exact congrArg (fun g => H.boundary n D ≫ g)
+    ((H.H (n - 1)).map_comp (TopPair.Hom.snd k) (projection c)).symm
 
 /-- **Boundary of a class transported through a collar.** Under the relative collar comparison
 for a closed subspace $B$ of $X$, take the connecting homomorphism into the homology of the
