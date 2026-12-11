@@ -63,6 +63,7 @@ theorem extinctionBarrier_pos {b d : ℝ → ℝ} {xstar : ℝ} (hx : 0 < xstar)
       (div_pos (hbpos x h) (hdpos x h)).ne')
   · intro x h
     have hle := hmono (show x ∈ Icc 0 xstar from ⟨h.1.le, h.2⟩) hxmem h.2
+    change 0 ≤ Real.log (b x / d x)
     rw [← inv_div (d x) (b x), Real.log_inv]
     exact neg_nonneg.mpr (hle.trans_eq hlog)
   · exact ⟨0, ⟨le_rfl, hx.le⟩, Real.log_pos ((one_lt_div₀ (hdpos 0 ⟨le_rfl, hx.le⟩)).2 hzero)⟩
