@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that Lean files start with a copyright header.
 
-    scripts/check_copyright.py --all              every tracked Lean file (CI, via check.sh preflight)
+    scripts/check_copyright.py --all              every tracked Lean file but autoform/'s (CI, via check.sh preflight)
     scripts/check_copyright.py --base <git-ref>   files added or modified since <ref>
     scripts/check_copyright.py [--fix] FILE...    the given files
 
@@ -39,13 +39,21 @@ def problem(text: str) -> str | None:
     return "leading comment is not a copyright header"
 
 
+# AutoformBot's Lean files, under autoform/, are data of the engine rather than ATLAS's library: its probe templates,
+# which it fills and runs and whose leading imports it reads back, and its tests' fixture projects, whose bytes the
+# tests pin (source digests, golden reports). A header would hide the probes' imports from the engine and break the
+# pinned bytes, so they carry none; docs/contributing/code-style.md states the exception.
+NOT_ATLAS = (":(exclude)autoform/",)
+
+
 def tracked_files() -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z", "--", "*.lean"], check=True, capture_output=True).stdout
+    out = subprocess.run(["git", "ls-files", "-z", "--", "*.lean", *NOT_ATLAS], check=True, capture_output=True).stdout
     return [f for f in out.decode().split("\0") if f]
 
 
 def changed_files(base: str) -> list[str]:
-    out = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AMR", f"{base}...HEAD", "--", "*.lean"],
+    out = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AMR", f"{base}...HEAD", "--", "*.lean",
+                          *NOT_ATLAS],
                          check=True, capture_output=True, text=True).stdout
     return [f for f in out.splitlines() if f and Path(f).is_file()]
 

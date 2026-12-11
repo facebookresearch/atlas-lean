@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "autoform"
+version = "0.7.0"
+description = "Markdown-blueprint roadmaps for Lean projects"
+license = "Apache-2.0"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "psutil>=5.9",
+    # Lake 4.32 reads TOML 1.0. Tomli 2.4 enables TOML 1.1 syntax, so use the
+    # same pinned 1.0 parser on every supported Python version.
+    "tomli>=2.3.1,<2.4",
+    # The blueprint checks predict what the generated MkDocs site publishes.
+    # Anchor prediction runs the configured renderer itself rather than
+    # approximating it, so these are runtime requirements, not build extras.
+    # Pinned to the Pages workflow's versions, so checks judge the published page.
+    "markdown==3.10.3",
+    "pymdown-extensions==11.0.1",
+    # Evidence is judged on what a browser shows. That needs HTML5 tree
+    # construction, not tokenising: browsers repair malformed markup rather than
+    # reject it, and the repair decides what stays hidden.
+    "html5lib>=1.1,<2",
+    # Reads blueprint/links/, the literature-links annotations that carry articles' facts (#601).
+    "literature-links @ git+https://github.com/mathlib-initiative/literature-links@e7eeafb823eb3bc64a8ab2077cd3569f572d459f",
+]
+
+[project.scripts]
+autoform = "autoform_cli.__main__:main"
+autoform-visualize = "autoform_cli.ui.visualize:main"
+
+[project.optional-dependencies]
+# Empty, and used by nothing since the plugin launch commands went; kept only so uv.lock
+# (whose provides-extras lists it) stays in step. Drop it with the next lock refresh.
+repl = []
+browser = [
+    "playwright==1.62.0",
+]
+dev = [
+    "mkdocs>=1.6,<2",
+    "mkdocs-material>=9.5,<10",
+    "mkdocs-literate-nav>=0.6,<1",
+    "pytest>=7.0",
+    # Runs the real-Lean skeleton tests on every CI core.
+    "pytest-xdist>=3.6,<4",
+    "ruff>=0.4",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["autoform_cli"]
+
+[tool.hatch.metadata]
+# literature-links is not on PyPI; it installs from the commit its 1.0.2 tag names.
+allow-direct-references = true
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.per-file-target-version]
+# Generated projects' CI runs this helper with the runner's python3, which can be 3.10.
+"autoform_cli/templates/github/autoform_audit.py" = "py310"
+

@@ -170,6 +170,45 @@ lemma ons_sum_indicator_eq_visitCount
   rw [ons_visitCount_eq_card_filter, Finset.card_eq_sum_ones,
     Finset.sum_filter]
 
+/-- Let `2 < L`, `n ≠ 0`, and let `loop : Fin n → ons_Dart L` have no U-turns
+(`(loop k).2 ≠ (loop (k + 1)).2 + 2` for every `k`). If the decidable predicate `P` on `Fin n`
+holds at `k` exactly when `loop k = e` or `loop (k + 1) = ons_dartRev L e`, then the number of
+indices `k` with `P k` is the number of visits to `e` plus the number of visits to
+`ons_dartRev L e`. -/
+private lemma ons_sum_indicator_cross_eq_visits
+    (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
+    (loop : Fin n → ons_Dart L)
+    (hnonUturn : ∀ k : Fin n,
+      (loop k).2 ≠ (loop (k + 1)).2 + 2)
+    (e : ons_Dart L) {P : Fin n → Prop} [DecidablePred P]
+    (hP : ∀ k, P k ↔ loop k = e ∨ loop (k + 1) = ons_dartRev L e) :
+    (∑ k, if P k then 1 else 0) =
+      ons_visitCount e loop + ons_visitCount (ons_dartRev L e) loop := by
+  have hterm : ∀ k : Fin n,
+      (if P k then 1 else 0) =
+        (if loop k = e then 1 else 0) +
+          if loop (k + 1) = ons_dartRev L e then 1 else 0 := by
+    intro k
+    apply Eq.trans (if_congr (hP k) rfl rfl)
+    by_cases hcur : loop k = e
+    · have hnext : loop (k + 1) ≠ ons_dartRev L e := by
+        intro hnext
+        apply hnonUturn k
+        rw [hcur, hnext]
+        simp [ons_dartRev, add_assoc]
+      simp [hcur, hnext]
+    · by_cases hnext : loop (k + 1) = ons_dartRev L e
+      · simp [hcur, hnext]
+      · simp [hcur, hnext]
+  rw [Finset.sum_congr rfl (fun k _ => hterm k),
+    Finset.sum_add_distrib, ons_sum_indicator_eq_visitCount]
+  have hreindex :
+      (∑ k, if loop (k + 1) = ons_dartRev L e then 1 else 0) =
+        ∑ k, if loop k = ons_dartRev L e then 1 else 0 :=
+    Equiv.sum_comp (Equiv.addRight (1 : Fin n))
+      (fun k => if loop k = ons_dartRev L e then 1 else 0)
+  rw [hreindex, ons_sum_indicator_eq_visitCount]
+
 lemma ons_decLoopExponent_chain_zero_eq_visits
     (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
     (loop : Fin n → ons_Dart L)
@@ -183,34 +222,8 @@ lemma ons_decLoopExponent_chain_zero_eq_visits
       ons_visitCount (site, 0) loop +
         ons_visitCount (ons_dartRev L (site, 0)) loop := by
   rw [ons_decLoopExponent_chain_apply]
-  have hterm : ∀ k : Fin n,
-      (if (loop k).1 = site ∧
-          (0 : Fin 3) ∈ ons_decChainPathIndices
-            ((loop (k + 1)).2 + 2) (loop k).2 then 1 else 0) =
-        (if loop k = (site, 0) then 1 else 0) +
-          if loop (k + 1) = ons_dartRev L (site, 0) then 1 else 0 := by
-    intro k
-    apply Eq.trans (if_congr
-      (ons_decChainCross_zero_iff L loop hvalid hnonUturn site k)
-      rfl rfl)
-    by_cases hcur : loop k = (site, 0)
-    · have hnext : loop (k + 1) ≠ ons_dartRev L (site, 0) := by
-        intro hnext
-        apply hnonUturn k
-        rw [hcur, hnext]
-        simp [ons_dartRev]
-      simp [hcur, hnext]
-    · by_cases hnext : loop (k + 1) = ons_dartRev L (site, 0)
-      · simp [hcur, hnext]
-      · simp [hcur, hnext]
-  rw [Finset.sum_congr rfl (fun k _ => hterm k),
-    Finset.sum_add_distrib, ons_sum_indicator_eq_visitCount]
-  have hreindex :
-      (∑ k, if loop (k + 1) = ons_dartRev L (site, 0) then 1 else 0) =
-        ∑ k, if loop k = ons_dartRev L (site, 0) then 1 else 0 :=
-    Equiv.sum_comp (Equiv.addRight (1 : Fin n))
-      (fun k => if loop k = ons_dartRev L (site, 0) then 1 else 0)
-  rw [hreindex, ons_sum_indicator_eq_visitCount]
+  exact ons_sum_indicator_cross_eq_visits L loop hnonUturn (site, 0)
+    (ons_decChainCross_zero_iff L loop hvalid hnonUturn site)
 
 lemma ons_decLoopExponent_chain_two_eq_visits
     (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
@@ -225,34 +238,8 @@ lemma ons_decLoopExponent_chain_two_eq_visits
       ons_visitCount (site, 3) loop +
         ons_visitCount (ons_dartRev L (site, 3)) loop := by
   rw [ons_decLoopExponent_chain_apply]
-  have hterm : ∀ k : Fin n,
-      (if (loop k).1 = site ∧
-          (2 : Fin 3) ∈ ons_decChainPathIndices
-            ((loop (k + 1)).2 + 2) (loop k).2 then 1 else 0) =
-        (if loop k = (site, 3) then 1 else 0) +
-          if loop (k + 1) = ons_dartRev L (site, 3) then 1 else 0 := by
-    intro k
-    apply Eq.trans (if_congr
-      (ons_decChainCross_two_iff L loop hvalid hnonUturn site k)
-      rfl rfl)
-    by_cases hcur : loop k = (site, 3)
-    · have hnext : loop (k + 1) ≠ ons_dartRev L (site, 3) := by
-        intro hnext
-        apply hnonUturn k
-        rw [hcur, hnext]
-        simp [ons_dartRev]
-      simp [hcur, hnext]
-    · by_cases hnext : loop (k + 1) = ons_dartRev L (site, 3)
-      · simp [hcur, hnext]
-      · simp [hcur, hnext]
-  rw [Finset.sum_congr rfl (fun k _ => hterm k),
-    Finset.sum_add_distrib, ons_sum_indicator_eq_visitCount]
-  have hreindex :
-      (∑ k, if loop (k + 1) = ons_dartRev L (site, 3) then 1 else 0) =
-        ∑ k, if loop k = ons_dartRev L (site, 3) then 1 else 0 :=
-    Equiv.sum_comp (Equiv.addRight (1 : Fin n))
-      (fun k => if loop k = ons_dartRev L (site, 3) then 1 else 0)
-  rw [hreindex, ons_sum_indicator_eq_visitCount]
+  exact ons_sum_indicator_cross_eq_visits L loop hnonUturn (site, 3)
+    (ons_decChainCross_two_iff L loop hvalid hnonUturn site)
 
 /-! ## C. Column scaling -/
 
@@ -354,6 +341,51 @@ lemma ons_loopWeight_scaleColumns_pair
     ons_prod_indicator_eq_pow_visitCount,
     ons_prod_indicator_eq_pow_visitCount, pow_add]
 
+/-- Let `L ≠ 0` with `2 < L`, `n ≠ 0`, `edge` a decoration edge and `d` a dart, and let
+`loop : Fin n → ons_Dart L`. Suppose that, whenever `loop` is valid (for every `k`, stepping from
+the site of `loop (k + 1)` in its direction gives the site of `loop k`) and has no U-turns, the
+number of times `loop` uses `edge` equals its number of visits to `d` plus its number of visits to
+`ons_dartRev L d`. Then scaling the weight of `edge` by `t` in the weighted Kac-Ward matrix gives
+`loop` the same weight as scaling the columns of `d` and `ons_dartRev L d` by `t`. -/
+private lemma ons_loopWeight_scaleDecEdge_eq_scaleColumns
+    (L : ℕ) [NeZero L] [Fact (2 < L)]
+    (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
+    (edge : ons_DecEdge L) (d : ons_Dart L) (t : ℂ)
+    {n : ℕ} [NeZero n] (loop : Fin n → ons_Dart L)
+    (hexp : (∀ k : Fin n,
+        (loop k).1 = ons_dirStep L (loop (k + 1)).2 (loop (k + 1)).1) →
+      (∀ k : Fin n, (loop k).2 ≠ (loop (k + 1)).2 + 2) →
+      ons_decLoopExponent L loop edge =
+        ons_visitCount d loop + ons_visitCount (ons_dartRev L d) loop) :
+    ons_loopWeight
+        (ons_KWmatDecorationWeightedPhase L
+          (ons_scaleDecEdgeWeight decWeight edge t)
+          ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)) loop =
+      ons_loopWeight
+        (ons_scaleColumns
+          ({d, ons_dartRev L d} : Finset (ons_Dart L)) t
+          (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
+            (ons_spinPhase L a) (ons_spinPhase L b))) loop := by
+  rw [ons_loopWeight_KWmatDecorationWeightedPhase,
+    ons_finsuppProd_scaleDecEdgeWeight,
+    ons_loopWeight_scaleColumns_pair
+      (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
+        (ons_spinPhase L a) (ons_spinPhase L b))
+      d (ons_dartRev L d)
+      (ons_dartRev_ne L d).symm t loop,
+    ons_loopWeight_KWmatDecorationWeightedPhase]
+  by_cases hscalar : ons_decLoopScalar L ons_turnRoot
+      (ons_spinPhase L a) (ons_spinPhase L b) loop = 0
+  · rw [hscalar, zero_mul, zero_mul, mul_zero]
+  · have hvalid := ons_decLoop_valid_of_scalar_ne_zero
+      L ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)
+        loop hscalar
+    have hnon := ons_decLoop_nonUturn_of_scalar_ne_zero
+      L ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)
+        loop hscalar
+    rw [hexp hvalid hnon]
+    ring
+
 lemma ons_loopWeight_scale_chain_zero_eq_scaleColumns
     (L : ℕ) [NeZero L] [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
@@ -369,34 +401,11 @@ lemma ons_loopWeight_scale_chain_zero_eq_scaleColumns
           ({(site, 0), ons_dartRev L (site, 0)} :
             Finset (ons_Dart L)) t
           (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-            (ons_spinPhase L a) (ons_spinPhase L b))) loop := by
-  rw [ons_loopWeight_KWmatDecorationWeightedPhase,
-    ons_finsuppProd_scaleDecEdgeWeight]
-  by_cases hscalar : ons_decLoopScalar L ons_turnRoot
-      (ons_spinPhase L a) (ons_spinPhase L b) loop = 0
-  · rw [hscalar, zero_mul]
-    have hscaled := ons_loopWeight_scaleColumns_pair
-      (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-        (ons_spinPhase L a) (ons_spinPhase L b))
-      (site, 0) (ons_dartRev L (site, 0))
-      (ons_dartRev_ne L (site, 0)).symm t loop
-    rw [hscaled, ons_loopWeight_KWmatDecorationWeightedPhase, hscalar,
-      zero_mul, mul_zero]
-  · have hvalid := ons_decLoop_valid_of_scalar_ne_zero
-      L ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)
-        loop hscalar
-    have hnon := ons_decLoop_nonUturn_of_scalar_ne_zero
-      L ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)
-        loop hscalar
-    rw [ons_decLoopExponent_chain_zero_eq_visits
-      L loop hvalid hnon site]
-    have hscaled := ons_loopWeight_scaleColumns_pair
-      (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-        (ons_spinPhase L a) (ons_spinPhase L b))
-      (site, 0) (ons_dartRev L (site, 0))
-      (ons_dartRev_ne L (site, 0)).symm t loop
-    rw [hscaled, ons_loopWeight_KWmatDecorationWeightedPhase]
-    ring
+            (ons_spinPhase L a) (ons_spinPhase L b))) loop :=
+  ons_loopWeight_scaleDecEdge_eq_scaleColumns L decWeight a b
+    (ons_decChainEdge site 0) (site, 0) t loop
+    (fun hvalid hnon =>
+      ons_decLoopExponent_chain_zero_eq_visits L loop hvalid hnon site)
 
 lemma ons_loopWeight_scale_chain_two_eq_scaleColumns
     (L : ℕ) [NeZero L] [Fact (2 < L)]
@@ -413,34 +422,11 @@ lemma ons_loopWeight_scale_chain_two_eq_scaleColumns
           ({(site, 3), ons_dartRev L (site, 3)} :
             Finset (ons_Dart L)) t
           (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-            (ons_spinPhase L a) (ons_spinPhase L b))) loop := by
-  rw [ons_loopWeight_KWmatDecorationWeightedPhase,
-    ons_finsuppProd_scaleDecEdgeWeight]
-  by_cases hscalar : ons_decLoopScalar L ons_turnRoot
-      (ons_spinPhase L a) (ons_spinPhase L b) loop = 0
-  · rw [hscalar, zero_mul]
-    have hscaled := ons_loopWeight_scaleColumns_pair
-      (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-        (ons_spinPhase L a) (ons_spinPhase L b))
-      (site, 3) (ons_dartRev L (site, 3))
-      (ons_dartRev_ne L (site, 3)).symm t loop
-    rw [hscaled, ons_loopWeight_KWmatDecorationWeightedPhase, hscalar,
-      zero_mul, mul_zero]
-  · have hvalid := ons_decLoop_valid_of_scalar_ne_zero
-      L ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)
-        loop hscalar
-    have hnon := ons_decLoop_nonUturn_of_scalar_ne_zero
-      L ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)
-        loop hscalar
-    rw [ons_decLoopExponent_chain_two_eq_visits
-      L loop hvalid hnon site]
-    have hscaled := ons_loopWeight_scaleColumns_pair
-      (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-        (ons_spinPhase L a) (ons_spinPhase L b))
-      (site, 3) (ons_dartRev L (site, 3))
-      (ons_dartRev_ne L (site, 3)).symm t loop
-    rw [hscaled, ons_loopWeight_KWmatDecorationWeightedPhase]
-    ring
+            (ons_spinPhase L a) (ons_spinPhase L b))) loop :=
+  ons_loopWeight_scaleDecEdge_eq_scaleColumns L decWeight a b
+    (ons_decChainEdge site 2) (site, 3) t loop
+    (fun hvalid hnon =>
+      ons_decLoopExponent_chain_two_eq_visits L loop hvalid hnon site)
 
 /-! ## D. Affine dependence -/
 

@@ -49,6 +49,11 @@ So `f` is not injective on `ℚ_[p]`, and the restricted product embeds in no su
   10.4171/OWR/2023/55.
 * P.-E. Caprace and Y. Cornulier, On embeddings into compactly generated groups, Pacific J. Math.
   269 (2014), 305-321, arXiv:1211.5509.
+
+Source: Open problems on TDLC-groups (I. Leary and I. Castellano), in Mini-Workshop: Homological
+aspects of TDLC-groups, Oberwolfach Reports 20 (2023), no. 55, p. 3135, Question 5, DOI
+10.4171/OWR/2023/55. UnsolvedMath record UM-30005706 (`OWR-14298004-014`), dataset
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

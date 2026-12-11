@@ -27,7 +27,7 @@ also handles one- and two-term progressions, which Section 3 handles separately.
   Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, pp. 1–24,
   Lemma 7, pp. 10–11, using (1) and (2) on p. 4.
   https://math.colgate.edu/~integers/aa58/aa58.pdf
-* The cross-difference injectivity argument follows `evalStep_injective` in
+* The cross-difference injectivity argument uses `eq_of_add_mul_irrational_mem_nat` from
   `MathlibExt.Combinatorics.Additive.IrrationalStepProgressions`. For the sumset and difference-set
   bounds, we use `sum_card_le` and `signed_card_le` from
   `MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapLargeDiff`.
@@ -41,14 +41,10 @@ private theorem crossDifference_injective (x : ℝ) {d : ℝ} (hd : Irrational d
     Function.Injective (fun p : ℕ × ℕ => x + p.2 * d - p.1) := by
   intro p q heq
   change x + (p.2 : ℝ) * d - p.1 = x + (q.2 : ℝ) * d - q.1 at heq
-  have hj : p.2 = q.2 := by
-    by_contra hne
-    have hsub : (p.2 : ℤ) - (q.2 : ℤ) ≠ 0 :=
-      sub_ne_zero.mpr (fun h => hne (Int.ofNat.inj h))
-    apply (hd.intCast_mul hsub).ne_int ((p.1 : ℤ) - (q.1 : ℤ))
-    push_cast
-    rw [sub_mul]
-    linarith only [heq]
+  -- Both `p.2` and `q.2` send the start `p.1 - p.2 * d` to a natural number.
+  have hj : p.2 = q.2 :=
+    eq_of_add_mul_irrational_mem_nat (p.1 - p.2 * d) d hd p.2 q.2 ⟨p.1, by ring⟩
+      ⟨q.1, by linarith only [heq]⟩
   refine Prod.ext ?_ hj
   exact_mod_cast (show (p.1 : ℝ) = q.1 by rw [hj] at heq; linarith)
 

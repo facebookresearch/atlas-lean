@@ -23,5 +23,5 @@ Separate both directions and the affine-span and field-descent prerequisites. Th
 
 ## Sources
 
-- [Comparator statement: `OAI.EuclideanRamsey.classification`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamsey.lean#L42-L47)
+- [Claimed statement: `OAI.EuclideanRamsey.classification`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamsey.lean#L42-L47)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)

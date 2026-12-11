@@ -15,3 +15,4 @@ The general principles come first: an LDP transfers along continuous maps (the [
 - [Gärtner–Ellis theorem (differentiable case)](satisfies-ldp-of-tendsto-scaled-cgf.md)
 - [Ben Arous–Guionnet large deviations](ben-arous-guionnet-large-deviations/README.md)
 - [Eyring–Kramers formula](eyring-kramers-formula/README.md)
+- [Multiscale large deviations and control-based importance sampling](multiscale-ldp-and-importance-sampling/README.md)
