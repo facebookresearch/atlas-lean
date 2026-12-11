@@ -40,7 +40,8 @@ private theorem initial_cubes (x : ℕ) :
 that is a Fibonacci number is $1=F_1=F_2$. The empty sum is $F_0$.
 
 Source: L. Szalay, [*Some polynomial values in binary recurrences*](https://revistas.unal.edu.co/index.php/recolma/article/download/33819/33865),
-Theorem 3, p. 102; proof p. 104. This gives the Fibonacci case, including the empty sum. -/
+Theorem 3, p. 102 (proof, p. 104), gives $x=1$ for $x\ge 1$. The empty-sum case is included
+here. -/
 public theorem fib_eq_sum_initial_cubes_iff (n x : ℕ) :
     Nat.fib n = ∑ j ∈ Finset.range x, (j + 1) ^ 3 ↔
       (n = 0 ∧ x = 0) ∨ ((n = 1 ∨ n = 2) ∧ x = 1) := by
@@ -64,7 +65,7 @@ public theorem fib_eq_sum_initial_cubes_iff (n x : ℕ) :
 $L_n=1^3+\cdots+x^3$ exactly when $n=x=1$.
 
 Source: L. Szalay, [*Some polynomial values in binary recurrences*](https://revistas.unal.edu.co/index.php/recolma/article/download/33819/33865),
-Theorem 3, p. 102; proof p. 104. This gives the Lucas-number case. -/
+Theorem 3, p. 102 (proof, p. 104), gives $x=1$ for $x\ge 1$. The case $x=0$ is ruled out here. -/
 public theorem lucasNumber_eq_sum_initial_cubes_iff (n x : ℕ) :
     lucasNumber n = ∑ j ∈ Finset.range x, (j + 1) ^ 3 ↔ n = 1 ∧ x = 1 := by
   constructor
