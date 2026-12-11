@@ -32,9 +32,6 @@ open scoped Kronecker Matrix Topology
 
 variable {ι : Type*} {m n : ι → ℕ} {K : Type*}
 
-local notation "Top" => (Σ i, Fin (m i))
-local notation "Full" => (Σ i, Fin (m i) × Fin (n i))
-
 /-- For finite top and gating state sets in one mode, its within-mode block is the
 Kronecker sum `A ⊗ I + I ⊗ Q`. Here `A` is the top generator restricted to that mode,
 not a generator with its diagonal adjusted after restriction. The formula itself only
@@ -54,8 +51,8 @@ nonnegative rows of mass one.
 
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Definition 2.5,
 <https://doi.org/10.1098/rspa.2016.0122>. -/
-def generator [DecidableEq ι] [Semiring K] (M : Matrix Top Top K)
-    (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) K) (p : ∀ i, Fin (n i) → K) : Matrix Full Full K :=
+def generator [DecidableEq ι] [Semiring K] (M : Matrix (Σ i, Fin (m i)) (Σ i, Fin (m i)) K)
+    (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) K) (p : ∀ i, Fin (n i) → K) : Matrix (Σ i, Fin (m i) × Fin (n i)) (Σ i, Fin (m i) × Fin (n i)) K :=
   fun ⟨i, x⟩ ⟨j, y⟩ => if h : j = i then
     withinMode (M.submatrix (Sigma.mk i) (Sigma.mk i)) (Q i) x (h ▸ y)
   else M ⟨i, x.1⟩ ⟨j, y.1⟩ * p j y.2
@@ -66,7 +63,7 @@ nonnegative and separately normalized. Multiplication alone suffices for this fo
 
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Definition 2.6,
 <https://doi.org/10.1098/rspa.2016.0122>. -/
-def blockProduct [Mul K] (v : Top → K) (w : ∀ i, Fin (n i) → K) : Full → K :=
+def blockProduct [Mul K] (v : (Σ i, Fin (m i)) → K) (w : ∀ i, Fin (n i) → K) : (Σ i, Fin (m i) × Fin (n i)) → K :=
   fun x => v ⟨x.1, x.2.1⟩ * w x.1 x.2.2
 
 section Algebra
@@ -93,12 +90,12 @@ private theorem within_row {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
     simp [withinMode, Matrix.one_apply, eq_comm]
   rw [← mulVec_transpose, ht, within_col, mulVec_transpose, mulVec_transpose]
 
-variable [Fintype ι] [DecidableEq ι] (M : Matrix Top Top K)
+variable [Fintype ι] [DecidableEq ι] (M : Matrix (Σ i, Fin (m i)) (Σ i, Fin (m i)) K)
     (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) K) (p : ∀ i, Fin (n i) → K)
 
-private theorem lift_col (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ 1 = 0) (v : Top → K) :
-    generator M Q p *ᵥ (fun x : Full => v ⟨x.1, x.2.1⟩) =
-      fun x : Full => (M *ᵥ v) ⟨x.1, x.2.1⟩ := by
+private theorem lift_col (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ 1 = 0) (v : (Σ i, Fin (m i)) → K) :
+    generator M Q p *ᵥ (fun x : (Σ i, Fin (m i) × Fin (n i)) => v ⟨x.1, x.2.1⟩) =
+      fun x : (Σ i, Fin (m i) × Fin (n i)) => (M *ᵥ v) ⟨x.1, x.2.1⟩ := by
   funext ⟨i, x⟩
   simp only [mulVec, dotProduct, Fintype.sum_sigma]
   apply Finset.sum_congr rfl
@@ -113,7 +110,7 @@ private theorem lift_col (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ 1 
     intro b _
     simp_rw [mul_right_comm (M _ _) (p j _) (v _), ← Finset.mul_sum, hp, mul_one]
 
-private theorem product_row (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, p i ᵥ* Q i = 0) (v : Top → K) :
+private theorem product_row (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, p i ᵥ* Q i = 0) (v : (Σ i, Fin (m i)) → K) :
     blockProduct v p ᵥ* generator M Q p = blockProduct (v ᵥ* M) p := by
   funext ⟨j, y⟩
   simp only [blockProduct, vecMul, dotProduct, Fintype.sum_sigma, Finset.sum_mul]
@@ -156,10 +153,10 @@ matrix at `μ`. Thus the lift in the detailed-balance case in fact needs no reve
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.1(i)
 and the block calculation in its proof, <https://doi.org/10.1098/rspa.2016.0122>. -/
 theorem lift_rightEigenvector (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ 1 = 0)
-    {μ : K} {v : Top → K} (hv : v ≠ 0) (he : M *ᵥ v = μ • v) :
-    (fun x : Full => v ⟨x.1, x.2.1⟩) ≠ 0 ∧
-      generator M Q p *ᵥ (fun x : Full => v ⟨x.1, x.2.1⟩) =
-        μ • (fun x : Full => v ⟨x.1, x.2.1⟩) := by
+    {μ : K} {v : (Σ i, Fin (m i)) → K} (hv : v ≠ 0) (he : M *ᵥ v = μ • v) :
+    (fun x : (Σ i, Fin (m i) × Fin (n i)) => v ⟨x.1, x.2.1⟩) ≠ 0 ∧
+      generator M Q p *ᵥ (fun x : (Σ i, Fin (m i) × Fin (n i)) => v ⟨x.1, x.2.1⟩) =
+        μ • (fun x : (Σ i, Fin (m i) × Fin (n i)) => v ⟨x.1, x.2.1⟩) := by
   refine ⟨fun hz => hv ?_, ?_⟩
   · funext ⟨i,a⟩
     have hi : Nonempty (Fin (n i)) := by
@@ -183,22 +180,22 @@ theorem top_spectrum_subset (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ
   exact (spectrum_iff_right _ _).mpr ⟨_, lift_rightEigenvector M Q p hp hQ hv he⟩
 
 /-- Over any field and finite state spaces, fix a mode `i` whose gating matrix has zero row
-sums. For `μ` in the spectrum of the restricted top block and nonzero `λ` in the spectrum
-of `Qᵢ`, `μ + λ` lies in the full spectrum. No diagonalizability or entry-law stationarity
+sums. For `μ` in the spectrum of the restricted top block and nonzero `η` in the spectrum
+of `Qᵢ`, `μ + η` lies in the full spectrum. No diagonalizability or entry-law stationarity
 is needed; the zero-sum gating eigenvector even allows arbitrary restart weights.
 
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.2,
 <https://doi.org/10.1098/rspa.2016.0122>. -/
-theorem add_mem_spectrum (i : ι) (hQ : Q i *ᵥ 1 = 0) {μ λ : K} (hλ : λ ≠ 0)
+theorem add_mem_spectrum (i : ι) (hQ : Q i *ᵥ 1 = 0) {μ η : K} (hη : η ≠ 0)
     (hμ : μ ∈ spectrum K (M.submatrix (Sigma.mk i) (Sigma.mk i)))
-    (hλQ : λ ∈ spectrum K (Q i)) : μ + λ ∈ spectrum K (generator M Q p) := by
+    (hηQ : η ∈ spectrum K (Q i)) : μ + η ∈ spectrum K (generator M Q p) := by
   obtain ⟨u, hu, eu⟩ := (spectrum_iff_left _ _).mp hμ
-  obtain ⟨w, hw, ew⟩ := (spectrum_iff_left _ _).mp hλQ
+  obtain ⟨w, hw, ew⟩ := (spectrum_iff_left _ _).mp hηQ
   have hw₀ : ∑ k, w k = 0 := by
     have e := dotProduct_mulVec w (Q i) (1 : Fin (n i) → K)
     rw [hQ, ew] at e
-    simpa [dotProduct, Pi.smul_apply, ← Finset.mul_sum, hλ] using e.symm
-  let z : Full → K := fun ⟨j,y⟩ => if h : j = i then u (h ▸ y.1) * w (h ▸ y.2) else 0
+    simpa [dotProduct, Pi.smul_apply, ← Finset.mul_sum, hη] using e.symm
+  let z : (Σ i, Fin (m i) × Fin (n i)) → K := fun ⟨j,y⟩ => if h : j = i then u (h ▸ y.1) * w (h ▸ y.2) else 0
   refine (spectrum_iff_left _ _).mpr ⟨z, ?_, ?_⟩
   · obtain ⟨a, ha⟩ := Function.ne_iff.mp hu
     obtain ⟨k, hk⟩ := Function.ne_iff.mp hw
@@ -224,5 +221,127 @@ theorem add_mem_spectrum (i : ι) (hQ : Q i *ᵥ 1 = 0) {μ λ : K} (hλ : λ �
     · simp
 
 end Algebra
+
+section Dynamics
+
+open scoped Norms.Operator in
+private theorem exp_intertwines {a b : Type*} [Fintype a] [Fintype b]
+    [DecidableEq a] [DecidableEq b] (A : Matrix a a ℝ) (B : Matrix b b ℝ)
+    (L : Matrix a b ℝ) (h : A * L = L * B) (t : ℝ) :
+    exp (t • A) * L = L * exp (t • B) := by
+  have hs : (t • A) * L = L * (t • B) := by simp only [Matrix.smul_mul, Matrix.mul_smul, h]
+  have powers (k : ℕ) : (t • A) ^ k * L = L * (t • B) ^ k := by
+    induction k with
+    | zero => simp
+    | succ k ih => rw [pow_succ, Matrix.mul_assoc, hs, ← Matrix.mul_assoc, ih,
+        Matrix.mul_assoc, ← pow_succ]
+  have ha := (exp_series_hasSum_exp' (𝕂 := ℝ) (t • A)).map
+    (mulRightLinearMap a ℝ L).toAddMonoidHom (continuous_id.matrix_mul continuous_const)
+  have hb := (exp_series_hasSum_exp' (𝕂 := ℝ) (t • B)).map
+    (mulLeftLinearMap b ℝ L).toAddMonoidHom (continuous_const.matrix_mul continuous_id)
+  change HasSum (fun k : ℕ => ((k.factorial : ℝ)⁻¹ • (t • A) ^ k) * L) _ at ha
+  change HasSum (fun k : ℕ => L * ((k.factorial : ℝ)⁻¹ • (t • B) ^ k)) _ at hb
+  simp only [Matrix.smul_mul, powers] at ha
+  simp only [Matrix.mul_smul] at hb
+  exact ha.unique hb
+
+private theorem exp_lift {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a] [DecidableEq b]
+    (A : Matrix a a ℝ) (B : Matrix b b ℝ) (f : a → b) (w : a → ℝ)
+    (h : ∀ v : b → ℝ, A *ᵥ (fun x => v (f x) * w x) = fun x => (B *ᵥ v) (f x) * w x)
+    (v : b → ℝ) (t : ℝ) : exp (t • A) *ᵥ (fun x => v (f x) * w x) =
+      fun x => (exp (t • B) *ᵥ v) (f x) * w x := by
+  let L : Matrix a b ℝ := fun x y => if f x = y then w x else 0
+  have hL (z : b → ℝ) : L *ᵥ z = fun x => z (f x) * w x := by
+    funext x
+    simp [L, mulVec, dotProduct, ite_mul, mul_comm]
+  have hc : A * L = L * B := ext_iff_mulVec.mpr fun z => by
+    rw [← mulVec_mulVec, ← mulVec_mulVec, hL, hL, h]
+  simpa only [← mulVec_mulVec, hL] using
+    congrArg (fun C : Matrix a b ℝ => C *ᵥ v) (exp_intertwines A B L hc t)
+
+/-- For finite top and gating state spaces of one mode, suppose `Q` has zero row sums
+and `w` has mass one. With restricted top block `A`, entry row `v ⊗ w`, and within-mode
+block `D = A ⊗ I + I ⊗ Q`, the full exit-density expression `(v ⊗ w) exp(tD) (−D1)`
+equals `v exp(tA) (−A1)` at every real `t`. For nonnegative time, rate matrices and
+probability entry rows, these are the phase-type modal sojourn densities, conditioned on
+entry into this mode. The algebraic identity needs no sign or transience hypotheses.
+
+Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.3,
+<https://doi.org/10.1098/rspa.2016.0122>. -/
+theorem modal_sojourn_density {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
+    [DecidableEq b] (A : Matrix a a ℝ) (Q : Matrix b b ℝ) (hQ : Q *ᵥ 1 = 0)
+    (v : a → ℝ) (w : b → ℝ) (hw : ∑ k, w k = 1) (t : ℝ) :
+    (fun x : a × b => v x.1 * w x.2) ⬝ᵥ
+      (exp (t • withinMode A Q) *ᵥ (-(withinMode A Q *ᵥ 1))) =
+        v ⬝ᵥ (exp (t • A) *ᵥ (-(A *ᵥ 1))) := by
+  have hc (z : a → ℝ) : withinMode A Q *ᵥ (fun x : a × b => z x.1) =
+      fun x => (A *ᵥ z) x.1 := by
+    funext x
+    simpa [hQ] using within_col A Q z 1 x
+  have hexit : -(withinMode A Q *ᵥ 1) = fun x : a × b => (-(A *ᵥ 1)) x.1 := by
+    rw [show (1 : a × b → ℝ) = (fun x => (1 : a → ℝ) x.1) from rfl, hc]
+    rfl
+  have e := exp_lift (withinMode A Q) A Prod.fst (fun _ => 1)
+    (fun z => by simpa using hc z) (-(A *ᵥ 1)) t
+  simp only [mul_one] at e
+  rw [hexit, e]
+  simp only [dotProduct, Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro x _
+  simp_rw [mul_right_comm (v x) (w _) _, ← Finset.mul_sum, hw, mul_one]
+
+variable [Fintype ι] [DecidableEq ι]
+  (M : Matrix (Σ i, Fin (m i)) (Σ i, Fin (m i)) ℝ)
+  (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ) (p : ∀ i, Fin (n i) → ℝ)
+
+/-- For finite mode and phase sets with real matrices, let each restart row `pᵢ` have
+mass one and satisfy `pᵢ Qᵢ = 0`. For every top row `v` and real time `t`, evolving the
+block product `v ⊗ p` by the full matrix exponential gives `(v exp(tM)) ⊗ p`. For rate
+matrices, nonnegative probability rows and nonnegative time, this is the forward law.
+
+Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.4,
+<https://doi.org/10.1098/rspa.2016.0122>. -/
+theorem evolve_blockProduct (hp : ∀ i, ∑ k, p i k = 1) (hQ : ∀ i, p i ᵥ* Q i = 0)
+    (v : (Σ i, Fin (m i)) → ℝ) (t : ℝ) :
+    blockProduct v p ᵥ* exp (t • generator M Q p) = blockProduct (v ᵥ* exp (t • M)) p := by
+  have e := exp_lift (generator M Q p)ᵀ Mᵀ
+    (fun x : (Σ i, Fin (m i) × Fin (n i)) => (⟨x.1,x.2.1⟩ : Σ i, Fin (m i)))
+    (fun x => p x.1 x.2.2)
+    (fun z => by simpa only [mulVec_transpose] using product_row M Q p hp hQ z) v t
+  simpa only [← transpose_smul, exp_transpose, mulVec_transpose, blockProduct] using e
+
+/-- For finite real matrices, assume the top row `v` is nonnegative, has sum one and
+satisfies `v M = 0`; each restart row `pᵢ` is nonnegative, has sum one and satisfies
+`pᵢ Qᵢ = 0`. Then the row with entries `v(i,a) pᵢ(k)` is nonnegative, has sum one and
+annihilates the full generator on the left. Uniqueness is not asserted.
+
+Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.4,
+<https://doi.org/10.1098/rspa.2016.0122>. -/
+theorem stationary_blockProduct (hp₀ : ∀ i k, 0 ≤ p i k) (hp : ∀ i, ∑ k, p i k = 1)
+    (hQ : ∀ i, p i ᵥ* Q i = 0) (v : (Σ i, Fin (m i)) → ℝ) (hv₀ : ∀ a, 0 ≤ v a)
+    (hv : ∑ a, v a = 1) (hM : v ᵥ* M = 0) :
+    (∀ x, 0 ≤ blockProduct v p x) ∧ (∑ x, blockProduct v p x = 1) ∧
+      blockProduct v p ᵥ* generator M Q p = 0 := by
+  refine ⟨fun x => mul_nonneg (hv₀ _) (hp₀ _ _), ?_, ?_⟩
+  · simpa only [Fintype.sum_sigma, Fintype.sum_prod_type, blockProduct, ← Finset.mul_sum,
+      hp, mul_one] using hv
+  · rw [product_row M Q p hp hQ, hM]
+    funext x
+    exact zero_mul _
+
+/-- For finite real matrices and mass-one stationary restart rows `pᵢ`, suppose the top
+trajectory from `v` tends to `u` as time tends to infinity. The full trajectory from
+`v ⊗ p` then tends to `u ⊗ p`. No irreducibility or unconditional convergence is assumed.
+
+Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.4
+(limit of its product formula), <https://doi.org/10.1098/rspa.2016.0122>. -/
+theorem tendsto_blockProduct (hp : ∀ i, ∑ k, p i k = 1) (hQ : ∀ i, p i ᵥ* Q i = 0)
+    (v u : (Σ i, Fin (m i)) → ℝ) (h : Tendsto (fun t : ℝ => v ᵥ* exp (t • M)) atTop (𝓝 u)) :
+    Tendsto (fun t : ℝ => blockProduct v p ᵥ* exp (t • generator M Q p))
+      atTop (𝓝 (blockProduct u p)) := by
+  simp_rw [evolve_blockProduct M Q p hp hQ]
+  exact tendsto_pi_nhds.mpr fun x => (tendsto_pi_nhds.mp h ⟨x.1,x.2.1⟩).mul_const _
+
+end Dynamics
 
 end Domains.Biology.Neuroscience.HierarchicalModalGating
