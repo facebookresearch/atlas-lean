@@ -1,6 +1,6 @@
 # Incidence theorems and coordinates
 
-These articles relate Desargues’s and Pappus’s incidence theorems to coordinates over division rings and fields. They include the Moulton affine plane and its projective completion, and Hessenberg’s theorem. The duality pages describe the parameter space of projective hyperplanes, its linear subspaces, and the space of real affine lines.
+These articles relate Desargues’s and Pappus’s incidence theorems to coordinates over division rings and fields. They include the Moulton affine plane and its projective completion, and Hessenberg’s theorem. The duality pages describe the parameter space of projective hyperplanes and its linear subspaces.
 
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
 - [The projective completion of the Moulton plane](non-desarguesian-moulton-plane.md)
@@ -10,4 +10,3 @@ These articles relate Desargues’s and Pappus’s incidence theorems to coordin
 - [Hessenberg's theorem: Pappus implies Desargues](hessenberg-theorem.md)
 - [Hyperplanes as points of the dual projective space](hyperplanes-as-points-of-the-dual-projective-space.md)
 - [Families of hyperplanes represented by dual subspaces](families-of-hyperplanes-represented-by-dual-subspaces.md)
-- [The space of real affine lines is an open Möbius band](space-of-real-affine-lines.md)
