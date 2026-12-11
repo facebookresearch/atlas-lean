@@ -18,19 +18,29 @@ $$
 
 Conversely, if $I = \{1,\dots,n\}$, every strategy satisfying these equations is an ESS.
 
-2. (Pure ESS.) Using only patch $i$ is an ESS iff, for every $j \ne i$,
+2. (Two patches.) For $n = 2$, a mixed ESS exists whenever, for both $i = 1,2$ and $j \ne i$,
 
 $$
-\mu_j - \frac{\sigma_{jj}}{2} < -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2}.
+\mu_j - \frac{\sigma_{jj}}{2} > -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2}.
 $$
-
-3. (Two patches.) For $n = 2$, a mixed ESS exists whenever the reverse strict inequalities hold for both $i = 1,2$ ($j \ne i$).
 
 Compared with the deterministic ideal free distribution ($\alpha_i \propto \mu_i/\kappa_i$ on the patches with $\mu_i > 0$), noise can make the ESS use sink patches with $\mu_i < 0$: spatial bet hedging.
 
+## Remarks
+
+**The source's claims beyond the statement above.**
+
+For a single patch, Theorem 5.1 states: "The strategy $\alpha_i = 1$ and $\alpha_j = 0$ for $j \ne i$ is an ESS if and only if
+
+$$
+\mu_j - \frac{\sigma_{jj}}{2} < -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2} \qquad (5.2)
+$$
+
+for all $j \ne i$." As printed, the "only if" direction does not hold; the statement above does not include it. Its proof argues only that direction, with the strict inequality (Appendix D).
+
 ## Expansion
 
-For fixed resident $\alpha$, $\beta \mapsto \mathcal I(\alpha,\beta)$ is a strictly concave quadratic on the simplex vanishing at $\beta = \alpha$. So $\alpha$ is an ESS iff it is the strict maximizer of this function over $\Delta_n$, and the Karush–Kuhn–Tucker conditions give the equations on the support (equality of the gradient across used patches) and inequalities off the support. Positive definiteness of $\Sigma$ gives the strict concavity, which makes the KKT conditions sufficient when all patches are used. For a single-patch strategy the gradient condition reduces to the stated pairwise inequalities.
+The source's proof of Theorem 5.1 (Appendix D, pp. 27–28) gives this: positive definiteness of $\Sigma$ makes $\beta \mapsto \mathcal I(\alpha,\beta)$ strictly concave, so, by the method of Lagrange multipliers, a persisting strategy that uses every patch is an ESS exactly when the partial derivatives $\partial \mathcal I/\partial \beta_i$ at $\beta = \alpha$ are equal across the patches, which gives the equations of item 1; a support of at least two patches is handled in the same way on the corresponding face of the simplex.
 
 ## Sources
 

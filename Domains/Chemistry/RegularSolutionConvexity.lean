@@ -23,8 +23,8 @@ curvature, its unique zero at criticality, supercritical instability and the cri
 temperature condition. The proof combines the regular-solution derivative and convexity
 results with derivative sign restrictions for monotone and antitone functions.
 
-Source: M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare (2014),
-Lecture 11, §§1.2 and 1.4, Eqs. (1)–(4) and (8),
+Source: MIT Student (and M. Z. Bazant), *10.626 Electrochemical Energy Systems*, MIT
+OpenCourseWare (2014), Lecture 11, §§1.2 and 1.4, Eqs. (1)–(4) and (8),
 https://ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/.
 
 Source: M. Z. Bazant, *Theory of Chemical Kinetics and Charge Transfer Based on Nonequilibrium
@@ -56,8 +56,8 @@ composition fluctuations means this negative-curvature criterion. For `Ω > 0`, 
 `T ≥ T_c = Ω/(2 k_B)`. Free energy uses the model's endpoint convention `0 log 0 = 0`;
 chemical-potential and curvature claims concern only interior fillings.
 
-Source: M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare (2014),
-Lecture 11, §§1.2 and 1.4, Eqs. (1)–(4) and (8),
+Source: MIT Student (and M. Z. Bazant), *10.626 Electrochemical Energy Systems*, MIT
+OpenCourseWare (2014), Lecture 11, §§1.2 and 1.4, Eqs. (1)–(4) and (8),
 https://ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/.
 
 Source: M. Z. Bazant, *Theory of Chemical Kinetics and Charge Transfer Based on Nonequilibrium

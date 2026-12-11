@@ -41,8 +41,8 @@ structure FlowQuery (V E : Type) where
 /-- Mathematical semantics of a maximum-flow query, using the existing arc-flow model. -/
 noncomputable def queryValue {V E : Type} [Fintype V] [DecidableEq V]
     (q : FlowQuery V E) : ℝ :=
-  maximumArcFlowValue (fun i : Fin q.arcs.length => q.arcs[i].tail)
-    (fun i => q.arcs[i].head) (fun i => q.arcs[i].capacity) q.source q.sink
+  maximumArcFlowValue (fun i : Fin q.arcs.length => (q.arcs.get i).tail)
+    (fun i => (q.arcs.get i).head) (fun i => (q.arcs.get i).capacity) q.source q.sink
 
 /-- An oracle program. A `step` charges one constant-size record read, marking-bit test,
 record/list-cell write, or scalar subtraction in a unit-cost real RAM model. Oracle calls

@@ -27,7 +27,8 @@ values of `E` and so give distinct, equal columns. Connectivity is that of
 reachability is reachability through edges of the multigraph
 (`underlyingGraph_reachable_iff`).
 
-For a loopless finite multigraph over `ℝ`:
+Every column sums to zero, so the entries of `orientedIncidence end₁ end₂ *ᵥ y` sum to zero
+(`sum_orientedIncidence_mulVec`). For a loopless finite multigraph over `ℝ`:
 
 * `vecMul_orientedIncidence_eq_zero_iff`: the left kernel consists of the vectors constant on each
   connected component;
@@ -137,6 +138,20 @@ theorem orientedIncidence_apply_of_ne {v : V} {e : E} (h₁ : end₁ e ≠ v) (h
 theorem vecMul_orientedIncidence_apply [Fintype V] (x : V → ℝ) (e : E) :
     (x ᵥ* orientedIncidence end₁ end₂) e = x (end₁ e) - x (end₂ e) := by
   simp [Matrix.vecMul, dotProduct, orientedIncidence_apply, mul_sub, Finset.sum_sub_distrib]
+
+/-- **The entries of an oriented incidence image sum to zero.** For finitely many vertices and
+edges and every real vector `y` on the edges, the entries of `orientedIncidence end₁ end₂ *ᵥ y`
+sum to `0`.
+
+Source: derived here. -/
+theorem sum_orientedIncidence_mulVec [Fintype V] [Fintype E] (y : E → ℝ) :
+    ∑ v, (orientedIncidence end₁ end₂ *ᵥ y) v = 0 := by
+  have h1 : (fun _ => (1 : ℝ)) ᵥ* orientedIncidence end₁ end₂ = 0 := by
+    funext e
+    rw [vecMul_orientedIncidence_apply, sub_self, Pi.zero_apply]
+  have h := Matrix.dotProduct_mulVec (fun _ => (1 : ℝ)) (orientedIncidence end₁ end₂) y
+  rw [h1, zero_dotProduct] at h
+  simpa [dotProduct] using h
 
 /-- **Left kernel of the oriented incidence matrix.** For a loopless multigraph with finitely
 many vertices, a real vector `x` satisfies `x ᵥ* orientedIncidence end₁ end₂ = 0` if and only if

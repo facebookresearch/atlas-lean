@@ -29,6 +29,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 from autoform_cli.lean import index_project
 from autoform_cli.markdown import article_parts, link_targets, outside_fences
@@ -179,6 +180,11 @@ class Target:
     # The statement as the page shows it, when that leaves out a label the docstring opens with (see load_library);
     # None when it is the description. The description stays the whole statement: the docstring digest reads it.
     shown: str | None = None
+    # The docstring's `Source claims:` paragraphs, each as the page's Remarks section shows it (see docstring_parts).
+    remarks: list[str] = field(default_factory=list)
+    # The sources as earlier runs joined each `Sources:` paragraph into one, when that differs from *citations*: the
+    # docstring digest reads them, so that splitting a bulleted list changes no baseline. None when they are the same.
+    digest_citations: list[str] | None = None
 
 
 @dataclass
@@ -981,22 +987,70 @@ def names_a_work(citation: str) -> bool:
     return any(word.lower() not in ID_WORDS for word in words)
 
 
-def split_docstring(doc: str) -> tuple[str, list[str]]:
-    """Separate the mathematical statement from its citations and Lean-side notes."""
-    statement, citations = [], []
+# The marker that opens a docstring paragraph of what a source claims beyond the declaration's statement: the paragraph
+# leaves the statement and becomes the page's Remarks section (render_target).
+SOURCE_CLAIMS = "Source claims:"
+# The sentence a page's Remarks section opens with when its docstring gives it (BLUEPRINT).
+REMARKS_OPENER = "The source's claims beyond the statement above."
+
+
+class DocstringParts(NamedTuple):
+    statement: str
+    citations: list[str]
+    remarks: list[str]
+    # The citations as one per `Sources:` paragraph, joined as earlier runs had them (Target.digest_citations).
+    joined_citations: list[str]
+
+
+def source_items(text: str) -> list[str]:
+    """The citations of the text after a `Sources:` marker: one per `- ` item when that text is a bulleted list (its
+    first line an item; a line that does not open one goes on the item above), else the whole text as one."""
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines or not lines[0].lstrip().startswith("- "):
+        return [" ".join(text.split())]
+    items: list[list[str]] = []
+    for line in lines:
+        if line.lstrip().startswith("- "):
+            items.append([line.lstrip()[2:]])
+        else:
+            items[-1].append(line)
+    return [joined for item in items if (joined := " ".join(" ".join(item).split()))]
+
+
+def docstring_parts(doc: str) -> DocstringParts:
+    """Separate the mathematical statement from its citations, from the paragraphs that say what its source claims
+    beyond it (`Source claims:`) and from Lean-side notes."""
+    statement, citations, joined, remarks = [], [], [], []
     for paragraph in re.split(r"\n\s*\n", doc):
         if re.match(r"(?i)proves `?wanted`? entr", paragraph.strip()):
+            continue
+        if paragraph.strip().startswith(SOURCE_CLAIMS):
+            if claim := paragraph.strip()[len(SOURCE_CLAIMS):].strip():
+                remarks.append(claim)
             continue
         cite = re.search(r"(?m)^Sources?:\s*", paragraph)
         if cite:
             statement.append(paragraph[: cite.start()].strip())
             citation = " ".join(paragraph[cite.end() :].split())
             if names_a_work(citation):
-                citations.append(citation)
+                joined.append(citation)
+            citations += [item for item in source_items(paragraph[cite.end() :]) if names_a_work(item)]
         else:
             statement.append(paragraph.strip())
     text = "\n\n".join(part for part in statement if part)
-    return (text, citations) if text else (doc, [])
+    return DocstringParts(text, citations, remarks, joined) if text else DocstringParts(doc, [], [], [])
+
+
+def remark_text(claim: str) -> str:
+    """A `Source claims:` paragraph as the page's Remarks section shows it: written as the statement is, so that no
+    line of it is read as a heading and opens another section."""
+    return safe_math_markdown(page_body(claim))
+
+
+def split_docstring(doc: str) -> tuple[str, list[str]]:
+    """Separate the mathematical statement from its citations and Lean-side notes (see docstring_parts)."""
+    parts = docstring_parts(doc)
+    return parts.statement, parts.citations
 
 
 def page_body(text: str) -> str:
@@ -1282,7 +1336,8 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                 is_data = declaration in DEFINITION_DECLARATIONS
                 statement = not (is_data and has_sorry)
                 proof = not is_data and not has_sorry
-            statement_text, citations = split_docstring(doc)
+            parts = docstring_parts(doc)
+            statement_text, citations = parts.statement, parts.citations
             shown_text = statement_text
             bold = BOLD_TITLE.match(statement_text)
             if bold and " ".join(bold.group("title").split()).rstrip(".") == humanize(short) != name_title(short, lean):
@@ -1321,6 +1376,8 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                     proof=proof,
                     names=[lean],
                     citations=citations,
+                    remarks=[remark_text(claim) for claim in parts.remarks],
+                    digest_citations=None if parts.joined_citations == citations else parts.joined_citations,
                     module=module,
                     module_title=module_title,
                     sections=labels[number],
@@ -1743,7 +1800,12 @@ def render_target(target: Target, previous: str | None) -> str:
     if target.lean:
         fields.append(("lean", target.lean))
     shown = target.description if target.shown is None else target.shown
-    lines = [f"# {publishable(target.title, heading=True)}", "", shown, "", "## Depends on", ""]
+    lines = [f"# {publishable(target.title, heading=True)}", "", shown, ""]
+    if target.remarks:
+        # What the source claims beyond the statement, as its docstring gives it (SOURCE_CLAIMS), with the opener.
+        first, *rest = target.remarks
+        lines += ["## Remarks", "", f"{REMARKS_OPENER} {first}", ""] + [line for remark in rest for line in (remark, "")]
+    lines += ["## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.depends]
     else:

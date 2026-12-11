@@ -20,7 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.Nilpotent
 public import MathlibExt.GroupTheory.GroupClassesShared
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 

@@ -8,7 +8,7 @@ where the density-dependent death rate $\phi$ keeps the total number of colonies
 
 **Colony phenotype.** If a fraction $z$ of a colony's workers is non-reproductive, the colony produces reproductives at rate $r_z$, and a fraction $p_z$ of its males are laid by the queen (the rest by reproductive workers, in proportion to their genotypes); $p_1 = 1$, and one normalizes $r_0 = 1$. Females are produced by the queen from her two alleles and her mates' sperm, males by the queen (one of her alleles) or by workers (one of a worker's alleles).
 
-**Recessive sterility ($aa$ workers sterile).** The sterile worker fraction is $z = 0$ in $AA,m$ colonies, $z = m/(2n)$ in $Aa,m$ colonies and $z = m/n$ in $aa,m$ colonies. Up to the common factors for the fraction of offspring that become reproductives (which drop out of all conditions), the gyne numbers are
+**Recessive sterility ($aa$ workers sterile).** The sterile worker fraction is $z = 0$ in $AA,m$ colonies, $z = m/(2n)$ in $Aa,m$ colonies and $z = m/n$ in $aa,m$ colonies. Up to the common factors for the fraction of offspring that become reproductives, the gyne numbers are
 
 $$x_{AA} = \sum_m \Big[\tfrac{n-m}{n} r_0 X_{AA,m} + \tfrac{n-m}{2n} r_{m/2n} X_{Aa,m}\Big],$$
 
@@ -25,8 +25,8 @@ and the fraction of $A$ drones is $\frac{2n - m + m p_0}{2n}$ in $AA,m$ colonies
 
 ## Expansion
 
-The binomial factor counts the orders in which a gyne of genotype $G$ can mate with $m$ mutant and $n - m$ wild-type drones, and summing the birth terms over $G$ and $m$ gives $(\sum_G x_G)(y_A + y_a)^n$, which is exactly cancelled by $\phi c$. The drone fractions follow by mixing the queen's output (fraction $p_z$) with the reproductive workers' output: e.g. in an $Aa,m$ colony the reproductive workers are the $AA$ fraction $(n-m)/(2n)$ and the $Aa$ fraction $1/2$, so among their sons a share $\frac{3n - 2m}{2(2n - m)}$ carries $A$, while the queen's sons are half $A$; combining with weights $p$ and $1 - p$ gives the formula above. Stochastic effects within colonies are neglected (each colony produces very many offspring), and worker sterility is assumed not to change the population sex ratio.
+The binomial factor counts the orders in which a gyne of genotype $G$ can mate with $m$ mutant and $n - m$ wild-type drones, and summing the birth terms over $G$ and $m$ gives $(\sum_G x_G)(y_A + y_a)^n$, which is exactly cancelled by $\phi c$. The drone fractions follow by mixing the queen's output (fraction $p_z$) with the reproductive workers' output: e.g. in an $Aa,m$ colony the reproductive workers are the $AA$ fraction $(n-m)/(2n)$ and the $Aa$ fraction $1/2$, so among their sons a share $\frac{3n - 2m}{2(2n - m)}$ carries $A$, while the queen's sons are half $A$; combining with weights $p$ and $1 - p$ gives the formula above. Stochastic effects within colonies are neglected (each colony produces very many offspring), and worker sterility is assumed not to change the population sex ratio. The common factors are the fraction $0<g\le1$ of a colony's females that are gynes and the fraction $0<k\le1$ of its males that are able to mate; the source writes that "they turn out to be irrelevant in the conditions for invasion and stability of non-reproductive workers" (after Equations (8) and (9)).
 
 ## Sources
 
-- J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, "The evolution of non-reproductive workers in insect colonies with haplodiploid genetics", eLife 4 (2015), e08918, Model section and Materials and methods ("Description of the model", Eqs. (5)–(8), (14)–(15); Fig. 1), <https://doi.org/10.7554/eLife.08918>, PMCID PMC4755779.
+- J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, "The evolution of non-reproductive workers in insect colonies with haplodiploid genetics", eLife 4 (2015), e08918, Model section and Materials and methods ("Description of the model", Eqs. (5)–(9), (14)–(15); Fig. 1), <https://doi.org/10.7554/eLife.08918>, PMCID PMC4755779.

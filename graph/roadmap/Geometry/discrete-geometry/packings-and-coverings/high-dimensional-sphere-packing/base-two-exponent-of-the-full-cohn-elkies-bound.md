@@ -1,12 +1,12 @@
-# Logarithmic exponents of the full Cohn–Elkies bound
+# Logarithmic exponents of the full Cohn–Elkies bound, as a statement
 
-As $d\to\infty$ through the natural numbers,
+This is the statement that, as $d\to\infty$ through the natural numbers,
 
 $$\frac{\log B_d}{d}\longrightarrow \tfrac12\log(e/(2\pi)),\qquad
 \frac{\log_2 B_d}{d}\longrightarrow -c_2,
 \quad c_2=\tfrac12\log_2(2\pi/e).$$
 
-In particular there is a real sequence $e_d\to0$ such that eventually $B_d=2^{-(c_2+e_d)d}$.
+In particular there is a real sequence $e_d\to0$ such that eventually $B_d=2^{-(c_2+e_d)d}$. It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 1, as the consequence $\mathrm{LP}_d=2^{-(\alpha_*+o(1))d}$ of Theorem 1.1, where $\alpha_*$ is the constant written $c_2$ here (p. 2; version of 6 August 2026). The two logarithmic-rate forms are claimed statements of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`): `PackingBounds.FullMain.exact_binary_exponent` and the fields `natural_logarithmic_rate` and `base_two_vanishing_exponential_error` of `PackingBounds.SharpFullCohnElkiesManuscriptConclusions`. The source is a preprint; no published version is listed.
 
 ## Depends on
 
@@ -14,14 +14,10 @@ In particular there is a real sequence $e_d\to0$ such that eventually $B_d=2^{-(
 
 ## Proof depends on
 
-- [Root limit of the full Cohn–Elkies bound](root-limit-of-the-full-cohn-elkies-bound.md)
-
-## Proof outline
-
-Establish eventual positivity of B_d and use continuity of log at the positive root limit. Normalize the logarithmic difference to recover the vanishing-error expression.
+- [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound.md)
 
 ## Sources
 
-- [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 1](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)
-- [Pinned source: `exact_binary_exponent`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L153-L159)
-- [Pinned source: `sharpFullCohnElkiesManuscriptConclusions`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L179-L180)
+- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 1, "Exponential Growth Rate of the Cohn–Elkies Sphere Packing Linear Program" (version of 6 August 2026; a preprint): Theorem 1.1 and the sentence after it, p. 2.
+- [Claimed statement: `PackingBounds.FullMain.exact_binary_exponent`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L153-L160)
+- [Claimed statement: `PackingBounds.SharpFullCohnElkiesManuscriptConclusions`, fields `natural_logarithmic_rate` and `base_two_vanishing_exponential_error`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L100-L139)

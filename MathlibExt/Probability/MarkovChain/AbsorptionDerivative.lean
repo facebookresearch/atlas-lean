@@ -55,6 +55,56 @@ namespace Matrix
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
+-- The matrix of the absorption equations: the identity on the rows of `B`, and `I - P` restricted
+-- to the columns outside `B` on the other rows.
+noncomputable def absorptionSystem (B : Set X) [DecidablePred (· ∈ B)] (P : Matrix X X ℝ) :
+    Matrix X X ℝ := fun x y =>
+  if x ∈ B then (if x = y then 1 else 0)
+  else (if x = y then 1 else 0) - (if y ∈ B then 0 else P x y)
+
+-- The absorption system applied to a vector that vanishes on `B`.
+theorem absorptionSystem_mulVec (B : Set X) [DecidablePred (· ∈ B)] (P : Matrix X X ℝ)
+    {v : X → ℝ} (hv : ∀ b ∈ B, v b = 0) (x : X) :
+    (absorptionSystem B P *ᵥ v) x = if x ∈ B then v x else v x - ∑ y, P x y * v y := by
+  have hsum : ∑ y, (if y ∈ B then 0 else P x y * v y) = ∑ y, P x y * v y :=
+    sum_congr rfl fun y _ => by
+      by_cases hy : y ∈ B
+      · simp [hy, hv y hy]
+      · simp [hy]
+  by_cases hx : x ∈ B
+  · simp [mulVec, dotProduct, absorptionSystem, hx]
+  · simp [mulVec, dotProduct, absorptionSystem, hx, sub_mul, sum_sub_distrib, ite_mul, hsum]
+
+-- Under the reachability hypothesis the absorption system is nonsingular.
+theorem det_absorptionSystem_ne_zero {P : Matrix X X ℝ} (hP : P ∈ rowStochastic ℝ X)
+    {B : Set X} [DecidablePred (· ∈ B)] (hB : ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P ^ n) x b) :
+    (absorptionSystem B P).det ≠ 0 := by
+  intro h0
+  obtain ⟨v, hv0, hv⟩ := exists_mulVec_eq_zero_iff.mpr h0
+  apply hv0
+  have hrow : ∀ x, (absorptionSystem B P *ᵥ v) x =
+      if x ∈ B then v x else v x - ∑ y, (if y ∈ B then 0 else P x y * v y) := by
+    intro x
+    by_cases hx : x ∈ B
+    · simp [mulVec, dotProduct, absorptionSystem, hx]
+    · simp [mulVec, dotProduct, absorptionSystem, hx, sub_mul, sum_sub_distrib, ite_mul]
+  have hvB : ∀ b ∈ B, v b = 0 := fun b hb => by
+    have := congrFun hv b
+    rwa [hrow, ite_eq_left hb] at this
+  have hvh : ∀ x ∉ B, v x = ∑ y, P x y * v y := by
+    intro x hx
+    have h1 := congrFun hv x
+    rw [hrow, ite_eq_right hx] at h1
+    have h2 : ∑ y, P x y * v y = ∑ y, (if y ∈ B then 0 else P x y * v y) :=
+      sum_congr rfl fun y _ => by
+        by_cases hy : y ∈ B
+        · simp [hy, hvB y hy]
+        · simp [hy]
+    simp only [Pi.zero_apply] at h1
+    linarith
+  funext x
+  exact eq_of_harmonic hP hB hvh (g := fun _ => 0) (fun _ _ => by simp) hvB x
+
 /-- **Absorption probabilities depend differentiably on the transition matrix.** Let
 `P : ℝ → Matrix X X ℝ` be a family of matrices on a finite state space `X`, `B` a set of states,
 `z ∈ B` and `t₀ : ℝ`, such that for every `t` near `t₀` the matrix `P t` is stochastic, every
@@ -83,9 +133,7 @@ theorem hasDerivAt_limUnder_pow_apply {P : ℝ → Matrix X X ℝ} {t₀ : ℝ} 
   classical
   -- the absorption probabilities and the linear system they solve
   set hf : ℝ → X → ℝ := fun t x => limUnder atTop fun n => (P t ^ n) x z with hhf
-  set A : ℝ → Matrix X X ℝ := fun t x y =>
-    if x ∈ B then (if x = y then 1 else 0)
-    else (if x = y then 1 else 0) - (if y ∈ B then 0 else P t x y) with hA
+  set A : ℝ → Matrix X X ℝ := fun t => absorptionSystem B (P t) with hA
   set r : ℝ → X → ℝ := fun t x => if x ∈ B then (if x = z then 1 else 0) else P t x z with hr
   -- on `B`, the absorption probabilities are the indicator of `z`
   have hB1 : ∀ t, P t ∈ rowStochastic ℝ X → (∀ b ∈ B, P t b b = 1) →
@@ -102,54 +150,30 @@ theorem hasDerivAt_limUnder_pow_apply {P : ℝ → Matrix X X ℝ} {t₀ : ℝ} 
       ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P t ^ n) x b) →
       (A t).det ≠ 0 ∧ (A t) *ᵥ hf t = r t := by
     rintro t ⟨hP, habs, hB⟩
-    refine ⟨fun h0 => ?_, ?_⟩
-    · obtain ⟨v, hv0, hv⟩ := exists_mulVec_eq_zero_iff.mpr h0
-      apply hv0
-      have hrow : ∀ x, ((A t) *ᵥ v) x =
-          if x ∈ B then v x else v x - ∑ y, (if y ∈ B then 0 else P t x y * v y) := by
-        intro x
-        by_cases hx : x ∈ B
-        · simp [mulVec, dotProduct, hA, hx]
-        · simp [mulVec, dotProduct, hA, hx, sub_mul, sum_sub_distrib, ite_mul]
-      have hvB : ∀ b ∈ B, v b = 0 := fun b hb => by
-        have := congrFun hv b
-        rwa [hrow, ite_eq_left hb] at this
-      have hvh : ∀ x ∉ B, v x = ∑ y, P t x y * v y := by
-        intro x hx
-        have h1 := congrFun hv x
-        rw [hrow, ite_eq_right hx] at h1
-        have h2 : ∑ y, P t x y * v y = ∑ y, (if y ∈ B then 0 else P t x y * v y) :=
-          sum_congr rfl fun y _ => by
-            by_cases hy : y ∈ B
-            · simp [hy, hvB y hy]
-            · simp [hy]
-        simp only [Pi.zero_apply] at h1
-        linarith
-      funext x
-      exact eq_of_harmonic hP hB hvh (g := fun _ => 0) (fun _ _ => by simp) hvB x
-    · funext x
-      have hfe := limUnder_pow_apply_eq_sum_of_absorbing hP (habs z hz) x
-      by_cases hx : x ∈ B
-      · simp [mulVec, dotProduct, hA, hr, hx, hB1 t hP habs x hx]
-      · have hsplit : ∀ y, P t x y * hf t y =
-            (if y ∈ B then P t x y * hf t y else 0) + (if y ∈ B then 0 else P t x y * hf t y) :=
-          fun y => by by_cases hy : y ∈ B <;> simp [hy]
-        have hBpart : ∑ y, (if y ∈ B then P t x y * hf t y else 0) = P t x z := by
-          rw [Fintype.sum_eq_single z fun y hy => by
-            by_cases hyB : y ∈ B
-            · simp [hyB, hB1 t hP habs y hyB, hy]
-            · simp [hyB]]
-          simp [hz, hB1 t hP habs z hz]
-        have htot : ∑ y, P t x y * hf t y =
-            P t x z + ∑ y, (if y ∈ B then 0 else P t x y * hf t y) := by
-          rw [← hBpart, ← sum_add_distrib]
-          exact sum_congr rfl fun y _ => hsplit y
-        have hlhs : ((A t) *ᵥ hf t) x = hf t x - ∑ y, (if y ∈ B then 0 else P t x y * hf t y) := by
-          simp [mulVec, dotProduct, hA, hx, sub_mul, sum_sub_distrib, ite_mul]
-        rw [hlhs]
-        simp only [hr, hx, ite_false]
-        have : hf t x = ∑ y, P t x y * hf t y := hfe
-        linarith
+    refine ⟨det_absorptionSystem_ne_zero hP hB, ?_⟩
+    funext x
+    have hfe := limUnder_pow_apply_eq_sum_of_absorbing hP (habs z hz) x
+    by_cases hx : x ∈ B
+    · simp [mulVec, dotProduct, hA, absorptionSystem, hr, hx, hB1 t hP habs x hx]
+    · have hsplit : ∀ y, P t x y * hf t y =
+          (if y ∈ B then P t x y * hf t y else 0) + (if y ∈ B then 0 else P t x y * hf t y) :=
+        fun y => by by_cases hy : y ∈ B <;> simp [hy]
+      have hBpart : ∑ y, (if y ∈ B then P t x y * hf t y else 0) = P t x z := by
+        rw [Fintype.sum_eq_single z fun y hy => by
+          by_cases hyB : y ∈ B
+          · simp [hyB, hB1 t hP habs y hyB, hy]
+          · simp [hyB]]
+        simp [hz, hB1 t hP habs z hz]
+      have htot : ∑ y, P t x y * hf t y =
+          P t x z + ∑ y, (if y ∈ B then 0 else P t x y * hf t y) := by
+        rw [← hBpart, ← sum_add_distrib]
+        exact sum_congr rfl fun y _ => hsplit y
+      have hlhs : ((A t) *ᵥ hf t) x = hf t x - ∑ y, (if y ∈ B then 0 else P t x y * hf t y) := by
+        simp [mulVec, dotProduct, hA, absorptionSystem, hx, sub_mul, sum_sub_distrib, ite_mul]
+      rw [hlhs]
+      simp only [hr, hx, ite_false]
+      have : hf t x = ∑ y, P t x y * hf t y := hfe
+      linarith
   -- Cramer's rule: near `t₀`, `hf t x = ∑_y (det A)⁻¹ adj(A)(x, y) r(y)`
   set F : ℝ → X → ℝ := fun t x => ∑ y, ((A t).det)⁻¹ * (A t).adjugate x y * r t y with hF
   have hgoodF : ∀ t, (P t ∈ rowStochastic ℝ X ∧ (∀ b ∈ B, P t b b = 1) ∧
@@ -168,12 +192,12 @@ theorem hasDerivAt_limUnder_pow_apply {P : ℝ → Matrix X X ℝ} {t₀ : ℝ} 
   have hAd : ∀ x y, DifferentiableAt ℝ (fun t => A t x y) t₀ := by
     intro x y
     by_cases hx : x ∈ B
-    · simp only [hA, hx, ite_true]
+    · simp only [hA, absorptionSystem, hx, ite_true]
       exact differentiableAt_const _
     · by_cases hy : y ∈ B
-      · simp only [hA, hx, hy, ite_true, ite_false]
+      · simp only [hA, absorptionSystem, hx, hy, ite_true, ite_false]
         exact differentiableAt_const _
-      · simp only [hA, hx, hy, ite_false]
+      · simp only [hA, absorptionSystem, hx, hy, ite_false]
         exact (differentiableAt_const _).sub (hP' x y).differentiableAt
   have hadj : ∀ x y, DifferentiableAt ℝ (fun t => (A t).adjugate x y) t₀ := by
     intro x y

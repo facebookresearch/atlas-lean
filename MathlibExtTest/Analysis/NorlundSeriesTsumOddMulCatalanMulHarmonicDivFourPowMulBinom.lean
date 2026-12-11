@@ -25,7 +25,7 @@ Specializing at `z = 2` gives a series in ordinary harmonic numbers with value
 ## References
 
 * Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-  Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 6, identity (13).
+  Nörlund*, INTEGERS 25 (2025), Article A18; arXiv:2410.22343, Theorem 7, identity (33).
 -/
 
 namespace MathlibExtTest.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicDivFourPowMulBinom

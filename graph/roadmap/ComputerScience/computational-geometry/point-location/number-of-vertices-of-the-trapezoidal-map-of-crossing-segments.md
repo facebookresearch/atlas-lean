@@ -5,6 +5,7 @@ The trapezoidal map of $r$ segments in general position in the open square $(0,1
 ## Depends on
 
 - [Trapezoidal map of possibly crossing segments](trapezoidal-map-of-possibly-crossing-segments.md)
+- [Shape of a face in the crossing-segment trapezoidal map](shape-of-a-face-in-the-crossing-segment-trapezoidal-map.md)
 - [Every trapezoid is determined by at most four segments](every-trapezoid-is-determined-by-at-most-four-segments.md)
 
 ## Proof depends on
