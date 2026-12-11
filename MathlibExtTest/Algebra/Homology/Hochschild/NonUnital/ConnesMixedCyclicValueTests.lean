@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.MixedBicomplex
+public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.NormalizedMixedBicomplex.Comparison
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.NormNum
@@ -262,5 +263,240 @@ example : ((mixedToCyclic k A).f 0).hom
   exact h
 
 example : (liftedProjection.hom (liftedInclusion.hom (ULift.up y5))).down = (5 : k) := lift_value
+
+
+/-!
+# Descended degree-one Connes coordinates
+
+The actual normalized boundary sends E01 ⊗ q(E10) to the difference of the
+ordered quotient words. Off-diagonal matrix entries vanish on scalar matrices,
+so they define independent quotient-tail detectors. Together with coefficient
+entry11, they read the forward and reverse words as one and minus one in ZMod6.
+The actual normalization projection kills an identity tail before applying B̄.
+-/
+
+private abbrev NormalizedQ := quotientCarrier k A
+private abbrev normalizedQ : A →ₗ[k] NormalizedQ := (unitSubmodule k A).mkQ
+
+private def normalizedCoordinate (i j : Fin 2) (h : i ≠ j) : NormalizedQ →ₗ[k] k :=
+  (unitSubmodule k A).liftQ (entry i j) (by
+    change Submodule.span k ({1} : Set A) ≤ LinearMap.ker (entry i j)
+    apply Submodule.span_le.mpr
+    intro m hm
+    obtain rfl := Set.mem_singleton_iff.mp hm
+    change (1 : A) i j = 0
+    simp only [Matrix.one_apply, if_neg h])
+
+private theorem normalizedCoordinate_mk (i j : Fin 2) (h : i ≠ j) (m : A) :
+    normalizedCoordinate i j h (normalizedQ m) = m i j := rfl
+
+private abbrev normalized01 := normalizedCoordinate 0 1 (by decide)
+private abbrev normalized10 := normalizedCoordinate 1 0 (by decide)
+
+private def normalizedForwardTail : TensorPower k 2 NormalizedQ →ₗ[k] k :=
+  PiTensorProduct.lift ((MultilinearMap.mkPiAlgebra k (Fin 2) k).compLinearMap
+    (Fin.cons normalized01 (fun _ : Fin 1 => normalized10)))
+
+private def normalizedReverseTail : TensorPower k 2 NormalizedQ →ₗ[k] k :=
+  PiTensorProduct.lift ((MultilinearMap.mkPiAlgebra k (Fin 2) k).compLinearMap
+    (Fin.cons normalized10 (fun _ : Fin 1 => normalized01)))
+
+private def normalizedForward : A ⊗[k] TensorPower k 2 NormalizedQ →ₗ[k] k :=
+  (TensorProduct.lid k k).toLinearMap.comp
+    (TensorProduct.map (entry 1 1) normalizedForwardTail)
+
+private def normalizedReverse : A ⊗[k] TensorPower k 2 NormalizedQ →ₗ[k] k :=
+  (TensorProduct.lid k k).toLinearMap.comp
+    (TensorProduct.map (entry 1 1) normalizedReverseTail)
+
+private theorem normalizedForward_tprod (m a b : A) :
+    normalizedForward (m ⊗ₜ[k] PiTensorProduct.tprod k
+      (Fin.cons (normalizedQ a) (fun _ : Fin 1 => normalizedQ b))) =
+      m 1 1 * a 0 1 * b 1 0 := by
+  change TensorProduct.lid k k
+    (TensorProduct.map (entry 1 1) normalizedForwardTail
+      (m ⊗ₜ[k] PiTensorProduct.tprod k
+        (Fin.cons (normalizedQ a) (fun _ : Fin 1 => normalizedQ b)))) = _
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  rw [normalizedForwardTail, PiTensorProduct.lift.tprod]
+  simp [MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiAlgebra_apply,
+    Fin.prod_univ_two, normalized01, normalized10, normalizedCoordinate_mk,
+    entry_apply, smul_eq_mul, mul_assoc]
+
+private theorem normalizedReverse_tprod (m a b : A) :
+    normalizedReverse (m ⊗ₜ[k] PiTensorProduct.tprod k
+      (Fin.cons (normalizedQ a) (fun _ : Fin 1 => normalizedQ b))) =
+      m 1 1 * a 1 0 * b 0 1 := by
+  change TensorProduct.lid k k
+    (TensorProduct.map (entry 1 1) normalizedReverseTail
+      (m ⊗ₜ[k] PiTensorProduct.tprod k
+        (Fin.cons (normalizedQ a) (fun _ : Fin 1 => normalizedQ b)))) = _
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  rw [normalizedReverseTail, PiTensorProduct.lift.tprod]
+  simp [MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiAlgebra_apply,
+    Fin.prod_univ_two, normalized01, normalized10, normalizedCoordinate_mk,
+    entry_apply, smul_eq_mul, mul_assoc]
+
+private def normalizedB1Input : A ⊗[k] TensorPower k 1 NormalizedQ :=
+  e01 ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => normalizedQ e10)
+
+private theorem normalizedB1_ordered_readbacks :
+    normalizedForward ((normalizedBoundary k A 1).hom normalizedB1Input) = (1 : k) ∧
+      normalizedReverse ((normalizedBoundary k A 1).hom normalizedB1Input) = (-1 : k) := by
+  constructor
+  · unfold normalizedB1Input
+    rw [normalizedBoundary_one_tprod, map_sub,
+      normalizedForward_tprod, normalizedForward_tprod]
+    norm_num [e01, e10, Matrix.single, Matrix.one_apply]
+  · unfold normalizedB1Input
+    rw [normalizedBoundary_one_tprod, map_sub,
+      normalizedReverse_tprod, normalizedReverse_tprod]
+    norm_num [e01, e10, Matrix.single, Matrix.one_apply]
+
+private def rawIdentityTail : A ⊗[k] TensorPower k 1 A :=
+  e01 ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => (1 : A))
+
+private def projectedIdentityTail : A ⊗[k] TensorPower k 1 NormalizedQ :=
+  (normalizationLevelMap k A A 1).hom rawIdentityTail
+
+private theorem projectedIdentityTail_zero : projectedIdentityTail = 0 := by
+  unfold projectedIdentityTail rawIdentityTail
+  rw [normalizationLevelMap_tmul_tprod]
+  have hq : normalizedQ (1 : A) = 0 :=
+    (Submodule.Quotient.mk_eq_zero (unitSubmodule k A)).mpr (one_mem_unitSubmodule k A)
+  change e01 ⊗ₜ[k] PiTensorProduct.tprod k
+    (fun _ : Fin 1 => normalizedQ (1 : A)) = _
+  rw [hq]
+  have ht : PiTensorProduct.tprod k (fun _ : Fin 1 => (0 : NormalizedQ)) = 0 := by
+    apply (PiTensorProduct.subsingletonEquiv
+      (R := k) (s := fun _ : Fin 1 => NormalizedQ) (0 : Fin 1)).injective
+    rw [PiTensorProduct.subsingletonEquiv_apply_tprod, map_zero]
+  rw [ht, TensorProduct.tmul_zero]
+
+example :
+    normalizedForward ((normalizedBoundary k A 1).hom normalizedB1Input) = (1 : k) ∧
+      normalizedReverse ((normalizedBoundary k A 1).hom normalizedB1Input) = (-1 : k) :=
+  normalizedB1_ordered_readbacks
+
+example : projectedIdentityTail = 0 ∧
+    normalizedForward ((normalizedBoundary k A 1).hom projectedIdentityTail) = 0 := by
+  constructor
+  · exact projectedIdentityTail_zero
+  · rw [projectedIdentityTail_zero, map_zero, map_zero]
+
+example : (normalizedBoundary k A 1).hom normalizedB1Input ≠ 0 := by
+  intro hzero
+  have h := congrArg normalizedForward hzero
+  rw [normalizedB1_ordered_readbacks.1, map_zero] at h
+  exact (by decide : (1 : k) ≠ 0) h
+
+
+/-!
+# Actual odd cyclic-cell readback
+
+The cyclic total is read directly in column1,row1. Its selector kills the
+even column2,row0 term, so the positive unit-insertion correction remains.
+For the original mixed input y5, coefficient entry11 and tail entry00 read
+five in ZMod6, distinct from zero and minus five.
+-/
+
+private def oddRawDetector : NonUnital.chainLevel k A A 1 →ₗ[k] k :=
+  (TensorProduct.lid k k).toLinearMap.comp
+    (TensorProduct.map (entry 1 1) (tailCoordinate 1 0 0))
+
+private theorem oddRawDetector_tprod (m a : A) :
+    oddRawDetector (m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => a)) =
+      m 1 1 * a 0 0 := by
+  change TensorProduct.lid k k
+    (TensorProduct.map (entry 1 1) (tailCoordinate 1 0 0)
+      (m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => a))) = _
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul, tail_tprod]
+  simp [entry_apply, smul_eq_mul]
+
+private def actualOddCellDetector (c r : ℕ) (_h : c + r = 2) :
+    ((cyclicBicomplex k A).X c).X r ⟶ ModuleCat.of k k := by
+  by_cases hc : c = 1
+  · subst c
+    by_cases hr : r = 1
+    · subst r
+      exact ModuleCat.ofHom oddRawDetector
+    · exact 0
+  · exact 0
+
+private def actualOddProjection : (cyclicTotal k A).X 2 ⟶ ModuleCat.of k k :=
+  (cyclicBicomplex k A).totalDesc actualOddCellDetector
+
+private theorem actualOddProjection_even_zero :
+    (cyclicBicomplex k A).ιTotal (ComplexShape.down ℕ) 2 0 2 rfl ≫
+      actualOddProjection = 0 := by
+  rw [actualOddProjection, HomologicalComplex₂.ι_totalDesc]
+  simp only [actualOddCellDetector, dif_neg (by decide : (2 : ℕ) ≠ 1)]
+
+private theorem actualOddProjection_odd :
+    (cyclicBicomplex k A).ιTotal (ComplexShape.down ℕ) 1 1 2 rfl ≫
+      actualOddProjection = ModuleCat.ofHom oddRawDetector := by
+  rw [actualOddProjection, HomologicalComplex₂.ι_totalDesc]
+  simp only [actualOddCellDetector, dif_pos rfl]
+
+private theorem actualOdd_mixed_image :
+    inclusion ≫ (mixedToCyclic k A).f 2 ≫ actualOddProjection =
+      normMap k A 0 ≫ extraDegeneracy k A 0 ≫ ModuleCat.ofHom oddRawDetector := by
+  have h := mixedToCyclic_ι_succ k A 0 0 2 rfl
+  change inclusion ≫ (mixedToCyclic k A).f 2 =
+    (cyclicBicomplex k A).ιTotal (ComplexShape.down ℕ) 2 0 2 rfl +
+      normMap k A 0 ≫ extraDegeneracy k A 0 ≫
+        (cyclicBicomplex k A).ιTotal (ComplexShape.down ℕ) 1 1 2 rfl at h
+  have hp := congrArg
+    (fun f : NonUnital.chainLevel k A A 0 ⟶ (cyclicTotal k A).X 2 =>
+      f ≫ actualOddProjection) h
+  simpa only [Preadditive.add_comp, Category.assoc,
+    actualOddProjection_even_zero, actualOddProjection_odd, zero_add] using hp
+
+private theorem normMap_zero_y5 : (normMap k A 0).hom y5 = y5 := by
+  change TensorPower.consNorm k A 0 y5 = y5
+  rw [TensorPower.consNorm_zero]
+  rfl
+
+private theorem oddExtraUnit_y0 :
+    oddRawDetector ((extraDegeneracy k A 0).hom y0) = (1 : k) := by
+  dsimp only [y0]
+  change oddRawDetector ((extraDegeneracyWith k A (1 : A) 0).hom
+    (e00 ⊗ₜ[k] PiTensorProduct.tprod k (fun i : Fin 0 => Fin.elim0 i))) = _
+  rw [extraDegeneracyWith_tprod]
+  have h : Fin.cons e00 (fun i : Fin 0 => (Fin.elim0 i : A)) =
+      (fun _ : Fin 1 => e00) := by
+    funext i
+    have hi : i = (0 : Fin 1) := Subsingleton.elim _ _
+    subst i
+    rfl
+  rw [h, oddRawDetector_tprod]
+  norm_num [e00, Matrix.single, Matrix.one_apply]
+
+private theorem oddExtraUnit_y5 :
+    oddRawDetector ((extraDegeneracy k A 0).hom y5) = (5 : k) := by
+  dsimp only [y5]
+  rw [map_smul, map_smul, oddExtraUnit_y0]
+  simp only [smul_eq_mul, mul_one]
+
+private theorem actualOdd_readback :
+    actualOddProjection.hom
+      (((mixedToCyclic k A).f 2).hom (inclusion.hom y5)) = (5 : k) := by
+  have h := ConcreteCategory.congr_hom actualOdd_mixed_image y5
+  change actualOddProjection.hom
+    (((mixedToCyclic k A).f 2).hom (inclusion.hom y5)) =
+      oddRawDetector ((extraDegeneracy k A 0).hom ((normMap k A 0).hom y5)) at h
+  rw [normMap_zero_y5] at h
+  exact h.trans oddExtraUnit_y5
+
+example : actualOddProjection.hom
+    (((mixedToCyclic k A).f 2).hom (inclusion.hom y5)) = (5 : k) :=
+  actualOdd_readback
+
+example : actualOddProjection.hom
+    (((mixedToCyclic k A).f 2).hom (inclusion.hom y5)) ≠ (-5 : k) ∧
+      actualOddProjection.hom
+        (((mixedToCyclic k A).f 2).hom (inclusion.hom y5)) ≠ (0 : k) := by
+  rw [actualOdd_readback]
+  constructor <;> decide
 
 end ConnesMixedCyclicValueTests
