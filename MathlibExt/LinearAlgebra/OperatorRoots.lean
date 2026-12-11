@@ -156,10 +156,10 @@ finite-dimensional vector space over an algebraically closed field $K$, let $k$ 
 number with $k \ne 0$ in $K$, and let $T$ be an invertible linear operator on $V$. Then there is a
 linear operator $R$ on $V$ with $R^k = T$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, the remark after 8.41,
-p. 320, and Exercise 3 in Section 8C, p. 324 ($k = 3$), for nonzero finite-dimensional complex
-vector spaces and every positive integer $k$; the statement over any algebraically closed field
-in which $k \ne 0$, and for $V = \{0\}$, is derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, posed as an exercise in
+the remark after 8.41, p. 320 (every positive integer $k$, left to the reader), and in Section 8C,
+Exercise 3, p. 324 ($k = 3$), for nonzero finite-dimensional complex vector spaces; the statement
+over any algebraically closed field in which $k \ne 0$, and for $V = \{0\}$, is derived here. -/
 theorem exists_pow_eq_of_isUnit {T : Module.End K V} (hT : IsUnit T) {k : ℕ}
     (hk : (k : K) ≠ 0) : ∃ R : Module.End K V, R ^ k = T :=
   operatorRoots_exists_pow_eq_of_isUnit hT hk
