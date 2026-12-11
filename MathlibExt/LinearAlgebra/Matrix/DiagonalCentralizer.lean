@@ -31,7 +31,7 @@ in which nonzero factors cancel, and let $D$ be the diagonal matrix of a family 
 distinct scalars indexed by a finite set. A square matrix $B$ over $R$ on the same index set
 satisfies $DB=BD$ if and only if all off-diagonal entries of $B$ vanish.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 13, p. 173](https://linear.axler.net/LADR4e.pdf#page=187), for real or complex
 matrices. The extension to commutative semirings with cancellation of nonzero factors is
 derived here. -/
