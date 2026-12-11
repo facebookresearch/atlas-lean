@@ -33,6 +33,7 @@ $A$ put $P=AA^+$ and $Q=A^+A$, its column and row space projectors. The projecti
 the tangent space at $A$, along its Frobenius normal space, is $PX+XQ-PXQ$.
 
 Source: E. J. Candès and B. Recht, *Exact Matrix Completion via Convex Optimization*,
+Found. Comput. Math. 9 (2009), 717–772 (https://doi.org/10.1007/s10208-009-9045-5), read in
 arXiv:0805.4471v1, §3, (3.5), p. 15 (https://arxiv.org/pdf/0805.4471v1#page=15), for the
 tangent projector expressed using the column and row space projectors. The pseudoinverse
 formulation and the rank-zero and empty-index cases are derived here. -/
@@ -88,6 +89,7 @@ matrix $A$. Project the matrix unit $E_{ij}$ onto the fixed-rank tangent space a
 Frobenius inner product. Its squared Frobenius norm is $P_{ii}+Q_{jj}-P_{ii}Q_{jj}$.
 
 Source: E. J. Candès and B. Recht, *Exact Matrix Completion via Convex Optimization*,
+Found. Comput. Math. 9 (2009), 717–772 (https://doi.org/10.1007/s10208-009-9045-5), read in
 arXiv:0805.4471v1, §4.2, (4.7), p. 19 (https://arxiv.org/pdf/0805.4471v1#page=19), for the
 squared projection length in terms of the column and row spaces. The pseudoinverse formulation
 and the rank-zero case are derived here. -/
