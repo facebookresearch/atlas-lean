@@ -28,9 +28,12 @@ namespace CSLibExt.Computability.OneTapeMachine
 `5,6` compare it with the last bit; `7` returns left after a successful comparison. An empty
 remainder or an unpaired center bit leads to acceptance.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 1(a), printed
-p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-Our table uses the canonical blank `0`, bit symbols `1,2`, and halting states `1,2`. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 1(a), p. 16 (PDF p. 117),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a palindrome decider on a semi-infinite tape with an optional left marker.
+This endpoint-erasing table on an integer-indexed tape with blank 0 and input symbols 1 and 2 is
+defined here. -/
 def palindromeDecider : Machine where
   extraSymbols := 0
   extraStates := 5
@@ -209,9 +212,11 @@ private theorem solve {w : List Bool} (s : List Bool) (p : ℤ) (t : ℕ) (h : A
 machine halts within `(n + 2)²` steps. Its halting state is accepting exactly for a palindrome;
 all other inputs reach the rejecting state.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 1(a), printed
-p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-We use the canonical integer-indexed tape; the time estimate is for the table given here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
+Exercise 1(a), p. 16 (PDF p. 117),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a binary palindrome decider on a semi-infinite tape, not a running time.
+Correctness and the $(n+2)^2$ transition bound for this integer-tape machine are proved here. -/
 theorem palindromeDecider_decidesWithin :
     DecidesWithin palindromeDecider {w | List.Palindrome w} (fun n => (n + 2) ^ 2) := by
   intro w
