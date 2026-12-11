@@ -490,7 +490,7 @@ theorem extantMass_univ_bounds (p : Rates) (h : Ioi (0 : ℝ)) :
 private theorem finiteMass_tsum (p : Rates) (n : ℕ) {X : Type} [MeasurableSpace X]
     (F : ℕ → X → Option SampledTree → ℝ≥0∞) (hF : ∀ i, Regular (F i)) (x : X) (h : ℝ) :
     finiteMass p n h (fun g => ∑' i, F i x g) = ∑' i, finiteMass p n h (F i x) := by
-  induction n generalizing X with
+  induction n generalizing X h with
   | zero => simp [finiteMass]
   | succ n ih =>
     let M (i : ℕ) (t : ℝ) (g : Option SampledTree) := F i x (SampledTree.mark t g)
@@ -528,7 +528,7 @@ private theorem finiteMass_tsum (p : Rates) (n : ℕ) {X : Type} [MeasurableSpac
     have heq := (lintegral_tsum (μ := volume.restrict (Ioo 0 h)) (fun i => (hI i).aemeasurable))
     simp_rw [← hpoint] at heq
     rw [heq]
-    simp only [tsum_add, ENNReal.tsum_mul_left, I, M, L, Function.comp_def]
+    simp only [tsum_add, ENNReal.tsum_mul_left, I, M, L, a, Function.comp_def]
 
 private theorem finiteMass_mono (p : Rates) {n m : ℕ} (hn : n ≤ m) (h : ℝ)
     {F G : Option SampledTree → ℝ≥0∞} (hf : ∀ g, F g ≤ G g) :
@@ -625,7 +625,7 @@ Sources: Gavryushkina et al. (2017), “Modeling the Speciation Process”, doi:
 first-event recursion for the described process. -/
 def fossilizedBirthDeath (p : Rates) (h : Set.Ioi (0 : ℝ)) : Measure SampledTree :=
   (extantMass p h univ)⁻¹ • Measure.ofMeasurable (fun A _ => extantMass p h A)
-    (extantMass_empty p h) (extantMass_iUnion p h)
+    (extantMass_empty p h) (fun {f} hf hd => extantMass_iUnion p h (A := f) hf hd)
 
 /-- For nonnegative rates, `0 < ρ ≤ 1`, positive origin age `h`, and a measurable tree event `A`,
 the conditioned law evaluates to the ratio of its extant-sampled mass to the total such mass.
