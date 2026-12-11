@@ -33,4 +33,9 @@
 - [Integral of discrete](integral-of-discrete.md)
 - [Decision problems for reversible two-counter automata are not semidecidable](reversible-two-counter-automata-problems.md)
 - [Dense-choice counter machines](dense-choice-counter-machines.md)
-- [State reachability for dense-choice counter machines with four bounded counters is undecidable](state-reachability-for-dense-choice-counter-mach.md)
+- [Reusing a dense choice with two counters](reusing-a-dense-choice-with-two-counters.md)
+- [Four purely dense-choice counters simulate a two-counter machine](four-purely-dense-counters-simulate-two-counters.md)
+- [From two-counter halting to reachability with four bounded counters](bounded-four-counter-simulation-of-halting.md)
+- [Undecidability of state reachability with four bounded purely dense-choice counters](undecidable-reachability-four-bounded-purely-dense-counters.md)
+
+Bounding an integer counter leaves only finitely many possible values; bounding a dense-choice counter need not. For comparison, in [Bouchy, Finkel and San Pietro (2009)](https://doi.org/10.4204/EPTCS.10.1), Proposition 3.2 expresses binary reachability for a single bounded $k$-testable counter by a mixed formula. The table in §3 of that paper lists state reachability for two and three bounded purely dense-choice $k$-testable counters as open in 2009.
