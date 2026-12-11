@@ -8,10 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.RotationMap
+public import MathlibExt.Combinatorics.ReingoldTransform
 
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Paths
+import Mathlib.Data.List.GetD
 
 /-!
 # Undirected s-t connectivity: the problem and its dart graph
@@ -47,7 +48,7 @@ uses a cycle instead, which gives the same components.
 
 namespace Cslib.Complexity.USTCON
 
-open MathlibExt.Combinatorics
+open MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 
 /-! ### The problem -/
 
@@ -270,64 +271,6 @@ theorem exists_findDown_eq_some {p : ℕ → Bool} {b i : ℕ} (hi : p i = true)
         exact hb hi
       exact ih (by omega)
 
-/-! ### Walks in a rotation map -/
-
-section Walk
-
-variable {V L : Type*}
-
-/-- **End of a walk.** For a rotation map `G`, a vertex `u` and a list of labels `ls`, the end of
-the walk that starts at `u` and follows the labels of `ls` from left to right, each step going from
-`v` along label `l` to `(G.rot (v, l)).1`. -/
-def walkEnd (G : RotationMap V L) (u : V) (ls : List L) : V :=
-  ls.foldl (fun v l => (G.rot (v, l)).1) u
-
-/-- **Reachability in a rotation map.** `v` is reachable from `u` when some list of labels leads
-from `u` to `v`. -/
-def Reachable (G : RotationMap V L) (u v : V) : Prop :=
-  ∃ ls : List L, walkEnd G u ls = v
-
-variable {G : RotationMap V L}
-
-@[simp]
-theorem walkEnd_nil (u : V) : walkEnd G u [] = u := rfl
-
-@[simp]
-theorem walkEnd_cons (u : V) (l : L) (ls : List L) :
-    walkEnd G u (l :: ls) = walkEnd G (G.rot (u, l)).1 ls := rfl
-
-theorem walkEnd_append (u : V) (ls ls' : List L) :
-    walkEnd G u (ls ++ ls') = walkEnd G (walkEnd G u ls) ls' :=
-  List.foldl_append
-
-/-- **Reachability is reflexive.** -/
-theorem Reachable.refl (u : V) : Reachable G u u := ⟨[], rfl⟩
-
-/-- **One step is reachable.** -/
-theorem reachable_rot (u : V) (l : L) : Reachable G u (G.rot (u, l)).1 := ⟨[l], rfl⟩
-
-/-- **Reachability is transitive.** -/
-theorem Reachable.trans {u v w : V} (h₁ : Reachable G u v) (h₂ : Reachable G v w) :
-    Reachable G u w := by
-  obtain ⟨ls, rfl⟩ := h₁
-  obtain ⟨ls', rfl⟩ := h₂
-  exact ⟨ls ++ ls', walkEnd_append _ _ _⟩
-
-/-- **Reachability is symmetric.** A walk is reversed by following back, at each vertex, the label
-that the rotation map returned. -/
-theorem Reachable.symm {u v : V} (h : Reachable G u v) : Reachable G v u := by
-  obtain ⟨ls, rfl⟩ := h
-  induction ls generalizing u with
-  | nil => exact ⟨[], rfl⟩
-  | cons l ls ih =>
-    obtain ⟨ls', h'⟩ := ih (u := (G.rot (u, l)).1)
-    refine ⟨ls' ++ [(G.rot (u, l)).2], ?_⟩
-    rw [walkEnd_cons, walkEnd_append, h']
-    change (G.rot ((G.rot (u, l)).1, (G.rot (u, l)).2)).1 = u
-    rw [Prod.mk.eta, G.rot_rot]
-
-end Walk
-
 /-! ### The dart graph -/
 
 variable (n : ℕ) (E : List (ℕ × ℕ))
@@ -516,7 +459,8 @@ private theorem dartEdge_mem {k : ℕ} (hk : k < 2 * E.length) : dartEdge E k �
 /-- A step from a valid dart reaches a valid dart, and the values are joined in the instance. -/
 private theorem dartStep_spec (a b : L) {k : ℕ} (hk : dartValid n E k = true) (l : L × L) :
     dartValid n E (dartStep n E a b k l).1 = true ∧
-      Relation.ReflTransGen (InstAdj n E) (dartValue E k) (dartValue E (dartStep n E a b k l).1) := by
+      Relation.ReflTransGen (InstAdj n E) (dartValue E k)
+        (dartValue E (dartStep n E a b k l).1) := by
   have hk' := dartValid_eq_true.1 hk
   unfold dartStep
   simp only [hk, ↓reduceIte]
@@ -548,9 +492,9 @@ private theorem dartStep_spec (a b : L) {k : ℕ} (hk : dartValid n E k = true) 
 instance. -/
 private theorem walkEnd_spec (a b : L) (ls : List (L × L)) :
     ∀ x : Fin (2 * E.length), dartValid n E x = true →
-      dartValid n E (walkEnd (dartGraph n E a b) x ls).1 = true ∧
+      dartValid n E ((dartGraph n E a b).walkEnd x ls).1 = true ∧
         Relation.ReflTransGen (InstAdj n E) (dartValue E x)
-          (dartValue E (walkEnd (dartGraph n E a b) x ls).1) := by
+          (dartValue E ((dartGraph n E a b).walkEnd x ls).1) := by
   induction ls with
   | nil => exact fun x hx => ⟨hx, .refl⟩
   | cons l ls ih =>
@@ -562,10 +506,10 @@ private theorem walkEnd_spec (a b : L) (ls : List (L × L)) :
 /-- Every edge of the instance joins two valid darts by the label `(a, a)`. -/
 private theorem exists_dart_of_instAdj (a b : L) {u v : ℕ} (h : InstAdj n E u v) :
     ∃ x y : Fin (2 * E.length), dartValid n E x = true ∧ dartValid n E y = true ∧
-      dartValue E x = u ∧ dartValue E y = v ∧ Reachable (dartGraph n E a b) x y := by
+      dartValue E x = u ∧ dartValue E y = v ∧ (dartGraph n E a b).Reachable x y := by
   have key : ∀ {u v : ℕ}, u < n → v < n → (u, v) ∈ E →
       ∃ x y : Fin (2 * E.length), dartValid n E x = true ∧ dartValid n E y = true ∧
-        dartValue E x = u ∧ dartValue E y = v ∧ Reachable (dartGraph n E a b) x y := by
+        dartValue E x = u ∧ dartValue E y = v ∧ (dartGraph n E a b).Reachable x y := by
     intro u v hu hv he
     obtain ⟨j, hj, hjE⟩ := List.getElem_of_mem he
     have e0 : dartEdge E (2 * j) = (u, v) := by
@@ -583,7 +527,7 @@ private theorem exists_dart_of_instAdj (a b : L) {u v : ℕ} (h : InstAdj n E u 
     · have h' : ¬(2 * j + 1) % 2 = 0 := by omega
       simp only [dartValue, e1, h', ↓reduceIte]
     · apply Fin.ext
-      simp [walkEnd, dartStep, hx, dartPartner]
+      simp [RotationMap.walkEnd, dartStep, hx, dartPartner]
   rcases h with ⟨hu, hv, he | he⟩
   · exact key hu hv he
   · obtain ⟨x, y, hx, hy, hxv, hyv, hr⟩ := key hv hu he
@@ -594,7 +538,7 @@ previous darts. -/
 private theorem reachable_of_le {a b : L} (hab : a ≠ b) {x : Fin (2 * E.length)}
     (hx : dartValid n E x = true) :
     ∀ (k : ℕ) (hk : k < 2 * E.length), dartValid n E k = true →
-      dartValue E k = dartValue E x → x.1 ≤ k → Reachable (dartGraph n E a b) x ⟨k, hk⟩ := by
+      dartValue E k = dartValue E x → x.1 ≤ k → (dartGraph n E a b).Reachable x ⟨k, hk⟩ := by
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
@@ -608,15 +552,15 @@ private theorem reachable_of_le {a b : L} (hab : a ≠ b) {x : Fin (2 * E.length
       have hj' : prevDart n E k = some j := hj
       obtain ⟨-, hjv, hjval⟩ := prev_spec hkv hj'
       have hjk : j < k := (findDown_eq_some_iff.1 hj).1
-      have hstep : Reachable (dartGraph n E a b) ⟨k, hk⟩ ⟨j, by omega⟩ := by
+      have hstep : (dartGraph n E a b).Reachable ⟨k, hk⟩ ⟨j, by omega⟩ := by
         refine ⟨[(b, a)], Fin.ext ?_⟩
-        simp [walkEnd, dartStep, hkv, hab, hab.symm, hj']
+        simp [RotationMap.walkEnd, dartStep, hkv, hab, hab.symm, hj']
       exact (ih j hjk (by omega) hjv (hjval.trans hkval) hxj).trans hstep.symm
 
 /-- Valid darts of equal value are joined in the dart graph. -/
 private theorem reachable_of_dartValue_eq {a b : L} (hab : a ≠ b) {x y : Fin (2 * E.length)}
     (hx : dartValid n E x = true) (hy : dartValid n E y = true)
-    (hxy : dartValue E x = dartValue E y) : Reachable (dartGraph n E a b) x y := by
+    (hxy : dartValue E x = dartValue E y) : (dartGraph n E a b).Reachable x y := by
   rcases le_total x.1 y.1 with hle | hle
   · exact reachable_of_le hab hx y.1 y.2 hy hxy.symm hle
   · exact (reachable_of_le hab hy x.1 x.2 hx hxy hle).symm
@@ -625,7 +569,7 @@ private theorem reachable_of_dartValue_eq {a b : L} (hab : a ≠ b) {x y : Fin (
 private theorem dart_of_reflTransGen {a b : L} (hab : a ≠ b) {s t : ℕ}
     (h : Relation.ReflTransGen (InstAdj n E) s t) :
     s = t ∨ ∃ x y : Fin (2 * E.length), dartValid n E x = true ∧ dartValid n E y = true ∧
-      dartValue E x = s ∧ dartValue E y = t ∧ Reachable (dartGraph n E a b) x y := by
+      dartValue E x = s ∧ dartValue E y = t ∧ (dartGraph n E a b).Reachable x y := by
   induction h with
   | refl => exact Or.inl rfl
   | @tail u v _ huv ih =>
@@ -642,7 +586,7 @@ value $t$ in `dartGraph n E a b`. -/
 theorem ustconSpec_iff_exists_dart {a b : L} (hab : a ≠ b) {s t : ℕ} :
     ustconSpec (n, E, s, t) ↔ s < n ∧ t < n ∧
       (s = t ∨ ∃ x y : Fin (2 * E.length), dartValid n E x = true ∧ dartValid n E y = true ∧
-        dartValue E x = s ∧ dartValue E y = t ∧ Reachable (dartGraph n E a b) x y) := by
+        dartValue E x = s ∧ dartValue E y = t ∧ (dartGraph n E a b).Reachable x y) := by
   rw [ustconSpec_iff_reflTransGen]
   refine and_congr_right fun _ => and_congr_right fun _ => ⟨dart_of_reflTransGen hab, ?_⟩
   rintro (rfl | ⟨x, y, hx, -, rfl, rfl, ls, rfl⟩)
@@ -657,7 +601,7 @@ theorem ustconSpec_iff_firstDart {a b : L} (hab : a ≠ b) {s t : ℕ} :
     ustconSpec (n, E, s, t) ↔ s < n ∧ t < n ∧
       (s = t ∨ ∃ x : Fin (2 * E.length), firstDart n E s = some x.1 ∧
         ∃ y : Fin (2 * E.length), dartValid n E y = true ∧ dartValue E y = t ∧
-          Reachable (dartGraph n E a b) x y) := by
+          (dartGraph n E a b).Reachable x y) := by
   rw [ustconSpec_iff_exists_dart hab]
   refine and_congr_right fun _ => and_congr_right fun _ => or_congr_right ?_
   constructor

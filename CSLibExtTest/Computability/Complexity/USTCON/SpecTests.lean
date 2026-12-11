@@ -39,7 +39,8 @@ namespace Cslib.Complexity.USTCON.Tests
 #guard dartStep 4 [(0, 1), (1, 2), (5, 0), (1, 3)] (0 : Fin 2) 1 2 (1, 1) = (2, (1, 1))
 #guard dartStep 4 [(0, 1), (1, 2), (5, 0), (1, 3)] (0 : Fin 2) 1 4 (0, 0) = (4, (0, 0))
 -- The step is an involution on every dart and label of the instance.
-#guard (List.range 8).all fun k => (List.finRange 2 ×ˢ List.finRange 2).all fun l =>
+#guard (List.range 8).all fun k =>
+  ((List.finRange 2).flatMap fun i => (List.finRange 2).map fun j => (i, j)).all fun l =>
   let r := dartStep 4 [(0, 1), (1, 2), (5, 0), (1, 3)] (0 : Fin 2) 1 k l
   dartStep 4 [(0, 1), (1, 2), (5, 0), (1, 3)] (0 : Fin 2) 1 r.1 r.2 == (k, l)
 
