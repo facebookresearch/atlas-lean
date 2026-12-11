@@ -26,3 +26,9 @@ example : matingCoefficient 2 1 1 0 1 * 1 * (0 + 2 * 1) - 1 * 0 = -2 := by
 example (β K δ f s : ℝ) :
     matingCoefficient β K f (-2 * s) s * f * (-2 * s + 2 * s) - δ * (-2 * s) = 2 * δ * s :=
   by ring
+
+-- A strictly positive constant solution checks the three derivative equations together.
+example (I : Set ℝ) :
+    IsHomogeneousSolutionOn I 2 1 8 1 (fun _ => 1) (fun _ => 2) (fun _ => 1) := by
+  intro t _
+  norm_num [matingCoefficient, hasDerivAt_const]
