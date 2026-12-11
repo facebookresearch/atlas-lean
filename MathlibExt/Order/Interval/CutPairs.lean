@@ -22,7 +22,7 @@ uniquely; if the interval has to contain `t`, the two cuts can be chosen indepen
 
 * J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
   [arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), §2, p. 3, for the unique description
-  of a real rectangle by its boundary cuts. The two general equivalences are derived here.
+  of a nonempty real rectangle by its boundary cuts. The two general equivalences are derived here.
 -/
 
 @[expose] public section
