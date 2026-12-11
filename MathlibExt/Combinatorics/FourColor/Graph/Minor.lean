@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import MathlibExt.Combinatorics.Graph.ForbiddenMinors
 
 /-!
 # Graph minors given by branch sets
@@ -30,46 +31,6 @@ namespace MetaMathlibExt
 namespace FourColor
 
 open SimpleGraph
-
-/-- **Graphs with a $K_5$ minor.** A simple graph $G$ has $K_5$ as a minor if there are five
-nonempty, pairwise disjoint sets of vertices $S_1, \dots, S_5$ such that any two vertices in the
-same set are joined by a walk in $G$ all of whose vertices lie in that set, and for all distinct
-$i, j$ some vertex of $S_i$ is adjacent in $G$ to some vertex of $S_j$.
-
-This mirrors, with an identical body, `MetaMathlibExt.HasK5Minor` of
-`WantedExt/Combinatorics/Graph/FourColorTheoremWanted.lean`. -/
-def HasK5Minor {V : Type} (G : SimpleGraph V) : Prop :=
-  ∃ S : Fin 5 → Set V,
-    (∀ i, ∃ x, x ∈ S i) ∧
-    Pairwise (fun i j => ∀ x, x ∈ S i → x ∈ S j → False) ∧
-    (∀ i, ∀ u ∈ S i, ∀ v ∈ S i, ∃ p : G.Walk u v, ∀ w ∈ p.support, w ∈ S i) ∧
-    ∀ i j, i ≠ j → ∃ u ∈ S i, ∃ v ∈ S j, G.Adj u v
-
-/-- **Graphs with a $K_{3,3}$ minor.** A simple graph $G$ has $K_{3,3}$ as a minor if there are
-six nonempty, pairwise disjoint sets of vertices $L_1, L_2, L_3, R_1, R_2, R_3$ such that any two
-vertices in the same set are joined by a walk in $G$ all of whose vertices lie in that set, and
-for all $i, j \in \{1, 2, 3\}$ some vertex of $L_i$ is adjacent in $G$ to some vertex of $R_j$.
-
-This mirrors, with an identical body, `MetaMathlibExt.HasK33Minor` of
-`WantedExt/Combinatorics/Graph/FourColorTheoremWanted.lean`. -/
-def HasK33Minor {V : Type} (G : SimpleGraph V) : Prop :=
-  ∃ L R : Fin 3 → Set V,
-    (∀ i, ∃ x, x ∈ L i) ∧
-    (∀ j, ∃ x, x ∈ R j) ∧
-    (∀ i j, ∀ x, x ∈ L i → x ∈ R j → False) ∧
-    Pairwise (fun i i' => ∀ x, x ∈ L i → x ∈ L i' → False) ∧
-    Pairwise (fun j j' => ∀ x, x ∈ R j → x ∈ R j' → False) ∧
-    (∀ i, ∀ u ∈ L i, ∀ v ∈ L i, ∃ p : G.Walk u v, ∀ w ∈ p.support, w ∈ L i) ∧
-    (∀ j, ∀ u ∈ R j, ∀ v ∈ R j, ∃ p : G.Walk u v, ∀ w ∈ p.support, w ∈ R j) ∧
-    ∀ i j, ∃ u ∈ L i, ∃ v ∈ R j, G.Adj u v
-
-/-- **Planarity by forbidden minors.** A simple graph $G$ is planar in this sense if it has
-neither $K_5$ nor $K_{3,3}$ as a minor.
-
-This mirrors, with an identical body, `MetaMathlibExt.IsPlanar` of
-`WantedExt/Combinatorics/Graph/FourColorTheoremWanted.lean`. -/
-def IsPlanar {V : Type} (G : SimpleGraph V) : Prop :=
-  ¬ HasK5Minor G ∧ ¬ HasK33Minor G
 
 variable {U V W : Type*}
 
@@ -286,20 +247,20 @@ theorem hasK33Minor_iff {V : Type} (G : SimpleGraph V) :
 
 /-- **$K_5$ minors pass up along minors.** If $H$ is a minor of $G$ and $H$ has a $K_5$ minor,
 then $G$ has a $K_5$ minor. -/
-theorem HasK5Minor.of_isMinor {V W : Type} {H : SimpleGraph W} {G : SimpleGraph V}
-    (hm : IsMinor H G) (h : HasK5Minor H) : HasK5Minor G :=
+theorem _root_.MetaMathlibExt.HasK5Minor.of_isMinor {V W : Type} {H : SimpleGraph W}
+    {G : SimpleGraph V} (hm : IsMinor H G) (h : HasK5Minor H) : HasK5Minor G :=
   (hasK5Minor_iff G).mpr (((hasK5Minor_iff H).mp h).trans hm)
 
 /-- **$K_{3,3}$ minors pass up along minors.** If $H$ is a minor of $G$ and $H$ has a $K_{3,3}$
 minor, then $G$ has a $K_{3,3}$ minor. -/
-theorem HasK33Minor.of_isMinor {V W : Type} {H : SimpleGraph W} {G : SimpleGraph V}
-    (hm : IsMinor H G) (h : HasK33Minor H) : HasK33Minor G :=
+theorem _root_.MetaMathlibExt.HasK33Minor.of_isMinor {V W : Type} {H : SimpleGraph W}
+    {G : SimpleGraph V} (hm : IsMinor H G) (h : HasK33Minor H) : HasK33Minor G :=
   (hasK33Minor_iff G).mpr (((hasK33Minor_iff H).mp h).trans hm)
 
 /-- **Planarity passes down along minors.** If $H$ is a minor of $G$ and $G$ has neither a $K_5$
 nor a $K_{3,3}$ minor, then neither has $H$. -/
-theorem IsPlanar.of_isMinor {V W : Type} {H : SimpleGraph W} {G : SimpleGraph V}
-    (hm : IsMinor H G) (h : IsPlanar G) : IsPlanar H :=
+theorem _root_.MetaMathlibExt.IsPlanar.of_isMinor {V W : Type} {H : SimpleGraph W}
+    {G : SimpleGraph V} (hm : IsMinor H G) (h : IsPlanar G) : IsPlanar H :=
   ⟨fun h5 => h.1 (h5.of_isMinor hm), fun h33 => h.2 (h33.of_isMinor hm)⟩
 
 end FourColor

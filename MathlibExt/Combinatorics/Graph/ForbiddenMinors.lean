@@ -8,8 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import Batteries.Util.ProofWanted
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+
+/-!
+# Forbidden minors of planar graphs
+
+The predicates `HasK5Minor` and `HasK33Minor` say that a simple graph has `K₅`, respectively
+`K₃,₃`, as a minor, given by connected, pairwise disjoint branch sets; `IsPlanar` is planarity in
+the forbidden-minor sense of Kuratowski and Wagner, the hypothesis of the four color theorem.
+-/
 
 namespace MetaMathlibExt
 
@@ -58,22 +65,6 @@ Without this condition the four color theorem fails: $K_5$ is not 4-colorable.
 Source: https://en.wikipedia.org/wiki/Four_color_theorem (statement four-color-s1). -/
 def IsPlanar {V : Type} (G : SimpleGraph V) : Prop :=
   ¬ HasK5Minor G ∧ ¬ HasK33Minor G
-
-/-- **Four color theorem.** Let $G$ be a simple graph on a finite vertex set $V$ that has neither
-$K_5$ nor $K_{3,3}$ as a minor, and let $\ell$ assign a natural number $\ell(u, v)$ to every
-ordered pair of vertices $u, v$ such that $u$ and $v$ are adjacent in $G$ if and only if
-$u \ne v$ and $\ell(u, v) > 0$. Then $G$ has a proper vertex coloring with four colors.
-
-Here the vertices stand for the regions of a map and $\ell(u, v)$ for the length of their common
-boundary, so regions that meet only at a corner are not adjacent. Without the minor condition the
-conclusion fails: $K_5$ needs five colors.
-
-Source: https://en.wikipedia.org/wiki/Four_color_theorem (statement four-color-s1). -/
-theorem_wanted fourColorTheorem {V : Type} [Fintype V] (G : SimpleGraph V)
-    (planar : IsPlanar G)
-    (boundaryLength : V → V → ℕ)
-    (adj : ∀ u v, G.Adj u v ↔ u ≠ v ∧ 0 < boundaryLength u v) :
-    G.Colorable 4
 
 end
 
