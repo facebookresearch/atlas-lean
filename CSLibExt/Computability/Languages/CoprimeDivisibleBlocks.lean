@@ -24,9 +24,9 @@ accepts the second only. Thus each language has infinitely many Nerode classes.
 
 namespace Cslib.Language
 
-/-- **The integral-quotient language consists of the words $0^m1^n$ with $m,n\in\mathbb N$,
-$n>0$ and $n\mid m$.** Our convention excludes every zero denominator, including $0/0$;
-a zero numerator is allowed, since every positive $n$ divides $0$.
+/-- **Integral-quotient block language.** It consists of the words $0^m1^n$ with $m,n\in\mathbb N$,
+$n>0$ and $n\mid m$. Our convention excludes every zero denominator, including $0/0$; a zero
+numerator is allowed, since every positive $n$ divides $0$.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018 (collection dated December 28, 2018),
 Lecture 3, “Finite-State Machines”, Exercise 3(k), printed p. 22 (PDF p. 57),
@@ -35,8 +35,8 @@ the denominator is taken to be positive here. -/
 def divisibleBlocks : Language Bool :=
   {w | ∃ m n, w = List.replicate m false ++ List.replicate n true ∧ 0 < n ∧ n ∣ m}
 
-/-- **The coprime block language consists of the words $0^m1^n$ with $m,n\in\mathbb N$ and
-$\gcd(m,n)=1$.** Either length may vanish: then the other must be $1$.
+/-- **Coprime block language.** It consists of the words $0^m1^n$ with $m,n\in\mathbb N$ and
+$\gcd(m,n)=1$. Either length may vanish: then the other must be $1$.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018 (collection dated December 28, 2018),
 Lecture 3, “Finite-State Machines”, Exercise 3(l), printed p. 22 (PDF p. 57),
@@ -55,8 +55,9 @@ private theorem block_spec {P : ℕ → ℕ → Prop} {m n : ℕ} :
     rwa [hm, hn]
   · exact fun h ↦ ⟨m, n, rfl, h⟩
 
-/-- **For natural $m,n$, the word $0^m1^n$ passes the integral-quotient test exactly when
-$n>0$ and $n\mid m$.** The positive-denominator condition is our convention.
+/-- **Membership in the integral-quotient language.** For natural $m,n$, the word $0^m1^n$ passes
+the integral-quotient test exactly when $n>0$ and $n\mid m$. The positive-denominator condition is
+our convention.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018 (collection dated December 28, 2018),
 Lecture 3, “Finite-State Machines”, Exercise 3(k), printed p. 22 (PDF p. 57),
@@ -66,8 +67,8 @@ the denominator is taken to be positive here. -/
     List.replicate m false ++ List.replicate n true ∈ divisibleBlocks ↔ 0 < n ∧ n ∣ m :=
   block_spec (P := fun i j ↦ 0 < j ∧ j ∣ i)
 
-/-- **For natural $m,n$, the word $0^m1^n$ belongs to the coprime block language exactly when
-$\gcd(m,n)=1$.**
+/-- **Membership in the coprime block language.** For natural $m,n$, the word $0^m1^n$ belongs to
+the coprime block language exactly when $\gcd(m,n)=1$.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018 (collection dated December 28, 2018),
 Lecture 3, “Finite-State Machines”, Exercise 3(l), printed p. 22 (PDF p. 57),
