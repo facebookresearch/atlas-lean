@@ -26,8 +26,9 @@ manifold is the set of normalized prices and endowment profiles at which `Z` van
 map `π` from the endowment profiles of a neighborhood of a point of the equilibrium manifold to
 normalized prices is a regular equilibrium map when, for some such demand functions,
 `Z(π e, e) = 0` and the price derivative of `Z` at `(π e, e)` has rank `K - 1` (Chiappori, Ekeland,
-Kübler and Polemarchakis, Definition 1). `IsRegularEquilibriumMap` states this. (`ω` is Mathlib's
-notation for analytic smoothness, so endowment profiles are written `e`.)
+Kübler and Polemarchakis, Definition 1, there with prices in the closed orthant).
+`IsRegularEquilibriumMap` states this for demand functions on the nonzero prices. (`ω` is
+Mathlib's notation for analytic smoothness, so endowment profiles are written `e`.)
 
 Conventions:
 - **Nonzero prices.** Demand functions are smooth, homogeneous and satisfy Walras' law on the
