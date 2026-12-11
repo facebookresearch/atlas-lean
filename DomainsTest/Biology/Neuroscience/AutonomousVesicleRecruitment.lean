@@ -33,6 +33,17 @@ example : (12 : ℝ) = 1 * 16 / 2 + 4 := by
   exact steadyStateCapacity (N := 12) (x := 4) (α := 2) (β := 4) (R := 1) (ν := 16)
     (by norm_num) (by norm_num) (by norm_num)
 
+-- Starting full and ending empty, release in excess of capacity is exactly recruitment.
+example {N : ℕ} {x α β : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t) (hstart : x 0 = N) (hend : x t = 0)
+    (hc : ContinuousOn x (Set.Icc 0 t))
+    (hd : ∀ s ∈ Set.Ioo 0 t, HasDerivAt x (α s * (N - x s) - β s * x s) s)
+    (ha : IntervalIntegrable (fun s => α s * (N - x s)) MeasureTheory.volume 0 t)
+    (hb : IntervalIntegrable (fun s => β s * x s) MeasureTheory.volume 0 t) :
+    (∫ s in 0..t, β s * x s) - N = ∫ s in 0..t, α s * (N - x s) := by
+  have h := cumulativeRelease ht hc hd ha hb
+  rw [hstart, hend, sub_zero] at h
+  linarith
+
 -- A unit-capacity pool starting empty recovers to 1 − exp(−αt), not exp(−αt).
 example {x : ℝ → ℝ} {α : ℝ≥0} {t : ℝ} (ht : 0 ≤ t) (hx : x 0 = 0)
     (hc : ContinuousOn x (Set.Icc 0 t))

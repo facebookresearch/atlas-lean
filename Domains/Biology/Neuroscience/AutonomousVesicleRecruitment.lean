@@ -211,7 +211,8 @@ theorem restRecovery {N : ℕ} {α : ℝ≥0} {x : ℝ → ℝ} {t : ℝ} (ht : 
 `(Vₙ,Qₙ)` for bin `n` (first bin `0`). Its update first sets `Vₙ₊₁ = Vₙ + Rₙ − Qₙ`, then
 `Qₙ₊₁ = Vₙ₊₁ aₙ Δ`. The nonnegative inputs are observed release per bin, the unitary rate
 sampled at the preceding bin's midpoint, and the bin duration. Arbitrary inputs need not
-be physically admissible. Sources: K. Mahfooz, M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined
+be physically admissible.
+Sources: K. Mahfooz, M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined
 Readily Releasable Pool with Fixed Capacity for Storing Vesicles at Calyx of Held”, PLoS
 Computational Biology 12 (2016), Methods, “MATLAB code for estimating” recruitment from Eq. 1,
 https://doi.org/10.1371/journal.pcbi.1004855. -/
