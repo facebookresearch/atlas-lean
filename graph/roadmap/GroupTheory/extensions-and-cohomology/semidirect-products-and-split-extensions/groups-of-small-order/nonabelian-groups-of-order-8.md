@@ -14,7 +14,7 @@ Let $G$ be a nonabelian group of order $8$. Then $G$ is isomorphic to the dihedr
 
 - [A subgroup of index two is normal](../../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), for the normality of $\langle x \rangle$ for an element $x$ of order $4$
 - [A group with a normal subgroup and a complement is a semidirect product](../a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for $G \cong \langle x \rangle \rtimes \langle y \rangle \cong D_4$ when some $y \notin \langle x \rangle$ has order $2$
-- [The dihedral group is a semidirect product of its rotations and a reflection](../the-dihedral-group-is-a-semidirect-product-of-its-rotations-and-a-reflection.md), for $D_4 \cong C_4 \rtimes C_2$ with the generator of $C_2$ acting by inversion
+- [The dihedral group is a semidirect product of its rotations and a reflection](../the-dihedral-group-is-a-semidirect-product-of-its-rotations-and-a-reflection.md)
 
 ## Sources
 
