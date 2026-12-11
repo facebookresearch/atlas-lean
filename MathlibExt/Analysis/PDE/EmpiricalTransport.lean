@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import MathlibExt.Probability.SampleEmpiricalMeasure
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -64,16 +65,12 @@ theorem hasDerivAt_empiricalTransport {m n : ℕ} (hn : 0 < n) (t : ℝ)
       (n : ℝ)⁻¹ • K (Z i t) (Z i t) = (n : ℝ)⁻¹ • ∑ j ∈ (range n).erase i, K (Z i t) (Z j t) := by
     rw [integral_sample _ hn, ← sum_erase_add (range n) (fun j => K (Z i t) (Z j t)) hi,
       smul_add, add_sub_cancel_right]
-  have hsum := HasDerivAt.fun_sum (u := range n) (fun i hi =>
-    ((hφ i hi).hasFDerivAt.comp_hasDerivAt t (hZ i hi)))
-  change HasDerivAt (fun s => ∫ x, φ x ∂(sampleEmpiricalMeasure (fun i => Z i s) n : Measure _))
-    (∫ x, _ ∂(sampleEmpiricalMeasure (fun i => Z i t) n : Measure _)) t
-  simp_rw [integral_sample _ hn φ]
-  rw [integral_sample _ hn]
-  convert (hsum.const_mul (n : ℝ)⁻¹) using 1
-  congr 1
-  apply sum_congr rfl
-  intro i hi
-  rw [← hv i hi]
+  have htest (i : ℕ) (hi : i ∈ range n) : HasDerivAt (fun s => φ (Z i s))
+      (fderiv ℝ φ (Z i t) ((∫ y, K (Z i t) y ∂μ t) -
+        (n : ℝ)⁻¹ • K (Z i t) (Z i t) + A (Z i t))) t := by
+    rw [hv i hi]
+    exact (hφ i hi).hasFDerivAt.comp_hasDerivAt t (hZ i hi)
+  simpa only [μ, integral_sample _ hn, smul_eq_mul] using
+    (HasDerivAt.fun_sum (u := range n) htest).const_mul (n : ℝ)⁻¹
 
 end EmpiricalTransport

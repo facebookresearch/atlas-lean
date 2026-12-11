@@ -79,7 +79,7 @@ theorem turningAverage_homogeneous (hd : 0 < d) (q : sphere (0 : E d) 1 → ℝ)
   have hr (v : E d) : (∫ s in (0 : ℝ)..1, s ^ (d - 1) * p (s • v)) =
       (1 / ((d : ℝ) + k)) * p v := by
     simp_rw [hp, ← mul_assoc, ← pow_add]
-    rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_pow]
+    rw [intervalIntegral.integral_mul_const, integral_pow]
     simp [hexp]
   simp only [turningAverage, hr, mul_assoc, integral_const_mul, angularMoment]
   ring
@@ -223,6 +223,7 @@ theorem scaledMassBalance {ε a r t : ℝ} {F : ℝ → ℝ} {χ : E d → ℝ}
       (ε * ∑ j, ∫ x, partialDeriv j g x * velocityMoment (c t x) (fun v => v j)) t := by
   have h0 (x : E d) := relaxationMoment_one hd a (hn x) (c t x)
   have hp := h.2 g hg hc 1 contDiff_const
-  simpa [h0, velocityMoment, Pi.one_def] using hp
+  simp_rw [h0] at hp
+  simpa [velocityMoment, Pi.one_def] using hp
 
 end KineticAdhesion
