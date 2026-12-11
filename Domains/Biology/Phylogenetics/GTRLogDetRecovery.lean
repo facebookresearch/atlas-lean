@@ -164,19 +164,23 @@ theorem isSelfAdjoint_normDivergence (F : Matrix ι ι ℝ) : IsSelfAdjoint (nor
   simp only [normDivergence, transpose_apply, of_apply]
   rw [add_comm (F j i), mul_comm (√(baseFreq F j))]
 
+/-- If every base-frequency estimate is positive, the trace of the log-det generator is minus the
+log-det distance: the conjugation by `diagonal (√ baseFreq F)` cancels on the diagonal. -/
+private theorem trace_logGenerator {F : Matrix ι ι ℝ} (hb : ∀ i, 0 < baseFreq F i) :
+    (logGenerator F).trace = -logDetDistance F := by
+  rw [logDetDistance, neg_neg, trace, trace]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hi := (Real.sqrt_pos.2 (hb i)).ne'
+  simp only [diag_apply, logGenerator, of_apply]
+  field_simp
+
 /-- **Trace normalization of the rate estimate**: if every base-frequency estimate is positive
 and the log-det distance is nonzero, `rateEstimate F` has trace `-1`. Without the second
 hypothesis the claim fails: at `logDetDistance F = 0` the estimate is the zero matrix
 (by the convention `0⁻¹ = 0`). -/
 theorem trace_rateEstimate {F : Matrix ι ι ℝ} (hb : ∀ i, 0 < baseFreq F i)
     (hd : logDetDistance F ≠ 0) : (rateEstimate F).trace = -1 := by
-  have hgen : (logGenerator F).trace = -logDetDistance F := by
-    rw [logDetDistance, neg_neg, trace, trace]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hi := (Real.sqrt_pos.2 (hb i)).ne'
-    simp only [diag_apply, logGenerator, of_apply]
-    field_simp
-  rw [rateEstimate, trace_smul, hgen, smul_eq_mul, mul_neg, inv_mul_cancel₀ hd]
+  rw [rateEstimate, trace_smul, trace_logGenerator hb, smul_eq_mul, mul_neg, inv_mul_cancel₀ hd]
 
 /-! ## The log-det distance as a log-determinant -/
 
@@ -333,12 +337,10 @@ substitutions per site is `-t * ∑ i, π i * Q i i`, which in general differs f
 theorem logDetDistance_gtr (hπ : ∀ i, 0 < π i) (hsymm : ∀ i j, s i j = s j i)
     (hs : ∀ i j, i ≠ j → 0 ≤ s i j) (t : ℝ) :
     logDetDistance (diagonal π * ctmcTransition (gtrRate π s) t) = -t * (gtrRate π s).trace := by
-  rw [logDetDistance, cfc_log_normDivergence_gtr hπ hsymm hs t, trace, trace, Finset.mul_sum,
-    ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [diag_apply, mul_diagonal, diagonal_mul, Matrix.smul_apply, smul_eq_mul]
-  have hi := (Real.sqrt_pos.2 (hπ i)).ne'
-  field_simp
+  have h := trace_logGenerator (F := diagonal π * ctmcTransition (gtrRate π s) t)
+    (by rw [baseFreq_gtr hπ hsymm hs t]; exact hπ)
+  rw [logGenerator_gtr hπ hsymm hs t, trace_smul, smul_eq_mul] at h
+  linarith
 
 /-- **Exact recovery of the GTR rate matrix up to scale**: at the true divergence matrix
 `Π exp (t • Q)` (`π > 0`, `s` symmetric and `≥ 0` off the diagonal) with `t ≠ 0`, the
@@ -542,11 +544,11 @@ theorem ae_tendsto_rateEstimate_empirical [Nontrivial ι] (hπ : ∀ i, 0 < π i
           (𝓝 (-t * (gtrRate π s).trace)) := by
   filter_upwards [GTRInference.ae_tendsto_empiricalFreq hX hindep hident hlaw] with ω hω
   refine tendsto_rateEstimate_gtr hπ hsymm hs ht.ne' ?_
-  have heq : diagonal π * ctmcTransition (gtrRate π s) t =
-      Matrix.of fun i j => π i * ctmcTransition (gtrRate π s) t i j := by
-    ext i j
-    simp [diagonal_mul]
-  rw [heq]
+  have hreshape :
+      (Matrix.of fun i j => π i * ctmcTransition (gtrRate π s) t i j : Matrix ι ι ℝ) =
+        diagonal π * ctmcTransition (gtrRate π s) t :=
+    Matrix.ext fun i j => (Matrix.diagonal_mul π (ctmcTransition (gtrRate π s) t) i j).symm
+  rw [← hreshape]
   exact (continuous_reshape.tendsto _).comp hω
 
 /-- **Recovery consistency from data (in probability)**, entrywise: under the sampling law of
@@ -563,32 +565,26 @@ theorem tendstoInMeasure_rateEstimate_empirical [Nontrivial ι] (hπ : ∀ i, 0 
       TendstoInMeasure P (fun n ω => logDetDistance (empiricalDivergence X n ω)) atTop
         fun _ => -t * (gtrRate π s).trace := by
   have hs' : ∀ i j, i ≠ j → 0 ≤ s i j := fun i j h => (hs i j h).le
-  have hfreq := GTRInference.tendstoInMeasure_empiricalFreq hX hindep hident hlaw
-  set p₀ : ι × ι → ℝ := fun a => π a.1 * ctmcTransition (gtrRate π s) t a.1 a.2
-  have hreshape : (Matrix.of fun i j => p₀ (i, j) : Matrix ι ι ℝ) =
-      diagonal π * ctmcTransition (gtrRate π s) t := by
-    ext i j
-    simp [p₀]
-  have hcont : ContinuousAt (fun p : ι × ι → ℝ => (Matrix.of fun i j => p (i, j) : Matrix ι ι ℝ))
-      p₀ := continuous_reshape.continuousAt
+  have hreshape :
+      (Matrix.of fun i j => π i * ctmcTransition (gtrRate π s) t i j : Matrix ι ι ℝ) =
+        diagonal π * ctmcTransition (gtrRate π s) t :=
+    Matrix.ext fun i j => (Matrix.diagonal_mul π (ctmcTransition (gtrRate π s) t) i j).symm
+  have htransfer : ∀ f : Matrix ι ι ℝ → ℝ,
+      ContinuousAt f (diagonal π * ctmcTransition (gtrRate π s) t) →
+      TendstoInMeasure P (fun n ω => f (empiricalDivergence X n ω)) atTop
+        fun _ => f (diagonal π * ctmcTransition (gtrRate π s) t) := fun f hf => by
+    rw [← hreshape]
+    have hfreq := GTRInference.tendstoInMeasure_empiricalFreq hX hindep hident hlaw
+    have := hfreq.comp_const_of_continuousAt
+      (hf.comp_of_eq continuous_reshape.continuousAt hreshape)
+    exact this
   refine ⟨fun i j => ?_, ?_⟩
-  · have hg : ContinuousAt
-        (fun p : ι × ι → ℝ => rateEstimate (Matrix.of fun i j => p (i, j)) i j) p₀ := by
-      refine (continuous_id.matrix_elem i j).continuousAt.comp ?_
-      refine ContinuousAt.comp (g := rateEstimate) ?_ hcont
-      rw [hreshape]
-      exact continuousAt_rateEstimate_gtr hπ hsymm hs ht.ne'
-    have := TendstoInMeasure.comp_const_of_continuousAt hg hfreq
-    simp only [hreshape, rateEstimate_gtr hπ hsymm hs' ht.ne'] at this
-    exact this
-  · have hg : ContinuousAt
-        (fun p : ι × ι → ℝ => logDetDistance (Matrix.of fun i j => p (i, j))) p₀ := by
-      refine ContinuousAt.comp (g := logDetDistance) ?_ hcont
-      rw [hreshape]
-      exact continuousAt_logDetDistance_gtr hπ hsymm hs' t
-    have := TendstoInMeasure.comp_const_of_continuousAt hg hfreq
-    simp only [hreshape, logDetDistance_gtr hπ hsymm hs' t] at this
-    exact this
+  · rw [← rateEstimate_gtr hπ hsymm hs' ht.ne']
+    exact htransfer (fun F => rateEstimate F i j)
+      ((continuous_id.matrix_elem i j).continuousAt.comp
+        (continuousAt_rateEstimate_gtr hπ hsymm hs ht.ne'))
+  · rw [← logDetDistance_gtr hπ hsymm hs' t]
+    exact htransfer logDetDistance (continuousAt_logDetDistance_gtr hπ hsymm hs' t)
 
 end Sampling
 
