@@ -23,7 +23,7 @@ prime occurrence beyond its first appearance gives at most $N$ occurrences altog
 the sum of $\Omega(n)$, counting multiplicity, exceeds the sum of $\omega(n)$, counting distinct
 primes, by at most $N$.
 
-Source: T. Tao, [*254A, Notes 1: Elementary multiplicative number theory*](https://terrytao.wordpress.com/2014/11/23/254a-notes-1-elementary-multiplicative-number-theory/), §4, Exercise 46(i), case $k=1$. The explicit bound is derived here. -/
+Source: posed as an exercise in T. Tao, [*254A, Notes 1: Elementary multiplicative number theory*](https://terrytao.wordpress.com/2014/11/23/254a-notes-1-elementary-multiplicative-number-theory/), §4, Exercise 46(i), case $k=1$. The explicit bound is derived here. -/
 public theorem sum_cardFactors_le_add_distinct (N : ℕ) :
     ∑ n ∈ range N, cardFactors (n + 1) ≤ N + ∑ n ∈ range N, cardDistinctFactors (n + 1) := by
   let T := Ico 2 (N+2)
