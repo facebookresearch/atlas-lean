@@ -8,5 +8,5 @@ Multiplication here is complex scalar multiplication in $V$. The integral is tak
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), GTM 282, Springer (2020), §11A, definition 11.7, p. 342 (complex integrable functions on the unit circle).
 - The mathlib Community, [`fourierCoeff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L296), for the stated formulation.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.

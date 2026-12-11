@@ -17,4 +17,5 @@ A single integral picks out one frequency: a character paired with itself has in
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), GTM 282, Springer (2020), §11A, results 11.6–11.7, pp. 341–342; §11B, result 11.30, p. 355.
+- The mathlib Community, [`fourierBasis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L409), for the stated formulation.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
