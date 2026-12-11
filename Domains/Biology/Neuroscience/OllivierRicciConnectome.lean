@@ -12,8 +12,6 @@ public import Domains.Biology.Neuroscience.ConnectomeLaplacian
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Topology.UnitInterval
 public import MathlibExt.Probability.FiniteTransport
-import Mathlib.Topology.Order.Compact
-import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -156,48 +154,6 @@ noncomputable def stepDistance {V : Type*} [Fintype V] [DecidableEq V] (C : Weig
     (hx : 0 < degree C.weight x) (hy : 0 < degree C.weight y) : ℝ :=
   earthmover (fun u v => ((posWeightGraph C.weight).dist u v : ℝ))
     (C.stepLaw α x hx) (C.stepLaw α y hy)
-
-private theorem compact_plans {V : Type*} [Fintype V]
-    (p q : {r : V → ℝ // IsDist r}) :
-    IsCompact {π : V → V → ℝ | IsCoupling p.val q.val π} := by
-  let rows : (V → V → ℝ) → V → ℝ := fun π u => ∑ v, π u v
-  let cols : (V → V → ℝ) → V → ℝ := fun π v => ∑ u, π u v
-  have he : {π : V → V → ℝ | IsCoupling p.val q.val π} =
-      Set.Ici 0 ∩ ({π | rows π = p.val} ∩ {π | cols π = q.val}) := by
-    ext π
-    simp only [IsCoupling, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_Ici,
-      funext_iff, rows, cols]
-    rfl
-  apply (isCompact_Icc (a := (0 : V → V → ℝ)) (b := 1)).of_isClosed_subset
-  · rw [he]
-    exact isClosed_Ici.inter ((isClosed_eq (by dsimp [rows]; fun_prop) continuous_const).inter
-      (isClosed_eq (by dsimp [cols]; fun_prop) continuous_const))
-  · intro π hπ
-    refine ⟨hπ.1, fun u v => ?_⟩
-    calc π u v ≤ ∑ j, π u j :=
-          Finset.single_le_sum (fun j _ => hπ.1 u j) (Finset.mem_univ v)
-      _ = p.val u := hπ.2.1 u
-      _ ≤ ∑ i, p.val i := Finset.single_le_sum (fun i _ => p.property.1 i) (Finset.mem_univ u)
-      _ = 1 := p.property.2
-
-/-- For any two probability vectors `p,q` (nonnegative entries summing to one) on the same
-finite type and any real cost matrix `d`, there is a nonnegative plan with row sums `p` and
-column sums `q` whose cost `∑ u, ∑ v, π u v * d u v` equals the infimum over all such plans.
-For a metric cost this is the minimum defining the 1-Wasserstein distance. Neither symmetry
-nor nonnegativity of the cost matrix is needed for attainment itself.
-
-Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (1)–(3),
-<https://doi.org/10.1038/s41467-019-12915-x>; attainment for arbitrary real costs is
-proved here by compactness of the finite coupling polytope. -/
-theorem exists_optimalPlan_general {V : Type*} [Fintype V] (d : V → V → ℝ)
-    (p q : {r : V → ℝ // IsDist r}) :
-    ∃ π, IsCoupling p.val q.val π ∧ transportCost d π = earthmover d p q := by
-  have hc : Continuous (transportCost d) := by
-    change Continuous (fun π : V → V → ℝ => ∑ u, ∑ v, π u v * d u v)
-    fun_prop
-  obtain ⟨π, hπ, hmin⟩ := (compact_plans p q).exists_isMinOn
-    ⟨_, isCoupling_mul p.property q.property⟩ hc.continuousOn
-  exact ⟨π, hπ, le_antisymm (le_earthmover (isMinOn_iff.mp hmin)) (earthmover_le_transportCost hπ)⟩
 
 /-- In a finite symmetric nonnegative loopless connectome, with `0 ≤ α ≤ 1` and positive
 strength at `x` and `y`, a nonnegative matrix with the prescribed α-lazy marginals attains

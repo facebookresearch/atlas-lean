@@ -79,6 +79,19 @@ def delta1D : {p : Fin 2 → ℝ // IsDist p} :=
       by_cases h : i = 0 <;> simp [h]
     · norm_num [Fin.sum_univ_two]⟩
 
+-- With the discrete metric scaled by two, the attained cost between the two point masses is two.
+example : ∃ π, IsCoupling delta0D.val delta1D.val π ∧
+    transportCost (fun i j => 2 * d2 i j) π = 2 ∧
+    earthmover (fun i j => 2 * d2 i j) delta0D delta1D = 2 := by
+  obtain ⟨π, hπ, hmin⟩ := exists_optimalPlan_general (fun i j => 2 * d2 i j) delta0D delta1D
+  have hr := hπ.2.1 0
+  have hc := hπ.2.2 0
+  norm_num [delta0D, delta1D, Fin.sum_univ_two] at hr hc
+  have hcost : transportCost (fun i j => 2 * d2 i j) π = 2 := by
+    norm_num [transportCost, d2, Fin.sum_univ_two]
+    linarith [hπ.1 0 0, hπ.1 1 0]
+  exact ⟨π, hπ, hcost, hmin.symm.trans hcost⟩
+
 /-- G3: the earthmover value between the two opposite point masses is
 `1`, computed directly: the coupling is unique and has cost `1`. -/
 theorem g3_earthmover_point_masses :
