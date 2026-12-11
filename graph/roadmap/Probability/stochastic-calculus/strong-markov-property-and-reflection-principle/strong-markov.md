@@ -1,9 +1,9 @@
 # Strong Markov property of Brownian motion
 
-Let `B` be a Brownian motion with continuous
-paths and measurable coordinates, and `T` a stopping time of its natural filtration with
-`P(T < ∞) > 0`. Conditionally on `{T < ∞}`, the process `B^{(T)}_t = B_{T + t} - B_T` is a
-Brownian motion independent of the σ-algebra `F_T` of events prior to `T`.
+Let $B$ be a real Brownian motion with measurable coordinates and continuous paths, and $T$ a stopping
+time of its natural filtration, with values in $[0, \infty]$ and $P(T < \infty) > 0$. Then under the
+conditional probability $P(\cdot \mid T < \infty)$, the process $B^{(T)}_t = B_{T + t} - B_T$, $t \ge 0$, is a
+Brownian motion and is independent of the $\sigma$-algebra $\mathcal F_T$ of events prior to $T$.
 
 ## Informally uses
 
@@ -13,4 +13,5 @@ Brownian motion independent of the σ-algebra `F_T` of events prior to `T`.
 
 ## Sources
 
-- J.-F. Le Gall, *Intégration, Probabilités et Processus Aléatoires*, [Théorème 14.5.1, pp. 230–231](https://www.imo.universite-paris-saclay.fr/~jean-francois.le-gall/IPPA2.pdf#page=230).
+- J.-F. Le Gall, *Intégration, Probabilités et Processus Aléatoires*, lecture notes, École normale supérieure, Théorème 14.5.1.
+- J.-F. Le Gall, *Brownian Motion, Martingales, and Stochastic Calculus*, Graduate Texts in Mathematics 274, Springer, 2016, Chapter 2, section "The strong Markov property of Brownian motion".
