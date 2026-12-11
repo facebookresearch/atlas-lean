@@ -28,4 +28,4 @@ field. The following conditions are equivalent:
 ## Sources
 
 - The Stacks Project Authors, [Tag 07ZC](https://stacks.math.columbia.edu/tag/07ZC), the four local generator tests; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1523-L1546).
-- The Stacks Project Authors, [Tag 00DV](https://stacks.math.columbia.edu/tag/00DV), Nakayama’s lemma, generator and localization forms used in the proof; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L3616-L3665).
+- The Stacks Project Authors, [Tag 00DV](https://stacks.math.columbia.edu/tag/00DV), Nakayama’s lemma, generator and localization forms used in the proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
