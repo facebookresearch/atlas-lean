@@ -27,6 +27,18 @@ example : (⨆ t, extinctionWithin 2 lineDirections t (mutantInterval 5 2)) = 3 
 example : flipRates 2 3 1 = (2 / 5, 3 / 5) := by norm_num [flipRates]
 
 -- At fitness two, in dimension two the first jump survives with probability 8/13.
-example : 1 - extinctionWithin 2 (latticeDirections 2) 1 {0} = 8 / 13 := by
+example : 1 - extinctionWithin 2 (StatMech.Lattice.candFinset 2 0) 1 {0} = 8 / 13 := by
   rw [survive_first_jump 2 (by decide) (by norm_num)]
   norm_num
+
+-- At the same fitness two, biased-voter singleton survival is one half, not two fifths.
+example : 1 - (⨆ t, voterExtinctionWithin 2 t {(0 : StatMech.Lattice.Site 2)}) = 1 / 2 := by
+  simpa using voter_survival_singleton (d := 2) (by decide) (β := 1) (by norm_num) 0
+
+-- The size reduction also applies to two sites separated by a gap.
+example : (⨆ t, voterExtinctionWithin 2 t
+    ({0, fun _ => 2} : Finset (StatMech.Lattice.Site 1))) = 1 / 4 := by
+  have hn : (0 : StatMech.Lattice.Site 1) ≠ fun _ => 2 := by
+    intro h; have e := congrFun h 0; norm_num at e
+  rw [voter_lattice_extinction (by decide) (by norm_num : (1 : ℝ) < 2)]
+  norm_num [hn]

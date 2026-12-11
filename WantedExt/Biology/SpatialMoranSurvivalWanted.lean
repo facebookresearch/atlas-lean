@@ -65,7 +65,7 @@ noncomputable def lower (d r : ℝ) : ℝ :=
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, Proposition 6.1, (6.5).
 -/
 theorem_wanted survival_le_comparison (d : ℕ) (hd : 2 ≤ d) (r : ℝ) (hr : 1 < r) :
-  survival r (latticeDirections d) {0} ≤ upper d r
+  survival r (StatMech.Lattice.candFinset d 0) {0} ≤ upper d r
 
 /-- Starting with one mutant at the origin, survival has probability at least
 `(1/p + ((1-p)/p) I C₂^(-d/(d-1)))⁻¹`, and this bound is strictly positive.
@@ -79,7 +79,7 @@ Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, Proposition 6.
 Corollary 6.4.
 -/
 theorem_wanted positive_lower_le_survival (d : ℕ) (hd : 2 ≤ d) (r : ℝ) (hr : 1 < r) :
-  0 < lower d r ∧ lower d r ≤ survival r (latticeDirections d) {0}
+  0 < lower d r ∧ lower d r ≤ survival r (StatMech.Lattice.candFinset d 0) {0}
 
 /-- In dimension `d ≥ 2`, the upper bound at fitness `1+β`, divided by `β`, tends to `2−1/d`
 as `β` tends to zero through positive values; the upper bound tends to `2d/(2d+1)` at infinity.

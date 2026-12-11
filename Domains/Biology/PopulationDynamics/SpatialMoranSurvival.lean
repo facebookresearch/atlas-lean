@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.PlanarTopology
 public import MathlibExt.Probability.MarkovChain.HalfLineAbsorption
 public import Mathlib.Data.Int.Interval
-public import Mathlib.Algebra.Group.Pi.Lemmas
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -34,42 +34,17 @@ open MathlibExt.Probability.BirthDeathChain
 
 namespace Domains.Biology.PopulationDynamics.SpatialMoran
 
-private def signedUnit {d : ℕ} : Fin d × Bool → (Fin d → ℤ)
-  | (i, b) => Pi.single i (if b then 1 else -1)
+open StatMech.Lattice
 
-private theorem signedUnit_injective (d : ℕ) : Function.Injective (@signedUnit d) := by
-  rintro ⟨i, b⟩ ⟨j, c⟩ h
-  have e := congrFun h i
-  by_cases hij : i = j
-  · subst j; cases b <;> cases c <;> simp_all [signedUnit]
-  · cases b <;> cases c <;> simp [signedUnit, hij] at e
+private theorem lattice_ne_zero {d : ℕ} {v : Site d} (hv : v ∈ candFinset d 0) : v ≠ 0 := by
+  rintro rfl
+  rw [← neighborFinset_eq_candFinset, SimpleGraph.mem_neighborFinset] at hv
+  exact (hypercubicLattice d).loopless _ hv
 
-/-- The nearest-neighbor displacements on the integer lattice of dimension `d` are the positive
-and negative coordinate unit vectors. In dimension zero this set is empty.
-
-Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §3.
--/
-def latticeDirections (d : ℕ) : Finset (Fin d → ℤ) :=
-  univ.image fun z : Fin d × Bool => Pi.single z.1 (if z.2 then (1 : ℤ) else -1)
-
-private theorem lattice_card (d : ℕ) : (latticeDirections d).card = 2 * d := by
-  change (univ.image (@signedUnit d)).card = _
-  rw [card_image_of_injective _ (signedUnit_injective d)]
-  simp [Nat.mul_comm]
-
-private theorem lattice_ne_zero {d : ℕ} {v : Fin d → ℤ} (hv : v ∈ latticeDirections d) :
-    v ≠ 0 := by
-  obtain ⟨⟨i, b⟩, -, rfl⟩ := mem_image.mp hv
-  intro h
-  have e := congrFun h i
-  cases b <;> simp at e
-
-private theorem lattice_neg_mem {d : ℕ} {v : Fin d → ℤ} (hv : v ∈ latticeDirections d) :
-    -v ∈ latticeDirections d := by
-  obtain ⟨⟨i, b⟩, -, rfl⟩ := mem_image.mp hv
-  apply mem_image.mpr
-  refine ⟨(i, !b), mem_univ _, ?_⟩
-  ext j; cases b <;> by_cases h : j = i <;> simp [*]
+private theorem lattice_neg_mem {d : ℕ} {v : Site d} (hv : v ∈ candFinset d 0) :
+    -v ∈ candFinset d 0 := by
+  simpa only [← neighborFinset_eq_candFinset, SimpleGraph.mem_neighborFinset,
+    hypercubicLattice_adj, Pi.zero_apply, Pi.neg_apply, zero_sub, Int.natAbs_neg] using hv
 
 variable {V : Type*} [AddCommGroup V] [DecidableEq V]
 
@@ -161,14 +136,15 @@ private theorem singleton_weight (r : ℝ) (D : Finset V) (x : V) :
 * `d ≥ 1` is the dimension of the integer lattice.
 * `r > 0` is the mutant fitness; resident fitness and the death rate are one.
 
-Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §6.2, equation (6.3).
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §6.2, equation (6.3),
+for advantageous fitness. The extension to neutral and disadvantageous fitness is derived here.
 -/
 theorem survive_first_jump (d : ℕ) (hd : 0 < d) {r : ℝ} (hr : 0 < r) :
-    1 - extinctionWithin r (latticeDirections d) 1 {0} =
+    1 - extinctionWithin r (candFinset d 0) 1 {0} =
       2 * (d : ℝ) * r / ((2 * d - 1) + (2 * d + 1) * r) := by
-  let D := latticeDirections d
+  let D := candFinset d 0
   have h0 : (0 : Fin d → ℤ) ∉ D := fun h => lattice_ne_zero h rfl
-  have hn : (D.card : ℝ) = 2 * d := by rw [lattice_card]; push_cast; rfl
+  have hn : (D.card : ℝ) = 2 * d := by exact_mod_cast card_candFinset d 0
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have w0 : neighborWeight r D {0} 0 = 2 * d := by simp [singleton_weight, h0, hn]
   have w (v) (hv : v ∈ D) : neighborWeight r D {0} v = 2 * d - 1 + r := by
@@ -454,6 +430,133 @@ theorem interval_extinction_martingale {Ω : Type*} {m : MeasurableSpace Ω} {μ
     simp only [profile, abs_of_nonneg (by positivity : 0 ≤ (r + 1) / (3 * r - 1) * r⁻¹ ^ k)]
     exact (mul_le_of_le_one_right (by positivity) hpow).trans hratio
 
+/-- The oriented interfaces of the finite mutant set `A` are the nearest-neighbor pairs `(x,y)`
+with `x` in `A` and `y` outside `A`. Each unlike edge is counted only from its mutant end.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §§2.1, 2.4.
+-/
+def voterInterfaces {d : ℕ} (A : Finset (Site d)) : Finset (Site d × Site d) :=
+  A.biUnion fun x => ((candFinset d x) \ A).image (Prod.mk x)
+
+private theorem mem_interfaces {d : ℕ} {A : Finset (Site d)} {x y : Site d} :
+    (x, y) ∈ voterInterfaces A ↔ x ∈ A ∧ y ∈ candFinset d x ∧ y ∉ A := by
+  simp [voterInterfaces]
+
+private theorem interfaces_nonempty {d : ℕ} (hd : 0 < d) {A : Finset (Site d)} (hA : A.Nonempty) :
+    (voterInterfaces A).Nonempty := by
+  let i : Fin d := ⟨0, hd⟩
+  obtain ⟨x, hx, hmax⟩ := A.exists_max_image (fun z => z i) hA
+  let y := candMap d x (i, true)
+  refine ⟨(x, y), mem_interfaces.mpr ⟨hx, mem_candFinset_of_adj d x y (adj_candMap d x _), ?_⟩⟩
+  intro hy
+  have h := hmax y hy
+  simpa [y, candMap, shift] using h
+
+/-- Rate-weighted sum of gain and loss payoffs for the biased voter model on `ℤᵈ`. Each unlike
+edge `(x,y)` contributes `r/(2d)` times the gain payoff at `A ∪ {y}` and `1/(2d)` times the
+loss payoff at `A ∖ {x}`. The algebraic sum is zero for an empty interface.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §§2.1, 2.4.
+-/
+noncomputable def voterJumpScore {d : ℕ} (r : ℝ) (A : Finset (Site d))
+    (gain loss : Finset (Site d) → ℝ) : ℝ :=
+  ∑ e ∈ voterInterfaces A, r / (2 * d) * gain (insert e.2 A) + 1 / (2 * d) * loss (A.erase e.1)
+
+private theorem voterScore_card {d : ℕ} (r : ℝ) (A : Finset (Site d)) (g l : ℕ → ℝ) :
+    voterJumpScore r A (fun S => g S.card) (fun S => l S.card) =
+      (voterInterfaces A).card / (2 * (d : ℝ)) * (r * g (A.card + 1) + l (A.card - 1)) := by
+  unfold voterJumpScore
+  calc
+    _ = ∑ _e ∈ voterInterfaces A,
+        r / (2 * d) * g (A.card + 1) + 1 / (2 * d) * l (A.card - 1) := by
+      apply sum_congr rfl
+      rintro ⟨x, y⟩ he
+      obtain ⟨hx, _, hy⟩ := mem_interfaces.mp he
+      simp only [card_insert_of_notMem hy, card_erase_of_mem hx]
+    _ = _ := by simp only [sum_const, nsmul_eq_mul]; ring
+
+/-- For a finite configuration, writing `B` for its number of unlike nearest-neighbor edges,
+the total gain rate is `rB/(2d)` and the total loss rate is `B/(2d)` (both zero for `B = 0`).
+These identities also hold with totalized division at `d = 0` and for arbitrary real weights.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §§2.1, 2.4; the algebraic
+extension is derived here.
+-/
+theorem voter_lattice_rates {d : ℕ} (r : ℝ) (A : Finset (Site d)) :
+    voterJumpScore r A (fun _ => 1) (fun _ => 0) = r * (voterInterfaces A).card / (2 * d) ∧
+    voterJumpScore r A (fun _ => 0) (fun _ => 1) = (voterInterfaces A).card / (2 * (d : ℝ)) := by
+  constructor
+  · calc
+      _ = _ := voterScore_card r A (fun _ => 1) (fun _ => 0)
+      _ = _ := by ring
+  · simpa using voterScore_card r A (fun _ => 0) (fun _ => 1)
+
+private theorem voter_card_average {d : ℕ} (hd : 0 < d) {r : ℝ} (hr : 0 < r)
+    {A : Finset (Site d)} (hA : A.Nonempty) (g l : ℕ → ℝ) :
+    voterJumpScore r A (fun S => g S.card) (fun S => l S.card) /
+        voterJumpScore r A (fun _ => 1) (fun _ => 1) =
+      r / (1 + r) * g (A.card + 1) + (1 - r / (1 + r)) * l (A.card - 1) := by
+  have hb : 0 < (voterInterfaces A).card := card_pos.mpr (interfaces_nonempty hd hA)
+  have hc : 0 < (voterInterfaces A).card / (2 * (d : ℝ)) := by positivity
+  rw [voterScore_card, voterScore_card r A (fun _ => 1) (fun _ => 1),
+    mul_div_mul_left _ _ hc.ne', mul_one, add_comm r 1]
+  have hden : 1 + r ≠ 0 := by positivity
+  field_simp [hden]
+  ring
+
+/-- The probability that the next change grows the biased-voter configuration is `r/(1+r)`,
+regardless of its shape or size.
+
+* The dimension `d` is positive.
+* Mutant fitness `r` is positive, with resident fitness one.
+* The finite initial mutant configuration `A` is nonempty.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §2.4; the extension to all
+positive fitnesses is derived here.
+-/
+theorem voter_growth_probability {d : ℕ} (hd : 0 < d) {r : ℝ} (hr : 0 < r)
+    {A : Finset (Site d)} (hA : A.Nonempty) :
+    voterJumpScore r A (fun _ => 1) (fun _ => 0) / voterJumpScore r A (fun _ => 1) (fun _ => 1) =
+      r / (1 + r) := by
+  simpa using voter_card_average hd hr hA (fun _ => 1) (fun _ => 0)
+
+/-- Extinction within `t` jumps of the biased voter process on finite lattice configurations:
+at time zero this is the indicator of the empty set, which absorbs. Otherwise take the jump-rate
+average of the previous horizon after each possible gain or loss. Its probability interpretation
+uses positive dimension and positive fitness; the recursion totalizes zero denominators.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §§2.1, 2.4.
+-/
+noncomputable def voterExtinctionWithin {d : ℕ} (r : ℝ) : ℕ → Finset (Site d) → ℝ
+  | 0, A => if A = ∅ then 1 else 0
+  | t + 1, A => if A = ∅ then 1 else
+      voterJumpScore r A (voterExtinctionWithin r t) (voterExtinctionWithin r t) /
+        voterJumpScore r A (fun _ => 1) (fun _ => 1)
+
+/-- At every finite horizon `t`, extinction from any finite set of mutant sites has the same
+probability as hitting zero from its cardinality in the walk with up probability `r/(1+r)`.
+This includes the empty set and disconnected configurations.
+
+* The dimension `d` is positive.
+* Mutant fitness `r` is positive, with resident fitness one.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §2.4; finite-horizon form and
+extension to all positive fitnesses derived here.
+-/
+theorem voterExtinctionWithin_eq_size {d : ℕ} (hd : 0 < d) {r : ℝ} (hr : 0 < r)
+    (t : ℕ) (A : Finset (Site d)) :
+    voterExtinctionWithin r t A = hitZeroWithin (fun _ => r / (1 + r)) t A.card := by
+  induction t generalizing A with
+  | zero => simp [voterExtinctionWithin, hitZeroWithin]
+  | succ t ih =>
+    rcases A.eq_empty_or_nonempty with rfl | hA
+    · simp [voterExtinctionWithin, hitZeroWithin]
+    · have he : @voterExtinctionWithin d r t =
+          fun S => hitZeroWithin (fun _ => r / (1 + r)) t S.card := funext ih
+      rw [voterExtinctionWithin, ite_eq_right hA.ne_empty, he, voter_card_average hd hr hA]
+      obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (card_pos.mpr hA).ne'
+      simp [hk, hitZeroWithin]
+
 /-- For the biased voter comparison in any positive dimension, its embedded size walk uses up
 probability `r/(1+r)` at *every* positive size. For fitness `r > 1` and initial size `n`, its
 eventual extinction probability is `(1/r)^n`, including the empty initial state.
@@ -469,5 +572,34 @@ theorem voter_size_extinction {r : ℝ} (hr : 1 < r) (n : ℕ) :
   · intro k; positivity
   · exact tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (inv_lt_one_of_one_lt₀ hr)
   · intro k; simp only [pow_succ]; field_simp [hr0.ne', hd.ne']; ring
+
+/-- The eventual extinction probability from any finite biased-voter configuration `A` is
+`(1/r)^|A|`, hence one from the empty configuration.
+
+* The integer lattice has positive dimension `d`.
+* Mutant fitness `r` exceeds the unit resident fitness.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §2.4, (2.2).
+-/
+theorem voter_lattice_extinction {d : ℕ} (hd : 0 < d) {r : ℝ} (hr : 1 < r)
+    (A : Finset (Site d)) : (⨆ t, voterExtinctionWithin r t A) = r⁻¹ ^ A.card := by
+  simp only [voterExtinctionWithin_eq_size hd (by linarith : 0 < r)]
+  exact voter_size_extinction hr A.card
+
+/-- The biased voter process started from a single mutant at any lattice site `x` survives with
+probability `β/(1+β)`.
+
+* The integer lattice has positive dimension `d`.
+* The selective advantage `β` is strictly positive, so mutant fitness is `1+β`.
+
+Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §2.4, (2.3).
+-/
+theorem voter_survival_singleton {d : ℕ} (hd : 0 < d) {β : ℝ} (hβ : 0 < β) (x : Site d) :
+    1 - (⨆ t, voterExtinctionWithin (1 + β) t {x}) = β / (1 + β) := by
+  rw [voter_lattice_extinction hd (by linarith : 1 < 1 + β), card_singleton, pow_one]
+  have h : 1 + β ≠ 0 := by positivity
+  apply (eq_div_iff h).2
+  rw [sub_mul, one_mul, inv_mul_cancel₀ h]
+  ring
 
 end Domains.Biology.PopulationDynamics.SpatialMoran
