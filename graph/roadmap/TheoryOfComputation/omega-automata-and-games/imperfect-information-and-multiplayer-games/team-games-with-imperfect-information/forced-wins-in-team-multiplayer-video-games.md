@@ -17,7 +17,7 @@ In all these games the map size and the number of players are unbounded, and tea
 
 ## Proof depends on
 
-- [The team DFA game is undecidable](the-team-dfa-game-is-undecidable.md)
+- [Undecidability of forcing an existential win in a team DFA game](team-dfa-forced-win-undecidability.md)
 
 ## Expansion
 
