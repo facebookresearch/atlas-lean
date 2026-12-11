@@ -25,8 +25,8 @@ they give the same aggregate counts of visible columns at every weight below $k$
 at weight $k$, they differ by at least $\binom{k}{j}$ at every weight $0\le j\le k$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Intersection size, Claim 4.1, pp. 53–54. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem histogram_binomial_separation (k : ℕ) (A B : ℕ → ℕ)
     (compatible : ∀ j < k, (k - j) * A j + (j + 1) * A (j + 1) =
       (k - j) * B j + (j + 1) * B (j + 1))
