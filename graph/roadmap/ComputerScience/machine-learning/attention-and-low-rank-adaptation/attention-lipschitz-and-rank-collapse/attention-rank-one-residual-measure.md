@@ -12,12 +12,14 @@ $$
 
 As a convention of this page, not stated in the source, for a matrix norm $\|\cdot\|$ on $\mathbb{R}^{n \times d}$ the residual for that norm is defined the same way, with $\|\cdot\|$ in place of $\|\cdot\|_{1, \infty}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Softmax weights sum to one](../softmax-attention-basics/sum-softmax.md)
 - [Attention outputs lie in the convex hull of the values](../softmax-attention-basics/attn-mem-convex-hull.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Softmax weights sum to one](../softmax-attention-basics/sum-softmax.md)
 - [Attention outputs lie in the convex hull of the values](../softmax-attention-basics/attn-mem-convex-hull.md)
