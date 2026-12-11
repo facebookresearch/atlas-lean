@@ -137,9 +137,12 @@ The periodic mode with index `n` has `q = 2πn/L`.
 Sources: Buttenschön and Hillen, arXiv:2001.00286, (3.4). -/
 def sineMoment (ω : ℝ → ℝ) (q : ℝ) : ℝ := ∫ r in (0 : ℝ)..1, sin (q * r) * ω r
 
-/-- At the homogeneous state `b`, the spatial evolution linearization acts on `v` by
-`v″ − α b h′(b) (K₀[v])′`, where `K₀` uses the identity response and the weight `ω`.
-Sources: Buttenschön and Hillen, arXiv:2001.00286, (4.3), (4.11) and Remark 4.10. -/
+/-- The operator `v ↦ v″ − α b h′(b) (K₀[v])′` at background `b` and strength `α`, where `K₀`
+uses the identity response and one-sided weight `ω`. This formula uses Lean's totalized `deriv`:
+it does not assert that the nonlinear evolution is differentiable for arbitrary `h` or `ω`.
+In the source's periodic model, with `h ∈ C²` and `ω ∈ L¹ ∩ L∞(0,1)` under (H1)–(H4) and
+(K1)–(K5), it is the spatial part of the PDE linearization on regular perturbations.
+Sources: Buttenschön and Hillen, arXiv:2001.00286, Lemma 4.1, (4.3), (4.11) and Remark 4.10. -/
 def linearEvolution (h ω : ℝ → ℝ) (α b : ℝ) (v : ℝ → ℝ) (x : ℝ) : ℝ :=
   deriv (deriv v) x - α * b * deriv h b * deriv (signal id ω v) x
 
@@ -211,10 +214,11 @@ private theorem sin_deriv (q x : ℝ) :
     HasDerivAt (fun y => sin (q * y)) (q * cos (q * x)) x := by
   convert ((hasDerivAt_id' x).const_mul q).sin using 1; ring
 
-/-- For any response `h`, one-sided weight `ω`, homogeneous density `b`, strength `α` and
-wavenumber `q`, cosine and sine are multiplied by the evolution growth rate
-`λ = q (2 α b h′(b) M(q) − q)`. This is the Fourier-mode equation, including the zero mode;
-it asserts no simplicity or separation of different modes.
+/-- For any response `h`, one-sided weight `ω`, background `b`, strength `α` and wavenumber `q`,
+`linearEvolution` multiplies both cosine and sine by `q (2 α b h′(b) M(q) − q)`, including `q = 0`.
+This is an operator identity without regularity or mode separation assumptions. Its interpretation
+as a PDE growth rate is for periodic modes in the source's model with a `C²` response and an
+integrable, essentially bounded weight, not a differentiability claim for arbitrary responses.
 Sources: Buttenschön and Hillen, arXiv:2001.00286, Lemma 3.11, (4.11) and Remark 4.10. -/
 theorem mode_dispersion (h ω : ℝ → ℝ) (b α q x : ℝ) :
     let rate := q * (2 * α * b * deriv h b * sineMoment ω q - q)
@@ -307,13 +311,13 @@ def LocalCurve (L b : ℝ) (h ω : ℝ → ℝ) (d j : ℕ) (a δ : ℝ)
     ∃ ε > 0, ∀ z ∈ Metric.ball (a, base) ε, IsSolution L b h ω d z →
       z.2 ≠ base → z ∈ γ '' Ioo (-δ) δ
 
-/-- With `2n` equal tiles in `[0,L]`, the derivative of `u` vanishes simply at their left
-boundaries and `sign · (−1)ʲ · u′ > 0` on the interior of tile `j`. The two spiky classes use
-`sign = ±1`, for positive `L` and `n`; for `n = 0` the tile condition is empty.
+/-- A `C²` profile whose derivative vanishes simply at the left boundaries of the `2n` equal
+tiles in `[0,L]`, with `sign · (−1)ʲ · u′ > 0` on the interior of tile `j`. The two spiky classes
+use `sign = ±1` for positive `L` and `n`. For `n = 0` only the `C²` requirement remains.
 Sources: Buttenschön and Hillen, arXiv:2001.00286, Definitions 5.4 and 5.6. -/
 def Spiky (L : ℝ) (n : ℕ) (sign : ℝ) (u : ℝ → ℝ) : Prop :=
   let z (j : ℕ) : ℝ := j * L / (2 * n)
-  ∀ j < 2 * n, deriv u (z j) = 0 ∧ deriv (deriv u) (z j) ≠ 0 ∧
+  ContDiff ℝ 2 u ∧ ∀ j < 2 * n, deriv u (z j) = 0 ∧ deriv (deriv u) (z j) ≠ 0 ∧
     ∀ x ∈ Ioo (z j) (z (j + 1)), 0 < sign * (-1) ^ j * deriv u x
 
 end NonlocalAdhesion

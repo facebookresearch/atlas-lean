@@ -68,3 +68,15 @@ example {L : ℝ} (hL : L ≠ 0) (b α : ℝ) (h ω : ℝ → ℝ) (d : ℕ) :
   unfold IsSolution
   rw [hc]
   exact ⟨contDiff_const, steadyResidual_const hL b h ω α⟩
+
+-- A positive sine moment by itself does not put the threshold in the positive-strength regime.
+example (h ω : ℝ → ℝ) {L b : ℝ} {n : ℕ} (hL : 0 < L) (hb : 0 < b) (hn : 0 < n)
+    (hd : deriv h b < 0) (hM : 0 < sineMoment ω (2 * π * n / L)) :
+    criticalStrength h ω L b n < 0 := by
+  unfold criticalStrength
+  exact div_neg_of_pos_of_neg (by positivity)
+    (mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hb hd) hL) hM)
+
+-- Even when there are no tiles to check, a discontinuous function cannot be spiky.
+example {u : ℝ → ℝ} (hu : ¬ Continuous u) (L sign : ℝ) : ¬ Spiky L 0 sign u :=
+  fun hs => hu hs.1.continuous
