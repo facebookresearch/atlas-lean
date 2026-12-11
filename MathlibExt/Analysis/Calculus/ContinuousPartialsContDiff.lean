@@ -96,8 +96,9 @@ partial derivative $\partial_i f(y)$ exists and equals $g_i(y)$); and each $g_i$
 at $x$. Then $f$ is differentiable at $x$, and its derivative is the linear map
 $h \mapsto \sum_{i} h_i\, g_i(x)$.
 
-This pointwise form is derived here. Lebl, Basic Analysis II, v6.3, Proposition 8.4.6, proves
-that continuous partial derivatives on an open set make a map continuously differentiable. -/
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, §8.4.2, Proposition 8.4.6, p. 48, treats maps
+from an open subset of $\mathbb R^n$ to $\mathbb R^m$. The pointwise version for an arbitrary
+real normed target is proved here. -/
 theorem hasFDerivAt_of_hasLineDerivAt_single {f : (Fin n → ℝ) → F}
     {g : Fin n → (Fin n → ℝ) → F} {x : Fin n → ℝ}
     (hd : ∀ᶠ y in 𝓝 x, ∀ i, HasLineDerivAt ℝ f (g i y) y (Pi.single i 1))
@@ -205,7 +206,7 @@ differentiable on $U$ if and only if, for every $i$, the partial derivative $\pa
 (the derivative at $t = 0$ of $t \mapsto f(x + t e_i)$) exists at every $x \in U$ and
 $x \mapsto \partial_i f(x)$ is continuous on $U$.
 
-Lebl, Basic Analysis II, v6.3, Proposition 8.4.6 states this for $F = \mathbb{R}^m$, with the
+Source: Lebl, *Basic Analysis II*, v6.3, §8.4.2, Proposition 8.4.6, p. 48, states this for $F = \mathbb{R}^m$, with the
 partial derivatives of the components; this form, for an arbitrary real normed space $F$, is
 derived here. -/
 theorem contDiffOn_one_iff_lineDeriv_single {f : (Fin n → ℝ) → F} {U : Set (Fin n → ℝ)}
@@ -250,7 +251,7 @@ $\frac{\partial f_k}{\partial x_j}(x)$ (the derivative at $t = 0$ of $t \mapsto 
 exists at every $x \in U$ and $x \mapsto \frac{\partial f_k}{\partial x_j}(x)$ is continuous on
 $U$.
 
-Lebl, Basic Analysis II, v6.3, Proposition 8.4.6. -/
+Source: Lebl, *Basic Analysis II*, v6.3, §8.4.2, Proposition 8.4.6, p. 48. -/
 theorem contDiffOn_one_iff_lineDeriv_single_apply {m : ℕ} {f : (Fin n → ℝ) → Fin m → ℝ}
     {U : Set (Fin n → ℝ)} (hU : IsOpen U) :
     ContDiffOn ℝ 1 f U ↔ ∀ (k : Fin m) (j : Fin n),
