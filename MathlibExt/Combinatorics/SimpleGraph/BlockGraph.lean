@@ -29,8 +29,10 @@ variable {V : Type*} (G : SimpleGraph V)
 /-- **Cut vertex.** A vertex $v$ is a cut vertex if some two other vertices can be joined in $G$
 but cannot be joined after $v$ is removed.
 
-Source: Reinhard Diestel, *Graph Theory*, 6th ed., §1.4, p. 11,
-[Chapter 1](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf#page=11).
+Source: F. Harary, *A Characterization of Block-Graphs*, [§1, pp. 1–2](https://doi.org/10.4153/CMB-1963-001-x).
+Harary tests whether deleting the vertex disconnects its own component in a finite graph.
+Here the test uses two surviving vertices that were reachable before deletion, and the
+definition is also used without a finiteness assumption.
 -/
 @[expose] public def IsCutVertex (v : V) : Prop :=
   ∃ x y : ↥({v}ᶜ : Set V), G.Reachable x.val y.val ∧ ¬ (G.induce {v}ᶜ).Reachable x y
