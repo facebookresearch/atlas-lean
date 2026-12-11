@@ -130550,7 +130550,7 @@
 "MathlibExt.NumberTheory.SmallModularInversesSumsErdosProblem1180Wanted.boundedSumsOfSmallInverses_holds": "30256b9b0c2b5bae",
 "MathlibExt.NumberTheory.SmallSieveReciprocalSumErdosProblem784Wanted.SieveLowerBound": "1d74a0552b99a11e",
 "MathlibExt.NumberTheory.SmallSieveReciprocalSumErdosProblem784Wanted.sieveLowerBoundLargeReciprocalSum": "23e127b90ac6447a",
-"MathlibExt.NumberTheory.SmallSieveReciprocalSumErdosProblem784Wanted.sieveLowerBoundLargeReciprocalSum_refuted": "1ab3a0bc3cf24e6b",
+"MathlibExt.NumberTheory.SmallSieveReciprocalSumErdosProblem784Wanted.sieveLowerBoundLargeReciprocalSum_refuted": "1723e37ec4c6a258",
 "MathlibExt.NumberTheory.SmallSieveReciprocalSumErdosProblem784Wanted.sieveLowerBoundSmallReciprocalSum": "017ff1c05cd63f5e",
 "MathlibExt.NumberTheory.SmallSieveReciprocalSumErdosProblem784Wanted.sieveLowerBoundSmallReciprocalSum_holds": "7653d4c14614aff3",
 "MathlibExt.NumberTheory.SmallSieveReciprocalSumErdosProblem784Wanted.unsiftedCount": "39c8db4035cc2b2f",
