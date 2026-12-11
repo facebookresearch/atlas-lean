@@ -32,6 +32,14 @@ public theorem lintegral_tuple_eq_sum {Ω₀ : Type*} [MeasurableSpace Ω₀] {P
     (hX : ∀ i, AEMeasurable (X i) P) (hind : iIndepFun X P) {μ : Measure α}
     (hlaw : ∀ i, P.map (X i) = μ) (F : (Fin N → α) → ℝ≥0∞) :
     ∫⁻ ω, F (fun i ↦ X i ω) ∂P = ∑ y, F y * ∏ i, μ {y i} := by
-  sorry
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp [Subsingleton.elim _ (default : Fin 0 → α)]
+  have : IsProbabilityMeasure μ := hlaw ⟨0, hN⟩ ▸ inferInstance
+  have hmap : P.map (fun ω i ↦ X i ω) = Measure.pi fun _ ↦ μ := by
+    rw [(iIndepFun_iff_map_fun_eq_pi_map hX).1 hind]
+    simp_rw [hlaw]
+  rw [← lintegral_map' Measurable.of_discrete.aemeasurable
+    (AEMeasurable.of_eval hX), hmap, lintegral_fintype]
+  simp
 
 end MathlibExt.PositiveEmpiricalProcess
