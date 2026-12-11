@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Words.MetallicEigenvector
 public import MathlibExt.Combinatorics.Words.MonotoneRelativePosition
 public import MathlibExt.Combinatorics.Words.PeriodicRelativePosition
 public import MathlibExt.Combinatorics.Words.PisaEigenvector
+public import MathlibExt.Combinatorics.Words.PisaPositionReconstruction
 public import MathlibExt.Combinatorics.Words.PisaRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
@@ -166,34 +167,6 @@ public theorem_wanted iccanobiF_fixed_points :
       ∀ n, 2 ≤ n → relativePosition ([true, false] ++ₛ f) n = n - 1 ∧
         relativePosition ([false, true] ++ₛ f) n = n - 1
 
-
-/-- **Position identities for the extended Pisa substitution.** Let $k \ge 1$, $l \ge 0$ and
-$m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
-$b \mapsto a^m$, and let $w$ be a one-sided fixed point of $\sigma$ (so $\sigma(w) = w$) that
-begins with $a$. For an infinite word $v$ over $\{a, b\}$ and $n \ge 1$, let $p_a(n)$ and
-$p_b(n)$ be the positions (counted from $0$) of the $n$-th $a$ and the $n$-th $b$ in $v$, and let
-$r(n) = p_b(n) - p_a(n)$. Then for $v = w$ and every $n \ge 1$,
-$$p_b(n) = m\,p_a(n) + (k + l + 1 - m)n + m - l - 1$$
-and
-$$r(n) = (m - 1)p_a(n) + (k + l + 1 - m)n + m - l - 1.$$
-Moreover, every infinite word $v$ over $\{a, b\}$ in which both letters occur infinitely often
-and whose functions $r$ and $p_a$ satisfy the second identity for all $n \ge 1$ equals $w$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 57
-(`jis-2025-25.1.5-thm-57`). -/
-public theorem_wanted pisa_letterPosition_identity (k l m : ℕ) (hk : 1 ≤ k) (hm : 1 ≤ m)
-    {w : ℕ → Bool} (hfix : IsSubstitutionImage (fun x : Bool => if x then List.replicate k true ++
-        [false] ++ List.replicate l true else List.replicate m true) w w)
-    (h₀ : w 0 = true) :
-    (∀ n, 1 ≤ n → (letterPosition w false n : ℤ) =
-        m * letterPosition w true n + (k + l + 1 - m : ℤ) * n + m - l - 1) ∧
-      (∀ n, 1 ≤ n → relativePosition w n =
-        (m - 1 : ℤ) * letterPosition w true n + (k + l + 1 - m : ℤ) * n + m - l - 1) ∧
-      ∀ w' : ℕ → Bool, BothLettersInfinite w' →
-        (∀ n, 1 ≤ n → relativePosition w' n =
-          (m - 1 : ℤ) * letterPosition w' true n + (k + l + 1 - m : ℤ) * n + m - l - 1) →
-        w' = w
 
 open Filter Topology in
 /-- **Relative position asymptotic to $n$ and the golden ratio.** Let $\varrho$ be a substitution
