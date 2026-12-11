@@ -37,8 +37,7 @@ and follows from the general result.
 
 - `PhyslibExt.Physics.scalar_field_energy_balance`: current formulas, local conservation, and
   finite-interval energy balance. This frozen statement keeps the source's order-connectedness
-  of `I` and `c > 0`; its proof goes through a private general version for any open time set
-  and real `c`.
+  of `I` and `c > 0`; its proof goes through a private general lemma.
 
 ## iii. Table of contents
 
@@ -284,8 +283,8 @@ The energy `E(t) = ∫ x in a..b, e(t, x)` is differentiable at every `t ∈ I`,
 `E'(t) = j(t, a) - j(t, b)`. No boundary condition is assumed. Positive `j` points to the
 right, so the outward flux at the left endpoint is `-j(t, a)`.
 
-The order-connectedness of `I` and `c > 0` are kept from the source; the proof uses neither, and
-the result holds for any open `I` and real `c`.
+The order-connectedness of `I` and `c > 0` are kept from the source statement; the proof uses
+neither.
 
 Source: David Tong, *Classical Field Theory*, §1.1.1, Eqs. (1.10)–(1.15);
 §1.3.2, Eqs. (1.43)–(1.47); §1.3.1, Eqs. (1.34)–(1.35),
