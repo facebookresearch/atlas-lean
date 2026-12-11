@@ -13,8 +13,8 @@ For a submodule $N$ and a set $S$ of elements, $(N:S)$ is an ideal of *scalars*.
 ## Calculations and applications
 
 - [Prime exponents in the quotient of two nonzero ideals of a principal ideal domain](prime-exponents-in-a-pid.md)
-- [Lifting finite generation from a colon and an enlarged ideal](finite-generation-from-a-colon.md)
-- [Lifting principality from a colon and an enlarged ideal](principality-from-a-colon.md)
+- [Lifting finite generation from a colon and an enlarged ideal](../../noetherian-and-artinian-rings/finite-generation-from-a-colon.md)
+- [Lifting principality from a colon and an enlarged ideal](../../factorization-domains/principality-from-a-colon.md)
 - [The short exact sequence from multiplication by a ring element](exact-sequence-from-a-colon.md)
 
 Over the integers this gives $((m):(n))=(m/\gcd(m,n))$ for positive $m,n$ (Lynn, *Ideal Quotients*, integer example). For the different factorization statement when a principal ideal contains the numerator ideal, see [An ideal inside a principal ideal is that ideal times a colon](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/colon-by-principal-ideal.md). For the behavior of the radical when the numerator ideal is primary, see [Colons of a primary ideal](https://github.com/facebookresearch/atlas-lean/blob/b4c3ddfa93ecb75a57a30911acaafd85b244555b/graph/roadmap/RingTheory/noetherian-and-artinian-rings/primary-decomposition/colon-of-primary.md).
