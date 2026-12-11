@@ -63,8 +63,12 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.ClosedL2SubspaceOfContinuousFin
 private abbrev I := Icc (0 : ℝ) 1
 private abbrev L := Lp ℝ (2 : ENNReal) (volume : Measure I)
 
-/-- Every nonempty relatively open subset of the closed interval has positive measure. -/
-private theorem interval_open_pos : (volume : Measure I).IsOpenPosMeasure := by
+/-- **Lebesgue measure on $[0,1]$ charges nonempty relatively open sets.** Every nonempty
+relatively open subset of the closed unit interval has positive Lebesgue measure.
+
+Source: proved here. -/
+public theorem isOpenPosMeasure_volume_Icc :
+    (volume : Measure (Icc (0 : ℝ) 1)).IsOpenPosMeasure := by
   refine ⟨?_⟩
   intro U hU hne
   obtain ⟨O, hO, rfl⟩ := isOpen_induced_iff.mp hU
@@ -92,7 +96,7 @@ private theorem exists_representative_map (H : Submodule ℝ L)
   have hS : IsClosed (S : Set C(I, ℝ)) := hclosed.preimage A.continuous
   let : CompleteSpace S := hS.completeSpace_coe
   let : CompleteSpace H := hclosed.completeSpace_coe
-  let : (volume : Measure I).IsOpenPosMeasure := interval_open_pos
+  let : (volume : Measure I).IsOpenPosMeasure := isOpenPosMeasure_volume_Icc
   have hA : Function.Injective A := ContinuousMap.toLp_injective _
   let B : S →L[ℝ] H := A.restrict fun _ hf ↦ hf
   have hB : Function.Bijective B := by
