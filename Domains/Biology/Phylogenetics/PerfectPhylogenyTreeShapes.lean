@@ -81,8 +81,8 @@ inductive Shape where
   | tip
   | root (small : ℕ) (positions : Finset ℕ) (first second : Shape)
 
-/-- An injective natural-number code for a shape record: zero is a tip; a root is one plus the pairing of its
-encoded tags and its recursively encoded children. This is only a sorting key, not a tree count.
+/-- Zero encodes a tip; a root is one plus the pairing of its encoded tags and its recursively
+encoded children. This is only a sorting key, not a tree count.
 Sources: Encoding convention derived here for the unordered pairs of arXiv:2108.04849, §3. -/
 def Shape.key : Shape → ℕ
   | .tip => 0
@@ -200,6 +200,32 @@ def compatibleShapes (ranked : Bool) : Phylogeny → Finset Shape
     if i ≤ j then rootShapes ranked i j (compatibleShapes ranked p) (compatibleShapes ranked q)
     else rootShapes ranked j i (compatibleShapes ranked q) (compatibleShapes ranked p)
 
+private theorem sortedPairs_comm {α : Type*} [LinearOrder α] (A B : Finset α) :
+    sortedPairs A B = sortedPairs B A := by
+  ext ⟨x, y⟩
+  simp only [sortedPairs, mem_union, mem_filter, mem_product, mem_map_equiv]
+  change ((x ∈ A ∧ y ∈ B) ∧ x ≤ y ∨ (y ∈ A ∧ x ∈ B) ∧ ¬ y ≤ x) ↔
+    ((x ∈ B ∧ y ∈ A) ∧ x ≤ y ∨ (y ∈ B ∧ x ∈ A) ∧ ¬ y ≤ x)
+  grind
+
+private theorem equal_root_comm (r : Bool) (i : ℕ) (A B : Finset Shape) :
+    rootShapes r i i A B = rootShapes r i i B A := by
+  simp only [rootShapes, ↓reduceIte]
+  rw [union_comm (A ×ˢ B) (B ×ˢ A), sortedPairs_comm A B]
+
+/-- For either ranking convention and all binary perfect phylogenies `p,q`, interchanging the
+children of the root preserves the entire compatible set, not merely its cardinality.
+Sources: Palacios et al., arXiv:2108.04849, §§3.1–3.3 (unordered children). -/
+theorem compatibleShapes_fork_comm (r : Bool) (p q : Phylogeny) :
+    compatibleShapes r (.fork p q) = compatibleShapes r (.fork q p) := by
+  simp only [compatibleShapes]
+  split_ifs with h₁ h₂ h₂
+  · have he := le_antisymm h₁ h₂
+    rw [he, equal_root_comm]
+  · rfl
+  · rfl
+  · omega
+
 private theorem root_tag {r i j A B t} (h : t ∈ rootShapes r i j A B) :
     ∃ s a b, t = Shape.root i s a b := by
   unfold rootShapes at h
@@ -266,7 +292,7 @@ theorem rankedEnumeration (n : ℕ) :
   split_ifs with h hz
   · rw [← h, hz, allShapes]
     simp
-  · rw [← h, inter_self, pow_two, two_mul, Nat.add_sub_cancel]
+  · simp only [← h, inter_self, pow_two, two_mul, Nat.add_sub_cancel]
   · rfl
 
 /-- Suppose `p` and `q` are binary perfect phylogenies and `p` has no more samples than `q`
