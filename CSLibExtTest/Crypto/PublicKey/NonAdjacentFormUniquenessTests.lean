@@ -19,7 +19,7 @@ import CSLibExt.Crypto.PublicKey.NonAdjacentFormUniqueness
 * For $a = 3$, the NAF $(-1, 0, 1)$ is the only one with a nonzero last digit, while the binary
   expansion $(1, 1)$ is not a NAF.
 * The condition on the last digit matters: $(1, 0, 0)$ is also a NAF of $1$.
-* The condition $a \ge 1$ matters: no NAF of $0$ has a last digit at all.
+* The condition $a \ge 1$ matters: no NAF of $0$ has a nonzero last digit.
 -/
 
 namespace Cslib.Crypto.PublicKey.NonAdjacentForm
@@ -51,7 +51,8 @@ example : ¬IsNAF 3 [1, 1] := by decide
 /-- Trailing zeros give other NAFs, so the condition on the last digit is needed. -/
 example : IsNAF 1 [1, 0, 0] ∧ IsNAF 1 [1] ∧ ([1, 0, 0] : List ℤ) ≠ [1] := by decide
 
-/-- No NAF of $0$ has a last digit, so the condition $a \ge 1$ is needed for existence. -/
+/-- No NAF of $0$ has a nonzero last digit, so the condition $a \ge 1$ is needed for
+existence. -/
 example : ¬∃ ds : List ℤ, IsNAF 0 ds ∧ ∃ h : ds ≠ [], ds.getLast h ≠ 0 := by
   rintro ⟨ds, hd, h, hl⟩
   exact h (eq_of_isNAF hd (by decide : IsNAF 0 []) (fun h' => hl) fun h' => absurd rfl h')
