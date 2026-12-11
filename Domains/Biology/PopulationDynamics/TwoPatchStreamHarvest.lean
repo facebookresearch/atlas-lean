@@ -294,12 +294,15 @@ private theorem mass_eq {θ t : ℝ} (h : p.Root θ t) :
   rw [biomass, p.density_spec h]; dsimp only [Prod.fst, Prod.snd, K]
   have he := h.2.2
   dsimp only [a, b] at *
-  linear_combination (norm := field_simp [h.1.ne', p.c_pos.ne']; ring) he
+  linear_combination (norm := skip) he
+  field_simp [h.1.ne', p.c_pos.ne']
+  ring
 
 private theorem mass_difference {θ φ t v : ℝ} (ht : p.Root θ t) (hv : p.Root φ v) :
     (p.biomass θ - p.biomass φ) * (p.c * t * v) = (t - v) * (p.m * t * v - p.d) := by
-  linear_combination (norm := field_simp [ht.1.ne', hv.1.ne']; ring)
-    t * v * (p.mass_eq ht - p.mass_eq hv)
+  linear_combination (norm := skip) t * v * (p.mass_eq ht - p.mass_eq hv)
+  field_simp [ht.1.ne', hv.1.ne']
+  ring
 
 private theorem corner {θ t u v : ℝ} (hθ : θ ∈ Icc 0 1)
     (h : p.Root θ t) (h₀ : p.Root 0 u) (h₁ : p.Root 1 v) :
@@ -324,8 +327,9 @@ private theorem reflected_residual {v : ℝ} (h : p.Root 1 v) (hr : p.r₂ = p.r
   have he := h.2.2
   dsimp only [residual, a, b] at *
   rw [hr] at he ⊢
-  linear_combination (norm := field_simp [p.m_pos.ne', p.d_pos.ne', h.1.ne']; ring)
-    -((p.d + p.m * v) / v) * he
+  linear_combination (norm := skip) -((p.d + p.m * v) / v) * he
+  field_simp [p.m_pos.ne', p.d_pos.ne', h.1.ne']
+  ring
 
 /-- For positive dispersal, downstream drift, competition and harvest budget, equal patch growth
 rates `r₁ = r₂ = r`, and persistence `H(d+q) < (2d+q)r`, every split in `[0,1]` is dominated in
