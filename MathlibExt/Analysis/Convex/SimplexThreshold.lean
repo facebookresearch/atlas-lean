@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Convex.StdSimplex
+import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -33,9 +33,10 @@ theorem exists_simplex_threshold {ι : Type*} [Fintype ι] (x : ι → ℝ) (hx 
   have hF : Continuous F := by unfold F; fun_prop
   have h0 : 1 ≤ F 0 := by
     rw [← hx]
-    exact sum_le_sum fun i _ => by simp [le_max_left]
+    exact sum_le_sum fun i _ => by simp
   have hB : F b = 0 := sum_eq_zero fun i _ => max_eq_right <| sub_nonpos.mpr <|
-    (le_abs_self _).trans (single_le_sum (f := fun j => |x j|) (fun j _ => abs_nonneg _) (mem_univ i))
+    (le_abs_self _).trans (single_le_sum (f := fun j => |x j|)
+      (fun j _ => abs_nonneg _) (mem_univ i))
   obtain ⟨c, hc, he⟩ := intermediate_value_Icc' hb hF.continuousOn
     (show (1 : ℝ) ∈ Icc (F b) (F 0) from ⟨by rw [hB]; norm_num, h0⟩)
   exact ⟨c, hc.1, he⟩
@@ -48,7 +49,7 @@ Sources: Casanellas, Fernández-Sánchez and Garrote-López, *Distance to the st
 phylogenetic varieties*, arXiv:1912.02138, §3 (squared-distance bound derived here). -/
 theorem dist_sq_add_le_of_simplex_threshold {ι : Type*} [Fintype ι]
     (x y z : EuclideanSpace ℝ ι) (c : ℝ) (hy : ∀ i, y i = max (x i - c) 0)
-    (hys : ∑ i, y i = 1) (hz : WithLp.ofLp z ∈ stdSimplex ℝ ι) :
+    (hys : ∑ i, y i = 1) (hz : (∀ i, 0 ≤ z i) ∧ ∑ i, z i = 1) :
     dist x y ^ 2 + dist y z ^ 2 ≤ dist x z ^ 2 := by
   have hzs : ∑ i, z i = 1 := hz.2
   have hpoint (i : ι) : (x i - y i)^2 + (y i - z i)^2 ≤
