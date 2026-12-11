@@ -7,8 +7,8 @@ $(\pi \colon \mathcal{A} \to \operatorname{Spec} \mathcal{O}_K, i, \overline{\ma
 \mathcal{A}_{r^2}(\mathcal{O}_K)$, be as for the
 [cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md), and
 let $(i_x \colon t_x^* \mathcal{L}_K^{\otimes r^2} \to \mathcal{L}_K^{\otimes r^2})_{x}$ be a good
-choice of isomorphisms, defined over $K$, as for the
-[theta embedding of level $r$](../theta-structure.md). Then each $\tilde i_x$ coincides with $i_x$
+choice of isomorphisms, defined over $K$, as for a
+[good choice of isomorphisms](../theta-embeddings/good-choice-of-isomorphisms.md). Then each $\tilde i_x$ coincides with $i_x$
 up to a root of unity, and each $i_x$ extends to an isometric isomorphism of hermitian line bundles
 $i_x \colon t_x^* \overline{\mathcal{L}}^{\otimes r^2} \to \overline{\mathcal{L}}^{\otimes r^2}$
 on $\mathcal{A}$.
@@ -27,7 +27,7 @@ isometric isomorphism.
 
 - [The cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md),
   for the setting and the isometries $\tilde i_x$
-- [Theta structures of level r and theta embeddings](../theta-structure.md), for good choices
+- [Good choice of isomorphisms](../theta-embeddings/good-choice-of-isomorphisms.md), for good choices
   $(i_x)$
 - [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md), for the
   model and $\overline{\mathcal{L}}$
