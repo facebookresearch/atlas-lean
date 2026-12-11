@@ -322,8 +322,12 @@ private theorem criterion_gap (f : Pattern n → ι → ℝ) (p : Pattern n → 
       criterion q (fun s => w ⬝ᵥ f s) := by simp only [criterion, mean_score, hm, q]
   rw [transfer g, transfer v, criterion_eq q _ (Real.sum_softmax _),
     criterion_eq q _ (Real.sum_softmax _)]
-  simp only [Real.log_div (Real.softmax_pos _ _).ne' (Real.softmax_pos _ _).ne', mul_sub,
-    sum_sub_distrib, featureLaw, q]
+  have hlog (s : Pattern n) : Real.log (featureLaw f g s / featureLaw f v s) =
+      Real.log (featureLaw f g s) - Real.log (featureLaw f v s) :=
+    Real.log_div (Real.softmax_pos (fun t => g ⬝ᵥ f t) s).ne'
+      (Real.softmax_pos (fun t => v ⬝ᵥ f t) s).ne'
+  simp only [hlog, mul_sub, sum_sub_distrib]
+  rfl
 
 private theorem modelKL (f : Pattern n → ι → ℝ) (g v : ι → ℝ) :
     0 ≤ ∑ s, featureLaw f g s * Real.log (featureLaw f g s / featureLaw f v s) ∧
@@ -368,7 +372,8 @@ theorem likelihood_max_iff_match (f : Pattern n → ι → ℝ) (g : ι → ℝ)
 measured statistic. Zero data masses contribute zero; all model masses are positive.
 
 Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, Eqs. (1)–(4);
-KL formulation derived here from the mean log-likelihood; https://doi.org/10.1371/journal.pcbi.1003408. -/
+KL formulation derived here from mean log-likelihood;
+https://doi.org/10.1371/journal.pcbi.1003408. -/
 theorem kl_min_iff_match (f : Pattern n → ι → ℝ) (g : ι → ℝ) (p : Pattern n → ℝ)
     (hp : ∀ s, 0 ≤ p s) (hs : ∑ s, p s = 1) :
     (∀ v, (∑ s, p s * Real.log (p s / featureLaw f g s)) ≤
@@ -378,7 +383,8 @@ theorem kl_min_iff_match (f : Pattern n → ι → ℝ) (g : ι → ℝ) (p : Pa
       p s * Real.log (p s) - p s * Real.log (featureLaw f v s) := by
     rcases (hp s).eq_or_lt with he | hpos
     · simp [← he]
-    · rw [Real.log_div hpos.ne' (Real.softmax_pos _ _).ne', mul_sub]
+    · have hv : 0 < featureLaw f v s := Real.softmax_pos _ _
+      rw [Real.log_div hpos.ne' hv.ne', mul_sub]
   simpa only [term, sum_sub_distrib, sub_le_sub_iff_left] using likelihood_max_iff_match f g p hs
 
 /-- For a finite family of real spike statistics `f`, suppose that a linear combination constant
@@ -412,7 +418,8 @@ theorem parameters_eq_of_match (f : Pattern n → ι → ℝ)
 -- drift along a gauge, log probabilities at least as good as the uniform baseline stay in a box.
 private theorem exists_max_criterion (f : Pattern n → ι → ℝ) (p : Pattern n → ℝ)
     (hp : ∀ s, 0 < p s) (hs : ∑ s, p s = 1) :
-    ∃ g : ι → ℝ, ∀ v : ι → ℝ, criterion p (fun s => v ⬝ᵥ f s) ≤ criterion p (fun s => g ⬝ᵥ f s) := by
+    ∃ g : ι → ℝ, ∀ v : ι → ℝ,
+      criterion p (fun s => v ⬝ᵥ f s) ≤ criterion p (fun s => g ⬝ᵥ f s) := by
   let A : ((ι → ℝ) × ℝ) →ₗ[ℝ] (Pattern n → ℝ) :=
     { toFun := fun t s => t.1 ⬝ᵥ f s + t.2
       map_add' := fun x y => by ext s; simp [add_dotProduct]; ring
@@ -444,7 +451,7 @@ private theorem exists_max_criterion (f : Pattern n → ι → ℝ) (p : Pattern
   obtain ⟨x, hx, hbest⟩ := hcompact.exists_isMaxOn ⟨_, inBox 0 le_rfl⟩ hcont.continuousOn
   obtain ⟨⟨g,b⟩, rfl⟩ := hx.2
   have best (v : ι → ℝ) (hv : c ≤ criterion p (z v)) : criterion p (z v) ≤ criterion p (z g) := by
-    have h := hbest (inBox v hv)
+    have h : criterion p (u v) ≤ criterion p (A (g, b)) := hbest (inBox v hv)
     rwa [same, show criterion p (A (g,b)) = criterion p (z g) from criterion_shift _ _ hs _] at h
   refine ⟨g, fun v => ?_⟩
   by_cases hv : c ≤ criterion p (z v)
@@ -481,14 +488,16 @@ theorem featureLaw_maxEntropy (f : Pattern n → ι → ℝ) (g : ι → ℝ) (p
   apply entropy_of_matching_score _ _ hp hs
   have he : (fun s => g ⬝ᵥ f s) ⬝ᵥ p = (fun s => g ⬝ᵥ f s) ⬝ᵥ featureLaw f g := by
     simp only [mean_score, hm]
-  simpa only [dotProduct, mul_comm] using he
+  change p ⬝ᵥ (fun s => g ⬝ᵥ f s) = featureLaw f g ⬝ᵥ (fun s => g ⬝ᵥ f s)
+  rwa [dotProduct_comm p, dotProduct_comm (featureLaw f g)]
 
 /-- For finitely many real spike statistics `f` on `n` cells, if every linear combination
 constant on all patterns has zero coefficients, the log-partition function of the Gibbs law
 is strictly convex on the entire real parameter space. Redundant statistics are not covered.
 
 Sources: Tkačik et al., PLoS Comput. Biol. 10 (2014), e1003408, after Eq. (4); strictness
-under minimality derived here from Gibbs' inequality; https://doi.org/10.1371/journal.pcbi.1003408. -/
+under minimality derived here from Gibbs' inequality;
+https://doi.org/10.1371/journal.pcbi.1003408. -/
 theorem strictConvexOn_logPartition (f : Pattern n → ι → ℝ)
     (hmin : ∀ (u : ι → ℝ) (c : ℝ), (∀ s, u ⬝ᵥ f s = c) → u = 0) :
     StrictConvexOn ℝ Set.univ (fun g : ι → ℝ => Real.logSumExp (fun s => g ⬝ᵥ f s)) := by
@@ -503,11 +512,15 @@ theorem strictConvexOn_logPartition (f : Pattern n → ι → ℝ)
     have he := (modelKL f r v).2.mp ((gap v).symm.trans (sub_eq_zero.mpr hv.symm))
     exact parameters_eq_of_match f hmin r v (fun _ => by rw [funext he])
   have strict : a * criterion q (z x) + b * criterion q (z y) < criterion q (z r) := by
-    by_cases hx : criterion q (z x) = criterion q (z r)
-    · have hy := lt_of_le_of_ne (opt y) (fun he => hxy ((unique x hx).symm.trans (unique y he)))
-      linarith [mul_lt_mul_of_pos_left hy hb, congrArg (· * criterion q (z r)) hab]
-    · have hx' := mul_lt_mul_of_pos_left (lt_of_le_of_ne (opt x) hx) ha
-      linarith [mul_le_mul_of_nonneg_left (opt y) hb.le, congrArg (· * criterion q (z r)) hab]
+    calc a * criterion q (z x) + b * criterion q (z y)
+        < a * criterion q (z r) + b * criterion q (z r) := by
+          by_cases hx : criterion q (z x) = criterion q (z r)
+          · have hy := lt_of_le_of_ne (opt y)
+              (fun he => hxy ((unique x hx).symm.trans (unique y he)))
+            rw [hx]; exact add_lt_add_left (mul_lt_mul_of_pos_left hy hb) _
+          · exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left (lt_of_le_of_ne (opt x) hx) ha)
+              (mul_le_mul_of_nonneg_left (opt y) hb.le)
+      _ = _ := by rw [← add_mul, hab, one_mul]
   have wz : z r = a • z x + b • z y := by ext s; simp [z, r, add_dotProduct, smul_dotProduct]
   have lin : z r ⬝ᵥ q = a * (z x ⬝ᵥ q) + b * (z y ⬝ᵥ q) := by
     rw [wz, add_dotProduct, smul_dotProduct, smul_dotProduct]; rfl
@@ -564,7 +577,8 @@ theorem kPairwiseLikelihood_max_iff (h : Fin n → ℝ) (J : CellPair n → ℝ)
     (p : Pattern n → ℝ) (hp : ∑ s, p s = 1) :
     (∀ h' J' V', (∑ s, p s * Real.log (kPairwiseLaw h' J' V' s)) ≤
       ∑ s, p s * Real.log (kPairwiseLaw h J V s)) ↔
-      MatchPairwise p (kPairwiseLaw h J V) ∧ ∀ k, countMass p k = countMass (kPairwiseLaw h J V) k := by
+      MatchPairwise p (kPairwiseLaw h J V) ∧
+        ∀ k, countMass p k = countMass (kPairwiseLaw h J V) k := by
   let pack (u : Fin n → ℝ) (w : CellPair n → ℝ) (v : Fin (n + 1) → ℝ) : SpikeIndex n → ℝ :=
     Sum.elim u (Sum.elim w v)
   have eqv := likelihood_max_iff_match stats (pack h J V) p hp
