@@ -60,7 +60,7 @@ example (B H : ℝ) : (colony 8 0 (by norm_num) (by norm_num)).Interior B H ↔ 
   constructor
   · rintro ⟨_, rfl, h⟩
     have hz : (H - 2) ^ 2 = 0 := by nlinarith only [h]
-    have heq := sub_eq_zero.mp (pow_eq_zero hz)
+    have heq := sub_eq_zero.mp ((mul_eq_zero.mp (by simpa only [pow_two] using hz)).elim id id)
     exact ⟨heq, heq⟩
   · rintro ⟨rfl, rfl⟩
     norm_num

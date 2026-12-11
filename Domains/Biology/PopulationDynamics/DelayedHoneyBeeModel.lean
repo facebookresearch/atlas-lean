@@ -179,22 +179,19 @@ theorem interior_iff (p : Parameters) (B H : ℝ) : p.Interior B H ↔
       linear_combination -hb - ha + hF - H * hr
     refine ⟨hH, hratio, ?_⟩
     have hden := (p.den_pos hB.le H).ne'
-    unfold recruitment at ha
-    field_simp [hden] at ha
+    have hbal := sub_eq_zero.mp ha
+    rw [recruitment, ← mul_div_assoc, div_eq_iff hden] at hbal
     rw [hm, sub_mul, div_mul_eq_mul_div, eq_sub_iff_add_eq, eq_div_iff p.dh_pos.ne']
     apply mul_right_cancel₀ hH.ne'
-    rw [hratio] at ha ⊢
-    linear_combination -ha
+    rw [hratio] at hbal
+    linear_combination -hbal
   · rintro ⟨hH, rfl, hq⟩
     have hB := mul_pos p.ratio_pos hH
+    have hf : p.survival * p.recruitment (p.ratio * H) H = p.dh * H := by
+      rw [hm, sub_mul, div_mul_eq_mul_div, eq_sub_iff_add_eq, eq_div_iff p.dh_pos.ne'] at hq
+      rw [recruitment, ← mul_div_assoc, div_eq_iff (p.den_pos hB.le H).ne']
+      linear_combination -H * hq
     refine ⟨hB, hH, Prod.ext ?_ ?_⟩
-    all_goals
-      have hden := (p.den_pos hB.le H).ne'
-      have hf : p.survival * p.recruitment (p.ratio * H) H = p.dh * H := by
-        rw [hm, sub_mul, div_mul_eq_mul_div, eq_sub_iff_add_eq, eq_div_iff p.dh_pos.ne'] at hq
-        unfold recruitment
-        field_simp [hden]
-        linear_combination -H * hq
     · change p.recruitment (p.ratio * H) H - p.db * (p.ratio * H) -
           p.survival * p.recruitment (p.ratio * H) H = 0
       linear_combination Real.exp (p.db * p.τ) * hf - p.recruitment (p.ratio * H) H * hs -
@@ -217,11 +214,10 @@ private theorem roots (p : Parameters) (hm : Real.sqrt p.K ≤ p.midpoint) :
   have prod : p.lower * p.upper = p.K := by unfold lower upper; nlinarith only [hd']
   have upper_pos : 0 < p.upper := add_pos_of_pos_of_nonneg (h0.trans_le hm) (Real.sqrt_nonneg _)
   refine ⟨prod, pos_of_mul_pos_left (prod ▸ p.K_pos) upper_pos.le, fun H => ?_⟩
-  rw [← sub_eq_zero, ← sub_eq_zero (a := H) (b := p.lower),
-    ← sub_eq_zero (a := H) (b := p.upper), ← mul_eq_zero]
-  congr 1
-  unfold lower upper
-  nlinarith only [hd']
+  have he : (H - p.lower) * (H - p.upper) = H ^ 2 + p.K - 2 * p.midpoint * H := by
+    unfold lower upper
+    nlinarith only [hd']
+  rw [← sub_eq_zero (a := H ^ 2 + p.K), ← he, mul_eq_zero, sub_eq_zero, sub_eq_zero]
 
 /-- If `Θ > 1`, the two interior equilibria are exactly `(ratio L,L)` and `(ratio U,U)`
 with `L = midpoint - √(midpoint² - K)` and `U = midpoint + √(midpoint² - K)`;
@@ -261,7 +257,8 @@ theorem critical_and_subcritical (p : Parameters) (B H : ℝ) :
     constructor
     · rintro ⟨_, hb, hq⟩
       have heq : (H - Real.sqrt p.K) ^ 2 = 0 := by nlinarith only [p.sK, hq]
-      have hH : H = Real.sqrt p.K := sub_eq_zero.mp (pow_eq_zero heq)
+      have hH : H = Real.sqrt p.K := sub_eq_zero.mp
+        ((mul_eq_zero.mp (by simpa only [pow_two] using heq)).elim id id)
       exact ⟨hH ▸ hb, hH⟩
     · rintro ⟨hb, rfl⟩
       exact ⟨hk, hb, by nlinarith only [p.sK]⟩
@@ -339,11 +336,143 @@ theorem stability_inequalities (p : Parameters) (ha : p.α = 0) (ht : 1 < p.thre
     rw [ha, zero_mul, sub_zero] at hq
     field_simp [p.dh_pos.ne'] at hq
     field_simp [(hden H).ne']
-    linear_combination -2 * p.K * hq
+    linear_combination -p.K * hq
   · have hs : p.lower ^ 2 < p.K := by nlinarith [sq_lt_sq' (by linarith [Real.sqrt_pos.2 p.K_pos]) hlo, p.sK]
     nlinarith [mul_lt_mul_of_pos_right hs p.dh_pos]
   · have hs : p.K < p.upper ^ 2 := by nlinarith [sq_lt_sq' (by linarith [Real.sqrt_pos.2 p.K_pos]) hhi, p.sK]
     nlinarith [mul_lt_mul_of_pos_right hs p.dh_pos]
+
+-- Integrating the weighted brood equation cancels the two translated recruitment integrals.
+private theorem brood_nonneg_on (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H)
+    {t : ℝ} (ht : 0 ≤ t) (hd : ∀ s ∈ Icc (-p.τ) t, 0 < p.K + H s ^ 2 + p.α * B s) :
+    0 ≤ B t := by
+  let F (s : ℝ) := Real.exp (p.db * s) * p.recruitment (B s) (H s)
+  have hB := h.brood_cont.mono (Icc_subset_Ici_self (a := -p.τ) (b := t))
+  have hH := h.adult_cont.mono (Icc_subset_Ici_self (a := -p.τ) (b := t))
+  have hF : ContinuousOn F (Icc (-p.τ) t) := by
+    apply ContinuousOn.mul (f := fun s : ℝ => Real.exp (p.db * s)) (by fun_prop)
+    exact (continuousOn_const.mul (hH.pow 2)).div
+      ((continuousOn_const.add (hH.pow 2)).add (continuousOn_const.mul hB)) (fun s hs => (hd s hs).ne')
+  have hI {a b : ℝ} (ha : a ∈ Icc (-p.τ) t) (hb : b ∈ Icc (-p.τ) t) :
+      IntervalIntegrable F volume a b := by
+    apply ContinuousOn.intervalIntegrable (μ := volume)
+    exact hF.mono (Icc_subset_Icc (le_min ha.1 hb.1) (max_le ha.2 hb.2))
+  have htau := p.τ_pos.le
+  have hz : (0 : ℝ) ∈ Icc (-p.τ) t := ⟨by linarith, ht⟩
+  have he : t ∈ Icc (-p.τ) t := ⟨hz.1.trans ht, le_rfl⟩
+  have hl : -p.τ ∈ Icc (-p.τ) t := ⟨le_rfl, he.1⟩
+  have hdly : t - p.τ ∈ Icc (-p.τ) t := ⟨by linarith, by linarith⟩
+  have hshift : ContinuousOn (fun s => F (s - p.τ)) (Icc 0 t) :=
+    hF.comp (continuous_id.sub continuous_const).continuousOn
+      (fun s hs => ⟨by linarith [hs.1], by linarith [hs.2]⟩)
+  have hFTC : (∫ s in (0 : ℝ)..t, F s - F (s - p.τ)) =
+      Real.exp (p.db * t) * B t - B 0 := by
+    have key := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le
+      (f := fun s => Real.exp (p.db * s) * B s) (f' := fun s => F s - F (s - p.τ)) ht
+      ((by fun_prop : Continuous (fun s : ℝ => Real.exp (p.db * s))).continuousOn.mul
+        (hB.mono (Icc_subset_Icc hz.1 le_rfl)))
+    apply (key ?_ ((hI hz he).sub (hshift.intervalIntegrable_of_Icc ht))).trans
+    · simp
+    · intro s hs
+      have der := ((((hasDerivAt_id s).const_mul p.db).exp.hasDerivWithinAt).mul
+        (h.derivatives s hs.1.le).1).mono Ioi_subset_Ici_self
+      have shift : Real.exp (p.db * (s - p.τ)) = Real.exp (p.db * s) * p.survival := by
+        rw [survival, ← Real.exp_add]; congr 1; ring
+      convert der using 1
+      dsimp [F, rates]
+      rw [shift]
+      ring
+  rw [intervalIntegral.integral_sub (hI hz he) (hshift.intervalIntegrable_of_Icc ht),
+    intervalIntegral.integral_comp_sub_right, zero_sub] at hFTC
+  have join₁ := intervalIntegral.integral_add_adjacent_intervals (hI hl hz) (hI hz he)
+  have join₂ := intervalIntegral.integral_add_adjacent_intervals (hI hl hdly) (hI hdly he)
+  have init : B 0 = ∫ s in (-p.τ)..0, F s := h.compatible
+  have nonneg : 0 ≤ ∫ s in (t - p.τ)..t, F s := by
+    apply intervalIntegral.integral_nonneg hdly.2
+    intro s hs
+    exact mul_nonneg (Real.exp_pos _).le (div_nonneg (mul_nonneg p.r_pos.le (sq_nonneg _))
+      (hd s ⟨hdly.1.trans hs.1, hs.2⟩).le)
+  exact nonneg_of_mul_nonneg_right (by linarith only [nonneg, init, join₁, join₂, hFTC] :
+    0 ≤ Real.exp (p.db * t) * B t) (Real.exp_pos _)
+
+/-- For positive `r,K,db,dh,τ` and nonnegative `α`, every solution with compatible nonnegative
+continuous history on `[-τ,0]` has nonnegative brood and adult counts for every `t ≥ -τ`.
+Sources: Chen et al., arXiv:2003.09796, Theorem 3.1; integrating equation (1) gives the
+surviving-cohort integral over `[t-τ,t]`, with the constant of integration fixed by compatibility. -/
+theorem nonnegative (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) {t : ℝ} (ht : -p.τ ≤ t) :
+    0 ≤ B t ∧ 0 ≤ H t := by
+  rcases le_or_gt t 0 with hhist | hpos
+  · exact h.history t ⟨ht, hhist⟩
+  let D (s : ℝ) := p.K + H s ^ 2 + p.α * B s
+  have hc : ContinuousOn D (Ici (-p.τ)) :=
+    (continuousOn_const.add (h.adult_cont.pow 2)).add (continuousOn_const.mul h.brood_cont)
+  have hτ := p.τ_pos.le
+  have hhist (s : ℝ) (hs : s ∈ Icc (-p.τ) 0) : p.K ≤ D s := by
+    dsimp [D]
+    linarith [sq_nonneg (H s), mul_nonneg p.α_nonneg (h.history s hs).1]
+  have hzero := hhist 0 ⟨by linarith, le_rfl⟩
+  have hn (s : ℝ) (hs : s ∈ Icc (-p.τ) t) : 0 < D s := by
+    by_contra! hneg
+    have hspos : 0 < s := lt_of_not_ge fun hle => (p.K_pos.trans_le (hhist s ⟨hs.1, hle⟩)).not_ge hneg
+    have hc' : ContinuousOn D (Icc 0 s) := hc.mono fun x hx => by linarith [hx.1]
+    let A := Icc (0 : ℝ) s ∩ D ⁻¹' {p.K / 2}
+    have hnA : A.Nonempty := by
+      obtain ⟨u, hu, heq⟩ := intermediate_value_Icc' hspos.le hc'
+        (show p.K / 2 ∈ Icc (D s) (D 0) from ⟨by linarith [p.K_pos], by linarith [p.K_pos]⟩)
+      exact ⟨u, hu, heq⟩
+    have hcomp : IsCompact A := isCompact_Icc.of_isClosed_subset
+      (hc'.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton) inter_subset_left
+    obtain ⟨u, hu, hleast⟩ := hcomp.exists_isLeast hnA
+    have hueq : D u = p.K / 2 := hu.2
+    have hbu := brood_nonneg_on p h hu.1.1 (fun v hv => by
+      change 0 < D v
+      rcases le_or_gt v 0 with hv0 | hv0
+      · exact p.K_pos.trans_le (hhist v ⟨hv.1, hv0⟩)
+      by_contra! hbad
+      obtain ⟨w, hw, hval⟩ := intermediate_value_Icc' hv0.le
+        (hc'.mono (Icc_subset_Icc le_rfl (hv.2.trans hu.1.2)))
+        (show p.K / 2 ∈ Icc (D v) (D 0) from ⟨by linarith [p.K_pos], by linarith [p.K_pos]⟩)
+      have huw : u ≤ w := hleast ⟨⟨hw.1, hw.2.trans (hv.2.trans hu.1.2)⟩, hval⟩
+      have heq : v = u := le_antisymm hv.2 (huw.trans hw.2)
+      rw [heq, hueq] at hbad
+      linarith [p.K_pos])
+    dsimp [D] at hueq
+    linarith [p.K_pos, sq_nonneg (H u), mul_nonneg p.α_nonneg hbu]
+  refine ⟨brood_nonneg_on p h hpos.le hn, ?_⟩
+  apply MathlibExt.Analysis.ODE.DiscreteDelay.nonneg_of_hasDerivWithinAt_eq_mul_add
+    (c := fun _ => -p.dh) (A := fun s => p.survival * p.recruitment (B (s - p.τ)) (H (s - p.τ)))
+    (t₀ := 0) (t₁ := t) continuous_const (h.adult_cont.mono fun s hs => by linarith [hs.1])
+    _ _ (h.history 0 ⟨by linarith, le_rfl⟩).2 t ⟨hpos.le, le_rfl⟩
+  · intro s hs
+    convert (h.derivatives s hs.1).2 using 1
+    dsimp [rates]; ring
+  · intro s hs
+    exact mul_nonneg p.surv_pos.le (div_nonneg (mul_nonneg p.r_pos.le (sq_nonneg _))
+      (hn (s - p.τ) ⟨by linarith [hs.1], by linarith [hs.2]⟩).le)
+
+/-- For positive `r,K,db,dh,τ` and `α ≥ 0`, a solution with compatible nonnegative continuous
+history satisfies `B(t)+H(t) ≤ r/d + max (B(0)+H(0)-r/d) 0 * exp(-d t)` at every `t ≥ 0`,
+where `d = min db dh`. In particular both nonnegative populations are bounded forward in time.
+Sources: Chen et al., arXiv:2003.09796, Theorem 3.1, differential inequality for `V=B+H`;
+the finite-time comparison estimate is derived here. -/
+theorem bounded (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) {t : ℝ} (ht : 0 ≤ t) :
+    let d := min p.db p.dh
+    B t + H t ≤ p.r / d + max (B 0 + H 0 - p.r / d) 0 * Real.exp (-(d * t)) := by
+  let d := min p.db p.dh
+  have hτ := p.τ_pos.le
+  have rate (s : ℝ) (hs : 0 ≤ s) := h.derivatives s hs
+  have cmp := MathlibExt.Analysis.ODE.ScalarDelayCharacteristic.le_of_hasDerivWithinAt_le
+    (f := fun s => B s + H s) (t₀ := 0) (K := p.r) (k := d) (lt_min p.db_pos p.dh_pos)
+    ((h.brood_cont.add h.adult_cont).mono (Ici_subset_Ici.2 (by linarith)))
+    (fun s hs => (rate s hs).1.add (rate s hs).2) (fun s hs => by
+      obtain ⟨hb, hh⟩ := p.nonnegative h (t := s) (by linarith)
+      have hf : p.recruitment (B s) (H s) ≤ p.r := by
+        apply (div_le_iff₀ (p.den_pos hb _)).2
+        nlinarith [mul_nonneg p.r_pos.le (add_nonneg p.K_pos.le (mul_nonneg p.α_nonneg hb))]
+      dsimp [rates]
+      linarith [mul_le_mul_of_nonneg_right (min_le_left p.db p.dh) hb,
+        mul_le_mul_of_nonneg_right (min_le_right p.db p.dh) hh]) ht
+  simpa only [sub_zero] using cmp
 
 end Parameters
 end Domains.Biology.DelayedHoneyBee
