@@ -53,8 +53,9 @@ the visible bit and defaulting to false on erasure. Both first-party outputs are
 and the majority strategy strictly improves on the coordinate for $0<p<1/2$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §2.6, Exercise 2.56(c–d), pp. 66–67.
-This compares two encoders, not the optimum over all encoders. -/
+May 2021 edition, Exercise 2.56(c–d), pp. 66–67, poses optimization and non-dictatorship
+questions for erasure observations. The optimal decoder values for the two specified three-bit
+encoders, their exact polynomials and their finite comparison are proved here. -/
 theorem three_bit_erasure_agreement (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
     let q := fun (f : (Fin 3 → Bool) → Bool) (g : (Fin 3 → Option Bool) → Bool) =>
       ∑ m : Fin 3 → Bool, let k := (univ.filter fun i => m i=true).card
