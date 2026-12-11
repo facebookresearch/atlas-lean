@@ -28,10 +28,9 @@ local notation "evalNand" => (fun (_ : Unit) (v : Fin 2 → Bool) => !(v 0 && v 
 binary NAND gates computes a Boolean function $f$ of $n$ bits, a circuit of at most $s+1$
 binary NAND gates computes its pointwise complement on the same inputs.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Solved Exercise 4.1 and its solution, p. 179, for some additive constant; the constant $1$ is
-proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The one-gate overhead for pointwise
+complement in the binary NAND basis is proved here. -/
 theorem exists_nand_circuit_complement {n s : ℕ} {f : (Fin n → Bool) → Bool}
     (h : ∃ c : Circuit Nand n 1, c.Computes evalNand (single f) ∧ c.size ≤ s) :
     ∃ d : Circuit Nand n 1, d.Computes evalNand (single fun x => !f x) ∧ d.size ≤ s + 1 := by
