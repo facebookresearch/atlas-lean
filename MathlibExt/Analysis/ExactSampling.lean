@@ -97,18 +97,6 @@ private noncomputable def φ {𝕜 : Type*} [RCLike 𝕜] : 𝕜 →+* ℂ where
   map_zero' := map_zero _
   map_add' := fun a b => map_add _ a b
 
-private theorem phi_mapMatrix_continuous {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
-    [Fintype n] [DecidableEq n] :
-    Continuous ⇑((φ : 𝕜 →+* ℂ).mapMatrix : Matrix n n 𝕜 →+* Matrix n n ℂ) := by
-  refine continuous_pi_iff.mpr fun i => continuous_pi_iff.mpr fun j => ?_
-  exact phi_continuous.comp ((continuous_apply j).comp (continuous_apply i))
-
-private theorem matrix_map_smul_real {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
-    (T : ℝ) (A : Matrix n n 𝕜) :
-    (T • A).map (RCLike.map 𝕜 ℂ) = T • A.map (RCLike.map 𝕜 ℂ) := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.smul_apply, map_smul]
-
 open scoped Matrix.Norms.Operator in
 private theorem matrix_map_exp {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n]
     [DecidableEq n] (M : Matrix n n 𝕜) :
@@ -116,7 +104,7 @@ private theorem matrix_map_exp {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype
       = NormedSpace.exp (M.map (RCLike.map 𝕜 ℂ)) := by
   have h := NormedSpace.map_exp
     ((φ : 𝕜 →+* ℂ).mapMatrix : Matrix n n 𝕜 →+* Matrix n n ℂ)
-    phi_mapMatrix_continuous M
+    (by exact continuous_id.matrix_map phi_continuous) M
   rw [RingHom.mapMatrix_apply, RingHom.mapMatrix_apply] at h
   exact h
 
@@ -205,15 +193,6 @@ private theorem exists_aeval_eq_exp {n : Type*} [Fintype n] [DecidableEq n]
   rw [aeval_monomial, Algebra.algebraMap_eq_smul_one, Algebra.smul_mul_assoc, one_mul]
 
 open scoped Matrix in
-private theorem spectrum_mem_to_eigenvector {n : Type*} [Fintype n] [DecidableEq n]
-    (M : Matrix n n ℂ) (μ : ℂ) (hμ : μ ∈ spectrum ℂ M) :
-    ∃ v : n → ℂ, Module.End.HasEigenvector (Matrix.toLin' M) μ v := by
-  rw [← Matrix.spectrum_toLin'] at hμ
-  have hEig := Module.End.HasEigenvalue.of_mem_spectrum hμ
-  obtain ⟨v, hvmem, hvne⟩ := (Submodule.ne_bot_iff _).mp hEig
-  exact ⟨v, hvmem, hvne⟩
-
-open scoped Matrix in
 private theorem exp_mulVec_eigen {n : Type*} [Fintype n] [DecidableEq n]
     (M : Matrix n n ℂ) (v : n → ℂ) (μ : ℂ) (h : M *ᵥ v = μ • v) :
     (NormedSpace.exp M) *ᵥ v = (Complex.exp μ) • v := by
@@ -251,10 +230,11 @@ private theorem exp_mulVec_eigen {n : Type*} [Fintype n] [DecidableEq n]
 
 open scoped Matrix in
 private theorem aeval_eq_complex_exp_on_spectrum {n : Type*} [Fintype n]
-    [DecidableEq n] [Nonempty n] (M : Matrix n n ℂ) (p : ℂ[X])
+    [DecidableEq n] (M : Matrix n n ℂ) (p : ℂ[X])
     (hp : aeval M p = NormedSpace.exp M) (μ : ℂ) (hμ : μ ∈ spectrum ℂ M) :
     eval μ p = Complex.exp μ := by
-  obtain ⟨v, hEig⟩ := spectrum_mem_to_eigenvector M μ hμ
+  rw [← Matrix.spectrum_toLin'] at hμ
+  obtain ⟨v, hEig⟩ := (Module.End.HasEigenvalue.of_mem_spectrum hμ).exists_hasEigenvector
   have hbridge : ∀ N : Matrix n n ℂ, ⇑Matrix.toLinAlgEquiv' N = Matrix.toLin' N :=
     fun N => rfl
   have hmap : Matrix.toLin' (aeval M p) = aeval (Matrix.toLin' M) p := by
@@ -291,7 +271,7 @@ public theorem isHurwitz_iff_isConvergent_exp {𝕜 : Type*} [RCLike 𝕜] {n : 
     A.IsHurwitzRCLike ↔ (NormedSpace.exp (T • A)).IsConvergentRCLike := by
   have hmap : (NormedSpace.exp (T • A)).map (RCLike.map 𝕜 ℂ)
       = NormedSpace.exp (T • A.map (RCLike.map 𝕜 ℂ)) := by
-    rw [matrix_map_exp, matrix_map_smul_real]
+    rw [matrix_map_exp, Matrix.map_smul _ T (map_smul (RCLike.map 𝕜 ℂ) T)]
   rcases isEmpty_or_nonempty n with hn | hn
   · simp [Matrix.IsHurwitzRCLike, Matrix.IsConvergentRCLike]
   · have hneA : (spectrum ℂ (A.map (RCLike.map 𝕜 ℂ))).Nonempty :=
