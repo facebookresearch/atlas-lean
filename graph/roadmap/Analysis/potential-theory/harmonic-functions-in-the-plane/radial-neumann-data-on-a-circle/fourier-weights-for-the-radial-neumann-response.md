@@ -18,8 +18,8 @@ In the harmonic solution with zero disk integral, the coefficient pair multiplyi
 
 ## Expansion
 
-Attach extraction of each angular coefficient from (6.4.10)–(6.4.11): differentiate the separated radial powers away from the boundary and take the one-sided limit of the projected derivative using its continuous trace in §6.5.1, pp. 230–232.
+Attach the radial-mode differentiation and Fourier projection of (6.5.3) and of the exterior expansion (6.4.11), pp. 230–232; a justification of passage to the continuous trace is not supplied there.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=241), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.1, pp. 230–232: (6.5.3) and the coefficient displays immediately before (6.5.6) and after (6.5.8); real Fourier convention in §4.4.1, Proposition 4.4.1 and (4.4.3)–(4.4.4), p. 151.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=241), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.1, pp. 230–232: (6.5.3) and the coefficient displays immediately before (6.5.6) and after (6.5.8); real Fourier convention in §4.4.1, Proposition 4.4.1 and (4.4.3)–(4.4.4), p. 151. The real coefficient formulas are stated on p. 151; Exercise 4.4.1(a), p. 152, assigns their verification. The Neumann coefficients themselves are given on pp. 231–232.

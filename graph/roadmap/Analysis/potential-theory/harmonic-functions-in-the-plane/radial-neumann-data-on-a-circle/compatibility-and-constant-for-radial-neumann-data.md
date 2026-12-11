@@ -14,7 +14,6 @@ The datum determines $u$ only up to addition of a constant. The normalization $\
 ## Proof depends on
 
 - [Fourier series of a square-integrable function converge in L²](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): the nonconstant circle characters have zero integral.
-- [Mean-value property of harmonic functions, and its converse](../../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md): the disk average fixes the harmonic value at the center.
 
 ## Expansion
 
@@ -22,4 +21,4 @@ Attach the separated expansions regular at the center and bounded at infinity, i
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=240), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.1, pp. 230–232, (6.5.3)–(6.5.5), (6.5.8); bounded exterior modes (6.4.11), p. 227.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=240), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.1, pp. 230–232, (6.5.3)–(6.5.5), (6.5.8); bounded exterior modes (6.4.11), p. 227. The normalization uses the vanishing of the nonconstant angular averages; the constant term in (6.4.10) is $A_0/2$.
