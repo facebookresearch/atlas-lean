@@ -1,0 +1,291 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import MathlibExt.Dynamics.SquaredOffset
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+
+/-!
+# The pitchfork point of the mirrored FitzHugh–Nagumo model
+
+At the critical current the fast nullcline crosses itself at `(-1, 0)`. The recovery
+nullcline can be made tangent to its positive-slope branch. Eliminating recovery gives an
+exact scalar equilibrium equation; it need not agree to cubic order with the fast field
+restricted to the tangent line of the center manifold. We compute the pitchfork recognition
+derivatives of the former, and give a polynomial identity for the latter separately.
+
+## Reference
+
+A. Franci, G. Drion and R. Sepulchre, *An organizing center in a planar model of neuronal
+excitability*, SIAM J. Appl. Dyn. Syst. 11 (2012), 1698–1722, §§2–3,
+https://doi.org/10.1137/120875016.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace MirroredFitzHughNagumo
+
+/-- The Boltzmann activation at real voltage `s` is `2 / (1 + exp (-5*s))`.
+
+Sources: Franci, Drion and Sepulchre, §2, Eq. (2), https://doi.org/10.1137/120875016. -/
+def activation (s : ℝ) : ℝ := 2 * Real.sigmoid (5 * s)
+
+/-- At every real voltage `s` the activation `N` has derivative `5 N(s) (1 - N(s)/2)`.
+
+Sources: Derived from Franci, Drion and Sepulchre, §2, Eq. (2),
+https://doi.org/10.1137/120875016. -/
+theorem hasDerivAt_activation (s : ℝ) :
+    HasDerivAt activation (5 * activation s * (1 - activation s / 2)) s := by
+  have h := ((Real.hasDerivAt_sigmoid (5 * s)).comp s ((hasDerivAt_id s).const_mul 5)).const_mul 2
+  exact h.congr_deriv (by dsimp [activation]; ring)
+
+private theorem slope_pos (s : ℝ) : 0 < deriv activation s := by
+  rw [(hasDerivAt_activation s).deriv]
+  have h := Real.sigmoid_lt_one (5 * s)
+  have hp := Real.sigmoid_pos (5 * s)
+  unfold activation
+  exact mul_pos (by positivity) (by linarith)
+
+/-- For real half-activation voltage `b`, recovery offset `c`, applied current `I`,
+rate `ε`, voltage `V`, and recovery `n`, the field is
+`(V - V³/3 - n² + I, ε (N(V-b) + c - n))`, where `N(s)=2/(1+exp(-5s))`.
+The physiological rate is positive; this formula also defines the singular limit at `ε=0`.
+
+Sources: Franci, Drion and Sepulchre, §2, Eqs. (1a)–(2), https://doi.org/10.1137/120875016. -/
+def field (b c I ε V n : ℝ) : ℝ × ℝ :=
+  (V - V ^ 3 / 3 - n ^ 2 + I, ε * (activation (V - b) + c - n))
+
+/-- At any real parameters `b,c,I,ε` and state `(V,n)`, the matrix of partial derivatives
+of the two velocity components, with columns ordered as `(V,n)`, has rows
+`(1-V², -2n)` and `(ε N′(V-b), -ε)`.
+
+Sources: Derived from Franci, Drion and Sepulchre, §2, Eqs. (1)–(2),
+https://doi.org/10.1137/120875016. -/
+theorem jacobian_eq (b c I ε V n : ℝ) :
+    !![deriv (fun x => (field b c I ε x n).1) V, deriv (fun y => (field b c I ε V y).1) n;
+       deriv (fun x => (field b c I ε x n).2) V, deriv (fun y => (field b c I ε V y).2) n] =
+    !![1 - V ^ 2, -2 * n; ε * deriv activation (V - b), -ε] := by
+  have hv := (((((hasDerivAt_id V).sub (((hasDerivAt_id V).pow 3).div_const 3)).sub_const
+    (n ^ 2)).add_const I)).deriv
+  have hn := ((((hasDerivAt_id n).pow 2).const_sub (V - V ^ 3 / 3)).add_const I).deriv
+  have hx := (((((hasDerivAt_activation (V - b)).comp V ((hasDerivAt_id V).sub_const b)).add_const
+    c).sub_const n).const_mul ε).deriv
+  have hy := (((hasDerivAt_id n).const_sub (activation (V - b) + c)).const_mul ε).deriv
+  ext i j
+  fin_cases i <;> fin_cases j
+  · exact hv.trans (by dsimp; ring)
+  · exact hn.trans (by dsimp; ring)
+  · exact hx.trans (by rw [(hasDerivAt_activation _).deriv]; dsimp; ring)
+  · exact hy.trans (by ring)
+
+/-- For `ε > 0` and all real `b,c,I,V,n`, the product of the two cross partials is negative
+exactly when `0 < n` (competitive) and positive exactly when `n < 0` (cooperative).
+
+Sources: Franci, Drion and Sepulchre, §2, “Competitive and cooperative excitability”,
+https://doi.org/10.1137/120875016. -/
+theorem cross_partials_sign (b c I ε V n : ℝ) (hε : 0 < ε) :
+    let P := deriv (fun y => (field b c I ε V y).1) n * deriv (fun x => (field b c I ε x n).2) V
+    (P < 0 ↔ 0 < n) ∧ (0 < P ↔ n < 0) := by
+  have h := jacobian_eq b c I ε V n
+  have h₁ := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
+  have h₂ := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 1 0) h
+  dsimp at h₁ h₂ ⊢
+  rw [h₁, h₂]
+  have hpos := mul_pos hε (slope_pos (V - b))
+  rw [mul_neg_iff_of_pos_right hpos, mul_pos_iff_of_pos_right hpos]
+  constructor <;> constructor <;> intro h <;> linarith
+
+/-- For half-activation voltage `b` and displacement `x=V+1`, the recovery increment is
+`N(x-1-b) - N(-1-b)`, measured from the crossing voltage `V=-1`.
+
+Sources: Franci, Drion and Sepulchre, §3, Eq. (5), https://doi.org/10.1137/120875016. -/
+def increment (b x : ℝ) : ℝ := activation (x - 1 - b) - activation (-1 - b)
+
+/-- The reduced equilibrium function in shifted voltage `x=V+1`, shifted recovery offset
+`d=c+N(-1-b)`, and shifted current `i=I-2/3` is `x²-x³/3-(N(x-1-b)-N(-1-b)+d)²+i`.
+
+Sources: Derived by eliminating `n` from Franci, Drion and Sepulchre, §3, Eq. (5),
+https://doi.org/10.1137/120875016. -/
+def reduced (b d i x : ℝ) : ℝ := x ^ 2 - x ^ 3 / 3 - (increment b x + d) ^ 2 + i
+
+/-- For all real `b,d,i,x,n` and nonzero `ε`, the field at voltage `x-1`, recovery `n`,
+offset `d-N(-1-b)` and current `i+2/3` vanishes exactly when `n=N(x-1-b)-N(-1-b)+d`
+and the reduced scalar equilibrium function vanishes. No timescale approximation is involved.
+
+Sources: Derived from Franci, Drion and Sepulchre, §3, Eq. (5),
+https://doi.org/10.1137/120875016. -/
+theorem equilibrium_iff (b d i ε x n : ℝ) (hε : ε ≠ 0) :
+    field b (d - activation (-1 - b)) (i + 2 / 3) ε (x - 1) n = 0 ↔
+      n = increment b x + d ∧ reduced b d i x = 0 := by
+  change (_ = (0 : ℝ × ℝ)) ↔ _
+  simp only [field, Prod.mk.injEq, Prod.zero_fst, Prod.zero_snd, mul_eq_zero, hε, false_or,
+    reduced, increment]
+  constructor
+  · rintro ⟨hf, hs⟩
+    have he : n = activation (x - 1 - b) - activation (-1 - b) + d := by linarith
+    exact ⟨he, by rw [← he]; linarith only [hf]⟩
+  · rintro ⟨rfl, hf⟩
+    exact ⟨by linarith only [hf], by ring⟩
+
+/-- For all real half-activation voltages `b`, offsets `d`, excess currents `i`, rates `ε`
+and coordinates `(v,u)`, let `k=N′(-1-b)>0`, `V=v-1`, `n=k(v-u)+d`. The components in the
+coordinates `v=V+1`, `u=v-(n-d)/k` are `A=v²(3-v)/3-n²+i` and
+`A-εu-(ε/k)(N(v-1-b)-N(-1-b)-kv)`. This identity retains the constant term even off the
+critical parameter slice.
+
+Sources: Derived from the affine change in Franci, Drion and Sepulchre, §3, Lemma 1,
+Eqs. (4)–(6), https://doi.org/10.1137/120875016. -/
+theorem affine_field (b d i ε v u : ℝ) :
+    let k := deriv activation (-1 - b)
+    let n := k * (v - u) + d
+    let W := field b (d - activation (-1 - b)) (i + 2 / 3) ε (v - 1) n
+    let A := v ^ 2 * (3 - v) / 3 - n ^ 2 + i
+    (W.1, W.1 - W.2 / k) = (A, A - ε * u - ε / k * (increment b v - k * v)) := by
+  have hk := (slope_pos (-1 - b)).ne'
+  dsimp [field, increment]
+  apply Prod.ext
+  · dsimp; ring
+  · dsimp; field_simp [hk] <;> ring
+
+/-- For every `b,d` and real `x ≤ 3`, the exact critical-current equilibria in reduced
+voltage are the union of the two offset graphs `d = ±x √(1-x/3) - (N(x-1-b)-N(-1-b))`.
+The signed factor `x` distinguishes the crossing branches; at `x=0` both offsets are zero.
+
+Sources: Derived from Franci, Drion and Sepulchre, §§2–3, Eqs. (1), (5), Figure 1,
+https://doi.org/10.1137/120875016. -/
+theorem reduced_zero_iff_branches (b d x : ℝ) (hx : x ≤ 3) :
+    reduced b d 0 x = 0 ↔ d = x * Real.sqrt (1 - x / 3) - increment b x ∨
+      d = -(x * Real.sqrt (1 - x / 3)) - increment b x := by
+  have hs := Real.sq_sqrt (by linarith : 0 ≤ 1 - x / 3)
+  have e : reduced b d 0 x = (x * Real.sqrt (1 - x / 3) - (increment b x + d)) *
+      (x * Real.sqrt (1 - x / 3) + (increment b x + d)) := by
+    unfold reduced
+    linear_combination -(x ^ 2) * hs
+  rw [e, mul_eq_zero]
+  constructor <;> rintro (h | h)
+  · left; linarith
+  · right; linarith
+  · left; linarith
+  · right; linarith
+
+/-- At critical current `2/3` and offset `-N(-1-b)`, the two nullclines intersect at `(-1,0)`
+for every real `b` and `ε` (including the singular limit).
+
+Sources: Franci, Drion and Sepulchre, §3, steps 1–2, https://doi.org/10.1137/120875016. -/
+theorem field_crossing (b ε : ℝ) : field b (-activation (-1 - b)) (2 / 3) ε (-1) 0 = 0 := by
+  norm_num [field, Prod.ext_iff]
+
+/-- The half-activation voltage on the `-1 < b` unit-slope branch is
+`-1 + log(4 + √15)/5`. The branch convention selects the positive logarithm.
+
+Sources: Derived from Franci, Drion and Sepulchre, §§2–3, Eq. (2) and the condition
+`V⋆ = -1 < V₀` in the pitchfork construction, https://doi.org/10.1137/120875016. -/
+def criticalVoltage : ℝ := -1 + Real.log (4 + Real.sqrt 15) / 5
+
+private theorem critical_value : activation (-1 - criticalVoltage) = 1 - Real.sqrt 15 / 5 := by
+  have hs := Real.sq_sqrt (by norm_num : 0 ≤ (15 : ℝ))
+  have hp : 0 < (4 : ℝ) + Real.sqrt 15 := by positivity
+  rw [activation, Real.sigmoid_def,
+    show -(5 * (-1 - criticalVoltage)) = Real.log (4 + Real.sqrt 15) by unfold criticalVoltage; ring,
+    Real.exp_log hp]
+  field_simp
+  nlinarith
+
+private theorem slope_one : deriv activation (-1 - criticalVoltage) = 1 := by
+  rw [(hasDerivAt_activation _).deriv, critical_value]
+  nlinarith [Real.sq_sqrt (by norm_num : 0 ≤ (15 : ℝ))]
+
+private theorem inc_hasDerivAt (b x : ℝ) :
+    HasDerivAt (increment b) (deriv activation (x - 1 - b)) x := by
+  have h := (((hasDerivAt_activation (x - 1 - b)).comp x
+    (((hasDerivAt_id x).sub_const 1).sub_const b)).sub_const (activation (-1 - b)))
+  exact h.congr_deriv (by rw [(hasDerivAt_activation _).deriv]; simp)
+
+private theorem inc_second : iteratedDeriv 2 (increment criticalVoltage) 0 = Real.sqrt 15 := by
+  let s := -1 - criticalVoltage
+  have hval : activation s = 1 - Real.sqrt 15 / 5 := critical_value
+  have hD : deriv activation s = 1 := slope_one
+  have h₀ : HasDerivAt (fun x : ℝ => activation (x - 1 - criticalVoltage)) 1 0 := by
+    have h := (hasDerivAt_activation s).comp 0
+      (((hasDerivAt_id (0 : ℝ)).sub_const 1).sub_const criticalVoltage)
+    simpa [s, ← (hasDerivAt_activation _).deriv, slope_one] using h
+  have h' : deriv (increment criticalVoltage) = fun x =>
+      5 * activation (x - 1 - criticalVoltage) * (1 - activation (x - 1 - criticalVoltage) / 2) :=
+    funext fun x => (inc_hasDerivAt _ x).deriv.trans (hasDerivAt_activation _).deriv
+  rw [show 2 = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one, h']
+  have h := ((h₀.const_mul 5).mul ((h₀.div_const 2).const_sub 1)).deriv
+  exact h.trans (by dsimp; simp only [zero_sub]; rw [hval]; ring)
+
+/-- At the selected half-activation voltage, the slope of `N` at `-1-b` is one. At critical
+current and offset the exact reduced equation `G(d,x)=reduced b d 0 x` satisfies
+`G=G_x=G_xx=G_d=0`, `G_xxx = -2-6√15` and `G_xd = -2` at `(d,x)=(0,0)`.
+These are the nonzero cubic and mixed derivatives of the pitchfork recognition test.
+
+Sources: Franci, Drion and Sepulchre, §3, Eqs. (5)–(8), https://doi.org/10.1137/120875016.
+The exact cubic and mixed derivatives are derived here from (1)–(2), not from the truncation (7). -/
+theorem pitchfork_derivatives :
+    let b := criticalVoltage
+    let G := fun d => reduced b d 0
+    deriv activation (-1 - b) = 1 ∧ G 0 0 = 0 ∧ deriv (G 0) 0 = 0 ∧
+      iteratedDeriv 2 (G 0) 0 = 0 ∧ iteratedDeriv 3 (G 0) 0 = -2 - 6 * Real.sqrt 15 ∧
+      deriv (fun d => G d 0) 0 = 0 ∧ deriv (fun x => deriv (fun d => G d x) 0) 0 = -2 := by
+  let f := fun x : ℝ => x ^ 2 - x ^ 3 / 3
+  let g := increment criticalVoltage
+  have hg : ContDiffAt ℝ 3 g 0 := by
+    apply (show AnalyticAt ℝ g 0 by dsimp [g, increment, activation]; fun_prop).contDiffAt.of_le
+    exact le_top
+  have hi : g 0 = 0 := by simp [g, increment]
+  have hk : deriv g 0 = 1 := by simpa [g, slope_one] using (inc_hasDerivAt criticalVoltage 0).deriv
+  have h := SquaredOffset.derivatives_at_zero (f := f) (by dsimp [f]; fun_prop) hg hi
+  have hf (m : ℕ) : iteratedDeriv m f 0 =
+      (if m = 2 then (2 : ℕ).factorial else 0 : ℝ) -
+        (if m = 3 then (3 : ℕ).factorial else 0 : ℝ) * (3 : ℝ)⁻¹ := by
+    dsimp [f, div_eq_mul_inv]
+    rw [iteratedDeriv_fun_sub (by fun_prop) (by fun_prop), iteratedDeriv_mul_const_field,
+      iteratedDeriv_fun_pow_zero, iteratedDeriv_fun_pow_zero]
+    norm_cast
+  have hf₁ := hf 1
+  norm_num at hf₁
+  dsimp only at h ⊢
+  simp only [reduced, add_zero]
+  simp only [f, g, add_zero] at h
+  obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := h
+  refine ⟨slope_one, by norm_num [increment], h₁.trans hf₁, ?_, ?_, h₄, ?_⟩
+  · rw [h₂, show iteratedDeriv 2 f 0 = 2 by norm_num [hf, Nat.factorial], hk]
+    norm_num
+  · rw [h₃, show iteratedDeriv 3 f 0 = -2 by norm_num [hf, Nat.factorial], hk, inc_second]
+    ring
+  · rw [h₅, hk]
+    norm_num
+
+/-- For real slope `k`, shift `d` and excess current `i`, put `a=1-k²`. In the polynomial
+`v²-v³/3-(k v+d)²+i` on the tangent line `u=0`, the translations `v=z+a`, `d=l-k a` give
+`-z³/3-l²+α+βz+γzl`, with `α=i+2a³/3+k²a²`, `β=a²+2k²a` and `γ=-2k`.
+This is an identity of polynomials, not a replacement of the nonlinear recovery nullcline.
+
+Sources: Derived from Franci, Drion and Sepulchre, §3, Eq. (7),
+https://doi.org/10.1137/120875016. -/
+theorem tangent_polynomial_translation (k i z l : ℝ) :
+    let a := 1 - k ^ 2
+    (z + a) ^ 2 - (z + a) ^ 3 / 3 - (k * (z + a) + (l - k * a)) ^ 2 + i =
+      -(z ^ 3) / 3 - l ^ 2 + (i + 2 * a ^ 3 / 3 + k ^ 2 * a ^ 2) +
+        (a ^ 2 + 2 * k ^ 2 * a) * z - 2 * k * z * l := by
+  dsimp only
+  ring
+
+end MirroredFitzHughNagumo
