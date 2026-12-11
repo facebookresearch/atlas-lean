@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.DiscreteCopulaFlashlight
+import Mathlib.MeasureTheory.Constructions.Pi
 
 /-! # Discrete and reflected copulas on the diagonal -/
 
@@ -93,3 +94,14 @@ example : ((diagonalLaw.flashlight {true}).countPMF (fun _ => twoCounts)).toMeas
 
 example : (diagonalLaw.flashlight {false}).flashlight {false} = diagonalLaw :=
   flashlight_involution _ _
+
+-- In the same low/high quadrant (U, 1-U) has mass 1/2, but independent uniforms have mass 1/4.
+example : (diagonalLaw.flashlight {true}).law.real (mixedOrthant {true} (fun _ => half)) = 1 / 2 ∧
+    (Measure.pi (fun _ : Bool => (volume : Measure I))).real
+      (mixedOrthant {true} (fun _ => half)) = 1 / 4 := by
+  constructor
+  · rw [flashlight_mixedOrthant]
+    simpa only [countPMF_cdf] using joint_zero
+  · rw [measureReal_def, mixedOrthant, Measure.pi_pi, Fintype.prod_bool]
+    simp [unitInterval.volume_Ici, unitInterval.volume_Iic, unitInterval.coe_symm_eq,
+      ENNReal.toReal_ofReal, half] <;> norm_num

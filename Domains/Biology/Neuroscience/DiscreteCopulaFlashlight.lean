@@ -10,6 +10,10 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
+public import Mathlib.Probability.CDF
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import MathlibExt.Probability.DistributionalTransform
+import MathlibExt.Probability.Quantile
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
@@ -68,6 +72,153 @@ private theorem measurable_lower [Countable ι] (u : ι → I) : MeasurableSet (
 private theorem avoid_faces [Countable ι] (C : CopulaLaw ι) (a : ι → I) :
     ∀ᵐ z ∂C.law, ∀ i, z i ≠ a i :=
   ae_all_iff.2 fun i => (C.uniform i).quasiMeasurePreserving.ae (volume.ae_ne (a i))
+
+/-- Every finite-dimensional copula CDF is continuous on the entire closed cube, including its
+faces, even if the joint law is singular. Only the one-dimensional margins must be uniform.
+
+Sources: R. B. Nelsen, *An Introduction to Copulas*, 2nd ed. (2006), §2.10, Theorem 2.10.7
+(Lipschitz continuity); the indicator proof here uses atomless margins. -/
+theorem continuous_cdf [Finite ι] (C : CopulaLaw ι) : Continuous C.cdf := by
+  classical
+  let g (v : ι → I) := (Iic v).indicator (1 : (ι → I) → ℝ)
+  have hg (v : ι → I) : ∫ z, g v z ∂C.law = C.cdf v := integral_indicator_one (measurable_lower v)
+  refine continuous_iff_continuousAt.2 fun u => ?_
+  change Tendsto (fun v => C.cdf v) (𝓝 u) (𝓝 (C.cdf u))
+  simp_rw [← hg]
+  apply tendsto_integral_filter_of_norm_le_const
+  · exact .of_forall fun v => (measurable_const.indicator (measurable_lower v)).aestronglyMeasurable
+  · refine ⟨1, .of_forall fun v => .of_forall fun z => ?_⟩
+    by_cases h : z ∈ Iic v <;> simp [g, h]
+  · filter_upwards [avoid_faces C u] with z hz
+    have he (i : ι) : ∀ᶠ v in 𝓝 u, z i ≤ v i ↔ z i ≤ u i := by
+      rcases lt_or_gt_of_ne (hz i) with h | h
+      · filter_upwards [(continuous_apply i).continuousAt.tendsto.eventually_const_lt h] with v hv
+        simp [hv.le, h.le]
+      · filter_upwards [(continuous_apply i).continuousAt.tendsto.eventually_lt_const h] with v hv
+        simp [not_le_of_gt hv, not_le_of_gt h]
+    apply tendsto_const_nhds.congr'
+    filter_upwards [eventually_all.2 he] with v hv
+    have hh : z ∈ Iic v ↔ z ∈ Iic u := forall_congr' hv
+    by_cases h : z ∈ Iic u
+    · simp [g, h, hh.2 h]
+    · simp [g, h, mt hh.1 h]
+
+/-- For a real vector with probability law `μ`, the CDF level of coordinate `i` at `x` is the
+probability of `(-∞,x]` under the image of `μ` by projection onto that coordinate. It belongs
+to the closed unit interval, without any continuity assumption.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+noncomputable def marginalCDF (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (i : ι) (x : ℝ) : I :=
+  ⟨(μ.map (fun z => z i)).real (Iic x), measureReal_nonneg, measureReal_le_one⟩
+
+/-- A copula law `C` represents a real vector law `μ` of total mass one if, at every real
+threshold vector `x`, the real measure of its lower orthant equals the copula CDF evaluated
+at all the one-dimensional marginal CDF levels `Fᵢ(xᵢ)`. In finite dimension these orthants
+are measurable, so the identity is the joint CDF factorization.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1 (Sklar),
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+def Represents (C : CopulaLaw ι) (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] : Prop :=
+  ∀ x : ι → ℝ, μ.real (Iic x) = C.cdf (fun i => marginalCDF μ i (x i))
+
+private noncomputable def rank (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ]
+    (q : (ι → ℝ) × I) (i : ι) : I :=
+  let m := μ.map (fun z => z i)
+  ⟨MathlibExt.Probability.distribTransform m (q.1 i) q.2,
+    MathlibExt.Probability.distribTransform_nonneg _ _ q.2.2.1,
+    (MathlibExt.Probability.distribTransform_le_cdf _ _ q.2.2.2).trans
+      (ProbabilityTheory.cdf_le_one _ _)⟩
+
+private theorem measurable_rank (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (i : ι) :
+    Measurable (fun q => rank μ q i) :=
+  ((MathlibExt.Probability.measurable_distribTransform _).comp
+    (((measurable_pi_apply i).comp measurable_fst).prodMk
+      (measurable_subtype_coe.comp measurable_snd))).subtype_mk
+
+private theorem uniform_rank (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (i : ι) :
+    MeasurePreserving (fun q => rank μ q i) (μ.prod volume) volume := by
+  refine ⟨measurable_rank μ i, unitInterval.measurableEmbedding_coe.map_injective ?_⟩
+  rw [Measure.map_map measurable_subtype_coe (measurable_rank μ i),
+    unitInterval.measurePreserving_coe.map_eq]
+  exact (MathlibExt.Probability.hasLaw_distribTransform (μ := μ)
+    (measurable_pi_apply i).aemeasurable).map_eq
+
+/-- **Sklar existence.** For any finite-dimensional real joint probability law `μ`, there is
+a copula `C` such that `P(X ≤ x) = C(F₁(x₁), …, Fd(xd))` for every real threshold vector `x`.
+The marginal CDFs may have atoms, flat intervals, or both; independence is not required.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1,
+<https://doi.org/10.1371/journal.pcbi.1000577>; L. Rüschendorf, *On the distributional
+transform, Sklar's theorem, and the empirical copula process* (2009), Proposition 2.1. -/
+theorem sklar_exists [Finite ι] (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] :
+    ∃ C : CopulaLaw ι, C.Represents μ := by
+  let P := μ.prod (volume : Measure I)
+  have hm : Measurable (rank μ) := Measurable.of_eval (measurable_rank μ)
+  let C : CopulaLaw ι := ⟨P.map (rank μ), inferInstance, fun i =>
+    (uniform_rank μ i).map_of_comp (measurable_pi_apply i) hm⟩
+  refine ⟨C, fun x => ?_⟩
+  let v := fun i => marginalCDF μ i (x i)
+  have havoid : ∀ᵐ q ∂P, ∀ i, rank μ q i ≠ v i := ae_all_iff.2 fun i =>
+    (uniform_rank μ i).quasiMeasurePreserving.ae (volume.ae_ne (v i))
+  calc μ.real (Iic x) = P.real ((Iic x) ×ˢ (univ : Set I)) := by simp [P, measureReal_prod_prod]
+       _ = P.real (rank μ ⁻¹' Iic v) := by
+         apply measureReal_congr
+         filter_upwards [havoid] with q hq
+         change (q.1 ≤ x ∧ q.2 ∈ (univ : Set I)) ↔ rank μ q ≤ v
+         simp only [mem_univ, and_true, Pi.le_def]
+         apply forall_congr' fun i => ?_
+         let m := μ.map (fun z => z i)
+         constructor
+         · intro h
+           change MathlibExt.Probability.distribTransform m (q.1 i) q.2 ≤ m.real (Iic (x i))
+           rw [← ProbabilityTheory.cdf_eq_real]
+           exact (MathlibExt.Probability.distribTransform_le_cdf _ _ q.2.2.2).trans
+             (ProbabilityTheory.monotone_cdf _ h)
+         · intro h
+           by_contra! hlt
+           apply hq i (le_antisymm h ?_)
+           change m.real (Iic (x i)) ≤ m.real (Iio (q.1 i)) + (q.2 : ℝ) * m.real {q.1 i}
+           exact (measureReal_mono (Iic_subset_Iio.2 hlt)).trans
+             (le_add_of_nonneg_right (mul_nonneg q.2.2.1 measureReal_nonneg))
+       _ = C.cdf v := (map_measureReal_apply hm (measurable_lower v)).symm
+
+/-- Two copulas representing the same real joint probability law agree on the Cartesian
+product of the marginal CDF ranges. No continuity or strict monotonicity of a margin is needed.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1, uniqueness on the
+marginal ranges, <https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem sklar_unique_on_ranges {μ : Measure (ι → ℝ)} [IsProbabilityMeasure μ]
+    {C D : CopulaLaw ι} (hC : C.Represents μ) (hD : D.Represents μ) :
+    EqOn C.cdf D.cdf (univ.pi (fun i => range (marginalCDF μ i))) := by
+  intro u hu
+  choose x hx using fun i => hu i (mem_univ i)
+  have h : (fun i => marginalCDF μ i (x i)) = u := funext hx
+  exact h ▸ (hC x).symm.trans (hD x)
+
+/-- **Sklar uniqueness with continuous margins.** For a real joint probability law in finite
+dimension, if each marginal CDF is continuous on the real line, any two representing copulas
+have identical CDFs on the entire closed unit cube, including faces at zero and one. The
+marginal CDFs need not be strictly increasing or attain their extreme levels at finite points.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 1,
+<https://doi.org/10.1371/journal.pcbi.1000577>; Nelsen, *An Introduction to Copulas*,
+2nd ed. (2006), §2.10, Theorem 2.10.9. -/
+theorem sklar_unique_of_continuous [Finite ι] {μ : Measure (ι → ℝ)} [IsProbabilityMeasure μ]
+    (hc : ∀ i, Continuous (ProbabilityTheory.cdf (μ.map (fun z => z i))))
+    {C D : CopulaLaw ι} (hC : C.Represents μ) (hD : D.Represents μ) : C.cdf = D.cdf := by
+  have hd (i : ι) : Dense (range (marginalCDF μ i)) := by
+    have hI : Dense (Ioo (0 : I) 1) := by
+      rw [dense_iff_closure_eq, closure_Ioo zero_ne_one, ← unitInterval.univ_eq_Icc]
+    apply hI.mono
+    intro u hu
+    refine ⟨ProbabilityTheory.cdfQuantile (μ.map (fun z => z i)) u, Subtype.ext ?_⟩
+    change (μ.map (fun z => z i)).real _ = (u : ℝ)
+    rw [← ProbabilityTheory.cdf_eq_real]
+    exact ProbabilityTheory.cdf_cdfQuantile_eq_of_continuous _ (hc i) ⟨hu.1, hu.2⟩
+  have h := (sklar_unique_on_ranges hC hD).closure C.continuous_cdf D.continuous_cdf
+  rw [(dense_pi univ (fun i _ => hd i)).closure_eq] at h
+  exact funext fun u => h (mem_univ u)
 
 -- Inclusion–exclusion under the restriction of the law to the upper orthant bounds.
 private theorem slice_formula [Countable ι] [DecidableEq ι] (C : CopulaLaw ι) (S : Finset ι)
@@ -349,7 +500,8 @@ reflected CDF equals the sum over `T ⊆ S` with sign `(-1)^|T|`: evaluate the o
 `1-uᵢ` on `T`, at one on `S` outside `T`, and at `uᵢ` off `S`. The uniform margins have no
 atoms, so strict and weak reflected thresholds give the same probability.
 
-Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 2, Eq. (1), Text S1,
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 2, Eq. (1) and Text S1
+in finite dimension; the countable-coordinate extension for a finite `S` is derived here,
 <https://doi.org/10.1371/journal.pcbi.1000577>. -/
 theorem flashlight_cdf [Countable ι] [DecidableEq ι] (C : CopulaLaw ι) (S : Finset ι) (u : ι → I) :
     (C.flashlight S).cdf u = ∑ T ∈ S.powerset, (-1 : ℝ) ^ T.card *
@@ -402,6 +554,50 @@ theorem flashlight_involution [DecidableEq ι] (C : CopulaLaw ι) (S : Finset ι
   apply CopulaLaw.ext
   change (C.law.map (reflect S)).map (reflect S) = C.law
   rw [Measure.map_map (measurable_reflect S) (measurable_reflect S), hf, Measure.map_id]
+
+/-- The mixed orthant at a vector of unit thresholds `u`, high on a finite set `S` and low
+elsewhere, consists of the points `z` with `1-uᵢ ≤ zᵢ` for `i ∈ S` and `zᵢ ≤ uᵢ` otherwise.
+Closed faces are used; for a finite family with uniform margins their boundaries have zero mass.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 2 and Fig. 3,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+def mixedOrthant [DecidableEq ι] (S : Finset ι) (u : ι → I) : Set (ι → I) :=
+  univ.pi (fun i => if i ∈ S then Ici (unitInterval.symm (u i)) else Iic (u i))
+
+/-- Given a copula with countably many coordinates, a finite reflection set `S` and a vector
+`u` of unit thresholds, the reflected law's probability of the orthant high on `S` and low
+elsewhere is exactly the original lower-orthant probability `C(u)`, including all endpoints.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, Theorem 2 and Fig. 3;
+the exact event identity and its countable extension are derived here,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem flashlight_mixedOrthant [Countable ι] [DecidableEq ι] (C : CopulaLaw ι)
+    (S : Finset ι) (u : ι → I) : (C.flashlight S).law.real (mixedOrthant S u) = C.cdf u := by
+  have hm : MeasurableSet (mixedOrthant S u) := MeasurableSet.univ_pi fun i => by
+    by_cases h : i ∈ S <;> simp only [h, ↓reduceIte]
+    · exact measurableSet_Ici
+    · exact measurableSet_Iic
+  change (C.law.map (reflect S)).real _ = C.law.real (Iic u)
+  rw [map_measureReal_apply (measurable_reflect S) hm]
+  congr 1
+  ext z
+  simp only [mem_preimage, mixedOrthant, mem_pi, mem_univ, forall_true_left, mem_Iic, Pi.le_def]
+  apply forall_congr' fun i => ?_
+  by_cases h : i ∈ S <;> simp [reflect, h, unitInterval.symm_le_symm]
+
+/-- With countably many uniform coordinates and any finite reflection set `S`, the limit of
+the reflected mixed-orthant probability divided by `t` as `t ↓ 0` exists with value `a` iff
+the same is true of the original lower-tail ratio. In the mixed orthant all coordinates of
+`S` exceed or equal `1-t` and the remaining coordinates are at most `t`; no tail limit is assumed.
+
+Sources: Onken–Grünewälder–Munk–Obermayer (2009), Methods, discussion of Fig. 3 and Theorem 2;
+the limit equivalence and countable extension are derived here,
+<https://doi.org/10.1371/journal.pcbi.1000577>. -/
+theorem flashlight_mixed_tail_limit [Countable ι] [DecidableEq ι] (C : CopulaLaw ι)
+    (S : Finset ι) (a : ℝ) :
+    Tendsto (fun t : I => (C.flashlight S).law.real (mixedOrthant S (fun _ => t)) / (t : ℝ))
+      (𝓝[>] 0) (𝓝 a) ↔ Tendsto (fun t : I => C.cdf (fun _ => t) / (t : ℝ)) (𝓝[>] 0) (𝓝 a) := by
+  simp only [flashlight_mixedOrthant]
 
 /-- The CDF after reflecting every coordinate is the probability of the upper orthant with
 lower faces `1-uᵢ`, for any finite family of uniform coordinates and any cube point `u`.
