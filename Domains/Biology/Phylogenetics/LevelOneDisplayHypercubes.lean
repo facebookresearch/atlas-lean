@@ -13,7 +13,7 @@ public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.SimpleGraph.HypercubeHamiltonian
 import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import MathlibExt.Combinatorics.SimpleGraph.MissingEdgeCycle
 
 /-!
 # Reticulation switchings and displayed cluster systems
@@ -728,6 +728,151 @@ theorem displayedClusters_ne_of_incomparable_parents (hN : N.IsTreeChild) (s t :
     exact Set.disjoint_left.mp (N.disjoint_switching_of_incomparable hpq hqp s) (h.trans hsy) (hy s)
   · have hsx : x ∈ N.switchedCluster s w := h.trans (hx s)
     exact Set.disjoint_left.mp (N.disjoint_switching_of_incomparable hpq hqp t) (hx t) (hw ▸ hsx)
+
+private abbrev underlyingEdge (e : E) := s(N.vertex (N.src e), N.vertex (N.tgt e))
+
+private def switchedUndirected (s : N.Switching) : SimpleGraph N.toGraph.vertexSet :=
+  SimpleGraph.fromRel (fun a b => (N.switchedDigraph s).Adj a.1 b.1)
+
+private theorem switchedUndirected_le (s : N.Switching) :
+    N.switchedUndirected s ≤ N.toGraph.toSimpleGraph := by
+  rintro a b h
+  rcases (SimpleGraph.fromRel_adj.mp h).2 with h | h
+  · exact N.undirected_adj (N.switched_le s h)
+  · exact (N.undirected_adj (N.switched_le s h)).symm
+
+private theorem switchedUndirected_reachable (s : N.Switching) (a b : V) :
+    (N.switchedUndirected s).Reachable (N.vertex a) (N.vertex b) := by
+  have fromRoot (v : V) : (N.switchedUndirected s).Reachable (N.vertex N.root) (N.vertex v) := by
+    induction (N.switchedDigraph_isRootedTree s).2.2.2 v with
+    | refl => exact .rfl
+    | @tail i j _ hij ih =>
+      apply ih.trans
+      apply SimpleGraph.Adj.reachable
+      exact SimpleGraph.fromRel_adj.mpr ⟨fun e => N.switched_ne hij (congrArg Subtype.val e), .inl hij⟩
+  exact (fromRoot a).symm.trans (fromRoot b)
+
+private theorem missing_edge {s : N.Switching} {r : N.Reticulation}
+    (hn : Function.Injective (fun e => (N.src e, N.tgt e))) (e : {e // N.tgt e = r.1})
+    (he : e ≠ s r) : N.underlyingEdge e.1 ∉ (N.switchedUndirected s).edgeSet := by
+  intro h
+  have hadj := ((N.switchedUndirected s).mem_edgeSet.mp h)
+  obtain h | h := (SimpleGraph.fromRel_adj.mp hadj).2
+  · obtain ⟨f, hs, ht, hchosen⟩ := h
+    have hfe : f = e.1 := hn (Prod.ext hs ht)
+    have chosen : e.1 = (s r).1 := by
+      subst f
+      obtain ⟨e, heq⟩ := e
+      obtain ⟨v, hv⟩ := r
+      dsimp at heq
+      subst v
+      exact hchosen hv
+    exact he (Subtype.ext chosen)
+  · exact N.isAcyclic (N.src e.1) <| (Relation.TransGen.single
+      (show N.toDigraph.Adj (N.src e.1) (N.tgt e.1) from ⟨e.1, rfl, rfl⟩)).tail (N.switched_le s h)
+
+private theorem cycle_of_missing {s : N.Switching} {r : N.Reticulation}
+    (hn : Function.Injective (fun e => (N.src e, N.tgt e))) (e : {e // N.tgt e = r.1})
+    (he : e ≠ s r) : ∃ p : N.toGraph.toSimpleGraph.Walk (N.vertex (N.src e.1)) _,
+      p.IsCycle ∧ N.underlyingEdge e.1 ∈ p.edges ∧
+      ∀ d ∈ p.edges, d = N.underlyingEdge e.1 ∨ d ∈ (N.switchedUndirected s).edgeSet := by
+  exact exists_cycle_with_only_missingEdge (N.switchedUndirected_le s)
+    (N.undirected_adj (show N.toDigraph.Adj (N.src e.1) (N.tgt e.1) from ⟨e.1, rfl, rfl⟩))
+    (fun h => N.missing_edge hn e he ((N.switchedUndirected s).mem_edgeSet.mpr h))
+    (N.switchedUndirected_reachable s _ _)
+
+private theorem other_arc (r : N.Reticulation) (e : {e // N.tgt e = r.1}) :
+    ∃ f : {e // N.tgt e = r.1}, f ≠ e := ((Nat.card_eq_two_iff' e).mp r.2).exists
+
+private theorem switching_nonempty : Nonempty N.Switching :=
+  (Nat.card_pos_iff.mp (N.card_switching ▸ Nat.two_pow_pos _)).1
+
+private theorem underlyingEdge_injective (hn : Function.Injective (fun e => (N.src e, N.tgt e))) :
+    Function.Injective N.underlyingEdge := by
+  intro e f h
+  rcases (Sym2.eq.trans Sym2.rel_iff).mp h with h | h
+  · exact hn (Prod.ext (congrArg Subtype.val h.1) (congrArg Subtype.val h.2))
+  · have h₁ : N.src e = N.tgt f := congrArg Subtype.val h.1
+    have h₂ : N.tgt e = N.src f := congrArg Subtype.val h.2
+    exact (N.acyclic (N.src e) ((Relation.TransGen.single
+      (show N.toDigraph.Adj (N.src e) (N.tgt e) from ⟨e, rfl, rfl⟩)).tail
+        ⟨f, h₂.symm, h₁.symm⟩)).elim
+
+/-- In a finite rooted binary level-1 network, two reticulations on the same underlying simple
+cycle are the same vertex. To distinguish the cycles of two different reticulations, take one
+switching and add back each missing incoming arc separately. Each new cycle omits the other arc.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, the unique reticulation of a cycle. -/
+theorem IsLevelOne.eq_reticulation_of_mem_cycle {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne)
+    {a} {p : N.toGraph.toSimpleGraph.Walk a a} (hp : p.IsCycle) (r t : N.Reticulation)
+    (hr : (⟨r.1, trivial⟩ : N.toGraph.vertexSet) ∈ p.support)
+    (ht : (⟨t.1, trivial⟩ : N.toGraph.vertexSet) ∈ p.support) : r = t := by
+  obtain ⟨s⟩ := N.switching_nonempty
+  obtain ⟨e, he⟩ := N.other_arc r (s r)
+  obtain ⟨f, hf⟩ := N.other_arc t (s t)
+  obtain ⟨c, hc, hec, hrest⟩ := N.cycle_of_missing hN.1 e he
+  obtain ⟨d, hd, hfd, _⟩ := N.cycle_of_missing hN.1 f hf
+  have hrc : N.vertex r.1 ∈ c.support := e.2 ▸ c.snd_mem_support_of_mem_edges hec
+  have htd : N.vertex t.1 ∈ d.support := f.2 ▸ d.snd_mem_support_of_mem_edges hfd
+  have hfp := (hN.2 d p hd hp ⟨_, htd, ht⟩ _).mp hfd
+  rcases hrest _ ((hN.2 p c hp hc ⟨_, hr, hrc⟩ _).mp hfp) with eq | h
+  · have hfe := N.underlyingEdge_injective hN.1 eq
+    exact Subtype.ext (e.2.symm.trans ((congrArg N.tgt hfe.symm).trans f.2))
+  · exact (N.missing_edge hN.1 f hf h).elim
+
+private theorem cycle_of_incoming (hN : N.IsLevelOne) {r : N.Reticulation}
+    (e : {e // N.tgt e = r.1}) : ∃ p : N.toGraph.toSimpleGraph.Walk (N.vertex (N.src e.1)) _,
+      p.IsCycle ∧ N.underlyingEdge e.1 ∈ p.edges := by
+  classical
+  obtain ⟨s⟩ := N.switching_nonempty
+  obtain ⟨f, hf⟩ := N.other_arc r e
+  let t := Function.update s r f
+  have hne : e ≠ t r := by simpa [t] using hf.symm
+  obtain ⟨p, hp, he, _⟩ := N.cycle_of_missing hN.1 e hne
+  exact ⟨p, hp, he⟩
+
+private theorem retic_of_cycle_child (hN : N.IsLevelOne) {a}
+    {p : N.toGraph.toSimpleGraph.Walk a a} (hp : p.IsCycle) (r t : N.Reticulation)
+    (hr : N.vertex r.1 ∈ p.support) (e : {e // N.tgt e = t.1})
+    (he : N.vertex (N.src e.1) ∈ p.support) : r = t := by
+  obtain ⟨c, hc, hem⟩ := N.cycle_of_incoming hN e
+  have he' := (hN.2 c p hc hp ⟨_, c.fst_mem_support_of_mem_edges hem, he⟩ _).mp hem
+  exact hN.eq_reticulation_of_mem_cycle hp r t hr (e.2 ▸ p.snd_mem_support_of_mem_edges he')
+
+/-- Every finite rooted binary level-1 network is tree-child. If two children of a tree vertex
+were reticulations their incoming arcs would place both on the same cycle through the parent;
+a reticulation and its only child cannot both be reticulations for the same reason.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §6, running-time proof of Theorem 6.8. -/
+theorem IsLevelOne.isTreeChild {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne) :
+    N.IsTreeChild := by
+  intro u hu
+  by_contra! hbad
+  have target (e : E) (he : N.src e = u) : Nat.card {f // N.tgt f = N.tgt e} = 2 := by
+    have hh : N.toDigraph.Adj u (N.tgt e) := ⟨e, he, rfl⟩
+    have hroot : N.tgt e ≠ N.root := fun eq => N.not_transGen_root u (eq ▸ .single hh)
+    have hnot := hbad (N.tgt e) hh
+    rcases N.degree_cases (N.tgt e) hroot with h | h | h <;> omega
+  have case_two (hc : Nat.card {e // N.src e = u} = 2) : False := by
+    obtain ⟨⟨e, he⟩, ⟨f, hf⟩, hef, _⟩ := Nat.card_eq_two_iff.mp hc
+    let r : N.Reticulation := ⟨N.tgt e, target e he⟩
+    let t : N.Reticulation := ⟨N.tgt f, target f hf⟩
+    obtain ⟨p, hp, hep⟩ := N.cycle_of_incoming hN (r := r) ⟨e, rfl⟩
+    have hu' := p.fst_mem_support_of_mem_edges hep
+    have hrt := N.retic_of_cycle_child hN hp r t (p.snd_mem_support_of_mem_edges hep) ⟨f, rfl⟩
+      (show N.vertex (N.src f) ∈ p.support by rwa [hf, ← he])
+    exact hef (Subtype.ext (hN.1 (Prod.ext (he.trans hf.symm) (congrArg Subtype.val hrt))))
+  by_cases hu0 : u = N.root
+  · exact case_two (hu0 ▸ N.outdeg_root)
+  rcases N.degree_cases u hu0 with leaf | tree | retic
+  · exact hu ((N.mem_range_leaf _).mpr leaf)
+  · exact case_two tree.2
+  · obtain ⟨_, ⟨⟨e, he⟩⟩⟩ := Nat.card_eq_one_iff_unique.mp retic.2
+    let r : N.Reticulation := ⟨N.tgt e, target e he⟩
+    obtain ⟨p, hp, hpe⟩ := N.cycle_of_incoming hN (r := r) ⟨e, rfl⟩
+    have eq := hN.eq_reticulation_of_mem_cycle hp (⟨u, retic.1⟩ : N.Reticulation) r
+      (he ▸ p.fst_mem_support_of_mem_edges hpe) (p.snd_mem_support_of_mem_edges hpe)
+    exact N.isAcyclic u (.single ⟨e, he, (congrArg Subtype.val eq).symm⟩)
 
 section RootedDistance
 
