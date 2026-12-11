@@ -10,7 +10,7 @@ $$
 
 where $\mu(f) \in \mathbb{Z}_{\ge 0}$ is the **$\mu$-invariant**, $P(T) \in \mathcal{O}[T]$ is a distinguished monic polynomial of degree $\lambda(f) \in \mathbb{Z}_{\ge 0}$ (the **$\lambda$-invariant**, with all non-leading coefficients divisible by $\pi$), and $U(T) \in \mathcal{O}[[T]]^\times$ is a unit.
 
-1. (**Analytic $\mu = 0$**) For every even primitive Dirichlet character $\chi$ of the first kind (and for the corresponding Iwasawa power series of $L_p(s, \chi)$ after factoring out the second-kind factor in Washington §7.2), the Iwasawa power series $f_\chi(T)$ attached to the Kubota–Leopoldt $p$-adic $L$-function $L_p(s, \chi)$ has $\mu(f_\chi) = 0$ (i.e. $f_\chi(T)$ is not divisible by $\pi$).
+1. (**Analytic $\mu = 0$**) For every even primitive Dirichlet character $\chi$ of the first kind ($p q \nmid f_\chi$), the Iwasawa power series $f_\chi(T)$ attached to the Kubota–Leopoldt $p$-adic $L$-function $L_p(s, \chi)$ has $\mu(f_\chi) = 0$ (i.e. $f_\chi(T)$ is not divisible by $\pi$). More generally, for an even primitive character $\chi = \theta\psi$ with first-kind part $\theta$ and second-kind part $\psi$, $L_p(s, \chi)$ is obtained by substituting $T \mapsto \zeta_\psi(1 + T) - 1$ into $f_\theta(T)$ (Washington §7.2), an automorphism of $\mathcal{O}[\zeta_\psi][[T]]$ that preserves $\mu = 0$.
 2. (**Algebraic $\mu = 0$ for abelian number fields**) For every finite abelian extension $K/\mathbb{Q}$, the cyclotomic $\mathbb{Z}_p$-extension $K_\infty / K$ has Iwasawa class-group growth $|A_n| = p^{\mu p^n + \lambda n + \nu}$ ($n \gg 0$) with $\mu(K_\infty/K) = 0$.
 
 ## Expansion

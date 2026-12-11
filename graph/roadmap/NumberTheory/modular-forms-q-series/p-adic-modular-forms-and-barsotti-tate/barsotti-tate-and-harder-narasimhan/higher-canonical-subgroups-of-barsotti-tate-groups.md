@@ -40,5 +40,7 @@ Required sub-nodes include:
 ## Sources
 
 - Laurent Fargues (avec la collaboration de Yichao Tian), *La filtration canonique des points de torsion des groupes $p$-divisibles*, Annales Scientifiques de l'École Normale Supérieure (4) 44 (2011), no. 6, 905–961, <https://doi.org/10.24033/asens.2157>.
+- Laurent Fargues, *La filtration de Harder–Narasimhan des schémas en groupes finis et plats*, Journal für die reine und angewandte Mathematik 645 (2010), 1–39, §6, <https://doi.org/10.1515/CRELLE.2010.058>.
+- Nicholas M. Katz, *$p$-adic properties of modular schemes and modular forms*, in *Modular Functions of One Variable III*, Lecture Notes in Mathematics 350, Springer, 1973, §3.10, pp. 131–137, <https://doi.org/10.1007/978-3-540-37802-0_3>.
 - Kevin Buzzard, *Analytic continuation of overconvergent eigenforms*, Journal of the American Mathematical Society 16 (2003), no. 1, 29–55, Theorem 3.3, <https://doi.org/10.1090/S0894-0347-02-00405-8>.
 - Yichao Tian, *Canonical subgroups of Barsotti–Tate groups*, Annals of Mathematics (2) 172 (2010), no. 2, 955–988, <https://doi.org/10.4007/annals.2010.172.955>.

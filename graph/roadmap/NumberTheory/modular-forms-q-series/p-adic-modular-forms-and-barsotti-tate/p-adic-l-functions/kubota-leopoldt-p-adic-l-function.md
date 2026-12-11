@@ -38,4 +38,5 @@ Via Mazur's $p$-adic Mellin transform on $\mathbb{Z}_p^\times$ (generalized to $
 ## Sources
 
 - Tomio Kubota and Heinrich-Wolfgang Leopoldt, *Eine $p$-adische Theorie der Zetawerte. Teil I: Einführung der $p$-adischen Dirichletschen $L$-Funktionen*, Journal für die reine und angewandte Mathematik 214/215 (1964), 328–339, <https://doi.org/10.1515/crll.1964.214-215.328>.
+- Kenkichi Iwasawa, *On $p$-adic $L$-functions*, Annals of Mathematics (2) 89 (1969), no. 1, 198–205, <https://doi.org/10.2307/1970817>.
 - Lawrence C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., Graduate Texts in Mathematics 83, Springer, 1997, Chapter 5 (§5.2, Theorem 5.11) and Chapter 7 (§7.2, Theorem 7.10), <https://doi.org/10.1007/978-1-4612-1934-7>.

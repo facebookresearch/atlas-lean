@@ -1,6 +1,6 @@
 # p-adic modular forms, Barsotti–Tate groups, and p-adic L-functions
 
-A graduate-to-frontier roadmap for $p$-adic modular forms, Barsotti–Tate group schemes, and $p$-adic $L$-functions: Katz algebraic, $p$-adic, and overconvergent forms, the Hasse invariant, Tate's theorem, Fargues's Harder–Narasimhan filtration, canonical subgroups, Kummer congruences, Kubota–Leopoldt and Katz $p$-adic $L$-functions, and Iwasawa theory.
+A graduate-to-frontier roadmap for $p$-adic modular forms, Barsotti–Tate group schemes, and $p$-adic $L$-functions: Katz algebraic, $p$-adic, and overconvergent forms, the Hasse invariant, Tate's theorem, Fargues's Harder–Narasimhan filtration, canonical subgroups, Kubota–Leopoldt and Katz $p$-adic $L$-functions, and Iwasawa theory.
 
 ## Chapters
 
