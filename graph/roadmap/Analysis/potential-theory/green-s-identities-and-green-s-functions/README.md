@@ -13,6 +13,7 @@ Green’s identities relate the Laplacian inside a region to normal derivatives 
 - [Representation formula with a harmonic correction](representation-with-a-harmonic-correction.md)
 - [Dirichlet Green's function from a harmonic correction](dirichlet-green-function.md)
 - [Recovery from Dirichlet data and the Laplacian](dirichlet-green-representation.md)
+- [Reciprocity of the Green kernel with Dirichlet and Robin boundary parts](reciprocity-of-the-green-kernel-with-robin-boundary-data.md)
 - [Green's function and Poisson kernel of a half-space](green-and-poisson-kernels-of-a-half-space.md)
 - [Poisson extension of bounded continuous data on a half-space](poisson-extension-on-a-half-space.md)
 - [Green's function and Poisson kernel of a ball](green-and-poisson-kernels-of-a-ball.md)
