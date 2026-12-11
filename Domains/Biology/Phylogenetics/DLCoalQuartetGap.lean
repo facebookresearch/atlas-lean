@@ -18,9 +18,9 @@ public import Mathlib.Data.Fin.VecNotation
 The species tree is planted; vertices (including the first split) are named by their paths
 from the first split. A zero-length stem gives the convention of starting at that split.
 The forward recursion records *all* copies crossing species vertices, even ones with no
-extant descendants. The backward recursion starts a lineage only at an extant copy. It
-conditions the ordinary coalescent separately for each realized locus tree, not the joint
-law of locus trees and gene trees. Unselected copies carry empty sets of quartet labels,
+extant descendants. Before the backward coalescent, extinct subtrees are pruned and unary
+forks contracted; only duplications with surviving offspring on both sides mark daughters.
+Conditioning is separate for each observed locus tree, not on the joint law of both trees. Unselected copies carry empty sets of quartet labels,
 but remain distinct lineages in the coalescent.
 
 Sources: M. Hill, B. Legried, S. Roch, “Species tree estimation under joint modeling of
@@ -102,9 +102,10 @@ Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §§2.2 and 4.1. -/
 def Model.minBranch (m : Model) : ℝ :=
   sInf {t | ∃ v ∈ positions false m.shape, (v ≠ [] ∨ m.edge [] ≠ 0) ∧ t = (m.edge v : ℝ)}
 
-/-- The largest expected number `α` of locus copies at a species vertex. The top of the stem
-starts with one copy. At distance `d` the marginal is the linear birth–death law from one
-founder, so its expectation is the sum of `n` times Kendall's probability of `n` copies.
+/-- The maximum of the one-founder Kendall marginal means at the species-vertex distances
+and the initial count one. Each mean is the sum of `n` times the fixed-time probability of
+`n` copies. This is the marginal formula for `α`, not an identification of those marginals
+with counts integrated over the joint finite-history construction.
 Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §4.1, Lemma 14. -/
 def Model.maxExpectedCopies (m : Model) : ℝ :=
   ((positions false m.shape).map fun v =>
@@ -126,9 +127,9 @@ private lemma le_foldMax {xs : List ℝ} {x : ℝ} (z : ℝ) (hx : x ∈ xs) :
     · exact le_max_left ..
     · exact (ih h).trans (le_max_right ..)
 
-/-- For a tree with nonnegative edge lengths and nonnegative per-copy rates `λ, μ` started
-from one copy, the largest vertex mean is at most `max 1 (exp ((λ - μ) * Δ))`. The estimate
-also holds for equal rates, since the fixed-time birth–death mean is then one.
+/-- For a tree with nonnegative edge lengths and nonnegative per-copy rates `λ, μ`, the
+maximum of the one-founder Kendall marginal means at the vertex distances is at most
+`max 1 (exp ((λ - μ) * Δ))`. For equal rates, each marginal mean is one.
 Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §4.1, Lemma 14. -/
 theorem maxExpectedCopies_le (m : Model) :
     m.maxExpectedCopies ≤ max 1 (Real.exp (((m.birth : ℝ) - m.loss) * m.depth)) := by
@@ -280,34 +281,52 @@ def copiesAt (v p : List Bool) : Locus → List (List Bool)
   | .fork _ s l r => (if s = some v then [p] else []) ++
       copiesAt v (p ++ [false]) l ++ copiesAt v (p ++ [true]) r
 
-/-- Unnormalized Kingman expectation inside a locus history. Start a lineage at every extant
-copy, marked by its sampled labels, and combine the two lists at a fork. Run the ordinary
-coalescent over its incoming edge, retaining at most one exit lineage if it is a daughter.
-For the probabilistic interpretation the edge times are nonnegative and the four chosen
-addresses specify extant copies. A continuation consumes the exit lineages and their clades.
-Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1, gene-tree process. -/
-def coal (chosen : Fin 4 → List Bool) (p : List Bool) (daughter : Bool) :
-    Locus → (List (Finset (Fin 4)) → Finset (Finset (Fin 4)) → ℝ) → ℝ
-  | .lost, k => k [] ∅
+/-- A raw locus subtree has a surviving copy exactly when it contains an extant tip.
+A loss has none, and a fork survives when either child survives.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1, observed locus tree. -/
+def Locus.survives : Locus → Bool
+  | .lost => false
+  | .tip _ => true
+  | .fork _ _ l r => l.survives || r.survives
+
+/-- Unnormalized Kingman expectation on the observed locus tree. Prune subtrees without an
+extant tip and contract unary forks, adding their times to the surviving edge. Only an
+observed duplication (both children survive) marks its first outgoing edge as a daughter.
+`edge = some (u, bounded)` carries the already contracted length `u` and the daughter mark
+from the last observed fork; `none` denotes the root population. Raw addresses `p` are
+preserved when descending through a contraction, so sampled-copy labels still match.
+The continuation consumes the exit count, its lineage blocks, and the clades formed below.
+For the probability interpretation the times are nonnegative.
+The chosen quartet addresses specify extant copies.
+Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1, locus and gene trees. -/
+def coal (chosen : Fin 4 → List Bool) (p : List Bool) (edge : Option (ℝ × Bool)) :
+    Locus → (ℕ → List (Finset (Fin 4)) → Finset (Finset (Fin 4)) → ℝ) → ℝ
+  | .lost, k => k 0 [] ∅
   | .tip _, k =>
     let b := Finset.univ.filter fun j => chosen j = p
-    k [b] {b}
+    k 1 [b] {b}
   | .fork t s l r, k =>
-    coal chosen (p ++ [false]) s.isNone l fun bl al =>
-    coal chosen (p ++ [true]) false r fun br ar =>
-      let bs := bl ++ br
-      if bs.isEmpty then k [] (al ∪ ar) else
-        branchStep t bs.length bs (al ∪ ar) fun j bs' cs =>
-          if daughter && decide (1 < j) then 0 else k bs' cs
+    let through := edge.map fun (u, bounded) => (u + t, bounded)
+    if !l.survives then coal chosen (p ++ [true]) through r k
+    else if !r.survives then coal chosen (p ++ [false]) through l k
+    else
+      coal chosen (p ++ [false]) (some (0, s.isNone)) l fun ml bl al =>
+      coal chosen (p ++ [true]) (some (0, false)) r fun mr br ar =>
+        match edge with
+        | none => k (ml + mr) (bl ++ br) (al ∪ ar)
+        | some (u, bounded) => branchStep (u + t) (ml + mr) (bl ++ br) (al ∪ ar) fun j bs cs =>
+            if bounded && decide (1 < j) then 0 else k j bs cs
 
-/-- The Kingman weight of a quartet-clade observable jointly with the daughter constraints
-on a fixed locus history: finish all remaining root mergers by random joining.
-For probability weights the history has nonnegative edge times and `chosen` lists extant copies.
+/-- The Kingman weight of a quartet-clade observable jointly with the observed daughter
+constraints. Prune the fixed locus history before running the coalescent, then finish
+all remaining root mergers by random joining.
+For probability weights the history has nonnegative edge times.
+The four chosen addresses specify extant copies in the raw history.
 Sources: Hill, Legried and Roch, arXiv:2007.06697v1, §2.1. -/
 def geneWeight (h : Locus) (chosen : Fin 4 → List Bool)
     (event : Finset (Finset (Fin 4)) → ℝ) : ℝ :=
-  coal chosen [] false h fun bs cs =>
-    ∫ hist, event (cs ∪ cladesAlong bs hist (bs.length - 1)) ∂randomJoining bs.length
+  coal chosen [] none h fun m bs cs =>
+    ∫ hist, event (cs ∪ cladesAlong bs hist (m - 1)) ∂randomJoining m
 
 /-- The fine conditioning atom fixes `I` outgoing locus copies at species vertex `R` and
 all four extant counts `X`. Only atoms of positive mass enter the conditional gap results.

@@ -20,13 +20,15 @@ example : ancestor (ancestor [false, false, false] [false, false, true]) [false,
     ancestor [false] [true] = [] := by decide
 
 -- On the *same* caterpillar, the matching split is accepted and a discordant one rejected.
-example : displaysABCD ![[false, false, false], [false, false, true], [false, true], [true]] = true ∧
+example :
+    displaysABCD ![[false, false, false], [false, false, true], [false, true], [true]] = true ∧
     displaysABCD ![[false, false, false], [false, true], [false, false, true], [true]] = false := by
   decide
 
 -- The resolved split persists if the outgroup is relabeled A instead of D.
-example : displaysABCD ![[true], [false, true], [false, false, false], [false, false, true]] = true :=
-  by decide
+example :
+    displaysABCD ![[true], [false, true], [false, false, false], [false, false, true]] = true := by
+  decide
 
 -- An extinct child supplied no tip, but its parent copy crossed the species vertex.
 example : copiesAt [] [] (.fork 1 (some []) .lost .lost) = [[]] ∧
@@ -56,10 +58,45 @@ example (m : Model) (t : ℝ) (p : List Bool) (k : ℕ) (h : m.birth = 0) :
 -- Two lineages arriving from tips must merge on a daughter edge. Keeping all histories
 -- would give weight one instead of the Kingman two-to-one transition.
 example (chosen : Fin 4 → List Bool) (t : ℝ) :
-    coal chosen [] true (.fork t (some []) (.tip [false]) (.tip [true])) (fun _ _ => 1) =
-      1 - Real.exp (-t) := by
+    coal chosen [] (some (0, true)) (.fork t (some []) (.tip [false]) (.tip [true]))
+      (fun _ _ _ => 1) = 1 - Real.exp (-t) := by
   have h : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
-  simp [coal, branchStep, h, tavareProb_two_one]
+  simp [coal, Locus.survives, branchStep, h, tavareProb_two_one]
+
+-- On the AB branch of (((A,B),C),D), a duplication has a surviving daughter and a lost
+-- mother. Both positive halves of the AB branch survive contraction, for a total of log 2.
+private noncomputable def lostMotherTree : Locus :=
+  .fork 0 (some [])
+    (.fork 1 (some [false])
+      (.fork (Real.log 2 / 2) none
+        (.fork (Real.log 2 / 2) (some [false, false])
+          (.tip [false, false, false]) (.tip [false, false, true])) .lost)
+      (.tip [false, true])) (.tip [true])
+
+private def rawCopies : Fin 4 → List Bool :=
+  ![[false, false, false, false], [false, false, false, true], [false, true], [true]]
+
+private theorem lostMother_weight (E : Finset (Finset (Fin 4)) → Prop) [DecidablePred E] :
+    geneWeight lostMotherTree rawCopies (fun cs => if E cs then 1 else 0) =
+      geneTreeProb (caterpillar 1 (Real.log 2)) E := by
+  have ha : Finset.univ.filter (fun j => rawCopies j = [false, false, false, false]) = {0} := by
+    decide
+  have hb : Finset.univ.filter (fun j => rawCopies j = [false, false, false, true]) = {1} := by
+    decide
+  have hc : Finset.univ.filter (fun j => rawCopies j = [false, true]) = {2} := by decide
+  have hd : Finset.univ.filter (fun j => rawCopies j = [true]) = {3} := by decide
+  simp [geneWeight, lostMotherTree, coal, Locus.survives, geneTreeProb, exitLaw, caterpillar,
+    ha, hb, hc, hd, add_halves]
+
+-- This is the production numerator divided by its daughter-conditioning normalizer.
+-- Keeping the deleted duplication as a bottleneck would instead force a concordant split.
+example : geneWeight lostMotherTree rawCopies (fun cs => if DisplaysSplit 0 1 cs then 1 else 0) /
+    geneWeight lostMotherTree rawCopies (fun _ => 1) = 2 / 3 := by
+  have den := lostMother_weight (fun _ => True)
+  simp only [ite_true, geneTreeProb_true] at den
+  rw [lostMother_weight, den, div_one, geneTreeProb_caterpillar_split_01, Real.exp_neg,
+    Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+  norm_num
 
 example (m : Model) (h : m.birth = m.loss) : m.maxExpectedCopies ≤ 1 := by
   simpa [h] using maxExpectedCopies_le m

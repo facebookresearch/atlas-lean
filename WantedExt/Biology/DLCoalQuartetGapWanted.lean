@@ -18,9 +18,10 @@ open Biology.Phylogenetics.DLCoal
 
 namespace Biology.Phylogenetics.DLCoal
 
-/-- **Balanced quartet.** The conditional lineage-sharing probabilities `x,y` have minimum
-at least `1/I`. The concordant minus discordant split probability strictly exceeds
-`min (x - 1/I) (y - 1/I) / 12` under independent uniform sampling.
+/-- **Balanced quartet.** Under the joint conditioning below, `x` is the probability that the
+uniform copies from `A,B` share a locus at `R`; `y` is the analogous probability for `C,D`.
+Their minimum is at least `1/I`. The split probability difference `P[ab|cd] - P[ac|bd]`
+strictly exceeds `min (x - 1/I) (y - 1/I) / 12` under independent uniform sampling.
 The DLCoal tree starts with one locus, positive species branches and nonnegative rates.
 The duplication and loss rates differ.
 `A,B,C,D` are four distinct leaves.
@@ -81,7 +82,8 @@ theorem_wanted quartet_survival_lower (m : Model) : (∃ q, m.IsQuartet q) →
 
 /-- **Survival-conditioned quartet gap.** The concordance probability conditional only on
 survival minus `1/3` is at least `(2/3) min (1 - exp (-f)) (1/8) σ³/α³`, where `f` is the
-shortest branch, `σ` the worst quartet survival probability and `α` the largest vertex mean.
+shortest branch, `σ` the worst quartet survival probability and `α` the maximum of the
+one-founder Kendall marginal means at vertex distances (including the founder count one).
 The DLCoal tree starts with one locus, positive species branches and nonnegative rates.
 The duplication and loss rates differ.
 The quartet consists of four distinct leaves `A,B,C,D`.
