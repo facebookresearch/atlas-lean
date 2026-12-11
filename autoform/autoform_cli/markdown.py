@@ -1458,8 +1458,8 @@ class Retargeted:
 #: A line's quote and list markers and a reference definition's label, up to its colon.
 _DEFINITION_LABEL = r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t][ \t>]*)*\[[^\]\n]*\]:"
 #: Blanks, and past each line break among them the quote markers and blanks after it, while the next line is
-#: neither one past which the site reads no destination, of spaces and tabs alone or of quote markers and blanks
-#: alone, nor one that starts a reference definition. A line of no-break spaces alone is no such line.
+#: neither one of spaces and tabs alone or of quote markers and blanks alone, which ends the paragraph or puts a quote
+#: marker into the destination, nor one that starts a reference definition. A line of no-break spaces alone is neither.
 _PAST_BREAK = (
     r"[^\S\n]*(?:\n(?!(?:[ \t]*+|[^\S\n]*+(?:>[^\S\n]*+)++)(?:\n|$)"
     rf"|{_DEFINITION_LABEL})[^\S\n]*(?:>[^\S\n]*)*)*+"
@@ -1504,7 +1504,9 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
     loose = [(match, match.group(match.lastindex)) for match in _DESTINATION.finditer(page)]
     asked = {target for _, _, target in read} | {destination for _, destination in loose}
     changed = {target: new for target in sorted(asked) if target and (new := retarget(target)) not in (None, target)}
-    if not changed and all(retarget(reading) in (None, reading) for reading in sorted(_readings(text) - asked)):
+    # And each loose destination as a definition's reads, without the '<' before it and the '>' after it.
+    readings = _readings(text) | {destination.lstrip("<").rstrip(">") for _, destination in loose}
+    if not changed and all(retarget(reading) in (None, reading) for reading in sorted(readings - asked)):
         return Retargeted(text, (), (), ())
     try:
         shown = site_links(text)
@@ -1819,18 +1821,18 @@ def _left(
             if probes and at < probes[-1][0] + len(probes[-1][1]):
                 continue
             tag, number = f"{name}{index}", _spot(starts, at)[0]
-            line = text[starts[number - 1] : starts[number]]
-            if (probed := _probed(line, at - starts[number - 1], left[at], tag, first=first)) is not None:
+            row = (text[starts[number - 1] : starts[number]].splitlines() or [""])[0]
+            if (probed := _probed(row, at - starts[number - 1], left[at], tag, first=first)) is not None:
                 probes.append((at, left[at], probed[0]))
                 words[tag] = (at, probed[1])
         # What the readers find on the page so read, each word put back, and where each reading named a place.
         back: Counter[tuple[int, int, str]] = Counter()
         tags: list[tuple[tuple[int, int, str], int, int]] = []
         for (reading, line, target), count in _counted_links(_replaced(text, probes)).items():
-            if (found := tagged.search(target)) and found[0] in words:
-                at, word = words[found[0]]
-                target = target[: found.start()] + word + target[found.end() :]
-                tags.append(((reading, line, target), at, count))
+            # A destination the readers read over two places holds both names: it is read from the first.
+            if found := [name for name in tagged.findall(target) if name in words]:
+                target = tagged.sub(lambda name: words[name[0]][1] if name[0] in words else name[0], target)
+                tags.append(((reading, line, target), words[found[0]][0], count))
             back[reading, line, target] += count
         told: Counter[tuple[int, int, str]] = Counter()
         for key, at, count in tags:
@@ -1896,17 +1898,17 @@ def _probed(line: str, at: int, place: str, tag: str, *, first: bool) -> tuple[s
     """*place*, which starts at *at* in *line*, with *tag* in place of its last word, or *first* word, outside square
     brackets and comments, so a label and a comment stay, and that word; or, where no such word will do, with *tag*
     at its end, before any comments it ends with and inside the angle brackets it is written in, and an empty word.
-    A word is a run of letters and digits. A word or the end will do only where the readers still take *line* for the
-    start of raw HTML, as a block-level tag's name at its start makes them, or still do not; where neither will, as on
-    a line ``<math>``, None, and the place is not asked about."""
+    A word is a run of letters and digits. A word or the end will do only where the readers still take *line* as they
+    did, as :func:`_shape` reads it; where neither will, as on a line ``<math>``, None, and the place is not asked
+    about."""
 
     def hidden(found: re.Match[str]) -> str:
         return "_" * len(found[0])
 
     def keeps(probed: str) -> bool:
-        return _raw_html(line[:at] + probed + line[at + len(place) :]) == raw
+        return _shape(line[:at] + probed + line[at + len(place) :]) == shape
 
-    raw = _raw_html(line)
+    shape = _shape(line)
     words = list(_WORD.finditer(_BRACKETED.sub(hidden, _PLACE_COMMENT.sub(hidden, place))))
     for word in words if first else reversed(words):
         if keeps(probed := place[: word.start()] + tag + place[word.end() :]):
@@ -1917,6 +1919,31 @@ def _probed(line: str, at: int, place: str, tag: str, *, first: bool) -> tuple[s
             break
         end = found.start()
     return (probed, "") if keeps(probed := place[:end] + tag + place[end:]) else None
+
+
+def _shape(line: str) -> tuple[object, ...]:
+    """What the graph's readers take *line*, a line without its line break, for where they split a page into blocks
+    and mask its code, with its comments blanked as they blank them: how many quote markers open it, and whether it
+    starts raw HTML, a heading, a thematic break, a setext underline, a table's separator row, a list item, display
+    math, or a fence, with which marker, and one that can close a fence."""
+
+    line = _PLACE_COMMENT.sub(lambda found: " " * len(found[0]), line)
+    content, markers = _unquoted(line)
+    fence = FENCE.match(content)
+    return (
+        markers,
+        _raw_html(line),
+        content.startswith("#"),
+        bool(HEADING.match(content)),
+        bool(_BREAK.match(content.expandtabs(_CODE_INDENT))),
+        bool(_SETEXT.match(content)),
+        bool(_TABLE_SEPARATOR.match(content)),
+        bool(_LIST_ITEM.match(line) or _LIST_ITEM.match(content)),
+        bool(_ITEM_MARKER.match(content)),
+        content.lstrip().startswith(_DISPLAY_MATH),
+        fence[1] if fence else None,
+        bool(FENCE_CLOSE.match(content)),
+    )
 
 
 #: A run of letters and digits.
