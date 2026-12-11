@@ -57,7 +57,7 @@ def specialUnitaryMap (a b : ℂ) (hab : normSq a - normSq b = 1) (z : UnitDisc)
   mk ((a * z + b) / (conj b * z + conj a)) <| by
     rw [norm_div, div_lt_one (norm_pos_iff.mpr (denom_ne a b hab z))]
     have h := gap_pos a b hab z
-    rw [← sq_norm, ← sq_norm] at h
+    simp only [normSq_eq_norm_sq] at h
     nlinarith [norm_nonneg (a * (z : ℂ) + b), norm_nonneg (conj b * (z : ℂ) + conj a)]
 
 /-- The determinant-one matrix with `a=1` and `b=0` fixes every point of the open disc.
@@ -82,14 +82,21 @@ theorem specialUnitaryMap_comp (a b c d : ℂ) (hab : normSq a - normSq b = 1)
     specialUnitaryMap a b hab (specialUnitaryMap c d hcd z) =
       specialUnitaryMap (a * c + b * conj d) (a * d + b * conj c)
         (by rw [det_mul, hab, hcd, one_mul]) z := by
-  have he := denom_ne a b hab (specialUnitaryMap c d hcd z)
-  have hp := denom_ne (a * c + b * conj d) (a * d + b * conj c)
-    (by rw [det_mul, hab, hcd, one_mul]) z
+  let v := conj d * (z : ℂ) + conj c
+  let u : ℂ := (c * z + d) / v
+  have hv : v ≠ 0 := denom_ne c d hcd z
+  have hu : u * v = c * z + d := div_mul_cancel₀ _ hv
   apply coe_injective
-  simp only [specialUnitaryMap, coe_mk] at he ⊢
-  apply (div_eq_div_iff he hp).2
-  simp only [map_add, map_mul, conj_conj]
-  field_simp [denom_ne c d hcd z] <;> ring
+  change (a * u + b) / (conj b * u + conj a) = _
+  rw [← mul_div_mul_right (a * u + b) (conj b * u + conj a) hv]
+  simp only [specialUnitaryMap, coe_mk, map_add, map_mul, conj_conj]
+  congr 1
+  · rw [add_mul, mul_assoc, hu]
+    dsimp only [v]
+    ring
+  · rw [add_mul, mul_assoc, hu]
+    dsimp only [v]
+    ring
 
 /-- For two points `z,w` of the open unit disc, their curvature `−1` hyperbolic distance
 in complex coordinates is `2 artanh |(z−w)/(1−conj(z)w)|`.
@@ -107,12 +114,12 @@ theorem poissonKernel_pos (z : UnitDisc) (b : Circle) : 0 < poissonKernel 0 z b 
   rw [poissonKernel_def, sub_zero, sub_zero, hb, one_pow]
   exact div_pos (sub_pos.mpr z.sq_norm_lt_one) (pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hne)) _)
 
-/-- For a complex spectral parameter `ρ`, unit boundary point `b` and open disc point `z`,
-the horocyclic plane wave is `exp((iρ+1/2) log(P(z,b)))`, with `P` the Poisson kernel
-normalized at zero and curvature `−1`.
+/-- For a complex parameter `ρ` and unit point `b`, the ambient extension of the disc wave is
+`exp((iρ+1/2) log(P(z,b)))` at `z : ℂ`. On the open unit disc `P` is strictly positive.
+The expression elsewhere uses the totalized real logarithm and is not a hyperbolic wave there.
 Sources: P. Chossat (2020), Eq. (23), doi:10.1186/s13408-020-0079-y;
 S. Helgason, *Groups and Geometric Analysis* (2000), Ch. III. -/
-def horocyclicWave (ρ : ℂ) (b : Circle) (z : UnitDisc) : ℂ :=
+def horocyclicWave (ρ : ℂ) (b : Circle) (z : ℂ) : ℂ :=
   exp ((I * ρ + 1 / 2) * Real.log (poissonKernel 0 z b))
 
 /-- Every horocyclic plane wave, for any complex parameter and unit boundary point, takes the

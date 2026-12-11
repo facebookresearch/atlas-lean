@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Analysis.Complex.DiscPlaneWave
+import MathlibExt.Analysis.Complex.DiscLaplacian
 
 /-! Conventions at the disc centre and at the constant spectral parameter. -/
 
