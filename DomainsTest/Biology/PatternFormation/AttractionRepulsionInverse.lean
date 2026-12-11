@@ -23,7 +23,7 @@ open scoped Topology
 example : iteratedDeriv 2 (fun s : ℝ => s * s) 0 = 2 := by
   simpa using secondVariation_mixedKinetics 0 1 0 1 1
 
--- Both the linear and the quadratic coefficients are visible at zero density.
+-- At zero density the second derivative is -2μ, so it isolates μ independently of r.
 example (r μ : ℝ) : iteratedDeriv 2 (fun s : ℝ => r * s - μ * s ^ 2) 0 = -2 * μ := by
   have h := iteratedDeriv_logisticReaction r μ (u := id) (e := 0) (n := 2) contDiffAt_id
   norm_num [Finset.sum_range_succ, iteratedDeriv_id, Nat.choose] at h

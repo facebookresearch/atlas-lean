@@ -22,10 +22,11 @@ import Mathlib.Tactic.Ring
 With elliptic signals, a spatially constant population trace solves the logistic ODE.
 We prove the variations of its reaction term, the first-order adjoint moment in the constant
 spatial mode, and recovery of its two growth coefficients from a nonconstant trace. The
-elliptic equation also imposes a compatibility condition at the initial time. If both signals
-have identical linear production and positive decay, shifting both sensitivities together
-leaves the net flux unchanged. These results do not assert recovery of all five parameters
-of the general spatial measurement map.
+elliptic equation also imposes a compatibility condition at the initial time. Suppose `u` is
+continuous on `ℝⁿ`, `v` and `w` are globally `C¹` on `ℝⁿ`, and both signals solve the weak
+Neumann equation `-Δs + b s = u` on the same open bounded domain with the same decay rate `b > 0`.
+Then shifting both sensitivities by the same amount leaves the net flux unchanged. These results
+do not assert recovery of all five parameters of the general spatial measurement map.
 -/
 
 @[expose] public section
@@ -149,9 +150,10 @@ theorem elliptic_initial_compatibility {E : Type*} [NormedAddCommGroup E] [Inner
   filter_upwards [Ioo_mem_nhdsGT hT] with t ht using (heq t ht).symm
 
 /-- **A common shift of both sensitivities leaves the flux unchanged for matched signals.**
-On an open bounded `Ω ⊆ ℝⁿ`, let `u` be a continuous population profile. Suppose the `C¹`
-fields `v,w` both solve `-Δs + b s = u` with the same constant `b > 0` in the weak Neumann
-sense: their screened pairings against every ambient `C¹` test `φ` equal `∫_Ω u φ`.
+Let `Ω ⊆ ℝⁿ` be open and bounded. Assume the population `u` is continuous on the ambient
+`ℝⁿ` and both signal fields `v,w` are globally `C¹` on `ℝⁿ`. Suppose both solve `-Δs + b s = u`
+on `Ω` with the same positive constant decay rate `b > 0` and weak Neumann data: their screened
+pairings against every ambient `C¹` test `φ` equal `∫_Ω u φ`.
 For any real sensitivities `χ,ξ` and shift `c`, the net flux `(ξu)∇w - (χu)∇v` agrees on
 `Ω` with the flux for `(χ+c,ξ+c)`. This statement compares fluxes, not just constant states.
 
