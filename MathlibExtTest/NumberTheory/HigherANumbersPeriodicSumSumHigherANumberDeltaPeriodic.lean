@@ -10,6 +10,7 @@ module
 
 import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaPeriodic
 import Mathlib.Tactic.NormNum
+import MathlibExt.NumberTheory.HigherANumbersDeltaDigitCriterion
 
 /-!
 # Tests for eventual periodicity of the rounding-indicator sums
