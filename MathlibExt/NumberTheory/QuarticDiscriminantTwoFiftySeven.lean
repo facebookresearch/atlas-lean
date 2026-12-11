@@ -107,7 +107,7 @@ irreducible. Its root power sums, equivalently the rational traces of $t^k$ for 
 are $4,0,-2,-3,-2,5,7$. The discriminant of $(1,t,t^2,t^3)$ is $257$ and the full ring of
 integers of $K$ is $\mathbb Z[t]$.
 
-Source: P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
+Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf),
 §4, Exercise 21, p. 50. The numerical values are derived here. -/
 public theorem quartic_discriminant_257 :
     let p : ℚ[X] := X^4+X^2+X+1
