@@ -136,7 +136,7 @@ theorem exists_growthScale_eqOn {T R : ℝ} (hT : 0 < T) {ρ : ℝ → ℝ}
   have hL : ContDiffOn ℝ 1 L unitInterval :=
     (hρ.comp (contDiff_const.mul contDiff_id).contDiffOn hm).log fun s hs ↦ (hp _ (hm hs)).ne'
   have hu : UniqueDiffOn ℝ unitInterval := uniqueDiffOn_Icc zero_lt_one
-  let q : C(unitInterval, ℝ) := ⟨_, continuousOn_iff_continuous_restrict.mp
+  let q : C(unitInterval, ℝ) := ⟨_, continuousOn_iff_continuous_domRestrict.mp
     (hL.continuousOn_derivWithin hu le_rfl)⟩
   have hq := q.continuous.comp (continuous_projIcc (a := (0 : ℝ)) (b := 1) (h := zero_le_one))
   have hQ (s : ℝ) (hs : s ∈ unitInterval) : logPrimitive q s = L s - L 0 := by
@@ -146,6 +146,7 @@ theorem exists_growthScale_eqOn {T R : ℝ} (hT : 0 < T) {ρ : ℝ → ℝ}
     have hxi : x ∈ Ioo (0 : ℝ) 1 := ⟨hx.1, hx.2.trans_le hs.2⟩
     have hxn : unitInterval ∈ 𝓝 x := Icc_mem_nhds hxi.1 hxi.2
     have hxc : x ∈ unitInterval := ⟨hxi.1.le, hxi.2.le⟩
+    change HasDerivAt L (q (projIcc 0 1 zero_le_one x)) x
     rw [projIcc_of_mem _ hxc]
     exact ((hL.differentiableOn one_ne_zero x hxc).hasDerivWithinAt).hasDerivAt hxn
   refine ⟨q, fun t ht ↦ ?_⟩

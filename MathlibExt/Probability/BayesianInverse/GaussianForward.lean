@@ -44,6 +44,34 @@ theorem posterior_probability_and_density {P : Type*} [MeasurableSpace P] (μ : 
   exact ⟨isProbabilityMeasure_posterior hi hZ, withDensity_absolutelyContinuous _ _,
     Measure.rnDeriv_withDensity μ (by fun_prop)⟩
 
+/-- Let `μ` be a probability prior, `ν` a σ-finite reference measure on the data, and `Φ` a
+jointly measurable real potential with positive normalizer `Z(y)` at every datum. For each
+measurable parameter event `A` and each data event `B`, integrating `posterior(y)(A)` against
+`Z(y) ν(dy)` on `B` gives the joint likelihood mass of `A × B`. When `exp (-Φ(p,·))` is the
+observation density given `p`, this is the conditional distribution identity on rectangles.
+Sources: Campillo-Funollet, Venkataraman and Madzvamuse (2019), Theorem 1; Dashti and Stuart,
+*The Bayesian Approach to Inverse Problems*, Theorem 3.4.
+-/
+theorem posterior_rectangle {P Y : Type*} [MeasurableSpace P] [MeasurableSpace Y]
+    (μ : Measure P) [IsProbabilityMeasure μ] (ν : Measure Y) [SigmaFinite ν] {Φ : P → Y → ℝ}
+    (hΦ : Measurable (Function.uncurry Φ)) (hZ : ∀ y, 0 < normalizer μ (fun p ↦ Φ p y))
+    {A : Set P} (hA : MeasurableSet A) (B : Set Y) :
+    ∫⁻ y in B, ENNReal.ofReal (normalizer μ (fun p ↦ Φ p y)) *
+        posterior μ (fun p ↦ Φ p y) A ∂ν =
+      ∫⁻ p in A, ∫⁻ y in B, ENNReal.ofReal (Real.exp (-Φ p y)) ∂ν ∂μ := by
+  calc _ = ∫⁻ y in B, ∫⁻ p in A, ENNReal.ofReal (Real.exp (-Φ p y)) ∂μ ∂ν := by
+          apply lintegral_congr
+          intro y
+          rw [posterior, withDensity_apply _ hA, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+          apply lintegral_congr
+          intro p
+          rw [← ENNReal.ofReal_mul (hZ y).le]
+          congr 1
+          field_simp [(hZ y).ne']
+    _ = _ := (lintegral_lintegral_swap
+      (f := fun p y ↦ ENNReal.ofReal (Real.exp (-Φ p y)))
+      (ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp hΦ.neg)).aemeasurable).symm
+
 private theorem integrable_likelihood {P : Type*} [MeasurableSpace P] (μ : Measure P)
     [IsFiniteMeasure μ] {f : P → ℝ} (hf : Measurable f) (h : ∀ p, 0 ≤ f p) :
     Integrable (fun p ↦ Real.exp (-f p)) μ := by
