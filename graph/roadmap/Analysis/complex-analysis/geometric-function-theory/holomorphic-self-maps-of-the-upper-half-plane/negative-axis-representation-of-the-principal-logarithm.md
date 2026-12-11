@@ -16,6 +16,8 @@ In the convention $a+bz+\int((\lambda-z)^{-1}-\lambda/(1+\lambda^2))\,d\mu(\lamb
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the principal branch has derivative $1/z$ on the slit plane. For $s\ge0$, $s+z$ stays in this domain, so the same branch can be used from the finite lower endpoint up to the cutoff.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): after setting $s=-\lambda$, a primitive of the combined kernel is $\tfrac12\log(1+s^2)-\operatorname{Log}(s+z)$. Evaluate on the finite interval before passing to the limit.
 - [Comparison test for improper integrals](../../../real-functions/integration/improper-integrals/improper-integral-comparison-test.md): the combined integrand in $s$ equals $(s z-1)/((1+s^2)(s+z))$, whose modulus is bounded by a constant times $s^{-2}$ for large $s$.
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): applied to the modulus of the combined integrand on $[0,R]$, the finite limit from the comparison test shows that it is integrable on the whole half-line.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the truncations to $[0,R]$ are dominated by that modulus, so the half-line integral is the limit of the finite-cutoff integrals as $R\to\infty$.
 
 ## Sources
 
