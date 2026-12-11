@@ -380,6 +380,7 @@ private theorem side_mem {T : UnrootedBinaryTree X} {u v : T.V} (h : T.G.Adj u v
     edgeSide T u v ∈ edgeSplits T :=
   Finset.mem_image.mpr ⟨(u,v), Finset.mem_filter.mpr ⟨by simp, h⟩, rfl⟩
 
+omit [DecidableEq X] in
 private theorem mem_side {T : UnrootedBinaryTree X} {x : X} {u v : T.V} :
     x ∈ edgeSide T u v ↔ (T.label x : T.V) ∈ shore T.G u v := by simp [edgeSide, shore]
 
@@ -391,11 +392,125 @@ private theorem cluster_of_side {T : UnrootedBinaryTree X} {C : Finset X} {a : X
   · obtain ⟨D, hd, rfl⟩ := Finset.mem_image.mp h
     exact (ha (Finset.mem_compl.mpr (notMem_of_mem_clusterSet T a hd))).elim
 
+omit [DecidableEq X] in
 private theorem side_nonempty (a : X) {T : UnrootedBinaryTree X} {u v : T.V} (h : T.G.Adj u v) :
     (edgeSide T u v).Nonempty := by
+  classical
   by_cases hm : a ∈ edgeSide T u v
   · exact ⟨a, hm⟩
   · exact ((isBinaryHierarchy_clusterSet T a).2.1 _ (cluster_of_side (side_mem h) hm)).1
+
+-- On each oriented dart only the endpoint at the cut is relocated; the other end is fixed.
+open Classical in
+private noncomputable def relocate (u v b c x y : V) : V :=
+  if x = u ∧ y = b then v else if x = v ∧ y = c then u else x
+
+private theorem swapped_darts {u v b c x y : V} (huv : u ≠ v) (hub : G.Adj u b)
+    (hbv : b ≠ v) (hvc : G.Adj v c) (hcu : c ≠ u) :
+    (nniSwap G u v b c).Adj x y ↔ ∃ t z, G.Adj t z ∧
+      x = relocate u v b c t z ∧ y = relocate u v b c z t := by
+  classical
+  have hbu := hub.ne.symm
+  have hcv := hvc.ne.symm
+  simp only [nniSwap, sup_adj, deleteEdges_adj, fromEdgeSet_adj, Set.mem_insert_iff,
+    Set.mem_singleton_iff, Sym2.eq_iff]
+  constructor
+  · rintro (⟨ha, hn⟩ | ⟨hs, -⟩)
+    · exact ⟨x, y, ha, by unfold relocate; split_ifs <;> grind,
+        by unfold relocate; split_ifs <;> grind⟩
+    · rcases hs with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      · exact ⟨v, c, hvc, by simp_all [relocate], by simp_all [relocate]⟩
+      · exact ⟨c, v, hvc.symm, by simp_all [relocate], by simp_all [relocate]⟩
+      · exact ⟨u, b, hub, by simp_all [relocate], by simp_all [relocate]⟩
+      · exact ⟨b, u, hub.symm, by simp_all [relocate], by simp_all [relocate]⟩
+  · rintro ⟨t, z, ha, rfl, rfl⟩
+    unfold relocate
+    split_ifs <;> grind
+
+private theorem Crossing.transfer {P : Set V} {o i u v b c : V} (h : Crossing G P o i)
+    (huv : G.Adj u v) (hub : G.Adj u b) (hbv : b ≠ v) (hvc : G.Adj v c) (hcu : c ≠ u)
+    (he : s(u,v) ≠ s(o,i)) : Crossing (nniSwap G u v b c) P
+      (relocate u v b c o i) (relocate u v b c i o) := by
+  have same : u ∈ P ↔ v ∈ P := by
+    have h₁ := h.only u v huv
+    have h₂ := h.only v u huv.symm
+    grind [Sym2.eq_iff]
+  have keep (x y : V) : relocate u v b c x y ∈ P ↔ x ∈ P := by
+    unfold relocate
+    split_ifs <;> grind
+  refine ⟨(swapped_darts huv.ne hub hbv hvc hcu).mpr ⟨o, i, h.adj, rfl, rfl⟩,
+    fun ho => h.outside ((keep o i).mp ho), (keep i o).mpr h.inside, ?_⟩
+  intro x y hxy hx hy
+  obtain ⟨t, z, ha, rfl, rfl⟩ := (swapped_darts huv.ne hub hbv hvc hcu).mp hxy
+  obtain ⟨rfl, rfl⟩ := h.only t z ha (fun ht => hx ((keep t z).mpr ht)) ((keep z t).mp hy)
+  exact ⟨rfl, rfl⟩
+
+omit [DecidableEq X] in
+private theorem moved_side {T U : UnrootedBinaryTree X} {u v b c o i : T.V} (huv : T.G.Adj u v)
+    (hub : T.G.Adj u b) (hbv : b ≠ v) (hvc : T.G.Adj v c) (hcu : c ≠ u)
+    (φ : nniSwap T.G u v b c ≃g U.G) (hlab : ∀ x, φ (T.label x) = U.label x)
+    (h : T.G.Adj o i) (he : s(u,v) ≠ s(o,i)) :
+    U.G.Adj (φ (relocate u v b c o i)) (φ (relocate u v b c i o)) ∧
+    edgeSide T o i = edgeSide U (φ (relocate u v b c o i)) (φ (relocate u v b c i o)) := by
+  have hc := (shore_crossing T.isTree h).transfer huv hub hbv hvc hcu he
+  refine ⟨φ.map_adj hc.adj, ?_⟩
+  ext x
+  rw [mem_side, mem_side, hc.eq_shore (φ.isTree_iff.mpr U.isTree)]
+  simp only [shore, Set.mem_setOf_eq, ← hlab, φ.dist_eq]
+
+private theorem third_arm {T : UnrootedBinaryTree X} {u v b : T.V} (hu : T.G.degree u ≠ 1)
+    (hv : T.G.Adj u v) (hb : T.G.Adj u b) (hne : b ≠ v) : ∃ d, d ≠ v ∧ d ≠ b ∧ T.G.Adj u d ∧
+      ∀ z, T.G.Adj u z → z = v ∨ z = b ∨ z = d := by
+  classical
+  let S := (T.G.neighborFinset u).erase v
+  have hvm := (T.G.mem_neighborFinset u v).mpr hv
+  have hbm : b ∈ S := Finset.mem_erase.mpr ⟨hne, (T.G.mem_neighborFinset u b).mpr hb⟩
+  have hcard : (S.erase b).card = 1 := by
+    rw [Finset.card_erase_of_mem hbm, S, Finset.card_erase_of_mem hvm,
+      card_neighborFinset_eq_degree, T.degree_eq_three u hu]
+  obtain ⟨d, hd⟩ := Finset.card_eq_one.mp hcard
+  have hd' : d ∈ S.erase b := hd ▸ Finset.mem_singleton_self d
+  obtain ⟨hdb, hdS⟩ := Finset.mem_erase.mp hd'
+  obtain ⟨hdv, hdn⟩ := Finset.mem_erase.mp hdS
+  refine ⟨d, hdv, hdb, (T.G.mem_neighborFinset u d).mp hdn, fun z hz => ?_⟩
+  by_cases a : z = v
+  · exact Or.inl a
+  by_cases b' : z = b
+  · exact Or.inr (Or.inl b')
+  have hm : z ∈ S.erase b := Finset.mem_erase.mpr ⟨b',
+    Finset.mem_erase.mpr ⟨a, (T.G.mem_neighborFinset u z).mpr hz⟩⟩
+  exact Or.inr (Or.inr (Finset.mem_singleton.mp (hd ▸ hm)))
+
+omit [DecidableEq X] in
+private theorem arms_disjoint {T : UnrootedBinaryTree X} {u v b : T.V} (hv : T.G.Adj u v)
+    (hb : T.G.Adj u b) (hne : v ≠ b) : Disjoint (edgeSide T u v) (edgeSide T u b) := by
+  apply Finset.disjoint_left.mpr
+  intro x hx hy
+  have hux : u ≠ (T.label x : T.V) := by
+    intro he
+    have hs := mem_side.mp hx
+    simp [shore, ← he] at hs
+  obtain ⟨z, -, hz⟩ := toward_unique T.isTree hux
+  exact hne ((hz v ⟨hv, mem_side.mp hx⟩).trans (hz b ⟨hb, mem_side.mp hy⟩).symm)
+
+private theorem central_union {T : UnrootedBinaryTree X} {u v b d : T.V} (hu : T.G.degree u ≠ 1)
+    (hv : T.G.Adj u v) (hb : T.G.Adj u b) (hd : T.G.Adj u d) (hbv : b ≠ v) (hdv : d ≠ v)
+    (cover : ∀ z, T.G.Adj u z → z = v ∨ z = b ∨ z = d) :
+    edgeSide T u b ∪ edgeSide T u d = edgeSide T v u := by
+  rw [← compl_edgeSide T hv]
+  ext x
+  rw [Finset.mem_union, Finset.mem_compl]
+  constructor
+  · rintro (h | h)
+    · exact Finset.disjoint_left.mp (arms_disjoint hb hv hbv) h
+    · exact Finset.disjoint_left.mp (arms_disjoint hd hv hdv) h
+  · intro h
+    have hx : u ≠ (T.label x : T.V) := fun e => hu (e ▸ (T.label x).2)
+    obtain ⟨z, ⟨hz, hm⟩, -⟩ := toward_unique T.isTree hx
+    rcases cover z hz with rfl | rfl | rfl
+    · exact (h (mem_side.mpr hm)).elim
+    · exact Or.inl (mem_side.mpr hm)
+    · exact Or.inr (mem_side.mpr hm)
 
 end GraphNNI
 
