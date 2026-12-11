@@ -16,6 +16,7 @@
 
 - [The Cauchy–Pompeiu formula at the origin](integral-inv-mul-bar-deriv.md)
 - [The Cauchy–Pompeiu formula](cauchy-green-transform-bar-deriv.md)
+- [Green’s identities on the winding-one region of a plane cycle](green-identities-on-the-winding-one-region-of-a-cycle.md)
 
 ## Solving the `∂̄`-equation
 
