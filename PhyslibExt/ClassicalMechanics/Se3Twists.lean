@@ -221,15 +221,17 @@ private lemma hasDerivAt_homogeneousMatrix {R : ℝ → Mat₃} {p : ℝ → Vec
   · exact hasDerivAt_const t 0
   · exact hasDerivAt_const t ((1 : Matrix Unit Unit ℝ) i j)
 
-/-- The space twist has angular matrix `R' * Rᵀ` and spatial linear coordinate
-`p' - (R' * Rᵀ) *ᵥ p`. See `spaceTwist_spec` for the rigid-motion identity.
+/-- The angular coordinates of the space twist are `crossProductVee (R' * Rᵀ)`, and its spatial
+linear coordinate is `p' - (R' * Rᵀ) *ᵥ p`. Under the rotation-curve hypotheses of
+`spaceTwist_spec`, the angular block of its hat is `R' * Rᵀ`.
 Source: Lynch and Park, *Modern Robotics*, §3.3.2, (3.72). -/
 noncomputable def spaceTwist (R : ℝ → Mat₃) (p : ℝ → Vec₃) (t : ℝ) : Twist :=
   let Ω := deriv R t * (R t)ᵀ
   Sum.elim (crossProductVee Ω) (deriv p t - Ω *ᵥ p t)
 
-/-- The body twist has angular matrix `Rᵀ * R'` and linear coordinate `Rᵀ *ᵥ p'`.
-See `bodyTwist_spec` for the rigid-motion identity.
+/-- The angular coordinates of the body twist are `crossProductVee (Rᵀ * R')`, and its linear
+coordinate is `Rᵀ *ᵥ p'`. Under the rotation-curve hypotheses of `bodyTwist_spec`, the angular
+block of its hat is `Rᵀ * R'`.
 Source: Lynch and Park, *Modern Robotics*, §3.3.2, (3.69)–(3.71). -/
 noncomputable def bodyTwist (R : ℝ → Mat₃) (p : ℝ → Vec₃) (t : ℝ) : Twist :=
   Sum.elim (crossProductVee ((R t)ᵀ * deriv R t)) ((R t)ᵀ *ᵥ deriv p t)
