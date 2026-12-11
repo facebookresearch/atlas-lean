@@ -39,6 +39,8 @@ noncomputable section
 open Filter Matrix MeasureTheory Set
 open scoped ENNReal NNReal Topology
 
+namespace Domains.Biology.Biophysics
+
 namespace SemiMarkovJumpProcess
 
 /-- Lebesgue measure on the strictly positive waiting times $(0, \infty)$. -/
@@ -136,7 +138,8 @@ def stationaryVisit (P : SemiMarkovJumpProcess S) : S → ℝ :=
   P.existsUnique_stationaryVisit.exists.choose
 
 /-- The stationary visit distribution is positive, normalized and fixed by the embedded jump
-matrix. Source: Martínez et al. (2019), Eq. (18); strict positivity follows from irreducibility. -/
+matrix. Source: Martínez et al. (2019), Eq. (18), for stationarity; strict positivity is
+derived here from irreducibility. -/
 theorem stationaryVisit_spec (P : SemiMarkovJumpProcess S) :
     (∀ a, 0 < P.stationaryVisit a) ∧ ∑ a, P.stationaryVisit a = 1 ∧
       P.jumpMatrix *ᵥ P.stationaryVisit = P.stationaryVisit := by
@@ -165,8 +168,8 @@ Source: Martínez et al. (2019), following Eq. (19). -/
 def meanStepDuration (P : SemiMarkovJumpProcess S) : ℝ :=
   ∑ a, P.meanResidenceTime a * P.stationaryVisit a
 
-/-- The mean step duration $T$ is positive, since each residence-time mean and each stationary
-visit weight is positive. Source: Martínez et al. (2019), following Eq. (19). -/
+/-- The mean step duration $\mathcal T$ is positive. Derived here from $\tau_\alpha>0$ and
+$R_\alpha>0$; $\mathcal T$ is defined in the sentence after Eq. (19) of Martínez et al. (2019). -/
 theorem meanStepDuration_pos (P : SemiMarkovJumpProcess S) : 0 < P.meanStepDuration := by
   have : Nonempty S := Fintype.card_pos_iff.mp (lt_of_lt_of_le (by decide : 0 < 2) P.card_ge_two)
   exact Finset.sum_pos (fun a _ => mul_pos (P.finite_pos_mean a).2 (P.stationaryVisit_spec.1 a))
@@ -267,3 +270,5 @@ def TimeReversal.HasRelativeEntropyRate (r : P.TimeReversal) (v : EReal) : Prop 
   ∃ s, r.HasPerJumpRelativeEntropy s ∧ v = s / (P.meanStepDuration : EReal)
 
 end SemiMarkovJumpProcess
+
+end Domains.Biology.Biophysics
