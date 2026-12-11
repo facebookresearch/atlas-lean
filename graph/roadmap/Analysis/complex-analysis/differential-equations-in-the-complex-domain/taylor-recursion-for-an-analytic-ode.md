@@ -25,4 +25,4 @@ Attach the chain rule for a holomorphic function of several variables along a ho
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS Graduate Studies in Mathematics 140, author-hosted version, §4.1, Theorem 4.3, p. 115, (4.18)–(4.19); Taylor expansion (4.4), p. 112.
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §4.1, Theorem 4.3, (4.18)–(4.19), p. 115, and the expansion (4.4), p. 112. The existence-disc theorem supplies the analytic solution; for a solution already given, the recursion follows by differentiation and the chain rule, not from the radius estimate.

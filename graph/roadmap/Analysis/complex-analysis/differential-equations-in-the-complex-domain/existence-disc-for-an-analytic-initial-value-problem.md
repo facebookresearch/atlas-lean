@@ -24,7 +24,7 @@ Attach the complex Picard iteration estimates for the bidisc used in §4.1, pp. 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS Graduate Studies in Mathematics 140, author-hosted version, §4.1, Theorem 4.1, p. 113, (4.9); integral formulation (4.7), p. 112.
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §4.1, Theorem 4.1 and (4.9), p. 113, via (4.7) and the discussion on p. 112. The radius condition is written without division: for $M>0$ it is (4.9); for $M=0$ the field vanishes and the solution is constant on the full base disc (compare the zero-bound convention after (2.16), p. 37).
 
 ## Related topics
 

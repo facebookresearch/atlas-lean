@@ -10,4 +10,4 @@ Consider the equation $y''+p(z)y'+q(z)y=0$ at an isolated singular point, taken 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS Graduate Studies in Mathematics 140, author-hosted version, §4.2, pp. 116–118, (4.20) and (4.30); terminology of Problem 4.17, p. 129.
+- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §4.2, (4.20), p. 116, and (4.30), p. 117, for the scalar equation and its pole bounds; Theorems 4.5–4.6, pp. 119–122, for the Frobenius characterization. Problem 4.17, p. 129, uses the name ‘of Fuchs type’.
