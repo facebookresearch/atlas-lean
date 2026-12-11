@@ -3,6 +3,7 @@
 Discrete valuation rings and general valuation rings, their completions and finite extensions, residue fields, Hensel's lemma and the Krull–Akizuki theorem.
 
 - [Discrete valuation rings as power series quotients](discrete-valuation-rings-as-power-series-quotien/README.md)
+- [Rank-one valuations](rank-one-valuations/README.md)
 - [Discrete valuation rings at height-one primes](discrete-valuation-rings-at-height-one-primes/README.md)
 - [Henselian rings and Hensel's lemma](henselian-rings-and-hensel-s-lemma/README.md)
 - [Finite extensions of complete discrete valuation rings](finite-extensions-of-complete-discrete-valuation/README.md)
