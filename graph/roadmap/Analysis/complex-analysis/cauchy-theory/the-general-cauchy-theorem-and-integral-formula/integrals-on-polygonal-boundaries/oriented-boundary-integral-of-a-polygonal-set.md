@@ -14,6 +14,7 @@ $$
 - [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): the closed polygonal set equals the closure of its interior.
 - [Interior of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): the interior specifies the filled side.
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): the boundary is partitioned into edges.
+- [Closed segment in the plane](../../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/segment.md): identify the complex plane with the real plane and use the affine segment from $a$ to $b$.
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): the integrand is continuous on the boundary.
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): each edge uses the oriented real parameter integral.
 
