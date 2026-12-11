@@ -1,6 +1,6 @@
 # The M/G/1 queue
 
-- [Positive recurrence of the M/G/1 departure chain](positive-recurrence-of-the-mg1-departure-chain.md)
+- [Departure-chain stability and convergence](departure-chain-stability/README.md)
 - [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-queue-length-transform.md)
 - [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-formula-for-the-sojourn-time.md)
 - [Pollaczek–Khinchine formula for the waiting time](pollaczek-khinchine-formula-for-the-waiting-time.md)
