@@ -151,14 +151,10 @@ theorem integral_geometricCompletionTime {p : unitInterval} (hp : p ≠ 0) (L : 
   exact (hasSum_geometricCompletionTime hp L).unique
     (tail_hasSum (sub_nonneg.mpr p.2.2) (sub_lt_self 1 hpos) L)
 
-private theorem tail_le_mul (L : ℕ) {x : ℝ} (hx : 0 ≤ x) (h1 : x ≤ 1) :
+private theorem tail_le_mul (L : ℕ) {x : ℝ} (hx : x ≤ 1) :
     1 - (1 - x) ^ L ≤ L * x := by
-  induction L with
-  | zero => simp
-  | succ L ih =>
-    rw [pow_succ, Nat.cast_succ]
-    nlinarith [mul_nonneg hx (sub_nonneg.mpr (pow_le_one₀ (sub_nonneg.mpr h1)
-      (sub_le_self 1 hx) (n := L)))]
+  rw [sub_le_comm]
+  simpa only [mul_neg, ← sub_eq_add_neg] using one_add_mul_le_pow (a := -x) (by linarith) L
 
 /-- For `L ≥ 1` independent geometric failure counts with common success probability `0 < p ≤ 1`,
 the expected last first-success trial is at most `⌈log L / p⌉ + 1/p`.
@@ -197,7 +193,7 @@ theorem integral_geometricCompletionTime_le {p : unitInterval} (hp : p ≠ 0) {L
   · calc ∑' t, f (t + n) ≤ ∑' t : ℕ, q ^ t := by
            refine ((summable_nat_add_iff n).mpr hf.summable).tsum_le_tsum (fun t => ?_) hgeom
            calc f (t + n) ≤ L * q ^ (t + n) :=
-                  tail_le_mul L (pow_nonneg hq _) (pow_le_one₀ hq hq'.le)
+                  tail_le_mul L (pow_le_one₀ hq hq'.le)
                 _ = ((L : ℝ) * q ^ n) * q ^ t := by rw [pow_add]; ring
                 _ ≤ 1 * q ^ t := mul_le_mul_of_nonneg_right hsmall (pow_nonneg hq _)
                 _ = _ := one_mul _
