@@ -30,9 +30,10 @@ with no input and an entirely blank tape. It seeds a literal zero and a pending 
 commits each pending bit $b$ in turn, appends pending copies of $b$ and its complement, and
 returns to the next pending cell. Symbols $1,2$ encode literal bits; $3,4$ encode pending bits.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 3(d), printed
-p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-Our finite table uses the canonical integer-indexed tape, but never needs its negative side. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 6, Exercise 3(d), p.
+17, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
+asks for a machine whose output prefixes eventually stabilize. The transition table and queue
+construction are defined here. -/
 def thueMorsePrinter : Machine where
   extraSymbols := 2
   extraStates := 7
@@ -215,9 +216,10 @@ $t \ge n^2$ each cell $i$ with $0 \le i<n$ contains the literal bit determined b
 the number of ones in the binary expansion of $i$ (one for odd parity). This equality concerns
 the tape symbol itself, not a projection that discards work marks.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 3(d), printed
-p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-Indices start at zero and the square is a sufficient stabilization time, not a minimality claim. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 6, Exercise 3(d), p.
+17, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
+asks for eventual stabilization of each prefix and specifies the stream by binary digit
+parity. The explicit square-time guarantee for this printer is proved here. -/
 theorem thueMorsePrinter_stabilizes (n t : ℕ) (ht : n ^ 2 ≤ t) (i : Fin n) :
     (run thueMorsePrinter [] t).tape i = inputSymbol thueMorsePrinter (thueMorse i) := by
   cases n with
@@ -234,11 +236,10 @@ theorem thueMorsePrinter_stabilizes (n t : ℕ) (ht : n ^ 2 ≤ t) (i : Fin n) :
 /-- **The printer stays on the right half of the tape.** At every time on blank input this
 finite one-head machine is running and its integer head coordinate is nonnegative.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercises (standard
-machines there have one semi-infinite tape) and Exercise 3(d), printed p. 17 (PDF p. 118),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>; the source does not
-state this property of this machine. Time counts individual write-and-move transitions of the
-canonical machine. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 6, Exercise 3(d), p.
+17, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
+uses the standard semi-infinite tape. That this particular integer-tape printer runs forever
+without visiting a negative position is proved here. -/
 theorem thueMorsePrinter_safe (t : ℕ) :
     ¬Halted (run thueMorsePrinter [] t) ∧ 0 ≤ (run thueMorsePrinter [] t).head := by
   induction t with
