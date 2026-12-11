@@ -243,6 +243,26 @@ mixed entries derived here. -/
 noncomputable def hessian (x : LivingPopulation S) (i j k : S) : ℝ :=
   -(jacobian x i j + jacobian x i k) / total x
 
+private theorem ratio_partials (u N d e : ℝ) (hN : N ≠ 0) :
+    let f := fun t : ℝ => (u + t * d) / (N + t)
+    HasDerivAt f ((d - u / N) / N) 0 ∧
+      HasDerivAt (fun t => (e - f t) / (N + t))
+        (-((e - u / N) / N + (d - u / N) / N) / N) 0 := by
+  intro f
+  have hd := (hasDerivAt_id (0 : ℝ)).const_add N
+  have hu := ((hasDerivAt_id (0 : ℝ)).mul_const d).const_add u
+  have h₁ : HasDerivAt f ((d * N - u) / N ^ 2) 0 := by
+    simpa [f] using hu.fun_div hd (by simpa using hN)
+  have eq₁ : (d * N - u) / N ^ 2 = (d - u / N) / N := by field_simp; ring
+  rw [eq₁] at h₁
+  refine ⟨h₁, ?_⟩
+  have h₂ : HasDerivAt (fun t => (e - f t) / (N + t))
+      ((-((d - u / N) / N) * N - (e - u / N)) / N ^ 2) 0 := by
+    simpa [f] using (h₁.const_sub e).fun_div hd (by simpa using hN)
+  convert h₂ using 1
+  field_simp
+  ring
+
 /-- At nonnegative counts of positive total and for any coordinates `i,j,k`, varying count `k`
 by `t` differentiates the frequency of `i` to `Jᵢₖ` and its `j`-partial to `Hᵢⱼₖ` at zero.
 The rational expressions use the ambient extension, also at boundary points of the orthant.
@@ -252,21 +272,8 @@ theorem normalization_partials (x : LivingPopulation S) (i j k : S) :
     HasDerivAt g (jacobian x i k) 0 ∧
       HasDerivAt (fun t => ((if i = j then 1 else 0) - g t) / (total x + t))
         (hessian x i j k) 0 := by
-  dsimp only
-  have hn : total x ≠ 0 := x.property.ne'
-  have hd := (hasDerivAt_id (0 : ℝ)).const_add (total x)
-  have hu := ((hasDerivAt_id (0 : ℝ)).mul_const (if i = k then (1 : ℝ) else 0)).const_add
-    (x.val i : ℝ)
-  have h := hu.fun_div hd (by simpa using hn)
-  have h₁ : HasDerivAt (fun t : ℝ =>
-      ((x.val i : ℝ) + t * (if i = k then (1 : ℝ) else 0)) / (total x + t))
-      (jacobian x i k) 0 := by
-    convert h using 1
-    by_cases hik : i = k <;> simp [jacobian, frequency, id, hik] <;> field_simp <;> ring
-  refine ⟨h₁, ?_⟩
-  convert (h₁.const_sub (if i = j then (1 : ℝ) else 0)).fun_div hd (by simpa using hn) using 1
-  by_cases hij : i = j <;> by_cases hik : i = k <;>
-    simp [hessian, jacobian, frequency, id, hij, hik] <;> field_simp <;> ring
+  exact ratio_partials (x.val i) (total x) (if i = k then 1 else 0) (if i = j then 1 else 0)
+    x.property.ne'
 
 /-- At nonnegative counts of positive total, the frequency drift obtained from count drift `μ`
 and count covariance `C` is `Σⱼ Jᵢⱼ μⱼ + (1/2)Σⱼₖ Hᵢⱼₖ Cⱼₖ` on a finite state space.
@@ -519,6 +526,7 @@ theorem symmetric_stationary_growth :
   have hg : 3 < g := Real.lt_sqrt_of_sq_lt (by norm_num)
   have hsq : g ^ 2 = 761 := Real.sq_sqrt (by norm_num)
   let a : ℝ≥0 := ⟨11 + g, by linarith⟩
+  have av : (a : ℝ) = 11 + g := rfl
   let n : Range Bool → ℝ≥0 := fun i => if i = widespread then 20 else a
   have ha (k : Bool) : n (endemic k) = a := by cases k <;> rfl
   have hw : n widespread = 20 := by simp [n]
@@ -532,11 +540,11 @@ theorem symmetric_stationary_growth :
   have hgrowth : 0 < growth := div_pos (sub_pos.mpr hg) (by norm_num)
   have he (k : Bool) : countDrift (channel r n) (endemic k) = growth * (n (endemic k) : ℝ) := by
     rw [(twoRegion_countDrift r n).1, ha, hw]
-    norm_num [r, a, growth]
+    norm_num [r, av, growth]
     nlinarith only [hsq]
   have hew : countDrift (channel r n) widespread = growth * (n widespread : ℝ) := by
     rw [(twoRegion_countDrift r n).2, ha, ha, hw]
-    norm_num [r, a, growth]
+    norm_num [r, av, growth]
     ring
   have eig (i : Range Bool) : countDrift (channel r n) i = growth * (n i : ℝ) := by
     have casesRange : ∀ i : Range Bool, i = endemic false ∨ i = endemic true ∨ i = widespread := by
