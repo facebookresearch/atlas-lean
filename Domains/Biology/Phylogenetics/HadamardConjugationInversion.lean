@@ -162,7 +162,8 @@ Sources: Sumner, Jarvis and Holland, arXiv:1212.3888, §§3, 5; exponent-two for
 theorem pattern_hadamard_conjugation [DecidableEq G] (htwo : ∀ x : X, x + x = 0)
     (s : E → G →+ X) (q : E → G → ℝ) :
     let Q := fun x => (patternGenerator s q x : ℂ)
-    let p := patternWeight s (fun e i => NormedSpace.exp (Matrix.circulant (fun g => (q e g : ℂ))) i 0)
+    let p := patternWeight s (fun e i =>
+      NormedSpace.exp (Matrix.circulant (fun g => (q e g : ℂ))) i 0)
     (∀ χ, dftFun p χ = (Real.exp (dftFun Q χ).re : ℂ)) ∧
     (∀ x, p x = (Fintype.card X : ℂ)⁻¹ * ∑ χ : AddChar X ℂ,
       star (χ x) * (Real.exp (dftFun Q χ).re : ℂ)) ∧
@@ -170,7 +171,8 @@ theorem pattern_hadamard_conjugation [DecidableEq G] (htwo : ∀ x : X, x + x = 
       star (χ x) * (Real.log (dftFun p χ).re : ℂ) := by
   dsimp only
   rw [pattern_forward]
-  have hc : patternGenerator s (fun e g => (q e g : ℂ)) = fun x => (patternGenerator s q x : ℂ) := by
+  have hc : patternGenerator s (fun e g => (q e g : ℂ)) =
+      fun x => (patternGenerator s q x : ℂ) := by
     funext x
     simp [patternGenerator, apply_ite]
   rw [hc]
@@ -297,8 +299,8 @@ theorem ternary_rate_collision :
     · change χ 1 = 1 at h
       simp [h] <;> ring_nf <;> simp
     · have hlin : c ^ 2 + c + 1 = 0 := by
-        apply (mul_eq_zero.mp (show (c - 1) * (c ^ 2 + c + 1) = 0 by linear_combination hc)).resolve_left
-        exact sub_ne_zero.mpr h
+        have hf : (c - 1) * (c ^ 2 + c + 1) = 0 := by linear_combination hc
+        exact (mul_eq_zero.mp hf).resolve_left (sub_ne_zero.mpr h)
       let s : ℂ := Real.sqrt 3
       have hsq : (c - c ^ 2) ^ 2 = -3 := by
         linear_combination (c ^ 2 - 3 * c + 3) * hlin

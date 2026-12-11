@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Analysis.Fourier.FiniteAbelianDFT
 public import Mathlib.LinearAlgebra.Matrix.Circulant
+public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import MathlibExt.Analysis.Normed.Algebra.MatrixExponentialIntertwining
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -43,11 +44,12 @@ theorem dft_exp_circulant_col (q : G → ℂ) (j : G) (χ : AddChar G ℂ) :
     rw [Matrix.diagonal_mul, Matrix.mul_apply, dftFun, Finset.sum_mul]
     apply Fintype.sum_equiv (Equiv.addRight k)
     intro x
-    simp [H, AddChar.map_add_eq_mul, mul_comm, mul_left_comm, mul_assoc]
+    simp [H, AddChar.map_add_eq_mul, mul_comm, mul_left_comm]
   have he := congrArg (fun M : Matrix (AddChar G ℂ) G ℂ => M χ j)
     (Matrix.exp_mul_eq_mul_exp_of_mul_eq h)
-  rw [Matrix.exp_diagonal] at he
-  simp only [Matrix.diagonal_mul, Matrix.mul_apply] at he
+  change (NormedSpace.exp (Matrix.diagonal (dftFun q)) * H) χ j =
+    (H * NormedSpace.exp (Matrix.circulant q)) χ j at he
+  rw [Matrix.exp_diagonal, Matrix.diagonal_mul, Matrix.mul_apply] at he
   have hev : NormedSpace.exp (dftFun q) χ = Complex.exp (dftFun q χ) := by
     rw [Complex.exp_eq_exp_ℂ]
     exact NormedSpace.map_exp (Pi.evalRingHom (fun _ : AddChar G ℂ => ℂ) χ)
@@ -71,8 +73,9 @@ theorem conjugation_of_mem_strip (q : G → ℂ)
   constructor
   · simpa only [dft_exp_circulant_col, AddChar.map_zero_eq_one, mul_one] using
       dft_inversion (fun i => NormedSpace.exp (Matrix.circulant q) i 0) x
-  · simpa only [dft_exp_circulant_col, AddChar.map_zero_eq_one, mul_one,
-      Complex.log_exp (abs_lt.mp (h _)).1 (abs_lt.mp (h _)).2.le] using dft_inversion q x
+  · have hl (χ : AddChar G ℂ) : Complex.log (Complex.exp (dftFun q χ)) = dftFun q χ :=
+      Complex.log_exp (abs_lt.mp (h χ)).1 (abs_lt.mp (h χ)).2.le
+    simpa only [dft_exp_circulant_col, AddChar.map_zero_eq_one, mul_one, hl] using dft_inversion q x
 
 /-- For a finite abelian group of exponent dividing two (`x + x = 0` for all `x`) and any real
 kernel `q`, let `p` be the first column of the exponential of `Q i j = q (i - j)`. Its Fourier

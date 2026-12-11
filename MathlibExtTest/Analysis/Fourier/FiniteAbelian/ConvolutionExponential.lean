@@ -26,6 +26,7 @@ example (t : ℝ) (χ : AddChar (ZMod 2) ℂ) :
 
 -- Column translation matters away from the origin: zero generator gives the original character.
 example (j : ZMod 3) (χ : AddChar (ZMod 3) ℂ) :
-    dftFun (fun i => NormedSpace.exp (Matrix.circulant (fun _ : ZMod 3 => (0 : ℂ))) i j) χ = χ j := by
+    dftFun (fun i => NormedSpace.exp (Matrix.circulant (fun _ : ZMod 3 => (0 : ℂ))) i j) χ =
+      χ j := by
   rw [dft_exp_circulant_col]
   simp [dftFun]
