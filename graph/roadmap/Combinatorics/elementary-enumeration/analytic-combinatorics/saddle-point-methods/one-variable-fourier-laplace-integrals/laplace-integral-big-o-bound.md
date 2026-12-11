@@ -4,7 +4,9 @@ Let $\varepsilon>0$, let $k\ge1$ be an integer and let $\ell>0$ be real. Let $A:
 
 $$\int_0^\varepsilon A(x)\,e^{-\lambda\phi(x)}\,dx=O\!\left(\lambda^{-(1+\ell)/k}\right).$$
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Change of variables in the Lebesgue integral on the line](../../../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md)
 
