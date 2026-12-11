@@ -1909,7 +1909,12 @@ private lemma residualPost_nonneg {m k : ℕ} (M : Machine m k) (lo hi η : ℚ)
     (a : Option (Option Bool)) : 0 ≤ residualPost M lo hi η s a := by
   cases a with
   | none => exact le_rfl
-  | some a => unfold residualPost; split <;> first | exact driveTap_nonneg _ _ _ _ _ | exact le_rfl
+  | some a =>
+    unfold residualPost
+    split
+    · rename_i r _
+      exact driveTap_nonneg lo hi η s.control r
+    · exact le_rfl
 
 /-- Enter the padding phase without altering the registered upper comparator. `u` may be
 true on the final tick of a state update, even when the boundary state cells are silent.
@@ -2031,7 +2036,8 @@ private lemma pad_snapshot {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo 
   | zero => simp [Function.iterate_zero]
   | succ n =>
     rw [Function.iterate_succ_apply, idle_upper_start, idle_once hη hh, idle_many hη hh]
-    simp only [Nat.succ_ne_zero, decide_false, Bool.and_false, upper_false, Function.iterate_succ_apply]
+    simp only [Nat.succ_ne_zero, decide_false, Bool.and_false, upper_false,
+      Function.iterate_succ_apply]
 
 private lemma unread_step {m k : ℕ} (M : Machine m k) (c d : Config m k) (a : Option Bool)
     (h : machineStep M c = some (a, d)) :
@@ -2315,7 +2321,9 @@ theorem fullPeriod_regular_noPadding {m k : ℕ} (M : Machine m k) {lo hi η : �
   change runPeriod M lo hi η s = some ((some (some bit),
     upperStart m (_ && decide (_ = 0)) (snapshot lo η (move c r w) _)), 0) at h
   change runPeriod M lo hi η s = _
-  simpa only [cost, Nat.sub_self, decide_true, Bool.and_true, Option.isNone_some, Bool.false_eq_true,
-    ↓reduceIte, Function.iterate_zero, id_eq, residualPost, query, hr, Option.toList_some] using h
+  dsimp only [s] at cost query h ⊢
+  simpa only [cost, Nat.sub_self, decide_true, Bool.and_true, Option.isNone_some,
+    Bool.false_eq_true, ↓reduceIte, Function.iterate_zero, id_eq, residualPost, query, hr,
+    Option.toList_some] using h
 
 end STDPCounterMachine
