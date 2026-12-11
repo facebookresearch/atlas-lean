@@ -25,6 +25,14 @@ example : ∫⁻ _ : Unit, (∞ : ℝ≥0∞) ∂(Measure.sum (fun _ : Unit ↦ 
     ∑' _ : Unit, (0 : ℝ≥0∞) * ∞ :=
   lintegral_weighted_point_masses (fun _ : Unit ↦ ()) (fun _ ↦ 0) (fun _ ↦ ∞)
 
+-- The setwise specification on the power set suffices, without a Dirac-sum hypothesis.
+example (μ : Measure Bool)
+    (hμ : ∀ E : Set Bool, μ E = ∑' b : E, (if b.val then (2 : ℝ≥0∞) else 3)) :
+    ∫⁻ b, (if b then (5 : ℝ≥0∞) else 1) ∂μ = 13 := by
+  rw [lintegral_weighted_counting_of_apply (fun b : Bool ↦ if b then 2 else 3)
+    (fun b : Bool ↦ if b then 5 else 1) μ hμ]
+  norm_num [tsum_fintype, Fintype.sum_bool]
+
 -- On the reals uncountably many nonzero weights rule out s-finiteness, even if they are all one.
 example : ¬SFinite (Measure.sum (fun x : ℝ ↦ (1 : ℝ≥0∞) • Measure.dirac x)) := by
   intro h

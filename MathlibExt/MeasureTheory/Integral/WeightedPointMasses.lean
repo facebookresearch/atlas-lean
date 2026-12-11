@@ -14,8 +14,9 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 /-!
 # Integration and finiteness for weighted point masses
 
-Only the support of the weights matters for s-finiteness. For σ-finiteness the mass at each
-individual point must also be finite. There is no countability assumption on the ambient space.
+For one weight per point and measurable singletons, s-finiteness is equivalent to countability
+of the nonzero support. For σ-finiteness every weight must also be finite. The ambient space
+need not be countable.
 -/
 
 public section
@@ -54,6 +55,27 @@ theorem lintegral_weighted_point_masses [MeasurableSingletonClass X] (a : ι →
     (f : X → ℝ≥0∞) :
     ∫⁻ x, f x ∂(Measure.sum (fun i ↦ w i • Measure.dirac (a i))) = ∑' i, w i * f (a i) := by
   simp [lintegral_sum_measure, lintegral_smul_measure, lintegral_dirac]
+
+/-- **Integration from the setwise formula for weighted counting measure.**
+Equip $X$ with its power-set σ-algebra. Let $w,f:X\to[0,\infty]$ be arbitrary, and suppose a
+measure $\mu$ satisfies $\mu(E)=\sum_{x\in E}w(x)$ for every $E\subseteq X$. Then
+$\int_X f\,d\mu=\sum_{x\in X}w(x)f(x)$. Both sums use the supremum of finite subsums, with
+zero times infinity equal to zero.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3A, Exercise 7,
+p. 85, https://measure.axler.net/. -/
+theorem lintegral_weighted_counting_of_apply [DiscreteMeasurableSpace X] (w f : X → ℝ≥0∞)
+    (μ : Measure X) (hμ : ∀ E : Set X, μ E = ∑' x : E, w x) :
+    ∫⁻ x, f x ∂μ = ∑' x, w x * f x := by
+  classical
+  have eqn : μ = Measure.sum (fun x ↦ w x • Measure.dirac x) := by
+    ext E hE
+    rw [hμ, tsum_subtype, Measure.sum_apply _ hE]
+    apply tsum_congr
+    intro x
+    by_cases hx : x ∈ E <;> simp [Measure.dirac_apply' _ hE, hx]
+  rw [eqn]
+  exact lintegral_weighted_point_masses id w f
 
 private lemma sum_weights_support (w : X → ℝ≥0∞) :
     Measure.sum (fun x : X ↦ w x • Measure.dirac x) =
