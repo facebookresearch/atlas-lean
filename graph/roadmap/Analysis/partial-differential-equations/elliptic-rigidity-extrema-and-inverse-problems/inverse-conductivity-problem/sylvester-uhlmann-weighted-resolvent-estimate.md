@@ -2,7 +2,7 @@
 
 For $-1 < \delta < 0$ and large null frequencies $\zeta \in \mathbb{C}^d$ ($\zeta \cdot \zeta = 0$), Faddeev's operator $G_\zeta = (-\Delta - 2\zeta \cdot \nabla)^{-1}$ maps $L^2_{\delta+1}(\mathbb{R}^d)$ boundedly into $L^2_\delta(\mathbb{R}^d)$ with norm decaying as $O(|\zeta|^{-1})$.
 
-**Theorem (Sylvester–Uhlmann, 1987).** Let $d \ge 2$ and fix $-1 < \delta < 0$. There exists a constant $C = C(d, \delta) < \infty$ such that for every $\zeta \in \mathbb{C}^d$ satisfying $\zeta \cdot \zeta = 0$ and $|\zeta| \ge 1$, the [Faddeev inverse operator](weighted-l2-spaces-and-faddeev-operator.md) $G_\zeta$ extends to a unique bounded linear operator $G_\zeta : L^2_{\delta+1}(\mathbb{R}^d) \to L^2_\delta(\mathbb{R}^d)$ satisfying $L_\zeta(G_\zeta f) = f$ in $\mathcal{S}'(\mathbb{R}^d)$ and
+**Theorem (Sylvester–Uhlmann, 1987).** Let $d \ge 2$ and fix $-1 < \delta < 0$. There exists a constant $C = C(d, \delta) < \infty$ such that for every $\zeta \in \mathbb{C}^d$ satisfying $\zeta \cdot \zeta = 0$ and $|\zeta| \ge 1$, the [Faddeev inverse operator](weighted-l-2-delta-spaces.md) $G_\zeta$ extends to a unique bounded linear operator $G_\zeta : L^2_{\delta+1}(\mathbb{R}^d) \to L^2_\delta(\mathbb{R}^d)$ satisfying $L_\zeta(G_\zeta f) = f$ in $\mathcal{S}'(\mathbb{R}^d)$ and
 
 $$
 \|G_\zeta f\|_{L^2_\delta(\mathbb{R}^d)} \le \frac{C(d, \delta)}{|\zeta|}\, \|f\|_{L^2_{\delta+1}(\mathbb{R}^d)} \qquad \bigl(f \in L^2_{\delta+1}(\mathbb{R}^d)\bigr).
@@ -12,11 +12,19 @@ $$
 
 ## Depends on
 
-- [Weighted $L^2_\delta$ spaces and the conjugated Faddeev Laplacian](weighted-l2-spaces-and-faddeev-operator.md)
+- [Weighted $L^2_\delta$ spaces](weighted-l-2-delta-spaces.md)
+- [Conjugated Laplacian for a null frequency](conjugated-laplacian-for-a-null-frequency.md)
+- [Characteristic set of the conjugated Laplacian](characteristic-set-of-the-conjugated-laplacian.md)
+- [Inverse Faddeev symbol is locally integrable](inverse-faddeev-symbol-is-locally-integrable.md)
+- [Faddeev inverse operator](faddeev-inverse-operator.md)
 
 ## Proof depends on
 
-- [Weighted $L^2_\delta$ spaces and the conjugated Faddeev Laplacian](weighted-l2-spaces-and-faddeev-operator.md)
+- [Weighted $L^2_\delta$ spaces](weighted-l-2-delta-spaces.md)
+- [Conjugated Laplacian for a null frequency](conjugated-laplacian-for-a-null-frequency.md)
+- [Characteristic set of the conjugated Laplacian](characteristic-set-of-the-conjugated-laplacian.md)
+- [Inverse Faddeev symbol is locally integrable](inverse-faddeev-symbol-is-locally-integrable.md)
+- [Faddeev inverse operator](faddeev-inverse-operator.md)
 
 ## Sources
 
