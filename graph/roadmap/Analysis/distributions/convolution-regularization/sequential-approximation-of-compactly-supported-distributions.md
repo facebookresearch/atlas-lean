@@ -28,8 +28,8 @@ The functions $h$ testing the convergence need not have compact support.
 
 ## Expansion
 
-Attach the compact-support-dual version of the mollifier convergence theorem invoked in Dyatlov’s second proof of Proposition 8.3, p. 88; Theorem 6.7 on p. 71 itself gives convergence against compactly supported tests.
+Attach the common-support cutoff step of Proposition 4.15, p. 51, to the compact-test convergence in Theorem 6.7: for $f_j=T*k_{1/j}$ all supports lie in $\operatorname{supp}T+\overline B(0,1)$, so a single cutoff equal to one near that compact set turns each smooth test into a compactly supported one without changing any pairing.
 
 ## Sources
 
-- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=88), 1 December 2026, §8.1, Proposition 8.3, second proof, p. 88 (the sequence of smooth approximants); §6.2, p. 71 (density in the compact-support dual); §4.2, Definition 4.8, p. 48 (testing on smooth functions), and §2.1, (2.3)–(2.4), p. 28.
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=88), 1 December 2026, §8.1, Proposition 8.3, second proof, p. 88 (the sequence of smooth approximants); §6.2, p. 71 (density in the compact-support dual); §4.2, Definition 4.8, p. 48 (testing on smooth functions), and §2.1, (2.3)–(2.4), p. 28. See also [§4.2, Proposition 4.15](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=51), p. 51, for the common-support characterization of convergence in the compact-support dual.
