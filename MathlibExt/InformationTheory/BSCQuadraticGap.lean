@@ -18,9 +18,12 @@ import Mathlib.Tactic
 /-!
 # A quadratic achievable BSC error exponent in the gap to capacity
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.3, p. 129.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.3, p. 129. The exercise asks for a quadratic
+achievable error exponent at a small gap below binary symmetric channel capacity. Here a finite
+random-coding estimate gives such a maximal-error bound for fixed interior crossover
+probability.
 -/
 
 public section
@@ -46,9 +49,11 @@ def received (x z : Fin n → Bool) (i : Fin n) : Bool := if z i then !(x i) els
 radius $e$, return the unique label within Hamming distance $e$ of the received word. Report
 failure when there are no such labels or when more than one qualifies.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.3, p. 129 (threshold decoder). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.3, p. 129. The exercise asks for a capacity-gap
+achievability bound. Here the chosen decoder returns a label only if it is the unique one in an
+integer-radius ball; that decoder convention is part of this proof. -/
 def decode (C : Fin M → Fin n → Bool) (e : ℕ) (y : Fin n → Bool) : Option (Fin M) :=
   let S := univ.filter fun i ↦ hammingDist y (C i) ≤ e
   if h : S.Nonempty then if S.card = 1 then some (S.min' h) else none else none
@@ -176,9 +181,12 @@ radius $\lfloor rn\rfloor$ has maximal error at most twice the sum of the displa
 and collision bounds. The channel independently flips each bit with probability $p$; $h(r)$
 is binary entropy in nats. The factor two outside the sum comes from retaining half the labels.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.3, p. 129 (finite achievability estimate). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.3, p. 129. The exercise asks for an asymptotic
+exponent. Here the proof bounds finite maximal error using a noise tail and a random-code
+collision term, with the outer factor two from expurgation; h in this estimate is entropy in
+nats. -/
 theorem exists_bsc_radius (n M : ℕ) (hn : 0 < n) (p : unitInterval) {r : ℝ}
     (hpr : (p : ℝ) < r) (hr : r ≤ 1 / 2) : ∃ C : Fin M → Fin n → Bool, ∀ m,
     (randomSubsetLaw fun _ : Fin n ↦ p).real
@@ -226,9 +234,12 @@ rate at least $1-h(p)/\ln2-\varepsilon$ has error at most $\exp(-c\varepsilon^2 
 message under iid bit flips. The decoder radius is $\lfloor(p+a\varepsilon)n\rfloor$; rate is
 measured in bits per use and $h$ in nats. This is an achievable exponent, not a matching converse.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.3, p. 129 (positive part at interior crossover).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.3, p. 129. The exercise asks for achievability
+with a quadratic gap exponent for 0≤p<1/2 and small gaps. Here for fixed 0<p<1/2, bit rate at
+least 1−h(p)/ln 2−ε and a rounded radius give error at most exp(−cε²n) on each message for
+sufficiently large n, not a sharp converse exponent.
 -/
 theorem capacity_gap_quadratic (p : unitInterval) (hp : 0 < (p : ℝ)) (hp' : (p : ℝ) < 1 / 2) :
     ∃ c > (0 : ℝ), ∃ a > (0 : ℝ), ∃ ε₀ > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
