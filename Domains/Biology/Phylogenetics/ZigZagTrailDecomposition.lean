@@ -213,7 +213,9 @@ def subdivisionTreeEquiv [Finite V] {r : V} {X : Set V} (h : IsBinaryOn G r X) :
     (subdivisionTree_iff_admissible G h _).mpr fun e =>
       (local_congr G (S := (F (G.zigZagGraph.connectedComponentMk e)).val)
         (T := {f | f ∈ (F (G.zigZagGraph.connectedComponentMk f)).val}) (e := e) fun f hf => by
-          simp only [Set.mem_setOf_eq, hf]).mp ((F _).2.2 e rfl)⟩
+          change f ∈ (F (G.zigZagGraph.connectedComponentMk e)).1 ↔
+            f ∈ (F (G.zigZagGraph.connectedComponentMk f)).1
+          rw [hf]).mp ((F _).2.2 e rfl)⟩
   left_inv S := Subtype.ext <| Set.ext fun _ => ⟨And.left, fun hs => ⟨hs, rfl⟩⟩
   right_inv F := by
     funext C
