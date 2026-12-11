@@ -12,11 +12,11 @@ is finite. Equivalently, the essential minimum $\mu^{\mathrm{ess}}_{\hat{h}}(C)$
 
 ## Expansion
 
-Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}}(C) = 0$ by comparing equidistribution limits on $C^g$ and $J_C$ via the sum morphism (Ullmo 1998, §3 Proposition 3.1 and §4). A complete expansion requires:
+Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}}(C) = 0$ by comparing equidistribution limits on $C^g$ and $J_C$ via the sum morphism (Ullmo 1998, §3 and §4). A complete expansion requires:
 
-- constructing from a generic sequence of small points on $C$ a generic sequence of small points on $C^g$ mapping onto $J_C$ under the sum morphism $\phi \colon C^g \to J_C$, $(x_1, \dots, x_g) \mapsto \sum_{i=1}^g j_{D_0}(x_i)$;
+- constructing from a generic sequence of small points on $C$ a generic sequence of small points on $C^g$ mapping onto $J_C$ under the sum morphism $\phi \colon C^g \to J_C$, $(x_1, \dots, x_g) \mapsto \sum_{i=1}^g j_{D_0}(x_i)$ (Ullmo 1998, §3, Proposition 3.1);
 - applying Szpiro–Ullmo–Zhang equidistribution simultaneously to $C^g$ (with the product measure $\mu_C^{\otimes g}$) and to $J_C$ (with its normalized Haar measure $\mu_{J_C}$);
-- proving that $\phi^*(\mu_{J_C})$ does not coincide with $\mu_C^{\otimes g}$ when $g \ge 2$ by comparing the ramification locus of $\phi$ with the strictly positive Arakelov form $\mu_C$ (Ullmo 1998, §3, Proposition 3.1; Zhang 1998 later introduced the difference map $Y^m \to A^{m-1}$ for general subvarieties of abelian varieties).
+- proving that $\phi^*(\mu_{J_C})$ does not coincide with $\mu_C^{\otimes g}$ when $g \ge 2$ by comparing the ramification locus of $\phi$ with the strictly positive Arakelov form $\mu_C$ (Ullmo 1998, §4, Lemme 4.4 and the proof of Théorème 1.1; Zhang 1998 later introduced the difference map $Y^m \to A^{m-1}$ for general subvarieties of abelian varieties).
 
 ## Depends on
 
