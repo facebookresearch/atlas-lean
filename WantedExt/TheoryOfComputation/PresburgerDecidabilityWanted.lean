@@ -16,32 +16,13 @@ public import CSLibExt.Logics.FirstOrder.Arithmetic
 public import CSLibExt.Logics.FirstOrder.Consistency
 public import Mathlib.Computability.RE
 public import Mathlib.ModelTheory.Semantics
+public import CSLibExt.Logics.FirstOrder.PresburgerLanguage
 
 @[expose] public section
 
 namespace Cslib.Logic.PresburgerWanted
 
 open FirstOrder FirstOrder.Language Cslib.Logic.FOL
-
-/-- Function symbols of Presburger arithmetic: `0`, `S`, `+`. -/
-inductive PresburgerFunctions : ℕ → Type
-  /-- The constant `0`. -/
-  | zero : PresburgerFunctions 0
-  /-- The successor function `S`. -/
-  | succ : PresburgerFunctions 1
-  /-- Addition. -/
-  | add : PresburgerFunctions 2
-
-/-- Relation symbols of Presburger arithmetic: `<` only. -/
-inductive PresburgerRelations : ℕ → Type
-  /-- Less-than, binary. -/
-  | lt : PresburgerRelations 2
-
-/-- The first-order language of Presburger arithmetic: function symbols `0`, `S`, `+` and
-the relation `<`. Multiplication is deliberately absent. -/
-def PresburgerLanguage : FirstOrder.Language where
-  Functions := PresburgerFunctions
-  Relations := PresburgerRelations
 
 namespace Presburger
 

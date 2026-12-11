@@ -90,6 +90,36 @@ Additional source notices
   `WantedExt/Probability/ComplementaryPermutationCosetCapsWanted.lean` does the
   same at commit fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb, under the same
   license.
+- `google-deepmind/formal-conjectures`
+  (https://github.com/google-deepmind/formal-conjectures), copyright 2025 and
+  2026 The Formal Conjectures Authors, released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). Modules adapted from it either
+  keep its Apache 2.0 header or name, in their header, the file they draw on.
+  The header of `MathlibExt/NumberTheory/OeisA113254.lean` records that it
+  draws on the fork https://github.com/mo271/formal-conjectures.
+- `MathlibExt/NumberTheory/ErdosProblem1.lean`: its header records that it
+  adapts `Erdos1/Resolutions/Erdos1_219usd_38h.lean` of tadamcz/erdos1
+  (https://github.com/tadamcz/erdos1) at commit
+  0e395153306f34b3829d118b85bdd704136f2843, copyright 2026 Tom Adamczewski /
+  Epoch AI; the repository is released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). As the module's header
+  records, the upstream NOTICE also credits the statement copied from Formal
+  Conjectures (`FormalConjectures/ErdosProblems/1.lean` at
+  488aade228ec37880b8fec178c173c07d279bb53,
+  https://github.com/google-deepmind/formal-conjectures), copyright 2025 The
+  Formal Conjectures Authors, licensed under the Apache License, Version 2.0.
+- `KitaKen1/oeis-a113249-family-square-terms-lean`
+  (https://github.com/KitaKen1/oeis-a113249-family-square-terms-lean, revision
+  9b999db08344184285e8050c2722c845fd5f5309) and
+  `KitaKen1/oeis-a114831-asymptotic`
+  (https://github.com/KitaKen1/oeis-a114831-asymptotic, revision
+  54cdeeed2ef5838e3aa61a3a228e6867802d20df), by KitaKen1, which their module
+  headers record as released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0); the adapted files name no
+  copyright holder. `MathlibExt/NumberTheory/OeisA113255.lean` adapts
+  `lean/OeisA113249FamilyFC.lean` of the first, and
+  `MathlibExt/NumberTheory/OeisA114831.lean` adapts `lean/OeisA114831FC.lean`
+  of the second.
 - `scripts/metrics/pipeline_health.py`: adapts code of TauCetiTools
   (https://github.com/TauCetiProject/TauCetiTools, commit
   79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,

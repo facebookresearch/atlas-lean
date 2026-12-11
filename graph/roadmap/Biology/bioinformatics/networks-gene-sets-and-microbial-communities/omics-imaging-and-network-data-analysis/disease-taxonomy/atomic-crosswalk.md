@@ -12,8 +12,6 @@ $$
 
 Freeze both releases, the eligible atoms and both endpoints of every mapping pair. Reject out-of-scope endpoints. Count distinct targets per source, not rows in a mapping file. Flag zero as unmapped and more than one as ambiguous. Several sources may have the same target; a target with no sources gets a zero count. Passing these structural tests does not establish semantic equivalence or authorize a clinical coding decision.
 
-**Derived conservation rule.** The inverse images of the targets partition the source (discard empty blocks). Summing all coarse bins therefore counts each contributing episode once. Without totality, an unmapped atom with mass one disappears; without uniqueness, assigning its whole mass to both targets doubles it. Fractional allocation is a different model and needs weights.
-
 ## Example
 
 In an invented old release with atoms $p,q,s$ let $M=\{(p,u),(q,v),(s,u)\}$. The new histogram is $(n_p+n_s,n_q)$ in the order $u,v$. Suppose old concept $B$ contains precisely atoms $q$ and $s$. Its old subtotal is $n_q+n_s$, whereas the new $v$ reports $n_q$ alone.

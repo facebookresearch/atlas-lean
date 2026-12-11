@@ -7,3 +7,4 @@ irrationality question. Clause list from the source: (1) quantifier domain
 `Filter.Tendsto a Filter.atTop Filter.atTop` for `aₙ → ∞`; (4) `τ(n)` is
 `(Nat.divisors (n + 1)).card`; (5) denominator `∏ i ∈ Finset.range (n + 1), (a i : ℝ)`
 for `a₁ ⋯ aₙ₊₁`; (6) claim `Irrational` of `∑' n : ℕ, τ(n + 1) / (a₁ ⋯ aₙ₊₁)`.
+UnsolvedMath record `EP-258`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.

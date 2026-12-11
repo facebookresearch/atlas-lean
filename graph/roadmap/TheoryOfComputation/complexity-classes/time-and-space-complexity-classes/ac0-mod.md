@@ -1,4 +1,4 @@
-# The class $\mathsf{AC}^0(m)$
+# The class $\mathsf{AC}^0[m]$
 
 For a natural number $m$, a decision problem $L$ on
 bitstrings is in $\mathsf{AC}^0[m]$ when there are a depth bound $d$, a polynomial $p$ with

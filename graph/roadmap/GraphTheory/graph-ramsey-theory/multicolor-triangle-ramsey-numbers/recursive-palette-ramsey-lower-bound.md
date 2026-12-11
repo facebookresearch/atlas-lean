@@ -13,6 +13,9 @@ The power and the comparison are in the reals, with natural exponent $q$. This b
 ## Proof depends on
 
 - [Recursive separated-palette colorings, as a claimed construction](recursive-separated-palette-colorings.md)
+- [Edge coloring for one palette stage](palette-stage-edge-coloring.md)
+- [Triangle-freeness of a stage coloring](triangle-freeness-of-a-stage-coloring.md)
+- [Order invariant for a palette stage](palette-stage-order-bound.md)
 
 ## Sources
 

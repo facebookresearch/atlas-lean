@@ -18,7 +18,7 @@ For complete S-automata in general, whether some $\omega$-word has an infinite o
 
 ## Proof depends on
 
-- [Some automaton group has undecidable order problem](../../geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-group-undecidable-order-problem.md)
+- [Some automaton group has undecidable order problem](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-group-undecidable-order-problem.md)
 - [Positive relations of automaton groups are undecidable](positive-relations-of-automaton-groups-undecidable.md)
 
 ## Expansion

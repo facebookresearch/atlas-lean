@@ -1,7 +1,8 @@
-# The absolute value of `ϑ_τ`
+# The absolute value of $\vartheta_\tau$
 
-For `τ ∈ 𝔖_g` and `z ∈ ℂ^g`,
-`|ϑ_τ(z)| = |F_τ(z)| exp(π/2 H(z, z))` (`H(z, z)` is real, `Siegel.im_appellHumbertForm_self`).
+For $\tau \in \mathfrak S_g$ and
+$z \in \mathbb C^g$, $|\vartheta_\tau(z)| = |F_\tau(z)| \exp(\pi/2 H(z, z))$ ($H(z, z)$ is real,
+`Siegel.im_appellHumbertForm_self`).
 
 ## Sources
 
