@@ -21,7 +21,7 @@ Here $L_z,L_p$ are evaluated at the field and its gradient, and $M_z$ at its tra
 
 ## Expansion
 
-Attach the boundary version of the localized test argument in §10.4.1, pp. 310–311: a nonzero continuous residual of fixed sign on a free boundary neighborhood is detected by a smooth trace integrated against surface area.
+Attach a boundary-localization justification for the arbitrariness of variations on the free patch used in §10.4.1, p. 310; Lemma 10.3.1, p. 308, proves the interior volume test, not its boundary-trace counterpart.
 
 ## Related topics
 
