@@ -20,7 +20,7 @@ The cosine-series temperature field $U_f$ solves the heat equation $u_t=\kappa u
 
 ## Expansion
 
-Attach the estimates for the differentiated partial sums that justify the infinite superposition at positive times in Lebl, §4.6.3, p. 239.
+Attach estimates for the differentiated partial sums that justify the infinite superposition at positive times. Lebl, §4.6.3, p. 239, writes the superposition; the source does not state such estimates.
 
 ## Sources
 

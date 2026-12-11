@@ -1,6 +1,6 @@
 # Heat evolution on an insulated interval
 
-The zero-frequency cosine mode records the mean temperature; the higher modes describe how an uneven temperature profile changes over time.
+The pages here define the heat problem on an interval with insulated ends, and give its separated cosine modes, the cosine-series solution and the limiting temperature.
 
 - [Heat problem on an interval with insulated ends](insulated-interval-heat-problem.md)
 - [Separated cosine modes for insulated heat flow](separated-cosine-modes.md)
