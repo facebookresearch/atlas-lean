@@ -37,29 +37,51 @@ strictly decrease on support edges and agree across the other (transfer) edges.
 Sources: López Sánchez and Lafond, *Predicting horizontal gene transfers with perfect transfer
 networks* (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
 structure Network (V : Type*) where
-  /-- The network has finitely many vertices. -/
+  /-- The network has finitely many vertices.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   finite : Finite V
-  /-- The full directed graph. -/
+  /-- The network digraph, including support and transfer edges.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   graph : Digraph V
-  /-- The edges of vertical descent on the same vertex set. -/
+  /-- The spanning digraph of vertical descent on the same vertex set.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   support : Digraph V
-  /-- The root of the support tree. -/
+  /-- The root of the support tree.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   root : V
-  /-- Support edges belong to the network. -/
+  /-- Every support edge is a network edge.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   support_le : support ≤ graph
-  /-- The network has no directed cycle. -/
+  /-- The network has no directed cycle.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   acyclic : graph.IsAcyclic
-  /-- The support edges form a tree rooted at `root`. -/
+  /-- The support edges form a tree rooted at `root`.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   tree : support.IsRootedTree root
-  /-- Deleting transfer edges does not create new leaves. -/
+  /-- A vertex is a sink of the support tree precisely when it is a sink of the network.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   sameLeaves : ∀ v, (∀ w, ¬ support.Adj v w) ↔ (∀ w, ¬ graph.Adj v w)
-  /-- The singleton network or the binary branching/reticulation degree conditions. -/
+  /-- There is just one vertex, or the root has in/out degree `(0,2)` and every other vertex
+  has degree `(1,0)`, `(1,2)`, or `(2,1)` in the full network.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   binary : Subsingleton V ∨
     ((Nat.card {u // graph.Adj u root}, Nat.card {w // graph.Adj root w}) = (0, 2) ∧
       ∀ v, v ≠ root →
         (Nat.card {u // graph.Adj u v}, Nat.card {w // graph.Adj v w}) ∈
           ({(1, 0), (1, 2), (2, 1)} : Set (ℕ × ℕ)))
-  /-- Contemporaneous transfer endpoints and strict temporal descent on support edges. -/
+  /-- Real vertex times exist which strictly decrease along each support edge and are equal at
+  the endpoints of every network edge outside the support tree.
+
+Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
   timeConsistent : ∃ t : V → ℝ, (∀ u v, support.Adj u v → t v < t u) ∧
     ∀ u v, graph.Adj u v → ¬ support.Adj u v → t u = t v
 
@@ -269,6 +291,9 @@ theorem firstAppearances_sub_one_le_transfers {V C : Type*} (N : Network V)
       (Subtype.ext (congrArg (fun x ↦ x.val.2) he))
   have hA := Nat.card_le_card_of_injective src inj
   have hE := Nat.card_le_card_of_injective emb injE
+  have : Nat.card (N.firstAppearances σ c) ≤
+      Nat.card {e : V × V // N.graph.Adj e.1 e.2 ∧ ¬ N.support.Adj e.1 e.2} + 1 :=
+    hA.trans (bound.trans (Nat.add_le_add_right hE 1))
   omega
 
 end Network
