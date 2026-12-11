@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecificLimits.Basic
+import MathlibExt.GameTheory.GrimTriggerEquilibrium
 import Mathlib.Topology.Order.LeftRightNhds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -25,12 +26,13 @@ import Mathlib.Tactic.Positivity
 # Nash reversion in the repeated emissions game
 
 In Kotchen's model of global and domestic social costs of carbon, repeat the emissions game in
-periods `0, 1, …`, with emissions observed and payoffs the normalized discounted sums of net
-benefits. Under Nash reversion, countries play a profile `x` until some country deviates, and the
-Nash equilibrium `x̂` forever after. A country's best one-period deviation is to its Nash emissions,
-and it gains nothing from deviating once exactly when the discounted loss from reversion covers
-the gain of the deviation. When every country is better off at `x` than at `x̂`, as at emissions
-slightly below the Nash level, patient countries gain nothing from such a deviation.
+periods $0, 1, \dots$, with emissions observed and payoffs the normalized discounted sums of net
+benefits. Under Nash reversion, countries play a profile $x$ until some country deviates, and the
+Nash equilibrium $\hat x$ forever after. A country's best one-period deviation is to its Nash
+emissions, and it gains nothing from deviating once exactly when the discounted loss from
+reversion covers the gain of the deviation. When every country is better off at $x$ than at
+$\hat x$, as at emissions slightly below the Nash level, patient countries gain nothing from such
+a deviation.
 
 ## Main results
 
@@ -53,8 +55,9 @@ history, a country takes another action once, and everyone then follows the stra
 @[expose] public section
 
 open Set Filter Topology MathlibExt.GameTheory MathlibExt.GameTheory.DiscountedRepeatedGame
+  MathlibExt.Economics.SocialCostOfCarbon
 
-namespace MathlibExt.Economics.SocialCostOfCarbon
+namespace Domains.Economics.Externalities.SocialCostOfCarbonNashReversion
 
 variable {ι : Type*} [Fintype ι]
 
@@ -99,47 +102,45 @@ private lemma historyAt_offPath {h : History (fun i => U i)} (hh : ¬ ∀ b ∈ 
 
 end Reversion
 
-omit [Fintype ι] in
-/-- The value of a policy that plays the same profile `c` along its whole path from `h`. -/
-private lemma value_of_const {A : ι → Type*} (G : StrategicGame ι A) {δ : ℝ} (hδ0 : 0 ≤ δ)
-    (hδ1 : δ < 1) (P : Policy A) (h : History A) (c : Joint A)
-    (hc : ∀ n, P (historyAt P h n) = c) (i : ι) : value G δ P h i = G.payoff i c := by
-  simp only [value, MathlibExt.DiscountedSum.discountedValue, hc]
-  rw [tsum_mul_right, tsum_geometric_of_lt_one hδ0 hδ1]
-  field_simp [(sub_pos.2 hδ1).ne']
-
-/-- **Under Nash reversion, emissions below the Nash level resist one-period deviations when
-countries are patient.** Let countries $i$ choose emissions in nonempty open intervals $U_i$, let
-each benefit $B_i$ be differentiable on $U_i$ with a strictly decreasing derivative $B_i'$ there,
-and let $\alpha_i$ be the marginal damages and $\hat x$ the Nash equilibrium of the emissions game.
-Repeat the game in periods $t = 0, 1, \dots$, with the emissions of every period observed and
-payoffs the normalized discounted sums of net benefits with a discount factor $\delta$. For a
-profile $x$ of emissions, the Nash reversion strategies play $x$ at every history whose past
-profiles are all $x$, and $\hat x$ at every other history. Write
-$v_i(x) = B_i(x_i) - \alpha_i\sum_j x_j$ for country $i$'s net benefit and $(y, x_{-i})$ for $x$
-with its $i$-th emissions replaced by $y$.
-Then:
+/-- **One-period deviations under Nash reversion in the repeated emissions game.** Let countries $i$
+choose emissions $x_i$ in nonempty open intervals $U_i$, let each benefit $B_i$ be differentiable on
+$U_i$ with a strictly decreasing derivative $B_i'$ there, and let $\alpha_i$ be the marginal damages
+of global emissions. Write $v_i(x) = B_i(x_i) - \alpha_i\sum_j x_j$ for country $i$'s net benefit at
+the emissions $x$, and $(y, x_{-i})$ for $x$ with its $i$-th emissions replaced by $y$. In the
+emissions game each country chooses its emissions, with its net benefit as payoff; let $\hat x$ be
+its Nash equilibrium, the emissions from which no country gains by changing its own. Repeat the game
+in periods $t = 0, 1, \dots$, with the emissions of every period observed and payoffs the normalized
+discounted sums of net benefits with a discount factor $\delta$. For a profile $x$ of emissions, the
+Nash reversion strategies play $x$ at every history whose past profiles are all $x$, and $\hat x$ at
+every other history. Then:
 1. for every profile $x$, country $i$'s net benefit $v_i(y, x_{-i})$ is largest at
    $y = \hat x_i$;
 2. for $0 < \delta < 1$, country $i$ does not gain, at any history, from changing its emissions in
    one period and then following the Nash reversion strategies if and only if
    $\frac{1 - \delta}{\delta}\bigl(v_i(\hat x_i, x_{-i}) - v_i(x)\bigr) \le v_i(x) - v_i(\hat x)$;
-3. if $v_i(x) > v_i(\hat x)$ for every $i$, as for efficient emissions $x^*$ with
+3. if $v_i(x) > v_i(\hat x)$ for every $i$, as for efficient emissions $x^*$, which maximize the
+   aggregate surplus $\sum_j B_j(x_j) - A\sum_j x_j$ with $A = \sum_j \alpha_j$, when
    $v_i(x^*) > v_i(\hat x)$ for every $i$, there is $\bar\delta < 1$ such that for
-   $\bar\delta \le \delta < 1$ no country gains, at any history, from such a change; and if there
-   are at least two countries and every $\alpha_i > 0$, there is $\varepsilon_0 < 0$ such that for
-   $\varepsilon_0 < \varepsilon < 0$ every $\hat x_i + \varepsilon$ lies in $U_i$ and
-   $v_i(\hat x + \varepsilon\mathbf 1) > v_i(\hat x)$ for every $i$, where
-   $\mathbf 1 = (1, \dots, 1)$;
+   $\bar\delta \le \delta < 1$ no country gains, at any history, from such a change; for every
+   $i$, the net benefit $v_i(\hat x + \varepsilon\mathbf 1)$ has derivative $\alpha_i(1 - n)$ in
+   $\varepsilon$ at $\varepsilon = 0$, where $\mathbf 1 = (1, \dots, 1)$ and $n$ is the number of
+   countries; and if there are at least two countries and every $\alpha_i > 0$, there is
+   $\varepsilon_0 < 0$ such that for $\varepsilon_0 < \varepsilon < 0$ every
+   $\hat x_i + \varepsilon$ lies in $U_i$ and $v_i(\hat x + \varepsilon\mathbf 1) > v_i(\hat x)$
+   for every $i$;
 4. for $0 \le \delta < 1$, when $\hat x$ is played at every history, no country gains, at any
    history, from changing its emissions in one period.
 
-Source: derived here, for equations (10)–(12) of M. J. Kotchen, "Which social cost of carbon? A
-theoretical perspective", *Journal of the Association of Environmental and Resource Economists*
-5(3):673–694, 2018 (the version read: the published article, on the author's page): Section 4.2
-(pp. 683–685), which are stated there for $n \ge 2$ countries and benefits with $B_i' > 0$ and
-$B_i'' < 0$, with (11) and (12) as the condition for the Nash reversion strategies to be a subgame
-perfect equilibrium. -/
+Source: derived here, for equations (10)–(12), the result that playing the Nash equilibrium is a
+subgame perfect equilibrium for every discount factor (p. 684), and the results that emissions
+$\hat x_i + dx$ with $dx < 0$, where $d\hat v_i/dx = \alpha_i(1 - n)$, and the efficient emissions
+are supported by Nash reversion when the discount factor is close enough to $1$ (p. 685), of
+M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
+Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
+published article, on the author's page): Section 4.2 (pp. 684–685), which are stated there for
+$n \ge 2$ countries and benefits with $B_i' > 0$ and $B_i'' < 0$, for subgame perfect equilibria,
+with (11) and (12) as the condition for the Nash reversion strategies to be one, and with
+$v_i^* \ge \hat v_i$ for every $i$ for the efficient emissions. -/
 theorem nashReversion_oneShot [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι → ℝ} {U : ι → Set ℝ}
     (hUo : ∀ i, IsOpen (U i)) (hUc : ∀ i, Convex ℝ (U i)) (hUn : ∀ i, (U i).Nonempty)
     (hB : ∀ i, DifferentiableOn ℝ (B i) (U i)) (hB' : ∀ i, StrictAntiOn (deriv (B i)) (U i))
@@ -160,6 +161,8 @@ theorem nashReversion_oneShot [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι
       (∀ i, (emissionsGame B α U hUn).payoff i σ < (emissionsGame B α U hUn).payoff i x) →
         ∃ δ₀ < 1, ∀ δ, δ₀ ≤ δ → δ < 1 →
           OneShot (emissionsGame B α U hUn) δ (nashReversion x σ)) ∧
+      (∀ i, HasDerivAt (fun ε => netBenefit B α i (fun j => (σ j : ℝ) + ε))
+        (α i * (1 - Fintype.card ι)) 0) ∧
       (Nontrivial ι → (∀ i, 0 < α i) → ∃ ε₀ < 0, ∀ ε, ε₀ < ε → ε < 0 → ∀ i,
         (σ i : ℝ) + ε ∈ U i ∧
           netBenefit B α i (fun j => σ j) < netBenefit B α i (fun j => σ j + ε))) ∧
@@ -177,10 +180,12 @@ theorem nashReversion_oneShot [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι
   -- the values of the reversion strategies on and off their path
   have hvalue_on : ∀ δ, 0 ≤ δ → δ < 1 → ∀ (x : ∀ i, U i) (h : History (fun j => U j)),
       (∀ b ∈ h, b = x) → ∀ i, value G δ (nashReversion x σ) h i = G.payoff i x :=
-    fun δ h0 h1' x h hh i => value_of_const G h0 h1' _ h x (historyAt_onPath x σ hh) i
+    fun δ h0 h1' x h hh i => GrimTriggerEquilibrium.value_eq_of_payoff_eq h0 h1' fun n => by
+      rw [historyAt_onPath x σ hh n]
   have hvalue_off : ∀ δ, 0 ≤ δ → δ < 1 → ∀ (x : ∀ i, U i) (h : History (fun j => U j)),
       (¬ ∀ b ∈ h, b = x) → ∀ i, value G δ (nashReversion x σ) h i = G.payoff i σ :=
-    fun δ h0 h1' x h hh i => value_of_const G h0 h1' _ h σ (historyAt_offPath x σ hh) i
+    fun δ h0 h1' x h hh i => GrimTriggerEquilibrium.value_eq_of_payoff_eq h0 h1' fun n => by
+      rw [historyAt_offPath x σ hh n]
   have hupdate_ne : ∀ (x : ∀ i, U i) (i : ι) (a : U i), a ≠ x i → Function.update x i a ≠ x :=
     fun x i a ha hb => ha (by simpa using congrFun hb i)
   -- item 2
@@ -254,7 +259,23 @@ theorem nashReversion_oneShot [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι
             (List.mem_cons_of_mem _ hb))]
         have := mul_le_mul_of_nonneg_left (hnash i a) h1δ
         linarith
-  refine ⟨h1, h2, ⟨fun x hx => ?_, fun hnt hα => ?_⟩, fun δ hδ0 hδ1 h i a => ?_⟩
+  -- the derivative of the net benefit along `σ + ε 1`
+  have hdnb : ∀ i, HasDerivAt (fun ε => netBenefit B α i (fun j => (σ j : ℝ) + ε))
+      (α i * (1 - Fintype.card ι)) 0 := fun i => by
+    have hσi : (σ i : ℝ) ∈ U i := (σ i).2
+    have hBd : HasDerivAt (B i) (α i) (σ i) := by
+      rw [← hdσ i]
+      exact ((hB i _ hσi).differentiableAt ((hUo i).mem_nhds hσi)).hasDerivAt
+    have hb : HasDerivAt (fun ε => B i (σ i + ε)) (α i) 0 :=
+      HasDerivAt.comp_const_add (σ i : ℝ) 0 (by simpa using hBd)
+    have h := hb.sub ((((hasDerivAt_id (0 : ℝ)).const_mul (Fintype.card ι : ℝ)).const_add
+      (∑ j, (σ j : ℝ))).const_mul (α i))
+    convert h using 1
+    · funext ε
+      simp only [netBenefit, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+        nsmul_eq_mul, id, Pi.sub_apply]
+    · ring
+  refine ⟨h1, h2, ⟨fun x hx => ?_, hdnb, fun hnt hα => ?_⟩, fun δ hδ0 hδ1 h i a => ?_⟩
   · -- item 3, patience
     have hg : ∀ i, 0 ≤ G.payoff i (Function.update x i (σ i)) - G.payoff i x := fun i => by
       have := h1 x i (x i)
@@ -292,26 +313,9 @@ theorem nashReversion_oneShot [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι
         exact this.eventually ((hUo i).mem_nhds hσi)
       set φ : ℝ → ℝ := fun ε =>
         netBenefit B α i (fun j => σ j + ε) - netBenefit B α i (fun j => σ j) with hφ
-      have hφ_eq : ∀ ε, φ ε = B i (σ i + ε) - B i (σ i) - α i * (Fintype.card ι * ε) :=
-        fun ε => by
-          simp only [hφ, netBenefit, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-            nsmul_eq_mul]
-          ring
-      have hBd : HasDerivAt (B i) (α i) (σ i) := by
-        rw [← hdσ i]
-        exact ((hB i _ hσi).differentiableAt ((hUo i).mem_nhds hσi)).hasDerivAt
-      have hderiv : HasDerivAt φ (α i - α i * Fintype.card ι) 0 := by
-        have hb : HasDerivAt (fun ε => B i (σ i + ε)) (α i) 0 := by
-          exact HasDerivAt.comp_const_add (σ i : ℝ) 0 (by simpa using hBd)
-        have := (hb.sub_const (B i (σ i))).sub ((hasDerivAt_id 0).const_mul
-          (α i * Fintype.card ι))
-        convert this using 1
-        · funext ε
-          rw [hφ_eq]
-          simp
-          ring
-        · ring
-      have hneg : α i - α i * Fintype.card ι < 0 := by nlinarith [hα i]
+      have hderiv : HasDerivAt φ (α i * (1 - Fintype.card ι)) 0 :=
+        (hdnb i).sub_const _
+      have hneg : α i * (1 - Fintype.card ι) < 0 := by nlinarith [hα i]
       have hslope := (hasDerivAt_iff_tendsto_slope_zero.1 hderiv).eventually
         (gt_mem_nhds hneg)
       have hφ0 : φ 0 = 0 := by simp [hφ]
@@ -331,9 +335,9 @@ theorem nashReversion_oneShot [DecidableEq ι] {B : ι → ℝ → ℝ} {α : ι
   · -- item 4, Nash play
     change (1 - δ) * G.payoff i (Function.update σ i a) +
         δ * value G δ (fun _ => σ) (Function.update σ i a :: h) i ≤ value G δ (fun _ => σ) h i
-    rw [value_of_const G hδ0 hδ1 (fun _ => σ) (Function.update σ i a :: h) σ (fun _ => rfl),
-      value_of_const G hδ0 hδ1 (fun _ => σ) h σ (fun _ => rfl)]
+    rw [GrimTriggerEquilibrium.value_eq_of_payoff_eq hδ0 hδ1 fun _ => rfl,
+      GrimTriggerEquilibrium.value_eq_of_payoff_eq hδ0 hδ1 fun _ => rfl]
     have := mul_le_mul_of_nonneg_left (hnash i a) (by linarith : (0 : ℝ) ≤ 1 - δ)
     linarith
 
-end MathlibExt.Economics.SocialCostOfCarbon
+end Domains.Economics.Externalities.SocialCostOfCarbonNashReversion

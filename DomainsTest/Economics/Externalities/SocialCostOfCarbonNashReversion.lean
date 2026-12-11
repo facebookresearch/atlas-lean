@@ -17,17 +17,18 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
-/-! Two countries with benefits `6 log x` and `12 log x` on the positive emissions and marginal
-damages `1` and `2`, whose Nash equilibrium is `(6, 6)`. Playing the Nash equilibrium in every
-period is immune to one-period deviations; the emissions `(5, 5)`, below the Nash level, resist
-them under Nash reversion when countries are patient; and at the efficient emissions `(2, 4)`, where
-the first country is worse off than at the Nash equilibrium, the condition for the first country
-fails for every discount factor. -/
+/-! Two countries with benefits $6 \log x$ and $12 \log x$ on the positive emissions and marginal
+damages $1$ and $2$, whose Nash equilibrium is $(6, 6)$. Playing the Nash equilibrium in every
+period is immune to one-period deviations; the emissions $(5, 5)$, below the Nash level, resist
+them under Nash reversion when countries are patient; and at the efficient emissions $(2, 4)$,
+where the first country is worse off than at the Nash equilibrium, the condition for the first
+country fails for every discount factor. -/
 
 open Set MathlibExt.GameTheory MathlibExt.GameTheory.DiscountedRepeatedGame
   MathlibExt.Economics.SocialCostOfCarbon
+  Domains.Economics.Externalities.SocialCostOfCarbonNashReversion
 
-namespace SocialCostOfCarbonNashReversionTest
+namespace DomainsTest.Economics.Externalities.SocialCostOfCarbonNashReversion
 
 /-- Logarithmic benefits `c i * log x`, with `c = (6, 12)`. -/
 private noncomputable def benefit (i : Fin 2) (x : ℝ) : ℝ := ![6, 12] i * Real.log x
@@ -115,4 +116,4 @@ example (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) :
   norm_num [damage] at hineq
   nlinarith [mul_nonneg hfac (sub_nonneg.2 hgain)]
 
-end SocialCostOfCarbonNashReversionTest
+end DomainsTest.Economics.Externalities.SocialCostOfCarbonNashReversion
