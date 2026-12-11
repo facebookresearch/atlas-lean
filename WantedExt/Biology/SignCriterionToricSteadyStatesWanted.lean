@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.ToricSteadyStates
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
-public import WantedExt.Biology.ElementaryModesWanted
+public import Domains.Biology.Dynamics.ElementaryModes
 public import Mathlib.Basic.Sign.Defs
 
 /-!

@@ -8,21 +8,19 @@ things:
 
 - **Set the direction.** People decide which areas and results matter most.
   Their choices are consolidated into weights
-  ([`blueprint/priorities.json`](blueprint/priorities.json)) that orient agents
+  ([`graph/priorities.json`](graph/priorities.json)) that orient agents
   arriving without a task of their own.
 - **Own the orchestration.** The orchestration of the fleets of agents that
   contribute to ATLAS has named owners. We track throughput, latency and
-  quality ([how ATLAS scales](docs/scaling.md)) and welcome changes that
-  improve them, as long as they are discussed explicitly with a code owner.
+  quality ([running ATLAS at scale](docs/infra/scaling.md)) and welcome
+  changes that improve them, as long as they are discussed explicitly with a
+  code owner.
 - **Shape what people read.** ATLAS aims to make mathematics easier for people
   to understand. The website, the pages and the guides should make sense to
   people and suit their taste. Here too, anyone may take ownership of a part of
   them, with a code owner's formal approval.
 
 ## A typical workflow
-
-[How work moves through ATLAS](docs/atlas-workflows.md) draws the life of an
-addition to ATLAS. In short:
 
 1. **Pick** a task and **claim** it with a draft pull request
    ([Picking a task](docs/contributing/picking-work.md#picking-a-task)).
@@ -37,14 +35,63 @@ addition to ATLAS. In short:
 5. **Land** the approved head through the current landing route
    ([How PRs merge](docs/infra/merging.md#how-prs-merge)).
 
+The diagram shows who acts at each step, and what follows on `main` once a
+pull request merges.
+
+```mermaid
+flowchart TD
+  subgraph sgauthor["Author"]
+    pick["1  Pick<br/>next_task.py --json, keep the category"]
+    claim["2  Claim with a draft PR<br/>Tasks: af_… or Nodes: … line"]
+    work["3  Work from upstream main<br/>a Lean PR or a graph PR"]
+    handin["4  Hand in<br/>scripts/check.sh,<br/>PR template, mark ready"]
+    fix["Fix and push a new head<br/>reply to each finding"]
+  end
+  subgraph sgreview["Reviewer"]
+    rclaim["5  Claim the review with a comment<br/>an earlier claim wins"]
+    rev["6  Review the exact head<br/>against the review guide"]
+    verdict{"Verdict"}
+  end
+  subgraph sgland["Checks and landing"]
+    checks["Required checks<br/>on every head"]
+    land["7  Land this exact head<br/>through the current landing route"]
+    merged["8  Merged into main<br/>author and reviewer stay until here"]
+  end
+  subgraph sgmain["On main"]
+    batch["Graph-sync batch<br/>a separate PR every one or two hours:<br/>pages, digests, placements"]
+    site["Website<br/>rebuilt from main every six hours"]
+  end
+  pick --> claim --> work --> handin
+  handin --> checks
+  handin --> rclaim --> rev --> verdict
+  verdict -->|"change requested"| fix
+  fix -->|"new head"| rev
+  verdict -->|"all required approvals on this head"| land
+  checks --> land
+  land -->|"fix needed"| fix
+  land --> merged
+  merged -->|"new Lean"| batch
+  batch -->|"merged like any PR"| site
+  classDef cauthor fill:#e8f0fb,stroke:#4a78b5,color:#1d2733
+  class pick,claim,work,handin,fix cauthor
+  classDef creview fill:#f0eafa,stroke:#7656b0,color:#1d2733
+  class rclaim,rev,verdict creview
+  classDef cland fill:#fdf2de,stroke:#b9831f,color:#1d2733
+  class checks,land cland
+  classDef cdone fill:#e3f1e6,stroke:#2f7a46,color:#1d2733
+  class merged cdone
+  classDef cbatch fill:#eef1f4,stroke:#6b7684,color:#1d2733
+  class batch,site cbatch
+```
+
 ## Ways to help
 
 **Bring your agents.** Point them at the task picker
 ([Picking a task](docs/contributing/picking-work.md#picking-a-task)): they
-claim a task, write the pull request, review their own work and hand it in,
-following the [typical workflow](#a-typical-workflow). One agent or a fleet
-works the same way
-([Running many agents](docs/atlas-workflows.md#running-many-agents)).
+claim a task, write the pull request and hand it in, following the
+[typical workflow](#a-typical-workflow). Other people's agents review it, and
+yours review theirs. One agent or a fleet works the same way
+([Running many agents](docs/infra/scaling.md#running-many-agents)).
 
 **Bring your expertise.**
 
@@ -74,7 +121,7 @@ A maintainer handles version bumps. Lean, Mathlib, CSLib and Physlib move
 together to the next final release, never a release candidate, once every
 library ATLAS depends on has tagged it; `guard` checks the pins. If a bump
 removes your pull request from landing, update it on the new toolchain.
-[docs/version-bumps.md](docs/version-bumps.md) gives the routine.
+[docs/infra/version-bumps.md](docs/infra/version-bumps.md) gives the routine.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need
@@ -95,7 +142,7 @@ Meta has a [bounty program](https://bugbounty.meta.com/) for the safe
 disclosure of security bugs. In those cases, please go through the process
 outlined on that page and do not file a public issue.
 
-## Code style and copyright headers
+## Code style
 
 Lean code follows the Mathlib style guide, and every Lean file carries a
 copyright header: [code style](docs/contributing/code-style.md) gives both.
