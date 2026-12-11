@@ -14,10 +14,13 @@ Consider $x'=0.1x(8-x)-h$ starting at a positive state. In the population interp
 
 - [Equilibrium threshold for constant logistic harvesting](equilibrium-threshold.md): the three rates have two, one and no equilibria respectively.
 - [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md): the sign of the rate between equilibrium levels gives the direction of motion there.
+- [Intermediate value theorem](../../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): the continuous quadratic rate cannot change sign between consecutive equilibria without another zero.
+- [Inward-pointing coordinate boxes are forward invariant](../maps-to-icc-of-inward.md): in one dimension the attracting cases are trapped between the starting state and the attracting equilibrium.
+- [Forward solutions in an inward-pointing coordinate box](../exists-forward-solution-in-icc.md): on those trapping intervals the polynomial rate is Lipschitz, so the forward limiting statements have solutions for all positive time.
 
 ## Expansion
 
-Attach the scalar phase-line argument that turns the signs of the quadratic into the forward limits and extinction alternatives in Lebl, §1.6, pp. 53–54.
+Attach the remaining scalar phase-line argument identifying the limiting equilibrium on the trapped branches and the first hit of zero on the declining branches of Lebl’s three examples (§1.6, pp. 52–54).
 
 ## Sources
 
