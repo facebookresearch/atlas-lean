@@ -1,6 +1,6 @@
 # Unbounded Lyapunov complexity in dimension 47
 
-Fix a positive integer $d$. There is an absolutely asymptotically stable finite family of real $47\times47$ matrices with no common homogeneous polynomial Lyapunov function of degree $d$. The same obstruction holds, separately, for each of the following bounded presentations: a polytopic Lyapunov function with $d$ absolute linear forms, a maximum of $d$ positive definite quadratic forms, and a minimum of $d$ positive definite quadratic forms. The stable family may depend on the bound and on the certificate class.
+Fix a positive integer $d$. There is an absolutely asymptotically stable finite family of real $47\times47$ matrices with no common homogeneous polynomial Lyapunov function of degree $d$. The same obstruction holds, separately, for each of the following bounded presentations: a polytopic Lyapunov function whose unit ball $\{V\le1\}$ has $d$ facets, a maximum of $d$ positive definite quadratic forms, and a minimum of $d$ positive definite quadratic forms. The stable family may depend on the bound and on the certificate class.
 
 ## Depends on
 
