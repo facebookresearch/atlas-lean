@@ -8,5 +8,5 @@ For angles measured without an orientation, begin with vectors and rays. The rel
 - [Conformal maps preserve angles](conformal-maps-preserve-angles/README.md)
 - [Cross-product length and the angle between vectors](cross-product-length-and-the-angle-between-vecto/README.md)
 - [The Pythagorean criterion](the-pythagorean-criterion/README.md)
-- [Trigonometry of right triangles](trigonometry-of-right-triangles/README.md)
+- [Right-triangle ratios for unoriented angles](right-triangle-ratios-for-unoriented-angles/README.md)
 - [Unoriented angles and orthogonal projection](unoriented-angles-and-orthogonal-projection/README.md)

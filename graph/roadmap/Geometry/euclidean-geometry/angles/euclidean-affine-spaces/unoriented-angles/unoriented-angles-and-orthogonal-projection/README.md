@@ -16,4 +16,4 @@ Source: [Mathlib, `EuclideanGeometry.angle_self_orthogonalProjection`](https://g
 ## Background
 
 - [Angles at a point](../angles-at-a-point/README.md)
-- [Trigonometry of right triangles](../trigonometry-of-right-triangles/README.md)
+- [Right-triangle ratios for unoriented angles](../right-triangle-ratios-for-unoriented-angles/README.md)
