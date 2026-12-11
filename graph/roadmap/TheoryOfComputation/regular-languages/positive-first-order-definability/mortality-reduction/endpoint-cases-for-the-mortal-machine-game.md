@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-Account for the endpoint condition before applying the split into a forbidden local factor (Definition 6.9) or a noncoherent maximal ambiguous factor (Lemma 6.17). What argument handles a rejected word consisting of one unambiguous type-$2$ block occurring inside a legal word, when neither a forbidden local factor nor a noncoherent maximal ambiguous factor witnesses rejection?
+Account for the endpoint condition before applying the split into a forbidden local factor (Definition 6.9) or a noncoherent maximal ambiguous factor (Lemma 6.17).
 
 ## Sources
 
