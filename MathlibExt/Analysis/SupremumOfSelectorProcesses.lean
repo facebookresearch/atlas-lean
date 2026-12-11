@@ -31,12 +31,16 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Distributions.SetBernoulli
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Topology.MetricSpace.Polish
 
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Finset.Sigma
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 import Mathlib.Topology.Order.Compact
+import MathlibExt.Probability.PositiveEmpiricalProcess.Discretization
 
 /-!
 # The Park–Pham theorem on selector processes
@@ -696,6 +700,31 @@ public theorem theorem_1_2 : ∃ L : ℝ≥0, 0 < L ∧ ∀ (p : I), 0 < p → p
       _ ≤ _ := by
         rw [sum_image coe_injective.injOn]
         simpa [one_div] using hcost
+
+/-- **Empirical averages.** Given random variables $Y_1, \dots, Y_N$ on $\Omega$ with values in
+$\mathbb{T}$ and a function $f : \mathbb{T} \to [0, \infty)$, $Z_N(f)$ is the random variable
+$Z_N(f)(\omega) = \frac{1}{N} \sum_{i=1}^{N} f(Y_i(\omega))$, which is $0$ when $N = 0$.
+
+When $Y_1, \dots, Y_N$ are i.i.d., $Z_N(f)$ is called an empirical process. -/
+public noncomputable def Z {Ω 𝕋 : Type*} (N : ℕ) (Y : Fin N → Ω → 𝕋) (f : 𝕋 → ℝ≥0) (ω : Ω) :
+    ℝ≥0 :=
+  (N : ℝ≥0)⁻¹ * ∑ i : Fin N, f (Y i ω)
+
+local macro "𝔼⁻[" X:term "; " P:term "]" : term => `(∫⁻ ω, ↑($X ω) ∂$P)
+
+open Classical in
+/-- THEOREM_1_3_DOC -/
+public theorem theorem_1_3 : ∃ L : ℝ≥0, 0 < L ∧ ∀ (N : ℕ), 0 < N →
+    ∀ (𝕋 : Type*) [TopologicalSpace 𝕋] [PolishSpace 𝕋]
+    [MeasurableSpace 𝕋] [BorelSpace 𝕋] (ν : Measure 𝕋) [IsProbabilityMeasure ν]
+    (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) (Y : Fin N → Ω → 𝕋),
+    iIndepFun Y P → (∀ i, HasLaw (Y i) ν P) →
+    ∀ (𝓕 : Set {f : 𝕋 → ℝ≥0 // Measurable f ∧ MemLp f ∞ ν}), Finite 𝓕 →
+    0 < 𝔼⁻[⨆ f ∈ 𝓕, (Z N Y f ·); P] → 𝔼⁻[⨆ f ∈ 𝓕, (Z N Y f ·); P] < ∞ →
+    ∃ 𝓒 : Finset ({g : 𝕋 → ℝ≥0 // Measurable g} × {t : ℝ≥0 | t > 0}),
+      {ω | ⨆ f ∈ 𝓕, Z N Y f ω ≥ L * 𝔼⁻[⨆ f ∈ 𝓕, (Z N Y f ·); P]} ⊆ ⋃ c ∈ 𝓒, {ω | c.2 ≤ Z N Y c.1 ω}
+      ∧ ∑ c : 𝓒, P {ω | c.val.2 ≤ Z N Y c.val.1 ω} ≤ 2⁻¹ :=
+  MathlibExt.PositiveEmpiricalProcess.exists_halfSpace_cover
 
 end SupremumOfSelectorProcesses
 end MathlibExt.Analysis.SupremumOfSelectorProcessesWanted
