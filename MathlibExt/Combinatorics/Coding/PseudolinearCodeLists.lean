@@ -21,9 +21,12 @@ import Mathlib.Tactic
 /-!
 # Limited independence and list sizes for pseudolinear evaluation tables
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(1),(3), p. 154.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(1),(3), p. 154 asks for independence and list
+decodability of pseudolinear codes from parity-check columns. Here supplied independent column
+families give exact evaluation probabilities and finite failure bounds; no family construction
+is assumed proved.
 -/
 
 public section
@@ -77,9 +80,11 @@ uniform $n\times r$ matrix $A$ makes the entire tuple $(Ah_j)_{j\in J}$ uniform 
 every prescribed tuple has probability $q^{-n|J|}$. In particular the word outputs are uniform
 and mutually independent on this family, with no assertion for a larger dependent family.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(1), p. 154 (joint distribution). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(1), p. 154 asks for independent outputs at
+nonzero message columns of the specified check matrix. Here any supplied independent finite
+column family gives the exact uniform tuple mass $q^{-n|J|}$. -/
 theorem map_uniform_eval [Fintype F] [Fintype J] [DecidableEq J] (n : ℕ) (h : J → Fin r → F)
     (hi : LinearIndependent F h) :
     (uniformFintype (Matrix (Fin n) (Fin r) F)).map (fun A j ↦ A *ᵥ h j) =
@@ -148,9 +153,11 @@ size $n\times r$, the probability that any closed radius-$e$ ball contains more 
 labels is at most $q^n\binom ML(V/q^n)^L$, where $V$ is the radius-$e$ ball size. More than
 $L$ labels in a ball force at least $L$ ordinary labels there even if the zero label is present.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(1),(3), p. 154 (finite list union bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(1),(3), p. 154 asks for independence and
+near-capacity list decoding in the parity-check construction. Here an explicit finite union
+bound counts $L$ ordinary labels, even when the fixed zero label also lies in the ball. -/
 theorem bad_fraction_le [Fintype F] [DecidableEq F] [Fintype J] (h : J → Fin r → F) (n e L : ℕ)
     (hi : ∀ S : Finset J, S.card = L → LinearIndependent F (fun j : S ↦ h j)) :
     let q := Fintype.card F
@@ -199,10 +206,12 @@ $0\le\rho\le1-1/q$ and real $g$, suppose $\log_q M\le n(1-H_q(\rho)-1/L-g)$, wit
 base-$q$ entropy function. Under a uniform $n$-by-$r$ matrix the probability of more than $L$
 labels in any radius-$\lfloor\rho n\rfloor$ ball is at most $q^{-gnL}$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.11(3), p. 154 (strict rate gap for given
-columns). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.11(3), p. 154 asks for near-capacity list decoding
+for sufficiently large lengths. Here an upper bound on $\log_q M/n$ for supplied columns gives
+failure at most $q^{-gnL}$, exponentially small when $g>0$; this is not the printed rate
+inequality. -/
 theorem bad_fraction_le_rpow [Fintype F] [DecidableEq F] [Fintype J] [Nonempty J]
     (h : J → Fin r → F) (n L : ℕ) (hL : 0 < L)
     (hi : ∀ S : Finset J, S.card = L → LinearIndependent F (fun j : S ↦ h j))
