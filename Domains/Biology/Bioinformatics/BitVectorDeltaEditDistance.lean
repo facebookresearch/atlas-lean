@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Bioinformatics.Alignment.MyersBitVector
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Bounds
-import CSLibExt.Algorithms.Lean.DynamicProgramming.AlignmentBridges
+import CSLibExt.Algorithms.Lean.DynamicProgramming.BandedEditDistance
 
 /-!
 # Verifying a candidate read-mapping window
@@ -47,20 +47,8 @@ private theorem factorCost_step (p t : List α) {i j g : ℕ}
     simpa [Nat.min_eq_left hj.le] using hg
   simp only [factorCost, List.take_succ_eq_append_getElem hi, ht, List.getElem?_eq_getElem hi,
     List.getElem?_eq_getElem hj, Option.some.injEq]
-  let x := p.take i
-  let y := (t.take j).drop g
-  have h := nwScore_snoc (fun a b : α ↦ if a == b then 0 else -1) (-1) x y p[i] t[j]
-  have h₁ := editDistance_distance_eq_neg_nwScore (x ++ [p[i]]) (y ++ [t[j]])
-  have h₂ := editDistance_distance_eq_neg_nwScore x (y ++ [t[j]])
-  have h₃ := editDistance_distance_eq_neg_nwScore (x ++ [p[i]]) y
-  have h₄ := editDistance_distance_eq_neg_nwScore x y
-  dsimp only [x, y] at h h₁ h₂ h₃ h₄
-  have hm : (if p[i] = t[j] then 0 else 1 : ℕ) = (if p[i] == t[j] then 0 else 1) := by
-    simp only [beq_iff_eq]
-  rw [hm]
-  clear hm
-  cases he : p[i] == t[j] <;>
-    simp only [he, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> omega
+  rw [BandedEditDistance.editDistance_snoc, beq_iff_eq]
+  exact min_comm _ _
 
 private theorem dp_le_row (p t : List α) (i j : ℕ) : dp p t i j ≤ i := by
   induction i with
@@ -122,11 +110,14 @@ theorem dp_le_iff_exists_editDistance (p t : List α) {i j : ℕ} (hi : i ≤ p.
   obtain ⟨⟨g, hg, hbest⟩, hmin⟩ := cell_minimum p t i j hi hj
   exact ⟨fun h ↦ ⟨g, hg, hbest.trans h⟩, fun ⟨b, hb, h⟩ ↦ (hmin b hb).trans h⟩
 
-/-- Scan the clipped reference interval `[d-k, d+|p|+k)` using Myers' delta-encoded column
-update at threshold `k`; return the positive local endpoints translated to absolute, exclusive
+/-- For a signed candidate start `d`, scan the reference interval `[d-k, d+|p|+k)` with
+Myers' delta-encoded column update at threshold `k`. Both bounds are formed before clipping
+to `[0, |ref|]`. Return only positive local endpoints, translated to absolute, exclusive
 reference coordinates. The first character of the reference has index zero. -/
-def verifyWindow (p ref : List α) (d k : ℕ) : List ℕ :=
-  (myersMatches p (ref.extract (d - k) (d + p.length + k)) k).map ((d - k) + ·)
+def verifyWindow (p ref : List α) (d : ℤ) (k : ℕ) : List ℕ :=
+  let lo := (d - k).toNat
+  let stop := (d + p.length + k).toNat
+  (myersMatches p (ref.extract lo stop) k).map (lo + ·)
 
 omit [DecidableEq α] in
 private theorem window_factor (ref : List α) (lo stop j g : ℕ)
@@ -142,12 +133,12 @@ private theorem window_factor (ref : List α) (lo stop j g : ℕ)
 exactly when it lies after the left edge and at or before the clipped right edge of the window,
 and a reference factor `[b,e)` wholly inside that window has ordinary edit distance at most `k`
 from the read. Derived from Myers' column recurrence and Cheng et al., equation (2). -/
-theorem mem_verifyWindow_iff {p : List α} (hp : p ≠ []) (ref : List α) (d k e : ℕ) :
+theorem mem_verifyWindow_iff {p : List α} (hp : p ≠ []) (ref : List α) (d : ℤ) (k e : ℕ) :
     e ∈ verifyWindow p ref d k ↔
-      d - k < e ∧ e ≤ min (d + p.length + k) ref.length ∧
-        ∃ b, d - k ≤ b ∧ b ≤ e ∧ (editDistance p (ref.extract b e)).ret.distance ≤ k := by
-  let lo := d - k
-  let stop := d + p.length + k
+      (d - k).toNat < e ∧ e ≤ min (d + p.length + k).toNat ref.length ∧
+        ∃ b, (d - k).toNat ≤ b ∧ b ≤ e ∧ (editDistance p (ref.extract b e)).ret.distance ≤ k := by
+  let lo := (d - k).toNat
+  let stop := (d + p.length + k).toNat
   let w := ref.extract lo stop
   change e ∈ (myersMatches p w k).map (lo + ·) ↔ lo < e ∧ e ≤ min stop ref.length ∧ _
   have hlen : w.length = min (stop - lo) (ref.length - lo) := by simp [w]
@@ -172,16 +163,16 @@ theorem mem_verifyWindow_iff {p : List α} (hp : p ≠ []) (ref : List α) (d k 
 
 /-- **Seeded start and end bounds** (Cheng et al., Lemma 1). Align the same seed in a read
 `x ++ seed ++ y` and a reference factor `u ++ seed ++ v` starting at `s`. Its reference offset
-`s + |u|` equals `d + |x|` for the predicted start `d`. If the two flanks can be aligned with
-at most `k` edits in total, the actual start is within `k` of `d`, and the exclusive end is
-within `k` of `d + |read|`. Bounds below zero are clipped to zero. The seed occurrence must be
-the one used by this alignment, not merely another occurrence in the reference. -/
-theorem seeded_window_bounds (x seed y u v : List α) (s d k : ℕ)
-    (hseed : s + u.length = d + x.length)
+`s + |u|` equals `d + |x|` for the signed predicted start `d`, which can be negative. If the two
+flanks can be aligned with at most `k` edits in total, the actual start is within `k` of `d`,
+and the exclusive end is within `k` of `d + |read|`. Each bound is clipped below at zero after
+it is formed. The alignment must pass through the chosen seed occurrence. -/
+theorem seeded_window_bounds (x seed y u v : List α) (s : ℕ) (d : ℤ) (k : ℕ)
+    (hseed : (s : ℤ) + u.length = d + x.length)
     (hcost : (editDistance x u).ret.distance + (editDistance y v).ret.distance ≤ k) :
-    d - k ≤ s ∧ s ≤ d + k ∧
-      d + (x ++ seed ++ y).length - k ≤ s + (u ++ seed ++ v).length ∧
-      s + (u ++ seed ++ v).length ≤ d + (x ++ seed ++ y).length + k := by
+    (d - k).toNat ≤ s ∧ s ≤ (d + k).toNat ∧
+      (d + (x ++ seed ++ y).length - k).toNat ≤ s + (u ++ seed ++ v).length ∧
+      s + (u ++ seed ++ v).length ≤ (d + (x ++ seed ++ y).length + k).toNat := by
   have h₁ := length_le_length_add_editDistance x u
   have h₂ := length_le_length_add_editDistance u x
   have h₃ := length_le_length_add_editDistance y v

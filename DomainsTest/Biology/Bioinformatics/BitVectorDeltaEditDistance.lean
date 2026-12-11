@@ -27,5 +27,11 @@ open Bioinformatics.ReadVerification
 #guard verifyWindow "abc".toList "abc".toList 0 1 == [2, 3]
 #guard verifyWindow "ac".toList "ca".toList 5 1 == []
 
+-- Matching the seed C at reference 0 and read offset 1 predicts -1. Clip each endpoint only
+-- after adding its offset; prematurely replacing the candidate by 0 also reports position 3.
+#guard verifyWindow "AC".toList "C".toList (-1) 1 == [1]
+#guard verifyWindow "AC".toList "CCC".toList (-1) 1 == [1, 2]
+#guard verifyWindow "AC".toList "C".toList (-4) 1 == []
+
 -- Every positive local endpoint qualifies if the whole read can be deleted.
 #guard verifyWindow "abc".toList "xyz".toList 0 3 == [1, 2, 3]

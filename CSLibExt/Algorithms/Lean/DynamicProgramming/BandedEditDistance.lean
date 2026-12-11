@@ -102,8 +102,11 @@ private theorem length_le_editDistance_add [BEq α] [LawfulBEq α] (x y : List �
   have := length_le_cost_add _ x y (editDistance_script_applies x y)
   rwa [editDistance_script_cost] at this
 
--- The end-peeling recurrence of the edit distance.
-private theorem editDistance_snoc [BEq α] [LawfulBEq α] (x y : List α) (a b : α) :
+/-- For unit-cost edit distance and a lawful Boolean equality test, appending symbols `a` and `b`
+leaves three choices for the last edit: match or substitute (`0` if `a = b`, otherwise `1`),
+delete `a` (cost `1`), or insert `b` (cost `1`). The distance is the minimum of the three
+predecessor distances plus these costs, by the end-peeling recurrence for `nwScore`. -/
+theorem editDistance_snoc [BEq α] [LawfulBEq α] (x y : List α) (a b : α) :
     (editDistance (x ++ [a]) (y ++ [b])).ret.distance =
       min ((editDistance x y).ret.distance + if a == b then 0 else 1)
         (min ((editDistance x (y ++ [b])).ret.distance + 1)
