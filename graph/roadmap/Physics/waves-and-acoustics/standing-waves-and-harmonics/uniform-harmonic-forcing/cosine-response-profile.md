@@ -22,7 +22,8 @@ If $\sin(kL)\ne0$, taking $B=F_0(1-\cos(kL))/(\omega^2\sin(kL))$ yields a partic
 ## Proof depends on
 
 - [For m, k > 0, A cos(ωt) solves the oscillator with energy k A² / 2](../../../classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/oscillator-explicit-solution.md): at fixed $x$, the second time derivative of the trial response is $-\omega^2X(x)\cos(\omega t)$.
-- [For μ ≥ 0, every C² solution of q″ + μ q = 0 is a modal response](../../../classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-unique.md): the homogeneous spatial equation has coefficient $\mu=k^2$.
+- [For μ ≥ 0, the modal response solves q″ + μ q = 0 with its data](../../../classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-solves.md): after shifting the constant particular solution, match the homogeneous profile and its first derivative at an interior point.
+- [Variation of constants on a compact interval](../../../../Analysis/ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): uniqueness for the first-order system of the profile and its derivative identifies it with that modal solution on the string interval, without assuming the given profile solves an ODE outside the string.
 - [For μ > 0, the modal response is an oscillation at √μ](../../../classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-of-pos.md): the spatial sine and cosine are added to the constant particular term $-F_0/\omega^2$ before applying the endpoints.
 
 ## Sources
