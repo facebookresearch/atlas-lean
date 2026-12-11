@@ -1,0 +1,84 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.PatternFormation.LocalPerturbationAnalysis
+import Domains.Biology.Dynamics.TuringPatterns
+import Mathlib.Analysis.Calculus.Deriv.Shift
+
+/-! # Tests for local perturbation analysis -/
+
+@[expose] public section
+
+open Matrix Biology.LocalPerturbationAnalysis
+open MathlibExt.Biology.Dynamics.PlanarStability (isHurwitz_iff_trace_neg_and_det_pos)
+open MetaMathlibExt (jacobianMatrix)
+
+-- Two slow species (active protein and actin) each have a local copy; the fast pool has none.
+example (f : ℝ → ℝ → ℝ → ℝ) (c θ α ε kₙ kₛ u v F l L : ℝ) :
+    vectorField (fun (p : ℝ × ℝ) z => (f p.1 z p.2 - c * θ * p.1, ε * (kₙ * p.1 - kₛ * p.2)))
+      (fun p z => -f p.1 z p.2 + c * α) ((u, F), v, (l, L)) =
+      ((f u v F - c * θ * u, ε * (kₙ * u - kₛ * F)), -f u v F + c * α,
+        (f l v L - c * θ * l, ε * (kₙ * l - kₛ * L))) := rfl
+
+-- A conservative solution with a nonzero pulse rate: counting the local amount breaks the law.
+example (t : ℝ) : HasDerivAt (fun s : ℝ => ![s, 5 - s, 2 + s])
+    (scalarField (fun _ _ => 1) (fun _ _ => -1) ![t, 5 - t, 2 + t]) t := by
+  apply (conservative_reduction_iff (fun _ _ => 1) 5 id (fun s => 2 + s) t).2
+  exact ⟨hasDerivAt_id t, (hasDerivAt_id' t).const_add 2⟩
+
+-- For these rates the pulse equilibria at 0 and 2 are attractive, separated by the repelling
+-- root at 1. All have exactly the same background and the same fast pool.
+private noncomputable def cubic (u v : ℝ) : ℝ := u * (1 - u) * (u - 2) + v
+
+private theorem cubic_deriv (x v : ℝ) :
+    HasDerivAt (fun y => cubic y v) (-3 * x ^ 2 + 6 * x - 2) x := by
+  have h := hasDerivAt_id' x
+  exact (((h.mul (h.const_sub 1)).mul (h.sub_const 2)).add_const v).congr_deriv (by ring)
+
+private theorem backgroundJacobian :
+    jacobianMatrix (fun y : Fin 2 → ℝ => ![cubic (y 0) (y 1), -(y 1)]) ![0, 0] =
+      !![-2, 1; 0, -1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [MetaMathlibExt.jacobianMatrix_apply, cubic]
+  all_goals first
+    | simpa [cubic] using (cubic_deriv 0 0).deriv
+    | simpa using (hasDerivAt_id' (0 : ℝ)).neg.deriv
+
+private theorem backgroundHurwitz : (!![-2, 1; 0, -1] : Matrix (Fin 2) (Fin 2) ℝ).IsHurwitz := by
+  rw [isHurwitz_iff_trace_neg_and_det_pos]
+  norm_num [Matrix.trace_fin_two, Matrix.det_fin_two]
+
+example (l : ℝ) (hl : l = 0 ∨ l = 2) :
+    scalarField cubic (fun _ v => -v) ![0, 0, l] = 0 ∧
+      (jacobianMatrix (scalarField cubic (fun _ v => -v)) ![0, 0, l]).IsHurwitz := by
+  rw [stable_equilibrium_iff, backgroundJacobian, (cubic_deriv l 0).deriv]
+  rcases hl with rfl | rfl <;> norm_num [cubic, backgroundHurwitz]
+
+example : scalarField cubic (fun _ v => -v) ![0, 0, 1] = 0 ∧
+    ∃ z ∈ spectrum ℂ ((jacobianMatrix (scalarField cubic (fun _ v => -v)) ![0, 0, 1]).map
+      (algebraMap ℝ ℂ)), 0 < z.re := by
+  constructor
+  · rw [scalarField_eq_zero_iff]; norm_num [cubic]
+  · rw [jacobianMatrix_scalarField, backgroundJacobian, growing_pulse_iff backgroundHurwitz,
+      (cubic_deriv 1 0).deriv]
+    norm_num
+
+-- No infinitesimal Turing mode detects the finite-amplitude stable state at l = 2.
+example (k : ℝ) : ¬ MathlibExt.Biology.Dynamics.TuringPatterns.IsUnstableMode
+    (!![-2, 1; 0, -1]) 0 1 k := by
+  rw [MathlibExt.Biology.Dynamics.TuringPatterns.isUnstableMode_iff_dispersionDet_neg
+    ((isHurwitz_iff_trace_neg_and_det_pos _).mp backgroundHurwitz).1 le_rfl zero_le_one]
+  simp [MathlibExt.Biology.Dynamics.TuringPatterns.dispersionDet, Matrix.det_fin_two]
+  <;> nlinarith [sq_nonneg k]
+
+-- A zero local slope is neither strictly stable nor strictly growing.
+example (b : ℝ) : ¬ (pulseBlock !![-2, 1; 0, -1] 0 b).IsHurwitz ∧
+    ¬ ∃ z ∈ spectrum ℂ ((pulseBlock !![-2, 1; 0, -1] 0 b).map (algebraMap ℝ ℂ)), 0 < z.re := by
+  simp [isHurwitz_pulseBlock_iff, growing_pulse_iff backgroundHurwitz]
