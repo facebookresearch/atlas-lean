@@ -123,7 +123,7 @@ private theorem length_mem (T : Tripod) (L : Finset (Fin 3)) (j : edgeSet L) :
     by_contra hn
     have := j.property
     simp [edgeSet, h, hn] at this
-  rw [lengthOn, if_neg h]
+  rw [lengthOn, ite_eq_right h]
   constructor
   · exact sum_nonneg fun i _ => (T.2 i).1
   · calc ∑ i ∈ L, T.1 i ≤ ∑ _i ∈ L, (2 : ℝ) := sum_le_sum fun i _ => (T.2 i).2
@@ -132,7 +132,7 @@ private theorem length_mem (T : Tripod) (L : Finset (Fin 3)) (j : edgeSet L) :
 /-- The lower-bin mass `1/4+s/8`.
 Hypotheses: the generating edge length lies in `[0,4]` for a probability interpretation.
 Sources: two-bin construction for Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
-def weight (s : ℝ) : ℝ := 1 / 4 + s / 8
+noncomputable def weight (s : ℝ) : ℝ := 1 / 4 + s / 8
 
 private theorem weight_mem {s : ℝ} (hs : s ∈ Icc 0 4) : weight s ∈ Icc (1 / 4) (3 / 4) := by
   obtain ⟨h₀, h₁⟩ := hs
@@ -163,7 +163,7 @@ private theorem density_bound {s : ℝ} (hs : s ∈ Icc 0 4) (y : ℝ) : 1 / 4 �
   unfold edgeDensity
   split <;> linarith
 
-private theorem log_le {a b : ℝ} (ha : 1/4 ≤ a) (hb : 1/4 ≤ b) :
+private theorem log_le {a b : ℝ} (ha : 1 / 4 ≤ a) (hb : 1 / 4 ≤ b) :
     Real.log a - Real.log b ≤ 4 * |a - b| := by
   by_cases h : a ≤ b
   · have := Real.log_le_log (by linarith : 0 < a) h
@@ -181,7 +181,7 @@ theorem edgeDensity_regular {s t : ℝ} (hs : s ∈ Icc 0 4) (ht : t ∈ Icc 0 4
     0 < edgeDensity s y ∧
       |Real.log (edgeDensity s y) - Real.log (edgeDensity t y)| ≤ |s-t| / 2 := by
   have hab (u v : ℝ) : |edgeDensity u y - edgeDensity v y| = |u-v| / 8 := by
-    by_cases h : y ≤ 1 <;> simp only [edgeDensity, h, if_true, if_false, weight]
+    by_cases h : y ≤ 1 <;> simp only [edgeDensity, h, ite_true, ite_false, weight]
     · rw [show 1/4 + u/8 - (1/4 + v/8) = (u-v)/8 by ring, abs_div,
         abs_of_pos (by norm_num : (0:ℝ)<8)]
     · rw [show 1-(1/4+u/8)-(1-(1/4+v/8)) = -((u-v)/8) by ring, abs_neg, abs_div,

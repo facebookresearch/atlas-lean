@@ -1,0 +1,161 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+import Mathlib.Tactic.Positivity
+
+/-!
+# Weighted unrooted splits with pendant lengths
+
+Each unoriented split occurs twice in the coordinate vector, once for each side, with the same
+length. Empty sides and incompatible positive splits are excluded. In contrast to an internal-edge
+space, singleton sides are retained: this distinction matters for small trees and restrictions.
+
+Sources: L. J. Billera, S. P. Holmes and K. Vogtmann, *Geometry of the space of phylogenetic
+trees*, Adv. Appl. Math. 27 (2001), §§2–4, doi:10.1006/aama.2001.0759; V. Dinh and L. S. T. Ho,
+*Convergence of maximum likelihood supertree reconstruction*, AIMS Mathematics 6 (2021), §2,
+doi:10.3934/math.2021513 (unrooted convention with pendant lengths).
+-/
+
+@[expose] public section
+
+namespace Phylogenetics.Supertree
+
+open Finset Cslib.Bioinformatics.Phylogenetics.Splits
+
+/-- The split lengths of an unrooted weighted tree: a nonnegative coordinate for each side,
+invariant under complementation, zero at the empty side, with compatible positive splits.
+Hypotheses: the taxon type `X` is finite and has decidable equality. Pendant edges are included.
+Sources: Billera, Holmes and Vogtmann (2001), §§2–4; Dinh and Ho (2021), §2. -/
+abbrev SplitTree (X : Type*) [Fintype X] [DecidableEq X] :=
+  {w : Finset X → ℝ // (∀ A, 0 ≤ w A) ∧ w ∅ = 0 ∧ (∀ A, w Aᶜ = w A) ∧
+    ∀ A B, 0 < w A → 0 < w B → Compatible A B}
+
+namespace SplitTree
+
+/-- Trace a split side by intersecting it with the retained leaves.
+Hypotheses: a finite subset `L` and split side `A` on decidable labels.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+def traceSide {X : Type*} [DecidableEq X] (L A : Finset X) : Finset L :=
+  univ.filter fun i : L => i.val ∈ A
+
+private lemma trace_compl {X : Type*} [Fintype X] [DecidableEq X] (L A : Finset X) :
+    traceSide L Aᶜ = (traceSide L A)ᶜ := by ext; simp [traceSide]
+
+private lemma trace_disjoint {X : Type*} [DecidableEq X] (L : Finset X) {A B : Finset X}
+    (h : Disjoint A B) : Disjoint (traceSide L A) (traceSide L B) := by
+  apply Finset.disjoint_left.mpr
+  intro i hi hj
+  exact Finset.disjoint_left.mp h (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2
+
+private lemma trace_compatible {X : Type*} [Fintype X] [DecidableEq X] (L : Finset X)
+    {A B : Finset X} (h : Compatible A B) : Compatible (traceSide L A) (traceSide L B) := by
+  unfold Compatible at *
+  rw [← trace_compl, ← trace_compl]
+  rcases h with h | h | h | h
+  · exact Or.inl (trace_disjoint L h)
+  · exact Or.inr (Or.inl (trace_disjoint L h))
+  · exact Or.inr (Or.inr (Or.inl (trace_disjoint L h)))
+  · exact Or.inr (Or.inr (Or.inr (trace_disjoint L h)))
+
+/-- Sum lengths of all sides inducing the same nontrivial side on the retained leaves.
+Hypotheses: a weighted split tree on finite decidable labels, a leaf subset and one of its sides.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+noncomputable def traceLength {X : Type*} [Fintype X] [DecidableEq X] (T : SplitTree X)
+    (L : Finset X) (B : Finset L) : ℝ :=
+  if B = ∅ ∨ B = univ then 0 else ∑ A : Finset X, if traceSide L A = B then T.val A else 0
+
+private lemma traceLength_pos {X : Type*} [Fintype X] [DecidableEq X] (T : SplitTree X)
+    (L : Finset X) (B : Finset L) (h : 0 < traceLength T L B) :
+    ∃ A, traceSide L A = B ∧ 0 < T.val A := by
+  by_contra! hn
+  unfold traceLength at h
+  split at h
+  · exact (lt_irrefl _ h)
+  · apply h.not_ge
+    apply sum_nonpos
+    intro A _
+    split_ifs with he
+    · exact hn A he
+    · exact le_rfl
+
+/-- Restrict the weighted tree to `L`: discard splits with an empty side after restriction, and
+sum lengths of all edges inducing the same nontrivial split (suppression of degree-two vertices).
+Hypotheses: `T` is a split tree on finitely many taxa with decidable equality, `L` any leaf set.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §2, subtree induced by a leaf subset. -/
+noncomputable def restrict {X : Type*} [Fintype X] [DecidableEq X] (T : SplitTree X)
+    (L : Finset X) : SplitTree L := by
+  classical
+  refine ⟨traceLength T L, ?_, ?_, ?_, ?_⟩
+  · intro B
+    unfold traceLength
+    split
+    · exact le_rfl
+    · exact sum_nonneg fun A _ => by split_ifs <;> first | exact T.2.1 A | exact le_rfl
+  · simp [traceLength]
+  · intro B
+    by_cases h : B = ∅ ∨ B = univ
+    · rcases h with rfl | rfl <;> simp [traceLength]
+    have h' : ¬ (Bᶜ = ∅ ∨ Bᶜ = univ) := by simpa [or_comm] using h
+    simp only [traceLength, ite_eq_right h, ite_eq_right h']
+    let e : Finset X ≃ Finset X := ⟨compl, compl, compl_compl, compl_compl⟩
+    calc
+      _ = ∑ A : Finset X, if traceSide L Aᶜ = Bᶜ then T.val Aᶜ else 0 :=
+        (e.sum_comp (fun A => if traceSide L A = Bᶜ then T.val A else 0)).symm
+      _ = _ := by simp [trace_compl, T.2.2.2.1]
+  · intro A B hA hB
+    obtain ⟨a, rfl, ha⟩ := traceLength_pos T L A hA
+    obtain ⟨b, rfl, hb⟩ := traceLength_pos T L B hB
+    exact trace_compatible L (T.2.2.2.2 a b ha hb)
+
+/-- The leaf-to-leaf path length is the sum over split sides containing `a` but not `b`, so each
+separating edge contributes exactly once.
+Hypotheses: a weighted split tree on a finite decidable taxon type, and any two leaf labels.
+Sources: Billera, Holmes and Vogtmann (2001), §3.2; Dinh and Ho (2021), §2. -/
+noncomputable def pathLength {X : Type*} [Fintype X] [DecidableEq X] (T : SplitTree X)
+    (a b : X) : ℝ := ∑ A : Finset X, if a ∈ A ∧ b ∉ A then T.val A else 0
+
+/-- Restriction preserves the path length between any two retained leaves.
+Hypotheses: a weighted split tree on a finite decidable taxon type, a subset `L`, and `a,b ∈ L`.
+Sources: split-sum formula for the restriction of Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+theorem pathLength_restrict {X : Type*} [Fintype X] [DecidableEq X] (T : SplitTree X)
+    (L : Finset X) (a b : L) : pathLength (restrict T L) a b = pathLength T a.val b.val := by
+  classical
+  unfold pathLength
+  change (∑ B : Finset L, if a ∈ B ∧ b ∉ B then traceLength T L B else 0) = _
+  calc
+    _ = ∑ B : Finset L, ∑ A : Finset X,
+          if traceSide L A = B then (if a ∈ B ∧ b ∉ B then T.val A else 0) else 0 := by
+      apply sum_congr rfl
+      intro B _
+      by_cases h : a ∈ B ∧ b ∉ B
+      · have he : B ≠ ∅ := Finset.ne_empty_of_mem h.1
+        have hu : B ≠ univ := fun hh => h.2 (hh ▸ mem_univ _)
+        simp [h, traceLength, he, hu]
+      · simp [h]
+    _ = _ := by
+      rw [Finset.sum_comm]
+      apply sum_congr rfl
+      intro A _
+      simp [traceSide]
+
+/-- Pendant-inclusive BHV distance: the infimum of lengths of polygonal paths whose consecutive
+vertices lie in a common split orthant. Each segment is Euclidean; the sum of squares is halved
+because each edge has two oriented sides.
+Hypotheses: two weighted trees on the same finite decidable taxon type; collapsed edges are zero.
+Sources: Billera, Holmes and Vogtmann (2001), §4; Dinh and Ho (2021), doi:10.3934/math.2021513, §2. -/
+noncomputable def bhv {X : Type*} [Fintype X] [DecidableEq X] (S T : SplitTree X) : ℝ :=
+  sInf {r | ∃ (k : ℕ) (p : Fin (k+1) → SplitTree X), p 0 = S ∧ p (Fin.last k) = T ∧
+    (∀ (i : Fin k) A B, 0 < (p i.castSucc).val A → 0 < (p i.succ).val B → Compatible A B) ∧
+    r = ∑ i : Fin k, Real.sqrt ((∑ A, ((p i.castSucc).val A - (p i.succ).val A)^2) / 2)}
+
+end SplitTree
+end Phylogenetics.Supertree
