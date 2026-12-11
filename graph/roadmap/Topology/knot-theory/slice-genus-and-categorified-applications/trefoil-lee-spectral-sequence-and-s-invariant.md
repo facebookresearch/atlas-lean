@@ -10,7 +10,7 @@ $$
 E_\infty^{i,j}(T_{2,3}) \cong \begin{cases} \mathbb{Q} & (i, j) \in \{(0, 1), (0, 3)\}, \\ 0 & \text{otherwise}. \end{cases}
 $$
 
-2. **Explicit canonical cycles and filtration:** At the oriented resolution $(000)$ (two nested Seifert circles), the canonical Lee cycles are $\mathfrak{s}_o = (X + 1) \otimes (X - 1)$ and $\mathfrak{s}_{\bar{o}} = (X - 1) \otimes (X + 1)$, satisfying $d_{\mathrm{Lee}}(\mathfrak{s}_o) = d_{\mathrm{Lee}}(\mathfrak{s}_{\bar{o}}) = 0$. Their combinations $\frac{1}{2}(\mathfrak{s}_o + \mathfrak{s}_{\bar{o}}) = (X \otimes X) - (1 \otimes 1)$ (filtration degree $1$, from $X \otimes X \in C^{0,1}$) and $\frac{1}{2}(\mathfrak{s}_o - \mathfrak{s}_{\bar{o}}) = 1 \otimes X - X \otimes 1 \in C^{0,3}$ (filtration degree $3$) give
+2. **Explicit canonical cycles and filtration:** At the oriented resolution $(000)$ (two nested Seifert circles, both oriented counterclockwise for $o$), Rasmussen's parity rule assigns $b = X - 1$ to the outer circle and $a = X + 1$ to the inner circle, giving canonical Lee cycles $\mathfrak{s}_o = (X - 1) \otimes (X + 1)$ and $\mathfrak{s}_{\bar{o}} = (X + 1) \otimes (X - 1)$ with $d_{\mathrm{Lee}}(\mathfrak{s}_o) = d_{\mathrm{Lee}}(\mathfrak{s}_{\bar{o}}) = 0$. Their combinations $\frac{1}{2}(\mathfrak{s}_o + \mathfrak{s}_{\bar{o}}) = (X \otimes X) - (1 \otimes 1)$ (filtration degree $1$, from $X \otimes X \in C^{0,1}$) and $\frac{1}{2}(\mathfrak{s}_{\bar{o}} - \mathfrak{s}_o) = 1 \otimes X - X \otimes 1 \in C^{0,3}$ (filtration degree $3$) give
 
 $$
 s_{\min}(T_{2,3}) = 1, \qquad s_{\max}(T_{2,3}) = 3, \qquad s(T_{2,3}) = \frac{1 + 3}{2} = 2.

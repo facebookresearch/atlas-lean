@@ -2,7 +2,7 @@
 
 There exists a smooth four-manifold homeomorphic to $\mathbb{R}^4$ that is not diffeomorphic to standard $\mathbb{R}^4$, deduced from Freedman's topological sliceness theorem and a combinatorial smooth-sliceness obstruction from Rasmussen's $s$-invariant.
 
-**Theorem (Existence of an exotic $\mathbb{R}^4$; Gompf-Stipsicz 1999, Section 9.4; Rasmussen 2010, Section 1).** There exists a smooth $4$-manifold $R$ that is homeomorphic to $\mathbb{R}^4$ yet admits no diffeomorphism to $\mathbb{R}^4$ with its standard smooth structure.
+**Theorem (Existence of an exotic $\mathbb{R}^4$; Gompf-Stipsicz 1999, Section 9.4; Turner 2017, Lecture Four, Section 3).** There exists a smooth $4$-manifold $R$ that is homeomorphic to $\mathbb{R}^4$ yet admits no diffeomorphism to $\mathbb{R}^4$ with its standard smooth structure.
 
 Given any smooth knot $K \subset S^3$ that is topologically slice in $B^4$ yet not smoothly slice (for instance, the positive untwisted Whitehead double $\operatorname{Wh}^+(T_{2,3})$, which has $\Delta(t) = 1$ and is strongly quasipositive by Rudolph 1993 so $s(\operatorname{Wh}^+(T_{2,3})) = 2$ via the slice-Bennequin equality, or the Conway knot $11n34$ via Piccirillo's trace-equivalence bridge), a standard topological $4$-manifold construction turns the topological slice disk into an exotic smooth $\mathbb{R}^4$ without invoking gauge theory.
 
@@ -30,4 +30,4 @@ Decompose into: (1) Freedman's theorem (1982) that every smooth knot with Alexan
 - M. H. Freedman, *The topology of four-dimensional manifolds*, J. Differential Geom. 17 (1982), no. 3, 357-453, [doi:10.4310/jdg/1214437136](https://doi.org/10.4310/jdg/1214437136).
 - L. Rudolph, *Quasipositivity as an obstruction to sliceness*, Bull. Amer. Math. Soc. (N.S.) 29 (1993), no. 1, 51-59, [doi:10.1090/S0273-0979-1993-00397-5](https://doi.org/10.1090/S0273-0979-1993-00397-5).
 - A. Shumakovitch, *Rasmussen invariant, slice-Bennequin inequality, and sliceness of knots*, J. Knot Theory Ramifications 16 (2007), no. 10, 1403-1412, [doi:10.1142/S0218216507005889](https://doi.org/10.1142/S0218216507005889).
-- J. Rasmussen, *Khovanov homology and the slice genus*, Invent. Math. 182 (2010), no. 2, 419-447, Section 1, [doi:10.1007/s00222-010-0275-6](https://doi.org/10.1007/s00222-010-0275-6).
+- P. Turner, *Five lectures on Khovanov homology*, J. Knot Theory Ramifications 26 (2017), no. 3, 1741009, Lecture Four, Section 3, [doi:10.1142/S0218216517410097](https://doi.org/10.1142/S0218216517410097).
