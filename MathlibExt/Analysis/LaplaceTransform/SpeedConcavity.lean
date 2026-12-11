@@ -54,7 +54,8 @@ theorem strictConcaveOn_speedLaplace {ψ : ℝ → ℝ} (hm : Measurable ψ)
       filter_upwards [mem] with a ha'
       dsimp [F]
       rw [abs_of_nonneg (mul_nonneg (hn a ha') (exp_pos _).le)]
-      exact mul_le_of_le_one_right (hn a ha') (exp_le_one_iff.mpr (by positivity))
+      exact mul_le_of_le_one_right (hn a ha') (exp_le_one_iff.mpr
+        (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (mul_pos hr ha').le) hv.le))
     have hdiff := hasDerivAt_integral_of_dominated_loc_of_deriv_le
       (F := F) (F' := D) (μ := volume.restrict (Ioi 0))
       (bound := fun a => ψ a / (v / 2)) (Ioi_mem_nhds (show v / 2 < v by linarith))
