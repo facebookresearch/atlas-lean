@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.TranscriticalCalciumNeuron
-import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.RealSqrt
 
 open Domains.Biology.Neuroscience.TranscriticalCalciumNeuron
 
@@ -34,6 +34,14 @@ example : 0 < deriv (quadraticFast (-3) 0) 3 := by
 example : (∀ v, quadraticFast 0 0 v = 0 ↔ v = 0) ∧ deriv (quadraticFast 0 0) 0 = 0 := by
   obtain ⟨h, h', _⟩ := quadraticLayer_crossing 0
   exact ⟨by simpa using h, by simpa using h'.deriv⟩
+
+-- At a negative-voltage equilibrium the fast eigenvalue is negative; the frozen one is zero.
+example (μ : ℝ) :
+    Module.End.HasEigenvalue
+      (fderiv ℝ (fun z : ℝ × ℝ ↦ (quadraticFast z.2 0 z.1, (0 : ℝ))) (-3, 3)).toLinearMap μ ↔
+      μ = 0 ∨ μ = -6 := by
+  simpa only [show (2 : ℝ) * (-3) = -6 by norm_num] using
+    quadraticLayer_hasEigenvalue_iff (-3) 3 0 μ
 
 -- Below and above the fold in a fixed recovery slice, two roots give way to no roots.
 example : quadraticFast 5 9 (-4) = 0 ∧ ∀ v, quadraticFast 1 2 v ≠ 0 := by
