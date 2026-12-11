@@ -16,8 +16,9 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Monomials determine continuous linear functionals on an interval
 
-Polynomial density gives two uniqueness results: one identifies integration among continuous
-linear functionals, and one identifies the zero function by its moments.
+Polynomial density shows that continuous linear maps agreeing on monomials agree everywhere.
+This identifies integration on the unit interval from the moments in Lebl's Exercise 11.7.5.
+The vanishing-moments result of Exercise 11.7.4 is in `VanishingMomentsImpliesZero`.
 -/
 
 public section
@@ -86,32 +87,5 @@ theorem eq_integral_of_monomial_values (F : C(I, ℝ) →L[ℝ] ℝ)
     rw [integral_on_unit (fun t => t^n), integral_pow]
     simp
   rw [he, intMap_apply]
-
-/-- **A continuous function with zero monomial moments on the unit interval vanishes.**
-If $f:[0,1]\to\mathbb R$ is continuous and $\int_0^1 f(x)x^n\,dx=0$ for every integer $n\ge0$,
-then $f(x)=0$ for every $x\in[0,1]$.
-
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.4, p. 189. -/
-theorem eq_zero_of_monomial_integrals {f : ℝ → ℝ} (hc : ContinuousOn f (Icc 0 1))
-    (h : ∀ n : ℕ, (∫ x in (0 : ℝ)..1, f x * x^n) = 0) : ∀ x ∈ Icc (0 : ℝ) 1, f x = 0 := by
-  let g : C(I, ℝ) := ⟨fun x => f x, continuousOn_iff_continuous_domRestrict.mp hc⟩
-  let F := intMap.comp (ContinuousLinearMap.mul ℝ C(I, ℝ) g)
-  have he : F = 0 := by
-    apply linearMap_eq_of_monomials
-    intro n
-    change intMap (g * ⟨fun x => (x : ℝ)^n, by fun_prop⟩) = 0
-    rw [intMap_apply]
-    exact (integral_on_unit (fun x => f x * x^n)).trans (h n)
-  have hz : (∫ x in (0 : ℝ)..1, f x * f x) = 0 := by
-    rw [← integral_on_unit, ← show intMap (g*g) = ∫ x : I, f ↑x * f ↑x from intMap_apply _]
-    change F g = 0
-    rw [he]; rfl
-  intro x hx
-  by_contra hn
-  have hp := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
-    (f := fun _ => (0 : ℝ)) zero_lt_one continuousOn_const (hc.mul hc)
-    (fun y _ => mul_self_nonneg _) ⟨x, hx, mul_self_pos.mpr hn⟩
-  simp [hz] at hp
 
 end ContinuousMap
