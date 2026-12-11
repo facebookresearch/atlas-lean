@@ -2,7 +2,7 @@
 
 Given a nonlinear map $F$ on a product Banach sequence space $X$, a numerical approximation $\bar{x}$, and an injective linear smoothing operator $A$ approximating $DF(\bar{x})^{-1}$, the Newton-like operator $T(x) = x - A F(x)$ and its radii polynomials $p_j(r) = Z_j(r) - r + Y_j$ reduce contractivity on $\overline{B_{\bar{x}}(r)}$ to finite polynomial inequalities.
 
-Let $\nu \ge 1$, let $X = X_\nu^{k_1, k_2} := \mathbb{R}^{k_1} \times (\ell^1_\nu)^{k_2}$ with norm $\|x\|_X = \max(|x_1|, \dots, |x_{k_1}|, \|a_1\|_\nu, \dots, \|a_{k_2}\|_\nu)$, let $\bar{x} \in X$ be a finite-dimensional approximate zero of a nonlinear map $F$ on $X$, and let $A$ be an **injective** linear smoothing operator such that $A F(x) \in X$ on a neighborhood of $\bar{x}$.
+Let $\nu \ge 1$, let $\ell^1_\nu := \{c = (c_k)_{k \in \mathbb{Z}} : \|c\|_\nu := \sum_{k \in \mathbb{Z}} |c_k| \nu^{|k|} < \infty\}$ (Hungria–Lessard–Mireles James 2016, Eqs. (1.1)–(1.2)), let $X = X_\nu^{k_1, k_2} := \mathbb{R}^{k_1} \times (\ell^1_\nu)^{k_2}$ with norm $\|x\|_X = \max(|x_1|, \dots, |x_{k_1}|, \|a_1\|_\nu, \dots, \|a_{k_2}\|_\nu)$, let $\bar{x} \in X$ be a finite-dimensional approximate zero of a nonlinear map $F$ on $X$, and let $A$ be an **injective** linear smoothing operator such that $A F(x) \in X$ on a neighborhood of $\bar{x}$.
 
 1. **Newton-like operator (Hungria–Lessard–Mireles James 2016, Eq. (3.5)):** The **Newton-like operator** $T : U \subseteq X \to X$ is defined by
 

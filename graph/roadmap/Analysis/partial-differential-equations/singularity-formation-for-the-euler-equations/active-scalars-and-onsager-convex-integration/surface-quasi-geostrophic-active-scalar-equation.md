@@ -24,5 +24,5 @@ None.
 
 ## Sources
 
-- P. Constantin, A. J. Majda, and E. Tabak, *Formation of strong fronts in the 2-D quasigeostrophic thermal active scalar*, Nonlinearity 7(6) (1994), 1495–1533, Section 2, [DOI:10.1088/0951-7715/7/6/001](https://doi.org/10.1088/0951-7715/7/6/001).
+- P. Constantin, A. J. Majda, and E. Tabak, *Formation of strong fronts in the 2-D quasigeostrophic thermal active scalar*, Nonlinearity 7(6) (1994), 1495–1533, Section 1, [DOI:10.1088/0951-7715/7/6/001](https://doi.org/10.1088/0951-7715/7/6/001).
 - A. Kiselev, L. Ryzhik, Y. Yao, and A. Zlatoš, *Finite time singularity for the modified SQG patch equation*, Ann. of Math. (2) 184(3) (2016), 909–948, Section 1, [DOI:10.4007/annals.2016.184.3.7](https://doi.org/10.4007/annals.2016.184.3.7).

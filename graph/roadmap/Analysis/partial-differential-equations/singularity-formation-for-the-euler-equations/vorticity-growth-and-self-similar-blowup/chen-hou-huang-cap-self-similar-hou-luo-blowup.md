@@ -27,4 +27,4 @@ A complete expansion splits this theorem into: (1) construction of the semi-anal
 
 ## Sources
 
-- J. Chen, T. Y. Hou, and D. Huang, *Asymptotically self-similar blowup of the Hou–Luo model for the 3D Euler equations*, Ann. PDE 8(2) (2022), Article 24, Theorems 1–2, [DOI:10.1007/s40818-022-00140-7](https://doi.org/10.1007/s40818-022-00140-7).
+- J. Chen, T. Y. Hou, and D. Huang, *Asymptotically self-similar blowup of the Hou–Luo model for the 3D Euler equations*, Ann. PDE 8 (2022), Article 24, Theorems 1–2, [DOI:10.1007/s40818-022-00140-7](https://doi.org/10.1007/s40818-022-00140-7) (author copy: [arXiv:2106.05422](https://arxiv.org/abs/2106.05422)).

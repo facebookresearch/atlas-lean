@@ -20,7 +20,7 @@ for all $t \ge 0$.
 
 ## Expansion
 
-A complete expansion splits the Kiselev–Šverák proof into: (1) preservation of odd reflection symmetry and sign of $\omega$ in $D^+$ under 2D Euler transport; (2) the key Biot–Savart asymptotic estimate (Lemma 3.1) near the boundary stagnation point $(0, -1)$ restricted to a sector away from the vertical axis, showing $u_1(x) = -\frac{4}{\pi} x_1 \int_{Q(x)} \frac{y_1 y_2}{|y|^4} \omega(y) \, dy + x_1 B_1(x)$ with $|B_1(x)| \le C(\gamma) \|\omega_0\|_{L^\infty}$; (3) monotone hyperbolic squeezing of the level set where $\omega = 1$ toward the boundary stagnation point at double-exponentially small distance; and (4) the mean-value theorem yielding the double-exponential lower bound on $\|\nabla \omega(\cdot, t)\|_{L^\infty(D)}$.
+A good expansion states the symmetry and sign properties of the initial data, the near-boundary asymptotic formula for the velocity, the squeezing of the vorticity level set towards the boundary stagnation point and the resulting lower bound on the vorticity gradient, following Kiselev–Šverák 2014, Section 3 (Lemma 3.1 for the velocity formula).
 
 ## Sources
 

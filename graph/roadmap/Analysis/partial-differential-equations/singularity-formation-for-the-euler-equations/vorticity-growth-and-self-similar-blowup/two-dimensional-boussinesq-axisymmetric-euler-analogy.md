@@ -27,5 +27,5 @@ None.
 
 ## Sources
 
-- J. Chen and T. Y. Hou, *Finite time blowup of 2D Boussinesq and 3D Euler equations with $C^{1,\alpha}$ velocity and boundary*, Commun. Math. Phys. 383(3) (2021), 1559–1667, Section 2 (Eqs. (2.1)–(2.3)) and Section 9 (Eqs. (9.2)–(9.4)), [DOI:10.1007/s00220-021-04067-1](https://doi.org/10.1007/s00220-021-04067-1).
+- J. Chen and T. Y. Hou, *Finite time blowup of 2D Boussinesq and 3D Euler equations with $C^{1,\alpha}$ velocity and boundary*, Commun. Math. Phys. 383(3) (2021), 1559–1667, Section 2 (Eqs. (2.1)–(2.3)) and Section 9 (Eqs. (9.2)–(9.4)), [DOI:10.1007/s00220-021-04067-1](https://doi.org/10.1007/s00220-021-04067-1) (author copy: [arXiv:1910.00173v4](https://arxiv.org/abs/1910.00173v4)).
 - T. M. Elgindi and I.-J. Jeong, *Finite-time singularity formation for strong solutions to the Boussinesq system*, Ann. PDE 6 (2020), Article 5, Section 1.2, [DOI:10.1007/s40818-020-00080-0](https://doi.org/10.1007/s40818-020-00080-0).

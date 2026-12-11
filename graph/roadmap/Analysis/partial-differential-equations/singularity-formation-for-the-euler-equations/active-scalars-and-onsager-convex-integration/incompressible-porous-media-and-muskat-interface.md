@@ -12,7 +12,7 @@ $$
 
 equivalently $u = -\nabla^\perp (-\Delta)^{-1} \partial_1 \rho = \nabla^\perp \Delta^{-1} \partial_1 \rho = (-R_1 R_2 \rho, R_1^2 \rho)$.
 
-2. **Muskat interface equation:** For two immiscible incompressible fluids of constant densities $\rho_1$ (upper region $x_2 > f(x_1, t)$) and $\rho_2$ (lower region $x_2 < f(x_1, t)$) separated by a graph interface $x_2 = f(x_1, t)$, the interface satisfies the **Muskat contour-dynamics equation** (Córdoba and Gancedo 2007, Eq. (16)):
+2. **Muskat interface equation:** For two immiscible incompressible fluids of constant densities $\rho_1$ (upper region $x_2 > f(x_1, t)$) and $\rho_2$ (lower region $x_2 < f(x_1, t)$) separated by a graph interface $x_2 = f(x_1, t)$, under the normalization $\mu / \kappa = g = 1$, the interface satisfies the **Muskat contour-dynamics equation** (Córdoba and Gancedo 2007, Eq. (16)):
 
 $$
 \partial_t f(x, t) = \frac{\rho_2 - \rho_1}{2\pi} \operatorname{p.v.} \int_{\mathbb{R}} \frac{(\partial_x f(x, t) - \partial_x f(x - y, t)) \, y}{y^2 + (f(x, t) - f(x - y, t))^2} \, dy.
