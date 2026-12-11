@@ -22,8 +22,11 @@ the upward closure of the accepting assignments, which is the accepting set itse
 literals implement the empty conjunction and empty disjunction.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.4, printed p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(order preservation and the failure of universality; the synthesis converse is additional).
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+Complexity: A Modern Approach*, 8 January 2007 web draft, §13.3, p. 242, paragraph following Remark
+13.8, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors characterize scalar
+monotone Boolean functions by AND/OR circuits. The version with explicit literals, arbitrary output
+tuples and empty arities is proved here.
 -/
 
 @[expose] public section
@@ -34,8 +37,8 @@ namespace Cslib.Circuits.MonotoneBoolean
 symbols are binary conjunction, binary disjunction and the two nullary literals.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.4, printed p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(choice of allowed operations; the subtype is a CSLib encoding). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The positive signature with two nullary
+literals is defined here. -/
 abbrev signature : Signature where
   Op := {op : Boolean.Op // op ≠ .not}
   Arity op := Boolean.signature.Arity op.val
@@ -44,8 +47,8 @@ abbrev signature : Signature where
 particular a literal produces its fixed bit without consulting an input.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.4, printed p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(semantics of the positive basis). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of the positive signature
+and its literals is defined here. -/
 abbrev interpretation : Interpretation signature Bool := fun op => Boolean.interpretation op.val
 
 variable {n m g : ℕ}
@@ -78,8 +81,11 @@ private theorem gates_le (p : Program signature n g) {x y : Fin n → Bool} (h :
 selected output bit of a positive Boolean circuit. Both tuples use the coordinatewise order.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.4, printed p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(monotonicity, stated here for the whole output tuple). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+Complexity: A Modern Approach*, 8 January 2007 web draft, §13.3, p. 242, paragraph following Remark
+13.8, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors characterize scalar
+monotone Boolean functions by AND/OR circuits. Order preservation for each selected output with both
+literals available is proved here. -/
 theorem monotone_eval (c : Circuit signature n m) : Monotone (c.eval interpretation) := by
   intro x y h j
   change Wire.elim x (c.program.eval interpretation x) (c.outputs j) ≤
@@ -141,9 +147,11 @@ bits has a circuit using binary meets, binary joins and the two literals exactly
 monotone. The input and output counts may independently be zero.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.4, printed p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the necessary condition; sufficiency by positive disjunctive normal form and the empty-arity
-cases are proved here). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+Complexity: A Modern Approach*, 8 January 2007 web draft, §13.3, p. 242, paragraph following Remark
+13.8, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors characterize scalar
+monotone Boolean functions by AND/OR circuits. The equivalence for arbitrary finite input and output
+tuples with explicit constants, including zero arities, is proved here. -/
 theorem exists_computes_iff_monotone (f : (Fin n → Bool) → Fin m → Bool) :
     (∃ c : Circuit signature n m, c.Computes interpretation f) ↔ Monotone f := by
   constructor
@@ -159,8 +167,8 @@ theorem exists_computes_iff_monotone (f : (Fin n → Bool) → Fin m → Bool) :
 realize the bit flip $b\mapsto\neg b$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.4, printed p. 155, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(nonuniversality, witnessed here by the order reversal on a single bit). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exclusion of one-bit negation from this
+basis is proved here. -/
 theorem not_computes_not : ¬ ∃ c : Circuit signature 1 1,
     c.Computes interpretation (single fun x => !x 0) := by
   intro h
