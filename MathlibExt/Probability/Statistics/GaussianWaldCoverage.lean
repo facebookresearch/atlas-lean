@@ -104,8 +104,10 @@ theorem std_normal_interval_upper {r : ℝ} (hr : 0 ≤ r) :
 
 /-- A quadratic acceptance region is no more probable than an interval of a normal marginal.
 Hypothesis: `Y` has the standard normal law under the probability measure `P`.
-Hypothesis: `k` is positive and `k Y² ≤ Q` pointwise.
-Hypothesis: the radius `r` is nonnegative and the cutoff `c` is at most `k r²`.
+Hypothesis: the constant `k` is positive.
+Hypothesis: `k Y² ≤ Q` pointwise.
+Hypothesis: the radius `r` is nonnegative.
+Hypothesis: the cutoff `c` is at most `k r²`.
 The bound does not require independence of `Y` and any other coordinate.
 Sources: derived here by projecting the ellipsoid in Willis, arXiv:1607.08288v2, §4, (4). -/
 theorem coverage_le_interval {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -152,17 +154,18 @@ theorem map_statistic_covariance_factor {ι : Type*} [Fintype ι] [DecidableEq �
   simpa using pi_gaussianReal_map_sum_sq (ι := ι) Finset.univ_nonempty
 
 /-- The correct Gaussian Wald ellipsoid has exact open-set probability `1-α`.
-Hypothesis: `L` has nonzero determinant and the finite coordinate set is nonempty.
+Hypothesis: `L` has nonzero determinant.
+Hypothesis: the finite coordinate set is nonempty.
 Hypothesis: the tail level `α` lies strictly between zero and one.
 The data are `L` times independent standard normal coordinates and the covariance is `L Lᵀ`.
 Sources: Cochran (1934), pp. 178–191, and the chi-square quantile definition; derived here. -/
 theorem coverage_covariance_factor {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-    (L : Matrix ι ι ℝ) (hL : L.det ≠ 0) {α : ℝ} (hα : α ∈ Ioo (0:ℝ) 1) :
+    (L : Matrix ι ι ℝ) (hL : L.det ≠ 0) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) :
     (Measure.pi fun _ : ι => gaussianReal 0 1).real {x | statistic (L * L.transpose) (L *ᵥ x) <
       chiSquareCriticalValue (Fintype.card ι) α} = 1 - α := by
   let p := Fintype.card ι
   have hp : 0 < p := Fintype.card_pos
-  letI := isProbabilityMeasure_chiSquareMeasure hp
+  have := isProbabilityMeasure_chiSquareMeasure hp
   have hl : HasLaw (fun x => statistic (L * L.transpose) (L *ᵥ x)) (chiSquareMeasure p)
       (Measure.pi fun _ : ι => gaussianReal 0 1) := by
     refine ⟨?_, map_statistic_covariance_factor L hL⟩
@@ -176,39 +179,42 @@ theorem coverage_covariance_factor {ι : Type*} [Fintype ι] [DecidableEq ι] [N
 
 
 private theorem finite_quad_fiber (a b d : ℝ) (hd : d ≠ 0) :
-    Set.Finite {x : ℝ | a*x^2+b*x+d = 0} := by
-  let p : Polynomial ℝ := Polynomial.C a * Polynomial.X^2 + Polynomial.C b * Polynomial.X + Polynomial.C d
+    Set.Finite {x : ℝ | a * x ^ 2 + b * x + d = 0} := by
+  let p : Polynomial ℝ :=
+    Polynomial.C a * Polynomial.X ^ 2 + Polynomial.C b * Polynomial.X + Polynomial.C d
   have hn : p ≠ 0 := by
-    intro e; have h := congrArg (Polynomial.eval (0:ℝ)) e
-    simp [p] at h; exact hd h
+    intro e; have h := congrArg (Polynomial.eval (0 : ℝ)) e
+    exact hd (by simpa [p] using h)
   exact (Polynomial.finite_setOfPred_isRoot hn).subset (fun x hx => by
     change Polynomial.eval x p = 0; simpa [p] using hx)
 
 private theorem prod_quad_null (a b d q : ℝ) (hq : q ≠ 0) :
-    ((gaussianReal 0 1).prod (gaussianReal 0 1)) {z | a*z.1^2+b*z.1*z.2+d*z.2^2 = q} = 0 := by
-  have := nullSingletonClass_gaussianReal (μ := (0:ℝ)) (v := 1) one_ne_zero
+    ((gaussianReal 0 1).prod (gaussianReal 0 1))
+      {z | a * z.1 ^ 2 + b * z.1 * z.2 + d * z.2 ^ 2 = q} = 0 := by
+  have := nullSingletonClass_gaussianReal (μ := (0 : ℝ)) (v := 1) one_ne_zero
   apply Measure.measure_prod_null_of_ae_null (measurableSet_eq_fun (by fun_prop) measurable_const)
-  have he : (gaussianReal 0 1) {x : ℝ | a*x^2+0*x+(-q) = 0} = 0 :=
+  have he : (gaussianReal 0 1) {x : ℝ | a * x ^ 2 + 0 * x + (-q) = 0} = 0 :=
     (finite_quad_fiber a 0 (-q) (neg_ne_zero.mpr hq)).measure_zero _
   filter_upwards [compl_mem_ae_iff.mpr he] with x hx
-  have hn : a*x^2-q ≠ 0 := by simpa [sub_eq_add_neg] using hx
-  apply measure_mono_null _ ((finite_quad_fiber d (b*x) (a*x^2-q) hn).measure_zero (gaussianReal 0 1))
+  have hn : a * x ^ 2 - q ≠ 0 := by simpa [sub_eq_add_neg] using hx
+  apply measure_mono_null _
+    ((finite_quad_fiber d (b * x) (a * x ^ 2 - q) hn).measure_zero (gaussianReal 0 1))
   intro y hy
-  change a*x^2+b*x*y+d*y^2 = q at hy
-  change d*y^2+(b*x)*y+(a*x^2-q) = 0; linarith
+  change a * x ^ 2 + b * x * y + d * y ^ 2 = q at hy
+  change d * y ^ 2 + (b * x) * y + (a * x ^ 2 - q) = 0; linarith
 
 private theorem pi_quad_null (M : Matrix (Fin 2) (Fin 2) ℝ) (q : ℝ) (hq : q ≠ 0) :
     (Measure.pi fun _ : Fin 2 => gaussianReal 0 1) {x | x ⬝ᵥ M *ᵥ x = q} = 0 := by
   have hl := (measurePreserving_piFinTwo (fun _ : Fin 2 => gaussianReal 0 1)).hasLaw
   let a := M 0 0; let b := M 0 1 + M 1 0; let d := M 1 1
-  have hm : MeasurableSet {z : ℝ × ℝ | a*z.1^2+b*z.1*z.2+d*z.2^2 = q} :=
+  have hm : MeasurableSet {z : ℝ × ℝ | a * z.1 ^ 2 + b * z.1 * z.2 + d * z.2 ^ 2 = q} :=
     measurableSet_eq_fun (by fun_prop) measurable_const
-  have h := hl.measure_eq (p := fun z => a*z.1^2+b*z.1*z.2+d*z.2^2=q) hm
+  have h := hl.measure_eq (p := fun z => a * z.1 ^ 2 + b * z.1 * z.2 + d * z.2 ^ 2 = q) hm
   rw [prod_quad_null _ _ _ _ hq] at h
   convert h using 2
   ext x
-  change x ⬝ᵥ M *ᵥ x = q ↔ a*(x 0)^2 + b*x 0*x 1 + d*(x 1)^2 = q
-  have he : x ⬝ᵥ M *ᵥ x = a*(x 0)^2 + b*x 0*x 1 + d*(x 1)^2 := by
+  change x ⬝ᵥ M *ᵥ x = q ↔ a * (x 0) ^ 2 + b * x 0 * x 1 + d * (x 1) ^ 2 = q
+  have he : x ⬝ᵥ M *ᵥ x = a * (x 0) ^ 2 + b * x 0 * x 1 + d * (x 1) ^ 2 := by
     simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, a,b,d]; ring
   rw [he]
 
@@ -223,13 +229,13 @@ theorem quadratic_level_null (H M : Matrix (Fin 2) (Fin 2) ℝ) {q : ℝ} (hq : 
     (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) H) {z | z ⬝ᵥ M *ᵥ z = q} = 0 := by
   let L := CFC.sqrt H
   have hm : MeasurableSet {z : EuclideanSpace ℝ (Fin 2) | z ⬝ᵥ M *ᵥ z = q} :=
-    measurableSet_eq_fun (by simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]; fun_prop) measurable_const
+    measurableSet_eq_fun (by simp only [vec2_dotProduct, Fin.isValue]; fun_prop) measurable_const
   rw [multivariateGaussian, ← map_pi_eq_stdGaussian, Measure.map_map (by fun_prop) (by fun_prop),
     Measure.map_apply (by fun_prop) hm]
   convert pi_quad_null (L.transpose * M * L) q hq using 2
   ext x
-  simp only [Set.mem_preimage, Function.comp_apply, zero_add, Set.mem_setOf_eq, Matrix.ofLp_toEuclideanCLM,
-    WithLp.ofLp_toLp]
+  simp only [Set.mem_preimage, Function.comp_apply, zero_add, Set.mem_ofPred_eq,
+    Matrix.ofLp_toEuclideanCLM]
   change ((L *ᵥ x) ⬝ᵥ M *ᵥ (L *ᵥ x) = q) ↔ _
   rw [Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec, ← Matrix.dotProduct_mulVec,
     Matrix.mulVec_mulVec]
@@ -240,10 +246,12 @@ private theorem prob_open_cut_tendsto {Ω Ω' : Type*} [MeasurableSpace Ω] [Mea
     {X : ℕ → Ω → ℝ} {Z : Ω' → ℝ} (h : TendstoInDistribution X atTop Z (fun _ => P) P')
     (h0 : P' {ω | Z ω = 0} = 0) :
     Tendsto (fun n => P.real {ω | X n ω < 0}) atTop (𝓝 (P'.real {ω | Z ω < 0})) := by
-  have he : (P'.map Z) (frontier (Iio (0:ℝ))) = 0 := by
-    rw [frontier_Iio, Measure.map_apply_of_aemeasurable h.aemeasurable_limit (measurableSet_singleton _)]
+  have he : (P'.map Z) (frontier (Iio (0 : ℝ))) = 0 := by
+    rw [frontier_Iio, Measure.map_apply_of_aemeasurable h.aemeasurable_limit
+      (measurableSet_singleton _)]
     exact h0
-  have hprob := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' (E := Iio (0 : ℝ)) h.tendsto he
+  have hprob := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto'
+    (E := Iio (0 : ℝ)) h.tendsto he
   have hfin : (P'.map Z) (Iio 0) ≠ ⊤ := by
     exact lt_top_iff_ne_top.mp ((measure_mono (subset_univ _)).trans_lt (by
       rw [Measure.map_apply_of_aemeasurable h.aemeasurable_limit MeasurableSet.univ]; simp))
@@ -261,9 +269,12 @@ private theorem prob_open_cut_tendsto {Ω Ω' : Type*} [MeasurableSpace Ω] [Mea
 covariance: the probability tends to the Gaussian mass of the *specified* ellipsoid.
 Hypothesis: the centered, scaled estimator `X n` converges in law to a centered Gaussian
 with covariance parameter `H`.
-Hypothesis: each estimated covariance `S n` is measurable up to null sets and converges
-almost surely entrywise to an invertible real matrix `V`.
-Hypothesis: the real cutoffs converge to `q ≠ 0`.
+Hypothesis: `P` is a probability measure.
+Hypothesis: each estimated covariance `S n` is measurable up to null sets.
+Hypothesis: the covariance estimates converge almost surely entrywise to `V`.
+Hypothesis: `V` has nonzero determinant.
+Hypothesis: the real cutoffs converge to `q`.
+Hypothesis: `q` is nonzero.
 Sources: Slutsky's theorem and the continuity-set form of the Portmanteau theorem, van der
 Vaart, *Asymptotic Statistics* (1998), Chapter 2; the matrix specialization is derived here. -/
 theorem coverage_tendsto {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -273,13 +284,15 @@ theorem coverage_tendsto {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsP
     (hconv : ∀ᵐ ω ∂P, Tendsto (fun n => S n ω) atTop (𝓝 V)) (hdet : V.det ≠ 0)
     {c : ℕ → ℝ} {q : ℝ} (hc : Tendsto c atTop (𝓝 q)) (hq : q ≠ 0) :
     Tendsto (fun n => P.real {ω | statistic (S n ω) (X n ω) < c n}) atTop
-      (𝓝 ((multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) H).real {z | statistic V z < q})) := by
+      (𝓝 ((multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) H).real
+        {z | statistic V z < q})) := by
   let est (n : ℕ) (ω : Ω) : (Fin 2 → Fin 2 → ℝ) × ℝ := (fun i j => (S n ω)⁻¹ i j, c n)
   let lim : (Fin 2 → Fin 2 → ℝ) × ℝ := (fun i j => V⁻¹ i j, q)
   have hm : Measurable (fun B : Matrix (Fin 2) (Fin 2) ℝ => fun i j => B⁻¹ i j) := by
     simp only [Matrix.inv_def, Ring.inverse_eq_inv, Matrix.det_fin_two, Matrix.adjugate_fin_two]
     fun_prop
-  have hestm (n : ℕ) : AEMeasurable (est n) P := (hm.comp_aemeasurable (hS n)).prodMk aemeasurable_const
+  have hestm (n : ℕ) : AEMeasurable (est n) P :=
+    (hm.comp_aemeasurable (hS n)).prodMk aemeasurable_const
   have hi : ContinuousAt (fun B : Matrix (Fin 2) (Fin 2) ℝ => fun i j => B⁻¹ i j) V := by
     have hd : V 0 0 * V 1 1 - V 0 1 * V 1 0 ≠ 0 := by simpa [Matrix.det_fin_two] using hdet
     have el (i j : Fin 2) : ContinuousAt (fun B : Matrix (Fin 2) (Fin 2) ℝ => B i j) V :=
@@ -288,16 +301,16 @@ theorem coverage_tendsto {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsP
     apply continuousAt_pi.mpr; intro i; apply continuousAt_pi.mpr; intro j
     fin_cases i <;> fin_cases j <;>
       simp only [Matrix.inv_def, Matrix.det_fin_two, Ring.inverse_eq_inv, Matrix.adjugate_fin_two,
-        Matrix.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one] <;>
+        Matrix.smul_apply, smul_eq_mul] <;>
       first | exact hd'.mul (el 1 1) | exact hd'.mul (el 0 1).neg |
         exact hd'.mul (el 1 0).neg | exact hd'.mul (el 0 0)
   have he : TendstoInMeasure P est atTop (fun _ => lim) := by
     apply tendstoInMeasure_of_tendsto_ae (fun n => (hestm n).aestronglyMeasurable)
     filter_upwards [hconv] with ω hω
     exact (hi.tendsto.comp hω).prodMk_nhds hc
-  let F : EuclideanSpace ℝ (Fin 2) × ((Fin 2 → Fin 2 → ℝ) × ℝ) → ℝ := fun v => v.1 ⬝ᵥ (v.2.1 *ᵥ v.1) - v.2.2
-  have hf : Continuous F := by unfold F; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]; fun_prop
+  let F : EuclideanSpace ℝ (Fin 2) × ((Fin 2 → Fin 2 → ℝ) × ℝ) → ℝ :=
+    fun v => v.1 ⬝ᵥ (v.2.1 *ᵥ v.1) - v.2.2
+  have hf : Continuous F := by unfold F; simp only [vec2_dotProduct, Fin.isValue]; fun_prop
   have hlim := hX.continuous_comp_prodMk_of_tendstoInMeasure_const hf he hestm
   have hz : (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) H) {z | F (id z,lim) = 0} = 0 := by
     simpa [F, lim, sub_eq_zero] using quadratic_level_null H V⁻¹ hq

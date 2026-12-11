@@ -25,8 +25,10 @@ example : fitted ![0, 1, 0] = coords false (tree 1) := by
 
 -- The first chart has both internal edges; the opposite tree has neither.
 example : coords false (tree 2) = 0 := by
+  have h : ∀ i j, edge false i ≠ edge true j := by decide
   ext i
-  fin_cases i <;> norm_num [coords, tree, onOrthant, edge]
+  change (onOrthant true 2 2).val (edge false i) = 0
+  simp [onOrthant, h]
 
 -- A concrete independent sequence on the product space discharges *both* stochastic hypotheses.
 open MeasureTheory ProbabilityTheory Filter Topology in
