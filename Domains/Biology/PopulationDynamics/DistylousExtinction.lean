@@ -116,9 +116,10 @@ theorem wright_drift_modes (r d : ℝ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   simp only [drift, ite_eq_left (And.intro hx hy), interiorBirth]
   constructor <;> ring
 
-/-- The first genotype density in the explicit interior Wright trajectory with real rates `r,d`,
-initial densities `x,y`, and time `t`: `exp((r-d)t)((x+y)+(x-y)exp(-rt))/2`. Exchanging `x,y`
-gives the other coordinate. The interior interpretation requires positive initial densities.
+/-- For arbitrary real `r,d,x,y,t`, this is the real-valued formula
+`exp((r-d)t)((x+y)+(x-y)exp(-rt))/2`. Exchanging `x,y` gives the second coordinate.
+Hypotheses for the positive interior Wright trajectory: the ovule rate `r ≥ 0`, time `t ≥ 0`,
+and the initial densities `x > 0` and `y > 0`, as proved in `wrightDensity_solves`.
 Sources: Billiard and Tran, arXiv:1010.2984, Proposition 3.1, (3.3), factored form. -/
 noncomputable def wrightDensity (r d x y t : ℝ) : ℝ :=
   Real.exp ((r - d) * t) * ((x + y) + (x - y) * Real.exp (-r * t)) / 2
