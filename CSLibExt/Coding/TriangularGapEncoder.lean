@@ -22,10 +22,10 @@ parity $q$. If $T$ and $F=D-ET^{-1}B$ are nonsingular, there is exactly one comp
 $p=-F^{-1}(C-ET^{-1}A)s$ and $q=-T^{-1}(As+Bp)$. This applies in particular when $T$ is
 unit lower triangular, as in approximate-triangular LDPC encoding.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (2003),
-online version 7.2, fourth printing (March 28, 2005), §47.7, (47.18)–(47.25), pp. 570–571,
-for the binary parity encoder, here in field notation.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Elimination of the remaining parities, the gap solve and uniqueness
+of the resulting block-code completion under the two invertibility hypotheses are proved here.
+The statement and proof here are this formalization’s own. -/
 public theorem triangular_gap_encoder {K S G R : Type u} [Field K] [Fintype S] [Fintype G]
     [Fintype R] [DecidableEq G] [DecidableEq R] (A : Matrix R S K) (B : Matrix R G K)
     (T : Matrix R R K) (C : Matrix G S K) (D : Matrix G G K) (E : Matrix G R K)
