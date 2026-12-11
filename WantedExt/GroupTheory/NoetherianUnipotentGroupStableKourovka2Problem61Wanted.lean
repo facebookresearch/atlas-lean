@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
-public import WantedExt.GroupTheory.StableSeriesShared
+public import MathlibExt.GroupTheory.StableSeriesShared
 
 @[expose] public section
 
