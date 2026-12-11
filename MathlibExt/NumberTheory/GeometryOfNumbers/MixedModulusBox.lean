@@ -34,12 +34,14 @@ open Finset
 
 namespace Int
 
-/-- **A mixed-modulus Brauer–Reynolds box.** For row moduli $d_i>0$, if the product of the
-positive real side bounds $e_j$ is at least the product of the moduli, the system of integer
-linear congruences has a nonzero solution with $|x_j|<e_j$ off one prescribed coordinate,
-and $|x_j|\le e_j$ there.
+/-- **A mixed-modulus Brauer–Reynolds box.** Let $m$ and $n$ be natural numbers, let
+$A=(a_{ij})$ be an $m\times n$ matrix of integers, let $d_1,\dots,d_m$ be positive integers, let
+$e_1,\dots,e_n$ be positive real numbers with $d_1\cdots d_m\le e_1\cdots e_n$, and let $k$ be one
+of the indices $1,\dots,n$. Then there is a nonzero integer vector $x=(x_1,\dots,x_n)$ with
+$\sum_{j=1}^{n}a_{ij}x_j\equiv 0\pmod{d_i}$ for $i=1,\dots,m$, with $|x_k|\le e_k$, and with
+$|x_j|<e_j$ for every $j\ne k$.
 
-Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §12.2, Theorems 12.3 and 12.7, pp. 68–69. -/
+Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf), 2015, §12.2, Theorem 12.7 (a form of the Brauer–Reynolds theorem, Theorem 12.3), p. 69. -/
 public theorem exists_vector_mixed_congruence_box {m n : ℕ} (A : Fin m → Fin n → ℤ)
     (d : Fin m → ℕ) (hd : ∀ i, 0 < d i) (e : Fin n → ℝ) (he : ∀ j, 0 < e j) (k : Fin n)
     (hvol : ∏ i, (d i : ℝ) ≤ ∏ j, e j) :
