@@ -16,7 +16,7 @@ open Cslib.Circuits
 local notation "Nand" => (Signature.mk Unit (fun _ => 2))
 local notation "evalNand" => ((fun _ v => !(v 0 && v 1)) : Interpretation Nand Bool)
 
--- Exercise 4.9(1): the upstream append construction gives both outputs in the specified
+-- The append construction gives both outputs in the specified
 -- order, with exactly the sum of the original gate counts.
 example {n : ℕ} {f g : (Fin n → Bool) → Bool} (c d : Circuit Nand n 1)
     (hc : c.Computes evalNand (single f)) (hd : d.Computes evalNand (single g)) :
@@ -30,7 +30,7 @@ example {n : ℕ} {f g : (Fin n → Bool) → Bool} (c d : Circuit Nand n 1)
   obtain rfl := Subsingleton.elim j 0
   rfl
 
--- One positive constant, no larger than the exercise's 10, works for every truth table.
+-- One positive constant, no larger than ten, works for every truth table.
 example : ∃ K : ℕ, 0 < K ∧ K ≤ 10 ∧ ∀ n m : ℕ, 0 < n → 0 < m →
     ∀ f : (Fin n → Bool) → Fin m → Bool, ∃ c : Circuit Nand n m,
       c.Computes evalNand f ∧ c.size ≤ K * m * 2 ^ n :=
