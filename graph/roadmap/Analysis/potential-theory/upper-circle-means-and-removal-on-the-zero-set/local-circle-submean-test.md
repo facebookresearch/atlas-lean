@@ -11,7 +11,7 @@ The integral may be taken as the upper Darboux integral or as the extended Lebes
 - [Extended-real subharmonic comparison on an open plane set](harmonic-majorants-on-closed-discs.md)
 - [Upper Darboux integral for bounded-above interval data](upper-darboux-integral.md)
 - [Open unit disc](../../complex-analysis/geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
-- [Lower Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md): for the Lebesgue version let $M$ be a finite upper bound for the circle data $v$. The mean is $M-(2\pi)^{-1}\int(M-v)\,d\theta$, interpreted as $-\infty$ when the nonnegative integral is infinite.
+- [Lower Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
@@ -31,4 +31,4 @@ Attach the continuous periodic majorants of the upper Darboux circle integral, i
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §7.4.1, Theorem 7.4.3 and its upper Darboux proof, pp. 189–190.
-- Compact maximum attainment and compactness of the maximum level set: Lebl, §7.4.1, p. 190, using Exercises 7.4.1–2, p. 188; pinned Mathlib [UpperSemicontinuousOn.exists_isMaxOn](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Semicontinuity/Basic.lean#L738 "UpperSemicontinuousOn.exists_isMaxOn"). For the harmonic boundary mean when harmonicity is only assumed in the open disc, see [InnerProductSpace.HarmonicContOnCl.circleAverage_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Harmonic/MeanValue.lean#L95 "InnerProductSpace.HarmonicContOnCl.circleAverage_eq").
+- In the proof on p. 190 Lebl uses the sublevel/superlevel characterization and compact maximum attainment posed in Exercises 7.4.1–2 (p. 188). At the pinned Mathlib version, [UpperSemicontinuousOn.exists_isMaxOn](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Semicontinuity/Basic.lean#L738) gives attainment on a nonempty compact set. [upperSemicontinuousOn_iff_preimage_Ici](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Semicontinuity/Basic.lean#L918) gives relative closedness of the superlevel at the maximum, hence compactness there. [InnerProductSpace.HarmonicContOnCl.circleAverage_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Harmonic/MeanValue.lean#L95) gives the boundary mean for the continuous harmonic majorant, not the submean criterion for the upper-semicontinuous function.
