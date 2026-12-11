@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
-public import MathlibExt.Probability.BranchingProcess.PowerBranching
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -102,7 +101,8 @@ theorem IsFirstSplitLaw.survival_equation {ν : Measure ℕ} [IsProbabilityMeasu
     fun_prop
   have hcontg : Continuous g := continuous_exp.mul (hf.comp hcontQ)
   have hsurv (t : ℝ) : H.real (Ioi (.ofReal t)) = 1 - Q t := by
-    simpa [Q, finiteCDF] using (measureReal_compl (μ := H) (measurableSet_Iic (a := ENNReal.ofReal t)))
+    simpa [Q, finiteCDF] using
+      (measureReal_compl (μ := H) (measurableSet_Iic (a := ENNReal.ofReal t)))
   refine ⟨(hsurv 0).trans (by rw [hq0, sub_zero]), ?_⟩
   intro t ht
   have hcancel : exp (-t) * exp t = 1 := by rw [exp_neg, inv_mul_cancel₀ (exp_pos t).ne']
@@ -116,7 +116,8 @@ theorem IsFirstSplitLaw.survival_equation {ν : Measure ℕ} [IsProbabilityMeasu
     rw [hr t ht]
     nlinarith [mul_le_mul_of_nonneg_left hi (exp_pos (-t)).le, exp_pos (-t)]
   have hD : HasDerivWithinAt Q (f (Q t) - Q t) (Ici 0) t := by
-    have hder := (((hasDerivAt_id t).neg.exp).mul (hcontg.integral_hasStrictDerivAt 0 t).hasDerivAt).hasDerivWithinAt (s := Ici 0)
+    have hder := (((hasDerivAt_id t).neg.exp).mul
+      (hcontg.integral_hasStrictDerivAt 0 t).hasDerivAt).hasDerivWithinAt (s := Ici 0)
     refine (hder.congr hr (hr t ht)).congr_deriv ?_
     change exp (-t) * (-1) * I t + exp (-t) * (exp t * f (Q t)) = _
     rw [hr t ht, ← mul_assoc (exp (-t)) (exp t), hcancel]

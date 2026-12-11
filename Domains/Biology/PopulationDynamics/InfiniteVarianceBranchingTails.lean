@@ -9,6 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.BranchingProcess.UnitRateExtinction
+public import MathlibExt.Probability.BranchingProcess.PowerBranching
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.Probability.Distributions.Exponential
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 import Mathlib.Tactic.Positivity
 
 /-!
@@ -23,7 +27,7 @@ one half of the second derivative.
 
 open MeasureTheory MathlibExt.Probability MathlibExt.Probability.BranchingTime
 open Set Real Filter PowerBranching
-open scoped ENNReal Topology
+open scoped ENNReal NNReal Topology
 
 namespace PopulationDynamics.InfiniteVarianceBranching
 
@@ -113,7 +117,8 @@ theorem extinction_subcritical_asymptotic {ν : Measure ℕ} [IsProbabilityMeasu
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   rw [extinction_tail_noncritical hν hH hμ.ne ht]
   change (1 + C / a * (1 - exp (-d * a * t))) ^ (-d⁻¹) = exp (a * t) * _
-  have he1 : exp (-d * a * t) ≤ 1 := exp_le_one_iff.mpr (by nlinarith [mul_nonneg (mul_pos hd ha).le ht])
+  have he1 : exp (-d * a * t) ≤ 1 :=
+    exp_le_one_iff.mpr (by nlinarith [mul_nonneg (mul_pos hd ha).le ht])
   have hden : 0 < 1 + C / a * (1 - exp (-d * a * t)) := by positivity
   change _ = exp (a * t) * (exp (-d * a * t) / _) ^ d⁻¹
   rw [Real.div_rpow (exp_pos _).le hden.le, ← exp_mul,
@@ -164,5 +169,72 @@ theorem binary_profile_scale_iff (k C : ℝ) :
   rw [second_deriv_affine_power (-2) k 0 (by simp)]
   norm_num
   ring_nf
+
+private abbrev Marks := List ℕ → ℝ × ℕ × C(ℝ≥0, ℝ)
+
+private def born (m : Marks) : List ℕ → Prop
+  | [] => True
+  | j :: v => born m v ∧ j < (m v).2.1
+
+private noncomputable def displacement (m : Marks) : List ℕ → ℝ
+  | [] => 0
+  | _ :: v => displacement m v + (m v).2.2 (m v).1.toNNReal
+
+/-- For offspring law $\nu$ and path law $W$ on continuous real paths starting from zero,
+the hitting probability from $x$ is the real mass of the following event. At every finite
+word, sample an independent triple: a unit exponential lifetime, an offspring count of law
+$\nu$, and a path of law $W$, also independent within the triple. The empty word is born at
+$x$; each born word with count $k$ has children $0,\ldots,k-1$ born at its terminal position.
+Some born word's path equals zero between its birth and the end of its lifetime, inclusive.
+For Brownian $W$ and probability $\nu$ this is the one-dimensional branching Brownian model.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §3, definition preceding (5). -/
+noncomputable def originHit (ν : Measure ℕ) (W : Measure C(ℝ≥0, ℝ)) (x : ℝ) : ℝ :=
+  let P : Measure Marks := Measure.infinitePi (fun _ : List ℕ =>
+    (ProbabilityTheory.expMeasure 1).prod (ν.prod W))
+  P.real {m | ∃ v, born m v ∧ ∃ s : ℝ≥0, (s : ℝ) ≤ (m v).1 ∧
+    x + displacement m v + (m v).2.2 s = 0}
+
+/-- The stationary equation and its decreasing first integral for a real profile $p$ on
+$[0,\infty)$, with parameters $a,C,\gamma$: $p(0)=1$, $p>0$, $p(\infty)=0$, and
+$p''/2=ap+Cp^\gamma$ on $(0,\infty)$. For $a=0$ the derivative on the half-line is
+$-2\sqrt{C/(\gamma+1)}p^{1+(\gamma-1)/2}$. Otherwise it is
+$-\sqrt{2a}\,p\sqrt{1+2Cp^{\gamma-1}/((\gamma+1)a)}$; the latter is used for $a>0$.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §3, equation (5) and its quadrature. -/
+structure SpatialEquation (p : ℝ → ℝ) (a C γ : ℝ) : Prop where
+  starts : p 0 = 1
+  positive : ∀ x ∈ Ici (0 : ℝ), 0 < p x
+  vanishes : Tendsto p atTop (𝓝 0)
+  stationary : ∀ x > 0, HasDerivAt (deriv p) (2 * (a * p x + C * p x ^ γ)) x
+  firstIntegral : ∀ x ∈ Ici (0 : ℝ), HasDerivWithinAt p (if a = 0 then
+    -(2 * sqrt (C / (γ + 1))) * p x ^ ((γ - 1) / 2 + 1) else
+    -sqrt (2 * a) * p x * sqrt (1 + 2 * C / ((γ + 1) * a) * p x ^ (γ - 1))) (Ici 0) x
+
+/-- For $1<\gamma$, if a positive normalized profile satisfies the critical stationary equation
+and decreasing first integral ($a=0$) and vanishes at infinity, then for each $x\ge0$ it is
+$(1+(\gamma-1)\sqrt{C/(\gamma+1)}x)^{-2/(\gamma-1)}$. The square root and powers are real.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §3, (5) and Proposition 8(b).
+The binary specialization $\gamma=2$ uses the normalization in (5). -/
+theorem SpatialEquation.critical_spread {p : ℝ → ℝ} {C γ x : ℝ} (h : SpatialEquation p 0 C γ)
+    (hγ : 1 < γ) (hx : 0 ≤ x) :
+    p x = (1 + (γ - 1) * sqrt (C / (γ + 1)) * x) ^ (-2 / (γ - 1)) := by
+  have hd : 0 < (γ - 1) / 2 := by linarith
+  have he := critical_solution hd.ne' h.starts h.positive
+    (C := 2 * sqrt (C / (γ + 1))) (fun t ht => by simpa using h.firstIntegral t ht) hx
+  convert he using 2 <;> ring
+
+/-- If $a,C>0$, $1<\gamma$ and $p$ satisfies the positive normalized stationary equation and
+decreasing first integral on $[0,\infty)$ with $p(\infty)=0$, then $e^{\sqrt{2a}x}p(x)$
+tends to a finite strictly positive constant. The scale is independent of $C$ and $\gamma$.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §3, Propositions 7(a), 8(a). -/
+theorem SpatialEquation.subcritical_spread {p : ℝ → ℝ} {a C γ : ℝ} (h : SpatialEquation p a C γ)
+    (ha : 0 < a) (hC : 0 < C) (hγ : 1 < γ) :
+    ∃ K : ℝ, 0 < K ∧ Tendsto (fun x : ℝ => exp (sqrt (2 * a) * x) * p x) atTop (𝓝 K) := by
+  have hg : 0 < γ + 1 := by linarith
+  exact spatial_exponential_tail (c := 2 * C / ((γ + 1) * a)) (by positivity) (sub_pos.mpr hγ)
+    h.positive h.vanishes (fun x hx => by simpa [ha.ne'] using h.firstIntegral x hx)
 
 end PopulationDynamics.InfiniteVarianceBranching

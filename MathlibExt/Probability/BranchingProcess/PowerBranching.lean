@@ -148,14 +148,14 @@ theorem spatial_exponential_tail {p : ℝ → ℝ} {c d r : ℝ} (hc : 0 < c) (h
     ring
   have hzlim : Filter.Tendsto z Filter.atTop (nhds 1) := by
     have h := hlim.rpow_const_nhds_zero hd
-    simpa [z] using ((Filter.Tendsto.add (f := fun _ : ℝ => (1 : ℝ)) Filter.tendsto_const_nhds
-      ((Filter.tendsto_const_nhds (x := c)).mul h)).sqrt)
+    simpa [z] using ((Filter.Tendsto.add (f := fun _ : ℝ => (1 : ℝ)) tendsto_const_nhds
+      ((tendsto_const_nhds (x := c)).mul h)).sqrt)
   have h2 : Filter.Tendsto (fun x => 1 + z x) Filter.atTop (nhds (1 + 1 : ℝ)) :=
-    Filter.tendsto_const_nhds.add hzlim
+    tendsto_const_nhds.add hzlim
   have hlog := h2.log (by norm_num)
   have hK : Filter.Tendsto (fun x => exp (L 0 + (2 / d) * log (1 + z x))) Filter.atTop
       (nhds (exp (L 0 + (2 / d) * log (1 + 1)))) :=
-    (Filter.tendsto_const_nhds.add (Filter.tendsto_const_nhds.mul hlog)).exp
+    (tendsto_const_nhds.add (tendsto_const_nhds.mul hlog)).exp
   refine ⟨_, exp_pos _, hK.congr' ?_⟩
   filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with x hx
   have he := const_on_halfLine hL hx
