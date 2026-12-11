@@ -23,7 +23,7 @@ a density that takes values in the unit sphere everywhere.
 ## References
 
 Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, results 9.36 and 9.41,
-pp. 272–274 (open-access PDF dated 12 June 2026), https://measure.axler.net/.
+pp. 272–274 (open-access PDF dated 12 June 2026).
 -/
 
 public section
@@ -42,7 +42,7 @@ variable {X : Type*} [MeasurableSpace X]
  that function on each measurable set gives the value of $c$ there.
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-§9B, result 9.36, p. 272 (open-access PDF dated 12 June 2026), https://measure.axler.net/. -/
+§9B, result 9.36, p. 272 (open-access PDF dated 12 June 2026). -/
 theorem ComplexMeasure.withDensityᵥ_rnDeriv_eq (c : ComplexMeasure X) (μ : Measure X)
     [SigmaFinite μ] (hc : c ≪ᵥ μ.toENNRealVectorMeasure) : μ.withDensityᵥ (c.rnDeriv μ) = c := by
   have hr : c.re ≪ᵥ μ.toENNRealVectorMeasure := fun {_} hs ↦ congrArg Complex.re (hc hs)
@@ -85,7 +85,7 @@ private theorem exists_unit_density {E : Type*} [NormedAddCommGroup E] [NormedSp
  $s(A)=\int_A h\,d|s|$ for each measurable $A$, and $|h(x)|=1$ at every point.
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-§9B, result 9.41(a), p. 274 (open-access PDF dated 12 June 2026), https://measure.axler.net/. -/
+§9B, result 9.41(a), p. 274 (open-access PDF dated 12 June 2026). -/
 theorem SignedMeasure.exists_sign_density_variation (s : SignedMeasure X) :
     ∃ h : X → ℝ, Measurable h ∧ (∀ x, |h x| = 1) ∧ s.variation.withDensityᵥ h = s := by
   let : IsFiniteMeasure s.variation := s.isFiniteMeasure_variation
@@ -98,7 +98,7 @@ theorem SignedMeasure.exists_sign_density_variation (s : SignedMeasure X) :
  for every $x$, including on exceptional null sets.
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-§9B, result 9.41(b), p. 274 (open-access PDF dated 12 June 2026), https://measure.axler.net/. -/
+§9B, result 9.41(b), p. 274 (open-access PDF dated 12 June 2026). -/
 theorem ComplexMeasure.exists_unit_density_variation (c : ComplexMeasure X) :
     ∃ h : X → ℂ, Measurable h ∧ (∀ x, ‖h x‖ = 1) ∧ c.variation.withDensityᵥ h = c := by
   let : IsFiniteMeasure c.variation := c.isFiniteMeasure_variation
