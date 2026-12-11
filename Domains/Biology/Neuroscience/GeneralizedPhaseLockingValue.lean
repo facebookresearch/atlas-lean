@@ -204,6 +204,22 @@ theorem generalizedPLV_phaseShift (C : Matrix (Fin nc) (Fin nu) ℂ) (z : ℂ) (
     generalizedPLV (z • C) = generalizedPLV C := by
   simp [generalizedPLV_eq_opNorm, map_smul, norm_smul, hz]
 
+/-- Adding one real angle to every sampled phase leaves the phase-only gPLV unchanged, for
+any finite set of channels, units and spikes. This shifts the LFP phase reference itself.
+
+Sources: Safavi et al. (2023), Eqs. (16), (18); sample-level invariance derived here. -/
+theorem generalizedPLV_add_phase {S : Fin nu → Type*} [∀ j, Fintype (S j)]
+    (φ : (i : Fin nc) → (j : Fin nu) → S j → ℝ) (θ : ℝ) :
+    generalizedPLV (phaseCouplingMatrix (fun i j s ↦ θ + φ i j s)) =
+      generalizedPLV (phaseCouplingMatrix φ) := by
+  have h : phaseCouplingMatrix (fun i j s ↦ θ + φ i j s) =
+      Complex.exp (Complex.I * (θ : ℂ)) • phaseCouplingMatrix φ := by
+    ext i j
+    change (∑ s, Complex.exp (Complex.I * ((θ + φ i j s : ℝ) : ℂ))) / _ = _
+    simp only [Complex.ofReal_add, mul_add, Complex.exp_add, ← Finset.mul_sum,
+      Matrix.smul_apply, smul_eq_mul, phaseCouplingMatrix, phaseLockingCoefficient, mul_div_assoc]
+  rw [h, generalizedPLV_phaseShift _ _ (Complex.norm_exp_I_mul_ofReal _)]
+
 /-- Rotating both the LFP and spike patterns of a finite coupling mode by the same unit
 complex scalar leaves their conjugate outer product unchanged, for any common strength `d`.
 

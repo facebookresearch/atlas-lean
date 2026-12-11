@@ -54,9 +54,12 @@ private lemma outer_residual (A : Matrix (Fin m) (Fin n) ℂ)
     rw [RCLike.inner_apply', starRingEnd_apply]
     change star (x i) * ∑ j, A i j * y j = _
     rw [Finset.mul_sum]
-  simp only [frobenius_norm_sq_entries, sub_apply, vecMulVec_apply, Pi.star_apply, hentry,
-    hcross, map_sum, EuclideanSpace.norm_sq_eq, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-    ← Finset.mul_sum, ← Finset.sum_mul]
+  rw [frobenius_norm_sq_entries, frobenius_norm_sq_entries A]
+  change ∑ i, ∑ j, ‖A i j - x i * star (y j)‖ ^ 2 = _
+  simp_rw [hentry]
+  rw [hcross, EuclideanSpace.norm_sq_eq x, EuclideanSpace.norm_sq_eq y]
+  simp only [map_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    ← Finset.sum_mul]
 
 /-- For a finite rectangular complex matrix `A`, if `v` is a Euclidean unit vector and
 `‖A v‖` attains the Euclidean operator norm, `(A v) vᴴ` has rank at most one and minimizes
