@@ -346,6 +346,24 @@ theorem parallel_overwhelming_of_single (a f : ℕ → ℝ) (t k : ℕ → ℕ) 
     A * Real.log n = (A / c * (f n * Real.log n)) * (c / f n) := by field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_right hK (div_pos hc hn).le
 
+/-- If a square-lattice trajectory starts at zero and each unit of time changes its position
+by Manhattan distance at most one (pauses allowed), its Manhattan radius at time `t` is at most
+`t`. In particular it cannot find a target of radius `ℓ` before `ℓ` steps.
+
+Sources: Clementi et al., *Search via Parallel Lévy Walks on ℤ²*, arXiv:2004.01562v6,
+§5, immediately after Corollary 5.3. -/
+theorem radius_le_time (w : ℕ → Site) (hzero : w 0 = 0) (hstep : ∀ i,
+    ((w (i + 1)).1 - (w i).1).natAbs + ((w (i + 1)).2 - (w i).2).natAbs ≤ 1) (t : ℕ) :
+    (w t).1.natAbs + (w t).2.natAbs ≤ t := by
+  induction t with
+  | zero => simp [hzero]
+  | succ t ih =>
+    have hx := Int.natAbs_add_le ((w (t + 1)).1 - (w t).1) (w t).1
+    have hy := Int.natAbs_add_le ((w (t + 1)).2 - (w t).2) (w t).2
+    rw [sub_add_cancel] at hx hy
+    have hs := hstep t
+    omega
+
 /-- **Worst-case target, without independence or target advice.** Fix a probability space and
 any `k` walkers' measurable positions for `t+1` observation times, before choosing the target.
 For every positive integer `L` some lattice target of Manhattan radius between `L` and `3L`

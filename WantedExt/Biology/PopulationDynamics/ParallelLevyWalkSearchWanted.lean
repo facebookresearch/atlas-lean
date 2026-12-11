@@ -184,7 +184,7 @@ theorem_wanted tuned_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ n i
   refine (parallelMiss_le_of_hitBy_ge _ _ _ k hhit).trans (Real.exp_le_exp.mpr (neg_le_neg ?_))
   calc A * Real.log n ≤ (c * Real.log (Real.log n) ^ 2) * Real.log n :=
          mul_le_mul_of_nonneg_right hA hL.le
-       _ = _ := by field_simp; ring
+       _ = _ := by field_simp
 
 /-- **Localization above the lower cutoff.** For `log⁶ ℓ ≤ k ≤ ℓ log⁴ ℓ`, put
 `b = 3 - log k/log ℓ`. Uniformly for `max(2,b-4 log(log ℓ)/log ℓ) < a < 3` and targets
@@ -235,7 +235,7 @@ theorem_wanted random_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ (n
   have hL₁ : 1 ≤ L := by linarith
   have hk₀ := (pow_pos hL 8).trans_le hk
   have hsq : L ^ 2 ≤ n := by
-    have he := Real.pow_div_factorial_le_exp hL.le 3
+    have he := Real.pow_div_factorial_le_exp L hL.le 3
     change L ^ 3 / (6 : ℕ) ≤ Real.exp (Real.log n) at he
     rw [Real.exp_log hn₀] at he
     nlinarith [mul_nonneg (sub_nonneg.mpr h₆) (sq_nonneg L)]
@@ -259,7 +259,7 @@ theorem_wanted random_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ (n
              <;> ring
            _ ≤ _ := le_add_of_nonneg_right (by positivity)
     · rw [show s = n * L ^ 4 from min_eq_right hlarge]
-      calc (n : ℝ) ^ 2 * L ^ 6 / (n * L ^ 4) = n * L ^ 2 := by field_simp; ring
+      calc (n : ℝ) ^ 2 * L ^ 6 / (n * L ^ 4) = n * L ^ 2 := by field_simp
            _ ≤ n * L ^ 3 := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL₁ (by decide)) hn₀.le
            _ ≤ _ := le_add_of_nonneg_left (by positivity)
   let u := tunedExponent n s
@@ -273,7 +273,7 @@ theorem_wanted random_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ (n
   rw [add_sub_cancel_left]
   have hp : 0 ≤ p := by dsimp [p]; positivity
   calc A * L ≤ (c * Real.log L ^ 2) * L := mul_le_mul_of_nonneg_right hA hL.le
-       _ = (s * L) * (1 / L * p) := by dsimp [p]; field_simp; ring
+       _ = (s * L) * (1 / L * p) := by dsimp [p]; field_simp
        _ ≤ _ := mul_le_mul_of_nonneg_right hscale (by positivity)
 
 end ParallelLevyWalk
