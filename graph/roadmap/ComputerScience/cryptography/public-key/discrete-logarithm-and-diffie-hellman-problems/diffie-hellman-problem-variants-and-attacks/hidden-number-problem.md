@@ -12,7 +12,7 @@ compute $\alpha$. Here $\alpha t_i\bmod p$ denotes the representative in $\{0,\d
 
 ## Expansion
 
-The two adaptive statements are Galbraith's Lemmas 21.7.3 and 21.7.5 (left as exercises there). The non-adaptive version with independent uniform multipliers is the one solved by Boneh and Venkatesan with lattice reduction.
+The non-adaptive version with independent uniform multipliers is the one solved by Boneh and Venkatesan with lattice reduction.
 
 ## Sources
 
