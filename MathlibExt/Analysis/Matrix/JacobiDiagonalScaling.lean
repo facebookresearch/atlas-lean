@@ -112,11 +112,12 @@ square of the optimum for real positive definite matrices. The comparison with e
 diagonal scaling follows from that bound; the zero-dimensional norm-product case is derived
 here.
 
-Source: the merged paper, A. Jambulapati, J. Li, C. Musco, K. Shiragur, A. Sidford and K. Tian,
-*Structured Semidefinite Programming for Recovering Structured Preconditioners*, Advances in
-Neural Information Processing Systems 36 (2023), 16991–17007 (https://doi.org/10.52202/075280-0743),
-read in arXiv:2310.18265v1, Appendix C, (41) and Proposition 7, printed p. 55
-(https://arxiv.org/pdf/2310.18265v1#page=57), states the same optimal-scaling bound. -/
+Source: A. Jambulapati, J. Li, C. Musco, K. Shiragur, A. Sidford and K. Tian, *Structured
+Semidefinite Programming for Recovering Structured Preconditioners*, Advances in Neural Information
+Processing Systems 36 (2023), 16991–17007 (https://doi.org/10.52202/075280-0743), the merger of
+arXiv:2008.01722 with arXiv:1812.06295; its arXiv version, arXiv:2310.18265v1, Appendix C, (41)
+and Proposition 7, printed p. 55 (https://arxiv.org/pdf/2310.18265v1#page=57), states the same
+optimal-scaling bound. -/
 public theorem jacobi_condition_le_sq_diagonal_scaling {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
     (hK : K.PosDef) (d : Fin n → ℝ) (hd : ∀ i, 0 < d i) :
     let J := diagonal (fun i => (Real.sqrt (K i i))⁻¹)
