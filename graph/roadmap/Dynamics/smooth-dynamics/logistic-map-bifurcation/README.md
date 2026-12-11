@@ -53,3 +53,9 @@ Iterating gives $f_4^n(h(\theta))=h(2^n\theta)$. This is a **semiconjugacy from 
 **Hand in:** the two multipliers at the positive fixed point, the two-step multiplier of the alternating pair, the commuting identity at four, and one exceptional orbit. Mark which conclusions come from algebra and which ones your plot merely illustrates. These are claims about deterministic maps, not evidence that a measured population follows the recurrence.
 
 - [Logistic Map](logistic-map.md)
+
+## Period three in the logistic family
+
+- [An explicit logistic three-cycle at four](an-explicit-logistic-three-cycle-at-four.md)
+- [First three-cycle of the logistic family](first-three-cycle-of-the-logistic-family.md)
+- [All least periods from the logistic three-cycle threshold](all-least-periods-above-the-logistic-threshold.md)
