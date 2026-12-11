@@ -16,10 +16,11 @@ import Mathlib.Tactic.Ring
 /-!
 # The cubic scale of the binary Zyablov rate expression
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.2, Theorem 10.2.1 and high-distance specialization, pp.
-190–192; Exercise 10.3, p. 196.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.2, Theorem 10.2.1, pp. 190–192, and §10.5, Exercise 10.3, p.
+196, supply the code-rate setting and ask for the binary cubic lower rate. Here the two-sided
+cubic bounds and the slack limit concern the analytic objective only; no code is constructed.
 -/
 
 public section
@@ -91,10 +92,12 @@ Choose $x=1/2-\gamma/2$. Every slack $0<s\le\gamma/4$ gives an admissible $x$ an
 rate strictly between zero and $1-H_2(\delta+s)$. The product of inner and outer rates is
 at least $\gamma^3/4$; in particular one can take the positive slack $s=\gamma/4$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.2, high-distance claim on p. 191, Theorem 10.2.1 on p. 192,
-and Exercise 10.3 on p. 196 (quantitative rate witness, not code construction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.2, Theorem 10.2.1, pp. 190–192, and §10.5, Exercise 10.3, p.
+196, give the rate formula and ask for a positive constant in a cubic lower bound. The
+particular witness $x=1/2-\gamma/2$, slack range $0<s\le\gamma/4$, and lower constant $1/4$ are
+verified here, not a code construction. -/
 theorem cubic_witness {γ s : ℝ} (hγ : 0 < γ) (hg : γ ≤ 1 / 2) (hs : 0 < s) (hs' : s ≤ γ / 4) :
     let δ := 1 / 2 - γ
     let x := 1 / 2 - γ / 2
@@ -124,10 +127,12 @@ positive distance slack $s$ and a positive inner distance $x<1/2$ with $1/2-\gam
 The inner rate at $x$ lies in the open interval prescribed by the binary Zyablov formula, the
 outer rate is positive, and their product is at least $\gamma^3/4$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §10.2, Theorem 10.2.1, pp. 190–192, and §10.5, Exercise 10.3, p.
-196 (analytic component of the exercise). -/
+196, give the formula and ask for explicit binary codes of rate $\Omega(\gamma^3)$. Here the
+existence statement is about positive parameters yielding the specific objective bound
+$\gamma^3/4$, not existence of codes. -/
 theorem exists_cubic_parameters {γ : ℝ} (hγ : 0 < γ) (hg : γ ≤ 1 / 2) :
     let δ := 1 / 2 - γ
     ∃ x s : ℝ, 0 < x ∧ 0 < s ∧ x ∈ Ioo (δ + s) (1 / 2) ∧
@@ -190,10 +195,11 @@ $0<\gamma\le1/2$, the optimized positive-slack expressions converge to the zero-
 supremum. For a fixed admissible $x$, shrinking the slack preserves admissibility eventually;
 no optimizer at the limit is required.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.2, pp. 190–192 (limit of the binary rate expression before
-Theorem 10.2.1). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.2, pp. 190–192, displays a limit as slack tends to zero in the
+Zyablov rate bound. The convergence of the open-interval suprema to the zero-slack supremum
+without an optimizer is proved here. -/
 theorem tendsto_optimizedRate_zero {γ : ℝ} (hγ : 0 < γ) (hg : γ ≤ 1 / 2) :
     Tendsto (optimizedRate (1 / 2 - γ)) (𝓝[>] 0) (𝓝 (optimizedRate (1 / 2 - γ) 0)) := by
   let δ := 1 / 2 - γ
