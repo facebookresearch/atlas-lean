@@ -28,7 +28,9 @@ private def threeParents : Finset (ℕ × ℕ) :=
   {(0, 1), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (2, 5), (3, 6), (4, 7)}
 
 example : ¬ IsCover 0 threeParents ⟨{(1, {2, 3}), (3, {4, 6})}, {(2, 4)}, fun _ => 5⟩ := by
-  unfold IsCover
-  decide
+  intro h
+  have quota := h.2.2.1 4 (by decide)
+  exact (by decide : (parents ({(2, 4)} : Finset (ℕ × ℕ)) 4).card ≠
+    (parents threeParents 4).card - 1) quota
 
 end Phylogenetics.CherryCoverTest

@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Powerset
 public import Mathlib.Logic.Relation
 
 /-! # Cherry picking on finite phylogenetic networks
@@ -148,7 +149,8 @@ theorem exists_binary_orchard_resolution_of_non_orchard :
       (let P := contract M 2 4; let Q := contract P 3 5
        InternalArc 0 M 2 4 ∧ IsNetwork 0 P ∧ InternalArc 0 P 3 5 ∧ IsNetwork 0 Q ∧
        InternalArc 0 Q 3 7 ∧ 2 ≤ (children Q 3).card ∧ 2 ≤ (parents Q 7).card ∧
-       contract Q 3 7 = N ∧ ∀ G ∈ [M, P, Q, N], G.image Prod.snd \ G.image Prod.fst = {10, 11, 12}) ∧
+       contract Q 3 7 = N ∧ ∀ G ∈ [M, P, Q, N],
+         G.image Prod.snd \ G.image Prod.fst = {10, 11, 12}) ∧
       IsNetwork 0 N ∧ ¬ Orchard 0 N := by
   refine ⟨binaryExample, contractedExample, ?_, ?_, ?_, ?_, ?_, not_orchard_contracted⟩
   · exact ⟨⟨id, by decide⟩, by decide⟩
@@ -159,8 +161,9 @@ theorem exists_binary_orchard_resolution_of_non_orchard :
     apply Orchard.step (e := (2, 11)) (f := (2, 12)) (by decide)
     apply Orchard.step (e := (1, 10)) (f := (1, 12)) (by decide)
     exact Orchard.leaf 12 (by decide)
-  · exact ⟨by unfold InternalArc; decide, ⟨⟨id, by decide⟩, by decide⟩, by unfold InternalArc; decide,
-      ⟨⟨id, by decide⟩, by decide⟩, by unfold InternalArc; decide, by decide, by decide, by decide, by decide⟩
+  · exact ⟨by unfold InternalArc; decide, ⟨⟨id, by decide⟩, by decide⟩,
+      by unfold InternalArc; decide, ⟨⟨id, by decide⟩, by decide⟩,
+      by unfold InternalArc; decide, by decide, by decide, by decide, by decide⟩
   · exact ⟨⟨id, by decide⟩, by decide⟩
 
 /-- A proposed cherry cover in coordinates that do not name the parallel copies: `ordinary`
@@ -227,10 +230,168 @@ theorem star_pick_requires_replacing_surviving_shape :
     ∀ P : CoverData ℕ, (1, {2, 4}) ∈ P.ordinary → ¬ IsCover 0 H P := by
   dsimp only
   refine ⟨⟨⟨id, by decide⟩, by decide⟩, ⟨⟨id, by decide⟩, by decide⟩, by decide, ?_, ?_, ?_⟩
-  · exact ⟨starCover, ⟨by unfold IsCover; decide, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl, by decide⟩
-  · exact ⟨repairedStarCover, ⟨by unfold IsCover; decide, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl⟩
+  · refine ⟨starCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl, by decide⟩
+    simp [IsCover, starCover] <;> decide
+  · refine ⟨repairedStarCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl⟩
+    simp [IsCover, repairedStarCover] <;> decide
   · intro P hmember hvalid
     have h := (hvalid.1 _ hmember).2 2 (by decide) |>.1
     exact (by decide : (1, 2) ∉ pick star (1, 2) (1, 3)) h
+
+private theorem mem_par {G : Finset (V × V)} {u v : V} : u ∈ parents G v ↔ (u, v) ∈ G := by
+  constructor
+  · rintro h
+    obtain ⟨⟨a, b⟩, he, ha⟩ := Finset.mem_image.mp h
+    obtain ⟨he, he'⟩ := Finset.mem_filter.mp he
+    change a = u at ha
+    change b = v at he'
+    simpa [ha, he'] using he
+  · intro he
+    exact Finset.mem_image.mpr ⟨(u, v), Finset.mem_filter.mpr ⟨he, rfl⟩, rfl⟩
+
+private theorem mem_child {G : Finset (V × V)} {u v : V} : v ∈ children G u ↔ (u, v) ∈ G := by
+  constructor
+  · rintro h
+    obtain ⟨⟨a, b⟩, he, hb⟩ := Finset.mem_image.mp h
+    obtain ⟨he, he'⟩ := Finset.mem_filter.mp he
+    change b = v at hb
+    change a = u at he'
+    simpa [hb, he'] using he
+  · intro he
+    exact Finset.mem_image.mpr ⟨(u, v), Finset.mem_filter.mpr ⟨he, rfl⟩, rfl⟩
+
+private theorem par_sub {G H : Finset (V × V)} (h : H ⊆ G) (v : V) :
+    parents H v ⊆ parents G v := fun _ hu => mem_par.mpr (h (mem_par.mp hu))
+
+private theorem par_diff (G H : Finset (V × V)) (v : V) :
+    parents (G \ H) v = parents G v \ parents H v := by
+  ext
+  simp only [Finset.mem_sdiff, mem_par]
+
+/-- A support tree is a choice of arcs of the network with no parent at the planted root,
+exactly one parent at every original arc head, and at least one child at every original arc
+tail. On a finite rooted DAG these conditions describe a spanning arborescence with precisely
+the original leaves: parent chains terminate at the root, and no internal vertex becomes a leaf.
+Tree-basedness means that such a support tree exists (suppressing its unary vertices gives a
+base tree).
+Hypotheses: `ρ` and `G` describe a phylogenetic network for the support-tree interpretation.
+Sources: van Iersel et al. (2021), doi:10.1016/j.aam.2021.102222, Definition 2.14 and
+Observation 2.15, pp. 10–11. -/
+def TreeBased (ρ : V) (G : Finset (V × V)) : Prop :=
+  ∃ T ⊆ G, (parents T ρ).card = 0 ∧ (∀ v ∈ G.image Prod.snd, (parents T v).card = 1) ∧
+    ∀ u ∈ G.image Prod.fst, (children T u).Nonempty
+
+private theorem out_one_of_retic {G : Finset (V × V)} {ρ r : V} (hN : IsNetwork ρ G)
+    (hr : r ∈ G.image Prod.snd) (h : 2 ≤ (parents G r).card) : (children G r).card = 1 := by
+  have hne : r ≠ ρ := by
+    rintro rfl
+    rw [hN.2.1] at h
+    omega
+  rcases hN.2.2.2 r (Finset.mem_erase.mpr ⟨hne, Finset.mem_union_right _ hr⟩) with t | b
+  · have := t.1
+    omega
+  · exact b.2
+
+private theorem treeBased_of_cover {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G)
+    {P : CoverData V} (hP : IsCover ρ G P) : TreeBased ρ G := by
+  have hsub : P.middle ⊆ G := fun m hm => (hP.2.1 m hm).1
+  refine ⟨G \ P.middle, Finset.sdiff_subset, ?_, ?_, ?_⟩
+  · have := Finset.card_le_card (par_sub (Finset.sdiff_subset : G \ P.middle ⊆ G) ρ)
+    simpa [hN.2.1] using this
+  · intro v hv
+    rw [par_diff, Finset.card_sdiff_of_subset (par_sub hsub v), hP.2.2.1 v hv]
+    obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hv
+    have : 0 < (parents G e.2).card := Finset.card_pos.mpr ⟨e.1, mem_par.mpr he⟩
+    omega
+  · rintro u hu
+    obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hu
+    by_cases hm : e ∈ P.middle
+    · obtain ⟨_, _, hfree, hnot, _⟩ := hP.2.1 _ hm
+      exact ⟨P.free e, mem_child.mpr (Finset.mem_sdiff.mpr ⟨hfree, hnot⟩)⟩
+    · exact ⟨e.2, mem_child.mpr (Finset.mem_sdiff.mpr ⟨he, hm⟩)⟩
+
+private theorem cover_of_treeBased {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G)
+    (hT : TreeBased ρ G) : ∃ P, IsCover ρ G P := by
+  classical
+  obtain ⟨T, ht, _, hpar, hout⟩ := hT
+  let F (m : V × V) := if h : m.1 ∈ G.image Prod.fst then (hout _ h).choose else m.1
+  have hf {m : V × V} (hm : m ∈ G) : (m.1, F m) ∈ T := by
+    have h := Finset.mem_image_of_mem Prod.fst hm
+    simpa only [F, dif_pos h] using mem_child.mp (hout _ h).choose_spec
+  let O := ((T.image Prod.fst).product ((T.image Prod.snd).powersetCard 2)).filter
+    fun a => a.2 ⊆ children T a.1
+  refine ⟨⟨O, G \ T, F⟩, ?_, ?_, ?_, ?_⟩
+  · intro a ha
+    obtain ⟨hm, hs⟩ := Finset.mem_filter.mp (show a ∈ O from ha)
+    refine ⟨(Finset.mem_powersetCard.mp (Finset.mem_product.mp hm).2).2, ?_⟩
+    intro y hy
+    have h := mem_child.mp (hs hy)
+    exact ⟨ht h, fun h' => (Finset.mem_sdiff.mp h').2 h⟩
+  · rintro ⟨t, r⟩ hm
+    obtain ⟨he, hnot⟩ := Finset.mem_sdiff.mp hm
+    have hr := Finset.mem_image_of_mem Prod.snd he
+    have hlt : parents T r < parents G r := lt_of_le_of_ne (par_sub ht r) (fun H =>
+      hnot (mem_par.mp (H ▸ mem_par.mpr he : t ∈ parents T r)))
+    have hret := Finset.card_lt_card hlt
+    rw [hpar r hr] at hret
+    have hf' := hf he
+    refine ⟨he, hret, ht hf', fun h => (Finset.mem_sdiff.mp h).2 hf', ?_⟩
+    intro hbad
+    have hedge := mem_child.mp hbad
+    obtain ⟨z, hz⟩ := hout r (Finset.mem_image_of_mem Prod.fst hedge)
+    have hz' := mem_child.mpr (ht (mem_child.mp hz))
+    have hsame := Finset.card_le_one.mp (out_one_of_retic hN hr hret).le _ hz' _ hbad
+    have hrz := mem_child.mp hz
+    rw [hsame] at hrz
+    have ht_eq_r := Finset.card_le_one.mp (hpar _ (Finset.mem_image_of_mem Prod.snd hedge)).le
+      t (mem_par.mpr hf') r (mem_par.mpr hrz)
+    obtain ⟨rank, hmono⟩ := hN.1
+    exact (ne_of_lt (hmono _ he)) (congrArg rank ht_eq_r)
+  · intro v hv
+    change (parents (G \ T) v).card = _
+    rw [par_diff, Finset.card_sdiff_of_subset (par_sub ht v), hpar v hv]
+  · rintro ⟨t, y⟩ he _ hbranch hkeep
+    have hty : (t, y) ∈ T := by
+      by_contra h
+      exact hkeep (Finset.mem_sdiff.mpr ⟨he, h⟩)
+    by_cases hex : ∃ z ∈ children T t, z ≠ y
+    · obtain ⟨z, hz, hne⟩ := hex
+      left
+      refine ⟨(t, {y, z}), ?_, rfl, by simp⟩
+      change (t, {y, z}) ∈ O
+      apply Finset.mem_filter.mpr
+      refine ⟨Finset.mk_mem_product (Finset.mem_image_of_mem Prod.fst hty)
+        (Finset.mem_powersetCard.mpr ⟨?_, Finset.card_pair_eq_two_iff.mpr hne.symm⟩), ?_⟩
+      · intro w hw
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hw
+        rcases hw with rfl | rfl
+        · exact Finset.mem_image_of_mem Prod.snd hty
+        · exact Finset.mem_image_of_mem Prod.snd (mem_child.mp hz)
+      · intro w hw
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hw
+        rcases hw with rfl | rfl
+        · exact mem_child.mpr hty
+        · exact hz
+    · have hall : ∀ z ∈ children T t, z = y := by
+        intro z hz
+        by_contra h
+        exact hex ⟨z, hz, h⟩
+      have hle : (children T t).card ≤ 1 := Finset.card_le_one.mpr
+        (fun a ha b hb => (hall a ha).trans (hall b hb).symm)
+      obtain ⟨w, hw, hnot⟩ := Finset.exists_mem_notMem_of_card_lt_card (lt_of_le_of_lt hle hbranch)
+      have htw := mem_child.mp hw
+      exact Or.inr ⟨(t, w), Finset.mem_sdiff.mpr ⟨htw, fun h => hnot (mem_child.mpr h)⟩, rfl,
+        hall _ (mem_child.mpr (hf htw))⟩
+
+/-- A finite phylogenetic network is tree-based exactly when its bulged network has a cherry
+cover. Deleting the middle arcs recovers a support tree. Conversely, omitted arcs of a
+support tree are the middle arcs; an outgoing support arc at their tail supplies a free edge.
+Hypotheses: `G` is a finite simple planted phylogenetic network with root `ρ`; tree vertices
+and reticulations may have arbitrary degrees permitted by `IsNetwork`.
+Sources: van Iersel, Janssen, Jones, Murakami and Zeh, Adv. Appl. Math. 129 (2021), 102222,
+doi:10.1016/j.aam.2021.102222, Theorem 3.3. -/
+theorem treeBased_iff_exists_cherryCover {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G) :
+    TreeBased ρ G ↔ ∃ P, IsCover ρ G P :=
+  ⟨cover_of_treeBased hN, fun ⟨_, h⟩ => treeBased_of_cover hN h⟩
 
 end Phylogenetics.CherryCover
