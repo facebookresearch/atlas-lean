@@ -23,8 +23,10 @@ normalized density $\sqrt{pq}/B$ is Gaussian with mean $(aw+bv)/(v+w)$ and varia
 $2vw/(v+w)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.7, (7.41) and the covariance formula following it, p. 134, in one
-dimension. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §7.7, (7.41) and the covariance formula following it, p. 134, gives the
+squared Hellinger distance; (7.5), p. 117, relates it to affinity. This formalization also
+proves the pointwise Gaussian factorization of the geometric mean of the two scalar densities.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem gaussian_affinity_formula (a b : ℝ) (v w : ℝ≥0) (hv : 0 < v) (hw : 0 < w) :
     let p := gaussianPDFReal a v
     let q := gaussianPDFReal b w
