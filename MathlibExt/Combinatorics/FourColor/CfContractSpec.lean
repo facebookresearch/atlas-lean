@@ -14,6 +14,7 @@ Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.CfContractValid
@@ -39,7 +40,7 @@ contracted program. This is how the reducibility check consumes contracts.
 namespace MetaMathlibExt.FourColor
 
 /-- **The specification of the contracted program** (from Gonthier's `cfctr_correct` and
-`cfcontract_valid`): the contract of the configuration is valid, the contracted program has a
+`contract_ctreeP`): the contract of the configuration is valid, the contracted program has a
 ring of the same size, and contract ring traces of the configuration ring are ring traces of the
 contracted map. -/
 theorem contractProg_spec {cf : Config} {cpc : Cprog} (h : contractProg cf = some cpc) :

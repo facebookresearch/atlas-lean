@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`theories/proof/cfmap.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
+Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
+Authors: Georges Gonthier
+-/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.CfMap
@@ -316,6 +325,10 @@ theorem _root_.MetaMathlibExt.FourColor.mem_rot {α : Type*} (n : ℕ) (l : List
     a ∈ rot n l ↔ a ∈ l := by
   rw [rot, List.mem_append, or_comm, ← List.mem_append, List.take_append_drop]
 
+theorem _root_.MetaMathlibExt.FourColor.map_rot {α β : Type*} (f : α → β) (n : ℕ)
+    (l : List α) : (rot n l).map f = rot n (l.map f) := by
+  simp [rot, List.map_drop, List.map_take]
+
 theorem _root_.MetaMathlibExt.FourColor.length_rot {α : Type*} (n : ℕ) (l : List α) :
     (rot n l).length = l.length := by
   simp only [rot, List.length_append, List.length_drop, List.length_take]
@@ -403,18 +416,8 @@ theorem minimalPeriod_eq_of_iterate {α : Type*} {f : α → α} {x : α} {m : �
   by_contra hne
   exact hmin _ hpos (lt_of_le_of_ne hle hne) iterate_minimalPeriod
 
-theorem ite_pos' {α : Sort*} {c : Prop} [Decidable c] (h : c) (a b : α) :
-    (if c then a else b) = a := by simp [h]
-
-theorem ite_neg' {α : Sort*} {c : Prop} [Decidable c] (h : ¬ c) (a b : α) :
-    (if c then a else b) = b := by simp [h]
-
 theorem card_ecpDart (α : Type) [Fintype α] : Fintype.card (EcpDart α) = Fintype.card α + 2 := by
   rw [Fintype.card_congr (EcpDart.equivOption α), Fintype.card_option, Fintype.card_option]
-
-theorem nat_card_option (α : Type*) [Finite α] : Nat.card (Option α) = Nat.card α + 1 := by
-  rw [Nat.card_congr (Equiv.optionEquivSumPUnit.{0} α), Nat.card_sum]
-  simp
 
 namespace Hypermap
 
@@ -695,7 +698,7 @@ theorem numOrbits_face_ecpU :
         exact cface_symm (H.cface_face _)
       · exact ⟨some ⟦y⟧, rfl⟩
   unfold numOrbits
-  rw [← Nat.card_congr (Equiv.ofBijective F hbij), nat_card_option]
+  rw [← Nat.card_congr (Equiv.ofBijective F hbij), Finite.card_option]
 
 theorem cpring_ne_nil : G.cpring x₀ ≠ [] := by
   rw [Ne, ← List.length_eq_zero_iff, size_cpring]
@@ -1180,7 +1183,7 @@ theorem cpring_ecpY :
         (G.cpring x₀).tail.map (G.icpY x₀) := by
   classical
   have h := (G.ecpU x₀).map.cpring_ecpN (G.ecpU x₀).pt
-  rw [ite_pos' (G.longCpring_ecpU x₀), cpring_ecpU] at h
+  rw [ite_eq_left (G.longCpring_ecpU x₀), cpring_ecpU] at h
   refine h.trans ?_
   rw [node_ecpY]
   rcases hR : G.cpring x₀ with _ | ⟨a, R⟩
@@ -1336,7 +1339,7 @@ theorem cpring_ecpH (hproper : G.ProperCpring x₀) :
   classical
   have hl := (G.longCpring_ecpY_iff x₀).mpr hproper
   have h := (G.ecpY x₀).map.cpring_ecpN (G.ecpY x₀).pt
-  rw [ite_pos' hl, cpring_ecpY] at h
+  rw [ite_eq_left hl, cpring_ecpY] at h
   refine h.trans ?_
   rw [node_ecpH G x₀ hproper]
   have h2 := (G.size_proper_cpring x₀).mp hproper
@@ -1743,10 +1746,10 @@ theorem rot1_cpring_ecpN :
   classical
   have h := G.cpring_ecpN x₀
   by_cases hl : G.LongCpring x₀
-  · rw [ite_pos' hl] at h
+  · rw [ite_eq_left hl] at h
     rw [h, G.head_long_cpring x₀ hl]
     simp [rot]
-  · rw [ite_neg' hl] at h
+  · rw [ite_eq_right hl] at h
     rw [h]
     have h2 := (G.size_long_cpring x₀).not.mp hl
     have hlen : (rot 1 (G.cpring x₀)).length ≤ 2 := by rw [length_rot]; omega
@@ -2003,7 +2006,7 @@ theorem cpring_ecpA :
   classical
   have hpt := G.node_ecpA_pt x₀
   by_cases hl : G.LongCpring x₀
-  · rw [ite_pos' hl]
+  · rw [ite_eq_left hl]
     have h3 : 2 < minimalPeriod G.node x₀ := by
       rw [← size_cpring]; exact (G.size_long_cpring x₀).mp hl
     have hnn : (G.ecpA x₀).map.node ((G.ecpA x₀).map.node (G.ecpA x₀).pt) =
@@ -2052,7 +2055,7 @@ theorem cpring_ecpA :
       G.getElem_cpring]
     congr 1
     omega
-  · rw [ite_neg' hl]
+  · rw [ite_eq_right hl]
     have hf : G.face (G.edge x₀) = G.node x₀ := not_not.mp hl
     refine ((G.ecpA x₀).map.cpring_def _ ?_ ⟨?_, ?_⟩).symm.symm
     · rw [hpt, hf, G.head_cpring x₀]; rfl
@@ -2088,11 +2091,11 @@ theorem size_cpring_ecpA :
   classical
   rw [cpring_ecpA]
   by_cases hl : G.LongCpring x₀
-  · rw [ite_pos' hl, List.length_tail, List.length_tail]
+  · rw [ite_eq_left hl, List.length_tail, List.length_tail]
     have := (G.size_long_cpring x₀).mp hl
     obtain ⟨m, hm⟩ : ∃ m, (G.cpring x₀).length = m + 3 := ⟨_, (Nat.sub_add_cancel this).symm⟩
     rw [hm]; rfl
-  · rw [ite_neg' hl]
+  · rw [ite_eq_right hl]
     have := (G.size_long_cpring x₀).not.mp hl
     interval_cases h : (G.cpring x₀).length <;> rfl
 

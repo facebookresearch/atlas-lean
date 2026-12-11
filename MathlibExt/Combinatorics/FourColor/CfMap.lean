@@ -14,6 +14,7 @@ Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import Mathlib.Data.List.Basic
@@ -34,8 +35,9 @@ which close up a region and start a new one (an `H` step). The program is read r
 
 This file holds the data side of `cfmap.v`: the steps, programs, configuration records with their
 symmetry and contract annotations, the well-formedness tests, the ring and kernel sizes, and the
-face masks with their adjacency transformer. The map construction itself (`cpmap`) comes with the
-hypermap interface.
+face masks with their adjacency transformer, the hypermap constructions of the steps, the map
+`cpmap cp` of a program, the ring of a configuration and the kernel transversal. Their lemmas are
+in `MathlibExt.Combinatorics.FourColor.CfMapLemmas`.
 
 ## Main definitions
 
@@ -163,7 +165,8 @@ def cprsize : Cprog → ℕ
   | _ :: cp => cprsize cp
 
 /-- **Kernel size of a program** (Gonthier's `cpksize`): the number of `h` steps of the program,
-which is the number of faces of the configuration map not incident to its ring. -/
+which, for a configuration program, is the number of faces of its map not incident to its
+ring. -/
 def cpksize : Cprog → ℕ
   | [] => 0
   | .h :: cp => cpksize cp + 1
@@ -550,9 +553,10 @@ noncomputable def cfmap (cf : Config) : PointedMap := cpmap cf.prog
 noncomputable def cfring (cf : Config) : List (cfmap cf).map.Dart :=
   ((cfmap cf).map.cpring (cfmap cf).pt).reverse
 
-/-- **The kernel transversal** (Gonthier's `cpker`): one dart for each face of `cpmap cp` not
-incident to its ring: nothing for the base map, the injected list for `R` and `Y` steps, and for
-an `H` step the injected second ring dart followed by the injected kernel of the previous map. -/
+/-- **The kernel transversal** (Gonthier's `cpker`): for a configuration program, one dart for
+each face of `cpmap cp` not incident to its ring: nothing for the base map, the injected list for
+`R` and `Y` steps, and for an `H` step the injected second ring dart followed by the injected
+kernel of the previous map. -/
 noncomputable def cpker : (cp : Cprog) → List (cpmap cp).map.Dart
   | .r _ :: cp => cpker cp
   | .y :: cp => (cpker cp).map ((cpmap cp).map.icpY (cpmap cp).pt)

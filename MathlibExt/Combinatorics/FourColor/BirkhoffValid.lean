@@ -10,10 +10,11 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `theories/proof/birkhoff.v` (math-comp/fourcolor):
-Copyright (c) 2006-2018 Microsoft Corporation and Inria.
+Copyright (c) 2006-2015 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.KempeTree
@@ -105,8 +106,8 @@ def birkhoffCheck1 (h m : ℕ) (cp : Cprog) : Bool :=
 
 /-- One half-step of the second Birkhoff condition (Gonthier's `do_Birkhoff_check2`): the trace
 `et` must be proper; the Kempe closure of `ctu` and `gtu` with its even form removed must remove
-every chromogram, and either meet the complement of a basis tree (`checkBasis`) or pass the
-continuation `chk`. -/
+every chromogram, and the remaining tree must either be disjoint from a basis tree
+(`checkBasis`) or pass the continuation `chk`. -/
 def doBirkhoffCheck2 (h : ℕ) (checkBasis : Ctree → Bool) (et : Colseq) (ctu : Ctree) (gtu : Gtree)
     (chk : Ctree → Gtree → Bool) : Bool :=
   let ctr := ctreeOfTtail (etrace et)
@@ -372,7 +373,7 @@ lemma mem_outer_snipr_iff (hpl : G.Planar) {r : List G.Dart} (hr : G.SCycle G.rl
     · exact ⟨y, ⟨⟨y, fun h => h.2 hy⟩, rfl⟩, hxy⟩
     · exact ⟨x, ⟨⟨x, fun h => hFC.1 h.1⟩, rfl⟩, Equiv.Perm.SameCycle.refl _ _⟩
 
-/-- Gluing a small configuration with a ring of `h + 1` darts to the disk of a nontrivial ring of
+/-- Gluing a small configuration with a ring of `n + 1` darts to the disk of a nontrivial ring of
 a minimal counterexample gives a smaller map, hence a colouring: some ring trace of the disk is,
 reversed and rotated, a ring trace of the configuration (the colouring argument of Gonthier's
 `Birkhoff_valid`). -/
@@ -506,17 +507,10 @@ theorem exists_ringTrace_basis (hG : G.MinimalCounterExample) (n m : ℕ)
     rw [hm, trace_permt, ← hT, hTe, etrace, sumt_permt, hsum]
     rfl
 
-/-- The ring-trace membership of the colouring trees of cubic programs (the direction of
-Gonthier's `ctree_mem_cpcolor` used by the Birkhoff check). -/
-def CpcolorComplete : Prop :=
-  ∀ (cp : Cprog) (et : Colseq), cubicProg cp = true → evenTrace et = true →
-    (cpmap cp).map.RingTrace ((cpmap cp).map.cpring (cpmap cp).pt) (sumt et :: et) →
-      ctreeMem (cpcolor cp) et = true
-
 /-- Gonthier's `Birkhoff_valid`: if a minimal counterexample has no `0`-nontrivial ring of at
 most `n' + 1` darts and the Birkhoff check holds for `n' + 1` and `m`, then it has no
 `m`-nontrivial ring of `n' + 2` darts. -/
-theorem birkhoff_valid (hcol : CpcolorComplete) (hG : G.MinimalCounterExample) (n' m : ℕ)
+theorem birkhoff_valid (hG : G.MinimalCounterExample) (n' m : ℕ)
     (hlt : ∀ r : List G.Dart, G.SCycle G.rlink r → r.length ≤ n' + 1 → ¬ G.nontrivialRing 0 r)
     (hbk : BirkhoffCheck (n' + 1) m) {r : List G.Dart} (hr : G.SCycle G.rlink r)
     (hlen : r.length = n' + 2) : ¬ G.nontrivialRing m r := by
@@ -532,11 +526,11 @@ theorem birkhoff_valid (hcol : CpcolorComplete) (hG : G.MinimalCounterExample) (
   have hcub : cubicProg cp = true := by
     simp only [birkhoffCheck1, Bool.and_eq_true] at hcp1; exact hcp1.1.1
   exact exists_ringTrace_basis hG (n' + 1) m hlt hr' hlen' hnt' cp hcp1
-    (fun et he hRT => hcol cp et hcub he hRT) ctu hd
+    (fun et he hRT => ctree_mem_cpcolor_of_ringTrace hcub he hRT) ctu hd
 
-/-- **Birkhoff's theorem** (Gonthier's `Birkhoff`), given the ring-trace membership of the
-colouring trees of cubic programs. -/
-theorem birkhoffProperty_of (hcol : CpcolorComplete) (hG : G.MinimalCounterExample) :
+/-- **Birkhoff's theorem** (Gonthier's `Birkhoff`): a minimal counterexample has no
+`0`-nontrivial ring of at most four darts and no `1`-nontrivial ring of five darts. -/
+theorem MinimalCounterExample.birkhoffProperty (hG : G.MinimalCounterExample) :
     ∀ r : List G.Dart, r.length ≤ 5 → G.SCycle G.rlink r →
       ¬ G.nontrivialRing (if r.length = 5 then 1 else 0) r := by
   have geo := hG.toPlanarBridgelessPlainConnected
@@ -569,27 +563,16 @@ theorem birkhoffProperty_of (hcol : CpcolorComplete) (hG : G.MinimalCounterExamp
       | [_], _, hp => exact hp
     | 1, _, hlen, hlt =>
       rw [show (if r.length = 5 then 1 else 0) = 0 by simp [hlen]]
-      exact birkhoff_valid hcol hG 0 0 hlt birkhoff2 hcyc hlen
+      exact birkhoff_valid hG 0 0 hlt birkhoff2 hcyc hlen
     | 2, _, hlen, hlt =>
       rw [show (if r.length = 5 then 1 else 0) = 0 by simp [hlen]]
-      exact birkhoff_valid hcol hG 1 0 hlt birkhoff3 hcyc hlen
+      exact birkhoff_valid hG 1 0 hlt birkhoff3 hcyc hlen
     | 3, _, hlen, hlt =>
       rw [show (if r.length = 5 then 1 else 0) = 0 by simp [hlen]]
-      exact birkhoff_valid hcol hG 2 0 hlt birkhoff4 hcyc hlen
+      exact birkhoff_valid hG 2 0 hlt birkhoff4 hcyc hlen
     | 4, _, hlen, hlt =>
       rw [show (if r.length = 5 then 1 else 0) = 1 by simp [hlen]]
-      exact birkhoff_valid hcol hG 3 1 hlt birkhoff5 hcyc hlen
-
-/-- The colouring trees of cubic programs contain the traces of their ring colourings. -/
-theorem cpcolorComplete : CpcolorComplete := fun _ _ hcp he hr =>
-  ctree_mem_cpcolor_of_ringTrace hcp he hr
-
-/-- **Birkhoff's theorem** (Gonthier's `Birkhoff`): a minimal counterexample has no
-`0`-nontrivial ring of at most four darts and no `1`-nontrivial ring of five darts. -/
-theorem MinimalCounterExample.birkhoffProperty (hG : G.MinimalCounterExample) :
-    ∀ r : List G.Dart, r.length ≤ 5 → G.SCycle G.rlink r →
-      ¬ G.nontrivialRing (if r.length = 5 then 1 else 0) r :=
-  birkhoffProperty_of cpcolorComplete hG
+      exact birkhoff_valid hG 3 1 hlt birkhoff5 hcyc hlen
 
 end Hypermap
 

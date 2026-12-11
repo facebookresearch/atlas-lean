@@ -19,6 +19,7 @@ Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.CfContractLemmas
@@ -535,8 +536,8 @@ private lemma cpmask_adj_aux : ∀ {cp : Cprog} {cm : Cfmask}, (cp = [] ∨ conf
   | .k :: _, _, hcp, _, _ => by rcases hcp with h | h <;> simp [configProg] at h
   | .a :: _, _, hcp, _, _ => by rcases hcp with h | h <;> simp [configProg] at h
 
-/-- Gonthier's `cpmask_adj`: the darts selected by `cpadj cm cp` lie in the faces adjacent to
-the darts selected by `cm`. -/
+/-- Gonthier's `cpmask_adj`: a dart lies in a face of a dart selected by `cpadj cm cp` if and
+only if it is adjacent to a dart selected by `cm`. -/
 theorem cpmask_adj {cp : Cprog} {cm : Cfmask} (hcp : configProg cp = true)
     (hm : properCpmask cp cm = true) (x : (cpmap cp).map.Dart) :
     (cpmap cp).map.fband (cpmask (cpadj cm cp) cp) x ↔

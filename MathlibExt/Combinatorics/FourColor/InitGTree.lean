@@ -14,6 +14,7 @@ Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.GTree

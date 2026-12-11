@@ -14,6 +14,7 @@ Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.CfMap
@@ -80,11 +81,11 @@ selected by `b₁` would make the contract not sparse at a node with edges `b₁
 an unselected `b₁` sits between two selected edges. -/
 def nsp (b₁ b₂ b₃ : Bool) : Bool := if b₁ then b₂ || b₃ else b₂ && b₃
 
-/-- **The contracted program** (Gonthier's `cfctr`): `cfctr mr mc cp` is `some cpc` when the
-contract erasing the ring edges selected by `mr` and the kernel edges selected by `mc` is
-sparse for the configuration program `cp`, where `cpc` is a construction program (with `U`,
-`K` and `A` steps) of the contracted map; the defining equations are those of Gonthier's
-`cfctr`, one per step kind. -/
+/-- **The contracted program** (Gonthier's `cfctr`): for the contract erasing the ring edges
+selected by `mr` and the kernel edges selected by `mc` of the configuration program `cp`,
+`cfctr mr mc cp` is `none` when one of its local sparseness tests fails, and otherwise
+`some cpc`, where `cpc` is a construction program (with `U`, `K` and `A` steps) of the
+contracted map; the defining equations are those of Gonthier's `cfctr`, one per step kind. -/
 def cfctr : List Bool → List Bool → Cprog → Option Cprog
   | mr, mc, .r i :: cp =>
     let mr' := rotr i mr
@@ -126,8 +127,8 @@ def ctrband : List Bool → Cprog → Cfmask
   | _, _ => ⟨[], []⟩
 
 /-- **Triads** (Gonthier's `cptriad`): `cptriad ccm cp i` holds if some kernel face of `cpmap cp`
-with index below `i` is adjacent to at least three of the faces selected by the band `ccm` and
-to some face not selected by it. -/
+with index below `i` is adjacent to at least three of the faces selected by `ccm` and not adjacent
+to some face selected by `ccm`. -/
 def cptriad (ccm : Cfmask) (cp : Cprog) : ℕ → Bool
   | 0 => false
   | i + 1 =>

@@ -9,10 +9,14 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`theories/proof/birkhoff.v` and `theories/proof/contract.v` in
-https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
-Distributed under the terms of the CeCILL-B license.
+`theories/proof/birkhoff.v` (math-comp/fourcolor):
+Copyright (c) 2006-2015 Microsoft Corporation and Inria.
+Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
+Authors: Georges Gonthier
+
+`theories/proof/contract.v` (math-comp/fourcolor):
+Copyright (c) 2006-2015 Microsoft Corporation and Inria.
+Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
 

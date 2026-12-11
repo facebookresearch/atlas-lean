@@ -14,6 +14,7 @@ Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import Mathlib.Data.Nat.Notation
@@ -24,12 +25,11 @@ public import Mathlib.Data.Nat.Notation
 Ported from G. Gonthier's formal proof of the four colour theorem (math-comp/fourcolor, file
 `dyck.v`).
 
-`dyck n` is the number of balanced bracket words of length `n`, and `genDyck m n` the number of
-balanced bracket word fragments of length `n` with `m - 1` extra closing brackets, so that
-`dyck n = genDyck 1 n`. Thus `dyck (2 n)` is the Catalan number `C n` and `dyck (2 n + 1) = 0`.
-The numbers are defined by a non-standard recurrence that simplifies the correctness proofs of the
-initial colour and chromogram trees of the reducibility check: Dyck numbers are the only link
-between those two trees.
+`dyck n` is the number of balanced bracket words of length `n`, and, for `m ≥ 1`, `genDyck m n`
+the number of balanced bracket word fragments of length `n` with `m - 1` extra closing brackets
+(`genDyck 0 n = 0`), so that `dyck n = genDyck 1 n`. The numbers are defined by a non-standard
+recurrence that simplifies the correctness proofs of the initial colour and chromogram trees of
+the reducibility check: Dyck numbers are the only link between those two trees.
 
 ## Main definitions
 
@@ -60,10 +60,11 @@ between those two trees.
 
 namespace MetaMathlibExt.FourColor
 
-/-- **Generalised Dyck numbers** (Gonthier's `gen_dyck`): `genDyck m n` counts the bracket words
-of length `n` that close `m - 1` brackets more than they open and never close more than that
-before the end; by the recurrence `genDyck 1 0 = 1`, `genDyck m 0 = 0` for `m ≠ 1`,
-`genDyck 0 (n + 1) = 0` and `genDyck (m + 1) (n + 1) = genDyck (m + 2) n + genDyck m n`. -/
+/-- **Generalised Dyck numbers** (Gonthier's `gen_dyck`): for `m ≥ 1`, `genDyck m n` counts the
+bracket words of length `n` that close `m - 1` brackets more than they open and never close more
+than that before the end, and `genDyck 0 n = 0`; by the recurrence `genDyck 1 0 = 1`,
+`genDyck m 0 = 0` for `m ≠ 1`, `genDyck 0 (n + 1) = 0` and
+`genDyck (m + 1) (n + 1) = genDyck (m + 2) n + genDyck m n`. -/
 def genDyck : ℕ → ℕ → ℕ
   | 1, 0 => 1
   | m + 1, n + 1 => genDyck (m + 2) n + genDyck m n

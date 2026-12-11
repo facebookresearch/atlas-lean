@@ -13,7 +13,7 @@ import MathlibExt.Combinatorics.FourColor.CfColor
 
 /-! # Kernel evaluation of the colour and chromogram tree machinery
 
-The Birkhoff checks for rings of size at most `6` evaluate the initial trees, `ctreePickRev`,
+The Birkhoff checks for rings of size at most `5` evaluate the initial trees, `ctreePickRev`,
 `ctreeOfTtail`, `kempeTreeClosure` and `cpcolor` in the kernel. These checks run each of them with
 `decide +kernel` on the shapes those checks use. -/
 

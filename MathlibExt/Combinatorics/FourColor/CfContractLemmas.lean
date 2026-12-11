@@ -13,7 +13,13 @@ Portions of this file are adapted from:
 Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
+
+`theories/proof/cfmap.v` (math-comp/fourcolor), for `cpmask`, `proper_cpmask1` and `cpadj_proper`:
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
+Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
+Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.CfContractMap
@@ -444,9 +450,6 @@ lemma rot_rotr (n : ℕ) (l : List α) : rot n (rotr n l) = l := by
       rot_eq_rotate (n := n) (by rw [List.length_rotate]; exact h),
       List.rotate_rotate, show l.length - n + n = l.length by omega, List.rotate_length]
 
-lemma map_rot (f : α → β) (n : ℕ) (l : List α) : (rot n l).map f = rot n (l.map f) := by
-  simp [rot, List.map_drop, List.map_take]
-
 /-- mathcomp's `mask_rot`. -/
 lemma bmask_rot (n : ℕ) {m : List Bool} {s : List α} (h : m.length = s.length) :
     bmask (rot n m) (rot n s) = rot ((m.take n).count true) (bmask m s) := by
@@ -509,10 +512,6 @@ variable {G : Hypermap}
 /-- A contract colouring is constant on faces. -/
 lemma CcColoring.eq_of_cface {cc : List G.Dart} {k : G.Dart → Color} (hk : G.CcColoring cc k)
     {x y : G.Dart} (h : G.cface x y) : k x = k y :=
-  Equiv.Perm.SameCycle.eq_of_invariant (σ := G.facePerm) k (fun a => hk.2 a) h
-
-lemma Coloring.eq_of_cface' {k : G.Dart → Color} (hk : G.Coloring k) {x y : G.Dart}
-    (h : G.cface x y) : k x = k y :=
   Equiv.Perm.SameCycle.eq_of_invariant (σ := G.facePerm) k (fun a => hk.2 a) h
 
 /-- In a face-invariant colouring, the colour of `edge (node y)` is that of `y`. -/
@@ -775,7 +774,7 @@ lemma coloring_ecpY_extColor (hh : Gc.Coloring h') (a : Color) (ha1 : h' (Gc.nod
     · rw [extColor_of_cface hi hh.2 a hux, extColor_of_cface hi hh.2 a hey]
       have hadj : (Gc.ecpY xc).map.adj (Gc.icpY xc x) (Gc.icpY xc y) := ⟨u, hux.symm, hey⟩
       obtain ⟨z, hxz, hzy⟩ := (Gc.adj_icpY xc x y).mp hadj
-      rw [hh.eq_of_cface' hxz, hh.eq_of_cface' hzy.symm]
+      rw [hh.eq_of_cface hxz, hh.eq_of_cface hzy.symm]
       exact hh.1 z
     · have := hB _ heu
       rw [ecpY_edge_edge_of_cface Gc xc u heu] at this
@@ -977,7 +976,7 @@ lemma coloring_ecpH_extColor (hh : Gc.Coloring h') (a : Color) (ha1 : h' (Gc.nod
     · rw [extColor_of_cface hi hh.2 a hux, extColor_of_cface hi hh.2 a hey]
       have hadj : (Gc.ecpH xc).map.adj (Gc.icpH xc x) (Gc.icpH xc y) := ⟨u, hux.symm, hey⟩
       obtain ⟨z, hxz, hzy⟩ := (Gc.adj_icpH xc x y).mp hadj
-      rw [hh.eq_of_cface' hxz, hh.eq_of_cface' hzy.symm]
+      rw [hh.eq_of_cface hxz, hh.eq_of_cface hzy.symm]
       exact hh.1 z
     · have := hB _ heu
       rw [ecpH_edge_edge_of_cface Gc xc hp u heu] at this

@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`theories/proof/embed.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
-Distributed under the terms of the CeCILL-B license.
+`theories/proof/embed.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
+Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
 
@@ -1406,8 +1406,8 @@ theorem trivial_homRing : ∀ n, ∀ x p, p.length < n → PreHomRing rc h x p �
   exact cface_face_left.1 ennyRx
 
 include hm he hpre in
-/-- The last step of Gonthier's `embed_full`: a hom ring of five darts whose image bounds at
-most one face is the image of an `rlink` cycle. -/
+/-- The last step of Gonthier's `embed_full`: a hom ring whose image bounds at most one face if
+it has five darts, and no face otherwise, is the image of an `rlink` cycle. -/
 theorem rlink_of_homRing_five (hB : Gm.BirkhoffProperty) {x : Gc.Dart} {p : List Gc.Dart}
     (hxp : PreHomRing rc h x p)
     (hF : Gm.fcard (Gm.diskF ((x :: p).map h)) ≤ if (x :: p).length = 5 then 1 else 0) :

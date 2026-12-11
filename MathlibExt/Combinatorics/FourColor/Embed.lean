@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`theories/proof/embed.v` in https://github.com/math-comp/fourcolor:
-(c) Copyright 2006-2018 Microsoft Corporation and Inria.
-Distributed under the terms of the CeCILL-B license.
+`theories/proof/embed.v` (math-comp/fourcolor):
+Copyright (c) 2006-2018 Microsoft Corporation and Inria.
+Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
 
@@ -48,16 +48,6 @@ namespace MetaMathlibExt.FourColor
 namespace Hypermap
 
 variable {Gm Gc : Hypermap} {rc cc : List Gc.Dart} {h : Gc.Dart → Gm.Dart}
-
-theorem eq_of_cface_of_coloring {G : Hypermap} {k : G.Dart → Color}
-    (hk : ∀ x, k (G.face x) = k x) {a b : G.Dart} (hab : G.cface a b) : k a = k b := by
-  obtain ⟨n, rfl⟩ := cface_iff_exists_iterate.1 hab
-  clear hab
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', hk]
-    exact ih
 
 open Classical in
 /-- Gonthier's `embed`: the extension of the preembedding `h` from the kernel of `rc` to the
@@ -463,7 +453,7 @@ theorem not_embed_reducible_of_birkhoff (hB : Gm.BirkhoffProperty) : False := by
       rwa [← D.inj _ _ (rc'cc z hz) hx e]
     · exact fun hm' => List.mem_map_of_mem hm'
   have hk1F : ∀ {a b : Gc.Dart}, Gc.cface a b → k (embedMap rc h a) = k (embedMap rc h b) :=
-    fun hab => eq_of_cface_of_coloring kF (D.cface_map hab)
+    fun hab => Equiv.Perm.SameCycle.eq_of_invariant _ kF (D.cface_map hab)
   have k1col : CcColoring cc fun x => k (embedMap rc h x) := by
     refine ⟨fun x => ?_, fun x => (hk1F (Gc.cface_face x)).symm⟩
     rcases edge_perimeter he x with hx | hex
@@ -488,7 +478,7 @@ theorem not_embed_reducible_of_birkhoff (hB : Gm.BirkhoffProperty) : False := by
       obtain ⟨z, hz, e⟩ := List.mem_map.1 hm'
       exact w.2 ⟨z, rc'cc z hz, rc'cc _ (edge_mem_insertE he hz), e⟩
     · have := (patch_face_r P w (D.embedRem.face w)).1 (D.embedRem.cface_face w)
-      exact (eq_of_cface_of_coloring kF this).symm
+      exact (Equiv.Perm.SameCycle.eq_of_invariant _ kF this).symm
     · have hlen : D.embrRing.length = (rc.map fun z => k (embedMap rc h (Gc.edge z))).length := by
         rw [← List.length_map (f := D.embr), D.map_embrRing]
         simp
@@ -514,7 +504,7 @@ theorem not_embed_reducible_of_birkhoff (hB : Gm.BirkhoffProperty) : False := by
   · change kc (if Gc.edge u.1 ∈ rc then Gc.edge (Gc.node (Gc.edge u.1)) else Gc.edge u.1) ≠
       kc u.1
     split_ifs
-    · rw [eq_of_cface_of_coloring kcF (cface_edge_node (Gc.edge u.1))]
+    · rw [Equiv.Perm.SameCycle.eq_of_invariant _ kcF (cface_edge_node (Gc.edge u.1))]
       exact kcE u.1
     · exact kcE u.1
   · change kc (if Gc.face u.1 ∈ rc then Gc.face (Gc.face u.1) else Gc.face u.1) = kc u.1
@@ -524,7 +514,8 @@ theorem not_embed_reducible_of_birkhoff (hB : Gm.BirkhoffProperty) : False := by
   · -- the trace on the disk border
     have e1 : rc.map kc = (rc.map fun z => kc (Gc.edge z)).rotate 1 := by
       rw [← map_node_ring he]
-      exact List.map_congr_left fun z _ => (eq_of_cface_of_coloring kcF (cface_edge_node z)).symm
+      exact List.map_congr_left fun z _ =>
+        (Equiv.Perm.SameCycle.eq_of_invariant _ kcF (cface_edge_node z)).symm
     have e2 : D.embdRing.map (fun u => kc u.1) = rc.map fun z => kc (Gc.edge z) := by
       have : D.embdRing.map (fun u => kc u.1) = (D.embdRing.map D.embd).map kc := by
         rw [List.map_map]

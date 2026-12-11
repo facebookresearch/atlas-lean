@@ -19,6 +19,7 @@ Copyright (c) 2006-2015 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.InitCTree
@@ -845,8 +846,8 @@ def ctreePickRevRec : Colseq → Color → Ctree → Ctree → Colseq
 termination_by structural _ _ _ t => t
 
 /-- **A common trace** (Gonthier's `ctree_pick_rev`):
-`ctreePickRev t' t = ctreePickRevRec [] c0 t' t`, a complete trace `e :: et` whose reversal `et`
-reaches a leaf of `t` and whose even partial trace `etrace (belast e et)` is in `t'`, or `[]` if
+`ctreePickRev t' t = ctreePickRevRec [] c0 t' t`, a complete trace `e :: et` such that `et.reverse`
+leads to a leaf of `t` and whose even partial trace `etrace (belast e et)` is in `t'`, or `[]` if
 there is none. -/
 def ctreePickRev (t' t : Ctree) : Colseq := ctreePickRevRec [] c0 t' t
 

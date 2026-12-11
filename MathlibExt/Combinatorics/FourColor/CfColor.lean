@@ -14,6 +14,7 @@ Copyright (c) 2006-2018 Microsoft Corporation and Inria.
 Licensed under the CeCILL-B license (https://cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 Authors: Georges Gonthier
 -/
+
 module
 
 public import MathlibExt.Combinatorics.FourColor.CTree
@@ -865,10 +866,6 @@ def ringTraceSet (p : PointedMap) : Set Colseq :=
 private theorem trace_cons_cons_self (a b : Color) (L : Colseq) :
     trace (a :: b :: a :: L) = (a + b) :: (b + a) :: trace (a :: L) := by
   rw [trace_cons, trace_cons]; rfl
-
-theorem map_rot {α β : Type*} (f : α → β) (n : ℕ) (l : List α) :
-    (rot n l).map f = rot n (l.map f) := by
-  simp [rot, List.map_drop, List.map_take]
 
 theorem trace_rot' (n : ℕ) (L : Colseq) : trace (rot n L) = rot n (trace L) := by
   by_cases h : n ≤ L.length
