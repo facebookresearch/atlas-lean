@@ -18,9 +18,10 @@ import Mathlib.Tactic
 /-!
 # Deterministic group tests from greedy weighted symbol choices
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.6, p. 429.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §22.7, Exercise 22.6, p. 429, asks for a deterministic
+polynomial-time construction with asymptotically few disjunct rows. Here a greedy
+weighted-symbol construction is given with explicit finite row and score-entry counts, not a
+full bit-time bound.
 -/
 
 public section
@@ -90,9 +91,11 @@ For $N$ columns, $q>0$ symbols and $s$ greedy coordinates, return the symbol row
 one per earlier-column position scanned in each candidate score. All $q$ candidate scores
 are tabulated before taking their minimum. The counter is not a machine running time.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.6, p. 429 (deterministic score accounting). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.6, p. 429, asks for a deterministic
+construction. The scan of every candidate symbol and the count of earlier-column score entries
+are defined here, not a time bound from the exercise. -/
 def run (N q : ℕ) [NeZero q] : ℕ → List (Vector (Fin q) N) × ℕ
   | 0 => ([], 0)
   | s + 1 => let (T, cost) := run N q s
@@ -105,10 +108,11 @@ visit columns in increasing order, choosing the earliest minimum-score symbol. A
 with an earlier column costs $2^h$ where $h$ is the number of agreements already recorded.
 The most recently produced coordinate is stored first; the row order is immaterial to testing.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.6, p. 429 (deterministic construction via
-weighted collisions). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.6, p. 429, asks for a deterministic disjunct
+matrix and hints at Exercise 4.8. Here symbols are chosen by minimizing a specified exponential
+collision score with deterministic tie breaking. -/
 def table (N q : ℕ) [NeZero q] (s : ℕ) := (run N q s).1
 
 private lemma table_succ (N q s : ℕ) [NeZero q] : table N q (s + 1) =
@@ -250,10 +254,9 @@ For $d\ge1$ and $N$ columns, put $L=1+\lceil\log_2 N\rceil$ (with ceiling log ze
 Use $4d$ symbols at $4dL$ greedy coordinates. Their $16d^2L$ binary tests form a $d$-disjunct
 matrix. The constructor minimizes symbol scores, not a search over possible defective sets.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.6, p. 429 (explicit row bound and
-disjunctness). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §22.7, Exercise 22.6, p. 429, asks for $O(d^2\log N)$ rows for
+sufficiently large $N\ge d$. The choices $q=4d$, $s=4d(1+\lceil\log_2 N\rceil)$ and the
+resulting exact finite row count are proved here, including the stated zero-size convention. -/
 theorem disjunct_tests (d N : ℕ) [NeZero d] :
     let L := Nat.clog 2 N + 1
     let s := 4 * d * L
@@ -304,9 +307,11 @@ For $d\ge1$ and $N$ columns, use $s=4d(1+\lceil\log_2N\rceil)$ greedy coordinate
 symbols. The returned list has exactly $16d^2(1+\lceil\log_2N\rceil)$ rows. For every column
 outside a set of at most $d$ columns it contains a row true there and false on the entire set.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.6, p. 429. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.6, p. 429, asks for an asymptotic row bound in
+the large-$N$ regime. Here the materialized list has exactly $16d^2(1+\lceil\log_2 N\rceil)$
+indexed tests and satisfies at-most-$d$ disjunctness. -/
 theorem binaryRows_spec (d N : ℕ) [NeZero d] :
     let L := Nat.clog 2 N + 1
     let s := 4 * d * L
@@ -332,9 +337,9 @@ Each charged entry compares one previous column's new symbol to a trial symbol a
 a pair weight obtained by scanning at most $s$ previously built coordinates. No enumeration
 of coalitions occurs in the constructor. The statement counts score entries only, not bit time.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.6, p. 429 (polynomially many score entries). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §22.7, Exercise 22.6, p. 429, asks for deterministic time
+polynomial in $N$. Here the certificate is at most $32N^5$ charged score entries for $1\le d\le
+N$; it does not measure bit time or all costs of producing the output. -/
 theorem score_bound (d N : ℕ) [NeZero d] (hd : d ≤ N) :
     let s := 4 * d * (Nat.clog 2 N + 1)
     (run N (4 * d) s).2 ≤ 32 * N ^ 5 := by
