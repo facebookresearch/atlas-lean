@@ -12,7 +12,9 @@ fact); in every other atom, positions holding a constant or repeating a variable
 then projected away, leaving one constraint on the distinct variables of the atom. The answers are the projections of the
 solutions to the free variables; for $\mathrm{Answer}() \mathrel{:-} R(a)$ there is no constraint at all.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
 
