@@ -59,10 +59,12 @@ Reed–Solomon decoder for polynomials of degree at most $n$ with budget $\lfloo
 using a key-equation solver chosen by classical choice. On success return its value at zero;
 otherwise return no value.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §24.4, Theorem 24.4.5, pp. 472–473 (random-line correction with
-Reed–Solomon decoding). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §24.4, proof of Theorem 24.4.5, pp. 472–473, invokes a Reed–Muller
+local corrector over a prime field. Here the random-line step is defined by querying all $q-1$
+nonzero parameters and using an RS solver with budget $\lfloor(q-1)/3\rfloor$; no complexity
+bound on the choice-based solver is asserted. -/
 noncomputable def correct (oracle : Matrix (Fin n) (Fin n) F → F) (A B : Matrix (Fin n) (Fin n) F) :
     Option F :=
   (decode (KeySolver.ofChoice (param F) (n+1) ((Fintype.card F - 1)/3))
@@ -90,10 +92,12 @@ with their permanent on at most a tenth of all matrices. For every target $A$, u
 sampling of the direction $B$ makes the line decoder return the permanent of $A$ with
 probability at least $2/3$. It uses the oracle at every nonzero parameter, or $q-1$ queries.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §24.4, Theorem 24.4.5, pp. 472–473 (finite success estimate, not
-an algorithmic complexity classification). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §24.4, Theorem 24.4.5 and proof, pp. 472–473. The book gives a
+polynomial-time implication for primes $30n\le p\le60n$, using an oracle with at most one tenth
+error. Here any finite field of size $q\ge30n$ is allowed, and the conclusion is a per-target
+success probability of at least $2/3$ with $q-1$ queries, not a runtime classification. -/
 theorem correct_two_thirds (oracle : Matrix (Fin n) (Fin n) F → F) (hn : 0 < n)
     (hq : 30 * n ≤ Fintype.card F)
     (herr : 10 * #{Y | oracle Y ≠ Y.permanent} ≤ Fintype.card (Matrix (Fin n) (Fin n) F))
