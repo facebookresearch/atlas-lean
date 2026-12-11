@@ -116,7 +116,8 @@ $(\mu_a-\mu_i)\mathbb E N_i(T)$. The expectation uses the canonical law of the p
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
 Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §2, discussion on p. 3
 before equation (2).
-The paper uses Gaussian rewards; this identity allows any arm laws with finite means.
+The paper states this identity for explore-then-commit strategies with Gaussian rewards; the
+statement for any policy and any arm laws with finite means is proved here.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem regret_two_eq (ν : StochasticBandit 2) (policy : Policy 2) (T : ℕ) (a i : Fin 2)
