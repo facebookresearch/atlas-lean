@@ -63,7 +63,9 @@ check always accepts.
 Otherwise it rejects with probability at least $1 / 4$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.5, Exercise 7.18(a–b), pp. 197–198. -/
+May 2021 edition, Exercise 7.18(a–b), pp. 197–198, asks for the nonzero bilinear-form test and
+the $1$ versus at-most-$3/4$ acceptance bounds for a claimed tensor square over the binary
+field. These bounds are proved here. -/
 theorem tensor_square_test {n : ℕ} (v : Fin n → ZMod 2) (M : Matrix (Fin n) (Fin n) (ZMod 2)) :
     let reject := 𝔼 x : Fin n → ZMod 2, 𝔼 y : Fin n → ZMod 2,
       if y ⬝ᵥ (M *ᵥ x) ≠ (y ⬝ᵥ v) * (v ⬝ᵥ x) then (1 : ℝ) else 0
