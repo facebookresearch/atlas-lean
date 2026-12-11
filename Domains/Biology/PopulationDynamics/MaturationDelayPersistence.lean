@@ -122,7 +122,8 @@ theorem fixed_iff {τ : ℕ} (hm : M.recruitment τ < 1) {x : ℝ} (hx : 0 ≤ x
   rw [update, ← eq_sub_iff_add_eq, div_eq_iff hd, equilibrium, eq_div_iff he]
   constructor
   · intro h
-    have h' : x * (x * (M.β * (1 - M.recruitment τ)) - ((1 + M.α) * M.recruitment τ - M.α)) = 0 := by
+    have h' : x * (x * (M.β * (1 - M.recruitment τ)) -
+        ((1 + M.α) * M.recruitment τ - M.α)) = 0 := by
       linarith only [h]
     exact (mul_eq_zero.mp h').imp_right sub_eq_zero.mp
   · rintro (rfl | h)
@@ -174,15 +175,17 @@ private theorem curve_turning : M.curve M.turning = M.peak := by
   unfold ratio
   field_simp [M.hb.ne', (add_pos M.P_pos M.hK).ne'] <;> ring
 
-private theorem shape : StrictMonoOn M.curve (Iic M.turning) ∧ StrictAntiOn M.curve (Ici M.turning) := by
+private theorem shape :
+    StrictMonoOn M.curve (Iic M.turning) ∧ StrictAntiOn M.curve (Ici M.turning) := by
   have hd (t : ℝ) : HasDerivAt M.curve (Real.exp (-M.P * (t + 1)) *
       (M.b * (M.P + M.K) * Real.exp (-M.K * (t + 1)) - M.a * M.P)) t := by
     have h (c : ℝ) := (((hasDerivAt_id t).add_const (1 : ℝ)).const_mul (-c)).exp
-    convert (((h M.K).const_mul M.b).const_sub M.a).mul (h M.P) using 1 <;>
-      first | rfl | ring
+    convert (((h M.K).const_mul M.b).const_sub M.a).mul (h M.P) using 1
+    simp only [id_eq]
+    ring
   have hz : M.b * (M.P + M.K) * M.ratio = M.a * M.P := by
-    unfold ratio; field_simp [(mul_pos M.hb (add_pos M.P_pos M.hK)).ne']
-  have hc : Continuous M.curve := fun x => (hd x).continuousAt
+    rw [ratio, mul_comm, div_mul_cancel₀ _ (mul_pos M.hb (add_pos M.P_pos M.hK)).ne']
+  have hc : Continuous M.curve := continuous_iff_continuousAt.mpr fun x => (hd x).continuousAt
   constructor
   · apply strictMonoOn_of_deriv_pos (convex_Iic _) hc.continuousOn
     intro t ht
@@ -190,7 +193,8 @@ private theorem shape : StrictMonoOn M.curve (Iic M.turning) ∧ StrictAntiOn M.
     rw [(hd t).deriv]
     apply mul_pos (Real.exp_pos _) (sub_pos.mpr _)
     rw [← hz, ← M.at_turning]
-    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (by nlinarith [M.hK, mul_pos M.hK (sub_pos.mpr ht)]))
+    exact mul_lt_mul_of_pos_left
+      (Real.exp_lt_exp.mpr (by nlinarith [mul_pos M.hK (sub_pos.mpr ht)]))
       (mul_pos M.hb (add_pos M.P_pos M.hK))
   · apply strictAntiOn_of_deriv_neg (convex_Ici _) hc.continuousOn
     intro t ht
@@ -198,7 +202,8 @@ private theorem shape : StrictMonoOn M.curve (Iic M.turning) ∧ StrictAntiOn M.
     rw [(hd t).deriv]
     apply mul_neg_of_pos_of_neg (Real.exp_pos _) (sub_neg.mpr _)
     rw [← hz, ← M.at_turning]
-    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (by nlinarith [mul_pos M.hK (sub_pos.mpr ht)]))
+    exact mul_lt_mul_of_pos_left
+      (Real.exp_lt_exp.mpr (by nlinarith [mul_pos M.hK (sub_pos.mpr ht)]))
       (mul_pos M.hb (add_pos M.P_pos M.hK))
 
 private theorem threshold {τ : ℕ} : M.α < (1 + M.α) * M.recruitment τ ↔
@@ -263,7 +268,8 @@ theorem persistence_window (h : let P := Real.log (1 / M.p);
   obtain ⟨l, r, hl, hr, hw⟩ := M.level_interval (div_pos M.hα (by linarith [M.hα])) h
   exact ⟨l, r, hl.trans hr, fun τ hm => (M.exists_positive_iff hm).trans (M.threshold.trans (hw τ))⟩
 
-private theorem turning_eq : M.turning = 1 / M.K * Real.log (M.b * (M.P + M.K) / (M.a * Real.exp M.K * M.P)) := by
+private theorem turning_eq :
+    M.turning = 1 / M.K * Real.log (M.b * (M.P + M.K) / (M.a * Real.exp M.K * M.P)) := by
   have h₁ := M.ratio_pos.ne'
   have h₂ : M.b * (M.P + M.K) / (M.a * Real.exp M.K * M.P) = M.ratio⁻¹ / Real.exp M.K := by
     unfold ratio
@@ -271,7 +277,7 @@ private theorem turning_eq : M.turning = 1 / M.K * Real.log (M.b * (M.P + M.K) /
     ring
   rw [h₂, Real.log_div (inv_ne_zero h₁) (Real.exp_pos _).ne', Real.log_inv, Real.log_exp,
     turning]
-  field_simp [M.hK.ne'] <;> ring
+  field_simp [M.hK.ne']
 
 private theorem eq_strict {i j : ℕ} (hi : M.recruitment i < 1) (hj : M.recruitment j < 1)
     (h : M.recruitment i < M.recruitment j) : M.equilibrium i < M.equilibrium j := by
@@ -307,7 +313,7 @@ private theorem propagate (τ s : ℕ) {A : ℕ → Prop}
     (advance : ∀ n, s ≤ n → A (n + τ) → A n → A (n + τ + 1)) : ∀ n, s ≤ n → A n := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro hn
     by_cases h₀ : n ≤ s + τ
     · exact base n hn h₀
@@ -343,8 +349,12 @@ private theorem gap {τ : ℕ} {e x : ℝ} (he : 0 ≤ e) (hx : 0 ≤ x) (y : �
     M.update τ x y - e = M.slope x e * (x - e) + M.recruitment τ * (y - e) := by
   have h : M.update τ x y - M.update τ e e =
       M.slope x e * (x - e) + M.recruitment τ * (y - e) := by
-    unfold slope update
-    field_simp [(M.denom hx).ne', (M.denom he).ne'] <;> ring
+    have hfrac : x / (1 + M.α + M.β * x) - e / (1 + M.α + M.β * e) = M.slope x e * (x - e) := by
+      rw [div_sub_div _ _ (M.denom hx).ne' (M.denom he).ne', slope, div_mul_eq_mul_div]
+      congr 1
+      ring
+    unfold update
+    linarith only [hfrac]
   rwa [hf] at h
 
 private theorem abs_gap {τ : ℕ} {e l x : ℝ} (he : 0 ≤ e) (hl : 0 ≤ l) (hx : l ≤ x) (y : ℝ)
@@ -370,7 +380,7 @@ private theorem contraction {τ s : ℕ} {u : ℕ → ℝ} {e q : ℝ} (hq : 0 �
     (step : ∀ n, s ≤ n → |u (n + τ + 1) - e| ≤ q * max |u (n + τ) - e| |u n - e|) :
     Tendsto u atTop (𝓝 e) := by
   obtain ⟨i, _, hi⟩ := (Finset.range (τ + 1)).exists_max_image (fun j => |u (s + j) - e|)
-    (Finset.nonempty_range_succ τ)
+    (Finset.nonempty_range_add_one)
   let B := |u (s + i) - e|
   have bounds (k : ℕ) : ∀ n, s + k * (τ + 1) ≤ n → |u n - e| ≤ q ^ k * B := by
     induction k with
@@ -473,7 +483,7 @@ private theorem attractive {τ : ℕ} {e : ℝ} (he : 0 < e) (hf : M.update τ e
     (hnz : ∃ i, 0 < h i) : Tendsto (M.population τ h) atTop (𝓝 e) := by
   obtain ⟨s, hpos⟩ := M.positive_tail hh hnz
   obtain ⟨i, _, hi⟩ := (Finset.range (τ + 1)).exists_min_image (fun j => M.population τ h (s + j))
-    (Finset.nonempty_range_succ τ)
+    (Finset.nonempty_range_add_one)
   let l := min e (M.population τ h (s + i))
   have hl : 0 < l := lt_min he (hpos _ (by omega))
   have hle : l ≤ e := min_le_left ..
@@ -532,7 +542,10 @@ theorem persistence {τ : ℕ} (hm : M.recruitment τ < 1) (hsup : M.α < (1 + M
   have hpos (i : Fin (τ + 1)) : 0 < h i := by dsimp [h]; linarith
   have hc := M.attractive he hf hs (fun i => (hpos i).le) ⟨0, hpos 0⟩
   obtain ⟨n, hn⟩ := (hc.eventually_const_lt (show e / 2 < e by linarith)).exists
-  have hsmall (i : Fin (τ + 1)) : |h i - 0| < δ := by rw [sub_zero, abs_of_pos (hpos i)]; dsimp [h]; linarith
+  have hsmall (i : Fin (τ + 1)) : |h i - 0| < δ := by
+    rw [sub_zero, abs_of_pos (hpos i)]
+    dsimp [h]
+    linarith
   have hbound := hstay h (fun i => (hpos i).le) hsmall n
   rw [sub_zero, abs_of_nonneg (M.nonneg (fun i => (hpos i).le) n)] at hbound
   exact hn.not_gt hbound
