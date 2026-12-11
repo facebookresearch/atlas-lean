@@ -12,12 +12,13 @@ Suppose $U\subseteq\mathbb C$ is nonempty and open, and every $f$ in a family $\
 
 ## Proof depends on
 
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): compact sets of real norm values are bounded.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the integration circle inside $U$ is compact, so the family has a common bound there.
+- [Taylor's theorem with Cauchy integral remainder](../contour-integrals-and-antiderivatives/exists-taylor-remainder-circle-integral.md): order zero gives Cauchy’s evaluation formula at each interior point of the circle.
 - [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 
 ## Expansion
 
-Attach the circle form of Cauchy’s integral formula (ch. 2, §2.2, 2.2.9, p. 12) used to estimate the difference of the two Cauchy kernels in the proof of Theorem 5.1.8 (p. 4).
+Attach the common estimate on the difference of the two Cauchy kernels for points in the inner half-disc used in Ash–Novinger’s proof of Theorem 5.1.8 (p. 4).
 
 ## Sources
 
