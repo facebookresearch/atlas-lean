@@ -23,4 +23,4 @@ Source: Chuangxun Cheng, [*A character theory for projective representations of 
 
 Source: Alexander Duncan, [*Induced Representations*](https://duncan.math.sc.edu/s23/math742/notes/induction.pdf), MATH 742, 27 February 2023, §10, Theorem 10.1 and proof, pp. 17–18, for cyclic induction.
 
-Source: Mendel Keller, [*Artin’s theorem*](https://mendelkeller.com/Maths/Artin%27s%20theorem.pdf), 7 December 2018, §3.1, Theorem 11 and proof, pp. 3–4, and §3.2, Corollary 12, p. 4.
+Source: Mendel Keller, *Artin’s theorem*, 7 December 2018, §3.1, Theorem 11 and proof, pp. 3–4, and §3.2, Corollary 12, p. 4.

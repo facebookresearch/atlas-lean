@@ -20,4 +20,4 @@ Source: J. Kramár, [*Artin’s and Brauer’s Theorems on Induced Characters*](
 
 Source: J.-P. Serre, [*Linear Representations of Finite Groups*, Chapter 9 (publisher’s open preview)](https://page-one.springer.com/pdf/preview/10.1007/978-1-4684-9458-7_9), §9.1, p. 68, for additivity of induction on the ordinary character rings and the ideal property of its image.
 
-Source: T.-Y. Lam, [*Induction theorems for Grothendieck groups and Whitehead groups of finite groups*](https://www.numdam.org/item/ASENS_1968_4_1_1_91_0.pdf), Ann. Sci. École Norm. Sup. (4) 1 (1968), Chapter 3, §2, Example 2.7, pp. 110–111; §3, Proposition 3.1 and Corollary 3.2, pp. 112–113.
+Source: T.-Y. Lam, *Induction theorems for Grothendieck groups and Whitehead groups of finite groups*, Ann. Sci. École Norm. Sup. (4) 1 (1968), Chapter 3, §2, Example 2.7, pp. 110–111; §3, Proposition 3.1 and Corollary 3.2, pp. 112–113.

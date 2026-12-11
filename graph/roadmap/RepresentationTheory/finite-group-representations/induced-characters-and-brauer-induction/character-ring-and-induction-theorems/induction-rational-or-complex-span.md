@@ -22,7 +22,7 @@ Proof input to attach: extension of scalars from $\mathbb Q$ to $\mathbb C$ dete
 
 Source: Chuangxun Cheng, [*A character theory for projective representations of finite groups*](http://maths.nju.edu.cn/~ccheng/Writings/preps-notes.pdf), author’s long version (PDF SHA-256 `1140cef7e8c1581f3f7a6c713fdb807d62ad426029ceaa7da631f9979b916b1c`), §6.1, p. 30, and §6.3, proof of Theorem 6.6, final paragraph, p. 33: the rational and complex scalar extensions of summed induction for a family of subgroups. Here the multiplier is trivial.
 
-Source: Mendel Keller, [*Artin’s theorem*](https://mendelkeller.com/Maths/Artin%27s%20theorem.pdf), 7 December 2018, §2.4, Definition 8 and §3.1, proof of Theorem 11, p. 3.
+Source: Mendel Keller, *Artin’s theorem*, 7 December 2018, §2.4, Definition 8 and §3.1, proof of Theorem 11, p. 3.
 
 Source: Alexander Duncan, [*Induced Representations*](https://duncan.math.sc.edu/s23/math742/notes/induction.pdf), MATH 742, 27 February 2023, §10, proof of Theorem 10.1, pp. 17–18, for this scalar-extension argument in the cyclic-family case.
 
