@@ -84,6 +84,19 @@ theorem exists_not_borel_closed_sections_volume_zero :
   exact ⟨E, h, fun hm ↦ hA (((measurableSet_diagonalImage_iff A).mp hm).nullMeasurableSet),
     measure_mono_null h hν, closed_diagonal_section h⟩
 
+/-- **Borel coordinate sections do not ensure product measurability.**
+There is a set $E\subseteq\mathbb R\times\mathbb R$ outside the product Borel σ-algebra such
+that for each $a\in\mathbb R$, the sets $\{y:(a,y)\in E\}$ and $\{y:(y,a)\in E\}$ both
+belong to the Borel σ-algebra on $\mathbb R$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5A, Exercise 3,
+p. 128, https://measure.axler.net/. -/
+theorem exists_not_measurableSet_measurable_sections :
+    ∃ E : Set (ℝ × ℝ), ¬MeasurableSet E ∧ ∀ a : ℝ,
+      MeasurableSet (Prod.mk a ⁻¹' E) ∧ MeasurableSet ((fun y ↦ (y, a)) ⁻¹' E) := by
+  obtain ⟨E, _, hn, _, hs⟩ := exists_not_borel_closed_sections_volume_zero
+  exact ⟨E, hn, fun a ↦ ⟨(hs a).1.measurableSet, (hs a).2.measurableSet⟩⟩
+
 /-- **A separately Borel function that is not jointly Borel.**
 There is a function $f:\mathbb R^2\to\mathbb R$ taking only the values $0,1$, both of whose
 one-variable sections are Borel measurable at every choice of the fixed coordinate. It is not

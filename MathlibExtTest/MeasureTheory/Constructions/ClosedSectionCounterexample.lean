@@ -30,6 +30,18 @@ example : ¬∀ E : Set (ℝ × ℝ), (∀ x : ℝ, IsClosed (Prod.mk x ⁻¹' E
   obtain ⟨E, _, hn, _, hsec⟩ := exists_not_borel_closed_sections_volume_zero
   exact fun h ↦ hn (h E hsec)
 
+-- The exact Borel-section claim keeps both sections, even at different coordinates.
+example : ∃ E : Set (ℝ × ℝ), ¬MeasurableSet E ∧ MeasurableSet (Prod.mk 0 ⁻¹' E) ∧
+    MeasurableSet ((fun y ↦ (y, 1)) ⁻¹' E) := by
+  obtain ⟨E, hn, hs⟩ := exists_not_measurableSet_measurable_sections
+  exact ⟨E, hn, (hs 0).1, (hs 1).2⟩
+
+-- Requiring all Borel sections does not repair the converse.
+example : ¬∀ E : Set (ℝ × ℝ), (∀ a : ℝ, MeasurableSet (Prod.mk a ⁻¹' E) ∧
+    MeasurableSet ((fun y ↦ (y, a)) ⁻¹' E)) → MeasurableSet E := by
+  obtain ⟨E, hn, hs⟩ := exists_not_measurableSet_measurable_sections
+  exact fun h ↦ hn (h E hs)
+
 -- A separately measurable function can be almost everywhere equal to a measurable function.
 example : ∃ f : ℝ × ℝ → ℝ, AEMeasurable f volume ∧ ¬Measurable f := by
   obtain ⟨f, _, _, _, hn, hz⟩ := exists_separately_measurable_not_measurable_ae_zero
