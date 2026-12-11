@@ -1,12 +1,12 @@
 # Finite-energy Legendre problem
 
-Put $J=(-1,1)$, $p(x)=1-x^2$, and let $dx$ be Lebesgue measure. Use the order-zero energy space of $L^2(J,dx)$ classes admitting a representative $u$ that is absolutely continuous on every compact subinterval of $J$ and satisfies
+Put $J=(-1,1)$ and $p(x)=1-x^2$. Consider nonzero solutions of $-(pu')'=\lambda u$ on $J$ satisfying the finite-energy condition
 
 $$
 \int_J \bigl(p(x)|u'(x)|^2+|u(x)|^2\bigr)\,dx<\infty.
 $$
 
-The order-zero eigenproblem asks for $\lambda$ and a nonzero member with a representative in $C^2(J)$ satisfying $-(pu')'=\lambda u$ on $J$. No endpoint values for $u$ are prescribed.
+No endpoint values are prescribed at $-1$ or $1$.
 
 ## Depends on
 

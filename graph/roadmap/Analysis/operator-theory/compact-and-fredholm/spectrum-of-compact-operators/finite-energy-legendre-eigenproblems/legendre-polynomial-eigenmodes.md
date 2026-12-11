@@ -16,9 +16,9 @@ The finite-energy order-zero Legendre problem has a complete orthogonal family o
 
 ## Expansion
 
-Attach the identification of the Rodrigues polynomials with the degree-ordered orthogonal basis, their differential identity, and the exclusion of unbounded singular solutions by (10.39), as invoked in Example 10.32, p. 272, and Exercise 6.12(b)–(e), pp. 145–146.
+Attach the polynomial differential identity (Ivrii, §8.1.1, (8.1.10)–(8.1.11), p. 271) and the finite-energy eigenbasis and endpoint exclusion stated in Hunter and Nachtergaele, Example 10.32, p. 272.
 
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, (10.39) and the spectral and endpoint assertions immediately following it.
-- Hunter and Nachtergaele, [*Applied Analysis*, Chapter 6](https://www.math.ucdavis.edu/~hunter/book/ch6.pdf#page=22), §6.6, Exercise 6.12(b)–(e), pp. 145–146, is the calculation to which Example 10.32 refers.
+- Victor Ivrii, [*Partial Differential Equations*, §8.1.1, (8.1.10)–(8.1.11), p. 271](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=281), 7 June 2021 snapshot, for the differential equation and unshifted Rodrigues formula. Hunter and Nachtergaele’s Example 10.32 gives the finite-energy eigenfamily, completeness and endpoint assertion.
