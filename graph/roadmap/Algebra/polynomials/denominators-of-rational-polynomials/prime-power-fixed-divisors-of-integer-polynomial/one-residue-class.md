@@ -25,7 +25,7 @@ An integer polynomial belongs to the ideal on the right if and only if $p^n\mid 
 
 ## Expansion
 
-Divide by the monic linear polynomial to identify the remainder with $f(a)$. Compare evaluation at $a$ and at $lpha$ modulo $p^n$; use contraction of a primary ideal and the level-one maximal ideal for the radical. Test $X-a$ to distinguish the residue classes.
+Divide by the monic linear polynomial to identify the remainder with $f(a)$. Compare evaluation at $a$ and at $\alpha$ modulo $p^n$; use contraction of a primary ideal and the level-one maximal ideal for the radical. Test $X-a$ to distinguish the residue classes.
 
 ## Sources
 
