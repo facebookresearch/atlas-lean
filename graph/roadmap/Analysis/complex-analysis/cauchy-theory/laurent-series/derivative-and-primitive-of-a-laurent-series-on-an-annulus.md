@@ -16,14 +16,15 @@ Both displayed series converge uniformly on every compact subset of $A$.
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivative is over the complex scalars; a primitive is a function with that derivative equal to $f$.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): compact subsets are taken inside the open region between the two radii.
-- [Tsum coeff single mul zpow](tsum-coeff-single-mul-zpow.md): each individual term is a coefficient times an integer power of the translated variable; the two infinite tails here need not have finite principal part.
+- [Convergence of a series in order](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): apply the real partial-sum definition to real and imaginary parts of each tail separately, in the orders $n=0,1,\ldots$ and $n=-1,-2,\ldots$. Symmetric truncation is not the hypothesis.
 
 ## Proof depends on
 
 - [Locally uniform limits of holomorphic functions are holomorphic](../locally-uniform-limit-of-holomorphic.md): on the punctured region all finite Laurent sums are holomorphic.
 - [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): apply termwise differentiation to the two tails separately. For the integrated series the integer-power rule gives back every term of $f$ except the omitted one, which is zero by hypothesis.
 - [Derivative series of a locally normally convergent holomorphic series](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/deriv.md): local normal convergence also passes to the two derivative tails, giving convergence on compact subsets.
-- [Tail of a geometric series](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): on a closed subannulus the original Laurent tails have geometric majorants from radii just outside it on either side. Division by a nonzero integer and multiplication by $z-p$ preserve normal convergence there.
+- [Tail of a geometric series](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): independent verification of the exercise. Enclose a nonempty compact subset in $s\le |z-p|\le t$ and choose finite radii $r_1<a<s\le t<b<r_2$. The terms of the separate convergent tails at $p+b$ and $p+a$ are bounded, say $|c_n|b^n\le M$ for $n\ge0$ and $|c_{-k}|a^{-k}\le N$ for $k\ge1$. On the closed subannulus the two tails are thus bounded term by term by $M(t/b)^n$ and $N(a/s)^k$. These summable bounds also work for the primitive after multiplication by $t$, since $|n+1|\ge1$ for every retained index.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): apply the geometric bounds to the primitive tails on each closed subannulus. For the derivative tails, local normal convergence gives uniform convergence on each compact subset by a finite cover.
 
 ## Related topics
 
