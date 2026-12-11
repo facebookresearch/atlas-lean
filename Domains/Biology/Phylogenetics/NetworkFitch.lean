@@ -230,7 +230,8 @@ theorem fitch_cost_eq_UB :
       (if x (N.other r) ∈ A (some r.val) ∧ x (N.other r) ≠ x (some r.val) then 1 else 0) := by
     by_cases h : x (N.other r) ∈ A (some r.val)
     · by_cases he : x (N.other r) = x (some r.val)
-      · simp [delta, miss, he, show x (some r.val) ∈ A (some r.val) from (N.fitchAssign χ _).property]
+      · have hc : x (some r.val) ∈ A (some r.val) := (N.fitchAssign χ _).property
+        simp [delta, miss, he, hc]
       · simp [delta, miss, h, he]
     · have ne : x (N.other r) ≠ x (some r.val) := fun he => h (he ▸ (N.fitchAssign χ _).property)
       simp [delta, miss, h, ne]

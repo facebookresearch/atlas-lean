@@ -31,11 +31,17 @@ private def sisters : Network (Fin 6) where
   retic := {2, 3}
   other := fun _ => some 1
   different := by
-    rintro ⟨r, hr⟩; fin_cases r <;> simp_all <;> decide +revert
+    rintro ⟨r, hr⟩
+    rcases Finset.mem_insert.mp hr with h | h
+    · subst r; decide +revert
+    · obtain rfl := Finset.mem_singleton.mp h; decide +revert
   rank := fun v => v.elim 0 (fun w => w.succ)
   parent_lt := by intro w; fin_cases w <;> decide
   other_lt := by
-    rintro ⟨r, hr⟩; fin_cases r <;> simp_all <;> decide +revert
+    rintro ⟨r, hr⟩
+    rcases Finset.mem_insert.mp hr with h | h
+    · subst r; decide +revert
+    · obtain rfl := Finset.mem_singleton.mp h; decide +revert
 
 example : (2 : Fin 6) ∈ sisters.retic ∧ (3 : Fin 6) ∈ sisters.retic ∧
     sisters.parent 2 = some 0 ∧ sisters.parent 3 = some 0 := by decide
