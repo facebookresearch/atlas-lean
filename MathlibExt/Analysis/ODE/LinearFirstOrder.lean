@@ -80,8 +80,8 @@ $P(x)=\int_{x_0}^x p(s)\,ds$ and
 $f(x)=e^{-P(x)}\bigl(\int_{x_0}^x e^{P(t)}q(t)\,dt+y_0\bigr)$. Then $f(x_0)=y_0$ and
 $f'(x)+p(x)f(x)=q(x)$ for every $x\in I$, the derivative being taken within $I$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.6, p. 252, https://www.jirka.org/ra/;
-the formula is the hint of the exercise. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.3.6, p. 252, https://www.jirka.org/ra/; the formula is the hint of the exercise. -/
 theorem hasDerivWithinAt_integrating_factor_solution (hI : I.OrdConnected) (hx₀ : x₀ ∈ I)
     (y₀ : ℝ) {p q : ℝ → ℝ} (hp : ContinuousOn p I) (hq : ContinuousOn q I) :
     (fun x ↦ exp (-∫ s in x₀..x, p s) *
@@ -113,8 +113,9 @@ interval, $x_0\in I$, $y_0\in\mathbb R$, and let $p,q$ be continuous on $I$. The
 $f$, differentiable within $I$ at every point of $I$, with $f'(x)+p(x)f(x)=q(x)$ for $x\in I$ and
 $f(x_0)=y_0$; any other such function agrees with $f$ on $I$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.3.6, p. 252, https://www.jirka.org/ra/;
-derivatives at endpoints of $I$ that belong to $I$ are one-sided. -/
+Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
+6.3.6, p. 252, https://www.jirka.org/ra/; derivatives at endpoints of $I$ that belong to $I$ are
+one-sided. -/
 theorem existsUnique_linear_ode (hI : I.OrdConnected) (hx₀ : x₀ ∈ I) (y₀ : ℝ) {p q : ℝ → ℝ}
     (hp : ContinuousOn p I) (hq : ContinuousOn q I) :
     ∃ f : ℝ → ℝ, f x₀ = y₀ ∧ (∀ x ∈ I, HasDerivWithinAt f (q x - p x * f x) I x) ∧
