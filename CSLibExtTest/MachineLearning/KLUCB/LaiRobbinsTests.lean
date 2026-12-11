@@ -63,8 +63,8 @@ example : bernoulliMeasure (1 : ℝ) 0 0 ∉ bernoulliClass := by
 example : dInf (bernoulliMeasure (1 : ℝ) 0 pA) pHalf bernoulliClass ≤
       binaryRelativeEntropy pA pHalf ∧ binaryRelativeEntropy pA pHalf ≠ ⊤ :=
   ⟨dInf_bernoulliClass_le half_mem.1 half_mem.2,
-    MathlibExt.InformationTheory.binaryRelativeEntropy_ne_top_of_le quarter_lt_half.le
-      half_mem.2.ne⟩
+    (MathlibExt.InformationTheory.binaryRelativeEntropy_eq_top_iff _ _).not.2
+      (by simp [half_mem.1.ne', half_mem.2.ne])⟩
 
 /-- `d_inf` of the law of mean `1/4` at the level `1/2` is exactly `d(1/4, 1/2)`, which is
 positive. -/

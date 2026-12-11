@@ -100,6 +100,15 @@ $x \log(x / p) + (1 - x) \log\bigl((1 - x) / (1 - p)\bigr)$, a term with coeffic
 $0$. The right side is $\exp(-\infty) = 0$ when $d(x, p) = +\infty$. The frequencies $x = 0$ and
 $x = 1$ and the endpoints $p = 0$ and $p = 1$ are included.
 
+The general Lean result is the type-class inequality
+`MathlibExt.InformationTheory.MethodOfTypes.iidProb_typeClass_le_exp`.
+
+Source: Csiszár, "The method of types", IEEE Trans. Inform. Theory 44 (1998), Lemma II.2,
+right half of (II.5), DOI: 10.1109/18.720546. This is the binary case of the finite-alphabet
+type-class probability bound: $m$ successes in $n$ draws form the type with success frequency $x$.
+The formula uses natural logarithms and includes support mismatches.
+<https://ieeexplore.ieee.org/document/720546>
+
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge
 University Press (2025), DOI: 10.1017/9781108966351. Proposition 1.5, p. 15 of the authors’
 prepublication edition (16 August 2024), bounds a multinomial coefficient using its empirical
