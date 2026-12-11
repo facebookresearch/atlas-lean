@@ -253,8 +253,8 @@ with signature $(+,-,-,-)$, the Faraday bivector is $F=\mathbf E+I\mathbf B$. He
 $\mathbf X=\sum_k X_k\gamma_k\gamma_0$ and $I=\gamma_0\gamma_1\gamma_2\gamma_3$.
 
 Source: J. Dressel, K. Y. Bliokh and F. Nori, *Spacetime algebra as a powerful tool for
-electromagnetism*, Physics Reports 589 (2015), 1–71, §5.1, (5.2), p. 30, in natural units
-(https://intra.ee.ucr.edu/~korotkov/QCAMP/publications/pdf/PhysRep.589.1.pdf). -/
+electromagnetism*, Physics Reports 589 (2015), 1–71, §5.1, (5.2), p. 52 of arXiv:1411.5002v3
+(https://arxiv.org/pdf/1411.5002v3), in natural units. -/
 def electromagneticBivector (E B : Fin 3 → ℝ) :
     CliffordAlgebra (QuadraticMap.weightedSumSquares ℝ (![1, -1, -1, -1] : Fin 4 → ℝ)) :=
   let q := QuadraticMap.weightedSumSquares ℝ (![1, -1, -1, -1] : Fin 4 → ℝ)
@@ -271,10 +271,10 @@ frame gives the sandwich transform of $F$. This field again has electric and mag
 in the original frame, and both $|E|^2-|B|^2$ and $E\cdot B$ are preserved.
 
 Source: J. Dressel, K. Y. Bliokh and F. Nori, *Spacetime algebra as a powerful tool for
-electromagnetism*, Physics Reports 589 (2015), 1–71, (3.21)–(3.22), p. 16 (components),
-(3.42), p. 20 and (5.2), p. 30 (observer split), (3.55)–(3.59), p. 24 (rotations and boosts),
-and (5.14)–(5.16), p. 33 (square and invariants)
-(https://intra.ee.ucr.edu/~korotkov/QCAMP/publications/pdf/PhysRep.589.1.pdf).
+electromagnetism*, Physics Reports 589 (2015), 1–71, arXiv:1411.5002v3
+(https://arxiv.org/pdf/1411.5002v3): (3.21)–(3.22), p. 29 (components), (3.42), p. 36 and
+(5.2), p. 52 (observer split), (3.55)–(3.59), pp. 42–43 (rotations and boosts), and
+(5.14)–(5.16), pp. 56–57 (square and invariants).
 The joint frame identity for any rotor and the displayed lowered signs are derived here. -/
 theorem electromagneticBivector_spec (E B : Fin 3 → ℝ) :
     let q := QuadraticMap.weightedSumSquares ℝ (![1, -1, -1, -1] : Fin 4 → ℝ)

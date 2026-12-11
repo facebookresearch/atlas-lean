@@ -13,6 +13,6 @@ For fields on a spacetime region, this definition is applied at each point.
 
 ## Sources
 
-- J. Dressel, K. Y. Bliokh and F. Nori, [*Spacetime algebra as a powerful tool for electromagnetism*](https://intra.ee.ucr.edu/~korotkov/QCAMP/publications/pdf/PhysRep.589.1.pdf), *Physics Reports* 589 (2015), 1–71, §5.1, (5.2), p. 30, in natural units.
+- J. Dressel, K. Y. Bliokh and F. Nori, [*Spacetime algebra as a powerful tool for electromagnetism*](https://arxiv.org/pdf/1411.5002v3), *Physics Reports* 589 (2015), 1–71, §5.1, (5.2), p. 52 of arXiv:1411.5002v3, in natural units.
 - C. Doran and A. Lasenby, [*Geometric Algebra for Physicists*](https://doi.org/10.1017/CBO9780511807497), Cambridge University Press, 2003, Ch. 7, §7.1 (p. 229).
 - D. Hestenes, [*Space-Time Algebra*](https://doi.org/10.1007/978-3-319-18413-5), 2nd ed., Birkhäuser / Springer, 2015, Ch. 2 (Electrodynamics).

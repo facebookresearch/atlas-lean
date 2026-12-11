@@ -29,4 +29,4 @@ $$\|E'\|^2-\|B'\|^2=\|E\|^2-\|B\|^2,\qquad E'\cdot B'=E\cdot B.$$
 
 ## Sources
 
-- J. Dressel, K. Y. Bliokh and F. Nori, [*Spacetime algebra as a powerful tool for electromagnetism*](https://intra.ee.ucr.edu/~korotkov/QCAMP/publications/pdf/PhysRep.589.1.pdf), *Physics Reports* 589 (2015), 1–71, (3.21)–(3.22), p. 16 (components), (3.42), p. 20 and (5.2), p. 30 (observer split), (3.55)–(3.59), p. 24 (rotations and boosts), and (5.14)–(5.16), p. 33 (square and invariants). The joint frame identity for any rotor and the displayed lowered signs are derived here.
+- J. Dressel, K. Y. Bliokh and F. Nori, [*Spacetime algebra as a powerful tool for electromagnetism*](https://arxiv.org/pdf/1411.5002v3), *Physics Reports* 589 (2015), 1–71, arXiv:1411.5002v3: (3.21)–(3.22), p. 29 (components), (3.42), p. 36 and (5.2), p. 52 (observer split), (3.55)–(3.59), pp. 42–43 (rotations and boosts), and (5.14)–(5.16), pp. 56–57 (square and invariants). The joint frame identity for any rotor and the displayed lowered signs are derived here.
