@@ -75,6 +75,17 @@ private lemma entry_zero {J : ComplexSet} (e : Edge J) (t : Tri J) (h : ¬ e.val
   have hn : t.val.erase b ≠ e.val := fun eqn ↦ h (eqn ▸ t.val.erase_subset b)
   simp [hn]
 
+/-- **Support of an oriented triangle boundary.** In the rational simplicial boundary matrix
+from triangles to edges, the entry at an edge and a triangle is nonzero precisely when the
+edge is a face of that triangle.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=114),
+online edition, §2.1, pp. 104–105, for the alternating face formula, here for a finite family
+of vertex-labelled simplices and rational coefficients. -/
+public theorem triangle_boundary_ne_zero_iff {J : Finset (Finset ℕ)} (e : facesOfCard J 2)
+    (t : facesOfCard J 3) : boundaryMatrix J 2 e t ≠ 0 ↔ e.val ⊆ t.val := by
+  exact ⟨fun h ↦ by_contra fun hn ↦ h (entry_zero e t hn), entry_ne e t⟩
+
 -- A boundary with a nonzero new-edge coefficient can cancel that coefficient in any cycle.
 private lemma top_of_pivot {V : Type*} [AddCommGroup V] [Module ℚ V] (f : V →ₗ[ℚ] ℚ)
     (B : Submodule ℚ V) {z : V} (hz : z ∈ B) (hn : f z ≠ 0) : f.ker ⊔ B = ⊤ := by

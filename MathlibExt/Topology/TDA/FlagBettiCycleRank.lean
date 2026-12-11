@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.TDA.FlagPersistence
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import MathlibExt.Topology.TDA.SingleEdgeBirth
 import Mathlib.Algebra.Algebra.Rat
 import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
@@ -20,7 +21,9 @@ import MathlibExt.Combinatorics.EndpointMapMultigraph.OrientedIncidence
 
 The first rational Betti number of a finite flag complex is the cycle rank of its graph minus
 the rank of the triangle boundary matrix. For the balanced complete bipartite graph this gives
-exactly `flagPairBound`, including the graph with a single vertex.
+exactly `flagPairBound`, including the graph with a single vertex. Deleting edges indexed by
+a row basis of the triangle boundary produces a triangle-free spanning subgraph with at least
+the original first Betti number.
 
 ## References
 
@@ -299,6 +302,84 @@ public theorem flagBettiOne_balancedFlagGraph (n : ℕ) (hn : 0 < n) :
   unfold flagPairBound
   push_cast
   ring
+
+/-! ### Removing edges that meet every triangle -/
+
+private lemma row_basis {I J : Type*} [Finite I] [Fintype J] (B : Matrix I J ℚ) :
+    ∃ b : Set I, b.ncard = B.rank ∧ Set.range B.row ⊆ Submodule.span ℚ (B.row '' b) := by
+  classical
+  let := Fintype.ofFinite I
+  obtain ⟨b, _, _, hs, hb⟩ := exists_linearIndepOn_extension (linearIndepOn_empty ℚ B.row)
+    (Set.empty_subset (Set.univ : Set I))
+  rw [Set.image_univ] at hs
+  refine ⟨b, ?_, hs⟩
+  have he : Submodule.span ℚ (Set.range B.row) = Submodule.span ℚ (B.row '' b) :=
+    le_antisymm (Submodule.span_le.mpr hs) (Submodule.span_mono (Set.image_subset_range ..))
+  rw [B.rank_eq_finrank_span_row, he, Set.image_eq_range, finrank_span_eq_card hb,
+    ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
+
+/-- **A triangle-free spanning subgraph preserves or increases the first flag Betti number.**
+Every finite simple graph $G$ has a triangle-free subgraph $H$ on the same vertex set whose
+first rational flag Betti number is at least that of $G$. The number of edges removed can be
+taken to equal the rational rank of the matrix of triangle boundaries of $G$.
+
+Source: J. Aslam et al., [*TAaCGH Suite*](https://doi.org/10.3390/e24070896), *Entropy* 24
+(2022), 896, proof of Proposition 3, p. 9, for the reduction to a triangle-free graph without
+losing first homology dimension. The exact count of removed edges in terms of rank is the
+additional assertion here, not a count of the triangles themselves. -/
+public theorem exists_cliqueFree_three_flagBettiOne_ge (G : SimpleGraph (Fin n)) :
+    ∃ H : SimpleGraph (Fin n), H ≤ G ∧ H.CliqueFree 3 ∧ flagBettiOne G ≤ flagBettiOne H ∧
+      Nat.card H.edgeSet + (boundaryMatrix (flagFaces G) 2).rank = Nat.card G.edgeSet := by
+  classical
+  let B := boundaryMatrix (flagFaces G) 2
+  obtain ⟨b, hb, hs⟩ := row_basis B
+  let E := (edges G).symm.trans (edgeSetEquiv G)
+  let f (e : face G 2) := (E e).val
+  let removed := f '' b
+  let H := G.deleteEdges removed
+  have hHG := G.deleteEdges_le removed
+  have hfree : H.CliqueFree 3 := by
+    intro s htri
+    let t : face G 3 := ⟨s.map Fin.valEmbedding, (label_mem G s 3).mpr (htri.mono hHG)⟩
+    let L := LinearMap.proj t (R := ℚ) (φ := fun _ : face G 3 ↦ ℚ)
+    -- If this triangle survived, the coordinate at its column would vanish on every basis row.
+    have hz : Submodule.span ℚ (B.row '' b) ≤ L.ker := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨e, he, rfl⟩
+      change B e t = 0
+      by_contra h
+      have hsub := (triangle_boundary_ne_zero_iff e t).mp h
+      obtain ⟨p, rfl⟩ := (edges G).surjective e
+      change ({p.val.1, p.val.2} : Finset (Fin n)).map _ ⊆ s.map Fin.valEmbedding at hsub
+      have hpair := Finset.map_subset_map.mp hsub
+      have hH := htri.isClique (hpair (Finset.mem_insert_self ..))
+        (hpair (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))) p.2.1.ne
+      apply (SimpleGraph.deleteEdges_adj.mp hH).2
+      refine ⟨(edges G) p, he, ?_⟩
+      change ((edgeSetEquiv G) ((edges G).symm ((edges G) p))).val = _
+      rw [Equiv.symm_apply_apply]
+      rfl
+    -- It would then vanish on all rows, but the column is nonzero at any edge of the triangle.
+    obtain ⟨u, hu, hu2⟩ := Finset.exists_subset_card_eq (s := s) (show 2 ≤ s.card by
+      rw [htri.card_eq]; decide)
+    let d : face G 2 := ⟨u.map Fin.valEmbedding, (label_mem G u 2).mpr
+      ⟨(htri.mono hHG).isClique.subset (Finset.coe_subset.mpr hu), hu2⟩⟩
+    have hd : d.val ⊆ t.val := Finset.map_subset_map.mpr hu
+    exact (triangle_boundary_ne_zero_iff d t).mpr hd (hz (hs (Set.mem_range_self d)))
+  have hcount : Nat.card H.edgeSet + B.rank = Nat.card G.edgeSet := by
+    have sub : removed ⊆ G.edgeSet := by rintro _ ⟨e, _, rfl⟩; exact (E e).2
+    have hcard := Set.ncard_sdiff_add_ncard_of_subset sub
+    have hr : removed.ncard = b.ncard :=
+      Set.ncard_image_of_injective b (Subtype.val_injective.comp E.injective)
+    rw [hr, hb, ← SimpleGraph.edgeSet_deleteEdges] at hcard
+    exact hcard
+  refine ⟨H, hHG, hfree, ?_, hcount⟩
+  rw [flagBettiOne_eq_edges_sub_boundaryRank, flagBettiOne_of_cliqueFree_three H hfree]
+  have hc := Nat.card_le_card_of_surjective _
+    (SimpleGraph.ConnectedComponent.surjective_map_ofLE hHG)
+  change Nat.card G.ConnectedComponent ≤ Nat.card H.ConnectedComponent at hc
+  change Nat.card H.edgeSet + (boundaryMatrix (flagFaces G) 2).rank = Nat.card G.edgeSet at hcount
+  omega
 
 end MathlibExt.Topology.TDA
 
