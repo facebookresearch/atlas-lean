@@ -62,9 +62,11 @@ For independent Bernoulli entries with one-probability $p\in[0,1]$, a row separa
 column from a set $S$ excluding it with probability $p(1-p)^{|S|}$. Unspecified entries are
 free.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.4, p. 429 (row isolation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.4, p. 429, suggests choosing entries
+independently with a common bias. The exact isolation probability $p(1-p)^{|S|}$ for one target
+and competitor set is derived here. -/
 theorem isolation_mass (p : ℝ) (j : Fin N) (S : Finset (Fin N)) (hj : j ∉ S) :
     ∑ r ∈ univ.filter (fun r : Fin N → Bool ↦ r j = true ∧ ∀ k ∈ S, r k = false), rowWeight p r =
       p * (1 - p) ^ S.card := by
@@ -106,9 +108,11 @@ For $t$ rows and $N$ columns, the sum over Boolean matrices of their product wei
 The identity holds algebraically for any real $p$; for $0\le p\le1$ the weights are
 nonnegative and define the joint law of independent Bernoulli entries.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.4, p. 429 (product distribution). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.4, p. 429, suggests an independent-bit
+distribution. The normalization identity is proved here algebraically for arbitrary real $p$;
+only $0\le p\le1$ is used for the probability interpretation. -/
 theorem matrix_sum (p : ℝ) :
     ∑ M : Fin t → Fin N → Bool, (∏ i, rowWeight p (M i)) = 1 := by
   rw [← Fintype.prod_sum (fun (_ : Fin t) r ↦ rowWeight p r)]
@@ -134,9 +138,11 @@ with parameter $p$, the probability of failing $d$-disjunctness is at most
 $N\binom{\max\{N-1,0\}}{d}(1-p(1-p)^d)^t$. Smaller competitor sets can be enlarged away from
 the target.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.4, p. 429 (probabilistic bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.4, p. 429, asks for an asymptotic existence
+bound and suggests iid bits. The displayed finite union bound, with $N\binom{N-1}{d}$
+target–competitor choices for $d<N$, is derived here. -/
 theorem failure_le (hd : d < N) {p : ℝ} (hp : p ∈ Set.Icc 0 1) (t : ℕ) :
     failure p N d t ≤ N * ((N - 1).choose d : ℝ) * (1 - p * (1 - p) ^ d) ^ t := by
   classical
@@ -202,9 +208,11 @@ from every set of at most $d$ other columns, with $1+\lceil 8d^2(1+\ln(N/d))\rce
 $d<N$ take success probability $p=1/(2d)$ for each independent entry; when $d=N$, padded
 singleton tests suffice. The logarithm uses the real ratio, not integer division.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.4, p. 429 (explicit existence bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.7, Exercise 22.4, p. 429, asks for $O(d^2\log(N/d))$ rows for
+sufficiently large $N$. Here $p=1/(2d)$ for $d<N$ yields the explicit finite prescription
+$1+\lceil8d^2(1+\ln(N/d))\rceil$, including $d=N$ by a separate construction. -/
 theorem exists_disjunct (hd : 0 < d) (hN : d ≤ N) :
     ∃ M : Fin (⌈8 * (d : ℝ) ^ 2 * (1 + log ((N : ℝ) / d))⌉₊ + 1) → Fin N → Bool,
       Disjunct d M := by
