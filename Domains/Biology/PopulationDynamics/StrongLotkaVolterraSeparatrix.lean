@@ -14,7 +14,10 @@ public import MathlibExt.Analysis.ODE.LocalExponentialStability
 import MathlibExt.Analysis.ODE.BackwardCoordinateBarriers
 import MathlibExt.Analysis.ODE.PlanarLinearization
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -191,6 +194,10 @@ theorem wedge_signs {α β δ : ℝ} (hα : 1 < α) (hβ : 1 < β) (hδ : 0 < δ
     exact ⟨mul_neg_of_pos_of_neg (hA₀.trans hx) (by linarith [mul_lt_mul_of_pos_left hy ha]),
       mul_neg_of_pos_of_neg (mul_pos hδ (hB₀.trans hy)) (by linarith [mul_lt_mul_of_pos_left hx hb])⟩
 
+private theorem coord_derivatives {z : ℝ → ℝ × ℝ} {v : ℝ × ℝ} {t : ℝ} (h : HasDerivAt z v t) :
+    HasDerivAt (fun r => (z r).1) v.1 t ∧ HasDerivAt (fun r => (z r).2) v.2 t :=
+  ⟨hasFDerivAt_fst.comp_hasDerivAt t h, hasFDerivAt_snd.comp_hasDerivAt t h⟩
+
 private theorem positive_on_interval {f g : ℝ → ℝ} {a b : ℝ} (hg : ContinuousOn g (Icc a b))
     (hd : ∀ t ∈ Icc a b, HasDerivAt f (g t * f t) t) (hb : 0 < f b) :
     ∀ t ∈ Icc a b, 0 < f t := by
@@ -220,17 +227,17 @@ theorem backward_invariant_wedges {α β δ a b : ℝ} (hα : 1 < α) (hβ : 1 <
     have hxp := positive_on_interval (f := fun t => (z t).1)
       (g := fun t => 1 - (z t).1 - α * (z t).2)
       ((continuousOn_const.sub hc.fst).sub (continuousOn_const.mul hc.snd))
-      (fun t ht => by simpa [field, mul_comm] using (hz t ht).fst) hx
+      (fun t ht => by simpa [field, mul_comm] using (coord_derivatives (hz t ht)).1) hx
     have hyp := positive_on_interval (f := fun t => (z t).2)
       (g := fun t => δ * (1 - (z t).2 - β * (z t).1))
       (continuousOn_const.mul ((continuousOn_const.sub hc.snd).sub (continuousOn_const.mul hc.fst)))
-      (fun t ht => by simpa [field, mul_assoc, mul_left_comm, mul_comm] using (hz t ht).snd) hy
+      (fun t ht => by simpa [field, mul_assoc, mul_left_comm, mul_comm] using (coord_derivatives (hz t ht)).2) hy
     have bound := le_endpoint_of_positive_left_derivatives hc.fst hc.snd (by
       intro t ht leX leY
       have hI := Ioc_subset_Icc_self ht
       obtain ⟨hp, hq⟩ := (wedge_signs hα hβ hδ (z t)).1
         ⟨⟨hxp t hI, leX.trans_lt hxA⟩, hyp t hI, leY.trans_lt hyB⟩
-      exact ⟨_, _, hp, hq, (hz t hI).fst.hasDerivWithinAt, (hz t hI).snd.hasDerivWithinAt⟩)
+      exact ⟨_, _, hp, hq, (coord_derivatives (hz t hI)).1.hasDerivWithinAt, (coord_derivatives (hz t hI)).2.hasDerivWithinAt⟩)
     intro t ht
     exact ⟨⟨hxp t ht, (bound t ht).1.trans_lt hxA⟩, hyp t ht, (bound t ht).2.trans_lt hyB⟩
   · rintro ⟨hx, hy⟩
@@ -239,8 +246,8 @@ theorem backward_invariant_wedges {α β δ a b : ℝ} (hα : 1 < α) (hβ : 1 <
       have hI := Ioc_subset_Icc_self ht
       obtain ⟨hp, hq⟩ := (wedge_signs hα hβ hδ (z t)).2
         ⟨hx.trans_le (neg_le_neg_iff.mp leX), hy.trans_le (neg_le_neg_iff.mp leY)⟩
-      exact ⟨_, _, neg_pos.mpr hp, neg_pos.mpr hq, (hz t hI).fst.neg.hasDerivWithinAt,
-        (hz t hI).snd.neg.hasDerivWithinAt⟩)
+      exact ⟨_, _, neg_pos.mpr hp, neg_pos.mpr hq, (coord_derivatives (hz t hI)).1.neg.hasDerivWithinAt,
+        (coord_derivatives (hz t hI)).2.neg.hasDerivWithinAt⟩)
     intro t ht
     exact ⟨hx.trans_le (neg_le_neg_iff.mp (bound t ht).1), hy.trans_le (neg_le_neg_iff.mp (bound t ht).2)⟩
 
@@ -253,7 +260,8 @@ theorem hasDerivAt_log_ratio {α β δ t : ℝ} {z : ℝ → ℝ × ℝ}
     (hz : HasDerivAt z (field α β δ (z t)) t) (hx : 0 < (z t).1) (hy : 0 < (z t).2) :
     HasDerivAt (fun r => Real.log (z r).2 - δ * Real.log (z r).1)
       (δ * ((α - 1) * (z t).2 - (β - 1) * (z t).1)) t := by
-  apply ((hz.snd.log hy.ne').sub ((hz.fst.log hx.ne').const_mul δ)).congr_deriv
+  obtain ⟨hx', hy'⟩ := coord_derivatives hz
+  apply ((hy'.log hy.ne').sub ((hx'.log hx.ne').const_mul δ)).congr_deriv
   dsimp [field]
   field_simp <;> ring
 

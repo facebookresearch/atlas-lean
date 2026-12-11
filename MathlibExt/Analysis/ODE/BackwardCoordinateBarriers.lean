@@ -29,7 +29,7 @@ namespace MathlibExt.Analysis.ODE
 private theorem eventually_lt_left_of_pos_derivative {f : ℝ → ℝ} {t d : ℝ}
     (hf : HasDerivWithinAt f d (Iio t) t) (hd : 0 < d) :
     ∀ᶠ u in 𝓝[<] t, f u < f t := by
-  have h := (hasDerivWithinAt_iff_tendsto_slope' (not_lt_self t)).1 hf
+  have h := (hasDerivWithinAt_iff_tendsto_slope' (lt_irrefl t)).1 hf
   filter_upwards [h.eventually_const_lt hd, self_mem_nhdsWithin] with u hu hut
   rw [slope_def_field] at hu
   exact sub_neg.mp ((div_pos_iff.mp hu).resolve_left (fun p =>
