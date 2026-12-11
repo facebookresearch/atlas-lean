@@ -29,10 +29,8 @@ In particular exact prediction is possible if and only if the number of distinct
 at most $|M|$. Empty input sets and unoccupied message cells are allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Lemma 2.8 and Theorem 2.9, p. 35; Chapter 3,
-average-case error, p. 48.
-The finite error characterizations extend exact transmission of the row identity. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem row_codebook_risk {X Y M : Type*} [Fintype X] [Fintype Y] [Fintype M] [Nonempty M]
     (f : X → Y → Bool) :
     let dist := fun (x : X) (v : Y → Bool) => (univ.filter fun y => f x y ≠ v y).card
