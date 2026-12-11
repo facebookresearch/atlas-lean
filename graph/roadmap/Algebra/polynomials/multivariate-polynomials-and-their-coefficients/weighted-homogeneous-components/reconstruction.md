@@ -8,5 +8,5 @@ The sum is over a finitely supported family, not an infinite series. For $p=0$ t
 
 ## Sources
 
-- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, (20.21), p. 122, for decomposition of an element of an integer-graded module into its homogeneous components. The pinned formula allows monoid-valued weights over a commutative semiring.
+- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, (20.21), p. 122, for decomposition of an element of a graded module with nonnegative integer degrees into its homogeneous components. The pinned formula allows monoid-valued weights over a commutative semiring.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [MvPolynomial.sum_weightedHomogeneousComponent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/WeightedHomogeneous.lean#L445 "MvPolynomial.sum_weightedHomogeneousComponent").
