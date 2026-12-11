@@ -23,5 +23,5 @@ if and only if the global fractional sharp maximal function $f^{\#}_\beta$ belon
 
 ## Sources
 
-- Juha Kinnunen, [*Sobolev Spaces*, §5.5, “Pointwise estimates”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=152), Department of Mathematics, Aalto University, 2026, Remark 5.50 and its two directions, printed pp. 149–150.
+- Juha Kinnunen, [*Sobolev Spaces*, §5.5, “Pointwise estimates”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=152), Department of Mathematics, Aalto University, 2026, §5.5, Remark 5.50, pp. 149–150, for the equivalence with a Hölder representative. In the converse the author writes $C^{0,\beta}$; the displayed ball calculation uses only the Hölder difference inequality, not boundedness of the values (compare §3.3, p. 75). The dense-set extension and measurability details are supplied here.
 - Pinned Mathlib: [extension from a dense set into a complete space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/UniformEmbedding.lean#L535 "Dense.extend_exists") gives the limits used for the representative. Taking limits of the same Hölder inequality preserves its constant.
