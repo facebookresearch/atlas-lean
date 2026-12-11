@@ -42,7 +42,7 @@ private lemma lintegral_floor_eq_tsum_integer_tails {f : X → ℝ≥0} (hf : Me
   simp_rw [he] at h
   exact (lintegral_congr fun x ↦ (ENat.toENNReal_coe ⌊f x⌋₊).symm).trans h
 
-/-- **The integer tail sum bounds the integral up to one unit of mass.**
+/-- **The integer tail sum bounds the integral to within the total mass.**
 For a measurable $f:X\to[0,\infty)$, put $T=\sum_{n=1}^{\infty}\mu\{f\ge n\}$.
 Then $T\le\int f\,d\mu\le T+\mu(X)$ as extended nonnegative numbers. The upper bound
 accounts for the part of each value left after rounding down.
