@@ -30,10 +30,10 @@ every $t>0$ the disagreement probability is at most the probability of $|p|<t$ p
 $\eta\sum_S|\widehat p(S)|/(2t)$. No assumptions on the degree of $g$ are needed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §5.1, proof of Theorem 5.1, p. 114, and Theorem 5.8, p. 116; §5.4,
-equation (5.20), p. 129.
-The exact Chow theorem is the source result; the finite error certificate uses its weighted
-disagreement identity with the margin split in (5.20). -/
+May 2021 edition, Theorems 5.1 and 5.8, pp. 114 and 116, state exact uniqueness from Chow
+parameters. Equation (5.20), p. 129, uses score-weighted disagreement for a linear form. The
+finite error certificate for approximate low-degree parameters of the supplied separator is
+proved here. -/
 theorem chow_margin_error {n k : ℕ} (p g : BoolCube n → ℝ) (degree : MultilinearDegreeLE n p k)
     (hg : ∀ x, g x = 1 ∨ g x = -1) :
     let f := fun x => if 0 ≤ p x then (1:ℝ) else -1
