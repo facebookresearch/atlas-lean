@@ -39,12 +39,12 @@ $$L(X_0(24), s) = \sum_{n \ge 1} a_n(f) n^{-s}.$$
 
 ## Depends on
 
-- [Congruence subgroup $\Gamma_0(N)$](modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for $\Gamma_0(24)$
-- [Cusp form](modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma_0(24))$
+- [Congruence subgroup $\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for $\Gamma_0(24)$
+- [Cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma_0(24))$
 
 ## Proof depends on
 
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke eigenvalues of $f$
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke eigenvalues of $f$
 
 The rest of its proof is that of the source below: the local factor at a prime of good reduction, due to
 Eichler and generalized by Shimura (Proposition 2.2.1), which, compared with the Euler product (2.1.3.1) of
