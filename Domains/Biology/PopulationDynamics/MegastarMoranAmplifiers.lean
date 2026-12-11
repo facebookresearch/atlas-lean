@@ -56,7 +56,7 @@ Sources: Galanis et al., *Amplifiers for the Moran Process*, arXiv:1512.05632v2,
 the count for zero parameters follows from the same disjoint union. -/
 theorem card_vertex (k ℓ m : ℕ) : Fintype.card (Vertex k ℓ m) = ℓ * (m + k + 1) + 1 := by
   rw [← Fintype.card_congr (Vertex.proxyTypeEquiv k ℓ m)]
-  simp [Vertex.proxyType]
+  simp
   ring
 
 private theorem reservoir_injective : Function.Injective

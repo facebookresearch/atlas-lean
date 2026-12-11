@@ -42,6 +42,7 @@ example (r : ℝ) (i : Fin 2) (x : Fin 3) :
 -- The reverse edge is absent, irrespective of the mutant set or fitness.
 example (S : Finset (Vertex 2 2 3)) (r : ℝ) :
     bdWeight (adjWeight Adj) r S (.feeder 0) (.reservoir 0 0) = 0 := by
-  rw [reproductionWeight, if_neg (by decide)]
+  have h : ¬ Adj (.feeder 0 : Vertex 2 2 3) (.reservoir 0 0) := by decide
+  simp only [reproductionWeight, h, ↓reduceIte]
 
 end DomainsTest.Biology.PopulationDynamics.Megastar
