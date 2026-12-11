@@ -16,6 +16,7 @@ import Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -45,11 +46,13 @@ has Debye length `D` (the prerequisite's `debye`), exponential profiles
   a profile is bounded exactly when the growing coefficient vanishes; the bounded solution
   with Gauss's boundary condition is the screened potential, whose negated derivative is
   the screened field; both tend to zero at infinity.
-* Private exponential helpers give the derivatives and smoothness of the scaled
-  exponentials `C * exp (t / D)` and `C * exp (-t / D)`; decaying-exponential derivatives
-  reuse `Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance.hasDerivAt_diffusePotential`.
-* Private remainder helpers: a mean-value polynomial bound turning a derivative estimate
-  `|F'| ≤ K * |t| ^ n` on `|t| ≤ 1` into `|F u| ≤ K * |u| ^ (n + 1)` on `|u| ≤ 1`, a bound
+* Private exponential helpers prove that the scaled exponentials `C * exp (t / D)` and
+  `C * exp (-t / D)` are `C²` (`ContDiff ℝ 2`); their derivatives are computed inline, and
+  decaying-exponential derivatives reuse
+  `Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance.hasDerivAt_diffusePotential`.
+* Private remainder helpers: a mean-value polynomial bound (if `F 0 = 0`, `F` has derivative
+  `F' t` at every `t`, and `|F' t| ≤ K * |t| ^ n` on `|t| ≤ 1`, then
+  `|F u| ≤ K * |u| ^ (n + 1)` on `|u| ≤ 1`, by Mathlib's mean value inequality), a bound
   `|cosh t| ≤ exp 1` on `|t| ≤ 1`, and the cubic `sinh` bound behind the `O (φ ^ 3)`
   remainder.
 
@@ -65,62 +68,23 @@ namespace Domains.Physics
 
 /-- Mean-value polynomial bound: if `F 0 = 0`, `F` has derivative `F'` everywhere, and
 `|F' t| ≤ K * |t| ^ n` whenever `|t| ≤ 1`, then `|F u| ≤ K * |u| ^ (n + 1)` whenever
-`|u| ≤ 1`. The cases `u = 0`, `u > 0` and `u < 0` use the mean value theorem on `[0, u]`
-or `[u, 0]`. -/
+`|u| ≤ 1`, by the mean value inequality on `[-|u|, |u|]`
+(`Convex.norm_image_sub_le_of_norm_hasDerivWithin_le`). -/
 private theorem abs_le_of_hasDerivAt_bound {F F' : ℝ → ℝ} {K : ℝ} {n : ℕ}
     (hK : 0 ≤ K) (hF0 : F 0 = 0) (hd : ∀ t, HasDerivAt F (F' t) t)
     (hb : ∀ t, |t| ≤ 1 → |F' t| ≤ K * |t| ^ n) {u : ℝ} (hu : |u| ≤ 1) :
     |F u| ≤ K * |u| ^ (n + 1) := by
-  have hcont : ∀ a b : ℝ, ContinuousOn F (Icc a b) :=
-    fun a b t _ => ((hd t).continuousAt).continuousWithinAt
-  have hdiff : ∀ a b : ℝ, DifferentiableOn ℝ F (Ioo a b) :=
-    fun a b t _ => ((hd t).differentiableAt).differentiableWithinAt
-  have key : ∀ c : ℝ, F u = F' c * u → |c| ≤ 1 → |c| ≤ |u| →
-      |F u| ≤ K * |u| ^ (n + 1) := by
-    intro c hFc hc1 hcle
-    have hpow : |c| ^ n ≤ |u| ^ n := by gcongr
-    calc |F u| = |F' c * u| := by rw [hFc]
-      _ = |F' c| * |u| := abs_mul _ _
-      _ ≤ (K * |c| ^ n) * |u| :=
-        mul_le_mul_of_nonneg_right (hb c hc1) (abs_nonneg u)
-      _ ≤ (K * |u| ^ n) * |u| :=
-        mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left hpow hK) (abs_nonneg u)
-      _ = K * |u| ^ (n + 1) := by ring
-  rcases lt_trichotomy u 0 with hneg | hzero | hpos
-  · obtain ⟨c, hcmem, hceq⟩ := exists_deriv_eq_slope F hneg (hcont u 0) (hdiff u 0)
-    have hu0 : u ≠ 0 := ne_of_lt hneg
-    have hder : deriv F c = F' c := (hd c).deriv
-    rw [hder, hF0, zero_sub, zero_sub] at hceq
-    rw [neg_div_neg_eq] at hceq
-    have hFc : F u = F' c * u := (div_eq_iff hu0).mp hceq.symm
-    have hc0 : c < 0 := hcmem.2
-    have hc1 : |c| ≤ 1 := by
-      rw [abs_of_neg hc0]
-      calc -c ≤ -u := by linarith [hcmem.1]
-        _ = |u| := (abs_of_neg hneg).symm
-        _ ≤ 1 := hu
-    have hcle : |c| ≤ |u| := by
-      rw [abs_of_neg hc0, abs_of_neg hneg]
-      linarith [hcmem.1]
-    exact key c hFc hc1 hcle
-  · subst hzero
-    simp [hF0]
-  · obtain ⟨c, hcmem, hceq⟩ := exists_deriv_eq_slope F hpos (hcont 0 u) (hdiff 0 u)
-    have hu0 : u ≠ 0 := ne_of_gt hpos
-    have hder : deriv F c = F' c := (hd c).deriv
-    rw [hder, hF0, sub_zero, sub_zero] at hceq
-    have hFc : F u = F' c * u := (div_eq_iff hu0).mp hceq.symm
-    have hcu1 : u ≤ 1 := by
-      calc u = |u| := (abs_of_pos hpos).symm
-        _ ≤ 1 := hu
-    have hc1 : |c| ≤ 1 := by
-      rw [abs_of_pos hcmem.1]
-      exact le_trans hcmem.2.le hcu1
-    have hcle : |c| ≤ |u| := by
-      rw [abs_of_pos hcmem.1, abs_of_pos hpos]
-      exact hcmem.2.le
-    exact key c hFc hc1 hcle
+  have h := (convex_Icc (-|u|) |u|).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := F) (f' := F') (C := K * |u| ^ n) (fun t _ => (hd t).hasDerivWithinAt)
+    (fun t ht => by
+      have hta : |t| ≤ |u| := abs_le.mpr ⟨ht.1, ht.2⟩
+      rw [Real.norm_eq_abs]
+      exact (hb t (hta.trans hu)).trans
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg t) hta n) hK))
+    ⟨neg_nonpos.mpr (abs_nonneg u), abs_nonneg u⟩ ⟨neg_abs_le u, le_abs_self u⟩
+  rw [hF0, sub_zero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs] at h
+  calc |F u| ≤ K * |u| ^ n * |u| := h
+    _ = K * |u| ^ (n + 1) := by ring
 
 /-- On `|t| ≤ 1`, `|cosh t| ≤ exp 1`: both `exp t` and `exp (-t)` are at most `exp 1`. -/
 private theorem abs_cosh_le_exp_one {t : ℝ} (ht : |t| ≤ 1) :
@@ -199,7 +163,7 @@ These are exact statements about the linearized model. The qualitative small-pot
 condition `|qₑ φ| ≪ k T` motivates the approximation; no numerical cutoff is asserted.
 
 The cited source gives the first-order equation and decaying profile with the vacuum permittivity
-as coefficient. It does not prove the cubic remainder estimate stated here; this model allows any
+as coefficient. The cubic remainder estimate is derived here; this model allows any
 positive constant solvent permittivity.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
