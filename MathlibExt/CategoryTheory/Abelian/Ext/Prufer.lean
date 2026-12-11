@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Category.Grp.Basic
+public import Mathlib.Algebra.Module.CharacterModule
 public import Mathlib.Topology.Instances.AddCircle.Defs
 import Mathlib.Algebra.Category.Grp.Injective
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
@@ -30,8 +31,9 @@ coordinates. These are algebraic Ext groups, with no topology imposed on an exte
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.F,
-  Examples 3F.2, 3F.6 and 3F.10, pp. 311, 313–316, and Proposition 3F.11, p. 317.
-  Page numbers here are those of that edition.
+  Examples 3F.2, 3F.6 and 3F.10, pp. 311, 313–316; Proposition 3F.11, p. 317; and Exercises 3
+  and 5, p. 320. Exercise 5 asks for the rational-character cokernel and its application to the
+  Prüfer group; Exercise 3 asks for vanishing with rational coefficients. Page numbers are printed.
 -/
 
 open CategoryTheory Abelian Limits
@@ -80,11 +82,18 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 online edition, §3.F, Example 3F.2, p. 311, for the cyclic inclusions and their rational-circle
 model at a prime. The extension to arbitrary positive multipliers is derived here. -/
 public def cyclicStage (n : ℕ) : ZMod (p ^ n) →+ P p :=
-  ZMod.lift _ ⟨zmultiplesHom _ (generator p n), by
-    rw [zmultiplesHom_apply, natCast_zsmul]; exact generator_killed p n⟩
+  let φ := ZMod.lift (p ^ n) ⟨CharacterModule.int.divByNat (p ^ n),
+    CharacterModule.int.divByNat_self (p ^ n)⟩
+  φ.codRestrict _ (fun x ↦ ⟨n, by
+    rw [← map_nsmul, ZModModule.char_nsmul_eq_zero (p ^ n) x, map_zero]⟩)
 
 private lemma stage_cast (n : ℕ) (a : ℤ) :
-    cyclicStage p n (a : ZMod (p ^ n)) = a • generator p n := ZMod.lift_coe ..
+    cyclicStage p n (a : ZMod (p ^ n)) = a • generator p n := by
+  apply Subtype.ext
+  change ZMod.lift _ _ _ = _
+  rw [ZMod.lift_coe]
+  change a • (↑((↑(p ^ n) : ℚ)⁻¹) : D) = a • (↑(1 / (p : ℚ) ^ n : ℚ) : D)
+  simp [one_div]
 
 private lemma stage_nat (n a : ℕ) : cyclicStage p n a = a • generator p n := by
   simpa using stage_cast p n (a : ℤ)
@@ -103,8 +112,10 @@ public theorem cyclicStage_intCast (n : ℕ) (a : ℤ) :
   rw [← AddCircle.coe_zsmul, zsmul_eq_mul, mul_one_div]
 
 private lemma stage_injective (n : ℕ) : Function.Injective (cyclicStage p n) := by
-  apply (ZMod.lift_injective (n := p ^ n)).mpr
+  rw [injective_iff_map_eq_zero]
   intro a ha
+  obtain ⟨j,rfl⟩ := ZMod.intCast_surjective a
+  rw [stage_cast] at ha
   exact (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr
     ((generator_order p n) ▸ addOrderOf_dvd_iff_zsmul_eq_zero.mpr ha)
 
@@ -273,9 +284,9 @@ variable [HasExt.{w} AddCommGrpCat.{0}]
 The inclusion $\mathbb Z\to\mathbb Q$ and quotient $\mathbb Q\to\mathbb Q/\mathbb Z$
 give a class in $\operatorname{Ext}^1_{\mathbb Z}(\mathbb Q/\mathbb Z,\mathbb Z)$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=326),
-online edition, §3.F, Proposition 3F.11, p. 317, for the exact sequence in the coefficient
-variable. The rational coefficient sequence is the specialization used here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=329),
+online edition, §3.F, Exercise 5, p. 320, for the rational quotient in the character cokernel.
+Here the rational sequence is represented by its class in categorical Ext. -/
 public def rationalClass : Ext.{w} Circ Z 1 := rational_shortExact.extClass
 
 private abbrev connecting (A : AddCommGrpCat.{0}) : (A ⟶ Circ) →+ Ext.{w} A Z 1 :=
@@ -308,9 +319,10 @@ For a torsion abelian group $A$, pulling the rational coefficient sequence back 
 characters $A\to\mathbb Q/\mathbb Z$ identifies the character group additively with
 $\operatorname{Ext}^1_{\mathbb Z}(A,\mathbb Z)$. No bounded exponent is assumed.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=326),
-online edition, §3.F, Proposition 3F.11, p. 317, for the Hom–Ext sequence. This specialization
-to rational-circle characters of a torsion group is derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=329),
+online edition, §3.F, Exercise 5, p. 320, poses the rational-character cokernel calculation
+and its application to the Prüfer group; Proposition 3F.11, p. 317, gives the Hom–Ext sequence.
+For torsion $A$ the rational Hom term vanishes, yielding the normalized identification here. -/
 public def characterEquiv (A : AddCommGrpCat.{0}) (hA : ∀ a : A, IsOfFinAddOrder a) :
     (A →+ D) ≃+ Ext.{w} A Z 1 :=
   homAddEquiv.symm.trans
@@ -329,7 +341,7 @@ public theorem character_pullback {A B : AddCommGrpCat.{0}} (hA : ∀ a : A, IsO
   let g : B ⟶ Circ := ofHom f
   let c : Ext.{w} Circ Z 1 := rationalClass
   change (Ext.mk₀ u).comp ((Ext.mk₀ g).comp c rfl) rfl = (Ext.mk₀ (u ≫ g)).comp c rfl
-  rw [← Ext.comp_assoc_of_second_deg_zero, Ext.mk₀_comp_mk₀]
+  exact Ext.mk₀_comp_mk₀_assoc u g c
 
 private def characterEnd : (P p →+ D) ≃+ AddMonoid.End (P p) where
   toFun f := f.codRestrict _ (fun x ↦ by
