@@ -19,8 +19,10 @@ and places a fresh divider after the tallies. It then replaces each tally before
 by a one and appends a tally beyond it. The head is now at the divider for the next block.
 No transition changes a symbol that already represents a bit.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 3(b),
-p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 6, Exercise 3(b), p. 17,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a one-tape printer whose prefixes eventually stay fixed. The finite
+transition table and its proof on a two-sided tape are supplied here.
 -/
 
 @[expose] public section
@@ -31,9 +33,10 @@ namespace CSLibExt.Computability.OneTapeMachine
 add a bonus tally, `4` installs the divider, `5` returns to the latest bit, and `6` seeks
 the end to deposit a copied tally. Symbols `3` and `4` are the tally and divider.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 3(b),
-p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The transition table is our construction. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 6, Exercise 3(b), p. 17,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for the stream, not a transition table. The printer on a two-sided tape with
+literal output cells is defined here. -/
 def growingRunPrinter : Machine where
   extraSymbols := 2
   extraStates := 4
@@ -52,8 +55,10 @@ def growingRunPrinter : Machine where
 /-- **Complete initial blocks.** Block number `k`, counting from one, consists of a zero
 and then `k` ones. The argument specifies how many such blocks to concatenate.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 3(b),
-p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 6, Exercise 3(b), p. 17,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The source specifies a zero before each successive positive-length unary run. The finite
+concatenation indexed by the number of complete blocks is defined here. -/
 def growingRunPrefix : ℕ → List Bool
   | 0 => []
   | n + 1 => growingRunPrefix n ++ false :: List.replicate (n + 1) true
@@ -230,8 +235,10 @@ private theorem bit_step (c : Configuration M) (z : ℤ) (h : Bit (c.tape z)) :
 of complete blocks there is a time after which every position in those blocks contains its
 specified bit. The equality concerns the tape symbol itself, including during later sweeps.
 
-Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 3(b),
-p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+Source: Jeff Erickson, *Models of Computation*, Fall 2016, Lecture 6, Exercise 3(b), p. 17,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for permanent correctness of every prefix of the stream. This proof establishes
+stabilization on literal tape cells at all sufficiently late times for the machine defined here. -/
 theorem growingRunPrinter_stabilizes (n : ℕ) :
     ∃ T, ∀ t ≥ T, ∀ i : Fin (growingRunPrefix n).length,
       (run growingRunPrinter [] t).tape (i.val : ℤ) =
