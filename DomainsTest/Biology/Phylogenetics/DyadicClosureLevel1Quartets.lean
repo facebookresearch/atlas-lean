@@ -20,8 +20,8 @@ cherry `1,2`, the leaf `0` below the reticulation, and the cherry `3,4`. On the 
 carry the cherry `6,7`, the leaf `5` below the reticulation, and the cherry `8,9`. All leaves
 in either half are three edges from that half's bridge vertex. Thus the smallest-index tie
 break picks `0` and `5` across the bridge; the bridge quartet instead uses its neighboring
-ports, `13|68`. The other four cut-edges each separate a cherry, and each cycle contributes
-just one circular profile. Each displayed tree retains the central bridge, so displays
+ports, `13|68`. The other four nontrivial cut-edges each separate a cherry, and each cycle
+contributes just one circular profile. Each displayed tree retains the central bridge, so displays
 `01|56`. The test below checks that this profile cannot be derived from those seven inputs.
 -/
 
