@@ -98,7 +98,9 @@ Sources:
   form with parallel edges counted separately is proved here.
 - S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
   [§2.4, Lemma 2.5, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
-  give the uncorrected square-root bound for a regular graph on a single vertex set. -/
+  give the mixing bound for two subsets of one regular graph, using the absolute nontrivial
+  adjacency eigenvalue. The dart-bijection form with a normalized singular value, equal side
+  sizes and the empty case is not stated in the cited lemma and is proved here. -/
 public theorem expander_mixing {D : ℕ} (hD : 1 ≤ D) (B : L × Fin D ≃ R × Fin D) :
     card L = card R ∧ ∀ (U : Finset L) (T : Finset R),
       let e := Nat.card {p : L × Fin D // p.1 ∈ U ∧ (B p).1 ∈ T}
@@ -166,8 +168,9 @@ of the original graph.
 
 Source: S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
 [§2.4, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
-for the absolute nontrivial spectral parameter. The identification for the dart double cover is
-proved here. -/
+define the adjacency parameter as the largest absolute value among the eigenvalues after the
+first. The equality for the normalized dart double cover is not stated in the cited passage
+and is proved here. -/
 public theorem sigma_doubleCover (D : ℕ+) (G : RotationMap L (Fin D)) :
     sigma (Function.Involutive.toPerm G.rot G.rot_rot) = G.walkLambda := by
   simp only [sigma, RotationMap.walkLambda, RotationMap.IsWalkBound, RotationMap.normalizedWalk,
