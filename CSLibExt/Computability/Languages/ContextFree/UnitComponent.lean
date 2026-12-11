@@ -22,7 +22,9 @@ It does not implement an SCC algorithm or bound its running time.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Chomsky normal
 form construction, step 4, printed p. 17 (PDF p. 98),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the component
+construction on grammars without erasing rules. The extension to erasing rules and language
+preservation are proved here.
 -/
 
 @[expose] public section
@@ -141,8 +143,9 @@ theorem unitSteps_unitComponentGrammar_iff {A B : g.NT} :
 one or more unit rules starting and ending at the same class.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Chomsky normal
-form construction, step 4, printed p. 17 (PDF p. 98),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+form construction, steps 4–5, printed p. 17 (PDF p. 98),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for grammars without
+erasing rules. The general case is proved here. -/
 theorem unitComponentGrammar_acyclic (X : UnitComponent g) :
     ¬ Relation.TransGen (fun A B =>
       (⟨A, [Symbol.nonterminal B]⟩ : ContextFreeRule T _) ∈ (unitComponentGrammar g).rules)
