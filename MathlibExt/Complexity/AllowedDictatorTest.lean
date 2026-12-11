@@ -78,13 +78,15 @@ private lemma transfer {n} (f g : BoolCube n → ℝ) : reject g ≤ reject f + 
   change reject g ≤ reject f+3*(𝔼 x,d x); linarith
 
 /-- **A three-query tester for allowed dictators.** Fix a set $A$ of permitted positions on
-an $n$-bit sign cube. A dictator returns one input coordinate unchanged. Choose equally among
-three checks: BLR linearity ($f(x)f(y)=f(xy)$ for independent uniform inputs and coordinatewise
-product); a selector check (each coordinate of a third input is chosen independently from the
-two inputs, and its output must match one of theirs); and a mask check ($f(x)f(xz)=-1$ for
-uniform $x$, where $z$ is negative exactly on $A$). Every permitted dictator passes. For
-$0\le\varepsilon\le1$, rejection at most $\varepsilon/100$ implies disagreement on at most
-an $\varepsilon$ fraction of the uniform cube with a permitted dictator.
+an $n$-bit sign cube $\{-1,1\}^n$, and a function $f$ on the cube with values in $\{-1,1\}$. A
+dictator returns one input coordinate unchanged. Choose equally among three checks: BLR
+linearity ($f(x)f(y)=f(xy)$ for independent uniform inputs and coordinatewise product); a
+selector check (for independent uniform $x, y$, each coordinate $w_i$ of a third input $w$ is
+$x_i$ or $y_i$ by an independent fair choice, and $f(w)$ must equal $f(x)$ or $f(y)$); and a
+mask check ($f(x)f(xz)=-1$ for uniform $x$, where $z$ is negative exactly on $A$). Every
+permitted dictator passes. For $0\le\varepsilon\le1$, rejection at most $\varepsilon/100$
+implies disagreement on at most an $\varepsilon$ fraction of the uniform cube with a permitted
+dictator.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §7.1, Theorem 7.9, pp. 177–178.
