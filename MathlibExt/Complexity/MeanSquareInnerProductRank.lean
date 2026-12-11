@@ -35,10 +35,8 @@ In particular, changing the orientation of a fixed-dimensional space cannot impr
 mean-square cost for this signed inner-product communication table.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Theorem 2.11 and inner-product example, pp. 35–37;
-Lemma 5.5, pp. 66–67.
-The draft treats the exact rank and discrepancy; this is a mean-square approximation formula. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem mean_square_inner_product_rank (n : ℕ) (V : Submodule ℝ (EuclideanSpace ℝ (BoolCube n))) :
     let loss := fun g : Finset (Fin n) → V => 𝔼 S, 𝔼 x, (cubeChi n S x-(g S).val x)^2
     ∃ best, loss best = 1-(Module.finrank ℝ V:ℝ)/2^n ∧ ∀ g, loss best ≤ loss g := by
