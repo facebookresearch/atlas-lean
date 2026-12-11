@@ -15,11 +15,11 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for distances within a well-separated pair
 
-On the line, the sets {-1, 1} and {3, 5} lie in the balls of radius 1 around 0 and 4, any two
-points of which, one in each ball, are at distance at least 2, so the sets are 2-well separated.
-For x = 1, x' = -1, y = 3 and y' = 5, both bounds hold with equality: |x - x'| = 2 is 2/2 times
-|x - y| = 2, and |x' - y'| = 6 is 1 + 4/2 times |x - y|. So neither factor can be lowered for
-this separation.
+On the line, the sets $\{-1, 1\}$ and $\{3, 5\}$ lie in the balls of radius $1$ around $0$ and
+$4$, any two points of which, one in each ball, are at distance at least $2$, so the sets are
+$2$-well separated. For $x = 1$, $x' = -1$, $y = 3$ and $y' = 5$, both bounds hold with equality:
+$|x - x'| = 2$ is $2/2$ times $|x - y| = 2$, and $|x' - y'| = 6$ is $1 + 4/2$ times $|x - y|$. So
+neither factor can be lowered for this separation.
 -/
 
 namespace CSLibExtTest.Algorithms.Lean.Geometry.WellSeparatedPairDistances
