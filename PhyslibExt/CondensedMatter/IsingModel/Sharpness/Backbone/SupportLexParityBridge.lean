@@ -79,60 +79,10 @@ lemma shb_oddCurrentSeries_eq_sinh (x : ℝ) :
 
 /-! ## B. Parity masses as polynomials in `tanh` -/
 
-/-- The current-series mass of the currents on `E` whose odd-multiplicity edge set satisfies `P`:
-`∑_{A : P A} ∏_{e ∈ A} sinh-part · ∏_{e ∉ A} cosh-part`. -/
-noncomputable def shbParitySeriesMass
-    {E : Type*} [Fintype E] [DecidableEq E]
-    (P : Finset E → Prop) [DecidablePred P] (x : ℝ) : ℝ :=
-  ∑ A ∈ (Finset.univ : Finset E).powerset,
-    if P A then
-      ∏ e : E, if e ∈ A then shbOddCurrentSeries x else shbEvenCurrentSeries x
-    else 0
-
-/-- The parity polynomial `∑_{A : P A} t^|A|` over all edge subsets `A`. -/
-def shbParityPolynomial
-    {E : Type*} [Fintype E] [DecidableEq E]
-    (P : Finset E → Prop) [DecidablePred P] (t : ℝ) : ℝ :=
-  ∑ A ∈ (Finset.univ : Finset E).powerset,
-    if P A then t ^ A.card else 0
-
 private lemma shb_sinh_eq_cosh_mul_tanh (x : ℝ) :
     Real.sinh x = Real.cosh x * Real.tanh x := by
   rw [Real.tanh_eq_sinh_div_cosh]
   field_simp
-
-/-- A parity-grouped current-series mass is `cosh^|E|` times the parity polynomial at `tanh`. -/
-lemma shb_paritySeriesMass_eq_cosh_mul_polynomial
-    {E : Type*} [Fintype E] [DecidableEq E]
-    (P : Finset E → Prop) [DecidablePred P] (x : ℝ) :
-    shbParitySeriesMass P x =
-      Real.cosh x ^ Fintype.card E * shbParityPolynomial P (Real.tanh x) := by
-  unfold shbParitySeriesMass shbParityPolynomial
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro A hA
-  by_cases hP : P A
-  · rw [ite_eq_left hP, ite_eq_left hP]
-    simp_rw [shb_evenCurrentSeries_eq_cosh, shb_oddCurrentSeries_eq_sinh,
-      shb_sinh_eq_cosh_mul_tanh]
-    rw [Finset.prod_ite]
-    simp only [Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.prod_const]
-    have hcard := Finset.card_filter_add_card_filter_not
-      (s := (Finset.univ : Finset E)) (fun e ↦ e ∈ A)
-    simp only [Finset.filter_mem_eq_inter, Finset.univ_inter,
-      Finset.card_univ] at hcard
-    rw [mul_pow]
-    calc
-      Real.cosh x ^ A.card * Real.tanh x ^ A.card *
-            Real.cosh x ^ ((Finset.univ.filter fun e ↦ ¬ e ∈ A).card) =
-          (Real.cosh x ^ A.card *
-              Real.cosh x ^ ((Finset.univ.filter fun e ↦ ¬ e ∈ A).card)) *
-            Real.tanh x ^ A.card := by ring
-      _ = Real.cosh x ^
-              (A.card + (Finset.univ.filter fun e ↦ ¬ e ∈ A).card) *
-            Real.tanh x ^ A.card := by rw [pow_add]
-      _ = Real.cosh x ^ Fintype.card E * Real.tanh x ^ A.card := by rw [hcard]
-  · rw [ite_eq_right hP, ite_eq_right hP, mul_zero]
 
 /-- `shbParitySeriesMass` with edges restricted to the finite set `S`. -/
 noncomputable def shbParitySeriesMassOn
@@ -181,6 +131,31 @@ lemma shb_paritySeriesMassOn_eq_cosh_mul_polynomial
             Real.tanh x ^ A.card := by rw [pow_add]
       _ = Real.cosh x ^ S.card * Real.tanh x ^ A.card := by rw [hcard]
   · rw [ite_eq_right hP, ite_eq_right hP, mul_zero]
+
+/-- The current-series mass of the currents on `E` whose odd-multiplicity edge set satisfies `P`:
+`∑_{A : P A} ∏_{e ∈ A} sinh-part · ∏_{e ∉ A} cosh-part`. -/
+noncomputable def shbParitySeriesMass
+    {E : Type*} [Fintype E] [DecidableEq E]
+    (P : Finset E → Prop) [DecidablePred P] (x : ℝ) : ℝ :=
+  ∑ A ∈ (Finset.univ : Finset E).powerset,
+    if P A then
+      ∏ e : E, if e ∈ A then shbOddCurrentSeries x else shbEvenCurrentSeries x
+    else 0
+
+/-- The parity polynomial `∑_{A : P A} t^|A|` over all edge subsets `A`. -/
+def shbParityPolynomial
+    {E : Type*} [Fintype E] [DecidableEq E]
+    (P : Finset E → Prop) [DecidablePred P] (t : ℝ) : ℝ :=
+  ∑ A ∈ (Finset.univ : Finset E).powerset,
+    if P A then t ^ A.card else 0
+
+/-- A parity-grouped current-series mass is `cosh^|E|` times the parity polynomial at `tanh`. -/
+lemma shb_paritySeriesMass_eq_cosh_mul_polynomial
+    {E : Type*} [Fintype E] [DecidableEq E]
+    (P : Finset E → Prop) [DecidablePred P] (x : ℝ) :
+    shbParitySeriesMass P x =
+      Real.cosh x ^ Fintype.card E * shbParityPolynomial P (Real.tanh x) :=
+  shb_paritySeriesMassOn_eq_cosh_mul_polynomial Finset.univ P x
 
 /-! ## C. The `K₄` masses as real polynomials -/
 
