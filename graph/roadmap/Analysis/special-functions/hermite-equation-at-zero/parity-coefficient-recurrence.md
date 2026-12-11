@@ -21,7 +21,7 @@ with an empty product equal to $1$. Thus the solution represented by this series
 
 ## Expansion
 
-Attach Lebl’s termwise derivative rule for a real power series inside its radius of convergence (§7.1.4, p. 331), used twice in Example 7.2.3, p. 339; applying the linked holomorphic-series results requires local normal convergence on smaller discs.
+Justify local convergence of the two parity series for arbitrary initial coefficients and the two termwise differentiations that verify their sums solve the equation, as required by Example 7.2.3, pp. 339–340 (§7.1.2–4, pp. 328–331, for convergence and differentiation of power series).
 
 ## Sources
 
