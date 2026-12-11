@@ -13,9 +13,11 @@ public import Mathlib.InformationTheory.Hamming
 /-!
 # Two-stage error-and-erasure decoding for the Plotkin construction
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. The exercise asks for decoding the
+finite-field Plotkin construction given two constituent decoders. Here the two-stage method is
+verified over additive commutative groups under the stated decoder contracts.
 -/
 
 @[expose] public section
@@ -32,9 +34,11 @@ alphabet with decidable equality. Each erased symbol (`none`) costs one, each su
 symbol costs two, and a supplied correct symbol costs zero. Thus the total is $2e+s$ for $e$
 errors among unerased positions and $s$ erased positions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. The exercise gives the first decoder
+the budget 2e+s<d₁. Here a charge of two per error and one per absent symbol realizes that
+budget on an arbitrary decidable alphabet. -/
 def charge [Fintype ι] (z : ι → Option A) (u : ι → A) : ℕ :=
   2 * #{i | (z i).isSome ∧ z i ≠ some (u i)} + #{i | z i = none}
 
@@ -42,9 +46,11 @@ def charge [Fintype ι] (z : ι → Option A) (u : ι → A) : ℕ :=
 Given words $a,b$ on the same coordinate set over an alphabet with decidable equality, return
 the common symbol wherever $a_i=b_i$ and an erasure (`none`) everywhere else.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48 (intermediate observation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. The hint asks for an intermediate
+received word after difference decoding. Here equal symbols are kept and unequal ones become
+erasures. -/
 def agreement (a b : ι → A) : ι → Option A := fun i ↦ if a i = b i then some (a i) else none
 
 variable [AddCommGroup A]
@@ -55,9 +61,11 @@ $U$ on words with erasures and $V$ on ordinary words, apply $V$ to the differenc
 received halves $y_2-y_1$. Calling the result $v'$, give $U$ the matching entries of $y_1$
 and $y_2-v'$, erasing the others. Return the decoded pair $(u',v')$, not $(u',u'+v')$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. The exercise suggests decoding the
+difference first. Here a concrete second-stage comparison with the corrected difference word
+gives an option-valued input and the algorithm returns the two constituent messages. -/
 def decode (U : (ι → Option A) → (ι → A)) (V : (ι → A) → (ι → A)) (y₁ y₂ : ι → A) :
     (ι → A) × (ι → A) :=
   let v := V (y₂ - y₁)
@@ -70,9 +78,12 @@ transmitted halves $(u,u+v)$. The difference word $y_2-y_1$ has at most $E$ erro
 $v$. Comparing $y_1$ and $y_2-v$ also gives charge at most $E$ relative to $u$: a disagreement
 consumes at least one original error, and an agreed but wrong symbol requires two.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48 (error accounting). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. The exercise asks to justify
+recovery inside half the Plotkin distance. Here a coordinatewise proof shows that the original
+error count bounds both the error count in the difference and the error-erasure charge after
+comparison. -/
 theorem charge_bounds [Fintype ι] (u v y₁ y₂ : ι → A) :
     let E := hammingDist y₁ u + hammingDist y₂ (u + v)
     hammingDist (y₂ - y₁) v ≤ E ∧ charge (agreement y₁ (y₂ - v)) u ≤ E := by
@@ -108,9 +119,11 @@ Assume decoder $V$ recovers any $v\in C_2$ from a word with $h$ errors if $2h<d_
 are transmitted as $(u,u+v)$ and the received pair $(y_1,y_2)$ has $E$ symbol errors across
 both halves with $2E<\min(2d_1,d_2)$, the two-stage decoder returns $(u,v)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48 (correctness only). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. The exercise asks for correction up
+to ⌊(d−1)/2⌋ in its q-ary linear construction. Here the decoder contracts imply exact recovery
+whenever 2E<min(2d₁,d₂), without a linearity or runtime assumption. -/
 theorem decode_correct [Fintype ι] (C₁ C₂ : Set (ι → A)) {d₁ d₂ : ℕ}
     (U : (ι → Option A) → (ι → A)) (V : (ι → A) → (ι → A))
     (hU : ∀ u ∈ C₁, ∀ z, charge z u < d₁ → U z = u)
