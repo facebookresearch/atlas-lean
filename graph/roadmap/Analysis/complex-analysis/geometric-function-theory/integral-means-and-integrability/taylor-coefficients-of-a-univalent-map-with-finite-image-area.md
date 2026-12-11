@@ -1,10 +1,12 @@
 # Taylor coefficients of an injective disc map with finite image area
 
-Let $D=\{z\in\mathbb C:|z|<1\}$ and suppose $g:D\to\mathbb C$ is injective and complex differentiable at every point. Write $a_n$ for its $n$th Taylor coefficient at zero. If $g(D)$ has finite planar area, then
+Let $D=\{z\in\mathbb C:|z|<1\}$ and let $g:D\to\mathbb C$ be injective and holomorphic, with Taylor expansion $g(z)=\sum_{n=0}^{\infty}a_n z^n$. Its image area is given by the radial limit
 
 $$
-\sum_{n=1}^{\infty} n\,|a_n|^2<\infty.
+\operatorname{area}(g(D))=\lim_{\rho\uparrow1}\pi\sum_{n=1}^{\infty}n\,|a_n|^2\rho^{2n}.
 $$
+
+If this area is finite, then $\sum_{n=1}^{\infty}n\,|a_n|^2<\infty$.
 
 ## Depends on
 
@@ -21,11 +23,12 @@ $$
 - [Area of the image of an open subset of the unit disc](area-of-the-image-of-an-open-subset-of-the-disc.md): applied to the whole open unit disc.
 - [Weierstrass convergence theorem for derivatives](../../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/tendsto-locally-uniformly-on-fderiv.md): applied to the partial sums on compact subdiscs.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): uniform convergence on each circle strictly inside the disc.
-- [Integral of a Fourier character](../../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md): only equal angular frequencies survive the integration.
+- [Integral of a Fourier character](../../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md): the character integral is normalized on the circle; for ordinary angular measure on a full turn, the diagonal terms contribute $2\pi$ and the others vanish.
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): apply it with counting measure to the nonnegative weighted coefficients as the radius increases to one.
 
 ## Expansion
 
-Attach the polar-coordinate integration of the angular mean square, including integration term by term on interior circles and the radial limit in the proof of Theorem 5.3.10 (pp. 25–26).
+Attach the polar-coordinate area formula on the disc and the termwise angular integration of the squared Taylor expansion on interior circles used in Ash–Novinger’s calculation on pp. 25–26.
 
 ## Sources
 
