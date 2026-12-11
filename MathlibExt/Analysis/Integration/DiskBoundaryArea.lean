@@ -85,8 +85,9 @@ For the planar path $z(t)=c+r e^{2\pi i t}$, $0\le t\le1$, with $z=x+iy$, the li
 of $-y\,dx$ equals $\pi r^2$. For positive $r$ this path traverses the disk boundary once
 counterclockwise.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
-10.6.4(a), p. 133. The same parametrized formula for zero and negative $r$ is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.6, Exercise 10.6.4(a), p. 133. The value $\pi r^2$, and the same parametrized formula for zero
+and negative $r$, are derived here. -/
 theorem integral_neg_y_dx (c : ℂ) (r : ℝ) :
     (∫ᶜ z in circlePath c r, (-z.im) • reCLM) = π * r ^ 2 := by
   simpa using area_combination c r 1 0
@@ -95,8 +96,9 @@ theorem integral_neg_y_dx (c : ℂ) (r : ℝ) :
 For the planar path $z(t)=c+r e^{2\pi i t}$, $0\le t\le1$, with $z=x+iy$, the line integral
 of $x\,dy$ equals $\pi r^2$. For positive $r$ this is the positively oriented boundary integral.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
-10.6.4(b), p. 133. The zero and negative radius parameters are included here as well. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.6, Exercise 10.6.4(b), p. 133. The value $\pi r^2$, also for zero and negative radius
+parameters, is derived here. -/
 theorem integral_x_dy (c : ℂ) (r : ℝ) :
     (∫ᶜ z in circlePath c r, z.re • imCLM) = π * r ^ 2 := by
   simpa using area_combination c r 0 1
@@ -106,8 +108,9 @@ The integral of $-(y/2)\,dx+(x/2)\,dy$ on $z(t)=c+r e^{2\pi i t}$, $0\le t\le1$,
 Here $x,y$ are the real and imaginary coordinates, and positive $r$ gives the counterclockwise
 circle of radius $r$ centered at $c$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
-10.6.4(c), p. 133. The parametrized equality including nonpositive $r$ is derived here. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.6, Exercise 10.6.4(c), p. 133. The value $\pi r^2$, including nonpositive $r$, is derived here.
+-/
 theorem integral_symmetric_area_form (c : ℂ) (r : ℝ) :
     (∫ᶜ z in circlePath c r, ((-(z.im / 2)) • reCLM + (z.re / 2) • imCLM)) = π * r ^ 2 := by
   have hhalf (s : ℝ) : (1 / 2 : ℝ) * s = s / 2 := by ring
