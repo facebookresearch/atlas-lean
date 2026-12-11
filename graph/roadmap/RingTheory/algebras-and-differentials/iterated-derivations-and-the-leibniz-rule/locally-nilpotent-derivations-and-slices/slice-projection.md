@@ -1,0 +1,35 @@
+# Projection onto the constants using a slice
+
+Let $B$ be a nonzero commutative algebra over a field $k$ of characteristic zero. Suppose $D$ is a locally nilpotent $k$-derivation with a slice $s$. The formula
+
+$$\pi_s(b)=\sum_{i\geq0}\frac{(-s)^i}{i!}D^i(b)$$
+
+defines a $k$-algebra homomorphism with image $\ker D$. It fixes every element of $\ker D$ and sends $s$ to zero. In particular, if $b_1,\ldots,b_m$ generate $B$ over $k$, then $\pi_s(b_1),\ldots,\pi_s(b_m)$ generate $\ker D$ over $k$. Each displayed sum has only finitely many nonzero terms.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Local nilpotence of a derivation](local-nilpotence.md)
+- [Slices and local slices of a locally nilpotent derivation](slices.md)
+- [Finitely generated algebra](../../finitely-generated-algebra.md)
+- [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
+
+## Proof depends on
+
+- [Factorial-normalized iterated Leibniz rule](../iterated-leibniz-rule/iterate-mul-div.md)
+- [Slices and local slices of a locally nilpotent derivation](slices.md)
+- [Local nilpotence of a derivation](local-nilpotence.md)
+
+## Expansion
+
+The proof needs the finite exponential series as an algebra map, evaluation at the negative of the slice, and termwise differentiation of that finite sum.
+
+## Related results
+
+- [A relative derivation with values in a semimodule](https://github.com/facebookresearch/atlas-lean/blob/d7fd42d0926f5d1266c5f6ad1f388c4515f336b2/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md)
+
+## Sources
+
+- Harm Derksen, [*Locally Nilpotent Derivations*](https://sites.lsa.umich.edu/hderksen/wp-content/uploads/sites/614/2018/09/LND1.pdf), author’s PDF of 24 July 2014, §3, pp. 4–5, exponential algebra map; §4, Lemma 4.2 and proof, p. 5.
+- Nikhilesh Dasgupta and Sergey Gaifullin, [*On locally nilpotent derivations of polynomial algebra in three variables*](https://arxiv.org/pdf/2306.00510v1), arXiv:2306.00510v1 (2023), §2, Definition 2.4, p. 5, for the slice hypothesis, not the projection formula.

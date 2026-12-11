@@ -1,0 +1,38 @@
+# A slice gives a polynomial ring over the kernel
+
+Let $B$ be a commutative integral domain over a field $k$ of characteristic zero. Let $D:B\to B$ be a locally nilpotent $k$-derivation. If $D(s)=1$ for some $s\in B$, evaluation at $s$ gives an isomorphism of $A$-algebras
+
+$$A[T]\longrightarrow B,\qquad T\longmapsto s,\qquad A=\ker D.$$
+
+Under this identification $D$ is ordinary formal differentiation with respect to $T$, with the coefficients in $A$ kept constant.
+
+## Depends on
+
+- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
+- [Local nilpotence of a derivation](local-nilpotence.md)
+- [Slices and local slices of a locally nilpotent derivation](slices.md)
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+
+## Proof depends on
+
+- [Expansion in a slice with coefficients in the kernel](slice-expansion.md)
+- [Slices and local slices of a locally nilpotent derivation](slices.md)
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+
+## Expansion
+
+The polynomial-ring identification needs uniqueness as well as the existence of an expansion in powers of the slice; identifying the derivation also uses formal differentiation.
+
+## Related results
+
+- [Where two relative derivations agree](https://github.com/facebookresearch/atlas-lean/blob/d7fd42d0926f5d1266c5f6ad1f388c4515f336b2/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/agreement-on-generators.md)
+- [Comparing repeated ordinary differentiation with a Hasse derivative](https://github.com/facebookresearch/atlas-lean/blob/2466ec63393c2e6b2a3f10e1414def9d65540cd1/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md)
+
+## Sources
+
+- Nikhilesh Dasgupta and Sergey Gaifullin, [*On locally nilpotent derivations of polynomial algebra in three variables*](https://arxiv.org/pdf/2306.00510v1), arXiv:2306.00510v1 (2023), §2, Theorem 2.5, p. 5.
+- Daniel Daigle, [*Locally nilpotent derivations and the structure of rings*](https://arxiv.org/pdf/1806.10742v1), arXiv:1806.10742v1 (2018), §1.1(ii), p. 2, polynomial-ring conclusion for a domain containing the rationals.
+- Harm Derksen, [*Locally Nilpotent Derivations*](https://sites.lsa.umich.edu/hderksen/wp-content/uploads/sites/614/2018/09/LND1.pdf), author’s PDF of 24 July 2014, §4, Corollary 4.4 and the paragraph following it, p. 6.
