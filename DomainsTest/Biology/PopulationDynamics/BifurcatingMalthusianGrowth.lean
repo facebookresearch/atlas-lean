@@ -23,6 +23,16 @@ example {Ω : Type*} (T : List Bool → Ω → ℝ) (v : List Bool) :
 example {Ω : Type*} (T : List Bool → Ω → ℝ) (ω : Ω) :
     birthDate T [false, true] ω = T [] ω + T [true] ω := by simp [birthDate]
 
+-- With unit lifetimes the generation number is the birth date, and the root alone lives at zero.
+private lemma unit_birth (v : List Bool) :
+    birthDate (fun _ (_ : Unit) => (1 : ℝ)) v () = v.length := by
+  induction v with
+  | nil => simp [birthDate]
+  | cons b v ih => simpa [birthDate, List.length_cons] using congrArg (· + (1 : ℝ)) ih
+
+example : population (fun _ (_ : Unit) => (1 : ℝ)) 0 () = 1 := by
+  simp [population, Set.indicator_apply, unit_birth]
+
 -- A deterministic root of lifetime two followed by a residual time three gives birth at five;
 -- equality belongs to the birth event, while time four is too early.
 example (P : Kernel ℝ (ℝ × ℝ)) [IsMarkovKernel P] :
