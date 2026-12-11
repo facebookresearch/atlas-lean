@@ -59,7 +59,9 @@ with shared zeros contributing zero. Without support inclusion the divergence is
 for each positive mixing weight up to one, and the limit is infinite as well.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §2.6.1, Proposition 2.21, (2.30), pp. 37–38, finite-alphabet case.
+of August 16, 2024, §2.6.1, Proposition 2.21, (2.30), pp. 37–38, gives the scaled KL liminf; its
+proof gives the limit for finite chi-square divergence. This finite-alphabet proof uses nats and
+also shows that a support violation makes KL infinite at every mixing weight in $(0,1]$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem kl_mixture_quadratic_limit {A : Type*} [Fintype A] [MeasurableSpace A]
     [MeasurableSingletonClass A] (p q : PMF A) (R : ℝ → PMF A)
