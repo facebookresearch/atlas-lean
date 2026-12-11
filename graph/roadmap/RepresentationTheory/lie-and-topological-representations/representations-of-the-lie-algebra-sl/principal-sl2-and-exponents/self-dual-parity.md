@@ -1,12 +1,11 @@
 # The parity test for a self-dual highest-weight module
 
-Fix positive roots of a finite-dimensional simple complex Lie algebra $\mathfrak g$, and let $w_0$ be the longest Weyl group element. Let $L_\lambda$ be the irreducible module of dominant integral highest weight $\lambda$ with $-w_0\lambda=\lambda$. Let $\rho^\vee$ take value $1$ under every simple root. For this self-dual module, even $\langle\lambda,2\rho^\vee\rangle$ gives real type and odd $\langle\lambda,2\rho^\vee\rangle$ gives quaternionic type.
+Fix positive roots of a finite-dimensional simple complex Lie algebra $\mathfrak g$, and let $w_0$ be the longest Weyl group element. Let $L_\lambda$ be the irreducible module of dominant integral highest weight $\lambda$ with $-w_0\lambda=\lambda$. Write $\rho^\vee$ for half the sum of the positive coroots. This self-dual module admits a nondegenerate invariant symmetric bilinear form if $\langle\lambda,2\rho^\vee\rangle$ is even, and a nondegenerate invariant alternating bilinear form if it is odd.
 
 ## Depends on
 
 - [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Symmetry types of irreducible complex Lie modules](symmetry-types.md)
 
 ## Proof depends on
 
@@ -16,8 +15,8 @@ Fix positive roots of a finite-dimensional simple complex Lie algebra $\mathfrak
 
 ## Expansion
 
-Still to attach: dominant integral weights (§25.3, p. 129), dual highest weights (§32.1, Proposition 32.1, p. 162), the highest-weight line, and the rank-one module decomposition (§§25.1–25.2, 11.4).
+Still to attach: dual highest weights and the multiplicity-one top summand on restriction to the principal subalgebra.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §23.7, p. 118 (Weyl coweight); §32.1, Proposition 32.1, p. 162 (dual highest weight); §32.5, paragraph before Proposition 32.14 and Proposition 32.14, p. 166; proof on p. 167 using the principal subalgebra of §32.3.
+- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/pdf/0704.0165v1), arXiv:0704.0165v1, §3, Theorem 3.1, pp. 3–4 (forms); positive-coroot convention before Proposition 3.4 and Lemma 3.5, p. 4; Theorem 3.6 and its proof, p. 5 (self-duality and the parity criterion).

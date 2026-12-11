@@ -1,6 +1,6 @@
 # The largest Lie exponent and the height of the highest root
 
-Let $\theta$ be the highest root for a choice of positive roots of a finite-dimensional simple complex Lie algebra $\mathfrak g$. Let $\rho^\vee$ be the Cartan element on which each simple root takes the value $1$. Write $m_r$ for the largest Lie exponent and $h_{\mathfrak g}:=1+\langle\theta,\rho^\vee\rangle$ for the Lie-algebra Coxeter number. Then
+Let $\theta$ be the highest root for a choice of positive roots of a finite-dimensional simple complex Lie algebra $\mathfrak g$. Let $\rho^\vee$ be half the sum of the positive coroots. Write $m_r$ for the largest Lie exponent and $h_{\mathfrak g}:=1+\operatorname{ht}(\theta)$ for the Lie-algebra Coxeter number. Then
 
 $$m_r=\langle\theta,\rho^\vee\rangle=h_{\mathfrak g}-1.$$
 
@@ -13,8 +13,9 @@ $$m_r=\langle\theta,\rho^\vee\rangle=h_{\mathfrak g}-1.$$
 
 ## Expansion
 
-Still to attach: the highest root and the Weyl coweight (§32.2, p. 163, and §23.7, p. 118).
+Still to attach: the highest root and the half-sum of the positive coroots.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §23.7, p. 118 (Weyl coweight); §32.2, p. 163 (highest root); §32.3, after Definition 32.5, p. 164, and first paragraph of §32.4, p. 165.
+- F. Labourie, [*Cyclic surfaces and Hitchin components in rank 2*](https://arxiv.org/pdf/1406.4637v3), arXiv:1406.4637v3, §§2.1–2.2, pp. 5–6 (root degree and maximal root), and §2.3, Propositions 2.3.1 and 2.3.5, (21)–(22), pp. 8–9.
+- A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), Exercise 8.6(2), p. 153 (ordinary Coxeter number).

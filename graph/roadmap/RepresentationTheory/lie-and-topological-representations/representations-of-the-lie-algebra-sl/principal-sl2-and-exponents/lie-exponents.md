@@ -10,4 +10,4 @@ Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra and choose 
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §32.3, Definition 32.5 and the preceding paragraph, p. 164.
+- T. Abe, M. Barakat, M. Cuntz, T. Hoge and H. Terao, [*The freeness of ideal subarrangements of Weyl arrangements*](https://arxiv.org/pdf/1304.8033v4), arXiv:1304.8033v4, §1, height distribution and its dual-partition formula, pp. 1–2; Corollary 1.2, p. 2, for the full positive root system.
