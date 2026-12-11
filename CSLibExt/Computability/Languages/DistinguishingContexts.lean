@@ -41,9 +41,10 @@ is distinguished by some common prefix and common suffix, the family has size at
 To distinguish a pair means that surrounding the two words by the same prefix and suffix
 makes exactly one of the resulting words belong to $L$.
 
-Source: J. Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, Exercise 5(b), p. 24, for the infinite-family nonregularity criterion
-over the binary alphabet; the finite quantitative bound for arbitrary alphabets is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 5(b), p. 24,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks about nonregularity for infinite binary families with ordered witnesses. The
+finite bound $q^q$ for distinguishability in either direction is proved here. -/
 theorem card_le_of_distinguishing_contexts {Q : Type*} [Fintype Q] [Fintype ι] (M : DFA α Q)
     (w : ι → List α) (h : ∀ i j, i ≠ j → ∃ u v : List α,
       ¬ (u ++ w i ++ v ∈ M.accepts ↔ u ++ w j ++ v ∈ M.accepts)) :
@@ -58,9 +59,11 @@ theorem card_le_of_distinguishing_contexts {Q : Type*} [Fintype Q] [Fintype ι] 
 If each two distinct words $x,y\in F$ have words $u,v$ for which exactly one of $uxv,uyv$
 belongs to $L$, then $L$ is not regular. The prefix or the suffix is permitted to be empty.
 
-Source: J. Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, Exercise 5(a–b), p. 24, for infinite binary languages and ordered
-acceptance witnesses; the arbitrary-alphabet form with either direction is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 5(b), p. 24,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for nonregularity with two infinite binary languages and an ordered
+accepted/rejected witness. This proof allows any alphabet, drops infinitude of the tested
+language, and permits either orientation. -/
 theorem not_isRegular_of_distinguishing_contexts {L : Language α} {F : Set (List α)}
     (hF : F.Infinite) (h : ∀ x ∈ F, ∀ y ∈ F, x ≠ y → ∃ u v : List α,
       ¬ (u ++ x ++ v ∈ L ↔ u ++ y ++ v ∈ L)) : ¬ L.IsRegular := by
@@ -74,9 +77,11 @@ theorem not_isRegular_of_distinguishing_contexts {L : Language α} {F : Set (Lis
 $x,y$ of an infinite set has a prefix $u$ such that $ux\in L$ and $uy\notin L$, the
 language $L$ is not regular.
 
-Source: J. Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, Exercise 5(a), p. 24, for infinite binary languages;
-the arbitrary-alphabet statement is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 5(a), p. 24,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for the distinguishing-prefix criterion for two infinite binary languages. Here
+an infinite family of witnesses suffices without those restrictions on the tested language or
+alphabet. -/
 theorem not_isRegular_of_distinguishing_prefixes {L : Language α} {F : Set (List α)}
     (hF : F.Infinite) (h : ∀ x ∈ F, ∀ y ∈ F, x ≠ y → ∃ u : List α, u ++ x ∈ L ∧ u ++ y ∉ L) :
     ¬ L.IsRegular := by
