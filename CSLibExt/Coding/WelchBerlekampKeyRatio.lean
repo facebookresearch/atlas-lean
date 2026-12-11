@@ -14,9 +14,12 @@ public import Mathlib.FieldTheory.RatFunc.Basic
 /-!
 # The rational function determined by Welch–Berlekamp key equations
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.1, Claim 12.1.5 and (12.4)–(12.5), pp. 241–242.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.1, Claim 12.1.5 and Eqs. (12.4)–(12.5), pp. 241–242. The book
+proves ratio uniqueness for solutions of the finite-field decoding equations. Here the identity
+and the resulting polynomial-quotient test are proved for arbitrary received data over any
+field.
 -/
 
 public section
@@ -59,9 +62,12 @@ $Q_j(\alpha_i)=y_iE_j(\alpha_i)$ at each node. Their fractions $Q_1/E_1$ and $Q_
 are equal in the rational function field. The assertion does not require a transmitted
 polynomial within the decoding radius.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.1, Claim 12.1.5 and (12.4)–(12.5), p. 242. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.1, Claim 12.1.5 and Eqs. (12.4)–(12.5), p. 242. The claim
+compares two solutions in the Welch–Berlekamp decoding setting. Here monic degree-$e$
+denominators and $2e+k\le n$ suffice over any field, without assuming a nearby transmitted
+word. -/
 theorem keyRatio_eq (hα : Function.Injective α) (hlen : 2 * e + k ≤ n)
     (h₁ : IsKeySolution α k e y Q₁ E₁) (h₂ : IsKeySolution α k e y Q₂ E₂) :
     algebraMap F[X] (RatFunc F) Q₁ / algebraMap F[X] (RatFunc F) E₁ =
