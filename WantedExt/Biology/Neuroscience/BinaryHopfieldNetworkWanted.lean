@@ -27,12 +27,13 @@ point has `hᵢ sᵢ > 0` at every site.
 
 For `p` strictly positive and `p` spin patterns `ξ`, Hebbian storage gives threshold zero
 and the symmetric matrix with `Wᵢᵢ = 0` and `Wᵢⱼ = (∑μ ξμᵢ ξμⱼ) / N` for `i ≠ j`.
+The bound `1 ≤ p` is the page's; the formula needs no such bound.
 
-Derived here by substituting `sᵢ = 2 vᵢ - 1`: when `W` is symmetric with zero diagonal,
-this bijection conjugates the single-site updates and identifies the local fields after
-subtracting the Boolean thresholds. The Boolean weights are `Tᵢⱼ = 2 Wᵢⱼ` and the Boolean
-thresholds are `Uᵢ = θᵢ + ∑ⱼ≠ᵢ Wᵢⱼ`. The spin energy is twice the Boolean energy, including
-its threshold term `∑ᵢ Uᵢ vᵢ`, plus a constant independent of the state.
+The sources do not prove the following correspondence, obtained by substituting
+`sᵢ = 2 vᵢ - 1`: when `W` is symmetric with zero diagonal, this bijection conjugates the
+single-site updates and identifies the local fields after subtracting the Boolean thresholds.
+The Boolean weights are `Tᵢⱼ = 2 Wᵢⱼ` and the Boolean thresholds are `Uᵢ = θᵢ + ∑ⱼ≠ᵢ Wᵢⱼ`.
+The spin energy is twice the Boolean threshold energy plus a constant independent of the state.
 The positivity hypothesis on `N` excludes empty networks and zero normalization; the
 formulas can be written without its proof because real division in Lean is total.
 
@@ -51,7 +52,7 @@ public def_wanted binaryHopfieldNetworkAndEnergy (N : ℕ) (_hN : 1 ≤ N) :
     { model : ((Fin N → Bool) ≃ State) × (Weights → Thresholds → State → Fin N → ℝ) ×
         (Weights → Thresholds → State → ℝ) × (Weights → Thresholds → Fin N → State → State) ×
         (Weights → Thresholds → State → Prop) × (Weights → Thresholds → State → Prop) ×
-        ((p : ℕ) → 1 ≤ p → (Fin p → State) → Weights × Thresholds) //
+        ((p : ℕ) → (_hp : 1 ≤ p) → (Fin p → State) → Weights × Thresholds) //
       let (encode, h, E, step, fixed, strictFixed, store) := model
       (∀ v i, (encode v i).val = 2 * (v i).toNat - 1) ∧
       (∀ W θ s,
@@ -74,7 +75,6 @@ public def_wanted binaryHopfieldNetworkAndEnergy (N : ℕ) (_hN : 1 ≤ N) :
         ∃ c : ℝ, ∀ v,
           (∀ i, h W θ (encode v) i = Cslib.MachineLearning.Hopfield.localField T v i - U i ∧
             step W θ i (encode v) = encode (Cslib.MachineLearning.Hopfield.step T U i v)) ∧
-          E W θ (encode v) =
-            2 * (Cslib.MachineLearning.Hopfield.energy T v + ∑ i, U i * (v i).toNat) + c) }
+          E W θ (encode v) = 2 * Cslib.MachineLearning.Hopfield.energyWithThreshold T U v + c) }
 
 end WantedExt.Biology.Neuroscience.BinaryHopfieldNetworkWanted
