@@ -24,9 +24,11 @@ variable {α : Type*}
 /-- **Three blocks with an additive exponent.** For terminals $a,b,c$, take the words
 $a^i b^j c^{i+j}$ for natural numbers $i,j$. The terminal choices may coincide.
 
-Source: Alphabet-parametric form of Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(l), p. 19 (PDF p. 100). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(l), p.
+19 (PDF p. 100),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question asks for a grammar over the three distinct symbols 0, 1 and 2. The language with
+arbitrary letters, possibly equal, is defined here. -/
 def threeRunSumLanguage (a b c : α) : Language α :=
   {w | ∃ i j : ℕ, w = List.replicate i a ++ List.replicate j b ++ List.replicate (i + j) c}
 
@@ -97,9 +99,11 @@ private theorem repeat_pair {g : ContextFreeGrammar α} {q : g.NT} {a c : α} {w
 /-- **Exact language of the additive-block grammar.** The terminal language is precisely
 $\{a^i b^j c^{i+j}:i,j\in\mathbb N\}$, without distinctness assumptions on the letters.
 
-Source: Grammar chosen here for Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(l), p. 19 (PDF p. 100). -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(l), p.
+19 (PDF p. 100),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise requests a ternary grammar, not a particular set of productions. Soundness and
+completeness of the two-phase grammar for arbitrary letters are proved here. -/
 theorem threeRunSumGrammar_language [DecidableEq α] (a b c : α) :
     (threeRunSumGrammar a b c).language = threeRunSumLanguage a b c := by
   apply le_antisymm (language_le_of_valuation (phase_sound a b c))
@@ -158,10 +162,11 @@ theorem threeRunSumLanguage_not_isRegular {a b c : α} (hab : a ≠ b) (hbc : b 
 /-- **Ternary additive blocks are context-free but not regular.** On the alphabet $\{0,1,2\}$
 allow the words $0^i1^j2^{i+j}$ for arbitrary natural numbers $i,j$.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(l), p. 19 (PDF p. 100);
-the nonregularity conclusion is additional. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(l), p.
+19 (PDF p. 100),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a grammar for the three ordered runs. Context-freeness and the separate
+nonregularity conclusion for the ternary language are proved here. -/
 theorem ternaryThreeRunSum_classification :
     (threeRunSumLanguage (0 : Fin 3) 1 2).IsContextFree ∧
       ¬ (threeRunSumLanguage (0 : Fin 3) 1 2).IsRegular :=
@@ -170,10 +175,11 @@ theorem ternaryThreeRunSum_classification :
 /-- **Binary additive blocks are context-free but not regular.** Here the first and last blocks
 both use zero: the permitted words are $0^i1^j0^{i+j}$ for $i,j\ge0$.
 
-Source: Jeff Erickson,
-[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, “Finite-State Machines”, Exercise 3(s), p. 22 (PDF p. 57);
-context-freeness is an additional conclusion. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(s), p.
+22 (PDF p. 57),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a proof of nonregularity when the first and last runs use zero. Both that
+proof and the additional context-freeness assertion are given here. -/
 theorem binaryThreeRunSum_classification :
     (threeRunSumLanguage false true false).IsContextFree ∧
       ¬ (threeRunSumLanguage false true false).IsRegular :=
