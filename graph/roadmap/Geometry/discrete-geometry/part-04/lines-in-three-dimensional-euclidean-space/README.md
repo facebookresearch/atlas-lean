@@ -1,7 +1,7 @@
 # Lines in three-dimensional Euclidean space
 
-These pages describe lines in real three-dimensional space and count points shared by many lines
-when the number of lines in each plane or regulus is bounded.
+These pages describe lines in real three-dimensional space and bound the number of points lying on
+many lines when the number of lines in each plane or regulus is bounded.
 
 - [Euclidean 3-space for the Fáry–Milnor theorem](../../../differential-geometry/curves-and-surfaces/plane-and-space-curves/f-ry-milnor-theorem/space.md)
 - [Lines in $\mathbb{R}^3$](is-line.md)
