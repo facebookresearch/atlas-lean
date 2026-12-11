@@ -10,7 +10,7 @@ Let $G$ be a finite group, $p$ a prime and $N$ a normal subgroup of $G$. If a Sy
 ## Proof depends on
 
 - [Sylow p-subgroups are conjugate](../sylow-theorems/sylow-subgroups-are-conjugate.md), applied in $N$: as $P$ is normal in $N$, it is the only Sylow $p$-subgroup of $N$
-- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), since for $g \in G$ the conjugate $gPg^{-1}$ lies in $gNg^{-1} = N$ and has the order of $P$, so it is a Sylow $p$-subgroup of $N$ and equals $P$
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
 
 ## Sources
 

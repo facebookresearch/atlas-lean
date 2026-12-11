@@ -11,7 +11,7 @@ Let $p < q$ be primes and $G$ a group of order $pq$. Then $G$ has a normal Sylow
 
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for $n_q \mid p$
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](../sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md), for $n_q \equiv 1 \pmod q$, which with $1 < p < q$ excludes $n_q = p$
-- [A unique Sylow p-subgroup is normal](../sylow-theorems/a-unique-sylow-subgroup-is-normal.md), since $n_q = 1$
+- [A unique Sylow p-subgroup is normal](../sylow-theorems/a-unique-sylow-subgroup-is-normal.md)
 
 ## Remarks
 

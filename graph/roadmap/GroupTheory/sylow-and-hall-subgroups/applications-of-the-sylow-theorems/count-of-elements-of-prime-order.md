@@ -9,8 +9,8 @@ Let $p$ be a prime and $G$ a finite group with exactly $k$ subgroups of order $p
 
 ## Proof depends on
 
-- [A group of prime order is cyclic](../../group-basics/cyclic-groups/group-of-prime-order-is-cyclic.md), since each of the $p - 1$ nonidentity elements of a subgroup of order $p$ has order $p$, and an element of order $p$ generates a subgroup of order $p$
-- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), since two distinct subgroups of order $p$ meet in a subgroup whose order divides $p$ and is less than $p$, hence trivially, so their nonidentity elements are disjoint
+- [A group of prime order is cyclic](../../group-basics/cyclic-groups/group-of-prime-order-is-cyclic.md)
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
 
 ## Sources
 
