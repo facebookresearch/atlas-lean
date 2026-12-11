@@ -34,8 +34,8 @@ empty word. At length `n + 1`, prefix `false` to each word of the previous list,
 Sources: F. Gray, *Pulse Code Communication*, US 2632058 (1953), reflected binary code. -/
 def reflectedGrayWords : (n : ℕ) → List (Fin n → Bool)
   | 0 => [Fin.elim0]
-  | n + 1 => (reflectedGrayWords n).map (prefixBit false) ++
-      (reflectedGrayWords n).reverse.map (prefixBit true)
+  | n + 1 => (reflectedGrayWords n).map (Fin.cons (α := fun _ => Bool) false) ++
+      (reflectedGrayWords n).reverse.map (Fin.cons (α := fun _ => Bool) true)
 
 private lemma prefix_adj {n : ℕ} {x y : Fin n → Bool} (b : Bool)
     (h : (hypercubeGraph n).Adj x y) :
@@ -76,13 +76,13 @@ private lemma gray_nodup (n : ℕ) : (reflectedGrayWords n).Nodup := by
     intro a ha b hb
     obtain ⟨x, _, rfl⟩ := List.mem_map.mp ha
     obtain ⟨y, _, rfl⟩ := List.mem_map.mp hb
-    simp [prefixBit]
+    simp
 
 private lemma mem_gray (n : ℕ) (w : Fin n → Bool) : w ∈ reflectedGrayWords n := by
   induction n with
   | zero => exact List.mem_singleton.mpr (Subsingleton.elim _ _)
   | succ n ih =>
-    have he : prefixBit (w 0) (Fin.tail w) = w := Fin.cons_self_tail
+    have he : prefixBit (w 0) (Fin.tail w) = w := Fin.cons_self_tail w
     cases hb : w 0 with
     | false =>
       exact List.mem_append_left _ (List.mem_map.mpr ⟨_, ih (Fin.tail w), hb ▸ he⟩)
