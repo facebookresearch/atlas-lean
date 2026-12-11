@@ -49,8 +49,8 @@ open Finset MathlibExt.Geometry.SzemerediTrotter
 
 /-- For nonnegative `e`, `q` and positive `s`, `e ^ 3 / (64 * s ^ 2) ≤ q ^ 2` implies
 `e ≤ 4 * (s ^ (2 / 3) * q ^ (2 / 3))`. -/
-theorem le_four_mul_rpow_of_cube_div_le {e s q : ℝ} (he : 0 ≤ e) (hs : 0 < s) (hq : 0 ≤ q)
-    (h : e ^ 3 / (64 * s ^ 2) ≤ q ^ 2) :
+private theorem le_four_mul_rpow_of_cube_div_le {e s q : ℝ} (he : 0 ≤ e) (hs : 0 < s)
+    (hq : 0 ≤ q) (h : e ^ 3 / (64 * s ^ 2) ≤ q ^ 2) :
     e ≤ 4 * (s ^ ((2 : ℝ) / 3) * q ^ ((2 : ℝ) / 3)) := by
   have hcube : e ^ 3 ≤ q ^ 2 * (64 * s ^ 2) := (div_le_iff₀ (by positivity)).mp h
   have hscaled : (e / 4) ^ (3 : ℕ) ≤ s ^ (2 : ℕ) * q ^ (2 : ℕ) := by

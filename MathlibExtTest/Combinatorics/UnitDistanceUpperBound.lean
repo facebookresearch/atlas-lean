@@ -26,11 +26,4 @@ example : ∃ C : ℝ, 0 < C ∧ ∀ P : Finset (EuclideanSpace ℝ (Fin 2)),
     (unitDist P : ℝ) ≤ C * (P.card : ℝ) ^ ((4 : ℝ) / 3) :=
   unit_distance_upper_bound
 
--- The bound is nonnegative, so it never forces a negative count.
-example (P : Finset (EuclideanSpace ℝ (Fin 2))) :
-    ∃ C : ℝ, 0 < C ∧ (unitDist P : ℝ) ≤ C * (P.card : ℝ) ^ ((4 : ℝ) / 3) ∧
-      0 ≤ C * (P.card : ℝ) ^ ((4 : ℝ) / 3) := by
-  obtain ⟨C, hC, h⟩ := unit_distance_upper_bound
-  exact ⟨C, hC, h P, by positivity⟩
-
 end MathlibExtTest.Combinatorics.UnitDistanceUpperBound

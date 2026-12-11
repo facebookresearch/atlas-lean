@@ -22,22 +22,18 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
-taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Combinatorics.UnitDistanceUpperBound` —
-unit_distance_upper_bound (manifest `manifests/problems/unit_distance_upper_bound.toml`, rev 1,
-submitter Kim Morrison, status archived) —
-distributed under the Apache License, Version 2.0. lean-eval ships no
-`NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
-into a Batteries `theorem_wanted` (data/instance holes into
-`def_wanted`), replaced `EvalTools.Markers` with
-`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Combinatorics.UnitDistanceUpperBoundWanted`
-namespace;
-later proved the theorem and moved both declarations, with unchanged names, to this `MathlibExt`
-module. Mathematical
-statements are unchanged. Source: J. Spencer, E. Szemerédi, W. T. Trotter Jr., *Unit distances in
-the Euclidean plane*, in Graph Theory and Combinatorics (Cambridge 1983), Academic Press, 1984.
-Short crossing-number proof: L. A. Székely, *Crossing numbers and hard Erdős problems in discrete
+taken from leanprover/lean-eval at commit 38361be884302c7edce1908c4aef8296eb2cb27e, module
+`LeanEval.Combinatorics.UnitDistanceUpperBound` — unit_distance_upper_bound (manifest
+`manifests/problems/unit_distance_upper_bound.toml`, rev 1, submitter Kim Morrison, status archived)
+— distributed under the Apache License, Version 2.0. lean-eval ships no `NOTICE` file. Changes made:
+converted each `@[eval_problem]` theorem into a Batteries `theorem_wanted` (data/instance holes into
+`def_wanted`), replaced `EvalTools.Markers` with `Batteries.Util.ProofWanted`, inlined any
+`LeanEval` helper modules, and placed the declarations in the
+`MathlibExt.Combinatorics.UnitDistanceUpperBoundWanted` namespace; later proved the theorem and
+moved both declarations, with unchanged names, to this `MathlibExt` module. Mathematical statements
+are unchanged. Source: J. Spencer, E. Szemerédi, W. T. Trotter Jr., *Unit distances in the Euclidean
+plane*, in Graph Theory and Combinatorics (Cambridge 1983), Academic Press, 1984. Short
+crossing-number proof: L. A. Székely, *Crossing numbers and hard Erdős problems in discrete
 geometry*, Combin. Probab. Comput. 6 (1997). Best constant: P. Ágoston, D. Pálvölgyi, *An improved
 constant factor for the unit distance problem*, Studia Sci. Math. Hungar. 59 (2022).
 -/
@@ -77,6 +73,7 @@ namespace MathlibExt.Combinatorics.UnitDistanceUpperBoundWanted
 
 namespace Combinatorics
 
+set_option linter.dupNamespace false in
 /-- **Number of unit-distance pairs in a planar point set.** For a finite set $P$ of points in the
 Euclidean plane $\mathbb{R}^2$, the number of unit-distance pairs of $P$ is the number of unordered
 pairs of points of $P$ at distance exactly $1$.
@@ -86,6 +83,7 @@ $y = (y_1, y_2)$, not the largest coordinate difference used by the product metr
 $\mathbb{R} \times \mathbb{R}$. -/
 noncomputable abbrev unitDist (P : Finset (EuclideanSpace ℝ (Fin 2))) : ℕ := unitDistNum P
 
+set_option linter.dupNamespace false in
 /-- **Spencer–Szemerédi–Trotter unit distance bound.** There is a constant $C > 0$ such that every
 finite set of $n$ points in the Euclidean plane $\mathbb{R}^2$ has at most $C n^{4/3}$ unordered
 pairs of points at distance exactly $1$.
