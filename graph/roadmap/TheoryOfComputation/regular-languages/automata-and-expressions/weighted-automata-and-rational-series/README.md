@@ -19,7 +19,7 @@ undecidable. Boolean weights give back finite automata and [Kleene's theorem](..
 - [Equivalence of max-plus weighted automata is undecidable](equivalence-of-max-plus-weighted-automata-is-undecidable.md)
 - [Probabilistic automata and cut-point languages](probabilistic-automata-and-cut-point-languages.md)
 - [Rabin's reduction theorem for isolated cut-points](rabin-s-reduction-theorem-for-isolated-cut-points.md)
-- [Post correspondence reduces to cut-point nonemptiness](post-correspondence-reduction-to-cut-point-nonemptiness.md)
+- [Cut-point nonemptiness encodes Neary's five-pair instances](post-correspondence-reduction-to-cut-point-nonemptiness.md)
 - [Gap amplification for probabilistic automata](gap-amplification-for-probabilistic-automata.md)
 - [Fixed-cut-point emptiness for probabilistic automata is undecidable](fixed-cut-point-emptiness-is-undecidable.md)
 - [The value-1 problem for probabilistic automata is undecidable](value-1-problem-for-probabilistic-automata.md)

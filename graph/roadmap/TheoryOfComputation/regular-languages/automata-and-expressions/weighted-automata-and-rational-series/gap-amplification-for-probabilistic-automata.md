@@ -19,4 +19,4 @@ The second conclusion does not require any word to be accepted with probability 
 
 ## Sources
 
-- Günter Rote, [“Probabilistic Finite Automaton Emptiness Is Undecidable for a Fixed Automaton”](https://doi.org/10.4230/LIPIcs.MFCS.2025.86), *MFCS 2025*, LIPIcs 345, article 86, §5.1, Theorem 7 (Gimbert and Oualhadj's gap amplification with two thresholds). The rational-parameter case above uses only rational transition probabilities; see the construction in [the full version](https://arxiv.org/abs/2412.05198v1), Appendix A, Eqs. (17)–(19) and Table 2.
+- Günter Rote, [“Probabilistic Finite Automaton Emptiness Is Undecidable for a Fixed Automaton”](https://doi.org/10.4230/LIPIcs.MFCS.2025.86), *MFCS 2025*, LIPIcs 345, article 86, §5.1, Theorem 7 and the paragraph immediately following it. Gimbert and Oualhadj proved the case $a=b=1/2$ in 2010; Rote gives the two-threshold formulation and the explicit count of $2d+3$ states. The rational-parameter case above uses only rational transition probabilities; see the construction in [the full version](https://arxiv.org/abs/2412.05198v1), Appendix A, Eqs. (17)–(19) and Table 2.

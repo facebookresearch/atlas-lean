@@ -12,6 +12,7 @@ $\mathcal{A}$ with probability above $1/2$, and accepts every word with probabil
 ## Proof depends on
 
 - [Fixed-cut-point emptiness for probabilistic automata is undecidable](fixed-cut-point-emptiness-is-undecidable.md)
+- [Gap amplification for probabilistic automata](gap-amplification-for-probabilistic-automata.md)
 
 ## Sources
 

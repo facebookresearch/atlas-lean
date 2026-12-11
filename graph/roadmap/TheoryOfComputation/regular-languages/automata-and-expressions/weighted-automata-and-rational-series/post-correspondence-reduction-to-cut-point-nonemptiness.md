@@ -1,18 +1,15 @@
-# Post correspondence reduces to cut-point nonemptiness
+# Cut-point nonemptiness encodes Neary's five-pair instances
 
-Given a finite list of pairs of binary words $(u_i,v_i)$, one can construct a [probabilistic automaton](probabilistic-automata-and-cut-point-languages.md) with rational transitions, a single rejecting start state and input alphabet the indices of the list. For every index word $x=i_1\cdots i_m$, its acceptance probability is **above** $1/7$ if $m>0$ and
+Consider the five-pair binary [Post correspondence instances](../../../undecidable-problems/post-correspondence-problem/the-post-correspondence-problem-is-undecidable-f.md) used in Rote's proof of Theorem 1(a): Neary's construction with the end marker specified in §2.8, footnote 3. Write the pairs as $(u_i,v_i)$ for $1\le i\le5$. A solution is a nonempty sequence of indices for which the top and bottom concatenations agree. In this family, every primitive solution (one that is not a concatenation of shorter solutions) ends with tile $5$ and uses it nowhere else.
 
-$$
-u_{i_1}\cdots u_{i_m}=v_{i_1}\cdots v_{i_m},
-$$
+From such an instance one can compute a seven-state [probabilistic automaton](probabilistic-automata-and-cut-point-languages.md) with a rational initial distribution, one accepting state, and four positive doubly stochastic rational transition matrices. The original instance has a solution if and only if the automaton accepts some word over $\{1,2,3,4\}$ with probability greater than $1/7$. The equivalence also holds with probability at least $1/7$.
 
-and **below** $1/7$ otherwise. Thus the words accepted with either comparison at $1/7$ are exactly the nonempty solutions of the [Post correspondence problem](../../../undecidable-problems/post-correspondence-problem/pcp.md). The reduction concerns nonemptiness: a solvable instance gives a nonempty language, not an empty one. The [undecidability of binary Post correspondence](../../../undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md) is a separate result.
-
-In Rote's construction, each pair gives a matrix. Multiplication concatenates the top and bottom words separately; after coding bits by the digit pairs $11$ and $12$, the equality test is positive on equal strings and negative on unequal ones, never zero. Equation (10) turns this sign test into comparison with $1/7$ using stochastic matrices $D_i$ and an initial row distribution $\pi$. Its empty product would also pass. To exclude just that word, start instead in a new nonaccepting state: on the first letter $i$ go to the old states with distribution $\pi D_i$, and thereafter use the old transitions. This preserves every nonempty word's probability and gives the empty word probability zero.
+Rote reverses the component words of every tile. Reading a primitive solution in reverse now puts its only occurrence of tile $5$ first. Let $D_i$ be the matrix for reversed tile $i$, $\pi$ the initial row distribution in Eq. (10), and $f$ the column indicator of the accepting state. Equation (10) by itself also accepts the empty tile sequence. Instead, the automaton starts with distribution $\pi D_5$. For a word $x$ over the four remaining indices, let $D_x$ be its matrix product, with $D_{\varepsilon}$ the identity. Its probability $(\pi D_5)D_x f$ exceeds $1/7$ exactly when the tile sequence $5x$ matches in the reversed instance, and is strictly below $1/7$ otherwise. Even an empty $x$ represents one tile, not an empty PCP solution.
 
 ## Depends on
 
 - [The Post correspondence problem](../../../undecidable-problems/post-correspondence-problem/pcp.md)
+- [The Post correspondence problem is undecidable for five pairs of words](../../../undecidable-problems/post-correspondence-problem/the-post-correspondence-problem-is-undecidable-f.md)
 - [Probabilistic automata and cut-point languages](probabilistic-automata-and-cut-point-languages.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
@@ -22,5 +19,4 @@ In Rote's construction, each pair gives a matrix. Multiplication concatenates th
 
 ## Sources
 
-- Günter Rote, [“Probabilistic Finite Automaton Emptiness Is Undecidable for a Fixed Automaton”](https://doi.org/10.4230/LIPIcs.MFCS.2025.86), *MFCS 2025*, LIPIcs 345, article 86, §§1.4 and 2.1–2.7: Lemmas 3–4 (concatenation and equality detection), §2.3 (the empty sequence), and Eq. (10) (the rational stochastic representation).
-- The first-letter transition from a new rejecting start state is written as a block matrix in Rote, [“Probabilistic Finite Automaton Emptiness is undecidable”](https://arxiv.org/abs/2405.03035v2), §5.3, pp. 17–18.
+- Günter Rote, [“Probabilistic Finite Automaton Emptiness Is Undecidable for a Fixed Automaton”](https://doi.org/10.4230/LIPIcs.MFCS.2025.86), *MFCS 2025*, LIPIcs 345, article 86: §1.4 (PCP), Theorem 1(a), Lemmas 3–4 and §2.3 (concatenation, equality detection, and why no tie occurs), Eq. (10) in §2.7 (including the empty product), and §§2.8–2.9 (the five-pair family, reversal, and absorbing the first matrix into the initial distribution).
