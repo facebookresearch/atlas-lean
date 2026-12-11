@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Convex.Extreme
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Set.Card
@@ -116,6 +116,36 @@ noncomputable def ideal (K : Type*) [Field K] (t : BinaryTree Unit) :
     Ideal (MvPolynomial {x // Realizes t x false} K) :=
   MathlibExt.RingTheory.ToricIdeal.toricIdeal K (exponent t)
 
+/-- For four realizable top-vectors `a,b,c,d` on the same finite rooted binary tree and a
+coefficient field `K`, the binomial `Xₐ Xᵦ − X𝒸 X𝒹` vanishes in the CFN molecular clock model
+exactly when the two pairs use each state of each internal node equally often.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Definition 3.14; derived here from the monomial map. -/
+theorem quadratic_mem_ideal_iff (K : Type*) [Field K] (t : BinaryTree Unit)
+    (a b c d : {x // Realizes t x false}) :
+    MvPolynomial.X a * MvPolynomial.X b - MvPolynomial.X c * MvPolynomial.X d ∈ ideal K t ↔
+      exponent t a + exponent t b = exponent t c + exponent t d := by
+  change MathlibExt.RingTheory.ToricIdeal.toricMap K (exponent t) _ = 0 ↔ _
+  simp only [map_sub, map_mul, MathlibExt.RingTheory.ToricIdeal.toricMap, MvPolynomial.aeval_X,
+    MvPolynomial.monomial_mul_monomial, one_mul, sub_eq_zero]
+  exact (MvPolynomial.monomial_left_injective (one_ne_zero : (1 : K) ≠ 0)).eq_iff
+
+/-- Over a field, if a quadratic relation for a finite rooted binary tree has a square on one
+side, the other two realizable top-vectors both equal the squared vector. Thus a nonzero
+quadratic binomial in this ideal cannot have a square on either side.
+
+Sources: Coons–Sullivant, arXiv:1805.04175v2, proof of Corollary 5.16. -/
+theorem square_relation_trivial (K : Type*) [Field K] (t : BinaryTree Unit)
+    (a b c : {x // Realizes t x false})
+    (h : MvPolynomial.X a * MvPolynomial.X a - MvPolynomial.X b * MvPolynomial.X c ∈ ideal K t) :
+    b = a ∧ c = a := by
+  have e := (quadratic_mem_ideal_iff K t a a b c).mp h
+  have each (v : Internal t) : b.val v = a.val v ∧ c.val v = a.val v := by
+    have hv := DFunLike.congr_fun e (v, a.val v)
+    by_cases hb : b.val v = a.val v <;> by_cases hc : c.val v = a.val v <;>
+      simp_all [exponent]
+  exact ⟨Subtype.ext (funext fun i => (each i).1), Subtype.ext (funext fun i => (each i).2)⟩
+
 /-- Every coordinate of the CFN molecular clock polytope of a finite rooted binary tree lies
 in the real interval `[0,1]`.
 
@@ -171,15 +201,17 @@ theorem polytope_cherry : polytope (.node () .nil .nil) = Set.Icc 0 1 := by
   have h1 : x none ≤ 1 := hx.2 none
   have h := convex_convexHull ℝ _ (gen false) (gen true) (sub_nonneg.mpr h1) h0
     (sub_add_cancel 1 (x none))
-  convert h using 1
-  funext i
-  have ei : i = none := by
-    rcases i with _ | (i | i)
-    · rfl
-    · exact i.elim
-    · exact i.elim
-  subst i
-  simp [indicator]
+  have e : (1 - x none) • indicator (fun _ : Internal t => false) +
+      x none • indicator (fun _ : Internal t => true) = x := by
+    funext i
+    have ei : i = none := by
+      rcases i with _ | (i | i)
+      · rfl
+      · exact i.elim
+      · exact i.elim
+    subst i
+    simp [indicator]
+  exact e ▸ h
 
 -- `none`: impossible; `some false`: closed only; `some true`: closed or open.
 private def joinState (top : Bool) : Option Bool → Option Bool → Option Bool
@@ -243,7 +275,8 @@ private lemma weighted_count (t : BinaryTree Unit) (f : Option Bool → ℕ) (hf
       (r.numNodes + 1).fib * g s (some true)) (by simp [ng])]
     simp only [BinaryTree.numNodes, Nat.fib_add l.numNodes r.numNodes,
       show l.numNodes + r.numNodes + 1 + 1 = (l.numNodes + 1) + r.numNodes + 1 by omega,
-      Nat.fib_add (l.numNodes + 1) r.numNodes, Nat.fib_add_two, g, joinState, hf]
+      Nat.fib_add (l.numNodes + 1) r.numNodes, Nat.fib_add_two]
+    simp [g, joinState, hf]
     ring
 
 /-- For any rooted binary tree with `n` leaves the CFN molecular clock polytope has exactly
