@@ -22,10 +22,12 @@ namespace FiniteField
 open Finset
 
 open scoped Classical in
-/-- **Translated Jacobi convolution.** Let $\chi,\phi$ be complex multiplicative characters of
-$\mathbb F_q$, extended by zero at zero. For $t\ne0$, the sum of $\chi(x)\phi(t-x)$ over the
-field equals $(\chi\phi)(t)J(\chi,\phi)$. At $t=0$ it equals $\phi(-1)(q-1)$ if $\chi\phi=1$,
-and zero otherwise.
+/-- **Translated Jacobi convolution.** Let $\mathbb F_q$ be a finite field with $q$ elements, and
+let $\chi,\phi$ be complex multiplicative characters of $\mathbb F_q$, each extended by zero at
+zero (the trivial character included). Write $\chi\phi$ for their product character and
+$J(\chi,\phi)=\sum_{x\in\mathbb F_q}\chi(x)\phi(1-x)$ for their Jacobi sum. Let $t\in\mathbb F_q$.
+If $t\ne0$, then $\sum_{x\in\mathbb F_q}\chi(x)\phi(t-x)=(\chi\phi)(t)J(\chi,\phi)$. If $t=0$, this
+sum equals $\phi(-1)(q-1)$ when $\chi\phi$ is the trivial character, and $0$ otherwise.
 
 Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf), §2, proof of Theorem 2.4, p. 3, and §4, Theorem 4.22, p. 17 (nontrivial product on a field). The trivial-product cases, including the zero fiber $\phi(-1)(q-1)$, are derived here. -/
 public theorem jacobi_convolution_all (F : Type*) [Field F] [Fintype F]
