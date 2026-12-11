@@ -965,7 +965,8 @@ private lemma settleOutput (w : List Bool) (z o : ℚ) :
 
 private theorem read_cycle (w : List Bool) (phase : Bool) :
     let x := unstack^[2] (inputTick 0 0 0 1 (readyInput (stackWeight w) phase))
-    x.c19 = zeroPort w ∧ x.c20 = signalTop w ∧ unstack x = readyInput (stackWeight w.tail) true := by
+    x.c19 = zeroPort w ∧ x.c20 = signalTop w ∧
+      unstack x = readyInput (stackWeight w.tail) true := by
   dsimp only
   rw [read_start, show (unstack^[2]) = fun s => unstack (unstack s) from rfl]
   dsimp only
@@ -981,10 +982,12 @@ def readPorts (x : InputCells) : Option Bool × InputCells :=
   (if y.c19 = 1 then some false else if y.c20 = 1 then some true else none, inputTick 0 0 0 0 y)
 
 private theorem ports_ready (w : List Bool) (phase : Bool) :
-    readPorts (readyInput (stackWeight w) phase) = (w.head?, readyInput (stackWeight w.tail) true) := by
+    readPorts (readyInput (stackWeight w) phase) =
+      (w.head?, readyInput (stackWeight w.tail) true) := by
   obtain ⟨h₀,h₁,hs⟩ := read_cycle w phase
   unfold readPorts
-  change (if _ then some false else if _ then some true else none, unstack _) = _
+  unfold unstack at h₀ h₁ hs
+  dsimp only
   rw [h₀,h₁,hs]
   cases w with
   | nil => norm_num [zeroPort, signalTop]
@@ -1018,7 +1021,8 @@ def probeRows {m k : ℕ} (M : Machine m k) (lo η : ℚ) (s : Boundary k) (a : 
     let v := lo + r.src.val * η
     decide (r.label = a ∧ threshold (1 - v + s.control) = true ∧
       threshold (1 + v - s.control) = true ∧ ∀ j,
-        r.flags j = threshold (((counterTick 0 0 0)^[3] (counterTick 0 0 1 (s.counts j))).nonzeroOut))
+        r.flags j = threshold
+          (((counterTick 0 0 0)^[3] (counterTick 0 0 1 (s.counts j))).nonzeroOut))
 
 private lemma probe_snapshot {m k : ℕ} (M : Machine m k) (lo η : ℚ) (hη : 0 < η)
     (c : Config m k) (b : Bool) (a : Option Bool) :
@@ -1075,5 +1079,128 @@ def blockStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
     | (some b, x) => match probeRows M lo η s (some b) with
       | [r] => some (some b, driveRow lo hi η s r x)
       | _ => none
+
+private theorem block_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (c : Config m k) (phase : Bool) :
+    blockStep M lo hi η (snapshot lo η c phase) = (machineStep M c).map fun p =>
+      (p.1, snapshot lo η p.2 (if p.1.isSome then true else !phase)) := by
+  have hx : (snapshot lo η c phase).input = readyInput (stackWeight c.unread) phase := rfl
+  simp only [blockStep, machineStep, probe_snapshot M lo η hη, hx]
+  cases he : lookup M c none with
+  | some r =>
+    change some (none, driveRow lo hi η (snapshot lo η c phase) r (unstack _)) = some (none, _)
+    rw [ready_quiet, drive_snapshot hη hh c r (src_of_lookup he)]
+  | none =>
+    simp only [Option.toList_none, ports_ready]
+    cases hw : c.unread with
+    | nil => rfl
+    | cons b w =>
+      simp only [List.head?_cons, List.tail_cons]
+      cases hb : lookup M c (some b) with
+      | none => rfl
+      | some r =>
+        change some (some b, driveRow lo hi η (snapshot lo η c phase) r _) = some (some b, _)
+        rw [drive_snapshot hη hh c r (src_of_lookup hb)]
+
+/-- On input `w`, start at state zero with all counters zero and unread tape `w`.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eq. (4);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def initial (m k : ℕ) (w : List Bool) : Config m k := ⟨0,w,fun _ => 0⟩
+
+/-- Start the network from silent input cells, transmitting `w` in order, with state synapse
+at its lower bound and counter synapses zero. No counter or input-stack encoding is preloaded.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Eq. (5);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def initialNetwork (k : ℕ) (lo : ℚ) (w : List Bool) : Boundary k :=
+  ⟨inputFromWord w, lo, fun _ => restingCounter 0⟩
+
+private theorem initial_snapshot (m k : ℕ) (lo η : ℚ) (w : List Bool) :
+    initialNetwork k lo w = snapshot lo η (initial m k w) true := by
+  simp [initialNetwork, initial, snapshot, fromWord_ready, readyInput, counterWeight_zero]
+
+private theorem sample_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) :
+    ∃ b, sample (blockStep M lo hi η) (initialNetwork k lo w) i =
+      (sample (machineStep M) (initial m k w) i).map (fun c => snapshot lo η c b) := by
+  induction i with
+  | zero => exact ⟨true, congrArg some (initial_snapshot m k lo η w)⟩
+  | succ i ih =>
+    obtain ⟨b, hb⟩ := ih
+    simp only [sample, hb]
+    cases hc : sample (machineStep M) (initial m k w) i with
+    | none => exact ⟨b, rfl⟩
+    | some c =>
+      simp only [Option.map_some, Option.bind_some, block_snapshot M hη hh]
+      cases ht : machineStep M c with
+      | none => exact ⟨b, rfl⟩
+      | some p => exact ⟨if p.1.isSome then true else !b, rfl⟩
+
+/-- The externally observed state weight, unread-stack code in input cell 14 and counter
+synapses at a network sample. The alternating internal copy phase is not observed.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (5)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def observe {k : ℕ} (s : Boundary k) : Registers k :=
+  ⟨s.control,s.input.c14,fun j => (s.counts j).weight⟩
+
+/-- For any deterministic binary machine, any input `w`, positive state spacing `η` and
+`lo + mη ≤ hi`, all sampled configurations agree in state, unread input and every counter,
+including the terminal sample. This holds for each natural index of an infinite run as well.
+The simulation here is at the assembled module interfaces (`blockStep`).
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (6) and (8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+theorem blockConfigurations {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) :
+    (sample (blockStep M lo hi η) (initialNetwork k lo w) i).map observe =
+      (sample (machineStep M) (initial m k w) i).map (encode lo η) := by
+  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+  rw [h]
+  cases sample (machineStep M) (initial m k w) i <;> rfl
+
+/-- At any reached machine sample `i` on word `w`, positive spacing `η` and `lo + mη ≤ hi`
+ensure a network sample exists. Its next label is the same, including an executed ε; its next
+step is absent exactly at a halt. No label is assigned to a halted run.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, corrected Eq. (7);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+theorem blockTransitions {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (w : List Bool) (i : ℕ) (c : Config m k)
+    (hc : sample (machineStep M) (initial m k w) i = some c) :
+    ∃ s, sample (blockStep M lo hi η) (initialNetwork k lo w) i = some s ∧
+      (blockStep M lo hi η s).map Prod.fst = (machineStep M c).map Prod.fst := by
+  obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+  refine ⟨snapshot lo η c b, by simpa only [hc, Option.map_some] using h, ?_⟩
+  rw [block_snapshot M hη hh]
+  cases machineStep M c <;> rfl
+
+/-- For a deterministic binary machine, any input, positive state spacing `η` and
+`lo + mη ≤ hi`, the network has a finite accepting run iff the counter machine does. Both
+checks require a halted sample, a final state and an empty unread stack; neither requires a
+fictitious terminal ε transition.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Corollary 1, corrected terminal test;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+theorem blockAccepts_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη : 0 < η)
+    (hh : lo + m * η ≤ hi) (w : List Bool) :
+    (∃ i s, sample (blockStep M lo hi η) (initialNetwork k lo w) i = some s ∧
+      blockStep M lo hi η s = none ∧ s.input.c14 = 0 ∧
+      ∃ q, M.final q = true ∧ s.control = lo + q.val * η) ↔
+    ∃ i c, sample (machineStep M) (initial m k w) i = some c ∧ acceptingHalt M c := by
+  have obs (c : Config m k) (b : Bool) :
+      (blockStep M lo hi η (snapshot lo η c b) = none ∧ stackWeight c.unread = 0 ∧
+        ∃ q, M.final q = true ∧ lo + c.state.val * η = lo + q.val * η) ↔ acceptingHalt M c := by
+    rw [← registerAcceptance_iff M hη hh, acceptingRegisters,
+      block_snapshot M hη hh, registerStep_encode M hη hh]
+    cases machineStep M c <;> simp [encode]
+  constructor
+  · rintro ⟨i,s,hs,ha⟩
+    obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+    rw [hs] at h
+    cases hc : sample (machineStep M) (initial m k w) i with
+    | none => simp [hc] at h
+    | some c =>
+      simp only [hc, Option.map_some, Option.some.injEq] at h
+      subst s
+      exact ⟨i,c,hc,(obs c b).mp ha⟩
+  · rintro ⟨i,c,hc,ha⟩
+    obtain ⟨b,h⟩ := sample_snapshot M hη hh w i
+    exact ⟨i,snapshot lo η c b, by simpa only [hc, Option.map_some] using h, (obs c b).mpr ha⟩
 
 end STDPCounterMachine
