@@ -12,11 +12,11 @@ Let $\Gamma$ be the orbit of a nonconstant $T$-periodic solution $q$ of an auton
 ## Proof depends on
 
 - [The stable and unstable manifolds of the orbit are invariant unions of phase fibers](transport-of-the-phase-fibers.md): tracking a phase implies approach to the orbit because the comparison point lies on it. For the converse start sufficiently far along the approaching trajectory, so that the tail remains in a neighborhood of the orbit.
-- [Local fixed-phase fibers are tangent to the contracting or expanding directions](local-fibers-and-their-tangent-spaces.md): intersect the local orbit manifold with a transverse section. The iterates of the return map there select the stable branch (unstable in reversed time); flowing the section points gives the appropriate continuous-time tracking manifold.
+- [Local fixed-phase fibers are tangent to the contracting or expanding directions](local-fibers-and-their-tangent-spaces.md): on a transverse section the approaching tail lies on the stable branch of the return map (use the unstable branch in reversed time). Return iterates are indexed by the number of crossings, not by a prescribed elapsed time; identifying the flow saturation with the union of fixed-phase fibers is a further step.
 
 ## Expansion
 
-Attach the identification of the stable and unstable branches of the transverse return map with the section cuts, and the local hyperbolic characterization used in the converse of Theorem 12.9.
+Attach the hyperbolic return-map characterization and the identification of its section branch with the flow-saturated fixed-phase fibers used in the converse of Theorem 12.9, including control of the accumulated return-time error needed for one constant phase shift.
 
 ## Related topics
 

@@ -12,6 +12,7 @@ Here $a$ ranges near zero in the corresponding reference spectral subspace at pa
 - [Hyperbolic linear map](../is-hyperbolic-linear.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Linear Solution Operator](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/linear-solution-operator.md)
+- [Spectral projector onto a generalized eigenspace](../../../../Analysis/numerical-analysis/eigenvalue-error-bounds/projector.md): sum the monodromy projectors for the contracting or expanding multipliers, keeping conjugate pairs together to obtain the real projection $P^\sigma(\lambda)$.
 - [Complex eigenvalues of a real linear map](../complex-eigenvalues.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
