@@ -36,7 +36,7 @@ $i^2=-1$ and $s^2=5$. The $p$-power Frobenius fixes $i$ in the classes $1,9,13,1
 $20$ and negates it otherwise. It fixes $s$ in the classes $1,9,11,19$ modulo $20$ and
 negates it otherwise. In particular, it fixes both generators exactly in classes $1,9$.
 
-Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03 (2020), Introduction, Exercise 0.15(b), p. 17. This is the residue-field computation of the two signs. -/
+Source: posed as an exercise in J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03 (2020), Introduction, Exercise 0.15(b), p. 17. This is the residue-field computation of the two signs. -/
 public theorem biquadratic_frobenius_signs_mod_twenty {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) (hp5 : p ≠ 5) {F : Type*} [Field F] [Algebra (ZMod p) F]
     {i s : F} (hi : i ^ 2 = -1) (hs : s ^ 2 = 5) :
