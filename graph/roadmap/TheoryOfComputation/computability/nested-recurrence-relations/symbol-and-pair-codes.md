@@ -11,6 +11,10 @@ $$
 \end{aligned}
 $$
 
+## Depends on
+
+This node has no prerequisites.
+
 ## Sources
 
 - M. Celaya and F. Ruskey, [*An Undecidable Nested Recurrence Relation*](https://doi.org/10.1007/978-3-642-30870-3_12), CiE 2012, pp. 107–117: [arXiv:1203.0586v1](https://arxiv.org/abs/1203.0586v1), §5, definition of $\alpha$ and the binary-representation argument immediately before equation (5).
