@@ -13,6 +13,10 @@ The reduction needs the following equivalence for each master function separatel
 - [Boolean consistency of encoded two-counter computations](boolean-consistency-of-computation-blocks.md)
 - [Bounded width for nested weighted automata with sum-valued slaves](bounded-width-nested-sum-automata.md)
 
+## Proof depends on
+
+The numerical check requires verifying the two signed returns for each prescribed counter update and the width bound for their invocation schedule. Undecidability of two-counter halting is used afterward to infer undecidability of emptiness; it establishes neither the signed comparisons nor the width bound.
+
 ## Sources
 
 - K. Chatterjee, T. A. Henzinger and J. Otop, [“Quantitative Automata under Probabilistic Semantics”](https://arxiv.org/pdf/1604.06764v4), *Logical Methods in Computer Science* 15(3):16 (2019), Theorem 5.1 and its proof, pp. 16:16–17, especially condition (C2) on p. 16:17.

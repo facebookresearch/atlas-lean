@@ -4,11 +4,15 @@ A nested weighted automaton on a finite alphabet $\Sigma$ has a master automaton
 
 A run on $w\in\Sigma^\omega$ is accepting if the master visits an accepting state infinitely often, every invoked slave run ends in an accepting state, and infinitely many invocations are non-silent. The master applies $f$ to the non-silent returns in **invocation order**, not completion order. The word value is the infimum of the accepting run values, or $+\infty$ if there is no accepting run. The automaton is deterministic when the master and all slaves are deterministic and the accepting states of each slave have no outgoing transitions.
 
-The **width** is the least $k\in\mathbb N$ such that at every position of every accepting run at most $k$ slave invocations are active. Bounded width refers to simultaneous invocations, not to the number of different slave automata.
+An automaton has **bounded width** if there is a $k\in\mathbb N$ such that at every position of every accepting run at most $k$ slave invocations are active. When such a bound exists, the **width** is the least such $k$. It counts simultaneous invocations, not the number of different slave automata.
 
 ## Depends on
 
 This node has no prerequisites.
+
+## Proof depends on
+
+None.
 
 ## Sources
 

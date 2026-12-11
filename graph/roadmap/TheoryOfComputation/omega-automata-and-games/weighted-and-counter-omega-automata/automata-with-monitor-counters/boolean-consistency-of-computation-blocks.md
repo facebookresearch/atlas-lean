@@ -14,6 +14,10 @@ The first test reads only the presence or absence of $1$ and $2$ and the state s
 
 This node has no prerequisites.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - K. Chatterjee, T. A. Henzinger and J. Otop, [“Quantitative Automata under Probabilistic Semantics”](https://arxiv.org/pdf/1604.06764v4), *Logical Methods in Computer Science* 15(3):16 (2019), proof of Theorem 5.1, pp. 16:16–17 (configuration alphabet and conditions (C1-1)–(C1-3)).
