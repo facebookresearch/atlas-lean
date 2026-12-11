@@ -54,7 +54,7 @@ Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Defini
 def generator [DecidableEq ι] [Semiring K] (M : Matrix (Σ i, Fin (m i)) (Σ i, Fin (m i)) K)
     (Q : ∀ i, Matrix (Fin (n i)) (Fin (n i)) K) (p : ∀ i, Fin (n i) → K) : Matrix (Σ i, Fin (m i) × Fin (n i)) (Σ i, Fin (m i) × Fin (n i)) K :=
   fun ⟨i, x⟩ ⟨j, y⟩ => if h : j = i then
-    withinMode (M.submatrix (Sigma.mk i) (Sigma.mk i)) (Q i) x (h ▸ y)
+    withinMode (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)) (Q i) x (h ▸ y)
   else M ⟨i, x.1⟩ ⟨j, y.1⟩ * p j y.2
 
 /-- The block product of a top row `v` and one gating row `wᵢ` per mode has entry
@@ -78,8 +78,8 @@ private theorem within_col {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
   simp only [withinMode, mulVec, dotProduct, Fintype.sum_prod_type, Matrix.add_apply,
     kronecker_apply, Matrix.one_apply, mul_ite, ite_mul, zero_mul, mul_zero, mul_one, one_mul,
     add_mul, Finset.sum_add_distrib]
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
-  simp [Finset.sum_mul, Finset.mul_sum, mul_assoc, mul_left_comm, apply_ite]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp [Finset.sum_mul, Finset.mul_sum, mul_assoc, mul_left_comm]
 
 private theorem within_row {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a] [DecidableEq b]
     (A : Matrix a a K) (Q : Matrix b b K) (v : a → K) (w : b → K) (x : a × b) :
@@ -103,9 +103,9 @@ private theorem lift_col (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, Q i *ᵥ 1 
   by_cases h : j = i
   · subst j
     simpa [generator, mulVec, dotProduct, hQ, submatrix] using
-      (within_col (M.submatrix (Sigma.mk i) (Sigma.mk i)) (Q i)
+      (within_col (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)) (Q i)
         (fun b => v ⟨i,b⟩) 1 x)
-  · simp only [generator, dif_neg h, Fintype.sum_prod_type]
+  · simp only [generator, dite_eq_right h, Fintype.sum_prod_type]
     apply Finset.sum_congr rfl
     intro b _
     simp_rw [mul_right_comm (M _ _) (p j _) (v _), ← Finset.mul_sum, hp, mul_one]
@@ -118,11 +118,11 @@ private theorem product_row (hp : ∀ i, ∑ l, p i l = 1) (hQ : ∀ i, p i ᵥ*
   intro i _
   by_cases h : j = i
   · subst j
-    have e := within_row (M.submatrix (Sigma.mk i) (Sigma.mk i)) (Q i)
+    have e := within_row (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)) (Q i)
       (fun a => v ⟨i,a⟩) (p i) y
     rw [hQ] at e
     simpa [generator, vecMul, dotProduct, submatrix, Finset.sum_mul] using e
-  · simp only [generator, dif_neg h, Fintype.sum_prod_type]
+  · simp only [generator, dite_eq_right h, Fintype.sum_prod_type]
     apply Finset.sum_congr rfl
     intro a _
     calc
@@ -187,7 +187,7 @@ is needed; the zero-sum gating eigenvector even allows arbitrary restart weights
 Sources: Siekmann, Fackrell, Crampin and Taylor (2016), arXiv:1602.05877, Proposition 4.2,
 <https://doi.org/10.1098/rspa.2016.0122>. -/
 theorem add_mem_spectrum (i : ι) (hQ : Q i *ᵥ 1 = 0) {μ η : K} (hη : η ≠ 0)
-    (hμ : μ ∈ spectrum K (M.submatrix (Sigma.mk i) (Sigma.mk i)))
+    (hμ : μ ∈ spectrum K (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)))
     (hηQ : η ∈ spectrum K (Q i)) : μ + η ∈ spectrum K (generator M Q p) := by
   obtain ⟨u, hu, eu⟩ := (spectrum_iff_left _ _).mp hμ
   obtain ⟨w, hw, ew⟩ := (spectrum_iff_left _ _).mp hηQ
@@ -205,10 +205,10 @@ theorem add_mem_spectrum (i : ι) (hQ : Q i *ᵥ 1 = 0) {μ η : K} (hη : η �
     rw [vecMul, dotProduct, Fintype.sum_sigma, Finset.sum_eq_single i]
     · by_cases h : j = i
       · subst j
-        have e := within_row (M.submatrix (Sigma.mk i) (Sigma.mk i)) (Q i) u w y
+        have e := within_row (M.submatrix (fun a => ⟨i, a⟩) (fun a => ⟨i, a⟩)) (Q i) u w y
         rw [eu, ew] at e
         simpa [z, generator, vecMul, dotProduct, add_mul, mul_assoc, mul_left_comm] using e
-      · simp only [z, generator, dif_pos rfl, dif_neg h, Pi.smul_apply, smul_zero,
+      · simp only [z, generator, dite_eq_left rfl, dite_eq_right h, Pi.smul_apply, smul_zero,
           Fintype.sum_prod_type]
         apply Finset.sum_eq_zero
         intro a _
@@ -253,7 +253,7 @@ private theorem exp_lift {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a] [
   let L : Matrix a b ℝ := fun x y => if f x = y then w x else 0
   have hL (z : b → ℝ) : L *ᵥ z = fun x => z (f x) * w x := by
     funext x
-    simp [L, mulVec, dotProduct, ite_mul, mul_comm]
+    simp [L, mulVec, dotProduct, mul_comm]
   have hc : A * L = L * B := ext_iff_mulVec.mpr fun z => by
     rw [← mulVec_mulVec, ← mulVec_mulVec, hL, hL, h]
   simpa only [← mulVec_mulVec, hL] using
@@ -307,7 +307,7 @@ theorem evolve_blockProduct (hp : ∀ i, ∑ k, p i k = 1) (hQ : ∀ i, p i ᵥ*
   have e := exp_lift (generator M Q p)ᵀ Mᵀ
     (fun x : (Σ i, Fin (m i) × Fin (n i)) => (⟨x.1,x.2.1⟩ : Σ i, Fin (m i)))
     (fun x => p x.1 x.2.2)
-    (fun z => by simpa only [mulVec_transpose] using product_row M Q p hp hQ z) v t
+    (fun z => by simpa only [blockProduct, mulVec_transpose] using product_row M Q p hp hQ z) v t
   simpa only [← transpose_smul, exp_transpose, mulVec_transpose, blockProduct] using e
 
 /-- For finite real matrices, assume the top row `v` is nonnegative, has sum one and
