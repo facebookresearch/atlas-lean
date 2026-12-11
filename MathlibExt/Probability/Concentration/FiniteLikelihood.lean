@@ -50,7 +50,6 @@ theorem finite_likelihood_concentration {k : ℕ} {Θ : Type*} (F : Finset Θ) {
         F.card * (2 * Real.exp (-2 * k * t^2 / (B - -B)^2)) := by
   classical
   intro P Z
-  let _ : IsProbabilityMeasure P := by dsimp [P]; infer_instance
   let bad (T : Θ) := {x | t ≤ |(1 / k : ℝ) * ∑ i, Z T i x -
     (1 / k : ℝ) * ∑ i, ∫ z, Z T i z ∂P|}
   have hind (T : Θ) (hT : T ∈ F) : ProbabilityTheory.iIndepFun (Z T) P :=
@@ -61,7 +60,10 @@ theorem finite_likelihood_concentration {k : ℕ} {Θ : Type*} (F : Finset Θ) {
       (fun i => ((hmeas T hT i).comp (measurable_pi_apply i)).aemeasurable) _ ht
     exact fun i => ae_of_all _ fun x => abs_le.mp (hb T hT i (x i))
   calc
-    _ ≤ P.real (⋃ T ∈ F, bad T) := measureReal_mono (by intro x hx; simpa [bad] using hx)
+    _ = P.real (⋃ T ∈ F, bad T) := by
+      congr 1
+      ext x
+      simp [bad]
     _ ≤ ∑ T ∈ F, P.real (bad T) := measureReal_biUnion_finset_le _ _
     _ ≤ _ := (Finset.sum_le_sum hZ).trans_eq (by simp)
 

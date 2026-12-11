@@ -166,7 +166,7 @@ because each edge has two oriented sides.
 Hypotheses: two weighted trees on the same finite decidable taxon type; collapsed edges are zero.
 Sources: Billera, Holmes and Vogtmann (2001), §4; Dinh and Ho (2021), §2. -/
 noncomputable def bhv {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X) : ℝ :=
-  sInf {r | ∃ (k : ℕ) (p : Fin (k+1) → SplitTree X), p 0 = S ∧ p (Fin.last k) = T ∧
+  sInf {r | ∃ (k : ℕ) (p : Fin (k + 1) → SplitTree X), p 0 = S ∧ p (Fin.last k) = T ∧
     (∀ (i : Fin k) A B, 0 < (p i.castSucc).val A → 0 < (p i.succ).val B → Compatible A B) ∧
     r = ∑ i : Fin k, Real.sqrt ((∑ A : Finset X, ((p i.castSucc).val A - (p i.succ).val A)^2) / 2)}
 
@@ -180,7 +180,7 @@ private lemma chord_eq {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X
   simp only [Real.dist_eq, sq_abs]
 
 private lemma polygon_bound {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
-    (p : Fin (k+1) → SplitTree X) : chord (p 0) (p (Fin.last k)) ≤
+    (p : Fin (k + 1) → SplitTree X) : chord (p 0) (p (Fin.last k)) ≤
       ∑ i : Fin k, chord (p i.castSucc) (p i.succ) := by
   induction k with
   | zero => simp [chord]
@@ -198,7 +198,7 @@ Sources: Billera, Holmes and Vogtmann (2001), §4; Dinh and Ho (2021), §2. -/
 theorem bhv_eq_of_compatible {X : Type} [Fintype X] [DecidableEq X] (S T : SplitTree X)
     (h : ∀ A B, 0 < S.val A → 0 < T.val B → Compatible A B) :
     bhv S T = Real.sqrt ((∑ A : Finset X, (S.val A - T.val A)^2) / 2) := by
-  let lengths := {r : ℝ | ∃ (k : ℕ) (p : Fin (k+1) → SplitTree X), p 0 = S ∧
+  let lengths := {r : ℝ | ∃ (k : ℕ) (p : Fin (k + 1) → SplitTree X), p 0 = S ∧
     p (Fin.last k) = T ∧ (∀ (i : Fin k) A B, 0 < (p i.castSucc).val A →
     0 < (p i.succ).val B → Compatible A B) ∧ r = ∑ i : Fin k, chord (p i.castSucc) (p i.succ)}
   change sInf lengths = chord S T
