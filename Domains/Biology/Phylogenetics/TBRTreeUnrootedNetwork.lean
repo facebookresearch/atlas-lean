@@ -321,15 +321,10 @@ private theorem emb_insert {X : Type} (A : Diagram X) (u v : A.graph.Vertex) :
   exact ⟨Function.Embedding.refl _, Function.Embedding.some, fun _ => rfl,
     fun _ => Or.inl ⟨rfl, rfl⟩⟩
 
-private theorem optionMap_apply' {α β : Type*} (e : α ↪ β) (x : Option α) :
-    e.optionMap x = x.map e := rfl
-
-private theorem trans_apply' {α β γ : Type*} (e : α ↪ β) (f : β ↪ γ) (x : α) :
-    (e.trans f) x = f (e x) := rfl
-
-private theorem some_apply' {α : Type*} (x : α) : Function.Embedding.some x = some x := rfl
-
-attribute [local simp] optionMap_apply' trans_apply' some_apply' Equiv.toEmbedding_apply
+private def endpointsMatch {X : Type} (A B : Diagram X) (v : A.graph.Vertex → B.graph.Vertex)
+    (e : A.graph.Edge → B.graph.Edge) (t : A.graph.Edge) : Prop :=
+  (v (A.graph.end₁ t) = B.graph.end₁ (e t) ∧ v (A.graph.end₂ t) = B.graph.end₂ (e t)) ∨
+    (v (A.graph.end₁ t) = B.graph.end₂ (e t) ∧ v (A.graph.end₂ t) = B.graph.end₁ (e t))
 
 -- Subdividing an edge outside the embedded image needs no change in the source. If the edge is
 -- in the image, subdivide its preimage once. The two segment names are interchanged if the
@@ -347,35 +342,35 @@ private theorem emb_subdivide {X : Type} {A B : Diagram X} (h : A.SubgraphEmbedd
     rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
     · refine ⟨v.optionMap, e.optionMap, labs, ?_⟩
       intro t
+      change endpointsMatch (A.subdivide a) (B.subdivide (e a)) (Option.map v) (Option.map e) t
       cases t with
       | none => exact Or.inl ⟨rfl, congrArg some h₂⟩
       | some t =>
         by_cases ht : t = a
         · subst t
-          left
-          simpa [Diagram.subdivide] using h₁
+          simpa [endpointsMatch, Diagram.subdivide] using h₁
         · have ht' : e t ≠ e a := fun hg => ht (e.injective hg)
-          simpa [Diagram.subdivide, ht, ht'] using he t
+          simpa [endpointsMatch, Diagram.subdivide, ht, ht'] using he t
     · let perm := Equiv.swap (none : Option B.graph.Edge) (some (e a))
       refine ⟨v.optionMap, e.optionMap.trans perm.toEmbedding, labs, ?_⟩
       intro t
+      change endpointsMatch (A.subdivide a) (B.subdivide (e a)) (Option.map v)
+        (fun z => perm (Option.map e z)) t
       cases t with
-      | none =>
-        right
-        simpa [Diagram.subdivide, perm] using h₂
+      | none => simpa [endpointsMatch, Diagram.subdivide, perm] using h₂
       | some t =>
         by_cases ht : t = a
         · subst t
-          right
-          simpa [Diagram.subdivide, perm] using h₁
+          simpa [endpointsMatch, Diagram.subdivide, perm] using h₁
         · have ht' : e t ≠ e a := fun hg => ht (e.injective hg)
           have hs : perm (some (e t)) = some (e t) :=
             Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using ht')
-          simpa [Diagram.subdivide, ht, ht', hs] using he t
+          simpa [endpointsMatch, Diagram.subdivide, ht, ht', hs] using he t
   · refine ⟨A, Or.inl rfl, v.trans Function.Embedding.some, e.trans Function.Embedding.some,
       fun x => congrArg some (hl x), fun a => ?_⟩
     have ha : e a ≠ b := fun hh => hb ⟨a, hh⟩
-    simpa [Diagram.subdivide, ha] using he a
+    change endpointsMatch A (B.subdivide b) (fun z => some (v z)) (fun t => some (e t)) a
+    simpa [endpointsMatch, Diagram.subdivide, ha] using he a
 
 private theorem display_into_attachment {X : Type} {M N T : Network X}
     (hd : Displays M T) (ha : M.val.Attaches N.val) : Displays N T := by
