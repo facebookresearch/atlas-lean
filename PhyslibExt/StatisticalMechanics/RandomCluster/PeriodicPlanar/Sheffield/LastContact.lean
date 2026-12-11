@@ -49,6 +49,31 @@ namespace StatMech.FK.PeriodicPlanar.ContinuousHalfPlaneCrosscut
 
 /-! ## A. First and last contacts -/
 
+/-- Let `P` be a side of the line `{z i = a}`: a condition on the `i`-th coordinate that holds
+at `a` and such that every path from a point in `P` to a point outside `P` meets the line. If
+`P (gamma e i)` holds and `t` lies between `e` and every parameter `v` with `gamma v i = a`, then
+`P (z i)` holds for every point `z` of `gamma` between `e` and `t`. -/
+private lemma forall_side_of_nearest_line_contact
+    {start finish : Fin 2 -> Real} (gamma : Path start finish)
+    (i : Fin 2) (a : Real) (P : Real -> Prop) (hPa : P a)
+    (hivt : forall {x y : Fin 2 -> Real} (p : Path x y), P (x i) -> ¬ P (y i) ->
+      exists s, p s i = a)
+    (e t : unitInterval) (he : P (gamma e i))
+    (hnearest : forall v : unitInterval, gamma v i = a -> t ∈ uIcc e v) :
+    forall z : Fin 2 -> Real, z ∈ gamma '' uIcc e t -> P (z i) := by
+  rintro _ ⟨u, hu, rfl⟩
+  by_contra hnot
+  obtain ⟨s, hs⟩ := hivt (gamma.subpath e u) (by simpa using he) (by simpa using hnot)
+  obtain ⟨v, hv, hvs⟩ : gamma.subpath e u s ∈ gamma '' uIcc e u :=
+    Path.range_subpath gamma e u ▸ mem_range_self s
+  have hvLine : gamma v i = a := by
+    rw [hvs]
+    exact hs
+  have huv : u = v :=
+    Set.eq_of_mem_uIcc_of_mem_uIcc' (uIcc_subset_uIcc_left (hnearest v hvLine) hu) hv
+  have huLine : gamma u i = a := by simpa [huv] using hvLine
+  exact hnot (by rwa [huLine])
+
 lemma exists_first_line_contact_prefix_in_halfPlane
     {start finish : Fin 2 -> Real} (gamma : Path start finish)
     (i : Fin 2) (a : Real) (hstart : start i <= a)
@@ -62,27 +87,13 @@ lemma exists_first_line_contact_prefix_in_halfPlane
   obtain ⟨u, hu⟩ := exists_parameter_coord_eq gamma i a hstart hfinish
   obtain ⟨t, ht, htfirst⟩ :=
     exists_first_parameter_coord_eq gamma i a ⟨u, hu⟩
-  refine ⟨t, ht, htfirst, ?_, ?_⟩
-  · rw [Path.range_subpath]
-    exact image_subset_range _ _
-  · intro z hz
-    rw [Path.range_subpath_of_le gamma 0 t t.2.1] at hz
-    obtain ⟨u, huIcc, rfl⟩ := hz
-    by_contra hnot
-    have huAbove : a <= gamma u i := (lt_of_not_ge hnot).le
-    obtain ⟨s, hs⟩ := exists_parameter_coord_eq
-      (gamma.subpath 0 u) i a (by simpa using hstart) huAbove
-    have hsMem : gamma.subpath 0 u s ∈
-        Set.range (gamma.subpath 0 u) := ⟨s, rfl⟩
-    rw [Path.range_subpath_of_le gamma 0 u u.2.1] at hsMem
-    obtain ⟨v, hvIcc, hv⟩ := hsMem
-    have hvLine : gamma v i = a := by
-      rw [hv]
-      exact hs
-    have hvFirst : t <= v := htfirst v hvLine
-    have huv : u = v := le_antisymm (huIcc.2.trans hvFirst) hvIcc.2
-    have huLine : gamma u i = a := by simpa [huv] using hvLine
-    exact (lt_of_not_ge hnot).ne' huLine
+  refine ⟨t, ht, htfirst, ?_⟩
+  rw [Path.range_subpath]
+  exact ⟨image_subset_range _ _,
+    forall_side_of_nearest_line_contact gamma i a (· <= a) le_rfl
+      (fun p hx hy => exists_parameter_coord_eq p i a hx (not_le.mp hy).le)
+      0 t (by simpa using hstart)
+      (fun v hv => mem_uIcc_of_le unitInterval.nonneg' (htfirst v hv))⟩
 
 lemma exists_last_line_contact_suffix_in_halfPlane
     {start finish : Fin 2 -> Real} (gamma : Path start finish)
@@ -97,27 +108,13 @@ lemma exists_last_line_contact_suffix_in_halfPlane
   obtain ⟨u, hu⟩ := exists_parameter_coord_eq gamma i a hstart hfinish
   obtain ⟨t, ht, htlast⟩ :=
     exists_last_parameter_coord_eq gamma i a ⟨u, hu⟩
-  refine ⟨t, ht, htlast, ?_, ?_⟩
-  · rw [Path.range_subpath]
-    exact image_subset_range _ _
-  · intro z hz
-    rw [Path.range_subpath_of_le gamma t 1 t.2.2] at hz
-    obtain ⟨u, huIcc, rfl⟩ := hz
-    by_contra hnot
-    have huBelow : gamma u i <= a := (lt_of_not_ge hnot).le
-    obtain ⟨s, hs⟩ := exists_parameter_coord_eq
-      (gamma.subpath u 1) i a huBelow (by simpa using hfinish)
-    have hsMem : gamma.subpath u 1 s ∈
-        Set.range (gamma.subpath u 1) := ⟨s, rfl⟩
-    rw [Path.range_subpath_of_le gamma u 1 u.2.2] at hsMem
-    obtain ⟨v, hvIcc, hv⟩ := hsMem
-    have hvLine : gamma v i = a := by
-      rw [hv]
-      exact hs
-    have hvLast : v <= t := htlast v hvLine
-    have huv : u = v := le_antisymm hvIcc.1 (hvLast.trans huIcc.1)
-    have huLine : gamma u i = a := by simpa [huv] using hvLine
-    exact (lt_of_not_ge hnot).ne huLine
+  refine ⟨t, ht, htlast, ?_⟩
+  rw [Path.range_subpath, uIcc_comm]
+  exact ⟨image_subset_range _ _,
+    forall_side_of_nearest_line_contact gamma i a (a <= ·) le_rfl
+      (fun p hx hy => exists_parameter_coord_eq_of_ge p i a hx (not_le.mp hy).le)
+      1 t (by simpa using hfinish)
+      (fun v hv => mem_uIcc_of_ge (htlast v hv) unitInterval.le_one')⟩
 
 lemma exists_first_line_contact_prefix_in_upperHalfPlane
     {start finish : Fin 2 -> Real} (gamma : Path start finish)
@@ -133,27 +130,13 @@ lemma exists_first_line_contact_prefix_in_upperHalfPlane
     gamma i a hstart hfinish
   obtain ⟨t, ht, htfirst⟩ :=
     exists_first_parameter_coord_eq gamma i a ⟨u, hu⟩
-  refine ⟨t, ht, htfirst, ?_, ?_⟩
-  · rw [Path.range_subpath]
-    exact image_subset_range _ _
-  · intro z hz
-    rw [Path.range_subpath_of_le gamma 0 t t.2.1] at hz
-    obtain ⟨u, huIcc, rfl⟩ := hz
-    by_contra hnot
-    have huBelow : gamma u i <= a := (lt_of_not_ge hnot).le
-    obtain ⟨s, hs⟩ := exists_parameter_coord_eq_of_ge
-      (gamma.subpath 0 u) i a (by simpa using hstart) huBelow
-    have hsMem : gamma.subpath 0 u s ∈
-        Set.range (gamma.subpath 0 u) := ⟨s, rfl⟩
-    rw [Path.range_subpath_of_le gamma 0 u u.2.1] at hsMem
-    obtain ⟨v, hvIcc, hv⟩ := hsMem
-    have hvLine : gamma v i = a := by
-      rw [hv]
-      exact hs
-    have hvFirst : t <= v := htfirst v hvLine
-    have huv : u = v := le_antisymm (huIcc.2.trans hvFirst) hvIcc.2
-    have huLine : gamma u i = a := by simpa [huv] using hvLine
-    exact (lt_of_not_ge hnot).ne huLine
+  refine ⟨t, ht, htfirst, ?_⟩
+  rw [Path.range_subpath]
+  exact ⟨image_subset_range _ _,
+    forall_side_of_nearest_line_contact gamma i a (a <= ·) le_rfl
+      (fun p hx hy => exists_parameter_coord_eq_of_ge p i a hx (not_le.mp hy).le)
+      0 t (by simpa using hstart)
+      (fun v hv => mem_uIcc_of_le unitInterval.nonneg' (htfirst v hv))⟩
 
 lemma exists_last_line_contact_suffix_in_lowerHalfPlane
     {start finish : Fin 2 -> Real} (gamma : Path start finish)
@@ -169,29 +152,66 @@ lemma exists_last_line_contact_suffix_in_lowerHalfPlane
     gamma i a hstart hfinish
   obtain ⟨t, ht, htlast⟩ :=
     exists_last_parameter_coord_eq gamma i a ⟨u, hu⟩
-  refine ⟨t, ht, htlast, ?_, ?_⟩
-  · rw [Path.range_subpath]
-    exact image_subset_range _ _
-  · intro z hz
-    rw [Path.range_subpath_of_le gamma t 1 t.2.2] at hz
-    obtain ⟨u, huIcc, rfl⟩ := hz
-    by_contra hnot
-    have huAbove : a <= gamma u i := (lt_of_not_ge hnot).le
-    obtain ⟨s, hs⟩ := exists_parameter_coord_eq_of_ge
-      (gamma.subpath u 1) i a huAbove (by simpa using hfinish)
-    have hsMem : gamma.subpath u 1 s ∈
-        Set.range (gamma.subpath u 1) := ⟨s, rfl⟩
-    rw [Path.range_subpath_of_le gamma u 1 u.2.2] at hsMem
-    obtain ⟨v, hvIcc, hv⟩ := hsMem
-    have hvLine : gamma v i = a := by
-      rw [hv]
-      exact hs
-    have hvLast : v <= t := htlast v hvLine
-    have huv : u = v := le_antisymm hvIcc.1 (hvLast.trans huIcc.1)
-    have huLine : gamma u i = a := by simpa [huv] using hvLine
-    exact (lt_of_not_ge hnot).ne' huLine
+  refine ⟨t, ht, htlast, ?_⟩
+  rw [Path.range_subpath, uIcc_comm]
+  exact ⟨image_subset_range _ _,
+    forall_side_of_nearest_line_contact gamma i a (· <= a) le_rfl
+      (fun p hx hy => exists_parameter_coord_eq p i a hx (not_le.mp hy).le)
+      1 t (by simpa using hfinish)
+      (fun v hv => mem_uIcc_of_ge (htlast v hv) unitInterval.le_one')⟩
 
 /-! ## B. Excursions above and below a line -/
+
+/-- Let `pref = gamma.subpath 0 t` and `suff = gamma.subpath t 1`, and let `P` be a condition on
+the `i`-th coordinate. Given a contact `s` of `pref` with the line `{z i = a}` such that
+`pref.subpath s 1` lies in `range pref` and satisfies `P`, and a contact `u` of `suff` with the
+line such that `suff.subpath 0 u` lies in `range suff` and satisfies `P`, these two pieces are
+paths from the line to `gamma t` and from `gamma t` to the line, both inside `range gamma` and
+satisfying `P`. -/
+private lemma exists_line_excursion_of_contacts
+    {start finish : Fin 2 -> Real} (gamma : Path start finish)
+    (i : Fin 2) (a : Real) (P : Real -> Prop) (t s u : unitInterval)
+    (hs : gamma.subpath 0 t s i = a)
+    (hsRange : Set.range ((gamma.subpath 0 t).subpath s 1) <= Set.range (gamma.subpath 0 t))
+    (hsHalf : forall z : Fin 2 -> Real,
+      z ∈ Set.range ((gamma.subpath 0 t).subpath s 1) -> P (z i))
+    (hu : gamma.subpath t 1 u i = a)
+    (huRange : Set.range ((gamma.subpath t 1).subpath 0 u) <= Set.range (gamma.subpath t 1))
+    (huHalf : forall z : Fin 2 -> Real,
+      z ∈ Set.range ((gamma.subpath t 1).subpath 0 u) -> P (z i)) :
+    (∃ (lo hi : Fin 2 -> Real)
+      (lower : Path lo (gamma t)) (upper : Path (gamma t) hi),
+      lo i = a /\ hi i = a /\
+      Set.range lower <= Set.range gamma /\
+      Set.range upper <= Set.range gamma /\
+      (forall z : Fin 2 -> Real, z ∈ Set.range lower -> P (z i)) /\
+      (forall z : Fin 2 -> Real, z ∈ Set.range upper -> P (z i))) := by
+  let pref := gamma.subpath 0 t
+  let suff := gamma.subpath t 1
+  let lower : Path (pref s) (gamma t) :=
+    (pref.subpath s 1).cast rfl (by simp [pref])
+  let upper : Path (gamma t) (suff u) :=
+    (suff.subpath 0 u).cast (by simp [suff]) rfl
+  have hlowerCoe : (lower : unitInterval -> Fin 2 -> Real) =
+      pref.subpath s 1 := by
+    rfl
+  have hupperCoe : (upper : unitInterval -> Fin 2 -> Real) =
+      suff.subpath 0 u := by
+    rfl
+  have hsubpathRange : forall x y : unitInterval,
+      Set.range (gamma.subpath x y) <= Set.range gamma := by
+    intro x y
+    rw [Path.range_subpath]
+    exact image_subset_range _ _
+  refine ⟨pref s, suff u, lower, upper, hs, hu, ?_, ?_, ?_, ?_⟩
+  · rw [hlowerCoe]
+    exact hsRange.trans (hsubpathRange 0 t)
+  · rw [hupperCoe]
+    exact huRange.trans (hsubpathRange t 1)
+  · rw [hlowerCoe]
+    exact hsHalf
+  · rw [hupperCoe]
+    exact huHalf
 
 lemma exists_upper_line_excursion
     {start finish : Fin 2 -> Real} (gamma : Path start finish)
@@ -205,41 +225,14 @@ lemma exists_upper_line_excursion
       Set.range upper <= Set.range gamma /\
       (forall z : Fin 2 -> Real, z ∈ Set.range lower -> a <= z i) /\
       (forall z : Fin 2 -> Real, z ∈ Set.range upper -> a <= z i)) := by
-  let pref := gamma.subpath 0 t
-  let suff := gamma.subpath t 1
   obtain ⟨s, hs, _hsLast, hsRange, hsHalf⟩ :=
     exists_last_line_contact_suffix_in_halfPlane
-      pref i a (by simpa [pref] using hstart) (by simpa [pref] using ht)
+      (gamma.subpath 0 t) i a (by simpa using hstart) (by simpa using ht)
   obtain ⟨u, hu, _huFirst, huRange, huHalf⟩ :=
     exists_first_line_contact_prefix_in_upperHalfPlane
-      suff i a (by simpa [suff] using ht) (by simpa [suff] using hfinish)
-  let lower : Path (pref s) (gamma t) :=
-    (pref.subpath s 1).cast rfl (by simp [pref])
-  let upper : Path (gamma t) (suff u) :=
-    (suff.subpath 0 u).cast (by simp [suff]) rfl
-  have hlowerCoe : (lower : unitInterval -> Fin 2 -> Real) =
-      pref.subpath s 1 := by
-    rfl
-  have hupperCoe : (upper : unitInterval -> Fin 2 -> Real) =
-      suff.subpath 0 u := by
-    rfl
-  have hprefRange : Set.range pref <= Set.range gamma := by
-    dsimp [pref]
-    rw [Path.range_subpath]
-    exact image_subset_range _ _
-  have hsuffRange : Set.range suff <= Set.range gamma := by
-    dsimp [suff]
-    rw [Path.range_subpath]
-    exact image_subset_range _ _
-  refine ⟨pref s, suff u, lower, upper, hs, hu, ?_, ?_, ?_, ?_⟩
-  · rw [hlowerCoe]
-    exact hsRange.trans hprefRange
-  · rw [hupperCoe]
-    exact huRange.trans hsuffRange
-  · rw [hlowerCoe]
-    exact hsHalf
-  · rw [hupperCoe]
-    exact huHalf
+      (gamma.subpath t 1) i a (by simpa using ht) (by simpa using hfinish)
+  exact exists_line_excursion_of_contacts gamma i a (a <= ·) t s u
+    hs hsRange hsHalf hu huRange huHalf
 
 lemma exists_lower_line_excursion
     {start finish : Fin 2 -> Real} (gamma : Path start finish)
@@ -253,41 +246,14 @@ lemma exists_lower_line_excursion
       Set.range upper <= Set.range gamma /\
       (forall z : Fin 2 -> Real, z ∈ Set.range lower -> z i <= a) /\
       (forall z : Fin 2 -> Real, z ∈ Set.range upper -> z i <= a)) := by
-  let pref := gamma.subpath 0 t
-  let suff := gamma.subpath t 1
   obtain ⟨s, hs, _hsLast, hsRange, hsHalf⟩ :=
     exists_last_line_contact_suffix_in_lowerHalfPlane
-      pref i a (by simpa [pref] using hstart) (by simpa [pref] using ht)
+      (gamma.subpath 0 t) i a (by simpa using hstart) (by simpa using ht)
   obtain ⟨u, hu, _huFirst, huRange, huHalf⟩ :=
     exists_first_line_contact_prefix_in_halfPlane
-      suff i a (by simpa [suff] using ht) (by simpa [suff] using hfinish)
-  let lower : Path (pref s) (gamma t) :=
-    (pref.subpath s 1).cast rfl (by simp [pref])
-  let upper : Path (gamma t) (suff u) :=
-    (suff.subpath 0 u).cast (by simp [suff]) rfl
-  have hlowerCoe : (lower : unitInterval -> Fin 2 -> Real) =
-      pref.subpath s 1 := by
-    rfl
-  have hupperCoe : (upper : unitInterval -> Fin 2 -> Real) =
-      suff.subpath 0 u := by
-    rfl
-  have hprefRange : Set.range pref <= Set.range gamma := by
-    dsimp [pref]
-    rw [Path.range_subpath]
-    exact image_subset_range _ _
-  have hsuffRange : Set.range suff <= Set.range gamma := by
-    dsimp [suff]
-    rw [Path.range_subpath]
-    exact image_subset_range _ _
-  refine ⟨pref s, suff u, lower, upper, hs, hu, ?_, ?_, ?_, ?_⟩
-  · rw [hlowerCoe]
-    exact hsRange.trans hprefRange
-  · rw [hupperCoe]
-    exact huRange.trans hsuffRange
-  · rw [hlowerCoe]
-    exact hsHalf
-  · rw [hupperCoe]
-    exact huHalf
+      (gamma.subpath t 1) i a (by simpa using ht) (by simpa using hfinish)
+  exact exists_line_excursion_of_contacts gamma i a (· <= a) t s u
+    hs hsRange hsHalf hu huRange huHalf
 
 /-- An excursion of the path from the line `{z i = a}` back to it, staying in `{z i ≥ a}`, as a
 single path. Derived from `exists_upper_line_excursion` by concatenation. -/
