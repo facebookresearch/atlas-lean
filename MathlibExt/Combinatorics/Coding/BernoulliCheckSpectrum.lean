@@ -19,9 +19,11 @@ import Mathlib.Tactic
 /-!
 # Expected weight spectrum of an independent Bernoulli check matrix
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231, asks for the expected
+spectrum in the sparse Bernoulli ensemble. Here the finite formula is proved for any entry bias
+and used for a first-moment existence criterion, without a row-weight guarantee.
 -/
 
 public section
@@ -59,9 +61,11 @@ private theorem mass_nonneg {p : ℝ} (hp : p ∈ Set.Icc 0 1) {m n : ℕ}
 $0\le p\le1$, this PMF gives each binary matrix the product of its entry masses: $p$ for each
 one and $1-p$ for each zero. Row and column sums are not fixed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231 (independent-entry model).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15, pp. 230–231, specifies independent entries
+of bias $c\ln(n)/n$. Here the matrix PMF is defined for every $0\le p\le1$ and arbitrary matrix
+dimensions.
 -/
 noncomputable def matrixLaw (m n : ℕ) (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
     PMF (Matrix (Fin m) (Fin n) (ZMod 2)) :=
@@ -106,9 +110,11 @@ weight $w$ over the binary field. With $m$ independent rows and independent Bern
 of parameter $p\in[0,1]$, the probability of syndrome zero is $((1+(1-2p)^w)/2)^m$. This is
 a finite sum of the actual PMF over the event, using real masses.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231 (parity probability). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231, asks for the mean weight
+spectrum. Here the zero-syndrome probability is derived separately for each fixed word at
+arbitrary Bernoulli bias. -/
 theorem probability_mulVec_zero (m : ℕ) {n : ℕ} {p : ℝ} (hp : p ∈ Set.Icc 0 1)
     (x : Fin n → ZMod 2) :
     (∑ H : Matrix (Fin m) (Fin n) (ZMod 2) with H *ᵥ x = 0, (matrixLaw m n p hp H).toReal) =
@@ -151,9 +157,11 @@ private theorem count_weight (n w : ℕ) :
 i.i.d. entries of parameter $0\le p\le1$, the expected number of kernel words of natural weight
 $w$ is $\binom nw((1+(1-2p)^w)/2)^m$. The zero word counts at $w=0$, and $w>n$ gives zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231 (weight enumerator in mean).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231, asks for this expectation
+for weights through $n$ in the sparse setting. Here it is proved for arbitrary $m,n$, all
+$p\in[0,1]$, and every natural weight, with zero count above $n$.
 -/
 theorem expected_weight_count (m n w : ℕ) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     (∑ H : Matrix (Fin m) (Fin n) (ZMod 2), (matrixLaw m n p hp H).toReal *
@@ -178,10 +186,11 @@ If the sum of the expected kernel counts at weights $1$ through $r$ is less than
 binary $m\times n$ matrix of positive probability under the independent Bernoulli law has no
 nonzero kernel word of weight at most $r$. No deterministic row-weight bound is implied.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231 (finite first-moment
-consequence). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.7, Exercise 11.15(2), pp. 230–231, asks for the mean weight
+counts. Here a finite sum below one gives a positive-probability matrix with no word in the
+specified weight range; this is not the sparse asymptotic construction. -/
 theorem exists_no_low_weight (m n r : ℕ) {p : ℝ} (hp : p ∈ Set.Icc 0 1)
     (hs : (∑ w ∈ Icc 1 r, (n.choose w : ℝ) * ((1 + (1 - 2 * p) ^ w) / 2) ^ m) < 1) :
     ∃ H : Matrix (Fin m) (Fin n) (ZMod 2), matrixLaw m n p hp H ≠ 0 ∧
