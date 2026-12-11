@@ -92,7 +92,7 @@ theorem invasionRate_mixture {n m k : ℕ} (h : Fin n → State n m → ℝ)
     invasionRate h (∑ j, (w j : ℝ≥0∞) • μ j) i = ∑ j, (w j : ℝ) * invasionRate h (μ j) i := by
   unfold invasionRate
   rw [integral_finsetSum_measure (fun j _ => (hint j).smul_measure (by simp))]
-  simp [integral_smul_measure]
+  simp only [integral_smul_measure, ENNReal.coe_toReal, smul_eq_mul]
 
 /-- The mean drift of the negative weighted log densities is the negative weighted sum of
 invasion rates: integrate `−∑ᵢ pᵢ hᵢ` where `hᵢ` is the Itô-corrected per-capita drift. This
@@ -129,7 +129,7 @@ theorem generator_neg_weighted_log {n m : ℕ} (f g : Fin n → State n m → �
   rw [deriv_inv]
   unfold logGrowth
   field_simp
-  <;> ring
+  ring
 
 private noncomputable def payoff {n : ℕ} (r : Fin n → ℝ) : (Fin n → ℝ) →ₗ[ℝ] ℝ where
   toFun p := r ⬝ᵥ p
@@ -156,17 +156,18 @@ theorem invasion_criterion_iff_weighted {n : ℕ} {C : Set (Fin n → ℝ)}
   · intro hinv
     let W : Set (Fin n → ℝ) := Icc 0 1
     have hW : Convex ℝ W := convex_Icc _ _
+    have swap (q : Fin n → ℝ) : (fun x : Fin n → ℝ => x ⬝ᵥ q) = (payoff q : _ → ℝ) :=
+      funext fun x => dotProduct_comm x q
     obtain ⟨r, hr, p, hp, hs⟩ := Sion.exists_isSaddlePointOn
       (f := fun r p : Fin n → ℝ => r ⬝ᵥ p) hne hconv hcompact
-      (fun q _ => by simpa only [dotProduct_comm _ q] using
-        (continuous_payoff q).continuousOn.lowerSemicontinuousOn (s := C))
-      (fun q _ => by simpa only [dotProduct_comm _ q] using ((payoff q).convexOn hconv).quasiconvexOn)
+      (fun q _ => (swap q).symm ▸ (continuous_payoff q).continuousOn.lowerSemicontinuousOn)
+      (fun q _ => (swap q).symm ▸ ((payoff q).convexOn hconv).quasiconvexOn)
       hW (show W.Nonempty from ⟨0, le_rfl, zero_le_one⟩) isCompact_Icc
       (fun v _ => (continuous_payoff v).continuousOn.upperSemicontinuousOn)
       (fun v _ => ((payoff v).concaveOn hW).quasiconcaveOn)
     obtain ⟨i, hi⟩ := hinv r hr
     have he : Pi.single i (1 : ℝ) ∈ W := by
-      constructor <;> intro j <;> by_cases hij : j = i <;> simp [Pi.single_apply, hij, eq_comm]
+      constructor <;> intro j <;> by_cases hij : j = i <;> simp [hij]
     have hmin (v) (hv : v ∈ C) : r i ≤ v ⬝ᵥ p := by
       simpa only [dotProduct_single_one] using hs v hv _ he
     obtain ⟨u, _, hu⟩ := hcompact.exists_isMinOn hne (continuous_payoff (fun _ => 1)).continuousOn
@@ -183,7 +184,8 @@ theorem invasion_criterion_iff_weighted {n : ℕ} {C : Set (Fin n → ℝ)}
     linarith [neg_abs_le (payoff (fun _ => 1) u)]
   · rintro ⟨p, hp, h⟩ r hr
     by_contra! hn
-    have hnon : p ⬝ᵥ r ≤ 0 := Finset.sum_nonpos fun i _ => mul_nonpos_of_nonneg_of_nonpos (hp i).le (hn i)
+    have hnon : p ⬝ᵥ r ≤ 0 :=
+      Finset.sum_nonpos fun i _ => mul_nonpos_of_nonneg_of_nonpos (hp i).le (hn i)
     linarith [h r hr]
 
 /-- Suppose the vectors of integrated log-growth rates of **all** invariant boundary probabilities
