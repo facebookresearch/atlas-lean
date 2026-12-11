@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosMinimumOverlapConstantUpperBoundYKLBMWKCZGS2026TTTDiscoverHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e311ef1828abb258673a69b00d6a7fe22e178f2890c7e7dd876865abddd8bc86", "rationale": "Moved `upperBound_YKLBMWKCZGS2026_TTTDiscover` from WantedExt/NumberTheory/ErdosMinimumOverlapConstantWanted.lean when `upperBound_YKLBMWKCZGS2026_TTTDiscover_holds` was proved, preserving their names, definitions and statements. Also: add the attribution block for the step heights adapted from the TTT-Discover data file, and import only the module that defines the constant. Also: Add a dated status line to the docstring of upperBound_YKLBMWKCZGS2026_TTTDiscover_holds: the Lean statement is proved in this library. Also: Give the docstring of upperBound_YKLBMWKCZGS2026_TTTDiscover_holds a neutral bold title."}
-  ]
-}
