@@ -14,9 +14,12 @@ public import Mathlib.Data.Fintype.BigOperators
 /-!
 # State complexity of exact majority reporting on insertion streams
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.5, Definition 22.5.3 and Theorem 22.5.4, p. 424.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.5, Definition 22.5.3 and Theorem 22.5.4, p. 424. The book
+states an asymptotic space lower bound for deterministic exact hot-item reporting. Here
+strict-majority reporting on insertion-only streams already requires exponentially many states
+in the universe size.
 -/
 
 namespace Cslib.Algorithms.Streaming
@@ -46,10 +49,12 @@ from `report`. If on every stream this set consists exactly of the items occurri
 half the time, the state set has at least $2^m$ elements. Thus a fixed-width state
 representation requires at least $m$ bits.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.5, Definition 22.5.3 and Theorem 22.5.4, p. 424 (exact
-reporting at threshold $1/2$, restricted to unit insertions). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §22.5, Definition 22.5.3 and Theorem 22.5.4, p. 424. The book
+states a linear-space lower bound for exact one-pass reporting. Here the unit-insertion case
+d=2 is proved by distinguishing at least 2^m states for a universe of 2m items, giving the
+explicit m-bit bound. -/
 public theorem two_pow_le_card_of_exact_majority {m : ℕ} (hm : 1 ≤ m) {State : Type*}
     [Fintype State] (init : State) (step : State → Fin m × Bool → State)
     (report : State → Finset (Fin m × Bool))
