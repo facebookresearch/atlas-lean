@@ -64,14 +64,14 @@ Sources: Billiard and Tran, arXiv:1010.2984, (3.1), (3.7), (3.15); derived here 
 theorem drift_eq_zero_iff {d b x y : ℝ} (hd : 0 < d) :
     drift d b x y = (0, 0) ↔ (x = 0 ∧ y = 0) ∨ (0 < x ∧ y = x ∧ b = d * x) := by
   by_cases h : 0 < x ∧ 0 < y
-  · simp only [drift, if_pos h, Prod.mk.injEq, sub_eq_zero]
+  · simp only [drift, ite_eq_left h, Prod.mk.injEq, sub_eq_zero]
     constructor
     · rintro ⟨h₁, h₂⟩
       exact Or.inr ⟨h.1, mul_left_cancel₀ hd.ne' (h₂.symm.trans h₁), h₁⟩
     · rintro (⟨h₀, -⟩ | ⟨-, rfl, hb⟩)
       · exact (h.1.ne' h₀).elim
       · exact ⟨hb, hb⟩
-  · simp only [drift, if_neg h, Prod.mk.injEq, zero_sub, neg_eq_zero, mul_eq_zero,
+  · simp only [drift, ite_eq_right h, Prod.mk.injEq, zero_sub, neg_eq_zero, mul_eq_zero,
       hd.ne', false_or]
     constructor
     · exact Or.inl
@@ -109,7 +109,7 @@ Sources: Billiard and Tran, arXiv:1010.2984, (3.2)–(3.3). -/
 theorem wright_drift_modes (r d : ℝ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     let v := drift d (interiorBirth .wright r x y) x y
     v.1 + v.2 = (r - d) * (x + y) ∧ v.1 - v.2 = -d * (x - y) := by
-  simp only [drift, if_pos (And.intro hx hy), interiorBirth]
+  simp only [drift, ite_eq_left (And.intro hx hy), interiorBirth]
   constructor <;> ring
 
 /-- On the positive diagonal `x=y` with `α,β,d>0` and `d<r<d(1+β)`, the dependence model's
@@ -127,14 +127,14 @@ theorem diagonal_allee_threshold {r d α β x : ℝ} (hd : 0 < d) (ha : 0 < α) 
   have h1 : 1 < β * d / (r - d) := (lt_div_iff₀ hrd).2 (by linarith)
   have he := Real.exp_pos (α * x)
   have hden : 0 < Real.exp (α * x) + β := by positivity
-  simp only [drift, if_pos (And.intro hx hx)]
-  refine ⟨div_pos (Real.log_pos h1) ha, rfl, ?_, ?_⟩
+  simp only [drift, ite_eq_left (And.intro hx hx)]
+  refine ⟨div_pos (Real.log_pos h1) ha, trivial, ?_, ?_⟩
   · rw [← sub_mul, mul_pos_iff_of_pos_right hx, sub_pos, lt_div_iff₀ hden,
       div_lt_iff₀ ha, mul_comm x α, Real.log_lt_iff_lt_exp hk, div_lt_iff₀ hrd]
     constructor <;> intro h <;> linarith
   · rw [← sub_mul, mul_eq_zero, or_iff_left hx.ne', sub_eq_zero, div_eq_iff hden.ne',
       eq_div_iff ha.ne', mul_comm x α]
-    conv_rhs => rw [← Real.exp_inj, Real.exp_log hk, eq_div_iff hrd.ne']
+    conv_rhs => rw [← Real.exp_injective.eq_iff, Real.exp_log hk, eq_div_iff hrd.ne']
     constructor <;> intro h <;> linarith
 
 /-- A first-step Dirichlet operator: on either axis return one; in the interior average `f`
@@ -149,7 +149,7 @@ noncomputable def firstStep (m : MatingLaw) (r d : ℝ) (f : ℕ → ℕ → ℝ
 
 /-- For a nonnegative ovule rate `r` and positive death rate `d`, the probability of hitting
 an axis in at most `n` jumps: start with the axis indicator and apply `firstStep` `n` times.
-Sources: Billiard and Tran, arXiv:1010.2984, §4.1.1 and Figure 8; finite-horizon form derived here. -/
+Sources: Billiard and Tran, arXiv:1010.2984, §4.1.1 and Figure 8; finite horizons derived here. -/
 noncomputable def hitWithin (m : MatingLaw) (r d : ℝ) : ℕ → ℕ → ℕ → ℝ
   | 0, i, j => if i = 0 ∨ j = 0 then 1 else 0
   | n + 1, i, j => firstStep m r d (hitWithin m r d n) i j
@@ -168,7 +168,7 @@ private theorem step_mono (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d
     firstStep m r d f i j ≤ firstStep m r d g i j := by
   have hb := birth_nonneg m hr i j
   unfold firstStep
-  split <;> dsimp only
+  split
   · rfl
   · apply div_le_div_of_nonneg_right _ (by positivity)
     gcongr <;> apply h
@@ -178,7 +178,7 @@ private theorem step_const (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < 
     firstStep m r d (fun _ _ => c) i j = c := by
   have hb := birth_nonneg m hr i j
   have hi' : (0 : ℝ) < i := by exact_mod_cast Nat.pos_of_ne_zero hi
-  simp only [firstStep, hi, hj, false_or, if_false]
+  simp only [firstStep, hi, hj, false_or, ite_false]
   apply (div_eq_iff (by positivity)).2
   ring
 
@@ -209,7 +209,7 @@ private theorem hit_mono (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
   | zero =>
     by_cases h : i = 0 ∨ j = 0
     · rw [hit_axis m r d _ h, hit_axis m r d _ h]
-    · simpa only [hitWithin, if_neg h] using (hit_range m hr hd 1 i j).1
+    · simpa only [hitWithin, ite_eq_right h] using (hit_range m hr hd 1 i j).1
   | succ n ih => exact step_mono m hr hd ih i j
 
 private theorem hit_tendsto (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (i j : ℕ) :
@@ -241,7 +241,7 @@ theorem extinction_firstStep (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 
   have ht := (hit_tendsto m hr hd i j).comp (tendsto_add_atTop_nat 1)
   apply tendsto_nhds_unique ht
   change Tendsto (fun n => firstStep m r d (hitWithin m r d n) i j) atTop _
-  simp only [firstStep, if_neg h]
+  simp only [firstStep, ite_eq_right h]
   exact ((((hit_tendsto m hr hd (i - 1) j).const_mul _).add
     ((hit_tendsto m hr hd i (j - 1)).const_mul _)).add
     (((hit_tendsto m hr hd i (j + 1)).add (hit_tendsto m hr hd (i + 1) j)).const_mul _)).div_const _
@@ -258,12 +258,13 @@ theorem wright_recursion {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) {i j : ℕ}
       r / (2 * (r + d)) * p i (j + 1) + r / (2 * (r + d)) * p (i + 1) j := by
   dsimp only
   rw [extinction_firstStep .wright hr hd i j]
-  simp only [firstStep, hi.ne', hj.ne', false_or, if_false, interiorBirth]
+  simp only [firstStep, hi.ne', hj.ne', false_or, ite_false, interiorBirth]
   have hs : 0 < (i : ℝ) + j := by positivity
   have hc : 0 < r + d := by positivity
   have he : d * ((i : ℝ) + j) + 2 * (r * (i + j) / 2) = (r + d) * (i + j) := by ring
   rw [he]
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-- For either law with `r ≥ 0`, `d > 0`, any nonnegative function `g` above its first-step
 update (hence at least one on the axes) bounds extinction from above at every state. In
@@ -292,5 +293,190 @@ theorem fecundity_two_jump_counterexample :
   have h := (hit_mono .fecundity (by norm_num : (0 : ℝ) ≤ 18) (by norm_num : (0 : ℝ) < 1)
     1 1).ge_of_tendsto (hit_tendsto .fecundity (by norm_num) (by norm_num) 1 1) 2
   linarith
+
+private theorem step_add (m : MatingLaw) {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
+    (f : ℕ → ℕ → ℝ) (c : ℝ) {i j : ℕ} (hi : i ≠ 0) (hj : j ≠ 0) :
+    firstStep m r d (fun x y => f x y + c) i j = firstStep m r d f i j + c := by
+  have hb := birth_nonneg m hr i j
+  have hi' : (0 : ℝ) < i := by exact_mod_cast Nat.pos_of_ne_zero hi
+  simp only [firstStep, hi, hj, false_or, ite_false]
+  have hden : 0 < d * ((i : ℝ) + j) + 2 * interiorBirth m r i j := by positivity
+  field_simp
+  ring
+
+-- A strict subsolution tending to zero at infinity cannot exceed the hitting probability:
+-- any positive excess has a global maximum in the interior, contrary to its strict drift.
+private theorem power_le_extinction_of_strict (m : MatingLaw) {r d q : ℝ} (hr : 0 ≤ r)
+    (hd : 0 < d) (hq : 0 < q) (hq' : q < 1)
+    (hstrict : ∀ i j : ℕ, i ≠ 0 → j ≠ 0 → q ^ (i + j) <
+      firstStep m r d (fun x y => q ^ (x + y)) i j) (i j : ℕ) :
+    q ^ (i + j) ≤ extinction m r d i j := by
+  let e (z : ℕ × ℕ) := q ^ (z.1 + z.2) - extinction m r d z.1 z.2
+  by_contra! h
+  have hpos : 0 < e (i, j) := sub_pos.mpr h
+  obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one hpos hq'
+  let K := N + i + j + 1
+  let S := Finset.range K ×ˢ Finset.range K
+  have memS (x y : ℕ) : (x, y) ∈ S ↔ x < K ∧ y < K := by simp [S]
+  have hstart : (i, j) ∈ S := (memS i j).2 (by dsimp [K]; omega)
+  obtain ⟨⟨a, b⟩, _, hmax⟩ := Finset.exists_max_image S e ⟨_, hstart⟩
+  have hpeak := hmax _ hstart
+  have hglobal (x y : ℕ) : e (x, y) ≤ e (a, b) := by
+    by_cases hm : (x, y) ∈ S
+    · exact hmax _ hm
+    · rw [memS] at hm
+      have hsize : N ≤ x + y := by dsimp [K] at hm; omega
+      have hp := pow_le_pow_of_le_one hq.le hq'.le hsize
+      exact (sub_le_self _ (extinction_mem_unit m hr hd x y).1).trans
+        (hp.trans (hN.le.trans hpeak))
+  have haxis : ¬(a = 0 ∨ b = 0) := by
+    intro hab
+    have he : e (a, b) ≤ 0 := by
+      dsimp only [e]; rw [extinction_axis m r d hab]
+      exact sub_nonpos.mpr (pow_le_one₀ hq.le hq'.le)
+    exact (hpos.trans_le hpeak).not_ge he
+  obtain ⟨ha, hb⟩ := not_or.mp haxis
+  have hc := step_mono m hr hd (f := fun x y => q ^ (x + y))
+    (g := fun x y => extinction m r d x y + e (a, b))
+    (fun x y => by have hh := hglobal x y; dsimp only [e] at hh ⊢; linarith) a b
+  rw [step_add m hr hd _ _ ha hb, ← extinction_firstStep m hr hd a b] at hc
+  have hs := hstrict a b ha hb
+  dsimp only [e] at hc
+  linarith
+
+-- At an interior state a jump changes the total by ±1. The geometric test function has
+-- positive drift exactly when the death intensity exceeds q times the total birth intensity.
+private theorem strict_power (m : MatingLaw) {r d q : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
+    (hq : 0 < q) (hq' : q < 1) {i j : ℕ} (hi : i ≠ 0) (hj : j ≠ 0)
+    (hb : 2 * interiorBirth m r i j * q < d * (i + j)) :
+    q ^ (i + j) < firstStep m r d (fun x y => q ^ (x + y)) i j := by
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
+  have hB := birth_nonneg m hr (i + 1) (j + 1)
+  simp only [firstStep, Nat.succ_ne_zero, false_or, ite_false, Nat.add_one_sub_one]
+  apply (lt_div_iff₀ (by positivity)).2
+  simp only [pow_add, pow_succ, Nat.cast_succ] at *
+  have hmul := mul_pos (mul_pos (mul_pos (pow_pos hq i) (pow_pos hq j)) hq)
+    (sub_pos.mpr hq')) (sub_pos.mpr hb)
+  linarith only [hmul]
+
+private theorem power_lower (m : MatingLaw) {r d c q : ℝ} (hr : 0 ≤ r) (hd : 0 < d)
+    (hc : 0 ≤ c) (hcap : ∀ i j : ℕ, 2 * interiorBirth m r i j ≤ c * (i + j))
+    (hq : 0 < q) (hq' : q ≤ 1) (hqd : c * q ≤ d) (i j : ℕ) :
+    q ^ (i + j) ≤ extinction m r d i j := by
+  apply le_of_tendsto (f := 𝓝[<] q) ((continuous_id.pow (i + j)).continuousWithinAt)
+  filter_upwards [Ioo_mem_nhdsLT hq] with t ht
+  apply power_le_extinction_of_strict m hr hd ht.1 (ht.2.trans_le hq') _ i j
+  intro x y hx hy
+  apply strict_power m hr hd ht.1 (ht.2.trans_le hq') hx hy
+  have hx' : (0 : ℝ) < x := by exact_mod_cast Nat.pos_of_ne_zero hx
+  have hct : c * t < d := by
+    rcases hc.eq_or_lt with hc0 | hc0
+    · simpa [← hc0] using hd
+    · exact (mul_lt_mul_of_pos_left ht.2 hc0).trans_le hqd
+  calc
+    _ ≤ (c * (x + y)) * t := mul_le_mul_of_nonneg_right (hcap x y) ht.1.le
+    _ = (c * t) * (x + y) := by ring
+    _ < _ := mul_lt_mul_of_pos_right hct (by positivity)
+
+private theorem wright_cap (r : ℝ) (i j : ℕ) :
+    2 * interiorBirth .wright r i j ≤ r * (i + j) := by simp [interiorBirth]
+
+private theorem fecundity_cap {r : ℝ} (hr : 0 ≤ r) (i j : ℕ) :
+    2 * interiorBirth .fecundity r i j ≤ r / 2 * (i + j) := by
+  by_cases hs : (i : ℝ) + j = 0
+  · simp [interiorBirth, hs]
+  have hp : 0 < (i : ℝ) + j := lt_of_le_of_ne (by positivity) (Ne.symm hs)
+  simp only [interiorBirth, ← mul_div_assoc]
+  apply (div_le_iff₀ hp).2
+  nlinarith only [mul_nonneg hr (sq_nonneg ((i : ℝ) - j))]
+
+/-- In Wright's model with `r ≥ 0` and `d > 0`, if `r ≤ d` the chain hits an axis with
+probability one from every pair of counts, including at the critical rate `r=d`.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.2(i). -/
+theorem wright_extinction_of_le {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hle : r ≤ d) (i j : ℕ) :
+    extinction .wright r d i j = 1 := by
+  apply le_antisymm (extinction_mem_unit .wright hr hd i j).2
+  simpa using power_lower .wright hr hd hr (wright_cap r) zero_lt_one le_rfl
+    (show r * 1 ≤ d by simpa using hle) i j
+
+/-- Under fecundity selection with `r ≥ 0` and `d > 0`, the chain hits an axis almost surely
+from all counts if `r ≤ 2d`, including equality.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.6(i). -/
+theorem fecundity_extinction_of_le {r d : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hle : r ≤ 2 * d)
+    (i j : ℕ) : extinction .fecundity r d i j = 1 := by
+  apply le_antisymm (extinction_mem_unit .fecundity hr hd i j).2
+  simpa using power_lower .fecundity hr hd (by positivity) (fecundity_cap hr) zero_lt_one le_rfl
+    (show r / 2 * 1 ≤ d by linarith) i j
+
+/-- Under fecundity selection with `r > 2d` and `d > 0`, the extinction probability from
+`(i,j)` is at least `(2d/r)^(i+j)`, in particular at least `(d/r)^(i+j)`.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.6(ii); stronger lower bound derived here
+from the total birth-rate estimate in the proof of Proposition 4.6(i). -/
+theorem fecundity_lower_bound {r d : ℝ} (hd : 0 < d) (hr : 2 * d < r) (i j : ℕ) :
+    (d / r) ^ (i + j) ≤ (2 * d / r) ^ (i + j) ∧
+      (2 * d / r) ^ (i + j) ≤ extinction .fecundity r d i j := by
+  have hr' : 0 < r := by linarith
+  constructor
+  · gcongr <;> linarith
+  · apply power_lower .fecundity hr'.le hd (by positivity) (fecundity_cap hr'.le)
+      (by positivity) ((div_lt_one hr').2 hr).le _ i j
+    field_simp
+    linarith
+
+private theorem wright_upper {r d : ℝ} (hd : 0 < d) (hr : d < r) (i j : ℕ) :
+    let q := d / r
+    extinction .wright r d i j ≤ q ^ i + q ^ j - q ^ (i + j) := by
+  let q := d / r
+  have hr' := hd.trans hr
+  have hq : 0 < q := div_pos hd hr'
+  have hq' : q < 1 := (div_lt_one hr').2 hr
+  have hdq : d = r * q := by dsimp [q]; field_simp
+  change extinction .wright r d i j ≤ q ^ i + q ^ j - q ^ (i + j)
+  apply extinction_le_of_superharmonic .wright hr'.le hd
+      (g := fun a b => q ^ a + q ^ b - q ^ (a + b)) _ _ i j
+  · intro a b
+    rw [pow_add]
+    nlinarith only [mul_nonneg (pow_nonneg hq.le a) (sub_nonneg.mpr (pow_le_one₀ hq.le hq'.le
+      (n := b))), pow_nonneg hq.le b]
+  · intro a b
+    rcases a with _ | a <;> rcases b with _ | b
+    · simp [firstStep]
+    · simp [firstStep]
+    · simp [firstStep]
+    · have hsign : ((a : ℝ) - b) * (q ^ a - q ^ b) ≤ 0 := by
+        rcases le_total a b with h | h
+        · exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (by exact_mod_cast h))
+            (sub_nonneg.mpr (pow_le_pow_of_le_one hq.le hq'.le h))
+        · exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (by exact_mod_cast h))
+            (sub_nonpos.mpr (pow_le_pow_of_le_one hq.le hq'.le h))
+      have hdiff := mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hd.le (sub_nonneg.mpr hq'.le))
+        hsign
+      simp only [firstStep, Nat.succ_ne_zero, false_or, ite_false, Nat.add_one_sub_one,
+        interiorBirth, pow_add, pow_succ, Nat.cast_succ]
+      apply (div_le_iff₀ (by positivity)).2
+      rw [hdq] at hdiff ⊢
+      linarith only [hdiff]
+
+/-- In supercritical Wright populations (`0 < d < r`) started at positive counts `i,j`, the
+extinction probability lies between `(d/r)^(i+j)` and `(d/r)^i+(d/r)^j-(d/r)^(i+j)`;
+in particular survival has strictly positive probability.
+Sources: Billiard and Tran, arXiv:1010.2984, Proposition 4.2(ii), (4.4). -/
+theorem wright_extinction_bounds {r d : ℝ} (hd : 0 < d) (hr : d < r) {i j : ℕ}
+    (hi : 0 < i) (hj : 0 < j) :
+    let q := d / r
+    q ^ (i + j) ≤ extinction .wright r d i j ∧
+      extinction .wright r d i j ≤ q ^ i + q ^ j - q ^ (i + j) ∧
+      0 < 1 - extinction .wright r d i j := by
+  have hr' := hd.trans hr
+  have hq := div_pos hd hr'
+  have hq' := (div_lt_one hr').2 hr
+  have hu := wright_upper hd hr i j
+  dsimp only at hu ⊢
+  refine ⟨power_lower .wright hr'.le hd hr'.le (wright_cap r) hq hq'.le ?_ i j, hu, ?_⟩
+  · field_simp
+  · rw [pow_add] at hu
+    nlinarith only [hu, mul_pos (sub_pos.mpr (pow_lt_one₀ hq.le hq' hi.ne'))
+      (sub_pos.mpr (pow_lt_one₀ hq.le hq' hj.ne'))]
 
 end Distylous
