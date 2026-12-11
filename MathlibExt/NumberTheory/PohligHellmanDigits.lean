@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Tactic.Group
 
 /-!
 # Pohlig–Hellman exponent splitting
@@ -26,8 +25,9 @@ or claim about the cost of finding either digit is needed for the uniqueness sta
 
 namespace MathlibExt.NumberTheory
 
-/-- **Pohlig–Hellman digit split.** Suppose $g$ has order $AB$, and $\alpha=g^x$ with
-$0\le x<AB$. The bases $g^B,g^A$ have orders $A,B$. Among $u<A,v<B$, the equations
+/-- **Pohlig–Hellman digit split.** Let $g$ be an element of order $AB$ in a group, where
+$A,B$ are positive integers, and let $\alpha=g^x$ for an integer $x$ with $0\le x<AB$. The bases
+$g^B,g^A$ have orders $A,B$. Among integers $u,v$ with $0\le u<A$ and $0\le v<B$, the equations
 $(g^B)^u=\alpha^B$ and $(g^A)^v=\alpha/g^u$ hold precisely at $u=x\bmod A$, $v=\lfloor x/A\rfloor$.
 
 Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
