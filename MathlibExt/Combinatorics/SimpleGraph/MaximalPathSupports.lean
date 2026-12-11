@@ -32,8 +32,8 @@ private theorem pathSupport_subset_component {s : Set V} (hs : G.IsPathSupport s
     {x : V} (hx : x ∈ s) : s ⊆ (G.connectedComponentMk x).supp := by
   obtain ⟨u, v, p, _, rfl⟩ := hs
   intro y hy
-  exact ConnectedComponent.sound (Walk.reachable_of_mem_support (w := p) (p.mem_verts_toSubgraph.mp hy)
-    (p.mem_verts_toSubgraph.mp hx))
+  exact ConnectedComponent.sound (Walk.reachable_of_mem_support (w := p)
+    (p.mem_verts_toSubgraph.mp hy) (p.mem_verts_toSubgraph.mp hx))
 
 private theorem closed_pathSupport [Finite V] (h₂ : ∀ v, (G.neighborSet v).ncard ≤ 2)
     {s : Set V} (hs : Maximal G.IsPathSupport s) {x y : V} (hx : x ∈ s)
@@ -47,7 +47,7 @@ private theorem closed_pathSupport [Finite V] (h₂ : ∀ v, (G.neighborSet v).n
     have hsub : p.toSubgraph.verts ⊆ q.toSubgraph.verts := by
       intro z hz
       exact q.mem_verts_toSubgraph.mpr (List.mem_cons_of_mem _ (p.mem_verts_toSubgraph.mp hz))
-    exact hy (hmax ⟨y, b, q, hp.cons hn, rfl⟩ hsub (q.mem_verts_toSubgraph.mpr q.start_mem_support))
+    exact hy (hmax ⟨y, b, q, hp.cons hn, rfl⟩ hsub q.start_mem_verts_toSubgraph)
   by_cases hxb : x = b
   · subst x
     let q := p.concat hxy
@@ -56,10 +56,11 @@ private theorem closed_pathSupport [Finite V] (h₂ : ∀ v, (G.neighborSet v).n
       apply q.mem_verts_toSubgraph.mpr
       simp only [q, Walk.support_concat, List.mem_append, List.mem_singleton]
       exact Or.inl (p.mem_verts_toSubgraph.mp hz)
-    exact hy (hmax ⟨a, y, q, hp.concat hn hxy, rfl⟩ hsub (q.mem_verts_toSubgraph.mpr q.end_mem_support))
+    exact hy (hmax ⟨a, y, q, hp.concat hn hxy, rfl⟩ hsub q.end_mem_verts_toSubgraph)
   obtain ⟨i, hi, hil⟩ := Walk.mem_support_iff_exists_getVert.mp (p.mem_verts_toSubgraph.mp hx)
   have hzero : i ≠ 0 := fun h => hxa (hi.symm.trans (h ▸ p.getVert_zero))
-  have hlt : i < p.length := lt_of_le_of_ne hil (fun h => hxb (hi.symm.trans (h ▸ p.getVert_length)))
+  have hlt : i < p.length := lt_of_le_of_ne hil fun h =>
+    hxb (hi.symm.trans (h ▸ p.getVert_length))
   have hdeg := hp.ncard_neighborSet_toSubgraph_internal_eq_two hzero hlt
   rw [hi] at hdeg
   have he := Set.eq_of_subset_of_ncard_le (p.toSubgraph.neighborSet_subset x)
@@ -82,6 +83,7 @@ theorem maximal_isPathSupport_iff [Finite V] (h₂ : ∀ v, (G.neighborSet v).nc
     intro z hz
     have h := (G.reachable_iff_reflTransGen a z).mp
       (ConnectedComponent.exact ((G.connectedComponentMk a).mem_supp_iff z |>.mp hz).symm)
+    clear hz
     induction h with
     | refl => exact ha
     | tail _ hxy ih => exact closed_pathSupport h₂ ht ih hxy
