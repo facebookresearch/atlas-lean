@@ -13,6 +13,7 @@ The first limit also holds for any continuous function $\varphi$ on $\mathbb R$.
 
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md): tempered distributions are continuous complex-linear functionals on the Schwartz test space with its derivative-and-weight seminorms.
+- [Weak-star topology on the continuous dual](../../../../Topology/topological-modules/weak-star-topology.md): convergence here means convergence of the complex pairings on each fixed test, not convergence in a dual norm.
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
@@ -21,11 +22,7 @@ The first limit also holds for any continuous function $\varphi$ on $\mathbb R$.
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): the deviation from the value at zero tends uniformly to zero on the shrinking intervals.
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): each rescaled Gaussian has mass one.
-- [The Gaussian is a Schwartz function](../gaussian-mem-schwartz.md): the Gaussian kernels are themselves rapidly decreasing tests after scaling.
-
-## Expansion
-
-Attach the approximate-identity limit for the concentrating Gaussian used in Example 11.21, p. 299.
+- [Initial trace of the time-scaled heat solution](../../../partial-differential-equations/heat-equation/heat-kernel-initial-value-construction-in-one-di/heat-solution-tendsto-zero-scaled.md): take unit diffusivity, observation point zero and heat time $1/(2n)$. The heat kernel is exactly $\sqrt{n/(2\pi)}e^{-nx^2/2}$; apply the real initial-trace result to the real and imaginary parts of the bounded continuous Schwartz test.
 
 ## Sources
 
