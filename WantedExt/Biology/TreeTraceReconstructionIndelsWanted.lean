@@ -29,6 +29,9 @@ namespace Phylogenetics.TreeTrace
 open MeasureTheory
 open scoped unitInterval
 
+-- The joint sample space is countable; all events, including decoder agreement, are measurable.
+local instance (k n : ℕ) : MeasurableSpace ((Fin k → Bool) × (Fin n → List Bool)) := ⊤
+
 private def observations {n : ℕ} (k : ℕ) (y : Fin n → List Bool) : List (Option Bool) :=
   List.replicate k (some true) ++ [none] ++
     (List.ofFn y).flatMap (fun w => w.map some ++ [none])

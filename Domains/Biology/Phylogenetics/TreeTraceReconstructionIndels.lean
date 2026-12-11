@@ -31,7 +31,7 @@ namespace Phylogenetics.TreeTrace
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval ENNReal
 
-private noncomputable def coin (p : I) : PMF Bool := (bernoulliMeasure true false p).toPMF
+local notation "coin" => (fun p : I => (bernoulliMeasure true false p).toPMF)
 
 /-- **One-edge sequence channel.**
 For a finite binary word and substitution, deletion and insertion probabilities `s, δ, ι` in
@@ -67,16 +67,13 @@ theorem edgeLaw_empty_mass (s δ ι : I) (x : List Bool) :
   induction x with
   | nil => simp [edgeLaw]
   | cons b xs ih =>
-    simp only [edgeLaw, PMF.bind_apply, tsum_fintype, Fintype.sum_bool, Bool.false_eq_true,
-      ↓reduceIte, cons_nil_mass, mul_zero, add_zero, zero_add, List.length_cons, ih, pow_succ]
-    simp [coin, Measure.toPMF_apply, bernoulliMeasure_apply, mul_comm, mul_left_comm]
+    simp [edgeLaw, tsum_fintype, cons_nil_mass, Measure.toPMF_apply, ih, pow_succ] <;> ac_rfl
 
 private theorem coin_symm (s : I) : coin (unitInterval.symm s) = (coin s).map Bool.not := by
   classical
   apply PMF.ext
   intro b
-  cases b <;> simp [coin, PMF.map_apply, tsum_fintype, Fintype.sum_bool,
-    Measure.toPMF_apply, bernoulliMeasure_apply]
+  cases b <;> simp [PMF.map_apply, tsum_fintype, Measure.toPMF_apply, bernoulliMeasure_apply]
 
 /-- **Complementary substitution rates.**
 For every binary parent word `x` and `s, δ, ι ∈ [0,1]`, complementing all parent bits and
