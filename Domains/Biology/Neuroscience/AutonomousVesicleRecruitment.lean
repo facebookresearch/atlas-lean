@@ -32,10 +32,11 @@ namespace SynapticReleaseSite
 open MeasureTheory
 open scoped NNReal
 
-/-- For `n` sites with state weights `wᵢ` and nonnegative unitary rates `rᵢ`, the mean rate
-in the state is `∑ rᵢ wᵢ / ∑ wᵢ`, defined as zero when the denominator is zero. The formula
-is defined for real weights; taking full or empty indicators restricts the mean to exactly
-those sites. Sources: K. Mahfooz, M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined
+/-- For `n` sites with real state weights `wᵢ` and nonnegative unitary rates `rᵢ`, this
+is `∑ rᵢ wᵢ / ∑ wᵢ`. For nonnegative weights of positive total mass, it is the weighted
+mean rate. Full or empty indicators give the mean on the corresponding sites, with zero
+for an empty group. More generally, the formula gives zero whenever the total weight is zero.
+Sources: K. Mahfooz, M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined
 Readily Releasable Pool with Fixed Capacity for Storing Vesicles at Calyx of Held”, PLoS
 Computational Biology 12 (2016), Methods, Lemma 2, https://doi.org/10.1371/journal.pcbi.1004855. -/
 noncomputable def meanRate {n : ℕ} (w : Fin n → ℝ) (r : Fin n → ℝ≥0) : ℝ :=
@@ -139,7 +140,8 @@ theorem steadyStateCapacity {N : ℕ} {x : ℝ} {α β R ν : ℝ≥0} (hα : 0 
 
 /-- With nonnegative unitary rates `α, β` of positive sum, zero net flux in a pool of
 capacity `N` forces the steady occupancy to be `αN/(α+β)`. This applies to a subdivision
-of sites as well as to the whole pool. Sources: K. Mahfooz, M. Singh, R. Renden and
+of sites as well as to the whole pool.
+Sources: K. Mahfooz, M. Singh, R. Renden and
 J. F. Wesseling, “A Well-Defined Readily Releasable Pool with Fixed Capacity for Storing
 Vesicles at Calyx of Held”, PLoS Computational Biology 12 (2016), Methods, Lemma 7, Eq. 8,
 https://doi.org/10.1371/journal.pcbi.1004855. -/
@@ -169,9 +171,10 @@ theorem steadyRelease_lt_full {N : ℕ} {x : ℝ} {α β : ℝ≥0} (hN : 0 < N)
 
 /-- For a positive unitary rate `α`, bulk recruitment `α(N − x)` equals the empty-pool
 value `αN` if and only if occupancy `x` is zero. At a fixed nonzero occupancy the bulk
-rate is still linear in `α`, but with a different coefficient. Sources: K. Mahfooz,
-M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined Readily Releasable Pool with Fixed
-Capacity for Storing Vesicles at Calyx of Held”, PLoS Computational Biology 12 (2016),
+rate is still linear in `α`, but with a different coefficient.
+Sources: K. Mahfooz, M. Singh, R. Renden and J. F. Wesseling, “A Well-Defined Readily
+Releasable Pool with Fixed Capacity for Storing Vesicles at Calyx of Held”, PLoS Computational
+Biology 12 (2016),
 Results, Eq. 1 and Fig. 6, https://doi.org/10.1371/journal.pcbi.1004855. -/
 theorem recruitment_eq_empty_iff {N : ℕ} {x : ℝ} {α : ℝ≥0} (hα : 0 < α) :
     (α : ℝ) * (N - x) = (α : ℝ) * N ↔ x = 0 := by
