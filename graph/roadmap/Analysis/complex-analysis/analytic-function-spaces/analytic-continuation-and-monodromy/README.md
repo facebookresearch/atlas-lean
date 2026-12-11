@@ -1,0 +1,14 @@
+# Analytic continuation and monodromy
+
+The pages here define function elements, direct continuation, continuation along chains and curves, and generalized analytic functions, relate continuations along homotopic curves, and give uniqueness of continuation, the monodromy theorem and the global extension of a continuable element.
+
+- [Holomorphic function element](holomorphic-function-element.md)
+- [Direct analytic continuation on overlapping discs](direct-analytic-continuation.md)
+- [Analytic continuation by a chain of discs](continuation-by-a-chain-of-discs.md)
+- [Analytic continuation along a curve](analytic-continuation-along-a-curve.md)
+- [Uniqueness of analytic continuation along a fixed curve](uniqueness-along-a-fixed-curve.md)
+- [Generalized analytic function on a plane region](generalized-analytic-function.md)
+- [Homotopy of plane curves with fixed endpoints](homotopy-of-plane-curves-with-fixed-endpoints.md)
+- [Analytic continuation along homotopic curves](continuation-along-homotopic-curves.md)
+- [Monodromy theorem for generalized analytic functions](monodromy-for-generalized-analytic-functions.md)
+- [Global extension of a continuable function element](global-extension-of-a-function-element.md)
