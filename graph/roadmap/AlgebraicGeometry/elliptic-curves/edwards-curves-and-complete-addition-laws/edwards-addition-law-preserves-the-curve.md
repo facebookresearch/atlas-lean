@@ -10,19 +10,6 @@ $$
 
 satisfy $ax_3^2+y_3^2=1+dx_3^2y_3^2$.
 
-## Depends on
-
-- [Twisted Edwards curve](twisted-edwards-curve.md)
-- [Twisted Edwards addition law](twisted-edwards-addition-law.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-For $a=1$ and Bernstein–Lange's parameter $c$ this is their Theorem 3.1, proved from the polynomial identity $T=(x_1^2+y_1^2-(x_2^2+y_2^2)dx_1^2y_1^2)(x_2^2+y_2^2-(x_1^2+y_1^2)dx_2^2y_2^2)$ for $T=(x_1y_2+y_1x_2)^2(1-\epsilon)^2+(y_1y_2-x_1x_2)^2(1+\epsilon)^2-d(x_1y_2+y_1x_2)^2(y_1y_2-x_1x_2)^2$, $\epsilon=dx_1x_2y_1y_2$, together with the curve equations. The twisted case reduces to $a=1$ over $k(\sqrt a)$: with $\bar x_i=\sqrt a\,x_i$ the points lie on $\bar x^2+y^2=1+(d/a)\bar x^2y^2$, the quantity $(d/a)\bar x_1\bar x_2y_1y_2$ equals $\epsilon$, and the Edwards law there returns $(\sqrt a\,x_3,y_3)$; the identity for $(x_3,y_3)$ then holds in $k(\sqrt a)$ and hence in $k$ (Bernstein et al., Section 6).
-
 ## Sources
 
 - D. J. Bernstein and T. Lange, "Faster addition and doubling on elliptic curves", *Advances in Cryptology (ASIACRYPT 2007)*, LNCS 4833, Springer, 2007, pp. 29–50, doi:10.1007/978-3-540-76900-2_3; numbering from the authors' version of 2007-09-06, <https://cr.yp.to/newelliptic/newelliptic-20070906.pdf>, Theorem 3.1 and its proof.
