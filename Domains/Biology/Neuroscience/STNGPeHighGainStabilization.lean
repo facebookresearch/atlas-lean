@@ -160,7 +160,7 @@ private theorem exists_trajectory (k : ℝ≥0) (a : ℝ) :
       (half_le_self k.2)
     calc
       _ = 1 + 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) / 2 := by ring
-      _ ≤ _ := add_le_add_left hhalf 1
+      _ ≤ _ := add_le_add le_rfl hhalf
   exact (MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
     (fun _ => velocity k) 0 a (1 + k) (hl.continuous.comp continuous_snd) (fun _ => hl)).exists
 
