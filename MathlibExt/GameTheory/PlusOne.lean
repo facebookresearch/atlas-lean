@@ -33,7 +33,10 @@ private def gain (i j : ℕ) : ℝ :=
 pay zero. When they differ by one, the higher choice receives one unit from the lower; for a
 larger gap the higher choice pays two. The entries give the first player's receipts.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), version dated December 13, 2016, §2.4.3, Example 2.4.2, pp. 39–40. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Authors’ version of 13 December 2016, §2.4.3, Example 2.4.2, pp. 39–40, specifies transfers by the
+signed difference of the two chosen integers. The indexing here starts at zero and represents a
+set of at least three consecutive choices. -/
 def payoff (n : ℕ) : Matrix (Fin 3 ⊕ Fin n) (Fin 3 ⊕ Fin n) ℝ :=
   Matrix.of fun i j ↦ gain (index i) (index j)
 
@@ -43,7 +46,10 @@ private noncomputable def weight {n : ℕ} : Action n → ℝ :=
 /-- **Three-point mixture in Plus One.** From the smallest action upwards put probabilities
 $1/4,1/2,1/4$ on the first three actions and zero on all others.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), version dated December 13, 2016, §2.4.3, Example 2.4.2, p. 41. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Authors’ version of 13 December 2016, §2.4.3, Example 2.4.2, pp. 40–41, reduces the game to its
+three least actions and obtains weights $(1/4,1/2,1/4)$. The definition here embeds that mixture
+in the full action set by giving every remaining action zero weight. -/
 noncomputable def mix (n : ℕ) : StdSimplex ℝ (Fin 3 ⊕ Fin n) where
   weights := Finsupp.equivFunOnFinite.symm weight
   nonneg i := by cases i with
@@ -105,7 +111,10 @@ player's unique optimal strategy puts $1/4,1/2,1/4$ on the three smallest action
 it is the only row strategy guaranteeing at least zero and the only column strategy holding
 the row payoff to at most zero.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §2.4.3, Example 2.4.2 and equations (2.7)–(2.8), pp. 39–41, for the value and the optimal strategy of the reduced three-action game; uniqueness among all strategies of the full matrix is proved here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Authors’ version of 13 December 2016, §2.4.3, Example 2.4.2, Claim 2.4.3 and the calculation
+following (2.7), pp. 39–41, give value zero and the optimal mixture on the reduced three actions.
+Uniqueness against all lotteries in the full game, not just the reduced one, is proved here. -/
 theorem optimal_strategies (n : ℕ) :
     let u := fun p q : StdSimplex ℝ (Fin 3 ⊕ Fin n) ↦ p.weights ⬝ᵥ (payoff n *ᵥ q.weights)
     u (mix n) (mix n) = 0 ∧ (∀ p, (∀ q, 0 ≤ u p q) ↔ p = mix n) ∧
