@@ -12,14 +12,14 @@ $$
 
 ## Proof depends on
 
-- [Multipliers do not depend on the normalizing map](../parabolic-strictly-hyperbolic-and-elliptic-mobiu/is-multiplier-iff.md): for two distinct fixed points, choose coordinates taking the fixed points to zero and infinity to obtain the multiplier.
+- [Multipliers do not depend on the normalizing map](../parabolic-strictly-hyperbolic-and-elliptic-mobiu/is-multiplier-iff.md): once a multiplier exists for an ordered pair of distinct fixed points, every Möbius change of coordinates sending that pair to zero and infinity yields the same multiplier.
 - [Strictly hyperbolic Möbius transformations by trace and determinant](../parabolic-strictly-hyperbolic-and-elliptic-mobiu/is-strictly-hyperbolic-iff-trace-sq-div.md): the positive real multiplier case has squared trace divided by determinant greater than four.
 - [Elliptic Möbius transformations by trace](../parabolic-strictly-hyperbolic-and-elliptic-mobiu/is-elliptic-iff-trace-sq-div-det.md): the nonidentity unit-modulus multiplier case has squared trace divided by determinant in the interval $[0,4)$.
 - [Parabolic Möbius transformations have zero discriminant](../parabolic-strictly-hyperbolic-and-elliptic-mobiu/is-parabolic-iff-discr-eq-zero.md): zero discriminant detects the remaining one-fixed-point case for a nonidentity map.
 
 ## Expansion
 
-Attach the passage from the fixed-point normal forms to the exhaustive determinant-one trace classification in chapter 6, “Classification of Möbius Transformations,” items 1–3.
+Attach the existence of the dilation normal form for two distinct fixed points and the comparison of its multiplier with the trace of a determinant-one representative, as used in chapter 6, “Classification of Möbius Transformations,” items 1 and 3.
 
 ## Sources
 
