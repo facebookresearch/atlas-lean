@@ -6,6 +6,7 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [Noether normalization for nonzero finite-type commutative algebras over a field](noether-normalization.md)
 - [For an integral extension R ⊆ S with S an integral domain, R is a field if and only if S is](integral-extension-field-criterion.md)
 - [The elements integral over a commutative ring form a subalgebra](algebraic-integers-ring.md)
+- [Denominators of algebraic elements](denominators-of-algebraic-elements/README.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](integral-extension.md)
 - [Transitivity of integrality](integrality-transitive.md)
 - [Primes of the generic fibre of an integral extension](minimal-primes-tensor-product-fraction-r.md)
