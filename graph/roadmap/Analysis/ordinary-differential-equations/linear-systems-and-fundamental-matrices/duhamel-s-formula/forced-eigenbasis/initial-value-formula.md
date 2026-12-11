@@ -28,4 +28,4 @@ Each initial coordinate $a_i$ and forcing coordinate $g_i$ enter only the scalar
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §3.9.1, pp. 179–181, equations (3.7)–(3.9), the scalar integrating factors and arbitrary constants on p. 180, and the definite-integral formula just before Example 3.9.2. See also §1.4, formula (1.4) and Remark 1.4.1, p. 42, for the scalar initial-value formula and continuity assumption on an open interval.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §3.9.1, pp. 179–181, equations (3.7)–(3.9), the scalar integrating factors and arbitrary constants on p. 180, and the definite-integral formula just before Example 3.9.2. See also §1.4, formula (1.4), p. 41, and Remark 1.4.1, p. 42, for the scalar initial-value formula and the continuity assumption on an open interval.
