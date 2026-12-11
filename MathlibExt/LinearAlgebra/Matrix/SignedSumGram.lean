@@ -81,7 +81,7 @@ the minimum norm of their signed sums is at most $\sqrt m$. It equals $\sqrt m$ 
 every vector has norm one and the real part of the inner product of any two distinct members is
 zero. The signs are real signs $+1$ and $-1$, also when the vectors are complex.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6A, Exercise 23, p. 193](https://linear.axler.net/LADR4e.pdf#page=207), for the upper bound.
 The characterization of equality is derived here. -/
 theorem min_signedSum_norm_le_and_eq_iff (v : Fin m → E) (hv : ∀ i, ‖v i‖ ≤ 1) :
