@@ -81,7 +81,8 @@ the branchwise multispecies-coalescent probability of $U$ is
 $\sum_{G:H(G)=U}P(G\mid S)$, summing ranked path probabilities over histories that forget to
 exactly $U$ (Remark 6). An unrealized family has an empty sum. -/
 theorem_wanted unranked_eq_sum (S : DatedTree n) (hn : 2 ≤ n) (U : Finset (Finset (Fin n))) :
-    geneTreeProb (S.toSpeciesTree (by omega)) (· = U) = ∑ G ∈ rankings n U, rankedProbability S G
+    geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn)) (· = U) =
+      ∑ G ∈ rankings n U, rankedProbability S G
 
 /-- For `n ≥ 2` and `H = topology G`, the pair-merger histories whose clade set is `H`
 correspond bijectively to the linear extensions of its nonsingleton clades under inclusion.
@@ -111,6 +112,7 @@ theorem_wanted unranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C 
     ∀ (n : ℕ) (hn : 2 ≤ n) (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * (rankings n (topology G)).card * n ^ 5) 0 (Cost.input S G) =
         some mem ∧
-      mem 0 = geneTreeProb (S.toSpeciesTree (by omega)) (· = topology G)
+      mem 0 = geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn))
+        (· = topology G)
 
 end Domains.Biology.PopulationGenetics.RankedGeneTree
