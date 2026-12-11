@@ -179,6 +179,9 @@ field and $P \subseteq K^d$, and write $\mathrm{xc}$ for the extension complexit
    $a^\top x \le \beta$ valid for $P$, then $\mathrm{xc}(\phi(F)) \le \mathrm{xc}(P)$ for every
    affine map $\phi : K^d \to K^e$.
 
+The bound in item 3 does not use the validity of the inequality: items 1 and 2 give it for every
+such slice of $P$, and validity is what makes the slice a face.
+
 Source: derived here, for Lemma 9 of S. Fiorini, S. Massar, S. Pokutta, H. R. Tiwary and
 R. de Wolf, *Exponential Lower Bounds for Polytopes in Combinatorial Optimization*, Journal of the
 ACM 62(2) (2015), Article 17 (not read); numbering of arXiv:1111.0837v4 (the version read):
