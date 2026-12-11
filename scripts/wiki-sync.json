@@ -158927,6 +158927,7 @@
 "MetaMathlibExt.deleteFirst": "c4bfb83e83918c75",
 "MetaMathlibExt.deleteFirst_of_head": "c97058607d959b6a",
 "MetaMathlibExt.deletion": "b8247167ce797b24",
+"MetaMathlibExt.deletion_iterate_prepend_eq_iff": "a02f4a93439496f0",
 "MetaMathlibExt.deletion_of_head_ab": "ac8a720570b1fe32",
 "MetaMathlibExt.deltaZeroSumCorrection": "732d11d45121a5a6",
 "MetaMathlibExt.deltaZeroSumCorrection_average_towerTau": "2a76c9a2a687bbd9",
