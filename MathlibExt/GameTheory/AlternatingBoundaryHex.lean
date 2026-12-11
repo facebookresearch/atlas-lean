@@ -21,7 +21,11 @@ The combinatorial board is described by its triangles. Boundary vertices run alo
 blue and yellow arcs, in cyclic order $B_0,Y_0,B_1,Y_1,\ldots$. Interior sites may be colored
 arbitrarily. The proof counts triangle sides, not paths in a presumed pairing of interfaces.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (a same-color crossing on a filled board). The triangulated formulation using local face incidences is proved here.
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, gives crossing existence
+on a simply connected filled Hex board with nonempty interior and at least two boundary
+segments of each color. The finite triangle-incidence model and its parity argument are
+developed here.
 -/
 
 @[expose] public section
@@ -35,7 +39,10 @@ variable {n : ℕ} {I T : Type*}
 /-- **Interior and rim sites.** Each color has $n+2$ arcs, and arc $(b,i)$ contains
 $\mathrm{len}(b,i)+1$ successive rim vertices. Interior sites have type $I$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (arbitrary boundary segments); the indexing is used here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, allows several boundary
+segments of each color in Hex. The interior type, $n+2$ indexing and assignment of a
+positive number of vertices to each arc are defined here. -/
 abbrev Site (I : Type*) (len : Bool → Fin (n + 2) → ℕ) :=
   I ⊕ (Σ b : Bool, Σ i : Fin (n + 2), Fin (len b i + 1))
 
@@ -43,20 +50,29 @@ variable {len : Bool → Fin (n + 2) → ℕ}
 
 /-- **An indexed rim vertex** lies at position $k$ on arc $i$ of color $b$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (boundary segments); the coordinate notation is used here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, uses colored boundary
+segments. The color, arc and within-arc coordinate triple is an indexing convention defined
+here. -/
 abbrev rim (b : Bool) (i : Fin (n + 2)) (k : Fin (len b i + 1)) : Site I len := .inr ⟨b, i, k⟩
 
 /-- **Color of a site.** The interior receives the supplied coloring; a rim site has its arc's
 color.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (filled board and assigned sides); the rim convention is used here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, assumes a filled board
+with colored boundary segments. The coloring map on the disjoint interior and indexed rim is
+defined here. -/
 def paint (c : I → Bool) : Site I len → Bool := Sum.elim c (fun a => a.1)
 
 /-- **The rim edges form an alternating cycle.** Internal arc steps join successive sites.
 The last site of $B_i$ joins the first of $Y_i$, and the last of $Y_i$ joins the first of
 $B_{i+1}$, with cyclic indexing.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (boundary segments); the discrete rim is defined here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, concerns crossings
+between like-colored boundary segments. The cyclic successor rule on the discrete rim is
+defined here. -/
 def RimEdge [DecidableEq I] (e : Finset (Site I len)) : Prop :=
   (∃ (b : Bool) (i : Fin (n + 2)) (k : Fin (len b i)), e = {rim b i k.castSucc, rim b i k.succ}) ∨
   (∃ i, e = {rim true i (Fin.last _), rim false i 0}) ∨
@@ -65,7 +81,9 @@ def RimEdge [DecidableEq I] (e : Finset (Site I len)) : Prop :=
 /-- **The board graph joins distinct vertices sharing a triangle.** Triangles are specified by
 injective triples of sites; paths in this graph follow their edges.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (crossing by adjacency); the triangle graph is the model used here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, concerns paths on a
+filled Hex board. The simple graph formed from injective triples of sites is defined here. -/
 def boardGraph {V : Type*} (tri : T → Fin 3 ↪ V) : SimpleGraph V where
   Adj x y := ∃ t i j, i ≠ j ∧ tri t i = x ∧ tri t j = y
   symm := ⟨by rintro x y ⟨t, i, j, h, hi, hj⟩; exact ⟨t, j, i, h.symm, hj, hi⟩⟩
@@ -76,7 +94,10 @@ triangular faces, among the three sides of every face, a prescribed rim edge occ
 other vertex pair occurs twice if used, or not at all. The condition does not mention colors on
 interior sites.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (board topology); the local triangulation hypothesis is used here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, assumes a simply
+connected Hex board with nonempty interior. The one-face rim and zero-or-two-face non-rim
+incidence condition is a separate combinatorial hypothesis defined here. -/
 def HasRimIncidence [Fintype T] [DecidableEq I] (tri : T → Fin 3 ↪ Site I len) : Prop :=
   ∀ e : Finset (Site I len), let k := (univ.filter fun d : T × Fin 3 =>
       ({tri d.1 d.2, tri d.1 (d.2 + 1)} : Finset _) = e).card
@@ -123,7 +144,11 @@ alternation. Assume each rim edge has one incident face and every used non-rim e
 For any coloring of the interior, a simple path joins sites of two different like-colored
 arcs. All its vertices have that color, and only the two endpoints may lie on the rim.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (existence, not uniqueness, of a crossing). The finite triangulated-board formulation and the boundary-incidence proof are given here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, gives existence of a
+like-colored crossing for a simply connected filled Hex board with nonempty interior and at
+least two segments per color. The simple path with internal sites off the rim, under the
+stated triangle-incidence hypotheses rather than simple connectivity, is proved here. -/
 theorem alternating_boundary_crossing [Finite I] [Fintype T] [DecidableEq I]
     (tri : T → Fin 3 ↪ Site I len) (hinc : HasRimIncidence tri) (c : I → Bool) :
     ∃ (b : Bool) (i j : Fin (n + 2)), i ≠ j ∧ ∃ (u : Fin (len b i + 1)) (v : Fin (len b j + 1))
@@ -242,7 +267,10 @@ board, suppose, in addition to the rim incidence condition, that no edge directl
 rim arcs of the same color. Then some like-colored arcs are joined by a simple monochromatic path
 with a nonempty interior portion. Removing the two rim endpoints leaves only interior sites.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §1.2.4, Theorem 1.2.11, p. 26 (crossing between assigned sides). The exterior-rim specialization is proved here. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.4, Theorem 1.2.11, p. 26, gives crossing existence
+on its simply connected Hex board. Under the additional no-direct-edge hypothesis the
+nonempty interior portion of a path in this finite incidence model is proved here. -/
 theorem crossing_through_cells [Finite I] [Fintype T] [DecidableEq I]
     (tri : T → Fin 3 ↪ Site I len) (hinc : HasRimIncidence tri) (c : I → Bool)
     (hlocal : ∀ b i j u v, (boardGraph tri).Adj (rim b i u) (rim b j v) → i = j) :
