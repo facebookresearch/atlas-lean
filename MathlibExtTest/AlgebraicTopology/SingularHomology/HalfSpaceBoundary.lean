@@ -9,9 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.AlgebraicTopology.SingularHomology.HalfSpaceBoundary
-import MathlibExt.AlgebraicTopology.SingularHomology.HomologyZero
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Algebra.Homology.ShortComplex.Ab
+import MathlibExt.AlgebraicTopology.SingularHomology.Local
+import MathlibExt.AlgebraicTopology.SingularHomology.EuclideanLocal
 import Mathlib.Algebra.Category.Grp.Zero
 import Mathlib.Data.ZMod.Basic
 
@@ -41,48 +40,35 @@ private lemma vanish_right (V : AddCommGrpCat.{0}) (n : ℕ) :
   · exact (zero_lt_one : (0 : ℝ) < 1)
   · change (1 : ℝ) - 1 = 0; exact sub_self _
 
+private abbrev E := EuclideanSpace ℝ (Fin 1)
+-- Use the same chart for every interior point. An open Euclidean patch computes its local
+-- homology; the inclusion into the closed interval preserves that group.
+private def interiorIso (t : unitInterval) (h₀ : t ≠ 0) (h₁ : t ≠ 1) (G : AddCommGrpCat.{0}) :
+    localSingularHomology G 1 X t ≅ G := by
+  let e : E ≃ₜ ℝ := (PiLp.equivOfUnique 2 ℝ (fun _ : Fin 1 => ℝ)).toHomeomorph
+  let U : Set E := e ⁻¹' Ioo (0 : ℝ) 1
+  have ho : IsOpen U := isOpen_Ioo.preimage e.continuous
+  let v : U := ⟨e.symm t.val, by
+    change 0 < e (e.symm t.val) ∧ e (e.symm t.val) < 1
+    rw [e.apply_symm_apply]; exact ⟨unitInterval.pos_iff_ne_zero.mpr h₀, unitInterval.lt_one_iff_ne_one.mpr h₁⟩⟩
+  let equiv : U ≃ₜ Ioo (0 : ℝ) 1 := e.subtype fun _ => Iff.rfl
+  let inc := Set.inclusion (Ioo_subset_Icc_self : Ioo (0 : ℝ) 1 ⊆ unitInterval)
+  have hop : Topology.IsOpenEmbedding inc := Topology.IsOpenEmbedding.inclusion _ (isOpen_Ioo.preimage continuous_subtype_val)
+  let f : TopCat.of U ⟶ X := TopCat.ofHom ⟨inc ∘ equiv,hop.continuous.comp equiv.continuous⟩
+  have hf : Topology.IsOpenEmbedding f := hop.comp equiv.isOpenEmbedding
+  have iso := isIso_localSingularHomologyMap_of_isOpenEmbedding G 1 f hf v isClosed_singleton
+  have hv : f v = t := Subtype.ext (e.apply_symm_apply _)
+  let m := (relativeSingularHomologyFunctor _ G 1).map (puncturedPairMap f v fun _ => hf.injective.ne)
+  exact eqToIso (congrArg (localSingularHomology G 1 X) hv.symm) ≪≫ (asIso m).symm ≪≫
+    openEuclideanLocalHomologyIso G 1 1 ho v ≪≫ eqToIso (ite_eq_left rfl)
+
 private lemma interior_class (t : unitInterval) (h₀ : t ≠ 0) (h₁ : t ≠ 1) :
     ∃ a : H t, a ≠ 0 := by
-  classical
-  let p : (P t).snd := ⟨0, h₀.symm⟩
-  let q : (P t).snd := ⟨1, h₁.symm⟩
-  have sep : ZerothHomotopy.mk p ≠ ZerothHomotopy.mk q := by
-    intro h
-    obtain ⟨path⟩ := (Quotient.exact h : Joined p q)
-    let f (a : unitInterval) : ℝ := (path a).val.val
-    have hc : _root_.IsPreconnected (range f) := isPreconnected_range
-      (continuous_subtype_val.comp (continuous_subtype_val.comp path.continuous))
-    have left : (0 : ℝ) ∈ range f := ⟨0, congrArg (fun y : (P t).snd => y.val.val) path.source⟩
-    have right : (1 : ℝ) ∈ range f := ⟨1, congrArg (fun y : (P t).snd => y.val.val) path.target⟩
-    obtain ⟨z, hz⟩ := hc.Icc_subset left right t.property
-    exact (path z).property (Subtype.ext hz)
-  let d := pointHomologyClass G (P t).snd q - pointHomologyClass G (P t).snd p
-  let F := (singularHomologyFunctor AddCommGrpCat.{0} 0).obj G
-  have hd : d ≫ F.map (P t).map = 0 := by
-    have : ContractibleSpace unitInterval :=
-      (convex_Icc (0 : ℝ) 1).contractibleSpace ⟨0, le_rfl, zero_le_one⟩
-    have : Subsingleton (ZerothHomotopy (P t).fst) :=
-      inferInstanceAs (Subsingleton (ZerothHomotopy unitInterval))
-    rw [Preadditive.sub_comp, pointHomologyClass_naturality, pointHomologyClass_naturality]
-    dsimp only [pointHomologyClass]
-    rw [Subsingleton.elim (ZerothHomotopy.mk ((P t).map q)) (.mk ((P t).map p)), sub_self]
-  let leg (z : ZerothHomotopy (P t).snd) : G ⟶ G := if z = .mk q then 𝟙 _ else 0
-  let ε := ((P t).snd.singularHomology₀Iso G).hom ≫ Sigma.desc leg
-  have val (y : (P t).snd) : pointHomologyClass G (P t).snd y ≫ ε = leg (.mk y) := by
-    dsimp only [pointHomologyClass, ε]; rw [Category.assoc, Iso.inv_hom_id_assoc, Sigma.ι_comp_desc]
-  have hε : d ≫ ε = 𝟙 G := by
-    rw [Preadditive.sub_comp, val, val, show leg (.mk q) = 𝟙 _ from ite_eq_left rfl,
-      show leg (.mk p) = 0 from ite_eq_right sep, sub_zero]
-  have ex := (singularPairShortComplex_shortExact _ G (P t)).homology_exact₁ 1 0 (by simp)
-  obtain ⟨a, ha⟩ := (ShortComplex.ab_exact_iff _).mp ex (d (1 : G))
-    (ConcreteCategory.congr_hom hd 1)
-  refine ⟨a, fun h => ?_⟩
-  change (relativeSingularBoundary _ G 0).app (P t) a = d 1 at ha
-  rw [h, map_zero] at ha
-  have h10 := ConcreteCategory.congr_hom hε (1 : G)
-  change ε (d 1) = 1 at h10
-  have eq := (congrArg (fun y => ε y) ha).trans h10
-  exact (by decide : (0 : G) ≠ 1) ((map_zero ε.hom).symm.trans eq)
+  let e := interiorIso t h₀ h₁ G
+  refine ⟨e.inv (1 : G), fun h => ?_⟩
+  have h' := congrArg e.hom h
+  rw [← ConcreteCategory.comp_apply, e.inv_hom_id, map_zero] at h'
+  exact (by decide : (1 : G) ≠ 0) h'
 
 -- This tests all points, not just a positive and a negative example.
 example (t : unitInterval) : IsZero (H t) ↔ t = 0 ∨ t = 1 := by
