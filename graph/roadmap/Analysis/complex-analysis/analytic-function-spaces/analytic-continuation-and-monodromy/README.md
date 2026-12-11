@@ -1,6 +1,6 @@
 # Analytic continuation and monodromy
 
-Function elements describe holomorphic functions on individual discs. Chains of overlapping discs describe continuation along curves; the monodromy theorem gives a condition under which these continuations define one holomorphic function on a region.
+The pages here define function elements, direct continuation, continuation along chains and curves, and generalized analytic functions, relate continuations along homotopic curves, and give uniqueness of continuation, the monodromy theorem and the global extension of a continuable element.
 
 - [Holomorphic function element](holomorphic-function-element.md)
 - [Direct analytic continuation on overlapping discs](direct-analytic-continuation.md)
