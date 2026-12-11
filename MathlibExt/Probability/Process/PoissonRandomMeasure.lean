@@ -34,11 +34,11 @@ values in the measures on the same space. If $N(B)$ has Poisson law of mean $\mu
 measurable $B$ of finite intensity, then $N(A)=\infty$ almost surely for each measurable $A$
 with $\mu(A)=\infty$. Independence of counts is not required.
 
-Source: G. Last and M. Penrose, *Lectures on the Poisson Process* (2017),
-[§1.1, (1.4), p. 1, and §3.1, Definition 3.1, p. 19](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf#page=31),
-for the count laws, including their convention at infinite intensity. For σ-finite intensity, the
-implication from finite-intensity marginals alone is derived here; the exceptional null set may
-depend on $A$. -/
+Source: P. Sousi, *Advanced Probability* (2011), [§7.1, convention before Proposition 7.1 and
+count law before Theorem 7.3](http://www.statslab.cam.ac.uk/~ps422/lectures.pdf#page=71),
+uses a point mass at infinity for an infinite Poisson parameter. The implication from finite
+marginals alone, without independence, is derived here for each fixed $A$; its exceptional
+null set may depend on $A$. -/
 public theorem ae_eq_top_of_poisson_finite_counts {Ω E : Type*} [MeasurableSpace Ω]
     [MeasurableSpace E]
     (μ : Measure E) [SigmaFinite μ] (P : Measure Ω) [IsProbabilityMeasure P] (N : Ω → Measure E)
@@ -80,9 +80,12 @@ On each measurable set $A$ of finite intensity the count has Poisson law of mean
 on each measurable set of infinite intensity the count is almost surely infinite. Counts on every
 finite family of pairwise disjoint measurable sets are jointly independent.
 
-Source: G. Last and M. Penrose, *Lectures on the Poisson Process* (2017),
-[§2.1, pp. 9–11, and Definition 3.1, p. 19, with (1.4), p. 1](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf#page=31).
-Their definition allows s-finite intensities, including the σ-finite case here. -/
+Source: P. Sousi, *Advanced Probability* (2011), [§7.1, definition before Theorem 7.3 and
+its existence proof, (7.1)](http://www.statslab.cam.ac.uk/~ps422/lectures.pdf#page=71),
+defines the counts for σ-finite intensity by their Poisson laws and independence on disjoint
+sets, with the infinite-parameter convention given before Proposition 7.1. The construction
+sums finite counting measures; requiring such a decomposition for every sample is explicit
+here, not a separate clause of Sousi's definition. -/
 @[expose] public def IsPoissonRandomMeasure {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
     (μ : Measure E) [SigmaFinite μ] (P : Measure Ω) [IsProbabilityMeasure P] :
     { predicate : (Ω → Measure E) → Prop //
