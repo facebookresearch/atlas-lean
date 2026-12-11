@@ -36,9 +36,9 @@ private noncomputable abbrev O (w : V) := w.adicCompletionIntegers ℚ
 private abbrev A := AdeleRing ℤ ℚ
 private abbrev I := TopologicalIdeleGroup ℤ ℚ
 private noncomputable abbrev E := TopologicalIdeleGroup.unitsEquiv ℤ ℚ
-private instance (w : V) : CharZero (K w) :=
+private instance rasInst1 (w : V) : CharZero (K w) :=
   charZero_of_injective_algebraMap (algebraMap ℚ (K w)).injective
-private instance (w : V) : Fact (primesEquiv w).val.Prime := ⟨(primesEquiv w).property⟩
+private instance rasInst2 (w : V) : Fact (primesEquiv w).val.Prime := ⟨(primesEquiv w).property⟩
 private noncomputable def primeUnit (w : V) : (K w)ˣ :=
   Units.mk0 (natGenerator w : K w) (Nat.cast_ne_zero.mpr (prime_natGenerator w).ne_zero)
 private noncomputable def spike (w : V) : I := by
