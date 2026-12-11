@@ -21,26 +21,27 @@ open ImpulseHarvesting
 private noncomputable def cubic (x : ℝ) : ℝ := x * (x - 3) ^ 2
 
 private theorem deriv_cubic (x : ℝ) : deriv cubic x = (x - 3) ^ 2 + x * (2 * (x - 3)) := by
-  simpa [cubic, mul_assoc] using
+  rw [show cubic = id * (fun t : ℝ ↦ t - 3) ^ 2 by funext t; rfl]
+  simpa [mul_assoc] using
     ((hasDerivAt_id x).mul (((hasDerivAt_id x).sub_const 3).pow 2)).deriv
 
 private theorem cubic_band : IsFittedBand cubic id 4 1 3 := by
-  norm_num [IsFittedBand, surplus, slope, deriv_cubic, cubic]
+  norm_num [IsFittedBand, surplus, ImpulseHarvesting.slope, deriv_cubic, cubic]
 
 -- Reversing the cost sign must not produce the same band.
 example : ¬ IsFittedBand cubic id (-4) 1 3 := by
-  norm_num [IsFittedBand, surplus, slope, deriv_cubic, cubic]
+  norm_num [IsFittedBand, surplus, ImpulseHarvesting.slope, deriv_cubic, cubic]
 
 -- At the trigger and above it, the initial reset is charged exactly once.
 example : candidate (fun x ↦ 2 * x) cubic id 3 3 = 6 ∧
     candidate (fun x ↦ 2 * x) cubic id 3 5 = 10 ∧
     candidate (fun x ↦ 2 * x) cubic id 3 2 = 6 := by
-  norm_num [candidate, surplus, slope, deriv_cubic, cubic]
+  norm_num [candidate, surplus, ImpulseHarvesting.slope, deriv_cubic, cubic]
 
 example : candidate (fun x ↦ 2 * x) cubic id 3 5 =
     candidate (fun x ↦ 2 * x) cubic id 3 1 + (10 - 2) - 4 := by
-  convert candidate_reset (K := fun x ↦ 2 * x) cubic_band (x := 5) (by norm_num) using 1 <;>
-    norm_num
+  convert candidate_reset (K := fun x ↦ 2 * x) cubic_band (x := 5) (by norm_num) using 1
+  norm_num
 
 -- A stock introduced above the trigger has a separate pre-initial value at time zero.
 example (X : NNReal → Unit → ℝ) : preValue 5 X 0 () = 5 ∧ preValue 0 X 0 () = 0 := by

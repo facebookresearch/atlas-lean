@@ -72,8 +72,10 @@ Sources: Liu and Zervos, arXiv:2403.17875v2, (62), (69), (82). -/
 noncomputable def candidate (K R ψ : ℝ → ℝ) (β x : ℝ) : ℝ :=
   K x + surplus R ψ β (min x β)
 
-/-- At an interior fitted band with fee `c`, for every `x ≥ β` the candidate pays exactly
-its value at `γ` plus the primitive increment `K(x) − K(γ)` minus the fee.
+/-- The candidate at `x` equals its value at `γ`, plus `K(x) − K(γ)` less the fee.
+
+* The band satisfies `0 < γ < β`, `q(γ) = q(β)`, and `Dβ(β) − Dβ(γ) = −c`.
+* The initial stock satisfies `β ≤ x`.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, (62), (70), (82). -/
 theorem candidate_reset {K R ψ : ℝ → ℝ} {c γ β x : ℝ}
@@ -87,8 +89,13 @@ private theorem surplus_hasDerivAt {R ψ : ℝ → ℝ} {β x : ℝ}
     HasDerivAt (surplus R ψ β) (deriv R x - slope R ψ β * deriv ψ x) x :=
   hR.hasDerivAt.sub (hψ.hasDerivAt.const_mul _)
 
-/-- If `R, ψ` are differentiable at `γ < β` and `ψ'(γ) ≠ 0`, and `K` has derivative `kγ`
-at `γ`, then the candidate has derivative `kγ` there exactly when the two slope ratios agree.
+/-- At the reset, `w'(γ) = kγ` holds exactly when `q(γ) = q(β)`.
+
+* `γ < β`.
+* `K` has derivative `kγ` at `γ`.
+* `R` is differentiable at `γ`.
+* `ψ` is differentiable at `γ`.
+* `ψ'(γ) ≠ 0`.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, (65), (69)–(70). -/
 theorem reset_derivative_iff {K R ψ : ℝ → ℝ} {γ β kγ : ℝ} (hγβ : γ < β)
@@ -107,8 +114,12 @@ theorem reset_derivative_iff {K R ψ : ℝ → ℝ} {γ β kγ : ℝ} (hγβ : �
     have hh := (div_eq_iff hne).1 h
     simpa only [hh, sub_self, add_zero] using hd
 
-/-- If `R, ψ` are differentiable at `β`, `ψ'(β) ≠ 0`, and `K` has derivative `kβ` there,
-the candidate has that same two-sided derivative, including at the splice itself.
+/-- The candidate has the two-sided derivative `kβ` at the splice.
+
+* `K` has derivative `kβ` at `β`.
+* `R` is differentiable at `β`.
+* `ψ` is differentiable at `β`.
+* `ψ'(β) ≠ 0`.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, (63), (69), Lemma 7. -/
 theorem candidate_smoothFit {K R ψ : ℝ → ℝ} {β kβ : ℝ} (hK : HasDerivAt K kβ β)
@@ -126,10 +137,15 @@ theorem candidate_smoothFit {K R ψ : ℝ → ℝ} {β kβ : ℝ} (hK : HasDeriv
   rw [show candidate K R ψ β = K + f by funext y; rfl]
   simpa only [add_zero] using hK.add hf
 
-/-- At a fitted band with `ψ(β) ≠ ψ(γ)`, suppose the running resolvent satisfies
-`Rh = R + K − Kinf ψ` at `γ`, `β`, and `x ≤ β`. Then the explicit renewal payoff equals the
-candidate. This is an algebraic identity; it does not assert that a stochastic payoff has
-that renewal representation.
+/-- The explicit renewal payoff equals the candidate. This is algebraic: it does not
+assert that a stochastic payoff has the renewal representation.
+
+* The band satisfies `0 < γ < β`, `q(γ) = q(β)`, and `Dβ(β) − Dβ(γ) = −c`.
+* `x ≤ β`.
+* `ψ(β) ≠ ψ(γ)`.
+* `Rh(γ) = R(γ) + K(γ) − Kinf ψ(γ)`.
+* `Rh(β) = R(β) + K(β) − Kinf ψ(β)`.
+* `Rh(x) = R(x) + K(x) − Kinf ψ(x)`.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, (67), (82), (95). -/
 theorem renewal_eq_candidate {K R Rh ψ : ℝ → ℝ} {c γ β x Kinf : ℝ}
@@ -145,9 +161,14 @@ theorem renewal_eq_candidate {K R Rh ψ : ℝ → ℝ} {c γ β x Kinf : ℝ}
   field_simp [sub_ne_zero.mpr hne]
   linear_combination (norm := ring_nf) -(ψ x) * hcost
 
-/-- With `0 < γ < β`, a fitted band of nonnegative cost, and `Dβ` nondecreasing on `(0,γ]`
-and nonincreasing on `[γ,β]`, no single intervention from `x` to `u`, `0 < u ≤ x`, improves
-the candidate after the fee. The positive post-harvest endpoint is essential.
+/-- Harvesting from `x` down to `u` does not improve the candidate after the fee.
+
+* `0 ≤ c`.
+* The band satisfies `0 < γ < β`, `q(γ) = q(β)`, and `Dβ(β) − Dβ(γ) = −c`.
+* The post-harvest stock is strictly positive.
+* `u ≤ x`.
+* `Dβ` is nondecreasing on `(0,γ]`.
+* `Dβ` is nonincreasing on `[γ,β]`.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, Lemma 7, (72), (83). -/
 theorem candidate_impulse_le {K R ψ : ℝ → ℝ} {c γ β u x : ℝ} (hc : 0 ≤ c)
@@ -176,10 +197,14 @@ theorem candidate_impulse_le {K R ψ : ℝ → ℝ} {c γ β u x : ℝ} (hc : 0 
   change surplus R ψ β (min u β) - surplus R ψ β (min x β) ≤ c at hs
   linarith
 
-/-- For positive `γ` and a real threshold `β`, let `R` and `ψ` be differentiable on positive
-stocks with `ψ' > 0`
-there. If `q ≥ q(β)` on `(0,γ]` and `q ≤ q(β)` on `[γ,β]`, the reduced continuation
-value `Dβ` is nondecreasing on `(0,γ]` and nonincreasing on `[γ,β]`, respectively.
+/-- The surplus is nondecreasing on `(0,γ]` and nonincreasing on `[γ,β]`.
+
+* `γ > 0`.
+* `R` is differentiable at every positive stock.
+* `ψ` is differentiable at every positive stock.
+* `ψ' > 0` there.
+* `q(x) ≥ q(β)` on `(0,γ]`.
+* `q(x) ≤ q(β)` on `[γ,β]`.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, (69), (72), proof of Lemma 7. -/
 theorem surplus_monotonicity {R ψ : ℝ → ℝ} {γ β : ℝ} (hγ : 0 < γ)
@@ -206,9 +231,40 @@ theorem surplus_monotonicity {R ψ : ℝ → ℝ} {γ β : ℝ} (hγ : 0 < γ)
       rw [(hd x (hγ.trans_le hx'.1)).deriv, sub_nonpos]
       exact (div_le_iff₀ (hpos x (hγ.trans_le hx'.1))).mp (hhi x hx')
 
-/-- Above the upper threshold, the discounted generator of the candidate plus the running
-reward equals `Θ(x) − r(x)Dβ(β)`, with `Θ(x) = h(x) + ℒK(x)`. This is the action-region
-identity for each `x > β`; it makes no second-derivative claim at the splice.
+/-- Below the trigger the candidate solves the continuation ODE `ℒw + h = 0`.
+
+* `0 < x < β`.
+* `Rh = R + K − Kinf ψ` on `(0,β)`.
+* `Rh` is differentiable on that open interval and its derivative is differentiable at `x`.
+* `ψ` is differentiable on that open interval and its derivative is differentiable at `x`.
+* `ℒRh(x) + h(x) = 0`.
+* `ℒψ(x) = 0`.
+
+Sources: Liu and Zervos, arXiv:2403.17875v2, (61), (66)–(69). -/
+theorem candidate_generator_below {b σ r h K R Rh ψ : ℝ → ℝ} {Kinf β x : ℝ}
+    (hx : 0 < x) (hxβ : x < β)
+    (hrep : ∀ y ∈ Ioo 0 β, Rh y = R y + K y - Kinf * ψ y)
+    (hRh : ∀ y ∈ Ioo 0 β, DifferentiableAt ℝ Rh y) (hRh' : DifferentiableAt ℝ (deriv Rh) x)
+    (hψ : ∀ y ∈ Ioo 0 β, DifferentiableAt ℝ ψ y) (hψ' : DifferentiableAt ℝ (deriv ψ) x)
+    (hres : generator b σ r Rh x + h x = 0) (hharm : generator b σ r ψ x = 0) :
+    generator b σ r (candidate K R ψ β) x + h x = 0 := by
+  let A := Kinf - slope R ψ β
+  have he : candidate K R ψ β =ᶠ[𝓝 x] fun y ↦ Rh y + A * ψ y := by
+    filter_upwards [Ioo_mem_nhds hx hxβ] with y hy
+    rw [candidate, min_eq_left hy.2.le, hrep y hy, surplus]
+    dsimp [A]
+    ring
+  have hd : deriv (candidate K R ψ β) =ᶠ[𝓝 x] fun y ↦ deriv Rh y + A * deriv ψ y := by
+    filter_upwards [he.deriv, Ioo_mem_nhds hx hxβ] with y hy hyI
+    rw [hy, deriv_fun_add (hRh y hyI) ((hψ y hyI).const_mul A), deriv_const_mul_field]
+  unfold generator at *
+  rw [hd.deriv_eq, deriv_fun_add hRh' (hψ'.const_mul A), deriv_const_mul_field,
+    hd.eq_of_nhds, he.eq_of_nhds]
+  linear_combination hres + A * hharm
+
+/-- The generator residual is `Θ(x) − r(x)Dβ(β)`, where `Θ = h + ℒK`.
+
+* `β < x`; no second derivative at the splice is asserted.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, (19), (85). -/
 theorem candidate_generator_above (b σ r h K R ψ : ℝ → ℝ) {β x : ℝ} (hx : β < x) :
@@ -221,11 +277,50 @@ theorem candidate_generator_above (b σ r h K R ψ : ℝ → ℝ) {β x : ℝ} (
     min_eq_right hx.le]
   ring
 
-/-- At `x > 0`, `x ≠ β`, suppose an interior band fits at nonnegative cost, the continuation
-surplus is nondecreasing up to `γ` and nonincreasing on `[γ,β]`, the continuation ODE holds
-if `x < β`, and `h(x) + ℒK(x) ≤ r(x)Dβ(β)` if `x > β`. Then the maximum of the generator
-residual and the best net impulse gain is zero. The supremum ranges over `0 < u ≤ x`, not
-`0 ≤ u < x`: `u` is the post-intervention stock, not the harvest size.
+/-- The candidate is bounded from below on positive stocks.
+
+* The running resolvent is bounded below on `(0,β)`.
+* The primitive `K` is bounded below on `[β,∞)`.
+* `Rh = R + K − Kinf ψ` on `(0,β)`.
+* `0 ≤ ψ(x) ≤ ψ(β)` on `(0,β)`.
+
+Sources: Liu and Zervos, arXiv:2403.17875v2, (67), (82), Lemmas 1(i) and 7. -/
+theorem candidate_bddBelow {K R Rh ψ : ℝ → ℝ} {Kinf β : ℝ}
+    (hRh : BddBelow (Rh '' Ioo 0 β)) (hK : BddBelow (K '' Ici β))
+    (hrep : ∀ y ∈ Ioo 0 β, Rh y = R y + K y - Kinf * ψ y)
+    (hψ : ∀ y ∈ Ioo 0 β, 0 ≤ ψ y ∧ ψ y ≤ ψ β) :
+    BddBelow (candidate K R ψ β '' Ioi 0) := by
+  obtain ⟨L, hL⟩ := hRh
+  obtain ⟨M, hM⟩ := hK
+  let A := Kinf - slope R ψ β
+  refine ⟨min (L - |A| * |ψ β|) (M + surplus R ψ β β), ?_⟩
+  rintro _ ⟨x, hx, rfl⟩
+  rcases lt_or_ge x β with hlt | hge
+  · have hi : x ∈ Ioo 0 β := ⟨hx, hlt⟩
+    have hbound := hL (mem_image_of_mem Rh hi)
+    have h := hψ x hi
+    have hm : |A * ψ x| ≤ |A| * |ψ β| := by
+      rw [abs_mul, abs_of_nonneg h.1, abs_of_nonneg (h.1.trans h.2)]
+      exact mul_le_mul_of_nonneg_left h.2 (abs_nonneg A)
+    apply (min_le_left _ _).trans
+    rw [show candidate K R ψ β x = Rh x + A * ψ x by
+      rw [candidate, min_eq_left hlt.le, hrep x hi, surplus]; dsimp [A]; ring]
+    linarith [neg_abs_le (A * ψ x)]
+  · apply (min_le_right _ _).trans
+    rw [candidate, min_eq_right hge]
+    exact add_le_add_right (hM (mem_image_of_mem K (show x ∈ Ici β from hge))) _
+
+/-- The maximum of the generator residual and the best net impulse gain is zero. The
+supremum ranges over `0 < u ≤ x`: `u` is the post-intervention stock, not the harvest size.
+
+* `0 ≤ c`.
+* The band satisfies `0 < γ < β`, `q(γ) = q(β)`, and `Dβ(β) − Dβ(γ) = −c`.
+* `x > 0`.
+* `x ≠ β`.
+* `Dβ` is nondecreasing on `(0,γ]`.
+* `Dβ` is nonincreasing on `[γ,β]`.
+* `ℒw(x) + h(x) = 0` if `x < β`.
+* `h(x) + ℒK(x) ≤ r(x)Dβ(β)` if `β < x`.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, (60)–(62), (83)–(85). -/
 theorem candidate_qvi {b σ r h K R ψ : ℝ → ℝ} {c γ β x : ℝ} (hc : 0 ≤ c)

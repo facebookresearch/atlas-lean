@@ -20,13 +20,17 @@ namespace ImpulseHarvesting
 open Filter Set MeasureTheory
 open scoped NNReal ENNReal Topology
 
-/-- **Payoff of a beta–gamma harvesting strategy.** In the harvesting diffusion of Assumptions
-1–4 on a usual filtered Brownian probability space, with locally Lipschitz coefficients,
-positive volatility, inaccessible zero, natural infinity, bounded positive discount bounded
-away from zero, and running and marginal rewards satisfying the continuity, lower bounds,
-absolute integrability, growth and unimodality conditions of `HarvestData`, take `0 < γ < β`,
-a positive fee and an initial state `0 < x < β`. There is an admissible control obeying the
-band rule; every such control has the stated sum of its discounted running and impulse rewards.
+/-- **Payoff of a beta–gamma harvesting strategy.** An admissible band exists. Its expected
+running payoff is `Rh(x) + N (Rh(γ) − Rh(β))`; its expected discounted jump count is
+`N = ψ(x)/(ψ(β) − ψ(γ))`; and its total payoff adds `N (∫γ^β k − c)` to the running payoff.
+
+* The filtered Brownian diffusion and rewards satisfy `HarvestData` (Assumptions 1–4 below).
+* The fixed fee is positive.
+* The reset is positive.
+* The trigger exceeds the reset.
+* The initial stock is positive.
+* The initial stock lies strictly below the trigger.
+
 `Rh` is the uncontrolled running resolvent and `ψ` the increasing discounted harmonic function.
 
 Sources: Zhesheng Liu and Mihail Zervos, *The solution to an impulse control problem motivated
@@ -38,19 +42,36 @@ public theorem_wanted band_payoff {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : M
     (c γ β x : ℝ) (hc : 0 < c) (hγ : 0 < γ) (hγβ : γ < β) (hx : 0 < x) (hxβ : x < β) :
     let band := fun ζ X ↦ Admissible P F W b σ r x ζ X ∧ FollowsBand P x γ β ζ X
     let Rh := resolvent P U r h
-    (∃ ζ X, band ζ X) ∧ ∀ ζ X, band ζ X → payoff P r h k c x ζ X =
-      ((Rh x + ψ x / (ψ β - ψ γ) * (Rh γ - Rh β + (∫ y in γ..β, k y) - c) : ℝ) : EReal)
+    let count (X ζ : ℝ≥0 → Ω → ℝ) := ∫⁻ ω, ∑' t,
+      if preValue 0 ζ t ω < ζ t ω then ENNReal.ofReal (discount r X t ω) else 0 ∂P
+    (∃ ζ X, band ζ X) ∧ ∀ ζ X, band ζ X →
+      (∫ ω, (∫ s in Ioi (0 : ℝ), discount r X s.toNNReal ω * h (X s.toNNReal ω)) ∂P) =
+        Rh x + ψ x / (ψ β - ψ γ) * (Rh γ - Rh β) ∧
+      count X ζ = ENNReal.ofReal (ψ x / (ψ β - ψ γ)) ∧
+      payoff P r h k c x ζ X =
+        ((Rh x + ψ x / (ψ β - ψ γ) * (Rh γ - Rh β + (∫ y in γ..β, k y) - c) : ℝ) : EReal)
 
-/-- **Optimality of beta–gamma impulse harvesting strategies.** Work on a usual filtered
-probability space with a standard Brownian motion for that filtration. Assume locally Lipschitz
-coefficients on the closed half-line, strictly positive interior volatility, inaccessible zero,
-natural infinity, continuous bounded discount bounded away from zero, and the running and
-marginal revenue assumptions of `HarvestData`: continuity and lower bound of `h`, a finite
-limit of `h/r` at zero, local absolute continuity of `k`, integrability at zero, and a harvest
-primitive `K` bounded below. The absolute discounted resolvents of `h` and `ℒK` are finite;
-`K/ψ` has finite nonnegative limit `Kinf`; the continuous `Θ = h + ℒK` has `Θ/r` strictly
-increasing and then strictly decreasing. Here `R` and `Rh` denote the uncontrolled resolvents
-of `Θ` and `h`, and `ψ` the positive increasing discounted harmonic solution.
+/-- **Optimality of beta–gamma impulse harvesting strategies.** Assume the following data.
+
+* The probability space is filtered, complete and right-continuous.
+* `W` is a standard Brownian motion adapted to, and with increments independent of the past of,
+  this filtration.
+* The drift and volatility are locally Lipschitz on the closed half-line.
+* Volatility is strictly positive in the interior.
+* Every uncontrolled solution stays positive and finite; infinity is natural.
+* The discount is bounded, continuous and bounded away from zero on the closed half-line.
+* The fundamental solution `ψ` is positive, is `C²` with positive derivative in the interior,
+  solves the discounted homogeneous equation, and diverges at infinity.
+* `h` is continuous on positive stocks and bounded below.
+* `h/r` has a finite right limit at zero.
+* `k` is absolutely continuous on interior compact intervals and integrable near zero.
+* Its primitive `K` is bounded below.
+* Both `h` and `ℒK` have finite expected absolute discounted integrals from every positive start.
+* `K/ψ` has finite nonnegative limit `Kinf` at infinity.
+* `Θ` is the continuous representative of `h + ℒK` on positive stocks.
+* `Θ/r` increases strictly to an interior point and decreases strictly thereafter.
+
+Here `R` and `Rh` denote the uncontrolled resolvents of `Θ` and `h`.
 
 For positive fee `c`, when the derivative ratio has a finite turning point, the interior
 critical fee is positive. Below it the unique fitted band's reset falls and its trigger rises
