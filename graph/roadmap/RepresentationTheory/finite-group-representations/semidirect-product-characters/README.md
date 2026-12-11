@@ -10,6 +10,6 @@ The groups are finite and the representations are complex. In $A\rtimes H$, the 
 
 ## Irreducibles and their characters
 
-- [Support of the abelian weight spaces in the little-group function model](weight-spaces-in-the-function-model.md)
+- [Abelian weights of translated little-group summands](abelian-weights-of-translated-inducing-summands.md)
 - [Little-group classification of the irreducible representations](orbit-and-stabilizer-classification.md)
 - [Character formula for a little-group representation](character-at-a-semidirect-product-element.md)

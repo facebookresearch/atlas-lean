@@ -1,6 +1,6 @@
 # Changing the orbit representative in the little-group construction
 
-Let $A$ be finite abelian, let a finite group $H$ act on $A$ by automorphisms, and let $x\in\widehat A=\operatorname{Hom}(A,\mathbb C^\times)$. Fix an irreducible complex representation $U$ of the stabilizer $H_x$. For $t\in H$, put $y=t\cdot x$, so $y(a)=x(t^{-1}(a))$. Let ${}^tU$ denote the representation of $H_y$ in which $s$ acts as $U(t^{-1}st)$. Then there is a natural isomorphism of $A\rtimes H$-representations
+Let $A$ be finite abelian, let a finite group $H$ act on $A$ by automorphisms, and let $x\in\widehat A=\operatorname{Hom}(A,\mathbb C^\times)$. Fix an irreducible unitary complex representation $U$ of the stabilizer $H_x$. Take $t\in H$ such that $y=t\cdot x$ differs from $x$, so $y(a)=x(t^{-1}(a))$. Let ${}^tU$ denote the representation of $H_y$ in which $s$ acts as $U(t^{-1}st)$. Then there is an isomorphism of $A\rtimes H$-representations
 
 $$
 V(x,U)\;\cong\; V(y,{}^tU),
@@ -18,4 +18,4 @@ where $V$ denotes the little-group function model.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.27, paragraph immediately preceding Theorem 5.27.1, p. 146.
+Source: T. Ceccherini-Silberstein, F. Scarabotti and F. Tolli, [*Homogeneous spaces of semidirect products and finite Gelfand pairs*](https://arxiv.org/pdf/2405.08371v1), [The Ramanujan Journal (2025)](https://doi.org/10.1007/s11139-025-01220-5), §4, Remark 4.2, p. 11 (distinct orbit representatives and conjugation of the stabilizer representation); §2, Remark 2.1, p. 4 (intertwiner for conjugate inducing data).

@@ -20,4 +20,4 @@ $$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.27, Theorem 5.27.1(iv), p. 146; proof on p. 147.
+Source: S. Andrews, [*Supercharacter theories constructed by the method of little groups*](https://arxiv.org/pdf/1405.5479v2), [*Communications in Algebra* 44 (2016), 2152–2179](https://doi.org/10.1080/00927872.2015.1044096), §3, conjugation convention on p. 4, Corollary 3.5, equation (1) and Lemma 3.6 on p. 5, and its proof on p. 6 of the author version. Here the subgroup in Lemma 3.6 is the full stabilizer $H_x$.
