@@ -1,0 +1,17 @@
+# Increasing-radius derivative on a circle
+
+Fix $a>0$. Write $(x,y)=(r\cos\theta,r\sin\theta)$ and use $u(r,\theta)$ for the value of a real function in these coordinates. The radial Neumann datum on $r=a$ is the $2\pi$-periodic function $h$ specified by
+
+$$u_r(a,\theta)=h(\theta).$$
+
+Here the derivative is taken with $\theta$ fixed, in the direction of increasing $r$, with its trace from the side on which $u$ is defined. The interior problem asks for $u$ harmonic throughout $r<a$ (including the center); the exterior problem asks for $u$ harmonic on $r>a$. In Cartesian coordinates harmonicity means $u_{xx}+u_{yy}=0$. The exterior datum here is still $u_r$, not the outward normal derivative of the exterior domain.
+
+## Depends on
+
+- [The Euclidean plane](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Harmonic On](../../../not-yet-classified/amr22-problem7040/harmonic-on.md): the disk mean-value notion of harmonicity.
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=240), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.3.1, p. 219 (polar coordinates); §§6.4.1, 6.5.1, pp. 226–227, 230–232, (6.4.10)–(6.4.11), (6.5.1)–(6.5.2) and exterior radial data preceding (6.5.9).
