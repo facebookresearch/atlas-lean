@@ -1,8 +1,8 @@
 # The infinite PCP in a regular ω-language 1-reduces to nonempty intersection
 
-Let $I=((x_1,\ldots,x_n),(y_1,\ldots,y_n),\mathcal A)$ be an instance of the infinite Post correspondence problem in a regular $\omega$-language. The $x_i,y_i$ are nonempty words over a finite alphabet $\Gamma$, and $\mathcal A$ is a Büchi automaton over $\{1,\ldots,n\}$. Write $\bar I$ for the index of the instance and $L(\mathcal A)$ for its accepted language.
+There is an injective computable function $\Psi:\mathbb N\to\mathbb N^2$ such that, for every instance $I$ of the infinite Post correspondence problem in a regular $\omega$-language, $\Psi(\bar I)$ is the pair of indices of the two Büchi transducers described below. Here $\bar I$ denotes the index of $I$.
 
-There is an injective computable function $\Psi:\mathbb N\to\mathbb N^2$ taking $\bar I$ to the indices of two Büchi transducers. Their relations consist, respectively, of the pairs
+Write $I=((x_1,\ldots,x_n),(y_1,\ldots,y_n),\mathcal A)$, where the $x_i,y_i$ are nonempty words over a finite alphabet $\Gamma$ and $\mathcal A$ is a Büchi automaton over $\{1,\ldots,n\}$ with accepted language $L(\mathcal A)$. The two transducers’ relations consist, respectively, of the pairs
 
 $$
 (i_1i_2\cdots,\;x_{i_1}x_{i_2}\cdots)

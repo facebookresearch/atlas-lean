@@ -32,7 +32,7 @@ source does not fix the size of $\Gamma$ in the instances produced by the reduct
 
 ## Proof depends on
 
-None.
+- [Nonemptiness of Büchi Turing machine ω-languages is in Σ¹₁](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/infinitary-rational-relations/buchi-turing-nonemptiness-in-sigma11.md)
 
 ## Expansion
 
