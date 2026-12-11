@@ -1,18 +1,27 @@
 # The zero-budget infimum in the counter-machine reduction
 
-Bhave, Krishna and Trivedi define $\mathrm{OptCost}(q,q')$ as the infimum
-of the costs of finite runs between locations $q$ and $q'$. Their decision
-problem compares this infimum with a budget $B$. At $B=0$, what must a
-reduction establish about the costs of runs on each negative machine instance?
+In §2, Bhave, Krishna and Trivedi define $\mathrm{OptCost}(q,q')$ as the
+infimum of the costs of finite runs from location $q$ to location $q'$.
+Neither argument specifies a clock valuation. By contrast, the simulation in
+§3 starts from the valuation encoding the machine's initial counters. The
+infimum over runs from that fixed configuration is not the definition of
+$\mathrm{OptCost}(q,q')$.
 
 ## Expansion
 
-Use the initial valuation specified by the reduction. When the machine target
-is unreachable, the required conclusion for this budget is
-$\mathrm{OptCost}(q,q')>0$, with infimum $+\infty$ if there are no target
-runs. If there are target runs, the question is whether their costs have a
-positive lower bound for that instance, not merely whether every one has
-positive cost. The bound need not be the same for different machines.
+To apply the location-to-location problem of §2, show that the constructed
+locations enforce the intended endpoint valuations: a run counted from $q$
+to $q'$ must enter the simulation with the prescribed initial valuation and
+reach the encoding of the prescribed target configuration to exit. Section 3
+proposes scaling the endpoint valuations to integer coordinates; the
+obligation concerns which runs the constructed locations actually admit.
+
+At budget zero, a negative machine instance requires
+$\mathrm{OptCost}(q,q')>0$. If there are no runs between the locations, the
+infimum is $+\infty$. Otherwise one must exhibit, for that machine instance,
+some $\varepsilon>0$ such that every run from $q$ to $q'$ costs at least
+$\varepsilon$. Showing only that each run has positive cost does not supply
+this bound. Different instances need not share the same $\varepsilon$.
 
 ## Depends on
 

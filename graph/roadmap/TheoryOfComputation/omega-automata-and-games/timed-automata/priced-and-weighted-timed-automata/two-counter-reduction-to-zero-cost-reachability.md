@@ -1,19 +1,31 @@
 # From two-counter reachability to a run of cost zero
 
-The proposed reduction takes a two-counter machine with a designated target
-configuration and effectively constructs a four-clock priced timed automaton
-with locations $q,q'$. Its required equivalence is this: the machine reaches
-its target from its initial instruction with both counters zero if and only if
-some finite run from $q$, with all clocks zero, reaches $q'$ at cost exactly
-zero. The decision problem to which the reduction is directed asks whether
-such a run exists for a given automaton and pair of locations. The waiting
-prices are nonnegative polynomials in the clock values and the delay, given by
-their rational coefficients; the question is whether any algorithm decides
-this problem on all such inputs.
+A machine in §3 has a finite program, two natural-number counters, an initial
+instruction $\ell_0$, and a terminal instruction HALT. Each nonterminal instruction
+increments or decrements a specified counter and jumps to a specified
+instruction, or tests whether a counter is positive or zero and branches
+without changing either counter. A configuration is the current instruction together
+with the two counter values. A prescribed triple $(\ell_*,c_*,d_*)$ is
+reachable if a finite prefix of the run from $(\ell_0,0,0)$ ends at that
+triple: the instruction and **both** counter values must match.
+
+The proposed reduction must effectively construct a four-clock priced timed
+automaton with locations $q,q'$ such that this triple is reachable if and
+only if some finite run from $q$, with all clocks zero, reaches $q'$ at cost
+exactly zero. The designated target uses the clock encodings $1-2^{-c_*}$
+and $1-2^{-d_*}$ of the two prescribed counter values. The target decision
+problem asks whether such a run exists, given the automaton and two locations.
+The waiting prices are nonnegative polynomials in the clock values and the
+delay, given by their rational coefficients.
 
 ## Expansion
 
-In Bhave, Krishna and Trivedi's construction, $x$ and $y$ initially encode
+Halting asks whether the run reaches HALT with *any* counter values. To use
+halting undecidability here, one still needs a reduction from halting to
+reachability of a prescribed triple in this machine model. The two questions
+do not have the same target condition.
+
+In the local clock names of Figures 1–2, $x$ and $y$ encode
 the counter values $c$ and $d$ as $1-2^{-c}$ and $1-2^{-d}$, and $w=z=0$.
 A zero test uses a clock guard. For an increment or a positive decrement of
 $c$, Figures 1–2 use a squared waiting price at $l_0$. The intended wait is
