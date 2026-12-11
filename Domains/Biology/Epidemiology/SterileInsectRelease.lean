@@ -72,9 +72,10 @@ some `λ > 0`.
   observer gives exponential convergence of `(E, M, F)` to `0` along every trajectory on which
   `M ≤ M^U` and `M_s^L ≤ M_s` for `t ≥ 0` and `M_s^L(0) ≥ 0` (Theorem 6). That the order (18)
   propagates from `t = 0` is recorded in
-  `WantedExt.Biology.Epidemiology.SterileInsectReleaseWanted`, together with the global
-  stability statement of Theorem 1 for `𝒩 > 1`. The global stability statement of Theorem 1
-  for `𝒩 = 1` is proved in
+  `WantedExt.Biology.Epidemiology.SterileInsectReleaseWanted`. The global stability statement
+  of Theorem 1 for `𝒩 > 1` is proved in
+  `Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStablePositiveEquilibrium`. The
+  global stability statement of Theorem 1 for `𝒩 = 1` is proved in
   `Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne`.
 
 ## References
