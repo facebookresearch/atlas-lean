@@ -10,7 +10,11 @@ module
 
 public import Domains.Biology.PopulationDynamics.BiofilmChemostatWashout
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import MathlibExt.Analysis.ODE.RectangularInvariant
 import MathlibExt.Analysis.ODE.ComparisonBounds
 import Mathlib.Tactic.FinCases
@@ -96,17 +100,18 @@ private theorem lift_inward (z : Fin 3 → ℝ) (hz : z ∈ Icc low high) (i : F
     · intro h; change z 0 = 0 at h; simp [lifted, h]
     · intro _; change -coeff z * z 0 ^ 2 ≤ 0
       exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _)
-  · change (_ = 1/2 → 0 ≤ 1 - z 0 - z 1 + (z 0 * z 1) * (S - 6 + coeff z)) ∧
-      (_ = 2 → 1 - z 0 - z 1 + (z 0 * z 1) * (S - 6 + coeff z) ≤ 0)
+  · change (z 1 = 1/2 → 0 ≤ 1 - z 0 - z 1 + (z 0 * z 1) * (S - 6 + coeff z)) ∧
+      (z 1 = 2 → 1 - z 0 - z 1 + (z 0 * z 1) * (S - 6 + coeff z) ≤ 0)
     constructor <;> intro h <;> linarith
-  · change (_ = 1/2 → 0 ≤ -z 2 + S * b + (z 0 * z 2) * coeff z) ∧
-      (_ = 2 → -z 2 + S * b + (z 0 * z 2) * coeff z ≤ 0)
+  · change (z 2 = 1/2 → 0 ≤ -z 2 + S * b + (z 0 * z 2) * coeff z) ∧
+      (z 2 = 2 → -z 2 + S * b + (z 0 * z 2) * coeff z ≤ 0)
     constructor <;> intro h <;> linarith [mul_nonneg hj (show 0 ≤ coeff z by linarith)]
 
 private lemma inv_line (b s : ℝ) (hb : 0 ≤ b) (hs : 0 ≤ s) :
     HasDerivAt (fun t : ℝ ↦ (100 + b * t)⁻¹) (-b * ((100 + b * s)⁻¹) ^ 2) s := by
   have hp : 0 < 100 + b * s := by positivity
-  convert (((hasDerivAt_id' s).const_mul b).const_add 100).inv hp.ne' using 1 <;> ring
+  convert (((hasDerivAt_id' s).const_mul b).const_add 100).inv hp.ne' using 1
+  simp [div_eq_mul_inv, inv_pow]
 
 /-- At capacity and sloughing rate one, attachment rate six and identity growth functions,
 there is a rescaled trajectory from `(99/100,1/100,99/100)` with deficit `r=1-w` between
@@ -138,9 +143,16 @@ theorem critical_orbit_bounds : ∃ x : ℝ → Fin 3 → ℝ, x 0 = ![99/100, 1
     apply hasDerivAt_pi.mpr
     intro i
     fin_cases i
-    · convert ((d 0).mul (d 2)).const_sub 1 using 1 <;> dsimp [x, lifted, rescaledField, coeff] <;> ring
-    · convert (d 0).mul (d 1) using 1 <;> dsimp [x, lifted, rescaledField, coeff] <;> ring
-    · convert (d 0).const_sub 1 using 1 <;> dsimp [x, lifted, rescaledField, coeff] <;> ring
+    · convert ((d 0).mul (d 2)).const_sub 1 using 1
+      dsimp [x, lifted, rescaledField, coeff]
+      ring
+    · convert (d 0).mul (d 1) using 1
+      · rfl
+      · dsimp [x, lifted, rescaledField, coeff]
+        ring
+    · convert (d 0).const_sub 1 using 1
+      dsimp [x, lifted, rescaledField, coeff]
+      ring
   have dr (s : ℝ) (hs : 0 ≤ s) : HasDerivAt (fun τ ↦ z τ 0) (-coeff (z s) * z s 0 ^ 2) s :=
     hasDerivAt_pi.mp (dz s hs) 0
   have hrlo : (100 + 13*t)⁻¹ ≤ z t 0 := by
@@ -159,10 +171,82 @@ theorem critical_orbit_bounds : ∃ x : ℝ → Fin 3 → ℝ, x 0 = ![99/100, 1
     exact mul_lt_mul_of_pos_right (by linarith [(kbounds (box s hs.1)).1]) hpos
   have h0 : 0 ≤ z t 0 := (box t ht).1 0
   have bb (v : ℝ) (hv : 1/2 ≤ v) (hv' : v ≤ 2) : z t 0/2 ≤ z t 0*v ∧ z t 0*v ≤ 2*z t 0 := by
-    constructor <;> nlinarith only [mul_le_mul_of_nonneg_left hv h0, mul_le_mul_of_nonneg_left hv' h0]
+    constructor <;> nlinarith only [mul_le_mul_of_nonneg_left hv h0,
+      mul_le_mul_of_nonneg_left hv' h0]
   obtain ⟨hu, hu'⟩ := bb _ ((box t ht).1 1) ((box t ht).2 1)
   obtain ⟨hh, hh'⟩ := bb _ ((box t ht).1 2) ((box t ht).2 2)
   refine ⟨dx, ?_⟩
-  simpa [x] using hrlo.and (hrhi.and (hu.and (hu'.and (hh.and hh'))))
+  simpa [x] using And.intro hrlo (And.intro hrhi (And.intro hu (And.intro hu' (And.intro hh hh'))))
+
+open Filter MeasureTheory
+open scoped Topology
+
+/-- With `c=β=1`, `α=6` and `f(S)=g(S)=S`, an interior initial state `(0.99,0.01,0.99)`
+has a rescaled forward trajectory tending to the clogged state `(1,0,1)`, for which the
+physical time `∫₀ᵀ (1-w(s)) ds` tends to positive infinity as `T → ∞`.
+
+Sources: counterexample derived here from Duan and Pilyugin, arXiv:2411.05213v1,
+Eqs. (6)–(7), at the nonhyperbolic threshold not covered by the proof of Lemma 4.2. -/
+theorem critical_orbit_infinite_clock : ∃ x : ℝ → Fin 3 → ℝ, x 0 = ![99/100, 1/100, 99/100] ∧
+    (∀ t ≥ 0, HasDerivAt x (rescaledField 1 6 1 id id (x t)) t ∧ 0 < 1 - x t 2) ∧
+    Tendsto x atTop (𝓝 ![1, 0, 1]) ∧
+    Tendsto (fun t : ℝ ↦ ∫ s in 0..t, 1 - x s 2) atTop atTop := by
+  obtain ⟨x, hx, h⟩ := critical_orbit_bounds
+  let r (t : ℝ) := 1 - x t 2
+  have hpos (t : ℝ) (ht : 0 ≤ t) : 0 < r t :=
+    lt_of_lt_of_le (by positivity : 0 < (100 + 13*t)⁻¹) (h t ht).2.1
+  have hlin (b : ℝ) (hb : 0 < b) : Tendsto (fun t : ℝ ↦ 100+b*t) atTop atTop := by
+    apply tendsto_atTop.2
+    intro a
+    filter_upwards [eventually_ge_atTop ((a-100)/b)] with t ht
+    linarith [(div_le_iff₀ hb).mp ht]
+  have hr : Tendsto r atTop (𝓝 0) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (tendsto_inv_atTop_zero.comp (hlin (1/2) (by norm_num)))
+    · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using (hpos t ht).le
+    · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using (h t ht).2.2.1
+  have htwo : Tendsto (fun t ↦ 2*r t) atTop (𝓝 0) := by simpa using hr.const_mul 2
+  have hhalf : Tendsto (fun t ↦ r t/2) atTop (𝓝 0) := by simpa using hr.div_const 2
+  have hu : Tendsto (fun t ↦ x t 1) atTop (𝓝 0) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hhalf htwo <;>
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    · exact (h t ht).2.2.2.1
+    · exact (h t ht).2.2.2.2.1
+  have hS : Tendsto (fun t ↦ 1 - x t 0) atTop (𝓝 0) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hhalf htwo <;>
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    · exact (h t ht).2.2.2.2.2.1
+    · exact (h t ht).2.2.2.2.2.2
+  refine ⟨x, hx, fun t ht ↦ ⟨(h t ht).1, hpos t ht⟩, tendsto_pi_nhds.2 ?_, ?_⟩
+  · intro i
+    fin_cases i
+    · simpa using hS.const_sub 1
+    · exact hu
+    · simpa [r] using hr.const_sub 1
+  have hder (s : ℝ) (hs : 0 ≤ s) :
+      HasDerivAt (fun t : ℝ ↦ Real.log (100+13*t)/13) ((100+13*s)⁻¹) s := by
+    have hp : (100 + 13*s) ≠ 0 := by positivity
+    convert ((((hasDerivAt_id' s).const_mul 13).const_add 100).log hp).div_const 13 using 1
+    ring
+  have bound (t : ℝ) (ht : 0 ≤ t) :
+      (Real.log (100+13*t) - Real.log 100)/13 ≤ ∫ s in 0..t, r s := by
+    have ha (s : ℝ) (hs : s ∈ Icc 0 t) : ContinuousAt (fun y : ℝ ↦ (100+13*y)⁻¹) s := by
+      fun_prop (disch := have := hs.1; positivity)
+    have hi := ContinuousOn.intervalIntegrable_of_Icc (μ := volume) ht
+      (fun s hs ↦ (ha s hs).continuousWithinAt)
+    have hj : IntervalIntegrable r volume 0 t := ContinuousOn.intervalIntegrable_of_Icc ht
+      (fun s hs ↦ (((hasDerivAt_pi.mp (h s hs.1).1 2).const_sub 1).continuousAt.continuousWithinAt))
+    have he := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun s hs ↦ hder s ((uIcc_of_le ht) ▸ hs).1) hi
+    have hle := intervalIntegral.integral_mono_on ht hi hj (fun s hs ↦ (h s hs.1).2.1)
+    rw [he] at hle
+    simp only [mul_zero, add_zero] at hle
+    linarith
+  apply tendsto_atTop.2
+  intro a
+  filter_upwards [(Real.tendsto_log_atTop.comp (hlin 13 (by norm_num))).eventually_ge_atTop
+    (13*a + Real.log 100), eventually_ge_atTop (0 : ℝ)] with t ht ht0
+  have hl : 13*a + Real.log 100 ≤ Real.log (100+13*t) := ht
+  exact le_trans (by linarith : a ≤ (Real.log (100+13*t) - Real.log 100)/13) (bound t ht0)
 
 end BiofilmChemostatTest
