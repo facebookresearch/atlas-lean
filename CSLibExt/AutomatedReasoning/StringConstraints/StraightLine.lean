@@ -96,6 +96,11 @@ computed so far and append the result. -/
 def slStep (acc : List (List α)) (t : Term α ℕ) : List (List α) :=
   acc ++ [eval (fun j => acc.getD j []) t]
 
+/-- One fold step increases the accumulator length by exactly one. -/
+private theorem slStep_length (acc : List (List α)) (t : Term α ℕ) :
+    (slStep acc t).length = acc.length + 1 := by
+  simp [slStep]
+
 /-- The folded assignment values, in variable order. -/
 def values (S : SLSys α) : List (List α) :=
   S.defs.foldl slStep []
@@ -117,9 +122,7 @@ theorem foldl_take (defs : List (Term α ℕ)) (acc : List (List α)) :
   | nil => simp [List.take_length]
   | cons t defs ih =>
     have h1 := ih (acc := slStep acc t)
-    have hlen : (slStep acc t).length = acc.length + 1 := by
-      simp [slStep, List.length_append]
-    rw [hlen] at h1
+    rw [slStep_length] at h1
     rw [List.foldl_cons]
     have htake : (defs.foldl slStep (slStep acc t)).take acc.length
         = ((defs.foldl slStep (slStep acc t)).take (acc.length + 1)).take acc.length := by
@@ -135,10 +138,7 @@ theorem foldl_length (defs : List (Term α ℕ)) (acc : List (List α)) :
   induction defs generalizing acc with
   | nil => simp
   | cons t defs ih =>
-    have h1 := ih (acc := slStep acc t)
-    have h2 : (slStep acc t).length = acc.length + 1 := by
-      simp [slStep, List.length_append]
-    rw [List.foldl_cons, List.length_cons]
+    rw [List.foldl_cons, ih, slStep_length, List.length_cons]
     omega
 
 /-- Length of the folded values: one per definition. -/
@@ -169,10 +169,7 @@ theorem getD_foldl_of_lt (defs : List (Term α ℕ)) (acc : List (List α)) {j :
   | nil => rfl
   | cons t defs ih =>
     rw [List.foldl_cons]
-    rw [ih (acc := slStep acc t) (by
-      have hlen : (slStep acc t).length = acc.length + 1 := by
-        simp [slStep, List.length_append]
-      omega)]
+    rw [ih (acc := slStep acc t) (by rw [slStep_length]; omega)]
     exact List.getD_append _ _ _ _ hj
 
 /-- The defining equation for the folded values: the value at position
@@ -194,14 +191,11 @@ theorem foldl_getD (defs : List (Term α ℕ)) (acc : List (List α)) (k : ℕ)
       change (defs.foldl slStep (slStep acc t)).getD (acc.length + 0) []
         = eval (fun j => (defs.foldl slStep (slStep acc t)).getD j []) t
       rw [Nat.add_zero]
+      have hstable : ∀ j < acc.length + 1, (defs.foldl slStep (slStep acc t)).getD j []
+          = (slStep acc t).getD j [] := fun j hj =>
+        getD_foldl_of_lt defs (slStep acc t) (by rw [slStep_length]; exact hj)
       have hget : (defs.foldl slStep (slStep acc t)).getD acc.length []
           = eval (fun j => acc.getD j []) t := by
-        have hlen : (slStep acc t).length = acc.length + 1 := by
-          simp only [slStep, List.length_append, List.length_singleton]
-        have hlt : acc.length < (defs.foldl slStep (slStep acc t)).length := by
-          rw [foldl_length]; omega
-        have htake := foldl_take defs (slStep acc t)
-        rw [hlen] at htake
         have hlast : (slStep acc t).getD acc.length []
             = eval (fun j => acc.getD j []) t := by
           rw [show slStep acc t = acc ++ [eval (fun j => acc.getD j []) t] from rfl]
@@ -209,21 +203,14 @@ theorem foldl_getD (defs : List (Term α ℕ)) (acc : List (List α)) (k : ℕ)
             (by rw [List.length_append, List.length_singleton]; omega)]
           rw [List.getElem_append_right (Nat.le_refl _)]
           simp only [Nat.sub_self, List.getElem_cons_zero]
-        rw [← getD_take_of_lt (show acc.length < acc.length + 1 by omega) hlt, htake]
-        exact hlast
+        exact (hstable acc.length (by omega)).trans hlast
       rw [hget]
       apply eval_eq_of_agree_on_vars
       intro j hj
       have hjlt : j < acc.length := by
         have := hvars j (by simpa [hk0] using hj)
         simpa using this
-      have h1 : (defs.foldl slStep (slStep acc t)).getD j []
-          = (slStep acc t).getD j [] :=
-        getD_foldl_of_lt defs (slStep acc t) (by
-          have hlen2 : (slStep acc t).length = acc.length + 1 := by
-            simp only [slStep, List.length_append, List.length_singleton]
-          omega)
-      rw [h1]
+      rw [hstable j (by omega)]
       exact (List.getD_append _ _ _ _ hjlt).symm
     | succ k' =>
       have hk' : k' < defs.length := by
@@ -231,17 +218,14 @@ theorem foldl_getD (defs : List (Term α ℕ)) (acc : List (List α)) (k : ℕ)
         simpa using this
       have hvars' : ∀ j ∈ varsOf (defs[k']'hk'), j < (slStep acc t).length + k' := by
         intro j hj
-        have hlen : (slStep acc t).length = acc.length + 1 := by
-          simp only [slStep, List.length_append, List.length_singleton]
+        rw [slStep_length]
         have h := hvars j (by change j ∈ varsOf (defs[k']'hk'); exact hj)
         omega
       rw [List.foldl_cons]
       change (defs.foldl slStep (slStep acc t)).getD (acc.length + (k' + 1)) []
         = eval (fun j => (defs.foldl slStep (slStep acc t)).getD j []) (defs[k']'hk')
       have hidx : acc.length + (k' + 1) = (slStep acc t).length + k' := by
-        have hlen : (slStep acc t).length = acc.length + 1 := by
-          simp only [slStep, List.length_append, List.length_singleton]
-        omega
+        rw [slStep_length]; omega
       rw [hidx]
       exact ih (slStep acc t) k' hk' hvars'
 
