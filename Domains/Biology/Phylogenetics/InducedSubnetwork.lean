@@ -1,0 +1,414 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Union
+import Mathlib.Logic.Relation
+import Mathlib.Tactic
+
+/-!
+# Induced subnetworks of phylogenetic networks
+
+We record a finite rooted DAG by its root-to-leaf paths in topological coordinates.
+The root is `0`, the taxon is the last vertex, and the remaining vertices are listed in
+increasing order. Thus a finite set records the internal vertices of **one** path, not
+just the ancestors of its leaf. Different paths to a reticulate leaf are kept separate.
+When rerooting, the new root always takes coordinate `0`. Using sets for both paths and
+arcs coalesces parallel arcs when a degree-two vertex is suppressed.
+
+The primary source is Huber, van Iersel, Moulton and Wu, *How much information is needed to
+infer reticulate evolutionary histories?*, Syst. Biol. 64 (2015), 102–111, Mathematical
+Definitions, <https://doi.org/10.1093/sysbio/syu076>.
+-/
+
+@[expose] public section
+
+namespace Phylogenetics.InducedSubnetwork
+
+/-- A root-to-leaf path in topological coordinates has a positive terminal taxon `tip` and
+an ordered set of internal vertices, all strictly between the root `0` and `tip`.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
+@[ext] structure Route where
+  /-- The leaf at the end of the path. -/
+  tip : ℕ
+  /-- Internal vertices, in increasing topological order. -/
+  inside : Finset ℕ
+  /-- The root is not a leaf. -/
+  positive : 0 < tip
+  /-- Internal vertices lie strictly between the endpoints. -/
+  bounds : ∀ v ∈ inside, 0 < v ∧ v < tip
+  deriving DecidableEq
+
+/-- The vertices of a path include both its root and its terminal taxon.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
+def Route.vertices (p : Route) : Finset ℕ := insert 0 (insert p.tip p.inside)
+
+/-- On a path `p`, `a → b` is an arc exactly when `a < b` are consecutive vertices of `p`.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Digraphs. -/
+def Route.Arc (p : Route) (a b : ℕ) : Prop :=
+  a ∈ p.vertices ∧ b ∈ p.vertices ∧ a < b ∧ ∀ t ∈ p.vertices, a < t → t < b → False
+
+private def Route.keep (p : Route) (s : ℕ → Bool) : Route where
+  tip := p.tip
+  inside := p.inside.filter (fun v => s v)
+  positive := p.positive
+  bounds v h := p.bounds v (Finset.mem_filter.mp h).1
+
+private abbrev Family := Finset Route
+
+private def project (F : Family) (s : ℕ → Bool) : Family := F.image (·.keep s)
+
+private def omitVertex (F : Family) (v : ℕ) := project F (fun t => decide (t ≠ v))
+
+private def cut (F : Family) (v : ℕ) := project F (fun t => decide (v < t))
+
+private def Present (F : Family) (v : ℕ) := ∃ p ∈ F, v ∈ p.inside
+
+private def Common (F : Family) (v : ℕ) := ∀ p ∈ F, v ∈ p.inside
+
+private def Unary (F : Family) (v : ℕ) :=
+  0 < v ∧ (∀ p ∈ F, v ≠ p.tip) ∧
+    ∃ a b, ∀ p ∈ F, v ∈ p.inside → p.Arc a v ∧ p.Arc v b
+
+private theorem keep_keep (p : Route) (s t : ℕ → Bool) :
+    (p.keep s).keep t = p.keep (fun v => s v && t v) := by
+  ext v <;> simp [Route.keep, and_assoc, and_comm, and_left_comm]
+
+private theorem project_project (F : Family) (s t : ℕ → Bool) :
+    project (project F s) t = project F (fun v => s v && t v) := by
+  simp only [project, Finset.image_image, Function.comp_def, keep_keep]
+
+private theorem projects_commute (F : Family) (s t : ℕ → Bool) :
+    project (project F s) t = project (project F t) s := by
+  simp only [project_project, Bool.and_comm]
+
+private theorem project_congr (F : Family) (s t : ℕ → Bool)
+    (h : ∀ p ∈ F, ∀ v ∈ p.inside, s v = t v) : project F s = project F t := by
+  apply Finset.image_congr
+  intro p hp
+  ext v <;> simp_all [Route.keep]
+
+private theorem present_project {F : Family} {s : ℕ → Bool} {v : ℕ} :
+    Present (project F s) v ↔ Present F v ∧ s v := by
+  simp only [Present, project, Finset.mem_image, Route.keep, Finset.mem_filter]
+  grind
+
+private theorem common_project {F : Family} {s : ℕ → Bool} {v : ℕ}
+    (h : Common F v) (hv : s v) : Common (project F s) v := by
+  intro p hp
+  obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
+  exact Finset.mem_filter.mpr ⟨h q hq, hv⟩
+
+private theorem keep_vertices (p : Route) (s : ℕ → Bool) (v : ℕ) :
+    v ∈ (p.keep s).vertices ↔ v ∈ p.vertices ∧ (v = 0 ∨ v = p.tip ∨ s v) := by
+  simp only [Route.vertices, Route.keep, Finset.mem_insert, Finset.mem_filter]
+  tauto
+
+private theorem arc_keep {p : Route} {s : ℕ → Bool} {a b : ℕ} (h : p.Arc a b)
+    (ha : a = 0 ∨ a = p.tip ∨ s a) (hb : b = 0 ∨ b = p.tip ∨ s b) :
+    (p.keep s).Arc a b :=
+  ⟨(keep_vertices ..).2 ⟨h.1, ha⟩, (keep_vertices ..).2 ⟨h.2.1, hb⟩, h.2.2.1,
+    fun t ht => h.2.2.2 t ((keep_vertices ..).1 ht).1⟩
+
+private theorem arc_skip {p : Route} {a v b : ℕ} (h : p.Arc a v) (k : p.Arc v b)
+    (hv : v ∈ p.inside) : (p.keep (fun t => decide (t ≠ v))).Arc a b := by
+  have hbound := p.bounds v hv
+  refine ⟨(keep_vertices ..).2 ⟨h.1, Or.inr (Or.inr (by simpa using h.2.2.1.ne))⟩,
+    (keep_vertices ..).2 ⟨k.2.1, Or.inr (Or.inr (by simpa using k.2.2.1.ne'))⟩,
+    h.2.2.1.trans k.2.2.1, ?_⟩
+  intro t ht hat htb
+  obtain ⟨ht, ht'⟩ := (keep_vertices ..).1 ht
+  rcases lt_trichotomy t v with hl | rfl | hr
+  · exact h.2.2.2 _ ht hat hl
+  · simp_all
+  · exact k.2.2.2 _ ht hr htb
+
+private theorem interior_of_between {p : Route} {v t : ℕ} (ht : t ∈ p.vertices)
+    (hv : v ∈ p.inside) (hpos : 0 < t) (hle : t ≤ v) : t ∈ p.inside := by
+  have := p.bounds v hv
+  simp only [Route.vertices, Finset.mem_insert] at ht
+  rcases ht with rfl | rfl | ht <;> omega
+
+private theorem tips_project {F : Family} {v : ℕ} (h : ∀ p ∈ F, v ≠ p.tip) (s : ℕ → Bool) :
+    ∀ q ∈ project F s, v ≠ q.tip := by
+  intro q hq
+  obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
+  exact h p hp
+
+private theorem unary_omit {F : Family} {u v : ℕ} (hu : Unary F u) (hv : Unary F v)
+    (hne : u ≠ v) : Unary (omitVertex F v) u := by
+  obtain ⟨hu0, htips, a, b, hab⟩ := hu
+  obtain ⟨hv0, hvt, c, d, hcd⟩ := hv
+  refine ⟨hu0, tips_project htips _, if a = v then c else a, if b = v then d else b, ?_⟩
+  intro q hq hu
+  obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
+  have hpu := (Finset.mem_filter.mp hu).1
+  obtain ⟨h₁, h₂⟩ := hab p hp hpu
+  have hi : v ∈ p.vertices → v ∈ p.inside := by simp [Route.vertices, hv0.ne', hvt p hp]
+  constructor
+  · split_ifs with ha
+    · subst a
+      exact arc_skip (hcd p hp (hi h₁.1)).1 h₁ (hi h₁.1)
+    · exact arc_keep h₁ (Or.inr (Or.inr (by simpa))) (Or.inr (Or.inr (by simpa)))
+  · split_ifs with hb
+    · subst b
+      exact arc_skip h₂ (hcd p hp (hi h₂.2.1)).2 (hi h₂.2.1)
+    · exact arc_keep h₂ (Or.inr (Or.inr (by simpa))) (Or.inr (Or.inr (by simpa)))
+
+private theorem unary_cut {F : Family} {v c : ℕ} (hu : Unary F v) (hc : Common F c)
+    (hcv : c < v) : Unary (cut F c) v := by
+  obtain ⟨hv0, htips, a, b, hab⟩ := hu
+  refine ⟨hv0, tips_project htips _, if c < a then a else 0, b, ?_⟩
+  intro q hq hv
+  obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
+  have hpu := (Finset.mem_filter.mp hv).1
+  obtain ⟨h₁, h₂⟩ := hab p hp hpu
+  have hpc := hc p hp
+  have hpb := p.bounds v hpu
+  constructor
+  · split_ifs with ha
+    · exact arc_keep h₁ (Or.inr (Or.inr (by simpa))) (Or.inr (Or.inr (by simpa)))
+    · have hac : a = c := by
+        by_contra hn
+        exact h₁.2.2.2 c (by simp [Route.vertices, hpc]) (by omega) hcv
+      subst a
+      refine ⟨by simp [Route.vertices], (keep_vertices ..).2 ⟨h₁.2.1, Or.inr (Or.inr (by simpa))⟩,
+        hv0, ?_⟩
+      intro t ht h0 htv
+      obtain ⟨ht, ht'⟩ := (keep_vertices ..).1 ht
+      rcases ht' with rfl | htip | ht'
+      · omega
+      · omega
+      · exact h₁.2.2.2 t ht (by simpa using ht') htv
+  · exact arc_keep h₂ (Or.inr (Or.inr (by simpa)))
+      (Or.inr (Or.inr (by simpa using hcv.trans h₂.2.2.1)))
+
+private inductive Step : Family → Family → Prop
+  | suppress {F v} : Present F v → Unary F v → Step F (omitVertex F v)
+  | reroot {F c} : Present F c → Common F c → Step F (cut F c)
+
+private abbrev Steps := Relation.ReflTransGen Step
+
+private def support (F : Family) : Finset ℕ := F.biUnion Route.inside
+
+private theorem mem_support {v : ℕ} {F : Family} : v ∈ support F ↔ Present F v :=
+  Finset.mem_biUnion
+
+private theorem shrink {F : Family} {v : ℕ} {s : ℕ → Bool} (hp : Present F v) (hs : s v = false) :
+    (support (project F s)).card < (support F).card := by
+  apply Finset.card_lt_card
+  apply Finset.ssubset_iff_subset_ne.mpr
+  refine ⟨fun t ht => mem_support.mpr (present_project.mp (mem_support.mp ht)).1, ?_⟩
+  intro heq
+  have hh := mem_support.mpr hp
+  rw [← heq] at hh
+  simpa [hs] using (present_project.mp (mem_support.mp hh)).2
+
+private theorem decreases {F G : Family} (h : Step F G) :
+    (support G).card < (support F).card := by
+  cases h with
+  | suppress hp _ => exact shrink hp (by simp)
+  | reroot hp _ => exact shrink hp (by simp)
+
+private theorem cut_absorb (F : Family) {u v : ℕ} (h : u ≤ v) : cut (cut F u) v = cut F v := by
+  unfold cut
+  rw [project_project]
+  apply project_congr
+  intro p hp t ht
+  by_cases hv : v < t <;> simp_all [lt_of_le_of_lt]
+
+private theorem cut_omit (F : Family) {u c : ℕ} (h : u ≤ c) :
+    cut (omitVertex F u) c = cut F c := by
+  unfold cut omitVertex
+  rw [project_project]
+  apply project_congr
+  intro p hp t ht
+  by_cases hct : c < t
+  · simp [hct, (lt_of_le_of_lt h hct).ne']
+  · simp [hct]
+
+private theorem project_eq_self (F : Family) (s : ℕ → Bool)
+    (h : ∀ p ∈ F, ∀ v ∈ p.inside, s v) : project F s = F := by
+  calc
+    _ = F.image id := by
+      apply Finset.image_congr
+      intro p hp
+      ext t <;> simp +contextual [Route.keep, h p hp]
+    _ = F := Finset.image_id _
+
+private theorem reroot_suppressed_common {F : Family} {v : ℕ} (hp : Present F v)
+    (hv : Unary F v) (hc : Common F v) :
+    Relation.ReflGen Step (omitVertex F v) (cut F v) := by
+  obtain ⟨_, _, a, b, hab⟩ := hv
+  obtain ⟨p₀, hp₀, hv₀⟩ := hp
+  have hav := (hab p₀ hp₀ hv₀).1.2.2.1
+  have hsame : cut (omitVertex F v) a = cut F v := by
+    unfold cut omitVertex
+    rw [project_project]
+    apply project_congr
+    intro p hp t ht
+    have h₁ := (hab p hp (hc p hp)).1
+    have gap : ¬ (a < t ∧ t < v) := fun h =>
+      h₁.2.2.2 t (by simp [Route.vertices, ht]) h.1 h.2
+    by_cases h : v < t
+    · simp [h, h.ne', hav.trans h]
+    · by_cases ht' : t = v <;> simp_all <;> omega
+  by_cases ha : a = 0
+  · subst a
+    have hz (G : Family) : cut G 0 = G :=
+      project_eq_self G _ fun p _ v hv => by simpa using (p.bounds v hv).1
+    rw [← hsame, hz]
+    exact .refl
+  · have hca : Common F a := fun p hp =>
+      interior_of_between (hab p hp (hc p hp)).1.1 (hc p hp) (Nat.pos_of_ne_zero ha) hav.le
+    have hkeep : decide (a ≠ v) = true := by simp [hav.ne]
+    rw [← hsame]
+    exact .single (.reroot (present_project.mpr ⟨⟨p₀, hp₀, hca p₀ hp₀⟩, hkeep⟩)
+      (common_project hca hkeep))
+
+private theorem diamond {F A B : Family} (hA : Step F A) (hB : Step F B) :
+    ∃ C, Relation.ReflGen Step A C ∧ Relation.ReflGen Step B C := by
+  have cross {G : Family} {u c : ℕ} (pu : Present G u) (hu : Unary G u)
+      (pc : Present G c) (hc : Common G c) :
+      ∃ C, Relation.ReflGen Step (omitVertex G u) C ∧ Relation.ReflGen Step (cut G c) C := by
+    rcases lt_trichotomy u c with h | rfl | h
+    · refine ⟨cut G c, ?_, .refl⟩
+      rw [← cut_omit G h.le]
+      exact .single (.reroot (present_project.mpr ⟨pc, by simp [h.ne']⟩)
+        (common_project hc (by simp [h.ne'])))
+    · exact ⟨cut G u, reroot_suppressed_common pu hu hc, .refl⟩
+    · refine ⟨cut (omitVertex G u) c,
+        .single (.reroot (present_project.mpr ⟨pc, by simp [h.ne]⟩)
+          (common_project hc (by simp [h.ne]))), ?_⟩
+      rw [show cut (omitVertex G u) c = omitVertex (cut G c) u from projects_commute ..]
+      exact .single (.suppress (present_project.mpr ⟨pu, by simpa⟩) (unary_cut hu hc h))
+  cases hA with
+  | @suppress _ u pu hu =>
+    cases hB with
+    | @suppress _ v pv hv =>
+      by_cases h : u = v
+      · subst v; exact ⟨_, .refl, .refl⟩
+      · refine ⟨omitVertex (omitVertex F u) v,
+          .single (.suppress (present_project.mpr ⟨pv, by simp [Ne.symm h]⟩)
+            (unary_omit hv hu (Ne.symm h))), ?_⟩
+        rw [show omitVertex (omitVertex F u) v = omitVertex (omitVertex F v) u from
+          projects_commute ..]
+        exact .single (.suppress (present_project.mpr ⟨pu, by simp [h]⟩) (unary_omit hu hv h))
+    | reroot pc hc => exact cross pu hu pc hc
+  | @reroot _ u pu hu =>
+    cases hB with
+    | suppress pv hv => obtain ⟨C, h₁, h₂⟩ := cross pv hv pu hu; exact ⟨C, h₂, h₁⟩
+    | @reroot _ v pv hv =>
+      have go {a b : ℕ} (h : a < b) (pb : Present F b) (hb : Common F b) :
+          Relation.ReflGen Step (cut F a) (cut F b) := by
+        rw [← cut_absorb F h.le]
+        exact .single (.reroot (present_project.mpr ⟨pb, by simpa⟩) (common_project hb (by simpa)))
+      rcases lt_trichotomy u v with h | rfl | h
+      · exact ⟨_, go h pv hv, .refl⟩
+      · exact ⟨_, .refl, .refl⟩
+      · exact ⟨_, .refl, go h pu hu⟩
+
+private def Normal (F : Family) : Prop := ∀ G, ¬ Step F G
+
+private theorem exists_normal (F : Family) : ∃ G, Steps F G ∧ Normal G := by
+  by_cases h : Normal F
+  · exact ⟨F, .refl, h⟩
+  · obtain ⟨G, hG⟩ : ∃ G, Step F G := by simpa [Normal] using h
+    obtain ⟨H, hGH, hH⟩ := exists_normal G
+    exact ⟨H, hGH.head hG, hH⟩
+termination_by (support F).card
+decreasing_by exact decreases hG
+
+private noncomputable def nf (F : Family) : Family := (exists_normal F).choose
+
+private theorem nf_spec (F : Family) : Steps F (nf F) ∧ Normal (nf F) :=
+  (exists_normal F).choose_spec
+
+private theorem stopped {A B : Family} (h : Steps A B) (ha : Normal A) : A = B := by
+  rcases h.cases_head with h | ⟨c, hc, -⟩
+  · exact h
+  · exact (ha c hc).elim
+
+private theorem nf_unique {F G : Family} (h : Steps F G) (hg : Normal G) : nf F = G := by
+  obtain ⟨d, h₁, h₂⟩ := Relation.church_rosser
+    (fun _ _ _ hab hac => by
+      obtain ⟨d, hb, hc⟩ := diamond hab hac
+      exact ⟨d, hb, hc.to_reflTransGen⟩) (nf_spec F).1 h
+  exact (stopped h₁ (nf_spec F).2).trans (stopped h₂ hg).symm
+
+/-- Selecting a taxon set `Y` keeps exactly the root-to-leaf paths ending in `Y`.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+def select (F : Finset Route) (Y : Finset ℕ) : Finset Route := F.filter (fun p => p.tip ∈ Y)
+
+private theorem select_project (F : Family) (Y : Finset ℕ) (s : ℕ → Bool) :
+    select (project F s) Y = project (select F Y) s := by
+  ext q
+  simp only [select, project, Finset.mem_filter, Finset.mem_image]
+  constructor
+  · rintro ⟨⟨p, hp, rfl⟩, ht⟩; exact ⟨p, ⟨hp, ht⟩, rfl⟩
+  · rintro ⟨p, ⟨hp, ht⟩, rfl⟩; exact ⟨⟨p, hp, rfl⟩, ht⟩
+
+private theorem select_step {F G : Family} (Y : Finset ℕ) (h : Step F G) :
+    Steps (select F Y) (select G Y) := by
+  cases h with
+  | @suppress _ v _ hu =>
+    change Steps _ (select (project F _) Y)
+    rw [select_project]
+    by_cases hp : Present (select F Y) v
+    · obtain ⟨h0, ht, a, b, hab⟩ := hu
+      exact .single (.suppress hp ⟨h0, fun p h => ht p (Finset.mem_filter.mp h).1,
+        a, b, fun p h => hab p (Finset.mem_filter.mp h).1⟩)
+    · rw [project_eq_self _ _ (fun p h v' hv' => by
+        simp only [decide_eq_true_eq]; rintro rfl; exact hp ⟨p, h, hv'⟩)]
+      exact .refl
+  | @reroot _ c _ hc =>
+    change Steps _ (select (project F _) Y)
+    rw [select_project]
+    by_cases hs : (select F Y).Nonempty
+    · obtain ⟨p, hp⟩ := hs
+      have h : Common (select F Y) c := fun q hq => hc q (Finset.mem_filter.mp hq).1
+      exact .single (.reroot ⟨p, hp, h p hp⟩ h)
+    · rw [Finset.not_nonempty_iff_eq_empty.mp hs]; exact .refl
+
+private theorem select_steps {F G : Family} (Y : Finset ℕ) (h : Steps F G) :
+    Steps (select F Y) (select G Y) := by
+  induction h with
+  | refl => exact .refl
+  | tail _ h ih => exact ih.trans (select_step Y h)
+
+/-- **Induced subnetwork.** For a finite phylogenetic network represented by all its ordered
+root-to-leaf paths `F`, and a nonempty subset `Y` of its taxa, keep the paths ending in `Y`,
+reroot at their lowest common **non-leaf** vertex, and suppress vertices with one incoming
+and one outgoing arc, coalescing parallel arcs. The root has coordinate `0` also after
+rerooting. The empty selection is totalized to the empty path family.
+
+Sources: Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions, Phylogenetic
+Trees and Networks, doi:10.1093/sysbio/syu076. -/
+noncomputable def restrict (F : Finset Route) (Y : Finset ℕ) : Finset Route := nf (select F Y)
+
+/-- **Transitivity of restriction.** For a finite family of ordered root-to-leaf paths `F`
+and taxon sets `Z ⊆ Y`, restricting first to `Y` and then to `Z` gives the same paths as
+restricting directly to `Z`, with the same root coordinate and unchanged taxon labels.
+
+Sources: derived here from Huber, van Iersel, Moulton and Wu (2015), Mathematical Definitions. -/
+theorem restrict_restrict (F : Finset Route) {Y Z : Finset ℕ} (hZY : Z ⊆ Y) :
+    restrict (restrict F Y) Z = restrict F Z := by
+  have h := select_steps Z (nf_spec (select F Y)).1
+  have hs : select (select F Y) Z = select F Z := by
+    ext p; simp only [select, Finset.mem_filter]; exact ⟨fun h => ⟨h.1.1, h.2⟩,
+      fun h => ⟨⟨h.1, hZY h.2⟩, h.2⟩⟩
+  rw [hs] at h
+  exact (nf_unique (h.trans (nf_spec _).1) (nf_spec _).2).symm
+
+end Phylogenetics.InducedSubnetwork
