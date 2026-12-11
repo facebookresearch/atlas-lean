@@ -14,6 +14,7 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Smash Product Data](smash-product-data.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
 - [The smash product of pointed simplicial sets](smash-product-of-pointed-simplicial-sets.md)
+- [Homotopy Source](homotopy-source.md)
 - [The category of spectra](spectra.md)
 - [Sequential spectra of based spaces](sequential-spectra.md)
 - [Sequential and symmetric models of spectra](sequential-spectrum-comparison.md)
