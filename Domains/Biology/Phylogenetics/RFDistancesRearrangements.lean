@@ -31,6 +31,8 @@ open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open scoped symmDiff
 
+set_option maxErrors 1
+
 variable {X : Type} [Fintype X] [DecidableEq X] {N : ℕ}
 
 private def band (p : X → Fin N) (l u : ℕ) : Finset X :=
@@ -65,9 +67,11 @@ def IsEndReconnection (T U : UnrootedBinaryTree X) (p : X → Fin N) (s : ℕ) :
     (∀ C ∈ clusterSet T a, Pendant p C → C ∈ clusterSet U a) ∧
     ∀ j, j < N → j ≠ s → cut p s j ∈ clusterSet U a
 
+omit [DecidableEq X] in
 private theorem mem_band {p : X → Fin N} {l u : ℕ} {x : X} :
     x ∈ band p l u ↔ l ≤ (p x).val ∧ (p x).val < u := by simp [band]
 
+omit [Fintype X] [DecidableEq X] in
 private theorem representative {p : X → Fin N} (hp : Function.Surjective p) {i : ℕ}
     (hi : i < N) : ∃ x, (p x).val = i := by
   obtain ⟨x, hx⟩ := hp ⟨i, hi⟩
@@ -122,16 +126,18 @@ private theorem old_prefix {p : X → Fin N} {T : UnrootedBinaryTree X} {a : X}
   change (p z).val = N - 1
   omega
 
+omit [DecidableEq X] in
 private theorem endpoints {p : X → Fin N} (hp : Function.Surjective p)
     {l u l' u' : ℕ} (h : l < u) (hu : u ≤ N) (hs : band p l u ⊆ band p l' u') :
     l' ≤ l ∧ u ≤ u' := by
   obtain ⟨x, hx⟩ := representative hp (show l < N by omega)
   obtain ⟨y, hy⟩ := representative hp (show u - 1 < N by omega)
-  have h₁ := mem_band.mp (hs (mem_band.mpr (x := x) ⟨by omega, by omega⟩))
-  have h₂ := mem_band.mp (hs (mem_band.mpr (x := y) ⟨by omega, by omega⟩))
+  have h₁ : l' ≤ (p x).val := (mem_band.mp (hs (mem_band.mpr (x := x) ⟨by omega, by omega⟩))).1
+  have h₂ : (p y).val < u' := (mem_band.mp (hs (mem_band.mpr (x := y) ⟨by omega, by omega⟩))).2
   omega
 
 -- The intervals not incident to gap zero have two distinct blocks on either side.
+omit [DecidableEq X] in
 private theorem not_pendant {p : X → Fin N} (hp : Function.Surjective p)
     {l u : ℕ} (hl : 0 < l) (hw : l + 1 < u) (hu : u < N) : ¬ Pendant p (band p l u) := by
   obtain ⟨x, hx⟩ := representative hp (show l < N by omega)
