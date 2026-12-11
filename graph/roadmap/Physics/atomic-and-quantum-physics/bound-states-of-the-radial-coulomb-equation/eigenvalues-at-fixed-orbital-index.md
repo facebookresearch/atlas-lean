@@ -20,7 +20,7 @@ The index $n$ starts at $\ell$ for this radial operator, so the lowest energy in
 
 ## Expansion
 
-Attach uniqueness up to scale of the origin-admissible solution at negative energy and the virial exclusion of nonnegative eigenvalues used for the radial list in (10.75), §§10.2, 10.4, pp. 259, 266, 268–270.
+Attach the endpoint uniqueness criterion after Theorem 9.10 (§9.2, p. 228): at a limit-point endpoint there is at most one square-integrable solution up to scale, and at a limit-circle endpoint two solutions satisfying the same boundary condition have zero Wronskian. For the radial domain see Theorem 10.9, p. 266, and for the admissible series solution see pp. 268–269. The separate derivation of the fixed-orbital spectrum (10.75), p. 270, uses the factorization in Theorem 10.11 and the virial exclusion of nonnegative eigenvalues (Theorem 10.4, p. 259).
 
 ## Sources
 

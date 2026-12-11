@@ -27,7 +27,7 @@ Attach the Laguerre integral with weight $z^{2\ell+2}e^{-z}$ in (10.68), which f
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=280), 2nd ed., AMS Graduate Studies in Mathematics 157, §10.4, pp. 268–269, radial factor (10.66) in Theorem 10.10 and its normalization (10.68); p. 266, (10.49), and p. 270, (10.77).
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=280), 2nd ed., AMS Graduate Studies in Mathematics 157, §10.4: Theorem 10.10, (10.65)–(10.66), p. 268, gives the normalized radial factor. The Laguerre integral (10.68) is stated and used on p. 269; its proof is posed as an exercise in Problem 10.11, p. 271. For the unitary identification $u(r)=rR(r)$ see (10.49), p. 266, and (10.77), p. 270.
 
 ## Related topics
 
