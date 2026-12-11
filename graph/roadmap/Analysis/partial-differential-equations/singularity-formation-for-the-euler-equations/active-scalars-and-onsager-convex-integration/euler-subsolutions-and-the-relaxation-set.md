@@ -16,7 +16,7 @@ $$
 K := \left\{ (v, u) \in \mathbb{S}^{n-1} \times \mathcal{S}_0^n : u = v \otimes v - \frac{1}{n} I_n \right\}, \qquad U := \operatorname{int}\left( K^{\mathrm{co}} \times [-1, 1] \right),
 $$
 
-smooth solutions of the linear system supported in a bounded open space-time domain $\Omega$ and taking values in $U$ form the subsolution set $X_0$ of Section 4.2 (with $0 \in U$ by Lemma 4.2).
+smooth solutions of the linear system supported in a bounded open space-time domain $\Omega$ and taking values in $U$ form the subsolution set $X_0$ of Section 4.2.
 
 ## Depends on
 
