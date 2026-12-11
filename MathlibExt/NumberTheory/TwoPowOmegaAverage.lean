@@ -20,7 +20,8 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 
 ## References
 
-* A. Hildebrand, *Introduction to Analytic Number Theory*, §2.4.1 and exercise 2.18.
+* L. Tóth, *On a class of arithmetic convolutions involving arbitrary sets of integers*,
+  Theorem 4.2, <https://arxiv.org/pdf/math/0610581>.
 -/
 
 namespace MetaMathlibExt
@@ -77,9 +78,11 @@ private lemma reciprocal_sqrt_sum (N : ℕ) :
 /-- **Average order of $2^{\omega(n)}$.** If $\omega(n)$ counts the distinct prime factors of
 $n$, then $\sum_{n\le N}2^{\omega(n)}=(6/\pi^2)N\log N+O(N)$ as $N\to\infty$.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, §2.4.1, example (6), pp. 67–68, and exercise 2.18, p. 79. The displayed estimate
-$(6/\pi^2)N\log N+O(N)$ is derived here from Theorem 2.18 on squarefree integers. -/
+Source: L. Tóth, *On a class of arithmetic convolutions involving arbitrary sets of integers*, §1,
+p. 1, and Theorem 4.2, equation (4.2), p. 8, <https://arxiv.org/pdf/math/0610581>. Take $S=\{1\}$:
+$\tau_S$ counts the unitary divisors, of which $n$ has $2^{\omega(n)}$. Since $\zeta_S(2)=1$, the
+leading coefficient is $1/\zeta(2)=6/\pi^2$. The $O(N)$ form here absorbs the linear secondary
+term and the smaller remainder. -/
 public theorem sum_twoPowOmega_error_isBigO :
     (fun N : ℕ => (∑ n ∈ Ioc 0 N, (2 : ℝ) ^ n.primeFactors.card) -
       (6 / π ^ 2) * N * log N) =O[atTop] (fun N : ℕ => (N : ℝ)) := by
