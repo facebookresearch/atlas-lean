@@ -225,9 +225,11 @@ mutual information $I(X;\hat X)$ in bits over channels from $X$ to $\hat X\in\{0
 $\mathbb{E}\,d(X,\hat X)\le D$. Then $R(D)=h(p)-h(D)$ when $0\le D<p$ and $R(D)=0$ when
 $D\ge p$, where $h$ is binary entropy in bits.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, §26.1.1,
-Theorem 26.1, (26.1) (states $R(D)=[h(p)-h(D)]^+$ for $0\le D\le1/2$; its proof gives the
-zero-rate threshold $D_{\max}=p$). -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §26.1.1, Theorem 26.1, (26.1) and its proof, pp. 507–508, gives the
+Bernoulli–Hamming entropy difference below the threshold and obtains zero rate at the
+threshold. The piecewise statement for every nonnegative distortion budget in bits is proved
+here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem bernoulli_rate_distortion (p : PMF Bool) {D : ℝ} (hD : 0 ≤ D)
     (hp : (p true).toReal ≤ 1 / 2) :
     finiteRateDistortion p (fun x y : Bool ↦ if x = y then (0 : ℝ≥0) else 1) D =
@@ -260,8 +262,10 @@ of the mutual information $I(X;\hat X)$ in bits over channels from $X$ to $\hat 
 with $\mathbb{E}\,d(X,\hat X)\le D$. Then $R(D)=[h(p)-h(D)]^+$, where $h$ is binary entropy in
 bits.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, §26.1.1,
-Theorem 26.1, (26.1). -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §26.1.1, Theorem 26.1, (26.1), pp. 507–508, gives the positive-part
+formula for binary Hamming distortion. Its finite-law version in bits for budgets between zero
+and one half is proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem bernoulli_rate_distortion_posPart (p : PMF Bool) {D : ℝ} (hD : D ∈ Set.Icc 0 (1 / 2))
     (hp : (p true).toReal ≤ 1 / 2) :
     finiteRateDistortion p (fun x y : Bool ↦ if x = y then (0 : ℝ≥0) else 1) D =
