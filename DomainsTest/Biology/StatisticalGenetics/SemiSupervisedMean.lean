@@ -44,8 +44,9 @@ theorem foldEstimate_of_empty {n m q : ℕ} (XL : Fin n → Fin q → ℝ) (Y : 
   simp [foldCovariateMean]
 
 /-- With coefficients $\hat\beta^{(-k)} = b_k$ that do not depend on the data, on a probability
-space, the estimator is unbiased for any covariates with a common mean and outcomes of mean
-$\theta$: the independence hypotheses hold for constants. -/
+space, with $K \ge 1$ and nonempty labeled folds, the estimator is unbiased for any integrable
+covariates with a common mean and integrable outcomes of mean $\theta$: the independence
+hypotheses hold for constants. -/
 theorem integral_crossFittedMean_const {n m q K : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {XL : Fin n → Ω → Fin q → ℝ} {Y : Fin n → Ω → ℝ}
     {XU : Fin m → Ω → Fin q → ℝ} {I : Fin K → Finset (Fin n)} {I' : Fin K → Finset (Fin m)}

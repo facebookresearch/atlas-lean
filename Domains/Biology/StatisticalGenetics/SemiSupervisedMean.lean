@@ -31,18 +31,21 @@ labeled observations outside the fold, and it averages the $K$ fold estimates.
   $\hat\theta^{(k)} = \bar Y_{I_k} + (\hat\mu^{(k)} - \bar{\tilde X}_{I_k})^\top \hat\beta^{(-k)}$.
 - `sub_foldEstimate_eq`: for every $\theta$ and $\beta^*$, the error $\theta - \hat\theta^{(k)}$
   splits as $t_1 + t_2 + t_3$.
-- `integral_crossFittedMean`: the estimator is exactly unbiased when $K \ge 1$, every labeled
-  fold is nonempty, the covariates have a common mean, the labeled outcomes have mean $\theta$,
-  the covariates, outcomes and coefficients are integrable, and each fold's coefficients are
-  independent of each of the fold's covariate vectors.
-- `integral_eq_augment_dotProduct`: if $\beta^*$ minimizes $E(Y - \tilde X^\top\beta)^2$ for
-  square-integrable $X$ and $Y$, then $E(Y) = E(\tilde X)^\top\beta^*$.
+- `integral_crossFittedMean`: on a probability space, the estimator is exactly unbiased when
+  $K \ge 1$, every labeled fold is nonempty, the covariates have a common mean, the labeled
+  outcomes have mean $\theta$, the covariates, outcomes and coefficients are integrable, and each
+  fold's coefficients are independent of each of the fold's covariate vectors.
+- `integral_eq_augment_dotProduct`: on a probability space, if $\beta^*$ minimizes
+  $E(Y - \tilde X^\top\beta)^2$ for square-integrable $X$ and $Y$, then
+  $E(Y) = E(\tilde X)^\top\beta^*$.
 
 ## Notes
 
 The undocumented helpers `augment`, `foldCovariateMean` and `foldEstimate` are the augmented
 covariate $\tilde X = (1, X^\top)^\top$, the fold's covariate mean $\hat\mu^{(k)}$ and the fold
-estimate $\hat\theta^{(k)}$ that `crossFittedMean` averages. Not stated here: the source's
+estimate $\hat\theta^{(k)}$ that `crossFittedMean` averages. `integral_crossFittedMean` takes its
+probability measure as `_hP`: it is the source's setting, under which $E$ is an expectation, and
+the computation uses only the other hypotheses. Not stated here: the source's
 asymptotic results (root-$n$ consistency, asymptotic normality with variance
 $\sigma_\varepsilon^2 + \tau b^2$, and the confidence interval) and the conditions they use.
 
@@ -91,9 +94,8 @@ covariates of $m$ unlabeled observations, and write
 $\tilde X_i = (1, X_i^\top)^\top \in \mathbb R^p$. Let $K \in \mathbb N$, let $I_1, \dots, I_K$ be
 sets of labeled indices in $\{1, \dots, n\}$ and $I'_1, \dots, I'_K$ sets of unlabeled indices in
 $\{n + 1, \dots, n + m\}$, let $J_k = I_k \cup I'_k$, and for each $k$ let
-$\hat\beta^{(-k)} \in \mathbb R^p$ be any vector, in the source an estimate of $\beta^*$ computed
-from the labeled observations outside $I_k$. The fold estimates and the cross-fitted semi-supervised
-estimator are
+$\hat\beta^{(-k)} \in \mathbb R^p$ be any vector. The fold estimates and the cross-fitted
+semi-supervised estimator are
 
 $$\hat\theta^{(k)} = \hat\mu^{(k)\top}\hat\beta^{(-k)}
   + \frac{1}{|I_k|}\sum_{i \in I_k}\big(Y_i - \tilde X_i^\top\hat\beta^{(-k)}\big), \qquad
@@ -106,26 +108,37 @@ Source: Y. Zhang and J. Bradic, "High-dimensional semi-supervised learning: in s
 inference of the mean", arXiv:1902.00772v2 (2026), Section 2.1, Eq. (1) and the aggregated
 estimator after it, which are stated there for folds $I_k$ of size $N$ that split the labeled
 observations, folds $I'_k$ that split the unlabeled ones, $|J_k| = M$, and estimates
-$\hat\beta^{(-k)}$ from the labeled observations outside $I_k$; the folds and coefficients here
-are arbitrary, and the conventions for empty sets and for $K = 0$ are made explicit here. -/
+$\hat\beta^{(-k)}$ of the best linear coefficients computed from the labeled observations outside
+$I_k$; the folds and coefficients here are arbitrary, and the conventions for empty sets and for
+$K = 0$ are made explicit here. -/
 noncomputable def crossFittedMean (XL : Fin n → Fin q → ℝ) (Y : Fin n → ℝ)
     (XU : Fin m → Fin q → ℝ) (I : Fin K → Finset (Fin n)) (I' : Fin K → Finset (Fin m))
     (β : Fin K → Fin (q + 1) → ℝ) : ℝ :=
   (∑ k, foldEstimate XL Y XU (I k) (I' k) (β k)) / K
 
-/-- **The fold estimate as a corrected mean outcome.** Let $X_i$, $Y_i$, $\tilde X_i$, a labeled
-fold $I$, an unlabeled fold $I'$, $\hat\mu = |I \cup I'|^{-1}\sum_{i \in I \cup I'}\tilde X_i$
-and the fold estimate $\hat\theta^{(k)}$ for a vector $b \in \mathbb R^p$ be as in the
-cross-fitted semi-supervised estimator, and let $\bar Y_I = |I|^{-1}\sum_{i \in I} Y_i$ and
-$\bar{\tilde X}_I = |I|^{-1}\sum_{i \in I}\tilde X_i$, read as $0$ when $I$ is empty. Then
+/-- **The fold estimate as a corrected mean outcome.** Let $p \ge 1$, let
+$X_1, \dots, X_n \in \mathbb R^{p-1}$ and $Y_1, \dots, Y_n \in \mathbb R$ be the covariates and the
+outcomes of $n$ labeled observations and $X_{n+1}, \dots, X_{n+m} \in \mathbb R^{p-1}$ the
+covariates of $m$ unlabeled observations, and write
+$\tilde X_i = (1, X_i^\top)^\top \in \mathbb R^p$. For a fold $k$ with a set $I$ of labeled indices
+in $\{1, \dots, n\}$, a set $I'$ of unlabeled indices in $\{n + 1, \dots, n + m\}$ and a vector
+$b \in \mathbb R^p$ of coefficients, let
+
+$$\hat\mu = \frac{1}{|I \cup I'|}\sum_{i \in I \cup I'}\tilde X_i, \qquad
+  \hat\theta^{(k)} = \hat\mu^\top b + \frac{1}{|I|}\sum_{i \in I}\big(Y_i - \tilde X_i^\top b\big),
+  \qquad \bar Y_I = \frac{1}{|I|}\sum_{i \in I} Y_i, \qquad
+  \bar{\tilde X}_I = \frac{1}{|I|}\sum_{i \in I}\tilde X_i,$$
+
+where an average over an empty set is read as $0$; $\hat\theta^{(k)}$ is the fold estimate of the
+cross-fitted semi-supervised estimator. Then
 
 $$\hat\theta^{(k)} = \bar Y_I + (\hat\mu - \bar{\tilde X}_I)^\top b.$$
 
 Source: Y. Zhang and J. Bradic, "High-dimensional semi-supervised learning: in search of optimal
 inference of the mean", arXiv:1902.00772v2 (2026), Section 2.1 (Eq. (1), stated there for the
-folds of the cross-fitted estimator, and the form $\bar Y + (\tilde\mu - \bar X)^\top\hat\beta$ of
-the estimator for a known covariate mean $\tilde\mu$); the form for every fold and every $b$, with
-the fold's covariate mean in place of $\tilde\mu$, is derived here. -/
+folds of the cross-fitted estimator, and the estimator for a known covariate mean, written there as
+the mean outcome plus a correction along the coefficient estimate); the form for every fold and
+every $b$, with the fold's covariate mean in place of the known one, is derived here. -/
 theorem foldEstimate_eq (XL : Fin n → Fin q → ℝ) (Y : Fin n → ℝ) (XU : Fin m → Fin q → ℝ)
     (I : Finset (Fin n)) (I' : Finset (Fin m)) (b : Fin (q + 1) → ℝ) :
     foldEstimate XL Y XU I I' b = (∑ i ∈ I, Y i) / I.card +
@@ -134,10 +147,22 @@ theorem foldEstimate_eq (XL : Fin n → Fin q → ℝ) (Y : Fin n → ℝ) (XU :
     smul_eq_mul]
   ring
 
-/-- **The error of a fold estimate in three terms.** Let $\bar Y_I$, $\bar{\tilde X}_I$,
-$\hat\mu$ and the fold estimate $\hat\theta^{(k)}$ for a vector $b \in \mathbb R^p$ be as in the
-fold estimate as a corrected mean outcome. Then for all $\theta \in \mathbb R$ and
-$\beta^* \in \mathbb R^p$,
+/-- **The error of a fold estimate in three terms.** Let $p \ge 1$, let
+$X_1, \dots, X_n \in \mathbb R^{p-1}$ and $Y_1, \dots, Y_n \in \mathbb R$ be the covariates and the
+outcomes of $n$ labeled observations and $X_{n+1}, \dots, X_{n+m} \in \mathbb R^{p-1}$ the
+covariates of $m$ unlabeled observations, and write
+$\tilde X_i = (1, X_i^\top)^\top \in \mathbb R^p$. For a fold $k$ with a set $I$ of labeled indices
+in $\{1, \dots, n\}$, a set $I'$ of unlabeled indices in $\{n + 1, \dots, n + m\}$ and a vector
+$b \in \mathbb R^p$ of coefficients, let
+
+$$\hat\mu = \frac{1}{|I \cup I'|}\sum_{i \in I \cup I'}\tilde X_i, \qquad
+  \hat\theta^{(k)} = \hat\mu^\top b + \frac{1}{|I|}\sum_{i \in I}\big(Y_i - \tilde X_i^\top b\big),
+  \qquad \bar Y_I = \frac{1}{|I|}\sum_{i \in I} Y_i, \qquad
+  \bar{\tilde X}_I = \frac{1}{|I|}\sum_{i \in I}\tilde X_i,$$
+
+where an average over an empty set is read as $0$; $\hat\theta^{(k)}$ is the fold estimate of the
+cross-fitted semi-supervised estimator. Then for all
+$\theta \in \mathbb R$ and $\beta^* \in \mathbb R^p$,
 
 $$\theta - \hat\theta^{(k)} = t_1 + t_2 + t_3, \qquad t_1 = \theta - \bar Y_I, \quad
   t_2 = (\bar{\tilde X}_I - \hat\mu)^\top(b - \beta^*), \quad
@@ -165,9 +190,8 @@ private theorem augment_dotProduct (x : Fin q → ℝ) (b : Fin (q + 1) → ℝ)
 
 section Probability
 
-variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-omit [IsProbabilityMeasure P] in
 private theorem integral_augment_dotProduct {Z : Ω → Fin q → ℝ} {B : Ω → Fin (q + 1) → ℝ}
     {μX : Fin q → ℝ} (hZ : ∀ c, Integrable (fun ω => Z ω c) P)
     (hμ : ∀ c, ∫ ω, Z ω c ∂P = μX c) (hB : ∀ c, Integrable (fun ω => B ω c) P)
@@ -188,7 +212,6 @@ private theorem integral_augment_dotProduct {Z : Ω → Fin q → ℝ} {B : Ω �
   rw [(hind' c).integral_fun_mul_eq_mul_integral (hZ c).aestronglyMeasurable
     (hB c.succ).aestronglyMeasurable, hμ c]
 
-omit [IsProbabilityMeasure P] in
 private theorem integral_foldEstimate {XL : Fin n → Ω → Fin q → ℝ} {Y : Fin n → Ω → ℝ}
     {XU : Fin m → Ω → Fin q → ℝ} {B : Ω → Fin (q + 1) → ℝ} {I : Finset (Fin n)}
     {I' : Finset (Fin m)} {θ : ℝ} {μX : Fin q → ℝ} (hI : I.Nonempty)
@@ -244,17 +267,25 @@ private theorem integral_foldEstimate {XL : Fin n → Ω → Fin q → ℝ} {Y :
   field_simp
   ring
 
-omit [IsProbabilityMeasure P] in
-/-- **Exact unbiasedness of the cross-fitted semi-supervised estimator.** Let $P$ be a measure on a
-measurable space $\Omega$, in the source a probability measure, with $E$ the integral against $P$,
-let $X_1, \dots, X_{n+m} : \Omega \to \mathbb R^{p-1}$, $Y_1, \dots, Y_n : \Omega \to \mathbb R$ and
-$\hat\beta^{(-1)}, \dots, \hat\beta^{(-K)} : \Omega \to \mathbb R^p$ be random variables, and let
-the folds $I_k$ and $I'_k$ and the estimator $\hat\theta$ be as in the cross-fitted semi-supervised
-estimator, evaluated at each $\omega$. Suppose that $K \ge 1$, that every $I_k$ is nonempty, that
-the outcomes $Y_i$ and every coordinate of every $X_i$ and every $\hat\beta^{(-k)}$ are integrable,
-that $E(X_i) = \mu$ for every $i$, that $E(Y_i) = \theta$ for every labeled $i$, and that
-$\hat\beta^{(-k)}$ is independent of $X_i$ for every $k$ and every $i \in I_k \cup I'_k$. Then
-$E(\hat\theta) = \theta$.
+/-- **Exact unbiasedness of the cross-fitted semi-supervised estimator.** Let $(\Omega, P)$ be a
+probability space, with $E$ the expectation under $P$, let $p \ge 1$ and $K \ge 1$, let
+$X_1, \dots, X_{n+m} : \Omega \to \mathbb R^{p-1}$, $Y_1, \dots, Y_n : \Omega \to \mathbb R$ and
+$\hat\beta^{(-1)}, \dots, \hat\beta^{(-K)} : \Omega \to \mathbb R^p$ be random variables, the
+covariates and outcomes of $n$ labeled observations, the covariates of $m$ unlabeled observations
+and the coefficients of $K$ folds, and write $\tilde X_i = (1, X_i^\top)^\top$. Let
+$I_1, \dots, I_K$ be nonempty sets of labeled indices in $\{1, \dots, n\}$ and $I'_1, \dots, I'_K$
+sets of unlabeled indices in $\{n + 1, \dots, n + m\}$, let $J_k = I_k \cup I'_k$, and let
+
+$$\hat\theta = \frac1K\sum_{k=1}^{K}\hat\theta^{(k)}, \qquad
+  \hat\theta^{(k)} = \hat\mu^{(k)\top}\hat\beta^{(-k)}
+  + \frac{1}{|I_k|}\sum_{i \in I_k}\big(Y_i - \tilde X_i^\top\hat\beta^{(-k)}\big), \qquad
+  \hat\mu^{(k)} = \frac{1}{|J_k|}\sum_{i \in J_k}\tilde X_i,$$
+
+the cross-fitted semi-supervised estimator, at each outcome $\omega \in \Omega$. Suppose that the
+$Y_i$ and the coordinates of every $X_i$ and every $\hat\beta^{(-k)}$ are integrable, that for some
+$\mu \in \mathbb R^{p-1}$ and $\theta \in \mathbb R$, $E(X_i) = \mu$ for every $i$ and
+$E(Y_i) = \theta$ for every labeled $i$, and that $\hat\beta^{(-k)}$ is independent of $X_i$ for
+every $k$ and every $i \in J_k$. Then $E(\hat\theta) = \theta$.
 
 Source: Y. Zhang and J. Bradic, "High-dimensional semi-supervised learning: in search of optimal
 inference of the mean", arXiv:1902.00772v2 (2026), Section 2.1 (after Eq. (1), the estimator is
@@ -262,8 +293,10 @@ unbiased for $\theta$ in finite samples), which is stated there for independent 
 distributed observations and estimates $\hat\beta^{(-k)}$ computed from the labeled observations
 outside $I_k$; the conditions (a common covariate mean, outcomes of mean $\theta$, integrability,
 nonempty folds and the independence of $\hat\beta^{(-k)}$ from each covariate vector of its fold)
-are made explicit here. -/
-theorem integral_crossFittedMean {XL : Fin n → Ω → Fin q → ℝ} {Y : Fin n → Ω → ℝ}
+are made explicit here. The probability space is the source's setting; the computation uses only
+the conditions listed. -/
+theorem integral_crossFittedMean [_hP : IsProbabilityMeasure P] {XL : Fin n → Ω → Fin q → ℝ}
+    {Y : Fin n → Ω → ℝ}
     {XU : Fin m → Ω → Fin q → ℝ} {β : Fin K → Ω → Fin (q + 1) → ℝ}
     {I : Fin K → Finset (Fin n)} {I' : Fin K → Finset (Fin m)} {θ : ℝ} {μX : Fin q → ℝ}
     (hK : 0 < K) (hI : ∀ k, (I k).Nonempty)
@@ -294,9 +327,12 @@ $E(Y) = E(\tilde X)^\top\beta^*$.
 Source: Y. Zhang and J. Bradic, "High-dimensional semi-supervised learning: in search of optimal
 inference of the mean", arXiv:1902.00772v2 (2026), Section 2.1 (the population slope
 $\beta^* = \arg\min_\beta E(Y - \beta_1 - X^\top\beta_{-1})^2$ and the linear contrast
-$\theta = \tilde\mu^\top\beta^*$), which are stated there for the setting of that section; the
-statement for square-integrable $X$ and $Y$ and any minimizer is derived here. -/
-theorem integral_eq_augment_dotProduct {X : Ω → Fin q → ℝ} {Y : Ω → ℝ} {βs : Fin (q + 1) → ℝ}
+$\theta = \tilde\mu^\top\beta^*$), which are stated there for independent and identically
+distributed pairs $(X_i, Y_i)$ with $X_i \in \mathbb R^{p-1}$ and $Y_i \in \mathbb R$, without a
+linear model for $E(Y \mid X)$; the statement for square-integrable $X$ and $Y$ and any minimizer is
+derived here. -/
+theorem integral_eq_augment_dotProduct [IsProbabilityMeasure P] {X : Ω → Fin q → ℝ} {Y : Ω → ℝ}
+    {βs : Fin (q + 1) → ℝ}
     (hX : ∀ c, MemLp (fun ω => X ω c) 2 P) (hY : MemLp Y 2 P)
     (hmin : ∀ b : Fin (q + 1) → ℝ, ∫ ω, (Y ω - augment (X ω) ⬝ᵥ βs) ^ 2 ∂P ≤
       ∫ ω, (Y ω - augment (X ω) ⬝ᵥ b) ^ 2 ∂P) :
