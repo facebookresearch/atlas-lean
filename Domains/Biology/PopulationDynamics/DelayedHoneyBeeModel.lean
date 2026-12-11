@@ -348,7 +348,7 @@ private theorem ratio_le (p q : Parameters) (ht : q.τ = p.τ) (hb : q.db ≤ p.
     (hh : q.dh ≤ p.dh) : q.ratio ≤ p.ratio := by
   have hq := mul_pos q.db_pos p.τ_pos
   have hp := mul_pos p.db_pos p.τ_pos
-  have hsec := Real.convexOn_exp.secant_mono (a := 0) (x := q.db * p.τ) (y := p.db * p.τ)
+  have hsec := convexOn_exp.secant_mono (a := 0) (x := q.db * p.τ) (y := p.db * p.τ)
     (mem_univ _) (mem_univ _) (mem_univ _) hq.ne' hp.ne' (mul_le_mul_of_nonneg_right hb p.τ_pos.le)
   simp only [Real.exp_zero, sub_zero] at hsec
   have hfrac : (Real.exp (q.db * p.τ) - 1) / q.db ≤ (Real.exp (p.db * p.τ) - 1) / p.db := by
@@ -454,7 +454,7 @@ private theorem brood_nonneg_on (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSo
         (h.derivatives s hs.1.le).1).mono Ioi_subset_Ici_self
       have shift : Real.exp (p.db * (s - p.τ)) = Real.exp (p.db * s) * p.survival := by
         rw [survival, ← Real.exp_add]; congr 1; ring
-      convert der using 1
+      apply der.congr_deriv
       dsimp [F, rates]
       rw [shift]
       ring
@@ -474,7 +474,7 @@ private theorem brood_nonneg_on (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSo
 /-- For positive `r,K,db,dh,τ` and nonnegative `α`, every solution with compatible nonnegative
 continuous history on `[-τ,0]` has nonnegative brood and adult counts for every `t ≥ -τ`.
 Sources: Chen et al., arXiv:2003.09796, Theorem 3.1; integrating equation (1) gives the
-surviving-cohort integral over `[t-τ,t]`, with the constant of integration fixed by compatibility. -/
+cohort integral over `[t-τ,t]`, with its integration constant fixed by compatibility. -/
 theorem nonnegative (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) {t : ℝ}
     (ht : -p.τ ≤ t) :
     0 ≤ B t ∧ 0 ≤ H t := by
@@ -552,6 +552,89 @@ theorem bounded (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) {t :
       linarith [mul_le_mul_of_nonneg_right (min_le_left p.db p.dh) hb,
         mul_le_mul_of_nonneg_right (min_le_right p.db p.dh) hh]) ht
   simpa only [sub_zero] using cmp
+
+open Filter Topology MathlibExt.Analysis.ODE.ScalarDelayCharacteristic
+
+/-- If adult mortality strictly exceeds `c = r exp(-db τ)/(2 √K)`, both components of every
+solution with compatible nonnegative continuous history converge to zero. All model parameters
+except `α ≥ 0` are positive. This is global attraction, not just exclusion of positive equilibria.
+Sources: Chen et al., arXiv:2003.09796, Theorem 3.2, global extinction clause. -/
+theorem global_extinction (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H)
+    (hcrit : p.r * p.survival / (2 * Real.sqrt p.K) < p.dh) :
+    Tendsto (fun t => (B t, H t)) atTop (𝓝 (0, 0)) := by
+  let c := p.r * p.survival / (2 * Real.sqrt p.K)
+  have hc : 0 < c := div_pos (mul_pos p.r_pos p.surv_pos)
+    (mul_pos (by norm_num) (Real.sqrt_pos.2 p.K_pos))
+  have hc' : c < p.dh := hcrit
+  let d := min p.db p.dh
+  have hd : 0 < d := lt_min p.db_pos p.dh_pos
+  have hτ := p.τ_pos.le
+  have sign (s : ℝ) (hs : -p.τ ≤ s) := p.nonnegative h hs
+  have nnH : ∀ᶠ s in atTop, 0 ≤ H s := (eventually_ge_atTop (-p.τ)).mono fun s hs => (sign s hs).2
+  have hbound : IsBoundedUnder (· ≤ ·) atTop H := by
+    refine ⟨p.r / d + max (B 0 + H 0 - p.r / d) 0, ?_⟩
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    have hV := p.bounded h ht
+    have hB := (sign t ((neg_nonpos.mpr hτ).trans ht)).1
+    have he := Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg hd.le ht))
+    have hM := le_max_right (B 0 + H 0 - p.r / d) 0
+    change B t + H t ≤ p.r / d + _ * Real.exp (-(d * t)) at hV
+    change H t ≤ _
+    nlinarith only [hV, hB, mul_le_mul_of_nonneg_left he hM]
+  let L := limsup H atTop
+  have hL : 0 ≤ L := le_limsup_of_le hbound fun _ hh =>
+    let ⟨_, h₀, h₁⟩ := (nnH.and hh).exists; h₀.trans h₁
+  have cap (s : ℝ) (hs : -p.τ ≤ s) : p.survival * p.recruitment (B s) (H s) ≤ c * H s :=
+    (p.recruitment_bound (sign s hs).1 (sign s hs).2).1
+  have hforce (ε : ℝ) (hε : 0 < ε) : ∀ᶠ t in atTop,
+      p.survival * p.recruitment (B (t - p.τ)) (H (t - p.τ)) ≤ c * L + ε := by
+    have hu := eventually_lt_add_pos_of_limsup_le hbound (le_rfl : limsup H atTop ≤ L)
+      (div_pos hε hc)
+    obtain ⟨T, hT⟩ := eventually_atTop.mp hu
+    filter_upwards [eventually_ge_atTop (max T (-p.τ) + p.τ)] with t ht
+    have hh := hT (t - p.τ) (by linarith [le_max_left T (-p.τ)])
+    have hF := cap (t - p.τ) (by linarith [le_max_right T (-p.τ)])
+    have hε' := div_mul_cancel₀ ε hc.ne'
+    nlinarith only [hF, mul_lt_mul_of_pos_left hh hc, hε']
+  have hlim : L ≤ c * L / p.dh := by
+    apply (limsup_le_iff' (isCoboundedUnder_le_of_eventually_le atTop nnH) hbound).2
+    intro z hz
+    have hh := eventually_le_of_hasDerivWithinAt_le
+      (t₀ := 0) p.dh_pos (h.adult_cont.mono (Ici_subset_Ici.2 (neg_nonpos.mpr hτ)))
+      (fun s hs => (h.derivatives s hs).2) hforce (fun _ _ => le_rfl) (sub_pos.mpr hz)
+    exact hh.mono fun _ hs => by linarith
+  have hL0 : L = 0 := by
+    have hmul := (le_div_iff₀ p.dh_pos).mp hlim
+    by_contra hn
+    linarith [mul_lt_mul_of_pos_right hc' (lt_of_le_of_ne hL (Ne.symm hn))]
+  have htH : Tendsto H atTop (𝓝 0) := by
+    apply tendsto_order.2
+    constructor
+    · intro a ha; exact nnH.mono fun _ hn => ha.trans_le hn
+    · intro b hb; exact eventually_lt_of_limsup_lt (hL0.trans_lt hb) hbound
+  have hf0 (ε : ℝ) (hε : 0 < ε) : ∀ᶠ t in atTop, p.recruitment (B t) (H t) ≤ 0 + ε := by
+    have lim := (tendsto_order.mp htH).2 (ε * p.survival / c) (by positivity)
+    filter_upwards [lim, eventually_ge_atTop (-p.τ)] with t ht hs
+    have hh := (lt_div_iff₀ hc).mp ht
+    have := cap t hs
+    rw [zero_add]
+    exact (mul_le_mul_iff_right₀ p.surv_pos).mp (by nlinarith only [this, hh])
+  have htB : Tendsto B atTop (𝓝 0) := by
+    apply tendsto_order.2
+    constructor
+    · intro a ha
+      exact (eventually_ge_atTop (-p.τ)).mono fun s hs => ha.trans_le (sign s hs).1
+    · intro b hb
+      have ev := eventually_le_of_hasDerivWithinAt_le
+        (t₀ := 0) p.db_pos (h.brood_cont.mono (Ici_subset_Ici.2 (neg_nonpos.mpr hτ)))
+        (fun s hs => (h.derivatives s hs).1) hf0 (fun s hs => by
+          have hdel := sign (s - p.τ) (by linarith)
+          have hΦ : 0 ≤ p.recruitment (B (s - p.τ)) (H (s - p.τ)) :=
+            div_nonneg (mul_nonneg p.r_pos.le (sq_nonneg _)) (p.den_pos hdel.1 _).le
+          exact sub_le_self _ (mul_nonneg p.surv_pos.le hΦ)) (half_pos hb)
+      exact ev.mono fun _ hs => (by simpa only [zero_div, zero_add] using hs : _ ≤ b / 2).trans_lt
+        (half_lt_self hb)
+  exact htB.prodMk_nhds htH
 
 end Parameters
 end Domains.Biology.DelayedHoneyBee
