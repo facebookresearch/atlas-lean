@@ -13,6 +13,10 @@
 - [Associated primes of the middle term of an exact sequence](associated-primes-in-an-exact-sequence.md)
 - [Associated primes of a binary product of semimodules](associated-primes-of-a-binary-product.md)
 
+## Graded modules
+
+- [Homogeneous primary decomposition of modules](homogeneous-primary-decomposition-of-modules/README.md)
+
 ## Localization
 
 - [Associated primes extend under localization](associated-primes-extend-under-localization.md)
