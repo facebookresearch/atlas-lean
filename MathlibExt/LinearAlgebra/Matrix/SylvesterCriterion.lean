@@ -146,9 +146,12 @@ theorem posDef_iff_leadingPrincipalMinors_pos :
 size $n$ is positive definite if and only if the determinants of its upper-left square blocks
 of sizes $1$ through $n$ are positive real numbers.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §4.1, Theorem 4.2, p. 210
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). The empty matrix case,
-derived here, uses the vacuous condition on these block sizes. -/
+Source: S. Binder and Z. Jiang, *Two Theorems on Hermitian Matrices*, Archive of Formal Proofs,
+[25 November 2024 release](https://isa-afp.org/entries/Two_Hermitian_Results.html),
+`Sylvester_Criterion.thy`, theorem `sylvester_criterion`, lines 407–411. Their definition on
+lines 8–9 tests sizes zero through $n$. The size-zero determinant is one, so omitting it yields
+the formulation here, including the empty matrix.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §4.1. -/
 theorem IsHermitian.posDef_iff_leadingPrincipalMinors_pos {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.IsHermitian) :
     A.PosDef ↔ ∀ k : Fin n, 0 < (A.leadingPrincipalSubmatrix (k.val + 1) k.isLt).det :=
