@@ -30,14 +30,16 @@ Break this universality theorem into intermediate results:
 ## Depends on
 
 - [Conformal invariance of the critical 2D Ising fermionic observables](conformal-invariance-of-ising-fermionic-observable.md)
-- [Convergence of critical 2D Ising interfaces to $\mathrm{SLE}_3$ and $\mathrm{SLE}_{16/3}$](critical-2d-ising-interface-convergence-to-sle3.md)
+- [Critical square-lattice spin-Ising interface convergence to $\mathrm{SLE}_3$](critical-square-lattice-spin-ising-to-sle3.md)
+- [Critical square-lattice FK-Ising interface convergence to $\mathrm{SLE}_{16/3}$](critical-square-lattice-fk-ising-to-sle16-3.md)
 - [Chelkak s-embedding and origami map of a planar Ising graph](chelkak-smirnov-s-embedding-of-planar-ising.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
 
 ## Proof depends on
 
 - [Conformal invariance of the critical 2D Ising fermionic observables](conformal-invariance-of-ising-fermionic-observable.md)
-- [Convergence of critical 2D Ising interfaces to $\mathrm{SLE}_3$ and $\mathrm{SLE}_{16/3}$](critical-2d-ising-interface-convergence-to-sle3.md)
+- [Critical square-lattice spin-Ising interface convergence to $\mathrm{SLE}_3$](critical-square-lattice-spin-ising-to-sle3.md)
+- [Critical square-lattice FK-Ising interface convergence to $\mathrm{SLE}_{16/3}$](critical-square-lattice-fk-ising-to-sle16-3.md)
 - [Harmonicity and uniform regularity of discrete holomorphic functions on isoradial graphs](discrete-holomorphic-harmonicity-and-beurling-regularity.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
 

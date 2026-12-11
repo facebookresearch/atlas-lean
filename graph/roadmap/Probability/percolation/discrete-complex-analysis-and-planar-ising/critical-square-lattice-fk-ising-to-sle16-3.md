@@ -1,0 +1,25 @@
+# Critical square-lattice FK-Ising interface convergence to $\mathrm{SLE}_{16/3}$
+
+Let $\Omega$ be a bounded simply connected planar domain with distinct marked boundary points $a,b$ that are degenerate prime ends, meaning their impressions are singletons. Let $(\Omega_\delta;a_\delta,b_\delta)$ be simply connected approximations on the square grids $\delta\mathbb Z^2$, with $a_\delta,b_\delta$ near $a,b$. Use polygonal domains associated to the grids, with the marked conformal maps to the disk sending the marks to $-1,+1$ and converging locally uniformly in $\Omega$ to a conformal map with the same marking.
+
+Use the Fortuin–Kasteleyn random-cluster law at $q=2$ and $p_c=\sqrt2/(1+\sqrt2)$. Wire the counterclockwise arc from $b_\delta$ to $a_\delta$ and leave the complementary arc free. The dual law has the opposite wiring. Draw the unique exploration path from $a_\delta$ to $b_\delta$ separating the primal cluster joined to its wired arc from the dual cluster joined to the other arc, with the square-octagon resolution of medial self-touchings.
+
+As $\delta\downarrow0$, the exploration law converges weakly to chordal $\mathrm{SLE}_{16/3}$ from $a$ to $b$ in $\Omega$. The topology uses the infimum of the uniform distance between two oriented curves over their orientation-preserving reparametrizations. The simplicity of the modified discrete path does not impose simplicity on the limiting trace.
+
+## Depends on
+
+- [Finite random-cluster probability mass](../../../StatisticalMechanics/random-cluster-model/random-cluster-measures-on-finite-graphs/fk-pmf.md)
+- [Ordinary chordal SLE trace](../../stochastic-calculus/capacity-two-chordal-loewner-trace-and-hausdorff/is-ordinary-chordal-sle.md)
+
+## Proof depends on
+
+- [Condition G2 for critical square-lattice FK-Ising interfaces](critical-fk-ising-interface-condition-g2.md)
+- [Tightness of marked-domain interfaces under unforced crossing bounds](marked-domain-interface-tightness.md)
+- [Identification of the FK-Ising Loewner driver](fk-ising-loewner-driver-identification.md)
+- [Rohde–Schramm theorem on existence of the chordal SLE trace](../schramm-loewner-evolution/rohde-schramm-existence-of-sle-trace.md)
+
+## Sources
+
+- D. Chelkak, H. Duminil-Copin, C. Hongler, A. Kemppainen and S. Smirnov, *Convergence of Ising interfaces to Schramm's SLE curves*, C. R. Math. Acad. Sci. Paris 352 (2014), 157–161, [doi:10.1016/j.crma.2013.12.002](https://doi.org/10.1016/j.crma.2013.12.002), §1, p. 158, Eq. (1) and Theorem 2; §2, pp. 159–160, Theorems 3–4 and Remark 1 (tightness and endpoint assumption); §3, p. 160 (marked approximation and reference to the FK driver proof).
+- A. Kemppainen and S. Smirnov, *Random curves, scaling limits and Loewner evolutions*, Ann. Probab. 45 (2017), 698–779, [arXiv:1212.6215v3](https://arxiv.org/abs/1212.6215v3), Corollaries 1.7–1.8 and Theorem 1.9, pp. 9–11 (topologies and domain convergence).
+- H. Duminil-Copin and S. Smirnov, *Conformal invariance of lattice models*, Clay Math. Proc. 15 (2012), 213–276, [authors' copy](https://www.ihes.fr/~duminil/publi/2011smirnovduminil.pdf), §6.3, pp. 256–257, Proposition 6.7 (limiting driver).
