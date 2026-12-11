@@ -25,6 +25,26 @@ example (δ : ℝ) (hδ : 0 < δ) :
   let : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num⟩⟩
   exact exists_measurable_score_decoder Subtype.val hδ
 
+-- The ordinary Brownian transition family satisfies the moment assumptions at all heights.
+open MeasureTheory ProbabilityTheory in
+private noncomputable def brownianTrait (H : ℝ) : AffineTrait ℝ H where
+  K t := ⟨fun ρ ↦ gaussianReal ρ t.toNNReal,
+    measurable_gaussianReal.comp (measurable_id.prodMk measurable_const)⟩
+  markov _ := ⟨fun _ ↦ inferInstanceAs (IsProbabilityMeasure (gaussianReal _ _))⟩
+  φ := id
+  embedding := .id
+  u _ := 1
+  v _ := 0
+  C _ := 1
+  C_nonneg _ := zero_le_one
+  continuous_u := continuousOn_const
+  continuous_v := continuousOn_const
+  u_pos _ _ := zero_lt_one
+  square_integrable t _ ρ := memLp_id_gaussianReal' 2 (by norm_num)
+  mean t _ ρ := by simpa using (integral_id_gaussianReal (μ := ρ) (v := t.toNNReal))
+  var_bound t ht ρ := by simpa [Real.coe_toNNReal _ ht.1] using
+    (variance_id_gaussianReal (μ := ρ) (v := t.toNNReal)).le
+
 -- Equal-length branches issuing either from the root or from a common positive stem.
 private def stemStar (b : ℝ) (hb : 0 ≤ b) (hb₁ : b < 1) : LineageTree (ℝ × ℕ) where
   H := 1

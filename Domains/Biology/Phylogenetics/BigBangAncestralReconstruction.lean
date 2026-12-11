@@ -371,10 +371,9 @@ private theorem consistent_mean_of_covariance {Ω : Type*} [MeasurableSpace Ω]
       (fun i _ ↦ Finset.sum_le_sum (s := Finset.univ) (fun j _ ↦ hpair i j))
     simp [Finset.sum_add_distrib, nsmul_eq_mul] at hsum
     simp only [Z, div_eq_mul_inv, variance_mul_const, variance_fun_sum (hL k)]
-    rw [← inv_pow, ← div_eq_mul_inv, div_le_iff₀ (sq_pos_of_pos hn)]
     calc
-      _ ≤ _ := hsum
-      _ = _ := by field_simp; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hsum (sq_nonneg _)
+      _ = _ := by field_simp <;> ring
   rw [tendstoInMeasure_iff_dist]
   intro ε hε
   have hl : Tendsto (fun k : ℕ ↦ ENNReal.ofReal (((D + E) / ((k : ℝ) + 1)) / ε ^ 2))
@@ -553,7 +552,7 @@ theorem LineageTree.reconstructible_of_bigBang [MeasurableSpace Ω] [MetricSpace
     change variance (fun ω ↦ ((A.φ ∘ L i) ω - A.v (T.height i)) / A.u (T.height i)) _ ≤ _
     simp only [div_eq_mul_inv]
     rw [variance_mul_const, variance_sub_const (hraw i).aestronglyMeasurable, rawvar,
-      ← inv_pow, ← div_eq_mul_inv]
+      inv_pow, ← div_eq_mul_inv]
     apply div_le_div₀ (mul_nonneg (A.C_nonneg ρ) hH)
     · exact (A.var_bound _ (hh i) ρ).trans
         (mul_le_mul_of_nonneg_left (T.height_le i) (A.C_nonneg ρ))
@@ -634,6 +633,6 @@ theorem LineageTree.reconstructible_iff_bigBang [MeasurableSpace Ω] [MetricSpac
   have h₂ : ν ≤ base.withDensity g := withDensity_mono (ae_of_all _ fun _ ↦ min_le_right _ _)
   have hz : ν = 0 := le_antisymm (hd h₁ h₂) bot_le
   have : 0 < ν univ := by simpa [ν, withDensity_apply] using hov
-  simpa [hz] using this
+  simp [hz] at this
 
 end Phylogenetics.AncestralState
