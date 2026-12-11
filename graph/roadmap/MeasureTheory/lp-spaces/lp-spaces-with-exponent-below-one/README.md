@@ -15,3 +15,4 @@ on $L^p$, and why $f \mapsto \int |f|^p \, d\mu$ is continuous for it.
 ## Statements
 
 - [An integral inequality for $p$-th powers with $0 < p < 1$](integral-abs-rpow-sub-rpow-le-integral-r.md)
+- [Failure of the triangle inequality on two half-intervals](triangle-failure-on-two-half-intervals.md)
