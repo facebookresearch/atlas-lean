@@ -29,6 +29,10 @@ example : (rateVoltage (I / 2)).re = 3 / 5 ∧ (rateVoltage (I / 2)).im = 4 / 5 
 example (n : ℕ) : meanPulse (n + 1) 1 = 0 := by
   simpa [pulse] using meanPulse_on_circle (n + 1) 0
 
+example (b x : ℝ) : ringConvolution (cosineKernel 0) (fun _ ↦ b) x = b := by
+  simp [ringConvolution, cosineKernel, intervalIntegral.integral_const]
+  field_simp
+
 -- At z = −1 the input and heterogeneity vanish from the order drift, not the drift itself.
 example (A η₀ κ : ℝ) (γ : {r : ℝ // 0 < r}) (n : ℕ) (x : ℝ) :
     field (cosineKernel A) n η₀ κ γ (fun _ ↦ -1) x = -2 * I := by
