@@ -414,10 +414,10 @@ vertices in different components; the social cost of $s$ is the sum of the verti
 $s$ is a pure Nash equilibrium if no vertex lowers its cost by changing its own set, the other
 sets held fixed.
 
-Source's version: the source shows that the social cost of an equilibrium whose graph has
-diameter $d$ exceeds the least social cost by a factor of order $d$; its proof bounds the
-distances by $d$ times the least cost, the bridges by the least cost, and the other edges by a
-constant times $d n^2$.
+Source's version: the source bounds the social cost of an equilibrium whose graph has diameter
+$d$ by a constant times $d$ times the least social cost; its proof bounds the distances by $d$
+times the least cost, the bridges by the least cost, and the other edges by a constant times
+$d n^2$.
 
 Source: derived here, for Lemma 19.4 of É. Tardos and T. Wexler, "Network Formation Games and the
 Potential Function Method", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
