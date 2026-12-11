@@ -12,6 +12,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.LinearAlgebra.Matrix.FiniteSignConditionNumber
 public import MathlibExt.LinearAlgebra.Matrix.SignConditionNumberDecay
 
 @[expose] public section
@@ -41,10 +42,6 @@ private theorem_wanted exponentUpperBound : decayExponent ≤ (1 : EReal)
 /-- Source: AJM2025 abstract and Theorem 1, through all positive orders. -/
 private theorem_wanted minimumConditionNumberTendstoOne :
   Tendsto minimumConditionNumber atTop (nhds 1)
-
-/-- Source: AJM2025 introduction, quoting uniform boundedness through every positive order. -/
-private theorem_wanted minimumConditionNumberFinite :
-  ∀ n : {n : ℕ // 0 < n}, minimumConditionNumber n < ⊤
 
 /-- Source: AJM2025 introduction, equality characterization by actual Hadamard matrices. -/
 private theorem_wanted minimumEqOneIffHadamard :
