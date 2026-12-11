@@ -23,6 +23,7 @@ in the closed nonnegative quadrant; differentiability is asserted on the open po
 @[expose] public section
 
 open Set Filter Topology
+open scoped ContDiff
 
 namespace PopulationDynamics.StrongCompetition
 
