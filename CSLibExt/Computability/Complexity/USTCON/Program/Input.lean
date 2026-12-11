@@ -480,7 +480,7 @@ theorem findDown_iterate_bound {n : ℕ} {P : Tm (n + 2)} {p : ℕ → Bool} {en
     rw [Function.iterate_succ_apply, findDownStep_apply hP]
     obtain ⟨h1, h2⟩ := ih ![acc 0 - 1,
       if acc 1 = 0 then (if p (acc 0) then acc 0 + 1 else 0) else acc 1]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h1 h2
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h1 h2
     refine ⟨by rw [h1]; omega, le_trans h2 ?_⟩
     split_ifs <;> omega
 
@@ -514,7 +514,7 @@ theorem bounded_findDownT {n : ℕ} {P : Tm (n + 2)} {b : Tm n} {p : ℕ → Boo
     · change Bounded B x (const 0) env; simp; omega
   · rw [orbit, hinit]
     obtain ⟨h1, h2⟩ := findDown_iterate_bound hP s ![eval b x env - 1, 0]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h1 h2
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h1 h2
     have hs' : s < eval b x env := hs
     fin_cases j
     · change Bounded B x (sub (accV 0) (const 1)) _
@@ -740,9 +740,11 @@ theorem evalSpan_payloadT (f : Span) : evalSpan payloadT x (spanEnv f) = payload
   unfold payload
   rcases hb : blockLen? x f with _ | k
   · rw [hb] at h
-    apply span_ext <;> simp [evalSpan, payloadT, h, Span.sub] <;> omega
+    apply span_ext <;> simp [evalSpan, payloadT, h, Span.sub]
+    omega
   · rw [hb] at h
-    apply span_ext <;> simp [evalSpan, payloadT, h, Span.sub] <;> omega
+    apply span_ext <;> simp [evalSpan, payloadT, h, Span.sub]
+    omega
 
 theorem eval_restOffT (f : Span) :
     eval restOffT x (spanEnv f) = 2 * optEnc (blockLen? x f) - 1 := by
@@ -1179,14 +1181,17 @@ def fV {m : ℕ} : Fin 3 → Tm (3 + 3 + m) := fun j => var (Fin.castAdd m (Fin.
 def gV {m : ℕ} : Fin 3 → Tm (3 + 3 + m) := fun j => var (Fin.castAdd m (Fin.natAdd 3 j))
 
 theorem evalSpan_fV0 (f g : Span) : evalSpan fV0 x (pairEnv f g) = f := by
-  apply span_ext <;> simp only [evalSpan, fV0, eval_var, pairEnv, Fin.append_left, spanEnv_zero, spanEnv_one, spanEnv_two]
+  apply span_ext <;> simp only [evalSpan, fV0, eval_var, pairEnv, Fin.append_left, spanEnv_zero,
+    spanEnv_one, spanEnv_two]
 
 theorem evalSpan_gV0 (f g : Span) : evalSpan gV0 x (pairEnv f g) = g := by
-  apply span_ext <;> simp only [evalSpan, gV0, eval_var, pairEnv, Fin.append_right, spanEnv_zero, spanEnv_one, spanEnv_two]
+  apply span_ext <;> simp only [evalSpan, gV0, eval_var, pairEnv, Fin.append_right, spanEnv_zero,
+    spanEnv_one, spanEnv_two]
 
 theorem evalSpan_fV {m : ℕ} (f g : Span) (acc : Fin m → ℕ) :
     evalSpan fV x (Fin.append (pairEnv f g) acc) = f := by
-  apply span_ext <;> simp only [evalSpan, fV, eval_var, pairEnv, Fin.append_left, spanEnv_zero, spanEnv_one, spanEnv_two]
+  apply span_ext <;> simp only [evalSpan, fV, eval_var, pairEnv, Fin.append_left, spanEnv_zero,
+    spanEnv_one, spanEnv_two]
 
 theorem evalSpan_gV {m : ℕ} (f g : Span) (acc : Fin m → ℕ) :
     evalSpan gV x (Fin.append (pairEnv f g) acc) = g := by

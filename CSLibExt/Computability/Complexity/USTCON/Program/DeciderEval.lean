@@ -96,7 +96,7 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
         rw [walkFold, hdig, ← foldl_enc G enc (fun V L => eval rot x ![ℓ, V, L]) (labNum d)
           (fun w l => hrot w l), hmk]
       have hy := (ReingoldVertex.base ℓ (G.walkEnd v₀ (digitLabels hd0 M u))).2
-      simp only [checkT, eval_app, eval_divT, eval_powT, eval_walkT]
+      simp only [checkT, eval_app]
       simp
       rw [hwalk, ← hbase]
       refine (congrArg (fun f => eval tg x f) ?_).trans (h5 _ hy)
@@ -116,7 +116,7 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
         refine key.2 ⟨u, hu, ?_⟩
         rw [hcheck] at h
         simpa using h
-      rw [if_pos hex, hany]
+      rw [ite_eq_left hex, hany]
       rfl
     · have hany : ((labelLists (allLabels d) M).any fun ls =>
           let y := ReingoldVertex.base ℓ (G.walkEnd v₀ ls)
@@ -126,7 +126,7 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
         refine hex ⟨u, hu, ?_⟩
         rw [hcheck]
         simpa using h
-      rw [if_neg hex, hany]
+      rw [ite_eq_right hex, hany]
       rfl
   -- The first dart.
   have hfirst : eval (ite (closed fd) (app (searchT d tg rot)
@@ -152,7 +152,7 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
           x ![ℓ, M]) = ![ℓ, M, c] := by
         funext i; fin_cases i <;> simp [h4, hf]
       simp only [eval_ite, eval_closed, h4, hf, Nat.add_one_ne_zero, ite_false, eval_app, hargs,
-        dif_pos hc]
+        dite_eq_left hc]
       exact hsearch c hc
   simp only [mainT, eval_ite, hs.wf_eq, hw, Bool.toNat_true, Nat.one_ne_zero, ite_false, eval_app]
   have hargs : (fun i : Fin 2 =>
@@ -161,7 +161,7 @@ theorem eval_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (Fin 
     funext i; fin_cases i <;> simp [← hM, numLevels]
   rw [hargs]
   simp only [coreT, eval_app, eval_andT, eval_orT, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, eval_closed, h1, h2, h3, hfirst]
+    eval_closed, h1, h2, h3, hfirst]
   simp only [toNat_and, toNat_or, reingoldSearch, Bool.and_assoc]
   rfl
 

@@ -59,7 +59,7 @@ theorem const (c : ℕ) : PolyBound fun _ => c := by
 
 theorem id : PolyBound fun n => n := by
   refine ⟨1, fun n => ?_⟩
-  show n ≤ _
+  change n ≤ _
   rw [one_mul]
   have := Nat.lt_pow_succ_log_self (b := 2) (by norm_num) (n + 1)
   omega
@@ -69,7 +69,7 @@ theorem add {f g : ℕ → ℕ} (hf : PolyBound f) (hg : PolyBound g) :
   obtain ⟨k, hk⟩ := hf
   obtain ⟨l, hl⟩ := hg
   refine ⟨k + l + 1, fun n => ?_⟩
-  show f n + g n ≤ _
+  change f n + g n ≤ _
   have h1 : 2 ^ (k * (Nat.log 2 (n + 1) + 1)) ≤ 2 ^ ((k + l) * (Nat.log 2 (n + 1) + 1)) :=
     Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_right _ (by omega))
   have h2 : 2 ^ (l * (Nat.log 2 (n + 1) + 1)) ≤ 2 ^ ((k + l) * (Nat.log 2 (n + 1) + 1)) :=

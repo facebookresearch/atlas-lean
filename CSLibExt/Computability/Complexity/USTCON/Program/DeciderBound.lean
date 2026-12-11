@@ -48,7 +48,7 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
   rw [hs.wf_eq]
   rcases hw : wellFormed x
   · simp; omega
-  simp only [Bool.toNat_true, Nat.one_ne_zero, if_false]
+  simp only [Bool.toNat_true, Nat.one_ne_zero, ite_false]
   obtain ⟨⟨n, E, s, t⟩, hdec⟩ := wellFormed_iff.1 hw
   have hD := hs.decoded hdec
   obtain ⟨enc, hR⟩ := hD.rot
@@ -93,7 +93,7 @@ theorem bounded_mainT {d : ℕ} (hd : 2 ≤ d) (H : RotationMap (Fin (d ^ 4)) (F
       omega
     refine bounded_checkT tg rot _ hd1 ?_ (fun s' hs' => ?_) (fun s' _ => ?_) ?_
     · simp; omega
-    · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue] at hs' ⊢
+    · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] at hs' ⊢
       simp only [Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Matrix.cons_val_three]
       rw [hwf s']
       have hl : u / (d * d) ^ s' % (d * d) =

@@ -46,7 +46,7 @@ def notT : Tm 1 := ite (v 0) (const 0) (const 1)
 
 @[simp] theorem eval_notT (env : Fin 1 → ℕ) :
     eval notT x env = if env 0 = 0 then 1 else 0 := by
-  simp only [notT, eval_ite, eval_v_append, eval_const]
+  simp only [notT, eval_ite, eval_const]
   rfl
 
 theorem bounded_notT {env : Fin 1 → ℕ} (h1 : 1 < B) (h0 : env 0 < B) :
@@ -58,7 +58,7 @@ def andT : Tm 2 := ite (v 0) (ite (v 1) (const 1) (const 0)) (const 0)
 
 @[simp] theorem eval_andT (env : Fin 2 → ℕ) :
     eval andT x env = if env 0 ≠ 0 ∧ env 1 ≠ 0 then 1 else 0 := by
-  simp only [andT, eval_ite, eval_v_append, eval_const, Fin.zero_eta, Fin.mk_one]
+  simp only [andT, eval_ite, eval_const]
   by_cases h0 : env 0 = 0 <;> by_cases h1 : env 1 = 0 <;> simp [h0, h1]
 
 theorem bounded_andT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : env 1 < B) :
@@ -71,7 +71,7 @@ def orT : Tm 2 := ite (v 0) (const 1) (ite (v 1) (const 1) (const 0))
 
 @[simp] theorem eval_orT (env : Fin 2 → ℕ) :
     eval orT x env = if env 0 = 0 ∧ env 1 = 0 then 0 else 1 := by
-  simp only [orT, eval_ite, eval_v_append, eval_const, Fin.zero_eta, Fin.mk_one]
+  simp only [orT, eval_ite, eval_const]
   by_cases h0 : env 0 = 0 <;> by_cases h1 : env 1 = 0 <;> simp [h0, h1]
 
 theorem bounded_orT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : env 1 < B) :
@@ -84,7 +84,7 @@ def eqT : Tm 2 := ite (ltb (v 0) (v 1)) (const 0) (ite (ltb (v 1) (v 0)) (const 
 
 @[simp] theorem eval_eqT (env : Fin 2 → ℕ) :
     eval eqT x env = if env 0 = env 1 then 1 else 0 := by
-  simp only [eqT, eval_ite, eval_ltb, eval_v_append, eval_const, Fin.zero_eta, Fin.mk_one]
+  simp only [eqT, eval_ite, eval_ltb, eval_const]
   by_cases h : env 0 < env 1
   · simp [h, Nat.ne_of_lt h]
   · by_cases h' : env 1 < env 0
@@ -102,7 +102,7 @@ def leT : Tm 2 := ite (ltb (v 1) (v 0)) (const 0) (const 1)
 
 @[simp] theorem eval_leT (env : Fin 2 → ℕ) :
     eval leT x env = if env 0 ≤ env 1 then 1 else 0 := by
-  simp only [leT, eval_ite, eval_ltb, eval_v_append, eval_const, Fin.zero_eta, Fin.mk_one]
+  simp only [leT, eval_ite, eval_ltb, eval_const]
   by_cases h : env 1 < env 0
   · simp [h, Nat.not_le_of_lt h]
   · simp [h, Nat.le_of_not_lt h]
@@ -127,24 +127,24 @@ theorem orbit_mulT (env : Fin 2 → ℕ) (s : ℕ) :
   | succ s ih =>
     rw [orbit_succ, ih]
     funext j
-    simp only [mulStep, eval_add, eval_v_append, append_mk]
+    simp only [mulStep, eval_add, eval_v_append]
     simp
     ring
 
 @[simp] theorem eval_mulT (env : Fin 2 → ℕ) : eval mulT x env = env 0 * env 1 := by
-  simp only [mulT, eval_iter, eval_v_append, orbit_mulT, append_mk]
+  simp only [mulT, eval_iter, eval_v_append, orbit_mulT]
   simp [Fin.mk_one, mul_comm]
 
 theorem bounded_mulT {env : Fin 2 → ℕ} (ha : env 0 < B) (hb : env 1 < B)
     (hab : env 0 * env 1 < B) : Bounded B x mulT env := by
   have hB : 0 < B := Nat.zero_lt_of_lt ha
-  simp only [mulT, bounded_iter, bounded_v_append, bounded_const, eval_v_append, orbit_mulT]
+  simp only [mulT, bounded_iter, bounded_v_append, bounded_const, orbit_mulT]
   refine ⟨by simpa using hb, fun _ => hB, fun s hs j => ?_, ?_⟩
   · have h1 : (s + 1) * env 0 ≤ env 1 * env 0 := Nat.mul_le_mul_right _ (by simp at hs; omega)
     have h2 : s * env 0 ≤ env 1 * env 0 := Nat.mul_le_mul_right _ (by simp at hs; omega)
     rw [mul_comm] at hab
     rw [add_mul, one_mul] at h1
-    simp only [mulStep, bounded_add, bounded_v_append, eval_v_append, append_mk]
+    simp only [mulStep, bounded_add, bounded_v_append, eval_v_append]
     simp
     omega
   · simp [Fin.mk_one]; rw [mul_comm]; exact hab
@@ -199,11 +199,11 @@ theorem orbit_dm (env : Fin 2 → ℕ) (s : ℕ) :
       split <;> simp_all
 
 @[simp] theorem eval_divT (env : Fin 2 → ℕ) : eval divT x env = env 0 / env 1 := by
-  simp only [divT, eval_iter, eval_v_append, orbit_dm, append_mk]
+  simp only [divT, eval_iter, eval_v_append, orbit_dm]
   simp
 
 @[simp] theorem eval_modT (env : Fin 2 → ℕ) : eval modT x env = env 0 % env 1 := by
-  simp only [modT, eval_iter, eval_v_append, orbit_dm, append_mk]
+  simp only [modT, eval_iter, eval_v_append, orbit_dm]
   simp
 
 theorem bounded_dm {body : Tm (2 + 2)} {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B)
@@ -211,7 +211,7 @@ theorem bounded_dm {body : Tm (2 + 2)} {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : 
     (hbody : Bounded B x body (Fin.append env ![env 0 / env 1, env 0 % env 1])) :
     Bounded B x (iter 2 (v 0) (fun _ => const 0) dmStep body) env := by
   have h0 : 0 < B := by omega
-  simp only [bounded_iter, bounded_v_append, bounded_const, eval_v_append, orbit_dm]
+  simp only [bounded_iter, bounded_const, orbit_dm]
   refine ⟨by simpa using ha, fun _ => h0, fun s hs j => ?_, by simpa using hbody⟩
   have hs' : s < env 0 := by simpa using hs
   have hq : s / env 1 ≤ s := Nat.div_le_self _ _
@@ -221,12 +221,12 @@ theorem bounded_dm {body : Tm (2 + 2)} {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : 
     refine ⟨⟨h0, ⟨⟨by omega, h1, by omega⟩, by simpa using hb⟩, bounded_eqT h1 ?_ ?_⟩, ?_⟩
     · simp; omega
     · simpa using hb
-    · split <;> (try simp) <;> omega
+    · split <;> omega
   · simp [dmStep, dmWrap]
     refine ⟨⟨h0, ⟨⟨by omega, h1, by omega⟩, by simpa using hb⟩, bounded_eqT h1 ?_ ?_⟩, ?_⟩
     · simp; omega
     · simpa using hb
-    · split <;> (try simp) <;> omega
+    · split <;> omega
 
 theorem bounded_divT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : env 1 < B) :
     Bounded B x divT env :=
@@ -254,7 +254,7 @@ theorem orbit_powT (env : Fin 2 → ℕ) (s : ℕ) :
     simp [powStep, pow_succ]
 
 @[simp] theorem eval_powT (env : Fin 2 → ℕ) : eval powT x env = env 0 ^ env 1 := by
-  simp only [powT, eval_iter, eval_v_append, orbit_powT, append_mk]
+  simp only [powT, eval_iter, eval_v_append, orbit_powT]
   simp [Fin.mk_one]
 
 theorem bounded_powT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : env 1 < B)
@@ -267,7 +267,7 @@ theorem bounded_powT {env : Fin 2 → ℕ} (h1 : 1 < B) (ha : env 0 < B) (hb : e
       · simpa using h1
       · rw [zero_pow hs0.ne']; exact h0
     · exact lt_of_le_of_lt (Nat.pow_le_pow_right h hs) hab
-  simp only [powT, bounded_iter, bounded_v_append, bounded_const, eval_v_append, orbit_powT]
+  simp only [powT, bounded_iter, bounded_v_append, bounded_const, orbit_powT]
   refine ⟨by simpa using hb, fun _ => h1, fun s hs j => ?_, ?_⟩
   · have hs' : s < env 1 := by simpa using hs
     simp only [powStep, bounded_app]
@@ -348,7 +348,7 @@ theorem bounded_clogT {env : Fin 1 → ℕ} (h1 : 1 < B) (hN : 2 * env 0 < B) :
     rw [e] at h
     have := Nat.le_pow_clog (b := 2) (by norm_num) (env 0)
     omega
-  simp only [clogT, bounded_iter, bounded_v_append, eval_v_append, orbit_clogT]
+  simp only [clogT, bounded_iter, bounded_v_append, orbit_clogT]
   refine ⟨by simpa using (show env 0 < B by omega), fun j => ?_, fun s hs j => ?_, ?_⟩
   · fin_cases j <;> simp [h0, h1]
   · have hs' : s < env 0 := by simpa using hs
@@ -383,9 +383,8 @@ def table (f : ℕ → ℕ) : ℕ → Tm 1
     simp
     by_cases h : env 0 = N
     · simp [h]
-    · have h2 : env 0 ≤ N ↔ env 0 < N := by omega
-      have h3 : env 0 < N + 1 ↔ env 0 < N := by omega
-      simp [h, h2, h3]
+    · have h3 : env 0 < N + 1 ↔ env 0 < N := by omega
+      simp [h, h3]
 
 theorem bounded_table (f : ℕ → ℕ) {N : ℕ} {env : Fin 1 → ℕ} (h1 : 1 < B) (h0 : env 0 < B)
     (hN : N ≤ B) (hf : env 0 < N → f (env 0) < B) : Bounded B x (table f N) env := by
@@ -394,7 +393,8 @@ theorem bounded_table (f : ℕ → ℕ) {N : ℕ} {env : Fin 1 → ℕ} (h1 : 1 
   | succ N ih =>
     simp only [table, bounded_ite, bounded_app, eval_app, eval_eqT, bounded_const]
     refine ⟨⟨by omega, fun j => ?_, bounded_eqT h1 ?_ ?_⟩, ?_⟩
-    · fin_cases j <;> simp [h0] <;> omega
+    · fin_cases j <;> simp [h0]
+      omega
     · simpa using h0
     · simp; omega
     · by_cases h : env 0 = N

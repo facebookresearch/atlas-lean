@@ -152,7 +152,7 @@ theorem searchFound_succ (Q : ℕ → ℕ) (s : ℕ) :
   by_cases h1 : ∃ u < s, Q u ≠ 0
   · have h2 : ∃ u < s + 1, Q u ≠ 0 := by
       obtain ⟨u, hu, h⟩ := h1; exact ⟨u, by omega, h⟩
-    rw [if_pos h1, if_pos h2]
+    rw [ite_eq_left h1, ite_eq_left h2]
     simp
   · by_cases h3 : Q s = 0
     · have h2 : ¬ ∃ u < s + 1, Q u ≠ 0 := by
@@ -160,8 +160,8 @@ theorem searchFound_succ (Q : ℕ → ℕ) (s : ℕ) :
         rcases Nat.lt_succ_iff_lt_or_eq.1 hu with hu | rfl
         · exact h1 ⟨u, hu, h⟩
         · exact h h3
-      rw [if_neg h1, if_neg h2, if_pos ⟨rfl, h3⟩]
-    · rw [if_neg h1, if_pos ⟨s, by omega, h3⟩, if_neg]
+      rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left ⟨rfl, h3⟩]
+    · rw [ite_eq_right h1, ite_eq_left ⟨s, by omega, h3⟩, ite_eq_right]
       exact fun h => h3 h.2
 
 theorem args_searchStep (env : Fin 3 → ℕ) (acc : Fin 2 → ℕ) (x : List Bool) :
@@ -181,7 +181,7 @@ theorem orbit_searchT (d : ℕ) (tg : Tm 1) (rot : Tm 3) (x : List Bool) (env : 
     funext j
     fin_cases j
     · simp [searchStep]
-    · simp only [searchStep, Fin.mk_one, Matrix.cons_val_one, Matrix.head_cons,
+    · simp only [searchStep, Fin.mk_one, Matrix.cons_val_one,
         Matrix.cons_val_zero, eval_app,
         eval_orT]
       rw [args_searchStep, searchFound_succ]
@@ -357,7 +357,7 @@ theorem bounded_checkT {d B : ℕ} {x : List Bool} (tg : Tm 1) (rot : Tm 3) (env
         · fin_cases j <;> simp <;> omega
         all_goals simp; omega
     · simp
-      first | exact hwv | exact lt_of_le_of_lt (Nat.div_le_self _ _) hwv
+      exact hwv
     · simp; omega
   · have e : (fun j => eval ((![v 0, v 1, v 2, v 3] : Fin 4 → Tm 4) j) x env) = env := by
       funext j; fin_cases j <;> rfl
@@ -397,12 +397,12 @@ theorem bounded_searchT {d B : ℕ} {x : List Bool} (tg : Tm 1) (rot : Tm 3) (en
       refine bounded_app_of h0 (fun j => ?_) (bounded_orT h1 ?_ ?_)
       · fin_cases j
         · simp; have := hF (fun u => eval (checkT d tg rot) x ![env 0, env 1, env 2, u]) s; omega
-        · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.head_cons]
+        · simp only [Fin.mk_one, Matrix.cons_val_one]
           refine bounded_app_of h0 (fun j => ?_) ?_
           · fin_cases j <;> simp <;> omega
           · rw [args_searchStep]; exact hcs
       · simp; have := hF (fun u => eval (checkT d tg rot) x ![env 0, env 1, env 2, u]) s; omega
-      · simp only [Fin.isValue, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero,
+      · simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero,
           eval_app]
         rw [args_searchStep]; exact hcl
   · simp; have := hF (fun u => eval (checkT d tg rot) x ![env 0, env 1, env 2, u])
