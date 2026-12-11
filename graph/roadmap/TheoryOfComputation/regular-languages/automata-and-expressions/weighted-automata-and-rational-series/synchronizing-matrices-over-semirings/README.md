@@ -8,7 +8,6 @@ For the semiring of languages over an alphabet with at least two letters, [Iván
 - [The Post correspondence problem with a fixed last tile](fixed-last-tile-correspondence.md)
 - [Claus instances with nonempty interior tile images](nonerasing-claus-instances.md)
 - [The generalized Post correspondence problem on words](generalized-post-correspondence-on-words.md)
-- [From a generalized correspondence decider to semi-Thue accessibility](accessibility-from-generalized-correspondence.md)
 - [From a Claus correspondence decider to generalized correspondence](generalized-correspondence-from-claus-instances.md)
 - [Claus’s theorem for accessibility and nonerasing correspondence instances](claus-accessibility-implication.md)
 - [Seven-pair Post correspondence with nonempty binary words is undecidable](seven-nonerasing-binary-pcp-pairs.md)
