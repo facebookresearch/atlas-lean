@@ -50,11 +50,12 @@ private noncomputable def inverseFourier {ι : Type*} [Fintype ι] [DecidableEq 
   ((qftMatrix q)ᴴ ⊗ₖ (1 : Matrix ι ι ℂ)) *ᵥ v
 
 /-- **Griffiths–Niu semiclassical single-qubit iterative quantum Fourier transform.**
-Let $m\ge1$ and $q=2^m$. On the control register, the inverse of `qftMatrix q` sends the
-normalized phase ramp with phase $x/q$ to the basis vector at $x$. For a unitary $U$ and a
-unit target vector, the coherently controlled powers $U^{2^k}$, followed by this inverse QFT
-and a computational-basis measurement, have the same probability of every outcome $x$ as
-one recycled control qubit. The coherent branch at input label $y$ carries $U^y\psi/\sqrt q$.
+Let $m\ge1$ and $q=2^m$. The inverse quantum Fourier transform is the adjoint of `qftMatrix q`;
+since `qftMatrix q` is unitary (`qftMatrix_mem_unitaryGroup`), it sends the normalized phase
+ramp with phase $x/q$ to the basis vector at $x$. For a unitary $U$ and a unit target vector,
+the coherently controlled powers $U^{2^k}$, followed by this inverse QFT and a
+computational-basis measurement, have the same probability of every outcome $x$ as one recycled
+control qubit. The coherent branch at input label $y$ carries $U^y\psi/\sqrt q$.
 
 Number stages from zero: at stage $s$, start the control in $|+\rangle$, use the controlled
 power $U^{2^{m-1-s}}$, apply $R_Z(-\theta_s)$ where
@@ -65,21 +66,19 @@ Each stage starts its control afresh at $|0\rangle$ before the preparation Hadam
 branch vectors are not renormalized; their final squared coordinate norms sum to the probability
 of the complete measurement record, including records of probability zero.
 
-For Shor's order-finding input, take $m=2n$ with $n\ge1$ and the controlled target orbit given
-by the basis vectors at the modular powers $f(y)$. The same recycled branch probabilities are
-the control marginal of `Cslib.Shor.transformedState`. That declaration uses the positive Fourier
-sign; the basis-labelled Shor input is real, so switching sign conjugates the amplitudes and
-leaves their squared norms unchanged. Only the control qubits are counted in the reduction
-from $2n$ to one.
+For Shor's order-finding input, take $m=2n$ with $n\ge1$ and any orbit of basis vectors,
+$U^y\psi=|f(y)\rangle$ for $y<2^{2n}$, such as Shor's modular powers $f(y)=a^y \bmod N$. The same
+recycled branch probabilities are then the control marginal of `Cslib.Shor.transformedState`.
+That declaration uses the positive Fourier sign of Shor's paper. The sources do not prove that
+its control marginal equals the recycled law with this inverse-sign feedback. Only the control
+qubits are counted in the reduction from $2n$ to one.
 
 Sources: R. B. Griffiths and C.-S. Niu, *Semiclassical Fourier Transform for Quantum Computation*,
-Phys. Rev. Lett. 76 (1996), 3228–3231, Figs. 1–2 and Eqs. (10)–(11),
-https://doi.org/10.1103/PhysRevLett.76.3228; S. Beauregard, *Circuit for Shor's algorithm using
-$2n+3$ qubits*, Quantum Inf. Comput. 3 (2003), 175–185, arXiv:quant-ph/0205095, §2.4 and Fig. 8
-(one recycled control), https://doi.org/10.26421/QIC3.2-8. -/
+Phys. Rev. Lett. 76 (1996), 3228–3231, https://doi.org/10.1103/PhysRevLett.76.3228, read in
+arXiv:quant-ph/9511007v1, Figs. 1–2 and Eqs. (10)–(11); S. Beauregard, *Circuit for Shor's
+algorithm using $2n+3$ qubits*, Quantum Inf. Comput. 3 (2003), 175–185, arXiv:quant-ph/0205095,
+§2.4 and Fig. 8 (one recycled control), https://doi.org/10.26421/QIC3.2-8. -/
 public theorem_wanted recycledControl_outcome :
-    (∀ (m : ℕ), 1 ≤ m → ∀ x : Fin (2 ^ m),
-      (qftMatrix (2 ^ m))ᴴ *ᵥ (fun y => qftMatrix (2 ^ m) y x) = Pi.single x 1) ∧
     (∀ (ι : Type u) [Fintype ι] [DecidableEq ι] (m : ℕ), 1 ≤ m →
       ∀ (U : Matrix.unitaryGroup ι ℂ) (ψ : ι → ℂ), (∑ t, ‖ψ t‖ ^ 2) = 1 →
       ∀ x : Fin (2 ^ m),
