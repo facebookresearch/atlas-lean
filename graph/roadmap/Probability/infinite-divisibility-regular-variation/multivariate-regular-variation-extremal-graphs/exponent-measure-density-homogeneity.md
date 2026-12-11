@@ -22,6 +22,8 @@ For the [pointwise density convention](exponent-measure-density.md) when the Par
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Almost everywhere with respect to a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Lower Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Lebesgue measure on the real line](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 
 ## Proof depends on
 

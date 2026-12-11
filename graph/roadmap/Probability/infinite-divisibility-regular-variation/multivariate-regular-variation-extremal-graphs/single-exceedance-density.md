@@ -11,6 +11,8 @@ Let $d \ge 2$ and $V = \{1, \dots, d\}$, and let $Y$ be a $d$-dimensional multiv
 
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
 - [Exponent measure density and its marginals](exponent-measure-density.md)
+- [Integrating against a Radon–Nikodym derivative](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
+- [Lebesgue measure on the real line](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 
 ## Proof depends on
 
