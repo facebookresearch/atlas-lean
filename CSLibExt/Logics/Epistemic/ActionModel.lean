@@ -25,6 +25,9 @@ There are no factual postconditions and no designated event in the unpointed mod
 
 Source: A. Baltag and B. Renne, *Dynamic Epistemic Logic*, Fall 2026 edition, §3.1,
 <https://plato.stanford.edu/archives/fall2026/entries/dynamic-epistemic/#Actm>.
+Action models and pointed action models were introduced by A. Baltag, L. S. Moss and
+S. Solecki, *The logic of public announcements, common knowledge, and private suspicions*,
+TARK VII (1998), 43–56, as reported in §3.1 of the entry above.
 These are the update models of J. van Benthem, J. van Eijck and B. Kooi, *Logics of communication
 and change* (2006), §4.1, Definition 32 and the paragraph following it (p. 1643), with identity
 substitutions at every event, <https://doi.org/10.1016/j.ic.2006.04.006>. -/
@@ -45,7 +48,10 @@ structure ActionModel (Agent : Type u) (L : Type v) [Finite Agent] [Nonempty Age
 Source: A. Baltag and B. Renne, *Dynamic Epistemic Logic*, Fall 2026 edition, §3.1,
 <https://plato.stanford.edu/archives/fall2026/entries/dynamic-epistemic/#Actm>;
 J. van Benthem, J. van Eijck and B. Kooi, *Logics of communication and change* (2006), §4.1,
-Definition 32 (p. 1643), <https://doi.org/10.1016/j.ic.2006.04.006>. -/
+Definition 32 (p. 1643), <https://doi.org/10.1016/j.ic.2006.04.006>.
+Action models and pointed action models were introduced by A. Baltag, L. S. Moss and
+S. Solecki, *The logic of public announcements, common knowledge, and private suspicions*,
+TARK VII (1998), 43–56, as reported in §3.1 of the entry above. -/
 structure PointedActionModel (Agent : Type u) (L : Type v) [Finite Agent] [Nonempty Agent] where
   /-- The underlying action model. -/
   model : ActionModel.{u, v, w} Agent L
