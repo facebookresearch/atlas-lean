@@ -38,7 +38,9 @@ namespace MathlibExt.Analysis.Convex.BarycentricSimplexMesh
 
 open Set Affine
 
-variable {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+section AffineConstruction
+
+variable {n : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 private abbrev Idx (n : ℕ) := Fin (n + 1)
 
@@ -95,7 +97,7 @@ Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
 §5.4, Exercise 5.c(1), p. 110, asks the reader to verify affine independence of the prefix
 barycenters in a geometric subdivision. The independence proof for an affinely independent
-family in a real normed space is supplied here. -/
+family in a real vector space is supplied here. -/
 theorem affineIndependent_prefix_centroids {v : Fin (n + 1) → E} (hv : AffineIndependent ℝ v) :
     AffineIndependent ℝ (fun j => (Finset.Iic j).centroid ℝ v) := by
   change AffineIndependent ℝ (prefixCenter v)
@@ -121,7 +123,7 @@ Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
 §5.4, construction for Lemma 5.4.5, p. 109, indexes Euclidean child cells by permutations.
 Exercise 5.c, p. 110, asks for the independence and convex-hull verifications. The child
-simplex with its independence witness in a real normed space is constructed here. -/
+simplex with its independence witness in a real vector space is constructed here. -/
 noncomputable def child (S : Simplex ℝ E n) (p : Equiv.Perm (Fin (n + 1))) : Simplex ℝ E n where
   points j := (Finset.Iic j).centroid ℝ (S.points ∘ p)
   independent := affineIndependent_prefix_centroids ((affineIndependent_equiv p).mpr S.independent)
@@ -165,6 +167,24 @@ private theorem exists_child_of_mem (S : Simplex ℝ E n) {x : E} (hx : x ∈ S.
     rw [change_weights, Finset.affineCombination_eq_linear_combination _ _ _ hw]
     exact Equiv.sum_comp p (fun i => w i • S.points i)
 
+/-- **A sequence of permutations specifies an iterated barycentric cell.** Starting with $S$,
+use the permutations in order, each time retaining the corresponding prefix-centroid simplex.
+The empty sequence leaves $S$ unchanged.
+
+Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
+[author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
+§5.4, Lemma 5.4.5, pp. 109–111 (repeated subdivision); the path indexing is used here. -/
+noncomputable def descendant (S : Simplex ℝ E n) :
+    (m : ℕ) → (Fin m → Equiv.Perm (Fin (n + 1))) → Simplex ℝ E n
+  | 0, _ => S
+  | m + 1, p => descendant (child S (p 0)) m (Fin.tail p)
+
+end AffineConstruction
+
+section MetricEstimates
+
+variable {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
 private theorem child_diam (S : Simplex ℝ E n) (p : Equiv.Perm (Idx n)) :
     Metric.diam (child S p).closedInterior ≤ (n : ℝ) / (n + 1) * Metric.diam S.closedInterior := by
   have h := AlgebraicTopology.diam_faceBarycenters_chain_le_of_card_le (N := n)
@@ -173,16 +193,6 @@ private theorem child_diam (S : Simplex ℝ E n) (p : Equiv.Perm (Idx n)) :
   have hlast : Finset.Iic (Fin.last n) = Finset.univ := Finset.Iic_top
   simpa only [← Simplex.convexHull_eq_closedInterior, convexHull_diam, child, hlast,
     Finset.coe_univ, image_univ, p.surjective.range_comp] using h
-
-/-- **A sequence of permutations specifies an iterated barycentric cell.** Starting with $S$,
-use the permutations in order, each time retaining the corresponding prefix-centroid simplex.
-The empty sequence leaves $S$ unchanged.
-
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §5.4, Lemma 5.4.5, pp. 109–111 (repeated subdivision); the path indexing is used here. -/
-noncomputable def descendant (S : Simplex ℝ E n) :
-    (m : ℕ) → (Fin m → Equiv.Perm (Fin (n + 1))) → Simplex ℝ E n
-  | 0, _ => S
-  | m + 1, p => descendant (child S (p 0)) m (Fin.tail p)
 
 private theorem level_spec (m : ℕ) (S : Simplex ℝ E n) :
     (∀ p, (descendant S m p).closedInterior ⊆ S.closedInterior ∧
@@ -232,5 +242,7 @@ theorem barycentric_mesh (S : Simplex ℝ E n) :
     rw [zero_mul] at hlim
     obtain ⟨m, hm⟩ := (hlim.eventually_lt_const hε).exists
     exact ⟨m, fun p => ((level_spec m S).1 p).2.trans_lt hm⟩
+
+end MetricEstimates
 
 end MathlibExt.Analysis.Convex.BarycentricSimplexMesh
