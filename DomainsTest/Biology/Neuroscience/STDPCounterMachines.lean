@@ -34,7 +34,10 @@ private def nextState (q : Bool) (label : Option Bool) : Option Bool :=
   if !q && label == some false then some true else none
 
 example : nextState false (some false) = some true ∧ (∀ a, nextState true a = none) ∧
-    (∀ q, nextState q none = none) := by decide
+    (∀ q, nextState q none = none) := by
+  refine ⟨rfl, fun _ => rfl, ?_⟩
+  intro q
+  cases q <;> rfl
 
 -- A detector reports its label exactly when it is the unique active detector. The outer none
 -- is no detection (∅); some none is detection of a genuine epsilon transition (ε).
