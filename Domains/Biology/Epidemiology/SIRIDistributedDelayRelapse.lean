@@ -160,10 +160,10 @@ theorem reproductionNumber_eq (p : Rates) (f : ℝ × ℝ → ℝ) : reproductio
   unfold reproductionNumber
   field_simp [(removal_pos p).ne', (exit_pos p).ne']
 
-/-- The one-sided derivative at zero is the supremum of the positive per-infective incidences
-`f(s,i)/i`. Thus the derivative in Theorem 2 exists under (H2) and the zero-axis condition. -/
-theorem derivWithin_eq_sSup {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) {s : ℝ} (hs : 0 ≤ s) :
-    derivWithin (fun i => f (s, i)) (Ici 0) 0 = sSup ((fun i => f (s, i) / i) '' Ioi 0) := by
+/-- For each `s ≥ 0`, the right derivative of incidence at zero exists and equals the supremum
+of the per-infective incidences `f(s,i)/i` for `i > 0`, by (H2) and (H3) in §3. -/
+theorem hasDerivWithinAt_incidence {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) {s : ℝ} (hs : 0 ≤ s) :
+    HasDerivWithinAt (fun i => f (s, i)) (sSup ((fun i => f (s, i) / i) '' Ioi 0)) (Ici 0) 0 := by
   let q := fun i : ℝ => f (s, i) / i
   let A := q '' Ioi 0
   have ht : Tendsto q (𝓝[>] 0) (𝓝 (sSup A)) := by
@@ -182,7 +182,11 @@ theorem derivWithin_eq_sSup {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) {s : �
       simp [slope_def_field, hf.zero_right s hs, q]
     rw [he]
     exact ht
-  exact (hd.Ici_of_Ioi).derivWithin (uniqueDiffWithinAt_Ici 0)
+  exact hd.Ici_of_Ioi
+
+theorem derivWithin_eq_sSup {f : ℝ × ℝ → ℝ} (hf : IsIncidence f) {s : ℝ} (hs : 0 ≤ s) :
+    derivWithin (fun i => f (s, i)) (Ici 0) 0 = sSup ((fun i => f (s, i) / i) '' Ioi 0) :=
+  (hasDerivWithinAt_incidence hf hs).derivWithin (uniqueDiffWithinAt_Ici 0)
 
 open Matrix MathlibExt.Biology.Epidemiology
 
@@ -213,7 +217,10 @@ theorem reproductionNumber_eq_nextGeneration (p : Rates) {f : ℝ × ℝ → ℝ
   have h₂ : r * -p.δ + q * (p.μ + p.δ) = 0 := by
     dsimp only [q]
     rw [div_mul_cancel₀ _ (exit_pos p).ne']; ring
-  have hMV : M * V = F := by simp [M, V, F, Matrix.mul_fin_two, h₁, h₂]
+  have hMV : M * V = F := by
+    dsimp only [M, V, F]
+    rw [Matrix.mul_fin_two, h₁, h₂]
+    simp only [zero_mul, add_zero]
   have hM : F * V⁻¹ = M := by
     rw [← hMV, Matrix.mul_nonsing_inv_cancel_right _ _ (isUnit_iff_ne_zero.2 hdet.ne')]
   have h₀ : 0 ≤ (diseaseFree p).1 := (div_pos p.recruitment_pos p.death_pos).le
@@ -225,7 +232,9 @@ theorem reproductionNumber_eq_nextGeneration (p : Rates) {f : ℝ × ℝ → ℝ
   have hspec : spectrum ℂ (M.map (algebraMap ℝ ℂ)) = {(r : ℂ), 0} := by
     ext z
     rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two]
-    simp [M, Matrix.sub_apply, Matrix.map_apply, Matrix.algebraMap_matrix_apply, mul_eq_zero]
+    by_cases hz : z = (r : ℂ) <;>
+      simp [M, Matrix.sub_apply, Matrix.map_apply, Matrix.algebraMap_matrix_apply, mul_eq_zero,
+        sub_eq_zero, hz]
   change r = (spectralRadius ℂ ((F * V⁻¹).map (algebraMap ℝ ℂ))).toReal
   rw [hM, spectralRadius_eq_of_unital, hspec, iSup_insert, iSup_singleton]
   simp [Real.norm_eq_abs, abs_of_nonneg hr]
@@ -374,5 +383,24 @@ theorem not_endemic_of_le_one (p : Rates) {f : ℝ × ℝ → ℝ} (hf : IsIncid
     rw [← mul_div_assoc, hbal, mul_div_cancel_right₀ _ hi.ne']
   rw [hr] at hg
   exact (not_lt_of_ge hR) ((lt_div_iff₀ (removal_pos p)).2 (by simpa using hg))
+
+/-- The history is nonnegative throughout `[-h,0]` and all three compartments are strictly
+positive at its right endpoint (§2). Continuity is required by `IsSolution`. -/
+def AdmissibleHistory (K : Kernel) (x : ℝ → State) : Prop :=
+  (∀ θ ∈ Icc (-K.h) 0, 0 ≤ x θ) ∧ 0 < (x 0).1 ∧ 0 < (x 0).2.1 ∧ 0 < (x 0).2.2
+
+/-- Solutions with admissible histories whose current state has total population strictly below
+`Λ/μ`: the positive interior used in the Lyapunov argument in §§4.2–4.3. -/
+def InteriorSolution (p : Rates) (K : Kernel) (f : ℝ × ℝ → ℝ) (x : ℝ → State) : Prop :=
+  IsSolution p K f x ∧ AdmissibleHistory K x ∧ (x 0).1 + (x 0).2.1 + (x 0).2.2 < p.Λ / p.μ
+
+/-- Lyapunov stability and global attraction relative to the feasible interior: sufficiently
+close initial histories (uniformly on `[-h,0]`) stay close at every nonnegative time, and every
+interior solution tends to the equilibrium. The product distance is the maximum component
+distance, the componentwise form of the history sup norm (§2). -/
+def GloballyAsymptoticallyStable (p : Rates) (K : Kernel) (f : ℝ × ℝ → ℝ) (e : State) : Prop :=
+  (∀ ε > (0 : ℝ), ∃ η > (0 : ℝ), ∀ x, InteriorSolution p K f x →
+    (∀ θ ∈ Icc (-K.h) 0, dist (x θ) e < η) → ∀ t ≥ 0, dist (x t) e < ε) ∧
+    ∀ x, InteriorSolution p K f x → Tendsto x atTop (𝓝 e)
 
 end Domains.Biology.Epidemiology.SIRIDistributedDelayRelapse

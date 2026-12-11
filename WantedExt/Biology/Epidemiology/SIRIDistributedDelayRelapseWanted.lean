@@ -28,13 +28,7 @@ Epidemic Model with Distributed Delay and Relapse*, Stat. Optim. Inf. Comput. 7 
 
 namespace WantedExt.Biology.Epidemiology.SIRIDistributedDelayRelapseWanted
 
-open Set Filter Domains.Biology.Epidemiology.SIRIDistributedDelayRelapse
-open scoped Topology
-
-/-- The history is nonnegative throughout `[-h,0]` and all three compartments are strictly
-positive at its right endpoint (§2). Continuity is required by `IsSolution`. -/
-def AdmissibleHistory (K : Kernel) (x : ℝ → State) : Prop :=
-  (∀ θ ∈ Icc (-K.h) 0, 0 ≤ x θ) ∧ 0 < (x 0).1 ∧ 0 < (x 0).2.1 ∧ 0 < (x 0).2.2
+open Domains.Biology.Epidemiology.SIRIDistributedDelayRelapse
 
 /-- Every solution of (1) with admissible initial history stays strictly positive. If the
 initial total is at most `Λ/μ`, the same bound holds at every nonnegative time (Theorem 1). -/
@@ -43,20 +37,6 @@ theorem_wanted positive_invariant (p : Rates) (K : Kernel) (f : ℝ × ℝ → �
     ∀ t ≥ 0, 0 < (x t).1 ∧ 0 < (x t).2.1 ∧ 0 < (x t).2.2 ∧
       ((x 0).1 + (x 0).2.1 + (x 0).2.2 ≤ p.Λ / p.μ →
         (x t).1 + (x t).2.1 + (x t).2.2 ≤ p.Λ / p.μ)
-
-/-- Solutions with admissible histories whose current state has total population strictly below
-`Λ/μ`: precisely the positive interior used in the Lyapunov argument in §§4.2–4.3. -/
-def InteriorSolution (p : Rates) (K : Kernel) (f : ℝ × ℝ → ℝ) (x : ℝ → State) : Prop :=
-  IsSolution p K f x ∧ AdmissibleHistory K x ∧ (x 0).1 + (x 0).2.1 + (x 0).2.2 < p.Λ / p.μ
-
-/-- Lyapunov stability and global attraction relative to the feasible interior: sufficiently
-close initial histories (uniformly on `[-h,0]`) stay close at every nonnegative time, and every
-interior solution tends to the equilibrium. The product distance is the maximum component
-distance, the componentwise form of the history sup norm (§2). -/
-def GloballyAsymptoticallyStable (p : Rates) (K : Kernel) (f : ℝ × ℝ → ℝ) (e : State) : Prop :=
-  (∀ ε > (0 : ℝ), ∃ η > (0 : ℝ), ∀ x, InteriorSolution p K f x →
-    (∀ θ ∈ Icc (-K.h) 0, dist (x θ) e < η) → ∀ t ≥ 0, dist (x t) e < ε) ∧
-    ∀ x, InteriorSolution p K f x → Tendsto x atTop (𝓝 e)
 
 /-- The disease-free equilibrium `(Λ/μ,0,0)` is globally asymptotically stable relative to
 the positive feasible interior if and only if `R₀ ≤ 1`, including equality. Theorem 3, §4.2. -/

@@ -68,6 +68,14 @@ private noncomputable def uniformKernel : Kernel where
   nonneg _ _ := by norm_num
   normalized := by simp
 
+-- Histories may vanish before the present, but a zero infected component now is excluded.
+example : AdmissibleHistory uniformKernel (fun t => (1, max 0 (t + 1), 1)) := by
+  refine ⟨fun _ _ => ⟨zero_le_one, le_max_left _ _, zero_le_one⟩, ?_, ?_, ?_⟩ <;> norm_num
+
+example : ¬ AdmissibleHistory uniformKernel (fun _ => (1, 0, 0)) := by
+  intro h
+  exact lt_irrefl (0 : ℝ) h.2.2.1
+
 -- With s = 1 and i(t) = t, the uniform window at t = 1 gives 5/2, not the instantaneous 5.
 example : flow (rates 5 (by norm_num)) uniformKernel massAction (fun t => (1, t, 0)) 1 = 5/2 := by
   simp only [flow, rates, uniformKernel, massAction, one_mul]
