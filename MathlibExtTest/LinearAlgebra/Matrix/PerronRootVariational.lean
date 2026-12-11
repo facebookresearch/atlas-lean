@@ -7,13 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Ecology.SourceSinkMetapopulation
+import MathlibExt.LinearAlgebra.Matrix.PerronRootVariational
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
-# Tests for the variational formula for the growth rate of a source–sink metapopulation
+# Tests for the Donsker–Varadhan formula for the Perron root
+
+The examples read the indices as the habitat patches of a source–sink metapopulation, $D$ as its
+dispersal matrix and $m$ as its mean offspring numbers, as Bansaye and Lambert do.
 
 Two patches with fully mixing dispersal, each offspring landing in either patch with probability
 `1/2`, and mean offspring numbers `1` and `4` have growth rate `5/2`, the spectral radius of the
@@ -32,9 +35,9 @@ roles of demography and dispersal", arXiv:1210.4641v1 (2012), Section 4.1, equat
 Theorem 4.1.
 -/
 
-namespace DomainsTest.Biology.Ecology.SourceSinkMetapopulation
+namespace MathlibExtTest.LinearAlgebra.Matrix.PerronRootVariational
 
-open Domains.Biology.Ecology.SourceSinkMetapopulation Matrix
+open _root_.Matrix _root_.Matrix.DonskerVaradhan
 
 /-! ### Two fully mixing patches -/
 
@@ -153,4 +156,4 @@ example : (¬ ∀ i j, m3 i = m3 j) ∧
   rw [← hu]
   exact hφ
 
-end DomainsTest.Biology.Ecology.SourceSinkMetapopulation
+end MathlibExtTest.LinearAlgebra.Matrix.PerronRootVariational

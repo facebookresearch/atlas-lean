@@ -17,28 +17,32 @@ import Mathlib.Analysis.Convex.Jensen
 import MathlibExt.LinearAlgebra.Matrix.BlockAntiDiagonal
 
 /-!
-# The growth rate of a source–sink metapopulation as a variational formula
+# The Donsker–Varadhan formula for the Perron root
 
-A species lives on finitely many habitat patches with discrete, non-overlapping generations and
-no density dependence. An individual in patch $i$ leaves on average $m_i > 0$ offspring, and each
-offspring moves from patch $i$ to patch $j$ with probability $d_{ij}$; the dispersal matrix
-$D = (d_{ij})$ is the transition matrix of the *random disperser*, a Markov chain on the patches.
-When $D$ is irreducible, the mean matrix $A = (m_i d_{ij})$, that is $\operatorname{diag}(m)\,D$,
-has an eigenvector with positive entries, and its eigenvalue $\rho > 0$, the Perron root of $A$,
-is the spectral radius of $A$ and the growth rate of the metapopulation. Bansaye and Lambert write
-$\log\rho$ as the best trade-off between the reward $R(f) = \sum_i f_i \log m_i$ of occupancy
-frequencies $f$ in the simplex $\mathcal F$ of vectors with $f_i \ge 0$ and $\sum_i f_i = 1$, and
-the Donsker–Varadhan rate function $I$ of the random disperser.
+Let $D = (d_{ij})$ be an irreducible matrix with nonnegative entries, indexed by a nonempty finite
+set, and let $m_i > 0$. The matrix $A = \operatorname{diag}(m)\,D = (m_i d_{ij})$ has an
+eigenvector with positive entries, and its eigenvalue $\rho > 0$, the Perron root of $A$, is the
+spectral radius of $A$. This module writes $\log\rho$ as the best trade-off between the reward
+$R(f) = \sum_i f_i \log m_i$ of the vectors $f$ of the simplex $\mathcal F$ of vectors with
+$f_i \ge 0$ and $\sum_i f_i = 1$ and the Donsker–Varadhan rate function $I$ of $D$: it proves
+$\log\rho = \max_{f \in \mathcal F} (R(f) - I(f))$, that exactly one $f$ attains the maximum, and,
+for a stochastic $D$, when the maximizer is a stationary distribution of $D$.
+
+Bansaye and Lambert prove the formula for source–sink metapopulations. There the indices are
+habitat patches, $m_i$ is the mean number of offspring of an individual in patch $i$, $d_{ij}$ is
+the probability that an offspring moves from patch $i$ to patch $j$, so that $D$ is the
+transition matrix of the *random disperser*, a Markov chain on the patches, and $\rho$ is the
+growth rate of the metapopulation.
 
 ## Main definitions
 
-* `rateFunction D f`: $I(f) = \sup_{v} \sum_i f_i \log(v_i/(vD)_i)$ over row vectors $v$ with
-  positive entries, with values in $[-\infty, \infty]$.
+* `Matrix.DonskerVaradhan.rateFunction D f`: $I(f) = \sup_{v} \sum_i f_i \log(v_i/(vD)_i)$ over row
+  vectors $v$ with positive entries, with values in $[-\infty, \infty]$.
 
 ## Main results
 
-For an irreducible $D$ with nonnegative entries, positive means $m_i$ and the eigenvalue $\rho$ of
-an eigenvector of $A$ with positive entries:
+For an irreducible $D$ with nonnegative entries, $m_i > 0$ and the eigenvalue $\rho$ of an
+eigenvector of $A$ with positive entries:
 
 * `isGreatest_reward_sub_rateFunction`: $\rho$ is the spectral radius of $A$, and
   $\log\rho = \max_{f \in \mathcal F} (R(f) - I(f))$.
@@ -50,13 +54,13 @@ an eigenvector of $A$ with positive entries:
 
 ## Implementation notes
 
-The patches range over a nonempty finite type. Irreducibility is Mathlib's
-`Matrix.IsIrreducible`: nonnegative entries, and from every patch a path of positive length along
-positive entries to every patch. The logarithm of a real $x$ is $\log|x|$, with $\log 0 = 0$, and a
-quotient by $0$ is $0$; for an irreducible $D$ and $v$ with positive entries every $(vD)_i$ is
-positive, and these conventions do not enter the results. The formula and the uniqueness hold for
-every irreducible $D$, stochastic or not; the source's aperiodicity of $D$ and its moment
-condition on the offspring numbers enter none of the results here.
+The indices range over a nonempty finite type. Irreducibility is Mathlib's `Matrix.IsIrreducible`:
+nonnegative entries, and from every index a path of positive length along positive entries to
+every index. The logarithm of a real $x$ is $\log|x|$, with $\log 0 = 0$, and a quotient by $0$ is
+$0$; for an irreducible $D$ and $v$ with positive entries every $(vD)_i$ is positive, and these
+conventions do not enter the results. The formula and the uniqueness hold for every irreducible
+$D$, stochastic or not; the source's aperiodicity of $D$ and its moment condition on the offspring
+numbers enter none of the results here.
 
 The maximizer is $\varphi_i = w_i x_i / \sum_k w_k x_k$, for left and right eigenvectors $w$ and
 $x$ of $A$ with positive entries. Taking $v_i = m_i w_i$ in $I$ bounds $R - I$ by $\log\rho$. For
@@ -68,15 +72,12 @@ A maximizer $f$ satisfies $(fQ)_k \ge f_k$ for each $k$ (test $t = 1 + s e_k$ as
 which forces $fQ = f$; then $(f_i / w_i)_i$ is an eigenvector of $A$ for $\rho$, a multiple of
 $x$, which gives uniqueness. The case $m = 1$ shows $I(u) = 0$.
 
-The source states that $\varphi$ coincides with $u$ only if $m_1 = \dots = m_K$; that direction
-fails, already for an irreducible aperiodic $D$: three patches with $d_{12} = d_{23} = 1$,
-$d_{31} = d_{32} = 1/2$, all other $d_{ij} = 0$, and $m = (1, 2, 1/2)$ have $\rho = 1$ and
-$\varphi = u = (1/5, 2/5, 2/5)$, as the tests check.
-
-Not stated here: the convergence in probability, conditionally on survival, of the occupancy
-frequencies of the ancestral line of a randomly chosen survivor to $\varphi$ (the second claim of
-the source's Theorem 4.1), the growth of the population like $\rho^n$ on survival, and the results
-for fluctuating environments.
+The source's Theorem 4.1 also states that $\varphi$ coincides with $u$ only if
+$m_1 = \dots = m_K$; no declaration here states that direction. Not stated here either: the
+convergence in probability, conditionally on survival, of the occupancy frequencies of the
+ancestral line of a randomly chosen survivor to $\varphi$ (the second claim of the source's
+Theorem 4.1), the growth of the population like $\rho^n$ on survival, and the results for
+fluctuating environments.
 
 ## References
 
@@ -92,15 +93,15 @@ for fluctuating environments.
 
 set_option autoImplicit false
 
-namespace Domains.Biology.Ecology.SourceSinkMetapopulation
+namespace Matrix.DonskerVaradhan
 
 open Finset Matrix
 open MetaMathlibExt.Matrix (IsSupportIrreducible)
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Donsker–Varadhan rate function.** Let $D = (d_{ij})$ be a real square matrix and $f$ a real
-vector, both indexed by a finite set. The Donsker–Varadhan rate function of $D$ at $f$ is
+/-- **Donsker–Varadhan rate function of a matrix.** Let $D = (d_{ij})$ be a real square matrix and
+$f$ a real vector, both indexed by a finite set. The Donsker–Varadhan rate function of $D$ at $f$ is
 
 $$I(f) = \sup_{v} \sum_i f_i \log\frac{v_i}{(vD)_i} \in [-\infty, \infty],$$
 
@@ -315,7 +316,7 @@ private theorem rateFunction_le (hD : D.IsIrreducible) (hm : ∀ i, 0 < m i) {ρ
   rw [sum_log_split hD hm hv]
   linarith [h v hv]
 
-/-- **Uniqueness of the maximizer.** A probability vector `f` with
+/-- **Uniqueness of the maximizer.** A vector `f` of the simplex with
 `log ρ ≤ ∑ⱼ fⱼ log(mⱼ (vD)ⱼ / vⱼ)` for every positive `v` is the normalized product of the
 Perron vectors. -/
 private theorem eq_of_forall_log_le [Nonempty ι] (hD : D.IsIrreducible) (hm : ∀ i, 0 < m i)
@@ -498,25 +499,31 @@ private theorem eq_of_value_eq [Nonempty ι] (hD : D.IsIrreducible) (hm : ∀ i,
 
 end
 
-/-- **Variational formula for the growth rate of a source–sink metapopulation.** Let the patches
-form a nonempty finite set, let $D = (d_{ij})$ be an irreducible matrix (nonnegative entries, and
-from every patch a path of positive length along positive entries to every patch), let $m_i > 0$
-be the mean offspring numbers, and let $\rho$ be the eigenvalue of an eigenvector with positive
-entries of the mean matrix $A = (m_i d_{ij})$. Then $\rho$ is the spectral radius of $A$ (the
-largest modulus of a complex eigenvalue), and
+/-- **Donsker–Varadhan variational formula for the Perron root.** Let $D = (d_{ij})$ be an
+irreducible matrix indexed by a nonempty finite set (nonnegative entries, and from every index a
+path of positive length along positive entries to every index), let $m_i > 0$, and let $\rho$ be
+the eigenvalue of an eigenvector with positive entries of $A = (m_i d_{ij})$, the product of the
+diagonal matrix of the $m_i$ and $D$. Then $\rho$ is the spectral radius of $A$ (the largest
+modulus of a complex eigenvalue), and
 
 $$\log\rho = \max_{f \in \mathcal F} \bigl(R(f) - I(f)\bigr), \qquad
   R(f) = \sum_i f_i \log m_i,$$
 
 where $\mathcal F$ is the set of vectors $f$ with $f_i \ge 0$ for all $i$ and $\sum_i f_i = 1$ and
-$I$ is the rate function of $D$; the difference is taken in $[-\infty, \infty]$, and the maximum is
-attained.
+
+$$I(f) = \sup_{v} \sum_i f_i \log\frac{v_i}{(vD)_i}, \qquad (vD)_i = \sum_j v_j d_{ji},$$
+
+the supremum over row vectors $v$ with positive entries, is the rate function of $D$; the
+difference is taken in $[-\infty, \infty]$, and the maximum is attained. In the source–sink
+metapopulation of Bansaye and Lambert, the indices are habitat patches, $m_i$ is the mean number
+of offspring of an individual in patch $i$, $d_{ij}$ is the probability that an offspring moves
+from patch $i$ to patch $j$, and $\rho$ is the growth rate of the metapopulation.
 
 Source: derived here, for the first claim of Theorem 4.1 of V. Bansaye and A. Lambert, "New
 approaches of source-sink metapopulations decoupling the roles of demography and dispersal",
-arXiv:1210.4641v1 (2012), stated there for a stochastic, irreducible and aperiodic $D$ and offspring
-numbers $N_i$ with $\mathbb E(N_i \log^+ N_i) < \infty$; the formula needs neither stochasticity nor
-aperiodicity of $D$, nor the moment condition. -/
+arXiv:1210.4641v1 (2012), which is stated there for a stochastic, irreducible and aperiodic $D$ and
+random offspring numbers $N_i$ with mean $m_i$ and $\mathbb E(N_i \log^+ N_i) < \infty$; here $D$ is
+any irreducible matrix, and the moment condition does not enter. -/
 theorem isGreatest_reward_sub_rateFunction [Nonempty ι] [DecidableEq ι] {D : Matrix ι ι ℝ}
     (hD : D.IsIrreducible) {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {ρ : ℝ} {x : ι → ℝ} (hx : ∀ i, 0 < x i) (hAx : (diagonal m * D) *ᵥ x = ρ • x) :
@@ -547,17 +554,19 @@ theorem isGreatest_reward_sub_rateFunction [Nonempty ι] [DecidableEq ι] {D : M
           EReal.sub_le_sub le_rfl (le_rateFunction hm hw hρ hwA hf.2)
       _ = Real.log ρ := by rw [← EReal.coe_sub, sub_sub_cancel]
 
-/-- **Uniqueness of the maximizer in the variational formula.** Let the patches form a nonempty
-finite set, let $D = (d_{ij})$ be an irreducible matrix, $m_i > 0$, and $\rho$ the eigenvalue of
-an eigenvector with positive entries of the mean matrix $A = (m_i d_{ij})$. Then exactly one vector
-$\varphi$ with $\varphi_i \ge 0$ for all $i$ and $\sum_i \varphi_i = 1$ satisfies
-$R(\varphi) - I(\varphi) = \log\rho$, where $R(f) = \sum_i f_i \log m_i$ and $I$ is the rate
-function of $D$, the difference taken in $[-\infty, \infty]$.
+/-- **Uniqueness of the maximizer in the Donsker–Varadhan formula for the Perron root.** Let
+$D = (d_{ij})$ be an irreducible matrix indexed by a nonempty finite set, let $m_i > 0$, and let
+$\rho$ be the eigenvalue of an eigenvector with positive entries of $A = (m_i d_{ij})$. Then exactly
+one vector $\varphi$ with $\varphi_i \ge 0$ for all $i$ and $\sum_i \varphi_i = 1$ satisfies
+$R(\varphi) - I(\varphi) = \log\rho$, where $R(f) = \sum_i f_i \log m_i$ and
+$I(f) = \sup_v \sum_i f_i \log(v_i/(vD)_i)$, over row vectors $v$ with positive entries, is the
+rate function of $D$, the difference taken in $[-\infty, \infty]$.
 
 Source: derived here, for Theorem 4.1 of V. Bansaye and A. Lambert, "New approaches of source-sink
 metapopulations decoupling the roles of demography and dispersal", arXiv:1210.4641v1 (2012), where
 $\varphi$ is characterized as the only vector of the simplex with
-$\log\rho = R(\varphi) - I(\varphi)$. -/
+$\log\rho = R(\varphi) - I(\varphi)$, which is stated there for a stochastic, irreducible and
+aperiodic $D$; here $D$ is any irreducible matrix. -/
 theorem existsUnique_reward_sub_rateFunction_eq [Nonempty ι] [DecidableEq ι]
     {D : Matrix ι ι ℝ} (hD : D.IsIrreducible) {m : ι → ℝ} (hm : ∀ i, 0 < m i) {ρ : ℝ}
     {x : ι → ℝ} (hx : ∀ i, 0 < x i) (hAx : (diagonal m * D) *ᵥ x = ρ • x) :
@@ -570,20 +579,26 @@ theorem existsUnique_reward_sub_rateFunction_eq [Nonempty ι] [DecidableEq ι]
   rw [eq_of_value_eq hD hm hw hx hρ hwA hAx ⟨hf.1, hf.2.1⟩ hf.2.2,
     eq_of_value_eq hD hm hw hx hρ hwA hAx hφ hval]
 
-/-- **The maximizer and the stationary distribution of the random disperser.** Let the patches
-form a nonempty finite set, let $D = (d_{ij})$ be an irreducible stochastic matrix (rows summing
-to $1$), $m_i > 0$, and $\rho$ the eigenvalue of an eigenvector with positive entries of the mean
-matrix $A = (m_i d_{ij})$. Let $u$ be a stationary distribution of $D$ ($u_i \ge 0$,
-$\sum_i u_i = 1$ and $uD = u$), and $\varphi$, with $\varphi_i \ge 0$ and $\sum_i \varphi_i = 1$, a
-maximizer: $R(\varphi) - I(\varphi) = \log\rho$, where $R(f) = \sum_i f_i \log m_i$ and $I$ is the
-rate function of $D$. Then $\sum_i u_i \log m_i \le \log\rho$; $\varphi = u$ if and only if
-$\sum_i u_i \log m_i = \log\rho$; and $\varphi = u$ if $m_i = m_j$ for all $i$ and $j$.
+/-- **The maximizer of the Donsker–Varadhan formula and the stationary distribution.** Let
+$D = (d_{ij})$ be an irreducible stochastic matrix indexed by a nonempty finite set (rows summing
+to $1$), let $m_i > 0$, and let $\rho$ be the eigenvalue of an eigenvector with positive entries of
+$A = (m_i d_{ij})$. Let $u$ be a stationary distribution of $D$ ($u_i \ge 0$, $\sum_i u_i = 1$ and
+$uD = u$), and $\varphi$, with $\varphi_i \ge 0$ and $\sum_i \varphi_i = 1$, a maximizer:
+$R(\varphi) - I(\varphi) = \log\rho$, where $R(f) = \sum_i f_i \log m_i$ and
+$I(f) = \sup_v \sum_i f_i \log(v_i/(vD)_i)$, over row vectors $v$ with positive entries, is the
+rate function of $D$. Then:
+
+* $\sum_i u_i \log m_i \le \log\rho$;
+* $\varphi = u$ if and only if $\sum_i u_i \log m_i = \log\rho$;
+* $\varphi = u$ if $m_i = m_j$ for all $i$ and $j$.
+
+In the source–sink metapopulation of Bansaye and Lambert, the indices are habitat patches, $d_{ij}$
+is the probability that an offspring moves from patch $i$ to patch $j$, and $u$ is the stationary
+distribution of the random disperser, the Markov chain on the patches with transition matrix $D$.
 
 Source: derived here, for the last claim of Theorem 4.1 of V. Bansaye and A. Lambert, "New
 approaches of source-sink metapopulations decoupling the roles of demography and dispersal",
-arXiv:1210.4641v1 (2012), which states that $\varphi$ coincides with $u$ if and only if all $m_i$
-are equal, the "if" in parentheses; its "only if" direction fails in general, even for an
-irreducible aperiodic $D$. -/
+arXiv:1210.4641v1 (2012), which is stated there for a stochastic, irreducible and aperiodic $D$. -/
 theorem eq_stationary_iff [Nonempty ι] [DecidableEq ι] {D : Matrix ι ι ℝ}
     (hD : D.IsIrreducible) (hD1 : ∀ i, ∑ j, D i j = 1) {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {ρ : ℝ} {x : ι → ℝ} (hx : ∀ i, 0 < x i) (hAx : (diagonal m * D) *ᵥ x = ρ • x)
@@ -649,4 +664,4 @@ theorem eq_stationary_iff [Nonempty ι] [DecidableEq ι] {D : Matrix ι ι ℝ}
     (Finset.sum_pos (fun i _ => by simpa using hw i) Finset.univ_nonempty).ne' h1 hwA
   rw [hmc, ← Finset.sum_mul, hu1, one_mul, hc]
 
-end Domains.Biology.Ecology.SourceSinkMetapopulation
+end Matrix.DonskerVaradhan
