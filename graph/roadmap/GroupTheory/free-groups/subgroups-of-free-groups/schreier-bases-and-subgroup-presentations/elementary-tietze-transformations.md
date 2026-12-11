@@ -12,6 +12,6 @@ For a presentation $\langle X\mid R\rangle$, the elementary Tietze transformatio
 
 ## Sources
 
-Source: S. A. Blanco and C. Buehrle, [*Presentations of Coxeter groups of type A, B, and D using prefix-reversal generators*](https://arxiv.org/pdf/2010.13274v1), *Applicable Algebra in Engineering, Communication and Computing* 35, 433–454; arXiv:2010.13274v1, §2, T1–T4, p. 2.
+Source: S. A. Blanco and C. Buehrle, [*Presentations of Coxeter groups of type A, B, and D using prefix-reversal generators*](https://arxiv.org/pdf/2010.13274v1), *Applicable Algebra in Engineering, Communication and Computing* 35 (2024), 433–454; arXiv:2010.13274v1, §2, T1–T4, p. 2.
 
 Source: A. Hulpke, [*Notes on Computational Group Theory*](https://www.math.colostate.edu/~hulpke/CGT/cgtnotes.pdf), Spring 2010, §III.2, Lemma III.10 and Note III.12(3), pp. 67–68.
