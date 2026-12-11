@@ -101,6 +101,7 @@ private theorem path_nonneg {x y : Tree n} {L : ℝ} (h : OrthantPath x y L) : 0
 private theorem bhv_le_cost {x y : Tree n} (h : CommonOrthant x y) :
     bhvDistance x y ≤ euclideanCost x y := by
   apply csInf_le ⟨0, fun _ hL => path_nonneg hL⟩
+  change OrthantPath x y (euclideanCost x y)
   simpa only [zero_add] using (OrthantPath.nil (x := x)).snoc h
 
 /-- For distinct leaves comprising the pair `p`, their distance is the sum of the lengths
@@ -125,7 +126,8 @@ private def rows (H : Finset (Finset (Fin n))) (P : Finset (Fin n)) :=
 private def active (H : Finset (Finset (Fin n))) (p q : Finset (Fin n)) :=
   (rows H p \ rows H q) ∪ (rows H q \ rows H p)
 
-private noncomputable def truncatedDistance (keep : Finset (Fin n) → Bool) (x : Tree n) (p : Finset (Fin n)) :=
+private noncomputable def truncatedDistance (keep : Finset (Fin n) → Bool) (x : Tree n)
+    (p : Finset (Fin n)) : ℝ :=
   ∑ C ∈ (univ.filter fun C => keep C = true ∧ (C ∩ p).card = 1), x.length C
 
 private theorem sum_on_chart (keep : Finset (Fin n) → Bool) (x : Tree n)
@@ -176,5 +178,85 @@ private theorem contrast_global (keep : Finset (Fin n) → Bool) (x y : Tree n)
   have hh := (div_le_iff₀ hpos).1 hinf
   dsimp [f] at hh
   linarith [mul_comm (bhvDistance x y) (√(k : ℝ))]
+
+private theorem active_mono {H K : Finset (Finset (Fin n))} (h : H ⊆ K) (p q : Finset (Fin n)) :
+    active H p q ⊆ active K p q := by
+  intro C hC
+  simp only [active, rows, mem_union, mem_sdiff, mem_filter] at hC ⊢
+  grind
+
+private theorem truncate_eq_leaf {x : Tree n} {keep : Finset (Fin n) → Bool}
+    (h : ∀ C, keep C = false → x.length C = 0) (p : Finset (Fin n)) :
+    truncatedDistance keep x p = leafDistance x p := by
+  apply sum_subset
+  · intro C hC
+    simp only [mem_filter, mem_univ, true_and] at hC ⊢
+    exact hC.2
+  · intro C hC hn
+    apply h C
+    simp only [mem_filter, mem_univ, true_and] at hC hn
+    cases he : keep C <;> simp_all
+
+/-- On four labeled leaves, having no nonzero clade of size greater than two is the
+closed subspace with both edges at the root internal: two cherries meet the root, and
+one or both of their lengths may collapse to zero.
+
+Sources: derived here from the rooted clade coordinates of Monod, Lin, Yoshida and Kang,
+arXiv:1805.12400v8, §2.2 and Figure 5. -/
+def CentralRoot (x : Tree 4) : Prop := ∀ C, 2 < C.card → x.length C = 0
+
+private def quartetMask (A : Finset (Fin 4)) : Finset (Finset (Fin 4)) :=
+  univ.filter fun C => C.card ≤ 1 ∨ C = A ∨ C = Aᶜ
+
+private theorem compatible_pair {A B : Finset (Fin 4)} (hA : A.card = 2) (hB : B.card = 2)
+    (h : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B) : B = A ∨ B = Aᶜ := by
+  revert hA hB h A B
+  decide
+
+private theorem quartet_mask_count {A p q : Finset (Fin 4)} (ha : A.card = 2)
+    (hp : p.card = 2) (hq : q.card = 2) : (active (quartetMask A) p q).card ≤ 4 := by
+  revert ha hp hq A p q
+  set_option maxRecDepth 16000 in decide +kernel
+
+private theorem central_active (H : Finset (Finset (Fin 4))) (hH : IsBinaryHierarchy univ H)
+    {p q : Finset (Fin 4)} (hp : p.card = 2) (hq : q.card = 2) :
+    (active (H.filter fun C => decide (C.card ≤ 2) = true) p q).card ≤ 4 := by
+  have step (A : Finset (Fin 4)) (ha : A.card = 2)
+      (h : ∀ B ∈ H, B.card = 2 → B = A ∨ B = Aᶜ) :
+      H.filter (fun C => decide (C.card ≤ 2) = true) ⊆ quartetMask A := by
+    intro B hB
+    obtain ⟨hm, hb⟩ := mem_filter.mp hB
+    simp only [decide_eq_true_eq] at hb
+    apply mem_filter.mpr ⟨mem_univ _, ?_⟩
+    by_cases h2 : B.card = 2
+    · exact Or.inr (h B hm h2)
+    · exact Or.inl (by omega)
+  obtain ⟨A, ha, hsub⟩ : ∃ A : Finset (Fin 4), A.card = 2 ∧
+      H.filter (fun C => decide (C.card ≤ 2) = true) ⊆ quartetMask A := by
+    by_cases hex : ∃ A ∈ H, A.card = 2
+    · obtain ⟨A, hm, ha⟩ := hex
+      exact ⟨A, ha, step A ha (fun B hB hb => compatible_pair ha hb (hH.2.2.2.1 A hm B hB))⟩
+    · exact ⟨{0, 1}, by decide, step _ (by decide) fun B hm hb => (hex ⟨B, hm, hb⟩).elim⟩
+  exact (card_le_card (active_mono hsub p q)).trans (quartet_mask_count ha hp hq)
+
+/-- For any two rooted four-leaf trees whose positive internal clades all have size two,
+tropical distance is at most twice their extended BHV distance. The BHV infimum still ranges
+over all rooted orthants, including paths leaving this restricted subspace.
+
+Sources: derived here from Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8,
+Definitions 7 and 9 and the polygonal argument of Theorem 11; the factor two on this
+restricted subspace is not asserted there. -/
+theorem central_quartet_stability (x y : Tree 4) (hx : CentralRoot x) (hy : CentralRoot y) :
+    tropicalDistance (by decide) x y ≤ 2 * bhvDistance x y := by
+  apply (TropicalProjective.distance_le_iff _).2
+  intro p hp q hq
+  let keep := fun C : Finset (Fin 4) => decide (C.card ≤ 2)
+  have hx' (C : Finset (Fin 4)) (h : keep C = false) := hx C (by simpa [keep] using h)
+  have hy' (C : Finset (Fin 4)) (h : keep C = false) := hy C (by simpa [keep] using h)
+  have h := contrast_global keep x y p q 4 (by decide)
+    (fun H hH => central_active H hH (mem_powersetCard.mp hp).2 (mem_powersetCard.mp hq).2)
+  rw [truncate_eq_leaf hx', truncate_eq_leaf hy', truncate_eq_leaf hx', truncate_eq_leaf hy'] at h
+  norm_num at h
+  exact h
 
 end Phylogenetics.Tropical
