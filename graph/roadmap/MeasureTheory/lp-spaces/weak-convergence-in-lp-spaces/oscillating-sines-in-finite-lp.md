@@ -11,13 +11,6 @@ Thus the convergence is not in norm, and the norm of the weak limit is strictly 
 ## Depends on
 
 - [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Weak topology and weak convergence](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/README.md)
-
-## Proof sketch
-
-For $1<p<\infty$, a bounded linear functional on $L^p(I)$ tests against some $g\in L^{p/(p-1)}(I)$. At $p=1$ the full dual tests against $g\in L^\infty(I)$. In both cases $g\in L^1(I)$ because $I$ has finite length. The interval Riemann–Lebesgue lemma gives $\int_I g(x)e^{-ijx}\,dx\to0$. Taking minus the imaginary part for real $g$ gives $\int_I g(x)f_j(x)\,dx\to0$, as required for weak convergence.
-
-For the norm, substitute $t=jx$. The resulting integral is $j^{-1}\int_0^{2\pi j}|\sin t|^p\,dt$. Splitting it into $j$ periods cancels the factor $j^{-1}$, and the integral over one period is positive since $|\sin t|>0$ on $(0,\pi)$.
 
 ## Proof depends on
 
@@ -25,10 +18,11 @@ For the norm, substitute $t=jx$. The resulting integral is $j^{-1}\int_0^{2\pi j
 - [The dual of $L^1$ is $L^\infty$ for a σ-finite measure](../duality-of-lp-spaces/dual-of-l1/l1-dual-sigma-finite.md)
 - [Comparison of $L^p$ seminorms for $p \le q$](../inclusions-between-lp-spaces/finite-measure-spaces/e-lp-norm-le-e-lp-norm-mul-rpow-measure-univ.md)
 - [Riemann–Lebesgue lemma on an interval](../../../Analysis/harmonic-analysis/fourier-series/riemann-lebesgue-lemma/tendsto-fourier-coeff-on-cofinite.md)
+- [Convergence under every functional gives weak convergence](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-weak-space-of-forall-tendsto.md): the dual integral tests cover every continuous real linear functional, including at $p=1$.
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§5.4, Example 5.19(1), p. 136](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=139); [Definition 5.17, conjugate-exponent tests, p. 135](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=138).
+- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§5.4, Example 5.19(1), p. 136](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=139); [Definition 5.17, conjugate-exponent tests, p. 135](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=138). Example 5.19(1) states the weak limit, a common positive norm $c(p)$ and the strict liminf inequality without giving a proof. Its norm constant is $\|f_1\|_p$ by taking $j=1$.
 
 ## Related topics
 
