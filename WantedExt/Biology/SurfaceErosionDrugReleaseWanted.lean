@@ -32,8 +32,9 @@ because drug is released only at the outer boundary from a uniformly loaded matr
 * `n = 2`: an infinite cylinder of initial radius `a`, with `V(t) = π * r(t)^2` per unit length.
 * `n = 3`: a sphere of initial radius `a`, with `V(t) = (4 / 3) * π * r(t)^3`.
 
-The positivity and geometry hypotheses restrict the model parameters; their proofs are not
-needed to write the formulas. The uniform concentration cancels from the released fraction.
+The proofs of positive concentration and of the allowed geometry range are not needed to
+construct the data: `C₀` cancels from the released fraction, and only `n` itself selects the
+volume formula.
 
 Sources: C. Mircioiu et al., “Mathematical Modeling of Release Kinetics from Supramolecular
 Drug Delivery Systems”, *Pharmaceutics* 11(3) (2019), 140, Sections 3.3–3.3.4, especially
@@ -42,7 +43,7 @@ J. Li and D. J. Mooney, “Designing hydrogels for controlled drug delivery”, 
 Materials* 1 (2016), 16071, “Controlled release through network degradation”,
 https://doi.org/10.1038/natrevmats.2016.71. -/
 public def_wanted surfaceErosionDrugReleaseModel (a C₀ v : ℝ) (n : ℕ)
-    (_ha : 0 < a) (_hC₀ : 0 < C₀) (_hv : 0 < v) (_hn : n = 1 ∨ n = 2 ∨ n = 3) :
+    (ha : 0 < a) (_hC₀ : 0 < C₀) (hv : 0 < v) (_hn : n = 1 ∨ n = 2 ∨ n = 3) :
     { model : ℝ × (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) //
       let (t_f, r, V, F) := model
       t_f = a / v ∧ 0 < t_f ∧
