@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Phylogenetics.CommunityDistance
+public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Ring
 
 /-!
 # The third raw moment of phylogenetic mean pairwise distance
@@ -68,7 +70,7 @@ private theorem expect_contains {V : Type*} [DecidableEq V] {S U : Finset V}
       inclusionWeight S.card r U.card := by
   rw [Finset.expect_eq_sum_div_card, Finset.sum_boole, Finset.card_powersetCard]
   by_cases h : U.card ≤ r
-  · rw [Finset.card_filter_powersetCard_subset U S r hU h, inclusionWeight, if_pos h]
+  · rw [Finset.card_filter_powersetCard_subset U S r hU h, inclusionWeight, ite_eq_left h]
   · have hempty : ((S.powersetCard r).filter fun R => U ⊆ R) = ∅ := by
       apply Finset.filter_eq_empty_iff.mpr
       intro R hR hsub
@@ -96,7 +98,8 @@ private theorem cube_pair_sum {V : Type*} [DecidableEq V] {S R : Finset V} (h : 
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ =>
     Finset.sum_congr rfl fun t _ => ?_
   by_cases hp : p.toFinset ⊆ R <;> by_cases hq : q.toFinset ⊆ R <;>
-    by_cases ht : t.toFinset ⊆ R <;> simp [Finset.union_subset_iff, hp, hq, ht]
+    by_cases ht : t.toFinset ⊆ R <;> simp [Finset.union_subset_iff, hp, hq, ht, mul_comm,
+      mul_left_comm, mul_assoc]
 
 /-- For a finite rooted tree `T` with real edge weights `w`, let `S` be its tips and `d`
 the path cost. The average of the cube of MPD over the `r`-element subsets of `S` is the
@@ -135,5 +138,86 @@ theorem expected_cube_meanPairwiseDistance {V : Type*} [Fintype V] [DecidableEq 
         fun e he => endpoints_subset.mpr (Finset.mem_filter.mp he).1
       rw [expect_contains (Finset.union_subset (Finset.union_subset (hends p hp) (hends q hq))
         (hends t ht))]
+
+/-- For a finite set `S` of tips with decidable equality, real unordered pair costs `d`, and
+`2 ≤ r ≤ |S|`, the uniform mean of MPD over all `r`-element samples equals the MPD of `S`
+itself. In particular it is independent of sample size.
+
+Sources: Tsirogiannis and Sandel (2014), “Aggregating the costs of paths” and the inclusion
+probability in equation (14); the binomial cancellation is derived here,
+https://doi.org/10.1186/1748-7188-9-15. -/
+theorem expected_meanPairwiseDistance {V : Type*} [DecidableEq V] (S : Finset V)
+    (d : Sym2 V → ℝ) {r : ℕ} (hr : 2 ≤ r) (hs : r ≤ S.card) :
+    (𝔼 R ∈ S.powersetCard r, meanPairwiseDistance d R) = meanPairwiseDistance d S := by
+  have hratio : inclusionWeight S.card r 2 / (r.choose 2 : ℝ) = 1 / (S.card.choose 2 : ℝ) := by
+    have ha : (S.card.choose r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hs).ne'
+    have hb : (r.choose 2 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hr).ne'
+    have hc : (S.card.choose 2 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos (hr.trans hs)).ne'
+    rw [inclusionWeight, ite_eq_left hr, div_div, div_eq_div_iff (mul_ne_zero ha hb) hc, one_mul,
+      mul_comm]
+    exact_mod_cast (Nat.choose_mul (n := S.card) hr).symm
+  calc
+    _ = (𝔼 R ∈ S.powersetCard r, ∑ p ∈ tipPairs S,
+          (if p.toFinset ⊆ R then (1 : ℝ) else 0) * d p) / (r.choose 2 : ℝ) := by
+      rw [Finset.expect_div]
+      refine Finset.expect_congr rfl fun R hR => ?_
+      obtain ⟨hsub, hcard⟩ := Finset.mem_powersetCard.mp hR
+      rw [meanPairwiseDistance, hcard, ← restrict_pairs hsub, Finset.sum_filter]
+      simp only [boole_mul]
+    _ = (∑ p ∈ tipPairs S, inclusionWeight S.card r 2 * d p) / (r.choose 2 : ℝ) := by
+      simp only [Finset.expect_sum_comm, ← Finset.expect_mul]
+      congr 1
+      refine Finset.sum_congr rfl fun p hp => ?_
+      obtain ⟨hmem, hnd⟩ := Finset.mem_filter.mp hp
+      rw [expect_contains (endpoints_subset.mpr hmem), p.card_toFinset_of_not_isDiag hnd]
+    _ = _ := by
+      rw [← Finset.mul_sum, mul_div_right_comm, hratio, meanPairwiseDistance, one_div, div_eq_mul_inv,
+        mul_comm]
+
+/-- For a finite tip set `S` with decidable equality, real pair costs `d`, and sample size `r`,
+let `X` be the MPD of a uniformly chosen `r`-subset of `S`. If its population variance `v` is
+positive, its skewness is its third central moment divided by the cube of `√v`. Otherwise
+(including an empty sample family or a constant MPD) the result is `none`.
+
+Sources: Tsirogiannis and Sandel (2014), “Aggregating the costs of paths”; the standard
+central-moment definition is used, with the zero-variance case distinguished explicitly,
+https://doi.org/10.1186/1748-7188-9-15. -/
+noncomputable def skewness {V : Type*} [DecidableEq V] (S : Finset V) (d : Sym2 V → ℝ)
+    (r : ℕ) : Option ℝ :=
+  let P := S.powersetCard r
+  let μ := 𝔼 R ∈ P, meanPairwiseDistance d R
+  let v := 𝔼 R ∈ P, (meanPairwiseDistance d R - μ) ^ 2
+  if 0 < v then some ((𝔼 R ∈ P, (meanPairwiseDistance d R - μ) ^ 3) / (Real.sqrt v) ^ 3)
+  else none
+
+/-- For a finite tip set `S` with decidable equality, real pair costs `d`, and `r ≤ |S|`,
+let `X` be the MPD of a uniform `r`-subset, `μ` its mean and `v` its variance. If `v > 0`,
+its skewness equals `(E[X³] - 3μv - μ³) / (√v)³`; for zero variance no skewness is returned.
+For `r < 2` MPD is totalized to zero and the latter case applies.
+
+Sources: Tsirogiannis and Sandel (2014), “Aggregating the costs of paths”; the raw-moment
+numerator is derived here by expanding the centered cube,
+https://doi.org/10.1186/1748-7188-9-15. -/
+theorem skewness_eq_raw_moments {V : Type*} [DecidableEq V] (S : Finset V) (d : Sym2 V → ℝ)
+    {r : ℕ} (hr : r ≤ S.card) :
+    let P := S.powersetCard r
+    let f := meanPairwiseDistance d
+    let μ := 𝔼 R ∈ P, f R
+    let v := 𝔼 R ∈ P, (f R - μ) ^ 2
+    skewness S d r = if 0 < v then
+      some (((𝔼 R ∈ P, f R ^ 3) - 3 * μ * v - μ ^ 3) / (Real.sqrt v) ^ 3) else none := by
+  intro P f μ v
+  have hP : P.Nonempty := Finset.powersetCard_nonempty.mpr hr
+  have hcube : (𝔼 R ∈ P, (f R - μ) ^ 3) = (𝔼 R ∈ P, f R ^ 3) - 3 * μ * v - μ ^ 3 := by
+    calc
+      _ = 𝔼 R ∈ P, (f R ^ 3 - 3 * μ * (f R - μ) ^ 2 - 3 * μ ^ 2 * f R + 2 * μ ^ 3) := by
+        exact Finset.expect_congr rfl fun R _ => by ring
+      _ = _ := by
+        rw [Finset.expect_add_distrib, Finset.expect_sub_distrib, Finset.expect_sub_distrib,
+          ← Finset.mul_expect, ← Finset.mul_expect, Finset.expect_const hP]
+        change _ - 3 * μ * v - 3 * μ ^ 2 * μ + 2 * μ ^ 3 = _
+        ring
+  change (if 0 < v then some ((𝔼 R ∈ P, (f R - μ) ^ 3) / (Real.sqrt v) ^ 3) else none) = _
+  rw [hcube]
 
 end Domains.Biology.Phylogenetics.MPDMoments

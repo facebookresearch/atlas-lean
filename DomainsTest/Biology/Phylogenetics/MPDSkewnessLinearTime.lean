@@ -44,4 +44,10 @@ example : meanPairwiseDistance
   rw [meanPairwiseDistance, h, Finset.sum_singleton, Sym2.lift_mk]
   norm_num [length, Nat.choose]
 
+-- Sampling the entire tip set gives a single observation, so even a nonconstant pair-cost
+-- function cannot produce a defined skewness for that sample size.
+example (d : Sym2 (Fin 3) → ℝ) : skewness Finset.univ d 3 = none := by
+  have h : (Finset.univ : Finset (Fin 3)).powersetCard 3 = {Finset.univ} := by decide
+  simp [skewness, h]
+
 end DomainsTest.Biology.Phylogenetics.MPDMoments
