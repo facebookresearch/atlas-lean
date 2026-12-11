@@ -21,7 +21,9 @@ zero-error codebooks without feedback depend only on which input pairs share a p
 not on the transition probabilities themselves.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §23.3.1, Remark 23.2(1), p. 451, for a stationary memoryless channel.
+of August 16, 2024, §23.3.1, Remark 23.2(1), p. 451, defines the one-use confusability graph and
+states that it determines zero-error capacity without feedback. This formalization proves the
+coordinatewise disjoint-support criterion for a decoder at each fixed blocklength.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem zero_error_confusability {X Y M : Type*} [Nonempty M] (W : X → PMF Y)
     {n : ℕ} (c : M → Fin n → X) :
