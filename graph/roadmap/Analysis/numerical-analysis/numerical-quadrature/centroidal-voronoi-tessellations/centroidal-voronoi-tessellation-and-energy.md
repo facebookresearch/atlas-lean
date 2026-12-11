@@ -10,7 +10,7 @@ $$
 V_i(Z) = \bigl\{ y \in \Omega : |y - z_i| < |y - z_j| \text{ for all } j \neq i \bigr\},
 $$
 
-and the closures $\overline{V_i(Z)}$ cover $\overline{\Omega}$ with pairwise intersections of Lebesgue measure zero (since each bisector hyperplane has measure zero).
+and the closures $\overline{V_i(Z)}$ cover $\overline{\Omega}$ with pairwise intersections of Lebesgue measure zero.
 
 **(2) Mass centroid and CVT.** For each measurable region $W \subseteq \Omega$ with positive $\rho$-mass $m(W) = \int_W \rho(y)\,dy > 0$, its $\rho$-weighted centroid is
 
@@ -26,7 +26,7 @@ $$
 \mathcal{K}(Z, \mathcal{W}) = \sum_{i=1}^{k} \int_{W_i} \rho(y) |y - z_i|^2 \,dy, \qquad \mathcal{F}(Z) = \int_\Omega \rho(y) \min_{1 \le i \le k} |y - z_i|^2 \,dy.
 $$
 
-For every pairwise distinct configuration $Z \in \Omega^k$, $\mathcal{F}(Z) = \mathcal{K}(Z, V(Z))$ (since bisector boundaries have measure zero).
+For every pairwise distinct configuration $Z \in \Omega^k$, $\mathcal{F}(Z) = \mathcal{K}(Z, V(Z))$.
 
 ## Depends on
 

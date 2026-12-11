@@ -16,7 +16,7 @@ $$
 \operatorname{Err}_{L^2(\mu)}(\mathcal{G}) = \left( \int_{\mathcal{X}} \bigl\| \mathcal{G}^\dagger(u) - \mathcal{G}(u) \bigr\|_{\mathcal{Y}}^2 \,d\mu(u) \right)^{1/2}.
 $$
 
-**(3) Parametric operator family.** A parameterized neural-operator class $\{\mathcal{G}_\theta : \theta \in \Theta\}$ ($\Theta \subseteq \mathbb{R}^P$) approximates $\mathcal{G}^\dagger$ independently of any fixed spatial discretization mesh when each $\mathcal{G}_\theta$ acts directly on functions in $\mathcal{X}$ and outputs functions in $\mathcal{Y}$.
+**(3) Discretization-invariant parametric operator family.** A parameterized family $\{\mathcal{G}_\theta : \theta \in \Theta\}$ ($\Theta \subseteq \mathbb{R}^P$) of maps from $\mathcal{X}$ to $\mathcal{Y}$ is discretization-invariant when it admits finite-dimensional evaluations on arbitrary mesh refinements of $D$ and $D'$ that converge consistently to the continuous operator as the mesh refines (Kovachki et al. 2023, Sections 2.3 and 9.2, Definitions 3 and 4).
 
 ## Depends on
 

@@ -10,9 +10,9 @@ $$
 \nabla_{z_i} \mathcal{F}(Z) = 2 \int_{V_i(Z)} \rho(y) (z_i - y)\,dy = 2 \,m_i(Z)\,\bigl(z_i - z_i^*\bigr),
 $$
 
-where $m_i(Z) = \int_{V_i(Z)} \rho(y)\,dy > 0$ and $z_i^* = c(V_i(Z))$ is the $\rho$-weighted centroid of $V_i(Z)$. Boundary-variation integrals along shared Voronoi facets $\partial V_i \cap \partial V_j$ cancel identically because $|y - z_i|^2 = |y - z_j|^2$ on every bisector.
+where $m_i(Z) = \int_{V_i(Z)} \rho(y)\,dy > 0$ and $z_i^* = c(V_i(Z))$ is the $\rho$-weighted centroid of $V_i(Z)$.
 
-**(2) Critical-point equivalence.** A configuration $Z \in \mathcal{U}_k$ with positive cell masses is a critical point of $\mathcal{F}$ ($\nabla \mathcal{F}(Z) = 0$) if and only if $\{(z_i, V_i(Z))\}_{i=1}^k$ is a Centroidal Voronoi Tessellation. In particular, every local or global minimizer of $\mathcal{F}$ over $\overline{\Omega}^k$ (when $\Omega$ is convex, so centroids lie in $\Omega$ and minimizers have distinct generators) is a CVT.
+**(2) Critical-point equivalence.** A configuration $Z \in \mathcal{U}_k$ with positive cell masses is a critical point of $\mathcal{F}$ ($\nabla \mathcal{F}(Z) = 0$) if and only if $\{(z_i, V_i(Z))\}_{i=1}^k$ is a Centroidal Voronoi Tessellation. In particular, when $\Omega$ is convex, every local or global minimizer of $\mathcal{F}$ over $\overline{\Omega}^k$ is a CVT.
 
 ## Depends on
 

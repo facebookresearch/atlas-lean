@@ -4,7 +4,7 @@ A Fourier Neural Operator (FNO) is a neural operator on the periodic torus $\mat
 
 Let $d \ge 1$, let $\mathbb{T}^d = (\mathbb{R} / 2\pi \mathbb{Z})^d$ be the $d$-dimensional periodic torus, let $d_a, d_u, d_v \ge 1$ be channel dimensions, let $L \ge 1$ be the depth, let $k_{\max} \in \mathbb{N}$ be the Fourier mode cutoff, and let $\mathcal{Z}_{k_{\max}}$ be the mode set $\{k \in \mathbb{Z}^d : |k|_\infty \le k_{\max}\}$.
 
-**(1) Continuous Fourier integral layer.** Specializing the integral kernel to a translation-invariant convolution $\kappa_\ell(x, y) = \kappa_\ell(x - y)$ with band-limited Fourier coefficients $R_\ell(k) \in \mathbb{C}^{d_v \times d_v}$ supported on $k \in \mathcal{Z}_{k_{\max}}$ (satisfying Hermitian symmetry $R_\ell(-k) = \overline{R_\ell(k)}$ entrywise so real-valued inputs map to real-valued outputs) with Fourier coefficients
+**(1) Continuous Fourier integral layer.** Specializing the integral kernel to a translation-invariant convolution $\kappa_\ell(x, y) = \kappa_\ell(x - y)$ with band-limited Fourier multiplier matrices $R_\ell(k) \in \mathbb{C}^{d_v \times d_v}$ supported on $k \in \mathcal{Z}_{k_{\max}}$ (satisfying Hermitian symmetry $R_\ell(-k) = \overline{R_\ell(k)}$ entrywise so real-valued inputs map to real-valued outputs) with Fourier coefficients
 
 $$
 \widehat{v}(k) = \frac{1}{(2\pi)^d} \int_{\mathbb{T}^d} v(y)\, e^{-i k \cdot y}\,dy,
@@ -20,7 +20,7 @@ $$
 v_\ell(x) = \sigma\Bigl( W_\ell v_{\ell - 1}(x) + b_\ell(x) + (\mathcal{K}_\ell v_{\ell - 1})(x) \Bigr).
 $$
 
-**(2) Discrete pseudo-spectral ($\Psi$-FNO) evaluation on an $N^d$-point grid.** Given any uniform grid on $\mathbb{T}^d$ with $N > 2 k_{\max}$ points per coordinate, replacing $\mathcal{F}$ and $\mathcal{F}^{-1}$ by the $d$-dimensional discrete Fourier transform $\mathcal{F}_N$ and inverse $\mathcal{F}_N^{-1}$ yields the discretized operator $\mathcal{G}_\theta^{(N)}$ using the exact same parameter tensor $\{R_\ell(k)\}_{k \in \mathcal{Z}_{k_{\max}}}$ at every resolution $N > 2 k_{\max}$, at computational cost $O(L (d_v N^d \log N + d_v^2 N^d))$ via the fast Fourier transform (combining the FFTs, the spectral multiplications on $\mathcal{Z}_{k_{\max}}$, and the pointwise $W_\ell v_{\ell - 1}$ matrix-vector products at all $N^d$ grid points).
+**(2) Discrete pseudo-spectral ($\Psi$-FNO) evaluation on an $N^d$-point grid.** Given any uniform grid on $\mathbb{T}^d$ with $N > 2 k_{\max}$ points per coordinate, replacing $\mathcal{F}$ and $\mathcal{F}^{-1}$ by the $d$-dimensional discrete Fourier transform $\mathcal{F}_N$ and inverse $\mathcal{F}_N^{-1}$ yields the discretized operator $\mathcal{G}_\theta^{(N)}$ using the exact same parameter tensor $\{R_\ell(k)\}_{k \in \mathcal{Z}_{k_{\max}}}$ at every resolution $N > 2 k_{\max}$, computing each Fourier transform by the fast Fourier transform in $O(n \log n)$ operations for $n = N^d$ grid points (Li et al. 2021).
 
 ## Depends on
 

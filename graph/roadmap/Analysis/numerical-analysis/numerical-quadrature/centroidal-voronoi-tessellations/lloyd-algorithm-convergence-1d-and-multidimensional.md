@@ -1,10 +1,10 @@
 # Convergence of Lloyd's algorithm in one and several dimensions
 
-Under continuous Lloyd iteration $Z^{(n+1)} = T(Z^{(n)})$ on a bounded convex domain $\Omega$ with smooth positive density $\rho$, non-coalescing iterates accumulate exclusively on CVTs, converge globally whenever the CVT set is finite, and in one dimension with log-concave density converge globally to the unique $k$-point CVT.
+Under continuous Lloyd iteration $Z^{(n+1)} = T(Z^{(n)})$ on a bounded convex domain $\Omega$ with continuous positive density $\rho$, non-coalescing iterates accumulate exclusively on CVTs, converge globally whenever the CVT set is finite, and in one dimension with log-concave density converge globally to the unique $k$-point CVT.
 
 Let $d \ge 1$, let $k \ge 1$, let $\Omega \subset \mathbb{R}^d$ be a bounded convex open domain, let $\rho \in C(\overline{\Omega})$ satisfy $0 < \rho_{\min} \le \rho(y) \le \rho_{\max} < \infty$, and define the Lloyd sequence $Z^{(n+1)} = T(Z^{(n)})$ starting from $Z^{(0)} \in \mathcal{U}_k$.
 
-**(1) Multidimensional subsequential and global convergence (Du–Emelianenko–Ju).** Suppose the sequence $\{Z^{(n)}\}$ remains bounded away from generator coalescence (guaranteed, for instance, when $\mathcal{F}(Z^{(0)}) < \inf_{\overline{\Omega}^{k-1}} \mathcal{F}$, so no two generators can merge without raising $\mathcal{F}$). Then:
+**(1) Multidimensional subsequential and global convergence (Du–Emelianenko–Ju).** Suppose the sequence $\{Z^{(n)}\}$ remains bounded away from generator coalescence. Then:
 
 - the energy sequence $\mathcal{F}(Z^{(n)})$ decreases monotonically to a limit $\mathcal{F}^* \ge 0$, and the weighted squared step series $\sum_{n,i} m_i^{(n)} |z_i^{(n+1)} - z_i^{(n)}|^2$ is bounded by $\mathcal{F}(Z^{(0)})$;
 - every cluster point $Z^*$ of $\{Z^{(n)}\}$ belongs to $\mathcal{U}_k$ and is a Centroidal Voronoi Tessellation ($T(Z^*) = Z^*$);

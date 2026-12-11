@@ -12,8 +12,6 @@ $$
 
 leaving $z_i^{(n+1)} = z_i^{(n)}$ and $j_i^{(n+1)} = j_i^{(n)}$ unchanged for all $i \neq i^*$.
 
-**(2) Convex-hull invariance and stochastic-gradient direction.** Because each update is a convex combination of $z_{i^*}^{(n)} \in \Omega$ and $w_n \in \Omega$, every iterate remains inside $\Omega$. Conditioned on $Z^{(n)}$, the vector $g^{(n)} = 2 M (z_{i^*}^{(n)} - w_n) e_{i^*}$ is an unbiased estimator of $\nabla \mathcal{F}(Z^{(n)})$, so MacQueen's update steps in the negative stochastic-gradient direction with effective step size $(2 M (j_{i^*}^{(n)} + 1))^{-1}$ proportional to $1 / (j_{i^*}^{(n)} + 1)$.
-
 ## Depends on
 
 - [Centroidal Voronoi tessellation and quantization energy](centroidal-voronoi-tessellation-and-energy.md)

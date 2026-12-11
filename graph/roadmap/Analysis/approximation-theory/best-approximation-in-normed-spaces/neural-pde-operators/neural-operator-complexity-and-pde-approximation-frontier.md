@@ -22,12 +22,12 @@ For discretized Fourier Neural Operators $\mathcal{S}_\varepsilon^{N_\varepsilon
 
 - [DeepONet three-component error decomposition bound](deeponet-error-decomposition-bound.md)
 - [Fourier Neural Operator universal approximation theorem](fno-universal-approximation-theorem.md)
-- [FNO discretization invariance and aliasing error bound](fno-discretization-invariance-and-aliasing-bound.md)
+- [FNO discretization invariance and pseudo-spectral approximation](fno-discretization-invariance-and-aliasing-bound.md)
 
 ## Proof depends on
 
 - [DeepONet three-component error decomposition bound](deeponet-error-decomposition-bound.md)
-- [FNO discretization invariance and aliasing error bound](fno-discretization-invariance-and-aliasing-bound.md)
+- [FNO discretization invariance and pseudo-spectral approximation](fno-discretization-invariance-and-aliasing-bound.md)
 
 ## Expansion
 
@@ -36,7 +36,7 @@ A complete breakdown of this frontier node should separate the following sub-res
 1. Infinite-dimensional hypercube packing lower bounds and neural-network-type complexity reduction for $r$-times Fréchet-differentiable functionals (Lanthaler–Stuart 2026, Section 2).
 2. Holomorphic polynomial-chaos / Taylor expansion bounds yielding algebraic DeepONet complexity for elliptic Darcy and pendulum operators (Lanthaler–Mishra–Karniadakis 2022, Section 4).
 3. Emulation of pseudo-spectral solvers by $\Psi$-FNO layers for stationary Darcy flow and incompressible Navier–Stokes equations (Kovachki–Lanthaler–Mishra 2021, Section 3, Theorems 26 and 32).
-4. Sharp characterization of PDE classes exhibiting algebraic versus exponential neural-operator complexity (including hyperbolic conservation laws and Hamilton–Jacobi equations).
+4. HJ-Net error and complexity estimates showing that solution operators of Hamilton–Jacobi equations beat the curse of parametric complexity (Lanthaler–Stuart 2026).
 
 ## Sources
 

@@ -8,11 +8,11 @@ Periodic Fourier multiplier layers build on Mathlib's [`fourierIntegral`](https:
 - [Chen–Chen universal approximation theorem for nonlinear operators](chen-chen-universal-operator-approximation.md)
 - [DeepONet architecture and encode–approximate–reconstruct decomposition](deeponet-architecture-and-encode-process-decode.md)
 - [DeepONet three-component error decomposition bound](deeponet-error-decomposition-bound.md)
-- [DeepONet PCA lower bound and Kolmogorov width](deeponet-pca-lower-bound-and-kolmogorov-width.md)
+- [DeepONet PCA lower bound](deeponet-pca-lower-bound-and-kolmogorov-width.md)
 - [Neural operator integral-kernel architecture](neural-operator-integral-kernel-architecture.md)
 - [Fourier Neural Operator (FNO) architecture](fourier-neural-operator-architecture.md)
 - [Fourier Neural Operator universal approximation theorem](fno-universal-approximation-theorem.md)
-- [FNO discretization invariance and aliasing error bound](fno-discretization-invariance-and-aliasing-bound.md)
+- [FNO discretization invariance and pseudo-spectral approximation](fno-discretization-invariance-and-aliasing-bound.md)
 - [Parametric complexity frontier for neural PDE operators](neural-operator-complexity-and-pde-approximation-frontier.md)
 
 ## Related topics

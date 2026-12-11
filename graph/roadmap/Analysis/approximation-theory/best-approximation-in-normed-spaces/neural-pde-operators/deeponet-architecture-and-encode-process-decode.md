@@ -10,7 +10,7 @@ $$
 \mathcal{E}(u) = \bigl(\ell_1(u), \dots, \ell_m(u)\bigr) \in \mathbb{R}^m,
 $$
 
-where $\ell_1, \dots, \ell_m \in \mathcal{X}^*$ are continuous linear sensor functionals (prototypically point evaluations $\ell_j(u) = u(x_j)$ at sensor locations $x_1, \dots, x_m \in D$ when $\mathcal{X} = C(D)$).
+prototypically point evaluations $\ell_j(u) = u(x_j)$ at sensor locations $x_1, \dots, x_m \in D$ when $\mathcal{X} = C(D)$ (or more general continuous linear sensor functionals $\ell_1, \dots, \ell_m \in \mathcal{X}^*$; Lanthaler–Mishra–Karniadakis 2022, Section 2.2, Remark 2.3).
 
 **(2) Approximator (branch network) $\mathcal{A} : \mathbb{R}^m \to \mathbb{R}^p$.** A deep feedforward neural network mapping the encoded vector $\mathcal{E}(u) \in \mathbb{R}^m$ to latent coefficients $\beta(u) = (\beta_1(u), \dots, \beta_p(u)) \in \mathbb{R}^p$.
 
