@@ -364,19 +364,19 @@ private theorem measurable_fields {n k : ℕ} :
     Measurable (fun x : Parameters n k => (x.coi, x.freq, x.homoError, x.mixedError)) :=
   comap_measurable _
 
-@[fun_prop] private theorem measurable_coi {n k : ℕ} : Measurable (@Parameters.coi n k) :=
+@[fun_prop] theorem measurable_coi {n k : ℕ} : Measurable (@Parameters.coi n k) :=
   measurable_fields.fst
 
-@[fun_prop] private theorem measurable_freq {n k : ℕ} : Measurable (@Parameters.freq n k) :=
+@[fun_prop] theorem measurable_freq {n k : ℕ} : Measurable (@Parameters.freq n k) :=
   measurable_fields.snd.fst
 
-@[fun_prop] private theorem measurable_homoError {n k : ℕ} :
+@[fun_prop] theorem measurable_homoError {n k : ℕ} :
     Measurable (@Parameters.homoError n k) := measurable_fields.snd.snd.fst
 
-@[fun_prop] private theorem measurable_mixedError {n k : ℕ} :
+@[fun_prop] theorem measurable_mixedError {n k : ℕ} :
     Measurable (@Parameters.mixedError n k) := measurable_fields.snd.snd.snd
 
-@[fun_prop] private theorem measurable_mk {n k : ℕ} {T : Type*} [MeasurableSpace T]
+@[fun_prop] theorem measurable_mk {n k : ℕ} {T : Type*} [MeasurableSpace T]
     {m : T → Fin n → ℕ} {p : T → Fin k → ℝ} {a b : T → ℝ}
     (hm : Measurable m) (hp : Measurable p) (ha : Measurable a) (hb : Measurable b) :
     Measurable (fun t => (⟨m t, p t, a t, b t⟩ : Parameters n k)) :=
@@ -384,6 +384,9 @@ private theorem measurable_fields {n k : ℕ} :
 
 private theorem measurableSet_support {n k : ℕ} (cap : ℕ+) :
     MeasurableSet {x : Parameters n k | x.InPriorSupport cap} := by
+  change MeasurableSet ({x : Parameters n k | ∀ i, 0 < x.coi i ∧ x.coi i ≤ (cap : ℕ)} ∩
+    ({x | ∀ j, x.freq j ∈ Set.Icc 0 1} ∩
+      ({x | x.homoError ∈ Set.Icc 0 1} ∩ {x | x.mixedError ∈ Set.Icc 0 1})))
   refine MeasurableSet.inter ?_ (MeasurableSet.inter ?_
     ((measurable_homoError measurableSet_Icc).inter (measurable_mixedError measurableSet_Icc)))
   · rw [Set.setOf_forall]
