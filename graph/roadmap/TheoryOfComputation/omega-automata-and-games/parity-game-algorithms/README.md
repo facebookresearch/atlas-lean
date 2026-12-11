@@ -20,9 +20,22 @@ positional determinacy are in [parity games](../parity-games/README.md).
 - [Progress measures](progress-measures/README.md)
 - [Separating automata and universal trees have the same size](separating-automata-and-universal-trees-have-the-same.md)
 - [Quasipolynomial lower bound on separating safety automata](quasipolynomial-lower-bound-on-separating-safety-automata.md)
-- [A quasipolynomial attractor decomposition algorithm](a-quasipolynomial-attractor-decomposition-algorithm.md)
 - [Strategy improvement for parity games](strategy-improvement-for-parity-games.md)
 - [Polynomial-time solvability of parity games](polynomial-time-solvability-of-parity-games.md)
+
+## Parys's attractor decomposition
+
+In the [McNaughton–Zielonka recursion](zielonka-solve.md), an opponent's winning region found by a recursive call is removed together with its attractor. The removed sets are disjoint: at most one can contain more than half the original vertices. Parys uses two size bounds to exploit this observation. Each search halves the opponent's bound except for one full-bound search between the two loops. Fearnley and Fijalkow explain this modification in [*Games on Graphs*, Chapter 2, §2.2](https://arxiv.org/abs/2305.10546v2); the [correctness of the classical solver](zielonka-solver-wanted.md) and the bounded solver's invariant are distinct results.
+
+- [Dominion in a parity game](parity-game-dominion.md)
+- [Restricting a dominion outside its player's attractor](restrict-dominion-outside-own-attractor.md)
+- [A dominion disjoint from the opponent's target survives attraction](dominion-disjoint-from-opponent-target.md)
+- [A subdominion avoiding the top opposing priority](subdominion-avoiding-top-priority.md)
+- [Removing self-loops before solving a parity game](self-loop-preprocessing.md)
+- [Parys's size-bounded recursive parity solver](parys-bounded-solver.md)
+- [The bounded solver separates small dominions](parys-small-dominion-guarantee.md)
+- [The recursion-tree bound for Parys's solver](parys-recursion-tree-bound.md)
+- [Quasipolynomial time by recursive attractor decomposition](quasipolynomial-time-by-attractor-decomposition.md)
 
 ## Zielonka's recursive solver
 
