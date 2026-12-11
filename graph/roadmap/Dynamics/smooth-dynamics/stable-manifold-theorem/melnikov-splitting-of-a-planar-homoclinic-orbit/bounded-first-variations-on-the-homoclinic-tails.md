@@ -14,10 +14,6 @@ Here $s$ is the real orbit-time parameter, and the remainder is taken as $\varep
 - [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
-## Proof depends on
-
-- [Maximal MFlow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md): on the regular unperturbed branch use orbit time to label the base point of a local manifold chart. The first variation is the parameter coefficient of the chart in these labels.
-
 ## Expansion
 
 Attach the local parameter-dependent stable and unstable manifold charts of the continued hyperbolic periodic orbit from Theorem 12.10, used to control the corresponding tails in Lemma 13.3.
