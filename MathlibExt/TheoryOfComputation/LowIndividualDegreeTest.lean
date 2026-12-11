@@ -470,9 +470,6 @@ private theorem wins_of_selectors {F : Type*} [Field F] {m d k : ℕ}
   · rw [view_two]
     rfl
 
--- The conclusions hold without using `ht`, `hd` or `hk`, and the nested `hdegree`
--- binder is used only through the private strategy answers.
-set_option linter.unusedVariables false in
 /-- The simultaneous low individual degree test, including perfect completeness.
 The uniform seed uses shared point, field-element, and direction registers for both players.
 Both line questions carry the field element `s`; the coordinate index is `χ s` for a fixed
@@ -483,6 +480,7 @@ Answers are formal univariate polynomials, bounded separately for axis and diago
 For every fixed tuple of formal multivariate polynomials bounded in each variable,
 one question-local response function supplies their values and restrictions to both players
 and has winning probability exactly one under the specified sampler and verifier.
+`Odd t`, `1 ≤ d` and `1 ≤ k` are kept from the source, and the proof does not use them.
 
 Source: Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, "MIP* = RE",
 arXiv:2001.04383v4, Section 7.1.1, Definitions 7.1–7.6 and Figure 3;
