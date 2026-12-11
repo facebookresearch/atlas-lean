@@ -14,5 +14,6 @@ Log-correlated Gaussian fields and circle-average regularizations, Kahane's subc
 - [Convergence of the critical derivative martingale and Seneta–Heyde scaling at $\gamma_c = \sqrt{2d}$](critical-gmc-convergence-and-seneta-heyde-scaling.md)
 - [Liouville quantum gravity boundary length measure](lqg-boundary-length-measure.md)
 - [Quantum surfaces, $\alpha$-quantum cones, and $\alpha$-quantum wedges](quantum-wedge-and-quantum-cone.md)
-- [Sheffield's conformal welding theorem and the quantum gravity zipper](sheffield-quantum-zipper-conformal-welding.md)
+- [Conformal welding and cutting of quantum wedges](sheffield-quantum-zipper-conformal-welding.md)
+- [Sheffield's quantum gravity zipper](quantum-gravity-zipper/README.md)
 - [Duplantier–Miller–Sheffield mating-of-trees (peanosphere) theorem](mating-of-trees-peanosphere-theorem.md)
