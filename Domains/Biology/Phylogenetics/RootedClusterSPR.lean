@@ -43,6 +43,66 @@ def clusterSPRGraph {X : Type*} (P : Set (Set (Set X))) : SimpleGraph P where
     ⟨hne.symm, A, hK, hH, fun B hB => (hsub B hB).symm, hprune.symm⟩
   loopless.irrefl := fun _ h => h.1 rfl
 
+/-- Two cluster families contain **conflicting rooted triples on `D`** if there are clusters `U`
+of the first tree and `V` of the second, and three labels in `D`: one in `U` only, one in `V`
+only and one in both. Thus one family groups the first and third against the second, while the
+other groups the second and third against the first.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §6 (rooted triples). -/
+def CrossingClustersOn {X : Type*} (H K : Set (Set X)) (D : Set X) : Prop :=
+  ∃ U ∈ H, ∃ V ∈ K, ∃ x ∈ D, ∃ y ∈ D, ∃ z ∈ D,
+    x ∈ U ∧ x ∉ V ∧ y ∉ U ∧ y ∈ V ∧ z ∈ U ∧ z ∈ V
+
+private theorem laminar_no_cross {X : Type*} {H : Set (Set X)}
+    (hl : ∀ U ∈ H, ∀ V ∈ H, U ⊆ V ∨ V ⊆ U ∨ Disjoint U V)
+    {U V : Set X} (hU : U ∈ H) (hV : V ∈ H) {x y z : X} (h₁ : x ∈ U) (h₂ : x ∉ V)
+    (h₃ : y ∉ U) (h₄ : y ∈ V) (h₅ : z ∈ U) (h₆ : z ∈ V) : False := by
+  rcases hl _ hU _ hV with h | h | h
+  · exact h₂ (h h₁)
+  · exact h₃ (h h₄)
+  · exact Set.disjoint_left.mp h h₅ h₆
+
+/-- Let two vertices `H,K` of a cluster prune-and-regraft graph have laminar cluster families:
+within each family clusters are nested or disjoint. Let `B` be a cluster of `H`. If the families
+have conflicting rooted triples inside `B` and also on `(X ∖ B) ∪ {b}` for *each* `b ∈ B`, then
+they are not adjacent. There is no assumption that the changing subtrees are disjoint.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, exclusion of extra edges in Lemma 5.5;
+the cluster-family version is derived here. -/
+theorem not_clusterSPRGraph_adj_of_crossings {X : Type*} {P : Set (Set (Set X))} {H K : P}
+    (hlH : ∀ U ∈ H.1, ∀ V ∈ H.1, U ⊆ V ∨ V ⊆ U ∨ Disjoint U V)
+    (hlK : ∀ U ∈ K.1, ∀ V ∈ K.1, U ⊆ V ∨ V ⊆ U ∨ Disjoint U V)
+    {B : Set X} (hB : B ∈ H.1) (hin : CrossingClustersOn H.1 K.1 B)
+    (hout : ∀ b ∈ B, CrossingClustersOn H.1 K.1 (insert b Bᶜ)) : ¬ (clusterSPRGraph P).Adj H K := by
+  rintro ⟨_, A, hAH, _, hs, he⟩
+  have inside {D : Set X} (hD : D ⊆ A) (h : CrossingClustersOn H.1 K.1 D) : False := by
+    obtain ⟨U, hU, V, hV, x, dx, y, dy, z, _, h₁, h₂, h₃, h₄, h₅, h₆⟩ := h
+    rcases hlH U hU A hAH with hu | hu | hu
+    · exact laminar_no_cross hlK ((hs U hu).mp hU) hV h₁ h₂ h₃ h₄ h₅ h₆
+    · exact h₃ (hu (hD dy))
+    · exact Set.disjoint_left.mp hu h₁ (hD dx)
+  have outside {D : Set X} (hd : Disjoint D A) (h : CrossingClustersOn H.1 K.1 D) : False := by
+    obtain ⟨U, hU, V, hV, x, dx, y, dy, z, dz, h₁, h₂, h₃, h₄, h₅, h₆⟩ := h
+    have cut : U \ A ∈ prunedClusters H.1 A :=
+      ⟨⟨x, h₁, Set.disjoint_left.mp hd dx⟩, U, hU, rfl⟩
+    rw [he] at cut
+    obtain ⟨_, W, hW, hw⟩ := cut
+    have agree {j : X} (dj : j ∈ D) : j ∈ W ↔ j ∈ U := by
+      simpa [Set.disjoint_left.mp hd dj] using Set.ext_iff.mp hw j
+    exact laminar_no_cross hlK hW hV ((agree dx).mpr h₁) h₂
+      (fun h => h₃ ((agree dy).mp h)) h₄ ((agree dz).mpr h₅) h₆
+  by_cases hBA : B ⊆ A
+  · exact inside hBA hin
+  rcases hlH A hAH B hB with hab | hab | dis
+  · obtain ⟨b, hb, hbA⟩ := Set.not_subset.mp hBA
+    apply outside (D := insert b Bᶜ) _ (hout b hb)
+    apply Set.disjoint_left.mpr
+    rintro x (rfl | hx) hxA
+    · exact hbA hxA
+    · exact hx (hab hxA)
+  · exact hBA hab
+  · exact outside dis.symm hin
+
 section RootedDistance
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount

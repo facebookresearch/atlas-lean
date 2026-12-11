@@ -55,4 +55,46 @@ theorem Walk.reachable_deleteEdge_of_mem_support {V : Type*} {G : SimpleGraph V}
   have hs : q.support = p.support := p.support_transfer ..
   exact q.reachable_of_mem_support (hs ▸ hx) (hs ▸ hy)
 
+private theorem last_exit {V : Type*} {G : SimpleGraph V} (S : Set V) {x y : V}
+    (p : G.Walk x y) (visit : ∃ z ∈ p.support, z ∈ S) (hEnd : y ∉ S) :
+    ∃ u ∈ S, ∃ v ∉ S, G.Adj u v ∧ (G.deleteEdges {s(u, v)}).Reachable v y := by
+  induction p with
+  | nil =>
+    obtain ⟨z, hz, hs⟩ := visit
+    simp only [Walk.support_nil, List.mem_singleton] at hz
+    exact (hEnd (hz ▸ hs)).elim
+  | @cons i j k h w ih =>
+    by_cases tailVisit : ∃ z ∈ w.support, z ∈ S
+    · exact ih tailVisit hEnd
+    have hi : i ∈ S := by
+      obtain ⟨z, hz, hs⟩ := visit
+      rcases List.mem_cons.mp hz with rfl | hz
+      · exact hs
+      · exact (tailVisit ⟨_, hz, hs⟩).elim
+    have hj : j ∉ S := fun h => tailVisit ⟨_, w.start_mem_support, h⟩
+    refine ⟨i, hi, j, hj, h, ?_⟩
+    apply w.reachable_deleteEdge_of_mem_support w.start_mem_support w.end_mem_support
+    exact fun he => tailVisit ⟨_, w.fst_mem_support_of_mem_edges he, hi⟩
+
+/-- Suppose two walks of a simple graph have disjoint vertex supports and their starting points
+are connected. There is an edge `uv` with `u` on the first walk and `v` off it such that after
+deleting `uv`, `u` still reaches the entire first walk and `v` still reaches the entire second.
+If `uv` is a bridge, the two walks therefore lie on opposite sides of its cut.
+
+Sources: R. Diestel, *Graph Theory*, 5th ed., §1.4 (connectedness and cuts); derived here by
+taking the last exit from the first support on a walk between the starting points. -/
+theorem Walk.exists_exit_between_disjoint_supports {V : Type*} {G : SimpleGraph V} {a b c d : V}
+    (p : G.Walk a b) (q : G.Walk c d) (hdis : ∀ v ∈ p.support, v ∉ q.support)
+    (hpath : G.Reachable a c) : ∃ u ∈ p.support, ∃ v ∉ p.support, G.Adj u v ∧
+      (∀ x ∈ p.support, (G.deleteEdges {s(u, v)}).Reachable u x) ∧
+      ∀ y ∈ q.support, (G.deleteEdges {s(u, v)}).Reachable v y := by
+  obtain ⟨w⟩ := hpath
+  obtain ⟨u, hu, v, hv, huv, hvc⟩ := last_exit {x | x ∈ p.support} w
+    ⟨a, w.start_mem_support, p.start_mem_support⟩ (fun h => hdis c h q.start_mem_support)
+  exact ⟨u, hu, v, hv, huv,
+    fun x hx => p.reachable_deleteEdge_of_mem_support hu hx (fun he => hv
+      (p.snd_mem_support_of_mem_edges he)), fun y hy => hvc.trans
+        (q.reachable_deleteEdge_of_mem_support q.start_mem_support hy
+          (fun he => hdis u hu (q.fst_mem_support_of_mem_edges he)))⟩
+
 end SimpleGraph
