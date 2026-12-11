@@ -74,7 +74,9 @@ private theorem selected_paths : belowLSA sample {4} = {viaTwo, oneEdge} := by
   rw [mem_belowLSA, singleton_lsa]
   simp only [sample, Finset.mem_insert, Finset.mem_singleton, or_and_right, exists_or,
     exists_eq_left]
-  simp [viaMiddle, shortcut, toFive, toSix, viaTwo, oneEdge, Route.ext_iff]
+  have h₁ : ({1, 2} : Finset ℕ).filter (1 < ·) = {2} := by decide
+  have h₂ : ({1} : Finset ℕ).filter (1 < ·) = ∅ := by decide
+  simp [viaMiddle, shortcut, toFive, toSix, viaTwo, oneEdge, Route.ext_iff, h₁, h₂]
 
 -- The longest path reduces to the direct arc already present. The result has one arc,
 -- rather than two parallel arcs or an isolated taxon.
