@@ -45,13 +45,35 @@ private theorem exp_equalInputRate {ι : Type*} [Fintype ι] [DecidableEq ι]
     exp (equalInputRate p k) = stickyKernel p (Real.exp (-k)) := by
   simpa [ctmcTransition] using ctmcTransition_equalInputRate hp k 1
 
+/-- For a finite probability row `p` and persistence `0 < x ≤ 1`, the equal-input generator
+of `M = x I + (1-x)P` is `-log x / (1-x) • (M-I)`. This also gives zero at `x=1`
+with totalized division. It is a rate matrix and its exponential is exactly `M`.
+
+Sources: Baake and Sumner, *Embedding of Markov matrices for d ≤ 4*, Corollary 5.1;
+the scalar calculation is independent of the number of states. -/
+theorem stickyKernel_log_generator {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ι → ℝ}
+    (hp₀ : ∀ i, 0 ≤ p i) (hp : ∑ i, p i = 1) {x : ℝ} (hx : 0 < x) (hx' : x ≤ 1) :
+    let M := stickyKernel p x
+    let Q := (-Real.log x / (1 - x)) • (M - 1)
+    Q = equalInputRate p (-Real.log x) ∧ IsRateMatrix Q ∧ exp Q = M := by
+  dsimp only
+  have hf : (-Real.log x / (1-x)) • (stickyKernel p x - 1) = equalInputRate p (-Real.log x) := by
+    by_cases h : x = 1
+    · simp [h, equalInputRate]
+    have hn : 1-x ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
+    ext i j
+    simp only [Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, stickyKernel_apply,
+      equalInputRate, equalInput_apply, Matrix.one_apply]
+    split_ifs <;> field_simp <;> ring
+  rw [hf]
+  exact ⟨rfl, isRateMatrix_equalInputRate hp₀ hp (neg_nonneg.mpr (Real.log_nonpos hx.le hx')),
+    by rw [exp_equalInputRate hp, neg_neg, Real.exp_log hx]⟩
+
 private theorem exists_generator_sticky {ι : Type*} [Fintype ι] [DecidableEq ι]
     {p : ι → ℝ} (hp₀ : ∀ i, 0 ≤ p i) (hp : ∑ i, p i = 1) {x : ℝ}
     (hx : 0 < x) (hx' : x ≤ 1) :
-    ∃ Q, IsRateMatrix Q ∧ exp Q = stickyKernel p x := by
-  refine ⟨equalInputRate p (-Real.log x), isRateMatrix_equalInputRate hp₀ hp ?_, ?_⟩
-  · exact neg_nonneg.mpr (Real.log_nonpos hx.le hx')
-  · rw [exp_equalInputRate hp, neg_neg, Real.exp_log hx]
+    ∃ Q, IsRateMatrix Q ∧ exp Q = stickyKernel p x :=
+  ⟨_, (stickyKernel_log_generator hp₀ hp hx hx').2⟩
 
 /-- For a four-state probability row `p` and real persistence `x ≤ 1`, the equal-input matrix
 `x I + (1 - x) P`, with every row of `P` equal to `p`, is the exponential of a rate matrix
@@ -180,9 +202,10 @@ Sources: Baake and Sumner, *Embedding of Markov matrices for d ≤ 4*, Propositi
 and Proposition 4.8 (real simple spectrum); the dimension-independent version is derived here. -/
 theorem simpleRealSpectrum_embeddable_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : (Matrix ι ι ℝ)ˣ) {d : ι → ℝ} (hd : Function.Injective d) :
-    (∃ Q : Matrix ι ι ℝ, IsRateMatrix Q ∧ exp Q = (U : Matrix ι ι ℝ) * diagonal d * ↑U⁻¹) ↔
+    (∃ Q : Matrix ι ι ℝ, IsRateMatrix Q ∧
+      exp Q = (U : Matrix ι ι ℝ) * diagonal d * (↑U⁻¹ : Matrix ι ι ℝ)) ↔
       (∀ i, 0 < d i) ∧ IsRateMatrix ((U : Matrix ι ι ℝ) * diagonal (fun i => Real.log (d i)) *
-        ↑U⁻¹) := by
+        (↑U⁻¹ : Matrix ι ι ℝ)) := by
   constructor
   · rintro ⟨Q, hQ, he⟩
     have h := Matrix.exp_units_conj' U Q
