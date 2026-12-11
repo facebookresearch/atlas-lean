@@ -5,3 +5,5 @@ The statement that there are real constants $D$ and $c > 0$ such that for every 
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #803, https://www.erdosproblems.com/803.
+- N. Alon, *Problems and results in extremal combinatorics, II*, [§2, p. 2](https://web.math.princeton.edu/~nalon/PDFS/extremalII1.pdf#page=2), states the prescribed-order question with base-two logarithms.
+- P. Erdős and M. Simonovits, *Some extremal problems in graph theory*, [Open Problems, p. 389](https://static.renyi.hu/~miki/1970-22ErdSimCube.pdf#page=13), ask instead for a balanced subgraph of some order tending to infinity with the ambient order.
