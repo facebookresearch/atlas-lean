@@ -1,17 +1,11 @@
-# Raising and lowering shift generalized weights by two
+# Brackets add generalized eigenvalues of the action of a Lie algebra element
 
-Let $E,F,H$ act on a finite-dimensional complex $\mathfrak{sl}_2$-module $V$. For $\lambda\in\mathbb C$ let $V^{(\lambda)}$ be the generalized eigenspace of $H$, consisting of the vectors killed by some positive power of $H-\lambda I$. Then
+Let $R$ be a commutative ring, $L$ a Lie algebra over $R$ and $M$ a Lie module over $L$, that is, an $R$-module with an $R$-bilinear action $(x, m) \mapsto [x, m]$ of $L$ satisfying $[[x, y], m] = [x, [y, m]] - [y, [x, m]]$. For $x \in L$ and $\chi \in R$ let $M^{(\chi)}_x$ be the generalized eigenspace of the action of $x$ on $M$ at $\chi$: the elements $m$ with $(\rho_x - \chi)^k m = 0$ for some $k \ge 0$, where $\rho_x(m) = [x, m]$. Write $L^{(\chi)}_x$ for the same subspace of $L$ acting on itself by the bracket. If $y \in L^{(\chi_1)}_x$ and $m \in M^{(\chi_2)}_x$, then
 
 $$
-E V^{(\lambda)}\subseteq V^{(\lambda+2)},\qquad F V^{(\lambda)}\subseteq V^{(\lambda-2)}.
+[y, m] \in M^{(\chi_1 + \chi_2)}_x.
 $$
-
-## Depends on
-
-- [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](the-three-operators.md)
-- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Restriction of g to generalized eigenspaces of fg and gf](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/generalized-eigenspaces-of-ab-and-ba/gen-eigenspace-comp-map.md), for its definition of the generalized eigenspace at exponent $\infty$.
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, proof of Theorem 11.16(ii), p. 63.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`LieModule.lie_mem_maxGenEigenspace_toEnd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Weights/Basic.lean#L140 "LieModule.lie_mem_maxGenEigenspace_toEnd").

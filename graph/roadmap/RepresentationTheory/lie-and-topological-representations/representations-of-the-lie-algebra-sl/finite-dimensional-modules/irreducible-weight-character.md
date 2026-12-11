@@ -14,4 +14,4 @@ For $n\ge 0$, the weight character of the degree-$n$ irreducible polynomial modu
 
 ## Sources
 
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.4, character formula following Corollary 11.17, p. 65.
+- A. Kirillov, Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), author-hosted book draft, §8.1, Definition 8.4, p. 132, and Example 8.6, p. 133 (the character of $V_n$ is $x^n + x^{n-2} + \cdots + x^{-n}$, with $x = e^{\alpha/2}$ the variable of $H$-weight $1$); §4.8, p. 65, for $V_n$ as a symmetric power of the two-dimensional representation, that is, the homogeneous polynomials of degree $n$.
