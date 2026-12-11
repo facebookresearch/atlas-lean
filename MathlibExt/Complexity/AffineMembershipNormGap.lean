@@ -31,7 +31,9 @@ ternary sum is the pointwise product of the three signs. There are no possible n
 strictly between one and $3/2$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 3.12, pp. 72–73, and Exercise 3.13, p. 86. -/
+May 2021 edition, Proposition 3.12, pp. 72–73, gives the affine-indicator Fourier formula.
+Exercise 3.13, p. 86, asks for the spectral one-norm gap outside affine subspaces. The
+recognition equivalence using ternary closure and the gap estimate are proved here. -/
 theorem affine_membership_norm_gap {n : ℕ} (A : Finset (BoolCube n)) (ha : A.Nonempty) :
     let f := fun x : BoolCube n => if x ∈ A then (1:ℝ) else 0
     let L := ∑ S, |boolFourierCoeff n f S|
