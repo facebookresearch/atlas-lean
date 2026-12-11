@@ -25,7 +25,9 @@ variable (u : I → (∀ i, A i) → ℝ) (p : ∀ i, StdSimplex ℝ (A i))
 in the player's expected payoff from replacing its strategy by a specified pure action.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §5.1, proof of Theorem 5.1.1, pp. 99–100. -/
+authors' version of December 13, 2016, §5.1, proof of Theorem 5.1.1, pp. 99–100.
+The book writes this gain for a two-player payoff matrix. The definition for any finite family
+of players and action sets is given here. -/
 noncomputable def excess (i : I) (a : A i) : ℝ :=
   max 0 (pureExpectedPayoff u p i a - expectedPayoff u p i)
 
@@ -37,7 +39,9 @@ action's probability and normalize the resulting weights to sum to one. All devi
 are computed at the original profile.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §5.1, proof of Theorem 5.1.1, pp. 99–100. -/
+authors' version of December 13, 2016, §5.1, proof of Theorem 5.1.1, pp. 99–100.
+The source constructs the adjustment in its two-player proof. The simultaneous update for a
+finite family of players is defined here. -/
 noncomputable def adjusted (i : I) : StdSimplex ℝ (A i) := by
   have hd : 0 < 1 + ∑ a, excess u p i a :=
     add_pos_of_pos_of_nonneg zero_lt_one (sum_nonneg fun _ _ => le_max_left ..)
@@ -54,7 +58,9 @@ action was better than its original mixture.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §5.1, proof of Theorem 5.1.1 and (5.1), pp. 99–100,
-for strict unilateral improvement; the normalized sum-of-squares identity is proved here. -/
+for strict unilateral improvement; the normalized sum-of-squares identity is proved here.
+The source calculation is for two players; the identity for each player in a general finite
+game is proved here. -/
 theorem adjustment_payoff_gain (i : I) :
     expectedPayoff u (Function.update p i (adjusted u p i)) i - expectedPayoff u p i =
       (∑ a, (excess u p i a)^2) / (1 + ∑ a, excess u p i a) := by
@@ -83,7 +89,9 @@ equilibrium. This is a fixed-point criterion; it does not assert convergence
 of repeated application of the rule.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §5.1, proof of Theorem 5.1.1, pp. 99–100. -/
+authors' version of December 13, 2016, §5.1, proof of Theorem 5.1.1, pp. 99–100.
+The book identifies fixed points in its two-player construction. The equivalence for any
+finite family of players with finite nonempty action sets is proved here. -/
 theorem adjusted_eq_iff_nash : adjusted u p = p ↔ IsMixedNash u p := by
   rw [isMixedNash_iff_forall_pureExpectedPayoff_le]
   constructor
