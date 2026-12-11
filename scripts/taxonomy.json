@@ -33372,7 +33372,16 @@
   "WantedExt/TheoryOfComputation/PomsetLanguagesWanted": {"to": "TheoryOfComputation/regular-languages", "title": "Pomset automata"},
   "WantedExt/TheoryOfComputation/TwoWayParikhWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Two-way finite automata"},
   "WantedExt/TheoryOfComputation/WeightedWordProbabilities": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Weighted automata and rational series"},
-  "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"}
+  "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
+  "Domains/Biology/ComputationalBiology/CompactedDeBruijnUnitigs": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "De Bruijn graph genome assembly"},
+  "Domains/Biology/ComputationalBiology/ConflictHypergraphRounding": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Optical map assembly reconciliation"},
+  "Domains/Biology/ComputationalBiology/ForwardOnlyExpectedCounts": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Profile hidden Markov models"},
+  "Domains/Biology/ComputationalBiology/HaplotypingMaxSum": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
+  "Domains/Biology/CancerGenomics/PassengerMutationFixation": {"to": "Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models", "title": "Passenger Mutation Fixation"},
+  "CSLibExt/Bioinformatics/Alignment/POAGapHeuristicAStar": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Multiple sequence alignment"},
+  "Domains/Biology/StatisticalGenetics/RareVariantDiscoveryComparison": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "Rare variant discovery probability in population sequencing", "folder": "rare-variant-discovery-probability-in-population-sequencing"},
+  "Domains/Biology/Omics/SampleMeanEfficiency": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Compositional and microbiome data"},
+  "Domains/Biology/ComputationalBiology/VertexSideStateAutomaton": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Vertex-state de Bruijn graph compaction"}
  },
  "mathlib_exclusions": {
   "Mathlib/Algebra/AddTorsor": "Deprecated re-export of the corresponding torsor module",

@@ -72,3 +72,9 @@ Models for relative abundances and microbiome counts: proportionality and log-ra
 - [The posterior class probabilities form a distribution](posterior-class-nonneg-and-sum.md)
 - [Consistency of the preliminary coefficient estimators](tendsto-in-measure-prelim-beta-sub.md)
 - [Asymptotic normality of a preliminary slope estimator](tendsto-in-distribution-prelim-beta-slop.md)
+
+## Sample mean efficiency
+
+- [Mean Efficiency](mean-efficiency.md)
+- [Proportion Error eq iff mean Efficiency eq](proportion-error-eq-iff-mean-efficiency.md)
+- [Exists mean Efficiency ne iff](exists-mean-efficiency-ne-iff.md)
