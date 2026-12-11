@@ -86,7 +86,7 @@ theorem integral_tail_le_integral_mul_of_antitone {a c b : ℝ} (hac : a ≤ c) 
     (fun x hx => mul_le_mul_of_nonneg_left
       (hanti ⟨hx.1, hx.2.trans hcb⟩ ⟨hac, hcb⟩ hx.2) (hr01 x ⟨hx.1, hx.2.trans hcb⟩).1)
   have H₂ := integral_mono_on hcb
-    (((hw.intervalIntegrable volume c b).add (hR.mul_const (w c))).sub
+    (((hw.intervalIntegrable c b).add (hR.mul_const (w c))).sub
       (intervalIntegrable_const (c := w c))) (hR.mul_continuousOn hw.continuousOn) (by
       intro x hx
       have h := hanti ⟨hac, hcb⟩ ⟨hac.trans hx.1, hx.2⟩ hx.1
@@ -94,8 +94,8 @@ theorem integral_tail_le_integral_mul_of_antitone {a c b : ℝ} (hac : a ≤ c) 
       change w x + r x * w c - w c ≤ r x * w x
       nlinarith [mul_nonneg (sub_nonneg.mpr h') (sub_nonneg.mpr h)])
   rw [integral_mul_const] at H₁
-  rw [integral_sub ((hw.intervalIntegrable volume c b).add (hR.mul_const _)) intervalIntegrable_const,
-    integral_add (hw.intervalIntegrable volume c b) (hR.mul_const _), integral_mul_const,
+  rw [integral_sub ((hw.intervalIntegrable c b).add (hR.mul_const _)) intervalIntegrable_const,
+    integral_add (hw.intervalIntegrable c b) (hR.mul_const _), integral_mul_const,
     integral_const, smul_eq_mul] at H₂
   rw [← integral_add_adjacent_intervals hL hR] at hm
   rw [← integral_add_adjacent_intervals (hL.mul_continuousOn hw.continuousOn)
