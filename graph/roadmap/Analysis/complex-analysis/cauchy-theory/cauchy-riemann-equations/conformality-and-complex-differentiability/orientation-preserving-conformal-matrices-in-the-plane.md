@@ -28,8 +28,8 @@ For a real $2\times2$ matrix $A$, the following are equivalent.
 
 ## Expansion
 
-Attach the two-dimensional perpendicular-column test and the unit-circle parametrization of the normalized column used in §3.2, Lemma 2, p. 9.
+Attach the perpendicular-column argument used in the proof of (a) ⇒ (b), and the unit-circle parametrization needed for the rotation form in (c).
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=12), MAT 205A, revision of May 14, 2020, §3.2, Lemma 2(a)–(c), printed p. 9.
+- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=12), MAT 205A, 14 May 2020, §3.2, Lemma 2(a)–(c), printed p. 9. The lemma states all three equivalent conditions; (a) ⇒ (b) is proved there, and the remaining implications (b) ⇔ (c) and (b) ⇒ (a) are posed as an exercise in Exercise 3 immediately below it.
