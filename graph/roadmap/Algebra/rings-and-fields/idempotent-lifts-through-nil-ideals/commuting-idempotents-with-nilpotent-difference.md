@@ -4,5 +4,5 @@ Let $R$ be an associative ring with identity, and let $e,d\in R$ satisfy $e^2=e$
 
 ## Sources
 
-- The Stacks Project, [second proof of Lemma 10.32.6 (Tag 00J9)](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L6330-L6383), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, for equality from a nilpotent difference in the commutative case (lines 6366–6382). The pinned theorem only requires the two idempotents to commute.
+- F. D. de Melo Hernández, C. A. Hernández Melo and H. Tapia-Recillas, [*On idempotents of a class of commutative rings*](https://arxiv.org/pdf/1904.12932v2), arXiv:1904.12932v2 (2 July 2019), proof of Proposition 2.1, p. 3, for the vanishing of a nilpotent difference between idempotents in a commutative ring. The pinned version assumes commutativity of the two elements, not of the ambient ring.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [eq_of_isNilpotent_sub_of_isIdempotentElem_of_commute](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Idempotents.lean#L334 "eq_of_isNilpotent_sub_of_isIdempotentElem_of_commute").

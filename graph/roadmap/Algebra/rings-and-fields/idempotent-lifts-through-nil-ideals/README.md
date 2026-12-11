@@ -25,5 +25,6 @@ An element of a quotient can be idempotent even if a chosen representative is no
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://arxiv.org/pdf/0901.0827v5), arXiv:0901.0827v5, §7.2, Proposition 7.3 and Corollary 7.5, pp. 106–107, for quotients by nilpotent ideals.
+- J. Lambek, [*On the Ring of Quotients of a Noetherian Ring*](https://doi.org/10.4153/CMB-1965-019-6), *Canadian Mathematical Bulletin* 8 (1965), Part I, Lemma 1 and Proposition 1, p. 280, for a fixed orthogonal idempotent and for simultaneous orthogonal lifts.
+- J. Thévenaz, [*Lifting idempotents and Clifford theory*](https://infoscience.epfl.ch/server/api/core/bitstreams/bb2cf789-de90-45f8-83ac-9040919e8edd/content), *Commentarii Mathematici Helvetici* 58 (1983), §1, Theorem 1 and its proof, pp. 86–87, for a finite complete system under the hypotheses stated there.
 - Altman and Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, Exercise (3.28), p. 14, solution p. 170, for commutative nil quotients.

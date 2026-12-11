@@ -4,5 +4,5 @@ Let $f:R\to S$ be a unital homomorphism of associative rings. Assume that every 
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://arxiv.org/pdf/0901.0827v5), arXiv:0901.0827v5, §7.2, Corollary 7.5, p. 107, for complete systems over a quotient by a nilpotent ideal. The pinned assertion does not require completeness or a common nilpotence exponent.
+- J. Lambek, [*On the Ring of Quotients of a Noetherian Ring*](https://doi.org/10.4153/CMB-1965-019-6), *Canadian Mathematical Bulletin* 8 (1965), Part I, Proposition 1, p. 280, for an orthogonal set of nonzero idempotents in a quotient by an ideal contained in the Jacobson radical modulo which idempotents lift. The proposition allows countable sets; the pinned result treats finite indexed families, permits zero entries, and assumes the kernel is nil.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [OrthogonalIdempotents.lift_of_isNilpotent_ker](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Idempotents.lean#L274 "OrthogonalIdempotents.lift_of_isNilpotent_ker").

@@ -4,6 +4,5 @@ Let $f:R\to S$ be a unital homomorphism of associative rings. Assume that every 
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://arxiv.org/pdf/0901.0827v5), arXiv:0901.0827v5, §7.2, Proposition 7.3, pp. 106–107, for a quotient by a nilpotent ideal. The pinned existence result assumes only elementwise nilpotence of the kernel and an idempotent in the image.
-- The Stacks Project, [the noncommutative idempotent correction lemma](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L6385-L6399), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, for correcting an element of a possibly noncommutative algebra with nilpotent defect.
+- F. D. de Melo Hernández, C. A. Hernández Melo and H. Tapia-Recillas, [*On idempotents of a class of commutative rings*](https://arxiv.org/pdf/1904.12932v2), arXiv:1904.12932v2 (2 July 2019), Proposition 2.1, pp. 2–3, for lifting an idempotent from a quotient by a nil ideal. The pinned statement only requires the chosen target idempotent to lie in the image of the homomorphism.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [exists_isIdempotentElem_eq_of_ker_isNilpotent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Idempotents.lean#L249 "exists_isIdempotentElem_eq_of_ker_isNilpotent").
