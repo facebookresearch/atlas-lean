@@ -1,14 +1,16 @@
 # From reference rows to citation counts
 
-The observed work-level citation count assigns every target in the finite corpus `P` the
-number of distinct eligible sources in `S` with an incoming pair in `citationPairs`. Multiple
-supporting rows give one unit-weight pair. Sources may lie outside `P`; distinct works by the same
-creator remain eligible. A target with no observed eligible incoming pair has count zero.
+A work-level citation count answers a specific question: how many distinct eligible works were observed citing this target? It counts incoming links, not appearances of a reference string, database records or distinct authors.
 
-When reporting `P`, `S`, and the admitted rows, specify database coverage, document types,
-snapshot, and citing-publication window. Zero describes absence of observed eligible citations
-under that policy, without asserting absence of citations elsewhere or complete database coverage.
-Finiteness of `P` and `S` and exclusion of self-links are the counting policy of this definition.
+Fix a finite target corpus $P$ of resolved works and a finite set $S$ of eligible citing works. For each admitted reference row, resolve both ends to work keys, keep it only if its source is in $S$ and its target is in $P$, and discard links from a work to itself. Distinct works by the same creator remain eligible. Take the **set** $E$ of the remaining ordered pairs, from citing to cited. Each pair has unit weight, irrespective of how many rows supported it.
+
+**Definition.** The observed count for each target $p$ in $P$ is
+
+$$
+c_E(p)=\left|\{s\in S:(s,p)\in E\}\right|.
+$$
+
+Specify the database coverage, document types, snapshot and citing-publication window when reporting these sets. A work outside $P$ can be a source. A work in $P$ with no incident incoming pair gets a zero, not a missing row. Zero means no eligible citing work was observed under this policy. It does not mean no citation exists anywhere.
 
 ## A database exercise
 
@@ -24,4 +26,4 @@ None beyond finite sets and cardinality.
 
 ## Sources
 
-- *The OpenCitations Index: description of a database providing open citation data*, [“Representing citation data,” Fig. 1 and the citing/cited entity descriptions; “Provenance, change tracking, and dataset metadata”](https://doi.org/10.1007/s11192-024-05160-7).
+- [*The OpenCitations Index: description of a database providing open citation data*](https://doi.org/10.1007/s11192-024-05160-7), “Representing citation data,” Fig. 1 and the citing/cited entity descriptions (direction and deduplication); “Provenance, change tracking, and dataset metadata” (provenance). The finite sets, window and loop exclusion specify the exercise's counting policy, not a coverage guarantee of that database.
