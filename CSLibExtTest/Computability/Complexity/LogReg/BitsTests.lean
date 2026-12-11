@@ -18,12 +18,12 @@ open Turing
 
 /-- Incrementing `3 = 0b11` carries through both digits: `bits 4 = [false, false, true]`. -/
 example : (3 + 1 : ℕ).bits = [false, false, true] := by
-  rw [show (3 + 1 : ℕ) = 2 * (2 * 1) from rfl, bits_two_mul (2 * 1) (by decide),
-    bits_two_mul 1 (by decide), Nat.one_bits]
+  rw [show (3 + 1 : ℕ) = 2 * (2 * 1) from rfl, Nat.bit0_bits (2 * 1) (by decide),
+    Nat.bit0_bits 1 (by decide), Nat.one_bits]
 
 /-- Decrementing `4` borrows through two digits: `bits 3 = [true, true]`. -/
 example : (4 - 1 : ℕ).bits = [true, true] := by
-  rw [show (4 - 1 : ℕ) = 2 * 1 + 1 from rfl, bits_two_mul_add_one, Nat.one_bits]
+  rw [show (4 - 1 : ℕ) = 2 * 1 + 1 from rfl, Nat.bit1_bits, Nat.one_bits]
 
 /-- The incrementer started on `bits 3` halts on `bits 4`, within the window of radius `4`. -/
 example : ∃ p : incTM.RunPath ([] : List Bool),

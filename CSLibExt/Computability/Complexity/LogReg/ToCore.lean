@@ -43,7 +43,7 @@ and ends with the input head on the first input cell and the scratch registers a
 
 ## Main definitions
 
-* `Cslib.Complexity.LogReg.scratch`, `Cslib.Complexity.LogReg.extRegs`.
+* `Cslib.Complexity.LogReg.ToCore.scratch`, `Cslib.Complexity.LogReg.ToCore.extRegs`.
 * `Cslib.Complexity.LogReg.Stmt.toCore`: the compiler.
 
 ## Main results
@@ -515,8 +515,6 @@ theorem exec_eqPrep {i j a b c u : Fin k} (hab : a ≠ b) (hac : a ≠ c) (hau :
 
 end Macros
 
-end ToCore
-
 /-! ### The compiler -/
 
 /-- **Number of scratch registers** of compiled programs. -/
@@ -630,6 +628,10 @@ theorem exec_clear_sA {x : List Bool} {B : ℕ} (σ : Regs R) {v : ℕ} (hv : v 
     (by rw [update_idem, update_extRegs_sA])
 
 end Registers
+
+end ToCore
+
+open ToCore
 
 /-- **Compiled primitive statements**, over the user registers followed by the scratch
 registers `sA, sB, sC, sU`. -/

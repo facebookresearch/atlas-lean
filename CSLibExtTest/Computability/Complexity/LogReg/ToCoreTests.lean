@@ -14,7 +14,7 @@ public import CSLibExt.Computability.Complexity.LogReg.ToCore
 
 namespace Cslib.Complexity.LogReg
 
-open Function
+open Function ToCore
 
 /-- The compiled program `r₀ := |x|` runs on the extended registers. -/
 example : Core.Exec [true, true] 3 (Stmt.prim (.len (0 : Fin 1))).toCore 1

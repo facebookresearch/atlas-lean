@@ -29,6 +29,12 @@ cell `0`; the input head never moves and nothing is output.
 
 Rewinding walks left over the word and, on the blank at cell `-1`, steps right and halts.
 
+Inside this file a run is a `Reaches tm c c' A`: a number of steps `n` with
+`tm.runFrom c n = c'` and the work head in `A` at each step. In that form one transition is put
+in front of a run by `Reaches.step_left`, which is what the cell-by-cell inductions over the word
+need. `Reaches.exists_runPath` turns it into the run-path form with the head in a window, the form
+in which `LogReg.Machine` composes runs (`Cslib.Complexity.LogReg.TM.Reach`).
+
 ## Main results
 
 * `Cslib.Complexity.LogReg.TM.exists_runPath_incTM`: the run of `incTM`, from `Nat.bits v` to
@@ -181,16 +187,6 @@ theorem update_tapeOfList_append_singleton (pre : List Bool) (a : Bool) :
   rw [tapeOfList_append_single, Function.update_idem, Function.update_eq_self_iff,
     (tapeOfList_eq_none_iff pre _).mpr (Or.inr le_rfl)]
 
-/-! ### Binary digits -/
-
-/-- **Binary digits of an odd number.** `bits (2 m + 1) = true :: bits m`. -/
-theorem bits_two_mul_add_one (m : ℕ) : (2 * m + 1).bits = true :: m.bits := by
-  simp
-
-/-- **Binary digits of a positive even number.** `bits (2 m) = false :: bits m` for `m ≠ 0`. -/
-theorem bits_two_mul (m : ℕ) (hm : m ≠ 0) : (2 * m).bits = false :: m.bits := by
-  simpa [Nat.bit_val] using Nat.bits_append_bit m false (fun h => absurd h hm)
-
 /-! ### The incrementer -/
 
 /-- **Control states of the incrementer**: `carry` propagates the carry, `rewind` walks back to the
@@ -267,7 +263,7 @@ theorem reaches_carry (v : ℕ) : ∀ pre : List Bool,
       ((hrw (pre ++ [true]) pre.length (by simp)).mono (Set.Icc_subset_Icc le_rfl (by simp)))
   obtain ⟨m, rfl | rfl⟩ : ∃ m, v = 2 * m ∨ v = 2 * m + 1 := ⟨v / 2, by omega⟩
   · have hm : m ≠ 0 := by omega
-    rw [bits_two_mul m hm, bits_two_mul_add_one m]
+    rw [Nat.bit0_bits m hm, Nat.bit1_bits m]
     exact reaches_step (tapeOfList_append_cons_length pre false m.bits) tr_carry_false
       (update_tapeOfList_append_cons pre false true m.bits) (by pos_arith)
       (by simp only [Set.mem_Icc]; omega)
@@ -276,8 +272,8 @@ theorem reaches_carry (v : ℕ) : ∀ pre : List Bool,
   · have h := ih m (by omega) (pre ++ [false])
     simp only [List.append_assoc, List.singleton_append, List.length_append,
       List.length_singleton] at h
-    rw [bits_two_mul_add_one m, show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
-      bits_two_mul (m + 1) (by omega)]
+    rw [Nat.bit1_bits m, show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
+      Nat.bit0_bits (m + 1) (by omega)]
     exact reaches_step (tapeOfList_append_cons_length pre true m.bits) tr_carry_true
       (update_tapeOfList_append_cons pre true false m.bits) (by pos_arith)
       (by simp only [Set.mem_Icc]; omega)
@@ -403,15 +399,15 @@ theorem reaches_borrow (v : ℕ) : 0 < v → ∀ pre : List Bool,
     have h := ih m (by omega) hm (pre ++ [true])
     simp only [List.append_assoc, List.singleton_append, List.length_append,
       List.length_singleton] at h
-    rw [bits_two_mul m hm.ne', show 2 * m - 1 = 2 * (m - 1) + 1 by omega,
-      bits_two_mul_add_one (m - 1)]
+    rw [Nat.bit0_bits m hm.ne', show 2 * m - 1 = 2 * (m - 1) + 1 by omega,
+      Nat.bit1_bits (m - 1)]
     exact reaches_step (tapeOfList_append_cons_length pre false m.bits) tr_borrow_false
       (update_tapeOfList_append_cons pre false true m.bits) (by pos_arith)
       (by simp only [Set.mem_Icc]; omega)
       (h.mono (Set.Icc_subset_Icc le_rfl (by simp only [List.length_cons]; omega)))
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · -- `v = 1`: write `false`, find the end of the word, erase the `false`, rewind
-    rw [bits_two_mul_add_one 0, show 2 * 0 + 1 - 1 = 0 from rfl, show (0 : ℕ).bits = [] by simp,
+    rw [Nat.bit1_bits 0, show 2 * 0 + 1 - 1 = 0 from rfl, show (0 : ℕ).bits = [] by simp,
       List.append_nil]
     have hend : tapeOfList (pre ++ [false]) ((pre.length : ℤ) + 1) = none :=
       (tapeOfList_eq_none_iff _ _).mpr (Or.inr (by simp))
@@ -429,9 +425,9 @@ theorem reaches_borrow (v : ℕ) : 0 < v → ∀ pre : List Bool,
   · -- `v = 2 m + 1` with `m > 0`: write `false`, the word goes on, rewind
     obtain ⟨b, rest, hbr⟩ : ∃ b rest, m.bits = b :: rest := by
       obtain ⟨k, rfl | rfl⟩ : ∃ k, m = 2 * k ∨ m = 2 * k + 1 := ⟨m / 2, by omega⟩
-      · exact ⟨false, k.bits, bits_two_mul k (by omega)⟩
-      · exact ⟨true, k.bits, bits_two_mul_add_one k⟩
-    rw [bits_two_mul_add_one m, show 2 * m + 1 - 1 = 2 * m by omega, bits_two_mul m hm.ne']
+      · exact ⟨false, k.bits, Nat.bit0_bits k (by omega)⟩
+      · exact ⟨true, k.bits, Nat.bit1_bits k⟩
+    rw [Nat.bit1_bits m, show 2 * m + 1 - 1 = 2 * m by omega, Nat.bit0_bits m hm.ne']
     have hnext : tapeOfList (pre ++ false :: m.bits) ((pre.length : ℤ) + 1) = some b := by
       rw [hbr, show pre ++ false :: b :: rest = (pre ++ [false]) ++ b :: rest by simp,
         show (pre.length : ℤ) + 1 = ((pre ++ [false]).length : ℤ) by simp]
