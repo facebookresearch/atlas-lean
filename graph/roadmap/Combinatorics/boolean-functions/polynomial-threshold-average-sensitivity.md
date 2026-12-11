@@ -14,5 +14,5 @@ Relate edge counting and average sensitivity and give the degree-sensitive bound
 
 ## Sources
 
-- [Comparator statement: `OAI.LeanBlast.GotsmanLinial.gotsmanLinialStatement`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GotsmanLinial.lean#L49-L51)
+- [Claimed statement: `OAI.LeanBlast.GotsmanLinial.gotsmanLinialStatement`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GotsmanLinial.lean#L49-L51)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/127.md)

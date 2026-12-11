@@ -20,6 +20,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Batteries.Tactic.Alias
 
 /-! # The open unit Dikin ellipsoid -/
 
@@ -225,3 +226,11 @@ public theorem mem_of_dikin_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpa
   linarith [hφbound t ht]
 
 end MathlibExt.Analysis.Convex.SelfConcordant
+
+namespace WantedExt.Analysis.Convex.SelfConcordantWanted
+
+@[deprecated (since := "2026-12-10")]
+public alias mem_of_dikin_lt_one :=
+  MathlibExt.Analysis.Convex.SelfConcordant.mem_of_dikin_lt_one
+
+end WantedExt.Analysis.Convex.SelfConcordantWanted

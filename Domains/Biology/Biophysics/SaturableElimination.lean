@@ -12,6 +12,7 @@ public import Domains.Biology.Biophysics.CompartmentKinetics
 public import Domains.Biology.Dynamics.MichaelisMenten
 import MathlibExt.Analysis.ODE.MaximalSolution
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -273,24 +274,29 @@ theorem IsSolution.eq_of_initial {D : ℝ → ℝ} (h₁ : IsSolution Vmax Km R 
 
 /-! ### Bounds and mass balance -/
 
+/-- **Grönwall upper bound.** If `g` has derivative `g'` at every `t ≥ 0` and `g' t ≤ -k g t` for
+`t ≥ 0`, then `g t ≤ g 0 e^{-k t}` for `t ≥ 0`. -/
+private theorem le_mul_exp_of_deriv_le {g g' : ℝ → ℝ} {k : ℝ}
+    (hd : ∀ t, 0 ≤ t → HasDerivAt g (g' t) t) (hg' : ∀ t, 0 ≤ t → g' t ≤ -k * g t) {t : ℝ}
+    (ht : 0 ≤ t) : g t ≤ g 0 * exp (-k * t) := by
+  have := le_gronwallBound_of_liminf_deriv_right_le (f := g) (f' := g') (δ := g 0) (K := -k)
+    (ε := 0) (a := 0) (b := t) (fun x hx ↦ (hd x hx.1).continuousAt.continuousWithinAt)
+    (fun x hx r hr ↦ by
+      simpa [slope_def_module, smul_eq_mul] using
+        (hd x hx.1).hasDerivWithinAt.liminf_right_slope_le hr)
+    le_rfl (fun x hx ↦ by simpa only [add_zero] using hg' x hx.1) t ⟨ht, le_rfl⟩
+  simpa only [gronwallBound_ε0, sub_zero] using this
+
 /-- **Linear lower barrier.** For `Vmax ≥ 0`, `Km > 0`, `R ≥ 0` and `C(0) ≥ 0`, a solution is
 at least the first-order washout with rate `Vmax / Km` (the linear model of `CompartmentKinetics`
 with no infusion): `C₀ e^{-(Vmax / Km) t} ≤ C(t)`. -/
 theorem IsSolution.amount_le (h : IsSolution Vmax Km R C) (hV : 0 ≤ Vmax) (hK : 0 < Km)
     (hR : 0 ≤ R) (h0 : 0 ≤ C 0) (ht : 0 ≤ t) : amount (Vmax / Km) 0 (C 0) t ≤ C t := by
   rw [amount_bolus]
-  set k := Vmax / Km
-  have hmono := le_of_hasDerivAt_nonneg (g := fun s ↦ C s * exp (k * s))
-    (g' := fun s ↦ (R - mmRate Vmax Km (C s) + k * C s) * exp (k * s))
-    (fun s hs ↦ ((h s hs).mul ((hasDerivAt_id' s).const_mul k).exp).congr_deriv (by ring))
-    (fun s hs ↦ by
-      have := mmRate_le_mul hV hK (h.nonneg hV hK hR h0 hs)
-      exact mul_nonneg (by linarith) (exp_pos _).le)
-    le_rfl ht
-  simp only [mul_zero, exp_zero, mul_one] at hmono
-  calc C 0 * exp (-k * t) ≤ C t * exp (k * t) * exp (-k * t) :=
-        mul_le_mul_of_nonneg_right hmono (exp_pos _).le
-    _ = C t := by rw [mul_assoc, ← exp_add]; simp
+  have := le_mul_exp_of_deriv_le (g := fun s ↦ -C s) (g' := fun s ↦ -(R - mmRate Vmax Km (C s)))
+    (k := Vmax / Km) (fun s hs ↦ (h s hs).neg)
+    (fun s hs ↦ by linarith [mmRate_le_mul hV hK (h.nonneg hV hK hR h0 hs)]) ht
+  linarith
 
 /-- **Positivity.** For `Vmax ≥ 0`, `Km > 0`, `R ≥ 0`, a solution with `C(0) > 0` stays
 positive on `[0, ∞)`. -/
@@ -369,16 +375,10 @@ rate `Vmax / (Km + C₀)`, so `C(t) ≤ C₀ e^{-(Vmax / (Km + C₀)) t}` for `t
 theorem IsSolution.le_amount_bolus (h : IsSolution Vmax Km 0 C) (hV : 0 ≤ Vmax) (hK : 0 < Km)
     (h0 : 0 ≤ C 0) (ht : 0 ≤ t) : C t ≤ amount (Vmax / (Km + C 0)) 0 (C 0) t := by
   rw [amount_bolus]
-  set μ := Vmax / (Km + C 0)
-  have hmono := le_of_hasDerivAt_nonneg (g := fun s ↦ -(C s * exp (μ * s)))
-    (g' := fun s ↦ (mmRate Vmax Km (C s) - μ * C s) * exp (μ * s))
-    (fun s hs ↦ ((h s hs).mul ((hasDerivAt_id' s).const_mul μ).exp).neg.congr_deriv (by ring))
-    (fun s hs ↦ mul_nonneg (sub_nonneg.2 (mul_le_mmRate hV hK (h.nonneg hV hK le_rfl h0 hs)
-      (h.antitoneOn_bolus hV hK h0 (mem_Ici.2 le_rfl) (mem_Ici.2 hs) hs))) (exp_pos _).le)
-    le_rfl ht
-  simp only [mul_zero, exp_zero, mul_one] at hmono
-  calc C t = C t * exp (μ * t) * exp (-μ * t) := by rw [mul_assoc, ← exp_add]; simp
-    _ ≤ C 0 * exp (-μ * t) := mul_le_mul_of_nonneg_right (by linarith) (exp_pos _).le
+  refine le_mul_exp_of_deriv_le (k := Vmax / (Km + C 0)) h (fun s hs ↦ ?_) ht
+  have := mul_le_mmRate hV hK (h.nonneg hV hK le_rfl h0 hs)
+    (h.antitoneOn_bolus hV hK h0 (mem_Ici.2 le_rfl) (mem_Ici.2 hs) hs)
+  linarith
 
 /-- After a bolus (no infusion, `R = 0`), for `Vmax > 0`, `Km > 0` and `C(0) ≥ 0`, the concentration
 washes out to `0`. -/
@@ -587,16 +587,19 @@ theorem IsSolution.abs_sub_steadyConc_le (h : IsSolution Vmax Km R C) (hK : 0 < 
     intro s hs
     rw [← sub_mmRate_eq (ne_of_gt (by linarith [hnn s hs])) hapos.ne']
     exact (h s hs).sub_const c
+  have hsqd : ∀ r, 0 ≤ r →
+      HasDerivAt (fun r ↦ (C r - c) ^ 2) (-(2 * a * (C r - c) ^ 2 / (Km + C r))) r := by
+    intro r hr
+    have hKC : Km + C r ≠ 0 := ne_of_gt (by linarith [hnn r hr])
+    refine ((hx r hr).pow 2).congr_deriv ?_
+    field_simp
+    ring
   -- Step 1: `(C - c)²` does not increase, so `C ≤ c + |x₀|`.
   have hsq : ∀ s, 0 ≤ s → (C s - c) ^ 2 ≤ (C 0 - c) ^ 2 := by
     intro s hs
     have := le_of_hasDerivAt_nonneg (g := fun r ↦ -(C r - c) ^ 2)
       (g' := fun r ↦ 2 * a * (C r - c) ^ 2 / (Km + C r))
-      (fun r hr ↦ by
-        have hKC : Km + C r ≠ 0 := ne_of_gt (by linarith [hnn r hr])
-        refine ((hx r hr).pow 2).neg.congr_deriv ?_
-        field_simp
-        ring)
+      (fun r hr ↦ (hsqd r hr).neg.congr_deriv (neg_neg _))
       (fun r hr ↦ div_nonneg (by positivity) (by linarith [hnn r hr])) le_rfl hs
     linarith
   set M := Km + c + |C 0 - c| with hM
@@ -606,30 +609,15 @@ theorem IsSolution.abs_sub_steadyConc_le (h : IsSolution Vmax Km R C) (hK : 0 < 
     have := sq_le_sq.mp (hsq s hs)
     have := le_abs_self (C s - c)
     linarith [abs_nonneg (C 0 - c)]
-  -- Step 2: `(C - c)² e^{2 λ t}` does not increase.
+  -- Step 2: Grönwall comparison gives `(C - c)² ≤ (C₀ - c)² e^{-2 λ t}`.
   set lam := a / M with hlam
-  have hexp := le_of_hasDerivAt_nonneg (g := fun r ↦ -((C r - c) ^ 2 * exp (2 * lam * r)))
-    (g' := fun r ↦ 2 * (C r - c) ^ 2 * (a / (Km + C r) - lam) * exp (2 * lam * r))
-    (fun r hr ↦ by
-      have hKC : Km + C r ≠ 0 := ne_of_gt (by linarith [hnn r hr])
-      refine (((hx r hr).pow 2).mul ((hasDerivAt_id' r).const_mul (2 * lam)).exp).neg.congr_deriv
-        ?_
-      simp only [Pi.pow_apply]
-      field_simp
-      ring)
-    (fun r hr ↦ by
+  have hexp := le_mul_exp_of_deriv_le (k := 2 * lam) hsqd (fun r hr ↦ by
       have h1 : lam ≤ a / (Km + C r) :=
         div_le_div_of_nonneg_left hapos.le (by linarith [hnn r hr]) (hle r hr)
-      have := exp_pos (2 * lam * r)
-      have : 0 ≤ a / (Km + C r) - lam := by linarith
-      positivity)
-    le_rfl ht
-  simp only [mul_zero, exp_zero, mul_one, neg_le_neg_iff] at hexp
+      rw [show 2 * a * (C r - c) ^ 2 / (Km + C r) = 2 * (a / (Km + C r)) * (C r - c) ^ 2 by ring]
+      nlinarith [sq_nonneg (C r - c)]) ht
   have hgoal : (C t - c) ^ 2 ≤ ((C 0 - c) * exp (-lam * t)) ^ 2 :=
-    calc (C t - c) ^ 2 = (C t - c) ^ 2 * exp (2 * lam * t) * exp (-(2 * lam * t)) := by
-          rw [mul_assoc, ← exp_add]; simp
-      _ ≤ (C 0 - c) ^ 2 * exp (-(2 * lam * t)) :=
-          mul_le_mul_of_nonneg_right hexp (exp_pos _).le
+    calc (C t - c) ^ 2 ≤ (C 0 - c) ^ 2 * exp (-(2 * lam) * t) := hexp
       _ = ((C 0 - c) * exp (-lam * t)) ^ 2 := by
           rw [mul_pow, sq (exp _), ← exp_add]
           congr 2
