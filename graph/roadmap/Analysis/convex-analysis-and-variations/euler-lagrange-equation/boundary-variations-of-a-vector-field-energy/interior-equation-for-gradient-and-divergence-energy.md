@@ -1,6 +1,6 @@
 # Interior equation for gradient and divergence energy
 
-For the quadratic vector-field energy $\Phi[u]=\tfrac12\int_\Omega(\alpha|Du|^2+\beta|\operatorname{div}u|^2)\,dx$ with constant coefficients, let $\eta$ vanish on the boundary. The first variation is
+For the quadratic vector-field energy $\Phi[u]=\tfrac12\int_\Omega(\alpha|Du|^2+\beta|\operatorname{div}u|^2)\,dx$ on a smooth bounded domain $\Omega\subset\mathbb R^n$, take $u,\eta:\overline\Omega\to\mathbb R^n$ smooth, $\alpha,\beta\in\mathbb R$ constant, and $\eta=0$ on $\partial\Omega$. The first variation is
 
 $$\delta\Phi[u;\eta]=\int_\Omega[-\alpha\Delta u-\beta\nabla(\operatorname{div}u)]\cdot\eta\,dx.$$
 
@@ -15,9 +15,9 @@ Thus a smooth stationary field satisfies $-\alpha\Delta u-\beta\nabla(\operatorn
 
 ## Proof depends on
 
-- [Strict derivative of the squared norm](../../../hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md): differentiate the squared norms of the matrix of partial derivatives and of its trace.
-- [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md): integrate by parts on each component; the zero boundary variation kills the boundary integral.
-- [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): test each continuous bulk component by bumps supported near an interior point, as in Lemma 10.3.1.
+- [Strict derivative of the squared norm](../../../hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md): use the Euclidean inner product on the array of Jacobian entries and the ordinary square of its trace. The integrand along $u+s\eta$ is a quadratic polynomial in $s$ with integrable coefficients, so integrating its linear coefficient gives the first variation.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): write $P_{kj}=\alpha\partial_j u_k+\beta(\operatorname{div}u)\delta_{kj}$. Apply the divergence formula to the field with $j$th component $\sum_kP_{kj}\eta_k$. The product rule yields the bulk coefficient $-\sum_j\partial_jP_{kj}$; the flux vanishes because $\eta=0$ on the boundary.
+- [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): if one continuous bulk component is nonzero at an interior point, choose a smooth cutoff equal to one on a smaller closed ball and supported in a neighborhood where that component has fixed strict sign. Its square times the corresponding coordinate vector is an admissible test with nonzero pairing, as in Lemma 10.3.1.
 
 ## Sources
 
