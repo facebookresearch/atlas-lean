@@ -31,12 +31,12 @@ example : balance [0, 2, 0] = -1 ∧ ¬ IsTreeWord [0, 2, 0] := by
 example : binaryDegrees (.node (.leaf 8) (.node (.leaf 3) (.leaf 5))) = [2, 0, 2, 0, 0] := rfl
 
 example : Occurs (wordGraph [2, 0, 0]) [2, 0, 2, 0, 0] := by
-  refine ⟨[2, 0, 0], ?_, ⟨SimpleGraph.Iso.refl _⟩, [2, 0], [], rfl⟩
+  refine ⟨[2, 0, 0], ?_, ⟨SimpleGraph.Iso.refl⟩, [2, 0], [], rfl⟩
   unfold IsTreeWord balance
   decide
 
--- At a root with two children, the leaves are not joined to each other.
-example : (wordGraph [2, 0, 0]).Adj 0 2 ∧ ¬ (wordGraph [2, 0, 0]).Adj 1 2 := by
+-- In the cherry the root is joined to both leaves, which are not joined to each other.
+example : ∀ i j : Fin 3, (wordGraph [2, 0, 0]).Adj i j ↔ i ≠ j ∧ (i = 0 ∨ j = 0) := by
   simp only [wordGraph, SimpleGraph.fromRel_adj, reaches, balance]
   decide
 
