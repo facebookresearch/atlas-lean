@@ -15,7 +15,7 @@
 - [TOPP 30: Face size in a graph embedding](face-size-in-a-graph-embedding.md)
 - [TOPP 30: Short facial walks in a parity-embedded thrackle](short-facial-walks-in-parity-embedded-thrackles.md)
 - [TOPP 30: First face charge in the thrackle edge bound](first-face-charge-in-the-thrackle-edge-bound.md)
-- [TOPP 30: Adjacent large faces cannot both have first charge seven](adjacent-large-faces-cannot-both-have-charge-seven.md)
+- [TOPP 30: Adjacent large faces in the thrackle edge bound](adjacent-large-face-charge/README.md)
 - TOPP 34: [Subdividing pseudosegments for extension](subdividing-pseudosegments-for-extension.md)
 - TOPP 39: [Extremal unit and distinct distances](extremal-unit-and-distinct-distances/README.md)
 - TOPP 44: [Three-coloring great-circle arrangements](three-coloring-great-circle-arrangements.md)
