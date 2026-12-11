@@ -10,6 +10,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Probability.Distributions.Exponential
 public import MathlibExt.Probability.Distributions.BinomialEventCount
+import MathlibExt.Probability.Distributions.BinomialMoments
+import Mathlib.Data.Nat.Choose.Cast
 public import Domains.Biology.PopulationGenetics.Coalescent.Topology
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -45,11 +47,11 @@ namespace Parameters
 
 /-- The intrinsic growth rate `λ−μ` of a process with `0 ≤ μ < λ` and `0 < ψ ≤ 1`.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Eq. (3.1). -/
-abbrev growth (p : Parameters) := p.birth - p.death
+def growth (p : Parameters) := p.birth - p.death
 
 /-- The sampled birth rate `ψλ` for `0 ≤ μ < λ` and `0 < ψ ≤ 1`.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Eq. (3.6). -/
-abbrev sampledBirth (p : Parameters) := (p.sampling : ℝ) * p.birth
+def sampledBirth (p : Parameters) := (p.sampling : ℝ) * p.birth
 
 private theorem hr (p : Parameters) : 0 < p.growth := sub_pos.mpr p.supercritical
 private theorem ha (p : Parameters) : 0 < p.sampledBirth :=
@@ -61,7 +63,8 @@ Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.1.1. -/
 noncomputable def survivalDenominator (p : Parameters) (t : ℝ) : ℝ :=
   1 + p.sampledBirth / p.growth * (exp (p.growth * t) - 1)
 
-private theorem one_le_denom (p : Parameters) {t : ℝ} (ht : 0 ≤ t) : 1 ≤ p.survivalDenominator t := by
+private theorem one_le_denom (p : Parameters) {t : ℝ} (ht : 0 ≤ t) :
+    1 ≤ p.survivalDenominator t := by
   exact le_add_of_nonneg_right (mul_nonneg (div_pos p.ha p.hr).le
     (sub_nonneg.mpr (Real.one_le_exp (mul_nonneg p.hr.le ht))))
 
@@ -71,7 +74,8 @@ private theorem denom_pos (p : Parameters) {t : ℝ} (ht : 0 ≤ t) : 0 < p.surv
 /-- The per-lineage death rate `ψλ exp((λ−μ)t) / (1 + ψλ/(λ−μ) (exp((λ−μ)t)−1))`.
 For `0 ≤ μ < λ`, `0 < ψ ≤ 1`, this models the sample genealogy at backward times `t ≥ 0`.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Eq. (1.7). -/
-noncomputable def rate (p : Parameters) (t : ℝ) : ℝ := p.sampledBirth * exp (p.growth * t) / p.survivalDenominator t
+noncomputable def rate (p : Parameters) (t : ℝ) : ℝ :=
+  p.sampledBirth * exp (p.growth * t) / p.survivalDenominator t
 
 /-- The Yule clock `g(t) = log(1 + ψλ/(λ−μ) (exp((λ−μ)t)−1))`.
 For `0 ≤ μ < λ`, `0 < ψ ≤ 1`, this converts nonnegative backward time to unit-rate time.
@@ -102,6 +106,11 @@ private theorem clock_strictMono (p : Parameters) : StrictMonoOn p.clock (Ici 0)
     (mul_lt_mul_of_pos_left hst p.hr)) 1) (div_pos p.ha p.hr)
   linarith
 
+private theorem cancel_affine {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (x : ℝ) :
+    1 + a / b * (1 + b / a * (x - 1) - 1) = x := by
+  field_simp
+  ring
+
 /-- For `0 ≤ μ < λ`, `0 < ψ ≤ 1`, the two explicit clocks are mutual inverses on `[0,∞)`.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Eq. (3.4). -/
 theorem clock_inverses (p : Parameters) :
@@ -110,16 +119,12 @@ theorem clock_inverses (p : Parameters) :
   constructor
   · intro t ht
     rw [inverseClock, clock, exp_log (p.denom_pos ht)]
-    have h : 1 + p.growth / p.sampledBirth * (p.survivalDenominator t - 1) = exp (p.growth * t) := by
-      unfold survivalDenominator
-      field_simp [p.hr.ne', p.ha.ne'] <;> ring
-    rw [h, log_exp, mul_div_cancel_left₀ _ p.hr.ne']
+    rw [survivalDenominator, cancel_affine p.hr.ne' p.ha.ne', log_exp,
+      mul_div_cancel_left₀ _ p.hr.ne']
   · intro u hu
     unfold clock survivalDenominator inverseClock
     rw [mul_div_cancel₀ _ p.hr.ne', exp_log (zero_lt_one.trans_le (p.inverse_arg hu))]
-    calc
-      _ = log (exp u) := by congr 1; field_simp [p.hr.ne', p.ha.ne'] <;> ring
-      _ = u := log_exp u
+    rw [cancel_affine p.ha.ne' p.hr.ne', log_exp]
 
 /-- At any `t ≥ 0`, for `0 ≤ μ < λ` and `0 < ψ ≤ 1`, the derivative of the explicit clock is
 exactly the reconstructed per-lineage rate.
@@ -130,7 +135,7 @@ theorem hasDerivAt_clock (p : Parameters) {t : ℝ} (ht : 0 ≤ t) :
     (p.sampledBirth / p.growth)).const_add 1).log (p.denom_pos ht).ne'
   apply hd.congr_deriv
   unfold rate survivalDenominator
-  field_simp [p.hr.ne'] <;> ring
+  field_simp [p.hr.ne']
 
 /-- On every interval `0 ≤ s ≤ t`, for `0 ≤ μ < λ`, `0 < ψ ≤ 1`, integrating the reconstructed
 per-lineage rate gives `g(t) − g(s)`.
@@ -139,7 +144,8 @@ theorem integral_rate (p : Parameters) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t
     ∫ x in s..t, p.rate x = p.clock t - p.clock s := by
   have hc : ContinuousOn p.rate (Icc s t) := by
     unfold rate
-    exact (by fun_prop : Continuous (fun x : ℝ => p.sampledBirth * exp (p.growth * x))).continuousOn.div
+    have h : Continuous (fun x : ℝ => p.sampledBirth * exp (p.growth * x)) := by fun_prop
+    exact h.continuousOn.div
       (by unfold survivalDenominator; fun_prop) (fun _ hx => (p.denom_pos (hs.trans hx.1)).ne')
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt _ (hc.intervalIntegrable_of_Icc hst)
   rw [uIcc_of_le hst]
@@ -154,7 +160,7 @@ theorem lineage_survival (p : Parameters) {t : ℝ} (ht : 0 ≤ t) :
     exp (-(∫ x in (0 : ℝ)..t, p.rate x)) =
       1 / (1 + p.sampledBirth / p.growth * (exp (p.growth * t) - 1)) := by
   rw [p.integral_rate le_rfl ht, p.clock_zero, sub_zero, clock, exp_neg,
-    exp_log (p.denom_pos ht), one_div]
+    exp_log (p.denom_pos ht), one_div, survivalDenominator]
 
 /-- The complete-sampling parameters have the same `0 ≤ μ < λ` and sampling probability `1`.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.2.1. -/
@@ -211,7 +217,8 @@ theorem time_rescaling {n : ℕ} (p : Parameters) (z : Fin n → ℝ) {t : ℝ} 
     p.complete.integral_rate le_rfl (p.sampling_nonneg ht), Parameters.clock_zero, sub_zero,
     p.clock_inverses.2 t ht, p.clock_complete ht, and_self]
 
-private instance : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure zero_lt_one
+private instance : IsProbabilityMeasure (expMeasure 1) :=
+  isProbabilityMeasure_expMeasure zero_lt_one
 
 /-- The threshold law for `n` lineages is the product of `n` independent rate-one exponential
 laws (including the empty product). A threshold is accumulated hazard, not calendar time.
@@ -229,7 +236,7 @@ private theorem measurable_survivors (n : ℕ) (u : ℝ) :
   have h : (fun z : Fin n → ℝ => survivors z u) =
       fun z => ∑ i, if u < z i then 1 else (0 : ℕ) := by
     funext z
-    simp [survivors, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred, Finset.card_filter]
+    simp only [survivors, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred, Finset.card_filter]
   rw [h]
   exact Finset.measurable_sum _ fun i _ => Measurable.ite
     (measurableSet_lt measurable_const (measurable_pi_apply i)) measurable_const measurable_const
@@ -335,7 +342,7 @@ theorem nextEvent_survival (p : Parameters) {j : ℕ} (hj : 0 < j) {s t : ℝ}
     (hs : 0 ≤ s) (hst : s ≤ t) :
     (expMeasure j).real {e | t < nextEvent p s e} = exp (-(j * ∫ x in s..t, p.rate x)) := by
   have hrate : (0 : ℝ) < j := by exact_mod_cast hj
-  letI := isProbabilityMeasure_expMeasure hrate
+  let := isProbabilityMeasure_expMeasure hrate
   have hd : 0 ≤ p.clock t - p.clock s :=
     sub_nonneg.mpr (p.clock_strictMono.monotoneOn hs (hs.trans hst) hst)
   have hset : {e | t < nextEvent p s e} = Ioi (p.clock t - p.clock s) := by
@@ -343,7 +350,7 @@ theorem nextEvent_survival (p : Parameters) {j : ℕ} (hj : 0 < j) {s t : ℝ}
     have he := add_nonneg (p.clock_nonneg hs) (le_max_left 0 e)
     change t < p.inverseClock (p.clock s + max 0 e) ↔ _
     rw [← p.clock_strictMono.lt_iff_lt (hs.trans hst) (p.inverse_nonneg he),
-      p.clock_inverses.2 _ he, mem_Ioi, ← sub_lt_iff_lt_add', lt_max_iff]
+      p.clock_inverses.2 _ he, Set.mem_Ioi, ← sub_lt_iff_lt_add', lt_max_iff]
     simp [not_lt.mpr hd]
   rw [hset, ← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
     cdf_expMeasure_eq hrate, ite_eq_left hd, sub_sub_cancel, p.integral_rate hs hst]
@@ -388,7 +395,108 @@ theorem parameter_symmetry {p q : Parameters} (hr : p.growth = q.growth)
   have h : p.rate = q.rate := by
     funext x
     simp only [Parameters.rate, Parameters.survivalDenominator, hr, ha]
+  funext t
   simp only [reconstructed, h]
+
+/-- Conditional survival of a tagged pendant edge with `j` lineages remaining from a sample
+of `n ≥ 2`: multiply `C(k−1,2)/C(k,2)` for the mergers from `k = n` down to `max(j,1)+1`.
+Among the `C(k,2)` possible merging pairs exactly `C(k−1,2)` avoid the tagged lineage. The
+last transition, from one lineage to zero, is the origin rather than a pair merger.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Algorithm 1 and Proposition 3.1;
+the conditional product is derived here from uniform random joining. -/
+def pendantUnmerged (j : ℕ) : ℕ → ℝ
+  | 0 => 1
+  | n + 1 => if n + 1 ≤ max 1 j then 1 else
+      (n.choose 2 : ℝ) / ((n + 1).choose 2 : ℝ) * pendantUnmerged j n
+
+private theorem pendantUnmerged_eq {n : ℕ} (hn : 2 ≤ n) (j : ℕ) (hj : j ≤ n) :
+    pendantUnmerged j n = (j.choose 2 : ℝ) / (n.choose 2 : ℝ) := by
+  induction n, hn using Nat.le_induction generalizing j with
+  | base => interval_cases j <;> norm_num [pendantUnmerged]
+  | succ n hn ih =>
+    by_cases h : j ≤ n
+    · rw [pendantUnmerged, ite_eq_right (by omega), ih j h]
+      have h₁ : (n.choose 2 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hn).ne'
+      have h₂ : ((n + 1).choose 2 : ℝ) ≠ 0 :=
+        Nat.cast_ne_zero.mpr (Nat.choose_pos (by omega)).ne'
+      field_simp
+    · have he : j = n + 1 := by omega
+      subst j
+      rw [pendantUnmerged, ite_eq_left (le_max_right _ _), div_self]
+      exact Nat.cast_ne_zero.mpr (Nat.choose_pos (by omega)).ne'
+
+/-- For a sample of size `n ≥ 2`, the tagged pendant-edge CDF mixes the conditional probabilities
+of having already merged over the reconstructed lineage count at backward time `t ≥ 0`.
+Specifically it is `1 − E[pendantUnmerged(Xψ(t), n)]`, for `0 ≤ μ < λ`, `0 < ψ ≤ 1`.
+The pair choice is uniform, so the tagged tip may equally be chosen uniformly.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Algorithm 1 and Proposition 3.1. -/
+noncomputable def pendantCDF (p : Parameters) (n : ℕ) (t : ℝ) : ℝ :=
+  1 - ∫ z, pendantUnmerged (reconstructed p z t) n ∂thresholdLaw n
+
+private theorem survivor_count_law (p : Parameters) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    let q : unitInterval := ⟨exp (-p.clock t), (exp_pos _).le,
+      exp_le_one_iff.mpr (neg_nonpos.mpr (p.clock_nonneg ht))⟩
+    HasLaw (fun z : Fin n → ℝ => reconstructed p z t) (binomial n q) (thresholdLaw n) := by
+  dsimp only
+  let E (i : Fin n) : Set (Fin n → ℝ) := {z | p.clock t < z i}
+  have hE (i : Fin n) : MeasurableSet (E i) := measurable_pi_apply i measurableSet_Ioi
+  have hind : iIndepFun (fun (i : Fin n) (z : Fin n → ℝ) => z i) (thresholdLaw n) :=
+    iIndepFun_pi (μ := fun _ => expMeasure 1) (X := fun _ => id) (fun _ => aemeasurable_id)
+  have hI : iIndepSet E (thresholdLaw n) := (iIndepSet_iff_meas_biInter hE).2 fun s =>
+    hind.measure_inter_preimage_eq_mul s (sets := fun _ => Ioi (p.clock t))
+      (fun _ _ => measurableSet_Ioi)
+  have hp (i : Fin n) : (thresholdLaw n).real (E i) = exp (-p.clock t) := by
+    have he : E i = {z | z i ≤ p.clock t}ᶜ := by ext z; simp [E]
+    rw [he, measureReal_compl (measurableSet_le (measurable_pi_apply i) measurable_const),
+      probReal_univ, exp_threshold_cdf n i (p.clock_nonneg ht), sub_sub_cancel]
+  exact (hI.hasLaw_ncard_binomial hE hp).congr
+    (ae_of_all _ fun z => (time_rescaling p z ht).1)
+
+private theorem pendantCDF_eq (p : Parameters) {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : 0 ≤ t) :
+    pendantCDF p n t = 1 - exp (-p.clock t) ^ 2 := by
+  let X (z : Fin n → ℝ) : ℝ := reconstructed p z t
+  have hmoment := integral_mul_sub_one_of_hasLaw_binomial
+    ((hasLaw_map (X := (Nat.cast : ℕ → ℝ)) (by fun_prop)).fun_comp (survivor_count_law p n ht))
+  have hm : (∫ z, X z * (X z - 1) ∂thresholdLaw n) =
+      (n : ℝ) * (n - 1) * exp (-p.clock t) ^ 2 := hmoment
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  unfold pendantCDF
+  congr 1
+  calc
+    _ = ∫ z, X z * (X z - 1) / ((n : ℝ) * (n - 1)) ∂thresholdLaw n := by
+      apply integral_congr_ae
+      apply ae_of_all
+      intro z
+      have hj : reconstructed p z t ≤ n := by
+        simpa only [reconstructed, survivors, Nat.card_fin] using
+          (Set.ncard_le_card {i : Fin n | (∫ x in (0 : ℝ)..t, p.rate x) < z i})
+      rw [pendantUnmerged_eq hn _ hj, Nat.cast_choose_two, Nat.cast_choose_two]
+      dsimp only [X]
+      ring
+    _ = _ := by
+      rw [integral_div, hm]
+      exact mul_div_cancel_left₀ _ (mul_ne_zero (by linarith) (by linarith))
+
+/-- For `n ≥ 2`, `0 ≤ μ < λ`, `0 < ψ ≤ 1`, `t ≥ 0`, the pendant-edge CDF has density
+`2ψλ(λ−μ)³exp((λ−μ)t) / (ψλ exp((λ−μ)t) − (μ−λ(1−ψ)))³`, without any condition
+relating the sampling fraction to `μ/λ`.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Proposition 3.1. -/
+theorem pendant_density (p : Parameters) {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (pendantCDF p n)
+      (2 * p.sampledBirth * p.growth ^ 3 * exp (p.growth * t) /
+        (p.sampledBirth * exp (p.growth * t) - (p.death - p.birth * (1 - p.sampling))) ^ 3)
+      (Ici 0) t := by
+  have hd := ((p.hasDerivAt_clock ht).neg.exp.pow 2).const_sub 1
+  apply (hd.congr_deriv ?_).hasDerivWithinAt.congr_of_mem (fun x hx => pendantCDF_eq p hn hx) ht
+  have hden : p.sampledBirth * exp (p.growth * t) - (p.death - p.birth * (1 - p.sampling)) =
+      p.growth * p.survivalDenominator t := by
+    unfold Parameters.survivalDenominator
+    rw [mul_add, ← mul_assoc, mul_div_cancel₀ _ p.hr.ne']
+    unfold Parameters.growth Parameters.sampledBirth
+    ring
+  simp only [Pi.neg_apply, Pi.pow_apply, hden, Parameters.clock, exp_neg,
+    exp_log (p.denom_pos ht), Parameters.rate]
+  field_simp [p.hr.ne', (p.denom_pos ht).ne'] <;> ring
 
 end Phylogenetics.Reconstructed
 
