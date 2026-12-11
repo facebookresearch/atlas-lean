@@ -5,7 +5,6 @@ Reversible laws of motion, phase-space flows and velocity-dependent forces in th
 - [Reversible deterministic laws on a finite state space](reversible-laws-on-finite-state-spaces.md)
 - [Liouville's theorem for Hamiltonian flows](liouville-theorem-for-hamiltonian-flows.md)
 - [Lagrangian and Hamiltonian of a charged particle in an electromagnetic field](charged-particle-in-an-electromagnetic-field.md)
-- [Field Hamiltonian for a statically loaded scalar wave](field-hamiltonian-for-a-statically-loaded-scalar-wave.md)
 - [Variational mechanics, Poisson manifolds and Hamilton–Jacobi theory](variational-mechanics-and-noether-theory/README.md)
 - [Coordinate Derivative](coordinate-derivative.md)
 - [Hamiltonian Vector Field](hamiltonian-vector-field.md)
