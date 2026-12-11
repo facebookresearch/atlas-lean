@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Probability.Moments.IntegrableExpMul
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.FieldSimp
@@ -257,6 +258,7 @@ private theorem pgf_eq_gen (k : ℕ) {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) 
     (show |z| ≤ 1 by simpa only [abs_of_nonneg hz.1] using hz.2)
   rw [pgf_def, offspring, ← PMF.toMeasure_map _ _ hm,
     integral_map hm.aemeasurable (measurable_from_nat.aestronglyMeasurable)]
+  simp only [id_eq]
   rw [(r.historyLaw k).integral_eq_tsum _ hi]
   apply tsum_congr
   intro t
@@ -320,7 +322,7 @@ private theorem cap_bound (k : ℕ) : r.cap k ≤ r.cap 0 := by
   apply Summable.tsum_le_tsum _ ((summable_nat_add_iff 1).2 (r.prod_summable k))
     ((summable_nat_add_iff 1).2 (r.prod_summable 0))
   intro n
-  apply Finset.prod_le_prod (fun i _ => (inv_pos.mpr (r.rho_pos (k + i))).le)
+  apply Finset.prod_le_prod₀ (fun i _ => (inv_pos.mpr (r.rho_pos (k + i))).le)
   intro i _
   apply inv_anti₀ (r.rho_pos _)
   simp only [rho, zero_add, Nat.cast_add, add_mul]
@@ -332,7 +334,6 @@ private theorem cap_step (k : ℕ) : r.rho k * r.cap k = r.mutation + r.cap (k +
   rw [(r.prod_summable (k + 1)).tsum_eq_zero_add]
   simp only [ratioProd, range_zero, prod_empty]
   field_simp [(r.rho_pos k).ne']
-  <;> ring
 
 private def markTerm (k : ℕ) (t : Excursion) : ℝ := r.weight t k * marks t
 
@@ -383,7 +384,7 @@ private theorem mean_limit (k : ℕ) : Tendsto (fun d => r.partialM d k) atTop (
 
 private theorem mean_step (k : ℕ) : r.rho k * r.meanMarks k = r.mutation + r.meanMarks (k + 1) := by
   have hg (j : ℕ) : Tendsto (fun d => r.partialG d j 1) atTop (𝓝 1) :=
-    r.gen_one j ▸ r.gen_limit j (z := 1) ⟨zero_le_one, le_rfl⟩
+    by simpa only [r.gen_one] using r.gen_limit j (z := 1) ⟨zero_le_one, le_rfl⟩
   have h := ((tendsto_const_nhds (x := r.mutation)).add ((r.mean_limit (k + 1)).mul (hg k))).add
     ((hg (k + 1)).mul (r.mean_limit k))
   have he := tendsto_nhds_unique ((r.mean_limit k).comp (tendsto_add_atTop_nat 1))
@@ -432,7 +433,7 @@ theorem mean_offspring : GaltonWatson.mean (r.offspring 0).toMeasure = ENNReal.o
   change (∑' t, (marks t : ℝ≥0∞) * ENNReal.ofReal (r.weight t 0)) = _
   calc
     _ = ∑' t, ENNReal.ofReal (r.markTerm 0 t) := tsum_congr fun t => by
-      simp [markTerm, ENNReal.ofReal_mul (r.weight_nonneg t 0), mul_comm]
+      simp [markTerm, mul_comm]
     _ = ENNReal.ofReal (r.meanMarks 0) := he.symm
     _ = _ := by rw [hc]; simp [cap, ratioProd, rho]
 
@@ -452,12 +453,81 @@ Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, §1.2 and Theorem 2.5. -/
 theorem extinction_iff : GaltonWatson.extinctionProb (r.offspring 0).toMeasure = 1 ↔
     r.mutation * ∑' n : ℕ, ∏ i ∈ range (n + 1), (r.death + r.mutation + i * r.coal)⁻¹ ≤ 1 := by
   have hne : (r.offspring 0).toMeasure {1} ≠ 1 := by
-    rw [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _), PMF.apply_eq_one_iff]
+    rw [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)]
     intro h
-    have := r.zero_support
-    simp [h] at this
+    have hs := (PMF.apply_eq_one_iff _ _).1 h
+    have hz := r.zero_support
+    simp [hs] at hz
   rw [GaltonWatson.extinctionProb_eq_one_iff _ hne, r.mean_offspring]
-  exact_mod_cast (ENNReal.ofReal_le_ofReal_iff (by norm_num : (0 : ℝ) ≤ 1))
+  rw [← ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal_iff zero_le_one]
+
+private theorem pow_integrable_of_bound (k : ℕ) {z U : ℝ} (hz : 0 ≤ z)
+    (hU : ∀ d, r.partialG d k z ≤ U) :
+    Integrable (fun n : ℕ => z ^ n) (r.offspring k).toMeasure := by
+  have hn (t : Excursion) : 0 ≤ r.gfTerm k z t := mul_nonneg (r.weight_nonneg t k) (pow_nonneg hz _)
+  have hs : Summable (r.gfTerm k z) := summable_of_sum_le hn (c := U) fun s => by
+    calc
+      _ ≤ r.partialG (s.sup height) k z := sum_le_sum_of_subset_of_nonneg
+        (fun t ht => (mem_levels _ _).2 (le_sup ht)) (fun t _ _ => hn t)
+      _ ≤ U := hU _
+  refine ⟨measurable_from_nat.aestronglyMeasurable, (hasFiniteIntegral_iff_ofReal
+    (ae_of_all _ (fun n : ℕ => pow_nonneg hz n))).2 ?_⟩
+  rw [r.lintegral_offspring]
+  have hw (t : Excursion) : ENNReal.ofReal (z ^ marks t) * ENNReal.ofReal (r.weight t k) =
+      ENNReal.ofReal (r.gfTerm k z t) := by
+    rw [gfTerm, ENNReal.ofReal_mul (r.weight_nonneg t k), mul_comm]
+  simp_rw [hw]
+  rw [← ENNReal.ofReal_tsum_of_nonneg hn hs]
+  exact ENNReal.ofReal_lt_top
+
+/-- For positive `α, β, μ` there is an `ε > 0` for which `exp(εM)` is integrable, where
+`M` counts the mutations of the founding color before its last lineage disappears.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Corollary 2.7(i). -/
+theorem exists_exponential_moment : ∃ ε : ℝ, 0 < ε ∧
+    Integrable (fun n : ℕ => Real.exp (ε * n)) (r.offspring 0).toMeasure := by
+  let B := 1 + r.cap 0
+  have hB : 0 < B := by dsimp [B]; linarith [r.cap_nonneg 0]
+  let e := r.mutation / (2 * B ^ 2)
+  have he : 0 < e := div_pos r.mutation_pos (by positivity)
+  let z := 1 + e / 2
+  have hz : 1 < z := by dsimp [z]; linarith
+  have heB : e * B ^ 2 = r.mutation / 2 := by dsimp [e]; field_simp [hB.ne']
+  have hU (d k : ℕ) : r.partialG d k z ≤ 1 + e * r.cap k := by
+    induction d generalizing k with
+    | zero => simp only [partialG, levels, sum_empty]; linarith [mul_nonneg he.le (r.cap_nonneg k)]
+    | succ d ih =>
+      have hmul := mul_le_mul (ih (k + 1)) (ih k) (r.partialG_nonneg d k (zero_lt_one.trans hz).le)
+        (show 0 ≤ 1 + e * r.cap (k + 1) by linarith [mul_nonneg he.le (r.cap_nonneg (k + 1))])
+      have hb (j : ℕ) : r.cap j ≤ B := by dsimp [B]; linarith [r.cap_bound j]
+      have hsq : r.cap (k + 1) * r.cap k ≤ B ^ 2 := by
+        rw [sq]; exact mul_le_mul (hb _) (hb _) (r.cap_nonneg _) hB.le
+      have hh := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsq he.le) he.le
+      have heq := congrArg (fun x : ℝ => e * x) (r.cap_step k)
+      have heq' := congrArg (fun x : ℝ => e * x) heB
+      have hrate : r.death + k * r.coal + r.mutation = r.rho k := by unfold rho; ring
+      rw [partialG_step, div_le_iff₀ (by linarith [r.rho_pos k])]
+      dsimp [z]
+      nlinarith only [hmul, hh, heq, heq', hrate]
+  refine ⟨Real.log z, Real.log_pos hz, ?_⟩
+  have hx (n : ℕ) : Real.exp (Real.log z * n) = z ^ n := by
+    rw [mul_comm, Real.exp_nat_mul, Real.exp_log (zero_lt_one.trans hz)]
+  simp_rw [hx]
+  exact r.pow_integrable_of_bound 0 (zero_lt_one.trans hz).le (fun d => hU d 0)
+
+/-- With positive `α, β, μ`, the offspring count `M` of a single color has an integrable
+`p`th power for every natural `p`, in particular an integrable square when `p = 2`.
+
+Sources: derived from Bienvenu and Duchamps, arXiv:2211.02407v2, Corollary 2.7(i). -/
+theorem integrable_offspring_pow (p : ℕ) :
+    Integrable (fun n : ℕ => (n : ℝ) ^ p) (r.offspring 0).toMeasure := by
+  obtain ⟨ε, hε, hpos⟩ := r.exists_exponential_moment
+  apply ProbabilityTheory.integrable_pow_of_integrable_exp_mul hε.ne' hpos _ p
+  apply Integrable.of_bound measurable_from_nat.aestronglyMeasurable 1
+  apply ae_of_all
+  intro n
+  simp only [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
+  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hε.le) (Nat.cast_nonneg n)
 
 end Rates
 
