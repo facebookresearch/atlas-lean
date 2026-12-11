@@ -21,7 +21,7 @@ For $n = 1$ the problem is decidable (Proposition 7 of the source). For recursiv
 
 ## Proof depends on
 
-- [Isomorphism of automatic equivalence structures is Π⁰₁-complete](isomorphism-of-automatic-equivalence-structures.md)
+- [Isomorphism to a fixed automatic tree of height two is Π⁰₁-hard](fixed-height-two-tree-isomorphism-hardness.md)
 
 ## Expansion
 
