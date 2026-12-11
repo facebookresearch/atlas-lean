@@ -108,7 +108,7 @@ example (m : Column) :
     have hright : l ∈ Icc (500 : ℝ) 700 := ⟨hmid.1, by linarith [hmid.2]⟩
     simp [a, b, darkOverlap, hleft, hright] at hl
   have hz : visible (Icc (500 : ℝ) 600) = 0 := by
-    simpa only [not_not, setOf_mem_eq] using ae_iff.mp hn
+    simpa only [not_not, ofPred_mem_eq] using ae_iff.mp hn
   have hsub : Icc (500 : ℝ) 600 ⊆ Icc 400 700 :=
     Icc_subset_Icc (by norm_num) (by norm_num)
   norm_num [visible, Measure.restrict_apply measurableSet_Icc, inter_eq_left.mpr hsub,
