@@ -1,5 +1,6 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/README.md"}], "id": "af_d681d2aaeffae7143bf43e1c"}
 {"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md"}], "id": "af_8bade769575af03d5163d9f2", "extensions": {"org.atlas-wiki": {"kind": "structure"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/abelian-varieties/abelian-variety.md"}], "id": "af_dbe9d7e574584dddb4ba6b09", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/abelian-varieties/abelian-varieties-are-projective.md"}], "id": "af_33b4d50eb8b07f926bdf6972", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/abelian-varieties/deformations-and-p-divisible-groups/README.md"}], "id": "af_289f12c7072ef2c30df464f7"}
 {"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/abelian-varieties/deformations-and-p-divisible-groups/crystalline-nature-of-the-de-rham-cohomology-of-abelian-schemes.md"}], "id": "af_0422cc6ee47987a58c4b4776", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
