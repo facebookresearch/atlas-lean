@@ -22,8 +22,8 @@ as $x_h$ ranges over the homogeneous solutions. For $n=1$ the zero-derivative li
 
 ## Expansion
 
-Attach the identification of the first coordinate of the companion evolution with initial vector $(0,\ldots,0,1)$ as the normalized scalar kernel in (3.57), pp. 74–76.
+Supply the reduction of the normalized scalar kernel to the first coordinate of the companion evolution in (3.48); proving (3.57) is posed as an exercise in Problem 3.21, p. 80.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=86), AMS Graduate Studies in Mathematics 140, §3.3, (3.56)–(3.57), p. 75 and the kernel initial conditions at the top of p. 76; companion system (3.51), p. 74; §3.2, (3.48), p. 72.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=86), AMS Graduate Studies in Mathematics 140, §3.3, (3.56)–(3.57), pp. 75–76, states the representation and the kernel's initial derivatives. Its proof is posed as an exercise in Problem 3.21, p. 80; for the reduction suggested there see the companion matrix (3.51), p. 74, and the system formula (3.48), p. 72.
