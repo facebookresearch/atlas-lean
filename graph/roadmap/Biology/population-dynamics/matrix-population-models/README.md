@@ -35,3 +35,4 @@
 - [Log-norm of the fixed-density product](log-norm-mat-product.md)
 - [Population trajectory](traj.md)
 - [Trajectory of a density-independent model](traj-eq-mat-product-mul-vec.md)
+- [Inhomogeneous absorbing Markov chain of a stage-structured model](is-stage-chain.md)
