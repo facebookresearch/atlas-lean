@@ -130,6 +130,14 @@ private lemma charpoly_of_power_traces (A : Module.End K V) (B : Module.End K W)
   have hh := congrArg (reflect (finrank K W)) he
   simpa only [reflect_reflect, M, N, LinearMap.charpoly_toMatrix] using hh
 
+/-!
+Source: A. Rojas León, *An effective criterion for finite monodromy of ℓ-adic sheaves*,
+[arXiv:2207.07155v1](https://arxiv.org/pdf/2207.07155v1), proof of Theorem 4, p. 5, invokes
+Deligne's Lemma 2.9 to identify geometrically constant factors from consecutive Frobenius traces.
+The conjugacy criterion below over an arbitrary characteristic-zero field, without a splitting
+hypothesis, is derived here.
+-/
+
 include charZero finiteV finiteW in
 /-- **Deligne, Lemma 2.9**, in terms of linear conjugacy: two invertible
 semisimple endomorphisms on spaces of dimensions at most `r` are linearly
