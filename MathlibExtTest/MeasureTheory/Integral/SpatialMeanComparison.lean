@@ -15,11 +15,12 @@ import MathlibExt.MeasureTheory.Integral.SpatialMeanComparison
 open MeasureTheory Filter
 open scoped ENNReal
 
-example {X : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure ν] (b : ℝ) :
-    (∫ _ : X, b ∂ν) ^ 2 ≤ ∫ _ : X, b ^ 2 ∂ν := by
-  simpa using quadratic_mean_le_integral_of_ae_le (ν := ν) (u := fun _ => b)
-    (r := fun _ => b ^ 2) (A := 1) (B := 0) zero_le_one (integrable_const _)
-    (integrable_const _) (integrable_const _) (.of_forall fun _ => by simp)
+example {X : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure ν] {u : X → ℝ}
+    (hu : Integrable u ν) (h₂ : Integrable (fun x => u x ^ 2) ν) :
+    (∫ x, u x ∂ν) ^ 2 ≤ ∫ x, u x ^ 2 ∂ν := by
+  simpa only [one_mul, zero_mul, sub_zero] using
+    quadratic_mean_le_integral_of_ae_le (A := 1) (B := 0) zero_le_one hu h₂ h₂
+      (.of_forall fun _ => by simp)
 
 example {X ι : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure ν]
     {u : ι → X → ℝ} {l : Filter ι} (h : limsup (fun t => eLpNorm (u t) 1 ν) l = ⊤) :
