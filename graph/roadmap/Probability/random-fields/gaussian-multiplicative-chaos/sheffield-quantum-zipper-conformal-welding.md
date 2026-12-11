@@ -31,7 +31,8 @@ Break this conformal-welding theorem into intermediate results:
 - [Quantum surfaces, $\alpha$-quantum cones, and $\alpha$-quantum wedges](quantum-wedge-and-quantum-cone.md)
 - [Liouville quantum gravity boundary length measure](lqg-boundary-length-measure.md)
 - [Rohde–Schramm theorem on existence of the chordal $\mathrm{SLE}_\kappa$ trace](../../percolation/schramm-loewner-evolution/rohde-schramm-existence-of-sle-trace.md)
-- [Schramm–Sheffield coupling of $\mathrm{SLE}_4$ as a GFF level line](../../percolation/schramm-loewner-evolution/sle-gff-coupling-level-lines.md)
+- [Conditional GFF law along chordal SLE4](../../percolation/schramm-loewner-evolution/sle4-conditional-gff-coupling.md)
+- [The Gaussian free field determines its SLE4 level line](../../percolation/schramm-loewner-evolution/sle4-level-line-determined-by-gff.md)
 
 ## Sources
 
