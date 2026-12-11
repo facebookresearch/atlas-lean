@@ -6,7 +6,9 @@ The different in a tower through the upper numbering, Sen's filtration theorem, 
 - [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md)
 - [Ramification groups after completed unramified base change](ramification-groups-after-completed-unramified-base-change.md)
 - [Completed unramified base change](completed-unramified-base-change/README.md), the steps of the previous page
-- [Reduction of a totally ramified extension to a quasi-finite residue field](reduction-to-a-quasi-finite-residue-field.md)
+- [Reduction of a totally ramified extension to a quasi-finite residue field](reduction-of-a-totally-ramified-extension-to-a-quasi-finite-residue-field.md)
+- [Descent of a totally ramified extension to a quasi-finite residue field](descent-to-a-quasi-finite-residue-field.md)
+- [Ramification groups after a base change that keeps a uniformizer](ramification-groups-after-a-base-change-that-keeps-a-uniformizer.md)
 - [Units and the upper ramification groups under the reciprocity map](units-and-upper-ramification-groups-under-the-reciprocity-map.md)
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md)
 - [Lower bound for the lower ramification break of a small abelian p-extension](lower-bound-for-small-abelian-p-extensions.md)
