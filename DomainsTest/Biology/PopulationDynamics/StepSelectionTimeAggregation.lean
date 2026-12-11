@@ -30,7 +30,7 @@ example : ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ τ : NNReal, 0 < τ → (τ :
       step (fun z => z ^ 2 + 1) (2 * τ) y x - 1| ≤ C * τ := by
   have hw : deriv (fun z : ℝ => z ^ 2 + 1) = fun z => 2 * z := by
     ext z
-    simpa using (((hasDerivAt_pow 2 z).add_const 1).deriv)
+    simp
   simpa only [one_mul, mul_pow, NNReal.sq_sqrt] using
     two_step_asymptotic_robustness (w := fun z => z ^ 2 + 1) (by fun_prop)
       (by rw [hw]; fun_prop) (M := 2) (L := 1) (by intro t; rw [hw]; simp)
