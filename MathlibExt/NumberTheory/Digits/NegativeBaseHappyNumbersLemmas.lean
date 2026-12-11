@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Int.Parity
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Finset.Image
