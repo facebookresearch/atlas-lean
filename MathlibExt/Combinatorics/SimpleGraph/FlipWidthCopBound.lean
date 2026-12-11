@@ -32,8 +32,11 @@ variable {V : Type*}
 labels, including pairs of equal labels. A flip toggles adjacency for distinct vertices exactly
 when their label pair is chosen. The nonempty fibers of the labelling form the partition.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§5, before Remark 5.1, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§2 and §2.1, p. 3](https://arxiv.org/pdf/2306.15206v3#page=3),
+for flips of a finite simple graph relative to a partition. The labelling formulation on an
+arbitrary vertex type is not stated there. -/
 @[expose] public def IsPartitionFlip (G H : SimpleGraph V) {P : Type*} (part : V → P) : Prop :=
   ∃ t : P → P → Prop, Std.Symm t ∧ ∀ x y,
     H.Adj x y ↔ x ≠ y ∧ ¬(G.Adj x y ↔ t (part x) (part y))
@@ -42,8 +45,11 @@ Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
 chosen unordered pairs of parts of a partition into at most $k$ parts. Within a chosen diagonal
 pair, only adjacency between distinct vertices is toggled.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§5, before Remark 5.1, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§2 and §2.1, p. 3](https://arxiv.org/pdf/2306.15206v3#page=3),
+for finite simple graphs and positive $k$. The formulation permits unused labels and also covers
+$k=0$ and arbitrary vertex types; these conventions are not stated there. -/
 @[expose] public def IsKFlip (G H : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ part : V → Fin k, G.IsPartitionFlip H part
 
@@ -89,8 +95,12 @@ private lemma isolate_finset (G : SimpleGraph V) (S : Finset V) {k : ℕ} (hk : 
 vertices, removing precisely the edges incident to $S$, on the original vertex set, produces a
 $(k+2^k)$-flip of $G$.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[proof of Lemma 5.5, p. 20](https://arxiv.org/pdf/2302.00352v3#page=21). -/
+Source: H. Buffière, R. Campbell, K. Hendrey and S. Oum, *Blind cop-width and balanced minors of
+graphs*,
+[§5.1, proof of Lemma 5.3, p. 15](https://arxiv.org/pdf/2511.22278v1#page=15),
+for isolating the occupied vertices using singleton parts and at most $2^k$ other parts, without
+adding edges. The lemma concerns a blind game; only its single-position construction is used
+here. -/
 public theorem isKFlip_isolate [Finite V] (G : SimpleGraph V) (S : Set V) {k : ℕ}
     (hk : S.ncard ≤ k) : G.IsKFlip ((⊤ : G.Subgraph).induce Sᶜ).spanningCoe (k + 2 ^ k) := by
   classical
@@ -103,8 +113,12 @@ vertex. A winning move announces at most $k$ destinations; every robber path of 
 $r$ avoiding the cops stationary in both sets must end in capture or another winning position.
 Staying put is allowed; infinite radius allows paths of any finite length.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§4, Definition 4.1 and preceding paragraph, p. 16](https://arxiv.org/pdf/2302.00352v3#page=17). -/
+Source: H. Buffière, R. Campbell, K. Hendrey and S. Oum, *Blind cop-width and balanced minors of
+graphs*,
+[§2.3, Definition 2.2 and the visible game, pp. 5–6](https://arxiv.org/pdf/2511.22278v1#page=5),
+for the path avoiding consecutive cop sets’ intersection and the information available to both
+players. The general position predicate, unrestricted vertex type and radius-zero convention are
+not stated there. -/
 public inductive CopWinning (G : SimpleGraph V) (r : ℕ∞) (k : ℕ) : Finset V → V → Prop where
   | move {old : Finset V} {v : V} (dest : Finset V) (budget : dest.card ≤ k)
       (answer : ∀ w, (∃ p : G.Walk v w, p.IsPath ∧ (p.length : ℕ∞) ≤ r ∧
@@ -116,8 +130,12 @@ $k$-flip of the original graph. After seeing it, the runner may move up to dista
 current graph, including staying put. Every reply must end at an isolated vertex in the new
 graph or leave another winning position. Infinite radius permits paths of any finite length.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§5, game preceding Definition 5.2, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§2.1, p. 3](https://arxiv.org/pdf/2306.15206v3#page=3),
+for the order of play, movement in the preceding graph and capture by isolation on finite graphs
+at positive or infinite radius. The general position predicate, unrestricted vertex type and
+radius-zero convention are not stated there. -/
 public inductive FlipWinning (G : SimpleGraph V) (r : ℕ∞) (k : ℕ) : SimpleGraph V → V → Prop where
   | move {old : SimpleGraph V} {v : V} (next : SimpleGraph V) (legal : G.IsKFlip next k)
       (answer : ∀ w, (∃ p : old.Walk v w, p.IsPath ∧ (p.length : ℕ∞) ≤ r) →
@@ -168,8 +186,11 @@ private lemma flips_can_win [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
 helicopter cops that can catch the robber from any starting vertex, initially with no cops on
 the ground. The robber has the stated radius, possibly infinite.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 4.1, p. 16](https://arxiv.org/pdf/2302.00352v3#page=17). -/
+Source: H. Buffière, R. Campbell, K. Hendrey and S. Oum, *Blind cop-width and balanced minors of
+graphs*,
+[§2.3, Definition 2.2 and the visible game, pp. 5–6](https://arxiv.org/pdf/2511.22278v1#page=5),
+for the minimum number of cops in the visible game, including unbounded speed. The radius-zero
+and empty-graph conventions here are not specified there. -/
 public noncomputable def copWidth [Finite V] (G : SimpleGraph V) (r : ℕ∞) : ℕ :=
   by classical exact Nat.find (cops_can_win G r)
 
@@ -177,16 +198,22 @@ public noncomputable def copWidth [Finite V] (G : SimpleGraph V) (r : ℕ∞) : 
 of parts with which the flipper can win from every starting vertex. In the first round the
 runner moves on the original graph; each later move uses the preceding flip.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 5.2, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§2.1, p. 3](https://arxiv.org/pdf/2306.15206v3#page=3),
+for the minimum positive winning width at positive or infinite radius. The radius-zero and
+empty-graph conventions here are not specified there. -/
 public noncomputable def flipWidth [Finite V] (G : SimpleGraph V) (r : ℕ∞) : ℕ :=
   by classical exact Nat.find (flips_can_win G r)
 
 /-- **Winning budget for helicopter cops.** On a finite simple graph the cop-width at radius $r$
 is a winning budget from every initial robber position and is no larger than any other such budget.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 4.1, p. 16](https://arxiv.org/pdf/2302.00352v3#page=17). -/
+Source: H. Buffière, R. Campbell, K. Hendrey and S. Oum, *Blind cop-width and balanced minors of
+graphs*,
+[§2.3, Definition 2.2 and the visible game, pp. 5–6](https://arxiv.org/pdf/2511.22278v1#page=5),
+for defining visible cop-width by a minimum. The least-budget assertion with the radius-zero and
+empty-graph conventions is not stated there and is proved here. -/
 public theorem copWidth_isLeast [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
     IsLeast {k : ℕ | ∀ v, G.CopWinning r k ∅ v} (G.copWidth r) := by
   classical exact ⟨Nat.find_spec (cops_can_win G r), fun _ => Nat.find_min' (cops_can_win G r)⟩
@@ -194,8 +221,11 @@ public theorem copWidth_isLeast [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
 /-- **Winning part budget for flips.** On a finite simple graph the flip-width at radius $r$ is
 the least positive part budget at which the flipper wins from every initial runner position.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 5.2, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§2.1, p. 3](https://arxiv.org/pdf/2306.15206v3#page=3),
+for defining flip-width by the minimum winning positive budget. The least-budget assertion
+including radius zero and the empty graph is not stated there and is proved here. -/
 public theorem flipWidth_isLeast [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
     IsLeast {k : ℕ | 1 ≤ k ∧ ∀ v, G.FlipWinning r k G v} (G.flipWidth r) := by
   classical exact ⟨Nat.find_spec (flips_can_win G r), fun _ => Nat.find_min' (flips_can_win G r)⟩
@@ -205,8 +235,11 @@ attribute [local instance] MetaMathlibExt.FinGraph.fin
 /-- **Bounded flip-width of a graph class.** At every finite radius $r$, the radius-$r$
 flip-widths of the finite graphs in the class admit a common bound depending only on $r$.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 5.3, p. 20](https://arxiv.org/pdf/2302.00352v3#page=21). -/
+Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
+flip-width at most 2*,
+[§1, p. 1](https://arxiv.org/pdf/2306.15206v3#page=1),
+for a bound depending on each positive finite radius. Radius zero in the definition here is not
+specified there. -/
 @[expose] public def _root_.MetaMathlibExt.FinGraph.BoundedFlipWidth
     (C : Set MetaMathlibExt.FinGraph) : Prop :=
   ∀ r : ℕ, ∃ k : ℕ, ∀ G ∈ C, G.G.flipWidth r ≤ k
@@ -215,8 +248,11 @@ Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
 including zero and infinity, if $k$ helicopter cops can win then $\mathrm{fw}_r(G)\le k+2^k$.
 In particular the same bound holds with $k=\operatorname{copwidth}_r(G)$.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Lemma 5.5, inequality (3), p. 20](https://arxiv.org/pdf/2302.00352v3#page=21). -/
+Source: R. Hickingbotham, *Cop-Width, Flip-Width and Strong Colouring Numbers*,
+[§2, Lemma 7, p. 6](https://arxiv.org/pdf/2309.05874v3#page=6),
+for the visible-game bound $k+\pi_G(k)$ at positive finite radius and positive budget, where
+$\pi_G(k)$ counts distinct neighborhood profiles. The displayed $k+2^k$ form covering zero
+budget, radius zero and infinite radius is not stated there and is proved here. -/
 public theorem flipWidth_le_copWidth_add_pow [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
     (∀ k : ℕ, (∀ v, G.CopWinning r k ∅ v) → G.flipWidth r ≤ k + 2 ^ k) ∧
       G.flipWidth r ≤ G.copWidth r + 2 ^ G.copWidth r := by
