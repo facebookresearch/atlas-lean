@@ -616,7 +616,7 @@ private theorem freq_real (b : ℝ) (γ : {r : ℝ // 0 < r}) (η : ℝ) :
   rw [circleMap_zero, ofReal_one, one_mul]
   apply (div_eq_iff (freq_den b γ η)).mpr
   change _ = e * _
-  rw [← hp, ← hm, ← mul_assoc, he]
+  rw [← hp, ← hm, ← he, mul_assoc]
 
 private theorem freq_pole (b : ℝ) (γ : {r : ℝ // 0 < r}) :
     frequencyDisk b γ (b + I * γ.val) = 0 := by simp [frequencyDisk]
@@ -633,7 +633,9 @@ private theorem cauchy_circle {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     have h := (Real.hasDerivAt_arctan ((η - b) / γ.val)).comp η
       (((hasDerivAt_id' η).sub_const b).div_const γ.val)
     apply (h.const_mul 2).congr_deriv
-    simp only [d, cauchyPDFReal_def, Real.toNNReal_of_nonneg γ.property.le]
+    change 2 * (1 / (1 + ((η - b) / γ.val) ^ 2) * (1 / γ.val)) =
+      2 * π * (π⁻¹ * (γ.val.toNNReal : ℝ) * ((η - b) ^ 2 + (γ.val.toNNReal : ℝ) ^ 2)⁻¹)
+    rw [Real.coe_toNNReal _ γ.property.le]
     field_simp [γ.property.ne'] <;> ring
   have hm : Monotone θ := by
     intro u v huv
@@ -652,7 +654,7 @@ private theorem cauchy_circle {E : Type*} [NormedAddCommGroup E] [NormedSpace �
       ring
   let g := fun s : ℝ ↦ G (circleMap 0 1 s)
   have hsub := integral_image_eq_integral_deriv_smul_of_monotoneOn MeasurableSet.univ
-    (fun η _ ↦ (hd η).hasDerivWithinAt) hm.monotoneOn (fun s ↦ (2 * π)⁻¹ • g s)
+    (fun η _ ↦ (hd η).hasDerivWithinAt) (hm.monotoneOn _) (fun s ↦ (2 * π)⁻¹ • g s)
   rw [hi, Measure.restrict_univ] at hsub
   have hmass (η : ℝ) : d η * (2 * π)⁻¹ = cauchyPDFReal b γ.val.toNNReal η := by
     dsimp [d]
@@ -714,6 +716,35 @@ private theorem pulse_lorentzian (b : ℝ) (γ : {r : ℝ // 0 < r}) (n : ℕ) {
       rw [Real.circleAverage_fun_smul, ← hav]
       exact congrArg (fun r : ℝ ↦ pulseScale n • r) hre
     _ = _ := rfl
+
+/-- Averaging the conditional Poisson densities first in phase and then over real Lorentzian
+excitabilities gives the population order for the first phasor moment and `Hₙ` of that order
+for the pulse moment. Thus the input in the field is an actual two-variable average.
+
+Hypotheses:
+* The Lorentzian half-width is positive.
+* The conditional order profile is disk-holomorphic and continuous on the closed disk.
+* For every real excitability its conditional order has norm strictly less than one, so its
+  phase law is a Poisson density rather than a synchronized point mass.
+
+Sources: Laing and Omel'chenko (2023), §1, Eqs. (4)–(5); Ott and Antonsen (2008), Eqs. (7)–(8). -/
+theorem lorentzian_conditional_moments (b : ℝ) (γ : {r : ℝ // 0 < r}) (n : ℕ) {F : ℂ → ℂ}
+    (hF : DiffContOnCl ℂ F (ball 0 1)) (hρ : ∀ η : ℝ, ‖F (frequencyDisk b γ η)‖ < 1) :
+    let ρ := fun η : ℝ ↦ poissonDensity ((starRingEnd ℂ) (F (frequencyDisk b γ η)))
+    (∫ η : ℝ, cauchyPDFReal b γ.val.toNNReal η • localOrder (ρ η)) = populationOrder b γ F ∧
+      (∫ η : ℝ, cauchyPDFReal b γ.val.toNNReal η *
+        ∫ θ in (0 : ℝ)..2 * π, ρ η θ * pulse n θ) = meanPulse n (populationOrder b γ F) := by
+  intro ρ
+  constructor
+  · apply integral_congr_ae
+    apply Filter.Eventually.of_forall
+    intro η
+    apply congrArg (fun a : ℂ ↦ cauchyPDFReal b γ.val.toNNReal η • a)
+    simpa only [localOrder, ρ, conj_conj] using
+      (Domains.Biology.Neuroscience.OttAntonsenDensity.poissonDensity_moments
+        ((starRingEnd ℂ) (F (frequencyDisk b γ η))) (by simpa using hρ η)).2.2
+  · simp only [ρ, integral_pulse_poissonDensity n (hρ _), pulse_lorentzian b γ n hF,
+      populationOrder_eq_upper_pole b γ hF, freq_pole]
 
 /-- Equation (4) **for the integral over real excitabilities**. In Cayley frequency coordinates,
 let `F(s,y,w)` be the conditional first moment, `Z(s,y)` its Lorentzian average and `P(y)`
