@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.MinimalVertexCutsGrowthErdosProblem150Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #150, https://www.erdosproblems.com/150 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006742 (`EP-150`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006742 (`EP-150`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A minimal cut is an inclusion-minimal set `T` with `G - T` not connected (an empty graph or a single
 vertex counts as connected, so a disconnected graph has the single minimal cut `∅`). `c(n)` is a

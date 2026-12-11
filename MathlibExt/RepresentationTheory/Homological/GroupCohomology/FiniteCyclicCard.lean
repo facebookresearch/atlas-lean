@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -123,9 +123,10 @@ private theorem natCard_homology_normHomCompSub_eq [Finite A] :
 
 end GroupCohomologyFiniteCyclicCardAux
 
-/-- For a finite cyclic group `G` and a finite `G`-module `A` over a
-commutative ring in the same universe, the first and second group
-cohomology groups are finite of equal cardinality. -/
+/-- **Equal sizes of H¹ and H² for finite cyclic groups with finite coefficients.** Let `k` be a
+commutative ring, `G` a finite cyclic group, and `A` a `k`-linear representation of `G` whose
+underlying set is finite. Then the cohomology groups `H¹(G, A)` and `H²(G, A)` are finite and have
+the same cardinality. -/
 public theorem groupCohomology.natCard_H1_eq_natCard_H2_of_finite
     {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G] [IsCyclic G]
     (A : Rep k G) [Finite A] :

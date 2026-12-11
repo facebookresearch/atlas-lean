@@ -163,6 +163,48 @@ private lemma hasDerivAt_mul_inv_sub (r a y : ℂ) (hya : y ≠ a) :
   field_simp [sub_ne_zero.mpr hya]
   simp
 
+private lemma scaled_ratio_eq (F G H : Polynomial ℂ) (a u : ℂ) (k : ℕ)
+    (hfactor : (Polynomial.X - Polynomial.C a) ^ k * H = F)
+    (r : ℝ) (hr : r ≠ 0)
+    (hH : H.eval (a + (r : ℂ) * u) ≠ 0) :
+    ((r : ℂ) ^ k) *
+        (G.eval (a + (r : ℂ) * u) / F.eval (a + (r : ℂ) * u)) =
+      G.eval (a + (r : ℂ) * u) /
+        (u ^ k * H.eval (a + (r : ℂ) * u)) := by
+  have hFeval : F.eval (a + (r : ℂ) * u) =
+      (((r : ℂ) * u) ^ k) * H.eval (a + (r : ℂ) * u) := by
+    rw [← hfactor, Polynomial.eval_mul, Polynomial.eval_pow]
+    simp
+  rw [hFeval, mul_pow]
+  have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr
+  field_simp [hrc]
+
+/-- If `F` and `G` have real coefficients, `F ≠ 0`, and `a` is real, there is a polynomial
+`H` such that `(X - C a) ^ F.rootMultiplicity a * H = F`, `H.eval a ≠ 0`, and
+`G.eval a / H.eval a` is real. -/
+private lemma exists_cofactor_with_real_eval_ratio
+    (F G : Polynomial ℂ) (hF0 : F ≠ 0)
+    (hFreal : F.map (starRingEnd ℂ) = F)
+    (hGreal : G.map (starRingEnd ℂ) = G) (a : ℂ) (ha : a.im = 0) :
+    ∃ H : Polynomial ℂ,
+      (Polynomial.X - Polynomial.C a) ^ F.rootMultiplicity a * H = F ∧
+        H.eval a ≠ 0 ∧ (G.eval a / H.eval a).im = 0 := by
+  let H := F /ₘ (Polynomial.X - Polynomial.C a) ^ F.rootMultiplicity a
+  have hastar : (starRingEnd ℂ) a = a := by
+    apply Complex.ext <;> simp [ha]
+  have hHreal : H.map (starRingEnd ℂ) = H := by
+    dsimp only [H]
+    rw [Polynomial.map_divByMonic _ (Polynomial.monic_X_sub_C a |>.pow _)]
+    rw [hFreal]
+    congr 2
+    rw [Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C,
+      hastar]
+  refine ⟨H, Polynomial.pow_mul_divByMonic_rootMultiplicity_eq F a,
+    Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero a hF0, ?_⟩
+  rw [Complex.div_im, eval_im_eq_zero_of_map_star_eq_self G hGreal a ha,
+    eval_im_eq_zero_of_map_star_eq_self H hHreal a ha]
+  simp
+
 private lemma pick_rootMultiplicity_le_one_of_eval_ne_zero
     (F G : Polynomial ℂ) (hF0 : F ≠ 0)
     (hFreal : F.map (starRingEnd ℂ) = F)
@@ -175,28 +217,11 @@ private lemma pick_rootMultiplicity_le_one_of_eval_ne_zero
   have hkpos : 0 < k := (Polynomial.rootMultiplicity_pos hF0).2 haroot
   by_contra hnot
   have hk2 : 2 ≤ k := by omega
-  let H := F /ₘ (Polynomial.X - Polynomial.C a) ^ k
-  have hfactor : (Polynomial.X - Polynomial.C a) ^ k * H = F := by
-    exact Polynomial.pow_mul_divByMonic_rootMultiplicity_eq F a
-  have hHa : H.eval a ≠ 0 :=
-    Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero a hF0
-  have hastar : (starRingEnd ℂ) a = a := by
-    apply Complex.ext <;> simp [ha]
-  have hHreal : H.map (starRingEnd ℂ) = H := by
-    dsimp only [H]
-    rw [Polynomial.map_divByMonic _ (Polynomial.monic_X_sub_C a |>.pow k)]
-    rw [hFreal]
-    congr 2
-    rw [Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C,
-      hastar]
+  obtain ⟨H, hfactor, hHa, hGHim⟩ :=
+    exists_cofactor_with_real_eval_ratio F G hF0 hFreal hGreal a ha
   let c := G.eval a / H.eval a
   have hc0 : c ≠ 0 := div_ne_zero hGa hHa
-  have hcim : c.im = 0 := by
-    have hGi := eval_im_eq_zero_of_map_star_eq_self G hGreal a ha
-    have hHi := eval_im_eq_zero_of_map_star_eq_self H hHreal a ha
-    dsimp only [c]
-    rw [Complex.div_im, hGi, hHi]
-    simp
+  have hcim : c.im = 0 := hGHim
   have hcre0 : c.re ≠ 0 := by
     intro hzero
     apply hc0
@@ -254,15 +279,8 @@ private lemma pick_rootMultiplicity_le_one_of_eval_ne_zero
       apply hFne
       rw [← hfactor, Polynomial.eval_mul, Polynomial.eval_pow, hzero, mul_zero]
     have hr0 : r ≠ 0 := hrpos.ne'
-    have hscale : ((r : ℂ) ^ k) * (G.eval (w r) / F.eval (w r)) = rhs r := by
-      have hFeval : F.eval (w r) =
-          (((r : ℂ) * u) ^ k) * H.eval (w r) := by
-        rw [← hfactor, Polynomial.eval_mul, Polynomial.eval_pow]
-        simp [w]
-      dsimp only [rhs]
-      rw [hFeval, mul_pow]
-      have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr0
-      field_simp [hrc]
+    have hscale : ((r : ℂ) ^ k) * (G.eval (w r) / F.eval (w r)) = rhs r :=
+      scaled_ratio_eq F G H a u k hfactor r hr0 hHne
     have hscaleim := congrArg Complex.im hscale
     have hrpow : 0 < r ^ k := pow_pos hrpos k
     have hratio_pos : 0 < (G.eval (w r) / F.eval (w r)).im := by
@@ -309,22 +327,6 @@ private lemma pick_rootMultiplicity_le_one
   exact pick_rootMultiplicity_le_one_of_eval_ne_zero F G hF0 hFreal hGreal
     hFupper hpick a ha haroot hGa
 
-private lemma scaled_ratio_eq (F G H : Polynomial ℂ) (a u : ℂ) (k : ℕ)
-    (hfactor : (Polynomial.X - Polynomial.C a) ^ k * H = F)
-    (r : ℝ) (hr : r ≠ 0)
-    (hH : H.eval (a + (r : ℂ) * u) ≠ 0) :
-    ((r : ℂ) ^ k) *
-        (G.eval (a + (r : ℂ) * u) / F.eval (a + (r : ℂ) * u)) =
-      G.eval (a + (r : ℂ) * u) /
-        (u ^ k * H.eval (a + (r : ℂ) * u)) := by
-  have hFeval : F.eval (a + (r : ℂ) * u) =
-      (((r : ℂ) * u) ^ k) * H.eval (a + (r : ℂ) * u) := by
-    rw [← hfactor, Polynomial.eval_mul, Polynomial.eval_pow]
-    simp
-  rw [hFeval, mul_pow]
-  have hrc : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr
-  field_simp [hrc]
-
 private lemma pick_residue_pos_of_eval_ne_zero
     (F G : Polynomial ℂ) (hF0 : F ≠ 0)
     (hFreal : F.map (starRingEnd ℂ) = F)
@@ -339,27 +341,12 @@ private lemma pick_residue_pos_of_eval_ne_zero
   have hmult_pos : 0 < F.rootMultiplicity a :=
     (Polynomial.rootMultiplicity_pos hF0).2 haroot
   have hmult : F.rootMultiplicity a = 1 := by omega
-  let H := F /ₘ (Polynomial.X - Polynomial.C a)
-  have hfactor : (Polynomial.X - Polynomial.C a) * H = F := by
-    simpa [hmult] using Polynomial.pow_mul_divByMonic_rootMultiplicity_eq F a
-  have hHa : H.eval a ≠ 0 := by
-    simpa [hmult] using Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero a hF0
-  have hastar : (starRingEnd ℂ) a = a := by
-    apply Complex.ext <;> simp [ha]
-  have hHreal : H.map (starRingEnd ℂ) = H := by
-    dsimp only [H]
-    rw [Polynomial.map_divByMonic _ (Polynomial.monic_X_sub_C a)]
-    rw [hFreal]
-    congr 2
-    rw [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, hastar]
+  obtain ⟨H, hfactor, hHa, hGHim⟩ :=
+    exists_cofactor_with_real_eval_ratio F G hF0 hFreal hGreal a ha
+  rw [hmult, pow_one] at hfactor
   let c := G.eval a / H.eval a
   have hc0 : c ≠ 0 := div_ne_zero hGa hHa
-  have hcim : c.im = 0 := by
-    have hGi := eval_im_eq_zero_of_map_star_eq_self G hGreal a ha
-    have hHi := eval_im_eq_zero_of_map_star_eq_self H hHreal a ha
-    dsimp only [c]
-    rw [Complex.div_im, hGi, hHi]
-    simp
+  have hcim : c.im = 0 := hGHim
   let δ : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 1)
   let w : ℕ → ℂ := fun n ↦ a + (δ n : ℂ) * Complex.I
   let rhs : ℕ → ℂ := fun n ↦
@@ -1017,17 +1004,18 @@ private lemma pick_ratio_shift_bounds
     intro hzero
     apply hfupper z hz
     rw [← hfactorF, Polynomial.eval_mul, hzero, mul_zero]
-  have hratio (z : ℂ) (hz : 0 < z.im) :
-      G.eval z / F.eval z = g.eval z / f.eval z := by
-    have hfz := hfupper z hz
-    have hdz : d.eval z ≠ 0 := by
-      intro hzero
-      apply hfz
-      rw [← hfactorF, Polynomial.eval_mul, hzero, zero_mul]
+  have hdne (w : ℂ) (hw : f.eval w ≠ 0) : d.eval w ≠ 0 := by
+    intro hzero
+    apply hw
+    rw [← hfactorF, Polynomial.eval_mul, hzero, zero_mul]
+  have hratio (w : ℂ) (hw : f.eval w ≠ 0) :
+      G.eval w / F.eval w = g.eval w / f.eval w := by
+    have hdw := hdne w hw
     rw [← hfactorF, ← hfactorG, Polynomial.eval_mul, Polynomial.eval_mul]
     field_simp
   have hpickFG (z : ℂ) (hz : 0 < z.im) :
-      (G.eval z / F.eval z).im ≤ 0 := by rw [hratio z hz]; exact hpick z hz
+      (G.eval z / F.eval z).im ≤ 0 := by
+    rw [hratio z (hfupper z hz)]; exact hpick z hz
   have hrootsF (a : ℂ) (ha : a ∈ F.roots) : a.im = 0 ∧ a.re < x := by
     have hFa : F.eval a = 0 := (Polynomial.mem_roots hF0).mp ha
     have hfa : f.eval a = 0 := by
@@ -1035,16 +1023,6 @@ private lemma pick_ratio_shift_bounds
     exact hroots a ((Polynomial.mem_roots hf0).mpr hfa)
   have hbounds := pick_ratio_shift_bounds_coprime F G hF0 hcop hFreal hGreal
     hdegreeFG hFupper hpickFG x y hxy hrootsF
-  have hratio_real (t : ℝ) (ht : x ≤ t) :
-      G.eval (t : ℂ) / F.eval (t : ℂ) =
-        g.eval (t : ℂ) / f.eval (t : ℂ) := by
-    have hft := hfne t ht
-    have hdt : d.eval (t : ℂ) ≠ 0 := by
-      intro hzero
-      apply hft
-      rw [← hfactorF, Polynomial.eval_mul, hzero, zero_mul]
-    rw [← hfactorF, ← hfactorG, Polynomial.eval_mul, Polynomial.eval_mul]
-    field_simp
   have hslope :
       (G.derivative.eval (y : ℂ) * F.eval (y : ℂ) -
             G.eval (y : ℂ) * F.derivative.eval (y : ℂ)) /
@@ -1053,15 +1031,12 @@ private lemma pick_ratio_shift_bounds
             g.eval (y : ℂ) * f.derivative.eval (y : ℂ)) /
           f.eval (y : ℂ) ^ 2 := by
     have hfy := hfne y hxy
-    have hdy : d.eval (y : ℂ) ≠ 0 := by
-      intro hzero
-      apply hfy
-      rw [← hfactorF, Polynomial.eval_mul, hzero, zero_mul]
+    have hdy := hdne y hfy
     rw [← hfactorF, ← hfactorG]
     simp only [Polynomial.eval_mul, Polynomial.derivative_mul, Polynomial.eval_add]
     field_simp
     ring
-  rw [hratio_real x le_rfl, hratio_real y hxy, hslope] at hbounds
+  rw [hratio x (hfne x le_rfl), hratio y (hfne y hxy), hslope] at hbounds
   exact hbounds
 
 private lemma ksPolynomial_derivative_div_nonneg
@@ -1385,18 +1360,18 @@ private lemma ksBarrierValue_shift_bounds
     rw [hgeval, hfeval]
     exact ksDiv_re_of_im_eq_zero _ _ (ksEval_real (ksMap_star_pderiv hp.1 i) x)
       (ksEval_real hp.1 x)
+  have hgeval_y : g.eval ((x j + t : ℝ) : ℂ) =
+      eval (fun k ↦ (y k : ℂ)) (pderiv i p) := by
+    dsimp only [g, y, ksShift]
+    rw [eval_univariateSpecialization, ksUpdate_complex]
+  have hfeval_y : f.eval ((x j + t : ℝ) : ℂ) =
+      eval (fun k ↦ (y k : ℂ)) p := by
+    dsimp only [f, y, ksShift]
+    rw [eval_univariateSpecialization, ksUpdate_complex]
   have hratio_y : (g.eval ((x j + t : ℝ) : ℂ) /
       f.eval ((x j + t : ℝ) : ℂ)).re =
       ksBarrierValue p y i := by
-    have hgeval : g.eval ((x j + t : ℝ) : ℂ) =
-        eval (fun k ↦ (y k : ℂ)) (pderiv i p) := by
-      dsimp only [g, y, ksShift]
-      rw [eval_univariateSpecialization, ksUpdate_complex]
-    have hfeval : f.eval ((x j + t : ℝ) : ℂ) =
-        eval (fun k ↦ (y k : ℂ)) p := by
-      dsimp only [f, y, ksShift]
-      rw [eval_univariateSpecialization, ksUpdate_complex]
-    rw [hgeval, hfeval]
+    rw [hgeval_y, hfeval_y]
     exact ksDiv_re_of_im_eq_zero _ _
       (ksEval_real (ksMap_star_pderiv hp.1 i) y) (ksEval_real hp.1 y)
   have hslope :
@@ -1405,14 +1380,6 @@ private lemma ksBarrierValue_shift_bounds
           g.eval ((x j + t : ℝ) : ℂ) *
             f.derivative.eval ((x j + t : ℝ) : ℂ)) /
         f.eval ((x j + t : ℝ) : ℂ) ^ 2).re = ksBarrierSlope p y i j := by
-    have hgeval : g.eval ((x j + t : ℝ) : ℂ) =
-        eval (fun k ↦ (y k : ℂ)) (pderiv i p) := by
-      dsimp only [g, y, ksShift]
-      rw [eval_univariateSpecialization, ksUpdate_complex]
-    have hfeval : f.eval ((x j + t : ℝ) : ℂ) =
-        eval (fun k ↦ (y k : ℂ)) p := by
-      dsimp only [f, y, ksShift]
-      rw [eval_univariateSpecialization, ksUpdate_complex]
     have hgderiv : g.derivative.eval ((x j + t : ℝ) : ℂ) =
         eval (fun k ↦ (y k : ℂ)) (pderiv j (pderiv i p)) := by
       rw [← derivative_univariateSpecialization j xC (pderiv i p)]
@@ -1423,7 +1390,7 @@ private lemma ksBarrierValue_shift_bounds
       rw [← derivative_univariateSpecialization j xC p]
       dsimp only [y, ksShift]
       rw [eval_univariateSpecialization, ksUpdate_complex]
-    rw [hgeval, hfeval, hgderiv, hfderiv]
+    rw [hgeval_y, hfeval_y, hgderiv, hfderiv]
     exact ksLogDerivativeSlope_re _ _ _ _ (ksEval_real hp.1 y)
       (ksEval_real (ksMap_star_pderiv hp.1 i) y)
       (ksEval_real (ksMap_star_pderiv hp.1 j) y)

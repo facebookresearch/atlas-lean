@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/DyckDoubleStepCounts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d9c335cdd3b569710c7e45272f9120c1380f35e5b489faab9506b5f9b4746781", "rationale": "Promote the UU and DD subword formulas and prove them using the marked first-return enumerator and the transition balance of each path."}
-  ]
-}

@@ -23,6 +23,9 @@ graph and the carries of the Hoey–Sloane machine.
 A `(k+1)`-digit base-`b` numeral `(d_k, …, d_0)_b` is a digit function
 `d : Fin (k + 1) → ℕ` (digit `d j` has weight `b ^ j`); for a permutation `π`,
 the numeral `(d_{π(k)}, …, d_{π(0)})_b` is `d ∘ π`.
+
+Source: B. V. Holt, *A Method for Finding All Permutiples with a Fixed Set of Digits from a
+Single Known Example*, INTEGERS 24 (2024), Article A88 (arXiv:2312.02056).
 -/
 
 namespace MetaMathlibExt

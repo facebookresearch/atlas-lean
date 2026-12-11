@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Combinatorics.PseudorandomGrassmannWanted
+public import MathlibExt.Combinatorics.SimpleGraph.EdgeExpansion
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding

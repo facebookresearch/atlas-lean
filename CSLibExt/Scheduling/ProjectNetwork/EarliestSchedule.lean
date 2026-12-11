@@ -141,21 +141,7 @@ private theorem input_le_of_feasible {J : Type*} {G : Digraph J} {d : J → ℕ}
     simp
   | cons e l' ih =>
     intro hw
-    obtain ⟨_, hhead, hchain, hlast⟩ := hw
-    have htail : splitTail G e = o := hhead e rfl
-    rw [List.isChain_cons] at hchain
-    obtain ⟨hrel, hchain'⟩ := hchain
-    have hw' : IsArcWalk (splitTail G) (splitHead G) (splitHead G e) (.input j) l' := by
-      refine ⟨?_, ?_, hchain', ?_⟩
-      · intro hnil
-        subst hnil
-        exact hlast e rfl
-      · intro y hy
-        exact (hrel y hy).symm
-      · intro y hy
-        cases l' with
-        | nil => simp at hy
-        | cons _b _l'' => exact hlast y hy
+    obtain ⟨htail, hw'⟩ := walk_cons_pair hw
     have ih' := ih (splitHead G e) hw'
     cases e with
     | job k =>

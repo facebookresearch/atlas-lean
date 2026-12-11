@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.PrimitiveSetErdosSumErdosProblem164Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #164, https://www.erdosproblems.com/164 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006746 (`EP-164`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006746 (`EP-164`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Elements are `≥ 2` (for `1` the term is undefined, and `{1}` is the only primitive set containing
 it). The target also asserts that the sum over `A` converges (Erdős 1935), so the inequality is

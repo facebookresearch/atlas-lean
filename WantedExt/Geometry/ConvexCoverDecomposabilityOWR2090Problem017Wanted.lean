@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.ConvexCoverDecomposabilityOWR2090Problem017Wanted
 /-!
 Source: G. Tóth (with D. Pálvölgyi), in Discrete Geometry, Oberwolfach Reports 5 (2008), no. 44, pp.
 2533-2534, Conjecture (J. Pach), DOI 10.4171/OWR/2008/44. UnsolvedMath record UM-30001064
-(`OWR-2090-017`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-2090-017`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A covering is an indexed family of translates `P + t_i` (repetitions allowed, any index type in
 `Type`); `k`-fold means every point lies in at least `k` members counted by index; it splits into

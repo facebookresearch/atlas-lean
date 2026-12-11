@@ -32,7 +32,8 @@ open scoped BigOperators
 
 namespace MathlibExt.GraphTheory.OddDistanceGraphInfiniteChromaticWanted
 
-/-! Source record `OPG-616`. Validated from hill-photon submission. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-616`), CC BY 4.0. -/
 
 namespace ODGIC
 

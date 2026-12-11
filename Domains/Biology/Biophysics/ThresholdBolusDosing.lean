@@ -483,6 +483,39 @@ private theorem integral_linear_phase (hlam : lam ≠ 0) (θ a b : ℝ) :
   field_simp
   ring
 
+/-- For `0 < θlo ≤ θhi`, `0 < ζ`, `0 < lam`, `a ≤ log (ζ / θlo) / lam ≤ τ` and
+`ζ e^{-lam a} ≤ θhi`, the oriented interval integral of the effect from `0` to `τ` is its
+oriented interval integral from `0` to `a` plus the closed form of the linear phase on
+`[a, log (ζ / θlo) / lam]`, where the concentration lies in `[θlo, θhi]`; after that crossing
+time the effect vanishes. -/
+private theorem integral_effect_eq_add_linear_phase {a : ℝ} (hθlo : 0 < θlo) (hθ : θlo ≤ θhi)
+    (hζ : 0 < ζ) (hlam : 0 < lam) (ha : ζ * exp (-lam * a) ≤ θhi)
+    (haT : a ≤ log (ζ / θlo) / lam) (hT : log (ζ / θlo) / lam ≤ τ) :
+    ∫ s in (0 : ℝ)..τ, thresholdEffect q θlo θhi (ζ * exp (-lam * s)) =
+      (∫ s in (0 : ℝ)..a, thresholdEffect q θlo θhi (ζ * exp (-lam * s))) +
+        q * ((ζ * exp (-lam * a) - θlo) / lam - θlo * (log (ζ / θlo) / lam - a)) := by
+  have hcont : Continuous fun s => thresholdEffect q θlo θhi (ζ * exp (-lam * s)) :=
+    (continuous_thresholdEffect hθ).comp (by fun_prop)
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hcont.intervalIntegrable 0 a)
+      (hcont.intervalIntegrable a τ),
+    ← intervalIntegral.integral_add_adjacent_intervals
+      (hcont.intervalIntegrable a (log (ζ / θlo) / lam))
+      (hcont.intervalIntegrable (log (ζ / θlo) / lam) τ)]
+  have hlin : ∫ s in a..log (ζ / θlo) / lam, thresholdEffect q θlo θhi (ζ * exp (-lam * s)) =
+      ∫ s in a..log (ζ / θlo) / lam, q * (ζ * exp (-lam * s) - θlo) := by
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    rw [uIcc_of_le haT] at hs
+    have hdec : ζ * exp (-lam * s) ≤ ζ * exp (-lam * a) :=
+      mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by nlinarith [hs.1])) hζ.le
+    exact thresholdEffect_of_mem (le_conc hζ hθlo hlam hs.2) (hdec.trans ha)
+  have htail : ∫ s in log (ζ / θlo) / lam..τ, thresholdEffect q θlo θhi (ζ * exp (-lam * s)) =
+      0 := by
+    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun s hs => ?_]
+    · simp
+    rw [uIcc_of_le hT] at hs
+    exact thresholdEffect_of_le_lo hθ (conc_le hζ hθlo hlam hs.1)
+  rw [hlin, htail, add_zero, integral_linear_phase hlam.ne', conc_at_crossing hζ hθlo hlam]
+
 -- The integral of the effect over a cycle for `θlo < ζ ≤ θhi`.
 private theorem integral_effect_mid (hθlo : 0 < θlo) (hθ : θlo < θhi) (hlam : 0 < lam)
     (hζlo : θlo < ζ) (hζhi : ζ ≤ θhi) (hT : log (ζ / θlo) / lam ≤ τ) :
@@ -491,25 +524,9 @@ private theorem integral_effect_mid (hθlo : 0 < θlo) (hθ : θlo < θhi) (hlam
   have hζ : 0 < ζ := hθlo.trans hζlo
   have hT0 : 0 ≤ log (ζ / θlo) / lam :=
     div_nonneg (log_nonneg ((one_le_div hθlo).mpr hζlo.le)) hlam.le
-  have hcont : Continuous fun s => thresholdEffect q θlo θhi (ζ * exp (-lam * s)) :=
-    (continuous_thresholdEffect hθ.le).comp (by fun_prop)
-  rw [← intervalIntegral.integral_add_adjacent_intervals
-    (hcont.intervalIntegrable 0 (log (ζ / θlo) / lam))
-    (hcont.intervalIntegrable (log (ζ / θlo) / lam) τ)]
-  have h1 : ∫ s in (0 : ℝ)..log (ζ / θlo) / lam, thresholdEffect q θlo θhi (ζ * exp (-lam * s)) =
-      ∫ s in (0 : ℝ)..log (ζ / θlo) / lam, q * (ζ * exp (-lam * s) - θlo) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hT0] at hs
-    exact thresholdEffect_of_mem (le_conc hζ hθlo hlam hs.2)
-      ((conc_le_self hζ.le hlam.le hs.1).trans hζhi)
-  have h2 : ∫ s in log (ζ / θlo) / lam..τ, thresholdEffect q θlo θhi (ζ * exp (-lam * s)) =
-      0 := by
-    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun s hs => ?_]
-    · simp
-    rw [uIcc_of_le hT] at hs
-    exact thresholdEffect_of_le_lo hθ.le (conc_le hζ hθlo hlam hs.1)
-  rw [h1, h2, add_zero, integral_linear_phase hlam.ne', conc_at_crossing hζ hθlo hlam]
-  simp only [mul_zero, exp_zero, mul_one, sub_zero]
+  rw [integral_effect_eq_add_linear_phase (a := 0) hθlo hθ.le hζ hlam (by simpa using hζhi)
+    hT0 hT, intervalIntegral.integral_same]
+  simp only [mul_zero, exp_zero, mul_one, sub_zero, zero_add]
   field_simp
 
 -- The integral of the effect over a cycle for `ζ > θhi`, with the saturated phase.
@@ -524,33 +541,14 @@ private theorem integral_effect_high (hθlo : 0 < θlo) (hθ : θlo < θhi) (hla
   have hT₁T : log (ζ / θhi) / lam ≤ log (ζ / θlo) / lam :=
     div_le_div_of_nonneg_right (log_le_log (div_pos hζ hθhi)
       (div_le_div_of_nonneg_left hζ.le hθlo hθ.le)) hlam.le
-  have hcont : Continuous fun s => thresholdEffect q θlo θhi (ζ * exp (-lam * s)) :=
-    (continuous_thresholdEffect hθ.le).comp (by fun_prop)
-  rw [← intervalIntegral.integral_add_adjacent_intervals
-      (hcont.intervalIntegrable 0 (log (ζ / θlo) / lam))
-      (hcont.intervalIntegrable (log (ζ / θlo) / lam) τ),
-    ← intervalIntegral.integral_add_adjacent_intervals
-      (hcont.intervalIntegrable 0 (log (ζ / θhi) / lam))
-      (hcont.intervalIntegrable (log (ζ / θhi) / lam) (log (ζ / θlo) / lam))]
+  rw [integral_effect_eq_add_linear_phase hθlo hθ.le hζ hlam
+    (conc_at_crossing hζ hθhi hlam).le hT₁T hT]
   have h1 : ∫ s in (0 : ℝ)..log (ζ / θhi) / lam, thresholdEffect q θlo θhi (ζ * exp (-lam * s)) =
       ∫ s in (0 : ℝ)..log (ζ / θhi) / lam, q * (θhi - θlo) := by
     refine intervalIntegral.integral_congr fun s hs => ?_
     rw [uIcc_of_le hT₁0] at hs
     exact thresholdEffect_of_hi_le hθ.le (le_conc hζ hθhi hlam hs.2)
-  have h2 : ∫ s in log (ζ / θhi) / lam..log (ζ / θlo) / lam,
-      thresholdEffect q θlo θhi (ζ * exp (-lam * s)) =
-      ∫ s in log (ζ / θhi) / lam..log (ζ / θlo) / lam, q * (ζ * exp (-lam * s) - θlo) := by
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hT₁T] at hs
-    exact thresholdEffect_of_mem (le_conc hζ hθlo hlam hs.2) (conc_le hζ hθhi hlam hs.1)
-  have h3 : ∫ s in log (ζ / θlo) / lam..τ, thresholdEffect q θlo θhi (ζ * exp (-lam * s)) =
-      0 := by
-    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun s hs => ?_]
-    · simp
-    rw [uIcc_of_le hT] at hs
-    exact thresholdEffect_of_le_lo hθ.le (conc_le hζ hθlo hlam hs.1)
-  rw [h1, h2, h3, add_zero, integral_linear_phase hlam.ne', conc_at_crossing hζ hθlo hlam,
-    conc_at_crossing hζ hθhi hlam, intervalIntegral.integral_const, smul_eq_mul,
+  rw [h1, conc_at_crossing hζ hθhi hlam, intervalIntegral.integral_const, smul_eq_mul,
     log_div hζ.ne' hθhi.ne', log_div hζ.ne' hθlo.ne']
   field_simp
   ring

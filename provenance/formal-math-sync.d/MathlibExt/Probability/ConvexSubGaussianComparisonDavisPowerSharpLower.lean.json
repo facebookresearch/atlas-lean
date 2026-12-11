@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Probability/ConvexSubGaussianComparisonDavisPowerSharpLower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7fc62a9caa154680020a0c477bfa02aafa58f7984c37d0b2358933735a93170c", "rationale": "Moved `davisPowerC0Values`, `davisPowerC0` from WantedExt/Probability/ConvexSubGaussianComparisonWanted.lean when `davisPowerSharpLower` was proved, preserving their names, definitions and statements."}
-  ]
-}

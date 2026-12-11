@@ -25,6 +25,9 @@ import Mathlib.Tactic
   either, which follows through `isSubgamePerfect_ofPerfectInfoGame_iff`.
 * On every tree without chance nodes, a Nash equilibrium of `PerfectInfoGame.inducedGame` gives one
   of the strategic form, through `strategyEquiv`.
+* On trees without chance nodes whose players are indexed by `ℕ`, subgame perfection and
+  backward induction agree, through
+  `PerfectInfoGame.Profile.isSubgamePerfect_iff_isBackwardInduction`.
 -/
 
 open MathlibExt.GameTheory PerfectInfoChanceGame
@@ -175,5 +178,15 @@ example (t : PerfectInfoGame (Fin 2)) : ∃ σ, (strategicForm (ofPerfectInfoGam
   refine ⟨fun i => (strategyEquiv t i).symm (ρ i), ?_⟩
   rw [isNash_strategicForm_ofPerfectInfoGame_iff]
   simpa only [Equiv.apply_symm_apply] using hρ
+
+-- The one-shot deviation principle on trees without chance nodes needs no finiteness of the
+-- player type: here the players are indexed by `ℕ`.
+example {t : PerfectInfoGame ℕ} (τ : PerfectInfoGame.Profile t) (h : τ.IsSubgamePerfect) :
+    τ.IsBackwardInduction :=
+  (PerfectInfoGame.Profile.isSubgamePerfect_iff_isBackwardInduction τ).1 h
+
+example {t : PerfectInfoGame ℕ} (τ : PerfectInfoGame.Profile t) (h : τ.IsBackwardInduction) :
+    τ.IsSubgamePerfect :=
+  (PerfectInfoGame.Profile.isSubgamePerfect_iff_isBackwardInduction τ).2 h
 
 end MathlibExtTest.GameTheory.SubgamePerfectEquilibrium
