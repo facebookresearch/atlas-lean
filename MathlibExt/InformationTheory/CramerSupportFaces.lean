@@ -57,7 +57,10 @@ the objective has no finite upper bound. The endpoint formula counts every alpha
 on the corresponding level, even when different symbols have the same statistic.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §15.1, Theorem 15.6(a), pp. 296–297, for finite support.
+of August 16, 2024, §15.1, Theorem 15.6(a), pp. 296–297, gives the endpoint values and the
+infinite values outside the essential range for a nonconstant statistic. This formalization
+proves these conclusions for finite support, including the constant case with coincident
+endpoints.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem cramer_support_faces {I : Type*} [Fintype I] (p X : I → ℝ) (hp : ∀ i, 0 < p i)
     (hn : ∑ i, p i = 1) {a b : ℝ} (bounds : ∀ i, X i ∈ Icc a b)
