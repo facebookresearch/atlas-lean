@@ -27,10 +27,11 @@ of a subspace $U$ of a real or complex inner product space. For any ambient vect
 orthogonal projection onto $U$ is $\sum_i (\langle b_i,x\rangle/\|b_i\|^2)b_i$, using the
 inner product linear in the second argument. The $b_i$ need not be unit vectors.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 5, §3, Proposition 3.3, equation (3.1),
-p. 130 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=140),
-for a finite-dimensional ambient space (Preface, p. iv). The extension to arbitrary ambient
-dimension with a finite basis of the projected subspace is derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), §6C, 6.57(i), p. 215
+(https://linear.axler.net/LADR4e.pdf#page=229), gives the projection formula for an orthonormal
+basis of a finite-dimensional subspace. The version for a non-normalized orthogonal basis,
+with squared norms in the denominators, is derived here.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 5, §3. -/
 theorem orthogonalProjectionOnto_eq_sum_of_pairwise_orthogonal {𝕜 E ι : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [Fintype ι] {U : Submodule 𝕜 E}
     [U.HasOrthogonalProjection] (b : Basis ι 𝕜 U)
