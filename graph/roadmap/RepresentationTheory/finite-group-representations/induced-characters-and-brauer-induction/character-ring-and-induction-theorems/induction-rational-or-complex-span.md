@@ -16,7 +16,7 @@ Let $G$ be finite and $\mathcal H$ a family of subgroups of $G$. Form the set $S
 
 ## Expansion
 
-Proof input to attach: extension of scalars from $\mathbb Q$ to $\mathbb C$ detects surjectivity of a rational linear map (Cheng, §6.3, proof of Theorem 6.6, p. 33).
+Proof input to attach: extension of scalars from $\mathbb Q$ to $\mathbb C$ detects surjectivity of the rational summed-induction map (used in Cheng, §6.3, proof of Theorem 6.6, final paragraph, p. 33).
 
 ## Sources
 
