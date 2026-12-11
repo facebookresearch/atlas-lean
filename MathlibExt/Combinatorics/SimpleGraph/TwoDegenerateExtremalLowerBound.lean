@@ -102,11 +102,15 @@ finite connected bipartite $2$-degenerate graph $H$ such that every proper two-c
 vertex of degree at least three in each color class. For this same $H$ there are $c,\varepsilon>0$
 with $\operatorname{ex}(n;H)\ge c n^{3/2+\varepsilon}$ for all sufficiently large $n$.
 
-Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, August 2026
-preprint, Chapter 10, [Theorem 1.2, pp. 237–238](https://cdn.openai.com/pdf/ten-proofs-oai.pdf#page=241), for the
-connected bipartite $2$-degenerate graph and its extremal lower bound. The
-[layered construction in §6, p. 245](https://cdn.openai.com/pdf/ten-proofs-oai.pdf#page=249) gives the witness; the paper
-does not state the condition on every proper two-coloring. -/
+Sources:
+- E. W. Weisstein, [*Erdős Degeneracy Conjecture*](https://mathworld.wolfram.com/ErdosDegeneracyConjecture.html),
+  paragraph on the $r=2$ disproof, restates OpenAI's lower bound for a fixed connected bipartite
+  $2$-degenerate graph at every sufficiently large order. This is a restatement, not a separate
+  proof. The entry does not state the condition on every proper two-coloring; it is proved here.
+- N. Alon, M. Krivelevich and B. Sudakov, *Turán Numbers of Bipartite Graphs and Related
+  Ramsey-Type Questions*, [Corollary 2.3, p. 480](https://people.math.ethz.ch/~sudakovb/bipartite-turan-numbers.pdf#page=4),
+  give the upper bound when the degrees on one side are bounded. They do not give this
+  counterexample. -/
 public theorem exists_twoDegenerate_extremal_lower_bound :
     ∃ (q : ℕ) (H : SimpleGraph (Fin q)), H.Connected ∧ H.IsBipartite ∧ H.IsDegenerate 2 ∧
       (∀ coloring : H.Coloring (Fin 2), ∀ side, ∃ v, coloring v = side ∧ 3 ≤ H.degree v) ∧
