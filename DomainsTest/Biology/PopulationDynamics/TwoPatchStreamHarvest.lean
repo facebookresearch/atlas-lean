@@ -41,3 +41,23 @@ example : tieStream.biomass 0 = tieStream.biomass 1 := by
 example : tieStream.lowerGrowth = 3 ∧ tieStream.upperGrowth = 9 := by
   have hs : Real.sqrt 4 = 2 := (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).2 (by norm_num)
   norm_num [Stream.lowerGrowth, Stream.upperGrowth, tieStream, hs]
+
+private def fastStream : Stream :=
+  { tieStream with r₁ := 12, r₂ := 12, H := 1, H_pos := by norm_num }
+
+-- High growth and strong drift select downstream-only harvest for both objectives.
+example : IsMaxOn fastStream.harvestYield (Set.Icc 0 1) 0 ∧
+    IsMaxOn fastStream.biomass (Set.Icc 0 1) 0 := by
+  have hs : Real.sqrt 4 = 2 := (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).2 (by norm_num)
+  apply (fastStream.yield_maximizing_allocation rfl (by
+    norm_num [Stream.upperGrowth, fastStream, tieStream, hs])).2.2
+  norm_num [fastStream, tieStream]
+
+-- The weak persistence boundary is included in the homogeneous endpoint comparison.
+private def boundaryStream : Stream := { exampleStream with r₁ := 2, r₂ := 2, H := 3,
+  H_pos := by norm_num }
+
+example : boundaryStream.biomass 0 ≤ boundaryStream.biomass 1 := by
+  apply (boundaryStream.biomass_maximizing_allocation rfl
+    (by norm_num [boundaryStream, exampleStream]) (θ := 0) (by constructor <;> norm_num)).2.1
+  norm_num [boundaryStream, exampleStream]

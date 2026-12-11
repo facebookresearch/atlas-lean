@@ -796,8 +796,9 @@ theorem low_growth_yield_allocation (hr : p.r₂ = p.r₁) (hg : p.r₁ < p.lowe
     rw [p.yield_identity h hr]
     linarith [mul_nonneg (sub_nonneg.mpr hq) hD.le, mul_pos (p.q_pos.trans_le hq) h.2.1]
   have hlt : k < 1 := by linarith [div_pos p.q_pos htwo]
-  have hs := (hasDerivAt_iff_tendsto_slope_left_right.mp (p.yield_deriv h)).2.eventually_const_lt hpos
-  obtain ⟨s, hks, hsl⟩ := ((Ioo_mem_nhdsGT hlt).and hs).exists
+  have hs := (hasDerivAt_iff_tendsto_slope_left_right.mp (p.yield_deriv h)).2
+  have hneigh : ∀ᶠ s in 𝓝[>] k, s ∈ Ioo k 1 := Ioo_mem_nhdsGT hlt
+  obtain ⟨s, hks, hsl⟩ := (hneigh.and (hs.eventually_const_lt hpos)).exists
   have hmax' := hmax (show s ∈ Icc 0 1 from ⟨hk.1.trans hks.1.le, hks.2.le⟩)
   rw [slope_def_field] at hsl
   exact hsl.not_ge (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hmax') (sub_nonneg.mpr hks.1.le))
