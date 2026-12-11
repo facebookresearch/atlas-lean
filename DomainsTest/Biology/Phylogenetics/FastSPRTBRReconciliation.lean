@@ -15,8 +15,8 @@ import Domains.Biology.Phylogenetics.FastSPRTBRReconciliation
 
 namespace Phylogenetics.ReconciliationSearch.Tests
 
-open MathlibExt.Biology.Phylogenetics.TreeCount (PlaneTree)
-open PlaneTree (leaf node)
+open MathlibExt.Biology.Phylogenetics.TreeCount
+open MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree (leaf node)
 
 -- Four species paths in a balanced binary species tree; gene copies 0 and 2
 -- share a species, as do copies 1 and 5, and copies 3 and 6.
@@ -55,5 +55,13 @@ example : (cuts [] (leaf 0 : PlaneTree ℕ)).length = 0 := rfl
 example : ((grafts moved [] (leaf 4)).visits, (rootings moved).visits) = (1, 7) := rfl
 example : ((grafts moved [] residual).siteGraph).IsRootedTree ⟨[], rfl⟩ :=
   Survey.siteGraph_isRootedTree _
+
+-- Distinct gene identifiers, not distinct species images, make the spanning traversal injective.
+example : (((grafts moved [] residual).map clades).preorder).Nodup :=
+  regraft_topologies_nodup _ _ (by decide)
+
+example :
+    ¬ (((grafts (leaf 0) [] (node (leaf 0) (leaf 1 : PlaneTree ℕ))).map clades).preorder).Nodup := by
+  decide
 
 end Phylogenetics.ReconciliationSearch.Tests
