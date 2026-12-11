@@ -69,8 +69,10 @@ private theorem regular_of_table [Finite σ] {τ : Type} [Finite τ] (f : ℕ �
 /-- **Prefixes admitting a square-length extension form a regular language.** If $L$ is regular,
 then so is the set of words $x$ for which some word $y$ of length $|x|^2$ satisfies $xy\in L$.
 
-Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4, Exercise 9(a), p. 20 (finite alphabets; here the alphabet is arbitrary). -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 9(a), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity when the extension has length $|x|^2$. The finite-state relation
+construction for arbitrary alphabets is proved here. -/
 public theorem IsRegular.squareLengthExtension {L : Language α} (hL : L.IsRegular) :
     IsRegular ({x | ∃ y : List α, x ++ y ∈ L ∧ y.length = x.length ^ 2} : Language α) := by
   classical
@@ -85,8 +87,10 @@ public theorem IsRegular.squareLengthExtension {L : Language α} (hL : L.IsRegul
 /-- **Prefixes admitting an exponential-length extension form a regular language.** If $L$ is
 regular, then so is the set of words $x$ extendible into $L$ by a word of length $2^{|x|}$.
 
-Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4, Exercise 9(b), p. 20 (finite alphabets; here the alphabet is arbitrary). -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 9(b), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity when the extension has length $2^{|x|}$. The finite-state
+relation construction for arbitrary alphabets is proved here. -/
 public theorem IsRegular.expLengthExtension {L : Language α} (hL : L.IsRegular) :
     IsRegular ({x | ∃ y : List α, x ++ y ∈ L ∧ y.length = 2 ^ x.length} : Language α) := by
   classical
@@ -100,8 +104,11 @@ public theorem IsRegular.expLengthExtension {L : Language α} (hL : L.IsRegular)
 regular, then so is the set of words $x$ extendible into $L$ by a word of length $F_{|x|}$,
 where $F_0=0$ and $F_1=1$.
 
-Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 4, Exercise 9(c), p. 20 (finite alphabets; here the alphabet is arbitrary). -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 9(c), p. 20,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for regularity when the extension has length $F_{|x|}$. The finite-state
+relation construction for arbitrary alphabets is proved here. Here the Fibonacci sequence starts
+with zero and one. -/
 public theorem IsRegular.fibLengthExtension {L : Language α} (hL : L.IsRegular) :
     IsRegular ({x | ∃ y : List α, x ++ y ∈ L ∧ y.length = Nat.fib x.length} : Language α) := by
   classical
