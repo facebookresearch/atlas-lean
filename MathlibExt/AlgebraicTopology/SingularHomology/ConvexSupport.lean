@@ -254,8 +254,9 @@ come from a single class supported on that open neighborhood. Then exactly one c
 $H_i(M,M\setminus e(K);G)$ has all the prescribed restrictions.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, Lemma 3.27(a), p. 236, and its convex-chart step (3), p. 237, for sections
-in top degree. The local representative condition and the result in every degree are used here. -/
+online edition, §3.3, proof of Lemma 3.27, step (3), p. 237, the case of a compact convex set
+in one chart, for sections in top degree. The local representative condition and the result
+in every degree are used here. -/
 theorem existsUnique_chart_class [T2Space X] (e : TopCat.of V ⟶ X) (he : IsOpenEmbedding e)
     (hK : IsCompact K) (hs : Convex ℝ K) (G : AddCommGrpCat.{u}) (i : ℕ)
     (a : (y : K) → group G i ({e y.val} : Set X))
