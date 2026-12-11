@@ -30,8 +30,8 @@ namespace TropicalPolytope
 
 variable {I K : Type*} [Fintype I] [Nonempty I] [Fintype K] [Nonempty K]
 
-private noncomputable def hi (f : I → ℝ) := Finset.univ.sup' Finset.univ_nonempty f
-private noncomputable def lo (f : I → ℝ) := Finset.univ.inf' Finset.univ_nonempty f
+private noncomputable abbrev hi (f : I → ℝ) := Finset.univ.sup' Finset.univ_nonempty f
+private noncomputable abbrev lo (f : I → ℝ) := Finset.univ.inf' Finset.univ_nonempty f
 
 private lemma le_hi (f : I → ℝ) (i : I) : f i ≤ hi f := Finset.le_sup' f (Finset.mem_univ i)
 private lemma lo_le (f : I → ℝ) (i : I) : lo f ≤ f i := Finset.inf'_le f (Finset.mem_univ i)
@@ -173,7 +173,8 @@ private lemma project_shift_le (V : K → I → ℝ) (x y : I → ℝ) {c : ℝ}
     (h : ∀ i, x i ≤ y i + c) (i : I) : project V x i ≤ project V y i + c := by
   apply hi_le
   intro k
-  have hk : weight y (V k) + V k i ≤ project V y i := le_hi _ k
+  have hk : weight y (V k) + V k i ≤ project V y i :=
+    le_hi (fun l => weight y (V l) + V l i) k
   linarith [weight_shift_le x y (V k) h]
 
 /-- With finite nonempty coordinates and generators, projection to a fixed real max-plus hull
@@ -184,10 +185,10 @@ theorem distance_project_le (V : K → I → ℝ) (x y : I → ℝ) :
   apply (distance_le_iff ..).mpr
   intro i j
   have h₁ := project_shift_le V x y (c := hi (x - y)) (fun t => by
-    have ht : x t - y t ≤ hi (x - y) := le_hi _ t
+    have ht : x t - y t ≤ hi (x - y) := le_hi (x - y) t
     linarith) i
   have h₂ := project_shift_le V y x (c := -lo (x - y)) (fun t => by
-    have ht : lo (x - y) ≤ x t - y t := lo_le _ t
+    have ht : lo (x - y) ≤ x t - y t := lo_le (x - y) t
     linarith) j
   unfold distance
   linarith
@@ -202,10 +203,10 @@ theorem project_nearest (V : K → I → ℝ) (x : I → ℝ) {y : I → ℝ} (h
   apply (distance_le_iff ..).mpr
   intro i j
   have h₁ := project_shift_le V y x (c := -lo (x - y)) (fun t => by
-    have ht : lo (x - y) ≤ x t - y t := lo_le _ t
+    have ht : lo (x - y) ≤ x t - y t := lo_le (x - y) t
     linarith) i
   rw [hfix] at h₁
-  have h₂ : x i - y i ≤ hi (x - y) := le_hi _ i
+  have h₂ : x i - y i ≤ hi (x - y) := le_hi (x - y) i
   have h₃ := (project_greatest V x).1.2 j
   change (x i - project V x i) - (x j - project V x j) ≤ hi (x - y) - lo (x - y)
   linarith
@@ -223,6 +224,18 @@ theorem le_weight_iff (x v : I → ℝ) (a : ℝ) :
     a ≤ weight x v ↔ ∀ i, a + v i ≤ x i :=
   ⟨fun h i => le_sub_iff_add_le.mp (h.trans (lo_le (x - v) i)),
     fun h => le_lo fun i => le_sub_iff_add_le.mpr (h i)⟩
+
+/-- With finite nonempty coordinates and generators, each generator of a real max-plus hull
+is fixed by the canonical projection, as an equality of representatives.
+Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, equation (8). -/
+theorem project_generator (V : K → I → ℝ) (k : K) : project V (V k) = V k := by
+  apply le_antisymm (project_greatest V (V k)).1.2
+  intro i
+  have h₀ : 0 ≤ weight (V k) (V k) := (le_weight_iff ..).mpr fun j => by simp
+  have h := le_hi (fun l => weight (V k) (V l) + V l i) k
+  change weight (V k) (V k) + V k i ≤ project V (V k) i at h
+  change V k i ≤ project V (V k) i
+  linarith
 
 /-- On finite nonempty coordinates and generators, indices `p,q,k` are active when `p` maximizes
 the residual, `k` maximizes the weighted vertex at `p`, and `q` minimizes the offset of that
@@ -251,11 +264,13 @@ theorem distance_eq_activeAffine {V : K → I → ℝ} {u : I → ℝ} {p q : I}
     (h : ActiveAt V u p q k) :
     distance u (project V u) = (u p - u q) - (V k p - V k q) := by
   obtain ⟨hp, hk, hq⟩ := h
-  have hweight : weight u (V k) = u q - V k q := le_antisymm (lo_le _ q) (le_lo hq)
-  have hproj : project V u p = weight u (V k) + V k p := le_antisymm (hi_le hk) (le_hi _ k)
+  have hweight : weight u (V k) = u q - V k q := le_antisymm (lo_le (u - V k) q) (le_lo hq)
+  have hproj : project V u p = weight u (V k) + V k p :=
+    le_antisymm (hi_le hk) (le_hi (fun l => weight u (V l) + V l p) k)
   have hcontact : project V u q = u q := by
     apply le_antisymm ((project_greatest V u).1.2 q)
-    have hle : weight u (V k) + V k q ≤ project V u q := le_hi _ k
+    have hle := le_hi (fun l => weight u (V l) + V l q) k
+    change weight u (V k) + V k q ≤ project V u q at hle
     linarith
   apply le_antisymm
   · apply (distance_le_iff ..).mpr
@@ -274,5 +289,24 @@ theorem distance_change_on_cell {V W : K → I → ℝ} {u : I → ℝ} {p q : I
       (W k q - V k q) - (W k p - V k p) := by
   rw [distance_eq_activeAffine hV, distance_eq_activeAffine hW]
   linarith
+
+/-- For a finite sample on finite nonempty coordinates, if both finite nonempty vertex families
+share a specified active triple at each observation, the change of total fitting loss is the
+sum of the corresponding signed changes in the selected vertex coordinates.
+Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, Problem 1 and equations (8)–(12). -/
+theorem fittingLoss_change_on_cell (sample : List (I → ℝ)) (V W : K → I → ℝ)
+    (p q : (I → ℝ) → I) (k : (I → ℝ) → K)
+    (hV : ∀ u ∈ sample, ActiveAt V u (p u) (q u) (k u))
+    (hW : ∀ u ∈ sample, ActiveAt W u (p u) (q u) (k u)) :
+    fittingLoss sample W - fittingLoss sample V = (sample.map fun u =>
+      (W (k u) (q u) - V (k u) (q u)) - (W (k u) (p u) - V (k u) (p u))).sum := by
+  induction sample with
+  | nil => simp [fittingLoss]
+  | cons u us ih =>
+    have hu := distance_change_on_cell (hV u (by simp)) (hW u (by simp))
+    have hs := ih (fun v hv => hV v (List.mem_cons_of_mem _ hv))
+      (fun v hv => hW v (List.mem_cons_of_mem _ hv))
+    simp only [fittingLoss, List.map_cons, List.sum_cons] at hs ⊢
+    linarith
 
 end TropicalPolytope

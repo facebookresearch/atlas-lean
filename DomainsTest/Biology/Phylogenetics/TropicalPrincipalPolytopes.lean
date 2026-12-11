@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.TropicalPrincipalPolytopes
+import MathlibExt.Geometry.Tropical.PolytopeProjection
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 
@@ -24,7 +26,9 @@ example (a b : Bool × Bool) : cherries a b = cherries b a := by
   by_cases h : a = b
   · subst b
     rfl
-  · simp [cherries, h, Ne.symm h, eq_comm b.1 a.1]
+  · by_cases hg : a.1 = b.1
+    · simp [cherries, h, Ne.symm h, hg]
+    · simp [cherries, h, Ne.symm h, hg, Ne.symm hg]
 
 example (a b c : Bool × Bool) : cherries a b ≤ max (cherries a c) (cherries c b) := by
   rcases a with ⟨a₁, a₂⟩
@@ -54,5 +58,45 @@ example : ¬ ∃ c : ℝ, ∀ a b, a ≠ b →
   have h₂ := hc (false, false) (true, true) (by decide)
   norm_num [cherries, cladeProjection, cherries_minimum] at h₁ h₂
   linarith
+
+open TropicalPolytope
+
+private abbrev Leaf := Bool × Bool
+private abbrev Edge := {e : Leaf × Leaf // e.1 ≠ e.2}
+
+private def crossEdge : Edge := ⟨((false, false), (true, true)), by decide⟩
+private def cherryEdge : Edge := ⟨((true, false), (true, true)), by decide⟩
+private instance : Nonempty Edge := ⟨crossEdge⟩
+
+private def datum (e : Edge) : ℝ := cherries e.val.1 e.val.2
+
+-- The fixed second tree has just the first cherry; it differs from both the datum and the star.
+private def family (x : Edge → ℝ) : Bool → Edge → ℝ
+  | false => x
+  | true => fun e => if e.val.1.1 = false ∧ e.val.2.1 = false then 1 else 2
+
+-- Even at an exact fit, projecting a zero-direction step need not preserve the objective.
+example (α : ℝ) : fittingLoss [datum] (family datum) < fittingLoss [datum]
+    (family fun e => projectedIterate cherries (fun _ _ _ => 0) (fun _ => α) 1 e.val.1 e.val.2) := by
+  let W := family fun e => projectedIterate cherries (fun _ _ _ => 0) (fun _ => α) 1 e.val.1 e.val.2
+  have hfix := project_generator (family datum) false
+  change project (family datum) datum = datum at hfix
+  have hzero : distance datum datum = 0 := (distance_eq_zero_iff ..).mpr ⟨0, fun _ => by simp⟩
+  change fittingLoss [datum] (family datum) < fittingLoss [datum] W
+  simp only [fittingLoss, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
+    hfix, hzero]
+  have heq (k : Bool) : W k crossEdge = W k cherryEdge := by
+    cases k
+    · simp [W, family, projectedIterate, cladeProjection, cherries_minimum]
+    · rfl
+  have hproj : project W datum crossEdge = project W datum cherryEdge := by
+    unfold project combination
+    simp_rw [heq]
+  apply lt_of_le_of_ne (distance_nonneg ..)
+  intro h
+  obtain ⟨c, hc⟩ := (distance_eq_zero_iff ..).mp h.symm
+  have bad : datum crossEdge = datum cherryEdge :=
+    (hc crossEdge).trans ((congrArg (· + c) hproj).trans (hc cherryEdge).symm)
+  norm_num [datum, cherries, crossEdge, cherryEdge] at bad
 
 end Phylogenetics.TropicalPCA
