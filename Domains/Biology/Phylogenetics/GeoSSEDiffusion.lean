@@ -253,7 +253,7 @@ private theorem ratio_partials (u N d e : ℝ) (hN : N ≠ 0) :
   have hu := ((hasDerivAt_id (0 : ℝ)).mul_const d).const_add u
   have h₁ : HasDerivAt f ((d * N - u) / N ^ 2) 0 := by
     simpa [f] using hu.fun_div hd (by simpa using hN)
-  have eq₁ : (d * N - u) / N ^ 2 = (d - u / N) / N := by field_simp; ring
+  have eq₁ : (d * N - u) / N ^ 2 = (d - u / N) / N := by field_simp
   rw [eq₁] at h₁
   refine ⟨h₁, ?_⟩
   have h₂ : HasDerivAt (fun t => (e - f t) / (N + t))
@@ -561,7 +561,7 @@ theorem symmetric_stationary_growth :
     simp only [eig, ← Finset.mul_sum]
     change (growth * (n i : ℝ) - ((n i : ℝ) / total x) * (growth * total x)) / total x = 0
     field_simp [show total x ≠ 0 from x.property.ne']
-    <;> ring
+    ring
   · intro i
     apply sub_pos.mp
     rw [← (count_moments _ _).1]
