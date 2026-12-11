@@ -37,21 +37,30 @@ abbrev BoundedTree (X : Type) [Fintype X] [DecidableEq X] (g : ℝ) :=
   {T : SplitTree X // ∀ A, T.val A ≤ g}
 
 /-- Polynomial rate for maximum likelihood estimation of a resolved metric supertree.
-Hypotheses: there are `n ≥ 4` labeled taxa, and each branch of a candidate tree has length at most
-`g > 0`. The true tree has `2n−3` positive edges (each counted by both of its split sides).
-Hypotheses: among the first `k ≥ K > 0` loci every quartet occurs at least `c k^γ` times,
-with `c > 0` and `γ > 1/2`.
-Hypotheses: on every leaf subset the observation law has positive measurable density with respect
-to a common reference measure on bounded gene trees and integrates to one. Observations at
-different loci have the product of the corresponding true laws.
-Hypotheses: a positive BHV distance between the restricted parameters implies positive KL in nats.
-Hypotheses: the log densities are locally Lipschitz in the parameter on a ball about each tree,
-with constants and radii independent of the gene-tree outcome.
-Hypotheses: for all parameters within distance `r > 0` of the truth, the locus KL is at least
-`a dᵐ`, where `d` is the restricted BHV distance, `a > 0` and `m ≥ 2`.
-Hypotheses: the estimator at each sample size is a measurable maximizer of the observed sum of log
-densities over the bounded tree space. For every `δ > 0`, eventually its BHV error is at most
-`Cδ (log k / k^(γ−1/2))^(1/m)` with probability at least `1−δ`.
+Hypotheses: there are `n ≥ 4` labeled taxa.
+Hypotheses: the upper bound on branch lengths is `g > 0`.
+Hypotheses: the true tree is resolved, with `2n−3` positive edges, each counted by its two sides.
+Hypotheses: the coverage coefficient `c` is positive.
+Hypotheses: the coverage exponent `γ` exceeds one half.
+Hypotheses: the coverage threshold `K` is a positive integer.
+Hypotheses: every quartet is in at least `c k^γ` of the first `k` loci whenever `k ≥ K`.
+Hypotheses: each leaf subset has a common reference measure on its bounded gene trees.
+Hypotheses: every outcome density is strictly positive for every candidate parameter.
+Hypotheses: each density is measurable as a function of the observation.
+Hypotheses: the locus law is the reference measure weighted by that density.
+Hypotheses: each locus law is a probability measure; the samples have the product of the true laws.
+Hypotheses: positive BHV distance between restricted trees implies strictly positive locus KL.
+Hypotheses: near each candidate, log densities are Lipschitz with constants and radii independent
+of the observed tree, for each leaf subset.
+Hypotheses: the local KL coefficient `a` is positive.
+Hypotheses: the neighborhood radius `r` is positive.
+Hypotheses: the exponent `m` is at least two.
+Hypotheses: within BHV distance `r` of the truth, each locus KL is at least `a dᵐ`, where `d` is
+the restricted BHV distance.
+Hypotheses: the estimator at each sample size is measurable.
+Hypotheses: its summed observed log likelihood maximizes over all bounded species trees.
+For every `δ > 0`, eventually the BHV error is at most `Cδ (log k / k^(γ−1/2))^(1/m)` with
+probability at least `1−δ`.
 Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Assumptions 2.1–2.3 and Theorem 1;
 arXiv:2105.01723v1, §§2–3. The quartet cardinality requirement is explicit here. -/
 theorem_wanted maximumLikelihoodSupertree_rate {n : ℕ} (_hn : 4 ≤ n) {g : ℝ} (_hg : 0 < g)

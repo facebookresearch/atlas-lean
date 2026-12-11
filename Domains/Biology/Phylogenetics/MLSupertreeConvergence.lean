@@ -433,9 +433,12 @@ private lemma restrict_ne_of_path_ne {X : Type} [Fintype X] [DecidableEq X]
 
 /-- Positive quartet coverage identifies every weighted leaf-to-leaf path length from the joint
 observation law: if any path length differs, the KL of the two independent samples is positive.
-Hypotheses: at least four decidable taxa, positive `k ≥ K`, positive coverage coefficient, arbitrary
-real exponent, and two weighted split trees with a differing pair. For each possible leaf set the
-two locus laws are probability measures, distinct whenever the restricted trees differ.
+Hypotheses: the finite decidable taxon set has at least four elements.
+Hypotheses: two weighted trees have different path lengths for the designated pair of taxa.
+Hypotheses: `k > 0` and `k ≥ K`.
+Hypotheses: the quartet schedule has coefficient `c > 0`, arbitrary exponent `γ`, and threshold `K`.
+Hypotheses: both models assign probability measures on the same measurable space at each leaf set.
+Hypotheses: unequal restricted trees have unequal laws on that leaf set.
 Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Assumptions 2.1–2.2 and §3.1. -/
 theorem joint_kl_pos_of_path_ne {X : Type} [Fintype X] [DecidableEq X]
     (hn : 4 ≤ Fintype.card X) {T U : SplitTree X} {a b : X}
@@ -464,9 +467,11 @@ theorem joint_kl_pos_of_path_ne {X : Type} [Fintype X] [DecidableEq X]
 
 /-- A fixed alternative differing in a path length incurs at least `d c k^γ` total locus KL,
 for one `d > 0` independent of `k`. No nesting of the probability models is required.
-Hypotheses: at least four decidable taxa, two weighted trees with a differing pair, quartet
-coverage with coefficient `c`, and two probability laws per leaf subset `S` which are
-distinct when the restrictions to `S` differ. Divergences may be infinite; `k ≥ K` is arbitrary.
+Hypotheses: the finite decidable taxon set has at least four elements.
+Hypotheses: the two weighted trees differ in path length for the designated pair.
+Hypotheses: the schedule satisfies quartet coverage with parameters `c, γ, K`.
+Hypotheses: the two laws on each leaf set are probabilities on a common measurable space.
+Hypotheses: unequal restricted trees have unequal locus laws. Divergences may be infinite.
 Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §3.1, fixed-alternative part of Lemma 3.3. -/
 theorem sum_kl_lower_of_path_ne {X : Type} [Fintype X] [DecidableEq X]
     (hn : 4 ≤ Fintype.card X) {T U : SplitTree X} {a b : X}
@@ -592,5 +597,40 @@ theorem sum_kl_path_lower {X : Type} [Fintype X] [DecidableEq X] (hn : 4 ≤ Fin
     _ = ∑ _i ∈ I, d := by simp [mul_comm]
     _ ≤ ∑ i ∈ I, InformationTheory.klDiv (P (L i)) (Q (L i)) := Finset.sum_le_sum hloc
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => zero_le)
+
+/-- Finite-candidate ML supertrees: the probability of estimating a tree at BHV distance at least
+`r` is at most `2 |F| exp(−2 k t²/(2B)²)` if the expected normalized log contrasts at that
+distance are at least `t`.
+Hypotheses: `T₀` is a weighted tree on finite decidable taxa; `F` is a finite set of candidates.
+Hypotheses: the `k` loci have independent observations under their respective probability laws.
+Hypotheses: within `F` the per-locus log contrasts are measurable and bounded in absolute value
+by `B`; for positive likelihoods they are log ratios (the formula uses the total logarithm).
+Hypotheses: `t ≥ 0`; each candidate at distance at least `r` has expected contrast at least `t`.
+Hypotheses: at every outcome the estimator takes a value in `F` whose observed log likelihood is
+at least that of `T₀`; this includes any maximum likelihood choice over a class containing `T₀`.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, Lemma 3.4 and §3.3; finite-candidate form. -/
+theorem finite_mle_tail {X : Type} [Fintype X] [DecidableEq X] (T₀ : SplitTree X)
+    (F : Finset (SplitTree X)) {k : ℕ} {Y : Fin k → Type*} [∀ i, MeasurableSpace (Y i)]
+    (μ : (i : Fin k) → Measure (Y i)) [∀ i, IsProbabilityMeasure (μ i)]
+    (p : SplitTree X → (i : Fin k) → Y i → ℝ) (E : ((i : Fin k) → Y i) → SplitTree X)
+    {r B t : ℝ} (ht : 0 ≤ t)
+    (hmeas : ∀ T ∈ F, ∀ i, Measurable fun y => Real.log (p T₀ i y) - Real.log (p T i y))
+    (hb : ∀ T ∈ F, ∀ i y, |Real.log (p T₀ i y) - Real.log (p T i y)| ≤ B)
+    (hsep : ∀ T ∈ F, r ≤ SplitTree.bhv T T₀ → t ≤ (1 / k : ℝ) *
+      ∑ i, ∫ x : (j : Fin k) → Y j, Real.log (p T₀ i (x i)) - Real.log (p T i (x i)) ∂Measure.pi μ)
+    (hF : ∀ x, E x ∈ F) (hML : ∀ x, (∑ i, Real.log (p T₀ i (x i))) ≤
+      ∑ i, Real.log (p (E x) i (x i))) :
+    (Measure.pi μ).real {x | r ≤ SplitTree.bhv (E x) T₀} ≤
+      F.card * (2 * Real.exp (-2 * k * t^2 / (B - -B)^2)) := by
+  apply le_trans _ (ProbabilityTheory.finite_likelihood_concentration F μ (p T₀) p ht hmeas hb)
+  apply measureReal_mono _ (measure_ne_top _ _)
+  intro x hx
+  refine ⟨E x, hF x, ?_⟩
+  have h := hsep (E x) (hF x) hx
+  have hn : 0 ≤ (1 / k : ℝ) := by positivity
+  have he := mul_nonpos_of_nonneg_of_nonpos hn (sub_nonpos.mpr (hML x))
+  rw [Finset.sum_sub_distrib]
+  apply le_trans _ (neg_le_abs _)
+  linarith
 
 end Phylogenetics.Supertree
