@@ -26,7 +26,9 @@ has at least one immediate leaf child. Once the answer selects such a leaf, no l
 consulted.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.23, p. 87; §5.1, p. 113. -/
+May 2021 edition, Exercise 3.23, p. 87, defines the leaf-child shape in the decision-tree
+model of Definition 3.13, p. 73, which excludes repeated path queries. The shape definition
+used here also permits repeated queries. -/
 def IsListShaped {E : Type*} : StatMech.OSSS.DecisionTree E → Prop
   | .leaf _ => True
   | .node _ l r => IsListShaped l ∧ IsListShaped r ∧ ((∃ b, l = .leaf b) ∨ ∃ b, r = .leaf b)
@@ -60,7 +62,9 @@ sum of the integer weights on the true variables, plus an integer offset, is pos
 Repeated occurrences of a variable are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.23, p. 87; §5.1, p. 113. -/
+May 2021 edition, Exercise 3.23, p. 87, asks for linear threshold representations of decision
+lists; §5.1, p. 113, gives the threshold convention. The strict integer-weight representation
+for the stated list trees, including repeated queries, is proved here. -/
 theorem decision_list_integer_threshold {n : ℕ} (T : StatMech.OSSS.DecisionTree (Fin n))
     (shape : IsListShaped T) : ∃ (c : ℤ) (w : Fin n → ℤ), ∀ x,
       T.eval x = true ↔ 0 < c + ∑ j, if x j then w j else 0 := by
