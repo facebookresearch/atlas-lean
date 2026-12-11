@@ -330,4 +330,33 @@ theorem optimize_maximizes_arc_sum {α : Type*} [DecidableEq α] (t : FreeMagma 
       (es.map (arcScore t qs)).sum ≤ ((optimize t qs).map (arcScore t qs)).sum :=
   table_good _ _ _ _
 
+/-- Independently enumerate switches of a recursively assembled level-1 arc assignment, in
+outer-to-inner order. Choose a displayed tree for the hanging subproblems first. Then either
+keep the original incoming edge of the current recipient, or prune its subtree and attach it
+to the donor. Missing endpoints contribute no switched tree. Repetitions are immaterial.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definitions 1 and 3. -/
+def displayedTrees {α : Type*} (t : FreeMagma α) : Plan → List (FreeMagma α)
+  | [] => [t]
+  | e :: es => (displayedTrees t es).flatMap fun tree => tree :: (do
+      let _ ← lookup tree e.1
+      let moved ← lookup tree e.2
+      regraft e.1 e.2 moved [] tree).toList
+
+/-- Count input occurrences of `ab|cd` that are absent from the base tree and present in at
+least one displayed tree, never summing over the number of witnesses. The input for the
+phylogenetic interpretation consists of four distinct taxa per quartet, distinct leaf labels,
+and the outer-to-inner list of non-tree arcs of a level-1 extension.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition 1. -/
+def displayedScore {α : Type*} [DecidableEq α] (t : FreeMagma α) (qs : List (α × α × α × α))
+    (es : Plan) : Nat :=
+  qs.countP fun q => !shows q t && (displayedTrees t es).any (shows q)
+
+/-- For any constraint tree, input list and arc list, the number of input occurrences satisfied
+by a displayed tree is bounded by the length of the input, regardless of their multiplicities.
+Sources: Willson and Warnow, *CAMUS*, Bioinformatics (2026), btag245, Definition 1;
+counting bound derived here. -/
+theorem displayedScore_le_length {α : Type*} [DecidableEq α] (t : FreeMagma α)
+    (qs : List (α × α × α × α)) (es : Plan) : displayedScore t qs es ≤ qs.length :=
+  List.countP_le_length
+
 end Phylogenetics.CAMUS

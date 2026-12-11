@@ -40,4 +40,11 @@ example : (let vs := nodes constraint []
     let f := arcScore constraint [ac_bd]
     weight f (bestTable f (rows false vs) vs.reverse [])) = 2 := by decide
 
+-- The returned network attains the upper bound for the independent displayed-tree objective.
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 2000000 in
+example : displayedScore constraint [ac_bd] (optimize constraint [ac_bd]) = 1 ∧
+    ∀ es, displayedScore constraint [ac_bd] es ≤ 1 := by
+  exact ⟨by decide, fun es => displayedScore_le_length constraint [ac_bd] es⟩
+
 end Phylogenetics.CAMUS.Test
