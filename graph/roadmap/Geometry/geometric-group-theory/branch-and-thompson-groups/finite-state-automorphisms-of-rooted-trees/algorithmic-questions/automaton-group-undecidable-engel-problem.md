@@ -8,11 +8,11 @@ There exists an automaton group $G$ whose Engel problem is undecidable; the same
 
 ## Depends on
 
-- [Automaton group](automaton-group.md)
-- [Order problem and torsion problem of a finitely generated group](../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md)
-- [Group](../../../../GroupTheory/group-basics/group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Iterated commutators for Engel lengths](../../../../GroupTheory/commutators-and-engel-conditions/engel-elements/engel-comm.md)
+- [Automaton group](../automaton-actions/automaton-group.md)
+- [Order problem and torsion problem of a finitely generated group](../../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md)
+- [Group](../../../../../GroupTheory/group-basics/group.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Iterated commutators for Engel lengths](../../../../../GroupTheory/commutators-and-engel-conditions/engel-elements/engel-comm.md)
 
 ## Proof depends on
 

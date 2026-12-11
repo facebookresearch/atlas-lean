@@ -2,20 +2,20 @@
 
 No algorithm computes, from a finite state transducer generating a contracting group and a state $s$, the order of $s$ in the group; this holds already for nuclear transducers.
 
-**Theorem (Bartholdi and Mitrofanov).** There is no algorithm that, given a finite state transducer $\Phi\colon A \times S \to S \times A$ (as defined on the linked page, so that each state permutes the first letter) and $s \in S$, determines the [order](../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md) of $s$ in the [automaton group](functionally-recursive-group.md) $\langle \Phi \rangle$, that is, the cardinality of $\langle s \rangle$ (Theorem B of the source). This remains true when the input is restricted to nuclear transducers, which generate contracting groups (Theorem C, stated precisely as Theorem 3.4).
+**Theorem (Bartholdi and Mitrofanov).** There is no algorithm that, given a finite state transducer $\Phi\colon A \times S \to S \times A$ (as defined on the linked page, so that each state permutes the first letter) and $s \in S$, determines the [order](../../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md) of $s$ in the [automaton group](functionally-recursive-group.md) $\langle \Phi \rangle$, that is, the cardinality of $\langle s \rangle$ (Theorem B of the source). This remains true when the input is restricted to nuclear transducers, which generate contracting groups (Theorem C, stated precisely as Theorem 3.4).
 
 The source also proves the corresponding statements for the cardinality of the orbit of $a^\infty$ under $\langle s\rangle$ (Theorem B′, also for nuclear transducers), and that some automata group has states $s, t$ for which $\{n \in \mathbb{N} : st^n \text{ has finite order}\}$ is not recursive (Theorem B″). Gillibert proved independently that some automaton group has undecidable order problem; see [that page](automaton-group-undecidable-order-problem.md).
 
 ## Depends on
 
 - [Functionally recursive groups and contracting automata groups](functionally-recursive-group.md)
-- [Order problem and torsion problem of a finitely generated group](../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Order problem and torsion problem of a finitely generated group](../../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 
