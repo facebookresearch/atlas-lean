@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.IndegreeOrientation
 public import Mathlib.Combinatorics.SimpleGraph.Operations
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 import Mathlib.SetTheory.Ordinal.Rank
