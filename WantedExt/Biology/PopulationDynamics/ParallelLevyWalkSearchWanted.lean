@@ -256,7 +256,6 @@ theorem_wanted random_parallel : ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ (n
     · rw [show s = (k : ℝ) / L from min_eq_left hsmall]
       calc (n : ℝ) ^ 2 * L ^ 6 / ((k : ℝ) / L) = (n : ℝ) ^ 2 / k * L ^ 7 := by
              field_simp
-             <;> ring
            _ ≤ _ := le_add_of_nonneg_right (by positivity)
     · rw [show s = n * L ^ 4 from min_eq_right hlarge]
       calc (n : ℝ) ^ 2 * L ^ 6 / (n * L ^ 4) = n * L ^ 2 := by field_simp
