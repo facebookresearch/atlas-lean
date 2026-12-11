@@ -6,7 +6,7 @@ $$
 (U(0),U'(0))=(1,0),\qquad (V(0),V'(0))=(0,1).
 $$
 
-For arbitrary real $a,b$, the solution of $y''=xy$ with $y(0)=a$ and $y'(0)=b$ is
+For arbitrary real $a,b$, the solution of $y''=xy$ with $y(0)=a$ and $y'(0)=b$ is given near $0$ by
 
 $$
 y(x)=aU(x)+bV(x).
@@ -23,11 +23,10 @@ As $a,b$ vary, these combinations give the general solution.
 ## Proof depends on
 
 - [Coefficient recurrence for Airy’s equation at zero](coefficient-recurrence.md): iterating the two free coefficients gives the two normalized series.
-- [Global existence and uniqueness for homogeneous linear ODEs](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): uniqueness for prescribed $(y(0),y'(0))$, in first-order system form.
 
 ## Expansion
 
-Attach convergence of the two displayed series and the evaluation of their first derivatives at zero used in Lebl, §7.2, Example 7.2.2, pp. 337–338.
+Attach the evaluation of the constant and linear coefficients as the value and derivative at zero in Lebl, §7.1.3–4, pp. 330–331, and Example 7.2.2, p. 338.
 
 ## Sources
 

@@ -1,13 +1,13 @@
 # Normalized power series for Airy’s equation
 
-The two series for Airy’s equation centered at $0$, with free coefficient pairs $(1,0)$ and $(0,1)$ respectively, are the functions
+Define the ordered pair $(U,V)$ by the following series centered at $0$:
 
 $$
 U(x)=\sum_{n=0}^{\infty}\frac{x^{3n}}{\prod_{j=1}^{n}(3j-1)(3j)},\qquad
 V(x)=\sum_{n=0}^{\infty}\frac{x^{3n+1}}{\prod_{j=1}^{n}(3j)(3j+1)}.
 $$
 
-Here $x$ is real, and for $n=0$ each denominator is the empty product $1$.
+The sums are taken for real $x$ near $0$; an empty product has value $1$.
 
 ## Depends on
 
