@@ -51,34 +51,54 @@ Moved from `Domains.Biology.Dynamics.FluxBalanceValue`. -/
 def IsBasicPt (L : (ι → ℝ) →ₗ[ℝ] E) (z : ι → ℝ) : Prop :=
   ∀ d : ι → ℝ, L d = 0 → (∀ i, z i = 0 → d i = 0) → d = 0
 
+/-- Ratio test: over a finite index type `ι`, if `0 ≤ z` and the direction `e` has a negative
+coordinate, then some step `t ≥ 0` keeps `z + t • e ≥ 0` and makes some coordinate `i₁` with
+`e i₁ < 0` vanish. -/
+private theorem exists_ratio_step {z e : ι → ℝ} (hz : 0 ≤ z) (hneg : ∃ i, e i < 0) :
+    ∃ t : ℝ, ∃ i₁, 0 ≤ t ∧ e i₁ < 0 ∧ 0 ≤ z + t • e ∧ z i₁ + t * e i₁ = 0 := by
+  classical
+  have := Fintype.ofFinite ι
+  have hS : (Finset.univ.filter fun i => e i < 0).Nonempty := by
+    obtain ⟨i, hi⟩ := hneg
+    exact ⟨i, by simp [hi]⟩
+  obtain ⟨i₁, hi₁, hmin⟩ := Finset.exists_min_image _ (fun i => z i / -e i) hS
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi₁ hmin
+  set t := z i₁ / -e i₁ with ht
+  have ht0 : 0 ≤ t := div_nonneg (hz i₁) (by linarith)
+  refine ⟨t, i₁, ht0, hi₁, fun i => ?_, ?_⟩
+  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+    by_cases hi : e i < 0
+    · have h1 := hmin i hi
+      have h2 : t * -e i ≤ z i := by
+        rwa [le_div_iff₀ (by linarith)] at h1
+      linarith
+    · push Not at hi
+      have h1 : 0 ≤ z i := hz i
+      have h2 : 0 ≤ t * e i := mul_nonneg ht0 hi
+      linarith
+  · have hne : e i₁ ≠ 0 := hi₁.ne
+    rw [ht]
+    field_simp
+    ring
+
 /-- A kernel direction supported in the support of `z ≥ 0` keeps `z ± ε d ≥ 0` for some
 `ε > 0`. -/
 private theorem exists_pos_nonneg_add_sub {z d : ι → ℝ} (hz : 0 ≤ z)
     (hd : ∀ i, z i = 0 → d i = 0) (hd0 : d ≠ 0) :
     ∃ ε : ℝ, 0 < ε ∧ 0 ≤ z + ε • d ∧ 0 ≤ z - ε • d := by
-  classical
-  have := Fintype.ofFinite ι
-  obtain ⟨j, hj⟩ : ∃ j, d j ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hd0 (funext h)
-  have hS : (Finset.univ.filter fun i => d i ≠ 0).Nonempty := ⟨j, by simp [hj]⟩
-  obtain ⟨i₀, hi₀, hmin⟩ := Finset.exists_min_image _ (fun i => z i / |d i|) hS
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi₀ hmin
-  have hzpos : ∀ i, d i ≠ 0 → 0 < z i := fun i hi =>
-    lt_of_le_of_ne (hz i) (fun h => hi (hd i h.symm))
-  refine ⟨z i₀ / |d i₀|, div_pos (hzpos i₀ hi₀) (abs_pos.2 hi₀), fun i => ?_, fun i => ?_⟩ <;>
-  · simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-    by_cases hi : d i = 0
-    · simp only [hi, mul_zero, add_zero, sub_zero]; exact hz i
-    · have h1 := hmin i hi
-      have hdi := abs_pos.2 hi
-      have h2 : z i₀ / |d i₀| * |d i| ≤ z i := by
-        rwa [le_div_iff₀ hdi] at h1
-      have h3 := neg_abs_le (d i)
-      have h4 := le_abs_self (d i)
-      have h5 : 0 ≤ z i₀ / |d i₀| := (div_pos (hzpos i₀ hi₀) (abs_pos.2 hi₀)).le
-      nlinarith
+  obtain ⟨j, hj⟩ : ∃ j, d j ≠ 0 := Function.ne_iff.1 hd0
+  -- step along `-|d|`, which lies below both `d` and `-d`
+  obtain ⟨t, i₁, ht0, hi₁, hzt, hzi₁⟩ :=
+    exists_ratio_step (e := fun i => -|d i|) hz ⟨j, neg_neg_of_pos (abs_pos.2 hj)⟩
+  have hzpos : 0 < z i₁ :=
+    lt_of_le_of_ne (hz i₁) (fun h => abs_pos.1 (neg_neg_iff_pos.1 hi₁) (hd i₁ h.symm))
+  have htpos : 0 < t := lt_of_le_of_ne ht0 (by rintro rfl; linarith)
+  refine ⟨t, htpos, fun i => ?_, fun i => ?_⟩ <;>
+  · have h1 : 0 ≤ z i + t * -|d i| := hzt i
+    have h2 := mul_le_mul_of_nonneg_left (neg_abs_le (d i)) ht0
+    have h3 := mul_le_mul_of_nonneg_left (le_abs_self (d i)) ht0
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+    linarith
 
 /-- A linear objective that attains its minimum on `{z ≥ 0 | L z = c}` attains it at a basic
 point.
@@ -121,41 +141,16 @@ theorem exists_basic_optimal (L : (ι → ℝ) →ₗ[ℝ] E) (φ : (ι → ℝ)
     by_cases h : ∃ i, d i < 0
     · exact ⟨d, hLd, hdz, hφd, h⟩
     · push Not at h
-      obtain ⟨j, hj⟩ : ∃ j, d j ≠ 0 := by
-        by_contra h'
-        push Not at h'
-        exact hd0 (funext h')
+      obtain ⟨j, hj⟩ : ∃ j, d j ≠ 0 := Function.ne_iff.1 hd0
       refine ⟨-d, by rw [map_neg, hLd, neg_zero], fun i hi => by simp [hdz i hi],
         by rw [map_neg, hφd, neg_zero], j, ?_⟩
       simp only [Pi.neg_apply, neg_neg_iff_pos]
       exact lt_of_le_of_ne (h j) (Ne.symm hj)
-  have hS : (Finset.univ.filter fun i => e i < 0).Nonempty := by
-    obtain ⟨i, hi⟩ := hneg
-    exact ⟨i, by simp [hi]⟩
-  obtain ⟨i₁, hi₁, hmin⟩ := Finset.exists_min_image _ (fun i => z i / -e i) hS
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi₁ hmin
-  set t := z i₁ / -e i₁ with ht
-  have ht0 : 0 ≤ t := div_nonneg (hz i₁) (by linarith)
+  -- step along `e` until a coordinate of the support vanishes
+  obtain ⟨t, i₁, -, hi₁, hz'0, hz'i₁⟩ := exists_ratio_step hz hneg
   set z' := z + t • e with hz'
-  have hz'0 : 0 ≤ z' := by
-    intro i
-    simp only [hz', Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-    by_cases hi : e i < 0
-    · have h1 := hmin i hi
-      have h2 : t * -e i ≤ z i := by
-        rwa [le_div_iff₀ (by linarith)] at h1
-      linarith
-    · push Not at hi
-      have h1 : 0 ≤ z i := hz i
-      have h2 : 0 ≤ t * e i := mul_nonneg ht0 hi
-      linarith
   have hLz' : L z' = c := by rw [hz', map_add, map_smul, hLe, smul_zero, add_zero, hLz]
   have hφz' : φ z' = φ z := by rw [hz', map_add, map_smul, hφe, smul_zero, add_zero]
-  have hz'i₁ : z' i₁ = 0 := by
-    have hne : e i₁ ≠ 0 := hi₁.ne
-    simp only [hz', ht, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    field_simp
-    ring
   have hsub : (Finset.univ.filter fun i => z' i ≠ 0) ⊂
       (Finset.univ.filter fun i => z i ≠ 0) := by
     refine Finset.ssubset_iff_of_subset (fun i hi => ?_) |>.2 ⟨i₁, ?_, ?_⟩
@@ -166,7 +161,7 @@ theorem exists_basic_optimal (L : (ι → ℝ) →ₗ[ℝ] E) (φ : (ι → ℝ)
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       intro hzi
       exact (ne_of_lt hi₁) (hez i₁ hzi)
-    · simp [hz'i₁]
+    · simp [hz', hz'i₁]
   obtain ⟨w, hw0, hLw, hφw, hw⟩ := ih _ (hk ▸ Finset.card_lt_card hsub) z' rfl hz'0 hLz'
     (fun z'' h0 hL => hφz' ▸ hopt z'' h0 hL)
   exact ⟨w, hw0, hLw, hφw.trans hφz', hw⟩
