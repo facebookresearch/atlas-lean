@@ -16,12 +16,6 @@ public import Mathlib.Probability.Distributions.Bernoulli
 The input $0$ always gives output $0$; the input $1$ changes to $0$ with probability $f$.
 Mutual information and capacity are in bits. `Real.binEntropy` uses the natural logarithm.
 
-## References
-
-* D. J. C. MacKay,
-  [*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-  Example 9.11, (9.13)–(9.14), and Exercises 9.15–9.16 with their solutions, (9.47)–(9.50)
-  and Figure 9.11.
 -/
 
 @[expose] public section
@@ -116,9 +110,12 @@ private theorem zChannel_entropy_optimization {f : ℝ} (hf₀ : 0 ≤ f) (hf₁
 /-- **Binary Z channel.** For crossover probability $0 ≤ f ≤ 1$, input $0$ is transmitted
 without error and input $1$ gives output `true` with probability $1-f$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Example 9.11. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, Table 19.1, p. 372, gives the transition matrix:
+zero is fixed and one becomes zero with the crossover probability.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The definition here is this
+formalization’s own. -/
 noncomputable def zChannel (f : Icc (0 : ℝ) 1) : Bool → PMF Bool
   | false => PMF.pure false
   | true => (bernoulliMeasure true false (unitInterval.symm f)).toPMF
@@ -126,9 +123,13 @@ noncomputable def zChannel (f : Icc (0 : ℝ) 1) : Bool → PMF Bool
 /-- **Input-output law of the Z channel.** First draw a bit from $p$, then draw its output
 from the corresponding row of the Z channel with crossover probability $f$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Example 9.11. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, §19.3, p. 380, represents the channel output as
+the product of the input bit and an independent Bernoulli bit. The joint law is constructed
+here using the two conditional rows.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The definition here is this
+formalization’s own. -/
 noncomputable def zChannelJoint (f : Icc (0 : ℝ) 1) (p : PMF Bool) : PMF (Bool × Bool) :=
   p.bind fun x ↦ (zChannel f x).map (Prod.mk x)
 
@@ -136,10 +137,13 @@ noncomputable def zChannelJoint (f : Icc (0 : ℝ) 1) (p : PMF Bool) : PMF (Bool
 crossover probability $f ∈ [0,1]$, the mutual information in bits is
 $[h(t(1-f))-t h(f)]/\log 2$, where $h$ is binary entropy in nats.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Example 9.11,
-(9.13)–(9.14). -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, §19.3, p. 380, gives the binary-entropy
+expression for mutual information at input bias $p$. Its bit-valued form using natural-log
+binary entropy is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof here
+are this formalization’s own. -/
 theorem zChannel_finiteMutualInformation (f : Icc (0 : ℝ) 1) (p : PMF Bool) :
     finiteMutualInformation (zChannelJoint f p) =
       (binEntropy ((p true).toReal * (1 - f)) - (p true).toReal * binEntropy f) / log 2 := by
@@ -170,11 +174,13 @@ all input laws is
 $C=\log_2(1+e^{-a})$ bits. It is attained, and a law attains it exactly when its mass
 on input $1$ is $1/((1-f)(1+e^a))$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Exercise 9.15 and its
-solution, for the maximizing input; Exercise 9.16 and Figure 9.11, for the plot of capacity
-against $f$; the closed form for capacity is proved here. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, §19.3, pp. 380–381, gives the optimizing input
+bias and evaluates capacity by inserting it into the binary-entropy expression. The closed
+bit-capacity formula and the characterization of all maximizers for $0\le f<1$ are proved
+here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof
+here are this formalization’s own. -/
 theorem zChannel_capacity {f : Icc (0 : ℝ) 1} (hf : (f : ℝ) < 1) :
     let a := binEntropy f / (1 - f)
     let C := logb 2 (1 + exp (-a))
@@ -211,10 +217,13 @@ theorem zChannel_capacity {f : Icc (0 : ℝ) 1} (hf : (f : ℝ) < 1) :
 /-- **Strict bias of the maximizing input.** If $0<f<1$, every capacity-achieving Z-channel
 input has mass strictly between $0$ and $1/2$ on input $1$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Exercise 9.15 and
-Figure 9.11. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, §19.3, p. 380, describes the optimal bias
+decreasing from one half at zero crossover towards $1/e$ as crossover approaches one. The
+strict bounds for every maximizing law at interior crossover are proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof here
+are this formalization’s own. -/
 theorem zChannel_capacityAchiever_true_lt_half {f : Icc (0 : ℝ) 1}
     (hf₀ : 0 < (f : ℝ)) (hf₁ : (f : ℝ) < 1) (p : PMF Bool)
     (hp : finiteMutualInformation (zChannelJoint f p) =
@@ -226,10 +235,12 @@ theorem zChannel_capacityAchiever_true_lt_half {f : Icc (0 : ℝ) 1}
 
 /-- **Completely noisy endpoint.** At $f=1$ mutual information is zero for every input law.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §9.8, Exercise 9.16
-and Figure 9.11 (p. 159). -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, Table 19.1, p. 372, gives the channel rows.
+Their constant-output endpoint and the zero mutual information for every input there are
+proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement
+and proof here are this formalization’s own. -/
 @[simp] theorem zChannel_finiteMutualInformation_one (p : PMF Bool) :
     finiteMutualInformation (zChannelJoint 1 p) = 0 := by
   simp [zChannel_finiteMutualInformation]
