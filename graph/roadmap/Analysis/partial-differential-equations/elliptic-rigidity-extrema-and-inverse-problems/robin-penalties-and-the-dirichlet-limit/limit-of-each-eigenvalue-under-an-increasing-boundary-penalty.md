@@ -23,8 +23,8 @@ where $\lambda_{D,k}(\Omega)$ is the $k$-th eigenvalue of the Laplacian with neg
 
 ## Expansion
 
-Attach the simultaneous compactness and energy lower bound on the first $k$ limiting modes in the proof of Theorem 13.1.6(iii), p. 362, so their span supplies a $k$-dimensional Dirichlet trial space.
+To complete the fixed-index compactness argument, attach a common subsequence for the first $k$ modes and a lower energy bound for every linear combination of their limits; p. 362 gives the single-mode step, not this $k$-dimensional completion.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=372), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.1.3, Theorem 13.1.6(iii) and proof, p. 362; compactness and boundary traces in Theorem 13.1.3, p. 360; (13.1.8), p. 361.
+- Victor Ivrii, [*Partial Differential Equations*, §13.1.3, Theorem 13.1.6(iii), p. 362](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=372), University of Toronto APM346, 7 June 2021 snapshot, for the limit at each index as the constant Robin coefficient tends to positive infinity. The proof sketches the trace bound and extraction of a single mode; the simultaneous trial-space argument above is not given there. See Theorem 13.1.3, p. 360, for compactness in volume and on the boundary, and (13.1.8), p. 361, for the trial-space comparison.
