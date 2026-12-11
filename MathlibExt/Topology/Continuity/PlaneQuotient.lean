@@ -38,8 +38,8 @@ https://www.jirka.org/ra/. -/
 For every fixed real $x$, the function $y\mapsto Q(x,y)$ is continuous on the real
 line. For every fixed real $y$, the function $x\mapsto Q(x,y)$ is also continuous.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.2(a), p. 293,
-https://www.jirka.org/ra/. -/
+Source: Posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §7.5,
+Exercise 7.5.2(a), p. 293, https://www.jirka.org/ra/. -/
 theorem continuous_productOverSumSquares_sections :
     (∀ x : ℝ, Continuous (fun y : ℝ ↦ productOverSumSquares (x, y))) ∧
       ∀ y : ℝ, Continuous (fun x : ℝ ↦ productOverSumSquares (x, y)) := by
@@ -75,9 +75,9 @@ For each $r>0$, the image under $Q$ of the open ball of radius $r$ about the ori
 in the real plane with the maximum metric, with its center removed, is exactly
 $[-1/2,1/2]$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.2(b), p. 293,
-https://www.jirka.org/ra/. The exercise asks for failure of joint continuity; the
-exact image on every punctured ball is derived here. -/
+Source: Noncontinuity is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§7.5, Exercise 7.5.2(b), p. 293, https://www.jirka.org/ra/. The image of every
+punctured ball, including its exact endpoints, is derived here. -/
 theorem image_productOverSumSquares_punctured_ball (r : ℝ) (hr : 0 < r) :
     productOverSumSquares '' (ball (0, 0) r \ {(0, 0)}) = Icc (-(1 / 2 : ℝ)) (1 / 2) := by
   apply Subset.antisymm
@@ -109,8 +109,8 @@ theorem image_productOverSumSquares_punctured_ball (r : ℝ) (hr : 0 < r) :
 /-- **Failure of continuity of the plane quotient.**
 The function $Q:\mathbb R^2\to\mathbb R$ is not continuous.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.5, Exercise 7.5.2(b), p. 293,
-https://www.jirka.org/ra/. -/
+Source: Posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §7.5,
+Exercise 7.5.2(b), p. 293, https://www.jirka.org/ra/. -/
 theorem not_continuous_productOverSumSquares : ¬ Continuous productOverSumSquares := by
   intro h
   obtain ⟨δ, hδ, hbound⟩ := Metric.continuousAt_iff.mp
