@@ -79,8 +79,8 @@ zero and one in each of three fields. The rational and real ranks coincide; the 
 field of two elements cannot exceed their common value.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Lemma 2.7, pp. 34–35. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem communication_rank_fields {X Y : Type*} [Finite X] [Fintype Y] (f : X → Y → Bool) :
     (commMatrix ℚ f).rank = (commMatrix ℝ f).rank ∧
       (commMatrix (ZMod 2) f).rank ≤ (commMatrix ℝ f).rank := by
