@@ -173,10 +173,11 @@ finite pointed alphabets and every two-sided configuration, one ATLAS one-tape s
 encoded configuration gives precisely the encoding of the simultaneous track step. A step fixes
 an accepting or rejecting configuration on both sides.
 
-Source: Jeff Erickson, *Models of Computation*, Lecture 6, “Turing Machines” (Fall 2016,
-compiled December 28, 2018), §6.6 “Multiple Tracks”, printed p. 10,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. One-for-one transition
-correspondence for the two-sided, absorbing-halt convention, not left-boundary crashes. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 6, §6.6, “Multiple
+Tracks”, p. 10, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
+lecture describes representing a fixed number of shared tracks by a product alphabet on a
+semi-infinite tape. The exact step identity on a two-sided tape with stationary moves and
+absorbing halted states is proved here. -/
 theorem step_encode (δ : Rule q Γ) (c : Config q Γ) :
     OneTapeMachine.step (compile δ) (encode δ c) = encode δ (step δ c) := by
   by_cases halt : c.state = 1 ∨ c.state = 2
@@ -196,11 +197,11 @@ the encoding of the separate-track configuration after exactly $n$ steps, for ev
 State and absolute head position agree, and each target cell encodes the entire column there.
 Both machines use two-sided tapes and leave accepting and rejecting configurations fixed.
 
-Source: Jeff Erickson, *Models of Computation*, Lecture 6, “Turing Machines” (Fall 2016,
-compiled December 28, 2018), §6.6 “Multiple Tracks”, printed p. 10,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. Exact iteration of the
-shared-head column simulation in the ATLAS model, not a simulation of independently moving heads
-or of a crash at the left edge. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 6, §6.6, “Multiple
+Tracks”, p. 10, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
+lecture describes representing a fixed number of shared tracks by a product alphabet on a
+semi-infinite tape. Exact agreement after every finite number of steps, including for
+unrestricted initial contents on the two-sided tape, is proved here. -/
 theorem iterate_step_encode (δ : Rule q Γ) (c : Config q Γ) (n : ℕ) :
     (OneTapeMachine.step (compile δ))^[n] (encode δ c) = encode δ ((step δ)^[n] c) :=
   (Function.Semiconj.iterate_right (fun x ↦ (step_encode δ x).symm) n c).symm
