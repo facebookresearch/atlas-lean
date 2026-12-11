@@ -26,11 +26,8 @@ second set, and the third type from the third. A triangle survives exactly when 
 to all three sets. The vertex classes are distinct even if their integer coordinates coincide.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 9, Claim 9.3 and the construction following it, pp.
-108–109, Figures 9.2–9.3.
-This is the edge-filtering part of the reduction; no quantitative count of triangles
-or round lower bound is asserted. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem triangle_iff_common_label (Q : Set ℤ)
     (free : ∀ u ∈ Q, ∀ v ∈ Q, ∀ w ∈ Q, u + w = 2 * v → u = w)
     (X Y Z : Finset (ℤ × ℤ)) (valid : ∀ p ∈ X ∪ Y ∪ Z, p.2 ∈ Q) :
