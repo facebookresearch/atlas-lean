@@ -354,7 +354,7 @@ theorem mhAcceptance_balance {n k : ℕ} (cap : ℕ+)
 /-! ## Coordinate proposal and transition kernels -/
 
 open MeasureTheory ProbabilityTheory
-open scoped unitInterval
+open scoped unitInterval NNReal
 
 instance instMeasurableSpaceParameters {n k : ℕ} : MeasurableSpace (Parameters n k) :=
   MeasurableSpace.comap (fun x : Parameters n k => (x.coi, x.freq, x.homoError, x.mixedError))
@@ -412,8 +412,10 @@ private theorem measurableSet_support {n k : ℕ} (cap : ℕ+) :
 
 private theorem measurable_acceptance {n k : ℕ} (cap : ℕ+) (B : Fin n → Fin k → Call) :
     Measurable (fun z : Parameters n k × Parameters n k => mhAcceptance cap B z.1 z.2) := by
-  have hx := (measurable_posteriorWeight cap B).comp measurable_fst
-  have hy := (measurable_posteriorWeight cap B).comp measurable_snd
+  have hx : Measurable (fun z : Parameters n k × Parameters n k => posteriorWeight cap B z.1) :=
+    (measurable_posteriorWeight cap B).comp measurable_fst
+  have hy : Measurable (fun z : Parameters n k × Parameters n k => posteriorWeight cap B z.2) :=
+    (measurable_posteriorWeight cap B).comp measurable_snd
   exact Measurable.ite (measurableSet_eq_fun hy measurable_const) measurable_const
     (Measurable.ite (measurableSet_le hx hy) measurable_const (hy.div hx))
 
@@ -450,34 +452,32 @@ inductive Coordinate (n k : ℕ) where
   | homoError
   | mixedError
 
-private noncomputable def liftProposal {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
-    (Q : Kernel T T) (get : S → T) (put : S × T → S) (hg : Measurable get) (hp : Measurable put) :
-    Kernel S S := (Kernel.deterministic put hp) ∘ₖ (Kernel.id ×ₖ Q.comap get hg)
-
-private instance instMarkovLiftProposal {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
-    (Q : Kernel T T) [IsMarkovKernel Q] (get : S → T) (put : S × T → S)
-    (hg : Measurable get) (hp : Measurable put) :
-    IsMarkovKernel (liftProposal Q get put hg hp) := by
-  unfold liftProposal
-  infer_instance
-
 /-- On the parameter vector, replace just the selected `mᵢ` by a fair `±1` proposal, the
 selected `pⱼ` by `N(pⱼ,1/10)`, or the selected error `e` by `N(e,1/10000)`. All other
 coordinates stay fixed, as in the sequential updates in Chang et al., S1 File, Text A. -/
 noncomputable def proposalKernel {n k : ℕ} :
     Coordinate n k → Kernel (Parameters n k) (Parameters n k)
-  | .count i => liftProposal coiProposal (fun x => x.coi i)
-      (fun z => {z.1 with coi := Function.update z.1.coi i z.2})
-      ((measurable_pi_apply i).comp measurable_coi) (by apply measurable_mk <;> fun_prop)
-  | .frequency j => liftProposal (gaussianProposal (1 / 10)) (fun x => x.freq j)
-      (fun z => {z.1 with freq := Function.update z.1.freq j z.2})
-      ((measurable_pi_apply j).comp measurable_freq) (by apply measurable_mk <;> fun_prop)
-  | .homoError => liftProposal (gaussianProposal (1 / 10000)) Parameters.homoError
-      (fun z => {z.1 with homoError := z.2}) measurable_homoError
-      (by apply measurable_mk <;> fun_prop)
-  | .mixedError => liftProposal (gaussianProposal (1 / 10000)) Parameters.mixedError
-      (fun z => {z.1 with mixedError := z.2}) measurable_mixedError
-      (by apply measurable_mk <;> fun_prop)
+  | .count i =>
+    Kernel.deterministic (fun z : Parameters n k × ℕ =>
+        {z.1 with coi := Function.update z.1.coi i z.2})
+        (by apply measurable_mk <;> fun_prop) ∘ₖ
+      (Kernel.id ×ₖ coiProposal.comap (fun x => x.coi i)
+        ((measurable_pi_apply i).comp measurable_coi))
+  | .frequency j =>
+    Kernel.deterministic (fun z : Parameters n k × ℝ =>
+        {z.1 with freq := Function.update z.1.freq j z.2})
+        (by apply measurable_mk <;> fun_prop) ∘ₖ
+      (Kernel.id ×ₖ (gaussianProposal (1 / 10)).comap (fun x => x.freq j)
+        ((measurable_pi_apply j).comp measurable_freq))
+  | .homoError =>
+    Kernel.deterministic (fun z : Parameters n k × ℝ => {z.1 with homoError := z.2})
+        (by apply measurable_mk <;> fun_prop) ∘ₖ
+      (Kernel.id ×ₖ (gaussianProposal (1 / 10000)).comap Parameters.homoError measurable_homoError)
+  | .mixedError =>
+    Kernel.deterministic (fun z : Parameters n k × ℝ => {z.1 with mixedError := z.2})
+        (by apply measurable_mk <;> fun_prop) ∘ₖ
+      (Kernel.id ×ₖ (gaussianProposal (1 / 10000)).comap Parameters.mixedError
+        measurable_mixedError)
 
 instance instMarkovProposalKernel {n k : ℕ} (c : Coordinate n k) :
     IsMarkovKernel (proposalKernel c) := by cases c <;> unfold proposalKernel <;> infer_instance
