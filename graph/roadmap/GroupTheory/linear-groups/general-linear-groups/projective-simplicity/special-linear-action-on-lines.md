@@ -33,4 +33,4 @@ Attach the extension of two independent vectors to a basis, and the block descri
 
 ## Sources
 
-- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), November 2024, §4, Theorem 4.1 and the subgroup in (4.1), pp. 5–6.
+- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), §4, Theorem 4.1 and the subgroup in (4.1), pp. 5–6, for the action on lines by left multiplication on column vectors.

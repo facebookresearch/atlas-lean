@@ -10,4 +10,4 @@ Let $F$ be a field and $n\ge 3$. Write $I_n$ for the identity matrix and $E_{ij}
 
 ## Sources
 
-- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), November 2024, §4, Theorem 4.3, p. 7.
+- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), §4, Theorem 4.3, p. 7.

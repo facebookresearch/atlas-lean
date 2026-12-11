@@ -24,4 +24,6 @@ where $A_5$ is the group of even permutations of five letters.
 
 ## Sources
 
-- Peter J. Cameron, [*Classical Groups*, Chapter 2](https://webspace.maths.qmul.ac.uk/p.j.cameron/class_gps/ch2.pdf), University of London course A31 (2000), §2.5, Theorem 2.11(a), p. 22, and Exercise 2.7(b), p. 24, for the proof via simple groups of order 60.
+- Peter J. Cameron, *Classical Groups*, Chapter 2, §2.5, Theorem 2.11(a), p. 22, and Exercise 2.7(b), p. 24.
+
+- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.3.2, p. 59, cases $q=4$ and $q=5$.
