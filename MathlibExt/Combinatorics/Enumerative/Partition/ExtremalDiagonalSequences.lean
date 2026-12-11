@@ -298,14 +298,14 @@ open Finset
 /-! ### Words whose steps go up by at most one -/
 
 -- Steps of the word go up by at most one.
-private abbrev Vn (w : List ℕ) : Prop := w.IsChain fun x y => y ≤ x + 1
+public abbrev Vn (w : List ℕ) : Prop := w.IsChain fun x y => y ≤ x + 1
 
 -- The words with letters `F`, steps up by at most one, and last letter `top`.
-private def words (F : Multiset ℕ) (top : ℕ) : Set (List ℕ) :=
+@[expose] public def words (F : Multiset ℕ) (top : ℕ) : Set (List ℕ) :=
   {w | (w : Multiset ℕ) = F ∧ Vn w ∧ w.getLast? = some top}
 
 -- The weak compositions of `n` into `k` parts.
-private def comps (n k : ℕ) : Set (List ℕ) := {g | g.length = k ∧ g.sum = n}
+@[expose] public def comps (n k : ℕ) : Set (List ℕ) := {g | g.length = k ∧ g.sum = n}
 
 private def incHead : List ℕ → List ℕ
   | [] => []
@@ -315,7 +315,8 @@ private theorem incHead_injective : Function.Injective incHead := by
   intro g h hgh
   cases g <;> cases h <;> simp_all [incHead]
 
-private theorem ncard_comps (k : ℕ) : ∀ n, (comps n (k + 1)).ncard = (n + k).choose n := by
+-- There are `C(n + k, n)` weak compositions of `n` into `k + 1` parts.
+public theorem ncard_comps (k : ℕ) : ∀ n, (comps n (k + 1)).ncard = (n + k).choose n := by
   induction k with
   | zero =>
     intro n
@@ -654,7 +655,9 @@ private theorem getLast?_filter_ne {a top : ℕ} {w : List ℕ} (hw : w.getLast?
   rw [List.reverse_append, List.reverse_singleton, List.singleton_append, List.find?_cons]
   simp [htop]
 
-private theorem ncard_words_peel (a c top : ℕ) (F : Multiset ℕ) (htop : a + 1 ≤ top)
+-- Deleting the copies of a smallest letter `a` below the last letter leaves a word of the other
+-- letters; the copies stand in blocks immediately before the letters `a + 1`.
+public theorem ncard_words_peel (a c top : ℕ) (F : Multiset ℕ) (htop : a + 1 ≤ top)
     (hF : ∀ x ∈ F, a + 1 ≤ x) :
     (words (Multiset.replicate c a + F) top).ncard =
       (words F top).ncard * (comps c (F.count (a + 1))).ncard := by
@@ -746,11 +749,11 @@ private theorem ncard_words (r : ℕ) : ∀ (a : ℕ) (c : ℕ → ℕ), (∀ m 
     rw [hk, ncard_comps k (c a), mul_comm, show c a + (k + 1) - 1 = c a + k by omega]
 
 -- Unlike `words`, these arrangements have no prescribed last letter.
-private def freeWords (F : Multiset ℕ) : Set (List ℕ) :=
+public def freeWords (F : Multiset ℕ) : Set (List ℕ) :=
   {w | (w : Multiset ℕ) = F ∧ Vn w}
 
 -- A sentinel `a + 1` makes a trailing run of `a`s peel just like the other runs.
-private theorem ncard_freeWords_eq_words (a : ℕ) (F : Multiset ℕ) (hF : ∀ x ∈ F, a ≤ x) :
+public theorem ncard_freeWords_eq_words (a : ℕ) (F : Multiset ℕ) (hF : ∀ x ∈ F, a ≤ x) :
     (freeWords F).ncard = (words (F + {a + 1}) (a + 1)).ncard := by
   apply Set.ncard_congr (fun w _ => w ++ [a + 1])
   · rintro w ⟨hcoe, hv⟩
@@ -768,7 +771,9 @@ private theorem ncard_freeWords_eq_words (a : ℕ) (F : Multiset ℕ) (hF : ∀ 
     rw [← Multiset.coe_add, Multiset.coe_singleton, add_left_inj] at hcoe
     exact ⟨u, ⟨hcoe, hv.left_of_append⟩, rfl⟩
 
-private theorem ncard_freeWords (r : ℕ) : ∀ (a : ℕ) (b : ℕ → ℕ),
+-- The arrangements of `b m` copies of each `m` from `a` to `a + r` with steps up by at most one
+-- number `∏ C(b m + b (m + 1), b m)`.
+public theorem ncard_freeWords (r : ℕ) : ∀ (a : ℕ) (b : ℕ → ℕ),
     (freeWords (∑ m ∈ Icc a (a + r), Multiset.replicate (b m) m)).ncard =
       ∏ m ∈ Ico a (a + r), (b m + b (m + 1)).choose (b m) := by
   induction r with
@@ -842,7 +847,7 @@ private theorem rowLen_eq_zero {μ : YoungDiagram} {i : ℕ} (hi : μ.colLen 0 �
     (not_lt.mpr hi)
 
 -- The diagonal sequence counts the rows `i < k` whose last cell lies on a diagonal `≥ k`.
-private theorem diagonalSequence_eq {n : ℕ} (β : Nat.Partition n) (k : ℕ) :
+public theorem diagonalSequence_eq {n : ℕ} (β : Nat.Partition n) (k : ℕ) :
     diagonalSequence β.parts k =
       ((range k).filter fun i => k ≤ (ofPartition β).rowLen i + i).card := by
   have hrows : Icc 1 k = (range k).map (addRightEmbedding 1) := by
@@ -875,14 +880,16 @@ private theorem diagonalSequence_eq {n : ℕ} (β : Nat.Partition n) (k : ℕ) :
     omega
 
 -- The diagonals on which the rows `0, …, L` end.
-private def rowEnds {n : ℕ} (β : Nat.Partition n) (L : ℕ) : List ℕ :=
+public def rowEnds {n : ℕ} (β : Nat.Partition n) (L : ℕ) : List ℕ :=
   (List.range (L + 1)).map fun i => (ofPartition β).rowLen i + i
 
-private theorem length_rowEnds {n : ℕ} (β : Nat.Partition n) (L : ℕ) :
+-- The word of row ends has one letter for each of the rows `0, …, L`.
+public theorem length_rowEnds {n : ℕ} (β : Nat.Partition n) (L : ℕ) :
     (rowEnds β L).length = L + 1 := by
   simp [rowEnds]
 
-private theorem getElem_rowEnds {n : ℕ} (β : Nat.Partition n) (L i : ℕ)
+-- Letter `i` of the word is the diagonal on which row `i` ends.
+public theorem getElem_rowEnds {n : ℕ} (β : Nat.Partition n) (L i : ℕ)
     (hi : i < (rowEnds β L).length) :
     (rowEnds β L)[i] = (ofPartition β).rowLen i + i := by
   simp [rowEnds]
@@ -897,14 +904,16 @@ private theorem getLast?_rowEnds {n : ℕ} (β : Nat.Partition n) (L : ℕ) :
     (rowEnds β L).getLast? = some ((ofPartition β).rowLen L + L) := by
   simp [rowEnds, List.getLast?_map, List.getLast?_range]
 
-private theorem add_le_of_diagonalSequence {n : ℕ} {β : Nat.Partition n} {L : ℕ}
+-- If diagonal `L + 1` is empty, each row `i ≤ L` ends on a diagonal at most `L`.
+public theorem add_le_of_diagonalSequence {n : ℕ} {β : Nat.Partition n} {L : ℕ}
     (h : diagonalSequence β.parts (L + 1) = 0) {i : ℕ} (hi : i ≤ L) :
     (ofPartition β).rowLen i + i ≤ L := by
   rw [diagonalSequence_eq, card_eq_zero, filter_eq_empty_iff] at h
   have := h (mem_range.mpr (by omega : i < L + 1))
   omega
 
-private theorem rowLen_eq_zero_of_diagonalSequence {n : ℕ} {β : Nat.Partition n} {L : ℕ}
+-- If diagonal `L + 1` is empty, every row from row `L` on is empty.
+public theorem rowLen_eq_zero_of_diagonalSequence {n : ℕ} {β : Nat.Partition n} {L : ℕ}
     (h : diagonalSequence β.parts (L + 1) = 0) {i : ℕ} (hi : L ≤ i) :
     (ofPartition β).rowLen i = 0 := by
   have h1 := add_le_of_diagonalSequence h le_rfl
@@ -1001,7 +1010,7 @@ private theorem rowLen_ofRowLens_getD {l : List ℕ} (hl : l.SortedGE) (i : ℕ)
 
 -- The partitions in the class of `p` correspond to the words with the letters of
 -- `rowEnds p L` that end at `L`.
-private theorem rowEnds_bijOn {n : ℕ} (p : Nat.Partition n) (L : ℕ)
+public theorem rowEnds_bijOn {n : ℕ} (p : Nat.Partition n) (L : ℕ)
     (hL' : diagonalSequence p.parts (L + 1) = 0) :
     Set.BijOn (fun β => rowEnds β L) (↑(diagonalClass p) : Set (Nat.Partition n))
       (words (rowEnds p L) L) := by
@@ -1155,7 +1164,7 @@ private theorem staircase_le_last {n : ℕ} {p : Nat.Partition n} {q L : ℕ}
   omega
 
 -- Each letter on the decreasing side occurs once more than the drop of the diagonal sequence.
-private theorem rowEnds_eq_sum_replicate {n : ℕ} (p : Nat.Partition n) (q L : ℕ)
+public theorem rowEnds_eq_sum_replicate {n : ℕ} (p : Nat.Partition n) (q L : ℕ)
     (hq : ∀ j ∈ Icc 1 q, diagonalSequence p.parts j = j)
     (hq' : diagonalSequence p.parts (q + 1) ≠ q + 1) (hL : diagonalSequence p.parts L ≠ 0)
     (hL' : diagonalSequence p.parts (L + 1) = 0) :
@@ -1217,7 +1226,8 @@ private theorem rowEnds_eq_sum_replicate {n : ℕ} (p : Nat.Partition n) (q L : 
     intro hin
     exact hm (mem_Icc.mpr (hmem m hin))
 
-private theorem colLen_zero_eq_card_parts {n : ℕ} (β : Nat.Partition n) :
+-- The first column has one cell for each part.
+public theorem colLen_zero_eq_card_parts {n : ℕ} (β : Nat.Partition n) :
     (ofPartition β).colLen 0 = β.parts.card := by
   rw [← length_rowLens, ← coe_rowLens, Multiset.coe_card]
 
@@ -1248,7 +1258,7 @@ private theorem le_card_parts_of_staircase {n : ℕ} {β : Nat.Partition n} {q :
   omega
 
 -- The zero rows contribute the fixed suffix `q, q + 1, …, L`.
-private theorem drop_rowEnds_eq_range_iff {n : ℕ} (β : Nat.Partition n) {q L : ℕ} (hqL : q ≤ L) :
+public theorem drop_rowEnds_eq_range_iff {n : ℕ} (β : Nat.Partition n) {q L : ℕ} (hqL : q ≤ L) :
     (rowEnds β L).drop q = List.range' q (L + 1 - q) ↔ β.parts.card ≤ q := by
   constructor
   · intro h
