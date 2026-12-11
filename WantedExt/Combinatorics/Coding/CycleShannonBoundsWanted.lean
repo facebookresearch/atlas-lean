@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNine
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsGao
 
 /-!
 # Known cycle-capacity construction and rate requests
@@ -65,33 +66,6 @@ $7$-cycle and has exactly $134753$ elements.
 Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, tenth-power construction. -/
 theorem_wanted ittyRosinCarstensenReichman2026Construction :
   ∃ A : Finset (Fin 10 → ZMod 7), IsCycleCode 7 A ∧ A.card = 134753
-
-set_option linter.style.longLine false in
-/-- **Gao's code size in dimension 200.** $M_{40}$ is the natural number
-$4085567963379990282748597333793399773399910167372462
-112610203714626938509773125898252337545387866277249$,
-the cardinality Gao prints for a code of length $200$ for the $7$-cycle.
-
-Source: Gao, arXiv:2607.27869, the printed M40 value. -/
-def gao2026M40 : ℕ :=
-  4085567963379990282748597333793399773399910167372462112610203714626938509773125898252337545387866277249
-
-/-- **Gao's code of dimension 200 for the 7-cycle.** Let $M_{40}$ be Gao's printed dimension-200
-cardinality, a natural number with 103 decimal digits. There is a finite set $A$ of words of
-length $200$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the $7$-cycle and has
-exactly $M_{40}$ elements.
-
-Source: Gao, arXiv:2607.27869, exact dimension-200 construction. -/
-theorem_wanted gao2026Construction :
-  ∃ A : Finset (Fin 200 → ZMod 7), IsCycleCode 7 A ∧ A.card = gao2026M40
-
-/-- **Gao's lower bound for the capacity of the 7-cycle.** Let $M_{40}$ be Gao's printed
-dimension-200 cardinality, a natural number with 103 decimal digits. The Shannon capacity of the
-$7$-cycle is at least $M_{40}^{1/200}$, as an inequality in $[0, \infty]$.
-
-Source: Gao, arXiv:2607.27869, exact dimension-200 root rate. -/
-theorem_wanted gao2026LowerBound :
-  ENNReal.rpow (gao2026M40 : ENNReal) ((200 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
 
 set_option linter.style.longLine false in
 /-- **Code coordinate of the forty-block BPZ seven-cycle profile.** The code coordinate (the

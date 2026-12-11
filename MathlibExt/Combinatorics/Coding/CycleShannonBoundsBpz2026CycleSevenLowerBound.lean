@@ -549,31 +549,33 @@ private theorem core_ports_sep :
 private theorem aux_hits : ∀ x ∈ auxWords, (hits false x && hits true x) = false := by
   decide +kernel
 
-private abbrev BaseItem := Fin coreWords.length ⊕ Fin ports.length ⊕ Fin auxWords.length
+private abbrev BaseItem (xs : List ℕ) := Fin coreWords.length ⊕ Fin ports.length ⊕ Fin xs.length
 
-private def baseRole : BaseItem → Role
+private def baseRole (xs : List ℕ) : BaseItem xs → Role
   | .inl _ => core
   | .inr (.inl _) => port
-  | .inr (.inr k) => aux (auxLabel auxWords[k])
+  | .inr (.inr k) => aux (auxLabel xs[k])
 
-private def basePt : BaseItem → Bool → Fin 5 → ZMod 7
+private def basePt (xs : List ℕ) : BaseItem xs → Bool → Fin 5 → ZMod 7
   | .inl i, _ => decode coreWords[i]
   | .inr (.inl p), c => decode (portEnd c ports[p])
-  | .inr (.inr k), _ => decode auxWords[k]
+  | .inr (.inr k), _ => decode xs[k]
 
-private theorem auxLabel_of_near {x : ℕ} (hx : x ∈ auxWords) {c : Bool} {p : ℕ × ℕ}
-    (hp : p ∈ ports) (h : near x (portEnd c p) = true) : auxLabel x = some c := by
+private theorem auxLabel_of_near {x : ℕ} (hx : (hits false x && hits true x) = false)
+    {c : Bool} {p : ℕ × ℕ} (hp : p ∈ ports) (h : near x (portEnd c p) = true) :
+    auxLabel x = some c := by
   have hc : hits c x = true := List.any_eq_true.mpr ⟨p, hp, h⟩
-  have hx' := aux_hits x hx
   cases c
   · simp [auxLabel, hc]
   · simp_all [auxLabel]
 
-private def c7Base : Tuple 5 where
-  ι := BaseItem
+-- The same core words and ports work with different certified auxiliary sets.
+private def baseWithAux (xs : List ℕ) (xs_sep : xs.Pairwise Sep)
+    (hx : ∀ x ∈ xs, (hits false x && hits true x) = false) : Tuple 5 where
+  ι := BaseItem xs
   fin := inferInstance
-  role := baseRole
-  pt := basePt
+  role := baseRole xs
+  pt := basePt xs
   core_sep := by
     rintro (i | p | k) (j | q | k') c d hi hj h <;> simp only [baseRole, reduceCtorEq,
       or_self, or_false, false_or] at hi hj
@@ -591,25 +593,35 @@ private def c7Base : Tuple 5 where
     exact Bool.false_ne_true ((hs c).symm.trans h')
   aux_sep := by
     rintro (i | p | k) (j | q | k') l l' c d hi hj h <;> simp only [baseRole, reduceCtorEq] at hi hj
-    have h' : near auxWords[k] auxWords[k'] = true := (near_iff _ _).mpr h
-    exact congrArg (Sum.inr ∘ Sum.inr) (index_eq auxWords_sep (R := Sep)
+    have h' : near xs[k] xs[k'] = true := (near_iff _ _).mpr h
+    exact congrArg (Sum.inr ∘ Sum.inr) (index_eq xs_sep (R := Sep)
       (fun a => by simp [Sep, near_self]) fun e => Bool.false_ne_true (e.symm.trans h'))
   aux_port := by
     rintro (i | p | k) (j | q | k') l c d hi hj h <;> simp only [baseRole, reduceCtorEq,
       Role.aux.injEq] at hi hj
     subst hi
-    exact auxLabel_of_near (List.getElem_mem _) (List.getElem_mem _) ((near_iff _ _).mpr h)
+    exact auxLabel_of_near (hx _ (List.getElem_mem _)) (List.getElem_mem _) ((near_iff _ _).mpr h)
 
 private theorem c7Realized1 : Realized 5 bpzC7Pi1 :=
-  ⟨c7Base, by decide +kernel⟩
+  ⟨baseWithAux auxWords auxWords_sep aux_hits, by decide +kernel⟩
 
-private theorem c7Realized40 : Realized 200 bpzC7Pi40 := by
-  have h₂ : Realized 10 bpzC7Pi2 := c7Realized1.star c7Realized1
-  have h₃ : Realized 15 bpzC7Pi3 := c7Realized1.star h₂
-  have h₅ : Realized 25 bpzC7Pi5 := h₂.star h₃
-  have h₁₀ : Realized 50 bpzC7Pi10 := h₅.star h₅
-  have h₂₀ : Realized 100 bpzC7Pi20 := h₁₀.star h₁₀
+-- Both seven-cycle constructions use this product tree on forty five-dimensional blocks.
+private def fortyBlockProfile (p : BPZProfile) : BPZProfile :=
+  let p₂ := p.star p
+  let p₃ := p.star p₂
+  let p₅ := p₂.star p₃
+  bpzProfileSquareIter 3 p₅
+
+private theorem realizedForty {p : BPZProfile} (h : Realized 5 p) :
+    Realized 200 (fortyBlockProfile p) := by
+  have h₂ := h.star h
+  have h₃ := h.star h₂
+  have h₅ := h₂.star h₃
+  have h₁₀ := h₅.star h₅
+  have h₂₀ := h₁₀.star h₁₀
   exact h₂₀.star h₂₀
+
+private theorem c7Realized40 : Realized 200 bpzC7Pi40 := realizedForty c7Realized1
 
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the 7-cycle.** Let $c$ be the code
 coordinate of BPZ's final forty-block seven-cycle profile, and let $M = \max(c, 0)$. Then
