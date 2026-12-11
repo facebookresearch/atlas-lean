@@ -1667,35 +1667,5 @@ def timedBlock {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
           | [r] => finish (some b) r x
           | _ => wire none
 
-private theorem runs_block {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (c : Config m k)
-    (phase : Bool) : let s := snapshot lo η c phase
-    Runs (timedBlock M lo hi η s) (circuitBlock M lo hi η s).1 (circuitBlock M lo hi η s).2 := by
-  let s := snapshot lo η c phase
-  change Runs (timedBlock M lo hi η s) (circuitBlock M lo hi η s).1 (circuitBlock M lo hi η s).2
-  unfold timedBlock circuitBlock
-  dsimp only
-  split
-  · rename_i r he
-    apply runs_serial (runs_tick id s)
-    apply runs_serial (runs_probe M lo hi η s none)
-    simp only [he]
-    exact runs_serial (runs_tick _ _) (runs_serial (runs_drive lo hi η c phase r _) (runs_wire _))
-  · rename_i other he
-    split
-    · apply runs_serial (runs_tick id s)
-      apply runs_serial (runs_probe M lo hi η s none)
-      simp_all only [id_eq]
-      apply runs_serial (runs_read s.input)
-      simp_all only
-      exact runs_wire _
-    · split <;> apply runs_serial (runs_tick id s) <;> apply runs_serial (runs_probe M lo hi η s none)
-      all_goals simp_all only [id_eq]
-      all_goals apply runs_serial (runs_read s.input)
-      all_goals simp_all only
-      all_goals apply runs_serial (runs_probe M lo hi η s (some _))
-      all_goals simp_all only
-      all_goals apply runs_serial (runs_tick id _)
-      · exact runs_serial (runs_drive lo hi η c phase _ _) (runs_wire _)
-      · exact runs_wire _
 
 end STDPCounterMachine
