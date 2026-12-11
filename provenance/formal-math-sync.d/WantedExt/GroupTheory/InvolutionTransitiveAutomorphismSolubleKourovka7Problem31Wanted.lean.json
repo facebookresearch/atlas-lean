@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/InvolutionTransitiveAutomorphismSolubleKourovka7Problem31Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "37de8426560ef91f3f506295c6801835a36184bf1401186249bb68a0fc4c6f5f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1b93f8e45f1f39af8710b9507cfa6175499645e704e155c5f5cf254fd44abf70"}
-  ]
-}

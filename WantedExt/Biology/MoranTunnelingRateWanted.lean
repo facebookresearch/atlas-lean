@@ -36,14 +36,22 @@ theorem moranRateMatrix_isRateMatrix (N : ℕ) (r : ℝ) (hr : 0 < r) :
     IsRateMatrix (moranRateMatrix N r) where
   nonneg_of_ne := by
     intro i j hij
-    simp only [moranRateMatrix, ite_eq_right hij, sub_zero]
+    rw [moranRateMatrix, ite_eq_right hij, sub_zero]
     exact mul_nonneg (Nat.cast_nonneg N) ((moranMatrix N hr).nonneg i j)
   sum_row := by
     intro i
-    simp only [moranRateMatrix, ← Finset.mul_sum, Finset.sum_sub_distrib]
+    have hunfold : ∀ j, moranRateMatrix N r i j
+        = ↑N * (moranProb r N i j - (if i = j then 1 else 0)) := fun j => rfl
+    have hsum : ∑ j, moranRateMatrix N r i j
+        = ∑ j, ↑N * (moranProb r N i j - (if i = j then 1 else 0)) :=
+      Finset.sum_congr rfl (fun j _ => hunfold j)
+    rw [hsum, ← Finset.mul_sum, Finset.sum_sub_distrib]
     have hrow : ∑ j, moranProb r N i j = 1 := (moranMatrix N hr).row_sum i
     rw [hrow]
-    simp
+    have hite : ∑ j, (if i = j then (1 : ℝ) else 0) = 1 := by
+      rw [Finset.sum_ite_eq Finset.univ i (fun _ => (1 : ℝ)),
+        ite_eq_left (Finset.mem_univ i)]
+    rw [hite, sub_self, mul_zero]
 
 /-- The sample space `ℕ → (Fin (N + 1) → Fin (N + 1)) × ℝ` of the inputs driving a Moran lineage: a
 sequence of steps, each pairing a jump map of the states `{0, …, N}` with a real clock value. The

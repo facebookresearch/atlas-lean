@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FullSylowBasisLocallySolubleKourovka3Problem12Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a06e17b3ffbe0ac190518a24d28b693cc40621b7d08128a04992f2be373bc3f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9060432ad2ee92fbfe3c88bd57bd39f4281a258f9f91ff830ea7d87a8bff80f5"}
-  ]
-}

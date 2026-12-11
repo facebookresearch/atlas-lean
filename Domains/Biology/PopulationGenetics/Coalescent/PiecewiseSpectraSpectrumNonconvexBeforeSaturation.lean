@@ -353,8 +353,9 @@ private lemma convex_coalSet_saturates {n k : ℕ} (hk : 3 ≤ k)
     ring
   exact hsum ▸ sum_mem_of_convex (by omega) hq h b hb
 
-/-- For `2 ≤ k < κ`, where `κ` is the least saturating epoch count, the spectrum image
-is nonconvex (Theorem 8). No conclusion about convexity at or beyond `κ` is needed here. -/
+/-- **Spectrum nonconvex before saturation.**
+For $n \ge 2$ and $2 \le k < \kappa$, where $\kappa$ is the least positive saturating epoch
+count, the spectrum image is nonconvex (Theorem 8). -/
 public theorem spectrum_nonconvex_before_saturation {n k κ : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k)
     (hκ : IsLeast {l : ℕ | 0 < l ∧ ∀ q, 0 < q → spectrumSet n q ⊆ spectrumSet n l} κ)
     (hlt : k < κ) : ¬ Convex ℝ (spectrumSet n k) := by

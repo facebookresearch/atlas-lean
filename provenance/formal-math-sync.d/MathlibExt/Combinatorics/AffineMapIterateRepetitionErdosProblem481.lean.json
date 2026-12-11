@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/AffineMapIterateRepetitionErdosProblem481.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45cd1ad4b4c3d506d3af8a684bdddeb6ded0801ed876d5990c818707a6e1d571", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: Moved from WantedExt/Combinatorics/AffineMapIterateRepetitionErdosProblem481Wanted.lean when the wanted theorem was proved, preserving declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

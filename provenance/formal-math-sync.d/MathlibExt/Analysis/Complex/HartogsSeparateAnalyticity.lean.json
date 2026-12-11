@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/HartogsSeparateAnalyticity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0692a75d894101cbc5fb0ef1d10c4bcf53c9db6e80984866451eb8867de2f661", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b84bdb90b9619a6ca2276b8149dcb5c9b9e35b9879f2a15468a4111eaf75869b"}
-  ]
-}

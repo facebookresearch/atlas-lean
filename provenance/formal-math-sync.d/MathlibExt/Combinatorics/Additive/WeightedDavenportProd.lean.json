@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/WeightedDavenportProd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b67d1ed98eab35edf277e5703f6a3bbf7e204a78fa893800753589047823e61d", "rationale": "Move the rank-two sequence existence statement from WantedExt/Combinatorics/Additive/WeightedDavenportWanted.lean after proving it, preserving its name and statement. Also: move the abelian p-group sequence existence statement from the same wanted file after proving it, preserving its name and statement, together with the general construction in products of cyclic groups that it specializes. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Additive/WeightedDavenportWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

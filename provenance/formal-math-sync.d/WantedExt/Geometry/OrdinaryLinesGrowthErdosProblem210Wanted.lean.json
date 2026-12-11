@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/OrdinaryLinesGrowthErdosProblem210Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "99ede05542a7a81eccc891d3345c43c419a201643ab0627321148905b1e483a8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "199de6dd9e84142ded6d1c3b89a2b1a205d6d1f037a8c60d9994eedabcca6516"}
-  ]
-}

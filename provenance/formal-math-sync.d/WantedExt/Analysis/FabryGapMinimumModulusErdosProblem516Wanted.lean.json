@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/FabryGapMinimumModulusErdosProblem516Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00fe17ee8d279db0712103541f57890e5ca2a55a6b12795fdfd177099f392c9c", "rationale": "ATLAS-side docstring edit not in formal-math: the fabryGapMinModulusLimsup_holds docstring's paraphrase of Fuchs's Theorem 1 requires nonzero coefficients c_n, as the statement does (#12038). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: the docstring of the stated proposition has a status-free bold lead, the statement as the declaration states it, the sources quoted verbatim under \"Source claims:\", and a plain Source line.", "upstream_sha256": "09b95d54873525f2f7f8113221d671520aa9900c1f1f2ccc5ed6d88cf0eb48eb"}
-  ]
-}

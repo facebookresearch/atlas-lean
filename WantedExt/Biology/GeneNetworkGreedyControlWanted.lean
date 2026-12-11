@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.MarkovMixing
 public import MathlibExt.Probability.FiniteMarkovChainConvergence
-public import WantedExt.Biology.GeneNetworkRankOneWanted
+public import Domains.Biology.Dynamics.GeneNetworkRankOne
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 @[expose] public section

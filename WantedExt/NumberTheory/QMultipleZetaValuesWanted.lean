@@ -39,6 +39,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle
 public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb
 public import MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanSzQMZV
+public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceEqSpanOozQMZV
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -67,6 +68,8 @@ The theorem `oozQMZV_mul_eq_of_oozT_eq_stuffleComb` is proved in
 definitions `oozT` and `stuffleComb` are defined there.
 The theorem `tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual`.
+The theorem `qMZVSpace_eq_span_oozQMZV` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceEqSpanOozQMZV`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -182,23 +185,6 @@ Article A6, Proposition 4 (`integers-2024-A6-prop-4`). -/
 public theorem_wanted qMZVSpace_one_eq_span_bzQMZV :
     qMZVSpace 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
         (∀ kᵢ ∈ k, 1 ≤ kᵢ) ∧ (∀ k₁ ∈ k.head?, 2 ≤ k₁) ∧ f = bzQMZV k}
-
-/-- **Spanning sets of Ohno–Okuda–Zudilin qMZVs.** Let $\mathcal{Z}_{q,1}$ and $\mathcal{Z}_q$ be
-the spaces $\mathcal{Z}_{q,d}$ of general qMZVs for $d = 1$ and $d = 0$. Then (i)
-$\mathcal{Z}_{q,1}$ is the $\mathbb{Q}$-span of the Ohno–Okuda–Zudilin qMZVs
-$\zeta_q^{\mathrm{OOZ}}(k_1, \dots, k_r)$ over all indices of natural numbers with $k_i \ge 1$ for
-every $i$ and $k_1 \ge 2$ when $r \ge 1$; and (ii) $\mathcal{Z}_q$ is the $\mathbb{Q}$-span of the
-$\zeta_q^{\mathrm{OOZ}}(k_1, \dots, k_r)$ over all indices of natural numbers with $k_1 \ge 1$
-when $r \ge 1$. Both spanning sets contain the empty index, with
-$\zeta_q^{\mathrm{OOZ}}(\varnothing) = 1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 10 (`integers-2024-A6-prop-10`). -/
-public theorem_wanted qMZVSpace_eq_span_oozQMZV :
-    qMZVSpace 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ kᵢ ∈ k, 1 ≤ kᵢ) ∧ (∀ k₁ ∈ k.head?, 2 ≤ k₁) ∧ f = oozQMZV k} ∧
-      qMZVSpace 0 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ k₁ ∈ k.head?, 1 ≤ k₁) ∧ f = oozQMZV k}
 
 /-- **Bradley–Zhao duality for q-multiple zeta values.** For every $r \ge 0$ and all natural
 numbers $a_1, b_1, \dots, a_r, b_r \ge 1$, the Bradley–Zhao q-multiple zeta values satisfy
@@ -642,12 +628,11 @@ quasi-shuffle products of Section 2 (with `ℚ`-valued letter product, as for bi
 public noncomputable def weightedQuasiShuffle {α : Type*} (d : α → α → (α →₀ ℚ)) :
     List α → List α → (List α →₀ ℚ)
   | [], v => Finsupp.single v 1
-  | a :: u, [] => Finsupp.single (a :: u) 1
-  | a :: u, b :: v =>
-      (weightedQuasiShuffle d u (b :: v)).mapDomain (a :: ·) +
-        (weightedQuasiShuffle d (a :: u) v).mapDomain (b :: ·) +
-        (d a b).sum fun c x => x • (weightedQuasiShuffle d u v).mapDomain (c :: ·)
-termination_by u v => u.length + v.length
+  | a :: u, v =>
+      v.rec (Finsupp.single (a :: u) 1) fun b v rest =>
+        (weightedQuasiShuffle d u (b :: v)).mapDomain (a :: ·) +
+          rest.mapDomain (b :: ·) +
+          (d a b).sum fun c x => x • (weightedQuasiShuffle d u v).mapDomain (c :: ·)
 
 /-- **The empty word is a left unit for the weighted quasi-shuffle.** For every alphabet $A$,
 every weighted letter product $d$ on $A$ (assigning to two letters a finite formal
