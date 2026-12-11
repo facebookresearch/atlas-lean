@@ -18,4 +18,4 @@ Still to attach: simple coroots and opposite root vectors with the indicated nor
 
 ## Sources
 
-- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/pdf/0704.0165v1), arXiv:0704.0165v1, §3, choice of generators immediately before Proposition 3.4, Proposition 3.4 and the paragraph following it, p. 4.
+- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/abs/0704.0165v1), arXiv:0704.0165v1, §3, choice of generators immediately before Proposition 3.4, Proposition 3.4 and the paragraph following it, p. 4.
