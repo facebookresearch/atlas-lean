@@ -15,4 +15,5 @@ Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplic
 - [Volterra operator](volterra-operator/README.md)
 - [An $L^p$ bound for Hilbert's integral operator](e-lp-norm-hilbert-integral-operator-le.md)
 - [Integral operators with an $L^p$ kernel map $L^q$ to $L^p$](integrable-kernel-mul-and-exists-clm-int.md)
+- [Exact domain of a composition of unbounded spectral integrals](composition-domain-for-unbounded-spectral-integrals.md)
 - [The Laplace transform is bounded on $L^p((0,\infty))$ exactly when $p = 2$](laplace-transform-bounded-on-lp-iff-eq-t.md)
