@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Artanh
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -47,8 +48,11 @@ this particular activation is chosen here. -/
 def sigmoid (u : ℝ) : ℝ := (1 + Real.tanh u) / 2
 
 private theorem tanh_derivative (u : ℝ) : HasDerivAt Real.tanh (1 / Real.cosh u ^ 2) u := by
-  have h := (Real.hasDerivAt_sinh u).div (Real.hasDerivAt_cosh u) (Real.cosh_pos u).ne'
-  simpa only [← Real.tanh_eq_sinh_div_cosh, ← sq, Real.cosh_sq_sub_sinh_sq] using h
+  have heq : Real.tanh = fun t => Real.sinh t / Real.cosh t :=
+    funext fun _ => Real.tanh_eq_sinh_div_cosh
+  rw [heq]
+  simpa only [← sq, Real.cosh_sq_sub_sinh_sq] using
+    (Real.hasDerivAt_sinh u).fun_div (Real.hasDerivAt_cosh u) (Real.cosh_pos u).ne'
 
 /-- The activation on the whole real line takes values strictly between zero and one, is strictly
 increasing, and has derivative in `(0,1/2]` everywhere, attaining `1/2` at zero.
@@ -145,11 +149,12 @@ private theorem exists_trajectory (k : ℝ≥0) (a : ℝ) :
     apply lipschitzWith_of_nnNorm_deriv_le (fun u => (hd u).differentiableAt)
     intro u
     change ‖deriv (velocity k) u‖ ≤ (↑(1 + k : ℝ≥0) : ℝ)
-    rw [(hd u).deriv, Real.norm_eq_abs, abs_of_nonpos (by positivity)]
+    have hq : 0 ≤ 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) / 2 := by positivity
+    rw [(hd u).deriv, Real.norm_eq_abs, abs_of_nonpos (by linarith only [hq])]
     have hc : 1 ≤ Real.cosh (k * u) ^ 2 := by nlinarith [Real.one_le_cosh (k * u)]
     have hle := (div_le_one (by positivity : 0 < Real.cosh (k * u) ^ 2)).2 hc
-    push_cast
-    nlinarith [mul_le_mul_of_nonneg_right hle k.2]
+    change -(-1 - 1 / Real.cosh (k * u) ^ 2 * (k : ℝ) / 2) ≤ 1 + (k : ℝ)
+    linarith only [mul_le_mul_of_nonneg_right hle k.2, k.2]
   exact (MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
     (fun _ => velocity k) 0 a (1 + k) (hl.continuous.comp continuous_snd) (fun _ => hl)).exists
 
@@ -178,7 +183,7 @@ theorem exists_saturation_witness (k : ℝ≥0) :
         simp [fieldRhs, z, sigmoid, velocity, Real.tanh_neg] <;> ring
     · simpa [z, fieldRhs, sigmoid] using (hasDerivAt_const t (1 / 2 : ℝ))
   · intro i r _
-    rw [hi]
+    rw [hi i r]
     split
     · refine ⟨Real.artanh (1 / 2), ?_⟩
       norm_num [sigmoid, Real.tanh_artanh (by norm_num : (1 / 2 : ℝ) ∈ Ioo (-1) 1)]
@@ -212,7 +217,7 @@ field for every gain. This refutes the gain estimate, not stabilization of the n
 Sources: Detorakis et al., https://doi.org/10.3389/fnins.2015.00237, Appendix Lemma 1;
 the counterexample to the claimed divergence is derived here. -/
 theorem not_exists_divergent_damping :
-    ¬ ∃ γ : ℝ≥0 → ℝ, Tendsto γ atTop atTop ∧ ∀ k, UnitWeightEstimate k (γ k) := by
+    ¬ ∃ γ : ℝ≥0 → ℝ, Tendsto γ atTop atTop ∧ ∀ k : ℝ≥0, UnitWeightEstimate k (γ k) := by
   rintro ⟨γ, hlim, hest⟩
   obtain ⟨k, hk⟩ := (hlim.eventually_ge_atTop (4 : ℝ)).exists
   obtain ⟨h₁, h₂⟩ := damping_le_of_unitWeightEstimate k (hest k)
