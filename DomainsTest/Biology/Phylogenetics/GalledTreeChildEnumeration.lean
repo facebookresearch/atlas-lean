@@ -25,7 +25,13 @@ example : (List.range 3).map (oneComponentCount 3) = [3, 18, 18] ∧
 
 example : componentCount 0 = 0 := by decide
 
+-- A rooted star has two leaf children and no compulsory marks.
+private def cherry : ComponentHierarchy 2 :=
+  ⟨{Finset.univ, {0}, {1}}, by decide +kernel⟩
+
+example : childProfile cherry Finset.univ = (0, 2) := by decide +kernel
+
 -- The constant term is omitted, and the binary branch contributes OTC(2)/2! = 3/2.
 example : PowerSeries.coeff 1 branchSeries = 3 / 2 := by
-  change ((∑ k ∈ Finset.range 2, (oneComponentCount 2 k : ℚ)) / 2) = 3 / 2
+  rw [branchSeries, PowerSeries.coeff_mk]
   decide +kernel

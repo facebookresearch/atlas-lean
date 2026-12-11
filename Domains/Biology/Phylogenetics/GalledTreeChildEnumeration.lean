@@ -101,6 +101,61 @@ theorem card_componentDecorations (V : Type*) [Fintype V] [DecidableEq V]
     Finset.sum_powersetCard j (Finset.univ : Finset (L v))
       (fun a => fixedLabelCount (b v + Fintype.card (L v)) (b v + a))
 
+/-- A component tree on `n` leaf labels, encoded by its clusters: the family contains the
+full label set and all singletons, does not contain the empty set, and any two clusters are
+nested or disjoint. Thus children (maximal proper subclusters) are unordered and there are
+no unary branch vertices. The planted root edge is not a separate cluster.
+
+Sources: cluster representation of the labelled nonbinary trees in Chang, Fuchs and Yu,
+*Galled Tree-Child Networks*, AofA 2024, Proposition 15,
+https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+abbrev ComponentHierarchy (n : ℕ) := {H : Finset (Finset (Fin n)) //
+  Finset.univ ∈ H ∧ ∅ ∉ H ∧ (∀ x : Fin n, {x} ∈ H) ∧
+    ∀ a ∈ H, ∀ b ∈ H, a ⊆ b ∨ b ⊆ a ∨ Disjoint a b}
+
+/-- For a component hierarchy and a cluster `a`, return the number of internal and leaf
+children, respectively. Children are the maximal strict subclusters of `a`; singleton
+children are leaves, and the others have size greater than one.
+
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Proposition 15,
+https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+def childProfile {n : ℕ} (T : ComponentHierarchy n) (a : Finset (Fin n)) : ℕ × ℕ :=
+  let children := T.val.filter fun s => s ⊂ a ∧ ∀ t ∈ T.val, s ⊂ t → ¬ t ⊂ a
+  ((children.filter fun s => 1 < s.card).card, (children.filter fun s => s.card = 1).card)
+
+/-- The compressed presentations on `n` labels consist of a component hierarchy with a
+local decoration at each nonsingleton cluster. If it has `b` internal and `l` leaf children,
+a decoration is a subset `S` of those `l` leaf slots together with a choice of fixed-label
+component among `B(b+l,b+|S|)` possibilities. Slots can be indexed by increasing least label.
+
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, §2, Proposition 15,
+https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+abbrev DecoratedHierarchy (n : ℕ) :=
+  (T : ComponentHierarchy n) × ((v : {a // a ∈ T.val ∧ 1 < a.card}) →
+    (S : Finset (Fin (childProfile T v.val).2)) ×
+      Fin (fixedLabelCount ((childProfile T v.val).1 + (childProfile T v.val).2)
+        ((childProfile T v.val).1 + S.card)))
+
+open Classical in
+/-- For every leaf count `n`, the cardinality of the compressed presentations equals the
+sum over the labelled component trees of the product over their internal vertices of
+`∑ⱼ choose(l,j) B(b+l,b+j)`, where `b` and `l` are the internal and leaf child counts and
+`0 ≤ j ≤ l`. There is no plane ordering or internal-vertex labelling factor.
+
+Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Proposition 15, (5),
+https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
+theorem card_decoratedHierarchy (n : ℕ) :
+    Fintype.card (DecoratedHierarchy n) = ∑ T : ComponentHierarchy n,
+      ∏ v : {a // a ∈ T.val ∧ 1 < a.card},
+        let p := childProfile T v.val
+        ∑ j ∈ Finset.range (p.2 + 1), p.2.choose j * fixedLabelCount (p.1 + p.2) (p.1 + j) := by
+  rw [Fintype.card_sigma]
+  apply Finset.sum_congr rfl
+  intro T _
+  simpa only [Fintype.card_fin] using card_componentDecorations
+    {a // a ∈ T.val ∧ 1 < a.card} (fun v => Fin (childProfile T v.val).2)
+    (fun v => (childProfile T v.val).1)
+
 /-- The labelled forest sum for `k` unordered nonempty blocks on `n` labels with weight `w`
 per block size. On a nonempty label set, choosing the `j` companions of its least label gives
 the binomial factor and leaves a forest on the complement.

@@ -91,13 +91,15 @@ noncomputable def networkCount (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range n, countWithReticulations n k
 
 /-- For every positive size `n`, enumerating isomorphism classes of galled tree-child DAGs
-gives the component-decomposition count. For these same sizes, no class with `k ≥ n` exists
+gives both the cardinality of the decorated labelled hierarchies and the recursive component
+count. For these same sizes, no class with `k ≥ n` exists
 and the class with `k = n−1` is nonempty.
 
 Sources: Chang, Fuchs and Yu, *Galled Tree-Child Networks*, AofA 2024, Proposition 15 and
 Lemma 19, https://doi.org/10.4230/LIPIcs.AofA.2024.8. -/
 public theorem_wanted networkCount_componentDecomposition :
-    ∀ n : ℕ, 0 < n → networkCount n = componentCount n ∧
+    ∀ n : ℕ, 0 < n → networkCount n = Nat.card (DecoratedHierarchy n) ∧
+    networkCount n = componentCount n ∧
     (∀ k, n ≤ k → countWithReticulations n k = 0) ∧ 0 < countWithReticulations n (n - 1)
 
 /-- As the number of labelled leaves `n` tends to infinity, with `Dₙ = (2/e²)ⁿ n²ⁿ`, the
