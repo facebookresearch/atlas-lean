@@ -4,5 +4,6 @@
 - [Uniqueness for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-uniqueness.md)
 - [Existence for the one-dimensional Dirichlet problem](dirichlet-1d-exists.md)
 - [Uniqueness for the one-dimensional Dirichlet problem](dirichlet-1d-unique.md)
+- [Adjoint and empty point spectrum with three endpoint traces](adjoint-and-empty-point-spectrum-with-three-endpoint-traces.md)
 - [Single-mode heat-equation solution](single-mode-heat-equation-solution/README.md)
 - [Two-solution Green kernels on the line](two-solution-green-kernels-on-the-line/README.md)
