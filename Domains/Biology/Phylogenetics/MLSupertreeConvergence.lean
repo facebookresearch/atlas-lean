@@ -35,7 +35,9 @@ example and its two-bin densities are derived here, not asserted in the paper.
 
 namespace Phylogenetics.Supertree
 
-open Finset MeasureTheory Set Filter
+open MeasureTheory Filter
+open Finset (univ range sum_nonneg sum_le_sum)
+open Set (Icc Ioc Iic)
 open scoped ENNReal Topology
 
 /-- The number of the first `k` loci whose leaf set contains `q`.
@@ -204,7 +206,7 @@ theorem edgeLaw_eq_withDensity (s : ℝ) : edgeLaw s =
     simp [edgeDensity, not_le.mpr hy.1]
 
 private theorem mass_left {s : ℝ} (hs : s ∈ Icc 0 4) : (edgeLaw s).real (Iic 1) = weight s := by
-  have h₁ : Iic (1:ℝ) ∩ Ioc 0 1 = Ioc 0 1 := inter_eq_right.mpr fun _ hx => hx.2
+  have h₁ : Iic (1:ℝ) ∩ Ioc 0 1 = Ioc 0 1 := Set.inter_eq_right.mpr fun _ hx => hx.2
   have h₂ : Iic (1:ℝ) ∩ Ioc 1 2 = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun _ hx =>
     hx.2.1.not_ge hx.1
   have hw := (weight_mem hs).1
@@ -218,16 +220,17 @@ Hypotheses: both true lengths lie in `[0,4]`.
 Sources: two-bin specialization of Pinsker's inequality; Dinh and Ho (2021), §2, Assumption 2.3(b). -/
 theorem edgeLaw_kl {s t : ℝ} (hs : s ∈ Icc 0 4) (ht : t ∈ Icc 0 4) :
     ENNReal.ofReal ((s-t)^2 / 32) ≤ InformationTheory.klDiv (edgeLaw s) (edgeLaw t) := by
-  letI := law_prob hs
-  letI := law_prob ht
+  let _ := law_prob hs
+  let _ := law_prob ht
   have h := MathlibExt.InformationTheory.MeasurePinsker.abs_sub_le_totalVariationDist
     (μ := edgeLaw s) (ν := edgeLaw t) (B := Iic (1:ℝ)) measurableSet_Iic
   rw [mass_left hs, mass_left ht] at h
   refine (ENNReal.ofReal_le_ofReal ?_).trans
     (MathlibExt.InformationTheory.MeasurePinsker.ofReal_two_mul_totalVariationDist_sq_le_klDiv _ _)
-  have hh := sq_le_sq' ((neg_abs_le _).trans h) h
+  have hh := pow_le_pow_left₀ (abs_nonneg _) h 2
+  rw [sq_abs] at hh
   dsimp [weight] at hh
-  nlinarith [sq_abs (weight s - weight t)]
+  nlinarith
 
 /-- The law on the restricted tree is the independent product of the edge observations.
 Hypotheses: any bounded tripod and any subset of the three taxa; the empty product is a point mass.
@@ -248,7 +251,8 @@ theorem sampleLaw_eq (k : ℕ) : sampleLaw (tripod false) k = sampleLaw (tripod 
   simp only [sampleLaw, restrictionLaw, lengthOn_alternating]
 
 private instance restriction_prob (T : Tripod) (L : Finset (Fin 3)) : IsProbabilityMeasure (restrictionLaw T L) := by
-  letI (j : edgeSet L) := law_prob (length_mem T L j)
+  let _ (j : edgeSet L) : IsProbabilityMeasure (edgeLaw (lengthOn T L j)) :=
+    law_prob (length_mem T L j)
   unfold restrictionLaw
   infer_instance
 
@@ -265,19 +269,20 @@ theorem not_consistent (E : (k : ℕ) → ((i : Fin k) → edgeSet (alternatingP
   obtain ⟨k, hk₀, hk₁⟩ := (h₀.and h₁).exists
   rw [← sampleLaw_eq] at hk₁
   let P := sampleLaw (tripod false) k
-  letI : IsProbabilityMeasure P := by dsimp [P, sampleLaw]; infer_instance
+  let _ : IsProbabilityMeasure P := by dsimp [P, sampleLaw]; infer_instance
   have hsep := tripod_dist.1
   have hsqrt := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
   have hlarge : 1 < dist (tripod false) (tripod true) := by
     rw [hsep]; nlinarith [tripod_dist.2]
-  have hU : (univ : Set _) ⊆ {x | 1/2 ≤ dist (E k x) (tripod false)} ∪
+  have hU : (Set.univ : Set _) ⊆ {x | 1/2 ≤ dist (E k x) (tripod false)} ∪
       {x | 1/2 ≤ dist (E k x) (tripod true)} := by
     intro x _
-    change _ ∨ _
-    by_contra! h
-    have := dist_triangle (tripod false) (E k x) (tripod true)
-    rw [dist_comm (tripod false) (E k x)] at this
-    linarith [h.1, h.2]
+    change 1/2 ≤ dist (E k x) (tripod false) ∨ 1/2 ≤ dist (E k x) (tripod true)
+    have ht := dist_triangle (tripod false) (E k x) (tripod true)
+    rw [dist_comm (tripod false) (E k x)] at ht
+    by_cases h : 1/2 ≤ dist (E k x) (tripod false)
+    · exact Or.inl h
+    · exact Or.inr (by linarith)
   have h := (measureReal_mono (μ := P) hU).trans (measureReal_union_le _ _)
   rw [probReal_univ] at h
   change P.real _ < 1/2 at hk₀ hk₁
