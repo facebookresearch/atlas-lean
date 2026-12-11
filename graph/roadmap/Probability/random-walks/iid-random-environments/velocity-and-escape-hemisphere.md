@@ -15,7 +15,7 @@ Drewitz and Ramírez (2014) list as their Open question 2.20: "Let $d \ge 2$. As
 ## Proof depends on
 
 - [A directional zero–one law under strict ellipticity](directional-zero-one.md)
-- [Almost-sure directional transience implies ballisticity](directional-transience-implies-ballisticity.md)
+- [Almost-sure directional transience implies ballisticity](ballisticity-from-almost-sure-directional-transience.md)
 
 ## Sources
 
