@@ -29,7 +29,9 @@ bit. The probability that some completions accept and others reject is at most $
 regardless of the number of terms or of overlaps among them.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §4.4, Baby Switching Lemma, p. 100, and Exercise 4.19, p. 110. -/
+May 2021 edition, The Baby Switching Lemma, p. 100, states the nonconstant-restriction bound
+with factor five. Exercise 4.19, p. 110, asks for the factor-three DNF improvement. The $3pw$
+bound for the stated terms and closed retention interval is proved here. -/
 theorem narrow_dnf_constant_restriction {n m w : ℕ} (hw : 0 < w) (S : Fin m → Finset (Fin n))
     (z : Fin m → Fin n → Bool) (width : ∀ i, (S i).card ≤ w) (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
     let bit := fun b : Option Bool => if b.isNone then p else (1-p)/2
