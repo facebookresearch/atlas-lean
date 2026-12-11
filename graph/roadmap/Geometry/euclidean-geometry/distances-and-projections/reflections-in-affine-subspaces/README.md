@@ -1,0 +1,17 @@
+# Reflections in affine subspaces
+
+Let $P$ be an affine space modelled on a real or complex inner product space $V$, with its norm-induced metric. Let $S$ be a nonempty affine subspace with direction $U$. Assume every vector in $V$ splits as a sum of one in $U$ and one in $U^\perp$. Choose $a\in S$. For $p\in P$, decompose $p-a=u+w$ with $u\in U$ and $w\in U^\perp$. Reflection in $S$ is the bijective affine isometry $R_S:P\to P$ given by $R_S(p)=a+u-w$.
+
+## Idea
+
+Projection discards the perpendicular component. Reflection instead reverses it, so applying reflection a second time restores the starting point.
+
+## Statements
+
+- [The affine isometry reflecting in a subspace](the-affine-isometry-reflecting-in-a-subspace.md)
+- [Reflecting twice restores a point](reflecting-twice-restores-a-point.md)
+- [Reflection in the bisector exchanges the endpoints](reflection-in-the-bisector-exchanges-the-endpoints.md) — the real case of reflection in the bisector of a segment.
+
+## Background
+
+- [Orthogonal projections onto affine subspaces](../orthogonal-projections-onto-affine-subspaces/README.md)
