@@ -139,8 +139,8 @@ theorem boundary_unit_data :
   have hinterval : Ioo (0 : ℝ) 1 =ᵐ[volume] Icc 0 1 := Ioo_ae_eq_Icc' (by simp) (by simp)
   have he : Ioo (0 : ℝ) 1 \ F =ᵐ[volume] Icc 0 1 \ F := by
     filter_upwards [hinterval] with x hx
-    change (x ∈ Ioo 0 1 ∧ x ∉ F) = (x ∈ Icc 0 1 ∧ x ∉ F)
-    rw [hx]
+    change (x ∈ Ioo 0 1 ∧ x ∉ F) ↔ (x ∈ Icc 0 1 ∧ x ∉ F)
+    exact and_congr_left fun _ => hx
   have hvol : volume (Ioo 0 1 \ F) = ENNReal.ofReal (1 / 2) := by
     rw [measure_congr he, measure_sdiff hsub hc.measurableSet.nullMeasurableSet (by rw [hv]; simp),
       Real.volume_Icc, hv, ← ENNReal.ofReal_sub _ (by norm_num)]

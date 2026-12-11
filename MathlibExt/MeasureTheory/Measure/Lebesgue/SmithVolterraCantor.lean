@@ -10,6 +10,7 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.MeasureTheory.Measure.Regular
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -170,5 +171,32 @@ theorem carrier_properties : IsClosed carrier ∧ carrier ⊆ Icc 0 1 ∧
       apply ENNReal.tendsto_ofReal
       simpa only [add_zero] using ((tendsto_const_nhds (x := (1 : ℝ))).add h₂).div_const 2
     exact tendsto_nhds_unique ht hlim
+
+/-- In every nondegenerate real interval `[a,b]` and for every `ε > 0`, there exists a
+closed set of positive Lebesgue measure and empty interior whose removal leaves measure
+less than `ε` in the interval. Thus the thickness of a nowhere-dense set is not restricted
+to the one-half value of the centered Smith–Volterra–Cantor example.
+Sources: outer regularity of Lebesgue measure and a countable dense subset of the real line;
+the construction by deleting an open cover of that null set is derived here. -/
+theorem exists_thick_nowhere_dense {a b ε : ℝ} (hab : a < b) (hε : 0 < ε) :
+    ∃ F ⊆ Icc a b, IsClosed F ∧ interior F = ∅ ∧ 0 < volume F ∧
+      volume (Icc a b \ F) < ENNReal.ofReal ε := by
+  obtain ⟨s, hsc, hsd⟩ := exists_countable_dense ℝ
+  let I := Icc a b
+  have hI : 0 < volume I := by rw [show I = Icc a b from rfl, Real.volume_Icc]; positivity
+  have hr : volume s < min (volume I) (ENNReal.ofReal ε) := by
+    rw [hsc.measure_zero]; exact lt_min hI (ENNReal.ofReal_pos.mpr hε)
+  obtain ⟨U, hsU, ho, hU⟩ := s.exists_isOpen_lt_of_lt _ hr
+  refine ⟨I \ U, sdiff_subset, isClosed_Icc.sdiff ho, interior_eq_empty_iff_dense_compl.mpr
+    (hsd.mono fun x h hx => hx.2 (hsU h)), ?_, ?_⟩
+  · apply pos_iff_ne_zero.mpr
+    intro hzero
+    have h := measure_sdiff_add_inter (μ := volume) I ho.measurableSet
+    rw [hzero, zero_add] at h
+    exact (hU.trans_le (min_le_left _ _)).not_ge (h ▸ measure_mono inter_subset_right)
+  · refine (measure_mono ?_).trans_lt (hU.trans_le (min_le_right _ _))
+    intro x hx
+    by_contra hu
+    exact hx.2 ⟨hx.1, hu⟩
 
 end SmithVolterraCantor
