@@ -10,11 +10,11 @@ $$
 
 ## Depends on
 
-- [KPZ fixed point](kpz-fixed-point.md)
+- [KPZ fixed point](fixed-point-transition-data/kpz-fixed-point.md)
 
 ## Proof depends on
 
-- [KPZ fixed point](kpz-fixed-point.md)
+- [KPZ fixed point](fixed-point-transition-data/kpz-fixed-point.md)
 
 ## Sources
 
