@@ -664,6 +664,32 @@ private theorem unit_in_generated_algebra {ι : Type*} [Fintype ι] [DecidableEq
   change b * c = 1 at h
   exact ⟨⟨b, c, h, (hc c b).eq.trans h⟩, rfl⟩
 
+private theorem log_along_pencil {B E : Type*} [NormedRing B] [NormedAlgebra ℂ B]
+    [NormedAlgebra ℚ B] [FiniteDimensional ℂ B] [NormedRing E] [NormedAlgebra ℂ E]
+    [NormedAlgebra ℚ E] (φ : B →ₐ[ℂ] E) (a : B) (hc : ∀ x y : B, Commute x y)
+    (D : Set ℂ) [PreconnectedSpace D] (hz : (0 : ℂ) ∈ D) (ho : (1 : ℂ) ∈ D)
+    (hu : ∀ z : D, IsUnit (1 + (z : ℂ) • (a - 1))) : ∃ w : B, exp (φ w) = φ a := by
+  let g : D → Bˣ := fun z => (hu z).unit
+  let : CompleteSpace B := FiniteDimensional.completeSpace ℂ B
+  let H := logarithmicUnits hc
+  have hcl := logarithmicUnits_clopen hc
+  have hF : Continuous (fun z : D => (1 : B) + (z : ℂ) • (a - 1)) := continuous_const.add
+    (continuous_subtype_val.smul continuous_const)
+  have hg : Continuous g := Units.isOpenEmbedding_val.toIsEmbedding.continuous_iff.mpr <| by
+    change Continuous (fun z : D => ((hu z).unit : B))
+    simpa only [IsUnit.unit_spec] using hF
+  have hpre : IsClopen (g ⁻¹' (H : Set Bˣ)) := ⟨hcl.1.preimage hg, hcl.2.preimage hg⟩
+  have hstart : g ⟨0, hz⟩ = 1 := by
+    apply Units.ext
+    exact (hu _).unit_spec.trans (by simp)
+  have heq := hpre.eq_univ ⟨⟨0, hz⟩, show g ⟨0, hz⟩ ∈ H by rw [hstart]; exact H.one_mem⟩
+  have hmem : (⟨1, ho⟩ : D) ∈ g ⁻¹' (H : Set Bˣ) := heq.symm ▸ Set.mem_univ _
+  change ∃ w : B, exp w = (g ⟨1, ho⟩ : B) at hmem
+  obtain ⟨w, hw⟩ := hmem
+  have hw' : exp w = a := hw.trans ((hu _).unit_spec.trans (by simp))
+  exact ⟨w, (NormedSpace.map_exp φ φ.toLinearMap.continuous_of_finiteDimensional w).symm.trans
+    (congrArg φ hw')⟩
+
 open scoped Matrix.Norms.Operator in
 /-- Every invertible complex square matrix on a finite decidable index type has a primary
 logarithm: there is a single complex polynomial `p` with `exp (p(A)) = A`. No spectral cut,
@@ -674,9 +700,9 @@ theorem exists_primary_log_of_isUnit {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℂ) (hA : IsUnit A) : ∃ p : ℂ[X], exp (aeval A p) = A := by
   classical
   let S := Algebra.adjoin ℂ ({A} : Set (Matrix ι ι ℂ))
-  letI : NormedRing S := S.normedRing
-  letI : NormedAlgebra ℂ S := S.toNormedAlgebra
-  letI : NormedAlgebra ℚ S := NormedAlgebra.restrictScalars ℚ ℂ S
+  let : NormedRing S := S.normedRing
+  let : NormedAlgebra ℂ S := S.toNormedAlgebra
+  let : NormedAlgebra ℚ S := NormedAlgebra.restrictScalars ℚ ℂ S
   let a : S := ⟨A, Algebra.subset_adjoin (Set.mem_singleton A)⟩
   let M : Matrix ι ι ℂ[X] := of fun i j => C ((1 : Matrix ι ι ℂ) i j) + X * C ((A - 1) i j)
   let q := M.det
@@ -710,28 +736,11 @@ theorem exists_primary_log_of_isUnit {ι : Type*} [Fintype ι] [DecidableEq ι]
     change (1 + (z : ℂ) • (A - 1)).det ≠ 0
     rw [← evalq]
     exact z.property
-  let g : D → Sˣ := fun z => (hu z).unit
-  let : CompleteSpace S := FiniteDimensional.completeSpace ℂ S
-  let H := logarithmicUnits hc
-  have hcl := logarithmicUnits_clopen hc
-  have hF : Continuous (fun z : D => F z) := continuous_const.add
-    (continuous_subtype_val.smul continuous_const)
-  have hg : Continuous g := Units.isOpenEmbedding_val.toIsEmbedding.continuous_iff.mpr <| by
-    change Continuous (fun z : D => ((hu z).unit : S))
-    simpa only [IsUnit.unit_spec] using hF
-  have hpre : IsClopen (g ⁻¹' (H : Set Sˣ)) := ⟨hcl.1.preimage hg, hcl.2.preimage hg⟩
-  have hstart : g ⟨0, hz⟩ = 1 := by
-    apply Units.ext
-    exact (hu _).unit_spec.trans (by simp [F])
-  have heq := hpre.eq_univ ⟨⟨0, hz⟩, show g ⟨0, hz⟩ ∈ H by rw [hstart]; exact H.one_mem⟩
-  have hmem : (⟨1, ho⟩ : D) ∈ g ⁻¹' (H : Set Sˣ) := heq.symm ▸ Set.mem_univ _
-  change ∃ w : S, exp w = (g ⟨1, ho⟩ : S) at hmem
-  obtain ⟨w, hw⟩ := hmem
-  have hw' : exp w = a := hw.trans ((hu _).unit_spec.trans (by simp [F]))
+  obtain ⟨w, hw⟩ := log_along_pencil S.val a hc D hz ho hu
   obtain ⟨p, hp⟩ := Algebra.adjoin_eq_exists_aeval ℂ A w
   refine ⟨p, ?_⟩
   rw [hp]
-  exact (NormedSpace.map_exp S.val continuous_subtype_val w).symm.trans (congrArg S.val hw')
+  exact hw
 
 namespace Centrosymmetric
 
