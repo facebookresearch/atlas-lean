@@ -62,9 +62,11 @@ alphabet, let $AB$ consist of the words $xy$ with $x\in A$ and $y\in B$. Then
 $|AB|\le |A|\,|B|$. Equality holds exactly when no nonempty word $u$ admits witnesses $x,y$
 with $x,xu\in A$ and $y,uy\in B$. Empty languages and empty words are allowed.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 2, Exercise 1(d), p. 9,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the bound and
-the two possible outcomes. The equality criterion is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 2, Exercise 1(d), p.
+9 (PDF p. 32),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for a proof of the product bound and examples of strictness and equality. The
+necessary and sufficient equality condition for finite languages is proved here. -/
 theorem ncard_mul_eq_iff_no_boundaryTransfer (A B : Set (List α))
     (hA : A.Finite) (hB : B.Finite) :
     (Set.image2 List.append A B).ncard ≤ A.ncard * B.ncard ∧
