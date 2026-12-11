@@ -27,28 +27,36 @@ structure Market where
   /-- **Good-quality probability.** The prior mass on the high-quality state.
 
   Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-  authors' version of December 13, 2016, §6.3, Example 6.3.1, p. 123, for its particular prior. -/
+  Authors’ version of 13 December 2016, §6.3, Example 6.3.1, p. 123, fixes the fresh-fish
+  probability at $2/3$. The variable prior is introduced here. -/
   p : ℝ
   /-- **Good-quality sale margin.** The seller's gain relative to keeping a high-quality item.
 
   Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-  authors' version of December 13, 2016, §6.3, Figure 6.10, p. 124, for its particular margins. -/
+  Authors’ version of 13 December 2016, §6.3, Figure 6.10, p. 124, gives the seller six on a fresh
+  sale and zero without that sale. The general margin relative to no sale is introduced here. -/
   g : ℝ
   /-- **Low-quality sale margin.** The seller's gain relative to keeping a low-quality item,
   ignoring any loss of reputation.
 
   Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-  authors' version of December 13, 2016, §6.3, Figure 6.10, p. 124, for its particular margins. -/
+  Authors’ version of 13 December 2016, §6.3, Example 6.3.1 and Figure 6.10, pp. 123–124, give the
+  seller six for an honestly sold old fish and minus six for an unsold one. The twelve-unit
+  difference, before any reputation loss, is the numerical case of the free margin used here. -/
   b : ℝ
   /-- **Good purchase surplus.** The buyer's net gain from buying the high-quality item.
 
   Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-  authors' version of December 13, 2016, §6.3, Figure 6.10, p. 124, for its particular surplus. -/
+  Authors’ version of 13 December 2016, §6.3, Example 6.3.1 and Figure 6.10, pp. 123–124, give the
+  buyer net gain three on a fresh purchase. Treating the surplus as a parameter is the formulation
+  here. -/
   u : ℝ
   /-- **Bad purchase loss.** The amount lost by a buyer who acquires the low-quality item.
 
   Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-  authors' version of December 13, 2016, §6.3, Figure 6.10, p. 124, for its particular loss. -/
+  Authors’ version of 13 December 2016, §6.3, Figure 6.10, p. 124, gives buyer payoff minus twelve
+  on an old purchase. The field here is the loss amount, with its sign reversed when forming
+  payoffs. -/
   v : ℝ
   /-- **Misrepresentation penalty.** The seller loses this amount on a completed low-quality sale
   following a high report.
@@ -63,8 +71,9 @@ the buyer buys following high and low reports respectively. Each side's payoff i
 average of the two state payoffs relative to no trade.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.3, Example 6.3.1 and Figure 6.10, pp. 123–124;
-the expected-payoff formula with variable margins and prior is derived here. -/
+Authors’ version of 13 December 2016, §6.3, Example 6.3.1 and Figure 6.10, pp. 123–124, give
+terminal and expected payoffs in the numerical fish market. The formula for variable margins,
+measured relative to no trade, is defined here. -/
 noncomputable def Market.pay (M : Market) (m h l : Bool) : ℝ × ℝ :=
   let sale := if m then h else l
   (M.p * (if h then M.g else 0) +
@@ -115,8 +124,9 @@ for $R\ge 12$. Relative to no trade, this profile raises the seller's expected p
 and the buyer's by two.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §6.3, Example 6.3.1 and Figure 6.10, pp. 123–124,
-for the cutoff and payoffs; the gains here are measured from the no-trade outcome. -/
+Authors’ version of 13 December 2016, §6.3, Example 6.3.1, p. 124, gives the cutoff of twelve and
+expected payoff pairs $(2,2)$ for truthful trade and $(-2,0)$ for no trade. The shifted pairs
+relative to the latter baseline are derived here. -/
 theorem truthful_trade_threshold (R : ℝ) : let M : Market := ⟨2 / 3, 6, 12, 3, 12, R⟩
     (M.IsEquilibrium false true false ↔ 12 ≤ R) ∧ M.pay false true false = (4, 2) ∧
       M.pay true false false = (0, 0) := by
