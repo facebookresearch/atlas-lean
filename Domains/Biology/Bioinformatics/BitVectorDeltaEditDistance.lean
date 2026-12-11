@@ -55,7 +55,10 @@ private theorem factorCost_step (p t : List α) {i j g : ℕ}
   have h₃ := editDistance_distance_eq_neg_nwScore (x ++ [p[i]]) y
   have h₄ := editDistance_distance_eq_neg_nwScore x y
   dsimp only [x, y] at h h₁ h₂ h₃ h₄
-  by_cases he : p[i] = t[j] <;> simp only [beq_iff_eq, he, ↓reduceIte] at h ⊢ <;> omega
+  have hm : (if p[i] = t[j] then 0 else 1 : ℕ) = (if p[i] == t[j] then 0 else 1) := by
+    simp only [beq_iff_eq]
+  rw [hm]
+  by_cases he : (p[i] == t[j]) = true <;> simp only [he, ↓reduceIte] at h ⊢ <;> omega
 
 private theorem dp_le_row (p t : List α) (i j : ℕ) : dp p t i j ≤ i := by
   induction i with
@@ -123,6 +126,7 @@ reference coordinates. The first character of the reference has index zero. -/
 def verifyWindow (p ref : List α) (d k : ℕ) : List ℕ :=
   (myersMatches p (ref.extract (d - k) (d + p.length + k)) k).map ((d - k) + ·)
 
+omit [DecidableEq α] in
 private theorem window_factor (ref : List α) (lo stop j g : ℕ)
     (hj : j ≤ (ref.extract lo stop).length) :
     (((ref.extract lo stop).take j).drop g) = ref.extract (lo + g) (lo + j) := by
@@ -155,8 +159,11 @@ theorem mem_verifyWindow_iff {p : List α} (hp : p ≠ []) (ref : List α) (d k 
     exact ⟨by omega, by omega, lo + g, by omega, by omega, h⟩
   · rintro ⟨hlo, he, b, hb, hbe, hdist⟩
     have hjw : e - lo ≤ w.length := by omega
-    have h := window_factor ref lo stop (e - lo) (b - lo) hjw
-    rw [Nat.add_sub_of_le (show lo ≤ b from hb), Nat.add_sub_of_le hlo.le] at h
+    have h : (w.take (e - lo)).drop (b - lo) = ref.extract b e := by
+      calc
+        _ = ref.extract (lo + (b - lo)) (lo + (e - lo)) :=
+          window_factor ref lo stop (e - lo) (b - lo) hjw
+        _ = _ := by rw [Nat.add_sub_of_le (show lo ≤ b from hb), Nat.add_sub_of_le hlo.le]
     have hscore := (dp_le_iff_exists_editDistance p w le_rfl hjw k).mpr
       ⟨b - lo, by omega, by simpa only [List.take_length, h] using hdist⟩
     exact ⟨e - lo, ⟨⟨by omega, by omega⟩, by omega⟩, by omega⟩
