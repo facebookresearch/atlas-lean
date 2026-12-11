@@ -64,7 +64,7 @@ structure AffineConstraints (n : ℕ) where
 
 /-- The unconstrained family consists only of the whole phase space.
 Sources: Ashwin, Karabacak & Nowotny (2011), §2, Proposition 1 and §2.1, Eq. (4). -/
-def unconstrained (n : ℕ) : AffineConstraints n where
+noncomputable def unconstrained (n : ℕ) : AffineConstraints n where
   spaces := {⊤}
   top_mem := Finset.mem_singleton_self _
   inhabited_space := by simp
@@ -76,7 +76,7 @@ Sources: Ashwin, Karabacak & Nowotny (2011), §2.1, Eq. (6). -/
 noncomputable def AffineConstraints.carrier (I : AffineConstraints n) (s : Set E(n)) :
     AffineSubspace ℝ E(n) := by
   classical
-  exact (I.spaces.filter fun P ↦ s ⊆ P).inf id
+  exact (I.spaces.filter fun P : AffineSubspace ℝ E(n) ↦ s ⊆ (P : Set E(n))).inf id
 
 /-- For a nonempty set in real `n`-space and a finite family containing the whole space and
 closed under nonempty binary intersections, the carrier is the least family member containing it.
@@ -84,7 +84,7 @@ Sources: Ashwin, Karabacak & Nowotny (2011), §2.1, Eq. (6) and the sentence fol
 theorem AffineConstraints.isLeast_carrier (I : AffineConstraints n) {s : Set E(n)}
     (hs : s.Nonempty) : IsLeast {P ∈ I.spaces | s ⊆ (P : Set E(n))} (I.carrier s) := by
   classical
-  let F := I.spaces.filter fun P ↦ s ⊆ (P : Set E(n))
+  let F := I.spaces.filter fun P : AffineSubspace ℝ E(n) ↦ s ⊆ (P : Set E(n))
   change IsLeast _ (F.inf id)
   constructor
   · change F.inf id ∈ I.spaces ∧ s ⊆ ↑(F.inf id)
