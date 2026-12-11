@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import MathlibExt.Analysis.Fourier.Scaling
 
 /-!
 # Fourier transforms of `e^{-|x|}` and of the Poisson kernel on the line
@@ -115,47 +116,36 @@ theorem integral_exp_mul_poissonKernel {y : ℝ} (hy : 0 < y) (u : ℝ) :
     push_cast
     ring
   have hcont : ContinuousAt f (u * y) := by fun_prop
-  have hinv := hfint.fourierInv_fourier_eq hFint hcont
-  rw [fourierInv_eq_fourier_neg, fourier_real_eq_integral_exp_smul] at hinv
-  -- the inversion formula, written with `e^{2πi(uy)w}`
-  have hstar : ∫ w : ℝ, Complex.exp (((2 * π * (u * y) * w : ℝ) : ℂ) * I) *
-      (2 / (1 + ((2 * π * w : ℝ) : ℂ) ^ 2)) = (Real.exp (-|u| * y) : ℂ) := by
-    rw [show -|u| * y = -|u * y| by rw [abs_mul, abs_of_pos hy]; ring]
-    rw [show ((Real.exp (-|u * y|) : ℝ) : ℂ) = f (u * y) from rfl, ← hinv]
-    refine integral_congr_ae (ae_of_all _ fun w ↦ ?_)
-    simp only [hFf, smul_eq_mul]
-    congr 2
-    push_cast; ring
-  -- rescale `x = 2π y w`
-  set g : ℝ → ℂ := fun x ↦ Complex.exp (u * x * I) * ((y / (π * (x ^ 2 + y ^ 2)) : ℝ) : ℂ)
-  have hscale := Measure.integral_comp_mul_left g (2 * π * y)
-  have hg : ∀ w, g (2 * π * y * w) = ((1 / (2 * π * y) : ℝ) : ℂ) *
-      (Complex.exp (((2 * π * (u * y) * w : ℝ) : ℂ) * I) *
-        (2 / (1 + ((2 * π * w : ℝ) : ℂ) ^ 2))) := by
-    intro w
-    simp only [g]
-    have he : (u : ℂ) * ((2 * π * y * w : ℝ) : ℂ) * I = ((2 * π * (u * y) * w : ℝ) : ℂ) * I := by
-      push_cast; ring
-    have hA : ((y / (π * ((2 * π * y * w) ^ 2 + y ^ 2)) : ℝ) : ℂ) =
-        ((1 / (2 * π * y) : ℝ) : ℂ) * (2 / (1 + ((2 * π * w : ℝ) : ℂ) ^ 2)) := by
-      rw [show (2 : ℂ) / (1 + ((2 * π * w : ℝ) : ℂ) ^ 2) = ((2 / (1 + (2 * π * w) ^ 2) : ℝ) : ℂ) by
-        push_cast; ring, ← ofReal_mul]
-      congr 1
-      field_simp
-      ring
-    rw [he, hA]
+  -- the Poisson kernel is a dilation of `𝓕 f`
+  set a : ℝ := 2 * π * y with hadef
+  have ha : 0 < a := by positivity
+  set P : ℝ → ℂ := fun x ↦ ((y / (π * (x ^ 2 + y ^ 2)) : ℝ) : ℂ) with hPdef
+  have he : (fun t ↦ P (a * t)) = ((a : ℂ)⁻¹) • 𝓕 f := by
+    funext t
+    rw [Pi.smul_apply, hFf, smul_eq_mul]
+    have hden : (1 : ℂ) + ((2 * π * t : ℝ) : ℂ) ^ 2 ≠ 0 := by norm_cast; positivity
+    simp only [P, hadef]
+    push_cast
+    field_simp
     ring
-  simp_rw [hg] at hscale
-  rw [integral_const_mul, hstar] at hscale
-  change ∫ x, g x = _
-  have h2 : |(2 * π * y)⁻¹| = (2 * π * y)⁻¹ := abs_of_pos (by positivity)
-  rw [h2] at hscale
-  have hne : (2 * π * y) ≠ 0 := by positivity
-  have hne' : ((2 * π * y : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hne
-  rw [Complex.real_smul, ofReal_inv] at hscale
-  have := congrArg (fun z : ℂ ↦ ((2 * π * y : ℝ) : ℂ) * z) hscale
-  rw [← mul_assoc (((2 * π * y : ℝ) : ℂ)) (((2 * π * y : ℝ) : ℂ))⁻¹, mul_inv_cancel₀ hne',
-    one_mul] at this
-  rw [← this, ← mul_assoc, ← ofReal_mul, mul_one_div_cancel hne, ofReal_one, one_mul]
+  have hdil : ∀ w, 𝓕 P w = 𝓕 (𝓕 f) (w * a) := fun w ↦ by
+    have H := Real.fourier_comp_mul_left_of_pos P ha (w * a)
+    have hs : 𝓕 (((a : ℂ)⁻¹) • (𝓕 f)) = (a : ℂ)⁻¹ • 𝓕 (𝓕 f) :=
+      VectorFourier.fourierIntegral_const_smul _ _ _ _ _
+    rw [he, hs, mul_div_cancel_right₀ _ ha.ne'] at H
+    change (a : ℂ)⁻¹ * 𝓕 (𝓕 f) (w * a) = (a : ℂ)⁻¹ * 𝓕 P w at H
+    exact (mul_left_cancel₀ (inv_ne_zero (by exact_mod_cast ha.ne')) H).symm
+  -- Bass's integral is `𝓕 P` at `-u / (2π)`
+  have hLHS : ∫ x : ℝ, Complex.exp (u * x * I) * ((y / (π * (x ^ 2 + y ^ 2)) : ℝ) : ℂ) =
+      𝓕 P (-u / (2 * π)) := by
+    rw [fourier_real_eq_integral_exp_smul]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    simp only [P, smul_eq_mul]
+    congr 2
+    push_cast
+    field_simp
+  rw [hLHS, hdil, show -u / (2 * π) * a = -(u * y) by rw [hadef]; field_simp,
+    ← fourierInv_eq_fourier_neg, hfint.fourierInv_fourier_eq hFint hcont]
+  simp only [f, abs_mul, abs_of_pos hy, neg_mul]
 
 end LaplaceFourierTransform
