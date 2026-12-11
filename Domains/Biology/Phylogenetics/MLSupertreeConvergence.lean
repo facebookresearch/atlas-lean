@@ -521,4 +521,57 @@ theorem splitTripod_bhv : (splitTripod false).bhv (splitTripod true) = Real.sqrt
   rw [hsum]
   norm_num
 
+/-- Quantitative quartet signal: a change `Δ` in *any* pairwise path length forces the sum of
+locus divergences to be at least `c k^γ · a (|Δ|/(2ⁿ√2))ᵐ` at the covered sample sizes.
+Hypotheses: a finite decidable set of `n ≥ 4` taxa, two weighted trees and any two leaf labels.
+Hypotheses: the schedule has quartet coverage `(c,γ,K)` and `k ≥ K`.
+Hypotheses: on each subset the divergence of its two laws is at least `a` times the `m`-th
+power of the restricted BHV distance, with `a,m ≥ 0`. The bound applies in particular to each
+parameter in the neighborhood on which the local KL hypothesis holds.
+Sources: Dinh and Ho (2021), doi:10.3934/math.2021513, §3.1, Lemma 3.1; pair-displacement form
+with a nonsharp constant derived from the split coordinates. -/
+theorem sum_kl_path_lower {X : Type} [Fintype X] [DecidableEq X] (hn : 4 ≤ Fintype.card X)
+    (T U : SplitTree X) (x y : X) {L : ℕ → Finset X} {c γ : ℝ} {K k : ℕ}
+    (hcover : QuartetCoverage L c γ K) (hk : K ≤ k) {a m : ℝ} (ha : 0 ≤ a) (hm : 0 ≤ m)
+    {Y : Finset X → Type*} [∀ S, MeasurableSpace (Y S)] (P Q : (S : Finset X) → Measure (Y S))
+    (hKL : ∀ S, ENNReal.ofReal (a * (SplitTree.bhv (T.restrict S) (U.restrict S)) ^ m) ≤
+      InformationTheory.klDiv (P S) (Q S)) :
+    ENNReal.ofReal (a * (|T.pathLength x y - U.pathLength x y| /
+      ((2:ℝ) ^ Fintype.card X * Real.sqrt 2)) ^ m) * ENNReal.ofReal (c * (k:ℝ)^γ) ≤
+        ∑ i ∈ Finset.range k, InformationTheory.klDiv (P (L i)) (Q (L i)) := by
+  classical
+  obtain ⟨q, hq, hx, hy⟩ := exists_quartet_pair hn x y
+  let I := (Finset.range k).filter fun i => q ⊆ L i
+  let Δ := |T.pathLength x y - U.pathLength x y|
+  let C := (2:ℝ) ^ Fintype.card X * Real.sqrt 2
+  let d := ENNReal.ofReal (a * (Δ / C)^m)
+  change d * _ ≤ _
+  have hcp : 0 < C := by dsimp [C]; positivity
+  have hc : ENNReal.ofReal (c * (k:ℝ)^γ) ≤ (I.card : ℝ≥0∞) := by
+    simpa [I, coverCount] using ENNReal.ofReal_le_ofReal (hcover k hk q hq)
+  have hloc (i : ℕ) (hi : i ∈ I) : d ≤ InformationTheory.klDiv (P (L i)) (Q (L i)) := by
+    have hs := (Finset.mem_filter.mp hi).2
+    let x' : L i := ⟨x, hs hx⟩
+    let y' : L i := ⟨y, hs hy⟩
+    have hpath := SplitTree.pathLength_lipschitz (T.restrict (L i)) (U.restrict (L i)) x' y'
+    simp only [SplitTree.pathLength_restrict, Fintype.card_coe] at hpath
+    let D := SplitTree.bhv (T.restrict (L i)) (U.restrict (L i))
+    change Δ ≤ (2:ℝ) ^ (L i).card * Real.sqrt 2 * D at hpath
+    have hD : 0 ≤ D := nonneg_of_mul_nonneg_right
+      ((abs_nonneg _).trans hpath) (by positivity : 0 < (2:ℝ) ^ (L i).card * Real.sqrt 2)
+    have hratio : Δ / C ≤ D := by
+      apply (div_le_iff₀ hcp).mpr
+      rw [mul_comm D C]
+      apply hpath.trans
+      dsimp [C]
+      gcongr
+      exact (L i).card_le_univ
+    refine (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ ha)).trans (hKL _)
+    exact Real.rpow_le_rpow (div_nonneg (abs_nonneg _) hcp.le) hratio hm
+  calc
+    _ ≤ d * (I.card : ℝ≥0∞) := by gcongr
+    _ = ∑ _i ∈ I, d := by simp [mul_comm]
+    _ ≤ ∑ i ∈ I, InformationTheory.klDiv (P (L i)) (Q (L i)) := Finset.sum_le_sum hloc
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => zero_le)
+
 end Phylogenetics.Supertree
