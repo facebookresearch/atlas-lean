@@ -9,6 +9,7 @@ Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice 
 - [Mellin transform and inversion](mellin-transform-and-inversion/README.md)
 - [Moment problem for compactly supported measures](moment-problem-for-compactly-supported-measures/README.md)
 - [Radon transform](radon-transform/README.md)
+- [Spherical means and the Laplacian](spherical-means-and-the-laplacian/README.md)
 - [Stieltjes moment problem](stieltjes-moment-problem/README.md)
 - [The rotation group of the plane and its weight-one character](the-rotation-group-of-the-plane-and-its-weight-o/README.md)
 - [Uniqueness of Laplace and Mellin transforms](uniqueness-of-laplace-and-mellin-transforms/README.md)
