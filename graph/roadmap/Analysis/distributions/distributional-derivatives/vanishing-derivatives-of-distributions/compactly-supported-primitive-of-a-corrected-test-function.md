@@ -1,28 +1,27 @@
 # Compactly supported primitive after subtracting the coordinate integral
 
-Write $x=(y,z)\in\mathbb R^{n-1}\times\mathbb R$, with $n\ge1$. Given $\varphi\in C_c^\infty(\mathbb R^n;\mathbb C)$ and $\theta\in C_c^\infty(\mathbb R;\mathbb R)$ with $\int_{\mathbb R}\theta(s)\,ds=1$, put $A(y)=\int_{\mathbb R}\varphi(y,s)\,ds$. The function
+Write $x=(y,z)\in\mathbb R^{n-1}\times\mathbb R$. Let $\varphi\in C_c^\infty(\mathbb R^n;\mathbb C)$ and choose $\theta\in C_c^\infty(\mathbb R;\mathbb C)$ with $\int_{\mathbb R}\theta(t)\,dt=1$. Set $A(y)=\int_{\mathbb R}\varphi(y,t)\,dt$. Then
 
 $$
- h(y,z)=\int_{-\infty}^{z}\bigl(\varphi(y,s)-A(y)\theta(s)\bigr)\,ds
+h(y,z)=\int_{-\infty}^{z}\bigl(\varphi(y,t)-A(y)\theta(t)\bigr)\,dt
 $$
 
-belongs to $C_c^\infty(\mathbb R^n;\mathbb C)$ and satisfies $\partial_z h(y,z)=\varphi(y,z)-A(y)\theta(z)$. For $n=1$ there is no $y$ variable.
+is smooth and compactly supported on $\mathbb R^n$, with $\partial_z h(y,z)=\varphi(y,z)-A(y)\theta(z)$.
 
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the real and imaginary parts of a complex test are smooth and compactly supported.
+- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the real and imaginary parts of a test function.
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): start the integral at any fixed point below the supports in the last coordinate.
-- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiation in the other coordinates takes place under an integral over a fixed bounded interval.
-- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): the projection of the support of the test to the remaining coordinates is compact.
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the primitive vanishes outside a bounded cylinder, including above the supports because the corrected integrand has integral zero on each line.
+- [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): projection of the support onto the remaining coordinates.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=744), UC San Diego lecture notes, June 9, 2003, §34.2, construction in the proof of Lemma 34.15, pp. 730–731 (the corrected test, its primitive, and the displayed coordinate derivative on p. 731).
+- Michael Kunzinger, [*Theory of Distributions*](https://www.mat.univie.ac.at/~mike/teaching/ss19/distributions.pdf#page=63), University of Vienna, summer term 2019, §4.1, proof of Theorem 4.1.7: the corrected test after (4.1.10), printed p. 57, and its compactly supported primitive and last derivative, p. 58.

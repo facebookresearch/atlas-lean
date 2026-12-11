@@ -1,30 +1,35 @@
 # A distribution with one zero partial derivative factors through coordinate integration
 
-Let $T$ be a distribution on $\mathbb R^n$ for $n\ge1$: a continuous complex-linear functional on smooth compactly supported tests in the usual test-function topology. A sequence of tests tends to zero precisely when one compact set contains their supports and every derivative tends uniformly to zero there. Write $x=(y,z)$, where $z$ is the chosen coordinate. Suppose $\partial_zT=0$, meaning $\langle T,\partial_z\varphi\rangle=0$ for every test $\varphi$. Then there is a distribution $S$ on $\mathbb R^{n-1}$ such that
+Let $T\in\mathcal D'(\mathbb R^n)$ be a distribution: a continuous complex-linear functional on compactly supported smooth complex tests. Write $x=(y,z)$, with $z$ the last coordinate. The following conditions are equivalent:
 
-$$
- \langle T,\varphi\rangle=\langle S,A_\varphi\rangle,\qquad
- A_\varphi(y)=\int_{\mathbb R}\varphi(y,z)\,dz.
-$$
+- $\partial_z T=0$, that is, $T(\partial_z\varphi)=0$ for every test $\varphi$.
+- There is a distribution $S\in\mathcal D'(\mathbb R^{n-1})$ such that for every $\varphi\in C_c^\infty(\mathbb R^n;\mathbb C)$,
 
-Here $A_\varphi$ is a smooth compactly supported test in the remaining variables. In dimension one the formula reads $\langle T,\varphi\rangle=c\int_{\mathbb R}\varphi(z)\,dz$ for some $c\in\mathbb C$.
+    $$
+    T(\varphi)=S(A_\varphi),\qquad A_\varphi(y)=\int_{\mathbb R}\varphi(y,z)\,dz.
+    $$
 
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the real and imaginary parts of a complex test are smooth and compactly supported.
+- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the real and imaginary parts of a test function.
+- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)
+- [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
 
 ## Proof depends on
 
 - [Compactly supported primitive after subtracting the coordinate integral](compactly-supported-primitive-of-a-corrected-test-function.md)
-- [Standard Friedrichs mollifier on Euclidean space](../../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): choose a one-dimensional smooth test $\theta$ of integral one.
-- [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md): fixed compact support and uniform convergence of all derivatives give continuity on test sequences for $\psi(y)\mapsto\psi(y)\theta(z)$.
-- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): derivatives of this product in the separated variables are products of the corresponding derivatives.
+- [Tensor product of distributions](../../oscillatory-integrals-and-kernels/tensor-product-of-distributions.md)
+- [Standard Friedrichs mollifier on Euclidean space](../../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): a test of integral one on the line.
+- [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md): continuity when adjoining the fixed test in the last coordinate.
+
+## Expansion
+
+Attach the differentiation rule for a tensor product from Kunzinger, Theorem 4.1.3(ii), p. 56, used for the implication from factorization to vanishing derivative.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=744), UC San Diego lecture notes, June 9, 2003, §34.2, Lemma 34.15 and proof, pp. 730–731; the one-dimensional conclusion is also used in the proof of Corollary 34.16, p. 731; Definitions 34.1–34.2, p. 725, and 34.8, p. 728.
+- Michael Kunzinger, [*Theory of Distributions*](https://www.mat.univie.ac.at/~mike/teaching/ss19/distributions.pdf#page=63), University of Vienna, summer term 2019, §4.1, Theorem 4.1.7, pp. 57–58, especially the evaluation on an arbitrary test following (4.1.10), p. 57; Definitions 1.1.1–1.1.2 and 1.1.6(i), pp. 1–3 (tests and distributions), and Definition 3.1.1, p. 27 (derivative).

@@ -1,44 +1,30 @@
 # Vanishing derivatives of fixed order force a distribution to be polynomial
 
-Let $n\ge1$ and $m\ge0$ be integers. Let $T$ be a continuous complex-linear functional on $C_c^\infty(\mathbb R^n;\mathbb C)$ with its usual test-function topology. Suppose that $\partial^\alpha T=0$ for every multi-index $\alpha\in\mathbb N_0^n$ of total order $|\alpha|=\sum_j\alpha_j=m$, where
+Let $I=(a,b)$ with $a,b\in\mathbb R$ and $a<b$. Let $T$ be a distribution on $I$, a continuous complex-linear functional on the smooth compactly supported complex test functions there. Fix an integer $m\ge 1$. The $m$th distributional derivative of $T$ vanishes if and only if $T$ is represented on $I$ by a polynomial of degree at most $m-1$.
+
+Explicitly, $T^{(m)}=0$ means $T(\varphi^{(m)})=0$ for every $\varphi\in C_c^\infty(I;\mathbb C)$. The polynomial condition means there exist $c_0,\ldots,c_{m-1}\in\mathbb C$ such that for every such test,
 
 $$
- \langle\partial^\alpha T,\varphi\rangle=(-1)^{|\alpha|}\langle T,\partial^\alpha\varphi\rangle.
+T(\varphi)=\int_I\left(\sum_{j=0}^{m-1}c_j x^j\right)\varphi(x)\,dx.
 $$
-
-If $m\ge1$, there is a complex polynomial $p$ in $n$ real variables of total degree at most $m-1$ such that
-
-$$
- \langle T,\varphi\rangle=\int_{\mathbb R^n}p(x)\varphi(x)\,dx
- \qquad\text{for every }\varphi\in C_c^\infty(\mathbb R^n;\mathbb C).
-$$
-
-The degree bound means that every nonzero monomial term of $p$ has total exponent at most $m-1$. For $m=0$ the hypothesis says $T=0$.
 
 ## Depends on
 
-- [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the real and imaginary parts of a complex test are smooth and compactly supported.
-- [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the real and imaginary parts of a test function.
+- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)
 - [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
-- [Multi-index monomial](../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md)
-
-## Proof depends on
-
-- [A distribution with one zero partial derivative factors through coordinate integration](factorization-through-integration-along-one-coordinate.md): subtract a polynomial primitive in the last coordinate; the remainder factors through integration in that coordinate.
-- [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the last-coordinate derivative of the integral recovers the polynomial integrand.
-- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): partial derivatives in the remaining variables pass through the coordinate integral of a test.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Multi-index monomial](../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md): the one-variable power $x^j$.
 
 ## Expansion
 
-Attach the compatibility of classical and distributional derivatives in Driver’s Example 34.9, p. 728, and the degree bound for a coordinate primitive used in the induction in Corollary 34.16, pp. 731–732.
+Attach the characterization of constant distributions by vanishing first derivative on the same interval (Kunzinger, Theorem 3.4.4(i), pp. 42–43), the input to the induction for part (ii).
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=744), UC San Diego lecture notes, June 9, 2003, §34.2, Corollary 34.16 and its induction on dimension and order, pp. 731–732; Definition 34.8, p. 728 (distributional derivatives), and Example 34.5, p. 726 (distribution of a function).
+- Michael Kunzinger, [*Theory of Distributions*](https://www.mat.univie.ac.at/~mike/teaching/ss19/distributions.pdf#page=48), University of Vienna, summer term 2019, §3.4, Theorem 3.4.4(ii), printed p. 42, and proof, p. 43; §3.1, Definition 3.1.1 and the iterated derivative formula, p. 27; §1.2, Theorem 1.2.3(i), p. 5 (distribution represented by a function).
 
 ## Related topics
 
-- [A function with vanishing weak third derivative on $(0,1)$ is a.e. a polynomial of degree at most $2$ on $[0,1]$](../ae-eq-quadratic-of-integral-mul-iterated.md): the order-three conclusion for an integrable real function tested on the unit interval.
+- [A function with vanishing weak third derivative on $(0,1)$ is a.e. a polynomial of degree at most $2$ on $[0,1]$](../ae-eq-quadratic-of-integral-mul-iterated.md)
