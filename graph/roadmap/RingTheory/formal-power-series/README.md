@@ -8,6 +8,7 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Exponential of multivariate formal power series](exponential-of-multivariate-formal-power-series/README.md)
 - [Exponentials of coefficient operators](exponentials-of-coefficient-operators/README.md)
 - [Hahn series](hahn-series/README.md)
+- [Hurwitz series rings and their shift derivation](hurwitz-series-rings/README.md)
 - [Ideals of multivariate power series rings](ideals-of-multivariate-power-series-rings/README.md)
 - [Kaluza's theorem on reciprocal power series](kaluza-s-theorem-on-reciprocal-power-series/README.md)
 - [Lagrange inversion theorem](lagrange-inversion-theorem/README.md)
