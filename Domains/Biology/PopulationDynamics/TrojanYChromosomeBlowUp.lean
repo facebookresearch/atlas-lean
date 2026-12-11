@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import MathlibExt.MeasureTheory.Integral.SpatialMeanComparison
+import MathlibExt.Analysis.ODE.ScalarLinearForcing
 import MathlibExt.Analysis.ODE.ThresholdBarrier
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -83,17 +84,6 @@ theorem female_mean_deriv_ge {X : Type*} [MeasurableSpace X] {ν : Measure X}
   filter_upwards [h] with x hx
   exact female_reaction_ge hβ hK hx.1 hx.2.1 h₁ hx.2.2.1 hx.2.2.2
 
-private theorem nonneg_of_affine {u a : ℝ → ℝ} {d T : ℝ} (h₀ : 0 ≤ u 0) (hd : 0 ≤ d)
-    (hc : ContinuousOn a (Icc 0 T))
-    (hu : ∀ t ∈ Icc 0 T, HasDerivAt u (a t * u t + d) t) : ∀ t ∈ Icc 0 T, 0 ≤ u t := by
-  obtain ⟨B, hB⟩ := isCompact_Icc.bddAbove_image hc
-  have hb := MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub
-    (f := fun t => -u t) (c := 0) (L := B) (fun t ht => (hu t ht).neg) (by simpa using h₀)
-    (fun t ht hneg _ => by
-      have h := mul_le_mul_of_nonneg_right (hB ⟨t, Ico_subset_Icc_self ht, rfl⟩) hneg.le
-      linarith only [h, hd])
-  simpa using hb
-
 /-- For real parameters `β, δ, K, μ`, a homogeneous solution on a time set `I` consists of
 three real paths whose derivatives at every `t ∈ I` are `b f m - δ f`, `b f (m+2s) - δ m`,
 and `μ - δ s`, respectively, with `b = β(1-(f+m+s)/K)/2`. No sign or existence-time
@@ -128,15 +118,25 @@ theorem homogeneous_male_bounds {β δ K μ T : ℝ} {f m s : ℝ → ℝ}
   have mc : ContinuousOn m (Icc 0 T) := fun t ht => (hm t ht).continuousAt.continuousWithinAt
   have sc : ContinuousOn s (Icc 0 T) := fun t ht => (hs t ht).continuousAt.continuousWithinAt
   have bc : ContinuousOn b (Icc 0 T) := by unfold b matingCoefficient; fun_prop
-  have fnn := nonneg_of_affine (a := fun t => b t * m t - δ) hf₀ (le_refl 0)
+  -- Apply scalar linear comparison on each subinterval [0,t]; continuity bounds its coefficient.
+  have nonnegOn {u a : ℝ → ℝ} {d : ℝ} (h₀ : 0 ≤ u 0) (hd : 0 ≤ d)
+      (hc : ContinuousOn a (Icc 0 T)) (hu : ∀ t ∈ Icc 0 T, HasDerivAt u (a t * u t + d) t) :
+      ∀ t ∈ Icc 0 T, 0 ≤ u t := by
+    obtain ⟨B, hB⟩ := isCompact_Icc.bddAbove_image hc
+    intro t ht
+    have sub : Icc 0 t ⊆ Icc 0 T := fun _ hr => ⟨hr.1, hr.2.trans ht.2⟩
+    exact MathlibExt.Analysis.ODE.ScalarLinearForcing.nonneg_of_hasDerivAt_eq_mul_add_of_nonneg
+      (g := a) (h := fun _ => d) (K := B) ht.1 (fun r hr => hu r (sub hr))
+      (fun _ _ _ => hd) (fun r hr _ => hB ⟨r, sub hr, rfl⟩) h₀
+  have fnn := nonnegOn (a := fun t => b t * m t - δ) hf₀ (le_refl 0)
     ((bc.mul mc).sub continuousOn_const) (fun t ht => by
       convert (hf t ht) using 1
       dsimp [b]
       ring)
-  have snn := nonneg_of_affine hs₀ hμ (a := fun _ => -δ) continuousOn_const (fun t ht => by
+  have snn := nonnegOn hs₀ hμ (a := fun _ => -δ) continuousOn_const (fun t ht => by
     convert (hs t ht) using 1
     ring)
-  have wn := nonneg_of_affine (u := fun t => m t + 2 * s t) (a := fun t => b t * f t - δ)
+  have wn := nonnegOn (u := fun t => m t + 2 * s t) (a := fun t => b t * f t - δ)
     (show 0 ≤ m 0 + 2 * s 0 by linarith only [hm₀, hs₀])
     (show 0 ≤ 2 * μ by positivity) ((bc.mul fc).sub continuousOn_const) (fun t ht => by
       convert (hm t ht).add ((hs t ht).const_mul 2) using 1
