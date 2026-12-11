@@ -542,15 +542,15 @@ private lemma decompose_counts (t : BinaryTree Unit) (m : ℕ) (k : Internal t �
     · exact nx i
     · exact ny i
 
-/-- The CFN inequalities, recursively at every fork of a finite rooted binary tree: its root
-coordinate is in `[0,1]`; adding it to any frontier form of either child gives at most that
-frontier's width; and the restrictions satisfy the same inequalities. The coordinate upper
-bounds are retained here, including the essential upper endpoint for the two-leaf tree.
+/-- The CFN inequalities at every fork of a finite rooted binary tree: its root coordinate is
+nonnegative; adding it to any frontier form of either child gives at most that frontier's width;
+and both restrictions satisfy the same inequalities. These are the nonnegativity, adjacent-pair,
+and cluster inequalities; the exceptional two-leaf upper bound is separate.
 
-Sources: Coons–Sullivant, arXiv:1805.04175v2, Proposition 4.3 and Corollary 4.13. -/
+Sources: Coons–Sullivant, arXiv:1805.04175v2, Corollary 4.13. -/
 def ClusterBounds : (t : BinaryTree Unit) → (Internal t → ℝ) → Prop
   | .nil, _ => True
-  | .node _ l r, z => (0 ≤ z none ∧ z none ≤ 1) ∧
+  | .node _ l r, z => 0 ≤ z none ∧
       ((∀ c : Frontier l, z none + c.form (fun i => z (some (.inl i))) ≤ c.width) ∧
         (∀ d : Frontier r, z none + d.form (fun i => z (some (.inr i))) ≤ d.width)) ∧
       ClusterBounds l (fun i => z (some (.inl i))) ∧ ClusterBounds r (fun i => z (some (.inr i)))
@@ -563,7 +563,7 @@ private lemma bounds_of_mem {t : BinaryTree Unit} {z : Internal t → ℝ} (h : 
     cases v
     have cube := polytope_subset_unitCube _ h
     have child := mem_child_polytopes _ _ h
-    exact ⟨⟨cube.1 none, cube.2 none⟩, root_frontier_bounds l r h, hl child.1, hr child.2⟩
+    exact ⟨cube.1 none, root_frontier_bounds l r h, hl child.1, hr child.2⟩
 
 private lemma bounds_nonneg {t : BinaryTree Unit} {z : Internal t → ℝ} (h : ClusterBounds t z) :
     ∀ i, 0 ≤ z i := by
@@ -571,9 +571,62 @@ private lemma bounds_nonneg {t : BinaryTree Unit} {z : Internal t → ℝ} (h : 
   | nil => exact fun i => i.elim
   | node v l r hl hr =>
     rintro (_ | (i | i))
-    · exact h.1.1
+    · exact h.1
     · exact hl h.2.2.1 i
     · exact hr h.2.2.2 i
+
+private def rootBound : (t : BinaryTree Unit) → (Internal t → ℝ) → Prop
+  | .nil, _ => True
+  | .node _ _ _, z => z none ≤ 1
+
+private lemma rootBound_of_frontiers {t : BinaryTree Unit} {z : Internal t → ℝ} {a : ℝ}
+    (ha : 0 ≤ a) (h : ∀ c : Frontier t, a + c.form z ≤ c.width) : rootBound t z := by
+  cases t with
+  | nil => trivial
+  | node v l r =>
+    cases v
+    have he := h (.stop l r)
+    simp only [Frontier.width, Nat.cast_one] at he
+    change a + z none ≤ 1 at he
+    exact (le_add_of_nonneg_left ha).trans he
+
+private lemma upper_of_rootBound {t : BinaryTree Unit} {z : Internal t → ℝ}
+    (hz : ClusterBounds t z) (hr : rootBound t z) : z ≤ 1 := by
+  induction t with
+  | nil => exact fun i => i.elim
+  | node v l r ihl ihr =>
+    cases v
+    rintro (_ | (i | i))
+    · exact hr
+    · exact ihl hz.2.2.1 (rootBound_of_frontiers hz.1 hz.2.1.1) i
+    · exact ihr hz.2.2.2 (rootBound_of_frontiers hz.1 hz.2.1.2) i
+
+private lemma parent_le_one {t : BinaryTree Unit} {z : Internal t → ℝ} {a : ℝ}
+    (hn : t ≠ .nil) (hz : ClusterBounds t z)
+    (h : ∀ c : Frontier t, a + c.form z ≤ c.width) : a ≤ 1 := by
+  cases t with
+  | nil => contradiction
+  | node v l r =>
+    cases v
+    have he := h (.stop l r)
+    simp only [Frontier.width, Nat.cast_one] at he
+    change a + z none ≤ 1 at he
+    exact (le_add_of_nonneg_right hz.1).trans he
+
+private lemma upper_of_bounds {t : BinaryTree Unit} {z : Internal t → ℝ}
+    (hz : ClusterBounds t z) (h₂ : t.numLeaves = 2 → z ≤ 1) : z ≤ 1 := by
+  apply upper_of_rootBound hz
+  cases t with
+  | nil => trivial
+  | node v l r =>
+    cases v
+    by_cases hl : l = .nil
+    · by_cases hr : r = .nil
+      · subst l
+        subst r
+        exact h₂ rfl none
+      · exact parent_le_one hr hz.2.2.2 hz.2.1.2
+    · exact parent_le_one hl hz.2.2.1 hz.2.1.1
 
 private lemma cost_le {t : BinaryTree Unit} (c : Frontier t) {k : Internal t → ℕ}
     {z : Internal t → ℝ} {m : ℝ} (hk : ∀ i, (k i : ℝ) ≤ m * z i) :
@@ -588,16 +641,16 @@ private lemma cost_le {t : BinaryTree Unit} (c : Frontier t) {k : Internal t →
     linarith only [hk none, hc (fun i => hk (some (.inl i))), hd (fun i => hk (some (.inr i)))]
 
 private lemma rows_of_le {t : BinaryTree Unit} {m : ℕ} {k : Internal t → ℕ} {z : Internal t → ℝ}
-    (hz : ClusterBounds t z) (hk : ∀ i, (k i : ℝ) ≤ m * z i) : rows m t k := by
+    (hz : ClusterBounds t z) (upper : z ≤ 1) (hk : ∀ i, (k i : ℝ) ≤ m * z i) : rows m t k := by
   induction t with
   | nil => trivial
   | node v l r hl hr =>
     cases v
     have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg _
-    refine ⟨?_, ?_, ?_, hl hz.2.2.1 (fun i => hk (some (.inl i))),
-      hr hz.2.2.2 (fun i => hk (some (.inr i)))⟩
+    refine ⟨?_, ?_, ?_, hl hz.2.2.1 (fun i => upper (some (.inl i))) (fun i => hk (some (.inl i))),
+      hr hz.2.2.2 (fun i => upper (some (.inr i))) (fun i => hk (some (.inr i)))⟩
     · have h : (k none : ℝ) ≤ (m : ℝ) :=
-        (hk none).trans (by simpa using mul_le_mul_of_nonneg_left hz.1.2 hm)
+        (hk none).trans (by simpa using mul_le_mul_of_nonneg_left (upper none) hm)
       exact_mod_cast h
     · intro c
       have hc := cost_le c (fun i => hk (some (.inl i)))
@@ -640,7 +693,7 @@ theorem integer_decomposition (t : BinaryTree Unit) (m : ℕ) (z : Internal t �
     exact_mod_cast (he ▸ mul_nonneg (Nat.cast_nonneg m) (bounds_nonneg (bounds_of_mem hu) i) :
       (0 : ℝ) ≤ (z i : ℝ))
   have ek (i : Internal t) : (k i : ℤ) = z i := Int.toNat_of_nonneg (pos i)
-  have hk : rows m t k := rows_of_le (bounds_of_mem hu) fun i => by
+  have hk : rows m t k := rows_of_le (bounds_of_mem hu) (polytope_subset_unitCube t hu).2 fun i => by
     have a : (k i : ℝ) = (z i : ℝ) := by exact_mod_cast ek i
     exact a.le.trans (congrFun e i).symm.le
   obtain ⟨x, hx, nx⟩ := decompose_counts t m k hk ∅ (by simpa using room_zero hk)
@@ -665,23 +718,25 @@ private lemma normalized_mem {t : BinaryTree Unit} {m : ℕ} (hm : 0 < m)
 
 open Filter Topology in
 /-- A real vector belongs to the CFN molecular clock polytope of a rooted binary tree exactly
-when it satisfies the coordinate, adjacent-node, and connected-cluster inequalities at every
-fork. The upper coordinate bounds are included (and give the upper facet for two leaves).
+when it satisfies the nonnegativity, adjacent-node, and connected-cluster inequalities at every
+fork. Only for two leaves is the upper bound of one on the sole coordinate additionally needed.
 
 Sources: Coons–Sullivant, arXiv:1805.04175v2, Proposition 4.3 and Corollary 4.13. -/
 theorem mem_polytope_iff_clusterBounds (t : BinaryTree Unit) (z : Internal t → ℝ) :
-    z ∈ polytope t ↔ ClusterBounds t z := by
-  refine ⟨bounds_of_mem, fun hz => ?_⟩
+    z ∈ polytope t ↔ ClusterBounds t z ∧ (t.numLeaves = 2 → z ≤ 1) := by
+  refine ⟨fun h => ⟨bounds_of_mem h, fun _ => (polytope_subset_unitCube t h).2⟩, ?_⟩
+  rintro ⟨hz, h₂⟩
   let k (n : ℕ) (i : Internal t) := ⌊((n : ℝ) + 1) * z i⌋₊
   let u (n : ℕ) (i : Internal t) := (k n i : ℝ) / ((n : ℝ) + 1)
   have floor_le (n : ℕ) (i : Internal t) : (k n i : ℝ) ≤ (n + 1 : ℝ) * z i :=
     Nat.floor_le (mul_nonneg (by positivity) (bounds_nonneg hz i))
   have hmem (n : ℕ) : u n ∈ polytope t := by
-    have hrow : rows (n + 1) t (k n) := rows_of_le hz fun i => by simpa using floor_le n i
+    have hrow : rows (n + 1) t (k n) := rows_of_le hz (upper_of_bounds hz h₂) fun i => by
+      simpa using floor_le n i
     simpa [u] using normalized_mem (Nat.zero_lt_succ n) hrow
   have closed : IsClosed (polytope t) :=
     ((Set.toFinite {x | Realizes t x false}).image indicator).isClosed_convexHull ℝ
-  apply closed.mem_of_tendsto (f := u) _ (Eventually.of_forall hmem)
+  apply closed.mem_of_tendsto (b := atTop) (f := u) _ (Eventually.of_forall hmem)
   apply tendsto_pi_nhds.2
   intro i
   have low : Tendsto (fun n : ℕ => z i - 1 / ((n : ℝ) + 1)) atTop (𝓝 (z i)) := by
