@@ -44,12 +44,13 @@ least $1/2+\gamma$, with $\gamma>0$. Draw $m>0$ independent uniform inputs. For 
 coordinate compare the labels at those inputs with the labels after flipping that bit, and
 include the coordinate when a strict majority differ. The probability that the resulting set
 is not $S$ is at most $n\exp(-2m\gamma^2)$. The exact mean flip products are negative precisely
-on the members of $S$. The same sample is reused for all coordinates, so at
-most $m(n+1)$ nonadaptive oracle calls suffice. The sign of the coefficient need not be known.
+on the members of $S$. All coordinates use the same sample, and the decoder does not need the
+sign of the coefficient.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.44, p. 90; §1.6, Proposition 1.31, p. 33.
-The guarantee counts queries, not the time to store or process the answers. -/
+May 2021 arXiv edition, §3.6, Exercise 3.44, p. 90 (the recovery problem), and §1.6,
+Proposition 1.31, p. 33 (two-query local correction). The population sign criterion and the
+explicit finite-sample error bound are proved here; neither passage states them. -/
 theorem unique_heavy_parity_recovery {n m : ℕ} (hm : 0 < m) (f : BoolCube n → ℝ)
     (sign : ∀ x, f x = 1 ∨ f x = -1) (S : Finset (Fin n)) {γ : ℝ} (hp : 0 < γ)
     (heavy : 1 / 2 + γ ≤ |boolFourierCoeff n f S|) :
