@@ -35,9 +35,7 @@ https://doi.org/10.1186/1752-0509-6-140.
 
 @[expose] public section
 
-namespace Domains.Biology.Dynamics.LooplessFlux
-open WantedExt.Biology.LooplessFluxWanted
-
+namespace WantedExt.Biology.LooplessFluxWanted
 open Matrix
 
 /-- Every real matrix admits a matrix whose rows span the kernel of its linear map: a basis
@@ -97,4 +95,4 @@ public theorem signPattern_alternative {m n : â„•} (A : Matrix (Fin m) (Fin n) â
     by_contra hC
     exact hnQ (hneg.mp (hcert.mp hC))
 
-end Domains.Biology.Dynamics.LooplessFlux
+end WantedExt.Biology.LooplessFluxWanted

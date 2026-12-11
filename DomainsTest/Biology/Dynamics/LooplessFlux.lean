@@ -22,7 +22,7 @@ same instance via `.mpr`, the certificate direction on `!![1, -1]` with pattern
 @[expose] public section
 
 open Matrix
-open Domains.Biology.Dynamics.LooplessFlux
+open WantedExt.Biology.LooplessFluxWanted
 
 namespace DomainsTest.Biology.Dynamics.LooplessFlux
 
