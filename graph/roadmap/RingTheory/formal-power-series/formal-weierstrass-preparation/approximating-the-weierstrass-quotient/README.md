@@ -1,6 +1,6 @@
 # Approximating the Weierstrass quotient
 
-To divide a series $f$ by $g$, the quotient need only cancel the residual coefficients that are too high to fit in the polynomial remainder. Each correction improves these coefficients by a power of the ideal. The corrections themselves stabilize coefficientwise, including in the low degrees. Precompleteness gives a limit; separation lets the congruences give an exact identity.
+To divide a series $f$ by $g$, the quotient need only cancel the residual coefficients that are too high to fit in the polynomial remainder. Each correction improves these coefficients by a power of the ideal. For each fixed power of the ideal, every coefficient of the quotient approximants eventually stays the same modulo that power, including the coefficients below the remainder cutoff. Precompleteness gives a limit; separation lets the congruences give an exact identity.
 
 ## Choosing the divisor and the correction
 
