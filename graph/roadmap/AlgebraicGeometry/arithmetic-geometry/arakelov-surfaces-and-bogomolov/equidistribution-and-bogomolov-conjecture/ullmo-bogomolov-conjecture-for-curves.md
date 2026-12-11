@@ -12,14 +12,16 @@ is finite. Equivalently, the essential minimum $\mu^{\mathrm{ess}}_{\hat{h}}(C)$
 
 ## Expansion
 
-Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}}(C) = 0$ by comparing two equidistribution limits via difference morphisms. A complete expansion requires:
+Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}}(C) = 0$ by comparing equidistribution limits on $C^g$ and $J_C$ via the sum morphism (Ullmo 1998, §3 Proposition 3.1 and §4). A complete expansion requires:
 
-- constructing from a generic sequence of small points on $C$ a generic sequence of small points on $C^n$ (for sufficiently large $n$) and mapping via the difference morphism $\phi_n \colon C^n \to J_C^{n-1}$, $(x_1, \dots, x_n) \mapsto (x_1 - x_2, \dots, x_{n-1} - x_n)$ (which is birational onto its image for $n \gg 0$);
-- applying Szpiro–Ullmo–Zhang equidistribution simultaneously to $C^n$ (equipped with the product Arakelov measure) and to $\phi_n(C^n) \subset J_C^{n-1}$ (equipped with the restriction of the flat translation-invariant metric on $J_C^{n-1}$);
-- proving that the pullback of the flat equilibrium measure along $\phi_n$ disagrees with the product Arakelov measure on $C^n$ near the diagonal when $g \ge 2$ (Ullmo 1998, §3).
+- constructing from a generic sequence of small points on $C$ a generic sequence of small points on $C^g$ mapping onto $J_C$ under the sum morphism $\phi \colon C^g \to J_C$, $(x_1, \dots, x_g) \mapsto \sum_{i=1}^g j_{D_0}(x_i)$;
+- applying Szpiro–Ullmo–Zhang equidistribution simultaneously to $C^g$ (with the product measure $\mu_C^{\otimes g}$) and to $J_C$ (with its normalized Haar measure $\mu_{J_C}$);
+- proving that $\phi^*(\mu_{J_C})$ does not coincide with $\mu_C^{\otimes g}$ when $g \ge 2$ by comparing the ramification locus of $\phi$ with the strictly positive Arakelov form $\mu_C$ (Ullmo 1998, §3, Proposition 3.1; Zhang 1998 later introduced the difference map $Y^m \to A^{m-1}$ for general subvarieties of abelian varieties).
 
 ## Depends on
 
+- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+- [Essential minimum and absolute minimum of a subvariety](../neron-tate-heights-and-faltings-theory/essential-minimum-of-a-subvariety.md)
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
 

@@ -16,7 +16,7 @@ This is an umbrella theorem of Faltings's proof of the Mordell conjecture. A com
 
 - construction of the coarse/fine moduli stack $\mathcal{A}_{g, n}$ with level-$n$ structure ($n \ge 3$) and its Satake–Baily–Borel compactification $\mathcal{A}_{g, n}^*$;
 - logarithmic singularity bounds for the Petersson/Faltings metric on the Hodge bundle $\omega = \det \pi_* \Omega^1_{\mathcal{A}/\mathcal{A}_{g,n}}$ near the boundary of $\mathcal{A}_{g, n}^*$ (Faltings 1983, §3; Chai–Faltings);
-- comparison of the stable Faltings height $h_F(A)$ with the projective Weil height on $\mathcal{A}_{g,n}^*$ (Pazuki / Bost–David / Faltings) and application of Northcott's finiteness theorem.
+- comparison of the stable Faltings height $h_F(A)$ with the projective Weil height on $\mathcal{A}_{g,n}^*$ (Faltings 1983, §3) and application of Northcott's finiteness theorem.
 
 ## Depends on
 
@@ -25,7 +25,6 @@ This is an umbrella theorem of Faltings's proof of the Mordell conjecture. A com
 ## Proof depends on
 
 - [Stable Faltings height](../../../abelian-varieties/stable-faltings-height/faltings-height.md)
-- [Pazuki's comparison of the theta height and the Faltings height](../../../abelian-varieties/theta-height/pazuki-height-comparison.md)
 
 ## Sources
 

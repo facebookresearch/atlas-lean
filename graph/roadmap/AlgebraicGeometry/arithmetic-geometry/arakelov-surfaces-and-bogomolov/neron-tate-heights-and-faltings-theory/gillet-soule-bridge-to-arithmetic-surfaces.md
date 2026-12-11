@@ -33,5 +33,5 @@ For two admissible cycles $(D_1, g_1)$ and $(D_2, g_2)$ whose finite parts inter
 
 ## Sources
 
-- Henri Gillet and Christophe Soulé, *Arithmetic intersection theory*, Publications Mathématiques de l'IHÉS 72 (1990), 93–174, §4.2–§4.3, <https://doi.org/10.1007/BF02699132>.
+- Henri Gillet and Christophe Soulé, *Arithmetic intersection theory*, Publications Mathématiques de l'IHÉS 72 (1990), 93–174, §5.1 (5.1.3(ii) and 5.1.4), <https://doi.org/10.1007/BF02699132>.
 - Christophe Soulé (with D. Abramovich, J.-F. Burnol, and J. Kramer), *Lectures on Arakelov Geometry*, Cambridge Studies in Advanced Mathematics 33, Cambridge University Press, 1992, Chapter III, §4, <https://doi.org/10.1017/CBO9780511623950>.

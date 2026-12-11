@@ -18,15 +18,14 @@ Yuan's proof replaces Zhang's smooth positive-curvature hypothesis with Yuan's b
 
 ## Depends on
 
+- [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
 - [Yuan's inequality for arithmetic volumes](../../../arakelov-geometry/arithmetic-volumes/yuan-inequality.md)
-- [Dominated model approximations make the completed point height admissible](../../../arakelov-geometry/adelic-metrics-and-heights/admissible.md)
 
 ## Proof depends on
 
 - [Yuan's inequality for arithmetic volumes](../../../arakelov-geometry/arithmetic-volumes/yuan-inequality.md)
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
-- [Dominated model approximations make the completed point height admissible](../../../arakelov-geometry/adelic-metrics-and-heights/admissible.md)
 
 ## Sources
 

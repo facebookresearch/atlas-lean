@@ -22,7 +22,7 @@ $$
 \mu^{\mathrm{ess}}_{\overline{L}}(Y) := \sup_{\substack{Z \subsetneq Y \\ Z \text{ closed}}} \inf_{x \in (Y \setminus Z)(\overline{K})} h_{\overline{L}}(x) = \inf\Bigl\{\theta \in \mathbb{R} \;:\; \{x \in Y(\overline{K}) : h_{\overline{L}}(x) \le \theta\} \text{ is Zariski-dense in } Y\Bigr\}.
 $$
 
-Always $\mu^{\inf}_{\overline{L}}(Y) \le \mu^{\mathrm{ess}}_{\overline{L}}(Y)$, and when $\overline{L}$ is relatively semipositive and ample on the generic fiber, both minima are finite real numbers.
+Always $\mu^{\inf}_{\overline{L}}(Y) \le \mu^{\mathrm{ess}}_{\overline{L}}(Y)$.
 
 ## Depends on
 

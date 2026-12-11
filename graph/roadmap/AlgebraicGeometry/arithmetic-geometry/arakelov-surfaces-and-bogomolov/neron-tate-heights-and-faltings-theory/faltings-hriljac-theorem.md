@@ -37,4 +37,4 @@ A formalizable breakdown requires:
 - Paul Hriljac, *Heights and Arakelov's intersection theory*, American Journal of Mathematics 107 (1985), no. 1, 23–38, Theorem 3.1, <https://doi.org/10.2307/2374455>.
 - Benedict H. Gross, *Local heights on curves*, in G. Cornell and J. H. Silverman (eds.), *Arithmetic Geometry*, Springer, 1986, 327–339, <https://doi.org/10.1007/978-1-4613-8655-1_11>.
 - Gerd Faltings, *Calculus on arithmetic surfaces*, Annals of Mathematics (2) 119 (1984), no. 2, 387–424, §4, <https://doi.org/10.2307/2007043>.
-- Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter V, §1, <https://doi.org/10.1007/978-1-4612-1031-3>.
+- Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter IV, §5, <https://doi.org/10.1007/978-1-4612-1031-3>.

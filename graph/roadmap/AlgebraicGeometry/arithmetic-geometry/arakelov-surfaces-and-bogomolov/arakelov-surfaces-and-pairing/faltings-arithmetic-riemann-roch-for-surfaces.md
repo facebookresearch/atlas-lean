@@ -21,7 +21,7 @@ Furthermore, $\chi_{\mathrm{Falt}}(\overline{\mathcal{O}}_{\mathcal{X}}) = \wide
 This is an umbrella theorem linking Faltings's surface calculus to the higher-dimensional Gillet–Soulé arithmetic Riemann–Roch theorem. Required sub-nodes include:
 
 - existence and uniqueness of the Faltings metric on $\lambda(\mathcal{L})$ for line bundles on a compact Riemann surface of genus $g \ge 1$ (Faltings 1984, Theorem 1);
-- comparison between Faltings's metric and the Quillen metric via Ray–Singer analytic torsion and Faltings's $\delta$-invariant (Deligne 1985);
+- comparison between Faltings's metric and the Quillen metric via Ray–Singer analytic torsion and Faltings's $\delta$-invariant (Deligne 1987);
 - induction on divisors via short exact sequences $0 \to \mathcal{L} \to \mathcal{L}(E) \to \mathcal{L}(E)|_E \to 0$ and the arithmetic adjunction formula.
 
 ## Depends on
@@ -40,3 +40,4 @@ This is an umbrella theorem linking Faltings's surface calculus to the higher-di
 
 - Gerd Faltings, *Calculus on arithmetic surfaces*, Annals of Mathematics (2) 119 (1984), no. 2, 387–424, Theorems 1 and 3, <https://doi.org/10.2307/2007043>.
 - Serge Lang, *Introduction to Arakelov Theory*, Springer, 1988, Chapter V, §2, Theorem 2.1, <https://doi.org/10.1007/978-1-4612-1031-3>.
+- Pierre Deligne, *Le déterminant de la cohomologie*, in *Current Trends in Arithmetical Algebraic Geometry*, Contemporary Mathematics 67, American Mathematical Society, 1987, 93–177, <https://doi.org/10.1090/conm/067/902592>.
