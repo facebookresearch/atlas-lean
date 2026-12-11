@@ -30,17 +30,18 @@ private lemma shift {I : Type*} [Fintype I] [DecidableEq I] (v : I → Bool) (g 
     right_inv := by intro x; funext i; dsimp [join]; cases x i <;> cases v i <;> rfl }
   exact Fintype.expect_equiv e _ _ (fun _ => rfl)
 
-/-- **From dictator testing to a proximity proof for a string property.** Fix a nonempty
-coordinate set of size $n$ and an arbitrary collection $C$ of Boolean words on it. A proof
-is a Boolean oracle indexed by all masks on the set of $2^n$ possible words. Its entry for
-a mask is intended to be that mask evaluated at a single word of $C$. Suppose a supplied
-three-query dictator tester accepts every such coordinate projection perfectly and a proof
-with rejection at most $\eta/100$ differs from some such projection on at most an $\eta$
-fraction of masks, for $0\le\eta\le1$. With equal probability run the supplied tester or
-check one random input position against a self-corrected proof bit using two proof probes.
-Every word of $C$ has a perfectly accepted proof. Rejection at most $\varepsilon/1000$,
-for $0\le\varepsilon\le1$, implies the input differs from a word of $C$ on at most an
-$\varepsilon$ fraction of coordinates. The proof length is $2^{2^n}$ bits.
+/-- **From dictator testing to a proximity proof for a string property.** Fix a nonempty coordinate
+set of size $n$ and an arbitrary collection $C$ of Boolean words on it. A proof is a Boolean oracle
+indexed by all masks on the set of $2^n$ possible words. Its entry for a mask is intended to be that
+mask evaluated at a single word of $C$. The supplied dictator tester draws a seed uniformly from a
+finite set. The seed fixes three masks and a Boolean decision rule on their answers. Suppose this
+tester accepts every such coordinate projection perfectly and a proof with rejection at most
+$\eta/100$ differs from some such projection on at most an $\eta$ fraction of masks, for
+$0\le\eta\le1$. With equal probability run the supplied tester or check one random input position
+against a self-corrected proof bit using two proof probes. Every word of $C$ has a perfectly
+accepted proof. Rejection at most $\varepsilon/1000$, for $0\le\varepsilon\le1$, implies the input
+differs from a word of $C$ on at most an $\varepsilon$ fraction of coordinates. The proof length is
+$2^{2^n}$ bits.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §7.2, Theorem 7.16, pp. 181–182.
