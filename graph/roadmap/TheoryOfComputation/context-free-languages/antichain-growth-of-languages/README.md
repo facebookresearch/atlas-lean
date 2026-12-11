@@ -14,6 +14,7 @@ For a regular language given by a nondeterministic finite automaton, exponential
 
 - [A tagged union of grammar languages is a chain exactly when they are disjoint](chain-test-for-tagged-grammar-union.md)
 - [A marked grammar star has exponential antichain growth exactly when the original language is not a chain](antichain-growth-of-a-marked-grammar-star.md)
+- [Eliminating useless symbols from a grammar with nonempty language](eliminating-useless-symbols-from-a-nonempty-grammar.md)
 
 ## Word comparisons and antichains
 
@@ -24,6 +25,7 @@ For a regular language given by a nondeterministic finite automaton, exponential
 - [The Kleene star of an antichain is a quasiantichain](kleene-star-of-an-antichain.md)
 - [Exponential growth in a finite union of languages](exponential-growth-in-a-finite-union.md)
 - [An exponential quasiantichain contains an exponential antichain](exponential-antichain-in-a-quasiantichain.md)
+- [The star of two incomparable words contains an exponential antichain](exponential-antichain-in-the-star-of-two-incomparable-words.md)
 
 ## Sources
 

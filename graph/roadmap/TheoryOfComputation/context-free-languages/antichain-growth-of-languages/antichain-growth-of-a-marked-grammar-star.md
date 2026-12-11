@@ -1,6 +1,12 @@
 # A marked grammar star has exponential antichain growth exactly when the original language is not a chain
 
-Let $G$ be a context-free grammar over a finite partially ordered alphabet $\Sigma$. Adjoin a fresh letter $0$ above every letter of $\Sigma$, keeping the original order on $\Sigma$. In polynomial time one can construct a context-free grammar $H$ with language
+Let $G$ be a context-free grammar with start symbol $S$ over a finite partially ordered alphabet $\Sigma$. Assume, as in Mestel’s §5, that every nonterminal $A$ is accessible and productive: for some terminal words $x,y,z\in\Sigma^*$,
+
+$$
+S\Rightarrow^*xAy \qquad\text{and}\qquad A\Rightarrow^*z,
+$$
+
+where $\Rightarrow^*$ denotes derivation in zero or more steps. Adjoin a fresh letter $0$ above every letter of $\Sigma$, keeping the original order on $\Sigma$. In polynomial time one can construct a context-free grammar $H$ with language
 
 $$
 L(H)=\{u0 : u\in L(G)\}^*.
@@ -20,8 +26,7 @@ If $L(G)$ is a chain, its marked words form a prefix-free chain, whose star is a
 
 - [Appending suffixes to words when neither is a prefix of the other](lexicographic-comparability-under-concatenation.md)
 - [The Kleene star of a prefix-free chain is a chain](kleene-star-of-a-prefix-free-chain.md)
-- [The Kleene star of an antichain is a quasiantichain](kleene-star-of-an-antichain.md)
-- [An exponential quasiantichain contains an exponential antichain](exponential-antichain-in-a-quasiantichain.md)
+- [The star of two incomparable words contains an exponential antichain](exponential-antichain-in-the-star-of-two-incomparable-words.md)
 - [Context-free languages are closed under letter maps](../closure-and-pumping/closure-properties-of-context-free-languages/map.md)
 - [Finite languages are context-free](../closure-and-pumping/closure-properties-of-context-free-languages/of-finite.md)
 - [Closure of context-free languages under concatenation](../closure-and-pumping/closure-properties-of-context-free-languages/mul.md)
@@ -29,4 +34,4 @@ If $L(G)$ is a chain, its marked words form a prefix-free chain, whose star is a
 
 ## Sources
 
-- David Mestel, [“Widths of Regular and Context-Free Languages”](https://doi.org/10.4230/LIPIcs.FSTTCS.2019.49), FSTTCS 2019, LIPIcs 150, article 49, §5, Definition 35 and Lemma 39 and its proof, pp. 49:10–49:11.
+- David Mestel, [“Widths of Regular and Context-Free Languages”](https://doi.org/10.4230/LIPIcs.FSTTCS.2019.49), FSTTCS 2019, LIPIcs 150, article 49, §5, standing assumptions on p. 49:9, Definition 35 on p. 49:10, and Lemma 39 and its proof on p. 49:11.
