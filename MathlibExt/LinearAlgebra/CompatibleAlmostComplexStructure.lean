@@ -106,6 +106,8 @@ $\mathrm{End}(V)$ of linear endomorphisms of $V$ with the operator norm. Then:
    subset, and the $\omega$-tame almost complex structures form an open subset of the almost
    complex structures in the topology of $\mathrm{End}(V)$.
 
+The nondegeneracy of $\omega$, part of the setting, is not used in the proof.
+
 Source: derived here, for Definition 12.2 of A. Cannas da Silva, *Lectures on Symplectic
 Geometry* (the version read: the revised January 2006 version, posted by the author), which is
 stated there for complex structures on a symplectic vector space, as the condition that
