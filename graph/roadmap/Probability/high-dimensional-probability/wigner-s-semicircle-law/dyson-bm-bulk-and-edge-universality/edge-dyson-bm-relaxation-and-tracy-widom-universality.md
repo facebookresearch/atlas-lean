@@ -24,7 +24,10 @@ For one-cut regular $C^4$ $\beta$-ensembles ($\beta \ge 1$) and generalized Wign
 - [General one-dimensional beta-ensemble with confining potential](../beta-ensembles-and-coulomb-gases/general-one-dimensional-beta-ensemble.md)
 - [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
 - [Tracy–Widom edge scaling limit for the Gaussian unitary ensemble](../../../point-processes/determinantal-spectral-processes/gue-edge-scaling-tracy-widom-limit.md)
-- [Edge universality for Wigner matrices (Tracy–Widom $F_1$ and $F_2$)](../../../point-processes/determinantal-spectral-processes/wigner-edge-universality-tracy-widom.md)
+
+## Related regimes
+
+The [Wigner edge limits overview](../../../point-processes/determinantal-spectral-processes/wigner-edge-limits-by-ensemble.md) distinguishes this comparison from the sharp tail criterion for identically distributed real entries.
 
 ## Proof depends on
 
