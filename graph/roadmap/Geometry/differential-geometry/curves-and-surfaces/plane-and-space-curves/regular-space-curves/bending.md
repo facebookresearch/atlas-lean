@@ -1,0 +1,26 @@
+# Measuring bending on the tangent sphere
+
+For a regular curve $r(t)$ let $v=\|r'(t)\|$ and $T=r'/v$. Curvature measures how quickly $T$ changes per unit arclength. At unit speed $T'$ is perpendicular to $T$ and $\kappa=\|T'\|$. For a smooth compact subarc, total curvature equals the length of its parametrised tangent indicatrix, counting repeated visits.
+
+For an oriented unit-speed plane curve, the signed curvature is the derivative of a continuous choice of tangent angle. Its absolute value is the unsigned curvature. The signed equations for the tangent and left normal continue to hold when the curvature is zero.
+
+In an arbitrary regular parameter, $\kappa=\|r'\times r''\|/v^3$. The same scalar is $\|a_\perp\|/v^2$, where $a_\perp$ is the part of $r''$ perpendicular to $r'$. These formulas apply at zero curvature too. Under a dilation by $\lambda>0$, the curvature is divided by $\lambda$. On a connected smooth simple arc, zero curvature everywhere characterises a straight arc. The curvature of a smooth unit-spherical arc is at least one.
+
+## Expansion
+
+Relate the arbitrary-speed curvature formulas to the signed planar version, and distinguish the length of the parametrised spherical curve from the size of its image.
+
+## Depends on
+
+- [Regular branches and their tangents](branches.md)
+- [Cross-product curvature](../f-ry-milnor-theorem/curvature.md)
+- [One-period total curvature](../f-ry-milnor-theorem/total-curvature.md)
+- [Signed bending at arbitrary speed](../hopf-s-umlaufsatz/bending-at-arbitrary-speed.md)
+- [An angle lift for planar velocity](../hopf-s-umlaufsatz/is-tangent-angle-lift.md)
+- [Signed curvature of a lifted tangent angle](../hopf-s-umlaufsatz/signed-curvature.md)
+- [Length as the integral of speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+
+## Sources
+
+- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §§3A–E, pp. 28–32 (Exs. 3.2–3.6 and Obs. 3.10); Ex. 5.7, p. 50 and hint p. 191 (comparison by chords); §§6A–B, pp. 54–56, especially Cor. 6.3 (signed curvature and lifting the tangent angle).
+- Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), 2025–26, §8.1.1, pp. 299–300 (oriented planar frame and signed curvature).
