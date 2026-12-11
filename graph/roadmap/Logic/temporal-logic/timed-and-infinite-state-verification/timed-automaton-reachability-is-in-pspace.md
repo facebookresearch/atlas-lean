@@ -6,8 +6,6 @@ Let $\mathcal{A}$ be a timed automaton with locations $S$, initial locations $S_
 
 **Theorem.** Location reachability is decidable in polynomial space.
 
-Location reachability reduces to emptiness: make the target location the only accepting one and give it a self-loop with no constraint and no reset. A finite run reaching it then extends to a time-divergent accepting run.
-
 ## Depends on
 
 None.
