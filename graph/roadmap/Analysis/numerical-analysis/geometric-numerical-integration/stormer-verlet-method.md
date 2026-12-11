@@ -12,10 +12,6 @@ $$p_{n+1/2} = p_n - \tfrac{h}{2} \nabla U(q_n), \qquad q_{n+1} = q_n + h M^{-1} 
 
 the composition of a half kick, a drift and a half kick.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - E. Hairer, C. Lubich and G. Wanner, Geometric numerical integration illustrated by the Störmer–Verlet method, *Acta Numerica* 12 (2003) 399–450, author version in the HAL open archive (hal-04957214v1), Section 1.1, the two-step formulation (1.2); Section 1.2, the one-step formulation (1.5), variant (A), and the staggered form (1.7); Section 1.3 on the names Störmer, Verlet and leapfrog; Section 2.2, the Hamiltonian (2.8) and the reduction of (2.10) to (1.5) with $p_n = M v_n$. <https://hal.science/hal-04957214>
