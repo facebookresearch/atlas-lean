@@ -157,8 +157,7 @@ lemma inertialToBodyVec_eq_rotateActive_inv (R : Matrix.specialOrthogonalGroup (
 lemma inertialToBody_bodyToInertial (o : Fin 3 → ℝ)
     (R : Matrix.specialOrthogonalGroup (Fin 3) ℝ) (xB : Fin 3 → ℝ) :
     inertialToBody o R (bodyToInertial o R xB) = xB := by
-  have hT : (R : Matrix (Fin 3) (Fin 3) ℝ)ᵀ * R = 1 :=
-    (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp (Matrix.mem_specialOrthogonalGroup_iff.mp R.2).1
+  have hT := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp R.prop.1
   simp only [inertialToBody, bodyToInertial, add_sub_cancel_left, Matrix.mulVec_mulVec, hT,
     Matrix.one_mulVec]
 
@@ -166,23 +165,20 @@ lemma inertialToBody_bodyToInertial (o : Fin 3 → ℝ)
 lemma bodyToInertial_inertialToBody (o : Fin 3 → ℝ)
     (R : Matrix.specialOrthogonalGroup (Fin 3) ℝ) (xI : Fin 3 → ℝ) :
     bodyToInertial o R (inertialToBody o R xI) = xI := by
-  have hT : (R : Matrix (Fin 3) (Fin 3) ℝ) * (R : Matrix (Fin 3) (Fin 3) ℝ)ᵀ = 1 :=
-    (Matrix.mem_orthogonalGroup_iff (Fin 3) ℝ).mp (Matrix.mem_specialOrthogonalGroup_iff.mp R.2).1
+  have hT := (Matrix.mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.prop.1
   simp only [inertialToBody, bodyToInertial, Matrix.mulVec_mulVec, hT, Matrix.one_mulVec,
     add_sub_cancel]
 
 /-- The passive map to body components inverts the passive map to inertial components. -/
 lemma inertialToBodyVec_bodyToInertialVec (R : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
     (vB : Fin 3 → ℝ) : inertialToBodyVec R (bodyToInertialVec R vB) = vB := by
-  have hT : (R : Matrix (Fin 3) (Fin 3) ℝ)ᵀ * R = 1 :=
-    (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp (Matrix.mem_specialOrthogonalGroup_iff.mp R.2).1
+  have hT := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp R.prop.1
   simp only [inertialToBodyVec, bodyToInertialVec, Matrix.mulVec_mulVec, hT, Matrix.one_mulVec]
 
 /-- The passive map to inertial components inverts the passive map to body components. -/
 lemma bodyToInertialVec_inertialToBodyVec (R : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
     (vI : Fin 3 → ℝ) : bodyToInertialVec R (inertialToBodyVec R vI) = vI := by
-  have hT : (R : Matrix (Fin 3) (Fin 3) ℝ) * (R : Matrix (Fin 3) (Fin 3) ℝ)ᵀ = 1 :=
-    (Matrix.mem_orthogonalGroup_iff (Fin 3) ℝ).mp (Matrix.mem_specialOrthogonalGroup_iff.mp R.2).1
+  have hT := (Matrix.mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.prop.1
   simp only [inertialToBodyVec, bodyToInertialVec, Matrix.mulVec_mulVec, hT, Matrix.one_mulVec]
 
 /-- The displacement between two points is a free vector: the frame origin cancels. -/
@@ -247,8 +243,7 @@ lemma bodyToInertialVec_moment (o : Fin 3 → ℝ) (R : Matrix.specialOrthogonal
 `F ⬝ᵥ d` of a force along a displacement, is the same in body and inertial components. -/
 lemma bodyToInertialVec_dotProduct (R : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
     (a b : Fin 3 → ℝ) : bodyToInertialVec R a ⬝ᵥ bodyToInertialVec R b = a ⬝ᵥ b := by
-  have hT : (R : Matrix (Fin 3) (Fin 3) ℝ)ᵀ * R = 1 :=
-    (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp (Matrix.mem_specialOrthogonalGroup_iff.mp R.2).1
+  have hT := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp R.prop.1
   simp only [bodyToInertialVec]
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hT,
     Matrix.one_mulVec]
@@ -284,8 +279,7 @@ lemma meanPressure_conj (R : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
     (σ : Matrix (Fin 3) (Fin 3) ℝ) :
     meanPressure ((R : Matrix (Fin 3) (Fin 3) ℝ) * σ * (R : Matrix (Fin 3) (Fin 3) ℝ)ᵀ) =
       meanPressure σ := by
-  have hT : (R : Matrix (Fin 3) (Fin 3) ℝ)ᵀ * R = 1 :=
-    (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp (Matrix.mem_specialOrthogonalGroup_iff.mp R.2).1
+  have hT := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp R.prop.1
   simp only [meanPressure, Elasticity.meanStress]
   rw [Elasticity.trace_conjugate σ _ hT]
 
