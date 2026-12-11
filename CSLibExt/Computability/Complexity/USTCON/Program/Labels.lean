@@ -81,7 +81,8 @@ def digitLabels (hd : 0 < d) (M u : ℕ) : List (Fin d × Fin d) :=
 @[simp] theorem length_digitLabels (hd : 0 < d) (M u : ℕ) : (digitLabels hd M u).length = M := by
   simp [digitLabels]
 
-/-- The number with the label numbers of `ls` as digits in base `d²`. -/
+/-- **The number of a label sequence.** The number whose digits in base `d²` are the label numbers
+of `ls`, least significant first. -/
 def labelsNum (d : ℕ) : List (Fin d × Fin d) → ℕ
   | [] => 0
   | p :: ls => labNum d p + d * d * labelsNum d ls

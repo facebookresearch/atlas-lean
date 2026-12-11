@@ -43,13 +43,13 @@ variable {d N B : ℕ} {x : List Bool}
 
 /-! ### Arithmetic helpers -/
 
-/-- The product of two terms. -/
+/-- **Products of terms.** The product of the values of `a` and `b`. -/
 @[irreducible] def mulTm {n : ℕ} (a b : Tm n) : Tm n := Tm.app Tm.mulT ![a, b]
 
-/-- The quotient of two terms. -/
+/-- **Quotients of terms.** The quotient `⌊a / b⌋` of the values of `a` and `b`. -/
 @[irreducible] def divTm {n : ℕ} (a b : Tm n) : Tm n := Tm.app Tm.divT ![a, b]
 
-/-- The remainder of two terms. -/
+/-- **Remainders of terms.** The remainder `a mod b` of the values of `a` and `b`. -/
 @[irreducible] def modTm {n : ℕ} (a b : Tm n) : Tm n := Tm.app Tm.modT ![a, b]
 
 theorem eval_app1 {n : ℕ} (t : Tm 1) (a : Tm n) (env : Fin n → ℕ) :
@@ -122,7 +122,7 @@ theorem bounded_modTm {n : ℕ} {a b : Tm n} {env : Fin n → ℕ} (ha : Tm.Boun
 
 /-! ### The table of `H` -/
 
-/-- The rotation map of `H` on numbers: `k d + i ↦ k' d + i'` for `(k', i') = H.rot (k, i)`, and
+/-- **The rotation map of `H` on numbers.** `k d + i ↦ k' d + i'` for `(k', i') = H.rot (k, i)`, and
 `0` on numbers that are not of this form. -/
 def hFun (H : RotationMap (Fin (d ^ 4)) (Fin d)) (r : ℕ) : ℕ :=
   if h : r / d < d ^ 4 ∧ r % d < d then
@@ -157,7 +157,7 @@ theorem bounded_hTable (hd : 0 < d) (H : RotationMap (Fin (d ^ 4)) (Fin d)) {r :
 
 /-! ### The step of the machine as terms -/
 
-/-- The state as a vector `![mode, level, vertex, label, stack]`. -/
+/-- **States as vectors.** The state as the vector `![mode, level, vertex, label, stack]`. -/
 def RotState.toVec (s : RotState) : Fin 5 → ℕ := ![s.mode, s.lvl, s.vtx, s.lab, s.stk]
 
 @[simp] theorem RotState.toVec_zero (s : RotState) : s.toVec 0 = s.mode := rfl
@@ -166,10 +166,10 @@ def RotState.toVec (s : RotState) : Fin 5 → ℕ := ![s.mode, s.lvl, s.vtx, s.l
 @[simp] theorem RotState.toVec_three (s : RotState) : s.toVec 3 = s.lab := rfl
 @[simp] theorem RotState.toVec_four (s : RotState) : s.toVec 4 = s.stk := rfl
 
-/-- The state variable `i` of a step term. -/
+/-- **State variables.** The state variable `i` of a step term. -/
 def sv (i : Fin 5) : Tm (3 + 5) := Tm.var (Fin.natAdd 3 i)
 
-/-- The level argument `t` of a step term. -/
+/-- **The level variable.** The level argument `t` of a step term. -/
 def tv : Tm (3 + 5) := Tm.var (Fin.castAdd 5 0)
 
 @[simp] theorem eval_sv (i : Fin 5) (env : Fin 3 → ℕ) (w : Fin 5 → ℕ) :
@@ -188,37 +188,39 @@ theorem bounded_tv {env : Fin 3 → ℕ} {w : Fin 5 → ℕ} (h : env 0 < B) :
     Tm.Bounded B x tv (Fin.append env w) := by
   simpa only [tv, Tm.bounded_var, Fin.append_left] using h
 
-/-- The base rotation of `G₀` on numbers computed by the terms `b`. -/
+/-- **The base rotation on numbers.** The base rotation of `G₀` on numbers computed by the terms
+`b`. -/
 def baseFun (b : Fin 2 → Tm 2) (x : List Bool) (V L : ℕ) : ℕ × ℕ :=
   (Tm.eval (b 0) x ![V, L], Tm.eval (b 1) x ![V, L])
 
-/-- The rotation of `H` on numbers computed by the term `hT`. -/
+/-- **The table on numbers.** The rotation of `H` on numbers computed by the term `hT`. -/
 def tabFun (hT : Tm 1) (x : List Bool) (r : ℕ) : ℕ := Tm.eval hT x ![r]
 
-/-- The first step in `H`: `hT (V mod d⁴ · d + ⌊L / d⌋)`. -/
+/-- **First step in `H`.** `hT (V mod d⁴ · d + ⌊L / d⌋)`. -/
 def h1Tm (d : ℕ) (hT : Tm 1) : Tm (3 + 5) :=
   Tm.app hT ![Tm.add (mulTm (modTm (sv 2) (Tm.const (d ^ 4))) (Tm.const d))
     (divTm (sv 3) (Tm.const d))]
 
-/-- The top frame `S mod 2 d⁴`. -/
+/-- **Top frame.** The top frame `S mod 2 d⁴` of the stack `S`. -/
 def frTm (d : ℕ) : Tm (3 + 5) := modTm (sv 4) (Tm.const (2 * d ^ 4))
 
-/-- The field `(i', j)` of the top frame, as `j + d i'`. -/
+/-- **Field `(i', j)` of the top frame.** The field `(i', j)` of the top frame, as `j + d i'`. -/
 def ijTm (d : ℕ) : Tm (3 + 5) := divTm (divTm (frTm d) (Tm.const 2)) (Tm.const (d ^ 2))
 
-/-- The field `q` or `r₁` of the top frame. -/
+/-- **Field `q` or `r₁` of the top frame.** The field `q` (first phase) or `r₁` (second phase) of
+the top frame. -/
 def xTm (d : ℕ) : Tm (3 + 5) := modTm (divTm (frTm d) (Tm.const 2)) (Tm.const (d ^ 2))
 
-/-- The second step in `H`: `hT ((L d² + r₁) d + j)`. -/
+/-- **Second step in `H`.** `hT ((L d² + r₁) d + j)`. -/
 def h2Tm (d : ℕ) (hT : Tm 1) : Tm (3 + 5) :=
   Tm.app hT ![Tm.add (mulTm (Tm.add (mulTm (sv 3) (Tm.const (d ^ 2))) (xTm d)) (Tm.const d))
     (modTm (ijTm d) (Tm.const d))]
 
-/-- `RotState.callBase` as terms. -/
+/-- **A base call as terms.** `RotState.callBase` as terms. -/
 def baseTm (b : Fin 2 → Tm 2) : Fin 5 → Tm (3 + 5) :=
   ![Tm.const 1, Tm.const 0, Tm.app (b 0) ![sv 2, sv 3], Tm.app (b 1) ![sv 2, sv 3], sv 4]
 
-/-- `RotState.callRec` as terms. -/
+/-- **A recursive call as terms.** `RotState.callRec` as terms. -/
 def callTm (d : ℕ) (hT : Tm 1) : Fin 5 → Tm (3 + 5) :=
   ![Tm.const 0, Tm.sub (sv 1) (Tm.const 1), divTm (sv 2) (Tm.const (d ^ 4)),
     divTm (divTm (h1Tm d hT) (Tm.const d)) (Tm.const (d ^ 2)),
@@ -227,22 +229,23 @@ def callTm (d : ℕ) (hT : Tm 1) : Fin 5 → Tm (3 + 5) :=
         (mulTm (Tm.const (d ^ 2)) (Tm.add (modTm (sv 3) (Tm.const d))
           (mulTm (Tm.const d) (modTm (h1Tm d hT) (Tm.const d)))))))]
 
-/-- `RotState.retPush` as terms. -/
+/-- **A return to a first-phase frame as terms.** `RotState.retPush` as terms. -/
 def pushTm (d : ℕ) : Fin 5 → Tm (3 + 5) :=
   ![Tm.const 0, sv 1, sv 2, xTm d,
     Tm.add (mulTm (divTm (sv 4) (Tm.const (2 * d ^ 4))) (Tm.const (2 * d ^ 4)))
       (Tm.add (Tm.const 1) (mulTm (Tm.const 2) (Tm.add (sv 3)
         (mulTm (Tm.const (d ^ 2)) (ijTm d)))))]
 
-/-- `RotState.retPop` as terms. -/
+/-- **A return to a second-phase frame as terms.** `RotState.retPop` as terms. -/
 def popTm (d : ℕ) (hT : Tm 1) : Fin 5 → Tm (3 + 5) :=
   ![Tm.const 1, Tm.add (sv 1) (Tm.const 1),
     Tm.add (mulTm (sv 2) (Tm.const (d ^ 4))) (divTm (h2Tm d hT) (Tm.const d)),
     Tm.add (mulTm (modTm (h2Tm d hT) (Tm.const d)) (Tm.const d)) (divTm (ijTm d) (Tm.const d)),
     divTm (sv 4) (Tm.const (2 * d ^ 4))]
 
-/-- The case distinction of `rotStep`: `a` in call mode at level `0`, `b` in call mode above,
-`c` and `e` in return mode below the level `t` by the phase bit, `o` otherwise. -/
+/-- **Case distinction of a step.** The case distinction of `rotStep`: `a` in call mode at level
+`0`, `b` in call mode above, `c` and `e` in return mode below the level `t` by the phase bit, `o`
+otherwise. -/
 def selTm (d : ℕ) (a b c e o : Tm (3 + 5)) : Tm (3 + 5) :=
   Tm.ite (sv 0) (Tm.ite (Tm.ltb (sv 1) tv) (Tm.ite (modTm (frTm d) (Tm.const 2)) e c) o)
     (Tm.ite (sv 1) b a)
@@ -306,7 +309,8 @@ theorem eval_rotStepTm (j : Fin 5) (env : Fin 3 → ℕ) (s : RotState) :
   · exact eval_popTm j env s
   · exact eval_sv j env s.toVec
 
-/-- The initial state `(0, t, V, L, 0)` of `rotT` with arguments `![t, V, L]`. -/
+/-- **Initial state.** The state `(0, t, V, L, 0)` that `rotT` starts from with the arguments
+`![t, V, L]`. -/
 def rotInit (t V L : ℕ) : RotState := ⟨0, t, V, L, 0⟩
 
 /-- **The loop of `rotT` runs the machine.** After `n` rounds the accumulators are the state of
