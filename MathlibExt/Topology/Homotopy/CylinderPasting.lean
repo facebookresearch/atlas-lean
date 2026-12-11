@@ -23,8 +23,9 @@ compare the two topologies via descending sequences of relatively closed subsets
 ## References
 
 * A. Hatcher, *Algebraic Topology*, author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Appendix,
-  example following Proposition A.18, p. 534. Page numbers here are those of that edition.
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Chapter 0,
+  p. 14, and Appendix, proof of Proposition A.18 and the following example, pp. 533–534.
+  Page numbers here are those of that edition.
 -/
 
 public noncomputable section
@@ -246,8 +247,9 @@ point of the parameter space are closed, the subspace topology on the union of t
 slice and the side is the quotient topology from the two pieces.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Proposition A.18 and its proof, p. 533, for closed pasting with
-an interval parameter. The general pointed parameter is treated here. -/
+author's online edition, Chapter 0, p. 14, for pasting the two closed cylinder pieces when
+$A$ is closed, as recalled in the proof of Proposition A.18, p. 533. The extension to an
+arbitrary parameter space with a closed distinguished point is derived here. -/
 theorem isQuotientMap_of_isClosed (ho : IsClosed ({o} : Set T)) (ha : IsClosed A) :
     IsQuotientMap (paste o A) := by
   apply (quotient_iff_closed_pasting o A).mpr; intro D B hD hB _
@@ -297,10 +299,11 @@ theorem isQuotientMap_iff_isClosed [T2Space X] [SequentialSpace X] :
   rw [empty, image_empty, closure_empty] at key
   exact (show x ∈ (∅ : Set X) from key ▸ mem_iInter.mpr hlim)
 
-/-- **Countably compact sides admit cylinder pasting in a regular ambient space.** If the
-subspace $A$ is countably compact and $X$ is regular, the two pieces give the subspace
-topology on their union. The proof uses closed neighborhoods in $X$ and a cluster point
-in $A$ for a sequence chosen from descending closed traces, without assuming $A$ closed.
+/-- **Countably compact sides admit interval pasting in a regular space.**
+Let $A$ be a countably compact subspace of a regular space $X$, and let $I=[0,1]$.
+The canonical map from $X\sqcup(I\times A)$ onto $(\{0\}\times X)\cup(I\times A)$,
+with the subspace topology from $I\times X$, is a quotient map. The side $A$ need not
+be closed in $X$.
 
 Source: This sufficient condition is derived here for the topology comparison in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
