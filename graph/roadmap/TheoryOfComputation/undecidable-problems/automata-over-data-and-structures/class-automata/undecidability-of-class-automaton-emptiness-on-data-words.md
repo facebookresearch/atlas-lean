@@ -16,6 +16,7 @@ Bojańczyk and Lasota identify a direct reduction by encoding runs of two-counte
 - [Encoding two-counter runs in data words](encoding-two-counter-runs-in-data-words.md)
 - [Undecidability of halting for two-counter machines started at zero](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources
 

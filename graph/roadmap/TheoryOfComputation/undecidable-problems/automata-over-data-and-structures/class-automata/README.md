@@ -11,7 +11,7 @@ A class automaton chooses one relabeling of its input, then checks it once for e
 
 The direct route encodes two-counter machine runs in data words. Bojańczyk and Lasota also give a route through XPath. Their model takes finite ordered, unranked trees with an equivalence relation on the nodes; a word is the case in which each node has at most one child. The transducer preserves the tree shape, and the class condition tests a regular tree language with the current class marked.
 
-Theorem 1 of Bojańczyk and Lasota recognizes each unary query $\varphi$ of their Extended Regular XPath: the input is a data tree with an extra bit at every node, and the automaton accepts exactly when the marked set equals the entire answer to $\varphi$. The authors combine XPath capture with undecidability of XPath satisfiability, already on data words, citing Benedikt, Fan and Geerts. Emptiness for unrestricted class automata is undecidable both on words and on trees.
+Theorem 1 of Bojańczyk and Lasota recognizes each unary query $\varphi$ of their Extended Regular XPath: the input is a data tree with an extra bit at every node, and the automaton accepts exactly when the marked set equals the entire answer to $\varphi$. For satisfiability on words, restrict this language to word-shaped inputs with at least one marked position before testing emptiness: an accepted input then witnesses a nonempty answer to the query. The authors cite Benedikt, Fan and Geerts for the undecidability of XPath satisfiability already on data words. Emptiness for unrestricted class automata is undecidable both on words and on trees.
 
 ## Decidable restrictions on words
 
