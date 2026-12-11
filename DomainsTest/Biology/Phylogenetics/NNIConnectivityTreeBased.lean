@@ -75,10 +75,11 @@ private theorem expands : IsTriangleExpansion twoLeafDiamond.graph expandedDiamo
   · apply Set.ncard_eq_three.mpr
     refine ⟨2, 3, 4, by decide, by decide, by decide, ?_⟩
     apply Set.ext
-    dsimp only [q, Set.mem_preimage, Set.mem_singleton_iff]
+    change ∀ z : Fin 8, q z = 2 ↔ z = 2 ∨ z = 3 ∨ z = 4
+    dsimp only [q]
     decide
   all_goals simp only [q, ExistsUnique, expandedGraph, SimpleGraph.sup_adj,
-    SimpleGraph.pathGraph_adj, SimpleGraph.fromEdgeSet_adj, Function.Embedding.coeFn_mk] <;> decide
+    SimpleGraph.pathGraph_adj, SimpleGraph.fromEdgeSet_adj] <;> decide
 
 example : Move twoLeafDiamond expandedDiamond ∧ Move expandedDiamond twoLeafDiamond :=
   ⟨Or.inr (Or.inl expands), Or.inr (Or.inr expands)⟩
