@@ -682,6 +682,98 @@ theorem rsprDist_eq_one_of_clusterSPRGraph_adj {ρ : Y} {T U : UnrootedBinaryTre
   change sInf D = 1
   omega
 
+private theorem restriction_mono {ρ : Y} {T U : UnrootedBinaryTree Y} {A B : Finset Y}
+    (h : RootedRestrictionsAgree ρ T U B) (hAB : A ⊆ B) : RootedRestrictionsAgree ρ T U A :=
+  fun a ha b hb c hc nd => h a (hAB ha) b (hAB hb) c (hAB hc) nd
+
+private theorem moving_cluster {ρ : Y} {T : UnrootedBinaryTree Y} {A : Finset Y}
+    (hρ : ρ ∉ A) (hA : A ∈ edgeSplits T) : A ∈ clusterSet T ρ := by
+  rw [← splitSet_eq_edgeSplits T ρ] at hA
+  rcases Finset.mem_union.mp hA with h | h
+  · exact h
+  · obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp h
+    exact (hρ (Finset.mem_compl.mpr (notMem_of_mem_clusterSet T ρ hD))).elim
+
+/-- Let `T` and `U` be rooted binary trees on the same finite taxon type with auxiliary root leaf
+`ρ`. If one rSPR move takes `T` to `U` and `B` is a cluster of `T`, then either all rooted triples
+inside `B` agree, or there is a representative `b ∈ B` such that all rooted triples on `Bᶜ ∪ {b}`
+agree. Thus a single move cannot change both the interior of a common pendant subtree and the
+result of contracting it to a representative, for every choice of representative.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, proof of Lemma 5.5 (common pendant
+subtree reduction). The restriction dichotomy is derived here from the two-component cut. -/
+theorem isRSPRStep_restriction_dichotomy {ρ : Y} {T U : UnrootedBinaryTree Y} {B : Finset Y}
+    (h : IsRSPRStep ρ T U) (hB : B ∈ clusterSet T ρ) :
+    RootedRestrictionsAgree ρ T U B ∨
+      ∃ b ∈ B, RootedRestrictionsAgree ρ T U (insert b Bᶜ) := by
+  obtain ⟨A, hr, hA, _, hout, hin⟩ := h
+  have hc := (isBinaryHierarchy_clusterSet T ρ).2.2.2.1 A (moving_cluster hr hA) B hB
+  by_cases hBA : B ⊆ A
+  · exact Or.inl (restriction_mono hin (hBA.trans (Finset.subset_insert _ _)))
+  rcases hc with hab | hab | hd
+  · obtain ⟨b, hb, hbA⟩ : ∃ b ∈ B, b ∉ A := by
+      simpa only [Finset.subset_iff, not_forall, Classical.not_imp] using hBA
+    refine Or.inr ⟨b, hb, restriction_mono hout ?_⟩
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact Finset.mem_compl.mpr hbA
+    · exact Finset.mem_compl.mpr (fun h => Finset.mem_compl.mp hx (hab h))
+  · exact (hBA hab).elim
+  · exact Or.inl (restriction_mono hout fun _ hx =>
+      Finset.mem_compl.mpr (fun ha => Finset.disjoint_left.mp hd ha hx))
+
+private theorem step_of_iso_target {ρ : Y} {T S U : UnrootedBinaryTree Y} (hs : IsRSPRStep ρ T S)
+    (hi : S.Iso U) : IsRSPRStep ρ T U := by
+  obtain ⟨A, hr, ht, hS, outside, inside⟩ := hs
+  have hcl := clusterSet_eq_of_iso hi ρ
+  have hsp : edgeSplits S = edgeSplits U := by
+    rw [← splitSet_eq_edgeSplits S ρ, ← splitSet_eq_edgeSplits U ρ]
+    simp only [splitSet, hcl]
+  have transfer {L : Finset Y} (hL : RootedRestrictionsAgree ρ T S L) :
+      RootedRestrictionsAgree ρ T U L := by
+    intro a ha b hb c hc hd
+    rw [hL a ha b hb c hc hd, rootedTriplet_iff, rootedTriplet_iff]
+    simp only [rootedClusterFamily, hcl]
+  exact ⟨A, hr, ht, hsp ▸ hS, transfer outside, transfer inside⟩
+
+/-- Let `T` and `U` be rooted binary trees on the same finite label set with auxiliary root leaf
+`ρ`, and `B` a cluster of `T`. Suppose their rooted triples differ on `B`, and for every `b ∈ B`
+their rooted triples also differ on `Bᶜ ∪ {b}`. Then **every sequence** of rSPR moves taking `T`
+to a tree isomorphic to `U` has length at least two.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 5.5, exclusion of nonpartner edges;
+the two-restriction obstruction is derived here. -/
+theorem two_le_reachIn_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTree Y}
+    {B : Finset Y} (hB : B ∈ clusterSet T ρ) (hin : ¬ RootedRestrictionsAgree ρ T U B)
+    (hout : ∀ b ∈ B, ¬ RootedRestrictionsAgree ρ T U (insert b Bᶜ)) {k : ℕ}
+    (h : RSPRReachIn ρ k T U) : 2 ≤ k := by
+  by_contra! hk
+  interval_cases k
+  · obtain ⟨f, rfl, hi, _⟩ := h
+    have he := clusterSet_eq_of_iso hi ρ
+    apply hin
+    intro a _ b _ c _ _
+    rw [rootedTriplet_iff, rootedTriplet_iff]
+    change TripletIn (rootedClusterFamily ρ (f (Fin.last 0))) a b c ↔ _
+    simp only [rootedClusterFamily, he]
+  · obtain ⟨f, rfl, hi, hm⟩ := h
+    have hstep : IsRSPRStep ρ (f 0) (f (Fin.last 1)) := hm 0
+    exact (isRSPRStep_restriction_dichotomy (step_of_iso_target hstep hi) hB).elim hin
+      (fun ⟨b, hb, he⟩ => hout b hb he)
+
+/-- For two rooted binary trees on a finite taxon type with auxiliary root leaf `ρ`, suppose a
+sequence of rSPR moves joins the trees. If rooted triples disagree within a cluster `B` of the
+first tree and also on `Bᶜ ∪ {b}` for every `b ∈ B`, their rSPR distance is at least two.
+Reachability supplies a witness for the minimum in the natural-valued distance definition.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, §5, proof of Lemma 5.5; derived here. -/
+theorem two_le_rsprDist_of_restrictions_differ {ρ : Y} {T U : UnrootedBinaryTree Y}
+    {B : Finset Y} (hB : B ∈ clusterSet T ρ) (hin : ¬ RootedRestrictionsAgree ρ T U B)
+    (hout : ∀ b ∈ B, ¬ RootedRestrictionsAgree ρ T U (insert b Bᶜ))
+    (hreach : ∃ k, RSPRReachIn ρ k T U) : 2 ≤ rsprDist ρ T U :=
+  two_le_reachIn_of_restrictions_differ hB hin hout
+    (Nat.sInf_mem (show ({k | RSPRReachIn ρ k T U} : Set ℕ).Nonempty from hreach))
+
 end RootedDistance
 
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork
