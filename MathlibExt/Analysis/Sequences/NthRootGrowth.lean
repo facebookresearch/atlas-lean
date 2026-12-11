@@ -29,9 +29,9 @@ Let $(u_n)$ be a real sequence with $u_n>0$ for all sufficiently large $n$. Then
 $u_n^{1/n}\to+\infty$ if and only if $C^n/u_n\to0$ for every real $C>0$. Only
 positive indices on that tail matter for these limits.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.16, p. 72,
-https://www.jirka.org/ra/. The hint concerns $C^n/n!$; the equivalence for an arbitrary
-eventually positive sequence is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.16, p. 72, https://www.jirka.org/ra/. The hint concerns $C^n/n!$; the
+equivalence for an arbitrary eventually positive sequence is derived here. -/
 theorem tendsto_nth_root_atTop_iff_pow_div_tendsto_zero {u : ℕ → ℝ}
     (hu : ∀ᶠ n in atTop, 0 < u n) :
     Tendsto (fun n : ℕ ↦ (u n) ^ (n : ℝ)⁻¹) atTop atTop ↔
@@ -62,9 +62,9 @@ theorem tendsto_nth_root_atTop_iff_pow_div_tendsto_zero {u : ℕ → ℝ}
 The real numbers $(n!)^{1/n}$ tend to $+\infty$ as the positive integer $n$ tends to
 infinity.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.16, p. 72,
-https://www.jirka.org/ra/. The exercise asks for unboundedness; divergence to positive
-infinity is the stronger conclusion derived here from its hint. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.16, p. 72, https://www.jirka.org/ra/. The exercise asks for unboundedness;
+divergence to positive infinity is the stronger conclusion derived here from its hint. -/
 theorem tendsto_factorial_nth_root_atTop :
     Tendsto (fun n : ℕ ↦ (n.factorial : ℝ) ^ (n : ℝ)⁻¹) atTop atTop := by
   apply (tendsto_nth_root_atTop_iff_pow_div_tendsto_zero (u := fun n ↦ (n.factorial : ℝ))
@@ -75,8 +75,8 @@ theorem tendsto_factorial_nth_root_atTop :
 There is no real upper bound on the set of values $(k!)^{1/k}$ as $k$ ranges over
 all positive integers.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.16, p. 72,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.16, p. 72, https://www.jirka.org/ra/. -/
 theorem not_bddAbove_factorial_nth_roots :
     ¬ BddAbove (range (fun n : ℕ ↦ ((n + 1).factorial : ℝ) ^ ((n : ℝ) + 1)⁻¹)) := by
   intro hb
@@ -88,8 +88,8 @@ theorem not_bddAbove_factorial_nth_roots :
 For positive integers $n$ tending to infinity the real numbers $(n^2+1)^{1/n}$
 converge to $1$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.15, p. 72,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.15, p. 72, https://www.jirka.org/ra/. -/
 theorem tendsto_nth_root_sq_add_one :
     Tendsto (fun n : ℕ ↦ ((n : ℝ) ^ 2 + 1) ^ (n : ℝ)⁻¹) atTop (𝓝 1) := by
   have hupper : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (3 / (n : ℝ))) atTop (𝓝 1) := by
