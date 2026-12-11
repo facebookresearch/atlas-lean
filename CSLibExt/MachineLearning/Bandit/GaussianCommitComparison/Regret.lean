@@ -139,7 +139,8 @@ The upper limit is taken in the extended nonnegative reals; unbounded logarithmi
 are therefore excluded. Finitely many horizons with zero logarithm do not affect the upper limit.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5 and Theorem 8 (both on p. 7).
 The main paper states a limsup equality as well as finite-time and minimax bounds; this theorem
 states only the upper direction of the equality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>

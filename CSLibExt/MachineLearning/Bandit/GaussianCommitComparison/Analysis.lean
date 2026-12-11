@@ -15,8 +15,9 @@ public import Mathlib.Topology.Order.LiminfLimsup
 # Counting pulls under the horizon-dependent UCB$^\ast$ rule
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
-UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6;
+states the UCB$^\ast$ index in Algorithm 5 and gives Theorem 8, both on p. 7); the source
+does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 
@@ -40,8 +41,9 @@ $$\mathbb E N_i(T)\le u+\sum_{s=1}^T\bigl[\Pr(M_{i,s}\ge\theta)+T\Pr(M_{a,s}+B_s
 The probabilities on the right are under the independent reward-stack law.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
-UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6;
+states the UCB$^\ast$ index in Algorithm 5 and gives Theorem 8, both on p. 7); the source
+does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem integral_pullCount_star_le (T : ℕ) (a i : Fin 2) {u : ℕ} (hu : 0 < u) (b θ : ℝ)
@@ -112,8 +114,8 @@ $\mu_i<\mu_a$, for any policy and horizon $T$ the expected regret equals
 $(\mu_a-\mu_i)\mathbb E N_i(T)$. The expectation uses the canonical law of the policy and bandit.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §2, discussion before
-equation (2).
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §2, discussion on p. 3
+before equation (2).
 The paper uses Gaussian rewards; this identity allows any arm laws with finite means.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/

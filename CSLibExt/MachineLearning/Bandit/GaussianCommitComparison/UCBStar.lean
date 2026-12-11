@@ -13,7 +13,8 @@ public import CSLibExt.MachineLearning.Bandit.GaussianCommitComparison.IndexTail
 # The horizon-dependent two-arm UCB$^\ast$ policy
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5 (p. 7).
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 
@@ -29,7 +30,8 @@ $\hat\mu+\sqrt{2\log(T/s)/s}$. The policy uses this index before round $T$; the 
 also outside that range, with real logarithm of zero and square root of a negative number both zero.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5, line 3.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5, line 3 (p. 7).
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 noncomputable def horizonIndex (T : ℕ) {t : ℕ} (h : History 2 t) (i : Fin 2) : EReal :=
@@ -42,7 +44,8 @@ arm zero if its upper confidence index is at least as large as that of arm one; 
 arm one. An unobserved arm has infinite index.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5 (p. 7).
 The source does not prescribe a tie rule.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
@@ -67,7 +70,8 @@ the chosen arm is measurable from the product space of observed arm–reward pai
 two-arm space.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5 (p. 7).
 Measurability is stated here for the least-index tie convention.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
@@ -81,7 +85,8 @@ $s$ of pulls. If the indices tie, choose arm zero. Each action kernel is the poi
 choice given the previous arm–reward history.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5 (p. 7).
 The source specifies no tie rule; this policy chooses arm zero when the indices coincide.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
@@ -94,7 +99,8 @@ rewards, run the horizon-index rule and append the next unused reward of each ch
 result at time $t$ is the length-$t$ arm–reward history, with arm zero chosen on ties.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6),
+Algorithm 5 (p. 7).
 This is the deterministic reward-stack realization of the policy.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
@@ -118,8 +124,9 @@ played at most $m$ plus the number of counts $1\le s\le T$ at which its own stac
 least $\theta$.
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (states the
-UCB$^\ast$ index in Algorithm 5 and gives Theorem 8); the source does not state this inequality.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4 (begins on p. 6;
+states the UCB$^\ast$ index in Algorithm 5 and gives Theorem 8, both on p. 7); the source
+does not state this inequality.
 <https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 theorem pullCount_starRun_le_of_good (T : ℕ) (X : ℕ → Fin 2 → ℝ) (a i : Fin 2)
