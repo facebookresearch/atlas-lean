@@ -34,9 +34,25 @@ example {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure �
   obtain ⟨x, hx⟩ := this.exists
   norm_num at hx
 
--- The complex counterexample on any probability space, recovered with its witnesses' norms.
+-- Complex functions with compatible non-real phases: `f = g = i` gives `i · conj i = 1 ≥ 0`, so
+-- the triangle inequality is an equality.
 example {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ] :
-    ∃ f g : X → ℂ, ∫ x, ‖f x + g x‖ ∂μ = ∫ x, ‖f x‖ ∂μ + ∫ x, ‖g x‖ ∂μ ∧
-      ∀ x, ¬ (0 : ℂ) ≤ f x * g x := by
-  obtain ⟨f, g, -, -, h, hfg⟩ := LpNormExamples.exists_integral_norm_add_eq_not_mul_nonneg (μ := μ)
-  exact ⟨f, g, h, hfg⟩
+    ∫ x, ‖(fun _ : X ↦ Complex.I) x + (fun _ : X ↦ Complex.I) x‖ ∂μ =
+      ∫ x, ‖(fun _ : X ↦ Complex.I) x‖ ∂μ + ∫ x, ‖(fun _ : X ↦ Complex.I) x‖ ∂μ :=
+  (LpNormExamples.integral_norm_add_eq_iff (integrable_const _) (integrable_const _)).mpr
+    (Filter.Eventually.of_forall fun _ ↦ by simp)
+
+-- Incompatible phases: `f = i`, `g = -i` gives `i · conj (-i) = -1`, so equality fails.
+example {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ] :
+    ∫ x, ‖(fun _ : X ↦ Complex.I) x + (fun _ : X ↦ -Complex.I) x‖ ∂μ ≠
+      ∫ x, ‖(fun _ : X ↦ Complex.I) x‖ ∂μ + ∫ x, ‖(fun _ : X ↦ -Complex.I) x‖ ∂μ := by
+  intro h
+  obtain ⟨x, hx⟩ := ((LpNormExamples.integral_norm_add_eq_iff (integrable_const _)
+    (integrable_const _)).mp h).exists
+  simp at hx
+  rw [Complex.le_def] at hx
+  norm_num at hx
+
+-- Complex sequences in `ℓ^∞`: the nowhere-vanishing ones are not open.
+example : ¬ IsOpen {a : lp (fun _ : ℕ ↦ ℂ) ∞ | ∀ k, a k ≠ 0} :=
+  LpNormExamples.not_isOpen_setOf_forall_ne_zero
