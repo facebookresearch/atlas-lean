@@ -39,7 +39,7 @@ open scoped Topology BigOperators
 A natural number $n$ begins with one if it lies in a block $10^k\le n<2\cdot10^k$ for
 some nonnegative integer $k$. This convention excludes zero.
 
-Source: K. Kedlaya, Math 204B, winter 2021, problem set 10, problem 4, p. 1,
+Source: posed as an exercise in K. Kedlaya, Math 204B, winter 2021, problem set 10, problem 4, p. 1,
 <https://kskedlaya.org/math204b-win21/ps10.pdf>. -/
 public def beginsWithOne (n : ℕ) : Prop := ∃ k : ℕ, 10^k ≤ n ∧ n < 2*10^k
 
@@ -79,7 +79,8 @@ Let $A(N)$ be the number of positive integers below $N$ beginning with decimal d
 The proportions $A(N)/N$ tend to $1/9$ at $N=10^k$ and to $5/9$ at $N=2\cdot10^k$ as
 $k$ tends to infinity. Consequently the unrestricted proportions do not converge.
 
-Source: K. Kedlaya, Math 204B, winter 2021, problem set 10, problem 4(a), p. 1,
+Source: posed as an exercise in K. Kedlaya, Math 204B, winter 2021, problem set 10, problem 4(a),
+p. 1,
 <https://kskedlaya.org/math204b-win21/ps10.pdf>. The two limits are derived here. -/
 public theorem beginsWithOne_no_natural_density :
     let A := fun n : ℕ ↦ (((range n).filter beginsWithOne).card : ℝ)/n
@@ -192,7 +193,8 @@ For real $s>1$, sum $n^{-s}$ over positive integers $n$ whose first decimal digi
 and divide by the sum over all positive integers. As $s$ decreases to one the quotient tends
 to $\log(2)/\log(10)$.
 
-Source: K. Kedlaya, Math 204B, winter 2021, problem set 10, problem 4(b), p. 1,
+Source: posed as an exercise in K. Kedlaya, Math 204B, winter 2021, problem set 10, problem 4(b),
+p. 1,
 <https://kskedlaya.org/math204b-win21/ps10.pdf>. The limit is derived here. -/
 public theorem beginsWithOne_dirichlet_density :
     Tendsto (fun s : ℝ ↦ (∑' n : {n : ℕ // beginsWithOne n}, (n.val:ℝ)^(-s)) /
