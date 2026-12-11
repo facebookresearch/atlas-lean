@@ -1,6 +1,6 @@
 # Two norms on continuous functions
 
-A sequence of continuous functions can be Cauchy without having a continuous limit: it depends on the norm. The maximum norm gives a complete space, whereas linear ramps approaching a jump show what can go wrong with the integral norm.
+The pages here define the integral inner product on continuous functions and domination of one norm by another, relate the maximum and integral norms and Cauchy sequences under domination, and give completeness in the maximum norm and a Cauchy sequence with no continuous integral-norm limit.
 
 - [Integral inner product on continuous functions](integral-inner-product-on-continuous-functions.md)
 - [Completeness of continuous functions in the maximum norm](completeness-in-the-maximum-norm.md)
