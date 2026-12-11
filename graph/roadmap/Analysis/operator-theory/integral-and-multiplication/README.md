@@ -25,4 +25,5 @@ Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplic
 - [Schur Test Operator Matrix](tsum-norm-tsum-apply-sq-le-of-schur-test.md)
 - [The Volterra operator and the image of the unit ball](volterra-operator-unit-ball/README.md)
 - [Exact domain of a composition of unbounded spectral integrals](composition-domain-for-unbounded-spectral-integrals.md)
+- [Zero-integral restriction of position](zero-integral-restriction-of-position/README.md)
 - [Spectra of translations and convolutions](spectra-of-translations-and-convolutions/README.md)
