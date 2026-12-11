@@ -19,9 +19,10 @@ In a genome-wide association study whose chromosomes are split into regions, eac
 own hidden Markov model of the association states of its SNPs, the *local index of significance*
 (LIS) of a SNP is the posterior probability that the SNP is not associated with the disease. The
 pooled procedure ranks the LIS values of all SNPs of all regions and chromosomes together and
-rejects the longest initial run of the ranking whose mean LIS is at most the level $\alpha$
-(`pooledLISRejections`). When each LIS is the conditional probability, given all z-values, that
-its hypothesis is null, the procedure controls the false discovery rate at level $\alpha$
+rejects the longest nonempty initial run of the ranking whose mean LIS is at most the level
+$\alpha$, and nothing when there is none (`pooledLISRejections`). When each LIS is the conditional
+probability, given all z-values, that its hypothesis is null, the procedure controls the false
+discovery rate at every level $\alpha \ge 0$
 (`integral_falseDiscoveryProportion_pooledLISRejections_le`).
 
 ## Main definitions
@@ -45,6 +46,8 @@ its hypothesis is null, the procedure controls the false discovery rate at level
   mean index of significance at most $\alpha$, or $0$ when there is none.
 * The data take values in any measurable space, and the law of the hypotheses and the data is any
   law; the hidden Markov models of the regions enter only through the conditional probabilities.
+* Not stated here: the source's claim, in its Theorem 1, on the global false non-discovery rate of
+  the procedure.
 
 ## References
 
@@ -67,8 +70,9 @@ be the local indices of significance of $L$ hypotheses $H_1, \dots, H_L$, pooled
 and chromosomes, and let $\alpha$ be a level. Rank the values increasingly,
 $\mathrm{LIS}_{(1)} \le \dots \le \mathrm{LIS}_{(L)}$, tied values in increasing order of their
 index, with hypotheses $H_{(1)}, \dots, H_{(L)}$. The procedure rejects $H_{(1)}, \dots, H_{(l)}$,
-where $l$ is the largest $i \le L$ with $\frac1i \sum_{j=1}^{i} \mathrm{LIS}_{(j)} \le \alpha$, and
-rejects nothing when there is no such $i$.
+where $l$ is the largest $i$ with $1 \le i \le L$ and
+$\frac1i \sum_{j=1}^{i} \mathrm{LIS}_{(j)} \le \alpha$, and rejects nothing when there is no such
+$i$.
 
 Source: J. Xiao, W. Zhu and J. Guo, *BMC Bioinformatics* 14 (2013), 282, Methods, the pooled FDR
 control procedure, Steps 2 and 3, which state it for the plug-in indices of significance of all
@@ -187,27 +191,27 @@ private theorem measurable_comp_pooledLISRejections (α : ℝ) (h : Finset (Fin 
     measurable_const.indicator (measurableSet_pooledLISRejections_eq α S)
 
 /-- **The pooled local-index-of-significance procedure controls the false discovery rate.** Let
-$\mu$ be a probability measure on a space of outcomes $\omega$, let $Z(\omega)$ be the data (the
-z-values of $L$ hypotheses $H_1, \dots, H_L$), with values $z$ in a measurable space, and let
-$H_0(\omega) \subseteq \{1, \dots, L\}$ be the set of true null hypotheses, with every event
-$\{j \in H_0\}$ measurable. Let the indices of significance
+$\mu$ be a probability measure on a space of outcomes $\omega$, let the data $Z$ (the z-values of
+$L$ hypotheses $H_1, \dots, H_L$) be a measurable map from the outcomes to a measurable space, whose
+points we write $z$, and let $H_0(\omega) \subseteq \{1, \dots, L\}$ be the set of true null
+hypotheses, with every event $\{j \in H_0\}$ measurable. Let the indices of significance
 $\mathrm{LIS}(z) = (\mathrm{LIS}_1(z), \dots, \mathrm{LIS}_L(z)) \in \mathbb R^L$ depend measurably
-on $z$, with $\mathrm{LIS}_j(Z)$ a version of the conditional probability $P(j \in H_0 \mid Z)$ for
-every $j$. For a level $\alpha \ge 0$, let $R(\omega)$ be the set of hypotheses that the pooled
+on $z$, with $\mathrm{LIS}_j(Z)$ a version of the conditional probability $\mu(j \in H_0 \mid Z)$
+for every $j$. For a level $\alpha \ge 0$, let $R(\omega)$ be the set of hypotheses that the pooled
 procedure rejects from $\mathrm{LIS}(Z(\omega))$: rank the indices increasingly,
 $\mathrm{LIS}_{(1)} \le \dots \le \mathrm{LIS}_{(L)}$, tied values in increasing order of their
-index, and reject $H_{(1)}, \dots, H_{(l)}$, where $l$ is the largest $i \le L$ with
-$\frac1i \sum_{k=1}^{i} \mathrm{LIS}_{(k)} \le \alpha$, or nothing when there is no such $i$. Then
-the false discovery rate is at most $\alpha$:
-$\mathbb E\big[|R \cap H_0| / \max(|R|, 1)\big] \le \alpha$.
+index, with hypotheses $H_{(1)}, \dots, H_{(L)}$, and reject $H_{(1)}, \dots, H_{(l)}$, where $l$ is
+the largest $i$ with $1 \le i \le L$ and $\frac1i \sum_{k=1}^{i} \mathrm{LIS}_{(k)} \le \alpha$, or
+nothing when there is no such $i$. Then the false discovery rate is at most $\alpha$:
+$\mathbb E_\mu\big[|R \cap H_0| / \max(|R|, 1)\big] \le \alpha$, where $\mathbb E_\mu$ is the
+expectation under $\mu$ and $|\cdot|$ counts elements.
 
 Source: J. Xiao, W. Zhu and J. Guo, *BMC Bioinformatics* 14 (2013), 282, Methods, Theorem 1,
 which states that the procedure controls the global FDR at level $\alpha$ for its multi-region
 hidden Markov model with known change points and numbers of components, and Additional file 1, the
 proof of the validity part of Theorem 1, which conditions on all z-values. Here the law of the
 hypotheses and the data is any law. Not stated here: the procedure applied to the indices of
-significance of each region given only the z-values of that region, as in the source's Step 1, and
-the source's claim on the global false non-discovery rate. -/
+significance of each region given only the z-values of that region, as in the source's Step 1. -/
 theorem integral_falseDiscoveryProportion_pooledLISRejections_le {Ω 𝒵 : Type*}
     [mΩ : MeasurableSpace Ω] [mZ : MeasurableSpace 𝒵] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (Z : Ω → 𝒵) (hZ : Measurable Z) (H0 : Ω → Finset (Fin L))
