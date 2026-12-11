@@ -41,7 +41,7 @@ private lemma two : (2:K)=0 := CharP.cast_eq_zero _ 2
 omit [IsAlgClosed K] [DecidableEq K] in
 private lemma three : (3:K)=1 := by linear_combination (two (K := K))
 omit [IsAlgClosed K] [DecidableEq K] in
-private instance : (E K).IsElliptic := ⟨by
+private instance sbtaInst1 : (E K).IsElliptic := ⟨by
   have e : (27:K)=1 := by linear_combination 13*(two (K := K))
   simp [E,deuringCurve_Δ,e]⟩
 omit [IsAlgClosed K] [DecidableEq K] in
