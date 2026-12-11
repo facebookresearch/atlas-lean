@@ -23,8 +23,8 @@ and each positive label is one more than the label of some immediate predecessor
 particular every source has label zero. Different vertices may share a label.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 1.26, p. 74, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, for finite DAGs;
-the predicate itself makes sense on any digraph. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The tightness condition on vertex labels is
+defined here. -/
 def IsTightLayering (G : Digraph V) (f : V → ℕ) : Prop :=
   (∀ ⦃u v⦄, G.Adj u v → f u < f v) ∧
     ∀ v, f v = 0 ∨ ∃ u, G.Adj u v ∧ f v = f u + 1
@@ -34,8 +34,8 @@ at every vertex $v$. This comparison requires neither an upper bound on the labe
 chosen ordering of the vertices.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 1.26 and its proof, pp. 74–75, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The comparison with arbitrary feasible labels, on any vertex type, is proved here. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Pointwise minimality of every tight
+assignment is proved here. -/
 theorem IsTightLayering.le {f g : V → ℕ} (hf : G.IsTightLayering f)
     (hg : ∀ ⦃u v⦄, G.Adj u v → g u < g v) : f ≤ g := by
   intro v
@@ -65,8 +65,8 @@ exactly one natural label assignment that is strict along edges and tight at eac
 It gives the pointwise least possible labels, not a unique topological order.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Theorem 1.26, pp. 74–75, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>, for the
-uniqueness assertion. Existence for this formulation is included here. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Existence and uniqueness of tight layers on
+a finite directed acyclic graph are proved here. -/
 theorem IsAcyclic.existsUnique_tightLayering [Finite V] (ha : G.IsAcyclic) :
     ∃! f : V → ℕ, G.IsTightLayering f := by
   classical
