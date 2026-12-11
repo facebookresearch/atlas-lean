@@ -756,7 +756,7 @@ inductive Neighborhood where
   deriving DecidableEq
 
 /-- A tree reachable at one cut, by arbitrary regrafting (SPR), optionally preceded by
-rerooting the pruned component (TBR). The original tree is an allowed candidate.
+rerooting (TBR). Planar representatives include the original tree up to cost-preserving child swaps.
 Hypotheses: nonempty pruned and residual components; no restriction on species multiplicity.
 Sources: Chaudhary–Burleigh–Eulenstein (2012), Definitions 6–7 and 12. -/
 def AtCut {α : Type*} (m : Neighborhood) (v t g : PlaneTree α) : Prop :=
