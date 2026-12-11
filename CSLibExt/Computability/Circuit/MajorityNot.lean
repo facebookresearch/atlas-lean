@@ -26,8 +26,8 @@ correct on the slice $t=0$. The translated circuit and the target are both self-
 values on the complementary slice must agree as well. No monotonicity assumption is needed.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the universality questions; the exact class and the empty-arity cases are refinements here).
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact expressive power with and without
+a constant is proved here.
 -/
 
 @[expose] public section
@@ -39,28 +39,28 @@ open MetaMathlibExt
 /-- **Constant-free gate symbols.** There are two operations: negation and ternary majority.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the operations considered without a literal). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two-symbol gate vocabulary is defined
+here. -/
 inductive Op where
   /-- **Inverter.** The symbol for $\neg$.
 
-  Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-  Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-  (the negation primitive). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The inverter symbol in this vocabulary is
+defined here. -/
   | neg
   /-- **Three-way vote.** The symbol for $\mathrm{MAJ}_3$.
 
-  Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-  Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-  (the majority primitive). -/
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The ternary majority symbol in this
+vocabulary is defined here. -/
   | maj
 
 /-- **Majority-negation signature.** An inverter has one argument; a vote has three. Neither
 symbol can be used as a literal.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(gate arities of the constant-free basis). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The constant-free signature with these
+arities is defined here. -/
 abbrev signature : Signature where
   Op := Op
   Arity | .neg => 1 | .maj => 3
@@ -69,8 +69,8 @@ abbrev signature : Signature where
 least two of the three supplied bits are $1$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(truth functions of majority and negation). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of this two-symbol
+vocabulary is defined here. -/
 def interpretation : Interpretation signature Bool
   | .neg, x => !x 0
   | .maj, x => Bool.atLeastTwo (x 0) (x 1) (x 2)
@@ -79,8 +79,8 @@ def interpretation : Interpretation signature Bool
 for $1$, represented by `none`.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(availability of $1$; the nullary encoding is a modeling choice here). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The extension by a nullary true symbol is
+defined here. -/
 abbrev withOne : Signature where
   Op := Option Op
   Arity | none => 0 | some op => signature.Arity op
@@ -89,8 +89,8 @@ abbrev withOne : Signature where
 majority changes its interpretation.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the extended basis and its constant value). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The Boolean interpretation of the extended
+vocabulary is defined here. -/
 def withOneInterpretation : Interpretation withOne Bool
   | none, _ => true
   | some op, x => interpretation op x
@@ -111,8 +111,8 @@ private def flip : Homomorphism interpretation interpretation where
 by any selected output equals its dual $f^\star(x)=\neg f(\bar x)$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(constant-free obstruction; the outputwise invariant is the proof here). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Self-duality of each output in the absence
+of literals is proved here. -/
 theorem eval_eq_dual (c : Circuit signature n m) (j : Fin m) :
     (fun x => c.eval interpretation x j) =
       booleanFunctionDual n (fun x => c.eval interpretation x j) := by
@@ -125,8 +125,8 @@ theorem eval_eq_dual (c : Circuit signature n m) (j : Fin m) :
 have its single output fixed to a prescribed bit $b$ on all assignments.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(nonuniversality; constant outputs are the witnesses used here). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Impossibility of a constant output in the
+constant-free basis is proved here. -/
 theorem not_computes_const (n : ℕ) (b : Bool) :
     ¬ ∃ c : Circuit signature n 1, c.Computes interpretation (fun _ _ => b) := by
   rintro ⟨c, hc⟩
@@ -171,8 +171,8 @@ private theorem simulates_deMorgan : withOneInterpretation.Simulates Boolean.int
 can realize any map $\{0,1\}^n\to\{0,1\}^m$, including constant tuples at $n=0$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(universality after adjoining $1$; arbitrary output tuples and zero inputs are included here). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Universality after adding a single true
+literal is proved here. -/
 theorem exists_computes_withOne (f : (Fin n → Bool) → Fin m → Bool) :
     ∃ c : Circuit withOne n m, c.Computes withOneInterpretation f := by
   let _ : withOneInterpretation.IsComplete := simulates_deMorgan.isComplete
@@ -208,9 +208,8 @@ outputs is computable using just majority and negation precisely when each coord
 equals its dual. This also covers empty tuples: for $n=0$ only $m=0$ is possible.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercises 3.6–3.7, printed p. 156, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the two basis questions motivate this characterization; its converse and boundary cases are
-additional results). -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The self-duality characterization, including
+empty input and output tuples, is proved here. -/
 theorem exists_computes_iff_selfDual (f : (Fin n → Bool) → Fin m → Bool) :
     (∃ c : Circuit signature n m, c.Computes interpretation f) ↔
       ∀ j, (fun x => f x j) = booleanFunctionDual n (fun x => f x j) := by
