@@ -1,30 +1,47 @@
-# Bulk universality of beta-ensembles with uniformly convex analytic potential
+# Bulk gap universality for beta-ensembles with uniformly convex analytic potential
 
-Let $\mathbb{P}_{N,\beta,V}$ be a [one-dimensional $\beta$-ensemble](general-one-dimensional-beta-ensemble.md) with $\beta > 0$ and a real-analytic confining potential $V$ that is uniformly convex, that is, $\inf_{\mathbb{R}} V'' > 0$. Assume the one-cut regular regime, with the equilibrium density $\rho_V$ supported on $[a, b]$, $a < b$. Then for every bulk energy $E \in (a, b)$ (so $\rho_V(E) > 0$), the local bulk statistics around $E$ agree asymptotically with the universal
-$\mathrm{sine}_\beta$ limit of the Gaussian $\beta$-ensemble, both for the bulk gaps and for the $k$-point correlation functions averaged over energy windows of size $b_N = N^{-1+\kappa}$ with $0 < \kappa \le 1/2$
-(Bourgade–Erdős–Yau 2014, Theorem 2.1 and Corollary 2.2).
+For every $\beta>0$, a uniformly convex analytic beta-ensemble and the Gaussian beta-ensemble have the same asymptotic bulk gap averages at energies with the same positive equilibrium density.
 
-## Expansion
+Let $\beta>0$ and let $V:\mathbb R\to\mathbb R$ be real analytic with $\inf_{x\in\mathbb R}V''(x)>0$. Write $\lambda_1\le\cdots\le\lambda_N$ for the ordered points of the [one-dimensional beta-ensemble](general-one-dimensional-beta-ensemble.md) $\mathbb P_{N,\beta,V}$, and $\lambda_1^{\mathrm G}\le\cdots\le\lambda_N^{\mathrm G}$ for the ordered points of the [Gaussian beta-ensemble](../../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md). Write $\mathbb E_V$ and $\mathbb E_{\mathrm G}$ for their expectations. The [equilibrium measure](frostman-variational-characterization-equilibrium-measure.md) minimizing the [weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md) $I_V$ has density $\rho_V$ on a single interval $[A,B]$. The Gaussian equilibrium density is the [semicircle density](../semicircle-pdfreal.md) $\rho_{\mathrm{sc}}$ on $[-2,2]$.
 
-A good expansion starts by checking the statement against the source at the locators below, with its hypotheses on $V$ and the meaning of the two kinds of convergence. This node is still to be broken down;
-the expansion then follows the source's proof, checks each step against it, and states and links:
+Choose $E\in(A,B)$ and $E'\in(-2,2)$ with $\rho_V(E)=\rho_{\mathrm{sc}}(E')>0$. Fix $0<k\le 1/2$. For sufficiently large integers $N$, use the integer block size $K=\lfloor N^k\rfloor$ and the labels
 
-- optimal rigidity $|\lambda_k - \gamma_{k,V}| \prec N^{-2/3}\hat k^{-1/3}$, where $\gamma_{k,V}$ are the quantiles of $\rho_V$ and $\hat k = \min(k, N + 1 - k)$, from the loop equations;
-- the localization of the Gibbs measure to intervals of $K$ particles with frozen boundary conditions;
-- the comparison of the local equilibria, by a convexity argument for Dirichlet forms or a logarithmic Sobolev inequality;
-- a page for the $\mathrm{sine}_\beta$ limit of the bulk of the Gaussian $\beta$-ensemble, which has no page yet; the page on the [sine-kernel limit](../../../../point-processes/determinantal-spectral-processes/gaudin-mehta-sine-kernel-limit.md)
-  covers the unitary case $\beta = 2$.
+$$
+L=\left\lfloor N\int_A^E\rho_V(x)\,dx\right\rfloor,
+\qquad L'=\left\lfloor N\int_{-2}^{E'}\rho_{\mathrm{sc}}(x)\,dx\right\rfloor.
+$$
+
+Put $I=\{L+1,\ldots,L+K\}$ and $I'=\{L'+1,\ldots,L'+K\}$, using only $N$ for which $1\le L$, $L+K+1\le N$, $1\le L'$, and $L'+K+1\le N$. For every smooth compactly supported $G:\mathbb R\to\mathbb R$,
+
+$$
+\lim_{N\to\infty}\left|\mathbb E_V\!\left[\frac1K\sum_{i\in I}G\bigl(N(\lambda_i-\lambda_{i+1})\bigr)\right]-\mathbb E_{\mathrm G}\!\left[\frac1K\sum_{i\in I'}G\bigl(N(\lambda_i^{\mathrm G}-\lambda_{i+1}^{\mathrm G})\bigr)\right]\right|=0.
+$$
+
+## Remarks
+
+For the distinct energy-averaged marginal statement, see [Averaged bulk universality for one-cut regular analytic beta-ensembles](bulk-universality-of-beta-ensembles-with-non-convex-potential.md).
 
 ## Depends on
 
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
-- [One-cut regular equilibrium density and spectral curve](one-cut-regular-equilibrium-density-formula.md)
+- [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
+- [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
+- [The Gaussian beta-ensemble](../../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
+- [Semicircle density](../semicircle-pdfreal.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 
-- [One-cut regular equilibrium density and spectral curve](one-cut-regular-equilibrium-density-formula.md)
-- [Schwinger–Dyson (loop) equations for one-dimensional beta-ensembles](loop-equations-for-one-dimensional-beta-ensembles.md)
+- [Optimal bulk rigidity for beta-ensembles with uniformly convex analytic potential](optimal-bulk-rigidity-for-convex-analytic-beta-ensembles.md)
+- [Local relaxation comparison with a Gaussian reference](local-equilibrium-and-bulk-gap-universality-from-rigidity.md)
+
+The removal of the quadratic confinement uses the local relaxation estimate, Proposition 4.2 of the source.
+
+## Expansion
+
+State the local relaxation estimate (4.16) for the conditional Gibbs law and its quadratically confined version, and link its use in the matched-density comparison.
 
 ## Sources
 
-- P. Bourgade, L. Erdős, and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), no. 6, 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752), Section 2, Theorem 2.1 and Corollary 2.2 (uniformly convex real-analytic potentials) (not read; unverified).
+- P. Bourgade, L. Erdős and H.-T. Yau, *Universality of general $\beta$-ensembles*, Duke Math. J. 163 (2014), 1127–1190, [DOI](https://doi.org/10.1215/00127094-2649752); read in [arXiv:1104.2272v5](https://arxiv.org/abs/1104.2272v5), (2.1)–(2.2) and Theorem 2.1 for the ensemble, potential and bulk window, pp. 4–5; §4.1 for integer labels, p. 24; Proposition 4.2 for local relaxation and (4.41) and the two sentences following it for the matched-density conclusion, pp. 26–27 and 31.
