@@ -21,11 +21,13 @@ $$\lim_{t \to \infty} t^\alpha\, \mathbb P(|S| > t) = \frac{1}{\alpha\, m_\alpha
 
 where $\psi = \psi_\theta$ and $M = M_\theta$ for $\theta \sim \mu$ independent of $S$; here $m_\alpha > 0$, as the source notes right after (1.10).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the statement is about a random recursion; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 The proof is not yet broken down into graph pages; it needs:
 
