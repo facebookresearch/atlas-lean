@@ -14,14 +14,11 @@ In particular the full sequence converges pointwise almost everywhere on $A$.
 - [The space $L^p$ of a measure](../../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
 - [Measurable function](../../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Carathéodory measurable set](../../../measures/carath-odory-measurability-for-outer-measures/carath-odory-measurable-sets/is-caratheodory.md): integrate on the measurable sets for the given outer measure, restricted to $A$.
 
 ## Proof depends on
 
-- [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-
-## Expansion
-
-Attach the almost-everywhere bound by the essential norm of each difference, as used in Kinnunen, Lemma 1.44 and Remark 1.52, pp. 22–23 and 26.
+- [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): for each $k,m\ge1$, remove the null set where $|f_k-f|>\|f_k-f\|_\infty+1/m$. Their countable union is null. Off it every difference is bounded by its essential norm, simultaneously for all $k$, so norm convergence gives uniform convergence there.
 
 ## Sources
 

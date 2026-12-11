@@ -16,14 +16,13 @@ The right side is the essential supremum of $|f|$, and the limit is in $[0,\inft
 - [Essential supremum of a function](../ess-sup.md)
 - [Measure](../../../measures/measures-and-countable-additivity/measures/measure.md)
 - [Lebesgue integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Carathéodory measurable set](../../../measures/carath-odory-measurability-for-outer-measures/carath-odory-measurable-sets/is-caratheodory.md): integrate on the measurable sets for the given outer measure, restricted to $A$.
 
 ## Proof depends on
 
 - [Monotonicity of the integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
-
-## Expansion
-
-Attach the superlevel-set estimates and the upper bound from the finite moment used in Kinnunen’s Theorem 1.49, p. 24.
+- [Integral of a constant on a set](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): for $0<t<M=\|f\|_\infty$, the positive mass $m$ of $\{|f|>t\}$ satisfies $t^q m\le\int_A|f|^q$ and $t^p m\le\int_A|f|^p$. The first bound, or finite total mass, makes $m$ finite; $m^{1/p}\to1$ gives the lower limit.
+- [Monotonicity of the integral almost everywhere](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): for $0<M<\infty$ and $p>q$, integrate $|f|^p\le M^{p-q}|f|^q$ almost everywhere. Under the finite-measure alternative use $\|f\|_p\le M\mu(A)^{1/p}$. If $M=\infty$ only the lower bound is needed; if $M=0$ all norms vanish.
 
 ## Sources
 
