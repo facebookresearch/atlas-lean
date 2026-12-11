@@ -36,6 +36,8 @@ coinvariants.
 
 * `IsPGroup.eq_zero_of_forall_smul_eq_self_imp_eq_zero`
 * `IsPGroup.eq_zero_of_closure_smul_sub_eq_top`
+* `IsPGroup.eq_zero_of_invariants_or_coinvariants`: both assertions together, for a `p`-primary
+  `A`.
 -/
 
 @[expose] public section
@@ -199,5 +201,24 @@ theorem eq_zero_of_closure_smul_sub_eq_top (hG : IsPGroup p G) {n : ℕ}
       exact ⟨z, by rw [pow_succ, mul_smul, hz, hy]⟩
   obtain ⟨y, hy⟩ := hdiv n a
   rw [← hy, hexp]
+
+/-- **Modules over a finite `p`-group with no invariants or no coinvariants are zero.** Let `p` be
+a prime, `G` a finite `p`-group and `A` an abelian group on which `G` acts by additive maps, every
+element of which has `p`-power order. If `0` is the only `G`-invariant element of `A`, then
+`A = 0`. If moreover `pⁿ A = 0` for some `n` and the elements `g • a - a` generate `A`, that is, the
+coinvariants `A / I_G A` vanish, then `A = 0`.
+
+Source: J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
+edition, version 2.3 (May 2020), Chapter I, §6, Proposition (1.6.12) and its proof, p. 70, which
+states both assertions for every `p`-primary `A`. The bounded exponent in the second assertion is
+added here, as that assertion fails without it: `{±1}` acting on `ℚ₂/ℤ₂` by `a ↦ -a` has vanishing
+coinvariants. -/
+theorem eq_zero_of_invariants_or_coinvariants (hG : IsPGroup p G)
+    (hprim : ∀ a : A, ∃ n : ℕ, p ^ n • a = 0) :
+    ((∀ a : A, (∀ g : G, g • a = a) → a = 0) → ∀ a : A, a = 0) ∧
+      ∀ n : ℕ, (∀ a : A, p ^ n • a = 0) →
+        AddSubgroup.closure {x : A | ∃ (g : G) (a : A), x = g • a - a} = ⊤ → ∀ a : A, a = 0 :=
+  ⟨fun hfix => eq_zero_of_forall_smul_eq_self_imp_eq_zero hG hprim hfix,
+    fun _ hexp hcoinv => eq_zero_of_closure_smul_sub_eq_top hG hexp hcoinv⟩
 
 end IsPGroup
