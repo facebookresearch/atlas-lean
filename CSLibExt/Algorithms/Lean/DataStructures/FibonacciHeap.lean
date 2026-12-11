@@ -209,6 +209,25 @@ public theorem Valid.degree_lt_card [LE α] {tree : FibonacciTree α} (valid : V
       simp only [FibonacciTree.degree, FibonacciTree.elements, Multiset.card_cons]
       omega
 
+/-- **Attaching a child whose root is at least the parent's root preserves validity.** Let
+$\alpha$ be preordered, and let $p$ and $c$ be valid Fibonacci trees with the root of $p$ at most
+the root of $c$. Then the tree with the root of $p$, stored degree one more than that of $p$, and
+children $c$ followed by the children of $p$ is valid. -/
+private theorem Valid.node_cons [Preorder α] {parent child : FibonacciTree α}
+    (parent_valid : Valid parent) (child_valid : Valid child)
+    (root_le : parent.root ≤ child.root) :
+    Valid (.node (parent.degree + 1) parent.root (child :: parent.children)) := by
+  cases parent
+  constructor
+  · exact List.forall_mem_cons.mpr
+      ⟨child_valid, fun _ member => parent_valid.child_valid member⟩
+  · rw [List.length_cons, parent_valid.degree_eq]
+  · intro value member
+    rw [elements, List.map_cons, List.sum_cons, ← Multiset.add_cons] at member
+    rcases Multiset.mem_add.mp member with in_child | in_parent
+    · exact root_le.trans (child_valid.root_le in_child)
+    · exact parent_valid.root_le (by rwa [elements])
+
 /-- **Linking preserves validity of Fibonacci trees.** If $s$ and $t$ are valid Fibonacci trees
 over a linearly ordered type, then the link of $s$ and $t$ is a valid Fibonacci tree. -/
 public theorem Valid.link [LinearOrder α] {left right : FibonacciTree α}
@@ -216,38 +235,9 @@ public theorem Valid.link [LinearOrder α] {left right : FibonacciTree α}
   rw [FibonacciTree.link]
   split
   · rename_i root_le
-    constructor
-    · intro child member
-      simp only [children, List.mem_cons] at member
-      rcases member with rfl | member
-      · exact right_valid
-      · exact left_valid.child_valid member
-    · simp only [List.length_cons]
-      rw [left_valid.degree_eq]
-    · intro value member
-      have union_member : value ∈ left.elements + right.elements := by
-        rw [← elements_link left right]
-        simpa [FibonacciTree.link, root_le] using member
-      rcases Multiset.mem_add.mp union_member with member | member
-      · exact left_valid.root_le member
-      · exact root_le.trans (right_valid.root_le member)
+    exact left_valid.node_cons right_valid root_le
   · rename_i not_le
-    have root_le : right.root ≤ left.root := le_of_not_ge not_le
-    constructor
-    · intro child member
-      simp only [children, List.mem_cons] at member
-      rcases member with rfl | member
-      · exact left_valid
-      · exact right_valid.child_valid member
-    · simp only [List.length_cons]
-      rw [right_valid.degree_eq]
-    · intro value member
-      have union_member : value ∈ left.elements + right.elements := by
-        rw [← elements_link left right]
-        simpa [FibonacciTree.link, not_le] using member
-      rcases Multiset.mem_add.mp union_member with member | member
-      · exact root_le.trans (left_valid.root_le member)
-      · exact right_valid.root_le member
+    exact right_valid.node_cons left_valid (le_of_not_ge not_le)
 
 end FibonacciTree
 
@@ -703,13 +693,20 @@ public theorem removeMinTree_spec [LinearOrder α]
             · exact le_rfl
             · exact (le_of_not_gt less).trans (tail_spec.2.2.2 current member)
 
+/-- **A lower bound on the roots of a valid forest bounds all its elements.** Let $\alpha$ be
+preordered and let $F$ be a valid Fibonacci forest over $\alpha$. If $m$ is at most the root of
+every tree of $F$, then $m \le v$ for every value $v$ in the multiset represented by $F$. -/
+private theorem le_of_le_roots [Preorder α] {trees : List (FibonacciTree α)} {bound value : α}
+    (valid : Valid trees) (le_roots : ∀ tree ∈ trees, bound ≤ tree.root)
+    (member : value ∈ elements trees) : bound ≤ value := by
+  rcases mem_elements_iff.mp member with ⟨tree, tree_mem, value_mem⟩
+  exact (le_roots tree tree_mem).trans ((valid tree tree_mem).root_le value_mem)
+
 theorem removeMinTree_root_le [LinearOrder α] {trees : List (FibonacciTree α)}
     {minimum : FibonacciTree α} {rest : List (FibonacciTree α)}
     (valid : Valid trees) (result : removeMinTree trees = some (minimum, rest))
-    {value : α} (member : value ∈ elements trees) : minimum.root ≤ value := by
-  have spec := removeMinTree_spec result
-  rcases mem_elements_iff.mp member with ⟨tree, tree_mem, value_mem⟩
-  exact (spec.2.2.2 tree tree_mem).trans ((valid tree tree_mem).root_le value_mem)
+    {value : α} (member : value ∈ elements trees) : minimum.root ≤ value :=
+  le_of_le_roots valid (removeMinTree_spec result).2.2.2 member
 
 theorem root_cons_elements_children (tree : FibonacciTree α) :
     tree.root ::ₘ elements tree.children = tree.elements := by
@@ -917,10 +914,8 @@ public theorem findMin_le [LinearOrder α] {heap : FibonacciHeap α} {minimum va
   have min_root : FibonacciForest.minRoot heap.trees = some minimum := by
     rw [← heap.min_eq]
     exact result
-  have spec := FibonacciForest.minRoot_spec min_root
   change value ∈ FibonacciForest.elements heap.trees at member
-  rcases FibonacciForest.mem_elements_iff.mp member with ⟨tree, tree_member, value_member⟩
-  exact (spec.2 tree tree_member).trans ((heap.valid tree tree_member).root_le value_member)
+  exact FibonacciForest.le_of_le_roots heap.valid (FibonacciForest.minRoot_spec min_root).2 member
 
 theorem deleteMin_partition [LinearOrder α] {heap : FibonacciHeap α} {minimum : α}
     {rest : FibonacciHeap α} (result : heap.deleteMin = some (minimum, rest)) :
