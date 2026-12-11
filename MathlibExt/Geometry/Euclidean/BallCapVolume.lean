@@ -9,6 +9,7 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -42,7 +43,7 @@ theorem unitBall_cap_volume_ratio_le {E : Type*} [NormedAddCommGroup E] [InnerPr
   let T := (fun x : E => -x) ⁻¹' S
   let B := closedBall (0 : E) (Real.sqrt (1 - h ^ 2))
   have hr : 0 ≤ 1 - h ^ 2 := by nlinarith [mul_nonneg (sub_nonneg.mpr h₁) (by linarith : 0 ≤ 1 + h)]
-  have huu : ⟪u, u⟫_ℝ = 1 := by simp [real_inner_self_eq_norm_sq, hu]
+  have huu : ⟪u, u⟫_ℝ = 1 := by simp [hu]
   have hS (x : E) (hx : x ∈ S) : 0 < ⟪u, x⟫_ℝ ∧ x ∈ B := by
     obtain ⟨hball, hcut⟩ := hx
     change h < ⟪u, h • u + x⟫_ℝ at hcut
