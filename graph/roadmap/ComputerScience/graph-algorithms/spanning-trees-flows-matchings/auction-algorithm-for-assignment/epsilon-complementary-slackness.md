@@ -8,7 +8,9 @@ $$
 
 The induced row potentials are $u_i = \min_k (c(i,k) + p(k))$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Dual certificate for the assignment problem](../dual-certificate-for-the-assignment-problem.md)
 
