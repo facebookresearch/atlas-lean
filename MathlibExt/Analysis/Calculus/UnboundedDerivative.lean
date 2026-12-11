@@ -29,9 +29,10 @@ A real interval $S$ is bounded if and only if the following holds for every pair
 functions $f,g$: if $f$ has derivative $g(x)$ at every $x\in S$ relative to $S$, and $g(S)$
 is bounded, then $f(S)$ is bounded.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.10 and its remark, p. 169, concern bounded open intervals and the importance of
-boundedness; this characterization for all intervals using relative derivatives is derived here. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.10 and its remark, p. 169,
+concern bounded open intervals and the importance of boundedness; this characterization for all
+intervals using relative derivatives is derived here. -/
 theorem isBounded_iff_bounded_images_of_bounded_derivatives {s : Set ℝ} (hs : s.OrdConnected) :
     IsBounded s ↔ ∀ f g : ℝ → ℝ, (∀ x ∈ s, HasDerivWithinAt f (g x) s x) →
       IsBounded (g '' s) → IsBounded (f '' s) := by
@@ -55,8 +56,8 @@ theorem isBounded_iff_bounded_images_of_bounded_derivatives {s : Set ℝ} (hs : 
 If a real function $f$ is differentiable on $(a,b)$ and its image there is unbounded, the image
 of $(a,b)$ under $f'$ is unbounded as well.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.10, p. 169. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.10, p. 169. -/
 theorem not_isBounded_deriv_image_Ioo {a b : ℝ} {f : ℝ → ℝ} (hd : DifferentiableOn ℝ f (Ioo a b))
     (hu : ¬ IsBounded (f '' Ioo a b)) : ¬ IsBounded (deriv f '' Ioo a b) := by
   intro hb
@@ -86,8 +87,8 @@ both $f$ and $f'$ are unbounded on every open subinterval extending from that en
 interior point. The endpoint is the same for all such subintervals.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.10, p. 169, gives unboundedness of the derivative on the whole interval; localization
-at a common endpoint is derived here. -/
+Exercise 4.2.10 (posed as an exercise), p. 169, asks for unboundedness of the derivative on the
+whole interval; localization at a common endpoint is derived here. -/
 theorem unbounded_function_and_deriv_near_same_endpoint {a b : ℝ} {f : ℝ → ℝ}
     (hd : DifferentiableOn ℝ f (Ioo a b)) (hu : ¬ IsBounded (f '' Ioo a b)) :
     (∀ c ∈ Ioo a b, ¬ IsBounded (f '' Ioo a c) ∧ ¬ IsBounded (deriv f '' Ioo a c)) ∨
