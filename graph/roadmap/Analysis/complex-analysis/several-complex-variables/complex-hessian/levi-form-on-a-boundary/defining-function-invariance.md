@@ -13,8 +13,8 @@ At a point $p$ of the smooth boundary of an open set $U\subseteq\mathbb C^n$, an
 
 ## Expansion
 
-Attach the smooth positive-factor comparison for two defining functions of the same side (§2.2, Exercise 2.2.2(a), p. 56, and the hint to Exercise 2.2.4, p. 59) used on the common complex tangent in Proposition 2.3.6 and Exercise 2.3.8, p. 68.
+Attach a proof of the same-side invariance stated in Proposition 2.3.6; its proof is posed as an exercise in Exercise 2.3.8, p. 68.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.3, Proposition 2.3.6 and Exercise 2.3.8, p. 68; see also the sign convention in Definition 2.3.5, p. 66.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*, v4.5, §2.3, Definition 2.3.5, p. 66, and Proposition 2.3.6, p. 68](https://www.jirka.org/scv/scv.pdf#page=66). The proposition states invariance for the chosen side; its proof is posed as an exercise in Exercise 2.3.8, p. 68. The nonvanishing-factor comparison is posed as an exercise in §2.2, Exercise 2.2.2(a), p. 56; positivity for the same side appears in the hint to Exercise 2.2.4, p. 59.
