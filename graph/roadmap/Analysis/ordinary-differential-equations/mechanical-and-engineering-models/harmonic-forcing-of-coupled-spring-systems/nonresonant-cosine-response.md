@@ -20,4 +20,4 @@ where $I$ is the identity matrix of the same size as $A$.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §3.6.3, p. 159, equation (3.4) and the calculation of the coefficient vector before Example 3.6.3.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §3.6.3, p. 159, equation (3.4) and the calculation of the coefficient vector before Example 3.6.3, carried out there for the undamped mass–spring matrices $A=M^{-1}K$ of §3.6.1, pp. 152–153 (only real negative or zero eigenvalues); the same calculation for an arbitrary real square matrix $A$ is derived here.
