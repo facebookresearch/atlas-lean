@@ -192,7 +192,7 @@ theorem ncard_crossingSquares (q : QuadraticDelay) (hc : q.c ≠ 0) :
   have heq : {u : ℝ | 0 < u ∧ ∃ τ ≥ 0, q.characteristic τ (√u * I) = 0} =
       {u : ℝ | 0 < u ∧ 1 * u ^ 2 + α * u + β = 0} := by
     ext u
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     apply and_congr_right
     intro hu
     have hw := Real.sqrt_pos.mpr hu

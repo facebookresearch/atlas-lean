@@ -103,7 +103,7 @@ private theorem delayed_ne (q : QuadraticDelay) {ω : ℝ} (hc : 0 < q.c) (hω :
 
 /-- For a positive equilibrium `(x,y)` with positive harvests `h,k`, assume the two strict
 zero-delay inequalities. Writing `α = a₁² - 2a₂ - a₃²`, `β = a₂² - a₄²`, and
-`u± = (-α ± √(α² - 4β))/2`, one has `0 < lo < hi`. At every `ω > 0` and `τ ≥ 0`, the pair
+`u± = (-α ± √(α² - 4β))/2`, one has `0 < u₋ < u₊`. At every `ω > 0` and `τ ≥ 0`, the pair
 `±iω` is characteristic exactly when `ω²` is one of these values and
 `τ = (phase(ω) + 2πn)/ω` for a natural `n`. Other parameters may be arbitrary reals.
 
@@ -117,7 +117,7 @@ theorem criticalDelays (r a b c d h k x y : ℝ) (hx : 0 < x) (hy : 0 < y) (hh :
     let lo := (-α - √(α ^ 2 - 4 * β)) / 2
     let hi := (-α + √(α ^ 2 - 4 * β)) / 2
     0 < q.a + q.c → 0 < q.b + q.d →
-      0 < lo ∧ lo < hi ∧ ∀ ω > 0, ∀ τ ≥ 0,
+      0 < lo ∧ lo < hi ∧ ∀ ω > (0 : ℝ), ∀ τ ≥ (0 : ℝ),
         (q.characteristic τ (ω * I) = 0 ∧ q.characteristic τ (-(ω * I)) = 0) ↔
         (ω ^ 2 = lo ∨ ω ^ 2 = hi) ∧ ∃ n : ℕ, τ = (q.phase ω + n * (2 * Real.pi)) / ω := by
   intro q α β lo hi hac hbd
@@ -149,14 +149,12 @@ theorem criticalDelays (r a b c d h k x y : ℝ) (hx : 0 < x) (hy : 0 < y) (hh :
   refine ⟨hl.1, by dsimp [lo, hi]; linarith [Real.sqrt_pos.mpr hΔ], ?_⟩
   intro ω hω τ hτ
   have hmem := Set.ext_iff.mp hset (ω ^ 2)
-  simp only [Set.mem_setOf_eq, sq_pos_of_pos hω, true_and, Set.mem_insert_iff,
+  simp only [Set.mem_ofPred_eq, sq_pos_of_pos hω, true_and, Set.mem_insert_iff,
     Set.mem_singleton_iff] at hmem
-  have hstar := q.characteristic_conj τ (ω * I)
-  simp [Complex.star_def] at hstar
   have hpair : (q.characteristic τ (ω * I) = 0 ∧ q.characteristic τ (-(ω * I)) = 0) ↔
       q.characteristic τ (ω * I) = 0 := by
     refine ⟨And.left, fun H => ⟨H, ?_⟩⟩
-    simpa [H] using hstar
+    simpa [H] using q.characteristic_conj τ (ω * I)
   rw [hpair, q.imaginaryRoot_iff hω hτ (delayed_ne q hC hω), hmem]
 
 /-- At a critical delay `τ` for a positive frequency `ω`, let `u` be another root of the
