@@ -8,5 +8,5 @@ This specifies a submodule even when $M$ and $D$ have no monoid operations. It m
 
 ## Sources
 
-- R. Hazrat, [*Graded Rings and Graded Grothendieck Groups*](https://arxiv.org/pdf/1405.5071v4), arXiv:1405.5071v4 (2 February 2016), §1.1.2, first display on p. 15, for gathering the components of a group-graded ring over the fibers of a group homomorphism, with zero component for an empty fiber. The pinned submodule definition requires only a labeling of a set.
+- R. Hazrat, [*Graded Rings and Graded Grothendieck Groups*](https://arxiv.org/pdf/1405.5071v4), arXiv:1405.5071v4 (2 February 2016), §1.1.2, first display on p. 15, for gathering components along a homomorphism of abelian grading groups, with zero component for an empty fiber. The pinned submodule definition requires only a labeling of a set.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [AddMonoidAlgebra.gradeBy](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MonoidAlgebra/Grading.lean#L49 "AddMonoidAlgebra.gradeBy").

@@ -26,4 +26,4 @@ The natural degree of a monoid-algebra term is its exponent. A degree map can gr
 
 ## Sources
 
-- R. Hazrat, [*Graded Rings and Graded Grothendieck Groups*](https://arxiv.org/pdf/1405.5071v4), arXiv:1405.5071v4 (2 February 2016), §1.1.1, pp. 11–12, including Example 1.1.2, and §1.1.2, opening display on p. 15, for rings graded by groups.
+- R. Hazrat, [*Graded Rings and Graded Grothendieck Groups*](https://arxiv.org/pdf/1405.5071v4), arXiv:1405.5071v4 (2 February 2016), §1.1.1, pp. 11–12, including Example 1.1.2, and §1.1.2, opening display on p. 15, for the integral group-ring example and, for grading and regrouping in general, the abelian grading-group setting of the introduction (pp. 6, 8–9). The linked Mathlib results also allow noncommutative grading monoids.

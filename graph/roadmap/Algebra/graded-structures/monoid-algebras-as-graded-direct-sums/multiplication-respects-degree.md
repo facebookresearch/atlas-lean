@@ -4,5 +4,5 @@ Let $R$ be a commutative semiring with identity, let $M,D$ be monoids written ad
 
 ## Sources
 
-- R. Hazrat, [*Graded Rings and Graded Grothendieck Groups*](https://arxiv.org/pdf/1405.5071v4), arXiv:1405.5071v4 (2 February 2016), §1.1.1, definition and Proposition 1.1.1(1), pp. 11–12; §1.1.2, opening construction, p. 15, for the corresponding multiplication and identity conditions for group-graded rings. These passages do not state the full monoid and semiring generality.
+- R. Hazrat, [*Graded Rings and Graded Grothendieck Groups*](https://arxiv.org/pdf/1405.5071v4), arXiv:1405.5071v4 (2 February 2016), §1.1.1, definition and Proposition 1.1.1(1), pp. 11–12; §1.1.2, opening construction, p. 15, for multiplication and the degree of the identity in the book’s abelian grading-group setting (§1.1.1, p. 11). These passages do not state the full monoid and semiring generality.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [AddMonoidAlgebra.gradeBy.gradedMonoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MonoidAlgebra/Grading.lean#L89 "AddMonoidAlgebra.gradeBy.gradedMonoid").

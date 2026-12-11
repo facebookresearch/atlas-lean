@@ -8,5 +8,5 @@ is bijective. In other words, each element has exactly one finitely supported fa
 
 ## Sources
 
-- R. Hazrat, [*Graded Rings and Graded Grothendieck Groups*](https://arxiv.org/pdf/1405.5071v4), arXiv:1405.5071v4 (2 February 2016), Example 1.1.2, p. 12, for the direct-sum decomposition of an integral group ring, and §1.1.2, p. 15, for the direct-sum description after applying a group homomorphism to the degrees. The declaration treats monoid exponents and degrees.
+- R. Hazrat, [*Graded Rings and Graded Grothendieck Groups*](https://arxiv.org/pdf/1405.5071v4), arXiv:1405.5071v4 (2 February 2016), Example 1.1.2, p. 12, for the direct-sum decomposition of an integral group ring, and §1.1.2, p. 15, for the direct-sum description after applying a homomorphism of abelian grading groups. The declaration treats monoid exponents and degrees.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [AddMonoidAlgebra.gradeBy.isInternal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MonoidAlgebra/Grading.lean#L187 "AddMonoidAlgebra.gradeBy.isInternal").
