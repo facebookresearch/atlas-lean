@@ -9,11 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Group.Prod
 public import Mathlib.Algebra.Group.Units.Equiv
-public import Mathlib.Data.Finset.Disjoint
-public import Mathlib.Data.Finset.Image
-public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Directed figures and decipherable directed figure codes
@@ -68,9 +64,9 @@ namespace Cslib
 a finite nonempty domain `D ⊆ ℤ²`, a start point `b ∈ ℤ²`, an end point `e ∈ ℤ²` and a labelling
 `ℓ : D → α`; the start and end points need not lie in `D`. The one value with an empty domain is
 the empty figure `ε = (∅, (0, 0), (0, 0), {})`, `DirectedFigure.empty` (see
-`DirectedFigure.domain_eq_empty_iff`). The labelling is stored as
-`label`, which is `some (ℓ p)` at a point `p ∈ D` and `none` elsewhere. Equality of directed
-figures up to translation is `DirectedFigure.translationSetoid`.
+`DirectedFigure.domain_eq_empty_iff`). The labelling is stored as `label`, which is `some (ℓ p)`
+at a point `p ∈ D` and `none` elsewhere. Equality of directed figures up to translation is
+`DirectedFigure.translationSetoid`.
 Source: W. Moczurad, *Decidability of multiset, set and numerically decipherable directed figure
 codes*, DMTCS 19(1) (2017), paper 11, doi:10.23638/DMTCS-19-1-11 (arXiv:1604.02167v3),
 Definition 1, after M. Kolarz and W. Moczurad, DMTCS 11(2) (2009). -/
