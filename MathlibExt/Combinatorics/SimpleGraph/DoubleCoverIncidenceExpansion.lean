@@ -54,7 +54,7 @@ private theorem incoming (v : V) :
   grind [SimpleGraph.adj_comm]
 
 /-- **Sizes and degrees of the incidence graph.** For a finite $d$-regular simple graph on $N$
-vertices, the double cover has $Nd$ ordered edges and $2N$ tagged endpoints. In their incidence
+vertices, the double cover has $Nd$ ordered edges and $2N$ tagged vertices. In their incidence
 graph every edge sees two endpoints and every tagged vertex is incident to $d$ edges.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
