@@ -529,9 +529,9 @@ hyper-Fibonacci numbers. For every natural number $m \ge 1$ there is a natural n
 that for every $n \ge N$ the $m \times m$ Toeplitz matrix with entry $W^{(m-1)}_{p,n+i-j}$ in row
 $i$ and column $j$ ($0 \le i, j < m$) has positive determinant.
 
-Source: The eventual strict positivity of the boundary-size Toeplitz determinant is proved here.
-See also A. Taane, I.-E. Djellas and M. Mekkaoui, *Total Positivity of Toeplitz Matrices Involving
-Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5. -/
+Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
+Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
+Sequences 29 (2026), Article 26.2.5, Theorem 8 (`jis-2026-26.2.5-thm-8`). -/
 public theorem generalizedHyperFibonacci_toeplitz_det_eventually_pos (p a b : ℤ)
     (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (m : ℕ) (hm : 1 ≤ m) :
     ∃ N : ℕ, ∀ n ≥ N, 0 < (Matrix.of fun i j : Fin m =>
