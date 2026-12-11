@@ -30,7 +30,7 @@ private theorem radius_of_max {n : ℕ} {M : Matrix (Fin n) (Fin n) ℂ} {r : �
   have nr : (‖(r : ℂ)‖₊ : ℝ≥0∞) = ENNReal.ofReal r := by
     apply ENNReal.coe_inj.mpr
     apply NNReal.eq
-    simp [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr, Real.coe_toNNReal _ hr]
+    simp [Real.norm_eq_abs, abs_of_nonneg hr, Real.coe_toNNReal _ hr]
   have eq : spectralRadius ℂ M = ENNReal.ofReal r := by
     rw [spectralRadius_eq_of_unital]
     apply le_antisymm

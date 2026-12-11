@@ -47,5 +47,15 @@ example : ¬ ∀ᶠ t : ℝ in 𝓝 0, ∀ z ∈ spectrum ℂ (Matrix.diagonal !
   intro h
   have h₀ : ∀ z ∈ spectrum ℂ (Matrix.diagonal ![(2 : ℂ), (1 + (0 : ℝ) : ℝ)]),
       ‖z‖ ≤ 1 + (0 : ℝ) := mem_of_mem_nhds h
-  have two := h₀ 2 (by rw [Matrix.spectrum_diagonal]; exact ⟨0, rfl⟩)
+  have two := h₀ 2 (by rw [spectrum_diagonal]; exact ⟨0, rfl⟩)
   norm_num at two
+
+-- In one stage with unit fertility and zero baseline transition, R₀(u) = 1 / (1 - u).
+open scoped Matrix.Norms.Operator in
+example : let F : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let R₀ := fun U : Matrix (Fin 1) (Fin 1) ℝ =>
+      (spectralRadius ℂ ((F * (1 - U)⁻¹).map (algebraMap ℝ ℂ))).toReal
+    fderiv ℝ (fderiv ℝ R₀) 0 (Matrix.single 0 0 1) (Matrix.single 0 0 1) = 2 := by
+  have h := PopulationGrowth.single_offspring_reproductive_hessian (n := 0) 1 0
+    (fun i _ hi => (hi (Subsingleton.elim i 0)).elim) (by simp) (by simp)
+  simpa using h.2 0 0 0 0

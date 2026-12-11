@@ -128,7 +128,7 @@ Sources: E. Shyu and H. Caswell, *Calculating second derivatives of population g
 for ecology and evolution* (2014), equations (12), (25), (38), (42) and (44),
 doi:10.1111/2041-210X.12179; H. Caswell, *Matrix Population Models*, 2nd ed. (2001), §9.7.
 The group-inverse and direction-pair formulations are derived here. -/
-theorem simple_growth_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w : Fin n → ℝ)
+theorem simple_eigenvalue_sensitivities (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w : Fin n → ℝ)
     (hs : A.charpoly.rootMultiplicity lam = 1) (hw : A *ᵥ w = lam • w)
     (hv : v ᵥ* A = lam • v) (hn : v ⬝ᵥ w = 1) :
     let P := vecMulVec w v
@@ -187,8 +187,9 @@ theorem normalized_branches (A : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w : 
       L 0 = lam ∧ W 0 = w ∧ V 0 = v ∧ ContDiffAt ℝ 2 L 0 ∧ ContDiffAt ℝ 2 W 0 ∧
       ContDiffAt ℝ 2 V 0 ∧ ∀ᶠ H in 𝓝 0, (A + H) *ᵥ W H = L H • W H ∧
         V H ᵥ* (A + H) = L H • V H ∧ (1 : Fin n → ℝ) ⬝ᵥ W H = 1 ∧ V H ⬝ᵥ W H = 1 := by
-  obtain ⟨L, W, l0, w0, hl, hwreg, right, _⟩ := simple_growth_sensitivities A lam v w hs hw hv hn
-  obtain ⟨J, Y, _, y0, _, hyreg, left, _⟩ := simple_growth_sensitivities Aᵀ lam w v
+  obtain ⟨L, W, l0, w0, hl, hwreg, right, _⟩ :=
+    simple_eigenvalue_sensitivities A lam v w hs hw hv hn
+  obtain ⟨J, Y, _, y0, _, hyreg, left, _⟩ := simple_eigenvalue_sensitivities Aᵀ lam w v
     (by simpa using hs) (by simpa [mulVec_transpose] using hv)
     (by simpa [vecMul_transpose] using hw) ((dotProduct_comm w v).trans hn)
   let T := (Matrix.transposeLinearEquiv (Fin n) (Fin n) ℝ ℝ).toLinearMap.toContinuousLinearMap
