@@ -11,6 +11,7 @@ Rings and modules satisfying the descending chain condition: Artinian modules an
 - [An Artinian ring has only finitely many prime ideals](artinian-finitely-many-primes.md)
 - [The Jacobson radical of an Artinian ring is nilpotent](artinian-jacobson-radical-nilpotent.md)
 - [A module has finite length iff it is both Artinian and Noetherian](finite-length-iff-artinian-noetherian.md)
+- [Localizing a finite-length module at its support](localizing-a-finite-length-module-at-its-support/README.md)
 - [Akizuki–Hopkins theorem](akizuki-hopkins-theorem.md)
 - [A ring is Artinian iff it has finite length as a module over itself](artinian-iff-finite-length.md)
 - [Local decomposition for finitely many maximal ideals and a nil Jacobson radical](product-of-localizations-finitely-many-maximal.md)
