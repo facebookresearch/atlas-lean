@@ -59,4 +59,27 @@ example : Picking {0, 1, 2, 3} q₁ q₂ [(0, true), (0, false), (1, false), (2,
 example : minimumWeight ({()} : Finset Unit) ({.leaf ()} : Drawing Unit) {.leaf ()} = 0 :=
   (singleton_characterization ()).2
 
+private def edgeNetwork : Network Bool where
+  V := Bool
+  graph := ⊤
+  connected := SimpleGraph.connected_top
+  label := {
+    toFun := fun b => ⟨b, by rw [SimpleGraph.ncard_neighborSet]; cases b <;> decide⟩
+    invFun := Subtype.val
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl }
+  binary := by intro b; rw [SimpleGraph.ncard_neighborSet]; cases b <;> decide
+
+-- The edge and the forest of its two isolated endpoints share a displaying tree.
+example : hybridNumber edge isolates = 0 := by
+  have ht : edgeNetwork.graph.IsTree := ⟨edgeNetwork.connected,
+    .of_card_le_two (by change ENat.card Bool ≤ 2; simp)⟩
+  have hc : edgeNetwork.ComponentImage (.node (.leaf true) (.leaf false)) ({true} ∪ {false}) :=
+    ⟨true, {true}, {false}, ⟨rfl, rfl⟩, .leaf (by decide), by decide, rfl⟩
+  have he : edgeNetwork.ForestImage edge (({true} ∪ {false}) ∪ ∅) :=
+    .cons hc .empty (by simp)
+  have hi : edgeNetwork.ForestImage isolates ({false} ∪ ({true} ∪ ∅)) :=
+    .cons (t := .leaf false) rfl (.cons (t := .leaf true) rfl .empty (by simp)) (by simp)
+  exact hybridNumber_eq_zero_of_tree_display edgeNetwork ht he hi
+
 end
