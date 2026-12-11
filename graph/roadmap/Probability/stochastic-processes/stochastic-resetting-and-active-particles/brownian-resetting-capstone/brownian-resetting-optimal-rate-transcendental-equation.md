@@ -2,7 +2,7 @@
 
 Minimizing $\mathrm{MFPT}(r) = (e^{\sqrt{r/D}\,x_0} - 1)/r$ in the dimensionless variable $z = \sqrt{r/D}\,x_0 > 0$ yields the exact transcendental equation $z/2 = 1 - e^{-z}$ with a unique positive solution $z^* \approx 1.593624$ giving the unique optimal resetting rate $r^* = (z^*)^2 D / x_0^2$.
 
-Fix diffusivity $D > 0$ and initial distance $x_0 > 0$. For a resetting rate $r > 0$, let $\mathrm{MFPT}(r)$ be the mean first-passage time to $0$ of a one-dimensional Brownian motion with diffusivity $D$ started at $x_0$ and subject to Poisson resetting to $x_0$ at rate $r$, and introduce the dimensionless resetting parameter $z = \sqrt{r / D}\,x_0 > 0$ (so $r = D z^2 / x_0^2$). Then
+Fix diffusivity $D > 0$ and initial distance $x_0 > 0$. For a resetting rate $r > 0$, let $\mathrm{MFPT}(r)$ be the mean first-passage time to $0$ of a one-dimensional Brownian motion with diffusivity $D$ started at $x_0$ and subject to independent Poisson resetting to $x_0$ at rate $r$, and introduce the dimensionless resetting parameter $z = \sqrt{r / D}\,x_0 > 0$ (so $r = D z^2 / x_0^2$). Then
 
 $$
 \mathrm{MFPT}(r) = \frac{x_0^2}{D}\,g(z), \qquad g(z) = \frac{e^z - 1}{z^2} \quad (z > 0).
