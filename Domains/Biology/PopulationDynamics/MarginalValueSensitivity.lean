@@ -389,7 +389,8 @@ theorem focal_fitness_deriv (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries
   have hf (j) (hj : j ≠ i) := frozen_derivs hi hj (H.stay x j)
   rw [fitness_deriv h, h.fixed_hasDeriv.deriv, h.travel_hasDeriv.deriv,
     Finset.sum_eq_single_of_mem i (Finset.mem_univ _) (fun j _ hj => by rw [(hf j hj).1, mul_zero]),
-    Finset.sum_eq_single_of_mem i (Finset.mem_univ _) (fun j _ hj => by rw [(hf j hj).2.1, mul_zero])]
+    Finset.sum_eq_single_of_mem i (Finset.mem_univ _)
+      (fun j _ hj => by rw [(hf j hj).2.1, mul_zero])]
   ring
 
 /-- **Homogeneous comparison habitat.** Repeat a single patch type `i` with probability one,
@@ -458,6 +459,8 @@ theorem focal_feedback (h : H.RegularAt x) {i : ι} (hi : H.OnlyPatchVaries x i)
     simp only [homogeneous, meanGain, cycle, meanTravel, Fintype.sum_unique, one_mul, ht] at hratio
     have hcross := (div_eq_div_iff hD.ne' h.duration_pos.ne').mp hratio
     apply (div_eq_div_iff h.duration_pos.ne' h.gain_pos.ne').2
+    change H.gain i (x, H.stay x i) * H.cycle x (H.stay x) =
+      H.meanGain x (H.stay x) * (H.travel i x + H.stay x i) at hcross
     linear_combination -H.weight i * hcross
   have hsingle : (H.homogeneous i s).OnlyPatchVaries x () :=
     fun j hj => (hj (Subsingleton.elim j ())).elim
