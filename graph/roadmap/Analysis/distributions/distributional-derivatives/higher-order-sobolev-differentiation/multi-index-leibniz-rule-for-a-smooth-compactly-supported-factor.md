@@ -21,11 +21,12 @@ Here $\beta\le\alpha$ means $\beta_j\le\alpha_j$ for every coordinate, and $\bin
 
 ## Proof depends on
 
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): for $\varphi\in C_c^\infty(\Omega)$ use $\eta\varphi$ as a test for $D_j u$. Expanding $\partial_j(\eta\varphi)$ gives $\int_\Omega \eta u\,\partial_j\varphi=-\int_\Omega(\eta D_j u+u\partial_j\eta)\varphi$.
+- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): for a test $\varphi$, the smooth product $\eta\varphi$ has compact support in $\Omega$. Test $D_j u$ against this product and expand its classical partial derivative; this gives $\int_\Omega \eta u\,\partial_j\varphi=-\int_\Omega(\eta D_j u+u\partial_j\eta)\varphi$.
 - [Order and commutation of iterated weak partials](order-and-commutation-of-iterated-weak-partials.md): in the induction from $\delta$ to $\delta+e_j$ ($e_j$ is the $j$th unit multi-index), apply the first-order rule to each term. The multiplier $D^\sigma\eta$ is still a smooth test, and the weak factor $D^{\delta-\sigma}u$ still has one derivative available because $|\delta|<k$.
-- [Multi-index binomial coefficient](../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/multi-choose.md): collect terms with final multiplier index $\beta$: their coefficient is $\binom{\delta}{\beta}+\binom{\delta}{\beta-e_j}=\binom{\delta+e_j}{\beta}$ by Pascal’s identity in coordinate $j$, taking coefficients outside the index range as zero.
+- [Pascal's rule for binomial coefficients](../../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md): collect terms with final multiplier index $\beta$: their coefficient is $\binom{\delta}{\beta}+\binom{\delta}{\beta-e_j}=\binom{\delta+e_j}{\beta}$ by Pascal’s identity in coordinate $j$, taking coefficients outside the index range as zero.
 - [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): each classical derivative of $\eta$ vanishes off its compact support and is bounded there by continuity.
 - [Hölder's inequality with an essentially bounded factor](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/e-lp-norm-le-e-lp-norm-mul-e-lp-norm-top.md): each term is a bounded factor times an $L^p$ weak derivative, hence belongs to $L^p(\Omega)$, including when $p=\infty$. This also applies to $\eta u$ itself.
+- [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): the resulting finite sum of $L^p$ functions is in $L^p$ for every exponent under consideration.
 
 ## Sources
 
