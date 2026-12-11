@@ -24,6 +24,16 @@ Addresses in a complete binary tree are strings of left/right choices. The first
 coordinate at which three paths do not all agree determines the displayed rooted triple.
 Comparing these triples on a subset compares the reduced, unordered, leaf-labelled trees:
 a rooted binary tree is determined by its displayed triples, also after restriction.
+
+For the exact family, write `u = 2^k - k - 1`. A label consists of two `u`-bit words
+(row and column) and a rank. The two trees read the row and the column first, respectively.
+Within each row-column cell, one rank peels off at each branching level, in opposite
+orders in the two trees. At most two labels per cell can therefore agree. At each of the
+first `u` levels at most two joint children of any occupied block can remain in an agreement;
+the diagonal cells together attain the resulting bound `2 * 2^u`.
+
+Grafting the 2,048-leaf pair instead gives a different family: projection bounds the number
+of occupied outer leaves, and restriction bounds the contribution of each occupied fiber.
 -/
 
 @[expose] public section
@@ -136,7 +146,7 @@ private theorem swap_swap {u k : ℕ} (x : Labels u k) : swap (swap x) = x := by
 
 private theorem raw_injective {u k : ℕ} (e : Fin (u + (k + 1)) ≃ Word k) :
     Function.Injective (fun x (i : Fin (u + u + k)) => raw e x i) := by
-  rintro ⟨a,b,r⟩ ⟨a',b',r'⟩ h
+  rintro ⟨a, b, r⟩ ⟨a', b', r'⟩ h
   have hr : r = r' := by
     apply e.injective
     funext i
@@ -690,13 +700,13 @@ theorem mast_graft_le {X Y : Type*} [Fintype X] [Fintype Y] {h g k l : ℕ}
 /-- At every positive integer power `m` there exist balanced trees on `n = 2048^m` leaves
 with MAST size at most `32^m = n^(5/11)`. This uses iterated grafts of the 2,048-leaf
 example, a different family from Theorem 4.6.
-Sources: Bordewich et al., arXiv:2005.07357, §3 and Theorem 4.6 (`m = 1`); iteration derived here. -/
+Sources: Bordewich et al., arXiv:2005.07357, §3 (base pair); the iteration is derived here. -/
 theorem exists_graft_power_mast (m : ℕ) (hm : 0 < m) :
     ∃ (X : Type) (F : Fintype X) (h : ℕ) (S T : BalancedTree X h),
       @Fintype.card X F = 2048 ^ m ∧ @mast X F _ _ S T ≤ 32 ^ m ∧
       (32 : ℝ) ^ m = (@Fintype.card X F : ℝ) ^ (5 / 11 : ℝ) := by
   obtain ⟨B, FB, S₀, T₀, n₀, M₀⟩ := exists_exact_mast 3 (by decide)
-  letI : Fintype B := FB
+  let _ : Fintype B := FB
   change Fintype.card B = 2048 at n₀
   change mast S₀ T₀ = 32 at M₀
   have build : ∀ j : ℕ, ∃ (X : Type) (F : Fintype X) (h : ℕ) (S T : BalancedTree X h),
@@ -706,7 +716,7 @@ theorem exists_graft_power_mast (m : ℕ) (hm : 0 < m) :
     | zero => exact ⟨B, FB, _, S₀, T₀, by simpa using n₀, by simpa using M₀.le⟩
     | succ j ih =>
       obtain ⟨X, F, h, S, T, n, M⟩ := ih
-      letI : Fintype X := F
+      let _ : Fintype X := F
       refine ⟨X × B, inferInstance, _, graft S S₀, graft T T₀, ?_, ?_⟩
       · rw [Fintype.card_prod, n, n₀, pow_succ _ (j + 1)]
       · exact (mast_graft_le S T S₀ T₀).trans (by

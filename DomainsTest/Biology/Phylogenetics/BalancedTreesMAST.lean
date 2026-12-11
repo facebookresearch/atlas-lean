@@ -20,6 +20,30 @@ example {X : Type} {h g : ℕ} (S : BalancedTree X h) (T : BalancedTree X g) (x 
   simp only [Finset.mem_singleton] at ha hb
   exact (hab (ha.trans hb.symm)).elim
 
+-- The first bit separates the two cherries; ordering their children is irrelevant.
+private def cherry : BalancedTree Bool 1 where
+  bit b i := if i = 0 then b else false
+  padded _ i hi := by simp [show i ≠ 0 by omega]
+  bijective := by
+    constructor
+    · intro a b eq
+      simpa using congrFun eq 0
+    · intro w
+      refine ⟨w 0, funext (fun i => ?_)⟩
+      have hi : i = 0 := Subsingleton.elim _ _
+      simp [hi]
+
+example : Displays (graft cherry cherry) (false, false) (false, true) (true, false) :=
+  ⟨0, by decide, by simp, rfl, by decide⟩
+
+example : ¬ Displays (graft cherry cherry) (false, false) (true, false) (false, true) := by
+  rintro ⟨i, hi, before, eq, -⟩
+  cases i with
+  | zero => exact Bool.false_ne_true eq
+  | succ i => exact Bool.false_ne_true (before 0 (by omega)).1
+
+example : (5 / 11 : ℝ) < 1 / 2 := by norm_num
+
 -- The first member has two leaves, both retained.
 example : ∃ (X : Type) (F : Fintype X) (S T : BalancedTree X 1),
     @Fintype.card X F = 2 ∧ @mast X F _ _ S T = 2 := exists_exact_mast 1 (by decide)
