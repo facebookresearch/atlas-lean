@@ -23,6 +23,8 @@ import Mathlib.Tactic.NormNum
   and `11`. Its equilibrium satisfying (A0) and (P0) mixes, the uninformative outcome `(6, 6, 6, 6)`
   is not an optimal mechanism outcome, and the conditional value rewards the unused message `10`
   with `5`.
+* The game of the third theorem exists, with four equally likely types of values `0`, `2`, `4` and
+  `6`, and its pooled outcome `(3, 3, 3, 3)` is not an optimal mechanism outcome.
 -/
 
 namespace DomainsTest.Economics.MechanismDesign.EvidenceGameCounterexamples
@@ -94,5 +96,34 @@ example : game4.setValue {0, 2} = 5 := by
   rw [game4.setValue_eq (v := ![0, 3, 10, 11]) (fun _ _ => rfl) (insert_nonempty _ _)]
   simp [game4]
   norm_num
+
+
+/-- The game with types of values `0`, `2`, `4` and `6` and messages `{0, 4}`, `T`, `{4}` and
+`{4, 6}`. -/
+noncomputable def gameBoost : EvidenceGame (Fin 4) where
+  prior _ := 1 / 4
+  prior_pos _ := by norm_num
+  sum_prior := by
+    rw [Fin.sum_univ_four]
+    norm_num
+  messages := ![{0, 2}, {0, 1, 2, 3}, {2}, {2, 3}]
+  mem_messages_self := by decide
+  mem_messages_trans := by
+    intro t s r
+    revert t s r
+    decide
+  payoff t x := -(x - ![0, 2, 4, 6] t) ^ 2
+  isSinglePeaked_mix q hq := isSinglePeaked_sum_quad _ q hq.2
+
+-- The third game's optimal mechanism outcome is `(2, 4, 2, 4)`, and the pooled outcome
+-- `(3, 3, 3, 3)` is not optimal.
+example : gameBoost.IsOptimalMechanismOutcome ![2, 4, 2, 4] :=
+  (isOptimalMechanismOutcome_iff_twoPieces gameBoost (fun _ => rfl) rfl (fun _ _ => rfl) _).2 rfl
+
+example : ¬ gameBoost.IsOptimalMechanismOutcome ![3, 3, 3, 3] := fun h => by
+  have h' := (isOptimalMechanismOutcome_iff_twoPieces gameBoost (fun _ => rfl) rfl
+    (fun _ _ => rfl) _).1 h
+  have := congrFun h' 0
+  norm_num at this
 
 end DomainsTest.Economics.MechanismDesign.EvidenceGameCounterexamples
