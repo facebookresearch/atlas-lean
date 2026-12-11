@@ -29,9 +29,9 @@ namespace MathlibExt.NumberTheory
 and a nonzero square $a$ modulo $p$, put $u=a^{(p+3)/8}$. Take $r=u$ if $u^2=a$, and otherwise take
 $r=2^{(p-1)/4}u$. Then $r^2=a$, and every square root is $r$ or $-r$.
 
-Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
-§12.5, Exercise 12.8, p. 354, <https://shoup.net/ntb/ntb-v2.pdf>. The explicit two-branch
-formula and its verification are derived here in response to the exercise. -/
+Source: posed as an exercise in Victor Shoup, *A Computational Introduction to Number Theory
+and Algebra*, Version 2, §12.5, Exercise 12.8, p. 354, <https://shoup.net/ntb/ntb-v2.pdf>. The
+explicit two-branch formula and both conclusions about it are derived here. -/
 public theorem square_root_five_mod_eight {p : ℕ} [Fact p.Prime] (hp : p % 8 = 5)
     (a : ZMod p) (ha : a ≠ 0) (hs : IsSquare a) :
     let u := a ^ ((p + 3) / 8)
