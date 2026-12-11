@@ -159,7 +159,7 @@ theorem quadraticLayer_crossing (w : ℝ) :
   rw [quadraticFast, add_zero, sub_eq_zero, sq_eq_sq_iff_eq_or_eq_neg]
 
 /-- For the truncated voltage field at arbitrary current, there are no fast equilibria if
-`I > w²`, a double root at zero if `I = w²`, and two voltages `±√(w² - I)` if `I < w²`.
+`I > w²`; if `I = w²`, the unique voltage is zero; if `I < w²`, the two voltages are `±√(w² - I)`.
 Hypotheses: `v,w,I` are real; recovery is frozen and the fast remainder is zero.
 Sources: A. Franci, G. Drion, V. Seutin and R. Sepulchre, *A Novel Phase Portrait to Understand
 Neuronal Excitability*, arXiv:1112.2588v1, §3 and supplement (S9a); the root formula is derived
