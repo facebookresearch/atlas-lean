@@ -134,29 +134,28 @@ surplus, and $\hat x$ a Nash equilibrium of the emissions game. Write
 $v_i^* = B_i(x_i^*) - \alpha_i X^*$ and $\hat v_i = B_i(\hat x_i) - \alpha_i \hat X$ for country
 $i$'s net benefits there, where $X$ is the global emissions and $X_{-i}$ the emissions of the
 countries other than $i$. Then:
-1. for every $i$,
-   $$v_i^* - \hat v_i = \alpha_i\bigl(\hat X_{-i} - X_{-i}^*\bigr)
-   + \Bigl(\alpha_i(\hat x_i - x_i^*) - \int_{x_i^*}^{\hat x_i} B_i'(z)\, dz\Bigr),$$
-   where the first term is positive and the second is negative;
+1. for every $i$, $v_i^* - \hat v_i$ is the sum of the positive term
+   $\alpha_i(\hat X_{-i} - X_{-i}^*)$ and the negative term
+   $\alpha_i(\hat x_i - x_i^*) - \int_{x_i^*}^{\hat x_i} B_i'(z)\, dz$;
 2. if all countries have the same benefit $B$, the same marginal damage $\alpha$ and the same
    interval $U$ of emissions, then all of them emit the same amount $x^*$ at the efficient emissions
    and the same amount $\hat x$ in the Nash equilibrium, and, with $n$ the number of countries,
-   $$v^* - \hat v = \alpha n(\hat x - x^*) - \int_{x^*}^{\hat x} B'(z)\, dz > 0;$$
+   $v^* - \hat v = \alpha n(\hat x - x^*) - \int_{x^*}^{\hat x} B'(z)\, dz > 0$;
 3. $\sum_i (v_i^* - \hat v_i) > 0$, and there are transfers $\tau_i$ with $\sum_i \tau_i = 0$ and
    $v_i^* - \hat v_i + \tau_i > 0$ for every $i$;
 4. the sign of $v_i^* - \hat v_i$ can go either way for heterogeneous countries: for two countries
    with benefits $B_1(x) = 6\log x$ and $B_2(x) = 12\log x$ on $x > 0$ and marginal damages
    $\alpha_1 = 1$ and $\alpha_2 = 2$, the emissions $(6, 6)$ are a Nash equilibrium, $(2, 4)$ are
-   efficient emissions, and
-   $$v_1^* - \hat v_1 = 6(1 - \log 3) < 0 < 12\bigl(1 - \log\tfrac32\bigr) = v_2^* - \hat v_2.$$
+   efficient emissions, $v_1^* - \hat v_1 = 6(1 - \log 3) < 0$, and
+   $v_2^* - \hat v_2 = 12(1 - \log\tfrac32) > 0$.
 
-Source: equations (5)–(8), the remark after (8) that its sign may go either way, and the transfers
-of M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
-Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
-published article, on the author's page): Section 3 (pp. 679–680), which are stated there for
-benefits with $B_i' > 0$ and $B_i'' < 0$ and interior solutions, with transfers that leave every
-country at least as well off as in the Nash equilibrium and one strictly better off, and with no
-example for the sign; the example of item 4 is derived here. -/
+Source: derived here, for equations (5)–(8), the remark after (8) that its sign may go either way,
+and the transfers of M. J. Kotchen, "Which social cost of carbon? A theoretical perspective",
+*Journal of the Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the
+version read: the published article, on the author's page): Section 3 (pp. 679–680), which are
+stated there for benefits with $B_i' > 0$ and $B_i'' < 0$ and interior solutions, with transfers
+that leave every country at least as well off as in the Nash equilibrium and one strictly better
+off. -/
 theorem netBenefit_efficient_sub_nash [DecidableEq ι] [Nontrivial ι] {B : ι → ℝ → ℝ}
     {α : ι → ℝ} {U : ι → Set ℝ} (hUo : ∀ i, IsOpen (U i)) (hUc : ∀ i, Convex ℝ (U i))
     (hUn : ∀ i, (U i).Nonempty) (hB : ∀ i, DifferentiableOn ℝ (B i) (U i))
@@ -325,13 +324,12 @@ $B_i(x_i) - \alpha_i x_i - \alpha_i(\gamma_i x_i + \kappa_i)$ over $U_i$. Then:
    $\gamma_i = A_{-i}/\alpha_i$;
 3. if $\gamma_i = A_{-i}/\alpha_i$ for every $i$, emissions chosen by every country are efficient.
 
-Source: equation (9), the knife-edge result after it and footnote 11 of M. J. Kotchen, "Which
-social cost of carbon? A theoretical perspective", *Journal of the Association of Environmental and
-Resource Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's
-page): Section 4.1 (p. 683), which are stated there for $n \ge 2$ countries, conjectures with
-$\gamma_i > 0$ and benefits with $B_i' > 0$ and $B_i'' < 0$, with (9) as the condition that the
-solution of the country's problem satisfies; the equivalences, for every real $\gamma_i$, are
-derived here. -/
+Source: derived here, for equation (9), the knife-edge result after it and footnote 11 of
+M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
+Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
+published article, on the author's page): Section 4.1 (p. 683), which are stated there for
+$n \ge 2$ countries, $\gamma_i > 0$ and $B_i' > 0$, $B_i'' < 0$, with (9) as the condition the
+solution satisfies and the knife-edge result in one direction. -/
 theorem conjecturalVariations_globalSocialCostOfCarbon {B : ι → ℝ → ℝ}
     {α : ι → ℝ} {U : ι → Set ℝ} (hUo : ∀ i, IsOpen (U i)) (hUc : ∀ i, Convex ℝ (U i))
     (hUn : ∀ i, (U i).Nonempty) (hB : ∀ i, DifferentiableOn ℝ (B i) (U i))
