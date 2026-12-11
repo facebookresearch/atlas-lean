@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.NextGenerationMatrix
+public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
@@ -213,11 +214,11 @@ theorem R0_eq_abs_Rc (P : Parameters) (ha : P.a ≠ 0) (hq : P.q ≠ 0) (hs : P.
   have htri : (K.map (algebraMap ℝ ℂ)).IsUpperTriangular := by
     intro n m hmn
     have hn : n ≠ 0 := fun h => by subst n; exact Fin.not_lt_zero _ hmn
-    simp [K, hK, hn]
+    simp [K, hK, Matrix.map_apply, hn]
   have hchar : (K.map (algebraMap ℝ ℂ)).charpoly =
       (Polynomial.X - Polynomial.C (Rc P : ℂ)) * Polynomial.X ^ 4 := by
     rw [Matrix.charpoly_of_isUpperTriangular _ htri]
-    simp [K, hK, Fin.prod_univ_succ, pow_succ, mul_assoc]
+    simp [K, hK, Matrix.map_apply, Fin.prod_univ_succ, pow_succ, mul_assoc]
   have hspec : spectrum ℂ (K.map (algebraMap ℝ ℂ)) = {0, (Rc P : ℂ)} := by
     ext z
     rw [Matrix.mem_spectrum_iff_isRoot_charpoly, hchar]
@@ -248,13 +249,16 @@ noncomputable def isolationThreshold (P : Parameters) := P.j / (P.σ₃ + P.μ)
 
 private theorem hasDerivAt_affineRatio (u v b x : ℝ) (hx : x + b ≠ 0) :
     HasDerivAt (fun t => (t * u + v) / (t + b)) ((b * u - v) / (x + b) ^ 2) x := by
-  apply ((((hasDerivAt_id' x).mul_const u).add_const v).div ((hasDerivAt_id' x).add_const b)
-    hx).congr_deriv
+  have hn : HasDerivAt (fun t => t * u + v) u x := by
+    simpa using ((hasDerivAt_id' x).mul_const u).add_const v
+  have hd : HasDerivAt (fun t : ℝ => t + b) 1 x := (hasDerivAt_id' x).add_const b
+  apply (hn.div hd hx).congr_deriv
   ring
 
 private theorem centerQuarantine (r c w b q : ℝ) (hb : b ≠ 0) (hq : q ≠ 0) :
     b * ((r + c) / q) - w = b / q * (r - (q / b * w - c)) := by
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-- Holding every other parameter fixed, `∂Rc/∂γ₁ = β (k₁+μ)/(q a²) (rQ-rγ₁)`
 when `a,q,k₁+μ` are nonzero (Nadim et al., §3.5). -/
@@ -266,6 +270,7 @@ theorem hasDerivAt_Rc_quarantine (P : Parameters) (ha : P.a ≠ 0) (hq : P.q ≠
   rw [show (P.k₁ + P.μ) * P.quarantineWeight - P.otherWeight =
       (P.k₁ + P.μ) / P.q * (P.rQ - quarantineThreshold P) from
     centerQuarantine _ _ _ _ _ hb hq]
+  change P.β * (((P.k₁ + P.μ) / P.q * (P.rQ - quarantineThreshold P)) / P.a ^ 2) = _
   ring
 
 /-- Holding every other parameter fixed, `∂Rc/∂γ₂` is `rJ-rγ₂` times
@@ -276,17 +281,23 @@ theorem hasDerivAt_Rc_isolation (P : Parameters) (hi : P.i ≠ 0) (hj : P.j ≠ 
       (P.β * ((1 - P.p) * P.k₁) * ((P.σ₃ + P.μ) / P.j) / P.a / P.i ^ 2 *
         (P.rJ - isolationThreshold P)) P.γ₂ := by
   have h := hasDerivAt_affineRatio (P.rJ / P.j) 1 (P.σ₃ + P.μ) P.γ₂ hi
-  apply (((((h.const_mul ((1 - P.p) * P.k₁)).const_add (P.p * P.k₁ * (P.rA / P.s))).const_add
-    (P.γ₁ * P.quarantineWeight)).div_const P.a).const_mul P.β).congr_deriv
+  have hnum : HasDerivAt (fun g => P.γ₁ * P.quarantineWeight +
+      (P.p * P.k₁ * (P.rA / P.s) + (1 - P.p) * P.k₁ *
+       ((g * (P.rJ / P.j) + 1) / (g + (P.σ₃ + P.μ)))))
+      ((1 - P.p) * P.k₁ * (((P.σ₃ + P.μ) * (P.rJ / P.j) - 1) / P.i ^ 2)) P.γ₂ :=
+    (((h.const_mul ((1 - P.p) * P.k₁)).const_add (P.p * P.k₁ * (P.rA / P.s))).const_add
+      (P.γ₁ * P.quarantineWeight))
+  apply ((hnum.div_const P.a).const_mul P.β).congr_deriv
   rw [show (P.σ₃ + P.μ) * (P.rJ / P.j) - 1 =
       (P.σ₃ + P.μ) / P.j * (P.rJ - isolationThreshold P) by
     unfold isolationThreshold
-    field_simp <;> ring]
+    field_simp
+    ring]
   ring
 
 private theorem sign_trichotomy (c x t : ℝ) (hc : 0 < c) :
     (c * (x - t) < 0 ↔ x < t) ∧ (c * (x - t) = 0 ↔ x = t) ∧ (0 < c * (x - t) ↔ t < x) := by
-  simp [mul_neg_iff_of_pos_left hc, mul_pos_iff_of_pos_left hc, hc.ne', sub_eq_zero]
+  simp [mul_neg_iff, hc, not_lt_of_ge hc.le, mul_pos_iff_of_pos_left hc, hc.ne', sub_eq_zero]
 
 /-- Quarantining exposed individuals strictly decreases `Rc` exactly below the quarantine
 threshold, is neutral at equality, and strictly increases `Rc` exactly above it. This requires
