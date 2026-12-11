@@ -182,9 +182,12 @@ theorem tendsto_characteristicLength_balance {S : ℝ → ℝ} {α β : ℝ} (h�
   have near (b c : ℝ) (hb : b < 1) (hc : 1 < c) :
       ∃ a : ℝ, 0 < a ∧ b < Real.exp (-(α + β) * a) ∧ (Real.exp (-(α + β) * a))⁻¹ < c := by
     have hn : Tendsto (fun a : ℝ ↦ Real.exp (-(α + β) * a)) (𝓝[>] 0) (𝓝 1) := by
-      simpa using (show Continuous (fun a : ℝ ↦ Real.exp (-(α + β) * a)) by fun_prop).continuousWithinAt
+      have hcont : Continuous (fun a : ℝ ↦ Real.exp (-(α + β) * a)) := by fun_prop
+      simpa only [mul_zero, Real.exp_zero] using
+        (hcont.continuousAt (x := 0)).tendsto.mono_left
+          (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
     have hi := hn.inv₀ one_ne_zero
-    simpa only [inv_one] at hi
+    rw [inv_one] at hi
     exact ((self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0).and
       ((hn.eventually_const_lt hb).and (hi.eventually_lt_const hc))).exists
   apply tendsto_order.mpr
@@ -203,10 +206,12 @@ theorem tendsto_characteristicLength_balance {S : ℝ → ℝ} {α β : ℝ} (h�
         (show BddBelow {x : ℝ | 0 < x ∧ F x ≤ Real.exp (-α * t)} from ⟨0, fun _ hx ↦ hx.1.le⟩)
         ⟨sub_pos.mpr hta, hle⟩
       linarith
-    exact ht.trans_le (div_le_div_of_nonneg_left (posF (ha.trans hta).le).le (Real.exp_pos _) hsmall.le)
+    exact ht.trans_le (div_le_div_of_nonneg_left (posF (ha.trans hta).le).le
+      (Real.exp_pos _) hsmall.le)
   · intro c hc
     obtain ⟨a, ha, _, hac⟩ := near 0 c zero_lt_one hc
-    have h := (((weighted_shift (α := α) hS ha).comp hL).inv₀ (Real.exp_pos _).ne').eventually_lt_const hac
+    have hi := ((weighted_shift (α := α) hS ha).comp hL).inv₀ (Real.exp_pos _).ne'
+    have h := hi.eventually_lt_const hac
     filter_upwards [h, hL.eventually_gt_atTop 0, eventually_gt_atTop (0 : ℝ)] with t ht hlt ht0
     change (F (L t + a) / F (L t))⁻¹ < c at ht
     rw [inv_div] at ht

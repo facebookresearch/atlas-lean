@@ -113,7 +113,8 @@ theorem edgeLength_of_death_le {ω : Marks} {t : ℝ} {u : List ℕ} (ht : death
 /-- With marks `ω`, the union of the pendant and interior classes at any time `t` is exactly
 the occurring words born by `t`, and these classes are disjoint.
 
-Sources: Bocharov, Harris and Mallein, arXiv:2410.02444v2, (1.2) and §2.1; partition derived here. -/
+Sources: Bocharov, Harris and Mallein, arXiv:2410.02444v2, (1.2) and §2.1;
+partition derived here. -/
 theorem edges_partition (ω : Marks) (t : ℝ) :
     edges ω t .pendant ∪ edges ω t .interior = {u | occurs ω u ∧ birth ω u ≤ t} ∧
       Disjoint (edges ω t .pendant) (edges ω t .interior) := by
@@ -142,14 +143,16 @@ noncomputable def longest (ω : Marks) (t : ℝ) (k : EdgeKind) : EReal :=
 marks `ω`, the longest edge is the finite supremum of their truncated lengths, with value
 `−∞` for the empty list of words.
 
-Sources: Bocharov, Harris and Mallein, arXiv:2410.02444v2, (1.2); finite-set identity derived here. -/
+Sources: Bocharov, Harris and Mallein, arXiv:2410.02444v2, (1.2);
+finite-set identity derived here. -/
 theorem longest_eq_finset_sup {ω : Marks} {t : ℝ} {k : EdgeKind} (s : Finset (List ℕ))
     (hs : (s : Set (List ℕ)) = edges ω t k) :
     longest ω t k = s.sup (fun u ↦ (edgeLength ω t u : EReal)) := by
   unfold longest
   rw [← hs]
   apply le_antisymm
-  · exact iSup_le fun u ↦ iSup_le fun hu ↦ Finset.le_sup (f := fun v ↦ (edgeLength ω t v : EReal)) hu
+  · exact iSup_le fun u ↦ iSup_le fun hu ↦
+      Finset.le_sup (f := fun v ↦ (edgeLength ω t v : EReal)) hu
   · exact Finset.sup_le fun u hu ↦ le_iSup_of_le u (le_iSup_of_le hu le_rfl)
 
 /-- For marks `ω`, time `t`, class `k`, and centering length `c`, the extremal point measure
