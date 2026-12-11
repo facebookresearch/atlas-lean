@@ -3,7 +3,7 @@
 Structures presented by finite automata, and the position of their isomorphism problem in the arithmetical hierarchy for equivalence structures and trees of bounded height.
 
 - [Automatic structure](automatic-structure.md)
-- [The class-size profile of an automatic equivalence structure](equivalence-class-size-profile.md)
+- [The class-size profile of a countable equivalence structure](equivalence-class-size-profile.md)
 - [Class-size profiles characterize isomorphism](isomorphism-by-class-size-profile.md)
 - [Computing the number of classes of a given size](computing-class-size-multiplicities.md)
 - [Polynomial values as numbers of accepting runs](polynomial-accepting-run-counts.md)

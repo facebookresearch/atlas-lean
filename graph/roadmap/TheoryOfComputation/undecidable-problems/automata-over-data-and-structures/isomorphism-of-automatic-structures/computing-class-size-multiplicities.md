@@ -8,7 +8,8 @@ Kuske, Liu and Lohrey count one word per class: its least member in length-lexic
 
 ## Depends on
 
-- [The class-size profile of an automatic equivalence structure](equivalence-class-size-profile.md)
+- [Automatic structures and presentations](automatic-structure.md)
+- [The class-size profile of a countable equivalence structure](equivalence-class-size-profile.md)
 
 ## Proof depends on
 

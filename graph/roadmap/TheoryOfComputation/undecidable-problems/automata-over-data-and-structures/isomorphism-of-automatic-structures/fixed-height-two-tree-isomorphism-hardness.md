@@ -4,7 +4,7 @@ There is an automatic rooted tree $T_{\mathrm{Good}}$ of height exactly two such
 
 ## Proof sketch
 
-From an automatic equivalence structure $(D;E)$, the authors compute a tree with a new root, one child for each $E$-class, and one leaf below that child for each member of the class. A class node is represented by a tagged copy of its length-lexicographically least word. The tree for the fixed off-diagonal structure $\mathcal E_{\mathrm{Good}}$ has height two. The constructed tree is isomorphic to it exactly when the input equivalence structure is isomorphic to $\mathcal E_{\mathrm{Good}}$.
+The fixed-structure hardness reduction produces automatic equivalence structures $(D;E)$ all of whose classes are finite. From a presentation of such a structure, the authors compute a tree with a new root, one child for each $E$-class, and one leaf below that child for each member of the class. A class node is represented by a tagged copy of its length-lexicographically least word. The tree for the fixed off-diagonal structure $\mathcal E_{\mathrm{Good}}$ has height two. The constructed tree is isomorphic to it exactly when the input equivalence structure is isomorphic to $\mathcal E_{\mathrm{Good}}$.
 
 ## Depends on
 
