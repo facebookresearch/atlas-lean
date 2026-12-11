@@ -168,16 +168,8 @@ comonad, and Frobenius equations are inherited through fullness. -/
 def restrictTo (F : FrobeniusMonad C) (P : ObjectProperty C)
     (hP : ∀ X, P X → P (F.obj X)) : FrobeniusMonad P.FullSubcategory where
   toFunctor := F.restrictFunctor P hP
-  η :=
-    { app := fun X ↦ ObjectProperty.homMk (F.η.app X.obj)
-      naturality := fun _ _ f ↦ by
-        apply ObjectProperty.hom_ext
-        exact F.η.naturality f.hom }
-  μ :=
-    { app := fun X ↦ ObjectProperty.homMk (F.μ.app X.obj)
-      naturality := fun _ _ f ↦ by
-        apply ObjectProperty.hom_ext
-        exact F.μ.naturality f.hom }
+  η := (P.fullyFaithfulι.whiskeringRight _).preimage (Functor.whiskerLeft P.ι F.η)
+  μ := (P.fullyFaithfulι.whiskeringRight _).preimage (Functor.whiskerLeft P.ι F.μ)
   assoc X := by
     apply ObjectProperty.hom_ext
     exact F.assoc X.obj
@@ -187,16 +179,8 @@ def restrictTo (F : FrobeniusMonad C) (P : ObjectProperty C)
   right_unit X := by
     apply ObjectProperty.hom_ext
     exact F.right_unit X.obj
-  ε :=
-    { app := fun X ↦ ObjectProperty.homMk (F.ε.app X.obj)
-      naturality := fun _ _ f ↦ by
-        apply ObjectProperty.hom_ext
-        exact F.ε.naturality f.hom }
-  δ :=
-    { app := fun X ↦ ObjectProperty.homMk (F.δ.app X.obj)
-      naturality := fun _ _ f ↦ by
-        apply ObjectProperty.hom_ext
-        exact F.δ.naturality f.hom }
+  ε := (P.fullyFaithfulι.whiskeringRight _).preimage (Functor.whiskerLeft P.ι F.ε)
+  δ := (P.fullyFaithfulι.whiskeringRight _).preimage (Functor.whiskerLeft P.ι F.δ)
   coassoc X := by
     apply ObjectProperty.hom_ext
     exact F.coassoc X.obj
@@ -534,11 +518,7 @@ end Special
 def restrictSeparable {F : FrobeniusMonad C} (S : F.toMonad.Separable)
     (P : ObjectProperty C) (hP : ∀ X, P X → P (F.obj X)) :
     (F.restrictTo P hP).toMonad.Separable where
-  section_ :=
-    { app := fun X ↦ ObjectProperty.homMk (S.section_.app X.obj)
-      naturality := fun _ _ f ↦ by
-        apply ObjectProperty.hom_ext
-        exact S.section_.naturality f.hom }
+  section_ := (P.fullyFaithfulι.whiskeringRight _).preimage (Functor.whiskerLeft P.ι S.section_)
   section_mul X := by
     apply ObjectProperty.hom_ext
     exact S.section_mul X.obj
@@ -561,10 +541,7 @@ def restrictCoseparable {F : FrobeniusMonad C} (S : F.toComonad.Coseparable)
     (P : ObjectProperty C) (hP : ∀ X, P X → P (F.obj X)) :
     (F.restrictTo P hP).toComonad.Coseparable where
   retraction_ :=
-    { app := fun X ↦ ObjectProperty.homMk (S.retraction_.app X.obj)
-      naturality := fun _ _ f ↦ by
-        apply ObjectProperty.hom_ext
-        exact S.retraction_.naturality f.hom }
+    (P.fullyFaithfulι.whiskeringRight _).preimage (Functor.whiskerLeft P.ι S.retraction_)
   comul_retraction X := by
     apply ObjectProperty.hom_ext
     exact S.comul_retraction X.obj
