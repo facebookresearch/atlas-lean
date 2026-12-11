@@ -12,7 +12,7 @@ The same three words work for all derivations in both grammars. Syntactic equiva
 
 ## Proof idea
 
-Choose a common idempotent exponent $\omega$ for the syntactic classes of $R$ and set $\nu=\omega-1$. For a binary rule $N\to KL$, the filler productions surround $K'$ by bracket words $b_1,b_2$ and $L'$ by bracket words $c_1,c_2$. In the construction of $c_1,c_2$, the leading block of $c_1$ and the trailing block of $c_2$ both have exponent $\nu$. Writing $\ell,r$ for the opening and closing brackets, respectively, set
+Let $m$ be the number of elements in the syntactic monoid of $R$. Take $\omega=m!$ and $\nu=\omega-1$. For a binary rule $N\to KL$, the filler productions surround $K'$ by bracket words $b_1,b_2$ and $L'$ by bracket words $c_1,c_2$. In the construction of $c_1,c_2$, the leading block of $c_1$ and the trailing block of $c_2$ both have exponent $\nu$. Writing $\ell,r$ for the opening and closing brackets, respectively, set
 
 $$
 e_L=\ell b_1,\qquad e=b_2c_1,\qquad e_R=c_2r.
