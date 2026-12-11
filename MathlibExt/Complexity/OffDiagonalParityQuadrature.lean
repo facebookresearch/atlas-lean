@@ -37,8 +37,9 @@ For every nonnegative coefficient vector the bound is attained by mixing the uni
 with weight $1-e$ and the all-positive input with weight $e$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Corollary 6.39, p. 157, and Exercise 6.32(a), p. 168.
-The attainment statement is proved here; the source gives the sharpened inequality. -/
+May 2021 edition, Corollary 6.39, p. 157, gives the second-moment estimate before subtracting
+diagonal terms. Exercise 6.32(a), p. 168, asks for the sharpened inequality. The off-diagonal
+bound and the stated attainment are proved here. -/
 theorem off_diagonal_parity_quadrature (n : ℕ) (a : Finset (Fin n) → ℝ) (e : ℝ)
     (he : 0 ≤ e) (le : e ≤ 1) :
     let score := fun x => ∑ S,a S*cubeChi n S x
