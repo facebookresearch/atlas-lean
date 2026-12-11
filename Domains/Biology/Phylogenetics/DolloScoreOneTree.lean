@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
+public import CSLibExt.Bioinformatics.Phylogenetics.Parsimony
 import Mathlib.Data.Nat.Find
 import Lean.Elab.Tactic.Omega
 
@@ -161,7 +162,7 @@ private theorem paint_included (f : α → Bool) (t : PlaneTree α) (b p : Bool)
       dsimp only [c, joinState]
       cases b <;> cases p <;> cases q <;> rcases Bool.dichotomy (hasOne f l) with ha | ha <;>
         rcases Bool.dichotomy (hasOne f r) with hb | hb <;>
-        simp_all <;> omega
+        simp_all; omega
     refine ⟨hc, hl c q x hc ?_, hr c q y hc ?_⟩ <;>
       cases p <;> cases q <;> simp at * <;> omega
 
@@ -194,15 +195,17 @@ private theorem balance (f : α → Bool) (t : PlaneTree α) (p : Bool) (x : Ext
 private theorem count_included (t : PlaneTree α) (a b : Extension t) (h : Included t a b) :
     internalOnes t a ≤ internalOnes t b ∧ (internalOnes t a = internalOnes t b → a = b) := by
   induction t with
-  | leaf => exact ⟨le_rfl, fun _ => Subsingleton.elim _ _⟩
+  | leaf => exact ⟨le_rfl, fun _ => @Subsingleton.elim Unit inferInstance a b⟩
   | node l r hl hr =>
     obtain ⟨p, al, ar⟩ := a; obtain ⟨q, bl, br⟩ := b
     obtain ⟨hp, h₁, h₂⟩ := h
     obtain ⟨hl, el⟩ := hl al bl h₁; obtain ⟨hr, er⟩ := hr ar br h₂
     simp only [internalOnes]
     refine ⟨by omega, fun he => ?_⟩
-    have ep : p = q := by cases p <;> cases q <;> simp_all <;> omega
-    rw [ep, el (by omega), er (by omega)]
+    have eqn : p.toNat = q.toNat := by omega
+    have ep := (by decide : ∀ i j : Bool, i.toNat = j.toNat → i = j) p q eqn
+    have eqL := el (by omega); have eqR := er (by omega)
+    rw [ep, eqL, eqR]
 
 /-- The Dollo score of a binary character `f` on a rooted binary tree `t` is the minimum number
 of losses over leaf-compatible extensions with at most one gain, including the root edge from
@@ -219,7 +222,8 @@ private theorem score_spec (f : α → Bool) (t : PlaneTree α) : ∃ x : Extens
     transitions f true t false x ≤ 1 ∧ transitions f false t false x = score f t := by
   classical
   unfold score
-  exact Nat.find_spec _
+  exact Nat.find_spec (p := fun k => ∃ x : Extension t,
+    transitions f true t false x ≤ 1 ∧ transitions f false t false x = k) _
 
 private theorem score_le (f : α → Bool) (t : PlaneTree α) (x : Extension t)
     (h : transitions f true t false x ≤ 1) : score f t ≤ transitions f false t false x := by
@@ -307,7 +311,7 @@ private theorem degree_balance (f : α → Bool) (t : PlaneTree α) (p : Bool) :
     dsimp only [q, a, b] at *
     cases p <;> rcases Bool.dichotomy (hasOne f l) with al | al <;>
       rcases Bool.dichotomy (hasOne f r) with ar | ar <;>
-      simp_all [joinState, root_paint_true] <;> split_ifs at * <;> omega
+      simp_all [joinState, root_paint_true] <;> (try split_ifs at *) <;> omega
 
 private theorem small_cost (f : α → Bool) (t : PlaneTree α) (h : positiveLeaves f t ≤ 1) :
     transitions f false t false (paint f t false) = 0 := by
@@ -419,5 +423,90 @@ Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Corollary 2. -/
 theorem score_eq_maximalZeroRoots (f : α → Bool) (t : PlaneTree α) :
     score f t = maximalZeroRoots f t false :=
   (score_eq_oneTree_losses f t).trans (zeroRoots_eq_losses f t false).symm
+
+open Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning (Tree)
+open Cslib.Bioinformatics.Phylogenetics.Parsimony (Cost unitCost fitch)
+
+/-- Equip each edge of a drawing of a rooted binary phylogenetic tree with unit substitution
+cost (zero for equal states, one for unequal states), for the binary Fitch algorithm. The
+external stem is not an edge of the Fitch tree.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 8. -/
+def fitchTree : PlaneTree α → Tree α Bool Cost
+  | .leaf a => .leaf a
+  | .node l r => .node unitCost (fitchTree l) unitCost (fitchTree r)
+
+private def changeCount (f : α → Bool) : (t : PlaneTree α) → Bool → Extension t → ℕ
+  | .leaf a, p, _ => if p = f a then 0 else 1
+  | .node l r, p, (q, x, y) => (if p = q then 0 else 1) +
+      changeCount f l q x + changeCount f r q y
+
+private theorem changeCount_eq (f : α → Bool) (t : PlaneTree α) (p : Bool) (x : Extension t) :
+    changeCount f t p x = transitions f true t p x + transitions f false t p x := by
+  induction t generalizing p with
+  | leaf a => cases p <;> cases h : f a <;> simp [transitions, changeCount, h]
+  | node l r hl hr =>
+    obtain ⟨q, x, y⟩ := x
+    cases p <;> cases q <;> simp [transitions, changeCount, hl, hr] <;> omega
+
+private def penalty (A : Finset Bool) (p : Bool) : ℕ := if p ∈ A then 0 else 1
+
+-- The cost of the Fitch merge plus disagreement with an incoming state is bounded by the
+-- two child disagreements at any proposed fork state and the cost of changing to that state.
+private theorem merge_penalty (A B : Finset Bool) (p q : Bool) :
+    (if (A ∩ B).Nonempty then 0 else 1) +
+      penalty (if (A ∩ B).Nonempty then A ∩ B else A ∪ B) p ≤
+      penalty A q + penalty B q + (if p = q then 0 else 1) := by
+  by_cases hi : (A ∩ B).Nonempty
+  · simp only [hi, if_true, Nat.zero_add, penalty, Finset.mem_inter]
+    split_ifs <;> grind
+  · have hq : ¬(q ∈ A ∧ q ∈ B) := fun h => hi ⟨q, Finset.mem_inter.mpr h⟩
+    simp only [hi, if_false, penalty, Finset.mem_union]
+    split_ifs <;> grind
+
+private theorem fitch_bound (f : α → Bool) (u : Bool → Bool) (t : PlaneTree α)
+    (p : Bool) (x : Extension t) :
+    (fitch (u ∘ f) (fitchTree t)).2 + penalty (fitch (u ∘ f) (fitchTree t)).1 (u p) ≤
+      changeCount f t p x := by
+  induction t generalizing p with
+  | leaf a =>
+    simp only [fitchTree, fitch, penalty, Finset.mem_singleton, Function.comp_apply,
+      Nat.zero_add, changeCount]
+    split_ifs <;> grind
+  | node l r hl hr =>
+    obtain ⟨q, x, y⟩ := x
+    specialize hl q x; specialize hr q y
+    let L := fitch (u ∘ f) (fitchTree l); let R := fitch (u ∘ f) (fitchTree r)
+    change L.2 + penalty L.1 (u q) ≤ _ at hl
+    change R.2 + penalty R.1 (u q) ≤ _ at hr
+    have hm := merge_penalty L.1 R.1 (u p) (u q)
+    have he : (if u p = u q then 0 else 1 : ℕ) ≤ (if p = q then 0 else 1) := by
+      split_ifs <;> grind
+    change (if (L.1 ∩ R.1).Nonempty then (L.1 ∩ R.1, L.2 + R.2) else
+      (L.1 ∪ R.1, L.2 + R.2 + 1)).2 + penalty (if (L.1 ∩ R.1).Nonempty then
+        (L.1 ∩ R.1, L.2 + R.2) else (L.1 ∪ R.1, L.2 + R.2 + 1)).1 (u p) ≤
+      (if p = q then 0 else 1) + changeCount f l q x + changeCount f r q y
+    by_cases hi : (L.1 ∩ R.1).Nonempty <;> simp only [hi, if_true, if_false] at hm ⊢ <;> omega
+
+private theorem fitch_le_score (f : α → Bool) (u : Bool → Bool) (t : PlaneTree α) :
+    (fitch (u ∘ f) (fitchTree t)).2 ≤ score f t + 1 := by
+  have h := fitch_bound f u t false (oneTree f t)
+  rw [changeCount_eq, ← score_eq_oneTree_losses] at h
+  have hg := (oneTree_least f t).1
+  omega
+
+/-- For a binary character on any rooted binary tree, its Fitch parsimony score (unit edge
+costs, ignoring the root edge) is at most one more than the smaller of its Dollo score and the
+Dollo score of the character with zero and one exchanged.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Proposition 2. -/
+theorem fitch_le_min_score (f : α → Bool) (t : PlaneTree α) :
+    (fitch f (fitchTree t)).2 ≤ min (score f t) (score (fun a => !f a) t) + 1 := by
+  have a := fitch_le_score f id t
+  have b := fitch_le_score (fun a => !f a) (!·) t
+  have e : ((!·) ∘ fun a => !f a) = f := funext fun x => Bool.not_not _
+  rw [e] at b
+  change (fitch f (fitchTree t)).2 ≤ _ at a
+  omega
 
 end Domains.Biology.Phylogenetics.Dollo
