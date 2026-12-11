@@ -16,4 +16,4 @@ Attach the covering-space prerequisites for Hatcher’s Exercise 7 in §1.A, p. 
 
 ## Sources
 
-Source: A. Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.A, Exercise 7, p. 87.
+Source: posed as an exercise in A. Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.A, Exercise 7, p. 87, for a finitely generated free group.
