@@ -17,6 +17,11 @@ import Mathlib.Tactic.Linarith
 
 The two axes follow rows of hexagons. Each unit coordinate square has the additional hex-cell
 adjacency from its lower right corner to its upper left corner. Outside coordinates are ignored.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Theorem 1.2.6, p. 23, concerns a filled standard Hex
+board with a nonempty interior and four colored boundary segments. The row coordinates and
+extra diagonal adjacency are the encoding used here.
 -/
 
 @[expose] public section
@@ -26,7 +31,11 @@ namespace MathlibExt.GameTheory.Hex
 abbrev Cell := ℕ × ℕ
 
 /-- **Hex neighbours.** The six possible neighbours of a cell differ by one row step, one column
-step, or a row step and an opposite column step. The two coordinates index hexagons, not corners. -/
+step, or a row step and an opposite column step. The two coordinates index hexagons, not corners.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, §1.2.1, p. 22, describes the Hex board and chains of
+adjacent hexagons. The six neighbor offsets in natural row coordinates are defined here. -/
 def Adjacent (p q : Cell) : Prop :=
   (p.1 = q.1 ∧ (p.2 + 1 = q.2 ∨ q.2 + 1 = p.2)) ∨
   (p.2 = q.2 ∧ (p.1 + 1 = q.1 ∨ q.1 + 1 = p.1)) ∨
@@ -110,9 +119,11 @@ right side or a chain of adjacent yellow cells from the bottom to the top. The f
 represent the precoloured boundary segments in cyclic order. This is an existence statement;
 it neither assumes a move order nor asserts a first-player strategy.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
-December 13, 2016, Theorem 1.2.6. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Theorem 1.2.6, p. 23, asserts existence of a same-color
+crossing for a filled standard board with nonempty interior and two boundary segments of
+each color. The coordinate statement with left–right and bottom–top chains, including the
+one-cell case with a zero-step chain, is proved here. -/
 theorem filled_board_has_crossing (n : ℕ) (color : Cell → Bool) :
     Crossing n color true ∨ Crossing n color false := by
   classical
