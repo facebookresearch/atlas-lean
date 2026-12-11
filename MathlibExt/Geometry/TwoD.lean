@@ -60,6 +60,11 @@ if no three distinct points of $A$ lie on a common line. -/
 def NonTrilinear (A : Set P) : Prop :=
   A.Triplewise (fun x y z ↦ ¬ Collinear ℝ {x, y, z})
 
+omit [Module.Oriented ℝ V (Fin 2)] [Fact (Module.finrank ℝ V = 2)] in
+lemma NonTrilinear.subset {S T : Set P} (h : S ⊆ T) (hT : NonTrilinear T) :
+    NonTrilinear S :=
+  Set.Triplewise.mono h hT
+
 /-- **Sets with no $n$ collinear points.** A set $S$ of points in a Euclidean affine space has no
 $n$ collinear points if no subset of $S$ consisting of exactly $n$ points is collinear. -/
 def NonCollinearFor (n : ℕ) (S : Set P) : Prop :=
