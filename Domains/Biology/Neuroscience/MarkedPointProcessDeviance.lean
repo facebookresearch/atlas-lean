@@ -41,7 +41,7 @@ noncomputable section
 namespace MarkedSpiking
 
 open Finset MeasureTheory ProbabilityTheory Filter
-open scoped BigOperators
+open scoped BigOperators NNReal
 
 /-- A mark for `C` neurons is a nonempty subset of the neuron indices `Fin C`. A bin
 contains at most one such mark; `none : Option (Mark C)` denotes no spikes.
@@ -373,6 +373,15 @@ uses an estimated shift when used as a plug-in statistic.
 Sources: Mukherjee and Babadi (2024), Eq. (10). -/
 def youden {J : Type*} [Fintype J] (δ : J → ℝ) (α : ℝ) : ℝ :=
   1 - α - cdf (contrastLaw δ) (chiSquareCriticalValue (Fintype.card J) α)
+
+/-- For `d+1` restricted coordinates, an estimated noncentrality `ν ≥ 0`, and significance
+level `0 < α < 1`, the plug-in Youden statistic is `1-α` minus the CDF of the noncentral
+chi-square law at the central upper critical value. The mean vector is chosen on the first
+coordinate axis, with squared length `ν`.
+
+Sources: Mukherjee and Babadi (2024), Eq. (10). -/
+def plugInYouden (d : ℕ) (ν : ℝ≥0) (α : Set.Ioo (0 : ℝ) 1) : ℝ :=
+  youden (Pi.single (0 : Fin (d + 1)) (Real.sqrt ν)) α.val
 
 /-- For nonempty finite restricted coordinates and significance level strictly between
 zero and one, the unthresholded Youden statistic at zero local shift is zero.

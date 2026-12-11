@@ -17,10 +17,7 @@ open MarkedSpiking Finset
 
 -- Three nonempty two-neuron patterns and silence have equal masses at zero logit.
 example (o : Option (Fin 3)) : binMass (fun _ => 0) o = 1 / 4 := by
-  have hz : (fun a : Option (Fin 3) => a.elim (0 : ℝ) (fun _ => 0)) = 0 := by
-    funext a; cases a <;> rfl
-  simp [binMass, Real.softmax, hz]
-  <;> norm_num
+  cases o <;> norm_num [binMass, Real.softmax, Fintype.sum_option]
 
 -- The independent co-spike odds against silence are (1/4)/(3/4) times (1/2)/(1/2).
 example : independentMass ![(1 / 4 : ℝ), 1 / 2] univ /
@@ -37,8 +34,7 @@ example : (restrictedBaselines 3 (Fin 2) 2).card = 3 := by
 example : adaptiveLogLikelihood (M := Unit) (H := Fin 0) (k := 1) (W := 1)
     ⟨1 / 2, by constructor <;> norm_num⟩ (fun _ _ => some ()) (fun _ _ _ => 0) (fun _ => 0) =
       -(Real.log 2) / 2 := by
-  simp [adaptiveLogLikelihood, log_windowLikelihood, markLogit, Fin.sum_univ_succ]
-  <;> ring
+  norm_num [adaptiveLogLikelihood, log_windowLikelihood, markLogit, div_eq_mul_inv, mul_comm]
 
 -- Fixing a nonzero coefficient leaves the other parameter free.
 example (u : {i : Fin 2 // i ∉ ({0} : Finset (Fin 2))} → ℝ) :
