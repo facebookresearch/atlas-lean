@@ -26,14 +26,14 @@ including when the underlying set contains zero.
 
 The statement is sourced to T. F. Bloom, Erdős Problems, Problem #764
 (https://www.erdosproblems.com/764), and to the UnsolvedMath record UM-30007022
-(`EP-764`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+(`EP-764`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. The statement is equivalent to
+Formal Conjectures' `ErdosProblems/764.lean`; no code is imported from it.
 -/
 
 namespace MathlibExt.NumberTheory.TripleRepresentationSumErdosProblem764Wanted
 
 open Finset
 open AdditiveCombinatorics (orderedRepresentationCount)
-open MathlibExt.NumberTheory.ErdosFuchsPairRepresentationsErdosProblem763Wanted
 
 open Classical in
 /-- `1_A ∗ 1_A ∗ 1_A (n)`: the number of ordered triples of elements of `A` with sum `n`. -/
@@ -160,7 +160,7 @@ Source: T. F. Bloom, Erdős Problems, Problem #764, https://www.erdosproblems.co
 Source: R. C. Vaughan, On the addition of sequences of integers, J. Number Theory 4 (1972), 1–16. -/
 public theorem tripleRepresentationSumLinear_refuted : ¬ tripleRepresentationSumLinear := by
   rintro ⟨A, c, hc, C, h⟩
-  exact bounded_cube_prefix_error_impossible A (tripleRepresentations A) hc h
-    (tsum_indicator_cube A)
+  exact _root_.AdditiveCombinatorics.ErdosFuchs.bounded_cube_prefix_error_impossible
+    A (tripleRepresentations A) hc h (tsum_indicator_cube A)
 
 end MathlibExt.NumberTheory.TripleRepresentationSumErdosProblem764Wanted

@@ -31,7 +31,8 @@ The cumulative number of ordered representations by a set of natural numbers can
 `c * N` with uniformly bounded error for any `c > 0`. We use the generating function of the
 indicator and Parseval on the circle. A finite geometric window supplies a lower bound from
 its nonnegative integer coefficients; a second window controls the normalized geometric
-kernel by Cauchy–Schwarz. The argument covers sets containing zero.
+kernel by Cauchy–Schwarz. The argument covers sets containing zero. The same window estimates
+also give a bounded-error obstruction for the cube of an indicator series.
 
 See P. Erdős and W. H. J. Fuchs, [*On a problem of additive number theory*](
 https://users.renyi.hu/~p_erdos/1956-07.pdf), J. London Math. Soc. 31 (1956), 67–73, Theorem 1,
@@ -858,10 +859,25 @@ private lemma bounded_prefix_error_impossible (A : Set ℕ) {c C : ℝ}
       (hwin δ hdε))
   exact (not_lt_of_ge hL) hU
 
-/-- If the generating series for `count` is the cube of a set's indicator series, its prefix sums
-cannot differ from `c * n` by a bounded error for a positive `c`. This is the analytic step of
-the three-fold bounded-error Erdős–Fuchs theorem. -/
-public theorem bounded_cube_prefix_error_impossible (A : Set ℕ) (count : ℕ → ℕ) {c C : ℝ}
+/-- **Bounded-error obstruction for a cubed indicator series.** Let $A \subseteq \mathbb N$ and
+$r : \mathbb N \to \mathbb N$. Suppose that for every complex $z$ with $|z| < 1$,
+
+$$
+\left(\sum_{n \ge 0} \mathbf 1_A(n) z^n\right)^3 = \sum_{n \ge 0} r(n) z^n .
+$$
+
+Then there are no real constants $c > 0$ and $C$ such that
+$\left|\sum_{i=0}^{n}r(i)-cn\right| \le C$ for every $n \in \mathbb N$.
+
+Derived here in the bounded-error setting by the Erdős–Fuchs window method.
+
+Source: P. Erdős and W. H. J. Fuchs, *On a problem of additive number theory*, Journal of the
+London Mathematical Society 31 (1956), 67–73, Theorem 1 (the two-fold case).
+
+Source: R. C. Vaughan, *On the addition of sequences of integers*, Journal of Number Theory 4
+(1972), 1–16 (the stronger three-fold result). -/
+public theorem _root_.AdditiveCombinatorics.ErdosFuchs.bounded_cube_prefix_error_impossible
+    (A : Set ℕ) (count : ℕ → ℕ) {c C : ℝ}
     (hc : 0 < c) (h : ∀ n, |(∑ i ∈ range (n + 1), (count i : ℝ)) - c * n| ≤ C)
     (hcount : ∀ z : ℂ, ‖z‖ < 1 →
       (∑' n, A.indicator (1 : ℕ → ℂ) n * z ^ n) ^ 3 = ∑' n, (count n : ℂ) * z ^ n) :
