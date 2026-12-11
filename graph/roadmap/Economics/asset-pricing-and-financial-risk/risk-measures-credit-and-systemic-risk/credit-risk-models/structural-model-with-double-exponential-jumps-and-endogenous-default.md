@@ -16,7 +16,7 @@ $W$, $N$ and the $Y_i$ are independent and $\xi = E[Z_i - 1]$.
 
 *Debt structure.* The firm keeps a constant total debt principal $P > 0$ by continuously issuing new debt as old debt matures: debt is retired at rate $m > 0$ with exponentially distributed maturities of mean $1/m$, as in the model of Leland and Toft. Debt pays coupons at the rate $\rho$ per unit of principal, and coupon payments are tax-deductible at the rate $\kappa \in [0, 1)$.
 
-*Default.* For a barrier $V_B \in (0, V_0)$, default occurs at $\tau = \inf\{ t \ge 0 : V_t \le V_B \}$. At default a fraction $1 - \alpha$, $\alpha \in [0, 1]$, of the firm's asset value $V_\tau$ is lost, and bondholders recover the rest.
+*Default.* For a barrier $V_B \in (0, V_0)$, default occurs at $\tau = \inf\{ t \ge 0 : V_t \le V_B \}$, with $\tau = \infty$ if the barrier is never reached. At default a fraction $1 - \alpha$, $\alpha \in [0, 1]$, of the firm's asset value $V_\tau$ is lost, and bondholders recover the rest.
 
 *Values.* For an initial asset value $V$ and barrier $V_B$, the value of the firm is
 
@@ -24,17 +24,19 @@ $$
 v(V; V_B) = V + E\Big[ \int_0^\tau e^{-rt} \kappa \rho P \, dt \Big] - (1 - \alpha) E\big[ e^{-r\tau} V_\tau \big] ,
 $$
 
-the asset value plus the value of the tax shield minus the value of bankruptcy costs. With $D(V; V_B)$ the value of all outstanding debt (coupons until default or maturity, principal at maturity if before default, and the recovery $\alpha V_\tau$ shared among debt holders at default), the value of equity is $S(V; V_B) = v(V; V_B) - D(V; V_B)$.
+the asset value plus the value of the tax shield minus the value of bankruptcy costs. Here and below, payments at default count as zero on $\{\tau = \infty\}$: there $e^{-r\tau} V_\tau := 0$. With $D(V; V_B)$ the value of all outstanding debt (coupons until default or maturity, principal at maturity if before default, and the recovery $\alpha V_\tau$ shared among debt holders at default), the value of equity is $S(V; V_B) = v(V; V_B) - D(V; V_B)$.
 
-*Endogenous default.* Given the debt level $P$, an *endogenous default barrier* is a barrier $V_B$ that maximizes the equity value $S(V; V_B)$ over barriers satisfying *limited liability*, $S(V'; V_B) \ge 0$ for all $V' \ge V_B$. An *optimal capital structure* is a debt level $P$ maximizing the firm value $v(V; V_B)$ at the corresponding endogenous barrier.
+*Endogenous default.* Given the debt level $P$, an *endogenous default barrier* is a barrier $V_B$ that maximizes the equity value $S(V; V_B)$ over barriers satisfying *limited liability*, $S(V'; V_B) \ge 0$ for all $V' \ge V_B$. An *optimal capital structure* is a debt level $P > 0$ for which there is an endogenous barrier $V_B$ such that this pair gives a firm value at least as large as every pair of a debt level $P' > 0$ and an endogenous barrier for $P'$. Neither the existence nor the uniqueness of an endogenous barrier is assumed.
 
 The model combines the endogenous-default structural model of Leland and Toft with two-sided jumps in the asset value. With downward jumps the asset value can cross the barrier by a jump, so default can come as a surprise and the overshoot $V_B - V_\tau$ can be positive.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - The definitions use only the notions introduced on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 - The page states definitions only; nothing on it needs a proof.
 
