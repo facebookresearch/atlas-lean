@@ -67,7 +67,6 @@ theorem collision_factor {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (γ : ℝ) :
     Real.rpow_sub_one hb.ne']
   congr 1
   field_simp
-  ring
 
 /-- For nonnegative densities `a,b` and positive sensitivity `γ ≠ 1`, the collision term
 vanishes exactly at equal densities or on either axis. This includes the vacuum at the origin.
@@ -147,9 +146,7 @@ Sources: Banasiak and Lachowicz, arXiv:1207.2643, §4 following equation (40). -
 theorem aligned_first_order_iff {γ ρ : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ) (w₁ : ℝ) :
     deriv (fun ε : ℝ => collision γ (ε * w₁) (ρ - ε * w₁)) 0 = 0 ↔ w₁ = 0 := by
   have h := (hasDerivAt_id' (0 : ℝ)).mul_const w₁
-  have h' : HasDerivAt (fun w : ℝ => collision γ w (ρ - w)) (-1) (0 * w₁) := by
-    simpa only [zero_mul] using hasDerivAt_collision_aligned hγ hρ
-  have hd := h'.comp_of_eq 0 h (show 0 * w₁ = (fun ε : ℝ => ε * w₁) 0 from rfl)
+  have hd := (hasDerivAt_collision_aligned hγ hρ).comp_of_eq 0 h (zero_mul w₁).symm
   have he := hd.deriv
   simp only [Function.comp_def, one_mul, neg_one_mul] at he
   rw [he, neg_eq_zero]
@@ -185,9 +182,7 @@ theorem isotropic_flux_iff {m γ : ℝ} (hm : 0 < m) (hγ : γ ≠ 1) (p z : ℝ
     deriv (fun ε : ℝ => collision γ (m + ε * z) (m - ε * z)) 0 = p / 2 ↔
       2 * z = -p / (1 - γ) := by
   have h := (hasDerivAt_id' (0 : ℝ)).mul_const z
-  have h' : HasDerivAt (fun w : ℝ => collision γ (m + w) (m - w)) (γ - 1) (0 * z) := by
-    simpa only [zero_mul] using hasDerivAt_collision_isotropic hm γ
-  have hd := h'.comp_of_eq 0 h (show 0 * z = (fun ε : ℝ => ε * z) 0 from rfl)
+  have hd := (hasDerivAt_collision_isotropic hm γ).comp_of_eq 0 h (zero_mul z).symm
   have he := hd.deriv
   simp only [Function.comp_def, one_mul] at he
   rw [he, eq_div_iff (sub_ne_zero.mpr hγ.symm)]
