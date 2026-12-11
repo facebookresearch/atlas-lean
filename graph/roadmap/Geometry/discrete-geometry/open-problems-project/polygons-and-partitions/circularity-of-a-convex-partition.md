@@ -10,13 +10,15 @@ $$
 
 The two disks for a piece need not have the same center. The partition score takes a maximum of the individual ratios, not a ratio of radii taken from different pieces. For comparison, the piece ratio of a disk is $1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex polygons](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/is-convex-polygon.md)
 - [Circumradius of a set in $\mathbb{R}^n$](../../../convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/circumradius.md)
 - [Inradius of a set in $\mathbb{R}^n$](../../../convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/inradius.md)
 
-## Proof depends on
+Proof prerequisites:
 
 This is a definition.
 
