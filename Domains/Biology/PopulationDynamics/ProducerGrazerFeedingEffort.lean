@@ -1081,11 +1081,36 @@ theorem fixed_global (p : Parameters) {x₀ y₀ z : ℝ} (hz : 0 < z)
       have h := da s hs
       have h₁ := hasFDerivAt_fst.comp_hasDerivAt s h
       have h₂ := hasFDerivAt_snd.comp_hasDerivAt s h
-      simpa only [b, adaptiveRates, effortRate, zero_mul] using
-        h₁.prodMk (h₂.prodMk (hasDerivAt_const s z))
+      apply (h₁.prodMk (h₂.prodMk (hasDerivAt_const s z))).congr_deriv
+      change (_, _, (0 : ℝ)) = (_, _, p.effortRate 0 z z (a s).1 (a s).2 z)
+      simp [effortRate]
     have he := agree T hT b (by simp [b, h₀]) db
     intro t ht
     exact congrArg (fun s : State => (s.1, s.2.1)) (he ht)
+
+/-- Suppose effort `z` is fixed and positive and invasion fitness at `(k,0)` is negative,
+where `k = min(K,P/q)`. For each `ε > 0`, every admissible initial pair `0 < x₀ < k`,
+`0 < y₀ < P/θ` sufficiently close to `(k,0)` has a global forward solution that stays within
+`ε` in both coordinates and converges to `(k,0)`. No pre-existing trajectory is assumed.
+
+Sources: Oladepo and Peace (2025), Theorems 1 and 3. -/
+theorem grazerFree_attraction_from_initial_data (p : Parameters) {z : ℝ} (hz : 0 < z)
+    (hg : p.fitness (p.capacity 0) 0 z < 0) : ∀ ε > 0, ∃ δ > 0, ∀ x₀ y₀ : ℝ,
+      x₀ ∈ Ioo 0 (p.capacity 0) → y₀ ∈ Ioo 0 (p.P / p.θ) → |x₀ - p.capacity 0| < δ →
+      |y₀| < δ → ∃ w : ℝ → ℝ × ℝ, w 0 = (x₀, y₀) ∧
+        IsForwardSolution (fun a : ℝ × ℝ => p.biomassRates a.1 a.2 z) w ∧
+        (∀ t ≥ 0, |(w t).1 - p.capacity 0| < ε ∧ |(w t).2| < ε) ∧
+        Tendsto (fun t => (w t).1) atTop (𝓝 (p.capacity 0)) ∧
+        Tendsto (fun t => (w t).2) atTop (𝓝 0) := by
+  intro ε hε
+  obtain ⟨δ, hδ, h⟩ := p.grazerFree_asymptoticallyStable hz hg ε hε
+  refine ⟨δ, hδ, ?_⟩
+  intro x₀ y₀ hx hy hxi hyi
+  obtain ⟨w, w₀, dw, _, _⟩ := p.fixed_global hz hx hy
+  have dx (t : ℝ) (ht : 0 ≤ t) := hasFDerivAt_fst.comp_hasDerivAt t (dw t ht)
+  have dy (t : ℝ) (ht : 0 ≤ t) := hasFDerivAt_snd.comp_hasDerivAt t (dw t ht)
+  exact ⟨w, w₀, dw, h (fun t => (w t).1) (fun t => (w t).2) dx dy
+    (by simpa [w₀] using hxi) (by simpa [w₀] using hyi)⟩
 
 end Parameters
 end ProducerGrazer
