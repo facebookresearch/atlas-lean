@@ -372,3 +372,34 @@ public theorem degreePlusOneListColoring_specification
     fun colored χ v => residual_preserves n G S hS colored χ v⟩
 
 end MetaMathlibExt.ComputerScience.DegreePlusOneListColoringWanted
+
+namespace MathlibExt.ComputerScience.PaletteSparsificationWanted
+
+/-- An assignment chooses a color from each list and separates adjacent vertices. -/
+def IsListColoring (n : ℕ) (G : SimpleGraph (Fin n)) (L : Fin n → Finset ℕ)
+    (χ : Fin n → ℕ) : Prop :=
+  (∀ v, χ v ∈ L v) ∧ ∀ u v, G.Adj u v → χ u ≠ χ v
+
+/-- The conflict graph retains exactly the edges whose endpoint lists intersect. -/
+def conflictGraph (n : ℕ) (G : SimpleGraph (Fin n))
+    (L : Fin n → Finset ℕ) : SimpleGraph (Fin n) where
+  Adj u v := G.Adj u v ∧ (L u ∩ L v).Nonempty
+  symm := ⟨fun u v h => ⟨G.adj_symm h.1, by simpa [Finset.inter_comm] using h.2⟩⟩
+  loopless := ⟨fun u h => G.irrefl h.1⟩
+
+/-- **List colorings are preserved by the conflict graph.**
+For any finite lists on a simple graph, an assignment is a proper list coloring if and only
+if it is a proper list coloring after deleting the edges with disjoint endpoint lists.
+
+Source: Assadi, Chen and Khanna, [*Sublinear Algorithms for (Δ + 1) Vertex Coloring*, §4, proof of Lemma 4.1(1), p. 14](https://arxiv.org/pdf/1807.08886v2#page=16),
+for lists sampled from the common palette. The assignment equivalence does not require a
+probability assumption. -/
+theorem isListColoring_conflict_iff {n : ℕ} (G : SimpleGraph (Fin n))
+    (L : Fin n → Finset ℕ) (χ : Fin n → ℕ) :
+    IsListColoring n G L χ ↔ IsListColoring n (conflictGraph n G L) L χ := by
+  refine ⟨fun h ↦ ⟨h.1, fun u v adj ↦ h.2 u v adj.1⟩, fun h ↦ ⟨h.1, ?_⟩⟩
+  intro u v adj eq
+  have mem : χ u ∈ L v := eq ▸ h.1 v
+  exact h.2 u v ⟨adj, χ u, Finset.mem_inter.mpr ⟨h.1 u, mem⟩⟩ eq
+
+end MathlibExt.ComputerScience.PaletteSparsificationWanted
