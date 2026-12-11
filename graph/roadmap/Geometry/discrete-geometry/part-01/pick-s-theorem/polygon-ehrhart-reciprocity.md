@@ -11,8 +11,9 @@ E_P(-n)=|\operatorname{int}(nP)\cap\mathbb Z^2|.
 $$
 
 Source: Matthias Beck and Sinai Robins, *Computing the Continuous Discretely*,
-2nd ed., [§2.6, Theorem 2.9(b), pp. 42–43](https://matthbeck.github.io/papers/ccd.pdf#page=58)
-(author's copy dated 19 June 2020).
+2nd ed. (19 June 2020), [§2.6, Theorem 2.9(a–b), pp. 42–43](https://matthbeck.github.io/papers/ccd.pdf#page=58),
+for the count on positive integer dilates and reciprocity; [§3.4, p. 69](https://matthbeck.github.io/papers/ccd.pdf#page=85),
+for the interpretation of the constant term as counting the origin in the height-zero slice.
 
 ## Depends on
 

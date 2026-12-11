@@ -11,8 +11,9 @@ $$
 $$
 
 Source: Matthias Beck and Sinai Robins, *Computing the Continuous Discretely*,
-2nd ed., [§2.6, Theorem 2.9(c), pp. 42–43](https://matthbeck.github.io/papers/ccd.pdf#page=58)
-(author's copy dated 19 June 2020).
+2nd ed. (19 June 2020), [§2.6, Theorem 2.9(c), pp. 42–43](https://matthbeck.github.io/papers/ccd.pdf#page=58),
+for the series with constant term 1; [§3.4, p. 69](https://matthbeck.github.io/papers/ccd.pdf#page=85),
+for the interpretation of that term as counting the origin in the height-zero slice.
 
 ## Depends on
 
