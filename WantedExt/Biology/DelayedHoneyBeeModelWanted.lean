@@ -31,7 +31,7 @@ distance `δ` of `e` on `[-τ,0]` stays within `ε` at every nonnegative time. T
 is the maximum of the two coordinate distances.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, §3, phase space and Theorems 3.2–3.4. -/
+Sources: Chen et al., arXiv:2003.09796v1, §3, phase space and Theorems 3.2–3.4. -/
 def Stable (p : Parameters) (e : ℝ × ℝ) : Prop :=
   ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ B H : ℝ → ℝ, p.IsSolution B H →
     (∀ s ∈ Icc (-p.τ) 0, dist (B s, H s) e < δ) → ∀ t ≥ 0, dist (B t, H t) e < ε
@@ -40,7 +40,7 @@ def Stable (p : Parameters) (e : ℝ × ℝ) : Prop :=
 every compatible solution initially within `δ` of `e` throughout `[-τ,0]` converges to `e`.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, §3, Theorems 3.2–3.4. -/
+Sources: Chen et al., arXiv:2003.09796v1, §3, Theorems 3.2–3.4. -/
 def LocallyAsymptoticallyStable (p : Parameters) (e : ℝ × ℝ) : Prop :=
   Stable p e ∧ ∃ δ > (0 : ℝ), ∀ B H : ℝ → ℝ, p.IsSolution B H →
     (∀ s ∈ Icc (-p.τ) 0, dist (B s, H s) e < δ) → Tendsto (fun t => (B t, H t)) atTop (𝓝 e)
@@ -50,7 +50,7 @@ relative to compatible nonnegative continuous histories. This local assertion us
 subcritical restriction on the egg-laying rate.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, Theorem 3.2. -/
+Sources: Chen et al., arXiv:2003.09796v1, Theorem 3.2. -/
 theorem_wanted extinction_local_stability (p : Parameters) :
     LocallyAsymptoticallyStable p (0, 0)
 
@@ -61,7 +61,7 @@ compatible histories. All other model parameters are positive.
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `α = 0`.
 Hypothesis: `r > 2 dh exp(db τ) √K`.
-Sources: Chen et al., arXiv:2003.09796, Theorem 3.3. -/
+Sources: Chen et al., arXiv:2003.09796v1, Theorem 3.3. -/
 theorem_wanted unregulated_bistability (p : Parameters) (ha : p.α = 0)
     (hr : 2 * p.dh * Real.exp (p.db * p.τ) * Real.sqrt p.K < p.r) :
     ¬Stable p (p.ratio * p.lower, p.lower) ∧
@@ -73,7 +73,7 @@ asymptotically stable relative to compatible histories. The other model paramete
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `α = 0`.
 Hypothesis: `dh = r exp(-db τ)/(2 √K)`.
-Sources: Chen et al., arXiv:2003.09796, Theorem 3.4 for the equilibrium and equation (23) for
+Sources: Chen et al., arXiv:2003.09796v1, Theorem 3.4 for the equilibrium and equation (23) for
 the negative quadratic leading term. The source does not prove the non-attraction stated here:
 the printed stability conclusion differs from the two-sided behavior of that normal form. -/
 theorem_wanted critical_not_locally_asymptotically_stable (p : Parameters) (ha : p.α = 0)

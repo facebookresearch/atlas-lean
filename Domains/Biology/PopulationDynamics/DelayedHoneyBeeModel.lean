@@ -38,7 +38,7 @@ the nonlinear system.
 
 Jun Chen, Komi Messan, Marisabel Rodriguez Messan, Gloria DeGrandi-Hoffman, Dingyong Bai and
 Yun Kang, *How to model honeybee population dynamics: stage structure and seasonality*,
-arXiv:2003.09796, https://doi.org/10.48550/arXiv.2003.09796, model (1), §3 and Appendix.
+arXiv:2003.09796v1, https://doi.org/10.48550/arXiv.2003.09796, model (1), §3 and Appendix.
 -/
 
 @[expose] public section
@@ -50,7 +50,7 @@ open Set MeasureTheory
 /-- Parameters of the constant-rate brood–adult model.
 The egg-laying rate `r`, half-saturation parameter `K`, death rates `db, dh` and delay `τ`
 are strictly positive; brood regulation `α` is nonnegative.
-Sources: Chen et al., arXiv:2003.09796, model (1) and Table 1. -/
+Sources: Chen et al., arXiv:2003.09796v1, model (1) and Table 1. -/
 structure Parameters where
   r : ℝ
   K : ℝ
@@ -71,14 +71,14 @@ namespace Parameters
 `exp (-(db * τ))`.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, equation (1). -/
+Sources: Chen et al., arXiv:2003.09796v1, equation (1). -/
 noncomputable def survival (p : Parameters) : ℝ := Real.exp (-(p.db * p.τ))
 
 /-- Brood recruitment `r H² / (K + H² + α B)` for real brood `B` and adult `H`. The denominator
 is positive in the biological quadrant (`K > 0`, `α ≥ 0`); outside it Lean division is total.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, equation (1). -/
+Sources: Chen et al., arXiv:2003.09796v1, equation (1). -/
 noncomputable def recruitment (p : Parameters) (B H : ℝ) : ℝ :=
   p.r * H ^ 2 / (p.K + H ^ 2 + p.α * B)
 
@@ -86,7 +86,7 @@ noncomputable def recruitment (p : Parameters) (B H : ℝ) : ℝ :=
 `(Φ(B,H) - db B - S Φ(Bd,Hd), S Φ(Bd,Hd) - dh H)`, with `S = exp (-(db * τ))`.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, equation (1). -/
+Sources: Chen et al., arXiv:2003.09796v1, equation (1). -/
 noncomputable def rates (p : Parameters) (B H Bd Hd : ℝ) : ℝ × ℝ :=
   (p.recruitment B H - p.db * B - p.survival * p.recruitment Bd Hd,
     p.survival * p.recruitment Bd Hd - p.dh * H)
@@ -97,7 +97,7 @@ derivatives equal the two model rates at the present state and the state at `t -
 No sign condition is imposed at positive times.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, equation (1) and Theorem 3.1. -/
+Sources: Chen et al., arXiv:2003.09796v1, equation (1) and Theorem 3.1. -/
 structure IsSolution (p : Parameters) (B H : ℝ → ℝ) : Prop where
   brood_cont : ContinuousOn B (Ici (-p.τ))
   adult_cont : ContinuousOn H (Ici (-p.τ))
@@ -111,7 +111,7 @@ structure IsSolution (p : Parameters) (B H : ℝ → ℝ) : Prop where
 when the past state equals the present one.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, equations (4)–(5). -/
+Sources: Chen et al., arXiv:2003.09796v1, equations (4)–(5). -/
 def Interior (p : Parameters) (B H : ℝ) : Prop :=
   0 < B ∧ 0 < H ∧ p.rates B H B H = (0, 0)
 
@@ -119,35 +119,35 @@ def Interior (p : Parameters) (B H : ℝ) : Prop :=
 and maturation delay.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, Proposition 3.1 (the pair displayed there). -/
+Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1 (the pair displayed there). -/
 noncomputable def ratio (p : Parameters) : ℝ := p.dh * (Real.exp (p.db * p.τ) - 1) / p.db
 
 /-- Half the coefficient of `H` on the right of the equilibrium equation `H² + K = 2 m H`:
 `m = (r exp (-(db τ)) / dh - α dh (exp (db τ) - 1) / db) / 2`.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: derived from Chen et al., arXiv:2003.09796, equation (7). -/
+Sources: derived from Chen et al., arXiv:2003.09796v1, equation (7). -/
 noncomputable def midpoint (p : Parameters) : ℝ :=
   (p.r * p.survival / p.dh - p.α * p.ratio) / 2
 
 /-- The dimensionless threshold `Θ = midpoint / √K`, for `K > 0`.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, Proposition 3.1. -/
+Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1. -/
 noncomputable def threshold (p : Parameters) : ℝ := p.midpoint / Real.sqrt p.K
 
 /-- Lower candidate adult abundance `m - √(m² - K)`; it is a positive equilibrium adult
 abundance when `m ≥ √K`. The formula uses the total real square root.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, Proposition 3.1 and equation (7). -/
+Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1 and equation (7). -/
 noncomputable def lower (p : Parameters) : ℝ := p.midpoint - Real.sqrt (p.midpoint ^ 2 - p.K)
 
 /-- Upper candidate adult abundance `m + √(m² - K)`; it is a positive equilibrium adult
 abundance when `m ≥ √K`. The formula uses the total real square root.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, Proposition 3.1 and equation (7). -/
+Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1 and equation (7). -/
 noncomputable def upper (p : Parameters) : ℝ := p.midpoint + Real.sqrt (p.midpoint ^ 2 - p.K)
 
 private theorem surv_pos (p : Parameters) : 0 < p.survival := Real.exp_pos _
@@ -166,7 +166,7 @@ private theorem inv_surv (p : Parameters) : p.survival * Real.exp (p.db * p.τ) 
 /-- The dimensionless threshold in the original parameters, with `db, dh, K > 0`.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, Proposition 3.1. -/
+Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1. -/
 theorem threshold_formula (p : Parameters) : p.threshold =
     (p.db * p.r - p.α * p.dh ^ 2 * Real.exp (p.db * p.τ) * (Real.exp (p.db * p.τ) - 1)) /
       (2 * p.dh * p.db * Real.exp (p.db * p.τ) * Real.sqrt p.K) := by
@@ -177,7 +177,7 @@ theorem threshold_formula (p : Parameters) : p.threshold =
 /-- The zero brood/adult pair always has both rates zero on its constant history.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, Theorem 3.2. -/
+Sources: Chen et al., arXiv:2003.09796v1, Theorem 3.2. -/
 theorem extinction_equilibrium (p : Parameters) : p.rates 0 0 0 0 = (0, 0) := by
   simp [rates, recruitment]
 
@@ -186,7 +186,7 @@ theorem extinction_equilibrium (p : Parameters) : p.rates 0 0 0 0 = (0, 0) := by
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `B,H` are arbitrary real coordinates.
-Sources: Chen et al., arXiv:2003.09796, equations (4)–(7) and Proposition 3.1. -/
+Sources: Chen et al., arXiv:2003.09796v1, equations (4)–(7) and Proposition 3.1. -/
 theorem interior_iff (p : Parameters) (B H : ℝ) : p.Interior B H ↔
     0 < H ∧ B = p.ratio * H ∧ H ^ 2 + p.K = 2 * p.midpoint * H := by
   have hr : p.ratio * p.db = p.dh * (Real.exp (p.db * p.τ) - 1) :=
@@ -253,7 +253,7 @@ with `L = midpoint - √(midpoint² - K)` and `U = midpoint + √(midpoint² - K
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `Θ > 1`.
-Sources: Chen et al., arXiv:2003.09796, Proposition 3.1 and proof of Theorem 3.3. -/
+Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1 and proof of Theorem 3.3. -/
 theorem two_equilibria (p : Parameters) (h : 1 < p.threshold) :
     0 < p.lower ∧ p.lower < Real.sqrt p.K ∧ Real.sqrt p.K < p.upper ∧
       p.lower * p.upper = p.K ∧ ∀ B H, p.Interior B H ↔
@@ -277,7 +277,7 @@ theorem two_equilibria (p : Parameters) (h : 1 < p.threshold) :
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: The critical alternative assumes `Θ = 1`; the subcritical alternative assumes `Θ < 1`.
-Sources: Chen et al., arXiv:2003.09796, Proposition 3.1; the subcritical exclusion follows
+Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1; the subcritical exclusion follows
 from equation (7) by completing the square. -/
 theorem critical_and_subcritical (p : Parameters) (B H : ℝ) :
     (p.threshold = 1 → (p.Interior B H ↔ B = p.ratio * Real.sqrt p.K ∧ H = Real.sqrt p.K)) ∧
@@ -308,7 +308,7 @@ theorem critical_and_subcritical (p : Parameters) (B H : ℝ) :
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `α = 0`.
 Hypothesis: For the coordinate identity, `dh = r exp(-db τ)/(2 √K)`.
-Sources: Chen et al., arXiv:2003.09796, Theorems 3.3–3.4 (equilibrium coordinates only). -/
+Sources: Chen et al., arXiv:2003.09796v1, Theorems 3.3–3.4 (equilibrium coordinates only). -/
 theorem unregulated_threshold (p : Parameters) (ha : p.α = 0) :
     (1 < p.threshold ↔ 2 * p.dh * Real.exp (p.db * p.τ) * Real.sqrt p.K < p.r) ∧
     (p.dh = p.r * p.survival / (2 * Real.sqrt p.K) → ∀ B H, p.Interior B H ↔
@@ -340,7 +340,7 @@ theorem unregulated_threshold (p : Parameters) (ha : p.α = 0) :
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `B ≥ 0` and `H ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, proof of Theorem 3.2; sharpness derived here. -/
+Sources: Chen et al., arXiv:2003.09796v1, proof of Theorem 3.2; sharpness derived here. -/
 theorem recruitment_bound (p : Parameters) {B H : ℝ} (hb : 0 ≤ B) (hh : 0 ≤ H) :
     p.survival * p.recruitment B H ≤ p.r * p.survival / (2 * Real.sqrt p.K) * H ∧
     p.survival * p.recruitment 0 (Real.sqrt p.K) =
@@ -366,7 +366,7 @@ Above `Θ = 1` this gain is greater than mortality `dh` on the lower branch and 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `α = 0` and `Θ > 1`.
 Hypothesis: For the gain identity, `(B,H)` is an interior equilibrium.
-Sources: Chen et al., arXiv:2003.09796, proof of Theorem 3.3. -/
+Sources: Chen et al., arXiv:2003.09796v1, proof of Theorem 3.3. -/
 theorem stability_inequalities (p : Parameters) (ha : p.α = 0) (ht : 1 < p.threshold) :
     (∀ B H, p.Interior B H → p.survival * (2 * p.r * p.K * H / (p.K + H ^ 2) ^ 2) =
       2 * p.K * p.dh / (p.K + H ^ 2)) ∧
@@ -396,7 +396,7 @@ The brood factor contributes only `-db`. This statement concerns the adult facto
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `α = 0` and `Θ > 1`.
-Sources: Chen et al., arXiv:2003.09796, proof of Theorem 3.3. -/
+Sources: Chen et al., arXiv:2003.09796v1, proof of Theorem 3.3. -/
 theorem characteristic_roots (p : Parameters) (ha : p.α = 0) (ht : 1 < p.threshold) :
     let gain (H : ℝ) := 2 * p.K * p.dh / (p.K + H ^ 2)
     (∃ s : ℝ, 0 < s ∧ s + p.dh = gain p.lower * Real.exp (-(s * p.τ))) ∧
@@ -422,7 +422,7 @@ solve the delay equations, including the cohort integral at time zero.
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: `B,H ≥ 0` and both rates vanish at this constant state.
-Sources: derived from Chen et al., arXiv:2003.09796, equations (1) and (4)–(5). -/
+Sources: derived from Chen et al., arXiv:2003.09796v1, equations (1) and (4)–(5). -/
 theorem constant_solution (p : Parameters) {B H : ℝ} (hb : 0 ≤ B) (hh : 0 ≤ H)
     (hz : p.rates B H B H = (0, 0)) : p.IsSolution (fun _ => B) (fun _ => H) := by
   have hrate := congrArg Prod.fst hz
@@ -463,7 +463,7 @@ equilibrium strictly larger. Each one-parameter comparison follows by keeping th
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: The delays agree and the first colony is supercritical.
 Hypothesis: `rₚ ≤ r_q`, `K_q ≤ Kₚ`, `α_q ≤ αₚ`, `db_q ≤ dbₚ`, `dh_q ≤ dhₚ`; one is strict.
-Sources: Chen et al., arXiv:2003.09796, Proposition 3.1; the simultaneous comparison, including
+Sources: Chen et al., arXiv:2003.09796v1, Proposition 3.1; the simultaneous comparison, including
 positive brood regulation when varying the death rates, is derived here from equation (7). -/
 theorem equilibrium_comparison (p q : Parameters) (hp : 1 < p.threshold) (ht : q.τ = p.τ)
     (hr : p.r ≤ q.r) (hK : q.K ≤ p.K) (ha : q.α ≤ p.α) (hb : q.db ≤ p.db) (hh : q.dh ≤ p.dh)
@@ -576,7 +576,7 @@ continuous history on `[-τ,0]` has nonnegative brood and adult counts for every
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: The solution has compatible nonnegative continuous history, and `t ≥ -τ`.
-Sources: Chen et al., arXiv:2003.09796, Theorem 3.1; integrating equation (1) gives the
+Sources: Chen et al., arXiv:2003.09796v1, Theorem 3.1; integrating equation (1) gives the
 cohort integral over `[t-τ,t]`, with its integration constant fixed by compatibility. -/
 theorem nonnegative (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) {t : ℝ}
     (ht : -p.τ ≤ t) :
@@ -638,7 +638,7 @@ where `d = min db dh`. In particular both nonnegative populations are bounded fo
 
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: The solution has compatible nonnegative continuous history, and `t ≥ 0`.
-Sources: Chen et al., arXiv:2003.09796, Theorem 3.1, differential inequality for `V=B+H`;
+Sources: Chen et al., arXiv:2003.09796v1, Theorem 3.1, differential inequality for `V=B+H`;
 the finite-time comparison estimate is derived here. -/
 theorem bounded (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H) {t : ℝ} (ht : 0 ≤ t) :
     let d := min p.db p.dh
@@ -668,7 +668,7 @@ except `α ≥ 0` are positive. This is global attraction, not just exclusion of
 Parameters: `r, K, db, dh, τ > 0` and `α ≥ 0`.
 Hypothesis: The solution has compatible nonnegative continuous history.
 Hypothesis: `r exp(-db τ)/(2 √K) < dh`.
-Sources: Chen et al., arXiv:2003.09796, Theorem 3.2, global extinction clause. -/
+Sources: Chen et al., arXiv:2003.09796v1, Theorem 3.2, global extinction clause. -/
 theorem global_extinction (p : Parameters) {B H : ℝ → ℝ} (h : p.IsSolution B H)
     (hcrit : p.r * p.survival / (2 * Real.sqrt p.K) < p.dh) :
     Tendsto (fun t => (B t, H t)) atTop (𝓝 (0, 0)) := by

@@ -40,7 +40,8 @@ private theorem quadratic (r α : ℝ) (hr : 0 < r) (ha : 0 ≤ α) (B H : ℝ) 
   rw [Parameters.interior_iff]
   simp [Parameters.midpoint, Parameters.ratio, Parameters.survival, colony, Real.exp_neg,
     Real.exp_log (by norm_num : (0 : ℝ) < 2), div_eq_mul_inv]
-  <;> ring_nf <;> simp
+  ring_nf
+  simp
 
 -- Positive brood regulation: the two adult abundances are 1 and 4, not the unregulated roots.
 example (B H : ℝ) : (colony 12 1 (by norm_num) (by norm_num)).Interior B H ↔
@@ -70,5 +71,16 @@ example (B H : ℝ) : ¬(colony 6 0 (by norm_num) (by norm_num)).Interior B H :=
   rintro ⟨_, _, h⟩
   norm_num at h
   nlinarith [sq_nonneg (2 * H - 3)]
+
+-- With no current bees, only maturation of the delayed cohort contributes to the two rates.
+example : (colony 12 1 (by norm_num) (by norm_num)).rates 0 0 1 1 = (-1, 1) := by
+  norm_num [Parameters.rates, Parameters.recruitment, Parameters.survival, colony, Real.exp_neg,
+    Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+
+-- The regulated upper equilibrium is also a compatible constant solution of the delay system.
+example : (colony 12 1 (by norm_num) (by norm_num)).IsSolution (fun _ => 4) (fun _ => 4) := by
+  apply Parameters.constant_solution _ (by norm_num) (by norm_num)
+  have hi := (quadratic 12 1 (by norm_num) (by norm_num) 4 4).2 (by norm_num)
+  exact hi.2.2
 
 end DomainsTest.Biology.DelayedHoneyBee
