@@ -22,14 +22,6 @@ where $\alpha^n$ is $n$ copies of $\alpha$; its derivations are well-founded but
 
 A *logic between* $\mathbf{ACT}$ and $\mathbf{ACT}_\omega$ is any set $\mathcal{L}$ of sequents with $\mathbf{ACT} \subseteq \mathcal{L} \subseteq \mathbf{ACT}_\omega$; no closure conditions are required.
 
-## Depends on
-
-- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $\mathbf{ACT}$ is recursively enumerable, being given by finitary rules. Buszkowski and Palka (2007) proved that $\mathbf{ACT}_\omega$ is $\Pi^0_1$-complete. No cut-free calculus for $\mathbf{ACT}$ is known.
