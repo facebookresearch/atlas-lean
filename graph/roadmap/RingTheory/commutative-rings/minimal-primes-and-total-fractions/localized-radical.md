@@ -13,5 +13,5 @@ The hypothesis does not require $I$ to be radical or $R$ to be Noetherian.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 00EU](https://stacks.math.columbia.edu/tag/00EU), the case of the zero ideal in a commutative ring: elements of the localized maximal ideal are nilpotent; the general ideal and semiring formulation is not stated there; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L4542-L4557).
+- The Stacks Project Authors, [Tag 00EU](https://stacks.math.columbia.edu/tag/00EU), the case of the zero ideal in a commutative ring: elements of the localized maximal ideal are nilpotent; the general ideal and semiring formulation is not stated there; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
 - Pinned formal statement: [IsLocalization.AtPrime.radical_map_of_mem_minimalPrimes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/MinimalPrime/Localization.lean#L208 "IsLocalization.AtPrime.radical_map_of_mem_minimalPrimes").

@@ -12,5 +12,5 @@ Here a minimal prime of a ring is a prime minimal over zero.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 00E5](https://stacks.math.columbia.edu/tag/00E5), the correspondence for primes containing an ideal with the primes in the quotient; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L3227-L3244).
+- The Stacks Project Authors, [Tag 00E5](https://stacks.math.columbia.edu/tag/00E5), the correspondence for primes containing an ideal with the primes in the quotient; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
 - Pinned formal statement: [Ideal.minimalPrimes_eq_comap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/MinimalPrime/Localization.lean#L166 "Ideal.minimalPrimes_eq_comap").

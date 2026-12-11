@@ -29,7 +29,7 @@ The statement uses the product of finitely many rings, which has no statement pa
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 02LX](https://stacks.math.columbia.edu/tag/02LX), decomposition of the total ring of fractions and the canonical map; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L4611-L4638).
-- The Stacks Project Authors, [Tag 02C5](https://stacks.math.columbia.edu/tag/02C5), example defining the total ring of fractions; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L1231-L1238).
-- The Stacks Project Authors, [Tag 00DS](https://stacks.math.columbia.edu/tag/00DS), prime avoidance, used in the proof; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L2564-L2579).
-- The Stacks Project Authors, [Tag 00EM](https://stacks.math.columbia.edu/tag/00EM), decomposition for a disjoint open partition of the spectrum, used in the proof; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L4385-L4392).
+- The Stacks Project Authors, [Tag 02LX](https://stacks.math.columbia.edu/tag/02LX), decomposition of the total ring of fractions and the canonical map; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 02C5](https://stacks.math.columbia.edu/tag/02C5), example defining the total ring of fractions; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 00DS](https://stacks.math.columbia.edu/tag/00DS), prime avoidance, used in the proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 00EM](https://stacks.math.columbia.edu/tag/00EM), decomposition for a disjoint open partition of the spectrum, used in the proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
