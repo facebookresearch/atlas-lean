@@ -174,81 +174,6 @@ lemma PeriodicPlaneEmbedding.axisNeg_leftBoundaryEvent
 
 /-! ## B. Right-boundary placements -/
 
-/-- Right-boundary placement: under FKG, translation invariance and almost-sure existence and
-uniqueness of the infinite cluster, there are finite sources in rectangles
-`[-(r + R_N), -r] × [-R_N, R_N]` that connect inside the rectangle to its right boundary with
-probability tending to one. -/
-lemma PeriodicPlaneEmbedding.exists_rightBoundaryPlacement_tendsto_one
-    (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (r : Real) :
-    ∃ source : Nat → Finset V, ∃ radius : Nat → Nat,
-      (∀ N, (source N : Set V) ⊆
-        E.rectVertices (-(r + radius N)) (-r)
-          (-(radius N : Real)) (radius N)) ∧
-      Tendsto (fun N => mu.real
-        (E.rectSideConnectionEvent (-(r + radius N)) (-r)
-          (-(radius N : Real)) (radius N) (source N : Set V)
-          (E.rectRightBoundaryVertices (-(r + radius N)) (-r)
-            (-(radius N : Real)) (radius N)))) atTop (nhds 1) := by
-  have huniqueNeg :
-      mu {omega | P.axisNeg.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
-  obtain ⟨source, radius, hsource, hlimit⟩ :=
-    E.axisNeg.exists_leftBoundaryPlacement_tendsto_one
-      mu hFKG (P.axisNeg_isTranslationInvariant mu hTI) huniqueNeg r
-  refine ⟨source, radius, ?_, ?_⟩
-  · intro N
-    simpa [PeriodicPlaneEmbedding.leftBoundaryExhaustionVertices,
-      E.axisNeg_rectVertices] using hsource N
-  · simpa [PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
-      E.axisNeg_leftBoundaryEvent] using hlimit
-
-/-- Right-boundary placement of translated orbit boxes: for a probability measure `mu` with positive
-association (FKG), translation invariance and almost surely exactly one infinite cluster, and every
-real `r`, there are translations `base N` and radii `R_N` such that the translate by `base N` of the
-orbit box of radius `N` lies in the rectangle `[-(r + R_N), -r] × [-R_N, R_N]`, and the probability
-that some vertex of that translate lies in an infinite open cluster and is joined to the right side
-of that rectangle inside it tends to `1` as `N → ∞`. -/
-lemma PeriodicPlaneEmbedding.exists_translatedOrbitBox_rightBoundaryPlacement_tendsto_one
-    (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (r : Real) :
-    ∃ base : Nat → Site 2, ∃ radius : Nat → Nat,
-      (∀ N, (P.shift (base N) '' (P.orbitBox N : Set V)) ⊆
-        E.rectVertices (-(r + radius N)) (-r)
-          (-(radius N : Real)) (radius N)) ∧
-      Tendsto (fun N => mu.real
-        (E.rectSideConnectionEvent (-(r + radius N)) (-r)
-          (-(radius N : Real)) (radius N)
-          (P.shift (base N) '' (P.orbitBox N : Set V))
-          (E.rectRightBoundaryVertices (-(r + radius N)) (-r)
-            (-(radius N : Real)) (radius N)))) atTop (nhds 1) := by
-  have huniqueNeg :
-      mu {omega | P.axisNeg.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
-  obtain ⟨base, radius, hsource, hlimit⟩ :=
-    E.axisNeg.exists_translatedOrbitBox_leftBoundaryPlacement_tendsto_one
-      mu hFKG (P.axisNeg_isTranslationInvariant mu hTI) huniqueNeg r
-  let base' : Nat → Site 2 := fun N => -(base N)
-  have hset (N : Nat) :
-      P.axisNeg.shift (base N) '' (P.axisNeg.orbitBox N : Set V) =
-        P.shift (base' N) '' (P.orbitBox N : Set V) := by
-    simp only [P.axisNeg_orbitBox]
-    rfl
-  refine ⟨base', radius, ?_, ?_⟩
-  · intro N
-    rw [← hset N]
-    simpa [PeriodicPlaneEmbedding.leftBoundaryExhaustionVertices,
-      E.axisNeg_rectVertices] using hsource N
-  · simpa only [← hset,
-      PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
-      E.axisNeg_leftBoundaryEvent, neg_neg] using hlimit
-
 /-- Buffered right-boundary placement: for a probability measure `mu` with positive association
 (FKG), translation invariance and almost surely exactly one infinite cluster, radii `buffer N ≥ N`
 and every real `r`, there are translations `base N` and radii `R_N` such that the translate by
@@ -293,5 +218,59 @@ lemma PeriodicPlaneEmbedding.exists_buffered_rightBoundaryPlacement_tendsto_one
   · simpa only [← hset,
       PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
       E.axisNeg_leftBoundaryEvent, neg_neg] using hlimit
+
+/-- Right-boundary placement: under FKG, translation invariance and almost-sure existence and
+uniqueness of the infinite cluster, there are finite sources in rectangles
+`[-(r + R_N), -r] × [-R_N, R_N]` that connect inside the rectangle to its right boundary with
+probability tending to one. -/
+lemma PeriodicPlaneEmbedding.exists_rightBoundaryPlacement_tendsto_one
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    (r : Real) :
+    ∃ source : Nat → Finset V, ∃ radius : Nat → Nat,
+      (∀ N, (source N : Set V) ⊆
+        E.rectVertices (-(r + radius N)) (-r)
+          (-(radius N : Real)) (radius N)) ∧
+      Tendsto (fun N => mu.real
+        (E.rectSideConnectionEvent (-(r + radius N)) (-r)
+          (-(radius N : Real)) (radius N) (source N : Set V)
+          (E.rectRightBoundaryVertices (-(r + radius N)) (-r)
+            (-(radius N : Real)) (radius N)))) atTop (nhds 1) := by
+  obtain ⟨source, radius, hsource, hlimit⟩ :=
+    E.axisNeg.exists_leftBoundaryPlacement_tendsto_one
+      mu hFKG (P.axisNeg_isTranslationInvariant mu hTI) hunique r
+  refine ⟨source, radius, ?_, ?_⟩
+  · intro N
+    simpa [PeriodicPlaneEmbedding.leftBoundaryExhaustionVertices,
+      E.axisNeg_rectVertices] using hsource N
+  · simpa [PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
+      E.axisNeg_leftBoundaryEvent] using hlimit
+
+/-- Right-boundary placement of translated orbit boxes: for a probability measure `mu` with positive
+association (FKG), translation invariance and almost surely exactly one infinite cluster, and every
+real `r`, there are translations `base N` and radii `R_N` such that the translate by `base N` of the
+orbit box of radius `N` lies in the rectangle `[-(r + R_N), -r] × [-R_N, R_N]`, and the probability
+that some vertex of that translate lies in an infinite open cluster and is joined to the right side
+of that rectangle inside it tends to `1` as `N → ∞`. -/
+lemma PeriodicPlaneEmbedding.exists_translatedOrbitBox_rightBoundaryPlacement_tendsto_one
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    (r : Real) :
+    ∃ base : Nat → Site 2, ∃ radius : Nat → Nat,
+      (∀ N, (P.shift (base N) '' (P.orbitBox N : Set V)) ⊆
+        E.rectVertices (-(r + radius N)) (-r)
+          (-(radius N : Real)) (radius N)) ∧
+      Tendsto (fun N => mu.real
+        (E.rectSideConnectionEvent (-(r + radius N)) (-r)
+          (-(radius N : Real)) (radius N)
+          (P.shift (base N) '' (P.orbitBox N : Set V))
+          (E.rectRightBoundaryVertices (-(r + radius N)) (-r)
+            (-(radius N : Real)) (radius N)))) atTop (nhds 1) := by
+  exact E.exists_buffered_rightBoundaryPlacement_tendsto_one mu hFKG hTI hunique
+    (fun N => N) (fun N => le_rfl) r
 
 end StatMech.FK.PeriodicPlanar
