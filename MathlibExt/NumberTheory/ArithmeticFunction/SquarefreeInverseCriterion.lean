@@ -91,8 +91,8 @@ private lemma inverse_local_iff {f : ArithmeticFunction R} (hf : f.IsMultiplicat
 multiplicative arithmetic function with values in a commutative ring. Its Dirichlet inverse is
 completely multiplicative if and only if $f(n)=0$ for every nonsquarefree $n$.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, §1.8, exercise 1.8, p. 39. -/
+Source: posed as an exercise in A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531
+lecture notes, version 2013.01.07, §1.8, exercise 1.8, p. 39. -/
 public theorem dirichletInverse_completelyMultiplicative_iff_squarefree_support
     {f : ArithmeticFunction R} (hf : f.IsMultiplicative) (u : Invertible (f 1)) :
     (dirichletInverse f u).IsCompletelyMultiplicative ↔ ∀ n : ℕ, ¬ Squarefree n → f n = 0 := by
