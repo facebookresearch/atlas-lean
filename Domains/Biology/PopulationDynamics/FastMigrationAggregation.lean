@@ -282,7 +282,7 @@ private theorem row_normalized_limit {A : Type*} [Fintype A] [DecidableEq A] [No
     exact ⟨Finset.inf'_le _ (Finset.mem_univ a), Finset.le_sup' _ (Finset.mem_univ a)⟩
   have eqrow (k a b) : s k a * Q k a b = C k a b := by
     change s k a * (C k a b / s k a) = _
-    field_simp
+    field_simp [(hs0 k a).ne']
   have q0 (k a b) : 0 ≤ Q k a b := nonneg_of_mem_rowStochastic (hQ k)
   have hlow (k a b) : (s k (lo k) • Q k) a b ≤ C k a b := by
     rw [← eqrow k a b]
@@ -293,8 +293,9 @@ private theorem row_normalized_limit {A : Type*} [Fintype A] [DecidableEq A] [No
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le ((finite_selector _ lo hsc).mul hqk)
     ((finite_selector _ hi hsc).mul hqk)
   · intro k
-    simpa only [smul_pow, Matrix.smul_apply, smul_eq_mul] using pow_mono_entries
-      (fun a b => mul_nonneg (hs0 k (lo k)).le (q0 k a b)) (hlow k) k i j
+    simpa only [smul_pow, Matrix.smul_apply, smul_eq_mul] using
+      pow_mono_entries (B := s k (lo k) • Q k)
+        (fun a b => mul_nonneg (hs0 k (lo k)).le (q0 k a b)) (hlow k) k i j
   · intro k
     simpa only [smul_pow, Matrix.smul_apply, smul_eq_mul] using
       pow_mono_entries (hC k) (hhigh k) k i j
@@ -353,20 +354,23 @@ theorem rescaled_migration_limit {A : Type*} [Fintype A] [DecidableEq A] [Nonemp
     simpa [T] using (((hasDerivAt_id' (0 : ℝ)).mul_const (z i j)).exp.const_mul (R i j))
   let t (k : ℕ) := (k : ℝ)⁻¹
   have ht : Tendsto t atTop (𝓝 0) := tendsto_inv_atTop_nhds_zero_nat
-  have ht' : Tendsto t atTop (𝓝[>] 0) := tendsto_inv_atTop_nhdsGT_zero.comp tendsto_natCast_atTop_atTop
+  have ht' : Tendsto t atTop (𝓝[>] 0) :=
+    tendsto_inv_atTop_nhdsGT_zero.comp tendsto_natCast_atTop_atTop
   have hn (i) : Tendsto (fun k => r (t k) i ^ k) atTop (𝓝 (Real.exp a)) := by
     have hd := (dr i).log ((hr0 0 i).ne')
     have hh := hd.tendsto_slope_zero_right.comp ht'
     have hl : Tendsto (fun k : ℕ => (k : ℝ) * Real.log (r (t k) i)) atTop (𝓝 a) := by
       simpa only [Function.comp_def, zero_add, hzero, Real.log_one, sub_zero, smul_eq_mul,
         div_one, t, inv_inv] using hh
-    simpa only [Real.exp_nat_mul, Real.exp_log (hr0 _ _)] using hl.exp
+    simpa only [Function.comp_def, Real.exp_nat_mul, Real.exp_log (hr0 _ _)] using
+      (Real.continuous_exp.tendsto _).comp hl
   have hTR : Tendsto (fun k => T (t k)) atTop (𝓝 R) := tendsto_pi_nhds.mpr fun i =>
     tendsto_pi_nhds.mpr fun j => by
-      simpa only [zero_mul, Real.exp_zero, mul_one] using ((ht.mul_const (z i j)).exp.const_mul (R i j))
+      simpa only [T, of_apply, Function.comp_def, zero_mul, Real.exp_zero, mul_one] using
+        (((Real.continuous_exp.tendsto _).comp (ht.mul_const (z i j))).const_mul (R i j))
   have hlim := row_normalized_limit (fun k => T (t k)) R v (Real.exp a) (fun k => hT (t k)) hTR
     (fun k => r (t k)) (fun _ _ => rfl) (fun k => hr0 (t k))
-    (fun i => by simpa only [hzero] using (dr i).continuousAt.tendsto.comp ht) hn
+    (fun i => by simpa only [Function.comp_def, hzero] using (dr i).continuousAt.tendsto.comp ht) hn
     (tendsto_pow_apply hr hprim hv hsum hvR)
   let B (k : ℕ) := (diagonal (fun i => s i ^ (k : ℝ)⁻¹) * P)ᵀ
   have hid (k i j) : B k i j = T (t k) i j * Real.exp (t k * h i - t k * h j) := by
@@ -381,9 +385,52 @@ theorem rescaled_migration_limit {A : Type*} [Fintype A] [DecidableEq A] [Nonemp
   apply tendsto_pi_nhds.mpr
   intro i
   have he (k) := tilt_pow (fun i => t k * h i) (hid k) k i j
-  have hfac := ((ht.mul_const (h i)).sub (ht.mul_const (h j))).exp
+  have hfac := (Real.continuous_exp.tendsto _).comp ((ht.mul_const (h i)).sub (ht.mul_const (h j)))
   have hres := (hlim i j).mul hfac
-  simpa only [← he, B, ← transpose_pow, transpose_apply, zero_mul, sub_self, Real.exp_zero,
-    mul_one, Matrix.smul_apply, smul_eq_mul, vecMulVec_apply, Pi.one_apply] using hres
+  simpa only [Function.comp_def, ← he, B, ← transpose_pow, transpose_apply, zero_mul, sub_self,
+    Real.exp_zero, mul_one, Matrix.smul_apply, smul_eq_mul, vecMulVec_apply, Pi.one_apply]
+    using hres
+
+/-- With finitely many classes and nonempty finite patches, take primitive column-stochastic
+migration in each class, normalized nonnegative stationary profiles `vᵢ`, and positive patch
+survivals `sᵢₐ`. With `Sₖ` block diagonal with entries `sᵢₐ^(1/k)`, the complete projection
+`D (Sₖ P)ᵏ` tends to `(D Ṽ) G` for arbitrary real `D`, where column `i` of `Ṽ` allocates
+`exp(∑ₐ vᵢₐ log sᵢₐ) vᵢ` within class `i`. Thus the reduced demographic matrix is `G (D Ṽ)`.
+Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829, §2.2, (2), (4). -/
+theorem rescaled_projection_limit {A C : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
+    [Fintype C] [DecidableEq C] (P : C → Matrix A A ℝ) (v s : C → A → ℝ)
+    (hP : ∀ i, P i ∈ colStochastic ℝ A) (hp : ∀ i, (P i).IsPrimitive)
+    (hv : ∀ i a, 0 ≤ v i a) (hn : ∀ i, ∑ a, v i a = 1) (he : ∀ i, P i *ᵥ v i = v i)
+    (hs : ∀ i a, 0 < s i a) (D : Matrix (A × C) (A × C) ℝ) :
+    let V := patchAllocation fun i => Real.exp (∑ a, v i a * Real.log (s i a)) • v i
+    Tendsto (fun k : ℕ => D * (blockDiagonal (fun i => diagonal fun a => s i a ^ (k : ℝ)⁻¹) *
+      blockDiagonal P) ^ k) atTop (𝓝 ((D * V) * classTotals A C)) := by
+  dsimp only
+  rw [Matrix.mul_assoc, allocation_mul_totals]
+  apply Filter.Tendsto.const_mul
+  apply tendsto_pi_nhds.mpr
+  rintro ⟨a, i⟩
+  apply tendsto_pi_nhds.mpr
+  rintro ⟨b, j⟩
+  by_cases hij : i = j
+  · subst j
+    have hl := rescaled_migration_limit (hP i) (hp i) (hv i) (hn i) (he i) (s i) (hs i)
+    simpa only [← blockDiagonal_mul, ← blockDiagonal_pow, blockDiagonal_apply_eq, Pi.pow_apply,
+      smul_vecMulVec] using (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hl a) b)
+  · simp only [← blockDiagonal_mul, ← blockDiagonal_pow, blockDiagonal_apply_ne _ _ _ hij]
+    exact tendsto_const_nhds
+
+/-- On finite patch and class spaces, let `dₐ` be any real demographic matrix acting in patch
+`a`, and `vⱼ` any class-specific patch profile. Entry `(i,j)` of the reduced demographic
+matrix `G D V` is the sum of `dₐ(i,j) vⱼ(a)` over patches, with the weight from the source
+class `j`. This algebraic identity also applies to the survival-weighted profiles.
+Sources: Sanz and Bravo de la Parra, *Ecological Modelling* 418 (2020), 108829,
+§§2.1–2.2, (3)–(4). -/
+theorem reduced_demography_apply {A C : Type*} [Fintype A] [Fintype C] [DecidableEq A]
+    [DecidableEq C] (d : A → Matrix C C ℝ) (v : C → A → ℝ) (i j : C) :
+    (classTotals A C * (blockDiagonal d).submatrix Prod.swap Prod.swap * patchAllocation v) i j =
+      ∑ a, d a i j * v j a := by
+  simp [Matrix.mul_apply, Matrix.submatrix_apply, blockDiagonal_apply, patchAllocation, classTotals,
+    Fintype.sum_prod_type]
 
 end Domains.Biology.FastMigration
