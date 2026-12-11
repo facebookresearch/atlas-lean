@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/IrwinSeriesLeadingIntegral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0e93b46043236f7f028a4787e725bf9c6790d9d8365ce7911d78904e9b2f218b", "rationale": "Moved from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean when the wanted statement was proved; same names and statements. Also: Make `summable_stringWeight`, `stringValue_cons` and `normalizedStringValue_mem_Ico` public, with docstrings and unchanged statements, outside the proof-local namespace, so the Irwin measure modules reuse them instead of keeping copies. Also: Prove that the reciprocal terms vanish below the digit count of a positive prefix."}
-  ]
-}

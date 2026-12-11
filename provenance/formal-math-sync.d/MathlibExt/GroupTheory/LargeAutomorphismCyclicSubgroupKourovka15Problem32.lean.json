@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/LargeAutomorphismCyclicSubgroupKourovka15Problem32.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eeb0e9f597bfa7183dbb2f1e6c215070b29e6088a36263e51619108235d567b0", "rationale": "Moved from WantedExt/GroupTheory/LargeAutomorphismCyclicSubgroupKourovka15Problem32Wanted.lean when the wanted statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/LargeAutomorphismCyclicSubgroupKourovka15Problem32Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}
