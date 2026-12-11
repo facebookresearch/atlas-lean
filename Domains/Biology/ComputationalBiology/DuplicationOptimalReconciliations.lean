@@ -352,11 +352,10 @@ def IsMStarCandidate (TG : RootedBinTree G) (TS : RootedBinTree S) (M : G → S)
 open Classical in
 /-- **The maximal duplication-optimal reconciliation (for the LCA reconciliation $M$).** Let $G$
 and $S$ be rooted binary trees (a gene tree and a species tree), let $M$ map the vertices of $G$ to
-those of $S$ (the LCA reconciliation in the source), and write $a \le b$ when $b$ is $a$ or an
-ancestor of $a$ (in either tree) and $a < b$ when $a \le b$ and $a \ne b$. A vertex $u$ of $G$ is a
-duplication under $M$ (`IsDup`) when $u$ is internal and $M(u)$ is the image of a child of $u$, or
-the paths from $M(u)$ down to the images of its two children share an edge. The map $M^*$ sends a
-vertex $u$ of $G$:
+those of $S$, and write $a \le b$ when $b$ is $a$ or an ancestor of $a$ (in either tree) and $a < b$
+when $a \le b$ and $a \ne b$. A vertex $u$ of $G$ is a duplication under $M$ (`IsDup`) when $u$ is
+internal and $M(u)$ is the image of a child of $u$, or the paths from $M(u)$ down to the images of
+its two children share an edge. The map $M^*$ sends a vertex $u$ of $G$:
 
 1. to $M(u)$ if $u$ is not a duplication under $M$;
 2. if $u$ is a duplication under $M$, to the greatest vertex $s$ of $S$ with $M(u) \le s$ and
