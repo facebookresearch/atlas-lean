@@ -94,6 +94,7 @@ variable {S : Type*}
 set $S$ of types and $v : S \to \mathbb{R}$. For sets $C(c) \subseteq S$ depending on
 $c \in \mathbb{R}$, a real number $c$ is a *cutoff* for $C$ if $C(c)$ is nonempty and $c$ is the
 conditional expectation of $v$ given $C(c)$ under $\rho$:
+
 $$c = \frac{\sum_{t \in C(c)} \rho(t)\, v(t)}{\sum_{t \in C(c)} \rho(t)}.$$
 
 Source: introduced here, for the equations of Theorem 2 (p. 540) and Lemma 1 (p. 542) of E.
@@ -106,10 +107,12 @@ def IsCutoff [Fintype S] (ρ v : S → ℝ) (C : ℝ → Set S) (c : ℝ) : Prop
     c = (∑ t, (C c).indicator (fun t => ρ t * v t) t) / ∑ t, (C c).indicator ρ t
 
 -- The sets `K ∪ {t ∈ U | v t ≤ c} ∪ {t ∈ L | c ≤ v t}`.
+@[nolint docBlame]
 def cutoffSet (v : S → ℝ) (K U L : Set S) (c : ℝ) : Set S :=
   K ∪ {t | t ∈ U ∧ v t ≤ c} ∪ {t | t ∈ L ∧ c ≤ v t}
 
 -- The gap `h(c) = ∑_{t ∈ C(c)} ρ(t) (v(t) - c)`.
+@[nolint docBlame]
 noncomputable def gap [Fintype S] (ρ v : S → ℝ) (C : ℝ → Set S) (c : ℝ) : ℝ :=
   ∑ t, (C c).indicator (fun t => ρ t * (v t - c)) t
 
@@ -392,7 +395,7 @@ variable {ι A : Type*} [Fintype ι] [Fintype A] {T : ι → Type*} [∀ i, Fint
 
 /-- **Joint prior of the types.** In an environment of mechanisms with evidence, types are drawn
 independently across agents: a type profile $t = (t_i)_i$ has the prior probability
-$\rho(t) = \prod_i \rho_i(t_i)$.
+$\rho(t) = \prod_i \rho_i(t_i)$, where $\rho_i$ is agent $i$'s prior.
 
 Source: introduced here, for the prior of E. Ben-Porath, E. Dekel and B. L. Lipman, "Mechanisms with
 evidence: commitment and robustness", *Econometrica* 87(2) (2019), 529–566 (read in the typeset
@@ -402,7 +405,12 @@ def jointPrior (t : ∀ i, T i) : ℝ := ∏ i, M.ρ i (t i)
 
 /-- **Utility of the principal.** In an environment of mechanisms with evidence, the principal's
 utility from action $a$ at the type profile $t$ is
-$$v(a, t) = u_0(a) + \sum_i \bar u_i(a, t_i)\, \bar v_i(t_i).$$
+
+$$v(a, t) = u_0(a) + \sum_i \bar u_i(a, t_i)\, \bar v_i(t_i),$$
+
+where $u_0(a)$ is the part of the principal's utility that does not depend on the types,
+$\bar u_i(a, t_i)$ is agent $i$'s utility from action $a$ at type $t_i$, and $\bar v_i(t_i)$ is the
+principal's weight on that utility.
 
 Source: introduced here, for the principal's utility in E. Ben-Porath, E. Dekel and B. L. Lipman,
 "Mechanisms with evidence: commitment and robustness", *Econometrica* 87(2) (2019), 529–566 (read in
@@ -412,8 +420,9 @@ def principalUtility (a : A) (t : ∀ i, T i) : ℝ := M.u₀ a + ∑ i, M.ubar 
 
 /-- **Simple type dependence.** In an environment of mechanisms with evidence, the utilities have
 *simple type dependence*, with the utilities $u_i : A \to \mathbb{R}$ and the intensities
-$\beta_i : T_i \to \mathbb{R}$, if $\bar u_i(a, t_i) = u_i(a)\, \beta_i(t_i)$ and
-$\beta_i(t_i) \ne 0$ for every agent $i$, action $a$ and type $t_i$.
+$\beta_i : T_i \to \mathbb{R}$, if agent $i$'s utility from action $a$ at type $t_i$ is
+$\bar u_i(a, t_i) = u_i(a)\, \beta_i(t_i)$ and $\beta_i(t_i) \ne 0$ for every agent $i$, action $a$
+and type $t_i$.
 
 Source: introduced here, for the simple type dependence of E. Ben-Porath, E. Dekel and B. L. Lipman,
 "Mechanisms with evidence: commitment and robustness", *Econometrica* 87(2) (2019), 529–566 (read in
@@ -425,7 +434,8 @@ def HasSimpleTypeDependence (u : ι → A → ℝ) (β : ∀ i, T i → ℝ) : P
 
 /-- **Principal's weight on an agent.** In an environment of mechanisms with evidence with
 intensities $\beta_i$, the principal's weight on agent $i$'s utility at type $t_i$ is
-$v_i(t_i) = \beta_i(t_i)\, \bar v_i(t_i)$.
+$v_i(t_i) = \beta_i(t_i)\, \bar v_i(t_i)$, where $\bar v_i(t_i)$ is the environment's weight on
+agent $i$'s utility at type $t_i$.
 
 Source: introduced here, for the weights $v_i$ of E. Ben-Porath, E. Dekel and B. L. Lipman,
 "Mechanisms with evidence: commitment and robustness", *Econometrica* 87(2) (2019), 529–566 (read in
@@ -485,7 +495,8 @@ types. -/
 def posTypes (β : ∀ i, T i → ℝ) (i : ι) : Set (T i) := {t | 0 < β i t}
 
 /-- **Negative types.** For intensities $\beta_i : T_i \to \mathbb{R}$, the negative types of agent
-$i$ are the other types, $T_i^- = T_i \setminus T_i^+$.
+$i$ are the other types, $T_i^- = T_i \setminus T_i^+$, where $T_i^+ = \{t_i : \beta_i(t_i) > 0\}$
+is the set of positive types.
 
 Source: E. Ben-Porath, E. Dekel and B. L. Lipman, "Mechanisms with evidence: commitment and
 robustness", *Econometrica* 87(2) (2019), 529–566 (read in the typeset article as posted by E.
@@ -521,8 +532,9 @@ variable {ι A : Type*} [Fintype ι] [Fintype A] {T : ι → Type*} [∀ i, Fint
 
 /-- **Signed utilities represent the agents' preferences.** In an environment of mechanisms with
 evidence with simple type dependence, with utilities $u_i$ and intensities $\beta_i$, each type
-$t_i$ of agent $i$ ranks lotteries over the actions as the signed utility does: for all weights
-$p, q$ on the actions,
+$t_i$ of agent $i$, with utility $\bar u_i(a, t_i)$ from action $a$, ranks lotteries over the
+actions as its signed utility $u_i(a, t_i)$ does: for all weights $p, q$ on the actions,
+
 $$\sum_a p(a)\, \bar u_i(a, t_i) \le \sum_a q(a)\, \bar u_i(a, t_i) \iff
   \sum_a p(a)\, u_i(a, t_i) \le \sum_a q(a)\, u_i(a, t_i).$$
 
@@ -550,8 +562,12 @@ theorem preferences_iff_signedUtility {u : ι → A → ℝ} {β : ∀ i, T i �
 /-- **The principal's utility under simple type dependence.** In an environment of mechanisms with
 evidence with simple type dependence, with utilities $u_i$ and intensities $\beta_i$, the
 principal's utility is
+
 $$v(a, t) = u_0(a) + \sum_i u_i(a)\, v_i(t_i),$$
-where $v_i(t_i) = \beta_i(t_i)\, \bar v_i(t_i)$.
+
+where $u_0(a)$ is the part of the principal's utility that does not depend on the types and
+$v_i(t_i) = \beta_i(t_i)\, \bar v_i(t_i)$, with $\bar v_i(t_i)$ the environment's weight on agent
+$i$'s utility.
 
 Source: derived here, for the principal's utility in E. Ben-Porath, E. Dekel and B. L. Lipman,
 "Mechanisms with evidence: commitment and robustness", *Econometrica* 87(2) (2019), 529–566 (read in
@@ -568,8 +584,9 @@ theorem principalUtility_eq {u : ι → A → ℝ} {β : ∀ i, T i → ℝ}
 
 /-- **Cutoffs for Dye evidence.** In an environment of mechanisms with evidence, let
 $\beta_i : T_i \to \mathbb{R}$ be any intensities, $T_i^+$ and $T_i^-$ the positive and negative
-types, $v_i(t_i) = \beta_i(t_i)\, \bar v_i(t_i)$, and $T_i^0$ the types without evidence. Then, for
-every agent $i$:
+types, $v_i(t_i) = \beta_i(t_i)\, \bar v_i(t_i)$ with $\bar v_i(t_i)$ the environment's weight on
+agent $i$'s utility, $\rho_i$ agent $i$'s prior, and $T_i^0$ the types without evidence; every
+cutoff below is for $\rho_i$ and $v_i$. Then, for every agent $i$:
 
 1. there is a unique cutoff $v_i^*$ for $C(c) = T_i^0 \cup \{t_i : v_i(t_i) \le c\}$;
 2. if $T_i^+$ is nonempty, there is a unique cutoff $v_i^+$ for
