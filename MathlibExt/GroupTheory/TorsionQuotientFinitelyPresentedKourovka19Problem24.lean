@@ -28,7 +28,8 @@ exists.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.24 (M.
-Chiodo, R. Vyas). UnsolvedMath record UM-00701572 (`KOU-19.24`), dataset ulamai/UnsolvedMath v1.8.0.
+Chiodo, R. Vyas). UnsolvedMath record UM-00701572 (`KOU-19.24`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finite presentability is Mathlib's `Group.IsFinitelyPresented`; `G : Type`.
 
@@ -753,9 +754,9 @@ private theorem not_isFinitelyPresented_quotient :
   omega
 
 /--
-**Torsion quotients of finitely presented groups need not be finitely presented.** There exists
-a finitely presented group $G$ such that $G / \mathrm{Tor}(G)$ is not finitely presented, where
-$\mathrm{Tor}(G)$ is the normal closure of the set of elements of finite order of $G$.
+**Kourovka Problem 19.24 (torsion quotients of finitely presented groups), as a statement.** There
+exists a finitely presented group $G$ such that $G / \mathrm{Tor}(G)$ is not finitely presented,
+where $\mathrm{Tor}(G)$ is the normal closure of the set of elements of finite order of $G$.
 
 The Kourovka Archive answers Problem 19.24 "Yes, such groups exist": Leary and Minasyan
 (Constructions 3.1 and 3.2) give a soluble example and a virtually torsion-free example.

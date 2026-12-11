@@ -57,6 +57,20 @@ variable {V W : Type*} [DecidableEq V] [DecidableEq W]
 /-! ## A. Monotonicity of crossing events -/
 
 omit [Countable V] in
+/-- For a fixed configuration `omega`, if the vertex set of the rectangle `[a, b] × [c, d]` is
+contained in that of `[a', b'] × [c', d']`, then two vertices joined by an open path inside the
+first rectangle are also joined by an open path inside the second. -/
+private lemma PeriodicPlaneEmbedding.rectRestrict_reachable_mono
+    (E : PeriodicPlaneEmbedding P) {a b c d a' b' c' d' : Real}
+    (h : E.rectVertices a b c d ⊆ E.rectVertices a' b' c' d')
+    (omega : ConfigSpace (Sym2 V)) {x y : E.RectVertex a b c d}
+    (hxy : (openSub (E.rectGraph a b c d) (E.rectRestrict a b c d omega)).Reachable x y) :
+    (openSub (E.rectGraph a' b' c' d') (E.rectRestrict a' b' c' d' omega)).Reachable
+      ⟨x.1, h x.2⟩ ⟨y.1, h y.2⟩ := by
+  rw [E.openSub_rectRestrict_eq_induce] at hxy ⊢
+  exact hxy.map (SimpleGraph.induceHomOfLE (P.openSubgraph omega) h).toHom
+
+omit [Countable V] in
 /-- Vertical crossings persist when the strip is widened on both sides. -/
 lemma PeriodicPlaneEmbedding.verticalCrossingEvent_mono_horizontal
     (E : PeriodicPlaneEmbedding P) {a' a b b' c d : Real}
@@ -67,39 +81,16 @@ lemma PeriodicPlaneEmbedding.verticalCrossingEvent_mono_horizontal
   change E.rectRestrict a b c d omega ∈
     E.finiteVerticalCrossing a b c d at homega
   obtain ⟨x, y, hxBottom, hyTop, hxy⟩ := homega
-  have hx' : x.1 ∈ E.rectVertices a' b' c d :=
-    ⟨ha.trans x.2.1, x.2.2.1.trans hb, x.2.2.2⟩
-  have hy' : y.1 ∈ E.rectVertices a' b' c d :=
-    ⟨ha.trans y.2.1, y.2.2.1.trans hb, y.2.2.2⟩
-  have hxBottom' : E.rectBottomBoundary a' b' c d ⟨x.1, hx'⟩ := by
+  have hR : E.rectVertices a b c d ⊆ E.rectVertices a' b' c d :=
+    fun u hu => ⟨ha.trans hu.1, hu.2.1.trans hb, hu.2.2⟩
+  have hxBottom' : E.rectBottomBoundary a' b' c d ⟨x.1, hR x.2⟩ := by
     obtain ⟨z, hxz, hz⟩ := hxBottom
     exact ⟨z, hxz, hz⟩
-  have hyTop' : E.rectTopBoundary a' b' c d ⟨y.1, hy'⟩ := by
+  have hyTop' : E.rectTopBoundary a' b' c d ⟨y.1, hR y.2⟩ := by
     obtain ⟨z, hyz, hz⟩ := hyTop
     exact ⟨z, hyz, hz⟩
-  rw [E.openSub_rectRestrict_eq_induce] at hxy
-  obtain ⟨p⟩ := hxy
-  let pAmbient : (P.openSubgraph omega).Walk x.1 y.1 :=
-    p.map (SimpleGraph.Embedding.induce (E.rectVertices a b c d)).toHom
-  have hpAmbient : ∀ v ∈ pAmbient.support,
-      v ∈ E.rectVertices a' b' c d := by
-    intro v hv
-    have hv' : v ∈
-        (p.map (SimpleGraph.Embedding.induce
-          (E.rectVertices a b c d)).toHom).support := by
-      exact hv
-    simp only [SimpleGraph.Walk.support_map, List.mem_map] at hv'
-    obtain ⟨u, _hu, rfl⟩ := hv'
-    exact ⟨ha.trans u.2.1, u.2.2.1.trans hb, u.2.2.2⟩
-  have hxy' :
-      ((P.openSubgraph omega).induce (E.rectVertices a' b' c d)).Reachable
-        ⟨x.1, hx'⟩ ⟨y.1, hy'⟩ :=
-    ⟨pAmbient.induce (E.rectVertices a' b' c d) hpAmbient⟩
-  change E.rectRestrict a' b' c d omega ∈
-    E.finiteVerticalCrossing a' b' c d
-  refine ⟨⟨x.1, hx'⟩, ⟨y.1, hy'⟩, hxBottom', hyTop', ?_⟩
-  rw [E.openSub_rectRestrict_eq_induce]
-  exact hxy'
+  exact ⟨⟨x.1, hR x.2⟩, ⟨y.1, hR y.2⟩, hxBottom', hyTop',
+    E.rectRestrict_reachable_mono hR omega hxy⟩
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.horizontalCrossingEvent_mono_vertical
@@ -111,39 +102,16 @@ lemma PeriodicPlaneEmbedding.horizontalCrossingEvent_mono_vertical
   change E.rectRestrict a b c d omega ∈
     E.finiteHorizontalCrossing a b c d at homega
   obtain ⟨x, y, hxLeft, hyRight, hxy⟩ := homega
-  have hx' : x.1 ∈ E.rectVertices a b c' d' :=
-    ⟨x.2.1, x.2.2.1, hc.trans x.2.2.2.1, x.2.2.2.2.trans hd⟩
-  have hy' : y.1 ∈ E.rectVertices a b c' d' :=
-    ⟨y.2.1, y.2.2.1, hc.trans y.2.2.2.1, y.2.2.2.2.trans hd⟩
-  have hxLeft' : E.rectLeftBoundary a b c' d' ⟨x.1, hx'⟩ := by
+  have hR : E.rectVertices a b c d ⊆ E.rectVertices a b c' d' :=
+    fun u hu => ⟨hu.1, hu.2.1, hc.trans hu.2.2.1, hu.2.2.2.trans hd⟩
+  have hxLeft' : E.rectLeftBoundary a b c' d' ⟨x.1, hR x.2⟩ := by
     obtain ⟨z, hxz, hz⟩ := hxLeft
     exact ⟨z, hxz, hz⟩
-  have hyRight' : E.rectRightBoundary a b c' d' ⟨y.1, hy'⟩ := by
+  have hyRight' : E.rectRightBoundary a b c' d' ⟨y.1, hR y.2⟩ := by
     obtain ⟨z, hyz, hz⟩ := hyRight
     exact ⟨z, hyz, hz⟩
-  rw [E.openSub_rectRestrict_eq_induce] at hxy
-  obtain ⟨p⟩ := hxy
-  let pAmbient : (P.openSubgraph omega).Walk x.1 y.1 :=
-    p.map (SimpleGraph.Embedding.induce (E.rectVertices a b c d)).toHom
-  have hpAmbient : ∀ v ∈ pAmbient.support,
-      v ∈ E.rectVertices a b c' d' := by
-    intro v hv
-    have hv' : v ∈
-        (p.map (SimpleGraph.Embedding.induce
-          (E.rectVertices a b c d)).toHom).support := by
-      exact hv
-    simp only [SimpleGraph.Walk.support_map, List.mem_map] at hv'
-    obtain ⟨u, _hu, rfl⟩ := hv'
-    exact ⟨u.2.1, u.2.2.1, hc.trans u.2.2.2.1, u.2.2.2.2.trans hd⟩
-  have hxy' :
-      ((P.openSubgraph omega).induce (E.rectVertices a b c' d')).Reachable
-        ⟨x.1, hx'⟩ ⟨y.1, hy'⟩ :=
-    ⟨pAmbient.induce (E.rectVertices a b c' d') hpAmbient⟩
-  change E.rectRestrict a b c' d' omega ∈
-    E.finiteHorizontalCrossing a b c' d'
-  refine ⟨⟨x.1, hx'⟩, ⟨y.1, hy'⟩, hxLeft', hyRight', ?_⟩
-  rw [E.openSub_rectRestrict_eq_induce]
-  exact hxy'
+  exact ⟨⟨x.1, hR x.2⟩, ⟨y.1, hR y.2⟩, hxLeft', hyRight',
+    E.rectRestrict_reachable_mono hR omega hxy⟩
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.verticalCrossing_tendsto_one_mono_horizontal
@@ -214,20 +182,8 @@ lemma PeriodicPlanarDualPair.matchedCrossing_measureReal_add_le_one_of_pads
         (a + 4 * B) (b - 4 * B) c d :=
     D.dualEmbedding.verticalCrossingEvent_mono_horizontal
       (by linarith) (by linarith)
-  have hbase := D.matchedCrossing_measureReal_add_le_one
-    mu hBpos hBp hBd hab hcd
-  have hHm := measureReal_mono (h₂ := measure_ne_top mu _) hH
-  have hVpre :
-      (dualConfigEquiv D.edgeDual) ⁻¹'
-          D.dualEmbedding.verticalCrossingEvent
-            (a + xPad) (b - xPad) c d ⊆
-        (dualConfigEquiv D.edgeDual) ⁻¹'
-          D.dualEmbedding.verticalCrossingEvent
-            (a + 4 * B) (b - 4 * B) c d :=
-    Set.preimage_mono hV
-  have hVm := measureReal_mono (h₂ := measure_ne_top mu _)
-    hVpre
-  linarith
+  refine le_trans ?_ (D.matchedCrossing_measureReal_add_le_one mu hBpos hBp hBd hab hcd)
+  exact add_le_add (measureReal_mono hH) (measureReal_mono (Set.preimage_mono hV))
 
 lemma PeriodicPlanarDualPair.matchedVerticalHorizontalCrossing_measureReal_add_le_one_of_pads
     (D : PeriodicPlanarDualPair P Pdual)
@@ -260,20 +216,9 @@ lemma PeriodicPlanarDualPair.matchedVerticalHorizontalCrossing_measureReal_add_l
         a b (c + 4 * B) (d - 4 * B) :=
     D.dualEmbedding.horizontalCrossingEvent_mono_vertical
       (by linarith) (by linarith)
-  have hbase := D.matchedVerticalHorizontalCrossing_measureReal_add_le_one
-    mu hBpos hBp hBd hab hcd
-  have hVm := measureReal_mono (h₂ := measure_ne_top mu _) hV
-  have hHpre :
-      (dualConfigEquiv D.edgeDual) ⁻¹'
-          D.dualEmbedding.horizontalCrossingEvent
-            a b (c + yPad) (d - yPad) ⊆
-        (dualConfigEquiv D.edgeDual) ⁻¹'
-          D.dualEmbedding.horizontalCrossingEvent
-            a b (c + 4 * B) (d - 4 * B) :=
-    Set.preimage_mono hH
-  have hHm := measureReal_mono (h₂ := measure_ne_top mu _)
-    hHpre
-  linarith
+  refine le_trans ?_
+    (D.matchedVerticalHorizontalCrossing_measureReal_add_le_one mu hBpos hBp hBd hab hcd)
+  exact add_le_add (measureReal_mono hV) (measureReal_mono (Set.preimage_mono hH))
 
 /-! ## C. Two-level arrays with variable paddings -/
 

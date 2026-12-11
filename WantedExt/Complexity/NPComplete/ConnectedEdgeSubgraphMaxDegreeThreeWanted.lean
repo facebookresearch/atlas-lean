@@ -21,13 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
-public import WantedExt.Complexity.NPComplete.EdgeSubgraphWanted
+public import CSLibExt.Complexity.NPComplete.ConnectedEdgeSubgraphMaxDegreeThreeDefs
 
 @[expose] public section
 
@@ -66,29 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- Well-formedness of an instance: EDGE-SUBGRAPH well-formedness (a simple edge list on
-`Fin n` and `0 < K ≤ |E|`), and every vertex of the graph has degree at most 3. -/
-def WellFormed (i : EdgeSubgraph.EdgeSubgraphInstance) : Prop :=
-  EdgeSubgraph.WellFormed i ∧ ∀ v, (EdgeSubgraph.Graph i).degree v ≤ 3
-
-/-- Some sublist `E'` of the edge list with at least `K` entries spans a connected subgraph
-`(V, E')` on all vertices that is a line graph. -/
-def ConnectedEdgeSubgraphFeasible (i : EdgeSubgraph.EdgeSubgraphInstance) : Prop :=
-  ∃ es : List (ℕ × ℕ), es.Sublist i.2.1 ∧ i.2.2 ≤ es.length ∧
-    (Cslib.Complexity.Karp.edgeGraph i.1 es).Connected ∧
-      MetaMathlibExt.SimpleGraph.IsLineGraph (Cslib.Complexity.Karp.edgeGraph i.1 es)
-
-open Classical in
-/-- CONNECTED EDGE-SUBGRAPH on graphs of maximum degree 3 as a decision problem over
-bitstrings. -/
-noncomputable def connectedEdgeSubgraphMaxDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := EdgeSubgraph.EdgeSubgraphInstance) x with
-  | some i => decide (WellFormed i ∧ ConnectedEdgeSubgraphFeasible i)
-  | none => false
 
 /-- **CONNECTED EDGE-SUBGRAPH belongs to NP on graphs of maximum degree 3.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
