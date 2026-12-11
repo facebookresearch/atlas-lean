@@ -81,7 +81,7 @@ has such a factorization over $\mathbb C$ and every eigenvalue of the complexifi
 
 Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 4, §2.6, Theorem 2.9, p. 112
 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for real square matrices.
-The empty index set is included. -/
+The formulation with arbitrary finite indices, including the empty index set, is derived here. -/
 theorem real_diagonalization_iff_complex (A : Matrix n n ℝ) :
     (∃ (P : Matrix n n ℝ) (d : n → ℝ), IsUnit P ∧ A = P * diagonal d * P⁻¹) ↔
     (∃ (P : Matrix n n ℂ) (d : n → ℂ), IsUnit P ∧ A.map Complex.ofReal = P * diagonal d * P⁻¹) ∧
