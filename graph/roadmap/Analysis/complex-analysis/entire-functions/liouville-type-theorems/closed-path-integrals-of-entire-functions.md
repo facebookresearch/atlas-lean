@@ -31,4 +31,4 @@ Link the vanishing theorem for integrals along contractible paths (§4.3, Coroll
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.3, Corollary 4.3.10, p. 71, and its justification on p. 70 (Corollary 4.3.8 and §4.5, Exercise 4.5.25(a), p. 78). For the path and integral conventions, see §1.4, Definition 1.4.11 and its footnote, pp. 13–14, and §4.1, Definition 4.1.1, pp. 60–61.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.3, Corollary 4.3.10, p. 71, and its justification on p. 70 (Corollary 4.3.8, with the contractibility of closed paths posed as an exercise in §4.5, Exercise 4.5.25(a), p. 78). For the path and integral conventions, see §1.4, Definition 1.4.11 and its footnote, pp. 13–14, and §4.1, Definition 4.1.1, pp. 60–61.
