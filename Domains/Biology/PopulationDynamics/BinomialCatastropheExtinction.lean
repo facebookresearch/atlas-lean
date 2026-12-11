@@ -1,0 +1,210 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.MarkovChain.RewardIteration
+public import Mathlib.Data.ENNReal.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Extinction under binomial catastrophes on a binary tree
+
+The state is the sorted list of positive colony sizes, not just the number of colonies.
+A colony of size `i` gains an individual at rate `l` and collapses at rate one.
+Each individual dies with probability `1-p`, or goes to either daughter site with
+probability `p/2` each. Only one individual founds a colony at each occupied site.
+Different parents have disjoint daughter sites. Thus, at a collapse, we remove that
+parent and insert zero, one or two colonies of size one. In particular the number of
+children depends on the parent size *at the time of its collapse*.
+
+We compare the expected time in this process to the expression in Theorem 2.3(i) of
+Duque, Junior, Machado and Roldán-Correa (2023). The numerical certificate uses no
+simulation or floating-point arithmetic.
+-/
+
+@[expose] public section
+
+namespace BinomialCatastrophe
+
+noncomputable section
+
+private def insertSize (i : ℕ) : List ℕ → List ℕ
+  | [] => [i]
+  | j :: s => if i ≤ j then i :: j :: s else j :: insertSize i s
+
+private def weights (p : ℝ) : ℕ → ℝ × ℝ × ℝ
+  | 0 => (1, 0, 0)
+  | n + 1 =>
+    let (a, b, c) := weights p n
+    ((1 - p) * a, p * a + (1 - p / 2) * b, p / 2 * b + c)
+
+private def rates (l p : ℝ) (v : List ℕ → ℝ) (pre : List ℕ) : List ℕ → ℝ
+  | [] => 0
+  | i :: s =>
+    let t := pre.reverse ++ s
+    let (a, b, c) := weights p i
+    l * v (insertSize (i + 1) t) + a * v t + b * v (1 :: t) + c * v (1 :: 1 :: t) +
+      rates l p v (i :: pre) s
+
+private def hold (l : ℝ) (s : List ℕ) : ℝ := ((1 + l) * s.length)⁻¹
+
+private def continuation (l p : ℝ) (v : List ℕ → ℝ) (s : List ℕ) : ℝ :=
+  hold l s * rates l p v [] s
+
+/-- For birth rate `l ≥ 0` and individual retention probability `0 ≤ p ≤ 1`, the mean time
+until no colony remains on the rooted binary tree, starting from one individual. It is the
+supremum of the expected time accumulated through the first `n` events, with time stopped on
+extinction. At `k > 0` colonies the mean wait is `1 / ((1 + l) k)`; each colony contributes a
+birth at rate `l` or a catastrophe at rate `1`. At a catastrophe each individual independently
+chooses death or either daughter with probabilities `1-p, p/2, p/2`; each occupied daughter
+receives one founder. At zero colonies both the wait and continuation reward are zero.
+
+Sources: F. Duque, V. V. Junior, F. P. Machado and A. Roldán-Correa, *Extinction time in growth
+models subject to binomial catastrophes*, J. Stat. Mech. (2023) 103501, §§2.1, 2.3,
+https://doi.org/10.1088/1742-5468/acf8bc. First-event occupation representation derived here. -/
+noncomputable def binaryTreeMean (l : ℝ≥0) (p : Set.Icc (0 : ℝ) 1) : ℝ≥0∞ :=
+  ⨆ n : ℕ, ENNReal.ofReal ((fun (v : List ℕ → ℝ) s => hold l s + continuation l p v s)^[n]
+    (fun _ => 0) [1])
+
+private lemma weights_nonneg (i : ℕ) :
+    0 ≤ (weights (1 / 2) i).1 ∧ 0 ≤ (weights (1 / 2) i).2.1 ∧ 0 ≤ (weights (1 / 2) i).2.2 := by
+  induction i with
+  | zero => norm_num [weights]
+  | succ i ih =>
+    rcases ih with ⟨ha, hb, hc⟩
+    dsimp [weights]
+    constructor
+    · exact mul_nonneg (by norm_num) ha
+    constructor
+    · exact add_nonneg (mul_nonneg (by norm_num) ha) (mul_nonneg (by norm_num) hb)
+    · exact add_nonneg (mul_nonneg (by norm_num) hb) hc
+
+private lemma rates_mono {v w : List ℕ → ℝ} (h : v ≤ w) (pre s : List ℕ) :
+    rates (1 / 32) (1 / 2) v pre s ≤ rates (1 / 32) (1 / 2) w pre s := by
+  induction s generalizing pre with
+  | nil => rfl
+  | cons i s ih =>
+    obtain ⟨ha, hb, hc⟩ := weights_nonneg i
+    exact add_le_add (add_le_add (add_le_add (add_le_add
+      (mul_le_mul_of_nonneg_left (h _) (by norm_num)) (mul_le_mul_of_nonneg_left (h _) ha))
+      (mul_le_mul_of_nonneg_left (h _) hb)) (mul_le_mul_of_nonneg_left (h _) hc)) (ih _)
+
+private lemma continuation_mono : Monotone (continuation (1 / 32) (1 / 2)) := by
+  intro v w h s
+  exact mul_le_mul_of_nonneg_left (rates_mono h [] s) (by unfold hold; positivity)
+
+private lemma rates_scale (l p c : ℝ) (v : List ℕ → ℝ) (pre s : List ℕ) :
+    rates l p (fun j => c * v j) pre s = c * rates l p v pre s := by
+  induction s generalizing pre with
+  | nil => simp [rates]
+  | cons i s ih => dsimp only [rates]; rw [ih]; ring
+
+private lemma continuation_scale (l p c : ℝ) (v : List ℕ → ℝ) (s : List ℕ) :
+    continuation l p (fun j => c * v j) s = c * continuation l p v s := by
+  unfold continuation
+  rw [rates_scale]
+  ring
+
+private def states : List (List ℕ) :=
+  [[1], [1,1], [2], [1,1,1], [1,2], [3], [1,1,1,1], [1,1,2], [1,3], [2,2], [4]]
+
+private def value : List ℕ → ℝ
+  | [1] => 159332 / 78125
+  | [1,1] => 15330803 / 5000000
+  | [2] => 417293 / 156250
+  | [1,1,1] => 37407311 / 10000000
+  | [1,2] => 3493553 / 1000000
+  | [3] => 240522 / 78125
+  | [1,1,1,1] => 39912759 / 10000000
+  | [1,1,2] => 38672041 / 10000000
+  | [1,3] => 36268061 / 10000000
+  | [2,2] => 37183413 / 10000000
+  | [4] => 32515373 / 10000000
+  | _ => 0
+
+private def cert (s : List ℕ) : ℝ := if s ∈ states then value s else 0
+
+private lemma table_checks (s : List ℕ) (hs : s ∈ states) :
+    0 ≤ cert s ∧ cert s ≤ hold (1 / 32) s + continuation (1 / 32) (1 / 2) cert s ∧
+      (1 - 19 / 20) * cert s ≤ hold (1 / 32) s := by
+  simp only [states, List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with h | h | h | h | h | h | h | h | h | h | h <;> subst s <;>
+    norm_num [cert, value, states, hold, continuation, rates, insertSize, weights, List.reverse_cons]
+
+private lemma cert_nonneg (s : List ℕ) : 0 ≤ cert s := by
+  by_cases h : s ∈ states
+  · exact (table_checks s h).1
+  · simp [cert, h]
+
+private lemma continuation_zero (s : List ℕ) : continuation (1 / 32) (1 / 2) (fun _ => 0) s = 0 := by
+  simpa using continuation_scale (1 / 32) (1 / 2) 0 (fun _ => 0) s
+
+/-- In the two-child model with birth rate `1/32`, unit catastrophe rate, retention probability
+`1/2` and one founder, the mean extinction time is strictly larger than `724/355`. The
+certificate counts only the first 270 events and uses test values supported on configurations
+with at most four individuals. Neither truncation can increase the expected time.
+
+Sources: derived here for the dynamics of Duque et al., J. Stat. Mech. (2023) 103501, §2.3,
+https://doi.org/10.1088/1742-5468/acf8bc. -/
+theorem lower_lt_binaryTreeMean : ENNReal.ofReal (724 / 355) <
+    binaryTreeMean (1 / 32) ⟨1 / 2, by constructor <;> norm_num⟩ := by
+  have hw (s : List ℕ) : cert s ≤ hold (1 / 32) s + continuation (1 / 32) (1 / 2) cert s := by
+    by_cases h : s ∈ states
+    · exact (table_checks s h).2.1
+    · have hm := continuation_mono (a := fun _ => 0) (b := cert) cert_nonneg s
+      rw [continuation_zero] at hm
+      rw [cert, if_neg h]
+      exact add_nonneg (by unfold hold; positivity) hm
+  have hr (s : List ℕ) : (1 - 19 / 20) * cert s ≤ hold (1 / 32) s := by
+    by_cases h : s ∈ states
+    · exact (table_checks s h).2.2
+    · rw [cert, if_neg h, mul_zero]; unfold hold; positivity
+  have hn := ProbabilityTheory.one_sub_pow_mul_le_reward_iterate _ continuation_mono
+    (fun c _ v s => continuation_scale _ _ c v s) _ cert (d := 19 / 20) (by norm_num) (by norm_num)
+    hw hr 270 [1]
+  have ht : (724 / 355 : ℝ) < (1 - (19 / 20 : ℝ) ^ 270) * cert [1] := by
+    norm_num [cert, states, value]
+  have hx := ht.trans_le hn
+  have hpos := (by norm_num : (0 : ℝ) < 724 / 355).trans hx
+  have hlt : ENNReal.ofReal (724 / 355) < ENNReal.ofReal
+      ((fun (v : List ℕ → ℝ) s => hold (1 / 32) s + continuation (1 / 32) (1 / 2) v s)^[270]
+        (fun _ => 0) [1]) := by
+    apply lt_of_not_ge
+    intro h
+    have hh := ENNReal.toReal_mono ENNReal.ofReal_ne_top h
+    rw [ENNReal.toReal_ofReal hpos.le, ENNReal.toReal_ofReal (by norm_num)] at hh
+    exact (not_le_of_gt hx) hh
+  unfold binaryTreeMean
+  push_cast
+  exact hlt.trans_le (le_iSup _ 270)
+
+/-- At `l = 1/32` and `p = 1/2` (strictly below `2/(l+2)`), the expression in Theorem 2.3(i)
+reduces to `(2795/11) log(1376/1365)` and is strictly below the binary-tree mean for the
+size-dependent collapse law, starting with one individual. Both inequalities use exact bounds.
+
+Sources: Duque et al., J. Stat. Mech. (2023) 103501, Theorem 2.3(i),
+https://doi.org/10.1088/1742-5468/acf8bc, for the expression being compared; the strict
+inequality for the growth process in §2.3 is derived here. -/
+theorem logarithmic_expression_lt_binaryTreeMean :
+    ENNReal.ofReal ((2795 / 11) * Real.log (1376 / 1365)) <
+      binaryTreeMean (1 / 32) ⟨1 / 2, by constructor <;> norm_num⟩ := by
+  have he := Real.sum_le_exp_of_nonneg (x := (724 / 355) * (11 / 2795)) (by norm_num) 4
+  norm_num [Finset.sum_range_succ, Nat.factorial] at he
+  have hl : Real.log (1376 / 1365) < (724 / 355) * (11 / 2795) :=
+    (Real.log_lt_iff_lt_exp (by norm_num)).2 (lt_of_lt_of_le (by norm_num) he)
+  apply lt_of_le_of_lt (ENNReal.ofReal_le_ofReal _) lower_lt_binaryTreeMean
+  linarith
+
+end
+
+end BinomialCatastrophe
