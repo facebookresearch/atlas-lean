@@ -36,7 +36,7 @@ the random-matrix detection threshold instead uses the whitened analytic-signal 
 namespace SpikeFieldCoupling
 
 open WithLp
-open scoped ComplexConjugate
+open scoped ComplexConjugate Matrix
 
 variable {nc nu : ℕ}
 
@@ -98,9 +98,9 @@ theorem norm_phaseLockingCoefficient_le_one {S : Type*} [Fintype S] (φ : S → 
   by_cases h : Fintype.card S = 0
   · simp [h]
   have hn : 0 < (Fintype.card S : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero h
-  rw [Complex.norm_natCast, div_le_one hn]
-  simpa only [Complex.norm_exp_I_mul_ofReal, Finset.sum_const_one, Finset.card_univ,
-    Nat.cast_id] using norm_sum_le Finset.univ (fun s ↦ Complex.exp (Complex.I * (φ s : ℂ)))
+  rw [Complex.norm_natCast, div_le_one₀ hn]
+  simpa only [Complex.norm_exp_I_mul_ofReal, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    mul_one] using norm_sum_le Finset.univ (fun s ↦ Complex.exp (Complex.I * (φ s : ℂ)))
 
 open scoped Matrix.Norms.Frobenius in
 /-- For finite channel and unit sets and any real phases sampled over each unit's finite set
@@ -155,7 +155,8 @@ theorem normalizedPLV_separable_eq_one (hc : 0 < nc) (hu : 0 < nu)
     normalizedPLV (Matrix.vecMulVec u (star v)) = 1 := by
   rw [normalizedPLV, generalizedPLV_separable, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq,
     Real.sqrt_mul (Nat.cast_nonneg nc)]
-  simp [PiLp.toLp_apply, hf, hs, Nat.ne_of_gt hc, Nat.ne_of_gt hu]
+  have hn : Real.sqrt (nc : ℝ) * Real.sqrt (nu : ℝ) ≠ 0 := by positivity
+  simpa [hf, hs] using div_self hn
 
 /-- With one channel, gPLV is the root sum of squared moduli of the unit couplings. Different
 locking phases do not cancel, and the empty row has gPLV zero.
@@ -168,7 +169,7 @@ theorem generalizedPLV_singleChannel (C : Matrix (Fin 1) (Fin nu) ℂ) :
     rw [Subsingleton.elim i 0]
     simp [Matrix.vecMulVec_apply]
   conv_lhs => rw [h, generalizedPLV_separable]
-  simp [EuclideanSpace.norm_eq, PiLp.toLp_apply]
+  simp [EuclideanSpace.norm_eq]
 
 /-- With one spiking unit, gPLV is the root sum of squared moduli of its channel couplings,
 including zero for an empty column.
@@ -181,7 +182,7 @@ theorem generalizedPLV_singleUnit (C : Matrix (Fin nc) (Fin 1) ℂ) :
     rw [Subsingleton.elim j 0]
     simp [Matrix.vecMulVec_apply]
   conv_lhs => rw [h, generalizedPLV_separable]
-  simp [EuclideanSpace.norm_eq, PiLp.toLp_apply]
+  simp [EuclideanSpace.norm_eq]
 
 /-- For one spiking unit and one LFP channel, the phase-only gPLV is the magnitude of the
 ordinary complex PLV of the given finite spike sample (zero if there are no spikes).
@@ -253,8 +254,8 @@ theorem leadingMode_spec [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ)
   have hn : ‖T v‖ = d := by
     have hi := T.adjoint_inner_right v (T v)
     rw [he', inner_smul_right, inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, hv] at hi
-    have hs := congrArg Complex.re hi
-    simp at hs
+    simp only [Complex.ofReal_one, one_pow, mul_one, ← Complex.ofReal_pow] at hi
+    have hs : d ^ 2 = ‖T v‖ ^ 2 := Complex.ofReal_injective hi
     nlinarith [norm_nonneg (T v), show 0 < d from hd]
   change ‖v‖ = 1 ∧ ‖d⁻¹ • T v‖ = 1 ∧ T v = d • d⁻¹ • T v ∧
     T.adjoint (d⁻¹ • T v) = d • v
@@ -263,7 +264,7 @@ theorem leadingMode_spec [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ)
   · rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr hd.le), hn, inv_mul_cancel₀ hd0]
   · rw [smul_smul, mul_inv_cancel₀ hd0, one_smul]
   · change T.adjoint (((d⁻¹ : ℝ) : ℂ) • T v) = (d : ℂ) • v
-    rw [map_smul, he', smul_smul, ← Complex.ofReal_mul, inv_mul_cancel_left₀ hd0]
+    rw [map_smul, he', smul_smul, ← Complex.ofReal_mul, sq, inv_mul_cancel_left₀ hd0]
 
 /-- For a finite coupling matrix with at least one unit, the complex gPLV is the raw gPLV
 multiplied by `exp(-i Φ)`, where `Φ` is the argument of the sum of LFP-vector entries minus
@@ -281,9 +282,9 @@ complex gPLV is its raw gPLV, including at zero coupling or a zero vector sum.
 Sources: Safavi et al. (2023), paragraph following Eq. (25). -/
 theorem norm_complexGeneralizedPLV [NeZero nu] (C : Matrix (Fin nc) (Fin nu) ℂ) :
     ‖complexGeneralizedPLV C‖ = generalizedPLV C := by
-  have h := C.toEuclideanLin.singularValues_nonneg 0
-  simp [complexGeneralizedPLV, norm_mul, Complex.norm_exp_I_mul_ofReal, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ generalizedPLV C from h)]
+  have h : 0 ≤ generalizedPLV C := C.toEuclideanLin.singularValues_nonneg 0
+  rw [complexGeneralizedPLV, norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one,
+    Complex.norm_of_nonneg h]
 
 /-- For effective channel rank `r` and unit count `n`, the Marchenko–Pastur upper edge for
 squared singular values is `(1 + √(r/n))²`. Its statistical use assumes `n > 0`, whitened LFP
@@ -305,6 +306,7 @@ theorem detectionThreshold_lt_iff (C : Matrix (Fin nc) (Fin nu) ℂ) (r : ℕ) (
   have hd : 0 ≤ generalizedPLV C := C.toEuclideanLin.singularValues_nonneg 0
   have he : 0 ≤ (nu : ℝ) * detectionEdge r nu := mul_nonneg hn.le (sq_nonneg _)
   rw [lt_div_iff₀ hn, mul_comm (detectionEdge r nu)]
-  constructor <;> intro h <;> nlinarith [Real.sq_sqrt he, Real.sqrt_nonneg ((nu : ℝ) * detectionEdge r nu)]
+  constructor <;> intro h <;>
+    nlinarith [Real.sq_sqrt he, Real.sqrt_nonneg ((nu : ℝ) * detectionEdge r nu)]
 
 end SpikeFieldCoupling
