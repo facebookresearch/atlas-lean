@@ -1,6 +1,6 @@
 # Dense periodic points and sensitive dependence
 
-On an infinite metric space, transitivity together with dense periodic points forces nearby initial states to separate under iteration. The separation distance can be chosen independently of the starting point.
+The pages here define sensitive dependence, open-set transitivity and Devaney chaos for maps of metric spaces, and cover the result relating transitivity and dense periodic points to sensitive dependence, the lemma used in its proof, and an example with conjugate dilations.
 
 - [Sensitive dependence for a map of a metric space](sensitive-dependence-for-a-metric-map.md)
 - [Open-set transitivity for a map of a metric space](open-set-transitivity-of-a-map.md)
