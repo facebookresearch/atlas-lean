@@ -23,4 +23,4 @@ The ring $\mathbb Z$ is Jacobson. More generally, suppose $R$ is a Noetherian in
 
 ## Sources
 
-- The Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, Algebra, Lemma 10.35.6 and its proof, <https://stacks.math.columbia.edu/tag/00G4>. Its proof uses the spectrum of a quotient ([00E5](https://stacks.math.columbia.edu/tag/00E5)), the correspondence between minimal primes and irreducible components ([00ES](https://stacks.math.columbia.edu/tag/00ES)), Noetherianity of the spectrum ([00FQ](https://stacks.math.columbia.edu/tag/00FQ)), and finiteness of its irreducible components ([0052](https://stacks.math.columbia.edu/tag/0052)).
+- The Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, Algebra, Lemma 10.35.6 and its proof, <https://stacks.math.columbia.edu/tag/00G4>. Its proof uses the spectrum of a quotient ([00E5](https://stacks.math.columbia.edu/tag/00E5)), [Tag 00ES](https://stacks.math.columbia.edu/tag/00ES), Noetherianity of the spectrum ([00FQ](https://stacks.math.columbia.edu/tag/00FQ)), and finiteness of its irreducible components ([0052](https://stacks.math.columbia.edu/tag/0052)).
