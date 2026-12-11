@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Modal.Kripke
+public import CSLibExt.Logics.Modal.ProbabilisticMuCalculus
 public import CSLibExt.Logics.Probabilistic.DiscreteTimeMarkovChain
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.FixedPoints
@@ -18,7 +19,8 @@ public import Mathlib.Order.FixedPoints
 Qualitative and quantitative formulas share a unit-interval semantics on a finitely branching
 labelled Markov chain. A qualitative formula can be used quantitatively, and a threshold test
 turns a quantitative formula back into a qualitative one. Negation is allowed only on atoms,
-so every occurrence of a fixed-point variable is positive.
+so every occurrence of a fixed-point variable is positive. Truth degrees and the expectation
+behind probabilistic next are those of `Cslib.Modal.ProbabilisticMuCalculus`.
 
 Source: P. Castro, C. Kilmurray and N. Piterman, *Tractable Probabilistic μ-Calculus that
 Expresses Probabilistic Temporal Logics*, STACS 2015, pp. 211–223, §2 and §3,
@@ -30,9 +32,7 @@ Expresses Probabilistic Temporal Logics*, STACS 2015, pp. 211–223, §2 and §3
 namespace Cslib.Modal.ThresholdMuP
 
 open scoped ENNReal
-
-/-- A truth degree in `[0,1]`. The extended representation is finite because it is at most one. -/
-abbrev Degree := Set.Iic (1 : ℝ≥0∞)
+open ProbabilisticMuCalculus (Degree expectation)
 
 /-- A probability bound is a strict or non-strict comparison with a degree in `[0,1]`.
 Source: Castro, Kilmurray and Piterman, §3, grammar (1). -/
@@ -123,18 +123,22 @@ theorem Model.sum_transition (M : Model State Atom) (s : State) :
     simpa [successors, PMF.mem_support_iff] using ht
   exact (tsum_eq_sum hz).symm.trans (M.transition s).tsum_coe
 
-/-- The probabilistic-next operator at `s` is the finite sum of successor values weighted by
-one-step probabilities. Source: Castro, Kilmurray and Piterman, §3, p. 214. -/
+/-- The probabilistic-next operator at `s` is the expectation of a state valuation under the
+one-step distribution `M.transition s`. Source: Castro, Kilmurray and Piterman, §3, p. 214. -/
 noncomputable def Model.nextDegree (M : Model State Atom) (s : State) :
-    (State → Degree) →o Degree where
-  toFun f := ⟨∑ t ∈ M.successors s, M.transition s t * (f t : ℝ≥0∞), calc
-    ∑ t ∈ M.successors s, M.transition s t * (f t : ℝ≥0∞) ≤
-        ∑ t ∈ M.successors s, M.transition s t :=
-      Finset.sum_le_sum fun t _ => by
-        simpa only [mul_one] using mul_le_mul_right (f t).property (M.transition s t)
-    _ = 1 := M.sum_transition s⟩
-  monotone' f g h := Finset.sum_le_sum fun t _ =>
-    mul_le_mul_right (show (f t : ℝ≥0∞) ≤ g t from h t) (M.transition s t)
+    (State → Degree) →o Degree :=
+  expectation (M.transition s)
+
+/-- **Probabilistic next as a finite sum.** The probabilistic-next value at `s` is the sum, over
+the finite set of positive-probability successors, of their values weighted by one-step
+probabilities. Source: Castro, Kilmurray and Piterman, §3, p. 214, which defines probabilistic
+next by this sum; here it is derived from the expectation. -/
+theorem Model.nextDegree_apply (M : Model State Atom) (s : State) (f : State → Degree) :
+    (M.nextDegree s f : ℝ≥0∞) = ∑ t ∈ M.successors s, M.transition s t * (f t : ℝ≥0∞) := by
+  have hz (t : State) (ht : t ∉ M.successors s) : M.transition s t * (f t : ℝ≥0∞) = 0 := by
+    have h0 : M.transition s t = 0 := by simpa [successors, PMF.mem_support_iff] using ht
+    rw [h0, zero_mul]
+  exact tsum_eq_sum hz
 
 open Classical in
 /-- The truth degree `1` when a proposition holds, and `0` otherwise. -/

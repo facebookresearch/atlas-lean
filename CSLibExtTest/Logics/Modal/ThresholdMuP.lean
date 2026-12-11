@@ -16,6 +16,7 @@ import Mathlib.Tactic.NormNum
 namespace CslibTests.Modal.ThresholdMuP
 
 open Cslib.Modal.ThresholdMuP
+open Cslib.Modal.ProbabilisticMuCalculus (Degree)
 open scoped ENNReal
 
 private noncomputable def half : Degree := ⟨1 / 2, by norm_num⟩
@@ -37,9 +38,8 @@ private def probAtom : Formula Unit .quantitative 0 := .next (.ofQualitative (.a
 
 private theorem fair_probAtom (s : Bool) : denote fair probAtom Fin.elim0 s = half := by
   apply Subtype.ext
-  change (∑ t ∈ fair.successors s,
-    fair.transition s t * (indicator (fair.kripke.valuation t ()) : ℝ≥0∞)) = 1 / 2
-  rw [fair_successors]
+  change (fair.nextDegree s (fun t => indicator (fair.kripke.valuation t ())) : ℝ≥0∞) = 1 / 2
+  rw [Model.nextDegree_apply, fair_successors]
   simp [Model.kripke, indicator, fair, PMF.ofFintype_apply]
 
 -- At probability exactly one half, `≥` succeeds but `>` fails.
