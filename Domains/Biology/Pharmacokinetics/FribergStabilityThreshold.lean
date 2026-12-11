@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
@@ -60,7 +61,7 @@ theorem equilibrium_iff {k c γ : ℝ} (hk : 0 < k) (hc : 0 < c) (hγ : 0 < γ)
     have h₀ := congrFun h 0
     change k * x 0 * ((c / x 4) ^ γ * (1 - 0) - 1) = 0 at h₀
     simp only [sub_zero, mul_one, mul_eq_zero, hk.ne', (hx 0).ne', false_or, sub_eq_zero] at h₀
-    have h₄ : c / x 4 = 1 := (Real.rpow_left_inj (by positivity) zero_le_one hγ.ne').mp
+    have h₄ : c / x 4 = 1 := (Real.rpow_left_inj (div_nonneg hc.le (hx 4).le) zero_le_one hγ.ne').mp
       (h₀.trans (Real.one_rpow γ).symm)
     have he := (div_eq_iff (hx 4).ne').mp h₄
     have step (i : Fin 4) : x i.castSucc = x i.succ := by
@@ -95,7 +96,9 @@ private theorem feedback_deriv {c : ℝ} (hc : 0 < c) (γ : ℝ) :
     HasDerivAt (fun t : ℝ => (c / t) ^ γ - 1) (-γ / c) c := by
   have hd := ((hasDerivAt_const c c).div (hasDerivAt_id c) hc.ne').rpow_const
     (p := γ) (Or.inl (show c / c ≠ 0 by simp [hc.ne']))
-  convert hd.sub_const 1 using 1 <;> simp [hc.ne'] <;> field_simp <;> ring
+  convert hd.sub_const 1 using 1
+  simp [hc.ne']
+  field_simp
 
 /-- At the constant state of positive baseline `c`, without drug, the field with real common
 rate `k` and exponent `γ` has Fréchet derivative given by multiplication by the homeostatic
@@ -104,45 +107,47 @@ matrix. No positivity of `k` or `γ` is needed for the derivative identity itsel
 Sources: Fornari, Pin, Yates, Mettetal & Collins (2020), Methods, linearization of the
 classical Friberg model, https://doi.org/10.1002/psp4.12514. -/
 theorem hasFDerivAt_homeostasis (k γ : ℝ) {c : ℝ} (hc : 0 < c) :
-    HasFDerivAt (field k c γ 0) (homeostaticMatrix k γ).mulVecLin.toContinuousLinearMap
+    HasFDerivAt (field k c γ 0) (LinearMap.toContinuousLinearMap (homeostaticMatrix k γ).mulVecLin)
       (fun _ => c) := by
   have hp (i : Fin 5) := hasFDerivAt_apply (𝕜 := ℝ) i (fun _ : Fin 5 => c)
   have hf := (feedback_deriv hc γ).comp_hasFDerivAt (fun _ : Fin 5 => c) (hp 4)
   apply hasFDerivAt_pi'.2
   intro i
   fin_cases i
-  · convert! ((hp 0).const_mul k).mul hf using 1
-    · funext x
-      simp [field, Function.comp_def]
-    · apply ContinuousLinearMap.ext
-      intro v
-      change (homeostaticMatrix k γ *ᵥ v) 0 = _
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix, hc.ne']
-      <;> field_simp <;> ring
-  · convert! ((hp 0).sub (hp 1)).const_mul k using 1
+  · change HasFDerivAt (fun x : Fin 5 → ℝ => k * x 0 * ((c / x 4) ^ γ * (1 - 0) - 1)) _ _
+    simp only [sub_zero, mul_one]
+    apply (((hp 0).const_mul k).mul hf).congr_fderiv
     apply ContinuousLinearMap.ext
     intro v
-    change (homeostaticMatrix k γ *ᵥ v) 1 = k * (v 0 - v 1)
-    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
-    <;> ring
-  · convert! ((hp 1).sub (hp 2)).const_mul k using 1
+    change k * c * (-γ / c * v 4) + ((c / c) ^ γ - 1) * (k * v 0) =
+      (homeostaticMatrix k γ *ᵥ v) 0
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix, hc.ne']
+    field_simp
+    ring
+  · apply (((hp 0).sub (hp 1)).const_mul k).congr_fderiv
     apply ContinuousLinearMap.ext
     intro v
-    change (homeostaticMatrix k γ *ᵥ v) 2 = k * (v 1 - v 2)
+    change k * (v 0 - v 1) = (homeostaticMatrix k γ *ᵥ v) 1
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
-    <;> ring
-  · convert! ((hp 2).sub (hp 3)).const_mul k using 1
+    ring
+  · apply (((hp 1).sub (hp 2)).const_mul k).congr_fderiv
     apply ContinuousLinearMap.ext
     intro v
-    change (homeostaticMatrix k γ *ᵥ v) 3 = k * (v 2 - v 3)
+    change k * (v 1 - v 2) = (homeostaticMatrix k γ *ᵥ v) 2
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
-    <;> ring
-  · convert! ((hp 3).sub (hp 4)).const_mul k using 1
+    ring
+  · apply (((hp 2).sub (hp 3)).const_mul k).congr_fderiv
     apply ContinuousLinearMap.ext
     intro v
-    change (homeostaticMatrix k γ *ᵥ v) 4 = k * (v 3 - v 4)
+    change k * (v 2 - v 3) = (homeostaticMatrix k γ *ᵥ v) 3
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
-    <;> ring
+    ring
+  · apply (((hp 3).sub (hp 4)).const_mul k).congr_fderiv
+    apply ContinuousLinearMap.ext
+    intro v
+    change k * (v 3 - v 4) = (homeostaticMatrix k γ *ᵥ v) 4
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homeostaticMatrix]
+    ring
 
 /-- For all real common rates `k` and exponents `γ`, the monic characteristic polynomial
 `det (X I - J)` of the five-compartment homeostatic matrix equals `X (X + k)^4 + γ k^5`.
@@ -213,7 +218,7 @@ private theorem gain_min {x : ℝ} (hx : 0 ≤ x) : criticalGain ≤ gain x := b
   have ho := offset_min hx
   have hn := offset_nonneg 0
   have hxv := offset_nonneg x
-  gcongr <;> first | positivity | linarith
+  gcongr
 
 private theorem gain_large {x : ℝ} (hx : 1 ≤ x) : x ≤ gain x := by
   have h := offset_min (show 0 ≤ x by linarith)
@@ -360,7 +365,7 @@ theorem critical_pair {k : ℝ} (hk : 0 < k) :
   have h₃ : Real.sqrt 2 ^ 3 = 2 * Real.sqrt 2 := by rw [pow_succ, ht]
   have h₄ : Real.sqrt 2 ^ 4 = 4 := by rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, ht]; norm_num
   rcases hs with hs | hs <;> change s = _ at hs <;> subst s <;>
-    norm_num [criticalGain] <;> constructor <;> ring_nf <;> simp [ht, h₃, h₄] <;> ring
+    norm_num [criticalGain] <;> constructor <;> ring_nf <;> simp [ht, h₃, h₄] <;> first | exact Or.inr (by ring) | ring
 
 /-- For positive common rate `k` and feedback gain `γ > 40 √2 - 56`, the drug-free
 homeostatic Jacobian has an eigenvalue with strictly positive real part.
