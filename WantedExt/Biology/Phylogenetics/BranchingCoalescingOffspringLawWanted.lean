@@ -135,17 +135,35 @@ theorem_wanted malthusian_sign (r : Rates) (lam : ℝ) : discountedReproduction 
   let m := MathlibExt.Probability.GaltonWatson.mean (r.offspring 0).toMeasure
   (lam < 0 ↔ m < 1) ∧ (lam = 0 ↔ m = 1) ∧ (0 < lam ↔ 1 < m)
 
-/-- For positive `α, β, μ`, mean founding offspring `E[M] > 1`, and a real solution `λ` of the
-reproduction equation, Proposition 2.9(i) states that `exp(-λt) Z(t)` converges almost surely
-and in mean square to a square-integrable random variable `W`, positive almost surely on
-survival (`Z(t) > 0` for all nonnegative times). This target records the source's `E[W] = 1`
-normalization for the unmultiplied living-color count; it is neither assumed nor proved here.
+/-- For positive `α, β, μ` and a real discount rate `λ`, write `X(t)` for the number of
+lineages of the founding color. The renewal ratio is the integral of `exp(-λt) P(X(t) > 0)`
+over positive times, divided by `μ` times the integral of `t exp(-λt) E[X(t)]`. In the
+supercritical growth target `λ` solves the Malthusian equation. Outside that setting the
+expression uses Lean's total real integrals and division (zero for a zero denominator).
 
-Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Proposition 2.9(i), as stated. -/
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Proposition 2.8 (reproduction intensity);
+the ratio comes from the mean renewal equation for the living-color count in §2.3. -/
+@[no_expose] def renewalLimitMean (r : Rates) (lam : ℝ) : ℝ :=
+  let X (t : ℝ) (ω : ClockInput) := founderCount (population r ω t)
+  (∫ t in Set.Ioi (0 : ℝ), Real.exp (-lam * t) * (inputLaw r).real {ω | 0 < X t ω}) /
+    (r.mutation * ∫ t in Set.Ioi (0 : ℝ), t * Real.exp (-lam * t) *
+      (∫ ω, (X t ω : ℝ) ∂inputLaw r))
+
+/-- For positive `α, β, μ`, mean founding offspring `E[M] > 1`, and a real solution `λ` of the
+reproduction equation, the target is almost-sure and mean-square convergence of `exp(-λt) Z(t)`
+to a square-integrable `W`, positive almost surely on survival (`Z(t) > 0` for every `t ≥ 0`).
+Its mean is the positive renewal ratio `C`: the discounted founding-color survival
+integral divided by the first moment of the discounted reproduction intensity. Proposition
+2.9(i) prints `E[W] = 1` for the raw count. Mean one requires dividing the count by `C`.
+
+Sources: Bienvenu and Duchamps, arXiv:2211.02407v2, Propositions 2.8 and 2.9(i); the mean
+normalization is corrected using the renewal equation, not asserted by Proposition 2.9(i). -/
 theorem_wanted supercritical_living_colors_limit (r : Rates) (lam : ℝ) :
     discountedReproduction r lam = 1 →
     1 < MathlibExt.Probability.GaltonWatson.mean (r.offspring 0).toMeasure →
-    ∃ W : ClockInput → ℝ, Measurable W ∧ MemLp W 2 (inputLaw r) ∧ (∫ ω, W ω ∂inputLaw r) = 1 ∧
+    0 < renewalLimitMean r lam ∧
+      ∃ W : ClockInput → ℝ, Measurable W ∧ MemLp W 2 (inputLaw r) ∧
+      (∫ ω, W ω ∂inputLaw r) = renewalLimitMean r lam ∧
       (∀ᵐ ω ∂inputLaw r, (∀ t : ℝ≥0, 0 < livingColors r ω t) → 0 < W ω) ∧
       (∀ᵐ ω ∂inputLaw r, Tendsto (fun t => scaledCount r lam t ω) atTop (𝓝 (W ω))) ∧
       (∀ t : ℝ≥0, MemLp (scaledCount r lam t) 2 (inputLaw r)) ∧
