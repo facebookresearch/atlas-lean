@@ -11,6 +11,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 public import Mathlib.Probability.UniformOn
+public import Mathlib.Probability.Moments.Variance
 import MathlibExt.Combinatorics.SimpleGraph.Cayley
 
 /-!
@@ -329,13 +330,38 @@ theorem sharedSplits_rawMoment (hn : 2 ≤ n) (k m : ℕ) :
         (Nat.card {T : Tree n // ∀ i, s i ∈ localSplits T k}) ^ 2 : ℕ) : ℝ) /
         (n ^ (2 * (n - 2)) : ℕ) := by
   classical
-  letI : MeasurableSpace (Tree n × Tree n) := ⊤
+  let _ : MeasurableSpace (Tree n × Tree n) := ⊤
   have hvol : (Measure.count (Set.univ : Set (Tree n × Tree n))).toReal =
       (n ^ (2 * (n - 2)) : ℕ) := by
     change Measure.count.real Set.univ = _
     rw [Measure.count_real_univ, card_treePairs hn]
-  rw [uniformOn, cond, Measure.restrict_univ, integral_smul_measure, integral_count,
+  rw [uniformOn, ProbabilityTheory.cond, Measure.restrict_univ, integral_smul_measure,
+    integral_count,
     ENNReal.toReal_inv, hvol, ← sharedSplits_power_sum n k m]
   simp [div_eq_mul_inv, mul_comm]
+
+open scoped Classical in
+/-- For independent uniform trees on `n ≥ 2` labels and any radius `k`, let `M(j)` sum, over
+ordered `j`-tuples of splits, the squared number of trees displaying them all, divided by the
+number of tree pairs. The exact variance of the shared count is `M(2) - M(1)^2`.
+
+Sources: Derived here from the two finite raw moments; cf. Fuchs and Steel, §2, equation (2),
+https://doi.org/10.1089/cmb.2025.0093. -/
+theorem sharedSplits_variance (hn : 2 ≤ n) (k : ℕ) :
+    let M := fun (j : ℕ) => ((∑ s : Fin j → Sym2 (Set (Fin n)),
+      (Nat.card {T : Tree n // ∀ i, s i ∈ localSplits T k}) ^ 2 : ℕ) : ℝ) /
+        (n ^ (2 * (n - 2)) : ℕ)
+    variance (fun p : Tree n × Tree n => (sharedSplits p.1 p.2 k : ℝ))
+      (@uniformOn (Tree n × Tree n) ⊤ Set.univ) = M 2 - M 1 ^ 2 := by
+  classical
+  let _ : MeasurableSpace (Tree n × Tree n) := ⊤
+  have _ : Nonempty (Tree n) := ⟨⟨_, isTree_pathGraph.mpr (by omega)⟩⟩
+  let P := uniformOn (Set.univ : Set (Tree n × Tree n))
+  let X := fun p : Tree n × Tree n => (sharedSplits p.1 p.2 k : ℝ)
+  have hX : AEStronglyMeasurable X P := (measurable_of_discrete X).aestronglyMeasurable
+  have hLp : MemLp X 2 P := ⟨hX, eLpNorm_lt_top_of_finite hX⟩
+  dsimp only
+  rw [variance_eq_sub hLp, ← sharedSplits_rawMoment hn k 2, ← sharedSplits_rawMoment hn k 1]
+  simp only [Pi.pow_apply, pow_one]
 
 end Phylogenetics.Cayley
