@@ -1,0 +1,60 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Neuroscience.ConfoundedMultivariateHawkes
+import Mathlib.Tactic.NormNum
+
+/-! # Boundary cases for the recorded and hidden Hawkes model -/
+
+open ConfoundedHawkes Matrix MeasureTheory ProbabilityTheory
+open scoped NNReal
+
+-- A spike at zero counts, one at the query time does not, and future spikes do not leak in.
+example : history (fun u => (u : ℝ)) {0, 2, 3} 2 = 2 := by
+  norm_num [history, Finset.filter_insert]
+
+-- Two identical nonzero rates of excitation and inhibition cancel, rather than being rectified.
+example : intensity (I := Bool) (fun _ => 3)
+    (fun _ j _ => if j then 2 else -2) (fun _ => {0}) true 1 = 3 := by
+  norm_num [intensity, history, Fintype.sum_bool]
+
+-- A zero observed history cannot identify the bias coefficient: both 0 and 1 solve the equations.
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) :
+    ∀ b : Unit → ℝ, IsProjectionBias P (fun _ : Unit => 0) (fun _ : Unit => 0) (fun _ => 1) b := by
+  intro b i
+  exact covariance_zero_left
+
+-- Empty spike records and zero baseline give a genuine zero process, for any transfer kernel.
+example {O H Ω : Type*} [Fintype O] [Fintype H] [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] (T : ℝ≥0) (K : O ⊕ H → O ⊕ H → ℝ≥0 → ℝ) :
+    IsConfoundedHawkes P T (fun _ _ => ∅) 0 K := by
+  simp only [IsConfoundedHawkes, intensity, history, Finset.filter_empty, Finset.sum_empty,
+    Finset.sum_const_zero, Pi.zero_apply, add_zero, ite_self, Finset.card_empty, Nat.cast_zero,
+    integral_zero, sub_zero]
+  refine ⟨inferInstance, fun _ => stronglyMeasurable_const, fun _ => ⟨?_, ?_, ?_⟩⟩
+  · exact stronglyMeasurable_const
+  · exact Filter.Eventually.of_forall fun _ => ⟨fun _ => le_rfl, integrableOn_zero⟩
+  · exact martingale_zero _ _
+
+-- A completely shared history gives nonzero bias even with zero direct recorded coefficient.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    (X : Ω → ℝ) (hX : MemLp X 2 P) (hv : covariance X X P ≠ 0) (b : Unit → ℝ) :
+    IsProjectionBias P (fun _ : Unit => X) (fun _ : Unit => X) (fun _ => 1) b ↔ b () = 1 := by
+  rw [isProjectionBias_iff_normal (fun _ => hX) (fun _ => hX)]
+  simp [funext_iff, mulVec, dotProduct, hv]
+
+-- With no hidden feedback, the one indirect path can give a nonzero transfer even if A = 0.
+example (u : Matrix Unit Unit ℝ) : effectiveResponse 0 1 u 0 = u := by
+  simp [effectiveResponse]
+
+-- With no path from the recorded channels into the hidden ones, all response corrections vanish.
+example {O H : Type*} [Fintype H] [DecidableEq H] (A : Matrix O O ℝ) (B : Matrix O H ℝ)
+    (D : Matrix H H ℝ) : effectiveResponse A B 0 D = A := by
+  simp [effectiveResponse]

@@ -1,0 +1,294 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.Probability.Moments.Covariance
+public import Mathlib.Probability.Process.Predictable
+import Mathlib.Tactic.Abel
+
+/-!
+# Confounded multivariate Hawkes processes
+
+A finite spike record represents one sample path on an observation window. The conditional
+intensity uses the **full** history, not just the recorded channels. Splitting a separable kernel
+into recorded and hidden inputs gives the two regression terms in Wang and Shojaie. Projecting
+one term on the recorded histories changes the regression coefficient and leaves an orthogonal
+residual. No derivative of an individual counting path is taken.
+
+There are two different matrices in this problem. The regression bias uses **covariances**.
+By contrast, eliminating a hidden block from **linear response equations** gives a Schur
+complement, or a sum of paths through hidden nodes. This last identity is not a formula for the
+conditional intensity in the filtration of the recorded process.
+
+Sources: X. Wang and A. Shojaie, *Causal discovery in high-dimensional point process networks with
+hidden nodes*, Entropy 23 (2021), 1622, §§2–4, https://doi.org/10.3390/e23121622.
+B. A. W. Brinkman et al., *Predicting how and when hidden neurons skew measured synaptic
+interactions*, PLoS Computational Biology 14 (2018), e1006490, Eq. (2) and Fig. 2,
+https://doi.org/10.1371/journal.pcbi.1006490.
+-/
+
+@[expose] public section
+
+namespace ConfoundedHawkes
+
+open MeasureTheory ProbabilityTheory Matrix
+open scoped NNReal
+
+/-- For a finite set of nonnegative spike times `S`, kernel `κ` and nonnegative query time `t`,
+its integrated history is `∑_{s ∈ S, s < t} κ(t − s)`. A spike at `t` does not contribute.
+
+Sources: Wang and Shojaie (2021), §2.1, Eqs. (3), (5). -/
+noncomputable def history (κ : ℝ≥0 → ℝ) (S : Finset ℝ≥0) (t : ℝ≥0) : ℝ :=
+  ∑ s ∈ S.filter (· < t), κ (t - s)
+
+/-- For finitely many channels, baseline `μ`, signed lag kernels `Kᵢⱼ` and finite spike sets
+`Sⱼ`, the full-history intensity formula at channel `i` and time `t ≥ 0` is
+`μᵢ + ∑ⱼ ∑_{s ∈ Sⱼ, s < t} Kᵢⱼ(t − s)`. The formula alone need not be nonnegative.
+
+Sources: Wang and Shojaie (2021), §2.1, Eqs. (2)–(3). -/
+noncomputable def intensity {I : Type*} [Fintype I] (μ : I → ℝ) (K : I → I → ℝ≥0 → ℝ)
+    (S : I → Finset ℝ≥0) (i : I) (t : ℝ≥0) : ℝ :=
+  μ i + ∑ j, history (K i j) (S j) t
+
+/-- **Confounded multivariate Hawkes process on a finite window.** For finite recorded and hidden
+index types `O,H`, a finite simple spike record per channel on each outcome, horizon `T ≥ 0`,
+baselines `μ` and signed transfer functions `K`, this predicate requires a probability law and
+measurable stopped count vectors. In their joint natural filtration, each intensity given by the
+full-history formula up to `T` (zero afterwards) is predictable, almost surely nonnegative and
+time-integrable on `[0,T]`, and the stopped count minus its integrated intensity is a martingale.
+Counts include events at the query time; the intensity uses the strict past. Events beyond `T`
+are ignored. This is the integrable counting-process formulation; no stationarity is required.
+
+Sources: Wang and Shojaie (2021), §§2.1–2.2, Eqs. (1)–(3), (8); Andersen, Borgan, Gill and
+Keiding, *Statistical Models Based on Counting Processes* (1993), §II.4. -/
+noncomputable def IsConfoundedHawkes {O H Ω : Type*} [Fintype O] [Fintype H] [MeasurableSpace Ω]
+    (P : Measure Ω) (T : ℝ≥0) (S : Ω → O ⊕ H → Finset ℝ≥0) (μ : O ⊕ H → ℝ)
+    (K : O ⊕ H → O ⊕ H → ℝ≥0 → ℝ) : Prop :=
+  let N (t : ℝ≥0) (w : Ω) (i : O ⊕ H) : ℝ := ((S w i).filter (· ≤ min t T)).card
+  let λi (i : O ⊕ H) (t : ℝ≥0) (w : Ω) := if t ≤ T then intensity μ K (S w) i t else 0
+  IsProbabilityMeasure P ∧ ∃ hN : ∀ t, StronglyMeasurable (N t),
+    let F := Filtration.natural N hN
+    ∀ i, IsStronglyPredictable F (λi i) ∧
+      (∀ᵐ w ∂P, (∀ t, 0 ≤ λi i t w) ∧
+        IntegrableOn (fun s : ℝ => λi i s.toNNReal w) (Set.Ioc 0 (T : ℝ))) ∧
+      Martingale (fun t w => N t w i - ∫ s in Set.Ioc 0 (t : ℝ), λi i s.toNNReal w) F P
+
+/-- For finite recorded and hidden populations, nonnegative time `t`, finite spike records `S`
+and separable kernels `Kᵢⱼ(u) = Wᵢⱼ κⱼ(u)` with recorded-target weight blocks `A,B`, the
+full-history intensity at a recorded neuron is `μᵢ + (Ax)ᵢ + (Bz)ᵢ`. Here `x,z` are the
+integrated recorded and hidden histories. The other two weight blocks need not vanish.
+
+Sources: Wang and Shojaie (2021), §§2.1–2.2, Eqs. (2)–(8). -/
+theorem intensity_recorded {O H : Type*} [Fintype O] [Fintype H]
+    (A : Matrix O O ℝ) (B : Matrix O H ℝ) (C : Matrix H O ℝ) (D : Matrix H H ℝ)
+    (μ : O ⊕ H → ℝ) (κ : O ⊕ H → ℝ≥0 → ℝ) (S : O ⊕ H → Finset ℝ≥0) (i : O) (t : ℝ≥0) :
+    intensity μ (fun a j u => fromBlocks A B C D a j * κ j u) S (.inl i) t =
+      μ (.inl i) + (A *ᵥ fun j => history (κ (.inl j)) (S (.inl j)) t) i +
+        (B *ᵥ fun j => history (κ (.inr j)) (S (.inr j)) t) i := by
+  simp only [intensity, Fintype.sum_sum_type, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
+    history, ← Finset.mul_sum, mulVec, dotProduct, add_assoc]
+
+/-- For any finite family of spike records, if the entire transfer function from `j` to `i` is
+zero, changing only `j`'s record leaves the full-history intensity at `i` unchanged at every
+time. This direct non-influence does not assert independence after hiding other channels.
+
+Sources: Wang and Shojaie (2021), §2.1, Eqs. (2)–(4); derived here from the intensity formula. -/
+theorem intensity_eq_of_zero_transfer {I : Type*} [Fintype I] (μ : I → ℝ)
+    (K : I → I → ℝ≥0 → ℝ) (S S' : I → Finset ℝ≥0) (i j : I) (t : ℝ≥0)
+    (hK : K i j = 0) (hS : ∀ k, k ≠ j → S k = S' k) :
+    intensity μ K S i t = intensity μ K S' i t := by
+  unfold intensity
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases h : k = j
+  · subst k
+    simp [hK, history]
+  · rw [hS k h]
+
+section Projection
+
+variable {O H Ω : Type*} [Fintype O] [Fintype H] [MeasurableSpace Ω]
+
+/-- For finitely many observed histories `X`, hidden histories `Z`, and hidden weights `δ`, a
+vector `b` satisfies the projection equations if `Cov(Xᵢ, ∑ₖ δₖZₖ − ∑ⱼ bⱼXⱼ) = 0` for every `i`
+under `P`. The statistical interpretation uses square-integrable histories and a probability law.
+The equations do not require selecting a unique coefficient when the observed design is singular.
+
+Sources: Wang and Shojaie (2021), §3.1, Eq. (9). -/
+def IsProjectionBias (P : Measure Ω) (X : O → Ω → ℝ) (Z : H → Ω → ℝ) (δ : H → ℝ)
+    (b : O → ℝ) : Prop :=
+  ∀ i, covariance (X i) ((∑ k, δ k • Z k) - ∑ j, b j • X j) P = 0
+
+private theorem memLp_weighted {I : Type*} [Fintype I] {P : Measure Ω} {X : I → Ω → ℝ}
+    (hX : ∀ i, MemLp (X i) 2 P) (a : I → ℝ) : MemLp (∑ i, a i • X i) 2 P :=
+  memLp_finsetSum' _ fun i _ => (hX i).const_mul (a i)
+
+private theorem covariance_weighted {I : Type*} [Fintype I] {P : Measure Ω} [IsFiniteMeasure P]
+    {V : Ω → ℝ} {X : I → Ω → ℝ} (hV : MemLp V 2 P) (hX : ∀ i, MemLp (X i) 2 P) (a : I → ℝ) :
+    covariance V (∑ i, a i • X i) P = ∑ i, covariance V (X i) P * a i := by
+  rw [covariance_sum_right (fun i => (hX i).const_mul (a i)) hV]
+  simp only [covariance_smul_right, mul_comm]
+
+/-- For finite recorded and hidden families of square-integrable real histories on a probability
+space and any weights `δ,b`, the projection condition is exactly the system
+`Cov(X,X)b = Cov(X,Z)δ`. In particular, zero solves it exactly when `Cov(X,Z)δ = 0`.
+
+Sources: Wang and Shojaie (2021), §3.1, Eq. (9); the matrix identity is derived here. -/
+theorem isProjectionBias_iff_normal {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : O → Ω → ℝ} {Z : H → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 P)
+    (hZ : ∀ k, MemLp (Z k) 2 P) (δ : H → ℝ) (b : O → ℝ) :
+    IsProjectionBias P X Z δ b ↔
+      (of fun i j => covariance (X i) (X j) P) *ᵥ b =
+        (of fun i k => covariance (X i) (Z k) P) *ᵥ δ := by
+  simp only [IsProjectionBias, covariance_sub_right (hX _) (memLp_weighted hZ δ)
+    (memLp_weighted hX b), covariance_weighted (hX _) hZ, covariance_weighted (hX _) hX,
+    sub_eq_zero, funext_iff, mulVec, dotProduct, of_apply, eq_comm]
+
+/-- For square-integrable observed and hidden histories with finitely many channels on a
+probability space, if `Cov(X,X)` is invertible, the projection coefficient for hidden weights `δ`
+is uniquely `Cov(X,X)⁻¹ Cov(X,Z) δ`.
+
+Sources: Wang and Shojaie (2021), §3.1, Eq. (9); derived here under nonsingularity. -/
+theorem isProjectionBias_iff_eq_inv [DecidableEq O] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : O → Ω → ℝ} {Z : H → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 P)
+    (hZ : ∀ k, MemLp (Z k) 2 P) (δ : H → ℝ) (b : O → ℝ)
+    (hdet : IsUnit (of fun i j => covariance (X i) (X j) P).det) :
+    IsProjectionBias P X Z δ b ↔ b = (of fun i j => covariance (X i) (X j) P)⁻¹ *ᵥ
+      ((of fun i k => covariance (X i) (Z k) P) *ᵥ δ) := by
+  rw [isProjectionBias_iff_normal hX hZ]
+  constructor
+  · intro h
+    rw [← h, mulVec_mulVec, nonsing_inv_mul _ hdet, one_mulVec]
+  · intro h
+    rw [h, mulVec_mulVec, mul_nonsing_inv _ hdet, one_mulVec]
+
+/-- **Confounded regression decomposition.** On a probability space, take finite families of
+square-integrable observed and hidden histories `X,Z` and a square-integrable innovation `ε`
+uncorrelated with each `Xᵢ`. If `Y = μ + βᵀX + δᵀZ + ε` and `b` satisfies the projection
+equations, then `Y = μ + (β+b)ᵀX + ν` with `ν = δᵀZ − bᵀX + ε` uncorrelated with each `Xᵢ`.
+This is a linear projection, not a conditional-expectation assertion.
+
+Sources: Wang and Shojaie (2021), §§2.2, 3.1, Eqs. (8)–(10). -/
+theorem confounding_decomposition {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : O → Ω → ℝ} {Z : H → Ω → ℝ} {ε Y : Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 P)
+    (hZ : ∀ k, MemLp (Z k) 2 P) (hε : MemLp ε 2 P) (horth : ∀ i, covariance (X i) ε P = 0)
+    (μ : ℝ) (β b : O → ℝ) (δ : H → ℝ) (hb : IsProjectionBias P X Z δ b)
+    (hY : Y = (fun _ => μ) + (∑ j, β j • X j) + (∑ k, δ k • Z k) + ε) :
+    let ν := (∑ k, δ k • Z k) - (∑ j, b j • X j) + ε
+    Y = (fun _ => μ) + (∑ j, (β j + b j) • X j) + ν ∧ ∀ i, covariance (X i) ν P = 0 := by
+  dsimp only
+  constructor
+  · rw [hY]
+    simp only [add_smul, Finset.sum_add_distrib]
+    abel
+  · intro i
+    rw [covariance_add_right (hX i) ((memLp_weighted hZ δ).sub (memLp_weighted hX b)) hε,
+      hb i, horth i, add_zero]
+
+end Projection
+
+section Response
+
+variable {O H 𝕜 : Type*} [Fintype H] [DecidableEq H] [Field 𝕜]
+
+/-- For observed and hidden linear-response blocks `A,B,C,D` over a field (rows are targets), the
+reduced coupling is `A + B (1−D)⁻¹ C`. It represents hidden-path transfer when `1−D` is invertible;
+otherwise the matrix inverse convention sets the correction to zero. Hidden gains, if present,
+are included in `C,D`. At zero frequency these are integrated response blocks.
+
+Sources: Brinkman et al. (2018), Eq. (2) and Fig. 2, specialized to a linear response system. -/
+noncomputable def effectiveResponse (A : Matrix O O 𝕜) (B : Matrix O H 𝕜) (C : Matrix H O 𝕜)
+    (D : Matrix H H 𝕜) : Matrix O O 𝕜 := A + B * (1 - D)⁻¹ * C
+
+/-- For finite observed and hidden populations with response blocks `A,B,C,D` over a field,
+if `1−D` is invertible, `x` extends to a solution of the two balance equations with inputs `u,v`
+exactly when `x = u + B(1−D)⁻¹v + (A + B(1−D)⁻¹C)x`. This eliminates a hidden response, not a
+random spike history.
+
+Sources: Brinkman et al. (2018), Eq. (2); the affine Schur-complement equivalence is derived here. -/
+theorem exists_hidden_response_iff [Fintype O] (A : Matrix O O 𝕜) (B : Matrix O H 𝕜)
+    (C : Matrix H O 𝕜) (D : Matrix H H 𝕜) (hD : IsUnit (1 - D).det)
+    (u x : O → 𝕜) (v : H → 𝕜) :
+    (∃ y, x = u + A *ᵥ x + B *ᵥ y ∧ y = v + C *ᵥ x + D *ᵥ y) ↔
+      x = u + B *ᵥ ((1 - D)⁻¹ *ᵥ v) + effectiveResponse A B C D *ᵥ x := by
+  have hy (y : H → 𝕜) : y = v + C *ᵥ x + D *ᵥ y ↔ y = (1 - D)⁻¹ *ᵥ (v + C *ᵥ x) := by
+    have hsub : y - D *ᵥ y = (1 - D) *ᵥ y := by rw [sub_mulVec, one_mulVec]
+    rw [← sub_eq_iff_eq_add, hsub]
+    constructor
+    · intro h
+      rw [← h, mulVec_mulVec, nonsing_inv_mul _ hD, one_mulVec]
+    · intro h
+      rw [h, mulVec_mulVec, mul_nonsing_inv _ hD, one_mulVec]
+  simp only [hy, exists_eq_right_right, effectiveResponse, add_mulVec, mulVec_add,
+    ← mulVec_mulVec, add_assoc, add_left_comm, add_comm]
+
+/-- For finite recorded and hidden populations over a field, the difference between reduced and
+direct response has rank at most the number of hidden nodes. No sparsity of `A` is imposed; if
+`A` is sparse this gives a sparse term plus a rank-bounded term, not uniqueness of that split.
+
+Sources: Brinkman et al. (2018), Eq. (2); the rank bound is derived here from its factorization. -/
+theorem rank_effectiveResponse_sub_le [Fintype O] (A : Matrix O O 𝕜) (B : Matrix O H 𝕜)
+    (C : Matrix H O 𝕜) (D : Matrix H H 𝕜) :
+    (effectiveResponse A B C D - A).rank ≤ Fintype.card H := by
+  rw [effectiveResponse, add_sub_cancel_left]
+  exact (rank_mul_le_left _ _).trans (rank_le_card_width _)
+
+open scoped Matrix.Norms.Operator
+
+/-- If a finite complex hidden response block `D` has every absolute row sum bounded by a
+nonnegative `r < 1`, its complex spectral radius is strictly less than one. This is a sufficient
+row-sum test, not a characterization of stochastic stationarity.
+
+Sources: Wang and Shojaie (2021), §4, Assumption 4 (absolute kernel mass row sums);
+the matrix implication is derived here. -/
+theorem hidden_spectralRadius_lt_one (D : Matrix H H ℂ) (r : ℝ≥0) (hr : r < 1)
+    (h : ∀ i, ∑ j, ‖D i j‖₊ ≤ r) : spectralRadius ℂ D < 1 := by
+  have hnorm : ‖D‖₊ ≤ r := by
+    rw [linfty_opNNNorm_def]
+    exact Finset.sup_le fun i _ => h i
+  exact (spectralRadius_le_nnNorm (𝕜 := ℂ) (a := D)).trans_lt (by exact_mod_cast hnorm.trans_lt hr)
+
+/-- For a finite hidden population and complex linear-response blocks, if the complex
+spectral radius of the hidden block `D` is less than one, the hidden-path series
+`∑ₙ B Dⁿ C` converges to the reduced observed coupling minus the direct block `A`.
+No bound on the norm of `D` itself and no diagonalizability are assumed.
+
+Sources: Brinkman et al. (2018), Eq. (2) and Fig. 2; convergence under the spectral-radius
+hypothesis is derived here by the Gelfand formula. -/
+theorem hasSum_hidden_paths (A : Matrix O O ℂ) (B : Matrix O H ℂ)
+    (C : Matrix H O ℂ) (D : Matrix H H ℂ) (hD : spectralRadius ℂ D < 1) :
+    HasSum (fun n : ℕ => B * D ^ n * C) (effectiveResponse A B C D - A) := by
+  have hg : gelfandRadius D < 1 := by
+    by_contra! h
+    have h' := ENNReal.ofReal_le_ofReal h
+    rw [ENNReal.ofReal_one, ← spectrum.spectralRadius_eq_gelfandRadius] at h'
+    exact hD.not_ge h'
+  obtain ⟨r, hgr, hr⟩ := exists_between hg
+  obtain ⟨c, _, hc⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt D hgr
+  have hs : Summable (fun n : ℕ => D ^ n) := Summable.of_norm_bounded
+    ((summable_geometric_of_lt_one ((gelfandRadius_nonneg D).trans hgr.le) hr).mul_left c) hc
+  have hsum : HasSum (fun n : ℕ => D ^ n) (1 - D)⁻¹ := by
+    rw [inv_eq_left_inv hs.tsum_pow_mul_one_sub]
+    exact hs.hasSum
+  let L : Matrix H H ℂ →+ Matrix O O ℂ :=
+    { toFun := fun M => B * M * C
+      map_zero' := by simp
+      map_add' := fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul] }
+  rw [effectiveResponse, add_sub_cancel_left]
+  exact hsum.map L ((continuous_const.matrix_mul continuous_id).matrix_mul continuous_const)
+
+end Response
+
+end ConfoundedHawkes
