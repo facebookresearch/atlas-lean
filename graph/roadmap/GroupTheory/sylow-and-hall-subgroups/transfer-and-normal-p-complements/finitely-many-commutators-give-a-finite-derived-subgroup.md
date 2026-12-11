@@ -4,5 +4,5 @@ Let $G$ be a group. If the set of elements of the form $xyx^{-1}y^{-1}$ with $x,
 
 ## Sources
 
-- Gustavo A. Fernández-Alcober and Marta Morigi, [*Outer commutator words are uniformly concise*](https://arxiv.org/pdf/0911.3048v1), arXiv:0911.3048v1, §1, pp. 1–2, on conciseness of the lower central words; p. 2 specializes to the two-variable commutator and bounds the order of the derived subgroup.
+- Gustavo A. Fernández-Alcober and Marta Morigi, [*Outer commutator words are uniformly concise*](https://arxiv.org/pdf/0911.3048v1), §1, pp. 1–2.
 - The mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`Subgroup.instFiniteSubtypeMemCommutatorOfElemCommutatorSet`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Schreier.lean#L237 "Subgroup.instFiniteSubtypeMemCommutatorOfElemCommutatorSet").

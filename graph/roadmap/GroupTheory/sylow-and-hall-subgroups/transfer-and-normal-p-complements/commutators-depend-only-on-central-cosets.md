@@ -21,4 +21,4 @@ None.
 
 ## Sources
 
-- Manoj K. Yadav, [*Central Quotient Versus Commutator Subgroup of Groups*](https://arxiv.org/pdf/1011.2083v4), arXiv:1011.2083v4 (2016), §3, opening paragraph, p. 4, introducing the commutator map.
+- Manoj K. Yadav, [*Central Quotient Versus Commutator Subgroup of Groups*](https://arxiv.org/pdf/1011.2083v4), §3, opening paragraph, p. 4.
