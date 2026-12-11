@@ -36,7 +36,9 @@ class on the Boolean cube to within $\varepsilon$. For every other probability d
 convolution $p*q$ is a probability density and has the same error guarantee on the class.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.6, Exercise 6.29, p. 167. -/
+May 2021 edition, Exercise 6.29, p. 167, asks whether adding independent noise to a fooling
+density preserves its tolerance for every translation-closed class. The convolution
+normalization and unchanged error bound are proved here. -/
 theorem convolution_fools_translates {n : ℕ} (C : Set (BoolCube n → ℝ)) (p q : BoolCube n → ℝ)
     (hC : ∀ f ∈ C, ∀ y, (fun x => f (cubeMul x y)) ∈ C)
     (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x) (mp : (𝔼 x, p x) = 1) (mq : (𝔼 x, q x) = 1)
