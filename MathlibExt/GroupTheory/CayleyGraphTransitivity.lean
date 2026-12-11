@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Order.Group.Action.End
+public import Mathlib.Algebra.Order.Group.End
+public import Mathlib.Combinatorics.SimpleGraph.Cayley
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.VertexTransitive
-public import MathlibExt.GroupTheory.CayleyTreeFreeBasis
 public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.SimpleGraph.VertexTransitive
 
 /-! # The regular action on a Cayley graph -/
 
@@ -24,10 +24,11 @@ namespace SimpleGraph
 
 variable {G : Type*} [Group G]
 
-/-- Left translation by a group element is an automorphism of the undirected Cayley graph.
-Composition of these automorphisms defines a homomorphism from the group. This construction
-uses the right-multiplication edge convention; it works without finiteness or a generating set.
-See Godsil and Royle, *Algebraic Graph Theory* (2001), Lemma 3.7.1. -/
+/-- **Left translations of a Cayley graph.** For a group `G` and a subset `S ⊆ G`, left
+translation `x ↦ g * x` by `g ∈ G` is an automorphism of the undirected Cayley graph
+`mulCayley S`, in which distinct vertices `x` and `x * s` are adjacent for each `s ∈ S`. Sending
+`g` to this automorphism is a group homomorphism from `G` to the automorphism group of the graph,
+whose product is composition. Neither finiteness nor a generating set is needed (derived here). -/
 def mulCayleyLeftTranslation (S : Set G) : G →* (mulCayley S ≃g mulCayley S) where
   toFun g :=
     { toEquiv := Equiv.mulLeft g
@@ -41,38 +42,42 @@ def mulCayleyLeftTranslation (S : Set G) : G →* (mulCayley S ≃g mulCayley S)
 
 private theorem adj_iff_inv_mul_mem (S : Set G) (hS : ∀ ⦃s⦄, s ∈ S → s⁻¹ ∈ S)
     (hOne : (1 : G) ∉ S) (u v : G) : (mulCayley S).Adj u v ↔ u⁻¹ * v ∈ S := by
-  rw [← MetaMathlibExt.fromRel_directedCayleyGraph_adj_eq_mulCayley, fromRel_adj]
-  change (u ≠ v ∧ ((∃ s ∈ S, u * s = v) ∨ ∃ s ∈ S, v * s = u)) ↔ u⁻¹ * v ∈ S
+  rw [mulCayley_adj]
   constructor
-  · rintro ⟨_, ⟨s, hs, h⟩ | ⟨s, hs, h⟩⟩
-    · subst v
-      simpa using hs
-    · subst u
-      simpa [mul_inv_rev, mul_assoc] using hS hs
+  · rintro ⟨_, h | h⟩
+    · exact h
+    · simpa using hS h
   · intro h
-    refine ⟨fun huv ↦ hOne ?_, Or.inl ⟨u⁻¹ * v, h, mul_inv_cancel_left u v⟩⟩
+    refine ⟨fun huv ↦ hOne ?_, Or.inl h⟩
     simpa [huv] using h
 
-/-- For a finite group and an inverse-closed connection set `S` not containing the identity,
-the Cayley graph has adjacency `u ≠ v` and `u⁻¹ * v ∈ S`. The left translations give an
-injective homomorphism into its automorphism group. Their action is regular: for each ordered
-pair of vertices there is a unique translating element. The graph is vertex-transitive and
-has degree `|S|` at every vertex. No assumption that `S` generates the group is needed, and the
-result includes the empty connection set.
+/-- **Finite Cayley graphs are vertex-transitive.** Let `G` be a finite group and let `S ⊆ G` be
+closed under inverses with `1 ∉ S`. In the Cayley graph `mulCayley S`, distinct vertices `u` and
+`v` are adjacent exactly when `u⁻¹ * v ∈ S`. The left translations `L_g : x ↦ g * x`
+(`mulCayleyLeftTranslation`) form an injective homomorphism from `G` to the automorphism group
+of the graph, and its image acts regularly: for all vertices `u` and `v` there is exactly one
+`g` with `L_g u = v`. So the graph is vertex-transitive, and every vertex has degree `|S|`. The
+degree is read through any `LocallyFinite` instance of the graph, which every graph on a finite
+vertex type has. The set `S` need not generate `G`, and it may be empty.
 
-Source: C. Godsil and G. Royle, *Algebraic Graph Theory* (2001), Lemma 3.7.1, for the regular
-subgroup of automorphisms; see https://doi.org/10.1007/978-1-4613-0163-9. The exact degree is
-derived here by counting the neighbors from the connection set. -/
-theorem mulCayley_leftTranslation_regular [Finite G] (S : Set G)
-    (hS : ∀ ⦃s⦄, s ∈ S → s⁻¹ ∈ S) (hOne : (1 : G) ∉ S) :
+The page assumes `G` finite. The statement does not need it: the conclusions hold for every
+group, the degree conclusion whenever the graph is locally finite, so the finiteness argument
+carries a leading underscore.
+
+Source: C. Godsil and G. Royle, *Algebraic Graph Theory*, Graduate Texts in Mathematics 207,
+Springer (2001), https://doi.org/10.1007/978-1-4613-0163-9, Chapter 3, which presents Cayley
+graphs (§3.7) as a class of vertex-transitive graphs. The other clauses are derived here: the
+adjacency in this convention, the injective homomorphism, the regular action and the degree. -/
+theorem mulCayley_leftTranslation_regular [_hG : Finite G] (S : Set G)
+    (hS : ∀ ⦃s⦄, s ∈ S → s⁻¹ ∈ S) (hOne : (1 : G) ∉ S) [(mulCayley S).LocallyFinite] :
     (∀ u v, (mulCayley S).Adj u v ↔ u ≠ v ∧ u⁻¹ * v ∈ S) ∧
       Function.Injective (mulCayleyLeftTranslation S) ∧
-      (∀ u v : G, ∃! g : G, mulCayleyLeftTranslation S g • u = v) ∧
+      (∀ u v : G, ∃! g : G, mulCayleyLeftTranslation S g u = v) ∧
       (mulCayley S).IsVertexTransitive ∧
-      @IsRegularOfDegree G (mulCayley S) (fun _ ↦ Fintype.ofFinite _) (Nat.card S) := by
+      (mulCayley S).IsRegularOfDegree (Nat.card S) := by
   classical
   have hAdj := adj_iff_inv_mul_mem S hS hOne
-  have hRegular (u v : G) : ∃! g : G, mulCayleyLeftTranslation S g • u = v := by
+  have hRegular (u v : G) : ∃! g : G, mulCayleyLeftTranslation S g u = v := by
     refine ⟨v * u⁻¹, ?_, ?_⟩
     · change (v * u⁻¹) * u = v
       exact inv_mul_cancel_right v u
@@ -87,7 +92,6 @@ theorem mulCayley_leftTranslation_regular [Finite G] (S : Set G)
     obtain ⟨g, hg, _⟩ := hRegular u v
     exact ⟨mulCayleyLeftTranslation S g, hg⟩
   · intro u
-    let : Fintype ((mulCayley S).neighborSet u) := Fintype.ofFinite _
     let neighbors : (mulCayley S).neighborSet u ≃ S :=
       { toFun := fun v ↦ ⟨u⁻¹ * v.val, (hAdj u v.val).mp v.property⟩
         invFun := fun s ↦ ⟨u * s.val, (hAdj u (u * s.val)).mpr (by simp [s.property])⟩
