@@ -28,7 +28,7 @@ utilization `U` satisfy `0 < U ≤ 1`, let the depression recovery and facilitat
 Put `eF = exp(-1/(f τF))` and `eD = exp(-1/(f τD))`, both strictly between zero and one.
 
 The state at a spike is the pair `(x⁻, u⁺)` of pre-spike resources and post-spike utilization.
-For any first spike time `t₀ > 0`, sample an existing `IsRestingSynapticState` trajectory at
+For any first spike time `t₀ > 0`, sample an `IsRestingSynapticState` trajectory at
 spikes `t₀ + k/f` (`k = 0` is the first spike). The next pair is given by
 `x_next = (1 - eD) + (1 - u⁺) eD x⁻` and `u_next = U + (1 - U) eF u⁺`. The utilization slope
 `(1 - U) eF` lies in `[0, 1)`. The state map has exactly one fixed point `(x∞, u∞)`, where
@@ -38,16 +38,16 @@ Here `IsRestingSynapticState` uses `x(0) = 1`, `u(0) = 0`, the between-spike der
 
 For every initial pair in `[0, 1]²`, not just the resting trajectory's first-spike pair, the
 iterated state's maximum coordinate error is bounded by `C q^k` for some `C > 0` and
-`0 < q < 1`. Its efficacy tends to `A u∞ x∞`, as does the existing `responseAmplitude` along
+`0 < q < 1`. Its efficacy tends to `A u∞ x∞`, as does `responseAmplitude` along
 a periodic resting trajectory. The positivity assumption `_hA` is retained from the model;
 the algebra and convergence also hold without it.
 
 Source: M. Tsodyks, K. Pawelzik and H. Markram, “Neural Networks with Dynamic Synapses”,
 *Neural Computation* 10(4) (1998), 821–835, https://doi.org/10.1162/089976698300017502,
-§2.1, p. 823, Eqs. (2.2)–(2.3) and the steady utilization below Eq. (2.3). The resource
-recurrence, coupled fixed point, exponential bound and efficacy limits are derived here for
-the repository's two-variable model with recovery toward `1` (not the active/inactive
-resource kinetics of Eq. (2.1) in the source). -/
+§2.1, p. 823, Eqs. (2.2)–(2.3) and the steady utilization below Eq. (2.3). The source does not
+prove the resource recurrence, the bounds on `u∞` and `x∞`, uniqueness of the joint fixed point,
+the exponential bound or the efficacy limits. These concern the two-variable model with
+recovery toward `1`, not the active/inactive resource kinetics of Eq. (2.1). -/
 public theorem_wanted tsodyks_markram_periodic_steady_state
     (U τD τF A f : ℝ) (hU_pos : 0 < U) (hU_le : U ≤ 1)
     (hτD : 0 < τD) (hτF : 0 < τF) (_hA : 0 < A) (hf : 0 < f) :
