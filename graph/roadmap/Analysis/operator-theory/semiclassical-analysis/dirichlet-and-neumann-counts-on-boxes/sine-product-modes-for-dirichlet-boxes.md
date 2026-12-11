@@ -20,3 +20,4 @@ Each index labels a mode, even when two indices give the same eigenvalue. The di
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=374), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.2.2, separated Dirichlet modes (13.2.3)–(13.2.4), p. 364, and Theorem 13.2.2(i), p. 365. For the coordinatewise Fourier expansion see §4.B, pp. 170–171; for separation on a rectangle and its higher-dimensional and Neumann extensions see §6.6.1, (6.6.2)–(6.6.11) and Remark 6.6.2(a,b), pp. 235–237.
+- The formulas are stated here by Ivrii; their proof by separation of variables is posed as an exercise in §13.2.2, Exercise 13.2.1, p. 364.
