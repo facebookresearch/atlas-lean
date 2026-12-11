@@ -15,7 +15,7 @@ $$
 
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Symmetric Fourier partial sums](../convergence-of-fourier-series/fourier-partial-sum.md)
+- [Fourier series of a square-integrable function converge in L²](../convergence-of-fourier-series/fourier-series-converges-in-l2.md): at period $2\pi$ the characters are $e^{inx}$, and the series with the Fourier coefficients of $f$ represents $f$ in $L^2$, not necessarily pointwise.
 - [Bounded diagonal operator on a Hilbert basis](../../../operator-theory/integral-and-multiplication/diagonal-operators/diagonal-operator.md)
 
 ## Sources
