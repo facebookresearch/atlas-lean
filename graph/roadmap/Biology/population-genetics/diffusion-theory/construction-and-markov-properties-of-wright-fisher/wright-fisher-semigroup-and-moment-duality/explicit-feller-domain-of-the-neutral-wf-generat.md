@@ -26,7 +26,7 @@ and $A f = \frac{1}{2} x(1 - x) f''$. The boundaries $0$ and $1$ are absorbing e
 - [Generator of the Wright–Fisher diffusion on polynomials](tendsto-wf-semigroup-sub-div.md)
 - [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Interchange of limits and derivatives at interior points](../../../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md)
-- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md), for surjectivity of $\lambda I - A$ when $\lambda > 0$.
+- [Laplace resolvent of a contraction semigroup](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/laplace-resolvent-of-contraction-semigroups.md), for surjectivity of $\lambda I - A$ when $\lambda > 0$.
 - [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
 - [Nonpositive second derivatives at a local maximum](../../../../../Analysis/potential-theory/maximum-principle-for-harmonic-functions/iterated-fderiv-two-nonpos-of-is-local-m.md)
 

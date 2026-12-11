@@ -5,7 +5,7 @@ Let $X$ be a real Banach space and $A:D(A)\to X$ a closed, densely defined linea
 $$S(t)x=\lim_{\lambda\to\infty}\exp(tA_\lambda)x,
 \qquad A_\lambda=\lambda A R_\lambda=\lambda^2R_\lambda-\lambda I,$$
 
-with convergence in norm, uniform for $t$ in each bounded interval for each $x\in X$. By submultiplicativity, $\|R_\lambda^n\|\le\lambda^{-n}$ for every integer $n\ge1$; no further resolvent-power hypothesis is needed in the contraction case. The [necessity half](necessity-half-of-hille-yosida-generators-of-con.md) gives the converse. The Feller positive-maximum-principle variant is a separate statement.
+with convergence in norm, uniform for $t$ in each bounded interval for each $x\in X$. By submultiplicativity, $\|R_\lambda^n\|\le\lambda^{-n}$ for every integer $n\ge1$; no further resolvent-power hypothesis is needed in the contraction case. The necessity half, that a contraction semigroup generator is [closed with dense domain](closedness-and-density-of-contraction-generators.md) and that its [resolvent is a Laplace transform bounded by $1/\lambda$](laplace-resolvent-of-contraction-semigroups.md), gives the converse. The Feller positive-maximum-principle variant is a separate statement.
 
 ## Proof
 
@@ -27,7 +27,7 @@ If $T$ is another strongly continuous contraction semigroup with generator $A$, 
 ## Proof depends on
 
 - [Contractive semigroups of the Yosida approximations](contractive-semigroup-limit-of-yosida-approximations.md)
-- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](necessity-half-of-hille-yosida-generators-of-con.md)
+- [Laplace resolvent of a contraction semigroup](laplace-resolvent-of-contraction-semigroups.md)
 - [Integral identities for a strongly continuous semigroup and its generator](../../../Analysis/operator-theory/integral-identities-for-semigroup-generators.md)
 
 ## Sources

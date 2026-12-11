@@ -21,7 +21,7 @@ $$\bigl\{(p,\mathcal L_0 p):p\in\mathcal P\bigr\},\qquad
 - [Semigroup law](wf-semigroup-add.md)
 - [Contraction property](norm-wf-semigroup-le.md)
 - [Strong continuity at zero](tendsto-wf-semigroup-nhds-ge-zero.md)
-- [Closedness of the generator in the necessity half of Hille–Yosida](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md)
+- [Closedness and dense domain of a contraction semigroup generator](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/closedness-and-density-of-contraction-generators.md)
 - [Weierstrass approximation on the unit interval](dense-polynomial-functions.md)
 - [Agreement with the dual semigroup on polynomials](wf-semigroup-to-continuous-map-on.md)
 - [Generator of the Wright–Fisher diffusion on polynomials](tendsto-wf-semigroup-sub-div.md)
