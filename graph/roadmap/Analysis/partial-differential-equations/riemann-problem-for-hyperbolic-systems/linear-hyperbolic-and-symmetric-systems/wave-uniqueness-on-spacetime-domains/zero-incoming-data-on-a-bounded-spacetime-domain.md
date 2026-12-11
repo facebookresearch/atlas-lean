@@ -1,8 +1,10 @@
 # Zero incoming data on a bounded spacetime domain
 
-Let $\Omega\subset\mathbb R_t\times\mathbb R_x^n$ be a bounded connected domain with piecewise smooth boundary consisting of incoming faces $\Sigma_-$ and outgoing faces $\Sigma_+$, with the respective normal inequalities at their regular points. Let $u$ be a real classical solution, twice continuously differentiable up to the faces, of
+Fix a wave speed $c>0$. Let $\Omega\subset\mathbb R_t\times\mathbb R_x^n$ be a bounded connected domain with piecewise smooth boundary consisting of incoming faces $\Sigma_-$ and outgoing faces $\Sigma_+$, with the respective normal inequalities at their regular points. Let $u$ be a real classical solution, twice continuously differentiable up to the faces, of
 
 $$u_{tt}-c^2\Delta_xu=0\quad\text{in }\Omega.$$
+
+Use classical regularity up to the piecewise smooth boundary, including at face junctions, sufficient to apply the divergence theorem to the energy flux on time truncations (for example, $u$ extends $C^2$ to a neighborhood of the closure).
 
 If $u=0$ and $u_t=0$ on $\Sigma_-$, then $u=0$ throughout $\Omega$. No Cauchy data are prescribed on $\Sigma_+$.
 
