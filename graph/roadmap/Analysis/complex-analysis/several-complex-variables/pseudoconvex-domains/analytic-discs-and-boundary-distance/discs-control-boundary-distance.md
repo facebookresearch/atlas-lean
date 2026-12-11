@@ -1,0 +1,24 @@
+# Disc compactness forces plurisubharmonicity of the boundary-distance function
+
+Suppose $U\subsetneq\mathbb C^n$ is a domain satisfying the disc compactness condition: any family of closed analytic discs in $U$ whose boundary images together stay relatively compact in $U$ also has relatively compact union of full images. Then $z\mapsto-\log\operatorname{dist}(z,\partial U)$ is plurisubharmonic on $U$.
+
+## Depends on
+
+- [Closed analytic discs and the compactness condition for their images](closed-analytic-discs.md)
+- [Hull tested by plurisubharmonic functions on a domain](plurisubharmonic-hull.md)
+- [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md)
+
+## Proof depends on
+
+- [The distance to a set is 1-Lipschitz](../../../../../Topology/metric-spaces/distance-to-a-set.md): distance to the nonempty boundary is continuous.
+- [The distance to a nonempty set vanishes exactly on its closure](../../../../../Topology/metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md): its positivity in the open domain makes the negative logarithm finite.
+
+## Expansion
+
+Attach the directional disc radii, their logarithmic supremum, and the harmonic-majorant deformation proof on pp. 92–93, including the comparison-function approximation in Exercise 2.4.13, p. 82.
+
+## Sources
+
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.5, Theorem 2.5.6(iv) ⇒ (i), pp. 92–93, including Figure 2.15.
