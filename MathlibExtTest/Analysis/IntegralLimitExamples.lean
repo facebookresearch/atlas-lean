@@ -1,0 +1,39 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import MathlibExt.Analysis.IntegralLimitExamples
+
+open Filter Set Topology
+
+-- Dividing the identity by `n + 1`: the integrals `1 / (2 (n + 1))` tend to zero.
+example : Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, x / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+  Real.tendsto_integral_div_nat id
+
+-- The damped Gaussian integrals are eventually below `1 / 10`.
+example : ∀ᶠ n : ℕ in atTop, ∫ x in (1 : ℝ)..2, Real.exp (-(n * x ^ 2)) < 1 / 10 :=
+  Real.tendsto_integral_exp_neg_mul_sq.eventually (gt_mem_nhds (by norm_num))
+
+-- The tents converge to zero at the left endpoint and at the midpoint, but not uniformly.
+example : ∃ f : ℕ → ℝ → ℝ, Tendsto (fun n ↦ f n 0) atTop (𝓝 0) ∧
+    Tendsto (fun n ↦ f n (1 / 2)) atTop (𝓝 0) ∧ ¬ TendstoUniformlyOn f 0 atTop (Icc 0 1) := by
+  obtain ⟨f, -, hp, hu⟩ := Real.exists_continuous_tendsto_zero_not_tendstoUniformlyOn
+  exact ⟨f, hp 0 ⟨le_rfl, zero_le_one⟩, hp (1 / 2) ⟨by norm_num, by norm_num⟩,
+    fun h ↦ hu (h.mono Ioo_subset_Icc_self)⟩
+
+-- Constant functions `1 / (n + 1)` converge uniformly to zero, so do their `L¹` norms.
+example : Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, |(fun _ : ℝ ↦ 1 / ((n : ℝ) + 1)) x|) atTop
+    (𝓝 0) := by
+  refine Real.tendsto_integral_abs_of_tendstoUniformlyOn_zero
+    (f := fun n _ ↦ 1 / ((n : ℝ) + 1)) ?_
+  rw [Metric.tendstoUniformlyOn_iff]
+  intro ε hε
+  filter_upwards [tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds hε)] with n hn
+    x _
+  rw [Pi.zero_apply, dist_zero_left, Real.norm_eq_abs, abs_of_pos (by positivity)]
+  exact hn
