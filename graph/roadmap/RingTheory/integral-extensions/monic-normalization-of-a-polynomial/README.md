@@ -1,6 +1,6 @@
 # Monic normalization of a polynomial
 
-A polynomial with an invertible leading coefficient can be made monic by division. The construction here instead changes the polynomial so that a root is scaled by the leading coefficient. It therefore makes sense without inverting that coefficient. It is an operation on a chosen polynomial, not the integral closure of a ring or a preferred denominator for an algebraic element.
+Monic normalization changes coefficients without dividing by the leading coefficient. Over a commutative ring $R$, if $z\in R$ is a root of $p\in R[X]$, then $\operatorname{lc}(p)z$ is a root of its normalization. Over a possibly noncommutative semiring the construction still makes sense; the evaluation and root-transfer statements below specify when this interpretation applies. The construction acts on a chosen polynomial, not on the integral closure of a ring or on a preferred denominator of an element.
 
 ## The construction and its coefficients
 

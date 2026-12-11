@@ -1,6 +1,6 @@
 # Multiplying the normalization by its original leading coefficient
 
-Let $R$ be a unital semiring, not necessarily commutative, and let $N(p)$ denote the integral normalization of $p\in R[X]$ by its leading coefficient. Let $c$ be the leading coefficient of $p$ (zero if $p=0$), $C(c)$ the constant polynomial with value $c$, and $S_c(p)$ the polynomial obtained by scaling the roots of $p$ by $c$. Then in $R[X]$ one has
+Let $R$ be a unital semiring, not necessarily commutative, and let $N(p)$ denote the integral normalization of $p\in R[X]$ by its leading coefficient. Let $c$ be the leading coefficient of $p$ (zero if $p=0$), $C(c)$ the constant polynomial with value $c$, and $S_c(p)$ the coefficientwise transform with scale $c$ defined in [Scaling a polynomial through its coefficients](https://github.com/facebookresearch/atlas-lean/blob/42d3a83a03ea5ab76f2c75c201d9e9361fb96505/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/coefficient-transformation.md). Then in $R[X]$ one has
 
 $$N(p)\,C(c)=S_c(p).$$
 
