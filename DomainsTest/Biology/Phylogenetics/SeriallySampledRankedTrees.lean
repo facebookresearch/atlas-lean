@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Phylogenetics.SeriallySampledRankedTrees
-import Mathlib.Data.Sigma.Basic
 
 /-! # Boundary cases and labeled witnesses for serially sampled histories -/
 
@@ -45,18 +44,19 @@ private def rootMerge : RankedHistory 2 := fun _ => ⟨univ, by simp⟩
 private def twoTree (assignment : ↥Both ≃ ↥Both) : History true [2] 2 :=
   ⟨2, 1, (), ⟨⟨Both, by decide⟩, ⟨Both, by decide⟩, assignment⟩, rootMerge⟩
 
-private theorem twoTree_injective : Function.Injective twoTree := by
-  intro σ τ h
-  unfold twoTree at h
-  have hq := sigma_mk_injective (sigma_mk_injective h)
-  have hm := congrArg Prod.fst (congrArg Prod.snd hq)
-  exact sigma_mk_injective (sigma_mk_injective hm)
+private def hasFirstMatch (h : History true [2] 2) : Prop :=
+  let m := h.2.2.2.1
+  ∃ x : ↥m.1.val, x.val.val = 0 ∧ (m.2.2 x).val.val = 0
 
 -- C matches A versus B; the swap cannot be removed by exchanging the root's children.
 example : twoTree (Equiv.refl _) ≠ twoTree (Equiv.swap first second) := by
   intro h
-  have he := twoTree_injective h
-  have hv := congrArg (fun e : ↥Both ≃ ↥Both => (e first).val) he
-  simp [first, second] at hv
+  have hm : hasFirstMatch (twoTree (Equiv.refl _)) := ⟨first, rfl, rfl⟩
+  rw [h] at hm
+  obtain ⟨x, hx, hy⟩ := hm
+  have ex : x = first := Subtype.ext (Fin.ext hx)
+  subst x
+  change ((Equiv.swap first second first).val).val = 0 at hy
+  simp [first, second] at hy
 
 end DomainsTest.Biology.Phylogenetics.SeriallySampledRankedTrees
