@@ -43,8 +43,6 @@ particular the best constant when `r = 1, 2, 3` are included) are not stated by 
 not formalized.
 -/
 
-open MeasureTheory Filter Topology
-
 /-- AimPL Problem 1.25 (a), with the sharp constant: `d_TV(t_r, Z) < κ / r` for every real
 `r ≥ 4`. -/
 def tvStudentNormalUpperBound : Prop :=
