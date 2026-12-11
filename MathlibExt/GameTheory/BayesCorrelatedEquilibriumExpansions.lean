@@ -394,8 +394,14 @@ $$
   \bigl[u_i((a_i, a_{-i}), \theta) - u_i((a_i', a_{-i}), \theta)\bigr] \ge 0 .
 $$
 
+Here and below, $t_{-i} = (t_j)_{j \ne i}$ and $a_{-i} = (a_j)_{j \ne i}$ range over the signals
+and actions of the players other than $i$, $(t_i, t_{-i})$ and $(a_i, a_{-i})$ are the profiles
+they form with $t_i$ and $a_i$, and $(a_i', a_{-i})$ replaces $a_i$ by $a_i'$.
+
 An information structure $S^* = (T^*, \pi^*)$ is a combination of $S^1 = (T^1, \pi^1)$ and
-$S^2 = (T^2, \pi^2)$ if $T_i^* = T_i^1 \times T_i^2$ for every player $i$ and $\pi^*$ has the
+$S^2 = (T^2, \pi^2)$ if $T_i^* = T_i^1 \times T_i^2$ for every player $i$, so that a signal
+profile of $S^*$ is a pair $(t^1, t^2)$ of signal profiles $t^1 = (t_j^1)_j$ of $S^1$ and
+$t^2 = (t_j^2)_j$ of $S^2$, player $j$'s signal being $(t_j^1, t_j^2)$, and $\pi^*$ has the
 marginals $\pi^1$ and $\pi^2$: $\sum_{t^2 \in T^2} \pi^*(t^1, t^2 \mid \theta) =
 \pi^1(t^1 \mid \theta)$ and $\sum_{t^1 \in T^1} \pi^*(t^1, t^2 \mid \theta) =
 \pi^2(t^2 \mid \theta)$ for all $t^1 \in T^1$, $t^2 \in T^2$ and $\theta \in \Theta$; it is an
@@ -418,9 +424,9 @@ $$
   \prod_j \beta_j(a_j \mid t_j^1, t_j^2)}{\pi^1(t^1 \mid \theta)}
 $$
 
-for every action profile $a$ whenever $\pi^1(t^1 \mid \theta) > 0$. Then a decision rule $\sigma$
-of $(G, S)$ is a Bayes correlated equilibrium of $(G, S)$ if and only if there are an expansion
-$S^*$ of $S$ and a Bayes Nash equilibrium of $(G, S^*)$ that induces $\sigma$.
+for every action profile $a = (a_j)_j$ whenever $\pi^1(t^1 \mid \theta) > 0$. Then a decision
+rule $\sigma$ of $(G, S)$ is a Bayes correlated equilibrium of $(G, S)$ if and only if there are
+an expansion $S^*$ of $S$ and a Bayes Nash equilibrium of $(G, S^*)$ that induces $\sigma$.
 
 Source: D. Bergemann and S. Morris, *Bayes correlated equilibrium and the comparison of
 information structures in games*, Theoretical Economics 11(2) (2016) 487–522, in the published
