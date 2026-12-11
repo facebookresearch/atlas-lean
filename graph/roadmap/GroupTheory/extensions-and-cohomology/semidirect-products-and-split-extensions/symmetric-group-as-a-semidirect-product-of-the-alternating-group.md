@@ -15,7 +15,7 @@ where $\varphi\colon \{1, \tau\} \to \operatorname{Aut}(A_n)$ is conjugation, $\
 - [Subgroup](../../group-basics/subgroup.md), for the subgroup $\{1, \tau\}$
 - [Normal subgroup](../../group-basics/normal-subgroup.md), for the normality of $A_n$
 - [Semidirect product of groups](semidirect-product.md), for $A_n \rtimes_\varphi \{1, \tau\}$
-- [Conjugation homomorphism from a group to its automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), for conjugation in $S_n$, which restricts to $A_n$ by normality
+- [Conjugation homomorphism from a group to its automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
 - [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for the target of the restricted action on $A_n$
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the isomorphism onto $S_n$
 

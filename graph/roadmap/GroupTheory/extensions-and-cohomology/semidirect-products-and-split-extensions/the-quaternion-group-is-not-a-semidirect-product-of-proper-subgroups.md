@@ -11,7 +11,7 @@ Let $Q$ be the quaternion group of order $8$. Then $Q$ is not a semidirect produ
 
 ## Proof depends on
 
-- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md), for subgroups of order $2$ in $N$ and in $K$, which must both be the unique subgroup $\{e, a^2\}$ of order $2$ of $Q$
+- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md)
 - [A nonabelian group of order 8 is dihedral or quaternion](groups-of-small-order/nonabelian-groups-of-order-8.md), for the uniqueness of the involution in $Q$
 
 ## Sources
