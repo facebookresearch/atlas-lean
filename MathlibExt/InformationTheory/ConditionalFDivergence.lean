@@ -36,8 +36,10 @@ revealed is the average of the component divergences; the divergence between the
 mixtures is no greater. Zero-weight rows and shared zero atoms are allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.1, Proposition 7.2(4), (7.9), p. 117; §7.2, Theorem 7.5(c),
-pp. 120–121. This finite, real-valued version assumes support inclusion on active rows.
+of August 16, 2024, §7.1, Proposition 7.2(4), (7.9), p. 117, gives the joint-law identity; §7.2,
+Theorem 7.5(c), pp. 120–121, gives the marginal bound. Here both are proved for finite sums with
+support inclusion on active rows, for any real generator convex on $[0,∞)$, without normalizing
+$f(1)$ or defining $f(0)$ by a limit.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem conditional_fDiv_mixture {I A : Type*} [Fintype I] [Fintype A]
     (π : PMF I) (P Q : I → PMF A) {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ici 0) f)
