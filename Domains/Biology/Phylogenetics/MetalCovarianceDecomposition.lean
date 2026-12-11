@@ -429,7 +429,9 @@ private def edgePMF (μ t : ℝ≥0) : PMF Base := PMF.ofFintype
     rw [← ENNReal.ofReal_sum_of_nonneg (fun k _ ↦ row_nonneg μ t k), sum_row, ENNReal.ofReal_one])
 
 private def rootPMF : PMF Base :=
-  PMF.ofFintype (fun _ ↦ (1 / 4 : ℝ≥0∞)) (by norm_num [Fin.sum_univ_four])
+  PMF.ofFintype (fun _ ↦ ENNReal.ofReal (1/4)) (by
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ by positivity)]
+    norm_num [Fin.sum_univ_four])
 
 private def extendColumn (c : Cut) (k : Base) (χ : Base → Base) (a : Base) : Base :=
   if c a then χ a ^^^ k else χ a
@@ -548,7 +550,7 @@ private lemma twoPathMean (μ : ℝ≥0) (es : List Edge) (p q : Pair) (F : Pair
     rw [columnPMF, mean_map]
     simp only [delta, h, common, apart, width, step_zero]
     norm_num [mean, rootPMF, Fin.sum_univ_four]
-    <;> ring
+    ring
   | cons e es ih =>
     obtain ⟨c, t⟩ := e
     rw [columnPMF, mean_bind]
@@ -607,17 +609,33 @@ private def layout : List Branch :=
     Measurable.ite (measurableSet_eq_fun measurable_snd.fst measurable_const)
       measurable_snd.snd measurable_const⟩ : Branch))
 
-private def edgesAt (bs : List Branch) (t : Quartet) : List Edge := bs.map (fun b ↦ (b.cut,b.time t))
+private def edgesAt (bs : List Branch) (t : Quartet) : List Edge :=
+  bs.map (fun b ↦ (b.cut, b.time t))
+
+/-- The edge cuts of a quartet and their lengths: the four pendant cuts and the three possible
+internal cuts; only the selected internal split carries its given length, the others have zero.
+Sources: Aliatimis et al. (2026), Figure 2 and Proposition 3. -/
+def Quartet.edges (t : Quartet) : List ((Fin 4 → Bool) × ℝ≥0) :=
+  (List.ofFn fun a : Fin 4 ↦ ((· == a), t.1 a)) ++
+    (List.ofFn fun k : Fin 3 ↦ (fun a ↦ a == 0 || a.val == k.val + 1,
+      if t.2.1 = k then t.2.2 else 0))
 
 /-- The length of the path of a leaf pair in a quartet is the sum of the nonnegative lengths of
 those edges whose deletion separates the two leaves. An equal pair has path length zero.
 Sources: Aliatimis et al. (2026), Figure 2 and equation (3). -/
-def Quartet.path (t : Quartet) (p : Fin 4 × Fin 4) : ℝ≥0 := lengthOn p (edgesAt layout t)
+def Quartet.path (t : Quartet) (p : Fin 4 × Fin 4) : ℝ≥0 :=
+  t.edges.foldr (fun e v ↦ if e.1 p.1 != e.1 p.2 then v + e.2 else v) 0
 
 /-- The overlap of two paths in a quartet sums the lengths of the edges separating both pairs.
 This includes disjoint paths (overlap zero) and the diagonal (overlap the full path length).
 Sources: Aliatimis et al. (2026), Proposition 3 and Figure 2. -/
-def Quartet.shared (t : Quartet) (p q : Fin 4 × Fin 4) : ℝ≥0 := common p q (edgesAt layout t)
+def Quartet.shared (t : Quartet) (p q : Fin 4 × Fin 4) : ℝ≥0 :=
+  t.edges.foldr (fun e v ↦ if (e.1 p.1 != e.1 p.2) && (e.1 q.1 != e.1 q.2) then v + e.2 else v) 0
+
+private lemma path_eq (t : Quartet) (p : Pair) : t.path p = lengthOn p (edgesAt layout t) := rfl
+
+private lemma shared_eq (t : Quartet) (p q : Pair) :
+    t.shared p q = common p q (edgesAt layout t) := rfl
 
 /-- The one-column law on a quartet with conventional substitution rate `r ≥ 0`: sample the
 root uniformly from the four bases. Independently on each edge of length `s`, sample a four-state
@@ -625,7 +643,7 @@ increment with mass `jcProb r s 0 k` and XOR it into every descendant. Translati
 state gives exactly its JC row. Length zero gives the identity transition, so the two inactive
 splits have no effect. This construction accepts all three splits and arbitrary pendant lengths.
 Sources: Aliatimis et al. (2026), Proposition 3, Figure 2 and Appendix A, equations (A21)–(A26). -/
-def quartetColumnLaw (r : ℝ≥0) (t : Quartet) : PMF (Fin 4 → Fin 4) :=
+@[no_expose] def quartetColumnLaw (r : ℝ≥0) (t : Quartet) : PMF (Fin 4 → Fin 4) :=
   columnPMF (4 * r / 3) (edgesAt layout t)
 
 private lemma standard_rate (r : ℝ≥0) : 3 * ((4 * r / 3 : ℝ≥0) : ℝ) / 4 = (r : ℝ) := by
@@ -647,7 +665,7 @@ theorem quartet_agreement (r : ℝ≥0) (t : Quartet) (p : Fin 4 × Fin 4) :
   rw [PMF.integral_eq_sum]
   change mean (columnPMF (4 * r / 3) (edgesAt layout t)) (agreement p) = _
   rw [single_raw, row, standard_rate]
-  simp [jcProb, Quartet.path]
+  simp [jcProb, path_eq]
 
 /-- On a quartet with a uniform root, nonnegative branch lengths and independent JC transitions
 at conventional rate `r ≥ 0`, let `d` be the shared length of two leaf paths. The probability
@@ -662,7 +680,7 @@ theorem quartet_jointAgreement (r : ℝ≥0) (t : Quartet) (p q : Fin 4 × Fin 4
   rw [PMF.integral_eq_sum]
   change mean (columnPMF (4 * r / 3) (edgesAt layout t)) _ = _
   rw [joint_raw]
-  simp only [row, standard_rate, Quartet.path, Quartet.shared, apart_coe]
+  simp only [row, standard_rate, path_eq, shared_eq, apart_coe]
   rw [common_symm p q, apart_coe]
 
 private lemma measurable_column (μ : ℝ≥0) (bs : List Branch) (χ : Base → Base) :
@@ -679,7 +697,8 @@ private lemma measurable_column (μ : ℝ≥0) (bs : List Branch) (χ : Base →
     intro k _
     split_ifs
     · simp only [edgePMF, PMF.ofFintype_apply, row, jc_step]
-      split_ifs <;> fun_prop (disch := exact b.measurable_time)
+      have hb := b.measurable_time
+      split_ifs <;> fun_prop
     · exact measurable_const
 
 private def quartetKernel (r : ℝ≥0) : Kernel Quartet (Fin 4 → Fin 4) where
@@ -718,7 +737,7 @@ its exact joint column law. Genealogies can therefore have any probability distr
 all splits and all nonnegative lengths in `covariance_distance`, without one-site moment
 hypotheses. Both agreement identities are proved from the independent edge transitions.
 Sources: Aliatimis et al. (2026), Propositions 3 and 5, equations (3), (4) and (8)–(11). -/
-def quartetSiteModel (r : ℝ≥0) : SiteModel (Fin 4) Quartet I volume (4 * r / 3) where
+@[no_expose] def quartetSiteModel (r : ℝ≥0) : SiteModel (Fin 4) Quartet I volume (4 * r / 3) where
   base := Function.uncurry (drawQuartet r)
   measurable_base _ := (draw_spec r).1.eval
   path p t := t.path p
