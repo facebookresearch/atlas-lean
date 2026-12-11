@@ -173,14 +173,17 @@ private theorem shortcuts_iff {V : Type} (G : SimpleGraph V) :
         | exact (nbd eq).elim | exact (nbd eq.symm).elim
         | exact (nad eq).elim | exact (nad eq.symm).elim
     · intro i j
+      change G.Adj (f i) (f j) ↔ (SimpleGraph.pathGraph 4).Adj i j
       rw [SimpleGraph.pathGraph_adj]
+      have hba := hab.symm
+      have hcb := hbc.symm
+      have hdc := hcd.symm
+      have hca : ¬ G.Adj c a := mt SimpleGraph.Adj.symm hac
+      have hdb : ¬ G.Adj d b := mt SimpleGraph.Adj.symm hbd
+      have hda : ¬ G.Adj d a := mt SimpleGraph.Adj.symm had
       fin_cases i <;> fin_cases j <;> first
-        | exact iff_of_true (by first | exact hab | exact hab.symm | exact hbc | exact hbc.symm
-                                     | exact hcd | exact hcd.symm) (by decide)
-        | exact iff_of_false (by first | exact G.loopless.irrefl _ | exact hac | exact hbd
-                                      | exact had | exact mt SimpleGraph.Adj.symm hac
-                                      | exact mt SimpleGraph.Adj.symm hbd
-                                      | exact mt SimpleGraph.Adj.symm had) (by decide)
+        | apply iff_of_true <;> first | assumption | decide
+        | apply iff_of_false <;> first | assumption | exact G.loopless.irrefl _ | decide
 
 section Necessity
 
@@ -326,9 +329,10 @@ private theorem sufficient {V M : Type} [Fintype V] [Nonempty V] [DecidableEq V]
   have lzero (x y) : lev x y = 0 ↔ x = y := by
     constructor
     · intro e
-      rcases (level x y 0).1 e.le with hb | ⟨p⟩
+      rcases (level x y 0).1 e.le with hb | hr
       · dsimp [B] at hb; omega
-      · cases p with
+      · obtain ⟨p⟩ := hr
+        cases p with
         | nil => rfl
         | cons e _ => exact (proper _ _ e.1 ((req _ _).1 (Nat.eq_zero_of_le_zero e.2))).elim
     · rintro rfl
@@ -339,8 +343,9 @@ private theorem sufficient {V M : Type} [Fintype V] [Nonempty V] [DecidableEq V]
       exact ⟨Nat.pos_of_ne_zero (mt (req _ _).1 (proper _ _ e)), (level ..).2
         (Or.inr (SimpleGraph.Adj.reachable (G := K (r x y)) ⟨e, le_rfl⟩))⟩
     · rintro ⟨hpos, hle⟩
-      rcases (level ..).1 hle with hb | ⟨p⟩
+      rcases (level ..).1 hle with hb | hr
       · exact (Nat.not_le_of_lt (bound x y) hb).elim
+      obtain ⟨p⟩ := hr
       rcases short_walk (threshold_shortcuts short rs rt _) p with e | h | ⟨z, hx, hy⟩
       · exact (hpos.ne' ((req x y).2 (congrArg σ e))).elim
       · exact h.1
@@ -367,8 +372,10 @@ private theorem sufficient {V M : Type} [Fintype V] [Nonempty V] [DecidableEq V]
     refine ⟨fun x y => by simp only [g, ls x y], fun x => by simp [g, (lzero x x).2 rfl], ?_, ?_⟩
     · intro x y hne
       have hpos := Nat.pos_of_ne_zero (mt (lzero x y).1 hne)
+      dsimp only [g]
       exact_mod_cast (by omega : 0 < 2 * lev x y - 1)
     · intro x y z
+      dsimp only [g]
       rcases le_max_iff.mp (ltg x y z) with h | h
       · exact le_max_of_le_left (by exact_mod_cast (by omega : 2 * lev x z - 1 ≤ 2 * lev x y - 1))
       · exact le_max_of_le_right (by exact_mod_cast (by omega : 2 * lev x z - 1 ≤ 2 * lev y z - 1))
