@@ -86,7 +86,8 @@ theorem hasSum_product {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuo
     rw [Complex.conj_ofReal, Complex.ofReal_mul]
     ring
   apply (Equiv.neg ℤ).hasSum_iff.mp
-  simpa only [Function.comp_apply, Equiv.neg_apply, sub_neg_eq_add, add_comm n, hX, hY, hXY]
+  change HasSum (fun k : ℤ ↦ ℱ hT f (-k) * ℱ hT g (n - -k)) _
+  simpa only [sub_neg_eq_add, add_comm n, hX, hY, hXY]
     using fourierBasis.hasSum_inner_mul_inner X Y
 
 /-- For any real `f` and `T > 0`, the zeroth coefficient is the real period average.
@@ -130,7 +131,8 @@ theorem coeff_derivative {T : ℝ} (hT : 0 < T) {f d : ℝ → ℝ} (pf : Functi
     have hz : f T = f 0 := by simpa using pf 0
     simp [coeff_zero, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hd t)
       (hc.intervalIntegrable 0 T), hz]
-  · have h := MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.fourierCoeffOn_eq_of_hasDerivAt
+  · have h :=
+      MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.fourierCoeffOn_eq_of_hasDerivAt
         hT (f := fun t ↦ (f t : ℂ)) (fun t ↦ congrArg Complex.ofReal (pf t))
         (fun t ↦ (hd t).ofReal_comp) ((Complex.continuous_ofReal.comp hc).intervalIntegrable 0 T) hk
     dsimp only
@@ -177,6 +179,7 @@ theorem coeff_one {T : ℝ} (hT : 0 < T) : ℱ hT (1 : ℝ → ℝ) = Pi.single 
   let _ : Fact (0 < T) := ⟨hT⟩
   funext k
   rw [← coeff_lift hT]
-  simpa [liftIoc] using congrFun (fourierCoeff_const (T := T) (1 : ℂ)) k
+  change fourierCoeff (fun _ : AddCircle T ↦ ((1 : ℝ) : ℂ)) k = _
+  simpa only [Complex.ofReal_one] using congrFun (fourierCoeff_const (T := T) (1 : ℂ)) k
 
 end PeriodicRealFourier

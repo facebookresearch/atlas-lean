@@ -21,3 +21,8 @@ example : jacobian ![3, 5, 7, 11] ![2, 3, 4, 5] = !![-7, -20; 21, -23] := by
 example : moduliField ![3, 5, 7, 11] ![2, 3, 4, 5] = ![-6, -100, -126, -176] := by
   funext i
   fin_cases i <;> norm_num [moduliField]
+
+-- A constant scale of two and elasticity of three contribute four, not six.
+example : alignment (by norm_num : (0 : ℝ) < 5) (fun _ ↦ 2) (fun _ ↦ 3) = 4 := by
+  rw [(alignment_formulas _ continuous_const continuous_const (fun _ ↦ rfl) (fun _ ↦ rfl)).1]
+  norm_num

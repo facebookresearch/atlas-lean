@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.PlanarFloquet
+public import MathlibExt.Analysis.Fourier.PeriodicRealProduct
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -176,7 +177,7 @@ imbalance at some time, no nonconstant `T`-periodic orbit realizes `e` with posi
 nonzero differentiable rates everywhere. Excluding only these solutions suffices: balanced constant
 scales solve the moduli equations for any elasticities but yield no cycling population.
 
-Sources: Kuehn and Gross, arXiv:1105.3662, Corollary 4.3; the imbalance refinement is derived here. -/
+Sources: Kuehn and Gross, arXiv:1105.3662, Corollary 4.3; imbalance refinement derived here. -/
 theorem no_orbit_of_no_periodic_scales {T : ℝ} {e : ℝ → Fin 4 → ℝ}
     (h : ¬ ∃ b : ℝ → Fin 4 → ℝ, Function.Periodic b T ∧
       (∀ t, HasDerivAt b (moduliField (b t) (e t)) t) ∧
@@ -289,5 +290,137 @@ theorem floquet_charpoly {r : Rates} {p : ℝ → ℝ × ℝ} {T : ℝ} (hp : r.
   intro t _
   simp [jacobian, Matrix.trace, Matrix.diag, Fin.sum_univ_two]
   ring
+
+open PeriodicRealFourier
+
+local notation "ℱ" => fun {T : ℝ} (h : 0 < T) (f : ℝ → ℝ) ↦
+  fourierCoeffOn h (fun t ↦ (f t : ℂ))
+local infixr:72 " ⋆ " => fun (f g : ℤ → ℂ) (k : ℤ) ↦ ∑' j : ℤ, f j * g (k - j)
+
+private theorem coeff_mul {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f)
+    (hg : Continuous g) (pf : Function.Periodic f T) (pg : Function.Periodic g T) :
+    ℱ hT (f * g) = ℱ hT f ⋆ ℱ hT g := funext fun k ↦ (hasSum_product hT hf hg pf pg k).tsum_eq.symm
+
+/-- Suppose `T > 0`, the four real scale functions `b` and four elasticity functions `e` are
+continuous and `T`-periodic, and the scale derivatives satisfy (24). At each integer frequency
+`k`, multiplying each scale coefficient by `2πik/T` gives the corresponding right hand side
+of (24) with products replaced by discrete convolutions and one replaced by the unit impulse.
+In the mortality equation the elasticity is `my`, from the derivative of `M`.
+
+Sources: Kuehn and Gross, arXiv:1105.3662, Theorem 4.2 and Proposition 6.1, (24) and (36);
+the mortality row is transformed directly from (24). -/
+theorem fourier_moduli {T : ℝ} (hT : 0 < T) (b e : Fin 4 → ℝ → ℝ)
+    (cb : ∀ i, Continuous (b i)) (ce : ∀ i, Continuous (e i))
+    (pb : ∀ i, Function.Periodic (b i) T) (pe : ∀ i, Function.Periodic (e i) T)
+    (hb : ∀ i t, HasDerivAt (b i) (moduliField (fun j ↦ b j t) (fun j ↦ e j t) i) t)
+    (i : Fin 4) (k : ℤ) :
+    let B := fun j ↦ ℱ hT (b j)
+    let E := fun j ↦ ℱ hT (e j)
+    let a := B 0 - B 1
+    let c := B 2 - B 3
+    let δ := Pi.single (0 : ℤ) (1 : ℂ)
+    (2 * Real.pi * Complex.I * k / T) * B i k =
+      ![(B 0 ⋆ a) ⋆ (E 0 - δ), B 1 ⋆ ((a ⋆ E 1) - a + (c ⋆ E 2)),
+        B 2 ⋆ ((c ⋆ E 2) - c + (a ⋆ E 1)), (B 3 ⋆ c) ⋆ (E 3 - δ)] i k := by
+  dsimp only
+  let a := b 0 - b 1
+  let c := b 2 - b 3
+  let q : Fin 4 → ℝ → ℝ := ![b 0 * a * (e 0 - 1), b 1 * (a * e 1 - a + c * e 2),
+    b 2 * (c * e 2 - c + a * e 1), b 3 * c * (e 3 - 1)]
+  have ht (j : Fin 4) (t : ℝ) : HasDerivAt (b j) (q j t) t := by
+    fin_cases j <;> exact hb _ t
+  have cq : Continuous (q i) := by fin_cases i <;> dsimp [q, a, c] <;> fun_prop
+  rw [← coeff_derivative hT (pb i) (ht i) cq k]
+  have pbt (j : Fin 4) (t : ℝ) : b j (t + T) = b j t := pb j t
+  have pet (j : Fin 4) (t : ℝ) : e j (t + T) = e j t := pe j t
+  fin_cases i
+  all_goals
+    dsimp only [q, a, c, Matrix.cons_val_zero, Matrix.cons_val_succ]
+    simp (disch := first | fun_prop | (intro t; simp [Pi.mul_apply, Pi.sub_apply, Pi.add_apply,
+      pbt, pet])) only [coeff_mul, coeff_sub, coeff_add, coeff_one]
+
+/-- The scale–elasticity correlation `C` is the real part of the zero-frequency convolution of
+`β̂` and `ê-δ₀`. Fourier coefficients are taken on `[0,T]` with `T > 0`; for continuous periodic
+signals the convolution converges. This is an uncentered scale times an elasticity minus one,
+not a covariance with both signals centered at their means.
+
+Sources: Kuehn and Gross, arXiv:1105.3662, Theorem 7.1, (39). -/
+noncomputable def alignment {T : ℝ} (hT : 0 < T) (b e : ℝ → ℝ) : ℝ :=
+  ((ℱ hT b ⋆ (ℱ hT e - Pi.single 0 1)) 0).re
+
+/-- For `T > 0` and real continuous `T`-periodic scale `b` and elasticity `e`, their alignment
+is the mean of `b(e-1)`. It is also the zero-mode product `Re b̂₀ (Re ê₀-1)` plus twice the sum
+of `Re b̂ₖ Re êₖ + Im b̂ₖ Im êₖ` over strictly positive frequencies.
+
+Sources: Kuehn and Gross, arXiv:1105.3662, Theorem 7.1 and Proposition 7.2, (39)–(41). -/
+theorem alignment_formulas {T : ℝ} (hT : 0 < T) {b e : ℝ → ℝ} (hb : Continuous b)
+    (he : Continuous e) (pb : Function.Periodic b T) (pe : Function.Periodic e T) :
+    alignment hT b e = T⁻¹ * (∫ t in 0..T, b t * (e t - 1)) ∧
+    alignment hT b e = (ℱ hT b 0).re * ((ℱ hT e 0).re - 1) + 2 * ∑' k : ℕ+,
+      ((ℱ hT b k).re * (ℱ hT e k).re + (ℱ hT b k).im * (ℱ hT e k).im) := by
+  have he' : Continuous (e - 1) := he.sub continuous_const
+  have pe' : Function.Periodic (e - 1) T := fun t ↦ by simp [pe t]
+  have h1 : ℱ hT (e - 1) = ℱ hT e - Pi.single 0 1 := by
+    rw [coeff_sub hT he continuous_const, coeff_one]
+  have hav : alignment hT b e = T⁻¹ * (∫ t in 0..T, b t * (e t - 1)) := by
+    unfold alignment
+    rw [← h1, ← coeff_mul hT hb he' pb pe', coeff_zero, Complex.ofReal_re]
+    rfl
+  refine ⟨hav, hav.trans ?_⟩
+  have h := mean_product hT hb he' pb pe'
+  rw [h1] at h
+  have hk (k : ℕ+) : (k : ℤ) ≠ 0 := by exact_mod_cast k.ne_zero
+  simpa [Pi.single_apply, hk, Ne.symm (hk _)] using h
+
+/-- Let `T > 0` and let a `T`-periodic orbit solve (17) with positive densities and nonzero,
+differentiable rates everywhere, nonzero phase velocity at zero, and continuous elasticities.
+If `gy = my = 1` along the orbit, its principal monodromy has characteristic polynomial
+`(X-1)(X-λ)` with `λ=exp(T(C₁-C₂))`. Its transverse multiplier has modulus below one exactly
+when the predation alignment `C₂` exceeds the production alignment `C₁`.
+
+Sources: Kuehn and Gross, arXiv:1105.3662, (22), Theorem 7.1, (39). -/
+theorem floquet_stability {T : ℝ} (hT : 0 < T) {r : Rates} {p : ℝ → ℝ × ℝ}
+    (hp : r.IsOrbit p) (pp : Function.Periodic p T) (ha : ∀ t, r.Admissible (p t))
+    (hd : ∀ t, r.Regular (p t)) (hn : phaseVelocity (r.scale (p 0)) ≠ 0)
+    (ce : ∀ i, Continuous (fun t ↦ r.elasticity (p t) i))
+    (hlin : ∀ t, r.elasticity (p t) 2 = 1 ∧ r.elasticity (p t) 3 = 1) :
+    let b := fun i t ↦ r.scale (p t) i
+    let e := fun i t ↦ r.elasticity (p t) i
+    let c₁ := alignment hT (b 0) (e 0)
+    let c₂ := alignment hT (b 1) (e 1)
+    let μ := Real.exp (T * (c₁ - c₂))
+    (∃ Φ : ℝ → Matrix (Fin 2) (Fin 2) ℝ, Φ 0 = 1 ∧
+      (∀ t, HasDerivAt Φ (jacobian (r.scale (p t)) (r.elasticity (p t)) * Φ t) t) ∧
+      (Φ T).charpoly = (X - 1) * (X - C μ)) ∧ (|μ| < 1 ↔ c₂ > c₁) := by
+  intro b e c₁ c₂ μ
+  have cb (i : Fin 4) : Continuous (b i) := continuous_iff_continuousAt.mpr fun t ↦
+    (hasDerivAt_pi.mp (scale_hasDerivAt hp t (ha t) (hd t)) i).continuousAt
+  have pb (i : Fin 4) : Function.Periodic (b i) T := fun t ↦ congrArg (fun z ↦ r.scale z i) (pp t)
+  have pe (i : Fin 4) : Function.Periodic (e i) T :=
+    fun t ↦ congrArg (fun z ↦ r.elasticity z i) (pp t)
+  have ja : Continuous (fun t ↦ jacobian (r.scale (p t)) (r.elasticity (p t))) := by
+    apply continuous_pi
+    intro i
+    apply continuous_pi
+    intro j
+    fin_cases i <;> fin_cases j <;> dsimp [jacobian] <;> fun_prop (disch := exact cb _)
+  obtain ⟨Φ, h0, hΦ, hχ⟩ := floquet_charpoly hp pp ha hd hn ja
+  refine ⟨⟨Φ, h0, hΦ, ?_⟩, ?_⟩
+  · rw [hχ]
+    have hc₁ := (alignment_formulas hT (cb 0) (ce 0) (pb 0) (pe 0)).1
+    have hc₂ := (alignment_formulas hT (cb 1) (ce 1) (pb 1) (pe 1)).1
+    have hint (i : Fin 4) := ((cb i).mul ((ce i).sub continuous_const)).intervalIntegrable 0 T
+    have heq : (∫ t in 0..T, b 0 t * (e 0 t - 1) - b 1 t * (e 1 t - 1)
+        + b 2 t * (e 2 t - 1) - b 3 t * (e 3 t - 1)) = T * (c₁ - c₂) := by
+      have he₂ (t : ℝ) : e 2 t = 1 := (hlin t).1
+      have he₃ (t : ℝ) : e 3 t = 1 := (hlin t).2
+      simp only [he₂, he₃, sub_self, mul_zero, add_zero, sub_zero]
+      rw [intervalIntegral.integral_sub (hint 0) (hint 1)]
+      dsimp only [c₁, c₂]
+      rw [hc₁, hc₂]
+      field_simp
+    exact congrArg (fun z ↦ (X - 1) * (X - C (Real.exp z))) heq
+  · dsimp only [μ]
+    rw [abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff, mul_neg_iff_of_pos_left hT, sub_neg]
 
 end GeneralizedPredatorPrey
