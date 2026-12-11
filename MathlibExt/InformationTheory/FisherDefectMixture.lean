@@ -27,7 +27,10 @@ lower bound on the starting masses is required. The two algebraic limits also ho
 unnormalized real amplitudes with the stated right slopes.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.11, Theorem 7.23, (7.75)–(7.76), pp. 143–144, for finite alphabets.
+of August 16, 2024, §7.11, Theorem 7.23, (7.75)–(7.76), p. 143, gives the Hellinger and Pearson
+expansions for probability densities under the regularity assumptions of Definition 7.21. The
+finite-sum limits here are proved for arbitrary real amplitudes with right derivatives at zero,
+without normalization.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fisher_defect_mixture {X : Type*} [Fintype X] (h : ℝ → X → ℝ) (v : X → ℝ)
     (slope : ∀ x, Tendsto (fun t => (h t x - h 0 x) / t) (𝓝[>] 0) (𝓝 (v x)))
