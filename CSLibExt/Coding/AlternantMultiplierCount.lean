@@ -16,9 +16,12 @@ import Mathlib.Tactic
 /-!
 # Counting compatible multipliers for binary subfield subcodes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.12(3)–(4), p. 106.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.12, p. 106. Parts (3)–(4) ask for a
+compatible-multiplier bound and a finite distance consequence over a binary extension field.
+Here these are obtained by counting nonzero binary witnesses; the asymptotic conclusion in part
+(5) is not asserted.
 -/
 
 namespace Cslib.CodingTheory.Alternant
@@ -32,9 +35,11 @@ $\mathbb F_2$, $α_i$ a family of $n$ evaluation points, $v_i$ nonzero field mul
 a natural degree cutoff. A binary word belongs when it is the coordinatewise product of $v$
 and the evaluations of one polynomial of degree below $k$, using the given subfield embedding.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.12, p. 106 (binary intersection code). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.12, p. 106. The book defines the binary
+intersection of a GRS code over a finite field of order 2^m. Here the same intersection is
+defined using an embedding of the binary field in an arbitrary extension field. -/
 @[expose] public noncomputable def binaryCode (α : Fin n → F) (k : ℕ) (v : Fin n → Fˣ) :
     LinearCode (ZMod 2) (Fin n) :=
   let L : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin n → F) := {
@@ -48,9 +53,11 @@ fix $n$ evaluation points $α_i$, unit multipliers $v_i$ and a natural cutoff $k
 word $c$ is in the intersection code exactly when some polynomial $f$ of degree below $k$
 satisfies $v_i f(α_i)=c_i$ in the extension field at every coordinate.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.12, p. 106 (membership in the intersection). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.12, p. 106. The exercise defines membership by
+intersection with binary words. Here the condition is expressed coordinatewise as existence of
+one degree-below-k polynomial satisfying all multiplier equations over the given extension. -/
 public theorem mem_binaryCode {α : Fin n → F} {v : Fin n → Fˣ} {c : Fin n → ZMod 2} :
     c ∈ binaryCode α k v ↔ ∃ f : F[X], f.degree < k ∧
       ∀ i, f.eval (α i) * (v i : F) = algebraMap (ZMod 2) F (c i) := by
@@ -95,9 +102,11 @@ nodes and a natural $k\le n$. Fix a nonzero binary word $c$. At most $u^k$ vecto
 multipliers make $c$ a weighted evaluation of a polynomial of degree below $k$, where
 $u=\max\{q-1,0\}$. When $c$ is zero at $k$ or more positions, no multiplier vector works.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.12(3), p. 106. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.12, p. 106. Part (3) asks for the upper bound
+(q−1)^k when q=2^m. Here it is proved at distinct nodes by counting compatible multipliers,
+including impossibility when the prescribed nonzero word has at least k zero positions. -/
 public theorem compatible_multiplier_count [Finite F] {α : Fin n → F} (hα : Function.Injective α)
     (hk : k ≤ n) {c : Fin n → ZMod 2} (hc : c ≠ 0) :
     Nat.card {v : Fin n → Fˣ // c ∈ binaryCode α k v} ≤ (Nat.card F - 1) ^ k ∧
@@ -168,9 +177,11 @@ $V=\sum_{0\le j<D}\binom nj$. If $\max\{V-1,0\}<u^{\max\{n-k,0\}}$, there are no
 multipliers for which the binary words among the weighted evaluations of degree below $k$ form
 a code of minimum Hamming distance at least $D$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.12(4), p. 106 (finite distance criterion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.12, p. 106. Part (4) asks for a distance-D code
+when the entire binary radius-(D−1) ball has volume V below (q−1)^(n−k). Here only nonzero
+witnesses are counted, so the sufficient strict comparison uses V−1. -/
 public theorem exists_multiplier_minDist [Finite F] {α : Fin n → F} (hα : Function.Injective α)
     (hk : k ≤ n) {D : ℕ} (hD : 0 < D)
     (hvol : (∑ i ∈ range D, n.choose i) - 1 < (Nat.card F - 1) ^ (n - k)) :
