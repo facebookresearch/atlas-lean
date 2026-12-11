@@ -18,6 +18,7 @@ public import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.Normed.Ring.Units
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -631,12 +632,12 @@ private def logarithmicUnits {B : Type*} [NormedRing B] [NormedAlgebra ℚ B] [C
   one_mem' := ⟨0, exp_zero⟩
   mul_mem' := by
     rintro u v ⟨x, hx⟩ ⟨y, hy⟩
-    exact ⟨x + y, (exp_add_of_commute (hc x y)).trans (congrArg₂ (· * ·) hx hy)⟩
+    exact ⟨x + y, (NormedSpace.exp_add_of_commute (hc x y)).trans (congrArg₂ (· * ·) hx hy)⟩
   inv_mem' := by
     rintro u ⟨x, hx⟩
     refine ⟨-x, ?_⟩
     have h : (u : B) * exp (-x) = 1 := by
-      rw [← hx, ← exp_add_of_commute (hc x (-x)), add_neg_cancel, exp_zero]
+      rw [← hx, ← NormedSpace.exp_add_of_commute (hc x (-x)), add_neg_cancel, exp_zero]
     calc
       exp (-x) = (↑u⁻¹ : B) * (u * exp (-x)) := (u.inv_mul_cancel_left _).symm
       _ = (↑u⁻¹ : B) := by rw [h, mul_one]
@@ -648,7 +649,7 @@ private theorem logarithmicUnits_clopen {B : Type*} [NormedRing B] [NormedAlgebr
   have hd : HasStrictFDerivAt (exp : B → B) (1 : B →L[ℂ] B) 0 := hasStrictFDerivAt_exp_zero
   have hn : Set.range (exp : B → B) ∈ 𝓝 (1 : B) := by
     have h : Set.range (exp : B → B) ∈ Filter.map exp (𝓝 (0 : B)) := Filter.range_mem_map
-    rwa [hd.map_nhds_eq_of_surj (by simp), exp_zero] at h
+    rwa [hd.map_nhds_eq_of_surj (LinearMap.range_eq_top.mpr fun x => ⟨x, rfl⟩), exp_zero] at h
   have ho : IsOpen (H : Set Bˣ) := H.isOpen_of_mem_nhds (g := 1) <|
     (Units.continuous_val.continuousAt : ContinuousAt (Units.val : Bˣ → B) 1).preimage_mem_nhds hn
   exact ⟨H.isClosed_of_isOpen ho, ho⟩
@@ -673,6 +674,9 @@ theorem exists_primary_log_of_isUnit {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℂ) (hA : IsUnit A) : ∃ p : ℂ[X], exp (aeval A p) = A := by
   classical
   let S := Algebra.adjoin ℂ ({A} : Set (Matrix ι ι ℂ))
+  letI : NormedRing S := S.normedRing
+  letI : NormedAlgebra ℂ S := S.toNormedAlgebra
+  letI : NormedAlgebra ℚ S := NormedAlgebra.restrictScalars ℚ ℂ S
   let a : S := ⟨A, Algebra.subset_adjoin (Set.mem_singleton A)⟩
   let M : Matrix ι ι ℂ[X] := of fun i j => C ((1 : Matrix ι ι ℂ) i j) + X * C ((A - 1) i j)
   let q := M.det
@@ -684,15 +688,16 @@ theorem exists_primary_log_of_isUnit {ι : Type*} [Fintype ι] [DecidableEq ι]
     change (C ((1 : Matrix ι ι ℂ) i j) + X * C ((A - 1) i j)).eval z = _
     simp
   have hq0 : q.eval 0 = 1 := by simp [evalq]
-  have hq : q ≠ 0 := fun h => by simpa [h] using hq0
+  have hq : q ≠ 0 := fun h => by simp [h] at hq0
   let D := {z : ℂ | q.IsRoot z}ᶜ
   have hz : (0 : ℂ) ∈ D := by change q.eval 0 ≠ 0; rw [hq0]; exact one_ne_zero
   have ho : (1 : ℂ) ∈ D := by
     change q.eval 1 ≠ 0
     simpa [evalq] using ((isUnit_iff_isUnit_det A).mp hA).ne_zero
-  haveI : PreconnectedSpace D := Subtype.preconnectedSpace
+  have hdim : 1 < Module.rank ℝ ℂ := by rw [Complex.rank_real_complex]; norm_num
+  have : PreconnectedSpace D := Subtype.preconnectedSpace
     ((Polynomial.finite_setOfPred_isRoot hq).countable.isConnected_compl_of_one_lt_rank
-      (by simp)).isPreconnected
+      hdim).isPreconnected
   let F : ℂ → S := fun z => 1 + z • (a - 1)
   have hc (x y : S) : Commute x y := by
     apply Subtype.ext
@@ -706,7 +711,7 @@ theorem exists_primary_log_of_isUnit {ι : Type*} [Fintype ι] [DecidableEq ι]
     rw [← evalq]
     exact z.property
   let g : D → Sˣ := fun z => (hu z).unit
-  letI : CompleteSpace S := FiniteDimensional.completeSpace ℂ S
+  let : CompleteSpace S := FiniteDimensional.completeSpace ℂ S
   let H := logarithmicUnits hc
   have hcl := logarithmicUnits_clopen hc
   have hF : Continuous (fun z : D => F z) := continuous_const.add
@@ -720,6 +725,7 @@ theorem exists_primary_log_of_isUnit {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact (hu _).unit_spec.trans (by simp [F])
   have heq := hpre.eq_univ ⟨⟨0, hz⟩, show g ⟨0, hz⟩ ∈ H by rw [hstart]; exact H.one_mem⟩
   have hmem : (⟨1, ho⟩ : D) ∈ g ⁻¹' (H : Set Sˣ) := heq.symm ▸ Set.mem_univ _
+  change ∃ w : S, exp w = (g ⟨1, ho⟩ : S) at hmem
   obtain ⟨w, hw⟩ := hmem
   have hw' : exp w = a := hw.trans ((hu _).unit_spec.trans (by simp [F]))
   obtain ⟨p, hp⟩ := Algebra.adjoin_eq_exists_aeval ℂ A w
