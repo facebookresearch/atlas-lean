@@ -896,7 +896,10 @@ theorem map_eq_zeroState_of_season_null (p : Model) {φ : Flow ℝ≥0 p.State} 
     apply intervalIntegral.integral_congr
     intro a ha
     rw [uIcc_of_le p.ages.le] at ha
-    rcases mul_eq_zero.mp (H a ha) with hx | hx <;> simp [hx]
+    dsimp only
+    rcases mul_eq_zero.mp (H a ha) with hx | hx
+    · rw [hx, zero_mul, zero_mul, zero_mul]
+    · rw [hx, mul_zero, zero_mul]
   have allP := p.methodSteps (P := P) (fun t ht => by
     have h : z.1.2 ⟨t, ht⟩ = N t := by simpa using (tr 0).2 ⟨t, ht⟩
     change N t * _ = 0
