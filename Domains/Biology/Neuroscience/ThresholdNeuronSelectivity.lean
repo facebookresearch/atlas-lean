@@ -42,7 +42,7 @@ noncomputable def stimulusLaw (n : ℕ) : Measure (V n) :=
 /-- Normalizing Lebesgue measure on the closed unit ball gives total mass one in every dimension.
 Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1,
 https://doi.org/10.1007/s11538-018-0415-5. -/
-instance (n : ℕ) : IsProbabilityMeasure (stimulusLaw n) :=
+instance instIsProbabilityMeasureStimulusLaw (n : ℕ) : IsProbabilityMeasure (stimulusLaw n) :=
   cond_isProbabilityMeasure_of_finite (measure_closedBall_pos volume _ one_pos).ne'
     measure_closedBall_lt_top.ne
 
@@ -134,6 +134,8 @@ theorem detects_of_mem_parameterCylinder {n : ℕ} {x w : V n} {D θ : ℝ}
 
 /-- The parameter cylinder has positive product Lebesgue volume for every relevant stimulus.
 The radius `D` is positive; the threshold interval has length `D`.
+Remark 1 concerns `0 < D < min (1/2) ‖x‖`. The extension to arbitrary `x` and `D > 0`,
+including `x = 0` and `D = 1`, is derived here for cylinder volume only.
 Sources: Tyukin et al., *High-Dimensional Brain*, Remark 1,
 https://doi.org/10.1007/s11538-018-0415-5. -/
 theorem parameterCylinder_volume_pos {n : ℕ} (x : V n) {D : ℝ} (hD : 0 < D) :
@@ -160,8 +162,11 @@ The `M` background stimuli are independent draws from the same law, also indepen
 The weights are a measurable function of `x` alone.
 The threshold is a measurable function of `x` alone.
 Whenever `D < ‖x‖ ≤ 1`, the chosen weights and threshold belong to `parameterCylinder x D`.
+This is the per-selector interpretation of (17): the probability is taken for each fixed
+measurable choice of parameters, not for the event that all choices succeed simultaneously.
 Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1(2), (16)–(17) and Appendix B,
-https://doi.org/10.1007/s11538-018-0415-5; supremum form of the per-ε bound derived there. -/
+https://doi.org/10.1007/s11538-018-0415-5. The supremum bound for each such selector is derived
+here from the shell estimate for each admissible ε. -/
 theorem robust_selectivity_probability_ge {n : ℕ} (M : ℕ) {D : ℝ} (hD : 0 < D) (hD' : D < 1 / 2)
     (w : V n → V n) (θ : V n → ℝ) (hw : Measurable w) (hθ : Measurable θ)
     (hchoice : ∀ x, D < ‖x‖ → ‖x‖ ≤ 1 → (w x, θ x) ∈ parameterCylinder x D) :
