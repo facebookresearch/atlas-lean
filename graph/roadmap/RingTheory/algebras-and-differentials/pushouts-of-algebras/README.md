@@ -3,6 +3,7 @@
 - [Pushouts of algebras](exists-alg-equiv-slice-eq-of-flat.md)
 - [Mul Coeff](mul-coeff.md)
 - [Base Change equiv Fun tmul](base-change-equiv-fun-tmul.md)
+- [Base change of monoid algebras](base-change-of-monoid-algebras/README.md)
 - [Base Change equiv Fun map](base-change-equiv-fun-map.md)
 - [Base Change equiv Fun one](base-change-equiv-fun-one.md)
 - [Base Change equiv Fun mul](base-change-equiv-fun-mul.md)
