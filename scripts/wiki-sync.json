@@ -87273,6 +87273,7 @@
 "InformationTheory.klDiv_toMeasure_eq_ofReal_sum": "d037c53445c0fb93",
 "InformationTheory.klDiv_toMeasure_eq_top_iff": "fdc38d7f992277b3",
 "InformationTheory.klDiv_toMeasure_eq_zero_iff": "3acf257c67e38908",
+"InformationTheory.kl_processing_reverse_kernels": "2e896436e77325ca",
 "InformationTheory.le_map_apply": "b7e5c7350b03cc66",
 "InformationTheory.lintegral_surprisal": "eac69842a1897f49",
 "InformationTheory.macBlockAchievableRates": "9d3fe071aa3760ea",
