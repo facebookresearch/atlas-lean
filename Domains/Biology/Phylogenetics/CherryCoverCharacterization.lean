@@ -233,6 +233,9 @@ theorem star_pick_requires_replacing_surviving_shape :
   · refine ⟨starCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl, by decide⟩
     simp [IsCover, starCover] <;> decide
   · refine ⟨repairedStarCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl⟩
+    have hred : pick star (1, 2) (1, 3) = {(0, 1), (1, 3), (1, 4)} := by decide
+    change IsCover 0 (pick star (1, 2) (1, 3)) repairedStarCover
+    rw [hred]
     simp [IsCover, repairedStarCover] <;> decide
   · intro P hmember hvalid
     have h := (hvalid.1 _ hmember).2 2 (by decide) |>.1
@@ -317,7 +320,7 @@ private theorem cover_of_treeBased {ρ : V} {G : Finset (V × V)} (hN : IsNetwor
   let F (m : V × V) := if h : m.1 ∈ G.image Prod.fst then (hout _ h).choose else m.1
   have hf {m : V × V} (hm : m ∈ G) : (m.1, F m) ∈ T := by
     have h := Finset.mem_image_of_mem Prod.fst hm
-    simpa only [F, dif_pos h] using mem_child.mp (hout _ h).choose_spec
+    simpa only [F, dite_eq_left h] using mem_child.mp (hout _ h).choose_spec
   let O := ((T.image Prod.fst).product ((T.image Prod.snd).powersetCard 2)).filter
     fun a => a.2 ⊆ children T a.1
   refine ⟨⟨O, G \ T, F⟩, ?_, ?_, ?_, ?_⟩
