@@ -19,7 +19,7 @@ Here $\mathbf 1_{C_j}$ is the trivial character; its induction is the permutatio
 
 ## Expansion
 
-Attach the rational-character induction argument cited by Lam at the start of Chapter 2, pp. 103–104.
+Proof inputs to attach: the description of the integral span of the cyclic permutation characters and the group-order bound on its Artin exponent (Boltje, §3, (3.5), p. 54, (3.15) and Theorem (3.17)(a), p. 57).
 
 ## Sources
 
@@ -27,4 +27,8 @@ Source: T.-Y. Lam, [*Induction theorems for Grothendieck groups and Whitehead gr
 
 Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §4.3, Example 4.3.4, p. 56, for the permutation representation on the left cosets; §4.7, Exercise 18(c), pp. 71–72, for the distinction between general complex characters and characters of rational modules.
 
-Source: R. Boltje, [*A canonical Brauer induction formula*](https://www.numdam.org/item/AST_1990__181-182__31_0.pdf), Astérisque 181–182 (1990), §3, (3.15)–(3.17), p. 57, for the rational-representation ring convention.
+Source: R. Boltje, [*A canonical Brauer induction formula*](https://www.numdam.org/item/AST_1990__181-182__31_0.pdf), Astérisque 181–182 (1990), §3, (3.4)–(3.5), p. 54; (3.15) and Theorem (3.17)(a), pp. 57–58. These identify the exponent for the rational-representation ring and show that it divides the group order.
+
+Source: Kay Yang, [*Rational Valued Characters*](https://www.math.toronto.edu/murnaghan/courses/mat445/kayyang.pdf) (PDF SHA-256 `0e2533b24adc73c3635b7428433e9ceb058a00a5cdacb4144f52a454f5fbc6cc`), §II, cyclic-subgroup representatives before Theorem 3, p. 2, and Corollary 4, p. 4, for the group-order multiple with integral coefficients, in the more general rational-valued character setting.
+
+Source: J.-P. Serre, [*Linear Representations of Finite Groups*, Chapter 12 (publisher’s open preview)](https://page-one.springer.com/pdf/preview/10.1007/978-1-4684-9458-7_12), §12.1, p. 90, for preservation of the character under scalar extension.
