@@ -68,8 +68,8 @@ theorem irreducible_iff_prime_quotient [Finite F] (f : F[X]) (hs : 1 < f.natDegr
 /-- **Modular Frobenius chain.** For a polynomial $f$ over a field and natural $q$, start at the
 indeterminate $X$. Each subsequent entry is the $q$th power of the previous entry, reduced by
 Mathlib's monic-division remainder modulo $f$; when $f$ is not monic this remainder leaves its
-argument unchanged, so the $n$th entry is then $X^{q^n}$. The certificate uses this chain only for
-monic $f$.
+argument unchanged, so the $n$th entry is then $X^{q^n}$. The irreducibility test `accepts`
+evaluates this chain at its input $f$, and its correctness theorem `accepts_iff` assumes $f$ monic.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -172,10 +172,11 @@ theorem firstPassing_sound [Finite F] [DecidableEq F] {s : ℕ} (hs : 1 < s)
     ((candidateEquiv F s a).property.2.symm ▸ hs)).mp
     (List.find?_some (p := fun w ↦ accepts (candidateEquiv F s w).val) h)
 
-/-- **Probability of exhausting a batch.** Sample $N$ independent uniform coefficient words over a
-finite field with decidable equality. For degree $s>1$, the probability that no sampled word passes
-the modular test `accepts` (so that `firstPassing` returns nothing) equals the $N$th power of the
-one-draw reducibility probability.
+/-- **Probability of exhausting a batch.** Let $F$ be a finite field with decidable equality and let
+$s>1$. A word $a\in F^s$ encodes the monic candidate $X^s+\sum_{i<s}a_iX^i$ of degree $s$
+(`candidateEquiv`). Sample $N$ independent uniform words. The probability that no sampled word's
+candidate passes the modular test `accepts` (so that `firstPassing` returns nothing) equals the
+$N$th power of the probability that the candidate of one uniform word is reducible.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
