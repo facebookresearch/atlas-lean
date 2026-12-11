@@ -24784,6 +24784,7 @@
   "MathlibExt/Topology/CountablyMonolithic": {"to": "Topology/general-topology", "title": "Networks and monolithic spaces"},
   "MathlibExt/Topology/Covering/DeckTransformations": {"to": "Topology/algebraic-topology", "title": "Deck transformation groups"},
   "MathlibExt/Topology/Covering/Lemmas": {"to": "Topology/algebraic-topology", "title": "Covering spaces and quotient coverings"},
+  "MathlibExt/Topology/Covering/NumberOfSheets": {"to": "Topology/algebraic-topology", "title": "Covering spaces and quotient coverings"},
   "MathlibExt/Topology/Covering/UniversalCover": {"to": "Topology/algebraic-topology", "title": "Covering spaces and quotient coverings"},
   "MathlibExt/Topology/DescriptiveSetTheory/BaireSpaceCharacterization": {"to": "Topology/descriptive-set-theory", "title": "Alexandrov–Urysohn characterization of Baire space"},
   "MathlibExt/Topology/DescriptiveSetTheory/BernsteinSet": {"to": "Topology/descriptive-set-theory", "title": "Bernstein sets"},
