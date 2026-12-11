@@ -180,6 +180,32 @@ theorem conservative_reduction_iff (f : ℝ → ℝ → ℝ) (m : ℝ) (u l : �
   rw [hasDerivAt_scalarField_iff f (fun y z => -f y z) u (fun r => m - u r) l t]
   exact ⟨fun h => ⟨h.1, h.2.2⟩, fun ⟨hu, hl⟩ => ⟨hu, hu.const_sub m, hl⟩⟩
 
+/-- In the conservative scalar LPA system restricted to the mass level `u+v=m`, let `u,l` be
+the background and pulse concentrations. For any real rate `f` and complex `z`, the reduced
+coordinate Jacobian has `z` in its spectrum iff `z` is the derivative at `u` of the well-mixed
+rate `y ↦ f(y,m−y)` or the derivative at `l` of the frozen-pool rate `y ↦ f(y,m−u)`.
+These coordinate derivatives are taken to be zero when nonexistent. Unlike the ambient criterion,
+this spectrum does not include perturbations changing the total mass.
+
+Sources: derived here from Liu, Rens and Edelstein-Keshet, J. Math. Biol. 82 (2021), 28,
+§§3.1–3.2, Eq. (3), and Appendix 8, https://doi.org/10.1007/s00285-021-01550-0. -/
+theorem mem_spectrum_onMass_iff (f : ℝ → ℝ → ℝ) (m u l : ℝ) (z : ℂ) :
+    z ∈ spectrum ℂ ((jacobianMatrix (fun p : Fin 2 → ℝ =>
+      ![f (p 0) (m - p 0), f (p 1) (m - p 0)]) ![u, l]).map (algebraMap ℝ ℂ)) ↔
+      z = (deriv (fun y => f y (m - y)) u : ℂ) ∨ z = (deriv (fun y => f y (m - u)) l : ℂ) := by
+  let J := jacobianMatrix (fun p : Fin 2 → ℝ =>
+    ![f (p 0) (m - p 0), f (p 1) (m - p 0)]) ![u, l]
+  have h01 : J 0 1 = 0 := by simp [J, MetaMathlibExt.jacobianMatrix_apply]
+  have h00 : J 0 0 = deriv (fun y => f y (m - y)) u := by
+    simpa [J, MetaMathlibExt.jacobianMatrix_apply] using
+      deriv_comp_const_add (fun y => f y (m - y)) u 0
+  have h11 : J 1 1 = deriv (fun y => f y (m - u)) l := by
+    simpa [J, MetaMathlibExt.jacobianMatrix_apply] using
+      deriv_comp_const_add (fun y => f y (m - u)) l 0
+  change z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔ _
+  rw [MathlibExt.Biology.Dynamics.PlanarStability.mem_spectrum_iff_of_triangular (Or.inl h01),
+    h00, h11]
+
 /-- Given a real two-by-two well-mixed Jacobian `J` and local slow and fast partial derivatives
 `a,b` of the slow reaction, the scalar LPA block matrix has top rows `[J | 0]` and bottom row
 `(0,b,a)` in `(u,v,l)` order.

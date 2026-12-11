@@ -33,6 +33,18 @@ example (t : ℝ) : HasDerivAt (fun s : ℝ => ![s, 5 - s, 2 + s])
   apply (conservative_reduction_iff (fun _ _ => 1) 5 id (fun s => 2 + s) t).2
   exact ⟨hasDerivAt_id t, (hasDerivAt_id' t).const_add 2⟩
 
+-- For the conservative exchange f(u,v)=v-u at mass 2, the reduced rates have slopes -2 and -1.
+-- In particular the conservation-induced zero eigenvalue of the ambient field disappears.
+example : (0 : ℂ) ∉ spectrum ℂ ((jacobianMatrix (fun p : Fin 2 → ℝ =>
+    ![2 - p 0 - p 0, 2 - p 0 - p 1]) ![1, 1]).map (algebraMap ℝ ℂ)) := by
+  rw [mem_spectrum_onMass_iff (fun u v => v - u) 2 1 1 0]
+  have h := hasDerivAt_id' (1 : ℝ)
+  have hg : deriv (fun y : ℝ => 2 - y - y) 1 = -2 := by
+    exact (((h.const_sub 2).fun_sub h).congr_deriv (by norm_num)).deriv
+  have hl : deriv (fun y : ℝ => 2 - 1 - y) 1 = -1 := (h.const_sub (2 - 1)).deriv
+  rw [hg, hl]
+  norm_num
+
 -- For these rates the pulse equilibria at 0 and 2 are attractive, separated by the repelling
 -- root at 1. All have exactly the same background and the same fast pool.
 private noncomputable def cubic (u v : ℝ) : ℝ := u * (1 - u) * (u - 2) + v
