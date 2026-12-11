@@ -33,9 +33,10 @@ $(x_n)_{n\ge0}$ converge to $c>0$. Then $x_n\to\sqrt c$ if and only if $x_n$ is 
 for every sufficiently large $n$. Likewise, $x_n\to-\sqrt c$ if and only if $x_n$ is
 negative for every sufficiently large $n$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.7, p. 71, and §2.1,
-Exercise 2.1.7, p. 59, https://www.jirka.org/ra/. The exercises ask about convergence of
-the terms versus their squares or absolute values. The two sign equivalences are derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.7, p. 71, and §2.1, Exercise 2.1.7, p. 59, https://www.jirka.org/ra/. The
+exercises ask about convergence of the terms versus their squares or absolute values. The two
+sign equivalences are derived here. -/
 theorem tendsto_signed_roots_iff_eventual_sign {x : ℕ → ℝ} {c : ℝ} (hc : 0 < c)
     (hx : Tendsto (fun n ↦ x n ^ 2) atTop (𝓝 c)) :
     (Tendsto x atTop (𝓝 (√c)) ↔ ∀ᶠ n in atTop, 0 < x n) ∧
@@ -58,9 +59,10 @@ sequence with $x_n^2\to c$ for a real $c>0$. It has no real limit if and only if
 strictly increasing index maps $i,j:\mathbb N\to\mathbb N$ such that $x_{i(k)}\to\sqrt c$
 and $x_{j(k)}\to-\sqrt c$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.7, p. 71, and §2.1,
-Exercise 2.1.16, p. 60, https://www.jirka.org/ra/. The latter exercise treats distinct
-subsequential limits. The characterization by both signed roots is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.7, p. 71, and §2.1, Exercise 2.1.16, p. 60, https://www.jirka.org/ra/. The
+latter exercise treats distinct subsequential limits. The characterization by both signed roots
+is derived here. -/
 theorem not_convergent_iff_subsequences_to_both_roots {x : ℕ → ℝ} {c : ℝ} (hc : 0 < c)
     (hx : Tendsto (fun n ↦ x n ^ 2) atTop (𝓝 c)) :
     (¬ ∃ a : ℝ, Tendsto x atTop (𝓝 a)) ↔
@@ -86,9 +88,10 @@ theorem not_convergent_iff_subsequences_to_both_roots {x : ℕ → ℝ} {c : ℝ
 /-- **Constant squares without convergence.** For each positive real $c$ there is a real
 sequence $(x_n)_{n\ge0}$ with $x_n^2=c$ for all $n$ that does not converge to a real number.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.7, p. 71,
-https://www.jirka.org/ra/. The exercise asks whether convergence of the squares forces
-convergence of the terms; prescribing any positive constant square is derived here. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.7, p. 71, https://www.jirka.org/ra/. The exercise asks whether convergence of
+the squares forces convergence of the terms; prescribing any positive constant square is derived
+here. -/
 theorem exists_nonconvergent_of_prescribed_positive_square (c : ℝ) (hc : 0 < c) :
     ∃ x : ℕ → ℝ, (∀ n, x n ^ 2 = c) ∧ ¬ ∃ b, Tendsto x atTop (𝓝 b) := by
   let x : ℕ → ℝ := fun n ↦ if Even n then √c else -√c
@@ -105,8 +108,8 @@ theorem exists_nonconvergent_of_prescribed_positive_square (c : ℝ) (hc : 0 < c
 numbers $(x_n)_{n\ge0}$ for which $(x_n^2)_{n\ge0}$ has a real limit, but $(x_n)_{n\ge0}$
 has none.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.7, p. 71,
-https://www.jirka.org/ra/. -/
+Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
+§2.2, Exercise 2.2.7, p. 71, https://www.jirka.org/ra/. -/
 theorem exists_tendsto_sq_and_not_convergent :
     ∃ x : ℕ → ℝ, (∃ c : ℝ, Tendsto (fun n ↦ x n ^ 2) atTop (𝓝 c)) ∧
       ¬ ∃ a : ℝ, Tendsto x atTop (𝓝 a) := by
