@@ -18,9 +18,11 @@ import Mathlib.Tactic.Linarith
 /-!
 # One-shot affine restriction decoding of a Reed–Muller symbol
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.1, Algorithm 13.1.1 and Lemma 13.1.5, pp. 275–277.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.1, Algorithm 13.1.1 and Lemma 13.1.5, pp. 275–277. The book
+uses a single affine restriction and interpolation inside an amplified decoder. Here only the
+single-symbol step is formalized, using a punctured sum instead of interpolation.
 -/
 
 @[expose] public section
@@ -38,10 +40,11 @@ $s$ direction vectors $A_j$ over the finite field $F$, return the negative sum o
 answers at $x+\sum_j z_j A_j$ over $z\in F^s\setminus\{0\}$. The query budget is $\max\{q^s-1,0\}$
 for $q=|F|$; if different parameters give the same query, its multiplicity is retained.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.1, Lemma 13.1.5, pp. 276–277 (one iteration; punctured-sum
-implementation of the missing-symbol recovery). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.1, Algorithm 13.1.1 and Lemma 13.1.5, pp. 275–277, recover a
+missing value by interpolating the punctured affine restriction. The negative-sum
+implementation and its multiplicity convention are given here. -/
 def flatDecode (w : (Fin m → F) → F) (x : Fin m → F) (A : Fin s → Fin m → F) : F :=
   -∑ z ∈ (univ : Finset (Fin s → F)).erase 0, w (x + ∑ j, z j • A j)
 
@@ -105,10 +108,12 @@ in $F^m$. The decoder succeeds with probability at least $1-(q^s-1)e/q^m$, hence
 $2/3$ if $3eq^s\le q^m$. The fractions are uniform counts on all matrices, without a rank
 condition. One may take $s=\lceil(r+1)/(q-1)\rceil$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.1, Lemma 13.1.5, pp. 276–277 (success of one random
-restriction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.1, Lemma 13.1.5 and (13.1), pp. 276–277, bound bad-query
+probability by $(q^s-1)e/q^m$ and give success at least $2/3$ for $s=\lceil(r+1)/(q-1)\rceil$
+and $3eq^s\le q^m$. Here the bound is proved for the negative-sum decoder for every $s$ with
+$r<s(q-1)$, without assuming full rank. -/
 theorem flatDecode_success {c : (Fin m → F) → F} (hc : c ∈ code F (Fin m) r)
     (w : (Fin m → F) → F) (x : Fin m → F) (hr : r < s * (Fintype.card F - 1)) :
     let q := Fintype.card F
