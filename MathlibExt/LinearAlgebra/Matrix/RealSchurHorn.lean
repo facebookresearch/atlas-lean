@@ -22,8 +22,7 @@ import Mathlib.Tactic.Linarith
 
 A sequence of plane rotations realizes a prescribed majorized diagonal. A rotation fixes one
 more target coordinate, and the principal submatrix on coordinates not yet fixed remains
-diagonal. This last invariant is what allows the rotations to compose: a product of doubly
-stochastic matrices given by squared orthogonal entries need not itself be such a square.
+diagonal. This last invariant is what allows the rotations to compose.
 -/
 
 public section
