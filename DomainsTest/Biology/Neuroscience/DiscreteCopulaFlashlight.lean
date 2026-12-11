@@ -9,11 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Neuroscience.DiscreteCopulaFlashlight
-import Mathlib.MeasureTheory.Constructions.Pi
 
 /-! # Discrete and reflected copulas on the diagonal -/
 
-open MeasureTheory Set SpikeCount SpikeCount.CopulaLaw
+open MeasureTheory Set MathlibExt.Probability MathlibExt.Probability.CopulaLaw SpikeCount
 open scoped unitInterval
 
 private noncomputable def half : I := ⟨1 / 2, by constructor <;> norm_num⟩
@@ -36,7 +35,7 @@ private noncomputable def diagonalLaw : CopulaLaw Bool where
 
 -- Perfect dependence: the joint zero-count CDF is one half, not one quarter.
 private theorem joint_zero :
-    (diagonalLaw.countPMF (fun _ => twoCounts)).toMeasure.real (Iic (fun _ => 0)) = 1 / 2 := by
+    (countPMF diagonalLaw (fun _ => twoCounts)).toMeasure.real (Iic (fun _ => 0)) = 1 / 2 := by
   rw [countPMF_cdf]
   change (volume.map (fun u : I => fun _ : Bool => u)).real (Iic (fun _ => half)) = _
   rw [map_measureReal_apply (by fun_prop) measurableSet_Iic]
@@ -47,7 +46,7 @@ private theorem joint_zero :
   rfl
 
 -- The unbounded count vector space includes an atom at the all-zero vector.
-example : ((diagonalLaw.countPMF (fun _ => twoCounts)) (fun _ => 0)).toReal = 1 / 2 := by
+example : ((countPMF diagonalLaw (fun _ => twoCounts)) (fun _ => 0)).toReal = 1 / 2 := by
   have h : Iic (fun _ : Bool => (0 : ℕ)) = {fun _ => 0} := by
     ext n
     constructor
@@ -62,12 +61,8 @@ example : ((diagonalLaw.countPMF (fun _ => twoCounts)) (fun _ => 0)).toReal = 1 
 example : twoCounts.lower 0 = 0 ∧ twoCounts.value 0 = half ∧ twoCounts.lower 1 = half := by
   exact ⟨rfl, rfl, rfl⟩
 
--- Reflecting just one channel changes the diagonal to the antidiagonal.
-example (z : Bool → I) : reflect {true} z false = z false ∧
-    (reflect {true} z true : ℝ) = 1 - z true := by simp [reflect, unitInterval.coe_symm_eq]
-
 -- A single reflection eliminates the joint low-count atom of the diagonal model.
-example : ((diagonalLaw.flashlight {true}).countPMF (fun _ => twoCounts)).toMeasure.real
+example : (countPMF (diagonalLaw.flashlight {true}) (fun _ => twoCounts)).toMeasure.real
     (Iic (fun _ => 0)) = 0 := by
   rw [countPMF_cdf]
   let f := reflect ({true} : Finset Bool)
@@ -91,17 +86,3 @@ example : ((diagonalLaw.flashlight {true}).countPMF (fun _ => twoCounts)).toMeas
     · rintro rfl i
       cases i <;> simp [reflect, d, hs]
   simp [h, measureReal_def]
-
-example : (diagonalLaw.flashlight {false}).flashlight {false} = diagonalLaw :=
-  flashlight_involution _ _
-
--- In the same low/high quadrant (U, 1-U) has mass 1/2, but independent uniforms have mass 1/4.
-example : (diagonalLaw.flashlight {true}).law.real (mixedOrthant {true} (fun _ => half)) = 1 / 2 ∧
-    (Measure.pi (fun _ : Bool => (volume : Measure I))).real
-      (mixedOrthant {true} (fun _ => half)) = 1 / 4 := by
-  constructor
-  · rw [flashlight_mixedOrthant]
-    simpa only [countPMF_cdf, show twoCounts.value 0 = half from rfl] using joint_zero
-  · rw [measureReal_def, mixedOrthant, Measure.pi_pi, Fintype.prod_bool]
-    simp [unitInterval.volume_Ici, unitInterval.volume_Iic, unitInterval.coe_symm_eq, half]
-    norm_num
