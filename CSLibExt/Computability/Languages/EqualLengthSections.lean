@@ -18,10 +18,11 @@ import Mathlib.Data.Fintype.Prod
 one of these sections preserves regularity. The omitted blocks are constrained by their lengths,
 not by their contents.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, “Nondeterministic
-Automata”, Exercise 6(t–v), printed p. 19 (PDF p. 78),
-https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf (the three operations
-and closure statements).
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 6(t–v), pp. 18–19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise defines
+the three equal-length sections and asks for regularity for a regular input language on a finite
+alphabet. The proofs here also allow infinite alphabets.
 -/
 
 @[expose] public section
@@ -104,9 +105,11 @@ private theorem regular_of_summary {σ : Type} [Finite σ] (M : DFA α σ) (L : 
 If $L$ is regular, the language of words $x$ with $xy \in L$ for some $y$ of length $|x|$
 is regular.
 
-Source: J. Erickson, *Models of Computation* (Spring 2018), Lecture 4, Exercise 6(t), p. 19,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for finite alphabets; the unrestricted-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 6(t), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the left halves of a regular language over a finite alphabet. The arbitrary-alphabet
+theorem is proved here. -/
 theorem IsRegular.leftHalf {L : Language α} (hL : L.IsRegular) : (leftHalf L).IsRegular := by
   obtain ⟨σ, _, M, rfl⟩ := hL
   apply regular_of_summary M _ (fun f R ↦ ∃ q, R (f M.start) q ∧ q ∈ M.accept)
@@ -124,9 +127,11 @@ theorem IsRegular.leftHalf {L : Language α} (hL : L.IsRegular) : (leftHalf L).I
 If $L$ is regular, the language of words $y$ with $xy \in L$ for some $x$ of length $|y|$
 is regular.
 
-Source: J. Erickson, *Models of Computation* (Spring 2018), Lecture 4, Exercise 6(u), p. 19,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for finite alphabets; the unrestricted-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 6(u), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the right halves of a regular language over a finite alphabet. The
+arbitrary-alphabet theorem is proved here. -/
 theorem IsRegular.rightHalf {L : Language α} (hL : L.IsRegular) : (rightHalf L).IsRegular := by
   obtain ⟨σ, _, M, rfl⟩ := hL
   apply regular_of_summary M _ (fun f R ↦ ∃ p, R M.start p ∧ f p ∈ M.accept)
@@ -144,9 +149,11 @@ theorem IsRegular.rightHalf {L : Language α} (hL : L.IsRegular) : (rightHalf L)
 If $L$ is regular, the language of words $y$ with $xyz \in L$ for some $x,z$ both of length
 $|y|$ is regular. The two flanks need not be the same word.
 
-Source: J. Erickson, *Models of Computation* (Spring 2018), Lecture 4, Exercise 6(v), p. 19,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for finite alphabets; the unrestricted-alphabet form is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
+Lecture 4, Exercise 6(v), p. 19,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+regularity of the middle thirds of a regular language over a finite alphabet. The
+arbitrary-alphabet theorem is proved here. -/
 theorem IsRegular.middleThird {L : Language α} (hL : L.IsRegular) : (middleThird L).IsRegular := by
   obtain ⟨σ, _, M, rfl⟩ := hL
   apply regular_of_summary M _ (fun f R ↦ ∃ p q, R M.start p ∧ R (f p) q ∧ q ∈ M.accept)
