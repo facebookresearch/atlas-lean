@@ -12,11 +12,10 @@ On a domain $U\subseteq\mathbb C^n$ one has $K_U(z,\bar w)=\overline{K_U(w,\bar 
 ## Proof depends on
 
 - [The Bergman kernel represents interior evaluation by a volume integral](kernel-reproducing-evaluation.md): the representing vector is holomorphic in its argument. Reproduce the representing vectors against one another, then use conjugate symmetry of the inner product to exchange the variables.
-- [The Bergman norm controls the supremum on every compact subset](compact-evaluation-bound.md) and [Riesz representation theorem for Hilbert spaces](../../../hilbert-spaces/riesz-representation-hilbert.md): on compact sets $C,D\subset U$, $|K_U(z,\bar w)|=|k_w(z)|\le C_C\|k_w\|\le C_C C_D$ for $z\in C$, $w\in D$, since $\|k_w\|$ is the norm of evaluation at $w$.
 
 ## Expansion
 
-Attach the local implication from separate holomorphy and a local bound to joint complex differentiability on an open product, in the convention of Definition 1.1.2, p. 14, as applied after Proposition 5.2.2, p. 162.
+Attach the passage from the separate holomorphy in Proposition 5.2.2 to the joint holomorphy stated immediately after it on p. 162; see Definition 1.1.2 and its footnote, p. 14.
 
 ## Sources
 

@@ -17,9 +17,13 @@ The series converges uniformly on each compact subset of $U\times U^*$. It is no
 
 - [The Bergman kernel represents interior evaluation by a volume integral](kernel-reproducing-evaluation.md): the coefficients of the representing vector are the conjugated basis values in the convention used here.
 - [The Bergman norm controls the supremum on every compact subset](compact-evaluation-bound.md): Hilbert norm convergence gives compact-uniform convergence in the first variable for each fixed second variable.
-- [Conjugate symmetry and holomorphy of the volume Bergman kernel](holomorphy-and-conjugate-symmetry.md): the diagonal $K_U(z,\bar z)$ is continuous. The finite partial sums of $\sum_j|\varphi_j(z)|^2$ increase to it; Dini’s theorem gives uniform convergence on each compact, with the finite subsets of $I$ ordered by inclusion.
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): apply the inequality to the two diagonal tails, not only to the uniformly bounded full diagonal sums, to obtain uniform convergence on compact products.
+- [Conjugate symmetry and holomorphy of the volume Bergman kernel](holomorphy-and-conjugate-symmetry.md): The kernel is continuous on compact products; in particular its diagonal is continuous and bounded on compact sets.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): Lebl applies the inequality to the full basis sums at the two points on p. 164. This bounds the absolute sum, not the supremum of its tails.
+
+## Expansion
+
+Attach uniform control of the diagonal tails needed for the compact-product convergence stated in Proposition 5.2.5, pp. 163–164.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §5.2, Proposition 5.2.5 and proof, pp. 163–164. Pinned Mathlib provides [Hilbert basis norm convergence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/l2Space.lean#L445 "HilbertBasis.hasSum_repr") and [compact uniform convergence of monotone continuous approximants to a continuous limit](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Dini.lean#L97 "Monotone.tendstoUniformlyOn_of_forall_tendsto").
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §5.2, Proposition 5.2.5, pp. 163–164, states the compact-uniform conclusion. Its proof gives the fixed-parameter expansion and a bound for the full sums. The following are separate Hilbert-space and uniform-convergence tools, not a Dini argument in Lebl: [Hilbert basis norm convergence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/l2Space.lean#L445 "HilbertBasis.hasSum_repr") and [compact uniform convergence of monotone continuous approximants to a continuous limit](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Dini.lean#L97 "Monotone.tendstoUniformlyOn_of_forall_tendsto").

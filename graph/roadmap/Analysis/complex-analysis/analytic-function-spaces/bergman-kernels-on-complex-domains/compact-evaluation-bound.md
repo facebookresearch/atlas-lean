@@ -14,9 +14,12 @@ For a nonempty $K$, if a closed polydisc of common coordinate radius $r>0$ cente
 
 ## Proof depends on
 
-- [Mean-value property of harmonic functions, and its converse](../../../potential-theory/maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md): holding the other coordinates fixed, apply the planar area-mean equality to the real and imaginary parts of each holomorphic slice on its closed coordinate disc.
-- [Iterated integral over a polydisc](../../several-complex-variables/hartogs-theorem-on-separate-analyticity/hartogs-polydisc-integral.md) and [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): iterate those disc averages and identify the result with the volume integral, divided by $(\pi r^2)^n$.
+- [Iterated integral over a polydisc](../../several-complex-variables/hartogs-theorem-on-separate-analyticity/hartogs-polydisc-integral.md): the integral appearing in the volume mean identity used on p. 161; the linked definition is not the mean-value theorem.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): apply in the volume $L^2$ space of the centered polydisc, pairing the function with the constant one.
+
+## Expansion
+
+Attach the polydisc volume mean identity used in Lemma 5.2.1, p. 161, whose proof is posed in Exercise 1.2.10, p. 26.
 
 ## Related topics
 
@@ -24,4 +27,4 @@ For a nonempty $K$, if a closed polydisc of common coordinate radius $r>0$ cente
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §5.2, Lemma 5.2.1, pp. 161–162 (the polydisc volume estimate on p. 161); Exercise 1.2.10, p. 26.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §5.2, Lemma 5.2.1, pp. 161–162 (the polydisc volume estimate on p. 161). The proof uses the polydisc volume mean identity, whose proof is posed as an exercise in Exercise 1.2.10, p. 26; the iteration of planar means is a separate justification.
