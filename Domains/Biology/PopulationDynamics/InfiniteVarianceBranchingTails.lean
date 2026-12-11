@@ -237,6 +237,75 @@ noncomputable def displacement (m : Marks) : List ℕ → ℝ
   | [] => 0
   | _ :: v => displacement m v + (m v).2.2 (m v).1.toNNReal
 
+/-- The joint law of the tree's marks: independently at every finite word, sample a unit-rate
+exponential lifetime, an offspring count with law $\nu$, and a continuous path with law $W$.
+The three coordinates are independent. For probability laws $\nu,W$ this is a probability
+measure; the infinite product is zero if its one-word law is not a probability measure.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §§2.1, 3. -/
+noncomputable def markLaw (ν : Measure ℕ) (W : Measure C(ℝ≥0, ℝ)) : Measure Marks :=
+  Measure.infinitePi (fun _ : List ℕ => (ProbabilityTheory.expMeasure 1).prod (ν.prod W))
+
+/-- The death time attached to a word is the sum of its own lifetime and all its ancestors'
+lifetimes in an arbitrary marking. Negative lifetimes are clamped to zero. This value is
+computed for every word, but only born words contribute to the tree height.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, continuous-time genealogy. -/
+noncomputable def deathTime (m : Marks) : List ℕ → ℝ≥0∞
+  | [] => ENNReal.ofReal (m []).1
+  | j :: v => deathTime m v + ENNReal.ofReal (m (j :: v)).1
+
+/-- The extinction time of a marking is its tree height: the supremum, in $[0,\infty]$, of
+the death times of born particles, including the root. An unbounded set of death times gives
+infinity. Indices for unborn particles contribute zero, not their marks' lifetimes.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, equation (1) and tree height. -/
+noncomputable def extinctionTime (m : Marks) : ℝ≥0∞ := by
+  classical
+  exact ⨆ v : List ℕ, if born m v then deathTime m v else 0
+
+private theorem measurableSet_born (v : List ℕ) : MeasurableSet {m : Marks | born m v} := by
+  induction v with
+  | nil => simp [born]
+  | cons j v ih =>
+    exact ih.inter (measurableSet_lt measurable_const (measurable_pi_apply v).snd.fst)
+
+private theorem measurable_deathTime (v : List ℕ) :
+    Measurable (fun m : Marks => deathTime m v) := by
+  induction v with
+  | nil => exact ENNReal.measurable_ofReal.comp (measurable_pi_apply []).fst
+  | cons j v ih => exact ih.add (ENNReal.measurable_ofReal.comp (measurable_pi_apply (j :: v)).fst)
+
+/-- Tree height is measurable on the product of word markings, including the value infinity.
+
+Sources: Derived here from the countable-word representation of the tree height in
+Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1. -/
+@[fun_prop] theorem measurable_extinctionTime : Measurable extinctionTime := by
+  classical
+  exact Measurable.iSup fun v =>
+    Measurable.ite (measurableSet_born v) (measurable_deathTime v) measurable_const
+
+/-- The extinction-time law is the pushforward of the independent mark law by tree height. It
+is a law on extended nonnegative times, so it retains any atom at infinity. The path law $W$
+provides the spatial coordinate of the marks but is not used to compute height.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §§2.1, 3. -/
+noncomputable def extinctionLaw (ν : Measure ℕ) (W : Measure C(ℝ≥0, ℝ)) : Measure ℝ≥0∞ :=
+  (markLaw ν W).map extinctionTime
+
+/-- If the offspring and path laws are probability measures, the law of the marked tree's
+extinction time (including infinite height) has total mass one.
+
+Sources: Derived here for the model in Avan, Grosjean and Huillet, arXiv:1402.5389v1, §§2.1, 3. -/
+@[instance] theorem extinctionLaw_isProbabilityMeasure (ν : Measure ℕ) [IsProbabilityMeasure ν]
+    (W : Measure C(ℝ≥0, ℝ)) [IsProbabilityMeasure W] :
+    IsProbabilityMeasure (extinctionLaw ν W) := by
+  letI : IsProbabilityMeasure (ProbabilityTheory.expMeasure 1) :=
+    ProbabilityTheory.isProbabilityMeasure_expMeasure zero_lt_one
+  letI : IsProbabilityMeasure (markLaw ν W) := by unfold markLaw; infer_instance
+  exact (Measure.isProbabilityMeasure_map_iff measurable_extinctionTime.aemeasurable).mpr
+    (inferInstanceAs (IsProbabilityMeasure (markLaw ν W)))
+
 /-- For offspring law $\nu$ and path law $W$ on continuous real paths starting from zero,
 the hitting probability from $x$ is the real mass of the following event. At every finite
 word, sample an independent triple: a unit exponential lifetime, an offspring count of law
@@ -247,9 +316,7 @@ For Brownian $W$ and probability $\nu$ this is the one-dimensional branching Bro
 
 Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §3, definition preceding (5). -/
 noncomputable def originHit (ν : Measure ℕ) (W : Measure C(ℝ≥0, ℝ)) (x : ℝ) : ℝ :=
-  let P : Measure Marks := Measure.infinitePi (fun _ : List ℕ =>
-    (ProbabilityTheory.expMeasure 1).prod (ν.prod W))
-  P.real {m | ∃ v, born m v ∧ ∃ s : ℝ≥0, (s : ℝ) ≤ (m v).1 ∧
+  (markLaw ν W).real {m | ∃ v, born m v ∧ ∃ s : ℝ≥0, (s : ℝ) ≤ (m v).1 ∧
     x + displacement m v + (m v).2.2 s = 0}
 
 /-- The stationary equation and its decreasing first integral for a real profile $p$ on

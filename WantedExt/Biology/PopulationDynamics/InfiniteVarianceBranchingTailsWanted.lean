@@ -13,11 +13,11 @@ public import Domains.Biology.PopulationDynamics.InfiniteVarianceBranchingTails
 public import Mathlib.Probability.BrownianMotion.Basic
 
 /-!
-# The branching Brownian hitting equation
+# First-split and hitting equations for the marked branching tree
 
-The deferred step identifies the stationary equation for the probability of a hit in the
-independently marked tree. Its consequences for the critical and subcritical tails are
-analytic theorems in the domain library.
+Two deferred statements connect a concrete independent marking to its laws: the height
+pushforward satisfies the extinction first-split identity, and the Brownian hitting probability
+satisfies the stationary equation. The domain library proves the corresponding tail calculations.
 -/
 
 @[expose] public section
@@ -26,6 +26,18 @@ open MeasureTheory ProbabilityTheory MathlibExt.Probability Set
 open scoped NNReal
 
 namespace PopulationDynamics.InfiniteVarianceBranching
+
+/-- Given an offspring probability law $\nu$ of finite mean and any probability law $W$ on
+continuous paths, let $H$ be the law of the height of the tree with independent unit-rate
+exponential lifetimes, offspring of law $\nu$ and paths of law $W$. Conditioning on the root's
+lifetime and its children gives $Q(t)=e^{-t}\int_0^t e^u f(Q(u))\,du$ for every $t\ge0$,
+where $Q(t)=H([0,t])$ and $f(z)=\int z^k\,d\nu(k)$. No spatial property of $W$ is required.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, one-ancestor continuous-time
+branching model and equation (1), in first-split form. -/
+theorem_wanted extinctionLaw_firstSplit (ν : Measure ℕ) [IsProbabilityMeasure ν]
+    (W : Measure C(ℝ≥0, ℝ)) [IsProbabilityMeasure W] (hν : GaltonWatson.mean ν ≠ ⊤) :
+    BranchingTime.IsFirstSplitLaw ν (extinctionLaw ν W)
 
 /-- Let $W$ be a probability law on continuous paths whose coordinate process is standard
 one-dimensional Brownian motion, and let $\nu$ be an offspring probability law. Suppose

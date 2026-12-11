@@ -28,3 +28,24 @@ example (m : Marks) (i j : ℕ) : born m [j, i] ↔ i < (m []).2.1 ∧ j < (m [i
 
 example (m : Marks) (i : ℕ) : displacement m [i] = (m []).2.2 (m []).1.toNNReal := by
   simp [displacement]
+
+-- Only born words count: if the root is childless, even arbitrarily long unvisited marks are inert.
+example (m : Marks) (h : (m []).2.1 = 0) : extinctionTime m = ENNReal.ofReal (m []).1 := by
+  classical
+  have hroot (v : List ℕ) (hv : born m v) : v = [] := by
+    induction v with
+    | nil => rfl
+    | cons j v ih =>
+      have hv0 := ih hv.1
+      subst v
+      exact False.elim (Nat.not_lt_zero _ (h ▸ hv.2))
+  unfold extinctionTime
+  refine le_antisymm (iSup_le (fun v => ?_)) (le_iSup_of_le [] (by simp [born, deathTime]))
+  by_cases hv : born m v
+  · rw [hroot v hv]
+    simp [born, deathTime]
+  · simp [hv]
+
+-- A child's clock starts only when its parent dies.
+example (m : Marks) (j : ℕ) : deathTime m [j] =
+    ENNReal.ofReal (m []).1 + ENNReal.ofReal (m [j]).1 := rfl

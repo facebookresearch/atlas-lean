@@ -128,7 +128,7 @@ theorem IsFirstSplitLaw.survival_equation {ν : Measure ℕ} [IsProbabilityMeasu
   convert hD.const_sub 1 using 1
   ring
 
-/-- For any finite measure on extended nonnegative extinction times, the probability mass above
+/-- For any finite measure on extended nonnegative extinction times, the mass above
 real time $t$ converges as $t\to\infty$ to the mass of $\{\infty\}$ (in real coordinates).
 
 Sources: Derived here by continuity of measure from above; Avan, Grosjean and Huillet,

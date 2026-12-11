@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
 public import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Analytic.IsolatedZeros
@@ -63,6 +64,15 @@ theorem HasLampertiPGF.derivative_one {ν : Measure ℕ} {μ C γ : ℝ} (h : Ha
   have he := ((hd.const_mul μ).const_sub 1).add (hpow.const_mul C)
   refine (he.hasDerivWithinAt.congr (fun _ hx => h.pgf_eq hx) (h.pgf_eq (by simp))).congr_deriv ?_
   simp [Real.zero_rpow (sub_ne_zero.mpr h.exponent.1.ne')]
+
+/-- The extended mean of a probability law on offspring counts with Lamperti PGF is
+$\operatorname{ofReal}(\mu)$; in particular, it is finite. Here $1<\gamma<2$, $C>0$,
+$\mu-1<C<\mu/\gamma$, and the PGF on $[0,1]$ is $1-\mu(1-z)+C(1-z)^\gamma$.
+
+Sources: Avan, Grosjean and Huillet, arXiv:1402.5389v1, §2.1, Model 2. -/
+theorem HasLampertiPGF.mean_eq {ν : Measure ℕ} [IsProbabilityMeasure ν] {μ C γ : ℝ}
+    (h : HasLampertiPGF ν μ C γ) : GaltonWatson.mean ν = ENNReal.ofReal μ :=
+  GaltonWatson.mean_eq_of_hasDerivWithinAt_pgf_one ν h.derivative_one
 
 /-- For real $\mu,C,\gamma$ and $|z|<1$, the series whose $n$-th coefficient is
 $(1-\mu)\mathbf1_{n=0}+\mu\mathbf1_{n=1}+C(-1)^n\binom{\gamma}{n}$ sums at $z$ to

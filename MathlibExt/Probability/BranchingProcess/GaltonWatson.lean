@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.InfinitelyDivisible
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.Order.Filter.Basic
@@ -259,8 +260,10 @@ private theorem fixed_eq_one [IsProbabilityMeasure ν]
   apply h1
   rw [← lintegral_indicator_one (measurableSet_singleton 1), ← lintegral_congr_ae he', hg]
 
-private theorem mean_le_of_pgf_gt [IsProbabilityMeasure ν]
-    (h : ∀ s ∈ Ico (0 : ℝ) 1, s < pgf id ν s) : mean ν ≤ 1 := by
+private theorem exists_sequence_tendsto_mean [IsProbabilityMeasure ν] :
+    ∃ a : ℕ → ℝ, (∀ n, a n ∈ Ico (0 : ℝ) 1) ∧ Tendsto a atTop (𝓝 1) ∧
+      Tendsto (fun n => ENNReal.ofReal ((1 - pgf id ν (a n)) / (1 - a n))) atTop
+        (𝓝 (mean ν)) := by
   let a : ℕ → ℝ := fun n => 1 - 1 / ((n : ℝ) + 1)
   have ha : ∀ n, a n ∈ Ico (0 : ℝ) 1 := by
     intro n
@@ -297,9 +300,32 @@ private theorem mean_le_of_pgf_gt [IsProbabilityMeasure ν]
     · exact ae_of_all _ fun k n m hnm => ENNReal.ofReal_le_ofReal
         (Finset.sum_le_sum (fun j _ => pow_le_pow_left₀ (ha n).1 (ham hnm) j))
     · exact ae_of_all _ hgt
+  exact ⟨a, ha, hat, hi.congr fun n => lintegral_geom ν (ha n)⟩
+
+/-- If the PGF of an offspring probability measure on the naturals has finite derivative $m$
+at one from within $[0,1]$, its extended mean $\int k\,d\nu(k)$ equals $\operatorname{ofReal}(m)$.
+No first-moment integrability hypothesis is needed.
+
+Sources: Athreya and Ney, *Branching Processes* (1972), ch. I; Avan, Grosjean and Huillet,
+arXiv:1402.5389v1, §2.1. -/
+theorem mean_eq_of_hasDerivWithinAt_pgf_one [IsProbabilityMeasure ν] {m : ℝ}
+    (hd : HasDerivWithinAt (pgf id ν) m (Icc 0 1) 1) : mean ν = ENNReal.ofReal m := by
+  obtain ⟨a, ha, hat, hi⟩ := exists_sequence_tendsto_mean ν
+  have ht : Tendsto a atTop (𝓝[Icc (0 : ℝ) 1 \ {1}] 1) :=
+    tendsto_nhdsWithin_iff.mpr ⟨hat, Eventually.of_forall (fun n =>
+      ⟨⟨(ha n).1, (ha n).2.le⟩, (ha n).2.ne⟩)⟩
+  apply tendsto_nhds_unique hi
+  refine ((ENNReal.continuous_ofReal.tendsto m).comp
+    ((hasDerivWithinAt_iff_tendsto_slope.mp hd).comp ht)).congr fun n => ?_
+  change ENNReal.ofReal (slope (pgf id ν) 1 (a n)) = _
+  rw [slope_def_field, pgf_one, ← neg_sub (1 : ℝ) (pgf id ν (a n)),
+    ← neg_sub (1 : ℝ) (a n), neg_div_neg_eq]
+
+private theorem mean_le_of_pgf_gt [IsProbabilityMeasure ν]
+    (h : ∀ s ∈ Ico (0 : ℝ) 1, s < pgf id ν s) : mean ν ≤ 1 := by
+  obtain ⟨a, ha, _, hi⟩ := exists_sequence_tendsto_mean ν
   apply le_of_tendsto hi
   exact Filter.Eventually.of_forall fun n => by
-    rw [lintegral_geom ν (ha n)]
     apply ENNReal.ofReal_le_one.mpr
     apply (div_le_one (sub_pos.mpr (ha n).2)).2
     linarith [h (a n) (ha n)]

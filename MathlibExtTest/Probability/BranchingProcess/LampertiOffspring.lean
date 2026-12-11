@@ -24,3 +24,9 @@ example (t : ℝ) : BranchingTime.finiteCDF (Measure.dirac (⊤ : ℝ≥0∞)) t
 example (μ C γ : ℝ) : ¬ HasLampertiPGF (Measure.dirac (2 : ℕ)) μ C γ := by
   intro h
   exact h.not_integrable_sq (integrable_dirac (by finiteness))
+
+-- The finite-mean premise for the marked tree is automatic, despite the infinite second moment.
+example {ν : Measure ℕ} [IsProbabilityMeasure ν] {μ C γ : ℝ} (h : HasLampertiPGF ν μ C γ) :
+    GaltonWatson.mean ν ≠ ⊤ := by
+  rw [h.mean_eq]
+  exact ENNReal.ofReal_ne_top
