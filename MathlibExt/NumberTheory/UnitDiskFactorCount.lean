@@ -25,7 +25,7 @@ namespace Polynomial
 /-- **Count of roots outside the open unit disk.** Count complex roots of an integer polynomial
 with norm at least one, including their multiplicities.
 
-Source: M. Filaseta, [*Math 788F Practice Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FPracticeTest.pdf), problem 1. -/
+Source: posed as an exercise in M. Filaseta, [*Math 788F Practice Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FPracticeTest.pdf), problem 1. -/
 public noncomputable def outerRootCount (f : ℤ[X]) : ℕ :=
   ((f.map (Int.castRingHom ℂ)).roots.filter (fun z ↦ 1 ≤ ‖z‖)).card
 
@@ -92,7 +92,7 @@ private theorem length_bound (fs : List ℤ[X]) (h₁ : IsUnit fs.prod.leadingCo
 constant term has at least as many complex roots on or outside the unit circle, counted with
 multiplicity, as the number of factors in any factorization into nonunits.
 
-Source: M. Filaseta, [*Math 788F Practice Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FPracticeTest.pdf),
+Source: posed as an exercise in M. Filaseta, [*Math 788F Practice Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FPracticeTest.pdf),
 problem 1 states the three-irreducible-factor case; the finite product of nonunits is
 derived here. -/
 public theorem length_le_outerRootCount (fs : List ℤ[X]) (hm : fs.prod.Monic)
@@ -102,7 +102,7 @@ public theorem length_le_outerRootCount (fs : List ℤ[X]) (hm : fs.prod.Monic)
 /-- **Single outer root criterion.** A monic integer polynomial with nonzero constant term and
 exactly one complex root of norm at least one, counted with multiplicity, is irreducible.
 
-Source: M. Filaseta, [*Math 788F Practice Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FPracticeTest.pdf), problem 4, Lemma 1, stated there as a lemma; the proof here is derived. -/
+Source: posed as an exercise in M. Filaseta, [*Math 788F Practice Test*](https://people.math.sc.edu/filaseta/gradcourses/Math788F/Math788FPracticeTest.pdf), problem 4, Lemma 1, stated there as a lemma; the proof here is derived. -/
 public theorem irreducible_of_outerRootCount_one {f : ℤ[X]} (hm : f.Monic) (hc : f.coeff 0 ≠ 0)
     (hr : outerRootCount f = 1) : Irreducible f := by
   refine irreducible_iff.mpr ⟨?_, ?_⟩
