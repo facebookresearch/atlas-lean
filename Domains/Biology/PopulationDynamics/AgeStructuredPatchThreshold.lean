@@ -41,7 +41,7 @@ open scoped Matrix Topology BigOperators ENNReal NNReal
 
 /-- The next-generation entry `ij` is the age integral of fertility on patch `i` times the
 linear transport from a newborn on patch `j` to age `a` on patch `i`.
-Hypotheses: `B` is the terminal age; age integrals are Lebesgue integrals on `(0,B)`.
+Hypotheses: `B` is the integration cutoff; age integrals are Lebesgue integrals on `(0,B)`.
 Hypotheses: `m a i` is age-specific fertility, and `Y a i j` is the linear transport entry.
 Sources: doi:10.1007/s00285-021-01701-3, §2.2, next generation operator; §5.3. -/
 def nextGeneration {ι : Type*} (B : ℝ) (m : ℝ → ι → ℝ) (Y : ℝ → Matrix ι ι ℝ) :
@@ -51,17 +51,25 @@ private lemma integrate_linear_bound {ι : Type*} [Fintype ι] {B : ℝ}
     {m : ℝ → ι → ℝ} {Y : ℝ → Matrix ι ι ℝ} {v : ι → ℝ} {n : ℝ → ι → ℝ}
     (hm : ∀ a ∈ Ioo 0 B, ∀ i, 0 ≤ m a i) (hn : ∀ a ∈ Ioo 0 B, 0 ≤ n a)
     (hi : ∀ i j, IntegrableOn (fun a => m a i * Y a i j) (Ioo 0 B))
-    (h : ∀ a ∈ Ioo 0 B, n a ≤ (Y a).mulVec v) (i : ι) :
-    (∫ a in Ioo 0 B, m a i * n a i) ≤ (nextGeneration B m Y).mulVec v i := by
+    (h : ∀ a ∈ Ioo 0 B, n a ≤ (Y a).mulVec v) (i : ι)
+    (hms : AEStronglyMeasurable (fun a => m a i * n a i) (volume.restrict (Ioo 0 B))) :
+    IntegrableOn (fun a => m a i * n a i) (Ioo 0 B) ∧
+      (∫ a in Ioo 0 B, m a i * n a i) ≤ (nextGeneration B m Y).mulVec v i := by
   classical
   let g (j : ι) (a : ℝ) := m a i * Y a i j * v j
   have hg (j : ι) : IntegrableOn (g j) (Ioo 0 B) := (hi i j).mul_const _
-  calc (∫ a in Ioo 0 B, m a i * n a i) ≤ ∫ a in Ioo 0 B, ∑ j, g j a := by
-         apply setIntegral_mono_of_nonneg (fun a ha => mul_nonneg (hm a ha i) (hn a ha i))
-         · intro a ha
-           simpa [mulVec, dotProduct, Finset.mul_sum, g, mul_assoc] using
-             mul_le_mul_of_nonneg_left (h a ha i) (hm a ha i)
-         · exact integrable_finsetSum _ (fun j _ => hg j)
+  have hsum := integrable_finsetSum Finset.univ (fun j _ => hg j)
+  have hle (a : ℝ) (ha : a ∈ Ioo 0 B) : m a i * n a i ≤ ∑ j, g j a := by
+    simpa [mulVec, dotProduct, Finset.mul_sum, g, mul_assoc] using
+      mul_le_mul_of_nonneg_left (h a ha i) (hm a ha i)
+  have hint : IntegrableOn (fun a => m a i * n a i) (Ioo 0 B) := by
+    apply hsum.mono' hms
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with a ha
+    rw [Real.norm_of_nonneg (mul_nonneg (hm a ha i) (hn a ha i))]
+    exact hle a ha
+  refine ⟨hint, ?_⟩
+  calc (∫ a in Ioo 0 B, m a i * n a i) ≤ ∫ a in Ioo 0 B, ∑ j, g j a :=
+         setIntegral_mono_on hint hsum measurableSet_Ioo hle
        _ = _ := by
          rw [integral_finsetSum _ (fun j _ => hg j)]
          simp only [g, integral_mul_const, nextGeneration, mulVec, dotProduct]
@@ -73,11 +81,14 @@ private lemma transport_mono {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
 
 /-- Subcritical renewal on a finite age window forces both births and total population on every
 patch to tend to zero. The condition is on the spectral radius of the complexified actual
-next-generation matrix, not on a norm or the row sums. Irreducibility is not needed.
+next-generation matrix, not on a norm or the row sums. From time `B` onward, the density and
+its fertility-weighted age slice are both integrable. Irreducibility is not needed.
 Hypotheses: `ι` is finite, and `B > 0` is the maximal lifespan.
 Hypotheses: fertility `m` and the linear newborn-to-age transport `Y` are entrywise nonnegative.
 Hypotheses: `Yᵢⱼ` and `mᵢ Yᵢⱼ` are age-integrable on `(0,B)`.
 Hypotheses: the density `n(a,t)` is nonnegative for `0 < a < B`, `t ≥ 0`.
+Hypotheses: fertility and every nonnegative-time density slice are a.e. strongly measurable
+ in age on `(0,B)`, coordinatewise.
 Hypotheses: births `ρ(t)` are obtained by integrating `m(a) n(a,t)` at each nonnegative time,
  and are bounded above uniformly in time on each patch.
 Hypotheses: for `t ≥ B` each age density is bounded above by `Y(a) ρ(t - a)`; this is the
@@ -92,16 +103,35 @@ theorem finite_lifespan_extinction {ι : Type*} [Fintype ι]
     (hKi : ∀ i j, IntegrableOn (fun a => m a i * Y a i j) (Ioo 0 B))
     (n : ℝ → ℝ → ι → ℝ) (ρ : ℝ → ι → ℝ)
     (hn : ∀ t ≥ 0, ∀ a ∈ Ioo 0 B, 0 ≤ n a t)
+    (hmmeas : ∀ i, AEStronglyMeasurable (fun a => m a i) (volume.restrict (Ioo 0 B)))
+    (hnmeas : ∀ t ≥ 0, ∀ i,
+      AEStronglyMeasurable (fun a => n a t i) (volume.restrict (Ioo 0 B)))
     (hrenew : ∀ t ≥ 0, ∀ i, ρ t i = ∫ a in Ioo 0 B, m a i * n a t i)
     (hbound : ∃ C, ∀ t ≥ 0, ρ t ≤ C)
     (hchar : ∀ t ≥ B, ∀ a ∈ Ioo 0 B, n a t ≤ (Y a).mulVec (ρ (t - a)))
     (hR : spectralRadius ℂ ((nextGeneration B m Y).map Complex.ofReal) < 1) :
-    ∀ i, Tendsto (fun t => ρ t i) atTop (𝓝 0) ∧
+    ∀ i, (∀ t ≥ B, IntegrableOn (fun a => n a t i) (Ioo 0 B) ∧
+        IntegrableOn (fun a => m a i * n a t i) (Ioo 0 B)) ∧
+      Tendsto (fun t => ρ t i) atTop (𝓝 0) ∧
       Tendsto (fun t => ∫ a in Ioo 0 B, n a t i) atTop (𝓝 0) := by
   classical
   obtain ⟨C, hC⟩ := hbound
   let K := nextGeneration B m Y
   let v (k : ℕ) := (K ^ k).mulVec C
+  have hdom {t : ℝ} (ht : B ≤ t) {w : ι → ℝ}
+      (hw : ∀ a ∈ Ioo 0 B, ρ (t - a) ≤ w) (a : ℝ) (ha : a ∈ Ioo 0 B) :
+      n a t ≤ (Y a).mulVec w := (hchar t ht a ha).trans (transport_mono (hY a ha) (hw a ha))
+  have hbirth {t : ℝ} (ht : B ≤ t) {w : ι → ℝ}
+      (hw : ∀ a ∈ Ioo 0 B, ρ (t - a) ≤ w) (i : ι) :=
+    integrate_linear_bound hm (hn t (hB.le.trans ht)) hKi (hdom ht hw) i
+      ((hmmeas i).mul (hnmeas t (hB.le.trans ht) i))
+  have hmass {t : ℝ} (ht : B ≤ t) {w : ι → ℝ}
+      (hw : ∀ a ∈ Ioo 0 B, ρ (t - a) ≤ w) (i : ι) :
+      IntegrableOn (fun a => n a t i) (Ioo 0 B) ∧
+        (∫ a in Ioo 0 B, n a t i) ≤ (nextGeneration B (fun _ _ => 1) Y).mulVec w i := by
+    simpa only [one_mul] using integrate_linear_bound (m := fun _ _ => 1)
+      (fun _ _ _ => zero_le_one) (hn t (hB.le.trans ht)) (by simpa only [one_mul] using hYi)
+      (hdom ht hw) i (by simpa only [one_mul] using hnmeas t (hB.le.trans ht) i)
   have hstep (k : ℕ) : ∀ t ≥ (k : ℝ) * B, ρ t ≤ v k := by
     induction k with
     | zero => simpa [v] using hC
@@ -110,10 +140,8 @@ theorem finite_lifespan_extinction {ι : Type*} [Fintype ι]
       have hkb := mul_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k) hB.le
       have htB : B ≤ t := by push_cast at ht; linarith
       rw [hrenew _ (hB.le.trans htB)]
-      have H := integrate_linear_bound hm (hn t (hB.le.trans htB)) hKi (v := v k) (by
-        intro a ha
-        exact (hchar _ htB a ha).trans (transport_mono (hY a ha) (ih (t - a) (by
-          have hb := ha.2; push_cast at ht; linarith)))) i
+      have H := (hbirth htB (w := v k) (fun a ha => ih (t - a) (by
+        have hb := ha.2; push_cast at ht; linarith)) i).2
       simpa only [v, mulVec_mulVec, ← pow_succ', K] using H
   have hv (i : ι) : Tendsto (fun k => v k i) atTop (𝓝 0) :=
     (summable_pow_mulVec_apply_of_spectralRadius_map_lt_one K hR C i).tendsto_atTop_zero
@@ -121,7 +149,10 @@ theorem finite_lifespan_extinction {ι : Type*} [Fintype ι]
     rw [hrenew t ht]; exact setIntegral_nonneg measurableSet_Ioo
       (fun a ha => mul_nonneg (hm a ha i) (hn t ht a ha i))
   intro i
-  constructor
+  refine ⟨fun t ht => ?_, ?_, ?_⟩
+  · have hw (a : ℝ) (ha : a ∈ Ioo 0 B) : ρ (t - a) ≤ C :=
+      hC _ (sub_nonneg.mpr (ha.2.le.trans ht))
+    exact ⟨(hmass ht hw i).1, (hbirth ht hw i).1⟩
   · apply Metric.tendsto_atTop.mpr
     intro ε hε
     obtain ⟨k, hk⟩ := ((hv i).eventually (Iio_mem_nhds hε)).exists
@@ -142,16 +173,11 @@ theorem finite_lifespan_extinction {ι : Type*} [Fintype ι]
     have hnt := setIntegral_nonneg (μ := volume) measurableSet_Ioo (fun a ha => hn' a ha i)
     rw [Real.dist_0_eq_abs, abs_of_nonneg hnt]
     apply lt_of_le_of_lt _ hk
-    have H' := integrate_linear_bound (Y := Y) (m := fun _ _ => 1) (B := B)
-      (fun _ _ _ => zero_le_one) hn' (by simpa using hYi) (v := v k) (by
-        intro a ha
-        exact (hchar _ htB a ha).trans (transport_mono (hY a ha) (hstep k (t - a) (by
-          linarith [ha.2])))) i
-    simpa only [one_mul, H] using H'
+    exact (hmass htB (fun a ha => hstep k (t - a) (by linarith [ha.2])) i).2
 
 /-- Newborns returned by a time-independent characteristic are the fertility-weighted age
 integrals of that characteristic, evaluated with the given constant newborn vector `x`.
-Hypotheses: `B` is the terminal age, `m` the fertility and `Φ(a,x)` the age response.
+Hypotheses: `B` is the integration cutoff, `m` the fertility and `Φ(a,x)` the age response.
 Sources: doi:10.1007/s00285-021-01701-3, §2.2, (10); arXiv:1608.04492v1, §3, (7). -/
 def newbornReturn {ι : Type*} (B : ℝ) (m : ℝ → ι → ℝ) (Φ : ℝ → (ι → ℝ) → ι → ℝ)
     (x : ι → ℝ) (i : ι) : ℝ := ∫ a in Ioo 0 B, m a i * Φ a x i
@@ -252,7 +278,8 @@ private lemma positive_transport {ι : Type*} [Fintype ι] [DecidableEq ι] {B C
 
 /-- For a nonnegative bounded-newborn solution of the finite-lifespan logistic patch model,
 `R₀ < 1` forces both the newborn vector and the total population to vanish componentwise in the
-limit. The linear comparison is deduced from the differential equations along characteristics.
+limit. At every time `t ≥ B`, both age slices are integrable. Linear comparison follows from
+the differential equations along characteristics.
 Hypotheses: finitely many patches; terminal age `B > 0`; Lebesgue integration on `(0,B)`.
 Hypotheses: `G = D - diag μ` has nonnegative off-diagonal entries and row sums bounded above by `C`.
 Hypotheses: the quadratic mortality coefficients `cᵢ = μᵢ/Lᵢ` and fertility `mᵢ` are nonnegative.
@@ -260,6 +287,8 @@ Hypotheses: `Y(0) = I`; each `Y(a)v` is continuous on `[0,B)` and solves `y′ =
 Hypotheses: entries `Yᵢⱼ` and `mᵢ Yᵢⱼ` are integrable on `(0,B)`.
 Hypotheses: `n(a,t)` is nonnegative and its newborn trace `ρ(t) = n(0,t)` is bounded above and
  equals the fertility integral at every `t ≥ 0`.
+Hypotheses: fertility and every nonnegative-time density slice are a.e. strongly measurable
+ in age on `(0,B)`, coordinatewise.
 Hypotheses: along every newborn characteristic `u(s) = n(s,d+s)` with `d ≥ 0`, `u` is continuous
  on `[0,B)` and `uᵢ′ = (G(s)u)ᵢ - cᵢ(s)uᵢ²` on `(0,B)`.
 Hypotheses: the complexified matrix with entries `∫ mᵢ Yᵢⱼ` has spectral radius less than one.
@@ -278,20 +307,25 @@ theorem logistic_extinction {ι : Type*} [Fintype ι] {B C : ℝ} (hB : 0 < B)
     (hiK : ∀ i j, IntegrableOn (fun a => m a i * Y a i j) (Ioo 0 B))
     (n : ℝ → ℝ → ι → ℝ) (ρ : ℝ → ι → ℝ)
     (hn : ∀ t ≥ 0, ∀ a ∈ Ioo 0 B, 0 ≤ n a t)
+    (hmmeas : ∀ i, AEStronglyMeasurable (fun a => m a i) (volume.restrict (Ioo 0 B)))
+    (hnmeas : ∀ t ≥ 0, ∀ i,
+      AEStronglyMeasurable (fun a => n a t i) (volume.restrict (Ioo 0 B)))
     (hn0 : ∀ t ≥ 0, n 0 t = ρ t) (hrenew : ∀ t ≥ 0, ∀ i, ρ t i = ∫ a in Ioo 0 B, m a i * n a t i)
     (hbound : ∃ M, ∀ t ≥ 0, ρ t ≤ M)
     (hODE : ∀ d ≥ 0, (∀ i, ContinuousOn (fun s => n s (d + s) i) (Ico 0 B)) ∧
       ∀ s ∈ Ioo 0 B, ∀ i, HasDerivAt (fun z => n z (d + z) i)
         ((G s).mulVec (n s (d + s)) i - c s i * (n s (d + s) i) ^ 2) s)
     (hR : spectralRadius ℂ ((nextGeneration B m Y).map Complex.ofReal) < 1) :
-    ∀ i, Tendsto (fun t => ρ t i) atTop (𝓝 0) ∧
+    ∀ i, (∀ t ≥ B, IntegrableOn (fun a => n a t i) (Ioo 0 B) ∧
+        IntegrableOn (fun a => m a i * n a t i) (Ioo 0 B)) ∧
+      Tendsto (fun t => ρ t i) atTop (𝓝 0) ∧
       Tendsto (fun t => ∫ a in Ioo 0 B, n a t i) atTop (𝓝 0) := by
   classical
   have hident : Y 0 = 1 := by
     ext i j; have h := congrFun (hY0 (Pi.single j 1)) i
     simpa [Pi.single_apply, Matrix.one_apply, eq_comm] using h
   apply finite_lifespan_extinction hB m Y hm (positive_transport hident hY hG hC)
-    hiY hiK n ρ hn hrenew hbound _ hR
+    hiY hiK n ρ hn hmmeas hnmeas hrenew hbound _ hR
   intro t ht a ha
   let d := t - a
   have hd : 0 ≤ d := sub_nonneg.mpr (ha.2.le.trans ht)
