@@ -17,7 +17,10 @@ import MathlibExt.InformationTheory.HammingBallVolume
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §3.3, Proposition 3.3.8, p. 66.
+version of August 26, 2025, §3.3, Proposition 3.3.8, p. 66, states the order estimate for
+small positive error probabilities. Its bounds (3.32)–(3.33), p. 67, also imply the ratio-one
+limit for fixed $q$. Here that limit is proved using an explicit remainder bound in nats and
+normalization by $\ln q$.
 -/
 
 namespace InformationTheory
