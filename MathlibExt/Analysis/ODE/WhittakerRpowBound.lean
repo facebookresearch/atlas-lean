@@ -135,14 +135,10 @@ private lemma vp_hasDerivAt (l : ℂ) (t : ℝ) :
 
 private lemma vm_hasDerivAt (l : ℂ) (t : ℝ) :
     HasDerivAt (vm l f) (-l * vm l f t + sfun ν l k t * Gf f t) t := by
-  have hG := Gf_hasDerivAt f hf t
-  have hH := Hf_hasDerivAt f hf' t
-  have h := (hG.const_mul (1 / 2 - l)).sub hH
-  have hode := hfeq (eA t) (eA_pos t)
-  refine (h.congr_deriv ?_)
-  unfold vm Gf Hf sfun
-  push_cast
-  linear_combination ((eB t : ℝ) : ℂ) * hode
+  have hvm : vm l f = vp (-l) f := by funext s; unfold vm vp; ring
+  have hs : sfun ν (-l) k t = sfun ν l k t := by unfold sfun; ring
+  have h := vp_hasDerivAt f hf hf' ν k hfeq (-l) t
+  rw [hvm]; rwa [hs] at h
 
 end derivs
 
@@ -246,6 +242,14 @@ private lemma norm_sfun_le (m₀ : ℝ) (hm₀ : ‖ν ^ 2 - l ^ 2‖ ≤ m₀) 
 
 private noncomputable def rate (m₀ : ℝ) (t : ℝ) : ℝ := 2 * |l.re| + 2 * ‖l‖⁻¹ * mfun k m₀ t
 
+/-- For `l ≠ 0`, `2 ‖Gf f t‖ ≤ ‖l‖⁻¹ (‖vp l f t‖ + ‖vm l f t‖)`, since
+`vp l f t - vm l f t = 2 l Gf f t`. -/
+private lemma two_norm_Gf_le (hl : l ≠ 0) (t : ℝ) :
+    2 * ‖Gf f t‖ ≤ ‖l‖⁻¹ * (‖vp l f t‖ + ‖vm l f t‖) := by
+  rw [le_inv_mul_iff₀ (norm_pos_iff.mpr hl), mul_left_comm ‖l‖ (2 : ℝ)]
+  simpa only [vp_sub_vm, norm_mul, Complex.norm_two, mul_assoc] using
+    (norm_sub_le (vp l f t) (vm l f t))
+
 include hf hf' hfeq in
 private lemma Efun_hasDerivAt_le (hl : l ≠ 0) (m₀ : ℝ) (hm₀ : ‖ν ^ 2 - l ^ 2‖ ≤ m₀) (t : ℝ) :
     ∃ E' : ℝ, HasDerivAt (Efun l f) E' t ∧ E' ≤ rate l k m₀ t * Efun l f t := by
@@ -263,15 +267,7 @@ private lemma Efun_hasDerivAt_le (hl : l ≠ 0) (m₀ : ℝ) (hm₀ : ‖ν ^ 2 
   have hS := norm_sfun_le ν l k m₀ hm₀ t
   have hS0 : 0 ≤ ‖sfun ν l k t‖ := norm_nonneg _
   have hLi : 0 ≤ ‖l‖⁻¹ := inv_nonneg.mpr (norm_nonneg _)
-  have hl0 : 0 < ‖l‖ := norm_pos_iff.mpr hl
-  have hg : 2 * ‖Gf f t‖ ≤ ‖l‖⁻¹ * (‖vp l f t‖ + ‖vm l f t‖) := by
-    have h1 : ‖vp l f t - vm l f t‖ ≤ ‖vp l f t‖ + ‖vm l f t‖ := norm_sub_le _ _
-    rw [vp_sub_vm, norm_mul, norm_mul] at h1
-    have h2 : ‖(2 : ℂ)‖ = 2 := by simp
-    rw [h2] at h1
-    have h3 := mul_le_mul_of_nonneg_left h1 hLi
-    calc 2 * ‖Gf f t‖ = ‖l‖⁻¹ * (2 * ‖l‖ * ‖Gf f t‖) := by field_simp
-      _ ≤ ‖l‖⁻¹ * (‖vp l f t‖ + ‖vm l f t‖) := h3
+  have hg := two_norm_Gf_le l f hl t
   have hmain := rate_bound ‖vp l f t‖ ‖vm l f t‖ ‖Gf f t‖ ‖sfun ν l k t‖ (mfun k m₀ t) l.re ‖l‖⁻¹
     ((vp l f t).re * w.re + (vp l f t).im * w.im) ((vm l f t).re * w.re + (vm l f t).im * w.im)
     (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) hS0 hS hLi hg (by rw [← hwn]; exact hcp) (by
@@ -382,15 +378,7 @@ private theorem engine (hl : l ≠ 0) (m₀ : ℝ) (hm₀ : ‖ν ^ 2 - l ^ 2‖
   have hfy_sq : ‖f y‖ ^ 2 = y * ‖Gf f t‖ ^ 2 := by
     rw [hGn, mul_pow, ← hAt, ← mul_assoc, eA_mul_eB_sq, one_mul]
   have hE := Efun_le ν l k f hf hf' hfeq hl m₀ hm₀ ht
-  have hgl : 2 * ‖Gf f t‖ ≤ ‖l‖⁻¹ * (‖vp l f t‖ + ‖vm l f t‖) := by
-    have h1 : ‖vp l f t - vm l f t‖ ≤ ‖vp l f t‖ + ‖vm l f t‖ := norm_sub_le _ _
-    rw [vp_sub_vm, norm_mul, norm_mul] at h1
-    have h2 : ‖(2 : ℂ)‖ = 2 := by simp
-    rw [h2] at h1
-    have h3 := mul_le_mul_of_nonneg_left h1 hLi
-    have hl0 : 0 < ‖l‖ := norm_pos_iff.mpr hl
-    calc 2 * ‖Gf f t‖ = ‖l‖⁻¹ * (2 * ‖l‖ * ‖Gf f t‖) := by field_simp
-      _ ≤ ‖l‖⁻¹ * (‖vp l f t‖ + ‖vm l f t‖) := h3
+  have hgl := two_norm_Gf_le l f hl t
   have hEt : Efun l f t = ‖vp l f t‖ ^ 2 + ‖vm l f t‖ ^ 2 := by unfold Efun; rw [nsq_eq, nsq_eq]
   have hGsq : ‖Gf f t‖ ^ 2 ≤ ‖l‖⁻¹ * ‖l‖⁻¹ / 2 * Efun l f t := by
     rw [hEt]
