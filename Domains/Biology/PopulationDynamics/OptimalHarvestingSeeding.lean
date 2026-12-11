@@ -139,6 +139,29 @@ noncomputable def hjbResidual {d : ℕ} (b : (Fin d → ℝ) → Fin d → ℝ)
   (∑ i, b x i * p i) + (∑ i, ∑ j, (∑ k, σ x i k * σ x j k) * h j i) / 2 - δ * φ x +
     ∑ i, (μ i * max (f x i - p i) 0 + lam i * max (p i - g x i) 0)
 
+/-- For any finite set of species indexed by `Fin d`, nonnegative harvest and seeding caps,
+and `f(x) ≤ g(x)`, the HJB residual equals the discounted generator plus the supremum in
+(2.18) over `[-μ, lam]`. The gradient and Hessian are the Fréchet derivatives in the standard
+coordinate directions. The equality of the two expressions uses no regularity; their diffusion
+generator interpretation applies to twice differentiable tests at interior states.
+
+Sources: Hening and Tran, [§2, (2.4) and (2.18)](https://arxiv.org/abs/1911.00734);
+the supremum formula follows from the attained bounded-rate maximum. -/
+theorem hjbResidual_eq_controlSup {d : ℕ} (b : (Fin d → ℝ) → Fin d → ℝ)
+    (σ : (Fin d → ℝ) → Fin d → Fin d → ℝ) (δ : ℝ) {μ lam : Fin d → ℝ}
+    (f g : (Fin d → ℝ) → Fin d → ℝ) (φ : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ)
+    (hμ : 0 ≤ μ) (hl : 0 ≤ lam) (hfg : f x ≤ g x) :
+    let e := fun i : Fin d => Pi.single i (1 : ℝ)
+    let p := fun i => fderiv ℝ φ x (e i)
+    let h := fun i j => fderiv ℝ (fderiv ℝ φ) x (e i) (e j)
+    hjbResidual b σ δ μ lam f g φ x = (∑ i, b x i * p i) +
+      (∑ i, ∑ j, (∑ k, σ x i k * σ x j k) * h j i) / 2 - δ * φ x +
+      sSup ((fun q : Fin d → ℝ => ∑ i, controlTerm (f x i) (g x i) (p i) (q i)) ''
+        Set.Icc (-μ) lam) := by
+  dsimp only
+  have hg := (boundedRateMaximum (fun i => fderiv ℝ φ x (Pi.single i 1)) hμ hl hfg).2.2
+  simp only [hjbResidual, hg.isLUB.csSup_eq ⟨_, hg.1⟩]
+
 /-- For finitely many species at `x`, assume `δ ≥ 0`, the fixed prices `fᵢ` are nonnegative,
 `zᵢ ≤ U` for every `i`, and the drift sum `∑ᵢ (bᵢ - δ(xᵢ - U))fᵢ` is strictly negative.
 Then the same sum with `zᵢ` in place of `U` is strictly negative. In particular this applies
@@ -185,8 +208,9 @@ coordinates under `P` and its vector increments after `s` are independent of `F 
 and noise are locally Lipschitz on the closed orthant and vanish at zero. From each nonnegative
 initial state there is a global nonnegative uncontrolled solution, unique up to
 indistinguishability; from strictly positive starts it stays strictly positive. On the closed
-orthant `f, g` are continuous and non-increasing in the product order and `0 < fᵢ(x) < gᵢ(x)` for each species.
-The probability and usual-filtration conditions are supplied separately in the targets.
+orthant `f, g` are continuous and non-increasing in the product order, with
+`0 < fᵢ(x) < gᵢ(x)` for each species. The probability and usual-filtration conditions are
+supplied separately in the targets.
 
 Sources: Hening and Tran, [§2, (2.1) and Assumption 2.1](https://arxiv.org/abs/1911.00734).
 The strict-positivity statement concerns starts in the open orthant, not the absorbing origin. -/
