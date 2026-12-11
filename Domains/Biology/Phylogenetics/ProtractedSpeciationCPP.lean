@@ -18,19 +18,20 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Good and representative species under protracted speciation
+# Node-depth inverse tails and representative excursions under protracted speciation
 
 Look backwards from the sampling time. For a single incipient or good founder, `p` and `q`
 are the respective probabilities of no good tip. At horizon zero these are **one and zero**.
-We differentiate the two first-event recursions, then solve the good-tip inverse-tail equation
-at constant rates. In the variables `X = (1-p)W` and `Y = (1-q)W` the equations are linear.
+For the absence of *any* extant tip the initial probabilities are instead **zero and zero**.
+The two founder-absence pairs solve the same backward equations with different initial values.
+In the variables `X = (1-p)W` and `Y = (1-q)W` the system is linear.
 
 For representative tips we distinguish the first extant descendant from the first *eligible*
 extant descendant. The product-law calculation starts from independent marked excursions;
 it does not assert the contour representation of the underlying branching tree.
 
 Reference: A. Lambert, H. Morlon and R. S. Etienne, *The reconstructed tree in the lineage-based
-model of protracted speciation*, arXiv:1301.5512v1, §§2 and 6.
+model of protracted speciation*, arXiv:1301.5512v1, §§2, 5 and 6.
 -/
 
 @[expose] public section
@@ -113,18 +114,19 @@ theorem good_backward_equations {b l m d p q : ℝ → ℝ}
     apply (h.congr_of_mem h₂ ht).congr_deriv
     rw [← h₂ ht]; ring
 
-/-- `exp(∫₀ʸ b(s)(1−p(s)) ds)`, the reciprocal of the zero-event probability in Eq. (21).
-In the Markov model `b` is the common birth rate, `p` the incipient founder's probability of
-no good descendant, and `y ≥ 0`. The expression is defined for arbitrary real functions and
+/-- `exp(∫₀ʸ b(s)(1−p(s)) ds)`, the reciprocal of the zero-event probability.
+For backward time `y ≥ 0` in the Markov model, `b` is the common birth rate. If `p` is the
+incipient founder's probability of no extant tip this is `W`; if `p` is its probability of no
+good extant tip this is `Wᵍ`. The expression is defined for arbitrary real functions and
 oriented intervals; the stochastic interpretation presupposes an integrable intensity.
 
-Sources: Lambert, Morlon & Etienne, arXiv:1301.5512v1, §6.2, Eq. (21). -/
-noncomputable def goodInverseTail (b p : ℝ → ℝ) (y : ℝ) : ℝ :=
+Sources: Lambert, Morlon & Etienne, arXiv:1301.5512v1, §§5.2 and 6.2, Eqs. (9) and (21). -/
+noncomputable def inverseTailFromAbsence (b p : ℝ → ℝ) (y : ℝ) : ℝ :=
   exp (∫ s in (0 : ℝ)..y, b s * (1 - p s))
 
 private lemma tail_deriv {b p : ℝ → ℝ} (hb : ContinuousOn b (Ici 0)) (hp : ContinuousOn p (Ici 0))
-    {t : ℝ} (ht : 0 ≤ t) : HasDerivWithinAt (goodInverseTail b p)
-      (goodInverseTail b p t * (b t * (1 - p t))) (Ici 0) t :=
+    {t : ℝ} (ht : 0 ≤ t) : HasDerivWithinAt (inverseTailFromAbsence b p)
+      (inverseTailFromAbsence b p t * (b t * (1 - p t))) (Ici 0) t :=
   (primitive_deriv (hb.mul (continuousOn_const.sub hp)) ht).exp
 
 /-- For real coefficients `b, λ, m, d` set `ν=λ+m`. Given characteristic roots `α<β`
@@ -155,20 +157,19 @@ private lemma same_of_deriv {f g v : ℝ → ℝ}
 
 private lemma eigenmode {b l n d r : ℝ} {X Y : ℝ → ℝ} (hr : (r + d) * (r + n - b) = b * l)
     (hX : ∀ t ≥ 0, HasDerivWithinAt X ((b - n) * X t + l * Y t) (Ici 0) t)
-    (hY : ∀ t ≥ 0, HasDerivWithinAt Y (b * X t - d * Y t) (Ici 0) t)
-    (hx : X 0 = 0) (hy : Y 0 = 1) :
-    ∀ t ≥ 0, (r + d) * X t + l * Y t = l * exp (r * t) := by
+    (hY : ∀ t ≥ 0, HasDerivWithinAt Y (b * X t - d * Y t) (Ici 0) t) :
+    ∀ t ≥ 0, (r + d) * X t + l * Y t = ((r + d) * X 0 + l * Y 0) * exp (r * t) := by
   let L t := (r + d) * X t + l * Y t
   have hL (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt L (r * L t) (Ici 0) t := by
     apply (((hX t ht).const_mul (r + d)).add ((hY t ht).const_mul l)).congr_deriv
     dsimp [L]; linear_combination -X t * hr
-  have hconst : EqOn (fun t => L t * exp (-r * t)) (fun _ => l) (Ici 0) := by
+  have hconst : EqOn (fun t => L t * exp (-r * t)) (fun _ => L 0) (Ici 0) := by
     apply same_of_deriv (v := fun _ => 0)
     · intro t ht
       apply ((hL t ht).mul (expMode (-r) t).hasDerivWithinAt).congr_deriv
       ring
-    · exact fun t _ => hasDerivWithinAt_const t _ l
-    · simp [L, hx, hy]
+    · exact fun t _ => hasDerivWithinAt_const t _ (L 0)
+    · simp
   intro t ht
   have h := congrArg (· * exp (r * t)) (hconst ht)
   simpa [mul_assoc, ← Real.exp_add, neg_mul] using h
@@ -191,6 +192,36 @@ private lemma scaleFormula_deriv {b l m d α β : ℝ} (ha : α ≠ 0) (hab : α
     apply (h.const_add (d * (l + m - b) / (α * β))).congr_deriv
     field_simp
 
+private lemma inverseTail_mode_deriv {b l m d α β : ℝ} {p q : ℝ → ℝ}
+    (hab : α < β) (hs : α + β = b - (l + m) - d) (hp : α * β = d * (l + m - b) - b * l)
+    (hq₀ : q 0 = 0)
+    (h₁ : ∀ t ≥ 0, HasDerivWithinAt p
+      (-(l + m + b) * p t + l * q t + m + b * p t ^ 2) (Ici 0) t)
+    (h₂ : ∀ t ≥ 0, HasDerivWithinAt q (-(d + b) * q t + d + b * p t * q t) (Ici 0) t)
+    (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt (inverseTailFromAbsence (fun _ => b) p)
+      (b * (((β + d) * (1 - p 0) + l) * exp (β * t) -
+        ((α + d) * (1 - p 0) + l) * exp (α * t)) / (β - α)) (Ici 0) t := by
+  let W := inverseTailFromAbsence (fun _ => b) p
+  let X t := (1 - p t) * W t
+  let Y t := (1 - q t) * W t
+  have hW (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt W (W t * (b * (1 - p t))) (Ici 0) t :=
+    tail_deriv continuousOn_const (fun u hu => (h₁ u hu).continuousWithinAt) ht
+  have hX (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt X ((b - (l + m)) * X t + l * Y t) (Ici 0) t := by
+    apply (((h₁ t ht).const_sub 1).mul (hW t ht)).congr_deriv
+    dsimp only [X, Y]; ring
+  have hY (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt Y (b * X t - d * Y t) (Ici 0) t := by
+    apply (((h₂ t ht).const_sub 1).mul (hW t ht)).congr_deriv
+    dsimp only [X, Y]; ring
+  have hx : X 0 = 1 - p 0 := by simp [X, W, inverseTailFromAbsence]
+  have hy : Y 0 = 1 := by simp [Y, W, inverseTailFromAbsence, hq₀]
+  have ea := eigenmode (r := α) (by linear_combination α * hs - hp) hX hY t ht
+  have eb := eigenmode (r := β) (by linear_combination β * hs - hp) hX hY t ht
+  apply (hW t ht).congr_deriv
+  apply (eq_div_iff (sub_pos.mpr hab).ne').2
+  calc
+    _ = b * (((β + d) * X t + l * Y t) - ((α + d) * X t + l * Y t)) := by dsimp [X]; ring
+    _ = _ := by rw [ea, eb, hx, hy, mul_one]
+
 /-- Assume real constant coefficients and the two corrected backward ODEs on `[0,∞)` with
 `p(0)=1, q(0)=0`. Suppose `α<β` and `α<0` are characteristic roots, specified by their sum
 `b−(λ+m)−d` and product `d(λ+m−b)−bλ`. Then the integral inverse tail of Eq. (21) equals
@@ -205,34 +236,14 @@ theorem goodInverseTail_eq_formula {b l m d α β : ℝ} {p q : ℝ → ℝ}
     (h₁ : ∀ t ≥ 0, HasDerivWithinAt p
       (-(l + m + b) * p t + l * q t + m + b * p t ^ 2) (Ici 0) t)
     (h₂ : ∀ t ≥ 0, HasDerivWithinAt q (-(d + b) * q t + d + b * p t * q t) (Ici 0) t) :
-    EqOn (goodInverseTail (fun _ => b) p) (goodScaleFormula b l m d α β) (Ici 0) := by
-  let W := goodInverseTail (fun _ => b) p
-  let X t := (1 - p t) * W t
-  let Y t := (1 - q t) * W t
-  have hW (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt W (W t * (b * (1 - p t))) (Ici 0) t :=
-    tail_deriv continuousOn_const (fun u hu => (h₁ u hu).continuousWithinAt) ht
-  have hX (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt X ((b - (l + m)) * X t + l * Y t) (Ici 0) t := by
-    apply (((h₁ t ht).const_sub 1).mul (hW t ht)).congr_deriv
-    dsimp only [X, Y]; ring
-  have hY (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt Y (b * X t - d * Y t) (Ici 0) t := by
-    apply (((h₂ t ht).const_sub 1).mul (hW t ht)).congr_deriv
-    dsimp only [X, Y]; ring
-  have hW₀ : W 0 = 1 := by simp [W, goodInverseTail]
-  have hx : X 0 = 0 := by simp [X, hp₀]
-  have hy : Y 0 = 1 := by simp [Y, hq₀, hW₀]
-  have ea := eigenmode (r := α) (by linear_combination α * hs - hp) hX hY hx hy
-  have eb := eigenmode (r := β) (by linear_combination β * hs - hp) hX hY hx hy
+    EqOn (inverseTailFromAbsence (fun _ => b) p) (goodScaleFormula b l m d α β) (Ici 0) := by
   apply same_of_deriv (v := fun t => b * l * (exp (β * t) - exp (α * t)) / (β - α))
   · intro t ht
-    apply (hW t ht).congr_deriv
-    apply (eq_div_iff (sub_pos.mpr hab).ne').2
-    change W t * (b * (1 - p t)) * (β - α) = _
-    calc
-      _ = b * (((β + d) * X t + l * Y t) - ((α + d) * X t + l * Y t)) := by dsimp [X]; ring
-      _ = _ := by rw [ea t ht, eb t ht]; ring
+    apply (inverseTail_mode_deriv hab hs hp hq₀ h₁ h₂ t ht).congr_deriv
+    rw [hp₀]; ring
   · exact fun t _ => (scaleFormula_deriv ha.ne hab t).hasDerivWithinAt
-  · change W 0 = _
-    rw [hW₀]; by_cases hz : β = 0
+  · simp only [inverseTailFromAbsence, intervalIntegral.integral_same, Real.exp_zero]
+    by_cases hz : β = 0
     · simp [goodScaleFormula, hz]
     · simp only [goodScaleFormula, ite_eq_right hz, mul_zero, Real.exp_zero, mul_one]
       rw [show d * (l + m - b) = α * β + b * l by linarith [hp]]
@@ -240,6 +251,55 @@ theorem goodInverseTail_eq_formula {b l m d α β : ℝ} {p q : ℝ → ℝ}
       have hdiff := (sub_pos.mpr hab).ne'
       field_simp
       ring
+
+/-- Write `ν=λ+m` for the total incipient-stage exit rate. For the common birth rate `b`,
+completion rate `λ`, incipient and good death rates `m,d`, and distinct nonzero roots `α<β`,
+the noncritical all-species expression is `dν/(αβ) + b(α+λ+d)e^(αy)/(α(α−β)) +
+b(β+λ+d)e^(βy)/(β(β−α))`. Defined on all reals with totalized division, it describes the
+all-species inverse tail only under the backward equations and root hypotheses below.
+
+Sources: Lambert, Morlon & Etienne, arXiv:1301.5512v1, Proposition 5.1, Eq. (13). -/
+noncomputable def allScaleFormula (b l m d α β y : ℝ) : ℝ :=
+  d * (l + m) / (α * β) + b * (α + l + d) / (α * (α - β)) * exp (α * y) +
+    b * (β + l + d) / (β * (β - α)) * exp (β * y)
+
+/-- Given constant real coefficients, let `p,q` solve the two backward equations on `[0,∞)`
+with `p(0)=q(0)=0`, the terminal absence probabilities for **all** extant tips. Let `α<0`
+and `α<β` with `α+β=b−(λ+m)−d` and `αβ=d(λ+m−b)−bλ`. Assume `d(λ+m−b)−bλ ≠ 0`.
+Then the integral inverse tail of Eq. (9) agrees with the three-term exponential formula
+`allScaleFormula` on the entire nonnegative half-line. No initial slope is assumed.
+
+Sources: Lambert, Morlon & Etienne, arXiv:1301.5512v1, §§5.2–5.3, Eqs. (9)–(10),
+Proposition 5.1, Eq. (13). -/
+theorem allInverseTail_eq_formula {b l m d α β : ℝ} {p q : ℝ → ℝ}
+    (ha : α < 0) (hab : α < β) (hs : α + β = b - (l + m) - d)
+    (hp : α * β = d * (l + m - b) - b * l) (hn : d * (l + m - b) - b * l ≠ 0)
+    (hp₀ : p 0 = 0) (hq₀ : q 0 = 0)
+    (h₁ : ∀ t ≥ 0, HasDerivWithinAt p
+      (-(l + m + b) * p t + l * q t + m + b * p t ^ 2) (Ici 0) t)
+    (h₂ : ∀ t ≥ 0, HasDerivWithinAt q (-(d + b) * q t + d + b * p t * q t) (Ici 0) t) :
+    EqOn (inverseTailFromAbsence (fun _ => b) p) (allScaleFormula b l m d α β) (Ici 0) := by
+  have hα := ha.ne
+  have hβ : β ≠ 0 := fun h => hn (by simpa [h] using hp.symm)
+  have hβα := (sub_pos.mpr hab).ne'
+  have hαβ := sub_ne_zero.mpr hab.ne
+  apply same_of_deriv (v := fun t =>
+    b * ((β + l + d) * exp (β * t) - (α + l + d) * exp (α * t)) / (β - α))
+  · intro t ht
+    apply (inverseTail_mode_deriv hab hs hp hq₀ h₁ h₂ t ht).congr_deriv
+    rw [hp₀]; ring
+  · intro t _
+    have h := ((expMode α t).const_mul (b * (α + l + d) / (α * (α - β)))).const_add
+      (d * (l + m) / (α * β))
+    have k := (expMode β t).const_mul (b * (β + l + d) / (β * (β - α)))
+    apply (h.add k).hasDerivWithinAt.congr_deriv
+    field_simp
+    ring
+  · simp only [inverseTailFromAbsence, intervalIntegral.integral_same, Real.exp_zero,
+      allScaleFormula, mul_zero, mul_one]
+    rw [show d * (l + m) = α * β + b * (d + l) by linear_combination -hp]
+    field_simp
+    ring
 
 /-- With `b=λ=1, m=d=2` the roots are `−3,−1`. The right derivative of the noncritical
 formula at zero is zero. For every `p` continuous on `[0,∞)` with the *printed* value
@@ -251,14 +311,16 @@ the incompatibility at these rates is derived here. -/
 theorem printed_initial_value_contradiction {p : ℝ → ℝ} (hc : ContinuousOn p (Ici 0))
     (h₀ : p 0 = 0) :
     derivWithin (goodScaleFormula 1 1 2 2 (-3) (-1)) (Ici 0) 0 = 0 ∧
-    derivWithin (goodInverseTail (fun _ => 1) p) (Ici 0) 0 = 1 ∧
-    ¬ EqOn (goodInverseTail (fun _ => 1) p) (goodScaleFormula 1 1 2 2 (-3) (-1)) (Ici 0) := by
+    derivWithin (inverseTailFromAbsence (fun _ => 1) p) (Ici 0) 0 = 1 ∧
+    ¬ EqOn (inverseTailFromAbsence (fun _ => 1) p)
+      (goodScaleFormula 1 1 2 2 (-3) (-1)) (Ici 0) := by
   have h := scaleFormula_deriv (b := 1) (l := 1) (m := 2) (d := 2)
     (α := -3) (β := -1) (by norm_num) (by norm_num) 0
   have h' : HasDerivWithinAt (goodScaleFormula 1 1 2 2 (-3) (-1)) 0 (Ici 0) 0 := by
     simpa using h.hasDerivWithinAt
-  have k : HasDerivWithinAt (goodInverseTail (fun _ => 1) p) 1 (Ici 0) 0 := by
-    simpa [goodInverseTail, h₀] using tail_deriv (b := fun _ => 1) continuousOn_const hc le_rfl
+  have k : HasDerivWithinAt (inverseTailFromAbsence (fun _ => 1) p) 1 (Ici 0) 0 := by
+    simpa [inverseTailFromAbsence, h₀] using
+      tail_deriv (b := fun _ => 1) continuousOn_const hc le_rfl
   have hu := uniqueDiffOn_Ici (0 : ℝ) 0 (show (0 : ℝ) ∈ Ici 0 from le_rfl)
   refine ⟨h'.derivWithin hu, k.derivWithin hu, fun he => ?_⟩
   have bad := (h'.congr_of_mem he (show (0 : ℝ) ∈ Ici 0 from le_rfl)).derivWithin hu
