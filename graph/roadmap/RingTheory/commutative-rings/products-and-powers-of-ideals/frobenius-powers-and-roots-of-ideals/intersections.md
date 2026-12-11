@@ -17,12 +17,11 @@ The index set is not required to be finite.
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-ideal-criterion.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Expansion
 
-A finite projective module over a Noetherian ring commutes with intersections of ideal multiples in the sense of Lemma 2.3. One needs this for $R$ as a module via the Frobenius iterate.
+Lemma 2.3 reduces the intersection identity for a finite projective module to the finite free case by taking a direct summand. Its application here needs $R$, with scalars acting through the Frobenius iterate, to be finite projective; flatness alone is not the arbitrary-intersection argument.
 
 ## Related results
 
