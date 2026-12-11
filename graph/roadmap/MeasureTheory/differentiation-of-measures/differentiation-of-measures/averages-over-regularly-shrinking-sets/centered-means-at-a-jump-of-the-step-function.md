@@ -11,7 +11,6 @@ Nevertheless zero is not a Lebesgue point: there is no $a\in\mathbb R$ for which
 ## Depends on
 
 - [Lebesgue measure on the real line](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): a centered interval of radius $r$ has Lebesgue length $2r$.
-- [The space $L^p$ of a measure](../../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): a Lebesgue point is tested by averages of absolute deviations of a locally integrable function.
 
 ## Proof depends on
 
