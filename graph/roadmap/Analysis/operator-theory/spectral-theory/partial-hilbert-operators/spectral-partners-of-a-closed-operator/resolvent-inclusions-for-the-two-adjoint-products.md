@@ -1,0 +1,24 @@
+# Resolvent inclusions for the two adjoint products
+
+Let $H_0=A^*A$ and $H_1=AA^*$ for a densely defined closed $A$. Write $R_j(z)=(H_j-zI)^{-1}$. At every nonzero $z$ belonging to both resolvent sets,
+
+$$z^{-1}\big(A R_0(z) A^*-I\big)\ \subseteq\ R_1(z),\qquad z^{-1}\big(A^* R_1(z) A-I\big)\ \subseteq\ R_0(z).$$
+
+The inclusions mean agreement on the natural domains of the displayed composites, not an assertion that the unbounded outer factors may be applied to all vectors.
+
+## Depends on
+
+- [The two adjoint products and their zero modes](the-two-adjoint-products-and-their-zero-modes.md)
+- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+
+## Proof depends on
+
+- [Unitary equivalence off the two nullspaces](unitary-equivalence-off-the-two-nullspaces.md): transport the restriction to the orthogonal complement by the polar isometry.
+- [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md)
+- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md): split the target into its zero spectral subspace and its orthogonal complement.
+- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): the resolvent acts on the zero spectral subspace by $-1/z$; on the complement use $s/(s-z)-1=z/(s-z)$.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=226), 2nd ed., AMS Graduate Studies in Mathematics 157, §8.4, Theorem 8.6, (8.50), p. 214, with the decomposition into the zero eigenspace and its complement on p. 215; §2.4, (2.69)–(2.71), p. 83, for the sign of the resolvent.
