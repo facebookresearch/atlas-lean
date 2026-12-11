@@ -127,7 +127,7 @@ theorem IsRuling.reflect {a : ℝ} (hfg : ∀ p ∈ strip, f (glide a p) = f p) 
   have hg : AffineMap.lineMap (!₂[0, y₁ + a] : ℝ²) !₂[1, y₀ + a] t =
       glide a (AffineMap.lineMap (!₂[0, y₀] : ℝ²) !₂[1, y₁] (1 - t)) := by
     rw [lineMap_vec2, lineMap_vec2, glide_vec2]
-    congr 2 <;> ring
+    congr 2 <;> ring_nf
   have h0 : f !₂[0, y₁ + a] = f !₂[1, y₁] := by
     rw [← hfg _ (vec2_mem_strip (by norm_num) y₁), glide_vec2, sub_self]
   have h1 : f !₂[1, y₀ + a] = f !₂[0, y₀] := by
@@ -214,13 +214,13 @@ private theorem upEnv_add {h : ℝ → ℝ} {a : ℝ} (hC : C.Nonempty)
   · have h1 := ciInf_le (bddBelow_upEnv hC hg (x + a)) ⟨c + a, hCa c c.2⟩
     simp only [upEnv, hgh c c.2] at h1 ⊢
     convert h1 using 3
-    ring
+    ring_nf
   · have h1 := ciInf_le (bddBelow_upEnv hC hh x) ⟨c - a, hCa' c c.2⟩
     have h2 := hgh (c - a) (hCa' c c.2)
     simp only [sub_add_cancel] at h2
     simp only [upEnv, ← h2] at h1 ⊢
     convert h1 using 3
-    ring
+    ring_nf
 
 end Envelope
 
