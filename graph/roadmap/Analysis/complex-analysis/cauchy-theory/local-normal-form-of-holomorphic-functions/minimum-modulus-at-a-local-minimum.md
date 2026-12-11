@@ -16,4 +16,4 @@ Let $U\subseteq\mathbb C$ be open and connected, and let $f:U\to\mathbb C$ be ho
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, Corollary 8.2.6, p. 127; §8.4, Exercise 8.4.12, p. 134.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, Corollary 8.2.6, p. 127; its proof is posed as an exercise in §8.4, Exercise 8.4.12, p. 134.
