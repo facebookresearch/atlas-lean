@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
+public import Batteries.Data.List.Basic
+public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
 
 /-!
 # Duplication and loss at an SPR regraft
@@ -61,7 +62,7 @@ Sources: M. S. Bansal, J. G. Burleigh and O. Eulenstein, BMC Bioinformatics 11 (
 S42, Definitions 1–5, doi:10.1186/1471-2105-11-S1-S42. -/
 def scoreAt? {α : Type*} [DecidableEq α] (s g : PlaneTree α) (p : List Bool) :
     Option (Nat × Nat × Nat) :=
-  match restrictTree (fun a => decide (a ∈ g.leaves)) s, subtreeAt p g with
+  match restrictTree (fun a => decide (a ∈ g.leaves)) s, g.subtreeAt p with
   | some t, some h => (evaluate t h).map fun (_, d, l, localL) => (d, l, localL)
   | _, _ => none
 where
@@ -72,34 +73,28 @@ where
       | some l', some r' => some (.node l' r')
       | l', none => l'
       | none, r' => r'
-  subtreeAt : List Bool → PlaneTree α → Option (PlaneTree α)
-    | [], t => some t
-    | false :: q, .node l _ => subtreeAt q l
-    | true :: q, .node _ r => subtreeAt q r
-    | _ :: _, .leaf _ => none
   leafAddress (a : α) : PlaneTree α → Option (List Bool)
     | .leaf b => if a = b then some [] else none
     | .node l r =>
       match leafAddress a l with
       | some q => some (false :: q)
       | none => (leafAddress a r).map (true :: ·)
-  commonPath : List Bool → List Bool → List Bool
-    | a :: q, b :: r => if a = b then a :: commonPath q r else []
-    | _, _ => []
   evaluate (t : PlaneTree α) : PlaneTree α → Option (List Bool × Nat × Nat × Nat)
     | .leaf a => do return (← leafAddress a t, 0, 0, 0)
     | .node l r => do
       let (b, db, lb, _) ← evaluate t l
       let (c, dc, lc, _) ← evaluate t r
-      let a := commonPath b c
+      let a := (List.takeWhile₂ (· == ·) b c).1
       let dup := if a = b ∨ a = c then 1 else 0
       let loss := forkLoss b c
       return (a, db + dc + dup, lb + lc + loss, loss)
 
-/-- For arbitrary addresses `r` and `a`, consider the mixed gene fork whose child images lie
-at `r` in the red subtree `R` and `a` in `A`. Moving `R` from `(R,(A,B))` to `(A,(R,B))`
-leaves its local loss unchanged: one root-to-image distance grows by one and the other shrinks
-by one, and both images remain strictly below their LCA.
+/-- For arbitrary addresses `r` and `a`, consider a mixed gene fork whose child images lie
+at `r` in the red subtree `R` and `a` in `A`. Suppose that the whole gene tree also samples
+at least one species in `B`, so that `(R,(A,B))` and `(A,(R,B))` are the leaf-induced
+species-tree shapes before and after regrafting `R` above `B`. The fork's local loss is
+unchanged: one root-to-image distance grows by one and the other shrinks by one, and both
+images remain strictly below their LCA.
 
 Sources: Derived here from Bansal, Burleigh and Eulenstein, BMC Bioinformatics 11 (2010),
 S42, Definitions 4 and 7; compare Lemma 8(1), doi:10.1186/1471-2105-11-S1-S42. -/
