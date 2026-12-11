@@ -32,7 +32,9 @@ private def hybrid : tri.Reticulation :=
 
 private lemma hybrid_unique (j : tri.Reticulation) : j = hybrid := by
   have h : ∀ v : Fin 5, Fintype.card {e // tri.tgt e = v} = 2 → v = 2 := by decide
-  exact Subtype.ext (h j.1 (Nat.card_eq_fintype_card ▸ j.2))
+  have hj := j.2
+  rw [Nat.card_eq_fintype_card] at hj
+  exact Subtype.ext (h j.1 hj)
 
 private def direct (j : tri.Reticulation) : {e // tri.tgt e = j.1} :=
   ⟨1, by rw [hybrid_unique j]; rfl⟩
