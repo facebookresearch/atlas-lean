@@ -1390,7 +1390,12 @@ class Git:
 # --------------------------------------------------------------------------------------------------
 # Lean declarations
 
-_TOP_LEVEL = re.compile(r'«[^»\n]*»|/-|--[^\n]*|(?<![\w.\'])r#*"|"(?:[^"\\]|\\[\s\S])*"|\'"\'|\'\\"\'')  # «-- a name»
+# Lean's opaque tokens, each kept whole so that no `--` or `/-` inside one opens a comment: a guillemet name («-- a
+# name», also after a backtick), a block comment's start, a line comment, a raw string's start, a string, and a char
+# literal ('"', '\\', '«', ...; a quote after a name character is part of the name, as in h'). A lone `"` or `«`
+# that no rule completes is an unterminated literal: strip_comments then fails rather than guess where the code is.
+_TOP_LEVEL = re.compile(r'«[^»\n]*»|/-|--[^\n]*|(?<![\w.\'])r#*"|"(?:[^"\\]|\\[\s\S])*"'
+                        r"|(?<![\w'!?.₀-₉ₐ-ₜᵢ-ᵪ])'(?:\\(?:u\{[0-9A-Fa-f]+\}|x[0-9A-Fa-f]{2}|.)|[^\\'\n])'|\"|«")
 _NESTED = re.compile(r"/-|-/")
 _IN_PREFIX = re.compile(r"^(?:(?:(?:open|set_option|omit|include|variable|#guard_msgs|#count_heartbeats)\b.*?\bin|#time)\s+)+")
 _WORD = re.compile(r"([A-Za-z_]+)\b\s*")
@@ -1532,9 +1537,49 @@ def _blank(text: str) -> str:
     return re.sub(r"[^\n]", " ", text)
 
 
+def _interpolated_end(text: str, start: int) -> int:
+    """The end of the interpolated string (s!"...", m!"...", f!"...") whose quote is at `start`: each `{...}` term in it
+    is code, whose own strings, char literals, guillemet names and braces are skipped whole, so that a `"` inside a
+    term (s!"a {f "x"} b", s!"q{'"'}q") does not end the string. Fails on an unterminated string or term."""
+    pos, depth = start + 1, 0
+    while pos < len(text):
+        char = text[pos]
+        if depth == 0:
+            if char == "\\":
+                pos += 2
+                continue
+            if char == '"':
+                return pos + 1
+            depth += char == "{"
+            pos += 1
+            continue
+        found = _TOP_LEVEL.match(text, pos)
+        if found and found.group() not in ('"', "«", "/-") and not found.group().startswith("--"):
+            token = found.group()
+            if token.startswith('"') and text[pos - 1:pos] == "!":
+                pos = _interpolated_end(text, pos)
+            elif token.startswith("r"):
+                closing = '"' + token[1:-1]
+                end = text.find(closing, found.end())
+                if end < 0:
+                    raise Failure(f"an unterminated raw string at line {text.count(chr(10), 0, pos) + 1}: the file cannot be read reliably")
+                pos = end + len(closing)
+            else:
+                pos = found.end()
+            continue
+        if found and found.group() in ('"', "«"):
+            raise Failure(f"an unterminated literal at line {text.count(chr(10), 0, pos) + 1}: the file cannot be read reliably")
+        depth += (char == "{") - (char == "}")
+        pos += 1
+    raise Failure(f"an unterminated interpolated string at line {text.count(chr(10), 0, start) + 1}: the file cannot be read reliably")
+
+
 def strip_comments(text: str, keep_strings: bool = False) -> str:
     """Blank out comments (nested block comments included) and, unless `keep_strings`, the contents of
-    strings, keeping every line where it was."""
+    strings, keeping every line where it was. Guillemet names, strings (raw and interpolated ones included) and
+    char literals are opaque: a comment marker inside one is text. Anything unterminated (a string, a raw string,
+    an interpolated string or its term, a guillemet name, a block comment) fails the check (Failure), since where
+    the code resumes cannot be known."""
     out, pos = [], 0
     while pos < len(text):
         found = _TOP_LEVEL.search(text, pos)
@@ -1543,29 +1588,39 @@ def strip_comments(text: str, keep_strings: bool = False) -> str:
             break
         out.append(text[pos:found.start()])
         token = found.group()
+        line = text.count("\n", 0, found.start()) + 1
         if token.startswith("--"):
             out.append(" " * len(token))
             pos = found.end()
+        elif token.startswith('"') and text[found.start() - 1:found.start()] == "!" \
+                and re.match(r"[\w'!?.₀-₉ₐ-ₜᵢ-ᵪ]", text[found.start() - 2:found.start() - 1] or " "):
+            end = _interpolated_end(text, found.start())  # s!"...{term}...": a quote inside a term ends nothing
+            token = text[found.start():end]
+            out.append(token if keep_strings else '"' + _blank(token[1:-1]) + '"')
+            pos = end
+        elif token in ('"', "«"):
+            kind = "string" if token == '"' else "guillemet name"
+            raise Failure(f"an unterminated {kind} at line {line}: the file cannot be read reliably")
         elif token.startswith('"'):
             out.append(token if keep_strings else '"' + _blank(token[1:-1]) + '"')
             pos = found.end()
         elif token.startswith("r"):  # a raw string r"..." or r#"..."#, which no escape ends
             closing = '"' + token[1:-1]
             end = text.find(closing, found.end())
-            end = len(text) if end < 0 else end
+            if end < 0:
+                raise Failure(f"an unterminated raw string at line {line}: the file cannot be read reliably")
             content = text[found.end():end]
             out.append(token + (content if keep_strings else _blank(content)) + text[end:end + len(closing)])
             pos = end + len(closing)
         elif token != "/-":
-            out.append(token)  # the character literal '"'
+            out.append(token)  # a char literal, kept whole
             pos = found.end()
         else:
             depth, end = 1, found.end()
             while depth:
                 nested = _NESTED.search(text, end)
                 if not nested:
-                    end = len(text)
-                    break
+                    raise Failure(f"an unterminated block comment at line {line}: the file cannot be read reliably")
                 depth += 1 if nested.group() == "/-" else -1
                 end = nested.end()
             out.append(_blank(text[found.start():end]))
