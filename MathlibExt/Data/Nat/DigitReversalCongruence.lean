@@ -91,7 +91,8 @@ three divides its numerical value if and only if it divides the value read in th
 The empty input represents zero, and leading zeros are allowed.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 1, Exercise 20(c), printed
-p. 13, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+p. 13, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, which asks to
+prove this; the proof is given here. -/
 theorem three_dvd_ofBitsBE_reverse_iff (w : List Bool) :
     3 ∣ ofBitsBE w.reverse ↔ 3 ∣ ofBitsBE w := by
   rw [ofBitsBE_eq_ofDigits_reverse, ofBitsBE_eq_ofDigits_reverse, List.map_reverse,
