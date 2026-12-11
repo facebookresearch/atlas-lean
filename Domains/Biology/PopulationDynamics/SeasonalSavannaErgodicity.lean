@@ -65,17 +65,17 @@ theorem vegetationFlow_mem {rw rg : ℝ} (hrg : 0 ≤ rg) {w g : ℝ → ℝ}
     MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul
       (g := fun u => rw * (1 - w u)) (fun u hu => (hw u hu).congr_deriv (by
         dsimp [vegetationField]; ring))
-      (fun u hu _ => continuousWithinAt_const.mul (continuousWithinAt_const.sub (wc hu))) hw₀.1 hs
+      (fun u hu _ => continuousWithinAt_const.mul (continuousWithinAt_const.sub (wc u hu))) hw₀.1 hs
   have wlt : 0 < 1 - w t :=
     MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul
       (d := fun u => 1 - w u) (g := fun u => -rw * w u)
       (fun u hu => ((hw u hu).const_sub 1).congr_deriv (by dsimp [vegetationField]; ring))
-      (fun u hu _ => continuousWithinAt_const.mul (wc hu)) (sub_pos.mpr hw₀.2) ht
+      (fun u hu _ => continuousWithinAt_const.mul (wc u hu)) (sub_pos.mpr hw₀.2) ht
   have gp : 0 < g t :=
     MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul
       (g := fun u => rg * (1 - g u - w u)) (fun u hu => (hg u hu).congr_deriv (by
         dsimp [vegetationField]; ring)) (fun u hu _ => continuousWithinAt_const.mul
-          ((continuousWithinAt_const.sub (gc hu)).sub (wc hu))) hg₀.1 ht
+          ((continuousWithinAt_const.sub (gc u hu)).sub (wc u hu))) hg₀.1 ht
   refine ⟨⟨wp t ht, sub_pos.mp wlt⟩, gp, ?_⟩
   apply MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub_Ici hg hg₀.2 (L := 0) _ t ht
   intro s hs hgt _
@@ -93,7 +93,11 @@ def burn (x : Biomass) (θ : Loss) : Biomass :=
    ⟨(1 - θ.2.val) * x.2.val, mul_pos (sub_pos.mpr θ.2.property.2) x.2.property.1,
     (mul_lt_of_lt_one_left x.2.property.1 (sub_lt_self _ θ.2.property.1)).le.trans x.2.property.2⟩)
 
-private theorem continuous_burn : Continuous fun p : Biomass × Loss => burn p.1 p.2 := by
+/-- The biomass reset is jointly continuous on the admissible biomass and mark spaces.
+
+Sources: derived here from Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*,
+(2.8). -/
+theorem continuous_burn : Continuous fun p : Biomass × Loss => burn p.1 p.2 := by
   unfold burn
   fun_prop
 
@@ -150,14 +154,14 @@ theorem lyapunov_burn_sub (a b L z : ℝ) (x : Biomass) (θ : Loss) :
     Real.mul_rpow (sub_nonneg.mpr θ.2.property.2.le) x.2.property.1.le]
   ring
 
-/-- For constant losses `mw,mg` and ignition rate `λ₀g`, the left side of the grass drift
+/-- For constant losses `mw,mg` and ignition rate `rateg`, the left side of the grass drift
 inequality is the following function of `w,g`, exponent `a` and grass growth rate `rg`.
 The expression is extended using Lean's total real logarithm, division and powers; the model
 uses `0 < w,mw,mg < 1`, `0 < g ≤ 1`, positive rates, and `0 < a ≤ 1`.
 
 Sources: Klimasara and Tyran-Kamińska, *A Model of Seasonal Savanna Dynamics*, (4.10), Cor. 4.2. -/
-noncomputable def grassDrift (λ₀ rg mw mg a w g : ℝ) : ℝ :=
-  λ₀ * g * (1 / (1 - mg) ^ a - 1 + g ^ a * Real.log ((1 - w) / (1 - (1 - mw) * w))) -
+noncomputable def grassDrift (rate rg mw mg a w g : ℝ) : ℝ :=
+  rate * g * (1 / (1 - mg) ^ a - 1 + g ^ a * Real.log ((1 - w) / (1 - (1 - mw) * w))) -
     a * rg * (1 - w)
 
 /-- With any positive exponent `a` and fixed real rates and loss fractions, the grass drift for
@@ -167,11 +171,11 @@ of zero is allowed to depend on `w`.
 
 Sources: derived here from the expression in Klimasara and Tyran-Kamińska, *A Model of Seasonal
 Savanna Dynamics*, arXiv:2211.05859v1, (4.10) and the proof of Cor. 4.2. -/
-theorem no_uniform_grassDrift (λ₀ rg mw mg : ℝ) {a : ℝ} (ha : 0 < a) :
+theorem no_uniform_grassDrift (rate rg mw mg : ℝ) {a : ℝ} (ha : 0 < a) :
     ¬ ∃ ε > (0 : ℝ), ∀ w ∈ Ioo (0 : ℝ) 1,
-      ∀ᶠ g in 𝓝[>] (0 : ℝ), grassDrift λ₀ rg mw mg a w g ≤ -ε := by
+      ∀ᶠ g in 𝓝[>] (0 : ℝ), grassDrift rate rg mw mg a w g ≤ -ε := by
   rintro ⟨ε, hε, h⟩
-  have inner (w : ℝ) : Continuous (grassDrift λ₀ rg mw mg a w) := by
+  have inner (w : ℝ) : Continuous (grassDrift rate rg mw mg a w) := by
     unfold grassDrift
     fun_prop (disch := positivity)
   have hw (w : ℝ) (hm : w ∈ Ioo (0 : ℝ) 1) : -(a * rg * (1 - w)) ≤ -ε := by
@@ -194,7 +198,7 @@ theorem hasDerivAt_woodyGrassRatio {r t : ℝ} {w g : ℝ → ℝ}
   apply (hw.fun_div hg hgt.ne').congr_deriv
   dsimp [vegetationField]
   field_simp
-  <;> ring
+  ring
 
 /-- Equal loss fractions preserve the woody-to-grass ratio exactly at a fire, for every
 admissible biomass and loss fraction strictly between zero and one.

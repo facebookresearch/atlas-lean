@@ -69,7 +69,8 @@ theorem continuous_integral_markedUpdate_const {X U Y : Type*} [TopologicalSpace
     {S : X × U → Y} (hS : Measurable S) (hc : ∀ᵐ u ∂μ, Continuous fun x => S (x, u))
     {f : Y → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
     Continuous fun x => ∫ y, f y ∂markedUpdate (Kernel.const X μ) S hS x := by
-  have hm (x : X) : Measurable (fun u => S (x, u)) := hS.comp (measurable_const.prodMk measurable_id)
+  have hm (x : X) : Measurable (fun u => S (x, u)) :=
+    hS.comp (measurable_const.prodMk measurable_id)
   have hI (x : X) : (∫ y, f y ∂markedUpdate (Kernel.const X μ) S hS x) =
       ∫ u, f (S (x, u)) ∂μ := by
     rw [markedUpdate_apply, const_apply, integral_map (hm x).aemeasurable hf.aestronglyMeasurable]
