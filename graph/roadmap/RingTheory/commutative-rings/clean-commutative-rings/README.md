@@ -1,0 +1,25 @@
+# Clean commutative rings
+
+A clean decomposition writes a ring element as the sum of an invertible element and an idempotent. One way to recognize rings that admit these decompositions is to examine the maximal ideals; another question is whether a decomposition can satisfy an extra condition modulo a specified ideal.
+
+## Decompositions and local rings
+
+- [Clean commutative ring](clean-decomposition.md)
+- [Every commutative local ring is clean](local.md)
+
+## Tests on the maximal spectrum
+
+- [Gelfand ring](gelfand.md)
+- [Recognizing a clean ring by its maximal spectrum](maximal-spectrum.md)
+- [An idempotent basis of opens characterizes clean rings](clopen-basis.md)
+
+## Decompositions with an ideal condition
+
+- [Clean decompositions relative to an ideal](relative.md)
+- [The nilradical cleanness criterion for every prime ideal to be maximal](nilradical.md)
+- [Clean decompositions relative to the Jacobson radical](jacobson.md)
+
+## Sources
+
+- François Couchot, [*Indecomposable modules and Gelfand rings*](https://arxiv.org/pdf/math/0510068v2), arXiv:math/0510068v2 (2007), §1, Theorem 1.1, pp. 2–3.
+- Wolf Iberkleid and Warren Wm. McGovern, [*Classes of Commutative Clean Rings*](https://www.numdam.org/item/AFST_2010_6_19_S1_101_0.pdf), Annales de la Faculté des Sciences de Toulouse, série 6, 19, special issue (2010), §§1–2, pp. 101, 105–109.
