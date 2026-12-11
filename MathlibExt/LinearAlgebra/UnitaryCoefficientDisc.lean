@@ -24,8 +24,9 @@ at least two. As $U$ varies over all surjective linear isometries, the attainabl
 $\langle Uv,v\rangle$ are precisely those of absolute value at most one: the interval $[-1,1]$
 over the reals and the closed unit disc over the complex numbers.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
-[§7D, exercise 14, p. 269](https://linear.axler.net/LADR4e.pdf#page=283). -/
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+[§7D, Exercise 14, p. 269](https://linear.axler.net/LADR4e.pdf#page=283), for real or complex
+inner product spaces of dimension at least two. -/
 public theorem exists_inner_apply_self_eq_iff {K E : Type*} [RCLike K] [NormedAddCommGroup E]
     [InnerProductSpace K E] [FiniteDimensional K E] (hd : 2 ≤ finrank K E) {v : E}
     (hv : ‖v‖ = 1) (b : K) : (∃ U : E ≃ₗᵢ[K] E, ⟪U v, v⟫_K = b) ↔ ‖b‖ ≤ 1 := by
