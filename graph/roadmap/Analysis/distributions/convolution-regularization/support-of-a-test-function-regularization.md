@@ -1,28 +1,23 @@
 # Support bound for convolution of a distribution with a test function
 
-Let $T$ be a distribution on $\mathbb R^n$, and let $\varphi\in C_c^\infty(\mathbb R^n;\mathbb C)$. Using closed supports,
+For a distribution $T$ on $\mathbb R^n$ and $k\in C_c^\infty(\mathbb R^n;\mathbb C)$, the closed supports satisfy
 
 $$
- \operatorname{supp}(T*\varphi)\subseteq \{a+b:a\in\operatorname{supp}T,\ b\in\operatorname{supp}\varphi\}.
+\operatorname{supp}(T*k)\subseteq\{a+b:a\in\operatorname{supp}T,\ b\in\operatorname{supp}k\}.
 $$
 
-The support of a function is the closure of the set on which it is nonzero. The support of $T$ is the complement of the largest open set on which it annihilates every test supported there.
+A point is outside the support of a distribution if the distribution vanishes on a neighbourhood of the point. For a continuous function its support is the closure of the set where it is nonzero.
 
 ## Depends on
 
 - [Convolution of a distribution with a compactly supported test function](convolution-of-a-distribution-with-a-test-function.md)
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
-
-## Proof depends on
-
-- [Support of an affine test-function pullback](../test-function-pullbacks/tsupport-affine-precomp-clm.md): the support of $y\mapsto\varphi(x-y)$ is $x-\operatorname{supp}\varphi$.
 
 ## Expansion
 
-Attach closedness of the sum of the closed distributional support and the compact kernel support in the last step of Driver’s proof of Theorem 35.3, p. 765.
+Attach closedness of a sum of a closed set and a compact set, posed as an exercise in Dyatlov’s §6.3, Exercise 6.1(a), p. 75.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=777), UC San Diego lecture notes, June 9, 2003, §35.1, Theorem 35.3, case 2, p. 763, and support argument on p. 765; §34.4, Definitions 34.36 and 34.38, p. 740.
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=71), 1 December 2026, §6.1.2, Proposition 6.6(1), (6.15), p. 71; the compactly supported test-function case is posed as an exercise in §6.3, Exercise 6.1(c), p. 75. For the supports see §4.1, Definition 4.1 and the preceding recall of Definition 1.5, p. 45.
