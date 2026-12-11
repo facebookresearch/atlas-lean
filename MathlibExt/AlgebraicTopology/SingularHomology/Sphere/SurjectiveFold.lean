@@ -33,7 +33,9 @@ private lemma rank (m : ℕ) : 1 < Module.finrank ℝ (E m) := by simp [E]
 
 /-- **The equatorial fold on the standard positive-dimensional sphere.** Choose the last
 coordinate axis as normal and its positive pole as target. Project onto the equatorial
-disk, then identify the whole rim to that pole in the target sphere.
+disk and collapse its rim. The identification with the target sphere uses a chosen
+continuous linear equivalence of the equatorial hyperplane with itself; the rim goes to
+the positive pole.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, Chapter 0, p. 8, for the disk quotient, and §2.2, Exercise 4, p. 155, for

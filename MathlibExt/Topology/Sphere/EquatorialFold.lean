@@ -41,9 +41,6 @@ local notation "S" => sphere (0 : V) 1
 local notation "P" p => (ℝ ∙ (p : V))ᗮ
 local notation "D" p => closedBall (0 : P p) 1
 
-omit [InnerProductSpace ℝ V] in
-private lemma unit (x : S) : ‖x.val‖ = 1 := mem_sphere_zero_iff_norm.mp x.property
-
 /-- **Orthogonal projection from a sphere to its equatorial disk.** For a unit vector $p$,
 project each unit vector orthogonally into the closed unit ball of $p^\perp$.
 
@@ -52,20 +49,20 @@ online edition, §2.2, Exercise 4, p. 155, poses the degree-zero surjection prob
 The projection used here is part of the construction. -/
 def projection (p : S) : C(S, D p) where
   toFun x := ⟨(P p).orthogonalProjectionOnto x.val, mem_closedBall_zero_iff.mpr
-    (((P p).norm_orthogonalProjectionOnto_apply_le x.val).trans_eq (unit x))⟩
+    (((P p).norm_orthogonalProjectionOnto_apply_le x.val).trans_eq (norm_eq_of_mem_sphere x))⟩
   continuous_toFun :=
     ((P p).orthogonalProjectionOnto.continuous.comp continuous_subtype_val).subtype_mk _
 
 private lemma decomposition (p x : S) :
     ((projection p x).val : V) + ⟪(p : V), (x : V)⟫ • (p : V) = (x : V) := by
-  rw [add_comm, ← starProjection_unit_singleton ℝ (unit p)]
+  rw [add_comm, ← starProjection_unit_singleton ℝ (norm_eq_of_mem_sphere p)]
   exact (ℝ ∙ (p : V)).starProjection_add_starProjection_orthogonal _
 
 private lemma height_sq (p x : S) :
     ⟪(p : V), (x : V)⟫ ^ 2 + ‖(projection p x).val‖ ^ 2 = 1 := by
   have h := norm_sq_eq_add_norm_sq_starProjection (x : V) (ℝ ∙ (p : V))
-  rw [unit x, one_pow, starProjection_unit_singleton ℝ (unit p), norm_smul, unit p,
-    mul_one, Real.norm_eq_abs, sq_abs] at h
+  rw [norm_eq_of_mem_sphere x, one_pow, starProjection_unit_singleton ℝ (norm_eq_of_mem_sphere p),
+    norm_smul, norm_eq_of_mem_sphere p, mul_one, Real.norm_eq_abs, sq_abs] at h
   exact h.symm
 
 private lemma lift_norm (p : S) (y : D p) :
@@ -74,8 +71,8 @@ private lemma lift_norm (p : S) (y : D p) :
   have h0 : 0 ≤ 1 - ‖y.val‖ ^ 2 := by nlinarith [norm_nonneg y.val]
   have h := norm_add_sq_real ((y.val : P p) : V) (Real.sqrt (1 - ‖y.val‖ ^ 2) • (p : V))
   rw [real_inner_smul_right, mem_orthogonal_singleton_iff_inner_left.mp y.val.property,
-    norm_smul, Real.norm_eq_abs, unit p, abs_of_nonneg (Real.sqrt_nonneg _), mul_one,
-    Real.sq_sqrt h0] at h
+    norm_smul, Real.norm_eq_abs, norm_eq_of_mem_sphere p, abs_of_nonneg (Real.sqrt_nonneg _),
+    mul_one, Real.sq_sqrt h0] at h
   change _ = ‖y.val‖ ^ 2 + _ + _ at h
   nlinarith [norm_nonneg (((y.val : P p) : V) + Real.sqrt (1 - ‖y.val‖ ^ 2) • (p : V))]
 
@@ -94,7 +91,7 @@ private lemma projection_upper (p : S) (y : D p) : projection p (upper p y) = y 
 private lemma height_upper (p : S) (y : D p) :
     ⟪(p : V), (upper p y : V)⟫ = Real.sqrt (1 - ‖y.val‖ ^ 2) := by
   change ⟪(p : V), y.val.val + _ • (p : V)⟫ = _
-  rw [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, unit p,
+  rw [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, norm_eq_of_mem_sphere p,
     mem_orthogonal_singleton_iff_inner_right.mp y.val.property]; ring
 
 private lemma upper_of_nonneg (p x : S) (hx : 0 ≤ ⟪(p : V), (x : V)⟫) :
@@ -138,7 +135,7 @@ lemma hemisphereDisk_symm_val (p : S) (y : D p) :
 -- Mathlib's reflection in the chosen hyperplane, restricted to the unit sphere.
 abbrev mirror (p x : S) : S := ⟨(P p).reflection x.val,
   mem_sphere_zero_iff_norm.mpr (((P p).reflection.norm_map _).trans
-    (mem_sphere_zero_iff_norm.mp x.property))⟩
+    (norm_eq_of_mem_sphere x))⟩
 
 private lemma mirror_val (p x : S) : (mirror p x : V) =
     ((projection p x).val : V) - ⟪(p : V), (x : V)⟫ • (p : V) := by
@@ -181,7 +178,7 @@ theorem projection_eq_iff (p x y : S) : projection p y = projection p x ↔
 variable [FiniteDimensional ℝ V]
 
 private lemma dim (p : S) : finrank ℝ V = finrank ℝ (P p) + 1 := by
-  have hp : p.val ≠ 0 := fun h => by simpa [h] using unit p
+  have hp : p.val ≠ 0 := fun h => by simpa [h] using norm_eq_of_mem_sphere p
   rw [← (ℝ ∙ (p : V)).finrank_add_finrank_orthogonal, finrank_span_singleton hp, add_comm]
 
 private lemma nontrivialPlane (p : S) (hd : 1 < finrank ℝ V) : Nontrivial (P p) :=
@@ -194,21 +191,19 @@ private def collapse (p q : S) (hd : 1 < finrank ℝ V) : C(D p, S) := by
 
 /-- **A sphere fold with a prescribed exceptional value.** In a finite-dimensional real
 inner product space of dimension at least two, project the unit sphere onto its equatorial
-disk perpendicular to a unit vector $p$. Collapse the disk boundary to a point and identify
-the quotient with the sphere so that the collapsed class is a chosen point $q$.
+disk perpendicular to a unit vector $p$ and collapse the disk boundary. Use a chosen
+continuous linear equivalence from $p^\perp$ to $q^\perp$ in identifying the quotient
+with the sphere, sending the collapsed class to the chosen unit vector $q$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, Chapter 0, p. 8, for the disk quotient. The construction for the problem
 posed in §2.2, Exercise 4, p. 155, is derived here. -/
 def fold (p q : S) (hd : 1 < finrank ℝ V) : C(S, S) := (collapse p q hd).comp (projection p)
 
-private lemma collapse_surjective (p q : S) (hd : 1 < finrank ℝ V) :
-    Function.Surjective (collapse p q hd) := by
+private lemma collapse_isQuotientMap (p q : S) (hd : 1 < finrank ℝ V) :
+    Topology.IsQuotientMap (collapse p q hd) := by
   let := nontrivialPlane p hd
-  intro z
-  obtain ⟨c, rfl⟩ := (diskBoundaryQuotientSphere (P p) (dim p) q).surjective z
-  obtain ⟨y, rfl⟩ := Quotient.exists_rep c
-  exact ⟨y, rfl⟩
+  exact (diskBoundaryQuotientSphere (P p) (dim p) q).isQuotientMap.comp isQuotientMap_quotient_mk'
 
 private lemma disk_eq_of_regular (p q : S) (hd : 1 < finrank ℝ V) (x y : D p)
     (he : collapse p q hd y = collapse p q hd x) (hx : collapse p q hd x ≠ q) : y = x := by
@@ -219,10 +214,10 @@ private lemma disk_eq_of_regular (p q : S) (hd : 1 < finrank ℝ V) (x y : D p)
   · exact (hx ((diskBoundaryQuotientSphere_eq_pole_iff (P p) (dim p) q _).mpr h.2)).elim
 
 lemma fold_surjective (p q : S) (hd : 1 < finrank ℝ V) : Function.Surjective (fold p q hd) :=
-  (collapse_surjective p q hd).comp (fun y => ⟨upper p y, projection_upper p y⟩)
+  (collapse_isQuotientMap p q hd).surjective.comp (fun y => ⟨upper p y, projection_upper p y⟩)
 
 lemma fold_nullhomotopic (p q : S) (hd : 1 < finrank ℝ V) : (fold p q hd).Nullhomotopic := by
-  let : ContractibleSpace (D p) := (convex_closedBall (0 : P p) 1).contractibleSpace (by simp)
+  let : ContractibleSpace (D p) := Metric.contractibleSpace_closedBall zero_le_one
   exact ((id_nullhomotopic (D p)).comp_left (projection p)).comp_right (collapse p q hd)
 
 /-- **The equatorial fold is a nullhomotopic quotient map.** For a finite-dimensional real
@@ -249,7 +244,7 @@ theorem fold_eq_pole_iff (p q : S) (hd : 1 < finrank ℝ V) (x : S) :
   change diskBoundaryQuotientSphere (P p) (dim p) q (Quotient.mk _ (projection p x)) = q ↔ _
   rw [diskBoundaryQuotientSphere_eq_pole_iff]
   change ‖(P p).starProjection x.val‖ = 1 ↔ _
-  simpa only [unit x] using
+  simpa only [norm_eq_of_mem_sphere x] using
     ((mem_iff_norm_starProjection (P p) x.val).symm.trans mem_orthogonal_singleton_iff_inner_right)
 
 /-- **Each other fiber consists of one distinct reflected pair.** Away from the exceptional
@@ -288,8 +283,7 @@ theorem inverse_branches (p q : S) (hd : 1 < finrank ℝ V) :
   let c := collapse p q hd
   let U : Set S := {q}ᶜ
   let c' := U.restrictPreimage c
-  have hq : Topology.IsQuotientMap c := .of_surjective_continuous (collapse_surjective p q hd)
-    c.continuous
+  have hq : Topology.IsQuotientMap c := collapse_isQuotientMap p q hd
   have he : IsHomeomorph c' := isHomeomorph_iff_isQuotientMap_injective.mpr
     ⟨hq.restrictPreimage_isOpen isClosed_singleton.isOpen_compl, by
       intro x y h
