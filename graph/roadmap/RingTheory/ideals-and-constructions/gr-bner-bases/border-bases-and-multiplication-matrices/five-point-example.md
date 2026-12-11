@@ -11,6 +11,7 @@ But for every monomial order the initial ideal of $I$ meets $O$. Thus these five
 - [A finite order ideal of monomials and its border](order-ideal-and-border.md)
 - [When a border prebasis is a basis for an ideal](border-basis.md)
 - [Monomial order](../monomial-order.md)
+- [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)
 - [Gröbner basis](../is-groebner-basis.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
@@ -19,6 +20,7 @@ But for every monomial order the initial ideal of $I$ meets $O$. Thus these five
 
 - [The quotient monomial basis determines the border relations](unique-and-generating.md)
 - [Monomial order](../monomial-order.md)
+- [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)
 - [Gröbner basis](../is-groebner-basis.md)
 
 ## Expansion

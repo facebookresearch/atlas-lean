@@ -9,7 +9,6 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 - [When a border prebasis is a basis for an ideal](border-basis.md)
 - [A vector space complement test for a border basis](complement-test.md)
 - [The quotient monomial basis determines the border relations](unique-and-generating.md)
-- [Detecting a border basis in a polynomial subspace](stable-subspace-test.md)
 
 ## Equations on the coefficients
 
@@ -31,5 +30,5 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 
 ## Sources
 
-- S. Kaspar, [*Computing border bases without using a term ordering*](https://arxiv.org/pdf/1104.2724v1), Beitr. Algebra Geom. 54 (2013), 211–223; arXiv:1104.2724v1, §2, Definitions 2.1–2.2, Propositions 2.3 and 2.5, and Example 2.6, pp. 2–3.
+- S. Kaspar, [*Computing border bases without using a term ordering*](https://arxiv.org/pdf/1104.2724v1), Beitr. Algebra Geom. 54 (2013), 211–223; arXiv:1104.2724v1, §2, Definitions 2.1–2.2, Proposition 2.3, and Example 2.6, pp. 2–3.
 - M. Kreuzer, L. N. Long and L. Robbiano, [*Computing subschemes of the border basis scheme*](https://arxiv.org/pdf/1910.09426v1), Internat. J. Algebra Comput. 30 (2020), 1671–1716; arXiv:1910.09426v1, §2, Definition 2.1 and Assumption 2.2, p. 4; §3, Definitions 3.1 and 3.3 and Theorem 3.2, pp. 6–7.
