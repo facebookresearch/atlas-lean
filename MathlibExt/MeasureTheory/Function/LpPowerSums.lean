@@ -17,9 +17,9 @@ Taking the $p$-th power before estimating the size of a sum yields a bound for e
 finite exponent. The multiplicative factor can be reduced to one below exponent one. When
 the summands have disjoint supports up to a null set, the $p$-th powers add exactly.
 
-## Reference
+## Further reading
 
-Sheldon Axler, *Measure, Integration & Real Analysis*, §7A, result 7.5(a), and §7B, exercise 6.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 -/
 
 public section
@@ -36,10 +36,8 @@ almost everywhere strongly measurable functions $f,g$ into a normed abelian grou
 $0<p<\infty$, their extended $L^p$ sizes satisfy
 $\|f+g\|_p^p\le 2^{\max(p-1,0)}(\|f\|_p^p+\|g\|_p^p)$, allowing infinite integrals.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, result 7.5(a),
-p. 195, and §7B, exercise 6, p. 208, https://measure.axler.net/. The book gives the factor
-$2^p$ for scalar $L^p$ functions and asks for the factor one for measurable scalar functions
-when $0<p<1$; the displayed bound for group-valued functions is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem eLpNorm_add_rpow_le_two_rpow_max (hp : p ≠ 0) (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) :
     eLpNorm (f + g) p μ ^ (p : ℝ) ≤
@@ -60,9 +58,8 @@ theorem eLpNorm_add_rpow_le_two_rpow_max (hp : p ≠ 0) (hf : AEStronglyMeasurab
 an arbitrary measure with values in a normed abelian group, then
 $\|f+g\|_p^p\le 2^p(\|f\|_p^p+\|g\|_p^p)$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, result 7.5(a),
-p. 195, https://measure.axler.net/. The book proves the real and complex measurable cases;
-the group-valued, almost everywhere strongly measurable form is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem MemLp.lpNorm_add_rpow_le_two_rpow (hp : p ≠ 0) (hf : MemLp f p μ) (hg : MemLp g p μ) :
     lpNorm (f + g) p μ ^ (p : ℝ) ≤
       (2 : ℝ) ^ (p : ℝ) * (lpNorm f p μ ^ (p : ℝ) + lpNorm g p μ ^ (p : ℝ)) := by
@@ -84,8 +81,8 @@ If almost everywhere at least one of $f,g$ is zero, then
 $\|f+g\|_p^p=\|f\|_p^p+\|g\|_p^p$ in the extended nonnegative reals. No
 integrability of the powers is assumed.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7A, definition 7.1,
-p. 194, https://measure.axler.net/. The equality is derived here from the power integral. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem eLpNorm_add_rpow_eq_of_ae_disjoint (hp : p ≠ 0) (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) (hfg : ∀ᵐ x ∂μ, f x = 0 ∨ g x = 0) :
     eLpNorm (f + g) p μ ^ (p : ℝ) = eLpNorm f p μ ^ (p : ℝ) + eLpNorm g p μ ^ (p : ℝ) := by
