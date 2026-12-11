@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.EilenbergSteenrod.TripleSequenceExact
+public import MathlibExt.AlgebraicTopology.SingularHomology.SupportRestriction
 public import MathlibExt.AlgebraicTopology.SingularHomology.IntegerExcision
 public import MathlibExt.AlgebraicTopology.SingularHomology.IntegerExactness
 import Mathlib.Algebra.Homology.ShortComplex.Ab
@@ -41,8 +42,7 @@ abbrev group (q : ℤ) (K : Set X) :=
   (relativeSingularHomologyIntFunctor _ G q).obj (TopPair.ofSubset (X := X) Kᶜ)
 
 abbrev restrict (q : ℤ) {K L : Set X} (h : K ⊆ L) : group G q L ⟶ group G q K :=
-  (relativeSingularHomologyIntFunctor _ G q).map (TopPair.ofHom (𝟙 X)
-    (TopCat.subspaceInclOfSubset (compl_subset_compl.mpr h)) rfl)
+  (relativeSingularHomologyIntFunctor _ G q).map (SupportRestriction.pair h)
 
 private abbrev row {K L : Set X} (h : K ⊆ L) : TopTriple.{u} :=
   ⟨ComposableArrows.mk₂ (TopCat.subspaceInclOfSubset h) (TopCat.subspaceIncl L),
@@ -172,79 +172,131 @@ def boundary (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
   ((restrict G q inter_subset_left).hom.comp (AddMonoidHom.fst _ _)) -
     ((restrict G q inter_subset_right).hom.comp (AddMonoidHom.snd _ _))
 
-private lemma at_pieces (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
-    Function.Exact (toPieces A B G q) (difference A B G q) := by
-  change ∀ p : ((rel G q).obj (topTriplePair12.obj (T A B))) ×
-    ((rel G q).obj (topTriplePair02.obj (S A B))), _
-  rintro ⟨a, b⟩
-  change v₃ A B G q a - β G q (S A B) b = 0 ↔ ∃ x, (β G q (T A B) x, v₂ A B G q x) = (a, b)
-  rw [sub_eq_zero]
-  constructor
-  · intro hab
-    have hδ : δ G q (T A B) a = 0 := by
-      have := excision A B G hA hB (q - 1)
-      apply (ConcreteCategory.bijective_of_isIso (ex A B G (q - 1))).injective
-      erw [map_zero, nat₃ A B G q a, hab]
-      exact (βδ G q (S A B) _).2 ⟨b, rfl⟩
-    obtain ⟨x, hx⟩ := (βδ G q (T A B) a).1 hδ
-    have hd : β G q (S A B) (b - v₂ A B G q x) = 0 := by
-      rw [map_sub, ← nat₂, hx, hab, sub_self]
-    obtain ⟨v, hv⟩ := (αβ G q (S A B) _).1 hd
-    let u := back A B G hA hB q v
-    refine ⟨x + α G q (T A B) u, Prod.ext ?_ ?_⟩
-    · change β G q (T A B) _ = a
-      rw [map_add, hx, (αβ G q (T A B) _).2 ⟨u, rfl⟩, add_zero]
-    · change v₂ A B G q _ = b
-      rw [map_add, nat₁, show ex A B G q u = v from ex_back .., hv, add_sub_cancel]
-  · rintro ⟨x, h⟩
-    have h₁ := congrArg Prod.fst h
-    have h₂ := congrArg Prod.snd h
-    exact (congrArg (v₃ A B G q) h₁.symm).trans ((nat₂ A B G q x).trans (congrArg _ h₂))
+-- The supported sequence is the diagonal of the two complement-triple rows and a split row.
+private abbrev ofExact {U V W : AddCommGrpCat.{u}} (f : U ⟶ V) (g : V ⟶ W)
+    (e : Function.Exact f g) : f ≫ g = 0 := by
+  apply ConcreteCategory.ext_apply; intro x; exact e.apply_apply_eq_zero x
 
-private lemma at_overlap (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
-    Function.Exact (difference A B G q) (boundary A B G hA hB q) := by
-  change ∀ z : ((rel G q).obj (topTriplePair12.obj (S A B))), _
-  intro z
-  let d := back A B G hA hB (q - 1)
-  change α G (q - 1) (T A B) (d (δ G q (S A B) z)) = 0 ↔ _
-  constructor
-  · intro hz
-    obtain ⟨a, ha⟩ := (δα G q (T A B) _).1 hz
-    have he := congrArg (ex A B G (q - 1)) ha
-    change ex A B G (q - 1) (δ G q (T A B) a) =
-      ex A B G (q - 1) (back A B G hA hB (q - 1) (δ G q (S A B) z)) at he
-    rw [nat₃, ex_back] at he
-    have hd : δ G q (S A B) (z - v₃ A B G q a) = 0 := by rw [map_sub, he, sub_self]
-    obtain ⟨b, hb⟩ := (βδ G q (S A B) _).1 hd
-    refine ⟨(a, -b), ?_⟩
-    change v₃ A B G q a - β G q (S A B) (-b) = z
-    rw [map_neg, sub_neg_eq_add, hb, add_sub_cancel]
-  · rintro ⟨⟨a, b⟩, rfl⟩
-    change α G (q - 1) (T A B) (d (δ G q (S A B) (v₃ A B G q a - β G q (S A B) b))) = 0
-    erw [map_sub, ← nat₃ A B G q a, (βδ G q (S A B) _).2 ⟨b, rfl⟩, sub_zero]
-    exact (congrArg (α G (q - 1) (T A B)) (back_ex A B G hA hB _ _)).trans
-      ((δα G q (T A B) _).2 ⟨a, rfl⟩)
+private abbrev pairO (j : ℤ) := AddCommGrpCat.of (group G j A × group G j B)
+private abbrev pr₁ (j : ℤ) : pairO A B G j ⟶ group G j A :=
+  AddCommGrpCat.ofHom (AddMonoidHom.fst _ _)
+private abbrev inc₂ (j : ℤ) : group G j B ⟶ pairO A B G j :=
+  AddCommGrpCat.ofHom ((0 : group G j B →+ group G j A).prod (AddMonoidHom.id _))
 
-private lemma at_union (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
-    Function.Exact (boundary A B G hA hB q) (toPieces A B G (q - 1)) := by
-  intro x
-  let k := q - 1
-  change (β G k (T A B) x, v₂ A B G k x) = (0, 0) ↔ _
+private lemma split1 (j : ℤ) : Function.Exact (inc₂ A B G j) (pr₁ A B G j) := by
+  rintro ⟨a, b⟩; change a = 0 ↔ ∃ x, ((0 : group G j A), x) = (a, b)
   constructor
-  · intro h
-    obtain ⟨u, hu⟩ := (αβ G k (T A B) x).1 (congrArg Prod.fst h)
-    have hd : α G k (S A B) (ex A B G k u) = 0 :=
-      (nat₁ A B G k u).symm.trans ((congrArg (v₂ A B G k) hu).trans (congrArg Prod.snd h))
-    obtain ⟨z, hz⟩ := (δα G q (S A B) _).1 hd
-    refine ⟨z, ?_⟩
-    change α G k (T A B) (back A B G hA hB k (δ G q (S A B) z)) = x
-    rw [hz, back_ex, hu]
-  · rintro ⟨z, rfl⟩
-    let u := back A B G hA hB k (δ G q (S A B) z)
-    refine Prod.ext ((αβ G k (T A B) _).2 ⟨u, rfl⟩) ?_
-    change v₂ A B G k (α G k (T A B) u) = 0
-    rw [nat₁, show ex A B G k u = δ G q (S A B) z from ex_back ..]
-    exact (δα G q (S A B) _).2 ⟨z, rfl⟩
+  · rintro rfl; exact ⟨_, rfl⟩
+  · rintro ⟨x, h⟩; exact (congrArg Prod.fst h).symm
+
+private lemma braidSeq (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
+    (ComposableArrows.mk₄ (AddCommGrpCat.ofHom (toPieces A B G q))
+      (AddCommGrpCat.ofHom (difference A B G q)) (boundary A B G hA hB q)
+      (AddCommGrpCat.ofHom (toPieces A B G (q - 1)))).Exact := by
+  let t := T A B
+  let s := S A B
+  let j := q - 1
+  let aX := ex A B G q ≫ α G q s
+  let aX' := ex A B G j ≫ α G j s
+  let rA := δ G q s ≫ back A B G hA hB j
+  have ea (k : ℤ) : Function.Exact (ex A B G k ≫ α G k s) (-β G k s) := by
+    intro x; change -(β G k s x) = 0 ↔ ∃ y, α G k s (ex A B G k y) = x
+    rw [neg_eq_zero, αβ G k s x]; constructor
+    · rintro ⟨y, rfl⟩; exact ⟨back A B G hA hB k y, congrArg _ (ex_back ..)⟩
+    · rintro ⟨y, rfl⟩; exact ⟨_, rfl⟩
+  have eb : Function.Exact (-β G q s) rA := by
+    intro x; change back A B G hA hB j (δ G q s x) = 0 ↔ ∃ y, -(β G q s y) = x
+    constructor
+    · intro h
+      have hz := (ex_back A B G hA hB j (δ G q s x)).symm.trans
+        ((congrArg (ex A B G j) h).trans (map_zero _))
+      obtain ⟨y, hy⟩ := (βδ G q s x).1 hz
+      exact ⟨-y, by rw [map_neg, neg_neg, hy]⟩
+    · rintro ⟨y, rfl⟩; rw [map_neg, (βδ G q s _).2 ⟨y, rfl⟩, neg_zero, map_zero]
+  have ec : Function.Exact rA aX' := by
+    intro x; change α G j s (ex A B G j x) = 0 ↔ ∃ y, back A B G hA hB j (δ G q s y) = x
+    rw [δα G q s]; constructor
+    · rintro ⟨y, hy⟩; exact ⟨y, (congrArg (back A B G hA hB j) hy).trans (back_ex ..)⟩
+    · rintro ⟨y, rfl⟩; exact ⟨y, (ex_back ..).symm⟩
+  let bX : group G q A ⟶ group G j B := 0
+  have e1 : Function.Exact (pr₁ A B G q) bX := by
+    intro x
+    exact ⟨fun _ => ⟨(x, 0), rfl⟩, fun _ => rfl⟩
+  have e2 : Function.Exact bX (inc₂ A B G j) := by
+    intro x; constructor
+    · intro hx; exact ⟨0, (congrArg Prod.snd hx).symm⟩
+    · rintro ⟨y, rfl⟩; exact map_zero _
+  let br : ExactBraid AddCommGrpCat.{u} := {
+    A := _
+    X := _
+    P := _
+    Q := pairO A B G q
+    R := _
+    B₁ := _
+    A₁ := _
+    X₁ := _
+    P₁ := _
+    Q₁ := pairO A B G j
+    B₂ := _
+    ax := aX, aP := α G q t, pB := β G q t, bA := δ G q t, aP₁ := α G j t, pB₂ := β G j t
+    xQ := inc₂ A B G q, qB := pr₁ A B G q, bX := bX, xQ₁ := inc₂ A B G j, qB₂ := pr₁ A B G j
+    xR := -β G q s
+    rA := rA
+    aX := aX'
+    pQ := AddCommGrpCat.ofHom (toPieces A B G q)
+    qR := AddCommGrpCat.ofHom (difference A B G q)
+    pQ₁ := AddCommGrpCat.ofHom (toPieces A B G j)
+    z_pB_bA := ofExact _ _ (βδ G q t)
+    z_xQ_qB := ofExact _ _ (split1 A B G q)
+    z_ax_xR := ofExact _ _ (ea q)
+    z_bA_aP₁ := ofExact _ _ (δα G q t)
+    z_qB_bX := ofExact _ _ e1
+    z_xR_rA := ofExact _ _ eb
+    z_rA_aX := ofExact _ _ ec
+    z_aP₁_pB₂ := ofExact _ _ (αβ G j t)
+    z_bX_xQ₁ := ofExact _ _ e2
+    hABB := (ShortComplex.ab_exact_iff_function_exact _).2 (βδ G q t)
+    hXBQ := (ShortComplex.ab_exact_iff_function_exact _).2 (split1 A B G q)
+    hXA₀ := (ShortComplex.ab_exact_iff_function_exact _).2 (ea q)
+    hABA := (ShortComplex.ab_exact_iff_function_exact _).2 (δα G q t)
+    hXBB := (ShortComplex.ab_exact_iff_function_exact _).2 e1
+    hXAR := (ShortComplex.ab_exact_iff_function_exact _).2 eb
+    hXAA := (ShortComplex.ab_exact_iff_function_exact _).2 ec
+    hABP₁ := (ShortComplex.ab_exact_iff_function_exact _).2 (αβ G j t)
+    hXBX := (ShortComplex.ab_exact_iff_function_exact _).2 e2
+    comm_aP := by
+      apply ConcreteCategory.ext_apply
+      intro x
+      exact Prod.ext ((αβ G q t _).2 ⟨x, rfl⟩) (nat₁ A B G q x)
+    comm_pB := by rfl
+    comm_xR := by
+      apply ConcreteCategory.ext_apply
+      intro x
+      change v₃ A B G q 0 - β G q s x = -(β G q s x)
+      rw [map_zero, zero_sub]
+    comm_rA := by
+      apply ConcreteCategory.ext_apply
+      rintro ⟨a, b⟩
+      change back A B G hA hB j (δ G q s (v₃ A B G q a - β G q s b)) = δ G q t a
+      rw [map_sub, (βδ G q s _).2 ⟨b, rfl⟩, sub_zero]
+      exact (congrArg (back A B G hA hB j) (nat₃ A B G q a).symm).trans
+        (back_ex A B G hA hB j _)
+    comm_bX := by
+      apply ConcreteCategory.ext_apply
+      intro a
+      change α G j s (ex A B G j (δ G q t a)) = 0
+      rw [nat₃]
+      exact (δα G q s _).2 ⟨_, rfl⟩
+    comm_aP₁ := by
+      apply ConcreteCategory.ext_apply
+      intro x
+      exact Prod.ext ((αβ G j t _).2 ⟨x, rfl⟩) (nat₁ A B G j x)
+    comm_pB₂ := by rfl
+    zero_pq := by
+      apply ConcreteCategory.ext_apply
+      intro x
+      exact sub_eq_zero.mpr (nat₂ A B G q x) }
+  exact br.exact
 
 /-- **Mayer–Vietoris sequence for two closed supports.** Let $A,B$ be closed in $X$ and $G$
 be an abelian group. In every integer degree $q$, the sequence of relative singular groups
@@ -259,8 +311,11 @@ Negating the second component gives the restriction-and-difference convention us
 theorem exact_sequence (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
     Function.Exact (toPieces A B G q) (difference A B G q) ∧
     Function.Exact (difference A B G q) (boundary A B G hA hB q) ∧
-    Function.Exact (boundary A B G hA hB q) (toPieces A B G (q - 1)) :=
-  ⟨at_pieces A B G hA hB q, at_overlap A B G hA hB q, at_union A B G hA hB q⟩
+    Function.Exact (boundary A B G hA hB q) (toPieces A B G (q - 1)) := by
+  have h := braidSeq A B G hA hB q
+  exact ⟨(ShortComplex.ab_exact_iff_function_exact _).1 (h.exact 0),
+    (ShortComplex.ab_exact_iff_function_exact _).1 (h.exact 1),
+    (ShortComplex.ab_exact_iff_function_exact _).1 (h.exact 2)⟩
 
 private lemma pieces_injective (hA : IsClosed A) (hB : IsClosed B) (q : ℤ)
     [Subsingleton (group G (q + 1) (A ∩ B))] : Function.Injective (toPieces A B G q) := by
@@ -269,7 +324,7 @@ private lemma pieces_injective (hA : IsClosed A) (hB : IsClosed B) (q : ℤ)
     subst k
     apply (injective_iff_map_eq_zero _).mpr
     intro c hc
-    obtain ⟨z, hz⟩ := (at_union A B G hA hB j c).mp hc
+    obtain ⟨z, hz⟩ := ((exact_sequence A B G hA hB j).2.2 c).mp hc
     rw [Subsingleton.elim z 0, map_zero] at hz
     exact hz.symm
   exact aux (q + 1) q (by omega)
@@ -287,7 +342,7 @@ theorem existsUnique_glue_iff (hA : IsClosed A) (hB : IsClosed B) (q : ℤ)
     [Subsingleton (group G (q + 1) (A ∩ B))] (a : group G q A) (b : group G q B) :
     (∃! c : group G q (A ∪ B), toPieces A B G q c = (a, b)) ↔
       restrict G q inter_subset_left a = restrict G q inter_subset_right b := by
-  have he := at_pieces A B G hA hB q (a, b)
+  have he := (exact_sequence A B G hA hB q).1 (a, b)
   change restrict G q inter_subset_left a - restrict G q inter_subset_right b = 0 ↔ _ at he
   rw [sub_eq_zero] at he
   exact ⟨fun h => he.mpr h.exists, fun h => by
@@ -303,12 +358,8 @@ abbrev Represents (q : ℤ) (s : (x : X) → group G q {x}) (K : Set X) (c : gro
   ∀ (x : X) (hx : x ∈ K), restrict G q (singleton_subset_iff.mpr hx) c = s x
 
 private lemma restrict_apply {J K L : Set X} (h : J ⊆ K) (k : K ⊆ L) (q : ℤ) (c : group G q L) :
-    restrict G q h (restrict G q k c) = restrict G q (h.trans k) c := by
-  let f : TopPair.ofSubset (X := X) Lᶜ ⟶ TopPair.ofSubset (X := X) Kᶜ :=
-    TopPair.ofHom (𝟙 X) (TopCat.subspaceInclOfSubset (compl_subset_compl.mpr k)) rfl
-  let g : TopPair.ofSubset (X := X) Kᶜ ⟶ TopPair.ofSubset (X := X) Jᶜ :=
-    TopPair.ofHom (𝟙 X) (TopCat.subspaceInclOfSubset (compl_subset_compl.mpr h)) rfl
-  exact ConcreteCategory.congr_hom ((rel G q).map_comp f g).symm c
+    restrict G q h (restrict G q k c) = restrict G q (h.trans k) c :=
+  SupportRestriction.map_comp_apply (rel G q) h k c
 
 /-- **Pasting prescribed point classes across a closed union.** Let $s_x$ be a prescribed
 class in $H_q(X,X\setminus\{x\};G)$ for each $x\in X$. Suppose that on each of the closed
