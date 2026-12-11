@@ -39,11 +39,18 @@ private def hit (B : ℝ≥0 → Ω → ℝ) (a : ℝ) (u : ℝ≥0) : Set Ω :=
 private lemma hit_mono (B : ℝ≥0 → Ω → ℝ) (a : ℝ) : Monotone (hit B a) :=
   fun _ _ huv _ ⟨s, hs, he⟩ ↦ ⟨s, hs.trans huv, he⟩
 
--- On a compact interval the range of a continuous path is the closure of its values
--- on a countable dense set. This also gives measurability in the past at time `u`.
-private lemma measurableSet_hit [MeasurableSpace Ω] (a : ℝ) (u : ℝ≥0)
-    (hm : ∀ s ≤ u, Measurable (B s)) (hc : ∀ ω, Continuous fun s ↦ B s ω) :
-    MeasurableSet (hit B a u) := by
+/-- **Measurability of hitting a level by a deadline.** For a real process with continuous paths
+and measurable coordinates through time $T$, the event that the process equals $a$ at some time
+in $[0,T]$ is measurable.
+
+Source: J.-F. Le Gall, *Intégration, Probabilités et Processus Aléatoires* (ENS, 2006),
+[§14.5, example after Définition 14.5.1](https://www.imo.universite-paris-saclay.fr/~jean-francois.le-gall/IPPA2.pdf#page=230),
+for the Brownian level-hitting event. The same dense-set argument gives the statement here for
+any real process with the stated measurability and continuity. -/
+theorem _root_.MeasureTheory.measurableSet_exists_le_eq_of_continuous [MeasurableSpace Ω]
+    (a : ℝ) (u : ℝ≥0) (hm : ∀ s ≤ u, Measurable (B s)) (hc : ∀ ω, Continuous fun s ↦ B s ω) :
+    MeasurableSet {ω | ∃ t ≤ u, B t ω = a} := by
+  change MeasurableSet (hit B a u)
   let K := Icc (0 : ℝ≥0) u
   have : Nonempty K := ⟨⟨0, le_rfl, zero_le⟩⟩
   let d := TopologicalSpace.denseSeq K
@@ -70,7 +77,7 @@ private abbrev past (B : ℝ≥0 → Ω → ℝ) (u : ℝ≥0) : MeasurableSpace
 
 private lemma hit_in_past (a : ℝ) {u v : ℝ≥0} (huv : u ≤ v)
     (hc : ∀ ω, Continuous fun s ↦ B s ω) : MeasurableSet[past B v] (hit B a u) := by
-  refine @measurableSet_hit Ω B (past B v) a u ?_ hc
+  refine @measurableSet_exists_le_eq_of_continuous Ω B (past B v) a u ?_ hc
   intro s hs
   have he : Measurable (fun f : Iic v → ℝ ↦ f ⟨s, hs.trans huv⟩) := measurable_pi_apply _
   exact he.comp (Measurable.of_comap_le le_rfl)
@@ -116,7 +123,8 @@ private lemma measurableSet_sampled (hm : ∀ s, Measurable (B s))
     (hc : ∀ ω, Continuous fun s ↦ B s ω) (a : ℝ) (v : ℕ → ℝ≥0) (N : ℕ) (w : ℝ≥0) :
     MeasurableSet (sampled B a v N w) :=
   .iUnion fun k ↦ .iUnion fun _ ↦
-    (measurableSet_cell a v k fun j _ ↦ measurableSet_hit a (v j) (fun s _ ↦ hm s) hc).inter
+    (measurableSet_cell a v k fun j _ ↦
+      measurableSet_exists_le_eq_of_continuous a (v j) (fun s _ ↦ hm s) hc).inter
       (measurableSet_lt (hm _) (hm _))
 
 private lemma measure_sampled (hB : IsPreBrownianReal B P) (hm : ∀ s, Measurable (B s))
@@ -124,7 +132,8 @@ private lemma measure_sampled (hB : IsPreBrownianReal B P) (hm : ∀ s, Measurab
     (N : ℕ) {w : ℝ≥0} (hw : v N < w) : P (sampled B a v N w) = P (hit B a (v N)) * (1 / 2) := by
   have hD : Pairwise (fun i j ↦ Disjoint (cell B a v i) (cell B a v j)) :=
     disjoint_disjointed (fun k ↦ hit B a (v k))
-  have mD k := measurableSet_cell a v k fun j _ ↦ measurableSet_hit a (v j) (fun s _ ↦ hm s) hc
+  have mD k := measurableSet_cell a v k fun j _ ↦
+    measurableSet_exists_le_eq_of_continuous a (v j) (fun s _ ↦ hm s) hc
   rw [sampled, measure_biUnion_finset, ← union_cell a hv N,
     measure_biUnion_finset (hD.set_pairwise _) (fun k _ ↦ mD k), Finset.sum_mul]
   · apply Finset.sum_congr rfl
