@@ -111,10 +111,11 @@ at each coordinate. On at least two thirds of all tuples, the most frequent symb
 coordinate equals its entry in $c$. For nonempty $R$ this is the success probability under
 independent uniform draws. The count inequality also holds for an empty seed space.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.1, Algorithm 13.1.1, p. 275, and Theorem 13.1.6, p. 277
-(simultaneous recovery step; explicit repetition count). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.1, Algorithm 13.1.1 and proof of Theorem 13.1.6, pp. 275–277.
+The Reed–Muller algorithm uses O(m log q) repetitions and a union bound. Here 12⌈log₂(3|I|)⌉
+repetitions of a shared seed tuple suffice for arbitrary finite coordinates and alphabet. -/
 theorem whole_table_success [Fintype I] [Nonempty I] (c : I → A) (D : I → R → A)
     (h : ∀ i, 2 * Fintype.card R ≤ 3 * #{u | D i u = c i}) :
     let t := 12 * Nat.clog 2 (3 * Fintype.card I)
@@ -156,9 +157,11 @@ omit [Fintype R] in
 a seed tuple $U$, and a query cost for each coordinate and seed. If every call uses at most
 $q$ queries, their total is at most $|I|tq$, counting calls at different coordinates separately.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.1, Theorem 13.1.6, p. 277 (number of repeated local queries).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §13.1, proof of Theorem 13.1.6, p. 277. The source estimates the
+runtime of repeated local interpolation and final interpolation. Here the separate finite query
+charges sum to at most |I|tq; no interpolation time is counted.
 -/
 theorem total_queries_le [Fintype I] {t q : ℕ} (U : Fin t → R) (cost : I → R → ℕ)
     (h : ∀ i u, cost i u ≤ q) : ∑ i, ∑ j, cost i (U j) ≤ Fintype.card I * t * q := by
