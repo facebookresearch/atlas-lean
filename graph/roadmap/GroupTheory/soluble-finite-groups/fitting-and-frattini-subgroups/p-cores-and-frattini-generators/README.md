@@ -5,7 +5,6 @@ The two subgroups answer different questions. Which parts of a finite group come
 ## Sylow intersections and prime cores
 
 - [The $p$-core as the intersection of the Sylow $p$-subgroups](p-core-as-sylow-intersection.md)
-- [Sylow subgroups of the Fitting subgroup](sylow-subgroups-of-the-fitting-subgroup.md)
 - [The Fitting subgroup is the internal direct product of the $p$-cores](fitting-subgroup-as-product-of-p-cores.md)
 
 ## Frattini quotients and generators
