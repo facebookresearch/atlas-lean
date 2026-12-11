@@ -16,8 +16,12 @@ $$\|S_N-f\|_\infty\le C_s N^{1/2-s}E_s(f)\qquad (N\ge1).$$
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): for $M>N$ apply Cauchy–Schwarz to the finite tail, pairing $|n|^s|a_n|$ with $|n|^{-s}$.
 - [Riemann sums of an antitone function on a uniform mesh](../../../../sequences-and-series/convergence/sum-integral-comparisons/sum-mul-le-integral-le-sum-mul-of-antito.md): on the positive indices compare $\sum_{n>N}n^{-2s}$ with $\int_N^\infty r^{-2s}\,dr$; the negative indices contribute the same tail. This gives the claimed power of $N$ and makes the partial sums uniformly Cauchy.
-- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): completeness in the uniform norm gives a limit of the continuous partial sums. The limit is continuous.
+- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): once the uniformly Cauchy sums have a uniform limit, the limit is continuous (Theorem 7.9, p. 160).
 - [Fourier series of a square-integrable function converge in L²](../fourier-series-converges-in-l2.md): uniform convergence on one finite period implies mean-square convergence, and the mean-square Fourier limit already represents $f$. Taking $M$ to infinity in the finite-tail bound therefore gives the estimate for that representative.
+
+## Expansion
+
+Attach completeness of the continuous complex-valued functions on the circle for the supremum norm, invoked at the start of the proof of Lemma 7.8 on p. 160.
 
 ## Sources
 
