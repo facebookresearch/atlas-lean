@@ -99,22 +99,22 @@ example : sum false (deg 1) (deg 2) ≠ sum false (deg 2) (deg 1) := by
 private abbrev P : ObjectProperty PointedTopCat.{0} := fun _ ↦ True
 
 -- These unequal representatives give identical homomorphisms, in either variance.
-example (F : PointedTopCat.{0} ⥤ AddCommGrpCat.{0}) (h0 : IsZero (F.obj one))
+example (F : PointedTopCat.{0} ⥤ AddCommGrpCat.{0})
     (hW : IsColimit (BinaryCofan.mk (F.map (coprod.inl : X ⟶ X ⨿ X)) (F.map coprod.inr)))
     (hH : ∀ f g : X ⟶ X, f.right.hom.HomotopicRel g.right.hom {ReducedSuspension.point false} →
       F.map f = F.map g) :
     F.map (sum false (deg 1) (deg 2)) = F.map (sum false (deg 2) (deg 1)) := by
   have h (f g : X ⟶ K) : F.map (sum false f g) = F.map f + F.map g :=
-    map_sum false P trivial trivial trivial trivial (P.ι ⋙ F) h0 hW hH f g
+    map_sum false P trivial trivial trivial (P.ι ⋙ F) hW hH f g
   rw [h, h, add_comm]
 
-example (F : PointedTopCat.{0}ᵒᵖ ⥤ AddCommGrpCat.{0}) (h0 : IsZero (F.obj (Opposite.op one)))
+example (F : PointedTopCat.{0}ᵒᵖ ⥤ AddCommGrpCat.{0})
     (hW : IsLimit (BinaryFan.mk (F.map (coprod.inl : X ⟶ X ⨿ X).op) (F.map coprod.inr.op)))
     (hH : ∀ f g : X ⟶ X, f.right.hom.HomotopicRel g.right.hom {ReducedSuspension.point false} →
       F.map f.op = F.map g.op) :
     F.map (sum false (deg 1) (deg 2)).op = F.map (sum false (deg 2) (deg 1)).op := by
   have h (f g : X ⟶ K) : F.map (sum false f g).op = F.map f.op + F.map g.op :=
-    comap_sum false P trivial trivial trivial trivial (P.ι.op ⋙ F) h0 hW hH f g
+    comap_sum false P trivial trivial trivial (P.ι.op ⋙ F) hW hH f g
   rw [h, h, add_comm]
 
 end SuspensionPinchTest

@@ -37,11 +37,7 @@ universe u v w
 namespace Topology.SuspensionPinch
 variable {X : Type u} [TopologicalSpace X] (x : X)
 
-/-- **The based reduced suspension for pinch addition.** Take the cylinder on a pointed
-space, collapsing its ends and its basepoint line to a single distinguished point.
-
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Lemma 4.60, pp. 400–401, for the suspension in the pinch construction. -/
+-- The existing reduced suspension with its distinguished point, packaged for based morphisms.
 abbrev suspension : PointedTopCat.{u} := Under.mk (TopCat.ofHom
   (.const PUnit.{u + 1} (ReducedSuspension.point x)))
 
@@ -150,7 +146,7 @@ theorem sum_comp (f g : suspension x ⟶ K) {L : PointedTopCat.{u}} (k : K ⟶ L
 
 private abbrev S := suspension x
 private abbrev W := S x ⨿ S x
--- The canonical based constant map factors through the empty wedge.
+-- The based constant map is sent to zero by the binary wedge comparison.
 private def constant (A B : PointedTopCat.{u}) : A ⟶ B :=
   Under.homMk (TopCat.const (pt B)) (by ext; rfl)
 
@@ -288,26 +284,50 @@ private theorem add_contra {D : Type*} [Category* D] [Preadditive D] {A W K : D}
   calc m ≫ c = m ≫ (i ≫ q + j ≫ r) ≫ c := by rw [total, Category.id_comp]
        _ = _ := by simp [Preadditive.comp_add, Preadditive.add_comp, Category.assoc, cq, cr]
 
--- The based one-point space (the empty wedge).
-abbrev one : PointedTopCat.{u} := Under.mk (𝟙 (TopCat.of PUnit.{u + 1}))
+private theorem constant_inclusions : constant (S x) (S x) ≫ (coprod.inl : S x ⟶ W x) =
+    constant (S x) (S x) ≫ coprod.inr := by
+  apply Under.UnderMorphism.ext; apply TopCat.ext; intro z
+  exact (PointedTopCat.map_basepoint (coprod.inl : S x ⟶ W x)).trans
+    (PointedTopCat.map_basepoint (coprod.inr : S x ⟶ W x)).symm
 
 section Functor
 variable (P : ObjectProperty PointedTopCat.{u}) (hs : P (suspension x))
-  (hw : P (suspension x ⨿ suspension x)) (h₁ : P one.{u})
+  (hw : P (suspension x ⨿ suspension x))
 local notation "inside(" f ", " a ", " b ")" =>
   ObjectProperty.homMk (X := (⟨_, a⟩ : P.FullSubcategory)) (Y := ⟨_, b⟩) f
 variable {D : Type w} [Category.{v} D] [Preadditive D] {K : PointedTopCat.{u}} (hk : P K)
 
-private theorem factor_const :
-    inside(constant (suspension x) (suspension x), hs, hs) =
-      inside(constant (suspension x) one, hs, h₁) ≫
-        inside(constant one (suspension x), h₁, hs) := by
-  apply ObjectProperty.hom_ext; apply Under.UnderMorphism.ext; apply TopCat.ext; intro _; rfl
+private theorem pair_eq : inside(constant (S x) (S x), hs, hs) ≫ inside(coprod.inl, hs, hw) =
+    inside(constant (S x) (S x), hs, hs) ≫ inside(coprod.inr, hs, hw) :=
+  ObjectProperty.hom_ext _ (constant_inclusions x)
+
+private theorem cov_zero (F : P.FullSubcategory ⥤ D)
+    (hW : IsColimit (BinaryCofan.mk (F.map inside(coprod.inl, hs, hw))
+      (F.map inside(coprod.inr, hs, hw)))) : F.map inside(constant (S x) (S x), hs, hs) = 0 := by
+  have h := congrArg F.map (pair_eq x P hs hw)
+  rw [F.map_comp, F.map_comp] at h
+  let d := BinaryCofan.IsColimit.desc hW (𝟙 _) 0
+  have dl : F.map inside(coprod.inl, hs, hw) ≫ d = 𝟙 _ := BinaryCofan.IsColimit.inl_desc hW _ _
+  have dr : F.map inside(coprod.inr, hs, hw) ≫ d = 0 := BinaryCofan.IsColimit.inr_desc hW _ _
+  have e := congrArg (fun k ↦ k ≫ d) h
+  simpa only [Category.assoc, dl, dr, Category.comp_id, comp_zero] using e
+
+private theorem contra_zero (F : P.FullSubcategoryᵒᵖ ⥤ D)
+    (hW : IsLimit (BinaryFan.mk (F.map inside(coprod.inl, hs, hw).op)
+      (F.map inside(coprod.inr, hs, hw).op))) :
+    F.map inside(constant (S x) (S x), hs, hs).op = 0 := by
+  have h := congrArg (fun k ↦ F.map (Quiver.Hom.op k)) (pair_eq x P hs hw)
+  simp only [op_comp, F.map_comp] at h
+  let d := BinaryFan.IsLimit.lift hW (𝟙 _) 0
+  have dl : d ≫ F.map inside(coprod.inl, hs, hw).op = 𝟙 _ := BinaryFan.IsLimit.lift_fst hW _ _
+  have dr : d ≫ F.map inside(coprod.inr, hs, hw).op = 0 := BinaryFan.IsLimit.lift_snd hW _ _
+  have e := congrArg (fun k ↦ d ≫ k) h
+  simpa only [← Category.assoc, dl, dr, Category.id_comp, zero_comp] using e
 
 /-- **Covariant homotopy and wedge axioms make suspension addition additive.** Let a
 covariant functor on a full subcategory of based spaces have values in a preadditive
-category, for example abelian groups. Suppose it sends the point to zero, the wedge of
-two copies of the given suspension to their coproduct by the inclusion maps, and based
+category, for example abelian groups. Suppose the images of the two wedge inclusions
+exhibit their target as a coproduct, and the functor sends based
 homotopic endomorphisms of the suspension to equal maps. For any two based maps from
 that suspension to an object of the subcategory, the functor sends their pinch sum to
 the sum of the induced maps.
@@ -315,16 +335,14 @@ the sum of the induced maps.
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Lemma 4.60, pp. 400–401, for functors on based CW complexes
 with values in abelian groups. The local wedge hypotheses and preadditive target are used here. -/
-theorem map_sum (F : P.FullSubcategory ⥤ D) (h0 : IsZero (F.obj ⟨one, h₁⟩))
+theorem map_sum (F : P.FullSubcategory ⥤ D)
     (hW : IsColimit (BinaryCofan.mk (F.map inside(coprod.inl, hs, hw))
       (F.map inside(coprod.inr, hs, hw))))
     (hH : ∀ f g : suspension x ⟶ suspension x, f.right.hom.HomotopicRel g.right.hom
       {ReducedSuspension.point x} → F.map inside(f, hs, hs) = F.map inside(g, hs, hs))
     (f g : suspension x ⟶ K) :
     F.map inside(sum x f g, hs, hk) = F.map inside(f, hs, hk) + F.map inside(g, hs, hk) := by
-  have zero : F.map inside(constant (S x) (S x), hs, hs) = 0 := by
-    rw [factor_const x P hs h₁, F.map_comp,
-      h0.eq_zero_of_src (F.map inside(constant one (S x), h₁, hs)), comp_zero]
+  have zero : F.map inside(constant (S x) (S x), hs, hs) = 0 := cov_zero x P hs hw F hW
   have comp {A B Z : PointedTopCat.{u}} (ha : P A) (hb : P B) (hz : P Z) (i : A ⟶ B) (j : B ⟶ Z) :
       F.map inside(i, ha, hb) ≫ F.map inside(j, hb, hz) = F.map inside(i ≫ j, ha, hz) :=
     (F.map_comp _ _).symm
@@ -342,15 +360,15 @@ theorem map_sum (F : P.FullSubcategory ⥤ D) (h0 : IsZero (F.obj ⟨one, h₁�
 
 /-- **Contravariant homotopy and wedge axioms make suspension addition additive.** Let
 a contravariant functor on a full subcategory of based spaces take values in a preadditive
-category. Suppose it sends the point to zero, the binary suspension wedge to a product
-by restriction to its summands, and based homotopic suspension endomorphisms to equal maps.
+category. Suppose restriction to the two summands exhibits the image of their wedge as a
+product, and based homotopic suspension endomorphisms induce equal maps.
 For two maps from the suspension to a common target, pullback by their pinch sum is the
 sum of the two pullbacks.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Lemma 4.60, pp. 400–401, for abelian-group-valued functors on
 based CW complexes. The local product hypotheses and preadditive target are used here. -/
-theorem comap_sum (F : P.FullSubcategoryᵒᵖ ⥤ D) (h0 : IsZero (F.obj (Opposite.op ⟨one, h₁⟩)))
+theorem comap_sum (F : P.FullSubcategoryᵒᵖ ⥤ D)
     (hW : IsLimit (BinaryFan.mk (F.map inside(coprod.inl, hs, hw).op)
       (F.map inside(coprod.inr, hs, hw).op)))
     (hH : ∀ f g : suspension x ⟶ suspension x, f.right.hom.HomotopicRel g.right.hom
@@ -361,9 +379,7 @@ theorem comap_sum (F : P.FullSubcategoryᵒᵖ ⥤ D) (h0 : IsZero (F.obj (Oppos
   have comp {A B Z : PointedTopCat.{u}} (ha : P A) (hb : P B) (hz : P Z) (i : A ⟶ B) (j : B ⟶ Z) :
       F.map inside(j, hb, hz).op ≫ F.map inside(i, ha, hb).op = F.map inside(i ≫ j, ha, hz).op :=
     (F.map_comp _ _).symm
-  have zero : F.map inside(constant (S x) (S x), hs, hs).op = 0 := by
-    rw [factor_const x P hs h₁, op_comp, F.map_comp,
-      h0.eq_zero_of_tgt (F.map inside(constant one (S x), h₁, hs).op), zero_comp]
+  have zero : F.map inside(constant (S x) (S x), hs, hs).op = 0 := contra_zero x P hs hw F hW
   have ident : F.map inside(𝟙 (S x), hs, hs).op = 𝟙 _ := F.map_id _
   have h := add_contra (F.map inside(coprod.inl, hs, hw).op) (F.map inside(coprod.inr, hs, hw).op)
     (F.map inside(leftProj x, hw, hs).op) (F.map inside(rightProj x, hw, hs).op)
