@@ -417,4 +417,194 @@ theorem compatible_majority_partial {P : Profile ι X} (a : X) {A B : Finset X}
     · exact Or.inr (by simpa [orient, ha, ← compl_eq_univ_sdiff] using And.intro hbd had)
     · exact Or.inl (by simpa [orient, ha, ← compl_eq_univ_sdiff] using And.intro had hbd)
 
+/-- A nonempty finite family of valid plenary split systems on the same taxon set, oriented at
+`a`, defines a profile without any missing taxa.
+Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
+Preliminaries, consensus setting. -/
+def plenaryProfile [Nonempty ι] (a : X) (P : ι → Finset (Finset X))
+    (ht : ∀ i, IsTreeOn univ a (P i)) : Profile ι X where
+  tree i := ⟨univ, a, P i, ht i⟩
+  covers x := Nonempty.elim ‹Nonempty ι› fun i => ⟨i, mem_univ x⟩
+
+private noncomputable def votes (p : ι → Prop) : ℕ := by
+  classical
+  exact (univ.filter p).card
+
+private theorem votes_mono {p q : ι → Prop} (h : ∀ i, p i → q i) : votes p ≤ votes q := by
+  classical
+  apply card_le_card
+  exact fun i hi => mem_filter.mpr ⟨mem_univ _, h i (mem_filter.mp hi).2⟩
+
+private theorem votes_congr {p q : ι → Prop} (h : ∀ i, p i ↔ q i) : votes p = votes q :=
+  le_antisymm (votes_mono fun i => (h i).mp) (votes_mono fun i => (h i).mpr)
+
+private theorem votes_partition (p : ι → Prop) : votes p + votes (fun i => ¬ p i) = Fintype.card ι := by
+  classical
+  exact card_filter_add_card_filter_not (s := univ) p
+
+private def rejects (F : Finset (Finset X)) (C : Finset X) : Prop :=
+  ∃ D ∈ F, ¬ Compatible C D
+
+/-- For a finite family of plenary split systems, select `C` when strictly more inputs contain
+`C` than contain a split incompatible with `C`. An unresolved input can belong to neither group.
+Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
+Methods, Theorem 1 and the definitions of the two sets of voters. -/
+noncomputable def supportedSplits (P : ι → Finset (Finset X)) : Finset (Finset X) := by
+  classical
+  exact univ.filter fun C => votes (fun i => rejects (P i) C) < votes (fun i => C ∈ P i)
+
+private theorem supported_iff {P : ι → Finset (Finset X)} {C : Finset X} :
+    C ∈ supportedSplits P ↔ votes (fun i => rejects (P i) C) < votes (fun i => C ∈ P i) := by
+  classical
+  simp [supportedSplits]
+
+private theorem supported_tree {a : X} {P : ι → Finset (Finset X)}
+    (ht : ∀ i, IsTreeOn univ a (P i)) : IsTreeOn univ a (supportedSplits P) := by
+  classical
+  refine ⟨mem_univ _, ?_, ?_⟩
+  · intro C hc
+    have h := supported_iff.mp hc
+    obtain ⟨i, hi⟩ := card_pos.mp (lt_of_le_of_lt (Nat.zero_le _) h)
+    exact (ht i).2.1 _ (mem_filter.mp hi).2
+  · intro C hc D hd
+    by_contra hn
+    have h₁ := supported_iff.mp hc
+    have h₂ := supported_iff.mp hd
+    have h₃ := votes_mono (p := fun i => C ∈ P i) (q := fun i => rejects (P i) D)
+      fun _ hi => ⟨C, hi, fun h => hn h.symm⟩
+    have h₄ := votes_mono (p := fun i => D ∈ P i) (q := fun i => rejects (P i) C)
+      fun _ hi => ⟨D, hi, hn⟩
+    omega
+
+private theorem plenary_rep_iff [Nonempty ι] {a : X} {P : ι → Finset (Finset X)}
+    (ht : ∀ i, IsTreeOn univ a (P i)) (i : ι) (F : Finset (Finset X)) :
+    Represents a F ((plenaryProfile a P ht).tree i) ↔ IsTreeOn univ a F ∧ P i ⊆ F := by
+  constructor
+  · rintro ⟨h, hd⟩
+    exact ⟨h, fun C hc => mem_of_displays_full h ((ht i).2.1 _ hc).2.1 (hd C hc)⟩
+  · rintro ⟨h, hs⟩
+    exact ⟨h, fun C hc => ⟨C, hs hc, Or.inl ⟨le_rfl, le_rfl⟩⟩⟩
+
+private noncomputable def completed (P : ι → Finset (Finset X)) (i : ι) : Finset (Finset X) := by
+  classical
+  exact P i ∪ (supportedSplits P).filter fun C => ¬ rejects (P i) C
+
+private theorem mem_completed {P : ι → Finset (Finset X)} {i : ι} {C : Finset X} :
+    C ∈ completed P i ↔ C ∈ P i ∨ C ∈ supportedSplits P ∧ ¬ rejects (P i) C := by
+  classical
+  simp [completed]
+
+private theorem completed_rep [Nonempty ι] {a : X} {P : ι → Finset (Finset X)}
+    (ht : ∀ i, IsTreeOn univ a (P i)) (i : ι) :
+    Represents a (completed P i) ((plenaryProfile a P ht).tree i) := by
+  apply (plenary_rep_iff ht i _).mpr
+  refine ⟨⟨mem_univ _, ?_, ?_⟩, fun _ hc => mem_completed.mpr (Or.inl hc)⟩
+  · intro C hc
+    rcases mem_completed.mp hc with h | h
+    · exact (ht i).2.1 _ h
+    · exact (supported_tree ht).2.1 _ h.1
+  · intro C hc D hd
+    rcases mem_completed.mp hc with hc | hc <;> rcases mem_completed.mp hd with hd | hd
+    · exact (ht i).2.2 _ hc _ hd
+    · by_contra hn
+      exact hd.2 ⟨C, hc, fun h => hn h.symm⟩
+    · by_contra hn
+      exact hc.2 ⟨D, hd, hn⟩
+    · exact (supported_tree ht).2.2 _ hc.1 _ hd.1
+
+private theorem present_not_rejected {a : X} {F : Finset (Finset X)} (ht : IsTreeOn univ a F)
+    {C : Finset X} (h : C ∈ F) : ¬ rejects F C := fun ⟨D, hd, hn⟩ => hn (ht.2.2 _ h _ hd)
+
+private theorem completed_majority {a : X} {P : ι → Finset (Finset X)}
+    (ht : ∀ i, IsTreeOn univ a (P i)) : strictMajority (completed P) = supportedSplits P := by
+  classical
+  ext C
+  rw [majority_vote]
+  change Fintype.card ι < 2 * votes (fun i => C ∈ completed P i) ↔ _
+  have hc := votes_partition (fun i => rejects (P i) C)
+  have bound := votes_mono (fun i => present_not_rejected (ht i) (C := C))
+  by_cases hs : C ∈ supportedSplits P
+  · have h := supported_iff.mp hs
+    have eq := votes_congr (p := fun i => C ∈ completed P i) (q := fun i => ¬ rejects (P i) C)
+      fun i => ⟨fun hm => (mem_completed.mp hm).elim (present_not_rejected (ht i)) And.right,
+        fun hn => mem_completed.mpr (Or.inr ⟨hs, hn⟩)⟩
+    exact iff_of_true (by omega) hs
+  · have h : ¬ votes (fun i => rejects (P i) C) < votes (fun i => C ∈ P i) :=
+      fun h => hs (supported_iff.mpr h)
+    have eq := votes_congr (p := fun i => C ∈ completed P i) (q := fun i => C ∈ P i)
+      fun i => by simp [mem_completed, hs]
+    exact iff_of_false (by omega) hs
+
+private noncomputable def cost (S : ι → Finset (Finset X)) (T : Finset (Finset X))
+    (C : Finset X) := if C ∈ T then votes (fun i => C ∉ S i) else votes (fun i => C ∈ S i)
+
+private noncomputable def lowerCost (P : ι → Finset (Finset X)) (C : Finset X) :=
+  min (votes fun i => rejects (P i) C) (votes fun i => C ∈ P i)
+
+private theorem costs_eq (S : ι → Finset (Finset X)) (T : Finset (Finset X)) :
+    symmDiffScore S T = ∑ C, cost S T C := by classical exact symmDiffScore_eq_sum S T
+
+private theorem cost_bound [Nonempty ι] {a : X} {P S : ι → Finset (Finset X)}
+    (ht : ∀ i, IsTreeOn univ a (P i)) (hs : ∀ i, Represents a (S i) ((plenaryProfile a P ht).tree i))
+    (T : Finset (Finset X)) (C : Finset X) : lowerCost P C ≤ cost S T C := by
+  classical
+  have h i := (plenary_rep_iff ht i _).mp (hs i)
+  by_cases hc : C ∈ T
+  · refine (min_le_left ..).trans ?_
+    simp only [cost, ite_eq_left hc]
+    exact votes_mono fun i ⟨D, hd, hn⟩ hC => hn ((h i).1.2.2 _ hC _ ((h i).2 hd))
+  · exact (min_le_right ..).trans (by simpa [cost, hc] using votes_mono fun i => (h i).2 (a := C))
+
+private theorem completed_cost {a : X} {P : ι → Finset (Finset X)}
+    (ht : ∀ i, IsTreeOn univ a (P i)) (C : Finset X) :
+    cost (completed P) (supportedSplits P) C = lowerCost P C := by
+  classical
+  by_cases hc : C ∈ supportedSplits P
+  · have h := supported_iff.mp hc
+    simp only [cost, ite_eq_left hc, lowerCost, min_eq_left h.le]
+    apply votes_congr
+    intro i
+    simp only [mem_completed, hc, true_and, not_or, not_not]
+    exact ⟨And.right, fun hr => ⟨fun hm => present_not_rejected (ht i) hm hr, hr⟩⟩
+  · have h := le_of_not_gt (mt supported_iff.mpr hc)
+    simp only [cost, ite_eq_right hc, lowerCost, min_eq_right h]
+    exact votes_congr fun _ => by simp [mem_completed, hc]
+
+/-- On a nonempty finite family of trees with the same leaf set and reference leaf `a`, the
+majority-rule (+) supertree consists of exactly the splits whose support strictly exceeds the
+number of conflicting inputs. It is itself the ordinary majority tree of an optimal selection.
+Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
+Methods, Theorem 1 (consensus case). -/
+theorem majorityPlus_plenary [Nonempty ι] (a : X) (P : ι → Finset (Finset X))
+    (ht : ∀ i, IsTreeOn univ a (P i)) :
+    majorityPlus a (plenaryProfile a P ht) = supportedSplits P ∧
+      ∃ R, Optimal a (plenaryProfile a P ht) R ∧ strictMajority R = supportedSplits P := by
+  classical
+  have val : symmDiffScore (completed P) (strictMajority (completed P)) = ∑ C, lowerCost P C := by
+    rw [completed_majority ht, costs_eq]
+    exact sum_congr rfl fun C _ => completed_cost ht C
+  have opt : Optimal a (plenaryProfile a P ht) (completed P) := by
+    refine ⟨completed_rep ht, fun S hs => ?_⟩
+    rw [val, costs_eq]
+    exact sum_le_sum fun C _ => cost_bound ht hs _ C
+  refine ⟨?_, completed P, opt, completed_majority ht⟩
+  ext C
+  constructor
+  · intro h
+    exact completed_majority ht ▸ mem_plus.mp h _ opt
+  · intro hc
+    apply mem_plus.mpr
+    intro S hs
+    have h₁ := hs.2 _ opt.1
+    have h₂ := opt.2 _ hs.1
+    rw [val, costs_eq] at h₁ h₂
+    have he := (sum_eq_sum_iff_of_le (fun D _ => cost_bound ht hs.1 (strictMajority S) D)).mp
+      (le_antisymm h₂ h₁) C (mem_univ _)
+    by_contra hm
+    have h := supported_iff.mp hc
+    have bound := votes_mono (p := fun i => C ∈ P i) (q := fun i => C ∈ S i)
+      fun i hi => ((plenary_rep_iff ht i _).mp (hs.1 i)).2 hi
+    simp [lowerCost, min_eq_left h.le, cost, hm] at he
+    omega
+
 end Phylogenetics.MajorityRulePlus

@@ -69,6 +69,15 @@ private theorem score_eq [Fintype α] (P : ι → Finset α) (S : Finset α) :
         intro i _
         by_cases hi : x ∈ P i <;> simp [mem_symmDiff, hx, hi]
 
+/-- For finite voters and coordinates, the total symmetric-difference distance to `S` is the
+sum of the coordinate costs: one pays for the absences of each included coordinate and the
+presences of each omitted one.
+Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
+equation (1); the coordinate decomposition is derived here. -/
+theorem symmDiffScore_eq_sum [Fintype α] (P : ι → Finset α) (S : Finset α) :
+    symmDiffScore P S = ∑ x, if x ∈ S then (univ.filter fun i => x ∉ P i).card
+      else (univ.filter fun i => x ∈ P i).card := score_eq P S
+
 private theorem vote_min [Fintype α] (P : ι → Finset α) (S : Finset α) (x : α) :
     voteCost P (strictMajority P) x ≤ voteCost P S x := by
   have h := card_filter_add_card_filter_not (s := (univ : Finset ι)) (fun i => x ∈ P i)
