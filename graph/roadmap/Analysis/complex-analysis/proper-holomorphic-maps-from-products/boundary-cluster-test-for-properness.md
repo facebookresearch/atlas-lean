@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb R^a$ and $V\subseteq\mathbb R^b$ be bounded domains and $
 
 ## Depends on
 
-- [Properness of a continuous map between Euclidean domains](proper-map-by-compact-preimages.md)
+- [Properness by compact inverse images](proper-map-by-compact-preimages.md)
 - [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
