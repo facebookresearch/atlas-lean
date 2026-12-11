@@ -33,7 +33,7 @@ Its application is for integer `d ≥ 2` and `r > 1`; the expression uses totali
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, (6.5).
 -/
 noncomputable def upper (d r : ℝ) : ℝ :=
-  (1 + ((2*d-1+r)*(1+(2*d-1)*r))/(2*d*(2*d-1)*(r^2-1)))⁻¹
+  (1 + ((2 * d - 1 + r) * (1 + (2 * d - 1) * r)) / (2 * d * (2 * d - 1) * (r ^ 2 - 1)))⁻¹
 
 /-- `I(d)` is the Lebesgue integral of `exp(−x^((d−1)/d))` on the positive real half-line.
 It is used for integer `d ≥ 2`; the integral is totalized in other cases.
@@ -41,7 +41,7 @@ It is used for integer `d ≥ 2`; the integral is totalized in other cases.
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, Proposition 6.3.
 -/
 noncomputable def integralFactor (d : ℝ) : ℝ :=
-  ∫ x in Set.Ioi (0 : ℝ), Real.exp (-(x ^ ((d-1)/d)))
+  ∫ x in Set.Ioi (0 : ℝ), Real.exp (-(x ^ ((d - 1) / d)))
 
 /-- For integer dimension `d ≥ 2` and fitness `r > 1`, the lower comparison bound is
 `(1/p + ((1−p)/p) I(d) C₂^(−d/(d−1)))⁻¹`, with `p=2dr/((2d−1)+(2d+1)r)`,
@@ -50,10 +50,10 @@ noncomputable def integralFactor (d : ℝ) : ℝ :=
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, (6.3), (6.6), (6.7).
 -/
 noncomputable def lower (d r : ℝ) : ℝ :=
-  let p := 2*d*r/((2*d-1)+(2*d+1)*r)
-  let c₁ := (r-1)/(2*d*(1+(2*d-1)*r))
-  let c₂ := 2*c₁/(2*d+1)
-  (1/p + ((1-p)/p)*integralFactor d*c₂^(-d/(d-1)))⁻¹
+  let p := 2 * d * r / ((2 * d - 1) + (2 * d + 1) * r)
+  let c₁ := (r - 1) / (2 * d * (1 + (2 * d - 1) * r))
+  let c₂ := 2 * c₁ / (2 * d + 1)
+  (1 / p + ((1 - p) / p) * integralFactor d * c₂ ^ (-d / (d - 1)))⁻¹
 
 /-- From one mutant at the origin of the integer lattice in dimension `d ≥ 2` with fitness
 `r > 1`, the probability of survival is at most
@@ -82,8 +82,8 @@ These limits concern the bound, not the survival probability itself.
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §6.2 after (6.5).
 -/
 theorem_wanted upper_asymptotics (d : ℕ) (hd : 2 ≤ d) :
-  Tendsto (fun β : ℝ => upper d (1+β) / β) (𝓝[>] 0) (𝓝 (2-1/(d:ℝ))) ∧
-    Tendsto (fun β : ℝ => upper d (1+β)) atTop (𝓝 (2*(d:ℝ)/(2*d+1)))
+  Tendsto (fun β : ℝ => upper d (1 + β) / β) (𝓝[>] 0) (𝓝 (2 - 1 / (d : ℝ))) ∧
+    Tendsto (fun β : ℝ => upper d (1 + β)) atTop (𝓝 (2 * (d : ℝ) / (2 * d + 1)))
 
 /-- In dimension `d ≥ 2`, the lower bound at fitness `1+β`, divided by `β^(d/(d−1))`, tends
 from the positive side at zero to `I(d)⁻¹ (2d²(2d+1))^(−d/(d−1))`, where
@@ -92,7 +92,7 @@ from the positive side at zero to `I(d)⁻¹ (2d²(2d+1))^(−d/(d−1))`, where
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §6.3 after (6.7).
 -/
 theorem_wanted lower_weak_selection (d : ℕ) (hd : 2 ≤ d) :
-  Tendsto (fun β : ℝ => lower d (1+β) / β^((d:ℝ)/(d-1))) (𝓝[>] 0)
-    (𝓝 ((integralFactor d)⁻¹ * (2*(d:ℝ)^2*(2*d+1))^(-(d:ℝ)/(d-1))))
+  Tendsto (fun β : ℝ => lower d (1 + β) / β ^ ((d : ℝ) / (d - 1))) (𝓝[>] 0)
+    (𝓝 ((integralFactor d)⁻¹ * (2 * (d : ℝ) ^ 2 * (2 * d + 1)) ^ (-(d : ℝ) / (d - 1))))
 
 end WantedExt.Biology.SpatialMoran

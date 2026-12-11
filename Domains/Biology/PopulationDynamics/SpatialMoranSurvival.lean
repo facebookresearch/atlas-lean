@@ -38,7 +38,7 @@ private def signedUnit {d : ℕ} : Fin d × Bool → (Fin d → ℤ)
   | (i, b) => Pi.single i (if b then 1 else -1)
 
 private theorem signedUnit_injective (d : ℕ) : Function.Injective (@signedUnit d) := by
-  rintro ⟨i,b⟩ ⟨j,c⟩ h
+  rintro ⟨i, b⟩ ⟨j, c⟩ h
   have e := congrFun h i
   by_cases hij : i = j
   · subst j; cases b <;> cases c <;> simp_all [signedUnit]
@@ -50,26 +50,26 @@ and negative coordinate unit vectors. In dimension zero this set is empty.
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §3.
 -/
 def latticeDirections (d : ℕ) : Finset (Fin d → ℤ) :=
-  univ.image fun z : Fin d × Bool => Pi.single z.1 (if z.2 then (1:ℤ) else -1)
+  univ.image fun z : Fin d × Bool => Pi.single z.1 (if z.2 then (1 : ℤ) else -1)
 
-private theorem lattice_card (d : ℕ) : (latticeDirections d).card = 2*d := by
+private theorem lattice_card (d : ℕ) : (latticeDirections d).card = 2 * d := by
   change (univ.image (@signedUnit d)).card = _
   rw [card_image_of_injective _ (signedUnit_injective d)]
   simp [Nat.mul_comm]
 
 private theorem lattice_ne_zero {d : ℕ} {v : Fin d → ℤ} (hv : v ∈ latticeDirections d) :
     v ≠ 0 := by
-  obtain ⟨⟨i,b⟩, -, rfl⟩ := mem_image.mp hv
+  obtain ⟨⟨i, b⟩, -, rfl⟩ := mem_image.mp hv
   intro h
   have e := congrFun h i
   cases b <;> simp at e
 
 private theorem lattice_neg_mem {d : ℕ} {v : Fin d → ℤ} (hv : v ∈ latticeDirections d) :
     -v ∈ latticeDirections d := by
-  obtain ⟨⟨i,b⟩, -, rfl⟩ := mem_image.mp hv
+  obtain ⟨⟨i, b⟩, -, rfl⟩ := mem_image.mp hv
   apply mem_image.mpr
-  refine ⟨(i,!b), mem_univ _, ?_⟩
-  ext j; cases b <;> by_cases h : j = i <;> simp [Pi.single_apply, h, *]
+  refine ⟨(i, !b), mem_univ _, ?_⟩
+  ext j; cases b <;> by_cases h : j = i <;> simp [Pi.single_apply, *]
 
 variable {V : Type*} [AddCommGroup V] [DecidableEq V]
 
@@ -97,9 +97,9 @@ for totalized division; for positive fitness and nonempty `D`, these are unit-cl
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §3.
 -/
 theorem flipRates_eq_sums (r : ℝ) (D A : Finset V) (x : V) :
-    flipRates r (D.filter (fun v => x+v ∉ A)).card (D.filter (fun v => x+v ∈ A)).card =
-      (∑ v ∈ D with x+v ∈ A, r / neighborWeight r D A x,
-       ∑ v ∈ D with x+v ∉ A, 1 / neighborWeight r D A x) := by
+    flipRates r (D.filter (fun v => x + v ∉ A)).card (D.filter (fun v => x + v ∈ A)).card =
+      (∑ v ∈ D with x + v ∈ A, r / neighborWeight r D A x,
+       ∑ v ∈ D with x + v ∉ A, 1 / neighborWeight r D A x) := by
   simp [neighborWeight, sum_ite, flipRates, nsmul_eq_mul, div_eq_mul_inv, add_comm, mul_assoc]
 
 /-- For a mutant at `x` and a direction `v` ending at a resident, sum the two possible jump
@@ -146,12 +146,12 @@ noncomputable def survival (r : ℝ) (D A : Finset V) : ℝ :=
   1 - ⨆ t, extinctionWithin r D t A
 
 private theorem singleton_weight (r : ℝ) (D : Finset V) (x : V) :
-    neighborWeight r D {0} x = D.card + (if -x ∈ D then r-1 else 0) := by
-  have aux (v : V) : (if x+v ∈ ({0} : Finset V) then r else 1) =
-      1 + (if v = -x then r-1 else 0) := by
+    neighborWeight r D {0} x = D.card + (if -x ∈ D then r - 1 else 0) := by
+  have aux (v : V) : (if x + v ∈ ({0} : Finset V) then r else 1) =
+      1 + (if v = -x then r - 1 else 0) := by
     by_cases hv : v = -x
     · simp [hv]
-    · have h : x+v ≠ 0 := fun e => hv (eq_neg_of_add_eq_zero_right e)
+    · have h : x + v ≠ 0 := fun e => hv (eq_neg_of_add_eq_zero_right e)
       simp [hv, h]
   simp only [neighborWeight, aux, sum_add_distrib, sum_const, nsmul_eq_mul, mul_one, sum_ite_eq']
 
@@ -162,26 +162,28 @@ Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §6.2, equatio
 -/
 theorem survive_first_jump (d : ℕ) (hd : 0 < d) {r : ℝ} (hr : 0 < r) :
     1 - extinctionWithin r (latticeDirections d) 1 {0} =
-      2*(d:ℝ)*r/((2*d-1)+(2*d+1)*r) := by
+      2 * (d : ℝ) * r / ((2 * d - 1) + (2 * d + 1) * r) := by
   let D := latticeDirections d
   have h0 : (0 : Fin d → ℤ) ∉ D := fun h => lattice_ne_zero h rfl
-  have hn : (D.card : ℝ) = 2*d := by rw [lattice_card]; push_cast; rfl
-  have hd' : (1:ℝ) ≤ d := by exact_mod_cast hd
-  have w0 : neighborWeight r D {0} 0 = 2*d := by simp [singleton_weight, h0, hn]
-  have w (v) (hv : v ∈ D) : neighborWeight r D {0} v = 2*d-1+r := by
+  have hn : (D.card : ℝ) = 2 * d := by rw [lattice_card]; push_cast; rfl
+  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have w0 : neighborWeight r D {0} 0 = 2 * d := by simp [singleton_weight, h0, hn]
+  have w (v) (hv : v ∈ D) : neighborWeight r D {0} v = 2 * d - 1 + r := by
     rw [singleton_weight, ite_eq_left (lattice_neg_mem hv), hn]; ring
-  have e0 (v) (hv : v ∈ D) : edgeScore r D {0} (extinctionWithin r D 0) 0 v = 1/(2*d) := by
+  have e0 (v) (hv : v ∈ D) : edgeScore r D {0} (extinctionWithin r D 0) 0 v = 1 / (2 * d) := by
     simp [edgeScore, lattice_ne_zero hv, extinctionWithin, w0]
-  have e1 (v) (hv : v ∈ D) : edgeScore r D {0} (fun _ => 1) 0 v = r/(2*d-1+r)+1/(2*d) := by
+  have e1 (v) (hv : v ∈ D) : edgeScore r D {0} (fun _ => 1) 0 v =
+      r / (2 * d - 1 + r) + 1 / (2 * d) := by
     simp [edgeScore, lattice_ne_zero hv, w0, w v hv]
   change 1 - extinctionWithin r D 1 {0} = _
-  simp only [extinctionWithin, singleton_ne_empty, ite_false, jumpScore, sum_singleton]
+  rw [extinctionWithin, ite_eq_right (singleton_ne_empty _)]
+  simp only [jumpScore, sum_singleton]
   rw [sum_congr rfl e0, sum_congr rfl e1]
   simp only [sum_const, nsmul_eq_mul, hn]
-  have hD : 0 < 2*(d:ℝ) := by linarith
-  have hw : 0 < 2*(d:ℝ)-1+r := by linarith
-  have hp : 0 < r/(2*(d:ℝ)-1+r)+1/(2*d) := by positivity
-  have hs : 0 < (2*(d:ℝ)-1)+(2*d+1)*r := by nlinarith
+  have hD : 0 < 2 * (d : ℝ) := by linarith
+  have hw : 0 < 2 * (d : ℝ) - 1 + r := by linarith
+  have hp : 0 < r / (2 * (d : ℝ) - 1 + r) + 1 / (2 * d) := by positivity
+  have hs : 0 < (2 * (d : ℝ) - 1) + (2 * d + 1) * r := by nlinarith
   field_simp [ne_of_gt hD, ne_of_gt hw, ne_of_gt hp, ne_of_gt hs] <;> ring
 
 /-- On the integer line the two nearest-neighbor steps are `-1` and `1`.
@@ -207,38 +209,38 @@ private theorem line_weight (r : ℝ) (A : Finset ℤ) (x : ℤ) : neighborWeigh
   simp [neighborWeight, lineDirections, sub_eq_add_neg, show (-1 : ℤ) ≠ 1 by decide]
 
 private theorem interval_score (r : ℝ) (a : ℤ) (k : ℕ) (f : Finset ℤ → ℝ) :
-    jumpScore r lineDirections (mutantInterval a (k+1)) f =
-      r / (1+r) * (f (mutantInterval (a-1) (k+2)) + f (mutantInterval a (k+2))) +
-      1 / (if k = 0 then 2 else 1+r) *
-        (f (mutantInterval (a+1) k) + f (mutantInterval a k)) := by
-  let A := mutantInterval a (k+1)
+    jumpScore r lineDirections (mutantInterval a (k + 1)) f =
+      r / (1 + r) * (f (mutantInterval (a - 1) (k + 2)) + f (mutantInterval a (k + 2))) +
+      1 / (if k = 0 then 2 else 1 + r) *
+        (f (mutantInterval (a + 1) k) + f (mutantInterval a k)) := by
+  let A := mutantInterval a (k + 1)
   let b := a + (k : ℤ)
   have mem (x : ℤ) : x ∈ A ↔ a ≤ x ∧ x ≤ b := by
     simp only [A, b, mutantInterval, mem_Ico, Nat.cast_add, Nat.cast_one]; omega
   have ha := (mem a).2 (by dsimp [b]; omega)
   have hb := (mem b).2 (by dsimp [b]; omega)
-  have hL : insert (a-1) A = mutantInterval (a-1) (k+2) := by
+  have hL : insert (a - 1) A = mutantInterval (a - 1) (k + 2) := by
     ext z; simp only [mem_insert, mem, mutantInterval, mem_Ico, Nat.cast_add, Nat.cast_ofNat];
     dsimp [b]; omega
-  have hR : insert (b+1) A = mutantInterval a (k+2) := by
+  have hR : insert (b + 1) A = mutantInterval a (k + 2) := by
     ext z; simp only [mem_insert, mem, mutantInterval, mem_Ico, Nat.cast_add, Nat.cast_ofNat];
     dsimp [b]; omega
-  have hEl : A.erase a = mutantInterval (a+1) k := by
+  have hEl : A.erase a = mutantInterval (a + 1) k := by
     ext z; simp only [mem_erase, mem, mutantInterval, mem_Ico]; dsimp [b]; omega
   have hEr : A.erase b = mutantInterval a k := by
     ext z; simp only [mem_erase, mem, mutantInterval, mem_Ico]; dsimp [b]; omega
-  have wl : neighborWeight r lineDirections A (a-1) = 1+r := by
+  have wl : neighborWeight r lineDirections A (a - 1) = 1 + r := by
     rw [line_weight]; simp only [mem]; dsimp [b]; split_ifs <;> first | omega | rfl
-  have wr : neighborWeight r lineDirections A (b+1) = 1+r := by
+  have wr : neighborWeight r lineDirections A (b + 1) = 1 + r := by
     rw [line_weight]; simp only [mem]; dsimp [b]; split_ifs <;> first | omega | ring
-  have wa : neighborWeight r lineDirections A a = if k = 0 then 2 else 1+r := by
+  have wa : neighborWeight r lineDirections A a = if k = 0 then 2 else 1 + r := by
     rw [line_weight]; simp only [mem]; dsimp [b]; split_ifs <;> first | omega | ring
-  have wb : neighborWeight r lineDirections A b = if k = 0 then 2 else 1+r := by
+  have wb : neighborWeight r lineDirections A b = if k = 0 then 2 else 1 + r := by
     rw [line_weight]; simp only [mem]; dsimp [b]; split_ifs <;> first | omega | ring
-  let L := r / (1+r) * f (mutantInterval (a-1) (k+2)) +
-    1 / (if k = 0 then 2 else 1+r) * f (mutantInterval (a+1) k)
-  let R := r / (1+r) * f (mutantInterval a (k+2)) +
-    1 / (if k = 0 then 2 else 1+r) * f (mutantInterval a k)
+  let L := r / (1 + r) * f (mutantInterval (a - 1) (k + 2)) +
+    1 / (if k = 0 then 2 else 1 + r) * f (mutantInterval (a + 1) k)
+  let R := r / (1 + r) * f (mutantInterval a (k + 2)) +
+    1 / (if k = 0 then 2 else 1 + r) * f (mutantInterval a k)
   have terms (x : ℤ) (hx : x ∈ A) : (∑ v ∈ lineDirections, edgeScore r lineDirections A f x v) =
       (if x = a then L else 0) + (if x = b then R else 0) := by
     have hx' := (mem x).1 hx
@@ -260,7 +262,7 @@ private theorem interval_score (r : ℝ) (a : ℤ) (k : ℕ) (f : Finset ℤ →
         simp [edgeScore, hm, e]
   change (∑ x ∈ A, ∑ v ∈ lineDirections, edgeScore r lineDirections A f x v) = _
   rw [sum_congr rfl terms, sum_add_distrib]
-  simp only [sum_ite_eq', ha, hb, if_true]
+  simp only [sum_ite_eq', ha, hb, ite_true]
   dsimp [L, R]; ring
 
 /-- The interval-size chain's up probability at size `k+1` is `2r/(1+3r)` if `k=0`, and
@@ -269,7 +271,7 @@ private theorem interval_score (r : ℝ) (a : ℤ) (k : ℕ) (f : Finset ℤ →
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.3.
 -/
 noncomputable def intervalUp (r : ℝ) (k : ℕ) : ℝ :=
-  if k = 0 then 2*r/(1+3*r) else r/(1+r)
+  if k = 0 then 2 * r / (1 + 3 * r) else r / (1 + r)
 
 /-- For positive fitness `r`, starting from any interval of `n` sites beginning at `a`, the
 probability of extinction by jump `t` is that of the half-line walk with up weights `intervalUp`.
@@ -289,32 +291,36 @@ theorem extinctionWithin_interval {r : ℝ} (hr : 0 < r) (t n : ℕ) (a : ℤ) :
     | succ k =>
       rw [extinctionWithin, ite_eq_right (interval_ne a k), interval_score, interval_score]
       simp only [ih, hitZeroWithin, intervalUp]
-      have h1 : 0 < 1+r := by linarith
-      have h3 : 0 < 1+3*r := by linarith
+      have h1 : 0 < 1 + r := by linarith
+      have h3 : 0 < 1 + 3 * r := by linarith
       split_ifs with hk
-      · have h : 0 < r/(1+r)*(1+1) + 1/(2:ℝ)*(1+1) := by positivity
+      · have h : 0 < r / (1 + r) * (1 + 1) + 1 / (2 : ℝ) * (1 + 1) := by positivity
         field_simp [h.ne', h1.ne', h3.ne']
         ring
-      · have h : 0 < r/(1+r)*(1+1) + 1/(1+r)*(1+1) := by positivity
+      · have h : 0 < r / (1 + r) * (1 + 1) + 1 / (1 + r) * (1 + 1) := by positivity
         field_simp [h.ne', h1.ne']
         ring
 
 private noncomputable def profile (r : ℝ) : ℕ → ℝ
   | 0 => 1
-  | k + 1 => (r+1)/(3*r-1) * r⁻¹^k
+  | k + 1 => (r + 1) / (3 * r - 1) * r⁻¹ ^ k
 
 private theorem profile_harmonic {r : ℝ} (hr : 1 < r) (k : ℕ) :
-    profile r (k+1) = intervalUp r k * profile r (k+2) + (1-intervalUp r k) * profile r k := by
+    profile r (k + 1) = intervalUp r k * profile r (k + 2) +
+      (1 - intervalUp r k) * profile r k := by
   have hr0 : 0 < r := by linarith
-  have h1 : 0 < 1+r := by linarith
-  have h2 : 0 < 3*r-1 := by linarith
-  have h3 : 0 < 1+3*r := by linarith
+  have h1 : 0 < 1 + r := by linarith
+  have h2 : 0 < 3 * r - 1 := by linarith
+  have h3 : 0 < 1 + 3 * r := by linarith
   cases k with
   | zero =>
-    change (r+1)/(3*r-1) * r⁻¹^0 =
-      (2*r/(1+3*r)) * ((r+1)/(3*r-1) * r⁻¹^1) + (1-2*r/(1+3*r))*1
-    field_simp [hr0.ne', h2.ne', h3.ne']
-    ring
+    let s := (r + 1) / (3 * r - 1)
+    have hsc : s * (3 * r - 1) = r + 1 := div_mul_cancel₀ _ h2.ne'
+    change s * r⁻¹ ^ 0 = (2 * r / (1 + 3 * r)) * (s * r⁻¹ ^ 1) + (1 - 2 * r / (1 + 3 * r)) * 1
+    simp only [pow_zero, pow_one, mul_one]
+    calc
+      s = (2 * s + (1 + r)) / (1 + 3 * r) := (eq_div_iff h3.ne').2 (by linarith only [hsc])
+      _ = _ := by field_simp [hr0.ne', h3.ne']; ring
   | succ k =>
     simp only [profile, intervalUp, Nat.succ_ne_zero, ite_false, pow_succ]
     field_simp [hr0.ne', h1.ne', h2.ne']
@@ -331,12 +337,12 @@ private theorem extinction_limit {r : ℝ} (hr : 1 < r) (n : ℕ) (a : ℤ) :
     split <;> constructor <;> first | positivity | apply (div_le_one _).2 <;> linarith
   · intro k; cases k with
     | zero => norm_num [profile]
-    | succ k => have : 0 < 3*r-1 := by linarith
+    | succ k => have : 0 < 3 * r - 1 := by linarith
                 have : 0 < r := by linarith
                 dsimp [profile]; positivity
   · rw [← tendsto_add_atTop_iff_nat 1]
     have h := (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity : 0 ≤ r⁻¹)
-      (inv_lt_one_of_one_lt₀ hr)).const_mul ((r+1)/(3*r-1))
+      (inv_lt_one_of_one_lt₀ hr)).const_mul ((r + 1) / (3 * r - 1))
     simpa only [mul_zero, Function.comp_def, profile] using h
 
 /-- For advantageous mutant fitness `r > 1`, starting with the `k+1` consecutive integer sites
@@ -345,9 +351,9 @@ beginning at `a`, eventual extinction has probability `(r+1)/(3r-1) · (1/r)^k`.
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.4, equation (4.3).
 -/
 theorem extinction_interval {r : ℝ} (hr : 1 < r) (a : ℤ) (k : ℕ) :
-    (⨆ t, extinctionWithin r lineDirections t (mutantInterval a (k+1))) =
-      (r+1)/(3*r-1) * r⁻¹^k := by
-  exact (extinction_limit hr (k+1) a).2
+    (⨆ t, extinctionWithin r lineDirections t (mutantInterval a (k + 1))) =
+      (r + 1) / (3 * r - 1) * r⁻¹ ^ k := by
+  exact (extinction_limit hr (k + 1) a).2
 
 /-- From a singleton at any integer site `a`, the probability of survival for advantageous
 fitness `r > 1` is `2(r-1)/(3r-1)`.
@@ -355,12 +361,13 @@ fitness `r > 1` is `2(r-1)/(3r-1)`.
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.3, equation (4.2).
 -/
 theorem survival_singleton {r : ℝ} (hr : 1 < r) (a : ℤ) :
-    survival r lineDirections {a} = 2*(r-1)/(3*r-1) := by
+    survival r lineDirections {a} = 2 * (r - 1) / (3 * r - 1) := by
   have h : mutantInterval a 1 = {a} := by
     ext z; simp only [mutantInterval, mem_Ico, Nat.cast_one, mem_singleton]; omega
   rw [survival, ← h, extinction_interval hr a 0, pow_zero, mul_one]
-  have hden : 0 < 3*r-1 := by linarith
-  field_simp [hden.ne']
+  have hden : 0 < 3 * r - 1 := by linarith
+  apply (eq_div_iff hden.ne').2
+  rw [sub_mul, one_mul, div_mul_cancel₀ _ hden.ne']
   ring
 
 /-- For any integer starting site, fitness `1+β` with `β>0` gives survival `2β/(2+3β)`.
@@ -368,8 +375,8 @@ theorem survival_singleton {r : ℝ} (hr : 1 < r) (a : ℤ) :
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.3, equation (4.2).
 -/
 theorem survival_singleton_advantage {β : ℝ} (hβ : 0 < β) (a : ℤ) :
-    survival (1+β) lineDirections {a} = 2*β/(2+3*β) := by
-  rw [survival_singleton (by linarith : 1 < 1+β)]
+    survival (1 + β) lineDirections {a} = 2 * β / (2 + 3 * β) := by
+  rw [survival_singleton (by linarith : 1 < 1 + β)]
   congr 1 <;> ring
 
 /-- On the integer line, as positive selective advantage `β` decreases to zero the singleton
@@ -379,26 +386,26 @@ survival probability divided by `β` tends to one. As `β` tends to infinity, su
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §4.3 following (4.2).
 -/
 theorem survival_selection_limits (a : ℤ) :
-    Tendsto (fun β : ℝ => survival (1+β) lineDirections {a} / β) (𝓝[>] 0) (𝓝 1) ∧
-    Tendsto (fun β : ℝ => survival (1+β) lineDirections {a}) atTop (𝓝 (2/3)) := by
+    Tendsto (fun β : ℝ => survival (1 + β) lineDirections {a} / β) (𝓝[>] 0) (𝓝 1) ∧
+    Tendsto (fun β : ℝ => survival (1 + β) lineDirections {a}) atTop (𝓝 (2 / 3)) := by
   constructor
-  · have h : Tendsto (fun β : ℝ => 2/(2+3*β)) (𝓝[>] 0) (𝓝 (2/(2+3*(0:ℝ)))) :=
+  · have h : Tendsto (fun β : ℝ => 2 / (2 + 3 * β)) (𝓝[>] 0) (𝓝 (2 / (2 + 3 * (0 : ℝ)))) :=
       (tendsto_const_nhds.div (tendsto_const_nhds.add
         (tendsto_const_nhds.mul nhdsWithin_le_nhds)) (by norm_num))
     norm_num at h
     apply h.congr'
     filter_upwards [self_mem_nhdsWithin] with β (hβ : 0 < β)
     rw [survival_singleton_advantage hβ]; field_simp [hβ.ne']
-  · have h : Tendsto (fun β : ℝ => 2/(2*β⁻¹+3)) atTop (𝓝 (2/(2*(0:ℝ)+3))) :=
+  · have h : Tendsto (fun β : ℝ => 2 / (2 * β⁻¹ + 3)) atTop (𝓝 (2 / (2 * (0 : ℝ) + 3))) :=
       tendsto_const_nhds.div ((tendsto_const_nhds.mul tendsto_inv_atTop_zero).add
         tendsto_const_nhds) (by norm_num)
     norm_num at h
     apply h.congr'
-    filter_upwards [eventually_gt_atTop (0:ℝ)] with β hβ
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with β hβ
     rw [survival_singleton_advantage hβ]
-    have hp : 0 < 2*β⁻¹+3 := by positivity
-    have hq : 0 < 2+3*β := by positivity
-    field_simp [hβ.ne', hp.ne', hq.ne'] <;> ring
+    have hp : 0 < 2 * β⁻¹ + 3 := by positivity
+    have hq : 0 < 2 + 3 * β := by positivity
+    field_simp [hβ.ne', hp.ne', hq.ne']
 
 open MeasureTheory
 
@@ -413,7 +420,7 @@ and the harmonic-function martingale principle (Durrett, *Probability: Theory an
 theorem interval_extinction_martingale {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
     [IsFiniteMeasure μ] {ℱ : Filtration ℕ m} {X : ℕ → Ω → ℕ} {r : ℝ} (hr : 1 < r)
     (hX : Adapted ℱ X) (hstep : ∀ t (g : ℕ → ℝ), (∀ k, |g k| ≤ 1) →
-      μ[fun ω => g (X (t+1) ω) | ℱ t] =ᵐ[μ] fun ω => halfLineMean (intervalUp r) g (X t ω)) :
+      μ[fun ω => g (X (t + 1) ω) | ℱ t] =ᵐ[μ] fun ω => halfLineMean (intervalUp r) g (X t ω)) :
     Martingale (fun t ω => ⨆ j, extinctionWithin r lineDirections j
       (mutantInterval 0 (X t ω))) ℱ μ := by
   simp only [(extinction_limit hr _ _).2]
@@ -423,11 +430,11 @@ theorem interval_extinction_martingale {Ω : Type*} {m : MeasurableSpace Ω} {μ
   | zero => norm_num [profile]
   | succ k =>
     have hr0 : 0 < r := by linarith
-    have hd : 0 < 3*r-1 := by linarith
-    have hratio : (r+1)/(3*r-1) ≤ 1 := (div_le_one hd).2 (by linarith)
+    have hd : 0 < 3 * r - 1 := by linarith
+    have hratio : (r + 1) / (3 * r - 1) ≤ 1 := (div_le_one hd).2 (by linarith)
     have hpow : r⁻¹ ^ k ≤ 1 := pow_le_one₀ (by positivity) (inv_lt_one_of_one_lt₀ hr).le
-    simp only [profile, abs_of_nonneg (by positivity : 0 ≤ (r+1)/(3*r-1)*r⁻¹^k)]
-    exact mul_le_one₀ hratio (by positivity) hpow
+    simp only [profile, abs_of_nonneg (by positivity : 0 ≤ (r + 1) / (3 * r - 1) * r⁻¹ ^ k)]
+    exact (mul_le_of_le_one_right (by positivity) hpow).trans hratio
 
 /-- For the biased voter comparison in any positive dimension, its embedded size walk uses up
 probability `r/(1+r)` at *every* positive size. For fitness `r > 1` and initial size `n`, its
@@ -436,10 +443,10 @@ eventual extinction probability is `(1/r)^n`, including the empty initial state.
 Sources: Foo, Gunnarsson, Leder and Sivakoff, arXiv:2209.11852v1, §2.4, (2.2)–(2.3).
 -/
 theorem voter_size_extinction {r : ℝ} (hr : 1 < r) (n : ℕ) :
-    (⨆ t, hitZeroWithin (fun _ => r/(1+r)) t n) = r⁻¹^n := by
+    (⨆ t, hitZeroWithin (fun _ => r / (1 + r)) t n) = r⁻¹ ^ n := by
   have hr0 : 0 < r := by linarith
-  have hd : 0 < 1+r := by linarith
-  apply (tendsto_hitZeroWithin_of_harmonic (f := fun k => r⁻¹^k) _ _ (pow_zero _) _ _ n).2
+  have hd : 0 < 1 + r := by linarith
+  apply (tendsto_hitZeroWithin_of_harmonic (f := fun k => r⁻¹ ^ k) _ _ (pow_zero _) _ _ n).2
   · intro k; exact ⟨div_pos hr0 hd, (div_le_one hd).2 (by linarith)⟩
   · intro k; positivity
   · exact tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (inv_lt_one_of_one_lt₀ hr)
