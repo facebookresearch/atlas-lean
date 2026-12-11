@@ -200,10 +200,11 @@ theorem searcher_equalizes (t : Fin (n + 1) → ℝ) (ht : ∀ i, 0 < t i) (j : 
   field_simp
   nlinarith only [hw]
 
-/-- **Mixed payoff for perfect-detection search.** On $n+1$ boxes with known positive times,
-the hider distribution $p$ maximizes and the distribution $q$ on full permutations minimizes
-the elapsed time until the target inspection finishes. The two strategies are sampled
-independently; the matrix has one row per target and one column per order.
+/-- **Mixed payoff for perfect-detection search.** For $n+1$ boxes with known positive inspection
+times, let $p$ be any distribution on target boxes and $q$ any distribution on full inspection
+orders. The payoff is the expected time through completion of the target inspection when the target
+and order are drawn independently from $p$ and $q$. The hider seeks to maximize this expectation and
+the searcher seeks to minimize it.
 
 Source: Angelopoulos, Lidbetter and Panagiotou, [arXiv:2401.01149v2](https://arxiv.org/abs/2401.01149v2),
 4 September 2024, §3.1, pp. 5–6, standard game. -/
