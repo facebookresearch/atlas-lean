@@ -78,11 +78,11 @@ $x = \sum_{i=0}^{\infty} d_i\, b^{-(i+1)}$ for the number it represents. Then $x
 upper bound of $\{D_n : n \ge 0\}$, $0 \le x \le 1$, and $D_n \le x \le D_n + b^{-n}$ for every
 $n \ge 0$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
-Proposition 1.5.1 (i), §1.5, p. 44, states this for $b = 10$,
-where a digit sequence is said to represent the supremum of its truncations; Exercise 1.5.4,
-p. 48, asks for it in every base $b \ge 2$. The case $b = 1$, where every digit is $0$, is
-derived here. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, Proposition 1.5.1 (i),
+§1.5, p. 44, states this for $b = 10$, where a digit sequence is said to represent the supremum of
+its truncations; the extension is posed as an exercise in §1.5, Exercise 1.5.4, p. 48, for every
+base $b \ge 2$. The case $b = 1$, where every digit is $0$, is derived here. The empty truncation
+at index zero is included here. -/
 theorem ofDigits_isLUB_range_sum_and_bounds {b : ℕ} (d : ℕ → Fin b) :
     IsLUB (Set.range fun n => ∑ i ∈ range n, Real.ofDigitsTerm d i) (Real.ofDigits d) ∧
       Real.ofDigits d ∈ Set.Icc 0 1 ∧
@@ -114,9 +114,9 @@ $d_i \in \{0, 1, \dots, b-1\}$ ($i \ge 0$) such that $x = \sum_{i=0}^{\infty} d_
 and, writing $D_n = \sum_{i=0}^{n-1} d_i\, b^{-(i+1)}$ for the truncation to $n$ digits,
 $D_n < x \le D_n + b^{-n}$ for every $n \ge 0$ (for $n = 0$ this says $0 < x \le 1$).
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
-Proposition 1.5.1 (ii), §1.5, p. 44, states this for $b = 10$;
-Exercise 1.5.4, p. 48, asks for it in every base $b \ge 2$. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, Proposition 1.5.1 (ii),
+§1.5, p. 44, states this for $b = 10$; the extension is posed as an exercise in §1.5, Exercise
+1.5.4, p. 48, for every base $b \ge 2$. -/
 theorem existsUnique_ofDigits_eq_and_sum_lt_and_le {b : ℕ} (hb : 2 ≤ b) {x : ℝ}
     (hx : x ∈ Set.Ioc 0 1) :
     ∃! d : ℕ → Fin b, Real.ofDigits d = x ∧ ∀ n : ℕ,
@@ -228,10 +228,9 @@ $(d_i)_{i \ge 0}$ be a sequence of digits $d_i \in \{0, 1, \dots, b-1\}$ with
 $\sum_{i=0}^{\infty} d_i\, b^{-(i+1)} = p/q$. Then there are natural numbers $N$ and $P$ with
 $1 \le P \le q - 1$ such that $d_n = d_{n+P}$ for every $n \ge N$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
-§1.5, Exercise 1.5.7, p. 49, asks for this bound for every
-base-ten digit sequence representing $p/q \in (0,1]$. Its extension to other bases and to
-$p/q = 0$ is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §1.5, Exercise 1.5.7
+(posed as an exercise), p. 49, asks for this bound for every base-ten digit sequence representing
+$p/q \in (0,1]$. Its extension to other bases and to $p/q = 0$ is derived here. -/
 theorem exists_period_le_of_ofDigits_eq_div {b : ℕ} (d : ℕ → Fin b) {p : ℤ} {q : ℕ}
     (hq : 1 < q) (hx : Real.ofDigits d = p / q) :
     ∃ N P : ℕ, 0 < P ∧ P ≤ q - 1 ∧ ∀ n, N ≤ n → d n = d (n + P) := by
@@ -382,10 +381,9 @@ and let $(d_i)_{i \ge 0}$ be a sequence of digits $d_i \in \{0, 1, \dots, b-1\}$
 natural numbers $N$ and $P > 0$ with $d_n = d_{n+P}$ for every $n \ge N$, then the number
 $\sum_{i=0}^{\infty} d_i\, b^{-(i+1)}$ it represents is rational.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
-§1.5, Exercise 1.5.2, p. 48 (converse of Proposition 1.5.3),
-asks for this implication for decimal expansions in $(0,1]$. Its extension to other bases and
-to the value $0$ is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §1.5, Exercise 1.5.2
+(posed as an exercise), p. 48 (converse of Proposition 1.5.3), asks for this implication for
+decimal expansions in $(0,1]$. Its extension to other bases and to the value $0$ is derived here. -/
 theorem exists_ratCast_eq_ofDigits_of_periodic {b : ℕ} (d : ℕ → Fin b) {N P : ℕ} (hP : 0 < P)
     (h : ∀ n, N ≤ n → d n = d (n + P)) :
     ∃ r : ℚ, Real.ofDigits d = r := by
