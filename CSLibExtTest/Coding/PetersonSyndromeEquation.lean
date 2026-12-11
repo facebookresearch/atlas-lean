@@ -49,9 +49,11 @@ with locators $1,2$ and matching magnitudes $1,2$. The length-three syndrome adm
 candidate $1-3X$ with the true descriptor $-X$, although the true locator does not divide
 that candidate. The maximum of the two cross-degree sums equals three.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.1(5), p. 262 (test of the degree restriction). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.1(5), p. 262, asks for divisibility when the
+cross-degree sums are strictly below the truncation length. The example at equality over the
+five-element field is constructed here. -/
 public theorem spurious_candidate :
     let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
     let a : Fin 2 → ZMod 5 := ![1, 2]
