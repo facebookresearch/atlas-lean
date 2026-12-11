@@ -30,7 +30,7 @@ private noncomputable def stem (w : ℝ) (hw : 0 < w) : WeightedTree 1 Bool wher
   leaf_label := by
     intro v hv
     cases v
-    · exact False.elim (Bool.not_true_le_false (hv (show false ≤ true by decide)))
+    · exact False.elim ((by decide : ¬ true ≤ false) (hv (show false ≤ true by decide)))
     · exact ⟨0, rfl⟩
   branch := by
     intro v hn hl

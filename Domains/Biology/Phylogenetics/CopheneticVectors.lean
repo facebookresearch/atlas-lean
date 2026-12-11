@@ -33,7 +33,7 @@ unlabelled nonroot has at least two children. Internal labels and a one-child un
 are allowed. The conditions exclude an empty taxon set, since a finite rooted tree has a leaf.
 
 Sources: Cardona, Mir, Rosselló, Rotger and Sánchez, *Cophenetic metrics for phylogenetic trees,
-after Sokal and Rohlf*, BMC Bioinformatics 14 (2013), 3, “Basic definitions and notations”,
+after Sokal and Rohlf*, BMC Bioinformatics 14 (2013), 3, “Notations”,
 https://doi.org/10.1186/1471-2105-14-3. -/
 structure WeightedTree (n : ℕ) (V : Type*) [SemilatticeInf V] [OrderBot V] where
   finite_vertices : Finite V
@@ -85,14 +85,14 @@ taxon and preserving every vertex depth. This preserves the root and covers, and
 arc weights, which are differences of endpoint depths.
 
 Sources: Cardona, Mir, Rosselló, Rotger and Sánchez, BMC Bioinformatics 14 (2013), 3,
-“Basic definitions and notations”, https://doi.org/10.1186/1471-2105-14-3. -/
+“Notations”, https://doi.org/10.1186/1471-2105-14-3. -/
 def Isomorphic (T : WeightedTree n V) (U : WeightedTree n W) : Prop :=
   ∃ e : V ≃o W, (∀ i, e (T.label i) = U.label i) ∧ ∀ v, U.depth (e v) = T.depth v
 
 private theorem descendant_label (T : WeightedTree n V) (v : V) : ∃ i, v ≤ T.label i := by
-  letI := T.finite_vertices
+  let := T.finite_vertices
   obtain ⟨w, hvw, hw⟩ := (Set.toFinite (Set.Ici v)).exists_maximal ⟨v, le_rfl⟩
-  obtain ⟨i, rfl⟩ := T.leaf_label w (fun h => hw (hvw.trans h) h)
+  obtain ⟨i, rfl⟩ := T.leaf_label w (fun _ h => hw (hvw.trans h) h)
   exact ⟨i, hvw⟩
 
 -- On a single root-to-tip path no vertex lies strictly between a parent and child.
@@ -136,7 +136,7 @@ private theorem vertex_surjective (T : WeightedTree n V) : Function.Surjective T
 
 private theorem depth_le_iff (T : WeightedTree n V) {a b v : V} (ha : a ≤ v) (hb : b ≤ v) :
     T.depth a ≤ T.depth b ↔ a ≤ b := by
-  refine ⟨fun h => ?_, T.depth_strictMono.monotone⟩
+  refine ⟨fun h => ?_, fun h => T.depth_strictMono.monotone h⟩
   rcases T.ancestors ha hb with hab | hba
   · exact hab
   · exact (hba.eq_of_not_lt fun hlt => (T.depth_strictMono hlt).not_ge h).ge
@@ -218,8 +218,8 @@ theorem isGreatest_offDiagonal (T : WeightedTree n V) (hn : 2 ≤ n)
     (unit : ∀ ⦃p v⦄, p ⋖ v → T.depth v = T.depth p + 1)
     (leaves : ∀ i, IsMax (T.label i)) (i : Fin n) :
     IsGreatest {r | ∃ j ≠ i, T.copheneticValue i j = r} (T.depth (T.label i) - 1) := by
-  letI := T.finite_vertices
-  letI : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
+  let := T.finite_vertices
+  let : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
   obtain ⟨k, hk⟩ := exists_ne i
   have hnotle {j : Fin n} (hj : j ≠ i) : ¬ T.label i ≤ T.label j := by
     intro h
@@ -227,7 +227,7 @@ theorem isGreatest_offDiagonal (T : WeightedTree n V) (hn : 2 ≤ n)
   have hroot : (⊥ : V) < T.label i := bot_lt_iff_ne_bot.mpr fun h =>
     hnotle hk (h ▸ bot_le)
   obtain ⟨p, hpi, hp⟩ := (Set.toFinite (Set.Iio (T.label i))).exists_maximal ⟨⊥, hroot⟩
-  have hc : p ⋖ T.label i := ⟨hpi, fun hpx hxi => hpx.not_ge (hp hxi hpx.le)⟩
+  have hc : p ⋖ T.label i := ⟨hpi, fun _ hpx hxi => hpx.not_ge (hp hxi hpx.le)⟩
   have hall {j : Fin n} (hj : j ≠ i) : T.label i ⊓ T.label j ≤ p := by
     rcases T.ancestors (inf_le_left : T.label i ⊓ T.label j ≤ _) hc.le with h | h
     · exact h
@@ -276,6 +276,7 @@ theorem isomorphic_of_offDiagonal_eq (T : WeightedTree n V) (U : WeightedTree n 
     · exact h i j hi
   apply (T.copheneticVector_eq_iff_isomorphic U).mp
   funext ⟨⟨i, j⟩, hij⟩
+  change i ≤ j at hij
   rcases hij.lt_or_eq with hlt | rfl
   · exact h i j hlt
   · have eqset : {r | ∃ j ≠ i, T.copheneticValue i j = r} =
