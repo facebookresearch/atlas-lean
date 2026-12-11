@@ -19,10 +19,14 @@ $$
 
 ## Proof depends on
 
-- [Fundamental matrix of a linear system](../../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): rewrite the second-order equation as a first-order system, using real and imaginary parts if needed. Its homogeneous solutions with zero left endpoint are determined by the one complex initial slope. Their endpoint evaluation at $1$ is a nonzero linear functional of that slope when the homogeneous Dirichlet kernel is trivial.
-- [Variation of constants for time-varying linear systems](../../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): variation of constants gives a particular solution for continuous forcing. Adjust its initial slope to meet the right endpoint using the nonzero endpoint evaluation; this first solves the direct problem for every continuous $f$.
+- [Fundamental matrix of a linear system](../../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): choose nonzero homogeneous solutions vanishing at opposite endpoints. They are independent because a common nonzero multiple would be a homogeneous Dirichlet solution; initial-value uniqueness prevents their Wronskian from vanishing at any point.
+- [Wronskian](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): the two-solution Green formula (10.21)–(10.23) divides by $a(y)W(y)$. Its kernel gives a direct solution for each continuous forcing by Proposition 10.12; uniqueness follows from the trivial homogeneous kernel.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): for any homogeneous adjoint solution $v$ and a direct solution with $Au=f$, integration by parts gives $\int_I\overline v f=\int_I\overline{A^*v}u=0$. The boundary terms vanish because both endpoint values are zero for both functions.
-- [Vectors with the same inner product against every vector are equal](../../../hilbert-spaces/inner-product-spaces-and-their-completions/inner-product-nondegenerate.md): take $f=v$, which is continuous. Then $\int_I |v|^2=0$, so $v=0$ everywhere by continuity. Apply the same endpoint construction to $A^*$, whose leading coefficient is also $a$.
+- [Vectors with the same inner product against every vector are equal](../../../hilbert-spaces/inner-product-spaces-and-their-completions/inner-product-nondegenerate.md): take $f=v$, which is continuous. Then $\int_I |v|^2=0$, so $v=0$ everywhere by continuity. With the adjoint homogeneous kernel now trivial, repeat the two-solution Green construction for $A^*$, whose leading coefficient is also $a$.
+
+## Expansion
+
+Attach the Dirichlet two-solution Green construction (10.19)–(10.23) and Proposition 10.12, used on pp. 257–258 first for the direct problem and then for its adjoint.
 
 ## Sources
 
