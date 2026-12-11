@@ -6,7 +6,7 @@ Given such a machine, a partition of its locations between two players, an initi
 
 ## Proof sketch
 
-Etessami's algorithm solves data-flow equations for the recursive game graph. It keeps minimal sets of exits that a player can force, rather than enumerating configurations of the unbounded stack.
+Etessami's algorithm solves data-flow equations for the recursive game graph.
 
 ## Depends on
 
