@@ -12,12 +12,10 @@ public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Interval.Set.UnorderedInterval
 public import Mathlib.Topology.Homeomorph.Defs
 public import Mathlib.Topology.UnitInterval
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Tactic.Linarith
-import MathlibExt.Analysis.Convex.BrouwerFixedPoint
+import MathlibExt.Topology.PoincareMiranda
 
 /-!
-# Four labels on a planar blob frontier
+# Circular orders from frontier square charts
 
 We compare square charts of the *same* labeled topological space. Opposite corners cannot become
 adjacent in another chart: two disjoint sides in the second chart would give crossing paths in
@@ -28,49 +26,36 @@ face of a given biconnected graph admits the charts, nor a reconstruction from i
 
 @[expose] public section
 
-namespace Phylogenetics.BlobFrontier
+namespace MathlibExt.Topology.FrontierOrder
 
 open Set
 open scoped unitInterval
 
-private theorem clip_fixed {s d : ℝ}
-    (h₀ : s = 0 → 0 ≤ d) (h₁ : s = 1 → d ≤ 0)
-    (h : max 0 (min 1 (s + d)) = s) : d = 0 := by
-  by_cases hlo : s + d ≤ 0
-  · rw [min_eq_right (by linarith), max_eq_left hlo] at h
-    linarith [h₀ h.symm]
-  by_cases hhi : 1 ≤ s + d
-  · rw [min_eq_left hhi, max_eq_right zero_le_one] at h
-    linarith [h₁ h.symm]
-  rw [min_eq_right (le_of_not_ge hhi), max_eq_right (le_of_not_ge hlo)] at h
-  linarith
-
 private theorem square_crossing (p q : I → I × I) (hp : Continuous p) (hq : Continuous q)
     (hp₀ : (p 0).1 = 0) (hp₁ : (p 1).1 = 1) (hq₀ : (q 0).2 = 0) (hq₁ : (q 1).2 = 1) :
     ∃ s t, p s = q t := by
-  let clip := projIcc (0 : ℝ) 1 zero_le_one
-  let P (w : ℝ × ℝ) := p (clip w.1)
-  let Q (w : ℝ × ℝ) := q (clip w.2)
-  let F (w : ℝ × ℝ) : ℝ × ℝ :=
-    (clip (w.1 + ((Q w).1.val - (P w).1.val)), clip (w.2 + ((P w).2.val - (Q w).2.val)))
-  have hF : Continuous F := by dsimp [F, P, Q, clip]; fun_prop
-  obtain ⟨w, hw, hfix⟩ := MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint
-    (K := (Icc (0 : ℝ) 1) ×ˢ (Icc (0 : ℝ) 1)) (isCompact_Icc.prod isCompact_Icc)
-    ((convex_Icc (0 : ℝ) 1).prod (convex_Icc (0 : ℝ) 1))
-    ⟨(0, 0), unitInterval.zero_mem, unitInterval.zero_mem⟩ hF.continuousOn
-    (show MapsTo F _ _ from fun _ _ ↦ ⟨(clip _).property, (clip _).property⟩)
-  have hc₀ : clip 0 = 0 := projIcc_val zero_le_one (0 : I)
-  have hc₁ : clip 1 = 1 := projIcc_val zero_le_one (1 : I)
-  have hx := clip_fixed (s := w.1) (d := (Q w).1.val - (P w).1.val)
-    (fun h ↦ by simp only [P, h, hc₀, hp₀]; exact sub_nonneg.mpr (Q w).1.property.1)
-    (fun h ↦ by simp only [P, h, hc₁, hp₁]; exact sub_nonpos.mpr (Q w).1.property.2)
-    (congrArg Prod.fst hfix)
-  have hy := clip_fixed (s := w.2) (d := (P w).2.val - (Q w).2.val)
-    (fun h ↦ by simp only [Q, h, hc₀, hq₀]; exact sub_nonneg.mpr (P w).2.property.1)
-    (fun h ↦ by simp only [Q, h, hc₁, hq₁]; exact sub_nonpos.mpr (P w).2.property.2)
-    (congrArg Prod.snd hfix)
-  exact ⟨clip w.1, clip w.2, Prod.ext (Subtype.ext (sub_eq_zero.mp hx).symm)
-    (Subtype.ext (sub_eq_zero.mp hy))⟩
+  let R := Icc (0 : ℝ × ℝ) 1
+  let s (w : R) : I := ⟨w.val.1, w.property.1.1, w.property.2.1⟩
+  let t (w : R) : I := ⟨w.val.2, w.property.1.2, w.property.2.2⟩
+  let F (w : R) : ℝ × ℝ :=
+    ((p (s w)).1.val - (q (t w)).1.val, (q (t w)).2.val - (p (s w)).2.val)
+  obtain ⟨w, hw⟩ := PoincareMiranda.exists_common_zero (a := 0) (b := 1)
+    (show (0 : ℝ × ℝ) ≤ 1 from ⟨zero_le_one, zero_le_one⟩) F
+    (by dsimp [F, s, t]; fun_prop)
+    (fun w h ↦ by
+      have hs : s w = 0 := Subtype.ext h
+      simpa only [F, hs, hp₀, sub_nonpos] using (q (t w)).1.property.1)
+    (fun w h ↦ by
+      have hs : s w = 1 := Subtype.ext h
+      simpa only [F, hs, hp₁, sub_nonneg] using (q (t w)).1.property.2)
+    (fun w h ↦ by
+      have ht : t w = 0 := Subtype.ext h
+      simpa only [F, ht, hq₀, sub_nonpos] using (p (s w)).2.property.1)
+    (fun w h ↦ by
+      have ht : t w = 1 := Subtype.ext h
+      simpa only [F, ht, hq₁, sub_nonneg] using (p (s w)).2.property.2)
+  exact ⟨s w, t w, Prod.ext (Subtype.ext (sub_eq_zero.mp (congrArg Prod.fst hw)))
+    (Subtype.ext (sub_eq_zero.mp (congrArg Prod.snd hw)).symm)⟩
 
 /-- Four marked points `o,x,y,z` of a topological space have a **frontier square chart** in that
 order if the space is homeomorphic to a subset of the closed unit square containing all four
@@ -180,4 +165,4 @@ theorem ranks_eq_or_reverse_of_square_charts {X A : Type*} [TopologicalSpace X] 
   · exact (hr c b a (uIoo_comm (r a) (r c) ▸ hb)).not_interlaced (hs b a c ha)
   · exact (hr a b c hb).not_interlaced (hs b c a hc)
 
-end Phylogenetics.BlobFrontier
+end MathlibExt.Topology.FrontierOrder

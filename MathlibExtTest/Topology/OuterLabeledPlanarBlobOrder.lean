@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Phylogenetics.OuterLabeledPlanarBlobOrder
+import MathlibExt.Topology.OuterLabeledPlanarBlobOrder
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Topology.Constructions.SumProd
 import Mathlib.Topology.Homeomorph.Lemmas
 
-open Phylogenetics.BlobFrontier Set
+open MathlibExt.Topology.FrontierOrder Set
 open scoped unitInterval
 
 -- The full square and its four geometric corners realize one order, but not an interlacing.
