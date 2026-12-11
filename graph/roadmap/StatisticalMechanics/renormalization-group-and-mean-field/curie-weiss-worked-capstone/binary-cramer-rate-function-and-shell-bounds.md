@@ -38,11 +38,13 @@ $$
 
 with unique maximizer $m = \tanh\theta \in (-1, 1)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Binomial probabilities are bounded by the exponential of binary relative entropy](../../../InformationTheory/information-inequalities/binary-relative-entropy/binomial-mass-binary-kl-bound.md): upper bound $2^{-N}\binom{N}{k} \le \exp(-N\,\mathrm{kl}(k/N \|\, 1/2))$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Binomial probabilities are bounded by the exponential of binary relative entropy](../../../InformationTheory/information-inequalities/binary-relative-entropy/binomial-mass-binary-kl-bound.md): upper bound on $2^{-N}\binom{N}{k}$ and binary-KL change of measure for the mode lower bound
 
