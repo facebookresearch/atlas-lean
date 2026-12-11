@@ -18,6 +18,7 @@ $$
 ## Depends on
 
 - [Isoradial graph and rhombic lattice](isoradial-graph-and-rhombic-lattice.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 

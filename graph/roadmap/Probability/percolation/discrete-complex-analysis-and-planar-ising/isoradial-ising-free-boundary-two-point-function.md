@@ -32,6 +32,7 @@ State the exact order–disorder duality for free and wired boundaries and the l
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
 - [Universal full-plane critical Ising two-point amplitude on isoradial graphs](universal-full-plane-ising-two-point-amplitude.md)
 - [Normalized Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 

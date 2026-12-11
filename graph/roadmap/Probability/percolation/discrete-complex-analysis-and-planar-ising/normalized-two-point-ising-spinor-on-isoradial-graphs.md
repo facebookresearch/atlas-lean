@@ -11,9 +11,17 @@ X_\delta(c)=\frac{\mathbb E_{\Omega_\delta}^{\mathrm w}[\chi_c\mu_{v_\delta}\sig
 \qquad \chi_c=\mu_{v(c)}\sigma_{u(c)}.
 $$
 
-Here $c=(v(c),u(c))$ joins a primal vertex to a face center, and $\mu_p\mu_q$ in an expectation reverses the coupling signs along a disorder path from $p$ to $q$. The sign of the mixed expectation is tracked on the corner double cover, with $X_\delta=1$ at the chosen lift of the corner adjacent to $u_\delta$ and $v_\delta$. On that cover use the unit phase $\eta_c=e^{i\pi/4}e^{-i\arg(v(c)-u(c))/2}$ with the corresponding sheet sign. The critical complex observable $F_\delta$ at a rhombus center is specified by its projections $\delta^{-1/2}\eta_c X_\delta(c)$ onto $\eta_c\mathbb R$ at the four incident corners. It is a spinor on the cover ramified over $v_\delta,w_\delta$.
+Here $c=(v(c),u(c))$ is a corner joining a primal vertex to a face center. The medial corner graph has one vertex per edge of the diamond graph, with two corners adjacent when their edges are consecutive on a rhombus boundary. For a primal disorder path $\gamma$ from $p$ to $q$, the insertion $\mu_p\mu_q$ multiplies the integrand in the original Gibbs expectation by
 
-The limit of $F_\delta$ is $\sqrt{2/\pi}\,f_{\Omega;v,w}$ on matching sheets, uniformly on compact subsets away from $v,w$. Here $f_{\Omega;v,w}$ is holomorphic on the double cover ramified at $v,w$ and obeys $\operatorname{Im}(f_{\Omega;v,w}(\zeta)\sqrt{\tau(\zeta)})=0$ on the boundary, where $\tau$ is its counterclockwise unit tangent. The singular expansions, on the chosen local sheets, are
+$$
+\exp\!\left(-2\beta\sum_{e\in\gamma} J_e\sigma_{a(e)}\sigma_{b(e)}\right),
+$$
+
+where $a(e),b(e)$ are the two faces separated by $e$. The Gibbs partition function in that expectation is unchanged. The sign of the mixed correlation is tracked on the double cover of the medial corner graph ramified at every face except the two corresponding to $v_\delta,w_\delta$. On this cover $X_\delta=1$ at the chosen lift of the corner joining $v_\delta$ to $u_\delta$.
+
+The unit phase $\eta_c=e^{i\pi/4}e^{-i\arg(v(c)-u(c))/2}$ is a spinor on the double cover of the same corner graph ramified at every face, including those two. The product $\eta_c X_\delta(c)$ is read on the cover ramified only over $v_\delta,w_\delta$: a lift there is represented by a pair of lifts of the same corner on the two covers, with simultaneous sheet exchange identifying the pairs. For a lift of a rhombus center on this product cover, use the four incident corner lifts adjacent to it. The critical complex observable $F_\delta$ has projection $\delta^{-1/2}\eta_c X_\delta(c)$ onto $\eta_c\mathbb R$ at each of those corners.
+
+The limit of $F_\delta$ is $\sqrt{2/\pi}\,f_{\Omega;v,w}$ on matching sheets, uniformly on compact subsets away from $v,w$. Here $f_{\Omega;v,w}$ is the normalized holomorphic spinor on the double cover ramified at $v,w$. It extends continuously to the boundary and obeys $\operatorname{Im}(f_{\Omega;v,w}(\zeta)\sqrt{\tau(\zeta)})=0$ there, where $\tau$ is the counterclockwise unit tangent. The singular expansions, on the chosen local sheets, are
 
 $$
 \begin{aligned}
@@ -41,4 +49,4 @@ State the corner-cover order–disorder observable and its propagation identity,
 
 ## Sources
 
-- D. Chelkak, K. Izyurov, and R. Mahfouf, *Universality of spin correlations in the Ising model on isoradial graphs*, Ann. Probab. 51 (2023), 840–898, [arXiv:2104.12858v1](https://arxiv.org/abs/2104.12858v1), §§2.1–2.2, Definition 3.1 at $m=0$, §4.2, Eqs. (4.7)–(4.10), Remark 4.5 and Theorem 4.8, pp. 9–12, 16 and 29–34 of the authors' version.
+- D. Chelkak, K. Izyurov, and R. Mahfouf, *Universality of spin correlations in the Ising model on isoradial graphs*, Ann. Probab. 51 (2023), 840–898, [arXiv:2104.12858v1](https://arxiv.org/abs/2104.12858v1), §2.1, Fig. 1, Eqs. (2.1)–(2.3) and the disorder-insertion definition before Eq. (2.5); §2.2, Remark 2.2; Definition 3.1 at $m=0$; §4.2, Eqs. (4.7)–(4.10), Remark 4.5, Proposition 4.7(iii) and Theorem 4.8, pp. 8–12, 16 and 29–34 of the authors' version.

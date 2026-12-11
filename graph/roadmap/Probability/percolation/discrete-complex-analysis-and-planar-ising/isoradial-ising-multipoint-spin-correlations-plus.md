@@ -2,7 +2,7 @@
 
 With plus boundary conditions, every rescaled critical spin correlation on bounded-angle isoradial approximations has the square-lattice continuum limit, with one common spin-normalization constant per insertion.
 
-Let $\Omega\subset\mathbb C$ be a bounded simply connected domain. Take discrete approximations $\Omega_\delta$ on $\delta$-isoradial graphs with the same angle bound $\theta_e\in[\eta,\pi/2-\eta]$ for some $\eta>0$. The face spins have critical couplings $e^{-2\beta J_e}=\tan(\theta_e/2)$, using the half-angle at the primal endpoints of $e$. Fix the exterior spin to $+1$. For $n\ge1$ and face centers $a_1^\delta,\ldots,a_n^\delta$ converging to distinct points $a_1,\ldots,a_n\in\Omega$, one has
+Let $\Omega\subset\mathbb C$ be a bounded simply connected domain. As $\delta\downarrow0$, take simply connected discrete domains $\Omega_\delta$ on $\delta$-isoradial graphs whose boundaries converge to $\partial\Omega$ in Hausdorff distance. The graphs have the same angle bound $\theta_e\in[\eta,\pi/2-\eta]$ for some $\eta>0$. The face spins have critical couplings $e^{-2\beta J_e}=\tan(\theta_e/2)$, using the half-angle at the primal endpoints of $e$. Fix the exterior spin to $+1$. For $n\ge1$ and interior face centers $a_1^\delta,\ldots,a_n^\delta$ converging to distinct points $a_1,\ldots,a_n\in\Omega$, one has
 
 $$
 \delta^{-n/8}\,\mathbb E^+_{\Omega_\delta}\!\left[\prod_{k=1}^n\sigma_{a_k^\delta}\right]
@@ -26,7 +26,7 @@ S_\Omega^+(a_1,\ldots,a_n)
 \prod_{k=1}^n|\varphi'(a_k)|^{1/8}.
 $$
 
-The convergence is uniform over such isoradial discretizations and over configurations that stay a fixed positive distance from the boundary and from collisions.
+The convergence is uniform over these bounded-angle approximations and over configurations that stay a fixed positive distance from the boundary and from collisions.
 
 ## Expansion
 
@@ -51,4 +51,4 @@ State the multi-point branched-spinor convergence and its local logarithmic deri
 ## Sources
 
 - D. Chelkak, K. Izyurov, and R. Mahfouf, *Universality of spin correlations in the Ising model on isoradial graphs*, Ann. Probab. 51 (2023), 840–898, [arXiv:2104.12858v1](https://arxiv.org/abs/2104.12858v1), §1.2, Eq. (1.6) and Theorem 1.3 at $m=0$, pp. 4–5; §2.1 for the plus and wired conventions, p. 10; Remark 4.15(ii), p. 39 of the authors' version.
-- D. Chelkak, C. Hongler, and K. Izyurov, *Conformal invariance of spin correlations in the planar Ising model*, Ann. of Math. (2) 181 (2015), 1087–1138, [journal PDF](https://annals.math.princeton.edu/wp-content/uploads/annals-v181-n3-p05-p.pdf), Eqs. (1.4)–(1.5) and Theorem 1.2, p. 1092, for the continuum function, covariance, and square-lattice result; §2.9, pp. 1114–1116, for the multi-point normalization step.
+- D. Chelkak, C. Hongler, and K. Izyurov, *Conformal invariance of spin correlations in the planar Ising model*, Ann. of Math. (2) 181 (2015), 1087–1138, [journal PDF](https://annals.math.princeton.edu/wp-content/uploads/annals-v181-n3-p05-p.pdf), Eqs. (1.4)–(1.5) and Theorem 1.2, p. 1092, for the continuum function, covariance, and square-lattice result; §2.6, p. 1107, for boundary Hausdorff approximation; §2.9, pp. 1114–1116, for the multi-point normalization step.
