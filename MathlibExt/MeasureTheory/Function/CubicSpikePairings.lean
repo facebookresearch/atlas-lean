@@ -51,7 +51,9 @@ $f\in L^2([0,1])$, the Lebesgue integral of $f g_k$ over $[0,1]$ tends to zero a
 to infinity. Here $k=n+1$ so that the index starts at one.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §15.5, Exercise 15.9(1), p. 156, https://bass.math.uconn.edu/. -/
+version 5.0, §15.5, Exercise 15.9(1), p. 156, https://bass.math.uconn.edu/.
+The exercise leaves the scalar field unspecified; the formulation covering both real and complex
+tests is proved here. -/
 theorem tendsto_pairing_cubic_spikes_of_memLp_two {𝕜 : Type*} [RCLike 𝕜] {f : ℝ → 𝕜}
     (hf : MemLp f 2 (volume.restrict unitSeg)) :
     Tendsto (fun n : ℕ ↦ ∫ x in unitSeg, f x * (spike ((n : ℝ) + 1) x : 𝕜)) atTop (𝓝 0) := by
