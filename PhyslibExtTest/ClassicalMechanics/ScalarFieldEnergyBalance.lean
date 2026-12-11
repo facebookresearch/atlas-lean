@@ -23,7 +23,7 @@ For the traveling field `φ(t, x) = (t + x)²`, with `c = 1` and `ω₀ = 0`, th
 checks the field equation, both canonical current components, local conservation, and
 an energy derivative of `8t + 4` on the nonempty interval `[0, 1]`.
 For jointly `C²` solutions with `c = 2` and `ω₀ = 3`, the second example applies the
-frozen theorem `PhyslibExt.Physics.scalar_field_energy_balance` on the whole line and derives
+frozen theorem `WantedExt.Physics.scalar_field_energy_balance` on the whole line and derives
 the quadratic current, strictly positive energy density wherever the field is nonzero, and the
 explicit boundary-flux formula for the energy derivative on `[0, 1]`.
 
@@ -76,7 +76,7 @@ example :
     simp only [Pi.add_apply] at hd
     rw [hd.fderiv]
     simp
-  have h := PhyslibExt.Physics.scalar_field_energy_balance 0 1 (by norm_num)
+  have h := WantedExt.Physics.scalar_field_energy_balance 0 1 (by norm_num)
     univ isOpen_univ ordConnected_univ 1 0 (by norm_num) φ univ isOpen_univ
     (subset_univ _) (by dsimp [φ]; fun_prop) (fun p _ => hEL p)
   simp only [one_pow, one_mul, zero_pow two_ne_zero, zero_mul, sub_zero, add_zero] at h
@@ -123,7 +123,7 @@ example (φ : ℝ × ℝ → ℝ) (hφ : ContDiff ℝ 2 φ)
   let e : ℝ × ℝ → ℝ := fun p => (timeTranslationCurrent φ L p).1
   let j : ℝ × ℝ → ℝ := fun p => (timeTranslationCurrent φ L p).2
   have h :=
-    PhyslibExt.Physics.scalar_field_energy_balance
+    WantedExt.Physics.scalar_field_energy_balance
       0 1 (by norm_num) univ isOpen_univ Set.ordConnected_univ 2 3 (by norm_num) φ univ
     isOpen_univ (subset_univ _) hφ.contDiffOn (fun p _ => by
       simpa only [show (2 : ℝ) ^ 2 = 4 by norm_num, show (3 : ℝ) ^ 2 = 9 by norm_num]
