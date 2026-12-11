@@ -37,7 +37,7 @@ example : coeff 5 (egf false .treeChild) = 3333 / 4 := by
 -- A labelled singleton with a loop is not an admissible one-leaf network.
 private def looped : Presentation 1 := ⟨1, ⟨fun _ _ => True⟩, 0, id⟩
 
-example : ¬ looped.IsLevelTwo := fun h => h.1 0 (.single trivial)
+example : ¬ looped.IsLevelTwo := fun h => h.1 looped.root (.single trivial)
 
 -- The outer-planar and unrestricted general growth bases lie on opposite sides of 14.
 example :
@@ -45,5 +45,5 @@ example :
       14 < 1 / (Real.exp 1 * sideCurve false .general (criticalSide false .general)) := by
   have h := (constants_enclosed true .general).2.2
   have k := (constants_enclosed false .general).2.2
-  norm_num [tabulation, abs_lt] at h k
+  norm_num [tabulation, abs_lt] at h k ⊢
   constructor <;> linarith
