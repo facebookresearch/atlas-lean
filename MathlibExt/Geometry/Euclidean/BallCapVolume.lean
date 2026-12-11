@@ -28,9 +28,13 @@ namespace InnerProductSpace
 
 /-- The relative Haar volume of a cap of the closed unit ball is at most
 `(1 - h²)^(dim / 2) / 2`.
-The ambient space is a finite-dimensional real inner product space with its Borel σ-algebra.
-The measure is additive Haar measure, the normal `u` has norm one, and `0 ≤ h ≤ 1`.
-The bounding half-space uses a strict inequality.
+The ambient space is a finite-dimensional real inner product space.
+Its measurable sets are the Borel sets.
+The measure `μ` is additive Haar measure.
+The cap normal `u` has norm one.
+The height satisfies `0 ≤ h`.
+The height satisfies `h ≤ 1`.
+Points on the cutting hyperplane are excluded from the cap.
 Sources: Tyukin et al., *High-Dimensional Brain*, Appendix B, bound preceding (33),
 https://doi.org/10.1007/s11538-018-0415-5. -/
 theorem unitBall_cap_volume_ratio_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
