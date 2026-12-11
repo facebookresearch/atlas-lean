@@ -637,11 +637,14 @@ private theorem coordinate_le_bhv (x y : Tree n) (C : Finset (Fin n)) :
 
 /-- Two centrally rooted four-leaf trees can have identical pairwise leaf distances but
 positive extended BHV distance. In the `01|23` orthant their root lengths are `(2,1)` and
-`(1,2)`. In particular no finite multiple of tropical distance can bound BHV distance.
+`(1,2)`, respectively, and the trees agree on every other clade length. In particular no
+finite multiple of tropical distance can bound BHV distance.
 
 Sources: Monod, Lin, Yoshida and Kang, arXiv:1805.12400v8, Figure 5 and the discussion
 following Theorem 11. -/
 theorem root_swap : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoot y ∧
+    x.length {0, 1} = 2 ∧ x.length {2, 3} = 1 ∧ y.length {0, 1} = 1 ∧ y.length {2, 3} = 2 ∧
+    (∀ C, C ≠ {0, 1} → C ≠ {2, 3} → x.length C = y.length C) ∧
     (∀ p ∈ univ.powersetCard 2, leafDistance x p = leafDistance y p) ∧
     tropicalDistance (by decide) x y = 0 ∧ 0 < bhvDistance x y := by
   let A : Finset (Fin 4) := {0, 1}
@@ -676,11 +679,18 @@ theorem root_swap : ∃ x y : Tree 4, CentralRoot x ∧ CentralRoot y ∧
     simp [heq p hp, heq q hq]
   have hge := (TropicalProjective.distance_le_iff _).1 (le_refl (tropicalDistance (by decide) x y))
     A (by decide) A (by decide)
-  refine ⟨x, y, fun C hc => ?_, fun C hc => ?_, heq, le_antisymm hle (by simpa using hge), ?_⟩
+  have hxA : x.length A = 2 := by simp [x, mk, hab]
+  have hxB : x.length B = 1 := by simp [x, mk, hab.symm]
+  have hyA : y.length A = 1 := by simp [y, mk, hab]
+  have hyB : y.length B = 2 := by simp [y, mk, hab.symm]
+  have hrest (C : Finset (Fin 4)) (hA : C ≠ A) (hB : C ≠ B) : x.length C = y.length C := by
+    simp [x, y, mk, hA, hB]
+  refine ⟨x, y, fun C hc => ?_, fun C hc => ?_, hxA, hxB, hyA, hyB, hrest, heq,
+    le_antisymm hle (by simpa using hge), ?_⟩
   · simp [x, mk, (hcent C hc).1, (hcent C hc).2]
   · simp [y, mk, (hcent C hc).1, (hcent C hc).2]
   · have h := coordinate_le_bhv x y A
-    have hdiff : x.length A - y.length A = 1 := by norm_num [x, y, mk, hab]
+    rw [hxA, hyA] at h
     linarith
 
 /-- For `n ≥ 4`, the least uniform constant bounding tropical distance by a multiple of
