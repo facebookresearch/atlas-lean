@@ -25,33 +25,41 @@ decays at the rate $\nu(t, x) = -k(t)\,x$ and is divided by $\gamma$ at each div
 $\partial_t N_0 + \partial_x(\nu N_0) = -(\alpha_0 + \beta_0) N_0$ and
 $\partial_t N_i + \partial_x(\nu N_i) = -(\alpha_i + \beta_i) N_i + 2\gamma\,\alpha_{i-1}(t)\,
 N_{i-1}(t, \gamma x)$ for $i \ge 1$, with $N_0(0, \cdot) = N_{0,\mathrm{init}}$ and
-$N_i(0, \cdot) = 0$ for $i \ge 1$. A solution is the product of the subpopulation sizes, which
-solve a lower-triangular chain of linear ODEs, and of label densities obtained from the initial
-profile by one dilation per generation.
+$N_i(0, \cdot) = 0$ for $i \ge 1$. When the initial profile has a nonzero integral, the product
+of functions that solve a lower-triangular chain of linear ODEs (the subpopulation sizes) and of
+label densities obtained from the normalized initial profile by the label decay and one dilation
+by $\gamma$ per division is a solution.
 
 ## Main definitions
 
-- `labelDensity`: the normalized label density
-  $n_i(t, x) = \gamma^i e^{K(t)}\, n_0(\gamma^i e^{K(t)} x)$, $K(t) = \int_0^t k(\tau)\,d\tau$.
+- `labelDensity`: the label density
+  $n_i(t, x) = \gamma^i e^{K(t)}\, n_{0,\mathrm{init}}(\gamma^i e^{K(t)} x)$ of generation $i$
+  built from an initial profile $n_{0,\mathrm{init}}$, with $K(t) = \int_0^t k(\tau)\,d\tau$.
 
 ## Main results
 
-- `factored_solves`: $N_i(t, x) = \bar N_i(t)\,n_i(t, x)$, with $\bar N_i$ a solution of the size
-  chain, solves the model, and $\int_0^\infty N_i(t, x)\,dx = \bar N_i(t)$.
-- `labelDensity_transport`: each $n_i$ solves $\partial_t n_i - k(t)\,\partial_x(x\,n_i) = 0$
-  with $n_i(0, x) = \gamma^i n_0(\gamma^i x)$.
-- `labelDensity_isProbabilityDensity`: each $n_i(t, \cdot)$ is a probability density on
-  $(0, \infty)$ when $n_0$ is.
-- `solvesSizeChain_const_iff`, `solvesSizeChain_distinct_iff`: the subpopulation sizes for
-  rates constant in division number and time, and for rates constant in time with pairwise
-  distinct $\alpha_i + \beta_i$.
+- `factored_solves`: for $\gamma > 0$, a continuous $k$ and an initial profile
+  $N_{0,\mathrm{init}}$ differentiable on $(0, \infty)$ with a nonzero integral,
+  $N_i(t, x) = \bar N_i(t)\,n_i(t, x)$, with $\bar N_i$ any solution of the size chain and $n_i$
+  built from the normalized profile, solves the model, and
+  $\int_0^\infty N_i(t, x)\,dx = \bar N_i(t)$.
+- `labelDensity_transport`: for $\gamma > 0$, a continuous $k$ and $n_{0,\mathrm{init}}$
+  differentiable on $(0, \infty)$, each $n_i$ solves
+  $\partial_t n_i - k(t)\,\partial_x(x\,n_i) = 0$ with
+  $n_i(0, x) = \gamma^i n_{0,\mathrm{init}}(\gamma^i x)$.
+- `labelDensity_isProbabilityDensity`: for $\gamma > 0$, each $n_i(t, \cdot)$ is a probability
+  density on $(0, \infty)$ when $n_{0,\mathrm{init}}$ is.
+- `solvesSizeChain_const_iff`, `solvesSizeChain_distinct_iff`: the solution of the size chain
+  on $[0, \infty)$ in closed form, for rates constant in division number and time, and for rates
+  constant in time with pairwise distinct $\alpha_i + \beta_i$.
 
 ## Notes
 
 `SolvesSizeChain α β N₀ Nbar` says that the functions $\bar N_i$ solve the size chain
 $\bar N_0' = -(\alpha_0 + \beta_0)\bar N_0$, $\bar N_i' = -(\alpha_i + \beta_i)\bar N_i +
 2\alpha_{i-1}\bar N_{i-1}$ on $[0, \infty)$, with derivatives taken within $[0, \infty)$, and
-$\bar N_0(0) = N_0$, $\bar N_i(0) = 0$ for $i \ge 1$. The model is read for $t \ge 0$, with time
+$\bar N_0(0) = \bar N_{0,\mathrm{init}}$ (the argument `N₀`), $\bar N_i(0) = 0$ for $i \ge 1$. It
+has no docstring, so that it gets no page of its own. The model is read for $t \ge 0$, with time
 derivatives taken within $[0, \infty)$, and for $x > 0$. The rates may be any functions of time,
 the decay rate $k$ any continuous function and $\gamma$ any positive number.
 
@@ -77,16 +85,19 @@ namespace Domains.Biology.Dynamics.DivisionLabelStructuredPopulation
 open Real Set Finset MeasureTheory
 open scoped Nat
 
-/-- **Normalized label density of the cells that have divided $i$ times.** For real $\gamma$,
-functions $k, n_0 : \mathbb R \to \mathbb R$, $i \in \mathbb N$ and real $t$, $x$,
-$n_i(t, x) = \gamma^i e^{K(t)}\, n_0(\gamma^i e^{K(t)} x)$ with $K(t) = \int_0^t k(\tau)\,d\tau$,
-where the integral of a function that is not integrable on the interval is read as $0$.
+/-- **Label density of the cells that have divided $i$ times.** For real $\gamma$, functions
+$k, n_{0,\mathrm{init}} : \mathbb R \to \mathbb R$ (a label decay rate and an initial label
+profile), $i \in \mathbb N$ and real $t$, $x$,
+$n_i(t, x) = \gamma^i e^{K(t)}\, n_{0,\mathrm{init}}(\gamma^i e^{K(t)} x)$ with
+$K(t) = \int_0^t k(\tau)\,d\tau$, where the integral of a function that is not integrable on the
+interval is read as $0$.
 
 Source: J. Hasenauer, D. Schittler and F. Allgöwer, "A computational model for proliferation
 dynamics of division- and label-structured populations", arXiv:1202.4923v1 (2012),
 Section 3.1, Theorem 1 (ii) (the transport equation (13) with the initial densities
-$\gamma^i n_{0,0}(\gamma^i x)$) and Appendix A, Eqs. (54)–(55) (its characteristics). The explicit
-formula is derived here from these characteristics. -/
+$\gamma^i n_{0,\mathrm{init}}(\gamma^i x)$) and Appendix A, Eqs. (54)–(55) (its characteristics),
+stated there for the model of Section 2, with $\gamma \in (1, 2]$ and the label loss rate
+$-k(t)\,x$. The explicit formula is derived here from these characteristics. -/
 noncomputable def labelDensity (γ : ℝ) (k n₀ : ℝ → ℝ) (i : ℕ) (t x : ℝ) : ℝ :=
   γ ^ i * exp (∫ τ in (0 : ℝ)..t, k τ) * n₀ (γ ^ i * exp (∫ τ in (0 : ℝ)..t, k τ) * x)
 
@@ -106,18 +117,21 @@ theorem integral_labelDensity {γ : ℝ} (hγ : 0 < γ) (k n₀ : ℝ → ℝ) (
     ← mul_assoc, mul_inv_cancel₀ hcpos.ne', one_mul]
 
 /-- **The label densities solve the decoupled transport equations.** Let $\gamma > 0$, let
-$k : \mathbb R \to \mathbb R$ be continuous, let $n_0 : \mathbb R \to \mathbb R$ be differentiable
-at every $y > 0$, and let $n_i(t, x) = \gamma^i e^{K(t)}\, n_0(\gamma^i e^{K(t)} x)$ with
+$k : \mathbb R \to \mathbb R$ be continuous, let $n_{0,\mathrm{init}} : \mathbb R \to \mathbb R$ be
+differentiable at every $y > 0$, and let
+$n_i(t, x) = \gamma^i e^{K(t)}\, n_{0,\mathrm{init}}(\gamma^i e^{K(t)} x)$ with
 $K(t) = \int_0^t k(\tau)\,d\tau$ (`labelDensity`). Then for every $i \in \mathbb N$,
-$n_i(0, x) = \gamma^i n_0(\gamma^i x)$ for every real $x$, and at every real $t$ and every
+$n_i(0, x) = \gamma^i n_{0,\mathrm{init}}(\gamma^i x)$ for every real $x$, and at every real $t$
+and every
 $x > 0$ the partial derivatives $\partial_t n_i(t, x)$ and $\partial_x (x\, n_i)(t, x)$ exist and
 satisfy $\partial_t n_i - k(t)\,\partial_x (x\, n_i) = 0$.
 
 Source: J. Hasenauer, D. Schittler and F. Allgöwer, "A computational model for proliferation
 dynamics of division- and label-structured populations", arXiv:1202.4923v1 (2012),
 Section 3.1, Theorem 1 (ii), Eq. (13) with its initial condition, and Appendix A,
-Eqs. (54)–(55) (the characteristics of (13)). That the explicit densities solve (13) is derived
-here. -/
+Eqs. (54)–(55) (the characteristics of (13)), stated there for the model of Section 2, with
+$\gamma \in (1, 2]$ and the label loss rate $-k(t)\,x$. That the explicit densities solve (13) is
+derived here. -/
 theorem labelDensity_transport {γ : ℝ} {k n₀ : ℝ → ℝ} (hk : Continuous k) (hγ : 0 < γ)
     (hn₀ : ∀ y, 0 < y → DifferentiableAt ℝ n₀ y) (i : ℕ) :
     (∀ x, labelDensity γ k n₀ i 0 x = γ ^ i * n₀ (γ ^ i * x)) ∧
@@ -143,18 +157,21 @@ theorem labelDensity_transport {γ : ℝ} {k n₀ : ℝ → ℝ} (hk : Continuou
   ring
 
 /-- **The label densities stay probability densities.** Let $\gamma > 0$, let
-$k : \mathbb R \to \mathbb R$ be any function, and let $n_0 : \mathbb R \to \mathbb R$ be a
-probability density on $(0, \infty)$: $n_0(x) \ge 0$ for every $x > 0$ and
-$\int_0^\infty n_0(x)\,dx = 1$. Then for every $i \in \mathbb N$ and every real $t$, the label
-density $n_i(t, x) = \gamma^i e^{K(t)}\, n_0(\gamma^i e^{K(t)} x)$ of `labelDensity` is a
+$k : \mathbb R \to \mathbb R$ be any function, and let
+$n_{0,\mathrm{init}} : \mathbb R \to \mathbb R$ be a probability density on $(0, \infty)$:
+$n_{0,\mathrm{init}}(x) \ge 0$ for every $x > 0$ and $\int_0^\infty n_{0,\mathrm{init}}(x)\,dx = 1$.
+Then for every $i \in \mathbb N$ and every real $t$, the label density
+$n_i(t, x) = \gamma^i e^{K(t)}\, n_{0,\mathrm{init}}(\gamma^i e^{K(t)} x)$ of `labelDensity`, with
+$K(t) = \int_0^t k(\tau)\,d\tau$ (read as $0$ when $k$ is not integrable on the interval), is a
 probability density on $(0, \infty)$: $n_i(t, x) \ge 0$ for every $x > 0$, $n_i(t, \cdot)$ is
 integrable on $(0, \infty)$, and $\int_0^\infty n_i(t, x)\,dx = 1$.
 
 Source: J. Hasenauer, D. Schittler and F. Allgöwer, "A computational model for proliferation
 dynamics of division- and label-structured populations", arXiv:1202.4923v1 (2012),
 Section 2, Eqs. (4)–(5) (the normalized label density of a subpopulation as a probability
-density in $x$) and Section 3.1, Theorem 1. The computation for the explicit densities is derived
-here. -/
+density in $x$) and Section 3.1, Theorem 1, stated there for a subpopulation of positive size in
+the model of Section 2, with $\gamma \in (1, 2]$. The computation for the explicit densities is
+derived here. -/
 theorem labelDensity_isProbabilityDensity {γ : ℝ} (hγ : 0 < γ) (k : ℝ → ℝ) {n₀ : ℝ → ℝ}
     (hn₀ : ∀ x, 0 < x → 0 ≤ n₀ x) (h1 : ∫ x in Ioi 0, n₀ x = 1) (i : ℕ) (t : ℝ) :
     (∀ x, 0 < x → 0 ≤ labelDensity γ k n₀ i t x) ∧
@@ -174,6 +191,9 @@ theorem labelDensity_isProbabilityDensity {γ : ℝ} (hγ : 0 < γ) (k : ℝ →
   exact this.const_mul c
 
 -- `Nbar` solves the division-number chain on `[0, ∞)` with rates `α`, `β` and initial size `N₀`.
+-- It is left without a docstring on purpose, so that it gets no page of its own; the theorems
+-- that use it spell the chain out.
+@[nolint docBlame]
 def SolvesSizeChain (α β : ℕ → ℝ → ℝ) (N₀ : ℝ) (Nbar : ℕ → ℝ → ℝ) : Prop :=
   Nbar 0 0 = N₀ ∧ (∀ i, Nbar (i + 1) 0 = 0) ∧
     ∀ t, 0 ≤ t → HasDerivWithinAt (Nbar 0) (-(α 0 t + β 0 t) * Nbar 0 t) (Ici 0) t ∧
@@ -186,8 +206,9 @@ $k : \mathbb R \to \mathbb R$ be a continuous label decay rate, $\nu(t, x) = -k(
 $\gamma > 0$. Let $N_{0,\mathrm{init}} : \mathbb R \to \mathbb R$ be differentiable at every
 $x > 0$ with $\bar N_{0,\mathrm{init}} = \int_0^\infty N_{0,\mathrm{init}}(x)\,dx \ne 0$, and let
 $n_i$ be the label densities of `labelDensity` built from
-$n_0 = N_{0,\mathrm{init}} / \bar N_{0,\mathrm{init}}$:
-$n_i(t, x) = \gamma^i e^{K(t)}\, n_0(\gamma^i e^{K(t)} x)$ with $K(t) = \int_0^t k(\tau)\,d\tau$.
+$n_{0,\mathrm{init}} = N_{0,\mathrm{init}} / \bar N_{0,\mathrm{init}}$:
+$n_i(t, x) = \gamma^i e^{K(t)}\, n_{0,\mathrm{init}}(\gamma^i e^{K(t)} x)$ with
+$K(t) = \int_0^t k(\tau)\,d\tau$.
 Let the functions $\bar N_i : \mathbb R \to \mathbb R$ solve the size chain on $[0, \infty)$:
 $\bar N_0(0) = \bar N_{0,\mathrm{init}}$, $\bar N_i(0) = 0$ for $i \ge 1$, and at every $t \ge 0$,
 with derivatives taken within $[0, \infty)$, $\bar N_0' = -(\alpha_0 + \beta_0)\bar N_0$ and
@@ -325,7 +346,7 @@ that is $\bar N_0(0) = \bar N_{0,\mathrm{init}}$, $\bar N_i(0) = 0$ for $i \ge 1
 $t \ge 0$, with derivatives taken within $[0, \infty)$, $\bar N_0' = -(\alpha + \beta)\bar N_0$
 and $\bar N_i' = -(\alpha + \beta)\bar N_i + 2\alpha\bar N_{i-1}$ for $i \ge 1$, if and only if
 $\bar N_i(t) = \frac{(2\alpha t)^i}{i!} e^{-(\alpha + \beta) t}\, \bar N_{0,\mathrm{init}}$ for
-every $i \in \mathbb N$ and every $t \ge 0$.
+every $i \in \mathbb N$ and every $t \ge 0$, with $0^0 = 1$.
 
 Source: J. Hasenauer, D. Schittler and F. Allgöwer, "A computational model for proliferation
 dynamics of division- and label-structured populations", arXiv:1202.4923v1 (2012),
