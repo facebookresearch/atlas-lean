@@ -544,7 +544,9 @@ theorem isLeast_extinction : IsLeast {x : ℝ | ∃ hx : x ∈ Set.Icc 0 1,
   · rintro ⟨hx, ht⟩
     exact ⟨hx, tendsto_nhds_unique (r.tendsto_convergent_pgf ⟨x, hx⟩ 0) ht⟩
   · rintro ⟨hx, he⟩
-    exact ⟨hx, he ▸ r.tendsto_convergent_pgf ⟨x, hx⟩ 0⟩
+    refine ⟨hx, ?_⟩
+    have ht := r.tendsto_convergent_pgf ⟨x, hx⟩ 0
+    simpa only [Subtype.coe_mk, he] using ht
 
 /-- For positive rates and starting level `k + 1`, the scalar power series of the offspring PGF
 has complex coefficient `P(M = n)` in degree `n`, where `M` counts marks before reaching `k`.
@@ -561,7 +563,7 @@ private theorem radius_bound (k : ℕ) (R : NNReal)
     {n})).mp hi
   apply (r.offspringSeries k).le_radius_of_summable
   simpa only [offspringSeries, FormalMultilinearSeries.ofScalars_norm, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg, abs_of_nonneg (pow_nonneg R.2 _),
+    Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg, abs_pow, abs_of_nonneg R.2,
     PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)] using hs
 
 /-- With positive death, coalescence and mutation rates the Taylor radius of the founding
@@ -572,8 +574,9 @@ theorem one_lt_offspring_radius : 1 < (r.offspringSeries 0).radius := by
   obtain ⟨ε, hε, hi⟩ := r.exists_exponential_moment
   let R : NNReal := ⟨Real.exp ε, (Real.exp_pos _).le⟩
   have hR : (1 : NNReal) < R := by change (1 : ℝ) < Real.exp ε; exact Real.one_lt_exp_iff.mpr hε
-  apply lt_of_lt_of_le (ENNReal.coe_lt_coe.mpr hR) (r.radius_bound 0 R _)
-  simpa only [R, NNReal.coe_mk, mul_comm ε, Real.exp_nat_mul] using hi
+  refine (ENNReal.coe_lt_coe.mpr hR).trans_le (r.radius_bound 0 R ?_)
+  change Integrable (fun n : ℕ => Real.exp ε ^ n) _
+  simpa only [mul_comm ε, Real.exp_nat_mul] using hi
 
 private theorem high_radius (R : NNReal) : ∃ K : ℕ, (R : ℝ≥0∞) ≤ (r.offspringSeries K).radius := by
   obtain ⟨K, hK⟩ := exists_nat_ge ((r.mutation * R + 2) / r.coal)
@@ -626,14 +629,15 @@ theorem exists_meromorphicOn_offspring_pgf (R : NNReal) :
       exact ((MeromorphicAt.const _ x).add ((MeromorphicAt.const _ x).mul (MeromorphicAt.id x))).div
         ((MeromorphicAt.const _ x).sub (hF x hx))
     · intro z
-      rw [hzF]
+      dsimp only
+      rw [hzF z]
       have hD : 0 < 1 + r.rho k - r.gen (k + 1) z := by
         linarith [(r.gen_mem (k + 1) z.2).2, r.rho_pos k]
       have he := (eq_div_iff hD.ne').mpr (r.gen_step k z.2)
       exact_mod_cast he.symm
   have hdown (d k : ℕ) (hk : k + d = K) : P k := by
     induction d generalizing k with
-    | zero => simpa only [Nat.add_zero] at hk; simpa only [hk] using hbase
+    | zero => exact (show k = K by omega) ▸ hbase
     | succ d ih => exact hstep k (ih (k + 1) (by omega))
   obtain ⟨F, hm, he⟩ := hdown K 0 (Nat.zero_add _)
   exact ⟨F, hm, fun z => (he z).trans (congrArg ((↑) : ℝ → ℂ) (r.pgf_eq_gen 0 z.2).symm)⟩
