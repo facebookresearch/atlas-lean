@@ -742,6 +742,9 @@ private theorem hw_sawSum_le (z : ℝ≥0∞) :
     _ ≤ ∑' l : hwSAWs, hwWt z l :=
         tsum_mono_subtype _ (Set.iUnion_subset fun n l hl => ⟨hl.2.1, hl.2.2⟩)
 
+/-- **Convergence below the critical activity.** With $c_n$ = `sawCount n` and
+$x_c = (2\cos(\pi/8))^{-1}$, the series $\sum_n c_n x^n$ converges for $0 < x < x_c$. Derived
+here from `bridge_bound` by the Hammersley-Welsh bridge decomposition. -/
 theorem summable_sawCount_of_lt {x : ℝ} (hx0 : 0 < x) (hx : x < criticalActivity) :
     Summable fun n ↦ (sawCount n : ℝ) * x ^ n := by
   have hr0 : 0 ≤ x / criticalActivity := div_nonneg hx0.le hwCrit_pos.le

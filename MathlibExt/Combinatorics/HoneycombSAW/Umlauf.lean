@@ -38,20 +38,21 @@ open Combinatorics.HoneycombBridge
 
 namespace Umlauf
 
-/-- First Eisenstein coordinate of the embedding scaled by `√3`. -/
+/-- First Eisenstein coordinate of the embedding scaled by $\sqrt{3}$. -/
 def ca (v : HoneycombVertex) : ℤ := 3 * v.x + if v.side then 1 else 0
 
-/-- Second Eisenstein coordinate of the embedding scaled by `√3`. -/
+/-- Second Eisenstein coordinate of the embedding scaled by $\sqrt{3}$. -/
 def cb (v : HoneycombVertex) : ℤ := 3 * v.y + if v.side then 1 else 0
 
-/-- The standard embedding scaled by `√3`: the point `ca v + cb v * ω`, `ω = exp (iπ/3)`. -/
+/-- The standard embedding scaled by $\sqrt{3}$: the point
+$\mathrm{ca}(v) + \mathrm{cb}(v)\,\omega$, where $\omega = e^{i\pi/3}$. -/
 noncomputable def pos (v : HoneycombVertex) : ℂ :=
   ⟨(ca v : ℝ) + (cb v : ℝ) / 2, (cb v : ℝ) * (Real.sqrt 3 / 2)⟩
 
 /-- The vector from `u` to `v`. -/
 noncomputable def dir (u v : HoneycombVertex) : ℂ := pos v - pos u
 
-/-- The signed angle from the direction `z` to the direction `w`, in `(-π, π]`. -/
+/-- The signed angle from the direction `z` to the direction `w`, in $(-\pi, \pi]$. -/
 noncomputable def ang (z w : ℂ) : ℝ := Complex.arg (w / z)
 
 theorem normSq_pos_sub (u v : HoneycombVertex) :
@@ -151,7 +152,8 @@ theorem ang_add {x y z : ℂ} (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0)
   rw [abs_lt] at h1 h2
   exact ⟨by linarith, by linarith⟩
 
-/-- The angle subtended at `a` by an edge `bc` not containing `a` is less than `π / 2`. -/
+/-- The angle subtended at `a` by an edge `bc` not containing `a` has absolute value less than
+$\pi/2$. -/
 theorem small_base {a b c : HoneycombVertex} (hbc : Adjacent b c) (hab : a ≠ b) (hac : a ≠ c) :
     |ang (dir a b) (dir a c)| < Real.pi / 2 :=
   abs_ang_lt (re_mul_conj_pos hbc hab hac)
@@ -167,7 +169,8 @@ theorem adj_ne {u v : HoneycombVertex} (h : Adjacent u v) : u ≠ v := by
   rcases u with ⟨x, y, s⟩
   fin_cases d <;> cases s <;> simp [step]
 
-/-- Zero holonomy of an elementary square of secants: bases `a ∼ b`, targets `x ∼ y`. -/
+/-- Zero holonomy of an elementary square of secants: bases $a \sim b$, targets $x \sim y$, each
+base distinct from each target. -/
 theorem square {a b x y : HoneycombVertex} (hab : Adjacent a b) (hxy : Adjacent x y)
     (hax : a ≠ x) (hay : a ≠ y) (hbx : b ≠ x) (hby : b ≠ y) :
     ang (dir a x) (dir a y) + ang (dir a y) (dir b y) =
@@ -236,7 +239,7 @@ theorem ang_turn_step (v : HoneycombVertex) {i j : Fin 3} (hij : i ≠ j) :
   · rw [dir_rot_pos, ang_mul hne, arg_zeta_pos]
     simp [turn, dirTo_step]
 
-/-- The turn of a walk at `v` is its exterior angle at `v`, in units of `π / 3`. -/
+/-- The turn of a walk at `v` is its exterior angle at `v`, in units of $\pi/3$. -/
 theorem ang_turn {u v w : HoneycombVertex} (hu : Adjacent u v) (hw : Adjacent v w)
     (huw : u ≠ w) : ang (dir u v) (dir v w) = (turn u v w : ℝ) * (Real.pi / 3) := by
   obtain ⟨i, rfl⟩ := hu.symm
@@ -268,7 +271,8 @@ noncomputable def sweepTo (o : HoneycombVertex) : List HoneycombVertex → ℝ :
 
 theorem dir_self (u : HoneycombVertex) : dir u u = 0 := sub_self _
 
-/-- Moving the base of the secant along an edge `a ∼ b`: telescoping over elementary squares. -/
+/-- Moving the base of the secant along an edge $a \sim b$: telescoping over elementary
+squares. -/
 theorem sweepFrom_sub {a b : HoneycombVertex} (hab : Adjacent a b) :
     ∀ (x : HoneycombVertex) (l : List HoneycombVertex), (x :: l).IsChain Adjacent →
       (∀ y ∈ x :: l, y ≠ a ∧ y ≠ b) →
@@ -286,7 +290,7 @@ theorem sweepFrom_sub {a b : HoneycombVertex} (hab : Adjacent a b) :
     rw [List.getLast_cons_cons]
     linarith
 
-/-- Moving the target of the secant along an edge `p ∼ q`. -/
+/-- Moving the target of the secant along an edge $p \sim q$. -/
 theorem sweepTo_sub {p q : HoneycombVertex} (hpq : Adjacent p q) :
     ∀ (x : HoneycombVertex) (l : List HoneycombVertex), (x :: l).IsChain Adjacent →
       (∀ y ∈ x :: l, y ≠ p ∧ y ≠ q) →
@@ -670,9 +674,9 @@ theorem isChain_append_pair :
     simp only [List.cons_append, List.isChain_cons_cons] at h1 ⊢
     exact ⟨h1.1, by simpa using isChain_append_pair (b :: l) v z (by simpa using h1.2) h⟩
 
-/-- **Winding of a loop closed by a walk from `below`.** If `below, pre, v, w₁, …, z` is a
-self-avoiding walk in the upper half-plane (after `below`) and `z ∼ v`, the loop
-`v, w₁, …, z` winds `-6` times the turn of the walk at `v`. -/
+/-- **Winding of a loop closed by a walk from `below`.** If `below`, then the vertices of `pre`,
+then $v, w_1, \ldots, z$ form a self-avoiding walk in the upper half-plane (after `below`) and
+$z \sim v$, the loop $v, w_1, \ldots, z$ winds $-6$ times the turn of the walk at $v$. -/
 theorem loop_core {pre l : List HoneycombVertex} {v w₁ y z : HoneycombVertex}
     (hsaw : IsSAWList (below :: (pre ++ v :: w₁ :: (l ++ [y, z]))))
     (hy : ∀ u ∈ pre ++ v :: w₁ :: (l ++ [y, z]), 0 ≤ u.y) (hzv : Adjacent z v) :
@@ -867,10 +871,12 @@ theorem arg_div_neg_I_of_down {r : ℝ} (hr : 0 < r) :
     apply Complex.ext <;> simp
   rw [e, Complex.arg_ofReal_of_nonneg hr.le]
 
-/-- The direction of the step `F → T` along label `1` (heading `150°`). -/
+/-- The direction of the step from the `false` side to the `true` side along label $1$
+(heading $150^\circ$). -/
 noncomputable def nL : ℂ := ⟨-(3 / 2), Real.sqrt 3 / 2⟩
 
-/-- The direction of the step `T → F` along label `1` (heading `330°`). -/
+/-- The direction of the step from the `true` side to the `false` side along label $1$
+(heading $330^\circ$). -/
 noncomputable def nR : ℂ := ⟨3 / 2, -(Real.sqrt 3 / 2)⟩
 
 theorem nL_ne_zero : nL ≠ 0 := fun h ↦ by

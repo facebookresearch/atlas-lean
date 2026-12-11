@@ -38,7 +38,8 @@ statements are unchanged. Source: H. Duminil-Copin and S. Smirnov, 'The connecti
 honeycomb lattice equals sqrt(2 + sqrt 2)', Ann. of Math. 175 (2012), 1653-1665,
 https://doi.org/10.4007/annals.2012.175.3.14.
 Later moved unchanged from
-`WantedExt/Combinatorics/HoneycombConnectiveConstantWanted.lean` into this module.
+`WantedExt/Combinatorics/HoneycombConnectiveConstantWanted.lean` into this module, with
+`walkCount_six` as restated there.
 -/
 module
 
@@ -107,6 +108,16 @@ def walkCount (n : ℕ) : ℕ :=
 /-- **Three-step self-avoiding walks on the honeycomb lattice.** There are exactly $12$
 self-avoiding walks with $3$ steps on the honeycomb lattice starting at a fixed vertex. -/
 theorem walkCount_three : walkCount 3 = 12 := by
+  decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 50000000 in
+-- `decide` enumerates all `3 ^ 6` direction words in the elaborator.
+/-- **Six-step self-avoiding walks on the honeycomb lattice.** There are exactly $90$
+self-avoiding walks with $6$ steps on the honeycomb lattice starting at a fixed vertex.
+
+Six is the first length at which a walk can close a hexagon. -/
+theorem walkCount_six : walkCount 6 = 90 := by
   decide
 
 end Combinatorics.HoneycombConnectiveConstant

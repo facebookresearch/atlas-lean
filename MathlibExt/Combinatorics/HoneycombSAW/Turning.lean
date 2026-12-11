@@ -37,25 +37,26 @@ open Combinatorics.HoneycombBridge
 def dirTo (v w : HoneycombVertex) : Option (Fin 3) :=
   (List.finRange 3).find? fun d ↦ step v d = w
 
-/-- The turn at `v` arriving from `u` and leaving to `w`, in units of `π/3`. -/
+/-- The turn at `v` arriving from `u` and leaving to `w`, in units of $\pi/3$. -/
 def turn (u v w : HoneycombVertex) : ℤ :=
   match dirTo v u, dirTo v w with
   | some a, some b => if b = a + 2 then 1 else if b = a + 1 then -1 else 0
   | _, _ => 0
 
-/-- The winding of a walk, in units of `π/3`: the sum of the turns at its interior vertices. -/
+/-- The winding of a walk, in units of $\pi/3$: the sum of the turns at its interior vertices. -/
 def winding : List HoneycombVertex → ℤ
   | u :: v :: w :: rest => turn u v w + winding (v :: w :: rest)
   | _ => 0
 
-/-- The winding of a closed walk `v₀, …, v_{k-1}` (with `v_{k-1}` adjacent to `v₀`), in units
-of `π/3`: the sum of the turns at all of its vertices. -/
+/-- The winding of a closed walk $v_0, \ldots, v_{k-1}$ (with $v_{k-1}$ adjacent to $v_0$), in
+units of $\pi/3$: the sum of the turns at all of its vertices. -/
 def cycleWinding (l : List HoneycombVertex) : ℤ :=
   match l.getLast?, l.head? with
   | some z, some a => winding (z :: (l ++ [a]))
   | _, _ => 0
 
-/-- The vertex below the origin, `(0, -1, true)`; walks from the origin enter through it. -/
+/-- The vertex below the origin, $(0, -1, \mathrm{true})$; walks from the origin enter through
+it. -/
 def below : HoneycombVertex := ⟨0, -1, true⟩
 
 end Combinatorics.HoneycombSAW

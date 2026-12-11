@@ -22,6 +22,7 @@ open MathlibExt.Combinatorics
 open HoneycombConnectiveConstantWanted.Combinatorics.HoneycombConnectiveConstant
 open Combinatorics.HoneycombBridge
 
+/-- The inverse of the critical activity $(2\cos(\pi/8))^{-1}$ is $\sqrt{2+\sqrt{2}}$. -/
 theorem criticalActivity_inv : criticalActivity⁻¹ = Real.sqrt (2 + Real.sqrt 2) := by
   rw [criticalActivity, inv_inv, Real.cos_pi_div_eight]
   ring
@@ -30,6 +31,10 @@ theorem criticalActivity_pos : 0 < criticalActivity := by
   rw [← inv_pos, criticalActivity_inv]
   positivity
 
+/-- **The honeycomb connective constant.** `connectiveConstant`, the infimum over $n \ge 1$ of
+$c_n^{1/n}$ with $c_n$ = `sawCount n`, equals $\sqrt{2+\sqrt{2}}$.
+
+Source: H. Duminil-Copin and S. Smirnov, Ann. of Math. 175 (2012), 1653–1665. -/
 theorem connectiveConstant_eq : connectiveConstant = Real.sqrt (2 + Real.sqrt 2) := by
   rw [← criticalActivity_inv]
   have hc := criticalActivity_pos

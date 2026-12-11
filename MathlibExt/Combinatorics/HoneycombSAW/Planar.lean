@@ -76,7 +76,7 @@ theorem loop_winding (pre rest : List HoneycombVertex) (v w₁ : HoneycombVertex
     exact below_adj_origin
   exact loop_core hsaw' hy hzv
 
-/-- The parallelogram `0 ≤ y < T`, `-L ≤ x ≤ L`. -/
+/-- The parallelogram $0 \le y < T$, $-L \le x \le L$. -/
 def InPara (T L : ℕ) (v : HoneycombVertex) : Prop :=
   0 ≤ v.y ∧ v.y < T ∧ -(L : ℤ) ≤ v.x ∧ v.x ≤ L
 
