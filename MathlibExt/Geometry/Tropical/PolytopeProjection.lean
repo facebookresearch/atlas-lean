@@ -10,7 +10,8 @@ module
 
 public import Mathlib.Data.Fintype.Lattice
 public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Group.Pi.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Linarith
 
@@ -42,7 +43,8 @@ private lemma le_lo {f : I → ℝ} {a : ℝ} (h : ∀ i, a ≤ f i) : a ≤ lo 
 /-- For a finite nonempty coordinate set, the tropical projective distance on real representatives
 is the maximum coordinate difference minus the minimum coordinate difference.
 Sources: R. Yoshida, *Mathematics* 13 (2025), 1776, Definition 3, equation (1). -/
-noncomputable def distance (x y : I → ℝ) : ℝ := hi (x - y) - lo (x - y)
+noncomputable def distance (x y : I → ℝ) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty (x - y) - Finset.univ.inf' Finset.univ_nonempty (x - y)
 
 /-- On a finite nonempty coordinate set, the distance of two real representatives is at most `r`
 exactly when each ordered pair of coordinate differences has spread at most `r`.
@@ -124,7 +126,7 @@ theorem distance_support (u x y : I → ℝ) (p q : I)
 weights `a` has coordinates `max_k (a_k + V_ki)`.
 Sources: Yoshida, *Mathematics* 13 (2025), 1776, Definitions 2 and 4. -/
 noncomputable def combination (V : K → I → ℝ) (a : K → ℝ) (i : I) : ℝ :=
-  hi fun k => a k + V k i
+  Finset.univ.sup' Finset.univ_nonempty fun k => a k + V k i
 
 /-- The max-plus hull of a finite nonempty family of real vectors consists of all its max-plus
 combinations with real weights, on representatives before quotienting by constant shifts.
@@ -134,7 +136,8 @@ def hull (V : K → I → ℝ) : Set (I → ℝ) := Set.range (combination V)
 /-- For real vectors on a finite nonempty coordinate set, the residuated weight is
 `min_i (x_i - v_i)`.
 Sources: Yoshida, *Mathematics* 13 (2025), 1776, equation (8). -/
-noncomputable def weight (x v : I → ℝ) : ℝ := lo (x - v)
+noncomputable def weight (x v : I → ℝ) : ℝ :=
+  Finset.univ.inf' Finset.univ_nonempty (x - v)
 
 /-- For a finite nonempty family of generators on finite nonempty real coordinates, project `x`
 by taking their max-plus combination with weights `min_i (x_i - V_ki)`.

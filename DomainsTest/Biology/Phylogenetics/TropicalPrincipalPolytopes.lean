@@ -21,7 +21,10 @@ private def cherries (a b : Bool × Bool) : ℝ :=
   if a = b then 0 else if a.1 = b.1 then 1 else 2
 
 example (a b : Bool × Bool) : cherries a b = cherries b a := by
-  simp only [cherries, eq_comm]
+  by_cases h : a = b
+  · subst b
+    rfl
+  · simp [cherries, h, Ne.symm h, eq_comm b.1 a.1]
 
 example (a b c : Bool × Bool) : cherries a b ≤ max (cherries a c) (cherries c b) := by
   rcases a with ⟨a₁, a₂⟩

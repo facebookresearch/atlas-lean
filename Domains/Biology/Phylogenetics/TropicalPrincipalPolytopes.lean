@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # The extreme-clade update on pairwise tree coordinates
@@ -28,22 +28,24 @@ namespace Phylogenetics.TropicalPCA
 
 variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 
-private lemma otherLeaf (i : X) : (Finset.univ.erase i).Nonempty := by
-  obtain ⟨j, hj⟩ := exists_ne i
-  exact ⟨j, Finset.mem_erase.mpr ⟨hj, Finset.mem_univ _⟩⟩
-
 /-- For a finite set of at least two leaves, the height of leaf `i` in a real dissimilarity
 array is the minimum of its off-diagonal entries `d i j` over all `j ≠ i`.
 Sources: derived from R. Yoshida, *Mathematics* 13 (2025), 1776, Definitions 12–13. -/
 noncomputable def leafMinimum (d : X → X → ℝ) (i : X) : ℝ :=
-  (Finset.univ.erase i).inf' (otherLeaf i) (d i)
+    (Finset.univ.erase i).inf' (by
+      obtain ⟨j, hj⟩ := exists_ne i
+      exact ⟨j, Finset.mem_erase.mpr ⟨hj, Finset.mem_univ _⟩⟩) (d i)
 
 /-- For a finite set of at least two leaves, `t` bounds the off-diagonal row minimum at `i`
 from below exactly when it bounds each `d i j` with `j ≠ i` from below.
 Sources: derived from Yoshida, *Mathematics* 13 (2025), 1776, Definition 13. -/
 theorem le_leafMinimum_iff (d : X → X → ℝ) (i : X) (t : ℝ) :
     t ≤ leafMinimum d i ↔ ∀ j, j ≠ i → t ≤ d i j := by
-  simp [leafMinimum, Finset.le_inf'_iff]
+  constructor
+  · intro h j hj
+    exact h.trans (Finset.inf'_le (d i) (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ _⟩))
+  · intro h
+    exact (Finset.le_inf'_iff ..).mpr fun j hj => h j (Finset.mem_erase.mp hj).1
 
 /-- For a finite set of at least two leaves and a real dissimilarity array, assign to the pair
 `i,j` the larger of their two off-diagonal row minima. Only `i ≠ j` is a tree coordinate.
@@ -79,7 +81,7 @@ theorem le_cladeProjection_iff (d : X → X → ℝ) (hs : ∀ a b, d a b = d b 
       simp only [Finset.mem_erase, Finset.mem_univ, and_true, not_not] at hout
       rcases hout with rfl | rfl
       · exact (le_leafMinimum_iff ..).mp ht b hab.symm
-      · rw [hs]
+      · rw [hs a b]
         exact (le_leafMinimum_iff ..).mp ht a hab
   · rintro ⟨s, -, -, hout, hall⟩
     rcases hout with hi | hj
