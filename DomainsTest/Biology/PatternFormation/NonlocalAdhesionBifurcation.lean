@@ -54,6 +54,6 @@ example : ∃ L : ℝ, 2 < L ∧ 0 < sineMoment (fun _ => 1 / 2) (2 * π * 2 / L
   refine ⟨L, (lt_div_iff₀ hq).mpr (by linarith), ?_, ?_, ?_⟩
   · rw [hf, h₂]; positivity
   · rw [hf, h₃]; positivity
-  · simp only [criticalStrength, Nat.cast_ofNat, hf, h₂, h₃, deriv_id'', one_mul]
+  · simp only [criticalStrength, Nat.cast_ofNat, hf, h₂, h₃, deriv_id, one_mul]
     dsimp [L]
     field_simp [pi_ne_zero, hq.ne'] <;> ring
