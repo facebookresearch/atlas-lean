@@ -46,7 +46,9 @@ abbrev Policy (K : Type*) (T : ℕ) := (t : Fin T) → (Fin t.val → K → Bool
 and zero otherwise.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.2, p. 324. -/
+authors' version of December 13, 2016, §18.5.2, p. 324.
+The book uses losses taking values zero and one; the Boolean-to-real encoding for an arbitrary
+action type is defined here. -/
 def loss (x : Fin T → K → Bool) (t : Fin T) (i : K) : ℝ := if x t i then 1 else 0
 
 variable [Fintype K]
@@ -67,7 +69,9 @@ probability under $\mu$, the conditional mean losses of all actions are equal. N
 imposed at null histories, and independence of rounds or coordinates is not assumed.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.2, p. 324. -/
+authors' version of December 13, 2016, §18.5.2, p. 324.
+The book equates conditional means given the observed past. The finite history-cell condition,
+explicitly vacuous at zero cell mass, is the formulation used here. -/
 def IsBalanced (μ : PMF (Fin T → K → Bool)) : Prop :=
   ∀ (t : Fin T) x,
     0 < ∑ y ∈ cellFinset (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le)) x,
@@ -154,7 +158,8 @@ the expected regret is $\mathbb{E}|L_0-L_1|/2$, where
 $L_0,L_1$ are the two cumulative losses.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.3, p. 325, specialization of (18.16). -/
+authors' version of December 13, 2016, §18.5.3, p. 325, specialization of (18.16).
+The finite-law expected half-gap identity is proved here with the expectation explicit. -/
 theorem expected_regret_two {ν : PMF (Fin T → Fin 2 → Bool)} (hb : IsBalanced ν)
     (π : Policy (Fin 2) T) : ν.expect (policyRegret π) =
       ν.expect (fun x => |cumulativeLoss (loss x) 0 - cumulativeLoss (loss x) 1|) / 2 := by
