@@ -32,8 +32,7 @@ Given a real sequence $u_0,u_1,\ldots$, let $p_m=\sum_{k=0}^m u_k$. In row $m$ o
 cancellation array put $p_m$ at column $m$, $-p_m$ at column $m+1$, and zero elsewhere.
 Indices start at zero.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, Exercise 2,
-p. 135, https://measure.axler.net/; the array for arbitrary column sums is constructed here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 @[expose] noncomputable def rowCancellationArray (u : ℕ → ℝ) (m n : ℕ) : ℝ :=
   (if n = m then ∑ k ∈ range (m + 1), u k else 0) -
     (if n = m + 1 then ∑ k ∈ range (m + 1), u k else 0)
@@ -43,8 +42,7 @@ For any real sequence $u$, write $p_m=\sum_{k=0}^m u_k$ and let $a_{m,n}$ be $p_
 $n=m$, $-p_m$ if $n=m+1$, and zero otherwise. For each $m$ the sum over $n$ is zero;
 for each $n$ the sum over $m$ is $u_n$. Both inner series converge unconditionally.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, Exercise 2(a),
-p. 135, https://measure.axler.net/; the arbitrary prescribed-column version is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem rowCancellationArray_hasSum (u : ℕ → ℝ) :
     (∀ m, HasSum (rowCancellationArray u m) 0) ∧
       ∀ n, HasSum (fun m ↦ rowCancellationArray u m n) (u n) := by
@@ -78,8 +76,7 @@ There is an array of real numbers $a_{m,n}$, indexed from zero, with a convergen
 every row and every column. Summing the row sums gives zero, whereas the partial sums of the
 column sums tend to $+\infty$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, Exercise 2(a),
-p. 135, https://measure.axler.net/; the indices are shifted to start at zero. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem exists_double_series_zero_rows_divergent_columns :
     ∃ a : ℕ → ℕ → ℝ, (∀ m, Summable (a m)) ∧ (∀ n, Summable (fun m ↦ a m n)) ∧
       HasSum (fun m ↦ ∑' n, a m n) 0 ∧
@@ -97,9 +94,7 @@ For the cancellation array of the constant sequence $u_n=1$ write $a_{m,n}$ for 
 row $m$ has $m+1$ at index $m$ and $-(m+1)$ at index $m+1$. At least one entry is negative,
 and the absolute values are not summable as a single family indexed by $\mathbb N^2$.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, Exercise 2(b),
-p. 135, https://measure.axler.net/; the two failed hypotheses are proved here for the
-particular array realizing part (a). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
 theorem rowCancellationArray_one_negative_not_summable_abs :
     (∃ m n, rowCancellationArray (fun _ ↦ 1) m n < 0) ∧
       ¬Summable (fun p : ℕ × ℕ ↦ |rowCancellationArray (fun _ ↦ 1) p.1 p.2|) := by
