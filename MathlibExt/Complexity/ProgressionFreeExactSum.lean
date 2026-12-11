@@ -41,9 +41,8 @@ interval of length $2^{r(r+1)}$. All subtractions in the displayed test are on n
 integer differences under the indicated bounds.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Theorem 4.2 and its protocol, pp. 54–56.
-The finite range and offsets make all three color arguments nonnegative. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem progression_free_exact_sum (r D : ℕ) (hp : 0 < D) :
     ∃ C : ℕ → (Fin r → Bool) × Fin (r*D^2+1),
       (∀ a b c : ℕ, a < (2*D)^r → b < (2*D)^r → c < (2*D)^r → a+c=b+b →
