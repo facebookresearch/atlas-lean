@@ -155,7 +155,7 @@ theorem payoffLaw_map_neg (n : ℕ) (r : ℝ) : (payoffLaw n r).map Neg.neg = pa
             Measure.map_map A.continuous.measurable (by fun_prop)]
           congr 1
           funext x
-          simp [Function.comp_def]
+          simp
     _ = _ := by rw [hneg]
 
 /-- For `n` co-players and `0 ≤ r ≤ 1`, the polynomial covariance kernel is

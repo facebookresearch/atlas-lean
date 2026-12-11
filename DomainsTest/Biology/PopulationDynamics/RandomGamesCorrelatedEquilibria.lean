@@ -55,5 +55,8 @@ example : stableInternalCount 1 ![1, -1] = 1 ∧ stableInternalCount 1 ![-1, 1] 
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, deriv_const_sub_id, sub_eq_zero]
     constructor <;> intro h <;> grind
   have hu : {y : ℝ | 0 < y ∧ -1 + y = 0 ∧ deriv (fun t : ℝ ↦ -1 + t) y < 0} = ∅ := by
-    simp [deriv_const_add_id]
-  simp [stableInternalCount, hp, hq, hs, hu]
+    ext y
+    norm_num [deriv_const_add_id]
+  simp only [stableInternalCount, hp, hq]
+  rw [hs, hu]
+  simp
