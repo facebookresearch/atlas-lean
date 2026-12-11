@@ -3521,6 +3521,7 @@
 "BooleanCube.cubeVal_true": "7fdf3bfa39522e2a",
 "BooleanCube.decodeBoolCube": "cdc20b9462b4ffb1",
 "BooleanCube.decode_encode": "986fa3db9f77431a",
+"BooleanCube.dictator_test_string_proximity": "7a561d7e85793d17",
 "BooleanCube.dnf_size_influence": "e3675e63713555d4",
 "BooleanCube.eq_of_boolFourierCoeff_eq_of_ltf": "2b144f4000f94dd8",
 "BooleanCube.eval_cubeBasis": "5cb36fbada2fa4a8",
