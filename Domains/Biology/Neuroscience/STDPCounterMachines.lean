@@ -331,7 +331,7 @@ private theorem sense_count (c : ℕ) : threshold (counterWeight c + 1/2) = deci
     have h : 1 ≤ counterWeight (c + 1) + 1/2 := by
       rw [counterWeight_succ]
       linarith [(weight_bounds c).1]
-    simp [threshold, h]
+    exact (decide_eq_true h).trans (decide_eq_true (Nat.succ_pos c)).symm
 
 /-- A row matches its label, both state-comparator thresholds, and all counter flags.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 13;
@@ -355,9 +355,8 @@ private theorem responds_encode {m k : ℕ} (lo η : ℚ) (hη : 0 < η) (c : Co
       rw [h]
       constructor <;> linarith
   simp only [responds, encode, sense_count]
-  apply Bool.eq_iff_iff.mpr
-  simp only [decide_eq_true_eq, threshold]
-  simp only [decide_eq_true_eq]
+  apply decide_eq_decide.mpr
+  simp only [threshold, decide_eq_true_eq]
   tauto
 
 /-- Push and pop drive opposite Boolean spike pairs; stay leaves the weight unchanged.
@@ -428,8 +427,9 @@ theorem registerStep_encode {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (hη 
   simp only [registerStep, machineStep, query]
   cases he : lookup M c none with
   | some r =>
-    simpa only [Option.map_some, Option.some.injEq, Prod.mk.injEq, true_and] using
-      fire_encode hη hh c r (src_of_lookup he) c.unread
+    change some (none, fire lo hi η (encode lo η c) r (stackWeight c.unread)) =
+      some (none, encode lo η (move c r c.unread))
+    rw [fire_encode hη hh c r (src_of_lookup he)]
   | none =>
     cases hw : c.unread with
     | nil => simp [encode, hw, stackWeight, threshold]
@@ -518,8 +518,9 @@ theorem registerAcceptance_iff {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (h
     | cons b w =>
       cases b <;> simp only [stackWeight, Bool.false_eq_true, ↓reduceIte, List.cons_ne_nil,
         iff_false] <;> linarith [(stack_bounds w).1]
-  simp only [acceptingRegisters, acceptingHalt, registerHalt_iff M hη hh, encode, he,
-    add_right_inj, mul_left_inj' hη.ne', Nat.cast_inj]
+  unfold acceptingRegisters acceptingHalt
+  rw [registerHalt_iff M hη hh]
+  simp only [encode, he, add_right_inj, mul_left_inj' hη.ne', Nat.cast_inj]
   constructor
   · rintro ⟨hs, hw, q, hf, hq⟩
     have h : c.state = q := Fin.ext hq
