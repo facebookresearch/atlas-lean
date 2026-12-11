@@ -58,7 +58,7 @@ theorem poissonKernel_boundaryChart (b : Circle) (z : ℍ) :
   have hk : ((b : ℂ) + p) / (b - p) = -I * z := by
     apply (div_eq_iff (sub_ne_zero.mpr hb)).2
     linear_combination -I * he + (p + (b : ℂ)) * I_sq
-  simp only [poissonKernel_eq_re_herglotzRieszKernel, Function.comp_apply, herglotzRieszKernel,
+  simp only [poissonKernel_eq_re_herglotzRieszKernel, Function.comp_apply, herglotzRieszKernel_def,
     sub_zero]
   change (((b : ℂ) + p) / (b - p)).re = z.im
   rw [hk]
@@ -83,7 +83,7 @@ theorem boundaryChart_surjective (b : Circle) : Function.Surjective (boundaryCha
   let H := (1 + q) / (1 - q)
   have hH : 0 < H.re := by
     have h := poissonKernel_pos (mk q hq) (1 : Circle)
-    simpa [poissonKernel_eq_re_herglotzRieszKernel, herglotzRieszKernel, H] using h
+    simpa [poissonKernel_eq_re_herglotzRieszKernel, herglotzRieszKernel_def, H] using h
   let p : ℍ := ⟨I * H, by simpa [mul_im] using hH⟩
   refine ⟨p, coe_injective ?_⟩
   change (b : ℂ) * (((p : ℂ) - I) / (p + I)) = z
@@ -141,8 +141,9 @@ theorem poincareDistance_boundaryChart (b : Circle) (p q : ℍ) :
       (conj (b : ℂ) * b) * (conj a * d) by ring, hb, one_mul]
   change 2 * Real.artanh ‖((b : ℂ) * a - b * d) / (1 - conj ((b : ℂ) * a) * (b * d))‖ = _
   rw [hrot, ← mul_sub, norm_div, norm_mul, Circle.norm_coe, one_mul, hc]
-  change 2 * Real.artanh (dist (p : ℂ) q / dist (p : ℂ) (conj (q : ℂ))) = _
-  rw [← UpperHalfPlane.tanh_half_dist, Real.artanh_tanh]
+  have ht := UpperHalfPlane.tanh_half_dist p q
+  rw [Complex.dist_eq, Complex.dist_eq] at ht
+  rw [← ht, Real.artanh_tanh]
   ring
 
 end Complex.UnitDisc
