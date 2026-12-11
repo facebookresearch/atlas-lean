@@ -36,7 +36,8 @@ strict local minimum: there is `δ > 0` such that `f xStar < f x` whenever `0 < 
 
 ## Main results
 
-WantedExt.Analysis.SecondOrderSufficientConditionWanted.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
+* `MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef`:
+  second-order sufficient condition for a strict local minimum.
 
 The theorem gives the second-order sufficient condition, concluding both
 `IsStrictLocalMin f xStar` and the explicit `δ`-characterization. This is a coordinate corollary of
