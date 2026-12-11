@@ -1,6 +1,6 @@
 # Integral of an exponential quotient around two singularities
 
-Let $C$ be the simple closed, piecewise smooth contour of the worked example: it is traversed once with its bounded interior on the left, encloses $i$ and $-i$, and leaves $0$ in the unbounded component of its complement. None of these three points lies on $C$. For this contour,
+Let $C$ be any simple closed, piecewise smooth contour that is traversed once with its bounded interior on the left, encloses $i$ and $-i$, and leaves $0$ in the unbounded component of its complement; none of these three points lies on $C$. For every such contour,
 
 $$
 \oint_C \frac{e^z}{z^2(z^2+1)}\,dz=-2\pi i\sin(1).
