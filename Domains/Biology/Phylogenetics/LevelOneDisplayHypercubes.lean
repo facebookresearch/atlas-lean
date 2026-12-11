@@ -1168,4 +1168,147 @@ theorem IsLevelOne.not_adj_of_two_nontrivial {N : RootedBinaryNetwork X V E} (hN
   exact not_clusterSPRGraph_adj_of_crossings (N.displayed_laminar s)
     (N.displayed_laminar t) hB h₁ h₂
 
+private theorem trivial_switch (hN : N.IsLevelOne) (s t : N.Switching) (r : N.Reticulation)
+    (hr : ¬ N.IsNontrivialReticulation r) (hoff : ∀ j, j ≠ r → s j = t j) :
+    N.displayedClusters s = N.displayedClusters t := by
+  by_cases same : s r = t r
+  · apply congrArg N.displayedClusters
+    exact funext fun i => if h : i = r then h ▸ same else hoff i h
+  let p := N.src (s r).1
+  let q := N.src (t r).1
+  have hpq : p ≠ q := fun he => same (Subtype.ext
+    (hN.1 (Prod.ext he ((s r).2.trans (t r).2.symm))))
+  obtain ⟨c, hc, he⟩ := N.cycle_of_incoming hN (s r)
+  have hm : N.vertex r.1 ∈ c.support :=
+    (congrArg (fun w => N.vertex w ∈ c.support) (s r).2).mp (c.snd_mem_support_of_mem_edges he)
+  have h3 : c.length = 3 := by
+    have hle : ¬ 4 ≤ c.length := fun h => hr ⟨_, c, hc, hm, h⟩
+    have hlo := hc.three_le_length
+    omega
+  have hp := N.mem_cycle_parent hN hc hm s
+  have hq := N.mem_cycle_parent hN hc hm t
+  have ha := c.adj_of_mem_length_three h3 hp hq (fun eq => hpq (congrArg Subtype.val eq))
+  have ps := N.switched_incoming s r
+  have qt := N.switched_incoming t r
+  obtain ⟨_, h | h⟩ := ha.2
+  · have hn := N.nonretic_of_mem_cycle hN hc r hm hq (N.switched_ne qt)
+    exact N.displayedClusters_eq_of_triangle r hoff (N.fixed_arc ⟨_, h.1, h.2⟩ hn s) ps qt
+  · have hn := N.nonretic_of_mem_cycle hN hc r hm hp (N.switched_ne ps)
+    exact (N.displayedClusters_eq_of_triangle r (fun j hj => (hoff j hj).symm)
+      (N.fixed_arc ⟨_, h.1, h.2⟩ hn t) qt ps).symm
+
+/-- Two switchings of a finite rooted binary level-1 network display the same rooted tree
+if and only if they choose the same incoming arc at every non-trivial reticulation. In particular,
+any number of choices on triangles may be changed without affecting the displayed tree.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Observation 5.2 and Lemma 5.5. -/
+theorem IsLevelOne.displayedClusters_eq_iff {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne)
+    (s t : N.Switching) : N.displayedClusters s = N.displayedClusters t ↔
+      ∀ r, N.IsNontrivialReticulation r → s r = t r := by
+  classical
+  refine ⟨fun he r hr => not_ne_iff.mp (fun h =>
+    hN.displayedClusters_ne_of_nontrivial s t r hr h he),
+    fun ha => ?_⟩
+  let _ := Fintype.ofFinite N.Reticulation
+  have replace (D : Finset N.Reticulation) (hD : ∀ i ∈ D, ¬ N.IsNontrivialReticulation i)
+      (s₁ : N.Switching) (outside : ∀ i ∉ D, s₁ i = t i) :
+      N.displayedClusters s₁ = N.displayedClusters t := by
+    induction D using Finset.induction_on generalizing s₁ with
+    | empty => exact congrArg N.displayedClusters (funext fun i => outside i (by simp))
+    | @insert r D _ ih =>
+      let m := Function.update s₁ r (t r)
+      have first := N.trivial_switch hN s₁ m r (hD _ (Finset.mem_insert_self ..))
+        (fun j hj => by simp [m, Function.update_of_ne hj])
+      refine first.trans (ih (fun i hi => hD i (Finset.mem_insert_of_mem hi)) m ?_)
+      intro i hi
+      by_cases hir : i = r
+      · subst i; simp [m]
+      · simpa [m, Function.update_of_ne hir] using outside i (by simp [hir, hi])
+  apply replace (Finset.univ.filter fun i => ¬ N.IsNontrivialReticulation i)
+  · exact fun i hi => (Finset.mem_filter.mp hi).2
+  · intro i hi
+    exact ha i (by simpa using hi)
+
+/-- **Induced hypercube of a level-1 display set.** For a finite rooted binary level-1 network
+`N`, let `k` count its non-trivial reticulations, those on underlying cycles with at least four
+vertices. Its prune-and-regraft graph on the distinct displayed trees is isomorphic to `Q_k`.
+This is a graph isomorphism, not just a spanning cube: adjacency holds in both directions. At
+`k = 0` the display set is a singleton and at `k = 1` it consists of the ends of one edge.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Lemma 5.5 (hypercube assertion). -/
+theorem IsLevelOne.displayGraph_iso_hypercube {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne) :
+    Nonempty (hypercubeGraph (Nat.card {r : N.Reticulation // N.IsNontrivialReticulation r}) ≃g
+      clusterSPRGraph (Set.range N.displayedClusters)) := by
+  classical
+  let I := {r : N.Reticulation // N.IsNontrivialReticulation r}
+  let _ := Fintype.ofFinite I
+  let idx : I ≃ Fin (Nat.card I) := Fintype.equivFinOfCardEq Nat.card_eq_fintype_card.symm
+  let arc (i : I) : Bool ≃ {e // N.tgt e = i.1.1} := by
+    let _ := Fintype.ofFinite {e // N.tgt e = i.1.1}
+    exact Fintype.equivOfCardEq (by rw [Fintype.card_bool, ← Nat.card_eq_fintype_card, i.1.2])
+  obtain ⟨base⟩ := N.switching_nonempty
+  let ext (w : Fin (Nat.card I) → Bool) (r : N.Reticulation) : {e // N.tgt e = r.1} :=
+    if hr : N.IsNontrivialReticulation r then arc ⟨r, hr⟩ (w (idx ⟨r, hr⟩)) else base r
+  let f (w : Fin (Nat.card I) → Bool) := Set.rangeFactorization N.displayedClusters (ext w)
+  have get (w : Fin (Nat.card I) → Bool) (i : I) : ext w i.1 = arc i (w (idx i)) := by
+    simp [ext, i.2]
+  have eqbit (x y : Fin (Nat.card I) → Bool) (i : I) :
+      ext x i.1 = ext y i.1 ↔ x (idx i) = y (idx i) := by rw [get, get, Equiv.apply_eq_iff_eq]
+  have inj : Function.Injective f := by
+    intro x y h
+    have ha := (hN.displayedClusters_eq_iff (ext x) (ext y)).mp (congrArg Subtype.val h)
+    funext j
+    obtain ⟨i, rfl⟩ := idx.surjective j
+    exact (eqbit x y i).mp (ha i.1 i.2)
+  have surj : Function.Surjective f := by
+    rintro ⟨_, s, rfl⟩
+    let w (j : Fin (Nat.card I)) := (arc (idx.symm j)).symm (s (idx.symm j).1)
+    refine ⟨w, Subtype.ext ((hN.displayedClusters_eq_iff _ _).mpr ?_)⟩
+    intro r hr
+    let i : I := ⟨r, hr⟩
+    change ext w i.1 = s i.1
+    rw [get]; simp [w]
+  refine ⟨{ toEquiv := Equiv.ofBijective f ⟨inj, surj⟩, map_rel_iff' := ?_ }⟩
+  intro x y
+  rw [hypercubeGraph_adj]
+  constructor
+  · intro he
+    have hne : x ≠ y := fun h => he.ne (congrArg f h)
+    obtain ⟨j, hj⟩ := Function.ne_iff.mp hne
+    refine ⟨j, hj, fun l hl => ?_⟩
+    by_contra hlj
+    let a := idx.symm l
+    let b := idx.symm j
+    have ds : ext x a.1 ≠ ext y a.1 := fun h => hl (by simpa [a] using (eqbit x y a).mp h)
+    have dt : ext x b.1 ≠ ext y b.1 := fun h => hj (by simpa [b] using (eqbit x y b).mp h)
+    exact hN.not_adj_of_two_nontrivial _ _ (fun h => hlj (idx.symm.injective (Subtype.ext h)))
+      a.2 b.2 ds dt he
+  · rintro ⟨j, hj, huniq⟩
+    let r := idx.symm j
+    apply N.displayedClusters_adj_of_switch r.1
+    · intro i hi
+      by_cases hnon : N.IsNontrivialReticulation i
+      · let i' : I := ⟨i, hnon⟩
+        apply (eqbit x y i').mpr
+        exact not_ne_iff.mp (fun h => hi (congrArg Subtype.val
+          (idx.eq_symm_apply.mpr (huniq _ h) : i' = r)))
+      · simp [ext, hnon]
+    · exact fun h => hj (congrFun (inj (Subtype.ext h)) j)
+
+open Classical in
+/-- The prune-and-regraft graph of the distinct displayed trees of a finite rooted binary level-1
+network has a Hamilton cycle whenever it has at least two non-trivial reticulations, irrespective
+of the number of triangle reticulations. The cycle visits every displayed tree exactly once.
+
+Sources: Döcker, Linz and Semple, arXiv:2211.06549, Corollary 5.3. -/
+theorem IsLevelOne.exists_displayHamiltonCycle {N : RootedBinaryNetwork X V E} (hN : N.IsLevelOne)
+    (hk : 2 ≤ Nat.card {r : N.Reticulation // N.IsNontrivialReticulation r}) :
+    ∃ a, ∃ p : (clusterSPRGraph (Set.range N.displayedClusters)).Walk a a,
+      p.IsHamiltonianCycle := by
+  obtain ⟨e⟩ := hN.displayGraph_iso_hypercube
+  let k := Nat.card {r : N.Reticulation // N.IsNontrivialReticulation r}
+  have hsize : 4 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide : 0 < 2) hk
+  obtain ⟨a, p, hp⟩ := hypercubeGraph_isHamiltonian hk (by simpa using (by omega : 2 ^ k ≠ 1))
+  exact ⟨e a, p.map e.toHom, hp.map e.bijective⟩
+
 end Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork

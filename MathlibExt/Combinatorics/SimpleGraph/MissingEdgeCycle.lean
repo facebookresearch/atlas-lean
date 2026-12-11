@@ -97,4 +97,21 @@ theorem Walk.exists_exit_between_disjoint_supports {V : Type*} {G : SimpleGraph 
         (q.reachable_deleteEdge_of_mem_support q.start_mem_support hy
           (fun he => hdis u hu (q.fst_mem_support_of_mem_edges he)))⟩
 
+/-- On a closed walk of length three in a simple graph, any two distinct vertices in its support
+are adjacent: the walk consists of the three sides of a triangle.
+
+Sources: R. Diestel, *Graph Theory*, 5th ed., §1.3 (cycles and triangles). -/
+theorem Walk.adj_of_mem_length_three {V : Type*} {G : SimpleGraph V} {a x y : V}
+    (p : G.Walk a a) (hl : p.length = 3) (hx : x ∈ p.support) (hy : y ∈ p.support) (hxy : x ≠ y) :
+    G.Adj x y := by
+  match p with
+  | .nil => simp at hl
+  | .cons _ .nil => simp at hl
+  | .cons _ (.cons _ .nil) => simp at hl
+  | .cons h₁ (.cons h₂ (.cons h₃ .nil)) =>
+    simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.mem_singleton] at hx hy
+    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
+      first | assumption | exact h₁.symm | exact h₂.symm | exact h₃.symm | exact (hxy rfl).elim
+  | .cons _ (.cons _ (.cons _ (.cons _ _))) => simp only [Walk.length_cons] at hl; omega
+
 end SimpleGraph
