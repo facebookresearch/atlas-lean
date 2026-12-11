@@ -6,7 +6,7 @@ $$
  I_\alpha(u)=\int_0^1\left(\tfrac12(u')^2+\alpha u'-fu\right)\,dx,
 $$
 
-a $C^2$ stationary curve with free endpoints satisfies $-u''-f=0$ on $(0,1)$ and $u'(0)+\alpha=u'(1)+\alpha=0$. The integrand $N(x,y,v)=v$ is null: its velocity derivative is one and its position derivative is zero.
+a $C^2$ stationary curve with free endpoints satisfies $-u''-f=0$ on $(0,1)$ and $u'(0)+\alpha=u'(1)+\alpha=0$. The two endpoint derivatives are taken from inside $[0,1]$. The integrand $N(x,y,v)=v$ is null: its velocity derivative is one and its position derivative is zero.
 
 ## Depends on
 
@@ -18,8 +18,7 @@ a $C^2$ stationary curve with free endpoints satisfies $-u''-f=0$ on $(0,1)$ and
 
 ## Proof depends on
 
-- [Natural boundary conditions at two free endpoints](natural-boundary-conditions-at-two-free-endpoints.md): the velocity derivative is $u'+\alpha$ and the position derivative is $-f$.
-- [Null Lagrangian for a curve functional](null-lagrangian-for-a-curve-functional.md)
+- [Natural boundary conditions at two free endpoints](natural-boundary-conditions-at-two-free-endpoints.md): in this example the first variation is $\int_0^1 ((u'+\alpha)h'-fh)\,dx$, directly by expanding the quadratic in the variation parameter, even for continuous $f$. The interior and endpoint tests give the stated equation and slopes.
 
 ## Sources
 

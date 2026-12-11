@@ -9,11 +9,10 @@ Suppose two smooth Lagrangians $L$ and $\widetilde L$ for curves on $[0,1]$ diff
 - [Partial derivative of the Lagrangian in position](../lagrangian-partial-x.md)
 - [Partial derivative of the Lagrangian in velocity](../lagrangian-partial-v.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md): for vector-valued curves take the gradients with respect to position and velocity.
-- [Null Lagrangian for a curve functional](null-lagrangian-for-a-curve-functional.md)
+- [Null Lagrangian for a curve functional](null-lagrangian-for-a-curve-functional.md): the Euler operator is linear in the integrand, so the operator of the difference is the difference of the operators.
 
 ## Proof depends on
 
-- [Null Lagrangian for a curve functional](null-lagrangian-for-a-curve-functional.md): the Euler operator of the difference vanishes.
 - [Natural boundary conditions at two free endpoints](natural-boundary-conditions-at-two-free-endpoints.md): the endpoint term uses the velocity gradient itself.
 
 ## Sources

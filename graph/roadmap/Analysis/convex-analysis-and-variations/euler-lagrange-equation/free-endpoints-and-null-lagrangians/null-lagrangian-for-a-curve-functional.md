@@ -1,12 +1,12 @@
 # Null Lagrangian for a curve functional
 
-For a smooth integrand $N(x,y,v)$, form $F(u)=\int_0^1 N(x,u(x),u'(x))\,dx$. Its Euler operator on smooth curves is
+For a smooth real integrand $N(x,y,v)$ with $x\in[0,1]$ and $y,v\in\mathbb R^m$, form $F(u)=\int_0^1 N(x,u(x),u'(x))\,dx$. Its Euler operator on smooth curves is
 
 $$
  E_N(u)(x)=N_y(x,u(x),u'(x))-\frac d{dx}N_v(x,u(x),u'(x)).
 $$
 
-The integrand is a null Lagrangian if $E_N(u)$ vanishes identically for every smooth curve $u$.
+The integrand is a null Lagrangian if $E_N(u)$ vanishes identically for every smooth curve $u$. Here $N_y$ and $N_v$ are the position and velocity gradients, and $d/dx$ differentiates the latter along the curve.
 
 ## Depends on
 
