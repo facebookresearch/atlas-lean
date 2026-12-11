@@ -24,14 +24,6 @@ $$
 p_j(r) := Z_j(r) - r + Y_j \quad (1 \le j \le k_1), \qquad p_j(r) := \overline{Z}_j(r) - r + \overline{Y}_j \quad (k_1 + 1 \le j \le k_1 + k_2).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Hungria, J.-P. Lessard, and J. D. Mireles James, *Rigorous numerics for analytic solutions of differential equations: the radii polynomial approach*, Math. Comp. 85(299) (2016), 1427–1459, Section 3, Eqs. (3.3)–(3.10), Definition 1, [DOI:10.1090/mcom/3046](https://doi.org/10.1090/mcom/3046).
