@@ -68,4 +68,38 @@ theorem abs_sub_weighted_movingIntegral_le {a b M D : ℝ} (hab : a ≤ b) {f w 
       |(∫ x in s-b..s-a, g t x) - ∫ x in s-b..s-a, g s x| := abs_sub_le _ _ _
        _ ≤ _ := (add_le_add ends mid).trans_eq (by ring)
 
+/-- Let `a ≤ c ≤ b`. Suppose `w` is continuous, nonnegative at `c` and antitone on `[a,b]`.
+If `r` is integrable there, takes values in `[0,1]` there, and has integral at least `b-c`,
+then the integral of `r w` over `[a,b]` is at least the unweighted integral of `w` on `[c,b]`.
+
+Sources: Derived here by comparing with the indicator of `[c,b]` at the threshold `w c`,
+for the seasonal mass estimate of Arlot, Marmi and Papini, §2, Theorem 2.1. -/
+theorem integral_tail_le_integral_mul_of_antitone {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
+    {w r : ℝ → ℝ} (hw : Continuous w) (hanti : AntitoneOn w (Icc a b)) (hc : 0 ≤ w c)
+    (hr : IntervalIntegrable r volume a b) (hr01 : ∀ x ∈ Icc a b, r x ∈ Icc 0 1)
+    (hm : b-c ≤ ∫ x in a..b, r x) : (∫ x in c..b, w x) ≤ ∫ x in a..b, r x * w x := by
+  have hL : IntervalIntegrable r volume a c := hr.mono_set (by
+    rw [uIcc_of_le hac, uIcc_of_le (hac.trans hcb)]; exact Icc_subset_Icc_right hcb)
+  have hR : IntervalIntegrable r volume c b := hr.mono_set (by
+    rw [uIcc_of_le hcb, uIcc_of_le (hac.trans hcb)]; exact Icc_subset_Icc_left hac)
+  have H₁ := integral_mono_on hac (hL.mul_const (w c)) (hL.mul_continuousOn hw.continuousOn)
+    (fun x hx => mul_le_mul_of_nonneg_left
+      (hanti ⟨hx.1, hx.2.trans hcb⟩ ⟨hac, hcb⟩ hx.2) (hr01 x ⟨hx.1, hx.2.trans hcb⟩).1)
+  have H₂ := integral_mono_on hcb
+    (((hw.intervalIntegrable volume c b).add (hR.mul_const (w c))).sub
+      (intervalIntegrable_const (c := w c))) (hR.mul_continuousOn hw.continuousOn) (by
+      intro x hx
+      have h := hanti ⟨hac, hcb⟩ ⟨hac.trans hx.1, hx.2⟩ hx.1
+      have h' := (hr01 x ⟨hac.trans hx.1, hx.2⟩).2
+      change w x + r x * w c - w c ≤ r x * w x
+      nlinarith [mul_nonneg (sub_nonneg.mpr h') (sub_nonneg.mpr h)])
+  rw [integral_mul_const] at H₁
+  rw [integral_sub ((hw.intervalIntegrable volume c b).add (hR.mul_const _)) intervalIntegrable_const,
+    integral_add (hw.intervalIntegrable volume c b) (hR.mul_const _), integral_mul_const,
+    integral_const, smul_eq_mul] at H₂
+  rw [← integral_add_adjacent_intervals hL hR] at hm
+  rw [← integral_add_adjacent_intervals (hL.mul_continuousOn hw.continuousOn)
+    (hR.mul_continuousOn hw.continuousOn)]
+  nlinarith [mul_le_mul_of_nonneg_right hm hc]
+
 end intervalIntegral

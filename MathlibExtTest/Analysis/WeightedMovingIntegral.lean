@@ -16,6 +16,8 @@ open MeasureTheory
 
 example {f : ℝ → ℝ} (hf : ∀ a b, IntervalIntegrable f volume a b) (h : ∀ x, |f x| ≤ 1) :
     |(∫ x in (4 : ℝ)..5, f x) - ∫ x in (0 : ℝ)..1, f x| ≤ 8 := by
-  simpa using intervalIntegral.abs_sub_weighted_movingIntegral_le (a := 0) (b := 1)
+  have hbound := intervalIntegral.abs_sub_weighted_movingIntegral_le (a := 0) (b := 1)
     (by norm_num) hf h (w := fun _ => (1 : ℝ)) continuous_const (by simp)
     (D := 0) (by simp) 5 1
+  norm_num at hbound
+  exact hbound
