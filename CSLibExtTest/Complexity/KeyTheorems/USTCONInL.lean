@@ -36,6 +36,9 @@ example : ustconDec (MetaMathlibExt.BitstringEncoding.bitEncode
 
 example : ustconDec ∈ LogSpace := ustcon_in_l
 
+/-- A single bit is not the encoding of an instance, so it is rejected. -/
+example : ustconDec [true] = false := rfl
+
 #print axioms ustcon_in_l
 
 end CSLibExtTest.Complexity.KeyTheorems.USTCONInL
