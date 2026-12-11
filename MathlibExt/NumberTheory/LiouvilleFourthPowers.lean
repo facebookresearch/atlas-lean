@@ -31,12 +31,14 @@ and then decomposes the quotient on division by six; the remainder needs at most
 
 namespace MathlibExt.NumberTheory
 
-/-- **Liouville's twelve-biquadrate identity.** Six times the square of a sum of four squares
-is the sum of the fourth powers of the twelve pairwise sums and differences.
+/-- **Liouville's twelve-biquadrate identity.** For four elements of a commutative ring,
+six times the square of the sum of their squares equals a sum of twelve fourth powers.
+Each of the six unordered pairs contributes the fourth power of its sum and the fourth power
+of its difference.
 
 Source: S. Kwon, *Sum of integers of the fourth power*, KAIST Problem of the Week 2009-6,
-p. 1, displayed expansion, <https://mathsci.kaist.ac.kr/pow/wp-content/uploads/2009/03/2009-6.pdf>.
--/
+p. 1, displayed expansion (the integer case),
+<https://mathsci.kaist.ac.kr/pow/wp-content/uploads/2009/03/2009-6.pdf>. -/
 public theorem liouville_biquadrate_identity {R : Type*} [CommRing R] (a b c d : R) :
     6 * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) ^ 2 =
       (a + b) ^ 4 + (a - b) ^ 4 + (a + c) ^ 4 + (a - c) ^ 4 + (a + d) ^ 4 + (a - d) ^ 4 +
