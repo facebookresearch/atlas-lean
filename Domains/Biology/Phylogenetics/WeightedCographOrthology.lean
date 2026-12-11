@@ -35,7 +35,8 @@ open Classical in
  Weights are extended nonnegative reals; the orthology problem assigns infinity to same-species
  pairs. The formula also permits zero weights.
 
-Sources: Dondi, Lafond and El-Mabrouk (2017), “Problem statements”, doi:10.1186/s13015-017-0096-x. -/
+Sources: Dondi, Lafond and El-Mabrouk (2017), “Problem statements”,
+ doi:10.1186/s13015-017-0096-x. -/
 noncomputable def editCost {V : Type*} (R H : SimpleGraph V) (w : Sym2 V → ℝ≥0∞)
     (Z : Finset V) : ℝ≥0∞ :=
   ∑ e ∈ Z.sym2, if e ∈ symmDiff R.edgeSet H.edgeSet then w e else 0
@@ -96,7 +97,8 @@ theorem minWES_superadditive {V S : Type*} [DecidableEq V] (species : V → S) (
   have bound (Z : Finset V) (hz : Z ⊆ X ∪ Y) : minWES species R w Z ≤ editCost R H w Z := by
     refine iInf_le_of_le H (iInf_le _ ⟨?_, ?_⟩)
     · intro he
-      exact hp (he.trans (H.induceHomOfLE (show (Z : Set V) ⊆ (↑(X ∪ Y) : Set V) from hz)).isIndContained)
+      have incl : (Z : Set V) ⊆ (↑(X ∪ Y) : Set V) := hz
+      exact hp (he.trans (H.induceHomOfLE incl).isIndContained)
     · exact fun x hx y hy => hs x (hz hx) y (hz hy)
   apply (add_le_add (bound X Finset.subset_union_left) (bound Y Finset.subset_union_right)).trans
   have hpair : Disjoint X.sym2 Y.sym2 := Finset.disjoint_left.mpr fun e hx hy =>
@@ -106,7 +108,7 @@ theorem minWES_superadditive {V S : Type*} [DecidableEq V] (species : V → S) (
   rw [← Finset.sum_union hpair]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.union_subset
     (Finset.sym2_mono Finset.subset_union_left) (Finset.sym2_mono Finset.subset_union_right))
-    (fun _ _ _ => zero_le _)
+    (fun _ _ _ => bot_le)
 
 /-- On a finite block of genes all from the same species, a relation graph (no same-species
  edges on that block) has MinWES cost zero for any extended nonnegative pair weights. The block
@@ -118,7 +120,7 @@ theorem minWES_eq_zero_of_one_species {V S : Type*} (species : V → S) (R : Sim
     (w : Sym2 V → ℝ≥0∞) (Z : Finset V) (hs : ∀ x ∈ Z, ∀ y ∈ Z, species x = species y)
     (hr : ∀ x ∈ Z, ∀ y ∈ Z, R.Adj x y → species x ≠ species y) : minWES species R w Z = 0 := by
   classical
-  apply le_antisymm _ (zero_le _)
+  refine le_antisymm ?_ bot_le
   refine iInf_le_of_le R (iInf_le_of_le ⟨?_, hr⟩ ?_)
   · rintro ⟨f⟩
     have h : (SimpleGraph.pathGraph 4).Adj 0 1 := by decide
