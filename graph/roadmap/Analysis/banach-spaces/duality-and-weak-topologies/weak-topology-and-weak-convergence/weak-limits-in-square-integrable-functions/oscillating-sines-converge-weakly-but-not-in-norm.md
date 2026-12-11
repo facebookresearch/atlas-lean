@@ -17,13 +17,9 @@ Thus $f_n$ converges weakly to zero, but it does not converge to zero in norm: $
 
 ## Proof depends on
 
-- [Riemann–Lebesgue lemma on an interval](../../../../harmonic-analysis/fourier-series/riemann-lebesgue-lemma/tendsto-fourier-coeff-on-cofinite.md): the sine pairing is a difference of Fourier coefficients, using a period-two interval and extending the test by zero.
-- [Fourier coefficients along an orthonormal sequence tend to $0$](../../../../hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-inner-at-top-zero.md): the equivalent orthonormal-sequence argument uses the normalized Fourier sine functions.
-
-## Expansion
-
-Attach the interval sine orthogonality and normalization used in the Fourier sine interpretation of Example 8.43, pp. 206–207.
+- [The sine Hilbert basis of $L^2((0, 1))$](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): its real basis vectors are represented by the normalized interval sines.
+- [Fourier coefficients along an orthonormal sequence tend to $0$](../../../../hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-inner-at-top-zero.md): Apply this to the normalized sines, testing real and imaginary parts separately for a complex test.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 8](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=20), §8.6, Example 8.43, pp. 206–207; see also [Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=22), §5.5, Example 5.47, pp. 111–112.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §8.6, Example 8.43, pp. 206–207](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=20), for the $L^2$ sine example, its norm and the coordinate interpretation. [Example 5.47, pp. 111–112](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=22), works with continuous tests. The normalized unit-interval eigenfunctions are given in [Theorem 10.30 and Example 10.31, pp. 268, 271](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=28). The general orthonormal-sequence claim is posed as an exercise in [Exercise 8.18, p. 214](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=28).
