@@ -28,7 +28,7 @@ The kernel here corresponds to the heat equation with diffusivity $1/2$.
 
 ## Expansion
 
-Attach the heat equation and the initial-value limit for convolution with polynomial data used in Driver’s finite-dimensional uniqueness argument (§45.1, proof of Lemma 45.7, p. 954).
+Attach the heat equation and the uniform initial limit for heat convolution with data of Gaussian growth, Driver’s Propositions 45.4 and 45.6 (§45.1, pp. 952–953), as used for polynomial data in the proof of Lemma 45.7, p. 954.
 
 ## Sources
 
