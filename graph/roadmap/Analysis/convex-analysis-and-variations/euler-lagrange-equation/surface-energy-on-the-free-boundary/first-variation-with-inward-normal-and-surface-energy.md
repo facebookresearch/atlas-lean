@@ -22,4 +22,4 @@ The divergence acts on the composed field $x\mapsto L_p(x,u(x),\nabla u(x))$.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=321), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.3.1, Assumption 10.3.1 and integration by parts (10.3.2)–(10.3.3), p. 307; §10.4.1, (10.4.1)–(10.4.5), pp. 310–311.
+- Victor Ivrii, [*Partial Differential Equations*, §10.3.1, (10.3.2)–(10.3.3), p. 307, and §10.4.1, pp. 310–311](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=317), University of Toronto APM346, 7 June 2021 snapshot. The displayed first variation combines the bulk integration by parts with variation of the surface term in (10.4.4). The integration set is the free patch, as in (10.4.2) and the text preceding (10.4.5), not the boundary of that patch as the subscript in (10.4.5) reads.
