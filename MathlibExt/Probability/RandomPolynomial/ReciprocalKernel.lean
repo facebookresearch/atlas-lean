@@ -154,7 +154,8 @@ theorem integral_Ioi_eq_twice_of_reciprocal {f : ℝ → ℝ} (hf : IntegrableOn
     exact setIntegral_congr_fun measurableSet_Ioo he
   have hd : Disjoint (Ioc (0 : ℝ) 1) (Ioi 1) :=
     disjoint_left.2 fun _ hx hy ↦ (not_lt_of_ge hx.2) hy
-  have hleft : IntegrableOn f (Ioc 0 1) := integrableOn_Ioc_iff_integrableOn_Ioo.mpr hf
+  have hleft : IntegrableOn f (Ioc 0 1) :=
+    (integrableOn_Ioc_iff_integrableOn_Ioo (by finiteness)).2 hf
   have hright : IntegrableOn f (Ioi 1) := by
     rw [← hi, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo
       (fun x hx ↦ (hasDerivAt_inv hx.1.ne').hasDerivWithinAt) inv_injective.injOn f]
