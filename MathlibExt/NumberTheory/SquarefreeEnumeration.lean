@@ -21,7 +21,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 ## References
 
-* A. Hildebrand, *Introduction to Analytic Number Theory*, exercise 2.20(i).
+* J. Pawlewicz, *Counting Square-Free Numbers*, §1, <https://arxiv.org/pdf/1107.4890v1>.
 -/
 
 namespace Nat
@@ -51,8 +51,10 @@ private lemma count_squarefree_error (M : ℕ) :
 /-- **The $n$th squarefree integer.** With the first squarefree integer indexed by $1$, the
 $n$th one equals $(\pi^2/6)n+O(\sqrt n)$ as $n\to\infty$.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, exercise 2.20(i), p. 79, by inversion of the count in Theorem 2.18, p. 70. -/
+Source: J. Pawlewicz, *Counting Square-Free Numbers*, §1, p. 1, first displayed asymptotic,
+<https://arxiv.org/pdf/1107.4890v1>. The source states $S(x)=(6/\pi^2)x+O(\sqrt x)$ for the count
+of positive squarefree integers. The one-based formula for the $n$th squarefree integer is derived
+here by taking $x$ to be that integer and inverting this estimate. -/
 public theorem nth_squarefree_error_isBigO :
     (fun n : ℕ => (nth Squarefree (n-1) : ℝ) - (π^2/6)*n) =O[atTop]
       (fun n : ℕ => √(n : ℝ)) := by
