@@ -13,8 +13,8 @@ Here $W_x$ is the bilinear modified Wronskian.
 
 - [Sturm–Liouville expression with locally integrable coefficients](sturm-liouville-expression-with-locally-integrable-coefficients.md)
 - [Modified Wronskian in quasi-derivatives](modified-wronskian-in-quasi-derivatives.md)
-- [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Expansion
 
