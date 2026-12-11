@@ -22,14 +22,15 @@ In Kelly's mechanism, users bid for a resource of positive capacity, the price i
 divided by capacity, and each user receives its bid divided by the price. At a price-taking
 competitive equilibrium, every user's bid maximizes its payoff at the market-clearing price,
 treated as fixed. Every such equilibrium allocates the resource socially optimally
-(`Model.isSocialOptimum_of_isPriceTakingEquilibrium`, on `main`). This file proves that, for
-admissible utilities and at least one user, a price-taking competitive equilibrium exists, and
-that it is unique when the utilities are strictly concave.
+(`Model.isSocialOptimum_of_isPriceTakingEquilibrium` in `KellyAllocation`). This file proves
+that, for admissible utilities and at least one user, a price-taking competitive equilibrium
+exists, and that it is unique when the utilities are strictly concave.
 
 ## Main results
 
-* `Model.exists_isPriceTakingEquilibrium_and_unique`: existence, and uniqueness under strictly
-  concave utilities.
+* `Model.exists_isPriceTakingEquilibrium_and_unique`: for admissible utilities and at least one
+  user, a price-taking competitive equilibrium exists, and it is unique when the utilities are
+  moreover strictly concave.
 
 The other declarations are private lemmas.
 
@@ -55,11 +56,12 @@ shares.
 
 * R. Johari, "The Price of Anarchy and the Design of Scalable Resource Allocation Mechanisms", in
   N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-  Cambridge University Press (2007), Chapter 21 (published version, not read); read as posted
-  by R. Johari, with its numbering: Section 1.1, Assumption 1 and the remark that strictly
-  concave utilities give a unique social optimum, and Section 1.1.1, Theorem 1.1 and its proof.
+  Cambridge University Press (2007), Chapter 21, pp. 543–568, doi:10.1017/CBO9780511800481.023
+  (published version, not read); read as posted by R. Johari, with its numbering: Section 1.1,
+  Assumption 1 and the remark that strictly concave utilities give a unique social optimum, and
+  Section 1.1.1, Theorem 1.1 and its proof.
 * F. P. Kelly, "Charging and rate control for elastic traffic", *European Transactions on
-  Telecommunications* 8(1) (1997), 33–37 (not read).
+  Telecommunications* 8(1) (1997), 33–37, doi:10.1002/ett.4460080106 (not read).
 -/
 
 @[expose] public section
@@ -280,22 +282,23 @@ the price is $p = \sum_i w_i / C$, and user $i$ receives $w_i / p$. A price-taki
 equilibrium is a bid vector $w$ with $p > 0$ at which every bid $w_i$ maximizes
 $U_i(v / p) - v$ over $v \ge 0$, with the price $p$ held fixed.
 
-Source's version: the source proves existence by characterizing equilibria through the
+Source's version: the source writes an equilibrium as bids $w$ with the price $\mu > 0$ and the
+allocation $d_i = w_i / \mu$. It proves existence by characterizing equilibria through the
 first-order conditions $U_i'(d_i) = \mu$ when $d_i > 0$, $U_i'(0) \le \mu$ when $d_i = 0$, and
 $\sum_i d_i = C$, the optimality conditions of the social problem.
 
-Source: derived here, for Theorem 1.1 of R. Johari, "The Price of Anarchy and the Design of
-Scalable Resource Allocation Mechanisms", in N. Nisan, T. Roughgarden, É. Tardos and V. V.
-Vazirani (eds.), *Algorithmic Game Theory*, Cambridge University Press (2007), Chapter 21
-(published version, not read), read as posted by R. Johari, with its numbering: Section 1.1.1,
-Theorem 1.1 and its proof, which is stated there without uniqueness, for $R$ users with
+Source: Theorem 1.1 of R. Johari, "The Price of Anarchy and the Design of Scalable Resource
+Allocation Mechanisms", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
+*Algorithmic Game Theory*, Cambridge University Press (2007), Chapter 21, pp. 543–568,
+doi:10.1017/CBO9780511800481.023 (published version, not read), read as posted by R. Johari,
+with its numbering (Section 1.1.1), for existence, which is stated there for $R$ users with
 utilities that are concave, strictly increasing and continuous on $[0, \infty)$ and
 continuously differentiable on $(0, \infty)$ with a finite right derivative at $0$
-(Assumption 1 in Section 1.1). Section 1.1 remarks that strictly concave utilities give a unique
-social optimum.
+(Assumption 1 in Section 1.1). Uniqueness is derived here, from the remark in Section 1.1 that
+strictly concave utilities give a unique social optimum.
 
 Source: F. P. Kelly, "Charging and rate control for elastic traffic", *European Transactions on
-Telecommunications* 8(1) (1997), 33–37 (not read). -/
+Telecommunications* 8(1) (1997), 33–37, doi:10.1002/ett.4460080106 (not read). -/
 theorem exists_isPriceTakingEquilibrium_and_unique [Nonempty ι]
     (hU : ∀ i, IsAdmissibleUtility (G.utility i)) :
     (∃ b, G.IsPriceTakingEquilibrium b) ∧
