@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/Additive/SmallCrossNumberZeroSumWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9243d456228e070cefdbd027579a939eae316357885007b2a88ee09abc9029b0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: Move the proved `zmod_thirtyFive_pow_good_threshold_le` to MathlibExt/Combinatorics/Additive/SmallCrossNumberZeroSum.lean and re-export it here. Also: Move the proved elementary abelian 2-group threshold bound to MathlibExt and re-export it here under its original name. Also: Move the proved `ZMod.exists_zero_sum_cross_number_le_one` (Lemke–Kleitman theorem) to MathlibExt/Combinatorics/Additive/SmallCrossNumberZeroSumCyclic.lean and re-export it here. Also: Move the proved `halfGoodThreshold_pi_zmod_prime_pow_le` to MathlibExt/Combinatorics/Additive/SmallCrossNumberZeroSumHalfGoodThresholdPiZmodPrimePowLe.lean and re-export it here.", "upstream_commit": "036107a2e6b1ff7d6b6bd308b7c33ddad8b89c9f", "upstream_sha256": "861514bd9d66e9d4ba81f2d2d7c596cabc88fc16777026700054c75c3c95d3e8"}
-  ]
-}

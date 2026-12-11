@@ -16,7 +16,7 @@ import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
+public import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
 
 
 /-!
@@ -76,7 +76,8 @@ private theorem odd_parts_pow_coeff_at (r k : ℕ) :
   congr 1
   exact Nat.choose_symm_add
 
-private theorem coeff_geometric_product {K : Type*} [Field K]
+-- Coefficients of `P (1 - J)⁻¹` as a finite geometric sum, for `J` with zero constant term.
+theorem coeff_geometric_product {K : Type*} [Field K]
     (P J : PowerSeries K) (hJ : J.constantCoeff = 0)
     (n : ℕ) :
     coeff n (P * (1 - J)⁻¹) =
@@ -243,7 +244,8 @@ private theorem odd_linear_binomial {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
   rw [hterms] at hcount
   exact_mod_cast hcount
 
-private theorem pointed_power_coeff {K : Type*} [Field K] [CharZero K]
+-- Pointing: the coefficients of `X J^r J'` are `n / (r + 1)` times those of `J^(r + 1)`.
+theorem pointed_power_coeff {K : Type*} [Field K] [CharZero K]
     (J : PowerSeries K) (r n : ℕ) :
     coeff n (X * J ^ r * derivative J) =
       (n : K) / (r + 1) * coeff n (J ^ (r + 1)) := by

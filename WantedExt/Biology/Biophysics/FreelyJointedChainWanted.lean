@@ -23,6 +23,9 @@ with `L(0) = 0`. For small forces `⟨r⟩ ≈ n ℓ² f / (3 k_B T)` (a linear 
 source prints the single-segment partition function as `2π sinh φ / φ`; with the standard area
 measure the value is `4π sinh φ / φ` (a factor-2 misprint that does not affect `⟨r⟩`). The
 measure `σ` is defined in `Domains.Biology.Biophysics.FreelyJointedChainIntegralExpInner`.
+The definitions `partitionFunction`, `meanExtension` and `langevin` are defined in
+`Domains.Biology.Biophysics.FreelyJointedChainPartitionFunctionAndMeanExtension`, and the theorem
+`partitionFunction_and_meanExtension` is proved there.
 
 Sources: W. Kuhn and F. Grün, "Beziehungen zwischen elastischen Konstanten und
 Dehnungsdoppelbrechung hochelastischer Stoffe", Kolloid-Z. 101 (1942) 248–271; the derivation
@@ -39,6 +42,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Domains.Biology.Biophysics.FreelyJointedChainIntegralExpInner
+public import Domains.Biology.Biophysics.FreelyJointedChainPartitionFunctionAndMeanExtension
 
 @[expose] public section
 
@@ -46,42 +50,6 @@ namespace WantedExt.Biology.Biophysics.FreelyJointedChainWanted
 
 open MeasureTheory Filter Topology Asymptotics
 open scoped RealInnerProductSpace
-
-/-- The Langevin function `L(φ) = coth φ - 1/φ`, extended by `L(0) = 0`. -/
-noncomputable def langevin (φ : ℝ) : ℝ :=
-  if φ = 0 then 0 else Real.cosh φ / Real.sinh φ - 1 / φ
-
-/-- The partition function `q(f) = ∫_{(S²)^n} exp (φ ∑_i u_i · e) dσ^{⊗n}` of `n` segments of
-length `ℓ` under the force `f` along the unit vector `e`, with `φ = f ℓ / (k_B T)`. -/
-noncomputable def partitionFunction (n : ℕ) (kB T ℓ : ℝ) (e : EuclideanSpace ℝ (Fin 3))
-    (f : ℝ) : ℝ :=
-  ∫ u : Fin n → Sphere, Real.exp (f * ℓ / (kB * T) * ∑ i, ⟪(u i : EuclideanSpace ℝ (Fin 3)), e⟫)
-    ∂(Measure.pi fun _ => sigma)
-
-/-- The mean extension `⟨r⟩(f) = q(f)⁻¹ ∫ ℓ (∑_i u_i · e) exp (φ ∑_i u_i · e) dσ^{⊗n}` along the
-force. -/
-noncomputable def meanExtension (n : ℕ) (kB T ℓ : ℝ) (e : EuclideanSpace ℝ (Fin 3)) (f : ℝ) : ℝ :=
-  (partitionFunction n kB T ℓ e f)⁻¹ *
-    ∫ u : Fin n → Sphere, ℓ * (∑ i, ⟪(u i : EuclideanSpace ℝ (Fin 3)), e⟫) *
-      Real.exp (f * ℓ / (kB * T) * ∑ i, ⟪(u i : EuclideanSpace ℝ (Fin 3)), e⟫)
-      ∂(Measure.pi fun _ => sigma)
-
-/-- **Partition function and Langevin force–extension law** (Tokmakoff, Section 9.3). Let
-`k_B > 0`, `T > 0`, `ℓ > 0`, `n : ℕ`, `f` real and `e` a unit vector in `ℝ³`, and put
-`φ = f ℓ / (k_B T)`. Then `q(f) = (4π S(φ))^n`; `⟨r⟩(f) = k_B T ∂_f ln q(f)` (the function
-`f ↦ ln q(f)` has derivative `⟨r⟩(f) / (k_B T)` at `f`); and `⟨r⟩(f) = n ℓ L(φ)`. The first
-clause corrects the cited section, which prints `q_conf(f) = 2π sinh φ / φ` and
-`q ≈ ∫ dr³ exp(∑_i (fℓ/k_B T) cos θ_i) = (∫_0^{2π} ∫_0^π exp[φ cos θ] sin θ dθ dϕ)^n`
-`= (2π sinh(φ)/φ)^n`: the integral it displays equals `(4π sinh φ / φ)^n`, since the
-`θ`-integral is `2 sinh φ / φ`. The factor does not change `⟨r⟩(f)`.
-
-Source: Kuhn and Grün (1942); Tokmakoff, Section 9.3. -/
-theorem_wanted partitionFunction_and_meanExtension (n : ℕ) (kB T ℓ : ℝ) (hkB : 0 < kB)
-    (hT : 0 < T) (hℓ : 0 < ℓ) (e : EuclideanSpace ℝ (Fin 3)) (he : ‖e‖ = 1) (f : ℝ) :
-    partitionFunction n kB T ℓ e f = (4 * Real.pi * sinhc (f * ℓ / (kB * T))) ^ n ∧
-      HasDerivAt (fun g => Real.log (partitionFunction n kB T ℓ e g))
-        (meanExtension n kB T ℓ e f / (kB * T)) f ∧
-      meanExtension n kB T ℓ e f = n * ℓ * langevin (f * ℓ / (kB * T))
 
 /-- **Weak- and strong-force limits** (Tokmakoff, Section 9.3). As `φ → 0`,
 `L(φ) - φ/3 = O(φ³)`, hence (for `k_B, T, ℓ > 0`, `n : ℕ` and a unit vector `e`)
