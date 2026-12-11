@@ -28,10 +28,12 @@ whose Cartesian product contains no ones. The inequality below also permits $r=0
 which case the hypothesis on the number of ones is vacuous.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, proof of Lemma 2.14 after Claim 2.18, p. 42.
-This gives the conversion from a biased submatrix to a monochromatic one, not the prior
-existence bound for a biased submatrix. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+S. Lovett, [*Communication is bounded by root of rank*](https://arxiv.org/abs/1306.1877v2),
+October 2013, Claim 4.1, p. 6, gives a monochromatic subrectangle of at least one eighth of
+the area for a sign matrix of rank r whose mean on the rectangle is at least 1−1/(2r). The
+separate half-size row and column bounds for sparse zero-one matrices, including rank zero,
+are proved here. -/
 theorem purify_low_rank_rectangle {X Y : Type*} [Fintype X] [Fintype Y] (f : X → Y → Bool)
     (r : ℕ) (rank : (commMatrix ℝ f).rank ≤ r)
     (sparse : 4 * r * (∑ x, (univ.filter fun y => f x y).card) ≤ Fintype.card X * Fintype.card Y) :
