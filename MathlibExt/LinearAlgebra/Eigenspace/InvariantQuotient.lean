@@ -33,7 +33,7 @@ namespace Module.End
 $V$ over a field $K$, with a finite basis consisting of eigenvectors of $T$. If $U$ is a
 $T$-invariant subspace, the induced operator on $V/U$ has a basis of eigenvectors.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 18, p. 173](https://linear.axler.net/LADR4e.pdf#page=187), for real or complex
 vector spaces, using the eigenbasis characterization in
 [5.55(a)–(b), p. 165](https://linear.axler.net/LADR4e.pdf#page=179). The extension to arbitrary
