@@ -11,7 +11,9 @@ In binomial economies the Arrow U security, obtained by buying the asset and sel
 - [Binomial no-default theorem](binomial-no-default-theorem.md)
 - [Two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md): the model, the budget set and collateral equilibrium.
 - [Loan to value and leverage of debt contracts](loan-to-value-and-leverage-of-debt-contracts.md)
-- [State prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md)
+- [Payoff cone of collateralized portfolios](payoff-cone-of-collateralized-portfolios.md)
+- [State pricing of binomial collateral equilibria](state-pricing-of-binomial-collateral-equilibria.md)
+- [Positivity of binomial collateral state prices](positivity-of-binomial-collateral-state-prices.md)
 - [Binomial state pricing](binomial-state-pricing.md)
 - [Binomial leverage theorem](binomial-leverage-theorem.md)
 - [Credit surface of a binomial collateral equilibrium](credit-surface-of-a-binomial-collateral-equilibrium.md)
