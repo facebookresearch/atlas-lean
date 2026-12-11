@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -71,7 +71,10 @@ theorem coupled_boundary_stability {m : ℕ} {z E : ℝ} (hz : 0 ≤ z) (hE : 0 
       (j : ℕ) (hj : j ≤ m) : |f j - f 0 - j * z * u 0| ≤ 3 * m * E := by
     let t i := f i - i * z * u 0
     have hstep (i : ℕ) (hi : i < m) : |t (i+1) - t i| ≤ 3 * E := by
-      convert hd i hi using 1 <;> dsimp [t] <;> push_cast <;> ring_nf
+      convert hd i hi using 1
+      dsimp [t]
+      push_cast
+      ring
     have h := accumulate hstep hj
     have he : t j - t 0 = f j - f 0 - j * z * u 0 := by simp [t]; ring
     rw [he] at h
@@ -102,7 +105,8 @@ theorem coupled_boundary_stability {m : ℕ} {z E : ℝ} (hz : 0 ≤ z) (hE : 0 
   have hk' : (k : ℝ) * z ≤ m * z := mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hz
   constructor
   · apply finish (s := 1 + k * z) _ (by positivity) (by linarith)
-    convert hU k hk using 1 <;> ring_nf
+    convert hU k hk using 1
+    ring_nf
   · apply finish (s := k * z) _ (by positivity) (by linarith)
     simpa [hv] using hV k hk
 

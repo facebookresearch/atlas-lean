@@ -26,4 +26,4 @@ example {u v : ℕ → ℝ} (h₀ : v 0 = 0) (h₁ : u 1 = 1)
       simp [hr]) (k := 1) le_rfl
   have h' := abs_le.mp h.2
   norm_num at h'
-  linarith [h'.1, h'.2]
+  exact le_antisymm h'.2 h'.1
