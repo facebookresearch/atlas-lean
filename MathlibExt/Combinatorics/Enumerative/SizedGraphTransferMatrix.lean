@@ -56,9 +56,7 @@ def walkWeight (G : SizedGraph V) {i j : V} (p : Path i j) : ℝ :=
 edge fibers, the row-`i`, column-`j` entry is the real polynomial `∑ (e : i ⟶ j), w(e) z^σ(e)`,
 where `σ(e)` is the positive integer size and `w(e)` the positive real weight of `e`. Each
 parallel edge contributes its own term; an absent edge fiber gives zero. This entry formula
-also makes sense without a finiteness assumption on the vertex type. On a finite vertex type it
-gives a transfer matrix: its coefficients are nonnegative, and evaluation at zero gives the
-zero matrix, so it is proper.
+also makes sense without a finiteness assumption on the vertex type.
 
 Source: P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, first edition, Cambridge University
 Press, 2009, §V.6.1, Definitions V.7–V.8 and Eq. (108), printed p. 357. -/
@@ -92,8 +90,8 @@ theorem isTransferMatrix (G : SizedGraph V) : IsTransferMatrix G.transferMatrix 
   simp only [transferMatrix, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply]
   exact Finset.sum_nonneg fun e _ => by split <;> first | exact (G.weight_pos e).le | exact le_rfl
 
-/-- Evaluation at zero of the transfer matrix of a sized graph is zero, since each edge size is
-positive (derived here from Definition V.7 and Eq. (108)). -/
+/-- Evaluation at zero of the transfer matrix of a sized graph is the zero matrix
+(derived here from Definition V.7 and Eq. (108)). -/
 theorem transferMatrix_eval_zero (G : SizedGraph V) :
     (G.transferMatrix.map fun p => p.eval 0) = 0 := by
   ext i j
