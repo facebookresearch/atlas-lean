@@ -1,6 +1,6 @@
 # Is Weak Free Boundary Solution
 
-Weak solution of the free-boundary problem: `Ŝ` has a weak derivative `DŜ`
+Weak solution of the free-boundary problem: `Ŝ` has a weak derivative `DŜ ∈ L²(0, L)`
 and `dS ∫ DŜ Dζ = ∫ (Λ - Ŝ) ζ - ∫ η ζ dμ` for every continuous
 `ζ ∈ W^{1,2}(0, L)` with weak derivative `Dζ`, where the last integral is over
 `[0, L]` against `μ`. The test functions are the continuous representatives of

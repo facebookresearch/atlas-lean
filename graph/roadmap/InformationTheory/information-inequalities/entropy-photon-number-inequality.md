@@ -23,7 +23,7 @@ State the passive beam-splitter partial-trace and energy identities and a finite
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EntropyPhotonNumber.lean#L97-L107)
+- [Claimed statement: `EntropyPhotonNumber.lean`, lines 97–107](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EntropyPhotonNumber.lean#L97-L107)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/273.md)
 - [Accompanying manuscript: The entropy photon-number inequality](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-entropy-photon-number-inequality-September-24-2026/paper.pdf)
 - [Background: Guha, Erkmen and Shapiro, *The entropy photon-number inequality and its consequences* (2008)](https://doi.org/10.1109/ITA.2008.4601037)

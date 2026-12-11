@@ -19,7 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.SetTheory.Cardinal.Aleph
 public import Mathlib.Topology.Connected.TotallyDisconnected
-public import WantedExt.Topology.VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63Wanted
+public import MathlibExt.Topology.VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63
 
 @[expose] public section
 

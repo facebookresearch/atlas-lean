@@ -32,8 +32,9 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
--- The first factor is one more than the number of ones in its partition.
-private theorem count_one_perfectPartitionOfFactorization (b : ℕ) (hb : 2 ≤ b)
+-- If the first factor of a factorization is at least `2`, it is one more than the number of parts
+-- `1` of its MacMahon partition.
+theorem count_one_perfectPartitionOfFactorization (b : ℕ) (hb : 2 ≤ b)
     (bs : List ℕ) :
     (perfectPartitionOfFactorization (b :: bs)).count 1 = b - 1 := by
   simp only [perfectPartitionOfFactorization, Multiset.count_add,
