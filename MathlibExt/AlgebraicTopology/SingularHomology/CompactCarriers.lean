@@ -144,8 +144,9 @@ $V$ over a ring $R$, and $a\in H_n(X;V)$ with $n\ge 0$, there is a compact subse
 that for every $x\notin K$, the image of $a$ in $H_n(X,X\setminus\{x\};V)$ is zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, p. 236, after Theorem 3.26, for top-dimensional classes on manifolds. The
-result for arbitrary spaces, degrees and module coefficients over any ring is proved here. -/
+online edition, §3.3, p. 236, after Theorem 3.26, for the compact-support observation in the
+fundamental-class argument on a manifold. The result for arbitrary classes, spaces, degrees and
+module coefficients over any ring is proved here. -/
 theorem exists_compact_localImage_eq_zero
     (a : ((singularHomologyFunctor.{u} (ModuleCat.{u} R) n).obj V).obj X) :
     ∃ K : Set X, IsCompact K ∧ ∀ x ∉ K,
