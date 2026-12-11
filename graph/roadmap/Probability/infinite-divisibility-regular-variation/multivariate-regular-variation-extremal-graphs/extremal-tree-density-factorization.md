@@ -16,6 +16,7 @@ for every $y \in \mathcal{L}$ with all coordinates positive.
 - [Extremal conditional independence and extremal graphical models](extremal-conditional-independence.md)
 - [Exponent measure density and its marginals](exponent-measure-density.md)
 - [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 

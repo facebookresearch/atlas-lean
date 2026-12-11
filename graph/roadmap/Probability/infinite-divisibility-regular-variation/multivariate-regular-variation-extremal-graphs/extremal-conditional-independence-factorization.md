@@ -17,6 +17,9 @@ Let $d \ge 2$, $V = \{1, \dots, d\}$ and $\mathcal{L} = \{y \in [0, \infty)^d : 
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
 - [Extremal conditional independence and extremal graphical models](extremal-conditional-independence.md)
 - [Exponent measure density and its marginals](exponent-measure-density.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Regular conditional distribution (measure-valued family)](../../foundations/regular-conditional-distributions/regular-conditional-distribution.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

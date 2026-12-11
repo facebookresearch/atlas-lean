@@ -8,6 +8,7 @@ Let $d \ge 2$, $V = \{1, \dots, d\}$ and $\mathcal{L} = \{y \in [0, \infty)^d : 
 
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
 - [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 
