@@ -14,8 +14,8 @@ A formulation for Lipschitz parametrisations, with the length measured as one-di
 
 Sources:
 
-- T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, [Chapter 1, §3.3, Theorem 3.10 (the case of equality) and the end of its proof, pp. 30–31](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=32).
-- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [the case of equality, p. 2](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=2), and [the end of Hurwitz's proof, §6, pp. 13–14](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=13), for the radius $L/(2\pi)$.
+- T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, [Chapter 1, §3.3, Theorem 3.10 and the end of its proof: the equality case in the chapter’s $C^3$ setting, pp. 30–31](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=32).
+- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [p. 2](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=2), and [the end of Hurwitz's proof, §6, pp. 13–14](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=13), for the radius $L/(2\pi)$.
 
 ## Depends on
 
