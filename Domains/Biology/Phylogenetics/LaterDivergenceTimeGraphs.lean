@@ -11,6 +11,7 @@ public import Domains.Biology.Phylogenetics.AhoTreeCharacterization
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -99,7 +100,8 @@ private theorem lca_spec (hH : IsHierarchy Finset.univ H) (x y : V) :
   have eqC : lcaCluster H x y = C := by
     ext v
     exact (mem v).trans ⟨fun h => h C hcH hx hy, fun hv D hd hxd hyd => least D hd hxd hyd hv⟩
-  exact eqC ▸ ⟨hcH, hx, hy, least⟩
+  rw [eqC]
+  exact ⟨hcH, hx, hy, least⟩
 
 private theorem lca_self (hH : IsHierarchy Finset.univ H) (x : V) : lcaCluster H x x = {x} := by
   obtain ⟨_, hx, _, hm⟩ := lca_spec hH x x
@@ -145,30 +147,40 @@ private theorem shortcuts_iff {V : Type} (G : SimpleGraph V) :
   classical
   constructor
   · intro h ⟨e⟩
-    have adj (i j : Fin 4) := @e.map_rel_iff i j
-    simp only [SimpleGraph.pathGraph_adj] at adj
-    have edge (i j : Fin 4) (hij : i.val + 1 = j.val ∨ j.val + 1 = i.val) := (adj i j).2 hij
-    rcases h _ _ _ _ (edge 0 1 (by decide)) (edge 1 2 (by decide)) (edge 2 3 (by decide)) with
-      h | h | h
-    · exact (by decide : ¬ ((0 : Fin 4).val + 1 = (2 : Fin 4).val ∨ _)) ((adj 0 2).1 h)
-    · exact (by decide : ¬ ((1 : Fin 4).val + 1 = (3 : Fin 4).val ∨ _)) ((adj 1 3).1 h)
-    · exact (by decide : ¬ ((0 : Fin 4).val + 1 = (3 : Fin 4).val ∨ _)) ((adj 0 3).1 h)
+    have adj (i j : Fin 4) : G.Adj (e i) (e j) ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val :=
+      e.map_rel_iff.trans SimpleGraph.pathGraph_adj
+    rcases h _ _ _ _ ((adj 0 1).2 (by decide)) ((adj 1 2).2 (by decide))
+        ((adj 2 3).2 (by decide)) with h | h | h
+    · exact (by decide : ¬ (0 + 1 = 2 ∨ 2 + 1 = 0)) ((adj 0 2).1 h)
+    · exact (by decide : ¬ (1 + 1 = 3 ∨ 3 + 1 = 1)) ((adj 1 3).1 h)
+    · exact (by decide : ¬ (0 + 1 = 3 ∨ 3 + 1 = 0)) ((adj 0 3).1 h)
   · intro h a b c d hab hbc hcd
     by_contra! hn
     obtain ⟨hac, hbd, had⟩ := hn
-    have nac : a ≠ c := fun e => had (e ▸ hcd)
-    have nbd : b ≠ d := fun e => had (e ▸ hab)
-    have nad : a ≠ d := fun e => hac (e ▸ hcd.symm)
+    have nac : a ≠ c := by rintro rfl; exact had hcd
+    have nbd : b ≠ d := by rintro rfl; exact had hab
+    have nad : a ≠ d := by rintro rfl; exact hac hcd.symm
     let f : Fin 4 → V := ![a, b, c, d]
     apply h
     refine ⟨{ toFun := f, inj' := ?_, map_rel_iff' := ?_ }⟩
+    · intro i j eq
+      fin_cases i <;> fin_cases j <;> first
+        | rfl
+        | exact (hab.ne eq).elim | exact (hab.ne eq.symm).elim
+        | exact (hbc.ne eq).elim | exact (hbc.ne eq.symm).elim
+        | exact (hcd.ne eq).elim | exact (hcd.ne eq.symm).elim
+        | exact (nac eq).elim | exact (nac eq.symm).elim
+        | exact (nbd eq).elim | exact (nbd eq.symm).elim
+        | exact (nad eq).elim | exact (nad eq.symm).elim
     · intro i j
-      fin_cases i <;> fin_cases j <;> simp [f, hab.ne, hbc.ne, hcd.ne, nac, nbd, nad,
-        Ne.symm hab.ne, Ne.symm hbc.ne, Ne.symm hcd.ne, Ne.symm nac, Ne.symm nbd, Ne.symm nad]
-    · intro i j
-      fin_cases i <;> fin_cases j <;> simp [SimpleGraph.pathGraph_adj, f, hab, hab.symm, hbc,
-        hbc.symm, hcd, hcd.symm, hac, hbd, had, mt SimpleGraph.Adj.symm hac,
-        mt SimpleGraph.Adj.symm hbd, mt SimpleGraph.Adj.symm had]
+      rw [SimpleGraph.pathGraph_adj]
+      fin_cases i <;> fin_cases j <;> first
+        | exact iff_of_true (by first | exact hab | exact hab.symm | exact hbc | exact hbc.symm
+                                     | exact hcd | exact hcd.symm) (by decide)
+        | exact iff_of_false (by first | exact G.loopless.irrefl _ | exact hac | exact hbd
+                                      | exact had | exact mt SimpleGraph.Adj.symm hac
+                                      | exact mt SimpleGraph.Adj.symm hbd
+                                      | exact mt SimpleGraph.Adj.symm had) (by decide)
 
 section Necessity
 
@@ -182,7 +194,9 @@ private theorem necessary {G : SimpleGraph V} {σ : V → M} (h : IsLDT G σ) :
   refine ⟨?_, ?_, S.clusters, S.hierarchy, ?_⟩
   · intro x y hxy e
     have lt := (edge x y).1 hxy
-    rw [← e, DatedTree.divergence S, lca_self S.hierarchy, ← leaves] at lt
+    have self : S.divergence (σ x) (σ x) = S.date {σ x} :=
+      congrArg S.date (lca_self S.hierarchy _)
+    rw [← e, self, ← leaves] at lt
     obtain ⟨hc, hx, _, _⟩ := lca_spec T.hierarchy x y
     exact lt.not_ge (date_le T (T.hierarchy.2.2.1 x (Finset.mem_univ _)) hc
       (Finset.singleton_subset_iff.mpr hx))
@@ -223,7 +237,7 @@ end Necessity
 private def threshold {V : Type} (G : SimpleGraph V) (r : V → V → ℕ)
     (hs : ∀ x y, r x y = r y x) (k : ℕ) : SimpleGraph V where
   Adj x y := G.Adj x y ∧ r x y ≤ k
-  symm := fun {x y} h => ⟨h.1.symm, hs x y ▸ h.2⟩
+  symm.symm x y h := ⟨h.1.symm, (hs x y) ▸ h.2⟩
   loopless := ⟨fun x h => G.loopless.irrefl x h.1⟩
 
 private theorem short_walk {V : Type} {G : SimpleGraph V} (h : Shortcuts G) {a b}
