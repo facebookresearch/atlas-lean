@@ -32,7 +32,8 @@ open scoped BigOperators
 child $j$ is the label with index $3k+j$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, Example 9.1.3, p. 172, with interleaved leaf indices. -/
+authors' version of December 13, 2016, Example 9.1.3, p. 172 (complete ternary tree). The
+interleaved leaf indexing is defined here. -/
 def block {n : ℕ} (x : BoolCube (n * 3)) (j : Fin 3) : BoolCube n :=
   fun k => x (finProdFinEquiv (k, j))
 
