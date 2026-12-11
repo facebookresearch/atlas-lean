@@ -118,7 +118,7 @@ private lemma second_Xeval_within (x : ℝ)
   rw [iteratedDerivWithin_eq_iteratedDeriv hUI h_at hxI]
   exact second_Xeval x
 
-/-- One piece: the spline has zero curvature while the interpolant does not. -/
+/-- One piece: the linear spline interpolating `x ^ 2` at `0, 1` has zero curvature. -/
 example : (∫ x in ((![0, 1] : Fin 2 → ℝ) 0)..((![0, 1] : Fin 2 → ℝ) (Fin.last 1)),
       (iteratedDerivWithin 2 (X : ℝ[X]).eval
         (Set.Icc ((![0, 1] : Fin 2 → ℝ) 0)
