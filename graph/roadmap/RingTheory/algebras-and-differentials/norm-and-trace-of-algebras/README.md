@@ -1,4 +1,5 @@
 # Norm and trace of algebras
+- [Multiplication matrices and discriminants after localization](multiplication-matrices-and-discriminants-after/README.md)
 
 - [The norm commutes with base change](norm-base-change.md)
 - [The trace commutes with base change](trace-base-change.md)
