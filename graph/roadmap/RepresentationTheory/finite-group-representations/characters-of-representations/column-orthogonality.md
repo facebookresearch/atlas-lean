@@ -19,7 +19,7 @@ For $h = 1$ and $g \ne 1$ this is [Column orthogonality at the identity](../../.
 
 - [Orthogonality of irreducible characters](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md), for the orthonormality of the rows of the character table
 - [Character values at inverses are complex conjugates](char-inv-eq-conj.md), to pass between $\chi_c(g^{-1})$ and $\overline{\chi_c(g)}$
-- [Number of irreducible characters](../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md), so that the rescaled character table is a square, hence unitary, matrix
+- [Number of irreducible characters](../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md)
 - [Class size times centralizer order](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md), for the size $|G|/|Z_g|$ of the conjugacy class of $g$
 
 ## Sources
