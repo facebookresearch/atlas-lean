@@ -50,7 +50,8 @@ in periodically fluctuating environments*, J. Math. Biol. 80 (2020), 775–807,
 populations), as reported for the single-population model by T. Lorenzi, K. J. Painter and C. Villa,
 *Phenotype structuring in collective cell migration: a tutorial of mathematical models and methods*,
 J. Math. Biol. 90 (2025), article 61, <https://doi.org/10.1007/s00285-025-02223-y>, Eqs. (10)–(12)
-and §4.2.2, Eqs. (31)–(33). The source does not prove the three fixed-$D$ time limits as stated here. -/
+and §4.2.2, Eqs. (31)–(33).
+The source does not prove the three fixed-$D$ time limits as stated here. -/
 theorem_wanted exists_gaussian_solution (D γ κ φ ρ₀ σ₀ m₀ : ℝ)
     (hD : 0 < D) (_hγ : 0 < γ) (hκ : 0 < κ) (hρ₀ : 0 < ρ₀) (hσ₀ : 0 < σ₀) :
     ∃ (n : ℝ → ℝ → ℝ) (v m ρ : ℝ → ℝ),
