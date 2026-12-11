@@ -23,6 +23,10 @@ example : Nat.card (History false [] 1) = 1 ∧ Nat.card (History true [] 4) = 1
   simp only [card_single_epoch]
   decide
 
+-- The single labeled root is represented by the empty merger history, also with ancestors allowed.
+example : Nat.card (History true [] 1) = 1 :=
+  (card_single_epoch true 1).trans (by decide)
+
 example : Nat.card (Matching 1 2 2) = 0 ∧ Nat.card (Matching 3 3 3) = 6 := by
   simp only [card_matching]
   decide

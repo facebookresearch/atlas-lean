@@ -150,9 +150,12 @@ instance (allow : Bool) (older : List ℕ+) (n : ℕ+) : Finite (History allow o
     infer_instance
 
 /-- With one sampling epoch of any positive size `n`, both kinds of labeled trees have cardinality
-`R(n)`. There is no later sample for a label at that epoch to be an ancestor of.
+`R(n)`. There is no later sample for a label at that epoch to be an ancestor of. At `n = 1` we
+count the single labeled root with no mergers, so `S(1) = 1`. This is a base-case convention:
+the isolated root has degree zero, so it is not among the vertices labeled by Definition 3's
+literal degree rule.
 
-Sources: Gavryushkina, Welch and Drummond (2013), base cases of Eqs. (1)–(2),
+Sources: Gavryushkina, Welch and Drummond (2013), Definition 3 and the base cases of Eqs. (1)–(2),
 doi:10.1186/1748-7188-8-26. -/
 theorem card_single_epoch (allow : Bool) (n : ℕ+) :
     Nat.card (History allow [] n) = rankedCount n.val := by
