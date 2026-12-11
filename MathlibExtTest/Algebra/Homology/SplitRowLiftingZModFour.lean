@@ -445,3 +445,48 @@ theorem shiftedShearMap_not_homotopic :
     ⟨(Homotopy.ofEq heq.symm).trans h0⟩
 
 end SplitRowLiftingZModFour
+
+/-! # Shared native data for the split-row regression clients -/
+
+namespace SplitRowLiftingZModFour.Data
+
+/-- The original native two-term complex over the ring with nilpotent `2`. -/
+abbrev complex : CochainComplex (ModuleCat (ZMod 4)) ℕ :=
+  SplitRowLiftingZModFour.sourceComplex
+
+/-- The original reverse inclusion, with its proved splitting laws. -/
+abbrev splitting : HomologicalComplex.Splitting complex :=
+  SplitRowLiftingZModFour.pairSplitting (ZMod 4)
+
+/-- The actual shear used in the original nonflat coefficient regression. -/
+abbrev shear : complex ⟶ complex := SplitRowLiftingZModFour.shearMap
+
+/-- The nonzero scalar map erased by the quotient coefficients. -/
+abbrev erasedScalar : complex ⟶ complex := SplitRowLiftingZModFour.wrongNonunitMap
+
+/-- The actual quotient ring homomorphism. -/
+abbrev coefficientRingMap : ZMod 4 →+* ZMod 2 := SplitRowLiftingZModFour.coefficientMap
+
+/-- The original quotient coefficient action, for tensor and restriction clients. -/
+def coefficientModule : Module (ZMod 4) (ZMod 2) :=
+  Module.compHom (ZMod 2) coefficientRingMap
+
+/-- The same actual coefficient complex, with its original module dictionary. -/
+abbrev coefficientComplex : CochainComplex (ModuleCat (ZMod 4)) ℕ :=
+  SplitRowLiftingZModFour.targetComplex
+
+/-- The original map on both coordinates and the degree-one term. -/
+abbrev coefficientMap : complex ⟶ coefficientComplex :=
+  SplitRowLiftingZModFour.coefficientComplexMap
+
+/-- The original independently specified shear followed by reduction. -/
+abbrev requestedMap : complex ⟶ coefficientComplex := SplitRowLiftingZModFour.requestedMap
+
+/-- The actual nonboundary second-coordinate vector in degree zero. -/
+abbrev basisCycle : complex.X 0 := SplitRowLiftingZModFour.basisCycle
+
+/-- The original projectivity proof of every source term. -/
+theorem projectiveTerm (n : ℕ) : CategoryTheory.Projective (complex.X n) :=
+  SplitRowLiftingZModFour.source_projective n
+
+end SplitRowLiftingZModFour.Data
