@@ -1,0 +1,34 @@
+# Entropy budget along a refinement log
+
+The following is claimed in the openai/math noiseless Gaussian regression formal development (revision 3344da59).
+
+Let $n\ge1$, let $Q$ be a cell with [uniform law](../uniform-cell.md) $U_Q$, and let $P$ be a probability measure on $\mathbb R^n$ with $P\ll U_Q$ and finite [relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md) $D_{\rm KL}(P\|U_Q)$. In the [first-heavy refinement](refinement-procedure.md) for $P$ from $Q$, let $h=(a_1,\dots,a_k)$ be a log whose event has $P(E_h)>0$. For $0\le i\le k$, let $s_i$ be the state of $(a_1,\dots,a_i)$, with current cell $C_i$ and event $E_i$; so $s_0$ is the initial state. When $s_{i-1}$ has not stopped, let $q_i$ be the mass under $P(\,\cdot\mid E_{i-1})$ of the residual of $C_{i-1}$ for that law. Put
+
+$$
+J(h)=\sum_{\substack{1\le i\le k:\ s_{i-1}\text{ not stopped},\\ a_i=\bot}}\bigl(-\log q_i\bigr),
+$$
+
+with $\log0=0$. Then $D_{\rm KL}\bigl(P(\,\cdot\mid E_h)\,\|\,U_{Q_h}\bigr)<\infty$, and
+
+$$
+P(E_h)\Bigl(D_{\rm KL}\bigl(P(\,\cdot\mid E_h)\,\big\|\,U_{Q_h}\bigr)+\frac{n\log2}{2}\bigl(\ell(Q_h)-\ell(Q)\bigr)\Bigr)
+\le\int_{E_h}\log\frac{dP}{dU_Q}\,dP+P(E_h)\,J(h).
+$$
+
+Here $\ell(Q_h)-\ell(Q)$ is truncated at $0$, and $\log\frac{dP}{dU_Q}$ is the log-likelihood ratio of the relative entropy page: the logarithm of the Radon–Nikodym derivative, read as a real number, with $\log0=0$.
+
+## Depends on
+
+- [First-heavy refinement with residual attempts](refinement-procedure.md)
+- [Uniform Cell](../uniform-cell.md)
+- [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
+
+## Proof depends on
+
+## Sources
+
+- [Claimed proof of `historyKL_ne_top_budget`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/EntropyBudget.lean#L13-L49)
+- [Source definition of the residual surprisals and their sum along a log](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/Rewards.lean#L12-L27)
+- [Claimed proof of the surprisal bound for the event of a log, `path_label_surprisal`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/Rewards.lean#L123-L171)
+- [Claimed proof of the relative entropy of conditioned laws, `klDiv_cond_cond`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/Localization/EntropyChain.lean#L84-L113)
+- OpenAI, [*Localization costs and information growth for exact Gaussian observations*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Localization-costs-and-information-growth-for-exact-Gaussian-observations-September-27-2026/paper.pdf#page=23), equation (33), p. 23, and the density updates and path inequality (35) in the proof of Lemma 5.2, p. 24, claimed (preprint, 27 Sep 2026)
