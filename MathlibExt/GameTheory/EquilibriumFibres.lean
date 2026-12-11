@@ -40,8 +40,10 @@ $(x,y)$ and $(z,y)$ are equilibria of the same finite bimatrix game, then for ev
 $[0,1]$ there is an equilibrium with column strategy $y$ and row weights $(1-p)x+pz$.
 This includes the endpoints and does not require nondegeneracy.
 
-Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §3.13, Proposition 3.7, pp. 94–95. -/
+Source: Bernhard von Stengel, *Game Theory Basics*, lecture notes of 8 September 2016.
+For mixed payoffs and mutual best responses, see Y. Shoham and K. Leyton-Brown, *Multiagent
+Systems*, electronic revision 1.1, Definitions 3.2.7 and 3.3.3–3.3.4 (pp. 60, 62).
+The fixed-column equilibrium segment is proved here. -/
 theorem row_fibre_segment (A B : M → N → ℝ) {x z : StdSimplex ℝ M} {y : StdSimplex ℝ N}
     (hx : IsBimatrixNash A B x y) (hz : IsBimatrixNash A B z y) (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
     ∃ w : StdSimplex ℝ M, (∀ i, w.weights i = (1 - p) * x.weights i + p * z.weights i) ∧
@@ -61,9 +63,10 @@ theorem row_fibre_segment (A B : M → N → ℝ) {x z : StdSimplex ℝ M} {y : 
 $(x,y)$ and $(x,z)$ are equilibria, every column mixture $(1-p)y+pz$ for $0\le p\le1$ is an
 equilibrium against the same $x$.
 
-Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §3.13, Proposition 3.7 and its column-player version,
-pp. 94–95. -/
+Source: Bernhard von Stengel, *Game Theory Basics*, lecture notes of 8 September 2016.
+For mixed payoffs and mutual best responses, see Y. Shoham and K. Leyton-Brown, *Multiagent
+Systems*, electronic revision 1.1, Definitions 3.2.7 and 3.3.3–3.3.4 (pp. 60, 62).
+The fixed-row equilibrium segment is proved here. -/
 theorem column_fibre_segment (A B : M → N → ℝ) {x : StdSimplex ℝ M} {y z : StdSimplex ℝ N}
     (hy : IsBimatrixNash A B x y) (hz : IsBimatrixNash A B x z) (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
     ∃ w : StdSimplex ℝ N, (∀ j, w.weights j = (1 - p) * y.weights j + p * z.weights j) ∧
