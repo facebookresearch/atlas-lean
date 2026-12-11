@@ -179,13 +179,8 @@ private theorem sum_two_div_card_gt (T : Finset α) :
   | insert m U hm ih =>
     have hmU : m ∉ U := fun h => lt_irrefl m (hm m h)
     have hmin : (insert m U).filter (fun x => m < x) = U := by
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_insert]
-      constructor
-      · rintro ⟨rfl | hx, hlt⟩
-        · exact absurd hlt (lt_irrefl _)
-        · exact hx
-      · exact fun hx => ⟨Or.inr hx, hm x hx⟩
+      rw [Finset.filter_insert, ite_eq_right (lt_irrefl m)]
+      exact Finset.filter_true_of_mem hm
     have hrest : ∑ a ∈ U, (2 : ℝ) / (((insert m U).filter (fun x => a < x)).card + 2) =
         ∑ a ∈ U, (2 : ℝ) / ((U.filter (fun x => a < x)).card + 2) := by
       refine Finset.sum_congr rfl fun a ha => ?_
@@ -214,25 +209,12 @@ private theorem valuePairSum_insert_max {m : α} {T : Finset α} (hm : ∀ x ∈
         (2 : ℝ) / ((T.filter (fun x => a < x)).card + 2) := by
     intro a ha
     have htop : (insert m T).filter (fun x => a < x ∧ x < m) = T.filter (fun x => a < x) := by
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_insert]
-      constructor
-      · rintro ⟨rfl | hx, hax, hxm⟩
-        · exact absurd hxm (lt_irrefl _)
-        · exact ⟨hx, hax⟩
-      · rintro ⟨hx, hax⟩
-        exact ⟨Or.inr hx, hax, hm x hx⟩
+      rw [Finset.filter_insert, ite_eq_right fun h => lt_irrefl m h.2]
+      exact Finset.filter_congr fun x hx => and_iff_left (hm x hx)
     have hinner : ∀ b ∈ T, (insert m T).filter (fun x => a < x ∧ x < b) =
         T.filter (fun x => a < x ∧ x < b) := by
       intro b hb
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_insert]
-      constructor
-      · rintro ⟨rfl | hx, hax, hxb⟩
-        · exact absurd (hxb.trans (hm b hb)) (lt_irrefl _)
-        · exact ⟨hx, hax, hxb⟩
-      · rintro ⟨hx, hax, hxb⟩
-        exact ⟨Or.inr hx, hax, hxb⟩
+      rw [Finset.filter_insert, ite_eq_right fun h => lt_irrefl m (h.2.trans (hm b hb))]
     rw [Finset.sum_insert hmT, ite_eq_left (hm a ha), htop, add_comm]
     congr 1
     exact Finset.sum_congr rfl fun b hb => by rw [hinner b hb]
