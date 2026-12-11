@@ -75,10 +75,14 @@ private lemma cofinal (p : ℕ) [Fact p.Prime]
   obtain ⟨v,hv⟩ := h
   have z := congrArg (aeval x) hv; simpa [zero,sub_eq_zero] using z
 
-/-- **Factorial Frobenius coordinates approximate every absolute finite-field automorphism.**
-The subfields fixed by the factorial powers exhaust the algebraic closure. On the $n$th
-subfield there is a unique exponent below $n!$; the exponents are compatible, and the chosen
-powers converge in the Krull topology. The factorial powers themselves are nonidentity.
+/-- **Factorial Frobenius coordinates approximate every automorphism of an algebraic closure
+of $\mathbb{F}_p$.** Let $p$ be prime, $E$ an algebraic closure of $\mathbb{F}_p = \mathbb{Z}/p$,
+and $F$ the Frobenius automorphism $x \mapsto x^p$ of $E$ over $\mathbb{F}_p$. The subfields
+$K_n = \{x \in E : x^{p^{n!}} = x\}$ have supremum $E$. For every automorphism $\sigma$ of $E$
+over $\mathbb{F}_p$ and every $n$ there is a unique $r_n < n!$ such that $F^{r_n}$ agrees with
+$\sigma$ on $K_n$; these exponents satisfy $r_{n+1} \equiv r_n \pmod{n!}$, and
+$F^{r_n} \to \sigma$ in the Krull topology. Moreover $F^{n!} \to 1$ in the Krull topology, and
+$F^{n!} \ne 1$ for every $n$.
 
 Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf),
 v5.10, the factorial tower in Proposition 4.24, p. 54 and Example 7.17, pp. 99–100. The bounded
