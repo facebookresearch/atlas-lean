@@ -12,7 +12,7 @@ public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import MathlibExt.Analysis.ODE.MaximalSolution
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -150,11 +150,16 @@ theorem endemic_equilibrium (p : Rates) : field p (endemic p) = 0 := by
   change (kA(p) + p.γ * (1 + q)) * a = p.γ + p.μ - hS(p) * s at ha
   funext j
   change field p ![s, a, q * a, 1 - s - a - q * a] j = 0
-  fin_cases j <;> simp [field]
-  · linear_combination -a * hs - ha
-  · linear_combination a * hs
-  · linear_combination -a * hi
-  · linear_combination ha + a * hi
+  fin_cases j
+  · change p.μ - (p.βA * a + p.βI * (q * a)) * s - (p.μ + p.ν) * s +
+        p.γ * (1 - s - a - q * a) = 0
+    linear_combination -a * hs - ha
+  · change (p.βA * a + p.βI * (q * a)) * s - kA(p) * a = 0
+    linear_combination a * hs
+  · change p.α * a - (p.δI + p.μ) * (q * a) = 0
+    linear_combination -a * hi
+  · change p.δA * a + p.δI * (q * a) + p.ν * s - (p.γ + p.μ) * (1 - s - a - q * a) = 0
+    linear_combination ha + a * hi
 
 /-- The algebraic endemic branch lies in the relative interior exactly above threshold. -/
 theorem endemic_mem_iff (p : Rates) : endemic p ∈ positiveSimplex ↔ 1 < reproductionNumber p := by
@@ -178,7 +183,8 @@ theorem endemic_mem_iff (p : Rates) : endemic p ∈ positiveSimplex ↔ 1 < repr
       linarith only [he, mul_pos p.δA_pos ha, mul_pos p.δI_pos hi, mul_nonneg p.ν_nonneg hs.le]
     refine ⟨fun j => ?_, ?_⟩
     · fin_cases j <;> first | exact hs | exact ha | exact hi | exact hr
-    · change sStar(p) + aStar(p) + qI(p) * aStar(p) + (1 - sStar(p) - aStar(p) - qI(p) * aStar(p)) = 1
+    · change sStar(p) + aStar(p) + qI(p) * aStar(p) +
+        (1 - sStar(p) - aStar(p) - qI(p) * aStar(p)) = 1
       ring
 
 /-- Any interior stationary state equals the explicit endemic branch (Lemma 9). -/
@@ -200,7 +206,8 @@ theorem eq_endemic_of_interior_equilibrium (p : Rates) {x : State} (hx : x ∈ p
     apply mul_left_cancel₀ (hx.1 1).ne'
     rw [hi] at eA
     linear_combination eA - x 1 * hs
-  have hR : x 3 = 1 - x 0 - x 1 - x 2 := by linarith only [hx.2]
+  have hmass : x 0 + x 1 + x 2 + x 3 = 1 := hx.2
+  have hR : x 3 = 1 - x 0 - x 1 - x 2 := by linarith only [hmass]
   have hA : x 1 = aStar(p) := by
     apply mul_left_cancel₀ hd.ne'
     rw [hR, hi, hS] at eS
@@ -229,22 +236,38 @@ theorem existsUnique_endemic_iff (p : Rates) :
 theorem field_mass_balance (p : Rates) (x : State) :
     field p x 0 + field p x 1 + field p x 2 + field p x 3 =
       p.μ * (1 - (x 0 + x 1 + x 2 + x 3)) := by
-  simp [field]
+  change p.μ - (p.βA * x 1 + p.βI * x 2) * x 0 - (p.μ + p.ν) * x 0 + p.γ * x 3 +
+    ((p.βA * x 1 + p.βI * x 2) * x 0 - kA(p) * x 1) + (p.α * x 1 - (p.δI + p.μ) * x 2) +
+    (p.δA * x 1 + p.δI * x 2 + p.ν * x 0 - (p.γ + p.μ) * x 3) = _
   ring
 
 private theorem field_boundary_nonneg (p : Rates) {x : State} (hx : ∀ j, 0 ≤ x j)
     (j : Fin 4) (hj : x j = 0) : 0 ≤ field p x j := by
-  fin_cases j <;> simp [field, hj] at *
-  · exact add_nonneg p.μ_pos.le (mul_nonneg p.γ_nonneg (hx 3))
-  · exact mul_nonneg (mul_nonneg p.βI_pos.le (hx 2)) (hx 0)
-  · exact mul_nonneg p.α_pos.le (hx 1)
-  · exact add_nonneg (add_nonneg (mul_nonneg p.δA_pos.le (hx 1)) (mul_nonneg p.δI_pos.le (hx 2)))
+  fin_cases j
+  · change x 0 = 0 at hj
+    simpa [field, hj] using add_nonneg p.μ_pos.le (mul_nonneg p.γ_nonneg (hx 3))
+  · change x 1 = 0 at hj
+    simpa [field, hj] using mul_nonneg (mul_nonneg p.βI_pos.le (hx 2)) (hx 0)
+  · change x 2 = 0 at hj
+    simpa [field, hj] using mul_nonneg p.α_pos.le (hx 1)
+  · change x 3 = 0 at hj
+    simpa [field, hj] using add_nonneg
+      (add_nonneg (mul_nonneg p.δA_pos.le (hx 1)) (mul_nonneg p.δI_pos.le (hx 2)))
       (mul_nonneg p.ν_nonneg (hx 0))
 
 private theorem field_contDiff (p : Rates) : ContDiff ℝ 1 (field p) := by
   apply contDiff_pi.mpr
   intro j
-  fin_cases j <;> simp [field] <;> fun_prop
+  fin_cases j
+  · change ContDiff ℝ 1 (fun x : State => p.μ - (p.βA * x 1 + p.βI * x 2) * x 0 -
+        (p.μ + p.ν) * x 0 + p.γ * x 3)
+    fun_prop
+  · change ContDiff ℝ 1 (fun x : State => (p.βA * x 1 + p.βI * x 2) * x 0 - kA(p) * x 1)
+    fun_prop
+  · change ContDiff ℝ 1 (fun x : State => p.α * x 1 - (p.δI + p.μ) * x 2)
+    fun_prop
+  · change ContDiff ℝ 1 (fun x : State => p.δA * x 1 + p.δI * x 2 + p.ν * x 0 - (p.γ + p.μ) * x 3)
+    fun_prop
 
 private theorem simplex_closed : IsClosed simplex := by
   change IsClosed (Ici (0 : State) ∩ {x : State | x 0 + x 1 + x 2 + x 3 = 1})
@@ -272,8 +295,8 @@ theorem simplex_invariant (p : Rates) {x : ℝ → State} {T : ℝ}
         exact (hn.filter_mono nhdsWithin_le_nhds).mono fun _ ht => ht.le
     have hsmall : ∀ᶠ t : ℝ in 𝓝[>] 0, t < δ :=
       Filter.Eventually.filter_mono nhdsWithin_le_nhds (Iio_mem_nhds hδ)
-    obtain ⟨t, ht, htδ, hnn⟩ := ((self_mem_nhdsWithin (s := Ioi (0 : ℝ))).and
-      (hsmall.and (Filter.eventually_all.mpr hcoord))).exists
+    have hpos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
+    obtain ⟨t, ht, htδ, hnn⟩ := (hpos.and (hsmall.and (Filter.eventually_all.mpr hcoord))).exists
     refine ⟨t, ht, htδ, y + t • field p y, ⟨hnn, ?_⟩, ?_⟩
     · change y 0 + t * field p y 0 + (y 1 + t * field p y 1) + (y 2 + t * field p y 2) +
         (y 3 + t * field p y 3) = 1
@@ -291,7 +314,9 @@ theorem exists_forwardSolution (p : Rates) (y : State) (hy : y ∈ simplex) :
     intro z hz
     refine ⟨hz.1, fun j => ?_⟩
     change z j ≤ 1
-    fin_cases j <;> linarith only [hz.2, hz.1 0, hz.1 1, hz.1 2, hz.1 3]
+    have hsum : z 0 + z 1 + z 2 + z 3 = 1 := hz.2
+    fin_cases j <;> first | change z 0 ≤ 1 | change z 1 ≤ 1 | change z 2 ≤ 1 | change z 3 ≤ 1
+    all_goals linarith only [hsum, hz.1 0, hz.1 1, hz.1 2, hz.1 3]
   obtain ⟨J, x, hx, _, h₀, hseg, hode, hexit⟩ :=
     MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact univ
       (fun z : ℝ × State => field p z.2) 0 y isOpen_univ trivial
