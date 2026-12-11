@@ -46,9 +46,10 @@ there, and its image is an open interval (possibly empty or unbounded). At every
 image the inverse parameter function has derivative $1/X'(t)$. Its values outside the image
 can be assigned arbitrarily.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.6,
-p. 58, with the inverse function theorem, Theorem 8.5.1, p. 51. The global coordinate
-inverse and its derivative are extracted here from the hypotheses of the planar exercise. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.6, p. 58, with the inverse function theorem, Theorem 8.5.1, p. 51. The global
+coordinate inverse and its derivative are derived here from the hypotheses of the planar exercise.
+-/
 theorem inverse_coordinate_on_interval (hX : ContDiffOn ℝ 1 X (Ioo a b))
     (hn : ∀ t ∈ Ioo a b, deriv X t ≠ 0) :
     InjOn X (Ioo a b) ∧ IsOpen (X '' Ioo a b) ∧ (X '' Ioo a b).OrdConnected ∧
@@ -69,8 +70,8 @@ Let $X,Y$ be $C^1$ on $(a,b)$ and $X'$ nowhere zero there. On $X((a,b))$ define
 $G(s)=Y(X^{-1}(s))$ using the inverse on $(a,b)$. The graph function is differentiable at every
 $X(t)$ for $a<t<b$, with derivative $Y'(t)/X'(t)$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.6,
-p. 58. The slope formula is derived here from the global graph description. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.6, p. 58. The slope formula is derived here from the global graph description. -/
 theorem hasDerivAt_graph_at_coordinate (hX : ContDiffOn ℝ 1 X (Ioo a b))
     (hY : ContDiffOn ℝ 1 Y (Ioo a b)) (hn : ∀ t ∈ Ioo a b, deriv X t ≠ 0) {t : ℝ}
     (ht : t ∈ Ioo a b) : HasDerivAt (Y ∘ invFunOn X (Ioo a b)) (deriv Y t / deriv X t) (X t) := by
@@ -86,8 +87,9 @@ $a<t<b$. There is an open interval $I$ and a $C^1$ function $G$ on $I$ such that
 on the curve exactly when $x\in I$ and $y=G(x)$. The interval need not have finite endpoints;
 for an empty parameter interval its image is empty.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.6,
-p. 58. The coordinate functions express the components of the source's planar map. -/
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§8.5, Exercise 8.5.6, p. 58. The coordinate functions express the components of the source's planar
+map. -/
 theorem exists_contDiff_graph_of_regular_coordinate (hX : ContDiffOn ℝ 1 X (Ioo a b))
     (hY : ContDiffOn ℝ 1 Y (Ioo a b)) (hn : ∀ t ∈ Ioo a b, deriv X t ≠ 0) :
     ∃ (I : Set ℝ) (G : ℝ → ℝ), IsOpen I ∧ I.OrdConnected ∧ ContDiffOn ℝ 1 G I ∧
