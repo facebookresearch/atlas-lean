@@ -8,5 +8,4 @@ The multiplier $e_i$ goes on the **right**. No commutativity or centrality is as
 
 ## Sources
 
-- D. Bump, [*Lecture 10. Wedderburn’s Theorem (I)*](http://sporadic.stanford.edu/Math122/lecture10.pdf), 12 May 2020, proof immediately following the slide “Central orthogonal idempotents”, for the formula on a finite ring decomposition with central orthogonal idempotents. The pinned projection formula concerns left ideals and does not impose centrality.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [DirectSum.decompose_eq_mul_idempotent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/DirectSum/Idempotents.lean#L36 "DirectSum.decompose_eq_mul_idempotent").

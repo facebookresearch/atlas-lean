@@ -20,4 +20,3 @@ Suppose the elements of a semiring split uniquely into coordinates in prescribed
 ## Sources
 
 - Ø. Solberg, [*Lecture Notes for MA3203 Ring Theory*](https://www.math.ntnu.no/emner/MA3203/2018v/lecture-notes-all.pdf), PDF of 20 April 2018, proof of Proposition 33(a), pp. 43–44, for the coordinates of $1$ in a finite decomposition of a left Artinian ring.
-- D. Bump, [*Lecture 10. Wedderburn’s Theorem (I)*](http://sporadic.stanford.edu/Math122/lecture10.pdf), 12 May 2020, proof immediately following the slide “Central orthogonal idempotents”, for right multiplication as the component map in the central case.
