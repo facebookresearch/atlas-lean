@@ -1,6 +1,6 @@
 # Melnikov integrals for periodic orbits
 
-Which periodic orbits of a planar system survive a small autonomous perturbation? Integrating the transverse perturbation over one unperturbed orbit gives the first variation of its return displacement. A zero with nonzero transverse derivative identifies a periodic orbit that persists.
+Which periodic orbits of a planar system survive a small autonomous perturbation? The pages here define the Melnikov integral of a periodic orbit, relate it to the first variation of the orbit's return displacement, and give the persistence criterion at a zero with nonzero transverse derivative.
 
 - [Return time to a transversal hypersurface](return-time-to-a-transversal-hypersurface.md)
 - [Period annulus of a planar system](period-annulus-of-a-planar-system.md)
