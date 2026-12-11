@@ -14,7 +14,7 @@ Let $A$ and $B$ be finite disjoint nonempty sets of great circles of a unit sphe
 - [Quadrangle criterion for the dual of the failed Fano configuration](failed-fano-quadrangle-criterion.md)
 - [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md), for the case outside the failed Fano configuration.
 - [Local discharging of the blue arrangement, Steps 1–3](blue-arrangement-discharge-through-step-three.md)
-- [Final charge transfer in the blue arrangement](blue-arrangement-final-charge-transfer.md)
+- [Donor charge suffices for all evil triangles](blue-arrangement-donor-charge-suffices.md)
 
 ## Expansion
 
