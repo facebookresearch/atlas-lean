@@ -65,13 +65,11 @@ structure Network (V : Type*) where
 
 namespace Network
 
-variable {V C : Type*} (N : Network V)
-
 /-- The leaves of `N` are the vertices with no outgoing network edge; this includes the sole
 vertex of a singleton tree. They are also the leaves of the support tree.
 
 Sources: López Sánchez and Lafond (2024), Preliminaries, doi:10.1186/s13015-023-00242-2. -/
-def leaves : Set V := {v | ∀ w, ¬ N.graph.Adj v w}
+def leaves {V : Type*} (N : Network V) : Set V := {v | ∀ w, ¬ N.graph.Adj v w}
 
 /-- A labeling `l : V → Set C` explains the leaf data `σ` on `N` when it agrees with `σ` at
 all leaves, never loses a character on a support edge, and each character has exactly one
@@ -80,7 +78,7 @@ bijection from leaves to taxa, `σ` assigns to each leaf the character set of it
 same conditions also make sense for repeated leaf labels.
 
 Sources: López Sánchez and Lafond (2024), Definition 1, doi:10.1186/s13015-023-00242-2. -/
-def Explains (σ : N.leaves → Set C) (l : V → Set C) : Prop :=
+def Explains {V C : Type*} (N : Network V) (σ : N.leaves → Set C) (l : V → Set C) : Prop :=
   (∀ v : N.leaves, l v = σ v) ∧ (∀ u v, N.support.Adj u v → l u ⊆ l v) ∧
     ∀ c, ∃! a : {v | c ∈ l v}, ∀ v,
       ReflTransGen (N.graph.vertexInduced {w | c ∈ l w}).Adj a v
@@ -94,7 +92,7 @@ are taken inside the carrier subgraph. No distinctness of the observed leaf labe
 
 Sources: López Sánchez and Lafond (2024), Theorem 2 (Theorem 1 of arXiv:2312.02962v1),
 doi:10.1186/s13015-023-00242-2. -/
-theorem explains_iff (σ : N.leaves → Set C) (l : V → Set C) :
+theorem explains_iff {V C : Type*} (N : Network V) (σ : N.leaves → Set C) (l : V → Set C) :
     N.Explains σ l ↔ (∀ v : N.leaves, l v = σ v) ∧ ∀ c,
       let s : Set V := {v | c ∈ l v}
       let H := N.graph.vertexInduced s
@@ -122,10 +120,10 @@ theorem explains_iff (σ : N.leaves → Set C) (l : V → Set C) :
 
 Sources: López Sánchez and Lafond (2024), definition of `F_c` before Lemma 5,
 doi:10.1186/s13015-023-00242-2. -/
-def admissible (σ : N.leaves → Set C) (c : C) : Set V :=
+def admissible {V C : Type*} (N : Network V) (σ : N.leaves → Set C) (c : C) : Set V :=
   {v | ∀ w : N.leaves, ReflTransGen N.support.Adj v w.val → c ∈ σ w}
 
-private theorem admissible_leaf (σ : N.leaves → Set C) (c : C) (w : N.leaves) :
+private theorem admissible_leaf {V C : Type*} (N : Network V) (σ : N.leaves → Set C) (c : C) (w : N.leaves) :
     w.val ∈ N.admissible σ c ↔ c ∈ σ w := by
   refine ⟨fun h ↦ h w .refl, fun hc z hz ↦ ?_⟩
   have he : z.val = w.val := (Relation.reflTransGen_iff_eq
@@ -147,7 +145,7 @@ This is a decision criterion, not a bound on the time taken to evaluate it.
 
 Sources: López Sánchez and Lafond (2024), Lemma 5 (Lemma 2 of arXiv:2312.02962v1),
 doi:10.1186/s13015-023-00242-2. -/
-theorem exists_explains_iff (σ : N.leaves → Set C) :
+theorem exists_explains_iff {V C : Type*} (N : Network V) (σ : N.leaves → Set C) :
     (∃ l, N.Explains σ l) ↔ ∀ c, ∃ o : N.admissible σ c,
       ∀ w : N.leaves, c ∈ σ w → ∃ hw : w.val ∈ N.admissible σ c,
         ReflTransGen (N.graph.vertexInduced (N.admissible σ c)).Adj o ⟨w.val, hw⟩ := by
@@ -197,6 +195,80 @@ theorem exists_explains_iff (σ : N.leaves → Set C) :
       rcases Relation.reflTransGen_iff_eq_or_transGen.mp (ha b) with he | hp
       · exact he
       · exact ((N.acyclic.vertexInduced _ a) (hp.trans_left (hb a))).elim
+
+private theorem leaf_below {V : Type*} (N : Network V) (v : V) :
+    ∃ w : N.leaves, ReflTransGen N.support.Adj v w.val := by
+  let := N.finite
+  have hrev : (Digraph.mk (Function.swap N.support.Adj)).IsAcyclic :=
+    fun x hx ↦ N.tree.1 x (Relation.transGen_swap.mp hx)
+  induction v using (Digraph.isAcyclic_iff_wellFounded.1 hrev).induction with
+  | h v ih =>
+    by_cases hv : ∃ w, N.support.Adj v w
+    · obtain ⟨u, e⟩ := hv
+      obtain ⟨w, h⟩ := ih u e
+      exact ⟨w, h.head e⟩
+    · exact ⟨⟨v, (N.sameLeaves v).1 (fun w e ↦ hv ⟨w, e⟩)⟩, .refl⟩
+
+/-- On the support tree of `N`, the Fitch first appearances of `c` for observed leaf data `σ`
+are the admissible vertices with no admissible support parent. Admissibility means every leaf
+below the vertex carries `c`. In particular the root counts exactly when all leaves carry `c`.
+
+Sources: López Sánchez and Lafond (2024), Definitions 7 and 11 and Proposition 12,
+doi:10.1186/s13015-023-00242-2; the no-parent convention includes a root appearance. -/
+def firstAppearances {V C : Type*} (N : Network V) (σ : N.leaves → Set C) (c : C) : Set V :=
+  {v | v ∈ N.admissible σ c ∧ ∀ u, N.support.Adj u v → u ∉ N.admissible σ c}
+
+/-- For a finite, rooted, time-consistent tree-based network `N` admitting a labeling explaining
+its leaf data `σ`, each character `c` requires at least the number of its Fitch first appearances
+on the **support tree**, minus one, in transfer edges of `N`. Subtraction is in `ℕ`.
+
+Sources: López Sánchez and Lafond (2024), Proposition 12, first bound,
+doi:10.1186/s13015-023-00242-2. The count here is on the unsuppressed support tree. -/
+theorem firstAppearances_sub_one_le_transfers {V C : Type*} (N : Network V)
+    (σ : N.leaves → Set C) (h : ∃ l, N.Explains σ l) (c : C) :
+    Nat.card (N.firstAppearances σ c) - 1 ≤
+      Nat.card {e : V × V // N.graph.Adj e.1 e.2 ∧ ¬ N.support.Adj e.1 e.2} := by
+  classical
+  let := N.finite
+  let A := N.admissible σ c
+  let F := N.support.vertexInduced A
+  let G := N.graph.vertexInduced A
+  have closed {u v : V} (e : N.support.Adj u v) (hu : u ∈ A) : v ∈ A :=
+    fun w p ↦ hu w (p.head e)
+  have inside {u v : V} (p : ReflTransGen N.support.Adj u v) : ∀ hu : u ∈ A,
+      ∃ hv : v ∈ A, ReflTransGen F.Adj ⟨u, hu⟩ ⟨v, hv⟩ := by
+    induction p with
+    | refl => exact fun hu ↦ ⟨hu, .refl⟩
+    | tail _ e ih =>
+      intro hu
+      obtain ⟨hw, p⟩ := ih hu
+      exact ⟨closed e hw, p.tail e⟩
+  have parent (u v w : A) (eu : F.Adj u w) (ev : F.Adj v w) : u = v := by
+    have hn : w.val ≠ N.root := fun he ↦ N.tree.2.1 u.val (he ▸ eu)
+    exact Subtype.ext ((N.tree.2.2.1 w.val hn).unique eu ev)
+  obtain ⟨o, allLeaves⟩ := (N.exists_explains_iff σ).1 h c
+  have cover (a : A) : ∃ x, ReflTransGen F.Adj a x ∧ ReflTransGen G.Adj o x := by
+    obtain ⟨w, p⟩ := N.leaf_below a.val
+    obtain ⟨hw, q⟩ := inside p a.property
+    obtain ⟨_, t⟩ := allLeaves w (a.property w p)
+    exact ⟨⟨w.val, hw⟩, q, t⟩
+  have bound := (N.tree.1.vertexInduced A).card_sources_le_extraEdges_add_one
+    parent o (fun a _ ↦ cover a)
+  let src (a : N.firstAppearances σ c) : {w : A // ∀ u, ¬ F.Adj u w} :=
+    ⟨⟨a.val, a.property.1⟩, fun u e ↦ a.property.2 u.val e u.property⟩
+  have inj : Function.Injective src := fun _ _ he ↦ Subtype.ext
+    (congrArg (fun a : {w : A // ∀ u, ¬ F.Adj u w} ↦ a.val.val) he)
+  let emb (e : {uv : A × A // G.Adj uv.1 uv.2 ∧ ¬ F.Adj uv.1 uv.2}) :
+      {uv : V × V // N.graph.Adj uv.1 uv.2 ∧ ¬ N.support.Adj uv.1 uv.2} :=
+    ⟨(e.val.1.val, e.val.2.val), e.property⟩
+  have injE : Function.Injective emb := by
+    intro a b he
+    apply Subtype.ext
+    exact Prod.ext (Subtype.ext (congrArg (fun x ↦ x.val.1) he))
+      (Subtype.ext (congrArg (fun x ↦ x.val.2) he))
+  have hA := Nat.card_le_card_of_injective src inj
+  have hE := Nat.card_le_card_of_injective emb injE
+  omega
 
 end Network
 
