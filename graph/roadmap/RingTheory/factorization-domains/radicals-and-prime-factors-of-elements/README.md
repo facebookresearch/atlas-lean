@@ -1,6 +1,6 @@
 # Radicals and prime factors of elements
 
-Factoring an element records both its prime divisors and their multiplicities. The radical keeps the divisors and drops the multiplicities. Normalization specifies which representative of each associate class enters the product.
+For a nonzero element, its radical is the product of one normalized representative from each prime associate class in its factorization, regardless of multiplicity. At zero the factor set is empty by convention, so the radical is one.
 
 ## Factors and their product
 
