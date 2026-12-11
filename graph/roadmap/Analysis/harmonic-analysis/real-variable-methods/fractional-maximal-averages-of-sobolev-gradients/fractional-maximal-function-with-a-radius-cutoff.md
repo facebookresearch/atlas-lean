@@ -14,6 +14,7 @@ The balls are open and centered at $x$, and $|B(x,r)|$ is their Lebesgue volume.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Spatial mean](../../../function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md): take the Lebesgue mean of $|f|$ on each positive-radius ball before multiplying by $r^\alpha$.
 
 ## Sources
 
