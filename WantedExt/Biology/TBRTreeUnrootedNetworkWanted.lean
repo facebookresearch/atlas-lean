@@ -60,14 +60,27 @@ public theorem_wanted displayedTrees_distance_le {n r : ℕ} (N T S : Network (F
     (hN : N.val.surplus = r) (hT : T.val.surplus = 0) (hS : S.val.surplus = 0)
     (hdT : Displays N T) (hdS : Displays N S) : distance T S ≤ r
 
-/-- For proper networks `N,M` on `n` taxa in tiers `r ≥ s`, their TBR distance is at most `r`
-plus the distance between any trees `T,S` displayed by `N,M`, respectively. Thus it is bounded
-by `r` plus the minimum over the pairs of displayed trees.
-Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.8. -/
+/-- For proper networks `N,M` on a nonempty set of `n` taxa in tiers `r ≥ s`, there are trees
+`T,S` displayed by `N,M`, respectively, whose finite TBR distance `d` is minimal among all such
+pairs. The network distance is at most `d + r`. The nonempty taxon set excludes leafless networks.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.8 and §5 (connectivity). -/
+public theorem_wanted network_distance_le_min_displayedPair {n r s : ℕ} (N M : Network (Fin n))
+    (hn : 0 < n) (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hrs : s ≤ r) :
+    ∃ (T S : Network (Fin n)) (d : ℕ), T.val.surplus = 0 ∧ S.val.surplus = 0 ∧
+      Displays N T ∧ Displays M S ∧ distance T S = d ∧
+      (∀ A B : Network (Fin n), A.val.surplus = 0 → B.val.surplus = 0 →
+        Displays N A → Displays M B → (d : ℕ∞) ≤ distance A B) ∧ distance N M ≤ (d : ℕ∞) + r
+
+/-- For proper networks `N,M` on a nonempty set of `n` taxa in tiers `r ≥ s`, their TBR distance
+is at most `r` plus the distance between any trees `T,S` displayed by `N,M`, respectively.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Corollary 4.8 (pointwise consequence). -/
 public theorem_wanted network_distance_le_displayedPair {n r s : ℕ} (N M T S : Network (Fin n))
-    (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hrs : s ≤ r)
+    (hn : 0 < n) (hN : N.val.surplus = r) (hM : M.val.surplus = s) (hrs : s ≤ r)
     (hT : T.val.surplus = 0) (hS : S.val.surplus = 0) (hdT : Displays N T)
-    (hdS : Displays M S) : distance N M ≤ distance T S + r
+    (hdS : Displays M S) : distance N M ≤ distance T S + r := by
+  obtain ⟨_, _, _, _, _, _, _, _, least, bound⟩ :=
+    ❰network_distance_le_min_displayedPair❱ N M hn hN hM hrs
+  exact bound.trans (add_le_add (least T S hT hS hdT hdS) le_rfl)
 
 /-- If proper networks `N,M` in tiers `r ≥ s` on the same `n` taxa display a common tree `T`,
 their distance is at most `r`.
@@ -112,7 +125,8 @@ def PresentsNetwork {n : ℕ} (t : ℕ × List (ℕ × ℕ) × List ℕ) (N : Ne
 /-- For fixed `r`, a bitstring is accepted if it decodes to the common taxon count, two
 vertex counts with edge lists and leaf lists in taxon order, and a bound `k`, presenting proper
 networks of tier `r` at full-space TBR distance at most `k`. Distinct list positions may represent
-parallel edges; malformed inputs are rejected.
+parallel edges. Decoding failures and invalid network presentations are rejected. Natural-number
+payloads need not be canonical: a successfully decoded one is tested by its value, not its bits.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, Theorem 7.3 (fixed-tier distance problem);
 the bitstring threshold language is the decision formulation used here. -/
 noncomputable def fixedTierDistanceLanguage (r : ℕ) : Cslib.Complexity.DecisionProblem := by

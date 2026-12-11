@@ -51,3 +51,16 @@ example : burl.surplus = 1 := by
 example {X : Type} {k : ℕ} {N T : Network X} (h : Sequence (fun _ => True) k N T)
     (hT : T.val.surplus = 0) (hN : N.val.surplus = k) : Sequence (· = .delete) k N T :=
   h.deletions_of_tight (by rw [hT, zero_add, hN])
+
+-- In the tree-first orientation, reversing a shortest path starts the deletion sequence at N.
+example {n r : ℕ} {T N : Network (Fin n)} (tree : T.val.surplus = 0)
+    (tier : N.val.surplus = r) (h : distance T N = r) : Displays N T :=
+  displays_of_deletions ((tree_distance_eq_iff_deletions tree tier).mp h)
+
+-- A vertical step gives distance one even when read against its generating orientation.
+example {X : Type} {N M : Network X} (h : Step .add N M) : distance N M = 1 := by
+  rw [distance_comm]
+  have tiers : M.val.surplus = N.val.surplus + ((1 : ℕ) : ℤ) := h.surplus_eq
+  apply (distance_eq_iff_deletions tiers).2
+  exact .cons rfl (show Step .delete M N from h)
+    (.nil ⟨Equiv.refl _, Equiv.refl _, fun _ => rfl, fun _ => Or.inl ⟨rfl, rfl⟩⟩)

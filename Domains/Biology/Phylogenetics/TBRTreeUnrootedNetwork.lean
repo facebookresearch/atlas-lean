@@ -33,9 +33,11 @@ open EndpointMapMultigraph
 have distinct identities. This presentation also admits the incomplete graphs during surgery.
 Sources: Janssen and Klawitter, arXiv:1906.04468v2, §2 (phylogenetic networks, suboperations). -/
 structure Diagram (X : Type) where
-  /-- The finite endpoint-map multigraph. -/
+  /-- The finite undirected multigraph, with distinct identities for parallel edges.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, §2 (phylogenetic networks). -/
   graph : FiniteMultigraph
-  /-- Vertex designated by each taxon. -/
+  /-- The vertex carrying each taxon label; this map bijects onto the leaves in a proper network.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, §2 (phylogenetic networks). -/
   label : X → graph.Vertex
 
 namespace Diagram
@@ -304,16 +306,17 @@ private theorem emb_of_iso {X : Type} {A B : Diagram X} (h : A.Iso B) : A.Subgra
   obtain ⟨v, e, hl, he⟩ := h
   exact ⟨v.toEmbedding, e.toEmbedding, hl, he⟩
 
-private theorem emb_of_iso_rev {X : Type} {A B : Diagram X} (h : A.Iso B) :
-    B.SubgraphEmbedding A := by
+private theorem iso_symm {X : Type} {A B : Diagram X} (h : A.Iso B) : B.Iso A := by
   obtain ⟨v, e, hl, he⟩ := h
-  refine ⟨v.symm.toEmbedding, e.symm.toEmbedding, fun x => ?_, fun b => ?_⟩
-  · exact v.symm_apply_eq.mpr (hl x).symm
-  · obtain ⟨a, rfl⟩ := e.surjective b
-    simp only [Equiv.toEmbedding_apply, Equiv.symm_apply_apply]
-    rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · exact Or.inl ⟨v.symm_apply_eq.mpr h₁.symm, v.symm_apply_eq.mpr h₂.symm⟩
-    · exact Or.inr ⟨v.symm_apply_eq.mpr h₂.symm, v.symm_apply_eq.mpr h₁.symm⟩
+  refine ⟨v.symm, e.symm, fun x => v.symm_apply_eq.mpr (hl x).symm, fun b => ?_⟩
+  obtain ⟨a, rfl⟩ := e.surjective b
+  rw [e.symm_apply_apply]
+  rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · exact Or.inl ⟨v.symm_apply_eq.mpr h₁.symm, v.symm_apply_eq.mpr h₂.symm⟩
+  · exact Or.inr ⟨v.symm_apply_eq.mpr h₂.symm, v.symm_apply_eq.mpr h₁.symm⟩
+
+private theorem emb_of_iso_rev {X : Type} {A B : Diagram X} (h : A.Iso B) :
+    B.SubgraphEmbedding A := emb_of_iso (iso_symm h)
 
 private theorem emb_insert {X : Type} (A : Diagram X) (u v : A.graph.Vertex) :
     A.SubgraphEmbedding (A.insertEdge u v) := by
@@ -325,9 +328,42 @@ private def endpointsMatch {X : Type} (A B : Diagram X) (v : A.graph.Vertex → 
   (v (A.graph.end₁ t) = B.graph.end₁ (e t) ∧ v (A.graph.end₂ t) = B.graph.end₂ (e t)) ∨
     (v (A.graph.end₁ t) = B.graph.end₂ (e t) ∧ v (A.graph.end₂ t) = B.graph.end₁ (e t))
 
+-- A subdivision whose edge is in the image lifts the vertex map by `Option.map`. The only
+-- adjustment to the lifted edge map interchanges the two new segments when the edge is reversed.
+private theorem segmentPermutation {X : Type} {A B : Diagram X}
+    (v : A.graph.Vertex → B.graph.Vertex) (e : A.graph.Edge → B.graph.Edge)
+    (inj : Function.Injective e) (he : ∀ t, endpointsMatch A B v e t) (a : A.graph.Edge) :
+    ∃ p : Equiv.Perm (Option B.graph.Edge), ∀ t,
+      endpointsMatch (A.subdivide a) (B.subdivide (e a)) (Option.map v)
+        (fun z => p (Option.map e z)) t := by
+  classical
+  rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · refine ⟨Equiv.refl _, ?_⟩
+    intro t
+    cases t with
+    | none => exact Or.inl ⟨rfl, congrArg some h₂⟩
+    | some t =>
+      by_cases ht : t = a
+      · subst t
+        simpa [endpointsMatch, Diagram.subdivide] using h₁
+      · have ht' : e t ≠ e a := fun hg => ht (inj hg)
+        simpa [endpointsMatch, Diagram.subdivide, ht, ht'] using he t
+  · let p := Equiv.swap (none : Option B.graph.Edge) (some (e a))
+    refine ⟨p, ?_⟩
+    intro t
+    cases t with
+    | none => simpa [endpointsMatch, Diagram.subdivide, p] using h₂
+    | some t =>
+      by_cases ht : t = a
+      · subst t
+        simpa [endpointsMatch, Diagram.subdivide, p] using h₁
+      · have ht' : e t ≠ e a := fun hg => ht (inj hg)
+        have hs : p (some (e t)) = some (e t) :=
+          Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using ht')
+        simpa [endpointsMatch, Diagram.subdivide, ht, ht', hs] using he t
+
 -- Subdividing an edge outside the embedded image needs no change in the source. If the edge is
--- in the image, subdivide its preimage once. The two segment names are interchanged if the
--- embedding reverses the chosen edge.
+-- in the image, subdivide its preimage once.
 private theorem emb_subdivide {X : Type} {A B : Diagram X} (h : A.SubgraphEmbedding B)
     (b : B.graph.Edge) : ∃ A',
     (A' = A ∨ ∃ a, A' = A.subdivide a) ∧ A'.SubgraphEmbedding (B.subdivide b) := by
@@ -338,33 +374,8 @@ private theorem emb_subdivide {X : Type} {A B : Diagram X} (h : A.SubgraphEmbedd
     refine ⟨A.subdivide a, Or.inr ⟨a, rfl⟩, ?_⟩
     have labs : ∀ x, v.optionMap ((A.subdivide a).label x) = (B.subdivide (e a)).label x :=
       fun x => congrArg some (hl x)
-    rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · refine ⟨v.optionMap, e.optionMap, labs, ?_⟩
-      intro t
-      change endpointsMatch (A.subdivide a) (B.subdivide (e a)) (Option.map v) (Option.map e) t
-      cases t with
-      | none => exact Or.inl ⟨rfl, congrArg some h₂⟩
-      | some t =>
-        by_cases ht : t = a
-        · subst t
-          simpa [endpointsMatch, Diagram.subdivide] using h₁
-        · have ht' : e t ≠ e a := fun hg => ht (e.injective hg)
-          simpa [endpointsMatch, Diagram.subdivide, ht, ht'] using he t
-    · let perm := Equiv.swap (none : Option B.graph.Edge) (some (e a))
-      refine ⟨v.optionMap, e.optionMap.trans perm.toEmbedding, labs, ?_⟩
-      intro t
-      change endpointsMatch (A.subdivide a) (B.subdivide (e a)) (Option.map v)
-        (fun z => perm (Option.map e z)) t
-      cases t with
-      | none => simpa [endpointsMatch, Diagram.subdivide, perm] using h₂
-      | some t =>
-        by_cases ht : t = a
-        · subst t
-          simpa [endpointsMatch, Diagram.subdivide, perm] using h₁
-        · have ht' : e t ≠ e a := fun hg => ht (e.injective hg)
-          have hs : perm (some (e t)) = some (e t) :=
-            Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using ht')
-          simpa [endpointsMatch, Diagram.subdivide, ht, ht', hs] using he t
+    obtain ⟨p, hp⟩ := segmentPermutation (A := A) (B := B) v e e.injective he a
+    exact ⟨v.optionMap, e.optionMap.trans p.toEmbedding, labs, hp⟩
   · refine ⟨A, Or.inl rfl, v.trans Function.Embedding.some, e.trans Function.Embedding.some,
       fun x => congrArg some (hl x), fun a => ?_⟩
     have ha : e a ≠ b := fun hh => hb ⟨a, hh⟩
@@ -461,5 +472,110 @@ theorem iso_of_displays_of_tier_eq {X : Type} {N M : Network X}
     have he' := (Fintype.bijective_iff_injective_and_card e).2 ⟨e.injective, ce⟩
     exact ⟨Equiv.ofBijective v hv, Equiv.ofBijective e he', hl, he⟩
   · omega
+
+private theorem iso_trans {X : Type} {A B C : Diagram X} (h : A.Iso B) (j : B.Iso C) :
+    A.Iso C := by
+  obtain ⟨v, e, hl, he⟩ := h
+  obtain ⟨w, f, hm, hf⟩ := j
+  refine ⟨v.trans w, e.trans f, fun x => (congrArg w (hl x)).trans (hm x), fun a => ?_⟩
+  rcases he a with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rcases hf (e a) with ⟨g₁, g₂⟩ | ⟨g₁, g₂⟩
+  · exact Or.inl ⟨(congrArg w h₁).trans g₁, (congrArg w h₂).trans g₂⟩
+  · exact Or.inr ⟨(congrArg w h₁).trans g₁, (congrArg w h₂).trans g₂⟩
+  · exact Or.inr ⟨(congrArg w h₁).trans g₂, (congrArg w h₂).trans g₁⟩
+  · exact Or.inl ⟨(congrArg w h₁).trans g₂, (congrArg w h₂).trans g₁⟩
+
+-- Carry the two subdivision sites across the vertex and edge bijections. Each lifted vertex
+-- bijection sends the fresh vertex to the fresh vertex, so the final connecting edge also lifts.
+private theorem attaches_source_iso {X : Type} {A B C : Diagram X} (h : A.Iso B)
+    (hAC : A.Attaches C) : B.Attaches C := by
+  obtain ⟨v, e, hl, he⟩ := h
+  obtain ⟨a, b, hi⟩ := hAC
+  obtain ⟨p, hp⟩ := segmentPermutation (A := A) (B := B) v e e.injective he a
+  let v₁ := v.optionCongr
+  let e₁ := e.optionCongr.trans p
+  obtain ⟨q, hq⟩ := segmentPermutation (A := A.subdivide a) (B := B.subdivide (e a))
+    v₁ e₁ e₁.injective hp b
+  let e₂ := e₁.optionCongr.trans q
+  refine ⟨e a, e₁ b, iso_trans (iso_symm ?_) hi⟩
+  refine ⟨v₁.optionCongr, e₂.optionCongr, fun x => congrArg (fun z => some (some z)) (hl x), ?_⟩
+  intro t
+  cases t with
+  | none => exact Or.inl ⟨rfl, rfl⟩
+  | some t => exact hq t
+
+private theorem attaches_target_iso {X : Type} {A B C : Diagram X} (h : A.Attaches B)
+    (i : B.Iso C) : A.Attaches C := by
+  obtain ⟨a, b, j⟩ := h
+  exact ⟨a, b, iso_trans j i⟩
+
+private theorem attachesLeaf_target_iso {X : Type} {A B C : Diagram X} {x : X}
+    (h : A.AttachesLeaf B x) (i : B.Iso C) : A.AttachesLeaf C x := by
+  obtain ⟨isolated, a, j⟩ := h
+  exact ⟨isolated, a, iso_trans j i⟩
+
+private theorem step_of_iso {X : Type} {i : Kind} {A B C : Network X} (h : A.val.Iso B.val)
+    (s : Step i B C) : Step i A C := by
+  cases i with
+  | add => exact attaches_source_iso (iso_symm h) s
+  | delete => exact attaches_target_iso s (iso_symm h)
+  | move =>
+    obtain ⟨D, loopless, hD⟩ := s
+    refine ⟨D, loopless, ?_⟩
+    rcases hD with ⟨hB, hC⟩ | ⟨x, hB, hC⟩
+    · exact Or.inl ⟨attaches_target_iso hB (iso_symm h), hC⟩
+    · exact Or.inr ⟨x, attachesLeaf_target_iso hB (iso_symm h), hC⟩
+
+private theorem step_inverse {X : Type} {i : Kind} {A B : Network X} (s : Step i A B) :
+    ∃ j, Step j B A := by
+  cases i with
+  | add => exact ⟨.delete, s⟩
+  | delete => exact ⟨.add, s⟩
+  | move =>
+    obtain ⟨D, loopless, hD⟩ := s
+    refine ⟨.move, D, loopless, ?_⟩
+    rcases hD with ⟨hA, hB⟩ | ⟨x, hA, hB⟩
+    · exact Or.inl ⟨hB, hA⟩
+    · exact Or.inr ⟨x, hB, hA⟩
+
+private theorem snoc_step {X : Type} {k : ℕ} {A B C : Network X} {i : Kind}
+    (path : Sequence (fun _ => True) k A B) (s : Step i B C) :
+    Sequence (fun _ => True) (k + 1) A C := by
+  induction path with
+  | nil h =>
+    exact .cons trivial (step_of_iso h s)
+      (.nil ⟨Equiv.refl _, Equiv.refl _, fun _ => rfl, fun _ => Or.inl ⟨rfl, rfl⟩⟩)
+  | cons _ first _ ih => exact .cons trivial first (ih s)
+
+private theorem reverse_sequence {X : Type} {k : ℕ} {A B : Network X}
+    (h : Sequence (fun _ => True) k A B) : Sequence (fun _ => True) k B A := by
+  induction h with
+  | nil i => exact .nil (iso_symm i)
+  | cons _ s _ ih =>
+    obtain ⟨_, inv⟩ := step_inverse s
+    exact snoc_step ih inv
+
+/-- The TBR distance between proper binary networks on the same taxa is symmetric, including
+when there is no path: reversing a sequence reverses each addition into a deletion, each deletion
+into an addition, and each relocation into a relocation of the same kind.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, §2 (TBR; sequences and distances). -/
+theorem distance_comm {X : Type} (N M : Network X) : distance N M = distance M N := by
+  classical
+  by_cases h : ∃ k, Sequence (fun _ => True) k N M
+  · have j : ∃ k, Sequence (fun _ => True) k M N := h.imp fun _ => reverse_sequence
+    simp only [distance, dif_pos h, dif_pos j, ENat.natCast_inj]
+    exact Nat.le_antisymm (Nat.find_min' h (reverse_sequence (Nat.find_spec j)))
+      (Nat.find_min' j (reverse_sequence (Nat.find_spec h)))
+  · have j : ¬ ∃ k, Sequence (fun _ => True) k M N := fun p =>
+      h (p.imp fun _ => reverse_sequence)
+    simp only [distance, dif_neg h, dif_neg j]
+
+/-- For a tree `T` and a proper network `N` of tier `r` on the same taxa, the tree-first distance
+`d(T,N)` equals `r` exactly when `r` legal edge deletions take `N` to `T`.
+Sources: Janssen and Klawitter, arXiv:1906.04468v2, Lemma 4.5 (distance–deletion equivalence). -/
+theorem tree_distance_eq_iff_deletions {X : Type} {T N : Network X} {r : ℕ}
+    (hT : T.val.surplus = 0) (hN : N.val.surplus = r) :
+    distance T N = r ↔ Sequence (· = .delete) r N T := by
+  rw [distance_comm T N]
+  exact distance_eq_iff_deletions (by rw [hT, zero_add, hN])
 
 end Phylogenetics.UnrootedTBR
