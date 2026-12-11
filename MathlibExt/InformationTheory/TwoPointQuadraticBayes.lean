@@ -25,7 +25,10 @@ at least $\|u-v\|^2(1-\mathrm{TV}(p,q))/4$. Values of the estimator at impossibl
 do not affect the risk.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §31.1, Remark 31.1, p. 595, for finite observations and quadratic loss.
+of August 16, 2024, §31.1, Remark 31.1, p. 595, and (7.7), p. 117. For Euclidean parameters the
+remark gives the posterior mean, its two-point quadratic Bayes risk and the total variation
+lower bound. Here these formulas are proved for finite observations and parameters in any real
+inner product space.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem two_point_quadratic_bayes {X E : Type*} [Fintype X] [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (u v : E) (p q : X → ℝ) (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
