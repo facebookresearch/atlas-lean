@@ -27,8 +27,22 @@ example : ¬ FeasibleOn (fun _ : Unit => ({∅} : Finset (Finset Bool))) {false}
   rintro ⟨c, -⟩
   exact Fin.elim0 (c ⟨false, by decide⟩)
 
-example : FeasibleOn (fun _ : Unit => ({∅} : Finset (Finset Bool))) ∅ 0 := by
-  refine ⟨fun x => (Finset.notMem_empty x.val x.property).elim, fun _ _ b => Fin.elim0 b,
-    fun _ b => Fin.elim0 b⟩
+private def mixed : Bool → Finset (Finset Bool)
+  | false => {∅}
+  | true => ∅
+
+-- With no active taxa there is no occupied color, even when the bound is positive.
+example : FeasibleOn mixed ∅ 0 ∧ FeasibleOn mixed ∅ 1 := by
+  have h : FeasibleOn mixed ∅ 0 :=
+    ⟨fun x => (Finset.notMem_empty x.val x.property).elim, fun _ _ b => Fin.elim0 b,
+      fun _ b => Fin.elim0 b⟩
+  exact ⟨h, h.mono_bound (by decide)⟩
+
+-- Once a color is occupied, the empty system cannot match the other system's side.
+example : ¬ FeasibleOn mixed {false} 1 := by
+  intro h
+  obtain ⟨B, hB, -⟩ := (feasibleOn_one_iff _ _).mp h (Finset.singleton_nonempty false)
+    false true ∅ (by decide)
+  exact Finset.notMem_empty B hB
 
 end

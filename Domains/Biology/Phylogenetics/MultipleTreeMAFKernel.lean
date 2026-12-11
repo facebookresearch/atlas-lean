@@ -23,9 +23,9 @@ on the connecting path in one direction, and the components of the cut edge in t
 The split formulation thus works on the original taxa throughout, including after restriction.
 
 The quartet below distinguishes the consecutive-parent test of §2 from a simple-path test. It
-refutes the reverse implication of Lemma 2 for the former, not a chain rule that requires a
-simple path. The independent subtree result uses the common *attachment*, not just the
-unrooted topology on the pruned taxa.
+refutes the reduced-to-full implication of Lemma 2 for the consecutive-parent test, not a chain
+rule that requires a simple path. The subtree result uses the common *attachment*, not just
+the unrooted topology on the pruned taxa.
 -/
 
 @[expose] public section
@@ -280,7 +280,7 @@ quartets, Semple and Steel, *Phylogenetics* (2003), Corollary 6.3.8. -/
 theorem iso_of_oneBlock [Nonempty X] (T : I → UnrootedBinaryTree X)
     (h : FeasibleOn (fun i => sides (T i)) univ 1) (i j : I) : (T i).Iso (T j) := by
   obtain ⟨a⟩ := ‹Nonempty X›
-  have hm := (feasibleOn_one_iff _ _).mp h
+  have hm := (feasibleOn_one_iff _ _).mp h ⟨a, mem_univ a⟩
   have go (u v : I) (x y z w : X) (hq : DisplaysQuartet (T u) x y z w) :
       DisplaysQuartet (T v) x y z w := by
     obtain ⟨A, hA, hx, hy, hz, hw⟩ := hq
@@ -301,7 +301,7 @@ private abbrev tripodSides : List (Finset (Fin 4)) :=
 
 private theorem reduced_one : FeasibleOn (fun i => sides (quartet i)) kept 1 := by
   apply (feasibleOn_one_iff _ _).mpr
-  intro _ j A _
+  intro _ _ j A _
   have hcover : ∀ D : Finset (Fin 4), ∃ B ∈ tripodSides, ∀ x ∈ kept, (x ∈ D ↔ x ∈ B) := by
     decide
   obtain ⟨B, hmem, htrace⟩ := hcover A
@@ -345,26 +345,6 @@ theorem quartet_chain_counterexample :
     rw [parents true] at hp
     exact (spine_check _).2 hp
 
-private theorem display_cross {T : UnrootedBinaryTree X} {a b c d : X}
-    (h : DisplaysQuartet T a b c d) : a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by
-  obtain ⟨_, _, ha, hb, hc, hd⟩ := h
-  exact ⟨fun e => hc (e ▸ ha), fun e => hd (e ▸ ha), fun e => hc (e ▸ hb), fun e => hd (e ▸ hb)⟩
-
-private theorem display_degenerate (T : UnrootedBinaryTree X) {a b c d : X}
-    (hn : ¬ [a, b, c, d].Nodup) (h : a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d) :
-    DisplaysQuartet T a b c d := by
-  obtain ⟨hac, had, hbc, hbd⟩ := h
-  by_cases hab : a = b
-  · subst b
-    exact ⟨{a}, singleton_side T a, by simp, by simp, by simpa using hac.symm,
-      by simpa using had.symm⟩
-  · have hcd : c = d := by
-      by_contra hcd
-      exact hn (by simp [hab, hac, had, hbc, hbd, hcd])
-    subst d
-    exact ⟨{c}ᶜ, compl_mem_edgeSplits (singleton_side T c), by simpa using hac,
-      by simpa using hbc, by simp, by simp⟩
-
 open Domains.Biology.Phylogenetics.TaxonCoverageDecisiveness (induced)
 
 /-- **The quartet obstruction for agreement forests as actual partitions.** The two labelled
@@ -389,12 +369,29 @@ theorem quartet_partition_obstruction :
       exact (card_le_one.mp hc M hM L hL) ▸ hx
     subst L
     apply not_iso_quartet
-    apply iso_of_displaysQuartet_iff 0
-    intro x y z
-    by_cases hd : [x, y, z, (0 : Fin 4)].Nodup
-    · exact hag.1 _ hL x (mem_univ _) y (mem_univ _) z (mem_univ _) 0 (mem_univ _) hd
-    · exact ⟨fun h => display_degenerate _ hd (display_cross h),
-        fun h => display_degenerate _ hd (display_cross h)⟩
+    apply iso_of_induces_iff
+    intro q hq ρ hρ
+    have hq₀ : (quartets : Finset (Finset (Fin 4))) = {univ} := by decide
+    rw [hq₀, mem_singleton] at hq
+    subst q
+    have matchResolution (a b c d : Fin 4) (hd : [a, b, c, d].Nodup)
+        (hall : ({a, b, c, d} : Finset (Fin 4)) = univ) :
+        Induces (quartet false) univ {{a, b}, {c, d}} ↔
+          Induces (quartet true) univ {{a, b}, {c, d}} := by
+      have hcross : a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by
+        simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at hd
+        tauto
+      obtain ⟨hac, had, hbc, hbd⟩ := hcross
+      rw [← hall, ← displaysQuartet_iff_induces _ hac had hbc hbd,
+        ← displaysQuartet_iff_induces _ hac had hbc hbd]
+      exact hag.1 _ hL a (mem_univ _) b (mem_univ _) c (mem_univ _) d (mem_univ _) hd
+    have hr : resolutions (univ : Finset (Fin 4)) =
+        {{{0, 1}, {2, 3}}, {{0, 2}, {1, 3}}, {{0, 3}, {1, 2}}} := by decide
+    simp only [hr, mem_insert, mem_singleton] at hρ
+    rcases hρ with rfl | rfl | rfl
+    · exact matchResolution 0 1 2 3 (by decide) (by decide)
+    · exact matchResolution 0 2 1 3 (by decide) (by decide)
+    · exact matchResolution 0 3 1 2 (by decide) (by decide)
   · let : Nonempty (↑kept) := ⟨⟨0, by decide⟩⟩
     refine ⟨Finpartition.indiscrete (univ_nonempty (α := ↑kept)).ne_empty, ?_, ?_, ?_⟩
     · rw [Finpartition.indiscrete_parts, card_singleton]
