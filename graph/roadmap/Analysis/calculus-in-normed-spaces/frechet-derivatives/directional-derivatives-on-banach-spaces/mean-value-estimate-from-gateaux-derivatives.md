@@ -15,8 +15,9 @@ $$
 ## Proof depends on
 
 - [Gâteaux derivative on an open subset of a Banach space](gateaux-derivative-on-a-banach-space.md): for the path $g(t)=f(y+t(x-y))$ the difference quotient is the line quotient for $f$ in the single fixed direction $x-y$, so $g'(t)=D_G f(z_t)(x-y)$.
-- [Endpoint bound for a path with bounded derivative on the unit interval](endpoint-bound-for-a-path-with-bounded-derivative.md): apply the path bound with derivative norm at most $M\|x-y\|$.
+- [Mean-value bound for a continuously differentiable Banach-valued path](mean-value-bound-for-a-continuously-differentiable-path.md): this is the path estimate cited in the source. For the restriction along the segment only a bounded derivative is known; the within-interval version in Sources applies without assuming continuity of that derivative.
 
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=12), §13.3, Theorem 13.10 and its segment restriction, pp. 389–390; compare Theorem 13.4, p. 385.
+- [Pinned Mathlib interval mean-value bound](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/MeanValue.lean#L326 "norm_image_sub_le_of_norm_deriv_le_segment'"): the derivative need only exist within the interval and satisfy a finite bound; continuous differentiability and completeness of the target are not required.
