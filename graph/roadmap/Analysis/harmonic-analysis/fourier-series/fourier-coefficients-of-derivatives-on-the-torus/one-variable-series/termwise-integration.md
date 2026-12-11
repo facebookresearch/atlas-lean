@@ -6,7 +6,7 @@ Up to the choice of an additive constant $C$, an indefinite integral of $f$ is
 
 $$F(t)=\frac{a_0}{2}t+C+\sum_{n=1}^{\infty}\left(\frac{a_n}{q_n}\sin(q_nt)-\frac{b_n}{q_n}\cos(q_nt)\right).$$
 
-Here $F$ is continuous on the whole real line: $F(t)-F(0)=\int_0^t f(u)\,du$. Its derivative equals $f(t)$ at every continuity point of $f$. The nonconstant modes are periodic, so $F$ is $2L$-periodic exactly when $a_0=0$.
+Here $F$ is continuous on the whole real line: $F(t)-F(0)=\int_0^t f(u)\,du$. Its derivative equals $f(t)$ at every continuity point of $f$. The nonconstant modes are periodic, so $F$ is $2L$-periodic when $a_0=0$.
 
 ## Depends on
 
