@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SingularHomology.Sphere.Degree
-public import Mathlib.Analysis.Normed.Module.Normalize
+public import MathlibExt.Topology.Sphere.ChordHomotopy
 import Mathlib.Tactic
 
 /-!
@@ -34,73 +34,6 @@ open scoped unitInterval
 noncomputable section
 
 namespace AlgebraicTopology.SphereCoincidence
-
-section Chord
-
-variable {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace X]
-
-local notation "S" => Metric.sphere (0 : E) 1
-
-private def unitMap (v : C(X, E)) (h : ∀ x, v x ≠ 0) : C(X, S) where
-  toFun x := ⟨NormedSpace.normalize (v x), mem_sphere_zero_iff_norm.mpr (norm_normalize (h x))⟩
-  continuous_toFun := Continuous.subtype_mk
-    ((v.continuous.norm.inv₀ fun x ↦ norm_ne_zero_iff.mpr (h x)).smul v.continuous) _
-
-private def chord (f g : C(X, S)) : C(I × X, E) where
-  toFun z := AffineMap.lineMap (f z.2 : E) (g z.2 : E) (z.1 : ℝ)
-  continuous_toFun := by simp only [AffineMap.lineMap_apply_module]; fun_prop
-
-private lemma chord_ne_zero (f g : C(X, S)) (h : ∀ x, g x ≠ -f x) (z : I × X) :
-    chord f g z ≠ 0 := by
-  intro hz
-  have hs := lineMap_mem_segment ℝ (f z.2 : E) (g z.2 : E) z.1.prop
-  change chord f g z ∈ _ at hs
-  rw [hz, mem_segment_iff_sameRay, zero_sub, sub_zero] at hs
-  apply h z.2; apply Subtype.ext
-  exact ((sameRay_iff_of_norm_eq (by rw [norm_neg, norm_eq_of_mem_sphere,
-    norm_eq_of_mem_sphere])).mp hs).symm
-
-/-- **A homotopy between sphere-valued maps that are nowhere antipodal.**
-Let $f,g:X\to S(E)$ be continuous maps to the unit sphere in a real normed vector space. If
-$g(x)\ne-f(x)$ for every $x$, normalizing the segments from $f(x)$ to $g(x)$ gives a continuous
-homotopy from $f$ to $g$, stationary wherever the two maps agree.
-
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=143),
-author's online edition, §2.2, proof of degree property (g), pp. 134–135, for the normalized
-segment homotopy to the antipodal map. The two-map relative version for normed spaces is derived
-here. -/
-public def chordHomotopyRel (f g : C(X, S)) (h : ∀ x, g x ≠ -f x) :
-    f.HomotopyRel g {x | f x = g x} where
-  toContinuousMap := unitMap (chord f g) (chord_ne_zero f g h)
-  map_zero_left x := by
-    apply Subtype.ext
-    change NormedSpace.normalize (AffineMap.lineMap (f x : E) (g x : E) (0 : ℝ)) = _
-    simp [normalize_eq_self_of_norm_eq_one (norm_eq_of_mem_sphere (f x))]
-  map_one_left x := by
-    apply Subtype.ext
-    change NormedSpace.normalize (AffineMap.lineMap (f x : E) (g x : E) (1 : ℝ)) = _
-    simp [normalize_eq_self_of_norm_eq_one (norm_eq_of_mem_sphere (g x))]
-  prop' t x hx := by
-    change f x = g x at hx
-    apply Subtype.ext
-    change NormedSpace.normalize (AffineMap.lineMap (f x : E) (g x : E) (t : ℝ)) = (f x : E)
-    rw [← hx, AffineMap.lineMap_same_apply,
-      normalize_eq_self_of_norm_eq_one (norm_eq_of_mem_sphere _)]
-
-/-- **Coordinates along the relative sphere homotopy.**
-At time $t$ and point $x$, the sphere homotopy for nowhere-antipodal $f,g$ has ambient value
-$((1-t)f(x)+tg(x))/\lVert(1-t)f(x)+tg(x)\rVert$.
-
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=143),
-author's online edition, §2.2, proof of property (g), pp. 134–135. The formula there has the
-antipodal map as its second endpoint; the two-map formula is derived here. -/
-public theorem chordHomotopyRel_apply (f g : C(X, S)) (h : ∀ x, g x ≠ -f x) (t : I) (x : X) :
-    ((chordHomotopyRel f g h (t, x) : S) : E) =
-      NormedSpace.normalize ((1 - (t : ℝ)) • (f x : E) + (t : ℝ) • (g x : E)) := by
-  change NormedSpace.normalize (AffineMap.lineMap _ _ _) = _
-  rw [AffineMap.lineMap_apply_module]
-
-end Chord
 
 local macro "Sph " n:term:arg : term => `(TopCat.sphere.{0} $n)
 local notation "degree" => reducedSphereDegreeEndomorphism
@@ -148,8 +81,9 @@ with coefficients in the same abelian group $R$. There are distinct points $x,y$
 $g(x)=f(x)$ and $g(y)=-f(y)$. No assumption on the parity of $n$ is needed.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=164),
-author's online edition, §2.2, Exercise 3, p. 155, poses the integral case with $f$ the identity.
-The nonzero-degree comparison map and arbitrary abelian coefficients are derived here. -/
+author's online edition, §2.2, Exercise 3, p. 155, poses the integral case with $f$ the identity
+in positive sphere dimension. The reduced case in dimension zero, the nonzero-degree comparison
+map and arbitrary abelian coefficients are derived here. -/
 public theorem coincidences_of_degree_zero {n : ℕ} (R : AddCommGrpCat.{0}) (f g : Sph n ⟶ Sph n)
     (hf : degree R n f ≠ 0) (hg : degree R n g = 0) :
     ∃ x y, x ≠ y ∧ g x = f x ∧ g y = sphereAntipodalMap n (f y) := by
@@ -169,8 +103,9 @@ group, then for distinct points $x,y$ of the sphere one has $f(x)=x$ and $f(y)=-
 In particular this applies to a self-map of integral degree zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=164),
-author's online edition, §2.2, Exercise 3, p. 155, poses the integral degree-zero assertion.
-The formulation with a nontrivial coefficient group is derived here. -/
+author's online edition, §2.2, Exercise 3, p. 155, poses the integral degree-zero assertion for
+positive-dimensional spheres. The reduced formulation, including dimension zero and nontrivial
+abelian coefficients, is derived here. -/
 public theorem fixed_and_antipodal_of_degree_zero {n : ℕ} (R : AddCommGrpCat.{0}) [Nontrivial R]
     (f : Sph n ⟶ Sph n) (h : degree R n f = 0) :
     ∃ x y, x ≠ y ∧ f x = x ∧ f y = sphereAntipodalMap n y := by
