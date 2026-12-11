@@ -96,6 +96,26 @@ theorem cherry_not_proper : IsNetwork cherry ∧ (fromRel cherry.Adj).IsTree ∧
   have bound := h.1
   omega
 
+private abbrev cherryTaxa : {s : Set (Fin 3) // s.Nontrivial} :=
+  ⟨{v | v ≠ 0}, 1, by decide, 2, by decide, by decide⟩
+
+private def cherryOn : NetworkOn cherryTaxa.val where
+  toDigraph := cherry
+  valid := cherry_network
+  leafSet := by change ∀ v, (∀ w, ¬ cherry.Adj v w) ↔ v ≠ 0; decide
+
+private theorem cherry_binary : IsBinaryNetwork cherry where
+  toIsNetwork := cherry_network
+  binary := by unfold IsHybrid IsSink; decide
+
+-- The same cherry has a singleton-leaf base forest and a support tree on both taxa.
+example : (∃ F, IsSubdivisionForest cherry F ∧
+    ∀ u, ∃! x, (fromRel F.Adj).Reachable u x ∧ x ∈ cherryTaxa.val) ∧
+    ∃ T ≤ cherry, T.IsRootedTree 0 ∧ ∀ v, IsSink T v ↔ v ∈ cherryTaxa.val := by
+  have h : IsForestBased cherry := ⟨cherryPath, cherry_forest⟩
+  exact ⟨(trivialForest_iff cherryOn).1.mp h, exists_supportTree (X := cherryTaxa) cherryOn
+    cherry_binary (by change ∀ r, (∀ u, ¬ cherry.Adj u r) ↔ r = 0; decide) h⟩
+
 /-- The two-root network with arcs `0 → 2,5`, `1 → 3,6`, `2 → 4`, `3 → 4`, `4 → 7`.
 The two unary tree vertices 2 and 3 each have the hybrid 4 as their only child.
 Sources: example derived here from the semi-binary definition of Huber, Moulton & Scholz,
@@ -178,7 +198,7 @@ private theorem certify_cluster {n : ℕ} {X : Type*} (D : Digraph (Fin n)) (lea
       have hwv : v.val < w.val := forward _ _ e
       omega
     rw [ReflTransGen.cases_head_iff, step v x]
-    exact or_congr_right fun _ => exists_congr fun w => and_congr_right fun e => step_ih e
+    exact or_congr_right (exists_congr fun _ => and_congr_right fun e => step_ih e)
 
 /-- The two taxa of the cherry label vertices 1 and 2, respectively.
 Sources: example derived here using Huber, Moulton & Scholz, *Forest-Based Networks* (2022), §2,
@@ -190,7 +210,8 @@ Sources: example derived here using Huber, Moulton & Scholz, *Forest-Based Netwo
 https://doi.org/10.1007/s11538-022-01081-9. -/
 abbrev subdividedLeaf : Bool → Fin 4 := fun x => if x then 3 else 2
 private abbrev C₁ (v : Fin 3) (x : Bool) : Prop := v = 0 ∨ v = cherryLeaf x
-private abbrev C₂ (v : Fin 4) (x : Bool) : Prop := v = 0 ∨ v = subdividedLeaf x ∨ (v = 1 ∧ x = false)
+private abbrev C₂ (v : Fin 4) (x : Bool) : Prop :=
+  v = 0 ∨ v = subdividedLeaf x ∨ (v = 1 ∧ x = false)
 
 /-- The cherry and its one-edge subdivision are arboreal networks on the same two labeled leaves.
 Neither has a bad (hybrid-to-hybrid) arc; their leaf cluster systems agree. There is no vertex
