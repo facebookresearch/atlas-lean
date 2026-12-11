@@ -18,24 +18,24 @@ namespace CSLibExtTest.Logics.Modal.DynamicTopologicalStructure
 open Cslib.Modal
 open scoped Topology
 
-/-- The identity on a topological space, with its topology. -/
-def identity (T : Type) [TopologicalSpace T] : DynamicTopologicalStructure T where
+/-- The identity map of a topological space, with its topology. -/
+def identityStructure (T : Type) [TopologicalSpace T] : DynamicTopologicalStructure T where
   topology := inferInstance
   map := id
   continuous_map := continuous_id
 
--- The identity is a homeomorphism.
-example (T : Type) [TopologicalSpace T] : (identity T).HasHomeomorphism :=
+-- The identity map is a homeomorphism.
+example (T : Type) [TopologicalSpace T] : (identityStructure T).HasHomeomorphism :=
   ⟨Homeomorph.refl T, rfl⟩
 
 /-- A constant map on the discrete two-point space. -/
-def constFalse : DynamicTopologicalStructure Bool where
+def constantStructure : DynamicTopologicalStructure Bool where
   topology := ⊥
   map := fun _ => false
   continuous_map := continuous_const
 
 -- A continuous map that is not injective is not a homeomorphism.
-example : ¬ constFalse.HasHomeomorphism := by
+example : ¬ constantStructure.HasHomeomorphism := by
   rintro ⟨e, he⟩
   have h : e true = e false := by
     rw [he]
