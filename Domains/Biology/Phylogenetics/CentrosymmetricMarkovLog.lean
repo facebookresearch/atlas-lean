@@ -1,0 +1,159 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.LinearAlgebra.Matrix.Centrosymmetric
+public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.RateMatrix
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+/-!
+# Centrosymmetric substitution matrices in Fourier coordinates
+
+The positive block uses one coordinate per complementary pair. The negative block is indexed
+as in the generalized Fourier matrix of Ardiyansyah, Kosta and Roca-Lacostena: reverse both
+of its indices before applying `Matrix.Centrosymmetric.ofBlocks`. A transition from the upper
+half into the lower half is always off the diagonal of the full matrix, even if the local
+indices agree.
+-/
+
+@[expose] public section
+
+namespace Phylogenetics.Centrosymmetric
+
+open Matrix Matrix.Centrosymmetric ProbabilityTheory
+
+variable {n : ℕ}
+
+/-- For real square blocks `U,V` of size `n`, reconstruct the matrix on the `2n` letters
+using the source's negative-block ordering: the aligned negative block is `J V J`.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, proof of Lemma 5.7. -/
+def substitutionMatrix (U V : Matrix (Fin n) (Fin n) ℝ) :=
+  ofBlocks U (V.submatrix Fin.rev Fin.rev)
+
+private theorem upper_sum (U V : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
+    ∑ j, substitutionMatrix U V (.inl i) j = ∑ j, U i j := by
+  rw [Fintype.sum_sum_type]
+  have reindex (f : Fin n → ℝ) : (∑ j, f j.rev) = ∑ j, f j := Fin.revPerm.sum_comp f
+  change (∑ j, (U i j + V i.rev j.rev) / 2) +
+    (∑ j : Fin n, (fun k : Fin n => (U i k - V i.rev k.rev) / 2) j.rev) = _
+  rw [reindex, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+private theorem lower_sum (U V : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
+    ∑ j, substitutionMatrix U V (.inr i) j = ∑ j, U i.rev j := by
+  rw [← upper_sum U V i.rev, Fintype.sum_sum_type, Fintype.sum_sum_type]
+  simp only [substitutionMatrix, ofBlocks, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
+    fromBlocks_apply₂₁, fromBlocks_apply₂₂, of_apply, submatrix_apply, Fin.rev_rev]
+  have reindex (f : Fin n → ℝ) : (∑ j, f j.rev) = ∑ j, f j := Fin.revPerm.sum_comp f
+  rw [add_comm]
+  congr 1 <;> first | apply reindex | symm; apply reindex
+
+/-- For real Fourier blocks `U,V` of size `n` in the source's ordering, the reconstructed
+matrix is a rate matrix exactly when `U` is a rate matrix, `U + J V J` is nonnegative off
+the diagonal, and `U J - J V` is nonnegative at every entry, including equal local indices.
+Sources: derived from the inverse block formula in Ardiyansyah, Kosta and Roca-Lacostena,
+arXiv:2202.05889v2, Lemma 5.7; the cross-half test here is unrestricted. -/
+theorem isRateMatrix_iff (U V : Matrix (Fin n) (Fin n) ℝ) :
+    IsRateMatrix (substitutionMatrix U V) ↔ IsRateMatrix U ∧
+      (∀ i j, i ≠ j → 0 ≤ U i j + V i.rev j.rev) ∧
+      (∀ i j, 0 ≤ U i j.rev - V i.rev j) := by
+  constructor
+  · intro h
+    have hA (i j : Fin n) (hne : i ≠ j) :=
+      h.nonneg_of_ne (i := Sum.inl i) (j := Sum.inl j) (fun e => hne (Sum.inl.inj e))
+    have hB (i j : Fin n) :=
+      h.nonneg_of_ne (i := Sum.inl i) (j := Sum.inr j) (by simp)
+    simp [substitutionMatrix, ofBlocks] at hA hB
+    refine ⟨⟨?_, fun i => (upper_sum U V i) ▸ h.sum_row (.inl i)⟩, ?_, ?_⟩
+    · intro i j hn
+      have ha := hA i j hn
+      have hb := hB i j.rev
+      simp only [Fin.rev_rev] at hb
+      linarith
+    · intro i j hn
+      linarith [hA i j hn]
+    · intro i j
+      linarith [hB i j]
+  · rintro ⟨hU, hA, hB⟩
+    constructor
+    · intro i j hn
+      rcases i with i | i <;> rcases j with j | j <;>
+        simp only [substitutionMatrix, ofBlocks, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
+          fromBlocks_apply₂₁, fromBlocks_apply₂₂, of_apply, submatrix_apply, Fin.rev_rev]
+      · exact div_nonneg (hA i j (fun h => hn (congrArg Sum.inl h))) (by norm_num)
+      · exact div_nonneg (hB i j) (by norm_num)
+      · simpa using div_nonneg (hB i.rev j.rev) (by norm_num : (0 : ℝ) ≤ 2)
+      · apply div_nonneg _ (by norm_num)
+        simpa using hA i.rev j.rev (fun h => hn (congrArg Sum.inr (Fin.rev_injective h)))
+    · rintro (i | i)
+      · rw [upper_sum, hU.sum_row]
+      · rw [lower_sum, hU.sum_row]
+
+/-- For real Fourier blocks `U,V` of size `n` in the source's ordering, the reconstructed
+matrix is stochastic exactly when `U` is stochastic and both `U + J V J` and `U J - J V`
+are entrywise nonnegative.
+Sources: Ardiyansyah, Kosta and Roca-Lacostena, arXiv:2202.05889v2, Lemma 5.7(2). -/
+theorem rowStochastic_iff (U V : Matrix (Fin n) (Fin n) ℝ) :
+    substitutionMatrix U V ∈ rowStochastic ℝ _ ↔ U ∈ rowStochastic ℝ _ ∧
+      (∀ i j, 0 ≤ U i j + V i.rev j.rev) ∧ (∀ i j, 0 ≤ U i j.rev - V i.rev j) := by
+  simp only [mem_rowStochastic_iff_sum]
+  constructor
+  · rintro ⟨h, hs⟩
+    have hA (i j : Fin n) := h (.inl i) (.inl j)
+    have hB (i j : Fin n) := h (.inl i) (.inr j)
+    simp [substitutionMatrix, ofBlocks] at hA hB
+    refine ⟨⟨?_, fun i => (upper_sum U V i) ▸ hs (.inl i)⟩, ?_, ?_⟩
+    · intro i j
+      have hb := hB i j.rev
+      simp only [Fin.rev_rev] at hb
+      linarith [hA i j]
+    · intro i j
+      linarith [hA i j]
+    · intro i j
+      linarith [hB i j]
+  · rintro ⟨⟨_, hs⟩, hA, hB⟩
+    constructor
+    · rintro (i | i) (j | j) <;>
+        simp only [substitutionMatrix, ofBlocks, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
+          fromBlocks_apply₂₁, fromBlocks_apply₂₂, of_apply, submatrix_apply, Fin.rev_rev]
+      · exact div_nonneg (hA i j) (by norm_num)
+      · exact div_nonneg (hB i j) (by norm_num)
+      · simpa using div_nonneg (hB i.rev j.rev) (by norm_num : (0 : ℝ) ≤ 2)
+      · simpa using div_nonneg (hA i.rev j.rev) (by norm_num : (0 : ℝ) ≤ 2)
+    · rintro (i | i)
+      · rw [upper_sum, hs]
+      · rw [lower_sum, hs]
+
+/-- With `U = 0` and `V = E₂₁` of size two (one-based indices), `U` is a rate matrix and
+all the diagonal and unequal-index tests printed in Lemma 5.7(3) hold. Nevertheless the
+reconstructed matrix has entry `(1,3) = -1/2`, so it is not a rate matrix.
+Sources: counterexample derived here to Ardiyansyah, Kosta and Roca-Lacostena,
+arXiv:2202.05889v2, Lemma 5.7(3). -/
+theorem missing_cross_entry :
+    let U : Matrix (Fin 2) (Fin 2) ℝ := 0
+    let V : Matrix (Fin 2) (Fin 2) ℝ := !![0, 0; 1, 0]
+    IsRateMatrix U ∧ (∀ i, U i i + V i.rev i.rev ≤ 0) ∧
+      (∀ i j, i ≠ j → 0 ≤ U i j + V i.rev j.rev ∧ 0 ≤ U i j.rev - V i.rev j) ∧
+      substitutionMatrix U V (.inl 0) (.inr 0) = -(1 / 2) ∧
+      ¬ IsRateMatrix (substitutionMatrix U V) := by
+  dsimp only
+  refine ⟨⟨by simp, by simp⟩, ?_, ?_, ?_, ?_⟩
+  · intro i
+    fin_cases i <;> norm_num [Fin.rev]
+  · intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [Fin.rev]
+  · norm_num [substitutionMatrix, ofBlocks, Fin.rev]
+  · intro h
+    have h' := h.nonneg_of_ne (i := Sum.inl 0) (j := Sum.inr 0) (by simp)
+    norm_num [substitutionMatrix, ofBlocks, Fin.rev] at h'
+
+end Phylogenetics.Centrosymmetric
