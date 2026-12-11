@@ -1,44 +1,38 @@
 # Tightness of the centered maximum of the CUE and circular beta-ensemble characteristic polynomial
 
-For Haar-distributed $U_N \in U(N)$ and more generally for the circular $\beta$-ensemble ($\beta > 0$), the centered maximum $\max_{\theta \in [0, 2\pi]} \log|\det(I - e^{-i\theta} U_N)| - \sqrt{\frac{2}{\beta}}\bigl(\log N - \frac{3}{4}\log\log N\bigr)$ is tight as $N \to \infty$.
-
-Fix an inverse temperature $\beta > 0$, and let $e^{i\theta_1}, \dots, e^{i\theta_N}$ be distributed according to the circular $\beta$-ensemble $\mathrm{C}\beta\mathrm{E}_N$ ($N \ge 3$; for $\beta = 2$, the eigenvalues of a Haar-distributed $U_N \in U(N)$). Consider the maximum of the real (or imaginary) part of the log-characteristic polynomial around the unit circle,
+Fix $\beta>0$. For each integer $N\ge 2$, let $\lambda_1,\ldots,\lambda_N$ have the [circular $\beta$-ensemble](circular-beta-ensemble-and-prufer-phases.md) law on the unit circle $\mathbb U=\{z\in\mathbb C:|z|=1\}$, and set
 
 $$
-M_{N,\beta}^{\mathrm{circ}} := \max_{\theta \in [0, 2\pi]} \log\bigl|\det(I - e^{-i\theta} U_N)\bigr| = \max_{\theta \in [0, 2\pi]} \sum_{j=1}^N \log\bigl|1 - e^{i(\theta_j - \theta)}\bigr|.
+X_N(z)=\prod_{j=1}^N(1-\lambda_j z),\qquad \mathbb U'_N=\{z\in\mathbb U:X_N(z)\ne 0\}.
 $$
 
-Then the sequence of centered maxima
+On $\mathbb U'_N$, take $\log X_N(z)=\sum_j\log(1-\lambda_j z)$, with each logarithm the radial boundary value of the branch normalized to vanish at $z=0$. In particular, its real part is $\log|X_N(z)|$. For each $\sigma\in\{1,i,-i\}$, the family of real random variables
 
 $$
-\left(M_{N,\beta}^{\mathrm{circ}} - \sqrt{\frac{2}{\beta}}\left(\log N - \frac{3}{4} \log\log N\right)\right)_{N \ge 3}
+\left(\sqrt{\frac\beta2}\,\sup_{z\in\mathbb U'_N}\operatorname{Re}\bigl(\sigma\log X_N(z)\bigr)-\log N+\frac34\log\log N\right)_{N\ge 2}
 $$
 
-is tight as $N \to \infty$; specifically, for $\beta = 2$ (CUE), $\bigl(M_{N,2}^{\mathrm{circ}} - \log N + \frac{3}{4}\log\log N\bigr)_{N \ge 3}$ is tight with upper tail $\mathbb{P}\bigl(M_{N,2}^{\mathrm{circ}} \ge \log N - \frac{3}{4}\log\log N + y\bigr) \le C y e^{-2y}$ for $y \ge 1$ (and analogous tightness holds for the imaginary part $\max_{\theta} \operatorname{Im} \log\det(I - e^{-i\theta} U_N)$).
+has [tight laws on the real line](../../../convergence-of-measures/tightness-of-probability-measures/is-tight-family-real.md). The three choices of $\sigma$ give the real maximum and the suprema of the two signs of the imaginary part. At $\beta=2$ the eigenvalues are those of a Haar unitary matrix, and the real maximum is the maximum of $\log|\det(I-e^{-i\theta}U_N)|$ over the circle with the zeros omitted.
 
 ## Depends on
 
 - [Logarithm of the characteristic polynomial of a random matrix](log-characteristic-polynomial-field.md)
 - [Circular beta-ensemble, CMV matrices, and Prüfer phases](circular-beta-ensemble-and-prufer-phases.md)
-- [Fyodorov–Hiary–Keating maximum conjecture for characteristic polynomials](fyodorov-hiary-keating-maximum-conjecture.md)
+- [Tightness on the real line](../../../convergence-of-measures/tightness-of-probability-measures/is-tight-family-real.md)
 
 ## Proof depends on
 
-- [Circular beta-ensemble, CMV matrices, and Prüfer phases](circular-beta-ensemble-and-prufer-phases.md)
-- [Fisher–Hartwig Toeplitz determinant asymptotics for CUE characteristic polynomials](fisher-hartwig-toeplitz-asymptotics-for-cue-moments.md)
-- [Bramson–Aïdékon convergence of the branching random walk extremum](bramson-aidekon-maximum-of-branching-random-walk.md)
+- [Tight transfer after the last Verblunsky coefficient](cmn-last-verblunsky-coefficient-transfer.md)
+- [Uniform approximation by the auxiliary circular field](cmn-auxiliary-circular-field-coupling.md)
+- [Upper tightness bound for the auxiliary circular maximum](cmn-auxiliary-circular-maximum-upper-bound.md)
+- [Lower tightness bound for the auxiliary circular maximum](cmn-auxiliary-circular-maximum-lower-bound.md)
 
-## Expansion
+## Remarks
 
-Decompose the CUE / $\mathrm{C}\beta\mathrm{E}$ tightness proof into four stages following Paquette–Zeitouni (2018) and Chhaibi–Madaule–Najnudel (2018):
-
-1. **Prüfer-phase branching decomposition:** split $\log \Phi_N^*(e^{i\theta}) = \sum_{k=0}^{N-1} \log(1 - \alpha_k e^{i\Psi_k(\theta)})$ into dyadic blocks $k \in [2^j, 2^{j+1})$ and prove that angles separated by $\gg 2^{-j}$ have nearly orthogonal Prüfer phases at scale $j$.
-2. **Continuous-to-discrete reduction:** bound the Bernstein derivative of the degree-$N$ trigonometric polynomial $\det(I - e^{-i\theta} U_N)$ to reduce the continuum maximum over $[0, 2\pi]$ to a discrete mesh of size $O(N \log N)$ with $O(1)$ error.
-3. **Barrier upper bound:** couple the dyadic block increments with Gaussian random walks via Skorokhod / KMT or martingale exponential tilting and apply the ballot-barrier first-moment bound to obtain the $y e^{-2y}$ upper tail.
-4. **Modified second-moment lower bound:** compute the truncated second moment of barrier-satisfying high points on the mesh (using Fisher–Hartwig asymptotics for CUE or Prüfer phase decoupling for general $\beta > 0$) to establish tightness from below.
+For the original prediction, see the [Fyodorov–Hiary–Keating maximum conjecture](fyodorov-hiary-keating-maximum-conjecture.md). For the later distributional limit, see [Paquette–Zeitouni convergence in law of the CUE and CbetaE maximum](paquette-zeitouni-extremal-landscape-cbe.md).
 
 ## Sources
 
-- R. Chhaibi, T. Madaule, and J. Najnudel, *On the maximum of the $\mathrm{C}\beta\mathrm{E}$ field*, Duke Math. J. 167 (2018), no. 12, 2243–2345, [DOI](https://doi.org/10.1215/00127094-2018-0016), Section 1, Theorem 1.1.
-- E. Paquette and O. Zeitouni, *The maximum of the CUE field*, Int. Math. Res. Not. IMRN 2018 (2018), no. 16, 5028–5119, [DOI](https://doi.org/10.1093/imrn/rnx033), Section 1, Theorem 1.1.
-- L.-P. Arguin, D. Belius, and P. Bourgade, *Maximum of the characteristic polynomial of random unitary matrices*, Comm. Math. Phys. 349 (2017), no. 2, 703–751, [DOI](https://doi.org/10.1007/s00220-016-2740-6), Theorem 1.1 (subleading $\frac{3}{4}\log\log N$ order).
+- R. Chhaibi, T. Madaule, and J. Najnudel, *On the maximum of the CβE field*, Duke Math. J. 167 (2018), no. 12, 2243–2345, [DOI](https://doi.org/10.1215/00127094-2018-0016). In the [authors' version, arXiv:1607.00243v2](https://arxiv.org/abs/1607.00243v2), §1, equations (1.1)–(1.2), p. 2 (ensemble, polynomial, and logarithm), and Theorem 1.2, p. 7 (tightness for the three projections).
+- E. Paquette and O. Zeitouni, *The maximum of the CUE field*, Int. Math. Res. Not. IMRN 2018 (2018), no. 16, 5028–5119, [DOI](https://doi.org/10.1093/imrn/rnx033). The [authors' version, arXiv:1602.08875v2](https://arxiv.org/abs/1602.08875v2), §1, Theorem 1.2 and the paragraph following it, p. 2, gives the earlier second-order CUE result and credits Chhaibi–Madaule–Najnudel for tightness.
+- L.-P. Arguin, D. Belius, and P. Bourgade, *Maximum of the characteristic polynomial of random unitary matrices*, Comm. Math. Phys. 349 (2017), no. 2, 703–751, [DOI](https://doi.org/10.1007/s00220-016-2740-6). The [authors' copy](https://math.nyu.edu/~bourgade/papers/ABB.pdf), §1.1, Theorem 1.2, p. 2, gives the earlier leading-order CUE result; Conjecture 1.1 gives the predicted centering.
