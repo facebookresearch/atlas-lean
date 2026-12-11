@@ -7,6 +7,7 @@ Let $0\to L\to M\to N\to0$ be a short exact sequence of modules over a commutati
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
+- [Exact pair of maps and exact sequences of groups](../../../Algebra/modules/exact-sequence-groups.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [Quotient module](../../../Algebra/modules/quotient-module.md)
 - [Coherent module over a commutative ring](coherent-module.md)
@@ -17,6 +18,7 @@ Let $0\to L\to M\to N\to0$ be a short exact sequence of modules over a commutati
 - [Finitely generated submodules of a coherent module](finite-submodule.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
+- [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
 
 ## Expansion
 

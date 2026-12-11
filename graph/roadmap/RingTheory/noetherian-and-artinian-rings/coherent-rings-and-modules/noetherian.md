@@ -16,7 +16,7 @@ Every commutative Noetherian ring with identity is coherent.
 
 ## Expansion
 
-The proof uses the finite presentation of finitely generated modules over a Noetherian ring, applied to its ideals. That prerequisite is available on the companion branch.
+Use the theorem that every finitely generated module over a Noetherian ring is finitely presented, applied to a finitely generated ideal.
 
 ## Related results
 

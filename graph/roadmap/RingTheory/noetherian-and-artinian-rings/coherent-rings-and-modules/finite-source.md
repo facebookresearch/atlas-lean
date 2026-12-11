@@ -9,12 +9,14 @@ Let $u:N\to M$ be a linear map of modules over a commutative ring $R$ with ident
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
+- [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
 - [Quotient module](../../../Algebra/modules/quotient-module.md)
 - [Coherent module over a commutative ring](coherent-module.md)
 
 ## Proof depends on
 
 - [Finitely generated submodules of a coherent module](finite-submodule.md)
+- [Exact pair of maps and exact sequences of groups](../../../Algebra/modules/exact-sequence-groups.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [Quotient module](../../../Algebra/modules/quotient-module.md)

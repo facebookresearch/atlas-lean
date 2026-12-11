@@ -7,6 +7,7 @@ If $R$ is a commutative ring with identity and $u:N\to M$ is $R$-linear with bot
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
+- [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [Quotient module](../../../Algebra/modules/quotient-module.md)
 - [Coherent module over a commutative ring](coherent-module.md)
