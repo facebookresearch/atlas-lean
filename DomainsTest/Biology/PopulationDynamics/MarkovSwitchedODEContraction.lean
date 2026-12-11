@@ -21,7 +21,7 @@ example (b x : ℝ) : IsTrajectory (fun (_ : Unit) (u : ℝ) => b * u) (fun _ =>
     (fun t => Real.exp (b * t) * x) := by
   refine ⟨by simp, (by fun_prop), fun t _ => ?_⟩
   convert ((((hasDerivAt_id t).const_mul b).exp).mul_const x).hasDerivWithinAt using 1 <;>
-    simp <;> ring
+    simp [mul_comm, mul_assoc, mul_left_comm]
 
 -- No potential means unit mass even with nontrivial switching.
 example {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ} (hQ : IsRateMatrix Q) (i : Fin n) (t : ℝ≥0) :
