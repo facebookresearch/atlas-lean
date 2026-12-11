@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C^n$ be a nonempty connected open set and let $K\subseteq
 
 $$\widehat K_U=\{z\in U:\ |f(z)|\le\sup_{w\in K}|f(w)|\text{ for every holomorphic } f:U\to\mathbb C\}.$$
 
-Take the supremum of the moduli in $[0,+\infty]$: an unbounded test function gives no restriction, and the constant function $1$ excludes every point if $K$ is empty. The test functions are defined on all of $U$, and the points tested lie in $U$.
+Here the supremum of moduli is taken in $[0,+\infty]$. In particular $\sup\varnothing=0$ in this convention, so the constant test function $1$ makes the empty hull empty; an infinite supremum imposes no restriction for that test.
 
 ## Depends on
 
@@ -15,4 +15,4 @@ Take the supremum of the moduli in $[0,+\infty]$: an unbounded test function giv
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.6, Definition 2.6.1, p. 98.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.6, Definition 2.6.1, p. 98, for the relative hull; the conventions for the empty set and unbounded tests are explicit here.

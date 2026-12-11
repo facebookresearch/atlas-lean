@@ -17,4 +17,4 @@ Let $U\subsetneq\mathbb C^n$ be a domain. Suppose that $\operatorname{dist}(K,\p
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.6, Theorem 2.6.3, pp. 100–101; Definition 2.6.1, p. 98.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.6, Theorem 2.6.3(ii) ⇒ (iii), pp. 100–101, and Definition 2.6.1, p. 98. Lebl states the implication as immediate; the coordinate bounds and compactness argument indicated here spell it out.

@@ -16,12 +16,12 @@ Let $U\subsetneq\mathbb C^n$ be a domain in which the relative holomorphic hull 
 - [Weierstrass convergence theorem in several variables](../../locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md): the sum is holomorphic by locally uniform convergence.
 - [Ends of locally compact spaces](../../../../../Topology/compactness/ends-of-locally-compact-spaces.md): use only the compact-exhaustion statement, with interiors covering the domain so every compact subset lies in one stage.
 - [Tail of a geometric series](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): the $2^{-k}$ bounds control the tail on earlier compact sets and at earlier chosen points.
-- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): a proposed extension agreeing on an open part of the overlap agrees throughout its connected component there.
+- [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): For the common-extension definition, fix a component of $U\cap W$ meeting $V$ and apply identity there. In using the boundary blow-up construction, choose the approaching sequence inside that component.
 
 ## Expansion
 
-Attach the compact exhaustion by sets equal to their relative hulls and the separating functions that force blow-up along points of the chosen overlap component approaching its boundary in $W$ (Theorem 2.6.3, p. 101; Exercise 2.6.14, p. 102).
+Attach the hull-stable compact exhaustion and separating-function estimates of Theorem 2.6.3, p. 101. Constructing the individual separating function is posed as an exercise in Exercise 2.6.14, p. 102. Spell out the component selection: follow a path in $W$ from $V$ to its first exit from $U$ and take points on the path before that exit.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.6, Theorem 2.6.3, pp. 100–101; Definition 2.6.1, p. 98. See also §2.1, Definition 2.1.1, p. 47.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.6, Theorem 2.6.3(iii) ⇒ (i), pp. 100–101, and Definition 2.6.1, p. 98. The construction of each separating function is posed as an exercise in Exercise 2.6.14, p. 102. Choosing the approach within the component where agreement is known makes explicit the last step for Definition 2.1.1, p. 47.
