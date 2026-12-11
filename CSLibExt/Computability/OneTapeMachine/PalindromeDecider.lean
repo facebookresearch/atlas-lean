@@ -208,8 +208,8 @@ private theorem solve {w : List Bool} (s : List Bool) (p : ℤ) (t : ℕ) (h : A
       simp [k, pow_two, Nat.add_mul, Nat.mul_add]
       omega
 
-/-- **Quadratic-time recognition of binary palindromes.** On every bit list of length `n` this
-machine halts within `(n + 2)²` steps. Its halting state is accepting exactly for a palindrome;
+/-- **Quadratic-time recognition of binary palindromes.** On every bit list of length $n$ this
+machine halts within $(n + 2)^2$ steps. Its halting state is accepting exactly for a palindrome;
 all other inputs reach the rejecting state.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
