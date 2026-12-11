@@ -35,7 +35,7 @@ and follows from the general result.
 
 ## ii. Key results
 
-- `PhyslibExt.Physics.scalar_field_energy_balance`: current formulas, local conservation, and
+- `WantedExt.Physics.scalar_field_energy_balance`: current formulas, local conservation, and
   finite-interval energy balance. This frozen statement keeps the source's order-connectedness
   of `I` and `c > 0`; its proof goes through a private general lemma.
 
@@ -267,7 +267,7 @@ private theorem scalar_field_energy_balance_of_isOpen
 
 end PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance
 
-namespace PhyslibExt.Physics
+namespace WantedExt.Physics
 
 open PhyslibExt.ClassicalMechanics.ScalarFieldEnergyBalance
 
@@ -282,9 +282,6 @@ For `L(u, v, w) = (v² - c² w² - ω₀² u²) / 2`, let `(e, j)` be the existi
 The energy `E(t) = ∫ x in a..b, e(t, x)` is differentiable at every `t ∈ I`, with
 `E'(t) = j(t, a) - j(t, b)`. No boundary condition is assumed. Positive `j` points to the
 right, so the outward flux at the left endpoint is `-j(t, a)`.
-
-The order-connectedness of `I` and `c > 0` are kept from the source statement; the proof uses
-neither.
 
 Source: David Tong, *Classical Field Theory*, §1.1.1, Eqs. (1.10)–(1.15);
 §1.3.2, Eqs. (1.43)–(1.47); §1.3.1, Eqs. (1.34)–(1.35),
@@ -315,4 +312,4 @@ public theorem scalar_field_energy_balance
   exact (fun (_ : I.OrdConnected) (_ : 0 < c) =>
     scalar_field_energy_balance_of_isOpen a b hab I hI c ω₀ φ U hU hRegion hφ hEL) hInterval hc
 
-end PhyslibExt.Physics
+end WantedExt.Physics
