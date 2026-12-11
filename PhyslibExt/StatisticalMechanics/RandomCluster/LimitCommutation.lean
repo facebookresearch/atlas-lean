@@ -138,10 +138,7 @@ lemma lmc_transBoxMass_tendsto_centred_iv (v : Site d) (N : ℕ)
       (𝓝 ((wiredInfiniteVolume d hp hp1 (by norm_num : (0:ℝ) < 2)
         : Measure (ConfigSpace (Sym2 (Site d)))).real
           (cdc_multiOpenEvent (t.image (edgeIncl d N))))) := by
-  have hcentred := (med_centred_tendsto_iv N t hp hp1).comp (tendsto_add_atTop_nat N)
-  refine hcentred.congr (fun m => ?_)
-  simp only [Function.comp_apply]
-  rw [show m + N = N + m from Nat.add_comm m N]
+  refine ((med_centred_tendsto_iv N t hp hp1).comp (dfi_tendsto_add_left N)).congr fun m => ?_
   exact (lmc_transBoxMass_eq_centred v N t hp hp1 (N + m) (Nat.le_add_right N m)).symm
 
 /-- If the translated wired box masses also converge to the wired infinite-volume probability of
@@ -186,16 +183,14 @@ lemma lmc_wiredMultiHomogeneous_of_decay (v : Site d) (N N' : ℕ)
               ((t.image (edgeIncl d N)).image (fun e => (Multiplicative.ofAdd v) • e))) := by
   rw [hst']
   have hC := lmc_transBoxMass_tendsto_centred_iv v N t hp hp1
-  have hC' := (med_centred_tendsto_iv N' t' hp hp1).comp (tendsto_add_atTop_nat N')
+  have hC' := (med_centred_tendsto_iv N' t' hp hp1).comp (dfi_tendsto_add_left N')
   have hsum : Tendsto (fun m : ℕ => lmc_transBoxMass v N t p (N + m) (Nat.le_add_right N m)) atTop
       (𝓝 ((wiredInfiniteVolume d hp hp1 (by norm_num : (0:ℝ) < 2)
         : Measure (ConfigSpace (Sym2 (Site d)))).real
           (cdc_multiOpenEvent (t'.image (edgeIncl d N'))))) := by
     have hcomb := hdecay.add hC'
     simp only [zero_add] at hcomb
-    refine hcomb.congr (fun m => ?_)
-    simp only [Function.comp_apply]
-    rw [show m + N' = N' + m from Nat.add_comm m N', sub_add_cancel]
+    exact hcomb.congr fun m => sub_add_cancel _ _
   exact tendsto_nhds_unique hC hsum
 
 /-!
@@ -232,11 +227,7 @@ lemma lmc_wiredPlacement_one {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
   intro s
   obtain ⟨N, t, hst⟩ := cdc_finset_in_box s
   refine ⟨N, t, hst, ?_⟩
-  have hs : s.image (fun e => (1 : Multiplicative (Site d))⁻¹ • e) = t.image (edgeIncl d N) := by
-    rw [hst, Finset.image_image]
-    refine Finset.image_congr fun eb _ => ?_
-    simp only [Function.comp_apply, inv_one, one_smul]
-  rw [hs]
+  simp only [inv_one, one_smul, Finset.image_id', hst]
   exact lmc_transBoxMass_tendsto_centred_iv (Multiplicative.toAdd (1 : Multiplicative (Site d))⁻¹)
     N t hp hp1
 
@@ -286,10 +277,8 @@ lemma lmc_transBoxMassFree_tendsto_centred_iv (v : Site d) (N : ℕ)
       (𝓝 ((freeInfiniteVolume d hp hp1 (by norm_num : (0:ℝ) < 2)
         : Measure (ConfigSpace (Sym2 (Site d)))).real
           (cdc_multiOpenEvent (t.image (edgeIncl d N))))) := by
-  have hcentred := (med_free_centred_tendsto_iv N t hp hp1).comp (tendsto_add_atTop_nat N)
-  refine hcentred.congr (fun m => ?_)
-  simp only [Function.comp_apply]
-  rw [show m + N = N + m from Nat.add_comm m N]
+  refine ((med_free_centred_tendsto_iv N t hp hp1).comp (dfi_tendsto_add_left N)).congr
+    fun m => ?_
   exact (lmc_transBoxMassFree_eq_centred v N t hp hp1 (N + m) (Nat.le_add_right N m)).symm
 
 /-- If the translated free box masses also converge to the free infinite-volume probability of the
@@ -342,11 +331,7 @@ lemma lmc_freePlacement_one {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
   intro s
   obtain ⟨N, t, hst⟩ := cdc_finset_in_box s
   refine ⟨N, t, hst, ?_⟩
-  have hs : s.image (fun e => (1 : Multiplicative (Site d))⁻¹ • e) = t.image (edgeIncl d N) := by
-    rw [hst, Finset.image_image]
-    refine Finset.image_congr fun eb _ => ?_
-    simp only [Function.comp_apply, inv_one, one_smul]
-  rw [hs]
+  simp only [inv_one, one_smul, Finset.image_id', hst]
   exact lmc_transBoxMassFree_tendsto_centred_iv
     (Multiplicative.toAdd (1 : Multiplicative (Site d))⁻¹) N t hp hp1
 
