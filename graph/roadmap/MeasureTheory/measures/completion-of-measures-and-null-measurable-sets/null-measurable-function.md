@@ -4,5 +4,5 @@ Let $(X,\mathcal S,\mu)$ be a measure space. Given a measurable space $(Y,\mathc
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §2E, Definition 2.94, p. 69, for real Lebesgue measurability; the arbitrary measure and codomain are from Mathlib.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.NullMeasurable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/NullMeasurable.lean#L391-L395).
