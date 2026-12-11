@@ -10,10 +10,6 @@ Let $A$ and $B$ be disjoint finite sets of red and blue great circles, respectiv
 
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
 
-## Expansion
-
-The proof of Corollary 5 first invokes the earlier exclusion of concurrence of all the blue circles. At most one red circle can pass through the common antipodal pair, so some red circle misses that pair and would have to meet a blue circle away from its vertices. For exactly three concurrent blue circles, fix one of those three. It has two blue vertex pairs: their common pair and its intersection with the fourth blue circle. Each red circle meets the fixed blue circle in one antipodal pair of blue vertices, and a red–red intersection cannot lie on a blue circle because it must be ordinary. Thus $|A|\ge 3$ would require at least three distinct pairs on that blue circle.
-
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Theorem 3 (p. 6), the exclusion of a blue pencil in §2 (p. 7), and the proof of Corollary 5 (p. 9), through the exclusion of three concurrent blue circles.
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Theorem 3 (p. 6) for the standing hypotheses. The proof of Corollary 5 (p. 9) invokes the earlier exclusion of a blue pencil (§2, p. 7) and rules out exactly three concurrent blue circles: a circle through the concurrence would have four blue crossing points, forcing two red circles to meet it at the same point.
