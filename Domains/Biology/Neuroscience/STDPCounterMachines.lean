@@ -946,7 +946,8 @@ private lemma read_output (w : List Bool) :
       readOutput (stackWeight w.tail) (zeroPort w) (signalTop w) := by
   obtain ⟨h₁,h₂,h₃⟩ := idleForms w
   cases w with
-  | nil => norm_num [unstack, inputTick, readMiddle, readOutput, zeroPort, stackWeight, signalTop]
+  | nil => norm_num [unstack, inputTick, readMiddle, readOutput, zeroPort, stackWeight, signalTop,
+      spike]
   | cons b w =>
     have hp : sigmoid (0 - 1 - 2 * bitVal b + 4 * stackWeight (b :: w)) = stackWeight w := by
       have e := (top_pop b w).2
@@ -956,7 +957,7 @@ private lemma read_output (w : List Bool) :
     have low : 1 ≤ stackWeight (false :: w) + 1 - 1/4 := by
       simp only [stackWeight, Bool.false_eq_true, ↓reduceIte]; linarith [(stack_bounds w).1]
     cases b <;> norm_num [unstack, inputTick, readMiddle, readOutput, zeroPort, signalTop,
-      bitVal, h₁,h₂,h₃] at hp ⊢ <;> simp_all [spike, low]
+      bitVal, h₁,h₂,h₃] at hp ⊢ <;> simp_all [spike]
 
 private lemma settleOutput (w : List Bool) (z o : ℚ) :
     unstack (readOutput (stackWeight w) z o) = readyInput (stackWeight w) true := by
@@ -967,7 +968,112 @@ private theorem read_cycle (w : List Bool) (phase : Bool) :
     x.c19 = zeroPort w ∧ x.c20 = signalTop w ∧ unstack x = readyInput (stackWeight w.tail) true := by
   dsimp only
   rw [read_start, show (unstack^[2]) = fun s => unstack (unstack s) from rfl]
+  dsimp only
   rw [read_middle, read_output]
   exact ⟨rfl, rfl, settleOutput _ _ _⟩
+
+/-- One observed read cycle: assert the delayed read request, advance two more clock steps,
+then read the two Boolean output lines. Return the actual four-step successor of the input cells.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 6;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def readPorts (x : InputCells) : Option Bool × InputCells :=
+  let y := (inputTick 0 0 0 0)^[2] (inputTick 0 0 0 1 x)
+  (if y.c19 = 1 then some false else if y.c20 = 1 then some true else none, inputTick 0 0 0 0 y)
+
+private theorem ports_ready (w : List Bool) (phase : Bool) :
+    readPorts (readyInput (stackWeight w) phase) = (w.head?, readyInput (stackWeight w.tail) true) := by
+  obtain ⟨h₀,h₁,hs⟩ := read_cycle w phase
+  unfold readPorts
+  change (if _ then some false else if _ then some true else none, unstack _) = _
+  rw [h₀,h₁,hs]
+  cases w with
+  | nil => norm_num [zeroPort, signalTop]
+  | cons b w => cases b <;> norm_num [zeroPort, signalTop, bitVal]
+
+/-- The network at an observation boundary retains the input-encoder cells, state-synapse
+weight, and the complete counter circuits, one per counter.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Figs. 6, 9, 11;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+structure Boundary (k : ℕ) where
+  input : InputCells
+  control : ℚ
+  counts : Fin k → CounterCells
+
+/-- Encode a machine configuration at a boundary at which the input copy circuit is in the
+phase `b`, all counter cells are quiet and all their plastic synapses hold the counter codes.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Eqs. (5)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def snapshot {m k : ℕ} (lo η : ℚ) (c : Config m k) (b : Bool) : Boundary k :=
+  ⟨⟨0,0,1,1,0,0,0,0,0,0,0,if b then 0 else stackWeight c.unread,
+    if b then stackWeight c.unread else 0,stackWeight c.unread,0,0,0,0,0,0⟩,
+    lo + c.state.val * η, fun j => restingCounter (counterWeight (c.counters j))⟩
+
+/-- Probe the `k` counter circuits by their test ports. Four clock steps later the nonzero
+response enters the transition detector, together with the label and two state comparators.
+Exactly matching, defined rows of the finite transition table are returned.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 9, 11, 13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def probeRows {m k : ℕ} (M : Machine m k) (lo η : ℚ) (s : Boundary k) (a : Option Bool) :=
+  M.rows.filter fun r =>
+    let v := lo + r.src.val * η
+    decide (r.label = a ∧ threshold (1 - v + s.control) = true ∧
+      threshold (1 + v - s.control) = true ∧ ∀ j,
+        r.flags j = threshold (((counterTick 0 0 0)^[3] (counterTick 0 0 1 (s.counts j))).nonzeroOut))
+
+private lemma probe_snapshot {m k : ℕ} (M : Machine m k) (lo η : ℚ) (hη : 0 < η)
+    (c : Config m k) (b : Bool) (a : Option Bool) :
+    probeRows M lo η (snapshot lo η c b) a = (lookup M c a).toList := by
+  rw [← detectors_unique M lo η hη c a]
+  unfold probeRows responds encode snapshot
+  congr 1
+  funext r
+  apply decide_eq_decide.mpr
+  have h (j : Fin k) : threshold (((counterTick 0 0 0)^[3]
+      (counterTick 0 0 1 (restingCounter (counterWeight (c.counters j))))).nonzeroOut) =
+        threshold (counterWeight (c.counters j) + 1/2) := by
+    rw [(counterTick_test _).2.1, sense_count]
+    cases c.counters j <;> norm_num [threshold]
+  simp only [h]
+
+/-- Fire one row selected by the detector bank: the state pulse train enters the corrected
+chain and the counter cells receive one push or pop pulse and four silent steps, or stay quiet.
+The input circuit is kept as supplied by its ε or regular phase.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 9–13;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def driveRow {m k : ℕ} (lo hi η : ℚ) (s : Boundary k) (r : Row m k) (x : InputCells) : Boundary k :=
+  ⟨x,stateTrain lo hi η (decide (r.src < r.dst)) (trainLength m r.src r.dst) s.control,
+    fun j => match r.ops j with
+    | .push => (counterTick 0 0 0)^[4] (counterTick 1 0 0 (s.counts j))
+    | .pop => (counterTick 0 0 0)^[4] (counterTick 0 1 0 (s.counts j))
+    | .stay => s.counts j⟩
+
+private lemma drive_snapshot {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (c : Config m k) (r : Row m k) (hr : r.src = c.state) (b b' : Bool) (w : List Bool) :
+    driveRow lo hi η (snapshot lo η c b) r (readyInput (stackWeight w) b') =
+      snapshot lo η (move c r w) b' := by
+  simp only [driveRow, snapshot, readyInput, move, ← hr]
+  congr 1
+  · exact stateTrain_spec (Nat.le_of_lt_succ r.src.isLt) (Nat.le_of_lt_succ r.dst.isLt) hη hh
+  · funext j
+    cases ho : r.ops j with
+    | push => exact (counterTick_push_pop _).1
+    | pop => exact (counterTick_push_pop _).2
+    | stay => rfl
+
+/-- One clock-block observation of the assembled module interfaces: probe ε first. On a
+unique ε response drive that row; otherwise clock the input read cells, probe their bit, and
+drive the unique regular row. Silence halts. The fixed idle slot of the input copy circuit
+retains its stack with alternating phase. This is a composition of sampled module responses.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Eqs. (5)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`, `input_encoder_module`. -/
+def blockStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
+    Option (Option Bool × Boundary k) :=
+  match probeRows M lo η s none with
+  | [r] => some (none, driveRow lo hi η s r (inputTick 0 0 0 0 s.input))
+  | _ => match readPorts s.input with
+    | (none, _) => none
+    | (some b, x) => match probeRows M lo η s (some b) with
+      | [r] => some (some b, driveRow lo hi η s r x)
+      | _ => none
 
 end STDPCounterMachine
