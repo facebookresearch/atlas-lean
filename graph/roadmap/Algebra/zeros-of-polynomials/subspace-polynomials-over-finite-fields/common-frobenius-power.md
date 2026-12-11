@@ -1,0 +1,32 @@
+# Factoring off the common multiplicity of a linearized polynomial
+
+Let $q$ be a prime power and $2<k<n$. Let $L(X)=\sum_{j=0}^k a_jX^{q^j}$ be a nonzero linearized polynomial with leading coefficient $c\ne0$ and splitting field $F=\mathbb F_{q^n}$. If $V$ is its set of roots in $F$, then for some $t\geq0$,
+
+$$L(X)=c\left(\prod_{v\in V}(X-v)\right)^{q^t}.$$
+
+Here $V$ is an $\mathbb F_q$-vector space, and $q^t$ is the ordinary power of the entire root product. The scalar outside that power is the leading coefficient of $L$.
+
+## Depends on
+
+- [All roots of a nonzero linearized polynomial have the same multiplicity](root-space-and-multiplicity.md)
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
+- [Submodule](../../modules/submodule.md)
+- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+
+## Proof depends on
+
+- [All roots of a nonzero linearized polynomial have the same multiplicity](root-space-and-multiplicity.md)
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
+
+## Expansion
+
+A nonzero split polynomial is its leading coefficient times the product of its monic linear factors with multiplicities. Apply the common multiplicity from Theorem 1 to its actual root space; its dimension is not being set equal to $k$.
+
+## Related results
+
+- [Recovering a split polynomial from its multiset of roots](https://github.com/facebookresearch/atlas-lean/blob/51e605a71694a8fcfac6d3c2d671fd3b9f623680/graph/roadmap/Algebra/zeros-of-polynomials/polynomials-splitting-into-linear-factors/factorization-from-roots.md)
+- [Frobenius on polynomial coefficients and exponents](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/polynomial-coefficients.md)
+
+## Sources
+
+- E. Ben-Sasson, T. Etzion, A. Gabizon and N. Raviv, [*Subspace Polynomials and Cyclic Subspace Codes*](https://arxiv.org/pdf/1404.7739v3), IEEE Trans. Inform. Theory 62 (2016), 1157–1165; arXiv:1404.7739v3, §II, Lemma 3, p. 3, and its factorization proof, p. 4.
