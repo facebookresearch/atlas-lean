@@ -25,8 +25,10 @@ is at most four times the risk of $g$ at $q$. Uniform $u$ gives every modified c
 of half the uniform mass. Estimated vectors need not be probability laws.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §32.4, Lemma 32.18, pp. 622–623, for the contamination reduction,
-specialized to finite alphabets.
+of August 16, 2024, §32.4, Lemma 32.18 and its proof, p. 622, use half-uniform replacement to
+compare minimax squared risks by a factor of four. This formalization proves the
+finite-alphabet, pointwise risk bound for any reference law by averaging out the replacement
+randomness.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem density_floor_risk_reduction {X : Type*} [Fintype X] [DecidableEq X] (n : ℕ)
     (u : X → ℝ) (u0 : ∀ i, 0 ≤ u i) (un : ∑ i, u i = 1) (g : (Fin n → X) → X → ℝ) :
