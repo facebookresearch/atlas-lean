@@ -88,9 +88,12 @@ lemma markedIso_leg (ho hu) (i : ℕ) (a : FreeGroup (Labels i)) :
   exact openLimitIso_apply ..
 
 include he in
-/-- **Each stage embeds on fundamental groups in a marked binary exhaustion.** With the
-binary commutator markings for an increasing open exhaustion, inclusion of each stage into
-the whole space is injective on the fundamental group at the common basepoint.
+/-- **Each stage embeds on fundamental groups in a marked binary exhaustion.** Let the
+increasing open sets $U_n$ cover $X$ and contain the basepoint $x$. For each $n$, choose a
+free basis of $\pi_1(U_n,x)$ with one generator $g_w$ for each binary word $w$ of length $n$.
+Suppose inclusion $U_n\hookrightarrow U_{n+1}$ sends each $g_w$ to $[g_{w0},g_{w1}]$,
+where $w0$ and $w1$ append the indicated bits and $[a,b]=aba^{-1}b^{-1}$.
+Then each inclusion $U_n\hookrightarrow X$ induces an injection on fundamental groups at $x$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.B, Example 2B.2, pp. 171–172, for the nested complement groups.
@@ -103,10 +106,12 @@ theorem ambient_injective (ho : ∀ i, IsOpen (U i)) (hu : ⋃ i, U i = univ) (i
   rw [← markedIso_leg U hU x hx e he ho hu, ← markedIso_leg U hU x hx e he ho hu] at hab
   exact congrArg (e i) (leg_injective i ((markedIso U hU x hx e he ho hu).injective hab))
 
-/-- **Vanishing first homology with a surviving root meridian.** For a path-connected space
-with a basepoint and an increasing open exhaustion marked by the binary commutator tower,
-the loop corresponding to the root generator remains nonidentity in its fundamental group,
-but its entire first integral singular homology group is zero.
+/-- **Vanishing first homology with a surviving root meridian.** Let $X$ be path connected
+and covered by increasing open sets $U_n$ that all contain $x$. For each $n$, choose a free
+basis of $\pi_1(U_n,x)$ indexed by the binary words of length $n$. Suppose inclusion into
+$U_{n+1}$ sends the generator $g_w$ to the commutator $[g_{w0},g_{w1}]$ of its two children,
+in that order. Then the generator indexed by the empty word at stage zero has nonidentity
+image in $\pi_1(X,x)$, while the first integral singular homology satisfies $H_1(X;\mathbb Z)=0$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.B, Example 2B.2, pp. 171–172, for nontrivial fundamental group and trivial
