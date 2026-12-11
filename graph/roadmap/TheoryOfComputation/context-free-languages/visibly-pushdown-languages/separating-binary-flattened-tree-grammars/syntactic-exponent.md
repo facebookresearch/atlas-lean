@@ -23,4 +23,4 @@ The syntactic classes form a finite semigroup under concatenation. If this semig
 
 ## Sources
 
-- E. Kopczyński, “Invisible Pushdown Languages”, *LICS 2016*, pp. 867–872, [doi:10.1145/2933575.2933579](https://doi.org/10.1145/2933575.2933579); [arXiv:1511.00289v1](https://arxiv.org/abs/1511.00289v1), Lemma 3.3 and its proof.
+- E. Kopczyński, “Invisible Pushdown Languages”, *LICS 2016*, pp. 867–872, [doi:10.1145/2933575.2933579](https://doi.org/10.1145/2933575.2933579), Lemma 4.3; [arXiv:1511.00289v1](https://arxiv.org/abs/1511.00289v1), Lemma 3.3 and its proof.
