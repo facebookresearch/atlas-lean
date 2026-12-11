@@ -4,7 +4,7 @@ Kościelski and Pacholski consider nonerasing solutions $S$ of a word equation, 
 
 ## Expansion
 
-Trace the construction from the presentations of the two words through the elimination of variables, keeping the distinguished coordinate and the restrictions on the coefficients, constants, and dimensions in Theorem 3.2. Distinguish this reduction from the formulation in Jeż's Lemma 1, which measures a repeated factor in the entire evaluated side and minimizes the length of that side. An application to that formulation must account for both conventions.
+Trace the construction from the presentations of the two words through the elimination of variables, keeping the distinguished coordinate and the restrictions on the coefficients, constants, and dimensions in Theorem 3.2. Distinguish this reduction from the formulation in Jeż's Lemma 1, which measures a repeated factor in the entire evaluated side and minimizes the length of that side. An application to that formulation must account for both conventions. Jeż's Lemma 1 has no lower bound on the number of constant occurrences: the reduction also needs a source covering equations with zero or one constant occurrence, either directly or by reducing them to the case of at least two occurrences.
 
 ## Depends on
 
