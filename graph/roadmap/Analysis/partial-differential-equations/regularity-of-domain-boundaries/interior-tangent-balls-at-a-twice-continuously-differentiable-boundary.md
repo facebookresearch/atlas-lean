@@ -1,6 +1,6 @@
 # Interior tangent balls for open sets with $C^2$ boundary
 
-If an open set $\Omega\subseteq\mathbb R^n$ has $C^2$ boundary, it satisfies the interior sphere condition at each point of $\partial\Omega$. Thus the ball touching a given point is contained in $\Omega$; its radius may depend on the point.
+Let $\Omega\subseteq\mathbb R^n$ be a bounded open set with $C^2$ boundary in the sense of Hunter’s Definition 1.35. For every $p\in\partial\Omega$ there is an open ball contained in $\Omega$ whose boundary contains $p$.
 
 ## Depends on
 
