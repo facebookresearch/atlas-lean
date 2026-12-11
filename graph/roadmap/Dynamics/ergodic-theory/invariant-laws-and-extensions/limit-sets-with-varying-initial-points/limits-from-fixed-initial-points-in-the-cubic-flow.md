@@ -26,7 +26,7 @@ In particular, for every open ball $B_r(0)$ of positive radius centered at the o
 
 ## Expansion
 
-Attach the sign and trapping argument for the scalar cubic on the intervals cut out by its three zeros, as used in (8.3)–(8.5), §8.1, pp. 229–230.
+Attach a scalar sign-and-trapping proof on the intervals separated by $-1,0,1$. This explains the fixed-point limits for (8.3); Teschl states the union in (8.5), pp. 229–230, and gives the endpoint basins on pp. 231 and 233, without this interval-by-interval proof.
 
 ## Sources
 

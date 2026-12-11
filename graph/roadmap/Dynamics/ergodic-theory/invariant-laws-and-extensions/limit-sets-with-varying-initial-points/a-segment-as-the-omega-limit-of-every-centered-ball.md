@@ -22,7 +22,7 @@ This is strictly larger than $\bigcup_{p\in B_r(0)}\omega_+(\{p\})$. Allowing th
 
 ## Expansion
 
-Attach the two set inclusions in (8.4): control the images of the whole initial ball at late times and realize interior points of the segment by varying the initial point, §8.1, pp. 229–230.
+Attach a proof of the two inclusions in Teschl’s stated formula (8.4), §8.1, pp. 229–230: bound the late-time images of the entire ball, and construct varying initial points that reach each interior point of the segment. The example states the set equality without giving those estimates or preimages.
 
 ## Sources
 
