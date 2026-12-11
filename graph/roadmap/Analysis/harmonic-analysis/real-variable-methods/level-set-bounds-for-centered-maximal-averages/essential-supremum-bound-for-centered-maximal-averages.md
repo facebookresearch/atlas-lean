@@ -13,13 +13,14 @@ If $f\in L^\infty(\mathbb R^n)$, then $Mf(x)\le\|f\|_{L^\infty}$ for every $x\in
 
 ## Proof depends on
 
+- [Pointwise bound by the essential supremum norm](../../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/ae-norm-le-e-lp-norm-top.md): regard the real input as complex-valued; the bound on the input holds almost everywhere, although the bound on its maximal averages holds everywhere.
 - [Monotonicity of the integral almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): the almost-everywhere bound for $|f|$ can be integrated on every ball, even if the input exceeds its essential bound at the center.
-- [Integral of a constant on a set](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): the integral of the constant bound on a ball equals that bound times the volume; dividing by the volume and taking the supremum gives the result.
+- [Integral of a constant on a set](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): the integral of the constant bound on a ball equals that bound times the volume; dividing by the volume and taking the supremum gives the result. For measurability, if an average exceeds a nonnegative height, enlarge its radius slightly so the original mass still exceeds that height times the larger volume. The larger balls at all sufficiently nearby centers contain the original ball; thus every strict superlevel set is open.
 
 ## Sources
 
 - Juha Kinnunen, [*Sobolev Spaces*](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=124), Department of Mathematics, Aalto University, 2026, §5.1, Lemma 5.2, printed pp. 121–122.
-- Juha Kinnunen, [*Real Analysis*](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=41), Department of Mathematics, Aalto University, 2026, §2.2, Lemma 2.9, pp. 38–39.
+- Juha Kinnunen, [*Real Analysis*](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=41), Department of Mathematics, Aalto University, 2026, §2.2, Lemma 2.9, pp. 38–39. For openness of the superlevel sets of a locally integrable input, see §2.1, Lemma 2.5, p. 36.
 
 ## Related topics
 
