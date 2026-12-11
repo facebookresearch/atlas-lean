@@ -286,8 +286,11 @@ Sources: Kelk, Linz and Semple, §§3 and 5, https://doi.org/10.37236/13976. -/
 def IsAgreementTreeChildDigraph (n : ℕ) (g h d : Arcs) : Prop :=
   IsAgreementDigraph n g h d ∧ treeChild (vertices n d) d = true
 
-/-- A successful comparison at cut sizes `a,b` yields an actual tree-child agreement digraph
-on the same `n` taxa, even when the additional unique-source restriction was imposed.
+/-- For arbitrary arc lists `g,h`, if `agreementAtCuts n g h strict a b` succeeds, its
+enumeration yields a witness `d` satisfying `IsAgreementTreeChildDigraph n g h d`.
+This holds with or without the extra unique-source restriction. To interpret `d` as an agreement
+digraph of two rooted binary tree-child networks on the same `n` taxa, both inputs must be valid:
+`isNetwork n g = true` and `isNetwork n h = true`.
 
 Sources: Kelk, Linz and Semple, §§3 and 5, https://doi.org/10.37236/13976; derived here. -/
 theorem exists_agreement_of_agreementAtCuts {n a b : ℕ} {g h : Arcs} {strict : Bool}
