@@ -1353,6 +1353,16 @@ private lemma mean_lt_one {q : ℕ → ℝ} (hq01 : ∀ t, 0 ≤ q t ∧ q t ≤
   rw [Finset.sum_sub_distrib] at h1
   simpa using h1
 
+/-- Let `P` be a probability measure on the measurable space `Ω`, and let `X t : Ω → Fin 2` be
+measurable for every `t` and jointly independent under `P`. If `P.real {ω | X t ω = 0} = q t` for
+every `t`, then for any `x : Fin n → Fin 2`, the probability that the first `n` environments follow
+`x` is `pathWeight q x`. -/
+private lemma prob_path_eq_pathWeight {X : ℕ → Ω → Fin 2} (hX : ∀ t, Measurable (X t))
+    (hind : iIndepFun X P) {q : ℕ → ℝ} (hq : ∀ t, P.real {ω | X t ω = 0} = q t) {n : ℕ}
+    (x : Fin n → Fin 2) : P.real {ω | ∀ t : Fin n, X t ω = x t} = pathWeight q x := by
+  rw [prob_path hind]
+  exact Finset.prod_congr rfl fun t _ => prob_env hX hq t (x t)
+
 private lemma payoff_eq_pathSum {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω → Fin 2}
     (hX : ∀ t, Measurable (X t)) (hind : iIndepFun X P) {q : ℕ → ℝ}
     (hq : ∀ t, P.real {ω | X t ω = 0} = q t) {W₀ V₀ : Ω → ℝ} (hWm : Measurable W₀)
@@ -1363,7 +1373,7 @@ private lemma payoff_eq_pathSum {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω
         P.real {ω | V₀ ω * pathSize o g x < W₀ ω * pathSize o f x} := by
   rw [payoff_eq_sum hX hWm hVm hWVX]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [prob_path hind, Finset.prod_congr rfl (fun (t : Fin n) _ => prob_env hX hq (t : ℕ) (x t))]
+  rw [prob_path_eq_pathWeight hX hind hq x]
   rfl
 
 -- The payoffs of two strategies against each other sum to at most `1`.
@@ -1674,14 +1684,7 @@ private lemma integral_ratio_eq {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → Ω
     ext ω
     simp only [lineageSize_eq_fin, hα, hE_def, Finset.prod_div_distrib]
   rw [hint, integral_comp_eq_sum hE (fun x : Fin n → Fin 2 => ∏ t, α (x t))]
-  have hpath : ∀ x : Fin n → Fin 2, P.real {ω | E ω = x} = pathWeight (fun _ => p) x := by
-    intro x
-    have hset : {ω | E ω = x} = {ω | ∀ t : Fin n, X t ω = x t} := by
-      ext ω
-      simp [hE_def, funext_iff]
-    rw [hset, prob_path hind]
-    exact Finset.prod_congr rfl fun t _ => prob_env hX (q := fun _ => p) hp t (x t)
-  simp only [hpath]
+  simp only [hE_def, funext_iff, prob_path_eq_pathWeight hX hind (q := fun _ => p) hp]
   rw [sum_pathWeight_mul_prod (fun _ => p) n α, Fin.prod_const]
 
 -- Without fair randomization, the payoff is an average over environment paths of the indicator
@@ -1714,11 +1717,7 @@ private lemma prob_lt_eq_pathSum {o : Matrix (Fin 2) (Fin 2) ℝ} {X : ℕ → �
   rw [hcomp, integral_comp_eq_sum hE]
   refine Finset.sum_congr rfl fun x _ => ?_
   congr 1
-  have hset' : {ω | E ω = x} = {ω | ∀ t : Fin n, X t ω = x t} := by
-    ext ω
-    simp [hE_def, funext_iff]
-  rw [hset', prob_path hind]
-  exact Finset.prod_congr rfl fun t _ => prob_env hX hq t (x t)
+  simp only [hE_def, funext_iff, prob_path_eq_pathWeight hX hind hq]
 
 private lemma sum_fin_one (F : (Fin 1 → Fin 2) → ℝ) :
     ∑ x : Fin 1 → Fin 2, F x = F ![0] + F ![1] := by

@@ -152,64 +152,67 @@ private lemma generatingFunction_mul_euler_mul_expand {k p : ℕ} (hk : k ≠ 0)
   simpa only [pow_mul] using tsum_pow_mul_one_sub_of_constantCoeff_eq_zero
     (f := (X : (ZMod 2)⟦X⟧) ^ (i + 1)) (by simp)
 
+/-- For `p ≠ 0`, cancel the unit `𝓔 * expand p 𝓔`: if
+`G * 𝓔 * (expand p 𝓔) ^ (n + 1)` equals `𝓔 ^ (n + 1) * expand p 𝓔`, then `G * (expand p 𝓔) ^ n = 𝓔 ^ n`. -/
+private lemma mul_expand_euler_pow_eq {p n : ℕ} (hp : p ≠ 0) {G : (ZMod 2)⟦X⟧}
+    (h : G * 𝓔 * expand p hp 𝓔 ^ (n + 1) = 𝓔 ^ (n + 1) * expand p hp 𝓔) :
+    G * expand p hp 𝓔 ^ n = 𝓔 ^ n := by
+  have hunit : IsUnit (𝓔 * expand p hp 𝓔) := by
+    rw [PowerSeries.isUnit_iff_constantCoeff]
+    simp [euler_constantCoeff]
+  apply hunit.mul_right_cancel
+  calc
+    G * expand p hp 𝓔 ^ n * (𝓔 * expand p hp 𝓔) = G * 𝓔 * expand p hp 𝓔 ^ (n + 1) := by ring
+    _ = 𝓔 ^ (n + 1) * expand p hp 𝓔 := h
+    _ = 𝓔 ^ n * (𝓔 * expand p hp 𝓔) := by ring
+
 private lemma generatingFunction_mul_euler {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
     (mk fun n => (regularPartitionCount 2 p n : ZMod 2)) * expand p hp.ne_zero 𝓔 = 𝓔 := by
-  let G := mk fun n => (regularPartitionCount 2 p n : ZMod 2)
   have hcop : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).mpr (by omega)
   have hprod := generatingFunction_mul_euler_mul_expand two_ne_zero hp.ne_zero hcop
-  have hE : 𝓔 ≠ 0 := by
-    intro h
-    simpa [h] using euler_constantCoeff
-  have hEp : expand p hp.ne_zero 𝓔 ≠ 0 := by
-    intro h
-    have := congrArg (constantCoeff (R := ZMod 2)) h
-    simp [euler_constantCoeff] at this
   rw [euler_expand_two_mul p hp.ne_zero, show expand 2 two_ne_zero 𝓔 = 𝓔 ^ 2 by
     simpa using euler_expand_two_mul 1 one_ne_zero] at hprod
-  apply mul_right_cancel₀ (mul_ne_zero hE hEp)
-  calc
-    (G * expand p hp.ne_zero 𝓔) * (𝓔 * expand p hp.ne_zero 𝓔) =
-        G * 𝓔 * (expand p hp.ne_zero 𝓔) ^ 2 := by ring
-    _ = 𝓔 ^ 2 * expand p hp.ne_zero 𝓔 := hprod
-    _ = 𝓔 * (𝓔 * expand p hp.ne_zero 𝓔) := by ring
+  simpa using mul_expand_euler_pow_eq (n := 1) hp.ne_zero hprod
+
+/-- Let `F * expand p G = H` hold with `p ≠ 0` and `constantCoeff G = 1`. If the coefficients
+of `H` vanish at every index congruent to `r` modulo `p`, then so do the coefficients of `F`. -/
+private lemma coeff_eq_zero_of_mul_expand {p r : ℕ} (hp : p ≠ 0) {G H F : (ZMod 2)⟦X⟧}
+    (hG : constantCoeff G = 1) (hH : ∀ m : ℕ, (m : ZMod p) = r → coeff m H = 0)
+    (hF : F * expand p hp G = H) (m : ℕ) (hm : (m : ZMod p) = r) : F.coeff m = 0 := by
+  obtain ⟨u, hu⟩ := PowerSeries.isUnit_iff_constantCoeff.mpr (hG ▸ isUnit_one)
+  -- Expand the inverse of G, so its support is contained in the multiples of p.
+  let Q := expand p hp (↑(u⁻¹) : (ZMod 2)⟦X⟧)
+  have hinv : expand p hp G * Q = 1 := by
+    dsimp only [Q]
+    rw [← hu, ← map_mul, Units.mul_inv, map_one]
+  have hquot : F = H * Q := by
+    rw [← hF, mul_assoc, hinv, mul_one]
+  rw [hquot, coeff_mul]
+  apply Finset.sum_eq_zero
+  intro a ha
+  by_cases hd : p ∣ a.2
+  · have ha' := Finset.mem_antidiagonal.mp ha
+    have hcast := congrArg (fun k : ℕ => (k : ZMod p)) ha'
+    rw [Nat.cast_add, (ZMod.natCast_eq_zero_iff _ _).mpr hd, add_zero, hm] at hcast
+    rw [hH a.1 hcast, zero_mul]
+  · rw [coeff_expand_of_not_dvd _ _ _ hd, mul_zero]
 
 private lemma coeff_eq_zero_of_nonresidue {p r : ℕ} (hp : p ≠ 0)
     (hr : ¬ IsSquare ((24 * r + 1 : ℕ) : ZMod p))
     {F : (ZMod 2)⟦X⟧} (hF : F * expand p hp 𝓔 = 𝓔) (m : ℕ)
     (hm : (m : ZMod p) = r) : F.coeff m = 0 := by
-  induction m using Nat.strong_induction_on with
-  | ind m ih =>
-    -- At a pentagonal index m, completing the square makes 24m + 1 a square.
-    have hEuler : coeff m 𝓔 = 0 := by
-      apply coeff_pentagonalSeries_eq_zero
-      rintro ⟨j, rfl⟩
-      apply hr
-      refine ⟨(6 * j - 1 : ℤ), ?_⟩
-      have hsquare : 24 * (pentagonal j : ℤ) + 1 = (6 * j - 1) * (6 * j - 1) := by
-        linear_combination 12 * two_mul_natCast_pentagonal j
-      have hcast := congrArg (fun a : ℤ => (a : ZMod p)) hsquare
-      push_cast at hcast ⊢
-      rwa [hm] at hcast
-    have hcoeff : coeff m (F * expand p hp 𝓔) = 0 := by rw [hF, hEuler]
-    rw [coeff_mul] at hcoeff
-    -- A positive index from the expanded factor leaves a smaller index in the same residue class.
-    have hsingle : ∑ a ∈ Finset.antidiagonal m, F.coeff a.1 *
-        (expand p hp 𝓔).coeff a.2 = F.coeff m := by
-      rw [Finset.sum_eq_single_of_mem (m, 0) (by simp)]
-      · simp [coeff_zero_eq_constantCoeff, euler_constantCoeff]
-      · intro a ha hne
-        have ha' := Finset.mem_antidiagonal.mp ha
-        by_cases hd : p ∣ a.2
-        · have ha₂ : a.2 ≠ 0 := by
-            rintro hz
-            apply hne
-            exact Prod.ext (by simpa [hz] using ha') hz
-          have hlt : a.1 < m := by omega
-          have hcast := congrArg (fun k : ℕ => (k : ZMod p)) ha'
-          rw [Nat.cast_add, (ZMod.natCast_eq_zero_iff _ _).mpr hd, add_zero, hm] at hcast
-          rw [ih a.1 hlt hcast, zero_mul]
-        · rw [coeff_expand_of_not_dvd _ _ _ hd, mul_zero]
-    exact hsingle ▸ hcoeff
+  refine coeff_eq_zero_of_mul_expand hp euler_constantCoeff ?_ hF m hm
+  -- At a pentagonal index k ≡ r, completing the square makes 24r + 1 a square.
+  intro k hk
+  apply coeff_pentagonalSeries_eq_zero
+  rintro ⟨j, rfl⟩
+  apply hr
+  refine ⟨(6 * j - 1 : ℤ), ?_⟩
+  have hsquare : 24 * (pentagonal j : ℤ) + 1 = (6 * j - 1) * (6 * j - 1) := by
+    linear_combination 12 * two_mul_natCast_pentagonal j
+  have hcast := congrArg (fun a : ℤ => (a : ZMod p)) hsquare
+  push_cast at hcast ⊢
+  rwa [hk] at hcast
 
 private lemma map_pentagonalSeries :
     map (Int.castRingHom (ZMod 2)) (pentagonalSeries ℤ) = 𝓔 := by
@@ -230,22 +233,13 @@ private lemma euler_expand_four_mul (k : ℕ) (hk : k ≠ 0) :
 private lemma generatingFunction_four_mul_euler_cube {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
     (mk fun n => (regularPartitionCount 4 p n : ZMod 2)) * expand p hp.ne_zero (𝓔 ^ 3) =
       𝓔 ^ 3 := by
-  let G := mk fun n => (regularPartitionCount 4 p n : ZMod 2)
-  let E := expand p hp.ne_zero 𝓔
   have hcop : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).mpr (by omega)
   have hprod := generatingFunction_mul_euler_mul_expand (show (4 : ℕ) ≠ 0 by decide)
     hp.ne_zero (show Nat.Coprime 4 p from hcop.pow_left 2)
   rw [euler_expand_four_mul p hp.ne_zero, show expand 4 (by decide) 𝓔 = 𝓔 ^ 4 by
     simpa using euler_expand_four_mul 1 one_ne_zero] at hprod
-  have hunit : IsUnit (𝓔 * E) := by
-    rw [PowerSeries.isUnit_iff_constantCoeff]
-    simp [E, euler_constantCoeff]
   rw [map_pow]
-  apply hunit.mul_right_cancel
-  calc
-    (G * E ^ 3) * (𝓔 * E) = G * 𝓔 * E ^ 4 := by ring
-    _ = 𝓔 ^ 4 * E := hprod
-    _ = 𝓔 ^ 3 * (𝓔 * E) := by ring
+  exact mul_expand_euler_pow_eq (n := 3) hp.ne_zero hprod
 
 private lemma coeff_euler_cube_eq_zero {p r m : ℕ}
     (hr : ¬ IsSquare ((8 * r + 1 : ℕ) : ZMod p)) (hm : (m : ZMod p) = r) :
@@ -266,27 +260,9 @@ private lemma coeff_euler_cube_eq_zero {p r m : ℕ}
 private lemma coeff_eq_zero_of_nonresidue_four {p r : ℕ} (hp : p ≠ 0)
     (hr : ¬ IsSquare ((8 * r + 1 : ℕ) : ZMod p))
     {F : (ZMod 2)⟦X⟧} (hF : F * expand p hp (𝓔 ^ 3) = 𝓔 ^ 3) (m : ℕ)
-    (hm : (m : ZMod p) = r) : F.coeff m = 0 := by
-  have hunit : IsUnit (𝓔 ^ 3) := by
-    rw [PowerSeries.isUnit_iff_constantCoeff]
-    simp [euler_constantCoeff]
-  obtain ⟨u, hu⟩ := hunit
-  -- Expand the inverse of the cube, so its support is contained in the multiples of p.
-  let Q := expand p hp (↑(u⁻¹) : (ZMod 2)⟦X⟧)
-  have hinv : expand p hp (𝓔 ^ 3) * Q = 1 := by
-    dsimp only [Q]
-    rw [← hu, ← map_mul, Units.mul_inv, map_one]
-  have hquot : F = 𝓔 ^ 3 * Q := by
-    rw [← hF, mul_assoc, hinv, mul_one]
-  rw [hquot, coeff_mul]
-  apply Finset.sum_eq_zero
-  intro a ha
-  by_cases hd : p ∣ a.2
-  · have ha' := Finset.mem_antidiagonal.mp ha
-    have hcast := congrArg (fun k : ℕ => (k : ZMod p)) ha'
-    rw [Nat.cast_add, (ZMod.natCast_eq_zero_iff _ _).mpr hd, add_zero, hm] at hcast
-    rw [coeff_euler_cube_eq_zero hr hcast, zero_mul]
-  · rw [coeff_expand_of_not_dvd _ _ _ hd, mul_zero]
+    (hm : (m : ZMod p) = r) : F.coeff m = 0 :=
+  coeff_eq_zero_of_mul_expand hp (by simp [euler_constantCoeff])
+    (fun k hk => coeff_euler_cube_eq_zero hr hk) hF m hm
 
 end RegularPartitionParity
 

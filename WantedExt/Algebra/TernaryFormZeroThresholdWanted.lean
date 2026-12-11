@@ -34,6 +34,7 @@ namespace MathlibExt.Algebra.TernaryFormZeroThresholdWanted
 Source report: Real Algebraic Geometry With A View Toward Systems Control and
 Free Positivity (2014), Oberwolfach Reports, DOI 10.4171/owr/2014/17,
 pp. 977--1045; curated item [OWR-12975-007].
+UnsolvedMath record `OWR-12975-007`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Clause inventory from the source question, each encoded in the proposition below:
 (a) quantifier domain k : ℕ with side condition 3 ≤ k;

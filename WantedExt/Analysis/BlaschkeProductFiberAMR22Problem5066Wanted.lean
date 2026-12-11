@@ -26,7 +26,7 @@ namespace MathlibExt.Analysis.BlaschkeProductFiberAMR22Problem5066Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 5.66 (K. Stephenson). UnsolvedMath record UM-02305066
-(`AMR-022-5066`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-5066`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 An infinite Blaschke product is `B(z) = c zᵐ ∏ₙ (|aₙ|/aₙ)(aₙ - z)/(1 - āₙ z)` with `|c| = 1`,
 infinitely many nonzero zeros `aₙ ∈ 𝔻` (listed with multiplicity, indexed by `ℕ`) and `∑ (1 - |aₙ|)
