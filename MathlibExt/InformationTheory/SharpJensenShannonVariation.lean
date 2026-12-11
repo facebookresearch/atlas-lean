@@ -55,7 +55,9 @@ each endpoint is attained: the lower one by interchanging two binary probabiliti
 upper one by laws with one common atom and disjoint remaining mass.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.6, (7.39), p. 133, with the sum normalization in (7.8), p. 117.
+of August 16, 2024, §7.6, (7.39), p. 133, gives the sharp bounds with the sum normalization in
+(7.8), p. 117. This formalization verifies the displayed binary and three-point witnesses for
+every total variation in $[0,1]$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem sharp_jensen_shannon_variation :
     let F := fun t : ℝ => (1+t)*log (1+t)+(1-t)*log (1-t)
