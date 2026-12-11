@@ -119,7 +119,7 @@ private lemma founder_moments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 
   · apply (hasSum_nat_add_iff' 1).mp
     convert ((s₂.add (s₁.mul_left 2)).add s₀).mul_left (B * (1 - q) ^ 2) using 1
     · funext n
-      simp only [Nat.cast_add, Nat.cast_one, prob, hs, ← q]
+      simp only [Nat.cast_add, Nat.cast_one, prob, hs, show geomRatio b d t = q from rfl]
       ring
     · simp only [Finset.sum_range_one, Nat.cast_zero, zero_pow (by decide : 2 ≠ 0), zero_mul,
         sub_zero]
@@ -130,7 +130,7 @@ private lemma founder_moments {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 
     convert (((s₃.add (s₂.mul_left 3)).add (s₁.mul_left 3)).add s₀).mul_left
       (B * (1 - q) ^ 2) using 1
     · funext n
-      simp only [Nat.cast_add, Nat.cast_one, prob, hs, ← q]
+      simp only [Nat.cast_add, Nat.cast_one, prob, hs, show geomRatio b d t = q from rfl]
       ring
     · simp only [Finset.sum_range_one, Nat.cast_zero, zero_pow (by decide : 3 ≠ 0), zero_mul,
         sub_zero]
