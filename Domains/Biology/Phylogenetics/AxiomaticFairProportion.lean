@@ -245,6 +245,7 @@ theorem contractionContinuous_iff_fairProportion {γ : Finset (Finset X) → Fin
 /-- For a finite leaf set, a hierarchy `H` and real edge lengths `ℓ`, the space of index
 score vectors consists of the scores of all diversity indices on those leaves, using the
 non-root clusters of `H` as the edges. Positive edge lengths give the source's space.
+This agreement is for trees with at least two leaves; the one-leaf space is `{0}` by extension.
 
 Sources: K. Manson and M. Steel, *Spaces of Phylogenetic Diversity Indices: Combinatorial and
 Geometric Properties* (2023), Definitions 3–4, doi:10.1007/s11538-023-01183-y. -/
