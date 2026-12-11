@@ -20,6 +20,7 @@ open Convexity Matrix Real Finset
 open MathlibExt.GameTheory.CumulativeBestResponse
 
 /-- **Hedge against the observed row frequencies.** Consider a matrix with losses in $[0,1]$.
+Give every column initial weight one.
 Run exponential weights with learning rate $\sqrt{8\log n/T}$ on the $n\ge1$ columns against an
 arbitrary sequence of $T\ge1$ pure row moves. The total expected loss exceeds $T$ times the best
 fixed response to the empirical row distribution by no more than $\sqrt{T\log(n)/2}$. The
