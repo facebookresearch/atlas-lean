@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 open DirichletCharacter Complex Finset
-local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance mticaagfInst1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 private noncomputable abbrev liftχ := changeLevel (R:=ℂ) (by decide : 5∣10)
 private lemma shifted (χ : DirichletCharacter ℂ 5) (k : ℕ) :
     gaussSum (liftχ χ) (ZMod.stdAddChar.mulShift (k:ZMod 10)) =
