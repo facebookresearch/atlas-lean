@@ -263,9 +263,13 @@ private theorem bestTable_cons (f : Arc → Nat) (next : Path → List Row) (v x
       else bestTable f next vs x := by
   by_cases h : x = v
   · subst x
-    simp only [if_pos rfl, bestTable, bestTable.fill, List.lookup_cons_self, Option.getD_some]
+    simp only [bestTable, bestTable.fill, List.lookup_cons_self, Option.getD_some]
     rfl
-  · simp [bestTable, bestTable.fill, List.lookup_cons, h]
+  · have hb : (x == v) = false := by
+      cases he : x == v with
+      | false => rfl
+      | true => exact False.elim (h (eq_of_beq he))
+    simp [bestTable, bestTable.fill, List.lookup_cons, h, hb]
 
 /-- Enumerate, in reverse postorder, the empty assignment and every combination admitted by
 the supplied transition rows; an absent vertex has only the empty assignment.
