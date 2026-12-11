@@ -29,5 +29,5 @@ Give pages to the development's two other ingredients, and list them under Proof
 
 ## Sources
 
-- [Claimed proof of `actual_cube_limit`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L159-L178).
+- [Claimed proof of `OAI.CurrentProjection.actual_cube_limit`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L159-L178).
 - [*Replacing Gaussian observations in memory-constrained inference*, Proposition 3.2, p. 12](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Replacing-Gaussian-observations-in-memory-constrained-inference-September-27-2026/paper.pdf#page=12), stated there for finite $\rho_w\ll\sigma$ with the growth bounds of the proposition, and proved on p. 13; claimed (preprint, 27 Sep 2026).

@@ -26,5 +26,5 @@ None.
 
 ## Sources
 
-- [Claimed proof of `log_lintegral_bound_of_ae_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L243-L260).
+- [Claimed proof of `OAI.CurrentProjection.log_lintegral_bound_of_ae_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianReplacement/ActualRow.lean#L243-L260).
 - [*Replacing Gaussian observations in memory-constrained inference*, proof of Proposition 3.2, p. 13](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Replacing-Gaussian-observations-in-memory-constrained-inference-September-27-2026/paper.pdf#page=13): "Fatou applied now, after the row-law change, passes (15) to (16)"; claimed (preprint, 27 Sep 2026).
