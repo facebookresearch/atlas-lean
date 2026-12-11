@@ -8,13 +8,15 @@ Fix $0<T<\infty$ and a probability space $(\Omega,\mathcal A,P)$. On $[0,T]$ let
 
 In each case every path stays in the stated space and is continuous. The process is adapted: each $X_t$ is $\mathcal F^X_t$-measurable (equivalently, strongly measurable for these separable metric state spaces). The tests are all ambient $C^2$ real-valued functions on $\mathbb R$ in the first two cases, and their $K$-dimensional counterparts restricted to the simplex in the third. For the corresponding generator $L$ the compensated process $M^f_t=f(X_t)-f(X_0)-\int_0^t (Lf)(X_s)\,ds$ is a martingale for every test $f$. A solution given for all $t\ge 0$ has these properties by [finite-horizon restriction](wright-fisher-finite-horizon-martingales.md).
 
-Let $\mathcal N$ consist of all subsets of $P$-null sets in $\mathcal A$, and put $\mathcal G_t=\sigma(\mathcal F^X_t\cup\mathcal N)$. Use the completed probability measure and the filtration
+Let $\mathcal N$ be the family of all subsets of sets $A\in\mathcal A$ with $P(A)=0$. These are the null sets of the completed **ambient** probability space, not just those arising from $\mathcal F^X_T$. Under the completed probability measure, the usual augmentation on this horizon is
 
-$$\mathcal F^{X,\mathrm{aug}}_t=\bigcap_{t<u\le T}\mathcal G_u\quad(0\le t<T),\qquad \mathcal F^{X,\mathrm{aug}}_T=\mathcal G_T.$$
+$$\mathcal F^{X,\mathrm{aug}}_t=\bigcap_{t<u\le T}\bigl(\mathcal F^X_u\vee\sigma(\mathcal N)\bigr)\quad(0\le t<T),\qquad \mathcal F^{X,\mathrm{aug}}_T=\mathcal F^X_T\vee\sigma(\mathcal N).$$
 
 Then $X$ solves the **same** martingale problem on $[0,T]$ for $\mathcal F^{X,\mathrm{aug}}$: the process, its initial law, generator and tests are unchanged, and each $M^f$ is a martingale for the enlarged filtration. The [general augmentation theorem](martingales-and-martingale-problems-are-preserve.md) applies because the interval and simplex test pairs are bounded and continuous on their respective state spaces. No right limit beyond $T$ is used.
 
-On $[0,T]$ the process also has [stopping times for first hits of closed sets](wright-fisher-closed-set-hitting-times.md); that statement needs path continuity and adaptedness, not the martingale identities.
+## Remarks
+
+For a closed subset $C$ of the state space, the [closed-set hitting-time theorem](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md) gives a stopping time for the natural filtration and hence for its augmentation. On $[0,T]$ the hitting time is $T$ if the first hit occurs at $T$, but $+\infty$ if there is no hit by $T$.
 
 ## Depends on
 

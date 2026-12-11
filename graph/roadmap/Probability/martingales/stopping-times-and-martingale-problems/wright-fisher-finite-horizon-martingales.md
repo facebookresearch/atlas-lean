@@ -9,11 +9,7 @@ Here every path is continuous and stays in $E$ at every time, $X$ is adapted, an
 
 $$M^f_t=f(X_t)-f(X_0)-\int_0^t (Lf)(X_s)\,ds,\qquad 0\le t\le T,$$
 
-is a continuous martingale on $[0,T]$. With $\|h\|_{\infty,E}=\sup_{x\in E}|h(x)|$, it satisfies the deterministic bound
-
-$$|M^f_t|\le 2\|f\|_{\infty,E}+T\|Lf\|_{\infty,E}.$$
-
-The martingale identity uses only pairs $0\le s\le t\le T$ from the original filtration. Both norms are finite for each test; continuity of the integrand along every path gives continuity of its time integral. No bound uniform over all tests or all horizons is asserted.
+is a continuous martingale on $[0,T]$. Its martingale identity for $0\le s\le t\le T$ is the original identity at that same pair of times. The continuity of $f$ and $Lf$ on $E$ gives continuity of $f(X_t)$ and of the time integral along each path.
 
 ## Depends on
 
@@ -29,4 +25,4 @@ The martingale identity uses only pairs $0\le s\le t\le T$ from the original fil
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), [Chapter 4, §3, (3.1)–(3.2), pp. 173–174](https://doi.org/10.1002/9780470316658). Restriction retains the compensated process and its martingale identities; the bound is the integral estimate in (3.1) for bounded test pairs.
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), [Chapter 4, §3, (3.1)–(3.2), pp. 173–174](https://doi.org/10.1002/9780470316658), for the compensated process and the defining martingale identities.
