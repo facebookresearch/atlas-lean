@@ -15,11 +15,12 @@ import Mathlib.Tactic.Linarith
 /-! # Tests for EF1, (φ − 1)-EFX and 2/(φ + 2)-GMMS allocations
 
 * The two factors beat `1 / 2`: `1 / 2 < φ - 1` and `1 / 2 < 2 / (φ + 2)`.
-* Two agents and two goods, each good worth `1` to each agent: in an allocation given by
-  `exists_isEF1_approxEFX_gmms`, each agent receives exactly one good, as an agent with no good
-  envies a bundle of two goods by more than the factor `φ - 1` allows.
+* Two agents and two goods, each good worth `1` to each agent: in every allocation with the
+  `(φ - 1)`-EFX property of `exists_isEF1_approxEFX_gmms`, such as the one the theorem gives, each
+  agent receives exactly one good, as an agent with no good envies a bundle of two goods by more
+  than the factor `φ - 1` allows.
 * Three agents and two goods worth `1` each: the theorem applies with fewer goods than agents, and
-  no agent receives both goods.
+  in every allocation with its `(φ - 1)`-EFX property no agent receives both goods.
 * The groupwise maximin share bound is not implied by the other two properties: for three agents and
   six goods, an allocation `Xb` is EF1 and `(φ - 1)`-EFX but not `2 / (φ + 2)`-GMMS, so the
   theorem's allocation is not `Xb`.
@@ -62,10 +63,13 @@ theorem not_efx_of_two {n m : ℕ} {X : Fin m → Fin n} {i j : Fin n} {a b : Fi
           fun g _ _ => zero_le_one
   nlinarith [Real.one_lt_goldenRatio]
 
--- Two agents and two goods: each agent receives exactly one good.
-example : ∃ X : Fin 2 → Fin 2, IsEF1 (u 2 2) X ∧ X 0 ≠ X 1 := by
-  obtain ⟨X, h1, h2, -⟩ := exists_isEF1_approxEFX_gmms (u 2 2) (u_nonneg 2 2)
-  refine ⟨X, h1, fun h => ?_⟩
+-- Two agents and two goods: in an allocation with the theorem's `(φ - 1)`-EFX property, each agent
+-- receives exactly one good.
+example (X : Fin 2 → Fin 2)
+    (h : ∀ i j, ∀ g ∈ bundle X j, (φ - 1) * bundleValue (u 2 2) i ((bundle X j).erase g) ≤
+      value (u 2 2) X i) :
+    X 0 ≠ X 1 := by
+  intro hX
   -- The other agent receives nothing.
   obtain ⟨k, hk⟩ : ∃ k, k ≠ X 0 := (by decide : ∀ x : Fin 2, ∃ k, k ≠ x) (X 0)
   have hempty : bundle X k = ∅ := by
@@ -74,13 +78,19 @@ example : ∃ X : Fin 2 → Fin 2, IsEF1 (u 2 2) X ∧ X 0 ≠ X 1 := by
     intro hg
     fin_cases g
     · exact hk hg.symm
-    · exact hk (hg.symm.trans h.symm)
-  exact not_efx_of_two (i := k) (j := X 0) (by decide) rfl h.symm hempty (h2 k (X 0))
+    · exact hk (hg.symm.trans hX.symm)
+  exact not_efx_of_two (i := k) (j := X 0) (by decide) rfl hX.symm hempty (h k (X 0))
 
--- Three agents and two goods: no agent receives both goods.
-example : ∃ X : Fin 2 → Fin 3, X 0 ≠ X 1 := by
-  obtain ⟨X, -, h2, -⟩ := exists_isEF1_approxEFX_gmms (u 3 2) (u_nonneg 3 2)
-  refine ⟨X, fun h => ?_⟩
+-- The theorem gives such an allocation.
+example := exists_isEF1_approxEFX_gmms (u 2 2) (u_nonneg 2 2)
+
+-- Three agents and two goods: in an allocation with the theorem's `(φ - 1)`-EFX property, no agent
+-- receives both goods.
+example (X : Fin 2 → Fin 3)
+    (h : ∀ i j, ∀ g ∈ bundle X j, (φ - 1) * bundleValue (u 3 2) i ((bundle X j).erase g) ≤
+      value (u 3 2) X i) :
+    X 0 ≠ X 1 := by
+  intro hX
   obtain ⟨k, hk1, hk2⟩ : ∃ k : Fin 3, k ≠ X 0 ∧ k ≠ X 1 :=
     (by decide : ∀ x y : Fin 3, ∃ k, k ≠ x ∧ k ≠ y) (X 0) (X 1)
   have hempty : bundle X k = ∅ := by
@@ -90,7 +100,10 @@ example : ∃ X : Fin 2 → Fin 3, X 0 ≠ X 1 := by
     fin_cases g
     · exact hk1 hg.symm
     · exact hk2 hg.symm
-  exact not_efx_of_two (i := k) (j := X 0) (by decide) rfl h.symm hempty (h2 k (X 0))
+  exact not_efx_of_two (i := k) (j := X 0) (by decide) rfl hX.symm hempty (h k (X 0))
+
+-- The theorem applies with fewer goods than agents.
+example := exists_isEF1_approxEFX_gmms (u 3 2) (u_nonneg 3 2)
 
 /-! The groupwise maximin share bound is not implied by the other two properties. Agent `0` values
 the six goods at `φ, 1, φ, 1, 1/2, 1/2`; agent `1` values goods `0` and `1` at `1`, agent `2`

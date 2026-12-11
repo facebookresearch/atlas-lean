@@ -16,8 +16,10 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 # EF1, (φ − 1)-EFX and 2/(φ + 2)-GMMS allocations for additive valuations
 
 For agents with nonnegative additive valuations, there is an allocation of all the goods that is
-EF1, $(\varphi - 1)$-EFX and $\tfrac{2}{\varphi + 2}$-GMMS, where $\varphi$ is the golden ratio:
-the allocation computed by the Draft-and-Eliminate algorithm of Amanatidis, Markakis and Ntokos.
+EF1, $(\varphi - 1)$-EFX and $\tfrac{2}{\varphi + 2}$-GMMS, where $\varphi$ is the golden ratio.
+With at least as many goods as agents, the proof follows the Draft-and-Eliminate algorithm of
+Amanatidis, Markakis and Ntokos; with fewer, it gives the goods to distinct agents, as in their
+Theorem 5.1.
 
 ## Main results
 
@@ -32,7 +34,7 @@ the allocation computed by the Draft-and-Eliminate algorithm of Amanatidis, Mark
   has two goods, each worth at most `a` to `i` (`Good`). Acceptance gives $(\varphi - 1)$-EFX
   (`Good.efx`) and $\tfrac{2}{\varphi + 2}$-GMMS (`isAlphaGMMS_of_good`); it replaces the case
   analyses of the source's Theorems 4.4 and 4.6 by the last good added to a bundle.
-* **Envy-cycle elimination** is main's `EnvyCycleElimination.Run`, which keeps EF1. It keeps
+* **Envy-cycle elimination** is `EnvyCycleElimination.Run`, which keeps EF1. It keeps
   acceptance (`inv_run`): a rotation permutes the bundles and raises every agent's value, and a
   good given to an unenvied agent is worth at most `φ - 1` times every agent's value.
 * **The draft.** The source's preprocessing (Algorithm 4) is a state machine (`PState`) with the
@@ -58,7 +60,7 @@ the allocation computed by the Draft-and-Eliminate algorithm of Amanatidis, Mark
   34(2) (2020), 1790–1797, and Theoretical Computer Science 841 (2020), 94–109; numbering of
   arXiv:1909.07650v2 (the version read): Main Theorem (p. 2), Algorithms 1–4 (pp. 6–7),
   Lemmas 4.1 and 4.2 (pp. 8–9), Proposition 4.3, Theorem 4.4 (pp. 10–11), Lemma 4.5 and
-  Theorem 4.6 (pp. 11–12).
+  Theorem 4.6 (pp. 11–12), and Section 5 and Theorem 5.1 (pp. 15–16).
 -/
 
 set_option autoImplicit false
@@ -150,7 +152,7 @@ section Elimination
 
 variable [Fintype γ] [DecidableEq ι]
 
--- The additive valuations as valuations of bundles, the form main's envy-cycle elimination uses.
+-- The additive valuations as valuations of bundles, the form `EnvyCycleElimination` uses.
 noncomputable def setValue (v : ι → γ → ℝ) : ι → Finset γ → ℝ :=
   fun i B => bundleValue v i B
 
@@ -1090,18 +1092,21 @@ open scoped goldenRatio
 variable {ι γ : Type*}
 
 /-- **EF1, (φ − 1)-EFX and 2/(φ + 2)-GMMS allocations for additive valuations.** Let the agents form
-a finite nonempty type and the goods a finite type, let each agent `i` value each set `B` of goods
+a finite nonempty type and the goods a finite type, let each agent $i$ value each set $B$ of goods
 additively, as $v_i(B) = \sum_{g \in B} v_i(g)$ with $v_i(g) \ge 0$, and let
-$\varphi = (1 + \sqrt 5) / 2$ be the golden ratio. There is an allocation `X` of all the goods,
-giving each good `g` to the agent `X g`, so that agent `i` receives $X_i = \{g : X(g) = i\}$,
+$\varphi = (1 + \sqrt 5) / 2$ be the golden ratio. There is an allocation $X$ of all the goods,
+giving each good $g$ to the agent $X(g)$, so that agent $i$ receives $X_i = \{g : X(g) = i\}$,
 such that
-1. `X` is EF1: for all agents `i`, `j` with $X_j$ nonempty,
+
+1. $X$ is EF1: for all agents $i$, $j$ with $X_j$ nonempty,
    $v_i(X_j \setminus \{g\}) \le v_i(X_i)$ for some $g \in X_j$;
-2. `X` is $(\varphi - 1)$-EFX: $(\varphi - 1)\, v_i(X_j \setminus \{g\}) \le v_i(X_i)$ for all
-   agents `i`, `j` and every $g \in X_j$;
-3. `X` is $\tfrac{2}{\varphi + 2}$-GMMS: $\tfrac{2}{\varphi + 2}\, \mu_i^S(X) \le v_i(X_i)$ for
-   every finite set `S` of agents and every $i \in S$, where $\mu_i^S(X)$ is the maximin share of
-   `i` restricted to `S`.
+2. $X$ is $(\varphi - 1)$-EFX: $(\varphi - 1)\, v_i(X_j \setminus \{g\}) \le v_i(X_i)$ for all
+   agents $i$, $j$ and every $g \in X_j$;
+3. $X$ is $\tfrac{2}{\varphi + 2}$-GMMS: $\tfrac{2}{\varphi + 2}\, \mu_i^S(X) \le v_i(X_i)$ for
+   every finite set $S$ of agents and every $i \in S$, where $\mu_i^S(X)$, the maximin share of
+   $i$ restricted to $S$, is the maximum over the partitions $(P_k)_{k \in S}$ of
+   $\bigcup_{k \in S} X_k$ into $\lvert S\rvert$ bundles indexed by $S$, some of which may be
+   empty, of $\min_{k \in S} v_i(P_k)$.
 
 Source's version: Amanatidis, Markakis and Ntokos give a polynomial-time algorithm,
 Draft-and-Eliminate, and prove that its output has these three properties; the running time is
