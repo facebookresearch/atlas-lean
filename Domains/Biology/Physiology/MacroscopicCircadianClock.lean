@@ -7,9 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Order.Interval.Set.OrdConnected
 
 /-!
@@ -84,31 +84,43 @@ Write `α = lightActivation a (L t)` and `B = processedLight a (L t) (n t)` at t
 `ψ' = ω₀ + (K/2) sin(β) (1 + R^4) + L_ψ`, where
 `L_R = (A₁/2) B (1 - R^4) cos(ψ + βL₁) + (A₂/2) B R (1 - R^8) cos(2 ψ + βL₂)` and
 `L_ψ = σ B - (A₁/2) B (1/R + R^3) sin(ψ + βL₁) - (A₂/2) B (1 + R^8) sin(2 ψ + βL₂)`.
-Derivatives are taken within the time interval. The page's maximal-interval convention means
-maximal under extension: a solution on a larger interval with the same parameters and light
-and agreeing on `J` must have the same interval. Neither existence nor continuation through
-`R = 0` is asserted.
+Use these right-hand sides in integral form: for every two endpoints in `J`, each is interval
+integrable and its oriented integral equals the corresponding change in `n`, `R` or `ψ`.
+This permits light schedules with jumps without requiring a derivative at the switch.
+The page's maximal-interval convention means maximal under extension: a solution on a larger
+interval with the same parameters and light and agreeing on `J` must have the same interval.
+Neither existence nor continuation through `R = 0` is asserted.
 
 Source: K. M. Hannay, V. Booth and D. B. Forger, *Macroscopic Models for Human Circadian Rhythms*,
 J. Biological Rhythms 34 (2019), 658–671, https://doi.org/10.1177/0748730419878298, p. 661,
-Eq. (5a–c) for Process L and p. 663, Fig. 1 for the amplitude and phase equations. The strict
-lower bound on `R` and the maximal-interval convention are the page's modeling choices. -/
+Eq. (5a–c) for Process L and p. 663, Fig. 1 for the amplitude and phase equations. The nonnegativity
+of `D`, strict lower bound on `R` and maximal-interval convention are the page's modeling choices.
+The integral formulation is used here to accommodate discontinuous light. -/
 def IsMacroscopicClock (a : Params) (L : ℝ → ℝ) (J : Set ℝ) (n R ψ : ℝ → ℝ) : Prop :=
   let solvesOn := fun (I : Set ℝ) (n R ψ : ℝ → ℝ) =>
-    I.Nonempty ∧ I.OrdConnected ∧ ∀ t ∈ I,
+    let nRate := fun t => 60 * (lightActivation a (L t) * (1 - n t) - a.δ * n t)
+    let rRate := fun t =>
       let r := R t
       let phase := ψ t
-      let α := lightActivation a (L t)
       let B := processedLight a (L t) (n t)
       let ampLight := a.A₁ / 2 * B * (1 - r ^ 4) * Real.cos (phase + a.βL₁) +
         a.A₂ / 2 * B * r * (1 - r ^ 8) * Real.cos (2 * phase + a.βL₂)
+      show ℝ from -(a.D + a.γ) * r + a.K / 2 * Real.cos a.β * r * (1 - r ^ 4) + ampLight
+    let phaseRate := fun t =>
+      let r := R t
+      let phase := ψ t
+      let B := processedLight a (L t) (n t)
       let phaseLight := a.σ * B - a.A₁ / 2 * B * (1 / r + r ^ 3) * Real.sin (phase + a.βL₁) -
         a.A₂ / 2 * B * (1 + r ^ 8) * Real.sin (2 * phase + a.βL₂)
-      r ∈ Set.Ioc 0 1 ∧
-      HasDerivWithinAt n (60 * (α * (1 - n t) - a.δ * n t)) I t ∧
-      HasDerivWithinAt R (-(a.D + a.γ) * r + a.K / 2 * Real.cos a.β * r * (1 - r ^ 4) +
-        ampLight) I t ∧
-      HasDerivWithinAt ψ (a.ω₀ + a.K / 2 * Real.sin a.β * (1 + r ^ 4) + phaseLight) I t
+      a.ω₀ + a.K / 2 * Real.sin a.β * (1 + r ^ 4) + phaseLight
+    I.Nonempty ∧ I.OrdConnected ∧ (∀ t ∈ I, R t ∈ Set.Ioc 0 1) ∧
+      ∀ s ∈ I, ∀ t ∈ I,
+        IntervalIntegrable nRate MeasureTheory.volume s t ∧
+        IntervalIntegrable rRate MeasureTheory.volume s t ∧
+        IntervalIntegrable phaseRate MeasureTheory.volume s t ∧
+        n t - n s = (∫ u in s..t, nRate u) ∧
+        R t - R s = (∫ u in s..t, rRate u) ∧
+        ψ t - ψ s = (∫ u in s..t, phaseRate u)
   (∀ t, 0 ≤ L t) ∧ solvesOn J n R ψ ∧
     ∀ (I : Set ℝ) (n' R' ψ' : ℝ → ℝ), J ⊆ I →
       Set.EqOn n' n J → Set.EqOn R' R J → Set.EqOn ψ' ψ J →
