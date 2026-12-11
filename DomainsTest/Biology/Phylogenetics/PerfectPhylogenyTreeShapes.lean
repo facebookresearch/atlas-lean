@@ -8,12 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Phylogenetics.PerfectPhylogenyTreeShapes
+public import Domains.Biology.Phylogenetics.PerfectPhylogenyTreeShapes
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 open Biology.Phylogenetics.PerfectPhylogeny
 
 -- Splitting four leaves as 1+3 or 2+2 yields two unranked shapes.
-example : (allShapes false 3).card = 2 := by decide +kernel
+example : (allShapes false 3).card = 2 := by
+  have h₀ : (allShapes false 0).card = 1 := by rw [allShapes, Finset.card_singleton]
+  have h₁ : (allShapes false 1).card = 1 := by decide +kernel
+  have h₂ : (allShapes false 2).card = 1 := by decide +kernel
+  rw [show 3 = 2 + 1 by decide, wedderburnEtherington, Fin.sum_univ_two]
+  norm_num [h₀, h₁, h₂]
 
 -- The interleavings for two size-three subtrees give three ranked root shapes, not six.
 example : (compatibleShapes true (.fork (.leaf 3) (.leaf 3))).card = 3 := by
@@ -27,7 +36,9 @@ example : compatibleShapes false (.fork (.leaf 2) (.leaf 1)) =
 
 -- Distinct cherry splits of four have disjoint sets of compatible shapes.
 example : Disjoint (compatibleShapes false (.fork (.leaf 1) (.leaf 3)))
-    (compatibleShapes false (.fork (.leaf 2) (.leaf 2))) := by decide +kernel
+    (compatibleShapes false (.fork (.leaf 2) (.leaf 2))) := by
+  change Disjoint (rootShapes false 0 2 _ _) (rootShapes false 1 1 _ _)
+  exact disjoint_rootShapes (by decide)
 
 -- Whole cherry collapse, sibling exchange, and an incompatible split.
 example : let p := Phylogeny.fork (.fork (.leaf 1) (.leaf 2)) (.leaf 2)

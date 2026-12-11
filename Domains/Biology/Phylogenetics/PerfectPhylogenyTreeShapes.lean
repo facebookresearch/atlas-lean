@@ -234,16 +234,23 @@ private theorem root_tag {r i j A B t} (h : t ∈ rootShapes r i j A B) :
   · obtain ⟨⟨s, a, b⟩, _, rfl⟩ := mem_map.mp h
     exact ⟨s, a, b, rfl⟩
 
+/-- Roots carrying different smaller-side internal-node counts are disjoint, for arbitrary
+child-shape sets, complementary side counts, and ranking conventions.
+Sources: Palacios et al., arXiv:2108.04849, §2.4, root decomposition by subtree size. -/
+theorem disjoint_rootShapes {r s i j k l A B C D} (h : i ≠ k) :
+    Disjoint (rootShapes r i j A B) (rootShapes s k l C D) := by
+  apply disjoint_left.mpr
+  intro t ha hb
+  obtain ⟨u, a, b, hu⟩ := root_tag ha
+  obtain ⟨v, c, d, hv⟩ := root_tag hb
+  exact h (Shape.root.inj (hu.symm.trans hv)).1
+
 private theorem card_all_succ (r : Bool) (n : ℕ) :
     (allShapes r (n + 1)).card = ∑ i : Fin (n / 2 + 1),
       (rootShapes r i (n - i) (allShapes r i) (allShapes r (n - i))).card := by
   rw [allShapes, card_biUnion]
   intro a _ b _ hab
-  apply disjoint_left.mpr
-  intro t ha hb
-  obtain ⟨s, x, y, hs⟩ := root_tag ha
-  obtain ⟨u, z, w, hu⟩ := root_tag hb
-  exact hab (Fin.ext (Shape.root.inj (hs.symm.trans hu)).1)
+  exact disjoint_rootShapes (fun he => hab (Fin.ext he))
 
 private theorem triangle (d : ℕ) : d * d = (d + 1).choose 2 + d.choose 2 := by
   induction d with
@@ -319,7 +326,7 @@ theorem unranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
   simp only [Nat.sub_le_sub_right h 1, ↓reduceIte, card_root_unranked, he]
 
 /-- Suppose `p` and `q` have positive sample sizes in nondecreasing order, with `i` and `j`
-non-root-subtree ranks (`weight - 1`) respectively. For unequal sizes each ordered pair admits
+internal vertices in the respective subtrees (`weight - 1`). For unequal sizes each ordered pair admits
 `choose (i+j) i` interleavings. For equal positive rank counts, the child containing the earliest
 rank takes `i-1` of the remaining `2i-1` slots and the two assignments of compatible children
 overlap in `|A ∩ B|²` ordered pairs. Two singleton children have exactly one ranked shape.
@@ -401,13 +408,15 @@ theorem no_meet_size_ten :
     let P := Phylogeny.fork U (.leaf 5)
     let Q := Phylogeny.fork V (.leaf 5)
     ¬ ∃ m, Refines m (some P) ∧ Refines m (some Q) ∧
-      ∀ t, Refines t (some P) → Refines t (some Q) → Refines t m := by
+      ∀ t : Phylogeny, t.weight = 10 →
+        Refines (some t) (some P) → Refines (some t) (some Q) → Refines (some t) m := by
   change ¬ ∃ m, Refines m (some firstTen) ∧ Refines m (some secondTen) ∧
-    ∀ t, Refines t (some firstTen) → Refines t (some secondTen) → Refines t m
+    ∀ t : Phylogeny, t.weight = 10 → Refines (some t) (some firstTen) →
+      Refines (some t) (some secondTen) → Refines (some t) m
   rintro ⟨m, hP, hQ, hm⟩
   obtain ⟨haP, haQ, hbP, hbQ, hn⟩ := obstruction
-  have ha := hm (some oneSide) haP haQ
-  have hb := hm (some twoSides) hbP hbQ
+  have ha := hm oneSide (by decide) haP haQ
+  have hb := hm twoSides (by decide) hbP hbQ
   cases m with
   | none => exact ha
   | some m => exact hn m ha hb ⟨hP, hQ⟩
