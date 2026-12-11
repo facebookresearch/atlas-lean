@@ -33,8 +33,9 @@ order. Read the other two first; read the last only if they disagree. Return the
 the total number of leaf queries. At height zero the single leaf costs one query.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, recursive-majority bounds displayed on p. 231; Exercise 8.38(a),
-p. 242. -/
+May 2021 edition, Example 8.64 and the following discussion, p. 231, describe the recursive
+majority cost bounds; Exercise 8.38(a), p. 242, asks for their proof. The levelwise
+cyclic-order evaluator is defined here. -/
 def recursiveMajorityRun : (d : ℕ) → (Fin d → Fin 3) → ((Fin d → Fin 3) → Bool) → Bool × ℕ
   | 0,_,x => (x Fin.elim0,1)
   | d+1,r,x =>
@@ -87,8 +88,10 @@ same level. The output is independent of the chosen order. These are evaluator c
 not assertions of optimality over decision trees.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, recursive-majority bounds displayed on p. 231; Exercise 8.38(a),
-p. 242. -/
+May 2021 edition, The discussion on p. 231 displays upper bounds for recursive majority, and
+Exercise 8.38(a), p. 242, asks for them. The worst-input bound for the supplied random level
+orders and the exact uniform-input expectation for each fixed order, including height zero,
+are proved here. -/
 theorem recursive_majority_evaluation (d : ℕ) :
     (∀ x r, (recursiveMajorityRun d r x).1 = (recursiveMajorityRun d (fun _ => 0) x).1) ∧
     (∀ x, (𝔼 r, ((recursiveMajorityRun d r x).2:ℝ)) ≤ (8/3:ℝ)^d) ∧
