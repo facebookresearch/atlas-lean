@@ -42,7 +42,7 @@ private lemma lift_root (p : (integralClosure ℤ (AlgebraicClosure ℚ))[X]) (h
 Let $R$ be the integral closure of $\mathbb Z$ in an algebraic closure of $\mathbb Q$.
 For every proper ideal $I$ of $R$, the quotient ring $R/I$ is infinite.
 
-Source: P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
+Source: posed as an exercise in P. Pollack, [*A Conversational Introduction to Algebraic Number Theory*](https://pollack.uga.edu/#books),
 author's 2017 draft, Chapter 16, Exercise 7, p. 176. -/
 public theorem infinite_quotient_absolute_algebraic_integers
     (I : Ideal (integralClosure ℤ (AlgebraicClosure ℚ))) (hI : I ≠ ⊤) :
