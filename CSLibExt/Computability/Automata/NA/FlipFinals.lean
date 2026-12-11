@@ -107,10 +107,10 @@ theorem flip_all_finals_iff (M : NFA α Q) :
     · exact Or.inl (Set.singleton_subset_iff.mpr hq)
     · exact Or.inr (Set.disjoint_singleton_left.mpr hq)
 
-/-- **Determinism is needed only along reachable runs.** For a nondeterministic automaton over
-any alphabet, every finite word has a unique endpoint exactly when there is one initial state
-and, from every state reached by some word, each letter has exactly one successor. No condition
-is imposed on transitions out of states that cannot be reached from the initial set.
+/-- **Determinism is needed only along reachable runs.** Consider a nondeterministic automaton
+with no empty-word transitions, over any alphabet. Every finite word has a unique endpoint exactly
+when there is one initial state and, from every state reached by some word, each letter has exactly
+one successor. Transitions out of states unreachable from the initial set are unrestricted.
 
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
 29 August 2024, Exercise 2.9, p. 84,
