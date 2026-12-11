@@ -500,10 +500,13 @@ $m/t^2$ is an integer: there is a full-column-rank matrix of the same size with 
 and a unit initial error attaining equality.
 
 Source: T. Strohmer and R. Vershynin, *A randomized Kaczmarz algorithm with exponential
-convergence*, J. Fourier Anal. Appl. 15 (2009), 262–278, §§1–2, (3), Algorithm 1,
-Theorem 2 and (5)–(9), and §3.2 (https://arxiv.org/pdf/math/0702226v1), for the rate,
-condition-number comparison, and sharp examples with at least two columns. The one-column
-endpoint and almost-sure exclusion of zero rows are made explicit here. -/
+convergence*, [J. Fourier Anal. Appl. 15 (2009),
+262–278](https://doi.org/10.1007/s00041-008-9030-4); read in
+[arXiv:math/0702226v1](https://arxiv.org/pdf/math/0702226v1). See §1, (3), p. 3, for the
+condition-number comparison; §2, Algorithm 1 and Theorem 2, (5)–(9), pp. 4–6, for the
+independent-draw mean-square rate; and §3.2, p. 9, for repeated-row sharpness examples. The
+explicit pseudoinverse formulation, padded-diagonal construction, almost-sure exclusion of zero
+rows and one-column conclusion are derived here. -/
 theorem randomized_kaczmarz_converges_in_expectation {n r : ℕ}
     (A : Matrix (Fin (n + 1 + r)) (Fin (n + 1)) 𝕜) (hA : LinearIndependent 𝕜 A.col)
     (x x₀ : V (n + 1)) :
