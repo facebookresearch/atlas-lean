@@ -73,8 +73,9 @@ private theorem linearization_error {w : ℝ → ℝ} (hw : Differentiable ℝ w
   have hM₀ : 0 ≤ M := (abs_nonneg _).trans (hM 0)
   let r t := w t - (w y + deriv w y * (t - y))
   have dr t : HasDerivAt r (deriv w t - deriv w y) t := by
-    simpa [r] using ((hw t).hasDerivAt.sub ((hasDerivAt_const t (w y)).add
-      (((hasDerivAt_id t).sub_const y).const_mul (deriv w y))))
+    simpa only [r, Pi.sub_def, Pi.add_def, id_eq, mul_one, zero_add, sub_zero] using
+      ((hw t).hasDerivAt.sub ((hasDerivAt_const t (w y)).add
+        (((hasDerivAt_id t).sub_const y).const_mul (deriv w y))))
   have hl t : |deriv w t - deriv w y| ≤ M * |t - y| :=
     (convex_univ : Convex ℝ (Set.univ : Set ℝ)).norm_image_sub_le_of_norm_deriv_le
       (fun s _ => hd s) (fun s _ => hM s) (Set.mem_univ y) (Set.mem_univ t)
@@ -118,7 +119,8 @@ theorem gaussianReal_integrable_mean_error {w : ℝ → ℝ} (hw : Differentiabl
       integral_id_gaussianReal, sub_self, mul_zero, add_zero]
   have hb : ∀ᵐ z ∂μ, ‖w z - l z‖ ≤ M * (z - y) ^ 2 :=
     .of_forall (linearization_error hw hd hM y)
-  have hr := (hs.const_mul M).mono' ((hw.continuous.sub (by dsimp [l]; fun_prop)).aestronglyMeasurable) hb
+  have hr := (hs.const_mul M).mono'
+    ((hw.continuous.sub (by dsimp [l]; fun_prop)).aestronglyMeasurable) hb
   have hwI : Integrable w μ := by
     convert hr.add hl using 1
     ext z

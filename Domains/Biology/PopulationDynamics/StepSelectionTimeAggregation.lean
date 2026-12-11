@@ -146,4 +146,130 @@ theorem exponential_aggregation {C : ℝ} (hC : 0 < C) (a b : ℝ) {σ : ℝ≥0
   congr 3
   ring
 
+private theorem measurable_normalizer {w : ℝ → ℝ} (hw : Measurable w) {v : ℝ≥0} (hv : v ≠ 0) :
+    Measurable (normalizer w v) := by
+  have hm : Measurable (fun p : ℝ × ℝ => gaussianPDFReal p.1 v p.2 * w p.2) :=
+    (measurable_uncurry_gaussianPDFReal.comp
+      (measurable_fst.prodMk (measurable_const.prodMk measurable_snd))).mul (hw.comp measurable_snd)
+  have h := hm.stronglyMeasurable.integral_prod_right' (ν := (volume : Measure ℝ))
+  simpa only [normalizer, integral_gaussianReal_eq_integral_smul hv, smul_eq_mul] using h.measurable
+
+private theorem density_ratio {w : ℝ → ℝ} {v : ℝ≥0} (hv : v ≠ 0) (y x : ℝ)
+    (hx : w x ≠ 0) (hZ : normalizer w v y ≠ 0) (hZ' : normalizer w (v + v) y ≠ 0) :
+    successive (step w v) 1 y x / step w (v + v) y x =
+      (normalizer w (v + v) y / normalizer w v y) *
+        ∫ z, w z / normalizer w v z ∂gaussianReal
+          (((v : ℝ) * x + v * y) / (v + v)) (v * v / (v + v)) := by
+  have hs : v + v ≠ 0 := (add_pos (pos_iff_ne_zero.mpr hv) (pos_iff_ne_zero.mpr hv)).ne'
+  have hb : v * v / (v + v) ≠ 0 := div_ne_zero (mul_ne_zero hv hv) hs
+  have hk := (gaussianPDFReal_pos y (v + v) x hs).ne'
+  rw [integral_gaussianReal_eq_integral_smul hb]
+  simp only [successive, step, smul_eq_mul]
+  let K := gaussianPDFReal y (v + v) x
+  have heq (z : ℝ) : (gaussianPDFReal z v x * w x / normalizer w v z) *
+      (gaussianPDFReal y v z * w z / normalizer w v y) =
+      (K * w x / normalizer w v y) * (gaussianPDFReal
+        (((v : ℝ) * x + v * y) / (v + v)) (v * v / (v + v)) z * (w z / normalizer w v z)) := by
+    calc
+      _ = (gaussianPDFReal z v x * gaussianPDFReal y v z) *
+          (w x / normalizer w v y) * (w z / normalizer w v z) := by ring
+      _ = _ := by rw [gaussianPDFReal_bridge_product hv hv]; dsimp [K]; ring
+  simp_rw [heq]
+  rw [integral_const_mul]
+  dsimp [K]
+  field_simp [hZ, hZ', hk, hx]
+
+private theorem small_variance_error {w : ℝ → ℝ} (hw : Differentiable ℝ w)
+    (hd : Differentiable ℝ (deriv w)) {M L : ℝ} (hM : ∀ t, |deriv (deriv w) t| ≤ M)
+    (hL : 0 < L) (hl : ∀ z, L ≤ w z) {v : ℝ≥0} (hv : v ≠ 0) (hv1 : (v : ℝ) ≤ 1)
+    (y x : ℝ) : |successive (step w v) 1 y x / step w (v + v) y x - 1| ≤
+      (3 * (M / L) * (1 + M / L) + M / L) * v := by
+  let A := M / L
+  have hm₀ : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  have hA : 0 ≤ A := div_nonneg hm₀ hL.le
+  have hmean s t := gaussianReal_integrable_mean_error hw hd hM t s
+  have hZ (s : ℝ≥0) (t : ℝ) : L ≤ normalizer w s t := by
+    simpa [normalizer] using integral_mono (μ := gaussianReal t s) (integrable_const L)
+      (hmean s t).1 hl
+  let μ := gaussianReal (((v : ℝ) * x + v * y) / (v + v)) (v * v / (v + v))
+  let r (t : ℝ) := w t / normalizer w v t
+  let Q := normalizer w (v + v) y / normalizer w v y
+  have hratio := density_ratio hv y x (hL.trans_le (hl x)).ne' (hL.trans_le (hZ v y)).ne'
+    (hL.trans_le (hZ (v + v) y)).ne'
+  change successive (step w v) 1 y x / step w (v + v) y x = Q * ∫ z, r z ∂μ at hratio
+  have hr (t : ℝ) : |r t - 1| ≤ A * v := by
+    have hp := hL.trans_le (hZ v t)
+    rw [show r t - 1 = (w t - normalizer w v t) / normalizer w v t from div_sub_one hp.ne',
+      abs_div, abs_of_pos hp, abs_sub_comm]
+    calc
+      _ ≤ (M * v) / L := div_le_div₀ (by positivity) (hmean v t).2 hL (hZ v t)
+      _ = _ := by dsimp [A]; ring
+  have hq : |Q - 1| ≤ 3 * A * v := by
+    have hp := hL.trans_le (hZ v y)
+    rw [show Q - 1 = (normalizer w (v + v) y - normalizer w v y) / normalizer w v y from
+      div_sub_one hp.ne', abs_div, abs_of_pos hp]
+    have he : |normalizer w (v + v) y - normalizer w v y| ≤ 3 * (M * v) := by
+      have h₁ := (hmean (v + v) y).2
+      have h₂ := (hmean v y).2
+      change |normalizer w (v + v) y - w y| ≤ M * ((v : ℝ) + v) at h₁
+      change |normalizer w v y - w y| ≤ M * v at h₂
+      rw [abs_sub_comm] at h₂
+      linarith [abs_sub_le (normalizer w (v + v) y) (w y) (normalizer w v y)]
+    calc
+      _ ≤ (3 * (M * v)) / L := div_le_div₀ (by positivity) he hL (hZ v y)
+      _ = _ := by dsimp [A]; ring
+  have hmeas : Measurable r :=
+    hw.continuous.measurable.div (measurable_normalizer hw.continuous.measurable hv)
+  have hri : Integrable (fun t => r t - 1) μ :=
+    (integrable_const (A * v)).mono' (hmeas.sub measurable_const).aestronglyMeasurable
+      (.of_forall hr)
+  have hri' : Integrable r μ := by
+    convert hri.add (integrable_const (1 : ℝ)) using 1
+    ext z
+    change r z = r z - 1 + 1
+    ring
+  have hi : |(∫ z, r z ∂μ) - 1| ≤ A * v := by
+    have h := norm_integral_le_of_norm_le_const (μ := μ) (f := fun z => r z - 1) (.of_forall hr)
+    simpa [integral_sub hri' (integrable_const (1 : ℝ)), Real.norm_eq_abs] using h
+  have hb : |∫ z, r z ∂μ| ≤ 1 + A := by
+    have h := (abs_sub_le (∫ z, r z ∂μ) 1 0)
+    simp only [sub_zero, abs_one] at h
+    linarith [mul_le_mul_of_nonneg_left hv1 hA]
+  rw [hratio]
+  calc
+    _ = |(Q - 1) * (∫ z, r z ∂μ) + ((∫ z, r z ∂μ) - 1)| := by congr 1; ring
+    _ ≤ |Q - 1| * |∫ z, r z ∂μ| + |(∫ z, r z ∂μ) - 1| := by simpa only [abs_mul] using
+        abs_add_le ((Q - 1) * ∫ z, r z ∂μ) ((∫ z, r z ∂μ) - 1)
+    _ ≤ (3 * A * v) * (1 + A) + A * v :=
+      add_le_add (mul_le_mul hq hb (abs_nonneg _) (by positivity)) hi
+    _ = _ := by dsimp [A]; ring
+
+/-- Two-step asymptotic robustness. The weight `w` and its first derivative are differentiable
+on the whole real line; `|w''| ≤ M` everywhere and `w ≥ L` everywhere for a constant `L > 0`.
+For fixed `ω > 0` set `σ = √(ωτ)`. For all sufficiently small positive sampling intervals `τ`,
+the ratio of the two-step density to one step at scale `√2 σ` differs from one by at most `Cτ`.
+Both `C > 0` and the cutoff are independent of the start and endpoint. No upper bound on `w`
+and no continuity of its second derivative are needed.
+
+Sources: Schlägel and Lewis, *Robustness of movement models*, Theorem 3 and Appendix B,
+equations (31)–(42), https://doi.org/10.1007/s00285-016-1005-5. -/
+theorem two_step_asymptotic_robustness {w : ℝ → ℝ} (hw : Differentiable ℝ w)
+    (hd : Differentiable ℝ (deriv w)) {M L : ℝ} (hM : ∀ t, |deriv (deriv w) t| ≤ M)
+    (hL : 0 < L) (hl : ∀ z, L ≤ w z) {ω : ℝ≥0} (hω : 0 < ω) :
+    ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ τ : ℝ≥0, 0 < τ → (τ : ℝ) < ε → ∀ y x : ℝ,
+      let σ := NNReal.sqrt (ω * τ)
+      |successive (step w (σ ^ 2)) 1 y x / step w ((NNReal.sqrt 2 * σ) ^ 2) y x - 1| ≤ C * τ := by
+  let B := 3 * (M / L) * (1 + M / L) + M / L
+  have hω' : (0 : ℝ) < ω := by exact_mod_cast hω
+  have hm₀ : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  have hB : 0 ≤ B := by dsimp [B]; positivity
+  refine ⟨B * ω + 1, 1 / ω, by positivity, by positivity, ?_⟩
+  intro τ hτ ht y x
+  have hv : ((ω * τ : ℝ≥0) : ℝ) ≤ 1 := by
+    simpa [mul_comm] using ((lt_div_iff₀ hω').mp ht).le
+  have h := small_variance_error hw hd hM hL hl (mul_pos hω hτ).ne' hv y x
+  simp only [mul_pow, NNReal.sq_sqrt, two_mul]
+  change _ ≤ B * ((ω : ℝ) * τ) at h
+  linarith [mul_nonneg (show (0 : ℝ) ≤ τ from τ.2) zero_le_one]
+
 end StepSelection
