@@ -54,7 +54,8 @@ private def cherry : MetricPhylogeny 2 where
   clades := {{0}, {1}, Finset.univ}
   binary := by
     unfold MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.IsBinaryHierarchy
-    simp [Finset.forall_mem_insert, Finset.exists_mem_insert, Fin.forall_fin_succ] <;> decide
+    simp [Fin.forall_fin_succ]
+    decide
   edge C := if C = {0} then 2 else if C = {1} then 3 else 0
   edge_pos C hC hroot := by
     simp only [Finset.mem_insert, Finset.mem_singleton] at hC
