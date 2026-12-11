@@ -58,19 +58,19 @@ private noncomputable def square : (underlyingGraph id next).SquareDrawing := by
     · apply (vert 0 1 0).mono
       intro z hz; change z.1 = 0 at hz
       change color z = 0 ∨ color z = 1
-      simp only [color, hz, if_true]; split <;> simp
+      simp only [color, hz, ite_true]; split <;> simp
     · apply (horiz 0 0 1).mono
       intro z hz; change z.2 = 0 at hz
       change color z = 1 ∨ color z = 2
-      simp only [color, hz, if_true]; split <;> simp
+      simp only [color, hz, ite_true]; split <;> simp
     · apply (vert 1 0 1).mono
       intro z hz; change z.1 = 1 at hz
       change color z = 2 ∨ color z = 3
-      simp only [color, hz, one_ne_zero, if_false]; split <;> simp
+      simp only [color, hz, one_ne_zero, ite_false]; split <;> simp
     · apply (horiz 1 1 0).mono
       intro z hz; change z.2 = 1 at hz
       change color z = 3 ∨ color z = 0
-      simp only [color, hz, one_ne_zero, if_false]; split <;> simp
+      simp only [color, hz, one_ne_zero, ite_false]; split <;> simp
   refine ⟨corners, fun u v => {z | color z = u ∨ color z = v}, ?_, ?_, ?_⟩
   · intro u; left; fin_cases u <;> simp [corners, color]
   · intro u v h

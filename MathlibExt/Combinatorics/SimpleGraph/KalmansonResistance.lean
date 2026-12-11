@@ -267,8 +267,10 @@ private lemma resistance_kernel (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 <
       Pi.sub_apply, Pi.sub_apply, symm v u]; ring
 
 /-- **Effective resistance metric.**
-On the vertices of a finite connected multigraph with strictly positive edge conductances,
-`dist u v` is the effective resistance from `u` to `v`. No planarity assumption is needed.
+The vertex and edge sets of the multigraph are finite.
+The underlying graph is connected.
+Every edge has strictly positive conductance.
+Then `dist u v` is the effective resistance from `u` to `v`. No planarity assumption is needed.
 Sources: V. Gorbounov and A. Kazakov, *Electrical networks and data analysis in phylogenetics*,
 Data Analytics and Topology 1 (2025), 33–45, Theorem 3.6,
 <https://doi.org/10.4310/daat.250513011206>. -/
@@ -299,10 +301,15 @@ noncomputable def effectiveResistanceMetricSpace (l r : E → V) {w : E → ℝ}
     exact hpos.ne' (hr.symm.trans h)
 
 /-- **Kalmanson inequality for resistance distance.**
-For a finite connected electrical multigraph with strictly positive conductances, take four
-boundary terminals in circular order. In square coordinates for the disk they are on the left,
-bottom, right and top sides, respectively; traces with disjoint endpoint pairs are disjoint.
-The sum of the two crossing effective resistances is at least either noncrossing sum.
+The vertex and edge sets of the electrical multigraph are finite.
+The underlying graph is connected.
+Every edge has strictly positive conductance.
+A square drawing assigns a point to every vertex and joins adjacent vertices within their edge
+traces; traces of disjoint endpoint pairs do not meet. This includes disk embeddings in square
+coordinates.
+The four designated terminals lie on the left, bottom, right and top sides, respectively.
+Then the sum of the two crossing effective resistances is at least either noncrossing sum.
+The statement also allows consecutive terminals to coincide at a corner.
 Sources: V. Gorbounov and A. Kazakov, *Electrical networks and data analysis in phylogenetics*,
 Data Analytics and Topology 1 (2025), 33–45, Theorem 3.9 and Remark 3.10,
 <https://doi.org/10.4310/daat.250513011206>. -/
