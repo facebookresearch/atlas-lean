@@ -73,11 +73,13 @@ theorem discountedMass_roots {α : Type*} [MeasurableSpace α] {μ : Measure α}
   refine ⟨anti, ?_⟩
   have cont : ContinuousOn (discountedMass μ w T) (Ici 0) := by
     intro r _
-    apply tendsto_integral_filter_of_dominated_convergence (F := F) w
-      (.of_forall meas) (self_mem_nhdsWithin.mono fun s hs => bound s hs) hw
-    exact .of_forall fun x =>
-      (continuous_const.mul (continuous_id.mul continuous_const).neg.rexp).continuousWithinAt
+    change Tendsto (fun s => ∫ x, F s x ∂μ) (𝓝[Ici 0] r) (𝓝 (∫ x, F r x ∂μ))
+    apply tendsto_integral_filter_of_dominated_convergence (F := F) w (.of_forall meas) _ hw
+    · exact .of_forall fun x =>
+        (continuous_const.mul (continuous_id.mul continuous_const).neg.rexp).continuousWithinAt
+    · filter_upwards [self_mem_nhdsWithin] with s hs using bound s hs
   have lim : Tendsto (discountedMass μ w T) atTop (𝓝 0) := by
+    change Tendsto (fun r => ∫ x, F r x ∂μ) atTop (𝓝 0)
     simpa only [integral_zero] using tendsto_integral_filter_of_dominated_convergence
       (F := F) (f := fun _ => (0 : ℝ)) w (.of_forall meas)
       ((eventually_ge_atTop 0).mono fun r hr => bound r hr) hw (ht.mono fun x hx => by
@@ -110,7 +112,7 @@ theorem root_lt_of_strictConcaveOn {α : Type*} [MeasurableSpace α] {μ : Measu
     (hr : 0 ≤ r) (hq : 0 ≤ q) (havg : H r = ∫ x, g (v x) ∂μ)
     (hlevel : H q = g (∫ x, v x ∂μ)) : q < r := by
   have h := hg.ae_eq_const_or_lt_map_average hgc hs hvs hv hgi
-  simp only [average_eq_integral, Function.const_def] at h
+  simp only [average_eq_integral] at h
   have hlt := h.resolve_left hne
   by_contra! hqr
   exact (not_lt_of_ge (hH hr hq hqr)) (havg ▸ hlevel ▸ hlt)
