@@ -1,6 +1,6 @@
 # Automaton nonnegativity and tropical matrix spectra
 
-Let $\mathcal A$ be a max-plus automaton with a positive number of states over a finite nonempty alphabet $\Sigma$. Suppose every state is both initial and final. Let $f_{\mathcal A}(w)$ be the value of a nonempty word, and let $\Gamma_{\mathcal A}=\{\mu(a):a\in\Sigma\}$ be the set of letter transition matrices. The following are equivalent:
+Let $\mathcal A$ be a max-plus automaton with a positive number of states over a finite nonempty alphabet $\Sigma$. Suppose every state is both initial and final, with initial weight $0$ and final weight $0$ at every state. Let $f_{\mathcal A}(w)$ be the value of a nonempty word, and let $\Gamma_{\mathcal A}=\{\mu(a):a\in\Sigma\}$ be the set of letter transition matrices. The following are equivalent:
 
 1. $f_{\mathcal A}(w)\ge 0$ for every $w\in\Sigma^+$.
 2. $\|M\|_\infty\ge 0$ for every $M\in\langle\Gamma_{\mathcal A}\rangle$.

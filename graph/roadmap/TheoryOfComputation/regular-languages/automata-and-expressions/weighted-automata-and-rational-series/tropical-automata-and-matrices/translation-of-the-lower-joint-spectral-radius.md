@@ -1,6 +1,6 @@
 # Translation of the lower joint spectral radius
 
-Let $\Gamma$ be a nonempty family of $d\times d$ matrices over $\mathbb Z_{\max}$, with $d\ge1$, and let $k\in\mathbb Z$. Write $k\odot\Gamma=\{k\odot A:A\in\Gamma\}$, where $(k\odot A)_{ij}=k+A_{ij}$. Then the lower joint spectral radius satisfies
+Let $\Gamma$ be a nonempty family of $d\times d$ matrices over $\mathbb Z_{\max}$, with $d\ge1$, and let $k\in\mathbb Z_{\max}=\mathbb Z\cup\{-\infty\}$. Write $k\odot\Gamma=\{k\odot A:A\in\Gamma\}$, where $(k\odot A)_{ij}=k+A_{ij}$. Then the lower joint spectral radius satisfies
 
 $$
 \rho(k\odot\Gamma)=\rho(\Gamma)+k.
