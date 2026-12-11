@@ -25,8 +25,11 @@ partition of a Boolean communication matrix, its real rank is at most the number
 labelled one. The rectangles need not form the leaves of a protocol tree.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Lemma 2.10 and proof, p. 35. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+S. Arora and B. Barak, [*Computational Complexity: A Modern
+Approach*](https://theory.cs.princeton.edu/complexity/book.pdf), January 2007 web draft,
+§12.2.3, Theorem 12.10, p. 224, bounds rank by the number of pieces of a monochromatic tiling.
+The bound counting only the one-labelled rectangles of a finite partition is proved here. -/
 theorem rank_le_accepting_rectangles {X Y I : Type*} [Fintype Y] [Fintype I]
     (f : X → Y → Bool) (A : I → Set X) (B : I → Set Y) (label : I → Bool)
     (partition : ∀ x y, ∃! i, x ∈ A i ∧ y ∈ B i)
