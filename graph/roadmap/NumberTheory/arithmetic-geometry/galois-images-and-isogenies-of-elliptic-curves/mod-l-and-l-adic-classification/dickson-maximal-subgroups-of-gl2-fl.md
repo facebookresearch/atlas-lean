@@ -16,13 +16,17 @@ If $\ell \mid |G|$, $G$ contains a nontrivial unipotent element of order $\ell$.
 
 ## Depends on
 
-- [Adelic Galois representation of an elliptic curve](../adelic-galois-representations/adelic-galois-representation-of-elliptic-curve.md)
+- [Split Cartan subgroup of $\mathrm{GL}_2(F)$](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/is-split-cartan-subgroup.md)
+- [Nonsplit Cartan subgroup of $\mathrm{GL}_2(F)$](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/is-nonsplit-cartan-subgroup.md)
 
 ## Proof depends on
 
-- [Adelic Galois representation of an elliptic curve](../adelic-galois-representations/adelic-galois-representation-of-elliptic-curve.md)
+- [Subgroups of $\mathrm{GL}_2(\mathbb{F}_q)$ of order divisible by $p$ contain $\mathrm{SL}_2(\mathbb{F}_q)$ or fix a line](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/special-linear-group-le-of-dvd-card.md)
+- [Dickson's classification of tame finite subgroups of $\mathrm{PGL}_2(\overline{\mathbb{F}}_p)$](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/classification-tame.md)
+- [Split Cartan subgroup of $\mathrm{GL}_2(F)$](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/is-split-cartan-subgroup.md)
+- [Nonsplit Cartan subgroup of $\mathrm{GL}_2(F)$](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/is-nonsplit-cartan-subgroup.md)
 
 ## Sources
 
 - Jean-Pierre Serre, *Propriétés galoisiennes des points d'ordre fini des courbes elliptiques*, Inventiones Mathematicae 15 (1972), no. 4, 259–331, §2.1–§2.6, Propositions 14–16, <https://doi.org/10.1007/BF01405086>.
-- Leonard Eugene Dickson, *Linear Groups with an Exposition of the Galois Field Theory*, Teubner, 1901, Chapter XII, §260, <https://archive.org/details/lineargroupswith00dickuoft>.
+- Leonard Eugene Dickson, *Linear Groups with an Exposition of the Galois Field Theory*, Teubner, 1901, Chapter XII, §239, §260, and §262, <https://archive.org/details/lineargroupswith00dickuoft>.

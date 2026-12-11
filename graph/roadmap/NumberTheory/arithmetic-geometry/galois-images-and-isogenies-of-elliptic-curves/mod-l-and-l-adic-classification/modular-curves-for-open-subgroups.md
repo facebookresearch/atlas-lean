@@ -1,8 +1,8 @@
 # Modular curves attached to open subgroups of GL_2(Z-hat)
 
-For any open subgroup $H \subseteq \mathrm{GL}_2(\widehat{\mathbb{Z}})$ of level $N$ containing $-I$ with $\det(H) = \widehat{\mathbb{Z}}^\times$, the modular curve $X_H$ is a smooth projective geometrically connected curve over $\mathbb{Q}$ whose non-cuspidal $K$-rational points classify elliptic curves $E/K$ with $\rho_{E,\infty}(G_K)$ conjugate into $H$.
+For any open subgroup $H \subseteq \mathrm{GL}_2(\widehat{\mathbb{Z}})$ of level $N$ containing $-I$ with $\det(H) = \widehat{\mathbb{Z}}^\times$, the modular curve $X_H$ is a smooth projective geometrically connected curve over $\mathbb{Q}$ whose non-cuspidal $K$-rational points classify elliptic curves $E/K$ (with $j(E) \notin \{0, 1728\}$) having $\rho_{E,\infty}(G_K)$ conjugate into $H$.
 
-**Definition (Modular curve $X_H$ of level $H$).** Let $H \subseteq \mathrm{GL}_2(\widehat{\mathbb{Z}})$ be an open subgroup of level $N \ge 1$ (meaning $H$ is the preimage of a subgroup $\overline{H} \subseteq \mathrm{GL}_2(\mathbb{Z}/N\mathbb{Z})$) satisfying $-I \in H$ and $\det(H) = \widehat{\mathbb{Z}}^\times$. Let $X(N)$ be the Deligne–Rapoport smooth projective modular curve over $\mathbb{Q}$ compactifying the moduli curve $Y(N)$ of elliptic curves with full level-$N$ structure (which is a fine moduli scheme for $N \ge 3$ and has geometrically disconnected fibers whose connected components are indexed via the Weil pairing over $\mathbb{Q}(\mu_N)$), equipped with its natural right action of $\mathrm{GL}_2(\mathbb{Z}/N\mathbb{Z})$ over $\mathbb{Q}$. The **modular curve** $X_H$ is the quotient curve
+**Definition (Modular curve $X_H$ of level $H$).** Let $H \subseteq \mathrm{GL}_2(\widehat{\mathbb{Z}})$ be an open subgroup of level $N \ge 1$ (meaning $H$ is the preimage of a subgroup $\overline{H} \subseteq \mathrm{GL}_2(\mathbb{Z}/N\mathbb{Z})$) satisfying $-I \in H$ and $\det(H) = \widehat{\mathbb{Z}}^\times$. Let $X(N)$ be the Deligne–Rapoport smooth projective modular curve over $\mathbb{Q}$ compactifying the moduli curve $Y(N)$ of elliptic curves with full level-$N$ structure (which is a fine moduli scheme for $N \ge 3$ and has geometrically disconnected fibers whose connected components are indexed via the Weil pairing over $\mathbb{Q}(\mu_N)$), equipped with its natural action of $\mathrm{GL}_2(\mathbb{Z}/N\mathbb{Z})$ over $\mathbb{Q}$ (taking matrices acting on column vectors as in Deligne–Rapoport IV.3.1). The **modular curve** $X_H$ is the quotient curve
 
 $$
 X_H := X(N) / \overline{H},
@@ -13,7 +13,7 @@ which is a smooth projective geometrically connected curve over $\mathbb{Q}$ (be
 Key special cases include:
 
 - $X_0(N)$ (where $\overline{H}$ is the upper triangular Borel subgroup mod $N$, classifying cyclic $N$-isogenies);
-- $X_1(N)$ (where $\overline{H} = \{\pm\binom{1 \; *}{0 \; *}\}$ mod $N$, classifying elliptic curves with a point of exact order $N$ up to sign, i.e. up to quadratic twist);
+- $X_1(N)$ (where $\overline{H} = \{\pm\binom{1 \; *}{0 \; *}\}$ mod $N$, classifying elliptic curves with a point of exact order $N$ up to sign);
 - $X_{\mathrm{split}}^+(\ell)$ and $X_{\mathrm{ns}}^+(\ell)$ (where $\overline{H}$ is the normalizer of a split or non-split Cartan subgroup in $\mathrm{GL}_2(\mathbb{F}_\ell)$).
 
 ## Depends on

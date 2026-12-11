@@ -11,7 +11,7 @@ C_{\mathcal{O}}(\widehat{\mathbb{Z}}) := (\mathcal{O} \otimes_{\mathbb{Z}} \wide
 $$
 
 2. (**Normalizer of Cartan over $K$**) When $F \not\subseteq K$ ($[L : K] = 2$), $\rho_{E, \infty}(G_K) \subseteq N_{\mathrm{GL}_2(\widehat{\mathbb{Z}})}(C_{\mathcal{O}}(\widehat{\mathbb{Z}}))$, and $\rho_{E, \infty}(G_K) \cap C_{\mathcal{O}}(\widehat{\mathbb{Z}}) = \rho_{E, \infty}(G_L)$ has index $2$ in $\rho_{E, \infty}(G_K)$ (equivalently, $\rho_{E, \infty}(G_K)$ is an open subgroup of $C_{\mathcal{O}}(\widehat{\mathbb{Z}}) \cup \gamma\,C_{\mathcal{O}}(\widehat{\mathbb{Z}})$ for the image $\gamma$ of any $\sigma \in G_K \setminus G_L$), of infinite index in $\mathrm{GL}_2(\widehat{\mathbb{Z}})$;
-3. (**Mod-$\ell$ behavior**) For every prime $\ell$ unramified in $\mathcal{O}$ and not dividing the conductor of $\mathcal{O}$, $\bar{\rho}_{E,\ell}(G_K)$ is contained in the normalizer of a split Cartan subgroup of $\mathrm{GL}_2(\mathbb{F}_\ell)$ if $\ell$ splits in $F$, and in the normalizer of a non-split Cartan subgroup if $\ell$ is inert in $F$.
+3. (**Mod-$\ell$ behavior**) For every prime $\ell$ unramified in $F$ and not dividing the conductor of $\mathcal{O}$, $\bar{\rho}_{E,\ell}(G_K)$ is contained in the normalizer of a split Cartan subgroup of $\mathrm{GL}_2(\mathbb{F}_\ell)$ if $\ell$ splits in $F$, and in the normalizer of a non-split Cartan subgroup if $\ell$ is inert in $F$.
 
 ## Expansion
 
@@ -25,6 +25,9 @@ A formalizable expansion into elementary steps requires:
 
 - [Adelic Galois representation of an elliptic curve](adelic-galois-representation-of-elliptic-curve.md)
 - [Weil pairing and cyclotomic determinant of the Galois representation](weil-pairing-and-cyclotomic-determinant.md)
+- [Split Cartan subgroup of $\mathrm{GL}_2(F)$](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/is-split-cartan-subgroup.md)
+- [Nonsplit Cartan subgroup of $\mathrm{GL}_2(F)$](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/is-nonsplit-cartan-subgroup.md)
+- [Main theorem of complex multiplication](../../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/main-theorem-of-complex-multiplication.md)
 
 ## Proof depends on
 

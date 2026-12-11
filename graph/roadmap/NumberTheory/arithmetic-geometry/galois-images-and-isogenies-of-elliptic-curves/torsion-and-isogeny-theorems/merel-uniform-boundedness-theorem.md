@@ -2,13 +2,13 @@
 
 For every integer $d \ge 1$, there exists a constant $B(d)$ depending only on $d$ such that every elliptic curve $E$ over every number field $K$ of degree $[K : \mathbb{Q}] \le d$ satisfies $|E(K)_{\mathrm{tors}}| \le B(d)$.
 
-**Theorem (Merel, 1996, Théorème — Uniform boundedness of torsion).** For every positive integer $d \ge 1$, there exists an effective constant $B(d) > 0$ depending only on $d$ such that for every number field $K$ with $[K : \mathbb{Q}] \le d$ and every elliptic curve $E$ defined over $K$,
+**Theorem (Merel, 1996, Corollaire — Uniform boundedness of torsion).** For every positive integer $d \ge 1$, there exists a constant $B(d) > 0$ depending only on $d$ such that for every number field $K$ with $[K : \mathbb{Q}] \le d$ and every elliptic curve $E$ defined over $K$,
 
 $$
 \bigl|E(K)_{\mathrm{tors}}\bigr| \le B(d).
 $$
 
-More specifically, for every prime $p$ dividing $|E(K)_{\mathrm{tors}}|$, Merel proved $p \le d^{3 d^2}$ (sharpened to Oesterlé's bound $p \le (3^{d/2} + 1)^2$ for $d \ge 3$, published with proof in Derickx–Kamienny–Stein–Stoll 2023, and extended by Parent 1999 to an explicit uniform bound on prime powers $p^n$ dividing $|E(K)_{\mathrm{tors}}|$).
+More specifically, if $d > 1$, $[K : \mathbb{Q}] = d$, and $E(K)$ has a point of prime order $p$, Merel proved $p < d^{3 d^2}$ (Merel 1996, Théorème). Oesterlé's sharper bound $p \le (1 + 3^{d/2})^2$, except for not ruling out $p = 43$ when $d = 3$, is proved in Derickx–Kamienny–Stein–Stoll (2023, (1-1)), and Parent (1999, Corollaire 1.8) bounds explicitly the order $p^n$ of a point of prime-power order.
 
 ## Expansion
 
@@ -16,14 +16,13 @@ Merel's proof generalizes Mazur's and Kamienny's formal immersion method from $X
 
 - Kamienny's criterion: linear independence of the first $d$ Hecke images $T_1 \mathbf{e}, \dots, T_d \mathbf{e}$ modulo an auxiliary prime $q$ on the winding quotient $J_{\mathbf{e}}(p)$ gives a formal immersion of $X_0(p)^{(d)}_{\mathbb{Z}_q} \to J_{\mathbf{e}}(p)_{\mathbb{Z}_q}$ (Kamienny 1992);
 - Kolyvagin–Logachëv / Kato finiteness of $J_{\mathbf{e}}(p)(\mathbb{Q})$ (since $L(f, 1) \ne 0$ for every newform factor of $J_{\mathbf{e}}(p)$);
-- Merel's winding-element calculation expressing $\langle T_m \mathbf{e}, \omega \rangle$ via modular symbols and proving linear independence of $T_1 \mathbf{e}, \dots, T_d \mathbf{e}$ for $p > (3^{d/2} + 1)^2$ (Merel 1996, §3; Derickx–Kamienny–Stein–Stoll 2023);
-- Parent's (1999) uniform prime-power torsion bound completing the passage from primes $p$ to $|E(K)_{\mathrm{tors}}|$.
+- Merel's winding-element calculation expressing $\langle T_m \mathbf{e}, \omega \rangle$ via modular symbols and proving linear independence of $T_1 \mathbf{e}, \dots, T_d \mathbf{e}$ for $p > d^{3d^2}$ (Merel 1996, §3), sharpened to Oesterlé's bound $p > (1 + 3^{d/2})^2$ (Derickx–Kamienny–Stein–Stoll 2023);
+- Parent's (1999) uniform prime-power torsion bound completing the passage from prime orders to prime-power orders.
 
 ## Depends on
 
 - [Modular-curve proof of Mazur's torsion theorem](mazur-torsion-via-modular-curves.md)
 - [Mazur's Eisenstein ideal and the Eisenstein quotient](eisenstein-ideal-and-winding-quotient.md)
-- [At most $16$ rational torsion points on an elliptic curve over $\mathbb{Q}$](../../mazur-s-torsion-theorem/mazur-torsion-ncard-le.md)
 
 ## Proof depends on
 

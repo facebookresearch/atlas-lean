@@ -1,6 +1,6 @@
-# Mod-ℓ and ℓ-adic Galois image classification
+# Mod-l and l-adic Galois image classification
 
-Dickson's classification of maximal subgroups of $\mathrm{GL}_2(\mathbb{F}_\ell)$, Serre's local inertia and $\ell$-adic surjectivity criteria, modular curves $X_H$ attached to open subgroups of $\mathrm{GL}_2(\widehat{\mathbb{Z}})$, Serre's uniformity question, and the Rouse–Zureick-Brown and Rouse–Sutherland–Zureick-Brown classifications of $2$-adic and $\ell$-adic images.
+Dickson's classification of subgroups of $\mathrm{GL}_2(\mathbb{F}_\ell)$, Serre's local inertia and $\ell$-adic surjectivity criteria, modular curves $X_H$ attached to open subgroups of $\mathrm{GL}_2(\widehat{\mathbb{Z}})$, Serre's uniformity question, the Rouse–Zureick-Brown classification of $2$-adic images, and the Rouse–Sutherland–Zureick-Brown results on $\ell$-adic images.
 
 ## Pages
 

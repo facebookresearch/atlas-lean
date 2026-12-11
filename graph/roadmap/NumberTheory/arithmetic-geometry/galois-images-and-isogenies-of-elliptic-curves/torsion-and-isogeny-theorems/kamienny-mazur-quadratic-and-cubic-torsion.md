@@ -21,7 +21,7 @@ These classifications resolve degree-$2$ and degree-$3$ points on the modular cu
 
 - Kamienny's formal immersion of $X_0(p)^{(2)}$ eliminating primes $p \ge 17$ for quadratic torsion (1992) and Parent's elimination of primes $p \ge 17$ for cubic torsion (2000/2003);
 - Kenku–Momose (1988) determination of quadratic points on $X_1(M, N)$ for composite levels;
-- Derickx–Etropolski–van Hoeij–Morrow–Zureick-Brown (2021) determination of all cubic points on $X_1(N)$ for the remaining intermediate levels ($N = 21, 22, 24, 25, 26, 27, 28, 30, 32, 33, 35, 36, 39, 45$, etc.) via rank-$0$ quotients, Chabauty on symmetric cubes, and the Mordell–Weil sieve.
+- Derickx–Etropolski–van Hoeij–Morrow–Zureick-Brown (2021) determination of all cubic points on $X_1(N)$ for the remaining intermediate levels ($N = 21, 22, 24, 25, 26, 28, 30, 32, 33, 35, 36, 39, 45, 65, 121$, and $X_1(2, 2N)$ for $N = 8, 9$) via rank-$0$ quotients, Chabauty on symmetric cubes, and the Mordell–Weil sieve.
 
 ## Depends on
 
@@ -37,4 +37,4 @@ These classifications resolve degree-$2$ and degree-$3$ points on the modular cu
 
 - Sheldon Kamienny, *Torsion points on elliptic curves and $q$-coefficients of modular forms*, Inventiones Mathematicae 109 (1992), no. 2, 221–229, <https://doi.org/10.1007/BF01232025>.
 - Monsur A. Kenku and Fumiyuki Momose, *Torsion points on elliptic curves defined over quadratic fields*, Nagoya Mathematical Journal 109 (1988), 125–149, <https://doi.org/10.1017/S0027763000002816>.
-- Maarten Derickx, Anastassia Etropolski, Mark van Hoeij, Jackson S. Morrow, and David Zureick-Brown, *Sporadic cubic torsion*, Algebra & Number Theory 15 (2021), no. 7, 1837–1864, Theorem 1.1, <https://doi.org/10.2140/ant.2021.15.1837>.
+- Maarten Derickx, Anastassia Etropolski, Mark van Hoeij, Jackson S. Morrow, and David Zureick-Brown, *Sporadic cubic torsion*, Algebra & Number Theory 15 (2021), no. 7, 1837–1864, <https://doi.org/10.2140/ant.2021.15.1837>.

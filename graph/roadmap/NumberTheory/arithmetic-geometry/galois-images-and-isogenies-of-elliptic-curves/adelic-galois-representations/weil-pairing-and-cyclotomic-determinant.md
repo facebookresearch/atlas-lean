@@ -29,6 +29,7 @@ For $P, Q \in E(\overline{K})[N]$, choose rational functions $f_P, g_P \in \over
 
 - [Adelic Galois representation of an elliptic curve](adelic-galois-representation-of-elliptic-curve.md)
 - [Determinant character of the mod-$p$ Galois representation](../../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/gal-det-hom.md)
+- [Cyclotomic character and Tate twists](../../../algebraic-number-theory/galois-representations/cyclotomic-character-and-tate-twists.md)
 
 ## Proof depends on
 

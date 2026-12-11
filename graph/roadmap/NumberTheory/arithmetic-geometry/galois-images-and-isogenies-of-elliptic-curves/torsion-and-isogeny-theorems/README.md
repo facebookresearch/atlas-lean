@@ -1,6 +1,6 @@
 # Torsion and isogeny theorems via modular curves
 
-Mazur's Eisenstein ideal and winding quotient, Mazur's rational isogeny theorem, Kenku's complete classification of cyclic isogeny degrees over $\mathbb{Q}$, the modular-curve proof structure for Mazur's torsion theorem, Merel's uniform boundedness theorem, and torsion classifications over quadratic and cubic number fields.
+Mazur's Eisenstein ideal and Merel's winding quotient, Mazur's rational isogeny theorem, Kenku's completion of the cyclic isogeny classification over $\mathbb{Q}$, the modular-curve proof structure for Mazur's torsion theorem, Merel's uniform boundedness theorem, and torsion classifications over quadratic and cubic number fields.
 
 ## Pages
 

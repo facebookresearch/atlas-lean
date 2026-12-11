@@ -5,7 +5,7 @@ A graduate-to-frontier roadmap for Galois representations, torsion, and isogenie
 ## Chapters
 
 - [Adelic Galois representations and Serre's open-image theorem](adelic-galois-representations/README.md)
-- [Mod-ℓ and ℓ-adic Galois image classification](mod-l-and-l-adic-classification/README.md)
+- [Mod-l and l-adic Galois image classification](mod-l-and-l-adic-classification/README.md)
 - [Torsion and isogeny theorems via modular curves](torsion-and-isogeny-theorems/README.md)
 
 ## Related existing topics

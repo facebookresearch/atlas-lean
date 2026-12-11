@@ -16,11 +16,11 @@ More precisely:
 
 ## Expansion
 
-Mazur's proof combines the finite Mordell–Weil group of the Eisenstein quotient $\widetilde{J}$ with a formal-immersion criterion at primes of bad reduction (plus an analysis of potentially good reduction via Serre–Tate and Oort–Tate theory). Required sub-nodes include:
+Mazur's proof combines the finite Mordell–Weil group of the Eisenstein quotient $\widetilde{J}$ with a formal-immersion criterion and Raynaud's classification of finite flat group schemes. Required sub-nodes include:
 
 - finiteness of $\widetilde{J}(\mathbb{Q})$ via $p$-descent on the Eisenstein ideal (Mazur 1977, Chapter III);
-- formal immersion of $X_0(N)_{\mathbb{Z}_\ell} \to \widetilde{J}_{\mathbb{Z}_\ell}$ along the cusp $\infty$ at an auxiliary prime $\ell$ ($\ell = 2$ or odd prime $\ell \ne N$);
-- proof that any non-cuspidal point $x \in X_0(N)(\mathbb{Q})$ ($N \ge 11$, $N \ne 13$) must represent a curve with potentially good reduction at all primes $q \ne N$ (hence integral $j$-invariant when $N > 19, N \ne 37$, reducing via Raynaud's classification of finite flat group schemes to CM curves of class number $1$).
+- formal immersion of $X_0(N)_{\mathbb{Z}_\ell} \to \widetilde{J}_{\mathbb{Z}_\ell}$ along the cusp $\infty$ at an odd auxiliary prime $\ell \ne N$ (Mazur 1978, proof outline, Step 1);
+- proof that any non-cuspidal point $x \in X_0(N)(\mathbb{Q})$ ($N \ge 11$, $N \ne 13$) must represent a curve with potentially good reduction at all primes $q \ne 2$ (Mazur 1978, proof outline, Step 2), after which Raynaud's theory of finite flat group schemes describes the isogeny character (Step 3).
 
 ## Depends on
 

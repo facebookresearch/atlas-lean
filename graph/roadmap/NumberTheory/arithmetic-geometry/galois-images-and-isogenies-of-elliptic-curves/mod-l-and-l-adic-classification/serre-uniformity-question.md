@@ -7,7 +7,7 @@ For every non-CM elliptic curve $E$ over $\mathbb{Q}$ and every prime $\ell > 37
 Specifically, by Dickson's classification, a proper subgroup of $\mathrm{GL}_2(\mathbb{F}_\ell)$ with surjective determinant must lie in one of four maximal types; three are completely eliminated for non-CM elliptic curves over $\mathbb{Q}$ when $\ell > 37$:
 
 1. **Borel subgroup:** ruled out for all $\ell > 37$ by Mazur's rational isogeny theorem (1978), which shows $Y_0(\ell)(\mathbb{Q})$ has no non-CM points for $\ell > 37$ (the threshold $37$ is sharp because the non-CM curves of $j$-invariant $-7 \cdot 11^3$ and $-7 \cdot 137^3 \cdot 2083^3$ admit rational $37$-isogenies; for $\ell > 37$, $Y_0(\ell)(\mathbb{Q})$ is nonempty only for $\ell \in \{43, 67, 163\}$, whose points are CM);
-2. **Exceptional projective images ($A_4, S_4, A_5$):** $A_4$ and $A_5$ are impossible for every prime $\ell \ge 5$ because neither group has an index-$2$ subgroup, which would force $\det(\bar{\rho}_{E,\ell}(G_{\mathbb{Q}})) \subseteq (\mathbb{F}_\ell^\times)^2$, contradicting surjectivity of the cyclotomic character; $S_4$ is ruled out for all $\ell > 13$ (Serre 1972, §2.6; Serre 1981, §8);
+2. **Exceptional projective images ($A_4, S_4, A_5$):** $A_4$ and $A_5$ are impossible for every prime $\ell \ge 5$ because neither group has an index-$2$ subgroup, which would force $\det(\bar{\rho}_{E,\ell}(G_{\mathbb{Q}})) \subseteq (\mathbb{F}_\ell^\times)^2$, contradicting surjectivity of the cyclotomic character; $S_4$ is ruled out for all $\ell > 13$ (Serre 1972, §2.6; Mazur 1977, Introduction; Serre 1981, §8);
 3. **Normalizer of a split Cartan subgroup:** ruled out for all primes $\ell > 13$ (and $\ell = 11$) by Bilu–Parent (2011) and Bilu–Parent–Rebolledo (2013), together with Balakrishnan–Dogra–Müller–Tuitman–Vonk (2019) for $\ell = 13$, showing every rational point on $X_{\mathrm{split}}^+(\ell)$ for $\ell \ge 11$ is either cuspidal or CM.
 
 ## Remarks
@@ -16,9 +16,9 @@ Specifically, by Dickson's classification, a proper subgroup of $\mathrm{GL}_2(\
 
 ## Expansion
 
-This theorem synthesizes several landmark results on rational points of modular curves. Sub-nodes needed for expansion include:
+Sub-nodes needed for expansion include:
 
-- Serre's elimination of exceptional images $A_4, S_4, A_5$ for $\ell > 13$ (Serre 1972, 1981);
+- Serre's elimination of exceptional images ($A_4, A_5$ for $\ell \ge 5$; $S_4$ for $\ell > 13$; Serre 1972, 1981; Mazur 1977);
 - Mazur's elimination of Borel subgroups for $\ell > 37$ (linked to `mazur-isogeny-theorem.md`);
 - Bilu–Parent (2011) and Bilu–Parent–Rebolledo (2013) Runge's method eliminating split Cartan normalizers for $\ell \ge 11, \ell \ne 13$;
 - Balakrishnan–Dogra–Müller–Tuitman–Vonk (2019) quadratic Chabauty determination of $X_{\mathrm{ns}}^+(13)(\mathbb{Q}) \cong X_{\mathrm{split}}^+(13)(\mathbb{Q})$.
@@ -40,6 +40,7 @@ This theorem synthesizes several landmark results on rational points of modular 
 
 - Jean-Pierre Serre, *Propriétés galoisiennes des points d'ordre fini des courbes elliptiques*, Inventiones Mathematicae 15 (1972), no. 4, 259–331, §2.6 and §4.3, <https://doi.org/10.1007/BF01405086>.
 - Jean-Pierre Serre, *Quelques applications du théorème de densité de Chebotarev*, Publications Mathématiques de l'IHÉS 54 (1981), 123–201, §8, <https://doi.org/10.1007/BF02698692>.
+- Barry Mazur, *Modular curves and the Eisenstein ideal*, Publications Mathématiques de l'IHÉS 47 (1977), 33–186, Introduction, <https://doi.org/10.1007/BF02684339>.
 - Yuri Bilu and Pierre Parent, *Serre's uniformity problem in the split Cartan case*, Annals of Mathematics (2) 173 (2011), no. 1, 569–584, <https://doi.org/10.4007/annals.2011.173.1.13>.
 - Yuri Bilu, Pierre Parent, and Marusia Rebolledo, *Rational points on $X_0^+(p^r)$*, Annales de l'Institut Fourier 63 (2013), no. 3, 957–984, <https://doi.org/10.5802/aif.2781>.
 - Jennifer S. Balakrishnan, Netan Dogra, J. Steffen Müller, Jan Tuitman, and Jan Vonk, *Explicit Chabauty–Kim for the split Cartan modular curve of level $13$*, Annals of Mathematics (2) 189 (2019), no. 3, 885–944, <https://doi.org/10.4007/annals.2019.189.3.6>.

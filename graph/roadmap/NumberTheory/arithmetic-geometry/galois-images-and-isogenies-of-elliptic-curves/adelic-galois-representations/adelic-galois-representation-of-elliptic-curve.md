@@ -14,7 +14,7 @@ $$
 \rho_{E, \infty} \colon G_K \longrightarrow \operatorname{Aut}_{\widehat{\mathbb{Z}}}(T(E)) \cong \mathrm{GL}_2(\widehat{\mathbb{Z}})
 $$
 
-is the **adelic Galois representation** of $E/K$ (defined up to conjugation in $\mathrm{GL}_2(\widehat{\mathbb{Z}})$). Projecting to the $\ell$-th factor gives the **$\ell$-adic Galois representation** $\rho_{E, \ell^\infty} \colon G_K \to \mathrm{GL}_2(\mathbb{Z}_\ell)$, and reducing modulo $N$ gives the **mod-$N$ Galois representation** $\bar{\rho}_{E, N} \colon G_K \to \mathrm{GL}_2(\mathbb{Z}/N\mathbb{Z})$. When $K$ is a number field, $\rho_{E,\ell^\infty}$ is unramified at every prime $\mathfrak{p} \nmid \ell$ of good reduction for $E$, with Frobenius trace $a_{\mathfrak{p}}(E)$ and determinant $N(\mathfrak{p})$.
+is the **adelic Galois representation** of $E/K$ (defined up to conjugation in $\mathrm{GL}_2(\widehat{\mathbb{Z}})$). Projecting to the $\ell$-th factor gives the **$\ell$-adic Galois representation** $\rho_{E, \ell^\infty} \colon G_K \to \mathrm{GL}_2(\mathbb{Z}_\ell)$, and reducing modulo $N$ gives the **mod-$N$ Galois representation** $\bar{\rho}_{E, N} \colon G_K \to \mathrm{GL}_2(\mathbb{Z}/N\mathbb{Z})$. When $K$ is a number field, $\rho_{E,\ell^\infty}$ is unramified at every prime $\mathfrak{p} \nmid \ell$ of good reduction for $E$, with Frobenius trace $a_{\mathfrak{p}}(E) = N(\mathfrak{p}) + 1 - \#\widetilde{E}(k_{\mathfrak{p}})$ and determinant $N(\mathfrak{p})$.
 
 ## Depends on
 
