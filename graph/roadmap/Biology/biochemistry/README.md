@@ -7,20 +7,17 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 The subfields run in course order: protein structure and function, then bioenergetics and carbohydrate metabolism, lipid metabolism, nitrogen metabolism, the integration of metabolism, nutrition, and the storage and expression of genetic information; further topics come last, followed by the research subfields.
 
 - [Protein structure and function](protein-structure-and-function/README.md): amino-acid and drug ionization, secondary structure, folding thermodynamics, ligand binding, cooperativity and allostery.
-- [Bioenergetics and carbohydrate metabolism](bioenergetics-and-carbohydrate-metabolism/README.md): the energy state of the cell, oxidative phosphorylation, glycolysis, the citric acid cycle, gluconeogenesis, glycogen and the pentose phosphate pathway.
-- [Lipid metabolism](lipid-metabolism/README.md): fatty acid oxidation, cholesterol synthesis, ketone bodies, bile salts and lipoproteins.
-- [Nitrogen metabolism](nitrogen-metabolism/README.md): the urea cycle, compounds made from amino acids, and purine and pyrimidine synthesis.
+- [Bioenergetics and carbohydrate metabolism](bioenergetics-and-carbohydrate-metabolism/README.md): carbohydrate stereochemistry, the energy state of the cell, oxidative phosphorylation, glycolysis, the citric acid cycle, gluconeogenesis, glycogen, the pentose phosphate pathway and the polyol pathway.
+- [Lipid metabolism](lipid-metabolism/README.md): fatty acid oxidation, glycerolipid synthesis, cholesterol synthesis, ketone bodies, bile salts and lipoproteins.
+- [Nitrogen metabolism](nitrogen-metabolism/README.md): transamination, the urea cycle, compounds made from amino acids, and purine and pyrimidine synthesis.
 - [Integration of metabolism](integration-of-metabolism/README.md): static energy balance and the 3,500 kcal per pound rule.
-- [Medical nutrition](medical-nutrition/README.md): the respiratory quotient and nitrogen balance.
+- [Medical nutrition](medical-nutrition/README.md): food energy from the Atwater factors, the respiratory quotient and nitrogen balance.
 - [Storage and expression of genetic information](storage-and-expression-of-genetic-information/README.md): duplex stability, sequence recognition, kinetic proofreading, the genetic code, translation energetics and laboratory techniques.
 - [Further topics](further-topics/README.md): membrane equilibria, biomolecular measurement and cytoskeletal fiber order.
 - [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
 - [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
-- [Glycerolipid synthesis](glycerolipid-synthesis/README.md): net reactions and ATP-equivalent costs of making triacylglycerol and phosphatidylcholine.
-- [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
-- [Food energy accounting](food-energy-accounting/README.md): the Atwater general factors for the energy of a food.
 
 ## Routes from foundations to research
 

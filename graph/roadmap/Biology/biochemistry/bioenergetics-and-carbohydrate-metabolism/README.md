@@ -1,6 +1,10 @@
 # Bioenergetics and carbohydrate metabolism
 
-Stoichiometric bookkeeping of the central energy pathways and the thermodynamics of ATP use, from the energy state of the cell and oxidative phosphorylation through glycolysis, the citric acid cycle, gluconeogenesis, glycogen and the pentose phosphate pathway. Each net reaction is the sum, over named biochemical reactants, of reaction steps printed by its sources, inside a stated boundary; each step is a biochemical reaction at specified pH, balanced in its elements other than hydrogen and in the charge condition of the apparent equilibrium constant. ATP counts are conditional on that boundary and on stated P/O values; none is a yield claimed for a cell.
+The stereochemistry of simple sugars, then stoichiometric bookkeeping of the central energy pathways and the thermodynamics of ATP use, from the energy state of the cell and oxidative phosphorylation through glycolysis, the citric acid cycle, gluconeogenesis, glycogen, the pentose phosphate pathway and the polyol pathway. Each net reaction is the sum, over named biochemical reactants, of reaction steps printed by its sources, inside a stated boundary; each step is a biochemical reaction at specified pH, balanced in its elements other than hydrogen and in the charge condition of the apparent equilibrium constant. ATP counts are conditional on that boundary and on stated P/O values; none is a yield claimed for a cell.
+
+## Carbohydrate stereochemistry
+
+- [Carbohydrate stereochemistry](carbohydrate-stereochemistry/README.md)
 
 ## Energy state and oxidative phosphorylation
 
@@ -34,6 +38,10 @@ Stoichiometric bookkeeping of the central energy pathways and the thermodynamics
 
 - [Oxidative phase of the pentose phosphate pathway](oxidative-phase-of-the-pentose-phosphate-pathway.md)
 - [Nonoxidative phase of the pentose phosphate pathway](nonoxidative-phase-of-the-pentose-phosphate-pathway.md)
+
+## Polyol pathway
+
+- [Net reaction of the polyol pathway](net-reaction-of-the-polyol-pathway.md)
 
 ## Existing foundations to reuse
 

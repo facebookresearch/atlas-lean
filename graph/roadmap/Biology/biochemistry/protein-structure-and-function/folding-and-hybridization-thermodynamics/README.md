@@ -1,4 +1,4 @@
-# Folding and hybridization thermodynamics
+# Folding and denaturation thermodynamics
 
 Two-state and cooperative models of conformational transitions: unfolding equilibria, stability curves and calorimetry, chemical denaturation, and the Zimm–Bragg helix–coil model.
 

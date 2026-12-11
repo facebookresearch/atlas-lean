@@ -1,7 +1,8 @@
 # Nitrogen metabolism
 
-Disposal of amino-group nitrogen in the urea cycle, enzyme steps of the compounds made from amino acids (heme, catecholamines, serotonin and creatine), and the purine and pyrimidine nucleotide pathways.
+Transfer of amino groups by transamination, disposal of amino-group nitrogen in the urea cycle, enzyme steps of the compounds made from amino acids (heme, catecholamines, serotonin and creatine), and the purine and pyrimidine nucleotide pathways.
 
+- [Transamination of alanine and aspartate with 2-oxoglutarate](transamination-of-alanine-and-aspartate-with-2-oxoglutarate.md)
 - [Net reaction of the urea cycle](net-reaction-of-the-urea-cycle.md)
 - [Amino acid products](amino-acid-products/README.md)
 - [Purine synthesis](purine-synthesis/README.md)
