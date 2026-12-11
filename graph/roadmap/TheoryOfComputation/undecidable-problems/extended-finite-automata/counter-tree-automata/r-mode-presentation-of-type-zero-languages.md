@@ -2,7 +2,7 @@
 
 The starting point of the single-counter simulation is a grammar with an **unrestricted finite index alphabet**. The construction to expand here takes a language presented by a type-0 grammar (an unrestricted string-rewriting grammar) and presents the same language by an indexed grammar in R-mode. In R-mode the leftmost nonterminal is rewritten and the unused part of its index word is passed to the next leftmost nonterminal, not copied to every new nonterminal.
 
-The required normal form uses $A\to BC$, $A\to a$, $A\to Bf$, and $Af\to B$, where $A,B,C$ are nonterminals, $f$ is an index symbol, and $a$ is a terminal or the empty word. A breakdown should give the type-0 simulation and the language-preserving normalization to these four forms. Encoding that finite index alphabet by a counter is a separate step.
+The required normal form uses $A\to BC$, $A\to a$, $A\to Bf$, and $Af\to B$, where $A,B,C$ are nonterminals, $f$ is an index symbol, and $a$ is a terminal or the empty word. A breakdown should give an algorithm taking the finite production list of a type-0 grammar to the finite production list of an equivalent R-mode indexed grammar in these four forms, including the normalization step. Equality of the two language classes alone does not supply that algorithm. Encoding that finite index alphabet by a counter is a separate step.
 
 ## Depends on
 
