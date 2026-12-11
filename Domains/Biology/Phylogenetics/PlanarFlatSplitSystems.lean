@@ -129,8 +129,9 @@ def SplitSystem.HasPlanarRepresentation {X : Type*} (S : SplitSystem X) : Prop :
     N.IsPlanarDrawing p ∧ ∀ A ∈ S.sides, ∃ i b, (∃ u v, N.graph.Adj u v ∧ N.code u i ≠ N.code v i) ∧
       A = {x | N.code (N.label x) i = b}
 
-/-- The topes of a loop-free acyclic oriented matroid on `X`. Topes are total signs
-(`true` is positive), contain the all-positive tope and are closed under reversal.
+/-- Handa's tope axioms on any type `X`. For finite `X`, these are the topes of a loop-free
+acyclic oriented matroid. Topes are total signs (`true` is positive); the family contains
+the all-positive tope and is closed under reversal.
 For each partial sign vector restricting a tope, Handa's axiom (T2) holds: overriding a
 tope by the restriction either separates some pair of opposite topes, with just its first
 completion in the family, or yields a tope for every tope. Acyclicity implies (T0).
@@ -173,9 +174,10 @@ def AcyclicTopes.HasRank {X : Type*} (M : AcyclicTopes X) (r : ℕ) : Prop :=
   let hits := fun B : Finset X => ∀ v, M.IsCocircuit v → ∃ x ∈ B, v x ≠ none
   ∃ B, hits B ∧ B.card = r ∧ ∀ C, hits C → r ≤ C.card
 
-/-- A split system is rank-three encoded if every side of every split is the positive
-side of some tope of one loop-free acyclic oriented matroid of rank exactly three on the
-same labels. Reversal supplies the negative side; the tope family may display further splits.
+/-- On any type `X`, every split side must be the positive side of a tope in a single
+`AcyclicTopes X` of rank three. For finite `X`, this is encoding by a loop-free acyclic
+oriented matroid of rank exactly three on the same labels. Reversal supplies the negative
+side; the tope family may display further splits.
 Sources: Balvočiūtė, Bryant and Spillner, arXiv:1509.06104, §2.3, definition. -/
 def SplitSystem.RankThreeEncoded {X : Type*} (S : SplitSystem X) : Prop :=
   ∃ M : AcyclicTopes X, M.HasRank 3 ∧ ∀ A ∈ S.sides, ∃ t ∈ M.topes, A = {x | t x = true}
