@@ -13,9 +13,10 @@ public import Domains.Biology.Phylogenetics.PairwiseHomoplasy
 /-!
 # Tests for refined incompatibility and the pairwise homoplasy index
 
-A four-sequence alignment of two binary sites with all four gametes has positive refined
-incompatibility, and two identical binary sites have refined incompatibility zero, by the
-four-gamete part of `refinedIncompatibilityAndPhi`.
+Three tests of `refinedIncompatibilityAndPhi`: a four-sequence alignment of two binary sites with
+all four gametes has positive refined incompatibility; two identical binary sites have refined
+incompatibility zero and are compatible; and with two informative sites the integer window is
+$k = 1$ for every width $w$.
 -/
 
 @[expose] public section
@@ -84,7 +85,7 @@ example (w : ℝ) :
   have h0 := h4.2 hnot
   exact ⟨h0, (R.2.1 0 1).2.2.2.1.2 h0⟩
 
-/-- With two informative sites, the window is `k = 1`, whatever the width `w`. -/
+/-- With two informative sites, the window is $k = 1$, whatever the width $w$. -/
 example (w : ℝ) : integerWindow (informativeSites fourGameteAlignment).card 2 w = 1 := by
   have h := (refinedIncompatibilityAndPhi fourGameteAlignment (by norm_num)
     (by rw [informativeSites_fourGameteAlignment]; decide) w).2.2

@@ -21,11 +21,16 @@ import Mathlib.Tactic.Ring
 
 Bruen, Philippe and Bryant test an alignment for recombination with the refined incompatibility of
 two sites, the least number of mutations that one tree needs for both sites minus, for each site,
-one less than its number of observed states, and with the pairwise homoplasy index `Φ_w`, the mean
-refined incompatibility of the pairs of informative sites at most `k` informative sites apart. This
-module defines both, for an alignment `χ : Fin N → Fin m → S` of `N` sequences and `m` sites, with
-the joint maximum-parsimony score taken over rooted binary trees whose leaves are the `N` sequences,
-each once, with unit costs, and proves their properties.
+one less than its number of observed states, and with the pairwise homoplasy index $\Phi_w$, the
+mean refined incompatibility of the pairs of informative sites at most $k$ informative sites apart.
+This module defines both, for an alignment `χ : Fin N → Fin m → S` of $N$ sequences and $m$ sites,
+with the joint maximum-parsimony score taken over rooted binary trees whose leaves are the $N$
+sequences, each once, with unit costs, and proves their properties.
+
+The source compares $\Phi_w$ with its distribution under uniform permutations of the sites, a small
+value being evidence of recombination (Methods, "Significance"): without recombination all sites
+share one history, and the order of the sites does not matter. This module states no permutation
+distribution, significance threshold or test.
 
 ## Main definitions
 
@@ -33,8 +38,8 @@ each once, with unit costs, and proves their properties.
   histories of two sites, their compatibility and the homoplasy counts of their histories.
 * `refinedIncompatibility`, `incompatibilityMatrix`: the refined incompatibility of two sites for
   a score matrix, and its matrix on the informative sites in alignment order.
-* `integerWindow`, `windowPairs`, `pairwiseHomoplasyIndex`: the integer window `k`, the pairs at
-  most `k` apart and the mean `Φ_w` over them.
+* `integerWindow`, `windowPairs`, `pairwiseHomoplasyIndex`: the integer window $k$, the pairs at
+  most $k$ apart and the mean $\Phi_w$ over them.
 * `refinedIncompatibilityAndPhi`: the joint maximum-parsimony scores of an alignment, with their
   properties.
 
@@ -44,9 +49,9 @@ each once, with unit costs, and proves their properties.
   informative sites, the joint maximum-parsimony score of two sites is at least the sum of their
   numbers of observed states minus two; the refined incompatibility is nonnegative, vanishes
   exactly when the sites are compatible, and is the least number of homoplasies of a joint history;
-  for sites encoded by two states, it vanishes exactly when the sites do not show all four gametes;
-  and `Φ_w` is the mean of the refined incompatibility matrix over the `k (2n - k - 1)/2` pairs of
-  informative sites at most `k` apart, with `1 ≤ k < n`.
+  for two sites whose states lie in one set of two states, it vanishes exactly when the sites do
+  not show all four gametes; and $\Phi_w$ is the mean of the refined incompatibility matrix over the
+  $k(2n - k - 1)/2$ pairs of informative sites at most $k$ apart, with $1 \le k < n$.
 
 ## Implementation notes
 
@@ -55,19 +60,22 @@ each once, with unit costs, and proves their properties.
 * The joint score is the least element of `jointMutationTotals`, which a caterpillar tree with the
   labeling that gives each vertex the state of its leftmost leaf makes nonempty.
 * Every labeling of a tree that agrees with a site changes state at least once less than the
-  number of states the site shows, as a tree with `c` changing edges carries at most `c + 1`
-  states; two labelings with `c` and `d` changing edges carry at most `c + d + 1` pairs of states,
+  number of states the site shows, as a tree with $c$ changing edges carries at most $c + 1$
+  states; two labelings with $c$ and $d$ changing edges carry at most $c + d + 1$ pairs of states,
   which bounds the gametes of two compatible binary sites by three. Two binary sites that miss a
   gamete have both their splits on the caterpillar whose leaves are grouped by gamete.
-* The source sets `k = wq` for a width `w` in bases and the proportion `q` of informative sites,
-  with no rounding rule; `integerWindow` floors `wq` and clamps it to `[1, n - 1]`.
+* The source sets $k = wq$ for a width $w$ in bases and the proportion $q$ of informative sites,
+  with no rounding rule; `integerWindow` floors $wq$ and clamps it to $[1, n - 1]$.
 
 ## References
 
 * T. C. Bruen, H. Philippe and D. Bryant, "A Simple and Robust Statistical Test for Detecting the
   Presence of Recombination", Genetics 172 (2006), 2665–2681,
-  https://doi.org/10.1534/genetics.105.048975, read on PubMed Central (PMC1456386): the refined
-  incompatibility score and the `Φ_w` statistic.
+  https://doi.org/10.1534/genetics.105.048975, read on PubMed Central (PMC1456386), Methods:
+  "Compatibility and incompatibility" for the joint score, its bound, the refined incompatibility
+  score, compatibility, the minimum number of homoplasies, the four-gamete test, the informative
+  sites and the matrix; "Test statistic ($\Phi_w$)" for the window $k = wq$ and $\Phi_w$ with its
+  normalizing factor $k(2n - k - 1)/2$; "Significance" for the permutation test.
 -/
 
 @[expose] public noncomputable section
@@ -688,27 +696,27 @@ private theorem sum_Icc_sub (n : ℕ) : ∀ k, k ≤ n →
 
 /-- **Refined incompatibility, the binary four-gamete criterion and the PHI index.** For a finite
 alignment with at least one sampled sequence and at least two informative sites, construct the joint
-maximum-parsimony scores over trees containing every sampled taxon exactly once. Both sites share a
-topology, and their mutation counts are added. The score is at least the sum of their observed state
-counts minus two. Its excess is nonnegative, vanishes exactly for compatible characters, and is the
-minimum homoplasy count among histories without recombination. For characters encoded by two
-distinct states, zero excess is also equivalent to the absence of the existing four-gamete
-condition.
+maximum-parsimony scores over rooted binary trees whose leaves are the sampled sequences, each once,
+with unit costs. Both sites share a topology, and their mutation counts are added. The score is at
+least the sum of their observed state counts minus two. Its excess is nonnegative, vanishes exactly
+for compatible characters, and is the minimum homoplasy count among histories without
+recombination. For two characters whose states lie in one set of two distinct states, zero excess
+is also equivalent to the two characters not showing all four gametes.
 
-Retain exactly the informative sites in alignment order. For a window width `w`
-in bases and informative proportion `q = n / m`, use the explicit page refinement
-`k = min (max (floor (w * q)) 1) (n - 1)`. Then `1 ≤ k < n`, and the PHI formula is the
-mean of the refined incompatibility matrix over pairs at distance at most `k`. Their count
-is `∑ d ∈ Icc 1 k, (n - d) = k * (2*n - k - 1) / 2`.
-
-A small PHI relative to the distribution obtained by uniformly permuting informative-site
-order indicates greater local compatibility and provides evidence of recombination. This is
-a qualitative interpretation, without a specified significance threshold or testing algorithm.
+Retain exactly the informative sites in alignment order. For a window width $w$ in bases and the
+informative proportion $q = n / m$, use the integer window
+$k = \min\{\max\{\lfloor wq \rfloor, 1\}, n - 1\}$. Then $1 \le k < n$, and the PHI formula is the
+mean of the refined incompatibility matrix over the pairs at distance at most $k$. Their count is
+$\sum_{d=1}^{k} (n - d) = k(2n - k - 1)/2$.
 
 Source: T. C. Bruen, H. Philippe and D. Bryant, "A Simple and Robust Statistical Test for
-Detecting the Presence of Recombination", Genetics 172 (2006), 2665–2681.
-https://doi.org/10.1534/genetics.105.048975. The integer window and the proofs are derived
-here. -/
+Detecting the Presence of Recombination", Genetics 172 (2006), 2665–2681,
+https://doi.org/10.1534/genetics.105.048975, Methods: "Compatibility and incompatibility" for the
+joint score, its bound, the refined incompatibility score, compatibility, the minimum number of
+homoplasies (credited there to Penny and Hendy 1986), the four-gamete test (credited there to
+Le Quesne 1969), the informative sites and the matrix; "Test statistic ($\Phi_w$)" for $k = wq$ and
+$\Phi_w$ with its normalizing factor $k(2n - k - 1)/2$. The integer window is introduced here;
+$1 \le k < n$, the count of the pairs and the proofs are derived here. -/
 def refinedIncompatibilityAndPhi {N m : ℕ} {S : Type*} [DecidableEq S]
     (χ : Fin N → Fin m → S) (hN : 0 < N) (hn : 2 ≤ (informativeSites χ).card) (w : ℝ) :
     {l : Fin m → Fin m → ℕ //
