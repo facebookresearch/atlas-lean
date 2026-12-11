@@ -25,9 +25,11 @@ The product vertices below are `(x, y, p)`, so the last coordinate indexes the f
 The binary observation mask is represented by the finite set of entries where it is one.
 
 Source: Z. Li, T. Song, J. Yong and R. Kuang, *Imputation of spatially-resolved transcriptomes
-by graph-regularized tensor completion*, PLOS Computational Biology 17 (2021), e1008218,
-Proposition 1, equations (1)–(13), and S1 File. The model in Proposition 1 takes the penalty
-weight in `[0, 1]`; the algebraic update below needs only a nonnegative weight.
+by graph-regularized tensor completion*, [PLOS Computational Biology 17 (2021),
+e1008218](https://doi.org/10.1371/journal.pcbi.1008218), Proposition 1, (1)–(2), p. 5, and the
+Cartesian-product Laplacian on p. 6. The model uses two spatial path graphs and a weight in
+$[0,1]$. The remaining wanted asks for an energy identity for arbitrary finite simple graphs and
+real factor entries; its explicit component-pair formula is not stated in Proposition 1.
 -/
 
 @[expose] public section
