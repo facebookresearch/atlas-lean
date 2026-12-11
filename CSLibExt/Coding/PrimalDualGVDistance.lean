@@ -17,9 +17,11 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 /-!
 # Simultaneous finite Gilbert–Varshamov bounds
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.4, p. 88.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.4, p. 88, asks for simultaneous GV behavior of a
+random linear code and its dual. Here fixed-dimension incidence is counted exactly and a finite
+sufficient condition for two distance targets is proved.
 -/
 
 set_option linter.style.whitespace true
@@ -37,9 +39,11 @@ variable (F : Type*) [Field F] [Fintype F] {n k d e : ℕ}
 For a finite field $F$ and natural numbers $n,k$, take each dimension-$k$ linear subspace of
 $F^n$ once, not once per generator matrix. The family is nonempty for $k\le n$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.4, p. 88 (uniform code ensemble). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.4, p. 88, asks about a random linear code and its
+dual. The ensemble used here gives each dimension-$k$ subspace one vote rather than sampling
+arbitrary generator matrices. -/
 noncomputable def grass (n k : ℕ) : Finset (LinearCode F (Fin n)) := by
   classical
   let : Fintype (LinearCode F (Fin n)) := Fintype.ofFinite _
@@ -69,9 +73,11 @@ For a finite field of size $q$, fix a nonzero word $v$ of length $n$ and a dimen
 The fraction of dimension-$k$ subspaces containing $v$ is $(q^k-1)/(q^n-1)$. The equality
 below is cross-multiplied; $v\ne0$ forces $n>0$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.4, p. 88 (incidence probability). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.4, p. 88, poses the joint GV question. The exact
+cross-multiplied incidence formula for a fixed nonzero word in a uniform dimension-$k$ subspace
+is proved here. -/
 theorem incidence (k : ℕ) (v : Fin n → F) (hv : v ≠ 0) :
     open scoped Classical in
     #{C ∈ grass F n k | v ∈ C} * (Fintype.card F ^ n - 1) =
@@ -100,9 +106,11 @@ theorem incidence (k : ℕ) (v : Fin n → F) (hv : v ≠ 0) :
 For a finite field of size $q$, positive length $n$, $k\le n$ and nonzero $v\in F_q^n$, the
 uniformly sampled $k$-dimensional linear code contains $v$ with probability $(q^k-1)/(q^n-1)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.4, p. 88 (normalized incidence). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.4, p. 88, asks about simultaneous primal and dual
+distance. The probability $(q^k-1)/(q^n-1)$ at a fixed nonzero word is the finite incidence
+calculation used here, not a formula stated in the exercise. -/
 theorem membership_probability (hk : k ≤ n) (hn : 0 < n) (v : Fin n → F) (hv : v ≠ 0) :
     open scoped Classical in
     (#{C ∈ grass F n k | v ∈ C} : ℝ) / (grass F n k).card =
@@ -152,9 +160,11 @@ For a $q$-letter alphabet, length $n$, and positive target distance $d$, this is
 words at distance strictly below $d$ from a fixed word, including the center. The index $j$
 counts disagreements; choosing $j$ positions and their replacement letters gives each summand.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.4, p. 88 (finite-volume criterion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.4, p. 88, asks about the GV bound. Here the
+centered ball with weights strictly below the target distance is used to count bad nonzero
+words, subtracting the center in the failure bound. -/
 @[expose] def volume (q n d : ℕ) := ∑ j ∈ range d, n.choose j * (q - 1) ^ j
 
 private lemma one_side [DecidableEq F] (hd : 0 < d) (k : ℕ) :
@@ -191,9 +201,11 @@ $k$-dimensional linear code, the probability that its distance is below $d$ or i
 dual has distance below $e$ is at most $B/(q^n)^-$. The zero code has infinite minimum
 distance.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.4, p. 88 (finite union bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.4, p. 88, asks for the two GV bounds. Here
+counting nonzero incidences in the two low-weight balls gives the explicit finite upper bound
+on the union of failures for one code and its actual dual. -/
 theorem failure_bound [DecidableEq F] (hk : k ≤ n) (hn : 0 < n) (hd : 0 < d) (he : 0 < e) :
     open scoped Classical in
     let G := grass F n k
@@ -235,9 +247,11 @@ $V_j=\sum_{i<j}\binom ni(q^-)^i$. Put $B=(V_d)^-(q^k)^-+(V_e)^-(q^h)^-$. If $B<(
 exists a $k$-dimensional code with minimum distance at least $d$ whose orthogonal dual has
 minimum distance at least $e$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §4.5, Exercise 4.4, p. 88 (simultaneous finite existence). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §4.5, Exercise 4.4, p. 88, asks about random primal and dual GV
+distances. Here the strict numerical criterion $B<q^n-1$ proves finite existence for chosen
+distance targets, not a separate asymptotic rate theorem. -/
 theorem exists_code [DecidableEq F] (hk : k ≤ n) (hn : 0 < n) (hd : 0 < d) (he : 0 < e)
     (hlt : let q := Fintype.card F
       (volume q n d - 1) * (q ^ k - 1) + (volume q n e - 1) * (q ^ (n - k) - 1) < q ^ n - 1) :
