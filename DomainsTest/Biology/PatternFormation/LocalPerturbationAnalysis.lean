@@ -40,16 +40,15 @@ private noncomputable def cubic (u v : ℝ) : ℝ := u * (1 - u) * (u - 2) + v
 private theorem cubic_deriv (x v : ℝ) :
     HasDerivAt (fun y => cubic y v) (-3 * x ^ 2 + 6 * x - 2) x := by
   have h := hasDerivAt_id' x
-  exact (((h.mul (h.const_sub 1)).mul (h.sub_const 2)).add_const v).congr_deriv (by ring)
+  exact (((h.fun_mul (h.const_sub 1)).fun_mul (h.sub_const 2)).add_const v).congr_deriv (by ring)
 
 private theorem backgroundJacobian :
     jacobianMatrix (fun y : Fin 2 → ℝ => ![cubic (y 0) (y 1), -(y 1)]) ![0, 0] =
       !![-2, 1; 0, -1] := by
+  have hs : deriv (fun y : ℝ => y * (1 - y) * (y - 2)) 0 = -2 := by
+    simpa [cubic] using (cubic_deriv 0 0).deriv
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [MetaMathlibExt.jacobianMatrix_apply, cubic]
-  all_goals first
-    | simpa [cubic] using (cubic_deriv 0 0).deriv
-    | simpa using (hasDerivAt_id' (0 : ℝ)).neg.deriv
+  fin_cases i <;> fin_cases j <;> simp [MetaMathlibExt.jacobianMatrix_apply, cubic, hs]
 
 private theorem backgroundHurwitz : (!![-2, 1; 0, -1] : Matrix (Fin 2) (Fin 2) ℝ).IsHurwitz := by
   rw [isHurwitz_iff_trace_neg_and_det_pos]
@@ -88,9 +87,10 @@ example (k : ℝ) : ¬ MathlibExt.Biology.Dynamics.TuringPatterns.IsUnstableMode
   rw [MathlibExt.Biology.Dynamics.TuringPatterns.isUnstableMode_iff_dispersionDet_neg
     ((isHurwitz_iff_trace_neg_and_det_pos _).mp backgroundHurwitz).1 le_rfl zero_le_one]
   simp [MathlibExt.Biology.Dynamics.TuringPatterns.dispersionDet, Matrix.det_fin_two]
-  <;> nlinarith [sq_nonneg k]
+  nlinarith [sq_nonneg k]
 
 -- A zero local slope is neither strictly stable nor strictly growing.
 example (b : ℝ) : ¬ (pulseBlock !![-2, 1; 0, -1] 0 b).IsHurwitz ∧
     ¬ ∃ z ∈ spectrum ℂ ((pulseBlock !![-2, 1; 0, -1] 0 b).map (algebraMap ℝ ℂ)), 0 < z.re := by
-  simp [isHurwitz_pulseBlock_iff, growing_pulse_iff backgroundHurwitz]
+  rw [isHurwitz_pulseBlock_iff, growing_pulse_iff backgroundHurwitz]
+  simp
