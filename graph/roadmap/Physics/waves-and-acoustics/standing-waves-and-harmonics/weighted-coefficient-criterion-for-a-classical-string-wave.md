@@ -36,6 +36,10 @@ The velocity coefficients need one fewer power of $n$ because their contribution
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): after taking at most two derivatives in space and time combined, each term is bounded by a constant depending only on $c$ times $n^2|a_n|+n|b_n|$. Thus the partial sums and the corresponding derivative sums converge uniformly.
 - [Interchange of limits and derivatives at interior points](../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): apply the derivative limit rule in each variable on compact intervals. The trigonometric modes are defined on both sides of each spatial endpoint, with the same bounds there.
 
+## Expansion
+
+Attach the criterion that a function on an open subset of the plane whose partial derivatives exist and are continuous is continuously differentiable, applied to the series and to its first partial derivatives to obtain joint $C^2$ regularity (Teschl, proof of Lemma 5.1, p. 143, where the remaining derivatives are treated like the first spatial one).
+
 ## Related topics
 
 - [Sine-series representation of a fixed-end string displacement](fixed-end-string-sine-series.md): this representation gives the modal amplitudes from initial data; the weighted sums here justify two differentiations of the resulting series.
