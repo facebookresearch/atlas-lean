@@ -1,14 +1,14 @@
 # Three harvesting rates for a logistic equation with carrying capacity eight
 
-Consider $x'=0.1x(8-x)-h$ starting at a positive state. In the population interpretation consider the trajectory only up to extinction if it reaches zero.
+Consider $x'=0.1x(8-x)-h$ starting at a positive state. Only positive population states and the stated positive equilibria are considered here.
 
-- For $h=1$ there are two equilibria $B<A$, approximately $1.55$ and $6.45$. An initial state above $B$ gives a solution tending to $A$ as $t\to\infty$; one below $B$ leads to extinction. Starting at $B$ gives the constant solution there.
-- For $h=1.6$ the only equilibrium is $4$. A solution starting above $4$ tends to $4$, the state $4$ stays fixed, and a solution starting below $4$ leads to extinction. The equilibrium attracts from above but not from below.
-- For $h=2$ there is no equilibrium. The state decreases to extinction from every positive initial value.
+- For $h=1$ the two equilibria are $B\approx1.55$ and $A\approx6.45$. A solution starting above $B$ tends to $A$; a solution starting at $B$ remains there. Below $B$ the population decreases while positive.
+- For $h=1.6$ the only equilibrium is $4$. A solution starting above $4$ tends to $4$, one starting at $4$ stays there, and one starting below $4$ decreases while positive.
+- For $h=2$ there is no equilibrium, and the population decreases toward zero from every positive initial state.
 
 ## Depends on
 
-- [Logistic equation with a constant removal rate](constant-removal-equation.md): extinction refers to reaching zero, not to zero being an equilibrium.
+- [Logistic equation with a constant removal rate](constant-removal-equation.md): The removal rate is fixed independently of the population.
 
 ## Proof depends on
 
@@ -20,8 +20,8 @@ Consider $x'=0.1x(8-x)-h$ starting at a positive state. In the population interp
 
 ## Expansion
 
-Attach the remaining scalar phase-line argument identifying the limiting equilibrium on the trapped branches and the first hit of zero on the declining branches of Lebl’s three examples (§1.6, pp. 52–54).
+Attach the scalar phase-line argument identifying the limiting equilibrium on the trapped branches in Lebl’s three examples (§1.6, pp. 52–54).
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §1.6, p. 53, example following Exercise 1.6.2, and p. 54, Figures 1.13–1.15, their accompanying text and the footnote on semistability.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §1.6, numerical example on pp. 53–54, Figures 1.13–1.15 and the footnote to Figure 1.14’s discussion: the three rates, equilibrium levels and qualitative motion. No first-hitting-time statement is attributed to these examples.
