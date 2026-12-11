@@ -43,7 +43,7 @@ dimension of $\ker(T-\lambda I)$ is the multiplicity of $\lambda$ in the charact
 
 Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 4, §2.5, Theorem 2.8, printed
 pp. 111–112 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), stated also for
-general fields on p. 111. The zero-dimensional case is included. -/
+general fields on p. 111. The zero-dimensional case is derived here. -/
 theorem exists_diagonal_basis_iff_finrank_eigenspace {K V : Type*} [Field K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     (f : Module.End K V) (hf : f.charpoly.Splits) :
