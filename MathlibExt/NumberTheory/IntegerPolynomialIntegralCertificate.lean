@@ -39,7 +39,8 @@ integer $n$, let $L$ be the least common multiple of the integers from $1$ throu
 Then $L\int_0^1 P(x)^{2n}\,dx$ is a positive integer. In particular the integral is at
 least $1/L$, including when $P$ is constant.
 
-Source: N. Elkies, *Čebyšev (and von Mangoldt and Stirling)*, Exercise 7, p. 6,
+Source: posed as an exercise in N. Elkies, *Čebyšev (and von Mangoldt and Stirling)*, Exercise 7,
+p. 6,
 <https://people.math.harvard.edu/~elkies/M229.20/chebi.pdf>. The explicit integrality
 certificate for the lower bound is derived here. -/
 public theorem even_power_integral_certificate (P : ℤ[X]) (hP : P ≠ 0) (n : ℕ) (_hn : 0 < n) :
