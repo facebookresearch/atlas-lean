@@ -95,7 +95,7 @@ theorem entry_sensitivities (A Z : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (v w 
   · intro i j k l'
     refine (SecondDifferential.comp_apply (f := ⇑T) T.contDiff.contDiffAt hl'
       (Matrix.single i j 1) (Matrix.single k l' 1)).trans ?_
-    rw [dT, fderiv_const_apply, map_zero, second]
+    erw [dT, fderiv_const_apply, map_zero, second]
     simp only [zero_apply, map_zero, add_zero]
     exact congrArg₂ (· + ·) (pair_two v w Z i j k l') (pair_two v w Z k l' i j)
 
