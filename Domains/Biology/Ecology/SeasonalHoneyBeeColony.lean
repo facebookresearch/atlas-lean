@@ -50,8 +50,8 @@ noncomputable section
 
 /-- **Parameters of the seasonal honey bee equation.** The rescaled mean egg-laying rate `r₀`
 (per day), adult bee mortality `d̄_h` (per day), rescaled half-saturation constant `K̂`,
-seasonal intensity `ε` (dimensionless), season length `γ` (days) and time of the maximum laying
-rate `ψ` (days) of Model (4) of Chen et al., J. Math. Biol. 87 (2023), article 19
+seasonal intensity `ε` (dimensionless), season length `γ` (days) and cosine phase shift `ψ`
+(days) of Model (4) of Chen et al., J. Math. Biol. 87 (2023), article 19
 (arXiv:2306.13300, p. 6). The structure imposes no sign conditions; statements about the model
 state the ones they need. -/
 structure Parameters where
@@ -65,7 +65,7 @@ structure Parameters where
   intensity : ℝ
   /-- The season length `γ`, in days. -/
   seasonLength : ℝ
-  /-- The time `ψ` of the maximum laying rate, in days. -/
+  /-- The time shift `ψ` in the seasonal cosine, in days. -/
   peakPhase : ℝ
 
 /-- **Brood recruitment.** For the rescaled half-saturation constant `K̂` and adult population
@@ -74,9 +74,9 @@ Biol. 87 (2023), article 19 (arXiv:2306.13300, p. 6). Lean's convention `x / 0 =
 `f(u) = 0` where `K̂ + u² = 0`. -/
 def recruitment (K u : ℝ) : ℝ := u ^ 2 / (K + u ^ 2)
 
-/-- **Slope of brood recruitment.** The function `f'(u) = 2 K̂ u / (K̂ + u²)²`, written `f'` in
-Theorems 3 and 6 of Chen et al., J. Math. Biol. 87 (2023), article 19 (arXiv:2306.13300, pp. 9
-and 13). -/
+/-- **Brood recruitment derivative formula.** The expression `2 K̂ u / (K̂ + u²)²` is the
+derivative of `recruitment K̂` at `u` when `K̂ > 0`. Theorems 3 and 6 of Chen et al., J. Math.
+Biol. 87 (2023), article 19 (arXiv:2306.13300, pp. 9 and 13), use this derivative. -/
 def recruitmentSlope (K u : ℝ) : ℝ := 2 * K * u / (K + u ^ 2) ^ 2
 
 /-- **Seasonal egg-laying rate.** The rescaled rate `r̄(t) = r₀ (1 + ε cos(2π (t - ψ) / γ))`, per
@@ -124,12 +124,14 @@ Biol. 87 (2023), article 19 (arXiv:2306.13300, p. 6). For `r² < 4 d̄_h² K̂`,
 def upperRoot (p : Parameters) (r : ℝ) : ℝ :=
   (r + Real.sqrt (r ^ 2 - 4 * p.mortality ^ 2 * p.halfSaturation)) / (2 * p.mortality)
 
-/-- **Peak egg-laying rate.** The maximum `r_M = r₀ (1 + ε)` of the seasonal rate, per day, as in
-Theorem 2 of Chen et al., J. Math. Biol. 87 (2023), article 19 (arXiv:2306.13300, p. 8). -/
+/-- **Nominal peak egg-laying rate.** The expression `r_M = r₀ (1 + ε)`, per day, from Theorem 2
+of Chen et al., J. Math. Biol. 87 (2023), article 19 (arXiv:2306.13300, p. 8). Under the seasonal
+assumptions `r₀ > 0`, `0 < ε < 1`, and `γ > 0`, this is the maximum of `layingRate`. -/
 def peakRate (p : Parameters) : ℝ := p.meanRate * (1 + p.intensity)
 
-/-- **Trough egg-laying rate.** The minimum `r_m = r₀ (1 - ε)` of the seasonal rate, per day, as
-in Theorem 2 of Chen et al., J. Math. Biol. 87 (2023), article 19 (arXiv:2306.13300, p. 8). -/
+/-- **Nominal trough egg-laying rate.** The expression `r_m = r₀ (1 - ε)`, per day, from Theorem 2
+of Chen et al., J. Math. Biol. 87 (2023), article 19 (arXiv:2306.13300, p. 8). Under the seasonal
+assumptions `r₀ > 0`, `0 < ε < 1`, and `γ > 0`, this is the minimum of `layingRate`. -/
 def troughRate (p : Parameters) : ℝ := p.meanRate * (1 - p.intensity)
 
 /-- **Solutions of the bee-only equation.** A function `u` of time in days is a solution of the
