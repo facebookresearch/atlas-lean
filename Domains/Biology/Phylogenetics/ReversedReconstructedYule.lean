@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Probability.Distributions.Exponential
 public import MathlibExt.Probability.Distributions.BinomialEventCount
+public import MathlibExt.Probability.Distributions.BetaOrderStatistic
 import MathlibExt.Probability.Distributions.BinomialMoments
 import Mathlib.Data.Nat.Choose.Cast
 public import Domains.Biology.PopulationGenetics.Coalescent.Topology
@@ -29,6 +30,7 @@ not a merger of a pair. Time runs backwards in both models.
 noncomputable section
 
 open Real Set MeasureTheory ProbabilityTheory Finset
+open MathlibExt.Probability.Statistics.Measurement (orderStatistic)
 open MathlibExt.Biology.PopulationGenetics.Coalescent (RankedHistory randomJoining)
 
 namespace Phylogenetics.Reconstructed
@@ -262,6 +264,25 @@ theorem reconstructed_path_law (p : Parameters) (n : ℕ) :
   exact ⟨((Measurable.of_eval fun t : Ici (0 : ℝ) => (measurable_survivors n (p.clock t)).comp
     measurable_fst).prodMk measurable_snd).aemeasurable, rfl⟩
 
+/-- For any nonnegative lineage thresholds `z`, the `(k+1)`-st event of the reconstructed
+count is exactly `h` of the `(k+1)`-st smallest threshold: it is the first nonnegative time
+with at least `k+1` deaths. This holds simultaneously for all `k < n`, even for tied thresholds,
+with `0 ≤ μ < λ` and `0 < ψ ≤ 1`. The thresholds are the individual death times in Yule units.
+Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §§3.1.2–3.1.3, Algorithm 1. -/
+theorem event_time_isLeast {n : ℕ} (p : Parameters) (z : Fin n → ℝ) (hz : ∀ i, 0 ≤ z i)
+    (k : Fin n) : IsLeast {t : ℝ | 0 ≤ t ∧ k.val + 1 ≤ n - reconstructed p z t}
+      (p.inverseClock (orderStatistic z k)) := by
+  have hu : 0 ≤ orderStatistic z k := hz _
+  have hh := p.inverse_nonneg hu
+  have h (t : ℝ) (ht : 0 ≤ t) : k.val + 1 ≤ n - reconstructed p z t ↔
+      p.inverseClock (orderStatistic z k) ≤ t := by
+    rw [← p.clock_strictMono.le_iff_le hh ht, p.clock_inverses.2 _ hu,
+      orderStatistic_le_iff, (time_rescaling p z ht).1]
+    have hset : ({i | p.clock t < z i} : Set (Fin n))ᶜ =
+        ↑(univ.filter fun i => z i ≤ p.clock t) := by ext i; simp
+    rw [survivors, ← Set.ncard_coe_finset, ← hset, Set.ncard_compl _, Nat.card_fin]
+  exact ⟨⟨hh, (h _ hh).2 le_rfl⟩, fun t ht => (h t ht.1).1 ht.2⟩
+
 private theorem exp_threshold_cdf (n : ℕ) (i : Fin n) {u : ℝ} (hu : 0 ≤ u) :
     (thresholdLaw n).real {z | z i ≤ u} = 1 - exp (-u) := by
   change (Measure.pi fun _ : Fin n => expMeasure 1).real (Function.eval i ⁻¹' Iic u) = _
@@ -398,8 +419,8 @@ theorem joint_event_times (p : Parameters) (n : ℕ) :
       | nil => simpa only [List.map_nil, List.sum_nil] using
           (measurable_const : Measurable (fun _ : Fin n → ℝ => (0 : ℝ)))
       | cons i l ih =>
-        simpa only [List.map_cons, List.sum_cons] using
-          (measurable_const.max (measurable_pi_apply i)).add ih
+        simp only [List.map_cons, List.sum_cons]
+        fun_prop
     have hi : Measurable p.inverseClock := by unfold Parameters.inverseClock; fun_prop
     have H (k : Fin (n + 1)) := hi.comp (hm ((List.finRange n).take k))
     apply hasLaw_map
@@ -493,8 +514,7 @@ private theorem pendantCDF_eq (p : Parameters) {n : ℕ} (hn : 2 ≤ n) {t : ℝ
           (Set.ncard_le_card {i : Fin n | (∫ x in (0 : ℝ)..t, p.rate x) < z i})
       change pendantUnmerged (reconstructed p z t) n = X z * (X z - 1) / _
       rw [pendantUnmerged_eq hn _ hj, Nat.cast_choose_two, Nat.cast_choose_two]
-      dsimp only [X]
-      ring
+      exact div_div_div_cancel_right₀ (by norm_num : (2 : ℝ) ≠ 0) _ _
     _ = _ := by
       rw [integral_div, hm]
       exact mul_div_cancel_left₀ _ (mul_ne_zero (by linarith) (by linarith))
@@ -518,7 +538,8 @@ theorem pendant_density (p : Parameters) {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht 
     ring
   simp only [Pi.neg_apply, Nat.reduceSub, pow_one, hden, Parameters.clock, exp_neg,
     exp_log (p.denom_pos ht), Parameters.rate]
-  field_simp [p.hr.ne', (p.denom_pos ht).ne'] <;> ring
+  field_simp [p.hr.ne', (p.denom_pos ht).ne']
+  ring
 
 end Phylogenetics.Reconstructed
 
