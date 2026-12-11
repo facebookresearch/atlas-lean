@@ -60,16 +60,9 @@ private lemma continuous_round (Vi : CPTPMap (dV × dM) (dV × dM)) :
     (CPTPMap.assoc ∘ₘ (Vi ⊗ᶜᵖ (CPTPMap.id : CPTPMap dP dP)) ∘ₘ
       CPTPMap.assoc') ∘ₘ ((CPTPMap.id : CPTPMap dV dV) ⊗ᶜᵖ Pi))
   have hB : Continuous (fun Pi : CPTPMap (dM × dP) (dM × dP) =>
-      (CPTPMap.id : CPTPMap dV dV) ⊗ᶜᵖ Pi) := by
-    have hId : Continuous (fun _ : CPTPMap (dM × dP) (dM × dP) =>
-        (CPTPMap.id : CPTPMap dV dV)) := continuous_const
-    exact (Continuous.comp continuous_tensor (hId.prodMk continuous_id) :
-      Continuous _)
-  have hA : Continuous (fun _ : CPTPMap (dM × dP) (dM × dP) =>
-      CPTPMap.assoc ∘ₘ (Vi ⊗ᶜᵖ (CPTPMap.id : CPTPMap dP dP)) ∘ₘ
-        CPTPMap.assoc') :=
-    continuous_const
-  exact (Continuous.comp continuous_compose (hA.prodMk hB) : Continuous _)
+      (CPTPMap.id : CPTPMap dV dV) ⊗ᶜᵖ Pi) :=
+    continuous_tensor.comp₂ continuous_const continuous_id
+  exact continuous_compose.comp₂ continuous_const hB
 
 /-- The `k`-round channel is continuous in the prover's channels. -/
 private lemma continuous_run (k : ℕ)
@@ -101,7 +94,7 @@ private lemma continuous_run (k : ℕ)
         (fun Ps : Fin (k + 1) → CPTPMap (dM × dP) (dM × dP) =>
           run k (fun i => Vs i.castSucc) (fun i => Ps i.castSucc)) :=
       (Continuous.comp (ih (fun i => Vs i.castSucc)) hprefix : Continuous _)
-    exact (Continuous.comp continuous_compose (hround.prodMk hrec) : Continuous _)
+    exact continuous_compose.comp₂ hround hrec
 
 /-- Acceptance is continuous in the prover strategy, viewed as the pair of
 its initial state and its tuple of channels. -/
@@ -119,37 +112,17 @@ lemma continuous_acceptProb {k : ℕ} (V : Verifier k dV dM) :
         (fun P : MState dP × (Fin k → CPTPMap (dM × dP) (dM × dP)) =>
           run k V.step P.2) :=
       (Continuous.comp (continuous_run k V.step) continuous_snd : Continuous _)
-    have hY : Continuous
-        (fun P : MState dP × (Fin k → CPTPMap (dM × dP) (dM × dP)) =>
-          (CPTPMap.assoc' :
-            CPTPMap (dV × (dM × dP)) ((dV × dM) × dP)) ∘ₘ
-            run k V.step P.2) := by
-      have hA' : Continuous
-          (fun _ : MState dP × (Fin k → CPTPMap (dM × dP) (dM × dP)) =>
-            (CPTPMap.assoc' :
-              CPTPMap (dV × (dM × dP)) ((dV × dM) × dP))) :=
-        continuous_const
-      exact (Continuous.comp continuous_compose (hA'.prodMk hrun) : Continuous _)
     have hchan : Continuous
         (fun P : MState dP × (Fin k → CPTPMap (dM × dP) (dM × dP)) =>
           (CPTPMap.traceRight : CPTPMap ((dV × dM) × dP) (dV × dM)) ∘ₘ
             (CPTPMap.assoc' :
               CPTPMap (dV × (dM × dP)) ((dV × dM) × dP)) ∘ₘ
-            run k V.step P.2) := by
-      have hT : Continuous
-          (fun _ : MState dP × (Fin k → CPTPMap (dM × dP) (dM × dP)) =>
-            (CPTPMap.traceRight : CPTPMap ((dV × dM) × dP) (dV × dM))) :=
-        continuous_const
-      exact (Continuous.comp continuous_compose (hT.prodMk hY) : Continuous _)
+            run k V.step P.2) :=
+      continuous_compose.comp₂ continuous_const hrun
     have hprod : Continuous
         (fun P : MState dP × (Fin k → CPTPMap (dM × dP) (dM × dP)) =>
-          V.init ⊗ᴹ P.1) := by
-      have hV : Continuous
-          (fun _ : MState dP × (Fin k → CPTPMap (dM × dP) (dM × dP)) =>
-            V.init) :=
-        continuous_const
-      exact (Continuous.comp continuous_state_prod (hV.prodMk continuous_fst) :
-        Continuous _)
+          V.init ⊗ᴹ P.1) :=
+      continuous_state_prod.comp₂ continuous_const continuous_fst
     have hassoc : Continuous (fun ρ : MState ((dV × dM) × dP) => ρ.assoc) := by
       have heq : (fun ρ : MState ((dV × dM) × dP) => ρ.assoc)
           = (fun ρ : MState ((dV × dM) × dP) => (CPTPMap.assoc :
@@ -157,18 +130,12 @@ lemma continuous_acceptProb {k : ℕ} (V : Verifier k dV dM) :
         funext ρ
         rw [CPTPMap.assoc_eq_MState_assoc]
       rw [heq]
-      have hA : Continuous (fun _ : MState ((dV × dM) × dP) =>
-          (CPTPMap.assoc :
-            CPTPMap ((dV × dM) × dP) (dV × (dM × dP)))) :=
-        continuous_const
-      exact (Continuous.comp continuous_channel_apply (hA.prodMk continuous_id) :
-        Continuous _)
+      exact continuous_channel_apply.comp₂ continuous_const continuous_id
     have hstate : Continuous
         (fun P : MState dP × (Fin k → CPTPMap (dM × dP) (dM × dP)) =>
           (V.init ⊗ᴹ P.1).assoc) :=
       (Continuous.comp hassoc hprod : Continuous _)
-    exact (Continuous.comp continuous_channel_apply (hchan.prodMk hstate) :
-      Continuous _)
+    exact continuous_channel_apply.comp₂ hchan hstate
   exact (Continuous.comp (continuous_measure V.accept true) hfin : Continuous _)
 
 /-- **Attainment:** at a fixed nonempty finite prover workspace, some
