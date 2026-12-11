@@ -33,10 +33,10 @@ Sources: Ferrario and Rankin, *Auditory streaming emerges from fast excitation a
 inhibition* (2021), Eq. (1), <https://doi.org/10.1186/s13408-021-00106-2>. -/
 noncomputable def firingGain (θ x : ℝ) : ℝ := if θ ≤ x then 1 else 0
 
-/-- A train of closed pulses of height `1/2`, duration `1/4` and period `2`, with its first
-onset at real phase `p`. At real time `t` its value is the sum over `k ≥ 0` of the pulses
-on `[2k + p, 2k + p + 1/4]`. Phases zero and one give the A and B drives when `TR = 1`,
-`TD = 1/4`, `c = 1/2` and `d = 0`.
+/-- A train of closed pulses of height `1/2` and duration `1/4`. The first onset is at real
+phase `p`; successive onsets are two time units apart. At real time `t` its value is the sum
+over `k ≥ 0` of the pulses on `[2k + p, 2k + p + 1/4]`. Phases zero and one give the A and B
+drives when `TR = 1`, `TD = 1/4`, `c = 1/2` and `d = 0`.
 Sources: Ferrario and Rankin (2021), Eq. (2), <https://doi.org/10.1186/s13408-021-00106-2>. -/
 noncomputable def thresholdTone (p t : ℝ) : ℝ :=
   ∑' k : ℕ, if t ∈ Icc (2 * (k : ℝ) + p) (2 * (k : ℝ) + p + 1 / 4) then 1 / 2 else 0
