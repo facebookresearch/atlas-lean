@@ -43,7 +43,9 @@ theorem ratio_le_exp {u v s c : ℝ → ℝ} {b₁ b₂ m t : ℝ} (ht : 0 ≤ t
   have hd (x : ℝ) (hx : x ∈ Ioo 0 t) : HasDerivAt f ((b₁ - b₂) * s x) x := by
     have h₁ := (hup x (Ioo_subset_Icc_self hx)).ne'
     have h₂ := (hvp x (Ioo_subset_Icc_self hx)).ne'
-    convert ((hdu x hx).log h₁).sub ((hdv x hx).log h₂) using 1 <;> field_simp <;> ring
+    convert ((hdu x hx).log h₁).sub ((hdv x hx).log h₂) using 1
+    field_simp
+    ring
   obtain ⟨z, hz, h⟩ := exists_hasDerivAt_eq_slope f _ ht hc hd
   have hmul := (eq_div_iff (by linarith : t - 0 ≠ 0)).mp h
   have hbd := mul_le_mul_of_nonpos_left (hs z hz) (sub_nonpos.mpr hb)

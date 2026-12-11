@@ -34,7 +34,7 @@ theorem tendsto_zero_of_input_tendsto_zero {E : Type*} [NormedAddCommGroup E] [N
   obtain ⟨T, hT⟩ := eventually_atTop.mp ((hv (d * (ε / 2)) (by positivity)).and hf)
   let C := Real.exp (d * T) * ‖f T‖
   have hsmall : Tendsto (fun t : ℝ => Real.exp (-d * t) * C) atTop (𝓝 0) := by
-    simpa only [Function.comp_def, zero_mul] using
+    simpa only [Function.comp_def, id_eq, zero_mul] using
       (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hd))).mul_const C
   filter_upwards [eventually_ge_atTop T, hsmall.eventually_lt_const (by linarith : 0 < ε / 2)] with t ht hs
   let F (s : ℝ) := Real.exp (d * s) • f s
@@ -51,7 +51,7 @@ theorem tendsto_zero_of_input_tendsto_zero {E : Type*} [NormedAddCommGroup E] [N
       (fun s hs => (hF s hs.1).continuousAt.continuousWithinAt)
       (fun s hs => (hF s hs.1).hasDerivWithinAt) _ hB _ (right_mem_Icc.mpr ht)
     · simp only [F, B, C, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-      positivity
+      exact le_add_of_nonneg_right (by positivity)
     · intro s hs
       rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), mul_assoc]
       exact mul_le_mul_of_nonneg_left (by simpa using (hT s hs.1).1.le) (Real.exp_pos _).le

@@ -99,7 +99,6 @@ theorem tendsto_tilt (hw : Integrable w μ) (hg : Measurable g) (hn : ∀ᵐ x �
   rw [L1.dist_eq_integral_dist]
   apply integral_congr_ae
   filter_upwards [(integrable_tilt hw hg hn t).coeFn_toL1, coe_plateau hw hg] with x hx hy
-  change dist (f t x) (s.indicator w x) = _
   rw [hy]
   exact congrArg (fun z => dist z (s.indicator w x)) hx.symm
 
