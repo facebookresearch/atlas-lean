@@ -120,7 +120,9 @@ contribute zero, as do identical observation laws. There is no unbiasedness assu
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §29.1.1, Theorem 29.1, equation (29.2). -/
+version of August 16, 2024, §29.1.1, Theorem 29.1, equation (29.2), for estimation of the
+parameter itself. The arbitrary index type and real-valued target here generalize that
+statement. -/
 theorem hammersley_chapman_robbins {Θ : Type*} (P : Θ → Measure Ω) [∀ t, IsProbabilityMeasure (P t)]
     (K : Kernel Ω ℝ) [IsMarkovKernel K] (g : Θ → ℝ) (t : Θ)
     (_means : ∀ s, Integrable (Prod.snd : Ω × ℝ → ℝ) (P s ⊗ₘ K)) :
