@@ -232,13 +232,25 @@ theorem star_pick_requires_replacing_surviving_shape :
   dsimp only
   refine ⟨⟨⟨id, by decide⟩, by decide⟩, ⟨⟨id, by decide⟩, by decide⟩, by decide, ?_, ?_, ?_⟩
   · refine ⟨starCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl, by decide⟩
-    simp? [IsCover, starCover]
+    simp only [IsCover, starCover, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq,
+      Finset.notMem_empty, not_false_eq_true, and_true, forall_eq_or_imp, Nat.reduceEqDiff,
+      Finset.card_insert_of_notMem, Finset.card_singleton, Nat.reduceAdd, one_ne_zero,
+      false_and, true_and, false_or, or_self, or_false, forall_eq, Nat.succ_ne_self, or_true,
+      and_self, IsEmpty.forall_iff, implies_true, Finset.image_insert, Finset.image_singleton,
+      ne_eq, exists_eq_or_imp, ↓existsAndEq, exists_const, forall_const, not_true_eq_false,
+      imp_false, not_le, imp_self, and_false]
     decide
   · refine ⟨repairedStarCover, ⟨?_, ⟨fun _ => 0, by decide⟩⟩, rfl, rfl⟩
     have hred : pick star (1, 2) (1, 3) = {(0, 1), (1, 3), (1, 4)} := by decide
     change IsCover 0 (pick star (1, 2) (1, 3)) repairedStarCover
     rw [hred]
-    simp? [IsCover, repairedStarCover]
+    simp only [IsCover, repairedStarCover, Finset.mem_singleton, Finset.mem_insert, Prod.mk.injEq,
+      Finset.notMem_empty, not_false_eq_true, and_true, forall_eq, Nat.reduceEqDiff,
+      Finset.card_insert_of_notMem, Finset.card_singleton, Nat.reduceAdd, one_ne_zero, false_and,
+      true_and, false_or, imp_self, implies_true, and_self, IsEmpty.forall_iff,
+      Finset.image_insert, Finset.image_singleton, forall_eq_or_imp, ne_eq, exists_eq_left,
+      exists_const, or_false, forall_const, not_true_eq_false, or_self, imp_false, not_le,
+      Nat.succ_ne_self, or_true]
     decide
   · intro P hmember hvalid
     have h := (hvalid.1 _ hmember).2 2 (by decide) |>.1
@@ -316,17 +328,21 @@ private theorem treeBased_of_cover {ρ : V} {G : Finset (V × V)} (hN : IsNetwor
       exact ⟨P.free e, mem_child.mpr (Finset.mem_sdiff.mpr ⟨hfree, hnot⟩)⟩
     · exact ⟨e.2, mem_child.mpr (Finset.mem_sdiff.mpr ⟨he, hm⟩)⟩
 
-private theorem cover_of_treeBased {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G)
-    (hT : TreeBased ρ G) : ∃ P, IsCover ρ G P := by
-  classical
-  obtain ⟨T, ht, _, hpar, hout⟩ := hT
-  let F (m : V × V) := if h : m.1 ∈ G.image Prod.fst then (hout _ h).choose else m.1
-  have hf {m : V × V} (hm : m ∈ G) : (m.1, F m) ∈ T := by
-    have h := Finset.mem_image_of_mem Prod.fst hm
-    simpa only [F, dite_eq_left h] using mem_child.mp (hout _ h).choose_spec
-  let O := ((T.image Prod.fst).product ((T.image Prod.snd).powersetCard 2)).filter
+private def supportPairs (T : Finset (V × V)) : Finset (V × Finset V) :=
+  ((T.image Prod.fst).product ((T.image Prod.snd).powersetCard 2)).filter
     fun a => a.2 ⊆ children T a.1
-  refine ⟨⟨O, G \ T, F⟩, ?_, ?_, ?_, ?_⟩
+
+private def fromSupport (G T : Finset (V × V)) (F : V × V → V) : CoverData V :=
+  ⟨supportPairs T, G \ T, F⟩
+
+private theorem isCover_fromSupport {ρ : V} {G T : Finset (V × V)} (hN : IsNetwork ρ G)
+    (ht : T ⊆ G) (hpar : ∀ v ∈ G.image Prod.snd, (parents T v).card = 1)
+    (hout : ∀ u ∈ G.image Prod.fst, (children T u).Nonempty)
+    {F : V × V → V} (hf : ∀ {m}, m ∈ G \ T → (m.1, F m) ∈ T) :
+    IsCover ρ G (fromSupport G T F) := by
+  classical
+  let O := supportPairs T
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro a ha
     obtain ⟨hm, hs⟩ := Finset.mem_filter.mp (show a ∈ O from ha)
     refine ⟨(Finset.mem_powersetCard.mp (Finset.mem_product.mp hm).2).2, ?_⟩
@@ -340,7 +356,7 @@ private theorem cover_of_treeBased {ρ : V} {G : Finset (V × V)} (hN : IsNetwor
       hnot (mem_par.mp (H ▸ mem_par.mpr he : t ∈ parents T r)))
     have hret := Finset.card_lt_card hlt
     rw [hpar r hr] at hret
-    have hf' := hf he
+    have hf' := hf hm
     refine ⟨he, hret, ht hf', fun h => (Finset.mem_sdiff.mp h).2 hf', ?_⟩
     intro hbad
     have hedge := mem_child.mp hbad
@@ -386,8 +402,18 @@ private theorem cover_of_treeBased {ρ : V} {G : Finset (V × V)} (hN : IsNetwor
         (fun a ha b hb => (hall a ha).trans (hall b hb).symm)
       obtain ⟨w, hw, hnot⟩ := Finset.exists_mem_notMem_of_card_lt_card (lt_of_le_of_lt hle hbranch)
       have htw := mem_child.mp hw
-      exact Or.inr ⟨(t, w), Finset.mem_sdiff.mpr ⟨htw, fun h => hnot (mem_child.mpr h)⟩, rfl,
-        hall _ (mem_child.mpr (hf htw))⟩
+      have hm : (t, w) ∈ G \ T := Finset.mem_sdiff.mpr ⟨htw, fun h => hnot (mem_child.mpr h)⟩
+      exact Or.inr ⟨(t, w), hm, rfl, hall _ (mem_child.mpr (hf hm))⟩
+
+private theorem cover_of_treeBased {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G)
+    (hT : TreeBased ρ G) : ∃ P, IsCover ρ G P := by
+  classical
+  obtain ⟨T, ht, _, hpar, hout⟩ := hT
+  let F (m : V × V) := if h : m.1 ∈ G.image Prod.fst then (hout _ h).choose else m.1
+  refine ⟨fromSupport G T F, isCover_fromSupport hN ht hpar hout ?_⟩
+  intro m hm
+  have h := Finset.mem_image_of_mem Prod.fst (Finset.mem_sdiff.mp hm).1
+  simpa only [F, dite_eq_left h] using mem_child.mp (hout _ h).choose_spec
 
 /-- A finite phylogenetic network is tree-based exactly when its bulged network has a cherry
 cover. Deleting the middle arcs recovers a support tree. Conversely, omitted arcs of a
@@ -458,7 +484,7 @@ theorem picks_nonempty_of_acyclicCover {ρ : V} {G : Finset (V × V)} {P : Cover
     by_contra hnot
     obtain ⟨b, hb, hxb⟩ := internal_of_child hN hP (head_ne_root hN htx)
       (Finset.card_pos.mp (Nat.pos_of_ne_zero hnot))
-    exact (not_lt_of_ge (hmin b hb)) (hlt a ha b hb ⟨x, Finset.mem_inter.mpr ⟨hx, hxb⟩⟩⟩)
+    exact (not_lt_of_ge (hmin b hb)) (hlt a ha b hb ⟨x, Finset.mem_inter.mpr ⟨hx, hxb⟩⟩)
   rcases Finset.mem_union.mp ha with hc | hr
   · obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hc
     obtain ⟨hc, hv⟩ := hP.1 _ hs
