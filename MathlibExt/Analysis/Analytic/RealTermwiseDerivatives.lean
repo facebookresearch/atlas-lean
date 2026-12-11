@@ -32,9 +32,9 @@ one real variable have coefficients $c_n$ in a real normed vector space $E$. For
 nonnegative integer $k$, its $k$-fold formal derivative is the series whose coefficient at
 index $n\ge0$ is $(n+k)(n+k-1)\cdots(n+1)c_{n+k}$. The empty product for $k=0$ is one.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, p. 156, the reindexed series immediately
-before (11.1), https://www.jirka.org/ra/. The real-variable discussion allows complex
-coefficients; the definition for a real normed target is given here. -/
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.3, p. 156, gives the iterated coefficient
+formula for scalar coefficients in a real variable. The real normed-space definition is derived
+here. https://www.jirka.org/ra/. -/
 noncomputable def iteratedRealDerivSeries (p : FormalMultilinearSeries ℝ ℝ E) (k : ℕ) :
     FormalMultilinearSeries ℝ ℝ E := fun n ↦ ContinuousMultilinearMap.mkPiRing ℝ (Fin n)
       ((n + k).descFactorial k • p.coeff (n + k))
