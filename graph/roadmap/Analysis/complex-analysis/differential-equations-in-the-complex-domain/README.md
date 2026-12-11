@@ -1,6 +1,6 @@
 # Differential equations in the complex domain
 
-For a complex ODE with analytic right-hand side, how large a disc supports the solution through a given point? For a linear system, the solution extends to a simply connected domain on which the coefficients are analytic. At an isolated singularity, the Frobenius method describes solutions in terms of powers, logarithms and analytic factors.
+The pages here define analytic initial-value problems, regular singular points and simple singularities of linear systems, relate solutions to their Taylor and Frobenius recursions, and give existence discs, global solutions of linear systems on simply connected domains, Fuchs’s fundamental pair and fundamental matrices at isolated singularities.
 
 ## Analytic initial-value problems
 
