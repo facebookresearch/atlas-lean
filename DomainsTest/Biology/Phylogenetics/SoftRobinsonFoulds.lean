@@ -1,0 +1,68 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Phylogenetics.SoftRobinsonFoulds
+
+/-! # Tests for soft Robinson–Foulds distance -/
+
+@[expose] public section
+
+open Finset Domains.Biology.Phylogenetics.SoftRobinsonFoulds
+
+namespace DomainsTest.Biology.Phylogenetics.SoftRobinsonFoulds
+
+-- Vertices 4, 5, 6 carry taxa 0, 1, 2. The parents of 3 can be {1}, {1,2}, or {0,1,2}.
+private def parents (mode : Fin 3) (v : Fin 7) : Finset (Fin 7) :=
+  match v.val with
+  | 0 => ∅
+  | 1 | 2 => {0}
+  | 3 => if mode = 0 then {1} else if mode = 1 then {1, 2} else {0, 1, 2}
+  | 4 => {1}
+  | 5 => {2}
+  | _ => {3}
+
+private def network (mode : Fin 3) : ClusterNetwork (Fin 3) (Fin 7) where
+  parents := parents mode
+  root := 0
+  source_iff := by revert mode; decide
+  acyclic := by
+    have step : ∀ u v : Fin 7, u ∈ parents mode v → u < v := by revert mode; decide
+    have forward {u v : Fin 7} (h : Relation.TransGen (fun a b ↦ a ∈ parents mode b) u v) :
+        u < v := by
+      induction h with
+      | single he => exact step _ _ he
+      | tail _ he ih => exact lt_trans ih (step _ _ he)
+    exact fun v h ↦ (lt_irrefl v) (forward h)
+  label := {
+    toFun := fun x ↦ ⟨⟨x.val + 4, by omega⟩, by revert mode x; decide⟩
+    invFun := fun v ↦ ⟨v.val.val - 4, by omega⟩
+    left_inv := by revert mode; decide
+    right_inv := by revert mode; decide }
+  reticulation_child := by revert mode; decide
+
+-- The extra choice of parent creates exactly one new two-taxon cluster, not a new copy of
+-- every singleton. The root cluster and the empty cluster are excluded by the same equality.
+example : (network 1).softClusters =
+    ({{0}, {1}, {2}, {0, 2}, {1, 2}} : Finset (Finset (Fin 3))) := by
+  decide
+
+example : (network 0).hardClusters = ({ {0}, {1}, {2}, {0, 2} } : Finset (Finset (Fin 3))) := by
+  decide
+
+example : softRF (network 0) (network 1) = 1 / 2 := by decide
+
+-- A third possible parent at 3 gives a nonbinary star, not an additional binary tree.
+example : (network 2).displayingSwitchings.card = 2 := by decide
+
+-- The networks are not even isomorphic: only the second has a vertex with three parents.
+example : (∀ v, ((network 1).parents v).card ≤ 2) ∧
+    ((network 2).parents 3).card = 3 ∧ softRF (network 1) (network 2) = 0 := by decide
+
+end DomainsTest.Biology.Phylogenetics.SoftRobinsonFoulds
