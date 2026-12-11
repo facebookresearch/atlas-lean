@@ -47,8 +47,12 @@ example : ∃ s : Set P, s.Countable ∧ s.Infinite ∧ IsClosed s ∧ IsBounded
   obtain ⟨s, hcount, hi, hb, _, hcl⟩ := exists_countable_bounded_noncompact_all_subsets_closed P pn
   exact ⟨s, hcount, hi, hcl s Subset.rfl, hb⟩
 
-example : ¬ ∀ s : Set P, IsClosed s → IsBounded s → IsCompact s := by
-  obtain ⟨s, hcl, hb, hnc⟩ := exists_closed_bounded_not_isCompact_of_incomplete P pn
-  exact fun h ↦ hnc (h s hcl hb)
+-- Source: Posed as an exercise in Jiří Lebl, Basic Analysis I, v6.3, §7.4,
+-- Exercise 7.4.17, p. 286, https://www.jirka.org/ra/.
+example (X : Type*) [MetricSpace X] (hX : ¬ CompleteSpace X) :
+    ∃ E : Set X, IsClosed E ∧ IsBounded E ∧ ¬ IsCompact E := by
+  by_contra! h
+  let : ProperSpace X := ⟨fun x r ↦ h _ isClosed_closedBall isBounded_closedBall⟩
+  exact hX inferInstance
 
 end IncompleteWitnessTest

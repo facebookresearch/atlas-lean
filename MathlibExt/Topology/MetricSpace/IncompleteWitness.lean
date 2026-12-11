@@ -93,15 +93,4 @@ theorem exists_countable_bounded_noncompact_all_subsets_closed (X : Type*) [Metr
   exact ⟨range u, countable_range u, fun hfin ↦ hnc hfin.isCompact, hu.isBounded_range,
     hnc, fun _ hs ↦ isClosed_subset_range_of_cauchySeq_no_limit hu hn hs⟩
 
-/-- **A closed and bounded set that is not compact in an incomplete metric space.**
-If the metric space $X$ is incomplete, there exists a subset of $X$ that is closed and
-bounded but not compact.
-
-Source: Posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §7.4,
-Exercise 7.4.17, p. 286, https://www.jirka.org/ra/. -/
-theorem exists_closed_bounded_not_isCompact_of_incomplete (X : Type*) [MetricSpace X]
-    (hX : ¬ CompleteSpace X) : ∃ E : Set X, IsClosed E ∧ IsBounded E ∧ ¬ IsCompact E := by
-  obtain ⟨E, _, _, hb, hnc, hcl⟩ := exists_countable_bounded_noncompact_all_subsets_closed X hX
-  exact ⟨E, hcl E Subset.rfl, hb, hnc⟩
-
 end Metric
