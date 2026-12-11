@@ -1,6 +1,6 @@
 # A closed form of positive barred degree is exact on a smaller polydisc
 
-Let $0<s_j<r_j<\infty$ for every coordinate, and let $\eta$ be a smooth $(p,q)$-form on $\Delta_r(w)$ with $0\le p\le n$, $1\le q\le n$ and $\bar\partial\eta=0$. On $\Delta_s(w)$ there exists a smooth $(p,q-1)$-form $\omega$ such that $\bar\partial\omega=\eta|_{\Delta_s(w)}$. The coordinate radii need not be equal.
+Let $0<s_j<r_j<\infty$ for every coordinate, and let $\eta$ be a smooth $(p,q)$-form on $\Delta_r(w)$ with integers $p\ge0$, $q\ge1$ and $\bar\partial\eta=0$. On $\Delta_s(w)$ there exists a smooth $(p,q-1)$-form $\omega$ such that $\bar\partial\omega=\eta|_{\Delta_s(w)}$. The coordinate radii need not be equal.
 
 ## Depends on
 
@@ -10,12 +10,13 @@ Let $0<s_j<r_j<\infty$ for every coordinate, and let $\eta$ be a smooth $(p,q)$-
 
 ## Proof depends on
 
-- [A bounded-domain area integral solves the scalar barred equation in the interior](area-primitive-on-a-bounded-open-set.md): if $d\bar z_k$ is the last barred differential occurring, write $\eta=d\bar z_k\wedge\tau+\theta$ and solve coefficientwise in coordinate $k$ on an intermediate disc. Closedness gives holomorphy in the later coordinates, which the integral preserves.
+- [A bounded-domain area integral solves the scalar barred equation in the interior](area-primitive-on-a-bounded-open-set.md): split off the last barred differential as $\eta=d\bar z_k\wedge\tau+\theta$, and solve for the coefficients of $\tau$ in coordinate $k$ on a disc of intermediate radius.
 - [Bar Deriv Along comm](../bar-deriv-along-comm.md): after subtracting the barred derivative of the form assembled from these primitives, the residual is still closed and uses only the earlier barred differentials. Iterate down to zero barred factors.
+- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): for a passive coordinate and fixed evaluation point in the integration disc, differentiate the smooth density, not the singular kernel. On a compact parameter neighborhood its derivatives are bounded and the planar reciprocal is integrable.
 
 ## Expansion
 
-Attach parameter regularity for the bounded-disc integral and the coefficientwise reduction that removes the last barred differential in Lemma 4.4.7 and Exercise 4.4.14, p. 143.
+Attach the coefficient comparison in Exercise 4.4.14, p. 143, identifying the vanishing barred derivatives in later coordinates, and the joint parameter regularity used when assembling the smaller-polydisc primitive in Lemma 4.4.7.
 
 ## Related topics
 
