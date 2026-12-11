@@ -20,12 +20,11 @@ namespace Cslib.Planning.MotionPlanning
 open Set
 open scoped ContDiff
 
-/-- **Differential flatness.** Let $f$ be the right-hand side of $\dot x=f(x,u)$ with
-$x\in\mathbb R^n$, $u\in\mathbb R^m$, and $m\le n$. A jet of order $k$ records the curve
-and its time derivatives through order $k$, in that order. The system is flat if there are
-orders $q,r\ge0$ and smooth maps $h,\Psi_x,\Psi_u$, each on an open domain of its arguments.
-The operating domain is the nonempty open domain of $h$ in the space of state and order-$q$
-input jets; $f$ is smooth on its state-and-input projection.
+/-- **Differential flatness.** Let $f$ be the smooth right-hand side of $\dot x=f(x,u)$ on all of
+$\mathbb R^n\times\mathbb R^m$, with $m\le n$. A jet of order $k$ records the curve and its time
+derivatives through order $k$, in that order. The system is flat if there are orders $q,r\ge0$
+and smooth maps $h,\Psi_x,\Psi_u$, each on an open domain of its arguments. The operating domain
+is the nonempty open domain of $h$ in the space of state and order-$q$ input jets.
 
 * On an open time interval, an admissible smooth pair $(x,u)$ solves the equation and stays in
   the operating domain. Its output $y=h(x,u,\dot u,\ldots,u^{(q)})$ has jets in both reconstruction
@@ -50,11 +49,10 @@ public def_wanted differentiallyFlatControlSystem (n m : ℕ)
     let Jet := fun k : ℕ ↦ Fin (k + 1) → Control
     let jet := fun (k : ℕ) (v : ℝ → Control) (t : ℝ) (j : Fin (k + 1)) ↦
       iteratedDeriv j.val v t
-    {flat : Prop // flat ↔ m ≤ n ∧
+    {flat : Prop // flat ↔ m ≤ n ∧ ContDiff ℝ ∞ f ∧
       ∃ (q r : ℕ) (H : Set (State × Jet q)) (Uₓ : Set (Jet r)) (Uᵤ : Set (Jet (r + 1)))
         (h : State × Jet q → Control) (ψx : Jet r → State) (ψu : Jet (r + 1) → Control),
         IsOpen H ∧ H.Nonempty ∧ IsOpen Uₓ ∧ IsOpen Uᵤ ∧
-        ContDiffOn ℝ ∞ f ((fun p : State × Jet q ↦ (p.1, p.2 0)) '' H) ∧
         ContDiffOn ℝ ∞ h H ∧ ContDiffOn ℝ ∞ ψx Uₓ ∧ ContDiffOn ℝ ∞ ψu Uᵤ ∧
         (∀ I : Set ℝ, IsOpen I → OrdConnected I →
           ∀ (x : ℝ → State) (u : ℝ → Control),
