@@ -30,7 +30,7 @@ $$
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§2.4, Theorem 2.28, pp. 48–49](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=51) and [Remark 2.29, minimum over representations (2.30), p. 50](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=53).
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§2.4, Theorems 2.27–2.28, pp. 48–49](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=51), and [Remark 2.29, the minimum over arrays representing the functional in (2.30), p. 50](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=53). Theorem 2.27 states the finite-product duality with its exact norm; its componentwise proof is posed as an exercise. Theorem 2.28 gives the norm-preserving extension argument, and Remark 2.29 states the attained minimum.
 
 ## Related topics
 

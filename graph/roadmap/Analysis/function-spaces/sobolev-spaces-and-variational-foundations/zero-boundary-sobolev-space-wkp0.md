@@ -28,6 +28,10 @@ equipped with its dual operator norm $\|f\|_{W^{-1,p'}(U)} = \sup \{\langle f, v
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
 - [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
+## Related topics
+
+- [Minimum-norm representation of a Sobolev functional](../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/coefficient-arrays-for-sobolev-duals/minimum-norm-representation-of-a-sobolev-functional.md): for $1<p<\infty$, represent a member of $W^{-1,p'}(U)$ by an array of $L^{p'}$ coefficients and recover its dual norm by minimizing the array norm.
+
 ## Sources
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Section 5.2.2, p. 259.
