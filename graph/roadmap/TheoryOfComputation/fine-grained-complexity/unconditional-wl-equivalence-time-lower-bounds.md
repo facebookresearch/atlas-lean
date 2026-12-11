@@ -20,7 +20,7 @@ Separate bit-machine and sequential word-RAM simulation, and validate the fixed 
 
 ## Sources
 
-- [Comparator statement: `OAI.WLTime.unconditional_time_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/WeisfeilerLeman.lean#L267-L269)
+- [Claimed statement: `OAI.WLTime.unconditional_time_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/WeisfeilerLeman.lean#L267-L269)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/133.md)
 - [Refinement and width-independent full graph encoding](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/WeisfeilerLeman.lean#L9-L58)
 - [Local multitape decider and operation-output conventions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/WeisfeilerLeman.lean#L63-L129)

@@ -25,3 +25,6 @@
 - [Winner set of a score function](winners.md)
 - [Scoring Score](scoring-score.md)
 - [Maximin Score](maximin-score.md)
+- [Covers](covers.md)
+- [Uncovered Set](uncovered-set.md)
+- [The uncovered set is nonempty and contains every Copeland winner, as a statement](uncovered-set-contains-copeland-winners.md)
