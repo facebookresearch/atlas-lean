@@ -6,11 +6,9 @@ Let $\mathcal P$ be the set of strict linear orders on $X$, and for $P \in \math
 
 A RUM $\mu$ is *single-crossing* (a SCRUM) when its support can be listed as $\mathcal P_\mu = \{P_1, \dots, P_T\}$ so that for all $x \succ y$ and all $s > t$, $x\,P_t\,y$ implies $x\,P_s\,y$: the ranking of each pair reverses at most once along the list, from the lower to the higher alternative. A *SCRUM stochastic choice function* is one of the form $\rho_\mu$ with $\mu$ a SCRUM.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
