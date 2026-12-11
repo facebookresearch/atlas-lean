@@ -28,7 +28,7 @@ instead of reducedness and identifies the factors as localizations.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 02C5](https://stacks.math.columbia.edu/tag/02C5), example defining the total ring of fractions; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L1231-L1238).
-- The Stacks Project Authors, [Tag 00EW](https://stacks.math.columbia.edu/tag/00EW), parts (1)–(2), and proof; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L4559-L4585).
-- The Stacks Project Authors, [Tag 00EU](https://stacks.math.columbia.edu/tag/00EU), local rings at minimal primes; the field assertion assumes reducedness; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L4542-L4557).
-- The Stacks Project Authors, [Tag 02LX](https://stacks.math.columbia.edu/tag/02LX), decomposition of the total ring of fractions and the canonical map; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L4611-L4638).
+- The Stacks Project Authors, [Tag 02C5](https://stacks.math.columbia.edu/tag/02C5), example defining the total ring of fractions; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 00EW](https://stacks.math.columbia.edu/tag/00EW), parts (1)–(2), and proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 00EU](https://stacks.math.columbia.edu/tag/00EU), local rings at minimal primes; the field assertion assumes reducedness; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 02LX](https://stacks.math.columbia.edu/tag/02LX), decomposition of the total ring of fractions and the canonical map; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.

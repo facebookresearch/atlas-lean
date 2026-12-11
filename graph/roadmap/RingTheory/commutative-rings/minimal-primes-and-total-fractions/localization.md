@@ -10,6 +10,6 @@ $J$ is required.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 05C9](https://stacks.math.columbia.edu/tag/05C9), proof, for commutative rings and an extended annihilator ideal; not the arbitrary-semiring statement; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L16283-L16288).
-- The Stacks Project Authors, [Tag 00E3](https://stacks.math.columbia.edu/tag/00E3), localization correspondence for ordinary rings; [pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L3163-L3175).
+- The Stacks Project Authors, [Tag 05C9](https://stacks.math.columbia.edu/tag/05C9), proof, for commutative rings and an extended annihilator ideal; not the arbitrary-semiring statement; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 00E3](https://stacks.math.columbia.edu/tag/00E3), localization correspondence for ordinary rings; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
 - Pinned formal statement: [IsLocalization.minimalPrimes_map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/MinimalPrime/Localization.lean#L177 "IsLocalization.minimalPrimes_map").
