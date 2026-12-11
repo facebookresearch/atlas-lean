@@ -126,6 +126,14 @@ private theorem integral_Ioi_rpow_neg_three {c : ℝ} (hc : 0 < c) :
   norm_num
   ring
 
+/-- For `0 ≤ t < u`, the function `y ↦ 1 / (2 * (u ^ 2 - y ^ 2))` is continuous on `[0, t]`. -/
+private theorem continuousOn_one_div_two_mul_sq_sub_sq {u t : ℝ} (ht0 : 0 ≤ t) (htu : t < u) :
+    ContinuousOn (fun y : ℝ => 1 / (2 * (u ^ 2 - y ^ 2))) (Set.Icc 0 t) := by
+  intro y hy
+  have : u ^ 2 - y ^ 2 ≠ 0 := by nlinarith [hy.1, hy.2]
+  exact (continuousAt_const.div (continuousAt_const.mul (continuousAt_const.sub
+    ((continuous_pow 2).continuousAt))) (mul_ne_zero two_ne_zero this)).continuousWithinAt
+
 private theorem integral_one_div_two_mul_sq_sub_sq {u t : ℝ} (hu : 0 < u) (ht0 : 0 ≤ t)
     (htu : t < u) :
     ∫ y in (0 : ℝ)..t, 1 / (2 * (u ^ 2 - y ^ 2)) =
@@ -147,12 +155,8 @@ private theorem integral_one_div_two_mul_sq_sub_sq {u t : ℝ} (hu : 0 < u) (ht0
     field_simp
     ring
   have hint : IntervalIntegrable (fun y : ℝ => 1 / (2 * (u ^ 2 - y ^ 2)))
-      MeasureTheory.volume 0 t := by
-    refine ContinuousOn.intervalIntegrable fun y hy ↦ ContinuousAt.continuousWithinAt ?_
-    rw [Set.uIcc_of_le ht0] at hy
-    have : u ^ 2 - y ^ 2 ≠ 0 := by nlinarith [hy.1, hy.2]
-    exact continuousAt_const.div (continuousAt_const.mul (continuousAt_const.sub
-      ((continuous_pow 2).continuousAt))) (mul_ne_zero two_ne_zero this)
+      MeasureTheory.volume 0 t :=
+    (continuousOn_one_div_two_mul_sq_sub_sq ht0 htu).intervalIntegrable_of_Icc ht0
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
   simp
 
@@ -346,19 +350,11 @@ theorem hyperbolicVolume_orthoscheme {α β : ℝ} (hα : 0 < α) (hαβ : α < 
             simp [hyI]
           rw [this, lintegral_zero]
       simp_rw [hy]
-      rw [lintegral_indicator measurableSet_Icc, lintegral_Icc_ofReal ht0,
-          integral_one_div_two_mul_sq_sub_sq hu ht0 hkey]
-      · rfl
-      · intro y hyI
-        have hy2 : y ^ 2 < 1 - x ^ 2 := (Real.lt_sqrt hyI.1).1 (lt_of_le_of_lt hyI.2 hkey)
-        have hne : 2 * (√(1 - x ^ 2) ^ 2 - y ^ 2) ≠ 0 := by
-          rw [Real.sq_sqrt h1x.le]; linarith
-        exact (continuousAt_const.div (continuousAt_const.mul (continuousAt_const.sub
-          ((continuous_pow 2).continuousAt))) hne).continuousWithinAt
-      · intro y hyI
-        have hy2 : y ^ 2 < 1 - x ^ 2 := (Real.lt_sqrt hyI.1).1 (lt_of_le_of_lt hyI.2 hkey)
-        rw [Real.sq_sqrt h1x.le]
-        apply div_nonneg zero_le_one; linarith
+      rw [lintegral_indicator measurableSet_Icc,
+        lintegral_Icc_ofReal ht0 (continuousOn_one_div_two_mul_sq_sub_sq ht0 hkey)
+          (fun y hyI => div_nonneg zero_le_one (by nlinarith [hyI.1, hyI.2])),
+        integral_one_div_two_mul_sq_sub_sq hu ht0 hkey]
+      rfl
     · rw [Set.indicator_of_notMem hxI]
       have : ∀ y z, (orthoscheme α β).indicator F (x, y, z) = 0 := by
         intro y z
@@ -370,6 +366,13 @@ theorem hyperbolicVolume_orthoscheme {α β : ℝ} (hα : 0 < α) (hαβ : α < 
     lintegral_Icc_ofReal hcβ (continuousOn_xIntegrand hα hαβ hβ)
         (fun x hx => xIntegrand_nonneg hα hαβ hβ hx),
     integral_xIntegrand hα hαβ hβ, lobachevsky_orthoscheme_identity]
+
+/-- For `0 ≤ β₁ ≤ β₂ ≤ π`, `orthoscheme α β₂ ⊆ orthoscheme α β₁`: decreasing `β` enlarges the
+orthoscheme, since `cos` is antitone on `[0, π]`. -/
+private theorem orthoscheme_subset_of_le {α β₁ β₂ : ℝ} (h₁ : 0 ≤ β₁) (h₂ : β₂ ≤ π)
+    (h : β₁ ≤ β₂) : orthoscheme α β₂ ⊆ orthoscheme α β₁ := by
+  rintro p ⟨⟨h1, h2⟩, h3, h4⟩
+  exact ⟨⟨h1, h2.trans (Real.cos_le_cos_of_nonneg_of_le_pi h₁ h₂ h)⟩, h3, h4⟩
 
 /-- **The volume of an orthoscheme with two ideal vertices.** For `0 < α < π/2`, the orthoscheme
 `S_{α,α}` has hyperbolic volume `Л(α) / 2`, where `Л` is the Lobachevsky function. -/
@@ -397,12 +400,8 @@ theorem hyperbolicVolume_orthoscheme_self {α : ℝ} (hα : 0 < α) (hα2 : α <
     have := (tendsto_one_div_add_atTop_nhds_zero_nat).const_mul c
     simpa [hβ] using tendsto_const_nhds.add this
   set s : ℕ → Set (ℝ × ℝ × ℝ) := fun n => orthoscheme α (β n) with hs
-  have hmono : Monotone s := by
-    intro m n hmn p hp
-    obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hp
-    refine ⟨⟨h1, h2.trans ?_⟩, h3, h4⟩
-    exact Real.cos_le_cos_of_nonneg_of_le_pi (by linarith [hβgt n]) (by linarith [hβlt m])
-      (hβanti hmn)
+  have hmono : Monotone s := fun m n hmn =>
+    orthoscheme_subset_of_le (by linarith [hβgt n]) (by linarith [hβlt m]) (hβanti hmn)
   have hmeas : ∀ n, MeasurableSet (s n) := fun n => measurableSet_orthoscheme _ _
   have hval : ∀ n, hyperbolicVolume (s n) = ENNReal.ofReal
       ((lobachevsky (α + β n) + lobachevsky (α - β n) + 2 * lobachevsky (π / 2 - α)) / 4) :=
@@ -420,9 +419,7 @@ theorem hyperbolicVolume_orthoscheme_self {α : ℝ} (hα : 0 < α) (hα2 : α <
   have hsub : (⋃ n, s n) ⊆ orthoscheme α α := by
     intro p hp
     obtain ⟨n, hn⟩ := Set.mem_iUnion.1 hp
-    obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hn
-    refine ⟨⟨h1, h2.trans ?_⟩, h3, h4⟩
-    exact Real.cos_le_cos_of_nonneg_of_le_pi hα.le (by linarith [hβlt n]) (hβgt n).le
+    exact orthoscheme_subset_of_le hα.le (by linarith [hβlt n]) (hβgt n).le hn
   have hdiff : orthoscheme α α ⊆ (⋃ n, s n) ∪ {p | p.1 = Real.cos α} := by
     intro p hp
     obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hp
