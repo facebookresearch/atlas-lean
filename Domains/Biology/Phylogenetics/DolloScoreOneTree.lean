@@ -100,6 +100,45 @@ its observed state. The parent of the root is unmarked.
 Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Definition 10 and Theorem 1. -/
 def oneTree (f : α → Bool) (t : PlaneTree α) : Extension t := (scan f t).2 false
 
+/-- A run of the two-pass 1-tree algorithm on a rooted binary tree for binary character `f`.
+Its indices are the inherited parent mark, the synthesized positive-leaf flag, the output
+extension, and the number of vertex visits. Charge one visit in each pass per vertex: a leaf
+returns its observed flag, and a fork combines the two child summaries and passes their joined
+mark to both children. Reading a leaf state and Boolean operations have unit cost.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Algorithm 1 and Corollary 1;
+visit accounting derived here. -/
+inductive ScanRun (f : α → Bool) : (t : PlaneTree α) → Bool → Bool → Extension t → ℕ → Prop
+  /-- A leaf is visited once in each pass and keeps its observed state.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Algorithm 1. -/
+  | leaf (a : α) (p : Bool) : ScanRun f (.leaf a) p (f a) () 2
+  /-- A fork adds two visits to its child runs; both inherit its mark, computed from their
+  positive-leaf indicators and its own parent mark.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Algorithm 1. -/
+  | node {l r : PlaneTree α} {p a b : Bool} {x : Extension l} {y : Extension r} {i j : ℕ}
+      (left : ScanRun f l (joinState p a b) a x i) (right : ScanRun f r (joinState p a b) b y j) :
+      ScanRun f (.node l r) p (a || b) (joinState p a b, x, y) (i + j + 2)
+
+/-- For any rooted binary tree with `n` leaves, binary character and incoming parent mark, the
+executable scan produces its positive-leaf flag and its connecting-path extension in exactly
+`4n − 2` vertex visits (two visits per vertex). Taking the incoming mark false computes the
+1-tree labeling in linear time, with constant-time character lookup and Boolean operations.
+
+Sources: Bouckaert, Fischer and Wicke, arXiv:2011.13479v2, Corollary 1; visit count derived here. -/
+theorem scan_linear (f : α → Bool) (t : PlaneTree α) (p : Bool) :
+    ScanRun f t p (scan f t).1 ((scan f t).2 p) (4 * t.leaves.card - 2) := by
+  induction t generalizing p with
+  | leaf a => simpa [PlaneTree.leaves] using ScanRun.leaf (f := f) a p
+  | node l r hl hr =>
+    have pl := Multiset.card_pos.mpr l.leaves_ne_zero
+    have pr := Multiset.card_pos.mpr r.leaves_ne_zero
+    have eqn : 4 * (PlaneTree.node l r).leaves.card - 2 =
+        (4 * l.leaves.card - 2) + (4 * r.leaves.card - 2) + 2 := by
+      simp only [PlaneTree.leaves, Multiset.card_add]; omega
+    rw [eqn]; exact .node (hl _) (hr _)
+
 private theorem hasOne_pos (f : α → Bool) (t : PlaneTree α) :
     hasOne f t = true ↔ 0 < positiveLeaves f t := by
   induction t with
@@ -296,9 +335,11 @@ private theorem root_paint_true (f : α → Bool) (t : PlaneTree α) :
 
 private theorem degree_balance (f : α → Bool) (t : PlaneTree α) (p : Bool) :
     degreeTwo f t p (paint f t p) + (p && !hasOne f t).toNat =
-      transitions f false t p (paint f t p) + (if p = false ∧ 2 ≤ positiveLeaves f t then 1 else 0) := by
+      transitions f false t p (paint f t p) +
+        (if p = false ∧ 2 ≤ positiveLeaves f t then 1 else 0) := by
   induction t generalizing p with
-  | leaf a => cases p <;> cases h : f a <;> simp [degreeTwo, transitions, hasOne, scan, positiveLeaves, h]
+  | leaf a =>
+    cases p <;> cases h : f a <;> simp [degreeTwo, transitions, hasOne, scan, positiveLeaves, h]
   | node l r hl hr =>
     let a := hasOne f l; let b := hasOne f r; let q := joinState p a b
     specialize hl q; specialize hr q
@@ -311,8 +352,9 @@ private theorem degree_balance (f : α → Bool) (t : PlaneTree α) (p : Bool) :
     dsimp only [q, a, b] at *
     cases p <;> rcases Bool.dichotomy (hasOne f l) with al | al <;>
       rcases Bool.dichotomy (hasOne f r) with ar | ar <;>
-      simp_all [joinState, root_paint_true] <;> (try split_ifs at *) <;>
-      dsimp only [paint] at * <;> omega
+      by_cases hL : 2 ≤ positiveLeaves f l <;> by_cases hR : 2 ≤ positiveLeaves f r <;>
+      by_cases hT : 2 ≤ positiveLeaves f l + positiveLeaves f r <;>
+      simp_all [joinState, root_paint_true, paint] <;> omega
 
 private theorem small_cost (f : α → Bool) (t : PlaneTree α) (h : positiveLeaves f t ≤ 1) :
     transitions f false t false (paint f t false) = 0 := by
@@ -552,7 +594,7 @@ private theorem twin_score (f : Bool × ℕ → Bool) (c : Bool) (n : ℕ)
   obtain ⟨al, hl⟩ := spine_zeros f false c h₀ h₁ n
   obtain ⟨ar, hr⟩ := spine_zeros f true (!c) h₂ h₃ n
   rw [score_eq_maximalZeroRoots, maximalZeroRoots]
-  cases c <;> simp [al, ar, hl, hr, joinState] <;> omega
+  cases c <;> simp [al, ar, hl, hr, joinState]; omega
 
 private def solid (q : Bool) : (t : PlaneTree α) → Extension t
   | .leaf _ => ()
@@ -563,7 +605,7 @@ private theorem spine_changes (f : Bool × ℕ → Bool) (b : Bool) (h₀ : f (b
     changeCount f (spine b n) b (solid b _) = 1 := by
   induction n with
   | zero => cases b <;> simp [spine, changeCount, h₀]
-  | succ n ih => simpa only [spine, solid, changeCount, h₁, if_pos rfl, Nat.zero_add] using ih
+  | succ n ih => simpa [spine, solid, changeCount, h₁] using ih
 
 private theorem change_parent (f : α → Bool) (t : PlaneTree α) (x : Extension t) (p q : Bool) :
     changeCount f t p x ≤ 1 + changeCount f t q x := by
