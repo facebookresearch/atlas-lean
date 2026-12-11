@@ -86,7 +86,9 @@ exponent of $D$ on $[0, \infty)$ is
 
 $$\beta^-(D) = \liminf_{t - s \to \infty} \frac{1}{t - s} \int_s^t D(r)\,dr,$$
 
-the lower limit over the pairs $0 \le s < t$ as $t - s \to \infty$.
+the lower limit over the pairs $0 \le s < t$ as $t - s \to \infty$. It is meant for a $D$ bounded on
+$[0, \infty)$, for which this lower limit is a real number; for other $D$ the value is a default
+real number.
 
 Source: introduced here, for the lower average (3.8) of G. Robledo and R. Bustamante, "Generalizing
 the Levins metapopulation model to time varying colonization and extinction rates",
@@ -101,7 +103,9 @@ exponent of $D$ on $[0, \infty)$ is
 
 $$\beta^+(D) = \limsup_{t - s \to \infty} \frac{1}{t - s} \int_s^t D(r)\,dr,$$
 
-the upper limit over the pairs $0 \le s < t$ as $t - s \to \infty$.
+the upper limit over the pairs $0 \le s < t$ as $t - s \to \infty$. It is meant for a $D$ bounded on
+$[0, \infty)$, for which this upper limit is a real number; for other $D$ the value is a default
+real number.
 
 Source: introduced here, for the upper average (3.9) of G. Robledo and R. Bustamante, "Generalizing
 the Levins metapopulation model to time varying colonization and extinction rates",
@@ -636,7 +640,7 @@ private theorem upperBohl_neg_of_bdd (hc : Continuous c) (he : Continuous e) {B 
   have h5 : -(1 / (2 * m)) * (t - s) = -((t - s) / (2 * m)) := by ring
   linarith
 
-/-- **Levins model with time-varying colonization and extinction.** Let
+/-- **Solution formula and persistence–extinction trichotomy of the time-varying Levins model.** Let
 $c, e : \mathbb R \to \mathbb R$ be continuous, with $c_* \le c(t) \le B$ and $|e(t)| \le B$ for all
 $t$, for some $c_* > 0$ and $B$, and let $p$ solve $p'(t) = c(t) p(t) (1 - p(t)) - e(t) p(t)$ for
 $t \ge 0$, with $p(0) > 0$. Let $\mathcal D(t) = e(t) - c(t)$,
