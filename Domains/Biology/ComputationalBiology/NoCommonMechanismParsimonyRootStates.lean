@@ -22,9 +22,9 @@ This module defines, for a graph whose vertices carry the taxa, a character $\ch
 states and a vertex $\rho$: the likelihood of a state $\alpha$ at $\rho$ in the fully symmetric
 model, the maximum-likelihood estimate of the state at $\rho$ (the states whose likelihood,
 maximized over the parameter box, is largest) and the maximum-parsimony estimate (the states
-taken at $\rho$ by the extensions of $\chi$ with the fewest changes). It proves Theorem 6 of
-Tuffley and Steel: for $r \ge 2$, at the root of a rooted phylogenetic tree, a leaf root
-included, the two estimates agree.
+taken at $\rho$ by the extensions of $\chi$ with the fewest changes). It proves the root-state
+comparison of Tuffley and Steel: for $r \ge 2$, at the root of a rooted phylogenetic tree, a leaf
+root included, the two estimates agree.
 
 ## Main results
 
@@ -38,7 +38,7 @@ and the statement of `mlRootStates_eq_mpRootStates` is unchanged. The proof is d
 to the taxa one more taxon at $\rho$ and give it the state $\alpha$: the extensions of this
 augmented character are the extensions of $\chi$ that take the state $\alpha$ at $\rho$, so the
 likelihood of $\alpha$ at $\rho$ is $r$ times the probability of the augmented character. If
-some extension of $\chi$ takes the state $\alpha$ at $\rho$, the bound of Theorem 1 in
+some extension of $\chi$ takes the state $\alpha$ at $\rho$, the single-character bound in
 `NoCommonMechanismParsimonyIsGreatestCharProbRooted` (its private `box_upper`, which holds for
 any labelling of a tree) and its corner parameters (`extProb_minimizer_corner`) show that the
 maximum over the box of the likelihood of $\alpha$ is $r^{-l_\alpha}$, where $l_\alpha$ is the
@@ -46,14 +46,14 @@ least number of changes of an extension of $\chi$ taking the state $\alpha$ at $
 otherwise the likelihood of $\alpha$ is $0$ for every parameter. As $r > 1$, the
 maximum-likelihood states are those whose $l_\alpha$ is least, and that least value is the
 length of $\chi$: they are the states taken at $\rho$ by the extensions of $\chi$ with the
-fewest changes. The private lemmas of the Theorem 1 module are used through `import all`. The
+fewest changes. The private lemmas of that module are used through `import all`. The
 argument uses only that the graph is a tree and that distinct taxa have distinct leaves.
 
 ## References
 
 * C. Tuffley and M. Steel, "Links between maximum likelihood and maximum parsimony under a simple
   model of site substitution", Bulletin of Mathematical Biology 59 (1997) 581–607,
-  doi:10.1007/BF02459467, Theorem 6 (not read).
+  doi:10.1007/BF02459467.
 -/
 
 @[expose] public section
@@ -65,7 +65,7 @@ section Model
 variable {X S V : Type} [Fintype S] [Fintype V] (G : SimpleGraph V) (ℓ : X → V)
 
 open Classical in
-/-- The likelihood of the root state `α` at the vertex `ρ` (equation (43)):
+/-- The likelihood of the root state `α` at the vertex `ρ`:
 `P[χ | χ̂(ρ) = α, T, p] = r ∑_{χ̂ extends χ, χ̂(ρ) = α} P[χ̂ | T, p]`. -/
 noncomputable def rootStateLik (ρ : V) (p : Sym2 V → ℝ) (χ : X → S) (α : S) : ℝ :=
   Fintype.card S * ∑ σ ∈ Finset.univ.filter (fun σ => IsExtension ℓ χ σ ∧ σ ρ = α),
