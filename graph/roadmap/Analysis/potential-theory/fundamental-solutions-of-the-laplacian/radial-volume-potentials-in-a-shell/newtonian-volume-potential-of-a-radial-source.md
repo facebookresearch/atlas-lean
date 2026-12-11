@@ -4,7 +4,7 @@ Let $n\ge3$, let $\sigma_n$ denote the area of the unit sphere in $\mathbb R^n$,
 
 $$u(x)=-\frac{1}{(n-2)\sigma_n}\int_{\mathbb R^n}|x-y|^{2-n} F(|y|)\,dy.$$
 
-Here one considers sources for which the Newtonian integral exists and the potential tends to zero at infinity, as for smooth compactly supported densities. The radial profile of the potential is denoted $U(r)$, $r=|x|$.
+Here one considers sources for which the Newtonian integrand is Lebesgue integrable at the observation points in question and the potential tends to zero at infinity, as for smooth compactly supported densities. The radial profile of the potential is denoted $U(r)$, $r=|x|$.
 
 ## Depends on
 
@@ -16,4 +16,4 @@ Here one considers sources for which the Newtonian integral exists and the poten
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=268), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.2.1, (7.2.8), p. 253; §7.2, Definition 7.2.2(a), p. 254; §7.2.3, Theorem 7.2.3, (7.2.10)–(7.2.13), p. 255; §7.3.1, radial setup, p. 258.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=268), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.2.1, (7.2.8), p. 253; §7.2, Definition 7.2.2(a), p. 254; §7.2.3, Theorem 7.2.3, (7.2.10)–(7.2.13), p. 255; §7.3.1, radial setup, p. 258. Theorem 7.2.3 uses sufficiently fast decay for the Poisson solution; here the displayed convolution defines the potential where the ordinary integral converges, with the stated normalization.

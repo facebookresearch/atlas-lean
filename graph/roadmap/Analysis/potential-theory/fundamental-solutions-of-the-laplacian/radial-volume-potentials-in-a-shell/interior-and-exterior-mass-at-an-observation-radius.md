@@ -12,7 +12,7 @@ The density inside the observation radius enters with the point-mass factor $r^{
 
 ## Proof depends on
 
-- [Constant potential in a radial cavity](constant-potential-in-a-radial-cavity.md): use the constant interior value for the source outside the chosen splitting radius.
+- [Constant potential in a radial cavity](constant-potential-in-a-radial-cavity.md): apply the closed-cavity value at the splitting radius to the outer part. The density's value on the splitting sphere does not affect a volume integral.
 - [Exterior potential from the total volume mass](exterior-potential-from-the-total-volume-mass.md): evaluate the potential of the inner part at the splitting radius using its total mass.
 
 ## Sources
