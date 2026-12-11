@@ -10,11 +10,13 @@ For two individuals $i = 1, 2$ with primitives $(\succsim_i, \mathsf{ch}_i)$, In
 2. $OV_1(x) \ge OV_2(x)$ for every menu $x$;
 3. $\hat v_1 \gg_u \hat v_2 \gg_u v_2 \gg_u v_1$, or $\hat v_2 \approx v_2$ (Individual 2 is sophisticated).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 The source derives the theorem as a corollary of its stochastic Theorems 4 and 5 (Section 4 and Appendix C, Lemmas C.2–C.4).
 
