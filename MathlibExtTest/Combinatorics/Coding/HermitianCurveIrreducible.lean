@@ -20,9 +20,11 @@ namespace MathlibExtTest.Combinatorics.Coding.HermitianCurveIrreducible
 four elements and the quartic $Y^3+Y-X^4$ over the field of nine elements are irreducible.
 In each case the $Y$-partial derivative is one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(2), p. 111 (two finite-field instances). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.23(2), p. 111, asks for prime-exponent
+irreducibility. The fields of four and nine elements give two instances; the derivative checks
+are additional. -/
 public theorem binary_and_ternary :
     Irreducible (equation (GaloisField 2 2) 2) ∧ Irreducible (equation (GaloisField 3 2) 3) ∧
       MvPolynomial.pderiv 1 (equation (GaloisField 2 2) 2) = 1 ∧

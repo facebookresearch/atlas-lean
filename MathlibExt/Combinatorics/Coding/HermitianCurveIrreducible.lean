@@ -18,9 +18,12 @@ import Mathlib.Tactic
 /-!
 # Absolute irreducibility of the Hermitian equation
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercises 5.22 and 5.23(2), pp. 110–111.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercises 5.22 and 5.23(2), pp. 110–111, ask for the
+criterion and for irreducibility over the field of $p^2$ elements for prime exponent $p$.
+Absolute irreducibility over arbitrary fields for all integer exponents at least two is proved
+here.
 -/
 
 namespace MathlibExt.Combinatorics.Coding.HermitianCurve
@@ -82,10 +85,12 @@ private lemma eisenstein (K : Type*) [Field K] {q : ℕ} (hq : 2 ≤ q) :
 field $K$ and natural $q≥2$, the polynomial $Y^q+Y-X^{q+1}$ in the variable $X$ is
 irreducible both over the ring $K[Y]$ and over its fraction field $K(Y)$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercises 5.22 and 5.23(2), pp. 110–111 (polynomial-ring
-irreducibility in the source; fraction-field form by Gauss's lemma). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercises 5.22 and 5.23(2), pp. 110–111, ask about
+polynomial-ring irreducibility in the finite-field setting. Here Eisenstein gives
+irreducibility for any field and exponent at least two, and the fraction-field conclusion
+follows by Gauss’s lemma. -/
 public theorem irreducible_in_X (K : Type*) [Field K] {q : ℕ} (hq : 2 ≤ q) :
     let H : K[X][X] := C ((X : K[X]) ^ q + X) - X ^ (q + 1)
     Irreducible H ∧ Irreducible (H.map (algebraMap K[X] (RatFunc K))) := by
@@ -140,10 +145,11 @@ public theorem irreducible_baseChange (K L : Type*) [Field K] [Field L] [Algebra
 characteristic $p$ and the exponent $q$ is a natural multiple of $p$. The $Y$-partial of
 $Y^q+Y-X^{q+1}$ is identically one, hence never vanishes at an affine point.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23, equation (5.5), p. 111 (derivative of the
-source equation). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.23, equation (5.5), p. 111, specifies the equation
+with prime exponent over the quadratic finite field. The formal derivative identity when the
+characteristic divides the exponent is derived here; it is not requested by part (2). -/
 public theorem pderiv_Y_eq_one (K : Type*) [Field K] {p q : ℕ} [CharP K p] (h : p ∣ q) :
     MvPolynomial.pderiv (1 : Fin 2) (equation K q) = 1 := by
   simp only [equation, map_sub, map_add, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_X_self,
