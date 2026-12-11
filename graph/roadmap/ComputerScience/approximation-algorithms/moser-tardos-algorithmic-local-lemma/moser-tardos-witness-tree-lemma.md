@@ -12,7 +12,9 @@ Moreover, if each $A_i$ satisfies $\Pr[A_i] \le x_i \prod_{j \in \Gamma(i)} (1 -
 
 Couple the tree with the table: for each vertex $v$, check $A_{[v]}$ on the assignment that gives each variable $u$ of $A_{[v]}$ the table sample indexed by the number of deeper vertices whose events contain $u$. Vertices at the same depth have events sharing no variable, so these checks read distinct table entries and all pass with probability exactly the product; and if $\tau = \tau(t)$, each $A_{[v]}$ held on exactly this assignment when it was resampled, so all checks pass. For the sum, a multitype Galton-Watson process gives each vertex labelled $j$ a child labelled $k$ for each $k \in \Gamma(j) \cup \{j\}$ independently with probability $x_k$; it yields a fixed proper witness tree $\tau$ rooted at $i$ with probability $\frac{1-x_i}{x_i}\prod_{v \in V(\tau)} x_{[v]}\prod_{k \in \Gamma([v])}(1-x_k)$, and these probabilities sum to at most $1$ (for $x_i = 0$ every product is $0$).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Moser-Tardos resampling algorithm in the variable model](moser-tardos-algorithm.md)
 
