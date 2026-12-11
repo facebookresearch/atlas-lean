@@ -30,7 +30,8 @@ private theorem other_diamond (r : diamond.retic) : diamond.other r = some 1 := 
 
 private def labeling (v : Option (Fin 6)) : Bool := v == some 1 || v == some 4
 private def character (l : {v // diamond.IsLeaf v}) : Bool := labeling l.val
-private def extension (v : Option (Fin 4)) : diamond.State character v := ⟨labeling v, fun _ => rfl⟩
+private def extension (v : Option (Fin 6)) : diamond.State character v :=
+  ⟨labeling v, fun _ => rfl⟩
 private def cost (a b : Bool) : ℝ := if a = b then 0 else if a then 7 else 2
 
 private lemma sum_retic (f : diamond.retic → ℝ) : (∑ r, f r) = f ⟨2, by decide⟩ := by
@@ -77,7 +78,7 @@ example (s : chain.retic → Bool) :
     refine ⟨?_, fun r => (Finset.notMem_empty _ r.property).elim⟩
     intro w; fin_cases w <;> decide
   have liveTip : chain.live s (some 1) := ⟨_, leaf, .refl⟩
-  have root : chain.kept s none := ⟨⟨_, leaf, (.single a).tail b⟩, Or.inl rfl⟩
+  have root : chain.kept s none := ⟨⟨_, leaf, (Relation.ReflTransGen.single a).tail b⟩, Or.inl rfl⟩
   have tip : chain.kept s (some 1) := by
     refine ⟨liveTip, Or.inr ?_⟩
     rintro ⟨_, ⟨⟨w, rfl, h⟩, _⟩, _⟩
