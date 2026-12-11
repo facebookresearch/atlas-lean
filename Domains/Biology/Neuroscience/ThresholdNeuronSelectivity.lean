@@ -83,10 +83,13 @@ private theorem silent_probability {n : ℕ} (M : ℕ) (w : V n) {θ h : ℝ} (h
   simpa [measureReal_def] using pow_le_pow_left₀ (by linarith :
     0 ≤ 1 - (1 - h ^ 2) ^ ((n : ℝ) / 2) / 2) hsil M
 
-/-- Fix weights `w`, a threshold `0 < θ < ‖w‖`, and a relevant stimulus `x` detected by `w`.
-For `M` independent background stimuli uniform in the closed unit ball in dimension `n`,
-the probability of detecting `x` and remaining silent on every background is at least
-`(1 - (1 - (θ / ‖w‖)²)^(n / 2) / 2)^M`.
+/-- The probability of detecting the relevant stimulus and remaining silent on all backgrounds
+is at least `(1 - (1 - (θ / ‖w‖)²)^(n / 2) / 2)^M`.
+The weights `w` and threshold `θ` are fixed.
+The threshold is positive.
+The threshold is strictly less than `‖w‖`.
+The relevant stimulus `x` satisfies `θ < ⟪w, x⟫`.
+The `M` background stimuli are independent uniform draws from the closed unit ball in dimension `n`.
 Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1(1), (15),
 https://doi.org/10.1007/s11538-018-0415-5. -/
 theorem selectivity_probability_ge {n : ℕ} (M : ℕ) (w x : V n) {θ : ℝ}
@@ -102,12 +105,16 @@ theorem selectivity_probability_ge {n : ℕ} (M : ℕ) (w x : V n) {θ : ℝ}
 /-- For a relevant stimulus `x` and radius `D`, the parameter cylinder consists of weights
 within distance strictly less than `D` of the normalized stimulus and thresholds in the closed
 interval `[‖x‖ - 2D, ‖x‖ - D]`. At `x = 0` the normalized vector is taken to be zero.
-Sources: Tyukin et al., *High-Dimensional Brain*, (16), https://doi.org/10.1007/s11538-018-0415-5. -/
+Sources: Tyukin et al., *High-Dimensional Brain*, (16),
+https://doi.org/10.1007/s11538-018-0415-5. -/
 noncomputable def parameterCylinder {n : ℕ} (x : V n) (D : ℝ) : Set (V n × ℝ) :=
   ball (normalize x) D ×ˢ Icc (‖x‖ - 2 * D) (‖x‖ - D)
 
 /-- Every parameter pair in the cylinder detects the relevant stimulus strictly.
-The relevant stimulus lies in the closed unit ball and its norm exceeds the positive radius `D`.
+The relevant stimulus `x` lies in the closed unit ball.
+The radius `D` is positive.
+The norm of `x` exceeds `D`.
+The weights and threshold belong to `parameterCylinder x D`.
 Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1(2), Appendix B,
 https://doi.org/10.1007/s11538-018-0415-5. -/
 theorem detects_of_mem_parameterCylinder {n : ℕ} {x w : V n} {D θ : ℝ}
@@ -125,9 +132,10 @@ theorem detects_of_mem_parameterCylinder {n : ℕ} {x w : V n} {D θ : ℝ}
   change θ ≤ ‖x‖ - D at hθ
   linarith
 
-/-- For every relevant stimulus and every positive radius, the parameter cylinder has positive
-product Lebesgue volume (its threshold interval has length `D`).
-Sources: Tyukin et al., *High-Dimensional Brain*, Remark 1, https://doi.org/10.1007/s11538-018-0415-5. -/
+/-- The parameter cylinder has positive product Lebesgue volume for every relevant stimulus.
+The radius `D` is positive; the threshold interval has length `D`.
+Sources: Tyukin et al., *High-Dimensional Brain*, Remark 1,
+https://doi.org/10.1007/s11538-018-0415-5. -/
 theorem parameterCylinder_volume_pos {n : ℕ} (x : V n) {D : ℝ} (hD : 0 < D) :
     0 < (volume.prod volume) (parameterCylinder x D) := by
   rw [parameterCylinder, Measure.prod_prod, Real.volume_Icc]
@@ -141,13 +149,17 @@ private theorem stimulusLaw_closedBall (n : ℕ) {r : ℝ} (hr : 0 ≤ r) (hr' :
   exact mul_div_cancel_right₀ _ (ENNReal.toReal_pos
     (measure_closedBall_pos volume (0 : V n) one_pos).ne' measure_closedBall_lt_top.ne).ne'
 
-/-- Suppose `0 < D < 1/2`. For a relevant stimulus `x` drawn uniformly in the closed unit ball
-of dimension `n`, choose weights and threshold measurably as functions of `x` alone. Whenever
-`D < ‖x‖ ≤ 1` the chosen pair must belong to the parameter cylinder. The `M` background stimuli
-are independent uniform draws, independent also of `x`. The joint probability of detecting `x`
-and rejecting every background is at least the supremum over `0 < ε < 1 - 2D` of the shell
+/-- The joint probability of detecting the relevant stimulus `x` and rejecting all backgrounds
+is at least the supremum over `0 < ε < 1 - 2D` of the shell
 probability `1 - (1 - ε)^n` times the bound `(1 - ρ^(n/2)/2)^M`, where
 `ρ = 1 - ((1 - ε - 2D)/(1 + D))²`. No maximizer in the open interval is required.
+The perturbation radius `D` is positive.
+The radius is strictly less than `1/2`.
+The relevant stimulus is uniform in the closed unit ball in dimension `n`.
+The `M` background stimuli are independent draws from the same law, also independent of `x`.
+The weights are a measurable function of `x` alone.
+The threshold is a measurable function of `x` alone.
+Whenever `D < ‖x‖ ≤ 1`, the chosen weights and threshold belong to `parameterCylinder x D`.
 Sources: Tyukin et al., *High-Dimensional Brain*, Theorem 1(2), (16)–(17) and Appendix B,
 https://doi.org/10.1007/s11538-018-0415-5; supremum form of the per-ε bound derived there. -/
 theorem robust_selectivity_probability_ge {n : ℕ} (M : ℕ) {D : ℝ} (hD : 0 < D) (hD' : D < 1 / 2)
@@ -171,7 +183,8 @@ theorem robust_selectivity_probability_ge {n : ℕ} (M : ℕ) {D : ℝ} (hD : 0 
     change MeasurableSet ({p : V n × (Fin M → V n) | θ p.1 < ⟪w p.1, p.1⟫_ℝ} ∩
       {p : V n × (Fin M → V n) | ∀ i, ⟪w p.1, p.2 i⟫_ℝ ≤ θ p.1})
     apply MeasurableSet.inter
-    · exact measurableSet_lt (hθ.comp measurable_fst) ((hw.comp measurable_fst).inner measurable_fst)
+    · exact measurableSet_lt (hθ.comp measurable_fst)
+        ((hw.comp measurable_fst).inner measurable_fst)
     · rw [Set.ofPred_forall]
       exact MeasurableSet.iInter hbg
   apply csSup_le ((Set.nonempty_Ioo.mpr (by linarith : 0 < 1 - 2 * D)).image _)
@@ -217,7 +230,8 @@ theorem robust_selectivity_probability_ge {n : ℕ} (M : ℕ) {D : ℝ} (hD : 0 
     refine lintegral_mono fun x => ?_
     by_cases hx : x ∈ S
     · rw [Set.indicator_of_mem hx]
-      exact (ENNReal.ofReal_le_ofReal (hfib x hx)).trans_eq (ofReal_measureReal (measure_ne_top ν _))
+      exact (ENNReal.ofReal_le_ofReal (hfib x hx)).trans_eq
+        (ofReal_measureReal (measure_ne_top ν _))
     · simp [hx]
   have hr := ENNReal.toReal_mono (measure_ne_top (μ.prod ν) A) hbound
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by
@@ -246,10 +260,12 @@ private theorem reliability_of_count_le {z φ : ℝ} (hz : 0 < z) (hz' : z < 1)
   rw [mul_neg, ← mul_div_assoc]
   linarith [(div_le_iff₀ h1).2 hc]
 
-/-- With `0 < θ < ‖w‖` and reliability `0 < φ < 1`, write
-`α = log (‖w‖ / sqrt (‖w‖² - θ²))`. Then `α > 0`, and for every natural number of background
+/-- Write `α = log (‖w‖ / sqrt (‖w‖² - θ²))`. Then `α > 0`, and for every natural number of background
 stimuli up to `floor (-log φ * (2 exp (α n) - 1))`, the lower bound in (15) is at least `φ`.
-This is the integer capacity guarantee; it does not round a real-valued capacity upwards.
+The threshold `θ` is positive.
+The threshold is strictly below the weight norm `‖w‖`.
+The desired reliability `φ` is positive.
+The reliability is strictly below one.
 Sources: Tyukin et al., *High-Dimensional Brain*, Corollary 1, (18) and Appendix C, (34)–(35),
 https://doi.org/10.1007/s11538-018-0415-5. -/
 theorem capacity_lower_bound {n : ℕ} (w : V n) {θ φ : ℝ} (hθ : 0 < θ) (hw : θ < ‖w‖)
