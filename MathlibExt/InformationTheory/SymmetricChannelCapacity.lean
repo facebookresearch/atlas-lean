@@ -18,9 +18,10 @@ For a finite channel whose rows are permutations of one another and whose column
 constant, the uniform input attains the maximum mutual information. This is a statement
 about maximization over input laws, not a proof of the operational channel coding theorem.
 
-The weakly symmetric result is Cover and Thomas, *Elements of Information Theory*,
-2nd ed., Wiley, 2006, §7.2, Theorem 7.2.1. The binary symmetric and erasure examples follow
-Polyanskiy and Wu, *Information Theory: From Coding to Learning*, §19.3. Entropies are in bits.
+Source: T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006.
+The weakly symmetric formula is proved here. For the binary symmetric and erasure examples see
+Polyanskiy and Wu, *Information Theory: From Coding to Learning*, 16 August 2024, §19.3,
+pp. 379–380. Entropies are in bits.
 -/
 
 namespace InformationTheory
@@ -107,8 +108,8 @@ private theorem uniform_of_constant_mass {α : Type*} [Fintype α] [Nonempty α]
 channel `W` is a permutation of its row at `a₀` and all column sums are equal, the maximum
 input-output mutual information is `log₂ (card β) - H(W a₀)`. The uniform input attains it.
 
-Source: T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006,
-§7.2, Theorem 7.2.1. -/
+Source: T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006.
+The row-permutation and equal-column-sum formula, including uniform attainment, is proved here. -/
 public theorem weaklySymmetric_finiteMutualInformation_max {α β : Type*}
     [Fintype α] [Nonempty α] [Fintype β] (W : α → PMF β) (a₀ : α)
     (hRow : ∀ a, ∃ e : β ≃ β, W a = (W a₀).map e)
