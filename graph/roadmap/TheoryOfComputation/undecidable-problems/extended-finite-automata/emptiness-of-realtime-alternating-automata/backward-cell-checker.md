@@ -11,19 +11,21 @@ paired with the permanent left marker at address $0$.
 ## Checking a claim
 
 The two letters of a stage check one step of the simulated run in reverse.
-On the first letter, existentially guess three predecessor records
-$(s_{-1},s_0,s_1)$ whose local update is $s$. On the second letter, take a
-universal branch for each of the three claims: at an interior cell the branch
-for $d\in\{-1,0,1\}$ checks $s_d$ at address $C+d$. At cell $0$ the check
-must respect the left end rather than referring to a negative tape address.
-The number of remaining stages is carried by the input, not stored in the
-finite control. When the stages end, the claim is tested against the record
-at that address in the initial configuration.
+At an interior cell $C\geq 1$, the first letter triggers an existential guess
+of three predecessor records $(s_{-1},s_0,s_1)$ whose local update is $s$.
+At that same interior cell, the second letter triggers three universal
+branches: for each $d\in\{-1,0,1\}$, check $s_d$ at address $C+d$.
+At $C=0$, specify the predecessor test and its branches separately; no branch
+may refer to a tape cell to the left of the marker.
 
-An expansion specifies these transitions, including the branch at address
-zero and the end-marker transitions when the input ends at or between stage
-boundaries. It verifies the cell checks under existential and universal
-acceptance, with two automaton steps per marked input symbol.
+The input, not the finite control, records how many stages remain. If the
+right end-marker occurs at a stage boundary (including on empty input), test
+the claim against the record at that address in the initial configuration. If
+the input ends after the first letter of a pair, specify the end-marker
+transitions and prove that acceptance of such a word implies that the
+simulated machine halts on empty input.
+Verify both cases under alternating acceptance, with two automaton steps per
+marked input symbol.
 
 ## Depends on
 
