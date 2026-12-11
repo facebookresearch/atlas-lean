@@ -10,7 +10,7 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.NetworkMoves
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Data.Fintype.Sum
+import Mathlib.Basic.Finite.Sum
 
 /-!
 # Tiers and moves of unrooted binary phylogenetic networks
@@ -67,9 +67,9 @@ the cycle-rank form follows from the degree sum. -/
 theorem card_vertex_add_two (N : UnrootedNetwork X) :
     Nat.card N.Vertex + 2 = 2 * (Nat.card X + N.reticulation) := by
   classical
-  letI := Fintype.ofFinite N.Vertex
-  letI : Finite X := Finite.of_injective N.leaf N.leaf.injective
-  letI := Fintype.ofFinite X
+  let := Fintype.ofFinite N.Vertex
+  let : Finite X := Finite.of_injective N.leaf N.leaf.injective
+  let := Fintype.ofFinite X
   let L : Finset N.Vertex := Finset.univ.image N.leaf
   have hL : L.card = Fintype.card X := by simp [L, Finset.card_image_of_injective, N.leaf.injective]
   have hd (v : N.Vertex) : N.graph.degree v + (if v ∈ L then 2 else 0) = 3 := by
@@ -85,6 +85,8 @@ theorem card_vertex_add_two (N : UnrootedNetwork X) :
   simp only [Finset.sum_add_distrib, N.graph.sum_degrees_eq_twice_card_edges,
     Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul, Finset.card_univ,
     N.graph.edgeFinset_card, hL] at hs
+  have hs' : 2 * Fintype.card N.graph.edgeSet + Fintype.card X * 2 =
+      Fintype.card N.Vertex * 3 := by exact_mod_cast hs
   have hc := N.connected.card_vert_le_card_edgeSet_add_one
   simp only [reticulation, Nat.card_eq_fintype_card] at hc ⊢
   omega
@@ -134,7 +136,7 @@ Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5 and Figure 3. -/
 theorem reticulation_expand (N : UnrootedNetwork X) (v : N.Vertex) (hv : v ∉ Set.range N.leaf) :
     (N.expand v hv).reticulation = N.reticulation + 1 := by
   classical
-  letI := Fintype.ofFinite N.Vertex
+  let := Fintype.ofFinite N.Vertex
   have hn : Nat.card (N.expand v hv).Vertex = Nat.card N.Vertex + 2 := by
     change Nat.card ({w : N.Vertex // w ≠ v} ⊕ N.graph.neighborSet v) = _
     rw [Nat.card_sum, N.internal_degree v hv, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
@@ -190,7 +192,8 @@ private theorem pad (N : UnrootedNetwork X) (hX : 3 ≤ Nat.card X) (k : ℕ) :
     obtain ⟨M, hr, hp⟩ := ih
     obtain ⟨v, hv⟩ := M.exists_internal hX
     refine ⟨M.expand v hv, ?_, hp.tail ⟨M, v, hv, rfl, rfl⟩⟩
-    rw [reticulation_expand, hr, Nat.add_succ]
+    rw [reticulation_expand, hr]
+    omega
 
 /-- For a fixed taxon set `X` of at least three elements, suppose NNI paths connect every pair
 of unrooted binary networks on `X` with equal vertex count. Then every pair on `X`, with no
@@ -212,7 +215,7 @@ theorem moves_connected_of_nni_connected (hX : 3 ≤ Nat.card X)
       Relation.ReflTransGen Move b a := by
     induction r with
     | refl => exact .refl
-    | tail _ h ih => exact (Relation.ReflTransGen.single (Or.inr (Or.inr h) : Move _ _)).trans ih
+    | tail _ h ih => exact (Relation.ReflTransGen.single (r := @Move X) (Or.inr (Or.inr h))).trans ih
   exact left.trans (mid.trans (rev q))
 
 end UnrootedNetwork

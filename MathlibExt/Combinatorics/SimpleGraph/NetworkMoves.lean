@@ -127,13 +127,14 @@ theorem Connected.expandToClique {G : SimpleGraph V} (hG : G.Connected) (v : V)
   have adj {a b : V} (h : G.Adj a b) : K.Reachable (f a) (f b) := by
     by_cases ha : a = v
     · subst a
-      simp only [f, dif_pos rfl, dif_neg h.ne.symm]
-      exact (tips t ⟨b, h⟩).trans (show K.Adj (.inr ⟨b, h⟩) (.inl ⟨b, h.ne.symm⟩) from rfl).reachable
+      simp only [f, dite_eq_left rfl, dite_eq_right h.ne.symm]
+      exact (tips t ⟨b, h⟩).trans
+        (show K.Adj (.inr ⟨b, h⟩) (.inl ⟨b, h.ne.symm⟩) from rfl).reachable
     by_cases hb : b = v
     · subst b
-      simp only [f, dif_pos rfl, dif_neg ha]
+      simp only [f, dite_eq_left rfl, dite_eq_right ha]
       exact (show K.Adj (.inl ⟨a, ha⟩) (.inr ⟨a, h.symm⟩) from rfl).reachable.trans (tips _ t)
-    · simpa only [f, dif_neg ha, dif_neg hb] using
+    · simpa only [f, dite_eq_right ha, dite_eq_right hb] using
         (show K.Adj (.inl ⟨a, ha⟩) (.inl ⟨b, hb⟩) from h).reachable
   have old (a b : V) : K.Reachable (f a) (f b) := by
     have path := (G.reachable_iff_reflTransGen a b).mp (hG a b)
@@ -142,9 +143,9 @@ theorem Connected.expandToClique {G : SimpleGraph V} (hG : G.Connected) (v : V)
     | tail _ h ih => exact ih.trans (adj h)
   have covers (x : {z : V // z ≠ v} ⊕ G.neighborSet v) : ∃ a, K.Reachable x (f a) := by
     cases x with
-    | inl a => exact ⟨a.val, by simp only [f, dif_neg a.property]; exact .rfl⟩
-    | inr j => exact ⟨v, by simpa only [f, dif_pos rfl] using tips j t⟩
-  letI : Nonempty ({z : V // z ≠ v} ⊕ G.neighborSet v) := ⟨.inr t⟩
+    | inl a => exact ⟨a.val, by simp only [f, dite_eq_right a.property]; exact .rfl⟩
+    | inr j => exact ⟨v, by simpa only [f, dite_eq_left rfl] using tips j t⟩
+  let : Nonempty ({z : V // z ≠ v} ⊕ G.neighborSet v) := ⟨.inr t⟩
   refine ⟨fun x y => ?_⟩
   obtain ⟨a, ha⟩ := covers x
   obtain ⟨b, hb⟩ := covers y
