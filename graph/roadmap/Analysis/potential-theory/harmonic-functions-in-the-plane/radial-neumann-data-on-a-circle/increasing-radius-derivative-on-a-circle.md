@@ -4,13 +4,13 @@ Fix $a>0$. Write $(x,y)=(r\cos\theta,r\sin\theta)$ and use $u(r,\theta)$ for the
 
 $$u_r(a,\theta)=h(\theta).$$
 
-Here the derivative is taken with $\theta$ fixed, in the direction of increasing $r$, with its trace from the side on which $u$ is defined. The interior problem asks for $u$ harmonic throughout $r<a$ (including the center); the exterior problem asks for $u$ harmonic on $r>a$. In Cartesian coordinates harmonicity means $u_{xx}+u_{yy}=0$. The exterior datum here is still $u_r$, not the outward normal derivative of the exterior domain.
+The derivative is taken with $\theta$ fixed, in the direction of increasing $r$. By continuous radial Neumann data we mean that $u_r$ extends continuously to the boundary circle from the specified side and equals $h$ there; equivalently, $u_r(r,\cdot)\to h$ uniformly on the circle as $r$ tends to $a$ from that side. The interior problem asks for $u$ harmonic throughout $r<a$ (including the center); the exterior problem asks for $u$ harmonic on $r>a$. In Cartesian coordinates harmonicity means $u_{xx}+u_{yy}=0$. The exterior datum here is still $u_r$, not the outward normal derivative of the exterior domain.
 
 ## Depends on
 
 - [The Euclidean plane](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Harmonic On](../../../not-yet-classified/amr22-problem7040/harmonic-on.md): the disk mean-value notion of harmonicity.
+- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): in the Euclidean plane this is the $C^2$ condition $u_{xx}+u_{yy}=0$.
 
 ## Sources
 

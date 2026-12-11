@@ -18,6 +18,7 @@ The denominator inside the logarithm is $r^2$; in particular the logarithm tends
 - [Closed form of $\sum u^n/(n+1)$ for complex $u$ in the unit disc](../../../complex-analysis/analytic-function-spaces/dirichlet-space/has-sum-div-succ-pow-complex.md): multiply by $z=(a/r)e^{i(\theta-\phi)}$, which has modulus less than one.
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the real part of the principal logarithm of $1-z$ is $\log|1-z|$.
 - [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): the real part of the circular mode is its cosine.
+- [Boundary continuity of the Poisson extension](../../poisson-integral-formula-on-a-disc/tendsto-poisson-extension-nhds-within-cl.md): at $r>a$, termwise radial differentiation gives $a/r$ times the Poisson extension of the mean-zero datum at radius ratio $a/r$; it recovers $h$ continuously as $r\downarrow a$.
 
 ## Sources
 
