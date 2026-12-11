@@ -221,6 +221,154 @@ private theorem count_blocks {X : Type*} {h g top : ℕ} {S : BalancedTree X h}
     rw [pow_succ]
     omega
 
+/-- Given any finite set `A` of available labels and two balanced trees on a common label
+type, the restricted MAST size is the largest size of an agreement contained in `A`.
+In particular the value is zero for disjoint pendant subtrees (no available common labels).
+Sources: Bordewich et al., arXiv:2005.07357, §§1–2, equation (1). -/
+noncomputable def mastOn {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : BalancedTree X g)
+    (A : Finset X) : ℕ := by
+  classical
+  exact (A.powerset.filter (Agrees S T)).sup Finset.card
+
+/-- For two balanced trees on the same finite label type, allowing every label recovers
+the ordinary MAST size.
+Sources: Bordewich et al., arXiv:2005.07357, §1, definition of `mast`. -/
+theorem mastOn_univ {X : Type*} [Fintype X] {h g : ℕ} (S : BalancedTree X h)
+    (T : BalancedTree X g) : mastOn S T Finset.univ = mast S T := by
+  classical
+  simp [mastOn, mast]
+
+private theorem smaller {X : Type*} {h g : ℕ} {S : BalancedTree X h} {T : BalancedTree X g}
+    {A B : Finset X} (ag : Agrees S T B) (hAB : A ⊆ B) : Agrees S T A :=
+  fun x hx y hy z hz => ag x (hAB hx) y (hAB hy) z (hAB hz)
+
+private theorem le_on {X : Type*} {h g : ℕ} {S : BalancedTree X h} {T : BalancedTree X g}
+    {Y A : Finset X} (ha : Y ⊆ A) (ag : Agrees S T Y) : Y.card ≤ mastOn S T A := by
+  classical
+  exact Finset.le_sup (f := Finset.card) (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ha, ag⟩)
+
+private theorem attained {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : BalancedTree X g)
+    (A : Finset X) : ∃ Y ⊆ A, Agrees S T Y ∧ mastOn S T A = Y.card := by
+  classical
+  have he : ∅ ∈ A.powerset.filter (Agrees S T) := Finset.mem_filter.mpr
+    ⟨Finset.mem_powerset.mpr (Finset.empty_subset _), by simp [Agrees]⟩
+  obtain ⟨Y, hY, eq⟩ := Finset.exists_mem_eq_sup _ ⟨∅, he⟩ Finset.card
+  exact ⟨Y, Finset.mem_powerset.mp (Finset.mem_filter.mp hY).1, (Finset.mem_filter.mp hY).2, eq⟩
+
+private theorem on_mono {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : BalancedTree X g)
+    {A B : Finset X} (hAB : A ⊆ B) : mastOn S T A ≤ mastOn S T B := by
+  obtain ⟨Y, hY, ag, eq⟩ := attained S T A
+  exact eq ▸ le_on (hY.trans hAB) ag
+
+private theorem root_iff {X : Type*} {h : ℕ} (S : BalancedTree X h) (hp : 0 < h) (x y z : X)
+    (hm : ¬ (S.bit x 0 = S.bit y 0 ∧ S.bit x 0 = S.bit z 0)) :
+    Displays S x y z ↔ S.bit x 0 = S.bit y 0 ∧ S.bit x 0 ≠ S.bit z 0 := by
+  constructor
+  · rintro ⟨i, -, before, eq, ne⟩
+    cases i with
+    | zero => exact ⟨eq, ne⟩
+    | succ i => exact (hm (before 0 (by omega))).elim
+  · exact fun ⟨eq, ne⟩ => ⟨0, hp, by simp, eq, ne⟩
+
+private theorem join_parts {X : Type*} [DecidableEq X] {h g : ℕ} {S : BalancedTree X h}
+    {T : BalancedTree X g} (hs : 0 < h) (ht : 0 < g) {U V : Finset X} (b : Bool)
+    (agU : Agrees S T U) (agV : Agrees S T V)
+    (hu : ∀ x ∈ U, S.bit x 0 = false ∧ T.bit x 0 = b)
+    (hv : ∀ x ∈ V, S.bit x 0 = true ∧ T.bit x 0 = !b) : Agrees S T (U ∪ V) := by
+  have bits (x : X) (hx : x ∈ U ∪ V) : T.bit x 0 = flip b (S.bit x 0) := by
+    rcases Finset.mem_union.mp hx with hx | hx
+    · rw [(hu x hx).1, (hu x hx).2]; cases b <;> rfl
+    · rw [(hv x hx).1, (hv x hx).2]; cases b <;> rfl
+  have side (x : X) (hx : x ∈ U ∪ V) :
+      (S.bit x 0 = false → x ∈ U) ∧ (S.bit x 0 = true → x ∈ V) := by
+    rcases Finset.mem_union.mp hx with hx | hx
+    · simp [hx, (hu x hx).1]
+    · simp [hx, (hv x hx).1]
+  intro x hx y hy z hz xy xz yz
+  by_cases same : S.bit x 0 = S.bit y 0 ∧ S.bit x 0 = S.bit z 0
+  · cases hh : S.bit x 0 with
+    | false => exact agU x ((side x hx).1 hh) y ((side y hy).1 (same.1.symm.trans hh)) z
+        ((side z hz).1 (same.2.symm.trans hh)) xy xz yz
+    | true => exact agV x ((side x hx).2 hh) y ((side y hy).2 (same.1.symm.trans hh)) z
+        ((side z hz).2 (same.2.symm.trans hh)) xy xz yz
+  · have rel {x y : X} (hx : x ∈ U ∪ V) (hy : y ∈ U ∪ V) :
+        T.bit x 0 = T.bit y 0 ↔ S.bit x 0 = S.bit y 0 := by
+      rw [bits x hx, bits y hy, (flip_cancel b).eq_iff]
+    have diff : ¬ (T.bit x 0 = T.bit y 0 ∧ T.bit x 0 = T.bit z 0) :=
+      fun hh => same ⟨(rel hx hy).1 hh.1, (rel hx hz).1 hh.2⟩
+    rw [root_iff S hs _ _ _ same, root_iff T ht _ _ _ diff, rel hx hy, ne_eq, rel hx hz]
+
+private theorem classify (v : Bool → Bool × Bool) :
+    (∃ b, ∀ i, (v i).1 = b) ∨ (∃ b, ∀ i, (v i).2 = b) ∨
+      (∃ b, ∀ i, (v i).2 = flip b (v i).1) := by decide +revert
+
+/-- For two positive-height balanced trees on a common label type and any finite available
+label set `A`, the optimum is the maximum of six values: two sums for the two matchings
+of the root children, and four single-child restrictions. A cell consists of the labels in
+`A` taking the indicated bit in each tree; a row or column restricts only one tree.
+Sources: Bordewich et al., arXiv:2005.07357, §2, equation (1), citing Steel and Warnow. -/
+theorem mastOn_recurrence {X : Type*} {h g : ℕ} (S : BalancedTree X h) (T : BalancedTree X g)
+    (hs : 0 < h) (ht : 0 < g) (A : Finset X) :
+    let row := fun b : Bool => A.filter (fun x => S.bit x 0 = b)
+    let col := fun b : Bool => A.filter (fun x => T.bit x 0 = b)
+    let cell := fun b c : Bool => A.filter (fun x => S.bit x 0 = b ∧ T.bit x 0 = c)
+    let M := mastOn S T
+    M A = max (M (cell false false) + M (cell true true))
+      (max (M (cell false true) + M (cell true false))
+        (max (M (row false)) (max (M (row true)) (max (M (col false)) (M (col true)))))) := by
+  classical
+  intro row col cell M
+  have low (b : Bool) : M (cell false b) + M (cell true (!b)) ≤ M A := by
+    obtain ⟨U, hU, agU, eqU⟩ := attained S T (cell false b)
+    obtain ⟨V, hV, agV, eqV⟩ := attained S T (cell true (!b))
+    have hu := fun x hx => (Finset.mem_filter.mp (hU (a := x) hx)).2
+    have hv := fun x hx => (Finset.mem_filter.mp (hV (a := x) hx)).2
+    have dis : Disjoint U V := Finset.disjoint_left.mpr fun x hx hy => Bool.false_ne_true
+      ((hu x hx).1.symm.trans (hv x hy).1)
+    calc
+      _ = U.card + V.card := congrArg₂ (· + ·) eqU eqV
+      _ = (U ∪ V).card := (Finset.card_union_of_disjoint dis).symm
+      _ ≤ _ := le_on (Finset.union_subset (hU.trans (Finset.filter_subset _ _))
+        (hV.trans (Finset.filter_subset _ _))) (join_parts hs ht b agU agV hu hv)
+  apply le_antisymm
+  · obtain ⟨Y, hY, ag, eq⟩ := attained S T A
+    change mastOn S T A ≤ _
+    rw [eq]
+    obtain ⟨p, hp⟩ := common_cut ag (A := Y) (d := 0) (by rfl) hs (by
+      intro x hx y hy i hi; omega)
+    let v (b : Bool) : Bool × Bool := if h : ∃ x ∈ Y, p x = b then
+      (S.bit h.choose 0, T.bit h.choose 0) else (false, false)
+    have vp (x : X) (hx : x ∈ Y) : v (p x) = (S.bit x 0, T.bit x 0) := by
+      have hex : ∃ z ∈ Y, p z = p x := ⟨x, hx, rfl⟩
+      dsimp only [v, dif_pos hex]
+      exact Prod.ext (hp _ hex.choose_spec.1 x hx hex.choose_spec.2).1
+        (hp _ hex.choose_spec.1 x hx hex.choose_spec.2).2
+    rcases classify v with ⟨b, hb⟩ | ⟨b, hb⟩ | ⟨b, hb⟩
+    · have inc : Y ⊆ row b := fun x hx => Finset.mem_filter.mpr ⟨hY hx, by
+        simpa only [vp x hx] using hb (p x)⟩
+      have hl : Y.card ≤ M (row b) := le_on inc ag
+      cases b <;> omega
+    · have inc : Y ⊆ col b := fun x hx => Finset.mem_filter.mpr ⟨hY hx, by
+        simpa only [vp x hx] using hb (p x)⟩
+      have hl : Y.card ≤ M (col b) := le_on inc ag
+      cases b <;> omega
+    · have htBit (x : X) (hx : x ∈ Y) : T.bit x 0 = flip b (S.bit x 0) := by
+        simpa only [vp x hx] using hb (p x)
+      have cap (c : Bool) : (Y.filter (fun x => S.bit x 0 = c)).card ≤ M (cell c (flip b c)) := by
+        apply le_on _ (smaller ag (Finset.filter_subset _ _))
+        intro x hx
+        obtain ⟨hy, hc⟩ := Finset.mem_filter.mp hx
+        exact Finset.mem_filter.mpr ⟨hY hy, hc, (htBit x hy).trans (congrArg (flip b) hc)⟩
+      have sum := Finset.card_filter_add_card_filter_not (s := Y) (fun x => S.bit x 0 = true)
+      simp only [Bool.not_eq_true] at sum
+      have lo := cap false
+      have hi := cap true
+      cases b <;> simp [flip] at lo hi <;> omega
+  · have r (b : Bool) : M (row b) ≤ M A := on_mono S T (Finset.filter_subset _ _)
+    have c (b : Bool) : M (col b) ≤ M A := on_mono S T (Finset.filter_subset _ _)
+    exact max_le (low false) (max_le (low true)
+      (max_le (r false) (max_le (r true) (max_le (c false) (c true)))))
+
 private def PaletteLaw {u k : ℕ} (e : Fin (u + (k + 1)) ≃ Word k) : Prop :=
   ∀ r : Fin (u + (k + 1)), u ≤ r.val → ∀ i : Fin k, e r i = decide (r.val = u + i.val)
 
