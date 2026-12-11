@@ -81,10 +81,23 @@ example : (stemStar 0 le_rfl zero_lt_one).BigBang := by
     simpa only [ite_eq_right hmin, Nat.add_right_cancel_iff] using he
   exact Set.infinite_range_of_injective hi
 
-example : ¬(stemStar (1 / 2) (by norm_num) (by norm_num)).BigBang := by
+private theorem halfStem_not_bigBang : ¬(stemStar (1 / 2) (by norm_num) (by norm_num)).BigBang := by
   intro h
   have hi := (LineageTree.bigBang_iff_infinite_cut _).mp h (1 / 2) (by norm_num)
   apply hi
   apply (Set.finite_singleton ((1 / 2 : ℝ), (0 : ℕ))).subset
   rintro _ ⟨i, rfl⟩
   norm_num [stemStar]
+
+-- The same pair of roots and the same strict upper bound work at every sample size.
+open MeasureTheory in
+example {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S] (P : S → Measure Ω)
+    [∀ ρ, IsProbabilityMeasure (P ρ)] (Y : (ℝ × ℕ) → Ω → S) (hY : ∀ v, Measurable (Y v))
+    (hc : (stemStar (1 / 2) (by norm_num) (by norm_num)).OverlappingScreenedCuts P Y) :
+    let T := stemStar (1 / 2) (by norm_num) (by norm_num)
+    let L := fun n ρ ↦ (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω)
+    ∃ (a b : S) (c : ℝ), a ≠ b ∧ c < 1 ∧ ∀ n, tvDist (L n a) (L n b) / 2 ≤ c := by
+  let T := stemStar (1 / 2) (by norm_num) (by norm_num)
+  obtain ⟨_, _, _, a, b, c, hab, hc₁, hcut, hall, _⟩ :=
+    T.exists_uniform_leaf_tv_bound_of_not_bigBang P Y hY hc halfStem_not_bigBang
+  exact ⟨a, b, c, hab, hc₁, fun n ↦ (hall n).trans hcut⟩

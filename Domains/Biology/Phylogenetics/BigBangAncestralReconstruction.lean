@@ -13,10 +13,12 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+import MathlibExt.InformationTheory.DobrushinContraction
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
@@ -81,8 +83,8 @@ theorem exists_measurable_score_decoder {S : Type*} [MeasurableSpace S] [Nonempt
 
 /-- For a metric trait space `S`, a topological embedding `φ : S → ℝ`, a measure `μ` on
 `Ω`, and real statistics `X n` converging in `μ`-measure to `φ ρ`, decoding preserves
-consistency: this holds for any decoders whose transformed errors are bounded at `ρ` by
-`2 dist(X n, φ ρ) + e n`, with deterministic real errors `e n → 0`.
+consistency. Assume for every `n` and **every real input `x`** that
+`dist(φ(d n x), φ ρ) ≤ 2 dist(x, φ ρ) + e n`, with deterministic real errors `e n → 0`.
 
 Sources: Derived here for the continuous inverse in Vu et al., Theorem 3.3,
 doi:10.1007/s00285-023-01922-8. -/
@@ -312,6 +314,94 @@ def LineageTree.Reconstructible [MeasurableSpace Ω] [MeasurableSpace S] [Metric
     TendstoInMeasure (P ρ) (fun n ω ↦ d n (fun i ↦ Y (T.path i (T.height i)) ω)) atTop
       (fun _ ↦ ρ)
 
+/-- At each positive depth with finitely many truncated endpoints in the nested tree,
+two distinct root states give cut-state laws with densities `f,g` relative to the same
+measure and strictly positive common mass `∫ min(f,g)`. At each sample size, the leaf laws
+are obtained from these cut-state laws by a Markov kernel independent of the root.
+
+Sources: Vu et al., condition (A2) interpreted via Eq. (3.1), and the Markov screening in
+Theorem 3.2, doi:10.1007/s00285-023-01922-8. -/
+def LineageTree.OverlappingScreenedCuts [MeasurableSpace Ω] [MeasurableSpace S]
+    (T : LineageTree V) (P : S → Measure Ω) (Y : V → Ω → S) : Prop :=
+  ∀ s : ℝ, 0 < s → (range (fun i ↦ T.path i s)).Finite →
+      let C := range (fun i ↦ T.path i s)
+      let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
+      (∃ (a b : S) (base : Measure (C → S)) (f g : (C → S) → ℝ≥0∞),
+        a ≠ b ∧ Q a = base.withDensity f ∧ Q b = base.withDensity g ∧
+        0 < ∫⁻ z, min (f z) (g z) ∂base) ∧
+        ∀ n, ∃ K : Kernel (C → S) (Fin n → S), IsMarkovKernel K ∧ ∀ ρ,
+          (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω) = K ∘ₘ Q ρ
+
+/-- When the big bang condition fails for a nested lineage tree, assume that the node states
+are measurable under each root-conditioned probability law and that finite cuts satisfy
+`OverlappingScreenedCuts`: positive common density mass for two distinct roots and
+root-independent downstream Markov screening at each sample size. Then there are a positive
+cut depth, a fixed pair of distinct roots, and a single `C₀ < 1` such that leaf total
+variation at **every** sample size is at most the full finite cut total variation, itself
+at most `C₀`. Eventually the actual sample cut has the same bound and dominates leaf TV.
+The distances displayed here divide Mathlib's `tvDist` by two (probability normalization).
+
+Sources: Vu et al., *When can we reconstruct the ancestral state? Beyond Brownian motion*,
+Theorem 3.2 and Eqs. (3.1)–(3.2), doi:10.1007/s00285-023-01922-8. -/
+theorem LineageTree.exists_uniform_leaf_tv_bound_of_not_bigBang
+    [MeasurableSpace Ω] [MeasurableSpace S] (T : LineageTree V) (P : S → Measure Ω)
+    [∀ ρ, IsProbabilityMeasure (P ρ)] (Y : V → Ω → S) (hY : ∀ v, Measurable (Y v))
+    (hc : T.OverlappingScreenedCuts P Y) (hbang : ¬ T.BigBang) :
+    ∃ s : ℝ, 0 < s ∧ (range (fun i ↦ T.path i s)).Finite ∧
+      let C := range (fun i ↦ T.path i s)
+      let cut := fun (B : Set V) ρ ↦ (P ρ).map (fun ω (v : B) ↦ Y v ω)
+      let leaf := fun n ρ ↦ (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω)
+      ∃ (a b : S) (C₀ : ℝ), a ≠ b ∧ C₀ < 1 ∧ tvDist (cut C a) (cut C b) / 2 ≤ C₀ ∧
+        (∀ n, tvDist (leaf n a) (leaf n b) / 2 ≤ tvDist (cut C a) (cut C b) / 2) ∧
+        ∀ᶠ n in atTop, let B := range (fun i : Fin n ↦ T.path i s)
+          B = C ∧ tvDist (leaf n a) (leaf n b) / 2 ≤ tvDist (cut B a) (cut B b) / 2 ∧
+            tvDist (cut B a) (cut B b) / 2 ≤ C₀ := by
+  classical
+  rw [T.bigBang_iff_infinite_cut] at hbang
+  push_neg at hbang
+  obtain ⟨s, hs, hfin⟩ := hbang
+  let C := range (fun i ↦ T.path i s)
+  let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
+  let leaf := fun n ρ ↦ (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω)
+  obtain ⟨⟨a, b, base, f, g, hab, ha, hb, hmass⟩, hK⟩ := hc s hs hfin
+  change Q a = _ at ha
+  change Q b = _ at hb
+  have hqm : Measurable (fun ω (v : C) ↦ Y v ω) := Measurable.of_eval fun v ↦ hY v
+  have (ρ : S) : IsProbabilityMeasure (Q ρ) := (Measure.isProbabilityMeasure_map_iff
+    hqm.aemeasurable).mpr inferInstance
+  let ν := base.withDensity (fun z ↦ min (f z) (g z))
+  have hμ : ν ≤ Q a := ha ▸ withDensity_mono (ae_of_all _ fun _ ↦ min_le_left _ _)
+  have hν : ν ≤ Q b := hb ▸ withDensity_mono (ae_of_all _ fun _ ↦ min_le_right _ _)
+  have : IsFiniteMeasure ν := isFiniteMeasure_of_le (Q a) hμ
+  have hpos : 0 < ν univ := by simpa [ν, withDensity_apply] using hmass
+  have hp : 0 < ν.real univ := ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)
+  have hcut : tvDist (Q a) (Q b) / 2 ≤ 1 - ν.real univ := by
+    have h := tvDist_triangle (Q a) ν (Q b)
+    rw [tvDist_of_ge hμ, tvDist_of_le hν, probReal_univ, probReal_univ] at h
+    linarith
+  have contract (n : ℕ) : tvDist (leaf n a) (leaf n b) / 2 ≤ tvDist (Q a) (Q b) / 2 := by
+    obtain ⟨K, hmk, hk⟩ := hK n
+    change ∀ ρ, leaf n ρ = K ∘ₘ Q ρ at hk
+    rw [hk a, hk b, MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist,
+      MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist]
+    linarith [MathlibExt.InformationTheory.DobrushinContraction.totalVariationDist_comp_le_self
+      K (Q a) (Q b)]
+  refine ⟨s, hs, hfin, a, b, 1 - ν.real univ, hab, by linarith, hcut, contract, ?_⟩
+  have : Finite C := hfin.to_subtype
+  have eventuallySeen (v : C) :
+      ∀ᶠ n : ℕ in atTop, v.val ∈ range (fun i : Fin n ↦ T.path i s) := by
+    obtain ⟨i, hi⟩ := v.property
+    filter_upwards [eventually_gt_atTop i] with n hn
+    exact ⟨⟨i, hn⟩, hi⟩
+  filter_upwards [eventually_all.mpr eventuallySeen] with n hn
+  have he : range (fun i : Fin n ↦ T.path i s) = C := by
+    apply Subset.antisymm
+    · rintro _ ⟨i, rfl⟩; exact ⟨i.val, rfl⟩
+    · intro v hv; exact hn ⟨v, hv⟩
+  dsimp only
+  rw [he]
+  exact ⟨rfl, contract n, hcut⟩
+
 /-- On a nested tree, assume that whenever the union of the cut endpoints at a positive
 height is finite, its joint state laws for two distinct roots are not mutually singular.
 Assume also that at every such cut the first `n` leaf states are obtained from the cut states
@@ -451,7 +541,8 @@ private theorem consistent_mean_of_covariance {Ω : Type*} [MeasurableSpace Ω]
   simpa only [Real.dist_eq] using h.trans (ENNReal.ofReal_le_ofReal (by gcongr; exact hvZ k))
 
 /-- A continuous-trait transition model on a known height interval `[0,H]`: `K t` is a
-Markov kernel on the Borel trait space, `φ` is a topological embedding into the reals,
+Markov kernel on the measurable trait space. Its metric and measurable structures are given
+separately, without a Borel-compatibility assumption. `φ` is a topological embedding into ℝ,
 `u,v` are continuous on `[0,H]` with `u>0`, and under `K t ρ` the score is square integrable
 with mean `u(t) φ(ρ) + v(t)` and variance at most `C(ρ) t`. The nonnegative bound may depend
 on the starting state but not on time.
@@ -686,8 +777,9 @@ theorem LineageTree.reconstructible_of_bigBang [MeasurableSpace Ω] [MetricSpace
 a continuous, continuously invertible-on-its-image score with affine conditional mean,
 continuous mean coefficients with positive slope and a variance bounded linearly in time,
 as recorded by `A`. Assume the independent Markov fork law. At each finite positive-depth
-cut, assume (A2): two different roots have cut-state densities `f,g` with positive integral
-of `min f g` against a common measure. Downstream leaf states at every finite sample size
+cut, interpret (A2) as **positive common density mass**: two distinct roots have densities
+`f,g` against the same measure with `∫ min(f,g) > 0`, as in Eq. (3.1). Mere intersection
+of topological supports is not this condition. Downstream leaf states at every sample size
 are a root-independent Markov randomization of the cut states. Then measurable reconstruction
 from the first `n` leaves is consistent for every root if and only if the number of cut
 endpoints diverges at every positive depth. The estimator uses approximate range projection;
@@ -699,14 +791,7 @@ theorem LineageTree.reconstructible_iff_bigBang [MeasurableSpace Ω] [MetricSpac
     [MeasurableSpace S] [BorelSpace S] [Nonempty S] (T : LineageTree V) (A : AffineTrait S T.H)
     (P : S → Measure Ω) [∀ ρ, IsProbabilityMeasure (P ρ)] (Y : V → Ω → S)
     (hY : ∀ v, Measurable (Y v)) (hfork : T.ForkLaw A P Y)
-    (hcut : ∀ s : ℝ, 0 < s → (range (fun i ↦ T.path i s)).Finite →
-      let C := range (fun i ↦ T.path i s)
-      let Q := fun ρ ↦ (P ρ).map (fun ω (v : C) ↦ Y v ω)
-      (∃ (a b : S) (base : Measure (C → S)) (f g : (C → S) → ℝ≥0∞),
-        a ≠ b ∧ Q a = base.withDensity f ∧ Q b = base.withDensity g ∧
-        0 < ∫⁻ z, min (f z) (g z) ∂base) ∧
-        ∀ n, ∃ K : Kernel (C → S) (Fin n → S), IsMarkovKernel K ∧ ∀ ρ,
-          (P ρ).map (fun ω (i : Fin n) ↦ Y (T.path i (T.height i)) ω) = K ∘ₘ Q ρ) :
+    (hcut : T.OverlappingScreenedCuts P Y) :
     T.Reconstructible P Y ↔ T.BigBang := by
   refine ⟨T.bigBang_of_reconstructible P Y hY ?_, T.reconstructible_of_bigBang A P Y hfork⟩
   intro s hs hfin
