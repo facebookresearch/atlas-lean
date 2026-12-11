@@ -43,6 +43,17 @@ example : candidate (fun x ↦ 2 * x) cubic id 3 5 =
   convert candidate_reset (K := fun x ↦ 2 * x) cubic_band (x := 5) (by norm_num) using 1
   norm_num
 
+-- The continuation derivative tends to the marginal revenue from the left of the trigger.
+example : Filter.Tendsto (deriv (candidate (fun x ↦ 2 * x) cubic id 3))
+    (nhdsWithin (3 : ℝ) (Set.Iio 3)) (nhds 2) := by
+  apply tendsto_deriv_candidate_left
+  · fun_prop
+  · simpa using (hasDerivAt_id (3 : ℝ)).const_mul 2
+  · unfold cubic
+    fun_prop
+  · fun_prop
+  · simp
+
 -- A stock introduced above the trigger has a separate pre-initial value at time zero.
 example (X : NNReal → Unit → ℝ) : preValue 5 X 0 () = 5 ∧ preValue 0 X 0 () = 0 := by
   simp [preValue]

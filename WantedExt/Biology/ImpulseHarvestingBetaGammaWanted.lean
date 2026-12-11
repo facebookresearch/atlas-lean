@@ -18,38 +18,48 @@ public import Domains.Biology.PopulationDynamics.ImpulseHarvestingBetaGamma
 namespace ImpulseHarvesting
 
 open Filter Set MeasureTheory
-open scoped NNReal ENNReal Topology
+open scoped NNReal ENNReal Topology Classical
 
-/-- **Payoff of a beta–gamma harvesting strategy.** An admissible band exists. Its expected
-running payoff is `Rh(x) + N (Rh(γ) − Rh(β))`; its expected discounted jump count is
-`N = ψ(x)/(ψ(β) − ψ(γ))`; and its total payoff adds `N (∫γ^β k − c)` to the running payoff.
+/-- **Existence and payoff of a beta–gamma harvesting strategy.** For every positive initial
+stock an admissible band exists. At or above the trigger it immediately resets to `γ`.
+Only for `x < β`, the expected discounted jump count is `N = ψ(x)/(ψ(β) − ψ(γ))`;
+the expected running payoff is `Rh(x) + N (Rh(γ) − Rh(β))`, and the total payoff adds
+`N (∫γ^β k − c)` to that running payoff.
 
-* The filtered Brownian diffusion and rewards satisfy `HarvestData` (Assumptions 1–4 below).
-* The fixed fee is positive.
-* The reset is positive.
-* The trigger exceeds the reset.
-* The initial stock is positive.
-* The initial stock lies strictly below the trigger.
-
-`Rh` is the uncontrolled running resolvent and `ψ` the increasing discounted harmonic function.
+* The filtered Brownian space, locally Lipschitz coefficients with positive interior volatility,
+  inaccessible endpoints and bounded continuous discount bounded away from zero satisfy
+  `BandDiffusionData`. Neither a natural upper endpoint nor payoff unimodality is required.
+* `0 < γ`.
+* `γ < β`.
+* `x > 0`.
+* For the formulas only, `x < β` and `ψ` is the increasing discounted harmonic function.
+* For the running reward only, `h` is continuous on positive stocks, bounded below there,
+  and has finite expected absolute discounted reward at every positive uncontrolled start.
+* For the total payoff only, `k` is integrable between reset and trigger and `c > 0`.
 
 Sources: Zhesheng Liu and Mihail Zervos, *The solution to an impulse control problem motivated
 by optimal harvesting*, J. Math. Anal. Appl. 542 (2025), 128809, arXiv:2403.17875v2,
 Theorem 5, (48)–(50), and the renewal calculation (95). -/
 public theorem_wanted band_payoff {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure Ω)
     (F : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (U : ℝ → ℝ≥0 → Ω → ℝ)
-    (b σ r h k ψ Θ : ℝ → ℝ) (Kinf : ℝ) (hd : HarvestData P F W U b σ r h k ψ Θ Kinf)
-    (c γ β x : ℝ) (hc : 0 < c) (hγ : 0 < γ) (hγβ : γ < β) (hx : 0 < x) (hxβ : x < β) :
+    (b σ r : ℝ → ℝ) (hd : BandDiffusionData P F W U b σ r)
+    (γ β x : ℝ) (hγ : 0 < γ) (hγβ : γ < β) (hx : 0 < x) :
     let band := fun ζ X ↦ Admissible P F W b σ r x ζ X ∧ FollowsBand P x γ β ζ X
-    let Rh := resolvent P U r h
-    let count (X ζ : ℝ≥0 → Ω → ℝ) := ∫⁻ ω, ∑' t,
-      if preValue 0 ζ t ω < ζ t ω then ENNReal.ofReal (discount r X t ω) else 0 ∂P
     (∃ ζ X, band ζ X) ∧ ∀ ζ X, band ζ X →
-      (∫ ω, (∫ s in Ioi (0 : ℝ), discount r X s.toNNReal ω * h (X s.toNNReal ω)) ∂P) =
-        Rh x + ψ x / (ψ β - ψ γ) * (Rh γ - Rh β) ∧
-      count X ζ = ENNReal.ofReal (ψ x / (ψ β - ψ γ)) ∧
-      payoff P r h k c x ζ X =
-        ((Rh x + ψ x / (ψ β - ψ γ) * (Rh γ - Rh β + (∫ y in γ..β, k y) - c) : ℝ) : EReal)
+      (β ≤ x → ∀ᵐ ω ∂P, ζ 0 ω = x - γ ∧ X 0 ω = γ) ∧
+      (x < β → ∀ ψ, IsIncreasingHarmonic b σ r ψ →
+        let N := ψ x / (ψ β - ψ γ)
+        (∫⁻ ω, ∑' t, if preValue 0 ζ t ω < ζ t ω then
+          ENNReal.ofReal (discount r X t ω) else 0 ∂P) = ENNReal.ofReal N ∧
+        ∀ h : ℝ → ℝ, ContinuousOn h (Ioi 0) → BddBelow (h '' Ioi 0) →
+          (∀ y > 0, (∫⁻ ω, ∫⁻ s in Ioi (0 : ℝ), ENNReal.ofReal
+            (discount r (U y) s.toNNReal ω * |h (U y s.toNNReal ω)|) ∂volume ∂P) < ⊤) →
+          let Rh := resolvent P U r h
+          (∫ ω, (∫ s in Ioi (0 : ℝ), discount r X s.toNNReal ω * h (X s.toNNReal ω)) ∂P) =
+            Rh x + N * (Rh γ - Rh β) ∧
+          ∀ k : ℝ → ℝ, IntervalIntegrable k volume γ β → ∀ c > 0,
+            payoff P r h k c x ζ X =
+              ((Rh x + N * (Rh γ - Rh β + (∫ y in γ..β, k y) - c) : ℝ) : EReal))
 
 /-- **Optimality of beta–gamma impulse harvesting strategies.** Assume the following data.
 
@@ -77,10 +87,14 @@ For positive fee `c`, when the derivative ratio has a finite turning point, the 
 critical fee is positive. Below it the unique fitted band's reset falls and its trigger rises
 strictly with the fee. From every `x > 0` its rule attains the supremum of the discounted
 payoff over *all* admissible impulse controls, equal to `K(x) + Dβ(min(x,β))`.
-At and above the interior critical fee, if a boundary reset fits, its trigger is unique,
-the same formula gives the value, but no admissible strategy attains it. Every sequence of
-positive resets below this trigger tending to zero gives payoffs converging to the value.
-The boundary regime runs up to, but does not include, the supremum of its fitted fees.
+At and above the interior critical fee `cs` and strictly below `co`, the boundary trigger is
+unique, the same formula gives the value, but no admissible strategy attains it. The interval
+`[cs,co)` is nonempty exactly when the turning point is finite and the right limit of the
+derivative ratio at zero is negative (equivalently, the upper crossing point is finite).
+In this regime `co` is the limit, as `β` tends to infinity, of the boundary fee
+`Dβ(0+) − Dβ(β)`; it is infinite exactly when `Θ/r` tends to minus infinity at infinity.
+Thus `c = cs` is a boundary-reset case; a finite `c = co` is not. Every sequence of positive
+resets below the boundary trigger tending to zero gives payoffs converging to the value.
 Otherwise the value is `Rh(x) + Kinf ψ(x)`: zero harvest attains it for `Kinf = 0`; for
 `Kinf > 0` nobody attains it, and bands with any fixed positive reset and triggers tending
 to infinity approach it. The zero endpoint itself is never an admissible reset.
@@ -97,7 +111,11 @@ public theorem_wanted optimality_of_beta_gamma_impulse_harvesting {Ω : Type*}
     let R := resolvent P U r Θ
     let Rh := resolvent P U r h
     let cs := criticalCost R ψ
-    let co := cs ⊔ ⨆ (d : ℝ) (_ : ∃ β, IsBoundaryBand R ψ d β), ENNReal.ofReal d
+    let finiteTurn := ∃ z > 0, 0 < deriv (slope R ψ) z
+    let finiteCrossing := ∃ l : ℝ, l < 0 ∧ Tendsto (slope R ψ) (𝓝[>] 0) (𝓝 l)
+    let boundaryFee (β : ℝ) := ENNReal.ofReal
+      (limUnder (𝓝[>] (0 : ℝ)) (surplus R ψ β) - surplus R ψ β β)
+    let co := if finiteTurn ∧ finiteCrossing then limsup boundaryFee atTop else cs
     let A := Admissible P F W b σ r
     let J := payoff P r h k
     let values (c x : ℝ) := {v : EReal | ∃ ζ X, A x ζ X ∧ J c x ζ X = v}
@@ -105,7 +123,10 @@ public theorem_wanted optimality_of_beta_gamma_impulse_harvesting {Ω : Type*}
       ∃ ζ X, A x ζ X ∧ FollowsBand P x γ β ζ X ∧ J c x ζ X = v
     let approxBand (c x : ℝ) (γ β : ℕ → ℝ) (v : EReal) := ∃ j : ℕ → EReal,
       (∀ n, optimalBand c x (γ n) (β n) (j n)) ∧ Tendsto j atTop (𝓝 v)
-    (0 < cs ↔ ∃ z > 0, 0 < deriv (slope R ψ) z) ∧
+    (0 < cs ↔ finiteTurn) ∧
+    (cs < co ↔ finiteTurn ∧ finiteCrossing) ∧
+    (finiteTurn ∧ finiteCrossing → Tendsto boundaryFee atTop (𝓝 co) ∧
+      (co = ⊤ ↔ Tendsto (fun x ↦ Θ x / r x) atTop atBot)) ∧
     (∀ c d γ β γ' β' : ℝ, 0 < c → c < d → IsFittedBand R ψ c γ β →
       IsFittedBand R ψ d γ' β' → γ' < γ ∧ β < β') ∧
     ∀ c : ℝ, 0 < c →

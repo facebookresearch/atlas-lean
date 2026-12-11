@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
@@ -161,6 +162,37 @@ theorem candidate_smoothFit {K R ψ : ℝ → ℝ} {β kβ : ℝ} (hK : HasDeriv
   have hf : HasDerivAt f 0 β := by simpa [Iic_union_Ici] using hl.union hr
   rw [show candidate K R ψ β = K + f by funext y; rfl]
   simpa only [add_zero] using hK.add hf
+
+/-- From below the trigger, the *derivative* of the candidate tends to the marginal revenue.
+This is a limit of derivatives, rather than just the derivative of the candidate at the splice.
+
+* The primitive `K` is `C¹` at `β`.
+* `K` has derivative `kβ` at `β`.
+* The resolvent `R` is `C¹` at `β`.
+* The harmonic function `ψ` is `C¹` at `β`.
+* `ψ'(β) ≠ 0`.
+
+Sources: Liu and Zervos, arXiv:2403.17875v2, (63), (69), Lemma 7. -/
+theorem tendsto_deriv_candidate_left {K R ψ : ℝ → ℝ} {β kβ : ℝ} (hK : ContDiffAt ℝ 1 K β)
+    (hk : HasDerivAt K kβ β) (hR : ContDiffAt ℝ 1 R β) (hψ : ContDiffAt ℝ 1 ψ β)
+    (hne : deriv ψ β ≠ 0) : Tendsto (deriv (candidate K R ψ β)) (𝓝[<] β) (𝓝 kβ) := by
+  let f := fun x ↦ K x + (R x - slope R ψ β * ψ x)
+  have hreg : ContDiffAt ℝ 1 f β := hK.add (hR.sub (contDiffAt_const.mul hψ))
+  have hcont : ContinuousAt (deriv f) β :=
+    (hreg.derivWithin (m := 0) (by simp)).continuousAt
+  have hdf : deriv f β = kβ := by
+    have hd : HasDerivAt (surplus R ψ β) 0 β := by
+      simpa [slope, hne] using
+        (surplus_hasDerivAt (β := β) hR.differentiableAt_one hψ.differentiableAt_one)
+    rw [show f = K + surplus R ψ β by funext y; rfl]
+    simpa only [add_zero] using (hk.add hd).deriv
+  have he : deriv (candidate K R ψ β) =ᶠ[𝓝[<] β] deriv f := by
+    filter_upwards [self_mem_nhdsWithin] with y hy
+    apply Filter.EventuallyEq.deriv_eq
+    filter_upwards [gt_mem_nhds (show y < β from hy)] with z hz
+    simp [candidate, f, surplus, min_eq_left hz.le]
+  rw [← hdf]
+  exact hcont.continuousWithinAt.tendsto.congr' he.symm
 
 /-- The explicit renewal payoff equals the candidate. This is algebraic: it does not
 assert that a stochastic payoff has the renewal representation.
@@ -464,33 +496,59 @@ Sources: Liu and Zervos, arXiv:2403.17875v2, (20), (22). -/
 noncomputable def resolvent (P : Measure Ω) (U : ℝ → ℝ≥0 → Ω → ℝ) (r f : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ ω, (∫ s in Ioi (0 : ℝ), discount r (U x) s.toNNReal ω * f (U x s.toNNReal ω)) ∂P
 
-/-- Standing data for positive-stock harvesting. The filtered probability space is usual,
-`W` is Brownian for its filtration, `b,σ` are locally Lipschitz on the closed half-line and
-`σ > 0` in the interior. The uncontrolled positive solutions from every `x > 0` never exit;
-from starts tending to infinity the probability of reaching any fixed `y > 0` before any
-positive time tends to zero. The bounded continuous discount on the closed half-line has a
-strictly positive lower bound. The increasing fundamental solution `ψ` is positive and `C²`
-with positive derivative, solves the discounted homogeneous equation and grows to infinity.
-The running reward is continuous and bounded below, with finite `h/r` limit at zero. The
-marginal revenue is absolutely continuous on interior compact intervals, integrable near
-zero and its primitive `K` is bounded below. The expected discounted absolute rewards of
-`h` and `ℒK` are finite at every positive start. The finite nonnegative limit `Kinf` of
-`K/ψ` is (68). The continuous version `Θ = h + ℒK` almost everywhere has `Θ/r` strictly
-increasing then strictly decreasing about one interior point.
+/-- Diffusion and discount data for a fixed harvesting band, with no payoff assumptions.
+
+* The probability measure and filtration satisfy the usual conditions.
+* The driving process is standard Brownian motion for this filtration.
+* Drift and volatility are locally Lipschitz on the closed half-line.
+* Volatility is positive on its interior.
+* From each positive start, `U` is the positive nonexplosive uncontrolled strong solution;
+  neither endpoint can be reached in finite time. Infinity need not be natural.
+* The discount is continuous and bounded on the closed half-line, with positive lower bound.
+
+Sources: Liu and Zervos, arXiv:2403.17875v2, Assumptions 1 and 3, (4), Theorem 5. -/
+noncomputable def BandDiffusionData (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
+    (W : ℝ≥0 → Ω → ℝ) (U : ℝ → ℝ≥0 → Ω → ℝ) (b σ r : ℝ → ℝ) : Prop :=
+  IsProbabilityMeasure P ∧ F.IsRightContinuous ∧ F.IsComplete P ∧ IsBrownianReal W P ∧
+  Adapted F W ∧ (∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ W t ω - W s ω) inferInstance)
+    (F s) P) ∧ LocallyLipschitzOn (Ici 0) b ∧ LocallyLipschitzOn (Ici 0) σ ∧
+  (∀ x > 0, 0 < σ x) ∧ (∀ x > 0, IsStockSolution P F W b σ x 0 (U x)) ∧
+  ContinuousOn r (Ici 0) ∧ ∃ l > 0, ∃ u, ∀ x ≥ 0, l ≤ r x ∧ r x ≤ u
+
+/-- The increasing discounted harmonic function is `C²` on positive stocks, has strictly
+positive values and derivative there, solves `ℒψ = 0`, and tends to infinity at infinity.
+Its positive multiplicative normalization is not fixed.
+
+Sources: Liu and Zervos, arXiv:2403.17875v2, (9)–(12), Theorem 5. -/
+noncomputable def IsIncreasingHarmonic (b σ r ψ : ℝ → ℝ) : Prop :=
+  ContDiffOn ℝ 2 ψ (Ioi 0) ∧ (∀ x > 0, 0 < ψ x ∧ 0 < deriv ψ x ∧ generator b σ r ψ x = 0) ∧
+  Tendsto ψ atTop atTop
+
+/-- The data for optimizing over harvesting strategies satisfy the following conditions.
+
+* The usual filtered Brownian space, coefficients, uncontrolled solutions and discount satisfy
+  `BandDiffusionData`.
+* Infinity is natural: the probability of reaching a fixed positive stock before a fixed
+  positive time tends to zero as the initial stock tends to infinity.
+* `ψ` is a positive increasing discounted harmonic function as in (9)–(12).
+* The running reward is continuous on positive stocks and bounded below there.
+* `h/r` has a finite right limit at zero.
+* The marginal revenue `k` is absolutely continuous on interior compact intervals.
+* `k` is integrable near zero.
+* Its primitive `K` is bounded below on positive stocks.
+* The expected discounted absolute rewards of `h` and `ℒK` are finite at every positive start.
+* `K/ψ` tends to the finite nonnegative value `Kinf` at infinity.
+* `Θ` is a continuous representative of `h + ℒK` on positive stocks.
+* `Θ/r` strictly increases and then strictly decreases about one interior point.
 
 Sources: Liu and Zervos, arXiv:2403.17875v2, Assumptions 1–4, (9)–(12), (19), (25), (68). -/
 noncomputable def HarvestData (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ)
     (U : ℝ → ℝ≥0 → Ω → ℝ) (b σ r h k ψ Θ : ℝ → ℝ) (Kinf : ℝ) : Prop :=
   let K (x : ℝ) := ∫ y in (0 : ℝ)..x, k y
-  IsProbabilityMeasure P ∧ F.IsRightContinuous ∧ F.IsComplete P ∧ IsBrownianReal W P ∧
-  Adapted F W ∧ (∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ W t ω - W s ω) inferInstance)
-    (F s) P) ∧ LocallyLipschitzOn (Ici 0) b ∧ LocallyLipschitzOn (Ici 0) σ ∧
-  (∀ x > 0, 0 < σ x) ∧ (∀ x > 0, IsStockSolution P F W b σ x 0 (U x)) ∧
+  BandDiffusionData P F W U b σ r ∧
   (∀ y > 0, ∀ T : ℝ≥0, 0 < T → Tendsto
     (fun x ↦ P {ω | ∃ t < T, U x t ω = y}) atTop (𝓝 0)) ∧
-  ContinuousOn r (Ici 0) ∧ (∃ l > 0, ∃ u, ∀ x ≥ 0, l ≤ r x ∧ r x ≤ u) ∧
-  ContDiffOn ℝ 2 ψ (Ioi 0) ∧ (∀ x > 0, 0 < ψ x ∧ 0 < deriv ψ x ∧ generator b σ r ψ x = 0) ∧
-  Tendsto ψ atTop atTop ∧ ContinuousOn h (Ioi 0) ∧ BddBelow (h '' Ioi 0) ∧
+  IsIncreasingHarmonic b σ r ψ ∧ ContinuousOn h (Ioi 0) ∧ BddBelow (h '' Ioi 0) ∧
   (∃ l : ℝ, Tendsto (fun x ↦ h x / r x) (𝓝[>] 0) (𝓝 l)) ∧
   (∀ a > 0, ∀ d > a, AbsolutelyContinuousOnInterval k a d) ∧ IntervalIntegrable k volume 0 1 ∧
   BddBelow (K '' Ioi 0) ∧ (∀ x > 0, ∀ f ∈ ({h, generator b σ r K} : Set (ℝ → ℝ)),
