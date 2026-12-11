@@ -13,10 +13,9 @@ public import MathlibExt.InformationTheory.PolarTransform
 /-!
 # Instrumented recursive polar source decoding
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Algorithm 16.4.2, Lemma 16.4.6(3) and Corollary 16.4.7, pp.
-322–324.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, gives the recursive decoder;
+Lemma 16.4.6(3) and Corollary 16.4.7, p. 324, give an entropy-conditioned error bound. Here
+only deterministic consistency, error-event transfer and charged scalar-call counts are proved.
 -/
 
 public section
@@ -49,7 +48,9 @@ Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https:/
 A computation returning a value in $A$ also records its number of charged scalar operations.
 Only the explicitly charged calls count, not tree pairing, projections, or machine instructions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Corollary 16.4.7, p. 324 (unit-charge accounting). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Corollary 16.4.7, p. 324, and §16.8, Exercise 16.11, p. 342,
+give an asymptotic runtime and ask for its proof. The explicit value-and-counter type and
+exclusions from its scalar cost model are local definitions. -/
 structure Run (A : Type*) where
   val : A
   cost : ℕ
@@ -59,7 +60,10 @@ On three equally deep words, call $f$ once per triple of aligned leaves. Return 
 word and the sum of the charges actually incurred by the calls. A binary operation can ignore
 the third argument without charging another traversal.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, p. 323 (the within-node loops). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, loops over corresponding
+coordinates of two halves. The three-input traversal that sums charged calls is defined here. -/
 @[expose] def sweep {A B C D : Type*} (f : A → B → C → D) :
     (t : ℕ) → Word A t → Word B t → Word C t → Run (Word D t)
   | 0, x, y, z => ⟨f x y z, 1⟩
@@ -86,7 +90,9 @@ Given independent source biases $p,q$ in the unit interval, weight the event tha
 bit is one and the XOR is $a$, then divide by the total mass at $a$. If that mass vanishes,
 the returned zero is only a totalization, not a conditional law at a null event.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323 (second scalar update on reachable observations). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, uses the bias of the second
+bit conditioned on the observed XOR. The formula is interpreted probabilistically only at
+positive mass; returning zero at a null observation is a local convention. -/
 @[expose] def retainedBias {K : Type*} [Field K] (p q : K) (a : Bool) : K :=
   if a then (1 - p) * q / xorBias p q else p * q / (p * q + (1 - p) * (1 - q))
 
@@ -95,7 +101,10 @@ Over a linearly ordered field $K$, if $p,q$ are valid Bernoulli biases, both the
 and either totalized retained-bit update lie between zero and one. At a zero denominator the
 retained update equals zero by the field division convention, not by conditioning.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323 (valid scalar inputs to both children). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, uses valid Bernoulli biases.
+The range proof here extends to ordered-field arithmetic including the chosen null-event value. -/
 theorem update_bounds {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {p q : K}
     (hp : p ∈ Set.Icc 0 1) (hq : q ∈ Set.Icc 0 1) (a : Bool) :
     xorBias p q ∈ Set.Icc 0 1 ∧ retainedBias p q a ∈ Set.Icc 0 1 := by
@@ -146,7 +155,9 @@ For probabilities in $K$ and depth $t$, return three words: the reconstructed so
 the completed transform bits, and the scalar bias reaching each leaf. The latter values are
 defined even for impossible supplied observations by the totalized update.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, p. 323 (three returned words). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, returns the reconstructed
+word, completed transform and leaf biases. The formal output also exists on impossible
+observations via a local totalization, without a conditional-law claim. -/
 structure Answer (K : Type*) (t : ℕ) where
   source : Word Bool t
   completed : Word Bool t
@@ -159,7 +170,9 @@ the bias is at least one half. At a split, run the left decoder on XOR biases, u
 word to update the right biases, and reconstruct both original halves. Each scalar bias update,
 reconstruction XOR and leaf decision costs one. No charge is made for grouping words into pairs.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, and Corollary 16.4.7, p. 324 (charged decoder). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, specifies the recursive
+decoder, with constant-time bias updates in the runtime analysis. The separate unit charges for
+two updates, reconstruction XORs and leaf decisions are the model used here. -/
 @[expose] def decode {K : Type*} [Field K] [LinearOrder K] :
     (t : ℕ) → Word K t → Word (Option Bool) t → Run (Answer K t)
   | 0, p, w =>
@@ -234,7 +247,11 @@ For any depth, valid source biases over a linearly ordered field, and any masked
 word, all leaf biases reported by the recursive decoder belong to the unit interval. This
 range assertion does not identify a conditional law at any impossible history.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, p. 323 (output bias domain). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, describes probabilities in
+the unit interval. The formal range invariant for every mask, including null histories under
+totalized division, is proved here. -/
 theorem reported_valid {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     (t : ℕ) (p : Word K t) (w : Word (Option Bool) t) (hp : Valid t p) :
     Valid t (decode t p w).val.biases := by
@@ -269,7 +286,9 @@ the number of charged calls equals $(3t+2)n$. There is one decision per leaf and
 operations per paired coordinate at every internal split. This is an operation count, not a
 bit-complexity estimate for arithmetic on the chosen field.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Corollary 16.4.7, p. 324, and §16.7, Exercise 16.11, p. 342 (charged-call bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Corollary 16.4.7, p. 324, and §16.8, Exercise 16.11, p. 342,
+give or ask for an $O(n\log n)$ runtime under constant-time scalar updates. The exact
+$(3t+2)n/2$ count is for the local charge model, not bit complexity. -/
 theorem twice_cost {K : Type*} [Field K] [LinearOrder K] (t : ℕ) (p : Word K t)
     (w : Word (Option Bool) t) : 2 * (decode t p w).cost = (3 * t + 2) * 2 ^ t := by
   induction t with
@@ -284,7 +303,9 @@ For an ordered field of biases, a masked word at depth $t>0$, and any input bias
 charged decoder uses at most $3nt$ calls where $n=2^t$. Thus in this scalar-operation model
 the bound is $O(n\log_2 n)$; the depth-zero decoder separately costs one call.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Corollary 16.4.7, p. 324, and §16.7, Exercise 16.11, p. 342 (charged-call complexity only). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Corollary 16.4.7, p. 324, and §16.8, Exercise 16.11, p. 342,
+state the asymptotic runtime and ask for its proof. The positive-depth upper bound $3nt$ and
+one-call leaf count are local scalar-operation estimates. -/
 theorem cost_le {K : Type*} [Field K] [LinearOrder K] (t : ℕ) (ht : 0 < t) (p : Word K t)
     (w : Word (Option Bool) t) : (decode t p w).cost ≤ 3 * t * 2 ^ t := by
   have h := twice_cost t p w
@@ -306,7 +327,9 @@ Given a common bias $p$ in an ordered field and a depth-$t$ masked transform wor
 reconstructed source from the recursive decoder, retaining its scalar-call count. Building the
 constant input word is not a charged scalar update.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323 (outer decoder). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Algorithm 16.4.2, pp. 322–323, wraps the recursion with a
+common Bernoulli prior $0\le p<1/2$. The formal wrapper admits an ordered-field scalar and
+counts no cost for building the constant prior word. -/
 @[expose] def basicDecode {K : Type*} [Field K] [LinearOrder K] (p : K) (t : ℕ)
     (w : Word (Option Bool) t) : Run (Word Bool t) :=
   let r := decode t (constantBias p t) w
@@ -317,7 +340,10 @@ For any common prior in an ordered field and any supplied-bit pattern at depth $
 forward image of the returned source matches every supplied bit. Twice the scalar-call cost
 is $(3t+2)2^t$, regardless of the mask; this does not bound error against a random source.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Corollary 16.4.7, p. 324, and §16.7, Exercise 16.11, p. 342 (word consistency and charged-call count). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.4, Corollary 16.4.7, p. 324, and §16.8, Exercise 16.11, p. 342,
+give or ask for consistency, asymptotic runtime and a conditional error bound. Here the mask
+consistency and exact common-prior scalar charge are proved, not the entropy-dependent
+probability estimate. -/
 theorem basic_spec {K : Type*} [Field K] [LinearOrder K] (p : K) (t : ℕ)
     (w : Word (Option Bool) t) :
     (∀ i b, atIndex t w i = some b → atIndex t (forward t (basicDecode p t w).val) i = b) ∧
