@@ -46,10 +46,11 @@ example (f : Profile (Fin 2) (Fin 2) → Fin 2) : 3 ≤ distortion f :=
   (three_le_distortion (by simp) (by simp) (by simp) f).2
 
 /-- For two voters and two candidates and every `ε > 0`, the constant rule choosing `0` costs at
-least `3 - ε` times the least social cost at some profile and consistent pseudometric. -/
+least `3 - ε` times the least social cost, which is positive, at some profile and consistent
+pseudometric. -/
 example (ε : ℝ) (hε : 0 < ε) :
     ∃ (σ : Profile (Fin 2) (Fin 2)) (d : PseudoMetric (Fin 2 ⊕ Fin 2) ℝ), IsConsistent σ d ∧
-      (3 - ε) * ⨅ c, socialCost d c ≤ socialCost d 0 :=
+      0 < ⨅ c, socialCost d c ∧ (3 - ε) * ⨅ c, socialCost d c ≤ socialCost d 0 :=
   (three_le_distortion (by simp) (by simp) (by simp) (fun _ => (0 : Fin 2))).1 ε hε
 
 /-- With two voters and two candidates, random dictatorship has distortion `2`. -/
@@ -86,8 +87,8 @@ example : firstChoice (rankBy (Equiv.refl (Fin 3))) = 0 :=
 /-- When both of two voters rank `0` first, random dictatorship chooses `0` with probability
 `1`. -/
 example : randomDictatorship (V := Fin 2) (fun _ => rankBy (Equiv.refl (Fin 3))) 0 = 1 := by
-  simp only [randomDictatorship, PMF.map_apply, firstChoice_rankBy_refl, uniformVoter,
-    PMF.ofFintype_apply, tsum_fintype, ite_true, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  simp only [randomDictatorship, PMF.map_apply, firstChoice_rankBy_refl, PMF.uniformFintype_apply,
+    tsum_fintype, ite_true, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   exact ENNReal.mul_inv_cancel (by simp) (by simp)
 
 end MathlibExtTest.GameTheory.SocialChoice.MetricDistortionBounds

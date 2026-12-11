@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaite
 public import MathlibExt.GameTheory.SocialChoice.MetricDistortion
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.FieldSimp
@@ -23,37 +24,38 @@ import Mathlib.Tactic.Positivity
 For the metric elections and distortions of
 `MathlibExt.GameTheory.SocialChoice.MetricDistortion`, this file proves three bounds. With two
 candidates and an even, positive number of voters, every deterministic voting rule has
-distortion at least `3`, in the `ε` form of the source as well. With `n ≥ 1` voters and at least
-two candidates, random dictatorship, the first choice of a uniformly random voter, has randomized
-distortion exactly `3 - 2 / n`. With two candidates and an even number of voters, every randomized
-voting rule has randomized distortion at least `2`.
+distortion at least `3`, and meets the `ε` form of this bound at a positive least social cost.
+With `n ≥ 1` voters and at least two candidates, random dictatorship, the first choice of a
+uniformly random voter, has randomized distortion exactly `3 - 2 / n`. With two candidates and an
+even number of voters, every randomized voting rule has randomized distortion at least `2`.
 
 ## Main results
 
-* `three_le_distortion`: no deterministic voting rule has metric distortion below three.
-* `randomizedDistortion_randomDictatorship`: random dictatorship has metric distortion `3 - 2 / n`,
-  and every randomized rule has distortion at least `2` with two candidates and an even number of
-  voters.
+* `three_le_distortion`: no deterministic voting rule on an even number of voters and two
+  candidates has metric distortion below three.
+* `randomizedDistortion_randomDictatorship`: with at least two candidates, random dictatorship has
+  metric distortion `3 - 2 / n`, and every randomized rule has distortion at least `2` with two
+  candidates and an even number of voters.
 
 ## Implementation notes
 
 The distortions are those of a fixed type `V` of voters and a fixed type `C` of candidates, so
-each bound states the sizes it holds for. The two lower bounds take an even number of voters, as
-the sources' proofs do: with a single voter, the rule that outputs her first choice has
-distortion `1`. With a single candidate every rule has distortion `1`.
+each bound states the sizes it holds for: the two lower bounds an even number of voters, as the
+sources' proofs have, and the exact value of random dictatorship at least two candidates.
 
 `IsConsistent` constrains only strict inequalities between distances, so a voter halfway between
-two candidates may rank either one first. The lower bounds are therefore attained, by pseudometrics
-on the real line (`lineMetric`), rather than approached as in the sources, which perturb such
-voters by an `ε > 0`. The upper bound `3 - 2 / n` comes from the triangle inequality
-`d(u, top v) ≤ d(u, o) + d(o, v) + d(v, top v)` for the first choice `top v` of a voter `v` and a
-candidate `o` of least social cost, with `d(v, top v) ≤ d(v, o)` by consistency.
+two candidates may rank either one first, and the examples of the bounds, pseudometrics on the
+real line (`lineMetric`), attain them. The proof of Theorem 4 of Anshelevich, Bhardwaj, Elkind,
+Postl and Skowron perturbs such voters by an `ε > 0` and lets `ε` tend to `0`; the constructions
+of Anshelevich and Postl have these ties at `α = 1`. The upper bound `3 - 2 / n` comes from the
+triangle inequality `d(u, top v) ≤ d(u, o) + d(o, v) + d(v, top v)` for the first choice `top v`
+of a voter `v` and a candidate `o` of least social cost, with `d(v, top v) ≤ d(v, o)` by
+consistency.
 
 `firstChoice` is the candidate that a strict total order on a finite nonempty type ranks first,
 its top-ranked candidate in the sense of `GibbardSatterthwaiteWanted.IsTopRanked`, and
-`randomDictatorship` is the image of the uniform distribution on the voters (`uniformVoter`) under
-the voters' first choices. Mathlib's `PMF.uniformOfFintype` is deprecated in favor of a measure,
-so `uniformVoter` is built with `PMF.ofFintype`.
+`randomDictatorship` is the image of the uniform distribution on the voters, `PMF.uniformFintype`,
+under the voters' first choices.
 
 ## References
 
@@ -122,18 +124,11 @@ theorem dist_firstChoice_le [Finite C] [Nonempty C] {σ : Profile C V}
     exact lt_irrefl _ hlt
   · exact (σ v).irrefl _ ((σ v).trans h1 (isTopRanked_firstChoice (σ v) c hc))
 
--- The uniform distribution on a finite nonempty type of voters.
-@[nolint docBlame]
-noncomputable def uniformVoter (V : Type*) [Fintype V] [Nonempty V] : PMF V :=
-  PMF.ofFintype (fun _ => (Fintype.card V : ℝ≥0∞)⁻¹) (by
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    exact ENNReal.mul_inv_cancel (by simp) (by simp))
-
 -- Random dictatorship: the first choice of a uniformly random voter.
 @[nolint docBlame]
 noncomputable def randomDictatorship [Fintype V] [Nonempty V] [Finite C] [Nonempty C]
     (σ : Profile C V) : PMF C :=
-  (uniformVoter V).map fun v => firstChoice (σ v)
+  (PMF.uniformFintype V).map fun v => firstChoice (σ v)
 
 -- The expected value of a function of random dictatorship's candidate.
 theorem sum_randomDictatorship_mul [Fintype V] [Nonempty V] [Fintype C] [Nonempty C]
@@ -141,7 +136,7 @@ theorem sum_randomDictatorship_mul [Fintype V] [Nonempty V] [Fintype C] [Nonempt
     ∑ c, randomDictatorship σ c * x c =
       ∑ v, (Fintype.card V : ℝ≥0∞)⁻¹ * x (firstChoice (σ v)) := by
   classical
-  simp only [randomDictatorship, PMF.map_apply, uniformVoter, PMF.ofFintype_apply, tsum_fintype,
+  simp only [randomDictatorship, PMF.map_apply, PMF.uniformFintype_apply, tsum_fintype,
     Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun v _ => ?_
@@ -494,10 +489,11 @@ private theorem ratio_three [Fintype V] (f : Profile C V → C) {σ : Profile C 
     {d : PseudoMetric (V ⊕ C) ℝ} (hd : IsConsistent σ d) {k : ℝ} (hk0 : 0 < k) {y : C}
     (hx : socialCost d (f σ) = 3 * k) (hy : socialCost d y = k)
     (hk : ∀ c, k ≤ socialCost d c) :
-    (∀ ε > 0, (3 - ε) * ⨅ c, socialCost d c ≤ socialCost d (f σ)) ∧ 3 ≤ distortion f := by
+    (∀ ε > 0, 0 < ⨅ c, socialCost d c ∧ (3 - ε) * ⨅ c, socialCost d c ≤ socialCost d (f σ)) ∧
+      3 ≤ distortion f := by
   refine ⟨fun ε hε => ?_, ?_⟩
   · rw [iInf_socialCost_eq hy hk, hx]
-    nlinarith
+    exact ⟨hk0, by nlinarith⟩
   · refine le_iSup_of_le σ (le_iSup_of_le d (le_iSup_of_le hd ?_))
     rw [iInf_ofReal_socialCost (o := y) fun c => hy ▸ hk c, hx, hy]
     have hne : ENNReal.ofReal k ≠ 0 := by simpa using hk0
@@ -512,7 +508,8 @@ private theorem sum_two [Fintype C] [DecidableEq C] {a b : C} (hab : a ≠ b)
     (hu : (univ : Finset C) = {a, b}) (x : C → ℝ≥0∞) : ∑ c, x c = x a + x b := by
   rw [hu, Finset.sum_pair hab]
 
-/-- **No deterministic voting rule has metric distortion below three.** Let $V$ be a finite set
+/-- **No deterministic rule on two candidates and an even number of voters has distortion below 3.**
+Let $V$ be a finite set
 of voters, of even positive size, and $C$ a set of two candidates. A pseudometric $d$ on the
 disjoint union $V \sqcup C$ places the voters and candidates, and a ranking profile $\sigma$, in
 which each voter $v$ ranks the candidates by a strict total order $\succ_v$, is consistent with
@@ -522,7 +519,8 @@ $f(\sigma)$ for each profile, and its distortion $\mathrm{dist}(f)$ is the supre
 profiles $\sigma$ and the pseudometrics $d$ consistent with them, of
 $\mathrm{SC}(f(\sigma), d) / \min_c \mathrm{SC}(c, d)$, in $[0, \infty]$, with $0/0 = 1$ and
 $x/0 = \infty$ for $x > 0$. Then for every deterministic voting rule $f$ and every
-$\varepsilon > 0$ there are a profile $\sigma$ and a pseudometric $d$ consistent with it for which
+$\varepsilon > 0$ there are a profile $\sigma$ and a pseudometric $d$ consistent with it, with
+$\min_c \mathrm{SC}(c, d) > 0$, for which
 $\mathrm{SC}(f(\sigma), d) \ge (3 - \varepsilon) \min_c \mathrm{SC}(c, d)$, and
 $\mathrm{dist}(f) \ge 3$.
 
@@ -537,7 +535,7 @@ approaches $3$ as $\varepsilon \to 0$. -/
 theorem three_le_distortion [Fintype V] (hV : Even (Fintype.card V))
     (hV0 : 0 < Fintype.card V) (hC : Nat.card C = 2) (f : Profile C V → C) :
     (∀ ε > 0, ∃ (σ : Profile C V) (d : PseudoMetric (V ⊕ C) ℝ), IsConsistent σ d ∧
-        (3 - ε) * ⨅ c, socialCost d c ≤ socialCost d (f σ)) ∧
+        0 < ⨅ c, socialCost d c ∧ (3 - ε) * ⨅ c, socialCost d c ≤ socialCost d (f σ)) ∧
       3 ≤ distortion f := by
   classical
   have : Finite C := Nat.finite_of_card_ne_zero (by omega)
@@ -663,7 +661,8 @@ private theorem two_le_randomizedDistortion [Fintype V] [Fintype C] (hV : Even (
   rw [this, hp] at hs
   norm_num at hs
 
-/-- **Random dictatorship has metric distortion 3 - 2/n.** Let $V$ be a finite nonempty set of
+/-- **With at least two candidates, random dictatorship has metric distortion 3 - 2/n.** Let $V$
+be a finite nonempty set of
 $n$ voters and $C$ a finite set of at least two candidates. A pseudometric $d$ on the disjoint
 union $V \sqcup C$ places the voters and candidates, and a ranking profile $\sigma$, in which each
 voter $v$ ranks the candidates by a strict total order $\succ_v$, is consistent with $d$ if
