@@ -65,9 +65,11 @@ theorem_wanted maximumLikelihoodSupertree_rate {n : ℕ} (_hn : 4 ≤ n) {g : �
     (P : (S : Finset (Fin n)) → BoundedTree (Fin n) g → Measure (BoundedTree S g))
     (_hlaw : ∀ S T, P S T = (ν S).withDensity (fun y => ENNReal.ofReal (p S T y)))
     (_hprob : ∀ S T, IsProbabilityMeasure (P S T))
-    (_hident : ∀ (S : Finset (Fin n)) (T : BoundedTree (Fin n) g), 0 < SplitTree.bhv (SplitTree.restrict T₀.val S)
+    (_hident : ∀ (S : Finset (Fin n)) (T : BoundedTree (Fin n) g),
+      0 < SplitTree.bhv (SplitTree.restrict T₀.val S)
         (SplitTree.restrict T.val S) → 0 < klDiv (P S T₀) (P S T))
-    (_hlip : ∀ (S : Finset (Fin n)) (T : BoundedTree (Fin n) g), ∃ R > (0 : ℝ), ∃ M > (0 : ℝ), ∀ U V : BoundedTree (Fin n) g,
+    (_hlip : ∀ (S : Finset (Fin n)) (T : BoundedTree (Fin n) g),
+      ∃ R > (0 : ℝ), ∃ M > (0 : ℝ), ∀ U V : BoundedTree (Fin n) g,
       SplitTree.bhv T.val U.val < R → SplitTree.bhv T.val V.val < R → ∀ y,
         |Real.log (p S U y) - Real.log (p S V y)| ≤ M * SplitTree.bhv U.val V.val)
     {a r m : ℝ} (_ha : 0 < a) (_hr : 0 < r) (_hm : 2 ≤ m)
@@ -76,7 +78,8 @@ theorem_wanted maximumLikelihoodSupertree_rate {n : ℕ} (_hn : 4 ≤ n) {g : �
         (SplitTree.restrict T.val S) ^ m) ≤ klDiv (P S T₀) (P S T))
     (E : (k : ℕ) → ((i : Fin k) → BoundedTree (L i) g) → BoundedTree (Fin n) g)
     (_hE : ∀ k, Measurable (E k))
-    (_hMLE : ∀ (k : ℕ) (x : (i : Fin k) → BoundedTree (L i) g) (T : BoundedTree (Fin n) g), (∑ i : Fin k, Real.log (p (L i) T (x i))) ≤
+    (_hMLE : ∀ (k : ℕ) (x : (i : Fin k) → BoundedTree (L i) g) (T : BoundedTree (Fin n) g),
+      (∑ i : Fin k, Real.log (p (L i) T (x i))) ≤
       ∑ i : Fin k, Real.log (p (L i) (E k x) (x i))) :
     ∀ δ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ N > 0, ∀ k ≥ N,
       1 - δ ≤ (Measure.pi (fun i : Fin k => P (L i) T₀)).real
