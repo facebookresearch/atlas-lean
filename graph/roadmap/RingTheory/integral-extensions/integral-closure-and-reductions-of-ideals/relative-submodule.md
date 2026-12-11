@@ -17,4 +17,4 @@ is integral over $I$ as well.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 00H4](https://stacks.math.columbia.edu/tag/00H4), submodule and multiplication assertions; [versioned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L8398-L8419).
+- The Stacks Project Authors, [Tag 00H4](https://stacks.math.columbia.edu/tag/00H4), submodule and multiplication assertions; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.

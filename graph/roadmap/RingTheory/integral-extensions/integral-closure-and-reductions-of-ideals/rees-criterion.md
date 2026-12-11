@@ -23,4 +23,4 @@ For the implication from integrality of $xt$ to the equation for $x$, see [Polyn
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 00H3](https://stacks.math.columbia.edu/tag/00H3), graded criterion and proof; [versioned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L8364-L8396).
+- The Stacks Project Authors, [Tag 00H3](https://stacks.math.columbia.edu/tag/00H3), graded criterion and proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
