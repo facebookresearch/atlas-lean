@@ -409,11 +409,11 @@ noncomputable def mixture {κ : Type*} [Fintype κ] (C : κ → CopulaLaw ι)
     simp only [sum_apply, smul_apply, smul_eq_mul, measure_univ, mul_one]
     exact_mod_cast hw⟩
   uniform i := by
-    refine ⟨measurable_pi_apply i, ?_⟩
-    rw [← Measure.mapₗ_apply_of_measurable (measurable_pi_apply i), map_sum]
-    have h (k : κ) := ((C k).uniform i).map_eq
-    simp only [map_smul, Measure.mapₗ_apply_of_measurable (measurable_pi_apply i), h]
-    rw [← Finset.sum_smul, show (∑ k, (w k : ℝ≥0∞)) = 1 by exact_mod_cast hw, one_smul]
+    refine ⟨measurable_pi_apply i, Measure.ext fun s hs => ?_⟩
+    rw [Measure.map_apply (measurable_pi_apply i) hs]
+    have h (k : κ) := ((C k).uniform i).measure_preimage hs.nullMeasurableSet
+    have hw' : (∑ k, (w k : ℝ≥0∞)) = 1 := by exact_mod_cast hw
+    simp only [sum_apply, smul_apply, smul_eq_mul, h, ← Finset.sum_mul, hw', one_mul]
 
 /-- For a finite collection of copula laws, nonnegative weights summing to one, and any cube
 point `u`, the mixture CDF at `u` is the weighted sum of component CDFs there.
