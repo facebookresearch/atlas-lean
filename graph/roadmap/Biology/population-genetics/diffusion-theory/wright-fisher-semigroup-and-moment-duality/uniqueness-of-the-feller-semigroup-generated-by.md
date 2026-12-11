@@ -2,12 +2,12 @@
 
 Let $(Q_t)$ be a strongly continuous positive contraction semigroup on $C[0, 1]$ whose generator $B$ extends $(\mathcal{L}_0, \text{polynomials})$, with $\mathcal{L}_0 = \frac{1}{2} x(1 - x) \frac{d^2}{dx^2}$. Then $Q_t = P_t$, the neutral Wright–Fisher semigroup.
 
-By [the necessity half of the Hille–Yosida theorem](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md), $\lambda - B$ is injective for $\lambda > 0$ and $(\lambda - B)^{-1}$ is the Laplace transform of $(Q_t)$. Since $\lambda - \mathcal{L}_0$ has dense range on the polynomials, as [the polynomials form a core](polynomials-form-a-core-for-the-neutral-wf-semig.md), $B$ is the closure of $\mathcal{L}_0$. So the resolvents of $(Q_t)$ and $(P_t)$ coincide, and by uniqueness of the Laplace transform so do the semigroups. The sufficiency direction of the Hille–Yosida theorem is not used.
+By [the necessity half of the Hille–Yosida theorem](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/laplace-resolvent-of-contraction-semigroups.md), $\lambda - B$ is injective for $\lambda > 0$ and $(\lambda - B)^{-1}$ is the Laplace transform of $(Q_t)$. Since $\lambda - \mathcal{L}_0$ has dense range on the polynomials, as [the polynomials form a core](polynomials-form-a-core-for-the-neutral-wf-semig.md), $B$ is the closure of $\mathcal{L}_0$. So the resolvents of $(Q_t)$ and $(P_t)$ coincide, and by uniqueness of the Laplace transform so do the semigroups. The sufficiency direction of the Hille–Yosida theorem is not used.
 
 ## Depends on
 
 - [Polynomials form a core for the neutral Wright–Fisher semigroup](polynomials-form-a-core-for-the-neutral-wf-semig.md)
-- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md)
+- [Laplace resolvent of a contraction semigroup](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/laplace-resolvent-of-contraction-semigroups.md)
 
 ## Expansion
 
