@@ -57,6 +57,8 @@ at `i + π`) are helpers, with `--` comments.
   `R ≥ 0`, `S(0) = S₀`, `S` differentiable with `Ṡ = -R` (from the right at `0`), and a discounted
   cash flow integrable on `(0, ∞)`, whose integral is the present value. The stock is not required
   to stay nonnegative.
+* The source's stock stays between `0` and `S₀` on its feasible paths, while the page, and so the
+  model, leave the stock unconstrained; the model therefore asks `g' < 0` at every stock.
 * The source's bounds are `i + π > θ̂* > c` and `i + π > θ̂ > c` for a constant `c < 0`, where `θ̂`
   is the growth rate of its sales tax factor. For a constant `θ̂*` the lower bound `θ̂* > c` holds
   for every real `θ̂*`, and for a constant sales tax factor the second bound reads `i + π > 0`. The
@@ -95,10 +97,11 @@ discount rate exceeds the growth rate of the cash flow tax factor: $i + \pi > \h
 Source: introduced here, for the resource owner of H.-W. Sinn, "Public policies against global
 warming: a supply side approach", *International Tax and Public Finance* 15(4) (2008), 360–394 (read
 in the publisher's version), Section 3.1 (p. 366), Section 3.3 (p. 370), Section 5, (13) and (15)
-(pp. 377–379), and the Appendix (p. 389), which is stated there with a sales tax factor $\theta(t)$
-that may vary over time and under the bounds $i + \pi > \hat\theta^* > c$ and
+(pp. 377–379), and the Appendix (pp. 389–390), which is stated there with a sales tax factor
+$\theta(t)$ that may vary over time, under the bounds $i + \pi > \hat\theta^* > c$ and
 $i + \pi > \hat\theta > c$ for a constant $c < 0$, where $\hat\theta$ is the growth rate of
-$\theta(t)$. -/
+$\theta(t)$, and with $g' < 0$ for the stock in situ, which stays between $0$ and $S_0$ on its
+feasible paths. -/
 structure ResourceTaxModel where
   /-- The initial stock in situ. -/
   S₀ : ℝ
@@ -146,9 +149,12 @@ noncomputable def discountedCashFlow (R S : ℝ → ℝ) (u : ℝ) : ℝ :=
   M.θstar₀ * (M.θ * M.P u * R u - M.g (S u) * R u) * Real.exp (-M.discountRate * u)
 
 /-- **Extraction plan of the resource owner.** In the resource owner's model under cash flow and
-sales taxes, an *extraction plan* is a pair of an extraction path $R$ and a stock path $S$ with
-$R(t) \ge 0$ for $t \ge 0$, $S(0) = S_0$, and $\dot S = -R$ on $[0, \infty)$ (the stock being
-differentiable there, from the right at $0$), whose discounted cash flow
+sales taxes, the owner of a stock of carbon in situ with initial value $S_0$ faces the consumer
+price path $P$, the unit extraction cost $g(S)$ at the stock $S$, the interest rate $i$, the
+expropriation hazard $\pi$, a cash flow tax factor $\theta^*(t) = \theta^*(0)\, e^{\hat\theta^* t}$
+and the sales tax factor $\theta$. An *extraction plan* is a pair of an extraction path $R$ and a
+stock path $S$ with $R(t) \ge 0$ for $t \ge 0$, $S(0) = S_0$, and $\dot S = -R$ on $[0, \infty)$
+(the stock being differentiable there, from the right at $0$), whose discounted cash flow
 $$u \mapsto \theta^*(0)\bigl(\theta P(u) R(u) - g(S(u)) R(u)\bigr)\,
   e^{-(i + \pi - \hat\theta^*) u}$$
 is integrable on $(0, \infty)$.
@@ -178,8 +184,11 @@ theorem discountedCashFlow_eq (R S : ℝ → ℝ) (u : ℝ) :
 noncomputable def presentValue (R S : ℝ → ℝ) : ℝ := ∫ u in Ioi 0, M.discountedCashFlow R S u
 
 /-- **Optimal extraction plan of the resource owner.** In the resource owner's model under cash
-flow and sales taxes, an extraction plan $(R, S)$ is *optimal*, solving the owner's problem, if it
-maximizes the present value of the taxed cash flow,
+flow and sales taxes, the owner faces the consumer price path $P$, the unit extraction cost $g(S)$
+at the stock $S$, the interest rate $i$, the expropriation hazard $\pi$, a cash flow tax factor
+$\theta^*(t) = \theta^*(0)\, e^{\hat\theta^* t}$ and the sales tax factor $\theta$. An extraction
+plan $(R, S)$, of an extraction path $R$ and a stock path $S$, is *optimal*, solving the owner's
+problem, if it maximizes the present value of the taxed cash flow,
 $$\int_0^\infty \theta^*(0)\bigl(\theta P(u) R(u) - g(S(u)) R(u)\bigr)\,
   e^{-(i + \pi - \hat\theta^*) u}\, du,$$
 among all extraction plans.
@@ -193,7 +202,9 @@ def IsOptimal (R S : ℝ → ℝ) : Prop :=
   M.IsAdmissible R S ∧ ∀ R' S', M.IsAdmissible R' S' → M.presentValue R' S' ≤ M.presentValue R S
 
 /-- **Current-value Hamiltonian of the resource owner.** In the resource owner's model under cash
-flow and sales taxes, the current-value Hamiltonian at time $t$, for extraction $R$, stock $S$ and
+flow and sales taxes, the owner faces the consumer price path $P$, the unit extraction cost $g(S)$
+at the stock $S$, a cash flow tax factor with value $\theta^*(0)$ at time $0$ and the sales tax
+factor $\theta$. The current-value Hamiltonian at time $t$, for extraction $R$, stock $S$ and
 shadow price $\lambda$, is
 $$H = \theta^*(0)\bigl(\theta P(t) R - g(S) R\bigr) - \lambda R.$$
 
@@ -205,9 +216,12 @@ noncomputable def hamiltonian (t R S lam : ℝ) : ℝ :=
   M.θstar₀ * (M.θ * M.P t * R - M.g S * R) - lam * R
 
 /-- **Stationarity system of the resource owner.** In the resource owner's model under cash flow and
-sales taxes, a path $(R, S, \lambda)$ of extraction, stock and shadow price satisfies the
-*stationarity system* on a set $U$ of times if, at every $t \in U$, the stationarity condition and
-the canonical equation hold:
+sales taxes, the owner faces the consumer price path $P$, the unit extraction cost $g(S)$ at the
+stock $S$, with derivative $g'$, the interest rate $i$, the expropriation hazard $\pi$, a cash flow
+tax factor $\theta^*(t) = \theta^*(0)\, e^{\hat\theta^* t}$ and the sales tax factor $\theta$. A
+path $(R, S, \lambda)$ of extraction, stock and shadow price satisfies the *stationarity system* on
+a set $U$ of times if, at every $t \in U$, the stationarity condition and the canonical equation
+hold:
 $$\lambda = \theta^*(0)\bigl(\theta P - g(S)\bigr), \qquad
   \dot\lambda = (i + \pi - \hat\theta^*)\lambda + \theta^*(0)\, g'(S)\, R,$$
 the shadow price being differentiable at $t$.
@@ -222,13 +236,15 @@ def IsStationaryOn (R S lam : ℝ → ℝ) (U : Set ℝ) : Prop :=
     HasDerivAt lam ((M.i + M.π - M.θhatStar) * lam t + M.θstar₀ * deriv M.g (S t) * R t) t
 
 /-- **Transversality condition of the resource owner.** In the resource owner's model under cash
-flow and sales taxes, a stock path $S$ and a shadow price path $\lambda$ satisfy the
-*transversality condition* if
+flow and sales taxes, the owner discounts at the interest rate $i$ plus the expropriation hazard
+$\pi$ and faces a cash flow tax factor $\theta^*(t) = \theta^*(0)\, e^{\hat\theta^* t}$. A stock
+path $S$ and a shadow price path $\lambda$ satisfy the *transversality condition* if
 $$\lim_{t \to \infty} \theta^*(0)\, S(t)\, \lambda(t)\, e^{-(i + \pi - \hat\theta^*) t} = 0.$$
 
 Source: H.-W. Sinn, "Public policies against global warming: a supply side approach",
 *International Tax and Public Finance* 15(4) (2008), 360–394 (read in the publisher's version),
-Appendix, (A.5) (p. 389). -/
+Appendix, (A.5) (p. 389), which is stated there as one of the necessary conditions for an optimum
+of the owner's problem, in its model with a sales tax factor that may vary over time. -/
 def IsTransversal (S lam : ℝ → ℝ) : Prop :=
   Tendsto (fun t => M.θstar₀ * S t * lam t * Real.exp (-(M.i + M.π - M.θhatStar) * t)) atTop
     (𝓝 0)
@@ -262,10 +278,13 @@ private theorem deriv_P_eq {R S lam : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen U)
   exact mul_left_cancel₀ (mul_pos hθ0 hθ).ne' key
 
 /-- **Hotelling arbitrage conditions under resource taxes.** In the resource owner's model under
-cash flow and sales taxes, with the constant sales tax factor $\theta \in (0, 1]$, let a path
-$(R, S, \lambda)$ satisfy the stationarity system on an open set $U$ of times, for instance an
-open interval, at every point of which $P$ is differentiable, $S$ is differentiable with
-$\dot S = -R$, and $\theta P - g(S) \ne 0$. Then at every $t \in U$:
+cash flow and sales taxes, the owner faces the consumer price path $P$, the unit extraction cost
+$g(S)$ at the stock $S$, the interest rate $i$, the expropriation hazard $\pi$, a cash flow tax
+factor $\theta^*(t) = \theta^*(0)\, e^{\hat\theta^* t}$ and the constant sales tax factor
+$\theta \in (0, 1]$. Let a path $(R, S, \lambda)$ of extraction, stock and shadow price satisfy the
+stationarity system on an open set $U$ of times, for instance an open interval, at every point of
+which $P$ is differentiable, $S$ is differentiable with $\dot S = -R$, and $\theta P - g(S) \ne 0$.
+Then at every $t \in U$:
 $$i + \pi - \hat\theta^* = \frac{\dot P}{P - g(S)/\theta}.$$
 Moreover, at every $t \in U$:
 1. without a sales tax ($\theta = 1$), $i + \pi - \hat\theta^* = \dot P/(P - g(S))$;
@@ -327,10 +346,11 @@ theorem hotelling_arbitrage {R S lam : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen U
 /-! ### The neutral growth rate of an ad valorem tax -/
 
 /-- **The neutral growth rate of an ad valorem carbon tax.** In the resource owner's model under
-cash flow and sales taxes, consider instead an ad valorem tax at the rate $\tau(t) \in (0, 1)$ on
-the consumer price $P(t) > 0$, so that the producer price is $p = P(1 - \tau)$, and let $P$ and
-$\tau$ be differentiable at a time $t$, with $p - g(S) \ne 0$ for the stock $S$ at that time.
-Write $\hat x = \dot x / x$ for growth rates.
+cash flow and sales taxes, the owner faces the unit extraction cost $g(S)$ at the stock $S$, the
+interest rate $i$ and the expropriation hazard $\pi$. Consider instead an ad valorem tax at the
+rate $\tau(t) \in (0, 1)$ on the consumer price $P(t) > 0$, so that the producer price is
+$p = P(1 - \tau)$, and let $P$ and $\tau$ be differentiable at a time $t$, with $p - g(S) \ne 0$
+for the stock $S$ at that time. Write $\hat x = \dot x / x$ for growth rates.
 
 1. If the producer price satisfies the arbitrage condition $i + \pi = \dot p/(p - g(S))$, then
    $\hat P = (i + \pi)\bigl(1 - g(S)/(P(1 - \tau))\bigr) + \dot\tau/(1 - \tau)$.
@@ -340,7 +360,8 @@ Write $\hat x = \dot x / x$ for growth rates.
 Source: H.-W. Sinn, "Public policies against global warming: a supply side approach",
 *International Tax and Public Finance* 15(4) (2008), 360–394 (read in the publisher's version),
 Section 5, (17) and (18) (pp. 379–380), and the Appendix, "Derivation of (18)", (A.11)–(A.17)
-(p. 391). -/
+(p. 391), which are stated there at every time along the paths of extraction, stock and consumer
+price that would prevail without the tax, which a neutral tax leaves unchanged. -/
 theorem neutral_ad_valorem_growth {τ : ℝ → ℝ} {Sₜ t : ℝ} (hP : 0 < M.P t) (hτ : τ t ∈ Ioo 0 1)
     (hPd : DifferentiableAt ℝ M.P t) (hτd : DifferentiableAt ℝ τ t)
     (hne : M.P t * (1 - τ t) - M.g Sₜ ≠ 0)
