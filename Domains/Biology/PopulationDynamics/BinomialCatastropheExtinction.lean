@@ -34,6 +34,8 @@ simulation or floating-point arithmetic.
 
 @[expose] public section
 
+open scoped NNReal ENNReal
+
 namespace BinomialCatastrophe
 
 noncomputable section
@@ -139,14 +141,16 @@ private lemma table_checks (s : List ℕ) (hs : s ∈ states) :
       (1 - 19 / 20) * cert s ≤ hold (1 / 32) s := by
   simp only [states, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with h | h | h | h | h | h | h | h | h | h | h <;> subst s <;>
-    norm_num [cert, value, states, hold, continuation, rates, insertSize, weights, List.reverse_cons]
+    norm_num [cert, value, states, hold, continuation, rates, insertSize, weights,
+      List.reverse_cons]
 
 private lemma cert_nonneg (s : List ℕ) : 0 ≤ cert s := by
   by_cases h : s ∈ states
   · exact (table_checks s h).1
   · simp [cert, h]
 
-private lemma continuation_zero (s : List ℕ) : continuation (1 / 32) (1 / 2) (fun _ => 0) s = 0 := by
+private lemma continuation_zero (s : List ℕ) :
+    continuation (1 / 32) (1 / 2) (fun _ => 0) s = 0 := by
   simpa using continuation_scale (1 / 32) (1 / 2) 0 (fun _ => 0) s
 
 /-- In the two-child model with birth rate `1/32`, unit catastrophe rate, retention probability
@@ -163,27 +167,26 @@ theorem lower_lt_binaryTreeMean : ENNReal.ofReal (724 / 355) <
     · exact (table_checks s h).2.1
     · have hm := continuation_mono (a := fun _ => 0) (b := cert) cert_nonneg s
       rw [continuation_zero] at hm
-      rw [cert, if_neg h]
+      rw [cert, ite_eq_right h]
       exact add_nonneg (by unfold hold; positivity) hm
   have hr (s : List ℕ) : (1 - 19 / 20) * cert s ≤ hold (1 / 32) s := by
     by_cases h : s ∈ states
     · exact (table_checks s h).2.2
-    · rw [cert, if_neg h, mul_zero]; unfold hold; positivity
+    · rw [cert, ite_eq_right h, mul_zero]; unfold hold; positivity
   have hn := ProbabilityTheory.one_sub_pow_mul_le_reward_iterate _ continuation_mono
     (fun c _ v s => continuation_scale _ _ c v s) _ cert (d := 19 / 20) (by norm_num) (by norm_num)
     hw hr 270 [1]
+  have hp : (19 / 20 : ℝ) ^ 270 ≤ (1 / 2 : ℝ) ^ 18 := by
+    rw [show 270 = 15 * 18 by decide, pow_mul]
+    exact pow_le_pow_left₀ (by norm_num) (by norm_num) 18
   have ht : (724 / 355 : ℝ) < (1 - (19 / 20 : ℝ) ^ 270) * cert [1] := by
-    norm_num [cert, states, value]
-  have hx := ht.trans_le hn
-  have hpos := (by norm_num : (0 : ℝ) < 724 / 355).trans hx
-  have hlt : ENNReal.ofReal (724 / 355) < ENNReal.ofReal
-      ((fun (v : List ℕ → ℝ) s => hold (1 / 32) s + continuation (1 / 32) (1 / 2) v s)^[270]
-        (fun _ => 0) [1]) := by
-    apply lt_of_not_ge
-    intro h
-    have hh := ENNReal.toReal_mono ENNReal.ofReal_ne_top h
-    rw [ENNReal.toReal_ofReal hpos.le, ENNReal.toReal_ofReal (by norm_num)] at hh
-    exact (not_le_of_gt hx) hh
+    have hv : cert [1] = 159332 / 78125 := by norm_num [cert, states, value]
+    rw [hv]
+    calc
+      (724 / 355 : ℝ) < (1 - (1 / 2 : ℝ) ^ 18) * (159332 / 78125) := by norm_num
+      _ ≤ _ := mul_le_mul_of_nonneg_right (sub_le_sub_left hp 1) (by norm_num)
+  have hlt := (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by norm_num : (0 : ℝ) ≤ 724 / 355)).2
+    (ht.trans_le hn)
   unfold binaryTreeMean
   push_cast
   exact hlt.trans_le (le_iSup _ 270)
@@ -198,12 +201,15 @@ inequality for the growth process in §2.3 is derived here. -/
 theorem logarithmic_expression_lt_binaryTreeMean :
     ENNReal.ofReal ((2795 / 11) * Real.log (1376 / 1365)) <
       binaryTreeMean (1 / 32) ⟨1 / 2, by constructor <;> norm_num⟩ := by
-  have he := Real.sum_le_exp_of_nonneg (x := (724 / 355) * (11 / 2795)) (by norm_num) 4
+  have he := Real.sum_le_exp_of_nonneg (x := 7964 / 992225) (by norm_num) 4
   norm_num [Finset.sum_range_succ, Nat.factorial] at he
-  have hl : Real.log (1376 / 1365) < (724 / 355) * (11 / 2795) :=
-    (Real.log_lt_iff_lt_exp (by norm_num)).2 (lt_of_lt_of_le (by norm_num) he)
-  apply lt_of_le_of_lt (ENNReal.ofReal_le_ofReal _) lower_lt_binaryTreeMean
-  linarith
+  have hl : Real.log (1376 / 1365) < 7964 / 992225 := by
+    apply (Real.log_lt_iff_lt_exp (by norm_num)).2
+    calc
+      (1376 / 1365 : ℝ) < 2954184220106518447 / 2930567645614171875 := by norm_num
+      _ ≤ _ := he
+  exact (ENNReal.ofReal_le_ofReal (by linarith only [hl] :
+    (2795 / 11) * Real.log (1376 / 1365) ≤ 724 / 355)).trans_lt lower_lt_binaryTreeMean
 
 end
 
