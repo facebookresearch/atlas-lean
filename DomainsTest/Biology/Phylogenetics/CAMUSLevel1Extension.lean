@@ -47,4 +47,22 @@ example : displayedScore constraint [ac_bd] (optimize constraint [ac_bd]) = 1 �
     ∀ es, displayedScore constraint [ac_bd] es ≤ 1 := by
   exact ⟨by decide, fun es => displayedScore_le_length constraint [ac_bd] es⟩
 
+-- A donor at its own nonroot target is the ghost-lineage case of equation (5).
+example : hanging true [false, true] [false, true] [false, true, true, false] =
+    [[false, true, false], [false, true, true, true], [false, true, true, false]] := by decide
+example : arcScore constraint [ac_bd] ([false, true], [false, true, true, false]) = 1 := by
+  decide
+
+private def twoGalls : FreeMagma Nat :=
+  (((.of 0 * .of 1) * (.of 2 * .of 3)) * ((.of 4 * .of 5) * (.of 6 * .of 7)) : FreeMagma Nat)
+
+private def disjointArcs : List (List Bool × List Bool) :=
+  [([false, false, false], [false, true, false]), ([true, false, false], [true, true, false])]
+
+-- Four switches, two distinct quartets, three observations. Counting trees instead of
+-- observations, or ignoring the multiplicity of AC|BD, gives the wrong score.
+example : displayedScore twoGalls [ac_bd, ac_bd, (4, 6, 5, 7)] disjointArcs = 3 := by decide
+example : (disjointArcs.map (arcScore twoGalls [ac_bd, ac_bd, (4, 6, 5, 7)])).sum = 3 := by
+  decide
+
 end Phylogenetics.CAMUS.Test
