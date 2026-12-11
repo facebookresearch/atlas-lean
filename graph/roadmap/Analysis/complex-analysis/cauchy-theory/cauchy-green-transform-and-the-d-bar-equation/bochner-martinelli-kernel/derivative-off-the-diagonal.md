@@ -16,7 +16,7 @@ Here $\bar\partial f=\sum_j(\partial f/\partial\bar\zeta_j)\,d\bar\zeta_j$, and 
 ## Proof depends on
 
 - [Coordinate Wedge](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/coordinate-wedge.md): all the unbarred differentials already occur. In differentiating a coefficient only the barred coordinate omitted from that summand contributes.
-- [Bar Deriv Along](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md): the sum of those barred derivatives is $n/\|\zeta-z\|^{2n}-n\sum_k|\zeta_k-z_k|^2/\|\zeta-z\|^{2n+2}=0$.
+- [Leibniz rule for Wirtinger derivatives](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): apply the product rule to $f$ times each kernel coefficient; the sum of the differentiated kernel coefficients is $n/\|\zeta-z\|^{2n}-n\sum_k|\zeta_k-z_k|^2/\|\zeta-z\|^{2n+2}=0$.
 
 ## Sources
 

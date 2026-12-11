@@ -9,11 +9,16 @@ $$\int_{\partial B_r(z)}\omega(\zeta,z)=1.$$
 - [The Bochner–Martinelli differential form](bochner-martinelli-form.md)
 - [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Trace](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/trace.md)
+- [Outward-first orientation of the boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/outward-first-boundary-orientation.md): prepend an outward normal to a positively oriented tangent basis.
 
 ## Proof depends on
 
 - [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): on the sphere replace $\|\zeta-z\|^{-2n}$ by $r^{-2n}$, then apply Stokes separately to the real and imaginary parts of the resulting smooth numerator form on the whole ball.
 - [Coordinate Wedge](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/coordinate-wedge.md): the derivative of each numerator term yields the ordered full wedge, hence $(2i)^n$ times the real volume form. The $n$ terms and $\operatorname{vol} B_r=\pi^n r^{2n}/n!$ give one.
+
+## Expansion
+
+Attach the real $2n$-dimensional ball volume $\pi^n r^{2n}/n!$ used to normalize the Stokes integral on p. 159.
 
 ## Sources
 

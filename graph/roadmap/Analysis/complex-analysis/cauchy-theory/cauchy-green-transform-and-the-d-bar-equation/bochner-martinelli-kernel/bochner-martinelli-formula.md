@@ -13,6 +13,7 @@ The boundary is positively oriented. In particular, for the same up-to-boundary 
 - [Bar Deriv Along](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md): smooth boundary is locally given by a smooth defining function with nonzero differential.
+- [Outward-first orientation of the boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/outward-first-boundary-orientation.md): this is the positive orientation on $\partial U$.
 
 ## Proof depends on
 
@@ -24,6 +25,10 @@ The boundary is positively oriented. In particular, for the same up-to-boundary 
 ## Expansion
 
 Attach the small-sphere remainder estimate on p. 159 and the application of local integrability to the shrinking-ball volume term in Theorem 5.1.1 and Exercise 5.1.1, pp. 157–159.
+
+## Related topics
+
+- [The Cauchy–Pompeiu formula](../cauchy-green-transform-bar-deriv.md): in one complex dimension the kernel is $d\zeta/(2\pi i(\zeta-z))$; for data supported inside $U$ the boundary term vanishes. The linked result is for compactly supported $C^1$ data on the plane.
 
 ## Sources
 
