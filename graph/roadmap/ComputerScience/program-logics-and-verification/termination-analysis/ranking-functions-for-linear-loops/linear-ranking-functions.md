@@ -4,7 +4,7 @@ An affine function $\rho(x) = \vec\lambda \cdot x + \lambda_0$ on $\mathbb{Q}^n$
 
 $$\rho(x) \ge 0 \qquad\text{and}\qquad \rho(x) - \rho(x') \ge 1 .$$
 
-It is an LRF for the rational [linear-constraint loop](linear-constraint-loops.md) with transition polyhedra $Q_1, \dots, Q_k$ if it is an LRF for each $Q_i$, and for the corresponding integer loop if it is an LRF for each $I(Q_i)$. The existence of an LRF implies that the loop terminates from every initial state; the converse fails. Requiring a decrease of at least $\delta$ for some $\delta > 0$ instead of $1$ gives the same existence problem. The decision problems $\mathrm{LinRF}(\mathbb{Q})$ and $\mathrm{LinRF}(\mathbb{Z})$ ask, for a multipath loop, whether it has an LRF as a rational loop, respectively as an integer loop.
+It is an LRF for the rational [linear-constraint loop](linear-constraint-loops.md) with transition polyhedra $Q_1, \dots, Q_k$ if it is an LRF for each $Q_i$, and for the corresponding integer loop if it is an LRF for each $I(Q_i)$.
 
 ## Expansion
 
