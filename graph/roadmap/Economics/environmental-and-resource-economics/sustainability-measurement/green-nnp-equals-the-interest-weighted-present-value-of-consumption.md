@@ -34,11 +34,13 @@ which is continuous. The [integral of a derivative on an ordered interval](../..
 
 This is the source's Proposition 2, the multiple-goods form of Weitzman's present-value equivalence of NNP. Its proof integrates this relation; part 2 states the boundary condition under which the integral equals $Y(t)/R$. The source calls the last integral wealth. In the augmented, non-autonomous economy, the same holds with augmented green NNP in place of $Y$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [One-sided unsustainability tests from net investment and green NNP](one-sided-unsustainability-tests.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
