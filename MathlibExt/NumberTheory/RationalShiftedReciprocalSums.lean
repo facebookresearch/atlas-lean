@@ -41,8 +41,8 @@ a nontrivial interval of sums at the next shift.
 
 ## References
 
-* V. Kovač and T. Tao, [*On several irrationality problems for Ahmes series*](https://arxiv.org/abs/2406.17593v4),
-  Acta Math. Hungar. **175** (2025), 572–608, Theorem 2.11 and §8 (a stronger result).
+* V. Kovač and T. Tao, *On several irrationality problems for Ahmes series*,
+  Acta Math. Hungar. **175** (2025), 572–608, arXiv:2406.17593, Theorem 2.11 and §8.
 * UnsolvedMath Contributors, record UM-30006798 (`EP-266`), ulamai/UnsolvedMath v1.8.0,
   CC BY 4.0.
 -/
@@ -632,16 +632,16 @@ private lemma rational_blocks : ∃ D : ℕ × ℕ → List ℕ,
   · exact hB t
 
 /--
-Resolved false: Kovač and Tao constructed a strictly increasing sequence of positive integers `a_k`
-with `∑ 1/a_k < ∞` such that every well-defined `∑ 1/(a_k + t)` with `t ∈ ℤ` is rational, so no `t ≥
-1` gives an irrational sum. erdosproblems.com/266 lists the problem as disproved.
+Resolved false: there is a sequence of positive integers $a_k$ with $\sum 1/a_k<\infty$ such that
+$\sum 1/(a_k+t)$ is rational for every integer $t\ge1$, so no $t\ge1$ gives an irrational sum
+(proved here). erdosproblems.com/266 records a negative answer by Kovač and Tao, with a strictly
+increasing sequence of positive integers $a_k$ for which $\sum 1/(a_k+t)$ converges to a rational
+number for every rational $t$ other than the $-a_k$.
 
-Source: T. F.
-Bloom, Erdős Problems, Problem #266, https://www.erdosproblems.com/266 (status DISPROVED (LEAN));
-resolution: V. Kovač and T. Tao, On several irrationality problems for Ahmes series,
-arXiv:2406.17593 (2024), abstract: there is a sequence (a_k) such that all well-defined sums ∑
-1/(a_k + t), t ∈ ℤ, are rational; erdosproblems.com/266: the sequence is strictly increasing,
-https://arxiv.org/abs/2406.17593.
+Source: T. F. Bloom, Erdős Problems, Problem #266, https://www.erdosproblems.com/266.
+
+Source: V. Kovač and T. Tao, On several irrationality problems for Ahmes series, Acta Math.
+Hungar. 175 (2025), 572–608, arXiv:2406.17593, abstract.
 -/
 public theorem existsShiftWithIrrationalReciprocalSum_refuted :
     ¬ existsShiftWithIrrationalReciprocalSum := by
