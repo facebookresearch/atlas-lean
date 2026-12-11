@@ -14,10 +14,10 @@ Here the word density refers to a distribution: no absolute continuity of $\mu$ 
 
 ## Proof depends on
 
-- [The full derivative of a distribution](../exists-fderiv-distribution.md): each transfer of a derivative to the test contributes a minus sign. The pairing is $(-1)^d\int P(x)\,\partial_1\cdots\partial_d\varphi(x)\,dx$.
-- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): insert $P(x)=\int\mathbf 1_{\{y_j<x_j\ \forall j\}}\,d\mu(y)$ and exchange integrals. The indicator is Borel and the absolute double integral is bounded by $\mu(\mathbb R^d)\int|\partial_1\cdots\partial_d\varphi|\,dx<\infty$.
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate successively over $x_j>y_j$. Each upper endpoint term vanishes by compact support, leaving a minus sign and evaluation at $y_j$. The $d$ signs cancel the distributional ones. Endpoints of these Lebesgue integrals do not affect the result, even when $\mu$ has atoms.
+- [The full derivative of a distribution](../exists-fderiv-distribution.md): transferring each coordinate derivative to the test function contributes a minus sign.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): interchanges integration over thresholds with integration against the probability law in the independent verification.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): compact support permits evaluating the integral over each upper ray at its finite lower endpoint.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=351), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.3.2, discussion of lower-orthant charge or probability and equation (11.3.3), pp. 341–342; distributional differentiation in §11.1.3, Definition 11.1.8, (11.1.9), p. 334. Ivrii states the density identity; the product-test-variable integration below is a verification.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=351), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.3.2, discussion of lower-orthant charge or probability and equation (11.3.3), pp. 341–342; distributional differentiation in §11.1.3, Definition 11.1.8, (11.1.9), p. 334. Ivrii states the density identity without giving the Fubini proof in this passage. The PR description verifies it on arbitrary smooth compactly supported tests.
