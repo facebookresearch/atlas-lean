@@ -1,6 +1,6 @@
 # Fixed-length catenary extremals
 
-The length constraint on a hanging chain introduces a multiplier in its energy. The resulting first integral determines the catenary profile, including at a horizontal tangent.
+These pages describe the hanging chain’s energy and fixed length, the first integral for a regular constrained extremum, and its hyperbolic-cosine profile.
 
 - [Energy and length of a hanging chain graph](energy-and-length-of-a-hanging-chain-graph.md)
 - [First integral for a length-constrained chain](first-integral-for-a-length-constrained-chain.md)
