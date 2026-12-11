@@ -1,21 +1,17 @@
 /-
 Copyright (c) Meta Platforms, Inc. and affiliates.
 All rights reserved.
-
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 module
-
 public import MathlibExt.Combinatorics.Digraph.PendantUnfolding
 public import Mathlib.Data.Multiset.Count
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Data.Fintype.Card
-
 /-!
 # Fold-up and stability of phylogenetic networks
-
 A representation separates the vertices that survive suppression in the path tree (the root,
 tree vertices and leaves) from the reticulations on the arcs between them. Each reticulation
 has a unique downstream tree vertex `t`: follow its unique outgoing arc until reaching `t`.
@@ -23,28 +19,20 @@ If at least two reduced arcs enter `t`, its sole parent is a reticulation, calle
 reticulation here. All other reticulations with this endpoint feed another reticulation. They
 are stored in `stack t`. This also represents non-compressed networks, with arbitrarily many
 levels of reticulation above a tree vertex.
-
 The vertices of the folded tree skeleton are the different pendant-tree shapes. The outgoing
 arcs of a shape are its children, with multiplicity, and a multiply entered shape has one
 terminal reticulation above it. The construction allows parallel arcs in the fold-up.
-
 References: K. T. Huber, V. Moulton, M. Steel and T. Wu, *Folding and unfolding phylogenetic
 trees and networks* (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5.
 -/
-
 @[expose] public section
-
 namespace StablePhylogenetics
-
 open DAGUnfolding
-
 universe u v
-
 /-- The number of reduced arcs from `u` to `t` in a finitely branching labelled DAG.
 Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def multiplicity {V X : Type*} (B : Branching V X) (u t : V) : ℕ := by
   classical exact (B.next u).count t
-
 /-- A routed presentation with taxon labels in `X` and tree vertices (including the root) in `V`.
 The multiset `dag.next u` counts the arcs out of `u` by their first downstream tree vertex `t`.
 The `i`th such arc enters `entry u t i`: `some h` is a stacked reticulation, `none` is the
@@ -54,34 +42,34 @@ or the terminal reticulation. `IsPhylogenetic` imposes the network and taxon con
 Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5;
 encoding by downstream tree vertices derived here. -/
 structure Network (V : Type u) (X : Type v) where
-  /-- Root and tree vertices with the suppressed arc destinations and optional taxon labels. -/
+  /-- Root and tree vertices with the suppressed arc destinations and optional taxon labels.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
   dag : Branching V (Option X)
-  /-- Distinguished root. -/
+  /-- Distinguished root.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
   root : V
-  /-- Reticulations above `t` whose child is another reticulation. -/
+  /-- Reticulations above `t` whose child is another reticulation.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
   stack : V → Type u
-  /-- The next reticulation down, `none` for the terminal reticulation above `t`. -/
+  /-- The next reticulation down, `none` for the terminal reticulation above `t`.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
   down : (t : V) → stack t → Option (stack t)
-  /-- Actual child selected by each distinct outgoing arc to the downstream tree vertex `t`. -/
+  /-- Actual child selected by each distinct outgoing arc to the downstream tree vertex `t`.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
   entry : (u t : V) → Fin (multiplicity dag u t) → Option (stack t)
-
 namespace Network
-
-variable {V W X : Type*} (N : Network V X)
-
 /-- Reachability of all tree vertices by a (possibly length-zero) path from the root; tracing
 intervening reticulation chains does not change the tree endpoints reachable along a path.
 Sources: Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
-def Rooted : Prop := ∀ v, Relation.ReflTransGen (fun a b => b ∈ N.dag.next a) N.root v
-
+def Rooted {V X : Type*} (N : Network V X)
+    : Prop := ∀ v, Relation.ReflTransGen (fun a b => b ∈ N.dag.next a) N.root v
 /-- Incoming arcs of the specified entry point above `t`: an arc out of a tree vertex, or the
 single outgoing arc of a stacked reticulation routed there. The terminal entry point is `none`.
 Sources: Derived from the arc incidences of Huber et al. (2016), §2,
 https://doi.org/10.1007/s00285-016-0993-5. -/
-abbrev Incoming (t : V) (z : Option (N.stack t)) :=
+abbrev Incoming {V X : Type*} (N : Network V X) (t : V) (z : Option (N.stack t)) :=
   (Σ u, {i : Fin (multiplicity N.dag u t) // N.entry u t i = z}) ⊕
     {h : N.stack t // N.down t h = z}
-
 /-- In a finite routed network the root reaches all tree vertices, has no incoming arcs and has
 at least two children. Other tree vertices have zero or at least two outgoing arcs. Labels give a
 bijection from leaves to `X`, which has at least two elements. No outgoing pair is parallel.
@@ -90,86 +78,106 @@ have at least two incoming arcs. Without a stack a terminal reticulation is inse
 when at least two arcs reach that endpoint, so its degree bound holds by construction.
 Sources: Huber et al. (2016), §2, definition of a phylogenetic network,
 https://doi.org/10.1007/s00285-016-0993-5. -/
-structure IsPhylogenetic : Prop where
+structure IsPhylogenetic {V X : Type*} (N : Network V X) : Prop where
+  /-- The set of tree vertices, including the root, is finite.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   finiteTree : Finite V
+  /-- Every tree vertex is reachable from the root.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   rooted : N.Rooted
+  /-- No arc enters the root.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   rootSource : ∀ u, N.root ∉ N.dag.next u
+  /-- The root has at least two outgoing arcs.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   rootFork : 2 ≤ (N.dag.next N.root).card
+  /-- No tree vertex has exactly one outgoing arc.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   noUnary : ∀ v, (N.dag.next v).card ≠ 1
+  /-- The unlabelled vertices are exactly the vertices with children.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   interior : ∀ v, N.dag.label v = none ↔ N.dag.next v ≠ 0
+  /-- Each taxon labels exactly one tree vertex.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   taxa : ∀ x, ∃! v, N.dag.label v = some x
+  /-- There are at least two distinct taxa.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   twoTaxa : Nontrivial X
+  /-- No two outgoing arcs of one tree vertex have the same immediate child.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   simple : ∀ u t, Function.Injective (N.entry u t)
+  /-- Only finitely many stacked reticulations feed each tree vertex.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   finiteStack : ∀ t, Finite (N.stack t)
+  /-- Following the unique child of a stacked reticulation terminates.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   terminates : ∀ t, WellFounded (fun b a : N.stack t => N.down t a = some b)
+  /-- Every stacked reticulation has at least two incoming arcs.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   branchingStack : ∀ t (h : N.stack t), Nontrivial (N.Incoming t (some h))
+  /-- If a stack exists above `t`, its terminal reticulation has at least two incoming arcs.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   branchingTerminal : ∀ t, Nonempty (N.stack t) → Nontrivial (N.Incoming t none)
-
 /-- A semi-resolved phylogenetic network satisfies all `IsPhylogenetic` conditions and its
 non-root tree vertices that are not leaves have exactly two outgoing arcs.
 Sources: Huber et al. (2016), §3 and Theorem 1, https://doi.org/10.1007/s00285-016-0993-5. -/
-structure SemiResolved : Prop extends N.IsPhylogenetic where
+structure SemiResolved {V X : Type*} (N : Network V X) : Prop extends N.IsPhylogenetic where
+  /-- Non-root, non-leaf tree vertices have precisely two outgoing arcs.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   binaryFork : ∀ v, v ≠ N.root → N.dag.label v = none → (N.dag.next v).card = 2
-
 /-- A network is compressed when no reticulation has another reticulation as its child:
 precisely the nonterminal (stacked) reticulations are absent.
 Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
-def Compressed : Prop := ∀ t, IsEmpty (N.stack t)
-
+def Compressed {V X : Type*} (N : Network V X) : Prop := ∀ t, IsEmpty (N.stack t)
 /-- The unfolding is the path tree rooted at the root, with unary reticulation chains suppressed
 and leaves retaining their taxon labels. Each outgoing arc, not just each endpoint, is unrolled.
 Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
-noncomputable def unfolding : Shape (Option X) := N.dag.unfold N.root
-
+noncomputable def unfolding {V X : Type*} (N : Network V X)
+    : Shape (Option X) := N.dag.unfold N.root
 /-- A rooted network is irreducible when two non-root tree vertices with isomorphic pendant
 unfoldings must coincide. At any path to a tree vertex `v` the remaining path tree depends only
 on the endpoint, so is `dag.unfold v`; equality compares unordered trees with labels.
 Sources: Huber et al. (2016), §4, identifiable pairs, https://doi.org/10.1007/s00285-016-0993-5. -/
-def Irreducible : Prop := ∀ v w, v ≠ N.root → w ≠ N.root →
+def Irreducible {V X : Type*} (N : Network V X) : Prop := ∀ v w, v ≠ N.root → w ≠ N.root →
   (N.dag.unfold v).Isomorphic (N.dag.unfold w) → v = w
-
 /-- Vertices `v,w` have the same set of immediate children if they enter exactly the same
 ports, distinguished by downstream tree vertex and actual first reticulation (if any).
 This compares actual child vertices, not the labels or unfolded shapes of their descendants.
 Sources: Huber et al. (2016), Theorem 1(iii), https://doi.org/10.1007/s00285-016-0993-5. -/
-def SameChildren (v w : V) : Prop := ∀ t z,
+def SameChildren {V X : Type*} (N : Network V X) (v w : V) : Prop := ∀ t z,
   (∃ i, N.entry v t i = z) ↔ ∃ j, N.entry w t j = z
-
 /-- Distinct non-leaf, non-root tree vertices cannot have the same set of immediate children.
 The non-leaf restriction matters: all leaves have empty child set.
 Sources: Huber et al. (2016), Theorem 1(iii) and its proof (ii) ⇒ (iii),
 https://doi.org/10.1007/s00285-016-0993-5; non-leaf restriction made explicit. -/
-def Separated : Prop := ∀ v w, v ≠ N.root → w ≠ N.root → N.dag.label v = none →
+def Separated {V X : Type*} (N : Network V X)
+    : Prop := ∀ v w, v ≠ N.root → w ≠ N.root → N.dag.label v = none →
   N.dag.label w = none → N.SameChildren v w → v = w
-
 /-- Two presentations are isomorphic if bijections of tree vertices and of each reticulation
 stack preserve the root, taxon labels, reduced arc multisets, stack exits and multiplicities of
 arcs into each stacked reticulation. Arcs into the terminal port are determined by subtraction
 from the total multiplicity to its endpoint. The vertex bijections therefore need not order arcs.
 Sources: Huber et al. (2016), §2, label- and multiplicity-preserving network isomorphism,
 https://doi.org/10.1007/s00285-016-0993-5. -/
-def Isomorphic (M : Network W X) : Prop :=
+def Isomorphic {V W X : Type*} (N : Network V X) (M : Network W X) : Prop :=
   ∃ (e : V ≃ W) (g : ∀ t, N.stack t ≃ M.stack (e t)), e N.root = M.root ∧
     (∀ t, N.dag.label t = M.dag.label (e t)) ∧
     (∀ t, (N.dag.next t).map e = M.dag.next (e t)) ∧
     (∀ t h, (N.down t h).map (g t) = M.down (e t) (g t h)) ∧
     ∀ u t h, Nat.card {i // N.entry u t i = some h} =
       Nat.card {j // M.entry (e u) (e t) j = some (g t h)}
-
 /-- The stack-free routing of any well-founded, finitely branching labelled skeleton rooted at
 `r`: each multiply entered vertex gets one reticulation with precisely those incoming arcs.
 No uniqueness of labels, simplicity, or binary branching is assumed in this construction.
 Sources: Huber et al. (2016), §3, subdivision and identification of incoming arcs,
 https://doi.org/10.1007/s00285-016-0993-5. -/
-def flat (B : Branching V (Option X)) (r : V) : Network V X where
+def flat {V X : Type*} (B : Branching V (Option X)) (r : V) : Network V X where
   dag := B
   root := r
   stack _ := PEmpty
   down _ := PEmpty.elim
   entry _ _ _ := none
-
 end Network
-
 /-- The fold-up of a canonically ordered MUL-tree `r` (in particular an `unfolding`). The tree
 vertices are the distinct pendant shapes occurring below `r`. From each shape, retain exactly
 one outgoing arc per child, with its multiplicity; insert one terminal reticulation above each
@@ -178,32 +186,27 @@ Sources: Huber et al. (2016), §3, quotient and subdivision description of `F`,
 https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def foldCanonical {X : Type*} (r : Shape (Option X)) : Network {s // r.Below s} X :=
   Network.flat r.foldedBranching ⟨r, .refl⟩
-
 /-- Fold an arbitrarily ordered presentation of a MUL-tree: first give isomorphic unordered
 labelled subtrees identical representatives, then form their multiplicity-preserving quotient
 and put a terminal reticulation above each multiply entered shape. Parallel arcs are retained.
 Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def fold {X : Type*} (r : Shape (Option X)) :
     Network {s // r.normalize.Below s} X := foldCanonical r.normalize
-
 namespace Network
-
-variable {V X : Type*} (N : Network V X)
-
 /-- A network is stable when it is isomorphic, preserving root, leaf labels and arc
 multiplicities, to the fold-up of its own unordered unfolding.
 Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
-def Stable : Prop := N.Isomorphic (fold N.unfolding)
-
-private noncomputable def project (hr : N.Rooted) (v : V) : {s // N.unfolding.Below s} :=
+def Stable {V X : Type*} (N : Network V X) : Prop := N.Isomorphic (fold N.unfolding)
+private noncomputable def project {V X : Type*} (N : Network V X)
+    (hr : N.Rooted) (v : V) : {s // N.unfolding.Below s} :=
   ⟨N.dag.unfold v, (N.dag.below_unfold_iff _ _).2 ⟨v, hr v, rfl⟩⟩
-
-private theorem project_onto (hr : N.Rooted) : Function.Surjective (N.project hr) := by
+private theorem project_onto {V X : Type*} (N : Network V X)
+    (hr : N.Rooted) : Function.Surjective (N.project hr) := by
   rintro ⟨s, hs⟩
   obtain ⟨v, _, hv⟩ := (N.dag.below_unfold_iff _ _).1 hs
   exact ⟨v, Subtype.ext hv⟩
-
-private theorem inj_iff_irreducible (hr : N.Rooted) : Function.Injective N.dag.unfold ↔
+private theorem inj_iff_irreducible {V X : Type*} (N : Network V X)
+    (hr : N.Rooted) : Function.Injective N.dag.unfold ↔
     N.Irreducible := by
   constructor
   · intro h v w _ _ he
@@ -219,7 +222,6 @@ private theorem inj_iff_irreducible (hr : N.Rooted) : Function.Injective N.dag.u
     apply h v w hv hw
     apply (Shape.isomorphic_iff_normalize_eq ..).2
     simpa only [Branching.normalize_unfold] using he
-
 /-- For a finite rooted routed network (all tree vertices reachable), fold-up of its unfolding
 recovers it up to isomorphism exactly when it is compressed and irreducible. This direction of
 the characterization does not need binary tree degrees. Surjectivity onto pendant shapes comes
@@ -227,7 +229,8 @@ from lifting paths; in the forward direction finiteness rules out an isomorphism
 quotient. In the reverse direction the pendant-shape projection gives the isomorphism.
 Sources: Huber et al. (2016), Theorem 1(i)–(ii), https://doi.org/10.1007/s00285-016-0993-5;
 statement for rooted routed presentations derived here. -/
-theorem stable_iff_compressed_irreducible [Finite V] (hr : N.Rooted) :
+theorem stable_iff_compressed_irreducible {V X : Type*} (N : Network V X)
+    [Finite V] (hr : N.Rooted) :
     N.Stable ↔ N.Compressed ∧ N.Irreducible := by
   simp only [Stable, fold, unfolding, Branching.normalize_unfold]
   constructor
@@ -256,8 +259,8 @@ theorem stable_iff_compressed_irreducible [Finite V] (hr : N.Rooted) :
       exact ((hc t).false h).elim
     · intro _ t h
       exact ((hc t).false h).elim
-
-private theorem sameChildren_compressed (hc : N.Compressed) (v w : V) : N.SameChildren v w ↔
+private theorem sameChildren_compressed {V X : Type*} (N : Network V X)
+    (hc : N.Compressed) (v w : V) : N.SameChildren v w ↔
     ∀ t, t ∈ N.dag.next v ↔ t ∈ N.dag.next w := by
   classical
   have port (u t : V) (i : Fin (multiplicity N.dag u t)) : N.entry u t i = none := by
@@ -275,8 +278,8 @@ private theorem sameChildren_compressed (hc : N.Compressed) (v w : V) : N.SameCh
   · rintro h t (_ | k)
     · exact (hit v t).trans ((h t).trans (hit w t).symm)
     · exact ((hc t).false k).elim
-
-private theorem nodup_compressed (h : N.IsPhylogenetic) (hc : N.Compressed) (u : V) :
+private theorem nodup_compressed {V X : Type*} (N : Network V X)
+    (h : N.IsPhylogenetic) (hc : N.Compressed) (u : V) :
     (N.dag.next u).Nodup := by
   classical
   apply Multiset.nodup_iff_count_le_one.mpr
@@ -291,8 +294,8 @@ private theorem nodup_compressed (h : N.IsPhylogenetic) (hc : N.Compressed) (u :
     | some x => exact ((hc t).false x).elim
   have bad := congrArg Fin.val (h.simple u t ((eq_none i).trans (eq_none j).symm))
   exact Nat.zero_ne_one bad
-
-private theorem separated_iff (h : N.IsPhylogenetic) (hc : N.Compressed) :
+private theorem separated_iff {V X : Type*} (N : Network V X)
+    (h : N.IsPhylogenetic) (hc : N.Compressed) :
     N.Irreducible ↔ N.Separated := by
   classical
   constructor
@@ -318,7 +321,6 @@ private theorem separated_iff (h : N.IsPhylogenetic) (hc : N.Compressed) :
     cases lv : N.dag.label v with
     | some x => exact ((h.taxa x).unique lv (lab.symm.trans lv))
     | none => exact sep v w vr wr lv (lab.symm.trans lv) ((N.sameChildren_compressed hc v w).2 hs)
-
 /-- For a semi-resolved phylogenetic network on at least two taxa the following are equivalent:
 (i) fold-up of the unfolding is isomorphic to the network; (ii) the network is compressed and
 irreducible; (iii) the network is compressed and no two distinct non-leaf tree vertices have
@@ -329,15 +331,13 @@ out-degree one. The root has out-degree at least two.
 Sources: Huber, Moulton, Steel and Wu, *Folding and unfolding phylogenetic trees and networks*
 (2016), Theorem 1, https://doi.org/10.1007/s00285-016-0993-5. Clause (iii) makes the non-leaf
 qualification used by the published proof explicit. -/
-theorem stable_characterization (h : N.SemiResolved) :
+theorem stable_characterization {V X : Type*} (N : Network V X) (h : N.SemiResolved) :
     (N.Stable ↔ N.Compressed ∧ N.Irreducible) ∧ (N.Stable ↔ N.Compressed ∧ N.Separated) := by
   let _ := h.finiteTree
   have first := N.stable_iff_compressed_irreducible h.rooted
   exact ⟨first, first.trans ⟨fun ⟨c, i⟩ => ⟨c, (N.separated_iff h.toIsPhylogenetic c).1 i⟩,
     fun ⟨c, s⟩ => ⟨c, (N.separated_iff h.toIsPhylogenetic c).2 s⟩⟩⟩
-
 end Network
-
 /-- The two-leaf phylogenetic tree: the root `0` has children `1,2` labelled `0,1`, respectively;
 there are no other arcs or reticulations.
 Sources: Derived here to test Huber et al. (2016), Theorem 1(iii),
@@ -349,7 +349,6 @@ def twoLeafTree : Network (Fin 3) (Fin 2) :=
     wf := by
       apply Subrelation.wf _ (measure (fun i : Fin 3 => 3 - i.val)).wf
       decide } 0
-
 /-- The network drawn in Figure 4(iii): root `0` branches to `1,2`; their downstream leaf
 lists are `a,b,c` and `b,c,d`, with leaf vertices `3,4,5,6` labelled `0,1,2,3`. Each of `b,c`
 has a terminal reticulation with parents `1,2`; there are no stacked reticulations.
@@ -361,7 +360,6 @@ def fourTaxonNetwork : Network (Fin 7) (Fin 4) :=
     wf := by
       apply Subrelation.wf _ (measure (fun i : Fin 7 => 7 - i.val)).wf
       decide } 0
-
 private theorem rooted_of_numbering {n : ℕ} {X : Type*} (N : Network (Fin n) X)
     (pred : ∀ v, v ≠ N.root → ∃ u : Fin n, u.val < v.val ∧ v ∈ N.dag.next u) : N.Rooted := by
   intro v
@@ -371,7 +369,6 @@ private theorem rooted_of_numbering {n : ℕ} {X : Type*} (N : Network (Fin n) X
     · subst v; exact .refl
     obtain ⟨u, hu, he⟩ := pred v e
     exact (ih u hu).tail he
-
 private theorem flat_phylogenetic {V X : Type*} [Finite V] [Nontrivial X]
     (B : Branching V (Option X)) (r : V) (hr : (Network.flat B r).Rooted)
     (src : ∀ u, r ∉ B.next u) (fork : 2 ≤ (B.next r).card) (arity : ∀ v, (B.next v).card ≠ 1)
@@ -391,7 +388,6 @@ private theorem flat_phylogenetic {V X : Type*} [Finite V] [Nontrivial X]
   · intro _; exact ⟨fun z => nomatch z⟩
   · intro _ z; exact nomatch z
   · rintro _ ⟨z⟩; exact nomatch z
-
 private theorem stable_of_local_signature {V X : Type*} [Finite V]
     (N : Network V X) (hr : N.Rooted) (hc : N.Compressed)
     (signature : ∀ v w, N.dag.label v = N.dag.label w →
@@ -399,7 +395,6 @@ private theorem stable_of_local_signature {V X : Type*} [Finite V]
   refine (N.stable_iff_compressed_irreducible hr).2 ⟨hc, (N.inj_iff_irreducible hr).1 ?_⟩
   exact N.dag.unfold_injective_of_local fun v w he =>
     signature v w ((N.dag.unfold_eq_iff v w).1 he).1
-
 /-- The two-leaf tree is semi-resolved and stable, yet its distinct non-root vertices `1` and `2`
 are leaves of different labels with identical (empty) sets of children. Thus clause (iii) of
 Theorem 1 cannot include leaves, which §2 includes among tree vertices.
@@ -416,18 +411,15 @@ theorem twoLeafTree_requires_nonleaf : twoLeafTree.SemiResolved ∧ twoLeafTree.
       (by unfold ExistsUnique; decide) (by decide)
   exact ⟨⟨ok, by decide⟩, stable_of_local_signature _ hr hc (by decide), by decide, by decide,
     by decide, rfl, rfl, rfl, rfl, (twoLeafTree.sameChildren_compressed hc 1 2).2 (by decide)⟩
-
 /-- On a phylogenetic network this is the tree-child condition: every reticulation has a tree
 child (compression) and every non-leaf tree vertex, including the root, has a child of tree type.
 In a compressed simple network such a child is exactly a reduced destination with no other parent.
 Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
 def Network.TreeChild {V X : Type*} (N : Network V X) : Prop := N.Compressed ∧
   ∀ u, N.dag.next u ≠ 0 → ∃ t, t ∈ N.dag.next u ∧ ∀ w, t ∈ N.dag.next w → w = u
-
 /-- The singleton MUL-tree with taxon `x` at its root and no arcs.
 Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def taxonLeaf {X : Type*} (x : X) : Shape (Option X) := unorderedNode (some x) 0
-
 /-- Figure 4(iii) is a non-semi-resolved, tree-child phylogenetic network on four taxa.
 Its unfolding has branches `(a,b,c)` and `(b,c,d)`, and its fold-up is isomorphic to the original
 network. Thus this particular diagram does not witness a non-binary tree-child network that fails
@@ -460,5 +452,4 @@ theorem fourTaxonNetwork_folds_back : fourTaxonNetwork.IsPhylogenetic ∧
     change U 0 = _
     simp only [Multiset.map_cons, Multiset.map_singleton] at root left right
     rw [root, left, right, tip 3 0 rfl rfl, tip 4 1 rfl rfl, tip 5 2 rfl rfl, tip 6 3 rfl rfl]
-
 end StablePhylogenetics
