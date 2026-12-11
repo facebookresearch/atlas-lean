@@ -559,11 +559,11 @@ the root causal strength $\Phi = |\Gamma|$ is the absolute value of the right-ha
 $\Gamma \ne 0$, then $E_i$ is a root cause of $X_j$.
 
 Source: E. V. Strobl and E. Gamazon, "Discovering root causal genes with high-throughput
-perturbations", eLife 13 (2025), RP100949, section "Results", subsection "Definitions", Equation
-(1), and section "Materials and methods", subsection "Identifying root causal genes", Proposition 2,
-which are stated there for the structural equation model (3) over gene expression levels and an
-outcome $Y$; the statements for every variable $X_j$, the root-cause conclusion and the proofs are
-derived here. -/
+perturbations", eLife 13 (2025), RP100949, section "Results", subsection "Definitions", Equation (1)
+and the statement that $\Phi_i = 0$ when $E_i$ is not a cause of $Y$, and section "Materials and
+methods", subsection "Identifying root causal genes", Proposition 2, which are stated there for the
+structural equation model (3) over gene expression levels and an outcome $Y$; the statements for
+every variable $X_j$ and the proofs are derived here. -/
 theorem condRootCausalStrength_eq (i j : Fin n) (b : β) (z : s.pa i → ℝ)
     (hpos : 0 < prob s (fun u => u i = b ∧ s.paVal i (s.solve u) = z)) :
     condExp s (fun u => s.solve u j) (fun u => u i = b ∧ s.paVal i (s.solve u) = z) -
