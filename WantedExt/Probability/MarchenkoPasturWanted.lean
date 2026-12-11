@@ -61,9 +61,10 @@ to the positive source domain; the formulas need no chosen proof of positivity t
 
 Source: Marchenko and Pastur (1967), as presented in B. Valkó, *Random Matrices*, Lectures 6–7
 (2009), Theorem 1 and Remarks 2–3, for the edges, density and atom. E. Dobriban, *Efficient
-Computation of Limit Spectra of Sample Covariance Matrices*, arXiv:1507.01649, §3.1, Eqs. (7)–(9),
-gives the Stieltjes sign and the companion equation. These sources do not prove the specific
-product-of-square-roots formulation stated here. -/
+Computation of Limit Spectra of Sample Covariance Matrices*, arXiv:1507.01649, §3.1, gives the
+Stieltjes sign in Eq. (7) and, in Eqs. (8)–(9), the equation for the companion transform. These
+sources do not prove the quadratic equation for `m`, that `m` is its unique root of positive
+imaginary part, or the specific product-of-square-roots formulation stated here. -/
 public def_wanted marchenkoPasturDistribution (c : ℝ) (_hc : 0 < c) :
     { μ : ProbabilityMeasure ℝ //
       (μ : Measure ℝ) = lawFormula c ∧
