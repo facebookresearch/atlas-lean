@@ -43,7 +43,7 @@ distortion of a fixed reconstruction symbol requires zero rate; for a finite non
 reconstruction alphabet this includes the minimum over the constant reconstructions.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of 16 August 2024, §24.2, Theorem 24.4(c),(e) and Remark 24.4, p. 486, specialized to finite
+of 16 August 2024, §24.3, Theorem 24.4(c),(e) and Remark 24.4, p. 486, specialized to finite
 alphabets and finite nonnegative distortion. At the attained constant-reconstruction budget
 the zero-rate assertion includes equality.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
