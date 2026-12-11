@@ -90,7 +90,9 @@ $\hat f(y)=\int e^{iyx}f(x)\,dx$. Then $|\hat f(y)|<\hat f(0)=\int f$ for every 
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
 5.0, Exercise 16.3, p. 170, https://bass.math.uconn.edu/, stated here for functions on the
-line. The proof is derived here. -/
+line; the hint on p. 446 rotates $\hat f(y)$ onto the positive axis and compares
+$\int\cos(yx-\theta)f(x)\,dx$ with $\int f$. The almost-everywhere strictness argument and the
+Lean proof are derived here. -/
 theorem norm_fourier_lt_of_pos {f : ℝ → ℝ} (hf : Integrable f) (hpos : ∀ x, 0 < f x)
     {y : ℝ} (hy : y ≠ 0) : ‖∫ x : ℝ, exp (y * x * I) * f x‖ < ∫ x, f x := by
   set F : ℂ := ∫ x : ℝ, exp (y * x * I) * f x with hF
