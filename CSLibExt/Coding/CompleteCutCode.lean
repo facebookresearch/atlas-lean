@@ -14,10 +14,12 @@ public import Mathlib.Algebra.Field.ZMod
 /-!
 # Weights and minimum distance of the complete directed cut code
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §23.2, construction for Theorem 23.2.2, pp. 437–438, and §23.7,
-Exercises 23.6 and 23.8(1), p. 447.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §23.2, proof of Theorem 23.2.2, pp. 437–438, and §23.7, Exercises
+23.6 and 23.8(1), p. 447. The reduction uses doubled edge coordinates of the complete graph;
+the exercises ask about endpoint reversal and the distance of that code. Here its binary cut
+words and finite code parameters are proved, not the hardness reduction.
 -/
 
 @[expose] public section
@@ -56,10 +58,12 @@ $x_i+x_j$ in the two-element field. If $s$ vertices carry the label one, exactly
 $2s\max\{k-s,0\}$ coordinates are nonzero. Complementing all labels leaves the word fixed, and
 exchanging the endpoints leaves the symbol fixed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §23.2, proof of Theorem 23.2.2, pp. 437–438, and Exercises 23.6
-and 23.8(1), p. 447. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §23.2, proof of Theorem 23.2.2, pp. 437–438, and §23.7, Exercises
+23.6 and 23.8(1), p. 447. The book defines the ordered-edge generator and asks for
+endpoint-reversal symmetry. Here counting the two orientations gives weight 2s(k−s) for s
+one-labeled vertices, and complementing all labels is shown to fix the codeword. -/
 theorem cutEncoder_weight {k : ℕ} (x : Fin k → ZMod 2) :
     let s := #{i | x i = 1}
     hammingNorm (cutEncoder k x) = 2 * s * (k - s) ∧ cutEncoder k (x + 1) = cutEncoder k x ∧
@@ -111,10 +115,12 @@ ordered pairs of different vertices. Put $h=\max\{k-1,0\}$. The resulting linear
 coordinates, dimension $h$, and minimum Hamming distance $2h$, counting both orientations
 separately.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §23.2, proof of Theorem 23.2.2, pp. 437–438, and Exercise 23.8(1),
-p. 447. This statement concerns only the code parameters. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §23.2, proof of Theorem 23.2.2, pp. 437–438, and §23.7, Exercises
+23.6 and 23.8(1), p. 447. The proof supplies the generator of length k(k−1), and Exercise
+23.8(1) asks for distance 2(k−1). Here the distance and the image dimension k−1 are proved for
+k≥2, counting both edge orientations. -/
 theorem cutCode_parameters (k : ℕ) (hk : 2 ≤ k) :
     Fintype.card {p : Fin k × Fin k // p.1 ≠ p.2} = k * (k - 1) ∧
       finrank (ZMod 2) (cutEncoder k).range = k - 1 ∧
