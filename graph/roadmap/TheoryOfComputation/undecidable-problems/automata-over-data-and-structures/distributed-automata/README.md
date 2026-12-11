@@ -2,7 +2,12 @@
 
 Distributed automata run one finite-state machine on every node of a directed graph, nodes updating their states in synchronous
 rounds from the states of their incoming neighbors. Their emptiness problem is undecidable, already on directed paths and for
-automata whose state diagram has no cycles except self-loops, while it is decidable for forgetful automata.
+automata whose state diagram has no cycles except self-loops. A *forgetful* automaton, by contrast, updates a vertex without
+using its own current state. With explicit transition tables its emptiness problem is decidable in logarithmic space, and on
+finite directed paths pointed at their last vertex these automata recognize exactly the languages of finite word automata
+(on nonempty words). See A. Kuusisto and F. Reiter, [GandALF 2017](https://doi.org/10.4204/EPTCS.256.15), §3, Proposition 2,
+and §4, Theorem 4 ([conference text](https://arxiv.org/abs/1705.02609v2); [journal version](https://doi.org/10.1016/j.ic.2019.104503),
+*Information and Computation* 272 (2020), article 104503).
 
 - [Graph](graph.md)
 - [Pointed Graph Data](pointed-graph-data.md)
@@ -12,7 +17,15 @@ automata whose state diagram has no cycles except self-loops, while it is decida
 - [Initialized Automaton](initialized-automaton.md)
 - [Distributed Automata Data](distributed-automata-data.md)
 - [Distributed automata](distributed-automata.md)
-- [Emptiness of distributed automata is undecidable, already on directed paths](emptiness-of-distributed-automata-is-undecidable.md)
+- [Halting on the empty tape](blank-tape-halting.md)
+- [Relating input-word halting to the empty-tape problem](blank-tape-halting-bridge.md)
+- [Simulating a Turing machine along a directed path](directed-path-turing-simulation.md)
+- [Undecidability of emptiness on directed paths](directed-path-emptiness-undecidable.md)
+- [Monovisioned distributed automata](monovisioned-automaton.md)
+- [Preserving path acceptance with a monovisioned automaton](monovisioned-path-preservation.md)
+- [A nonempty distributed-automaton language contains a pointed tree](pointed-tree-witness.md)
+- [A nonempty monovisioned language contains a pointed path](monovisioned-path-witness.md)
+- [Undecidability of emptiness on pointed graphs](pointed-graph-emptiness-undecidable.md)
 - [Emptiness of quasi-acyclic distributed automata is undecidable](emptiness-of-quasi-acyclic-distributed-automata.md)
 - [Labeled Graph](labeled-graph.md)
 - [Distributed machine](dist-machine.md)
