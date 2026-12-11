@@ -1017,22 +1017,22 @@ def splitHistory (n : ℕ) :
       change n + 2 - (i.val + 1) = n + 1 - i.val
       omega)))
 
-/-- Relabel an unordered merger pair by applying `π` to its two elements.
+/-- Relabel an unordered merger pair by applying `ρ` to its two elements.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Algorithm 1. -/
-def permutePair {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.Perm (LineagePair n) :=
-  π.finsetCongr.subtypeEquiv (fun s => by simp)
+def permutePair {n : ℕ} (ρ : Equiv.Perm (Fin n)) : Equiv.Perm (LineagePair n) :=
+  ρ.finsetCongr.subtypeEquiv (fun s => by simp)
 
 /-- Induced permutation after merging the two partners of `s`. In both labelings delete the
-larger of the two labels and retain the smaller as representative of the new lineage. If `π`
+larger of the two labels and retain the smaller as representative of the new lineage. If `ρ`
 reverses the partners' relative order, interchange their images before deleting the larger.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, Algorithm 1; derived here using
 the smaller-label convention for ranked histories. -/
-def permAfterMerger {n : ℕ} (π : Equiv.Perm (Fin (n + 1))) (s : LineagePair (n + 1)) :
+def permAfterMerger {n : ℕ} (ρ : Equiv.Perm (Fin (n + 1))) (s : LineagePair (n + 1)) :
     Equiv.Perm (Fin n) := by
   let larger (v : LineagePair (n + 1)) := v.val.max' (Finset.card_pos.mp (v.property ▸ by decide))
   let a := larger s
-  let b := larger (permutePair π s)
-  let f := π.trans (Equiv.swap (π a) b)
+  let b := larger (permutePair ρ s)
+  let f := ρ.trans (Equiv.swap (ρ a) b)
   have hab : f a = b := by simp [f]
   let e : {x : Fin (n + 1) // x ≠ a} ≃ {y : Fin (n + 1) // y ≠ b} :=
     f.subtypeEquiv (fun x => by rw [← hab, f.injective.ne_iff])
@@ -1047,16 +1047,16 @@ is derived here using the smaller-index convention for ranked histories. -/
 noncomputable def relabelHistory : (n : ℕ) → Equiv.Perm (Fin n) → Equiv.Perm (RankedHistory n)
   | 0, _ => Equiv.refl _
   | 1, _ => Equiv.refl _
-  | n + 2, π => (splitHistory n).trans ((Equiv.prodShear (permutePair π) fun s =>
-      relabelHistory (n + 1) (permAfterMerger π s)).trans (splitHistory n).symm)
+  | n + 2, ρ => (splitHistory n).trans ((Equiv.prodShear (permutePair ρ) fun s =>
+      relabelHistory (n + 1) (permAfterMerger ρ s)).trans (splitHistory n).symm)
 
 /-- Every permutation of the initial `n` tip labels preserves the law of the entire ranked
 random-joining history, including subsequent pair choices after the surviving ranks change.
 Sources: Ignatieva, Hein and Jenkins, arXiv:1912.04861v2, §3.1.2, Algorithm 1; derived here
 from equal masses of ranked histories. -/
-theorem relabelHistory_preserves (n : ℕ) (π : Equiv.Perm (Fin n)) :
-    MeasurePreserving (relabelHistory n π) (randomJoining n) (randomJoining n) := by
-  let e := relabelHistory n π
+theorem relabelHistory_preserves (n : ℕ) (ρ : Equiv.Perm (Fin n)) :
+    MeasurePreserving (relabelHistory n ρ) (randomJoining n) (randomJoining n) := by
+  let e := relabelHistory n ρ
   have hm : Measurable e := Measurable.of_discrete
   refine ⟨hm, Measure.ext_of_singleton fun h => ?_⟩
   change ((randomJoining n).map e) {h} = randomJoining n {h}
@@ -1112,7 +1112,8 @@ theorem uniform_pendant_density (p : Parameters) (n : ℕ) {t : ℝ} (ht : 0 ≤
         (p.sampledBirth * exp (p.growth * t) - (p.death - p.birth * (1 - p.sampling))) ^ 3)
       (Ici 0) t := by
   simp_rw [taggedPendantCDF_eq p]
-  simpa [nsmul_eq_mul, Nat.cast_add, mul_div_cancel_left₀] using
+  have h : (n : ℝ) + 2 ≠ 0 := by positivity
+  simpa [nsmul_eq_mul, Nat.cast_add, mul_div_cancel_left₀ _ h] using
     (pendant_density p (n := n + 2) (by omega) ht)
 
 end Phylogenetics.Reconstructed

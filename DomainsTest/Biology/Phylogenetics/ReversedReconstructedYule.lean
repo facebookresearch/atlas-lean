@@ -66,3 +66,40 @@ example : (ProbabilityTheory.expMeasure 1).real {e | log 2 < nextEvent quarterSa
   rw [tail le_rfl h₂, tail h₂ h₄]
   norm_num [Parameters.survivalDenominator, Parameters.growth, Parameters.sampledBirth,
     quarterSample, exp_log (by norm_num : (0 : ℝ) < 2), exp_log (by norm_num : (0 : ℝ) < 4)]
+
+open MathlibExt.Probability.Statistics.Measurement (orderStatistic)
+open MathlibExt.Biology.PopulationGenetics.Coalescent (RankedHistory LineagePair)
+open MeasureTheory ProbabilityTheory Set
+
+-- For two iid thresholds the actual first jump and the spacing after it both exceed log 2
+-- with probability (1/4)(1/2), not (1/2)² as for unsorted threshold coordinates.
+example : (thresholdLaw 2).real {z | ∀ i, log 2 < consecutiveGap (orderStatistic z) i} = 1/8 := by
+  let A : Set (Fin 2 → ℝ) := Set.univ.pi (fun _ => Ioi (log 2))
+  have hm : MeasurableSet A := MeasurableSet.univ_pi fun _ => measurableSet_Ioi
+  have h := (exponential_order_spacings 2).measureReal_eq (p := fun z => z ∈ A) hm
+  have he : {z : Fin 2 → ℝ | ∀ i, log 2 < consecutiveGap (orderStatistic z) i} =
+      {z | consecutiveGap (orderStatistic z) ∈ A} := by ext; simp [A]
+  rw [he, h]
+  change (Measure.pi (fun i : Fin 2 => expMeasure ((2 - i.val : ℕ) : ℝ))).real A = _
+  have (i : Fin 2) : IsProbabilityMeasure (expMeasure ((2 - i.val : ℕ) : ℝ)) :=
+    isProbabilityMeasure_expMeasure (Nat.cast_pos.mpr (Nat.sub_pos_of_lt i.isLt))
+  have htail (r : ℝ) (hr : 0 < r) : (expMeasure r).real (Ioi (log 2)) = exp (-(r * log 2)) := by
+    let := isProbabilityMeasure_expMeasure hr
+    rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
+      cdf_expMeasure_eq hr, ite_eq_left (log_nonneg (by norm_num)), sub_sub_cancel]
+  rw [measureReal_def, Measure.pi_pi, ENNReal.toReal_prod, Fin.prod_univ_two]
+  change (expMeasure 2).real (Ioi (log 2)) * (expMeasure 1).real (Ioi (log 2)) = _
+  rw [htail _ (by norm_num), htail _ zero_lt_one, two_mul, one_mul, neg_add, exp_add,
+    exp_neg, exp_log (by norm_num : (0 : ℝ) < 2)]
+  norm_num
+
+-- Swapping the two outside labels sends the first merger {0,1} to {2,1}; which individual
+-- is still on its pendant edge changes on this history, even though its distribution does not.
+example (tail : RankedHistory 2) :
+    let pair : LineagePair 3 := ⟨{0, 1}, by decide⟩
+    let h := (splitHistory 1).symm (pair, tail)
+    0 ∈ ((splitHistory 1 h).1).val ∧
+      0 ∉ ((splitHistory 1 (relabelHistory 3 (Equiv.swap 0 2) h)).1).val := by
+  dsimp only
+  simp only [relabelHistory, Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.prodShear]
+  decide
