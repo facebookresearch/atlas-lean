@@ -9,6 +9,8 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Topology.MetricSpace.Defs
 import Mathlib.Data.Fintype.Sum
 
 /-!
@@ -170,5 +172,23 @@ theorem Connected.expandToClique {V : Type*} {G : SimpleGraph V} (hG : G.Connect
   obtain ⟨a, ha⟩ := covers x
   obtain ⟨b, hb⟩ := covers y
   exact ha.trans ((old a b).trans hb.symm)
+
+/-- On a simple graph in which every pair of vertices is reachable, the shortest walk length,
+cast to the reals, defines a metric. The minimum is attained, even without assuming the graph
+finite. This applies to the operation graphs of networks and their individual tiers.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5, Theorem 5 (shortest-path metric). -/
+theorem exists_shortestWalkMetric {V : Type*} (G : SimpleGraph V) (h : G.Preconnected) :
+    ∃ m : MetricSpace V, ∀ a b, m.dist a b = (G.dist a b : ℝ) ∧
+      IsLeast {n : ℕ | ∃ p : G.Walk a b, p.length = n} (G.dist a b) := by
+  let m : MetricSpace V := {
+    dist := fun a b => (G.dist a b : ℝ)
+    dist_self := fun a => by simp
+    dist_comm := fun a b => by rw [G.dist_comm]
+    dist_triangle := fun a b c => by exact_mod_cast (h a b).dist_triangle_left c
+    eq_of_dist_eq_zero := fun {a b} hab => (h a b).dist_eq_zero_iff.mp (by exact_mod_cast hab) }
+  refine ⟨m, fun a b => ⟨rfl, (h a b).exists_walk_length_eq_dist, ?_⟩⟩
+  rintro _ ⟨p, rfl⟩
+  exact G.dist_le p
 
 end SimpleGraph

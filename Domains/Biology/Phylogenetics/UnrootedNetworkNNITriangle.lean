@@ -217,7 +217,7 @@ noncomputable def numbered {X : Type} (N : UnrootedNetwork X) : Network X := by
       rw [d, N.internal_degree _ h] at hw
       contradiction
     obtain ⟨x, hx⟩ := h
-    exact ⟨x, Subtype.ext (N.numbering.apply_eq_iff_eq_symm_apply.mpr hx)⟩
+    exact ⟨x, Subtype.ext (N.numbering.eq_symm_apply.mp hx)⟩
   refine ⟨Nat.card N.Vertex, G, N.connected.map e.symm.toHom e.symm.toEquiv.surjective,
     Equiv.ofBijective f hf, fun w => ?_⟩
   rw [d]
@@ -354,12 +354,9 @@ theorem triangle_expand {X : Type} (N : UnrootedNetwork X) (v : N.Vertex)
     change M.graph.Adj (d.symm (d a)) (d.symm (d b)) ↔ _
     simp
   refine ⟨N.numbered, M.numbered, rfl, rfl, e v, ?_, f, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← SimpleGraph.card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
-    let iso := SimpleGraph.Iso.comap e.symm N.graph
-    have h := Nat.card_congr (iso.mapNeighborSet (e v))
-    change Nat.card (N.numbered.graph.neighborSet (e v)) =
-      Nat.card (N.graph.neighborSet (e.symm (e v))) at h
-    rwa [e.symm_apply_apply, N.internal_degree v hv] at h
+  · refine (N.numbered.binary _).resolve_left (fun h => ?_)
+    obtain ⟨x, hx⟩ := N.numbered.label.surjective ⟨_, h⟩
+    exact hv ⟨x, e.injective (congrArg Subtype.val hx)⟩
   · let g (j : N.graph.neighborSet v) : ↥(f ⁻¹' {e v}) := ⟨d (.inr j), fp _⟩
     have bij : Function.Bijective g := by
       refine ⟨fun i j h => Sum.inr.inj (d.injective (congrArg Subtype.val h)), ?_⟩
@@ -490,6 +487,131 @@ theorem moves_connected_of_nni_connected {X : Type} (hX : 3 ≤ Nat.card X)
     | tail _ h ih =>
       exact (Relation.ReflTransGen.single (r := @Move X) (Or.inr (Or.inr h))).trans ih
   exact left.trans (mid.trans (rev q))
+
+private theorem mem_tier_iff {X : Type} [Fintype X] {i : ℕ} {a : Shape X} :
+    a ∈ tier X i ↔ order a = 2 * (Fintype.card X + i - 1) := by
+  constructor
+  · rintro ⟨N, rfl, hn⟩
+    exact hn
+  · induction a using Quot.inductionOn with
+    | _ N => exact fun h => ⟨N, rfl, h⟩
+
+/-- In the numbered-network tier of order `2 (|X| + i - 1)`, two states are joined by a graph
+walk exactly when their underlying shapes are joined by finitely many NNIs. No restriction on
+intermediate states needs to be imposed separately: NNI preserves the order.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §§4–5; Francis et al.,
+doi:10.1007/s00285-017-1171-0. -/
+theorem tierGraph_reachable_iff {X : Type} [Fintype X] (i : ℕ) (a b : tier X i) :
+    (tierGraph X i).Reachable a b ↔ Relation.ReflTransGen NNI a.val b.val := by
+  constructor
+  · intro h
+    exact Relation.ReflTransGen.lift Subtype.val (fun _ _ h => h) _ _
+      (((tierGraph X i).reachable_iff_reflTransGen a b).mp h)
+  · intro p
+    have aux {s t : Shape X} (q : Relation.ReflTransGen NNI s t) (hs : s ∈ tier X i) :
+        ∃ ht : t ∈ tier X i, (tierGraph X i).Reachable ⟨s, hs⟩ ⟨t, ht⟩ := by
+      induction q with
+      | refl => exact ⟨hs, .rfl⟩
+      | tail _ h ih =>
+        obtain ⟨hy, reach⟩ := ih
+        have hz := mem_tier_iff.mpr ((order_eq_of_path (.single h)).symm.trans (mem_tier_iff.mp hy))
+        exact ⟨hz, reach.trans ((show (tierGraph X i).Adj ⟨_, hy⟩ ⟨_, hz⟩ from h).reachable)⟩
+    exact (aux p a.property).choose_spec
+
+private theorem networkGraph_adj_iff {X : Type} {a b : Shape X} :
+    (networkGraph X).Adj a b ↔ a ≠ b ∧ Move a b := by
+  constructor
+  · intro h
+    have hne := h.1
+    refine ⟨hne, ?_⟩
+    rcases h.2 with ⟨N, M, hN, hM, h | h⟩ | ⟨N, M, hN, hM, h | h⟩
+    · exact Or.inl ⟨‹a ≠ b›, Or.inl ⟨N, M, hN, hM, h⟩⟩
+    · exact Or.inr (Or.inl ⟨N, M, hN, hM, h⟩)
+    · exact Or.inl ⟨‹a ≠ b›, Or.inr ⟨N, M, hN, hM, h⟩⟩
+    · exact Or.inr (Or.inr ⟨N, M, hN, hM, h⟩)
+  · rintro ⟨hne, hn | h | h⟩
+    · rcases hn.2 with ⟨N, M, hN, hM, s⟩ | ⟨N, M, hN, hM, s⟩
+      · exact ⟨hne, Or.inl ⟨N, M, hN, hM, Or.inl s⟩⟩
+      · exact ⟨hne, Or.inr ⟨N, M, hN, hM, Or.inl s⟩⟩
+    · obtain ⟨N, M, hN, hM, s⟩ := h
+      exact ⟨hne, Or.inl ⟨N, M, hN, hM, Or.inr s⟩⟩
+    · obtain ⟨N, M, hN, hM, s⟩ := h
+      exact ⟨hne, Or.inr ⟨N, M, hN, hM, Or.inr s⟩⟩
+
+/-- In the shared whole-network graph, two network classes are joined by a walk exactly when
+there is a finite sequence of NNIs and triangle expansions or contractions between them.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, Theorem 4 and §5; Francis et al.,
+doi:10.1007/s00285-017-1171-0. -/
+theorem networkGraph_reachable_iff {X : Type} (a b : Shape X) :
+    (networkGraph X).Reachable a b ↔ Relation.ReflTransGen Move a b := by
+  constructor
+  · intro h
+    exact Relation.ReflTransGen.mono (fun _ _ s => (networkGraph_adj_iff.mp s).2) _ _
+      (((networkGraph X).reachable_iff_reflTransGen a b).mp h)
+  · intro p
+    induction p with
+    | refl => exact .rfl
+    | @tail c d _ h ih =>
+      by_cases e : c = d
+      · exact e ▸ ih
+      · exact ih.trans (networkGraph_adj_iff.mpr ⟨e, h⟩).reachable
+
+/-- If every positive-rank network on `X` can reach a triangle expansion by NNI, every unrooted
+binary network on `X` can be constructed from a tree on `X` using only NNIs and positive
+triangle expansions. No triangle contraction occurs in the resulting construction.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, Theorem 1 and Theorem 3, Observation 1. -/
+theorem exists_tree_positive_path_of_exposure {X : Type}
+    (expose : ∀ A : UnrootedNetwork X, 0 < A.reticulation →
+      ∃ (P : UnrootedNetwork X) (v : P.Vertex) (hv : v ∉ Set.range P.leaf),
+        Relation.ReflTransGen NNI A.shape (P.expand v hv).shape) (N : UnrootedNetwork X) :
+    ∃ T : UnrootedNetwork X, T.graph.IsTree ∧
+      Relation.ReflTransGen (fun a b => NNI a b ∨ Triangle a b) T.shape N.shape := by
+  have aux (i : ℕ) (A : UnrootedNetwork X) (hi : A.reticulation = i) :
+      ∃ T : UnrootedNetwork X, T.graph.IsTree ∧
+        Relation.ReflTransGen (fun a b => NNI a b ∨ Triangle a b) T.shape A.shape := by
+    induction i generalizing A with
+    | zero => exact ⟨A, A.reticulation_eq_zero_iff_isTree.mp hi, .refl⟩
+    | succ i ih =>
+      obtain ⟨P, v, hv, h⟩ := expose A (by omega)
+      have hn := reticulation_eq_of_nni_path h
+      rw [reticulation_expand] at hn
+      obtain ⟨T, ht, p⟩ := ih P (by omega)
+      exact ⟨T, ht, (p.tail (Or.inr (triangle_expand P v hv))).trans
+        (Relation.ReflTransGen.mono (fun _ _ s => Or.inl s) _ _ (reverseNNI h))⟩
+  exact aux _ N rfl
+
+/-- On a fixed finite taxon set, suppose equal-order networks are NNI-connected. Then every two
+vertices of each diameter-model tier graph are connected by a walk in that tier graph.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, Theorem 3 and §5. -/
+theorem tierGraph_preconnected_of_nni {X : Type} [Fintype X]
+    (h : ∀ A B : UnrootedNetwork X, Nat.card A.Vertex = Nat.card B.Vertex →
+      Relation.ReflTransGen NNI A.shape B.shape) (i : ℕ) : (tierGraph X i).Preconnected := by
+  intro a b
+  obtain ⟨A, ha, na⟩ := a.property
+  obtain ⟨B, hb, nb⟩ := b.property
+  apply (tierGraph_reachable_iff i a b).mpr
+  have hn : Nat.card (ofNumbered A).Vertex = Nat.card (ofNumbered B).Vertex := by
+    simpa only [ofNumbered, Nat.card_fin] using na.trans nb.symm
+  simpa only [shape_ofNumbered, ha, hb] using h (ofNumbered A) (ofNumbered B) hn
+
+/-- Suppose every two unrooted binary networks on `X` are joined by NNI and triangle moves.
+Then every two vertices of the diameter model's whole-network graph are joined by a walk.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, Theorem 4 and §5. -/
+theorem networkGraph_preconnected_of_moves {X : Type}
+    (h : ∀ A B : UnrootedNetwork X, Relation.ReflTransGen Move A.shape B.shape) :
+    (networkGraph X).Preconnected := by
+  intro a b
+  induction a using Quot.inductionOn with
+  | _ A =>
+    induction b using Quot.inductionOn with
+    | _ B =>
+      apply (networkGraph_reachable_iff _ _).mpr
+      simpa only [shape_ofNumbered] using h (ofNumbered A) (ofNumbered B)
 
 end UnrootedNetwork
 end Phylogenetics

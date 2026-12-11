@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Mathlib.Data.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Notation
 import MathlibExt.Combinatorics.Graph.CubicGenerator
 
 /-! # Parallel edges in the theta graph and the L expansion -/
