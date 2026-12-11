@@ -53,21 +53,27 @@ $\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$,
 noncomputable def weight (β : ℝ) (N : ℕ) (V : ℝ → ℝ) (x : Fin N → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (weightReal β N V x)
 
-/-- The partition function of the `N`-particle `β`-ensemble with potential `V`: the integral of
-`weight β N V` over the whole configuration space `Fin N → ℝ` (all of `ℝ^N`, not an ordered
-chamber) against the product Lebesgue measure, as an extended nonnegative real. -/
+/-- For inverse temperature `β : ℝ`, particle count `N : ℕ`, and potential `V : ℝ → ℝ`, the
+partition function is the nonnegative Lebesgue integral of
+$\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$
+over the whole configuration space `Fin N → ℝ` (all of `ℝ^N`, not an ordered chamber) against
+product Lebesgue measure. Its value is an extended nonnegative real. -/
 noncomputable def partition (β : ℝ) (N : ℕ) (V : ℝ → ℝ) : ℝ≥0∞ :=
   ∫⁻ x, weight β N V x
 
-/-- **General one-dimensional beta-ensemble with confining potential.** For any `β`, `N` and
-`V : ℝ → ℝ`, this is the measure on `ℝ^N` (`Fin N → ℝ`) whose density with respect to the
-product Lebesgue measure is
-$Z^{-1} \prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$, where the
-partition function $Z$ (`partition β N V`) is the integral of the same weight over all of `ℝ^N`.
-It is a probability measure under the page's four hypotheses: `N ≥ 1`, `β > 0`, `V` continuous,
-and $\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (`Confines β V`, an extended-real
-limit inferior). Under them the partition function is positive and finite. For `V x = x^2 / 2`
-it coincides with the Gaussian beta ensemble.
+/-- **General one-dimensional beta-ensemble with confining potential.** Let `β : ℝ`, `N : ℕ`,
+and `V : ℝ → ℝ`. For a configuration $x\in\mathbb R^N$ the unnormalized weight is
+$w(x)=\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$.
+The product is over unordered pairs of coordinates, and an empty product is one. Let $Z$ be the
+nonnegative Lebesgue integral of $w$ over all of $\mathbb R^N$ against product Lebesgue measure.
+For any measurable set $A\subseteq\mathbb R^N$, this measure assigns mass
+$Z^{-1}\int_A w(x)\,dx$, using the nonnegative Lebesgue integral and extended nonnegative real
+arithmetic.
+
+If `N ≥ 1`, `β > 0`, `V` is continuous, and
+$\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (with an extended-real limit inferior),
+then $0<Z<\infty$ and this probability measure has density $w(x)/Z$ with respect to product
+Lebesgue measure. For `β > 0` the choice `V x = x^2 / 2` gives the existing Gaussian beta ensemble.
 
 Source: G. W. Anderson, A. Guionnet and O. Zeitouni, *An Introduction to Random Matrices*,
 Cambridge University Press, 2010, §2.6, Eqs. (2.6.1)–(2.6.3) in the authors' copy. Their
