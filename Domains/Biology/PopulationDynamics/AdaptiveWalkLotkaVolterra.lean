@@ -416,8 +416,9 @@ theorem oneLocus_clock_witnesses {η cbar : ℝ} (hη : 0 < η) (hc : 0 < cbar) 
         ∀ z t, oneLocusModel.IsFirstInvader s v (initialExponent (oneLocusMasses 0 q)) z t ↔
           z = y ∧ t = q := by
   refine ⟨weighted, ?_, resident_eq, coexist_eq, unique_coexist, ?_⟩
-  · ext x
-    rcases cases_one x with rfl | rfl <;> simp [a, b]
+  · change insert b S = Finset.univ
+    ext x
+    rcases cases_one x with rfl | rfl <;> simp [S]
   · intro q hq
     have bounds : 0 < q ∧ q ≤ 1 := by rcases hq with rfl | rfl <;> norm_num
     exact ⟨initial_ok bounds.1 bounds.2 hη hc, clock bounds.2⟩
@@ -439,6 +440,7 @@ theorem oneLocus_incompatible_predictions {η cbar : ℝ} (hη : 0 < η) (hc : 0
       oneLocusModel.InitialCondition s v e η cbar (oneLocusMasses 1) →
       (∀ z t, oneLocusModel.IsFirstInvader s v (initialExponent e) z t ↔ z = y ∧ t = T) →
       Tendsto L (𝓝[>] 0) (𝓝 (if (3 / 4 : ℝ) < T then 0 else (2 / 3 : ℝ))) := by
+  dsimp only
   rintro ⟨L, hL⟩
   obtain ⟨_, _, _, _, _, hw⟩ := oneLocus_clock_witnesses hη hc
   obtain ⟨hi₁, ht₁⟩ := hw (1 / 2) (Or.inl rfl)
