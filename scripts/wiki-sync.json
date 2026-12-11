@@ -39376,6 +39376,7 @@
 "Cslib.Circuits.depthInterpretation_arith": "2ada0640a4f2b321",
 "Cslib.Circuits.monotoneRealInterpretation": "259ba8a93e92dadd",
 "Cslib.Circuits.monotoneRealSignature": "391d722e139d454f",
+"Cslib.Circuits.nand_truth_table_density_le": "b4e402052d94d9d1",
 "Cslib.Circuits.overflowAdder": "63884576caf1ca08",
 "Cslib.Circuits.overflowAdder_eval_of_lt": "d18167fa696e186f",
 "Cslib.Circuits.overflowAdder_overflow": "6884fb7301729d9a",
