@@ -13,6 +13,7 @@ Here the half power is taken in the spectral calculus, using a Borel square root
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the two operators are self-adjoint; a composition only acts where its intermediate vector belongs to the domain of the left factor.
+- [Lower bound for a symmetric Hilbert-space operator](../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/lower-bound-of-a-symmetric-operator.md): the real number $\gamma$ satisfies $\langle u,Au\rangle\ge\gamma\|u\|^2$ on $D(A)$. No lower bound on $B$ is assumed.
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability here concerns the ambient Hilbert space.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the spectral calculus supplies the absolute value, nonnegative square roots and the bounded sign of a self-adjoint operator, with the sign zero on its kernel.
 - [Representation of a densely defined closed nonnegative form](../spectral-theory/closed-nonnegative-form-representation.md): the nonnegative form associated to $A-\gamma I$ has domain $D((A-\gamma I)^{1/2})$.
@@ -25,4 +26,4 @@ Here the half power is taken in the spectral calculus, using a Borel square root
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=189), second edition, AMS Graduate Studies in Mathematics 157, §6.5, definition (6.41) on p. 174, (6.46)–(6.47), Lemma 6.28 and its proof on p. 177; see also §3.1, (3.52)–(3.53), p. 109, for the form of a self-adjoint operator.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=189), second edition, AMS Graduate Studies in Mathematics 157, §6.5, definition (6.41) on p. 174, (6.46)–(6.47), Lemma 6.28 and its proof on p. 177; see also §3.1, (3.52)–(3.53), p. 109, for the form of a self-adjoint operator. The closedness of a closed operator composed on the right with a bounded operator is posed as an exercise in Problem 2.9, p. 76; the proof of Lemma 6.28 uses this fact and the closed graph theorem.
