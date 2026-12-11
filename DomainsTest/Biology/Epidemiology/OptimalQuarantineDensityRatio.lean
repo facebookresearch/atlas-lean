@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 # Tests for the quarantine density-ratio rule
 
 Two feature strata can receive different durations at the same threshold. A separate
-example tests why the superlevel set must start at time zero: with an identical unimodal
-incubation density in both strata, the right endpoint alone need not minimize mean duration.
+example tests why a later superlevel interval also needs a boundary comparison: with the
+same unimodal incubation law in both strata, its right endpoint need not minimize mean duration.
 -/
 
 namespace Epidemiology.OptimalQuarantine.Tests
@@ -40,8 +40,9 @@ example (b : Bool) : densityRatioDuration (fun _ : Bool => 1)
   · intro a ha d hd had
     change 0 < a at ha
     change 0 < d at hd
-    apply div_lt_div_of_pos_left (by cases b <;> norm_num) (by positivity)
-    nlinarith [mul_pos (sub_pos.mpr had) (show 0 < 2 + a + d by linarith)]
+    have hnum : 0 < (if b then (8 / 5 : ℝ) else 2 / 5) := by cases b <;> norm_num
+    exact div_lt_div_of_pos_left hnum (by positivity : 0 < (1 + a) ^ 2)
+      (by nlinarith [mul_pos (sub_pos.mpr had) (show 0 < 2 + a + d by linarith)])
   · cases b <;> norm_num
   · cases b <;> norm_num
 
@@ -80,7 +81,9 @@ example : Tendsto cumulative atTop (𝓝 1) := by
   have hr : (fun t : ℝ => 1 - (1 + t)⁻¹) =ᶠ[atTop] fun t => t / (1 + t) := by
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
     field_simp [show 1 + t ≠ 0 by positivity]
-  simpa [cumulative] using (h.congr' hr).pow 2
+    ring
+  change Tendsto (fun t : ℝ => (t / (1 + t)) ^ 2) atTop (𝓝 1)
+  simpa only [sub_zero, one_pow] using (h.congr' hr).pow 2
 
 private theorem unimodal : (∀ y > 0, 0 < incubation y) ∧ ContinuousOn incubation (Ioi 0) ∧
     StrictMonoOn incubation (Icc 0 (1 / 2)) ∧ StrictAntiOn incubation (Ici (1 / 2)) := by
@@ -99,7 +102,8 @@ private theorem unimodal : (∀ y > 0, 0 < incubation y) ∧ ContinuousOn incuba
     rw [interior_Ici] at hx
     have h : (1 : ℝ) / 2 < x := hx
     rw [(incubation_deriv (by linarith : 0 ≤ x)).deriv]
-    exact div_neg_of_neg_of_pos (by linarith) (by have : 0 < x := by linarith; positivity)
+    have hx₀ : 0 < x := by linarith
+    exact div_neg_of_neg_of_pos (by linarith) (by positivity)
 
 -- The same rising-then-falling density does pass the boundary test at a lower level.
 example : SupportedCrossing incubation (4 / 27) 2 := by
@@ -130,35 +134,45 @@ example : SupportedCrossing incubation (4 / 27) 2 := by
 
 private noncomputable def joint (_ : Fin 2) (y : ℝ) : ℝ := (1 / 2) * incubation y
 
-private theorem at_mode (x : Fin 2) :
-    densityRatioDuration (fun _ => 1 / 2) joint (8 / 27) x = 1 / 2 := by
+private theorem on_right_branch {s : ℝ} (hs : 1 / 2 ≤ s) (x : Fin 2) :
+    densityRatioDuration (fun _ => 1 / 2) joint (incubation s) x = s := by
   apply IsGreatest.csSup_eq
-  refine ⟨⟨by norm_num, by norm_num [joint, incubation]⟩, ?_⟩
-  intro y hy
-  obtain ⟨hy₀, hv⟩ := hy
-  change 8 / 27 ≤ (1 / 2 * incubation y) / (1 / 2) at hv
-  ring_nf at hv
-  by_contra! h
-  have hpos : 0 < (2 * y - 1) ^ 2 * (2 * y + 8) :=
-    mul_pos (sq_pos_of_ne_zero (by linarith)) (by linarith)
-  have hpeak : incubation y < 8 / 27 := (div_lt_iff₀ (by positivity)).2 (by nlinarith)
-  linarith
+  refine ⟨⟨by linarith, ?_⟩, ?_⟩
+  · change incubation s ≤ (1 / 2 * incubation s) / (1 / 2)
+    linarith
+  · intro y hy
+    obtain ⟨_, hv⟩ := hy
+    change incubation s ≤ (1 / 2 * incubation y) / (1 / 2) at hv
+    by_contra! h
+    have hlt := unimodal.2.2.2 hs (hs.trans h.le) h
+    linarith
 
--- Same escape (8/9), strictly less mean quarantine (53/112 instead of 1/2).
+-- The counterexample is strictly inside the allowed range: the cutoff 75/256 is below
+-- the peak 8/27, and its escape 55/64 is below the escape 8/9 at the peak.
 example :
     let p : Fin 2 → ℝ := fun _ => 1 / 2
-    let s := densityRatioDuration p joint (8 / 27)
-    let t : Fin 2 → ℝ := fun i => if i = 0 then 1 / 14 else 7 / 8
+    let s := densityRatioDuration p joint (75 / 256)
+    let t : Fin 2 → ℝ := fun i => if i = 0 then 3 / 37 else 21 / 19
     escape Measure.count joint t = escape Measure.count joint s ∧
-      escape Measure.count joint s = 8 / 9 ∧
+      escape Measure.count joint s = 55 / 64 ∧
+      escape Measure.count joint s < escape Measure.count joint (densityRatioDuration p joint (8 / 27)) ∧
       (∫ i, p i * t i ∂Measure.count) < ∫ i, p i * s i ∂Measure.count := by
   dsimp only
-  have hhalf (i : Fin 2) {t : ℝ} (ht : 0 ≤ t) :
+  have hcut : densityRatioDuration (fun _ => 1 / 2) joint (75 / 256) = fun _ => 3 / 5 := by
+    funext i
+    rw [show (75 / 256 : ℝ) = incubation (3 / 5) by norm_num [incubation]]
+    exact on_right_branch (by norm_num) i
+  have hpeak : densityRatioDuration (fun _ => 1 / 2) joint (8 / 27) = fun _ => 1 / 2 := by
+    funext i
+    rw [show (8 / 27 : ℝ) = incubation (1 / 2) by norm_num [incubation]]
+    exact on_right_branch le_rfl i
+  rw [hcut, hpeak]
+  have hmass (i : Fin 2) {t : ℝ} (ht : 0 ≤ t) :
       detectionWeight (joint i) t = 1 / 2 * cumulative t := by
     simp only [detectionWeight, joint, intervalIntegral.integral_const_mul]
     rw [← prefix_eq ht, detectionWeight]
-  simp [escape, integral_fintype, Fin.sum_univ_two, at_mode, hhalf _ (by norm_num : (0:ℝ) ≤ 1/14),
-    hhalf _ (by norm_num : (0:ℝ) ≤ 7/8), hhalf _ (by norm_num : (0:ℝ) ≤ 1/2), cumulative] <;>
-    norm_num
+  simp [escape, integral_fintype, Fin.sum_univ_two]
+  norm_num [hmass _ (by norm_num : (0 : ℝ) ≤ 3 / 37), hmass _ (by norm_num : (0 : ℝ) ≤ 21 / 19),
+    hmass _ (by norm_num : (0 : ℝ) ≤ 3 / 5), hmass _ (by norm_num : (0 : ℝ) ≤ 1 / 2), cumulative]
 
 end Epidemiology.OptimalQuarantine.Tests
