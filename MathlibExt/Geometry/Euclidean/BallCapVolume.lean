@@ -35,6 +35,8 @@ The cap normal `u` has norm one.
 The height satisfies `0 ≤ h`.
 The height satisfies `h ≤ 1`.
 Points on the cutting hyperplane are excluded from the cap.
+Appendix B uses Euclidean volume and `0 < h < 1`. The bound for arbitrary additive Haar
+normalization and both endpoint heights `h = 0` and `h = 1` is derived here.
 Sources: Tyukin et al., *High-Dimensional Brain*, Appendix B, bound preceding (33),
 https://doi.org/10.1007/s11538-018-0415-5. -/
 theorem unitBall_cap_volume_ratio_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
