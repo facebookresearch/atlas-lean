@@ -34,7 +34,7 @@ def fourGameteAlignment (x : Fin 4) (i : Fin 2) : Bool :=
 def identicalAlignment (x : Fin 4) (_ : Fin 2) : Bool :=
   decide (2 ≤ x.val)
 
-/-- A binary site on four sequences with each state twice is parsimony informative. -/
+/-- A binary site on four sequences with each state at least twice is parsimony informative. -/
 theorem parsimonyInformative_of_two_two (σ : Fin 4 → Bool)
     (h0 : 2 ≤ (Finset.univ.filter fun x => σ x = false).card)
     (h1 : 2 ≤ (Finset.univ.filter fun x => σ x = true).card) : ParsimonyInformative σ :=
