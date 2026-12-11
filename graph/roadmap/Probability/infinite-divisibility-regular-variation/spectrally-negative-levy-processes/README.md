@@ -14,7 +14,7 @@ Lévy processes with no upward jumps, their Laplace exponents, the $q$-scale fun
 - [Stopped scale-function martingale](stopped-scale-function-martingale.md)
 - [One-sided downward exit identity](one-sided-downward-exit-identity.md)
 - [Upward creeping of a spectrally negative Lévy process](upward-creeping-of-a-spectrally-negative-levy-process.md)
-- [Wiener–Hopf factorization for spectrally negative Lévy processes](wiener-hopf-factorization-for-spectrally-negative-levy-processes.md)
+- [Wiener–Hopf laws for spectrally negative Lévy processes](wiener-hopf-laws/README.md)
 - [Generator of a spectrally negative Lévy process](generator-of-a-spectrally-negative-levy-process.md)
 - [Exponential change of measure for a spectrally negative Lévy process](exponential-change-of-measure.md)
 - [Exponential martingale of a spectrally negative Lévy process](exponential-martingale-of-a-spectrally-negative-levy-process.md)
