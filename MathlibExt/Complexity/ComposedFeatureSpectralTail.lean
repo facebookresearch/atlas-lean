@@ -33,10 +33,9 @@ features' flip probabilities. All features use the same perturbation; no indepen
 between their outputs or between mask coordinates is required.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.1, Proposition 3.3, p. 70; §5.5, application to compositions of
-threshold gates, p. 131.
-This is the concentration step for a composition, in mask-moment form; no algorithmic
-running time or threshold noise estimate is asserted. -/
+May 2021 edition, Proposition 3.3, p. 70, relates concentration to independent bit noise;
+§5.5, p. 131, applies noise sensitivity to threshold compositions. The finite mask-moment
+bound for a Boolean combination of the supplied features is proved here. -/
 theorem composed_feature_spectral_tail {n m : ℕ} {R : Type*} [Fintype R] [Nonempty R]
     (mask : R → BoolCube n) (f : Fin m → BoolCube n → Bool) (g : (Fin m → Bool) → Bool)
     (F : Finset (Finset (Fin n))) (a : ℝ) (atten : ∀ S ∈ F, (𝔼 r, cubeChi n S (mask r)) ≤ a) :
