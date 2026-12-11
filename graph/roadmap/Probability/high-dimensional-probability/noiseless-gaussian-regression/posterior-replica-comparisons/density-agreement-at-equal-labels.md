@@ -2,7 +2,7 @@
 
 Let $d,k,m$ be natural numbers with $k,m\ge1$ and $k+m\le d-2$. Let $\nu=f\mu_0$ for either Gaussian or sphere base and measurable $f:\mathbb R^d\to[0,\infty]$ bounded by a finite constant. Let $D,D_{\mathrm{ball}},D_{\mathrm{gauss}}$ be the explicit, open-ball lower-limit and Gaussian-convolution lower-limit densities in the linked definitions. All three are jointly measurable in $(A,y)$. For every full-row-rank $A$, the pushforward of $\nu$ under $x\mapsto Ax$ has density $D(A,\cdot)$ with respect to Lebesgue measure, and the other versions agree with it Lebesgue-almost everywhere.
 
-For $\nu^{\otimes(m+1)}$-almost every tuple $u$, its $m$ differences from $u_0$ are linearly independent. For each such tuple and $\gamma_{k,u}$-almost every $A$, the rows are linearly independent, all $Au_i$ equal $y=Au_0$, and for the sphere base $\|L_Ay\|<1$. At that common label,
+For $\nu^{\otimes(m+1)}$-almost every tuple $u$, its $m$ differences from $u_0$ are linearly independent and, for $\gamma_{k,u}$-almost every $A$, the rows are linearly independent, all $Au_i$ equal $y=Au_0$, and for the sphere base $\|L_Ay\|<1$. At that common label,
 
 $$
 0<D(A,y)=D_{\mathrm{ball}}(A,y)=D_{\mathrm{gauss}}(A,y)<\infty.
