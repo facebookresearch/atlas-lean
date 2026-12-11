@@ -7,6 +7,7 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [Extending a densely defined operator shrinks its adjoint](adjoint-reverses-inclusion.md)
 - [A densely defined operator is symmetric exactly when its quadratic form is real](symmetric-iff-real-quadratic-form.md)
 - [Self-adjoint operators have no proper symmetric extensions](self-adjoint-operators-are-maximal.md)
+- [Detecting resolvent commutation by unitary evolution](detecting-resolvent-commutation-by-unitary-evolution.md)
 - [Closable operator and its closure](closable-operator-and-closure.md)
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](graph-norm-and-smallest-closed-extension.md)
 - [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md)
