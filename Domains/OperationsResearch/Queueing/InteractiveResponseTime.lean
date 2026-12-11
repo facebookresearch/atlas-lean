@@ -24,9 +24,10 @@ namespace OperationsResearch.Queueing.ObservationInterval
 /-- **The interactive response time law.**
 During an observation of length $T>0$ with $C>0$ completed interactions, each of $N$ users
 is either waiting for a response or thinking. The waiting times are measurable within the
-observation interval; all remaining time in the interval is thinking time. Let $R$ and $Z$ be the
-respective accumulated times over all users, each divided by $C$. With throughput $X=C/T$,
-the observed average residence time is $R$, and $N=X(R+Z)$, or equivalently $R=N/X-Z$.
+observation interval, and their total is the observed accumulated time in the system; all
+remaining time in the interval is thinking time. Let $R$ and $Z$ be the respective accumulated
+times over all users, each divided by $C$. With throughput $X=C/T$, the observed average
+residence time is $R$, and $N=X(R+Z)$, or equivalently $R=N/X-Z$.
 
 Source: E. D. Lazowska, J. Zahorjan, G. S. Graham and K. C. Sevcik, *Quantitative System
 Performance: Computer System Analysis Using Queueing Network Models*,
