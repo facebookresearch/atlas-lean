@@ -10,6 +10,7 @@ The steady periodic response sought here is bounded at depth and has the form $u
 
 - [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): derivatives are taken in time or depth separately.
 - [Angular frequency ω = 2πν of a frequency ν](../../waves-and-acoustics/frequency-wavenumber-and-wavelength/angular-frequency.md)
+- [Sinusoidal waveform of a peak phasor](../../electromagnetism-and-circuits/circuit-theory/average-power-of-sinusoidal-signals/peak-waveform.md): at each depth the real temperature is the peak waveform of the complex amplitude $X(x)$.
 
 ## Sources
 
