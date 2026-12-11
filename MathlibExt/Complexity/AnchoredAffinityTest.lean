@@ -26,8 +26,10 @@ If the acceptance probability is at least $1-\varepsilon$, some signed parity di
 the function on at most an $\varepsilon$ fraction of inputs.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §1.7, Exercise 1.29(d), p. 38, with the BLR bound of Theorem 1.30, p.
-32. -/
+May 2021 edition, Exercise 1.29(d), p. 38, asks for an affinity test with three uniform query
+points and one fixed point. Theorem 1.30, p. 32, states the BLR proximity bound for linearity.
+The anchored test, its completeness and its distance guarantee for signed parities are proved
+here. -/
 theorem anchored_affinity_test {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1) :
     let c := f (fun _ => true)
     let acc := 𝔼 x, 𝔼 y, if c*f x*f y = f (cubeMul x y) then (1 : ℝ) else 0
