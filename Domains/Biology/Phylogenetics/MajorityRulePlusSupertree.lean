@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import MathlibExt.Data.Finset.LaminarSeparator
 public import MathlibExt.Data.Finset.SymmDiffMedian
 
 /-!
@@ -105,7 +106,7 @@ private theorem represents_exists (a : X) (t : InputTree X) : ∃ F, Represents 
     refine ⟨norm C, mem_image_of_mem _ hC, ?_⟩
     by_cases ha : a ∈ C
     · right
-      simp [norm, ha, ← compl_eq_univ_sdiff]
+      simp [norm, ha]
     · left
       simp [norm, ha, ← compl_eq_univ_sdiff]
 
@@ -338,6 +339,82 @@ theorem extends_input_of_mem {P : Profile ι X} {a : X} {A : Finset X} (h : A �
   have ho : Optimal a P S := ⟨hs, fun T hT =>
     (strictMajority_minimizes S _).trans (hle.trans (hR.2 T hT))⟩
   have hv := majority_vote.mp (mem_plus.mp h S ho)
-  simpa [S] using hv
+  simp [S] at hv
+
+private def orient (b : X) (C : Finset X) := if b ∈ C then Cᶜ else C
+
+private theorem outside (b : X) (C : Finset X) : b ∉ orient b C := by
+  by_cases h : b ∈ C <;> simp [orient, h]
+
+private theorem oriented {b : X} {C E : Finset X} : Compatible (orient b C) E ↔ Compatible C E := by
+  by_cases h : b ∈ C <;> simp [orient, h, compatible_compl_left]
+
+/-- If a nontrivial partial split `A | B` (disjoint sides of size at least two) is displayed by
+more than half the input trees, the majority-rule (+) supertree is compatible with it: one can
+add a single plenary split extending it without deleting any output split. The same conclusion
+holds when `A | B` is plenary.
+Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
+Preliminaries, property (CW2). -/
+theorem compatible_majority_partial {P : Profile ι X} (a : X) {A B : Finset X}
+    (hAB : Disjoint A B) (hA : 2 ≤ A.card) (hB : 2 ≤ B.card)
+    [DecidablePred fun i => Displays (P.tree i).leaves (P.tree i).splits A B]
+    (hv : Fintype.card ι < 2 * (univ.filter fun i =>
+      Displays (P.tree i).leaves (P.tree i).splits A B).card) :
+    ∃ D, IsTreeOn univ a (insert D (majorityPlus a P)) ∧ Displays univ {D} A B := by
+  classical
+  obtain ⟨b, hb⟩ : B.Nonempty := card_pos.mp (by omega)
+  let F := (majorityPlus a P).image (orient b)
+  have ht := majorityPlus_isTreeOn a P
+  have out {C : Finset X} (hc : C ∈ F) : b ∉ C := by
+    obtain ⟨E, _, rfl⟩ := mem_image.mp hc
+    exact outside b E
+  have lam : ∀ C ∈ F, ∀ E ∈ F, C ⊆ E ∨ E ⊆ C ∨ Disjoint C E := by
+    intro C hc E he
+    apply (compatible_iff_nested_or_disjoint (out hc) (out he)).mp
+    obtain ⟨C', hc', rfl⟩ := mem_image.mp hc
+    obtain ⟨E', he', rfl⟩ := mem_image.mp he
+    exact oriented.mpr (oriented.mpr (ht.2.2 _ hc' _ he').symm).symm
+  have sep : ∀ C ∈ F, ¬ Disjoint C A → ¬ A ⊆ C → Disjoint C B := by
+    intro C hc hm hn
+    have hbc := out hc
+    obtain ⟨C', hc', rfl⟩ := mem_image.mp hc
+    obtain ⟨R, hR⟩ := exists_optimal a P
+    obtain ⟨i, hi, hj⟩ := joint_voter (majority_vote.mp (mem_plus.mp hc' R hR)) hv
+    obtain ⟨E, he, hd⟩ := represents_displays (hR.1 i) hj
+    have comp := oriented.mpr (b := b) ((hR.1 i).1.2.2 _ hi _ he)
+    have witness : ∃ G : Finset X, Compatible (orient b C') G ∧ A ⊆ G ∧ B ⊆ Gᶜ := by
+      rcases hd with h | h
+      · exact ⟨E, comp, h.1, h.2⟩
+      · exact ⟨Eᶜ, compatible_compl_right.mpr comp, h.2, (compl_compl E).symm ▸ h.1⟩
+    obtain ⟨G, hg, ha, hbg⟩ := witness
+    rcases hg with h | h | h | h
+    · exact (hm (h.mono_right ha)).elim
+    · exact h.mono_right hbg
+    · exact (hn (ha.trans (disjoint_compl_left_iff.mp h))).elim
+    · exact (hbc ((disjoint_compl_left_iff.mp h) (hbg hb))).elim
+  obtain ⟨D, had, hdB, hdlam⟩ := exists_laminar_separator hAB lam sep
+  have hbd : B ⊆ Dᶜ := fun _ hx => mem_compl.mpr fun hy => disjoint_left.mp hdB hy hx
+  have db : b ∉ D := fun h => disjoint_left.mp hdB h hb
+  have dc := hA.trans (card_le_card had)
+  have dcc := hB.trans (card_le_card hbd)
+  have pair {C : Finset X} (hc : C ∈ majorityPlus a P) : Compatible (orient a D) C := by
+    apply oriented.mpr
+    have hc' := mem_image_of_mem (orient b) hc
+    have h := (compatible_iff_nested_or_disjoint (outside b C) db).mpr (hdlam _ hc')
+    exact (oriented.mp h).symm
+  refine ⟨orient a D, ⟨ht.1, ?_, ?_⟩, orient a D, mem_singleton_self _, ?_⟩
+  · intro C hc
+    rcases mem_insert.mp hc with rfl | hc
+    · by_cases ha : a ∈ D <;> simp [orient, ha, ← compl_eq_univ_sdiff, dc, dcc]
+    · exact ht.2.1 _ hc
+  · intro C hc E he
+    rcases mem_insert.mp hc with rfl | hc <;> rcases mem_insert.mp he with rfl | he
+    · exact (compatible_iff_nested_or_disjoint (outside a D) (outside a D)).mpr (Or.inl le_rfl)
+    · exact pair he
+    · exact (pair hc).symm
+    · exact ht.2.2 _ hc _ he
+  · by_cases ha : a ∈ D
+    · exact Or.inr (by simpa [orient, ha, ← compl_eq_univ_sdiff] using And.intro hbd had)
+    · exact Or.inl (by simpa [orient, ha, ← compl_eq_univ_sdiff] using And.intro had hbd)
 
 end Phylogenetics.MajorityRulePlus
