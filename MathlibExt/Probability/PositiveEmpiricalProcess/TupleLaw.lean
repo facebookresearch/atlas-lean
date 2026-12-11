@@ -1,0 +1,37 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Probability.Independence.Basic
+
+/-!
+# Laws of independent tuples with finite values
+
+For independent random variables $X_1, \dots, X_N$ with a common law $\mu$ on a finite type, the
+expectation of a function of $(X_1, \dots, X_N)$ is a finite sum over tuples.
+-/
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal
+
+namespace MathlibExt.PositiveEmpiricalProcess
+
+/-- **Expectations over independent finite-valued tuples.** If $X_1, \dots, X_N$ are independent
+random variables on a probability space with values in a finite type $\alpha$, each with law
+$\mu$, then $\mathbb{E}[F(X_1, \dots, X_N)] = \sum_{y \in \alpha^N} F(y) \prod_i \mu(\{y_i\})$ for
+every $F : \alpha^N \to [0, \infty]$. -/
+public theorem lintegral_tuple_eq_sum {Ω₀ : Type*} [MeasurableSpace Ω₀] {P : Measure Ω₀}
+    [IsProbabilityMeasure P] {α : Type*} [Fintype α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] {N : ℕ} {X : Fin N → Ω₀ → α}
+    (hX : ∀ i, AEMeasurable (X i) P) (hind : iIndepFun X P) {μ : Measure α}
+    (hlaw : ∀ i, P.map (X i) = μ) (F : (Fin N → α) → ℝ≥0∞) :
+    ∫⁻ ω, F (fun i ↦ X i ω) ∂P = ∑ y, F y * ∏ i, μ {y i} := by
+  sorry
+
+end MathlibExt.PositiveEmpiricalProcess
