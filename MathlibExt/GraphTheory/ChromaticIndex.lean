@@ -49,7 +49,8 @@ Sources:
 - G. Chen, G. Jing and W. Zang, *Proof of the Goldberg–Seymour conjecture on edge–colorings
   of multigraphs*, Journal of Combinatorial Optimization 50(3), article 23 (2025),
   doi:10.1007/s10878-025-01348-6, Sections 1 and 2.1. The [introduction, p. 2](https://arxiv.org/pdf/1901.10316v2#page=2)
-  defines the multigraph index as the minimum number of colours in a proper edge colouring.
+  defines the chromatic index of a multigraph as the minimum number of colours in a proper
+  edge colouring.
 - Reinhard Diestel, *Graph Theory*, 6th ed.,
   [Chapter 5, p. 124](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=2),
   identifies edge colouring with vertex colouring of the line graph for simple graphs.
