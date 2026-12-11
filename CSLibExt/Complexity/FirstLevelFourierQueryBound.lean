@@ -74,8 +74,10 @@ the expected number of distinct coordinates queried. Repeated tests are allowed 
 counted once on each input path.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, OS inequality, pp. 232, 234–235.
-This is the uniform-input deterministic-tree case of the OS inequality. -/
+May 2021 edition, The OS inequality, p. 232 (proof pp. 234–235), bounds the sum of singleton
+coefficients by the quadratic norm times the square root of optimal expected query cost. The
+squared uniform-input estimate for a supplied tree, counting distinct positions even on
+repeated-query paths, is proved here. -/
 theorem first_level_fourier_query_bound {n : ℕ} (T : DecisionTree (Fin n)) (v : Bool → ℝ) :
     let f := fun x : BoolCube n => v (T.eval x)
     (∑ i, boolFourierCoeff n f {i})^2 ≤ (𝔼 x, f x^2) * 𝔼 x, ((T.queried x).card:ℝ) := by
