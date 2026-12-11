@@ -31,7 +31,7 @@ open scoped ENNReal
 For message dimension $k$ and block length $n$, `enc` is a binary encoder and `dec` maps
 received length-$n$ words back to $k$ bits. Correction properties are separate hypotheses.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13, p. 131 (constituent interface). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13, p. 131. The setup specifies tensor encoders and Hamming codes. The separate encoder/decoder interface with correctness as a hypothesis is introduced here. -/
 structure Factor (n k : ℕ) where
   enc : (Fin k → Bool) → Fin n → Bool
   dec : (Fin n → Bool) → Fin k → Bool
@@ -48,7 +48,7 @@ abbrev Factor.CorrectsOne {n k : ℕ} (H : Factor n k) :=
 Given finite row-output alphabet $A$ and one PMF $p_i$ at each of $n$ rows, sample the
 entire array with joint mass $\prod_i p_i(w_i)$. The laws may depend on the row messages.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131 (independent row channels). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. The problem asks about iid BSC noise on the Hamming product. The product of arbitrary finite row-output laws, which may depend on row messages, is defined here. -/
 @[expose] noncomputable def rows {n : ℕ} {A : Type*} [Fintype A] (p : Fin n → PMF A) :
     PMF (Fin n → A) := open scoped Classical in PMF.ofFintype (fun x ↦ ∏ i, p i (x i)) (by
   rw [← Fintype.prod_sum]
@@ -77,7 +77,7 @@ For $n$ independent row laws on a finite output alphabet, let $E_i$ be the error
 row $i$. If every row error probability is at most $\delta$, any failure set $B$ requiring
 at least two erroneous rows has probability at most $\binom n2\delta^2$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131 (pair counting on independent rows). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. Its hint asks for a squaring inequality for Hamming products. Here the binomial(n,2) bound is proved for arbitrary independent row laws and any event requiring two failed rows. -/
 theorem two_row_bound {n : ℕ} {A : Type*} [Fintype A] (p : Fin n → PMF A) (E : Fin n → Set A)
     (B : Set (Fin n → A)) {δ : ℝ}
     (hrow : ∀ i, ((p i).toOuterMeasure (E i)).toReal ≤ δ)
@@ -112,7 +112,7 @@ Let $H$ be an outer binary constituent of length $n$ and dimension $k$. The mess
 $k$-by-$J$ array. Encode each column using $H$, transmit the resulting $n$ rows independently
 through the inner end-to-end channel $P$, and decode each received column with $H$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131 (decoder composition). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. The exercise specifies recursive row decoding followed by Hamming column decoding. Here one step is modeled using a supplied outer constituent and an arbitrary independent inner row channel. -/
 noncomputable def step {n k : ℕ} {J : Type*} [Fintype J] (H : Factor n k)
     (P : (J → Bool) → PMF (J → Bool)) (x : Fin k × J → Bool) : PMF (Fin k × J → Bool) :=
   let r (i : Fin n) (j : J) := H.enc (fun a ↦ x (a, j)) i
@@ -123,7 +123,7 @@ For any message array $x$ in a product step, if the outer constituent corrects o
 at most one inner row output differs from its transmitted message, every decoded column is
 correct. The erroneous row itself may be wrong at any number of column positions.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. The row-then-column decoder is specified in the question. The fact that a single arbitrarily corrupted row cannot spoil a column is proved here from the outer correction guarantee. -/
 theorem single_row {n k : ℕ} {J : Type*} (H : Factor n k) (hc : H.CorrectsOne)
     (x : Fin k × J → Bool) (w : Fin n → J → Bool)
     (hw : open scoped Classical in
@@ -144,7 +144,7 @@ For an outer constituent $H$ of length $n$ correcting one bit and an inner row c
 with failure probability at most $\delta$ uniformly over all row messages, the product
 response has error probability at most $\binom n2\delta^2$ on every transmitted array.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131 (one-level recurrence). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. Its hint asks for δ_i≤4^i δ_(i−1)^2. Here the sharper binomial(n,2) coefficient is proved for arbitrary independent row channels satisfying a common error bound. -/
 theorem step_error {n k : ℕ} {J : Type*} [Fintype J] (H : Factor n k) (hc : H.CorrectsOne)
     (P : (J → Bool) → PMF (J → Bool)) {δ : ℝ}
     (hp : ∀ r, ((P r).toOuterMeasure {s | s ≠ r}).toReal ≤ δ) (x : Fin k × J → Bool) :
@@ -170,7 +170,9 @@ noncomputable def base (H : Factor 7 4) (p : PMF Bool) (x : Fin 4 → Bool) : PM
 For seven iid flips with law $p$, any single-error-correcting $[7,4]$ constituent fails with
 probability at most $21p(\mathrm{true})^2$ on each message.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. The exercise starts with the
+[7,4,3] Hamming code on a BSC. Here the explicit 21p² base-error bound follows by counting
+pairs of flipped bits. -/
 theorem base_error (H : Factor 7 4) (hc : H.CorrectsOne) (p : PMF Bool) (x : Fin 4 → Bool) :
     ((base H p x).toOuterMeasure {z | z ≠ x}).toReal ≤ 21 * (p true).toReal ^ 2 := by
   classical
@@ -230,7 +232,8 @@ noncomputable def channel (H : Schedule) (p : PMF Bool) :
 For rank $i$, the number of unordered pairs among $2^i-1$ positions is at most $4^i$.
 Natural subtraction in the length is exact, including $i=0$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131 (coefficient in the squaring bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. The hint uses 4^i in the proposed
+recurrence; the comparison binomial(2^i−1,2)≤4^i is proved here. -/
 theorem pair_coefficient (i : ℕ) : (2 ^ i - 1).choose 2 ≤ 4 ^ i := by
   calc _ ≤ (2 ^ i - 1) ^ 2 := Nat.choose_le_pow _ _
        _ ≤ (2 ^ i) ^ 2 := Nat.pow_le_pow_left (Nat.sub_le _ _) _
@@ -241,7 +244,7 @@ For any schedule correcting one bit at each constituent and BSC flip probability
 put $c=4^5\,21p_1^2$. At rank $i=t+3$, every message has block-error probability at most
 $c^{2^t}/4^{i+2}$. This decays doubly exponentially whenever $c<1$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131 (explicit iteration of the reliability inequality). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. The exercise asks for reliability and suggests squaring the previous error bound. The displayed doubly exponential envelope with c=4^5·21p₁² is derived here. -/
 theorem block_error_le (H : Schedule) (hc : ∀ i, (H i).CorrectsOne) (p : PMF Bool)
     (t : ℕ) (x : Pos t → Bool) :
     ((channel H p t x).toOuterMeasure {z | z ≠ x}).toReal ≤
@@ -265,7 +268,7 @@ For a schedule of single-error-correcting constituents and any sequence of messa
 offset), block-error probability tends to zero if the common BSC flip law has one-mass at
 most $1/256$. The cutoff is sufficient, not a claimed decoding threshold.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131 (reliability for a fixed small noise level). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(3), p. 131. The exercise asks for some positive noise level. Here p≤1/256 is shown sufficient for any supplied schedule correcting one error at each factor; it is not an optimal threshold. -/
 theorem reliable (H : Schedule) (hc : ∀ i, (H i).CorrectsOne) (p : PMF Bool)
     (hp : (p true).toReal ≤ 1 / 256) (x : (t : ℕ) → Pos t → Bool) :
     Tendsto (fun t ↦ ((channel H p t (x t)).toOuterMeasure {z | z ≠ x t}).toReal) atTop (𝓝 0) := by
@@ -285,7 +288,7 @@ Assuming the standard tensor parameter multiplication, the rate through rank $t+
 product of the constituent rates $1-i/(2^i-1)$ for $3\le i\le t+3$. This numerical product
 is at least $1/8$ at every offset, independently of the decoder or the noise law.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(2), p. 131 (factor-parameter analysis). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(2), p. 131. It asks for a lower bound on the rate and whether it vanishes. The explicit uniform 1/8 bound for the product of constituent rates is proved here. -/
 theorem rate_product_lower (t : ℕ) : (1 / 8 : ℝ) ≤
     ∏ j ∈ range (t + 1), (1 - (j + 3 : ℝ) / ((2 : ℝ) ^ (j + 3) - 1)) := by
   let R (u : ℕ) := ∏ j ∈ range (u + 1), (1 - (j + 3 : ℝ) / ((2 : ℝ) ^ (j + 3) - 1))
@@ -327,7 +330,7 @@ Under tensor distance multiplication, the relative distance through rank $t+3$ i
 of $3/(2^i-1)$ from $i=3$ to $i=t+3$. This tends to zero even though the small-noise block
 decoding error also tends to zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(1), p. 131 (factor-parameter analysis). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §6.5, Exercise 6.13(1), p. 131. The exercise asks for a relative-distance bound and its limiting behavior. Here the numerical product of the Hamming factors’ relative distances is proved to tend to zero. -/
 theorem relative_distance_limit : Tendsto
     (fun t : ℕ ↦ ∏ j ∈ range (t + 1), (3 : ℝ) / (2 ^ (j + 3) - 1)) atTop (𝓝 0) := by
   have h (j : ℕ) : 8 ≤ (2 : ℝ) ^ (j + 3) := by
