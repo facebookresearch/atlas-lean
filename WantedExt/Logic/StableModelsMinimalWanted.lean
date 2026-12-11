@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Languages.LogicProgramming.NormalProgram.StableModelInstance
 public import CSLibExt.Complexity.NPComplete.StableModelExistenceDefs
 public import CSLibExt.Languages.LogicProgramming.NormalProgram.SetSemantics
 public import Mathlib.Order.Defs.Unbundled
@@ -18,10 +19,6 @@ public import Mathlib.Order.Defs.Unbundled
 namespace Cslib.LogicProgramming.NormalProgram
 
 open MetaMathlibExt.Complexity.NPComplete.StableModelExistence
-
-/-- List representation of a finite ground normal program for the Gelfond–Lifschitz reduct. -/
-noncomputable def toStableModelInstance (P : NormalProgram ℕ) : StableModelExistenceInstance :=
-  P.toList.map fun r => (r.head, r.pos.toList, r.neg.toList)
 
 /-- Every stable model of a finite ground normal logic program is an inclusion-minimal model
 of that program, among arbitrary sets of atoms. Atoms are labelled by natural numbers to use

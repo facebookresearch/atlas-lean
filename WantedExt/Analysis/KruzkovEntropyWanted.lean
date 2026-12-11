@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
-public import WantedExt.Analysis.ScalarConservationLawWanted
+public import MathlibExt.Analysis.PDE.ScalarConservationLaw
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic

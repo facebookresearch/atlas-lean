@@ -38,6 +38,7 @@ Before a batch is pushed, the maintainers' tools check the combined tree:
   existing declarations, the maths renders, placements and the taxonomy hold,
   and no page is duplicated;
 - `scripts/test_scripts.sh` and the preflight checks;
+- AutoformBot's own lint and tests, when the batch changes `autoform/`;
 - that the merge history lists exactly the batch's pull requests, and that
   nothing collides with an open graph-sync batch.
 
@@ -98,4 +99,4 @@ it today. It tests each entry on top of `main` and the entries ahead of it, and
 lands it only if the required checks pass on that tree. If it is used again,
 follow the [atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md)
 skill.
-`.github/workflows/auto-merge.yml` and `merge-queue-retry.yml` serve it.
+`.github/workflows/auto-merge.yml` serves it.

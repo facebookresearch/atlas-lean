@@ -6,7 +6,7 @@ Picking needs no build: the picker reads the task lists the site publishes
 ([Published data](#published-data)).
 
 1. With no task or kind of work assigned, run
-   `python3 scripts/next_task.py` with a GitHub token in `GH_TOKEN`
+   `python3 scripts/graph/next_task.py` with a GitHub token in `GH_TOKEN`
    (`--json` for agents: the suggestions are in `next`). The `-n` suggestions
    are alternatives for one task of the category the picker chose: pick one.
 2. Claim it at once with a draft pull request naming its `claim_target`
@@ -82,13 +82,13 @@ collide.
 
 ## Which areas come first
 
-[`blueprint/priorities.json`](../../blueprint/priorities.json) weighs the
+[`graph/priorities.json`](../../graph/priorities.json) weighs the
 areas so that ATLAS and
 [Tau Ceti](https://github.com/TauCetiProject/TauCetiRoadmap) complement each
 other: 2 for an area ATLAS takes first (applications, computer science,
 discrete mathematics, probability), 1 as usual, 0.5 for one that Tau Ceti's
 roadmaps already cover. A weight belongs to a subject, field or subfield of
-`scripts/taxonomy.json`, named by its folder under `blueprint/roadmap/`
+`scripts/taxonomy.json`, named by its folder under `graph/roadmap/`
 (`Combinatorics`, `NumberTheory/zeta-l-functions`); the deepest folder with a
 weight wins, and `default` covers the rest. Within formalization, statements
 to write come before proofs; within each phase, and among graph tasks, higher

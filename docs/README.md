@@ -2,8 +2,6 @@
 
 ## How the project runs
 
-- [how-atlas-works.md](how-atlas-works.md): the life of a pull request, from
-  pick to merge, in one diagram.
 - [contributing/](contributing/): one guide per step of the
   [typical workflow](../CONTRIBUTING.md#a-typical-workflow):
   [picking work](contributing/picking-work.md),
@@ -24,14 +22,5 @@
 - [graph/](graph/): the [graph rules](graph/rules.md) for writing, placing
   and expanding pages; [maintaining the graph](graph/maintaining.md), with
   graph-sync batches and credited pages; [cards](graph/cards.md), the graph's
-  reading level; and the website's [Mathlib pages](graph/mathlib-pages.md).
-- [mathlib-layer.md](mathlib-layer.md): the Mathlib layer of the dependency
-  graph.
-- [mathgraph-import.md](mathgraph-import.md): importing pages from mathgraph.
-
-## Library notes
-
-- [synthetic-geometry-foundations.md](synthetic-geometry-foundations.md):
-  mates, Beck–Chevalley, slice pullbacks and generalized elements.
-- [synthetic-geometry-modal-foundations.md](synthetic-geometry-modal-foundations.md):
-  cohesive adjoint strings, modal absorption and pushout/pullback adjunctions.
+  reading level; the [Mathlib layer](graph/mathlib-layer.md) of the dependency
+  graph; and the website's [Mathlib pages](graph/mathlib-pages.md).
