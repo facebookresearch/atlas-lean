@@ -43,45 +43,6 @@ open MathlibExt.Combinatorics MathlibExt.Combinatorics.RotationMap
 
 variable {d N B : ℕ} {x : List Bool}
 
-/-! ### Arithmetic helpers -/
-
-theorem eval_app1 {n : ℕ} (t : Tm 1) (a : Tm n) (env : Fin n → ℕ) :
-    Tm.eval (Tm.app t ![a]) x env = Tm.eval t x ![Tm.eval a x env] := by
-  rw [Tm.eval_app]
-  congr 1
-  funext j
-  fin_cases j
-  rfl
-
-theorem eval_app2 {n : ℕ} (t : Tm 2) (a c : Tm n) (env : Fin n → ℕ) :
-    Tm.eval (Tm.app t ![a, c]) x env = Tm.eval t x ![Tm.eval a x env, Tm.eval c x env] := by
-  rw [Tm.eval_app]
-  congr 1
-  funext j
-  fin_cases j <;> rfl
-
-theorem bounded_app1 {n : ℕ} {t : Tm 1} {a : Tm n} {env : Fin n → ℕ}
-    (ha : Tm.Bounded B x a env) (ht : Tm.Bounded B x t ![Tm.eval a x env]) :
-    Tm.Bounded B x (Tm.app t ![a]) env := by
-  have e : (fun j => Tm.eval (![a] j) x env) = ![Tm.eval a x env] := by
-    funext j; fin_cases j; rfl
-  rw [Tm.bounded_app, e]
-  refine ⟨Nat.zero_lt_of_lt (Tm.eval_lt ha), fun j => ?_, ht⟩
-  fin_cases j
-  exact ha
-
-theorem bounded_app2 {n : ℕ} {t : Tm 2} {a c : Tm n} {env : Fin n → ℕ}
-    (ha : Tm.Bounded B x a env) (hc : Tm.Bounded B x c env)
-    (ht : Tm.Bounded B x t ![Tm.eval a x env, Tm.eval c x env]) :
-    Tm.Bounded B x (Tm.app t ![a, c]) env := by
-  have e : (fun j => Tm.eval (![a, c] j) x env) = ![Tm.eval a x env, Tm.eval c x env] := by
-    funext j; fin_cases j <;> rfl
-  rw [Tm.bounded_app, e]
-  refine ⟨Nat.zero_lt_of_lt (Tm.eval_lt ha), fun j => ?_, ht⟩
-  fin_cases j
-  · exact ha
-  · exact hc
-
 /-! ### The table of `H` -/
 
 /-- **The rotation map of `H` on numbers.** `k d + i ↦ k' d + i'` for `(k', i') = H.rot (k, i)`, and
@@ -128,28 +89,6 @@ def RotState.toVec (s : RotState) : Fin 5 → ℕ := ![s.mode, s.lvl, s.vtx, s.l
 @[simp] theorem RotState.toVec_three (s : RotState) : s.toVec 3 = s.lab := rfl
 @[simp] theorem RotState.toVec_four (s : RotState) : s.toVec 4 = s.stk := rfl
 
-/-- **State variables.** The state variable `i` of a step term. -/
-def sv (i : Fin 5) : Tm (3 + 5) := Tm.var (Fin.natAdd 3 i)
-
-/-- **The level variable.** The level argument `t` of a step term. -/
-def tv : Tm (3 + 5) := Tm.var (Fin.castAdd 5 0)
-
-@[simp] theorem eval_sv (i : Fin 5) (env : Fin 3 → ℕ) (w : Fin 5 → ℕ) :
-    Tm.eval (sv i) x (Fin.append env w) = w i := by
-  simp only [sv, Tm.eval_var, Fin.append_right]
-
-@[simp] theorem eval_tv (env : Fin 3 → ℕ) (w : Fin 5 → ℕ) :
-    Tm.eval tv x (Fin.append env w) = env 0 := by
-  simp only [tv, Tm.eval_var, Fin.append_left]
-
-theorem bounded_sv {i : Fin 5} {env : Fin 3 → ℕ} {w : Fin 5 → ℕ} (h : w i < B) :
-    Tm.Bounded B x (sv i) (Fin.append env w) := by
-  simpa only [sv, Tm.bounded_var, Fin.append_right] using h
-
-theorem bounded_tv {env : Fin 3 → ℕ} {w : Fin 5 → ℕ} (h : env 0 < B) :
-    Tm.Bounded B x tv (Fin.append env w) := by
-  simpa only [tv, Tm.bounded_var, Fin.append_left] using h
-
 /-- **The base rotation on numbers.** The base rotation of `G₀` on numbers computed by the terms
 `b`. -/
 def baseFun (b : Fin 2 → Tm 2) (x : List Bool) (V L : ℕ) : ℕ × ℕ :=
@@ -160,11 +99,11 @@ def tabFun (hT : Tm 1) (x : List Bool) (r : ℕ) : ℕ := Tm.eval hT x ![r]
 
 /-- **First step in `H`.** `hT (V mod d⁴ · d + ⌊L / d⌋)`. -/
 def h1Tm (d : ℕ) (hT : Tm 1) : Tm (3 + 5) :=
-  Tm.app hT ![Tm.add (Tm.mul (Tm.mod (sv 2) (Tm.const (d ^ 4))) (Tm.const d))
-    (Tm.div (sv 3) (Tm.const d))]
+  Tm.app hT ![Tm.add (Tm.mul (Tm.mod (Tm.accV 2) (Tm.const (d ^ 4))) (Tm.const d))
+    (Tm.div (Tm.accV 3) (Tm.const d))]
 
 /-- **Top frame.** The top frame `S mod 2 d⁴` of the stack `S`. -/
-def frTm (d : ℕ) : Tm (3 + 5) := Tm.mod (sv 4) (Tm.const (2 * d ^ 4))
+def frTm (d : ℕ) : Tm (3 + 5) := Tm.mod (Tm.accV 4) (Tm.const (2 * d ^ 4))
 
 /-- **Field `(i', j)` of the top frame.** The field `(i', j)` of the top frame, as `j + d i'`. -/
 def ijTm (d : ℕ) : Tm (3 + 5) := Tm.div (Tm.div (frTm d) (Tm.const 2)) (Tm.const (d ^ 2))
@@ -175,46 +114,49 @@ def xTm (d : ℕ) : Tm (3 + 5) := Tm.mod (Tm.div (frTm d) (Tm.const 2)) (Tm.cons
 
 /-- **Second step in `H`.** `hT ((L d² + r₁) d + j)`. -/
 def h2Tm (d : ℕ) (hT : Tm 1) : Tm (3 + 5) :=
-  Tm.app hT ![Tm.add (Tm.mul (Tm.add (Tm.mul (sv 3) (Tm.const (d ^ 2))) (xTm d)) (Tm.const d))
+  Tm.app hT ![Tm.add (Tm.mul (Tm.add (Tm.mul (Tm.accV 3) (Tm.const (d ^ 2))) (xTm d)) (Tm.const d))
     (Tm.mod (ijTm d) (Tm.const d))]
 
 /-- **A base call as terms.** `RotState.callBase` as terms. -/
 def baseTm (b : Fin 2 → Tm 2) : Fin 5 → Tm (3 + 5) :=
-  ![Tm.const 1, Tm.const 0, Tm.app (b 0) ![sv 2, sv 3], Tm.app (b 1) ![sv 2, sv 3], sv 4]
+  ![Tm.const 1, Tm.const 0, Tm.app (b 0) ![Tm.accV 2, Tm.accV 3],
+    Tm.app (b 1) ![Tm.accV 2, Tm.accV 3], Tm.accV 4]
 
 /-- **A recursive call as terms.** `RotState.callRec` as terms. -/
 def callTm (d : ℕ) (hT : Tm 1) : Fin 5 → Tm (3 + 5) :=
-  ![Tm.const 0, Tm.sub (sv 1) (Tm.const 1), Tm.div (sv 2) (Tm.const (d ^ 4)),
+  ![Tm.const 0, Tm.sub (Tm.accV 1) (Tm.const 1), Tm.div (Tm.accV 2) (Tm.const (d ^ 4)),
     Tm.div (Tm.div (h1Tm d hT) (Tm.const d)) (Tm.const (d ^ 2)),
-    Tm.add (Tm.mul (sv 4) (Tm.const (2 * d ^ 4)))
+    Tm.add (Tm.mul (Tm.accV 4) (Tm.const (2 * d ^ 4)))
       (Tm.mul (Tm.const 2) (Tm.add (Tm.mod (Tm.div (h1Tm d hT) (Tm.const d)) (Tm.const (d ^ 2)))
-        (Tm.mul (Tm.const (d ^ 2)) (Tm.add (Tm.mod (sv 3) (Tm.const d))
+        (Tm.mul (Tm.const (d ^ 2)) (Tm.add (Tm.mod (Tm.accV 3) (Tm.const d))
           (Tm.mul (Tm.const d) (Tm.mod (h1Tm d hT) (Tm.const d)))))))]
 
 /-- **A return to a first-phase frame as terms.** `RotState.retPush` as terms. -/
 def pushTm (d : ℕ) : Fin 5 → Tm (3 + 5) :=
-  ![Tm.const 0, sv 1, sv 2, xTm d,
-    Tm.add (Tm.mul (Tm.div (sv 4) (Tm.const (2 * d ^ 4))) (Tm.const (2 * d ^ 4)))
-      (Tm.add (Tm.const 1) (Tm.mul (Tm.const 2) (Tm.add (sv 3)
+  ![Tm.const 0, Tm.accV 1, Tm.accV 2, xTm d,
+    Tm.add (Tm.mul (Tm.div (Tm.accV 4) (Tm.const (2 * d ^ 4))) (Tm.const (2 * d ^ 4)))
+      (Tm.add (Tm.const 1) (Tm.mul (Tm.const 2) (Tm.add (Tm.accV 3)
         (Tm.mul (Tm.const (d ^ 2)) (ijTm d)))))]
 
 /-- **A return to a second-phase frame as terms.** `RotState.retPop` as terms. -/
 def popTm (d : ℕ) (hT : Tm 1) : Fin 5 → Tm (3 + 5) :=
-  ![Tm.const 1, Tm.add (sv 1) (Tm.const 1),
-    Tm.add (Tm.mul (sv 2) (Tm.const (d ^ 4))) (Tm.div (h2Tm d hT) (Tm.const d)),
+  ![Tm.const 1, Tm.add (Tm.accV 1) (Tm.const 1),
+    Tm.add (Tm.mul (Tm.accV 2) (Tm.const (d ^ 4))) (Tm.div (h2Tm d hT) (Tm.const d)),
     Tm.add (Tm.mul (Tm.mod (h2Tm d hT) (Tm.const d)) (Tm.const d)) (Tm.div (ijTm d) (Tm.const d)),
-    Tm.div (sv 4) (Tm.const (2 * d ^ 4))]
+    Tm.div (Tm.accV 4) (Tm.const (2 * d ^ 4))]
 
 /-- **Case distinction of a step.** The case distinction of `rotStep`: `a` in call mode at level
 `0`, `b` in call mode above, `c` and `e` in return mode below the level `t` by the phase bit, `o`
 otherwise. -/
 def selTm (d : ℕ) (a b c e o : Tm (3 + 5)) : Tm (3 + 5) :=
-  Tm.ite (sv 0) (Tm.ite (Tm.ltb (sv 1) tv) (Tm.ite (Tm.mod (frTm d) (Tm.const 2)) e c) o)
-    (Tm.ite (sv 1) b a)
+  Tm.ite (Tm.accV 0)
+    (Tm.ite (Tm.ltb (Tm.accV 1) (Tm.var (Fin.castAdd 5 0)))
+      (Tm.ite (Tm.mod (frTm d) (Tm.const 2)) e c) o)
+    (Tm.ite (Tm.accV 1) b a)
 
 /-- **One step of the rotation machine as terms.** -/
 def rotStepTm (d : ℕ) (hT : Tm 1) (b : Fin 2 → Tm 2) : Fin 5 → Tm (3 + 5) := fun j =>
-  selTm d (baseTm b j) (callTm d hT j) (pushTm d j) (popTm d hT j) (sv j)
+  selTm d (baseTm b j) (callTm d hT j) (pushTm d j) (popTm d hT j) (Tm.accV j)
 
 /-- **The rotation evaluator.** With arguments `![t, V, L]`: `2^(t + 2)` rounds of `rotStepTm`
 from the state `(0, t, V, L, 0)`; component `0` is the final vertex, component `1` the final
@@ -222,7 +164,7 @@ label. -/
 def rotT (d : ℕ) (hT : Tm 1) (b : Fin 2 → Tm 2) : Fin 2 → Tm 3 := fun j =>
   Tm.iter 5 (Tm.app Tm.powT ![Tm.const 2, Tm.add (Tm.var 0) (Tm.const 2)])
     ![Tm.const 0, Tm.var 0, Tm.var 1, Tm.var 2, Tm.const 0] (rotStepTm d hT b)
-    (![sv 2, sv 3] j)
+    (![Tm.accV 2, Tm.accV 3] j)
 
 /-! ### Values -/
 
@@ -237,18 +179,19 @@ theorem eval_selTm (a b' c e o : Tm (3 + 5)) (env : Fin 3 → ℕ) (s : RotState
         (if s.stk % (2 * d ^ 4) % 2 = 0 then Tm.eval c x (Fin.append env s.toVec)
           else Tm.eval e x (Fin.append env s.toVec))
       else Tm.eval o x (Fin.append env s.toVec) := by
-  simp only [selTm, frTm, Tm.eval_ite, Tm.eval_ltb, eval_sv, eval_tv, Tm.eval_mod,
-    Tm.eval_const, RotState.toVec_zero, RotState.toVec_one, RotState.toVec_four]
+  simp only [selTm, frTm, Tm.eval_ite, Tm.eval_ltb, Tm.eval_accV, Tm.eval_var, Fin.append_left,
+    Tm.eval_mod, Tm.eval_const, RotState.toVec_zero, RotState.toVec_one, RotState.toVec_four]
   by_cases h : s.lvl < env 0 <;> simp [h]
 
 theorem eval_baseTm (j : Fin 5) (env : Fin 3 → ℕ) (s : RotState) :
     Tm.eval (baseTm b j) x (Fin.append env s.toVec) = (s.callBase (baseFun b x)).toVec j := by
-  fin_cases j <;> simp [baseTm, RotState.callBase, RotState.toVec, baseFun, eval_app2, -Tm.eval_app]
+  fin_cases j <;>
+    simp [baseTm, RotState.callBase, RotState.toVec, baseFun, Tm.eval_app2, -Tm.eval_app]
 
 theorem eval_callTm (j : Fin 5) (env : Fin 3 → ℕ) (s : RotState) :
     Tm.eval (callTm d hT j) x (Fin.append env s.toVec) = (s.callRec d (tabFun hT x)).toVec j := by
   fin_cases j <;>
-    simp [callTm, RotState.callRec, RotState.toVec, h1Tm, tabFun, eval_app1, -Tm.eval_app]
+    simp [callTm, RotState.callRec, RotState.toVec, h1Tm, tabFun, Tm.eval_app1, -Tm.eval_app]
 
 theorem eval_pushTm (j : Fin 5) (env : Fin 3 → ℕ) (s : RotState) :
     Tm.eval (pushTm d j) x (Fin.append env s.toVec) = (s.retPush d).toVec j := by
@@ -257,7 +200,7 @@ theorem eval_pushTm (j : Fin 5) (env : Fin 3 → ℕ) (s : RotState) :
 theorem eval_popTm (j : Fin 5) (env : Fin 3 → ℕ) (s : RotState) :
     Tm.eval (popTm d hT j) x (Fin.append env s.toVec) = (s.retPop d (tabFun hT x)).toVec j := by
   fin_cases j <;> simp [popTm, RotState.retPop, RotState.toVec, h2Tm, ijTm, xTm, frTm, tabFun,
-    eval_app1, -Tm.eval_app]
+    Tm.eval_app1, -Tm.eval_app]
 
 /-- **The step terms compute `rotStep`.** -/
 theorem eval_rotStepTm (j : Fin 5) (env : Fin 3 → ℕ) (s : RotState) :
@@ -269,7 +212,7 @@ theorem eval_rotStepTm (j : Fin 5) (env : Fin 3 → ℕ) (s : RotState) :
   · exact eval_callTm j env s
   · exact eval_pushTm j env s
   · exact eval_popTm j env s
-  · exact eval_sv j env s.toVec
+  · exact Tm.eval_accV j x env s.toVec
 
 /-- **Initial state.** The state `(0, t, V, L, 0)` that `rotT` starts from with the arguments
 `![t, V, L]`. -/
@@ -400,17 +343,16 @@ local macro "rot_bounded" ht:ident hb:ident : tactic =>
   | refine (Tm.bounded_mul _ _ _).2 ⟨?_, ?_, ?_⟩
   | apply Tm.bounded_div
   | apply Tm.bounded_mod
-  | apply bounded_app1
-  | apply bounded_app2
-  | apply bounded_sv
-  | apply bounded_tv
+  | apply Tm.bounded_app1
+  | apply Tm.bounded_app2
+  | apply (Tm.bounded_accV _ _ _).2
   | apply (Tm.bounded_const _ _).2
   | refine (Tm.bounded_add _ _ _).2 ⟨?_, ?_, ?_⟩
   | refine (Tm.bounded_sub _ _ _).2 ⟨?_, ?_⟩))
 
 /-- Computes the values in a value goal of the step terms and closes it by `omega`. -/
 local macro "rot_values" : tactic => `(tactic| ((try simp only [Tm.eval_mul, Tm.eval_div,
-  Tm.eval_mod, eval_app1, eval_app2, eval_sv, eval_tv, Tm.eval_add, Tm.eval_sub, Tm.eval_const,
+  Tm.eval_mod, Tm.eval_app1, Tm.eval_app2, Tm.eval_accV, Tm.eval_add, Tm.eval_sub, Tm.eval_const,
   RotState.toVec_zero, RotState.toVec_one, RotState.toVec_two, RotState.toVec_three,
   RotState.toVec_four, h1Tm, h2Tm, frTm, ijTm, xTm]); omega))
 
@@ -427,22 +369,23 @@ theorem bounded_selTm {a b' c e o : Tm (3 + 5)} {env : Fin 3 → ℕ} {s : RotSt
     (ho : s.mode ≠ 0 → ¬ s.lvl < env 0 → Tm.Bounded B x o (Fin.append env s.toVec)) :
     Tm.Bounded B x (selTm d a b' c e o) (Fin.append env s.toVec) := by
   have hpar : Tm.Bounded B x (Tm.mod (frTm d) (Tm.const 2)) (Fin.append env s.toVec) :=
-    Tm.bounded_mod (Tm.bounded_mod (bounded_sv hS) ((Tm.bounded_const _ _).2 hF) h1)
+    Tm.bounded_mod (Tm.bounded_mod ((Tm.bounded_accV _ _ _).2 hS) ((Tm.bounded_const _ _).2 hF) h1)
       ((Tm.bounded_const _ _).2 h2) h1
   have ev : Tm.eval (Tm.mod (frTm d) (Tm.const 2)) x (Fin.append env s.toVec) =
       s.stk % (2 * d ^ 4) % 2 := by
     simp [frTm]
-  simp only [selTm, Tm.bounded_ite, Tm.eval_ltb, eval_sv, eval_tv, RotState.toVec_zero,
-    RotState.toVec_one, ev]
-  refine ⟨bounded_sv hm, ?_⟩
+  simp only [selTm, Tm.bounded_ite, Tm.eval_ltb, Tm.eval_accV, Tm.eval_var, Fin.append_left,
+    RotState.toVec_zero, RotState.toVec_one, ev]
+  refine ⟨(Tm.bounded_accV _ _ _).2 hm, ?_⟩
   by_cases h0 : s.mode = 0
   · simp only [h0, ↓reduceIte]
-    refine ⟨bounded_sv hl, ?_⟩
+    refine ⟨(Tm.bounded_accV _ _ _).2 hl, ?_⟩
     by_cases hl0 : s.lvl = 0
     · simp only [hl0, ↓reduceIte]; exact ha h0 hl0
     · simp only [hl0, ↓reduceIte]; exact hb h0 hl0
   · simp only [h0, ↓reduceIte]
-    refine ⟨(Tm.bounded_ltb _ _ _).2 ⟨bounded_sv hl, bounded_tv ht, h1⟩, ?_⟩
+    refine ⟨(Tm.bounded_ltb _ _ _).2 ⟨(Tm.bounded_accV _ _ _).2 hl,
+      (Tm.bounded_var _ _).2 (by rwa [Fin.append_left]), h1⟩, ?_⟩
     by_cases hlt : s.lvl < env 0
     · simp only [hlt, Nat.one_ne_zero, ↓reduceIte]
       refine ⟨hpar, ?_⟩
@@ -526,11 +469,11 @@ theorem bounded_rotStepTm (hd : 2 ≤ d) {top : ℕ} (hB1 : 2 * (d ^ 4 * d) ≤ 
     fin_cases j <;> rot_bounded hTB hbB <;> rot_values
   · intro _ _
     fin_cases j
-    · exact bounded_sv (show m < B from fm)
-    · exact bounded_sv (show l < B from fl)
-    · exact bounded_sv (show V < B from fV)
-    · exact bounded_sv (show L < B from fL)
-    · exact bounded_sv (show S < B from fS)
+    · exact (Tm.bounded_accV _ _ _).2 (show m < B from fm)
+    · exact (Tm.bounded_accV _ _ _).2 (show l < B from fl)
+    · exact (Tm.bounded_accV _ _ _).2 (show V < B from fV)
+    · exact (Tm.bounded_accV _ _ _).2 (show L < B from fL)
+    · exact (Tm.bounded_accV _ _ _).2 (show S < B from fS)
 
 /-- **Bounds of `rotT` for any `hT` and `b`.** -/
 theorem bounded_rotT_of (hd : 2 ≤ d) {t : ℕ} (hB1 : 2 * (d ^ 4 * d) ≤ B)
@@ -555,16 +498,16 @@ theorem bounded_rotT_of (hd : 2 ≤ d) {t : ℕ} (hB1 : 2 * (d ^ 4 * d) ≤ B)
         ((rotStep d t (baseFun b x) (tabFun hT x))^[n] (rotInit t V L)).toVec :=
     fun n => orbit_rotT _ n
   have hbody : ∀ s, RotInv d N t s →
-      Tm.Bounded B x (![sv 2, sv 3] j) (Fin.append ![t, V, L] s.toVec) := by
+      Tm.Bounded B x (![Tm.accV 2, Tm.accV 3] j : Tm (3 + 5)) (Fin.append ![t, V, L] s.toVec) := by
     intro s hs
     obtain ⟨-, hl, hV', hL', -⟩ := hs
     fin_cases j
-    · exact bounded_sv (lt_of_lt_of_le hV'
+    · exact (Tm.bounded_accV _ _ _).2 (lt_of_lt_of_le hV'
         ((Nat.mul_le_mul_left N (Nat.pow_le_pow_right (pow_pos hd0 4) hl)).trans hBN))
-    · exact bounded_sv (show s.lab < B by omega)
+    · exact (Tm.bounded_accV _ _ _).2 (show s.lab < B by omega)
   simp only [rotT, Tm.bounded_iter]
   refine ⟨?_, fun i => ?_, fun n _ i => ?_, ?_⟩
-  · refine bounded_app2 ((Tm.bounded_const _ _).2 c2)
+  · refine Tm.bounded_app2 ((Tm.bounded_const _ _).2 c2)
       ((Tm.bounded_add _ _ _).2 ⟨(Tm.bounded_var _ _).2 ?_, (Tm.bounded_const _ _).2 c2, ?_⟩)
       (Tm.bounded_powT c1 ?_ ?_ ?_)
     · simp only [Matrix.cons_val_zero]; omega
