@@ -30,10 +30,13 @@ at most $2^d$. The entries are successive seed averages of the acceptance indica
 seed set is empty that average is zero.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Theorem 1.7, p. 19; Chapter 2, Fact 2.1, p. 33;
-Chapter 3, pp. 45–46 and 49.
-The private-coin factorization follows by averaging the deterministic leaf rectangles. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+Y. Faenza, S. Fiorini, R. Grappe and H. R. Tiwary, [*Extended formulations, nonnegative
+factorizations, and randomized communication protocols*](https://arxiv.org/abs/1105.4127v3),
+May 2013, Theorem 2, p. 7, bounds the nonnegative rank of a finite matrix computed in
+expectation by two to the protocol-cost power. Here the output is an acceptance bit, the
+private seeds are finite and independent, and the construction also permits arbitrary row
+input types. The stated factorization and ordinary rank bound are proved here. -/
 theorem private_acceptance_factors {X Y A B : Type*} [Fintype A] [Fintype B] [Fintype Y]
     (p : Protocol (X × A) (Y × B)) :
     let M : Matrix X Y ℝ := fun x y => 𝔼 a, 𝔼 b, if p.eval (x,a) (y,b) then (1:ℝ) else 0
