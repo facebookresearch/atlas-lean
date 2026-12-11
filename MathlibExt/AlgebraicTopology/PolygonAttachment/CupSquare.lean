@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import MathlibExt.AlgebraicTopology.PolygonAttachment.Model
+import MathlibExt.NumberTheory.ModularForms.CupPairing.OrbitSum
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
@@ -143,13 +144,8 @@ private lemma total_apply (w : ZMod m → ZMod m) : total m w = ∑ i, w i := by
 
 private lemma sum_range_mod (w : ZMod m → ZMod m) :
     ∑ k ∈ Finset.range m, w k = ∑ i : ZMod m, w i := by
-  rw [← Fin.sum_univ_eq_sum_range]
-  cases m with
-  | zero => exact (NeZero.ne 0 rfl).elim
-  | succ n =>
-    apply Finset.sum_congr rfl
-    intro i _
-    exact congrArg w (ZMod.natCast_zmod_val (n := n + 1) i)
+  simpa using (ModularCurve.CupPairing.OrbitSum.sum_zmod_cast m
+    (fun j : ℤ ↦ w (j : ZMod m))).symm
 
 private lemma prefix_step (w : ZMod m → ZMod m) (hw : total m w = 0) (i : ZMod m) :
     let p := fun j : ZMod m => ∑ k ∈ Finset.range j.val, w k
