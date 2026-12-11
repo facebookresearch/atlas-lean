@@ -1,4 +1,4 @@
-# Forward site probability of a lazy lattice walk
+# Forward site probability of a lattice walk with possible holding
 
 Consider the Markov walk on $h\mathbb Z$ with $h>0$ and time step $\tau>0$. From each site it moves left with probability $q_L$, right with probability $q_R$, and otherwise stays there, where $q_L,q_R\ge0$ and $q_L+q_R\le1$. Let $p_n^m$ be the probability at $nh$ after $m$ steps. Then
 
@@ -8,11 +8,12 @@ The coefficient of the **left** neighbor is the probability of a step to the **r
 
 ## Depends on
 
-- [Markov chain with respect to a filtration](../../../../Probability/markov-chains/chapman-kolmogorov-equations/is-markov-chain.md)
+- [Probability mass function on $\mathbb{Z}^d$](../../distributions/discrete/convolution-of-discrete-log-concave-distribution/is-probability-mass-function.md): use $d=1$ and label site $nh$ by the integer $n$.
+- [Markov chain with respect to a filtration](../../markov-chains/chapman-kolmogorov-equations/is-markov-chain.md)
 
 ## Proof depends on
 
-- [Chapman–Kolmogorov equations, forward (law) form](../../../../Probability/markov-chains/chapman-kolmogorov-equations/map-eq-bind-pow.md): specialize the one-step transition on the integer lattice to the singleton target; only its two neighbors and the target itself can contribute.
+- [Chapman–Kolmogorov equations, forward (law) form](../../markov-chains/chapman-kolmogorov-equations/map-eq-bind-pow.md): specialize the one-step transition on the integer lattice to the singleton target; only its two neighbors and the target itself can contribute.
 
 ## Sources
 

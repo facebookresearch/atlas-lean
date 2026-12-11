@@ -6,6 +6,7 @@ Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and l
 - [Favourite sites of random walks](favourite-sites-of-random-walks/README.md)
 - [Free spanning forests](free-spanning-forests/README.md)
 - [Finite-dimensional distributions of the rescaled random walk](tendsto-in-distribution-random-walk-incr.md)
+- [Drift and diffusion in a lattice walk](drift-and-diffusion-in-a-lattice-walk/README.md)
 - [Finite-horizon reflected walk maximum law](ident-distrib-endpoint-prefix-max.md)
 - [Random products in compact groups](random-products-in-compact-groups/README.md)
 - [Return probabilities of random walks on Cayley graphs](return-probabilities-of-random-walks-on-cayley-g/README.md)
