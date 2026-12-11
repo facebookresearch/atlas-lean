@@ -44,11 +44,9 @@ $M$ of rows. Some set of $k+1$ distinct rows has a common one in each of at leas
 $(N\binom d{k+1}+r\binom dk)/\binom M{k+1}$ columns. Equivalently, those rows and columns
 form an all-one rectangle. The formula retains the remainder of the mean column degree.
 
-Source: A. Rao and A. Yehudayoff, [*Communication
-Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf), author draft dated
-2016-02-22, Lemma 5.4 and its displayed common-neighbor count, p. 65. The book states the $\sqrt
-n$-size consequence and proves it by averaging over a random sample; the exact integer
-common-neighbor bound with the remainder term is proved here. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem dense_table_rectangle {X Y : Type*} [Fintype X] [Fintype Y]
     (ones : Y → Finset X) (k : ℕ) (hk : k + 1 ≤ Fintype.card X) :
     let N := Fintype.card Y
