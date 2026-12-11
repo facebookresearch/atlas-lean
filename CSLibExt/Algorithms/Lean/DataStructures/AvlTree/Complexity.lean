@@ -252,9 +252,9 @@ public def deleteT [LinearOrder α] (x : α) (t : Tree α) : TimeM Nat (Tree α)
     (mkNodeT l x r).ret = mkNode l x r := by
   simp [mkNodeT]
 
-/-- The counted rebalancer returns exactly the existing rebalancer, for all inputs. -/
-@[simp] public theorem ret_balanceT (l : Tree α) (x : α) (r : Tree α) :
-    (balanceT l x r).ret = balance l x r := by
+/-- The counted rebalancer returns `balance l x r` and costs at most five units. -/
+private theorem balanceT_spec (l : Tree α) (x : α) (r : Tree α) :
+    (balanceT l x r).ret = balance l x r ∧ (balanceT l x r).time ≤ 5 := by
   by_cases hl : height r + 1 < height l
   · cases l with
     | empty => simp at hl
@@ -275,28 +275,15 @@ public def deleteT [LinearOrder α] (x : α) (t : Tree α) : TimeM Nat (Tree α)
             simp [balanceT, balance, mkNodeT, hl, hr, hs]
     · simp [balanceT, balance, mkNodeT, hl, hr]
 
+/-- The counted rebalancer returns exactly the existing rebalancer, for all inputs. -/
+@[simp] public theorem ret_balanceT (l : Tree α) (x : α) (r : Tree α) :
+    (balanceT l x r).ret = balance l x r :=
+  (balanceT_spec l x r).1
+
 /-- Every local rebalancing run costs at most five units, including double rotations. -/
 public theorem time_balanceT_le (l : Tree α) (x : α) (r : Tree α) :
-    (balanceT l x r).time ≤ 5 := by
-  by_cases hl : height r + 1 < height l
-  · cases l with
-    | empty => simp at hl
-    | node h ll lx lr =>
-      simp only [height_node] at hl
-      by_cases hs : height lr ≤ height ll
-      · simp [balanceT, mkNodeT, hl, hs]
-      · cases lr <;> simp only [height_node, height_empty] at hs <;>
-          simp [balanceT, mkNodeT, hl, hs]
-  · by_cases hr : height l + 1 < height r
-    · cases r with
-      | empty => simp at hr
-      | node h rl rx rr =>
-        simp only [height_node] at hl hr
-        by_cases hs : height rl ≤ height rr
-        · simp [balanceT, mkNodeT, hl, hr, hs]
-        · cases rl <;> simp only [height_node, height_empty] at hs <;>
-            simp [balanceT, mkNodeT, hl, hr, hs]
-    · simp [balanceT, mkNodeT, hl, hr]
+    (balanceT l x r).time ≤ 5 :=
+  (balanceT_spec l x r).2
 
 /-- Erasing search ticks recovers the existing search. -/
 @[simp] public theorem ret_containsT [LinearOrder α] (x : α) (t : Tree α) :
