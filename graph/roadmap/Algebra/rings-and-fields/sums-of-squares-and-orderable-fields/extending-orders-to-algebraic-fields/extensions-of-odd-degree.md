@@ -16,7 +16,8 @@ In terms of nonnegative cones, for each order cone $P$ on $K$ one can find an or
 ## Proof depends on
 
 - [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for turning failure of extension into a weighted-square representation of $-1$.
-- [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-extension.md), for separability of the finite extension in characteristic zero; the characteristic-zero implication is needed in addition to the definition.
+- [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-extension.md), for the definition of separability.
+- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §3 for perfectness in characteristic zero and §1 for the degree of a simple algebraic extension in terms of its minimal polynomial.
 - [Primitive element theorem for finite separable field extensions](../../../../FieldTheory/extensions-and-closure/primitive-element-theorem.md), for a single generator of the extension.
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for polynomial representatives of elements of the simple extension.
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md), for the quotient of $K[X]$ by the minimal polynomial of the primitive element.
@@ -26,7 +27,7 @@ In terms of nonnegative cones, for each order cone $P$ on $K$ one can find an or
 
 ## Expansion
 
-Supply the characteristic-zero and separability steps for an ordered base field, and the simple-extension quotient presentation with degree equal to the minimal-polynomial degree. The descent in Theorem 1.3.6 also needs noncancellation of the top terms in the weighted sum of squares and an odd-degree irreducible factor of the resulting smaller odd-degree cofactor.
+For Schweighofer’s Theorem 1.3.6 (p. 11), attach the ordered-field characteristic-zero step (Proposition 1.1.7, p. 2), the simple-extension quotient presentation, and the polynomial inputs for noncancellation of the highest terms and selection of an odd-degree irreducible factor.
 
 ## Sources
 
