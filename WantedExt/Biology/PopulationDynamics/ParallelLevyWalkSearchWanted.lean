@@ -28,25 +28,26 @@ open Filter ParallelLevyWalk
 
 namespace ParallelLevyWalk
 
-local notation "Shell" => fun (n : ℕ) (z : ℤ × ℤ) => z.1.natAbs + z.2.natAbs = n
+local notation "Shell" => fun (n : ℕ) (z : ℤ × ℤ) =>
+  Int.natAbs (Prod.fst z) + Int.natAbs (Prod.snd z) = n
 
-local notation "Lower" => fun (a : ℝ) (time denom : ℕ → ℝ) =>
+local macro "Lower" : term => `(fun (a : ℝ) (time denom : ℕ → ℝ) =>
   ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z →
-    c / denom n ≤ hitBy a z ⌊C * time n⌋₊
+    c / denom n ≤ hitBy a z ⌊C * time n⌋₊)
 
-local notation "Early" => fun (a : ℝ) (time : ℕ → ℝ) (bound : ℕ → ℕ → ℝ) =>
+local macro "Early" : term => `(fun (a : ℝ) (time : ℕ → ℝ) (bound : ℕ → ℕ → ℝ) =>
   ∀ B > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z → ∀ t : ℕ,
-    n ≤ t → (t : ℝ) ≤ B * time n → hitBy a z t ≤ C * bound n t
+    n ≤ t → (t : ℝ) ≤ B * time n → hitBy a z t ≤ C * bound n t)
 
-local notation "Ever" => fun (a : ℝ) (bound : ℕ → ℝ) =>
-  ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z → ∀ t : ℕ, hitBy a z t ≤ C * bound n
+local macro "Ever" : term => `(fun (a : ℝ) (bound : ℕ → ℝ) =>
+  ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z → ∀ t : ℕ, hitBy a z t ≤ C * bound n)
 
-local notation "Fast" => fun (a : ℝ) (k : ℕ → ℕ) (time : ℕ → ℝ) =>
+local macro "Fast" : term => `(fun (a : ℝ) (k : ℕ → ℕ) (time : ℕ → ℝ) =>
   ∃ C > (0 : ℝ), ∀ A > (0 : ℝ), ∀ᶠ n in atTop, ∀ z, Shell n z →
-    parallelMiss a z ⌊C * time n⌋₊ (k n) ≤ Real.exp (-(A * Real.log n))
+    parallelMiss a z ⌊C * time n⌋₊ (k n) ≤ Real.exp (-(A * Real.log n)))
 
-local notation "Dominates" => fun (k : ℕ → ℕ) (scale : ℕ → ℝ) =>
-  ∀ B > (0 : ℝ), ∀ᶠ n in atTop, B * scale n ≤ k n
+local macro "Dominates" : term => `(fun (k : ℕ → ℕ) (scale : ℕ → ℝ) =>
+  ∀ B > (0 : ℝ), ∀ᶠ n in atTop, B * scale n ≤ k n)
 
 local notation "Admissible" => fun (n k : ℕ) =>
   Real.log n ^ 6 ≤ (k : ℝ) ∧ (k : ℝ) ≤ n * Real.log n ^ 4

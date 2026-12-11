@@ -12,6 +12,14 @@ import Domains.Biology.PopulationDynamics.ParallelLevyWalkSearch
 
 open ParallelLevyWalk
 
+-- The zero length is one holding step, not an empty flight.
+example : phaseOfLength 0 = PMF.pure [(0 : ℤ × ℤ)] := rfl
+
+example (a : ℝ) (z : ℤ × ℤ) : hitBy a z 0 = if z = 0 then 1 else 0 := by
+  classical
+  by_cases hz : z = 0 <;>
+    simp [hitBy, trial, history, hz, MeasureTheory.measureReal_def, PMF.toMeasure_pure]
+
 -- A radius-two diagonal has two direct paths; the endpoint is the same, the first visit differs.
 example : directTrace 1 0 1 (fun _ => false) = [(1, 0), (1, 1)] := by decide
 example : directTrace 1 0 1 (fun _ => true) = [(0, 1), (1, 1)] := by decide
