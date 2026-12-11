@@ -21,7 +21,7 @@ this one-window criterion along a countable cover gives a test for arbitrary set
 public section
 
 open Set MeasureTheory
-open scoped ENNReal NNReal
+open scoped ENNReal
 
 namespace MeasureTheory
 
@@ -33,7 +33,8 @@ of $\mu$ if and only if $\mu^*(A)+\mu^*(D\setminus A)=\mu(D)$, where $\mu^*$ den
 outer measure associated to $\mu$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 12,
-p. 61, https://measure.axler.net/; the exercise concerns a bounded open interval on the
+p. 61 (version read: the open-access PDF dated 12 June 2026),
+https://measure.axler.net/; the exercise concerns a bounded open interval on the
 Lebesgue line. The finite measurable window for any measure is derived here. -/
 theorem nullMeasurableSet_iff_measure_add_sdiff {D A : Set X} (hD : MeasurableSet D)
     (hf : μ D ≠ ∞) (hAD : A ⊆ D) :
@@ -59,13 +60,16 @@ theorem nullMeasurableSet_iff_measure_add_sdiff {D A : Set X} (hD : MeasurableSe
     exact hm'.congr (ae_eq_of_subset_of_measure_ge hinner hEq.ge hm'
       (ne_top_of_le_ne_top hf (measure_mono hAD)))
 
-/-- **Testing measurability on a countable cover.** Let the measurable sets $D_n$, $n\ge0$,
-cover a measure space $X$, with each $\mu(D_n)<\infty$. A set $A\subseteq X$ belongs to the
-completion exactly when, for every $n$, its two parts in $D_n$ have outer measures adding to
-$\mu(D_n)$: $\mu^*(D_n\cap A)+\mu^*(D_n\setminus A)=\mu(D_n)$.
+/-- **Testing measurability on a countable cover.**
+Let $\mu$ be a measure on a measurable space $X$, and let measurable sets $D_n$, $n\ge0$, cover $X$,
+with each $\mu(D_n)<\infty$. A set $A\subseteq X$ is measurable for the completion of $\mu$ exactly
+when, for every $n$, its two parts in $D_n$ have outer measures adding to $\mu(D_n)$:
+$\mu^*(D_n\cap A)+\mu^*(D_n\setminus A)=\mu(D_n)$, where $\mu^*$ denotes the outer measure
+associated to $\mu$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 13,
-p. 61, https://measure.axler.net/; the exercise uses expanding intervals for real Lebesgue
+p. 61 (version read: the open-access PDF dated 12 June 2026),
+https://measure.axler.net/; the exercise uses expanding intervals for real Lebesgue
 measure. The criterion for a countable cover by finite-measure sets is derived here. -/
 theorem nullMeasurableSet_iff_forall_measure_inter_add_sdiff {D : ℕ → Set X}
     (hm : ∀ n, MeasurableSet (D n)) (hf : ∀ n, μ (D n) ≠ ∞) (hc : ⋃ n, D n = univ) (A : Set X) :
@@ -88,7 +92,8 @@ $A$ belongs to the Lebesgue σ-algebra precisely when the sum of the outer measu
 $A$ and $(b,c)\setminus A$ equals $\max(c-b,0)$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 12,
-p. 61, https://measure.axler.net/; the empty-interval cases are included here. -/
+p. 61 (version read: the open-access PDF dated 12 June 2026),
+https://measure.axler.net/; the empty-interval cases are included here. -/
 theorem nullMeasurableSet_iff_volume_add_Ioo_sdiff {b c : ℝ} {A : Set ℝ} (hA : A ⊆ Ioo b c) :
     NullMeasurableSet A volume ↔ volume A + volume (Ioo b c \ A) = ENNReal.ofReal (c - b) := by
   rw [nullMeasurableSet_iff_measure_add_sdiff measurableSet_Ioo
@@ -99,7 +104,8 @@ membership in the Lebesgue σ-algebra is equivalent to this sequence of equaliti
 positive integer $n$, the outer measures of $(-n,n)\cap A$ and $(-n,n)\setminus A$ sum to $2n$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2D, Exercise 13,
-p. 61, https://measure.axler.net/. -/
+p. 61 (version read: the open-access PDF dated 12 June 2026),
+https://measure.axler.net/. -/
 theorem nullMeasurableSet_iff_volume_split_Ioo_nat (A : Set ℝ) : NullMeasurableSet A volume ↔
     ∀ n : ℕ, 0 < n → volume (Ioo (-(n : ℝ)) n ∩ A) + volume (Ioo (-(n : ℝ)) n \ A) = 2 * n := by
   let D (n : ℕ) := Ioo (-(n : ℝ)) n
