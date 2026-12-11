@@ -16,7 +16,7 @@ At $\alpha L=-1$ the odd mode is at zero rather than below it.
 
 - [Threshold for a zero Robin eigenvalue](threshold-for-a-zero-robin-eigenvalue.md)
 - [Reflection reduction for equal Robin parameters](reflection-reduction-for-equal-robin-parameters.md)
-- [Hyperbolic equations for negative Robin modes](hyperbolic-equations-for-negative-robin-modes.md): for $z>0$ one has $\tanh z<\coth z$, so the two equations cannot give the same negative eigenvalue.
+- [Hyperbolic equations for negative Robin modes](hyperbolic-equations-for-negative-robin-modes.md)
 - [Ranges of the two Robin root functions](ranges-of-the-two-robin-root-functions.md)
 
 ## Sources
