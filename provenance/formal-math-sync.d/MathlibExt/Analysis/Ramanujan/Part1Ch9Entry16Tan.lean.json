@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry16Tan.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f10e07d0c9ddaead03db25198d31658c457d7be82e26434e7f56cf64bbb512db", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039 pilot, #1977); Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "2545dc5d86e261cbe8452ec08306157ab67dc04b", "upstream_sha256": "7c4652d6a23eba5bb4e35b8ce345b32e1d37a6847ed4c599a80f91ad511d9ce3"}
-  ]
-}

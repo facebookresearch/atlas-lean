@@ -21,6 +21,8 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 import Mathlib.MeasureTheory.Measure.FiniteMeasurePi
 import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.Order.CompletePartialOrder
@@ -58,10 +60,12 @@ Slutsky's lemma for a deterministic perturbation; both are proved here. The proo
 `ProbabilityTheory.tendsto_charFun_inv_sqrt_mul_pow` in
 `Mathlib/Probability/CentralLimitTheorem.lean` at revision
 `56a005855ea17e0b0958f73ec801ae140b0a1679` (Apache License 2.0). The public statement
-inlines the archived `IsRademacher`, `fnIncrement` and `varianceVector` definitions. The archived
-formalization and its original license/provenance remain in `v1/` (the original license text is
-`v1/LICENSE`). This records equivalence to the archived Lean statement, not verification against
-the printed textbook.
+inlines the archived `IsRademacher`, `fnIncrement` and `varianceVector` definitions. This records
+equivalence to the archived Lean statement, not verification against the printed textbook.
+
+The file also proves `ProbabilityTheory.tendstoInDistribution_toLp_of_indepFun`: two independent
+blocks with values in finite-dimensional real inner product spaces, converging in distribution to
+the laws `μ` and `ν`, converge jointly, in `WithLp 2 (E × F)`, to the product law `μ.prod ν`.
 -/
 
 set_option autoImplicit false
@@ -683,5 +687,33 @@ public theorem tendstoInDistribution_randomWalk_increments
     exact (Real.toNNReal_of_nonneg (sub_nonneg.2 (ht.monotone (Fin.castSucc_le_succ j)))).symm
   exact brownian_fdd_convergence (fun i => ⟨hR_meas i, hR_mean i, hR_var i⟩) hindep hident hR_bdd
     t ht ht0 hZ' hZindep
+
+/-- **Joint convergence in distribution of two independent blocks.** Let `E` and `F` be
+finite-dimensional real inner product spaces, and let `X n` and `Y n`, on one probability space,
+converge in distribution to the laws `μ` on `E` and `ν` on `F`. If `X n` and `Y n` are independent
+for every `n`, then the pair `(X n, Y n)`, in the `L²` product `WithLp 2 (E × F)`, converges in
+distribution to the product law `μ.prod ν` carried to that product.
+
+Source: derived here. -/
+public theorem tendstoInDistribution_toLp_of_indepFun {E F Ω : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F]
+    [BorelSpace F] [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → E} {Y : ℕ → Ω → F} {μ : Measure E} {ν : Measure F} [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hX : TendstoInDistribution X atTop id (fun _ => P) μ)
+    (hY : TendstoInDistribution Y atTop id (fun _ => P) ν)
+    (hXY : ∀ n, IndepFun (X n) (Y n) P) :
+    TendstoInDistribution (fun n ω => WithLp.toLp 2 (X n ω, Y n ω)) atTop id (fun _ => P)
+      ((μ.prod ν).map (WithLp.toLp 2)) := by
+  refine TendstoInDistribution.of_tendsto_charFun (fun n => ?_) aemeasurable_id fun t => ?_
+  · exact (MeasurableEquiv.toLp 2 (E × F)).measurable.comp_aemeasurable
+      ((hX.forall_aemeasurable n).prodMk (hY.forall_aemeasurable n))
+  · have h1 := hX.tendsto_charFun (WithLp.ofLp t).1
+    have h2 := hY.tendsto_charFun (WithLp.ofLp t).2
+    rw [Measure.map_id] at h1 h2
+    rw [Measure.map_id, charFun_prod]
+    refine (h1.mul h2).congr fun n => ?_
+    exact ((indepFun_iff_charFun_prod (hX.forall_aemeasurable n)
+      (hY.forall_aemeasurable n)).1 (hXY n) t).symm
 
 end ProbabilityTheory

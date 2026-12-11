@@ -30,7 +30,7 @@ namespace MathlibExt.Algebra.XPreservingAutomorphismLiftOWR1452Problem007Wanted
 Source: S. Vénéreau (with A. van den Essen and S. Maubach), The special automorphism group of
 R[t]/(t^m)[x_1,...,x_n] and coordinates of a subring of R[t][x_1,...,x_n], in Affine Algebraic
 Geometry, Oberwolfach Reports 4 (2007), no. 1, p. 25, DOI 10.4171/OWR/2007/01. UnsolvedMath record
-UM-30000643 (`OWR-1452-007`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-30000643 (`OWR-1452-007`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The abstract writes `γ̄` for the reduction modulo `t²` of an automorphism `γ` of `R[t][x, Y]` (as
 for its characteristic-2 example `γ̄ ∈ Aut_x F₂[t]/(t²)[x, y] ∩ Aut F₂[t][x, y]` on p. 25): `γ̄ ∈

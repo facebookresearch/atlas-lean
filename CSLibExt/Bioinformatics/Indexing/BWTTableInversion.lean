@@ -122,10 +122,9 @@ private theorem count_expandBuckets_of_mem {α : Type*} [LinearOrder α]
         rfl, List.count_append, List.count_replicate]
       rcases List.mem_cons.mp hc with he | hc
       · cases he
-        have hn : c ∉ expandBuckets xs := by
-          intro h
-          obtain ⟨q, hq, he⟩ := List.mem_map.mp (key_of_mem_expandBuckets h)
-          exact (lt_irrefl c) (he ▸ hlt q hq)
+        have hkeys : ∀ k ∈ xs.map Prod.fst, c < k := List.forall_mem_map.mpr hlt
+        have hn : c ∉ expandBuckets xs := fun h =>
+          lt_irrefl c (hkeys c (key_of_mem_expandBuckets h))
         simp [List.count_eq_zero_of_not_mem hn]
       · have hne : d ≠ c := ne_of_lt (hlt _ hc)
         simp [hne, ih hs hc]
@@ -170,22 +169,18 @@ private theorem bucketStarts_getD {α : Type*} [LinearOrder α] (xs : List (With
   | cons p xs ih =>
       obtain ⟨d, n⟩ := p
       obtain ⟨hlt, hs⟩ := List.pairwise_cons.mp hs
+      have hkeys : ∀ k ∈ xs.map Prod.fst, d < k := List.forall_mem_map.mpr hlt
       rw [bucketStarts, ih hs]
       by_cases he : d = c
       · subst d
-        have hnot : c ∉ xs.map Prod.fst := by
-          intro h
-          obtain ⟨q, hq, he⟩ := List.mem_map.mp h
-          exact (lt_irrefl c) (he ▸ hlt q hq)
+        have hnot : c ∉ xs.map Prod.fst := fun h => lt_irrefl c (hkeys c h)
         have hzero : countLess (expandBuckets xs) c = 0 := by
           apply List.countP_eq_zero.mpr
-          intro d hd
-          obtain ⟨q, hq, he⟩ := List.mem_map.mp (key_of_mem_expandBuckets hd)
-          exact fun hc => (not_lt_of_gt (he ▸ hlt q hq)) (of_decide_eq_true hc)
+          intro d hd hc
+          exact not_lt_of_gt (hkeys d (key_of_mem_expandBuckets hd)) (of_decide_eq_true hc)
         simp [hnot, hzero, countLess_expandBuckets_cons]
       · by_cases hc : c ∈ xs.map Prod.fst
-        · obtain ⟨q, hq, hq'⟩ := List.mem_map.mp hc
-          have hdc : d < c := hq' ▸ hlt q hq
+        · have hdc : d < c := hkeys c hc
           simp [hc, hdc, countLess_expandBuckets_cons, Nat.add_assoc]
         · simp [hc, Ne.symm he, he, Std.TreeMap.getD_insert]
 

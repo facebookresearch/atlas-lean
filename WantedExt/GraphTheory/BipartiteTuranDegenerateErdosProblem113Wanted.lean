@@ -28,7 +28,8 @@ namespace MathlibExt.GraphTheory.BipartiteTuranDegenerateErdosProblem113Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #113, https://www.erdosproblems.com/113 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006727 (`EP-113`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006727 (`EP-113`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Graphs are finite; bipartite is `G.Colorable 2`; `ex(n; G)` is Mathlib's
 `SimpleGraph.extremalNumber`; `2`-degenerate is `MathlibExt`'s `SimpleGraph.IsDegenerate G 2`

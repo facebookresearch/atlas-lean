@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.Recurrences.FibonacciSumDivisibility
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Nat.ModEq
 import Mathlib.Algebra.Order.Ring.Star
@@ -1304,6 +1305,132 @@ theorem fulton_morris_pisano_fixed_point
     exact exists_lambda_of_fixed m hm hiff hno_large hreturn' h24m
   · rintro ⟨lambda, hlam_pos, hm_eq⟩
     exact period_eq_of_form m period (lambda - 1) hm hperiod hreturn' hleast' hm_eq
+
+open MathlibExt.NumberTheory.Recurrences.FibonacciSumDivisibilityWanted (pisanoPeriod)
+
+private theorem period_dvd_return (m t : ℕ) : pisanoPeriod m ∣ t ↔ PisanoRet m t := by
+  have he : (fun x : ZMod m × ZMod m ↦ (x.2,x.1+x.2))^[t] (0,1) =
+      ((Nat.fib t : ZMod m),(Nat.fib (t+1) : ZMod m)) := by
+    induction t with
+    | zero => simp
+    | succ k ih => rw [Function.iterate_succ_apply',ih,Nat.fib_add_two,Nat.cast_add]
+  rw [pisanoPeriod, ← Function.isPeriodicPt_iff_minimalPeriod_dvd]
+  change _^[t] _ = _ ↔ _
+  rw [he,Prod.mk.injEq]; unfold PisanoRet
+  simpa only [Nat.cast_zero,Nat.cast_one] using and_congr
+    (ZMod.natCast_eq_natCast_iff (Nat.fib t) 0 m) (ZMod.natCast_eq_natCast_iff (Nat.fib (t+1)) 1 m)
+
+private theorem at_period (m : ℕ) : PisanoRet m (pisanoPeriod m) :=
+  (period_dvd_return ..).mp dvd_rfl
+
+private lemma two_witness (j : ℕ) : ∃ b : ℤ,
+    (Nat.fib (3*2^(j+1)+1) : ℤ) = 1 + 2^(j+2) + 2*2^(j+2)*b := by
+  induction j with
+  | zero => exact ⟨1,by decide⟩
+  | succ j ih =>
+    obtain ⟨b,hb⟩ := ih
+    let t := 3*2^(j+1)
+    obtain ⟨a,ha⟩ := Nat.modEq_zero_iff_dvd.mp (pisanoRet_pow_two_aux (j+1)).1
+    have haz : (Nat.fib t : ℤ) = 2^(j+2)*(a:ℤ) := by exact_mod_cast ha
+    change (Nat.fib (t+1) : ℤ) = _ at hb
+    refine ⟨b+2^j*((1+2*b)^2+(a:ℤ)^2),?_⟩
+    rw [show 3*2^(j+1+1) = 2*t by dsimp [t]; ring,Nat.fib_two_mul_add_one]
+    push_cast; rw [hb,haz]; ring
+
+private lemma no_double_return (j : ℕ) : ¬PisanoRet (2^(j+2+1)) (3*2^(j+1)) := by
+  intro h
+  obtain ⟨b,hb⟩ := two_witness j
+  obtain ⟨c,hc⟩ := h.2.symm.dvd
+  push_cast at hc
+  rw [hb,pow_succ (2:ℤ) (j+2)] at hc
+  have hz : (2:ℤ)^(j+2) * (1+2*b-2*c) = 0 := by linear_combination hc
+  have := (mul_eq_zero.mp hz).resolve_left (by positivity)
+  omega
+
+private theorem pi_two_aux (j : ℕ) : pisanoPeriod (2^(j+1)) = 3*2^j := by
+  induction j with
+  | zero =>
+    change pisanoPeriod 2 = 3
+    apply Nat.dvd_antisymm ((period_dvd_return ..).mpr pisanoRet_2_3)
+    exact (pisanoRet_iff_dvd_2 _).mp (at_period 2)
+  | succ j ih =>
+    let P := pisanoPeriod (2^(j+1+1))
+    let t := 3*2^j
+    have ht : 0 < t := by dsimp [t]; positivity
+    have hret := at_period (2^(j+1+1))
+    have hLo : t ∣ P := by
+      rw [show t = pisanoPeriod (2^(j+1)) from ih.symm, period_dvd_return]
+      exact pisanoRet_of_dvd _ _ _ (pow_dvd_pow _ (by omega)) hret
+    have hUp : P ∣ t*2 := by
+      rw [show t*2 = 3*2^(j+1) by dsimp [t]; ring]
+      exact (period_dvd_return ..).mpr (pisanoRet_pow_two_aux _)
+    obtain ⟨a,ha⟩ := hLo
+    have ha₂ := Nat.dvd_of_mul_dvd_mul_left ht (ha ▸ hUp)
+    rcases (Nat.dvd_prime Nat.prime_two).mp ha₂ with h|h
+    · have hPt : P = t := by simpa [h] using ha
+      have hsmall : PisanoRet (2^(j+1+1)) t := hPt ▸ hret
+      rcases j with _|j
+      · exact False.elim ((by unfold PisanoRet; decide : ¬PisanoRet 4 3) hsmall)
+      · exact False.elim (no_double_return j hsmall)
+    · change P = _; rw [ha,h]; dsimp [t]; ring
+
+/-- **Pisano periods at powers of two.** The Fibonacci period modulo $2^e$ is $3\cdot2^{e-1}$
+for every integer $e\ge1$.
+
+Source: M. Renault, [*The Fibonacci Sequence Under Various Moduli*](https://webspace.ship.edu/msrenault/fibonacci/FibThesis.html),
+§3.1, Theorem 3.5. -/
+public theorem pisano_period_two_pow {e : ℕ} (he : 0 < e) :
+    pisanoPeriod (2^e) = 3*2^(e-1) := by
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero he.ne'; exact pi_two_aux j
+
+/-- **Pisano periods at powers of five.** The Fibonacci period modulo $5^e$ is $4\cdot5^e$
+for every integer $e\ge1$.
+
+Source: M. Renault, [*The Fibonacci Sequence Under Various Moduli*](https://webspace.ship.edu/msrenault/fibonacci/FibThesis.html),
+§3.1, Theorem 3.7. -/
+public theorem pisano_period_five_pow {e : ℕ} (he : 0 < e) :
+    pisanoPeriod (5^e) = 4*5^e := by
+  let P := pisanoPeriod (5^e)
+  have hret := at_period (5^e)
+  have hu : P ∣ 4*5^e := (period_dvd_return ..).mpr (pisanoRet_pow_five _)
+  have hp : 0 < P := Nat.pos_of_dvd_of_pos hu (by positivity)
+  have h₂₀ := (pisanoRet_iff_dvd_5 P).mp (pisanoRet_of_dvd _ _ _ (dvd_pow_self 5 he.ne') hret)
+  have hf := (Nat.prime_five.pow_dvd_iff_le_factorization (Nat.fib_pos.mpr hp).ne').mp
+    (Nat.modEq_zero_iff_dvd.mp hret.1)
+  rw [Nat.factorization_def _ Nat.prime_five, ← Nat.padicValNat_def,
+    lengyel_fibonacci_five_adic _ hp, Nat.padicValNat_def,
+    ← Nat.factorization_def _ Nat.prime_five] at hf
+  exact Nat.dvd_antisymm hu (((by decide : Nat.Coprime 4 5).pow_right e).mul_dvd_of_dvd_of_dvd
+    (dvd_trans (by decide : 4 ∣ 20) h₂₀)
+    ((Nat.prime_five.pow_dvd_iff_le_factorization hp.ne').mpr hf))
+
+private theorem pi_ten_lcm (e : ℕ) : pisanoPeriod (10^e) = Nat.lcm (pisanoPeriod (2^e))
+    (pisanoPeriod (5^e)) := by
+  have H (t : ℕ) : pisanoPeriod (10^e) ∣ t ↔ pisanoPeriod (2^e) ∣ t ∧ pisanoPeriod (5^e) ∣ t := by
+    simp only [period_dvd_return,show 10^e = 2^e*5^e by rw [← mul_pow]; rfl]
+    exact pisanoRet_coprime_mul _ _ _
+      (Nat.coprime_pow_primes e e Nat.prime_two Nat.prime_five (by decide))
+  exact Nat.dvd_antisymm ((H _).mpr ⟨Nat.dvd_lcm_left ..,Nat.dvd_lcm_right ..⟩)
+    (Nat.lcm_dvd ((H _).mp dvd_rfl).1 ((H _).mp dvd_rfl).2)
+
+/-- **Decimal Pisano periods.** The least periods of the Fibonacci sequence modulo $10$ and $100$
+are $60$ and $300$ respectively. For $e\ge3$, the period modulo $10^e$ is $15\cdot10^{e-1}$.
+
+Source: M. Renault, [*The Fibonacci Sequence Under Various Moduli*](https://webspace.ship.edu/msrenault/fibonacci/FibThesis.html),
+§3.1, Theorems 3.3–3.5 and 3.7; the decimal formulas are derived here by taking the lcm. -/
+public theorem pisano_period_decimal : pisanoPeriod 10 = 60 ∧ pisanoPeriod 100 = 300 ∧
+    ∀ e : ℕ, 3 ≤ e → pisanoPeriod (10^e) = 15*10^(e-1) := by
+  have H {e : ℕ} (he : 0 < e) := (pi_ten_lcm e).trans (congrArg₂ Nat.lcm
+    (pisano_period_two_pow he) (pisano_period_five_pow he))
+  refine ⟨H (e := 1) (by decide),H (e := 2) (by decide),?_⟩
+  intro e he
+  obtain ⟨j,rfl⟩ : ∃ j, e = j+3 := ⟨e-3,by omega⟩
+  rw [H (by omega),show j+3-1=j+2 by omega]
+  have hcop : (3*2^j).Coprime (5^(j+3)) := ((by decide : Nat.Coprime 3 5).mul_left
+    ((by decide : Nat.Coprime 2 5).pow_left j)).pow_right _
+  rw [show 3*2^(j+2) = 4*(3*2^j) by ring, Nat.lcm_mul_left,hcop.lcm_eq_mul]
+  rw [show (10:ℕ) = 2*5 by decide,mul_pow]; ring
+
 
 end
 end MetaMathlibExt

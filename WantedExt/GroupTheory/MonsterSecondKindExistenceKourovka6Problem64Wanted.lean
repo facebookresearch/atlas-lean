@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.MonsterSecondKindExistenceKourovka6Problem64Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.64 (V. P.
-Shunkov). UnsolvedMath record UM-00700406 (`KOU-6.64`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00700406 (`KOU-6.64`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `IsMonsterSecondKind` follows the definition, with infinite order counted as order greater than `2`
 (as `IsMonsterFirstKind` of the Kourovka 14.104 module does; otherwise torsion-free monsters could

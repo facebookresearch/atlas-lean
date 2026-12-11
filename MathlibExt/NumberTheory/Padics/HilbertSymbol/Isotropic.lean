@@ -81,27 +81,9 @@ theorem diagonal_unit_isotropic (p : ℕ) [Fact p.Prime] (hp_odd : p ≠ 2)
   set b0 : ZMod p := PadicInt.toZMod A0 with hb0
   set b1 : ZMod p := PadicInt.toZMod A1 with hb1
   set b2 : ZMod p := PadicInt.toZMod A2 with hb2
-  have hb0_ne : b0 ≠ 0 := by
-    intro h
-    have hmem : A0 ∈ RingHom.ker (PadicInt.toZMod : ℤ_[p] →+* ZMod p) := by
-      rw [RingHom.mem_ker, ←hb0]
-      exact h
-    rw [PadicInt.ker_toZMod, IsLocalRing.mem_maximalIdeal] at hmem
-    exact hmem hU0
-  have hb1_ne : b1 ≠ 0 := by
-    intro h
-    have hmem : A1 ∈ RingHom.ker (PadicInt.toZMod : ℤ_[p] →+* ZMod p) := by
-      rw [RingHom.mem_ker, ←hb1]
-      exact h
-    rw [PadicInt.ker_toZMod, IsLocalRing.mem_maximalIdeal] at hmem
-    exact hmem hU1
-  have hb2_ne : b2 ≠ 0 := by
-    intro h
-    have hmem : A2 ∈ RingHom.ker (PadicInt.toZMod : ℤ_[p] →+* ZMod p) := by
-      rw [RingHom.mem_ker, ←hb2]
-      exact h
-    rw [PadicInt.ker_toZMod, IsLocalRing.mem_maximalIdeal] at hmem
-    exact hmem hU2
+  have hb0_ne : b0 ≠ 0 := (IsUnit.map PadicInt.toZMod hU0).ne_zero
+  have hb1_ne : b1 ≠ 0 := (IsUnit.map PadicInt.toZMod hU1).ne_zero
+  have hb2_ne : b2 ≠ 0 := (IsUnit.map PadicInt.toZMod hU2).ne_zero
   -- `p` is odd, so `ZMod p` has odd cardinality.
   have hmod2 : p % 2 = 1 := ((Fact.out : Nat.Prime p).eq_two_or_odd).resolve_left hp_odd
   have hcard : Fintype.card (ZMod p) % 2 = 1 := by
@@ -148,10 +130,9 @@ theorem diagonal_unit_isotropic (p : ℕ) [Fact p.Prime] (hp_odd : p ≠ 2)
       ←hb0, ←hb1, ←hb2, hy0_red, hz0_red]
     linear_combination hmod
   have hFnorm : ‖F.aeval (1 : ℤ_[p])‖ < 1 := by
-    have hmem : F.aeval (1 : ℤ_[p]) ∈ RingHom.ker (PadicInt.toZMod : ℤ_[p] →+* ZMod p) :=
-      RingHom.mem_ker.mpr hFred
-    rw [PadicInt.ker_toZMod, IsLocalRing.mem_maximalIdeal, PadicInt.mem_nonunits] at hmem
-    exact hmem
+    rw [← PadicInt.mem_nonunits, ← IsLocalRing.mem_maximalIdeal, ← PadicInt.ker_toZMod,
+      RingHom.mem_ker]
+    exact hFred
   -- The derivative at `1` is `2 * A0`, a unit since `p` is odd.
   have h2unit : IsUnit (2 : ℤ_[p]) := by
     have hcast : (2 : ℤ_[p]) = ((2 : ℕ) : ℤ_[p]) := by simp

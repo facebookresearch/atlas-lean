@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/PenultsOfTak.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aed351009e42dca60b9a67facc5de05b94b4ba779ada25f014d7bfe5b4aab8f0", "rationale": "Moved the definitions and completed results from WantedExt/GameTheory/PenultsOfTakWanted.lean when the four-by-four dual Impartial Tic penult bound was proved, preserving names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GameTheory/PenultsOfTakWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Expose the unit-distance characterization of Tak adjacency and generalize road contraction to a cut obstruction for penults. Also: Reuse the full-row road proof from LargestPenult as documented public API for the full-board terminal case. Also: Name the public full-row theorem takHasRoad_of_full_row and place it beside the road definitions. Also: Prove the first-player win on the five-by-five Tak board using the half-turn strategy and a kernel-checked bitboard certificate."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/AP/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b03c56fcfc58d0acf95eac6abc39caf1c692270cd0ae0dd30047495e706dfca", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Add the Formal Conjectures helpers `Set.IsAPOfLength.zero`, `Set.IsAPOfLength.one` and `ContainsMonoAPofLength`, with docstrings that state the additive commutative monoid setting and the finite colour type, which must be nonempty for the predicate to hold. Also: Characterize arithmetic progressions of length three among strictly increasing integer triples by equality of their adjacent gaps.", "upstream_sha256": "227d35dcce355fe08e5cf125f5857dfe2528cbcdfafc9f6c92376098944b9d8b"}
-  ]
-}

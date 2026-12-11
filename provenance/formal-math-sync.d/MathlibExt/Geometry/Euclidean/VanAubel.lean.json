@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Euclidean/VanAubel.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c5d87c154cc1b6ff3088e5f566422aad4e1adcbbce1c8d2c43ce2e32c15dea60", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7a594eeba36ef5d89705e13b26d7488acb0429d5d1b4af3d5b416bfe3e6822aa"}
-  ]
-}

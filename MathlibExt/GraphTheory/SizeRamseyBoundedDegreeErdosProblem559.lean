@@ -30,7 +30,8 @@ This module defines `IsRamseyFor` (`H` is Ramsey for `G`), the size Ramsey numbe
 statement `ErdosProblems/559.lean` (equivalent; no code imported).
 
 Source: T. F. Bloom, Erdős Problems, Problem #559, https://www.erdosproblems.com/559 (status
-DISPROVED). UnsolvedMath record UM-30006933 (`EP-559`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006933 (`EP-559`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 Resolution: V. Rödl and E. Szemerédi, On size Ramsey numbers of graphs with bounded degree,
 Combinatorica (2000), 257-262; improved by Tikhomirov (arXiv:2210.05818).
 
