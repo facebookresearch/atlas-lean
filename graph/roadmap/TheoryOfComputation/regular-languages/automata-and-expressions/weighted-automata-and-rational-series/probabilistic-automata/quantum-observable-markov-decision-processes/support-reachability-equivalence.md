@@ -2,7 +2,7 @@
 
 Let $P$ be a finite goal POMDP with an absorbing goal $g$ announced by an observation that occurs at $g$ with certainty and nowhere else. Write $M(P)$ for the belief MDP starting at the initial belief $b_0$, and $D(P)$ for the binary probability MDP starting at its support indicator.
 
-There exists a policy in $M(P)$ that reaches the point mass at $g$ with probability one by some finite time if and only if there exists a policy in $D(P)$ that reaches the indicator of $\{g\}$ with probability one by some finite time. A policy in the first process acts on beliefs; a policy in the second acts on binary vectors. The equivalence is about existence of policies, not equality of path probabilities.
+There exists a policy in $M(P)$ that reaches the point mass at $g$ with probability one by some finite time if and only if there exists a policy in $D(P)$ that reaches the indicator of $\{g\}$ with probability one by some finite time. Both policies are deterministic and stationary: the first chooses one action for each belief, the second one action for each binary support vector. The equivalence is about existence of policies, not equality of path probabilities.
 
 ## Depends on
 

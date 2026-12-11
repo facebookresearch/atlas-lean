@@ -6,7 +6,7 @@ $$
 \Pr_{\rho_0}^{\pi}(\rho_n=\rho_g)=1.
 $$
 
-The policy acts on the current quantum state, which the controller tracks from its observations. The time bound may depend on the instance and policy, but is one bound for all outcomes; merely approaching probability one as $n$ tends to infinity is not the question. The instances used in the proof are the goal processes constructed from quantum measurement occurrence instances.
+The policy is deterministic and stationary: it assigns one action to each current quantum state, which the controller tracks from its observations. The time bound may depend on the instance and policy, but is one bound for all outcomes; merely approaching probability one as $n$ tends to infinity is not the question. The instances used in the proof are the goal processes constructed from quantum measurement occurrence instances.
 
 ## Depends on
 
