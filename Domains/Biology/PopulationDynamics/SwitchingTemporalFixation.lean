@@ -456,10 +456,11 @@ theorem markov_fixation_system [Nonempty V] (A B : Network V) {r p : ℝ} (hr : 
   · rintro u ⟨hu, hb, hF⟩ b S
     exact le_of_tendsto' (lim b S) fun n => least u hu hb hF n b S
 
-/-- With uniformly random mutant vertex and uniformly random initial phase, the fixation value
-is the sum of the two phase-specific singleton fixation vectors over all vertices, divided by
-`2N`. This is a probability on a nonempty finite population, for positive fitness and switch
-probability in `[0,1]`. Elsewhere the expression uses total limits and total division.
+/-- Choose the initial mutant vertex and the initial phase independently and uniformly, so each
+of the `2N` vertex–phase pairs has probability `1/(2N)`. The fixation value is the sum of the two
+phase-specific singleton fixation vectors over all vertices, divided by `2N`. This is a
+probability on a nonempty finite population, for positive fitness and switch probability in
+`[0,1]`. Elsewhere the expression uses total limits and total division.
 
 Sources: Bhaumik and Masuda, *J. Math. Biol.* 87 (2023), 64, §3.4, Eq. (23). -/
 noncomputable def markovUniformFixation (A B : Network V) (r p : ℝ) : ℝ :=
