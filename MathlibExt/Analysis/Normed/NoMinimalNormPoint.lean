@@ -18,9 +18,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Let $A$ be the set of continuous $f:[0,1]\to\mathbb R$ with
 $\int_0^{1/2}f-\int_{1/2}^1f=1$. It is closed and convex in the sup norm. Every $f\in A$ has
-$\|f\|>1$, since equality $\|f\|\le1$ would force $f=1$ on $[0,1/2]$ and $f=-1$ on $[1/2,1]$.
-On the other hand, rescaled clipped linear ramps of slope $-1/\varepsilon$ through $1/2$ lie in
-$A$ with norm at most $1/(1-2\varepsilon)$. Hence the infimum of the norm on $A$ is not attained.
+$\|f\|>1$, since assuming $\|f\|\le1$ would force $f=1$ on $[0,1/2]$ and $f=-1$ on $[1/2,1]$.
+On the other hand, for $0<\varepsilon<1/2$, rescaled clipped linear ramps through $1/2$, of
+unscaled slope $-1/\varepsilon$, lie in $A$ with norm at most $1/(1-2\varepsilon)$. Hence the
+infimum of the norm on $A$ is not attained.
 -/
 
 public section
