@@ -29,8 +29,9 @@ $a^{(F_n-1)/2}\equiv-1\pmod{F_n}$.
 
 Source: K. Conrad, [*Fermat numbers and their
 factors*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/fermat-numbers-and-factors.pdf), §3,
-Remark 3.2, p. 3, for odd prime bases with the reversed symbol. The formulation for any integer base
-with Jacobi symbol $-1$ is derived here from Euler's criterion and the Proth test. -/
+Remark 3.2, p. 3 (for $n\ge1$ and odd primes $q$ with Legendre symbol $(F_n/q)=-1$).
+The criterion above for all natural indices, including $n=0$, and integer bases of Jacobi
+symbol $-1$ is derived here from Euler's criterion and Proth's theorem. -/
 public theorem fermatNumber_prime_iff_pepin_base (n : ℕ) (a : ℤ)
     (ha : jacobiSym a (fermatNumber n) = -1) :
     (fermatNumber n).Prime ↔ (a : ZMod (fermatNumber n)) ^ ((fermatNumber n - 1) / 2) = -1 := by
