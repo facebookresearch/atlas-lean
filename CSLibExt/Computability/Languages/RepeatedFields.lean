@@ -20,7 +20,13 @@ namespace Cslib.Language
 variable {α : Type*}
 
 /-- **Reading delimited fields.** Split a tagged word at its delimiters, starting with a
-reversed partial field in the accumulator. Keep the final field even when it is empty. -/
+reversed partial field in the accumulator. Keep the final field even when it is empty.
+
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(v), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The question concerns repeated binary fields separated by a distinct symbol, including empty
+fields. This accumulator-based parser is defined here. -/
 def scanDelimitedFields (acc : List α) : List (Option α) → List (List α)
   | [] => [acc.reverse]
   | none :: w => acc.reverse :: scanDelimitedFields [] w
@@ -30,9 +36,11 @@ def scanDelimitedFields (acc : List α) : List (Option α) → List (List α)
 with `some`. A record belongs to this language when two different field positions hold the
 same word. Empty fields count, including at either end of a record.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 3(v),
-p. 23, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for binary
-fields. The alphabet of field contents is arbitrary here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(v), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks about nonregularity with binary field contents and a distinct separator. The
+tagged language for an arbitrary content alphabet is defined here. -/
 def repeatedFields (α : Type*) : Language (Option α) :=
   {w | ¬ (scanDelimitedFields [] w).Nodup}
 
@@ -74,9 +82,11 @@ recognizes records that have a repeated field. For any catalogue of $n$ distinct
 field words, at least $2^n$ states are necessary, even if the inputs used to distinguish those
 states draw only on that catalogue.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 3(v), p. 23,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for nonregularity
-with binary fields. The catalogue bound and general alphabet are proved here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(v), p.
+23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise asks for binary nonregularity by repeated fields. The exponential catalogue bound
+for arbitrary content alphabets is proved here. -/
 theorem card_le_of_recognizes_repeatedFields {Q : Type*} [Fintype Q] (D : DFA (Option α) Q)
     (hD : D.accepts = repeatedFields α) (n : ℕ) (f : Fin n ↪ List α) :
     2 ^ n ≤ Fintype.card Q := by
