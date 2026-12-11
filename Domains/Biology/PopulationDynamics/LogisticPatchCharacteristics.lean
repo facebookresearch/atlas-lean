@@ -21,8 +21,10 @@ import Mathlib.Tactic.Positivity
 /-!
 # Stationarity from logistic age characteristics
 
-Only the interval up to the last fertile age enters a stationary return. The terminal age for
-life itself can be larger. Write `G = D - diag μ` for linear motion and `q = μ/L` for the
+The stationary return integrates over `(0,B)`. Here `B` is an integration cutoff, not necessarily
+an individual's maximal lifespan or the last fertile age. Interpreting this return as lifetime
+reproduction requires a terminal age at the cutoff or vanishing fertility beyond it.
+Write `G = D - diag μ` for linear motion and `q = μ/L` for the
 quadratic mortality coefficient. The response to a constant newborn vector `x` solves the age ODE
 `u′ = G u - q u²`, with componentwise multiplication. We compare solutions of this ODE rather
 than postulating monotonicity or homogeneity of the fertility integral.
@@ -40,19 +42,20 @@ namespace AgeStructuredPatch
 open MeasureTheory Set Filter Matrix Real
 open scoped Matrix Topology BigOperators
 
-/-- A finite-patch logistic model on the closed interval from birth to the last fertile age.
+/-- A finite-patch logistic model on the closed interval from birth to an integration cutoff `B`.
 `G = D - diag μ` is the linear generator, `q = μ/L` the quadratic mortality, `m` fertility,
 `Y` the linear age flow, and `Φ` the nonnegative logistic characteristic started at a newborn
 vector. The flow fields specify just their initial conditions and ordinary differential equations.
-Hypotheses: the patch set is a finite type; `0 < α < B` are the first and last fertile ages.
+Hypotheses: the patch set is finite and `0 < α < B`. The lower bound `α` need not be the first
+ age of positive fertility, and the model does not constrain fertility beyond `B`.
 Hypotheses: `C ≥ 0` bounds row sums of `G` from above and diagonal entries from below by `-C`.
 Hypotheses: off-diagonal entries of `G` are nonnegative and `0 < δ ≤ qᵢ ≤ Q` on `[0,B]`.
-Hypotheses: fertility is nonnegative, continuous on `[0,B]` and zero before `α`.
+Hypotheses: fertility is nonnegative and continuous on `[0,B]` and zero on `[0,α)`.
 Hypotheses: `Y(a)x` is continuous on `[0,B]`, starts at `x` and has derivative `G(a)Y(a)x`
  on `(0,B]`. `Φ(a,x)` for `x ≥ 0` is nonnegative and continuous there, starts at `x`, and its
  derivative on `(0,B]` is `G(a)Φ(a,x) - q(a)Φ(a,x)²`.
 Sources: doi:10.1007/s00285-021-01701-3, §§2.1–2.2, (8), (10)–(11);
- arXiv:1608.04492v1, §§2–3. Bounds are on the compact reproductive window below maximal lifespan. -/
+ arXiv:1608.04492v1, §§2–3. Here the bounds apply only on the compact integration window. -/
 structure LogisticWindow (ι : Type*) [Fintype ι] where
   B : ℝ
   α : ℝ
@@ -558,7 +561,8 @@ private lemma positive_entry (i j : ι) {β z : ℝ} (hβ : β ∈ Ioo 0 P.B)
 characteristic equation has only the zero nonnegative newborn vector at or below unit net
 reproduction, and exactly one nonzero nonnegative newborn vector above it. Every coordinate of
 any such nonzero vector is strictly positive. The net reproductive rate is the spectral radius of
-the complexification of the matrix of fertility-weighted linear age responses.
+the complexification of the matrix of fertility-weighted linear age responses integrated on
+`(0,B)`. No lifetime reproduction claim is made for a population with further fertile ages.
 Hypotheses: the patch set is finite and nonempty.
 Hypotheses: `P` is a logistic fertility window as defined in `LogisticWindow`: bounded Metzler
  row sums, diagonal bounded below, quadratic mortality uniformly bounded above and away from zero

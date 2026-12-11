@@ -9,6 +9,8 @@ module
 
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Algebra.Module.Pi
+import Mathlib.Order.CompleteLatticeIntervals
+import Mathlib.Order.FixedPoints
 import Mathlib.Order.Filter.Finite
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Linarith
@@ -19,8 +21,9 @@ import Mathlib.Tactic.Positivity
 # The positive fixed point of a strictly subhomogeneous map
 
 A positive eigenvector of the linearization need only control the first-order growth on its own
-ray. A pointwise supremum of postfixed points yields existence; comparison at a coordinate that
-maximizes the ratio of two positive vectors gives uniqueness. No concavity is assumed.
+ray. The greatest fixed point of the induced order homomorphism on an invariant closed interval
+gives existence. Comparing two positive vectors at a coordinate that maximizes their ratio gives
+uniqueness. No concavity is assumed.
 
 Sources: Kozlov, Radosavljevic, Tkachev and Wennergren, doi:10.1007/s00285-021-01701-3,
 §§5.2–5.3 (newborn operators); finite-dimensional order-theoretic formulation derived here.
@@ -36,23 +39,12 @@ namespace StrictlySubhomogeneous
 private theorem box_fixed {ι : Type*} {F : (ι → ℝ) → ι → ℝ} {l U : ι → ℝ}
     (hlU : l ≤ U) (hl : l ≤ F l) (hU : ∀ x ∈ Icc l U, F x ≤ U)
     (hm : MonotoneOn F (Icc l U)) : ∃ z ∈ Icc l U, F z = z := by
-  let S := {x : ι → ℝ | x ∈ Icc l U ∧ x ≤ F x}
-  have hlS : l ∈ S := ⟨⟨le_rfl, hlU⟩, hl⟩
-  let z (i : ι) := sSup ((fun x : ι → ℝ => x i) '' S)
-  have hb (i : ι) : BddAbove ((fun x : ι → ℝ => x i) '' S) := by
-    refine ⟨U i, ?_⟩
-    rintro _ ⟨x, hx, rfl⟩
-    exact hx.1.2 i
-  have hne (i : ι) : ((fun x : ι → ℝ => x i) '' S).Nonempty := ⟨l i, l, hlS, rfl⟩
-  have hle {x : ι → ℝ} (hx : x ∈ S) : x ≤ z := fun i => le_csSup (hb i) ⟨x, hx, rfl⟩
-  have hbox : z ∈ Icc l U := ⟨hle hlS, fun i => csSup_le (hne i) (by
-    rintro _ ⟨x, hx, rfl⟩; exact hx.1.2 i)⟩
-  have hz : z ≤ F z := by
-    intro i; apply csSup_le (hne i)
-    rintro _ ⟨x, hx, rfl⟩
-    exact (hx.2 i).trans (hm hx.1 hbox (hle hx) i)
-  have hFbox : F z ∈ Icc l U := ⟨hbox.1.trans hz, hU z hbox⟩
-  exact ⟨z, hbox, le_antisymm (hle ⟨hFbox, hm hbox hFbox hz⟩) hz⟩
+  let _ : Fact (l ≤ U) := ⟨hlU⟩
+  let f : Icc l U →o Icc l U :=
+    { toFun := fun x => ⟨F x, hl.trans (hm ⟨le_rfl, hlU⟩ x.property x.property.1),
+        hU x x.property⟩
+      monotone' := fun x y hxy => hm x.property y.property hxy }
+  exact ⟨f.gfp.val, f.gfp.property, congrArg Subtype.val f.map_gfp⟩
 
 private theorem ratio_max {ι : Type*} [Finite ι] [Nonempty ι] (x y : ι → ℝ)
     (hx : ∀ i, 0 < x i) (hy : ∀ i, 0 < y i) :
