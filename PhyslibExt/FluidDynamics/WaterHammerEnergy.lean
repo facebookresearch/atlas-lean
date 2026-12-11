@@ -56,6 +56,26 @@ private lemma bound_of_contOn {X : Type*} [TopologicalSpace X] {f : X → ℝ} {
   have hC' : ∀ x, x ∈ f '' K → ‖x‖ ≤ C := hC
   exact ⟨|C|, abs_nonneg C, fun x hx => (hC' _ ⟨x, hx, rfl⟩).trans (le_abs_self C)⟩
 
+/-- Mean value bound: if `f : ℝ → ℝ` has derivative `f' u` at every `u ∈ [t - 1, t + 1]`,
+with `‖f' u‖ ≤ Mt` there and `0 ≤ Mt`, and if `‖f t‖ ≤ M0`, then `‖f s‖ ≤ M0 + Mt`
+for every `s ∈ [t - 1, t + 1]`. -/
+private lemma norm_le_of_norm_deriv_le {f f' : ℝ → ℝ} {t M0 Mt : ℝ} (hMt : 0 ≤ Mt)
+    (hf : ∀ u ∈ Set.Icc (t - 1) (t + 1), HasDerivAt f (f' u) u)
+    (hf' : ∀ u ∈ Set.Icc (t - 1) (t + 1), ‖f' u‖ ≤ Mt) (h0 : ‖f t‖ ≤ M0) :
+    ∀ s ∈ Set.Icc (t - 1) (t + 1), ‖f s‖ ≤ M0 + Mt := by
+  intro s hs
+  have htI : t ∈ Set.Icc (t - 1) (t + 1) := by
+    rw [Set.mem_Icc]
+    constructor <;> linarith
+  have hmv : ‖f s - f t‖ ≤ Mt * ‖s - t‖ :=
+    Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun u hu => (hf u hu).hasDerivWithinAt) hf' (convex_Icc (t - 1) (t + 1)) htI hs
+  have hst : ‖s - t‖ ≤ 1 := by
+    rw [← dist_eq_norm, ← Metric.mem_closedBall, Real.closedBall_eq_Icc]
+    exact hs
+  exact (norm_le_norm_add_norm_sub' (f s) (f t)).trans
+    (add_le_add h0 (hmv.trans (mul_le_of_le_one_right hMt hst)))
+
 /-- Energy flux identity for the water-hammer system on `[0, L]`:
 with energy density `e t x = (gA/a²) h²/2 + q²/(2 gA)` built from
 state functions `h q` whose supplied partial derivatives `ht hx qt qx`
@@ -156,60 +176,14 @@ theorem energy_hasDerivAt {a g A L : ℝ} (ha : 0 < a) (hg : 0 < g)
   obtain ⟨Mqt, hMqtnn, hMqt⟩ := bound_of_contOn hK (hqtcont.mono hsub)
   obtain ⟨Mh0, hMh0nn, hMh0⟩ := bound_of_contOn isCompact_Icc (conth t)
   obtain ⟨Mq0, hMq0nn, hMq0⟩ := bound_of_contOn isCompact_Icc (contq t)
-  have hbound_h : ∀ s ∈ Metric.ball t 1, ∀ x ∈ Set.Icc 0 L, ‖h s x‖ ≤ Mh0 + Mht := by
-    intro s hs x hxI
-    have hsI : s ∈ Set.Icc (t - 1) (t + 1) := by
-      have h1 := hs
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt] at h1
-      rw [Set.mem_Icc]
-      constructor <;> linarith [h1.1, h1.2]
-    have htI : t ∈ Set.Icc (t - 1) (t + 1) := by
-      rw [Set.mem_Icc]
-      constructor <;> linarith
-    have hmv := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun u _ => (hht u x hxI).hasDerivWithinAt)
-      (fun u hu => hMht (u, x) (Set.mk_mem_prod hu hxI))
-      (convex_Icc (t - 1) (t + 1)) htI hsI
-    have hmv' : ‖h s x - h t x‖ ≤ Mht * ‖s - t‖ := hmv
-    have hst : ‖s - t‖ ≤ 1 := by
-      rw [Real.norm_eq_abs, abs_le]
-      rw [Set.mem_Icc] at hsI
-      constructor <;> linarith [hsI.1, hsI.2]
-    have hM : Mht * ‖s - t‖ ≤ Mht := by
-      have h := mul_le_mul_of_nonneg_left hst hMhtnn
-      rwa [mul_one] at h
-    have hsplit : ‖h s x‖ ≤ ‖h t x‖ + ‖h s x - h t x‖ := by
-      have e : h s x = h t x + (h s x - h t x) := by ring
-      conv_lhs => rw [e]
-      exact norm_add_le _ _
-    exact hsplit.trans (add_le_add (hMh0 x hxI) (hmv'.trans hM))
-  have hbound_q : ∀ s ∈ Metric.ball t 1, ∀ x ∈ Set.Icc 0 L, ‖q s x‖ ≤ Mq0 + Mqt := by
-    intro s hs x hxI
-    have hsI : s ∈ Set.Icc (t - 1) (t + 1) := by
-      have h1 := hs
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt] at h1
-      rw [Set.mem_Icc]
-      constructor <;> linarith [h1.1, h1.2]
-    have htI : t ∈ Set.Icc (t - 1) (t + 1) := by
-      rw [Set.mem_Icc]
-      constructor <;> linarith
-    have hmv := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun u _ => (hqt u x hxI).hasDerivWithinAt)
-      (fun u hu => hMqt (u, x) (Set.mk_mem_prod hu hxI))
-      (convex_Icc (t - 1) (t + 1)) htI hsI
-    have hmv' : ‖q s x - q t x‖ ≤ Mqt * ‖s - t‖ := hmv
-    have hst : ‖s - t‖ ≤ 1 := by
-      rw [Real.norm_eq_abs, abs_le]
-      rw [Set.mem_Icc] at hsI
-      constructor <;> linarith [hsI.1, hsI.2]
-    have hM : Mqt * ‖s - t‖ ≤ Mqt := by
-      have h := mul_le_mul_of_nonneg_left hst hMqtnn
-      rwa [mul_one] at h
-    have hsplit : ‖q s x‖ ≤ ‖q t x‖ + ‖q s x - q t x‖ := by
-      have e : q s x = q t x + (q s x - q t x) := by ring
-      conv_lhs => rw [e]
-      exact norm_add_le _ _
-    exact hsplit.trans (add_le_add (hMq0 x hxI) (hmv'.trans hM))
+  have hbound_h : ∀ s ∈ Set.Icc (t - 1) (t + 1), ∀ x ∈ Set.Icc 0 L,
+      ‖h s x‖ ≤ Mh0 + Mht := fun s hs x hxI =>
+    norm_le_of_norm_deriv_le hMhtnn (fun u _ => hht u x hxI)
+      (fun u hu => hMht (u, x) (Set.mk_mem_prod hu hxI)) (hMh0 x hxI) s hs
+  have hbound_q : ∀ s ∈ Set.Icc (t - 1) (t + 1), ∀ x ∈ Set.Icc 0 L,
+      ‖q s x‖ ≤ Mq0 + Mqt := fun s hs x hxI =>
+    norm_le_of_norm_deriv_le hMqtnn (fun u _ => hqt u x hxI)
+      (fun u hu => hMqt (u, x) (Set.mk_mem_prod hu hxI)) (hMq0 x hxI) s hs
   have hDeriv : ∀ x ∈ Set.Icc 0 L, ∀ s : ℝ,
       HasDerivAt (fun s => (g * A / a^2) * (h s x)^2 / 2 + (q s x)^2 / (2 * g * A))
         ((g * A / a^2) * (ht s x * h s x + h s x * ht s x) / 2
@@ -229,14 +203,12 @@ theorem energy_hasDerivAt {a g A L : ℝ} (ha : 0 < a) (hg : 0 < g)
     rw [Set.uIoc_of_le h0L] at hx
     have hxI : x ∈ Set.Icc 0 L := Set.Ioc_subset_Icc_self hx
     have hsI : s ∈ Set.Icc (t - 1) (t + 1) := by
-      have h1 := hs
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt] at h1
-      rw [Set.mem_Icc]
-      constructor <;> linarith [h1.1, h1.2]
+      rw [← Real.closedBall_eq_Icc]
+      exact Metric.ball_subset_closedBall hs
     have bht : ‖ht s x‖ ≤ Mht := hMht (s, x) (Set.mk_mem_prod hsI hxI)
     have bqt : ‖qt s x‖ ≤ Mqt := hMqt (s, x) (Set.mk_mem_prod hsI hxI)
-    have bh : ‖h s x‖ ≤ Mh0 + Mht := hbound_h s hs x hxI
-    have bq : ‖q s x‖ ≤ Mq0 + Mqt := hbound_q s hs x hxI
+    have bh : ‖h s x‖ ≤ Mh0 + Mht := hbound_h s hsI x hxI
+    have bq : ‖q s x‖ ≤ Mq0 + Mqt := hbound_q s hsI x hxI
     have hD1 : ‖ht s x * h s x + h s x * ht s x‖
         ≤ Mht * (Mh0 + Mht) + (Mh0 + Mht) * Mht :=
       (norm_add_le _ _).trans (add_le_add ((norm_mul_le _ _).trans
