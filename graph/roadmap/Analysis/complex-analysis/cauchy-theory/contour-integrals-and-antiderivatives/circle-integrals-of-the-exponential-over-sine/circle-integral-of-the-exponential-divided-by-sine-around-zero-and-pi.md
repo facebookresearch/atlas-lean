@@ -6,24 +6,28 @@ $$
 \oint_C\frac{\exp(z)}{\sin(z)}\,dz=2\pi i(1-e^{\pi}).
 $$
 
+Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter.
+
 ## Depends on
 
-- [Complex exponential](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62 "Complex.exp"): the numerator.
-- [Complex sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L28 "Complex.sin"): the denominator.
 - [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md): its center and radius specify the circle.
-- [Circle integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/CircleIntegral.lean#L433 "circleIntegral"): integration over one counterclockwise turn.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): integrate the parametrized integrand over one positive turn.
 
 ## Proof depends on
 
 - [Unit-circle integral of the exponential divided by sine](unit-circle-integral-of-the-exponential-divided-by-sine.md): the first small-circle integral in the decomposition.
 - [Circle integral of the exponential divided by sine around $\pi$](circle-integral-of-the-exponential-divided-by-sine-around-pi.md): the second small-circle integral in the decomposition.
-- [Zeros of complex sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Complex.lean#L46 "Complex.sin_eq_zero_iff"): the only zeros inside $|z-2|=3$ are $0$ and $\pi$, one inside each of the two unit circles; none is on a contour.
 - [Winding number of a circle around an exterior point](../../winding-numbers-of-closed-piecewise-c1-paths/winding-number-circle-path-of-not-mem-cl.md): each exterior zero contributes winding number zero.
-- [Cauchy kernel integral at an interior point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/CircleIntegral.lean#L746 "circleIntegral.integral_sub_inv_of_mem_ball"): the positively oriented circle has normalized winding integral one at an interior zero.
 - [Cauchy's theorem for a curve minus small circles](../../residue-theorem/curve-integral-eq-sum-circle-integral.md): the winding numbers of the two inner circles add to that of the outer circle at every sine zero.
+- [Circle integrals of functions with simple poles](../../residue-theorem/circle-integral-eq-sum-residue-of-simple.md): for the kernel $z\mapsto 1/(z-b)$ with an interior point $b$, the coefficient of its single simple pole is one, so its normalized integral is one.
+
+## Expansion
+
+Attach the description of the zeros of complex sine as integer multiples of $\pi$, used to locate the singularities in (7.1) and Figure 7.0.1 (p. 100) for Example 8.3.10 (p. 132).
 
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/complex.html), edition 1.6 (August 2025), [§8.3, Example 8.3.10, printed p. 132](https://matthbeck.github.io/papers/complex.pdf#page=142).
 - The same text, [§4.4, p. 71](https://matthbeck.github.io/papers/complex.pdf#page=81), fixes the counterclockwise orientation of the circles; [§4.1, Definition 4.1.1, p. 60](https://matthbeck.github.io/papers/complex.pdf#page=70) gives the path integral.
 - The same text, [chapter 7, equation (7.1) and Figure 7.0.1, p. 100](https://matthbeck.github.io/papers/complex.pdf#page=110), describes the split into two contours.
+- Pinned Mathlib references: [Complex exponential](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62 "Complex.exp"), [Complex sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L28 "Complex.sin"), [Circle integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/CircleIntegral.lean#L433 "circleIntegral"), [Zeros of complex sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Complex.lean#L46 "Complex.sin_eq_zero_iff"), [Cauchy kernel integral at an interior point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/CircleIntegral.lean#L746 "circleIntegral.integral_sub_inv_of_mem_ball").
