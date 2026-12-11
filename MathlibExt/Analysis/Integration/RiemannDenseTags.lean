@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.BoxIntegral.Basic
 public import Mathlib.Analysis.BoxIntegral.Partition.Measure
 import Mathlib.Analysis.Real.Cardinality
+import MathlibExt.Analysis.Integration.BoxRiemannLebesgueCriterion
 
 /-!
 # Riemann integrals from tags in a prescribed set
@@ -48,14 +49,13 @@ theorem exists_fine_partition_with_tags {S : Set (ι → ℝ)}
   let tag (J : Box ι) := if h : J ∈ π then (hS J (π.toPrepartition.le_of_mem h)).choose else I.lower
   have ht (J : Box ι) (hJ : J ∈ π) : tag J ∈ Box.Icc J ∩ S := by
     simpa [tag, hJ] using (hS J (π.toPrepartition.le_of_mem hJ)).choose_spec
-  let τ : TaggedPrepartition I := ⟨π.toPrepartition, tag, fun J => by
-    by_cases hJ : J ∈ π
-    · exact Box.le_iff_Icc.mp (π.toPrepartition.le_of_mem hJ) (ht J hJ).1
-    · simp [tag, hJ]⟩
-  refine ⟨τ, hp, fun J hJ => ⟨ht J hJ, ?_⟩⟩
-  have h := hm.isSubordinate.diam_le (J := J) hJ
-  change diam (Box.Icc J) ≤ 2 * (δ / 2) at h
-  linarith
+  let τ := BoxIntegral.withTags π.toPrepartition tag (fun J hJ ↦ (ht J hJ).1)
+  refine ⟨τ, hp, fun J hJ ↦ ⟨?_, ?_⟩⟩
+  · rw [show τ.tag J = tag J from BoxIntegral.withTags_tag hJ]
+    exact ht J hJ
+  · have h := hm.isSubordinate.diam_le (J := J) hJ
+    change diam (Box.Icc J) ≤ 2 * (δ / 2) at h
+    linarith
 
 /-- **Agreement at a tag in every subbox determines the Riemann integral.**
 Let $f,g$ on the same closed box have tagged Riemann integral values $y,z$ with the same
