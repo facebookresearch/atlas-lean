@@ -16,9 +16,12 @@ import Mathlib.Data.Finset.SymmDiff
 /-!
 # Error reduction with noisy parity observations
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §18.2, Algorithm 18.2.1 and Lemma 18.2.1, pp. 374–375.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §18.2, Algorithm 18.2.1 and Lemma 18.2.1, pp. 374–375. The book
+analyzes majority flipping for its binary error-reduction code family. Here the parity
+observations may be noisy and the deterministic bounds are given under explicit incidence and
+unique-neighbor hypotheses.
 -/
 
 public section
@@ -88,9 +91,11 @@ private theorem decrease (N : I → Finset J) (z : J → ZMod 2) (x : I → ZMod
 /-- **Complete GEN-FLIP execution.** With fixed received checks $z$ on the finite pools `N`,
 a run from $x$ to $u$ records any succession of legal updates. Its last state admits no flip.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §18.2, Algorithm 18.2.1, p. 374. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §18.2, Algorithm 18.2.1 and Lemma 18.2.1, pp. 374–375. The
+algorithm iterates eligible flips until there is no strict majority violation. Here a complete
+execution is represented as a relation allowing every legal choice of the next coordinate. -/
 inductive Run (N : I → Finset J) (z : J → ZMod 2) : (I → ZMod 2) → (I → ZMod 2) → Prop
   | stop (x) (h : ∀ i, ¬ CanFlip N z x i) : Run N z x x
   | step (x u i) (h : CanFlip N z x i) (tail : Run N z (x + Pi.single i 1) u) : Run N z x u
@@ -100,10 +105,12 @@ family `N`, there is a complete execution from received data $x$ with fixed pari
 The number of violated checks drops
 at each permitted update, regardless of the choice among eligible coordinates.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §18.2, Algorithm 18.2.1 and Lemma 18.2.1, pp. 374–375
-(termination). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §18.2, Algorithm 18.2.1 and Lemma 18.2.1, pp. 374–375. The proof
+uses the decreasing number of violated parity checks for GEN-FLIP. Here termination and
+existence of a complete execution are formalized for arbitrary finite incidence families
+without a distance or expansion hypothesis. -/
 theorem exists_run (N : I → Finset J) (z : J → ZMod 2) (x : I → ZMod 2) : ∃ u, Run N z x u := by
   by_cases h : ∃ i, CanFlip N z x i
   · obtain ⟨i,hi⟩ := h
@@ -165,10 +172,12 @@ If $a(D+1)+b\le K$, any run flipping bits with a strict majority of unsatisfied 
 checks until no such bit remains ends with $e$ incorrect data bits satisfying $De\le4b$ and
 $2e\le b$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §18.2, Lemma 18.2.1, pp. 374–375 (graphs satisfying the
-unique-neighbor hypothesis). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §18.2, Algorithm 18.2.1 and Lemma 18.2.1, pp. 374–375. The lemma
+bounds residual errors by half the check errors for its code family; its proof derives 4b/D via
+unique neighbors. Here D≥8, the 3D/4 unique-neighbor bound through size K and a(D+1)+b≤K
+suffice for both estimates for every complete run. -/
 theorem error_reduction (N : I → Finset J) {D K : ℕ} (hD : ∀ i, (N i).card = D) (h8 : 8 ≤ D)
     (hexp : ∀ S : Finset I, S.card ≤ K → 3 * D * S.card ≤ 4 *
       (univ.filter fun j : J ↦ (S.filter fun i ↦ j ∈ N i).card = 1).card)
@@ -218,9 +227,12 @@ checks touching it exactly once. If the observed checks are the true parity labe
 initial data bits are wrong with $a(D+1)\le K$, every run that flips strict-majority
 violations until none remain recovers the true data.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §18.2, Lemma 18.2.1, pp. 374–375 (uncorrupted check labels). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §18.2, Algorithm 18.2.1 and Lemma 18.2.1, pp. 374–375. For the
+book’s code family the noisy-check estimate gives recovery when check errors vanish. Here that
+consequence is proved for any finite incidence family satisfying the stated D, K and
+unique-neighbor conditions. -/
 theorem eq_of_clean_checks (N : I → Finset J) {D K : ℕ} (hD : ∀ i, (N i).card = D) (h8 : 8 ≤ D)
     (hexp : ∀ S : Finset I, S.card ≤ K → 3 * D * S.card ≤ 4 *
       (univ.filter fun j : J ↦ (S.filter fun i ↦ j ∈ N i).card = 1).card)
