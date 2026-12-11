@@ -32,8 +32,9 @@ and paths. Each old path keeps its commodity and exactly its old roads, and each
 keeps its latency function. Paths outside the image are unrestricted.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §8.1.2, Cor. 8.1.10, augmentation expressed in the
-path-incidence model. -/
+authors' version of December 13, 2016, §8.1.2, Corollary 8.1.10 and its proof, p. 153 (adding
+roads to one source–destination network). The commodity-preserving path and edge embeddings are
+defined here. -/
 structure RoadAugmentation (G : RoutingInstance E ι P) (H : RoutingInstance E' ι P') where
   /-- **Old roads.** Inclusion of the roads of $G$ among those of $H$. -/
   edge : E ↪ E'
@@ -130,9 +131,10 @@ latency of a feasible Wardrop flow in the augmented network is at most $4/3$ tim
 latency of any feasible old flow, in particular any old equilibrium.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §8.1.2, Cor. 8.1.10, p. 153. The source compares
-equilibria for unit single-commodity demand; here the old comparison flow need only be
-feasible, and the finite commodity set and common demand vector are arbitrary. -/
+authors' version of December 13, 2016, §8.1.2, Corollary 8.1.10, p. 153, states the factor $4/3$
+for Nash latency after adding roads in the unit-demand single-commodity setting. Its proof
+compares optimal costs by inclusion. The finite multicommodity bound against any feasible old
+flow at common demand is proved here. -/
 theorem cost_le_four_thirds_of_affine [Finite ι] [DecidableEq ι] {r : ι → ℝ}
     {f : P → ℝ} {g : P' → ℝ} {a b : E' → ℝ} (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
     (hlat : ∀ e x, H.latency e x = a e * x + b e) (hf : G.IsFeasible r f)
