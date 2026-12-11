@@ -202,6 +202,18 @@ private theorem IsLStarBlockSum.free_fst {I : Set (ℕ × ℕ)} {ε : ℕ → �
   rw [this] at hq1
   exact lt_irrefl _ hq1
 
+/-- If the first entry of `L` is nonzero and a block sum vanishes below `b`, then no block starts
+below `b` and ends at or after `b`. -/
+private theorem IsLStarBlockSum.free_of_zero_below (he : L.getD 0 0 ≠ 0) {I : Set (ℕ × ℕ)}
+    {ε : ℕ → ℕ} (h : IsLStarBlockSum L I ε) {b : ℕ} (hb : ∀ i, i < b → ε i = 0) :
+    ∀ p ∈ I, p.1 < b → p.2 < b := by
+  intro p hp h1
+  by_contra h2
+  push Not at h2
+  have := h.apply_fst hp (by omega)
+  rw [hb _ h1] at this
+  exact he this.symm
+
 /-- A block sum supported below `b`, followed by a block sum vanishing below `b`, is a block
 sum. -/
 private theorem isLStarBlockSum_add (he : L.getD 0 0 ≠ 0) {I J : Set (ℕ × ℕ)} {η θ : ℕ → ℕ}
@@ -210,13 +222,7 @@ private theorem isLStarBlockSum_add (he : L.getD 0 0 ≠ 0) {I J : Set (ℕ × �
     IsLStarBlockSum L (I ∪ {p ∈ J | b ≤ p.1}) (η + θ) := by
   have hηb : ∀ i, b ≤ i → η i = 0 := fun i hi =>
     hη.2.2.2 i fun p hp hmem => absurd hmem.2 (by have := hI p hp; omega)
-  have hJ : ∀ p ∈ J, p.1 < b → p.2 < b := by
-    intro p hp h1
-    by_contra h2
-    push Not at h2
-    have := hθ.apply_fst hp (by omega)
-    rw [hθb _ h1] at this
-    exact he this.symm
+  have hJ := hθ.free_of_zero_below he hθb
   refine ⟨?_, ?_, ?_, ?_⟩
   · rintro p (hp | ⟨hp, -⟩)
     exacts [hη.1 p hp, hθ.1 p hp]
@@ -495,6 +501,25 @@ private theorem FundHyp.sum_range_mlb_le (h : FundHyp L Q) (m n : ℕ) :
     have := congrFun this m
     simp [hηm] at this
 
+/-- Under `FundHyp L Q`, for a block `p` of a block sum `ε`, the weighted sum of `ε` over
+`[p.1, p.2]` is at most the weighted sum of the maximal block `β̄_{p.1}` over `[0, p.2]` minus
+`Q p.2`. -/
+private theorem FundHyp.sum_block_le (h : FundHyp L Q) {I : Set (ℕ × ℕ)} {ε : ℕ → ℕ}
+    (hε : IsLStarBlockSum L I ε) {p : ℕ × ℕ} (hp : p ∈ I) :
+    ∑ k ∈ Ico p.1 (p.2 + 1), (ε k : ℝ) * Q k ≤
+      ∑ k ∈ range (p.2 + 1), (maxLStarBlock L p.1 k : ℝ) * Q k - Q p.2 := by
+  obtain ⟨hmid, hend⟩ := hε.2.2.1 p hp
+  have h12 := hε.1 p hp
+  rw [sum_range_mlb_eq_sum_Ico _ _ (by omega), sum_Ico_succ_top h12, sum_Ico_succ_top h12]
+  have hsum : ∑ k ∈ Ico p.1 p.2, (ε k : ℝ) * Q k =
+      ∑ k ∈ Ico p.1 p.2, (maxLStarBlock L p.1 k : ℝ) * Q k :=
+    sum_congr rfl fun k hk => by
+      rw [mem_Ico] at hk
+      rw [hmid k hk.1 hk.2]
+  have hlast : (ε p.2 : ℝ) + 1 ≤ maxLStarBlock L p.1 p.2 := by exact_mod_cast hend
+  rw [hsum]
+  nlinarith [h.pos p.2]
+
 /-- **Partial sums of a block sum** (Chang 2021, Lemma 39 of arXiv:2007.12169v3). Let `ε` be a
 block sum and `b` an index that no block runs across. Every partial sum of
 $\sum_{k \ge b} \varepsilon_k Q_k$ is at most $p_b$. At every index `n ≥ b` that no block runs
@@ -523,19 +548,8 @@ private theorem FundHyp.sum_Ico_le (h : FundHyp L Q) {I : Set (ℕ × ℕ)} {ε 
           have := hb p hp hlt'
           omega
         have ih' := ih p.1 (by omega) hbp (hε.free_fst hp)
-        obtain ⟨hmid, hend⟩ := hε.2.2.1 p hp
-        rw [hp2] at hmid hend
-        have hblock : ∑ k ∈ Ico p.1 (n' + 1), (ε k : ℝ) * Q k ≤
-            ∑ k ∈ range (n' + 1), (maxLStarBlock L p.1 k : ℝ) * Q k - Q n' := by
-          rw [sum_range_mlb_eq_sum_Ico _ _ (by omega), sum_Ico_succ_top h1, sum_Ico_succ_top h1]
-          have hsum : ∑ k ∈ Ico p.1 n', (ε k : ℝ) * Q k =
-              ∑ k ∈ Ico p.1 n', (maxLStarBlock L p.1 k : ℝ) * Q k :=
-            sum_congr rfl fun k hk => by
-              rw [mem_Ico] at hk
-              rw [hmid k hk.1 hk.2]
-          have hlast : (ε n' : ℝ) + 1 ≤ maxLStarBlock L p.1 n' := by exact_mod_cast hend
-          rw [hsum]
-          nlinarith [h.pos n']
+        have hblock := h.sum_block_le hε hp
+        rw [hp2] at hblock
         have hL1 := h.sum_range_mlb_le p.1 (n' + 1)
         rw [← sum_Ico_consecutive _ hbp (by omega : p.1 ≤ n' + 1), pSeq_succ]
         linarith
@@ -568,16 +582,13 @@ private theorem FundHyp.sum_Ico_le (h : FundHyp L Q) {I : Set (ℕ × ℕ)} {ε 
       have := hb p hp hlt'
       omega
     have hstep := step p.1 hbp (hε.free_fst hp)
-    obtain ⟨hmid, -⟩ := hε.2.2.1 p hp
-    have hsum : ∑ k ∈ Ico p.1 n, (ε k : ℝ) * Q k =
-        ∑ k ∈ range n, (maxLStarBlock L p.1 k : ℝ) * Q k := by
-      rw [sum_range_mlb_eq_sum_Ico _ _ h1.le]
-      exact sum_congr rfl fun k hk => by
-        rw [mem_Ico] at hk
-        rw [hmid k hk.1 (by omega)]
-    have hL1 := h.sum_range_mlb_le p.1 n
-    rw [← sum_Ico_consecutive _ hbp h1.le, hsum]
-    linarith
+    have hblock := h.sum_block_le hε hp
+    have hmono : ∑ k ∈ Ico p.1 n, (ε k : ℝ) * Q k ≤ ∑ k ∈ Ico p.1 (p.2 + 1), (ε k : ℝ) * Q k :=
+      sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico_right (by omega)) fun k _ _ =>
+        h.term_nonneg ε k
+    have hL1 := h.sum_range_mlb_le p.1 (p.2 + 1)
+    rw [← sum_Ico_consecutive _ hbp h1.le]
+    linarith [h.pos p.2]
 
 private theorem FundHyp.summable_mlb (h : FundHyp L Q) (m : ℕ) :
     Summable fun k => (maxLStarBlock L m k : ℝ) * Q k :=
@@ -636,23 +647,22 @@ private theorem FundHyp.tsum_mlb (h : FundHyp L Q) (m : ℕ) :
     have := Nat.find_min hex hi
     push Not at this
     exact this
-  have hfree₁ : ∀ p ∈ I, p.1 < m₁ → p.2 < m₁ := by
-    intro p hp h1
-    by_contra h2
-    push Not at h2
-    have := hεI.apply_fst hp (by omega)
-    rw [hbelow _ h1] at this
-    exact he this.symm
-  have hy_le : y ≤ pSeq Q m₁ := by
+  -- `y` is at most its partial sum before any index `b` that no block runs across, plus `p_b`
+  have hy_split : ∀ b, (∀ p ∈ I, p.1 < b → p.2 < b) →
+      y ≤ ∑ k ∈ range b, (ε k : ℝ) * Q k + pSeq Q b := by
+    intro b hb
     rw [← hεy]
     refine Real.tsum_le_of_sum_range_le (h.term_nonneg ε) fun n => ?_
-    have := h.sum_Ico_le hεI hfree₁ n
-    by_cases hn : m₁ ≤ n
-    · rwa [← sum_range_add_sum_Ico _ hn,
-        sum_eq_zero (fun k hk => by simp [hbelow k (mem_range.mp hk)]), zero_add]
-    · push Not at hn
-      rw [sum_eq_zero (fun k hk => by simp [hbelow k (by have := mem_range.mp hk; omega)])]
-      exact (h.pSeq_pos _).le
+    by_cases hn : b ≤ n
+    · rw [← sum_range_add_sum_Ico _ hn]
+      linarith [h.sum_Ico_le hεI hb n]
+    · have : ∑ k ∈ range n, (ε k : ℝ) * Q k ≤ ∑ k ∈ range b, (ε k : ℝ) * Q k :=
+        sum_le_sum_of_subset_of_nonneg (range_mono (by omega)) fun k _ _ => h.term_nonneg ε k
+      linarith [h.pSeq_pos b]
+  have hfree₁ := hεI.free_of_zero_below he hbelow
+  have hy_le : y ≤ pSeq Q m₁ := by
+    have := hy_split m₁ hfree₁
+    rwa [sum_eq_zero (fun k hk => by simp [hbelow k (mem_range.mp hk)]), zero_add] at this
   have hQ₁ : Q m₁ ≤ y := by
     rw [← hεy]
     have h1 := h.term_le_tsum hεs m₁
@@ -672,12 +682,9 @@ private theorem FundHyp.tsum_mlb (h : FundHyp L Q) (m : ℕ) :
     exact hmne (hεI.2.2.2 m hnone)
   have hp1 : p.1 = m := by
     by_contra hne
-    have hlt : p.1 < m := lt_of_le_of_ne hpm.1 hne
-    have := hεI.apply_fst hp (by have := hpm.2; omega)
-    rw [hbelow' _ hlt] at this
-    exact he this.symm
-  obtain ⟨hmid, hend⟩ := hεI.2.2.1 p hp
-  rw [hp1] at hmid hend
+    have := hfree₁ p hp (by have := hpm.1; omega)
+    have := hpm.2
+    omega
   have hma : m ≤ p.2 := hpm.2
   have hfreea : ∀ q ∈ I, q.1 < p.2 + 1 → q.2 < p.2 + 1 := by
     intro q hq h1
@@ -689,29 +696,15 @@ private theorem FundHyp.tsum_mlb (h : FundHyp L Q) (m : ℕ) :
   set a := p.2 with ha
   set T := ∑ k ∈ range (a + 1), (maxLStarBlock L m k : ℝ) * Q k with hT
   have hhead : ∑ k ∈ range (a + 1), (ε k : ℝ) * Q k ≤ T - Q a := by
-    rw [hT, sum_range_succ, sum_range_succ]
-    have hsum : ∑ k ∈ range a, (ε k : ℝ) * Q k =
-        ∑ k ∈ range a, (maxLStarBlock L m k : ℝ) * Q k :=
-      sum_congr rfl fun k hk => by
-        have hk' := mem_range.mp hk
-        by_cases hkm : k < m
-        · rw [hbelow' k hkm, maxLStarBlock_of_lt hkm]
-        · rw [hmid k (by omega) hk']
-    have hlast : (ε a : ℝ) + 1 ≤ maxLStarBlock L m a := by exact_mod_cast hend
-    rw [hsum]
-    nlinarith [h.pos a]
+    have hblock := h.sum_block_le hεI hp
+    rw [hp1] at hblock
+    rw [← sum_range_add_sum_Ico _ (by omega : m ≤ a + 1),
+      sum_eq_zero (fun k hk => by simp [hbelow' k (mem_range.mp hk)]), zero_add]
+    exact hblock
   have hεle : y ≤ T := by
-    rw [← hεy]
-    refine Real.tsum_le_of_sum_range_le (h.term_nonneg ε) fun n => ?_
-    by_cases hn : a + 1 ≤ n
-    · rw [← sum_range_add_sum_Ico _ hn]
-      have := h.sum_Ico_le hεI hfreea n
-      rw [pSeq_succ] at this
-      linarith
-    · push Not at hn
-      have : ∑ k ∈ range n, (ε k : ℝ) * Q k ≤ ∑ k ∈ range (a + 1), (ε k : ℝ) * Q k :=
-        sum_le_sum_of_subset_of_nonneg (range_mono hn.le) fun k _ _ => h.term_nonneg ε k
-      linarith [h.pos a]
+    have := hy_split (a + 1) hfreea
+    rw [pSeq_succ] at this
+    linarith
   have hTy : T < y := by
     rw [hy, h.tsum_mlb_split m (a + 1)]
     linarith [h.tail_pos m (a + 1)]

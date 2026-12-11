@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.HardyWeinberg
+public import Domains.Biology.StatisticalGenetics.HaploidDosageState
 
 @[expose] public section
 
@@ -22,11 +23,6 @@ abbrev Genotype := (Bool × Bool) × (Bool × Bool)
 
 /-- Four haploid dosages, ordered as `((1A, 1B), (2A, 2B))`. -/
 abbrev Dosages := (ℝ × ℝ) × (ℝ × ℝ)
-
-/-- `none` is state 0. States 1–4 are respectively `some (true, true)`,
-`some (true, false)`, `some (false, true)`, `some (false, false)`;
-`true` selects haplotype A and `false` selects B in each individual. -/
-abbrev State := Option (Bool × Bool)
 
 /-- The Bernoulli allele law with alternative-allele frequency `p`. -/
 noncomputable def alleleLaw (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : PMF Bool :=

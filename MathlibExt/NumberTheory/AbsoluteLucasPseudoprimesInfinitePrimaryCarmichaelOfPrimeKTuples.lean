@@ -47,6 +47,14 @@ Article A55, Lemma 1, Corollary 1 and Theorem 1; and Ballot's restatement, Chris
 
 namespace MetaMathlibExt
 
+/-- If $L$ is a list of base-$b$ digits (with $1 < b$, every entry of $L$ less than $b$, and the
+last entry of $L$ nonzero when $L$ is nonempty) whose value $\sum_i L_i b^i$ is $N$, and the entries
+of $L$ sum to $b$, then the base-$b$ digit sum of $N$ is $b$. -/
+private lemma digits_sum_eq_of_ofDigits {b N : ℕ} (L : List ℕ) (hb : 1 < b)
+    (hlt : ∀ l ∈ L, l < b) (hlast : ∀ h : L ≠ [], L.getLast h ≠ 0)
+    (hof : Nat.ofDigits b L = N) (hsum : L.sum = b) : (Nat.digits b N).sum = b := by
+  rw [← hof, Nat.digits_ofDigits b hb L hlt hlast, hsum]
+
 /-- For every natural number $y$, if $6y+7$, $12y+13$ and $18y+19$ are all prime, then their
 product exceeds $1$, is composite, satisfies $a^{n-1} \equiv 1 \pmod n$ for every natural number
 $a$ coprime to it, has exactly three distinct prime factors, and has base-$p$ digit sum $p$ at
@@ -140,45 +148,18 @@ private theorem chernick_mem {y : ℕ} (hp : (6 * y + 7).Prime) (hq : (12 * y + 
   have hcard : N.primeFactors.card = 3 := by
     rw [hpf, Finset.card_insert_of_notMem hmem1, Finset.card_insert_of_notMem hmem2,
       Finset.card_singleton]
-  have hdigP : (Nat.digits (6 * y + 7) N).sum = 6 * y + 7 := by
-    have hof : Nat.ofDigits (6 * y + 7) [0, 2, 6 * y, 5] = N := by
-      rw [hNdef]; simp only [Nat.ofDigits, Nat.cast_id]; ring
-    have hdig : Nat.digits (6 * y + 7) N = [0, 2, 6 * y, 5] := by
-      rw [← hof]
-      refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-      · intro l hl
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-        rcases hl with rfl | rfl | rfl | rfl <;> omega
-      · simp
-    rw [hdig]
-    simp only [List.sum_cons, List.sum_nil]
-    omega
-  have hdigQ : (Nat.digits (12 * y + 13) N).sum = 12 * y + 13 := by
-    have hof : Nat.ofDigits (12 * y + 13) [0, 3 * y + 3, 9 * y + 10] = N := by
-      rw [hNdef]; simp only [Nat.ofDigits, Nat.cast_id]; ring
-    have hdig : Nat.digits (12 * y + 13) N = [0, 3 * y + 3, 9 * y + 10] := by
-      rw [← hof]
-      refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-      · intro l hl
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-        rcases hl with rfl | rfl | rfl <;> omega
-      · simp
-    rw [hdig]
-    simp only [List.sum_cons, List.sum_nil]
-    omega
-  have hdigR : (Nat.digits (18 * y + 19) N).sum = 18 * y + 19 := by
-    have hof : Nat.ofDigits (18 * y + 19) [0, 14 * y + 15, 4 * y + 4] = N := by
-      rw [hNdef]; simp only [Nat.ofDigits, Nat.cast_id]; ring
-    have hdig : Nat.digits (18 * y + 19) N = [0, 14 * y + 15, 4 * y + 4] := by
-      rw [← hof]
-      refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-      · intro l hl
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-        rcases hl with rfl | rfl | rfl <;> omega
-      · simp
-    rw [hdig]
-    simp only [List.sum_cons, List.sum_nil]
-    omega
+  have hdigP : (Nat.digits (6 * y + 7) N).sum = 6 * y + 7 :=
+    digits_sum_eq_of_ofDigits [0, 2, 6 * y, 5] (by omega)
+      (fun l hl => by simp at hl; omega) (by simp)
+      (by rw [hNdef]; simp only [Nat.ofDigits, Nat.cast_id]; ring) (by simp; omega)
+  have hdigQ : (Nat.digits (12 * y + 13) N).sum = 12 * y + 13 :=
+    digits_sum_eq_of_ofDigits [0, 3 * y + 3, 9 * y + 10] (by omega)
+      (fun l hl => by simp at hl; omega) (by simp)
+      (by rw [hNdef]; simp only [Nat.ofDigits, Nat.cast_id]; ring) (by simp; omega)
+  have hdigR : (Nat.digits (18 * y + 19) N).sum = 18 * y + 19 :=
+    digits_sum_eq_of_ofDigits [0, 14 * y + 15, 4 * y + 4] (by omega)
+      (fun l hl => by simp at hl; omega) (by simp)
+      (by rw [hNdef]; simp only [Nat.ofDigits, Nat.cast_id]; ring) (by simp; omega)
   have hdig : ∀ p ∈ N.primeFactors, (Nat.digits p N).sum = p := by
     rw [hpf]
     intro p hp

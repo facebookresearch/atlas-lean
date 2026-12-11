@@ -260,21 +260,9 @@ private lemma block_sum_le (k : ℕ) :
         1 / (3 * (((((3 ^ k : ℕ) : ℝ))) * ((((3 ^ k : ℕ) : ℝ)))) * ((((3 ^ k : ℕ) : ℝ)))) := by
       rw [h9t]
       field_simp
-    have hjr : (1 : ℝ) ≤ ((j : ℝ)) := by exact_mod_cast hj1
-    have hjpos : (0 : ℝ) < ((j : ℝ)) := by linarith
-    have hDge : (24 : ℝ) * ((j : ℝ)) ^ 3 ≤ (3 * ((j : ℝ))) ^ 3 - 3 * ((j : ℝ)) := by
-      have hD : (3 * (j : ℝ)) ^ 3 - 3 * ((j : ℝ)) - 24 * ((j : ℝ)) ^ 3 =
-          3 * ((j : ℝ)) * (((j : ℝ)) ^ 2 - 1) := by ring
-      have hsq : (1 : ℝ) ≤ ((j : ℝ)) ^ 2 := by nlinarith [hjr]
-      have hnn : (0 : ℝ) ≤ 3 * ((j : ℝ)) * (((j : ℝ)) ^ 2 - 1) := by
-        apply mul_nonneg
-        · apply mul_nonneg (by norm_num)
-          exact le_of_lt hjpos
-        · linarith
-      linarith [hD, hnn]
+    refine hstep.trans ?_
     rw [hC]
-    apply one_div_le_one_div_of_le (by positivity)
-    linarith [hden, hDge]
+    exact one_div_le_one_div_of_le (by positivity) hden
   have hle := Finset.sum_le_card_nsmul _ _ _ hjbound
   rw [block_card, nsmul_eq_mul] at hle
   have hcancel : ((((3 ^ k : ℕ) : ℝ))) * (((((1 / 9 : ℝ)) ^ k) / 3) / ((((3 ^ k : ℕ) : ℝ)))) =
@@ -285,21 +273,9 @@ private lemma block_sum_le (k : ℕ) :
 
 private lemma majorant_summable :
     Summable (fun n : ℕ => ((((n : ℝ)) + 1) * (1 / 9 : ℝ) ^ n) / 3) := by
-  have hnorm : ‖(1 / 9 : ℝ)‖ < 1 := by norm_num
-  have hpow : Summable (fun n : ℕ => ((n : ℝ)) ^ 1 * (1 / 9 : ℝ) ^ n) :=
-    summable_pow_mul_geometric_of_norm_lt_one 1 hnorm
-  have hpow' : Summable (fun n : ℕ => ((n : ℝ)) * (1 / 9 : ℝ) ^ n) := by
-    simpa [pow_one] using hpow
-  have hgeo : Summable (fun n : ℕ => (1 / 9 : ℝ) ^ n) :=
-    summable_geometric_of_lt_one (by norm_num) (by norm_num)
-  have hadd : Summable (fun n : ℕ => (((n : ℝ)) * (1 / 9 : ℝ) ^ n + (1 / 9 : ℝ) ^ n)) :=
-    hpow'.add hgeo
-  have hmr := hadd.mul_right (1 / 3 : ℝ)
-  have heq : (fun n : ℕ => ((((n : ℝ)) + 1) * (1 / 9 : ℝ) ^ n) / 3) =
-      (fun n : ℕ => ((((n : ℝ)) * (1 / 9 : ℝ) ^ n + (1 / 9 : ℝ) ^ n)) * (1 / 3)) := by
-    funext n
-    ring
-  rwa [heq]
+  simpa [Nat.choose_one_right, Nat.cast_add, Nat.cast_one] using
+    (summable_choose_mul_geometric_of_norm_lt_one 1 (r := (1 / 9 : ℝ)) (by norm_num)).div_const
+      (3 : ℝ)
 
 private lemma Tfun_eq (k : ℕ) : Tfun k =
     ((k + 1 : ℕ) : ℝ) * ∑ j ∈ Finset.Icc (Afun k + 1) (Afun (k + 1)), gfun j := by
@@ -367,22 +343,9 @@ private lemma H_rate (n : ℕ) (hn : 1 ≤ n) :
 
 private lemma key_decay :
     Filter.Tendsto (fun N : ℕ => (((N : ℝ)) + 1) * (1 / 3 : ℝ) ^ N) Filter.atTop (nhds 0) := by
-  have hnorm : ‖(1 / 3 : ℝ)‖ < 1 := by norm_num
-  have hpow : Summable (fun n : ℕ => ((n : ℝ)) ^ 1 * (1 / 3 : ℝ) ^ n) :=
-    summable_pow_mul_geometric_of_norm_lt_one 1 hnorm
-  have hpow' : Summable (fun n : ℕ => ((n : ℝ)) * (1 / 3 : ℝ) ^ n) := by
-    simpa [pow_one] using hpow
-  have hgeo : Summable (fun n : ℕ => (1 / 3 : ℝ) ^ n) :=
-    summable_geometric_of_lt_one (by norm_num) (by norm_num)
-  have hadd : Summable (fun n : ℕ => (((n : ℝ)) * (1 / 3 : ℝ) ^ n + (1 / 3 : ℝ) ^ n)) :=
-    hpow'.add hgeo
-  have hsum : Summable (fun n : ℕ => ((((n : ℝ)) + 1) * (1 / 3 : ℝ) ^ n)) := by
-    have heq : (fun n : ℕ => ((((n : ℝ)) + 1) * (1 / 3 : ℝ) ^ n)) =
-        (fun n : ℕ => ((((n : ℝ)) * (1 / 3 : ℝ) ^ n + (1 / 3 : ℝ) ^ n))) := by
-      funext n
-      rw [add_mul, one_mul]
-    rwa [heq]
-  exact hsum.tendsto_atTop_zero
+  simpa [Nat.choose_one_right, Nat.cast_add, Nat.cast_one] using
+    (summable_choose_mul_geometric_of_norm_lt_one 1 (r := (1 / 3 : ℝ))
+      (by norm_num)).tendsto_atTop_zero
 
 private lemma geo_third :
     Filter.Tendsto (fun N : ℕ => (1 / 3 : ℝ) ^ N) Filter.atTop (nhds 0) :=
@@ -496,6 +459,15 @@ private lemma logA (m : ℕ) (hm : 1 ≤ m) :
     Real.log_mul h3ne h1rne, Real.log_pow]
   ring
 
+/-- If `0 ≤ P`, `|a| ≤ α` and `|b| ≤ β`, then `|P * (a - b) - b| ≤ P * α + P * β + β`. -/
+private lemma abs_mul_sub_sub_le {P a b α β : ℝ} (hP : 0 ≤ P) (ha : |a| ≤ α) (hb : |b| ≤ β) :
+    |P * (a - b) - b| ≤ P * α + P * β + β := by
+  have hab : |a - b| ≤ α + β := (abs_sub a b).trans (add_le_add ha hb)
+  calc |P * (a - b) - b| ≤ |P * (a - b)| + |b| := abs_sub _ _
+    _ = P * |a - b| + |b| := by rw [abs_mul, abs_of_nonneg hP]
+    _ ≤ P * (α + β) + β := add_le_add (mul_le_mul_of_nonneg_left hab hP) hb
+    _ = P * α + P * β + β := by ring
+
 private lemma L1lim : Filter.Tendsto
     (fun N : ℕ => (((N + 1 : ℕ) : ℝ)) *
         (Real.log ((Afun (N+1+1) : ℝ)) - Real.log ((Afun (N+1) : ℝ))) - Real.log ((Afun (N+1) : ℝ)))
@@ -525,29 +497,10 @@ private lemma L1lim : Filter.Tendsto
       have hb1 : |Real.log (1 - (1/3:ℝ)^(N+1+1))| ≤ 2 * (1/3:ℝ)^(N+1+1) := hlogbound _ hr1.1 hr1.2
       have hb2 : |Real.log (1 - (1/3:ℝ)^(N+1))| ≤ 2 * (1/3:ℝ)^(N+1) := hlogbound _ hr2.1 hr2.2
       have hcast : (((N+1:ℕ)):ℝ) = ((N:ℝ)) + 1 := by push_cast; ring
-      set la := Real.log (1 - (1/3:ℝ)^(N+1+1)) with hla
-      set lb := Real.log (1 - (1/3:ℝ)^(N+1)) with hlb
       rw [Real.norm_eq_abs, hcast]
       have hPn : (0:ℝ) ≤ ((N:ℝ)) + 1 := by positivity
-      have e1 : (((N:ℝ))+1) * |la| ≤ (((N:ℝ))+1) * (2 * (1/3:ℝ)^(N+1+1)) :=
-        mul_le_mul_of_nonneg_left hb1 hPn
-      have e2 : (((N:ℝ))+1) * |lb| ≤ (((N:ℝ))+1) * (2 * (1/3:ℝ)^(N+1)) :=
-        mul_le_mul_of_nonneg_left hb2 hPn
-      have hsub : |la - lb| ≤ |la| + |lb| := abs_sub _ _
-      have hmul : (((N:ℝ))+1) * |la - lb| ≤ (((N:ℝ))+1) * |la| + (((N:ℝ))+1) * |lb| := by
-        have h := mul_le_mul_of_nonneg_left hsub hPn
-        rwa [mul_add] at h
-      have h3 : |(((N:ℝ))+1) * (la - lb)| = (((N:ℝ))+1) * |la - lb| := by
-        rw [abs_mul, abs_of_nonneg hPn]
-      have hfin : |(((N:ℝ))+1) * (la - lb) - lb| ≤ (((N:ℝ))+1) * |la| + (((N:ℝ))+1) * |lb| +
-          |lb| := by
-        have h1 : |(((N:ℝ))+1) * (la - lb) - lb| ≤ |(((N:ℝ))+1) * (la - lb)| + |lb| := abs_sub _ _
-        linarith [h1, hmul, h3]
-      calc |(((N:ℝ))+1) * (la - lb) - lb|
-          ≤ (((N:ℝ))+1) * |la| + (((N:ℝ))+1) * |lb| + |lb| := hfin
-        _ ≤ (((N:ℝ))+1) * (2 * (1/3:ℝ)^(N+1+1)) + (((N:ℝ))+1) * (2 * (1/3:ℝ)^(N+1)) + 2 *
-            (1/3:ℝ)^(N+1) := by
-            linarith [e1, e2, hb2]
+      calc _ ≤ (((N:ℝ))+1) * (2 * (1/3:ℝ)^(N+1+1)) + (((N:ℝ))+1) * (2 * (1/3:ℝ)^(N+1)) + 2 *
+            (1/3:ℝ)^(N+1) := abs_mul_sub_sub_le hPn hb1 hb2
         _ = 2 * ((((N:ℝ))+1) * (1/3:ℝ)^(N+1+1)) + 2 * ((((N:ℝ))+1) * (1/3:ℝ)^(N+1)) + 2 *
             (1/3:ℝ)^(N+1) := by
             ring
@@ -601,28 +554,11 @@ private lemma E2lim : Filter.Tendsto
     have f1 : |err (Afun (N+1+1))| ≤ 1 / ((Afun (N+1):ℝ)) := le_trans e2 h1A2
     have hcast : (((N+1:ℕ)):ℝ) = ((N:ℝ)) + 1 := by push_cast; ring
     have hrw : (1/3:ℝ)^N = 1/(3:ℝ)^N := by rw [div_pow, one_pow]
+    have hea2 : |err (Afun (N+1+1))| ≤ (1/3:ℝ)^N := by rw [hrw]; exact le_trans f1 h1A
+    have heb2 : |err (Afun (N+1))| ≤ (1/3:ℝ)^N := by rw [hrw]; exact le_trans e1 h1A
     rw [Real.norm_eq_abs, hcast]
-    set ea := err (Afun (N+1+1)) with hea
-    set eb := err (Afun (N+1)) with heb
     have hPn : (0:ℝ) ≤ ((N:ℝ)) + 1 := by positivity
-    have g1 : (((N:ℝ))+1) * |ea| ≤ (((N:ℝ))+1) * (1/(3:ℝ)^N) :=
-      mul_le_mul_of_nonneg_left (le_trans f1 h1A) hPn
-    have g2 : (((N:ℝ))+1) * |eb| ≤ (((N:ℝ))+1) * (1/(3:ℝ)^N) :=
-      mul_le_mul_of_nonneg_left (le_trans e1 h1A) hPn
-    have heb2 : |eb| ≤ (1/3:ℝ)^N := by rw [hrw]; exact le_trans e1 h1A
-    have hsub : |ea - eb| ≤ |ea| + |eb| := abs_sub _ _
-    have hmul : (((N:ℝ))+1) * |ea - eb| ≤ (((N:ℝ))+1) * |ea| + (((N:ℝ))+1) * |eb| := by
-      have h := mul_le_mul_of_nonneg_left hsub hPn
-      rwa [mul_add] at h
-    have hfin : |(((N:ℝ))+1) * (ea - eb) - eb| ≤ (((N:ℝ))+1) * |ea| + (((N:ℝ))+1) * |eb| +
-        |eb| := by
-      have h1 : |(((N:ℝ))+1) * (ea - eb) - eb| ≤ |(((N:ℝ))+1) * (ea - eb)| + |eb| := abs_sub _ _
-      have h3 : |(((N:ℝ))+1) * (ea - eb)| = (((N:ℝ))+1) * |ea - eb| := by
-        rw [abs_mul, abs_of_nonneg hPn]
-      linarith [h1, hmul, h3]
-    have h1A' : (1/(3:ℝ)^N) = (1/3:ℝ)^N := hrw.symm
-    rw [h1A'] at g1 g2
-    linarith [hfin, g1, g2, heb2]
+    linarith [abs_mul_sub_sub_le hPn hea2 heb2]
   have hB : Filter.Tendsto (fun N : ℕ => 2 * ((((N:ℝ))+1) * (1/3:ℝ)^N) + (1/3:ℝ)^N) Filter.atTop
       (nhds 0) := by
     have h1 : Filter.Tendsto (fun N : ℕ => 2 * ((((N:ℝ))+1) * (1/3:ℝ)^N)) Filter.atTop

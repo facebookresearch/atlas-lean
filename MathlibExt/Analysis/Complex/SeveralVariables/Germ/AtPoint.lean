@@ -92,21 +92,22 @@ private theorem compTendsto_mem {a b : Fin n → ℂ} {τ : (Fin n → ℂ) → 
   obtain ⟨f, hf, rfl⟩ := hg
   exact ⟨f ∘ τ, AnalyticAt.comp (by rwa [hτb]) hτa, (Germ.coe_compTendsto f hτ).symm⟩
 
+/-- If `τ` tends to `l` along `l` and `τ x = x` for every `x`, precomposing a germ at `l` with
+`τ` leaves it unchanged. -/
+private theorem compTendsto_eq_self {α : Type*} {l : Filter α} (F : Germ l ℂ) {τ : α → α}
+    (hτ : Tendsto τ l l) (h : ∀ x, τ x = x) : F.compTendsto τ hτ = F := by
+  obtain rfl : τ = id := funext h
+  exact Germ.inductionOn F fun _ => rfl
+
 private theorem compTendsto_sub_add (a : Fin n → ℂ) (F : Germ (𝓝 a) ℂ) :
     (F.compTendsto _ (tendsto_add_translate a)).compTendsto _ (tendsto_sub_translate a) = F :=
-  Germ.inductionOn F fun f => by
-    rw [Germ.coe_compTendsto, Germ.coe_compTendsto]
-    congr 1
-    funext z
-    simp
+  Germ.inductionOn F fun f => compTendsto_eq_self (f : Germ (𝓝 a) ℂ)
+    ((tendsto_add_translate a).comp (tendsto_sub_translate a)) fun z => sub_add_cancel z a
 
 private theorem compTendsto_add_sub (a : Fin n → ℂ) (F : Germ (𝓝 (0 : Fin n → ℂ)) ℂ) :
     (F.compTendsto _ (tendsto_sub_translate a)).compTendsto _ (tendsto_add_translate a) = F :=
-  Germ.inductionOn F fun f => by
-    rw [Germ.coe_compTendsto, Germ.coe_compTendsto]
-    congr 1
-    funext z
-    simp
+  Germ.inductionOn F fun f => compTendsto_eq_self (f : Germ (𝓝 (0 : Fin n → ℂ)) ℂ)
+    ((tendsto_sub_translate a).comp (tendsto_add_translate a)) fun z => add_sub_cancel_right z a
 
 /-- Translation by `a` identifies the convergent germs at `a` with the convergent germs at the
 origin: a germ at `a` of `f` corresponds to the germ at `0` of `z ↦ f (z + a)`. -/
@@ -132,13 +133,7 @@ theorem coe_equivAtZero_zero (g : holomorphicGermsAt (0 : Fin n → ℂ)) :
     ((equivAtZero 0 g : holomorphicGerms n) : Germ (𝓝 (0 : Fin n → ℂ)) ℂ) =
       (g : Germ (𝓝 (0 : Fin n → ℂ)) ℂ) := by
   obtain ⟨G, hG⟩ := g
-  change G.compTendsto _ (tendsto_add_translate 0) = G
-  induction G using Germ.inductionOn with
-  | h f =>
-    rw [Germ.coe_compTendsto]
-    congr 1
-    funext z
-    simp
+  exact compTendsto_eq_self G (tendsto_add_translate 0) add_zero
 
 instance instIsDomain (a : Fin n → ℂ) : IsDomain (holomorphicGermsAt a) :=
   (equivAtZero a).toMulEquiv.isDomain (holomorphicGerms n)
