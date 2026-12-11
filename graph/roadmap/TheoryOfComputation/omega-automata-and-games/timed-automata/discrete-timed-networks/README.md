@@ -4,6 +4,8 @@ A fixed network has finitely many processes; the parameterized problem asks abou
 
 Aminof, Rubin, Spegni and Zuleger distinguish finite from infinite observations. With a controller, their Corollary 4.7 gives decidability for finite-word automata or finite-trace LTL, and undecidability for Büchi automata or LTL on infinite words. The proof passes through rendezvous networks with symmetric broadcast and, via marked local words, systems with an asymmetric sender. The marked-position specification problem below tracks the infinite-LTL part of this argument separately from Büchi acceptance.
 
+The authors state polynomial-time reductions **in both directions** between timed and symmetric-broadcast model checking: Theorem 4.5 without a controller, and Theorem 4.6 with one controller on each side. These are claims about verification problems with specifications, not equality of the unfiltered execution languages.
+
 Without a controller, the authors report PSPACE-completeness for finite words and an exponential-time upper bound for infinite words under their unary clock-constant convention. The last page separates the bounds for explicit broadcast templates from the size analysis needed to transfer them to timed inputs.
 
 ## Models and observations
@@ -18,7 +20,9 @@ Without a controller, the authors report PSPACE-completeness for finite words an
 
 - [Mutual simulation preserves local execution words](simulation-and-local-executions.md)
 - [Clipping clock values preserves local executions](clipping-clock-values.md)
-- [A one-clock network encodes symmetric broadcast](one-clock-broadcast-encoding.md)
+- [Guard coverage for clock clipping](guard-coverage-for-clock-clipping.md)
+- [Local execution preservation for infinite-state templates](local-executions-of-infinite-state-templates.md)
+- [Word projection in the one-clock broadcast encoding](one-clock-broadcast-encoding.md)
 - [Specifications on the marked positions of an execution](marker-specifications.md)
 - [Verification through asymmetric broadcast](broadcast-model-checking-transfer.md)
 

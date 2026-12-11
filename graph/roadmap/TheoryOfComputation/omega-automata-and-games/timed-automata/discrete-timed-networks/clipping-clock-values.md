@@ -12,8 +12,8 @@ The source pairs each local configuration with its clipped configuration. The te
 
 ## Proof depends on
 
-- [Mutual simulation preserves local execution words](simulation-and-local-executions.md)
+- [Local execution preservation for infinite-state templates](local-executions-of-infinite-state-templates.md)
 
 ## Sources
 
-- B. Aminof, S. Rubin, F. Spegni and F. Zuleger, “Parameterized Model-checking of Discrete-Timed Networks and Symmetric-Broadcast Systems”, *Logical Methods in Computer Science* 21(2), article 27 (2025), [journal version](https://doi.org/10.46298/LMCS-21%282%3A27%292025), [arXiv:2310.02466v4](https://arxiv.org/abs/2310.02466v4), Lemma 4.3 (execution-language conclusion and its proof) and Figure 4, pp. 27:21–22; §4, “Timed Networks with a Controller”, p. 27:24.
+- B. Aminof, S. Rubin, F. Spegni and F. Zuleger, “Parameterized Model-checking of Discrete-Timed Networks and Symmetric-Broadcast Systems”, *Logical Methods in Computer Science* 21(2), article 27 (2025), [journal version](https://doi.org/10.46298/LMCS-21%282%3A27%292025), [arXiv:2310.02466v4](https://arxiv.org/abs/2310.02466v4), §4, footnote 6 (the possibly infinite template); Lemma 4.3 (execution-language conclusion and its proof) and Figure 4, pp. 27:21–22; §4, “Timed Networks with a Controller”, p. 27:24.

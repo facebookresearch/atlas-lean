@@ -10,11 +10,13 @@ Theorem 4.5 concerns transferring bounds in both directions between these RB pro
 - [Rendezvous networks with symmetric broadcast](symmetric-broadcast.md)
 - [Parameterized model checking of local executions](local-model-checking.md)
 - [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [The class EXP](../../../complexity-classes/time-and-space-complexity-classes/exp.md)
 
 ## Proof depends on
 
 - [Clipping clock values preserves local executions](clipping-clock-values.md)
-- [A one-clock network encodes symmetric broadcast](one-clock-broadcast-encoding.md)
+- [Guard coverage for clock clipping](guard-coverage-for-clock-clipping.md)
+- [Word projection in the one-clock broadcast encoding](one-clock-broadcast-encoding.md)
 - [Specifications on the marked positions of an execution](marker-specifications.md)
 
 ## Sources

@@ -14,7 +14,7 @@ The reduction goes **into** timed networks. Undecidability for asymmetric broadc
 ## Proof depends on
 
 - [Verification through asymmetric broadcast](broadcast-model-checking-transfer.md)
-- [A one-clock network encodes symmetric broadcast](one-clock-broadcast-encoding.md)
+- [Word projection in the one-clock broadcast encoding](one-clock-broadcast-encoding.md)
 - [Specifications on the marked positions of an execution](marker-specifications.md)
 
 ## Sources
