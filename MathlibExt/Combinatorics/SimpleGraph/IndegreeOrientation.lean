@@ -46,17 +46,23 @@ the underlying finite graph need not be a phylogenetic network here. -/
 def IsIndegreeOrientation (G : SimpleGraph V) (d : V → ℕ) (D : V → V → Prop) : Prop :=
   G.IsOrientation D ∧ WellFounded D ∧ ∀ v, (arcPredecessors D v).card = d v
 
-/-- In a finite simple graph with distinguished vertex `root` and desired indegrees `d`, a degree
-cut consists of nonempty marked vertices `M` separated from `root` by the deleted edges `C ≤ G`.
-Each deleted edge meets `M` at exactly one end, and each `v ∈ M` meets at least one and strictly
-fewer than `d v` deleted edges. Separation is expressed by a shore containing all of `M` but
-not `root`, with every edge leaving that shore deleted.
+/-- On a finite simple graph, the nonempty marked set `M` lies on a shore away from `root`.
+The deleted edges `C ≤ G` include every edge crossing that shore, and every edge of `C` meets
+exactly one marked vertex. No degree bound at marked vertices is imposed here.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4,
+Definitions 1–2 (their common separation and edge-incidence clauses). -/
+def IsMarkedEdgeCut (G : SimpleGraph V) (root : V) (M : Finset V) (C : SimpleGraph V) : Prop :=
+  M.Nonempty ∧ C ≤ G ∧
+    (∃ S : Finset V, root ∉ S ∧ M ⊆ S ∧ ∀ v ∈ S, ∀ u ∉ S, G.Adj u v → C.Adj u v) ∧
+    ∀ u v, C.Adj u v → (u ∈ M ↔ v ∉ M)
+
+/-- In a finite simple graph with root `root` and desired indegrees `d`, a degree cut separates
+nonempty `M` from the root using edges `C ≤ G`, each meeting exactly one vertex of `M`. Every
+`v ∈ M` meets at least one but strictly fewer than `d v` deleted edges.
 Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, Def. 1. -/
 def IsDegreeCut (G : SimpleGraph V) (root : V) (d : V → ℕ) (M : Finset V)
     (C : SimpleGraph V) : Prop :=
-  M.Nonempty ∧ C ≤ G ∧
-    (∃ S : Finset V, root ∉ S ∧ M ⊆ S ∧ ∀ v ∈ S, ∀ u ∉ S, G.Adj u v → C.Adj u v) ∧
-    (∀ u v, C.Adj u v → (u ∈ M ↔ v ∉ M)) ∧
+  G.IsMarkedEdgeCut root M C ∧
     ∀ v ∈ M, 0 < (arcPredecessors C.Adj v).card ∧ (arcPredecessors C.Adj v).card < d v
 
 private theorem indegree_as_sum (D : V → V → Prop) [DecidableRel D] (v : V) :
@@ -65,6 +71,26 @@ private theorem indegree_as_sum (D : V → V → Prop) [DecidableRel D] (v : V) 
   exact congrArg Finset.card (Finset.ext fun u => by simp only [mem_pred, mem_filter, mem_univ,
     true_and])
 
+/-- For any orientation of a finite decidable simple graph, the degree of each vertex is its
+number of incoming edges plus its number of outgoing edges.
+Sources: Huber et al., *Orienting undirected phylogenetic networks*, arXiv:1906.07430v4, §2. -/
+theorem IsOrientation.degree_eq_in_add_out {G : SimpleGraph V} [DecidableRel G.Adj]
+    {D : V → V → Prop} (h : G.IsOrientation D) (v : V) :
+    G.degree v = (arcPredecessors D v).card + (arcPredecessors (fun u w => D w u) v).card := by
+  classical
+  have eqn : G.neighborFinset v = arcPredecessors (fun u w => G.Adj w u) v := by
+    ext u
+    simp [G.mem_neighborFinset]
+  rw [← G.card_neighborFinset_eq_degree, eqn]
+  simp only [indegree_as_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro u _
+  by_cases a : G.Adj v u
+  · rcases h.2 v u a with ⟨p, q⟩ | ⟨p, q⟩ <;> simp [a, p, q]
+  · have p : ¬D v u := fun b => a (h.1 _ _ b)
+    have q : ¬D u v := fun b => a (h.1 _ _ b).symm
+    simp [a, p, q]
+
 private theorem total_indegree {G : SimpleGraph V} [DecidableRel G.Adj] {D : V → V → Prop}
     (h : G.IsOrientation D) : ∑ v, (arcPredecessors D v).card = G.edgeFinset.card := by
   classical
@@ -72,19 +98,8 @@ private theorem total_indegree {G : SimpleGraph V} [DecidableRel G.Adj] {D : V �
   have hswap : ∑ v, (arcPredecessors D' v).card = ∑ v, (arcPredecessors D v).card := by
     simp only [indegree_as_sum, D']
     exact Finset.sum_comm
-  have hdeg (v : V) : G.degree v = (arcPredecessors D v).card + (arcPredecessors D' v).card := by
-    have eqn : G.neighborFinset v = arcPredecessors (fun u w => G.Adj w u) v := by
-      ext u
-      simp [G.mem_neighborFinset]
-    rw [← G.card_neighborFinset_eq_degree, eqn]
-    simp only [indegree_as_sum, D', ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro u _
-    by_cases a : G.Adj v u
-    · rcases h.2 v u a with ⟨p, q⟩ | ⟨p, q⟩ <;> simp [a, p, q]
-    · have p : ¬D v u := fun b => a (h.1 _ _ b)
-      have q : ¬D u v := fun b => a (h.1 _ _ b).symm
-      simp [a, p, q]
+  have hdeg (v : V) : G.degree v = (arcPredecessors D v).card + (arcPredecessors D' v).card :=
+    h.degree_eq_in_add_out v
   have hh := G.sum_degrees_eq_twice_card_edges
   simp_rw [hdeg] at hh
   rw [Finset.sum_add_distrib, hswap] at hh
@@ -194,7 +209,7 @@ private theorem cut_not_peelable {G : SimpleGraph V} {root : V} {d : V → ℕ} 
     {C : SimpleGraph V} (h : G.IsDegreeCut root d M C) (hp : Peelable G d)
     (pos : ∀ v ≠ root, 0 < d v) : False := by
   classical
-  obtain ⟨nonempty, _, ⟨S, hr, sub, cross⟩, inc, deg⟩ := h
+  obtain ⟨⟨nonempty, _, ⟨S, hr, sub, cross⟩, inc⟩, deg⟩ := h
   obtain ⟨v, hv, hdeg⟩ := hp S (nonempty.mono sub)
   have vpos := pos v (fun e => hr (e ▸ hv))
   obtain ⟨u, hu⟩ := Finset.card_pos.mp (vpos.trans_le hdeg)
@@ -237,8 +252,8 @@ private theorem peelable_of_no_cut {G : SimpleGraph V} (conn : G.Preconnected) {
   have endpoint {u v : V} (hu : u ∈ S) (hv : v ∉ S) (a : G.Adj v u) : u ∈ M :=
     mark.mpr ⟨hu, v, mem_exterior.mpr ⟨a, hv⟩⟩
   apply no
-  refine ⟨M, C, ⟨w, mark.mpr ⟨hw, he⟩⟩, fun _ _ h => h.1,
-    ⟨S, hr, fun _ h => (mark.mp h).1, fun _ hv _ hu a => ⟨a, by tauto⟩⟩, ?_, ?_⟩
+  refine ⟨M, C, ⟨⟨w, mark.mpr ⟨hw, he⟩⟩, fun _ _ h => h.1,
+    ⟨S, hr, fun _ h => (mark.mp h).1, fun _ hv _ hu a => ⟨a, by tauto⟩⟩, ?_⟩, ?_⟩
   · intro u v ⟨a, b⟩
     by_cases hu : u ∈ S
     · have hv := b.mp hu
