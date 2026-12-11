@@ -22,7 +22,7 @@ private abbrev theta : FiniteMultigraph :=
   ⟨Bool, Fin 3, inferInstance, inferInstance, inferInstance, inferInstance,
     fun _ => false, fun _ => true⟩
 
-example : IsTheta theta := ⟨rfl, by decide, fun _ => by decide⟩
+example : IsTheta theta := ⟨rfl, by decide, fun _ => Bool.false_ne_true⟩
 
 -- Subdividing one of the three parallel edges and doubling the middle edge leaves the other
 -- two parallel edges intact. The result has four vertices and six distinct edge identities.
@@ -33,6 +33,17 @@ private abbrev expanded : FiniteMultigraph :=
 
 example : IsHLExpansion theta expanded := by
   refine ⟨Equiv.refl _, Or.inr ⟨2, ?_⟩⟩
+  decide
+
+-- In H the two distinct chosen edges can have both endpoints in common. Subdividing two
+-- parallel edges of theta gives the six different pairs on four vertices.
+private abbrev crossed : FiniteMultigraph :=
+  ⟨Bool ⊕ Fin 2, Fin 6, inferInstance, inferInstance, inferInstance, inferInstance,
+    ![.inl false, .inl false, .inr 0, .inl false, .inr 1, .inr 0],
+    ![.inl true, .inr 0, .inl true, .inr 1, .inl true, .inr 1]⟩
+
+example : IsHLExpansion theta crossed := by
+  refine ⟨Equiv.refl _, Or.inl ⟨0, 1, by decide, ?_⟩⟩
   decide
 
 end EndpointMapMultigraph.FiniteMultigraphTest

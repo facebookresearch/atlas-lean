@@ -63,4 +63,10 @@ example : ¬ Relation.ReflTransGen NNI tripod.shape (tripod.expand 3 center_inte
 example : Triangle tripod.shape (tripod.expand 3 center_internal).shape :=
   triangle_expand tripod 3 center_internal
 
+-- The two endpoints have different ranks, so they cannot be joined inside one diameter tier,
+-- but the shared whole-network graph does join them.
+example : (WantedExt.Biology.NNIDiameterWanted.networkGraph (Fin 3)).Reachable
+    tripod.shape (tripod.expand 3 center_internal).shape :=
+  (networkGraph_reachable_iff _ _).mpr (.single (Or.inr (Or.inl (triangle_expand _ _ _))))
+
 end Phylogenetics.UnrootedNetworkTest

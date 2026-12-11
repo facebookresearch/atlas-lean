@@ -496,6 +496,19 @@ private theorem mem_tier_iff {X : Type} [Fintype X] {i : ℕ} {a : Shape X} :
   · induction a using Quot.inductionOn with
     | _ N => exact fun h => ⟨N, rfl, h⟩
 
+/-- For a finite leaf set `X` of at least three taxa, a network represents a vertex in tier
+`i` of the diameter graph if and only if its reticulation number (cycle rank) equals `i`.
+
+Sources: Huber, Moulton and Wu, arXiv:1601.01788, §5; Francis et al.,
+doi:10.1007/s00285-017-1171-0 (tier by vertex count). -/
+theorem shape_mem_tier_iff {X : Type} [Fintype X] (hX : 3 ≤ Nat.card X)
+    (N : UnrootedNetwork X) (i : ℕ) : N.shape ∈ tier X i ↔ N.reticulation = i := by
+  rw [mem_tier_iff]
+  change Nat.card N.Vertex = 2 * (Fintype.card X + i - 1) ↔ N.reticulation = i
+  have h := N.card_vertex_add_two
+  rw [Nat.card_eq_fintype_card (α := X)] at hX h
+  omega
+
 /-- In the numbered-network tier of order `2 (|X| + i - 1)`, two states are joined by a graph
 walk exactly when their underlying shapes are joined by finitely many NNIs. No restriction on
 intermediate states needs to be imposed separately: NNI preserves the order.
