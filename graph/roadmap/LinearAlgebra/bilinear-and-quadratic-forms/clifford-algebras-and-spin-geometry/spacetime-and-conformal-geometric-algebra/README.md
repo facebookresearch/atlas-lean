@@ -3,7 +3,8 @@
 Hestenes Spacetime Algebra $C\ell(1, 3)$, the relative spacetime split, the unified Maxwell equation $\nabla F = J$, electromagnetic stress-energy, the Dirac–Hestenes equation and polar decomposition, and Conformal Geometric Algebra $C\ell(4, 1)$ for null-cone geometry, rigid-body motors, reflections, and Möbius transformations.
 
 - [Spacetime Algebra Cl(1, 3) and the relative spacetime split](spacetime-algebra-and-relative-spacetime-split.md)
-- [Hestenes electromagnetic bivector and Lorentz invariants](electromagnetic-bivector-and-lorentz-invariants.md)
+- [Hestenes electromagnetic bivector](electromagnetic-bivector-and-lorentz-invariants.md)
+- [Observer split, tensor components and Lorentz invariants of the Faraday bivector](faraday-bivector-split-and-invariants.md)
 - [Hestenes unified Maxwell equation in Spacetime Algebra](hestenes-unified-maxwell-equation.md)
 - [Electromagnetic stress-energy tensor and Lorentz force in Spacetime Algebra](sta-electromagnetic-stress-energy-and-lorentz-force.md)
 - [Dirac–Hestenes equation in the even Spacetime Algebra](dirac-hestenes-equation-in-even-sta.md)
