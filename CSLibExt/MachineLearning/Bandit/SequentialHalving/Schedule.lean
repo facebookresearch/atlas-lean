@@ -37,9 +37,9 @@ rounded down, and it is $0$ when $m_r R = 0$, in particular for $k \le 1$, where
 
 * Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
   Proceedings of the 30th International Conference on Machine Learning (ICML 2013), Atlanta,
-  PMLR 28(3), 2013, pp. 1238–1246, Algorithm 2 (Sequential Halving) and the proof of
-  Theorem 4.1; copy read at http://proceedings.mlr.press/v28/karnin13.pdf; publisher record
-  https://proceedings.mlr.press/v28/karnin13.html.
+  PMLR 28(3), 2013, pp. 1238–1246 (article), Algorithm 2 (Sequential Halving, p. 1243) and the proof
+  of Theorem 4.1 (statement on p. 1242); copy read at http://proceedings.mlr.press/v28/karnin13.pdf;
+  publisher record https://proceedings.mlr.press/v28/karnin13.html.
 -/
 
 @[expose] public section
@@ -54,7 +54,8 @@ particular $R = 0$ for $k \le 1$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 2 (states the phases $r = 0, \dots, \lceil \log_2 n \rceil - 1$ for
+pp. 1238–1246 (article), Algorithm 2, line 2 (p. 1243) (states the phases
+$r = 0, \dots, \lceil \log_2 n \rceil - 1$ for
 $n$ arms); copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 def numPhases (k : ℕ) : ℕ := Nat.clog 2 k
 
@@ -64,8 +65,8 @@ computed as the natural-number quotient $\lfloor (m_r + 1) / 2 \rfloor$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, lines 1 and 4 (state $S_0 = [n]$ and that $S_{r+1}$ has
-$\lceil |S_r| / 2 \rceil$ arms); copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
+pp. 1238–1246 (article), Algorithm 2, lines 1 and 4 (p. 1243) (state $S_0 = [n]$ and that $S_{r+1}$
+has $\lceil |S_r| / 2 \rceil$ arms); copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 def survivorCount (k : ℕ) : ℕ → ℕ
   | 0 => k
   | r + 1 => (survivorCount k r + 1) / 2
@@ -78,7 +79,7 @@ $k \le 1$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 3 (states
+pp. 1238–1246 (article), Algorithm 2, line 3 (p. 1243) (states
 $t_r = \lfloor T / (|S_r| \lceil \log_2 n \rceil) \rfloor$); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf. -/
 def phaseLength (k T r : ℕ) : ℕ := T / (survivorCount k r * numPhases k)
@@ -88,9 +89,10 @@ $b_r = \sum_{s < r} t_s$ of the phase lengths of the phases before phase $r$: th
 samples of an arm in play at phase $r$ taken before phase $r$, so that phase $r$ uses its
 samples numbered $b_r, \dots, b_r + t_r - 1$, counted from $0$.
 
-Source: introduced here, for the sampling of Algorithm 2, line 3 of Z. Karnin, T. Koren and O.
+Source: introduced here, for the sampling of Algorithm 2, line 3 (p. 1243) of Z. Karnin, T. Koren
+and O.
 Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International
-Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not number the samples of an arm. -/
 def stackOffset (k T r : ℕ) : ℕ := ∑ s ∈ range r, phaseLength k T s
 
@@ -99,9 +101,10 @@ $P_r = \sum_{s < r} m_s t_s$ of pulls made before phase $r$, where $m_s$ is the 
 and $t_s$ the phase length of phase $s$; phase $r$ occupies the rounds
 $P_r, \dots, P_{r+1} - 1$, counted from $0$.
 
-Source: introduced here, for the phases of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the phases of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not order the pulls in time. -/
 def phaseStart (k T r : ℕ) : ℕ := ∑ s ∈ range r, survivorCount k s * phaseLength k T s
 
@@ -109,9 +112,10 @@ def phaseStart (k T r : ℕ) : ℕ := ∑ s ∈ range r, survivorCount k s * pha
 number $P_R = \sum_{r < R} m_r t_r$ of pulls of the $R = \lceil \log_2 k \rceil$ phases, where
 $m_r$ is the survivor count and $t_r$ the phase length of phase $r$.
 
-Source: introduced here, for the pulls of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the pulls of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf. -/
 def budgetUsed (k T : ℕ) : ℕ := phaseStart k T (numPhases k)
 
@@ -144,10 +148,10 @@ private theorem div_eq_one_of_le {k x : ℕ} (hk : 1 ≤ k) (hkx : k ≤ x) : (k
 halving is positive: $m_r \ge 1$ for every phase $r$, where $m_0 = k$ and
 $m_{r+1} = \lceil m_r / 2 \rceil$.
 
-Source: introduced here, for the survivor sets of Algorithm 2, lines 1 and 4 of Z. Karnin, T. Koren
-and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th
-International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read
-at http://proceedings.mlr.press/v28/karnin13.pdf. -/
+Source: introduced here, for the survivor sets of Algorithm 2, lines 1 and 4 (p. 1243) of Z. Karnin,
+T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th
+International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article);
+copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem survivorCount_pos (hk : 1 ≤ k) (r : ℕ) : 0 < survivorCount k r := by
   induction r with
   | zero => exact hk
@@ -159,9 +163,10 @@ $m_{r+1} = \lceil m_r / 2 \rceil$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2 (outputs the arm in $S_{\lceil \log_2 n \rceil}$) and the proof of
-Theorem 4.1 (states that all other arms are eliminated after the rounds of the algorithm); copy read
-at http://proceedings.mlr.press/v28/karnin13.pdf. -/
+pp. 1238–1246 (article), Algorithm 2 (p. 1243) (outputs the arm in $S_{\lceil \log_2 n \rceil}$) and
+the proof of
+Theorem 4.1 (statement on p. 1242) (states that all other arms are eliminated after the rounds of
+the algorithm); copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem survivorCount_numPhases (hk : 1 ≤ k) : survivorCount k (numPhases k) = 1 := by
   rw [survivorCount_eq]
   exact div_eq_one_of_le hk (Nat.le_pow_clog Nat.one_lt_two k)
@@ -181,7 +186,8 @@ $0$ when $m_r R = 0$). This holds for every $k$ and $T$, including $k \le 1$ and
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, proof of Theorem 4.1 (states that the algorithm does not exceed the budget of $T$ arm
+pp. 1238–1246 (article), proof of Theorem 4.1 (statement on p. 1242) (states that the algorithm does
+not exceed the budget of $T$ arm
 pulls); copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem budgetUsed_le (k T : ℕ) : budgetUsed k T ≤ T := by
   calc budgetUsed k T = ∑ s ∈ range (numPhases k), survivorCount k s * phaseLength k T s := rfl

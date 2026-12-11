@@ -53,8 +53,9 @@ score with $t_r = 0$ samples is $0$, since division by zero is $0$.
 
 * Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
   Proceedings of the 30th International Conference on Machine Learning (ICML 2013), Atlanta,
-  PMLR 28(3), 2013, pp. 1238–1246, Algorithm 2 (Sequential Halving), Theorem 4.1 and
-  Lemma 4.3; copy read at http://proceedings.mlr.press/v28/karnin13.pdf; publisher record
+  PMLR 28(3), 2013, pp. 1238–1246 (article), Algorithm 2 (Sequential Halving, p. 1243), Theorem 4.1
+  (p. 1242) and
+  Lemma 4.3 (p. 1243); copy read at http://proceedings.mlr.press/v28/karnin13.pdf; publisher record
   https://proceedings.mlr.press/v28/karnin13.html.
 -/
 
@@ -77,8 +78,8 @@ natural-number quotient $\lfloor (|S| + 1) / 2 \rfloor$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 4 (states that $S_{r+1}$ is the set of $\lceil |S_r| / 2 \rceil$
-arms in $S_r$ with the largest empirical average); copy read at
+pp. 1238–1246 (article), Algorithm 2, line 4 (p. 1243) (states that $S_{r+1}$ is the set of
+$\lceil |S_r| / 2 \rceil$ arms in $S_r$ with the largest empirical average); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state a tie-breaking rule. -/
 noncomputable def keep (s : Fin k → ℝ) (S : Finset (Fin k)) : Finset (Fin k) :=
   S.filter fun i ↦ (S.filter fun j ↦ s i < s j ∨ (s i = s j ∧ j < i)).card < (S.card + 1) / 2
@@ -140,7 +141,8 @@ scores.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 4 (states that $S_{r+1}$ is a set of $\lceil |S_r| / 2 \rceil$ arms
+pp. 1238–1246 (article), Algorithm 2, line 4 (p. 1243) (states that $S_{r+1}$ is a set of
+$\lceil |S_r| / 2 \rceil$ arms
 of $S_r$); copy read at http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state a
 tie-breaking rule. -/
 theorem card_keep (s : Fin k → ℝ) (S : Finset (Fin k)) :
@@ -226,7 +228,8 @@ arms of $S_r$ of largest score $s^r$, ties broken toward the smaller index.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, lines 1 and 4 (state $S_0 = [n]$ and the choice of $S_{r+1}$ by the
+pp. 1238–1246 (article), Algorithm 2, lines 1 and 4 (p. 1243) (state $S_0 = [n]$ and the choice of
+$S_{r+1}$ by the
 empirical averages of phase $r$); copy read at http://proceedings.mlr.press/v28/karnin13.pdf; the
 source does not state a tie-breaking rule. -/
 noncomputable def survivorsOf (score : ℕ → Fin k → ℝ) : ℕ → Finset (Fin k)
@@ -292,9 +295,11 @@ private theorem measurableSet_survivorsOf_eq {α : Type*} [MeasurableSpace α]
 $q$, the arm numbered $q$ of $S$ in increasing order, counted from $0$, when $q < |S|$, and the
 arm $0$ otherwise.
 
-Source: introduced here, for the sampling order and the output of Algorithm 2 of Z. Karnin, T. Koren
+Source: introduced here, for the sampling order and the output of Algorithm 2 (p. 1243) of Z.
+Karnin, T. Koren
 and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th
-International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read
+International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article);
+copy read
 at http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state an order of the pulls.
 -/
 noncomputable def nthSmallest [NeZero k] (S : Finset (Fin k)) (q : ℕ) : Fin k :=
@@ -341,7 +346,8 @@ offset. It is $0$ when $t_r = 0$, since division by zero is $0$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 3 (states that $\hat p^r_i$ is the average reward of the $t_r$
+pp. 1238–1246 (article), Algorithm 2, line 3 (p. 1243) (states that $\hat p^r_i$ is the average
+reward of the $t_r$
 samples of arm $i$ in round $r$); copy read at http://proceedings.mlr.press/v28/karnin13.pdf; the
 source does not state reward stacks. -/
 noncomputable def phaseScore (k T : ℕ) (x : ℕ → Fin k → ℝ) (r : ℕ) (i : Fin k) : ℝ :=
@@ -355,7 +361,7 @@ broken toward the smaller index.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, lines 1, 3 and 4; copy read at
+pp. 1238–1246 (article), Algorithm 2, lines 1, 3 and 4 (p. 1243); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state reward stacks or a
 tie-breaking rule. -/
 noncomputable def survivorSet (k T : ℕ) (x : ℕ → Fin k → ℝ) : ℕ → Finset (Fin k) :=
@@ -367,7 +373,8 @@ $R = \lceil \log_2 k \rceil$ phases, which is its only arm.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2 (outputs the arm in $S_{\lceil \log_2 n \rceil}$); copy read at
+pp. 1238–1246 (article), Algorithm 2 (p. 1243) (outputs the arm in $S_{\lceil \log_2 n \rceil}$);
+copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state reward stacks. -/
 noncomputable def stackRecommendation [NeZero k] (T : ℕ) (x : ℕ → Fin k → ℝ) : Fin k :=
   nthSmallest (survivorSet k T x (numPhases k)) 0
@@ -378,7 +385,7 @@ $m_{r+1} = \lceil m_r / 2 \rceil$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, lines 1 and 4; copy read at
+pp. 1238–1246 (article), Algorithm 2, lines 1 and 4 (p. 1243); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem card_survivorSet (k T : ℕ) (x : ℕ → Fin k → ℝ) (r : ℕ) :
     (survivorSet k T x r).card = survivorCount k r :=
@@ -390,8 +397,8 @@ singleton of the recommended arm.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2 (outputs the arm in $S_{\lceil \log_2 n \rceil}$); copy read at
-http://proceedings.mlr.press/v28/karnin13.pdf. -/
+pp. 1238–1246 (article), Algorithm 2 (p. 1243) (outputs the arm in $S_{\lceil \log_2 n \rceil}$);
+copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem survivorSet_numPhases [NeZero k] (T : ℕ) (x : ℕ → Fin k → ℝ) :
     survivorSet k T x (numPhases k) = {stackRecommendation T x} :=
   eq_singleton_nthSmallest ((card_survivorSet k T x _).trans
@@ -403,7 +410,8 @@ there is a phase $r < R = \lceil \log_2 k \rceil$ with $i \in S_r$ and $i \notin
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, proof of Theorem 4.1 (states that if the best arm survives the execution then the
+pp. 1238–1246 (article), proof of Theorem 4.1 (statement on p. 1242) (states that if the best arm
+survives the execution then the
 algorithm succeeds); copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem exists_phase_of_stackRecommendation_ne [NeZero k] {T : ℕ} {x : ℕ → Fin k → ℝ}
     {i : Fin k} (h : stackRecommendation T x ≠ i) :
@@ -424,7 +432,8 @@ $b_r, \dots, b_r + t_r - 1$ of arm $j$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 4 and Lemma 4.3 (bounds the probability that the best arm is
+pp. 1238–1246 (article), Algorithm 2, line 4 (p. 1243) and Lemma 4.3 (p. 1243) (bounds the
+probability that the best arm is
 eliminated in round $r$); copy read at http://proceedings.mlr.press/v28/karnin13.pdf; the source
 does not state this witness. -/
 theorem exclusion_witness (T r : ℕ) (X : ℕ → Fin k → ℝ) (i : Fin k)
@@ -446,9 +455,10 @@ $r$ and reward stacks $x, y$ with $x_{s,i} = y_{s,i}$ for every arm $i$ and ever
 where $b_r = \sum_{s < r} t_s$ is the stack offset, the survivor sets of $x$ and $y$ at phase
 $r$ are equal: the survivor set of phase $r$ depends only on the samples used before phase $r$.
 
-Source: introduced here, for the survivor sets of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh,
+Source: introduced here, for the survivor sets of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and
+O. Somekh,
 *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International
-Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state reward stacks. -/
 theorem survivorSet_congr {T r : ℕ} {x y : ℕ → Fin k → ℝ}
     (h : ∀ s < stackOffset k T r, x s = y s) : survivorSet k T x r = survivorSet k T y r := by
@@ -472,9 +482,10 @@ private theorem measurable_phaseScore (k T r : ℕ) :
 arm $i$, the set of reward stacks $x$ for which $i$ belongs to the survivor set $S_r$ of $x$ is
 measurable for the product σ-algebra on the stacks.
 
-Source: introduced here, for the survivor sets of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh,
+Source: introduced here, for the survivor sets of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and
+O. Somekh,
 *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International
-Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem measurableSet_mem_survivorSet (T r : ℕ) (i : Fin k) :
     MeasurableSet {x : ℕ → Fin k → ℝ | i ∈ survivorSet k T x r} := by
@@ -492,9 +503,10 @@ theorem measurableSet_mem_survivorSet (T r : ℕ) (i : Fin k) :
 recommendation of sequential halving is a measurable function of the reward stacks, for the
 product σ-algebra on the stacks and the discrete σ-algebra on the arms.
 
-Source: introduced here, for the output of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the output of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem measurable_stackRecommendation [NeZero k] (T : ℕ) :
     Measurable (stackRecommendation (k := k) T) := by
@@ -526,9 +538,10 @@ $t$ (counted from $0$), the largest $r \le R$ with $P_r \le t$, where $P_r = \su
 is the number of pulls before phase $r$ and $R = \lceil \log_2 k \rceil$. For $t < P_R$ it is the
 phase $r < R$ with $P_r \le t < P_{r+1}$.
 
-Source: introduced here, for the phases of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the phases of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not order the pulls in time. -/
 def phaseOf (k T t : ℕ) : ℕ := Nat.findGreatest (fun r ↦ phaseStart k T r ≤ t) (numPhases k)
 
@@ -594,7 +607,8 @@ increasing order of the arms. If $t \ge P_R$, the arm pulled is the recommendati
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 3 (states that each arm of $S_r$ is sampled $t_r$ times); copy read
+pp. 1238–1246 (article), Algorithm 2, line 3 (p. 1243) (states that each arm of $S_r$ is sampled
+$t_r$ times); copy read
 at http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state an order of the pulls or
 pulls after the budget. -/
 noncomputable def stackArm [NeZero k] (T : ℕ) (x : ℕ → Fin k → ℝ) (t : ℕ) : Fin k :=
@@ -609,9 +623,10 @@ $R = \lceil \log_2 k \rceil$, and $r$ is the phase of $t$, the round reads the s
 $b_r + ((t - P_r) \bmod t_r)$ of its arm, where $b_r = \sum_{s < r} t_s$; if $t \ge P_R$ it reads
 the sample numbered $b_R + (t - P_R)$. The number does not depend on the stacks.
 
-Source: introduced here, for the sampling of Algorithm 2, line 3 of Z. Karnin, T. Koren and O.
+Source: introduced here, for the sampling of Algorithm 2, line 3 (p. 1243) of Z. Karnin, T. Koren
+and O.
 Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International
-Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state reward stacks. -/
 def stackPos (k T t : ℕ) : ℕ :=
   if t < budgetUsed k T then
@@ -629,7 +644,8 @@ $b_r, \dots, b_r + t_r - 1$ of each arm of $S_r$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 3 (states that each arm of $S_r$ is sampled $t_r$ times); copy read
+pp. 1238–1246 (article), Algorithm 2, line 3 (p. 1243) (states that each arm of $S_r$ is sampled
+$t_r$ times); copy read
 at http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state reward stacks or an
 order of the pulls. -/
 theorem stackArm_block [NeZero k] (T : ℕ) (x : ℕ → Fin k → ℝ) {r q j : ℕ}
@@ -648,10 +664,10 @@ where $P_R = \sum_{r < R} m_r t_r$ is the number of pulls of the $R = \lceil \lo
 phases, pulls the recommendation of $x$ and reads its sample numbered $b_R + (t - P_R)$, where
 $b_R = \sum_{r < R} t_r$.
 
-Source: introduced here, for the rounds after the budget of Algorithm 2 of Z. Karnin, T. Koren and
-O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th
-International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read
-at http://proceedings.mlr.press/v28/karnin13.pdf; the source stops after its budget. -/
+Source: introduced here, for the rounds after the budget of Algorithm 2 (p. 1243) of Z. Karnin, T.
+Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th
+International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article);
+copy read at http://proceedings.mlr.press/v28/karnin13.pdf; the source stops after its budget. -/
 theorem stackArm_of_budgetUsed_le [NeZero k] (T : ℕ) (x : ℕ → Fin k → ℝ) {t : ℕ}
     (ht : budgetUsed k T ≤ t) :
     stackArm T x t = stackRecommendation T x ∧
@@ -757,7 +773,8 @@ when $t_r = 0$. Here $P_r = \sum_{s < r} m_s t_s$ is the number of pulls before 
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, line 3 (states that $\hat p^r_i$ is the average reward of the $t_r$
+pp. 1238–1246 (article), Algorithm 2, line 3 (p. 1243) (states that $\hat p^r_i$ is the average
+reward of the $t_r$
 samples of arm $i$ in round $r$); copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 noncomputable def histPhaseScore (k T : ℕ) {n : ℕ} (h : History k n) (r : ℕ) (i : Fin k) : ℝ :=
   (∑ s : Fin n, if phaseStart k T r ≤ (s : ℕ) ∧ (s : ℕ) < phaseStart k T (r + 1) ∧ (h s).1 = i
@@ -770,7 +787,7 @@ $h$ in phase $r$, ties broken toward the smaller index.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, lines 1, 3 and 4; copy read at
+pp. 1238–1246 (article), Algorithm 2, lines 1, 3 and 4 (p. 1243); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state a tie-breaking rule. -/
 noncomputable def histSurvivorSet (k T : ℕ) {n : ℕ} (h : History k n) : ℕ → Finset (Fin k) :=
   survivorsOf (histPhaseScore k T h)
@@ -781,8 +798,8 @@ $R = \lceil \log_2 k \rceil$ phases.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2 (outputs the arm in $S_{\lceil \log_2 n \rceil}$); copy read at
-http://proceedings.mlr.press/v28/karnin13.pdf. -/
+pp. 1238–1246 (article), Algorithm 2 (p. 1243) (outputs the arm in $S_{\lceil \log_2 n \rceil}$);
+copy read at http://proceedings.mlr.press/v28/karnin13.pdf. -/
 noncomputable def histRecommendation [NeZero k] (T : ℕ) {n : ℕ} (h : History k n) : Fin k :=
   nthSmallest (histSurvivorSet k T h (numPhases k)) 0
 
@@ -794,7 +811,8 @@ increasing order; if $t \ge P_R$, the recommendation of $h$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2, lines 1–4; copy read at http://proceedings.mlr.press/v28/karnin13.pdf;
+pp. 1238–1246 (article), Algorithm 2, lines 1–4 (p. 1243); copy read at
+http://proceedings.mlr.press/v28/karnin13.pdf;
 the source does not state an order of the pulls or pulls after the budget. -/
 noncomputable def policyArm [NeZero k] (T t : ℕ) (h : History k t) : Fin k :=
   if t < budgetUsed k T then
@@ -815,9 +833,10 @@ private theorem measurable_histPhaseScore (k T n r : ℕ) :
 arm chosen by the sequential halving policy is a measurable function of the history of the $t$
 earlier rounds, for the product σ-algebra on histories and the discrete σ-algebra on the arms.
 
-Source: introduced here, for the policy of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the policy of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem measurable_policyArm [NeZero k] (T t : ℕ) : Measurable (policyArm (k := k) T t) := by
   have hS : ∀ r U, MeasurableSet {h : History k t | histSurvivorSet k T h r = U} := fun r U ↦
@@ -848,9 +867,10 @@ and a horizon $n$, the recommendation of sequential halving is a measurable func
 history of $n$ rounds, for the product σ-algebra on histories and the discrete σ-algebra on the
 arms.
 
-Source: introduced here, for the output of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the output of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf. -/
 theorem measurable_histRecommendation [NeZero k] (T n : ℕ) :
     Measurable (histRecommendation (k := k) T : History k n → Fin k) := by
@@ -873,7 +893,8 @@ sequential halving policy from the history of the $t$ earlier rounds.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
 Proceedings of the 30th International Conference on Machine Learning (ICML 2013), PMLR 28(3), 2013,
-pp. 1238–1246, Algorithm 2; copy read at http://proceedings.mlr.press/v28/karnin13.pdf; the source
+pp. 1238–1246 (article), Algorithm 2 (p. 1243); copy read at
+http://proceedings.mlr.press/v28/karnin13.pdf; the source
 does not state an order of the pulls or pulls after the budget. -/
 noncomputable def policy [NeZero k] (T : ℕ) : Policy k where
   kernel t := Kernel.deterministic (policyArm T t) (measurable_policyArm T t)
@@ -1001,9 +1022,10 @@ on $x$ at round $t$ and the sample of that arm numbered as sequential halving re
 $t$: in phase $r$, block $q$ and offset $j$, the arm numbered $q$ of $S_r$ and its sample
 numbered $b_r + j$.
 
-Source: introduced here, for the policy of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the policy of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state reward stacks. -/
 theorem detRun_policyArm_apply [NeZero k] (T : ℕ) (x : ℕ → Fin k → ℝ) :
     ∀ (n : ℕ) (t : Fin n),
@@ -1022,9 +1044,10 @@ the number of pulls of the $R = \lceil \log_2 k \rceil$ phases (in particular $n
 recommendation computed from the history of the $n$ rounds of the sequential halving policy on
 $x$ is the recommendation of $x$.
 
-Source: introduced here, for the output of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the output of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state reward stacks. -/
 theorem histRecommendation_detRun [NeZero k] (T : ℕ) (x : ℕ → Fin k → ℝ) (n : ℕ)
     (hn : budgetUsed k T ≤ n) :
@@ -1040,9 +1063,10 @@ the law of the recommendation of reward stacks drawn from the product law
 $\bigotimes_{s \ge 0} \bigotimes_{i < k} P_i$, under which all samples are independent and the
 samples of arm $i$ have law $P_i$.
 
-Source: introduced here, for the output of Algorithm 2 of Z. Karnin, T. Koren and O. Somekh, *Almost
+Source: introduced here, for the output of Algorithm 2 (p. 1243) of Z. Karnin, T. Koren and O.
+Somekh, *Almost
 Optimal Exploration in Multi-Armed Bandits*, Proceedings of the 30th International Conference on
-Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246; copy read at
+Machine Learning (ICML 2013), PMLR 28(3), 2013, pp. 1238–1246 (article); copy read at
 http://proceedings.mlr.press/v28/karnin13.pdf; the source does not state reward stacks. -/
 theorem map_histRecommendation_canonicalLaw [NeZero k] (ν : StochasticBandit k) (T : ℕ)
     {n : ℕ} (hn : budgetUsed k T ≤ n) :
