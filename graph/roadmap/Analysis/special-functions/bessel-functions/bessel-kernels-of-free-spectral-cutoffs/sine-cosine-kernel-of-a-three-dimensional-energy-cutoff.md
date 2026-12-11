@@ -1,0 +1,25 @@
+# Sine-cosine kernel of a three-dimensional energy cutoff
+
+Let $H_0=-\Delta$ on $L^2(\mathbb R^3)$ with domain $H^2(\mathbb R^3)$. If $\lambda>0$, its spectral projection onto $[0,\lambda)$ has radial convolution kernel
+
+$$K_\lambda(r)=\frac{\sin(r\sqrt\lambda)-r\sqrt\lambda\cos(r\sqrt\lambda)}{2\pi^2r^3}\qquad(r=|x-y|>0).$$
+
+For $\lambda\le0$ the projection is zero.
+
+## Depends on
+
+- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): use order and exponent two in the stated dimension, componentwise for complex functions.
+
+## Proof depends on
+
+- [Radial Bessel kernel of a free spectral cutoff](radial-bessel-kernel-of-a-free-spectral-cutoff.md): the Bessel order in dimension three is three halves.
+
+## Expansion
+
+Attach the elementary order-three-halves Bessel evaluation used to specialize (7.64) to dimension three on p. 204.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=216), 2nd ed., AMS Graduate Studies in Mathematics 157, §7.5, second elementary case following (7.64), p. 204, with the cutoff (7.63); §7.3, (7.31)–(7.32), p. 198.
