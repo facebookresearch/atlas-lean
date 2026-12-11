@@ -4,7 +4,12 @@ Iteration of piecewise affine maps of the natural numbers and of Fractran progra
 
 - [Collatz functions](collatz-functions.md)
 - [Fractran programs](fractran-programs.md)
-- [Uniform halting of Fractran programs is Π⁰₂-complete](uniform-halting-of-fractran-programs-is-pi02.md)
+- [Uniform halting for unary Turing machines](unary-machine-uniform-halting.md)
+- [Proof background for uniform halting of unary Turing machines](unary-uniform-halting-proof-background.md)
+- [Uniform halting of unary Turing machines is Π⁰₂-complete](unary-uniform-halting-completeness.md)
+- [The Fractran program of a unary Turing machine](fractran-program-of-a-unary-machine.md)
+- [Fractran simulation of a Turing machine step and of halting](fractran-simulation-of-configurations.md)
+- [Uniform halting of Fractran programs is Π⁰₂-complete](fractran-uniform-halting-completeness.md)
 - [The generalized Collatz problem is Π⁰₂-complete](the-generalized-collatz-problem-is-pi02-complete.md)
 - [Table](table.md)
 - [Residue](residue.md)

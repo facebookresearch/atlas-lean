@@ -21,7 +21,7 @@ The source also gives a canonical collection whose completeness is equivalent to
 
 - [Completeness of the collection is equivalent to completeness of its indexed places](is-additive-system-collection-iff.md)
 - [Completeness of the indexed places is equivalent to every integer trajectory reaching zero](is-additive-system-iff.md)
-- [Uniform halting of Fractran programs is $\Pi^0_2$-complete](../../../TheoryOfComputation/computability/generalized-collatz-problem/uniform-halting-of-fractran-programs-is-pi02.md)
+- [Uniform halting of Fractran programs is $\Pi^0_2$-complete](../../../TheoryOfComputation/computability/generalized-collatz-problem/fractran-uniform-halting-completeness.md)
 
 ## Expansion
 
