@@ -29,8 +29,12 @@ a path in $G$ with no repeated vertex, whose two distinct endpoints belong to $H
 internal vertices lie outside $H$. A path of length one qualifies only if its edge is not already
 in $H$.
 
-Source: Reinhard Diestel, *Graph Theory*, 6th ed., §1.3, p. 7
-([Chapter 1](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf)). -/
+Sources:
+- Reinhard Diestel, *Graph Theory*, 6th ed., §1.3, p. 7.
+- M. Dębski, J. Grytczuk, P. Naroski and M. Śleszyńska-Nowak, *Strongly Proper Connected
+  Coloring of Graphs*, [definition before Theorem 4](https://doi.org/10.1007/s00026-023-00676-w),
+  for ears meeting the preceding graph at their endpoints and partitioning the edges. Here the
+  ear is relative to a specified subgraph; a one-edge ear must be a new edge. -/
 structure Subgraph.IsOpenEar (H : G.Subgraph) {a b : V} (p : G.Walk a b) : Prop where
   isPath : p.IsPath
   distinct : a ≠ b
