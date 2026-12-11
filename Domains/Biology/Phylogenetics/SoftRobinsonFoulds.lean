@@ -50,17 +50,29 @@ its number of parents or on the number of children of a tree vertex. Unary tree 
 
 Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
 structure ClusterNetwork (X V : Type*) [Fintype V] [DecidableEq V] where
-  /-- The incoming neighbors of a vertex. -/
+  /-- The incoming neighbors of a vertex.
+
+  Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
   parents : V → Finset V
-  /-- The unique source of the network. -/
+  /-- The unique source of the network.
+
+  Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
   root : V
-  /-- Only the root has no incoming edge. -/
+  /-- Only the root has no incoming edge.
+
+  Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
   source_iff : ∀ v, parents v = ∅ ↔ v = root
-  /-- Directed edges from parents to children form no cycle. -/
+  /-- Directed edges from parents to children form no cycle.
+
+  Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
   acyclic : (Digraph.mk fun u v ↦ u ∈ parents v).IsAcyclic
-  /-- Taxa label exactly the vertices with no children, each once. -/
+  /-- Taxa label exactly the vertices with no children, each once.
+
+  Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
   label : X ≃ {v : V // ∀ w : V, v ∉ parents w}
-  /-- Every reticulation has exactly one outgoing edge. -/
+  /-- Every reticulation has exactly one outgoing edge.
+
+  Sources: Lu, Zhang and Leong (2017), “Concepts and notation”, doi:10.1186/s12864-017-3500-5. -/
   reticulation_child : ∀ v, 1 < (parents v).card → (univ.filter (fun w ↦ v ∈ parents w)).card = 1
 
 namespace ClusterNetwork
@@ -96,8 +108,7 @@ theorem switchedParents_isRootedTree {X V : Type*} [Fintype V] [DecidableEq V]
   have sub : ∀ a b, G.Adj a b → a ∈ N.parents b := by
     intro a b hab
     by_cases hb : b = N.root
-    · exfalso
-      simpa [G, switchedParents, hb] using hab
+    · simp [G, switchedParents, hb] at hab
     · have ha : a = (p ⟨b, hb⟩).val := by simpa [G, switchedParents, hb] using hab
       rw [ha]
       exact (p ⟨b, hb⟩).property

@@ -75,4 +75,13 @@ example : (∀ v, ((network 1).parents v).card ≤ 2) ∧
 -- vertex 2 unlabelled and childless. Removing it restores binary branching at the root.
 example : (network 3).displayingSwitchings.card = 2 := by decide
 
+-- The pair {0,1} appears after switching even though it is not a hard cluster.
+example : {0, 1} ∈ (network 3).softClusters ∧ {0, 1} ∉ (network 3).hardClusters := by decide
+
+example : hardRF (network 1) (network 3) = 1 := by
+  have h : ((network 1).hardClusters ∆ (network 3).hardClusters).card = 2 := by
+    rw [Finset.symmDiff_def]
+    decide
+  simp [hardRF, h]
+
 end DomainsTest.Biology.Phylogenetics.SoftRobinsonFoulds
