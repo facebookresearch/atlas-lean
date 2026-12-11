@@ -18,10 +18,11 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # The binary polar matrix in ordinary coordinate order
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.7, Exercise 16.8, p.
-342.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.8, Exercise 16.8, p. 342.
+The definition gives the binary recursion and the exercise asks for an explicit self-inverse
+matrix. Here the answer is a subset-incidence matrix in ordinary coordinate order.
 -/
 
 public section
@@ -37,10 +38,11 @@ For $t$ index bits, a subset $A$ of their positions denotes the zero-based integ
 $\sum_{i\in A}2^i$. This equivalence with addresses below $2^t$ uses bit zero as the least
 significant one and includes the empty address at $t=0$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.7, Exercise 16.8, p. 342
-(index convention). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.8, Exercise 16.8, p. 342.
+The exercise asks for an explicit matrix for the recursion. Here rows and columns use
+least-significant-bit-first subset addresses, also at depth zero. -/
 @[expose] noncomputable def address (t : ℕ) : Finset (Fin t) ≃ Fin (2 ^ t) := by
   let f (A : Finset (Fin t)) : Fin (2 ^ t) := ⟨∑ i ∈ A, 2 ^ i.val, by
     have h := Nat.geomSum_lt (by decide : 2 ≤ 2) (s := A.map Fin.valEmbedding) (n := t) (by
@@ -58,19 +60,22 @@ version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.7, Exerc
 For any subset $A$ of $t$ bit positions, the address sums the ordinary binary place values
 $2^i$ of its members.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.7, Exercise 16.8, p. 342 (explicit coordinates). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.8, Exercise 16.8, p. 342. The exercise asks for explicit matrix
+coordinates; here the integer address assigned to a subset is the sum of its binary place
+values. -/
 theorem address_val {t : ℕ} (A : Finset (Fin t)) : (address t A).val = ∑ i ∈ A, 2 ^ i.val := rfl
 
 /-- **Polar matrix in subset coordinates.**
 With $t$ binary index positions and entries in $\mathbb F_2$, the coefficient taking input
 row $A$ to output column $B$ is one precisely when $B\subseteq A$. The input acts on the left.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.7, Exercise 16.8, p. 342
-(entry formula). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.8, Exercise 16.8, p. 342.
+The book specifies the recursive row action and asks for explicit entries. Here the matrix
+entry is the indicator that the column subset is contained in the row subset. -/
 @[expose] def subsetMatrix (t : ℕ) : Matrix (Finset (Fin t)) (Finset (Fin t)) (ZMod 2) :=
   fun A B ↦ if B ⊆ A then 1 else 0
 
@@ -79,9 +84,11 @@ For every $t$, multiplying the binary polar matrix by itself gives the identity.
 at $(A,B)$ counts intermediate subsets modulo two. For a strict inclusion their number is a
 positive power of two, hence even; the diagonal count is one.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.7, Exercise 16.8, p. 342 (involution). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.8, Exercise 16.8, p. 342. The exercise asks for self-inversion.
+Here the square of the subset matrix is computed over the binary field by counting intermediate
+subsets modulo two. -/
 theorem subsetMatrix_mul_self (t : ℕ) : subsetMatrix t * subsetMatrix t = 1 := by
   classical
   ext A B
@@ -107,10 +114,11 @@ For word length $2^t$, label both matrix axes by the ordinary integers below tha
 Read the set of one-bit positions in each integer using the inverse of `address`; the row and
 column ordering is the same.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.7, Exercise 16.8, p.
-342. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.8, Exercise 16.8, p. 342.
+The book defines a row-vector recursion and asks for its matrix. Here both axes are reindexed
+by ordinary integers using the same subset address map. -/
 noncomputable def polarMatrix (t : ℕ) : Matrix (Fin (2 ^ t)) (Fin (2 ^ t)) (ZMod 2) :=
   (subsetMatrix t).submatrix (address t).symm (address t).symm
 
@@ -118,9 +126,11 @@ noncomputable def polarMatrix (t : ℕ) : Matrix (Fin (2 ^ t)) (Fin (2 ^ t)) (ZM
 For subsets $A,B$ of $t$ bit positions, the matrix entry from binary address $A$ to binary
 address $B$ tests containment of $B$ in $A$. It does not test the reverse inclusion.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.7, Exercise 16.8, p. 342. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.8, Exercise 16.8, p. 342. The exercise asks for explicit
+entries; here the flat matrix at the addresses of A and B tests B⊆A for the input-on-the-left
+convention. -/
 theorem polarMatrix_entry {t : ℕ} (A B : Finset (Fin t)) :
     polarMatrix t (address t A) (address t B) = if B ⊆ A then 1 else 0 := by
   simp [polarMatrix, subsetMatrix, Matrix.submatrix]
@@ -130,9 +140,11 @@ For integers $a,b<2^t$ representing an input row and an output column, the coeff
 if each bit set in $b$ is also set at the same position in $a$. No reversal of the $t$ bits is
 applied when reading either integer.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.7, Exercise 16.8, p. 342 (numerical entry formula). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.8, Exercise 16.8, p. 342. The exercise asks for an explicit
+polar matrix. Here the entry test is expressed using set bits of the two ordinary indices,
+without a bit-reversal permutation. -/
 theorem polarMatrix_testBit {t : ℕ} (a b : Fin (2 ^ t)) :
     polarMatrix t a b = if ∀ i : Fin t, b.val.testBit i → a.val.testBit i then 1 else 0 := by
   have mem (s : Finset (Fin t)) (i : Fin t) : (address t s).val.testBit i ↔ i ∈ s := by
@@ -153,9 +165,11 @@ theorem polarMatrix_testBit {t : ℕ} (a b : Fin (2 ^ t)) :
 For every length $2^t$ the binary matrix in ordinary index order squares to one and is its
 own matrix inverse over $\mathbb F_2$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.7, Exercise 16.8, p. 342. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.8, Exercise 16.8, p. 342. The exercise asks to prove the matrix
+is self-inverse. Here in flat binary coordinates its square is the identity and hence its
+inverse is the matrix itself. -/
 theorem polarMatrix_involution (t : ℕ) :
     polarMatrix t * polarMatrix t = 1 ∧ (polarMatrix t)⁻¹ = polarMatrix t := by
   suffices h : polarMatrix t * polarMatrix t = 1 from ⟨h, Matrix.inv_eq_right_inv h⟩
@@ -166,9 +180,11 @@ theorem polarMatrix_involution (t : ℕ) :
 For a depth-$t+1$ word, the selector $b=0$ addresses its first half and $b=1$ its second
 half. At within-half address $i<2^t$, the resulting address is $i+b2^t$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320. The source splits the input word
+into two halves. Here the address equivalence implements that split by adding b·2^t to a
+within-half address. -/
 @[expose] def half (t : ℕ) : Fin 2 × Fin (2 ^ t) ≃ Fin (2 ^ (t + 1)) :=
   finProdFinEquiv.trans (finCongr (pow_succ' 2 t).symm)
 
@@ -192,10 +208,11 @@ For within-half row $i$ and column $j$, selectors $b,c$ determine the two halves
 of size $2^{t+1}$. Its upper-right block is zero; each of the other three blocks is the
 size-$2^t$ matrix in its original order.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.7, Exercise 16.8, p.
-342. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.8, Exercise 16.8, p. 342.
+The definition gives the recursion and the exercise asks for its matrix. Here the high address
+bit yields an upper-right zero block and three copies of the smaller matrix. -/
 theorem half_entry (t : ℕ) (b c : Fin 2) (i j : Fin (2 ^ t)) :
     polarMatrix (t + 1) (half t (b, i)) (half t (c, j)) =
       if c ≤ b then polarMatrix t i j else 0 := by
@@ -242,10 +259,12 @@ transform equals row-vector multiplication by the binary matrix having entry one
 when all set bits in the column index also occur in the row index, numbering positions from
 zero.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.7, Exercise 16.8, p.
-342. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.8, Exercise 16.8, p. 342.
+The book defines the transform recursively and asks for an explicit matrix description. Here
+its ordinary-order subset matrix is proved to act by that recursion, with the added identity
+base at length one. -/
 theorem transform_eq_vecMul (t : ℕ) (z : Fin (2 ^ t) → ZMod 2) :
     transform t z = z ᵥ* polarMatrix t := by
   induction t with
@@ -271,9 +290,11 @@ At length two, identify false and true with zero and one in the binary field. Th
 matrix action then agrees with `InformationTheory.PolarTransform.polarBits` on every input:
 the lower output is XOR and the upper output is the retained second bit.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320. The book gives the two-symbol
+binary-field base case. Here the corresponding row-vector action is identified with a Boolean
+XOR-and-retain implementation. -/
 theorem polarMatrix_pair (u v : Bool) :
     let w := InformationTheory.PolarTransform.polarBits (u, v)
     (![(u.toNat : ZMod 2), (v.toNat : ZMod 2)] : Fin 2 → ZMod 2) ᵥ* polarMatrix 1 =
@@ -287,9 +308,11 @@ theorem polarMatrix_pair (u v : Bool) :
 For every depth $t$ and binary input word $z$ of length $2^t$, two applications of the same
 recursive map recover $z$ without reordering its coordinates.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.7, Exercise 16.8, p. 342. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §16.8, Exercise 16.8, p. 342. The exercise asks for self-inversion
+of the matrix; here applying the recursive transform twice recovers the flat word at every
+depth. -/
 theorem transform_twice (t : ℕ) (z : Fin (2 ^ t) → ZMod 2) : transform t (transform t z) = z := by
   rw [transform_eq_vecMul, transform_eq_vecMul, Matrix.vecMul_vecMul, (polarMatrix_involution t).1,
     Matrix.vecMul_one]
