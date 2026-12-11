@@ -2501,6 +2501,7 @@
   "CSLibExt/Logics/Epistemic/QuantifiedAnnouncementsCommonKnowledge": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "WantedExt/Logic/RandomFunctionalPigeonholeResolutionWanted": {"to": "Logic/proof-theory", "title": "Resolution Tradeoffs Lifting and QBF"},
   "WantedExt/Logic/RegularSafetyPropertyWanted": {"to": "Logic/temporal-logic", "title": "Probabilistic model checking"},
+  "WantedExt/Logic/ResolutionRefutationWanted": {"to": "Logic/propositional-logic", "title": "Craig interpolation"},
   "WantedExt/Logic/ScalarPresburgerArithmeticWanted": {"to": "Logic/model-theory", "title": "Undecidable theories"},
   "WantedExt/Logic/StepwiseRemovalWanted": {"to": "Logic/modal-logic", "title": "Modal logics of model change"},
   "WantedExt/Logic/StrategyLogicImperfectInformationWanted": {"to": "Logic/temporal-logic", "title": "Strategy logic"},
