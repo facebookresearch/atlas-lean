@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.Moments.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -130,5 +131,36 @@ theorem summable_binary_renewal_iff {a r : ℕ → ℝ} {A L : ℝ}
       summable_geometric_iff_norm_lt_one.mp hgeom
   · intro h
     exact (hasSum_binary_renewal_of_geometric ha hg h hr.hasSum).summable
+
+/-- **Abel residue of the geometric part of the binary renewal transform.**
+Let `ν > 0`, `2 L(ν) = 1`, let `L` have derivative `d < 0` at `ν`, and let `A` be continuous
+at `ν`. As `h` decreases to zero, `h/(ν+h)` times the geometric sum
+`A(ν+h) L(ν+h)/(1-2L(ν+h))` tends to `-A(ν)/(4νd)`.
+Sources: Louhichi and Ycart, arXiv:1307.0343, equations (3.5) and (3.9); geometric part only. -/
+theorem tendsto_binary_renewal_residue {A L : ℝ → ℝ} {ν d : ℝ} (hν : 0 < ν)
+    (hroot : 2 * L ν = 1) (hL : HasDerivAt L d ν) (hd : d < 0) (hA : ContinuousAt A ν) :
+    Tendsto (fun h : ℝ => h / (ν + h) * (A (ν + h) * L (ν + h) / (1 - 2 * L (ν + h))))
+      (𝓝[>] 0) (𝓝 (-A ν / (4 * ν * d))) := by
+  let D (h : ℝ) := h⁻¹ * (L (ν + h) - L ν)
+  have hD : Tendsto D (𝓝[>] 0) (𝓝 d) := hL.tendsto_slope_zero_right
+  have hshift : Tendsto (fun h : ℝ => ν + h) (𝓝[>] 0) (𝓝 ν) := by
+    simpa only [add_zero] using tendsto_const_nhds.add
+      (nhdsWithin_le_nhds : Tendsto (fun h : ℝ => h) (𝓝[>] 0) (𝓝 0))
+  have hquot := ((hA.tendsto.comp hshift).mul (hL.continuousAt.tendsto.comp hshift)).neg.div
+    (hshift.mul (tendsto_const_nhds.mul hD)) (mul_ne_zero hν.ne' (mul_ne_zero two_ne_zero hd.ne))
+  have hval : -(A ν * L ν) / (ν * (2 * d)) = -A ν / (4 * ν * d) := by
+    rw [show L ν = 1 / 2 by linarith]
+    ring
+  rw [← hval]
+  refine hquot.congr' ?_
+  filter_upwards [self_mem_nhdsWithin (s := Ioi 0), hD.eventually_ne hd.ne] with h hh hdiff
+  change -(A (ν + h) * L (ν + h)) / ((ν + h) * (2 * D h)) = _
+  have hh' : 0 < h := hh
+  have hdelta : L (ν + h) - L ν ≠ 0 := fun e => hdiff (by simp [D, e])
+  have hden : 1 - 2 * L (ν + h) ≠ 0 := fun e => hdelta (by linarith)
+  dsimp [D]
+  have hhalf : L ν = 1 / 2 := by linarith
+  rw [hhalf] at hdelta ⊢
+  field_simp [hh'.ne', hdelta, hden, (add_pos hν hh').ne'] <;> ring
 
 end ProbabilityTheory

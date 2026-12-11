@@ -85,7 +85,7 @@ theorem mean_population_eq [MeasurableSpace Ω] {μ : Measure Ω} [IsProbability
     measurable_const.indicator (hme n v)
   have hv (n : ℕ) (v : Fin n → Bool) : μ (event n v) =
       μ {ω | birthDate T (List.replicate (n + 1) false) ω ≤ t} := by
-    simpa only [List.length_cons, List.length_ofFn] using
+    simpa only [event, preimage, mem_Iic, List.length_cons, List.length_ofFn] using
       (hs (false :: List.ofFn v)).measure_mem_eq (s := Iic (t : ℝ)) measurableSet_Iic
   change (∫⁻ ω, 1 + ∑' n : ℕ, ∑ v : Fin n → Bool, (event n v).indicator 1 ω ∂μ) = _
   rw [lintegral_add_left measurable_const, lintegral_tsum]
@@ -128,7 +128,7 @@ theorem mean_population_le_exp [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabi
   rw [mean_population_eq hm hs, ENNReal.ofReal_mul (exp_pos _).le,
     ENNReal.ofReal_tsum_of_nonneg (fun _ => mul_nonneg (by positivity) mgf_nonneg) hg.2,
     ← ENNReal.tsum_mul_left]
-  apply add_le_add_left
+  refine add_le_add le_rfl ?_
   apply tsum_le_tsum
   intro n
   have h := measure_le_le_exp_mul_mgf (X := S n) (t : ℝ) (neg_nonpos.mpr hg.1.le) (hi n)
@@ -182,7 +182,7 @@ theorem characteristic_of_geometric_lineage [MeasurableSpace Ω] {μ : Measure �
   · by_contra! h
     have he := hcont.eventually (Iio_mem_nhds h)
     have hleft := (hcrit.and he).filter_mono (nhdsWithin_le_nhds (s := Iio ν))
-    obtain ⟨g, hg, hlt, hbelow⟩ := (hleft.and eventually_mem_nhdsWithin).exists
+    obtain ⟨g, ⟨hg, hlt⟩, hbelow⟩ := (hleft.and eventually_mem_nhdsWithin).exists
     exact (not_lt_of_ge (hab.1 (hg.mpr hlt))) hbelow
 
 /-- **Independent-lifetime characteristic equation.**
@@ -255,8 +255,9 @@ theorem nextLineageLaw_Iic (P : Kernel ℝ (ℝ × ℝ)) (K : Kernel ℝ ℝ) (u
     change u + s ≤ t ↔ s ≤ t - u
     constructor <;> intro h <;> linarith
   have hu : Measurable (fun s : ℝ => u + s) := by fun_prop
-  rw [nextLineageLaw, Measure.map_apply hu measurableSet_Iic,
-    hset, Measure.bind_apply measurableSet_Iic (K.measurable.comp measurable_fst).aemeasurable]
+  rw [nextLineageLaw, Measure.map_apply hu measurableSet_Iic, hset]
+  exact Measure.bind_apply measurableSet_Iic (f := fun d : ℝ × ℝ => K d.1)
+    (K.measurable.comp measurable_fst).aemeasurable
 
 /-- **Conditional Laplace recursion.** For daughter-pair and residual birth-time kernels `P,K`,
 real `u,g`, the nonnegative Laplace integral for the next birth is `exp(-g u)` times the
@@ -271,7 +272,7 @@ theorem laplace_nextLineageLaw (P : Kernel ℝ (ℝ × ℝ)) (K : Kernel ℝ ℝ
   have hu : Measurable (fun s : ℝ => u + s) := by fun_prop
   rw [nextLineageLaw, lintegral_map hf hu]
   simp only [mul_add, exp_add, ENNReal.ofReal_mul (exp_pos _).le]
-  rw [lintegral_const_mul _ hf, Measure.lintegral_bind
+  rw [lintegral_const_mul _ hf, Measure.lintegral_bind (μ := fun d : ℝ × ℝ => K d.1)
     (K.measurable.comp measurable_fst).aemeasurable hf.aemeasurable]
 
 end BifurcatingPopulation
