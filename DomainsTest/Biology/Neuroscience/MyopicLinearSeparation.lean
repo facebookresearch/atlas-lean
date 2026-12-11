@@ -20,8 +20,8 @@ namespace MyopicControlTest
 
 -- With unit gain, mismatch, penalty and mean, the optimizer is −1/2, not −1.
 example : linearFeedback (n := 1) (m := 1) 1 0 1 1 (fun _ ↦ 1) 0 = -1 / 2 := by
-  norm_num [linearFeedback, Cslib.MachineLearning.LeastSquares.ridgeEstimate, Matrix.inv_subsingleton,
-    Matrix.mulVec, dotProduct, Fin.sum_univ_one, Ring.inverse_eq_inv]
+  norm_num [linearFeedback, Matrix.inv_subsingleton, Matrix.mulVec, Matrix.mul_apply, dotProduct,
+    Fin.sum_univ_one, Ring.inverse_eq_inv]
 
 -- The actual one-step cost at the optimum, including the nonzero squared mean mismatch.
 example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] :

@@ -7,9 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.MachineLearning.Regression.LeastSquares
 public import MathlibExt.Probability.Moments.CovarianceMatrix
 public import Mathlib.LinearAlgebra.Matrix.Trace
+import MathlibExt.ControlTheory.LQR.FiniteHorizon
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -19,16 +19,14 @@ import Mathlib.Tactic.Ring
 The control matches the controlled and target *increments at the same state*, not the distance
 from an independently evolving target trajectory. Common additive process noise cancels in this
 comparison. For linear increments the posterior covariance contributes an additive constant to
-the cost; the remaining optimization is ridge regression at the posterior mean.
+the cost; the remaining optimization is a one-stage quadratic control problem at the state mean.
 -/
 
 @[expose] public section
 
 namespace MyopicControl
 
-open MeasureTheory ProbabilityTheory Matrix Cslib.MachineLearning.LeastSquares
-
-variable {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ}
+open MeasureTheory ProbabilityTheory Matrix
 
 /-- **One-step dynamics cost.** For a posterior law `P`, controlled and target increments `F ω u`
 and `G ω` in `ℝⁿ` evaluated at the same state, control `u ∈ ℝᵐ` and penalty weight `γ`, the cost
@@ -38,8 +36,8 @@ an integrable squared mismatch and `γ > 0`.
 
 Sources: D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Computational Biology
 15(3) (2019), e1006854, Eq. (5). https://doi.org/10.1371/journal.pcbi.1006854 -/
-noncomputable def cost (P : Measure Ω) (F : Ω → (Fin m → ℝ) → Fin n → ℝ)
-    (G : Ω → Fin n → ℝ) (γ : ℝ) (u : Fin m → ℝ) : ℝ :=
+noncomputable def cost {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} (P : Measure Ω)
+    (F : Ω → (Fin m → ℝ) → Fin n → ℝ) (G : Ω → Fin n → ℝ) (γ : ℝ) (u : Fin m → ℝ) : ℝ :=
   (∫ ω, ∑ i, (F ω u i - G ω i) ^ 2 ∂P) + γ * (u ⬝ᵥ u)
 
 /-- **Linear myopic feedback.** For real state matrices `A,T` of size `n × n`, an `n × m`
@@ -50,9 +48,9 @@ the regularized Gram matrix invertible. The coefficient here is obtained by mini
 Sources: D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Computational Biology
 15(3) (2019), e1006854, Theorem 1, Eqs. (5)–(9); normalization derived here from Eq. (5).
 https://doi.org/10.1371/journal.pcbi.1006854 -/
-noncomputable def linearFeedback (A T : Matrix (Fin n) (Fin n) ℝ)
+noncomputable def linearFeedback {n m : ℕ} (A T : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin m) ℝ) (γ : ℝ) (μ : Fin n → ℝ) : Fin m → ℝ :=
-  ridgeEstimate B (-((A - T) *ᵥ μ)) γ
+  -(((γ • 1 + Bᵀ * B)⁻¹ * Bᵀ * (A - T)) *ᵥ μ)
 
 /-- **Feedback for the null-control linearization.** Given the null-control and target increments
 `f ω,G ω ∈ ℝⁿ` and the `n × m` control Jacobian `B ω` at null control, use `f ω + B ω u` as
@@ -63,15 +61,14 @@ the integral and matrix inverse are totalized by zero outside their respective d
 
 Sources: D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Computational Biology
 15(3) (2019), e1006854, Eqs. (10)–(12). https://doi.org/10.1371/journal.pcbi.1006854 -/
-noncomputable def linearizedFeedback (P : Measure Ω) (f G : Ω → Fin n → ℝ)
-    (B : Ω → Matrix (Fin n) (Fin m) ℝ) (γ : ℝ) : Fin m → ℝ :=
+noncomputable def linearizedFeedback {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} (P : Measure Ω)
+    (f G : Ω → Fin n → ℝ) (B : Ω → Matrix (Fin n) (Fin m) ℝ) (γ : ℝ) : Fin m → ℝ :=
   let gram := Matrix.of fun i j ↦ ∫ ω, ((B ω)ᵀ * B ω) i j ∂P
   let cross := fun i ↦ ∫ ω, ((B ω)ᵀ *ᵥ (f ω - G ω)) i ∂P
-  -((gram + γ • 1)⁻¹ *ᵥ cross)
+  Neg.neg ((γ • 1 + gram)⁻¹ *ᵥ cross)
 
-variable {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → Fin n → ℝ}
-
-private theorem mean_row {k : ℕ} (D : Matrix (Fin k) (Fin n) ℝ)
+private theorem mean_row {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ} {P : Measure Ω}
+    {X : Ω → Fin n → ℝ} (D : Matrix (Fin k) (Fin n) ℝ)
     (hX : ∀ j, Integrable (fun ω ↦ X ω j) P) (i : Fin k) :
     (∫ ω, (D *ᵥ X ω) i ∂P) = (D *ᵥ CDIS.meanVector (fun j ω ↦ X ω j) P) i := by
   change (∫ ω, ∑ j, D i j * X ω j ∂P) = ∑ j, D i j * ∫ ω, X ω j ∂P
@@ -81,40 +78,41 @@ private theorem mean_row {k : ℕ} (D : Matrix (Fin k) (Fin n) ℝ)
 /-- **Linear cost decomposition.** For a probability law `P`, a state `X ∈ ℝⁿ` with each
 coordinate in `L²(P)`, real `n × n` matrices `A,T`, a real `n × m` matrix `B`, any real penalty
 `γ` and control `u ∈ ℝᵐ`, let `D = A − T`, `μ = E[X]`, `Σ = Cov(X)`. The one-step cost for
-`AX + Bu` against `TX` is `tr(DᵀDΣ) + ‖Dμ + Bu‖² + γ‖u‖²`. The last two terms are the ridge
-objective with response `−Dμ`; in particular the squared mean mismatch is retained.
+`AX + Bu` against `TX` is `tr(DᵀDΣ) + ‖Dμ + Bu‖² + γ‖u‖²`. In particular, the square of the
+mean mismatch contributes to the cost even with zero state covariance.
 
 Sources: D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Computational Biology
 15(3) (2019), e1006854, Eqs. (5)–(8); the full constant term is derived here from Eq. (5).
 https://doi.org/10.1371/journal.pcbi.1006854 -/
-theorem linear_cost_eq (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P)
+theorem linear_cost_eq {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : Ω → Fin n → ℝ} (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P)
     (A T : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) (γ : ℝ) (u : Fin m → ℝ) :
     let D := A - T
     let μ := CDIS.meanVector (fun i ω ↦ X ω i) P
-    let Σ := CDIS.covMatrix (fun i ω ↦ X ω i) P
+    let S := CDIS.covMatrix (fun i ω ↦ X ω i) P
+    let e := D *ᵥ μ + B *ᵥ u
     cost P (fun ω v ↦ A *ᵥ X ω + B *ᵥ v) (fun ω ↦ T *ᵥ X ω) γ u =
-      (Dᵀ * D * Σ).trace + ridge B (-(D *ᵥ μ)) γ u := by
-  intro D μ Σ
+      (Dᵀ * D * S).trace + (e ⬝ᵥ e) + γ * (u ⬝ᵥ u) := by
+  intro D μ S e
   let Y (i : Fin n) (ω : Ω) := (D *ᵥ X ω) i
   let b := B *ᵥ u
   have hY (i) : MemLp (Y i) 2 P :=
     memLp_finsetSum _ fun j _ ↦ (hX j).const_mul (D i j)
   have hZ (i) : MemLp (fun ω ↦ Y i ω + b i) 2 P := (hY i).add (memLp_const _)
-  have hrow (i) : (∫ ω, (Y i ω + b i) ^ 2 ∂P) =
-      D i ⬝ᵥ (Σ *ᵥ D i) + ((D *ᵥ μ) i + b i) ^ 2 := by
+  have hrow (i) : (∫ ω, (Y i ω + b i) ^ 2 ∂P) = D i ⬝ᵥ (S *ᵥ D i) + e i ^ 2 := by
     have h := variance_eq_sub (hZ i)
     change variance (fun ω ↦ Y i ω + b i) P = (∫ ω, (Y i ω + b i) ^ 2 ∂P) -
       (∫ ω, Y i ω + b i ∂P) ^ 2 at h
-    rw [variance_add_const (hY i).aestronglyMeasurable, integral_add (hY i |>.integrable one_le_two)
-      (integrable_const _)] at h
+    rw [variance_add_const (hY i).aestronglyMeasurable,
+      integral_add ((hY i).integrable one_le_two) (integrable_const _)] at h
     have hmean : (∫ ω, Y i ω ∂P) = (D *ᵥ μ) i :=
       mean_row D (fun j ↦ (hX j).integrable one_le_two) i
-    have hvar : D i ⬝ᵥ (Σ *ᵥ D i) = variance (Y i) P := CDIS.dotProduct_covMatrix_mulVec hX _
+    have hvar : D i ⬝ᵥ (S *ᵥ D i) = variance (Y i) P := CDIS.dotProduct_covMatrix_mulVec hX _
     rw [hmean] at h
     rw [hvar]
-    simpa using (sub_eq_iff_eq_add.mp h.symm)
-  have htrace : (Dᵀ * D * Σ).trace = ∑ i, D i ⬝ᵥ (Σ *ᵥ D i) := by
-    rw [← trace_mul_cycle D Σ Dᵀ, Matrix.mul_assoc]
+    simpa [e, b] using (sub_eq_iff_eq_add.mp h.symm)
+  have htrace : (Dᵀ * D * S).trace = ∑ i, D i ⬝ᵥ (S *ᵥ D i) := by
+    rw [← trace_mul_cycle D S Dᵀ, Matrix.mul_assoc]
     rfl
   have hdiff (ω : Ω) (i : Fin n) : (A *ᵥ X ω + B *ᵥ u) i - (T *ᵥ X ω) i = Y i ω + b i := by
     simp only [Y, D, b, sub_mulVec, Pi.sub_apply, Pi.add_apply]
@@ -123,12 +121,8 @@ theorem linear_cost_eq (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P)
   simp_rw [hdiff]
   rw [integral_finsetSum _ fun i _ ↦ (hZ i).integrable_sq]
   simp_rw [hrow]
-  rw [Finset.sum_add_distrib, htrace, ridge, rss_eq_sum, ← add_assoc]
-  congr 2
-  apply Finset.sum_congr rfl
-  intro i _
-  change ((D *ᵥ μ) i + b i) ^ 2 = (-(D *ᵥ μ) i - b i) ^ 2
-  ring
+  rw [Finset.sum_add_distrib, htrace]
+  simp only [sq, dotProduct]
 
 /-- **Separation for linear myopic control.** Under any probability law `P`, let the `n` real
 state coordinates be square-integrable. For controlled increment `AX + Bu`, target increment `TX`,
@@ -139,18 +133,48 @@ Thus the minimizer exists, is unique, and uses the state law only through its me
 Sources: D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Computational Biology
 15(3) (2019), e1006854, Theorem 1 and Eqs. (5)–(9); the minimizing coefficient is derived here
 from Eq. (5). https://doi.org/10.1371/journal.pcbi.1006854 -/
-theorem isMinOn_linear_cost_iff (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P)
+theorem isMinOn_linear_cost_iff {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : Ω → Fin n → ℝ} (hX : ∀ i, MemLp (fun ω ↦ X ω i) 2 P)
     (A T : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) {γ : ℝ} (hγ : 0 < γ)
     (u : Fin m → ℝ) :
     IsMinOn (cost P (fun ω v ↦ A *ᵥ X ω + B *ᵥ v) (fun ω ↦ T *ᵥ X ω) γ) Set.univ u ↔
       u = linearFeedback A T B γ (CDIS.meanVector (fun i ω ↦ X ω i) P) := by
+  let D := A - T
+  let μ := CDIS.meanVector (fun i ω ↦ X ω i) P
+  let R : Matrix (Fin m) (Fin m) ℝ := γ • 1
+  let H := R + Bᵀ * B
+  let k := (H⁻¹ * Bᵀ * D) *ᵥ μ
+  let J := cost P (fun ω v ↦ A *ᵥ X ω + B *ᵥ v) (fun ω ↦ T *ᵥ X ω) γ
+  let c := (Dᵀ * D * CDIS.covMatrix (fun i ω ↦ X ω i) P).trace +
+    μ ⬝ᵥ (ControlTheory.riccatiStep D B 1 0 R *ᵥ μ)
+  have hR : R.PosDef := PosDef.one.smul hγ
+  have hH : H.PosDef := by
+    simpa only [H, Matrix.mul_one] using
+      (ControlTheory.posDef_R_add_transpose_mul_mul (B := B) PosSemidef.one hR)
+  have hJ (v) : J v = c + (v + k) ⬝ᵥ (H *ᵥ (v + k)) := by
+    have h := ControlTheory.complete_square (A := D) (B := B) PosSemidef.one PosSemidef.zero hR μ v
+    simp only [zero_mulVec, dotProduct_zero, zero_add, one_mulVec, Matrix.mul_one] at h
+    have hv : v ⬝ᵥ (R *ᵥ v) = γ * (v ⬝ᵥ v) := by
+      simp only [R, smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul]
+    rw [hv] at h
+    change cost P _ _ γ v = _
+    rw [linear_cost_eq hX A T B γ]
+    dsimp only [c, k, H]
+    linarith only [h]
+  change IsMinOn J Set.univ u ↔ u = -k
   rw [isMinOn_univ_iff]
-  simp_rw [linear_cost_eq hX A T B γ, add_le_add_iff_left]
+  have hopt : J (-k) = c := by simp [hJ]
   constructor
   · intro h
-    exact eq_ridgeEstimate_of_ridge_le B _ hγ (h _)
+    by_contra hne
+    have hn : u + k ≠ 0 := fun hzero ↦ hne (eq_neg_of_add_eq_zero_left hzero)
+    have hp : 0 < (u + k) ⬝ᵥ (H *ᵥ (u + k)) := by simpa using hH.dotProduct_mulVec_pos hn
+    have hle := h (-k)
+    rw [hJ u, hopt] at hle
+    linarith
   · rintro rfl v
-    exact ridge_le_ridgeEstimate B _ hγ v
+    rw [hopt, hJ]
+    exact le_add_of_nonneg_right (by simpa using hH.posSemidef.dotProduct_mulVec_nonneg (v + k))
 
 /-- **Constant-Jacobian specialization.** For any probability law `P`, integrable real state
 coordinates `X`, real `n × n` matrices `A,T`, a real `n × m` matrix `B` and real `γ`, the
@@ -160,7 +184,8 @@ linear feedback at `E[X]`. This identity of totalized formulas does not require 
 Sources: D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Computational Biology
 15(3) (2019), e1006854, Eqs. (5)–(12); specialization derived here.
 https://doi.org/10.1371/journal.pcbi.1006854 -/
-theorem linearizedFeedback_linear (hX : ∀ i, Integrable (fun ω ↦ X ω i) P)
+theorem linearizedFeedback_linear {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : Ω → Fin n → ℝ} (hX : ∀ i, Integrable (fun ω ↦ X ω i) P)
     (A T : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) (γ : ℝ) :
     linearizedFeedback P (fun ω ↦ A *ᵥ X ω) (fun ω ↦ T *ᵥ X ω) (fun _ ↦ B) γ =
       linearFeedback A T B γ (CDIS.meanVector (fun i ω ↦ X ω i) P) := by
@@ -170,6 +195,6 @@ theorem linearizedFeedback_linear (hX : ∀ i, Integrable (fun ω ↦ X ω i) P)
     funext i
     simp only [← sub_mulVec, mulVec_mulVec]
     exact mean_row _ hX i
-  simp only [linearizedFeedback, linearFeedback, ridgeEstimate, hg, hc, mulVec_neg]
+  simp only [linearizedFeedback, linearFeedback, hg, hc, ← mulVec_mulVec]
 
 end MyopicControl
