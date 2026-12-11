@@ -1,6 +1,6 @@
 # Maximal geodesics and smooth dependence on initial data
 
-Let $(M,g)$ be a Riemannian manifold with its Levi–Civita connection. A geodesic is a curve $\gamma:I\to M$ on an interval $I$ whose velocity is parallel along it: $D\dot\gamma/dt=\nabla_{\dot\gamma}\dot\gamma=0$. For every $p\in M$ and every $v\in T_pM$ there is a unique geodesic $\gamma_v$ with $\gamma_v(0)=p$ and $\dot\gamma_v(0)=v$ whose domain is the largest possible, that is, cannot be extended: the maximal geodesic with these initial conditions.
+Let $(M,g)$ be a Riemannian manifold with its Levi–Civita connection. A geodesic is a curve $\gamma:I\to M$ on an interval $I$ whose velocity is parallel along it: $D\dot\gamma/dt=\nabla_{\dot\gamma}\dot\gamma=0$. For every $p\in M$ and every $v\in T_pM$ there is a unique geodesic $\gamma_v$ with $\gamma_v(0)=p$ and $\dot\gamma_v(0)=v$ that no geodesic with the same initial conditions extends to a larger domain: the maximal geodesic with these initial conditions.
 
 The trajectories of the geodesic vector field on $TM$ are exactly the velocity lifts $t\mapsto(\gamma(t),\dot\gamma(t))$ of geodesics. Its maximal flow is smooth on its open domain in $\mathbb R\times TM$.
 

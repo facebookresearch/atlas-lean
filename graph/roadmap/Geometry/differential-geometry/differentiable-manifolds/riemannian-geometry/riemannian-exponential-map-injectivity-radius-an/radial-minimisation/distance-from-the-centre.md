@@ -2,7 +2,7 @@
 
 Let $(M,g)$ be a connected Riemannian manifold with its Levi–Civita connection. For each $p\in M$ there are an open neighbourhood $W$ of $p$ and a number $\epsilon>0$ such that $\exp_p$ maps $B_\epsilon(0)\subset T_pM$ diffeomorphically onto an open normal neighbourhood containing $W$. For $q\in W$, let $v\in B_\epsilon(0)$ satisfy $\exp_p(v)=q$. The radial geodesic $\gamma(t)=\exp_p(tv)$, $0\le t\le1$, is the unique geodesic of length less than $\epsilon$ joining $p$ and $q$ (with this parameter interval).
 
-Every piecewise smooth path $\omega$ from $p$ to $q$ in $M$ has $L(\gamma)\le L(\omega)$, with equality only if their images coincide. In particular $d_g(p,q)=L(\gamma)=\lVert v\rVert_p$, where $d_g$ is the infimum of the lengths of piecewise smooth paths. This comparison is for $q\in W$, not for all endpoints in an arbitrary normal ball.
+Every piecewise smooth path $\omega$ from $p$ to $q$ in $M$ has $L(\gamma)\le L(\omega)$, with equality only if their images coincide. In particular $d_g(p,q)=L(\gamma)=\lVert v\rVert_p$, where $d_g$ is the infimum of the lengths of piecewise smooth paths.
 
 ## Depends on
 
