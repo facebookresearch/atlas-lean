@@ -29,7 +29,8 @@ summand, states $4$ through $7$ add it, and states $8$ through $12$ compact the 
 work symbols.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(b),
-printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
+which asks for a Turing machine computing $1^n01^m\mapsto1^{mn}$; this machine is defined here.
 Symbol $0$ is blank; symbols $1$ and $2$ encode the input bits zero and one, respectively. -/
 def unaryMultiplier : Machine where
   extraSymbols := 3
@@ -255,8 +256,9 @@ the origin. For each integer position $i$, the cell contains a one if $0 \le i <
 otherwise. If either block is empty, the entire final tape is blank.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(b),
-printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The result is compared to the entire initial tape of the unary answer, without any decoding. -/
+printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
+which asks for such a machine; its correctness is proved here. The result is compared to the
+entire initial tape of the unary answer, without any decoding. -/
 theorem unaryMultiplier_correct (n m : ℕ) :
     ∃ t, run unaryMultiplier (List.replicate n true ++ false :: List.replicate m true) t =
       {initial unaryMultiplier (List.replicate (n * m) true) with state := 1} := by
