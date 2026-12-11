@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Probability.PMF
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Probability mass functions: uniform distributions and coin fixing
@@ -70,5 +71,26 @@ theorem exists_mem_support_bind_apply_le {α β : Type*} (p : PMF α) (f : α �
             (hlt a ha)
       _ = (p.bind f) b := by rw [ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul]
   exact lt_irrefl _ this
+
+/-- **Independent uniform samples from finite sets.**
+For a finite index set and nonempty finite outcome sets $S_i$, the uniform distribution on
+families with $x_i\in S_i$ assigns each family the product of its coordinate probabilities.
+Its support consists exactly of the families satisfying all coordinate restrictions.
+
+Source: Assadi and Yazdanyar, [arXiv:2502.17629v1, §3, Theorem 2 and Lemma 3.3, pp. 5–6](https://arxiv.org/pdf/2502.17629v1#page=5),
+use uniform fixed-cardinality color subsets conditional on the chosen list sizes. The finite
+product formula for arbitrary nonempty outcome sets is the generalization proved here. -/
+theorem uniformPiFinset {ι : Type*} [Fintype ι] {α : ι → Type*}
+    (s : (i : ι) → Finset (α i)) (hs : ∀ i, (s i).Nonempty) :
+    ∃ μ : _root_.PMF ((i : ι) → α i),
+      (∀ a, μ a = ∏ i, uniformOfFinset (s i) (hs i) (a i)) ∧
+      ∀ a, a ∈ μ.support ↔ ∀ i, a i ∈ s i := by
+  classical
+  have ne := Fintype.piFinset_nonempty.mpr hs
+  refine ⟨uniformOfFinset (Fintype.piFinset s) ne, fun a ↦ ?_, fun a ↦ ?_⟩
+  · simp only [uniformOfFinset_apply, Fintype.mem_piFinset, Fintype.card_piFinset, Nat.cast_prod,
+      Finset.prod_ite_zero, Finset.mem_univ, true_implies]
+    rw [ENNReal.prod_inv_distrib (fun _ _ _ _ _ ↦ Or.inr (ENNReal.natCast_ne_top _))]
+  · rw [mem_support_uniformOfFinset_iff, Fintype.mem_piFinset]
 
 end Cslib.Probability.PMF
