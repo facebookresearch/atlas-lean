@@ -7,4 +7,4 @@ An ordinary line of a planar point set is a line through exactly two of its poin
 - [An ordinary line avoiding a prescribed point](ordinary-line-avoiding-a-point.md)
 - [Half-weights on ordinary lines of a magic configuration](half-weights-on-ordinary-lines.md)
 - [Ordinary-point partition of a magic configuration](ordinary-point-partition-of-magic-configurations.md)
-- [Failed Fano classification from the ordinary-line partition](classification-from-ordinary-line-partition.md)
+- [Failed Fano classification from the ordinary-line partition](failed-fano-classification-from-ordinary-lines.md)
