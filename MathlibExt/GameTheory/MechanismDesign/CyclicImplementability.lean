@@ -100,7 +100,9 @@ theorem sInf_pathCosts_le_add {T : Type*} {w : T → T → ℝ}
   rw [sub_le_iff_le_add]
   exact csInf_le (pathCosts_bddBelow h a c) (pathCosts_snoc hd)
 
-private theorem pathPotential {T : Type*} (w : T → T → ℝ) (anchor : T)
+-- If every closed path costs at least `0`, the infima of the path costs from an anchor are a
+-- potential `p` with `p b - p a ≤ w a b` for every edge.
+theorem pathPotential {T : Type*} (w : T → T → ℝ) (anchor : T)
     (h : ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 →
       0 ≤ ∑ j : Fin n, w (c j.castSucc) (c j.succ)) :
     ∃ p : T → ℝ, ∀ a b, p b - p a ≤ w a b :=
@@ -212,22 +214,20 @@ private theorem sum_splice {T : Type*} (w : T → T → ℝ) (g : ℕ → T) (i 
   simp only [Nat.add_assoc, splice_suffix]
   ac_rfl
 
-private theorem nonneg_of_short_cycles {T : Type*} [Fintype T] (w : T → T → ℝ)
-    (h : ∀ (n : ℕ), n ≤ Fintype.card T → ∀ g : ℕ → T, g n = g 0 →
+-- Every closed path costs at least `0` when every closed path through distinct vertices does: a
+-- closed path with a repeated vertex splits into two shorter closed paths.
+theorem nonneg_of_injective_cycles {T : Type*} (w : T → T → ℝ)
+    (h : ∀ (n : ℕ) (g : ℕ → T), g n = g 0 → Function.Injective (fun a : Fin n ↦ g a.val) →
       0 ≤ ∑ r ∈ Finset.range n, w (g r) (g (r + 1))) :
     ∀ (n : ℕ) (g : ℕ → T), g n = g 0 → 0 ≤ ∑ r ∈ Finset.range n, w (g r) (g (r + 1)) := by
   intro n
   induction n using Nat.strongRecOn with
   | ind n ih =>
     intro g hg
-    by_cases hn : n ≤ Fintype.card T
-    · exact h n hn g hg
-    have hninj : ¬ Function.Injective (fun a : Fin n ↦ g a.val) := by
-      intro hi
-      apply hn
-      simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ hi
+    by_cases hinj : Function.Injective (fun a : Fin n ↦ g a.val)
+    · exact h n g hg hinj
     obtain ⟨a, b, hab, heq⟩ : ∃ a b : Fin n, a < b ∧ g a.val = g b.val := by
-      obtain ⟨a, b, heq, hne⟩ := Function.not_injective_iff.mp hninj
+      obtain ⟨a, b, heq, hne⟩ := Function.not_injective_iff.mp hinj
       exact (lt_or_gt_of_ne hne).elim (fun hlt ↦ ⟨a, b, hlt, heq⟩)
         (fun hlt ↦ ⟨b, a, hlt, heq.symm⟩)
     let i := a.val
@@ -254,6 +254,13 @@ private theorem nonneg_of_short_cycles {T : Type*} [Fintype T] (w : T → T → 
       rw [splice_suffix, splice_prefix hloop (Nat.zero_le i), hn', hg])
     rw [← hn', sum_splice w g i j k hloop]
     exact add_nonneg hmid hout
+
+private theorem nonneg_of_short_cycles {T : Type*} [Fintype T] (w : T → T → ℝ)
+    (h : ∀ (n : ℕ), n ≤ Fintype.card T → ∀ g : ℕ → T, g n = g 0 →
+      0 ≤ ∑ r ∈ Finset.range n, w (g r) (g (r + 1))) :
+    ∀ (n : ℕ) (g : ℕ → T), g n = g 0 → 0 ≤ ∑ r ∈ Finset.range n, w (g r) (g (r + 1)) :=
+  nonneg_of_injective_cycles w fun n g hg hinj ↦
+    h n (by simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ hinj) g hg
 
 /-- On finite report domains, a social choice rule is cyclically monotone exactly when, for
 each agent `i` and fixed reports of the others, every cycle of at most `Fintype.card (V i)`
