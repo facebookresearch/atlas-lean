@@ -16,19 +16,15 @@ where $L, L' \in \mathbb A$, $C, D$ are ALCI concepts, $R, S$ are roles, $q$ ran
 
 **Variations.** Under the *repetition-free semantics* ensembles are tuples without repeated elements; under the *DAG semantics* the levels may form a directed acyclic graph instead of a tree; the *extension with quantified variables* admits conjunctive queries with quantified variables in refinement and abstraction statements.
 
-## Depends on
+## Expansion
+
+A concept refinement says that every instance of $C$ on the coarser level $L'$ refines into an ensemble of $|\bar x|$ objects on level $L$ satisfying $q$; a concept abstraction says conversely that every such ensemble abstracts into an instance of $C$. Because ensembles may not overlap, abstraction statements can express inconsistency: $\top \sqsubseteq_{L_2} \exists r.\exists r.\top$ together with $L_1{:}\top\ \underline{\mathrm{abstracts}}\ L_2{:}r(x, y)$ has no model. Satisfiability in $\mathcal{ALCHI}^{abs}$ is decidable in 2EXPTIME, and in its fragment with concept refinement only it is EXPTIME-complete.
+
+Statement prerequisites:
 
 - [Concept](../../alc-description-logic/concept.md)
 - [Interpretation](../../alc-description-logic/interpretation.md)
 - [Answers of a conjunctive query](../../../../ComputerScience/databases/conjunctive-queries/answers-of-a-conjunctive-query.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-A concept refinement says that every instance of $C$ on the coarser level $L'$ refines into an ensemble of $|\bar x|$ objects on level $L$ satisfying $q$; a concept abstraction says conversely that every such ensemble abstracts into an instance of $C$. Because ensembles may not overlap, abstraction statements can express inconsistency: $\top \sqsubseteq_{L_2} \exists r.\exists r.\top$ together with $L_1{:}\top\ \underline{\mathrm{abstracts}}\ L_2{:}r(x, y)$ has no model. Satisfiability in $\mathcal{ALCHI}^{abs}$ is decidable in 2EXPTIME, and in its fragment with concept refinement only it is EXPTIME-complete.
 
 ## Sources
 
