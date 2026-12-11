@@ -62,6 +62,16 @@ example (p : Dynamics) :
       ENNReal.ofReal p.death.val := by
   simp [jump]
 
+-- A marked founder of mass 4 splits at rate 1 into masses 1 and 3. Score only a marked
+-- mass-one daughter: interchanging the two succession probabilities gives 3/4 instead.
+example (p : Dynamics) :
+    let θ : Set.Ioo (0 : ℝ) 1 := ⟨1 / 4, by constructor <;> norm_num⟩
+    let model := { p with fission := ⟨1, by norm_num⟩, share := ⟨Measure.dirac θ, inferInstance⟩ }
+    jump model 0 [(true, fun _ => 4)] (fun L =>
+      (L.map fun c => if c.1 = true ∧ c.2 0 = 1 then (1 : ℝ≥0∞) else 0).sum) =
+        ENNReal.ofReal (1 / 4) := by
+  norm_num [jump, ProbabilityMeasure.toMeasure]
+
 example (p : Dynamics) (W : Measure C(ℝ≥0, ℝ)) (t : ℝ≥0)
     (f : (ℝ≥0 → ℝ) → (ℝ≥0 → Measure ℝ) → ℕ → ℝ≥0∞) :
     pathPayoff p W t [] true f = 0 := by simp [pathPayoff]
