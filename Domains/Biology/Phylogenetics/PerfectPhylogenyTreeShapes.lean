@@ -17,6 +17,7 @@ import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Logic.Equiv.Finset
 import Mathlib.Tactic.DeriveEncodable
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-! # Counting tree shapes under binary perfect-phylogeny constraints
 
@@ -80,7 +81,8 @@ inductive Shape where
   | root (small : ℕ) (positions : Finset ℕ) (first second : Shape)
   deriving DecidableEq, Encodable
 
-private instance : LinearOrder Shape := LinearOrder.lift' Encodable.encode Encodable.encode_injective
+private instance : LinearOrder Shape :=
+  LinearOrder.lift' Encodable.encode Encodable.encode_injective
 
 private def sortedPairs {α : Type*} [LinearOrder α] (A B : Finset α) : Finset (α × α) :=
   let D := A ×ˢ B
@@ -134,7 +136,8 @@ private theorem card_root_ranked (i j : ℕ) (A B : Finset Shape) :
           (2 * i - 1).choose (i - 1) * (2 * (A.card * B.card) - (A ∩ B).card ^ 2)
       else (i + j).choose i * (A.card * B.card) := by
   by_cases h : i = j <;> by_cases hz : i = 0 <;>
-    simp [rootShapes, h, hz, Nat.pos_iff_ne_zero, card_sortedPairs, card_oriented, card_powersetCard]
+    simp [rootShapes, h, hz, Nat.pos_iff_ne_zero, card_sortedPairs, card_oriented,
+      card_powersetCard]
 
 /-- All canonical unlabeled binary shapes with `n` internal nodes (`n + 1` leaves), unranked
 when `ranked = false` and ranked otherwise. Zero gives a tip. For `n + 1` internal nodes take
@@ -185,7 +188,8 @@ private theorem triangle (d : ℕ) : d * d = (d + 1).choose 2 + d.choose 2 := by
   | succ d ih =>
     have h (k : ℕ) : (k + 1).choose 2 = k + k.choose 2 := by
       simpa using Nat.choose_succ_succ k 1
-    rw [h (d + 1), h d] at *
+    have h₁ := h d
+    have h₂ := h (d + 1)
     nlinarith
 
 /-- The Wedderburn–Etherington recurrence indexed by internal nodes: for every `n ≥ 0`, sum
@@ -220,7 +224,9 @@ theorem unranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
   change p.weight.val ≤ q.weight.val at h
   have he : p.weight.val - 1 = q.weight.val - 1 ↔ p.weight = q.weight := by
     rw [Subtype.ext_iff]; omega
-  simp [compatibleShapes, Nat.sub_le_sub_right h 1, card_root_unranked, he]
+  dsimp only
+  change (if p.weight.val - 1 ≤ q.weight.val - 1 then _ else _).card = _
+  simp only [Nat.sub_le_sub_right h 1, ↓reduceIte, card_root_unranked, he]
 
 /-- Suppose `p` and `q` have positive sample sizes in nondecreasing order, with `i` and `j`
 non-root-subtree ranks (`weight - 1`) respectively. For unequal sizes each ordered pair admits
@@ -238,23 +244,25 @@ theorem ranked_fork (p q : Phylogeny) (h : p.weight ≤ q.weight) :
       if i = j then if i = 0 then 1 else
         (2 * i - 1).choose (i - 1) * (2 * (A.card * B.card) - (A ∩ B).card ^ 2)
       else (i + j).choose i * (A.card * B.card) := by
-  have hp := p.weight.property
-  have hq := q.weight.property
   change p.weight.val ≤ q.weight.val at h
   dsimp only
-  rw [compatibleShapes, if_pos (Nat.sub_le_sub_right h 1), card_root_ranked]
+  change (if p.weight.val - 1 ≤ q.weight.val - 1 then _ else _).card = _
+  simp only [Nat.sub_le_sub_right h 1, ↓reduceIte, card_root_ranked]
   split_ifs with he hz
   · have one (t : Phylogeny) (ht : t.weight.val - 1 = 0) :
         compatibleShapes true t = {.tip} := by
       cases t with
-      | leaf w => simp [compatibleShapes, Phylogeny.weight, ht, allShapes] at *
+      | leaf w =>
+        change w.val - 1 = 0 at ht
+        change allShapes true (w.val - 1) = _
+        rw [ht, allShapes]
       | fork a b =>
         have ha := a.weight.property
         have hb := b.weight.property
         change a.weight.val + b.weight.val - 1 = 0 at ht
         omega
-    rw [one p hz, one q (he ▸ hz)]
-    decide
+    rw [one p hz, one q (he.symm.trans hz)]
+    simp
   all_goals rfl
 
 /-- For the cherry `(1,1)` the actual ranked compatible count is one. The equal-child expression
@@ -269,8 +277,24 @@ theorem singletonCherry_counterexample :
   have hc := ranked_fork (.leaf 1) (.leaf 1) (le_refl _)
   change (compatibleShapes true (.fork (.leaf 1) (.leaf 1))).card = 1 at hc
   dsimp only
-  rw [hc, allShapes]
-  decide
+  rw [hc, allShapes, card_singleton]
+  norm_num
+
+private abbrev leftFive := Phylogeny.fork (.fork (.leaf 1) (.leaf 1)) (.leaf 3)
+private abbrev rightFive := Phylogeny.fork (.leaf 2) (.fork (.leaf 1) (.leaf 2))
+private abbrev commonFive := Phylogeny.fork (.fork (.leaf 1) (.leaf 1)) (.fork (.leaf 1) (.leaf 2))
+private abbrev firstTen := Phylogeny.fork leftFive (.leaf 5)
+private abbrev secondTen := Phylogeny.fork rightFive (.leaf 5)
+private abbrev oneSide := Phylogeny.fork commonFive (.leaf 5)
+private abbrev twoSides := Phylogeny.fork leftFive rightFive
+
+set_option maxHeartbeats 4000000 in
+private theorem obstruction :
+    firstTen ∈ oneSide.coarsenings ∧ secondTen ∈ oneSide.coarsenings ∧
+    firstTen ∈ twoSides.coarsenings ∧ secondTen ∈ twoSides.coarsenings ∧
+    ∀ z ∈ oneSide.coarsenings, z ∈ twoSides.coarsenings →
+      ¬(firstTen ∈ z.coarsenings ∧ secondTen ∈ z.coarsenings) := by
+  decide +kernel
 
 /-- In the sample-size-ten cherry-collapse order, set `U=((1,1),3)`, `V=(2,(1,2))`.
 The trees `P=(U,5)` and `Q=(V,5)` have no greatest common refinement, even with an adjoined
@@ -285,20 +309,14 @@ theorem no_meet_size_ten :
     let Q := Phylogeny.fork V (.leaf 5)
     ¬ ∃ m, Refines m (some P) ∧ Refines m (some Q) ∧
       ∀ t, Refines t (some P) → Refines t (some Q) → Refines t m := by
-  intro U V P Q
-  let W := Phylogeny.fork (.fork (.leaf 1) (.leaf 1)) (.fork (.leaf 1) (.leaf 2))
-  let a := Phylogeny.fork W (.leaf 5)
-  let b := Phylogeny.fork U V
+  change ¬ ∃ m, Refines m (some firstTen) ∧ Refines m (some secondTen) ∧
+    ∀ t, Refines t (some firstTen) → Refines t (some secondTen) → Refines t m
   rintro ⟨m, hP, hQ, hm⟩
-  have ha := hm (some a) (show P ∈ a.coarsenings by decide +revert)
-    (show Q ∈ a.coarsenings by decide +revert)
-  have hb := hm (some b) (show P ∈ b.coarsenings by decide +revert)
-    (show Q ∈ b.coarsenings by decide +revert)
+  obtain ⟨haP, haQ, hbP, hbQ, hn⟩ := obstruction
+  have ha := hm (some oneSide) haP haQ
+  have hb := hm (some twoSides) hbP hbQ
   cases m with
   | none => exact ha
-  | some m =>
-    have hn : ∀ z ∈ a.coarsenings, z ∈ b.coarsenings → ¬(P ∈ z.coarsenings ∧ Q ∈ z.coarsenings) := by
-      decide +revert
-    exact hn m ha hb ⟨hP, hQ⟩
+  | some m => exact hn m ha hb ⟨hP, hQ⟩
 
 end Biology.Phylogenetics.PerfectPhylogeny
