@@ -35,8 +35,9 @@ some fixed target has success probability at most the average of this bound. On 
 inputs the domain has $2^n$ points.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.6, Exercise 3.33, p. 89.
-The exact conditional success bound quantifies how unseen labels limit exact reconstruction. -/
+May 2021 edition, Exercise 3.33, p. 89, asks for exact learning of an arbitrary Boolean-cube
+target from random examples. The optimal conditional success probability for a fixed sample
+sequence and a uniformly random table on an arbitrary finite input domain is proved here. -/
 theorem unrestricted_exact_recovery {X : Type*} [Fintype X] [DecidableEq X] (m : ℕ) :
     let prob := fun (learn : (Fin m → X × Bool) → X → Bool) (s : Fin m → X) =>
       𝔼 f : X → Bool, if learn (fun i => (s i,f (s i))) = f then (1:ℝ) else 0
