@@ -527,20 +527,15 @@ private noncomputable abbrev plateauSeries (j : ℕ) : PowerSeries ℤ[X] :=
   PowerSeries.mk (fun m => smoothPlateauAreaDist m j)
 
 -- The two boundary terms in the antidiagonal vanish because there is no empty plateau.
-private theorem coeff_plateau_product (a b n : ℕ) :
-    PowerSeries.coeff (n + 1) (plateauSeries a * plateauSeries b) =
-      ∑ l ∈ Icc 1 n, smoothPlateauAreaDist l a * smoothPlateauAreaDist (n + 1 - l) b := by
+private theorem coeff_product_of_zero (F : ℕ → ℕ → ℤ[X]) (zero : ∀ j, F 0 j = 0) (a b n : ℕ) :
+    PowerSeries.coeff (n + 1) ((PowerSeries.mk (fun m ↦ F m a)) *
+      (PowerSeries.mk (fun m ↦ F m b))) = ∑ l ∈ Icc 1 n, F l a * F (n + 1 - l) b := by
   rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  simp only [plateauSeries, PowerSeries.coeff_mk]
-  symm
+  simp only [PowerSeries.coeff_mk]; symm
   apply Finset.sum_subset
-  · intro l hl
-    simp only [mem_range, mem_Icc] at hl ⊢
-    omega
-  · intro l hl hnot
-    simp only [mem_range, mem_Icc] at hl hnot
-    have h : l = 0 ∨ l = n + 1 := by omega
-    rcases h with rfl | rfl <;> simp [plateau_zero]
+  · intro l hl; simp only [mem_range, mem_Icc] at hl ⊢; omega
+  · intro l hl hout; simp only [mem_range, mem_Icc] at hl hout
+    rcases (show l = 0 ∨ l = n + 1 by omega) with rfl | rfl <;> simp [zero]
 
 private theorem plateau_series_one :
     plateauSeries 1 = PowerSeries.C X * PowerSeries.X * (1 + plateauSeries 1) := by
@@ -573,7 +568,7 @@ private theorem plateau_series_succ_succ (k : ℕ) :
       rw [PowerSeries.coeff_mk]
       simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply, plateau_zero] using hr.2
     | succ n =>
-      rw [coeff_plateau_product]
+      rw [coeff_product_of_zero smoothPlateauAreaDist plateau_zero]
       have hlen (l : ℕ) : n + 2 - l - 1 = n + 1 - l := by omega
       have hr := (smoothPlateauAreaDist_recurrence (n + 2) (k + 2) (by omega) (by omega)).1
       simpa [plateauSeries, Nat.succ_eq_add_one, mul_add, hlen] using hr
@@ -582,6 +577,23 @@ private theorem eq_mul_inv_of_mul_eq {K F A : PowerSeries ℤ[X]}
     (hK : PowerSeries.constantCoeff K = 1) (h : K * F = A) :
     F = A * PowerSeries.invOfUnit K 1 := by
   rw [← h, mul_comm K F, mul_assoc, PowerSeries.mul_invOfUnit K 1 (by simpa using hK), mul_one]
+
+-- Solve the same height recurrence for either bottom denominator.
+private theorem continuedFraction_of_step (F : ℕ → PowerSeries ℤ[X]) (B : PowerSeries ℤ[X])
+    (hB : PowerSeries.constantCoeff B = 1) (one : B * F 1 = PowerSeries.C X * PowerSeries.X)
+    (step : ∀ k, F (k + 2) = PowerSeries.C (X ^ (k + 2)) * PowerSeries.X *
+      (1 + F (k + 2) + F (k + 1) * F (k + 2))) (j : ℕ) (hj : 1 ≤ j) :
+    F j = PowerSeries.C (X ^ j) * PowerSeries.X *
+      PowerSeries.invOfUnit (capacityContinuedFractionDen B j) 1 := by
+  induction j with
+  | zero => omega
+  | succ j ih =>
+    apply eq_mul_inv_of_mul_eq (constantCoeff_capacityContinuedFractionDen B hB _)
+    cases j with
+    | zero => simpa [capacityContinuedFractionDen] using one
+    | succ k =>
+      rw [capacityContinuedFractionDen_eq_sub_mul, ← ih (by omega)]
+      linear_combination step k
 
 /-- **Continued fraction for smooth words from $j$ to $j$ by area.** Let $t(m, j; q)$ be the area
 distribution of the words of length $m$ over $\{1, \dots, j\}$ that begin and end with $j$ and whose
@@ -600,24 +612,7 @@ public theorem smoothPlateauAreaDist_genFun (j : ℕ) (hj : 1 ≤ j) :
       PowerSeries.C (X ^ j) * PowerSeries.X *
         PowerSeries.invOfUnit
           (capacityContinuedFractionDen (1 - PowerSeries.C X * PowerSeries.X) j) 1 := by
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    let B : PowerSeries ℤ[X] := 1 - PowerSeries.C X * PowerSeries.X
-    have hB : PowerSeries.constantCoeff B = 1 := by simp [B]
-    apply eq_mul_inv_of_mul_eq (constantCoeff_capacityContinuedFractionDen B hB _)
-    change capacityContinuedFractionDen B (j + 1) * plateauSeries (j + 1) =
-      PowerSeries.C (X ^ (j + 1)) * PowerSeries.X
-    cases j with
-    | zero =>
-      rw [capacityContinuedFractionDen]
-      dsimp only [B]
-      simp only [zero_add, pow_one]
-      linear_combination plateau_series_one
-    | succ k =>
-      have hprev : plateauSeries (k + 1) = PowerSeries.C (X ^ (k + 1)) * PowerSeries.X *
-          PowerSeries.invOfUnit (capacityContinuedFractionDen B (k + 1)) 1 := ih (by omega)
-      rw [capacityContinuedFractionDen_eq_sub_mul, ← hprev]
-      linear_combination plateau_series_succ_succ k
+  apply continuedFraction_of_step plateauSeries _ (by simp) _ plateau_series_succ_succ j hj
+  linear_combination plateau_series_one
 
 end MetaMathlibExt
