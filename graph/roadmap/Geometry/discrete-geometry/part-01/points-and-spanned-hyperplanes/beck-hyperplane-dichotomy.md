@@ -5,8 +5,8 @@ following property. Let $S$ consist of $n$ points in $\mathbb{R}^d$, with $n$ su
 large relative to $d$. If every affine hyperplane contains fewer than $\beta_d n$ points
 of $S$, then $S$ spans at least $\gamma_d n^d$ distinct hyperplanes.
 
-Source: Thao Do, *Extending Erdős–Beck's theorem to higher dimensions*,
-[Theorem 1.5 (Beck), p. 2](https://arxiv.org/pdf/1607.00048v4#page=2).
+Source: Beck's theorem (1983), as stated in Thao Do, *Extending Erdős–Beck's theorem to higher dimensions*,
+[Theorem 1.5, p. 2](https://arxiv.org/pdf/1607.00048v4#page=2).
 
 ## Depends on
 
