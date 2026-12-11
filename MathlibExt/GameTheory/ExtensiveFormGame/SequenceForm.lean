@@ -280,8 +280,9 @@ realization vector maximizes the linear objective over all nonnegative flows sat
 and conservation equalities. The comparison is with every behavioral deviation.
 
 Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
-Revision 1.1 (2010), §5.2.3, (5.4)–(5.7), p. 138, for two players; the formulation with fixed
-opponents and chance-weighted coefficients is proved here. -/
+Revision 1.1 (2010), §5.2.3, (5.4)–(5.7), p. 138, for two-player games of perfect recall; the
+version assuming only player $i$'s perfect recall, with any number of fixed opponents and
+chance-weighted coefficients, is proved here. -/
 theorem bestResponse_iff_maximizes_sequenceFlow (hr : t.PerfectRecall i)
     (σ : ∀ j, BehaviorStrategy A j) (β : BehaviorStrategy A i) :
     (∀ δ, t.expectedPayoff (t.behaviorDistribution (Function.update σ i δ)) i ≤
