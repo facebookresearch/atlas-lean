@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Two evidence games, with quadratic payoffs `h t x = -(x - v t)²` for the principal and a uniform
 prior, in which an equilibrium of the game without commitment has an outcome other than the optimal
 mechanism outcome, because the equilibrium fails one of the conditions (A0) and (P0) of
-truth-leaning.
+truth-leaning, and the optimal mechanism outcome of a third such game.
 
 ## Main results
 
@@ -42,6 +42,9 @@ truth-leaning.
   the unique optimal mechanism outcome. The uninformative equilibrium with the reward scheme
   `(0, 6, 5, 11/2)` satisfies (A0), rewards each unused message with the value of the prior
   conditioned on the types that can send it, and has outcome `(6, 6, 6, 6)`.
+* `isOptimalMechanismOutcome_iff_twoPieces`: four types with values `0`, `2`, `4`, `6` and
+  messages `L(0) = {0, 4}`, `L(2) = T`, `L(4) = {4}`, `L(6) = {4, 6}`. The unique optimal mechanism
+  outcome is `(2, 4, 2, 4)`.
 
 ## Implementation notes
 
@@ -61,8 +64,9 @@ truth-leaning.
 ## References
 
 * S. Hart, I. Kremer and M. Perry, "Evidence games: truth and commitment", *American Economic
-  Review* 107(3) (2017), 690–713, Appendix B.4 (Example 6) and B.5 (Example 7); the published
-  version, on Hart's site, https://math.huji.ac.il/~hart/papers/st-ne-aer.pdf.
+  Review* 107(3) (2017), 690–713, Appendix B.4 (Example 6, pp. 709–710), B.5 (Example 7, p. 710)
+  and B.6 (Example 8, pp. 710–711); the published version, on Hart's site,
+  https://math.huji.ac.il/~hart/papers/st-ne-aer.pdf.
 -/
 
 @[expose] public section
@@ -355,10 +359,10 @@ from that type. Then:
    $(2, 2, 2)$ is an equilibrium that satisfies (P0) but not (A0), and its outcome $(2, 2, 2)$ has
    $H(2, 2, 2) < H(0, 3, 3)$.
 
-Source: derived here, for Example 6 (Appendix B.4) of S. Hart, I. Kremer and M. Perry, "Evidence
-games: truth and commitment", *American Economic Review* 107(3) (2017), 690–713 (the published
-version, read), which is stated there as an example of an equilibrium that does not satisfy (A0)
-and whose outcome differs from the unique optimal mechanism outcome. -/
+Source: derived here, for Example 6 (Appendix B.4, pp. 709–710) of S. Hart, I. Kremer and
+M. Perry, "Evidence games: truth and commitment", *American Economic Review* 107(3) (2017),
+690–713 (the published version, read), which is stated there as an example of an equilibrium that
+does not satisfy (A0) and whose outcome differs from the unique optimal mechanism outcome. -/
 theorem outcome_ne_of_not_satisfiesA0 :
     (∀ π, G.IsOptimalMechanismOutcome π ↔ π = ![0, 3, 3]) ∧
     (∀ σ ρ, G.IsEquilibrium σ ρ ∧ G.SatisfiesA0 σ ρ ∧ G.SatisfiesP0 σ ρ ↔
@@ -723,11 +727,11 @@ type. Then:
    of the prior conditioned on the set $\{r : s \in L(r)\}$ of types that can send $s$, and its
    outcome is $(6, 6, 6, 6)$.
 
-Source: derived here, for Example 7 (Appendix B.5) of S. Hart, I. Kremer and M. Perry, "Evidence
-games: truth and commitment", *American Economic Review* 107(3) (2017), 690–713 (the published
-version, read), which is stated there as an example in which replacing (P0) by the conditional
-value of the types that can send an unused message does not make an equilibrium's outcome the
-optimal mechanism outcome. -/
+Source: derived here, for Example 7 (Appendix B.5, p. 710) of S. Hart, I. Kremer and M. Perry,
+"Evidence games: truth and commitment", *American Economic Review* 107(3) (2017), 690–713 (the
+published version, read), which is stated there as an example in which replacing (P0) by the
+conditional value of the types that can send an unused message does not make an equilibrium's
+outcome the optimal mechanism outcome. -/
 theorem outcome_ne_of_conditionalValue :
     (∀ σ ρ, G.IsEquilibrium σ ρ ∧ G.SatisfiesA0 σ ρ ∧ G.SatisfiesP0 σ ρ ↔
       σ = ![![0, 0, 3 / 7, 4 / 7], ![0, 1, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1]] ∧
@@ -889,5 +893,90 @@ theorem outcome_ne_of_conditionalValue :
       fin_cases t <;> simp <;> norm_num
 
 end WeakerP0
+
+
+section WithoutBoost
+
+variable (G : EvidenceGame (Fin 4)) (hp : ∀ t, G.prior t = 1 / 4)
+  (hL : G.messages = ![{0, 2}, {0, 1, 2, 3}, {2}, {2, 3}])
+  (hh : ∀ t x, G.payoff t x = -(x - ![0, 2, 4, 6] t) ^ 2)
+
+include hL in
+-- (IC) for the four types: type `4` gets at most types `0` and `6`, and type `2` at least every
+-- other type.
+private theorem exists_outcome_eq_iff_boost (π : Fin 4 → ℝ) :
+    (∃ ρ, G.outcome ρ = π) ↔
+      π 2 ≤ π 0 ∧ π 0 ≤ π 1 ∧ π 2 ≤ π 1 ∧ π 3 ≤ π 1 ∧ π 2 ≤ π 3 := by
+  rw [G.exists_outcome_eq_iff, hL]
+  constructor
+  · intro h
+    exact ⟨h 0 2 (by decide), h 1 0 (by decide), h 1 2 (by decide), h 1 3 (by decide),
+      h 3 2 (by decide)⟩
+  · rintro ⟨h1, h2, h3, h4, h5⟩ t s hs
+    fin_cases t <;> fin_cases s <;> simp at hs ⊢ <;> linarith
+
+include hp hh in
+private theorem expectedPayoff_boost (π : Fin 4 → ℝ) :
+    G.expectedPayoff π = -(π 0 ^ 2 + (π 1 - 2) ^ 2 + (π 2 - 4) ^ 2 + (π 3 - 6) ^ 2) / 4 := by
+  simp only [expectedPayoff, Fin.sum_univ_four, hp, hh]
+  simp
+  ring
+
+include hp hL hh in
+/-- **The optimal mechanism outcome with two pieces of evidence.** Consider an evidence game with
+four equally likely types, with values $0$, $2$, $4$ and $6$, in which the principal's payoff from
+rewarding the type of value $t$ with $x$ is $-(x - t)^2$, and the messages available to the types
+of values $0$, $2$, $4$ and $6$ are $L(0) = \{0, 4\}$, $L(2) = \{0, 2, 4, 6\}$, $L(4) = \{4\}$ and
+$L(6) = \{4, 6\}$, a message being named by the value of its type. Outcomes list the types in
+increasing order of value, and an outcome $\pi$ gives the principal the expected payoff
+$H(\pi) = -\tfrac14 \sum_t (\pi_t - t)^2$. Then the unique optimal mechanism outcome is
+$(2, 4, 2, 4)$.
+
+Source: derived here, for Example 8 (Appendix B.6, pp. 710–711) of S. Hart, I. Kremer and
+M. Perry, "Evidence games: truth and commitment", *American Economic Review* 107(3) (2017),
+690–713 (the published version, read), which states there the unique optimal mechanism outcome of
+this game, in which the type of value $4$ has no evidence, the types of values $0$ and $6$ have one
+piece of evidence each, and the type of value $2$ has both. -/
+theorem isOptimalMechanismOutcome_iff_twoPieces :
+    ∀ π, G.IsOptimalMechanismOutcome π ↔ π = ![2, 4, 2, 4] := by
+  have hH := expectedPayoff_boost G hp hh
+  have hIC := exists_outcome_eq_iff_boost G hL
+  intro π
+  constructor
+  · rintro ⟨hπ, hmax⟩
+    obtain ⟨h1, h2, h3, h4, h5⟩ := (hIC π).1 hπ
+    obtain ⟨ρ', hρ'⟩ := (hIC ![2, 4, 2, 4]).2 (by norm_num)
+    have hle := hmax ρ'
+    rw [hρ', hH, hH] at hle
+    rw [show (![2, 4, 2, 4] : Fin 4 → ℝ) 0 = 2 from rfl,
+      show (![2, 4, 2, 4] : Fin 4 → ℝ) 1 = 4 from rfl,
+      show (![2, 4, 2, 4] : Fin 4 → ℝ) 2 = 2 from rfl,
+      show (![2, 4, 2, 4] : Fin 4 → ℝ) 3 = 4 from rfl] at hle
+    -- The squared distance is `16` plus nonnegative terms, which vanish only at `(2, 4, 2, 4)`.
+    have hsq : (π 0 - 2) ^ 2 + (π 2 - 2) ^ 2 + (π 1 - 4) ^ 2 + (π 3 - 4) ^ 2 +
+        4 * (π 0 - π 2) + 4 * (π 1 - π 3) ≤ 0 := by nlinarith
+    have e0 : (π 0 - 2) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (π 0 - 2), sq_nonneg (π 1 - 4), sq_nonneg (π 2 - 2), sq_nonneg (π 3 - 4)]
+    have e1 : (π 1 - 4) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (π 0 - 2), sq_nonneg (π 1 - 4), sq_nonneg (π 2 - 2), sq_nonneg (π 3 - 4)]
+    have e2 : (π 2 - 2) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (π 0 - 2), sq_nonneg (π 1 - 4), sq_nonneg (π 2 - 2), sq_nonneg (π 3 - 4)]
+    have e3 : (π 3 - 4) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (π 0 - 2), sq_nonneg (π 1 - 4), sq_nonneg (π 2 - 2), sq_nonneg (π 3 - 4)]
+    have f0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 e0
+    have f1 := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 e1
+    have f2 := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 e2
+    have f3 := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 e3
+    funext t
+    fin_cases t <;> simp <;> linarith
+  · rintro rfl
+    refine ⟨(hIC _).2 (by norm_num), fun ρ => ?_⟩
+    obtain ⟨h1, h2, h3, h4, h5⟩ := (hIC (G.outcome ρ)).1 ⟨ρ, rfl⟩
+    rw [hH, hH]
+    simp
+    nlinarith [sq_nonneg (G.outcome ρ 0 - 2), sq_nonneg (G.outcome ρ 1 - 4),
+      sq_nonneg (G.outcome ρ 2 - 2), sq_nonneg (G.outcome ρ 3 - 4)]
+
+end WithoutBoost
 
 end Domains.Economics.MechanismDesign.EvidenceGames
