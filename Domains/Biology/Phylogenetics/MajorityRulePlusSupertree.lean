@@ -58,8 +58,9 @@ Sources: Dong et al. (2010), Preliminaries, nontrivial full splits. -/
 Sources: Dong et al. (2010), Preliminaries; Semple and Steel, *Phylogenetics*, Thm. 3.1.4. -/
   valid : IsTreeOn leaves anchor splits
 
-/-- A finite indexed profile of input trees. Its plenary taxon type `X` is exactly the union
-of the input leaf sets: every taxon occurs in at least one input.
+/-- A family of input trees indexed by `ι`. The finite taxon type `X` is the union of their leaf
+sets: every taxon occurs in at least one tree. The index type need not be finite to form a
+profile; voting on the profile requires `[Fintype ι]`.
 Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
 Preliminaries, definition of a profile. -/
 structure Profile (ι X : Type) [Fintype X] [DecidableEq X] where
@@ -232,8 +233,10 @@ theorem majorityPlus_isTreeOn (a : X) (P : Profile ι X) : IsTreeOn univ a (majo
   have sub : majorityPlus a P ⊆ strictMajority R := fun _ hx => mem_plus.mp hx R hR
   exact ⟨mem_univ _, fun _ hx => h.2.1 _ (sub hx), fun _ hx _ hy => h.2.2 _ (sub hx) _ (sub hy)⟩
 
-/-- If more than half the input trees display the plenary split `A | Aᶜ`, with the reference
-leaf `a` outside `A`, then the majority-rule (+) supertree displays this split.
+/-- Nontrivial-split formulation of CW1: if more than half the trees in a finite profile
+display the nontrivial plenary split `A | Aᶜ` and the reference leaf `a` lies outside `A`,
+then `A` belongs to the majority-rule (+) supertree's split set. The display predicate here
+uses stored internal edges; pendant-edge splits are implicit and not counted.
 Sources: Dong, Fernández-Baca and McMorris, *Constructing majority-rule supertrees* (2010),
 Preliminaries, property (CW1). -/
 theorem majority_plenary_mem {P : Profile ι X} {a : X} {A : Finset X} (ha : a ∉ A)
