@@ -189,6 +189,21 @@ private theorem partition_sum_eq_range_sum {C : Type*} [PseudoEMetricSpace C] {x
     _ = ∑ i ∈ Finset.range m, edist (⇑γ.extend (w (i + 1))) (⇑γ.extend (w i)) :=
         fin_sum_edist_eq_sum_range (fun k => ⇑γ.extend (w k)) m
 
+/-- A monotone family `τ : Fin (n + 1) → [0, 1]` extends to a monotone sequence `w : ℕ → ℝ`
+with values in `[0, 1]` that agrees with `τ` at the indices `k ≤ n` and takes only values
+of `τ`. -/
+private theorem exists_monotone_extend_of_fin {n : ℕ} (τ : Fin (n + 1) → unitInterval)
+    (hτ : Monotone τ) :
+    ∃ w : ℕ → ℝ, Monotone w ∧ (∀ k, w k ∈ Set.Icc (0:ℝ) 1) ∧
+      (∀ (k : ℕ) (h : k < n + 1), w k = ↑(τ ⟨k, h⟩)) ∧ ∀ k, ∃ j, w k = ↑(τ j) := by
+  let toFin : Set.Iic n → Fin (n + 1) := fun k => ⟨k.val, Nat.lt_succ_of_le k.property⟩
+  let g : Set.Iic n → ℝ := fun k => (τ (toFin k) : ℝ)
+  have hg : Monotone g := fun a b hab => hτ (Fin.mk_le_mk.mpr hab)
+  refine ⟨Set.IicExtend g, hg.IicExtend, fun k => (τ (toFin (Set.projIic n k))).2, ?_,
+    fun k => ⟨toFin (Set.projIic n k), rfl⟩⟩
+  intro k h
+  exact Set.IicExtend_of_mem g (Nat.le_of_lt_succ h)
+
 /-- The length is KF's total variation: the supremum, over partitions
 `0 = τ₀ < τ₁ < ⋯ < τₙ = 1`, of the sums of consecutive distances. -/
 theorem pathLength_eq_iSup_partition {C : Type*} [PseudoEMetricSpace C] {x y : C}
@@ -239,31 +254,19 @@ theorem pathLength_eq_iSup_partition {C : Type*} [PseudoEMetricSpace C] {x y : C
     have hτmono : StrictMono τ := fun _ _ hab => s.strictMono hab
     have hτ0 : τ 0 = 0 := Subtype.ext hs0
     have hτ1 : τ (Fin.last m) = 1 := Subtype.ext hs1
-    set u' : ℕ → ℝ := fun k => s ⟨min k m, by omega⟩
-    have hu'_mono : Monotone u' := by
-      intro a b hab
-      change s ⟨min a m, by omega⟩ ≤ s ⟨min b m, by omega⟩
-      exact s.monotone (Fin.mk_le_mk.mpr (min_le_min_right m hab))
-    have hu'_eq : ∀ (k : ℕ) (h : k < m + 1), u' k = s ⟨k, h⟩ := by
-      intro k h
-      have hmin : min k m = k := Nat.min_eq_left (by omega)
-      change s ⟨min k m, by omega⟩ = s ⟨k, h⟩
-      exact congrArg _ (Fin.ext hmin)
-    have hw_eq' : ∀ (k : ℕ) (h : k < m + 1), u' k = ↑(τ ⟨k, h⟩) := by
-      intro k h
-      rw [hu'_eq k h]
+    obtain ⟨u', hu'_mono, -, hw_eq', hu'_range⟩ := exists_monotone_extend_of_fin τ hτmono.monotone
     have himg : u' '' Set.Iic m = (↑S : Set ℝ) := by
       ext t
       simp only [Set.mem_image, Set.mem_Iic, Finset.mem_coe]
       constructor
       · rintro ⟨k, -, rfl⟩
-        exact Finset.orderEmbOfFin_mem S hm ⟨min k m, by omega⟩
+        obtain ⟨j, hj⟩ := hu'_range k
+        rw [hj]
+        exact hsmem j
       · intro ht
         obtain ⟨j, hj⟩ := hmem_range t ht
-        have hjlt : (j : ℕ) < m + 1 := j.2
-        have e : (⟨(↑j), hjlt⟩ : Fin (m + 1)) = j := Fin.ext rfl
-        refine ⟨↑j, by omega, ?_⟩
-        rw [hu'_eq ↑j hjlt, e]
+        refine ⟨↑j, j.is_le, ?_⟩
+        rw [hw_eq' ↑j j.2]
         exact hj
     have hus : ∀ i ≤ n, w i ∈ (↑S : Set ℝ) := by
       intro i hi
@@ -292,19 +295,7 @@ theorem pathLength_eq_iSup_partition {C : Type*} [PseudoEMetricSpace C] {x y : C
     exact le_iSup_of_le hτ0 (le_iSup_of_le hτ1 le_rfl)
   · simp only [iSup_le_iff]
     intro n τ hτ _ _
-    set w : ℕ → ℝ := fun k => ↑(τ ⟨min k n, by omega⟩) with hw'
-    have hw_mono : Monotone w := by
-      intro a b hab
-      change ↑(τ ⟨min a n, by omega⟩) ≤ ↑(τ ⟨min b n, by omega⟩)
-      exact hτ.monotone (Fin.mk_le_mk.mpr (min_le_min_right n hab))
-    have hw_mem : ∀ k, w k ∈ Set.Icc (0:ℝ) 1 := fun k => (τ ⟨min k n, by omega⟩).2
-    have hw_eq : ∀ (k : ℕ) (h : k < n + 1), w k = ↑(τ ⟨k, h⟩) := by
-      intro k h
-      have hmin : min k n = k := Nat.min_eq_left (by omega)
-      have hfin : ∀ p : min k n < n + 1, (⟨min k n, p⟩ : Fin (n + 1)) = ⟨k, h⟩ :=
-        fun _ => Fin.ext hmin
-      simp only [hw']
-      rw [hfin _]
+    obtain ⟨w, hw_mono, hw_mem, hw_eq, -⟩ := exists_monotone_extend_of_fin τ hτ.monotone
     rw [partition_sum_eq_range_sum γ n τ w hw_eq]
     exact eVariationOn.sum_le hw_mono hw_mem
 
@@ -325,57 +316,43 @@ theorem pathLength_refl {C : Type*} [PseudoEMetricSpace C] (x : C) :
   intro a _ b _
   simp only [Path.refl_extend, ContinuousMap.const_apply, edist_self]
 
+/-- For `f : ℝ → C` with values in a pseudo-emetric space and `0 < c`, the variation of
+`t ↦ f (c * t + d)` on `[a, b]` is the variation of `f` on the affine image
+`[c * a + d, c * b + d]`. -/
+private theorem eVariationOn_comp_affine_Icc {C : Type*} [PseudoEMetricSpace C] (f : ℝ → C)
+    {c : ℝ} (hc : 0 < c) (d a b : ℝ) :
+    eVariationOn (fun t => f (c * t + d)) (Set.Icc a b)
+      = eVariationOn f (Set.Icc (c * a + d) (c * b + d)) := by
+  have hmono : MonotoneOn (fun t : ℝ => c * t + d) (Set.Icc a b) := by
+    intro s _ t _ hst
+    change c * s + d ≤ c * t + d
+    nlinarith
+  rw [← Set.image_affine_Icc' hc d a b]
+  exact eVariationOn.comp_eq_of_monotoneOn f _ hmono
+
 /-- Length is additive under concatenation with `Path.trans`. -/
 theorem pathLength_trans {C : Type*} [PseudoEMetricSpace C] {x y z : C} (γ₁ : Path x y)
     (γ₂ : Path y z) : pathLength (γ₁.trans γ₂) = pathLength γ₁ + pathLength γ₂ := by
-  have himg1 : (fun t : ℝ => 2 * t) '' Set.Icc 0 (1 / 2) = Set.Icc 0 1 := by
-    ext x
-    simp only [Set.mem_image, Set.mem_Icc]
-    constructor
-    · rintro ⟨t, ⟨h0, h1⟩, rfl⟩
-      constructor <;> linarith
-    · intro hx
-      exact ⟨x / 2, ⟨by linarith, by linarith⟩, by ring⟩
-  have himg2 : (fun t : ℝ => 2 * t - 1) '' Set.Icc (1 / 2) 1 = Set.Icc 0 1 := by
-    ext x
-    simp only [Set.mem_image, Set.mem_Icc]
-    constructor
-    · rintro ⟨t, ⟨h0, h1⟩, rfl⟩
-      constructor <;> linarith
-    · intro hx
-      exact ⟨(x + 1) / 2, ⟨by linarith, by linarith⟩, by ring⟩
-  have hmono1 : MonotoneOn (fun t : ℝ => 2 * t) (Set.Icc 0 (1 / 2)) := by
-    intro a _ b _ hab
-    change 2 * a ≤ 2 * b
-    linarith
-  have hmono2 : MonotoneOn (fun t : ℝ => 2 * t - 1) (Set.Icc (1 / 2) 1) := by
-    intro a _ b _ hab
-    change 2 * a - 1 ≤ 2 * b - 1
-    linarith
-  have heq1 : Set.EqOn ⇑(γ₁.trans γ₂).extend (⇑γ₁.extend ∘ fun t : ℝ => 2 * t)
+  have heq1 : Set.EqOn ⇑(γ₁.trans γ₂).extend (fun t : ℝ => γ₁.extend (2 * t + 0))
       (Set.Icc 0 (1 / 2)) := by
     intro t ht
+    dsimp only
+    rw [add_zero]
     exact Path.extend_trans_of_le_half γ₁ γ₂ ht.2
-  have heq2 : Set.EqOn ⇑(γ₁.trans γ₂).extend (⇑γ₂.extend ∘ fun t : ℝ => 2 * t - 1)
+  have heq2 : Set.EqOn ⇑(γ₁.trans γ₂).extend (fun t : ℝ => γ₂.extend (2 * t + -1))
       (Set.Icc (1 / 2) 1) := by
     intro t ht
+    dsimp only
+    rw [← sub_eq_add_neg]
     exact Path.extend_trans_of_half_le γ₁ γ₂ ht.1
   have h1 : eVariationOn ⇑(γ₁.trans γ₂).extend (Set.Icc 0 (1 / 2))
       = eVariationOn ⇑γ₁.extend (Set.Icc 0 1) := by
-    calc eVariationOn ⇑(γ₁.trans γ₂).extend (Set.Icc 0 (1 / 2))
-        = eVariationOn (⇑γ₁.extend ∘ fun t : ℝ => 2 * t) (Set.Icc 0 (1 / 2)) :=
-          eVariationOn.eq_of_eqOn heq1
-      _ = eVariationOn ⇑γ₁.extend ((fun t : ℝ => 2 * t) '' Set.Icc 0 (1 / 2)) :=
-          eVariationOn.comp_eq_of_monotoneOn _ _ hmono1
-      _ = eVariationOn ⇑γ₁.extend (Set.Icc 0 1) := by rw [himg1]
+    rw [eVariationOn.eq_of_eqOn heq1, eVariationOn_comp_affine_Icc _ two_pos 0 0 (1 / 2)]
+    norm_num
   have h2 : eVariationOn ⇑(γ₁.trans γ₂).extend (Set.Icc (1 / 2) 1)
       = eVariationOn ⇑γ₂.extend (Set.Icc 0 1) := by
-    calc eVariationOn ⇑(γ₁.trans γ₂).extend (Set.Icc (1 / 2) 1)
-        = eVariationOn (⇑γ₂.extend ∘ fun t : ℝ => 2 * t - 1) (Set.Icc (1 / 2) 1) :=
-          eVariationOn.eq_of_eqOn heq2
-      _ = eVariationOn ⇑γ₂.extend ((fun t : ℝ => 2 * t - 1) '' Set.Icc (1 / 2) 1) :=
-          eVariationOn.comp_eq_of_monotoneOn _ _ hmono2
-      _ = eVariationOn ⇑γ₂.extend (Set.Icc 0 1) := by rw [himg2]
+    rw [eVariationOn.eq_of_eqOn heq2, eVariationOn_comp_affine_Icc _ two_pos (-1) (1 / 2) 1]
+    norm_num
   have hadd : eVariationOn ⇑(γ₁.trans γ₂).extend (Set.univ ∩ Set.Icc 0 (1 / 2))
       + eVariationOn ⇑(γ₁.trans γ₂).extend (Set.univ ∩ Set.Icc (1 / 2) 1)
       = eVariationOn ⇑(γ₁.trans γ₂).extend (Set.univ ∩ Set.Icc 0 1) :=
