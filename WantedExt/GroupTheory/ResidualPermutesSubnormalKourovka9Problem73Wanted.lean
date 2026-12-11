@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.IsSubnormal
-public import WantedExt.GroupTheory.FiniteGroupFormationShared
+public import MathlibExt.GroupTheory.FiniteGroupFormationShared
 
 @[expose] public section
 

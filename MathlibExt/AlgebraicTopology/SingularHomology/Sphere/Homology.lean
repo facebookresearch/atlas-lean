@@ -138,6 +138,18 @@ theorem reducedSphereHomologyCoefficientNatIso_app
       rw [ih]
       rfl
 
+/-- The diagonal reduced sphere homology iso `H̃ₙ(Sⁿ; R) ≅ R` is natural in the
+additive-group coefficient object: for `a : R ⟶ S`, the induced map on `H̃ₙ(Sⁿ; -)`
+followed by the iso for `S` equals the iso for `R` followed by `a`. -/
+private theorem reducedSphereHomologyIso_hom_naturality_coefficient
+    {R S : AddCommGrpCat.{0}} (a : R ⟶ S) (n : ℕ) :
+    ((reducedSingularHomologyCoefficientFunctor AddCommGrpCat.{0} n).map a).app
+          (TopCat.sphere.{0} n) ≫ (reducedSphereHomologyIso S n).hom =
+      (reducedSphereHomologyIso R n).hom ≫ a := by
+  rw [← reducedSphereHomologyCoefficientNatIso_app S n,
+    ← reducedSphereHomologyCoefficientNatIso_app R n]
+  exact (reducedSphereHomologyCoefficientNatIso n).hom.naturality a
+
 /-- The reduced fundamental class is natural in the coefficient object. -/
 theorem reducedSphereFundamentalClassHom_naturality_coefficient
     {R S : AddCommGrpCat.{0}} (a : R ⟶ S) (n : ℕ) :
@@ -145,11 +157,7 @@ theorem reducedSphereFundamentalClassHom_naturality_coefficient
       reducedSphereFundamentalClassHom R n ≫
         ((reducedSingularHomologyCoefficientFunctor AddCommGrpCat.{0} n).map a).app
           (TopCat.sphere.{0} n) := by
-  change a ≫ (reducedSphereHomologyIso S n).inv =
-    (reducedSphereHomologyIso R n).inv ≫ _
-  rw [← reducedSphereHomologyCoefficientNatIso_app S n,
-    ← reducedSphereHomologyCoefficientNatIso_app R n]
-  exact (reducedSphereHomologyCoefficientNatIso n).inv.naturality a
+  exact (CommSq.mk (reducedSphereHomologyIso_hom_naturality_coefficient a n)).vert_inv.w
 
 /-! ## Reduced off-diagonal vanishing -/
 
@@ -228,18 +236,8 @@ theorem sphereHomologyDiagonalIso_hom_naturality_coefficient
     rw [← Category.assoc, ← hcomparison]
     simp
   have hred : rα ≫ (reducedSphereHomologyIso S n).hom =
-      (reducedSphereHomologyIso R n).hom ≫ a := by
-    have h := (reducedSphereHomologyCoefficientNatIso n).hom.naturality a
-    have hS : (reducedSphereHomologyCoefficientNatIso n).hom.app S =
-        (reducedSphereHomologyIso S n).hom :=
-      congrArg (fun e => e.hom) (reducedSphereHomologyCoefficientNatIso_app S n)
-    have hR : (reducedSphereHomologyCoefficientNatIso n).hom.app R =
-        (reducedSphereHomologyIso R n).hom :=
-      congrArg (fun e => e.hom) (reducedSphereHomologyCoefficientNatIso_app R n)
-    rw [hS, hR] at h
-    simpa only [rα, X, Functor.comp_map, evaluation_obj_map, Functor.id_map,
-      reducedSingularHomologyCoefficientFunctor, Functor.copyObj,
-      reducedSingularHomologyCoefficientMap] using h
+      (reducedSphereHomologyIso R n).hom ≫ a :=
+    reducedSphereHomologyIso_hom_naturality_coefficient a n
   change hα ≫ eS.inv ≫ (reducedSphereHomologyIso S n).hom =
     eR.inv ≫ (reducedSphereHomologyIso R n).hom ≫ a
   calc

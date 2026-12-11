@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.NumberTheory.Chebyshev
+public import MathlibExt.NumberTheory.ArithmeticFunction.BalazardBordelles.Tools
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -56,12 +57,15 @@ namespace MetaMathlibExt.ElMarraki
 
 open scoped ArithmeticFunction.Moebius ArithmeticFunction.vonMangoldt
 open MeasureTheory
+open MetaMathlibExt.BalazardBordelles (mertensSum)
 
-/-- **Summatory Möbius (Mertens) function.** For a real number $x$,
-$M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$, where $\mu$ is the Möbius function
-(empty sum, equal to $0$, for $x < 1$). -/
-@[expose] public noncomputable def M (x : ℝ) : ℝ :=
-  ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℝ)
+/-- **Summatory Möbius (Mertens) function.** A deprecated alias of
+`MetaMathlibExt.BalazardBordelles.mertensSum`, which has the same definition: for a real number
+$x$, $M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$, where $\mu$ is the Möbius function
+(empty sum, equal to $0$, for $x < 1$). Use `MetaMathlibExt.BalazardBordelles.mertensSum` instead.
+-/
+@[deprecated MetaMathlibExt.BalazardBordelles.mertensSum (since := "2026-12-11")]
+public alias M := MetaMathlibExt.BalazardBordelles.mertensSum
 
 /-- **Logarithmically weighted Möbius summatory function.** For a real number $x$,
 $N(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n) \log n$, where $\mu$ is the Möbius
@@ -320,9 +324,9 @@ Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majora
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Lemma 3, eq. (3.4). -/
 public theorem el_marraki_lemma3 {x y : ℝ} (hx : 1 ≤ x) (hy : 0 < y) :
     -N x - 1 =
-      (∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)) +
+      (∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)) +
       (∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, (μ j : ℝ) * rho (x / j)) -
-      rho y * M (x / y) := by
+      rho y * mertensSum (x / y) := by
   have hhyp := dirichlet_hyperbola (fun j => (μ j : ℝ)) (fun k => Λ k - 1) hx hy
   have hG : ∀ t : ℝ, ∑ k ∈ Finset.Icc 1 ⌊t⌋₊, (Λ k - 1) = rho t := by
     intro t
@@ -351,9 +355,9 @@ public theorem el_marraki_lemma3 {x y : ℝ} (hx : 1 ≤ x) (hy : 0 < y) :
   rw [hLHS] at hhyp
   simp_rw [hG] at hhyp
   change -N x - 1 =
-      (∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)) +
+      (∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)) +
       (∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, (μ j : ℝ) * rho (x / j)) -
-      M (x / y) * rho y at hhyp
+      mertensSum (x / y) * rho y at hhyp
   linarith
 
 /-! ### Part 2: General Stieltjes partial summation and Equation (3.5) -/
@@ -473,7 +477,7 @@ $$M(x) = M(C) - \frac{N(C)}{\log C} + \frac{N(x)}{\log x} +
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), eq. (3.5). -/
 public theorem el_marraki_eq35 {C x : ℝ} (hC : 1 < C) (hCx : C ≤ x) :
-    M x = M C - N C / Real.log C + N x / Real.log x +
+    mertensSum x = mertensSum C - N C / Real.log C + N x / Real.log x +
       ∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2) := by
   have hC0 : 0 < C := by linarith
   have hderiv : ∀ u ∈ Set.Icc C x,
@@ -503,7 +507,7 @@ public theorem el_marraki_eq35 {C x : ℝ} (hC : 1 < C) (hCx : C ≤ x) :
     unfold N; ring
   rw [hint_eq, hps]
   have htail : ∑ n ∈ Finset.Icc (⌊C⌋₊ + 1) ⌊x⌋₊,
-      ((μ n : ℝ) * Real.log n) * -(1 / Real.log n) = -(M x - M C) := by
+      ((μ n : ℝ) * Real.log n) * -(1 / Real.log n) = -(mertensSum x - mertensSum C) := by
     have hterm : ∀ n ∈ Finset.Icc (⌊C⌋₊ + 1) ⌊x⌋₊,
         ((μ n : ℝ) * Real.log n) * -(1 / Real.log n) = -(μ n : ℝ) := by
       intro n hn
@@ -517,12 +521,12 @@ public theorem el_marraki_eq35 {C x : ℝ} (hC : 1 < C) (hCx : C ≤ x) :
       ext n; simp only [Finset.mem_union, Finset.mem_Icc]; omega
     have hdisj : Disjoint (Finset.Icc 1 ⌊C⌋₊) (Finset.Icc (⌊C⌋₊ + 1) ⌊x⌋₊) := by
       rw [Finset.disjoint_left]; intro n h1 h2; simp only [Finset.mem_Icc] at h1 h2; omega
-    have hMsplit : M x = M C + ∑ n ∈ Finset.Icc (⌊C⌋₊ + 1) ⌊x⌋₊, (μ n : ℝ) := by
-      unfold M; rw [hsplit, Finset.sum_union hdisj]
+    have hMsplit : mertensSum x = mertensSum C + ∑ n ∈ Finset.Icc (⌊C⌋₊ + 1) ⌊x⌋₊, (μ n : ℝ) := by
+      unfold mertensSum; rw [hsplit, Finset.sum_union hdisj]
     linarith
   rw [htail]
-  change M x = M C - N C / Real.log C + N x / Real.log x +
-    (N x * -(1 / Real.log x) - N C * -(1 / Real.log C) - -(M x - M C))
+  change mertensSum x = mertensSum C - N C / Real.log C + N x / Real.log x +
+    (N x * -(1 / Real.log x) - N C * -(1 / Real.log C) - -(mertensSum x - mertensSum C))
   ring
 
 /-! ### Part 3: El Marraki Lemma 1 (`∑_{n ≤ x} |μ(n)| / n < (6 / π^2) log x + 1.166` for `x ≥

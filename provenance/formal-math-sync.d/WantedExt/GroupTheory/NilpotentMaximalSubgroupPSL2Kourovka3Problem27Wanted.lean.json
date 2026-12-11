@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/NilpotentMaximalSubgroupPSL2Kourovka3Problem27Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "24bb568be657581e15dd3a06170c0633effecaad31891a1c7b518293ab6d194a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "88434780c53328889d2d1f08d9a6100d19905aca5495685ee52daa962aaaf8e0"}
-  ]
-}

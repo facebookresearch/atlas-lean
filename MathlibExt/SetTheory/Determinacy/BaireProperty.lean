@@ -220,33 +220,38 @@ private theorem history_add_two (y : ℕ → ℕ) (n : ℕ) :
     history y (n + 2) = history y n ++ [y n, y (n + 1)] := by
   simp [history_succ, List.append_assoc]
 
+/-- If `x` is blocked by `ρ` at no position, the opponent of `ρ` has a strategy `f` that keeps a
+play `y` along `x`: if the prefix of the first `k` moves of `y` is an initial segment of `x`, move
+`k` is `f (history y k)` and move `k + 1` is `ρ (history y (k + 1))`, then the prefix of the first
+`k + 2` moves is an initial segment of `x`. -/
+private theorem exists_strategy_keeps_matches {ρ : List ℕ → ℕ} {x : ℕ → ℕ}
+    (hx : x ∉ ⋃ p, blocked ρ p) : ∃ f : List ℕ → ℕ, ∀ (y : ℕ → ℕ) (k : ℕ),
+      Matches (prefixOf (history y k)) x → y k = f (history y k) →
+      y (k + 1) = ρ (history y (k + 1)) → Matches (prefixOf (history y (k + 2))) x := by
+  have hmove (p : List ℕ) (hp : Matches (prefixOf p) x) :
+      ∃ a, Matches (prefixOf (p ++ [a, ρ (p ++ [a])])) x := by
+    by_contra! h
+    exact hx (mem_iUnion.mpr ⟨p, hp, h⟩)
+  choose! f hf using hmove
+  refine ⟨f, fun y k hk hy₀ hy₁ => ?_⟩
+  rw [history_add_two, hy₁, history_succ, hy₀]
+  exact hf _ hk
+
 /-- **Banach–Mazur, player II.** If player II wins the coded Banach–Mazur game with payoff
 `outcome ⁻¹' T`, then `T` is covered by the sets blocked by the winning strategy. -/
 private theorem subset_iUnion_blocked_of_iiWins {T : Set (ℕ → ℕ)} {τ : List ℕ → ℕ}
     (hτ : ∀ y, FollowsII τ y → y ∉ outcome ⁻¹' T) : T ⊆ ⋃ p, blocked τ p := by
-  classical
   intro x hxT
   by_contra hx
-  have hmove (p : List ℕ) (hp : Matches (prefixOf p) x) :
-      ∃ a, Matches (prefixOf (p ++ [a, τ (p ++ [a])])) x := by
-    by_contra! h
-    exact hx (mem_iUnion.mpr ⟨p, hp, h⟩)
   -- Player I keeps the position along `x`.
-  let σ : List ℕ → ℕ := fun p =>
-    if h : ∃ a, Matches (prefixOf (p ++ [a, τ (p ++ [a])])) x then h.choose else 0
+  obtain ⟨σ, hσ⟩ := exists_strategy_keeps_matches hx
   let y := play σ τ
   have hmatch (n : ℕ) : Matches (prefixOf (history y (2 * n))) x := by
     induction n with
     | zero => simp [history, prefixOf_nil, Matches]
     | succ n ih =>
-      have hm := hmove _ ih
-      have hy₀ : y (2 * n) = σ (history y (2 * n)) := followsI_play σ τ (2 * n) (by omega)
-      have hy₁ : y (2 * n + 1) = τ (history y (2 * n) ++ [σ (history y (2 * n))]) := by
-        have h : y (2 * n + 1) = τ (history y (2 * n + 1)) :=
-          followsII_play σ τ (2 * n + 1) (by omega)
-        rw [h, history_succ, hy₀]
-      rw [show 2 * (n + 1) = 2 * n + 2 by ring, history_add_two, hy₁, hy₀]
-      simpa only [σ, dite_eq_left hm] using hm.choose_spec
+      exact hσ y (2 * n) ih (followsI_play σ τ (2 * n) (by omega))
+        (followsII_play σ τ (2 * n + 1) (by omega))
   refine hτ y (followsII_play σ τ) ?_
   rw [mem_preimage, outcome_eq_of_matches fun n => ⟨2 * n, by omega, hmatch n⟩]
   exact hxT
@@ -257,16 +262,10 @@ private theorem subset_iUnion_blocked_of_iiWins {T : Set (ℕ → ℕ)} {τ : Li
 private theorem sdiff_subset_iUnion_blocked_of_iWins {T : Set (ℕ → ℕ)} {σ : List ℕ → ℕ}
     (hσ : ∀ y, FollowsI σ y → y ∈ outcome ⁻¹' T) :
     {x | Matches (word (σ [])) x} \ T ⊆ ⋃ p, blocked σ p := by
-  classical
   rintro x ⟨hx₀, hxT⟩
   by_contra hx
-  have hmove (p : List ℕ) (hp : Matches (prefixOf p) x) :
-      ∃ b, Matches (prefixOf (p ++ [b, σ (p ++ [b])])) x := by
-    by_contra! h
-    exact hx (mem_iUnion.mpr ⟨p, hp, h⟩)
   -- Player II keeps the position along `x`.
-  let τ : List ℕ → ℕ := fun p =>
-    if h : ∃ b, Matches (prefixOf (p ++ [b, σ (p ++ [b])])) x then h.choose else 0
+  obtain ⟨τ, hτ⟩ := exists_strategy_keeps_matches hx
   let y := play σ τ
   have hmatch (n : ℕ) : Matches (prefixOf (history y (2 * n + 1))) x := by
     induction n with
@@ -275,16 +274,8 @@ private theorem sdiff_subset_iUnion_blocked_of_iWins {T : Set (ℕ → ℕ)} {σ
       rw [show 2 * 0 + 1 = 0 + 1 by rfl, history_succ, hy₀]
       simpa [history, prefixOf_singleton] using hx₀
     | succ n ih =>
-      have hm := hmove _ ih
-      have hy₁ : y (2 * n + 1) = τ (history y (2 * n + 1)) :=
-        followsII_play σ τ (2 * n + 1) (by omega)
-      have hy₂ : y (2 * n + 1 + 1) =
-          σ (history y (2 * n + 1) ++ [τ (history y (2 * n + 1))]) := by
-        have h : y (2 * n + 1 + 1) = σ (history y (2 * n + 1 + 1)) :=
-          followsI_play σ τ (2 * n + 1 + 1) (by omega)
-        rw [h, history_succ, hy₁]
-      rw [show 2 * (n + 1) + 1 = 2 * n + 1 + 2 by ring, history_add_two, hy₂, hy₁]
-      simpa only [τ, dite_eq_left hm] using hm.choose_spec
+      exact hτ y (2 * n + 1) ih (followsII_play σ τ (2 * n + 1) (by omega))
+        (followsI_play σ τ (2 * n + 1 + 1) (by omega))
   have h := hσ y (followsI_play σ τ)
   rw [mem_preimage, outcome_eq_of_matches fun n => ⟨2 * n + 1, by omega, hmatch n⟩] at h
   exact hxT h

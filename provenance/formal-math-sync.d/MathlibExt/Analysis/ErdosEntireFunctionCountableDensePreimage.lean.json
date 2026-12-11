@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/ErdosEntireFunctionCountableDensePreimage.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d26b7a5aaabb83bdb6af01eab253c29ba78cec17ba5fc6376e4aa88c6d43484", "rationale": "Moved from WantedExt/Analysis/ErdosEntireFunctionCountableDensePreimageWanted.lean when the wanted statement was proved, preserving the declaration names, statements and docstrings. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
-  ]
-}

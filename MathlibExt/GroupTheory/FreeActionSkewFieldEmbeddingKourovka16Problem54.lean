@@ -301,11 +301,11 @@ private theorem not_injective (D : Type) [DivisionRing D] (f : Grp →* Dˣ) :
   exact elemZ_ne_one (mul_eq_left.1 h.symm)
 
 /--
-**Groups acting freely on abelian groups need not embed in skew-fields (Kourovka 16.54).** There
+**Negation of Mazurov's question on free actions and skew-field embeddings, as a statement.** There
 is a group $G$ with an action by automorphisms on a nontrivial abelian group $V$ such that
 $g \cdot v \ne v$ for all $g \ne 1$ in $G$ and all $v \ne 0$ in $V$, but with no injective
-homomorphism into the multiplicative group of any division ring. This answers Kourovka
-Problem 16.54 in the negative.
+homomorphism into the multiplicative group of any division ring. This answers Kourovka Problem 16.54
+in the negative.
 
 The Kourovka Archive answers "No, it is not" (Nedrenko): the group $2.A_5.2$ with a quaternion
 Sylow $2$-subgroup acts freely on an elementary abelian group of order $7^4$, but by Theorem 7 of

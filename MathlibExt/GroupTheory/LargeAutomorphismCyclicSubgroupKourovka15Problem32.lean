@@ -623,8 +623,8 @@ private theorem exists_cyclic_of_large_aut {G : Type*} [Group G] [Finite G]
     Nat.pow_div (Nat.sub_le _ _) hp.pos, Nat.sub_sub_self hae]
 
 /--
-**Large automorphisms of p-groups force cyclic subgroups of given index.** For every prime $p$ and
-all natural numbers $k$ and $m$ with $m \ge 64k + 2$, if a finite group $G$ of order $p^m$ has an
+**Kourovka Problem 15.32 with threshold $64k + 2$, as a statement.** For every prime $p$ and all
+natural numbers $k$ and $m$ with $m \ge 64k + 2$, if a finite group $G$ of order $p^m$ has an
 automorphism of order $p^{m-k}$, then $G$ has a cyclic subgroup of index $p^k$.
 
 Resolved true: Jayadevan proved this with the threshold $f(k) = 64k + 2$; the Kourovka Notebook

@@ -1142,6 +1142,36 @@ theorem coefficientLiftComplexIso_naturality (g : A →ₙₐ[k] B) (f : M →�
       (coefficientLiftEquiv k A M n).toLinearMap
   exact coefficientLiftEquiv_linearMap_comm g f n
 
+/-- Let `C` and `D` have zero morphisms and homology, and let `F : C ⥤ D` preserve zero
+morphisms and homology. Let `K, L` be complexes in `C` and `K', L'` complexes in `D`, all of
+the same shape `c` on `ι`, and let `i : ι`. Let `eK : K' ≅ F(K)` and `eL : L' ≅ F(L)` be
+isomorphisms of complexes, and let `ψ : K' ⟶ L'` and `φ : K ⟶ L` be chain maps with
+`ψ ≫ eL.hom = eK.hom ≫ F(φ)`. Then in degree `i` the homology map of `ψ`, followed by the
+forward morphism of the comparison `H(L') ≅ F(H L)` (the homology map of `eL.hom`
+followed by `mapHomologyFunctorIso`), equals the forward morphism of the comparison
+`H(K') ≅ F(H K)` followed by `F` of the homology map of `φ`. -/
+private theorem homologyMap_comm_of_mapHomologicalComplex_comm
+    {C D : Type*} [Category C] [Category D]
+    [Limits.HasZeroMorphisms C] [Limits.HasZeroMorphisms D]
+    [CategoryWithHomology C] [CategoryWithHomology D]
+    (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesHomology]
+    {ι : Type*} {c : ComplexShape ι} (i : ι)
+    {K L : HomologicalComplex C c} {K' L' : HomologicalComplex D c}
+    {eK : K' ≅ (F.mapHomologicalComplex c).obj K}
+    {eL : L' ≅ (F.mapHomologicalComplex c).obj L}
+    {ψ : K' ⟶ L'} {φ : K ⟶ L}
+    (h : ψ ≫ eL.hom = eK.hom ≫ (F.mapHomologicalComplex c).map φ) :
+    HomologicalComplex.homologyMap ψ i ≫
+        (HomologicalComplex.homologyMap eL.hom i ≫
+          ((HomologicalComplex.mapHomologyFunctorIso i F).app L).hom) =
+      (HomologicalComplex.homologyMap eK.hom i ≫
+          ((HomologicalComplex.mapHomologyFunctorIso i F).app K).hom) ≫
+        F.map (HomologicalComplex.homologyMap φ i) := by
+  have hnat := (HomologicalComplex.mapHomologyFunctorIso i F).hom.naturality φ
+  simp only [Functor.comp_map, HomologicalComplex.homologyFunctor_map] at hnat
+  rw [Iso.app_hom, Iso.app_hom, ← Category.assoc, ← HomologicalComplex.homologyMap_comp, h,
+    HomologicalComplex.homologyMap_comp, Category.assoc, hnat, Category.assoc]
+
 /-- The native exact-functor homology comparison is natural for the coefficient and algebra chain maps. -/
 @[reassoc]
 theorem coefficientLiftHomologyIso_naturality.{z₁, u₁, v₁, w₁}
@@ -1174,59 +1204,10 @@ theorem coefficientLiftHomologyIso_naturality.{z₁, u₁, v₁, w₁}
     (coefficientLiftHomologyIso k A M n).hom ≫
       (ModuleCat.uliftFunctor.{z₁, max u₁ v₁ w₁} k).map
         (homologyMap g f hleft hright n) := by
-  let F : ModuleCat.{max u₁ v₁ w₁} k ⥤ ModuleCat.{max u₁ v₁ w₁ z₁} k :=
-    ModuleCat.uliftFunctor.{z₁, max u₁ v₁ w₁} k
-  let K : ChainComplex (ModuleCat.{max u₁ v₁ w₁} k) ℕ := chainComplex k A M
-  let L : ChainComplex (ModuleCat.{max u₁ v₁ w₁} k) ℕ := chainComplex k B N
-  let H := HomologicalComplex.homologyFunctor (ModuleCat.{max u₁ v₁ w₁ z₁} k)
-    (ComplexShape.down ℕ) n
-  let ρ : K ⟶ L := mapInSameUniverse g f hleft hright
-  let ψ : chainComplex k A (ULift.{z₁} M) ⟶ chainComplex k B (ULift.{z₁} N) :=
-    mapInSameUniverse g (show ULift.{z₁} M →ₗ[k] ULift.{z₁} N from liftLinearMap f)
-      (fun a m => congrArg ULift.up (hleft a m.down))
-      (fun a m => congrArg ULift.up (hright a m.down))
-  let eK := coefficientLiftComplexIso k A M
-  let eL := coefficientLiftComplexIso k B N
-  let cK : H.obj ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K) ≅
-      F.obj (K.homology n) :=
-    (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) n F).app K
-  let cL : H.obj ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj L) ≅
-      F.obj (L.homology n) :=
-    (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) n F).app L
-  have hchain : ψ ≫ eL.hom = eK.hom ≫
-      (F.mapHomologicalComplex (ComplexShape.down ℕ)).map ρ :=
-    coefficientLiftComplexIso_naturality g f hleft hright
-  have hchainH : H.map ψ ≫ H.map eL.hom = H.map eK.hom ≫
-      H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ρ) := by
-    simpa only [Functor.map_comp] using
-      congrArg (fun q : chainComplex k A (ULift.{z₁} M) ⟶
-          (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj L => H.map q) hchain
-  have hpres : H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ρ) ≫
-      cL.hom = cK.hom ≫ F.map (HomologicalComplex.homologyMap ρ n) := by
-    have h := (HomologicalComplex.mapHomologyFunctorIso
-      (c := ComplexShape.down ℕ) n F).hom.naturality ρ
-    change H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ρ) ≫
-      cL.hom = cK.hom ≫ F.map (HomologicalComplex.homologyMap ρ n) at h
-    exact h
-  change H.map ψ ≫ (coefficientLiftHomologyIso k B N n).hom =
-    (coefficientLiftHomologyIso k A M n).hom ≫ F.map (HomologicalComplex.homologyMap ρ n)
   rw [coefficientLiftHomologyIso_hom_eq, coefficientLiftHomologyIso_hom_eq]
-  change H.map ψ ≫ (H.map eL.hom ≫ cL.hom) =
-    (H.map eK.hom ≫ cK.hom) ≫ F.map (HomologicalComplex.homologyMap ρ n)
-  have h₁ : H.map ψ ≫ (H.map eL.hom ≫ cL.hom) =
-      (H.map ψ ≫ H.map eL.hom) ≫ cL.hom := (Category.assoc _ _ _).symm
-  have h₂ : (H.map ψ ≫ H.map eL.hom) ≫ cL.hom =
-      (H.map eK.hom ≫
-        H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ρ)) ≫ cL.hom :=
-    congrArg (fun q => q ≫ cL.hom) hchainH
-  have h₃ : (H.map eK.hom ≫
-        H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ρ)) ≫ cL.hom =
-      H.map eK.hom ≫ (cK.hom ≫ F.map (HomologicalComplex.homologyMap ρ n)) := by
-    rw [Category.assoc, hpres]
-  have h₄ : H.map eK.hom ≫ (cK.hom ≫ F.map (HomologicalComplex.homologyMap ρ n)) =
-      (H.map eK.hom ≫ cK.hom) ≫ F.map (HomologicalComplex.homologyMap ρ n) :=
-    (Category.assoc _ _ _).symm
-  exact h₁.trans (h₂.trans (h₃.trans h₄))
+  exact homologyMap_comm_of_mapHomologicalComplex_comm
+    (ModuleCat.uliftFunctor.{z₁, max u₁ v₁ w₁} k) n
+    (coefficientLiftComplexIso_naturality g f hleft hright)
 
 end CoefficientLiftChainNaturality
 
@@ -1354,76 +1335,10 @@ theorem liftedMap_homology_wholeLift.{z₁, u₁, v₁, v₂, w₁, w₂}
           (liftedMap g f hleft hright) ≫ eN.inv) n ≫ γN.hom =
       γM.hom ≫ F.map (HomologicalComplex.homologyMap (liftedMap g f hleft hright) n) := by
   dsimp only
-  let F : ModuleCat.{max u₁ v₁ v₂ w₁ w₂} k ⥤ ModuleCat.{max u₁ v₁ v₂ w₁ w₂ z₁} k :=
-    ModuleCat.uliftFunctor.{max u₁ v₁ v₂ w₁ w₂ z₁, max u₁ v₁ v₂ w₁ w₂} k
-  let K : ChainComplex (ModuleCat.{max u₁ v₁ v₂ w₁ w₂} k) ℕ :=
-    chainComplex k A (ULift.{max u₁ v₁ v₂ w₁ w₂} M)
-  let L : ChainComplex (ModuleCat.{max u₁ v₁ v₂ w₁ w₂} k) ℕ :=
-    chainComplex k B (ULift.{max u₁ v₁ v₂ w₁ w₂} N)
-  let H := HomologicalComplex.homologyFunctor (ModuleCat.{max u₁ v₁ v₂ w₁ w₂ z₁} k)
-    (ComplexShape.down ℕ) n
-  let H₀ := HomologicalComplex.homologyFunctor (ModuleCat.{max u₁ v₁ v₂ w₁ w₂} k)
-    (ComplexShape.down ℕ) n
-  let φ : K ⟶ L := liftedMap g f hleft hright
-  let eM : chainComplex k A (ULift.{max u₁ v₁ v₂ w₁ w₂ z₁} (ULift.{max u₁ v₁ v₂ w₁ w₂} M)) ≅
-      (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K :=
-    coefficientLiftComplexIso k A (ULift.{max u₁ v₁ v₂ w₁ w₂} M)
-  let eN : chainComplex k B (ULift.{max u₁ v₁ v₂ w₁ w₂ z₁} (ULift.{max u₁ v₁ v₂ w₁ w₂} N)) ≅
-      (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj L :=
-    coefficientLiftComplexIso k B (ULift.{max u₁ v₁ v₂ w₁ w₂} N)
-  let γM : homology k A (ULift.{max u₁ v₁ v₂ w₁ w₂ z₁} (ULift.{max u₁ v₁ v₂ w₁ w₂} M)) n ≅
-      F.obj (homology k A (ULift.{max u₁ v₁ v₂ w₁ w₂} M) n) :=
-    coefficientLiftHomologyIso k A (ULift.{max u₁ v₁ v₂ w₁ w₂} M) n
-  let γN : homology k B (ULift.{max u₁ v₁ v₂ w₁ w₂ z₁} (ULift.{max u₁ v₁ v₂ w₁ w₂} N)) n ≅
-      F.obj (homology k B (ULift.{max u₁ v₁ v₂ w₁ w₂} N) n) :=
-    coefficientLiftHomologyIso k B (ULift.{max u₁ v₁ v₂ w₁ w₂} N) n
-  let cM : H.obj ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K) ≅
-      F.obj (K.homology n) :=
-    (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) n F).app K
-  let cN : H.obj ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj L) ≅
-      F.obj (L.homology n) :=
-    (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) n F).app L
-  have hm : γM.hom = H.map eM.hom ≫ cM.hom :=
-    coefficientLiftHomologyIso_hom_eq k A (ULift.{max u₁ v₁ v₂ w₁ w₂} M) n
-  have hn : γN.hom = H.map eN.hom ≫ cN.hom :=
-    coefficientLiftHomologyIso_hom_eq k B (ULift.{max u₁ v₁ v₂ w₁ w₂} N) n
-  have hpres : H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) ≫ cN.hom =
-      cM.hom ≫ F.map (HomologicalComplex.homologyMap φ n) := by
-    have h :=
-        (HomologicalComplex.mapHomologyFunctorIso
-          (c := ComplexShape.down ℕ) n F).hom.naturality φ
-    change H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) ≫ cN.hom =
-      cM.hom ≫ F.map (H₀.map φ) at h
-    have hmap : H₀.map φ = HomologicalComplex.homologyMap φ n := by
-      dsimp only [H₀]
-      rw [HomologicalComplex.homologyFunctor_map]
-    rw [hmap] at h
-    exact h
-  rw [← HomologicalComplex.homologyFunctor_map]
-  change H.map (eM.hom ≫ (F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ ≫ eN.inv) ≫
-      γN.hom = γM.hom ≫ F.map (HomologicalComplex.homologyMap φ n)
-  rw [hm, hn, H.map_comp, H.map_comp]
-  have h₀ :
-      ((H.map eM.hom ≫ H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) ≫
-        H.map eN.inv) ≫ (H.map eN.hom ≫ cN.hom)) =
-      (H.map eM.hom ≫ H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) ≫
-        ((H.map eN.inv ≫ H.map eN.hom) ≫ cN.hom)) := by simp only [Category.assoc]
-  have h₁ :
-      (H.map eM.hom ≫ H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) ≫
-        ((H.map eN.inv ≫ H.map eN.hom) ≫ cN.hom)) =
-      (H.map eM.hom ≫ H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) ≫
-        cN.hom) := by
-      rw [← H.map_comp, Iso.inv_hom_id, H.map_id, Category.id_comp]
-  have h₂ :
-      (H.map eM.hom ≫ H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) ≫
-        cN.hom) =
-      (H.map eM.hom ≫ (cM.hom ≫ F.map (HomologicalComplex.homologyMap φ n))) := by
-      rw [hpres]
-  have h₃ :
-      (H.map eM.hom ≫ (cM.hom ≫ F.map (HomologicalComplex.homologyMap φ n))) =
-      ((H.map eM.hom ≫ cM.hom) ≫ F.map (HomologicalComplex.homologyMap φ n)) :=
-    (Category.assoc _ _ _).symm
-  exact h₀.trans (h₁.trans (h₂.trans (h₃)))
+  rw [coefficientLiftHomologyIso_hom_eq, coefficientLiftHomologyIso_hom_eq]
+  exact homologyMap_comm_of_mapHomologicalComplex_comm
+    (ModuleCat.uliftFunctor.{max u₁ v₁ v₂ w₁ w₂ z₁, max u₁ v₁ v₂ w₁ w₂} k) n
+    (by simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
 /-- The same whole-lift naturality on the original homology carriers. -/
 theorem liftedMap_rawHomology_wholeLift.{z₁, u₁, v₁, v₂, w₁, w₂}

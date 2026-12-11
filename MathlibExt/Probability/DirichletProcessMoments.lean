@@ -374,19 +374,10 @@ private theorem meetSets_intersectAt {ι : Type*} [DecidableEq ι] (t : Finset �
     (A : ι → Set X) (i : ι) (B : Set X) (hi : i ∈ t) :
     meetSets t (intersectAt A i B) = B ∩ meetSets t A := by
   ext x
-  simp only [meetSets, Set.mem_iInter, Set.mem_inter_iff]
-  constructor
-  · intro h
-    have hv := h i hi
-    simp only [intersectAt, Function.update_self, Set.mem_inter_iff] at hv
-    refine ⟨hv.2, fun j hj ↦ ?_⟩
-    by_cases hj' : j = i
-    · simpa [hj'] using hv.1
-    · simpa [intersectAt, Function.update_of_ne hj'] using h j hj
-  · rintro ⟨hx, h⟩ j hj
-    by_cases hj' : j = i
-    · subst j; simpa [intersectAt] using And.intro (h i hj) hx
-    · simpa [intersectAt, Function.update_of_ne hj'] using h j hj
+  simp only [meetSets, Set.mem_iInter, Set.mem_inter_iff, intersectAt]
+  rw [Function.forall_update_iff A (fun j (S : Set X) ↦ j ∈ t → x ∈ S),
+    ← and_forall_ne (p := fun j ↦ j ∈ t → x ∈ A j) i]
+  simp [Set.mem_inter_iff, hi, and_assoc, and_comm]
 
 private theorem scaledMoment_congr {α : ℝ} {hα : 0 < α} {H : Measure X}
     [IsProbabilityMeasure H] {ι : Type*} {s : Finset ι} {A B : ι → Set X}
@@ -573,19 +564,10 @@ private theorem blackwellMacQueen_pi_succ_expand (α : ℝ) (H : Measure X) [IsP
     Measure.restrict_apply (measurable_pi_apply i hB)]
   congr 1
   ext xs
-  simp only [Set.mem_inter_iff, Set.mem_preimage, P, Set.mem_univ_pi]
-  constructor
-  · rintro ⟨hBi, hP⟩ j
-    by_cases hj : j = i
-    · subst j; simpa [intersectAt] using And.intro (hP i) hBi
-    · simpa [intersectAt, Function.update_of_ne hj] using hP j
-  · intro h
-    have hi := h i
-    simp only [intersectAt, Function.update_self, Set.mem_inter_iff] at hi
-    refine ⟨hi.2, fun j ↦ ?_⟩
-    by_cases hj : j = i
-    · simpa [hj] using hi.1
-    · simpa [intersectAt, Function.update_of_ne hj] using h j
+  simp only [Set.mem_inter_iff, Set.mem_preimage, P, Set.mem_univ_pi, intersectAt]
+  rw [Function.forall_update_iff (A ∘ Fin.castSucc) (fun j (S : Set X) ↦ xs j ∈ S),
+    ← and_forall_ne (p := fun j ↦ xs j ∈ (A ∘ Fin.castSucc) j) i]
+  simp [Set.mem_inter_iff, B, and_assoc, and_left_comm]
 
 /-- **The moments of the Dirichlet process are the Blackwell–MacQueen urn** (Blackwell–MacQueen
 1973): `E[∏ᵢ G(Aᵢ)] = P(X₀ ∈ A₀, …, X_{n-1} ∈ A_{n-1})` for the urn's first `n` draws. -/

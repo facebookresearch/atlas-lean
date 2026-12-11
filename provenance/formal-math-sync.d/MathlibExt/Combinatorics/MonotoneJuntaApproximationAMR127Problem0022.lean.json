@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/MonotoneJuntaApproximationAMR127Problem0022.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8e22d38057af9a8feddce0278911a02ab92b529717950c94fcf0a925f40afb3e", "rationale": "Moved from WantedExt/Combinatorics/MonotoneJuntaApproximationAMR127Problem0022Wanted.lean (retired row) when its theorem_wanted servedioTanVerbinConjecture_refuted was proved: same declaration names, statements and docstrings for servedioTanVerbinConjecture and servedioTanVerbinConjecture_refuted, the module documentation carried over with a proof outline added, narrower imports, and a proof by a derandomized form of Kane's counterexample (arXiv:1206.6541). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

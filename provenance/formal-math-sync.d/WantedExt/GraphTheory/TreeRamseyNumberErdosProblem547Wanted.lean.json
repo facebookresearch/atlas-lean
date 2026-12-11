@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/TreeRamseyNumberErdosProblem547Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5be20d8faceb6fcf4d99f5233ace84ce13a7b867ad793128a465678019b43f1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c1076614fb6c5177752cd0f2ec01261e89c75cb6992a1521e6cea33b3a30f286"}
-  ]
-}

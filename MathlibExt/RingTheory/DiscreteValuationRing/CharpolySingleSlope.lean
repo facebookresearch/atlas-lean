@@ -398,10 +398,14 @@ private theorem _root_.P1Arch.charpoly_mulLeft_isPureSlope_of_isDomain [IsAdicCo
 
 end P1Arch
 
-/-- The characteristic polynomial of multiplication by an element of a finite
-free domain over an adically complete discrete valuation ring has a single
-Newton slope: its coefficients satisfy the valuation bounds determined by the
-norm, with equality at the constant coefficient. -/
+/-- **Single-slope bounds for characteristic polynomials over a complete DVR.** Let `W` be a
+discrete valuation ring, complete for its maximal-ideal adic topology, with additive valuation `v`
+taking values in `ℕ∞` (so `v 0 = ⊤`). Let `O` be a domain which is a `W`-algebra, free of finite
+rank `n` as a `W`-module, and let `a ∈ O`. Let `χ` be the characteristic polynomial of
+multiplication by `a` on `O`, with coefficients `χ_i`, and let `N(a)` be the norm of `a`.
+
+Then `χ` is monic of degree `n`; for every `i ≤ n` one has `(n - i) · v(N(a)) ≤ n · v(χ_i)` in `ℕ∞`;
+and `n · v(N(a)) = n · v(χ_0)`. -/
 theorem IsDiscreteValuationRing.charpoly_mulLeft_single_slope_of_isAdicComplete
     {W : Type u} [CommRing W] [IsDomain W] [IsDiscreteValuationRing W]
     [IsAdicComplete (IsLocalRing.maximalIdeal W) W]

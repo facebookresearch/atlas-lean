@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RobinAvoidedPrimeBounds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0a44674d904a66596191c7449528dc3ce7466e82fa25d9a0959a7ad666d8ec51", "rationale": "Move and prove sigma_div_lt_totient_ratio_le_prod_primes from WantedExt/NumberTheory/RobinKanekoLagariasWanted.lean, with its statement and docstring unchanged."}
-  ]
-}

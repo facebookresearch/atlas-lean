@@ -150,17 +150,12 @@ private theorem norm_spectralIntegral_apply_le
           ‖⟪spectralIntegral E phi g, spectralIntegral E phi g⟫_ℂ‖ := by
         rw [inner_self_eq_norm_sq_to_K]
         simp [pow_two]
-      _ = ‖complexIntegral
-          (E.scalarMeasure g (spectralIntegral E phi g)) phi‖ := by
-        rw [inner_spectralIntegral_apply]
-      _ ≤ ‖phi‖ *
-          (E.scalarMeasure g (spectralIntegral E phi g)).variation.real Set.univ :=
-        norm_complexIntegral_le _ _
-      _ ≤ ‖phi‖ * (‖g‖ * ‖spectralIntegral E phi g‖) :=
-        mul_le_mul_of_nonneg_left
-          (E.scalarMeasure_variation_real_univ_le g (spectralIntegral E phi g))
-          (norm_nonneg phi)
-      _ = (‖phi‖ * ‖g‖) * ‖spectralIntegral E phi g‖ := by ring
+      _ = ‖spectralIntegralForm E phi (spectralIntegral E phi g) g‖ := by
+        rw [inner_spectralIntegral_apply, spectralIntegralForm_apply]
+      _ ≤ (‖phi‖ * ‖g‖) * ‖spectralIntegral E phi g‖ := by
+        rw [spectralIntegralForm, LinearMap.mkContinuous₂_apply,
+          mul_right_comm ‖phi‖ ‖g‖ ‖spectralIntegral E phi g‖]
+        exact norm_spectralIntegralFormLinear_apply_le E phi (spectralIntegral E phi g) g
     nlinarith
 
 /-- **Supremum-norm bound for spectral integration.** Let `X` be a measurable space and `H` a

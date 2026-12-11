@@ -20,6 +20,7 @@ import MathlibExt.Analysis.Fourier.FiniteAbelianDFT
 Every unit is a signed group element (`conjecture_refuted`). Character evaluations lie in
 the Eisenstein integers, so a unit has squared norm one at every character. Plancherel then
 shows that the integer coefficients of the unit have sum of squares one.
+UnsolvedMath record `OWR-11129-005`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
@@ -147,9 +148,9 @@ private lemma unit_sum_sq (u : OWRGroupRingˣ) :
   exact_mod_cast h
 
 /--
-**No exotic units in the integral group ring of $C_2 \times C_2 \times C_2 \times C_6$.** Let
-$G = C_2 \times C_2 \times C_2 \times C_6$. Every unit $u$ of the integral group ring
-$\mathbb{Z}G$ is trivial: $u = g$ or $u = -g$ for some $g \in G$.
+**Negation of the exotic unit conjecture for C₂ × C₂ × C₂ × C₆, as a statement.** Let
+$G = C_2 \times C_2 \times C_2 \times C_6$. Every unit $u$ of the integral group ring $\mathbb{Z}G$
+is trivial: $u = g$ or $u = -g$ for some $g \in G$.
 
 Classical: G. Higman (1940) showed the integral group ring of an abelian group
 of exponent dividing 4 or 6 has only the units $\pm g$. Via the cut-group criterion in Bächle

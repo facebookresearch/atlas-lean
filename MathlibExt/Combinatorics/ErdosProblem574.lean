@@ -682,11 +682,11 @@ private theorem ratio_lower_bound (m : ℕ) :
     _ ≤ (extremalNumber 3 (3 * (2 ^ (m + 1)) ^ 3) : ℝ) := hlower
 
 /--
-**Erdős Problem 574 is false.** It is not the case that for every natural number $k \ge 2$ the
-ratio $\mathrm{ex}(n; \{C_{2k-1}, C_{2k}\}) / (n/2)^{1 + 1/k}$ tends to $1$ as $n \to \infty$.
-Here $\mathrm{ex}(n; \{C_{2k-1}, C_{2k}\})$ is the extremal number: the supremum of the numbers
-of edges of simple graphs on $n$ vertices that contain no copy of the cycle graph $C_{2k-1}$ and
-no copy of the cycle graph $C_{2k}$.
+**Negation of Erdős Problem 574, as a statement.** It is not the case that for every natural number
+$k \ge 2$ the ratio $\mathrm{ex}(n; \{C_{2k-1}, C_{2k}\}) / (n/2)^{1 + 1/k}$ tends to $1$ as
+$n \to \infty$. Here $\mathrm{ex}(n; \{C_{2k-1}, C_{2k}\})$ is the extremal number: the supremum of
+the numbers of edges of simple graphs on $n$ vertices that contain no copy of the cycle graph
+$C_{2k-1}$ and no copy of the cycle graph $C_{2k}$.
 
 The case $k = 3$ already fails. Replacing each vertex on one side of a bipartite graph of girth
 greater than $2k$ by $k - 1$ copies with the same neighbourhood keeps it bipartite and
@@ -703,6 +703,10 @@ Lazebnik, Ustimenko and Woldar (Discrete Math. 1999), per Füredi–Simonovits
 (arXiv:1306.5167, Construction 4.28), blow up one side of Benson's girth-12 bipartite graph to
 get bipartite $C_{10}$-free graphs (hence also $C_9$-free) with
 $4(n/5)^{6/5} > 0.5798\, n^{6/5}$ edges for infinitely many $n$, refuting the case $k = 5$.
+
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: Zoltán Füredi and Miklós Simonovits, The history of degenerate
 (bipartite) extremal graph problems, in Erdős Centennial, Bolyai Soc. Math. Stud. 25 (2013),

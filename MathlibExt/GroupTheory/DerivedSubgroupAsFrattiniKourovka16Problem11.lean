@@ -465,10 +465,10 @@ private theorem frattini_not_equiv {H : Type*} [Group H] [Finite H] (hH : IsPGro
   exact (by decide : z.k ≠ false) hv
 
 /--
-**Derived subgroups of p-groups need not be Frattini subgroups of p-groups.** There exist a prime
-$p$ and a finite $p$-group $G$ such that for every finite $p$-group $H$, the Frattini subgroup
-$\Phi(H)$ of $H$ is not isomorphic to the derived subgroup $[G, G]$ of $G$. That is, the conjecture
-of Kourovka Problem 16.11 is false.
+**Negation of Berkovich's Frattini-subgroup conjecture (Kourovka 16.11), as a statement.**
+There exist a prime $p$ and a finite $p$-group $G$ such that for every finite $p$-group $H$, the
+Frattini subgroup $\Phi(H)$ of $H$ is not isomorphic to the derived subgroup $[G, G]$ of $G$. That
+is, the conjecture of Kourovka Problem 16.11 is false.
 
 Ionin and Semidetnov take $p = 2$ and $G$ the group SmallGroup(256, 511), whose derived subgroup
 is the Hall-Senior group 32/40 (a GAP computation); by a theorem of van der Waall and de Nijs, that
