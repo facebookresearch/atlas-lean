@@ -82,6 +82,40 @@ def switchedParents {X V : Type*}
     (N : ClusterNetwork X V) (p : N.Switching) (v : V) : Finset V :=
   if h : v = N.root then ∅ else {(p ⟨v, h⟩).val}
 
+/-- Any switching of a finite rooted phylogenetic network leaves a spanning tree at its root:
+there is no cycle, the root has no parent, every other vertex has exactly one parent, and every
+vertex is reachable from the root. This is before pruning dead branches and suppressing unary
+vertices.
+
+Sources: Derived here from Lu, Zhang and Leong (2017), “Concepts and notation”,
+doi:10.1186/s12864-017-3500-5. -/
+theorem switchedParents_isRootedTree {X V : Type*} [Fintype V] [DecidableEq V]
+    (N : ClusterNetwork X V) (p : N.Switching) :
+    (Digraph.mk fun a b ↦ a ∈ N.switchedParents p b).IsRootedTree N.root := by
+  let G : Digraph V := ⟨fun a b ↦ a ∈ N.switchedParents p b⟩
+  have sub : ∀ a b, G.Adj a b → a ∈ N.parents b := by
+    intro a b hab
+    by_cases hb : b = N.root
+    · exfalso
+      simpa [G, switchedParents, hb] using hab
+    · have ha : a = (p ⟨b, hb⟩).val := by simpa [G, switchedParents, hb] using hab
+      rw [ha]
+      exact (p ⟨b, hb⟩).property
+  have ac : G.IsAcyclic := Digraph.isAcyclic_of_le sub N.acyclic
+  refine ⟨ac, ?_, ?_, ?_⟩
+  · simp [switchedParents]
+  · intro v hv
+    exact ⟨(p ⟨v, hv⟩).val, by simp [switchedParents, hv],
+      fun u hu ↦ by simpa [switchedParents, hv] using hu⟩
+  · intro v
+    induction v using (Digraph.isAcyclic_iff_wellFounded.mp ac).induction with
+    | h v ih =>
+      by_cases hv : v = N.root
+      · subst v
+        exact .refl
+      · have edge : G.Adj (p ⟨v, hv⟩).val v := by simp [G, switchedParents, hv]
+        exact (ih _ edge).tail edge
+
 /-- Given a finite rooted network with finitely many labelled taxa, parent sets `P` on its
 vertices and a vertex `v`, these are the taxa reachable from `v` along the edges of `P`.
 Paths of length zero count, so a labelled leaf reaches its own label.
