@@ -34,7 +34,7 @@ private def largeRows : Fin 4 → Fin 4 → ℕ :=
   ![![0,0,1,8],![0,0,4,7],![0,2,5,6],![2,3,4,6]]
 private def orig (j : Fin 5) (v : Fin 4 → ℕ) :=
   if h : j.val<4 then v=firstRows ⟨j.val,h⟩ else ∃ t, v=largeRows t
-private instance (j : Fin 5) (v : Fin 4 → ℕ) : Decidable (orig j v) := by
+private instance fsoatsfttasfInst1 (j : Fin 5) (v : Fin 4 → ℕ) : Decidable (orig j v) := by
   unfold orig; split <;> infer_instance
 set_option maxRecDepth 32768 in
 private lemma sorted (j : Fin 5) (v : Fin 4 → ℕ) (mono : Monotone v) :
