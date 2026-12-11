@@ -163,7 +163,7 @@ private theorem weight_ne_zero_iff (p : PMF ℕ) (w : List ℕ) :
   | nil => simp [wordWeight]
   | cons a w ih =>
     change (p a).toReal * wordWeight p w ≠ 0 ↔ _
-    simp [mul_ne_zero_iff, ih, ENNReal.toReal_eq_zero_iff, p.apply_ne_top]
+    simp [ih, ENNReal.toReal_eq_zero_iff, p.apply_ne_top]
 
 /-- At size `n`, sum the ordered tree weights satisfying the event `E`. Words are indexed by
 length-`n` vectors of degrees less than `n`: every tree word of length `n` has degree sum `n-1`.
@@ -199,14 +199,14 @@ theorem occurrenceProbability_eq_zero {V : Type*} {p : PMF ℕ} {τ : SimpleGrap
   intro v _
   dsimp only
   split_ifs with h
-  · obtain ⟨u, hu, e, a, b, hab⟩ := h.2
+  · obtain ⟨u, hu, e, hin⟩ := h.2
     by_contra hw
     apply hτ ⟨u, hu, e, ?_⟩
     intro d hd
-    exact (weight_ne_zero_iff _ _).1 hw d (by rw [← hab]; simp [hd])
+    exact (weight_ne_zero_iff _ _).1 hw d (hin.subset hd)
   · rfl
 
-private theorem sum_steps (w : List ℕ) : (w.map (fun d => (d : ℤ) - 1)).sum = balance w := by
+private theorem sum_steps (w : List ℕ) : (w.map (fun (d : ℕ) => (d : ℤ) - 1)).sum = balance w := by
   induction w with
   | nil => rfl
   | cons d w ih => simp only [List.map_cons, List.sum_cons, balance_cons, ih]
@@ -224,8 +224,8 @@ private theorem weight_rotate (p : PMF ℕ) (w : List ℕ) (r : ℕ) :
 Sources: Janson (2012), Corollary 14.4, https://doi.org/10.1214/11-PS188. -/
 theorem existsUnique_treeWord_rotate (w : List ℕ) (hw : balance w = -1) :
     ∃! r : Fin w.length, IsTreeWord (w.rotate r.val) := by
-  let a := w.map (fun d => (d : ℤ) - 1)
-  have ha : a.length = w.length := List.length_map
+  let a := w.map (fun (d : ℕ) => (d : ℤ) - 1)
+  have ha : a.length = w.length := by simp [a]
   have hp (r t : ℕ) : ((a.rotate r).take t).sum = balance ((w.rotate r).take t) := by
     rw [← sum_steps, List.map_take, List.map_rotate]
   obtain ⟨r, hr, uniq⟩ := MetaMathlibExt.raney_cycle_lemma_sum_neg_one_general a
@@ -274,9 +274,9 @@ theorem mul_treeMass_eq_bridgeWeight (p : PMF ℕ) (n : ℕ) :
       intro r _
       have he := Equiv.sum_comp (rotateVector r)
         (fun v : List.Vector (Fin n) n => f (v.val.map Fin.val))
-      change (∑ v : List.Vector (Fin n) n, f (v.val.map Fin.val)) =
-        ∑ v : List.Vector (Fin n) n, f ((v.val.map Fin.val).rotate r.val)
-      simpa only [rotateVector, Equiv.coe_fn_mk, List.map_rotate] using he.symm
+      change (∑ v : List.Vector (Fin n) n, f ((v.val.rotate r.val).map Fin.val)) =
+        ∑ v : List.Vector (Fin n) n, f (v.val.map Fin.val) at he
+      simpa only [List.map_rotate] using he.symm
     _ = _ := by
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
