@@ -241,6 +241,26 @@ theorem stepDistance_comm {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V
     change π u v * ((posWeightGraph C.weight).dist v u : ℝ) = _
     rw [SimpleGraph.dist_comm (u := v) (v := u)]
 
+private theorem strength_of_hops {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    {x y : V} (h : 0 < (posWeightGraph C.weight).dist x y) : 0 < degree C.weight x := by
+  obtain ⟨p⟩ := (SimpleGraph.dist_ne_zero_iff_ne_and_reachable.mp h.ne').2
+  cases p with
+  | nil => simp at h
+  | cons ha _ => exact C.strength_pos ha
+
+/-- For distinct reachable regions `x,y` of a finite symmetric nonnegative loopless connectome
+and `0 ≤ α ≤ 1`, the coarse Ricci curvature is `1 − W₁(pₓ,pᵧ)/d(x,y)` for the α-lazy laws
+and hop distance `d`. Positive hop distance expresses precisely distinctness and reachability;
+it ensures the laws exist and excludes division by zero. The regions need not be adjacent.
+
+Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
+<https://doi.org/10.1038/s41467-019-12915-x> (α = 0; idleness is an extension). -/
+noncomputable def pairCurvature {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
+    (α : unitInterval) {x y : V} (h : 0 < (posWeightGraph C.weight).dist x y) : ℝ :=
+  1 - C.stepDistance α x y (C.strength_of_hops h)
+    (C.strength_of_hops (y := x) (by rwa [SimpleGraph.dist_comm (u := y) (v := x)])) /
+      (posWeightGraph C.weight).dist x y
+
 /-- For a finite symmetric nonnegative loopless connectome, `0 ≤ α ≤ 1` and an edge `x ∼ y`,
 its Ollivier–Ricci curvature is `1 − W₁(pₓ,pᵧ)/d(x,y)` for the α-lazy walk laws and the hop
 distance. The edge ensures positive endpoint strengths and `d(x,y) = 1`.
@@ -249,8 +269,7 @@ Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 <https://doi.org/10.1038/s41467-019-12915-x> (α = 0; idleness is an extension). -/
 noncomputable def edgeCurvature {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) : ℝ :=
-  1 - C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) /
-    (posWeightGraph C.weight).dist x y
+  C.pairCurvature α (x := x) (y := y) (by rw [SimpleGraph.dist_eq_one_iff_adj.mpr h]; decide)
 
 /-- In a finite symmetric nonnegative loopless connectome, for every edge and `0 ≤ α ≤ 1`,
 reversing the edge leaves its Ollivier–Ricci curvature unchanged.
@@ -260,7 +279,7 @@ Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 theorem edgeCurvature_comm {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) :
     C.edgeCurvature α h = C.edgeCurvature α h.symm := by
-  unfold edgeCurvature
+  unfold edgeCurvature pairCurvature
   rw [C.stepDistance_comm α x y, SimpleGraph.dist_comm (u := x) (v := y)]
 
 private theorem step_local {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
@@ -324,8 +343,8 @@ Sources: Farooq et al., *Nature Communications* 10, 4937 (2019), Methods, (9),
 theorem edgeCurvature_mem_Icc {V : Type*} [Fintype V] [DecidableEq V] (C : Weights V)
     (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) :
     C.edgeCurvature α h ∈ Set.Icc (-2 : ℝ) 1 := by
-  simp only [edgeCurvature, SimpleGraph.dist_eq_one_iff_adj.mpr h, Nat.cast_one, div_one,
-    Set.mem_Icc]
+  simp only [edgeCurvature, pairCurvature, SimpleGraph.dist_eq_one_iff_adj.mpr h,
+    Nat.cast_one, div_one, Set.mem_Icc]
   constructor <;> linarith [C.stepDistance_le_three α h,
     C.stepDistance_nonneg α x y (C.strength_pos h) (C.strength_pos h.symm)]
 
@@ -339,7 +358,7 @@ theorem edgeCurvature_nonneg_iff {V : Type*} [Fintype V] [DecidableEq V] (C : We
     (α : unitInterval) {x y : V} (h : (posWeightGraph C.weight).Adj x y) :
     0 ≤ C.edgeCurvature α h ↔
       C.stepDistance α x y (C.strength_pos h) (C.strength_pos h.symm) ≤ 1 := by
-  simp [edgeCurvature, SimpleGraph.dist_eq_one_iff_adj.mpr h]
+  simp [edgeCurvature, pairCurvature, SimpleGraph.dist_eq_one_iff_adj.mpr h]
 
 /-- At a region `x` in a finite symmetric nonnegative loopless connectome, scalar node
 curvature is the sum of zero-idleness edge curvatures over its neighbors (zero at an isolate).

@@ -105,7 +105,29 @@ private theorem middle_distance :
     norm_num [bias, p, q, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
 
 example : network.edgeCurvature 0 middle = -1 := by
-  norm_num [Weights.edgeCurvature, middle_distance, SimpleGraph.dist_eq_one_iff_adj.mpr middle]
+  norm_num [Weights.edgeCurvature, Weights.pairCurvature, middle_distance,
+    SimpleGraph.dist_eq_one_iff_adj.mpr middle]
+
+-- At the nonadjacent endpoints the walk laws are point masses at the two middle regions.
+private theorem end_hops : (G).dist 0 3 = 3 := by
+  apply le_antisymm (SimpleGraph.dist_le (.cons left (.cons middle (.cons right .nil))))
+  have h := coordinate_le_hops 0 3
+  norm_num at h
+  exact_mod_cast h
+
+example : network.pairCurvature 0 (x := 0) (y := 3) (by rw [end_hops]; decide) = 2/3 := by
+  let p := network.stepLaw 0 0 (network.strength_pos left)
+  let q := network.stepLaw 0 3 (network.strength_pos right.symm)
+  have hW : earthmover (fun u v => ((G).dist u v : ℝ)) p q = 1 := by
+    apply le_antisymm
+    · refine (earthmover_le_transportCost (isCoupling_mul p.property q.property)).trans ?_
+      norm_num [transportCost, p, q, Weights.neighborLaw, degree, Fin.sum_univ_four,
+        SimpleGraph.dist_eq_one_iff_adj.mpr middle, network, weights]
+    · have h := bias_le_earthmover (S := p) (T := q) coordinate_le_hops
+      convert h using 1
+      norm_num [bias, p, q, Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
+  change 1 - earthmover _ p q / (G).dist 0 3 = _
+  norm_num [hW, end_hops]
 
 -- The node sum counts both incident edges once; the weighted sum uses 3/4 and 1/4.
 example : network.nodeCurvature 1 =
@@ -116,7 +138,7 @@ example : network.nodeCurvature 1 =
   have h11 : ¬ (G).Adj 1 1 := (G).loopless.irrefl _
   have h13 : ¬ (G).Adj 1 3 := by rw [network.adj_iff_pos]; norm_num [network, weights]
   simp only [Weights.nodeCurvature, Weights.weightedNodeCurvature, Fin.sum_univ_four,
-    dif_pos left.symm, dif_pos middle, dif_neg h11, dif_neg h13, add_zero]
+    dite_eq_left left.symm, dite_eq_left middle, dite_eq_right h11, dite_eq_right h13, add_zero]
   norm_num [Weights.neighborLaw, degree, network, weights, Fin.sum_univ_succ]
 
 -- No transition law is asserted at an isolate, but both incident-edge sums still exist.
