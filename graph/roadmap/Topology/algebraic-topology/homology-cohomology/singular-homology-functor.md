@@ -4,7 +4,7 @@ Let $\mathcal A$ be a preadditive category with coproducts indexed by sets in th
 
 ## Remarks
 
-The source's claims beyond the statement above. For integer coefficients, see [the map induced on chains and homology](singular-homology/relative-homology-induced-homomorphism.md) with both subspaces empty, [the boundary calculation for a path](singular-homology/h0-path-connected.md), and [naturality of the class of a point](../../not-yet-classified/homology-zero/point-homology-class-naturality.md).
+The source's claims beyond the statement above. For integer coefficients, see [the map induced on chains and homology](singular-homology/relative-homology-induced-homomorphism.md) with both subspaces empty, [the zeroth homology of a nonempty path-connected space](singular-homology/h0-path-connected.md), and [naturality of the class of a point](../../not-yet-classified/homology-zero/point-homology-class-naturality.md).
 
 ## Sources
 
