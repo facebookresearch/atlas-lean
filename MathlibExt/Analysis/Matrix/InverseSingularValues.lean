@@ -85,9 +85,10 @@ private theorem inverse_singularValues {n : ℕ} (e : E ≃ₗ[𝕜] E) (hn : fi
 square matrix $A$ of size $n$, the singular value of $A^{-1}$ at zero-based index $i<n$ is
 $1/s_{n-1-i}(A)$. Each occurrence of a repeated singular value is included.
 
-Source: S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §3, Exercise 3.3, p. 178
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=188), for the inverse
-case of the singular value decomposition. The decreasing-order index formula is derived here. -/
+Source: posed as an exercise in S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §3, Exercise
+3.3, p. 178 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=188), for
+the inverse case of the singular value decomposition. The decreasing-order index formula with
+ties and arbitrary finite coordinate labels is derived here. -/
 theorem singularValues_inv_fin {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n 𝕜)
     (h : IsUnit A.det) (i : Fin (Fintype.card n)) :
     A⁻¹.toEuclideanLin.singularValues i = (A.toEuclideanLin.singularValues i.rev)⁻¹ := by
