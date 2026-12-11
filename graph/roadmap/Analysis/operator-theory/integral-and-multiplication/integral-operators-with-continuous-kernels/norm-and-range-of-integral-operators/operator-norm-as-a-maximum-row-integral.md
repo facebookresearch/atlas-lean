@@ -17,6 +17,8 @@ $$
 ## Proof depends on
 
 - [Evaluation formula for the integral operator](../kernel-operator-apply.md): evaluation at a fixed output point gives integration against one row.
+- [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bounding $|f|$ by one gives the absolute row integral as an upper bound at each output point.
+- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): uniform continuity of $k$ on the square makes $x\mapsto\int_0^1|k(x,y)|\,dy$ continuous, so it attains its maximum on $[0,1]$.
 
 ## Expansion
 
