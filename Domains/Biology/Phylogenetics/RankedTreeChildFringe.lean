@@ -111,10 +111,10 @@ private theorem active_card {k : ℕ} (h : History k) {s : Finset (Fin (k + 1))}
     split at hs
     · rename_i hp
       rcases List.mem_cons.mp hs with rfl | hs
-      · have hab : p.1.castSucc ≠ p.2.castSucc := fun e => of_decide_eq_true hp (Fin.ext (congrArg Fin.val e))
+      · have hab : p.1.castSucc ≠ p.2.castSucc := fun e =>
+          of_decide_eq_true hp (Fin.ext (congrArg Fin.val e))
         have ha := (Fin.castSucc_lt_last p.1).ne
-        have hb := (Fin.castSucc_lt_last p.2).ne
-        simp [nextTips, hab, ha, hb]
+        simp [nextTips, hab, ha]
       · exact hold _ hs
     · exact hold _ hs
 
@@ -129,7 +129,7 @@ private theorem avoid_average {n : ℕ} (s : Finset (Fin n)) (hs : s.card = 3) :
     simp
   rw [Fintype.expect_eq_sum_div_card, ← sum_filter]
   simp [hset, Finset.card_compl, hs, Nat.cast_sub hn, Fintype.card_prod]
-  <;> field_simp <;> ring
+  field_simp
 
 private theorem survivors_average {n : ℕ} (xs : List (Finset (Fin n)))
     (hc : ∀ s ∈ xs, s.card = 3) :
@@ -143,7 +143,7 @@ private theorem survivors_average {n : ℕ} (xs : List (Finset (Fin n)))
       by_cases h : p.1 ∉ s ∧ p.2 ∉ s <;> simp [survivors, h, add_comm]
     simp_rw [step]
     rw [expect_add_distrib, avoid_average s (hc s (by simp)), ih (fun t ht => hc t (by simp [ht]))]
-    simp [mul_add]
+    simp [mul_add, add_comm]
 
 private theorem birth_average (k : ℕ) :
     (𝔼 p : Fin (k + 1) × Fin (k + 1), if p.1 ≠ p.2 then (1 : ℝ) else 0) =
@@ -152,12 +152,30 @@ private theorem birth_average (k : ℕ) :
   have he : (univ.filter fun p : Fin (k + 1) × Fin (k + 1) => p.1 ≠ p.2) =
       (univ : Finset (Fin (k + 1))).offDiag := by ext p; simp
   simp [he, offDiag_card, Fintype.card_prod]
-  <;> field_simp <;> ring
+  field_simp
 
 /-- For `k + 1` leaves the mean number of tridents is the arithmetic average of the live
 reticulation count over all ordered forward histories of length `k`.
 Sources: Fuchs, Liu and Yu, arXiv:2204.07676, §2, forward construction and Lemma 2. -/
 noncomputable def tridentMean (k : ℕ) : ℝ := 𝔼 h : History k, (fringeCount true h : ℝ)
+
+/-- Append one event to `h` with `k + 1` leaves by choosing two of its slots, with
+replacement. Equality gives a split and inequality a reticulation, producing `k + 2` leaves.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, §2, forward construction. -/
+def advance {k : ℕ} (h : History k) (p : Fin (k + 1) × Fin (k + 1)) : History (k + 1) :=
+  Fin.snoc (α := fun i : Fin (k + 1) => Fin (i.val + 1) × Fin (i.val + 1)) h p
+
+private theorem live_advance {k : ℕ} (h : History k) (p : Fin (k + 1) × Fin (k + 1)) :
+    fringeCount true (advance h p) = (survivors p (active true k h)).length +
+      (if p.1 ≠ p.2 then 1 else 0) := by
+  by_cases hp : p.1 = p.2 <;> simp [fringeCount, advance, active, hp]
+
+private theorem step_average {k : ℕ} (h : History k) :
+    (𝔼 p, (fringeCount true (advance h p) : ℝ)) =
+      (1 - 3 / (k + 1 : ℝ)) ^ 2 * fringeCount true h + (1 - 1 / (k + 1 : ℝ)) := by
+  simp only [live_advance, Nat.cast_add, apply_ite Nat.cast, Nat.cast_one, Nat.cast_zero]
+  rw [expect_add_distrib, survivors_average _ (fun _ ht => active_card _ ht), birth_average]
+  simp [fringeCount]
 
 /-- With `n = k + 1` leaves, the uniform mean after one more event is
 `(1 - 3/n)²` times the previous mean plus `1 - 1/n`. This includes the initial forced split.
@@ -165,20 +183,14 @@ Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Lemma 2; the one-lineage extension
 theorem tridentMean_succ (k : ℕ) : tridentMean (k + 1) =
     (1 - 3 / (k + 1 : ℝ)) ^ 2 * tridentMean k + 1 - 1 / (k + 1 : ℝ) := by
   classical
-  let P := Fin (k + 1) × Fin (k + 1)
-  let e : P × History k ≃ History (k + 1) := Fin.snocEquiv _
-  have hstep (p : P) (h : History k) : (fringeCount true (e (p, h)) : ℝ) =
-      ((survivors p (active true k h)).length : ℝ) + (if p.1 ≠ p.2 then 1 else 0) := by
-    dsimp [e, fringeCount, active]
-    simp only [Fin.snoc_last, Fin.snoc_castSucc]
-    by_cases hp : p.1 = p.2 <;> simp [hp]
+  let e := Fin.snocEquiv (fun i : Fin (k + 1) => Fin (i.val + 1) × Fin (i.val + 1))
   unfold tridentMean
-  rw [← expect_equiv e (by simp) (fun x _ => rfl), ← univ_product_univ, expect_product,
+  rw [← Fintype.expect_equiv e (fun x => (fringeCount true (advance x.2 x.1) : ℝ))
+    (fun h => (fringeCount true h : ℝ)) (fun _ => rfl), ← univ_product_univ, expect_product,
     expect_comm]
-  simp_rw [hstep, expect_add_distrib, survivors_average _ (fun _ ht => active_card _ ht),
-    birth_average]
-  rw [expect_add_distrib, ← mul_expect]
-  simp [P, fringeCount, sub_eq_add_neg, add_assoc]
+  simp_rw [step_average]
+  rw [expect_add_distrib, ← mul_expect, Fintype.expect_const]
+  ring
 
 /-- For every `n ≥ 4`, the uniform trident mean with `n` leaves is
 `(15n³ - 85n² + 144n - 71)n / (105(n-1)(n-2)(n-3))`.
@@ -194,6 +206,180 @@ theorem tridentMean_closed (n : ℕ) (hn : 4 ≤ n) : tridentMean (n - 1) =
     have hn' : (4 : ℝ) ≤ n := by exact_mod_cast hn
     simp only [Nat.add_one_sub_one, Nat.cast_add, Nat.cast_one]
     conv_lhs => rw [hs, tridentMean_succ, hc, ih]
-    field_simp <;> ring
+    rw [show (n : ℝ) + 1 - 1 = n by ring,
+      show (n : ℝ) + 1 - 2 = n - 1 by ring, show (n : ℝ) + 1 - 3 = n - 2 by ring]
+    have h0 : (n : ℝ) ≠ 0 := by linarith
+    have h1 : (n : ℝ) - 1 ≠ 0 := by linarith
+    have h2 : (n : ℝ) - 2 ≠ 0 := by linarith
+    have h3 : (n : ℝ) - 3 ≠ 0 := by linarith
+    field_simp [h0, h1, h2, h3]
+    ring
+
+private def covered {n : ℕ} (xs : List (Finset (Fin n))) : Finset (Fin n) :=
+  xs.foldr (· ∪ ·) ∅
+
+private theorem mem_covered {n : ℕ} (xs : List (Finset (Fin n))) (a : Fin n) :
+    a ∈ covered xs ↔ ∃ s ∈ xs, a ∈ s := by
+  induction xs with
+  | nil => simp [covered]
+  | cons s xs ih =>
+    change a ∈ s ∪ covered xs ↔ _
+    simp [ih]
+
+private theorem active_disjoint {k : ℕ} (h : History k) : (active true k h).Pairwise Disjoint := by
+  induction k with
+  | zero => exact .nil
+  | succ k ih =>
+    let p := h (Fin.last k)
+    let xs := active true k (fun i => h i.castSucc)
+    have hd : xs.Pairwise Disjoint := ih _
+    have hs : (survivors p xs).Pairwise Disjoint := by
+      apply List.Pairwise.map _ (fun _ _ hab => (Finset.disjoint_map _).2 hab)
+      exact hd.filter _
+    change (if decide (p.1 ≠ p.2) = true then nextTips p :: survivors p xs else _).Pairwise _
+    split
+    · refine List.pairwise_cons.mpr ⟨?_, hs⟩
+      intro t ht
+      obtain ⟨s, hs', rfl⟩ := List.mem_map.mp ht
+      have hh : p.1 ∉ s ∧ p.2 ∉ s := of_decide_eq_true (List.mem_filter.mp hs').2
+      apply Finset.disjoint_left.mpr
+      intro x hx hx'
+      obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hx'
+      have hy' : y = p.1 ∨ y = p.2 := by simpa [nextTips] using hx
+      rcases hy' with rfl | rfl
+      · exact hh.1 hy
+      · exact hh.2 hy
+    · exact hs
+
+private theorem covered_card {n : ℕ} (xs : List (Finset (Fin n))) (hd : xs.Pairwise Disjoint)
+    (hc : ∀ s ∈ xs, s.card = 3) : (covered xs).card = 3 * xs.length := by
+  induction xs with
+  | nil => simp [covered]
+  | cons s xs ih =>
+    have hdis : Disjoint s (covered xs) := by
+      refine Finset.disjoint_left.mpr fun a ha hax => ?_
+      obtain ⟨t, ht, hat⟩ := (mem_covered xs a).mp hax
+      exact Finset.disjoint_left.mp (List.pairwise_cons.mp hd |>.1 t ht) ha hat
+    change (s ∪ covered xs).card = _
+    rw [Finset.card_union_of_disjoint hdis, hc s (by simp),
+      ih (List.pairwise_cons.mp hd).2 (fun t ht => hc t (by simp [ht]))]
+    simp [Nat.mul_add, Nat.add_comm]
+
+private def miss {n : ℕ} (a : Fin n) (xs : List (Finset (Fin n))) :=
+  xs.filter fun s => decide (a ∉ s)
+
+private theorem miss_bound {n : ℕ} (a : Fin n) (xs : List (Finset (Fin n)))
+    (hd : xs.Pairwise Disjoint) : xs.length ≤ (miss a xs).length + 1 := by
+  induction xs with
+  | nil => simp
+  | cons s xs ih =>
+    rcases List.pairwise_cons.mp hd with ⟨h, hxs⟩
+    by_cases ha : a ∈ s
+    · have he : miss a xs = xs := List.filter_eq_self.mpr fun t ht =>
+        decide_eq_true (fun hat => Finset.disjoint_left.mp (h t ht) ha hat)
+      simpa [miss, ha] using (show xs.length + 1 ≤ (miss a xs).length + 1 by rw [he])
+    · simpa [miss, ha, Nat.add_assoc] using Nat.succ_le_succ (ih hxs)
+
+private theorem live_bounds {k : ℕ} (h : History k) (p : Fin (k + 1) × Fin (k + 1)) :
+    let j := fringeCount true h
+    let v := fringeCount true (advance h p)
+    v ≤ j + 1 ∧ j ≤ v + 1 := by
+  let xs := active true k h
+  have hd := active_disjoint h
+  have hu : (survivors p xs).length ≤ xs.length := by
+    simpa [survivors] using List.length_filter_le (fun s => decide (p.1 ∉ s ∧ p.2 ∉ s)) xs
+  have ha := miss_bound p.1 xs hd
+  have hb := miss_bound p.2 (miss p.1 xs) (hd.filter _)
+  have he : (survivors p xs).length = (miss p.2 (miss p.1 xs)).length := by
+    simp [survivors, miss, List.filter_filter, Bool.and_comm]
+  rw [live_advance]
+  change _ ≤ xs.length + 1 ∧ xs.length ≤ _
+  by_cases hp : p.1 = p.2
+  · have hsame : (survivors p xs).length = (miss p.1 xs).length := by simp [survivors, miss, hp]
+    simp only [hp, ne_eq, not_true_eq_false, ↓reduceIte, Nat.add_zero] at *
+    omega
+  · simp only [hp, ↓reduceIte]
+    omega
+
+private theorem up_iff {k : ℕ} (h : History k) (p : Fin (k + 1) × Fin (k + 1)) :
+    fringeCount true (advance h p) = fringeCount true h + 1 ↔
+      p ∈ (covered (active true k h))ᶜ.offDiag := by
+  let xs := active true k h
+  have hu := List.length_filter_le (fun s => decide (p.1 ∉ s ∧ p.2 ∉ s)) xs
+  rw [live_advance, Finset.mem_offDiag]
+  change (survivors p xs).length + _ = xs.length + 1 ↔ _
+  simp only [survivors, List.length_map, Finset.mem_compl, mem_covered]
+  by_cases hp : p.1 = p.2
+  · simp [hp]
+    omega
+  · simp only [hp, not_false_eq_true, ↓reduceIte, Nat.add_right_cancel_iff,
+      List.length_filter_eq_length_iff, decide_eq_true_eq, and_true]
+    grind
+
+private theorem up_average {k : ℕ} (h : History k) :
+    let n : ℝ := k + 1
+    let j : ℝ := fringeCount true h
+    (𝔼 p, if fringeCount true (advance h p) = fringeCount true h + 1 then (1 : ℝ) else 0) =
+      (n - 3 * j) * (n - 3 * j - 1) / n ^ 2 := by
+  let s := (covered (active true k h))ᶜ
+  have hc := covered_card _ (active_disjoint h) (fun _ ht => active_card _ ht)
+  have hle := (covered (active true k h)).card_le_univ
+  have hn : s.card = (k + 1) - 3 * fringeCount true h := by
+    simp [s, Finset.card_compl, hc, fringeCount]
+  have hb : 3 * fringeCount true h ≤ k + 1 := by simpa [hc, fringeCount] using hle
+  have hd : s.card ≤ s.card * s.card := Nat.le_mul_self _
+  simp only [up_iff]
+  rw [Fintype.expect_eq_sum_div_card, ← sum_filter]
+  change (∑ _p ∈ univ.filter (· ∈ s.offDiag), (1 : ℝ)) / _ = _
+  simp [Finset.filter_mem_eq_inter, Finset.offDiag_card, Nat.cast_sub hd, hn, Nat.cast_sub hb,
+    Fintype.card_prod, pow_two]
+  <;> ring
+
+/-- For a fixed history with `n = k+1` leaves and `j` tridents, one uniform ordered choice
+changes the count by at most one. The probabilities of increments `+1`, `-1`, and `0` are
+`(n-3j)(n-3j-1)/n²`, `3j(3j-2)/n²`, and the remaining mass, respectively. This also covers
+`j=0` and `3j=n`, without identifying a decrement at zero with a holding step.
+Sources: Fuchs, Liu and Yu, arXiv:2204.07676, Lemma 1, equation (4). -/
+theorem trident_transition {k : ℕ} (h : History k) :
+    let n : ℝ := k + 1
+    let j := fringeCount true h
+    let v := fun p => fringeCount true (advance h p)
+    let up := (n - 3 * j) * (n - 3 * j - 1) / n ^ 2
+    let down := 3 * (j : ℝ) * (3 * j - 2) / n ^ 2
+    (∀ p, v p ≤ j + 1 ∧ j ≤ v p + 1) ∧
+    (𝔼 p, if v p = j + 1 then (1 : ℝ) else 0) = up ∧
+    (𝔼 p, if v p + 1 = j then (1 : ℝ) else 0) = down ∧
+    (𝔼 p, if v p = j then (1 : ℝ) else 0) = 1 - up - down := by
+  dsimp only
+  let v := fun p => fringeCount true (advance h p)
+  let j := fringeCount true h
+  let n : ℝ := k + 1
+  let U := fun p => if v p = j + 1 then (1 : ℝ) else 0
+  let D := fun p => if v p + 1 = j then (1 : ℝ) else 0
+  let S := fun p => if v p = j then (1 : ℝ) else 0
+  have cases' (p) : v p = j + 1 ∨ v p + 1 = j ∨ v p = j := by
+    have := live_bounds h p
+    change v p ≤ j + 1 ∧ j ≤ v p + 1 at this
+    omega
+  have drift (p) : (v p : ℝ) = j + U p - D p := by
+    rcases cases' p with e | e | e <;> simp [U, D, e, show ¬ (v p = j + 1 ∧ v p + 1 = j) by omega]
+    all_goals grind
+  have total (p) : S p = 1 - U p - D p := by
+    rcases cases' p with e | e | e <;> simp [S, U, D, e] <;> grind
+  have hm := step_average h
+  change (𝔼 p, (v p : ℝ)) = (1 - 3 / n) ^ 2 * j + (1 - 1 / n) at hm
+  simp_rw [drift] at hm
+  rw [expect_sub_distrib, expect_add_distrib, Fintype.expect_const] at hm
+  have hu := up_average h
+  change (𝔼 p, U p) = (n - 3 * j) * (n - 3 * j - 1) / n ^ 2 at hu
+  have hn : n ≠ 0 := by dsimp [n]; positivity
+  have dd : (𝔼 p, D p) = 3 * (j : ℝ) * (3 * j - 2) / n ^ 2 := by
+    rw [hu] at hm
+    field_simp [hn] at hm ⊢
+    linarith
+  refine ⟨live_bounds h, hu, dd, ?_⟩
+  change (𝔼 p, S p) = _
+  simp_rw [total]
+  rw [expect_sub_distrib, expect_sub_distrib, Fintype.expect_const, hu, dd]
 
 end RankedTreeChild

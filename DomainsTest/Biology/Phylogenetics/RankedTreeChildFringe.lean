@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum
 open RankedTreeChild
 
 private def grow {k : ℕ} (h : History k) (a b : Fin (k + 1)) : History (k + 1) :=
-  Fin.snoc h (a, b)
+  advance h (a, b)
 
 private def start : History 1 := fun _ => (0, 0)
 private def split := grow start 0 0
