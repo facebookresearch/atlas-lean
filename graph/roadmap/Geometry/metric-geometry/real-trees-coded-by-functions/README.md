@@ -1,6 +1,6 @@
 # Real trees coded by functions
 
-Following Le Gall (*Random trees and applications*, §2.2), these articles describe the interval minima of a continuous function, the [coded distance](tree-dist.md) and its metric quotient. The examples connect contour paths of plane trees and the normalised Brownian excursion with Aldous’s continuum random tree, the Brownian snake and the Brownian map.
+Following Le Gall (*Random trees and applications*, §2.2), these articles describe the interval minima of a continuous function, the [coded distance](tree-dist.md) and its metric quotient. The articles also cover four-point comparison and stability under uniform changes of the coding function.
 
 - [Minimum of a function between two times](tree-min.md)
 - [Distance coded by a function](tree-dist.md)
@@ -16,12 +16,7 @@ Following Le Gall (*Random trees and applications*, §2.2), these articles descr
 
 ## Related topics
 
-- [Gromov-hyperbolic spaces](../coarse-geometry/gromov-hyperbolic-spaces/README.md): a geodesic metric space is a
-  real tree exactly when it is $0$-hyperbolic.
-- [Pointed Gromov–Hausdorff convergence](../pointed-gromov-hausdorff-convergence/README.md): the
-  topology in which coded trees converge when their coding functions converge uniformly.
-- [Galton–Watson process](../../../Probability/branching-processes/galton-watson-process/README.md):
-  the discrete trees whose rescaled contour functions converge to the Brownian excursion
-  (Aldous's theorem).
-- [Construction and sample paths of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/README.md):
-  Brownian excursions code the continuum random tree.
+- [Gromov-hyperbolic spaces](../coarse-geometry/gromov-hyperbolic-spaces/README.md): four-point hyperbolicity and thin geodesic triangles.
+- [Pointed Gromov–Hausdorff convergence](../pointed-gromov-hausdorff-convergence/README.md): convergence criteria for metric spaces with chosen base points.
+- [Galton–Watson process](../../../Probability/branching-processes/galton-watson-process/README.md): offspring distributions, generation sizes and genealogical trees.
+- [Construction and sample paths of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/README.md): the construction of Brownian motion and the regularity of its paths.

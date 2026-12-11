@@ -1,6 +1,6 @@
 # Quasi-isometries
 
-Maps between metric spaces that distort distances by at most a multiplicative and an additive constant, the basic equivalence of large-scale geometry introduced by Gromov.
+These articles distinguish quasi-isometric embeddings from quasi-isometries, whose images are also coarsely dense, and cover composition and quasi-inverses.
 
 - [Quasi-isometric embedding](is-quasi-isometric-embedding.md)
 - [Quasi-isometry](is-quasi-isometry.md)
@@ -20,5 +20,5 @@ Maps between metric spaces that distort distances by at most a multiplicative an
 
 ## Related topics
 
-- [Word metrics and quasi-isometries](../../../geometric-group-theory/word-metrics-and-quasi-isometries/README.md): word metrics of a finitely generated group are well defined up to quasi-isometry, and the Švarc–Milnor lemma makes a group quasi-isometric to the spaces it acts on geometrically.
-- [Growth of groups](../../../geometric-group-theory/growth-of-groups/README.md): polynomial growth is a quasi-isometry invariant of finitely generated groups.
+- [Word metrics and quasi-isometries](../../../geometric-group-theory/word-metrics-and-quasi-isometries/README.md): changes of finite generating set, orbit maps and the Švarc–Milnor lemma.
+- [Growth of groups](../../../geometric-group-theory/growth-of-groups/README.md): growth functions and polynomial growth of finitely generated groups.
