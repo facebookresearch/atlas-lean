@@ -15,9 +15,11 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 /-!
 # Minimax risk of two independent finite experiments
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §28.5, Theorem 28.3, (28.18)–(28.19), p. 569.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §28.5, Theorem 28.3, p. 569, gives the tensor-product risk bounds (28.18)
+and the additivity conclusion (28.19) for estimating the parameter components. This file proves
+the two-factor finite forms with separate action spaces and extended nonnegative losses.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
 namespace ProbabilityTheory
@@ -104,10 +106,11 @@ observations and the sum of the losses, the joint minimax risk lies between the 
 component maximal Bayes risks and the sum of the component minimax risks. All risks allow
 randomized decisions, including joint rules that do not factor.
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §28.5, Theorem 28.3, (28.18), p. 569 (two finite
-experiments with nonnegative losses). -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §28.5, Theorem 28.3, p. 569, (28.18), bounds the product minimax risk
+between the sums of worst Bayes and minimax risks. Here the two finite experiments have separate
+action spaces and extended nonnegative losses.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem finite_product_minimaxRisk_bounds :
     (⨆ μ : ProbabilityMeasure Θ, bayesRisk l P μ) + (⨆ ν : ProbabilityMeasure Φ, bayesRisk m Q ν) ≤
         minimaxRisk (fun t (a : A × B) ↦ l t.1 a.1 + m t.2 a.2) (P ∥ₖ Q) ∧
@@ -125,10 +128,11 @@ Bayes risks over probability priors. The minimax risk for independent observatio
 loss is then the sum of the two individual minimax risks. No maximizing prior needs to be
 supplied.
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §28.5, Theorem 28.3, (28.19), p. 569 (two finite
-experiments with nonnegative losses). -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §28.5, Theorem 28.3, p. 569, (28.19), gives additivity under the component
+minimax equalities. This two-factor proof uses finite parameter and action spaces, not
+necessarily the same, and allows extended nonnegative losses.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem finite_product_minimaxRisk_eq_add
     (hP : minimaxRisk l P = ⨆ μ : ProbabilityMeasure Θ, bayesRisk l P μ)
     (hQ : minimaxRisk m Q = ⨆ ν : ProbabilityMeasure Φ, bayesRisk m Q ν) :
