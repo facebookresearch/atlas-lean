@@ -1,6 +1,6 @@
 # Small-scale modulus of continuity of planar GFF circle averages
 
-Let $D$ be a bounded simply connected planar domain with smooth boundary and let $h_r(z)$ be the [circle-average process](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md) of the zero-boundary GFF, normalized to have variance $\log(1/r)+O(1)$ at a fixed interior point. It has a continuous modification with the following property. For each fixed $0<\alpha<1/2$, $\epsilon>0$, and $\zeta>0$, there is an almost surely finite random $M$ such that
+Let $D$ be a bounded simply connected planar domain with smooth boundary and let $h_r(z)$ be the [circle-average process](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md) of the zero-boundary GFF, normalized to have variance $\log(1/r)+O(1)$ at a fixed interior point. It has a continuous modification, that is, a process $\tilde h$, continuous in $(z,r)$, with $\tilde h_r(z)=h_r(z)$ almost surely for each fixed admissible $(z,r)$, with the following property. For each fixed $0<\alpha<1/2$, $\epsilon>0$, and $\zeta>0$, there is an almost surely finite random $M$ such that
 
 $$
 |h_r(z)-h_s(w)|\le M\bigl(\log(1/r)\bigr)^\zeta\,\frac{(|z-w|+|r-s|)^\alpha}{r^{\alpha+\epsilon}}
@@ -11,6 +11,8 @@ simultaneously for $z,w\in D$ and $0<r,s\le1/2$ with $1/2\le r/s\le2$ and with b
 ## Depends on
 
 - [Circle averages of the planar GFF](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md)
+- [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
+- [Has Smooth Boundary](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md): $D$ is an open subset of $\mathbb C$ with smooth boundary in this sense.
 
 ## Proof depends on
 
