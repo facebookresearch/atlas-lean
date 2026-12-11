@@ -30,9 +30,10 @@ where $K=2\log(4T V)+3$, $T=13\max(1,3e\sqrt{\pi})$, and $V=4e\sqrt{\pi}$. The d
 
 ## Proof depends on
 
-The [pinned actual-block estimate with its explicit alphabet term](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/BlockInformation.lean#L154-L160).
+The actual-block estimate with its explicit alphabet-size term.
 
 ## Sources
 
+- [Proof prerequisite: actual-block estimate, lines 154–160](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/BlockInformation.lean#L154-L160).
 - OpenAI Math, [`OAI.RepeatedLocalization.actual_uniform_blockCost`, solution lines 120–130](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateInformation.lean#L120-L130); [uniform-cost predicate at lines 80–83](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/StateInformation.lean#L80-L83).
 - [Dyadic mass bound and tube constant](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ChartGeometry.lean#L223-L242), [label-volume constant](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/LabelBounds.lean#L149-L151), [information constant](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/LabelBounds.lean#L256-L259), and [finite-output information](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianInformation/Dyadic/ScoreBounds.lean#L18-L19).
