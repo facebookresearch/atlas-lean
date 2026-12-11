@@ -1,6 +1,6 @@
 # Analytic criteria for group amenability
 
-These articles examine amenability through fixed points, Reiter’s condition, spectral radius and the unitarizability of bounded representations.
+These articles examine amenability through fixed points, Reiter’s condition, spectral radius and the unitarizability of uniformly bounded representations on complex Hilbert spaces.
 
 - [Day's fixed-point theorem for amenable groups](day-fixed-point-theorem-for-amenable-groups.md)
 - [Left translation of a function on a group](left-translate.md)

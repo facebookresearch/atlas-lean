@@ -1,6 +1,6 @@
 # Polynomial growth and intermediate growth
 
-These articles discuss polynomial growth in nilpotent and solvable groups, including the Bass–Guivarc’h formula and Gromov’s theorem. They also examine quadratic growth and examples of intermediate growth.
+These articles cover Gromov's theorem on polynomial growth, the Bass–Guivarc'h formula for nilpotent groups, and the case of solvable groups. They also examine quadratic growth and examples of intermediate growth.
 
 - [Virtually nilpotent groups have polynomial growth](has-polynomial-growth-of-virtually-nilpo.md)
 - [Gromov's polynomial growth theorem](virtually-nilpotent-of-has-polynomial-gr.md)

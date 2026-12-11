@@ -1,6 +1,6 @@
 # Kazhdan’s property (T) and affine fixed points
 
-The pages cover almost-invariant vectors, relative property (T), fixed points of affine actions and examples from lattices and Lie groups.
+The pages cover almost-invariant vectors, relative property (T), fixed points of continuous affine isometric actions on real Hilbert spaces and examples from lattices and Lie groups.
 
 - [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
 - [Characterisations of Kazhdan's property (T) for locally compact groups](has-property-t-spec.md)

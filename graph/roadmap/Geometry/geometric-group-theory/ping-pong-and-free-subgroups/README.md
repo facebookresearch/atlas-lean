@@ -21,4 +21,4 @@ The pages describe ping-pong arguments for free groups and free products, with i
 
 ## Sources
 
-- Löh, Sections 3.3 and 3.4.
+- Clara Löh, [*Geometric Group Theory*](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf), Regensburg lecture notes, 29 July 2022, §§3.3–3.4.
