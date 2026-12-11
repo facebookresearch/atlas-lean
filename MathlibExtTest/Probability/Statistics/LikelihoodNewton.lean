@@ -18,5 +18,4 @@ open ProbabilityTheory.LikelihoodNewton
 -- squared score. This tests the convention at a nonstationary fit, not just at a maximum.
 example {ℓ : (Unit → ℝ) → ℝ} {θ : Unit → ℝ}
     (hg : score ℓ θ = fun _ => 3) (hH : scoreHessian ℓ θ = -1) : fitBias ℓ θ = -9 := by
-  simp [fitBias, newtonCorrection, hg, hH, Matrix.neg_mulVec, dotProduct]
-  <;> norm_num
+  norm_num [fitBias, newtonCorrection, hg, hH, dotProduct]

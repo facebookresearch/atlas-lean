@@ -467,7 +467,7 @@ theorem plugInYouden_eq_of_sum_sq {J : Type*} [Fintype J] (δ : J → ℝ) (d : 
     (ν : ℝ≥0) (α : Set.Ioo (0 : ℝ) 1) (hd : Fintype.card J = d + 1)
     (hν : ∑ j, δ j ^ 2 = ν.val) :
     plugInYouden d ν α = 1 - α.val - cdf (contrastLaw δ) (chiSquareCriticalValue (d + 1) α) := by
-  let v := Pi.single (0 : Fin (d + 1)) (Real.sqrt ν)
+  let v : Fin (d + 1) → ℝ := Pi.single 0 (Real.sqrt ν)
   have hv : ∑ j, v j ^ 2 = ν.val := by
     rw [Finset.sum_eq_single (0 : Fin (d + 1))]
     · simp [v, Real.sq_sqrt ν.property]

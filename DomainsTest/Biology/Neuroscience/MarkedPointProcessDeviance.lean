@@ -24,6 +24,13 @@ example : independentMass ![(1 / 4 : ℝ), 1 / 2] univ /
     independentMass ![(1 / 4 : ℝ), 1 / 2] ∅ = 1 / 3 := by
   norm_num [independentMass, Fin.prod_univ_succ]
 
+-- The table (2/5,1/10,1/10,2/5) has both marginals 1/2. Its observed pair mass is not
+-- the independent mass 1/4, but the two pair-versus-silence odds are exactly equal.
+example : let p := ![(1 / 2 : ℝ), 1 / 2]
+    (2 / 5 : ℝ) ≠ independentMass p univ ∧
+      (2 / 5 : ℝ) / (2 / 5) = independentMass p univ / independentMass p ∅ := by
+  norm_num [independentMass, Fin.prod_univ_succ]
+
 -- With three neurons there are three pairwise intercept constraints, even with two lags.
 example : (restrictedBaselines 3 (Fin 2) 2).card = 3 := by
   rw [card_restrictedBaselines]
