@@ -16,10 +16,11 @@ These are the coefficients of the unnormalized exponential functions $e^{ikx}$.
 ## Proof depends on
 
 - [Binomial theorem divided by a factorial](../../../../Combinatorics/stirling-bell-eulerian/generalized-stirling-numbers/stirling-matrices/add-pow-div-factorial.md)
+- [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): applying the complex action of a rotation to $1$ at $x$ and $-x$ gives $2\cos x=e^{ix}+e^{-ix}$.
 
 ## Expansion
 
-Attach the conversion of $1+\cos x$ into exponentials used to obtain the finite expansion following (7.8), p. 152.
+Supply the finite binomial expansion and reindexing that yield the coefficient of each mode in the display following (7.8), p. 152.
 
 ## Sources
 
