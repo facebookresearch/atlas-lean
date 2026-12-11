@@ -15,8 +15,8 @@ $$
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative in $k$ of the integrand is $i$ times its derivative in $x$.
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiate with respect to the imaginary shift.
-- [Integrability of Gaussian moments of bounded data](../../../real-functions/integration/gaussian-integrals-with-exponential-weights/integrable-gaussian-moment.md): for $|k|\le R$ the integrand and its shift derivative are bounded in modulus by a constant times $(1+|x|)e^{-x^2/2}$.
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the integral of the spatial derivative vanishes, since the Gaussian tends to zero at both ends.
+- [Integrability of Gaussian moments of bounded data](../../../real-functions/integration/gaussian-integrals-with-exponential-weights/integrable-gaussian-moment.md): The linked moments justify integrability of a local majorant for differentiation; (11.25) uses differentiation under the integral without specifying a majorant.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): Apply the formula on finite intervals and pass to infinity using integrability and the two vanishing Gaussian boundary values.
 - [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): apply constancy to the real and imaginary parts.
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): evaluate the shift-independent integral at $k=0$.
 

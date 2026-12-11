@@ -25,11 +25,11 @@ as tempered distributions. Explicitly, for every smooth complex test whose deriv
 ## Proof depends on
 
 - [Angular Fourier transform of a positive-definite matrix Gaussian](angular-fourier-transform-of-a-matrix-gaussian.md): take $A=\varepsilon^{-1}I$ and multiply by the normalizing constant.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): in the spatial pairing substitute $x=\sqrt{\varepsilon}y$.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): Spatial change of variables for a direct verification of the asserted limit, rather than a calculation given on p. 304.
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
 - [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): after spatial rescaling the fixed Gaussian dominates the bounded test, while in frequency the integrable absolute test dominates up to a constant.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): For a direct proof, the rescaled spatial integrand is dominated by the standard Gaussian density times the supremum norm of the test; the frequency integrand is dominated by $(2\pi)^{-n/2}$ times the absolute value of the test.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=18), §11.5, concentrating Gaussian and the two distributional limits immediately after Proposition 11.26, printed p. 304; §11.4, (11.11), p. 298.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §11.5, immediately after Proposition 11.26, p. 304](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=18), state the normalized Gaussian family and both distributional limits; the transform is (11.23) with $A=\varepsilon^{-1}I$ and the mass normalization. Definition 11.1, p. 288, Examples 11.5–11.6, pp. 291–292, and (11.11), p. 298, give the test space, evaluation at zero, product pairing and convergence convention. The two dominated-convergence checks are a direct verification, not a proof written out on p. 304.
