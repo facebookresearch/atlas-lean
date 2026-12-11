@@ -1,0 +1,5 @@
+# Construction of the maximal cone tensor product by duality
+
+Let $R$ be a linearly ordered commutative ring with $0<1$ in which addition preserves strict inequalities and multiplication by a positive scalar does likewise. Let $C\subseteq G$ and $D\subseteq H$ be pointed cones in $R$-modules: they contain zero and are closed under addition and scaling by nonnegative elements of $R$. Write $C^*$ for the linear functionals on $G$ that are nonnegative on $C$, and define $D^*$ in the same way on $H$. Pair a tensor of functionals with a tensor of vectors by bilinearly extending $(f\otimes g,x\otimes y)\mapsto f(x)g(y)$. The maximal tensor product of $C$ and $D$ is the cone in $G\otimes_R H$ on which every element of the minimal tensor product of $C^*$ and $D^*$ pairs nonnegatively. Here that minimal product consists of nonnegative finite combinations of $f\otimes g$ with $f\in C^*$ and $g\in D^*$.
+
+Source: Mathlib, [`PointedCone.maxTensorProduct`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Cone/TensorProduct.lean#L63 "PointedCone.maxTensorProduct").
