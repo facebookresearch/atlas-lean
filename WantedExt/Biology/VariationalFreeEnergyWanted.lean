@@ -27,7 +27,8 @@ noncomputable def densityMeasure {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (q : α → ℝ≥0) : Measure α :=
   μ.withDensity fun u => (q u : ℝ≥0∞)
 
-/-- Evidence for fixed sensory data and a fixed model, obtained by integrating the joint density.
+/-- The evidence $p(y) = \int p(y, u) \, \mu(du) \in [0, \infty]$: the integral of the joint density
+$p(y, u)$ against the base measure $\mu$, for fixed sensory data $y$ and a fixed model.
 
 Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion",
 Equations (3)–(4). -/
@@ -42,8 +43,9 @@ noncomputable def posteriorDensity {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint : α → ℝ≥0) (u : α) : ℝ≥0 :=
   joint u / (evidence μ joint).toNNReal
 
-/-- A measurable recognition density of mass one, absolutely continuous with respect to
- the posterior law. -/
+/-- A recognition density $q$: a measurable function $q \ge 0$ with $\int q(u) \, \mu(du) = 1$,
+whose law $q \cdot \mu$ is absolutely continuous with respect to the posterior law $r \cdot \mu$,
+where $r(u) = p(y, u) / p(y)$ is the posterior density. -/
 def IsRecognitionDensity {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint q : α → ℝ≥0) : Prop :=
   Measurable q ∧ (∫⁻ u, (q u : ℝ≥0∞) ∂μ) = 1 ∧
@@ -88,7 +90,8 @@ noncomputable def entropy {α : Type*} [MeasurableSpace α]
   -∫ u, Real.log (q u : ℝ) ∂(densityMeasure μ q)
 
 /-- **Variational free energy bounds surprise.** For fixed sensory data and model, the joint
- density is likelihood times prior. The prior is normalized, all densities are measurable and
+ density is likelihood times prior. The prior is normalized, as the source's prior density
+ $p(u \mid m)$ is, though no conclusion uses this hypothesis. All densities are measurable and
  finite-valued, and the base measure is sigma-finite. Positive finite evidence normalizes the
  posterior. Every probability recognition density absolutely continuous with respect to this
  posterior has a well-defined extended free energy equal to surprise plus posterior KL divergence;
@@ -114,7 +117,7 @@ noncomputable def entropy {α : Type*} [MeasurableSpace α]
 public theorem_wanted variationalFreeEnergy_bound {α : Type*} [MeasurableSpace α]
     (μ : Measure α) [SigmaFinite μ] (likelihood prior : α → ℝ≥0)
     (hLikelihood : Measurable likelihood) (hPrior : Measurable prior)
-    (hPriorMass : (∫⁻ u, (prior u : ℝ≥0∞) ∂μ) = 1)
+    (_hPriorMass : (∫⁻ u, (prior u : ℝ≥0∞) ∂μ) = 1)
     (hEvidencePos : 0 < evidence μ (fun u => likelihood u * prior u))
     (hEvidenceFinite : evidence μ (fun u => likelihood u * prior u) < ⊤) :
     let joint := fun u => likelihood u * prior u

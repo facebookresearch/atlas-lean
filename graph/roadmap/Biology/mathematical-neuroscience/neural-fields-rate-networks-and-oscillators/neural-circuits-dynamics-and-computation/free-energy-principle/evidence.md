@@ -1,6 +1,7 @@
 # Evidence
 
-Evidence for fixed sensory data and a fixed model, obtained by integrating the joint density.
+The evidence $p(y) = \int p(y, u) \, \mu(du) \in [0, \infty]$: the integral of the joint density
+$p(y, u)$ against the base measure $\mu$, for fixed sensory data $y$ and a fixed model.
 
 ## Sources
 
