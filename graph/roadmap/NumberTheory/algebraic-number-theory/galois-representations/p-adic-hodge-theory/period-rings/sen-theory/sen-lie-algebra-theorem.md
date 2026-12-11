@@ -10,7 +10,8 @@ This node is still to be broken down. It covers Sen's theorem relating the Sen o
 ## Proof depends on
 
 - [A basis in which Sen's operator is defined over K](sen-operator-is-defined-over-the-base-field.md), for a basis of $W_\infty$ whose $K$-span is stable under an open subgroup $\Gamma_m$ (Proposition 4.38, Remark 4.39), on which the cocycle is $U'_\sigma = \exp(\log\chi(\sigma)\Theta)$ with $\Theta$ having entries in $K$ ((4.22))
-- [Sen's filtration theorem](ramification-estimates-for-z-p-extensions/sen-s-filtration-theorem.md), for Theorem 1.92, with Proposition 1.91 in any dimension under its Expansion, used in §4.4.2
+- [Sen's filtration theorem for a totally ramified p-adic Lie extension](ramification-estimates-for-z-p-extensions/sen-s-filtration-theorem-for-a-totally-ramified-p-adic-lie-extension.md), for Theorem 1.92, used in §4.4.2
+- [Upper ramification breaks of a totally ramified p-adic Lie extension](ramification-estimates-for-z-p-extensions/upper-breaks-of-a-totally-ramified-p-adic-lie-extension.md), for Proposition 1.91 in any dimension, used in §4.4.2
 - [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-estimates-for-z-p-extensions/ramification-and-a-lie-filtration.md), for Proposition 1.90, used in §4.4.2
 - [The different through the ramification groups](../../../../../../RingTheory/ramification/decomposition-and-inertia-groups/different-ramification-properties-of-sep.md), for the formula (1.54), used in §4.4.2
 - [Largest upper ramification break of a finite abelian p-extension](ramification-estimates-for-z-p-extensions/largest-upper-break-of-a-finite-abelian-p-extension.md), for Corollary 1.87, used in §4.4.2
