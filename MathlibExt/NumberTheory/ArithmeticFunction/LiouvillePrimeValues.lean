@@ -17,7 +17,10 @@ import Mathlib.Data.Nat.Factorization.Induction
 
 ## References
 
-* A. Hildebrand, *Introduction to Analytic Number Theory*, §1.2.
+* P. Haukkanen, J. K. Merikoski and T. Tossavainen, *The arithmetic derivative and Leibniz-additive
+  functions*, Theorem 1.1, <https://arxiv.org/pdf/1803.06849v1>.
+* P. Borwein, S. K. K. Choi and M. Coons, *Completely multiplicative functions taking values in
+  $\{-1,1\}$*, §1, <https://www.sfu.ca/~schoia/paper/multiplicative.pdf>.
 -/
 
 namespace ArithmeticFunction
@@ -26,8 +29,11 @@ namespace ArithmeticFunction
 functions with values in a monoid with zero agree everywhere if and only if they agree at
 every prime.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, §1.2, Theorem 1.1, Remark (i), p. 21. -/
+Source: P. Haukkanen, J. K. Merikoski and T. Tossavainen, *The arithmetic derivative and
+Leibniz-additive functions*, §1, paragraph before Theorem 1.1 and Theorem 1.1, pp. 2–3,
+<https://arxiv.org/pdf/1803.06849v1>. The normalized prime-value determination principle is stated
+there for numerical arithmetic functions. The monoid-with-zero version, using the built-in value
+zero at zero, is derived here. -/
 public theorem IsCompletelyMultiplicative.eq_iff_eq_on_primes {R : Type*} [MonoidWithZero R]
     {f g : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative)
     (hg : g.IsCompletelyMultiplicative) (hf1 : f 1 = 1) (hg1 : g 1 = 1) :
@@ -43,8 +49,10 @@ public theorem IsCompletelyMultiplicative.eq_iff_eq_on_primes {R : Type*} [Monoi
 completely multiplicative arithmetic function equals $\lambda$ exactly when it takes the value
 $-1$ at every prime.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, Liouville function, p. 20, item (7), and Theorem 1.1, Remark (i), p. 21. -/
+Source: P. Borwein, S. K. K. Choi and M. Coons, *Completely multiplicative functions taking values
+in $\{-1,1\}$*, §1, first paragraph, p. 1 of the authors' manuscript,
+<https://www.sfu.ca/~schoia/paper/multiplicative.pdf>. The source gives $\lambda(p)=-1$ and complete
+multiplicativity; the stated equivalence is derived here by uniqueness from the prime values. -/
 public theorem eq_liouville_iff_prime_values {f : ArithmeticFunction ℤ}
     (hf : f.IsCompletelyMultiplicative) (h1 : f 1 = 1) :
     f = liouville ↔ ∀ p : ℕ, p.Prime → f p = -1 := by
