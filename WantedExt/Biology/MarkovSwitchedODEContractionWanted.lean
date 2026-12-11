@@ -56,6 +56,7 @@ theorem_wanted unique_invariantLaw_of_average_contraction
     ∃ π : ProbabilityMeasure (EuclideanSpace ℝ (Fin d) × Fin n),
       (∀ t, (K t) ∘ₘ (π : Measure _) = π) ∧
       (∀ μ : ProbabilityMeasure _, (∀ t, (K t) ∘ₘ (μ : Measure _) = μ) → μ = π) ∧
-      ∀ z, Tendsto (fun t => (⟨K t z, inferInstance⟩ : ProbabilityMeasure _)) atTop (𝓝 π)
+      ∀ z (f : (EuclideanSpace ℝ (Fin d) × Fin n) →ᵇ ℝ),
+        Tendsto (fun t => ∫ w, f w ∂K t z) atTop (𝓝 (∫ w, f w ∂(π : Measure _)))
 
 end MarkovSwitchedODE
