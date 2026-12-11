@@ -48,7 +48,7 @@ private lemma diff_gen {k l n : ℕ} [hk : Fact k.Prime] [hl : Fact l.Prime]
 $p,q,r$, the only prime ideals of $\mathbb Z/(pqr)$ are $(p),(q),(r)$. The localization
 at $(p)$ is $\mathbb F_p$, with the original ring acting by the natural reduction.
 
-Source: P. Garrett, [*Number theory exercises 05*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exercises/noth-ex-11-07-2011.pdf), exercise 05.2, p. 1. -/
+Source: posed as an exercise in P. Garrett, [*Number theory exercises 05*](https://www-users.cse.umn.edu/~garrett/m/number_theory/exercises/noth-ex-11-07-2011.pdf), exercise 05.2, p. 1. -/
 public theorem three_prime_spectrum_localization {p q r : ℕ}
     [hp : Fact p.Prime] [hq : Fact q.Prime] [hr : Fact r.Prime]
     (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
