@@ -28,7 +28,9 @@ $s,t$ are respectively coprime and the substitution $(x,y)\mapsto(u/v,ys/t)$ fro
 $y^2=f(x)$ to $Y^2=X^3+AX+B$ satisfies the cleared polynomial identity. Then $v^3\mid t^2$
 and $t^2\mid v^3 f$. This is a polynomial assertion, with no smoothness hypothesis needed.
 
-Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 4](https://math.mit.edu/classes/18.783/2025/LectureNotes4.pdf), Fall 2025, Lemma 4.27, p. 9. -/
+Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 4](https://math.mit.edu/classes/18.783/2025/LectureNotes4.pdf), Fall 2025, Lemma 4.27, p. 9.
+The source states this for an isogeny of elliptic curves in standard form; the version for
+arbitrary coprime polynomial data without smoothness is derived here from its proof. -/
 public theorem standard_isogeny_denominator_divisibility {K : Type*} [Field K]
     {f u v s t : K[X]} {A B : K} (huv : IsCoprime u v) (hst : IsCoprime s t)
     (he : v ^ 3 * s ^ 2 * f = t ^ 2 * (u ^ 3 + C A * u * v ^ 2 + C B * v ^ 3)) :
@@ -48,7 +50,9 @@ Let $K\to L$ be a field extension, $f,v,t\in K[X]$ with $f$ separable, $v^3\mid 
 $t^2\mid v^3f$. For every $z\in L$, $v(z)=0$ if and only if $t(z)=0$. Separability is used
 on the reverse implication: a new denominator root would be a repeated root of $f$ over $L$.
 
-Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 4](https://math.mit.edu/classes/18.783/2025/LectureNotes4.pdf), Fall 2025, Lemma 4.27, p. 9. The field-extension formulation follows here by mapping the divisibilities. -/
+Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 4](https://math.mit.edu/classes/18.783/2025/LectureNotes4.pdf), Fall 2025, Lemma 4.27, p. 9.
+The source proves this for isogeny denominators over an algebraic closure; the version for
+arbitrary polynomials with these divisibilities and any field extension is derived here. -/
 public theorem standard_denominator_roots_iff {K L : Type*} [Field K] [Field L] [Algebra K L]
     {f v t : K[X]} (hf : f.Separable) (hv : v ^ 3 ∣ t ^ 2) (ht : t ^ 2 ∣ v ^ 3 * f) (z : L) :
     (v.map (algebraMap K L)).IsRoot z ↔ (t.map (algebraMap K L)).IsRoot z := by
