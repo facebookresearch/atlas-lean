@@ -25,8 +25,9 @@ namespace Polynomial
 /-- **The denominator powers in standard isogeny coordinates.**
 Let $K$ be a field, $f,u,v,s,t$ polynomials over $K$, and $A,B\in K$. Suppose $u,v$ and
 $s,t$ are respectively coprime and the substitution $(x,y)\mapsto(u/v,ys/t)$ from
-$y^2=f(x)$ to $Y^2=X^3+AX+B$ satisfies the cleared polynomial identity. Then $v^3\mid t^2$
-and $t^2\mid v^3 f$. This is a polynomial assertion, with no smoothness hypothesis needed.
+$y^2=f(x)$ to $Y^2=X^3+AX+B$ satisfies the cleared polynomial identity
+$v^3s^2f=t^2(u^3+Auv^2+Bv^3)$. Then $v^3\mid t^2$ and $t^2\mid v^3 f$. This is a
+polynomial assertion, with no smoothness hypothesis needed.
 
 Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 4](https://math.mit.edu/classes/18.783/2025/LectureNotes4.pdf), Fall 2025, Lemma 4.27, p. 9.
 The source states this for an isogeny of elliptic curves in standard form; the version for
@@ -47,8 +48,7 @@ public theorem standard_isogeny_denominator_divisibility {K : Type*} [Field K]
 
 /-- **The two denominators have the same geometric roots.**
 Let $K\to L$ be a field extension, $f,v,t\in K[X]$ with $f$ separable, $v^3\mid t^2$ and
-$t^2\mid v^3f$. For every $z\in L$, $v(z)=0$ if and only if $t(z)=0$. Separability is used
-on the reverse implication: a new denominator root would be a repeated root of $f$ over $L$.
+$t^2\mid v^3f$. For every $z\in L$, $v(z)=0$ if and only if $t(z)=0$.
 
 Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 4](https://math.mit.edu/classes/18.783/2025/LectureNotes4.pdf), Fall 2025, Lemma 4.27, p. 9.
 The source proves this for isogeny denominators over an algebraic closure; the version for
