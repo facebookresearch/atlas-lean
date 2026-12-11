@@ -32,6 +32,25 @@ example (t : ℝ) : goodScaleFormula 1 1 1 1 (-2) 0 t =
   norm_num [goodScaleFormula]
   ring
 
+-- With births and maturation at rate one and no deaths, the no-good probability is
+-- 2/(1+exp(2t)). Feed this actual ODE trajectory into the uniqueness theorem.
+example (t : ℝ) (ht : 0 ≤ t) :
+    goodInverseTail (fun _ => 1) (fun s => 2 / (1 + exp (2 * s))) t =
+      (exp t + exp (-t)) / 2 := by
+  let p (s : ℝ) := 2 / (1 + exp (2 * s))
+  have hp (s : ℝ) : HasDerivAt p (-(1 + 0 + 1) * p s + 1 * 0 + 0 + 1 * p s ^ 2) s := by
+    have hden : 1 + exp (2 * s) ≠ 0 := by positivity
+    have hd := (((hasDerivAt_id s).const_mul 2).exp).const_add 1
+    apply ((hasDerivAt_const s (2 : ℝ)).div hd hden).congr_deriv
+    dsimp [p]; field_simp; ring
+  have h := goodInverseTail_eq_formula (b := 1) (l := 1) (m := 0) (d := 0)
+    (α := -1) (β := 1) (p := p) (q := fun _ => 0) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num [p]) rfl (fun s _ => (hp s).hasDerivWithinAt)
+    (fun s _ => by simpa using hasDerivWithinAt_const s (Ici 0) (0 : ℝ)) ht
+  rw [h]
+  norm_num [goodScaleFormula]
+  ring
+
 -- The incorrect incipient terminal probability is realized by a continuous trial function.
 example : ¬ EqOn (goodInverseTail (fun _ => 1) (fun _ => 0))
     (goodScaleFormula 1 1 2 2 (-3) (-1)) (Ici 0) :=
@@ -48,8 +67,12 @@ example : (MeasureTheory.Measure.infinitePi (fun _ : ℕ => MeasureTheory.Measur
     {w | ∃ n : ℕ, (w n < 1 ∧ w n ≤ 0) ∧ ∀ k < n, w k < 1 ∧ 0 < w k} = 1 := by
   have h := representative_block_law (MeasureTheory.Measure.dirac (0 : ℝ)) id (fun _ => 0)
     (fun x _ => x) (fun _ _ => 0) 1
-    (by simpa using (measurableSet_Iio (a := (1 : ℝ))).inter (measurableSet_Iic (a := 0)))
-    (by simpa using (measurableSet_Iio (a := (1 : ℝ))).inter (measurableSet_Ioi (a := 0)))
+    (by
+      convert (measurableSet_Iio (a := (1 : ℝ))).inter (measurableSet_Iic (a := 0)) using 1
+      ext x; simp)
+    (by
+      convert (measurableSet_Iio (a := (1 : ℝ))).inter (measurableSet_Ioi (a := 0)) using 1
+      ext x; simp)
   simpa [MeasureTheory.Measure.dirac_apply, Set.indicator] using h
 
 -- Equality at the last newly visited ancestor is success, not failure.
