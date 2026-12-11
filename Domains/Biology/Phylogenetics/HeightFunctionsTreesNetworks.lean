@@ -342,4 +342,143 @@ theorem tree_displays_iff_height_lt [DecidableEq V] {G : Digraph V} {r i j k : V
   simp only [height, hm]
   omega
 
+/-- The precedence digraph of a ternary relation on taxa has unordered distinct pairs as
+vertices. Each input `ij|k` contributes the arcs `ij → ik` and `ij → jk`; for a triplet
+family the three taxa in each input are distinct.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, definition of `Gτ`. -/
+def precedence {X : Type*} [DecidableEq X] (τ : X → X → X → Prop) :
+    Digraph {s : Finset X // s.card = 2} where
+  Adj p q := ∃ i j k, τ i j k ∧ p.1 = {i,j} ∧ (q.1 = {i,k} ∨ q.1 = {j,k})
+
+/-- Feasible integer heights at ceiling `s` assign values from `1` through `s` to vertices
+and increase strictly on every arc. For the precedence digraph this imposes both unit-gap
+constraints of every input triplet. Natural numbers suffice because the variables are positive.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, the constraints of IP. -/
+def Feasible {V : Type*} (G : Digraph V) (s : ℕ) (f : V → ℕ) : Prop :=
+  (∀ a, 0 < f a ∧ f a ≤ s) ∧ ∀ a b, G.Adj a b → f a < f b
+
+/-- The longest number of edges on a simple directed path starting at a given vertex of a
+finite digraph. A sink has length zero, from its one-vertex path.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 4;
+path-length formulation of the sink-deletion levels derived here. -/
+noncomputable def suffixLength (G : Digraph V) (a : V) : ℕ := by
+  classical
+  exact (univ.biUnion (G.pathsBetween a)).sup fun p => p.length - 1
+
+private theorem suffix_witness (G : Digraph V) (a : V) :
+    ∃ b p, p ∈ G.pathsBetween a b ∧ suffixLength G a = p.length - 1 := by
+  classical
+  have hs : [a] ∈ G.pathsBetween a a := by simp [Digraph.pathsBetween_self]
+  obtain ⟨p, hp, hm⟩ := Finset.exists_mem_eq_sup _
+    (show (univ.biUnion (G.pathsBetween a)).Nonempty from
+      ⟨[a], mem_biUnion.mpr ⟨a, mem_univ _, hs⟩⟩) (fun p : List V => p.length - 1)
+  obtain ⟨b, _, hb⟩ := mem_biUnion.mp hp
+  exact ⟨b, p, hb, hm⟩
+
+private theorem suffix_lt_edge {G : Digraph V} (hG : G.IsAcyclic) {a b : V} (e : G.Adj a b) :
+    suffixLength G b < suffixLength G a := by
+  classical
+  obtain ⟨c, p, hp, hm⟩ := suffix_witness G b
+  obtain ⟨hc, _, hh, hl⟩ := Digraph.mem_pathsBetween.mp hp
+  cases p with
+  | nil => simp at hh
+  | cons v l =>
+    have heq : v = b := by simpa using hh
+    subst v
+    have ch : (a :: b :: l).IsChain G.Adj := List.isChain_cons_cons.mpr ⟨e, hc⟩
+    have mem : a :: b :: l ∈ G.pathsBetween a c :=
+      Digraph.mem_pathsBetween.mpr ⟨ch, hG.nodup_of_isChain ch, rfl, by simpa using hl⟩
+    have bound := Finset.le_sup (f := fun q : List V => q.length - 1)
+      (mem_biUnion.mpr ⟨c, mem_univ c, mem⟩ : a :: b :: l ∈ univ.biUnion (G.pathsBetween a))
+    change _ < (univ.biUnion (G.pathsBetween a)).sup _
+    simp only [List.length_cons] at bound hm
+    omega
+
+omit [Fintype V] in
+private theorem path_bound {G : Digraph V} {f : V → ℕ} (inc : ∀ a b, G.Adj a b → f a < f b) :
+    ∀ {a b : V} (l : List V), (a :: l).IsChain G.Adj → (a :: l).getLast? = some b →
+      f a + l.length ≤ f b
+  | a, b, [], _, he => by
+    have h : a = b := by simpa using he
+    simp [h]
+  | a, b, c :: l, hc, hl => by
+    obtain ⟨e, hc⟩ := List.isChain_cons_cons.mp hc
+    have ih := path_bound inc (a := c) (b := b) l hc (by simpa using hl)
+    have hi := inc _ _ e
+    simp only [List.length_cons]
+    omega
+
+private theorem feasible_bound {G : Digraph V} {s : ℕ} {f : V → ℕ} (hf : Feasible G s f)
+    (a : V) : f a + suffixLength G a ≤ s := by
+  obtain ⟨b, p, hp, hm⟩ := suffix_witness G a
+  obtain ⟨hc, _, hh, hl⟩ := Digraph.mem_pathsBetween.mp hp
+  cases p with
+  | nil => simp at hh
+  | cons c l =>
+    have heq : c = a := by simpa using hh
+    subst c
+    have hb := path_bound hf.2 l hc hl
+    have hcap := (hf.1 b).2
+    simp only [List.length_cons] at hm
+    omega
+
+private theorem feasible_suffix {G : Digraph V} (hG : G.IsAcyclic) {s : ℕ}
+    (hs : univ.sup (suffixLength G) < s) : Feasible G s (fun v => s - suffixLength G v) := by
+  constructor
+  · intro v
+    have := Finset.le_sup (f := suffixLength G) (mem_univ v)
+    exact ⟨by omega, Nat.sub_le _ _⟩
+  · intro a b e
+    have := suffix_lt_edge hG e
+    have := Finset.le_sup (f := suffixLength G) (mem_univ a)
+    dsimp
+    omega
+
+/-- For any finite nonempty digraph, feasible positive integer heights at ceiling `s` exist
+exactly when the graph is acyclic and `s` exceeds its maximum directed path length. Thus the
+least ceiling is one plus that length; the empty graph is excluded because it needs no variable.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Theorem 3; the same
+path argument applies to arbitrary nonempty finite digraphs. -/
+theorem exists_feasible_iff [Nonempty V] (G : Digraph V) (s : ℕ) :
+    (∃ f, Feasible G s f) ↔ G.IsAcyclic ∧ univ.sup (suffixLength G) < s := by
+  constructor
+  · rintro ⟨f, hf⟩
+    have hinc : ∀ {a b}, TransGen G.Adj a b → f a < f b := by
+      intro a b h
+      induction h with
+      | single e => exact hf.2 _ _ e
+      | tail _ e ih => exact ih.trans (hf.2 _ _ e)
+    obtain ⟨a, _, ha⟩ := Finset.exists_mem_eq_sup univ Finset.univ_nonempty (suffixLength G)
+    have hb := feasible_bound hf a
+    have hp := (hf.1 a).1
+    exact ⟨fun v h => (lt_irrefl (f v)) (hinc h), by omega⟩
+  · rintro ⟨hG, hs⟩
+    exact ⟨_, feasible_suffix hG hs⟩
+
+/-- In a finite acyclic digraph, if `s` exceeds the longest path length, the sink-level
+assignment `v ↦ s - suffixLength v` is feasible and uniquely maximizes the sum of the
+heights. The optimum is a height of the precedence digraph, not in general the height of
+the tree built from the same triplets. No tree-consistency hypothesis is necessary.
+
+Sources: Poormohammadi–Eslahchi–Tusserkani, *TripNet* (2014), §5.1, Definition 4 and the
+objective of IP; the digraph optimum is derived here from path bounds. -/
+theorem unique_optimal_heights {G : Digraph V} (hG : G.IsAcyclic) {s : ℕ}
+    (hs : univ.sup (suffixLength G) < s) :
+    let opt := fun v => s - suffixLength G v
+    Feasible G s opt ∧ ∀ f, Feasible G s f → (∑ v, f v) ≤ ∑ v, opt v ∧
+      (((∑ v, f v) = ∑ v, opt v) ↔ f = opt) := by
+  refine ⟨feasible_suffix hG hs, fun f hf => ?_⟩
+  have le (v : V) : f v ≤ s - suffixLength G v := by have := feasible_bound hf v; omega
+  refine ⟨Finset.sum_le_sum (fun w _ => le w), ?_, fun he => by rw [he]⟩
+  intro he
+  funext v
+  by_contra hn
+  have hlt : f v < s - suffixLength G v := lt_of_le_of_ne (le v) hn
+  have sumlt := Finset.sum_lt_sum (fun w (_ : w ∈ univ) => le w) ⟨v, mem_univ _, hlt⟩
+  exact (ne_of_lt sumlt) he
+
 end Domains.Biology.Phylogenetics.TripNet
