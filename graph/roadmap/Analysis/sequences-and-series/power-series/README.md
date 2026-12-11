@@ -5,6 +5,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Abel-type exponential series](abel-type-exponential-series/README.md)
 - [Lagrange inversion series](lagrange-inversion-series/README.md)
 - [Newton's identities for summable sequences](newton-s-identities-for-summable-sequences/README.md)
+- [Positive-side Frobenius solution pairs](positive-side-frobenius-pairs/README.md)
 - [Series transformations via Taylor shifts](series-transformations-via-taylor-shifts/README.md)
 - [Touchard polynomials and generalized Bell series](touchard-polynomials-and-generalized-bell-series/README.md)
 - [Transformations of factorial series](transformations-of-factorial-series/README.md)
