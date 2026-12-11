@@ -6,7 +6,7 @@ Start with [Length of a module](../graduate-commutative-algebra/filtrations-and-
 
 - [Length zero detects the zero module](length-zero.md)
 - [Simple modules are exactly the modules of length one](length-one.md)
-- [A simple subquotient detects a step with no intermediate submodule](simple-subquotient-and-cover.md)
+- [A simple subquotient detects a step with no intermediate submodule](../../../Algebra/modules/simple-and-semisimple-modules/simple-subquotient-and-cover.md)
 - [Counting the steps of a composition series](length-from-a-composition-series.md)
 - [A proper submodule has smaller length under both chain conditions](proper-submodule-strictly-shorter.md)
 - [Length of a vector space over a division ring](length-and-vector-space-dimension.md)
