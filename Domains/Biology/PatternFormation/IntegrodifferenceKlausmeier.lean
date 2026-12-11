@@ -64,7 +64,9 @@ def seasonStep (A B C D s : ℝ) (μ κ : Measure ℝ) (u w : ℝ → ℝ) (x : 
 /-- The PDE residual at time `t` and position `x` subtracts the local reactions and the
 transport terms `uₓₓ` and `ν wₓ + d wₓₓ` from the right time derivatives. Space increases
 uphill. Fields are written time first; the right derivative includes the initial time.
-Derivatives are ordinary Mathlib derivatives (zero where not defined).
+Each `deriv` or right `derivWithin` is zero when its first derivative does not exist.
+In `iteratedDeriv 2 f`, the second `deriv` differentiates the total function `deriv f`;
+the result need not be zero where a classical second derivative of `f` does not exist.
 
 Sources:
 - L. Eigentler and J. A. Sherratt, DOI: 10.1007/s00285-020-01530-w, equations (1), (7). -/
@@ -120,8 +122,9 @@ theorem uniform_fixed_iff_pde {C D : ℝ} (hC : 0 < C) (hD : 0 < D) (A B ν d s 
   simp [seasonStep, pdeResidual, Prod.ext_iff, hC.ne', hD.ne', iteratedDeriv_succ]
 
 /-- For positive rainfall `A` and mortality `B`, the two local reactions vanish exactly at
-the desert `(0,A)` and, when `2B ≤ A`, the two sign-paired vegetated roots. The latter
-coincide at equality. No restriction on `u,w` is needed for this classification.
+the desert `(0, A)` and, when `2B ≤ A`, the following vegetated equilibria. With
+`q = √(A² - 4B²)`, the pairs `(u, w)` are `((A + q)/(2B), (A - q)/2)` and
+`((A - q)/(2B), (A + q)/2)`. They coincide at `A = 2B`. No restriction on `u,w` is needed.
 
 Sources:
 - L. Eigentler and J. A. Sherratt, DOI: 10.1007/s00285-020-01530-w, start of Section 3;
