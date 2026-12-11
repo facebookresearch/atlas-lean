@@ -1,6 +1,6 @@
 # Lamport's bakery over safe registers: first-come-first-served and starvation freedom
 
-Lamport's bakery algorithm remains correct when the single-writer registers $\mathit{choosing}[i]$ and $\mathit{number}[i]$ are merely safe (reads overlapping a write may return any value) and processes may fail and recover: it guarantees mutual exclusion, and it is first-come-first-served, in that a process that completes its doorway before another starts its doorway enters the critical section first. Under weak per-process fairness and a finite bound on the number of failures, every trying process that does not fail eventually enters the critical section.
+Lamport's bakery algorithm remains correct when the single-writer registers $\mathit{choosing}[i]$ and $\mathit{number}[i]$ are merely safe (reads overlapping a write may return any value) and processes may fail and recover: it guarantees mutual exclusion, and it is first-come-first-served, in that a process that completes its doorway before another starts its doorway enters the critical section before the later requester enters, unless the earlier process fails first. Under weak per-process fairness and a finite bound on the number of failures, every trying process that does not fail eventually enters the critical section.
 
 ## Proof sketch
 

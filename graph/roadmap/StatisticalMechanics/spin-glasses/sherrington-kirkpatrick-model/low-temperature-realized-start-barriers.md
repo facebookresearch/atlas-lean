@@ -20,6 +20,6 @@ Bridge the rescaled standard-normal coupling to the native SK normalization. Pro
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SKBarriers.lean#L84-L88)
+- [Claimed statement: `SKBarriers.lean`, lines 84–88](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SKBarriers.lean#L84-L88)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/227.md)
 - [Accompanying manuscript: Stretched-exponential barriers for typical SK initial states](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Stretched-exponential-barriers-for-typical-SK-initial-states-September-24-2026/paper.pdf)

@@ -21,7 +21,7 @@ with real (possibly negative or non-integer) exponents. The GLV system generated
 
 ## Expansion
 
-In the variable $\xi=\log x$ the right-hand side $\sum\kappa_{ij}e^{\langle y_i,\xi\rangle}(y_j-y_i)$ is exactly a mass-action field evaluated at $e^\xi$, but without the extra factor that makes mass-action systems live on stoichiometric classes; instead the invariant sets are the affine spaces $\xi^0+S$, and $\xi^0+DS$ for the scaled system, since $\dot\xi=D\sum\kappa_{ij}e^{\langle y_i,\xi\rangle}(y_j-y_i)$ there. Because $s^\top Ds>0$ for $s\ne0$, $DS\cap S^\perp=\{0\}$, so each $\xi^0+DS$ meets the steady-state set $\log x^*+S^\perp$ exactly once. Complex balancing yields the Lyapunov function $L(\xi)=\sum_v c_v\,e^{\langle y_v,\xi-\xi^*\rangle}$-type analogue of the pseudo-Helmholtz function (the Horn–Jackson argument), strictly decreasing off the steady-state set, and the steady-state set meets each class exactly once by a Birch-type theorem; global attraction then follows from LaSalle. Classical cooperative GLV stability (Goh's diagonal-dominance criterion) is recovered as a special case.
+Pass to the logarithmic variable, identify the invariant affine sets and the steady state in each, and build a Lyapunov function from complex balancing (as the source does: the change of variables $\xi=\log x$ in Section 2, Lemma 3.3, Lemma 3.7 and Theorem 3.8).
 
 ## Sources
 

@@ -52,7 +52,8 @@ Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Ca
 INTEGERS 25 (2025), Article A68, characteristic case of the `pᵈⱼ` definition.
 -/
 public theorem pBasis_two_zero : pBasis 2 0 = 2 * (X ^ 2 + X + 1) := by
-  simp only [pBasis, mul_zero, OfNat.zero_ne_ofNat, ↓reduceIte, bBasis, Nat.cast_ofNat,
+  have h02 : ¬ (0 : ℕ) = 2 := by decide
+  simp only [pBasis, mul_zero, h02, ↓reduceIte, bBasis, Nat.cast_ofNat,
     CharP.cast_eq_zero, sub_zero, Int.cast_sub, Int.cast_ofNat, Int.cast_natCast, map_sub,
     map_natCast, Finset.prod_range_succ, Finset.range_one, Finset.prod_singleton, Nat.cast_one,
     tsub_zero, sub_self, zero_sub, Int.cast_neg, map_neg, neg_zero, add_zero]

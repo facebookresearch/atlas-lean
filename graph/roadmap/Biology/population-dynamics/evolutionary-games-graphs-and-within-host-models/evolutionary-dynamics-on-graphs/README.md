@@ -16,7 +16,7 @@ Moran processes and evolutionary games on graphs and other structured population
 - [Transition matrix of the death-Birth Moran process](transition-matrix.md)
 - [Fixation probability of the death-Birth Moran process](fixation-prob.md)
 - [Fixation bound from the average out-degree for the death-Birth Moran process](fixation-prob-le-average-out-degree.md)
-- [Simpson degree and effective degree of an isothermal graph](effective-degree.md)
+- [Simpson degree and effective degree of a weight matrix](effective-degree.md)
 - [Simpson degree and number of neighbours](simpson-degree-spec.md)
 - [Coalescence times on a connected isothermal graph](coalescence-time-spec.md)
 - [Sum of the remeeting times](sum-remeeting-time-eq-card-sq.md)

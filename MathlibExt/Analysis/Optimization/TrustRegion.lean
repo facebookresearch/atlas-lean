@@ -19,6 +19,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
+import Batteries.Tactic.Alias
 
 /-!
 # The trust-region subproblem
@@ -312,3 +313,11 @@ public theorem exists_optimality_of_isMinOn {E : Type*} [NormedAddCommGroup E]
 end
 
 end MathlibExt.Analysis.Optimization.TrustRegion
+
+namespace WantedExt.Analysis.Optimization.TrustRegionWanted
+
+@[deprecated (since := "2026-12-10")]
+public alias exists_optimality_of_isMinOn :=
+  MathlibExt.Analysis.Optimization.TrustRegion.exists_optimality_of_isMinOn
+
+end WantedExt.Analysis.Optimization.TrustRegionWanted

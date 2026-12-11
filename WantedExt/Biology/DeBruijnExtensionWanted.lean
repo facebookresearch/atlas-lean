@@ -71,10 +71,10 @@ def headWord (n k : ℕ) (hk : 0 < k) (v : List (Fin k)) (i : ℕ) : Word n k :=
   fun j => (circularSymbol v (i + 1 + j.val)).getD ⟨0, hk⟩
 
 def edgeTail {α : Type*} (n : ℕ) (edge : Fin n → α) : Fin (n - 1) → α :=
-  fun j => edge ⟨j.val, by have := j.isLt; omega⟩
+  fun j => edge ⟨j.val, Nat.lt_of_lt_of_le j.isLt (Nat.sub_le n 1)⟩
 
 def edgeHead {α : Type*} (n : ℕ) (edge : Fin n → α) : Fin (n - 1) → α :=
-  fun j => edge ⟨j.val + 1, by have := j.isLt; omega⟩
+  fun j => edge ⟨j.val + 1, Nat.add_lt_of_lt_sub j.isLt⟩
 
 /-- A nonempty closed walk at the word `base` of length `n - 1` over the enlarged alphabet: a list
 of words of length `n`, each containing the new symbol `none`, in which the first starts with
