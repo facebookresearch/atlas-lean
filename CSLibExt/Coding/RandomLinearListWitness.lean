@@ -17,9 +17,12 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 /-!
 # List decoding a random subspace using independent witnesses
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, p. 154.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The exercise asks for
+high-probability list decoding at a rate threshold. Here a uniform fixed-dimensional subspace
+ensemble is analyzed by finite counts, with exponential decay proved under a strict entropy
+gap.
 -/
 
 set_option linter.style.whitespace true
@@ -37,9 +40,11 @@ variable (F : Type*) [Field F] [Fintype F] {n k t L e : ℕ}
 Over a finite field $F$, the outcomes are the actual dimension-$k$ linear subspaces of $F^n$.
 Each is given the same weight when $k\le n$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, p. 154 (fixed-dimension ensemble). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The exercise refers to a
+random linear code. Here randomness means uniform choice among all dimension-k subspaces, not
+an unconditioned generator matrix. -/
 abbrev Codes (n k : ℕ) := {C : LinearCode F (Fin n) // finrank F C = k}
 
 private abbrev Frame (V : Type*) [AddCommGroup V] [Module F V] (t : ℕ) :=
@@ -77,9 +82,11 @@ independent sequence of $t$ words of length $n$, let $h=\max\{n-k,0\}$. At most 
 $q^{-ht}$ of the dimension-$k$ subspaces contain the whole sequence. The statement multiplies
 through by the total number of subspaces; it also applies to the empty sequence.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, p. 154 (rank-witness probability). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The exercise hints at adapting
+a counting argument to linear codes. Here a fixed independent t-tuple is contained in at most a
+q^{−(n−k)t} fraction of the uniformly chosen k-dimensional subspaces. -/
 theorem frame_bound (hk : k ≤ n) (f : Fin t → Fin n → F) (hf : LinearIndependent F f) :
     Nat.card {C : Codes F n k // ∀ j, f j ∈ C.val} * Fintype.card F ^ ((n - k) * t) ≤
       Nat.card (Codes F n k) := by
@@ -150,9 +157,11 @@ theorem frame_bound (hk : k ≤ n) (f : Fin t → Fin n → F) (hf : LinearIndep
 If a finite set $S\subseteq F_q^n$ contains more than $L$ words, there are
 $t=\lceil\log_q(L+1)\rceil$ linearly independent words in $S$, not merely in its span.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, p. 154 (list-rank witness). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The rate condition uses the
+base-q logarithm of L+1. Here a set of more than L words is proved to contain an independent
+subset of size ⌈log_q(L+1)⌉, giving a witness for the finite count. -/
 theorem rank_witness (S : Finset (Fin n → F)) (h : L < S.card) :
     let t := Nat.clog (Fintype.card F) (L + 1)
     ∃ f : Fin t → Fin n → F, LinearIndependent F f ∧ ∀ j, f j ∈ S := by
@@ -170,9 +179,11 @@ For a length-$n$ linear code over a finite field, failure at integer radius $e$ 
 $L$ means that some center word has more than $L$ distinct codewords within distance $e$.
 The center need not belong to the code.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, p. 154 (failure event). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The exercise asks for a
+list-decoding guarantee. Here its failure is recorded as the existence of a closed radius-e
+ball containing more than L codewords, with no restriction that its center lie in the code. -/
 @[expose] def Oversized (e L : ℕ) (C : LinearCode F (Fin n)) : Prop :=
   open scoped Classical in ∃ y, L < ((Hamming.ball y e).filter (· ∈ C)).card
 
@@ -181,9 +192,11 @@ For $0\le k\le n$, the failure probability is the fraction of all dimension-$k$ 
 whose list exceeds $L$ in some radius-$e$ Hamming ball. Each code receives weight one in the
 count, regardless of its number of distinct generator matrices.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, p. 154 (code failure probability). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The book asks for high
+probability for a random linear code. Here the failure probability is defined by counting each
+distinct dimension-k subspace once. -/
 noncomputable def badFraction (n k e L : ℕ) : ℝ :=
   (Nat.card {C : Codes F n k // Oversized F e L C.val} : ℝ) / Nat.card (Codes F n k)
 
@@ -194,9 +207,11 @@ $h=\max\{n-k,0\}$, and let $V$ count words in a closed Hamming ball of radius $e
 probability that at least one such ball contains more than $L$ members of the chosen subspace
 is at most $q^n V^t/q^{ht}$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, p. 154 (finite rank-witness bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The exercise asks about the
+asymptotic rate condition. Here for t=⌈log_q(L+1)⌉ and ball volume V a union bound over centers
+and rank witnesses gives finite failure probability at most q^n V^t/q^{(n−k)t}. -/
 theorem badFraction_le (hk : k ≤ n) (e L : ℕ) :
     let q := Fintype.card F
     let t := Nat.clog q (L + 1)
@@ -251,9 +266,11 @@ $\rho$ in nats. If $t((n-k)\ln q-nH)\ge n(\ln q+\gamma)$ for $\gamma>0$, a unifo
 dimension-$k$ code has list failure probability at most $\exp(-\gamma n)<1$. The strict slack
 is essential for this exponential estimate; no decay at equality of the rate threshold is claimed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154 (strict-gap specialization).
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.10, (7.28), p. 154. The exercise asks about (7.28)
+with normalized q-ary entropy. Here the stated strict gap, written using H in nats and ln q,
+gives the explicit failure probability exp(−γn); no exponential decay at equality is claimed.
 -/
 theorem entropy_gap (hn : 0 < n) (hk : k ≤ n) {ρ γ : ℝ} (hρ : 0 ≤ ρ)
     (hmax : ρ ≤ 1 - 1 / (Fintype.card F : ℝ)) (he : (e : ℝ) ≤ ρ * n) (hγ : 0 < γ)
