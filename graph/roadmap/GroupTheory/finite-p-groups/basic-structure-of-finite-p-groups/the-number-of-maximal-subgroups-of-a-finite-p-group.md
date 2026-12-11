@@ -21,4 +21,4 @@ Here a maximal subgroup of $G$ is a subgroup $M \ne G$ such that the only subgro
 
 ## Sources
 
-- Keith Conrad, *Subgroup series II*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf> (copy read 10 December 2026), Theorem 3.11, p. 7, with Definition 3.10, p. 7, for the Frattini subgroup.
+- Keith Conrad, *Subgroup series II*, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf>, Definition 3.10 and Theorem 3.11, p. 7.

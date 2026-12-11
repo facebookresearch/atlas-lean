@@ -20,5 +20,5 @@ Let $p$ be a prime and let $G$ be a group of order $p^n$ for some integer $n \ge
 
 ## Sources
 
-- Keith Conrad, *Subgroup series II*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf> (copy read 10 December 2026), proof of Theorem 3.11, p. 7, which states this for finite $p$-groups as a consequence of Theorem 2.2(2), p. 2, and of the nilpotence of finite $p$-groups (p. 1).
+- Keith Conrad, *Subgroup series II*, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf>, p. 1; Theorem 2.2(2), p. 2; proof of Theorem 3.11, p. 7.
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Appendix A (Additional Exercises), Exercise 57.
