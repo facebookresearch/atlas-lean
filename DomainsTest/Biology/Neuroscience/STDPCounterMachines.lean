@@ -74,3 +74,16 @@ example (n : ℕ) : sample (machineStep epsilonLoop) (initial 0 0 [true]) n =
   induction n with
   | zero => rfl
   | succ n ih => rw [sample, ih]; rfl
+
+private def firstPop (b : Bool) : InputCells :=
+  let silent : InputCells := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
+  let loaded := inputTick (if b then 0 else 1) (if b then 1 else 0) 0 0 silent
+  inputTick 0 0 0 0 (inputTick 0 0 0 0 (inputTick 0 0 1 0 loaded))
+
+-- These inspect named cells, not c10: exchanging both the cells and their coefficients
+-- leaves the downstream stack correct and cannot be detected by a stack-only test.
+example : ((firstPop false).c8, (firstPop false).c9) = (1, 0) := by
+  norm_num [firstPop, inputTick, spike, sigmoid, min_def, max_def]
+
+example : ((firstPop true).c8, (firstPop true).c9) = (0, 1) := by
+  norm_num [firstPop, inputTick, spike, sigmoid, min_def, max_def]

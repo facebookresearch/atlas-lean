@@ -1731,7 +1731,8 @@ private theorem budget_snapshot {m k : ℕ} (M : Machine m k) {lo hi η : ℚ} (
 /-- Assume `0 < lo`, `hi < 1`, `0 < η`, and `lo + mη ≤ hi`.
 For any reached circuit sample, run the active program with the same `18 + max 5 (3m)`
 ticks, independent of the word and transition. It finishes with the sampled successor (or a
-halt) and exactly the number of ticks still to be executed after the active block. An outer `none` would
+halt) and exactly the number of ticks still to be executed after the active block.
+An outer `none` would
 mean exhaustion; `some (none, _)` is an ordinary halt. Each charged tick advances a module or
 transmission line; parallel branches use the longer of the two actual executions.
 Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1 and Theorem 1;
@@ -1814,16 +1815,13 @@ private theorem idle_once {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo +
   have hx : ∀ b, (snapshot lo η c b).input = readyInput (stackWeight c.unread) b := fun _ => rfl
   have noOut (z : List Bool) : detectorOutput (false :: false :: z) = false := by
     apply Bool.eq_false_iff.mpr
-    rw [detectorOutput_spec _ (by simp)]
     intro h
-    exact Bool.noConfusion (h false (by simp))
+    have hbad := (detectorOutput_spec (false :: false :: z) (by simp)).mp h false (by simp)
+    contradiction
   unfold idleTick quietStart
   rw [hx, hx, show inputTick 0 0 0 0 = unstack from rfl, ready_quiet]
-  simp only [probeTick, snapshot, restingCounter, Option.isSome_none, Bool.false_eq_true,
-    ↓reduceIte, Option.none_ne_some, mul_zero, zero_add, sub_zero, threshold, noOut]
-  congr 2
-  · exact state_quiet hl ht
-  · funext j; exact counter_quiet _
+  norm_num [probeTick, snapshot, state_quiet (w := lo + c.state.val * η) hl ht, counter_quiet,
+    threshold, noOut]
 
 private theorem idle_many {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
     (c : Config m k) (b : Bool) (n : ℕ) :
@@ -1832,5 +1830,69 @@ private theorem idle_many {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo +
   induction n generalizing b with
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply, idle_once hη hh, ih, Function.iterate_succ_apply]
+
+/-- Update the copy cells throughout the occupied slots, concurrently with all other active
+modules. An ε response inhibits the read request and all slots are quiet input ticks. Otherwise
+clock the seven delay slots, the four read slots (including the request), and all remaining
+quiet input slots. `occupied` is the measured active duration, at least eleven on a read.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Fig. 6 and Algorithm 1, lines 12–14, 24–26;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def clockInputDuring (epsilon : Bool) (occupied : ℕ) (x : InputCells) : InputCells :=
+  let quiet := inputTick 0 0 0 0
+  if epsilon then quiet^[occupied] x else
+    quiet^[occupied - 11] (readPorts (quiet^[7] x)).2
+
+private lemma quiet_input_many (w : List Bool) (phase : Bool) (n : ℕ) :
+    (inputTick 0 0 0 0)^[n] (readyInput (stackWeight w) phase) =
+      readyInput (stackWeight w) (Bool.not^[n] phase) := by
+  induction n generalizing phase with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply, show inputTick 0 0 0 0 = unstack from rfl, ready_quiet]
+    exact ih (!phase)
+
+private lemma copy_eps (w : List Bool) (b : Bool) (used : ℕ) :
+    clockInputDuring true used (readyInput (stackWeight w) b) =
+      readyInput (stackWeight w) (Bool.not^[used] b) := quiet_input_many _ _ _
+
+private lemma copy_read (w : List Bool) (b : Bool) (used : ℕ) :
+    clockInputDuring false used (readyInput (stackWeight w) b) =
+      readyInput (stackWeight w.tail) (Bool.not^[used-11] true) := by
+  simp only [clockInputDuring, Bool.false_eq_true, ↓reduceIte, quiet_input_many, ports_ready]
+
+/-- Run an entire fixed period of `18 + max 5 (3m)` ticks. Retain the actual detector label
+(`none` at halt, `some none` for ε), clock input storage concurrently during the occupied
+slots, then clock the entire quiet frame through every remaining slot. An outer `none` is
+exhaustion; a success includes the final frame and the exact remaining budget (zero on runs).
+For a stopped machine no successor is interpreted; the physical read ports can still advance.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Algorithm 1, Figs. 6–13 and Theorem 1;
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def runPeriod {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
+    Option ((Option (Option Bool) × QuietFrame m k) × ℕ) := do
+  let period := 18 + max 5 (3 * m)
+  let (out, left) ← timedBlock M lo hi η s period
+  let eps := (clockedProbe M lo hi η s none).length == 1
+  let x := clockInputDuring eps (period - left) s.input
+  let active := { (out.map Prod.snd).getD s with input := x }
+  let (f, remaining) ← ticks (idleTick lo hi η) left (quietStart m active) left
+  return ((out.map Prod.fst, f), remaining)
+
+/-- The partial transition sampled only after a whole clock period: return the captured
+detector label and the projected physical state at the end of padding. A halt carries no
+outgoing transition, and an exhausted or nonzero residual budget yields no successor.
+Sources: https://doi.org/10.1371/journal.pone.0223451, Theorem 1, Eqs. (5)–(8);
+https://doi.org/10.1371/journal.pone.0223451.s001, `aut2net.py`. -/
+def periodStep {m k : ℕ} (M : Machine m k) (lo hi η : ℚ) (s : Boundary k) :
+    Option (Option Bool × Boundary k) := do
+  let ((label, f), 0) ← runPeriod M lo hi η s | none
+  let a ← label
+  return (a, quietBoundary f)
+
+private lemma pad_snapshot {m k : ℕ} {lo hi η : ℚ} (hη : 0 < η) (hh : lo + m * η ≤ hi)
+    (c : Config m k) (b : Bool) (n : ℕ) :
+    ticks (idleTick lo hi η) n (quietStart m (snapshot lo η c b)) n =
+      some (quietStart m (snapshot lo η c (Bool.not^[n] b)), 0) := by
+  have h := runs_ticks (idleTick lo hi η) n (quietStart m (snapshot lo η c b)) 0
+  simpa only [Nat.add_zero, idle_many hη hh] using h
 
 end STDPCounterMachine
