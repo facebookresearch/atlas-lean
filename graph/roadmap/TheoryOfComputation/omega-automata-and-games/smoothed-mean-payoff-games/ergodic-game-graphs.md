@@ -13,6 +13,7 @@ where $V$ and $E$ are the vertex and edge sets. Equality for just one choice of 
 ## Depends on
 
 - [Quantitative games and their values](../quantitative-games/quantitative-games-and-values.md)
+- [Positional determinacy of mean-payoff games](../quantitative-games/exists-positional-optimal.md) supplies the common value attained by the two players for each real reward assignment.
 
 ## Proof depends on
 
