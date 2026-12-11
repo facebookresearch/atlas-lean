@@ -12,6 +12,7 @@ Let $f$ be a holomorphic self-map of the open unit disc, fixing zero. If $|f^{\p
 ## Proof depends on
 
 - [The divided differences of a holomorphic function are holomorphic](../../cauchy-theory/isolated-singularities/differentiable-on-iterate-dslope.md): the Taylor series at zero has no constant term, so dividing out one power gives a holomorphic quotient $g$ with $g(0)=f^{\prime}(0)$.
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous modulus of the divided difference attains its maximum on each smaller closed disc, which is compact by the [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md).
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../cauchy-theory/maximum-modulus-principle.md): on each smaller circle of radius $r$, $|g|\le 1/r$. Compactness of the closed disc and the maximum principle give this bound inside; taking $r$ up to one yields $|g|\le1$. Interior equality forces $g$ to be constant.
 
 ## Sources
