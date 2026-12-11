@@ -31,7 +31,9 @@ probability at most $2^{-n}$, all these means differ from their targets by less 
 $2\sqrt{n/2^n}$: the empty product has target $p$, and all other products have target zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.1, Proposition 6.1, pp. 143–144. -/
+May 2021 edition, Proposition 6.1, pp. 143–144, bounds all deviations of the coefficients of a
+biased random truth table by a non-strict threshold with failure at most $2^{-n}$ for $n>1$.
+The strict threshold in this formulation is proved here. -/
 theorem random_truth_table_bias {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {n : ℕ} (hn : 2 ≤ n) (entry : BoolCube n → Ω → ℝ)
     (meas : ∀ x, AEMeasurable (entry x) μ) (ind : iIndepFun entry μ)
@@ -92,9 +94,9 @@ set of input signs). The mean under this law is the indicator's parity coefficie
 by its constant coefficient, the set's uniform density.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.1, Proposition 6.1, pp. 143–144.
-The normalization conclusion is a consequence for the included set, not an explicit
-small-bias generator or a seed-length guarantee. -/
+May 2021 edition, Proposition 6.1, pp. 143–144, bounds the unnormalized indicator
+coefficients. The nonemptiness and normalized parity-bias bound $t/(p-t)$ when $p>t$ are
+proved here. -/
 theorem random_set_small_parity_bias {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {n : ℕ} (hn : 2 ≤ n) (entry : BoolCube n → Ω → ℝ)
     (meas : ∀ x, AEMeasurable (entry x) μ) (ind : iIndepFun entry μ)
