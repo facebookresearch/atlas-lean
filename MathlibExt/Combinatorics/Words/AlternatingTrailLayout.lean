@@ -30,8 +30,17 @@ inductive Layout (E : Type*) where
   | mFence (first : E) (core : List (E × E)) (last : E)
   | wFence (a b : E) (rest : List (E × E))
 
-local notation "flatPairs " p:arg => List.flatMap (fun x => [x.1, x.2]) p
-local notation "headPairs " p:arg => List.map (fun x => [x.1, x.2]) p
+/-- Flatten an ordered list of head pairs into its arc sequence, first arc before second.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, §4.3, https://doi.org/10.1137/19M1297403. -/
+abbrev flatPairs (p : List (E × E)) : List E := p.flatMap fun x => [x.1, x.2]
+
+/-- Regard each ordered pair as a two-arc head block without joining consecutive blocks.
+
+Sources: M. Hayamizu, *A structure theorem for rooted binary phylogenetic networks and its
+implications for tree-based networks*, §4.3, https://doi.org/10.1137/19M1297403. -/
+abbrev headPairs (p : List (E × E)) : List (List E) := p.map fun x => [x.1, x.2]
 
 /-- Between successive head pairs a tail block consists of the second arc of the preceding
 pair and the first of the following one. The lists `l` and `r` supply the outside arcs at the
@@ -93,8 +102,9 @@ private def someEach (f : E → Bool) (bs : List (List E)) : Prop :=
 private lemma len_flat (p : List (E × E)) : (flatPairs p).length = 2 * p.length := by
   induction p with
   | nil => rfl
-  | cons x p ih => simp only [List.flatMap_cons, List.cons_append, List.nil_append,
-      List.length_cons] at ih ⊢; omega
+  | cons x p ih =>
+    change (flatPairs p).length + 1 + 1 = 2 * (p.length + 1)
+    omega
 
 private lemma one_pair (f : E → Bool) (a b : E) :
     (([a, b] : List E).filter f).length = 1 ↔ f a ≠ f b := by
@@ -104,7 +114,10 @@ private lemma join_fit (f : E → Bool) (l r : List E) (p : List (E × E)) :
     Fits (l.any f) (r.any f) ((flatPairs p).map f) ↔
       oneEach f (headPairs p) ∧ someEach f (gaps l r p) := by
   induction p generalizing l with
-  | nil => simp [Fits, oneEach, someEach, gaps]
+  | nil =>
+    simp only [flatPairs, List.flatMap_nil, List.map_nil, Fits, headPairs, gaps, oneEach, someEach,
+      List.not_mem_nil, false_implies, implies_true, true_and, List.forall_mem_singleton,
+      List.any_append, Bool.or_eq_true]
   | cons x p ih =>
     rcases x with ⟨a, b⟩
     change ((l.any f = true ∨ f a = true) ∧ f a ≠ f b ∧
@@ -112,13 +125,14 @@ private lemma join_fit (f : E → Bool) (l r : List E) (p : List (E × E)) :
     have h := ih [b]
     simp only [List.any_cons, List.any_nil, Bool.or_false] at h
     rw [h]
-    simp only [List.map_cons, oneEach, someEach, List.forall_mem_cons, one_pair,
+    simp only [headPairs, List.map_cons, oneEach, someEach, List.forall_mem_cons, one_pair,
       gaps, List.any_append, List.any_cons, List.any_nil, Bool.or_false, Bool.or_eq_true] at *
     tauto
 
 private lemma crown_join (a b : Bool) (w : List Bool) :
     (Fits false true (a :: b :: w) ∨ Fits true false (a :: b :: w)) ↔ a ≠ b ∧ Fits b a w := by
-  cases a <;> cases b <;> simp [Fits]
+  have hn : ¬ Fits false false w := by simp [fits_iff]
+  cases a <;> cases b <;> simp [Fits.eq_3, hn]
 
 /-- For any ordered layout and any Boolean selection on its arcs, the selected word satisfies
 its shape constraints exactly when each head block has one set bit and each tail block has
