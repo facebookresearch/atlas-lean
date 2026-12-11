@@ -185962,6 +185962,7 @@
 "SimpleGraph.EdgeIndexedMultigraph.lineGraph_subdivideTwice_adj_inl_inl": "675dd7039490c218",
 "SimpleGraph.EdgeIndexedMultigraph.lineGraph_subdivideTwice_adj_inl_inr": "d5d9ad8c234647c6",
 "SimpleGraph.EdgeIndexedMultigraph.lineGraph_subdivideTwice_adj_inr_inl": "47e8b1488a1948a4",
+"SimpleGraph.EdgeIndexedMultigraph.lineMultigraph": "07d4c75f6800986b",
 "SimpleGraph.EdgeIndexedMultigraph.lineWeight": "073717ca0fd3a2c9",
 "SimpleGraph.EdgeIndexedMultigraph.lineWeight_inl_inl": "d4b4f59e9527ea08",
 "SimpleGraph.EdgeIndexedMultigraph.lineWeight_inl_inr": "6ef3b7f65499f14f",
