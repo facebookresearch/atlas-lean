@@ -16,7 +16,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 # Error bounds for fixed-budget sequential halving
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
-Proceedings of the 30th ICML, PMLR 28(3) (2013), pp. 1238–1246 (article), §4,
+Proceedings of the 30th ICML, PMLR 28(3) (2013), pp. 1238–1246 (article); §2 (setting and $H_2$,
+pp. 1239–1240); §4, Theorem 4.1 (p. 1242), Algorithm 2 (p. 1243) and Lemmas 4.2–4.3 (p. 1243),
 [publisher's PDF](http://proceedings.mlr.press/v28/karnin13.pdf).
 -/
 
@@ -37,7 +38,8 @@ that the average for $a$ is at most the average for $i$ is at most $\exp(-s d^2)
 against $a$; the comparison does not condition on which arms survive a phase.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
-Proceedings of the 30th ICML, PMLR 28(3) (2013), pp. 1238–1246 (article), §4, Lemma 4.2,
+Proceedings of the 30th ICML, PMLR 28(3) (2013), pp. 1238–1246 (article); §2 (bounded rewards,
+pp. 1239–1240); §4, Lemma 4.2 (p. 1243),
 [publisher's PDF](http://proceedings.mlr.press/v28/karnin13.pdf). The source states a strict
 phase comparison with exponent $-s d^2/2$, not the non-strict bound above. -/
 theorem measureReal_batchComparison_le
@@ -357,8 +359,9 @@ reward-stack law, the probability that the final survivor differs from $a_1$ is 
 $$3\log_2 K\,\exp\!\left(-T/(8H\log_2 K)\right).$$
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
-Proceedings of the 30th ICML, PMLR 28(3) (2013), pp. 1238–1246 (article), §4, Algorithm 2
-and Theorem 4.1, [publisher's PDF](http://proceedings.mlr.press/v28/karnin13.pdf).
+Proceedings of the 30th ICML, PMLR 28(3) (2013), pp. 1238–1246 (article); §2 (setting and $H_2$,
+pp. 1239–1240); §4, Algorithm 2 (p. 1243)
+and Theorem 4.1 (p. 1242), [publisher's PDF](http://proceedings.mlr.press/v28/karnin13.pdf).
 For decreasing means $H$ is the paper's $H_2$. The source assumes a power-of-two arm count in its
 proof and does not prescribe a tie rule. -/
 theorem measureReal_stackRecommendation_ne_le [NeZero K] (hk : 2 ≤ K)
@@ -399,9 +402,10 @@ If the schedule uses fewer than $T$ pulls, only the scheduled exploration rounds
 When the means are ordered decreasingly, $H$ is the ordered-gap complexity $H_2$.
 
 Source: Z. Karnin, T. Koren and O. Somekh, *Almost Optimal Exploration in Multi-Armed Bandits*,
-Proceedings of the 30th ICML, PMLR 28(3) (2013), pp. 1238–1246 (article), §4, Algorithm 2
-and Theorem 4.1, [publisher's PDF](http://proceedings.mlr.press/v28/karnin13.pdf). The source
-simplifies its proof by assuming a power-of-two arm count; this statement includes arbitrary
+Proceedings of the 30th ICML, PMLR 28(3) (2013), pp. 1238–1246 (article); §2 (setting and $H_2$,
+pp. 1239–1240); §4, Algorithm 2 (p. 1243)
+and Theorem 4.1 (p. 1242), [publisher's PDF](http://proceedings.mlr.press/v28/karnin13.pdf). The
+source simplifies its proof by assuming a power-of-two arm count; this statement includes arbitrary
 arm counts and floored per-arm allocations. The source does not prescribe a tie rule. -/
 theorem measureReal_histRecommendation_ne_le [NeZero K] (hk : 2 ≤ K)
     (hν : ∀ i, ∀ᵐ y ∂ν.law i, y ∈ Set.Icc 0 1) (T : ℕ) (o : Equiv.Perm (Fin K))
