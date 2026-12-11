@@ -33,6 +33,18 @@ example (r : ℝ) (α β : ℝ → ℝ) : IsPositiveSolution r α β (fun _ => (
   intro t
   simp [hasDerivAt_const]
 
+-- The equilibrium is excluded from nontrivial data; a single symbol does not give a horseshoe.
+example (r T : ℝ) (α β : ℝ → ℝ) : (1, 1) ∉ periodicData r α β T := fun h => h.1 rfl
+
+example (r T : ℝ) (α β f g : ℝ → ℝ) (Q : Set (ℝ × ℝ)) :
+    ¬ HasSymbolicDynamics r T α β f g 1 Q := fun h => (by decide : ¬ 2 ≤ 1) h.1
+
+-- Two pieces of the same season at the period boundary contribute together, not separately.
+example : HasCyclicMass [(true, 1), (false, 3), (true, 2)] 3 := by
+  refine Or.inr (Or.inr ⟨(true, 1), [(false, 3)], (true, 2), rfl, ?_, ?_⟩)
+  · simp
+  · norm_num
+
 -- With equal unit masses and r = 2 log 3 the two diagonals 1/2 and 3/2 form one two-cycle.
 example : let P := seasonMap (2 * log 3) [(true, 1), (false, 1)]
     P (1 / 2, 1 / 2) = (3 / 2, 3 / 2) ∧ P (3 / 2, 3 / 2) = (1 / 2, 1 / 2) := by

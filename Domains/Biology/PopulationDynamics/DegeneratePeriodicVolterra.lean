@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Field.Periodic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Topology.Algebra.Support
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
@@ -30,7 +31,7 @@ of an entire season from its weight integral alone. The order of these maps matt
 
 noncomputable section
 
-open Real Set
+open MeasureTheory Real Set
 
 namespace DegeneratePeriodicVolterra
 
@@ -93,9 +94,14 @@ private theorem integrate_growth {x w : ℝ → ℝ} {a b k : ℝ} (hab : a ≤ 
     _ = exp (log (x a) + k * ∫ t in a..b, w t) := by congr 1; linarith
     _ = x a * exp (k * ∫ t in a..b, w t) := by rw [exp_add, exp_log (hx a)]
 
-/-- For continuous real weights `α, β`, any real `r`, any positive solution `z`, and any
-recorded sequence of seasons on `[a,b]`, the endpoint `z(b)` is exactly the chronological
-composition of the season maps applied to `z(a)`. No periodicity is needed on this interval.
+/-- **The time map of a season schedule.**
+
+* `α,β` are continuous real weights, and `r` is any real number.
+* `z` solves the Volterra equations with both populations positive at all real times.
+* The schedule splits `[a,b]` into consecutive seasons of the indicated types and positive masses.
+
+The endpoint `z(b)` is the chronological composition of the season maps applied to `z(a)`.
+No periodicity is required.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, proof of Lemma 2.1. -/
 theorem solution_end_eq_seasonMap {r a b : ℝ} {α β : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
@@ -119,7 +125,9 @@ theorem solution_end_eq_seasonMap {r a b : ℝ} {α β : ℝ → ℝ} {z : ℝ �
         simpa [show α t = 0 from hzero ht] using (hz t).2.2.1)
       have hv := integrate_growth (x := fun s => (z s).2) (k := ((z a).1 - 1) * r)
         hac hβ (fun t => (hz t).2.1) (fun t ht => by
-          convert (hz t).2.2.2 using 1 <;> rw [hu t ht] <;> ring)
+          convert (hz t).2.2.2 using 1
+          rw [hu t ht]
+          ring)
       exact Prod.ext (hu c hcc) (by simpa [seasonStep, hmass] using hv)
     | true =>
       obtain ⟨hzero, hmass⟩ := hseg
@@ -127,7 +135,9 @@ theorem solution_end_eq_seasonMap {r a b : ℝ} {α β : ℝ → ℝ} {z : ℝ �
         simpa [show β t = 0 from hzero ht] using (hz t).2.2.2)
       have hu := integrate_growth (x := fun s => (z s).1) (k := (1 - (z a).2) * r)
         hac hα (fun t => (hz t).1) (fun t ht => by
-          convert (hz t).2.2.1 using 1 <;> rw [hv t ht] <;> ring)
+          convert (hz t).2.2.1 using 1
+          rw [hv t ht]
+          ring)
       exact Prod.ext (by simpa [seasonStep, hmass] using hu) (hv c hcc)
 
 private theorem exp_step_fixed {x y : ℝ} (hx : 0 < x) (h : x * exp y = x) : y = 0 := by
@@ -135,8 +145,13 @@ private theorem exp_step_fixed {x y : ℝ} (hx : 0 < x) (h : x * exp y = x) : y 
   rw [exp_zero]
   exact mul_left_cancel₀ hx.ne' (h.trans (mul_one x).symm)
 
-/-- With `r,A,B > 0` and `u,v > 0`, the return map of one prey season of mass `A` followed
-by one predator season of mass `B` fixes `(u,v)` if and only if `(u,v) = (1,1)`.
+/-- **Fixed points of one prey season followed by one predator season.**
+
+* `r > 0` is the interaction parameter.
+* `A > 0` and `B > 0` are the respective prey and predator masses.
+* The initial pair `p = (u,v)` satisfies `u > 0` and `v > 0`.
+
+The return map fixes `p` if and only if `p = (1,1)`.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.1. -/
 theorem onePair_fixed_iff {r A B : ℝ} {p : ℝ × ℝ} (hr : 0 < r) (hA : 0 < A)
@@ -169,10 +184,15 @@ private theorem scalar_return_iff {u c : ℕ → ℝ} {k : ℝ} (hp : 0 < u 0) (
   · intro h
     simp [h]
 
-/-- For positive `r,A,B` and a positive initial pair, let `(uⱼ,vⱼ)` be its orbit under the
-one-pair prey-then-predator map. For every natural `n` (including zero) its `n`th iterate
-returns to the initial pair if and only if both population sums over `0 ≤ j < n` equal `n`.
-This tests return, not minimal period.
+/-- **Population sums characterize return.**
+
+* `r > 0` is the interaction parameter.
+* `A > 0` and `B > 0` are the masses of one prey season followed by one predator season.
+* The initial pair has two strictly positive coordinates.
+* `n` is any natural number, including zero.
+
+Let `(uⱼ,vⱼ)` be the orbit under the one-pair map. Its `n`th iterate returns to the initial
+pair if and only if both sums over `0 ≤ j < n` equal `n`. This tests return, not minimal period.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (2.7)–(2.8). -/
 theorem iterate_eq_iff_population_sums {r A B : ℝ} {p : ℝ × ℝ}
@@ -208,9 +228,14 @@ theorem iterate_eq_iff_population_sums {r A B : ℝ} {p : ℝ × ℝ}
     have hu'' := e₁.mpr hv'.symm
     exact Prod.ext hu'' (e₂.mpr (by linarith))
 
-/-- For `r,A,B > 0`, continuous real weights with one prey season of mass `A` followed by
-one predator season of mass `B` on `[0,T]`, and a positive `T`-periodic solution, the only
-possible initial state is `(1,1)`.
+/-- **Initial data of a harmonic solution.**
+
+* The interaction parameter `r` is positive.
+* The real weights `α,β` are continuous.
+* One prey season of mass `A > 0` followed by one predator season of mass `B > 0` fills `[0,T]`.
+* `z` is a positive solution of the Volterra equations and is `T`-periodic.
+
+Then `z(0) = (1,1)`.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.1. -/
 theorem periodic_initial_eq_one {r A B T : ℝ} {α β : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
@@ -230,8 +255,12 @@ def IsPlanarSolution (r : ℝ) (α β f g : ℝ → ℝ) (z : ℝ → ℝ × ℝ
   ∀ t, HasDerivAt (fun s => (z s).1) (-r * α t * f (z t).2) t ∧
     HasDerivAt (fun s => (z s).2) (r * β t * g (z t).1) t
 
-/-- For any real parameter and real weights, the componentwise logarithms of a positive
-Volterra solution solve the planar system with both responses `s ↦ exp(s) - 1`.
+/-- **Logarithmic coordinates for positive trajectories.**
+
+* `z` solves the Volterra equations for the real weights `α,β` and parameter `r`.
+* Both coordinates of `z` are strictly positive at every real time.
+
+The componentwise logarithms solve the planar system with both responses `s ↦ exp(s) - 1`.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (3.1)–(3.3). -/
 theorem log_isPlanarSolution {r : ℝ} {α β : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
@@ -266,9 +295,14 @@ private theorem stays_one {r a b : ℝ} {α β : ℝ → ℝ} {z : ℝ → ℝ �
       simpa [show (z t).2 = 1 from (hv t ht).trans v₀] using (hz t).2.2.1)
     exact fun t ht => Prod.ext ((hu t ht).trans u₀) ((hv t ht).trans v₀)
 
-/-- For `T,r,A,B > 0`, continuous weights with one prey season of mass `A` followed by
-one predator season of mass `B` on `[0,T]`, and a positive `T`-periodic solution `z`,
-`z` is identically `(1,1)` on the entire real line.
+/-- **Uniqueness of the harmonic coexistence state.**
+
+* `T > 0` and the interaction parameter `r` is positive.
+* The weights `α,β` are continuous.
+* One prey season of mass `A > 0` followed by one predator season of mass `B > 0` fills `[0,T]`.
+* `z` is a positive `T`-periodic solution of the Volterra equations.
+
+Then `z` is identically `(1,1)` on the entire real line.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.1. -/
 theorem periodic_solution_eq_one {r A B T : ℝ} {α β : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
@@ -288,5 +322,49 @@ theorem periodic_solution_eq_one {r A B T : ℝ} {α β : ℝ → ℝ} {z : ℝ 
   rcases le_total s c with h | h
   · exact hprey s ⟨hs.1, h⟩
   · exact hpred s ⟨h, hs.2.le⟩
+
+/-- A degenerate weight pair of period `T > 0` consists of two continuous, nonnegative,
+`T`-periodic real weights with positive integrals over `[0,T]` whose closed supports have
+intersection of Lebesgue measure zero.
+
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Section 2, (2.1). -/
+def DegenerateWeights (T : ℝ) (α β : ℝ → ℝ) : Prop :=
+  0 < T ∧ Continuous α ∧ Continuous β ∧ Function.Periodic α T ∧ Function.Periodic β T ∧
+    (∀ t, 0 ≤ α t ∧ 0 ≤ β t) ∧ (0 < ∫ t in 0..T, α t) ∧ (0 < ∫ t in 0..T, β t) ∧
+    volume (tsupport α ∩ tsupport β) = 0
+
+/-- For real `r` and period parameter `P`, the nontrivial periodic data consist of initial
+pairs other than `(1,1)` of strictly positive solutions of the `r,α,β` Volterra equations
+which repeat after `P` at every time. `P` is not asserted to be a least period.
+
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Section 2, before (2.5). -/
+def periodicData (r : ℝ) (α β : ℝ → ℝ) (P : ℝ) : Set (ℝ × ℝ) :=
+  {p | p ≠ (1, 1) ∧ ∃ z, IsPositiveSolution r α β z ∧ Function.Periodic z P ∧ z 0 = p}
+
+/-- Equal mass on the periodic cycle means that every interior season has mass `A` and
+the first and last seasons each have mass `A` if of different types, or have combined
+mass `A` if of the same type. For an empty list there is no mass constraint; for a
+single season its mass must be `A`.
+
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (2.24), (2.38), (2.39). -/
+def HasCyclicMass (w : List (Bool × ℝ)) (A : ℝ) : Prop :=
+  w = [] ∨ (∃ s : Bool, w = [(s, A)]) ∨
+    ∃ (first : Bool × ℝ) (middle : List (Bool × ℝ)) (last : Bool × ℝ),
+      w = first :: (middle ++ [last]) ∧ (∀ s ∈ middle, s.2 = A) ∧
+        (if first.1 = last.1 then first.2 + last.2 = A else first.2 = A ∧ last.2 = A)
+
+/-- For the time-`T` dynamics of the planar equations `x' = -r α f(y)`, `y' = r β g(x)`,
+a horseshoe on `L` symbols in `Q` means `L ≥ 2` nonempty pairwise disjoint compact subsets
+of `Q` realize every bi-infinite symbol sequence at times `kT`, `k ∈ ℤ`. For each positive
+integer `n`, an `n`-periodic code has a realizing `nT`-periodic trajectory.
+
+Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Definition 1.1 and (3.3). -/
+def HasSymbolicDynamics (r T : ℝ) (α β f g : ℝ → ℝ) (L : ℕ) (Q : Set (ℝ × ℝ)) : Prop :=
+  2 ≤ L ∧ ∃ H : Fin L → Set (ℝ × ℝ), (∀ i, (H i).Nonempty ∧ IsCompact (H i) ∧ H i ⊆ Q) ∧
+    (∀ i j, i ≠ j → Disjoint (H i) (H j)) ∧ ∀ s : ℤ → Fin L,
+    let realizes := fun z : ℝ → ℝ × ℝ => IsPlanarSolution r α β f g z ∧
+      ∀ k : ℤ, z (k * T) ∈ H (s k)
+    (∃ z, realizes z) ∧ ∀ n : ℕ, 0 < n → Function.Periodic s (n : ℤ) →
+      ∃ z, realizes z ∧ Function.Periodic z (n * T)
 
 end DegeneratePeriodicVolterra

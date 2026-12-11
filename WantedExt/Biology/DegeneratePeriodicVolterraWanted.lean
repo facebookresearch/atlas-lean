@@ -14,7 +14,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.List.Chain
 public import Mathlib.Data.Nat.Totient
-public import Mathlib.Topology.Algebra.Support
 
 /-!
 # Subharmonic coexistence states and symbolic dynamics
@@ -26,32 +25,20 @@ for the second part is uniform over extensions of the first part's predator weig
 
 @[expose] public section
 
-open DegeneratePeriodicVolterra Set MeasureTheory
+open Set
 
 namespace DegeneratePeriodicVolterra
 
-/-- A degenerate weight pair of period `T > 0` consists of two continuous, nonnegative,
-`T`-periodic real weights with positive integrals over `[0,T]` whose closed supports have
-intersection of Lebesgue measure zero.
+/-- **Multiplicity at twice the forcing period.**
 
-Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Section 2, (2.1). -/
-def DegenerateWeights (T : ℝ) (α β : ℝ → ℝ) : Prop :=
-  0 < T ∧ Continuous α ∧ Continuous β ∧ Function.Periodic α T ∧ Function.Periodic β T ∧
-    (∀ t, 0 ≤ α t ∧ 0 ≤ β t) ∧ (0 < ∫ t in 0..T, α t) ∧ (0 < ∫ t in 0..T, β t) ∧
-    volume (tsupport α ∩ tsupport β) = 0
+* `T > 0`.
+* `α` and `β` are continuous, nonnegative, and `T`-periodic.
+* Both weights have positive integral over `[0,T]`; their closed supports intersect in a null set.
+* A prey season of mass `A > 0` precedes a predator season of mass `B > 0` on `[0,T]`.
+* `r > 0` and `r > 2 / √(A B)`.
 
-/-- For real `r` and period parameter `P`, the nontrivial periodic data consist of initial
-pairs other than `(1,1)` of strictly positive solutions of the `r,α,β` Volterra equations
-which repeat after `P` at every time. `P` is not asserted to be a least period.
-
-Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Section 2, before (2.5). -/
-def periodicData (r : ℝ) (α β : ℝ → ℝ) (P : ℝ) : Set (ℝ × ℝ) :=
-  {p | p ≠ (1, 1) ∧ ∃ z, IsPositiveSolution r α β z ∧ Function.Periodic z P ∧ z 0 = p}
-
-/-- For degenerate weights of period `T > 0`, one prey season of mass `A > 0` followed by
-one predator season of mass `B > 0`, and `r > 0` strictly above `2 / √(A B)`, exactly two
-non-equilibrium positive initial pairs give `2T`-periodic trajectories. The two points are
-counted as initial data, not as two time-translation classes.
+Exactly two non-equilibrium positive initial pairs give `2T`-periodic solutions.
+This counts initial data, not time-translation classes.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.1. -/
 theorem_wanted exactly_two_double_period {T A B r : ℝ} {α β : ℝ → ℝ}
@@ -59,10 +46,17 @@ theorem_wanted exactly_two_double_period {T A B r : ℝ} {α β : ℝ → ℝ}
     (hr : 0 < r) (hcrit : 2 / Real.sqrt (A * B) < r) :
     Nonempty (Fin 2 ≃ ↥(periodicData r α β (2 * T)))
 
-/-- With degenerate `T`-periodic weights, one prey season then one predator season of the
-same positive mass `A`, `r > 0`, `r > 2/A`, and integer `n ≥ 2`, there are at least `n`
-(even `n`) or `n-1` (odd `n`) distinct non-equilibrium positive `nT`-periodic initial data
-on the diagonal `u(0) = v(0)`. These need not all have least period `nT`.
+/-- **Diagonal multiplicity.**
+
+* `T > 0`.
+* `α` and `β` are continuous, nonnegative, and `T`-periodic.
+* Both weights have positive integral over `[0,T]`; their closed supports intersect in a null set.
+* One prey season then one predator season fill `[0,T]`; each has mass `A > 0`.
+* `r > 0` and `r > 2/A`.
+* `n ≥ 2` is an integer.
+
+At least `n` (even `n`) or `n-1` (odd `n`) distinct non-equilibrium positive `nT`-periodic
+initial data lie on the diagonal `u(0) = v(0)`. This need not be their least period.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.1. -/
 theorem_wanted diagonal_periodic_multiplicity {T A r : ℝ} {α β : ℝ → ℝ} {n : ℕ}
@@ -71,12 +65,19 @@ theorem_wanted diagonal_periodic_multiplicity {T A r : ℝ} {α β : ℝ → ℝ
     Nonempty (Fin (if Even n then n else n - 1) ↪
       {p : ℝ × ℝ // p ∈ periodicData r α β (n * T) ∧ p.1 = p.2})
 
-/-- Suppose the degenerate weights have least common positive period `T`, with `m ≥ 1`
-alternating pairs of seasons starting with either type and all masses equal to `A > 0`.
-For `r > 0`, `r > 2/A`, and `n m > 2`, at least `φ(n m)` positive off-equilibrium
-solutions with diagonal initial data have **least positive real period** `nT`. If `m = 1`
-and `n m` is odd, these solutions can be chosen in distinct classes modulo shifts by an
-integer multiple of `T`.
+/-- **Multiplicity at the least real period.**
+
+* `T > 0`.
+* `α` and `β` are continuous, nonnegative, and `T`-periodic.
+* Both weights have positive integral over `[0,T]`; their closed supports intersect in a null set.
+* `T` is the least common positive period of the two weights.
+* There are `m ≥ 1` alternating pairs, starting with either type; all masses equal `A > 0`.
+* `r > 0` and `r > 2/A`.
+* The natural numbers `n,m` satisfy `n m > 2`.
+
+At least `φ(n m)` positive non-equilibrium solutions with distinct diagonal initial data have
+least positive real period `nT`. When `m = 1` and `n m` is odd, these solutions can be chosen
+in distinct classes modulo shifts by integer multiples of `T`.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (2.22)–(2.24),
 Theorem 2.4 and Proposition 2.3; the period convention is in Section 1 following (1.7). -/
@@ -91,10 +92,16 @@ theorem_wanted totient_minimal_period {T A r : ℝ} {α β : ℝ → ℝ} {n m :
         IsLeast {p : ℝ | 0 < p ∧ Function.Periodic (z i) p} (n * T)) ∧
       (m = 1 → Odd (n * m) → ∀ i j, i ≠ j → ∀ k : ℤ, z i (k * T) ≠ z j 0)
 
-/-- For a period `T > 0` of continuous degenerate weights with positive integrals and an
-alternating season list `w` on `[0,T]`, for all sufficiently large positive `r` a
-non-equilibrium positive `T`-periodic solution exists if and only if `w` has at least
-four seasons, counting both types on this closed period before identifying its ends.
+/-- **Existence of harmonics by season count.**
+
+* `T > 0`.
+* `α` and `β` are continuous, nonnegative, and `T`-periodic.
+* Both weights have positive integral over `[0,T]`; their closed supports intersect in a null set.
+* The ordered list `w` partitions `[0,T]` into alternating prey and predator seasons.
+* Each season has positive mass, and the opposite weight vanishes throughout it.
+
+For all sufficiently large positive `r`, a non-equilibrium positive `T`-periodic solution exists
+if and only if `w` has at least four seasons, counted before identifying the ends of `[0,T]`.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.6. -/
 theorem_wanted harmonic_iff_four_seasons {T : ℝ} {α β : ℝ → ℝ} {w : List (Bool × ℝ)}
@@ -102,23 +109,18 @@ theorem_wanted harmonic_iff_four_seasons {T : ℝ} {α β : ℝ → ℝ} {w : Li
     (ha : w.IsChain (fun s t => s.1 ≠ t.1)) :
     ∃ R ≥ (0 : ℝ), ∀ r > R, (periodicData r α β T).Nonempty ↔ 4 ≤ w.length
 
-/-- Equal mass on the periodic cycle means that every interior season has mass `A` and
-the first and last seasons each have mass `A` if of different types, or have combined
-mass `A` if of the same type. For an empty list there is no mass constraint; for a
-single season its mass must be `A`.
+/-- **Subharmonic orders and season count.**
 
-Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, (2.24), (2.38), (2.39). -/
-def HasCyclicMass (w : List (Bool × ℝ)) (A : ℝ) : Prop :=
-  w = [] ∨ (∃ s : Bool, w = [(s, A)]) ∨
-    ∃ (first : Bool × ℝ) (middle : List (Bool × ℝ)) (last : Bool × ℝ),
-      w = first :: (middle ++ [last]) ∧ (∀ s ∈ middle, s.2 = A) ∧
-        (if first.1 = last.1 then first.2 + last.2 = A else first.2 = A ∧ last.2 = A)
+* `T > 0`.
+* `α` and `β` are continuous, nonnegative, and `T`-periodic.
+* Both weights have positive integral over `[0,T]`; their closed supports intersect in a null set.
+* The seasons in `w` alternate on `[0,T]` and each has positive mass.
+* After joining the first and last seasons if of the same type, all masses equal `A > 0`.
+* `r > 0` and `r > 2/A`.
 
-/-- Suppose the degenerate weights of period `T > 0` have an alternating season list `w`
-with common positive mass `A` after joining end seasons of the same type. For `r > 0`
-and `r > 2/A`, solutions of every subharmonic order `n ≥ 2` exist exactly when there are
-at least two seasons. An order-`n` solution repeats after `nT` and not after any `jT`
-with `1 ≤ j < n`; no assertion about nonintegral multiples of `T` is made here.
+Solutions of every subharmonic order `n ≥ 2` exist exactly when `w` has at least two seasons.
+An order-`n` solution repeats after `nT` but not after `jT` for `1 ≤ j < n`. The two positive
+weight integrals already exclude the case of a missing species season here.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.6. -/
 theorem_wanted all_orders_iff_two_seasons {T A r : ℝ} {α β : ℝ → ℝ}
@@ -129,11 +131,16 @@ theorem_wanted all_orders_iff_two_seasons {T A r : ℝ} {α β : ℝ → ℝ}
       Function.Periodic z (n * T) ∧ ∀ j : ℕ, 0 < j → j < n → ¬ Function.Periodic z (j * T)) ↔
       2 ≤ w.length
 
-/-- For degenerate `T`-periodic weights with two alternating seasons of each type,
-let `A₁,A₂ > 0` be the prey season masses and `B₁,B₂ > 0` the predator season masses,
-in chronological order within each type. Either type may occur first. For `r > 0`
-strictly above `√((A₁+A₂)(B₁+B₂)/(A₁A₂B₁B₂))`, at least two distinct non-equilibrium
-positive initial states give `T`-periodic solutions.
+/-- **Harmonics for two seasons of each type.**
+
+* `T > 0`.
+* `α` and `β` are continuous, nonnegative, and `T`-periodic.
+* Both weights have positive integral over `[0,T]`; their closed supports intersect in a null set.
+* Two prey seasons of masses `A₁,A₂ > 0` alternate with two predator seasons of masses
+  `B₁,B₂ > 0`, with either type first and indices chronological within each type.
+* `r > 0` and `r > √((A₁+A₂)(B₁+B₂)/(A₁A₂B₁B₂))`.
+
+At least two distinct non-equilibrium positive initial states give `T`-periodic solutions.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 2.7, (2.42). -/
 theorem_wanted two_pair_harmonics {T A₁ A₂ B₁ B₂ r : ℝ} {α β : ℝ → ℝ}
@@ -143,28 +150,21 @@ theorem_wanted two_pair_harmonics {T A₁ A₂ B₁ B₂ r : ℝ} {α β : ℝ �
     (hr : 0 < r) (hcrit : Real.sqrt (((A₁ + A₂) * (B₁ + B₂)) / (A₁ * A₂ * B₁ * B₂)) < r) :
     Nonempty (Fin 2 ↪ ↥(periodicData r α β T))
 
-/-- For the time-`T` dynamics of the planar equations `x' = -r α f(y)`, `y' = r β g(x)`,
-a horseshoe on `L` symbols in `Q` means `L ≥ 2` nonempty pairwise disjoint compact subsets
-of `Q` realize every bi-infinite symbol sequence at times `kT`, `k ∈ ℤ`. For each positive
-integer `n`, an `n`-periodic code has a realizing `nT`-periodic trajectory.
+/-- **A horseshoe for the planar time map.**
 
-Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Definition 1.1 and (3.3). -/
-def HasSymbolicDynamics (r T : ℝ) (α β f g : ℝ → ℝ) (L : ℕ) (Q : Set (ℝ × ℝ)) : Prop :=
-  2 ≤ L ∧ ∃ H : Fin L → Set (ℝ × ℝ), (∀ i, (H i).Nonempty ∧ IsCompact (H i) ∧ H i ⊆ Q) ∧
-    (∀ i j, i ≠ j → Disjoint (H i) (H j)) ∧ ∀ s : ℤ → Fin L,
-    let realizes := fun z : ℝ → ℝ × ℝ => IsPlanarSolution r α β f g z ∧
-      ∀ k : ℤ, z (k * T) ∈ H (s k)
-    (∃ z, realizes z) ∧ ∀ n : ℕ, 0 < n → Function.Periodic s (n : ℤ) →
-      ∃ z, realizes z ∧ Function.Periodic z (n * T)
+* `0 < T₀ < T`; `L ≥ 2` is the number of symbols.
+* The real functions `f,g` are `C¹` and `f(0) = g(0) = 0`.
+* Their derivatives at the origin are strictly positive.
+* `s f(s) > 0` and `s g(s) > 0` for every nonzero real `s`.
+* `f` is bounded on `(-∞,0]`.
+* `α` is continuous, nonnegative, `T`-periodic, and zero on `[T₀,T]`.
+* The first-season predator profile `b` is continuous and nonnegative on `[0,T₀]`.
+* `α(t)b(t) > 0` at some point of `[0,T₀]`.
 
-/-- Let `0 < T₀ < T`, `L ≥ 2`; let `f,g` be `C¹`, vanish at zero, have positive derivatives
-there and satisfy `s f(s), s g(s) > 0` for `s ≠ 0`, with `f` bounded on `(-∞,0]`.
-The continuous nonnegative `T`-periodic prey weight `α` vanishes on `[T₀,T]`. On `[0,T₀]`
-the continuous nonnegative predator profile `b` overlaps `α` at a point of strict product
-positivity. There is a threshold `R` such that for `r > R` there is a bound `K` uniform
-over continuous nonnegative `T`-periodic extensions `β` of that first profile. If
-`∫_[T₀,T] β > K`, the time-`T` dynamics has a horseshoe on `L` symbols on a compact subset
-of the closed first quadrant in the planar coordinates.
+There is `R ≥ 0` such that for each `r > R` there is `K ≥ 0`, uniform over continuous,
+nonnegative, `T`-periodic extensions `β` of `b` from `[0,T₀]`. If `∫_[T₀,T] β > K`, the
+time-`T` dynamics of `x′ = -r α f(y)`, `y′ = r β g(x)` realizes every two-sided `L`-symbol
+code, with periodic realizations for periodic codes, on a compact set in the closed first quadrant.
 
 Sources: López-Gómez, Muñoz-Hernández and Zanolin, arXiv:2212.11280, Theorem 3.1,
 conditions (c1), (c2), and the choice of the threshold in (3.19). -/
