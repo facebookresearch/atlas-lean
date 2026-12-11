@@ -58,10 +58,8 @@ budgets. Thus when every run obeys the budgets, the same bound applies to the nu
 different transcripts that can actually occur.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, proof of Theorem 2.13, pp. 37–38.
-This gives the exact combinatorial bound used in counting rank-decreasing branches; it is
-not a proof of the full communication upper bound for low-rank matrices. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The statement and proof here are this formalization’s own. -/
 theorem protocol_bit_budget_leaves {X Y : Type*} (P : Protocol X Y) (a b : ℕ) :
     (P.leaves.filter (fun t => t.count false ≤ a ∧ t.count true ≤ b)).card ≤ (a+b).choose b ∧
       ∃ Q : Protocol Unit Unit, Q.leaves.card = (a+b).choose b ∧
