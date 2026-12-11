@@ -102,10 +102,9 @@ theorem diseaseFree_iff (P : Parameters) (hμ : P.μ ≠ 0) (S R : ℝ) :
     field P ![S, 0, 0, 0, 0, 0, R] = 0 ↔ S = P.Λ / P.μ ∧ R = 0 := by
   constructor
   · intro h
-    have hS := congrFun h 0
-    have hR := congrFun h 6
-    simp [field] at hS hR
-    exact ⟨(eq_div_iff hμ).2 (by linarith), by simpa [hμ] using hR⟩
+    have hS : P.Λ - P.μ * S = 0 := by simpa [field] using congrFun h 0
+    have hR : R = 0 := by simpa [field, hμ] using congrFun h 6
+    exact ⟨(eq_div_iff hμ).2 (by linarith), hR⟩
   · rintro ⟨rfl, rfl⟩
     funext n
     fin_cases n <;> simp [field]
