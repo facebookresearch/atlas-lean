@@ -49,7 +49,7 @@ example : HasCorrelationOrder pairRate 1 1 ∧ HasCorrelationOrder pairRate 1 2 
 
 -- Repeating one of the two participating coordinates does not change the shared rate.
 example : mixedCumulant pairRate 3 (fun _ : Fin 4 ↦ (0 : Fin 3)) = 6 := by
-  rw [mixedCumulant_eq, sum_pairRate, if_pos (by decide)]
+  rw [mixedCumulant_eq, sum_pairRate, ite_eq_left (by decide)]
   norm_num
 
 -- Order one is present even though the amplitude distribution is concentrated at two.
