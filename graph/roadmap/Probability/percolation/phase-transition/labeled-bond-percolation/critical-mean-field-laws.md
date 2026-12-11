@@ -1,6 +1,6 @@
 # Mean-field tails and two-point decay on nonamenable bond graphs, as a statement
 
-This is the statement that, under the infinite, connected, locally finite, quasi-transitive and positive vertex-expansion assumptions of the [operator-threshold theorem](operator-threshold-and-simultaneous-nonuniqueness.md), the following hold.
+This is the statement that, under the infinite, connected, locally finite, quasi-transitive and positive vertex-expansion assumptions of the [critical two-point norm theorem](critical-two-point-norm-on-labelled-bond-graphs.md), the following hold.
 
 * At each vertex $x$ the critical sum $\sum_{a,b}\tau_{p_c}(x,a)\tau_{p_c}(a,b)\tau_{p_c}(b,x)$ is finite and at most $N(p_c)^3$.
 * For each $x$, $\chi_p(x)=\sum_y\tau_p(x,y)$ is between positive constant multiples of $(p_c-p)^{-1}$ for $p<p_c$ sufficiently close to $p_c$. The probability that $x$ is in an infinite cluster is between positive constant multiples of $p-p_c$ for $p>p_c$ sufficiently close to $p_c$.
@@ -14,7 +14,8 @@ Duminil-Copin (2019) states the Benjamini–Schramm "$p_c < p_u$ conjecture" for
 ## Depends on
 
 - [Independent bonds with separate edge labels](labelled-independent-bond-law.md)
-- [Critical two-point boundedness and a coupled nonuniqueness interval, as a statement](operator-threshold-and-simultaneous-nonuniqueness.md)
+- [Critical two-point norm on labelled bond graphs](critical-two-point-norm-on-labelled-bond-graphs.md)
+- [Operator threshold gap on labelled bond graphs](operator-threshold-gap-on-labelled-bond-graphs.md)
 
 ## Expansion
 

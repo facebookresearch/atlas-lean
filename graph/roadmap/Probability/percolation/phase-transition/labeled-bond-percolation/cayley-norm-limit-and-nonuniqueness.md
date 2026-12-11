@@ -12,7 +12,9 @@ With the [bond thresholds and operator norm](labelled-independent-bond-law.md), 
 
 ## Proof depends on
 
-- [Critical two-point boundedness and a coupled nonuniqueness interval, as a statement](operator-threshold-and-simultaneous-nonuniqueness.md)
+- [Critical two-point norm on labelled bond graphs](critical-two-point-norm-on-labelled-bond-graphs.md)
+- [Operator threshold gap on labelled bond graphs](operator-threshold-gap-on-labelled-bond-graphs.md)
+- [Coupled nonuniqueness interval on labelled bond graphs](coupled-nonuniqueness-on-labelled-bond-graphs.md)
 
 Also use the equivalence from nonamenability to positive vertex expansion for the chosen generating set and the infinite-cluster number trichotomy in the transitive Bernoulli law.
 
