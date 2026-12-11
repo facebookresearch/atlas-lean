@@ -18,11 +18,7 @@ Indeed, an invertible state derivative would make the zeros in a neighborhood of
 
 ## Proof depends on
 
-- [Bifurcation point of a parametrized zero set](bifurcation-point-of-a-parametrized-zero-set.md): the off-branch condition compares each state with the branch at its own parameter, so local uniqueness contradicts the required sequence.
-
-## Expansion
-
-Attach the Banach-space local graph uniqueness in Theorem 13.22, p. 398, used to exclude nearby off-branch zeros in (13.34).
+- [If F(0, p₀) = 0, the range equation near it holds exactly on graph W](../../partial-differential-equations/lyapunov-schmidt-reduction-for-turing-pattern-br/eventually-ls-range-map-eq-zero-iff.md): translate the base state to zero. If the state derivative is invertible, take the entire state and target spaces as the complementary domain and range, with zero kernel and cokernel. The range projection is then the identity, so the graph describes every nearby zero. Continuity puts the given branch in this neighborhood, and uniqueness identifies it with the graph.
 
 ## Sources
 
