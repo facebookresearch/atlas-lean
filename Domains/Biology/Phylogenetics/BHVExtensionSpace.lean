@@ -11,6 +11,7 @@ public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.LinearAlgebra.Matrix.PartialIncidence
 public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Analysis.Normed.Lp.PiLp
+import Mathlib.Analysis.Normed.Affine.AddTorsor
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.Instances.NNReal.Lemmas
@@ -386,6 +387,51 @@ theorem treeEDist_lt_top {n : ℕ} (x y : WeightedTree n) : treeEDist x y < ⊤ 
     · simpa [p, inCommonOrthant, z] using x.property
     · simpa [p, inCommonOrthant, z] using y.property
   exact hd.trans_lt (ENNReal.sum_lt_top.mpr fun _ _ => edist_lt_top _ _)
+
+/-- For a leaf inclusion, target tree and pairwise compatible allowed splits, two points `x,y`
+in the same extension piece admit a constant-speed BHV geodesic within that piece: at times
+`s,t ∈ [0,1]` the distance is `|s-t|` times the distance from `x` to `y`. This is local to a
+single closed orthant; it makes no convexity assertion about the union of all pieces.
+
+Sources: Grindstaff and Owen, arXiv:1807.04235, §2.2 and proof of Proposition 3.10; the
+parametrized geodesic statement is derived here. -/
+theorem exists_geodesic_in_orthantPiece {m n : ℕ} (f : Fin (m + 1) ↪ Fin (n + 1))
+    (O : Set (EdgeSplit n)) (T : WeightedTree m) (hO : ∀ q ∈ O, ∀ r ∈ O, Compatible q.val r.val)
+    {x y : WeightedTree n} (hx : x ∈ orthantPiece f O T) (hy : y ∈ orthantPiece f O T) :
+    ∃ γ : Set.Icc (0 : ℝ) 1 → WeightedTree n,
+      γ ⟨0, by simp⟩ = x ∧ γ ⟨1, by simp⟩ = y ∧ (∀ t, γ t ∈ orthantPiece f O T) ∧
+      ∀ s t, (treeEDist (γ s) (γ t)).toReal = dist s.val t.val * (treeEDist x y).toReal := by
+  classical
+  let a (t : Set.Icc (0 : ℝ) 1) : ℝ≥0 := ⟨1 - t.val, sub_nonneg.mpr t.property.2⟩
+  let b (t : Set.Icc (0 : ℝ) 1) : ℝ≥0 := ⟨t.val, t.property.1⟩
+  have hab (t) : a t + b t = 1 := NNReal.eq (sub_add_cancel 1 t.val)
+  choose γ hmem hvec using fun t => exists_orthantPiece_combination f O T hO hx hy (a t) (b t)
+    (hab t)
+  let V (z : WeightedTree n) : PiLp 2 (fun _ : EdgeSplit n => ℝ) :=
+    WithLp.toLp 2 fun q => (z.val q : ℝ)
+  have hline (t) : V (γ t) = AffineMap.lineMap (V x) (V y) t.val := by
+    rw [AffineMap.lineMap_apply_module]
+    apply PiLp.ext
+    intro q
+    change ((γ t).val q : ℝ) = (1 - t.val) * (x.val q : ℝ) + t.val * (y.val q : ℝ)
+    rw [hvec t]
+    rfl
+  have inj : Function.Injective V := fun z w h => Subtype.ext (funext fun q => NNReal.eq
+    (congrArg (fun v : PiLp 2 (fun _ : EdgeSplit n => ℝ) => v q) h))
+  have inO {z : WeightedTree n} (hz : z ∈ orthantPiece f O T) {q} (hq : 0 < z.val q) : q ∈ O := by
+    by_contra hn
+    exact hq.ne' (((mem_orthantPiece_iff f O T z).mp hz).1 q hn)
+  have chord {z w : WeightedTree n} (hz : z ∈ orthantPiece f O T) (hw : w ∈ orthantPiece f O T) :
+      (treeEDist z w).toReal = dist (V z) (V w) := by
+    have hzw : inCommonOrthant z w := fun q r hq hr =>
+      hO q (hq.elim (inO hz) (inO hw)) r (hr.elim (inO hz) (inO hw))
+    rw [treeEDist_eq_chord hzw, ← dist_edist]
+    simp only [V, PiLp.dist_eq_sum (p := 2) (by norm_num)]
+    rfl
+  refine ⟨γ, inj ?_, inj ?_, hmem, fun s t => ?_⟩
+  · rw [hline]; exact AffineMap.lineMap_apply_zero _ _
+  · rw [hline]; exact AffineMap.lineMap_apply_one _ _
+  · rw [chord (hmem s) (hmem t), chord hx hy, hline, hline, dist_lineMap_lineMap]
 
 private abbrev Weights (n : ℕ) := EdgeSplit n → ℝ≥0
 

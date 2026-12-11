@@ -25,7 +25,8 @@ private def keptLeaf : EdgeSplit 2 := ⟨{1}, by decide⟩
 -- The discarded pendant split has an all-zero column, not a column with one nonzero entry.
 example : splitProjection keepThree newLeaf = none := by decide
 
-example (p : EdgeSplit 2) : Matrix.partialIncidence (splitProjection keepThree) ℕ p newLeaf = 0 := by
+example (p : EdgeSplit 2) :
+    Matrix.partialIncidence (splitProjection keepThree) ℕ p newLeaf = 0 := by
   have h : splitProjection keepThree newLeaf = none := by decide
   simp [Matrix.partialIncidence, h]
 
@@ -72,7 +73,8 @@ private theorem same_pruning (t u : ℝ≥0) : restrictTree keepThree (graft t) 
 example : extensionEDist (Function.Embedding.refl _) keepThree (graft 1)
       (restrictTree keepThree (graft 1)) + extensionEDist keepThree (Function.Embedding.refl _)
         (restrictTree keepThree (graft 1)) (graft 2) <
-      extensionEDist (Function.Embedding.refl _) (Function.Embedding.refl _) (graft 1) (graft 2) := by
+      extensionEDist (Function.Embedding.refl _) (Function.Embedding.refl _)
+        (graft 1) (graft 2) := by
   apply extensionEDist_triangle_failure _ rfl (same_pruning 2 1)
   intro h
   have hv := congrArg (fun x : WeightedTree 3 => x.val newLeaf) h
