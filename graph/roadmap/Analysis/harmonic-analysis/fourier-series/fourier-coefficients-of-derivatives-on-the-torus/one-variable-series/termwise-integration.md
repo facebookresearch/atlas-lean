@@ -6,7 +6,7 @@ Up to the choice of an additive constant $C$, an indefinite integral of $f$ is
 
 $$F(t)=\frac{a_0}{2}t+C+\sum_{n=1}^{\infty}\left(\frac{a_n}{q_n}\sin(q_nt)-\frac{b_n}{q_n}\cos(q_nt)\right).$$
 
-Here the indefinite integral is a continuous primitive on the smooth pieces, equivalently a constant plus $\int_0^t f(u)\,du$; $F'(t)=f(t)$ at continuity points of $f$. A nonzero constant Fourier term contributes linear growth or decrease rather than a periodic term. The primitive is $2L$-periodic exactly when $a_0=0$.
+Here $F$ is continuous on the whole real line: $F(t)-F(0)=\int_0^t f(u)\,du$. Its derivative equals $f(t)$ at every continuity point of $f$. The nonconstant modes are periodic, so $F$ is $2L$-periodic exactly when $a_0=0$.
 
 ## Depends on
 
@@ -18,6 +18,7 @@ Here the indefinite integral is a continuous primitive on the smooth pieces, equ
 ## Proof depends on
 
 - [Derivative function of a sealed-end mode](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode.md) and [Pointwise derivative of a Dirichlet sine eigenfunction](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-has-deriv-at.md): the elementary primitives of the two nonconstant modes divide by $q_n$; integrating a sine introduces the minus sign.
+- [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): for locally integrable piecewise smooth data, the indefinite integral has derivative $f(t)$ wherever $f$ is continuous.
 
 ## Expansion
 
