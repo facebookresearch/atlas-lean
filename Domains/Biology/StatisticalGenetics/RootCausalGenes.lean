@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.GraphicalModels.StructuralCausalModel
+import CSLibExt.MachineLearning.GraphicalModels.MarkovBlanket
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -62,26 +63,21 @@ open Finset Cslib.MachineLearning.GraphicalModels
 
 variable {α β : Type*} {n : ℕ}
 
--- The node `p` is a parent of the node `k`.
-@[nolint docBlame]
-def IsParent (s : SCM α β n) (p k : Fin n) : Prop := ∃ q ∈ s.pa k, Fin.castLE k.2.le q = p
-
-/-- **Root causes in a structural causal model.** Let $\beta$ be a finite set, and consider a
-Markovian structural causal model whose variables $X_0, \dots, X_{n-1}$, listed in a topological
-order, take values in a set $\alpha$: each $X_k$ has a set
-$\mathrm{pa}(k) \subseteq \{0, \dots, k - 1\}$ of parents and an error term $E_k$ with a law $\pi_k$
-on $\beta$, the error terms are mutually independent, and $X_k = f_k(X_{\mathrm{pa}(k)}, E_k)$ for a
-function $f_k$, where $X_{\mathrm{pa}(k)}$ is the family of the values of the parents of $X_k$. The
-error term $E_i$ is a root cause of $X_j$ when it is an ancestor of $X_j$ in the causal graph, with
-an edge from each parent to its child, augmented by an edge $E_k \to X_k$ for every $k$: that is,
-when $i = j$ or $X_i$ is an ancestor of $X_j$.
+/-- **Root causes in a structural causal model.** Consider a Markovian structural causal model whose
+variables $X_0, \dots, X_{n-1}$, listed in a topological order, take values in a set $\alpha$: each
+$X_k$ has a set $\mathrm{pa}(k) \subseteq \{0, \dots, k - 1\}$ of parents and an error term $E_k$
+with a finitely supported law $\pi_k$ on a set $\beta$, the error terms are mutually independent,
+and $X_k = f_k(X_{\mathrm{pa}(k)}, E_k)$ for a function $f_k$, where $X_{\mathrm{pa}(k)}$ is the
+family of the values of the parents of $X_k$. The error term $E_i$ is a root cause of $X_j$ when it
+is an ancestor of $X_j$ in the causal graph, with an edge from each parent to its child, augmented
+by an edge $E_k \to X_k$ for every $k$: that is, when $i = j$ or $X_i$ is an ancestor of $X_j$.
 
 Source: introduced here, for the root causes of E. V. Strobl and E. Gamazon, "Discovering root
 causal genes with high-throughput perturbations", eLife 13 (2025), RP100949, section "Materials and
 methods", subsection "Identifying root causal genes", which are defined there for the error terms of
 structural equation models with mutually independent error terms over gene expression levels and an
 outcome $Y$. -/
-def IsRootCause (s : SCM α β n) (i j : Fin n) : Prop := Relation.ReflTransGen (IsParent s) i j
+def IsRootCause (s : SCM α β n) (i j : Fin n) : Prop := s.toBayesNet.IsDescendant i j
 
 -- The expectation of `g` under the product law of the disturbances.
 @[nolint docBlame]
@@ -115,8 +111,7 @@ noncomputable def condExp [Fintype β] (s : SCM α β n) (g : (Fin n → β) →
 
 private theorem sum_weights [Fintype β] (s : SCM α β n) (i : Fin n) :
     ∑ e, (s.noise i).weights e = 1 := by
-  have := (s.noise i).total
-  rwa [Finsupp.sum_fintype _ _ (fun _ => rfl)] at this
+  simp
 
 -- If `g` ignores the disturbance of node `i`, the disturbance of `i` factors out.
 private theorem ex_factor [Fintype β] (s : SCM α β n) (i : Fin n) (φ : β → ℝ)
@@ -175,15 +170,6 @@ private theorem solve_congr (s : SCM α β n) (P : Fin n → Prop)
       exact huv k hPk _
   exact fun k => key _ k rfl
 
-private theorem isParent_lt {s : SCM α β n} {p k : Fin n} (h : IsParent s p k) : p < k := by
-  obtain ⟨q, -, rfl⟩ := h
-  exact Fin.mk_lt_mk.2 q.2
-
-theorem IsRootCause.le {s : SCM α β n} {i j : Fin n} (h : IsRootCause s i j) : i ≤ j := by
-  induction h with
-  | refl => exact le_rfl
-  | tail _ hbc ih => exact le_trans ih (isParent_lt hbc).le
-
 -- The parents of node `i` ignore the disturbance of `i`.
 private theorem paVal_congr (s : SCM α β n) (i : Fin n) {u v : Fin n → β}
     (huv : ∀ k, k ≠ i → u k = v k) : s.paVal i (s.solve u) = s.paVal i (s.solve v) := by
@@ -198,7 +184,7 @@ private theorem solve_congr_of_not_isRootCause (s : SCM α β n) {i j : Fin n}
     (hij : ¬IsRootCause s i j) {u v : Fin n → β} (huv : ∀ k, k ≠ i → u k = v k) :
     s.solve u j = s.solve v j := by
   refine solve_congr s (fun k => ¬IsRootCause s i k) (fun k hk q hq hiq => hk ?_) ?_ j hij
-  · exact Relation.ReflTransGen.tail hiq ⟨q, hq, rfl⟩
+  · exact Relation.ReflTransGen.tail hiq ⟨q.2, hq⟩
   · intro k hk z
     have hki : k ≠ i := fun h => hk (h ▸ Relation.ReflTransGen.refl)
     rw [huv k hki]
@@ -380,8 +366,9 @@ of $X_j$.
 Source: E. V. Strobl and E. Gamazon, "Discovering root causal genes with high-throughput
 perturbations", eLife 13 (2025), RP100949, section "Materials and methods", subsection "Identifying
 root causal genes", Proposition 1, which is stated there for a structural equation model with
-mutually independent error terms over gene expression levels and an outcome $Y$; the statement for
-every variable $X_j$ and the proof are derived here. -/
+mutually independent error terms over gene expression levels and an outcome $Y$; here the error
+terms take values in a finite set, and the statement for every variable $X_j$ and the proof are
+derived here. -/
 theorem isRootCause_of_dependent (i j : Fin n)
     (h : (¬∀ (b : β) (y : α), prob s (fun u => u i = b ∧ s.solve u j = y) =
         prob s (fun u => u i = b) * prob s (fun u => s.solve u j = y)) ∨
@@ -423,8 +410,10 @@ for every $y \in \alpha$.
 Source: E. V. Strobl and E. Gamazon, "Discovering root causal genes with high-throughput
 perturbations", eLife 13 (2025), RP100949, section "Materials and methods", subsection "Identifying
 root causal genes", Proposition 2, which is stated there for the structural equation model (3) over
-gene expression levels and an outcome $Y$ that is a terminal vertex; the statement for every
-variable $X_j$ and the proof are derived here. -/
+gene expression levels and an outcome $Y$ that is a terminal vertex; here the error terms take
+values in a finite set and the identity is read at values $b$ and $z$ with
+$P(E_i = b, X_{\mathrm{pa}(i)} = z) > 0$, and the statement for every variable $X_j$ and the proof
+are derived here. -/
 theorem condProb_errorTerm_eq (i j : Fin n) (y : α) (b : β) (z : s.pa i → α)
     (hpos : 0 < prob s (fun u => u i = b ∧ s.paVal i (s.solve u) = z)) :
     0 < prob s (fun u => s.solve u i = s.mech i z b ∧ s.paVal i (s.solve u) = z) ∧
@@ -507,7 +496,9 @@ Source: E. V. Strobl and E. Gamazon, "Discovering root causal genes with high-th
 perturbations", eLife 13 (2025), RP100949, section "Materials and methods", subsection "Identifying
 root causal genes", Propositions 1 and 2 and the conditional root causal effect $\Delta_i$, which
 are stated there for the structural equation model (3) over gene expression levels and an outcome
-$Y$; the statements for every variable $X_j$ and the proofs are derived here. -/
+$Y$; here the error terms take values in a finite set and the identity is read at values $b$ and $z$
+with $P(E_i = b, X_{\mathrm{pa}(i)} = z) > 0$, and the statements for every variable $X_j$ and the
+proofs are derived here. -/
 theorem condRootCausalEffect_eq (i j : Fin n) (y : α) (b : β) (z : s.pa i → α)
     (hpos : 0 < prob s (fun u => u i = b ∧ s.paVal i (s.solve u) = z)) :
     condProb s (fun u => s.solve u j = y) (fun u => u i = b ∧ s.paVal i (s.solve u) = z) -
@@ -562,8 +553,10 @@ Source: E. V. Strobl and E. Gamazon, "Discovering root causal genes with high-th
 perturbations", eLife 13 (2025), RP100949, section "Results", subsection "Definitions", Equation (1)
 and the statement that $\Phi_i = 0$ when $E_i$ is not a cause of $Y$, and section "Materials and
 methods", subsection "Identifying root causal genes", Proposition 2, which are stated there for the
-structural equation model (3) over gene expression levels and an outcome $Y$; the statements for
-every variable $X_j$ and the proofs are derived here. -/
+structural equation model (3) over gene expression levels and an outcome $Y$; here the error terms
+take values in a finite set and the identities are read at values $b$ and $z$ with
+$P(E_i = b, X_{\mathrm{pa}(i)} = z) > 0$, and the statements for every variable $X_j$ and the proofs
+are derived here. -/
 theorem condRootCausalStrength_eq (i j : Fin n) (b : β) (z : s.pa i → ℝ)
     (hpos : 0 < prob s (fun u => u i = b ∧ s.paVal i (s.solve u) = z)) :
     condExp s (fun u => s.solve u j) (fun u => u i = b ∧ s.paVal i (s.solve u) = z) -
