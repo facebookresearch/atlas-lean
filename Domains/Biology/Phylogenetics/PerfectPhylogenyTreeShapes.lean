@@ -81,14 +81,17 @@ inductive Shape where
   | tip
   | root (small : ℕ) (positions : Finset ℕ) (first second : Shape)
 
-/-- A prefix code for a shape record: zero is a tip; a root is one plus the pairing of its
+/-- An injective natural-number code for a shape record: zero is a tip; a root is one plus the pairing of its
 encoded tags and its recursively encoded children. This is only a sorting key, not a tree count.
 Sources: Encoding convention derived here for the unordered pairs of arXiv:2108.04849, §3. -/
 def Shape.key : Shape → ℕ
   | .tip => 0
   | .root i s a b => Nat.pair (Nat.pair i (Encodable.encode s)) (Nat.pair a.key b.key) + 1
 
-private theorem key_injective : Function.Injective Shape.key := by
+/-- Two shape records with the same natural-number key are equal, including their child order
+and rank-position set.
+Sources: Derived here from the injectivity of the pairing code used by `Shape.key`. -/
+theorem Shape.key_injective : Function.Injective Shape.key := by
   intro x y
   induction x generalizing y with
   | tip => cases y <;> simp [Shape.key]
@@ -104,7 +107,7 @@ private theorem key_injective : Function.Injective Shape.key := by
 /-- Order records by their injective natural-number key to sort the two children of an
 unranked equal-size fork.
 Sources: Representation convention for Palacios et al., arXiv:2108.04849, §3.2. -/
-instance : LinearOrder Shape := LinearOrder.lift' Shape.key key_injective
+instance : LinearOrder Shape := LinearOrder.lift' Shape.key Shape.key_injective
 
 /-- Given two finite sets in a linear order, take the pairs with one member from each set,
 putting the smaller member first and retaining an equal pair once.
@@ -241,6 +244,29 @@ theorem wedderburnEtherington (n : ℕ) :
   split_ifs with h
   · rw [← h, inter_self, triangle]
     omega
+  · rfl
+
+/-- For every `n ≥ 0`, enumerate ranked shapes with `n+1` internal nodes by their smaller root
+side `i ≤ n-i`. Unequal sides give a product times `choose n i`; on equal nontrivial sides,
+fixing the first rank leaves `choose (2i-1) (i-1)` shuffles of any ordered pair. The equal
+zero split contributes one, not one half.
+Sources: Palacios et al., arXiv:2108.04849, §2.4, equation (3); grouped by unordered sizes here. -/
+theorem rankedEnumeration (n : ℕ) :
+    (allShapes true (n + 1)).card = ∑ i : Fin (n / 2 + 1),
+      if i.val = n - i then
+        if i.val = 0 then 1 else (2 * i.val - 1).choose (i.val - 1) * (allShapes true i).card ^ 2
+      else n.choose i * ((allShapes true i).card * (allShapes true (n - i)).card) := by
+  rw [card_all_succ]
+  apply sum_congr rfl
+  intro i _
+  rw [card_root_ranked]
+  have hi := i.isLt
+  have hadd : i.val + (n - i.val) = n := by omega
+  rw [hadd]
+  split_ifs with h hz
+  · rw [← h, hz, allShapes]
+    simp
+  · rw [← h, inter_self, pow_two, two_mul, Nat.add_sub_cancel]
   · rfl
 
 /-- Suppose `p` and `q` are binary perfect phylogenies and `p` has no more samples than `q`
