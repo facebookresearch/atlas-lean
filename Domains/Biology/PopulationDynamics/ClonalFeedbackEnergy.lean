@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.EnergyDissipation
+public import MathlibExt.Analysis.ODE.LinearRelaxation
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.FieldSimp
@@ -90,7 +91,8 @@ theorem feedback_bounds_and_mature_limit {p d b m B : ℝ} (hp : 0 < p) (hd : 0 
       (fun t ht => (hH t (interior_subset ht)).mono interior_subset)
     intro t ht
     have ht₀ := interior_subset ht
-    exact (h₁ t ht₀).trans (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (hk t ht₀)) (sq_nonneg _))
+    exact (h₁ t ht₀).trans
+      (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (hk t ht₀)) (sq_nonneg _))
   have hlog (t : ℝ) (ht : t ∈ Ici 0) : Real.log m ≤ Real.log (z t) :=
     Real.log_le_log hm (hz t ht)
   let U := H 0 - Real.log m
@@ -180,5 +182,77 @@ theorem feedback_bounds_and_mature_limit {p d b m B : ℝ} (hp : 0 < p) (hd : 0 
   rw [Real.dist_eq, abs_lt]
   have hs := (mul_lt_mul_iff_right₀ hC).mp ht
   constructor <;> nlinarith [sq_nonneg (v t - 1 - ε), sq_nonneg (v t - 1 + ε)]
+
+/-- Suppose `p,d,K > 0`, `1/2 < A < 1`, the dividing and mature masses `X,Y` are positive
+and nonnegative respectively, and the logarithmic selection correction `e` is nonpositive
+and bounded below. Suppose `z' = e z` with `z` bounded below by a positive number, `X` has
+the displayed feedback derivative, and `(X+Y)' = p X - d Y`, all on the forward half-line
+with right derivatives at zero. Both masses converge to the positive equilibrium values.
+Sources: Busse, Gwiazda and Marciniak-Czochra (2016), Eqs. (20)–(25) and Corollary 2;
+positive-plateau version via the corrected energy. -/
+theorem feedback_mass_limits {p d K A m B : ℝ} (hp : 0 < p) (hd : 0 < d) (hK : 0 < K)
+    (hA : 1 / 2 < A) (hA₁ : A < 1) (hm : 0 < m) {X Y z e : ℝ → ℝ}
+    (hX : ∀ t ∈ Ici 0, 0 < X t) (hY : ∀ t ∈ Ici 0, 0 ≤ Y t)
+    (hz : ∀ t ∈ Ici 0, m ≤ z t) (he : ∀ t ∈ Ici 0, -B ≤ e t ∧ e t ≤ 0)
+    (hz' : ∀ t ∈ Ici 0, HasDerivWithinAt z (e t * z t) (Ici 0) t)
+    (hX' : ∀ t ∈ Ici 0, HasDerivWithinAt X
+      ((p * (2 * A / (1 + K * Y t) - 1) + e t) * X t) (Ici 0) t)
+    (hS' : ∀ t ∈ Ici 0, HasDerivWithinAt (fun s => X s + Y s)
+      (p * X t - d * Y t) (Ici 0) t) :
+    Tendsto X atTop (𝓝 (d / p * ((2 * A - 1) / K))) ∧
+      Tendsto Y atTop (𝓝 ((2 * A - 1) / K)) := by
+  let R := (2 * A - 1) / K
+  let P := d / p * R
+  let b := (2 * A - 1) / A
+  let x t := X t / P
+  let v t := (1 + K * Y t - A) / A
+  have hAp : 0 < A := by linarith
+  have ha : 0 < 2 * A - 1 := by linarith
+  have hR : 0 < R := div_pos ha hK
+  have hP : 0 < P := mul_pos (div_pos hd hp) hR
+  have hb : 0 < b := div_pos ha hAp
+  have hb₁ : b ≤ 1 := (div_le_one hAp).mpr (by linarith)
+  have hv (t : ℝ) (ht : t ∈ Ici 0) : 0 < v t := div_pos (by
+    linarith only [hA₁, mul_nonneg hK.le (hY t ht)]) hAp
+  have den (t : ℝ) (ht : t ∈ Ici 0) : 1 + K * Y t ≠ 0 := by
+    linarith only [mul_nonneg hK.le (hY t ht)]
+  have dv (t : ℝ) : 1 + v t = (1 + K * Y t) / A := by dsimp [v]; field_simp; ring
+  obtain ⟨⟨M, hM⟩, hvlim⟩ := feedback_bounds_and_mature_limit (x := x) (v := v)
+    hp hd hb hb₁ hm (fun t ht => div_pos (hX t ht) hP) hv hz he hz' (by
+      intro t ht
+      convert (hX' t ht).div_const P using 1
+      rw [dv]
+      dsimp only [x,v]
+      field_simp [den t ht]
+      ring) (by
+      intro t ht
+      have hY' := ((hS' t ht).sub (hX' t ht)).congr_of_mem
+        (f₁ := Y) (fun s _ => by ring) ht
+      convert (((hY'.const_mul K).const_add 1).sub_const A).div_const A using 1
+      rw [dv]
+      dsimp [v, x, P, R, b]
+      field_simp [den t ht]
+      ring)
+  have hyform (t : ℝ) : Y t = (v t * A + A - 1) / K := by dsimp [v]; field_simp; ring
+  have hyl : Tendsto Y atTop (𝓝 R) := by
+    have h := (((hvlim.mul_const A).add_const A).sub_const 1).div_const K
+    convert h using 1
+    · exact funext hyform
+    · dsimp [R]; ring
+  refine ⟨?_, hyl⟩
+  have hbd : ∀ᶠ t in atTop, |X t + Y t| ≤ M * P + (M * A + A - 1) / K := by
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [abs_of_nonneg (add_nonneg (hX t ht).le (hY t ht))]
+    apply add_le_add ((div_le_iff₀ hP).mp (hM t ht).1)
+    rw [hyform]; gcongr; exact (hM t ht).2
+  have hsl := LinearRelaxation.tendsto_of_bounded_unstable (p := p) hp hbd
+    (hyl.const_mul ((p + d) / p)) (by
+      filter_upwards [eventually_gt_atTop 0] with t ht
+      convert (hS' t ht.le).hasDerivAt (Ici_mem_nhds ht) using 1
+      field_simp
+      ring)
+  convert hsl.sub hyl using 1
+  · funext t; ring
+  · dsimp [P]; field_simp; ring
 
 end ClonalSelfRenewal

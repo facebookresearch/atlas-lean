@@ -147,7 +147,8 @@ theorem plateau_mass_bounds (hw : Integrable w μ) (hg : Measurable g)
     by_cases h : x ∈ s
     · have hz : g x = 0 := h
       simp [h, hz]
-    · simp [h, hx.le, (Real.exp_pos _).le]
+    · rw [indicator_of_notMem h]
+      exact mul_nonneg hx.le (Real.exp_pos _).le
 
 /-- For an integrable a.e. nonnegative weight and a measurable gap taking values in `[0,1]`
 almost everywhere, the derivative of the Laplace-weighted mass at each nonnegative `s` is
@@ -185,8 +186,9 @@ theorem hasDerivAt_tilt_mass (hw : Integrable w μ) (hg : Measurable g)
   · rw [← integral_neg]
     apply integral_mono_ae hi.neg hdiff.1
     filter_upwards [hwp, hgap] with x hx h
-    exact by dsimp [F', F]; nlinarith only [mul_nonneg (mul_nonneg hx (Real.exp_pos _).le)
-      (sub_nonneg.mpr h.2)]
+    dsimp [F', F]
+    have bound := mul_nonneg (mul_nonneg hx (Real.exp_pos (-g x * s)).le) (sub_nonneg.mpr h.2)
+    linarith only [bound]
   · apply integral_nonpos_of_ae
     filter_upwards [hwp, hgap] with x hx h
     exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hx (Real.exp_pos _).le) (neg_nonpos.mpr h.1)
