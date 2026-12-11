@@ -89,14 +89,9 @@ private theorem isLocalRing_of_isDomain_of_moduleFinite
     intro m hm
     rcases Ideal.map_eq_top_or_isMaximal_of_surjective _ hsurj hm with h | h
     · exfalso
-      have : m = ⊤ := by
-        have h2 := congrArg (Ideal.comap (Ideal.Quotient.mk J)) h
-        rw [Ideal.comap_map_of_surjective _ hsurj, Ideal.comap_top] at h2
-        have hker : Ideal.comap (Ideal.Quotient.mk J) ⊥ = J := by
-          rw [← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
-        rw [hker, sup_eq_left.mpr (hJle m hm)] at h2
-        exact h2
-      exact hm.ne_top this
+      have h2 := Ideal.comap_map_mk (hJle m hm)
+      rw [h, Ideal.comap_top] at h2
+      exact hm.ne_top h2.symm
     · exact h
   let M₁ : MaximalSpectrum (S ⧸ J) := ⟨m₁.map (Ideal.Quotient.mk J), hmaxq m₁ hm₁⟩
   let M₂ : MaximalSpectrum (S ⧸ J) := ⟨m₂.map (Ideal.Quotient.mk J), hmaxq m₂ hm₂⟩
@@ -105,11 +100,7 @@ private theorem isLocalRing_of_isDomain_of_moduleFinite
     apply hne
     have h2 : m₁.map (Ideal.Quotient.mk J) = m₂.map (Ideal.Quotient.mk J) :=
       congrArg MaximalSpectrum.asIdeal h
-    have h3 := congrArg (Ideal.comap (Ideal.Quotient.mk J)) h2
-    rw [Ideal.comap_map_of_surjective _ hsurj, Ideal.comap_map_of_surjective _ hsurj] at h3
-    have hker : Ideal.comap (Ideal.Quotient.mk J) ⊥ = J := by
-      rw [← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
-    rwa [hker, sup_eq_left.mpr (hJle m₁ hm₁), sup_eq_left.mpr (hJle m₂ hm₂)] at h3
+    rw [← Ideal.comap_map_mk (hJle m₁ hm₁), h2, Ideal.comap_map_mk (hJle m₂ hm₂)]
 
   let π := IsArtinianRing.quotNilradicalEquivPi (S ⧸ J)
   let f₀ : ∀ I : MaximalSpectrum (S ⧸ J), (S ⧸ J) ⧸ I.asIdeal := Pi.single M₁ 1
@@ -538,11 +529,7 @@ private theorem mem_of_agree [Algebra.IsAlgebraic E F] (O : ValuationSubring E)
       rw [hs1] at this
       exact lt_irrefl 1 this
     · exact he
-  have hble : W₂.valuation (b : F) ≤ 1 := val_le_one_of_isIntegral O W₂ h₂ b.2
-  have hxv : W₂.valuation x * W₂.valuation (s : F) = W₂.valuation (b : F) := by
-    rw [← map_mul, hmul]
-  rw [hs2, mul_one] at hxv
-  exact W₂.mem_of_valuation_le_one x (le_of_eq_of_le hxv hble)
+  exact (mem_iff_rep O W₂ h₂ x).mpr ⟨b, s, hs2, hmul⟩
 
 end EsbG2bPrufer
 
