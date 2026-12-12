@@ -24,6 +24,7 @@ The exponent denotes an ordinary ideal power in $R$; the monomial $\mu$ multipli
 
 - [Polynomial expansion is finite and flat of rank a power](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/finite-and-flat-and-finrank-expand-eq-po.md), for the flat inclusion $K[x^\delta,y^\delta]\subseteq R$. The proof of Theorem 6.4 (arXiv v2, p. 16) removes the nonzero monomial factor and uses base change for cores of zero-dimensional ideals to reduce to $\mu=1$ and $\delta=1$.
 - With that normalization, write $\mathfrak m=(x,y)$. Lemma 6.3 (v2, pp. 15–16) gives $\mathfrak m^{2nt}\subseteq I^{2t}+(x^{n(t+1)},y^{n(t+1)})$ for all sufficiently large $t$.
+- [Reductions of a finitely generated ideal and integral dependence](finite-ideal.md): in the normalized case, $J=(x^n,y^n)$ is a reduction of $I$, which is the reduction hypothesis of Theorem 2.5 (v2, p. 5).
 - [Regular sequence on a module](../../local-rings/regular-sequence.md), here the pure powers $x^n,y^n$ in the normalized ring, and [The colon of an ideal by an element](../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md), whose Remarks also describe the colon by a set. Theorem 2.5 (v2, p. 5) supplies the colon formula used with Lemma 6.3 on p. 16.
 
 ## Expansion
