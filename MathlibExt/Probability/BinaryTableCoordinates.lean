@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Order.Ring.Defs
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-! # Coordinates for a normalized two-by-two table -/
 

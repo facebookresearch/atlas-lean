@@ -34,6 +34,7 @@ namespace TwoLocusTwoDemeSelection
 open MathlibExt.Biology.PopulationGenetics Linkage
 open MathlibExt.Analysis.ODE
 open Set
+open scoped NNReal
 
 /-- The haploid population is a pair of four-cell tables indexed by gametes: `true` denotes
 `A` or `B` at the respective locus. Deme `false` is α and `true` is β. This ambient vector
@@ -194,12 +195,13 @@ for every quadratic landscape and nonnegative recombination and migration rates.
 Sources: derived here from Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, (2.7). -/
 theorem sum_field (L : Landscape) (r m : ℝ≥0) {x : Population} (hx : x ∈ stateSpace) (k : Bool) :
     ∑ g, field L r m x k g = 0 := by
+  have hmass {j : Bool} : ∑ g, x j g = 1 := (hx j).2
   have hη : (∑ g : Bool × Bool, (if g.1 = g.2 then (1 : ℝ) else -1) * r * linkageDiseq (x k))
       = 0 := by rw [sum_four]; norm_num <;> ring
   have hsel : (∑ g, x k g * ((fitness L k) g - Selection.meanFitness (x k) (fitness L k))) = 0 := by
     simp [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, (hx k).2, Selection.meanFitness]
   simp only [field, localField, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    hη, hsel, (hx k).2, (hx (!k)).2, sub_self, mul_zero, add_zero]
+    hη, hsel, hmass, sub_self, mul_zero, add_zero]
 
 /-- At a missing gamete in an admissible population, its component of the vector field is
 nonnegative for all landscapes and `r,m ≥ 0`: recombination and immigration can supply it.
@@ -257,6 +259,33 @@ theorem simplex_invariant (L : Landscape) (r m : ℝ≥0) {a b : ℝ} {u : ℝ �
     exact field_nonneg_of_zero L r m hx k g (neg_eq_zero.mp hk)
   · have hz := sum_field L r m (space_poly.symm ▸ hx) k
     cases b <;> simp [face, bound, coord, hz]
+
+/-- In either deme, project the haplotype field to the two `true`-allele frequencies `p,q`
+(by summing components) and to `D=x_AB-pq` (by the product rule). Put `u=w_Ab-w_ab`,
+`v=w_aB-w_ab`, `e=w_Ab+w_aB-w_AB-w_ab`, using that deme's quadratic fitnesses.
+The selection corrections proportional to `e` in `ṗ,q̇` are `-e(1-p)x_AB`, `-e(1-q)x_AB`.
+The LD migration flux includes the product of the differences of the two allele frequencies.
+The polynomial identities hold for all real coordinates, with `r,m ≥ 0`; only coordinate
+triples with nonnegative reconstructed cells represent frequencies.
+Sources: derived here from Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002,
+(2.3), (2.7). -/
+theorem projected_field (L : Landscape) (r m : ℝ≥0) (p q d : Bool → ℝ) (k : Bool) :
+    let x j := BinaryTable.ofMargins (p j) (q j) (d j)
+    let f := field L r m x k
+    let dp := alleleFreqFst f true
+    let dq := alleleFreqSnd f true
+    let w := fitness L k
+    let u := w (true,false) - w (false,false)
+    let v := w (false,true) - w (false,false)
+    let e := w (true,false) + w (false,true) - w (true,true) - w (false,false)
+    dp = u*p k*(1-p k) + v*d k - e*(1-p k)*x k (true,true) + m*(p (!k)-p k) ∧
+      dq = v*q k*(1-q k) + u*d k - e*(1-q k)*x k (true,true) + m*(q (!k)-q k) ∧
+      f (true,true) - dp*q k - p k*dq = (u*(1-2*p k) + v*(1-2*q k))*d k -
+        e*x k (true,true)*((1-p k)*(1-q k)-d k) - r*d k +
+        m*(d (!k)-d k+(p (!k)-p k)*(q (!k)-q k)) := by
+  simp only [alleleFreqFst, alleleFreqSnd, Fintype.sum_bool, field, localField,
+    Selection.meanFitness, sum_four, linkageDiseq, BinaryTable.ofMargins]
+  norm_num <;> constructor <;> first | ring | constructor <;> ring
 
 /-- In either deme of an admissible population, the two allele frequencies and the gametic
 linkage disequilibrium reconstruct the actual four gamete frequencies by (2.3).
