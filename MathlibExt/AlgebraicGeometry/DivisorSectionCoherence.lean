@@ -35,7 +35,9 @@ open scoped TensorProduct
 /-- Tensor and inverse image take line bundles to line bundles, and the pullback of the unit is
 canonically isomorphic to the unit.
 
-Sources: Borne–Vistoli, *Parabolic sheaves on logarithmic schemes*, Definition 3.1. -/
+Sources: Borne–Vistoli (arXiv:1001.0466), Examples 2.5(a) and 2.8(a), for tensor products and
+pullbacks of line bundles with sections. The claims about the underlying modules and the canonical
+unit map are proved here. -/
 public theorem lineLanding : Landing where
   tensor_line _ L M := L.line.moduleTensor M.line
   pullback_line f L := L.line.pullback f
@@ -140,7 +142,9 @@ set_option maxHeartbeats 1400000 in
 /-- The canonical unit, swap, associativity and pullback comparison isomorphisms preserve the
 chosen sections on invertible sheaves.
 
-Sources: Borne–Vistoli, *Parabolic sheaves on logarithmic schemes*, Definition 3.1. -/
+Sources: Borne–Vistoli (arXiv:1001.0466), Examples 2.5(a) and 2.8(a), for the symmetric monoidal
+groupoid of line bundles with sections and its pullbacks. The section-preservation identities for
+the specified module isomorphisms are proved here. -/
 public theorem sectionCoherence : Coherence lineLanding where
   left_unit X L := by
     apply section_ext; intro U
