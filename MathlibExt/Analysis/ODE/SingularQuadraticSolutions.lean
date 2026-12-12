@@ -62,9 +62,9 @@ point if and only if it is $f(-1)x^2$ for negative $x$ and $f(1)x^2$ for nonnega
 In particular the coefficients on the two sides are independently selectable: value and first
 derivative at zero both vanish regardless of that choice.
 
-Source: derived here. Quadratic solutions and the initial-value question at zero are posed as
-an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §6.3, Exercise 6.3.9(a),(c), p. 253,
-https://www.jirka.org/ra/. The classification of all global solutions is proved here. -/
+Source: proved here. The same equation appears in Jiří Lebl, *Basic Analysis I*, v6.3, §6.3,
+Exercise 6.3.9, p. 253, https://www.jirka.org/ra/. Its parts (a)–(c) are formalized in #33625;
+the classification here concerns solutions on the entire line. -/
 theorem singular_quadratic_ode_iff_piecewise (f : ℝ → ℝ) :
     (Differentiable ℝ f ∧ ∀ x, x * deriv f x = 2 * f x) ↔
       ∀ x : ℝ, f x = (if x < 0 then f (-1) else f 1) * x ^ 2 := by
@@ -104,9 +104,9 @@ For a differentiable real solution of $xf'(x)=2f(x)$ on the line, the first deri
 differentiable at zero if and only if $f(-1)=f(1)$. This is exactly the condition that the
 two half-line parabolas form one polynomial.
 
-Source: derived here from the global solution classification. The first-order initial-value
-question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §6.3,
-Exercise 6.3.9(c), p. 253, https://www.jirka.org/ra/. The second-order criterion is proved here. -/
+Source: proved here. For the related first-order questions see Jiří Lebl, *Basic Analysis I*,
+v6.3, §6.3, Exercise 6.3.9, p. 253, https://www.jirka.org/ra/. Parts (a)–(c) are formalized
+in #33625; the criterion for a second derivative at zero is separate. -/
 theorem singular_quadratic_ode_second_deriv_iff {f : ℝ → ℝ} (hd : Differentiable ℝ f)
     (he : ∀ x, x * deriv f x = 2 * f x) : DifferentiableAt ℝ (deriv f) 0 ↔ f (-1) = f 1 := by
   have h := (singular_quadratic_ode_iff_piecewise f).mp ⟨hd, he⟩
