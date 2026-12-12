@@ -464,11 +464,11 @@ theorem supercritical_log_ratio {r : ℝ} (hr : 1 < r) (hr₂ : r < 2) :
   exact (hlog.div_const 2).congr fun h => (hratio h).symm
 
 /-- If the empirical product mean `x` is within `m(1−exp(−ε))` of a positive population
-mean `m`, with `ε>0`, then `x>0` and `-log x` differs from `-log m` by less than `ε`.
+mean `m` (this strict radius condition forces `ε>0`), then `x>0` and `-log x` differs from `-log m` by less than `ε`.
 
 Sources: Mossel, Roch and Sly, proof of Proposition 1 (arXiv:1109.4668); the explicit
 relative-error radius is derived here. -/
-theorem log_distance_of_product_error {x m ε : ℝ} (hm : 0 < m) (hε : 0 < ε)
+theorem log_distance_of_product_error {x m ε : ℝ} (hm : 0 < m)
     (he : |x - m| < m * (1 - Real.exp (-ε))) :
     0 < x ∧ |-Real.log x - -Real.log m| < ε := by
   obtain ⟨hlo, hhi⟩ := abs_lt.mp he
@@ -526,7 +526,7 @@ theorem log_distance_concentration {m₀ C ε γ : ℝ} (hm₀ : 0 < m₀) (hC :
     change A ω ≤ 0 ∨ ε ≤ _ at hω
     change δ * (v + w) / 4 ≤ _
     by_contra! hsmall
-    have hg := log_distance_of_product_error (hm₀.trans_le hm) hε (hsmall.trans_le herr)
+    have hg := log_distance_of_product_error (hm₀.trans_le hm) (hsmall.trans_le herr)
     exact hω.elim (not_le_of_gt hg.1) (not_le_of_gt hg.2)
   · have hnR : 0 < (n : ℝ) := by exact_mod_cast hn'
     rw [Real.rpow_def_of_pos hnR]
@@ -566,8 +566,10 @@ theorem variance_invariant {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [
     (h₁ : variance Y μ ≤ C) (h₂ : variance Z μ ≤ C)
     (hc : 2 * u * v * covariance Y Z μ ≤ (1 - u ^ 2 - v ^ 2) * C) :
     variance (u • Y + v • Z) μ ≤ C := by
-  rw [variance_add (hY.const_mul u) (hZ.const_mul v), variance_smul, variance_smul,
-    covariance_smul_left, covariance_smul_right]
+  have hU : MemLp (u • Y) 2 μ := hY.const_mul u
+  have hV : MemLp (v • Z) 2 μ := hZ.const_mul v
+  rw [variance_add hU hV, variance_smul, variance_smul, covariance_smul_left,
+    covariance_smul_right]
   nlinarith only [mul_le_mul_of_nonneg_left h₁ (sq_nonneg u),
     mul_le_mul_of_nonneg_left h₂ (sq_nonneg v), hc]
 
