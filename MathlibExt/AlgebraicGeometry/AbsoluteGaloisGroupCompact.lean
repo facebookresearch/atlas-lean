@@ -21,20 +21,29 @@ inseparable element.
 
 namespace WantedExt.AlgebraicGeometry.BrauerInteroperabilityWanted
 
+private theorem restriction_surjective (K P : Type) [Field K] [Field P]
+    [Algebra K P] [IsPurelyInseparable K P]
+    [Algebra (AlgebraicClosure K) (AlgebraicClosure P)]
+    [IsScalarTower K (AlgebraicClosure K) (AlgebraicClosure P)] :
+    Function.Surjective (Field.absoluteGaloisGroup.mapOfAlgebra K P) := by
+  intro σ
+  change Gal(AlgebraicClosure K/K) at σ
+  let τ := σ.liftNormal (AlgebraicClosure P)
+  let j := IsScalarTower.toAlgHom K P (AlgebraicClosure P)
+  have h : τ.toAlgHom.comp j = j := Subsingleton.elim _ _
+  let υ : Field.absoluteGaloisGroup P :=
+    { τ.toRingEquiv with commutes' := fun x ↦ DFunLike.congr_fun h x }
+  refine ⟨υ, ?_⟩
+  change τ.restrictNormal (AlgebraicClosure K) = σ
+  exact AlgEquiv.restrict_liftNormal (AlgebraicClosure P) σ
+
 /-- The absolute Galois group of every field $K$, with its Krull topology, is compact. -/
 public theorem source_absolute_galois_compact (K : Type) [Field K] :
     CompactSpace (Field.absoluteGaloisGroup K) := by
   let P := ↥(perfectClosure K (AlgebraicClosure K))
   let i : AlgebraicClosure K →ₐ[K] AlgebraicClosure P := IsAlgClosed.lift
-  letI := i.toAlgebra
-  let π := Field.absoluteGaloisGroup.mapOfAlgebra K P
-  apply Function.Surjective.compactSpace π.continuous
-  intro σ
-  let τ := (show Gal(AlgebraicClosure K/K) from σ).liftNormal (AlgebraicClosure P)
-  let j := IsScalarTower.toAlgHom K P (AlgebraicClosure P)
-  have h : τ.toAlgHom.comp j = j := Subsingleton.elim _ _
-  let υ : Gal(AlgebraicClosure P/P) :=
-    { τ.toRingEquiv with commutes' := fun x ↦ DFunLike.congr_fun h x }
-  exact ⟨υ, AlgEquiv.restrict_liftNormal σ (AlgebraicClosure P)⟩
+  let := i.toAlgebra
+  exact Function.Surjective.compactSpace (Field.absoluteGaloisGroup.mapOfAlgebra K P).continuous
+    (restriction_surjective K P)
 
 end WantedExt.AlgebraicGeometry.BrauerInteroperabilityWanted

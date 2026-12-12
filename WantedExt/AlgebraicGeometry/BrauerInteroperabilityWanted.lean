@@ -309,7 +309,7 @@ private def check_source_enough_injectives (G : Type) [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] :
     DefWanted (EnoughInjectives (ContinuousGModule.{0, 0} G)) := source_enough_injectives G
 
-private def check_source_absolute_galois_compact (K : Type) [Field K] :
+private theorem check_source_absolute_galois_compact (K : Type) [Field K] :
     CompactSpace (Field.absoluteGaloisGroup K) := source_absolute_galois_compact K
 
 private def check_source_injective_realization (K : Type) [Field K]

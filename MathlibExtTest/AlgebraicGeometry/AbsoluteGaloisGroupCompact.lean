@@ -18,7 +18,7 @@ open WantedExt.AlgebraicGeometry.BrauerInteroperabilityWanted
 
 example (K : Type) [Field K] (s : Set (Field.absoluteGaloisGroup K)) (hs : IsClosed s) :
     IsCompact s := by
-  haveI := source_absolute_galois_compact K
+  have := source_absolute_galois_compact K
   exact hs.isCompact
 
 -- The function field of one variable over the field of two elements is imperfect.
