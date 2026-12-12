@@ -20,11 +20,11 @@ Statements about the model of `Domains.Biology.Epidemiology.SeasonallyForcedSIR`
   solution all of whose components are positive;
 * `tendsto_diseaseFree_of_R₀_le_one`: if `R₀ ≤ 1`, every solution with nonnegative initial
   fractions tends to the disease-free state `(1, 0, 0)`; so there is no positive periodic solution
-  and the condition `R₀ > 1` is necessary and sufficient for one.
+  and Katriel (Section 1) concludes that `R₀ > 1` is necessary and sufficient for one.
 
-Not stated here: the subharmonic or chaotic behaviour of typical trajectories, the instability of
-the periodic solution in such ranges and its computation by a Galerkin scheme, which the page
-mentions as remarks without a precise statement.
+Not stated here: the subharmonic or chaotic behaviour of typical trajectories (Section 1 (ii)),
+the instability of the periodic solution in such ranges and its computation by a Galerkin scheme
+(Section 3), which the page mentions without a precise statement.
 
 ## References
 
@@ -56,11 +56,13 @@ public theorem_wanted exists_positive_periodic_solution (p : Params) (hp : p.IsV
 /-- **All solutions tend to the disease-free state when `R₀ ≤ 1`.** For parameters in their ranges
 with `R₀ ≤ 1`, every solution `(S, I, R)` whose initial fractions are nonnegative and sum to `1`
 satisfies `S t → 1`, `I t → 0` and `R t → 0` as `t → ∞`. In particular no solution with positive
-components is periodic, so by `exists_positive_periodic_solution` the condition `R₀ > 1` is
-necessary and sufficient for the existence of a positive periodic solution.
+components is periodic.
 
-Source: Katriel (arXiv:1307.5050), Section 1, observation (i) and the remark after it (the
-convergence is stated there with a citation, not proved). -/
+Source: Katriel (arXiv:1307.5050v1), Section 1, observation (i), which asserts that all solutions
+tend to the disease-free state for `R₀ ≤ 1` and cites Ma and Ma, *Epidemic threshold conditions
+for seasonally forced SEIR models*, Math. Biosci. Eng. 3 (2006), 161–172,
+<https://doi.org/10.3934/mbe.2006.3.161>, whose Theorem 2 proves `I t → 0` for `R₀ < 1`.
+Neither source proves the case `R₀ = 1` or the limits of `S` and `R`. -/
 public theorem_wanted tendsto_diseaseFree_of_R₀_le_one (p : Params) (hp : p.IsValid)
     (hR : p.R₀ ≤ 1) (S I R : ℝ → ℝ) (hsol : p.IsSolution S I R) (hS : 0 ≤ S 0) (hI : 0 ≤ I 0)
     (hR₀ : 0 ≤ R 0) (hsum : S 0 + I 0 + R 0 = 1) :

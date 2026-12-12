@@ -51,7 +51,9 @@ namespace Domains.Biology.Epidemiology.SeasonallyForcedSIR
 open Set MeasureTheory
 
 /-- The parameters of the model: the birth and death rate `μ`, the recovery rate `γ`, the period
-`T` and the contact rate `β`. -/
+`T` and the contact rate `β`.
+
+Source: G. Katriel, arXiv:1307.5050v1, Section 1, equations (1)–(3). -/
 structure Params where
   /-- The birth and death rate `μ`. -/
   μ : ℝ
@@ -63,7 +65,9 @@ structure Params where
   β : ℝ → ℝ
 
 /-- The ranges of the parameters: `μ`, `γ` and the period `T` are positive and the contact rate is
-a positive continuous `T`-periodic function. -/
+a positive continuous `T`-periodic function.
+
+Source: G. Katriel, arXiv:1307.5050v1, Section 1, equations (1)–(3). -/
 structure Params.IsValid (p : Params) : Prop where
   /-- `μ > 0`. -/
   μ_pos : 0 < p.μ
@@ -78,18 +82,26 @@ structure Params.IsValid (p : Params) : Prop where
   /-- `β` is `T`-periodic. -/
   β_periodic : Function.Periodic p.β p.T
 
-/-- The mean contact rate `β̄ = (1 / T) ∫₀ᵀ β(t) dt`. -/
+/-- The mean contact rate `β̄ = (1 / T) ∫₀ᵀ β(t) dt`.
+
+Source: G. Katriel, arXiv:1307.5050v1, Section 1, equations (1)–(3) and the definition of `β̄` in
+observation (i). -/
 noncomputable def Params.meanContactRate (p : Params) : ℝ :=
   (∫ t in (0 : ℝ)..p.T, p.β t) / p.T
 
 /-- The **basic reproduction number** with the time-averaged contact rate,
-`R₀ = β̄ / (γ + μ)`. -/
+`R₀ = β̄ / (γ + μ)`.
+
+Source: G. Katriel, arXiv:1307.5050v1, Section 1, equations (1)–(3), observation (i). -/
 noncomputable def Params.R₀ (p : Params) : ℝ :=
   p.meanContactRate / (p.γ + p.μ)
 
 /-- A **solution** `(S, I, R)` on `[0, ∞)` of the periodically forced SIR model: the three
 functions are continuous on `[0, ∞)` and have at every `t ≥ 0` the right derivatives
-`μ (1 - S) - β(t) S I`, `β(t) S I - (γ + μ) I` and `γ I - μ R`. -/
+`μ (1 - S) - β(t) S I`, `β(t) S I - (γ + μ) I` and `γ I - μ R`. The source does not fix the
+notion of solution; the right-derivative notion on `[0, ∞)` is a choice made here.
+
+Source: G. Katriel, arXiv:1307.5050v1, Section 1, equations (1)–(3). -/
 def Params.IsSolution (p : Params) (S I R : ℝ → ℝ) : Prop :=
   ContinuousOn S (Ici 0) ∧ ContinuousOn I (Ici 0) ∧ ContinuousOn R (Ici 0) ∧
     ∀ t, 0 ≤ t →
@@ -97,16 +109,22 @@ def Params.IsSolution (p : Params) (S I R : ℝ → ℝ) : Prop :=
       HasDerivWithinAt I (p.β t * S t * I t - (p.γ + p.μ) * I t) (Ici t) t ∧
       HasDerivWithinAt R (p.γ * I t - p.μ * R t) (Ici t) t
 
-/-- For parameters in their ranges, the mean contact rate is positive. -/
+/-- For parameters in their ranges, the mean contact rate is positive.
+
+Source: derived here. -/
 theorem Params.meanContactRate_pos {p : Params} (hp : p.IsValid) : 0 < p.meanContactRate :=
   div_pos (intervalIntegral.intervalIntegral_pos_of_pos
     (hp.β_continuous.intervalIntegrable 0 p.T) hp.β_pos hp.T_pos) hp.T_pos
 
-/-- For parameters in their ranges, `R₀ > 0`. -/
+/-- For parameters in their ranges, `R₀ > 0`.
+
+Source: derived here. -/
 theorem Params.R₀_pos {p : Params} (hp : p.IsValid) : 0 < p.R₀ :=
   div_pos (Params.meanContactRate_pos hp) (add_pos hp.γ_pos hp.μ_pos)
 
-/-- The disease-free state `(S, I, R) = (1, 0, 0)` is a solution for every parameter. -/
+/-- The disease-free state `(S, I, R) = (1, 0, 0)` is a solution for every parameter.
+
+Source: derived here. -/
 theorem Params.isSolution_diseaseFree (p : Params) :
     p.IsSolution (fun _ => 1) (fun _ => 0) (fun _ => 0) := by
   refine ⟨continuousOn_const, continuousOn_const, continuousOn_const, fun t _ => ?_⟩

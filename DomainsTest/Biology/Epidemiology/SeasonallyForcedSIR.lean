@@ -18,10 +18,12 @@ constant contact rate `β = b > 0` (a `T`-periodic function for every `T`) and `
 
 * the parameters are in their ranges, the mean contact rate is `b` and `R₀ = b / 2`;
 * for `b = 3`, `R₀ = 3 / 2 > 1`, and `b = 2` gives `R₀ = 1`;
-* the disease-free state `(1, 0, 0)` is a solution.
+* the disease-free state `(1, 0, 0)` is a solution, and for `β = 3` so is the endemic equilibrium
+  `(S, I, R) = (2/3, 1/6, 1/6)`;
+* the contact rate `β(t) = 2 + cos (2 π t)`, `T = 1`, is in the ranges of the parameters.
 -/
 
-open Domains.Biology.Epidemiology.SeasonallyForcedSIR
+open Real Domains.Biology.Epidemiology.SeasonallyForcedSIR
 
 namespace DomainsTest.Biology.Epidemiology.SeasonallyForcedSIR
 
@@ -52,5 +54,25 @@ example {b : ℝ} (hb : 0 < b) : 0 < (params b).R₀ :=
 
 example (b : ℝ) : (params b).IsSolution (fun _ => 1) (fun _ => 0) (fun _ => 0) :=
   Params.isSolution_diseaseFree _
+
+/-- For `β = 3` and `μ = γ = 1`, the endemic equilibrium `(2/3, 1/6, 1/6)` is a solution. -/
+example : (params 3).IsSolution (fun _ => 2 / 3) (fun _ => 1 / 6) (fun _ => 1 / 6) := by
+  refine ⟨continuousOn_const, continuousOn_const, continuousOn_const, fun t _ => ?_⟩
+  refine ⟨?_, ?_, ?_⟩ <;> convert hasDerivWithinAt_const t _ _ using 1 <;> norm_num [params]
+
+/-- The seasonal contact rate `β(t) = 2 + cos (2 π t)` with `μ = γ = T = 1`. -/
+noncomputable def seasonal : Params := ⟨1, 1, 1, fun t => 2 + cos (2 * π * t)⟩
+
+example : seasonal.IsValid where
+  μ_pos := one_pos
+  γ_pos := one_pos
+  T_pos := one_pos
+  β_continuous := by unfold seasonal; fun_prop
+  β_pos t := by
+    have := Real.neg_one_le_cos (2 * π * t)
+    simp only [seasonal]
+    linarith
+  β_periodic t := by
+    simp only [seasonal, mul_add, mul_one, Real.cos_add_two_pi]
 
 end DomainsTest.Biology.Epidemiology.SeasonallyForcedSIR
