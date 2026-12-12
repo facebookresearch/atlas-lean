@@ -189,8 +189,7 @@ theorem approxCoalescenceRate_sir (β S A : ℝ) {I : ℝ} (hI : I ≠ 0) :
   field_simp
 
 /-- **The SIR coalescent rate is a Kingman rate.** The rate `C(A, 2) · 2 β S / I` is the Kingman
-rate `C(A, 2) / Nₑ` of the effective population size `Nₑ = I / (2 β S)`, so the genealogy is a
-time-changed Kingman coalescent.
+rate `C(A, 2) / Nₑ` of the effective population size `Nₑ = I / (2 β S)`.
 
 Source: E. M. Volz, K. Koelle and T. Bedford, *PLoS Comput. Biol.* 9(3) (2013) e1002947,
 Methods, subsection "Effective population size". -/
@@ -203,8 +202,7 @@ theorem approxCoalescenceRate_sir_eq_kingman (A : ℝ) {β S I : ℝ} (hI : I �
 /-- **The Kingman rate written with the merger rate of Kingman's coalescent.** For a whole
 number `A ≥ 2` of lineages, the SIR rate is `C(A, 2) λ_{A,2} / Nₑ` with `λ_{A,2} = 1` the pair
 merger rate of the Λ-coalescent with `Λ = δ₀`
-(`MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent.mergerRate_dirac_zero`),
-which is the page's Kingman prerequisite.
+(`MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent.mergerRate_dirac_zero`).
 
 Source: E. M. Volz, K. Koelle and T. Bedford, *PLoS Comput. Biol.* 9(3) (2013) e1002947,
 Methods, subsection "Effective population size"; J. Pitman, *Coalescents with multiple
@@ -238,9 +236,9 @@ theorem kingmanRate_expGrowth (A r t : ℝ) {N₀ : ℝ} (hN₀ : N₀ ≠ 0) :
   rw [exp_neg]
   field_simp
 
-/-- **Exponential growth gives star-like genealogies.** The rate `C(A, 2) e^{r t} / N₀`
-increases with the time `t` before sampling, so it is smallest near the sampling time and
-external branches are long relative to the branches near the root.
+/-- **The Kingman rate under exponential growth increases with `t`.** The rate
+`C(A, 2) e^{r t} / N₀` increases with the time `t` before sampling, so it is smallest near the
+sampling time.
 
 Source: E. M. Volz, K. Koelle and T. Bedford, *PLoS Comput. Biol.* 9(3) (2013) e1002947,
 Methods, "Coalescent Theory and Phylodynamics" (exponential growth). -/
@@ -266,13 +264,16 @@ theorem hasDerivAt_susceptible {β γ N : ℝ} {X I R : ℝ → ℝ} (h : IsSolu
 /-- **The coalescent rate under SIR epidemic dynamics.** Along a solution of the
 Kermack–McKendrick system with `X` susceptible and `I` infected hosts in a population of `N`,
 at a time `t ≥ 0` where the prevalence is neither `0` nor `1` and the susceptible fraction
-`S = X / N` is nonzero:
+`S = X / N` is nonzero, with `β ≠ 0`, `A ∉ {0, 1}` (so that `C(A, 2) ≠ 0`), `N₀ ≠ 0` and
+`D > 0`:
 
 * susceptibles are depleted at the incidence `f = β S I`;
 * the coalescence rate of `A` lineages is the large-prevalence rate times `I / (I - 1)`, and the
   two agree in the limit of large prevalence;
 * the large-prevalence rate is `C(A, 2) · 2 β S / I`, the Kingman rate of the effective
   population size `Nₑ = I / (2 β S)`, which at susceptible fraction `1` is `I / (2 β)`;
+* for a whole number `n ≥ 2` of lineages that rate is `C(n, 2) λ_{n,2} / Nₑ` with the pair
+  merger rate `λ_{n,2}` of Kingman's coalescent;
 * under exponential growth `N(t) = N₀ e^{-r t}` backwards in time the Kingman rate is
   `C(A, 2) e^{r t} / N₀`, increasing in `t` when `r`, `N₀` and `C(A, 2)` are positive;
 * an exponential generation interval of mean `D` turns a growth rate `r` with `r D > -1` into
@@ -296,6 +297,10 @@ theorem coalescence_rate_under_sir_dynamics {β γ N A N₀ r D : ℝ} {X I R : 
         pairCount A * (2 * β * (X t / N) / I t) ∧
       approxCoalescenceRate (β * (X t / N) * I t) A (I t) =
         pairCount A / effectivePopulationSize β (X t / N) (I t) ∧
+      (∀ n : ℕ, 2 ≤ n →
+        approxCoalescenceRate (β * (X t / N) * I t) n (I t) =
+          (n.choose 2 : ℝ) * mergerRate (Measure.dirac 0) n 2 /
+            effectivePopulationSize β (X t / N) (I t)) ∧
       effectivePopulationSize β 1 (I t) = I t / (2 * β) ∧
       pairCount A / (N₀ * exp (-(r * t))) = pairCount A * exp (r * t) / N₀ ∧
       (0 < pairCount A → 0 < r → 0 < N₀ →
@@ -306,6 +311,7 @@ theorem coalescence_rate_under_sir_dynamics {β γ N A N₀ r D : ℝ} {X I R : 
     tendsto_coalescenceRate_div_approx (by simp [hβ, hS, hI0]) hA,
     approxCoalescenceRate_sir _ _ A hI0,
     approxCoalescenceRate_sir_eq_kingman A hI0 hβ hS,
+    fun _ hn => approxCoalescenceRate_sir_eq_mergerRate hn hI0 hβ hS,
     effectivePopulationSize_one β (I t),
     kingmanRate_expGrowth A r t hN₀,
     fun hA' hr' hN₀' => strictMono_kingmanRate_expGrowth hA' hr' hN₀',
