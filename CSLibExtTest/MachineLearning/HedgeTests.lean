@@ -18,7 +18,8 @@ The reals are not computable, so the fixtures are checked by proof: with two exp
 round of losses `0, 1`, Hedge pays `1/2` from unit weights, the experts end with weights `1`
 and `exp (-η)`, and the round's second moment is `1/2`; the chord inequality is an equality at
 `x = 0` and `x = 1`; a two-round run splits after its first round. Closed checks instantiate the
-first- and second-order loss bounds.
+first- and second-order loss bounds, and the second-order bound with coefficient `η / 2`, also on
+the one-round fixture, where it reads `1/2 ≤ η / 4 + log 2 / η`.
 -/
 
 namespace Cslib.MachineLearning.Hedge
@@ -64,9 +65,36 @@ example (η : ℝ) (hη : 0 < η) (ls : List (Fin 5 → ℝ)) (hb : Nonneg ls) (
   have := algLoss_le_sq hη ls hb i
   simpa using this
 
+example (η : ℝ) (hη : 0 < η) (ls : List (Fin 5 → ℝ)) (hb : Nonneg ls) (i : Fin 5) :
+    algLoss η ls (fun _ => 1) ≤
+      expertLoss i ls + η / 2 * algSq η ls (fun _ => 1) + log 5 / η := by
+  have := algLoss_le_half_sq hη ls hb i
+  simpa using this
+
+/-- On the one-round fixture, with losses `0, 1`, the bound with coefficient `η / 2` for the expert
+of loss `0` reads `1/2 ≤ η / 4 + log 2 / η`. -/
+example (η : ℝ) (hη : 0 < η) : (1 : ℝ) / 2 ≤ η / 4 + log 2 / η := by
+  have hb : Nonneg [round1] := by
+    intro ℓ hℓ i
+    simp only [List.mem_singleton] at hℓ
+    subst hℓ
+    fin_cases i <;> simp [round1]
+  have h := algLoss_le_half_sq hη [round1] hb 0
+  have hL : algLoss η [round1] (fun _ => 1) = 1 / 2 := by
+    simp only [algLoss, roundLoss, total, Fin.sum_univ_two, round1]
+    norm_num
+  have hQ : algSq η [round1] (fun _ => 1) = 1 / 2 := by
+    simp only [algSq, roundSq, total, Fin.sum_univ_two, round1]
+    norm_num
+  have hE : expertLoss 0 [round1] = 0 := by simp [expertLoss, round1]
+  rw [hL, hQ, hE] at h
+  norm_num at h ⊢
+  linarith
+
 #print axioms algLoss_le
 #print axioms total_weights_le
 #print axioms algLoss_le_sq
+#print axioms algLoss_le_half_sq
 
 /-- The one-round fixture has second moment `1/2 ≤ 1 = T`. -/
 example (η : ℝ) : algSq η [round1] (fun _ => 1) ≤ [round1].length := by

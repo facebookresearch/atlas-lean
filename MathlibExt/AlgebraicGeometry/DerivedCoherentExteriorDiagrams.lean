@@ -142,11 +142,11 @@ theorem pullbackExterior_closed [Algebra ℚ k] (HY : CoherentMonoidalEnhancemen
     (B : TensorPullbackSource HY HX PB) {L : GY.category} (E : ExteriorSquare HY L)
     (E' : ExteriorSquare HX (PB.functor.obj L)) :
     pullbackExterior HY HX PB B E E' ∈ dgCycles (LargeScalar k) _ _ := by
-  rw [mem_dgCycles, pullbackExterior, dgDifferential_dgComp, dgDifferential_dgComp,
-    (mem_dgCycles (LargeScalar k)).mp E'.projection_closed,
-    (mem_dgCycles (LargeScalar k)).mp (B.closed L L), ← PB.functor.dgMap_dgDifferential,
-    (mem_dgCycles (LargeScalar k)).mp E.inclusion_closed, map_zero]
-  simp
+  rw [pullbackExterior, ← dgCompZero_def, ← dgCompZero_def]
+  exact dgCompZero_mem_dgCycles (LargeScalar k)
+    (dgCompZero_mem_dgCycles (LargeScalar k)
+      (PB.functor.dgMap_mem_dgCycles E.inclusion_closed) (B.closed L L))
+    E'.projection_closed
 
 /-- An actual closed global map is evaluated by the full native coefficient DG functor. -/
 def coefficientClosedMap {L : CochainLiftModel k} (C : GammaCechData L GX)
@@ -155,9 +155,9 @@ def coefficientClosedMap {L : CochainLiftModel k} (C : GammaCechData L GX)
     (C.source.diagram.obj j).toEnrichedFunctor.obj E ⟶
       (C.source.diagram.obj j).toEnrichedFunctor.obj F := by
   let z := (C.source.diagram.obj j).toEnrichedFunctor.dgMap 0 d
-  have hz : dgDifferential (LargeScalar k) 0 z = 0 := by
-    rw [← (C.source.diagram.obj j).toEnrichedFunctor.dgMap_dgDifferential,
-      (mem_dgCycles (LargeScalar k)).mp hd, map_zero]
+  have hz : dgDifferential (LargeScalar k) 0 z = 0 :=
+    (mem_dgCycles (LargeScalar k)).mp
+      ((C.source.diagram.obj j).toEnrichedFunctor.dgMap_mem_dgCycles hd)
   exact Cocycle.homOf (Cocycle.mk z 1 rfl (by
     simpa only [dgDifferential_linearHomComplex, zero_add] using! hz))
 
@@ -287,13 +287,11 @@ theorem universalExteriorArrow_closed {Q : AlgebraReplacementFunctor k} {D : Aff
     {CY : CotangentContext R G} {H : CoherentMonoidalEnhancement G}
     {E : ExteriorSquare H CY.cotangent.object} (B : UniversalExteriorFamilies D L F G CY H E)
     (A : SAlg k) : universalExteriorArrow B A ∈ dgCycles (LargeScalar k) _ _ := by
-  rw [mem_dgCycles, universalExteriorArrow, dgDifferential_dgComp,
-    (mem_dgCycles (LargeScalar k)).mp
-      (pullbackExterior_closed H (B.monoidal A) (B.pullback A) (B.tensor A) E (B.pulledExterior A)),
-    (mem_dgCycles (LargeScalar k)).mp
-      (exteriorDifferential_closed (B.monoidal A) (B.differential A).differential.map
-        (B.differential A).differential.closed (B.pulledExterior A) (B.affineExterior A))]
-  simp
+  rw [universalExteriorArrow, ← dgCompZero_def]
+  exact dgCompZero_mem_dgCycles (LargeScalar k)
+    (pullbackExterior_closed H (B.monoidal A) (B.pullback A) (B.tensor A) E (B.pulledExterior A))
+    (exteriorDifferential_closed (B.monoidal A) (B.differential A).differential.map
+      (B.differential A).differential.closed (B.pulledExterior A) (B.affineExterior A))
 
 /-- The actual chart map uses pullback, exterior(df), coefficient unit, polynomial shuffle and native weight shift. -/
 def chartExteriorFormMap {Q : AlgebraReplacementFunctor k} {D : AffineDRSystem Q}
@@ -612,8 +610,16 @@ def exteriorInjectiveDiagramClass {Q : AlgebraReplacementFunctor k} {D : AffineD
     q.map (exteriorScalarDiagramMap S) ≫ inv (q.map S.span.scalarUnit) ≫
     q.map (polynomialToQA S.span) ≫ q.map (Functor.whiskerRight P.ordinary.map (coefficientWeightFunctor k))
 
-/-- The cone enters the actual injective weight target. Its entire localized
-class is fixed; a strict cone into raw QA forms is never requested. -/
+/-- For a commutative $\mathbb{Q}$-algebra $k$, a coherent exterior cone for the universal exterior
+families `B`: exterior coefficient data `source` with a normalization (`FullExteriorNormalization`)
+and, for every weight-$2$ negative cyclic diagram `NC` and every global model `P` of it over the
+affine parameter prestack, a cone `map P` from the constant diagram at the global-sections complex
+`globalHom G E.object` of the exterior square $E$ of the cotangent complex to the replacement of the
+weight-$2$ de Rham diagram shifted by $-2$ (`P.ordinary.diagram ⋙ coefficientWeightFunctor k`),
+whose image in the localized category of diagrams is the class
+`exteriorInjectiveDiagramClass source normalization P` (a composite in the localized category that
+starts from the global-sections cone into the injective exterior coefficient diagram and passes
+through the exterior map). -/
 structure CoherentExteriorCone {Q : AlgebraReplacementFunctor k} {D : AffineDRSystem Q}
     {L : CochainLiftModel k} {F : Prestack k} {G : QCohEnhancement M U F}
     {CY : CotangentContext R G} {H : CoherentMonoidalEnhancement G}
