@@ -6,21 +6,21 @@ $$
 v=\frac{\Delta^2(2L+\varepsilon)}{\varepsilon^2}.
 $$
 
-The required conclusion is that releasing $f(x)+Z$, with independent $N(0,v)$ coordinates in $Z$, is $(\varepsilon,\delta)$-differentially private. Denisov et al., Theorem 3.1, states the matrix guarantee, not this general query result. The [classical Gaussian mechanism](../differential-privacy/gaussian-mechanism-differentially-privat.md) has a different sufficient scale and requires $\varepsilon<1$.
+The required conclusion is that releasing $f(x)+Z$, with independent $N(0,v)$ coordinates in $Z$, is $(\varepsilon,\delta)$-differentially private. For background on the joint noise law, see the [multivariate normal distribution](../../../Probability/distributions/continuous/multivariate-normal-distribution/README.md). Denisov et al., Theorem 3.1, states the matrix guarantee, not this general query result. The [classical Gaussian mechanism](../differential-privacy/gaussian-mechanism-differentially-privat.md) has a different sufficient scale and requires $\varepsilon<1$.
 
 ## Expansion
 
-For a proof by concentrated privacy, the [Gaussian mechanism bound](../privacy-accounting-lower-bounds-and-private-learning/zero-concentrated-differential-privacy/gaussian-mechanism-zcdp.md) gives the budget $\rho=\Delta^2/(2v)$, and the [conversion to approximate privacy](../privacy-accounting-lower-bounds-and-private-learning/zero-concentrated-differential-privacy/zcdp-to-approximate-dp.md) gives privacy parameter $\rho+2\sqrt{\rho L}$. Supply a settling source or a checked proof that this parameter is at most $\varepsilon$ for the specific $v$ above. The comparison is an obligation, not an extra hypothesis on the query.
+For a proof by concentrated privacy, the [Gaussian mechanism bound](../privacy-accounting-lower-bounds-and-private-learning/zero-concentrated-differential-privacy/gaussian-mechanism-zcdp.md) gives the budget $\rho=\Delta^2/(2v)$, and the [conversion to approximate privacy](../privacy-accounting-lower-bounds-and-private-learning/zero-concentrated-differential-privacy/zcdp-to-approximate-dp.md) gives privacy parameter $\varepsilon'=\rho+2\sqrt{\rho L}$. Supply a settling source or a checked proof that $\varepsilon'\le\varepsilon$ for the specific $v$ above. This comparison is an obligation, not an extra hypothesis on the query. Once it holds, [monotonicity](../differential-privacy/mono.md) takes the guarantee from $(\varepsilon',\delta)$ to $(\varepsilon,\delta)$ with $\delta$ unchanged.
 
 ## Depends on
 
 - [Differential privacy](../differential-privacy/differentially-private.md)
-- [Multivariate normal distribution](../../../Probability/distributions/continuous/multivariate-normal-distribution/README.md)
 
 ## Proof depends on
 
 - [The Gaussian mechanism's zero-concentrated privacy bound](../privacy-accounting-lower-bounds-and-private-learning/zero-concentrated-differential-privacy/gaussian-mechanism-zcdp.md)
 - [Conversion from zero-concentrated to approximate differential privacy](../privacy-accounting-lower-bounds-and-private-learning/zero-concentrated-differential-privacy/zcdp-to-approximate-dp.md)
+- [Monotonicity of the privacy parameters](../differential-privacy/mono.md)
 
 ## Sources
 

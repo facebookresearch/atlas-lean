@@ -2,7 +2,7 @@
 
 Let $n,d\ge 1$ and fix a full-rank real $n\times n$ query matrix $A$ and a factorization $A=BC$ with $B,C\in\mathbb R^{n\times n}$. Write $\gamma=\max_{1\le i\le n}\|C_{:,i}\|_2$ for the largest Euclidean column norm of $C$. The inputs are fixed, nonadaptive matrices $G\in\mathbb R^{n\times d}$ whose rows all have Euclidean norm at most $\zeta$, where $\zeta\ge 0$. Neighbours differ in a single row, and the Euclidean norm of the difference in that row is at most $\zeta$.
 
-For $\varepsilon>0$ and $0<\delta<1$, let the entries of $Z\in\mathbb R^{n\times d}$ be independent, each with normal law of mean zero and variance
+For $\varepsilon>0$ and $0<\delta<1$, give $Z\in\mathbb R^{n\times d}$ the [Gaussian law](../../../Probability/distributions/continuous/multivariate-normal-distribution/README.md) with independent entries, each of mean zero and variance
 
 $$
 \sigma^2=\frac{\gamma^2\zeta^2\bigl(2\ln(1/\delta)+\varepsilon\bigr)}{\varepsilon^2}.
@@ -19,7 +19,6 @@ For neighbouring $G,H$, the [single-row sensitivity bound](matrix-factorization-
 - [The estimate from a matrix factorization](matrix-factorization-estimate.md)
 - [Maximum Euclidean column norm](max-column-l2-norm.md)
 - [Single-row Euclidean adjacency](row-l2-adj.md) (the linked relation also allows identical inputs)
-- [Multivariate normal distribution](../../../Probability/distributions/continuous/multivariate-normal-distribution/README.md)
 - [Differential privacy](../differential-privacy/differentially-private.md)
 
 ## Proof depends on

@@ -8,10 +8,11 @@ $$
 
 The noise is added to the measurements $CG$, before the [multiplication](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Matrix/Mul.lean#L307 "Matrix.mul_apply") by $B$. This formula specifies the estimate, not a privacy guarantee for an arbitrary noise law.
 
+For background on the factors and the noise law, see [matrix algebra](../../../LinearAlgebra/matrix-algebra/README.md) and [measurable spaces of matrices](../../../MeasureTheory/measurable-spaces/measurable-spaces-of-matrices/README.md).
+
 ## Depends on
 
-- [Matrix algebra](../../../LinearAlgebra/matrix-algebra/README.md)
-- [Measurable spaces of matrices](../../../MeasureTheory/measurable-spaces/measurable-spaces-of-matrices/README.md)
+No additional prerequisites beyond the matrix rank and multiplication linked above.
 
 ## Proof depends on
 
