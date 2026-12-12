@@ -17,7 +17,7 @@ import MathlibExt.Probability.CdfContinuityPoints
 /-!
 # Strictly increasing functions with derivative zero almost everywhere
 
-Placing positive mass at a dense sequence makes every interval carry mass. The cumulative
+A dense sequence of positive atoms charges every interval with nonempty interior. The cumulative
 function therefore increases strictly, while its Stieltjes measure is singular. Its jumps
 record exactly the distinct points of the sequence, even when some points occur repeatedly.
 -/
