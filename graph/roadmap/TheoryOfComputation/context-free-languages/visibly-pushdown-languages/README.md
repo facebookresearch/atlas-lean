@@ -9,6 +9,7 @@ inclusion problems, and are the languages definable in monadic second-order logi
 - [Closure properties of visibly pushdown languages](closure-properties-of-visibly-pushdown-languages.md)
 - [Determinization of visibly pushdown automata](determinization-of-visibly-pushdown-automata.md)
 - [Universality and inclusion for visibly pushdown automata are EXPTIME-complete](decision-problems-for-visibly-pushdown-automata.md)
+- [Real-time unit-stack normal form for context-free languages](real-time-unit-stack-normal-form-for-context-free-languages.md)
 - [Every context-free language is a projection of a visibly pushdown language](context-free-languages-are-projections-of-visibly-pushdown-languages.md)
 - [Monadic logic with a matching relation defines exactly the visibly pushdown languages](mso-with-a-matching-relation-defines-the-visibly-pushdown-languages.md)
 - [Nested words and nested word automata](nested-words-and-nested-word-automata.md)
