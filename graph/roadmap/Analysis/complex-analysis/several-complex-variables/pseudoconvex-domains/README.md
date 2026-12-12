@@ -4,4 +4,5 @@
 - [Gompf's pseudoconvex domains homotopy equivalent to the 2-sphere](pseudoconvex-domain-homotopy-sphere-exis-2.md)
 - [Fatou–Bieberbach domains](is-fatou-bieberbach-domain.md)
 - [Pseudoconvex domains](is-pseudoconvex-domain.md)
+- [Geometrically convex domains are domains of holomorphy](geometrically-convex-domains-are-domains-of-holomorphy.md)
 - [Bounded-iterate Fatou set of a self-map of ℂ²](fatou-set.md)
