@@ -11,9 +11,10 @@ This is the statement that, for every $0<s<1$ and every level $r$, the [asymptot
 
 - [Eventual spherical code bound from a feasible interlacing, as a statement](eventual-code-bound-from-a-feasible-interlacing.md), which for a strictly feasible $(a,b)$ and any $B>\Phi(a,b)$ gives $M(n,s)<2^{Bn}$ in every sufficiently large dimension.
 - The passage from codes to the rate: if $\log_2 M(n,s)/n<B$ for every $n\ge N$ then $R(s)\le B$, and taking the infimum over such $B$ and over the strictly feasible arrays at level $r$ gives $R(s)\le L_r(s)$.
-- [Finiteness of the spherical code maximum](spherical-code-maximum-lt-top.md) and [attainment of the maximum](exists-card-eq-spherical-code-maximum.md), which make that logarithm a real number realized by a code.
+- [Finiteness of the spherical code maximum](spherical-code-maximum-lt-top.md) and [attainment of the maximum](exists-card-eq-spherical-code-maximum.md), which make that logarithm a real number realized by a code, together with [positivity of the maximum](spherical-code-maximum-pos.md), since $M(n,s)\ge1$ for $n\ge1$ keeps the logarithm away from the convention at zero.
 - [Strict refinement of a weakly feasible spherical-code tuple, as a statement](strict-refinement-of-a-weakly-feasible-tuple.md), for the weak form $R(s)\le\kappa_r(s)$ the source states: a weakly feasible $(a,b)$ is replaced by arrays $(A,B)$, possibly at another level, with $s<2\Gamma(A,B)$ and $\Phi(A,B)<\Phi(a,b)$.
-- [Closed hierarchy upper bound](closed-hierarchy-upper-bound.md), for the bound by the infimum over all levels.
+
+Taking the infimum over all levels is the subject of the [closed hierarchy upper bound](closed-hierarchy-upper-bound.md), which this page does not state.
 
 ## Sources
 
