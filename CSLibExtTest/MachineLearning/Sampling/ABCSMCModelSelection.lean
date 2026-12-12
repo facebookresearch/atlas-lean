@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SystemsBiology.ABCSMCModelSelection
+import CSLibExt.MachineLearning.Sampling.ABCSMCModelSelection
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.NormNum
 
@@ -29,7 +29,19 @@ private def prior (m : Fin 2) : ℝ≥0 := if m = 0 then 1 / 3 else 2 / 3
 
 -- Destination model probability 13/24; its own parameter mixture has mass 5/8 at zero.
 private theorem density_zero : move.density ⟨0, 0⟩ = 65 / 192 := by
-  norm_num [Perturbation.density, modelPosterior, move, Fin.sum_univ_succ]
+  norm_num [Perturbation.density, Perturbation.modelMoveMass, modelPosterior, move,
+    Fin.sum_univ_succ]
+
+-- A genuinely mixed two-model transition still has mass one for arbitrary Markov parameter moves.
+example (K : Fin 2 → ProbabilityTheory.Kernel (Fin 2) (Fin 2))
+    [∀ m, ProbabilityTheory.IsMarkovKernel (K m)] :
+    MeasureTheory.IsProbabilityMeasure (move.proposalMeasure K) := by
+  apply move.isProbabilityMeasure_proposalMeasure K
+  · norm_num [move, Fin.sum_univ_succ]
+  · intro k
+    by_cases h : k = 0 <;> norm_num [move, Fin.sum_univ_succ, h]
+  · intro m
+    by_cases h : m = 0 <;> norm_num [move, Fin.sum_univ_succ, h]
 
 -- Two of three replicates meet the boundary exactly: (1/3)(1/2)(2/3)/(65/192).
 example : move.weightUpdate prior (fun _ _ ↦ 1 / 2) id 1 ⟨0, 0⟩

@@ -11,6 +11,8 @@ module
 public import MathlibExt.Probability.Sampling.RandomImportanceWeight
 public import Mathlib.Probability.HasLaw
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Kernel.Defs
+public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Positivity
 
@@ -165,14 +167,25 @@ Sources: Toni and Stumpf, §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619.
 
 Sources: Toni and Stumpf, §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619. -/
   parameter : (m : M) → I m → Θ m
-  /-- Model transition mass `KM(destination | source)`, taking the source argument first.
+  /-- Nonnegative mass assigned to a discrete destination model by a source model. It is
+  a transition probability when the row sums to one over destination models.
 
 Sources: Toni and Stumpf, §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619. -/
   modelKernel : M → M → ℝ≥0
-  /-- Parameter transition density `KP_m(new | old)`, taking model, old, then new parameter.
+  /-- Nonnegative density at a new parameter given its model and old parameter. It is
+  not a point probability: integrate it over an event against the model's reference measure
+  to obtain the transition probability of that event.
 
 Sources: Toni and Stumpf, §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619. -/
   parameterKernel : (m : M) → Θ m → Θ m → ℝ≥0
+
+/-- In a finite weighted population the mass proposed for destination model `m` is
+`∑ k, post(k) KM(m | k)`, prior to drawing a within-model ancestor or simulating any data.
+
+Sources: T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1, MS2.1,
+doi:10.1093/bioinformatics/btp619. -/
+def Perturbation.modelMoveMass {M : Type*} {Θ I : M → Type*} [Fintype M] [∀ m, Fintype (I m)]
+    (Q : Perturbation Θ I) (m : M) : ℝ≥0 := ∑ k, modelPosterior Q.weight k * Q.modelKernel k m
 
 /-- At `x = (m, θ)` the joint proposal score is the previous model marginal mixed through
 `KM`, times the weighted mixture of `KP_m(θ | θ_j)` over previous particles of the
@@ -185,9 +198,126 @@ Sources: T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1, MS2.1 a
 denominator `S` in MS2.2, doi:10.1093/bioinformatics/btp619. -/
 def Perturbation.density {M : Type*} {Θ I : M → Type*} [Fintype M] [∀ m, Fintype (I m)]
     (Q : Perturbation Θ I) (x : Sigma Θ) : ℝ≥0 :=
-  (∑ k, modelPosterior Q.weight k * Q.modelKernel k x.1) *
+  Q.modelMoveMass x.1 *
     ((∑ i, Q.weight x.1 i * Q.parameterKernel x.1 (Q.parameter x.1 i) x.2) /
       ∑ i, Q.weight x.1 i)
+
+private theorem measurable_modelInclusion {M : Type*} {Θ : M → Type*}
+    [∀ m, MeasurableSpace (Θ m)] (m : M) : Measurable (Sigma.mk (β := Θ) m) :=
+  fun _ hs ↦ MeasurableSpace.measurableSet_iInf.mp hs m
+
+/-- Given finite model and particle sets and a parameter transition kernel `K m` on each
+model's measurable parameter space, form the raw candidate measure on their disjoint union.
+Mix over destination models with their perturbed masses; within each destination mix the
+parameter transitions from its own ancestors, weighted by their shares of that model's
+previous total. The pushforward tags each new parameter with the destination model.
+There is no conditioning on positive prior or successful simulation in this measure.
+
+Sources: T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1, MS2.1,
+doi:10.1093/bioinformatics/btp619. -/
+def Perturbation.proposalMeasure {M : Type*} {Θ I : M → Type*} [Fintype M]
+    [∀ m, Fintype (I m)] [∀ m, MeasurableSpace (Θ m)] (Q : Perturbation Θ I)
+    (K : (m : M) → Kernel (Θ m) (Θ m)) : Measure (Sigma Θ) :=
+  Measure.sum fun m ↦ (Q.modelMoveMass m : ℝ≥0∞) • Measure.sum fun i ↦
+    ((Q.weight m i / ∑ j, Q.weight m j : ℝ≥0) : ℝ≥0∞) •
+      ((K m) (Q.parameter m i)).map (Sigma.mk m)
+
+/-- Suppose that for each model the parameter transition from every ancestor has the stated
+measurable parameter density relative to that model's reference measure `ρ m`. For finite
+model and particle sets, the reference measure on the disjoint union (the sum of the tagged
+references) weighted by `Q.density` is the composed raw proposal measure. This equality of
+measures also covers zero-total fibers; unit mass needs the separate normalization conditions.
+
+Sources: Derived from the two draws and denominator `S` of T. Toni and M. P. H. Stumpf,
+*Bioinformatics* 26 (2010), §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619. -/
+theorem Perturbation.withDensity_eq_proposalMeasure {M : Type*} {Θ I : M → Type*}
+    [Fintype M] [∀ m, Fintype (I m)] [∀ m, MeasurableSpace (Θ m)] (Q : Perturbation Θ I)
+    (ρ : (m : M) → Measure (Θ m)) (K : (m : M) → Kernel (Θ m) (Θ m))
+    (hm : ∀ m i, Measurable (Q.parameterKernel m (Q.parameter m i)))
+    (hk : ∀ m i, (K m) (Q.parameter m i) = (ρ m).withDensity
+      fun θ ↦ (Q.parameterKernel m (Q.parameter m i) θ : ℝ≥0∞)) :
+    (Measure.sum fun m ↦ (ρ m).map (Sigma.mk m)).withDensity (fun x ↦ (Q.density x : ℝ≥0∞)) =
+      Q.proposalMeasure K := by
+  let c (m : M) (i : I m) : ℝ≥0 := Q.weight m i / ∑ j, Q.weight m j
+  let k (m : M) (i : I m) (θ : Θ m) : ℝ≥0∞ := Q.parameterKernel m (Q.parameter m i) θ
+  have hkm (m : M) (i : I m) : Measurable (k m i) :=
+    ENNReal.continuous_coe.measurable.comp (hm m i)
+  have mix (m : M) (θ : Θ m) : (Q.density ⟨m, θ⟩ : ℝ≥0∞) =
+      (Q.modelMoveMass m : ℝ≥0∞) * ∑ i, (c m i : ℝ≥0∞) * k m i θ := by
+    simp only [density, k, c, ← ENNReal.coe_mul, ← ENNReal.ofNNReal_finsetSum, Finset.sum_div,
+      div_mul_eq_mul_div₀]
+  have hg : Measurable (fun x ↦ (Q.density x : ℝ≥0∞)) := by
+    intro s hs
+    apply MeasurableSpace.measurableSet_iInf.mpr
+    intro m
+    change MeasurableSet ((fun θ : Θ m ↦ (Q.density ⟨m, θ⟩ : ℝ≥0∞)) ⁻¹' s)
+    simp_rw [mix]
+    exact (measurable_const.mul (Finset.measurable_fun_sum _ fun i _ ↦
+      measurable_const.mul (hkm m i))) hs
+  ext A hA
+  rw [withDensity_sum]
+  simp only [proposalMeasure, Measure.sum_apply _ hA, tsum_fintype, Measure.smul_apply,
+    smul_eq_mul]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [withDensity_apply _ hA, Measure.restrict_map (measurable_modelInclusion m) hA,
+    lintegral_map hg (measurable_modelInclusion m)]
+  simp_rw [mix]
+  rw [lintegral_const_mul' _ _ (by finiteness), lintegral_finsetSum Finset.univ
+    (f := fun i θ ↦ (c m i : ℝ≥0∞) * k m i θ) (fun i _ ↦ measurable_const.mul (hkm m i))]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [lintegral_const_mul' _ _ (by finiteness), Measure.map_apply (measurable_modelInclusion m) hA,
+    hk, withDensity_apply _ (measurable_modelInclusion m hA)]
+
+/-- The composed raw proposal is a probability law if the previous finite weighted
+population has nonzero total, each model transition row sums to one, each parameter
+transition is a Markov kernel, and the proposed model mass is zero on zero-weight fibers.
+In particular an extinct model needs no arbitrary conditional ancestor distribution.
+
+Sources: Derived from T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1,
+MS2.1, doi:10.1093/bioinformatics/btp619. -/
+theorem Perturbation.isProbabilityMeasure_proposalMeasure {M : Type*} {Θ I : M → Type*}
+    [Fintype M] [∀ m, Fintype (I m)] [∀ m, MeasurableSpace (Θ m)] (Q : Perturbation Θ I)
+    (K : (m : M) → Kernel (Θ m) (Θ m)) [∀ m, IsMarkovKernel (K m)]
+    (hpos : (∑ m, ∑ i, Q.weight m i) ≠ 0) (hrow : ∀ k, ∑ m, Q.modelKernel k m = 1)
+    (hlive : ∀ m, (∑ i, Q.weight m i) = 0 → Q.modelMoveMass m = 0) :
+    IsProbabilityMeasure (Q.proposalMeasure K) := by
+  have hmass : ∑ m, Q.modelMoveMass m = 1 := by
+    unfold modelMoveMass
+    rw [Finset.sum_comm]
+    simp only [← Finset.mul_sum, hrow, mul_one, sum_modelPosterior _ hpos]
+  have hcond (m : M) : (Q.modelMoveMass m : ℝ≥0∞) *
+      (∑ i, ((Q.weight m i / ∑ j, Q.weight m j : ℝ≥0) : ℝ≥0∞)) = Q.modelMoveMass m := by
+    by_cases hz : (∑ i, Q.weight m i) = 0
+    · simp [hlive m hz]
+    · rw [← ENNReal.ofNNReal_finsetSum, ← Finset.sum_div, div_self hz]
+      simp
+  constructor
+  simp only [proposalMeasure, Measure.sum_apply _ MeasurableSet.univ, tsum_fintype,
+    Measure.smul_apply, smul_eq_mul, Measure.map_apply (measurable_modelInclusion _) .univ,
+    Set.preimage_univ, measure_univ, mul_one, hcond, ← ENNReal.ofNNReal_finsetSum, hmass,
+    ENNReal.coe_one]
+
+/-- For a raw law `R` of the joint candidate and its `n + 1` simulated datasets, let `S` be
+the retention event: positive joint prior and at least one simulation within tolerance.
+If `S` and a joint-parameter event `A` are measurable, the mass assigned to `A` after
+conditioning on retention and forgetting the replicates is `R(S ∩ fst⁻¹ A) / R(S)`.
+It is a retained-draw probability for a raw probability law with `R(S) > 0`; a null
+retention event gives the zero measure, not a retained draw.
+
+Sources: Derived from the rejection step of T. Toni and M. P. H. Stumpf, *Bioinformatics*
+26 (2010), §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619. -/
+theorem retainedDraw_apply {M D : Type*} {Θ : M → Type*} [MeasurableSpace (Sigma Θ)]
+    [MeasurableSpace D] {n : ℕ} (prior : M → ℝ≥0) (paramPrior : (m : M) → Θ m → ℝ≥0)
+    (δ : D → ℝ≥0) (ε : ℝ≥0) (R : Measure (Sigma Θ × (Fin (n + 1) → D)))
+    (A : Set (Sigma Θ)) (hA : MeasurableSet A) :
+    let S := {z : Sigma Θ × (Fin (n + 1) → D) | prior z.1.1 * paramPrior z.1.1 z.1.2 ≠ 0 ∧
+      acceptanceFraction δ ε z.2 ≠ 0}
+    MeasurableSet S → ((cond R S).map Prod.fst) A = R (S ∩ Prod.fst ⁻¹' A) / R S := by
+  intro S hS
+  rw [Measure.map_apply measurable_fst hA, cond_apply hS, div_eq_inv_mul]
 
 /-- The unnormalized later-population weight at `(m, θ)` is the model prior times its
 conditional parameter prior density times the acceptance fraction of the `n + 1` replicate
