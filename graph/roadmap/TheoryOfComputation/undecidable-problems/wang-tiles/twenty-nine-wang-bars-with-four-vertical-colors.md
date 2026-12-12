@@ -1,10 +1,10 @@
 # Twenty-nine Wang bars with four colors on their vertical sides
 
-The [tiling problem for 29 Wang bars](the-tiling-problem-for-29-wang-bars-is-undecidab.md) is undecidable already for sets of bars whose vertical sides carry only four colors in total.
+The [tiling problem for 29 Wang bars](the-tiling-problem-for-29-wang-bars-is-undecidab.md) is undecidable already for sets of bars whose east sides carry four different colors, as do their west sides.
 
-**Theorem.** There is no algorithm which, given a set of $29$ [Wang bars](wang-bars-and-the-tiling-problem-for-k-wang-bars.md) whose east and west sides carry four different colors in all, decides whether the set tiles the plane.
+**Theorem.** There is no algorithm which, given a set of $29$ [Wang bars](wang-bars-and-the-tiling-problem-for-k-wang-bars.md) whose east sides carry exactly four different colors, and whose west sides carry exactly four different colors, decides whether the set tiles the plane.
 
-The bars the source builds from a set of Wang tiles have this form: their vertical sides carry the four colors it writes $x$, $y$, $z$ and $0$, while the lengths of the bars and the colors on their horizontal sides grow with the Wang tile set.
+The bars the source builds from a set of Wang tiles have this form: the east sides carry the four colors it writes $x$, $y$, $z$ and $0$, and so do the west sides, while the lengths of the bars and the colors on their horizontal sides grow with the Wang tile set.
 
 ## Depends on
 
@@ -13,7 +13,7 @@ The bars the source builds from a set of Wang tiles have this form: their vertic
 
 ## Proof depends on
 
-- [The tiling problem for 29 Wang bars is undecidable](the-tiling-problem-for-29-wang-bars-is-undecidab.md)
+- [The tiling problem is undecidable](the-tiling-problem-is-undecidable.md)
 
 ## Sources
 
