@@ -107,7 +107,7 @@ theorem transform_eq_one_of_meeting {S : ℝ → ℝ → ℝ → ℝ} {f q : ℝ
     (hy : y ∈ Icc (q s) (q t)) (hm : S (q s) y (v * f (q s)) = f y) (hp : 0 < f (q t)) :
     MassCoordinates.transform (followTotal S f) f q s t v = 1 := by
   apply (MassCoordinates.transform_eq_one_iff hp).2
-  exact if_pos ⟨y, hy, hm⟩
+  exact ite_eq_left ⟨y, hy, hm⟩
 
 /-- The primitive Eve at `r` is the infimum in the complete interval `[0,1]` of labels
 whose line attains one at some strictly earlier level `x < r`; an empty set has infimum one.

@@ -138,7 +138,7 @@ theorem_wanted primitiveEve_law {Ω : Type*} [MeasurableSpace Ω]
         let m := MeasurableSpace.comap (E 0) inferInstance
         let U := (fun ω (t : ℝ≥0) ↦ E (-t : ℝ) ω) ⁻¹' A
         let V := (fun ω (t : ℝ≥0) ↦ E t ω) ⁻¹' D
-        P⟦U ∩ V | m⟧ =ᵐ[P] fun ω ↦ P⟦U | m⟧ ω * P⟦V | m⟧ ω) ∧
+        (P⟦U ∩ V | m⟧) =ᵐ[P] fun ω ↦ (P⟦U | m⟧) ω * (P⟦V | m⟧) ω) ∧
       IsJacobiProcess P d 2 (fun t ↦ E (-t : ℝ)) ∧ IsJacobiProcess P d 0 (fun t ↦ E t)
 
 end JacobiFlow

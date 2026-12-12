@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.Dirichlet
+public import Mathlib.Probability.Distributions.Gamma
 
 /-!
 # The binary Dirichlet law and exchange of the two beta parameters
@@ -69,8 +70,9 @@ theorem dirichletMeasure_fin_two_eq_map_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < 
       simp [multiBeta, beta, Fin.prod_univ_two, Fin.sum_univ_two]
     rw [hm]
     by_cases hx : 0 < x ∧ x < 1
-    · simp [dirichletDensity, betaPDF, betaPDFReal, hx, ← ENNReal.ofReal_div_of_pos (beta_pos ha hb),
-        div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+    · simp [dirichletDensity, betaPDF, betaPDFReal, hx,
+        ← ENNReal.ofReal_div_of_pos (beta_pos ha hb), div_eq_mul_inv, mul_comm, mul_left_comm,
+        mul_assoc]
     · simp [dirichletDensity, betaPDF, betaPDFReal, hx]
   have hC (x : ℝ) : simplexCompletion (fun _ : Fin 1 ↦ x) = ![x, 1 - x] := by
     ext i
@@ -94,7 +96,31 @@ theorem dirichletMeasure_fin_two_eq_map_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < 
   refine (MeasurePreserving.lintegral_map_equiv G _ he).trans ?_
   apply lintegral_congr
   intro x
-  change _ * F (simplexCompletion (fun _ : Fin 1 ↦ x)) = betaPDF a b x * F ![x, 1 - x]
-  rw [← hD x, hC x]
+  change dirichletDensity ![a, b] (fun _ : Fin 1 ↦ x) / ENNReal.ofReal (multiBeta ![a, b]) *
+    F (simplexCompletion (fun _ : Fin 1 ↦ x)) = betaPDF a b x * F ![x, 1 - x]
+  rw [hD x, hC x]
+
+/-- For positive gamma shapes `a,b`, common rate `r`, total `z>0` and fraction `0<u<1`,
+the product density at the masses `zu` and `z(1-u)`, multiplied by the absolute Jacobian `z`,
+factors as the density of `Beta(a,b)` at `u` times that of `Gamma(a+b,r)` at `z`.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, proof of Proposition 5.10 (gamma ratio);
+change-of-variables density factorization derived here. -/
+theorem gammaPDFReal_mass_fraction {a b r z u : ℝ} (ha : 0 < a) (hb : 0 < b) (hr : 0 < r)
+    (hz : 0 < z) (hu : u ∈ Ioo 0 1) :
+    gammaPDFReal a r (z * u) * gammaPDFReal b r (z * (1 - u)) * z =
+      betaPDFReal a b u * gammaPDFReal (a + b) r z := by
+  have hv := sub_pos.mpr hu.2
+  have he : Real.exp (-(r * z)) = Real.exp (-(r * (z * u))) *
+      Real.exp (-(r * (z * (1 - u)))) := by rw [← Real.exp_add]; congr 1; ring
+  have hp : z ^ (a + b - 1) = z ^ (a - 1) * z ^ (b - 1) * z := by
+    rw [← Real.rpow_add hz, ← Real.rpow_add_one hz.ne']
+    congr 1
+    ring
+  simp only [gammaPDFReal, betaPDFReal, beta, ite_eq_left (mul_nonneg hz.le hu.1.le),
+    ite_eq_left (mul_nonneg hz.le hv.le), ite_eq_left hz.le, ite_eq_left ⟨hu.1, hu.2⟩,
+    Real.mul_rpow hz.le hu.1.le, Real.mul_rpow hz.le hv.le, Real.rpow_add hr a b, hp, he]
+  field_simp [(Real.Gamma_pos_of_pos ha).ne', (Real.Gamma_pos_of_pos hb).ne',
+    (Real.Gamma_pos_of_pos (add_pos ha hb)).ne']
+  ring
 
 end ProbabilityTheory
