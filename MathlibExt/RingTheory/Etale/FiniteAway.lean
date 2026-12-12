@@ -246,11 +246,8 @@ private theorem finite_quot_transport (ε : T₁ ≃ₐ[A] T₂) (e : T₁)
 private theorem liesOver_comap_ringEquiv (ε : T₁ ≃+* T₂) (hε : ∀ a : A, ε (algebraMap A T₁ a) =
   algebraMap A T₂ a)
     (Q : Ideal T₂) (P : Ideal A) [Q.LiesOver P] :
-    (Q.comap ε.toRingHom).LiesOver P := by
-  constructor
-  have hcomp : ε.toRingHom.comp (algebraMap A T₁) = algebraMap A T₂ := RingHom.ext hε
-  rw [Ideal.under_def, Ideal.comap_comap, hcomp, ← Ideal.under_def]
-  exact Ideal.over_def Q P
+    (Q.comap ε.toRingHom).LiesOver P :=
+  Ideal.comap_liesOver Q P (AlgEquiv.ofRingEquiv (f := ε) hε)
 
 end Transport
 
@@ -363,10 +360,7 @@ private theorem claim (n : ℕ) :
         (F Q₁).LiesOver P := by
       intro Q₁ _ _
       haveI : Q₁.LiesOver P := Ideal.LiesOver.trans Q₁ P'' P
-      constructor
-      rw [Ideal.under_def, Ideal.comap_comap, AlgHom.toRingHom_eq_coe, AlgHom.comp_algebraMap,
-        ← Ideal.under_def]
-      exact Ideal.over_def Q₁ P
+      exact Ideal.comap_liesOver Q₁ P (Algebra.TensorProduct.includeRight (R := R') (A := R''))
     have hF_mem : ∀ Q₁ : Ideal (R'' ⊗[R'] (R' ⊗[R] S)), e ∈ F Q₁ ↔ a₁ ∈ Q₁ := fun Q₁ => Iff.rfl
     have hFQ' : F Q' = Q := hQ'Q
     have hF_inj : ∀ Q₁ Q₂ : Ideal (R'' ⊗[R'] (R' ⊗[R] S)), Q₁.IsPrime → Q₁.LiesOver P'' →
@@ -423,27 +417,18 @@ private theorem claim (n : ℕ) :
     have hcount : (bad (S := S) R'' P'' g).ncard = n := by
       rw [← hcount₁]
       let εr : (R'' ⊗[R'] (R' ⊗[R] S)) ≃+* R'' ⊗[R] S := ε.toRingEquiv
-      have hεr : ∀ a : R'', εr (algebraMap R'' _ a) = algebraMap R'' _ a := fun a => ε.commutes a
-      have hεr' : ∀ a : R'', εr.symm (algebraMap R'' _ a) =
-        algebraMap R'' _ a := fun a => ε.symm.commutes a
       apply Set.ncard_congr (fun Q₂ _ => Q₂.comap εr.toRingHom)
       · rintro Q₂ ⟨hQ₂, hQ₂P, hgQ₂⟩
         haveI := hQ₂
         haveI := hQ₂P
-        refine ⟨Ideal.comap_isPrime _ _, ⟨?_⟩, hgQ₂⟩
-        rw [Ideal.under_def, Ideal.comap_comap, show εr.toRingHom.comp (algebraMap R'' _) =
-          algebraMap R'' _ from
-          RingHom.ext hεr, ← Ideal.under_def]
-        exact Ideal.over_def Q₂ P''
+        exact ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₂ P'' ε, hgQ₂⟩
       · rintro Q₂ Q₃ - - h
         exact Ideal.comap_injective_of_surjective _ εr.surjective h
       · rintro Q₁ ⟨hQ₁, hQ₁P, hgQ₁⟩
         haveI := hQ₁
         haveI := hQ₁P
-        refine ⟨Q₁.comap εr.symm.toRingHom, ⟨Ideal.comap_isPrime _ _, ⟨?_⟩, ?_⟩, ?_⟩
-        · rw [Ideal.under_def, Ideal.comap_comap, show εr.symm.toRingHom.comp (algebraMap R'' _) =
-            algebraMap R'' _ from RingHom.ext hεr', ← Ideal.under_def]
-          exact Ideal.over_def Q₁ P''
+        refine ⟨Q₁.comap εr.symm.toRingHom,
+          ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₁ P'' ε.symm, ?_⟩, ?_⟩
         · show εr.symm (εr (idemJoin a₁ e₁)) ∈ Q₁
           rw [RingEquiv.symm_apply_apply]
           exact hgQ₁

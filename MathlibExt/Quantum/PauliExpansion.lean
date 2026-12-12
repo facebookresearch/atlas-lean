@@ -386,23 +386,13 @@ private theorem inner_sum_b {k : ℕ} (a u x : Fin k → ZMod 2) :
       have hmul : (-1 : ℂ) ^ ((b ⬝ᵥ u).val) * (-1 : ℂ) ^ ((b ⬝ᵥ x).val) =
           (-1 : ℂ) ^ ((b ⬝ᵥ (u + x)).val) := by
         rw [← neg_one_pow_zmod_add, hdot]
-      have hdot_eq : (-1 : ℂ) ^ ((b ⬝ᵥ (u + x)).val) =
-          (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) := by
-        have hdef : b ⬝ᵥ (u + x) = ∑ i, b i * (u + x) i := rfl
-        rw [hdef, neg_one_pow_sum_val]
-        have h2 : ∀ i : Fin k, (-1 : ℂ) ^ ((b i * (u + x) i).val) =
-            (-1 : ℂ) ^ (((u + x) i).val * (b i).val) := by
-          intro i
-          have hm : ∀ p q : ZMod 2, (p * q).val = p.val * q.val := by decide
-          rw [hm, mul_comm]
-        rw [Finset.prod_congr rfl (fun i _ => h2 i), ← Finset.prod_pow_eq_pow_sum]
       calc (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) * (-1 : ℂ) ^ ((b ⬝ᵥ u).val) *
             (-1 : ℂ) ^ ((b ⬝ᵥ x).val)
           = (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) *
             ((-1 : ℂ) ^ ((b ⬝ᵥ u).val) * (-1 : ℂ) ^ ((b ⬝ᵥ x).val)) := by ring
         _ = (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) * (-1 : ℂ) ^ ((b ⬝ᵥ (u + x)).val) := by rw [hmul]
         _ = (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) *
-            (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) := by rw [hdot_eq]
+            (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) := by rw [neg_one_pow_dot_val (u + x) b]
         _ = 1 := neg_one_pow_mul_self _
     simp only [h1]
     have hsum : (∑ _b : Fin k → ZMod 2, (1 : ℂ)) = (2 : ℂ) ^ k := by
@@ -602,6 +592,13 @@ private theorem entry_orth {k : ℕ} (v u y x : Fin k → ZMod 2) :
 /-- c_l = Tr(P_l H_j)/2^k (contract) -/
 noncomputable def pauliCoeff {k : ℕ} (A : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) (a b : Fin k → ZMod 2) : ℂ := Matrix.trace (hermPauli a b * A) / 2 ^ k
 
+/-- Summing `f a' b'` over all pairs of bitstrings `(a', b')` against the weight
+`if a = a' ∧ b = b' then r else 0` leaves the single term `f a b * r`. -/
+private theorem sum_sum_mul_ite_eq_pair {k : ℕ} (f : (Fin k → ZMod 2) → (Fin k → ZMod 2) → ℂ)
+    (a b : Fin k → ZMod 2) (r : ℂ) :
+    ∑ a', ∑ b', f a' b' * (if a = a' ∧ b = b' then r else 0) = f a b * r := by
+  simp [ite_and]
+
 /-- A4 reconstruction, per term (MNS: H_m = Σ_S c^m_S S) -/
 theorem sum_pauliCoeff_smul_hermPauli {k : ℕ} (A : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) : ∑ a, ∑ b, pauliCoeff A a b • hermPauli a b = A := by
   have hne : (2 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
@@ -644,7 +641,7 @@ theorem sum_pauliCoeff_smul_hermPauli {k : ℕ} (A : Matrix (Fin k → ZMod 2) (
   simp only [hswap3, ← Finset.mul_sum]
   have hinner : ∀ v u : Fin k → ZMod 2,
       (∑ a, ∑ b, (hermPauli a b v u * hermPauli a b y x) / 2 ^ k)
-      = (if v = x ∧ u = y then (1 : ℂ) else 0) := by
+      = (if x = v ∧ y = u then (1 : ℂ) else 0) := by
     intro v u
     have horth := entry_orth (k := k) v u y x
     have hdiv : (∑ a, ∑ b, (hermPauli a b v u * hermPauli a b y x) / 2 ^ k)
@@ -655,36 +652,10 @@ theorem sum_pauliCoeff_smul_hermPauli {k : ℕ} (A : Matrix (Fin k → ZMod 2) (
       exact (Finset.sum_div _ _ _).symm
     rw [hdiv, horth]
     by_cases hcon : v = x ∧ u = y
-    · rw [ite_eq_left hcon, ite_eq_left hcon, div_self hne]
-    · rw [ite_eq_right hcon, ite_eq_right hcon, zero_div]
+    · rw [ite_eq_left hcon, ite_eq_left ⟨hcon.1.symm, hcon.2.symm⟩, div_self hne]
+    · rw [ite_eq_right hcon, ite_eq_right (fun hh => hcon ⟨hh.1.symm, hh.2.symm⟩), zero_div]
   simp only [hinner]
-  have hfinal : (∑ v, ∑ u, A u v * (if v = x ∧ u = y then (1 : ℂ) else 0)) = A y x := by
-    have hinner2 : ∀ v : Fin k → ZMod 2, (∑ u, A u v * (if v = x ∧ u = y then (1 : ℂ) else 0))
-        = (if v = x then A y x else 0) := by
-      intro v
-      by_cases hv : v = x
-      · have hv' := hv.symm
-        subst hv'
-        have hcongr : ∀ u : Fin k → ZMod 2, A u x * (if x = x ∧ u = y then (1 : ℂ) else 0) =
-            (if u = y then A u x else 0) := by
-          intro u
-          by_cases hu : u = y
-          · subst hu; simp
-          · have hcond : ¬(x = x ∧ u = y) := fun hh => hu hh.2
-            rw [ite_eq_right hcond, ite_eq_right hu, mul_zero]
-        rw [Finset.sum_congr rfl (fun u _ => hcongr u)]
-        rw [Finset.sum_ite_eq' Finset.univ y (fun u => A u x)]
-        simp
-      · have h0 : (∑ u : Fin k → ZMod 2, A u v * (if v = x ∧ u = y then (1 : ℂ) else 0)) = 0 := by
-          apply Finset.sum_eq_zero
-          intro u _
-          have hcond : ¬(v = x ∧ u = y) := fun hh => hv hh.1
-          rw [ite_eq_right hcond, mul_zero]
-        rw [h0, ite_eq_right hv]
-    rw [Finset.sum_congr rfl (fun v _ => hinner2 v)]
-    rw [Finset.sum_ite_eq' Finset.univ x (fun _ => A y x)]
-    simp
-  exact hfinal
+  rw [sum_sum_mul_ite_eq_pair (fun v u => A u v) x y 1, mul_one]
 /-- uniqueness of coefficients -/
 theorem pauliCoeff_eq_of_sum_eq {k : ℕ} (A : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) (c : (Fin k → ZMod 2) → (Fin k → ZMod 2) → ℂ) (h : ∑ a, ∑ b, c a b • hermPauli a b = A) (a b : Fin k → ZMod 2) : c a b = pauliCoeff A a b := by
   unfold pauliCoeff
@@ -700,33 +671,7 @@ theorem pauliCoeff_eq_of_sum_eq {k : ℕ} (A : Matrix (Fin k → ZMod 2) (Fin k 
           = (if a = a' ∧ b = b' then (2 : ℂ) ^ k else 0) :=
         fun a' b' => trace_hermPauli_mul_hermPauli a b a' b'
       simp only [horth]
-      have hinner : ∀ a' : Fin k → ZMod 2,
-          (∑ b', c a' b' * (if a = a' ∧ b = b' then (2 : ℂ) ^ k else 0))
-          = (if a' = a then c a b * 2 ^ k else 0) := by
-        intro a'
-        by_cases ha' : a' = a
-        · cases ha'
-          have hcongr : ∀ b' : Fin k → ZMod 2,
-              c a b' * (if a = a ∧ b = b' then (2 : ℂ) ^ k else 0) =
-              (if b' = b then c a b' * 2 ^ k else 0) := by
-            intro b'
-            by_cases hb' : b' = b
-            · subst hb'; simp
-            · have hcond : ¬(a = a ∧ b = b') := by
-                intro hh; exact hb' (eq_comm.mp hh.2)
-              rw [ite_eq_right hcond, ite_eq_right hb', mul_zero]
-          rw [Finset.sum_congr rfl (fun b' _ => hcongr b')]
-          rw [Finset.sum_ite_eq' Finset.univ b (fun b' => c a b' * 2 ^ k)]
-          simp
-        · have h0 : (∑ b' : Fin k → ZMod 2, c a' b' * (if a = a' ∧ b = b' then (2 : ℂ) ^ k else 0)) = 0 := by
-            apply Finset.sum_eq_zero
-            intro b' _
-            have hcond : ¬(a = a' ∧ b = b') := fun hh => ha' (eq_comm.mp hh.1)
-            rw [ite_eq_right hcond, mul_zero]
-          rw [h0, ite_eq_right ha']
-      rw [Finset.sum_congr rfl (fun a' _ => hinner a')]
-      rw [Finset.sum_ite_eq' Finset.univ a (fun _ => c a b * 2 ^ k)]
-      simp
+      exact sum_sum_mul_ite_eq_pair c a b ((2 : ℂ) ^ k)
     exact hcollapse
   rw [hTr]
   field_simp
@@ -800,36 +745,6 @@ theorem sum_norm_sq_pauliCoeff {k : ℕ} (A : Matrix (Fin k → ZMod 2) (Fin k �
             * Matrix.trace (hermPauli a b * hermPauli a' b'))
           = (2 : ℂ) ^ k * ((‖pauliCoeff A a b‖ ^ 2 : ℝ) : ℂ) := by
       intro a b
-      have hinner : ∀ a' : Fin k → ZMod 2,
-          (∑ b', (star (pauliCoeff A a b) * pauliCoeff A a' b')
-            * (if a = a' ∧ b = b' then (2 : ℂ) ^ k else 0))
-          = (if a' = a then (2 : ℂ) ^ k * ((‖pauliCoeff A a b‖ ^ 2 : ℝ) : ℂ) else 0) := by
-        intro a'
-        by_cases ha' : a' = a
-        · cases ha'
-          have hcongr : ∀ b' : Fin k → ZMod 2,
-              (star (pauliCoeff A a b) * pauliCoeff A a b')
-              * (if a = a ∧ b = b' then (2 : ℂ) ^ k else 0) =
-              (if b' = b then (star (pauliCoeff A a b) * pauliCoeff A a b') * 2 ^ k else 0) := by
-            intro b'
-            by_cases hb' : b' = b
-            · subst hb'; simp
-            · have hcond : ¬(a = a ∧ b = b') := by
-                intro hh; exact hb' (eq_comm.mp hh.2)
-              rw [ite_eq_right hcond, ite_eq_right hb', mul_zero]
-          rw [Finset.sum_congr rfl (fun b' _ => hcongr b')]
-          rw [Finset.sum_ite_eq' Finset.univ b
-            (fun b' => (star (pauliCoeff A a b) * pauliCoeff A a b') * 2 ^ k)]
-          simp only [Finset.mem_univ, eq_self_iff_true, ite_true]
-          rw [star_mul_self_eq_norm_sq]
-          ring
-        · have h0 : (∑ b' : Fin k → ZMod 2, (star (pauliCoeff A a b) * pauliCoeff A a' b')
-              * (if a = a' ∧ b = b' then (2 : ℂ) ^ k else 0)) = 0 := by
-            apply Finset.sum_eq_zero
-            intro b' _
-            have hcond : ¬(a = a' ∧ b = b') := fun hh => ha' (eq_comm.mp hh.1)
-            rw [ite_eq_right hcond, mul_zero]
-          rw [h0, ite_eq_right ha']
       have hstep : (∑ a', ∑ b', (star (pauliCoeff A a b) * pauliCoeff A a' b')
             * Matrix.trace (hermPauli a b * hermPauli a' b'))
           = ∑ a', ∑ b', (star (pauliCoeff A a b) * pauliCoeff A a' b')
@@ -840,10 +755,10 @@ theorem sum_norm_sq_pauliCoeff {k : ℕ} (A : Matrix (Fin k → ZMod 2) (Fin k �
         intro b' _
         rw [horth a b a' b']
       rw [hstep]
-      rw [Finset.sum_congr rfl (fun a' _ => hinner a')]
-      rw [Finset.sum_ite_eq' Finset.univ a
-        (fun _ => (2 : ℂ) ^ k * ((‖pauliCoeff A a b‖ ^ 2 : ℝ) : ℂ))]
-      simp
+      rw [sum_sum_mul_ite_eq_pair (fun a' b' => star (pauliCoeff A a b) * pauliCoeff A a' b') a b
+        ((2 : ℂ) ^ k)]
+      rw [star_mul_self_eq_norm_sq]
+      ring
     have hexpand : Matrix.trace (Matrix.conjTranspose A * A)
         = ∑ a, ∑ b, ∑ a', ∑ b', (star (pauliCoeff A a b) * pauliCoeff A a' b')
           * Matrix.trace (hermPauli a b * hermPauli a' b') := by
