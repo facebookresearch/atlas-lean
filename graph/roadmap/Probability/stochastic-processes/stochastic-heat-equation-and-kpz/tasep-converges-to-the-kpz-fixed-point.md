@@ -12,11 +12,11 @@ be the 1:2:3 rescaled height function of TASEP. Let $h_0 \in \mathrm{UC}$, and c
 
 ## Depends on
 
-- [KPZ fixed point](kpz-fixed-point.md)
+- [KPZ fixed point](fixed-point-transition-data/kpz-fixed-point.md)
 
 ## Proof depends on
 
-- [KPZ fixed point](kpz-fixed-point.md)
+- [KPZ fixed point](fixed-point-transition-data/kpz-fixed-point.md)
 - [Johansson's theorem: Tracy–Widom fluctuations of exponential last-passage percolation](../interacting-particle-systems/johansson-exponential-last-passage-tracy-widom.md)
 
 ## Expansion
