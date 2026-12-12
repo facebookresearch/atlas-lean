@@ -10,7 +10,7 @@ The number of cones $k$ decides whether incoming-edge pruning preserves uniforml
 By cone count $k$:
 
 - Odd $k\ge3$: no uniform bound, by the [odd-count counterexamples](../odd-yao-yao-nonspanner-proof/odd-yao-yao-nonspanner-theorem.md), whose sectors contain their ending ray.
-- $k\le5$: Damian, Iacono and Winslow ([*Spanning Properties of Theta–Theta-6*](https://doi.org/10.1007/s00373-020-02135-2), Graphs and Combinatorics 36 (2020), §6), whose $k$ is at least $2$, write that previous results show $YY_k$ is not a spanner for $k\le5$; their introduction credits $k=4$ to Damian, Molla and Pinciu (EuroCG 2009) and $k=5$ to Barba et al. (Journal of Computational Geometry, 2015).
+- $2\le k\le5$: Damian, Iacono and Winslow ([*Spanning Properties of Theta–Theta-6*](https://doi.org/10.1007/s00373-020-02135-2), Graphs and Combinatorics 36 (2020), §6) write that previous results show that $YY_k$ is not a spanner for $k\le5$ (their $k$ is at least $2$). Their introduction credits $k=4$ to Damian, Molla and Pinciu (EuroCG 2009) and $k=5$ to Barba et al. (Journal of Computational Geometry, 2015).
 - $k=6$: no uniform bound, even for points in convex position ([six cones](six-cone-yao-yao-nonspanner.md)).
 - $k=30$: the same paper's introduction credits M. Damian (*Cone-based spanners of constant degree*, Computational Geometry 68 (2018), 48–61) with a spanning ratio of $16.76$ for $YY_{30}$.
 - $k=6m$ with $m\ge6$: a uniform bound ([multiples of six](multiple-of-six-yao-yao-spanners.md)).
