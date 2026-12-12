@@ -10,4 +10,7 @@ Schramm's conformal-invariance and domain-Markov characterization of $\mathrm{SL
 - [Locality of $\mathrm{SLE}_6$](sle6-locality.md)
 - [Restriction property of $\mathrm{SLE}_{8/3}$](sle-restriction-property.md)
 - [Beffara's theorem on the Hausdorff dimension of $\mathrm{SLE}_\kappa$](beffara-hausdorff-dimension-of-sle.md)
-- [Schramm–Sheffield coupling of $\mathrm{SLE}_4$ as a GFF level line](sle-gff-coupling-level-lines.md)
+- [Harmonic-mean covariance along chordal SLE4](sle4-harmonic-mean-covariance.md)
+- [Local sets of the continuum Gaussian free field](continuum-gff-local-sets.md)
+- [Conditional GFF law along chordal SLE4](sle4-conditional-gff-coupling.md)
+- [The Gaussian free field determines its SLE4 level line](sle4-level-line-determined-by-gff.md)
