@@ -172,9 +172,6 @@ def_wanted dg_module_diagram_projective_replacement (k : Type u) [Field k]
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
 
-/-- The source coproduct has its exact object set, fully faithful inclusions and zero cross Hom. -/
-def_wanted dg_category_coproduct (k : Type u) [Field k] (A B : DGCat k) : DGCoproductModel A B
-
 /-- The combined DG functor is fixed on both actual coproduct inclusions. -/
 def_wanted dg_category_coproduct_functor (k : Type u) [Field k] (A B X : DGCat k)
     (P : DGCoproductModel A B) (f : A ⟶ X) (g : B ⟶ X) : CoproductFunctorModel P f g
