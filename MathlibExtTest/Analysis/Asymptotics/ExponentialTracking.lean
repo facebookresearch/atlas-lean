@@ -14,10 +14,10 @@ import Mathlib.Tactic.Positivity
 
 open Asymptotics
 
-example : ExpConverges (fun t i => Real.exp (-(((i : Fin 2) : ℕ) + 1 : ℝ) * t))
+example : ExpConverges (fun t i => Real.exp (-((((i : Fin 2) : ℕ) + 1 : ℝ) * t)))
     (fun _ => (0 : ℝ)) := by
   apply expConverges_pi_iff.2
   intro i
   refine ⟨1, one_pos, (i : ℕ) + 1, by positivity, ?_⟩
   intro t _
-  simp [Real.dist_eq, abs_of_pos (Real.exp_pos _), neg_mul]
+  simp only [Real.dist_eq, sub_zero, abs_of_pos (Real.exp_pos _), one_mul, le_refl]
