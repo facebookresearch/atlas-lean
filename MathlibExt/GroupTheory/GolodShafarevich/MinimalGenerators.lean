@@ -28,8 +28,8 @@ namespace MathlibExt.GroupTheory.GolodShafarevich
 
 open MonoidAlgebra
 
-/-- **Proper subgroups of a finite `p`-group are killed by a character.** Let `Q` be a finite
-`p`-group and `H` a proper subgroup. Then there is a nontrivial homomorphism
+/-- **Proper subgroups of a finite `p`-group are killed by a character.** Let `p` be a prime, `Q`
+a finite `p`-group and `H` a proper subgroup. Then there is a nontrivial homomorphism
 `χ : Q →* Multiplicative (ZMod p)` whose kernel contains `H`. -/
 theorem exists_ne_one_le_ker_of_ne_top {p : ℕ} [hp : Fact p.Prime] {Q : Type*} [Group Q]
     [Finite Q] (hQ : IsPGroup p Q) {H : Subgroup Q} (hH : H ≠ ⊤) :
@@ -55,7 +55,7 @@ theorem exists_ne_one_le_ker_of_ne_top {p : ℕ} [hp : Fact p.Prime] {Q : Type*}
   · rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       (QuotientGroup.eq_one_iff x).2 (hHM hx), map_one]
 
-variable {k : Type*} [Field k] {G : Type*} [Group G]
+variable {k : Type*} [CommRing k] {G : Type*} [Group G]
 
 /-- The linear extension `k[G] → k` of a homomorphism `χ` from `G` to the additive group
 of `k`. -/
@@ -87,7 +87,7 @@ variable {ι : Type*} [Fintype ι]
 each `j` some homomorphism `χ : G →* Multiplicative k` sends every `g i` with `i ≠ j` to `1` and
 `g j` to an element other than `1`. Then every `x` in the kernel of `relMap g` has all its entries
 in the augmentation ideal. -/
-theorem relKer_le_augPowPi_one (g : ι → G)
+theorem relKer_le_augPowPi_one [NoZeroDivisors k] (g : ι → G)
     (hχ : ∀ j, ∃ χ : G →* Multiplicative k, (∀ i, i ≠ j → χ (g i) = 1) ∧ χ (g j) ≠ 1) :
     relKer (k := k) g ≤ augPowPi k ι 1 := by
   intro x hx

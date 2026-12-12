@@ -12,16 +12,16 @@ public import Mathlib
 /-!
 # The augmentation filtration of a group algebra
 
-For a field `k` and a group `G`, let `I ⊆ k[G]` be the augmentation ideal, the kernel of the
-augmentation `k[G] → k` sending every group element to `1`. This file sets up the objects used
-in the proof of the Golod–Shafarevich inequality:
+For a commutative ring `k` and a group `G`, let `I ⊆ k[G]` be the augmentation ideal, the
+kernel of the augmentation `k[G] → k` sending every group element to `1`. This file sets up the
+objects used in the proof of the Golod–Shafarevich inequality:
 
-* `augIdeal k G`: the augmentation ideal, as a `k`-subspace of `k[G]`;
+* `augIdeal k G`: the augmentation ideal, as a `k`-submodule of `k[G]`;
 * `augPow k G n`: the `n`-th term `Iⁿ` of the augmentation filtration (with `augPow k G 0 = ⊤`);
 * `relMap g`: for a family `g : ι → G`, the left `k[G]`-linear map `k[G]^ι → k[G]` sending
   the `i`-th basis vector to `g i - 1`;
 * `relKer g` and `relKerGen g`: its kernel `K`, and the span of the elements `h • x - x` with
-  `h ∈ G` and `x ∈ K` (the subspace `I K`).
+  `h ∈ G` and `x ∈ K`, which is the submodule `I K` (`relKerGen_eq_span_smul`).
 
 When `g` generates `G`, the image of `relMap g` is `I`, and it maps `Iⁿ k[G]^ι` onto `Iⁿ⁺¹`.
 -/
@@ -32,13 +32,13 @@ namespace MathlibExt.GroupTheory.GolodShafarevich
 
 open MonoidAlgebra Submodule
 
-variable {k : Type*} [Field k] {G : Type*} [Group G]
+variable {k : Type*} [CommRing k] {G : Type*} [Group G]
 
 section Augmentation
 
 variable (k G) in
 /-- The augmentation ideal of the group algebra `k[G]`: the kernel of the augmentation
-`k[G] → k`, which sends every element of `G` to `1`, viewed as a `k`-subspace of `k[G]`. -/
+`k[G] → k`, which sends every element of `G` to `1`, viewed as a `k`-submodule of `k[G]`. -/
 noncomputable def augIdeal : Submodule k (MonoidAlgebra k G) :=
   LinearMap.ker (MonoidAlgebra.lift k k G 1).toLinearMap
 
@@ -59,10 +59,11 @@ theorem mul_mem_augIdeal_right {x : MonoidAlgebra k G} (hx : x ∈ augIdeal k G)
   rw [mem_augIdeal] at hx ⊢
   rw [map_mul, hx, zero_mul]
 
-theorem one_notMem_augIdeal : (1 : MonoidAlgebra k G) ∉ augIdeal k G := by
+theorem one_notMem_augIdeal [Nontrivial k] : (1 : MonoidAlgebra k G) ∉ augIdeal k G := by
   simp [mem_augIdeal]
 
-/-- Every element of `k[G]` differs from a scalar by a combination of the elements `h - 1`. -/
+/-- For every `x : k[G]`, the element `x - ε x • 1`, where `ε` is the augmentation, is a
+`k`-linear combination of the elements `h - 1` with `h ∈ G`. -/
 theorem sub_algebraMap_mem_span (x : MonoidAlgebra k G) :
     x - algebraMap k (MonoidAlgebra k G) (MonoidAlgebra.lift k k G 1 x) ∈
       span k (Set.range fun h : G => of k G h - 1) := by
@@ -91,7 +92,7 @@ end Augmentation
 section Filtration
 
 variable (k G) in
-/-- The `n`-th term of the augmentation filtration of `k[G]`: the `k`-subspace `Iⁿ k[G]`, where
+/-- The `n`-th term of the augmentation filtration of `k[G]`: the `k`-submodule `Iⁿ k[G]`, where
 `I` is the augmentation ideal. It is `Iⁿ` for `n ≥ 1` and all of `k[G]` for `n = 0`. -/
 noncomputable def augPow (n : ℕ) : Submodule k (MonoidAlgebra k G) :=
   augIdeal k G ^ n * ⊤
@@ -156,7 +157,7 @@ section RelMap
 variable {ι : Type*}
 
 variable (k ι) in
-/-- The `k`-subspace `Iⁿ k[G]^ι` of `k[G]^ι`: the families all of whose entries lie in
+/-- The `k`-submodule `Iⁿ k[G]^ι` of `k[G]^ι`: the families all of whose entries lie in
 `augPow k G n`. -/
 noncomputable def augPowPi (n : ℕ) : Submodule k (ι → MonoidAlgebra k G) :=
   Submodule.pi Set.univ fun _ : ι => augPow k G n
@@ -248,7 +249,7 @@ theorem map_relMap_augPowPi (g : ι → G) (hg : Subgroup.closure (Set.range g) 
     refine ⟨x • z, mem_augPowPi.2 fun i => ?_, relMap_smul g x z⟩
     simpa [augPow] using mul_mem_mul hx (mem_top : z i ∈ ⊤)
 
-/-- The kernel `K` of `relMap g`: the relation module of the family `g`. -/
+/-- The kernel `K` of `relMap g`: the families `x` with `∑ i, x i * (g i - 1) = 0`. -/
 noncomputable abbrev relKer (g : ι → G) : Submodule k (ι → MonoidAlgebra k G) :=
   LinearMap.ker (relMap g)
 
@@ -257,8 +258,9 @@ theorem smul_mem_relKer (g : ι → G) (a : MonoidAlgebra k G) {x : ι → Monoi
   rw [LinearMap.mem_ker] at hx ⊢
   rw [relMap_smul, hx, mul_zero]
 
-/-- The `k`-span of the elements `h • x - x` of `k[G]^ι` with `h ∈ G` and `x` in the kernel of
-`relMap g`; it is the subspace `I K` of `K = ker (relMap g)`. -/
+/-- The `k`-span of the elements `h • x - x` of `k[G]^ι` with `h ∈ G` and `x` in the kernel `K`
+of `relMap g`. By `relKerGen_eq_span_smul` it is the submodule `I K` spanned by the `a • x` with
+`a` in the augmentation ideal `I` and `x ∈ K`. -/
 noncomputable def relKerGen (g : ι → G) : Submodule k (ι → MonoidAlgebra k G) :=
   span k {y | ∃ h : G, ∃ x ∈ relKer (k := k) g, y = of k G h • x - x}
 
@@ -266,6 +268,28 @@ theorem relKerGen_le (g : ι → G) : relKerGen (k := k) g ≤ relKer g := by
   refine span_le.2 ?_
   rintro _ ⟨h, x, hx, rfl⟩
   exact sub_mem (smul_mem_relKer g _ hx) hx
+
+/-- `relKerGen g` is the submodule `I K`: the `k`-span of the elements `a • x` with `a` in the
+augmentation ideal and `x` in the kernel `K` of `relMap g`. -/
+theorem relKerGen_eq_span_smul (g : ι → G) :
+    relKerGen (k := k) g =
+      span k {y | ∃ a ∈ augIdeal k G, ∃ x ∈ relKer (k := k) g, y = a • x} := by
+  apply le_antisymm
+  · refine span_le.2 ?_
+    rintro _ ⟨h, x, hx, rfl⟩
+    refine subset_span ⟨of k G h - 1, of_sub_one_mem_augIdeal h, x, hx, ?_⟩
+    rw [sub_smul, one_smul]
+  · refine span_le.2 ?_
+    rintro _ ⟨a, ha, x, hx, rfl⟩
+    rw [augIdeal_eq_span] at ha
+    induction ha using Submodule.span_induction with
+    | mem b hb =>
+      obtain ⟨h, rfl⟩ := hb
+      rw [sub_smul, one_smul]
+      exact subset_span ⟨h, x, hx, rfl⟩
+    | zero => rw [zero_smul]; exact zero_mem _
+    | add b c _ _ hb hc => rw [add_smul]; exact add_mem hb hc
+    | smul c b _ hb => rw [smul_assoc]; exact smul_mem _ c hb
 
 end RelMap
 

@@ -14,12 +14,14 @@ public import MathlibExt.GroupTheory.GolodShafarevich.Augmentation
 
 Let `G` be a finite group, `k` a field, `g : ι → G` a generating family, `φ = relMap g` and
 `K = ker φ`. Suppose every element of `K` has its entries in the augmentation ideal `I`, and that
-`l : Fin m → k[G]^ι` are elements of `K` which span `K` modulo `I K` (the subspace `relKerGen g`).
+`l : Fin m → k[G]^ι` are elements of `K` which span `K` modulo `I K` (the subspace
+`relKerGen g`).
 Writing `b n = dim_k (k[G] / Iⁿ)` (as `finrank k[G] - finrank Iⁿ`), this file proves
 `d * b (n + 1) + b 1 ≤ b (n + 2) + m * b n`, where `d` is the cardinality of `ι`.
 
-Since `φ` maps `Iⁿ⁺¹ k[G]^ι` onto `Iⁿ⁺²` with kernel `K ∩ Iⁿ⁺¹ k[G]^ι`, the left side is the
-dimension of the image of `K` in `k[G]^ι / Iⁿ⁺¹ k[G]^ι`. That image lies in the image of the
+Since `φ` maps `Iⁿ⁺¹ k[G]^ι` onto `Iⁿ⁺²` with kernel `K ∩ Iⁿ⁺¹ k[G]^ι`, and `φ` maps `k[G]^ι`
+onto `I` with kernel `K`, the image of `K` in `k[G]^ι / Iⁿ⁺¹ k[G]^ι` has dimension
+`d * b (n + 1) + b 1 - b (n + 2)`. That image lies in the image of the
 `k[G]`-span of the `l j`, because `K ⊆ span l + I K` gives `K ⊆ (k[G]-span of l) + Iⁿ⁺¹ k[G]^ι`;
 and the map `k[G]^m → k[G]^ι / Iⁿ⁺¹ k[G]^ι`, `e_j ↦ l j`, kills `Iⁿ k[G]^m` since each `l j` lies
 in `I k[G]^ι`.
@@ -71,7 +73,8 @@ section Pi
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The dimension of `Iⁿ k[G]^ι` is `|ι|` times the dimension of `Iⁿ`. -/
+/-- For a finite group `G`, the dimension of `Iⁿ k[G]^ι` is `|ι|` times the dimension
+of `Iⁿ`. -/
 theorem finrank_augPowPi [Finite G] (n : ℕ) :
     finrank k (augPowPi k ι n : Submodule k (ι → MonoidAlgebra k G)) =
       Fintype.card ι * finrank k (augPow k G n) := by
@@ -92,7 +95,7 @@ theorem finrank_augPowPi [Finite G] (n : ℕ) :
   simp
 
 omit [Group G] in
-theorem finrank_pi_monoidAlgebra [Finite G] :
+private theorem finrank_pi_monoidAlgebra [Finite G] :
     finrank k (ι → MonoidAlgebra k G) = Fintype.card ι * finrank k (MonoidAlgebra k G) := by
   rw [Module.finrank_pi_fintype]
   simp

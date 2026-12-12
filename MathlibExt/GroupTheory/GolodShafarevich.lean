@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-leanprover/lean-eval at commit 38361be884302c7edce1908c4aef8296eb2cb27e, module
-`LeanEval.GroupTheory.GolodShafarevich`, problem `golod_shafarevich_inequality` (manifest
+`LeanEval/GroupTheory/GolodShafarevich.lean` (leanprover/lean-eval, commit
+38361be884302c7edce1908c4aef8296eb2cb27e), problem `golod_shafarevich_inequality` (manifest
 `manifests/problems/golod_shafarevich_inequality.toml`, rev 1, submitter Kim Morrison, status
 archived), distributed under the Apache License, Version 2.0 (the "License"). You may obtain a
 copy of the License at https://www.apache.org/licenses/LICENSE-2.0. Unless required by applicable
@@ -20,9 +20,10 @@ for the specific language governing permissions and limitations under the Licens
 ships no `NOTICE` file.
 
 The adapted portions are `generatorRank`, `trivialZModpRep`, `relationRank` and the statement of
-`golod_shafarevich_inequality`. ATLAS placed these declarations in the namespace below, recorded
-the theorem as a wanted statement, and subsequently moved the declarations to this module and
-supplied the proof. Mathematical statements are unchanged.
+`golod_shafarevich_inequality`; the definitions there follow `ErdosUnitDistance.Defs.ProPGroups`
+of https://github.com/logical-intelligence/erdos-unit-distance. ATLAS placed these declarations
+in the namespace below, recorded the theorem as a wanted statement, and subsequently moved the
+declarations to this module and supplied the proof. Mathematical statements are unchanged.
 -/
 module
 
@@ -46,10 +47,16 @@ d(Q) ^ 2 < 4 r(Q),
 where `d(Q)` is the generator rank (minimal size of a generating set) and `r(Q)` is the relation
 rank (`𝔽_p`-dimension of `H²(Q; 𝔽_p)`).
 
-The two helper definitions `generatorRank` and `relationRank` below fix the meaning of `d(Q)`
-and `r(Q)`. A finite `p`-group is viewed as a topological group with the discrete topology, so
-that topological generation agrees with ordinary generation and continuous cohomology agrees with
-ordinary group cohomology.
+The helper definitions `generatorRank`, `trivialZModpRep` and `relationRank` below fix the
+meaning of `d(Q)` and `r(Q)`. A finite `p`-group is viewed as a topological group with the
+discrete topology, so that topological generation agrees with ordinary generation and continuous
+cohomology agrees with ordinary group cohomology. These definitions follow
+`ErdosUnitDistance.Defs.ProPGroups`.
+
+This is one of the two external inputs of Logical Intelligence's formalization of the disproof of
+Erdős's unit-distance conjecture
+(<https://github.com/logical-intelligence/erdos-unit-distance>,
+`Hyp_GolodShafarevichInequality`), where it is taken as a hypothesis.
 
 ## Proof
 

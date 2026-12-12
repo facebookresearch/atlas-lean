@@ -20,6 +20,7 @@ open MathlibExt.GroupTheory.GolodShafarevich MonoidAlgebra
 #check @relKer_le_augPowPi_one
 #check @exists_ne_one_le_ker_of_ne_top
 #check @sq_lt_four_mul_of_recurrence
+#check @relKerGen_eq_span_smul
 
 /-- Each `g - 1` lies in the augmentation ideal, and `1` does not. -/
 example {k G : Type*} [Field k] [Group G] (g : G) :
@@ -36,6 +37,51 @@ example {k G : Type*} [Field k] [Group G] (n : ℕ) :
 example {k G : Type*} [Field k] [Group G] [Fintype G] :
     LinearMap.range (relMap (k := k) (id : G → G)) = augIdeal k G :=
   range_relMap _ (by simp)
+
+/-- `relKerGen g` lies in the kernel of `relMap g` and is the submodule `I K`. -/
+example {k G ι : Type*} [CommRing k] [Group G] [Fintype ι] (g : ι → G) :
+    relKerGen (k := k) g ≤ relKer g ∧
+      relKerGen (k := k) g =
+        Submodule.span k {y | ∃ a ∈ augIdeal k G, ∃ x ∈ relKer (k := k) g, y = a • x} :=
+  ⟨relKerGen_le g, relKerGen_eq_span_smul g⟩
+
+/-- A generating family maps `Iⁿ k[G]^ι` onto `Iⁿ⁺¹`. -/
+example {k G ι : Type*} [CommRing k] [Group G] [Fintype ι] (g : ι → G)
+    (hg : Subgroup.closure (Set.range g) = ⊤) (n : ℕ) :
+    (augPowPi k ι n).map (relMap g) = augPow k G (n + 1) :=
+  map_relMap_augPowPi g hg n
+
+/-- The dimension of `Iⁿ k[G]^ι` for a finite group `G`. -/
+example {k G ι : Type*} [Field k] [Group G] [Finite G] [Fintype ι] (n : ℕ) :
+    Module.finrank k (augPowPi k ι n : Submodule k (ι → MonoidAlgebra k G)) =
+      Fintype.card ι * Module.finrank k (augPow k G n) :=
+  finrank_augPowPi n
+
+/-- The linear extension of a character `χ` sends `a * (g - 1)` to `ε a * χ g`; on `g - 1` itself
+it gives `χ g`. -/
+example {k G : Type*} [CommRing k] [Group G] (χ : G →* Multiplicative k) (g : G) :
+    charExt χ (of k G g - 1) = Multiplicative.toAdd (χ g) := by
+  simpa using charExt_mul_of_sub_one χ 1 g
+
+/-- In `𝔽₂[C₂]` the square of the augmentation ideal vanishes, as `(g - 1)² = g² - 1 = 0`. -/
+example : augPow (ZMod 2) (Multiplicative (ZMod 2)) 2 = ⊥ := by
+  rw [augPow_succ_eq, pow_one, augIdeal_eq_span, Submodule.span_mul_span, Submodule.span_eq_bot]
+  rintro _ ⟨_, ⟨x, rfl⟩, _, ⟨y, rfl⟩, rfl⟩
+  dsimp only
+  have h2 : ∀ z : Multiplicative (ZMod 2), z = 1 ∨ z = Multiplicative.ofAdd 1 := by decide
+  have h2A : (2 : MonoidAlgebra (ZMod 2) (Multiplicative (ZMod 2))) = 0 := by
+    rw [← map_ofNat (algebraMap (ZMod 2) (MonoidAlgebra (ZMod 2) (Multiplicative (ZMod 2)))) 2,
+      show (OfNat.ofNat 2 : ZMod 2) = 0 by decide, map_zero]
+  have hof : of (ZMod 2) (Multiplicative (ZMod 2)) (Multiplicative.ofAdd 1) *
+      of (ZMod 2) (Multiplicative (ZMod 2)) (Multiplicative.ofAdd 1) = 1 := by
+    rw [← map_mul, show Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 by decide,
+      MonoidHom.map_one]
+  rcases h2 x with rfl | rfl
+  · simp only [MonoidHom.map_one, sub_self, zero_mul]
+  rcases h2 y with rfl | rfl
+  · simp only [MonoidHom.map_one, sub_self, mul_zero]
+  linear_combination
+    hof + (1 - of (ZMod 2) (Multiplicative (ZMod 2)) (Multiplicative.ofAdd 1)) * h2A
 
 /-- The sequence `0, 1, 2, 2, 2, …` satisfies the recurrence with `d = m = 1`, consistent with
 `1 ^ 2 < 4 * 1`. -/
