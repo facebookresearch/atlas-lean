@@ -17,7 +17,8 @@ a set in $\mathcal{F}$ has at most one child, that is, when $m_{\mathcal{F}} = 1
 
 ## Proof depends on
 
-- [Memory requirements of Muller games](memory-requirements-of-muller-games.md)
+- [The Zielonka memory bound for Eve in Muller games](muller-memory-upper-bound.md)
+- [Sharpness of the Muller memory bound](sharpness-of-the-muller-memory-bound.md)
 
 ## Sources
 
