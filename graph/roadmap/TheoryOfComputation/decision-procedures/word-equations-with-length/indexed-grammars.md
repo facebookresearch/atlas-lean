@@ -22,9 +22,9 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. The definition is, in the source's words, "a slight variation" of the one in Hopcroft and Ullman (1979). Example 9 of the source is the grammar with $N = \{S, R, U, V, W, A, B\}$, $I = \{f, g, \bot\}$, $T = \{a, b\}$ and productions $S \to R\bot$, $R \to Rf$, $R \to Rg$, $R \to UU$, $Uf \to V$, $V \to UA$, $Ug \to W$, $W \to UB$, $A \to a$, $B \to b$, $U\bot \to E$, $E \to \varepsilon$, which generates $\{ww \mid w \in \{a, b\}^*\}$.
+The source's claims beyond the statement above. "The following definition is a slight variation of the one from [41]", Hopcroft and Ullman, *Introduction to Automata Theory, Languages and Computation*, Addison-Wesley, 1979 (Ciobanu and Zetzsche, Section 2, "Indexed languages").
 
 ## Sources
 
 - Alfred V. Aho, "Indexed grammars — an extension of context-free grammars", *Journal of the ACM* 15(4) (1968), 647–671, <https://doi.org/10.1145/321479.321488>: the introduction of indexed grammars; its exact formulation was not read.
-- Laura Ciobanu and Georg Zetzsche, "Slice closures of indexed languages and word equations with counting constraints", 39th Annual ACM/IEEE Symposium on Logic in Computer Science (LICS 2024), 2024, <https://doi.org/10.1145/3661814.3662134>; read as the authors' preprint arXiv:2405.07911v1, Section 2 ("Indexed languages"): the definition used here and Example 9.
+- Laura Ciobanu and Georg Zetzsche, "Slice closures of indexed languages and word equations with counting constraints", 39th Annual ACM/IEEE Symposium on Logic in Computer Science (LICS 2024), 2024, <https://doi.org/10.1145/3661814.3662134>; read as the authors' preprint arXiv:2405.07911v1, Section 2 ("Indexed languages"): the definition used here.
