@@ -27,6 +27,10 @@ $$
 \varepsilon:=\frac{E_T}{K_M+E_T}\cdot\frac{K}{\varphi}.
 $$
 
+## Remarks
+
+The source's claims beyond the statement above. In the abstract of the published article, Eilertsen, Tyczynska and Schnell write that they "derive the appropriate “$\varepsilon$” whose magnitude regulates the validity of the QSS reduction employed in the reported experimental procedures", that "[t]he phase plane exhibits a dynamic transcritical bifurcation point in a particular singular limit", and that "[t]he existence of such a bifurcation is relevant because the critical manifold loses normal hyperbolicity and classical Fenichel theory is inapplicable".
+
 ## Sources
 
 - Justin Eilertsen, Malgorzata Anna Tyczynska and Santiago Schnell, "Hunting $\varepsilon$: The Origin and Validity of Quasi-Steady-State Reductions in Enzyme Kinetics", *SIAM Journal on Applied Dynamical Systems* 20 (2021), 2450–2481, <https://doi.org/10.1137/20m135073x>. Preprint version: arXiv:2109.03957 (2021), Section 2 (mass-action equations and conservation laws), Section 4 (Proposition 1, Eq. (epsL)), Section 5 (Proposition 2), <https://doi.org/10.48550/arXiv.2109.03957>.

@@ -8,6 +8,7 @@ Arithmetic of finite groups through orders: cyclic numbers and groups of a given
 - [Element orders of extensions of projective linear groups](element-orders-of-extensions-of-projective-linea/README.md)
 - [Finite groups with the same spectrum](finite-groups-with-the-same-spectrum/README.md)
 - [Groups of order 10](groups-of-order-10/README.md)
+- [A group of order 99 is the direct product of its Sylow subgroups](groups-of-order-ninety-nine.md)
 - [Isospectral finite simple groups](isospectral-finite-simple-groups/README.md)
 - [Number of groups with a given spectrum](number-of-groups-with-a-given-spectrum/README.md)
 - [Order-divisibility bijections onto cyclic groups](order-divisibility-bijections-onto-cyclic-groups/README.md)

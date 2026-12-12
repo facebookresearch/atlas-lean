@@ -1,7 +1,7 @@
-# `ϑ_τ` through the Riemann theta function
+# $\vartheta_\tau$ through the Riemann theta function
 
-For `τ ∈ 𝔖_g`,
-`ϑ_τ(z) = det(2y)^{1/4} exp(π/2 ᵗz y⁻¹ z) θ(τ, z)`.
+For $\tau \in \mathfrak S_g$,
+$\vartheta_\tau(z) = \det(2y)^{1/4} \exp(\pi/2 {}^t z y^{-1} z) \theta(\tau, z)$.
 
 ## Sources
 

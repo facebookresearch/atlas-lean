@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85.15 91.20" role="img" aria-label="ATLAS">
+  <title>ATLAS</title>
+  <style>.e{stroke:#ffffff;stroke-width:5.8;stroke-linecap:round;fill:none} .n{fill:#ffffff} .q{stroke:#5aa0ff;stroke-width:5.8;fill:none} .box{stroke-width:5.2;stroke-linejoin:miter}</style>
+  <line x1="9.60" y1="9.60" x2="40.78" y2="27.60" class="e"/>
+  <line x1="9.60" y1="45.60" x2="9.60" y2="81.60" class="e"/>
+  <line x1="9.60" y1="45.60" x2="40.78" y2="27.60" class="e"/>
+  <line x1="9.60" y1="81.60" x2="40.78" y2="63.60" class="e"/>
+  <line x1="40.78" y1="27.60" x2="40.78" y2="63.60" class="e"/>
+  <line x1="40.78" y1="63.60" x2="62.35" y2="51.14" class="q" stroke-linecap="butt"/>
+  <circle cx="9.60" cy="9.60" r="8.60" class="n"/>
+  <circle cx="9.60" cy="45.60" r="8.60" class="n"/>
+  <circle cx="9.60" cy="81.60" r="8.60" class="n"/>
+  <circle cx="40.78" cy="27.60" r="8.60" class="n"/>
+  <circle cx="40.78" cy="63.60" r="8.60" class="n"/>
+  <rect x="62.35" y="36.00" width="19.20" height="19.20" rx="1.4" class="q box"/>
+</svg>

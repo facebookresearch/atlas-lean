@@ -13,7 +13,7 @@ Let $A\subset\mathbb R^d$ be a finite point configuration. The graph of regular 
 
 ## Remarks
 
-The restriction to regular triangulations is essential to the scope of the theorem. It does not answer either of the [questions about the full three-dimensional flip graph](geometric-tetrahedral-flip-graph-connectivity.md).
+The restriction to regular triangulations is essential to the scope of the theorem. It does not answer either of the [questions about the full three-dimensional flip graph](full-tetrahedral-flip-graph/README.md).
 
 ## Sources
 

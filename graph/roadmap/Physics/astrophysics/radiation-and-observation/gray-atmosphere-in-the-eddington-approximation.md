@@ -1,6 +1,6 @@
 # Temperature of a gray atmosphere in the Eddington approximation
 
-Let $\tau \ge 0$ be the gray optical depth measured inward from the surface, and let $J, H, K : [0, \infty) \to \mathbb R$ (the mean intensity and its first and second angular moments) be continuously differentiable and $S : [0, \infty) \to \mathbb R$ (the source function) continuous. Suppose they satisfy the moment equations
+Let $\tau \ge 0$ be the gray optical depth measured inward from the surface, and let $J, H, K : [0, \infty) \to \mathbb R$ (the zeroth, first and second angular moments of the radiation intensity, respectively) be continuously differentiable and $S : [0, \infty) \to \mathbb R$ (the source function) continuous. Suppose they satisfy the moment equations
 
 $$\frac{dH}{d\tau} = J - S, \qquad \frac{dK}{d\tau} = H,$$
 

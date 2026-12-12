@@ -46,6 +46,7 @@ imports `WantedExt`.
 
 `WantedExt` follows [WantedExt/README.md](../../WantedExt/README.md), and
 `PhyslibExt` Physlib's conventions ([Coding style](code-style.md#coding-style)).
+A pull request leaves nothing it proves in `WantedExt`, under any name.
 
 ## Mathematical faithfulness
 
