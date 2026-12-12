@@ -178,7 +178,9 @@ private theorem gain_deriv {v : ℝ} (hv : 0 ≤ v) : HasDerivAt gain (gainSlope
   have h := (hasDerivAt_const v (5 : ℝ)).fun_div
     ((((hasDerivAt_id' v).fun_pow 5).const_mul 2).const_add 3)
     (show 3 + 2 * v ^ 5 ≠ 0 by positivity)
-  convert h using 1
+  unfold gain gainSlope
+  apply h.congr_deriv
+  norm_num
   ring
 
 private theorem gainSlope_bound {v : ℝ} (hv : 0 ≤ v) :
