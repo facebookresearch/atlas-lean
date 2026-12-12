@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Databases.RelationalAlgebra
 public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Positive algebra of K-relations
@@ -162,6 +163,39 @@ coefficients at its restrictions. These restrictions agree on every shared attri
     (positiveAlgebra A D K).join r s t = r (onSubheading Finset.subset_union_left t) *
       s (onSubheading Finset.subset_union_right t) := rfl
 
+/-- Over a commutative semiring, natural join distributes over union in its right input when
+the two alternatives share a heading. Both sides have the union heading. Compare Green,
+Karvounarakis and Tannen, *Provenance Semirings*, PODS 2007, §3, Proposition 3.4. -/
+theorem join_union_right (r : KRelation D K S) (s t : KRelation D K T) :
+    (positiveAlgebra A D K).join r ((positiveAlgebra A D K).union s t) =
+      (positiveAlgebra A D K).union ((positiveAlgebra A D K).join r s)
+        ((positiveAlgebra A D K).join r t) := by
+  apply Finsupp.ext
+  intro u
+  simp only [join_apply, union_apply, mul_add]
+
+/-- Over a commutative semiring, selection by a fixed predicate distributes over union of
+relations with the same heading. Compare Green, Karvounarakis and Tannen, *Provenance Semirings*,
+PODS 2007, §3, Proposition 3.4; the formulation for an arbitrary predicate is derived here. -/
+theorem select_union (p : Rows(D, S) → Prop) (r s : KRelation D K S) :
+    (positiveAlgebra A D K).select p ((positiveAlgebra A D K).union r s) =
+      (positiveAlgebra A D K).union ((positiveAlgebra A D K).select p r)
+        ((positiveAlgebra A D K).select p s) := by
+  classical
+  apply Finsupp.ext
+  intro u
+  by_cases hu : p u <;> simp [select_apply, union_apply, hu]
+
+/-- Over a commutative semiring, projection to a subheading distributes over union of
+relations with the same heading. Compare Green, Karvounarakis and Tannen, *Provenance Semirings*,
+PODS 2007, §3, Proposition 3.4. -/
+theorem project_union (h : T ⊆ S) (r s : KRelation D K S) :
+    (positiveAlgebra A D K).project h ((positiveAlgebra A D K).union r s) =
+      (positiveAlgebra A D K).union ((positiveAlgebra A D K).project h r)
+        ((positiveAlgebra A D K).project h s) := by
+  classical
+  simp only [positiveAlgebra, Finsupp.mapDomain_add]
+
 /-- After renaming attributes by a bijection, the coefficient at a target tuple is the original
 coefficient at the tuple pulled back to the source heading. -/
 @[simp] theorem rename_apply (e : S ≃ T) (r : KRelation D K S) (t : Rows(D, T)) :
@@ -200,6 +234,89 @@ theorem restrictions_mem_of_mem_join (r : KRelation D K S) (s : KRelation D K T)
 /-- A bijective renaming maps the input support exactly onto the output support. -/
 theorem support_rename (e : S ≃ T) (r : KRelation D K S) :
     ((positiveAlgebra A D K).rename e r).support = r.support.map (relabel e).toEmbedding := rfl
+
+omit [DecidableEq A] in
+/-- The canonical attribute bijection induced by equality of headings. -/
+def headingEquiv {P Q : Finset A} (h : P = Q) : P ≃ Q :=
+  Equiv.subtypeEquivRight (fun a => by rw [h])
+
+private theorem relabel_headingEquiv_val {P Q : Finset A} (h : P = Q) (u : Rows(D, Q)) :
+    ((relabel (headingEquiv h)).symm u).val = u.val := by
+  subst Q
+  funext a
+  by_cases ha : a ∈ P
+  · change (reindexTuple (headingEquiv rfl).symm u).val a = u.val a
+    simp [reindexTuple, headingEquiv, ha]
+  · exact (((relabel (headingEquiv rfl)).symm u).property.eq_none ha).trans
+      (u.property.eq_none ha).symm
+
+private theorem restrict_eq_of_agree {P Q V : Finset A} (hp : V ⊆ P) (hq : V ⊆ Q)
+    (u : Rows(D, P)) (v : Rows(D, Q)) (h : ∀ a ∈ V, u.val a = v.val a) :
+    onSubheading hp u = onSubheading hq v := by
+  apply Subtype.ext
+  funext a
+  by_cases ha : a ∈ V
+  · simpa [onSubheading, ha] using h a ha
+  · exact ((onSubheading hp u).property.eq_none ha).trans
+      ((onSubheading hq v).property.eq_none ha).symm
+
+/-- Over a commutative semiring, natural join is commutative after transporting the swapped
+join along equality of the union headings. Compare Green, Karvounarakis and Tannen,
+*Provenance Semirings*, PODS 2007, §3, Proposition 3.4; this transport formulation is
+derived here. -/
+theorem join_comm (r : KRelation D K S) (s : KRelation D K T) :
+    (positiveAlgebra A D K).join r s =
+      (positiveAlgebra A D K).rename (headingEquiv (Finset.union_comm T S))
+        ((positiveAlgebra A D K).join s r) := by
+  apply Finsupp.ext
+  intro u
+  rw [join_apply, rename_apply, join_apply]
+  let v := (relabel (headingEquiv (Finset.union_comm T S))).symm u
+  have hv : v.val = u.val := relabel_headingEquiv_val _ _
+  have hs : onSubheading (Finset.subset_union_right (s₁ := T)) v =
+      onSubheading (Finset.subset_union_left (s₂ := T)) u :=
+    restrict_eq_of_agree _ _ v u (fun a _ => congrFun hv a)
+  have ht : onSubheading (Finset.subset_union_left (s₂ := S)) v =
+      onSubheading (Finset.subset_union_right (s₁ := S)) u :=
+    restrict_eq_of_agree _ _ v u (fun a _ => congrFun hv a)
+  change r _ * s _ = s (onSubheading Finset.subset_union_left v) *
+    r (onSubheading Finset.subset_union_right v)
+  rw [hs, ht, mul_comm]
+
+/-- Over a commutative semiring, natural join is associative after transporting the
+left-bracketed join to the right-bracketed union heading. Compare Green, Karvounarakis and
+Tannen, *Provenance Semirings*, PODS 2007, §3, Proposition 3.4; this transport formulation is
+derived here. -/
+theorem join_assoc {U : Finset A} (r : KRelation D K S) (s : KRelation D K T)
+    (t : KRelation D K U) :
+    (positiveAlgebra A D K).rename (headingEquiv (Finset.union_assoc S T U))
+      ((positiveAlgebra A D K).join ((positiveAlgebra A D K).join r s) t) =
+        (positiveAlgebra A D K).join r ((positiveAlgebra A D K).join s t) := by
+  apply Finsupp.ext
+  intro u
+  rw [rename_apply, join_apply, join_apply, join_apply, join_apply]
+  let v := (relabel (headingEquiv (Finset.union_assoc S T U))).symm u
+  let vl := onSubheading (Finset.subset_union_left (s₂ := U)) v
+  let ur := onSubheading (Finset.subset_union_right (s₁ := S)) u
+  have hv : v.val = u.val := relabel_headingEquiv_val _ _
+  have hs : onSubheading (Finset.subset_union_left (s₂ := T)) vl =
+      onSubheading (Finset.subset_union_left (s₂ := T ∪ U)) u :=
+    restrict_eq_of_agree _ _ vl u (fun a ha => by
+      simpa [vl, onSubheading, ha] using congrFun hv a)
+  have ht : onSubheading (Finset.subset_union_right (s₁ := S)) vl =
+      onSubheading (Finset.subset_union_left (s₂ := U)) ur :=
+    restrict_eq_of_agree _ _ vl ur (fun a ha => by
+      simpa [vl, ur, onSubheading, ha] using congrFun hv a)
+  have hu : onSubheading (Finset.subset_union_right (s₁ := S ∪ T)) v =
+      onSubheading (Finset.subset_union_right (s₁ := T)) ur :=
+    restrict_eq_of_agree _ _ v ur (fun a ha => by
+      simpa [ur, onSubheading, ha] using congrFun hv a)
+  change (r (onSubheading Finset.subset_union_left vl) *
+    s (onSubheading Finset.subset_union_right vl)) *
+      t (onSubheading Finset.subset_union_right v) =
+    r _ * (s (onSubheading Finset.subset_union_left ur) *
+      t (onSubheading Finset.subset_union_right ur))
+  rw [hs, ht, hu, mul_assoc]
 
 end KRelation
 
