@@ -32,39 +32,39 @@ estimates predictive performance; an individual draw need not be a squared corre
 namespace StatisticalGenetics.LDpred2Auto
 
 open MeasureTheory ProbabilityTheory Cslib.MachineLearning.Bayesian
-open scoped ENNReal NNReal BigOperators Matrix Classical
+open scoped ENNReal NNReal BigOperators Matrix
 
-/-- For genotype standard deviation `S` and nonnegative variance parameter `σ²`, the variance
-of a nonzero *standardized* effect is `σ² (S²)^(α+1)`. The model assumes `S > 0` and `σ² > 0`.
+/-- For genotype standard deviation `S` and nonnegative variance parameter `σ2`, the variance
+of a nonzero *standardized* effect is `σ2 (S²)^(α+1)`. The model assumes `S > 0` and `σ2 > 0`.
 Sources: Privé, Albiñana, Arbel, Pasaniuc and Vilhjálmsson (2023), Methods, eq. (2),
 doi:10.1016/j.ajhg.2023.10.010. -/
-noncomputable def slabVariance (σ² S : ℝ≥0) (α : ℝ) : ℝ≥0 := σ² * (S ^ 2) ^ (α + 1)
+noncomputable def slabVariance (σ2 S : ℝ≥0) (α : ℝ) : ℝ≥0 := σ2 * (S ^ 2) ^ (α + 1)
 
-/-- For `S > 0`, scaling a centered Gaussian allele effect of variance `σ² (S²)^α` by `S`
+/-- For `S > 0`, scaling a centered Gaussian allele effect of variance `σ2 (S²)^α` by `S`
 gives the centered Gaussian with the standardized slab variance in eq. (2), for real `α`
-and nonnegative `σ²` (including the point mass at zero when `σ² = 0`).
+and nonnegative `σ2` (including the point mass at zero when `σ2 = 0`).
 Sources: Privé et al. (2023), Methods, eq. (2), doi:10.1016/j.ajhg.2023.10.010. -/
-theorem scaled_slab_law (σ² S : ℝ≥0) (hS : S ≠ 0) (α : ℝ) :
-    (gaussianReal 0 (σ² * (S ^ 2) ^ α)).map (fun γ => (S : ℝ) * γ) =
-      gaussianReal 0 (slabVariance σ² S α) := by
+theorem scaled_slab_law (σ2 S : ℝ≥0) (hS : S ≠ 0) (α : ℝ) :
+    (gaussianReal 0 (σ2 * (S ^ 2) ^ α)).map (fun γ => (S : ℝ) * γ) =
+      gaussianReal 0 (slabVariance σ2 S α) := by
   rw [gaussianReal_map_const_mul, mul_zero, slabVariance, NNReal.rpow_add_one (pow_ne_zero 2 hS)]
   congr 1
-  change S ^ 2 * (σ² * (S ^ 2) ^ α) = σ² * ((S ^ 2) ^ α * S ^ 2)
+  change S ^ 2 * (σ2 * (S ^ 2) ^ α) = σ2 * ((S ^ 2) ^ α * S ^ 2)
   ring
 
-/-- At `α = 0` the allele-scale slab variance is `σ²` and the standardized slab variance is
-`σ² S²`, for any nonnegative `S, σ²`. Thus frequency independence here is on the allele scale.
+/-- At `α = 0` the allele-scale slab variance is `σ2` and the standardized slab variance is
+`σ2 S²`, for any nonnegative `S, σ2`. Thus frequency independence here is on the allele scale.
 Sources: derived from Privé et al. (2023), Methods, eq. (2), doi:10.1016/j.ajhg.2023.10.010. -/
-theorem neutral_variances (σ² S : ℝ≥0) :
-    σ² * (S ^ 2) ^ (0 : ℝ) = σ² ∧ slabVariance σ² S 0 = σ² * S ^ 2 := by
+theorem neutral_variances (σ2 S : ℝ≥0) :
+    σ2 * (S ^ 2) ^ (0 : ℝ) = σ2 ∧ slabVariance σ2 S 0 = σ2 * S ^ 2 := by
   simp [slabVariance]
 
-/-- For `M` markers, causal fraction `p` and heritability `h²`, setting `α = -1` and
-`σ² = h²/(M p)` makes the standardized slab variance `h²/(M p)` for every genotype SD `S`.
+/-- For `M` markers, causal fraction `p` and heritability `h2`, setting `α = -1` and
+`σ2 = h2/(M p)` makes the standardized slab variance `h2/(M p)` for every genotype SD `S`.
 The formula is total on nonnegative inputs; the original model uses `M > 0`, `0 < p ≤ 1`.
 Sources: Privé et al. (2023), Methods, eqs. (1)–(2), doi:10.1016/j.ajhg.2023.10.010. -/
-theorem original_slabVariance (M : ℕ) (p h² S : ℝ≥0) :
-    slabVariance (h² / (M * p)) S (-1) = h² / (M * p) := by simp [slabVariance]
+theorem original_slabVariance (M : ℕ) (p h2 S : ℝ≥0) :
+    slabVariance (h2 / (M * p)) S (-1) = h2 / (M * p) := by simp [slabVariance]
 
 /-- For `M` markers, marginal summaries `b`, current standardized effects `β`, and the LD
 correlation matrix `R`, the single-marker residual is `bⱼ - ∑_{k ≠ j} βₖ Rₖⱼ`.
@@ -77,7 +77,7 @@ noncomputable def residual {M : ℕ} (R : Matrix (Fin M) (Fin M) ℝ) (b β : Fi
 /-- For coordinate residual `z`, prior inclusion weight `p`, standardized slab variance `a` and
 noise variance `v`, the Gibbs draw is zero with probability `1-q` and otherwise Gaussian with
 mean `az/(a+v)` and variance `av/(a+v)`. Here `q` is the Gaussian inclusion weight at `z`.
-The model uses `0 < p ≤ 1`, `a,v > 0`, `a = slabVariance σ² S α`, `v = 1/n`, and `z = residual`.
+The model uses `0 < p ≤ 1`, `a,v > 0`, `a = slabVariance σ2 S α`, `v = 1/n`, and `z = residual`.
 Sources: Privé et al. (2020), §3.5, eqs. (5)–(7), doi:10.1093/bioinformatics/btaa1029;
 Privé et al. (2023), Methods, eq. (2), doi:10.1016/j.ajhg.2023.10.010. -/
 noncomputable def coordinateLaw (p : ℝ) (a v : ℝ≥0) (z : ℝ) : Measure ℝ :=
@@ -104,9 +104,12 @@ theorem coordinateLaw_bayes {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) {a v : ℝ≥
       ENNReal.ofReal (p * gaussianPDFReal 0 (a + v) z + (1 - p) * gaussianPDFReal 0 v z) •
         coordinateLaw p a v z := by
   have hpos := gaussianPDFReal_pos 0 (a + v) z (by positivity)
-  apply SpikeSlab.withDensity_mixture hp.le hp'
+  refine SpikeSlab.withDensity_mixture (s := (0 : ℝ)) (ν := gaussianReal 0 a)
+    (ν' := gaussianReal (normalPostMean 0 a v z) (normalPostVar a v))
+    (L := fun θ => gaussianPDF θ v z) (a := gaussianPDFReal 0 (a + v) z)
+    (b := gaussianPDFReal 0 v z) hp.le hp'
     (add_pos_of_pos_of_nonneg (mul_pos hp hpos)
-      (mul_nonneg (sub_nonneg.mpr hp') (gaussianPDFReal_nonneg 0 v z))) _ rfl
+      (mul_nonneg (sub_nonneg.mpr hp') (gaussianPDFReal_nonneg 0 v z))) ?_ rfl
   rw [gaussianReal_of_var_ne_zero _ ha, gaussianReal_of_var_ne_zero _ (normalPostVar_ne_zero ha hv)]
   have hmeas : Measurable (fun θ => gaussianPDF θ v z) :=
     (measurable_gaussianPDF_mean v).comp (measurable_id.prodMk measurable_const)
@@ -116,15 +119,15 @@ theorem coordinateLaw_bayes {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) {a v : ℝ≥
     gaussianPDF_mul_gaussianPDF 0 ha hv θ z)
 
 /-- At marker `j` among `M`, use its effective sample size `n > 0`, genotype SD `S`, selection
-exponent `α`, variance scale `σ²`, prior inclusion probability `p`, LD matrix `R`, current
+exponent `α`, variance scale `σ2`, prior inclusion probability `p`, LD matrix `R`, current
 standardized effects `β`, and marginal summaries `b`. The next effect has the single-site mixture
-law with residual `bⱼ - ∑_{k ≠ j} βₖ Rₖⱼ`, slab variance `σ² (S²)^(α+1)` and noise variance
-`1/n`. In the statistical model `0 < p ≤ 1`, `S,σ² > 0`, and `R` is a correlation matrix.
+law with residual `bⱼ - ∑_{k ≠ j} βₖ Rₖⱼ`, slab variance `σ2 (S²)^(α+1)` and noise variance
+`1/n`. In the statistical model `0 < p ≤ 1`, `S,σ2 > 0`, and `R` is a correlation matrix.
 Sources: Privé et al. (2020), §3.5, eqs. (5)–(7), doi:10.1093/bioinformatics/btaa1029;
 Privé et al. (2023), Methods, eq. (2), doi:10.1016/j.ajhg.2023.10.010. -/
 noncomputable def siteUpdate {M : ℕ} (R : Matrix (Fin M) (Fin M) ℝ) (b β : Fin M → ℝ)
-    (j : Fin M) (p : ℝ) (σ² S : ℝ≥0) (α : ℝ) (n : {s : ℝ≥0 // 0 < s}) : Measure ℝ :=
-  coordinateLaw p (slabVariance σ² S α) n.val⁻¹ (residual R b β j)
+    (j : Fin M) (p : ℝ) (σ2 S : ℝ≥0) (α : ℝ) (n : {s : ℝ≥0 // 0 < s}) : Measure ℝ :=
+  coordinateLaw p (slabVariance σ2 S α) n.val⁻¹ (residual R b β j)
 
 /-- If `0 ≤ p ≤ 1`, the prior slab variance `a` and noise variance `v` are positive, and `z` is
 real, the probability of a nonzero effect under the update equals the Gaussian inclusion weight;
@@ -134,7 +137,7 @@ doi:10.1093/bioinformatics/btaa1029. -/
 theorem coordinateLaw_nonzero {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) {a v : ℝ≥0}
     (ha : a ≠ 0) (hv : v ≠ 0) (z : ℝ) :
     (coordinateLaw p a v z).real ({0}ᶜ : Set ℝ) = SpikeSlab.inclusion p a v z := by
-  letI : NullSingletonClass (gaussianReal (normalPostMean 0 a v z) (normalPostVar a v)) :=
+  let _ : NullSingletonClass (gaussianReal (normalPostMean 0 a v z) (normalPostVar a v)) :=
     nullSingletonClass_gaussianReal (normalPostVar_ne_zero ha hv)
   simp [Measure.real, coordinateLaw, SpikeSlab.mixture, smul_apply,
     measure_compl (measurableSet_singleton (0 : ℝ)), ENNReal.toReal_ofReal
@@ -182,8 +185,10 @@ theorem expected_cross_chain {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {
     (hmW : ∀ j, ∫ ω, W j ω ∂μ = m j) :
     ∫ ω, ldProduct R (fun i => U i ω) (fun j => W j ω) ∂μ = ldProduct R m m := by
   simp only [ldProduct_sum]
-  have hint i j := ((hU i).integrable_mul (hW j)).const_mul (R i j)
-  rw [integral_finsetSum _ (fun i _ => integrable_finsetSum _ fun j _ => hint i j)]
+  have hint (i j : ι) : Integrable (fun ω => R i j * (U i ω * W j ω)) μ :=
+    ((hU i).integrable_mul (hW j)).const_mul (R i j)
+  rw [integral_finsetSum Finset.univ (fun i _ =>
+    integrable_finsetSum Finset.univ fun j _ => hint i j)]
   apply Finset.sum_congr rfl
   intro i _
   rw [integral_finsetSum _ (fun j _ => hint i j)]
@@ -219,9 +224,9 @@ noncomputable def resampleLaw {M : ℕ} (β : Fin M → ℝ) :
 /-- Given current effects `β` at `M` markers, positive genotype SDs `S`, and positive preceding
 variance `old`, a bootstrap resample is a function from the nonzero indices to themselves, one
 uniform draw with replacement for each such index. For the supplied resample `draw`, the pair
-`(α,σ²)` is a fit if it belongs to the default box `[-1.5,0.5] × [old/2,2 old]` and maximizes
+`(α,σ2)` is a fit if it belongs to the default box `[-1.5,0.5] × [old/2,2 old]` and maximizes
 the product of the centered Gaussian densities of the drawn allele effects `βⱼ/Sⱼ`, with
-variances `σ² (Sⱼ²)^α`. Repetitions contribute separate factors. This defines the conditional
+variances `σ2 (Sⱼ²)^α`. Repetitions contribute separate factors. This defines the conditional
 optimization problem, not a claim that a fit is unique. Positive `S` and `old` are encoded in the
 inputs; with no active index the empty product equals one.
 Sources: Privé et al. (2023), Methods, paragraph following eq. (2),

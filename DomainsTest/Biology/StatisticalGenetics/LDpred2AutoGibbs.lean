@@ -44,6 +44,16 @@ example : coordinateLaw 1 1 1 2 = gaussianReal 1 (1 / 2) := by
   rw [coordinateLaw, SpikeSlab.inclusion_eq_inv_one_add_odds zero_lt_one le_rfl _ _ one_ne_zero]
   norm_num [SpikeSlab.mixture, normalPostMean, normalPostVar]
 
+-- Without an active site the bootstrap likelihood is constant; an endpoint of the variance box
+-- can then be a maximizer, not only an interior parameter choice.
+example : IsArchitectureFit (M := 0) (fun _ => 0) (fun _ => ⟨1, by norm_num⟩)
+    ⟨2, by norm_num⟩ id (0, 1) := by
+  constructor
+  · norm_num [Set.mem_prod, Set.mem_Icc]
+  · apply isMaxOn_iff.mpr
+    intro q _
+    simp
+
 -- Among two retained samples, the first marker is present in just one.
 example : inclusionFrequency (K := 2) ![![(0 : ℝ)], ![3]] 0 = 1 / 2 := by
   norm_num [inclusionFrequency, Finset.univ_fin2, Finset.filter_insert]

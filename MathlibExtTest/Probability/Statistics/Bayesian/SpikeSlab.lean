@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.Statistics.Bayesian.SpikeSlab
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! # Tests of spike-and-slab odds and of the singular part of a mixture -/
 
@@ -31,5 +32,5 @@ example (z : ℝ) : SpikeSlab.inclusion 1 2 1 z = 1 := by
 -- Coincident atom and slab point masses still form a probability measure.
 example {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (s : ℝ) :
     SpikeSlab.mixture p s (Measure.dirac s) Set.univ = 1 := by
-  letI := SpikeSlab.isProbabilityMeasure_mixture s (Measure.dirac s) hp hp'
+  let _ := SpikeSlab.isProbabilityMeasure_mixture s (Measure.dirac s) hp hp'
   exact measure_univ
