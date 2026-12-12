@@ -12,7 +12,7 @@ public import MathlibExt.Topology.Covering.DeckTransformations
 public import Mathlib.Topology.Category.TopCat.Limits.Pullbacks
 import MathlibExt.Topology.Covering.Lemmas
 import MathlibExt.Topology.Covering.LiftingCriterion
-import Mathlib.Geometry.Manifold.ChartedSpace
+import MathlibExt.Topology.Covering.BasedIsomorphism
 
 /-! # Covering maps under continuous base change
 
@@ -81,8 +81,8 @@ locally path-connected; the covering convention used here also permits empty fib
 
 Source: O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§41x, Theorem 41.Wx, printed p. 211. The empty-fiber case follows here from the same graph
-restriction argument. -/
+§41x, Theorem 41.Wx, printed p. 211, for the book's surjective coverings. The version
+allowing empty fibers is derived here by the same graph restriction argument. -/
 public theorem covering (hp : IsCoveringMap p) : IsCoveringMap (TopCat.pullbackFst f p) := by
   let graph : Set (A × X) := {z | f z.1 = z.2}
   have h := (Homeomorph.refl A).isCoveringMap.prodMap hp
@@ -95,8 +95,8 @@ the chosen categorical pullback in topological spaces is a covering of $A$.
 
 Source: O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§41x, Theorem 41.Wx, printed p. 211, for the subspace of pairs. This categorical formulation
-uses Mathlib’s homeomorphism between the chosen pullback and that subspace. -/
+§41x, Theorem 41.Wx, printed p. 211, for the subspace of pairs. This categorical formulation,
+allowing empty fibers, is derived here through Mathlib’s homeomorphism with that subspace. -/
 public theorem covering_fst (hp : IsCoveringMap p) : IsCoveringMap (pullback.fst f p) :=
   (covering f p hp).comp_homeomorph (TopCat.homeoOfIso (TopCat.pullbackIsoProdSubtype f p))
 
@@ -140,10 +140,11 @@ Mark $a$ in the new base and a lift $e$ of $f(a)$ in the original cover. The sub
 $\pi_1(A,a)$ coming from the pullback marked at $(a,e)$ is the preimage under $f_*$ of the
 original covering subgroup marked at $e$. The total space of the pullback need not be connected.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author’s online edition, §1.3, Exercise 15, printed p. 80, poses the kernel calculation for
-a subspace of the base of a simply connected cover. The subgroup preimage for an arbitrary
-base map and covering is derived here from transport. -/
+Source: Posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
+§1.3, Exercise 15, printed p. 80, for the kernel calculation over a subspace of the base of a
+simply connected cover. The subgroup preimage for an arbitrary base map and covering is
+derived here from transport. -/
 public theorem range_eq_comap (a : A) (e : p ⁻¹' {f a}) :
     (FundamentalGroup.mapOfEq (TopCat.pullbackFst f p).hom
       (x := (⟨(a, e.val), e.property.symm⟩ : (TopCat.pullbackCone f p).pt)) (y := a) rfl).range =
@@ -195,26 +196,20 @@ Over a locally path-connected new base, restriction of the induced covering to t
 component of a chosen lift is again a covering. Over a path-connected new base that component
 surjects onto the base. Other components may exist even if the original total space is connected.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author’s online edition, §1.3, Exercise 15, printed p. 80, for the restricted component of a
-simply connected covering over a subspace. The general base-change statement is derived here. -/
+Source: Posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
+§1.3, Exercise 15, printed p. 80, for the restricted component of a simply connected covering
+over a subspace. The general base-change statement is derived here. -/
 public theorem component_covering [LocallyPathConnectedSpace A] (z : (TopCat.pullbackCone f p).pt) :
     IsCoveringMap ((TopCat.pullbackFst f p).hom.comp (ContinuousMap.subtypeVal (pathComponent z))) ∧
       (PathConnectedSpace A → Surjective fun v : pathComponent z ↦
         (TopCat.pullbackFst f p) v.val) := by
   have hc := covering f p hp
-  let ch (v : W f p) := (hc.isLocalHomeomorph v).choose
-  let : ChartedSpace A (W f p) :=
-    { atlas := range ch
-      chartAt := ch
-      mem_chart_source := fun v ↦ (hc.isLocalHomeomorph v).choose_spec.1
-      chart_mem_atlas := mem_range_self }
-  have : LocallyPathConnectedSpace (TopCat.pullbackCone f p).pt :=
-    ChartedSpace.locallyPathConnectedSpace A (W f p)
+  have : LocallyPathConnectedSpace (TopCat.pullbackCone f p).pt := hc.locallyPathConnectedSpace
   refine ⟨?_, fun _ ↦ hc.comp_subtypeVal_pathComponent_surjective z⟩
   change IsCoveringMap ((pathComponent z).domRestrict (q f p))
   rw [pathComponent_eq_connectedComponent]
-  have : LocallyPathConnectedSpace (W f p) := ChartedSpace.locallyPathConnectedSpace A (W f p)
+  have : LocallyPathConnectedSpace (W f p) := hc.locallyPathConnectedSpace
   exact hc.domRestrict_connectedComponent z
 
 include hp in
@@ -224,10 +219,10 @@ For a simply connected covering space over $X$, pull it back along $f:A\to X$ an
 $(a,e)$ in the pullback. The image of the fundamental group of its path component in
 $\pi_1(A,a)$ is exactly the kernel of $f_*$. Injectivity of $f_*$ is not required.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author’s online edition, §1.3, Exercise 15, printed p. 80, poses the kernel result for a
-path-connected, locally path-connected subspace. The statement for arbitrary continuous
-base maps is derived here. -/
+Source: Posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
+§1.3, Exercise 15, printed p. 80, for a path-connected, locally path-connected subspace. The
+statement for arbitrary continuous base maps is derived here. -/
 public theorem component_range_eq_kernel [SimplyConnectedSpace E] (a : A) (e : p ⁻¹' {f a}) :
     let z : (TopCat.pullbackCone f p).pt := ⟨(a, e.val), e.property.symm⟩
     let g := (TopCat.pullbackFst f p).hom.comp (ContinuousMap.subtypeVal (pathComponent z))
