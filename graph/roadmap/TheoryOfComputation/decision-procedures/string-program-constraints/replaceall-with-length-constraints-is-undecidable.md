@@ -15,7 +15,7 @@ Then satisfiability is undecidable for each of the following extensions:
 
 The source also states undecidability with integer constraints when the straight-line part has a dependency graph of depth at most one (its Theorem 9.5); that claim is not included here, because its proof rests on a Diophantine normal form (its Theorem G.1) whose reference is unresolved in the source.
 
-By contrast, length and letter-count constraints keep [straight-line transducer constraints](straight-line-constraints-with-length-and-character-constraints.md) decidable; there replaceAll can only have constant replacements and cannot multiply.
+By contrast, [straight-line transducer constraints with length and letter counts](extended-straight-line-length-and-character/extended-straight-line-constraints-are-in-expspace.md) remain decidable, including the fixed-pattern, fixed-replacement subclass discussed by Chen et al. in Section 10. This does not allow the variable replacement used for multiplication here.
 
 ## Depends on
 
@@ -35,4 +35,4 @@ Part 2 encodes $|y_f| = |y_g|$ from part 1: with a fresh letter $\sharp$, $z_f =
 
 ## Sources
 
-- T. Chen, Y. Chen, M. Hague, A. W. Lin and Z. Wu, "What is decidable about string constraints with the ReplaceAll function", Proceedings of the ACM on Programming Languages 2 (POPL), Article 3, 2018, doi:[10.1145/3158091](https://doi.org/10.1145/3158091); full version arXiv:1711.03363v1, <https://arxiv.org/abs/1711.03363v1>: Section 1 (contributions), Section 9, Definitions 9.1–9.3, Theorem 9.4, Theorem 9.5, Proposition 9.6, and Appendix G (proof of Theorem 9.4, Propositions G.2 and G.3; Theorem 9.5 and Theorem G.1 noted only).
+- T. Chen, Y. Chen, M. Hague, A. W. Lin and Z. Wu, "What is decidable about string constraints with the ReplaceAll function", Proceedings of the ACM on Programming Languages 2 (POPL), Article 3, 2018, doi:[10.1145/3158091](https://doi.org/10.1145/3158091); full version arXiv:1711.03363v1, <https://arxiv.org/abs/1711.03363v1>: Section 1 (contributions), Section 9, Definitions 9.1–9.3, Theorem 9.4, Theorem 9.5, Proposition 9.6, Section 10 (comparison with the transducer fragment), and Appendix G (proof of Theorem 9.4, Propositions G.2 and G.3; Theorem 9.5 and Theorem G.1 noted only).
