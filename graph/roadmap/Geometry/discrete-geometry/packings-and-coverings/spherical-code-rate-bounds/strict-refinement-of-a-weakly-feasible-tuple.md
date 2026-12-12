@@ -10,11 +10,12 @@ The input may have equality in the spectral constraint. The conclusion is strict
 
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md)
 
-## Expansion
+## Proof depends on
 
-Separate the next-level construction for positive final coordinate from the same-level opening at a zero final coordinate. Establish the spectral and objective inequalities for each construction, and rule out the zero-final-coordinate case at level zero (derived, not stated in the source). The formal proof splits into cases (derived from the formal proof, not stated in the source): for positive final coordinate $a_r$ it raises the level by one; if $a_r=0$ and $r>0$, it opens the final coordinate at the same level; with $a_0=0$ at level zero the premise is impossible, since then $\Gamma(a,b)=0$.
+- [Next-level strict refinement from a positive final coordinate](exists-next-level-strict-refinement.md)
+- [Same-level strict opening from a zero final coordinate](exists-same-level-opening-strict-refinem.md)
 
 ## Sources
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): the remark after Theorem 1.2, p. 31.
-- [Claimed statement: `exists_strict_hierarchy_refinement_of_closed`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L42925-L42931)
+- [Claimed statement: `exists_strict_hierarchy_refinement_of_closed`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L42925-L42951)
