@@ -21,8 +21,7 @@ open scoped BigOperators ENNReal Topology
 namespace WantedExt.Probability.WorkloadServiceOrder
 
 /-- **Single-server workload.** The workload at time $t$ is the real sum of the remaining service
-requirements over all customers, with value zero if the family is not summable. When only finitely
-many customers have arrived by $t$ and residuals vanish before arrival, the sum is finite.
+requirements over all customers, with value zero if the family is not summable.
 
 Source: I. Adan and J. Resing, *Queueing Systems* (March 2015),
 [§3.3, p. 25](https://www.win.tue.nl/~iadan/queueing.pdf#page=25), for the sum of remaining work.
@@ -32,7 +31,7 @@ The zero value for a nonsummable family is a convention of the real sum used her
 
 /-- **Work arriving in a time interval.** For arrival times $a_i$ and service requirements $b_i$,
 the work arriving in $(s,t]$ is the real sum of the requirements with $s<a_i\le t$. The value is
-zero if this family is not summable. With finitely many arrivals in $(s,t]$, it is a finite sum.
+zero if this family is not summable.
 
 Source: I. Adan and J. Resing, *Queueing Systems* (March 2015),
 [§9.4, p. 94, after (9.8)](https://www.win.tue.nl/~iadan/queueing.pdf#page=94), for the workload
