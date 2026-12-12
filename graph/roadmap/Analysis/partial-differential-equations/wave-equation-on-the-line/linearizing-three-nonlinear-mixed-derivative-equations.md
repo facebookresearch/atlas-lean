@@ -1,6 +1,6 @@
 # Three nonlinear mixed-derivative equations in characteristic coordinates
 
-On an open rectangle $I\times J$ in the real $(x,y)$ plane, the real $C^2$ solutions of each of the following equations have the indicated form. In each row $F\in C^2(I)$ and $G\in C^2(J)$ are arbitrary real functions subject only to the restriction given there.
+On an open rectangle $I\times J$ in the real $(x,y)$ plane, the real $C^2$ solutions of each of the following equations have the indicated form. In each row $F\in C^2(I)$ and $G\in C^2(J)$ are arbitrary real functions subject only to the restriction given there. Conversely, every function of the indicated form, with $F$, $G$ and the restriction as given, is a $C^2$ solution.
 
 | Equation | General solution | Restriction |
 | --- | --- | --- |
