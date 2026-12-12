@@ -19,4 +19,4 @@ The phases preserve the coefficient magnitudes in both time directions. If $a_n\
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=223), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.2.1, (6.2.1)–(6.2.9), pp. 213–214, and Remark 6.2.1(a),(b), p. 214. Ivrii gives the separated phases and observes two-sided well-posedness and the lack of stabilization. The norm interpretation and stationary zero-mode exception specify the scope of that observation.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=223), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.2.1, (6.2.1)–(6.2.9), pp. 213–214, and Remark 6.2.1(a),(b), p. 214. Ivrii gives the separated phases and observes two-sided well-posedness and the lack of stabilization. The $L^2$ formulation, the nonzero-frequency hypothesis and the stationary zero-mode exception are ours and are proved above.
