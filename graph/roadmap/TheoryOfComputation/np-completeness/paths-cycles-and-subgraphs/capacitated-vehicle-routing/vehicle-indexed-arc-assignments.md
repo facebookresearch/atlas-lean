@@ -1,6 +1,6 @@
 # Vehicle-indexed arc and service assignments
 
-Fix natural numbers $n$ and $m$, customer labels $1,\ldots,n$, the depot label $0$, and vehicle labels $1,\ldots,m$. The directed arcs are all ordered pairs of distinct labels in $\{0,\ldots,n\}$. Customer $i$ has a nonnegative demand $q_i$, every vehicle has the same nonnegative capacity $Q$, and the arc from $i$ to $j$ has cost $c_{ij}$; the costs need not be symmetric.
+Fix natural numbers $n$ and $m$, customer labels $1,\ldots,n$, the depot label $0$, and vehicle labels $1,\ldots,m$. The directed arcs are all ordered pairs of distinct labels in $\{0,\ldots,n\}$. Customer $i$ has a real demand $q_i\ge0$, every vehicle has the same real capacity $Q\ge0$, and the arc from $i$ to $j$ has real cost $c_{ij}$; the costs need not be symmetric.
 
 The binary variables $x_{kij}$ indicate arc use by vehicle $k$, $y_{ki}$ indicate its service of customer $i$, and $u_k$ indicate whether the vehicle is used. An assignment satisfies the service, degree, activation, and capacity constraints when
 
@@ -18,8 +18,13 @@ The assignment's cost is $\sum_k\sum_{i\ne j}c_{ij}x_{kij}$. These constraints d
 
 ## Depends on
 
-- [Capacitated vehicle routing instances](cvrpinstance.md) supply the customer, vehicle, and capacity data; here the depot has label $0$ and the costs are given directly on directed arcs.
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
-- M. Chiarandini, *Scheduling, Timetabling and Routing*, DMP204, University of Southern Denmark, autumn 2009, [Lecture 25: Vehicle Routing](https://imada.sdu.dk/u/marco/Teaching/Fall2009/DM204/Slides/lec25-2x2.pdf), equations (14)–(21). The lecture uses the depot assignment variable $y_{0k}$ and fixes all $K$ vehicles to be used in (16). Here $u_k$ plays the depot variable's role without (16); the two displayed activation constraints make the convention for unused vehicles explicit.
+- M. Chiarandini, *Scheduling, Timetabling and Routing*, DMP204, University of Southern Denmark, autumn 2009, [Lecture 25: Vehicle Routing](https://imada.sdu.dk/u/marco/Teaching/Fall2009/DM204/Slides/lec25-2x2.pdf), equations (14), (15), (17), and (18) for the directed objective, customer assignment, degree, and capacity constraints. The lecture uses the depot assignment variable $y_{0k}$ and prints a separate fleet-count constraint in (16); it is not used here.
+- R. Lahyani, L. C. Coelho and J. Renaud, *Alternative formulations and improved bounds for the multi-depot fleet size and mix vehicle routing problem*, OR Spectrum 40 (2018), 125–157, <https://doi.org/10.1007/s00291-017-0494-y>, §2 and §2.1, model F1, (1)–(4), (8)–(12). This is the single-depot, equal-capacity, zero fixed-cost version with directed arcs instead of edge multiplicities. The model excludes loops and counts each vehicle separately. Here $u_k$ is the depot visit indicator; $Q u_k$ expresses the same load condition as (8) in the presence of (4), since an unused vehicle has no assigned customers.
