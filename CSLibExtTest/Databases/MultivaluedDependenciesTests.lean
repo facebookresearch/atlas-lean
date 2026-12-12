@@ -33,6 +33,8 @@ Attributes `A, B, C = 0, 1, 2`, values natural numbers.
   a functional dependency mentioning an outside attribute does not constrain a smaller schema.
 * `isFourthNF_of_bcnf_of_simple_key`: Studios has no simple key; with `{0}` a simple key and the
   non-key dependency `{1} → {2}`, the schema is still not in fourth normal form.
+* `IsFourthNF.isBCNF`: `{0} → {1}` on `{0, 1, 2}` is not in Boyce–Codd normal form, so it is not
+  in fourth normal form over `ℕ`; over `Unit`, where all tuples over a schema agree, it is.
 -/
 
 @[expose] public section
@@ -578,5 +580,42 @@ example : (∃ k ∈ (Finset.univ : Finset (Fin 3)),
   simp only [FD.HoldsIn, Finset.mem_coe] at hFD
   have hne : tup 0 5 6 0 ≠ tup 1 5 6 0 := by decide
   exact hne (hFD (tup 0 5 6) (by decide) (tup 1 5 6) (by decide) (by decide) 0 (by decide))
+
+/-! ### Fourth normal form and Boyce–Codd normal form -/
+
+-- Statement pin.
+example {A D : Type*} [Fintype A] [DecidableEq A] [DecidableEq D] {U : Finset A}
+    {F : Finset (FD A)} {d₀ d₁ : D} (hd : d₀ ≠ d₁) (h : IsFourthNF D U F ∅) : IsBCNF F U :=
+  IsFourthNF.isBCNF hd h
+
+/-- The single dependency `{0} → {1}` on three attributes. -/
+private def fd01 : Finset (FD (Fin 3)) := {⟨{0}, {1}⟩}
+
+-- `{0}` determines `1` but not `2`, so `{0, 1, 2}` is not in Boyce–Codd normal form.
+private theorem not_isBCNF_fd01 : ¬ IsBCNF fd01 (Finset.univ : Finset (Fin 3)) := by
+  unfold fd01
+  decide
+
+-- With two values available, the schema is therefore not in fourth normal form.
+example : ¬ IsFourthNF ℕ (Finset.univ : Finset (Fin 3)) fd01 ∅ := fun h =>
+  not_isBCNF_fd01 (IsFourthNF.isBCNF (show (0 : ℕ) ≠ 1 by decide) h)
+
+/-- With values in `Unit`, any two tuples over a schema agree on it. -/
+private theorem unit_holdsIn {U X Y : Finset (Fin 3)} (hY : Y ⊆ U)
+    {r : Finset (Tuple (Fin 3) Unit)} (hr : IsOver U r) :
+    FD.HoldsIn ⟨X, Y⟩ (↑r : Set (Tuple (Fin 3) Unit)) := by
+  intro t ht u hu _ a ha
+  have key : ∀ o : Option Unit, o.isSome = true → o = some () := by
+    rintro (_ | ⟨⟨⟩⟩) h <;> simp_all
+  rw [key _ ((hr t ht a).mpr (hY ha)), key _ ((hr u hu a).mpr (hY ha))]
+
+-- The hypothesis `d₀ ≠ d₁` cannot be dropped: over `Unit` the same schema is in fourth normal
+-- form, because every functional dependency is implied.
+example : IsFourthNF Unit (Finset.univ : Finset (Fin 3)) fd01 ∅ :=
+  ⟨fun j hj => absurd hj (Finset.notMem_empty j),
+    fun _ hX _ _ _ _ => ⟨fun j hj => absurd hj (Finset.notMem_empty j), hX,
+      Finset.Subset.refl _, fun _ hr _ _ => unit_holdsIn (Finset.Subset.refl _) hr⟩,
+    fun _ hX _ _ _ _ _ => ⟨fun j hj => absurd hj (Finset.notMem_empty j), hX,
+      Finset.Subset.refl _, fun _ hr _ _ => unit_holdsIn (Finset.Subset.refl _) hr⟩⟩
 
 end Cslib.Databases.MultivaluedDependenciesTests

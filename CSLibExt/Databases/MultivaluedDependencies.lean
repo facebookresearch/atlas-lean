@@ -42,6 +42,8 @@ projections are `joinProjections` from `NormalForms`.
   functional dependencies when two distinct values are available.
 * `isFourthNF_of_bcnf_of_simple_key`: a schema in Boyce–Codd normal form for its functional and
   join dependencies, with a single attribute that determines the schema, is in fourth normal form.
+* `IsFourthNF.isBCNF`: with no join dependencies and at least two values, fourth normal form
+  implies Boyce–Codd normal form (`IsBCNF`, defined by derivability).
 
 ## References
 
@@ -615,5 +617,56 @@ theorem isFourthNF_of_bcnf_of_simple_key {U : Finset A} {F : Finset (FD A)} {J :
     have hwuU := key r hr hF hJr w hw u hu (hwu k (Finset.mem_sdiff.mpr ⟨hkU, hkY⟩))
     rw [← hwt a (Finset.mem_union_right _ haY)]
     exact hwuU a (hYU haY)
+
+/-- **Fourth normal form without join dependencies implies Boyce–Codd normal form.** Let $F$ be a
+finite set of functional dependencies over a finite set of attributes, let $U$ be a schema, and
+suppose that the value type $D$ has two distinct elements $d_0 \neq d_1$. If $U$ with $F$ and no
+join dependencies is in fourth normal form for values in $D$, then $U$ is in Boyce–Codd normal
+form for $F$: whenever $X \to Y$ is derivable from $F$ by Armstrong's axioms with
+$X, Y \subseteq U$ and $Y \not\subseteq X$, the dependency $X \to U$ is derivable from $F$.
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Section 11.2, p. 252, which states
+that fourth normal form implies Boyce–Codd normal form; the case without join dependencies, over
+a value type with two distinct values and with Boyce–Codd normal form by derivability, is derived
+here. -/
+theorem IsFourthNF.isBCNF {U : Finset A} {F : Finset (FD A)} {d₀ d₁ : D} (hd : d₀ ≠ d₁)
+    (h : IsFourthNF D U F ∅) : IsBCNF F U := by
+  intro X hXU Y hYU hXY
+  by_cases hYX : Y ⊆ X
+  · exact Or.inl hYX
+  right
+  have himp : ImpliesFD D U F ∅ ⟨X, Y⟩ :=
+    ⟨fun j hj => absurd hj (Finset.notMem_empty j), hXU, hYU,
+      fun r _ hF _ => hF X hXU Y hYU hXY⟩
+  obtain ⟨-, -, -, hU⟩ := h.2.1 X hXU Y hYU hYX himp
+  set C := attrClosure F X
+  -- two tuples over `U` that agree exactly on `U ∩ C`
+  let t₀ : Tuple A D := fun a => if a ∈ U then some d₀ else none
+  let t₁ : Tuple A D := fun a => if a ∈ U then (if a ∈ C then some d₀ else some d₁) else none
+  have hagree : ∀ a ∈ U, t₀ a = t₁ a ↔ a ∈ C := fun a ha => by
+    by_cases hC : a ∈ C <;> simp [t₀, t₁, ha, hC, hd]
+  have hr : IsOver U ({t₀, t₁} : Finset (Tuple A D)) := by
+    intro t ht a
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+    rcases ht with rfl | rfl
+    · by_cases ha : a ∈ U <;> simp [t₀, ha]
+    · by_cases ha : a ∈ U <;> by_cases hC : a ∈ C <;> simp [t₁, ha, hC]
+  have hF : SatisfiesOn F U ({t₀, t₁} : Finset (Tuple A D)) := by
+    intro V hVU W hWU hVW t ht u hu hlhs a ha
+    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+      Set.mem_singleton_iff] at ht hu
+    have key : (∀ b ∈ V, t₀ b = t₁ b) → t₀ a = t₁ a := fun hl => by
+      have hVC : V ⊆ C := fun b hb => (hagree b (hVU hb)).mp (hl b hb)
+      have hWC : W ⊆ C :=
+        derives_iff_subset_attrClosure.mp ((derives_iff_subset_attrClosure.mpr hVC).trans hVW)
+      exact (hagree a (hWU ha)).mpr (hWC ha)
+    rcases ht with rfl | rfl <;> rcases hu with rfl | rfl
+    · rfl
+    · exact key hlhs
+    · exact (key fun b hb => (hlhs b hb).symm).symm
+    · rfl
+  have hX : ∀ a ∈ X, t₀ a = t₁ a := fun a ha => (hagree a (hXU ha)).mpr (subset_attrClosure F X ha)
+  have hall := hU {t₀, t₁} hr hF (fun j hj => absurd hj (Finset.notMem_empty j)) t₀ (by simp) t₁
+    (by simp) hX
+  exact derives_iff_subset_attrClosure.mpr fun a ha => (hagree a ha).mp (hall a ha)
 
 end Cslib.Databases
