@@ -36,8 +36,9 @@ namespace WantedExt.Biology.SpacerLossRateMLEWanted
 open MeasureTheory Set
 open WantedExt.Biology.SharedSpacerGapsWanted
 
-/-- The one-based position `V i` in the first array of the `i`-th spacer shared with the second
-array, at the leaves of two branches of length `T`, as in `shared_spacer_gap_laws`.
+/-- The one-based position `V i` of the `i`-th spacer that the first array shares with the
+second, for the arrays `array ω 0 T` and `array ω 1 T` at the leaves of two branches of length
+`T` driven by the noise `ω` (`V` in `shared_spacer_gap_laws`), with `V 0 = 0`.
 
 Source: Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, "The independent loss model
 with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol. 119 (2018),
@@ -46,8 +47,9 @@ with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol
 noncomputable def sharedV (T : ℝ) (ω : Noise) (i : ℕ) : ℕ :=
   sharedPosition (array ω 0 T) (array ω 1 T) i
 
-/-- The one-based position `W i` in the second array of the `i`-th spacer shared with the first
-array, as in `shared_spacer_gap_laws`.
+/-- The one-based position `W i` of the `i`-th spacer that the second array shares with the
+first, for the arrays `array ω 1 T` and `array ω 0 T` at the leaves of two branches of length
+`T` driven by the noise `ω` (`W` in `shared_spacer_gap_laws`), with `W 0 = 0`.
 
 Source: Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, "The independent loss model
 with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol. 119 (2018),
@@ -56,8 +58,9 @@ with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol
 noncomputable def sharedW (T : ℝ) (ω : Noise) (i : ℕ) : ℕ :=
   sharedPosition (array ω 1 T) (array ω 0 T) i
 
-/-- The total gap `t = ∑ (Δv + Δw)` of a list of `m - 1` gap pairs `(Δv_i, Δw_i)`, the sufficient
-statistic; for the observed gaps of `m` shared spacers it is `D = (v_m - v_1) + (w_m - w_1)`.
+/-- The total `t = ∑ⱼ (Δvⱼ + Δwⱼ)` of a family of pairs `(Δvⱼ, Δwⱼ)` of natural numbers. For the
+gap pairs `(v_i - v_{i-1}, w_i - w_{i-1})`, `i = 2, …, m`, of `m` shared spacers it is the
+statistic `D = (v_m - v_1) + (w_m - w_1)`.
 
 Source: Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, "The independent loss model
 with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol. 119 (2018),
@@ -65,8 +68,10 @@ with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol
 4.1 and Theorem 4 (a). -/
 def gapTotal {n : ℕ} (g : Fin n → ℕ × ℕ) : ℕ := ∑ j, ((g j).1 + (g j).2)
 
-/-- The probability that the shifted gap pair `(Δv - 1, Δw - 1)` equals `(a, b)` when
-`p = e^{-ρ T}`: `C(a + b, a) · p / (2 - p) · ((1 - p) / (2 - p))^(a + b)`.
+/-- The value `C(a + b, a) · p / (2 - p) · ((1 - p) / (2 - p))^(a + b)`, the mass that
+`ancestralGapLaw p` gives to `(a, b)` when `0 ≤ p ≤ 1`. With `p = e^{-ρ T}`, `ρ > 0` and `T ≥ 0`
+it is the source's law (3.1), which `shared_spacer_gap_laws` gives to the shifted pair
+`(Δv - 1, Δw - 1)` of each gap between consecutive shared spacers after the first.
 
 Source: Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, "The independent loss model
 with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol. 119 (2018),
@@ -75,10 +80,11 @@ the proof of Theorem 4 (a). -/
 noncomputable def gapPmf (p : ℝ) (a b : ℕ) : ℝ :=
   ((a + b).choose a : ℝ) * (p / (2 - p)) * ((1 - p) / (2 - p)) ^ (a + b)
 
-/-- The likelihood of the observed gaps `g` (pairs `(Δv_i, Δw_i)` of consecutive shared spacers,
-all coordinates at least `1`) at the loss rate `ρ`, for two arrays whose common ancestor lies at
-time `T`: the product over the gaps of `gapPmf` at `p = e^{-ρ T}` and the shifted gap
-`(Δv - 1, Δw - 1)`. It does not depend on the insertion rate.
+/-- The likelihood of the loss rate `ρ` for observed gap pairs `g j = (Δv_j, Δw_j)` between
+consecutive shared spacers of two arrays whose common ancestor lies at time `T`: the product over
+`j` of `gapPmf (e^{-ρ T}) (Δv_j - 1) (Δw_j - 1)`, with truncated subtraction (observed gaps are
+at least `1`). It involves no insertion rate. At `ρ = 0` it is `1` if every gap is `(1, 1)` and
+`0` otherwise (`0 ^ 0 = 1`).
 
 Source: Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, "The independent loss model
 with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol. 119 (2018),
@@ -87,17 +93,21 @@ noncomputable def gapLikelihood {n : ℕ} (T : ℝ) (g : Fin n → ℕ × ℕ) (
   ∏ j, gapPmf (Real.exp (-ρ * T)) ((g j).1 - 1) ((g j).2 - 1)
 
 /-- **The gaps between shared spacers form a one-parameter exponential family in the loss rate.**
-Let `θ, ρ, T > 0`, `m ≥ 2`, and let `g` be `m - 1` pairs of positive integers. The probability that
-the gaps `(V_i - V_{i-1}, W_i - W_{i-1})` for `i = 2, …, m` equal `g` is
-`h(g) exp(c(ρ) t(g) - d(ρ))`, where `t(g) = ∑ (Δv_i + Δw_i)`, `p = e^{-ρ T}`,
-`h(g) = ∏ C(Δv_i + Δw_i - 2, Δv_i - 1)`, `c(ρ) = log ((1 - p) / (2 - p))` and
+Let `θ, ρ, T > 0` be the insertion rate, the loss rate and the time to the common ancestor, let
+`m ≥ 2`, and let `g` be `m - 1` pairs of positive integers. Under `noiseLaw θ ρ`, the probability
+that the gaps `(V_i - V_{i-1}, W_i - W_{i-1})`, `i = 2, …, m`, between the positions `V = sharedV T`
+and `W = sharedW T` of consecutive shared spacers equal `g` is `h(g) exp(c(ρ) t(g) - d(ρ))`, where
+`t(g) = ∑ (Δv_i + Δw_i)`, `p = e^{-ρ T}`, `h(g) = ∏ C(Δv_i + Δw_i - 2, Δv_i - 1)`,
+`c(ρ) = log ((1 - p) / (2 - p))` and
 `d(ρ) = -(m - 1) log (p / (2 - p)) + 2 (m - 1) log ((1 - p) / (2 - p))`. The right-hand side does
-not involve the insertion rate `θ`, so the law depends only on `ρ` (and `T`), and `t` is a
-sufficient statistic.
+not involve `θ`, so the law depends only on `ρ` (and `T`); it has the exponential-family form with
+statistic `t`.
 
-The source's formula for the gap probability omits the shift by one in its Theorem 1 (it has
-`C(Δv + Δw, Δv)` and exponent `∑ (Δv + Δw)`); this statement uses the shifted gaps, as in
-`shared_spacer_gap_laws`, so `h` and `d` differ from the source's by the corresponding constants.
+The source's formula, in the proof of its Theorem 4 (a), inherits the missing shift by one of its
+Theorem 1: it has `h = ∏ C(Δv_i + Δw_i, Δv_i)` and `d(ρ) = -(m - 1) log (p / (2 - p))`. The source
+does not prove this shifted form, which follows `shared_spacer_gap_laws`: `h(g)` is a product of
+binomial coefficients of the shifted gaps `(Δv_i - 1, Δw_i - 1)`, and `d(ρ)` gains the term
+`2 (m - 1) c(ρ)` because the shifted gaps total `t(g) - 2 (m - 1)`.
 
 Source: Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, "The independent loss model
 with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol. 119 (2018),
@@ -116,26 +126,32 @@ theorem_wanted spacerGaps_exponentialFamily (θ ρ T : ℝ) (hθ : 0 < θ) (hρ 
 
 /-- **The maximum likelihood estimator of the loss rate.** Let `T > 0`, `m ≥ 2`, and let `g` be the
 `m - 1` observed gap pairs of `m` shared spacers, with positive coordinates, and `d = gapTotal g`
-(so `d ≥ 2 (m - 1)`). Over the loss rates `ρ ≥ 0`, the likelihood `gapLikelihood T g` has a unique
-maximizer, `ρ* = (1 / T) log (d / (2 (m - 1)))`, that is `p* = e^{-ρ* T} = 2 (m - 1) / d`. For
-`ρ > 0` its logarithm is, up to the term `log h(g)` free of `ρ`,
-`(m - 1) log (e^{-ρ T} / (2 - e^{-ρ T})) +
-(d - 2 (m - 1)) log ((1 - e^{-ρ T}) / (2 - e^{-ρ T}))`.
-In particular `ρ* = 0` exactly when `d = 2 (m - 1)`, all `m` shared spacers being consecutive in
-both arrays. The parameter space includes `ρ = 0`, which the model does not allow, so that this
+(so `d ≥ 2 (m - 1)`). For `ρ > 0` the logarithm of the likelihood `gapLikelihood T g ρ` is
+`log h(g) + (m - 1) log (e^{-ρ T} / (2 - e^{-ρ T})) +
+(d - 2 (m - 1)) log ((1 - e^{-ρ T}) / (2 - e^{-ρ T}))`, where
+`h(g) = ∏ C(Δv_i + Δw_i - 2, Δv_i - 1)` is free of `ρ`. Over the loss rates `ρ ≥ 0` the
+likelihood has a unique maximizer, `ρ* = (1 / T) log (d / (2 (m - 1)))`, that is
+`p* = e^{-ρ* T} = 2 (m - 1) / d`. In particular `ρ* = 0` exactly when `d = 2 (m - 1)`, all `m`
+shared spacers being consecutive in both arrays. The parameter space includes `ρ = 0`, which the
+model does not allow (statement `spacerGaps_exponentialFamily` needs `ρ > 0`), so that this
 boundary case has a maximizer.
 
-The source's objective (4.1) has `D` where this statement has `d - 2 (m - 1)`, and its estimator
-(4.2) is `p* = 2 (m - 1) / (2 (m - 1) + D)`; both inherit the missing shift by one of its
-Theorem 1, and the statement here is the corrected one, as on the page.
+The source does not prove this corrected form: its objective (4.1) has `D` in place of
+`d - 2 (m - 1)`, and its estimator (4.2) is `p* = 2 (m - 1) / (2 (m - 1) + D)`; both inherit the
+missing shift by one of its Theorem 1.
 
 Source: Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, "The independent loss model
 with ordered insertions for the evolution of CRISPR spacers", Theor. Popul. Biol. 119 (2018),
-72–82, https://doi.org/10.1016/j.tpb.2017.11.001; numbering in arXiv:1703.00220, Theorem 4 (b) and
-Remark 4.2. -/
+72–82, https://doi.org/10.1016/j.tpb.2017.11.001; numbering in arXiv:1703.00220, Theorem 4 (b).
+-/
 theorem_wanted spacerLossRate_mle (T : ℝ) (hT : 0 < T) (m : ℕ) (hm : 2 ≤ m)
     (g : Fin (m - 1) → ℕ × ℕ) (hg : ∀ j, 1 ≤ (g j).1 ∧ 1 ≤ (g j).2) :
     let ρStar := Real.log ((gapTotal g : ℝ) / (2 * ((m : ℝ) - 1))) / T
+    (∀ ρ ∈ Ioi (0 : ℝ), Real.log (gapLikelihood T g ρ) =
+      Real.log (∏ j, (((g j).1 + (g j).2 - 2).choose ((g j).1 - 1) : ℝ)) +
+        (((m : ℝ) - 1) * Real.log (Real.exp (-ρ * T) / (2 - Real.exp (-ρ * T))) +
+          ((gapTotal g : ℝ) - 2 * ((m : ℝ) - 1)) *
+            Real.log ((1 - Real.exp (-ρ * T)) / (2 - Real.exp (-ρ * T))))) ∧
     0 ≤ ρStar ∧
       (∀ ρ ∈ Ici (0 : ℝ), gapLikelihood T g ρ ≤ gapLikelihood T g ρStar) ∧
       ∀ ρ ∈ Ici (0 : ℝ), gapLikelihood T g ρ = gapLikelihood T g ρStar → ρ = ρStar
