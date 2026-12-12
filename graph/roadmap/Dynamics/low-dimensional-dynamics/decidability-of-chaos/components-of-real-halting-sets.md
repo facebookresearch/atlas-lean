@@ -13,7 +13,7 @@ Then $S$ has at most countably many connected components, that is, maximal conne
 ## Proof depends on
 
 - [Basic semialgebraic sets](basic-semialgebraic-set.md)
-- [Connected components of a basic semialgebraic set](../../../ComputerScience/computational-geometry/convex-hull-algorithms/connected-components-of-a-basic-semialgebraic-set.md)
+- [Connected components of a basic semialgebraic set](../../../ComputerScience/computational-geometry/convex-hull-algorithms/components-bound-for-basic-semialgebraic-sets.md)
 
 ## Expansion
 
