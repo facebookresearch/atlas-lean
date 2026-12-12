@@ -34,10 +34,8 @@ Let $f$ be integrable with values in a normed abelian group. Suppose $C>0$, $0<�
 integral of $\|f\|$ on each measurable set $A$ of finite mass is at most $C\mu(A)^α$. Then
 for every $t>0$, the mass of $\{x:\|f(x)\|\ge t\}$ is at most $(C/t)^{1/(1-α)}$.
 
-Source: derived here. The existence of a higher moment on the real line is posed as an exercise
-in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.23,
-p. 158, https://bass.math.uconn.edu/. The hint on p. 444 bounds the masses of dyadic bands;
-the test on a whole superlevel set is used here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.23, p. 158, hint p. 444. -/
 theorem superlevel_le_of_setIntegral_power_bound (hf : Integrable f μ) {C α : ℝ}
     (hC : 0 < C) (hα : α ∈ Ioo (0 : ℝ) 1)
     (h : ∀ s, MeasurableSet s → μ s < ∞ → (∫ x in s, ‖f x‖ ∂μ) ≤ C * μ.real s ^ α)
@@ -67,10 +65,8 @@ Suppose $f$ is integrable on a measure space, takes values in a normed abelian g
 $\int_A\|f\|\,d\mu\le C\mu(A)^α$ for every measurable set $A$ of finite mass, with $C>0$ and
 $0<α<1$. Then $f\in L^p(\mu)$ for each $1<p<1/(1-α)$, without a finite-total-mass assumption.
 
-Source: derived here. The existence question on the real line is posed as an exercise in
-Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.23,
-p. 158, https://bass.math.uconn.edu/. The hint on p. 444 obtains a dyadic tail estimate and
-invokes Exercise 15.15. The full exponent range is proved here by integrating superlevel masses. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.23, p. 158, hint p. 444; Exercise 15.15. -/
 theorem memLp_of_setIntegral_power_bound (hf : Integrable f μ) {C α p : ℝ}
     (hC : 0 < C) (hα : α ∈ Ioo (0 : ℝ) 1)
     (h : ∀ s, MeasurableSet s → μ s < ∞ → (∫ x in s, ‖f x‖ ∂μ) ≤ C * μ.real s ^ α)
@@ -134,10 +130,8 @@ Suppose $f$ is Lebesgue integrable on the line with real values. If some $C>0$ a
 satisfy $\int_A |f|\le C m(A)^α$ on every Borel set $A$, with $m$ Lebesgue measure, then
 $f\in L^p(m)$ for some finite real $p>1$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §15.5, Exercise 15.23, p. 158, https://bass.math.uconn.edu/. The hint on p. 444
-uses level bands and the dyadic test from Exercise 15.15. Here the existence conclusion follows
-from the subcritical moment estimate. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.23, p. 158, hint p. 444; Exercise 15.15. -/
 theorem exists_memLp_gt_one_of_borel_setIntegral_power {f : ℝ → ℝ} (hf : Integrable f)
     (h : ∃ C α : ℝ, 0 < C ∧ α ∈ Ioo (0 : ℝ) 1 ∧ ∀ s : Set ℝ, MeasurableSet s →
       ENNReal.ofReal (∫ x in s, |f x|) ≤ ENNReal.ofReal C * volume s ^ α) :
