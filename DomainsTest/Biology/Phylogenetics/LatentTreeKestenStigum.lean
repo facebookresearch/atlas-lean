@@ -51,7 +51,9 @@ example {ε : ℝ} (hε : 0 < ε) :
   refine ⟨fun _ _ _ => Iff.rfl, ?_, ?_⟩
   · norm_num [rootEdgeSum, lengthFixture, hε]
   · intro i l hl
-    simpa [pathEdge, lengthFixture, Nat.ne_of_gt hl] using hε
+    have hlevel : l = (1 : Fin 2) := Fin.ext (by change l.val = 1; omega)
+    subst l
+    norm_num [pathEdge, lengthFixture, hε]
 
 -- At the strict accuracy boundary a wrong sum is rejected even when every other edge agrees.
 example : ¬ Recovers 1 (lengthFixture 2 1 3 2) (lengthFixture 2 2 3 2) := by
