@@ -1,6 +1,6 @@
 # Elliptic divisibility sequences
 
-On a fixed Weierstrass model of an elliptic curve $E$, evaluating the division polynomials at an affine point $P$ gives the sequence $W_{E,P}(n)=\psi_n(P)$. Its term at an integer $n$ vanishes exactly when $[n]P$ is the identity (Lauter–Stange, §2, Theorem 2; see the [torsion criterion](../../../../../AlgebraicGeometry/not-yet-classified/smul-some-eq-zero-iff.md)).
+Fix a Weierstrass model of an elliptic curve $E$ over a field $K$, with identity $O$. At any affine point $P\in E(K)$ the values $\psi_n(P)$ form an integer-indexed sequence, and $\psi_n(P)=0$ exactly when $[n]P=O$ (Lauter–Stange, §2, Theorem 2; see the [torsion criterion](../../../../../AlgebraicGeometry/not-yet-classified/smul-some-eq-zero-iff.md)). When $[2]P\ne O$ and $[3]P\ne O$, Definition 2 calls this sequence the elliptic divisibility sequence associated to $(E,P)$ and writes it as $W_{E,P}$.
 
 - [Division polynomials of a Weierstrass equation](weierstrass-division-polynomials.md)
 - [Elliptic divisibility sequence associated to a point](sequence-associated-to-a-point.md)
