@@ -1,6 +1,6 @@
 # Reassignment mixture model for multi-mapped fragments
 
-The Telescope reassignment mixture model for multi-mapped sequencing fragments is represented by the declaration-backed pages below. Together they define the data, likelihood, expectation-maximization updates and the guarantees that the former compound statement collected in one place.
+Telescope's reassignment mixture model for multi-mapped fragments and the expectation-maximization algorithm that fits it comprise the data and likelihood, the E-step and M-step, their basic properties, ascent of the penalized likelihood along the iterates, and reassignment of ambiguous fragments.
 
 ## Model
 
@@ -47,7 +47,18 @@ The Telescope reassignment mixture model for multi-mapped sequencing fragments i
 - [Equal mapping qualities give E-step weights proportional to πⱼθⱼ](e-step-eq-of-q-eq.md)
 - [Unique fragments pull up the proportion update](unique-count-add-div-le-em-step-fst.md)
 
+## Remarks
+
+The source's claims beyond the linked statements. In Methods, “Parameter estimation and fragment reassignment by EM”, it says, “We have found that providing an informative prior for the bj (--theta_prior) is recommended given the repeat content of the human genome, since large values for this parameter prevents convergence to boundary values.” It also says, “Convergence of EM algorithms to local maxima has been shown by Wu[65], and is achieved when the absolute change in parameter estimates is less than a user defined level, typically ϵ<0.001.”
+
+The same section gives the M-step formulas
+
+$$\hat\pi_j = \frac{\sum_{i=1}^N \mathbb E[x_{ij}] + a_j}{M + \sum_{k=0}^K a_k}, \qquad
+\hat\theta_j = \frac{\sum_{i=1}^N \mathbb E[x_{ij}]y_i + b_j}{\sum_{i=1}^N y_i + \sum_{k=0}^K b_k},$$
+
+where $M = \sum_{j=0}^K\sum_{i=1}^N \mathbb E[x_{ij}]$. The source states its E-step and M-step formulas without nonzero-denominator conditions. The linked formal normalization theorems assume the corresponding denominators are positive; the linked M-step definition pages record that Lean division gives $0$ when a denominator is $0$.
+
 ## Sources
 
-- M. L. Bendall, M. de Mulder, L. P. Iñiguez, A. Lecanda-Sánchez, M. Pérez-Losada, M. A. Ostrowski, et al., “Telescope: Characterization of the retrotranscriptome by accurate estimation of transposable element expression”, *PLoS Computational Biology* 15 (2019) e1006453, Methods, “Fragment reassignment mixture model” and “Parameter estimation and fragment reassignment by EM”, <https://doi.org/10.1371/journal.pcbi.1006453>.
-- A. P. Dempster, N. M. Laird and D. B. Rubin, “Maximum likelihood from incomplete data via the EM algorithm”, *Journal of the Royal Statistical Society Series B* 39 (1977), pp. 1–38, <https://doi.org/10.1111/j.2517-6161.1977.tb01600.x>.
+- M. L. Bendall, M. de Mulder, L. P. Iñiguez, A. Lecanda-Sánchez, M. Pérez-Losada, M. A. Ostrowski, et al., "Telescope: Characterization of the retrotranscriptome by accurate estimation of transposable element expression", PLoS Computational Biology 15 (2019) e1006453, Methods, "Fragment reassignment mixture model" and "Parameter estimation and fragment reassignment by EM", <https://doi.org/10.1371/journal.pcbi.1006453> (PMC6786656).
+- A. P. Dempster, N. M. Laird, D. B. Rubin, "Maximum likelihood from incomplete data via the EM algorithm", Journal of the Royal Statistical Society Series B 39 (1977) 1–38, <https://doi.org/10.1111/j.2517-6161.1977.tb01600.x>.
