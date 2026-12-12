@@ -376,7 +376,7 @@ private theorem meanArrayZ {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- The normalized numerators are bounded by `1/√v_M` almost surely. -/
 private theorem ae_absArrayZ {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (models : ℕ → DriftModel μ (Fin 6) (Fin 4))
+    (models : ℕ → DriftModel μ (Fin 6) (Fin 4))
     (hfreq : ∀ i p, ∀ᵐ ω ∂μ, (models i).freq p ω ∈ Set.Icc (0 : ℝ) 1) (M i : ℕ) :
     ∀ᵐ ω ∂μ, |arrayZ μ (numX models) M i ω| ≤
       1 / Real.sqrt (varianceSum μ (numX models) M) := by
@@ -524,7 +524,7 @@ private theorem num_tendstoInDistrib {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
   exact h
 
 /-- The normalized denominator process `(∑ Yᵢ)/(γM)`. -/
-private noncomputable def denomT {Ω : Type*} [MeasurableSpace Ω] (Y : ℕ → Ω → ℝ)
+private noncomputable def denomT {Ω : Type*} (Y : ℕ → Ω → ℝ)
     (γ : ℝ) (M : ℕ) : Ω → ℝ :=
   fun ω => (∑ i ∈ Finset.range M, Y i ω) / (γ * M)
 
@@ -546,7 +546,7 @@ private theorem ae_rangeDenY {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- The normalized denominator is bounded by `1/γ` almost surely. -/
 private theorem ae_absDenomT {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (models : ℕ → DriftModel μ (Fin 6) (Fin 4))
+    (models : ℕ → DriftModel μ (Fin 6) (Fin 4))
     (hfreq : ∀ i p, ∀ᵐ ω ∂μ, (models i).freq p ω ∈ Set.Icc (0 : ℝ) 1)
     {γ : ℝ} (hγ : 0 < γ) (M : ℕ) :
     ∀ᵐ ω ∂μ, ‖denomT (denY models) γ M ω‖ ≤ 1 / γ := by
