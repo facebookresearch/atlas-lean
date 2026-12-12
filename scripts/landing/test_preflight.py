@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import copy
 import datetime as dt
@@ -68,8 +69,10 @@ class FakeGitHub:
 
     def get(self, path: str):
         self.calls.append(path)
+        if path not in self.responses:  # a file's content at whatever main the test reads: answered at "MAIN"
+            path = re.sub(r"(/contents/[^?]+\?ref=)[0-9a-f]{40}$", r"\1MAIN", path)
         if path not in self.responses:
-            raise preflight.Failure(f"GET {path}: HTTP 404")
+            raise preflight.Failure(f"GET {path}: HTTP 404 Not Found")  # as GitHub.get words GitHub's 404
         return copy.deepcopy(self.responses[path])
 
     def paged(self, path: str, key: str | None = None, max_pages: int = 10, stop=None) -> list:
@@ -98,6 +101,19 @@ class FakeGitHub:
         if job_id not in self.logs:
             raise preflight.Failure(f"GET job {job_id} logs: HTTP 404")
         return pattern.search(self.logs[job_id])
+
+
+def content(text: str) -> dict:
+    """A file as GitHub's contents API answers it."""
+    return {"type": "file", "encoding": "base64", "content": base64.b64encode(text.encode()).decode()}
+
+
+# The code owners the fake repository's main has: its Lean library is reviewer's, its scripts the maintainer's.
+CODEOWNERS = "# Code owners\n/MathlibExt/ @reviewer @other\n/scripts/ @VivienCabannes @akiezun\n"
+
+
+# The files #6650 changes, as many as it says it changes (4): made up.
+FILES_6650 = [f"MathlibExt/AlgebraicGeometry/{name}.lean" for name in ("ProjSpace", "Grading", "Cover", "Basic")]
 
 
 def graphql_pull(rest: dict) -> dict:
@@ -134,6 +150,11 @@ def github_6650(head: str | None = None) -> tuple[dict, dict]:
         # Its commits, as /pulls/6650/commits lists them: made up, one commit by its author.
         f"/repos/{REPO}/pulls/6650/commits": [{"sha": head, "author": {"login": "author"},
                                                "committer": {"login": "author"}}],
+        # The files it changes and main's code owners, as /pulls/6650/files and the contents API give them: made up.
+        f"/repos/{REPO}/pulls/6650/files": [{"filename": path, "status": "modified"} for path in FILES_6650],
+        f"/repos/{REPO}/contents/.github/CODEOWNERS?ref=MAIN": content(CODEOWNERS),
+        # The repository permission of its approver, as /collaborators/{login}/permission gives it: made up.
+        f"/repos/{REPO}/collaborators/reviewer/permission": {"permission": "write", "role_name": "write"},
         f"/repos/{REPO}/commits/{head}/check-runs": swap(fixture["check_runs"]),
         f"/repos/{REPO}/rules/branches/main": fixture["rules"],
         f"/repos/{REPO}/actions/runs/{fixture['run_id']}": swap(fixture["run"]),
@@ -936,8 +957,10 @@ class GitHubReadTests(unittest.TestCase):
     def test_change_requests_and_approvals(self):
         head = self.head
         # #6650's only review is github-actions[bot]'s approval, which counts for nothing.
-        self.assertEqual(preflight.summarize_reviews(self.fixture["reviews"], head, "author"),
-                         {"change_requests": [], "approvals": [], "set_aside": []})
+        owners = {"MathlibExt/X.lean": ["someone", "other"]}  # who may approve the one path it changes
+        self.assertEqual(preflight.summarize_reviews(self.fixture["reviews"], head, "author", (), owners),
+                         {"change_requests": [], "approvals": [], "set_aside": [], "covered": 1,
+                          "owners_of_all": ["other", "someone"]})
         human = {"id": 3, "user": {"login": "someone"}, "state": "CHANGES_REQUESTED", "commit_id": "abc",
                  "submitted_at": "2026-11-23T15:00:00Z", "body": "please fix", "author_association": "MEMBER"}
         commented = dict(human, id=4, state="COMMENTED", submitted_at="2026-11-23T18:00:00Z", body="a note")
@@ -948,26 +971,73 @@ class GitHubReadTests(unittest.TestCase):
             later = dict(human, id=5, state=state, commit_id=head, submitted_at="2026-11-23T16:00:00Z")
             self.assertEqual(preflight.summarize_reviews([later, human], head)["change_requests"], [])
         approval = dict(human, id=6, state="APPROVED", commit_id=head, submitted_at="2026-11-23T16:00:00Z")
-        approvals = preflight.summarize_reviews([approval], head, "author")["approvals"]
-        self.assertEqual([(a["id"], a["login"], a["commit"]) for a in approvals], [(6, "someone", head)])
+        perms = {"someone": "write", "other": "write"}  # write access, as the collaborator permission reports it
+        summary = preflight.summarize_reviews([approval], head, "author", (), owners, perms)
+        self.assertEqual([(a["id"], a["login"], a["commit"]) for a in summary["approvals"]], [(6, "someone", head)])
         older = dict(approval, commit_id="0" * 40)  # of an older head only
-        self.assertEqual(preflight.summarize_reviews([older], head, "author")["approvals"], [])
-        self.assertEqual(preflight.summarize_reviews([approval], head, "Someone")["approvals"], [])  # by its author
-        # Only an owner, member or collaborator who wrote none of its commits counts; the others are set aside, saying
-        # why.
-        for association in ("CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "NONE", None):
-            summary = preflight.summarize_reviews([dict(approval, author_association=association)], head, "author")
+        self.assertEqual(preflight.summarize_reviews([older], head, "author", (), owners, perms)["approvals"], [])
+        self.assertEqual(preflight.summarize_reviews([approval], head, "Someone", (), owners, perms)["approvals"],
+                         [])  # its author's
+        # Write access is the repository permission, for a code owner too, whatever the review's association says: a
+        # private member of the organization shows as CONTRIBUTOR.
+        for association, permission, expected in (("CONTRIBUTOR", "write", [6]), ("NONE", "maintain", [6]),
+                                                  ("MEMBER", "admin", [6]), ("MEMBER", "read", []),
+                                                  ("OWNER", "triage", []), ("COLLABORATOR", "none", [])):
+            with self.subTest(association=association, permission=permission):
+                summary = preflight.summarize_reviews([dict(approval, author_association=association)], head,
+                                                      "author", (), owners, {"Someone": permission})
+                self.assertEqual([a["id"] for a in summary["approvals"]], expected)
+                if not expected:
+                    self.assertEqual([a["why"] for a in summary["set_aside"]],
+                                     [f"someone has no write access to the repository ({permission})"])
+        # A permission GitHub gave decides, CODEOWNERS and the association notwithstanding.
+        summary = preflight.summarize_reviews([approval], head, "author", (), owners, {"someone": "read"}, ["someone"])
+        self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
+                         ([], ["someone has no write access to the repository (read)"]))
+        # GitHub refused to say (403 under a token without push access, or 404): a login CODEOWNERS lists, else an
+        # owner, member or collaborator by association, else set aside, saying why (no hand check).
+        private = dict(approval, author_association="CONTRIBUTOR")  # a private member of the organization
+        for association, listed, expected in (("CONTRIBUTOR", ["Someone"], [(6, "codeowners")]),
+                                              ("MEMBER", [], [(6, "association")]),
+                                              ("COLLABORATOR", ["other"], [(6, "association")]),
+                                              ("CONTRIBUTOR", ["other"], []), ("NONE", [], []), (None, [], [])):
+            with self.subTest(association=association, listed=listed):
+                summary = preflight.summarize_reviews([dict(private, author_association=association)], head, "author",
+                                                      (), owners, {"someone": None}, listed)
+                self.assertEqual([(a["id"], a["write"]) for a in summary["approvals"]], expected)
+                if not expected:
+                    self.assertEqual([a["why"] for a in summary["set_aside"]], [
+                        f"someone's permission on the repository could not be read ({preflight.PERMISSION_REFUSED}), "
+                        f"and CODEOWNERS does not list someone, who is not an owner, member or collaborator "
+                        f"({association or 'not said'})"])
+                    self.assertNotIn("rate limit", summary["set_aside"][0]["why"])  # a rate limit fails the check
+        for unread in (None, {}):  # a permission never asked: set aside
+            summary = preflight.summarize_reviews([approval], head, "author", (), owners, unread, ["someone"])
             self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
-                             ([], [f"someone is not an owner, member or collaborator ({association or 'not said'})"]))
-        summary = preflight.summarize_reviews([approval], head, "author", ["Someone", "other"])
+                             ([], ["someone's permission on the repository was not read"]))
+        summary = preflight.summarize_reviews([approval], head, "author", (), {"MathlibExt/X.lean": ["other"]}, perms)
+        self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]], summary["owners_of_all"]),
+                         ([], ["someone is not a code owner of every changed path that CODEOWNERS covers"], ["other"]))
+        summary = preflight.summarize_reviews([approval], head, "author", (), None, perms)  # code owners unread
+        self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
+                         ([], ["the changed paths' code owners were not read"]))
+        # The writers of its commits are set aside (EXCLUDE_COMMIT_WRITERS), a separable rule.
+        summary = preflight.summarize_reviews([approval], head, "author", ["Someone", "other"], owners, perms)
         self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
                          ([], ["someone wrote one of its commits"]))
+        with mock.patch.object(preflight, "EXCLUDE_COMMIT_WRITERS", False):
+            self.assertEqual([a["id"] for a in preflight.summarize_reviews(
+                [approval], head, "author", ["Someone", "other"], owners, perms)["approvals"]], [6])
         self.assertEqual([a["id"] for a in preflight.summarize_reviews([approval], head, "author",
-                                                                        ["other"])["approvals"]], [6])
+                                                                        ["other"], owners, perms)["approvals"]], [6])
         then = dict(human, id=7, submitted_at="2026-11-23T17:00:00Z")  # its reviewer then asks for changes
-        self.assertEqual(preflight.summarize_reviews([approval, then], head, "author")["approvals"], [])
+        self.assertEqual(preflight.summarize_reviews([approval, then], head, "author", (), owners, perms)["approvals"],
+                         [])
         bot = dict(self.fixture["reviews"][0], commit_id=head, submitted_at="2026-11-23T17:00:00Z")
-        self.assertEqual(preflight.summarize_reviews([bot], head, "author")["approvals"], [])  # by a [bot]
+        bot_owner = {"MathlibExt/X.lean": [bot["user"]["login"]]}
+        bot_perm = {bot["user"]["login"]: "admin"}
+        self.assertEqual(preflight.summarize_reviews([bot], head, "author", (), bot_owner, bot_perm)["approvals"],
+                         [])  # by a [bot]
         # Every workflow posts as github-actions[bot]: its approval clears no change request, a person's or its own,
         # and each of its change requests stands until it is dismissed.
         summary = preflight.summarize_reviews([human, bot], head, "author")
@@ -978,6 +1048,156 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in summary["change_requests"]], [8, 9])
         summary = preflight.summarize_reviews([dict(request, state="DISMISSED"), again, bot], head)
         self.assertEqual([r["id"] for r in summary["change_requests"]], [9])
+
+    def test_an_approval_counts_from_a_code_owner_of_every_covered_changed_path(self):
+        head = self.head
+
+        def approval(login, number):
+            return {"id": number, "user": {"login": login}, "state": "APPROVED", "commit_id": head,
+                    "submitted_at": f"2026-11-23T16:0{number}:00Z", "author_association": "MEMBER"}
+
+        def counted(reviews, owners):
+            write = {r["user"]["login"]: "write" for r in reviews}
+            summary = preflight.summarize_reviews(reviews, head, "author", (), owners, write)
+            return [a["login"] for a in summary["approvals"]], summary["owners_of_all"]
+        # An uncovered path asks nothing of the approver, and forces no one (no maintainer stands in for it).
+        graph = {"graph/a.md": ["akiezun", "zibo-yang", "VivienCabannes"], "scripts/a.py": ["VivienCabannes", "akiezun"]}
+        self.assertEqual(counted([approval("akiezun", 1), approval("zibo-yang", 2)], graph),
+                         (["akiezun"], ["akiezun", "VivienCabannes"]))  # zibo-yang owns one path only
+        # Two owners of one path each do not add up: one approval must come from an owner of both.
+        split = {"MathlibExt/X.lean": ["reviewer"], "scripts/a.py": ["akiezun"]}
+        self.assertEqual(counted([approval("reviewer", 1), approval("akiezun", 2)], split), ([], []))
+        lean = {"MathlibExt/X.lean": [], "scripts/a.py": ["VivienCabannes", "akiezun"]}
+        self.assertEqual(counted([approval("akiezun", 1)], lean), (["akiezun"], ["akiezun", "VivienCabannes"]))
+        # With no covered path, an approval by someone with write access counts, and nobody else's; the association
+        # is no guide (a private member of the organization shows as CONTRIBUTOR).
+        only_lean = {"MathlibExt/X.lean": [], "MathlibExt/Y.lean": []}
+        for association, permission, expected in (
+                ("CONTRIBUTOR", "write", ["akiezun"]), ("NONE", "admin", ["akiezun"]),
+                ("MEMBER", "maintain", ["akiezun"]), ("MEMBER", "read", []), ("COLLABORATOR", "triage", []),
+                ("OWNER", None, ["akiezun"]), ("CONTRIBUTOR", None, [])):
+            with self.subTest(association=association, permission=permission):
+                summary = preflight.summarize_reviews([dict(approval("akiezun", 1), author_association=association)],
+                                                      head, "author", (), only_lean, {"akiezun": permission})
+                self.assertEqual(([a["login"] for a in summary["approvals"]], summary["covered"]), (expected, 0))
+                if not expected:
+                    self.assertEqual(summary["set_aside"][0]["why"],
+                                     f"akiezun has no write access to the repository ({permission})" if permission
+                                     else f"akiezun's permission on the repository could not be read "
+                                     f"({preflight.PERMISSION_REFUSED}), and CODEOWNERS does not list akiezun, who is "
+                                     "not an owner, member or collaborator (CONTRIBUTOR)")
+        team = {"a.md": ["atlas/reviewers"]}  # a team's members are not read: no login owns it, the path stays covered
+        self.assertEqual(counted([approval("atlas", 1)], team), ([], ["atlas/reviewers"]))
+        self.assertEqual(preflight.summarize_reviews([approval("x", 1)], head, "author", (), {})["set_aside"][0]["why"],
+                         "it lists no changed path")
+
+    def test_codeowners_patterns(self):
+        rules = preflight.codeowners_rules(
+            "# a comment\n\n*.js @js-owner # an inline comment\n/build/logs/ @logs\napps/ @apps\ndocs/* @docs\n"
+            "/apps/github\n**/logs @anylogs\n/scripts/ @s1 @s2\n/scripts/check.sh @s3\n/data/**/raw @raw\n"
+            "/x? @x\n\\#hash @hash\n/team/ @atlas/reviewers mail@example.org\n")
+        owners = lambda path: preflight.path_owners(rules, path)  # noqa: E731
+        for path, expected in (("a.js", ("js-owner",)), ("src/a.js", ("js-owner",)),
+                               ("build/logs/a.txt", ("anylogs",)), ("build/logs/deep/a", ("anylogs",)),
+                               ("apps/a", ("apps",)), ("src/apps/a", ("apps",)),
+                               ("apps/github/a", ()),  # a line without owners leaves it without one
+                               ("docs/a.md", ("docs",)), ("docs/b/c.md", None), ("src/docs/a.md", None),
+                               ("logs", ("anylogs",)), ("a/b/logs/c", ("anylogs",)),
+                               ("scripts/x.py", ("s1", "s2")), ("scripts/check.sh", ("s3",)),
+                               ("scripts/check.sh.bak", ("s1", "s2")), ("data/raw", ("raw",)),
+                               ("data/a/b/raw/f", ("raw",)), ("xy", ("x",)), ("xyz", None), ("#hash", ("hash",)),
+                               ("team/a", ("atlas/reviewers", "mail@example.org")), ("README.md", None),
+                               ("Scripts/x.py", None)):  # paths compare with case
+            with self.subTest(path=path):
+                self.assertEqual(owners(path), expected)
+        for line in ("!/a @x", "/a[bc] @x", "/a\\b @x", "/a @x y@", "/a @-x"):
+            with self.subTest(line=line):
+                with self.assertRaises(preflight.Failure):
+                    preflight.codeowners_rules(line + "\n")
+
+    def test_repository_permissions(self):
+        # To confirm when CI runs again: in GitHub Actions the job's GITHUB_TOKEN (metadata read) reads these
+        # permissions; a token without push access gets 403 and preflight falls back (summarize_reviews).
+        answers = {"wa": {"permission": "write", "role_name": "write"},
+                   "ma": {"permission": "write", "role_name": "maintain"},
+                   "ad": {"permission": "admin", "role_name": "admin"},
+                   "cu": {"permission": "write", "role_name": "lane-reviewer"},  # a custom role on write
+                   "rd": {"permission": "read", "role_name": "read"},
+                   "tr": {"permission": "read", "role_name": "triage"},
+                   "no": {"permission": "none"}}
+        gh = FakeGitHub({f"/repos/{REPO}/collaborators/{login}/permission": answer for login, answer in answers.items()})
+        found = preflight.repository_permissions(gh, list(answers) + ["gone", "wa", "bad/login"])
+        self.assertEqual(found, {"ad": "admin", "cu": "write", "gone": None,  # 404: refused; bad/login: never asked
+                                 "ma": "maintain", "no": "none", "rd": "read", "tr": "triage", "wa": "write"})
+        # An approval by a login preflight never asks about is set aside, whatever its association (no fallback).
+        odd = {"id": 1, "user": {"login": "bad/login"}, "state": "APPROVED", "commit_id": "1" * 40,
+               "submitted_at": "2026-11-23T16:00:00Z", "author_association": "MEMBER"}
+        summary = preflight.summarize_reviews([odd], "1" * 40, "author", (), {"a.md": []},
+                                              preflight.repository_permissions(FakeGitHub({}), ["bad/login"]))
+        self.assertEqual((summary["approvals"], [a["why"] for a in summary["set_aside"]]),
+                         ([], ["bad/login's permission on the repository was not read"]))
+        self.assertEqual(gh.calls.count(f"/repos/{REPO}/collaborators/wa/permission"), 1)  # once per login
+        self.assertNotIn(f"/repos/{REPO}/collaborators/bad/login/permission", gh.calls)
+
+        class Refusing(FakeGitHub):
+            def __init__(self, status, body="Must have push access to view repository collaborator permission."):
+                super().__init__({})
+                self.status, self.body = status, body
+
+            def get(self, path):  # as GitHub.get's client words an HTTP error
+                self.calls.append(path)
+                raise preflight.Failure(f"GET {path}: HTTP {self.status} {self.body}")
+        self.assertEqual(preflight.repository_permissions(Refusing(403), ["wa"]), {"wa": None})  # no push access
+        self.assertEqual(preflight.repository_permissions(Refusing(404, "Not Found"), ["wa"]),
+                         {"wa": None})  # a plain 404
+        for status, body in ((403, "You have exceeded a secondary rate limit. Please wait a few minutes before you try "
+                                   "again."),  # a secondary rate limit
+                             (403, "API rate limit exceeded for user ID 1."),  # the primary rate limit
+                             (403, "Must have push access to view repository collaborator permission. API rate limit "
+                                   "exceeded."),  # a rate limit, whatever else it says
+                             (403, "Resource not accessible by integration"),  # any other 403
+                             (401, "Bad credentials"), (500, "Server Error"),
+                             (502, "upstream answered: HTTP 403 Forbidden"),  # a body quoting a refusal
+                             (500, "GET /x: HTTP 404 Not Found"), (429, "HTTP 403")):
+            with self.subTest(status=status, body=body), self.assertRaises(preflight.Failure):
+                preflight.repository_permissions(Refusing(status, body), ["wa"])  # any other error fails the check
+        with self.assertRaises(preflight.Failure):  # an answer that names no permission
+            preflight.repository_permissions(FakeGitHub({f"/repos/{REPO}/collaborators/em/permission": {}}), ["em"])
+
+    def test_code_owners_of_the_changed_paths(self):
+        main = "4" * 40
+        files = [{"filename": "MathlibExt/A.lean", "status": "modified"},
+                 {"filename": "scripts/new.py", "previous_filename": "Old/x.py", "status": "renamed"}]
+        responses = {f"/repos/{REPO}/pulls/7/files": files,
+                     f"/repos/{REPO}/contents/CODEOWNERS?ref={main}": content(CODEOWNERS)}
+        gh = FakeGitHub(responses)
+        owned = preflight.code_owners(gh, 7, main, 2)
+        self.assertEqual(owned, {"file": "CODEOWNERS", "unowned": ["Old/x.py"], "listed_in_part": False,
+                                 "owner_logins": ["akiezun", "other", "reviewer", "VivienCabannes"],
+                                 "owners": {"MathlibExt/A.lean": ["reviewer", "other"],
+                                            "Old/x.py": [],  # a rename's old path too, with no code owner
+                                            "scripts/new.py": ["VivienCabannes", "akiezun"]}})
+        self.assertEqual(gh.calls[:2], [f"/repos/{REPO}/contents/.github/CODEOWNERS?ref={main}",  # GitHub's order
+                                        f"/repos/{REPO}/contents/CODEOWNERS?ref={main}"])
+        self.assertTrue(preflight.code_owners(FakeGitHub(responses), 7, main, 3)["listed_in_part"])  # one unlisted
+        none = preflight.code_owners(FakeGitHub({f"/repos/{REPO}/pulls/7/files": files}), 7, main, 2)
+        self.assertEqual(none["owner_logins"], [])
+        self.assertEqual((none["file"], sorted(none["unowned"])), (None, ["MathlibExt/A.lean", "Old/x.py",
+                                                                          "scripts/new.py"]))
+        self.assertEqual(set(map(tuple, none["owners"].values())), {()})  # no file: no path has a code owner
+        broken = dict(responses)
+        broken[f"/repos/{REPO}/contents/CODEOWNERS?ref={main}"] = {"type": "dir"}
+        with self.assertRaises(preflight.Failure):
+            preflight.code_owners(FakeGitHub(broken), 7, main, 2)
+
+        class NoRef(FakeGitHub):  # a 404 that is not a missing file: the check fails, no file is skipped
+            def get(self, path):
+                if "/contents/" in path:
+                    self.calls.append(path)
+                    raise preflight.Failure(f"GET {path}: HTTP 404 No commit found for the ref {main}")
+                return super().get(path)
+        with self.assertRaises(preflight.Failure):
+            preflight.code_owners(NoRef(responses), 7, main, 2)
 
     def test_required_checks_from_the_rules(self):
         extra = {"type": "required_status_checks", "parameters": {"required_status_checks": [
@@ -3635,9 +3855,11 @@ class GitTests(unittest.TestCase):
         self.assertEqual(result["only"], ["conflicts", "duplicates"])
         self.assertIn("NOT READY (only state, conflicts, duplicates)", preflight.render(result))
         self.assertIn("Foo.dup", next(c for c in result["checks"] if c["name"] == "duplicates")["items"][0])
-        gh, facts = run({"reviews"})  # its reviews and nothing else: no check runs, no clone
+        gh, facts = run({"reviews"})  # its reviews, main's code owners and its files: no check runs, no clone
         self.assertEqual((gh.calls, gh.queries), ([f"/repos/{REPO}/pulls/6650/reviews",
-                                                   f"/repos/{REPO}/pulls/6650/commits"], ["queue"]))
+                                                   f"/repos/{REPO}/pulls/6650/commits",
+                                                   f"/repos/{REPO}/contents/.github/CODEOWNERS?ref={self.remote.main}",
+                                                   f"/repos/{REPO}/pulls/6650/files"], ["queue"]))
         result = preflight.evaluate(facts, NOW)
         self.assertEqual(([c["name"] for c in result["checks"]], result["verdict"]),
                          (["state", "reviews"], "NOT READY"))
@@ -3682,8 +3904,13 @@ class GitTests(unittest.TestCase):
         self.assertEqual(facts["author"], "author")
         self.assertEqual(facts["reviews"], {"change_requests": [], "approvals": [
             {"id": 1, "state": "APPROVED", "commit": self.head, "submitted_at": "2026-11-23T17:00:00Z",
-             "login": "reviewer", "association": "MEMBER"}], "set_aside": [], "writers": ["author"],
-            "unattributed": [], "listed_in_part": False, "listed_none": False})
+             "login": "reviewer", "association": "MEMBER", "write": "permission"}], "set_aside": [], "covered": 4,
+            "owners_of_all": ["other", "reviewer"],
+            "writers": ["author"],
+            "unattributed": [], "listed_in_part": False, "listed_none": False,
+            "code_owners": {path: ["reviewer", "other"] for path in FILES_6650},
+            "codeowners_file": ".github/CODEOWNERS", "unowned": [], "files_listed_in_part": False,
+            "permissions": {"reviewer": "write"}, "codeowner_logins": ["akiezun", "other", "reviewer", "VivienCabannes"]})
         result = preflight.evaluate(facts, NOW)
         failed = {c["name"]: c for c in result["checks"] if not c["ok"]}
         self.assertEqual(result["verdict"], "NOT READY")
@@ -3746,7 +3973,9 @@ def ready_facts(**changes) -> dict:
         "author": "author",
         "reviews": {"change_requests": [], "approvals": [{"id": 9, "state": "APPROVED", "commit": head,
                                                           "submitted_at": "2026-11-23T17:00:00Z",
-                                                          "login": "reviewer"}]},
+                                                          "login": "reviewer"}],
+                    "covered": 1, "owners_of_all": ["reviewer"], "code_owners": {"MathlibExt/X.lean": ["reviewer"]},
+                    "permissions": {"reviewer": "write"}},
         "checks": {"required": [{"name": n, "status": "completed", "conclusion": "success", "url": None}
                                 for n in REQUIRED], "advisory_failed": []},
         "ci": {"run_id": 1, "created_at": "2026-11-23T16:00:00Z", "base": "3" * 40, "base_error": None,
@@ -3854,24 +4083,47 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual([c["name"] for c in result["checks"]][:3], ["state", "reviews", "required checks"])
         passed = next(c for c in result["checks"] if c["name"] == "reviews")
         self.assertTrue(passed["ok"])
-        self.assertIn("reviewer approved 1111111111, and no reviewer's latest review requests changes; each is an "
-                      "owner, member or collaborator and wrote none of its commits", passed["detail"])
-        self.assertIn("docs/infra/merging.md, Who may approve", passed["detail"])  # eligibility: the queuer's to check
+        self.assertIn("reviewer approved 1111111111, and no reviewer's latest review requests changes; each has write "
+                      "access and is a code owner of every changed path that CODEOWNERS covers and none of them wrote "
+                      "its commits", passed["detail"])
         facts = ready_facts()
-        facts["reviews"]["approvals"] = []  # no approval: NOT READY, and --enqueue refuses it
-        failed = self.failed(facts)["reviews"]
-        self.assertEqual(failed["detail"], "no approval of the exact head by an owner, member or collaborator, other "
-                                           "than its author and the writers of its commits")
-        self.assertIn("docs/infra/merging.md, Who may approve", failed["hand_check"])
+        facts["reviews"].update(covered=0, owners_of_all=[])
+        self.assertIn("no changed path has a code owner, and each has write access to the repository",
+                      next(c for c in preflight.evaluate(facts, NOW)["checks"] if c["name"] == "reviews")["detail"])
+        self.assertIn("docs/infra/merging.md, Who may approve", passed["detail"])
+        facts = ready_facts()
+        facts["reviews"].update(approvals=[])
+        failed = self.failed(facts)["reviews"]  # no approval: NOT READY, and --enqueue refuses it
+        self.assertEqual(failed["detail"], "no approval of the exact head by a code owner with write access of every "
+                                           "changed path that CODEOWNERS covers, other than its author and the writers "
+                                           "of its commits")
+        self.assertIn("ask reviewer to review 1111111111", failed["next"])
+        uncovered = ready_facts()
+        uncovered["reviews"].update(approvals=[], covered=0, owners_of_all=[])
+        failed_uncovered = self.failed(uncovered)["reviews"]
+        self.assertEqual(failed_uncovered["detail"], "no approval of the exact head by someone with write access to the "
+                                                     "repository (no changed path has a code owner), other than its "
+                                                     "author and the writers of its commits")
+        self.assertIn("ask someone with write access", failed_uncovered["next"])
+        self.assertFalse(failed_uncovered["hand_check"])
+        self.assertFalse(failed["hand_check"])  # preflight decides who may approve: no hand check stands in for it
         result = preflight.evaluate(facts, NOW)
         self.assertEqual(result["verdict"], "NOT READY")
-        self.assertTrue(result["next"].startswith("only hand checks remain"))
-        self.assertIn("counts no [bot] login's approval", result["next"])
+        self.assertFalse(result["next"].startswith("only hand checks remain"))
         self.assertEqual(preflight.enqueue(enqueue_github(), result)["ok"], False)
         facts = ready_facts()  # the approvals set aside say why
         facts["reviews"].update(approvals=[], set_aside=[{"login": "x", "why": "x wrote one of its commits"}])
         self.assertTrue(self.failed(facts)["reviews"]["detail"].endswith("writers of its commits; x wrote one of its "
                                                                          "commits"))
+        facts = ready_facts()  # no one owns every changed path
+        facts["reviews"].update(approvals=[], owners_of_all=[])
+        self.assertIn("split the pull request", self.failed(facts)["reviews"]["next"])
+        facts = ready_facts()  # more files than GitHub lists: who owns them all is unknown
+        facts["reviews"]["files_listed_in_part"] = True
+        failed = self.failed(facts)["reviews"]
+        self.assertIn("GitHub lists only the first 3000 of its changed files", failed["detail"])
+        self.assertIn("a code owner with write access of every changed path that CODEOWNERS covers",
+                      failed["hand_check"])
         for unknown, said in (({"unattributed": ["5" * 40]}, "5555555555"),  # who wrote a commit, unknown
                               ({"listed_in_part": True}, "the commits after the first 250, which GitHub does not list"),
                               ({"listed_none": True}, "its commits, of which GitHub lists none")):
@@ -3881,6 +4133,8 @@ class EvaluateTests(unittest.TestCase):
             self.assertIn(f"reviewer approved 1111111111, but preflight cannot tell who wrote {said}", failed["detail"])
             self.assertIn("that reviewer, who approved 1111111111, wrote none of", failed["hand_check"])
             self.assertTrue(preflight.evaluate(facts, NOW)["next"].startswith("only hand checks remain"))
+            with mock.patch.object(preflight, "REQUIRE_ATTRIBUTED_COMMITS", False):  # F3, a separable rule
+                self.assertNotIn("reviews", self.failed(facts))
         facts = ready_facts()
         facts["reviews"]["change_requests"] = [{"login": "someone", "commit": "8" * 40}]
         failed = self.failed(facts)["reviews"]

@@ -75,8 +75,9 @@ theorem tendsto_sin_nat_mul_iff {x L : ℝ} :
     exact tendsto_const_nhds
 
 /-- **Uniform convergence of the sine sequence on its convergence sets.** For a subset $S$ of
-the real line, $\sin(nx)$ tends uniformly to zero on $S$ exactly when every $x\in S$ is an integer
-multiple of $\pi$. This includes the empty set.
+the real line, the functions $x\mapsto\sin(nx)$, $n\in\mathbb N$, converge uniformly to zero on
+$S$ as $n\to\infty$ exactly when every $x\in S$ is an integer multiple of $\pi$. This includes
+the empty set.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §6.1,
 Example 6.1.4, p. 229, discusses pointwise convergence; the setwise uniform criterion is derived
@@ -95,7 +96,7 @@ theorem tendstoUniformlyOn_sin_nat_mul_zero_iff (S : Set ℝ) :
 is $x\in(a,b)$ at which the sequence $\sin(nx)$ has no finite real limit.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §6.1,
-Example 6.1.4, p. 229. -/
+Example 6.1.4, p. 229. Lebl states this and leaves its proof as an exercise. -/
 theorem exists_sine_divergence_in_Ioo {a b : ℝ} (hab : a < b) :
     ∃ x ∈ Ioo a b, ¬ ∃ L : ℝ, Tendsto (fun n : ℕ => sin (n * x)) atTop (𝓝 L) := by
   obtain ⟨y, hy, hay, hyb⟩ := exists_irrational_btwn (div_lt_div_of_pos_right hab pi_pos)

@@ -12,6 +12,6 @@ For the trivial group, conditions 2 and 3 hold vacuously and the product in cond
 
 ## Sources
 
-- J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Theorem 6.18 (equivalence of 1 and 5, through 4), p. 95, Lemma 6.20 (1 implies 2), p. 95, and Theorem 6.23 (equivalence of 1 and 3), p. 96.
-- Keith Conrad, *Subgroup series I*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf> (copy read on 10 December 2026), Theorem 5.21 (equivalence of 1, 4 and 5), p. 20, and Theorem 5.22(1) (equivalence of 1 and 2, for nontrivial $G$), pp. 20–21.
-- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`Group.isNilpotent_of_finite_tfae`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L1105 "Group.isNilpotent_of_finite_tfae").
+- J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Theorem 6.18 (the Sylow direct-product criterion, via normality of the Sylow subgroups), p. 95, Lemma 6.20 (1 implies 2), p. 95, and Theorem 6.23 (equivalence of 1 and 3), p. 96.
+- Keith Conrad, *Subgroup series I*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf> (copy read on 10 December 2026), Theorem 5.21 (nilpotency, normality of the Sylow subgroups, and the Sylow direct-product criterion), p. 20, and Theorem 5.22(1) (equivalence of 1 and 2, for nontrivial $G$), pp. 20–21.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`Group.isNilpotent_of_finite_tfae`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L1105 "Group.isNilpotent_of_finite_tfae"), for the product indexed by all pairs $(p, P)$ in condition 5.
