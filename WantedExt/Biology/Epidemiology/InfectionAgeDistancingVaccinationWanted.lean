@@ -157,9 +157,9 @@ def IsDualSolution (xp δ T A₀ : ℝ) (β₀ γ c s Z p q : ℝ → ℝ) : Pro
         p t = p T - ∫ σ in t..T, (δ * p σ - q σ * c σ * Z σ)
 
 /-- The clipped inverse `𝓛[f, a, b]` of `f` on `[a, b]`: `a` below `f(a)`, `b` above `f(b)`,
-and the preimage `f⁻¹(x)` in `[a, b]` for `f(a) ≤ x ≤ f(b)`. For `f` strictly increasing on
-`[a, b]` it is the pointwise inverse of `f` plus the normal cone of `[a, b]` (the source's
-normal-cone lemma). -/
+and the preimage `f⁻¹(x)` in `[a, b]` for `f(a) ≤ x ≤ f(b)`. For `f` continuous and strictly
+increasing on `[a, b]` it is the pointwise inverse of `f` plus the normal cone of `[a, b]` (the
+source's normal-cone lemma). -/
 noncomputable def clippedInverse (f : ℝ → ℝ) (a b x : ℝ) : ℝ :=
   if x < f a then a else if f b < x then b else Function.invFunOn f (Icc a b) x
 
@@ -184,10 +184,16 @@ Then:
    `c* = 𝓛[f₁, c₋, c₀](E₁)` a.e. on `[0, T]`, `v* = 0` a.e. on `[0, T₁]` and
    `v* = 𝓛[f₂, 0, δ](E₂)` a.e. on `[T₁, T]`.
 
-The source assumes `0 < A₂₂ ≪ A₂₁` and calls the four constants relative weights of the cost
-items; "much smaller" has no precise meaning, and `_hA₂₂A₂₁` records the strict inequality,
-which the result does not use. The source's model also takes `δ` a positive rate, `T₁ < T`, and
-`Q` decreasing with `Q(c₀) = 0`; the result needs none of these. `Q'` on `[c₋, c₀]` is the
+The hypotheses named with a leading `_` are ones the source states or assumes and the result
+does not need: `x₊ > 0` and `T₁ ≤ T` (the source's setting, with `T₁ < T`); `c₋ > 0` (`Q` is
+read only on `[c₋, c₀]`, and the Volterra equation for `c Z` has a bounded kernel); `∫₀^{x₊} γ = ∞`
+(`survival` vanishes at `x₊` by definition, and `Γ` enters only through integrals); the
+positivity of `A₀` and `A₂₁`, which enter the cost, the dual system and `E₂` only linearly; and
+`A₂₂ < A₂₁`, recording the source's `0 < A₂₂ ≪ A₂₁`, where "much smaller" has no precise
+meaning. The source calls the four constants relative weights of the cost items. For its
+existence theorem it assumes, instead of (34), its (16): `Q` convex and lower semicontinuous on
+`(0, c₀]`, `Q(x) → +∞` as `x → 0⁺` and `Q(c₀) = 0`; on `[c₋, c₀]`, (34) gives what that proof
+uses. It takes `δ` a positive rate; the admissible set needs `0 ≤ δ`. `Q'` on `[c₋, c₀]` is the
 derivative within `[c₋, c₀]`.
 
 Source: arXiv:2405.06628, Section 4 (the proposition on the Volterra equation and the existence
@@ -195,16 +201,17 @@ theorem) and Section 5 (the proposition on the dual system and the first-order o
 theorem). -/
 theorem_wanted optimal_distancing_vaccination (xp δ cm c0 T₁ T A₀ A₁ A₂₁ A₂₂ : ℝ)
     (β₀ γ Y₀ Q : ℝ → ℝ)
-    (hxp : 0 < xp) (hδ : 0 ≤ δ) (hcm : 0 < cm) (hcmc0 : cm ≤ c0) (hT₁ : 0 ≤ T₁) (hT₁T : T₁ ≤ T)
+    (_hxp : 0 < xp) (hδ : 0 ≤ δ) (_hcm : 0 < cm) (hcmc0 : cm ≤ c0) (hT₁ : 0 ≤ T₁)
+    (_hT₁T : T₁ ≤ T)
     (hβ₀ : ∀ x ∈ Icc 0 xp, 0 ≤ β₀ x) (hβ₀_lip : ∃ K, LipschitzOnWith K β₀ (Icc 0 xp))
     (hγ : ∀ᵐ x ∂(volume.restrict (Ioo 0 xp)), 0 ≤ γ x)
     (hγ_loc : ∀ x ∈ Ico 0 xp, IntervalIntegrable γ volume 0 x)
-    (hγ_top : ∫⁻ x in Ioo 0 xp, ENNReal.ofReal (γ x) = ⊤)
+    (_hγ_top : ∫⁻ x in Ioo 0 xp, ENNReal.ofReal (γ x) = ⊤)
     (hγΓ : MemLp (fun x => γ x * survival xp γ x) ⊤ (volume.restrict (Ioo 0 xp)))
     (hY₀ : ∀ᵐ x ∂(volume.restrict (Ioo 0 xp)), 0 ≤ Y₀ x)
     (hY₀Γ : MemLp (fun x => Y₀ x / survival xp γ x) ⊤ (volume.restrict (Ioo 0 xp)))
     (hQ : ContDiffOn ℝ 1 Q (Icc cm c0)) (hQ_conv : StrictConvexOn ℝ (Icc cm c0) Q)
-    (hA₀ : 0 < A₀) (hA₁ : 0 < A₁) (hA₂₁ : 0 < A₂₁) (hA₂₂ : 0 < A₂₂) (_hA₂₂A₂₁ : A₂₂ < A₂₁) :
+    (_hA₀ : 0 < A₀) (hA₁ : 0 < A₁) (_hA₂₁ : 0 < A₂₁) (hA₂₂ : 0 < A₂₂) (_hA₂₂A₂₁ : A₂₂ < A₂₁) :
     (∀ c v : ℝ → ℝ, IsAdmissible cm c0 δ T₁ T c v →
       (∃ (s : ℝ → ℝ) (Y : ℝ → ℝ → ℝ), IsStateSolution xp δ T β₀ γ Y₀ c v s Y) ∧
       (∀ (s s' : ℝ → ℝ) (Y Y' : ℝ → ℝ → ℝ), IsStateSolution xp δ T β₀ γ Y₀ c v s Y →
