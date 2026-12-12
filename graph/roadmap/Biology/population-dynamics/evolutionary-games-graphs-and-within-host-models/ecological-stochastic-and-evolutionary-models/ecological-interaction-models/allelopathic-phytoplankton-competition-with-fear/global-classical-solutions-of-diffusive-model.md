@@ -12,4 +12,4 @@ where $b$ is the ratio of the intrinsic growth rate of $x$ to that of $y$, $c$ a
 
 ## Sources
 
-- Shangming Chen, Fengde Chen, Vaibhava Srivastava and Rana D. Parshad, "Dynamical Analysis of an Allelopathic Phytoplankton Model with Fear Effect", Qualitative Theory of Dynamical Systems 23 (2024), 189, <https://doi.org/10.1007/s12346-024-01047-3>; numbering as in arXiv:2309.08383: Lemma cl1, under the assumptions (eq:as1) on the fear function $k(x)$ (Section 8).
+- Shangming Chen, Fengde Chen, Vaibhava Srivastava and Rana D. Parshad, "Dynamical Analysis of an Allelopathic Phytoplankton Model with Fear Effect", Qualitative Theory of Dynamical Systems 23 (2024), 189, <https://doi.org/10.1007/s12346-024-01047-3>; numbering as in arXiv:2309.08383: Lemma 6, under the assumptions (33) on the fear function $k(x)$ (Section 8).
