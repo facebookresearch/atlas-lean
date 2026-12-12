@@ -4,7 +4,7 @@ For every $d \ge 4$, deciding whether the subshift of $\Sigma^{\mathbb{Z}^d}$ de
 
 **Theorem.** Let $d \ge 4$. The [aperiodic domino problem](aperiodic-domino-problem.md) for $\mathbb{Z}^d$ [subshifts of finite type](subshifts-and-the-aperiodic-domino-problem.md), whose input is a finite family $\mathcal{F}$ of $d$-dimensional patterns and whose question is whether $X_{\mathcal{F}}$ contains a configuration with no nonzero period, is [$\Sigma^1_1$-complete](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md) under many-one reductions.
 
-The three-dimensional case for subshifts of finite type is open in the source, which conjectures that it lies in the arithmetical hierarchy; in dimension $2$ the problem is $\Pi^0_1$-complete.
+The three-dimensional case for subshifts of finite type is open in the source.
 
 ## Depends on
 
@@ -20,6 +20,12 @@ The three-dimensional case for subshifts of finite type is open in the source, w
 ## Expansion
 
 A good expansion links a page for the step that carries the four-dimensional case to every $d > 4$, which the source states in one line after Theorem 17 and spells out in the case $d > 3$ of the proof of Theorem 11, for sofic subshifts: the four-dimensional construction is lifted to $\mathbb{Z}^d$ and the extra dimensions are filled with aperiodicity, by taking the product of that lift with the $\mathbb{Z}^d$ lift of an aperiodic $\mathbb{Z}^{d-2}$ subshift, which for this case must itself be of finite type; the product has an aperiodic configuration exactly when the four-dimensional subshift has one, because the lifted aperiodic factor leaves only the periodicity vectors supported on the dimensions the construction already controls.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Callard and Hellouin de Menibus, Section 1: "[GHV18] proved that this problem is co-recursively enumerable ($\Pi_0^1$-complete) in dimension 2 for geometrical reasons." (the bracket is the source's citation of Gurevich, Hochman and Vanier, and the source writes $\Pi_0^1$ for $\Pi^0_1$); and, of dimension three, "For SFTs on $\mathbb{Z}^3$, we conjecture that **AD** is in the arithmetical hierarchy for reasons that are specific to SFTs, and provide a few pointers in conclusion." Section 6 opens: "The main remaining question is, of course, the case of $\mathbb{Z}^3$ SFTs."
 
 ## Sources
 

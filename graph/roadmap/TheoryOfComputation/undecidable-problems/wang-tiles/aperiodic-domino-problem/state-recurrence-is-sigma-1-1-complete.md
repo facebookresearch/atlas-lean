@@ -2,10 +2,11 @@
 
 Deciding whether a nondeterministic machine can keep returning to a given state forever is the standard analytical complete problem that the aperiodic domino problem is reduced from.
 
-**Theorem.** *State Recurrence* is the problem whose input is a nondeterministic Turing machine $\mathcal{M}$ together with one of its states $q_0$, and whose question is whether $\mathcal{M}$ has a run on the empty input in which $q_0$ is visited infinitely often. It is [$\Sigma^1_1$-complete](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md) under many-one reductions.
+**Theorem.** The [State Recurrence](state-recurrence-problem.md) problem, whose input is a nondeterministic Turing machine $\mathcal{M}$ together with one of its states $q_0$, and whose question is whether $\mathcal{M}$ has a run on the empty input in which $q_0$ is visited infinitely often, is [$\Sigma^1_1$-complete](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md) under many-one reductions.
 
 ## Depends on
 
+- [The State Recurrence problem](state-recurrence-problem.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
 ## Proof depends on
