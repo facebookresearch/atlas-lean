@@ -18,7 +18,7 @@ The following extension is derived here and is not stated in the cited source: t
 
 - [Glauber dynamics for proper colorings with a frozen boundary](glauber-dynamics-for-colorings.md)
 
-## Proof depends on
+## Informally uses
 
 - [Rapid mixing of Glauber dynamics for colorings when q > 2 Delta](glauber-coloring-rapid-mixing.md)
 
