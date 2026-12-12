@@ -16,7 +16,7 @@ The question does not assume an answer.
 
 ## Status
 
-TOPP lists the question as open.
+Open as of 2026-12-12: TOPP Problem 38 (entry revision of 1 January 2002, read 2026-12-12) lists the question as open and records the conjecture of Aichholzer, Aurenhammer, Hurtado and Krasser (2002) that the answer is yes.
 
 ## Sources
 
