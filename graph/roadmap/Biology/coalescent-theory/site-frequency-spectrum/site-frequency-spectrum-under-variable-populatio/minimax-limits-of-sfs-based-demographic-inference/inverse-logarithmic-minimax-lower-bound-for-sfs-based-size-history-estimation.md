@@ -33,6 +33,7 @@ The minimax rate is therefore at best $1/\log s$, exponentially slower than the 
 ## Depends on
 
 - [Bottleneck Family](../bottleneck-family.md)
+- [Equally Spaced](../equally-spaced.md)
 - [Site Law](../site-law.md)
 
 ## Proof depends on
