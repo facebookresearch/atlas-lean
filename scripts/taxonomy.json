@@ -28755,6 +28755,7 @@
   "WantedExt/ComputerScience/PositivePartitionedTwoCNFWanted": {"to": "ComputerScience/databases", "title": "Probabilistic databases"},
   "WantedExt/ComputerScience/PreferredPathsWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Tango Trees and O(log log n)-Competitive BSTs", "folder": "tango-trees-and-loglog-competitive-bsts"},
   "WantedExt/ComputerScience/PrefixFreePRFWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
+  "WantedExt/ComputerScience/PrimalDualSetCoverLPWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
   "CSLibExt/Crypto/Protocols/PrivateInformationRetrievalSchemes": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Private Information Retrieval"},
   "CSLibExt/MachineLearning/PACLearning/PrivatePACLearning": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
