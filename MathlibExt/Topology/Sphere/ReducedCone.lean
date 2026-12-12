@@ -82,7 +82,7 @@ the marked point; at height one it is the original boundary, point for point.
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
 §6.10, Proposition 6.35, printed p. 137, for the reduced-cone result. The slice description
-is derived here using Mathlib’s image of a sphere under a homothety. -/
+is derived here. -/
 public theorem chordMap_slice (t : I) : Set.range (fun x : sphere o r ↦ (chordMap a (t, x)).val) =
     sphere (lineMap a.val o (t : ℝ)) ((t : ℝ) * r) := by
   change Set.range (fun x : sphere o r ↦ homothety a.val (t : ℝ) x.val) = _
@@ -133,7 +133,7 @@ In particular all points off that union have singleton fibers.
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
 §6.10, Definition 6.34 and Proposition 6.35, printed p. 137. The exact chord fibers are
-derived here from Mathlib’s second intersection of a line with a sphere. -/
+derived here. -/
 public theorem chordMap_eq_iff (z w : I × sphere o r) : chordMap a z = chordMap a w ↔ z = w ∨
     (z.1 = 0 ∨ z.2 = a) ∧ (w.1 = 0 ∨ w.2 = a) := by
   obtain ⟨t, x⟩ := z
@@ -159,9 +159,9 @@ public theorem chordMap_eq_iff (z w : I × sphere o r) : chordMap a z = chordMap
 
 /-- **The boundary of the reduced cone in chord coordinates.**
 
-A pair maps to the boundary of the ball exactly if its height is one, its height is zero,
-or its sphere coordinate is the mark. Thus in the quotient the boundary is exactly the
-height-one copy of the sphere, with the collapsed wedge at its marked point.
+In a real inner product space, a pair lands on the metric sphere exactly if its height
+is zero or one, or its sphere coordinate is the mark. Thus the preimage of the metric sphere in the
+quotient is exactly the height-one copy of the sphere, with the collapsed wedge at its mark.
 
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
@@ -223,10 +223,11 @@ variable [FiniteDimensional ℝ E]
 
 /-- **The reduced cone of a marked sphere is its closed disk.**
 
-Take the smash of the interval based at zero with a Euclidean sphere based at any point
-$a$ on it. With the quotient topology this is homeomorphic to the closed ball bounded by
-the sphere. The top sphere maps by the boundary inclusion, and the collapsed wedge maps to
-$a$, not to the center. For $S^n$ the ball is $D^{n+1}$, including $n=0$.
+Take the smash of the interval based at zero with a finite-dimensional Euclidean sphere
+based at a point $a$. With the quotient topology it is homeomorphic to the closed ball
+of the same center and radius. The top sphere maps by inclusion; the wedge maps to $a$,
+which differs from the center exactly when the radius is positive. For $S^n$ the ball is
+$D^{n+1}$, including $n=0$.
 
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
@@ -254,8 +255,8 @@ public theorem diskHomeomorph_mk (a : sphere o r) (t : I) (x : sphere o r) :
 /-- **The height-one sphere maps identically to the disk boundary.**
 
 Each point on the sphere, taken at the top of the reduced cone, maps to that same point of
-the bounding sphere. This identifies the pair consisting of the reduced cone and its top
-sphere with the disk and its boundary, not just their underlying spaces.
+the metric sphere. This identifies the pair consisting of the reduced cone and its top
+sphere with the closed ball and its metric sphere, not just their underlying spaces.
 
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
@@ -289,7 +290,7 @@ $t=d(a,y)/d(a,x)$. This is the unique pair above $y$; the ratio is not needed at
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
 §6.10, Proposition 6.35, printed p. 137. The inverse formula for the reduced cone is derived
-here using Mathlib’s second-intersection and line-distance results. -/
+here. -/
 public theorem diskHomeomorph_inverse_coords (a : sphere o r) (y : closedBall o r)
     (hy : y.val ≠ a.val) : ∃ (t : I) (x : sphere o r),
       (diskHomeomorph a).symm y =
@@ -309,9 +310,9 @@ public theorem diskHomeomorph_inverse_coords (a : sphere o r) (y : closedBall o 
 
 /-- **The chord projection onto the disk has the quotient topology.**
 
-The map from the interval times the sphere onto the ball is quotient: a subset of the disk
-is open exactly when its full chord preimage is open. Its only nonsingleton fiber can be
-the fiber of the marked boundary point.
+In a finite-dimensional real inner product space the chord map onto the closed ball is a
+quotient map: a subset is open exactly when its full chord preimage is open. The only
+fiber that can contain more than one point is the fiber over the mark.
 
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
