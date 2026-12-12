@@ -1,6 +1,6 @@
 # The projective line
 
-The articles cover cross-ratios and harmonic conjugates, then involutions of the real projective line and how to recognise their fixed points. The final folder treats the topology of the projective line over a proper nontrivially normed field.
+The articles cover cross-ratios and harmonic conjugates, then involutions of the real projective line: how to recognise one from a single exchanged pair, how two exchanged pairs determine one, their constant product in affine coordinates, and how separation of exchanged pairs counts their fixed points. The final folder treats the topology of the projective line over a proper nontrivially normed field.
 
 - [Projective cross-ratio](projective-cross-ratio.md)
 - [Projective invariance and characterization of cross-ratio](projective-invariance-of-cross-ratio.md)
