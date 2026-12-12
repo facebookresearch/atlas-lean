@@ -18,7 +18,7 @@ The error is relative to the displayed kernel. On the diagonal the exponential i
 
 ## Expansion
 
-Attach the canonical endpoint-product formula (Lemma 9.7, (9.28), pp. 224–225), the cut-point Weyl asymptotics of Lemma 9.19, (9.80), p. 239, and the right-solution comparison yielding the off-diagonal ratio in the proof of Corollary 9.20, p. 240.
+Attach the canonical endpoint-product formula (Lemma 9.7, (9.28), pp. 224–225); the Dirichlet-normalized solution asymptotics of Lemma 9.18, (9.78), pp. 238–239, whose proof is posed as an exercise in Problem 9.12, p. 241; and the Weyl-function asymptotics of Lemma 9.19, (9.80), p. 239, applied with a Dirichlet condition at the cut point to the restrictions to $(a,x)$ and $(x,b)$.
 
 ## Sources
 
