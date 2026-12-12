@@ -111,9 +111,13 @@ private theorem cost_self (T : SimpleGraph V) (hT : T.IsTree) (w : Sym2 V → �
   unfold cost
   exact ite_eq_left rfl
 
--- The path cost is symmetric: the reverse of the path from `v` to `u` is the path from `u` to
--- `v`, with the same edges in the reverse order.
-private theorem cost_comm (T : SimpleGraph V) (hT : T.IsTree) (w : Sym2 V → ℝ) (u v : V) :
+/-- In any simple graph that is a tree, with arbitrary real weights on unordered edges,
+the cost along the unique path from `u` to `v` equals that from `v` to `u`, including when
+both endpoints coincide. Reversing a path only reverses the list of its edges.
+
+Sources: Tsirogiannis and Sandel (2014), “Definitions and notation”, path cost,
+https://doi.org/10.1186/1748-7188-9-15; symmetry is derived here. -/
+theorem cost_comm (T : SimpleGraph V) (hT : T.IsTree) (w : Sym2 V → ℝ) (u v : V) :
     cost T hT w u v = cost T hT w v u := by
   unfold cost
   by_cases h : u = v
