@@ -21,6 +21,7 @@ work over an algebraically closed field.
 - [Semisimple modules and complements](../../modules/simple-and-semisimple-modules/complements.md)
 - [Decomposition of a semisimple module into simple modules](../../modules/simple-and-semisimple-modules/decomposition.md)
 - [Semisimplicity of the left regular module](../../modules/simple-and-semisimple-modules/semisimple-ring.md)
+- [Semiprimary rings and Jacobson radicals](semiprimary-rings-and-jacobson-radicals/README.md)
 - [Every module over a semisimple ring is semisimple](../../modules/simple-and-semisimple-modules/modules-over-a-semisimple-ring.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
