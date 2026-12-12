@@ -1,27 +1,24 @@
 # Pressure difference across a narrowing for an ideal fluid
 
-Consider steady flow of an incompressible fluid of density $\rho > 0$, with no viscous forces, through a tube.
-Choose two points on one streamline at the same height, with pressures $p_1,p_2$ and speeds $v_1,v_2$. Let the
-corresponding flow cross-sections have areas $A_1,A_2>0$ and uniform axial speeds equal to $v_1,v_2$. Assume
-continuity $A_1v_1=A_2v_2$ and that the
-[Bernoulli head is constant](../../../Physics/fluid-mechanics/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md)
-between the two sections, so that $p_1 + \tfrac12 \rho v_1^2 = p_2 + \tfrac12 \rho v_2^2$. Then
+Consider steady flow of an incompressible fluid of density $\rho > 0$, with no viscous forces, through a tube, and
+two cross-sections at the same height with pressures $p_1,p_2$, uniform axial speeds $v_1,v_2$ and areas $A_1$ and
+$A_2>0$, all real numbers. Assume continuity $A_1v_1=A_2v_2$ and equal Bernoulli heads,
+$p_1 + \tfrac12 \rho v_1^2 = p_2 + \tfrac12 \rho v_2^2$. Then
 
 $$p_1 - p_2 = \frac{\rho v_1^2}{2} \left( \frac{A_1^2}{A_2^2} - 1 \right).$$
 
 In particular, if the tube narrows ($A_2 < A_1$) and $v_1 \ne 0$, the pressure in the narrowing is lower,
 $p_2 < p_1$, and the fluid is faster there, $|v_2| > |v_1|$.
 
+## Remarks
+
+At two points of equal height on one streamline of a steady inviscid flow, the heads are equal because
+[the Bernoulli head is constant along a streamline](../../../Physics/fluid-mechanics/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md).
+
 The relation neglects viscous losses, which in a tube of uniform cross-section are the whole of the pressure drop under
 [Poiseuille's law](vessel-resistance-under-poiseuille-s-law.md), and it neglects unsteadiness, wall compliance and
 turbulence. It is not a model of the circulation as a whole, where pressure falls along the vessels as energy is
 dissipated; it describes only the local exchange between pressure and speed across a short change of cross-section.
-
-## Depends on
-
-- [The Bernoulli head is constant along a streamline](../../../Physics/fluid-mechanics/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md), for Bernoulli's equation along the flow
-
-## Proof depends on
 
 ## Sources
 
