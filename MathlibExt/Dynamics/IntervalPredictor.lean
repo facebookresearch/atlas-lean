@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
@@ -21,10 +22,10 @@ system whose parameters, inputs and initial state are only known to lie in given
 
 ## Main results
 
-* `Matrix.mulVec_mem_interval`: for a constant matrix `A` and `xLo ≤ x ≤ xHi`, the vector `A x`
+* `Matrix.mulVec_mem_Icc`: for a constant matrix `A` and `xLo ≤ x ≤ xHi`, the vector `A x`
   lies between `A⁺ xLo - A⁻ xHi` and `A⁺ xHi - A⁻ xLo`, where `A⁺ = max 0 A` and `A⁻ = A⁺ - A`
   elementwise.
-* `IntervalPredictor.scalar_mem`: the lower and upper recursions
+* `IntervalPredictor.scalar_mem_Icc`: the lower and upper recursions
   `xLo (t + 1) = aLo t * xLo t + dLo t` and `xHi (t + 1) = aHi t * xHi t + dHi t` enclose every
   nonnegative trajectory of `x (t + 1) = a t * x t + d t` with `a t ∈ [aLo t, aHi t]`,
   `0 ≤ aLo t` and `d t ∈ [dLo t, dHi t]`.
@@ -46,16 +47,17 @@ variable {m n R : Type*} [Fintype n] [Ring R] [LinearOrder R] [IsOrderedRing R]
 
 /-- **Interval bound for a matrix–vector product.** Let `A` be a constant matrix and write
 `A⁺ = max 0 A` and `A⁻ = A⁺ - A` elementwise. If `xLo ≤ x ≤ xHi` elementwise, then
-`A⁺ xLo - A⁻ xHi ≤ A x ≤ A⁺ xHi - A⁻ xLo` elementwise.
+`A⁺ xLo - A⁻ xHi ≤ A x ≤ A⁺ xHi - A⁻ xLo` elementwise, that is, `A x` lies in the interval
+`[A⁺ xLo - A⁻ xHi, A⁺ xHi - A⁻ xLo]` of the elementwise order.
 
 Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
 a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 5.1, Lemma 1 (1), Eq. (5),
 quoting D. Efimov and T. Raïssi (2016), <https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
-theorem mulVec_mem_interval (A : Matrix m n R) {xLo x xHi : n → R} (hlo : xLo ≤ x)
+theorem mulVec_mem_Icc (A : Matrix m n R) {xLo x xHi : n → R} (hlo : xLo ≤ x)
     (hhi : x ≤ xHi) :
-    A.map (max 0) *ᵥ xLo - (A.map (max 0) - A) *ᵥ xHi ≤ A *ᵥ x ∧
-      A *ᵥ x ≤ A.map (max 0) *ᵥ xHi - (A.map (max 0) - A) *ᵥ xLo := by
-  constructor <;> intro i <;>
+    A *ᵥ x ∈ Set.Icc (A.map (max 0) *ᵥ xLo - (A.map (max 0) - A) *ᵥ xHi)
+      (A.map (max 0) *ᵥ xHi - (A.map (max 0) - A) *ᵥ xLo) := by
+  refine ⟨fun i => ?_, fun i => ?_⟩ <;>
     simp only [Pi.sub_apply, mulVec, dotProduct, map_apply, ← Finset.sum_sub_distrib] <;>
     refine Finset.sum_le_sum fun j _ => ?_
   · have h₁ : 0 ≤ max 0 (A i j) := le_max_left _ _
@@ -80,39 +82,33 @@ namespace IntervalPredictor
 variable {R : Type*}
 
 /-- **Interval predictor for a positive scalar recursion.** Let `x (t + 1) = a t * x t + d t`
-with `0 ≤ x t` for all `t`, `aLo t ≤ a t ≤ aHi t` with `0 ≤ aLo t`, `dLo t ≤ d t ≤ dHi t`, and
-`xLo 0 ≤ x 0 ≤ xHi 0` with `0 ≤ xLo 0`. If `xLo (t + 1) = aLo t * xLo t + dLo t` and
-`xHi (t + 1) = aHi t * xHi t + dHi t`, then `xLo t ≤ x t ≤ xHi t` for all `t`.
+with `0 ≤ x t` for all `t`, `a t ∈ [aLo t, aHi t]` with `0 ≤ aLo t`, `d t ∈ [dLo t, dHi t]`, and
+`x 0 ∈ [xLo 0, xHi 0]` with `0 ≤ xLo 0`. If `xLo (t + 1) = aLo t * xLo t + dLo t` and
+`xHi (t + 1) = aHi t * xHi t + dHi t`, then `x t ∈ [xLo t, xHi t]` for all `t`.
 
 The source assumes `0 ≤ xLo 0`; the enclosure holds without it, so `_hxLo₀` is unused.
 
 Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
 a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 5.1 (the scalar case after
 Lemma 1), <https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
-theorem scalar_mem [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+theorem scalar_mem_Icc [Semiring R] [PartialOrder R] [IsOrderedRing R]
     {x a d aLo aHi dLo dHi xLo xHi : ℕ → R}
     (hx : ∀ t, x (t + 1) = a t * x t + d t) (hx₀ : ∀ t, 0 ≤ x t)
-    (ha : ∀ t, aLo t ≤ a t ∧ a t ≤ aHi t) (haLo : ∀ t, 0 ≤ aLo t)
-    (hd : ∀ t, dLo t ≤ d t ∧ d t ≤ dHi t)
-    (_hxLo₀ : 0 ≤ xLo 0) (hinit : xLo 0 ≤ x 0 ∧ x 0 ≤ xHi 0)
+    (ha : ∀ t, a t ∈ Set.Icc (aLo t) (aHi t)) (haLo : ∀ t, 0 ≤ aLo t)
+    (hd : ∀ t, d t ∈ Set.Icc (dLo t) (dHi t))
+    (_hxLo₀ : 0 ≤ xLo 0) (hinit : x 0 ∈ Set.Icc (xLo 0) (xHi 0))
     (hLo : ∀ t, xLo (t + 1) = aLo t * xLo t + dLo t)
     (hHi : ∀ t, xHi (t + 1) = aHi t * xHi t + dHi t) :
-    ∀ t, xLo t ≤ x t ∧ x t ≤ xHi t := by
+    ∀ t, x t ∈ Set.Icc (xLo t) (xHi t) := by
   intro t
   induction t with
   | zero => exact hinit
   | succ t ih =>
-    obtain ⟨h₁, h₂⟩ := ih
-    obtain ⟨ha₁, ha₂⟩ := ha t
-    obtain ⟨hd₁, hd₂⟩ := hd t
-    have hxt := hx₀ t
-    have haL := haLo t
     rw [hx, hLo, hHi]
-    constructor
-    · nlinarith [mul_le_mul_of_nonneg_left h₁ haL, mul_le_mul_of_nonneg_right ha₁ hxt]
-    · have hxHi : 0 ≤ xHi t := hxt.trans h₂
-      nlinarith [mul_le_mul_of_nonneg_left h₂ (haL.trans ha₁),
-        mul_le_mul_of_nonneg_right ha₂ hxHi]
+    exact ⟨add_le_add ((mul_le_mul_of_nonneg_left ih.1 (haLo t)).trans
+        (mul_le_mul_of_nonneg_right (ha t).1 (hx₀ t))) (hd t).1,
+      add_le_add ((mul_le_mul_of_nonneg_left ih.2 ((haLo t).trans (ha t).1)).trans
+        (mul_le_mul_of_nonneg_right (ha t).2 ((hx₀ t).trans ih.2))) (hd t).2⟩
 
 /-- One step of a contracting affine recursion keeps a sufficiently large bound. -/
 private theorem abs_affine_le [Field R] [LinearOrder R] [IsStrictOrderedRing R]
