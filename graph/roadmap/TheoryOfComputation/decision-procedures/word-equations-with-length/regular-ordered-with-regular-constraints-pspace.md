@@ -16,7 +16,7 @@ Let the input be a word equation $\alpha = \beta$ over an alphabet of constants 
 
 ## Proof depends on
 
-- [Nielsen transformations decide quadratic word equations](nielsen-transformations-solve-quadratic-equations.md)
+- [Nielsen transformations of quadratic word equations](nielsen-transformations.md)
 
 ## Expansion
 

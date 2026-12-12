@@ -6,7 +6,7 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
 - [Commuting words are powers of a common word](commuting-words-are-powers-of-a-common-word.md)
 - [Nielsen transformations of quadratic word equations](nielsen-transformations.md)
-- [Nielsen transformations decide quadratic word equations](nielsen-transformations-solve-quadratic-equations.md)
+- [Nielsen reachability characterizes solvable quadratic word equations](nielsen-reachability-characterizes-solvable-quadratic-equations.md)
 - [Minimal solutions of regular-ordered equations are short](regular-ordered-minimal-solutions-are-short.md)
 - [Regular-ordered word equations are NP-complete](regular-ordered-equations-are-np-complete.md)
 - [Nielsen graphs of regular equations have polynomial diameter](nielsen-graphs-of-regular-equations-diameter.md)
