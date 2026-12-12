@@ -41,7 +41,7 @@ those of `MathlibExt.Dynamics.PolynomialNetworks.Deficiency`, with its `stoichio
   kernel of the stoichiometric matrix, the cone filling the stoichiometric subspace, a
   positive equilibrium for some positive rate constants, and a weakly reversible translate.
 * `isPositivelyDependent_of_isWeaklyReversible`: every weakly reversible network is positively
-  dependent.
+  dependent (the source's Corollary 2).
 * `isPositivelyDependent_iff_forall_subnetwork`: for an independent decomposition, the network
   is positively dependent exactly when each part is.
 
@@ -68,7 +68,7 @@ def reactionVector (N : ReactionNetwork S ρ) (r : ρ) : S → ℝ :=
 /-- The reaction vector `y' - y` of reaction `r`, over the integers, along which the reactions
 of a translation are matched.
 
-Source: Talabis and Mendoza (2024), Definition 3. -/
+Source: Talabis and Mendoza (2024), Definition 1. -/
 def intReactionVector (N : ReactionNetwork S ρ) (r : ρ) : S → ℤ :=
   fun s => (N.prod r s : ℤ) - N.src r s
 
@@ -94,13 +94,13 @@ noncomputable def stoichiometricMap [Fintype ρ] (N : ReactionNetwork S ρ) :
 /-- The network is **positively dependent**: some strictly positive combination of its
 reaction vectors vanishes.
 
-Source: Talabis and Mendoza (2024), Definition 1. -/
+Source: Talabis and Mendoza (2024), Definition 3. -/
 def IsPositivelyDependent [Fintype ρ] (N : ReactionNetwork S ρ) : Prop :=
   ∃ k : ρ → ℝ, (∀ r, 0 < k r) ∧ ∑ r, k r • reactionVector N r = 0
 
 /-- The **stoichiometric cone**: the nonnegative combinations of the reaction vectors.
 
-Source: Talabis and Mendoza (2024), the stoichiometric cone of a network. -/
+Source: Talabis and Mendoza (2024), Definition 4. -/
 def stoichiometricCone [Fintype ρ] (N : ReactionNetwork S ρ) : Set (S → ℝ) :=
   {v | ∃ α : ρ → ℝ, (∀ r, 0 ≤ α r) ∧ v = ∑ r, α r • reactionVector N r}
 
@@ -133,7 +133,7 @@ open scoped Classical in
 nonnegative state, the two systems put the same total kinetics on the reactions of reaction
 vector `ζ`.
 
-Source: Talabis and Mendoza (2024), Definition 3. -/
+Source: Talabis and Mendoza (2024), Definition 1 with its equation (1). -/
 def IsTranslation [Fintype S] [Fintype ρ] [Fintype rho'] (N : ReactionNetwork S ρ)
     (K : ρ → (S → ℝ) → ℝ) (Nt : ReactionNetwork S rho') (Kt : rho' → (S → ℝ) → ℝ) : Prop :=
   IsKinetics Nt Kt ∧
@@ -165,9 +165,10 @@ theorem_wanted tfae_isPositivelyDependent [Fintype S] [Fintype ρ] (N : Reaction
           (Kt : rho2 → (S → ℝ) → ℝ),
         IsTranslation N (massActionKinetics N k) Nt Kt ∧ Nt.IsWeaklyReversible].TFAE
 
-/-- **A weakly reversible network is positively dependent** (Talabis and Mendoza, Corollary 1).
+/-- **A weakly reversible network is positively dependent** (Talabis and Mendoza,
+Corollary 2).
 
-Source: Talabis and Mendoza (2024), Corollary 1. -/
+Source: Talabis and Mendoza (2024), Corollary 2. -/
 theorem_wanted isPositivelyDependent_of_isWeaklyReversible [Fintype S] [Fintype ρ]
     (N : ReactionNetwork S ρ) (hN : N.IsWeaklyReversible) : IsPositivelyDependent N
 
