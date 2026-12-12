@@ -63,19 +63,24 @@ namespace WantedExt.Biology.Epidemiology.ConfigurationModelSIRVaccinationWanted
 
 /-- **Well-posedness of the closed limit system** (Ferreyra, Jonckheere and Pinasco 2021,
 Proposition 1). Under the standing assumptions `Standing` on the initial degree measure `μ^S₀` of
-the susceptibles and on the vaccination weight `ξ`, with `r, γ ≥ 0` and `T ≥ 0`, for every
-admissible control `π` with values in `[0, ν]` and every initial datum `(α₀, θ₀, I₀, V₀, s₀, i₀,
-v₀)` of the state region, the closed limit system has a solution on `[0, T]` taking that datum at
-time `0`, and every solution taking that datum at time `0` agrees with it on `[0, T]`. The source
-states the Cauchy problem for an arbitrary initial datum; it is taken here in the state region
-`IsInitialDatum`, where the right-hand side of the system is Lipschitz.
+the susceptibles and on the vaccination weight `ξ`, with `r, γ ≥ 0`, for every admissible control
+`π` with values in `[0, ν]` and every initial datum `(α₀, θ₀, I₀, V₀, s₀, i₀, v₀)` of the state
+region, the closed limit system has a solution on `[0, T]` taking that datum at time `0`, and
+every solution taking that datum at time `0` agrees with it on `[0, T]`.
+
+The source states the Cauchy problem for an arbitrary initial datum; it is taken here in the
+model's state region `IsInitialDatum`, the region its variables describe: `α₀, θ₀ ∈ (0, 1]` and
+the edge proportions in the simplex are what make the right-hand side Lipschitz, and the
+nonnegative `I₀` and `V₀` belong to the region although neither `I` nor `V` enters the
+right-hand side. The source's horizon is nonnegative; `_hT` records that, and Lean does not need
+it, since `Icc 0 T` is empty for `T < 0`.
 
 Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Section 3.2, Proposition 1
 ("the right-hand side of the system is Lipschitz and uniformly bounded, and the problem (5) hence
 admits a unique solution for any initial datum and any measurable `π : [0, T] → [0, ν]`"). -/
 theorem_wanted existsUnique_isSolution (mu0 xi : ℕ → ℝ) (r γ ν T : ℝ)
     (α₀ θ₀ I₀ V₀ s₀ i₀ v₀ : ℝ) (π : ℝ → ℝ) (hst : Standing mu0 xi) (hr : 0 ≤ r) (hγ : 0 ≤ γ)
-    (hT : 0 ≤ T) (hπ : IsAdmissible ν π) (hinit : IsInitialDatum α₀ θ₀ I₀ V₀ s₀ i₀ v₀) :
+    (_hT : 0 ≤ T) (hπ : IsAdmissible ν π) (hinit : IsInitialDatum α₀ θ₀ I₀ V₀ s₀ i₀ v₀) :
     ∃ α θ I V pS pI pV : ℝ → ℝ,
       IsSolution mu0 xi r γ π T α θ I V pS pI pV ∧
         α 0 = α₀ ∧ θ 0 = θ₀ ∧ I 0 = I₀ ∧ V 0 = V₀ ∧ pS 0 = s₀ ∧ pI 0 = i₀ ∧ pV 0 = v₀ ∧
@@ -90,11 +95,12 @@ theorem_wanted existsUnique_isSolution (mu0 xi : ℕ → ℝ) (r γ ν T : ℝ)
 /-- **The escape probabilities of the limit system** (Ferreyra, Jonckheere and Pinasco 2021,
 Section 2, (2)). Along a solution of the closed limit system started at `α_0 = θ_0 = 1`,
 
-  `α_t = exp(-∫₀ᵗ r p^I_s ds)` and `θ_t = exp(-∫₀ᵗ π_s ds)` for `t ∈ [0, T]`,
+  `α_t = exp(-∫₀ᵗ r p^I_s ds)` and `θ_t = exp(-∫₀ᵗ π_s ds)` for `t ∈ [0, T]`.
 
-so that a susceptible node of degree `k` has escaped infection with probability `α_t^k` and
-vaccination with probability `θ_t^{ξ(k)}`, and the proportion of susceptible nodes is
-`S_t = g(α_t, θ_t)`, the first equation of the source's limit system (3).
+In the source these are escape probabilities: a susceptible node of degree `k` has escaped
+infection with probability `α_t^k` and vaccination with probability `θ_t^{ξ(k)}`, and the
+proportion of susceptible nodes is `S_t = g(α_t, θ_t)`. Those readings belong to its Theorem 1
+and are not part of the statement below.
 
 Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Section 2, (2) and the
 paragraph that follows it, with Section 3.1, (3). -/
@@ -113,26 +119,36 @@ system started at `α_0 = θ_0 = 1`, write `β_t = α_t θ_t^a` and `φ_t = θ_t
 
   `β_t = exp(-∫₀ᵗ (r p^I_s + a π_s) ds)`,   `φ_t = exp(-∫₀ᵗ b π_s ds)`,
 
-the proportion of susceptible nodes is `S_t = g(α_t, θ_t) = φ_t ψ(β_t)`, and the two coefficients
-of the system depend on the degree law only through `β ψ''(β) / ψ'(β)`:
+the proportion of susceptible nodes is `S_t = g(α_t, θ_t) = φ_t ψ(β_t)`, the right-hand sides of
+the equations for `I` and `V` are those of the source's system (8),
+
+  `α_t ∂_α g(α_t, θ_t) = φ_t β_t ψ'(β_t)`,
+  `θ_t ∂_θ g(α_t, θ_t) = a φ_t β_t ψ'(β_t) + b φ_t ψ(β_t)`,
+
+and the two coefficients of the equations for the edge proportions depend on the degree law only
+through `β ψ''(β) / ψ'(β)`:
 
   `α_t ∂_αα g(α_t, θ_t) / ∂_α g(α_t, θ_t) = β_t ψ''(β_t) / ψ'(β_t)`,
   `θ_t ∂_αθ g(α_t, θ_t) / ∂_α g(α_t, θ_t) = a β_t ψ''(β_t) / ψ'(β_t) + (a + b)`.
 
-The rates are nonnegative and the initial datum lies in the state region, so that
-`α_t, θ_t ∈ (0, 1]` along the solution and the series of `ψ`, `ψ'` and `ψ''` converge at `β_t`.
+`0 ≤ r` and `0 ≤ p^I_0` are the source's standing signs for the infection rate and for an edge
+proportion.
 
 Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Remark 1 (the quantities
 `β_t` and `φ_t`, `S_t = φ_t ψ(β_t)`, and the system (8)). -/
 theorem_wanted isSolution_generatingFunction_of_affine (mu0 : ℕ → ℝ) (a b r γ ν T : ℝ)
     (π α θ I V pS pI pV : ℝ → ℝ) (hst : Standing mu0 fun k => a * (k : ℝ) + b)
-    (hr : 0 ≤ r) (hγ : 0 ≤ γ) (hπ : IsAdmissible ν π)
+    (hr : 0 ≤ r) (hπ : IsAdmissible ν π)
     (hsol : IsSolution mu0 (fun k => a * (k : ℝ) + b) r γ π T α θ I V pS pI pV)
-    (hα : α 0 = 1) (hθ : θ 0 = 1)
-    (hinit : IsInitialDatum (α 0) (θ 0) (I 0) (V 0) (pS 0) (pI 0) (pV 0)) :
+    (hα : α 0 = 1) (hθ : θ 0 = 1) (hpI : 0 ≤ pI 0) :
     ∀ t ∈ Icc 0 T, α t * θ t ^ a = Real.exp (-(∫ s in (0 : ℝ)..t, (r * pI s + a * π s))) ∧
       θ t ^ b = Real.exp (-(∫ s in (0 : ℝ)..t, b * π s)) ∧
       g mu0 (fun k => a * (k : ℝ) + b) (α t) (θ t) = θ t ^ b * psi mu0 (α t * θ t ^ a) ∧
+      α t * gAlpha mu0 (fun k => a * (k : ℝ) + b) (α t) (θ t) =
+        θ t ^ b * (α t * θ t ^ a) * psiDeriv mu0 (α t * θ t ^ a) ∧
+      θ t * gTheta mu0 (fun k => a * (k : ℝ) + b) (α t) (θ t) =
+        a * (θ t ^ b * (α t * θ t ^ a) * psiDeriv mu0 (α t * θ t ^ a)) +
+          b * (θ t ^ b * psi mu0 (α t * θ t ^ a)) ∧
       coeffAlpha mu0 (fun k => a * (k : ℝ) + b) (α t) (θ t) =
         α t * θ t ^ a * psiSecondDeriv mu0 (α t * θ t ^ a) / psiDeriv mu0 (α t * θ t ^ a) ∧
       coeffTheta mu0 (fun k => a * (k : ℝ) + b) (α t) (θ t) =

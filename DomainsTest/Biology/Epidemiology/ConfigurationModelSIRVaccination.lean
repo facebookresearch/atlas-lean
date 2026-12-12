@@ -9,7 +9,7 @@ module
 
 import Domains.Biology.Epidemiology.ConfigurationModelSIRVaccination
 
-namespace ConfigurationModelSIRVaccinationTest
+namespace DomainsTest.Biology.Epidemiology.ConfigurationModelSIRVaccination
 
 open Domains.Biology.Epidemiology.ConfigurationModelSIRVaccination
 
@@ -61,4 +61,4 @@ example (ν : ℝ) (hν : 0 ≤ ν) : IsAdmissible ν (fun _ => 0) where
   measurable := measurable_const
   mem := fun _ => ⟨le_refl 0, hν⟩
 
-end ConfigurationModelSIRVaccinationTest
+end DomainsTest.Biology.Epidemiology.ConfigurationModelSIRVaccination

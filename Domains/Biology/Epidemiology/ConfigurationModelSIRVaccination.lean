@@ -83,16 +83,17 @@ namespace Domains.Biology.Epidemiology.ConfigurationModelSIRVaccination
 
 /-- **The function `g` of the limit system.** `g(α, θ) = ∑_{k ∈ ℕ₀} μ^S₀(k) α^k θ^{ξ(k)}`, for the
 initial degree measure `μ^S₀` of the susceptible nodes and the vaccination weight `ξ`; the real
-power is `Real.rpow`. A susceptible node of degree `k` has escaped infection with probability
-`α^k` and vaccination with probability `θ^{ξ(k)}`, so `g(α_t, θ_t)` is the proportion `S_t` of
-susceptible nodes at time `t`.
+power is `Real.rpow`. In the source, a susceptible node of degree `k` has escaped infection with
+probability `α_t^k` and vaccination with probability `θ_t^{ξ(k)}`, and `g(α_t, θ_t)` is the
+proportion `S_t` of susceptible nodes at time `t`; that reading is the content of its Theorem 1,
+which this repository does not state.
 Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Section 3.2, (4). -/
 noncomputable def g (mu0 xi : ℕ → ℝ) (α θ : ℝ) : ℝ :=
   ∑' k : ℕ, mu0 k * α ^ k * θ ^ (xi k)
 
 /-- **The partial derivative `∂_α g`.**
 `∂_α g(α, θ) = ∑_{k ≥ 1} μ^S₀(k) k α^{k-1} θ^{ξ(k)}`, summed here over `k + 1` for `k ∈ ℕ₀`.
-`α ∂_α g(α_t, θ_t)` is the proportion `N^S_t` of half-edges at susceptible nodes.
+In the source, `α ∂_α g(α_t, θ_t)` is the proportion `N^S_t` of half-edges at susceptible nodes.
 Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Section 3.2 (the partial
 derivatives of (4), and (6)). -/
 noncomputable def gAlpha (mu0 xi : ℕ → ℝ) (α θ : ℝ) : ℝ :=
@@ -149,12 +150,17 @@ structure IsAdmissible (ν : ℝ) (π : ℝ → ℝ) : Prop where
 
 /-- **Standing assumptions on the degree measure and the vaccination weight.** The initial degree
 measure `μ^S₀` of the susceptibles and the vaccination weight `ξ` are nonnegative, `μ^S₀` is
-summable with a finite second moment, `μ^S₀ ξ` and `μ^S₀ χ ξ` are summable (`χ(k) = k`), and some
-node of positive degree is susceptible at time `0`. The three summability assumptions make `g`
-and its partial derivatives finite on `(0, 1] × (0, 1]`, and the last makes `∂_α g` positive
-there.
-Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Section 2 (the degree law
-has a finite second moment, and the standing assumption on `ξ`). -/
+summable with a finite fifth moment, `μ^S₀ ξ` is summable, some susceptible node has positive
+degree, and `μ^S₀ χ ξ` is summable (`χ(k) = k`).
+
+The source assumes the first four: the moment bound `⟨μ₀, 1 + χ⁵⟩ ≤ A` of the proof of its
+Theorem 1, the bound on `ξ` of its Section 2, and `N^S = α ∂_α g > 0`, without which its edge
+proportions are not defined. The source does not state the summability of `μ^S₀ χ ξ`; it is
+assumed here because `∂_αθ g`, which the coefficients of the system divide by `∂_α g`, is
+infinite without it.
+Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Section 2 (the degree law,
+the edge proportions and the standing assumption on `ξ`) and Section 7 (the moment bound
+`⟨μ₀, 1 + χ⁵⟩ ≤ A` in the proof of Theorem 1). -/
 structure Standing (mu0 xi : ℕ → ℝ) : Prop where
   /-- The initial degree measure of the susceptibles is nonnegative. -/
   mu0_nonneg : ∀ k, 0 ≤ mu0 k
@@ -162,11 +168,12 @@ structure Standing (mu0 xi : ℕ → ℝ) : Prop where
   xi_nonneg : ∀ k, 0 ≤ xi k
   /-- The initial degree measure is finite. -/
   summable : Summable mu0
-  /-- The initial degree measure has a finite second moment. -/
-  summable_sq : Summable fun k => mu0 k * (k : ℝ) ^ 2
+  /-- The initial degree measure has a finite fifth moment. -/
+  summable_fifth : Summable fun k => mu0 k * (k : ℝ) ^ 5
   /-- The vaccination weight is integrable against the initial degree measure. -/
   summable_xi : Summable fun k => mu0 k * xi k
-  /-- The vaccination weight is integrable against the size-biased initial degree measure. -/
+  /-- The vaccination weight is integrable against the size-biased initial degree measure. The
+  source does not state this. -/
   summable_mul_xi : Summable fun k => mu0 k * (k : ℝ) * xi k
   /-- Some susceptible node has positive degree. -/
   exists_pos : ∃ k, 0 < mu0 (k + 1)
