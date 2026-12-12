@@ -67,7 +67,8 @@ of the heat equation with datum `h`, it starts at `h`, and it composes. -/
 structure IsHeatSemigroup (d₃ : ℝ) (Δ : (X → ℝ) → X → ℝ)
     (S : ℝ → (X → ℝ) → X → ℝ) : Prop where
   start : ∀ h, S 0 h = h
-  heat : ∀ h, ∀ t > (0 : ℝ), ∀ x, HasDerivAt (fun s => S s h x) (d₃ * Δ (S t h) x) t
+  heat : ∀ h, ∀ t > (0 : ℝ), ∀ x,
+    HasDerivAt (fun s => S s h x) (d₃ * Δ (S t h) x) t
   semigroup : ∀ h, ∀ t ≥ (0 : ℝ), ∀ s ≥ (0 : ℝ), S (t + s) h = S t (S s h)
 
 /-- The hypotheses of `IsHeatSemigroup` are satisfiable: with the zero
