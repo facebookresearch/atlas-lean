@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import PhyslibExt.QFT.PeriodicBox
+public import PhyslibExt.QuantumMechanics.FreeScalarField.PeriodicBox
 
 /-!
 # Periodic box checks
@@ -21,7 +21,7 @@ public section
 
 open MeasureTheory Set WantedExt.Physics
 
-namespace PhyslibExtTest.QFT.PeriodicBox
+namespace PhyslibExtTest.QuantumMechanics.FreeScalarField.PeriodicBox
 
 variable (L m : ℝ) (hL : 0 < L) (hm : 0 < m) (J : Finset (Fin 3 → ℤ)) (hJ : J.Nonempty)
   (hneg : ∀ j : Fin 3 → ℤ, j ∈ J ↔ -j ∈ J)
@@ -37,4 +37,4 @@ example : ∀ k, 0 < (periodicBox_massiveScalarModes L m hL hm J hJ hneg).2.1 k 
   rw [(periodicBox_massiveScalarModes L m hL hm J hJ hneg).2.2.2.2.2.2.1 k]
   exact Real.sqrt_pos.mpr (by positivity)
 
-end PhyslibExtTest.QFT.PeriodicBox
+end PhyslibExtTest.QuantumMechanics.FreeScalarField.PeriodicBox
