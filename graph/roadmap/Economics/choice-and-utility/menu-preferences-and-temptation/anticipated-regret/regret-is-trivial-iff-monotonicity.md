@@ -28,4 +28,4 @@ None beyond the statement prerequisites. If $r \equiv 0$, then $V(A) = \max_{p \
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 3.2, Lemma 3 and its proof (Axiom 5).
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 3.2, Lemma 3 and its proof (Axiom 5). (not read; unverified)

@@ -34,4 +34,4 @@ For $n = 0$, the empty sum is $0$, so $a_r(x) = b_r(y) = 0$ and the protocol out
 
 ## Sources
 
-- E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press, 1997, Section 3.2, [https://doi.org/10.1017/CBO9780511574948](https://doi.org/10.1017/CBO9780511574948).
+- E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press, 1997, Section 3.2, [https://doi.org/10.1017/CBO9780511574948](https://doi.org/10.1017/CBO9780511574948). (not read; unverified)

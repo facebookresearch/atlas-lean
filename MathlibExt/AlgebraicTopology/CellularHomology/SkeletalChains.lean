@@ -24,7 +24,7 @@ zero-skeleton again.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.2,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.2,
   Lemma 2.34(a), pp. 137–138, and the cellular complex before Theorem 2.35, p. 139;
   “Homology with Coefficients”, p. 153, and §3.B, pp. 270–271 (cellular maps).
   Page numbers here are those of that edition.
@@ -136,7 +136,8 @@ $X$ and an abelian group $G$, the cellular chain group in degree zero is isomorp
 direct sum of one copy of $G$ for each zero-cell. In particular no base vertex is removed.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, Lemma 2.34(a), pp. 137–138, and pp. 153–154 for coefficients. -/
+online edition, §2.2, case $n=0$ of Lemma 2.34(a), pp. 137–138, and pp. 153–154 for
+coefficients. -/
 def cellularSkeletalZeroIso : (cellularSkeletalChainComplex X G).X 0 ≅
     ∐ fun _ : RelCWComplex.cell (univ : Set X) 0 => G := by
   let P := cellularSkeletonPair X 0
@@ -151,7 +152,8 @@ def cellularSkeletalZeroIso : (cellularSkeletalChainComplex X G).X 0 ≅
 abelian group $G$ and $k>0$, the relative group $H_k(X^0,\varnothing;G)$ is zero.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, Lemma 2.34(a,b), pp. 137–138, and p. 153 for coefficients. -/
+online edition, §2.2, case $n=0$ of Lemma 2.34(a,b), pp. 137–138, and p. 153 for
+coefficients. -/
 theorem isZero_cellularSkeletonPair_zero_succ (k : ℕ) :
     IsZero ((relativeSingularHomologyFunctor _ G (k + 1)).obj (cellularSkeletonPair X 0)) := by
   let P := cellularSkeletonPair X 0
