@@ -28755,7 +28755,6 @@
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/RandomPrimeGenerationWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/RandomizedMetricKMedianWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Randomized metric k-median approximation below two"},
-  "WantedExt/ComputerScience/RangedHashFunctionsWanted": {"to": "ComputerScience/computer-systems", "title": "Consistent hashing"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
   "WantedExt/ComputerScience/ReedSolomonCosetFoldingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
   "WantedExt/ComputerScience/ReedSolomonProximityGapWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
