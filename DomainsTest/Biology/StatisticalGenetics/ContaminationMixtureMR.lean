@@ -60,7 +60,28 @@ example (m : ℝ) : singletonFit.adjustedConfidenceSet m = none := by
     s.card ≤ (Finset.univ : Finset Unit).card := Finset.card_filter_le _ _
     _ = 1 := by simp
   have h : ¬ 2 ≤ s.card := by omega
-  exact if_neg h
+  exact ite_eq_right h
+
+-- At an actual MR switching point the two densities agree and the strict rule excludes it.
+example : singletonFit.selected (sqrt (log 2)) () = false := by
+  apply Bool.eq_false_iff.mpr
+  intro h
+  have ht := (singletonFit.selected_eq_true_iff (sqrt (log 2)) ()).mp h
+  have hlog := (log_pos (by norm_num : (1 : ℝ) < 2)).le
+  norm_num [singletonFit, Real.sq_sqrt hlog] at ht
+
+private noncomputable def coincidentFit : ContaminationMixture Bool :=
+  ⟨fun _ => 0, fun _ => 1, fun _ => by norm_num, 1, by norm_num⟩
+
+-- Two selected, coincident ratios have one residual degree of freedom and no excess variation.
+example : coincidentFit.adjustedConfidenceSet 0 = some (coincidentFit.confidenceSet 0 1) := by
+  have hz : coincidentFit.selected 0 = fun _ => true := by
+    funext j
+    apply (coincidentFit.selected_eq_true_iff 0 j).mpr
+    norm_num [coincidentFit]
+    exact log_pos (by norm_num)
+  simp [ContaminationMixture.adjustedConfidenceSet, hz, ContaminationMixture.assignedIVW,
+    ivw, ivwWeight, weightedSSR, coincidentFit, ContaminationMixture.confidenceSet]
 
 -- An inflation factor less than one does not narrow the reference set.
 example {ι : Type*} [Fintype ι] (D : ContaminationMixture ι) (m : ℝ) :
