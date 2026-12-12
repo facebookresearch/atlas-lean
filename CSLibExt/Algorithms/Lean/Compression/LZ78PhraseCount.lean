@@ -117,6 +117,13 @@ private theorem LZ78.exists_window_of_mem_parse {A : Type u} [DecidableEq A] {s 
     exact hper _
   rw [hfun]
 
+/-- For a list `x : List A` over a type `A` with decidable equality, the phrases of its LZ78
+parse other than the last one have total length at most `x.length`. -/
+private theorem LZ78.length_flatten_dropLast_parse_le {A : Type u} [DecidableEq A]
+    (x : List A) : (LZ78.parse x).dropLast.flatten.length ≤ x.length := by
+  have h := (List.dropLast_sublist (LZ78.parse x)).flatten.length_le
+  rwa [LZ78.flatten_parse] at h
+
 /-- Counting step for a periodic sequence: for `s` of period `p > 0` and every `m`, the LZ78
 parse `P` of `s 0, …, s (n - 1)` has `2 m |P| ≤ 2 n + 2 m + p m (m - 1)`. -/
 private theorem LZ78.two_mul_length_parse_le_of_periodic {A : Type u} [DecidableEq A]
@@ -153,10 +160,6 @@ private theorem LZ78.two_mul_length_parse_le_of_periodic {A : Type u} [Decidable
       rw [hsub]
       exact H' k
   set P : List (List A) := LZ78.parse ((List.range n).map s) with hP
-  have hxlen : ((List.range n).map s).length = n := by simp
-  have hflat : P.flatten = (List.range n).map s := by
-    rw [hP, LZ78.flatten_parse]
-  have hflatlen : P.flatten.length = n := by rw [hflat, hxlen]
   set T : Finset (ℕ × ℕ) := Finset.range p ×ˢ Finset.Ico 1 m with hT
   set S : Finset (List A) := Finset.image
     (fun q : ℕ × ℕ => (List.range q.2).map (fun t => s (q.1 + t))) T
@@ -182,18 +185,7 @@ private theorem LZ78.two_mul_length_parse_le_of_periodic {A : Type u} [Decidable
       ≤ P.dropLast.flatten.length + ∑ w ∈ S, (m - w.length) :=
     DistinctParsing.mul_length_le_add_sum_of_cover hnodup m S hS
   have hF : P.dropLast.flatten.length ≤ n := by
-    have htake : P.dropLast = P.take (P.length - 1) :=
-      List.dropLast_eq_take
-    have hsplit := List.take_append_drop (P.length - 1) P
-    have hflen : P.flatten.length
-        = (P.take (P.length - 1)).flatten.length
-          + (P.drop (P.length - 1)).flatten.length := by
-      calc P.flatten.length
-          = ((P.take (P.length - 1)
-            ++ P.drop (P.length - 1)).flatten).length := by rw [hsplit]
-        _ = _ := by rw [List.flatten_append, List.length_append]
-    rw [htake]
-    omega
+    simpa using LZ78.length_flatten_dropLast_parse_le ((List.range n).map s)
   have hlenF : ∀ q : ℕ × ℕ,
       ((List.range q.2).map (fun t => s (q.1 + t))).length = q.2 := fun q => by
     simp
@@ -259,26 +251,14 @@ theorem LZ78.mul_length_parse_le {A : Type u} [Fintype A] [DecidableEq A]
     have hnodup : ([] :: (LZ78.parse x).dropLast).Nodup :=
       List.nodup_cons.mpr ⟨hmem, LZ78.nodup_dropLast_parse x⟩
     have h3 := DistinctParsing.mul_length_le_of_nodup hA hnodup m
-    have happ : (LZ78.parse x).dropLast ++ [(LZ78.parse x).getLast hnil]
-        = LZ78.parse x :=
-      List.dropLast_append_getLast hnil
-    have hlen1 : ([] :: (LZ78.parse x).dropLast).length
-        = (LZ78.parse x).dropLast.length + 1 := rfl
-    have hlen2 : (LZ78.parse x).length
-        = (LZ78.parse x).dropLast.length + 1 := by
-      have h := congrArg List.length happ
-      rw [List.length_append, List.length_singleton] at h
-      exact h.symm
     have hlen : ([] :: (LZ78.parse x).dropLast).length
         = (LZ78.parse x).length := by
-      rw [hlen1, hlen2]
+      have hpos := List.length_pos_of_ne_nil hnil
+      rw [List.length_cons, List.length_dropLast]
+      omega
     have hflat_eq : ([] :: (LZ78.parse x).dropLast).flatten.length
         = ((LZ78.parse x).dropLast.flatten).length := by simp
-    have hflatlen : ((LZ78.parse x).dropLast.flatten).length ≤ x.length := by
-      have h := congrArg List.length (LZ78.flatten_parse x)
-      rw [← happ] at h
-      rw [List.flatten_append, List.length_append] at h
-      omega
+    have hflatlen := LZ78.length_flatten_dropLast_parse_le x
     rw [hlen, hflat_eq] at h3
     omega
 
