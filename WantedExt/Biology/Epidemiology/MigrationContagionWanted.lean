@@ -53,7 +53,8 @@ open Filter Set Topology
 open scoped ENNReal
 
 /-- **Poisson weight.** The probability `e^{-m} m^n / n!` that a Poisson random variable of mean
-`m` equals `n`. -/
+`m` equals `n`; Baccelli, Foss and Shneer use such laws for the number of customers of a station
+(Section 3.1) and in Theorem 23. -/
 noncomputable def poissonWeight (m : ℝ) (n : ℕ) : ℝ :=
   Real.exp (-m) * m ^ n / (n.factorial : ℝ)
 
@@ -65,7 +66,8 @@ law `π` on the states, this is the probability flow into `(x, y)` minus the flo
 `aS π(x - 1, y) + aI π(x, y - 1) + μ (x + 1) π(x + 1, y) + μ (y + 1) π(x, y + 1)
 + infection (x + 1) (y - 1) π(x + 1, y - 1) + β (y + 1) π(x - 1, y + 1)
 - (aS + aI + μ (x + y) + infection x y + β y) π(x, y)`, where the terms with `x - 1` (resp.
-`y - 1`) are present only when `x ≥ 1` (resp. `y ≥ 1`). -/
+`y - 1`) are present only when `x ≥ 1` (resp. `y ≥ 1`). These are the dynamics of the open
+reactors of Baccelli, Foss and Shneer (Sections 2.1.1 and 2.1.2). -/
 noncomputable def netFlow (aS aI μ β : ℝ) (infection : ℕ → ℕ → ℝ) (π : ℕ × ℕ → ℝ) (x y : ℕ) :
     ℝ :=
   (if 0 < x then aS * π (x - 1, y) else 0) +
@@ -79,22 +81,26 @@ noncomputable def netFlow (aS aI μ β : ℝ) (infection : ℕ → ℕ → ℝ) 
 susceptible and infected customers is stationary for the station of `netFlow` (Poisson arrivals
 of susceptible and infected customers at rates `aS` and `aI`, departures at rate `μ` per
 customer, infections at rate `infection x y` and recoveries at rate `β` per infected customer)
-when it is a probability distribution with zero net flow into every state (global balance). -/
+when it is a probability distribution with zero net flow into every state (global balance): the
+steady state of the reactors of Baccelli, Foss and Shneer (Sections 2.1.1 and 2.1.2). -/
 def IsStationaryLaw (aS aI μ β : ℝ) (infection : ℕ → ℕ → ℝ) (π : ℕ × ℕ → ℝ) : Prop :=
   (∀ s, 0 ≤ π s) ∧ HasSum π 1 ∧ ∀ x y : ℕ, netFlow aS aI μ β infection π x y = 0
 
 /-- **The SIS infection rate.** In the SIS reactor a station with `x` susceptible and `y`
 infected customers sees infections at rate `α x y`: each susceptible customer is infected at rate
-`α` times the number of infected customers present. -/
+`α` times the number of infected customers present (Baccelli, Foss and Shneer, Section 2.1.1). -/
 def sisInfection (α : ℝ) (x y : ℕ) : ℝ := α * x * y
 
-/-- **Mean number of susceptible customers** `E[X] = ∑ x π(x, y)` under a law `π`. -/
+/-- **Mean number of susceptible customers** `E[X] = ∑ x π(x, y)` under a law `π`, the mean of
+the number `X` of susceptible customers of Baccelli, Foss and Shneer (Section 2.1.1). -/
 noncomputable def meanSusceptible (π : ℕ × ℕ → ℝ) : ℝ := ∑' s : ℕ × ℕ, (s.1 : ℝ) * π s
 
-/-- **Mean number of infected customers** `E[Y] = ∑ y π(x, y)` under a law `π`. -/
+/-- **Mean number of infected customers** `E[Y] = ∑ y π(x, y)` under a law `π`, the mean of the
+number `Y` of infected customers of Baccelli, Foss and Shneer (Section 2.1.1). -/
 noncomputable def meanInfected (π : ℕ × ℕ → ℝ) : ℝ := ∑' s : ℕ × ℕ, (s.2 : ℝ) * π s
 
-/-- **Finite means.** The series defining `E[X]` and `E[Y]` converge. -/
+/-- **Finite means.** The series defining `E[X]` and `E[Y]` converge, so that the means used by
+Baccelli, Foss and Shneer (Sections 2.3 and 6.1) are those of `π`. -/
 def HasFiniteMeans (π : ℕ × ℕ → ℝ) : Prop :=
   Summable (fun s : ℕ × ℕ => (s.1 : ℝ) * π s) ∧ Summable (fun s : ℕ × ℕ => (s.2 : ℝ) * π s)
 
