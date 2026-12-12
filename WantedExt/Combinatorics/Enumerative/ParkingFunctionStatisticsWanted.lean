@@ -21,6 +21,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.AscentToDescentRearrangement
 public import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
+public import MathlibExt.Combinatorics.Enumerative.ParkingInitialDescents
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
@@ -116,20 +117,6 @@ set_option quotPrecheck false in
 /-- `w` has the form `T*D*`. -/
 local notation "IsTstarDstar" w:max =>
   ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.eq) ∧ (k ≤ i.val → w i = Ordering.gt)
-
-/-- **Parking functions with descent set $\{1, \dots, k\}$.** Let $n \ge 1$ and
-$0 \le k \le n - 1$. The number of parking functions $(a_1, \dots, a_n)$ of length $n$ whose descent
-set $\{i : 1 \le i \le n - 1,\ a_i > a_{i+1}\}$ is exactly $\{1, \dots, k\}$ (empty when $k = 0$)
-equals $\frac{1}{n}\binom{n}{k}\binom{2n-k}{n-k-1}$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Proposition 24
-(`jis-2024-24.8.6-prop-24`). -/
-public theorem_wanted parkingFunction_descentSet_initial_card (n k : ℕ) (hn : 1 ≤ n)
-    (hk : k ≤ n - 1) :
-    ((((pfSet n).filter (fun f => desSet f = Finset.Icc 1 k)).card : ℕ) : ℚ) =
-      1 / n * (n.choose k : ℚ) * ((2 * n - k).choose (n - k - 1) : ℚ)
 
 set_option quotPrecheck false in
 /-- Number of `α ∈ PTPF_m` whose first and last entries satisfy `r`. -/
