@@ -12,6 +12,10 @@ A run starts in an initial state with valuation $\nu$, and the words read on its
 
 The source's claims beyond the statement above. Praveen and Srivathsan write: “For every expression $f_i^1$, and for every valuation $\nu$ of $\mathrm{fv}(f_i^1)$, the languages $L(f_i^1,\nu)$ and $L(A(f_i^1),\nu)$ are equal. Similarly for expressions $e_i^1$.” ([Full version](https://arxiv.org/abs/1603.00658v2), Appendix A.1, Lemma A.1, p. 14.)
 
+## Expansion
+
+Split the finite control at each level from the rules that update valuations on transitions, then define acceptance for a run reading an entire data word.
+
 ## Depends on
 
 - [Regular expressions with binding, free variables, valuations and levels](regular-expressions-with-binding-and-levels.md)

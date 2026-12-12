@@ -11,7 +11,6 @@
 - [Regular expressions with binding and nesting levels](regular-expressions-with-binding-and-levels.md)
 - [Automaton runs for regular expressions with binding](rewb-level-automata.md)
 - [Mismatches in the test words for iterated bindings](rewb-mismatch-words.md)
-- [A level-$E_i$ expression accepting a test word also accepts a mismatch](rewb-mismatch-lemma.md)
 - [Encoding a Post correspondence solution around a binding witness](rewb-pcp-encodings.md)
 - [The error language in the reduction from Post correspondence](rewb-pcp-error-language.md)
 - [The PCP error language when no solution exists](rewb-pcp-no-solution.md)

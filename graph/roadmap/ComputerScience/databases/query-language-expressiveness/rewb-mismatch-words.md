@@ -14,6 +14,10 @@ $$
 
 The set $\mathrm{Mismatch}_{i,n}$ consists of the words obtained from $u_{i,n}$ by changing data values but not letters, subject to this condition: for some $1\leq j\leq i$, an $a_j$ and a later $b_j$ have different data values, and there is no $b_j$ strictly between these two positions.
 
+## Remarks
+
+The source's claims beyond the statement above. Praveen and Srivathsan consider $e_i^1\in E_i$ with different names at different binding occurrences. They write $|A(e)|$ for the number of states of the [level automaton](rewb-level-automata.md) and $|\mathrm{var}(e)|$ for the number of variables in $e$. They state: “Let $e_i^1$ be an expression and let $n\in\mathbb{N}$ be greater than $(|A(e)|+1)$ and $(|\mathrm{var}(e)|+1)$ for every sub-expression $e$ of $e_i^1$. Let $\nu$ be a valuation of $\mathrm{fv}(e_i^1)$ and let $x,z$ be data words. Then: $xu_{i,n}z\in L(e_i^1,\nu)\implies x\bar{u}_{i,n}z\in L(e_i^1,\nu)$ for some $\bar{u}_{i,n}\in\mathrm{Mismatch}_{i,n}$.” ([ICALP 2016](https://doi.org/10.4230/LIPIcs.ICALP.2016.117), Lemma 3.2, p. 117:6.)
+
 ## Expansion
 
 The recursive test word and the predicate on its modified data are separate ingredients: the former fixes the letter sequence, while the latter singles out a pair of positions in that sequence.

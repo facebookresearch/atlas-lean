@@ -12,7 +12,7 @@ The source's claims beyond the statement above. “The expression $\Delta$ has a
 
 ## The source's proposed converse
 
-In the proof of Lemma A.2 (full version, pp. 17–18), the authors assume the candidate $F_i$ expression has no free variables. They start with a [solution encoding](rewb-pcp-encodings.md) with middle $u_{i,n}$ and change the last datum on the right to a fresh one. They consider an [accepting run](rewb-level-automata.md) on the resulting non-encoding. For a transition reading the entire middle they invoke the [mismatch lemma](rewb-mismatch-lemma.md). Otherwise, they argue that the transition reading the last letter sees no part of the left side, and that restoring its datum gives an automorphic copy of its factor. They conclude that the same run would accept the original encoding.
+In the proof of Lemma A.2 (full version, pp. 17–18), the authors assume the candidate $F_i$ expression has no free variables. They start with a [solution encoding](rewb-pcp-encodings.md) with middle $u_{i,n}$ and change the last datum on the right to a fresh one. They consider an [accepting run](rewb-level-automata.md) on the resulting non-encoding. For a transition reading the entire middle they invoke [their mismatch claim, Lemma 3.2](rewb-mismatch-words.md#remarks). Otherwise, they argue that the transition reading the last letter sees no part of the left side, and that restoring its datum gives an automorphic copy of its factor. They conclude that the same run would accept the original encoding.
 
 ## Depends on
 
@@ -28,8 +28,7 @@ In the proof of Lemma A.2 (full version, pp. 17–18), the authors assume the ca
 ## Informally uses
 
 - [Level automata and their accepting runs](rewb-level-automata.md)
-- [The test word and its mismatches](rewb-mismatch-words.md)
-- [The mismatch lemma used in the proposed converse](rewb-mismatch-lemma.md)
+- [Test words, mismatches and the authors' Lemma 3.2](rewb-mismatch-words.md)
 
 ## Sources
 
