@@ -60,9 +60,7 @@ strict preferences $P$, where $A \mathrel{P(s)} B$ says that agent $s$ prefers t
 $A$ to $B$ and $\mathrm{Ch}(S, P(s))$ is the most preferred subset of $S$, a pair $(D, f)$ of a
 nonempty finite set $D \subseteq W$ of workers and a firm $f$ blocks* a matching $\mu$ if
 $D \cap \mu(f) = \emptyset$, $D \subseteq \mathrm{Ch}(\mu(f) \cup D, P(f))$, and
-$f \in \mathrm{Ch}(\mu(w) \cup \{f\}, P(w))$ for every $w \in D$. So $f$ would hire all of $D$,
-possibly dropping some of its workers, and each worker of $D$ would add $f$, possibly dropping
-some firms.
+$f \in \mathrm{Ch}(\mu(w) \cup \{f\}, P(w))$ for every $w \in D$.
 
 Source: introduced here, for the pairs that block* a matching in F. Echenique and J. Oviedo, *A
 theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273,
@@ -78,8 +76,8 @@ prefers the set of partners $A$ to $B$ and $\mathrm{Ch}(S, P(s))$ is the most pr
 $S$, a pair $(D, f)$ of a nonempty finite set $D \subseteq W$ of workers and a firm $f$ blocks* a
 matching $\mu$ if $D \cap \mu(f) = \emptyset$, $D \subseteq \mathrm{Ch}(\mu(f) \cup D, P(f))$, and
 $f \in \mathrm{Ch}(\mu(w) \cup \{f\}, P(w))$ for every $w \in D$. A matching $\mu$ is stable* if it
-is individually rational, $\mu(s) = \mathrm{Ch}(\mu(s), P(s))$ for every agent $s$, and no pair
-blocks* it. Write $S^*(P)$ for the set of stable* matchings and $S(P)$ for the set of pairwise
+is individually rational, that is, $\mu(s) = \mathrm{Ch}(\mu(s), P(s))$ for every agent $s$, and no
+pair blocks* it. Write $S^*(P)$ for the set of stable* matchings and $S(P)$ for the set of pairwise
 stable matchings, the individually rational matchings with no pair $(w, f)$ such that
 $w \notin \mu(f)$, $w \in \mathrm{Ch}(\mu(f) \cup \{w\}, P(f))$ and
 $f \in \mathrm{Ch}(\mu(w) \cup \{f\}, P(w))$.
@@ -212,25 +210,24 @@ private theorem mem_fixPointSet_of_isStronglyPairwiseStable
   rw [PreMatching.mk.injEq]
   exact ⟨funext hF, funext hWk⟩
 
-/-- **Fixed points are strongly pairwise stable, and strong pairwise stability implies pairwise
-stability.** In a many-to-many matching market with a finite set $W$ of workers, a finite set $F$
-of firms and strict preferences $P$, where $A \mathrel{P(s)} B$ says that agent $s$ prefers the set
-of partners $A$ to $B$ and $\mathrm{Ch}(S, P(s))$ is the most preferred subset of $S$, let
-$\mathcal E(P)$ be the fix-point set of the operator $T$ on pre-matchings, where a pre-matching
-$\nu$ gives each firm $f$ a set $\nu(f)$ of workers and each worker $w$ a set $\nu(w)$ of firms,
-with no consistency asked: $(T\nu)(f) = \mathrm{Ch}(U(f, \nu), P(f))$ and
-$(T\nu)(w) = \mathrm{Ch}(V(w, \nu), P(w))$, where $U(f, \nu)$ is the set of workers $w$ with
-$f \in \mathrm{Ch}(\nu(w) \cup \{f\}, P(w))$ and $V(w, \nu)$ the set of firms $f$ with
-$w \in \mathrm{Ch}(\nu(f) \cup \{w\}, P(f))$; a matching $\mu$ is read as the pre-matching of its
-sets of partners. A matching $\mu$ is individually rational if
+/-- **Fixed points are strongly pairwise stable, and that implies pairwise stability.** In a
+many-to-many matching market with a finite set $W$ of workers, a finite set $F$ of firms and strict
+preferences $P$, where $A \mathrel{P(s)} B$ says that agent $s$ prefers the set of partners $A$ to
+$B$ and $\mathrm{Ch}(S, P(s))$ is the most preferred subset of $S$, let $\mathcal E(P)$ be the
+fix-point set of the operator $T$ on pre-matchings, where a pre-matching $\nu$ gives each firm $f$ a
+set $\nu(f)$ of workers and each worker $w$ a set $\nu(w)$ of firms, with no consistency asked:
+$(T\nu)(f) = \mathrm{Ch}(U(f, \nu), P(f))$ and $(T\nu)(w) = \mathrm{Ch}(V(w, \nu), P(w))$, where
+$U(f, \nu)$ is the set of workers $w$ with $f \in \mathrm{Ch}(\nu(w) \cup \{f\}, P(w))$ and
+$V(w, \nu)$ the set of firms $f$ with $w \in \mathrm{Ch}(\nu(f) \cup \{w\}, P(f))$; a matching $\mu$
+is read as the pre-matching of its sets of partners. A matching $\mu$ is individually rational if
 $\mu(s) = \mathrm{Ch}(\mu(s), P(s))$ for every agent $s$. A pair $(D, f)$ of a nonempty set
 $D \subseteq W$ and a firm $f$ blocks* $\mu$ if $D \cap \mu(f) = \emptyset$,
 $D \subseteq \mathrm{Ch}(\mu(f) \cup D, P(f))$ and $f \in \mathrm{Ch}(\mu(w) \cup \{f\}, P(w))$ for
 every $w \in D$, and a pair $(w, f)$ with $w \notin \mu(f)$ is a pairwise block of $\mu$ if
 $w \in \mathrm{Ch}(\mu(f) \cup \{w\}, P(f))$ and $f \in \mathrm{Ch}(\mu(w) \cup \{f\}, P(w))$. Let
-$S^*(P)$ be the set of stable* matchings, the individually rational matchings that no pair
-blocks*, and $S(P)$ the set of pairwise stable matchings, the individually rational matchings with
-no pairwise block. Then, for arbitrary strict preferences,
+$S^*(P)$ be the set of stable* matchings, the individually rational matchings that no pair blocks*,
+and $S(P)$ the set of pairwise stable matchings, the individually rational matchings with no
+pairwise block. Then, for arbitrary strict preferences,
 
 $$\mathcal E(P) \subseteq S^*(P) \subseteq S(P).$$
 
