@@ -52,6 +52,29 @@ noncomputable def feedbackEffort (V : ℝ → ℝ → ℝ) (p q c₁ c₂ : ℝ)
     (t x : ℝ) : Icc 0 u :=
   projIcc 0 u hu ((p * q * x - c₁ - q * x * deriv (V t) x) / (2 * c₂))
 
+/-- Given any real candidate `V(t,x)`, price `p`, catchability `q`, linear cost `c₁`,
+quadratic cost `c₂ > 0` and cap `u ≥ 0`, put `a = pqx - c₁ - qx Vₓ(t,x)` using the total
+stock derivative. Effort is zero for `a ≤ 0`, equals `a/(2c₂)` for `0 < a < 2c₂u`, and is
+`u` otherwise. In particular the upper threshold itself gives saturated effort.
+
+Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
+(9), <https://doi.org/10.3390/joi1010004>. -/
+theorem feedbackEffort_eq_cases (V : ℝ → ℝ → ℝ) (p q c₁ t x : ℝ) {c₂ u : ℝ}
+    (hc : 0 < c₂) (hu : 0 ≤ u) :
+    let a := p * q * x - c₁ - q * x * deriv (V t) x
+    (feedbackEffort V p q c₁ c₂ hu t x : ℝ) =
+      if a ≤ 0 then 0 else if a < 2 * c₂ * u then a / (2 * c₂) else u := by
+  dsimp only [feedbackEffort]
+  set a := p * q * x - c₁ - q * x * deriv (V t) x
+  have hc' : 0 < 2 * c₂ := mul_pos zero_lt_two hc
+  split_ifs with h0 h1
+  · exact congrArg Subtype.val (projIcc_of_le_left hu (div_nonpos_of_nonpos_of_nonneg h0 hc'.le))
+  · exact congrArg Subtype.val (projIcc_of_mem hu
+      ⟨div_nonneg (le_of_lt (lt_of_not_ge h0)) hc'.le,
+        (div_le_iff₀ hc').2 (by simpa [mul_comm] using h1.le)⟩)
+  · exact congrArg Subtype.val (projIcc_of_right_le hu
+      ((le_div_iff₀ hc').2 (by simpa [mul_comm] using le_of_not_gt h1)))
+
 private theorem split_integrand (V : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (p q c₁ c₂ σ δ t x e : ℝ) :
     hjbIntegrand V f p q c₁ c₂ σ δ t x e =
       (f x * x * deriv (V t) x + σ ^ 2 * x ^ 2 / 2 * deriv (deriv (V t)) x - δ * V t x) +

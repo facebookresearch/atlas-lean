@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationDynamics.HJBFeedbackHarvesting
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.NormNum
 
@@ -32,7 +33,7 @@ example : hjbIntegrand (fun _ x ↦ x ^ 2) (fun _ ↦ 3) 5 1 1 2 2 1 0 2 1 -
   have hd : deriv (fun x : ℝ ↦ x ^ 2) = fun x ↦ 2 * x := by
     funext x
     norm_num [deriv_pow_field]
-  norm_num [hjbIntegrand, hd, deriv_const_mul_id]
+  norm_num [hjbIntegrand, hd]
 
 -- A constant candidate with zero discount loss and nonpositive marginal revenue solves
 -- the pointwise equation: the zero effort earns zero and every other effort earns less.
