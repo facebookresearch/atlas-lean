@@ -123,10 +123,11 @@ Source: E. Dummit, *Advanced Linear Algebra*, Math 4571 (Spring 2020), lecture 2
 The kernel extension on p. 18 gives the count at least $j$ (the subtraction printed there is
 reversed); p. 19 states the exact-size formula.
 
-The nilpotent case $j=1$, in which the number of chains equals the nullity, is posed as an
-exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), §8C,
-exercise 13, p. 325 (doi:10.1007/978-3-031-41026-0; author's version of 26 November 2026,
-https://linear.axler.net/LADR4e.pdf). The labelled-chain nullity sum over an arbitrary field
+For nilpotent $T$ with $a=0$ and $j=1$, S. Axler, *Linear Algebra Done Right*, 4th ed., Springer
+(2024), §8C, exercise 13, p. 325 (doi:10.1007/978-3-031-41026-0,
+[linear.axler.net/LADR4e.pdf](https://linear.axler.net/LADR4e.pdf)), asks the reader to prove that
+the chain ends, here the vectors $b_{i,0}$, form a basis of $\ker T$, and notes that the number of
+chains equals its dimension. The labelled-chain nullity sum over an arbitrary field
 and the absent-scalar case are proved here.
 
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §4.3. -/

@@ -194,10 +194,10 @@ $m=qd+r$ with $0≤r<d$. Let $B=p(J)-p(a)I$ and let $n_k$ be the nullity of $B^k
 is nilpotent, and for every $k$, $n_k=\min(m,dk)=r\min(k,q+1)+(d-r)\min(k,q)$. For every $j$,
 $(n_{j+1}-n_j)-(n_{j+2}-n_{j+1})$ equals $d-r$ if $j+1=q$, $r$ if $j+1=q+1$, and $0$ otherwise.
 
-Source: P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
-**9** (2002), 32–41, [DOI](https://doi.org/10.13001/1081-3810.1071), §3, property (P2), p. 38,
-records that the $k$th nullity increment counts the zero-eigenvalue blocks of size at least $k$
-for a complex matrix. The nullity formulas over an arbitrary field are derived here.
+Source: The nullity and successive-difference formulas for the polynomial in a single Jordan
+block over an arbitrary field are proved here.
+See also P. J. Psarrakos, *On the $m$th roots of a complex matrix*, Electron. J. Linear Algebra
+9 (2002), 32–41, §3, (P2), p. 38.
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 9, §4.3. -/
 public theorem jordanBlock_aeval_nullity_profile {m : ℕ} (hm : 0 < m) (a : K) (p : K[X])
     (hp : 0 < p.natDegree) :

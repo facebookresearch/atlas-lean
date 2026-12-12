@@ -24,12 +24,14 @@ component. Its graph penalty acts on the *reconstructed tensor*, not separately 
 The product vertices below are `(x, y, p)`, so the last coordinate indexes the first tensor mode.
 The binary observation mask is represented by the finite set of entries where it is one.
 
-Source: Z. Li, T. Song, J. Yong and R. Kuang, *Imputation of spatially-resolved transcriptomes
-by graph-regularized tensor completion*, [PLOS Computational Biology 17 (2021),
-e1008218](https://doi.org/10.1371/journal.pcbi.1008218), Proposition 1, (1)–(2), p. 5, and the
-Cartesian-product Laplacian on p. 6. The model uses two spatial path graphs and a weight in
-$[0,1]$. The remaining wanted asks for an energy identity for arbitrary finite simple graphs and
-real factor entries; its explicit component-pair formula is not stated in Proposition 1.
+The remaining target asks for the Kronecker-sum Laplacian and a component-pair energy
+identity for arbitrary finite simple graphs and real factor entries. These are the requested
+identities; no assertion about the article’s scope is needed. The imported first-mode block
+update is proved in `MathlibExt.LinearAlgebra.CartesianGraphCPBlockUpdate`.
+
+See also Z. Li, T. Song, J. Yong and R. Kuang, *Imputation of spatially-resolved transcriptomes
+by graph-regularized tensor completion*, PLOS Computational Biology 17 (2021), e1008218,
+Proposition 1, (1)–(2), pp. 5–6.
 -/
 
 @[expose] public section
@@ -45,8 +47,7 @@ open Classical in
 /-- For finite simple graphs on all three axes, the Cartesian product Laplacian is a Kronecker
 sum, and the Dirichlet energy of a CP fit is a sum over *pairs of components* of three Hadamard
 products of factor Grams; cross-component terms are retained. These identities of the
-regularizer do not require nonnegativity of the factors. The source's two path axes are an
-instance. -/
+regularizer do not require nonnegativity of the factors. -/
 theorem_wanted cartesian_lapMatrix_and_cp_energy (Gp : SimpleGraph (Fin p))
     (Gy : SimpleGraph (Fin y)) (Gx : SimpleGraph (Fin x))
     (A : Factor p r) (B : Factor y r) (C : Factor x r) :
