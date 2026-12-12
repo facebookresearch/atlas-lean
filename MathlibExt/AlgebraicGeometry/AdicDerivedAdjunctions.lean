@@ -19,11 +19,16 @@ is exact, with enough injectives (`ModuleInjectives`), this module constructs
 `WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted.imageDerivedAdjunction`: an
 adjunction between derived inverse image and derived direct image along $f$ whose unit, on every
 bounded-below complex, is the expected unit `normalizedImageUnit` (the underived unit applied
-degreewise, followed by the units of the derived functors) (`ImageDerivedAdjunction`). It keeps
-the full name of the wanted statement it proves.
+degreewise, followed by the units of the derived functors) (`ImageDerivedAdjunction`). For an
+open immersion $j$ along which restriction and extension by zero (its left adjoint) exist and are
+exact, it likewise constructs
+`WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted.openDerivedAdjunction`: an
+adjunction between derived extension by zero and derived restriction along $j$ whose unit is
+`normalizedExtensionUnit` (`OpenDerivedAdjunction`). Both keep the full names of the wanted
+statements they prove.
 
-The adjunction is Mathlib's derived adjunction `Adjunction.derived'` for the degreewise
-adjunction on bounded-below cochain complexes. Since inverse image is exact, its derived unit is
+The adjunctions are Mathlib's derived adjunction `Adjunction.derived'` for the degreewise
+adjunction on bounded-below cochain complexes. Since the left adjoint is exact, its derived unit is
 an isomorphism, so its derived functor is also a left derived functor of the degreewise functor;
 the composite of the two derived functors is a right derived functor by the injective derivability
 structure (`LocalizerMorphism.Derives.isRightDerivedFunctor_of_isIso`). The unit is then read off
@@ -164,5 +169,16 @@ def _root_.WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted.imageDer
     ImageDerivedAdjunction E f where
   adjunction := derivedAdjunction (pullbackPushforwardAdjunction E f)
   unit_normalization K := derivedAdjunction_unit_app (pullbackPushforwardAdjunction E f) K
+
+/-- The derived adjunction for extension by zero along an open immersion. -/
+@[instance_reducible, no_expose]
+def _root_.WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted.openDerivedAdjunction
+    (E : Type) [CommRing E] [TopologicalSpace E]
+    [IsTopologicalRing E] {X Y : Scheme} (j : X ⟶ Y) [IsOpenImmersion j]
+    [(pushforward E j).IsRightAdjoint] [(pullback E j).IsRightAdjoint] [ModuleInjectives E]
+    [PreservesFiniteLimits (extensionByZero E j)] [PreservesFiniteLimits (pullback E j)] :
+    OpenDerivedAdjunction E j where
+  adjunction := derivedAdjunction (extensionAdjunction E j)
+  unit_normalization K := derivedAdjunction_unit_app (extensionAdjunction E j) K
 
 end MathlibExt.AlgebraicGeometry.AdicDerivedAdjunctions

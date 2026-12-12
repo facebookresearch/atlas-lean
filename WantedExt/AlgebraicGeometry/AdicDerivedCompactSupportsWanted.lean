@@ -46,13 +46,6 @@ attribute [local instance] HasDerivedCategory.standard
 alias sectionsPushforwardNormalization :=
   MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward.sectionsPushforwardNormalization
 
-/-- The derived adjunction for extension by zero along an open immersion. -/
-public def_wanted openDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (j : X ⟶ Y) [IsOpenImmersion j]
-    [(pushforward E j).IsRightAdjoint] [(pullback E j).IsRightAdjoint] [ModuleInjectives E]
-    [PreservesFiniteLimits (extensionByZero E j)] [PreservesFiniteLimits (pullback E j)] :
-    OpenDerivedAdjunction E j
-
 /-- Derived global sections of a derived direct image. -/
 public def_wanted sectionsDerivedNormalization (E : Type) [CommRing E] [TopologicalSpace E]
     [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E]
