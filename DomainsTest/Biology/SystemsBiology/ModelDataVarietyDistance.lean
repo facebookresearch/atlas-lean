@@ -58,9 +58,10 @@ example : ∃ M : SteadyStateModel 1 1 1 1,
   · intro h
     have hbad := hfree 1
     rw [h] at hbad
-    simpa [modelVariety, constantModel, point] using hbad
-  · rw [M.squaredDistance_zero_of_inter noiseScale ⟨_, hfree 0, rfl⟩,
-      (constantModel 2).squaredDistance_zero_of_inter noiseScale ⟨_, hfixed, rfl⟩]
+    simp [modelVariety, constantModel, point] at hbad
+  · exact (M.squaredDistance_zero_of_inter noiseScale (b := fun _ ↦ 2) ⟨_, hfree 0, rfl⟩).trans
+      ((constantModel 2).squaredDistance_zero_of_inter noiseScale (b := fun _ ↦ 2)
+        ⟨_, hfixed, rfl⟩).symm
 
 -- The real cusp x² = s³ forces s ≥ 0. With output y = s and measurement −1,
 -- the feasible origin minimizes the squared residual, but there are no multipliers there.
