@@ -131,12 +131,17 @@ private theorem sampleVarUnbiased_nonneg {ι : Type*} [Fintype ι] (x : ι → �
     linarith
 
 /-- **The scale factor of the pTDT statistic cancels.** For `n` families with real polygenic
-scores `c i` of the child, `m i` of the mother and `f i` of the father, write
-`x i = c i - (m i + f i) / 2` for the child-minus-mid-parent differences. If the sample variance
-`∑_j (MP_j - MP̄) ^ 2 / (n - 1)` of the mid-parent scores `MP_j = (m j + f j) / 2` is not `0`, the
-pTDT statistic is `√n x̄ / s_x`, where `x̄ = (∑_i x i) / n` is the mean of the differences and
+scores `c i` of the child, `m i` of the mother and `f i` of the father of family `i`, let `t` be
+their pTDT statistic. The pTDT deviation of family `i` is `D_i = (c i - (m i + f i) / 2) / s`,
+with `s` the sample standard deviation (divisor `n - 1`) of the mid-parent scores
+`(m j + f j) / 2`, and the pTDT statistic is `t = D̄ / (s_D / √n)`, with `D̄` the mean and `s_D`
+the sample standard deviation (divisor `n - 1`) of the `D_i`; a division by `0` gives `0`.
+
+Write `x i = c i - (m i + f i) / 2` for the child-minus-mid-parent differences. If the sample
+variance `∑_j (MP_j - MP̄) ^ 2 / (n - 1)` of the mid-parent scores `MP_j = (m j + f j) / 2` is not
+`0`, then `t = √n x̄ / s_x`, where `x̄ = (∑_i x i) / n` is the mean of the differences and
 `s_x` their sample standard deviation, the square root of `∑_i (x i - x̄) ^ 2 / (n - 1)`; where
-`s_x = 0` both sides are `0`, by the convention `x / 0 = 0`.
+`s_x = 0`, both `t` and `√n x̄ / s_x` are `0`, by the convention `x / 0 = 0`.
 
 Source: derived here, for the pTDT statistic of D. J. Weiner, E. M. Wigdor, S. Ripke et al.,
 "Polygenic transmission disequilibrium confirms that common and rare variation act additively to
@@ -156,10 +161,16 @@ theorem ptdtStatistic_eq_of_sampleVarUnbiased_ne_zero {n : ℕ} (c m f : Fin n �
   rw [div_div_eq_mul_div, div_mul_eq_mul_div, div_div_div_cancel_right₀ hs.ne', mul_comm]
 
 /-- **The pTDT statistic when the mid-parent scores are all equal.** For `n` families with real
-polygenic scores `c i` of the child, `m i` of the mother and `f i` of the father, if the sample
-variance `∑_j (MP_j - MP̄) ^ 2 / (n - 1)` of the mid-parent scores `MP_j = (m j + f j) / 2` is `0`
-(the mid-parent scores are all equal, or `n ≤ 1`), then every pTDT deviation is `0`, by the
-convention `x / 0 = 0`, and so the pTDT statistic is `0`.
+polygenic scores `c i` of the child, `m i` of the mother and `f i` of the father of family `i`,
+let `t` be their pTDT statistic. The pTDT deviation of family `i` is
+`D_i = (c i - (m i + f i) / 2) / s`, with `s` the sample standard deviation (divisor `n - 1`) of
+the mid-parent scores `(m j + f j) / 2`, and the pTDT statistic is `t = D̄ / (s_D / √n)`, with
+`D̄` the mean and `s_D` the sample standard deviation (divisor `n - 1`) of the `D_i`; a division
+by `0` gives `0`.
+
+If the sample variance `∑_j (MP_j - MP̄) ^ 2 / (n - 1)` of the mid-parent scores
+`MP_j = (m j + f j) / 2` is `0` (the mid-parent scores are all equal, or `n ≤ 1`), then every
+`D_i` is `0`, by the convention `x / 0 = 0`, and so `t = 0`.
 
 Source: derived here, for the pTDT statistic of D. J. Weiner, E. M. Wigdor, S. Ripke et al.,
 "Polygenic transmission disequilibrium confirms that common and rare variation act additively to
@@ -188,16 +199,20 @@ private theorem integrable_comp_of_finite {α : Type*} [MeasurableSpace α] [Fin
 measure on `Ω` and `β j` real weights at `M` biallelic loci. For each of `n` families `i`, let
 `g^m_i, g^f_i : Ω → (Fin M → Bool × Bool)` (`gm i`, `gf i`) be the genotypes of the mother and
 the father, and `T^m_i, T^f_i : Ω → (Fin M → Bool)` (`Tm i`, `Tf i`) the alleles they transmit to
-the child at each locus, all measurable. The child's polygenic score is
-`S^c_i = polygenicScore β (j ↦ (T^m_{i,j}, T^f_{i,j}))`, and the parents' scores are
-`S^m_i = polygenicScore β g^m_i` and `S^f_i = polygenicScore β g^f_i`; let `D_i` be the pTDT
-deviation `(S^c_i - (S^m_i + S^f_i) / 2) / s` of family `i`, with `s` the sample standard
-deviation of the `n` mid-parent scores (`ptdtDeviation`). Assume Mendelian segregation given
-the parents' genotypes: for every assignment `g` of a pair `g i = (x_i, y_i)` of genotypes to
-each family with `P(g^m_i = x_i, g^f_i = y_i for all i) ≠ 0`, every family `i` and every locus
-`j`, under `P` conditioned on that event, `T^m_{i,j}` has law `transmit (x_i j)` and `T^f_{i,j}`
-has law `transmit (y_i j)`. Nothing is assumed of the law of the parents' genotypes, of the
-dependence between loci or between families. Then:
+the child at each locus, all measurable. A genotype at one locus is an ordered pair of alleles,
+with `true` the counted allele. The child's polygenic score is
+`S^c_i = ∑_j β_j (T^m_{i,j} + T^f_{i,j})`, counting `true` as `1` and `false` as `0`, and the
+parents' scores are `S^m_i = ∑_j β_j a(g^m_{i,j})` and `S^f_i = ∑_j β_j a(g^f_{i,j})`, where
+`a(g)` is the number of copies of `true` in a genotype `g` at one locus. Let
+`D_i = (S^c_i - (S^m_i + S^f_i) / 2) / s` be the pTDT deviation of family `i`, with `s` the
+sample standard deviation (divisor `n - 1`) of the `n` mid-parent scores `(S^m_k + S^f_k) / 2`,
+and `D_i = 0` when `s = 0`. Assume Mendelian segregation given the parents' genotypes: for every
+assignment `g` of a pair `g i = (x_i, y_i)` of genotypes to each family with
+`P(g^m_i = x_i, g^f_i = y_i for all i) ≠ 0`, every family `i` and every locus `j`, under `P`
+conditioned on that event, the mother of family `i` transmits each of the two alleles of `x_i j`
+with probability `1/2` (`T^m_{i,j}` has law `transmit (x_i j)`), and the father each of those of
+`y_i j` (`T^f_{i,j}` has law `transmit (y_i j)`). Nothing is assumed of the law of the parents'
+genotypes, of the dependence between loci or between families. Then:
 
 * for every such `g` and every family `i`, the conditional expectation of `D_i` given that the
   parents' genotypes are `g` is `0`;
@@ -363,9 +378,13 @@ for each family `k : ℕ` let `C k`, `Mo k` and `Fa k` be the real polygenic sco
 the mother and the father. Assume that the families' score triples `(C k, Mo k, Fa k)` are
 independent and identically distributed, that the child-minus-mid-parent difference
 `X = C 0 - (Mo 0 + Fa 0) / 2` has mean `0` and finite, positive variance, and that the mid-parent
-score `(Mo 0 + Fa 0) / 2` has finite, positive variance. Then the pTDT statistic `t_n` of the
-first `n` families (`ptdtStatistic`) converges in distribution, as `n → ∞`, to a random variable
-`Z` (on any probability space) with the standard normal law `N(0, 1)`.
+score `(Mo 0 + Fa 0) / 2` has finite, positive variance. Let `t_n = D̄_n / (s_{D,n} / √n)` be the
+pTDT statistic of the first `n` families, where `D_k = (C k - (Mo k + Fa k) / 2) / s_n` for
+`k < n`, `s_n` is the sample standard deviation (divisor `n - 1`) of the mid-parent scores
+`(Mo k + Fa k) / 2`, `k < n`, `D̄_n` and `s_{D,n}` are the mean and the sample standard deviation
+(divisor `n - 1`) of `D_0, …, D_{n-1}`, and a division by `0` gives `0`. Then `t_n` converges in
+distribution, as `n → ∞`, to a random variable `Z` (on any probability space) with the standard
+normal law `N(0, 1)`.
 
 Source: derived here, from the central limit theorem, the strong law of large numbers and
 Slutsky's theorem, for the pTDT statistic of D. J. Weiner, E. M. Wigdor, S. Ripke et al.,
@@ -376,8 +395,6 @@ theorem tendstoInDistribution_ptdtStatistic {Z : Ω' → ℝ} (hZ : HasLaw Z (ga
     {C Mo Fa : ℕ → Ω → ℝ} (hind : iIndepFun (fun k ω => (C k ω, Mo k ω, Fa k ω)) P)
     (hident : ∀ k, IdentDistrib (fun ω => (C k ω, Mo k ω, Fa k ω))
       (fun ω => (C 0 ω, Mo 0 ω, Fa 0 ω)) P P)
-    (hX2 : MemLp (fun ω => C 0 ω - (Mo 0 ω + Fa 0 ω) / 2) 2 P)
-    (hY2 : MemLp (fun ω => (Mo 0 ω + Fa 0 ω) / 2) 2 P)
     (hmean : ∫ ω, (C 0 ω - (Mo 0 ω + Fa 0 ω) / 2) ∂P = 0)
     (hvarX : 0 < Var[fun ω => C 0 ω - (Mo 0 ω + Fa 0 ω) / 2; P])
     (hvarY : 0 < Var[fun ω => (Mo 0 ω + Fa 0 ω) / 2; P]) :
@@ -394,6 +411,16 @@ theorem tendstoInDistribution_ptdtStatistic {Z : Ω' → ℝ} (hZ : HasLaw Z (ga
       (fun ω => C 0 ω - (Mo 0 ω + Fa 0 ω) / 2) P P := fun k => (hident k).comp gX
   have hYident : ∀ k, IdentDistrib (fun ω => (Mo k ω + Fa k ω) / 2)
       (fun ω => (Mo 0 ω + Fa 0 ω) / 2) P P := fun k => (hident k).comp gY
+  -- A positive variance is finite: Mathlib's variance of a variable that is not square-integrable
+  -- is `0`.
+  have hX2 : MemLp (fun ω => C 0 ω - (Mo 0 ω + Fa 0 ω) / 2) 2 P := by
+    by_contra h
+    rw [variance_of_not_memLp (hXident 0).aemeasurable_fst.aestronglyMeasurable h] at hvarX
+    exact lt_irrefl _ hvarX
+  have hY2 : MemLp (fun ω => (Mo 0 ω + Fa 0 ω) / 2) 2 P := by
+    by_contra h
+    rw [variance_of_not_memLp (hYident 0).aemeasurable_fst.aestronglyMeasurable h] at hvarY
+    exact lt_irrefl _ hvarY
   obtain ⟨σ, hσeq⟩ : ∃ σ, √(Var[fun ω => C 0 ω - (Mo 0 ω + Fa 0 ω) / 2; P]) = σ := ⟨_, rfl⟩
   have hσ : 0 < σ := hσeq ▸ Real.sqrt_pos.2 hvarX
   -- The central limit theorem for the differences, whose mean is `0`.
@@ -446,18 +473,23 @@ theorem tendstoInDistribution_ptdtStatistic {Z : Ω' → ℝ} (hZ : HasLaw Z (ga
 probability measure on `Ω` and `β j` real weights at `M` biallelic loci. For each family
 `k : ℕ` let `g^m_k, g^f_k : Ω → (Fin M → Bool × Bool)` (`gm k`, `gf k`) be the genotypes of the
 mother and the father and `T^m_k, T^f_k : Ω → (Fin M → Bool)` (`Tm k`, `Tf k`) the alleles they
-transmit to the child at each locus, with child score
-`S^c_k = polygenicScore β (j ↦ (T^m_{k,j}, T^f_{k,j}))` and mid-parent score
-`S_MP,k = midParentScore β g^m_k g^f_k = (polygenicScore β g^m_k + polygenicScore β g^f_k) / 2`.
-Assume that the families `(g^m_k, g^f_k, T^m_k, T^f_k)` are independent and identically
-distributed, that those of family `0` are measurable, and Mendelian segregation in family `0`:
-for all genotypes `x, y` with `P(g^m_0 = x, g^f_0 = y) ≠ 0` and every locus `j`, under `P`
-conditioned on `g^m_0 = x, g^f_0 = y`, the allele `T^m_{0,j}` has law `transmit (x j)` and
-`T^f_{0,j}` has law `transmit (y j)`. Assume also that `S^c_0 - S_MP,0` and `S_MP,0` have positive
-variance. Then the pTDT statistic `t_n` of the first `n` families (`ptdtStatistic` of the
-scores `S^c_k`, `polygenicScore β g^m_k` and `polygenicScore β g^f_k`) converges in
-distribution, as `n → ∞`, to a random variable `Z` (on any probability space) with the standard
-normal law `N(0, 1)`.
+transmit to the child at each locus. A genotype at one locus is an ordered pair of alleles, with
+`true` the counted allele. The child's score is `S^c_k = ∑_j β_j (T^m_{k,j} + T^f_{k,j})`,
+counting `true` as `1` and `false` as `0`, the parents' scores are
+`S^m_k = ∑_j β_j a(g^m_{k,j})` and `S^f_k = ∑_j β_j a(g^f_{k,j})`, where `a(g)` is the number of
+copies of `true` in a genotype `g` at one locus, and the mid-parent score is
+`S_MP,k = (S^m_k + S^f_k) / 2`. Assume that the families `(g^m_k, g^f_k, T^m_k, T^f_k)` are
+independent and identically distributed, that those of family `0` are measurable, and Mendelian
+segregation in family `0`: for all genotypes `x, y` with `P(g^m_0 = x, g^f_0 = y) ≠ 0` and every
+locus `j`, under `P` conditioned on `g^m_0 = x, g^f_0 = y`, the mother transmits each of the two
+alleles of `x j` with probability `1/2` (`T^m_{0,j}` has law `transmit (x j)`), and the father
+each of those of `y j` (`T^f_{0,j}` has law `transmit (y j)`). Assume also that
+`S^c_0 - S_MP,0` and `S_MP,0` have positive variance. Let `t_n = D̄_n / (s_{D,n} / √n)` be the
+pTDT statistic of the first `n` families, where `D_k = (S^c_k - S_MP,k) / s_n` for `k < n`, `s_n`
+is the sample standard deviation (divisor `n - 1`) of `S_MP,0, …, S_MP,n-1`, `D̄_n` and `s_{D,n}`
+are the mean and the sample standard deviation (divisor `n - 1`) of `D_0, …, D_{n-1}`, and a
+division by `0` gives `0`. Then `t_n` converges in distribution, as `n → ∞`, to a random
+variable `Z` (on any probability space) with the standard normal law `N(0, 1)`.
 
 Source: derived here, from `offspring_polygenicScore_mendelian_expectation` (in the module
 `Domains.Biology.StatisticalGenetics.PolygenicTransmission`) and the central limit theorem, for
@@ -490,19 +522,12 @@ theorem tendstoInDistribution_ptdtStatistic_of_mendelian {Z : Ω' → ℝ}
     (polygenicScore β (fun j => (p.2.2.1 j, p.2.2.2 j)), polygenicScore β p.1,
       polygenicScore β p.2.1) with hΦ_def
   have hΦ : Measurable Φ := measurable_of_countable Φ
-  have hF0 : Measurable fun ω => (gm 0 ω, gf 0 ω, Tm 0 ω, Tf 0 ω) :=
-    hgm.prodMk (hgf.prodMk (hTm.prodMk hTf))
-  have hmem : ∀ F : (Fin M → Bool × Bool) × (Fin M → Bool × Bool) × (Fin M → Bool) ×
-      (Fin M → Bool) → ℝ, MemLp (fun ω => F (gm 0 ω, gf 0 ω, Tm 0 ω, Tf 0 ω)) 2 P :=
-    fun F => (⟨hF0.aemeasurable, rfl⟩ : HasLaw _ (P.map _) P).memLp_comp (f := F) MemLp.of_discrete
   have hmean := (offspring_polygenicScore_mendelian_expectation β hgm hgf hTm hTf hmendm
     hmendf).2.1
   refine tendstoInDistribution_ptdtStatistic hZ (C := fun k ω => (Φ (gm k ω, gf k ω, Tm k ω,
     Tf k ω)).1) (Mo := fun k ω => (Φ (gm k ω, gf k ω, Tm k ω, Tf k ω)).2.1)
     (Fa := fun k ω => (Φ (gm k ω, gf k ω, Tm k ω, Tf k ω)).2.2)
-    (hind.comp (fun _ => Φ) fun _ => hΦ) (fun k => (hident k).comp hΦ)
-    (hmem fun p => (Φ p).1 - ((Φ p).2.1 + (Φ p).2.2) / 2)
-    (hmem fun p => ((Φ p).2.1 + (Φ p).2.2) / 2) ?_ ?_ ?_
+    (hind.comp (fun _ => Φ) fun _ => hΦ) (fun k => (hident k).comp hΦ) ?_ ?_ ?_
   · simpa [Φ, midParentScore] using hmean
   · simpa [Φ, midParentScore] using hvarX
   · simpa [Φ, midParentScore] using hvarY
