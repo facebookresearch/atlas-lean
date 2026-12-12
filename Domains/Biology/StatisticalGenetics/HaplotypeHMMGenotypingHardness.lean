@@ -1,0 +1,135 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import CSLibExt.MachineLearning.Sequence.BinaryPrefix
+import Mathlib.Tactic.Ring
+
+/-!
+# The identical-parent reduction for maximum-posterior genotyping
+
+We sum over both parental orders, not over a single Viterbi path. A nonzero read pair
+forces distinct prefix bits; thereafter the nonzero-branch chromosome supplies every allele.
+-/
+
+@[expose] public section
+
+namespace Domains.Biology.StatisticalGenetics.HaplotypeGenotyping
+
+open Cslib.MachineLearning.Sequence.HiddenMarkov
+open Cslib.MachineLearning.Sequence.HiddenMarkovLaw
+
+private abbrev Word (t : ℕ) := Fin (t + 1) → Bool
+private abbrev Call (t : ℕ) := Fin 3 × (Fin (t + 1) → Fin 3)
+
+/-- **Genotype encoding of a binary word.** For any `t` and any word of `t+1` bits, the
+first locus is heterozygous, and each subsequent dosage is the corresponding bit, as 0 or 1.
+
+Sources: Duitama et al., Theorem 1, equation (7), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+def encodeWord {t : ℕ} (w : Fin (t + 1) → Bool) : Fin 3 × (Fin (t + 1) → Fin 3) :=
+  (1, fun i => if w i then 1 else 0)
+
+private theorem encode_injective {t : ℕ} : Function.Injective (@encodeWord t) := by
+  intro u v h
+  funext i
+  have he := congrArg (fun g : Call t => g.2 i) h
+  cases hu : u i <;> cases hv : v i <;> simp_all [encodeWord]
+
+private def dosage (a b : Bool) : Fin 3 :=
+  if a then (if b then 2 else 1) else (if b then 1 else 0)
+
+private def diploid {t : ℕ} : Option (Word t) → Option (Word t) → Call t
+  | none, none => (0, fun _ => 0)
+  | some w, none | none, some w => encodeWord w
+  | some v, some w => (2, fun i => dosage (v i) (w i))
+
+private noncomputable def readPair (d : Fin 3) : ℝ :=
+  (1 - (d.val : ℝ) / 2) * ((d.val : ℝ) / 2)
+
+private noncomputable def chromosome {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
+    (a : Option (Word t)) : ℝ :=
+  likelihood (fairPrefix h) (fun | 0 => a.isSome | i + 1 => a.elim false (fun w => extend t w i))
+    (t + 1)
+
+private theorem chromosome_none {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ) :
+    chromosome h t none = 1 / 2 := by
+  change likelihood (fairPrefix h) (fun | 0 => false | _ + 1 => false) (t + 1) = _
+  simpa using likelihood_fairPrefix h false (fun _ => false) t
+
+private theorem chromosome_some {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ) (w : Word t) :
+    chromosome h t (some w) = likelihood h (extend t w) t / 2 := by
+  simpa [chromosome] using likelihood_fairPrefix h true (extend t w) t
+
+private noncomputable def readMass {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
+    (f : Call t → ℝ) : ℝ :=
+  ∑ a : Option (Word t), ∑ b : Option (Word t),
+    chromosome h t a * chromosome h t b * readPair (diploid a b).1 * f (diploid a b)
+
+private theorem readMass_eq {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
+    (f : Call t → ℝ) : readMass h t f = (∑ w, likelihood h (extend t w) t * f (encodeWord w)) / 8 := by
+  classical
+  simp [readMass, Fintype.sum_option, chromosome_none, chromosome_some, diploid, readPair,
+    encodeWord]
+  ring_nf
+  simp [Finset.sum_mul, mul_comm, mul_left_comm]
+
+/-- **Multilocus genotype posterior for the two-marker-read instance.** Start the two
+parental chromosomes independently from the identical fair-prefix extension of a finite real
+binary HMM `h`, at `t+2` loci. Condition on an error-free zero and an error-free one at the
+first locus and no other reads. For a dosage vector `g`, sum the products of the parental
+likelihoods and the ordered-read likelihood over pairs giving `g`, and divide by the same sum
+over all pairs. Division is totalized at zero; this is a probability for normalized `h`.
+
+Sources: Duitama et al., equations (1)–(3), (6)–(7), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+noncomputable def genotypePosterior {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
+    (g : Fin 3 × (Fin (t + 1) → Fin 3)) : ℝ :=
+  readMass h t (fun z => if z = g then 1 else 0) / readMass h t (fun _ => 1)
+
+/-- **Genotype posterior equals emitted-string probability.** For any normalized finite-state
+binary HMM and any suffix of length `t+1`, the posterior of its heterozygous-marker encoding
+in the identical-parent construction is its source likelihood. Every dosage vector outside
+that encoding has posterior zero. Thus the normalizing factor in (7) is one for these reads.
+
+Sources: Duitama et al., Theorem 1, equation (7), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+theorem posterior_fairPrefix {S : Type*} [Fintype S] {h : HMM S Bool ℝ} (hn : Normalized h)
+    (t : ℕ) :
+    (∀ w : Fin (t + 1) → Bool,
+      genotypePosterior h t (encodeWord w) = likelihood h (extend t w) t) ∧
+    (∀ g : Fin 3 × (Fin (t + 1) → Fin 3), (¬ ∃ w, encodeWord w = g) →
+      genotypePosterior h t g = 0) := by
+  classical
+  have hZ : readMass h t (fun _ => 1) = 1 / 8 := by
+    simp [readMass_eq, sum_likelihood_eq_one S Bool h hn]
+  constructor
+  · intro w
+    simp [genotypePosterior, hZ, readMass_eq, encode_injective.eq_iff, mul_ite]
+  · intro g hg
+    have hne : ∀ w : Word t, encodeWord w ≠ g := fun w hw => hg ⟨w, hw⟩
+    simp [genotypePosterior, readMass_eq, hne]
+
+/-- **Preservation of every positive decision threshold.** For a normalized binary HMM with
+finitely many states, suffix length `t+1` and real threshold `q > 0`, a multilocus genotype
+reaches `q` in the identical-parent instance if and only if some source string reaches `q`.
+
+Sources: Duitama et al., Theorem 1, equation (7) and Corollary 2,
+https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+theorem posterior_threshold_iff {S : Type*} [Fintype S] {h : HMM S Bool ℝ} (hn : Normalized h)
+    (t : ℕ) {q : ℝ} (hq : 0 < q) :
+    (∃ g, q ≤ genotypePosterior h t g) ↔
+      ∃ w : Fin (t + 1) → Bool, q ≤ likelihood h (extend t w) t := by
+  obtain ⟨hon, hoff⟩ := posterior_fairPrefix hn t
+  constructor
+  · rintro ⟨g, hg⟩
+    by_cases he : ∃ w, encodeWord w = g
+    · obtain ⟨w, rfl⟩ := he
+      exact ⟨w, hon w ▸ hg⟩
+    · exact (hq.not_ge ((hoff g he) ▸ hg)).elim
+  · rintro ⟨w, hw⟩
+    exact ⟨encodeWord w, (hon w).symm ▸ hw⟩
+
+end Domains.Biology.StatisticalGenetics.HaplotypeGenotyping
