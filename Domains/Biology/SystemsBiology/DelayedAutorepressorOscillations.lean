@@ -67,7 +67,7 @@ theorem linear_mode_iff (w τ : ℝ) (ζ : ℂ) :
     linear_combination e
   · intro h t
     convert hd t using 1
-    rw [Complex.ofReal_sub, sub_mul, sub_eq_add_neg, Complex.exp_add]
+    rw [Complex.ofReal_sub, sub_mul, sub_eq_add_neg ((t : ℂ) * ζ) _, Complex.exp_add]
     linear_combination -(Complex.exp (t * ζ)) * h
 
 private theorem imaginary_parts (w τ v : ℝ) :
@@ -79,7 +79,7 @@ private theorem imaginary_parts (w τ v : ℝ) :
   simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.neg_re,
     Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
     Complex.one_re, Complex.one_im, zero_mul, mul_zero, mul_one, add_zero, zero_add, sub_zero,
-    zero_sub, neg_zero, neg_neg, neg_mul, mul_neg]
+    neg_zero, neg_neg, neg_mul, mul_neg]
 
 private theorem critical_angles {w : ℝ} (hw : 1 < w) :
     let u := √(w ^ 2 - 1)
@@ -109,7 +109,7 @@ theorem critical_delay {w : ℝ} (hw : 1 < w) :
   obtain ⟨hu, hc, hs⟩ := critical_angles hw
   change 0 < u at hu
   change cos (π - arctan u) = _ at hc
-  change sin (π - arctan u) = _ at hs
+  change sin (π - arctan u) = u / w at hs
   have ha : 0 < π - arctan u := by linarith [arctan_lt_pi_div_two u, pi_pos]
   have hroot := (imaginary_parts w ((π - arctan u) / u) u).2 (by
     rw [div_mul_cancel₀ _ hu.ne', hc, hs]
@@ -150,13 +150,14 @@ theorem critical_cosine_mode {w : ℝ} (hw : 1 < w) :
   obtain ⟨hu, hc, hs⟩ := critical_angles hw
   change 0 < u at hu
   change cos (π - arctan u) = _ at hc
-  change sin (π - arctan u) = _ at hs
+  change sin (π - arctan u) = u / w at hs
   constructor
   · intro t
     convert (((hasDerivAt_id' t).const_mul u).cos) using 1
     change -cos (u * t) - w * cos (u * (t - (π - arctan u) / u)) = _
     rw [mul_sub, mul_div_cancel₀ _ hu.ne', cos_sub, hc, hs]
-    field_simp <;> ring
+    field_simp
+    ring
   · refine ⟨⟨div_pos (by positivity) hu, ?_⟩, ?_⟩
     · intro t
       change cos (u * (t + 2 * π / u)) = cos (u * t)
@@ -177,7 +178,8 @@ private theorem gain_deriv {v : ℝ} (hv : 0 ≤ v) : HasDerivAt gain (gainSlope
   have h := (hasDerivAt_const v (5 : ℝ)).fun_div
     ((((hasDerivAt_id' v).fun_pow 5).const_mul 2).const_add 3)
     (show 3 + 2 * v ^ 5 ≠ 0 by positivity)
-  convert h using 1 <;> dsimp [gain, gainSlope] <;> ring
+  convert h using 1
+  ring
 
 private theorem gainSlope_bound {v : ℝ} (hv : 0 ≤ v) :
     |gainSlope v| ≤ 2 ∧ (v ≠ 1 → |gainSlope v| < 2) := by
