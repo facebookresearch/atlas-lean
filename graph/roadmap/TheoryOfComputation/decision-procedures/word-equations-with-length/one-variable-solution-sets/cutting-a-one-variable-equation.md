@@ -12,7 +12,7 @@ If every nonempty solution word has length at least $d$, and $y$ is the common p
 
 $$(u_0 X u_1 \cdots X u_k y,\ v_0 X v_1 \cdots v_{k-1} X).$$
 
-The cut equation can have further solutions, and need not have the empty solution. The source allows $k = 0$ as well, where the right-hand side above reads $X$.
+The cut equation can have further solutions, and need not have the empty solution. The source allows $k = 0$ as well: the right-hand side is then the empty word, and $d \ge 0$ forces $u_0 = y = \varepsilon$, so the cut equation is the trivial $(\varepsilon, \varepsilon)$.
 
 ## Depends on
 

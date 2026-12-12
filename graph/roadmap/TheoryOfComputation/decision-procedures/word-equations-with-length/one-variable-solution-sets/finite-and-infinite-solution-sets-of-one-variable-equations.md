@@ -2,8 +2,8 @@
 
 Let $\Gamma$ be an alphabet of constants and $X$ a variable. A one-variable word equation is a pair $(U, V)$ of words over $\Gamma \cup \{X\}$, and a solution of it is a constant-preserving morphism $h$ with $h(U) = h(V)$; such a morphism is determined by the word $h(X)$, and is written $[h(X)]$, with $h(X)$ its solution word. The set of solutions of an equation $E$ is $\mathrm{Sol}(E)$, and $E$ is trivial if $U = V$.
 
-1. There is a constant $c$ such that every one-variable word equation $E$ whose variable occurs $n \ge 1$ times and whose solution set is finite satisfies $|\mathrm{Sol}(E)| \le 8 \log_2 n + c$.
-2. If $\mathrm{Sol}(E)$ is infinite and $E$ is not trivial, then there are words $p, q$ such that $pq$ is primitive and $\mathrm{Sol}(E) = [(pq)^* p]$, that is, the solution words are exactly the words $(pq)^i p$ with $i \ge 0$.
+1. There is a constant $c$ such that every one-variable word equation $E$ whose variable occurs $n \ge 1$ times and whose solution set is finite satisfies $|\mathrm{Sol}(E)| \le 8 \log n + c$. Nowotka and Saarela print $\log n$ with no base.
+2. For every one-variable word equation $E$: if $\mathrm{Sol}(E)$ is infinite and $E$ is not trivial, then there are words $p, q$ such that $pq$ is primitive and $\mathrm{Sol}(E) = [(pq)^* p]$, that is, the solution words are exactly the words $(pq)^i p$ with $i \ge 0$.
 
 ## Depends on
 

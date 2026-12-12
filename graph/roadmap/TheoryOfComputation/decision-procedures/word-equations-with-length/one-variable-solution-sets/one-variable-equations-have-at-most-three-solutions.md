@@ -29,14 +29,14 @@ If a one-variable word equation has only finitely many solutions, then it has at
 
 ## Remarks
 
-The bound is attained. Over $\Gamma = \{a, b\}$ the equation
+The source's claims beyond the statement above. "The equation $(Xab, abX)$ has infinitely many solutions $[(ab)^i]$, where $i \ge 0$." and "The equation
 
-$$XaXbXaabbabaXbabaabbab = abaabbabaXbabaabbXaXbX$$
+$$(XaXbXaabbabaXbabaabbab, abaabbabaXbabaabbXaXbX)$$
 
-has exactly the three solutions $[\varepsilon]$, $[ab]$ and $[abaabbab]$ (Example 5 of the conference version, Example 2.8 of the extended version, with the verification in the authors' earlier paper). Infinitely many solutions occur already with one occurrence of the variable on each side: $(Xab, abX)$ has the solutions $[(ab)^i]$ for $i \ge 0$.
+has exactly three solutions $[\varepsilon]$, $[ab]$, $[abaabbab]$." (conference version, Example 5; extended version, Example 2.8).
 
 ## Sources
 
 - Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", 45th International Colloquium on Automata, Languages, and Programming (ICALP 2018), LIPIcs 107, Article 136, pp. 136:1–136:13, 2018, <https://doi.org/10.4230/LIPIcs.ICALP.2018.136>, Theorem 25.
 - Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", *SIAM Journal on Computing* 51(1):1–18, 2022, <https://doi.org/10.1137/20M1310448>, Theorem 7.1, whose proof also uses its Corollary 2.11. This is the extended version of the conference paper above, and it carries the proofs.
-- Dirk Nowotka and Aleksi Saarela, "One-Variable Word Equations and Three-Variable Constant-Free Word Equations", *International Journal of Foundations of Computer Science* 29(5):935–950, 2018, <https://doi.org/10.1142/S0129054118420121>, for the three-solution example.
+- Dirk Nowotka and Aleksi Saarela, "One-Variable Word Equations and Three-Variable Constant-Free Word Equations", *International Journal of Foundations of Computer Science* 29(5):935–950, 2018, <https://doi.org/10.1142/S0129054118420121>, Lemma 9 and Example 10 of the accepted manuscript, which verify the three-solution example; the published numbering was not checked.

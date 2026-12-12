@@ -19,11 +19,11 @@ Here $[p^*] = \{[p^i] \mid i \ge 0\}$.
 
 ## Proof depends on
 
-- [Rotate ne of is primitive word](../../../../Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/rotate-ne-of-is-primitive-word.md)
+- [Nontrivial rotations move a primitive word](../../../../Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/rotate-ne-of-is-primitive-word.md)
 
 ## Remarks
 
-The extended version states the strict inequality $|v_0 \cdots v_{j-1}| - |u_0 \cdots u_j| < |p|$ (its Lemma 6.4). This page keeps the conference version's $\le$, which the strict form implies.
+The source's claims beyond the statement above. "Then $j > 0$ and $|v_0 \cdots v_{j-1}| - |u_0 \cdots u_j| < |p|$." (extended version, Lemma 6.4). This page keeps the conference version's $\le$, which the strict inequality implies.
 
 ## Sources
 
