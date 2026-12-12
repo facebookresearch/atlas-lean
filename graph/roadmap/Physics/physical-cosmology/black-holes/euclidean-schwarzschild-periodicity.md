@@ -9,7 +9,7 @@ $$h_\beta=(1-2M/r)\,d\tau^2+(1-2M/r)^{-1}\,dr^2.$$
 1. If $\beta=8\pi M$, adding the point $r=2M$ to this cylinder gives a surface homeomorphic to the plane, across whose centre $h_\beta$ extends smoothly and nondegenerately.
 2. Otherwise the completion has a conical point of total angle $\beta/(4M)$; there is no such smooth extension.
 
-The same period makes the four-dimensional section smooth: its spherical factor $r^2 d\Omega^2$ extends across the added two-sphere. Identifying the inverse period with the Hawking temperature requires the thermal-state argument; it is not a conclusion of the geometric theorem.
+The same period makes the four-dimensional section smooth: its spherical factor $r^2 d\Omega^2$ extends across the added two-sphere. Identifying the inverse period with the [Hawking temperature](hawking-temperature-of-a-black-hole.md) requires the thermal-state argument; it is not a conclusion of the geometric theorem.
 
 ## Depends on
 
