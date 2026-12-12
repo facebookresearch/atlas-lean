@@ -28,6 +28,7 @@ finite-dimensional real inner-product space `E` of dimension `n = finrank ℝ E`
 `c > 1 / √(2π)`. The zero-centered Gaussian mass of the tail
 `{x ∈ L - v : ‖x‖ > c * s * √n}` is strictly less than
 `(c * √(2πe) * e^(-πc²))^n` times the zero-centered mass of `L`.
+At $c = 1$ the factor is below $(1/4)^n$ for $n \ge 1$.
 Banaszczyk (1993, Lemma 1.5) proves this bound for `v ∈ L` and, for arbitrary
 `v`, with an extra factor `2` on the right; the factor-free form for every shift
 stated here follows from the two steps of the proof sketch, both of which hold
@@ -43,13 +44,16 @@ theorem_wanted banaszczykTailBound_lt {E : Type*} [NormedAddCommGroup E]
     (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     (s : ℝ) (hs : 0 < s) (v : E) (c : ℝ)
     (hc : 1 / Real.sqrt (2 * Real.pi) < c) :
-    gaussianMass s 0
+    (gaussianMass s 0
         {x : E | x + v ∈ (L : Set E) ∧
           c * s * Real.sqrt (Module.finrank ℝ E : ℝ) < ‖x‖} <
       (ENNReal.ofReal
         (c * Real.sqrt (2 * Real.pi * Real.exp 1) * Real.exp (-Real.pi * c ^ 2))) ^
         Module.finrank ℝ E *
-        gaussianMass s 0 (L : Set E)
+        gaussianMass s 0 (L : Set E)) ∧
+      ∀ n : ℕ, 1 ≤ n →
+        ((1 : ℝ) * Real.sqrt (2 * Real.pi * Real.exp 1) *
+          Real.exp (-Real.pi * (1 : ℝ) ^ 2)) ^ n < (1 / 4 : ℝ) ^ n
 
 end Cslib.Crypto.DiscreteGaussian
 
