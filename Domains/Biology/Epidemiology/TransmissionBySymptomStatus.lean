@@ -13,7 +13,6 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Probability.CDF
 
 import MathlibExt.Probability.StochasticDominationCharacterizations
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -33,7 +32,8 @@ after onset and to symptomatic infections before onset are
 * `T_ps = (1 - T_ns) ∫₀^∞ (1 - F(τ)) I(τ) dτ` (`presymptomaticShare`).
 
 `transmission_decomposition` shows that they add up to `1`, each lying in `[0, 1]`; that `T_ns`
-is monotone in `p` and in `r`, with `T_ns = 9 / 37` at `p = 0.3`, `r = 0.75`; that shifting the
+is monotone in `p` on `[0, 1]` and in `r` on `[0, ∞)`, with `T_ns = 9 / 37` at `p = 0.3`,
+`r = 0.75`; that shifting the
 infectiousness profile later in the sense of first-order stochastic dominance does not decrease
 `T_s` and does not increase `T_ps`; and that isolation of symptomatic cases from their onset, with
 no other measure, prevents at most the share `T_s` of transmission (`isolationPreventedShare`),
@@ -86,9 +86,9 @@ noncomputable def symptomaticShare (p r : ℝ) (F I : ℝ → ℝ) : ℝ :=
 Source: M. A. Johansson, T. M. Quandelacy, S. Kada, P. V. Prasad, M. Steele, J. T. Brooks et al.,
 "SARS-CoV-2 transmission from people without COVID-19 symptoms", JAMA Network Open 4 (2021)
 e2035057, Methods (daily proportions; the source prints the one before onset as
-`T_ps(t) = 1 - T_s(t) - T_ns`; derived here: its reading `(1 - T_ns) (1 - F(τ)) I(τ)` as the share
-of the transmission at time `τ` since infection that occurs before onset, and the integral over
-time). -/
+`T_ps(t) = 1 - T_s(t) - T_ns`; derived here: its reading `(1 - T_ns) (1 - F(τ)) I(τ)` as the rate,
+at time `τ` since infection, of transmission from symptomatic infections before onset, as a share of
+all transmission, and the integral over time). -/
 noncomputable def presymptomaticShare (p r : ℝ) (F I : ℝ → ℝ) : ℝ :=
   (1 - neverSymptomaticShare p r) * ∫ τ in Ici 0, (1 - F τ) * I τ
 
@@ -144,7 +144,7 @@ private theorem monotoneOn_neverSymptomaticShare_right {p : ℝ} (hp : p ∈ Icc
     rw [div_le_div_iff₀ hdr hds']
     nlinarith [mul_le_mul_of_nonneg_left hrs (mul_nonneg hp0 (sub_nonneg.2 hp1))]
 
-private theorem neverSymptomaticShare_example :
+private theorem neverSymptomaticShare_baseline :
     neverSymptomaticShare (3 / 10) (3 / 4) = 9 / 37 := by
   norm_num [neverSymptomaticShare]
 
@@ -233,7 +233,7 @@ and before onset (`neverSymptomaticShare`, `symptomaticShare`, `presymptomaticSh
 1. `T_ns + T_s + T_ps = 1`, with each term in `[0, 1]`.
 2. `T_ns` is monotone in `p` on `[0, 1]` and in `r` on `[0, ∞)`; with `p = 0.3` and `r = 0.75`,
    `T_ns = 9 / 37`, which is within `0.005` of `0.24`.
-3. If the infectiousness profile is shifted later, that is replaced by a probability density `J`
+3. If the infectiousness profile is shifted later, that is, replaced by a probability density `J`
    on `[0, ∞)` that first-order stochastically dominates `I` (`∫_{[0, t]} J ≤ ∫_{[0, t]} I` for
    every `t`), then `T_s` does not decrease and `T_ps` does not increase.
 4. (Isolation ceiling.) Isolation of symptomatic cases from their onset, with no other measure,
@@ -245,8 +245,8 @@ and before onset (`neverSymptomaticShare`, `symptomaticShare`, `presymptomaticSh
 Source: M. A. Johansson, T. M. Quandelacy, S. Kada, P. V. Prasad, M. Steele, J. T. Brooks et al.,
 "SARS-CoV-2 transmission from people without COVID-19 symptoms", JAMA Network Open 4 (2021)
 e2035057, Methods (the formula for `T_ns` and the daily proportion `(1 - T_ns) F(t) I(t)` of
-transmission after onset; the source prints the one before onset as `1 - T_s(t) - T_ns`), Results
-(the baseline `p = 0.3`, `r = 0.75` giving about 24%, and the effect of an
+transmission after onset; the source prints the one before onset as `1 - T_s(t) - T_ns`), Methods
+and Results (the baseline `p = 0.3`, `r = 0.75` giving about 24%), Results (the effect of an
 earlier or later infectiousness peak) and the legend of Figure 1 (the share from symptomatic
 individuals as the most that immediate isolation of all symptomatic cases can control); derived
 here: the reading `(1 - T_ns) (1 - F(t)) I(t)` of the daily share before onset, the integrated
@@ -287,8 +287,8 @@ theorem transmission_decomposition (μ : Measure ℝ) [IsProbabilityMeasure μ] 
     exact (mul_le_of_le_one_left (by linarith) (by linarith [hT.1])).trans (by linarith)
   · exact monotoneOn_neverSymptomaticShare_left hr
   · exact monotoneOn_neverSymptomaticShare_right hp
-  · exact neverSymptomaticShare_example
-  · rw [neverSymptomaticShare_example, abs_lt]
+  · exact neverSymptomaticShare_baseline
+  · rw [neverSymptomaticShare_baseline, abs_lt]
     constructor <;> norm_num
   · intro J hJ0 hJ1 hdom
     have hJ : IntegrableOn J (Ici 0) := integrable_of_integral_eq_one hJ1
