@@ -9,13 +9,14 @@ Split the variables of a formula in half. Each curve lists all assignments to on
 ## Statements
 
 - [Lower bound for a 1.001-approximation of Fréchet distance](approximation-lower-bound.md)
-- [Lower bound for exact Fréchet distance](exact-lower-bound.md)
+- [Lower bound for exact Fréchet distance](exact-lower-bound.md). Exact computation is the factor-1 special case.
 - [The CNF-SAT hypothesis SETH′](cnf-sat-hypothesis.md)
 - [Continuous Fréchet traversals with pauses](continuous-traversals.md)
 - [Discrete Fréchet distance with simultaneous steps](discrete-traversals.md)
 - [Continuous Fréchet distance is at most discrete Fréchet distance](continuous-at-most-discrete.md)
 - [The two curves encoding a CNF formula](split-assignment-curves.md)
 - [Vertex pairs at distance at most one in the SAT curves](unit-vertex-pairs.md)
+- [A short discrete traversal forces a satisfying assignment](discrete-soundness.md)
 - [A satisfying assignment gives a width-one discrete traversal](satisfying-traversal.md)
 - [Close points on two assignment gadgets](close-gadget-points.md)
 - [Following the same clause through a continuous traversal](clause-synchronization.md)
