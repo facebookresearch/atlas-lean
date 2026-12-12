@@ -12,10 +12,13 @@ equivalent:
 A finite étale morphism is étale-locally a finite disjoint union of isomorphisms, which gives
 2 ⇒ 1. Conversely, over the members $U_i$ of a covering $\mathcal{F}|_{U_i}$ is represented by a
 finite étale $V_i \to U_i$, a finite disjoint union of copies of $U_i$; the isomorphisms of the
-restrictions to $U_i \times_X U_j$ form a descent datum for these schemes, which is effective as the
-$V_i \to U_i$ are affine, and the descended $V \to X$ is finite étale.
-
-## Expansion
+restrictions to $U_i \times_X U_j$ form a descent datum for these schemes, as in
+[Descent data and sheaves whose restrictions are representable](descent-data-and-sheaves-with-representable-restrictions.md).
+That descent datum is effective as the $V_i \to U_i$ are affine
+([Effective fpqc descent for affine morphisms](../../../../algebraic-stacks/flat-descent/effective-fpqc-descent-for-affine-morphisms.md)),
+and the descended $V \to X$ is finite and étale, since both properties are fpqc local on the base
+([Finiteness is fpqc local on the base](../../../../schemes-and-morphisms/flat-morphisms-and-descent/descent-of-properties-of-morphisms/finite-is-fpqc-local-on-the-base.md),
+[Being étale is fpqc local on the base](../../../../schemes-and-morphisms/flat-morphisms-and-descent/descent-of-properties-of-morphisms/etale-is-fpqc-local-on-the-base.md)).
 
 The descent results needed for this equivalence concern covering families:
 
@@ -44,10 +47,17 @@ The descent results needed for this equivalence concern covering families:
 - [Finite étale coverings are étale-locally split](../galois-category-of-finite-etale-coverings/finite-etale-coverings-are-etale-locally-split.md)
 - [Finite coproducts of finite étale coverings](../galois-category-of-finite-etale-coverings/finite-coproducts-of-finite-etale-coverings.md),
   including the empty coproduct
+- [Descent data and sheaves whose restrictions are representable](descent-data-and-sheaves-with-representable-restrictions.md),
+  for the descent datum of the $V_i$
 - [Effective fpqc descent for affine morphisms](../../../../algebraic-stacks/flat-descent/effective-fpqc-descent-for-affine-morphisms.md)
+  for its effectivity
 - [Fpqc descent of finiteness and flatness of quasi-coherent sheaves](../../../../algebraic-stacks/flat-descent/fpqc-descent-of-quasi-coherent-module-properties.md),
   for the finite type condition on the underlying module of a quasi-coherent algebra
 - [Étaleness descends along a faithfully flat quasi-compact morphism](../../../../algebraic-stacks/flat-descent/etaleness-descends-along-an-fpqc-morphism.md)
+- [Finiteness is fpqc local on the base](../../../../schemes-and-morphisms/flat-morphisms-and-descent/descent-of-properties-of-morphisms/finite-is-fpqc-local-on-the-base.md),
+  for $V \to X$ finite
+- [Being étale is fpqc local on the base](../../../../schemes-and-morphisms/flat-morphisms-and-descent/descent-of-properties-of-morphisms/etale-is-fpqc-local-on-the-base.md),
+  for $V \to X$ étale
 
 ## Sources
 
