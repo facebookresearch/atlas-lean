@@ -362,6 +362,35 @@ end MetaMathlibExt.upperWythoffUnsumPalindrome_reverse
 
 namespace MetaMathlibExt
 
+open upperWythoffUnsumPalindrome_reverse in
+/-- **Equal pairs of words between upper Wythoff unsum markers.** Let $g_0,g_1,\ldots$ be the
+successive gaps between positive integers that are not sums of two distinct upper Wythoff numbers.
+Mark the indices $i \ge 10$ for which $g_i=2$, and number the words strictly between consecutive
+markers starting at zero. For every $k \ge 0$, word $2k+1$ is equal to word $2k$.
+
+Source: Wieb Bosma, René Bruin, Robbert Fokkink, Jonathan Grube, Anniek Reuijl, and Thian Tromp,
+*Using Walnut to Solve Problems from the OEIS*, [conclusion following Lemma 6, p. 6](https://cs.uwaterloo.ca/journals/JIS/VOL28/Fokkink/fokkink9.pdf#page=6). -/
+public theorem upperWythoffUnsumWord_odd_eq_even (k : ℕ) :
+    upperWythoffUnsumWord (2 * k + 1) = upperWythoffUnsumWord (2 * k) := by
+  cases k with
+  | zero =>
+    rw [upperWythoffUnsumPalindrome_tendsto.word_eq_block (n := 0) (by decide : 2 * 0 + 1 < _),
+      upperWythoffUnsumPalindrome_tendsto.word_eq_block (n := 0) (by decide : 2 * 0 < _)]
+    rfl
+  | succ k =>
+    have len := blocks_length k
+    have nonempty : blocks k ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have endWord : (blocks k).getLast nonempty = enclosed (central k) := by
+      cases k <;> simp [blocks, central, enclosed]
+    have hi : 2 * (k + 1) < (blocks k).length := by omega
+    have hj : 2 * (k + 1) + 1 < (blocks (k + 1)).length := by rw [blocks_length]; omega
+    rw [upperWythoffUnsumPalindrome_tendsto.word_eq_block hj,
+      upperWythoffUnsumPalindrome_tendsto.word_eq_block hi]
+    simp only [blocks, List.getElem_append_right (by omega : (blocks k).length ≤ 2 * (k + 1) + 1),
+      show 2 * (k + 1) + 1 - (blocks k).length = 0 by omega, List.getElem_cons_zero]
+    simp only [show 2 * (k + 1) = (blocks k).length - 1 by omega,
+      List.getElem_length_sub_one_eq_getLast, endWord]
+
 /-- **The gap words are palindromes.** Let $g_k$ be the $k$-th gap between
 consecutive unsums (OEIS A260317), counted from zero, and let $m_0 < m_1 < \cdots$ be the
 markers, the indices $k \ge 10$ with $g_k = 2$, in increasing order. For $i \ge 1$ let $W_i$
