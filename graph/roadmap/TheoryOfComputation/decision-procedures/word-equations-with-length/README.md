@@ -8,7 +8,7 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Nielsen transformations of quadratic word equations](nielsen-transformations.md)
 - [Nielsen transformations decide quadratic word equations](nielsen-transformations-solve-quadratic-equations.md)
 - [Minimal solutions of regular-ordered equations are short](regular-ordered-minimal-solutions-are-short.md)
-- [Regular-ordered word equations are NP-complete](regular-ordered-equations-are-np-complete.md)
+- [NP-completeness of regular-ordered word equations](regular-ordered-satisfiability/README.md)
 - [Nielsen graphs of regular equations have polynomial diameter](nielsen-graphs-of-regular-equations-diameter.md)
 - [Regular word equations are NP-complete](regular-word-equations-are-np-complete.md)
 - [k-ordered quadratic word equations are NP-complete](k-ordered-quadratic-equations-are-np-complete.md)
