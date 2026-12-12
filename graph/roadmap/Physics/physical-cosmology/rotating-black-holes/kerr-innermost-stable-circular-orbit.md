@@ -1,21 +1,23 @@
 # Innermost stable circular orbit around a Kerr black hole
 
-**Theorem (Bardeen, Press and Teukolsky).** For a Kerr black hole with $0 \le a < M$, equatorial circular geodesics are radially stable exactly when $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 > 0$ and marginally stable when it vanishes, with the upper sign for prograde orbits.
+**Theorem (Bardeen, Press and Teukolsky).** For a Kerr black hole with $0 \le a < M$, equatorial circular geodesics are radially stable exactly when $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 > 0$ and marginally stable when it vanishes, with the upper sign for prograde orbits. The innermost stable orbit decreases from $6M$ at $a = 0$ toward $M$ (prograde) and increases toward $9M$ (retrograde) as $a \to M$.
 
-Setting: the [equatorial circular orbits](equatorial-circular-orbits-of-kerr.md) of the [Kerr metric](kerr-metric-boyer-lindquist.md) with $0 \le a < M$, of radius $r > r_{\mathrm{ph}}$, with energy $\tilde E$ per unit rest mass and radial potential $V_r$ of [the radial equation](radial-equation-for-equatorial-kerr-geodesics.md) with $\mu = 1$. Upper signs refer to prograde orbits, lower signs to retrograde ones. Put $\chi = a/M$.
+Setting: the Kerr metric of [Kerr metric in Boyer–Lindquist coordinates](kerr-metric-boyer-lindquist.md) with $0 \le a < M$ (the case $a < 0$ follows by $\phi \mapsto -\phi$), the exterior $r > r_+$ of [horizons and extremality](kerr-horizons-and-extremality.md), and future-directed timelike geodesics in the equatorial plane $\theta = \pi/2$ with constant $r$. Upper signs refer to prograde orbits ($d\phi/dt > 0$, co-rotating with the hole), lower signs to retrograde ones. Put $\chi = a/M$. These are the [equatorial circular orbits](equatorial-circular-orbits-of-kerr.md), of radius $r > r_{\mathrm{ph}}$, with energy $\tilde E$ per unit rest mass and radial potential $V_r$ of [the radial equation](radial-equation-for-equatorial-kerr-geodesics.md) with $\mu = 1$; stability against radial perturbations means $V_r''(r) < 0$ at the orbit's radius.
 
-An orbit is stable against radial perturbations when $V_r''(r) < 0$ at its radius. This holds iff $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 > 0$, equivalently iff $1 - \tilde E^2 > \tfrac23 M/r$. The orbit is marginally stable iff $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 = 0$, and unstable iff it is negative. The stable orbits are exactly those with $r > r_{\mathrm{ms}}$, where the marginally stable radius, the inner boundary of the stable orbits (the innermost stable circular orbit), is
+It is stable against radial perturbations iff $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 > 0$, marginally stable iff this quantity is $0$, and unstable iff it is negative. The marginally stable radius, the inner boundary of the stable orbits (the innermost stable circular orbit), is
 
 $$
 r_{\mathrm{ms}} = M\Big(3 + Z_2 \mp \sqrt{(3 - Z_1)(3 + Z_1 + 2Z_2)}\Big),
 $$
 
-with $Z_1 = 1 + (1 - \chi^2)^{1/3}\big((1 + \chi)^{1/3} + (1 - \chi)^{1/3}\big)$ and $Z_2 = \sqrt{3\chi^2 + Z_1^2}$. There $\tilde E = \sqrt{1 - 2M/(3 r_{\mathrm{ms}})}$.
+with $Z_1 = 1 + (1 - \chi^2)^{1/3}\big((1 + \chi)^{1/3} + (1 - \chi)^{1/3}\big)$ and $Z_2 = \sqrt{3\chi^2 + Z_1^2}$, and there $\tilde E = \sqrt{1 - 2M/(3 r_{\mathrm{ms}})}$. Equivalently, an orbit is stable iff $1 - \tilde E^2 > \tfrac23 M/r$, and the stable orbits are exactly those with $r > r_{\mathrm{ms}}$.
 
 ## Depends on
 
 - [Equatorial circular orbits around a Kerr black hole](equatorial-circular-orbits-of-kerr.md)
 - [Radial equation for equatorial Kerr geodesics](radial-equation-for-equatorial-kerr-geodesics.md)
+- [Kerr metric in Boyer–Lindquist coordinates](kerr-metric-boyer-lindquist.md)
+- [Horizons and extremality of the Kerr metric](kerr-horizons-and-extremality.md)
 
 ## Proof depends on
 
@@ -25,6 +27,8 @@ with $Z_1 = 1 + (1 - \chi^2)^{1/3}\big((1 + \chi)^{1/3} + (1 - \chi)^{1/3}\big)$
 ## Remarks
 
 Using $r_{\mathrm{ms}}$ as the inner edge of a thin accretion disk, and the resulting radiative efficiency, is an astrophysical model assumption, not part of the theorem.
+
+Checks: at $\chi = 0$, $Z_1 = Z_2 = 3$ and both signs give $6M$; at $\chi = 1$, $Z_1 = 1$ and $Z_2 = 2$, giving $M(5 \mp 4)$.
 
 ## Sources
 

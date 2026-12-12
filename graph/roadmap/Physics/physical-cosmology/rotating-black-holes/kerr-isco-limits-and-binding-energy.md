@@ -4,9 +4,8 @@ The [innermost stable circular orbit](kerr-innermost-stable-circular-orbit.md) o
 
 Setting: the Kerr metric with $0 \le a < M$, $\chi = a/M$, and the marginally stable radius $r_{\mathrm{ms}}$ and energy $\tilde E$ per unit rest mass of [the innermost stable circular orbit](kerr-innermost-stable-circular-orbit.md), upper signs for prograde orbits.
 
-1. For $\chi = 0$, $r_{\mathrm{ms}} = 6M$ for both signs.
-2. As $\chi \to 1^-$, $r_{\mathrm{ms}} \to M$ for prograde orbits and $r_{\mathrm{ms}} \to 9M$ for retrograde ones.
-3. As $\chi \to 1^-$, the prograde energy at $r_{\mathrm{ms}}$ tends to $\tilde E \to 3^{-1/2}$, so the binding energy $1 - \tilde E$ tends to $1 - 1/\sqrt 3$.
+1. Endpoints: $r_{\mathrm{ms}} = 6M$ for $\chi = 0$; as $\chi \to 1^-$, $r_{\mathrm{ms}} \to M$ (prograde) and $r_{\mathrm{ms}} \to 9M$ (retrograde).
+2. As $\chi \to 1^-$, the prograde energy at $r_{\mathrm{ms}}$ tends to $\tilde E \to 3^{-1/2}$, so the binding energy $1 - \tilde E$ tends to $1 - 1/\sqrt 3$.
 
 ## Depends on
 
@@ -18,7 +17,7 @@ Setting: the Kerr metric with $0 \le a < M$, $\chi = a/M$, and the marginally st
 
 ## Remarks
 
-The source's claims beyond the statement above. The extremal values are limits of Boyer–Lindquist coordinate radii only. As $\chi \to 1^-$ the prograde $r_{\mathrm{ms}}$ and the horizon radius $r_+$ both tend to $M$, while the proper radial distance between the marginally stable and marginally bound orbits becomes infinite; the orbit does not approach the horizon physically (Bardeen, Press and Teukolsky, p. 352, the discussion of their Fig. 2).
+The source's claims beyond the statement above. The extremal values are limits only: as $\chi \to 1^-$ the prograde $r_{\mathrm{ms}}$ and $r_+$ both tend to $M$ in Boyer–Lindquist coordinates while the proper radial distance between them diverges, so the orbit does not approach the horizon physically (Bardeen, Press and Teukolsky, p. 352, the discussion of their Fig. 2: the distance from $r_{\mathrm{mb}}$ to $r_{\mathrm{ms}}$ becomes infinite, that from $r_+$ to $r_{\mathrm{mb}}$ stays finite).
 
 The binding energy $1 - \tilde E$ at $r_{\mathrm{ms}}$ is $1 - \sqrt{8/9} \approx 5.7\%$ at $\chi = 0$ and tends to $1 - 1/\sqrt 3 \approx 42\%$ (prograde) and $1 - \sqrt{25/27} \approx 3.8\%$ (retrograde) as $\chi \to 1^-$.
 
