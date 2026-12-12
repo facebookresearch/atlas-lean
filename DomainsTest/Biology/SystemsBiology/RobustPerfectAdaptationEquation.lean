@@ -55,7 +55,7 @@ private theorem gain_eq_one (c s : ℝ) : (affineBranch c).inputGain s = 1 := by
 private theorem jacobian_eq_neg_one (c s : ℝ) : (affineBranch c).jacobian s = -1 := by
   ext j k
   rw [EquilibriumBranch.jacobian, LinearMap.toMatrix'_apply, branchDerivative]
-  simp [rateLinear, Matrix.one_apply, Pi.single_apply, eq_comm]
+  simp [rateLinear, Matrix.one_apply, Pi.single_apply]
 
 -- All gains and determinants are nonzero. Set points may differ across the parameter family.
 example : ∀ c s : ℝ, s ∈ Set.univ →
