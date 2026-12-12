@@ -23,6 +23,6 @@ Source: R. M. Adin, P. Hegedüs and Y. Roichman, [*Higher Lie characters and cyc
 
 Source: K. Conrad, [*Conjugation in a Group*](https://kconrad.math.uconn.edu/blurbs/grouptheory/conjclass.pdf), §5, p. 8 (each fixed point contributes a part of size one).
 
-Source: P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §3.1.3, p. 70 (the coordinate action in the semidirect product), and §1.1.4, pp. 8–9 (componentwise multiplication in a finite direct product).
+Source, for the direct-product and wreath-product constructions only (the notes do not state the centralizer isomorphism): P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §3.1.3, p. 70 (the coordinate action in the semidirect product), and §1.1.4, pp. 8–9 (componentwise multiplication in a finite direct product).
 
-Source: P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, AMS (2011), §5.14, notation on p. 116 and proof of Theorem 5.14.3, p. 117.
+Source: P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, AMS (2011), §5.14, notation on p. 116 and proof of Theorem 5.14.3, p. 117. (not read; unverified)
