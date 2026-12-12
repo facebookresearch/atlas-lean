@@ -17,8 +17,10 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 # Profile-likelihood Mendelian randomization without pleiotropy
 
 In Model 1 of Zhao et al., each pair of estimated associations has true means `(γⱼ, β₀ γⱼ)`.
-Both estimates are noisy. Profiling out each `γⱼ` gives a criterion for the common slope; a
-finite global maximizer solves its score equation, but a score root need not maximize it.
+Assumption 1 gives mutually independent centered Gaussian errors for all exposure and outcome
+estimates, with known variances. For positive variances, profiling out each `γⱼ` in the joint
+log-likelihood gives a criterion for the common slope. A finite global maximizer solves its
+score equation, but a score root need not maximize it.
 The results below concern the finite-sample criterion, not consistency or asymptotic normality.
 -/
 
@@ -28,10 +30,11 @@ open MeasureTheory ProbabilityTheory ErrorsInVariables
 
 namespace MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
 
-/-- Given a finite family of real exposure and outcome estimates `x, y`, variance parameters
-`u, v` and slope `b`, the no-pleiotropy profile log-likelihood is `-½ ∑ (yⱼ-b*xⱼ)²/(uⱼ*b²+vⱼ)`
-up to an additive constant. Positive variances give the Gaussian model; an empty sum and any
-summand with zero denominator are zero.
+/-- For finite real data `x, y`, variance parameters `u, v` and slope `b`, the criterion is
+`-½ ∑ (yⱼ-b*xⱼ)²/(uⱼ*b²+vⱼ)`. It is the no-pleiotropy profile log-likelihood up to an additive
+constant when the `2p` errors about the means `γⱼ, b*γⱼ` are mutually independent centered
+Gaussians with known positive variances `uⱼ, vⱼ` (Assumption 1 and Model 1). An empty sum and
+any summand with zero denominator are zero.
 
 Sources:
 - Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), Model 1, (3.2),
@@ -64,8 +67,10 @@ noncomputable def profileScore {ι : Type*} [Fintype ι]
   ∑ j, profileScoreTerm (x j) (y j) (u j) (v j) b
 
 /-- For finite real observations `x, y`, strictly positive exposure and outcome variances
-`u, v`, and fixed real common slope `b`, the profile log-likelihood is the attained greatest
-value of `-½ ∑ ((xⱼ-gⱼ)²/uⱼ+(yⱼ-b*gⱼ)²/vⱼ)` over all nuisance association vectors `g`.
+`u, v`, and fixed real common slope `b`, the profile criterion is the attained greatest value
+of `-½ ∑ ((xⱼ-gⱼ)²/uⱼ+(yⱼ-b*gⱼ)²/vⱼ)` over all nuisance association vectors `g`. It profiles
+the joint Gaussian log-likelihood when the errors in all exposure and outcome estimates are
+mutually independent centered Gaussians with these known variances.
 
 Sources:
 - Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.1)–(3.2),
