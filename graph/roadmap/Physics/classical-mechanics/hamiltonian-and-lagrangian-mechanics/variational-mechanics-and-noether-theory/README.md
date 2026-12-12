@@ -11,6 +11,7 @@ Legendre duality, the equivalence of Euler–Lagrange and Hamiltonian dynamics, 
 - [Poisson manifolds and Hamiltonian vector fields](poisson-manifold-and-hamiltonian-vector-fields.md)
 - [Weinstein splitting and symplectic foliation of Poisson manifolds](symplectic-foliation-and-casimir-invariance.md)
 - [Geometric Hamilton–Jacobi theorem](hamilton-jacobi-equation-and-lagrangian-submanifolds.md)
+- [Hamilton–Jacobi equation for the action along extremals](hamilton-jacobi-equation-for-the-action-along-extremals.md)
 - [Jacobi's complete integral theorem](jacobi-complete-integral-theorem.md)
 
 ## Related topics
