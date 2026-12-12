@@ -38,34 +38,24 @@ with $\varphi^i = a + b\varphi$ and $\psi^i = a + b\psi$, where $\psi$ is the co
 golden ratio $\varphi$. -/
 public theorem pow_repr (i : ℤ) :
     ∃ a b : ℤ, φ ^ i = a + b * φ ∧ ψ ^ i = a + b * ψ := by
-  induction i using Int.induction_on with
-  | zero => exact ⟨1, 0, by simp, by simp⟩
-  | succ n ih =>
-    obtain ⟨a, b, hφ, hψ⟩ := ih
-    refine ⟨b, a + b, ?_, ?_⟩
-    · rw [show (↑n + 1 : ℤ) = (n : ℤ) + (1 : ℤ) by norm_cast,
-        zpow_add₀ Real.goldenRatio_ne_zero, zpow_one, hφ]
-      push_cast
-      linear_combination (b : ℝ) * Real.goldenRatio_sq
-    · rw [show (↑n + 1 : ℤ) = (n : ℤ) + (1 : ℤ) by norm_cast,
-        zpow_add₀ Real.goldenConj_ne_zero, zpow_one, hψ]
-      push_cast
-      linear_combination (b : ℝ) * Real.goldenConj_sq
-  | pred n ih =>
-    obtain ⟨a, b, hφ, hψ⟩ := ih
-    refine ⟨b - a, a, ?_, ?_⟩
-    · have h1 : φ⁻¹ = φ - 1 := by
-        rw [Real.inv_goldenRatio, ← Real.one_sub_goldenConj]; ring
-      rw [show (-↑n - 1 : ℤ) = (-↑n : ℤ) + (-1 : ℤ) by ring,
-        zpow_add₀ Real.goldenRatio_ne_zero, zpow_neg_one, hφ, h1]
-      push_cast
-      linear_combination (b : ℝ) * Real.goldenRatio_sq
-    · have h1 : ψ⁻¹ = ψ - 1 := by
-        rw [Real.inv_goldenConj, ← Real.one_sub_goldenRatio]; ring
-      rw [show (-↑n - 1 : ℤ) = (-↑n : ℤ) + (-1 : ℤ) by ring,
-        zpow_add₀ Real.goldenConj_ne_zero, zpow_neg_one, hψ, h1]
-      push_cast
-      linear_combination (b : ℝ) * Real.goldenConj_sq
+  -- Binet's formula at `i` and `i + 1`, multiplied by `φ - ψ = √5`.
+  have hd : φ - ψ ≠ 0 := by
+    rw [Real.goldenRatio_sub_goldenConj]
+    positivity
+  have h1 : (Int.fib i : ℝ) * (φ - ψ) = φ ^ i - ψ ^ i := by
+    rw [Real.coe_intFib_eq, Real.goldenRatio_sub_goldenConj]
+    field_simp
+  have h2 : (Int.fib (i + 1) : ℝ) * (φ - ψ) = φ * φ ^ i - ψ * ψ ^ i := by
+    rw [Real.coe_intFib_eq, Real.goldenRatio_sub_goldenConj,
+      zpow_add_one₀ Real.goldenRatio_ne_zero, zpow_add_one₀ Real.goldenConj_ne_zero]
+    field_simp
+  refine ⟨Int.fib (i + 1) - Int.fib i, Int.fib i, ?_, ?_⟩
+  · refine mul_right_cancel₀ hd ?_
+    rw [Int.cast_sub]
+    linear_combination ψ * h1 - h2 - (Int.fib i : ℝ) * (φ - ψ) * Real.goldenRatio_add_goldenConj
+  · refine mul_right_cancel₀ hd ?_
+    rw [Int.cast_sub]
+    linear_combination φ * h1 - h2 + (Int.fib i : ℝ) * (φ - ψ) * Real.goldenRatio_add_goldenConj
 
 /-- **Conjugate sum of a base phi expansion.** If a finite set $S$ of integers has base phi value
 $\sum_{i \in S} \varphi^i = k$ for a natural number $k$, then also $\sum_{i \in S} \psi^i = k$,
@@ -74,16 +64,13 @@ public theorem conj_sum_eq {S : Finset ℤ} {k : ℕ} (h : basePhiValue S = k) :
     ∑ i ∈ S, ψ ^ i = k := by
   classical
   choose a b hab using fun i => pow_repr i
-  have hsumφ : ∑ i ∈ S, φ ^ i = (∑ i ∈ S, (a i : ℝ)) + (∑ i ∈ S, (b i : ℝ)) * φ := by
+  have hsum : ∀ x : ℝ, (∀ i, x ^ i = a i + b i * x) →
+      ∑ i ∈ S, x ^ i = (∑ i ∈ S, (a i : ℝ)) + (∑ i ∈ S, (b i : ℝ)) * x := by
+    intro x hx
     rw [Finset.sum_mul, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [(hab i).1]
-  have hsumψ : ∑ i ∈ S, ψ ^ i = (∑ i ∈ S, (a i : ℝ)) + (∑ i ∈ S, (b i : ℝ)) * ψ := by
-    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [(hab i).2]
+    exact Finset.sum_congr rfl fun i _ => hx i
+  have hsumφ := hsum φ fun i => (hab i).1
+  have hsumψ := hsum ψ fun i => (hab i).2
   have hB : (∑ i ∈ S, (b i : ℝ)) = 0 := by
     by_contra hne
     have hφeq : (∑ i ∈ S, (b i : ℝ)) * φ = (k : ℝ) - ∑ i ∈ S, (a i : ℝ) := by
@@ -170,14 +157,14 @@ public theorem conj_factor_gt {S : Finset ℤ} (hS : IsBergmanExpansion S)
   -- Reindex the odd offsets by `t = ((i - m).toNat - 3) / 2`.
   let f : ℤ → ℕ := fun i => ((i - m).toNat - 3) / 2
   let A : Finset ℕ := O.image f
+  have hcast : ∀ i ∈ O, ((i - m).toNat : ℤ) = i - m := fun i hi =>
+    Int.toNat_of_nonneg (by have := hmin i (Finset.mem_filter.mp hi).1; omega)
   have hjnat : ∀ i ∈ O, (i - m).toNat = 2 * f i + 3 := by
     intro i hi
     obtain ⟨hge, hodd⟩ := hoddGe i hi
-    have hcast : ((i - m).toNat : ℤ) = i - m :=
-      Int.toNat_of_nonneg (by have := hmin i (Finset.mem_filter.mp hi).1; omega)
     have hoddNat : Odd (i - m).toNat := by
       have h := hodd
-      rw [← hcast] at h
+      rw [← hcast i hi] at h
       exact (Int.odd_natCast _).mp h
     obtain ⟨k, hk⟩ := hoddNat
     have hgeNat : 3 ≤ (i - m).toNat := by omega
@@ -187,39 +174,28 @@ public theorem conj_factor_gt {S : Finset ℤ} (hS : IsBergmanExpansion S)
     intro i hi j hj hij
     have h1 := hjnat i hi
     have h2 := hjnat j hj
-    have hcast1 : ((i - m).toNat : ℤ) = i - m :=
-      Int.toNat_of_nonneg (by have := hmin i (Finset.mem_filter.mp hi).1; omega)
-    have hcast2 : ((j - m).toNat : ℤ) = j - m :=
-      Int.toNat_of_nonneg (by have := hmin j (Finset.mem_filter.mp hj).1; omega)
+    have hcast1 := hcast i hi
+    have hcast2 := hcast j hj
     simp only [f] at hij
     omega
   have hAeq : (∑ t ∈ A, r ^ (2 * t + 3)) = ∑ i ∈ O, r ^ (i - m) := by
     rw [Finset.sum_image hinj]
     apply Finset.sum_congr rfl
     intro i hi
-    have h1 := hjnat i hi
-    have hcast : ((i - m).toNat : ℤ) = i - m :=
-      Int.toNat_of_nonneg (by have := hmin i (Finset.mem_filter.mp hi).1; omega)
-    rw [← zpow_natCast, ← h1, ← hcast]
+    rw [← zpow_natCast, ← hjnat i hi, ← hcast i hi]
     norm_cast
   -- The odd sum is strictly below the geometric series `r ^ 2`.
+  have hterm3 : ∀ t : ℕ, r ^ (2 * t + 3) = r ^ 3 * (r ^ 2) ^ t := fun t => by
+    rw [pow_add, pow_mul]
+    ring
+  have hrsq : r ^ 2 < 1 := by nlinarith [hr0, hr1]
   have hGsum : Summable (fun t : ℕ => r ^ (2 * t + 3)) := by
     have hbase : Summable (fun t : ℕ => (r ^ 2) ^ t) :=
-      summable_geometric_of_lt_one (by positivity) (by nlinarith [hr0, hr1])
-    have hEq : (fun t : ℕ => r ^ (2 * t + 3)) = fun t : ℕ => r ^ 3 * (r ^ 2) ^ t := by
-      funext t
-      rw [pow_add, pow_mul]
-      ring
-    rw [hEq]
+      summable_geometric_of_lt_one (by positivity) hrsq
+    rw [funext hterm3]
     exact hbase.mul_left _
   have hGval : (∑' t : ℕ, r ^ (2 * t + 3)) = r ^ 2 := by
-    have hEq : (∑' t : ℕ, r ^ (2 * t + 3)) = ∑' t : ℕ, r ^ 3 * (r ^ 2) ^ t := by
-      apply tsum_congr
-      intro t
-      rw [pow_add, pow_mul]
-      ring
-    rw [hEq, tsum_mul_left, tsum_geometric_of_lt_one (by positivity)
-      (by nlinarith [hr0, hr1])]
+    rw [tsum_congr hterm3, tsum_mul_left, tsum_geometric_of_lt_one (by positivity) hrsq]
     rw [hr2]
     field_simp
   have ht0 : ∃ t0 : ℕ, t0 ∉ A := by

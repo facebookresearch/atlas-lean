@@ -387,6 +387,10 @@ private lemma sum_inv_sq_le {s : Finset ℕ} {y : ℕ} (hy : 0 < y)
       exact sub_nonneg.mpr (inv_anti₀ (by linarith) (by linarith))
     _ ≤ _ := by rw [htel b hyb]; exact sub_le_self _ (by positivity)
 
+/-- The real logarithm of `4` is at most `2`. -/
+private lemma log_four_le_two : Real.log 4 ≤ 2 := by
+  linarith [Real.log_four_eq, Real.log_two_lt_d9]
+
 private lemma primeCounting_upper :
     ∀ᶠ y : ℕ in atTop, (y.primeCounting : ℝ) ≤ 3 * y / Real.log y := by
   have h := tendsto_natCast_atTop_atTop.eventually (Chebyshev.eventually_primeCounting_le one_pos)
@@ -395,10 +399,7 @@ private lemma primeCounting_upper :
   have hy' : (1 : ℝ) < y := by exact_mod_cast (show 1 < y by omega)
   refine hy.trans ?_
   gcongr
-  have h4 : Real.log 4 ≤ 2 := by
-    rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
-    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-  linarith
+  linarith [log_four_le_two]
 
 private lemma primeCounting_sparse {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ y : ℕ in atTop, (y.primeCounting : ℝ) ≤ δ * y := by
@@ -530,8 +531,7 @@ private lemma inv_sieveWeight_le_log :
   have hP' : (4 : ℝ) ≤ primorial z := by exact_mod_cast hP
   have hz' : (1 : ℝ) < z := by exact_mod_cast (show 1 < z by omega)
   have hlog4 : (1 : ℝ) < Real.log 4 := by
-    rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
-    linarith [Real.log_two_gt_d9]
+    linarith [Real.log_four_eq, Real.log_two_gt_d9]
   have hlogP : 1 < Real.log (primorial z : ℝ) := hlog4.trans_le
     (Real.log_le_log (by norm_num) hP')
   have hlog : Real.log (Real.log (primorial z : ℝ)) ≤ 2 * Real.log z := by
@@ -542,10 +542,7 @@ private lemma inv_sieveWeight_le_log :
       (by positivity : (z : ℝ) ≠ 0)] at h₁
     have h₂ : Real.log (Real.log 4) ≤ Real.log z := by
       apply Real.log_le_log (by linarith)
-      have h4' : Real.log 4 ≤ 2 := by
-        rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
-        linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-      exact h4'.trans (by exact_mod_cast hz)
+      exact log_four_le_two.trans (by exact_mod_cast hz)
     linarith
   have hg : ((ArithmeticFunction.sigma 1 (primorial z) : ℕ) / (primorial z : ℝ)) ≤
       G * (2 * Real.log z) := by
@@ -664,9 +661,7 @@ private lemma eventually_cyclic_mem_Ioc {ε : ℝ} (hε : 0 < ε) :
   have hlogb : Real.log (b a : ℝ) ≤ 2 * u a := by
     have h := Real.log_le_log hbR hb2
     rw [Real.log_mul (by norm_num) haR.ne'] at h
-    have h2 : Real.log (2 : ℝ) ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num :
-      (0 : ℝ) < 2)]
-    linarith [h, h2, hu1']
+    linarith [h, Real.log_two_lt_d9, hu1']
   have hsqrtb : Real.sqrt (b a : ℝ) ≤ 2 * Real.sqrt (a : ℝ) := by
     apply (Real.sqrt_le_iff).mpr
     refine ⟨by positivity, ?_⟩
@@ -680,8 +675,7 @@ private lemma eventually_cyclic_mem_Ioc {ε : ℝ} (hε : 0 < ε) :
         gcongr
         exact hzB.2.2.1
       _ ≤ _ := by field_simp; linarith
-    nlinarith [mul_le_mul_of_nonneg_left (show Real.log (2 : ℝ) ≤ 1 by
-      linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)])
+    nlinarith [mul_le_mul_of_nonneg_left Real.log_two_lt_d9.le
       (Nat.cast_nonneg (α := ℝ) (z a).primeCounting)]
   have hweight : 1 / (2 * C * L) ≤ sieveWeight (z a).primesLE := by
     have hw := sieveWeight_pos (s := (z a).primesLE) (fun _ ↦ Nat.prime_of_mem_primesLE)
