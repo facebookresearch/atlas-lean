@@ -124,11 +124,14 @@ structure IsPath (ξ : Fin M → Fin d → ℤ) (A : (Fin m → ℝ) → (Fin d 
     HasDerivAt u (A (u t) (x t)) t
 
 /-- The distance on the path space: the largest Skorokhod distance between the reaction counters,
-together with the distance between the initial concentrations. The source's Lemma 1.2 bounds the
-differences of the concentrations and of the continuous variables by the first part, because its
-path space has $x = \sum_\alpha z_\alpha \xi_\alpha$; the page writes
-$x(t) = x(0) + \sum_\alpha z_\alpha(t)\xi_\alpha$, leaving $x(0)$ free, so the initial term is
-added here and the two together metrize the product topology on the path space. -/
+together with the distance between the initial concentrations, which the page's
+$x(t) = x(0) + \sum_\alpha z_\alpha(t)\xi_\alpha$ leaves free.
+
+This is a metric on the path space, and it is weaker than the product of the Skorokhod $J_1$
+topologies of the page, which topologizes the concentration too: counters that converge in
+$J_1$ with their jumps in different orders give concentrations that do not. The two agree at
+every path whose counters are continuous, where $J_1$ convergence is uniform convergence on
+compact sets, and that includes every path of finite rate. -/
 noncomputable def pathDist (zx : (Fin M → ℝ → ℝ) × (ℝ → Fin d → ℝ))
     (zx' : (Fin M → ℝ → ℝ) × (ℝ → Fin d → ℝ)) : ℝ :=
   (⨆ α, skorokhodDistInf (zx.1 α) (zx'.1 α)) + ‖zx.2 0 - zx'.2 0‖
