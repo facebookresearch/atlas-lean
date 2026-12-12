@@ -8,7 +8,7 @@ $$
 m\le|E_i|+|E_j|+1.
 $$
 
-Here $|E|=|uv|$ for $E=(u,v)$. For $m=1$ the assertion about a pair is vacuous. For $m\ge2$, the balance theorem makes every equation in $T$ balanced. A periodic morphism $h(x)=t^{e_x}$ solves every balanced equation because the total exponent of $t$ is the same on both sides. Hence each independence witness is nonperiodic; its principal divisor still distinguishes the omitted equation and has linear rank $2$, so $T$ is strongly independent. The principal divisor of the common nonperiodic solution likewise supplies the common rank-$2$ solution used by the bound. Independently of the equation lengths, such a system has [at most 17 equations](../independent-systems-on-three-unknowns-are-bounded.md).
+Here $|E|=|uv|$ for $E=(u,v)$. For $m=1$ the assertion about a pair is vacuous. For $m\ge2$, every equation in $T$ lies in a pair with another equation. Any subsystem of an independent system is independent, and each such pair shares the common nonperiodic solution, so the pair-balance theorem makes every equation in $T$ balanced. A periodic morphism $h(x)=t^{e_x}$ solves every balanced equation because the total exponent of $t$ is the same on both sides. Hence each independence witness is nonperiodic; its principal divisor still distinguishes the omitted equation and has linear rank $2$, so $T$ is strongly independent. The principal divisor of the common nonperiodic solution likewise supplies the common rank-$2$ solution used by the bound. Independently of the equation lengths, such a system has [at most 17 equations](../independent-systems-on-three-unknowns-are-bounded.md).
 
 ## Depends on
 
@@ -16,7 +16,7 @@ Here $|E|=|uv|$ for $E=(u,v)$. For $m=1$ the assertion about a pair is vacuous. 
 
 ## Proof depends on
 
-- [Independent nonperiodic systems on three unknowns are balanced](independent-nonperiodic-systems-are-balanced.md)
+- [Independent pairs on three unknowns with a nonperiodic solution are balanced](independent-pairs-on-three-unknowns-are-balanced.md)
 - [Principal-solution factorization and the defect effect](principal-solution-factorization-and-defect.md)
 - [Strongly independent systems of word equations](strongly-independent-systems-of-word-equations.md)
 - [Strongly independent systems are linearly bounded](strongly-independent-systems-are-linearly-bounded.md)

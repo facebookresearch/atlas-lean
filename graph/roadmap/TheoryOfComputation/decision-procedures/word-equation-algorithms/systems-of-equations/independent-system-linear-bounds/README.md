@@ -9,7 +9,7 @@ Polynomial encodings, ranks and the intermediate results leading to linear bound
 - [Principal-solution factorization and the defect effect](principal-solution-factorization-and-defect.md)
 - [Erasing rank-n-minus-one solutions erase exactly one unknown](erasing-rank-n-minus-one-solutions.md)
 - [Strongly independent systems of word equations](strongly-independent-systems-of-word-equations.md)
-- [Independent nonperiodic systems on three unknowns are balanced](independent-nonperiodic-systems-are-balanced.md)
+- [Independent pairs on three unknowns with a nonperiodic solution are balanced](independent-pairs-on-three-unknowns-are-balanced.md)
 - [Hyperplane-binomial divisibility and irreducibility](hyperplane-binomial-divisibility-and-irreducibility.md)
 - [Rank-n-minus-one solutions divide polynomial minors](rank-n-minus-one-solutions-divide-polynomial-minors.md)
 - [Products of binomial factors have many minimal monomials](products-of-binomial-factors-have-many-minimal-monomials.md)
