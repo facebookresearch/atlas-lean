@@ -28,6 +28,24 @@ private def exchange : Network Unit Bool (fun _ => 1) where
   distinct _ p h := by cases p <;> simp_all [Source.origin]
   transition _ p := some (if p then ⟨Sum.inl, fun _ _ h => Sum.inl.inj h⟩
     else ⟨Sum.inr, fun _ _ h => Sum.inr.inj h⟩)
+  transition_disjoint := by
+    intro i p q hpq f g hf hg
+    cases p <;> cases q <;> try exact (hpq rfl).elim
+    all_goals
+      obtain rfl := Option.some.inj hf
+      obtain rfl := Option.some.inj hg
+      apply Set.disjoint_left.mpr
+      rintro _ ⟨a, rfl⟩ ⟨b, h⟩
+      cases h
+
+-- Both targets are one-atom products. Even individually injective maps cannot assign the
+-- same substrate position to the two product atoms of a single reaction.
+example (N : Network Unit Bool (fun _ => 1))
+    (f g : Fin 1 ↪ (Fin (N.leftSize ()) ⊕ Fin (N.rightSize ()))) (hcopy : f 0 = g 0) :
+    ¬ (N.transition () false = some f ∧ N.transition () true = some g) := by
+  rintro ⟨hf, hg⟩
+  exact Set.disjoint_left.mp (N.transition_disjoint () Bool.false_ne_true hf hg)
+    ⟨0, rfl⟩ ⟨0, hcopy.symm⟩
 
 private def mixed : exchange.Entry := ⟨(), (fun _ => false), (fun _ => true)⟩
 

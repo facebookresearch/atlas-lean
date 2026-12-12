@@ -84,8 +84,10 @@ theorem Source.sum_fraction {P : Type*} {n : P → ℕ} {k : ℕ}
   | boundary w => exact w.total_of_fintype
 
 /-- A network specifies two substrate fragments per reaction and a partial atom transition for
-its product in each tracked pool. Two tracked roles in one reaction must be distinct pools.
-Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Eqs. (6)–(10). -/
+its product in each tracked pool. Two tracked substrate roles must be distinct pools. Product
+atom maps within one reaction are injective and have disjoint images for distinct tracked pools.
+Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Definition 1, Fig. 3,
+Eqs. (6)–(10). -/
 structure Network (I P : Type*) (n : P → ℕ) where
   /-- Number of atoms read from the first substrate role of each reaction.
 Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Definition 1. -/
@@ -106,6 +108,12 @@ Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Eq. (9), ex
   position in the ordered substrate fragments; `none` means it does not produce `p`.
 Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Definition 1 and Eq. (7). -/
   transition : (i : I) → (p : P) → Option (Fin (n p) ↪ (Fin (leftSize i) ⊕ Fin (rightSize i)))
+  /-- For one reaction and two distinct tracked products with atom maps `f` and `g`, their
+  images in the substrate positions are disjoint. Untracked products may use other atoms;
+  the tracked products need not exhaust either substrate fragment.
+Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Definition 1 and Fig. 3. -/
+  transition_disjoint : ∀ i {p q} (_ : p ≠ q) {f g},
+    transition i p = some f → transition i q = some g → Disjoint (Set.range f) (Set.range g)
 
 namespace Network
 
@@ -326,9 +334,10 @@ theorem balance_iff_isotopomer {I P : Type*} {n : P → ℕ} [Fintype I] (N : Ne
     change u e.1 * (N.left e.1).fraction a e.2.1 * (N.right e.1).fraction a e.2.2 = _
     rw [← N.fraction_abundance, ← N.fraction_abundance, ← hrec]
 
-/-- For an individual reaction of nonzero rate and normalized pool weights, the fraction of
-that reaction rate with a specified left labeling is its left substrate fraction, even if the
-second role is another pool. Dividing by the individual rate requires this nonzero hypothesis.
+/-- When each pool's real weights sum to one and `u i ≠ 0`, summing the fluxomers of reaction
+`i` with left labeling `s` over all right labelings and dividing by `u i` gives the left
+substrate weight at `s`. This algebraic identity allows signed weights and rates. Interpreting
+the ratio as a physical fraction requires nonnegative normalized pool weights and `0 < u i`.
 Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Eq. (2). -/
 theorem fraction_eq_outgoing_ratio {I P : Type*} {n : P → ℕ} (N : Network I P n)
     (u : I → ℝ) (a : ∀ p, Label (n p) → ℝ)
