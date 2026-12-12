@@ -209143,6 +209143,7 @@
 "WantedExt.RepresentationTheory.ProfiniteGroupCohomology.evaluate": "b88164b2e4a1bf57",
 "WantedExt.RepresentationTheory.ProfiniteGroupCohomology.prefixProducts": "71ad7d0e50b767af",
 "WantedExt.RepresentationTheory.ProfiniteGroupCohomology.profiniteGroupCohomology": "c274551779223ce8",
+"WantedExt.RingTheory.KrullDimension.maximal_chain_length_eq_ringKrullDim": "8b31ad9a27416124",
 "WantedExt.RingTheory.SemiperfectCrystallinePeriodRings.completedWittPDFrobenius": "18b258afda90d965",
 "WantedExt.RingTheory.SemiperfectCrystallinePeriodRings.universalWittPDEnvelope": "f03e2712cddc4dd3",
 "WantedExt.RingTheory.SemiperfectCrystallinePeriodRings.universalWittPDFrobenius": "50e2a6de82259550",
