@@ -1,6 +1,6 @@
 # Snake problems on virtually nilpotent groups are undecidable for some generating set
 
-**Corollary.** Let $G$ be a finitely generated infinite virtually nilpotent group that is not virtually $\mathbb Z$. Then there is a finite generating set $S$ such that the infinite snake problem and the ouroboros problem for $(G,S)$, in the sense of [domino snake problems](domino-snake-problems-on-groups.md), are undecidable.
+**Corollary.** Let $G$ be a finitely generated infinite virtually [nilpotent](../../../../GroupTheory/commutators-and-engel-conditions/nilpotent-group.md) group that is not virtually $\mathbb Z$. Then there is a finite generating set $S$ such that the infinite snake problem and the ouroboros problem for $(G,S)$, in the sense of [domino snake problems](domino-snake-problems-on-groups.md), are undecidable.
 
 A group is *virtually* $\mathcal P$ if one of its finite-index subgroups has the property $\mathcal P$. The statement is existential in the generating set: the source does not claim undecidability for every generating set of a virtually nilpotent group, as it does for $\mathbb Z^d$.
 
@@ -9,6 +9,7 @@ A group is *virtually* $\mathcal P$ if one of its finite-index subgroups has the
 - [Domino snake problems on finitely generated groups](domino-snake-problems-on-groups.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
+- [Nilpotent group](../../../../GroupTheory/commutators-and-engel-conditions/nilpotent-group.md)
 
 ## Proof depends on
 
@@ -16,7 +17,7 @@ A group is *virtually* $\mathcal P$ if one of its finite-index subgroups has the
 
 ## Expansion
 
-A finite-index nilpotent subgroup $H$ of $G$ is finitely generated, infinite and not virtually $\mathbb Z$, so the previous page gives a finite generating set $T$ of $H$ for which both problems are undecidable. Any tileset graph for $(H,T)$ is a tileset graph for $(G,S\cup T)$ for a finite generating set $S$ of $G$, which gives many-one reductions of both problems from $(H,T)$ to $(G,S\cup T)$; the source's Lemma 1 states those reductions. A complete expansion also links a page for that lemma.
+A finite-index nilpotent subgroup $H$ of $G$ is finitely generated, infinite and not virtually $\mathbb Z$, so the previous page gives a finite generating set $T$ of $H$ for which both problems are undecidable. Any tileset graph for $(H,T)$ is a tileset graph for $(G,S\cup T)$ for a finite generating set $S$ of $G$, which gives many-one reductions of both problems from $(H,T)$ to $(G,S\cup T)$. A complete expansion links a page for those reductions, the source's Lemma 1, which belongs to its Section 3 and so to the neighbouring node on $\mathbb Z^d$, and a page for the passage to a finite-index subgroup: such a subgroup of a finitely generated group is finitely generated, and it is neither finite nor virtually $\mathbb Z$ when $G$ is neither.
 
 ## Sources
 

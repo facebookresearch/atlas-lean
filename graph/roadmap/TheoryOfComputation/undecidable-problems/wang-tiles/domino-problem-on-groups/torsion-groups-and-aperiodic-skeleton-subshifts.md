@@ -13,10 +13,6 @@ An element $g\in G$ *has torsion* if $g^{n}=1_G$ for some $n\ge1$, and is *torsi
 
 None.
 
-## Expansion
-
-If $G$ is not a torsion group, let $g$ be a torsion-free element of smallest word length and $w$ a geodesic representing it; $w$ is cyclically reduced, since a cyclic reduction of $w$ would represent a shorter torsion-free element. The source proves by induction on $n$ that $w^{n}$ contains no nonempty factor evaluating to $1_G$, so the periodic configuration $w^{\infty}$ lies in $X_{G,S}$. Conversely, a periodic configuration of $X_{G,S}$ repeats a word $w$, and no power $\overline{w}^{\,n}=\overline{w^{n}}$ is trivial because $w^{n}$ is a factor of that configuration, so $\overline{w}$ is torsion-free and $G$ is not a torsion group.
-
 ## Sources
 
 - Nathalie Aubrun and Nicolas Bitar, "Domino Snake Problems on Groups", in *Fundamentals of Computation Theory (FCT 2023)*, Lecture Notes in Computer Science 14292, Springer, 2023, pp. 46–59, doi:[10.1007/978-3-031-43587-4_4](https://doi.org/10.1007/978-3-031-43587-4_4); read in arXiv:2307.12655v1 ([arXiv](https://arxiv.org/abs/2307.12655v1)), whose numbering is used: Section 6, Proposition 9, with its proof in Appendix A; Section 2.1 for periodic configurations and aperiodic subshifts and Section 2.2 for torsion.
