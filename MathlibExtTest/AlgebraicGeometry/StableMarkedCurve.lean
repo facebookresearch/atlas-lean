@@ -13,12 +13,18 @@ import MathlibExt.AlgebraicGeometry.StableMarkedCurve
 /-!
 # Tests for prestable and stable marked curves
 
-A scheme smooth over a field has no nodes, and the stability inequality `2 g_v - 2 + n_v > 0`
-holds for a rational component with three special points and for an elliptic component with one,
-but fails with fewer.
+A scheme smooth over a field has no nodes. For a hypothetical marked curve over an algebraically
+closed field: stability gives the special-point bounds on components of genus `0` and `1`, a
+prestable curve whose components all have genus at least `2` is stable, a rational component with
+two special points makes the curve unstable, and the geometric fibres of a family of stable marked
+curves are stable and proper.
+
+A concrete stable curve, such as the projective line with three markings, would need the
+cohomology `h¹` of its normalized components, which is not computed here.
 -/
 
 open CategoryTheory AlgebraicGeometry
+open MathlibExt.AlgebraicGeometry.MarkedCurveStabilization
 open MathlibExt.AlgebraicGeometry.StableMarkedCurve
 
 namespace MathlibExtTest.AlgebraicGeometry.StableMarkedCurve
@@ -34,19 +40,44 @@ example {k : Type u} [Field k] (C : Over (Spec (.of k))) [Smooth C.hom] (x : C.l
 example {k : Type u} [Field k] (C : Over (Spec (.of k))) [Smooth C.hom] : nodes C = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ hx => hx.2 ⟨⊤, trivial, inferInstance⟩
 
-example : (0 : ℤ) < 2 * ((0 : ℕ) : ℤ) - 2 + ((3 : ℕ) : ℤ) := by norm_num
+variable {k : Type u} [Field k] [IsAlgClosed k] (C : Over (Spec (.of k))) (n g : ℕ)
+  (p : Fin n → (Spec (.of k) ⟶ C.left))
 
-example : ¬ (0 : ℤ) < 2 * ((0 : ℕ) : ℤ) - 2 + ((2 : ℕ) : ℤ) := by norm_num
+/-- A stable marked curve is prestable. -/
+example (h : IsStableMarkedCurve C n g p) : IsPrestableMarkedCurve C n g p :=
+  h.1
 
-example : ¬ (0 : ℤ) < 2 * ((1 : ℕ) : ℤ) - 2 + ((0 : ℕ) : ℤ) := by norm_num
+/-- On a stable marked curve, every component of genus `0` carries at least three special
+points. -/
+example (h : IsStableMarkedCurve C n g p) (Z : irreducibleComponents C.left)
+    (hZ : componentGenus C Z = 0) : 3 ≤ specialPointCount C p Z :=
+  (((isStableMarkedCurve_iff C n g p).1 h).2 Z).1 hZ
 
-/-- The case split of `stability_inequality_iff` at genus `1`. -/
-example (nv : ℕ) : 0 < 2 * ((1 : ℕ) : ℤ) - 2 + nv ↔ 1 ≤ nv := by
-  rw [stability_inequality_iff]
-  simp
+/-- On a stable marked curve, every component of genus `1` carries a special point. -/
+example (h : IsStableMarkedCurve C n g p) (Z : irreducibleComponents C.left)
+    (hZ : componentGenus C Z = 1) : 1 ≤ specialPointCount C p Z :=
+  (((isStableMarkedCurve_iff C n g p).1 h).2 Z).2 hZ
 
-/-- Components of genus at least `2` are always stable. -/
-example (gv nv : ℕ) (h : 2 ≤ gv) : 0 < 2 * (gv : ℤ) - 2 + nv :=
-  (stability_inequality_iff gv nv).2 ⟨fun h0 => by omega, fun h1 => by omega⟩
+/-- A prestable marked curve whose components all have genus at least `2` is stable. -/
+example (h : IsPrestableMarkedCurve C n g p)
+    (hZ : ∀ Z : irreducibleComponents C.left, 2 ≤ componentGenus C Z) :
+    IsStableMarkedCurve C n g p :=
+  (isStableMarkedCurve_iff C n g p).2
+    ⟨h, fun Z => ⟨fun h0 => by have := hZ Z; omega, fun h1 => by have := hZ Z; omega⟩⟩
+
+/-- A component of genus `0` with only two special points makes the curve unstable. -/
+example (Z : irreducibleComponents C.left) (h0 : componentGenus C Z = 0)
+    (h2 : specialPointCount C p Z = 2) : ¬ IsStableMarkedCurve C n g p := fun h => by
+  have := (((isStableMarkedCurve_iff C n g p).1 h).2 Z).1 h0
+  omega
+
+/-- The geometric fibres of a family of stable marked curves are stable marked curves, and in
+particular proper over their field. -/
+example {S : Scheme.{u}} (F : StableMarkedFamily S n g) (Ω : Type u) [Field Ω] [IsAlgClosed Ω]
+    (s : Spec (.of Ω) ⟶ S) :
+    IsStableMarkedCurve (fiberCurve F.π s) n g
+        (fun i => fiberMark F.π (F.marking i) (F.section_eq i) s) ∧
+      IsProper (fiberCurve F.π s).hom :=
+  ⟨F.fibers Ω s, (F.fibers Ω s).1.1⟩
 
 end MathlibExtTest.AlgebraicGeometry.StableMarkedCurve
