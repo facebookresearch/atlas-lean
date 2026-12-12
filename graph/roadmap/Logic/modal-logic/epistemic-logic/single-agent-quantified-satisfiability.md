@@ -2,6 +2,8 @@
 
 **Theorem (Ågotnes, van Ditmarsch and French).** Fix a single agent and a countably infinite, effectively indexed stock of atoms. For each of the [logics APAL, GAL and CAL](quantified-public-announcement-logics.md), there is an algorithm deciding, given a formula of that language, whether it holds at some world of some S5 epistemic model. Here S5 means that the sole accessibility relation is an equivalence, and models are not restricted to finite world sets.
 
+**Proof.** For APAL this is [single-agent APAL satisfiability is decidable](single-agent-quantified-satisfiability-proof/single-agent-apal-satisfiability-is-decidable.md). For GAL and CAL it is [single-agent GAL and CAL satisfiability is decidable](single-agent-quantified-satisfiability-proof/single-agent-gal-and-cal-satisfiability-is-decidable.md).
+
 ## Depends on
 
 - [Arbitrary, group and coalition announcement logics](quantified-public-announcement-logics.md)
@@ -11,11 +13,12 @@
 
 ## Proof depends on
 
-- [Announcement elimination](public-announcement-logic/announcement-elimination.md)
+- [Single-agent APAL satisfiability is decidable](single-agent-quantified-satisfiability-proof/single-agent-apal-satisfiability-is-decidable.md)
+- [Single-agent GAL and CAL satisfiability is decidable](single-agent-quantified-satisfiability-proof/single-agent-gal-and-cal-satisfiability-is-decidable.md)
 
-## Expansion
+## Remarks
 
-The proof eliminates the quantified modalities and uses decidability of ordinary single-agent S5 satisfiability. For APAL, Balbiani et al. put the scope of each innermost quantifier into a single-agent S5 normal form, then eliminate the quantifier clause by clause. For GAL, any true knowledge announcement by the sole agent leaves the entire equivalence class of the current world unchanged. For CAL the only coalitions are the singleton and the empty coalition, so a truthful joint announcement of the agents' knowledge also leaves that class unchanged. False announcement guards impose no condition; true ones evaluate the postcondition on an unchanged class. An expansion should give an effective elimination valid under nesting, and link the base S5 decision procedure.
+The source states the single-agent case as the last sentence of its Theorem 6.4 and proves it only for APAL, by citing Balbiani et al.'s Proposition 18; for GAL and CAL it says the single-agent fragments are handled in the same way, without a proof. The [steps of the proof](single-agent-quantified-satisfiability-proof/README.md) follow that split.
 
 ## Sources
 

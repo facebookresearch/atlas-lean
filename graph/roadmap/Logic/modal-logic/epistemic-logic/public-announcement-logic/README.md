@@ -22,3 +22,4 @@
 - [Announcement Semantics](announcement-semantics.md)
 - [Quantified public announcement logics with common knowledge](quantified-announcement-logics-with-common.md)
 - [Satisfiability of arbitrary public announcement logic with common knowledge is Σ¹₁-hard](satisfiability-of-apalc-is-sigma-1-1-hard.md)
+- [Validities of arbitrary announcement logic](arbitrary-announcement-validities/README.md)
