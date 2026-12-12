@@ -145,9 +145,9 @@ def quotientIsColimit (d : ℕ → ℤ) : IsColimit (quotientCocone d) where
       exact (ConcreteCategory.congr_hom (h n) z).trans (sumTo_single d s n z).symm
     exact LinearMap.congr_fun he y
 
-/-- **Comparing telescope coordinates with a colimit.** In any colimit cocone of the same
-degree tower the canonical comparison carries the class of the $n$th stage integer $z$ to
-its specified image. Consequently the same finite relations detect equality there.
+/-- **Comparison of a telescope presentation with a colimit.** For a colimit cocone $s$ of the
+same degree tower, the canonical isomorphism from the presented quotient to the cocone point
+of $s$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.F, printed p. 311, for the direct-limit representatives in
@@ -155,6 +155,10 @@ Example 3F.1. The comparison of the marked presentations is derived here. -/
 def presentationIso (d : ℕ → ℤ) {s : Cocone (diagram d)} (hs : IsColimit s) :
     ModuleCat.of ℤ (Presented d) ≅ s.pt := (quotientIsColimit d).coconePointUniqueUpToIso hs
 
+/-- **The comparison on stage classes.** For a sequence of integer degrees $d_n$ and a colimit
+cocone $s$ of its tower, the canonical isomorphism from the presented quotient to the cocone
+point of $s$ sends the class of the stage-$n$ integer $z$ to the image of $z$ under the $n$th
+leg of $s$. -/
 lemma presentationIso_stage (d : ℕ → ℤ) {s : Cocone (diagram d)} (hs : IsColimit s)
     (n : ℕ) (z : ℤ) : (presentationIso d hs).hom (stageClass d n z) = s.ι.app n z :=
   ConcreteCategory.congr_hom ((quotientIsColimit d).comp_coconePointUniqueUpToIso_hom hs n) z

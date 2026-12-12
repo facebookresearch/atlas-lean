@@ -107,7 +107,7 @@ end Coordinates
 
 /-- **Filtering a rational subgroup by factorial denominators.** At stage $n$, take the
 intersection of the chosen additive subgroup of $\mathbb Q$ with the integer multiples of
-$1/n!$. These are cyclic subgroups with their actual embeddings in the rationals.
+$1/n!$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.F, Example 3F.1, printed p. 311, for realization by cyclic
@@ -145,10 +145,11 @@ private lemma oneStep (H : AddSubgroup ℚ) (n : ℕ) :
 private def mult (H : AddSubgroup ℚ) (n : ℕ) : ℤ :=
   if gen H n = 0 then 0 else (oneStep H n).choose
 
-/-- **Every additive subgroup of the rationals is an integer degree colimit.** There is a
-tower of copies of $\mathbb Z$ with integer multiplication maps whose colimit is the given
-subgroup itself. At stage $n$ the integer $z$ maps to $z$ times the nonnegative generator
-of the factorial lattice. The zero subgroup is allowed, with all transition maps zero.
+/-- **Factorial-lattice coordinates of a rational subgroup.** For an additive subgroup $H$ of
+$\mathbb Q$, the stage-$n$ generator is a nonnegative generator of the cyclic group
+$H\cap\mathbb Z\,\frac{1}{n!}$, and the $n$th map is multiplication by the integer carrying
+the stage-$(n+1)$ generator to the stage-$n$ generator, or zero when the stage-$n$ generator
+is zero.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.F, Example 3F.1, printed p. 311, for existence of an integer
@@ -171,6 +172,9 @@ def subgroupTower (H : AddSubgroup ℚ) : Coordinates H where
 lemma subgroupTower_lattice (H : AddSubgroup ℚ) (n : ℕ) :
     zmultiples ((subgroupTower H).generator n : ℚ) = lattice H n := (gen_spec H n).2
 
+/-- **Every additive subgroup of the rationals is an integer degree colimit.** For an additive
+subgroup $H$ of $\mathbb Q$, the colimit of its factorial-lattice tower of copies of $\mathbb
+Z$ is isomorphic to $H$. -/
 def subgroupIso (H : AddSubgroup ℚ) :
     colimit (diagram (subgroupTower H).degree) ≅ ModuleCat.of ℤ H :=
   (subgroupTower H).iso
@@ -223,6 +227,8 @@ theorem subgroupTower_positive (H : AddSubgroup ℚ) (hH : H ≠ ⊥) (n : ℕ) 
   have hp := (mul_pos_iff_of_pos_right (gen_pos H hH (n + 1))).mp (h ▸ gen_pos H hH n)
   exact_mod_cast hp
 
+/-- **Zero maps for the zero subgroup.** For the zero subgroup of $\mathbb Q$, every map in
+its factorial-lattice tower is multiplication by $0$. -/
 lemma subgroupTower_bot (n : ℕ) : (subgroupTower ⊥).degree n = 0 :=
   (subgroupTower ⊥).kill n (Subsingleton.elim ..)
 

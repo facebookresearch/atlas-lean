@@ -127,14 +127,14 @@ private lemma away_mem (q : ℚ) : q ∈ away p ↔ ∃ (n : ℕ) (z : ℤ), q =
 private lemma constant_gen (n : ℕ) : ((p : ℚ) ^ n)⁻¹ ∈ away p :=
   (away_mem p _).mpr ⟨n, 1, by simp⟩
 
-/-- **The constant degree tower gives the localization at one integer.** Multiplication by
-$p$ at every step yields the additive group of $\mathbb Z[1/p]$ inside $\mathbb Q$.
-The integer $z$ at stage $n$ represents $z/p^n$. For prime $p$ these are exactly the
-rationals whose reduced denominator is a power of $p$.
+/-- **Coordinates of the constant degree tower.** For a positive integer $p$, the tower in
+which every map is multiplication by $p$ gets coordinates in the additive group of $\mathbb
+Z[1/p]\subseteq\mathbb Q$: the stage-$n$ generator is $1/p^n$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.F, Example 3F.1, printed p. 311, for prime $p$. The same
-stage formula for an arbitrary positive integer is derived here. -/
+author's online edition, §3.F, Example 3F.1, printed p. 311, which identifies the direct limit
+for prime $p$ with $\mathbb Z[1/p]$, the rationals with denominator a power of $p$. The stage
+formula $z/p^n$ and the case of an arbitrary positive integer are derived here. -/
 def powerTower : Coordinates (away p).toSubring.toAddSubgroup where
   degree _ := p
   generator n := ⟨_, constant_gen p n⟩
@@ -155,6 +155,10 @@ lemma powerTower_gen (n : ℕ) : ((powerTower p).generator n : ℚ) = ((p : ℚ)
 def powerIso : colimit (diagram (fun _ => (p : ℤ))) ≅ ModuleCat.of ℤ (away p) :=
   (powerTower p).iso
 
+/-- **Stage formula for the constant degree tower.** For a positive integer $p$ and the tower
+in which every map is multiplication by $p$, the comparison isomorphism from the colimit to
+the additive group of $\mathbb Z[1/p]\subseteq\mathbb Q$ sends the integer $z$ at stage $n$ to
+$z/p^n$. -/
 lemma powerIso_read (n : ℕ) (z : ℤ) :
     ((powerIso p).hom (colimit.ι (diagram (fun _ => (p : ℤ))) n z) : ℚ) =
       (z : ℚ) / (p : ℚ) ^ n := congrArg Subtype.val ((powerTower p).iso_stage n z)
@@ -165,6 +169,8 @@ lemma mem_away_iff (q : ℚ) : q ∈ away p ↔ ∃ n : ℕ, q.den ∣ p ^ n := 
   change (∃ z : ℤ, q = _) ↔ ∃ z : ℤ, z • _ = q
   simp only [zsmul_eq_mul, Nat.cast_pow]; exact exists_congr fun _ => eq_comm
 
+/-- **Denominators after inverting a prime.** For prime $p$, a rational lies in $\mathbb
+Z[1/p]$ exactly when its reduced denominator is a power of $p$. -/
 theorem prime_denominator (hp : p.Prime) (q : ℚ) : q ∈ away p ↔ ∃ k, q.den = p ^ k := by
   rw [mem_away_iff]; constructor
   · rintro ⟨n, h⟩; obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow hp).mp h; exact ⟨k, hk⟩
@@ -172,15 +178,13 @@ theorem prime_denominator (hp : p.Prime) (q : ℚ) : q ∈ away p ↔ ∃ k, q.d
 
 private lemma factorial_gen (n : ℕ) : (n.factorial : ℚ)⁻¹ ∈ (⊤ : AddSubgroup ℚ) := trivial
 
-/-- **The increasing degree tower gives all rational numbers.** Use the successive maps
-multiplying by $1,2,3,\ldots$. The colimit is the additive group of $\mathbb Q$, and a
-stage-$n$ integer $z$ represents $z/n!$. A rational with reduced denominator $b$ is already
-represented at stage $b$.
+/-- **Coordinates of the increasing degree tower.** For the tower in which the map from stage
+$n$ to stage $n+1$ is multiplication by $n+1$ (stages numbered from $0$), the stage-$n$
+generator in the additive group of $\mathbb Q$ is $1/n!$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.F, Example 3F.1, printed p. 311, for the colimit with
-successive degrees $1,2,3,\ldots$. The zero-based stage formula and denominator bound are
-derived here. -/
+successive degrees $1,2,3,\ldots$. The zero-based stage formula is derived here. -/
 def factorialTower : Coordinates ⊤ where
   degree n := n + 1
   generator n := ⟨_, factorial_gen n⟩
@@ -199,6 +203,9 @@ def factorialTower : Coordinates ⊤ where
 def factorialIso : colimit (diagram (fun n => (n : ℤ) + 1)) ≅ ModuleCat.of ℤ ℚ :=
   factorialTower.iso ≪≫ AddSubgroup.topEquiv.toIntLinearEquiv.toModuleIso
 
+/-- **Stage formula for the increasing degree tower.** For the tower in which the map from
+stage $n$ to stage $n+1$ is multiplication by $n+1$, the comparison isomorphism from its
+colimit to the additive group of $\mathbb Q$ sends the integer $z$ at stage $n$ to $z/n!$. -/
 lemma factorialIso_read (n : ℕ) (z : ℤ) :
     factorialIso.hom (colimit.ι (diagram (fun j => (j : ℤ) + 1)) n z) = (z : ℚ) / n.factorial :=
   congrArg Subtype.val (factorialTower.iso_stage n z)
