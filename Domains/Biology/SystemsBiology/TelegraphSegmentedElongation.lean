@@ -63,7 +63,7 @@ Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
 Sources: Filatova, Popović and Grima (2021), Proposition 2 (the ratio `sb / su`). -/
   su_pos : 0 < su
   /-- Inactivation may vanish in the constitutive model: `0 ≤ sb`.
-Sources: Filatova, Popović and Grima (2021), §2.3, constitutive limit. -/
+Sources: Filatova, Popović and Grima (2021), §2.2, constitutive limit. -/
   sb_nonneg : 0 ≤ sb
   /-- Initiation has nonnegative intensity: `0 ≤ r`.
 Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
@@ -643,7 +643,7 @@ theorem stoichiometry_noise (L : ℕ) (x : ℕ → ℝ) (i j : Fin (L + 2)) :
   all_goals try split_ifs
   all_goals try omega
   all_goals subst_vars
-  all_goals simp_all [g2, -Fin.val_pos_iff]
+  all_goals simp_all [-Fin.val_pos_iff]
   all_goals ring
 
 /-- **Jacobian of the mean drift.** In row `i`, the diagonal is `-loss i` and the entry at the
@@ -762,7 +762,7 @@ the full, state-by-state stationary master equation: immigration into the first 
 transfer to the next site at `k`, detachment from each segment at `d`, and mature clearance
 at `dm`. This verifies a distributional result, not just vanishing cross-covariances.
 
-Sources: Filatova, Popović and Grima (2021), §2.3, constitutive limit following Eq. (9);
+Sources: Filatova, Popović and Grima (2021), §2.2, constitutive limit following Eq. (9);
 Jahnke and Huisinga (2007), https://doi.org/10.1007/s00285-006-0034-x. -/
 theorem constitutive_product_law {L : ℕ} (hL : 0 < L) (hb : P.sb = 0) :
     let m := fun j : Fin (L + 1) => (P.profile L (j.val + 1)).toNNReal
