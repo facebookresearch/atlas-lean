@@ -25,7 +25,7 @@ is cumulative, date-specific bounds refine temporally: the supremum of earlier l
 and the infimum of later upper bounds still bound the infection rate, strictly narrowing the
 interval exactly when an earlier lower bound is higher or a later upper bound is lower.
 
-## Main results in `WantedExt.Biology.TestingTemporalMonotonicityWanted`
+## Main results
 
 * `infectionRate_bounds_testing_temporalMonotonicity`: per-date testing-monotonicity bounds,
   monotonicity of the infection rate, and the temporal refinement with its strictness
