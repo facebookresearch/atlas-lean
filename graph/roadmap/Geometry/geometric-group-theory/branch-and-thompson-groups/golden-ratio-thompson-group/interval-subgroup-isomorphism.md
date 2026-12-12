@@ -9,3 +9,4 @@ Source: J. Burillo, B. Nucinkis and L. Reeves, [*An irrational-slope Thompson's 
 ## Depends on
 
 - [Interval subgroups of Cleary's group](interval-subgroup.md)
+- [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)

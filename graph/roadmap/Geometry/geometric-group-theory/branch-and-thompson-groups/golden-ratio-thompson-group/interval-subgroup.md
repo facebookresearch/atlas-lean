@@ -10,3 +10,4 @@ Source: J. Burillo, B. Nucinkis and L. Reeves, [*An irrational-slope Thompson's 
 
 - [Cleary's golden-ratio Thompson group](cleary-ftau.md)
 - [Golden integers](is-golden-integer.md)
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
