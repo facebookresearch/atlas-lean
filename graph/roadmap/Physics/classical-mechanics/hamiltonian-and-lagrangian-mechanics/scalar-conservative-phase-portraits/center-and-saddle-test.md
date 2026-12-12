@@ -1,0 +1,30 @@
+# Center and saddle test for scalar conservative motion
+
+Consider $x'=y$, $y'=-f(x)$ with $f$ continuously differentiable near $a$. Suppose $f(a)=0$ and $f'(a)\ne0$. The Jacobian of the vector field at the equilibrium $(a,0)$ is
+
+$$J=\begin{pmatrix}0&1\\-f'(a)&0\end{pmatrix}.$$
+
+Its eigenvalues satisfy $\lambda^2+f'(a)=0$. If $f'(a)<0$, the eigenvalues are real and of opposite signs and the equilibrium is an unstable saddle. If $f'(a)>0$, the eigenvalues are purely imaginary and the equilibrium is a stable center: nearby nonstationary trajectories are closed orbits surrounding $(a,0)$.
+
+## Depends on
+
+- [Scalar conservative equation in the position–velocity plane](scalar-conservative-equation.md)
+- [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Jacobian matrix](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
+- [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md): the eigenvalues of the real Jacobian are taken over $\mathbb C$.
+- [Is Saddle](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-saddle.md)
+- [Is Stable](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-stable.md): stability concerns forward trajectory segments starting close to the equilibrium.
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): the center assertion is local in the phase plane.
+
+## Proof depends on
+
+- [Trace–determinant classification of a planar linearization](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/linear-type-2.md): this determines the type of the linearization, not whether an arbitrary nonlinear equilibrium is a center.
+- [Conservation of the energy function of a time-independent Lagrangian](../../particles-and-oscillations/noether-symmetries-and-conservation/energy-function-conservation.md): the invariant used here is $y^2/2+V(x)$, with $V'=f$.
+
+## Expansion
+
+Attach the local saddle classification and the energy-level argument for closed trajectories near a simple equilibrium with $f'(a)>0$, as used in Lebl, §8.2.2–4, Table 8.1 and pp. 358–362.
+
+## Sources
+
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §8.2.4, pp. 361–362, final classification following Example 8.2.4; §8.2.2, Table 8.1, p. 358, and §8.2.3, pp. 359–360, for the distinction between a saddle and a linearized center.
