@@ -14,9 +14,6 @@ where $\csc u=1/\sin u$. The centers of the two disks are not constrained to coi
 
 ## Proof depends on
 
-- [Center distance for a disk inside a wedge](disk-center-distance-in-a-wedge.md)
-- [Enclosing radius for a point and a disk](enclosing-radius-for-a-point-and-a-disk.md)
-
 ## Sources
 
 - Mirela Damian and Joseph O’Rourke, *Partitioning Regular Polygons into Circular Pieces I: Convex Partitions*, Proceedings of the 15th Canadian Conference on Computational Geometry (2003), §1.1 and Table 1 (§1.2); [full version, arXiv:cs/0304023v1](https://arxiv.org/abs/cs/0304023v1), §2.2, Lemma 2.
