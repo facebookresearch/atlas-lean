@@ -34,8 +34,9 @@ convention.
 
 Source: Constructing an increasing function on $[0,1]$ with discontinuities at all rational
 points is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §3.6, Exercise 3.6.11,
-p. 154, https://www.jirka.org/ra/. The indexed construction and midpoint convention are
-specified here; the definition also allows arbitrary real weights. -/
+p. 154, https://www.jirka.org/ra/. Lebl's hint proposes a series indexed by an enumeration
+of the rationals. The arbitrary index family, the choice of weights, and the midpoint value
+at each threshold are supplied here. -/
 @[expose] noncomputable def centeredJumpSum {ι : Type*} (t w : ι → ℝ) (x : ℝ) : ℝ :=
   ∑' i, if x < t i then 0 else if t i < x then 2 * w i else w i
 
@@ -159,7 +160,9 @@ at every rational point of the interval, including $0$ and $1$. Its image contai
 interval $(a,b)$ with $a<b$.
 
 Source: Posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §3.6,
-Exercise 3.6.11, p. 154, https://www.jirka.org/ra/. -/
+Exercise 3.6.11, p. 154, https://www.jirka.org/ra/. Lebl suggests using a series after
+listing the rationals. The geometric weights and centered jumps used for this witness, and
+the argument producing gaps in its image, are derived here. -/
 theorem exists_monotoneOn_rational_jumps_and_gaps :
     ∃ F : ℝ → ℝ, MonotoneOn F (Icc 0 1) ∧
       (∀ q : ℚ, (q : ℝ) ∈ Icc 0 1 → ¬ ContinuousWithinAt F (Icc 0 1) (q : ℝ)) ∧
