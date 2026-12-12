@@ -6,7 +6,7 @@ $$
 M_A=\begin{pmatrix} A_1 & x_1 & 0 \\ A_2 & 0 & x_2 \end{pmatrix}.
 $$
 
-Its determinant is a bilinear form in $x_1,x_2$. The matrix $F\in\mathbb R^{3\times 3}$ representing this form by $\det M_A=x_2^{\mathsf T}F x_1$ is called the fundamental matrix. The equation $\det M_A=0$ defines the multiview hypersurface in $\mathbb P^2_{\mathbb R}\times\mathbb P^2_{\mathbb R}$, the Zariski closure of the joint image.
+Its determinant is a bilinear form in $x_1,x_2$. The matrix $F\in\mathbb R^{3\times 3}$ representing this form by $\det M_A=x_2^{\mathsf T}F x_1$ is the matrix which Kileel and Kohn call the fundamental matrix. The equation $\det M_A=0$ defines the multiview hypersurface in $\mathbb P^2_{\mathbb R}\times\mathbb P^2_{\mathbb R}$, the Zariski closure of the joint image.
 
 Sources:
 
