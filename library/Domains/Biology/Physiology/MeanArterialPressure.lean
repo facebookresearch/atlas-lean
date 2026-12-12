@@ -7,11 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-/-! # Mean arterial pressure -/
+/-!
+# Mean arterial pressure
+
+The mean arterial pressure `WantedExt.Biology.MeanArterialPressureWanted.meanArterialPressure` of
+a periodic pressure trace: its time average `(1 / T) * ∫ t in 0..T, p t` over one cycle, bundled
+with that formula. The declaration keeps the full name under which it was stated as a wanted
+definition, so its page stays linked.
+-/
 
 @[expose] public section
 
@@ -32,11 +38,13 @@ https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood
 Time average: L. Y. H. Tien, W. H. Morgan, S. J. Cringle and D.-Y. Yu, "Optimal Calculation of
 Mean Pressure From Pulse Pressure", Am J Hypertens 36(6) (2023) 297–305, doi:10.1093/ajh/hpad026,
 Abstract. -/
-public def_wanted meanArterialPressure
+@[nolint unusedArguments]
+noncomputable def meanArterialPressure
     (p : ℝ → ℝ) (T SBP DBP : ℝ) (hT : 0 < T)
     (hcontinuous : Continuous p) (hperiodic : Function.Periodic p T)
     (hSBP : IsGreatest (p '' Set.Icc 0 T) SBP)
     (hDBP : IsLeast (p '' Set.Icc 0 T) DBP) :
-    { MAP : ℝ // MAP = (1 / T) * ∫ t in 0..T, p t }
+    { MAP : ℝ // MAP = (1 / T) * ∫ t in 0..T, p t } :=
+  ⟨(1 / T) * ∫ t in 0..T, p t, rfl⟩
 
 end WantedExt.Biology.MeanArterialPressureWanted
