@@ -117595,6 +117595,8 @@
 "MathlibExt.Economics.Risk.firstOrderDominates_of_forall_monotone": "6f0b2eab5538bd84",
 "MathlibExt.Economics.Risk.insuredWealth": "2ac4baee9d446963",
 "MathlibExt.Economics.Risk.insuredWealth_self": "06924b2d257c086e",
+"MathlibExt.Economics.Risk.integral_mem_and_integral_comp_le": "8504d96e67caaa80",
+"MathlibExt.Economics.Risk.integral_mem_and_integral_comp_le_and_eq_iff": "ff0709fac78f606f",
 "MathlibExt.Economics.Risk.isRiskAverseOn_affine": "8d6ee3ffb6ec924d",
 "MathlibExt.Economics.Risk.isRiskAverseOn_iff_concaveOn": "91e24baa511cc9e0",
 "MathlibExt.Economics.Risk.monotone_thresholdUtility": "93c7258b8fc263f4",
