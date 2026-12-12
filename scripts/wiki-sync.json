@@ -133400,6 +133400,7 @@
 "MathlibExt.NumberTheory.ErdosSmoothAntichainSumsWanted.conjecture": "c128855dc9e06379",
 "MathlibExt.NumberTheory.ErdosSmoothAntichainSumsWanted.conjecture_holds": "3e2323f3d6ade7e7",
 "MathlibExt.NumberTheory.ErdosStrausPrimeStructureWanted.erdos_straus_prime_restricted_representation_iff": "237febf8843b526a",
+"MathlibExt.NumberTheory.ErdosStrongPrime.IsErdosStrong": "1c5fa1ec909e9647",
 "MathlibExt.NumberTheory.ErdosSupersingularPrimesWanted.ErdosSupersingularPrimes.Solution": "f01f1ce67d416942",
 "MathlibExt.NumberTheory.ErdosSupersingularPrimesWanted.ErdosSupersingularPrimes.k₀": "2bdce100deb51f84",
 "MathlibExt.NumberTheory.ErdosSupersingularPrimesWanted.ErdosSupersingularPrimes.theorem_2": "e76c581dbc778f16",
