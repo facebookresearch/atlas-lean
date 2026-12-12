@@ -122,12 +122,6 @@ private theorem hfunPos : crossingFun cPos π =
   field_simp
   ring
 
-private theorem hpow5 : HasDerivAt (fun x : ℝ => x ^ 5) (5 * (1 : ℝ) ^ 4) 1 := by
-  have h := (hasDerivAt_id (1 : ℝ)).pow 5
-  have hval : (5 : ℝ) * 1 ^ 4 = ↑5 * id (1 : ℝ) ^ (5 - 1) * 1 := by simp
-  rw [hval]
-  exact h
-
 private theorem hcos1 : HasDerivAt (fun x : ℝ => Real.cos (√x * π))
     (-Real.sin (√1 * π) * ((1 / (2 * √1)) * π)) 1 := by
   have hsqrt := Real.hasDerivAt_sqrt (show (1 : ℝ) ≠ 0 by norm_num)
@@ -141,10 +135,10 @@ private theorem hderivPos : deriv (crossingFun cPos π) ((1 : ℝ) ^ 2) = 5 := b
   have hR : HasDerivAt (fun x : ℝ => (-1 / 2) * (1 - Real.cos (√x * π)))
       ((-1 / 2) * (-(-Real.sin (√1 * π) * ((1 / (2 * √1)) * π)))) 1 :=
     HasDerivAt.const_mul _ h1
-  have hsum := hpow5.add hR
+  have hsum := (hasDerivAt_pow 5 (1 : ℝ)).add hR
   have h1sq : (1 : ℝ) ^ 2 = 1 := one_pow 2
   have h2 : deriv (fun x : ℝ => x ^ 5 + (-1 / 2) * (1 - Real.cos (√x * π))) 1 =
-      5 * 1 ^ 4 + (-1 / 2) * (-(-Real.sin (√1 * π) * ((1 / (2 * √1)) * π))) :=
+      ↑5 * 1 ^ (5 - 1) + (-1 / 2) * (-(-Real.sin (√1 * π) * ((1 / (2 * √1)) * π))) :=
     hsum.deriv
   rw [h1sq, hfunPos, h2]
   norm_num [Real.sqrt_one, Real.sin_pi]
@@ -157,12 +151,6 @@ private theorem hK1pos : crossingFun cPos π 1 = 0 := by
   rw [hfunPos]
   norm_num [Real.sqrt_one, Real.cos_pi]
 
-private theorem hpow2 : HasDerivAt (fun x : ℝ => x ^ 2) (2 * (1 : ℝ)) 1 := by
-  have h := (hasDerivAt_id (1 : ℝ)).pow 2
-  have hval : (2 : ℝ) * 1 = ↑2 * id (1 : ℝ) ^ (2 - 1) * 1 := by simp
-  rw [hval]
-  exact h
-
 private theorem hfunNeg : crossingFun cNeg π =
     fun x : ℝ => x ^ 5 + (-8 * x ^ 2 + 12 * x - 9 / 2) * (1 - Real.cos (√x * π)) := by
   ext x
@@ -172,13 +160,13 @@ private theorem hfunNeg : crossingFun cNeg π =
   ring
 
 private theorem hquad : HasDerivAt (fun x : ℝ => -8 * x ^ 2 + 12 * x - 9 / 2) (-4 : ℝ) 1 := by
-  have h8 : HasDerivAt (fun x : ℝ => -8 * x ^ 2) (-8 * (2 * (1 : ℝ))) 1 :=
-    HasDerivAt.const_mul _ hpow2
+  have h8 : HasDerivAt (fun x : ℝ => -8 * x ^ 2) (-8 * (↑2 * (1 : ℝ) ^ (2 - 1))) 1 :=
+    HasDerivAt.const_mul _ (hasDerivAt_pow 2 (1 : ℝ))
   have h12 : HasDerivAt (fun x : ℝ => 12 * x) (12 * (1 : ℝ)) 1 :=
     HasDerivAt.const_mul _ (hasDerivAt_id (1 : ℝ))
   have hc : HasDerivAt (fun _ : ℝ => (9 : ℝ) / 2) 0 1 := hasDerivAt_const 1 _
   have h := (h8.add h12).sub hc
-  have hval : (-4 : ℝ) = -8 * (2 * (1 : ℝ)) + 12 * (1 : ℝ) - 0 := by norm_num
+  have hval : (-4 : ℝ) = -8 * (↑2 * (1 : ℝ) ^ (2 - 1)) + 12 * (1 : ℝ) - 0 := by norm_num
   rw [hval]
   exact h
 
@@ -186,10 +174,10 @@ private theorem hderivNeg : deriv (crossingFun cNeg π) ((1 : ℝ) ^ 2) = -3 := 
   have h1 : HasDerivAt (fun x : ℝ => 1 - Real.cos (√x * π))
       (-(-Real.sin (√1 * π) * ((1 / (2 * √1)) * π))) 1 := hcos1.const_sub 1
   have hprod := hquad.mul h1
-  have hsum := hpow5.add hprod
+  have hsum := (hasDerivAt_pow 5 (1 : ℝ)).add hprod
   have h1sq : (1 : ℝ) ^ 2 = 1 := one_pow 2
   have h2 : deriv (fun x : ℝ => x ^ 5 + (-8 * x ^ 2 + 12 * x - 9 / 2) * (1 - Real.cos (√x * π))) 1 =
-      5 * 1 ^ 4 + ((-4) * (1 - Real.cos (√1 * π)) +
+      ↑5 * 1 ^ (5 - 1) + ((-4) * (1 - Real.cos (√1 * π)) +
         (-8 * 1 ^ 2 + 12 * 1 - 9 / 2) * (-(-Real.sin (√1 * π) * ((1 / (2 * √1)) * π)))) :=
     hsum.deriv
   rw [h1sq, hfunNeg, h2]
