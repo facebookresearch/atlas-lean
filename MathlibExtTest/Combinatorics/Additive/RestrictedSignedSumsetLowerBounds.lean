@@ -32,3 +32,11 @@ example : (restrictedSignedSumset 1 {1, 2, 3, 4}).card = 8 := by
   have h := (card_restrictedSignedSumset_general_lower_bounds 1 4 {1, 2, 3, 4}
     (by decide) (by decide) (by decide) (by decide)).1 (by decide)
   omega
+
+-- With zero in the set and two adjoined elements, the second bound is attained by
+-- `{0, 1, 2, 3}` for `h = 2`.
+example : (restrictedSignedSumset 2 {0, 1, 2, 3}).card = 10 := by
+  apply le_antisymm (by decide +kernel)
+  have h := (card_restrictedSignedSumset_general_lower_bounds 2 4 {0, 1, 2, 3}
+    (by decide) (by decide) (by decide) (by decide)).2 (by decide)
+  omega
