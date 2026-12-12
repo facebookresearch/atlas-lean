@@ -8,29 +8,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.MeasureTheory.Integral.PositiveWeightedMeans
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.FieldSimp
+import Mathlib.MeasureTheory.Integral.IntervalAverage
 import Mathlib.Tactic.Linarith
 
 open Set MeasureTheory intervalIntegral
 
--- Lebl's unweighted mean is attained by f, including when f is constant on the interval.
+-- Mathlib's unweighted mean-value theorem gives Lebl's witness in the open interval.
 example {a b : ℝ} (hab : a < b) {f : ℝ → ℝ} (hf : ContinuousOn f (Icc a b)) :
     ∃ c ∈ Icc a b, (∫ t in a..b, f t) = f c * (b - a) := by
-  let y := (∫ t in a..b, f t) / (b - a)
-  have hd := sub_pos.mpr hab
-  have hw : ∃ w : ℝ → ℝ, ContinuousOn w (Icc a b) ∧ (∀ t ∈ Icc a b, 0 < w t) ∧
-      (∫ t in a..b, w t) = 1 ∧ (∫ t in a..b, w t * f t) = y := by
-    refine ⟨fun _ => (b - a)⁻¹, continuousOn_const, fun _ _ => inv_pos.mpr hd, ?_, ?_⟩
-    · simp [intervalIntegral.integral_const, smul_eq_mul, hd.ne']
-    · rw [intervalIntegral.integral_const_mul]; dsimp [y]; ring
-  have h := (exists_positive_density_mean_iff hab hf y).mp hw
-  have hval : y ∈ f '' Icc a b := by
-    rcases h with hc | ⟨⟨s, hs, hsy⟩, t, ht, hyt⟩
-    · exact ⟨a, left_mem_Icc.mpr hab.le, hc a (left_mem_Icc.mpr hab.le)⟩
-    · exact isPreconnected_Icc.intermediate_value hs ht hf ⟨hsy.le, hyt.le⟩
-  obtain ⟨c, hc, he⟩ := hval
-  exact ⟨c, hc, (div_eq_iff hd.ne').mp he.symm⟩
+  obtain ⟨c, hc, he⟩ := exists_eq_interval_average hab.ne (uIcc_of_le hab.le ▸ hf)
+  rw [uIoo_of_lt hab] at hc
+  rw [interval_average_eq_div] at he
+  exact ⟨c, Ioo_subset_Icc_self hc, (div_eq_iff (sub_ne_zero.mpr hab.ne')).mp he.symm⟩
 
 -- For the identity on [0,1], this is the open interval: every interior mean is possible,
 -- and neither endpoint is attainable by a strictly positive continuous density.
