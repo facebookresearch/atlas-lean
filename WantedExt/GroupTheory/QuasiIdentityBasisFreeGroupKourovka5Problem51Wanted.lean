@@ -16,7 +16,7 @@ group have an independent basis for its quasi-laws?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.GroupLawsShared
+public import MathlibExt.GroupTheory.GroupLawsSharedDefs
 
 @[expose] public section
 
@@ -31,8 +31,8 @@ CC BY 4.0.
 A non-abelian free group is `FreeGroup α` with at least two generators. Quasi-laws are the
 quasi-identities holding in the group (`QuasiIdentity` of the Kourovka 14.25 entry, reused here);
 consequence and independent bases are those of the shared module
-`WantedExt.GroupTheory.GroupLawsShared`. All non-abelian free groups have the same quasi-laws: a
-quasi-identity involves finitely many variables, and free groups of finite rank at least two embed
+`MathlibExt.GroupTheory.GroupLawsSharedDefs`. All non-abelian free groups have the same quasi-laws:
+a quasi-identity involves finitely many variables, and free groups of finite rank at least two embed
 in one another.
 -/
 

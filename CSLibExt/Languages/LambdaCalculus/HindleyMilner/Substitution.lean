@@ -599,14 +599,9 @@ theorem HasType.subst_scheme {Γ : Ctx B} {x : String} {σ : Scheme B} {e v : Ex
     by_cases hyx : y = x
     · subst hyx
       rw [let_subst_self]
-      refine HasType.let_ (ih₁ hx hv h₁ hd₁) (h₂.mono_fv fun z _ ρ hρ ↦ ?_)
-      by_cases hzy : z = y
-      · subst hzy
-        simp only [Ctx.lookup_cons, ↓reduceIte, Option.some.injEq] at hρ ⊢
-        subst hρ
-        exact ⟨_, rfl, hgen⟩
-      · simp only [Ctx.lookup_cons, hzy, ↓reduceIte] at hρ ⊢
-        exact ⟨ρ, hρ, Scheme.MoreGeneral.refl ρ⟩
+      refine HasType.let_ (ih₁ hx hv h₁ hd₁) ?_
+      exact (h₂.of_lookup_eq fun z ↦ (lookup_shadow _ _ z).symm).mono
+        ((Ctx.MoreGeneral.refl Γ).cons y hgen)
     · have hyv : y ∉ v.fv := Finset.disjoint_left.mp hd (by simp [bv])
       rw [let_subst_of_not_mem hyx hyv]
       have hxy : x ≠ y := Ne.symm hyx
@@ -615,14 +610,7 @@ theorem HasType.subst_scheme {Γ : Ctx B} {x : String} {σ : Scheme B} {e v : Ex
         ih₂ (by simpa only [Ctx.lookup_cons, hxy, ↓reduceIte] using hx)
           (fun ts ↦ (hv ts).weaken_cons hyv _)
           (h₂.of_lookup_eq fun z ↦ lookup_swap hxy _ _ z) hd₂
-      refine h₂'.mono_fv fun z _ ρ hρ ↦ ?_
-      by_cases hzy : z = y
-      · subst hzy
-        simp only [Ctx.lookup_cons, ↓reduceIte, Option.some.injEq] at hρ ⊢
-        subst hρ
-        exact ⟨_, rfl, hgen⟩
-      · simp only [Ctx.lookup_cons, hzy, ↓reduceIte] at hρ ⊢
-        exact ⟨ρ, hρ, Scheme.MoreGeneral.refl ρ⟩
+      exact h₂'.mono ((Ctx.MoreGeneral.refl Γ).cons y hgen)
 
 /-- **Term substitution for a `let`-bound name.** Let $\Gamma$ be a context that does not bind
 the name $x$, with $\Gamma \vdash v : \tau_1$ and $\Gamma, x : \mathrm{gen}_\Gamma(\tau_1) \vdash

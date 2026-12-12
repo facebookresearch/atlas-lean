@@ -23,3 +23,5 @@ open MetaMathlibExt
 /-- Proposition 1 for `d = 3`, `R = {x² + xy + y²}`, `M = U = 1`, `σ = 2`. -/
 example := oesterle_proposition_one {(1, 1, 1)} (d := 3) (by norm_num) (by decide) one_pos one_pos
   (σ := 2) one_lt_two
+
+#check @MetaMathlibExt.exists_oesterle_proposition_one_of_reducedForms

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Central/SkolemNoether.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cce10180925f84d056e50a47192c2fba0a64888232e2902267bc2696b35ec3d4", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0); Restate docstrings to match the Lean statements (Atlas wiki audit, #990); make the simplicity of tensor products with a central simple algebra public as isSimpleRing_tensorProduct, with a docstring and public imports for its statement, and replace a deprecated lemma name. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4771e333eb4e77d4a39b5c88e2ccd8ea270c21ed00b0035f11b1fd8859102581"}
-  ]
-}

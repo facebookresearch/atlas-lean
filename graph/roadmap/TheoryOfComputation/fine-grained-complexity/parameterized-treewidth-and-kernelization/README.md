@@ -1,0 +1,12 @@
+# Parameterized Treewidth, Courcelle's Theorem, and Kernelization
+
+Classical parameterized algorithmics and structural graph parameters: $\mathrm{MSO}_2$ on graphs, Bodlaender's linear-time treewidth algorithm, Courcelle's linear-time metatheorem, Nemhauser–Trotter/crown linear kernels for Vertex Cover, Erdős–Rado sunflower kernels for $d$-Hitting Set, and the polynomial Chekuri–Chuzhoy / Chuzhoy–Tan Excluded Grid Theorem.
+
+## Pages
+
+- [Monadic second-order logic $\mathrm{MSO}_2$ on graphs](monadic-second-order-logic-mso2-on-graphs.md)
+- [Bodlaender's linear-time FPT algorithm for treewidth](bodlaender-linear-time-treewidth.md)
+- [Courcelle's theorem: linear-time $\mathrm{MSO}_2$ model checking on bounded treewidth](courcelle-theorem-mso2-linear-time.md)
+- [Nemhauser–Trotter and crown decomposition $2k$-vertex kernel for Vertex Cover](nemhauser-trotter-and-crown-linear-kernel-vertex-cover.md)
+- [Sunflower-lemma polynomial kernel for $d$-Hitting Set](sunflower-lemma-kernel-for-d-hitting-set.md)
+- [Polynomial Excluded Grid Theorem (Chekuri–Chuzhoy and Chuzhoy–Tan)](chekuri-chuzhoy-polynomial-grid-minor-theorem.md)

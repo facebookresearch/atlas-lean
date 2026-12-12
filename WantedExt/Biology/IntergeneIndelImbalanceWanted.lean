@@ -55,8 +55,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Combinatorics.SimpleGraph.Operations
 public import Mathlib.Data.List.Destutter
-public import WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
-import all WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
+public import CSLibExt.Bioinformatics.Rearrangement.DCJDistance
 public import WantedExt.Biology.ComputationalBiology.WeightedDCJDistanceWanted
 
 @[expose] public section
@@ -300,9 +299,9 @@ doi:10.1186/s12859-016-1264-6, Statement of the problem, Definition 1, Lemmas 1 
 Corollary 1, Algorithm 1 and Theorem 1. -/
 theorem_wanted wdcj_indel_cost_eq_imbalance :
     (∀ {N : ℕ} (g h : WeightedGraph N) (hg : IsWeightedGenome g) (hh : IsWeightedGenome h),
-      (((❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose : ℤ) = N - numCycles g.1 h.1 ∧
+      (((dcj_distance g.1 h.1 hg.1 hh.1).choose : ℤ) = N - numCycles g.1 h.1 ∧
         ∀ l, IsScenario g h l →
-          (IsValidScenario h l ↔ numWDCJ l = (❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose)) ∧
+          (IsValidScenario h l ↔ numWDCJ l = (dcj_distance g.1 h.1 hg.1 hh.1).choose)) ∧
       (∀ g', IsValidWDCJ h g g' → bgImbalance g h ≤ bgImbalance g' h) ∧
       (∀ g' e f, IsValidWDCJ h g g' → ActsOn g g' e f → bgImbalance g' h = bgImbalance g h →
         IsBoundedPair g h e f) ∧

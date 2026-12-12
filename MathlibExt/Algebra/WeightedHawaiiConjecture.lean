@@ -29,6 +29,10 @@ with multiplicity.
   124652, <https://doi.org/10.1016/j.jmaa.2020.124652>.
 * O. Katkova, M. Tyaglov and A. Vishnyakova, *Some generalizations of the Hawaii conjecture and
   beyond*, Complex Anal. Oper. Theory 19 (2025), Theorem C, <https://arxiv.org/abs/2406.00686>.
+
+Source: B. Shapiro, Problems around polynomials: the good, the bad and the ugly..., Arnold Math. J.
+1 (2015), arXiv:1503.05295, Conjecture 11 (B. Shapiro). UnsolvedMath record UM-02200018
+(`AMR-021-0018`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

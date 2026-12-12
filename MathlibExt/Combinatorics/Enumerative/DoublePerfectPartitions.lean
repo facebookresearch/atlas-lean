@@ -708,8 +708,9 @@ theorem isPerfectPartition_iff_existsUnique {n : ℕ} {l : Multiset ℕ} :
     have h₁ : ({a} : Multiset ℕ) = s := hs {a} ⟨Multiset.singleton_le.mpr ha, by simp [ha₀]⟩
     simpa using congrArg Multiset.card (h₁.trans h₀.symm)
 
--- Appending copies of one more than the total adds a digit to the perfect partition.
-private theorem perfect_add_replicate {d : ℕ} {β : Multiset ℕ}
+-- Adding `m` parts `d` to a perfect partition of `d - 1` gives a perfect partition of
+-- `d - 1 + m * d`: appending copies of one more than the total adds a digit.
+theorem perfect_add_replicate {d : ℕ} {β : Multiset ℕ}
     (hd : 0 < d) (hβ : IsPerfectPartition (d - 1) β) (m : ℕ) :
     IsPerfectPartition (d - 1 + m * d) (β + Multiset.replicate m d) := by
   rw [isPerfectPartition_iff_existsUnique] at hβ ⊢

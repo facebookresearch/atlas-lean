@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/EgyptianLargestDenominatorDensityErdosProblem292Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b311d657762576803e218347458a3c7c9b98d5686719b1ed1ba7e45c84016153", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d04561a4c221eecd3fa8f82474f08b2754e230ca14612bea6639062e0c9cdfe7"}
-  ]
-}
