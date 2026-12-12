@@ -20,6 +20,7 @@ Invariant measures on locally compact groups, unimodularity, and fundamental dom
 - [Surface measure of the unit sphere as a cone measure](surface-measure-of-the-unit-sphere-as-a-cone-measure.md)
 - [Polar decomposition of an additive Haar measure](../../Analysis/harmonic-analysis/real-variable-methods/polar-coordinates-for-additive-haar-measure.md)
 - [Haar measure of a dilate](haar-measure-of-a-dilate.md)
+- [Unitarily invariant distribution of orthogonal decompositions](unitarily-invariant-distribution-of-orthogonal-decompositions.md)
 - [Modular function of a locally compact group](modular-character.md)
 - [Translation-invariant probability measures on a torus](unit-add-torus-volume/README.md)
 - [Modular Character Continuity](continuous-modular-character.md)
