@@ -16,7 +16,7 @@ Question 3.6): does `C_p(ℕ^ℕ)` have the Reznichenko property?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Topology.SelectionPrinciplesShared
+public import MathlibExt.Topology.SelectionPrinciplesShared
 
 @[expose] public section
 
