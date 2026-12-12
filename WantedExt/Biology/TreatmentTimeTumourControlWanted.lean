@@ -53,7 +53,10 @@ cost (`CostData`, `cost`), and states the well-posedness of the state system
   everywhere, so the identities are required for every choice of them.
 * The averaged terms of the cost integrate over `(τ - r, τ) ∩ (0, T)`: the targets are given on
   `Q` only, and the source's existence proof treats these windows inside `(0, T)`. For `τ ≥ r`
-  this is the source's `∫_{τ-r}^τ`.
+  this is the source's `∫_{τ-r}^τ`; for `τ < r` it differs from the source's later extension by
+  the initial datum (see `cost`).
+* Admissible controls are the measurable functions on `Q` with values in `[0, 1]`, the set the
+  source's proofs use (see `admissibleControls`).
 * Integrals are Lebesgue integrals, `0` for an integrand that is not integrable; for weak
   solutions and admissible controls all integrands below are integrable.
 
@@ -144,28 +147,19 @@ def Assumptions (M : Model) (Ω : Set (E 3)) (T : ℝ) : Prop :=
 
 end Model
 
-/-- **A slice as an element of `L^∞(Ω)`.** The class of `f` in `L^∞(Ω)` when `f` is essentially
-bounded on `Ω`, and `0` otherwise.
+/-- **Admissible controls (Assumption 2.1 (A3)).** `𝒰_ad = {u ∈ L^∞(Q) : 0 ≤ u ≤ 1 a.e. in Q}`:
+`u` is measurable on `Q` with `0 ≤ u ≤ 1` almost everywhere in `Q`. Assumption 2.1 (A3) writes
+`u ∈ L^∞(0, T; L^∞(Ω))`, which its notation paragraph notes is strictly smaller than `L^∞(Q)`; but
+the proofs of Theorems 2.1 and 2.2 use only these two properties, and the minimizer obtained in
+Section 4, a weak-star limit in `L^∞(Q)`, is shown to lie in this set; the source does not show
+that it lies in the smaller one.
 
 Source: H. Garcke, K. F. Lam and E. Rocca, Appl. Math. Optim. 78 (2018), arXiv:1608.00488v1,
-Section 2, Notation (the spaces `L^p(0, T; X)`). -/
-noncomputable def toLinfty (Ω : Set (E 3)) (f : E 3 → ℝ) : Lp ℝ ∞ (volume.restrict Ω) := by
-  classical
-  exact if hf : MemLp f ∞ (volume.restrict Ω) then hf.toLp f else 0
-
-/-- **Admissible controls (Assumption 2.1 (A3)).** `𝒰_ad = {u ∈ L^∞(0, T; L^∞(Ω)) : 0 ≤ u ≤ 1
-a.e. in Q}`: `u` is measurable on `Q` with `0 ≤ u ≤ 1` almost everywhere in `Q`, its slices `u t`
-are essentially bounded on `Ω` for almost every `t ∈ (0, T)`, and `t ↦ u t ∈ L^∞(Ω)` is
-strongly measurable on `(0, T)`. The source points out that `L^∞(0, T; L^∞(Ω))` is strictly
-smaller than `L^∞(Q)`, because of this measurability.
-
-Source: H. Garcke, K. F. Lam and E. Rocca, Appl. Math. Optim. 78 (2018), arXiv:1608.00488v1,
-Section 2, Notation (`L^∞(0, T; L^∞) ⊂ L^∞(Q)`) and Assumption 2.1 (A3). -/
+Section 2, Notation, Assumption 2.1 (A3), and the proofs of Theorem 2.1 (Section 3) and of
+Theorem 2.2 (Section 4). -/
 def admissibleControls (Ω : Set (E 3)) (T : ℝ) : Set (ℝ → E 3 → ℝ) :=
   {u | AEStronglyMeasurable (Function.uncurry u) (volume.restrict (cylinder T Ω)) ∧
-    (∀ᵐ p ∂(volume.restrict (cylinder T Ω)), 0 ≤ u p.1 p.2 ∧ u p.1 p.2 ≤ 1) ∧
-    (∀ᵐ t ∂(volume.restrict (Ioo 0 T)), MemLp (u t) ∞ (volume.restrict Ω)) ∧
-    AEStronglyMeasurable (fun t => toLinfty Ω (u t)) (volume.restrict (Ioo 0 T))}
+    ∀ᵐ p ∂(volume.restrict (cylinder T Ω)), 0 ≤ u p.1 p.2 ∧ u p.1 p.2 ≤ 1}
 
 /-- **Initial value through a weak time derivative.** `HasInitialValue T Ω f g f₀` holds if
 `f, g ∈ L²(Q)`, `f₀ ∈ L²(Ω)`, and for every smooth compactly supported `ψ : ℝ → ℝ³ → ℝ` whose
@@ -324,8 +318,17 @@ end CostData
 The averaged terms relax the end-time terms `β_Ω/2 ∫_Ω |φ(τ) - φ_Ω|²` and
 `β_S/2 ∫_Ω (1 + φ(τ))` (the tumour size at the end of the treatment).
 
+For `τ ≥ r` this is (1.2). For `τ < r` the printed window `(τ - r, τ)` reaches below `0`, where
+Assumption 2.1 gives neither the state nor the target `φ_Ω`; the averaged terms are then taken over
+`(0, τ)` only, still with the factor `1/(2r)`, as in the proof of Theorem 2.2 in Section 4, which
+treats the window through the indicator of `[τ - r, τ]` in `L^p(0, T)`. This departs from the
+source's later Assumption 2.2 (used for the optimality conditions), which instead extends `φ` by
+`φ₀` and `φ_Ω` to `(-r, 0)`. A consequence is that `J_r(φ, u, 0) = β_u/2 ∫_Q |u|²`: the control
+`u = 0` with `τ = 0` costs `0`, and it is optimal whenever every cost is nonnegative, for example
+when every state satisfies `φ ≥ -1`.
+
 Source: H. Garcke, K. F. Lam and E. Rocca, Appl. Math. Optim. 78 (2018), arXiv:1608.00488v1,
-(1.2), (1.3) and Section 4. -/
+(1.2), (1.3), Section 4 and Assumption 2.2. -/
 noncomputable def cost (c : CostData) (Ω : Set (E 3)) (T : ℝ) (φ u : ℝ → E 3 → ℝ) (τ : ℝ) :
     ℝ :=
   c.βQ / 2 * (∫ p in Ioo 0 τ ×ˢ Ω, (φ p.1 p.2 - c.φQ p.1 p.2) ^ 2) +
@@ -341,7 +344,8 @@ control `u⋆` (`uStar`), a treatment time `τ⋆ ∈ [0, T]` (`τStar`) and a w
 `(φ⋆, μ⋆, σ⋆)` for `u⋆` such that `J_r(φ⋆, u⋆, τ⋆) ≤ J_r(φ, w, s)` for every admissible control
 `w`, every `s ∈ [0, T]` and every weak solution `(φ, μ, σ)` for `w`; by
 `exists_unique_weakSolution` this is the source's minimization over the pairs `(w, s)` with the
-state of `w`. The source notes that `τ⋆ = 0` and `τ⋆ = T` cannot be excluded.
+state of `w`. The source notes that `τ⋆ = 0` and `τ⋆ = T` cannot be excluded; with the averaging
+windows of `cost` cut to `(0, τ)` for `τ < r`, the pair `w = 0`, `s = 0` has cost `0`.
 
 Source: H. Garcke, K. F. Lam and E. Rocca, Appl. Math. Optim. 78 (2018), arXiv:1608.00488v1,
 problem (P) and Theorem 2.2, proved in Section 4. -/
