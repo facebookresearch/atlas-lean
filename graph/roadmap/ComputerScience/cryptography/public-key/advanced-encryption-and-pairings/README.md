@@ -11,3 +11,6 @@
 - [Apply comm](apply-comm.md)
 - [Pairing Hom](pairing-hom.md)
 - [Is Admissible Pairing](is-admissible-pairing-2.md)
+- [Advanced signature schemes](advanced-signature-schemes/README.md)
+- [Identity-, attribute- and functional encryption](identity-attribute-and-functional-encryption/README.md)
+- [Boneh–Goh–Nissim encryption for 2-DNF formulas](boneh-goh-nissim-2dnf-homomorphic.md)

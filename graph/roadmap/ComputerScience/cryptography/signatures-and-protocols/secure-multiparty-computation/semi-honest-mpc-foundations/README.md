@@ -8,3 +8,5 @@
 - [Shared multiplication from 1-out-of-4 oblivious transfer](ot14-shared-multiplication.md)
 - [Selective failure attacks and immunity criteria](selective-failure-criteria.md)
 - [GMW: oblivious transfer is complete for semi-honest multiparty computation](gmw-ot-completeness.md)
+- [Characterization of privately computable two-party functions](privately-computable-two-party-functions.md)
+- [Two-round multiparty computation from two-round oblivious transfer](two-round-mpc-from-two-round-ot.md)

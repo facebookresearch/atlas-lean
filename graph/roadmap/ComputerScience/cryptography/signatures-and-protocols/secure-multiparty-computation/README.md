@@ -28,3 +28,5 @@
 - [Authorization](to-scheme-authorized-iff.md)
 - [Reconstruction by any recombination vector](reconstruct-of-coefficients.md)
 - [Comparing joint share laws](share-law-equivalent-iff.md)
+- [Computational and sublinear PIR](computational-and-sublinear-pir/README.md)
+- [Fairness and coin tossing](fairness-and-coin-tossing/README.md)

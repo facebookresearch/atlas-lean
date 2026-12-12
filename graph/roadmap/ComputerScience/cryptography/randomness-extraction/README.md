@@ -5,3 +5,4 @@
 - [Leftover hash lemma](leftover-hash-lemma.md)
 - [Leftover hash lemma with side information](leftover-hash-lemma-with-side-information.md)
 - [Fuzzy Extractors and Secure Sketches](fuzzy-extractors/README.md)
+- [Leakage and tamper resilience](leakage-and-tamper-resilience/README.md)

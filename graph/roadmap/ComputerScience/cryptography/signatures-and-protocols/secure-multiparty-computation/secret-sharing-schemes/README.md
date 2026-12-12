@@ -12,3 +12,7 @@
 - [Pedersen's information-theoretically hiding verifiable secret sharing](pedersen-verifiable-secret-sharing.md)
 - [Key-biasing attack on Joint-Feldman (Pedersen) distributed key generation](pedersen-dkg-key-biasing-attack.md)
 - [GJKR unbiasable distributed key generation](gjkr-unbiasable-dkg.md)
+- [Ideal secret-sharing schemes are matroid ports](ideal-secret-sharing-and-matroid-ports.md)
+- [Csirmaz lower bound on share size](csirmaz-share-size-lower-bound.md)
+- [Secret sharing for general access structures below $2^n$](general-secret-sharing-below-2-to-the-n.md)
+- [Homomorphic secret sharing for branching programs from DDH](homomorphic-secret-sharing-from-ddh.md)

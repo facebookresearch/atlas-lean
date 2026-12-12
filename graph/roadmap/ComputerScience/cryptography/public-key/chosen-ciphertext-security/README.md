@@ -16,3 +16,6 @@ Public-key security notions and their relations, and chosen-ciphertext secure en
 - [Adversary](adversary.md)
 - [Valid](valid.md)
 - [Functional-encryption semantic-security experiment](semantic-security-experiment.md)
+- [Relations among notions of public-key encryption security](ind-cca2-equals-nm-cca2.md)
+- [Chosen-ciphertext security from identity-based encryption](cca-security-from-identity-based-encryption.md)
+- [Lossy trapdoor functions and chosen-ciphertext security](lossy-trapdoor-functions-imply-cca.md)
