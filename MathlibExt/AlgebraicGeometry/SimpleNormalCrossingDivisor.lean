@@ -8,11 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.AlgebraicGeometry.AlgebraicCycle.Basic
 public import MathlibExt.AlgebraicGeometry.CartierIdealModels
 public import MathlibExt.AlgebraicGeometry.NormalCrossingsModels
 public import MathlibExt.AlgebraicGeometry.Variety
@@ -25,14 +21,17 @@ public import MathlibExt.AlgebraicGeometry.Variety
 The definitions of §3 of J. Kollár, "Resolution of singularities – Seattle lecture",
 arXiv:math/0508332v3, around simple normal crossing (snc) divisors: snc divisors and subvarieties
 having simple normal crossings with them (Definition 24), locally monomial ideal sheaves (16),
-blow-ups and trivial and empty blow-ups (Notation 19, Warning 20), exceptional sets, total
-exceptional sets, centres having simple normal crossings with a divisor and total transforms
-(Definition 25), blow-up sequences (Definition 29) and their pull-backs (30.1), and blow-up
-sequence functors and their commuting with smooth morphisms and with change of fields
-(Definition 31, 34.1 and 34.2); together with the $\mathbb{Q}$-divisors, their round-downs and
-divisors with snc support of R. Lazarsfeld, "A short course on multiplier ideals",
+blow-ups and trivial and empty blow-ups (Notation 19, Warning 20), total exceptional sets,
+centres having simple normal crossings with a divisor and total transforms (Definition 25),
+blow-up sequences (Definition 29) and their pull-backs (30.1), and blow-up sequence functors and
+their commuting with smooth morphisms and with change of fields (Definition 31, 34.1 and 34.2);
+together with the $\mathbb{Q}$-divisors, their round-downs and divisors with snc support of R.
+Lazarsfeld, "A short course on multiplier ideals",
 arXiv:0901.0651v1, pp. 2–3, and H. Esnault and E. Viehweg, *Lectures on Vanishing Theorems*, the
 opening of Lecture 2 and Notation 3.1 a), b) and d).
+
+The exceptional set $\mathrm{Ex}(g)$ of Definition 25, the points at which $g$ is not a local
+isomorphism, is `MoriContractionModels.exceptionalLocus` and is not restated here.
 
 ## Conventions
 
@@ -42,6 +41,11 @@ opening of Lecture 2 and Notation 3.1 a), b) and d).
   $Z \times_X Y$.
 * The components of a reduced divisor $E$ are the irreducible components of its subscheme, each
   with its reduced closed subscheme structure (`NormalCrossingsModels.componentIdeal`).
+* Divisors with multiplicities are Mathlib's Weil divisors: algebraic cycles
+  `AlgebraicCycle X R` (formal sums $\sum_x a_x \overline{\{x\}}$ with locally finite support,
+  finite when $X$ is quasi-compact, for instance a variety) that are `IsWeilDivisor`, supported
+  in codimension one. A $\mathbb{Q}$-divisor is such a Weil divisor with coefficients in
+  $\mathbb{Q}$, and it is effective when it is `≥ 0`.
 * The condition of Definition 24 is imposed at the closed points of $X$, where the local ring has
   the dimension of $X$ there; the number of local coordinates is the Krull dimension of the local
   ring, so the definition is applied to each connected component of a smooth variety whose
@@ -191,53 +195,41 @@ def HasGeometricSNCWith (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (Spec (.
 
 /-! ### Divisors with snc support and $\mathbb{Q}$-divisors -/
 
-/-- **Prime divisors.** The prime divisors of a scheme $X$, recorded by their generic points: the
-points $x \in X$ whose local ring $\mathcal{O}_{x,X}$ has Krull dimension $1$. Such a point stands
-for the prime divisor $\overline{\{x\}}$, an irreducible closed subset of codimension
-$\dim \mathcal{O}_{x,X} = 1$ (The Stacks Project, Lemma 28.10.3, Tag 02IZ). -/
-abbrev PrimeDivisor (X : Scheme.{u}) : Type u :=
-  {x : X // ringKrullDim (X.presheaf.stalk x) = 1}
-
-/-- **Reduced divisor of a divisor.** For a finite formal sum $D = \sum_i a_i D_i$ of distinct
-prime divisors $D_i$ of a scheme $X$, with coefficients $a_i$ in a type $R$ with a zero, the
-*reduced divisor* $\sum_{a_i \ne 0} D_i$: the closed subscheme of $X$ with its reduced structure
-whose underlying set is the union of the prime divisors $D_i$ with $a_i \ne 0$. -/
-def reducedDivisor {R : Type*} [Zero R] {X : Scheme.{u}} (D : PrimeDivisor X →₀ R) :
+/-- **Reduced divisor of a divisor.** For an algebraic cycle $D = \sum_x a_x \overline{\{x\}}$ on a
+scheme $X$ with coefficients $a_x$ in a type $R$ with a zero (`AlgebraicCycle X R`, a formal sum
+with locally finite support, finite when $X$ is quasi-compact), the *reduced divisor*
+$\sum_{a_x \ne 0} \overline{\{x\}}$: the closed subscheme of $X$ with its reduced structure whose
+underlying set is the closure of the union of the closures $\overline{\{x\}}$ of the points $x$
+with $a_x \ne 0$. -/
+def reducedDivisor {R : Type*} [Zero R] {X : Scheme.{u}} (D : AlgebraicCycle X R) :
     X.IdealSheafData :=
-  IdealSheafData.vanishingIdeal
-    ⟨⋃ P ∈ D.support, closure {P.1}, isClosed_biUnion_finset fun _ _ => isClosed_closure⟩
+  IdealSheafData.vanishingIdeal ⟨closure (⋃ x ∈ D.support, closure {x}), isClosed_closure⟩
 
 /-- **Divisor with snc support** (Kollár, Definition 24; Lazarsfeld, Exercise 1.2). Let $k$ be a
-field, $X$ a scheme over $k$, and $D = \sum_i a_i D_i$ a finite formal sum of distinct
-prime divisors $D_i$ with coefficients $a_i$ in a type $R$ with a zero, such as an effective
-divisor $\sum_i c_i E_i$ with integers $c_i \ge 1$ or a $\mathbb{Q}$-divisor. Then $D$ has *snc
-support* if its reduced divisor $\sum_{a_i \ne 0} D_i$ is an snc divisor (`IsSNCDivisor`). Kollár
-(16 (2)) also calls an effective divisor with snc support a simple normal crossing divisor;
-Esnault and Viehweg (the opening of Lecture 2, Notation 3.1 d)) call a reduced divisor with
-non-singular components intersecting each other transversally a normal crossing divisor, and $D$
-a normal crossing divisor when its reduced divisor is one. -/
+field, $X$ a scheme over $k$, and $D = \sum_i a_i D_i$ a Weil divisor on $X$: an algebraic cycle
+(`AlgebraicCycle X R`) with coefficients $a_i$ in a type $R$ with a zero, supported on prime
+divisors $D_i$, the closures of points of codimension one (`AlgebraicCycle.IsWeilDivisor`), such
+as an effective divisor $\sum_i c_i E_i$ with integers $c_i \ge 1$ or a $\mathbb{Q}$-divisor. Then
+$D$ has *snc support* if it is a Weil divisor and its reduced divisor $\sum_{a_i \ne 0} D_i$
+(`reducedDivisor`) is an snc divisor (`IsSNCDivisor`). Kollár (16 (2)) also calls an effective
+divisor with snc support a simple normal crossing divisor; Esnault and Viehweg (the opening of
+Lecture 2, Notation 3.1 d)) call a reduced divisor with non-singular components intersecting each
+other transversally a normal crossing divisor, and $D$ a normal crossing divisor when its reduced
+divisor is one. -/
 def HasSNCSupport (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (Spec (.of k))] {R : Type*}
-    [Zero R] (D : PrimeDivisor X →₀ R) : Prop :=
-  IsSNCDivisor k X (reducedDivisor D)
-
-/-- **$\mathbb{Q}$-divisor** (Lazarsfeld, p. 2; Esnault–Viehweg, Notation 3.1 a)). A
-$\mathbb{Q}$-divisor on a scheme $X$ is a finite formal sum $D = \sum_i a_i D_i$ of distinct prime
-divisors $D_i$ with coefficients $a_i \in \mathbb{Q}$. -/
-abbrev QDivisor (X : Scheme.{u}) : Type u :=
-  PrimeDivisor X →₀ ℚ
-
-/-- **Effective $\mathbb{Q}$-divisor** (Lazarsfeld, p. 2). A $\mathbb{Q}$-divisor $D = \sum_i a_i
-D_i$ is *effective* if every coefficient $a_i$ is nonnegative. -/
-def QDivisor.IsEffective {X : Scheme.{u}} (D : QDivisor X) : Prop :=
-  ∀ P, 0 ≤ D P
+    [Zero R] (D : AlgebraicCycle X R) : Prop :=
+  AlgebraicCycle.IsWeilDivisor D ∧ IsSNCDivisor k X (reducedDivisor D)
 
 /-- **Round-down of a $\mathbb{Q}$-divisor** (Lazarsfeld, Exercise 1.2 and Definition 1.3;
-Esnault–Viehweg, Notation 3.1 b)). The *round-down*, or *integral part*, of a $\mathbb{Q}$-divisor
-$D = \sum_i a_i D_i$ is the divisor $\lfloor D \rfloor = \sum_i \lfloor a_i \rfloor D_i$ with
+Esnault–Viehweg, Notation 3.1 b)). A $\mathbb{Q}$-divisor on a scheme $X$ (Lazarsfeld, p. 2;
+Esnault–Viehweg, Notation 3.1 a)) is a Weil divisor with rational coefficients, a sum $D = \sum_i
+a_i D_i$ of distinct prime divisors $D_i$ with $a_i \in \mathbb{Q}$ (an algebraic cycle
+`AlgebraicCycle X ℚ` that is `AlgebraicCycle.IsWeilDivisor`, effective when $D \ge 0$). Its
+*round-down*, or *integral part*, is $\lfloor D \rfloor = \sum_i \lfloor a_i \rfloor D_i$, with
 integer coefficients, where $\lfloor a \rfloor$ is the integer with $\lfloor a \rfloor \le a <
-\lfloor a \rfloor + 1$. -/
-def QDivisor.roundDown {X : Scheme.{u}} (D : QDivisor X) : PrimeDivisor X →₀ ℤ :=
-  D.mapRange Int.floor Int.floor_zero
+\lfloor a \rfloor + 1$. It is defined here for every algebraic cycle with rational coefficients. -/
+def roundDown {X : Scheme.{u}} (D : AlgebraicCycle X ℚ) : AlgebraicCycle X ℤ :=
+  Function.locallyFinsuppWithin.mapRange Int.floor Int.floor_zero D
 
 /-! ### Blow-ups -/
 
@@ -340,15 +332,7 @@ theorem isClosed_totalExceptional : {X : Scheme.{u}} → (s : BlowUpSequence X) 
 
 end BlowUpSequence
 
-/-! ### Exceptional sets and birational transforms -/
-
-/-- **Exceptional set** (Kollár, Definition 25). The exceptional set $\mathrm{Ex}(g)$ of a morphism
-of schemes $g \colon X' \to X$ (Kollár takes $g$ birational) is the set of points $x' \in X'$ at
-which $g$ is not a local isomorphism: no open neighbourhood $U$ of $x'$ is mapped by $g$
-isomorphically onto an open subscheme of $X$, that is, the restriction of $g$ to $U$ is an open
-immersion for no open $U \ni x'$. -/
-def exceptionalSet {X' X : Scheme.{u}} (g : X' ⟶ X) : Set X' :=
-  {x' | ¬ ∃ U : X'.Opens, x' ∈ U ∧ IsOpenImmersion (U.ι ≫ g)}
+/-! ### Birational transforms -/
 
 /-- The isomorphism locus of a morphism of schemes $g \colon X' \to X$: the union of the open
 subsets $U \subset X$ over which $g$ is an isomorphism, that is, for which the restriction
@@ -356,9 +340,10 @@ $g^{-1}(U) \to U$ of $g$ is an isomorphism. -/
 def isoLocus {X' X : Scheme.{u}} (g : X' ⟶ X) : X.Opens :=
   sSup {U : X.Opens | IsIso (g ∣_ U)}
 
-/-- **Birational transform** (Kollár, Definition 25). The birational transform $g^{-1}_{*}(T)$ of a
-subset $T$ of $X$, such as the support of a reduced divisor, under a morphism of schemes $g \colon
-X' \to X$ (Kollár takes $g$ birational) is the closure in $X'$ of $g^{-1}(T \cap U)$, where $U$ is
+/-- **Birational transform.** The birational transform $g^{-1}_{*}(T)$ of a subset $T$ of $X$, such
+as the support of a reduced divisor, under a morphism of schemes $g \colon X' \to X$ (the standard
+notion that Kollár uses in Definition 25 for birational $g$; his 30.2 cites Hartshorne, II.7.15)
+is the closure in $X'$ of $g^{-1}(T \cap U)$, where $U$ is
 the isomorphism locus of $g$ (`isoLocus`): the union of the open subsets of $X$ over which $g$ is
 an isomorphism. -/
 def birationalTransform {X' X : Scheme.{u}} (g : X' ⟶ X) (T : Set X) : Set X' :=
@@ -379,7 +364,7 @@ def totalTransform {X : Scheme.{u}} (s : BlowUpSequence X) (E : X.IdealSheafData
     ⟨birationalTransform s.proj (E.support : Set X) ∪ s.totalExceptional,
       isClosed_closure.union s.isClosed_totalExceptional⟩
 
-/-- The recursive condition behind `CentresHaveSNCWith`. Let $k$ be a field, $p \colon X \to
+/-- The recursive condition behind `CentersHaveSNCWith`. Let $k$ be a field, $p \colon X \to
 \operatorname{Spec} k$ a structure morphism, $E \subset X$ a subset, $\Sigma$ a blow-up sequence
 starting with a scheme $Y$, $g \colon Y \to X$ a morphism and $D \subset Y$ a closed subset. The
 condition holds for the sequence of length $0$. For $\Sigma$ whose first blow-up is $\pi \colon
@@ -391,14 +376,14 @@ identity of $X$ and $D = \emptyset$, at the $i$-th blow-up $g$ is $\pi_0 \circ \
 \pi_{i-1}$ and $D$ is the total exceptional set of the first $i$ blow-ups, since
 $\mathrm{Ex}_{\mathrm{tot}}(\pi_0 \circ \dots \circ \pi_i) = \pi_i^{-1}(\mathrm{Ex}_{\mathrm{tot}}
 (\pi_0 \circ \dots \circ \pi_{i-1}) \cup Z_i)$. -/
-def centresHaveSNCWithAux {k : Type u} [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
+def centersHaveSNCWithAux {k : Type u} [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
     (E : Set X) : {Y : Scheme.{u}} → BlowUpSequence Y → (Y ⟶ X) → Closeds Y → Prop
   | _, .nil _, _, _ => True
   | Y, .cons Z π _ rest, g, exc =>
     @HasSNCWith k _ Y (OverClass.ofHom (g ≫ p))
         (IdealSheafData.vanishingIdeal
           ⟨birationalTransform g E ∪ (exc : Set Y), isClosed_closure.union exc.isClosed⟩) Z ∧
-    centresHaveSNCWithAux p E rest (π ≫ g)
+    centersHaveSNCWithAux p E rest (π ≫ g)
       ⟨⇑π ⁻¹' ((exc : Set Y) ∪ (Z.support : Set Y)),
         (exc.isClosed.union Z.support.isClosed).preimage π.continuous⟩
 
@@ -418,9 +403,9 @@ of the first $i$ blow-ups (`BlowUpSequence.totalExceptional`); for $i = 0$ the c
 identity of $X$ and the total exceptional set is empty. The condition includes that $E$ is an snc
 divisor on $X$, and `HasSNCWith` includes that each of these divisors is an snc divisor on $X_i$,
 so that $X_i$ is a smooth variety over $k$. -/
-def CentresHaveSNCWith (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
+def CentersHaveSNCWith (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     (E : X.IdealSheafData) (s : BlowUpSequence X) : Prop :=
-  IsSNCDivisor k X E ∧ centresHaveSNCWithAux (X ↘ Spec (.of k)) (E.support : Set X) s (𝟙 X) ⊥
+  IsSNCDivisor k X E ∧ centersHaveSNCWithAux (X ↘ Spec (.of k)) (E.support : Set X) s (𝟙 X) ⊥
 
 /-- **Pull-back of a blow-up sequence** (Kollár, 30.1). Let $h \colon Y \to X$ be a morphism of
 schemes (Kollár takes $h$ smooth), $\Pi$ a blow-up sequence $X_r \to \dots \to X_0 = X$ with
@@ -468,20 +453,20 @@ def IsPullbackDeletingEmpty : {X Y : Scheme.{u}} → (Y ⟶ X) → BlowUpSequenc
 /-! ### Blow-up sequence functors -/
 
 /-- **Triples for blow-up sequence functors** (Kollár, Definition 31 (1)). A triple $(X, I, E)$
-of a scheme $X$, an ideal sheaf $I \subset \mathcal{O}_X$, and a divisor $E$ on $X$ whose
-components are taken with an ordered index set, recorded as the list $E = (E^1, \dots, E^m)$ of
-its components in order. -/
+of a scheme $X$, an ideal sheaf $I \subset \mathcal{O}_X$, and a divisor $E = \sum_j E^j$ on $X$
+with ordered index set, recorded as the list $(E^1, \dots, E^m)$ of its members in order; a
+member may be reducible or empty. -/
 structure BlowUpTriple where
   /-- The scheme $X$. -/
   X : Scheme.{u}
   /-- The ideal sheaf $I \subset \mathcal{O}_X$. -/
   I : X.IdealSheafData
-  /-- The components $E^1, \dots, E^m$ of the divisor $E$, in the order of their index set. -/
+  /-- The members $E^1, \dots, E^m$ of the divisor $E$, in the order of their index set. -/
   E : List X.IdealSheafData
 
 /-- The pull-back $(Y, h^{*} I, h^{-1}(E))$ of a triple $(X, I, E)$ along a morphism $h \colon Y
 \to X$ (Kollár, 34.1): $h^{*} I$ is the inverse image ideal sheaf, and $h^{-1}(E)$ has the
-components $h^{-1}(E^1), \dots, h^{-1}(E^m)$, with the same index set. -/
+members $h^{-1}(E^1), \dots, h^{-1}(E^m)$, with the same index set. -/
 def BlowUpTriple.pullback (t : BlowUpTriple.{u}) {Y : Scheme.{u}} (h : Y ⟶ t.X) :
     BlowUpTriple.{u} :=
   ⟨Y, t.I.comap h, t.E.map (·.comap h)⟩
@@ -492,13 +477,13 @@ specified centres; its length, the schemes $X_i$ and the centres $Z_i$ depend on
 every triple of the domain, $I \subset \mathcal{O}_X$ is nonzero on every irreducible component
 $C$ of $X$, that is, its restriction to $C$ with the reduced structure is nonzero, which says that
 the closed subscheme cut out by $I$ does not contain $C$; and $E$ is a divisor, each of its
-components $E^j$ being an effective Cartier divisor on $X$. -/
+members $E^j$ being an effective Cartier divisor on $X$. -/
 structure BlowUpSequenceFunctor where
   /-- The triples on which the functor is defined. -/
   Domain : BlowUpTriple.{u} → Prop
   /-- In each triple of the domain, `I` is nonzero on every irreducible component of `X`. -/
   ideal_nonzero : ∀ t, Domain t → ∀ C ∈ irreducibleComponents t.X, ¬ C ⊆ (t.I.support : Set t.X)
-  /-- In each triple of the domain, every component of `E` is an effective Cartier divisor. -/
+  /-- In each triple of the domain, every member of `E` is an effective Cartier divisor. -/
   isEffectiveCartier : ∀ t, Domain t → ∀ D ∈ t.E, IsEffectiveCartier D
   /-- The blow-up sequence $B(X, I, E)$ starting with $X$. -/
   seq : ∀ t, Domain t → BlowUpSequence t.X
@@ -510,7 +495,10 @@ with smooth morphisms* if, for every triple $(X, I, E)$ of its domain and every 
 $h \colon Y \to X$ such that $(Y, h^{*} I, h^{-1}(E))$ is in its domain, the sequence $B(Y, h^{*}
 I, h^{-1}(E))$ is obtained from the pull-back $h^{*} B(X, I, E)$ by deleting the blow-ups with
 empty centre and reindexing (`IsPullbackDeletingEmpty`), and, when $h$ is moreover surjective,
-$B(Y, h^{*} I, h^{-1}(E)) = h^{*} B(X, I, E)$ (`IsPullbackAlong`). -/
+$B(Y, h^{*} I, h^{-1}(E)) = h^{*} B(X, I, E)$ (`IsPullbackAlong`). Applied to the identity of
+$X$, which is smooth and surjective, the deletion clause says that no blow-up of $B(X, I, E)$ has
+empty centre, as in Kollár's convention (32) that the final outputs of his blow-up sequence
+functors contain no empty blow-ups. -/
 def CommutesWithSmoothMorphisms (B : BlowUpSequenceFunctor.{u}) : Prop :=
   ∀ (t : BlowUpTriple.{u}) (ht : B.Domain t) (Y : Scheme.{u}) (h : Y ⟶ t.X), Smooth h →
     ∀ hY : B.Domain (t.pullback h),
@@ -523,7 +511,7 @@ structure morphism $X \to \operatorname{Spec} K$ of finite type (locally of fini
 quasi-compact), and every field extension $\sigma \colon K \hookrightarrow L$ such that the base
 change $(X_{L,\sigma}, I_{L,\sigma}, E_{L,\sigma})$ is in its domain, where $X_{L,\sigma} = X
 \times_{\operatorname{Spec} K} \operatorname{Spec} L$ and $I_{L,\sigma}$, $E_{L,\sigma}$ are the
-inverse images of $I$ and of the components of $E$ under the projection $X_{L,\sigma} \to X$, the
+inverse images of $I$ and of the members of $E$ under the projection $X_{L,\sigma} \to X$, the
 sequence $B(X_{L,\sigma}, I_{L,\sigma}, E_{L,\sigma})$ is the base change of $B(X, I, E)$: the
 sequence of the schemes $(X_i)_{L,\sigma}$ with centres $(Z_i)_{L,\sigma}$, that is, its
 pull-back along the projection $X_{L,\sigma} \to X$ (`IsPullbackAlong`). -/

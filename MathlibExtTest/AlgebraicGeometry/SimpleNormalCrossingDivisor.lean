@@ -66,11 +66,6 @@ example (X : Scheme.{0}) : (emptyBlowUpSequence X).totalExceptional = ∅ := by
     BlowUpSequence.top, Scheme.IdealSheafData.support_top]
   exact Set.union_self _
 
-/-- The identity is a local isomorphism everywhere: its exceptional set is empty. -/
-example (X : Scheme.{0}) : exceptionalSet (𝟙 X) = ∅ :=
-  Set.eq_empty_of_forall_notMem fun _ hx =>
-    hx ⟨⊤, trivial, by simpa using (inferInstance : IsOpenImmersion (⊤ : X.Opens).ι)⟩
-
 /-- The empty family is a regular system of parameters of a field: the maximal ideal is zero and
 the Krull dimension is zero. -/
 example (K : Type) [Field K] : IsRegularSystemOfParameters (R := K) (n := 0) ![] := by
@@ -78,21 +73,34 @@ example (K : Type) [Field K] : IsRegularSystemOfParameters (R := K) (n := 0) ![]
   · simp [IsLocalRing.maximalIdeal_eq_bot]
   · simp
 
-/-- The round-down of `(3/2) P` is `P`, and that of `-(1/2) P` is `-P`. -/
-example (X : Scheme.{0}) (P : PrimeDivisor X) :
-    QDivisor.roundDown (Finsupp.single P (3 / 2 : ℚ)) = Finsupp.single P 1 ∧
-      QDivisor.roundDown (Finsupp.single P (-1 / 2 : ℚ)) = Finsupp.single P (-1) := by
+open Function.locallyFinsuppWithin in
+/-- The round-down of `(3/2) [x]` is `[x]`, and that of `-(1/2) [x]` is `-[x]`. -/
+example (X : Scheme.{0}) [DecidableEq X] (x : X) :
+    roundDown (single x (3 / 2 : ℚ)) = single x 1 ∧
+      roundDown (single x (-1 / 2 : ℚ)) = single x (-1) := by
   refine ⟨?_, ?_⟩ <;>
-  · simp only [QDivisor.roundDown, Finsupp.mapRange_single]
-    congr 1
-    norm_num [Int.floor_eq_iff]
+  · ext y
+    simp only [roundDown, mapRange_apply, single_apply]
+    split_ifs <;> norm_num [Int.floor_eq_iff]
 
-/-- A $\mathbb{Q}$-divisor with a negative coefficient is not effective. -/
-example (X : Scheme.{0}) (P : PrimeDivisor X) :
-    ¬ QDivisor.IsEffective (Finsupp.single P (-1 / 2 : ℚ)) := by
-  intro h
-  have := h P
-  norm_num at this
+open Function.locallyFinsuppWithin in
+/-- The prime divisor of a codimension-one point, with coefficient `1`, is a Weil divisor, and it
+is effective. -/
+example (X : Scheme.{0}) [DecidableEq X] (x : X) (hx : Order.coheight x = 1) :
+    AlgebraicCycle.IsWeilDivisor (single x (1 : ℚ)) ∧ 0 ≤ single x (1 : ℚ) := by
+  refine ⟨AlgebraicCycle.isWeilDivisor_single hx 1, fun y => ?_⟩
+  simp only [single_apply]
+  split_ifs <;> norm_num
+
+/-- Pulling back along the identity, the empty blow-up is deleted: the sequence of length `0` is
+obtained from the empty blow-up sequence of length `1`. -/
+example (X : Scheme.{0}) :
+    IsPullbackDeletingEmpty (𝟙 X) (emptyBlowUpSequence X) (BlowUpSequence.nil X) :=
+  Or.inl ⟨by simp, 𝟙 X, IsPullback.of_horiz_isIso ⟨by simp⟩, rfl⟩
+
+/-- Without deletion, a sequence of length `1` is not the pull-back of a sequence of length `0`. -/
+example (X : Scheme.{0}) :
+    ¬ IsPullbackAlong (𝟙 X) (emptyBlowUpSequence X) (BlowUpSequence.nil X) := fun h => h
 
 /-- The pull-back of the empty blow-up sequence along any morphism is the empty sequence. -/
 example {X Y : Scheme.{0}} (h : Y ⟶ X) :
