@@ -57,6 +57,8 @@ the resulting sets of arcs.
   trails (Hayamizu, Theorem 4.2);
 * `RootedBinaryPhyloNetwork.IsMaximalZigZagTrail.isCrown_or_isNFence_or_isMFence_or_isWFence`:
   every maximal zig-zag trail is of one of the four types;
+* `RootedBinaryPhyloNetwork.not_isMFence_and_isWFence`: no trail is both an M-fence and a W-fence,
+  so every maximal zig-zag trail is of exactly one of the four types;
 * `RootedBinaryPhyloNetwork.isMaximalZigZagTrail_of_closed`: a zig-zag trail that contains every
   arc sharing an end with one of its arcs is maximal;
 * `card_crownPatterns`, `card_nFencePatterns`, `card_mFencePatterns`: the families of equation (1)
@@ -449,6 +451,143 @@ theorem IsMaximalZigZagTrail.isCrown_or_isNFence_or_isMFence_or_isWFence
       · exact Or.inr ⟨hZ, hc, hn ▸ he, _, a, b, t, hl, hlZ, rfl, h⟩
       · exact Or.inl ⟨hZ, hc, hn ▸ he, _, a, b, t, hl, hlZ, rfl, h⟩
   · exact Or.inr (Or.inl ⟨hZ, hc, hn ▸ ho⟩)
+
+/-- In a listing of arcs without repetition whose consecutive arcs share an end and whose first two
+arcs share their tail, every arc of an even-length listing has another arc of the listing with
+the same tail: the pairs of arcs `(a₁, a₂)`, `(a₃, a₄)`, … share tails, because two consecutive
+pairs cannot share the same tail or the same head (that would give three arcs with a common tail
+or head). -/
+theorem exists_tail_partner : ∀ (l : List N.Arc), l.Nodup → l.IsChain N.ShareEnd →
+    Even l.length → (∀ x y t, l = x :: y :: t → x.tail = y.tail) →
+    ∀ c ∈ l, ∃ d ∈ l, d ≠ c ∧ d.tail = c.tail
+  | [], _, _, _, _, c, hc => by simp at hc
+  | [x], _, _, he, _, _, _ => by simp at he
+  | [x, y], hnd, _, _, hfirst, c, hc => by
+    have hxy : x.tail = y.tail := hfirst x y [] rfl
+    have hnxy : x ≠ y := by
+      intro h
+      subst h
+      simp at hnd
+    rcases List.mem_cons.1 hc with rfl | hc
+    · exact ⟨y, by simp, hnxy.symm, hxy.symm⟩
+    · simp only [List.mem_singleton] at hc
+      subst hc
+      exact ⟨x, by simp, hnxy, hxy⟩
+  | [x, y, z], _, _, he, _, _, _ => by
+    obtain ⟨r, hr⟩ := he
+    simp at hr
+    omega
+  | x :: y :: z :: w :: t2, hnd, hch, he, hfirst, c, hc => by
+    have hxy : x.tail = y.tail := hfirst x y (z :: w :: t2) rfl
+    simp only [List.isChain_cons_cons] at hch
+    simp only [List.nodup_cons, List.mem_cons, not_or] at hnd
+    obtain ⟨⟨hxy', hxz, hxw, hxt⟩, ⟨hyz, hyw, hyt⟩, ⟨hzw, hzt⟩, hnd2⟩ := hnd
+    have hyz' : y.head = z.head := by
+      rcases hch.2.1 with h | h
+      · exact h
+      · exact (N.not_three_tail hxy' hxz hyz hxy (hxy.trans h)).elim
+    have hzw' : z.tail = w.tail := by
+      rcases hch.2.2.1 with h | h
+      · exact (N.not_three_head hyz hyw hzw hyz' (hyz'.trans h)).elim
+      · exact h
+    rcases List.mem_cons.1 hc with rfl | hc
+    · exact ⟨y, by simp, fun h => hxy' h.symm, hxy.symm⟩
+    rcases List.mem_cons.1 hc with rfl | hc
+    · exact ⟨x, by simp, hxy', hxy⟩
+    obtain ⟨d, hd, hdc, hdt⟩ := exists_tail_partner (z :: w :: t2)
+      (by simp only [List.nodup_cons, List.mem_cons, not_or]; exact ⟨⟨hzw, hzt⟩, hnd2⟩)
+      (by simp only [List.isChain_cons_cons]; exact hch.2.2)
+      (by obtain ⟨r, hr⟩ := he; exact ⟨r - 1, by simp at hr ⊢; omega⟩)
+      (by
+        intro x' y' t' h
+        simp only [List.cons.injEq] at h
+        obtain ⟨rfl, rfl, -⟩ := h
+        exact hzw')
+      c hc
+    exact ⟨d, by simp at hd ⊢; tauto, hdc, hdt⟩
+
+/-- In a W-fence, the first arc of a listing has no other arc of the fence with the same tail: such
+an arc would be a third neighbour of an arc of the middle of the listing, or would close the listing
+into a crown. -/
+theorem IsWFence.exists_no_tail_partner {N : RootedBinaryPhyloNetwork X V} {Z : Set N.Arc}
+    (hW : N.IsWFence Z) : ∃ a ∈ Z, ∀ d ∈ Z, d ≠ a → d.tail ≠ a.tail := by
+  obtain ⟨hmax, hnc, he, l, a, b, t, hl, hlZ, rfl, hah⟩ := hW
+  have haZ : a ∈ Z := by
+    rw [← hlZ]
+    simp
+  refine ⟨a, haZ, fun d hd hda hdt => ?_⟩
+  have hd' : d ∈ a :: b :: t := by
+    rw [← hlZ] at hd
+    exact hd
+  have hnd := hl.2.1
+  have hlen : (a :: b :: t).length = Z.ncard := by
+    rw [← hlZ]
+    exact (ncard_eq_length N hnd).symm
+  have hdb : d ≠ b := by
+    rintro rfl
+    have hab : a = d := Arc.ext' N hdt.symm hah
+    exact (List.nodup_cons.1 hnd).1 (by simp [hab])
+  have hdr : d ∈ b :: t := (List.mem_cons.1 hd').resolve_left hda
+  obtain ⟨s, u, hr⟩ := List.append_of_mem hdr
+  rcases List.eq_nil_or_concat s with rfl | ⟨s', p, rfl⟩
+  · simp only [List.nil_append, List.cons.injEq] at hr
+    exact hdb hr.1.symm
+  · simp only [List.concat_eq_append] at hr
+    rw [hr] at hl hlZ hnd hlen
+    have hch := hl.2.2
+    rcases u with _ | ⟨q, u'⟩
+    · exact hnc ⟨hmax, a :: (s' ++ [p] ++ [d]), hl, hlZ, by
+          obtain ⟨r, hr'⟩ := he
+          simp at hlen hr' ⊢
+          omega,
+        by
+          rw [hlen]
+          exact he,
+        a, d, by simp, by
+          rw [show a :: (s' ++ [p] ++ [d]) = (a :: s' ++ [p]) ++ [d] by simp]
+          exact List.getLast?_concat .., Or.inr hdt⟩
+    · have hpd : N.ShareEnd p d :=
+        List.isChain_pair.1 (hch.infix (show [p, d] <:+: a :: (s' ++ [p] ++ d :: q :: u') from
+          ⟨a :: s', q :: u', by simp⟩))
+      have hdq : N.ShareEnd d q :=
+        List.isChain_pair.1 (hch.infix (show [d, q] <:+: a :: (s' ++ [p] ++ d :: q :: u') from
+          ⟨a :: (s' ++ [p]), u', by simp⟩))
+      have hnd3 : [p, d, q].Nodup :=
+        hnd.sublist (show [p, d, q] <:+: a :: (s' ++ [p] ++ d :: q :: u') from
+          ⟨a :: s', u', by simp⟩).sublist
+      have ha := (List.nodup_cons.1 hnd).1
+      exact N.not_three_neighbors hpd hdq.symm (Or.inr hdt.symm) (fun h => by simp [h] at hnd3)
+        (fun h => by simp [h] at hnd3) hda
+        (fun h => by simp [h] at hnd3)
+        (fun h => ha (by simp [h])) (fun h => ha (by simp [h]))
+
+/-- In an M-fence, every arc has another arc of the fence with the same tail. -/
+theorem IsMFence.exists_tail_partner {N : RootedBinaryPhyloNetwork X V} {Z : Set N.Arc}
+    (hM : N.IsMFence Z) : ∀ c ∈ Z, ∃ d ∈ Z, d ≠ c ∧ d.tail = c.tail := by
+  obtain ⟨-, -, he, l, a, b, t, hl, hlZ, rfl, hab⟩ := hM
+  have hlen : (a :: b :: t).length = Z.ncard := by
+    rw [← hlZ]
+    exact (ncard_eq_length N hl.2.1).symm
+  intro c hc
+  have hc' : c ∈ a :: b :: t := by
+    rw [← hlZ] at hc
+    exact hc
+  obtain ⟨d, hd, hdc, hdt⟩ := N.exists_tail_partner (a :: b :: t) hl.2.1 hl.2.2
+    (by rw [hlen]; exact he)
+    (by
+      intro x y t' h
+      simp only [List.cons.injEq] at h
+      obtain ⟨rfl, rfl, -⟩ := h
+      exact hab) c hc'
+  exact ⟨d, by rw [← hlZ]; exact hd, hdc, hdt⟩
+
+/-- **A zig-zag trail is not both an M-fence and a W-fence.** Every arc of an M-fence has another
+arc of the fence with the same tail, but the first arc of a listing of a W-fence has none. -/
+theorem not_isMFence_and_isWFence (Z : Set N.Arc) : ¬ (N.IsMFence Z ∧ N.IsWFence Z) := by
+  rintro ⟨hM, hW⟩
+  obtain ⟨a, ha, hno⟩ := hW.exists_no_tail_partner
+  obtain ⟨d, hd, hda, hdt⟩ := hM.exists_tail_partner a ha
+  exact hno d hd hda hdt
 
 end RootedBinaryPhyloNetwork
 

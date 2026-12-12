@@ -21,8 +21,8 @@ doi:10.1137/19m1297403, read in arXiv:1811.05849v4, whose numbering is used (the
 numbering and text were not checked). The decomposition of the arcs of a rooted binary phylogenetic
 network into maximal zig-zag trails (Theorem 4.2), the families of subsets of arcs of its
 equation (1) and their sizes (equation (3)) are in
-`Domains.Biology.Phylogenetics.ZigZagTrails`, with the proofs of the structure theorem and of the
-sizes of the families.
+`Domains.Biology.Phylogenetics.ZigZagTrails`, with the proofs of the structure theorem, of the
+classification of the maximal zig-zag trails into the four types and of the sizes of the families.
 
 * `isTreeBased_iff_not_exists_isWFence`: Corollary 4.6, a network is tree-based if and only if its
   decomposition has no W-fence;
@@ -32,10 +32,7 @@ sizes of the families.
 * `subdivisionTreeCount_eq_finprod_trailCount`: Corollary 5.7, the number of subdivision trees is
   the product of the numbers `α(Z)` over the trails;
 * `deviation_eq_ncard_isWFence`: Corollary 5.4, the least number of leaves whose attachment makes
-  a network tree-based is the number of its W-fences;
-* `not_isMFence_and_isWFence`: a maximal zig-zag trail is not both an M-fence and a W-fence, the
-  other half of "of exactly one of four types" (that it is of one of the types is
-  `IsMaximalZigZagTrail.isCrown_or_isNFence_or_isMFence_or_isWFence`).
+  a network tree-based is the number of its W-fences.
 
 Not stated here: the running times of Hayamizu's Section 5. That the decomposition
 (Proposition 5.1), the recognition of tree-based networks (Corollary 5.2), the deviation `δ(N)`
@@ -86,11 +83,5 @@ leaves whose attachment to arcs of a rooted binary phylogenetic network `N` make
 the number of W-fences in the decomposition of `N` into maximal zig-zag trails. -/
 public theorem_wanted deviation_eq_ncard_isWFence :
   N.deviation = {Z : Set N.Arc | N.IsWFence Z}.ncard
-
-/-- A maximal zig-zag trail is not both an M-fence and a W-fence: the arcs of a fence that is not a
-crown can be listed in only two ways, one the reverse of the other, and the first two arcs of one
-listing are the last two of the other. -/
-public theorem_wanted not_isMFence_and_isWFence (Z : Set N.Arc) :
-  ¬ (N.IsMFence Z ∧ N.IsWFence Z)
 
 end WantedExt.Biology.ZigZagTrailDecompositionWanted

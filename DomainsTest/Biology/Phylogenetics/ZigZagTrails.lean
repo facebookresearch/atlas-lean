@@ -211,6 +211,10 @@ example : N₀.IsMFence {a | a ∈ l₂} := by
     by rw [ncard₂]; decide, l₂, arc 1 4, arc 1 3, [arc 2 3, arc 2 6], isOrderedTrail₂, rfl, rfl,
     rfl⟩
 
+/-- The two arcs leaving the root are not also a W-fence. -/
+example : ¬ (N₀.IsMFence {a | a ∈ l₁} ∧ N₀.IsWFence {a | a ∈ l₁}) :=
+  N₀.not_isMFence_and_isWFence _
+
 /-- The root is the only vertex of in-degree `0`. -/
 example (v : Fin 7) (h : inDeg N₀.graph v = 0) : v = 0 :=
   N₀.eq_root_of_inDeg_eq_zero h
