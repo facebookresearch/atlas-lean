@@ -96,18 +96,19 @@ private theorem sum_prefixCount {d : ℕ} (w : ℕ → Fin d) (n : ℕ) :
       exact Finset.sum_ite_eq_of_mem _ _ _ (Finset.mem_univ _)
     _ = _ := by simp
 
+/-- Cast to `ℝ`, the count of the letter `c` in the first `n + 1` letters of `w` is its count in
+the first `n` letters plus the `c`-coordinate of the unit vector `Pi.single (w n) 1`. -/
+private theorem prefixCount_succ_cast {d : ℕ} (w : ℕ → Fin d) (n : ℕ) (c : Fin d) :
+    (prefixCount w (n + 1) c : ℝ) = prefixCount w n c + (Pi.single (w n) 1 : Fin d → ℝ) c := by
+  simp [prefixCount_succ, Pi.single_apply, eq_comm]
+
 private theorem walk_eq {d : ℕ} {a : ℕ → Fin d → ℝ} {w : ℕ → Fin d}
     (hw : ∀ n, a (n + 1) = a n + Pi.single (w n) 1) (n : ℕ) (c : Fin d) :
     a n c = a 0 c + (prefixCount w n c : ℝ) := by
   induction n with
   | zero => simp [prefixCount]
   | succ n ih =>
-    rw [hw, Pi.add_apply, ih, prefixCount_succ, Int.cast_add, add_assoc]
-    congr 1
-    by_cases h : w n = c
-    · subst c
-      simp
-    · simp [h]
+    rw [hw, Pi.add_apply, ih, prefixCount_succ_cast, add_assoc]
 
 private theorem threeAP_iff {d : ℕ} {a : ℕ → Fin d → ℝ} {w : ℕ → Fin d}
     (hw : ∀ n, a (n + 1) = a n + Pi.single (w n) 1) :
@@ -155,12 +156,7 @@ private def fromWord {d : ℕ} (w : ℕ → Fin d) (n : ℕ) (c : Fin d) : ℝ :
 private theorem fromWord_step {d : ℕ} (w : ℕ → Fin d) (n : ℕ) :
     fromWord w (n + 1) = fromWord w n + Pi.single (w n) 1 := by
   funext c
-  simp only [fromWord, Pi.add_apply, prefixCount_succ, Int.cast_add]
-  congr 1
-  by_cases h : w n = c
-  · subst c
-    simp
-  · simp [h]
+  exact prefixCount_succ_cast w n c
 
 private theorem prefixCount_map {α β : Type*} [DecidableEq α] [DecidableEq β]
     (f : α → β) (hf : Function.Injective f) (w : ℕ → α) (n : ℕ) (c : α) :
@@ -813,6 +809,27 @@ private theorem keyPass_of_divisible (t : Template) (x y : Fin 85)
     simp
   simpa only [he] using phaseKeys_test _ _ _ _ h
 
+/-- Let `w` have no two equal adjacent letters, let `i ≤ j ≤ k ≤ i + 1`, and let the positions
+`85 * i + x < 85 * j + y < 85 * k + z` increase. Then the cuts `Cut.at (w i) x`, `Cut.at (w j) y`,
+`Cut.at (w k) z` with the imbalance `imbalance w i j k` are `Degenerate`. -/
+private theorem degenerate_of_close (w : ℕ → Fin 4) (hw : ∀ n, w n ≠ w (n + 1)) {i j k : ℕ}
+    {x y z : Fin 85} (hij : 85 * i + x.val < 85 * j + y.val)
+    (hjk : 85 * j + y.val < 85 * k + z.val) (hi : i ≤ j) (hk : j ≤ k) (hki : k ≤ i + 1) :
+    Degenerate (Cut.at (w i) x) (Cut.at (w j) y) (Cut.at (w k) z) (imbalance w i j k) := by
+  rcases show (i = j ∧ j = k) ∨ (i = j ∧ k = i + 1) ∨ (j = i + 1 ∧ k = j) by omega with
+    ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · have hxy : x < y := by change x.val < y.val; omega
+    have hyz : y < z := by change y.val < z.val; omega
+    refine Or.inl ⟨rfl, rfl, hxy, hyz, ?_⟩
+    apply Counts.eq_of_get
+    intro c
+    simp only [imbalance, Counts.get_ofFn, Counts.get_zero]
+    omega
+  · have hxy : x < y := by change x.val < y.val; omega
+    exact Or.inr (Or.inl ⟨rfl, hw i, hxy, imbalance_left_repeat w i⟩)
+  · have hyz : y < z := by change y.val < z.val; omega
+    exact Or.inr (Or.inr ⟨hw i, rfl, hyz, imbalance_right_repeat w i⟩)
+
 private theorem pullback_of_check
     (w : ℕ → Fin 4) (hw : ∀ n, w n ≠ w (n + 1)) (i j k : ℕ) (x y z : Fin 85)
     (hij : 85 * i + x.val < 85 * j + y.val) (hjk : 85 * j + y.val < 85 * k + z.val)
@@ -868,37 +885,10 @@ private theorem pullback_of_check
   rw [imbalance_total] at hlo hhi
   have hi : i ≤ j := by have := x.isLt; have := y.isLt; omega
   have hk : j ≤ k := by have := y.isLt; have := z.isLt; omega
-  refine ⟨?_, ?_, hparent⟩
-  · by_contra h
-    have h' : j = i := by omega
-    subst j
-    apply hnd
-    have hxy : x < y := by change x.val < y.val; omega
-    rcases show k = i ∨ k = i + 1 by omega with e | e
-    · subst k
-      have hyz : y < z := by change y.val < z.val; omega
-      refine Or.inl ⟨rfl, rfl, hxy, hyz, ?_⟩
-      apply Counts.eq_of_get
-      intro c
-      simp only [imbalance, Counts.get_ofFn, Counts.get_zero]
-      omega
-    · subst k
-      exact Or.inr (Or.inl ⟨rfl, hw i, hxy, imbalance_left_repeat w i⟩)
-  · by_contra h
-    have h' : k = j := by omega
-    subst k
-    apply hnd
-    have hyz : y < z := by change y.val < z.val; omega
-    rcases show j = i ∨ j = i + 1 by omega with e | e
-    · subst j
-      have hxy : x < y := by change x.val < y.val; omega
-      refine Or.inl ⟨rfl, rfl, hxy, hyz, ?_⟩
-      apply Counts.eq_of_get
-      intro c
-      simp only [imbalance, Counts.get_ofFn, Counts.get_zero]
-      omega
-    · subst j
-      exact Or.inr (Or.inr ⟨hw i, rfl, hyz, imbalance_right_repeat w i⟩)
+  have hfar : i < j ∧ j < k := by
+    by_contra h
+    exact hnd (degenerate_of_close w hw hij hjk hi hk (by omega))
+  exact ⟨hfar.1, hfar.2, hparent⟩
 
 private def rotateWord (w : ℕ → Fin 4) (a : Fin 4) (n : ℕ) : Fin 4 := w n + a
 
