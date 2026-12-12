@@ -15,13 +15,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# The Fourier transform of a positive function peaks only at the origin
+# A strict Fourier bound at nonzero frequencies
 
-With the convention $\hat f(u)=\int_{\mathbb R^n}e^{i\langle u,x\rangle}f(x)\,dx$, an
-integrable everywhere positive function satisfies $|\hat f(y)|<\hat f(0)$ for $y\ne0$. After
-rotating $\hat f(y)$ onto the positive axis, equality would force $e^{i\langle y,x\rangle}$ to
-take one value almost everywhere; but it does so only on countably many parallel hyperplanes,
-which form a null set.
+Let $n\in\mathbb N$ and let $f:\mathbb R^n\to(0,\infty)$ be Lebesgue-integrable. Write $i$
+for the imaginary unit and $\langle\cdot,\cdot\rangle$ for the Euclidean inner product. For
+$y\in\mathbb R^n$, put $\widehat f(y)=\int_{\mathbb R^n} e^{i\langle y,x\rangle}f(x)\,dx$. If
+$y\ne0$, then $|\widehat f(y)|<\int_{\mathbb R^n} f(x)\,dx$.
 -/
 
 public section
@@ -35,7 +34,8 @@ variable {n : ℕ}
 
 local notation "E" => EuclideanSpace ℝ (Fin n)
 
-/-- A level set of `x ↦ ⟪y, x⟫` with `y ≠ 0` is a Lebesgue-null hyperplane. -/
+/-- In finite-dimensional real Euclidean space, every level set of the inner product with a fixed
+nonzero vector has Lebesgue measure zero. -/
 private theorem volume_inner_eq {y : E} (hy : y ≠ 0) (t : ℝ) :
     volume {x : E | inner ℝ y x = t} = 0 := by
   have hyy : inner ℝ y y ≠ 0 := inner_self_ne_zero.mpr hy
@@ -54,10 +54,11 @@ private theorem volume_inner_eq {y : E} (hy : y ≠ 0) (t : ℝ) :
     exact hyy hmem
   exact measure_mono_null hsub (Measure.addHaar_affineSubspace volume s hne)
 
-/-- **The transform of a positive integrable function peaks only at the origin.** Let
-$f:\mathbb R^n\to\mathbb R$ be integrable with $f(x)>0$ for every $x$, and let
-$\hat f(y)=\int e^{i\langle y,x\rangle}f(x)\,dx$. Then $|\hat f(y)|<\hat f(0)=\int f$ for every
-$y\ne0$.
+/-- **A strict Fourier bound at nonzero frequencies.** Let $n\in\mathbb N$ and let
+$f:\mathbb R^n\to(0,\infty)$ be Lebesgue-integrable. Write $i$
+for the imaginary unit and $\langle\cdot,\cdot\rangle$ for the Euclidean inner product. For
+$y\in\mathbb R^n$, put $\widehat f(y)=\int_{\mathbb R^n} e^{i\langle y,x\rangle}f(x)\,dx$. If
+$y\ne0$, then $|\widehat f(y)|<\int_{\mathbb R^n} f(x)\,dx$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 16.3, p. 170, (16.1), p. 161, hint p. 446. -/
