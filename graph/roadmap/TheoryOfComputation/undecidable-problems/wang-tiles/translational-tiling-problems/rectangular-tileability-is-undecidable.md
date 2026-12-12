@@ -8,22 +8,21 @@ Following the source, a *region* is a subset of $\mathbb Z^2$, viewed as a union
 
 The rectangle is not part of the input: for a fixed rectangle the question is a finite search, and for a fixed tileset, tileability of a given $[n\times m]$ rectangle can be decided in time $O(\log n+\log m)$ (Lam, Miller and Pak, as recalled in the source).
 
+For the fixed bound, the construction begins with the [eleven polyominoes that simulate a Wang tileset](eleven-polyominoes-simulate-wang-tilings.md), arranged on the diagonal square lattice. Eight additional border polyominoes force a periodic outer boundary, so that the resulting nineteen polyominoes tile some rectangle exactly when the simulated Wang tiles tile some white-bordered rectangle.
+
 ## Depends on
 
 - [Translational tilings by finitely many tiles](translational-tilings-by-finitely-many-tiles.md)
+- [Polycube](../../../../Combinatorics/tilings-board-placements/fixed-polycubes/is-polycube-cells.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The Post correspondence problem is undecidable](../../post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Wang tiles and valid tilings](../wang-tiles-and-valid-tilings.md)
-
-## Expansion
-
-The proof works with generalized Wang tiles (polyominoes with colored edges) and then converts them into plain polyominoes by a geometric encoding that preserves tileability. From an instance of Post's correspondence problem it builds tiles whose rectangular tilings are bordered by special border tiles and whose interior rows spell the two concatenations, so that some rectangle is tileable iff the instance has a solution. Using the undecidability of the correspondence problem with $7$ pairs over a binary alphabet already bounds the number of tiles by $80$. For $19$, Ollinger's $11$ polyominoes simulating an arbitrary Wang tileset are combined with $8$ border tiles, so that the resulting set tiles some rectangle iff the Wang tileset tiles some suitably bordered rectangle.
-
-A good expansion links pages for the encoding of generalized Wang tiles by plain polyominoes (Lemma A.1), for the reduction from the Post correspondence problem to bordered rectangular tilings, and for Ollinger's $11$ polyominoes simulating an arbitrary Wang tile set.
+- [Post correspondence reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
+- [Tileability by rectangles, polyominoes and Wang tiles is linearly equivalent](tileability-by-rectangles-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
+- [Eleven polyominoes simulate Wang tilings](eleven-polyominoes-simulate-wang-tilings.md)
 
 ## Sources
 
-- Jed Yang, "Rectangular tileability and complementary tileability are undecidable", *European Journal of Combinatorics* 41, 2014, pp. 20–34, doi:[10.1016/j.ejc.2014.03.008](https://doi.org/10.1016/j.ejc.2014.03.008); read in arXiv:1212.3380v1 ([arXiv](https://arxiv.org/abs/1212.3380v1)), whose numbering is used: Theorem 1.2, Section 2 (definitions), Section 3 (Lemma 3.2 and Theorem 3.5, the bound of $19$ tiles) and the appendix on the geometric encoding of Wang tiles; Theorem 1.3 for the fixed-rectangle contrast.
+- Jed Yang, "Rectangular tileability and complementary tileability are undecidable", *European Journal of Combinatorics* 41, 2014, pp. 20–34, doi:[10.1016/j.ejc.2014.03.008](https://doi.org/10.1016/j.ejc.2014.03.008); Theorem 1.2, Section 2, Lemma 3.2 and Theorem 3.5 in arXiv:1212.3380v1 ([arXiv](https://arxiv.org/abs/1212.3380v1)); Theorem 1.3 for the fixed-rectangle contrast.
