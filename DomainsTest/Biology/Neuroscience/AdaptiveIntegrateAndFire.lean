@@ -16,7 +16,7 @@ import Domains.Biology.Neuroscience.AdaptiveIntegrateAndFire
 Witnesses for the declarations of `Domains.Biology.Neuroscience.AdaptiveIntegrateAndFire` with
 `F(v) = v²`, `a = b = 1` and the input `I ≡ 0` with `I* = 0`:
 
-* the setting `IsSetting` holds on `(0, 1)`;
+* the setting `IsSetting` holds;
 * the spiking zone is `{(v, w) | v > 1, w ≤ v}`: it does not contain `(1, 1)` and it contains
   `(2, 1)`;
 * the explicit Euler iterates with step `1/2` from `(2, 1)` at time `0` are `(7/2, 3/2)` at step
@@ -27,12 +27,11 @@ open Set Domains.Biology.Neuroscience.AdaptiveIntegrateAndFire
 
 namespace DomainsTest.Biology.Neuroscience.AdaptiveIntegrateAndFire
 
-example : IsSetting (fun v : ℝ => v ^ 2) 1 1 (fun _ => 0) 0 0 1 where
+example : IsSetting (fun v : ℝ => v ^ 2) 1 1 (fun _ => 0) 0 where
   F_spiking := isSpikingNonlinearity_sq
   a_nonneg := zero_le_one
   b_nonneg := zero_le_one
   I_continuous := continuous_const
-  I_ge _ _ := le_rfl
 
 example : ((1 : ℝ), (1 : ℝ)) ∉ spikingZone (fun v : ℝ => v ^ 2) 1 0 :=
   one_one_not_mem_spikingZone

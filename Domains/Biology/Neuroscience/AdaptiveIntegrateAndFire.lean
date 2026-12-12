@@ -29,7 +29,7 @@ which `(v, w)` is reset.
 ## Main definitions
 
 * `IsSpikingNonlinearity`, `HasQuadraticGrowth`, `IsSetting`: the assumptions on `F`, and the
-  setting of the results (the input `I ≥ I*` on `(τ₀, τ₁)`).
+  setting of the results (`a, b ≥ 0`, a continuous input `I`, a threshold `I*`).
 * `spikingZone`: the set `Z*(I*, b) = {(v, w) | v > v₊(I*, b), w ≤ b v}`, `v₊` being the largest
   zero of `F(v) - b v + I*` (no condition on `v` if there is none).
 * `IsSolution`: a solution on a time interval `[t₀, t₁)`.
@@ -44,8 +44,10 @@ which `(v, w)` is reset.
 ## References
 
 * J. Touboul, *On the simulation of nonlinear bidimensional spiking neuron models*, Neural
-  Computation 23 (2011), 1704–1742, <https://doi.org/10.1162/neco_a_00141>; arXiv:1008.1954,
-  <https://doi.org/10.48550/arXiv.1008.1954>: Sections 2, 3 and 5.
+  Computation 23 (2011), 1704–1742, <https://doi.org/10.1162/neco_a_00141>; the open copy is
+  arXiv:1008.1954v2, <https://doi.org/10.48550/arXiv.1008.1954>, whose numbering is used:
+  assumptions (A1) and (A2) and the remark on the quadratic model in Section 1, Definition 1 and
+  Lemma 1 (the explicit Euler scheme) in Section 2.1.
 -/
 
 @[expose] public section
@@ -58,7 +60,7 @@ open Set Filter Topology
 most `0` as `x → -∞` (for convex `F` the limit exists), and `F(v) ≥ α v^{1 + ε}` for large `v`, for
 some `α, ε > 0`.
 
-Source: Touboul (2011), Section 2. -/
+Source: Touboul (arXiv:1008.1954v2), Section 1, assumptions (A1) and (A2). -/
 structure IsSpikingNonlinearity (F : ℝ → ℝ) : Prop where
   /-- `F` is `C³`. -/
   contDiff : ContDiff ℝ 3 F
@@ -69,18 +71,18 @@ structure IsSpikingNonlinearity (F : ℝ → ℝ) : Prop where
   /-- `F(v) ≥ α v^{1 + ε}` for large `v`, for some `α, ε > 0`. -/
   growth : ∃ α ε V : ℝ, 0 < α ∧ 0 < ε ∧ ∀ v ≥ V, α * v ^ (1 + ε) ≤ F v
 
-/-- The **quadratic growth** `F(v) ≥ α v^{2 + ε}` for large `v`, for some `α, ε > 0`, under which
-the adaptation variable stays bounded at the blow-up time.
+/-- The **quadratic growth** `F(v) ≥ α v^{2 + ε}` for large `v`, for some `α, ε > 0`.
 
-Source: Touboul (2011), Section 3. -/
+Source: Touboul (arXiv:1008.1954v2), Section 1 (the remark on the quadratic model). -/
 def HasQuadraticGrowth (F : ℝ → ℝ) : Prop :=
   ∃ α ε V : ℝ, 0 < α ∧ 0 < ε ∧ ∀ v ≥ V, α * v ^ (2 + ε) ≤ F v
 
 /-- The **setting** of the results: a nonlinearity `F` satisfying the assumptions, `a, b ≥ 0`, a
-continuous input `I` and a threshold `I*` with `I(t) ≥ I*` on `(τ₀, τ₁)`.
+continuous input `I` and a threshold `I*`. The results assume `I ≥ I*` on the time interval of
+the solution, or at the iteration times.
 
-Source: Touboul (2011), Sections 2 and 3. -/
-structure IsSetting (F : ℝ → ℝ) (a b : ℝ) (I : ℝ → ℝ) (Istar τ₀ τ₁ : ℝ) : Prop where
+Source: Touboul (arXiv:1008.1954v2), Section 1 (assumptions (A1) and (A2)) and Section 2. -/
+structure IsSetting (F : ℝ → ℝ) (a b : ℝ) (I : ℝ → ℝ) (Istar : ℝ) : Prop where
   /-- `F` satisfies the assumptions on the nonlinearity. -/
   F_spiking : IsSpikingNonlinearity F
   /-- `a ≥ 0`. -/
@@ -89,22 +91,21 @@ structure IsSetting (F : ℝ → ℝ) (a b : ℝ) (I : ℝ → ℝ) (Istar τ₀
   b_nonneg : 0 ≤ b
   /-- The input is continuous. -/
   I_continuous : Continuous I
-  /-- `I(t) ≥ I*` on `(τ₀, τ₁)`. -/
-  I_ge : ∀ t ∈ Ioo τ₀ τ₁, Istar ≤ I t
 
 /-- The **spiking zone** `Z*(I*, b) = {(v, w) | v > v₊(I*, b), w ≤ b v}`, where `v₊(I*, b)` is the
 largest zero of `F(v) - b v + I*` (the abscissa of the largest fixed point of the system with the
 constant input `I*`; there is no condition on `v` if there is no zero). The inequality `v > v₊` is
 strict.
 
-Source: Touboul (2011), Section 3, Definition 1 (corrected as on the page). -/
+Source: Touboul (arXiv:1008.1954v2), Section 2.1, Definition 1 (the strict inequality `v > v₊`
+corrects the source, which allows `v = v₊`). -/
 def spikingZone (F : ℝ → ℝ) (b Istar : ℝ) : Set (ℝ × ℝ) :=
   {x | x.2 ≤ b * x.1 ∧ ∀ u : ℝ, F u - b * u + Istar = 0 → u < x.1}
 
 /-- A **solution** `(v, w)` of the system with the input `I` on the time interval `[t₀, t₁)`: `v`
 and `w` are continuous there and have the right derivatives `F(v) - w + I(t)` and `a (b v - w)`.
 
-Source: Touboul (2011), Section 2. -/
+Source: Touboul (arXiv:1008.1954v2), Section 1. -/
 def IsSolution (F : ℝ → ℝ) (a b : ℝ) (I : ℝ → ℝ) (t₀ t₁ : ℝ) (v w : ℝ → ℝ) : Prop :=
   ContinuousOn v (Ico t₀ t₁) ∧ ContinuousOn w (Ico t₀ t₁) ∧
     ∀ t ∈ Ico t₀ t₁, HasDerivWithinAt v (F (v t) - w t + I t) (Ici t) t ∧
@@ -114,7 +115,7 @@ def IsSolution (F : ℝ → ℝ) (a b : ℝ) (I : ℝ → ℝ) (t₀ t₁ : ℝ)
 state `x₀` at the time `t₀`: `v_{n+1} = v_n + τ (F(v_n) - w_n + I(t₀ + n τ))` and
 `w_{n+1} = w_n + τ a (b v_n - w_n)`.
 
-Source: Touboul (2011), Section 3 (explicit Euler scheme). -/
+Source: Touboul (arXiv:1008.1954v2), Section 2.1 (the explicit Euler scheme of Lemma 1). -/
 noncomputable def euler (F : ℝ → ℝ) (a b : ℝ) (I : ℝ → ℝ) (τ t₀ : ℝ) (x₀ : ℝ × ℝ) :
     ℕ → ℝ × ℝ
   | 0 => x₀
@@ -126,7 +127,7 @@ noncomputable def euler (F : ℝ → ℝ) (a b : ℝ) (I : ℝ → ℝ) (τ t₀
 
 /-- The quadratic nonlinearity `F(v) = v²` satisfies the assumptions on `F`.
 
-Source: Touboul (2011), Section 2 (derived here). -/
+Source: Touboul (arXiv:1008.1954v2), Section 1 (derived here). -/
 theorem isSpikingNonlinearity_sq : IsSpikingNonlinearity (fun v : ℝ => v ^ 2) where
   contDiff := contDiff_id.pow 2
   strictConvexOn := Even.strictConvexOn_pow (by norm_num) (by norm_num)
@@ -146,7 +147,7 @@ theorem isSpikingNonlinearity_sq : IsSpikingNonlinearity (fun v : ℝ => v ^ 2) 
 /-- For `F(v) = v²`, `b = 1` and `I* = 0`, the point `(1, 1)` is not in the spiking zone: `1` is
 the largest zero `v₊` of `F(v) - v`, and `v > v₊` is strict.
 
-Source: Touboul (2011), Section 3 (the example of the page). -/
+Source: Touboul (arXiv:1008.1954v2), Section 2.1 (the example of the page). -/
 theorem one_one_not_mem_spikingZone :
     ((1 : ℝ), (1 : ℝ)) ∉ spikingZone (fun v : ℝ => v ^ 2) 1 0 := by
   intro h
@@ -155,7 +156,7 @@ theorem one_one_not_mem_spikingZone :
 
 /-- For `F(v) = v²`, `b = 1` and `I* = 0`, the point `(2, 1)` is in the spiking zone.
 
-Source: Touboul (2011), Section 3 (derived here). -/
+Source: Touboul (arXiv:1008.1954v2), Section 2.1 (derived here). -/
 theorem two_one_mem_spikingZone :
     ((2 : ℝ), (1 : ℝ)) ∈ spikingZone (fun v : ℝ => v ^ 2) 1 0 := by
   refine ⟨by norm_num, fun u hu => ?_⟩
