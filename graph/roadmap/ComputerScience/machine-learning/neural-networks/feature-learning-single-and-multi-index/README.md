@@ -1,6 +1,6 @@
 # Feature learning in single- and multi-index models
 
-Feature learning beyond fixed kernels in high-dimensional single- and multi-index models: Gaussian Hermite expansions and the Mehler inner-product identity, the Ben Arous–Gheissari–Jagannath information exponent $k^*$ and online spherical SGD sample-complexity thresholds, equator-escape difference inequalities, correlational statistical query lower bounds, the Abbe–Boix-Adserà–Misiakiewicz merged-staircase property (MSP) and leap complexity with saddle-to-saddle dynamics, and the Ba–Erdogdu–Suzuki–Wang–Wu–Yang one-step gradient rank-one feature spike and separation from fixed kernels.
+Feature learning beyond fixed kernels in high-dimensional single- and multi-index models: Gaussian Hermite expansions and the Mehler inner-product identity, the Ben Arous–Gheissari–Jagannath information exponent $k^*$ and online spherical SGD sample-complexity thresholds, equator-escape difference inequalities, correlational statistical query lower bounds, the Abbe–Boix-Adserà–Misiakiewicz merged-staircase property (MSP) and leap complexity with saddle-to-saddle dynamics, the Ba–Erdogdu–Suzuki–Wang–Wu–Yang one-step gradient rank-one feature spike and separation from fixed kernels, and the Damian–Lee–Soltanolkotabi one-step training of two-layer ReLU networks that learns low-dimensional polynomials.
 
 - [Single-index regression model and link function](single-index-model-and-link-function.md)
 - [Hermite expansion and information exponent of a link function](hermite-expansion-and-information-exponent.md)
@@ -20,4 +20,9 @@ Feature learning beyond fixed kernels in high-dimensional single- and multi-inde
 - [Rank-one spike in the first-layer one-step gradient update](one-step-gradient-rank-one-spike.md)
 - [Gaussian equivalence and large-step feature learning after one gradient step](one-step-gd-lazy-vs-feature-learning-phase-transition.md)
 - [Fixed-kernel lower bound for high-dimensional spherical targets](fixed-kernel-lower-bound-for-single-index-models.md)
-- [Multi-index representation learning separates gradient-trained networks from fixed kernels](representation-learning-quadratic-multi-index-separation.md)
+- [One-step feature training of a two-layer ReLU network](one-step-feature-training-of-two-layer-relu-networks.md)
+- [One gradient step aligns ReLU features with the expected Hessian](one-gradient-step-aligns-relu-features-with-expected-hessian.md)
+- [Random ReLU features with Gaussian bias represent monomials on |x| ≤ 1](random-relu-features-with-gaussian-bias-represent-monomials.md)
+- [One-step ReLU features cover the symmetric tensors of the principal subspace](one-step-relu-features-cover-principal-subspace-tensors.md)
+- [After one gradient step, a small-norm second layer fits the target on the sample](small-norm-second-layer-fits-target-after-one-step.md)
+- [One-step-trained two-layer ReLU networks learn low-dimensional polynomials from about d²r + dr^p samples](one-step-trained-relu-networks-learn-low-dimensional-polynomials.md)
