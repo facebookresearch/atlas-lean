@@ -37,8 +37,12 @@ direction to the max-margin direction: Theorem 3 of Soudry, Hoffer, Nacson, Guna
 ## Main statements
 
 * `exists_norm_smul_gdGenFrom_sub_le_log_log`: `(a γ) • w t = log t • u₀ + O(log log t)`.
-* `eventually_ne_zero_and_tendsto_normalize_gdGenFrom`: `w t ≠ 0` from some step on, and
-  `w t / ‖w t‖ → u₀`.
+* `eventually_ne_zero_and_tendsto_normalize_gdGenFrom`: `w t ≠ 0` from some step on,
+  `‖w t‖ → ∞`, and `w t / ‖w t‖ → u₀`.
+* `exists_norm_normalize_gdGenFrom_sub_le_log_log`: `‖w t / ‖w t‖ - u₀‖ = O(log log t / log t)`.
+* `exists_norm_smul_gdGenFrom_sub_le_of_pos_dual` and
+  `exists_norm_normalize_gdGenFrom_sub_le_of_pos_dual`: when every support vector has positive
+  dual weight, the remainder is bounded and `‖w t / ‖w t‖ - u₀‖ = O(1 / log t)`.
 
 ## Proof outline
 
@@ -1864,6 +1868,140 @@ theorem eventually_ne_zero_and_tendsto_normalize_gdGenFrom [FiniteDimensional �
     by_cases hG : ‖gdGenFrom φ' z η w₀ t‖ = 0
     · simp [hG]
     · field_simp
+
+
+/-- **Bounded remainder when every support vector has positive dual weight.** Under the
+hypotheses of `exists_norm_smul_gdGenFrom_sub_le_log_log`, let `α` be dual weights of the
+max-margin direction `u₀`: `α i ≥ 0`, `u₀ = -∑ i, α i • z i`, `α i = 0` off the support vectors,
+and `α i > 0` on every support vector. Then there is `D` with
+`‖(a · margin z u₀) • w t - log t • u₀‖ ≤ D` for every `t ≥ 1`.
+
+Soudry et al. (2018), Theorem 3, under the source's condition that the support vectors have
+positive dual weights (which the source shows holds for almost every dataset); the statement
+in the variable `s = -u` is derived here. -/
+theorem exists_norm_smul_gdGenFrom_sub_le_of_pos_dual [FiniteDimensional ℝ V] (z : Fin n → V)
+    {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ} (h : IsSmoothTailLoss φ φ' β c a μp μm up um)
+    (hsep : Separable z) {L : ℝ} (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2)
+    (w₀ : V) {η : ℝ} (hη : 0 < η) (hηβ : η * β * L < 2) {u₀ : V} (hu₀ : IsMaxMarginDir z u₀)
+    {α : Fin n → ℝ} (hα : ∀ i, 0 ≤ α i) (hrep : u₀ = -∑ i, α i • z i)
+    (hsl : ∀ i, α i * (-⟪u₀, z i⟫ - margin z u₀) = 0)
+    (hpos : ∀ i, IsSupportVector z u₀ i → 0 < α i) :
+    ∃ D : ℝ, ∀ t : ℕ, 1 ≤ t →
+      ‖(a * margin z u₀) • gdGenFrom φ' z η w₀ t - Real.log (t : ℝ) • u₀‖ ≤ D := by
+  obtain ⟨T, C, _, hC⟩ := exists_rem_bound z h hsep hL w₀ hη hηβ hu₀ hα hrep hsl (v := 0)
+    (fun i _ => inner_zero_left _) (fun i hi h0 => absurd h0 (hpos i hi).ne')
+  obtain ⟨D, hD⟩ := exists_bound_of_eventually
+    (fun t => ‖(a * margin z u₀) • gdGenFrom φ' z η w₀ t - Real.log (t : ℝ) • u₀‖) T C
+    (fun t ht => by
+      have := hC t ht
+      simpa using this)
+  exact ⟨D, fun t _ => hD t⟩
+
+/-- From a remainder bound to a direction bound: if `‖u₀‖ = 1`, `k > 0`, `s > 0` and
+`‖k • w - s • u₀‖ ≤ e ≤ s / 2`, then `w ≠ 0` and `‖‖w‖⁻¹ • w - u₀‖ ≤ 2 e / s`. -/
+private theorem norm_normalize_sub_le {w u₀ : V} (hu : ‖u₀‖ = 1) {k s e : ℝ} (hk : 0 < k)
+    (hs : 0 < s) (he : ‖k • w - s • u₀‖ ≤ e) (hes : e ≤ s / 2) :
+    w ≠ 0 ∧ ‖‖w‖⁻¹ • w - u₀‖ ≤ 2 * e / s := by
+  set x : V := (k / s) • w with hx
+  have hxu : ‖x - u₀‖ ≤ e / s := by
+    have e1 : x - u₀ = s⁻¹ • (k • w - s • u₀) := by
+      rw [hx, smul_sub, smul_smul, smul_smul, inv_mul_cancel₀ hs.ne', one_smul, div_eq_inv_mul]
+    rw [e1, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hs), div_eq_inv_mul]
+    exact mul_le_mul_of_nonneg_left he (inv_nonneg.mpr hs.le)
+  have hes' : e / s ≤ 1 / 2 := by
+    rw [div_le_iff₀ hs]
+    linarith
+  have hnx : |‖x‖ - 1| ≤ e / s := by
+    have := abs_norm_sub_norm_le x u₀
+    rw [hu] at this
+    linarith
+  have hx0 : 1 / 2 ≤ ‖x‖ := by
+    have := (abs_le.mp hnx).1
+    linarith
+  have hxpos : 0 < ‖x‖ := by linarith
+  have hw0 : w ≠ 0 := by
+    intro hw
+    rw [hx, hw, smul_zero, norm_zero] at hxpos
+    exact lt_irrefl 0 hxpos
+  refine ⟨hw0, ?_⟩
+  have hks : 0 < k / s := div_pos hk hs
+  have hnorm : ‖x‖⁻¹ • x = ‖w‖⁻¹ • w := by
+    have hwpos : 0 < ‖w‖ := norm_pos_iff.mpr hw0
+    rw [hx, norm_smul, Real.norm_eq_abs, abs_of_pos hks, smul_smul]
+    congr 1
+    field_simp
+  have hsplit : ‖‖x‖⁻¹ • x - x‖ = |1 - ‖x‖| := by
+    have e2 : ‖x‖⁻¹ • x - x = (‖x‖⁻¹ - 1) • x := by rw [sub_smul, one_smul]
+    have e3 : ‖x‖⁻¹ - 1 = (1 - ‖x‖) / ‖x‖ := by field_simp
+    rw [e2, norm_smul, Real.norm_eq_abs, e3, abs_div, abs_norm, div_mul_cancel₀ _ hxpos.ne']
+  rw [← hnorm]
+  calc ‖‖x‖⁻¹ • x - u₀‖ = ‖(‖x‖⁻¹ • x - x) + (x - u₀)‖ := by rw [sub_add_sub_cancel]
+    _ ≤ ‖‖x‖⁻¹ • x - x‖ + ‖x - u₀‖ := norm_add_le _ _
+    _ ≤ e / s + e / s := by
+        rw [hsplit, abs_sub_comm]
+        exact add_le_add hnx hxu
+    _ = 2 * e / s := by ring
+
+/-- **Rate of directional convergence, every separable dataset.** Under the hypotheses of
+`eventually_ne_zero_and_tendsto_normalize_gdGenFrom`, there is `C` with
+`‖w t / ‖w t‖ - u₀‖ ≤ C (1 + log (log t)) / log t` for all large `t`.
+
+Derived here from `exists_norm_smul_gdGenFrom_sub_le_log_log`; Soudry et al. (2018) give the rate
+`O(1 / log t)` only under the condition of `exists_norm_normalize_gdGenFrom_sub_le_of_pos_dual`. -/
+theorem exists_norm_normalize_gdGenFrom_sub_le_log_log [FiniteDimensional ℝ V] (z : Fin n → V)
+    {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ} (h : IsSmoothTailLoss φ φ' β c a μp μm up um)
+    (hsep : Separable z) {L : ℝ} (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2)
+    (w₀ : V) {η : ℝ} (hη : 0 < η) (hηβ : η * β * L < 2) {u₀ : V} (hu₀ : IsMaxMarginDir z u₀) :
+    ∃ C : ℝ, ∀ᶠ t : ℕ in atTop,
+      ‖‖gdGenFrom φ' z η w₀ t‖⁻¹ • gdGenFrom φ' z η w₀ t - u₀‖
+        ≤ C * (1 + Real.log (Real.log (t : ℝ))) / Real.log (t : ℝ) := by
+  obtain ⟨D, hD⟩ := exists_norm_smul_gdGenFrom_sub_le_log_log z h hsep hL w₀ hη hηβ hu₀
+  obtain ⟨_, ha, _, _, _, _, _, _⟩ := h.tail
+  obtain ⟨v₁, hv1, hvpos⟩ := exists_pos_margin z hsep
+  have hk0 : 0 < a * margin z u₀ := mul_pos ha (lt_of_lt_of_le hvpos (hu₀.2 v₁ hv1))
+  have hlogt := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hg := (tendsto_one_add_log_div.comp hlogt).const_mul D
+  rw [mul_zero] at hg
+  refine ⟨2 * D, ?_⟩
+  have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
+  filter_upwards [eventually_ge_atTop 3, hg.eventually (gt_mem_nhds hhalf)] with t ht hsmall
+  have h3 : (3 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
+  have hl0 : 0 < Real.log (t : ℝ) := by linarith [one_lt_log_of_three_le h3]
+  simp only [Function.comp] at hsmall
+  rw [← mul_div_assoc, div_lt_iff₀ hl0] at hsmall
+  have := (norm_normalize_sub_le hu₀.1 hk0 hl0 (hD t ht) (by linarith)).2
+  rw [mul_assoc]
+  exact this
+
+/-- **Rate `O(1 / log t)` when every support vector has positive dual weight.** Under the
+hypotheses of `exists_norm_smul_gdGenFrom_sub_le_of_pos_dual`, there is `C` with
+`‖w t / ‖w t‖ - u₀‖ ≤ C / log t` for all large `t`.
+
+Soudry et al. (2018), Theorem 3 (the `O(1 / log t)` convergence in direction), under the
+source's condition that the support vectors have positive dual weights; derived here from the
+bounded remainder. -/
+theorem exists_norm_normalize_gdGenFrom_sub_le_of_pos_dual [FiniteDimensional ℝ V]
+    (z : Fin n → V) {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ}
+    (h : IsSmoothTailLoss φ φ' β c a μp μm up um) (hsep : Separable z) {L : ℝ}
+    (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2) (w₀ : V) {η : ℝ} (hη : 0 < η)
+    (hηβ : η * β * L < 2) {u₀ : V} (hu₀ : IsMaxMarginDir z u₀) {α : Fin n → ℝ}
+    (hα : ∀ i, 0 ≤ α i) (hrep : u₀ = -∑ i, α i • z i)
+    (hsl : ∀ i, α i * (-⟪u₀, z i⟫ - margin z u₀) = 0)
+    (hpos : ∀ i, IsSupportVector z u₀ i → 0 < α i) :
+    ∃ C : ℝ, ∀ᶠ t : ℕ in atTop,
+      ‖‖gdGenFrom φ' z η w₀ t‖⁻¹ • gdGenFrom φ' z η w₀ t - u₀‖ ≤ C / Real.log (t : ℝ) := by
+  obtain ⟨D, hD⟩ := exists_norm_smul_gdGenFrom_sub_le_of_pos_dual z h hsep hL w₀ hη hηβ hu₀
+    hα hrep hsl hpos
+  obtain ⟨_, ha, _, _, _, _, _, _⟩ := h.tail
+  obtain ⟨v₁, hv1, hvpos⟩ := exists_pos_margin z hsep
+  have hk0 : 0 < a * margin z u₀ := mul_pos ha (lt_of_lt_of_le hvpos (hu₀.2 v₁ hv1))
+  have hlogt := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  refine ⟨2 * D, ?_⟩
+  filter_upwards [eventually_ge_atTop 3, hlogt.eventually_ge_atTop (2 * D)] with t ht hbig
+  have h3 : (3 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
+  have hl0 : 0 < Real.log (t : ℝ) := by linarith [one_lt_log_of_three_le h3]
+  simp only [Function.comp] at hbig
+  exact (norm_normalize_sub_le hu₀.1 hk0 hl0 (hD t (by omega)) (by linarith)).2
 
 end
 
