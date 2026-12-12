@@ -60,17 +60,17 @@ example : ¬ TransverseSolution gas light 5 1 pol := by
 
 example (k : ℂ) : TransverseSolution gas light 3 k pol ↔ k = 0 := by
   rw [transverseSolution_iff gas light (by norm_num) _ pol_ne,
-    propagating_roots gas light (ω := 3) (by rw [plasma]) k, plasma]
+    propagating_roots gas light (ν := 3) (by rw [plasma]) k, plasma]
   norm_num
 
 example : wave 2 (-I) 1 0 1 = Real.exp (-1) := by
   simpa [wave] using imaginary_wave 2 (-1) 1 0 1
 
 example : ¬ ∃ M : ℝ, ∀ t z, 0 < z → |wave 2 I I t z| ≤ M := by
-  have h := (bounded_evanescent_branch (ω := 2) (b := 1) (by norm_num) (by norm_num) I_ne_zero).2
+  have h := (bounded_evanescent_branch (ν := 2) (b := 1) (by norm_num) (by norm_num) I_ne_zero).2
   simpa using h.not.mpr (by norm_num)
 
 example : HasDerivAt (fun k : ℝ => Real.sqrt (9 + 4 * k ^ 2)) (-(8 / 5)) (-2) := by
-  have h := propagating_velocities gas light (ω := 5) (k := -2) (by norm_num) (by norm_num)
+  have h := propagating_velocities gas light (ν := 5) (k := -2) (by norm_num) (by norm_num)
     (by rw [plasma]; norm_num [light])
   convert h.2.1 using 1 <;> norm_num [plasma, light]
