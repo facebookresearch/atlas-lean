@@ -8,14 +8,31 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Topology.Order.LeftRightLim
 import Mathlib.Tactic.Ring
 
-/-! # Persuasion mechanisms for a privately informed receiver -/
+/-!
+# Persuasion mechanisms for a privately informed receiver
+
+The persuasion model of Kolotilin, Mylovanov, Zapechelnyuk and Li: a sender designs a mechanism
+that recommends an action to a receiver who has private information about her type, and the
+notions defined on it (`persuasionMechanism`).
+
+## Implementation notes
+
+The definitions were stated in `WantedExt` with `persuasionMechanism` wanted; they keep their
+namespace, so that every declaration keeps its full name and its page stays linked, and those
+without a docstring there stay without one (`nolint docBlame`). `persuasionMechanism` gives each
+component the value its defining equation in `Defines` fixes.
+
+## References
+
+* A. Kolotilin, T. Mylovanov, A. Zapechelnyuk and M. Li, *Persuasion of a privately informed
+  receiver*, Econometrica 85 (2017), 1949–1964, §§2.1–2.3 and §§3.1–3.2.
+-/
 
 @[expose] public section
 
@@ -35,18 +52,25 @@ structure Setup where
   weightMeasurable : Measurable ρ
   weightBounded : ∃ C : ℝ, ∀ r : I, |ρ r| ≤ C
 
+attribute [nolint docBlame] Setup Setup.F Setup.G Setup.ρ
+
+@[nolint docBlame]
 abbrev Mechanism := {π : I × I → I // Measurable π}
 
+@[nolint docBlame]
 abbrev Experiment := {μ : Kernel I I // IsMarkovKernel μ}
 
+@[nolint docBlame]
 def deviationUtility (F : Measure I) (π : Mechanism)
     (r rhat : I) (a₀ a₁ : Fin 2) : ℝ :=
   ∫ ω, ((a₀.val : ℝ) * (1 - (π.val (ω, rhat) : ℝ)) +
     (a₁.val : ℝ) * (π.val (ω, rhat) : ℝ)) * ((ω : ℝ) - (r : ℝ)) ∂F
 
+@[nolint docBlame]
 def interimAction (F : Measure I) (π : Mechanism) (rhat : I) : ℝ :=
   ∫ ω, (π.val (ω, rhat) : ℝ) ∂F
 
+@[nolint docBlame]
 def interimStateAction (F : Measure I) (π : Mechanism) (rhat : I) : ℝ :=
   ∫ ω, (ω : ℝ) * (π.val (ω, rhat) : ℝ) ∂F
 
@@ -95,6 +119,18 @@ structure PersuasionDefinitions where
   fullDisclosureUtility : I → ℝ
   noDisclosureUtility : I → ℝ
 
+attribute [nolint docBlame] PersuasionDefinitions PersuasionDefinitions.stateTypeLaw
+  PersuasionDefinitions.stateMean PersuasionDefinitions.receiverUtility
+  PersuasionDefinitions.senderUtility PersuasionDefinitions.mechanisms
+  PersuasionDefinitions.deviationUtility PersuasionDefinitions.interimUtility
+  PersuasionDefinitions.interimAction PersuasionDefinitions.interimStateAction
+  PersuasionDefinitions.IncentiveCompatible PersuasionDefinitions.Implementable
+  PersuasionDefinitions.experiments PersuasionDefinitions.Direct PersuasionDefinitions.messageCDF
+  PersuasionDefinitions.messageCDFLeft PersuasionDefinitions.EquivalentToExperiment
+  PersuasionDefinitions.ImplementableByExperiment PersuasionDefinitions.fullDisclosureUtility
+  PersuasionDefinitions.noDisclosureUtility
+
+@[nolint docBlame]
 structure Defines (S : Setup) (d : PersuasionDefinitions) : Prop where
   stateTypeLaw_eq : d.stateTypeLaw = S.F.prod S.G
   stateMean_eq : d.stateMean = ∫ ω, (ω : ℝ) ∂S.F
@@ -164,7 +200,43 @@ Source: A. Kolotilin, T. Mylovanov, A. Zapechelnyuk and M. Li,
 "Persuasion of a privately informed receiver", *Econometrica* 85(6) (2017), 1949–1964,
 https://doi.org/10.3982/ECTA13251, §§2.1–2.3 and §§3.1–3.2.
 -/
-def_wanted persuasionMechanism (S : Setup) : {d : PersuasionDefinitions // Defines S d}
+def persuasionMechanism (S : Setup) : {d : PersuasionDefinitions // Defines S d} :=
+  let u : I → I → Fin 2 → ℝ := fun ω r a => (a.val : ℝ) * ((ω : ℝ) - (r : ℝ))
+  let utility : Mechanism → I → ℝ := fun π r => deviationUtility S.F π r r 0 1
+  let ic : Mechanism → Prop := fun π => ∀ (r rhat : I) (a₀ a₁ : Fin 2),
+    deviationUtility S.F π r rhat a₀ a₁ ≤ utility π r
+  let direct : Experiment → Prop := fun μ =>
+    condExp (MeasurableSpace.comap (Prod.snd : I × I → I) inferInstance)
+      (S.F.compProd μ.val) (fun x : I × I => (x.1 : ℝ)) =ᵐ[S.F.compProd μ.val]
+        (fun x : I × I => (x.2 : ℝ))
+  let cdfOf : Experiment → I → ℝ → ℝ := fun μ ω r =>
+    cdf ((μ.val ω).map (Subtype.val : I → ℝ)) r
+  let equivalent : Mechanism → Prop := fun π =>
+    ∃ μ : Experiment, direct μ ∧ ∀ ω r : I,
+      1 - cdfOf μ ω (r : ℝ) ≤ (π.val (ω, r) : ℝ) ∧
+        (π.val (ω, r) : ℝ) ≤ 1 - Function.leftLim (cdfOf μ ω) (r : ℝ)
+  ⟨{ stateTypeLaw := S.F.prod S.G
+     stateMean := ∫ ω, (ω : ℝ) ∂S.F
+     receiverUtility := u
+     senderUtility := fun ω r a => (a.val : ℝ) + S.ρ r * u ω r a
+     mechanisms := {π | Measurable π}
+     deviationUtility := deviationUtility S.F
+     interimUtility := utility
+     interimAction := interimAction S.F
+     interimStateAction := interimStateAction S.F
+     IncentiveCompatible := ic
+     Implementable := fun U q => ∃ π : Mechanism, ic π ∧ U = utility π ∧ q = interimAction S.F π
+     experiments := {μ | IsMarkovKernel μ}
+     Direct := direct
+     messageCDF := cdfOf
+     messageCDFLeft := fun μ ω r => Function.leftLim (cdfOf μ ω) r
+     EquivalentToExperiment := equivalent
+     ImplementableByExperiment := fun U q =>
+       ∃ π : Mechanism, ic π ∧ U = utility π ∧ q = interimAction S.F π ∧ equivalent π
+     fullDisclosureUtility := fun r => ∫ ω in Icc r 1, ((ω : ℝ) - (r : ℝ)) ∂S.F
+     noDisclosureUtility := fun r => max ((∫ ω, (ω : ℝ) ∂S.F) - (r : ℝ)) 0 },
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+      rfl⟩⟩
 
 theorem PersuasionDefinitions.obedientDeviationUtility_eq (S : Setup)
     (D : {d : PersuasionDefinitions // Defines S d}) (π : Mechanism) (r rhat : I) :
