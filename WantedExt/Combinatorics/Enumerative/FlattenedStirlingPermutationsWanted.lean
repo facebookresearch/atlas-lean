@@ -46,7 +46,6 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import MathlibExt.Combinatorics.Enumerative.DowlingExponentialGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.FlattenedPermutationRunRecurrence
-public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingCount
 public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTwoRuns
 public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTypeBBijection
 public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTypeBRuns
