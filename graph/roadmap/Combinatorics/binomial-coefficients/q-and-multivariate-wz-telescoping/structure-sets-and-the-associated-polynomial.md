@@ -13,7 +13,9 @@ $$
 
 with $P$ a polynomial and integer coefficients $a_p, \mathbf{b}_p, u_q, \mathbf{v}_q$, and let $F_t$ be the function it defines on its domain $D_t$, where $m = r + 1$.
 
-**Definition (Wegschaider, Definition 2.7 and the paragraph before it).** A **structure set** for $t$ is a finite nonempty set $\mathcal{S} \subset \mathbb{Z}^m$ of shifts. The term $F_t$ satisfies a **$\mathbf{k}$-free recurrence** over $\mathcal{S}$ when there are polynomials $a_{i, \mathbf{j}}(n, \boldsymbol{\lambda})$, indexed by $(i, \mathbf{j}) \in \mathcal{S}$ and not all zero, with
+**Definition (Wegschaider, Definition 2.6).** A **structure set** for $t$ is a finite nonempty set $\mathcal{S} \subset \mathbb{Z}^m$ of shifts, where $m$ is the number of hypergeometric variables.
+
+**Definition (Wegschaider, Definition 2.7).** The term $F_t$ satisfies a **$\mathbf{k}$-free recurrence** over $\mathcal{S}$ when there are polynomials $a_{i, \mathbf{j}}(n, \boldsymbol{\lambda})$, indexed by $(i, \mathbf{j}) \in \mathcal{S}$ and not all zero, with
 
 $$
 \sum_{(i, \mathbf{j}) \in \mathcal{S}} a_{i, \mathbf{j}}(n, \boldsymbol{\lambda})\,
@@ -33,15 +35,20 @@ $$
 
 where $\tilde{i} = \max_{(i, \mathbf{j}) \in \mathcal{S}} i$ and $\tilde{j}_s = \max_{(i, \mathbf{j}) \in \mathcal{S}} j_s$, and the exponents are rising factorials.
 
-**Theorem (Wegschaider, Theorem 2.11).** For a proper hypergeometric term $t$ and a structure set $\mathcal{S}$ for $t$, the rational equation $\sum_{(i, \mathbf{j}) \in \mathcal{S}} a_{i, \mathbf{j}}(n) R_{t, i, \mathbf{j}} = 0$, where $R_{t, i, \mathbf{j}}$ is the ratio of the shifted term to the term, is equivalent to the polynomial equation $P_{t, \mathcal{S}} = 0$.
+## Remarks
+
+The source's claims beyond the statement above. Theorem 2.11 of the thesis reads: for a proper hypergeometric term $t$ and a structure set $\mathcal{S}$ for $t$, "the rational equation $\sum_{(i,j)\in S} a_{i,j}(n) R_{t,i,j} = 0$ is equivalent to the polynomial equation $P_{t,S} = 0$", where $R_{t, i, \mathbf{j}}$ is the ratio of the shifted term to the term. That is the reason the definitions above are the ones to make, and it is what the next paragraph describes; it is a result of its own and is not stated by this page.
 
 Clearing denominators is what makes the search finite: $P_{t, \mathcal{S}} = 0$ is a polynomial identity in $\mathbf{k}$ whose coefficients are linear in the unknowns $a_{i, \mathbf{j}}(n)$, so equating the coefficients of the monomials in $\mathbf{k}$ gives a finite homogeneous linear system over the field of rational functions in $n$. Its nontrivial solutions are exactly the $\mathbf{k}$-free recurrences supported on $\mathcal{S}$, and the system's shape, the number of unknowns against the number of equations, is what the choice of $\mathcal{S}$ governs.
 
 ## Depends on
 
 - [Proper hypergeometric terms](../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md)
-- [Sister Celine's theorem on k-free recurrences for proper hypergeometric terms](../wilf-zeilberger-creative-telescoping/sister-celine-k-free-recurrence-existence.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
-- K. Wegschaider, *Computer Generated Proofs of Binomial Multi-Sum Identities*, Diploma Thesis, RISC, Johannes Kepler University Linz, May 1997, [PDF](http://www.risc.uni-linz.ac.at/people/ppaule/theses/msc_wegschaider.pdf), Section 2.2 (proper hypergeometric terms and structure sets), Definition 2.7, Definitions 2.9 and 2.10, and Theorem 2.11.
+- K. Wegschaider, *Computer Generated Proofs of Binomial Multi-Sum Identities*, Diploma Thesis, RISC, Johannes Kepler University Linz, May 1997, [PDF](http://www.risc.uni-linz.ac.at/people/ppaule/theses/msc_wegschaider.pdf), Section 2.2 (proper hypergeometric terms and structure sets), Definitions 2.6 and 2.7, Definitions 2.9 and 2.10, and Theorem 2.11.

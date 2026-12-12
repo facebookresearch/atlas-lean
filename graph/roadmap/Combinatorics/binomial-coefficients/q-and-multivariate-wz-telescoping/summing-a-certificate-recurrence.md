@@ -2,15 +2,32 @@
 
 A certificate recurrence annihilating the summand annihilates the sum, provided the summand is admissible and summable with respect to it: admissibility is the zone of zeros around the support that lets the delta parts telescope away, and summability is that the sums involved exist.
 
-Let $F(n, \mathbf{k})$ be defined on a set $D \subset \mathbb{Z}^{r+1}$, write $\mathrm{Supp}_F(n)$ for the support of $F(n, \cdot)$, let $N_F$ be the set of $n$ for which $F(n, \cdot)$ is considered, and let
+Let $F(n, \mathbf{k})$ be defined on a set $D \subset \mathbb{Z}^{r+1}$ and let
 
 $$
 P = \sum_{i=0}^{I} \sum_{\mathbf{j}} a_{i, \mathbf{j}}(n, \mathbf{k})\, N^i \mathbf{K}^{\mathbf{j}}
+\in R[n, \mathbf{k}]\langle N, \mathbf{K}\rangle
 $$
 
-be a recurrence operator with shifts $i \le I$ in $n$ and $\mathbf{j} \le \mathbf{J}$ in $\mathbf{k}$, and let $\mathrm{Summ}_{F, I, \mathbf{J}}(n)$ be the summation range over which the recurrence is summed.
+be a recurrence operator of order $I \in \mathbb{N}_0$ in $n$ and $\mathbf{J} \in \mathbb{N}_0^r$ in $\mathbf{k}$, the sum over $\mathbf{j}$ running over $\mathbf{0} \le \mathbf{j} \le \mathbf{J}$.
 
-**Definition (Wegschaider, Definition 3.4).** $F$ is **summable** with respect to $P$ when $n + 1 \in N_F$ for every $n \in N_F$ and all the sums $\sum_{\mathbf{k} \in \mathrm{Summ}_{F, I, \mathbf{J}}(n)} P\, F(n, \mathbf{k})$ exist; it is **admissible** with respect to $P$ when
+**Definition (Wegschaider, Definition 3.4).** The **range of $n$** is
+
+$$
+N_F = \{n \in \mathbb{Z} \mid \text{for every } i \in [0 \mathinner{.\,.} I] \text{ there is a } \mathbf{k} \text{ with } (n + i, \mathbf{k}) \in D\},
+$$
+
+and for $n \in N_F$ the **support** and the **summation range** of $F$ are
+
+$$
+\mathrm{Supp}_F(n) = \{\mathbf{k} \mid (n, \mathbf{k}) \in D \text{ and } F(n, \mathbf{k}) \ne 0\},
+$$
+
+$$
+\mathrm{Summ}_{F, I, \mathbf{J}}(n) = \{\mathbf{k} \mid (n + i, \mathbf{k} + \mathbf{j}) \in D \text{ for all } i \in [0 \mathinner{.\,.} I] \text{ and } \mathbf{0} \le \mathbf{j} \le \mathbf{J}\},
+$$
+
+so the summation range is exactly the set of $\mathbf{k}$ at which every shift the recurrence uses is defined. $F$ is **summable** with respect to $P$ when $n + 1 \in N_F$ for every $n \in N_F$ and all the sums $\sum_{\mathbf{k} \in \mathrm{Summ}_{F, I, \mathbf{J}}(n)} P\, F(n, \mathbf{k})$ exist; it is **admissible** with respect to $P$ when
 
 $$
 \mathrm{Supp}_F(n + i) - \mathbf{j} \subset \mathrm{Summ}_{F, I, \mathbf{J}}(n)
@@ -29,15 +46,26 @@ defined on $N_F$, is annihilated by the principal part $S_0(n, N) \in R[n]\langl
 
 This is what a $\mathbf{k}$-free recurrence by itself does not give: summing a $\mathbf{k}$-free recurrence yields the relation $\sum_i \bigl(\sum_{\mathbf{j}} a_{i, \mathbf{j}}(n)\bigr) f(n + i) = 0$, whose coefficients may all vanish, leaving no recurrence at all, whereas the principal part of a certificate recurrence is nontrivial by definition.
 
-**Theorem (Wegschaider, Theorem 3.6).** Let $F(n, \mathbf{k})$ be a proper hypergeometric function and let $S(n)$ be a summation range of the kind the source defines, which need not be the support of the summand. Then $\sum_{\mathbf{k} \in S(n)} F(n, \mathbf{k})$ satisfies a homogeneous linear recurrence relation with polynomial coefficients.
+**Theorem (Wegschaider, Theorem 3.6).** Let $F_t(n, \mathbf{k})$ be a proper hypergeometric function and let the summation range be a convex set
 
-Sums over a range other than the support, such as a simplicial range $0 \le k_1 \le k_2 \le n$, fall outside the standard framework: the recurrence can still be summed, but the result is usually inhomogeneous, and since telescoping removes only one summation sign the inhomogeneous parts are themselves sums. The theorem says that homogeneity can nonetheless be restored, by introducing a new parameter into the summand, often inside a factorial already present, so that the modified sum has standard boundary conditions.
+$$
+S(n) = \{\mathbf{k} \in \mathbb{Z}^r \mid f_i n + \mathbf{g}_i \cdot \mathbf{k} + h_i \ge 0 \text{ for } i \in [1 \mathinner{.\,.} M]\},
+$$
+
+with $M \in \mathbb{N}$, $f_i \in \mathbb{Z}$, $\mathbf{g}_i \in \mathbb{Z}^r$ and $h_i \in \mathbb{C}$, on which $F_t$ is well defined; it need not be the support of the summand. Then $\sum_{\mathbf{k} \in S(n)} F_t(n, \mathbf{k})$ satisfies a homogeneous linear recurrence relation with polynomial coefficients.
+
+Sums over a range other than the support, such as a simplicial range $0 \le k_1 \le k_2 \le n$, fall outside the standard framework: the recurrence can still be summed, but the result is usually inhomogeneous, and since telescoping removes only one summation sign the inhomogeneous parts are themselves sums. The theorem says that homogeneity can nonetheless be restored. The source's construction introduces a parameter $\varepsilon$: every numerator factorial of $t$ that would be a factorial of a nonpositive integer somewhere is shifted by $\varepsilon$, the term is multiplied by $\prod_{i=1}^{M} \Gamma(f_i n + \mathbf{g}_i \cdot \mathbf{k} + h_i + \varepsilon + 1)/\Gamma(f_i n + \mathbf{g}_i \cdot \mathbf{k} + h_i + 1)$, and the limit as $\varepsilon \to 0$ is $F_t$ on $S(n)$ and $0$ outside it. That function's sum has standard boundary conditions, so a recurrence for it, obtained by setting $\varepsilon$ to zero in a recurrence for the perturbed term, is a homogeneous recurrence for $f(n)$. The source notes that the principal part of a certificate recurrence might vanish in this construction, which it never observed, and that with a $\mathbf{k}$-free recurrence a homogeneous relation is always obtained.
 
 ## Depends on
 
 - [Certificate recurrences from k-free recurrences](certificate-recurrence-from-k-free-recurrence.md)
 - [Proper hypergeometric terms](../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md)
+
+## Proof depends on
+
+- [Certificate recurrences from recurrences whose coefficients carry the summation variables](certificate-recurrence-from-non-k-free-recurrence.md)
 - [Sister Celine's recurrence theorem for definite hypergeometric sums](../wilf-zeilberger-creative-telescoping/sister-celine-definite-sum-recurrence.md)
+- [Sister Celine's theorem on k-free recurrences for proper hypergeometric terms](../wilf-zeilberger-creative-telescoping/sister-celine-k-free-recurrence-existence.md)
 
 ## Sources
 

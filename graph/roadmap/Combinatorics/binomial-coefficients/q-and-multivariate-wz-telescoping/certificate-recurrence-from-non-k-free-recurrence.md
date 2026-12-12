@@ -45,6 +45,10 @@ makes explicit. So the conditions of the theorem are conditions on the unknowns 
 - [Certificate recurrences from k-free recurrences](certificate-recurrence-from-k-free-recurrence.md)
 - [Proper hypergeometric terms](../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - K. Wegschaider, *Computer Generated Proofs of Binomial Multi-Sum Identities*, Diploma Thesis, RISC, Johannes Kepler University Linz, May 1997, [PDF](http://www.risc.uni-linz.ac.at/people/ppaule/theses/msc_wegschaider.pdf), Section 3.5 and Subsection 3.5.1, Theorem 3.7 with the display preceding it and the remarks on the lack of an existence theory.

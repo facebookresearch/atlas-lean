@@ -34,7 +34,10 @@ Algorithmically each division is a sequence of additions, since $\sum_{j=0}^{J} 
 
 - [Structure sets and the associated polynomial of a multivariate proper hypergeometric term](structure-sets-and-the-associated-polynomial.md)
 - [Sister Celine's theorem on k-free recurrences for proper hypergeometric terms](../wilf-zeilberger-creative-telescoping/sister-celine-k-free-recurrence-existence.md)
-- [Wilf–Zeilberger fundamental theorem for multivariate hypergeometric sums](multivariate-wz-fundamental-theorem.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
