@@ -61,3 +61,13 @@ example : upperBound (1 / 2) 1 2 ≤ 1 := upper_le_one (by norm_num) (by norm_nu
 -- The upper bound is `1` on the boundary.
 example : upperBound (1 / 2) 0 5 = 1 ∧ upperBound (1 / 2) 4 0 = 1 :=
   ⟨upper_boundary_left _ _, upper_boundary_bottom _ _⟩
+
+-- The coupling upper bound is a bound, not a solution of the recursion. At state `(1, 2)` with
+-- `r = 2`, `d = 1`, `q = 1/2` its value is `5/8`, but the right-hand side of the recursion is
+-- `(1/9)·1 + (2/9)·(3/4) + (1/3)·(9/16 + 7/16) = 11/18`; the gap is `1/72`. (At `(1, 1)` the two
+-- sides happen to agree, so that state would not distinguish them.)
+example : ¬ IsExtinctionSolution 2 1 (upperBound (1 / 2)) := by
+  rintro ⟨_, _, h⟩
+  have := h 1 2 (by norm_num) (by norm_num)
+  unfold deathWeightA deathWeightB birthWeight upperBound at this
+  norm_num at this

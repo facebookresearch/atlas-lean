@@ -27,11 +27,14 @@ probabilities `p i j` satisfy a first-step recursion with boundary value `1`.
 
 This module formalizes the first-step recursion and the algebraic facts about it:
 
-* `deathWeightA`, `deathWeightB` and `birthWeight`: the embedded-chain transition probabilities.
-* `weights_sum`: the four transition probabilities sum to `1`.
+* `deathWeightA`, `deathWeightB` and `birthWeight`: the embedded-chain transition probabilities in
+  the open quadrant `i, j ≥ 1` (reproduction stops on an axis in the original model).
+* `weights_sum`: the four algebraic expressions sum to `1` whenever `i + j > 0`, axes included.
 * `IsExtinctionSolution`: the recursion with its boundary condition.
-* `total_size_isRecursion`: `p i j = (d / r)^(i + j)`, the extinction probability of the total size,
-  satisfies the recursion in the interior.
+* `total_size_isRecursion`: `p i j = (d / r)^(i + j)` satisfies the recursion in the interior for
+  all positive rates. It is the extinction probability of the total size, a linear birth–death
+  process, only for `r > d`; for `r ≤ d` that probability is `1`, and for `r < d` this function can
+  exceed `1`.
 * `lower_le_upper`, `upper_le_one`, `upper_boundary_left`, `upper_boundary_bottom`: for
   `0 < q ≤ 1`, the lower bound `q^(i+j)` is at most the upper bound `q^i + q^j − q^(i+j)`, which
   is at most `1` and equals `1` on the boundary. The upper bound comes from a coupling in the
@@ -55,24 +58,26 @@ namespace Domains.Biology.PopulationDynamics.DistylousExtinction
 state `(i, j)` is the death of a `{1,1}` plant.
 
 Source: S. Billiard and V. C. Tran, "A general stochastic model for sporophytic
-self-incompatibility", J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984 §4.1 (the recursion for the
-extinction probabilities). -/
+self-incompatibility", J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
+Proposition 4.1(i), Eq. (4.3) (the recursion for the extinction probabilities). -/
 noncomputable def deathWeightA (r d : ℝ) (i j : ℕ) : ℝ := d * i / ((r + d) * (i + j))
 
 /-- The probability `d j / ((r + d)(i + j))` that the next event is the death of a `{1,2}` plant.
 
-Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984 §4.1 (the
-recursion for the extinction probabilities). -/
+Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
+Proposition 4.1(i), Eq. (4.3) (the recursion for the extinction probabilities). -/
 noncomputable def deathWeightB (r d : ℝ) (i j : ℕ) : ℝ := d * j / ((r + d) * (i + j))
 
 /-- The probability `r / (2 (r + d))` that the next event is a birth producing a given genotype.
 
-Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984 §4.1 (the
-recursion for the extinction probabilities). -/
+Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
+Proposition 4.1(i), Eq. (4.3) (the recursion for the extinction probabilities). -/
 noncomputable def birthWeight (r d : ℝ) : ℝ := r / (2 * (r + d))
 
 /-- **The four transition probabilities of the embedded chain sum to one.** For `r, d > 0` and a
 state with `i + j > 0`, the two death probabilities and the two birth probabilities sum to `1`.
+This is the normalization of the algebraic expressions, axes included; as transition probabilities
+they describe the open quadrant, since reproduction stops on an axis in the original model.
 
 Derived here. -/
 theorem weights_sum {r d : ℝ} (hr : 0 < r) (hd : 0 < d) {i j : ℕ} (hij : 0 < i + j) :
@@ -86,8 +91,9 @@ theorem weights_sum {r d : ℝ} (hr : 0 < r) (hd : 0 < d) {i j : ℕ} (hij : 0 <
 `p 0 j = p i 0 = 1` and, for `i, j ≥ 1`,
 `p i j = A p (i−1) j + B p i (j−1) + b p i (j+1) + b p (i+1) j`.
 
-Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984 §4.1,
-Proposition 4.1 (the Dirichlet problem for the extinction probabilities). -/
+Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
+Eq. (4.2) (the boundary condition) and Proposition 4.1(i), Eq. (4.3) (the recursion). The locators
+are those of the preprint v1; the journal numbering was not checked. -/
 def IsExtinctionSolution (r d : ℝ) (p : ℕ → ℕ → ℝ) : Prop :=
   (∀ j, p 0 j = 1) ∧ (∀ i, p i 0 = 1) ∧
     ∀ i j, 1 ≤ i → 1 ≤ j →
@@ -95,16 +101,20 @@ def IsExtinctionSolution (r d : ℝ) (p : ℕ → ℕ → ℝ) : Prop :=
         + birthWeight r d * p i (j + 1) + birthWeight r d * p (i + 1) j
 
 /-- **The total-size extinction probability solves the interior recursion.** For `r, d > 0` and
-`q = d / r`, the function `p i j = q ^ (i + j)` — the extinction probability of the total size, a
-linear birth–death process with rates `r` and `d` — satisfies the first-step recursion for every
-`i, j ≥ 1`. (It does not satisfy the boundary condition `p 0 j = 1`, since `q ^ j ≤ 1` only when
-`q ≤ 1`; it is the lower bound of the source's item 3 when `r > d`.)
+`q = d / r`, the function `p i j = q ^ (i + j)` satisfies the first-step recursion for every
+`i, j ≥ 1`, for all positive rates. For `r > d` it is the extinction probability of the total
+size, a linear birth–death process with rates `r` and `d`, and the lower bound of the source's item
+3; for `r ≤ d` that probability is `1`, and for `r < d` this function can exceed `1`. Its boundary
+values are `q ^ j` and `q ^ i` on the axes, which equal `1` only at `q = 1` (at the origin they
+are always `1`), so it does not satisfy the boundary condition `p 0 j = 1`.
 
 Derived here: the source obtains this function as the extinction probability of the total size and
 uses it as the lower bound; that it solves the recursion is verified here by direct computation.
 
-Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984 §4.1,
-Proposition 4.1 and its lower bound. -/
+Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
+Proposition 4.1(i), Eq. (4.3) (the recursion), and Proposition 4.3(i) (the total-size comparison for
+the lower bound). The locators are those of the preprint v1; the journal numbering was not
+checked. -/
 theorem total_size_isRecursion {r d : ℝ} (hr : 0 < r) (hd : 0 < d) (i j : ℕ) :
     (d / r) ^ (i + 1 + (j + 1)) =
       deathWeightA r d (i + 1) (j + 1) * (d / r) ^ (i + (j + 1))
@@ -124,10 +134,11 @@ theorem total_size_isRecursion {r d : ℝ} (hr : 0 < r) (hd : 0 < d) (i j : ℕ)
 
 /-- The source's upper bound `q ^ i + q ^ j − q ^ (i + j)`, with `q = d / r`: the probability that
 at least one of two independent linear birth–death processes started from `i` and `j` plants dies
-out.
+out. That interpretation needs `r > d` (the critical endpoint also gives `1`).
 
-Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984 §4.1,
-Proposition 4.1 (the upper bound by coupling). -/
+Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.2,
+Proposition 4.2, Eq. (4.5) (the bounds), and Proposition 4.5, Eqs. (4.17)–(4.19) (the upper bound
+by coupling). -/
 noncomputable def upperBound (q : ℝ) (i j : ℕ) : ℝ := q ^ i + q ^ j - q ^ (i + j)
 
 /-- **The lower bound is at most the upper bound.** For `0 < q ≤ 1`,
