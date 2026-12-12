@@ -51,4 +51,11 @@ example : coeff 4 G = p ^ 3 + 6 * p ^ 2 * q := by
   rw [c₃] at h₄
   linear_combination h₄
 
+private noncomputable abbrev F := classicalStatGF (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0])
+
+-- Only the empty permutation has length zero: the constant terms of both sides are one.
+example : constantCoeff F = 1 := by
+  have h := congrArg constantCoeff classicalStatGF_132_321
+  simpa [map_add, map_sub, map_mul, map_pow, constantCoeff_X, constantCoeff_C] using h
+
 end AscentDescent132321Test
