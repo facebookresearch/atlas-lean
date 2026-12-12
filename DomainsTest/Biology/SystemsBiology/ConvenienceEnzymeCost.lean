@@ -24,11 +24,14 @@ private def reversible : ConvenienceRate ℝ where
   product := 0
   equilibrium := 1
   extraTerms := 1
-  term i := (⟨1, by norm_num⟩, if i = 0 then 0 else LinearMap.id)
+  term i := (⟨1, by norm_num⟩, if i.val = 0 then 0 else LinearMap.id)
 
 private theorem reversible_apply (y : ℝ) :
     reversible.rateAtLog y = -(exp y - 1) / (1 + exp y) := by
-  simp [ConvenienceRate.rateAtLog, reversible, Fin.sum_univ_two]
+  change -1 * (exp y - 1 * exp 0) /
+    (∑ i : Fin 2, 1 * exp ((if i.val = 0 then (0 : ℝ →ₗ[ℝ] ℝ) else LinearMap.id) y)) = _
+  rw [Fin.sum_univ_two]
+  simp
 
 -- The positive flux uses the opposite orientation to the stored negative scale. The compatible
 -- domain really is nonempty: at substrate concentration 1/2 the signed rate is positive.
