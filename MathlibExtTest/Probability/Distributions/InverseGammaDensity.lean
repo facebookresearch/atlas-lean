@@ -28,6 +28,16 @@ example : (∫ x in Ioi 0, x * invGammaPDFReal 3 6 x) = 3 := by
   norm_num at h ⊢
   exact h
 
+example {f : ℝ → ℝ} (hf : IsAffineNoFluxEquilibrium f 1 2 2 1) :
+    EqOn f (invGammaPDFReal 3 2) (Ioi 0) := by
+  have hg := isAffineNoFluxEquilibrium_invGammaPDFReal (a := 3) (b := 2) (by norm_num)
+    (by norm_num) 1
+  norm_num at hg
+  apply hf.eqOn hg one_ne_zero
+  intro x hx
+  simp only [invGammaPDFReal, ite_eq_left hx]
+  positivity
+
 example : HasDerivAt (fun y => y ^ 2 * invGammaPDFReal 3 2 y) 0 0 := by
   simpa [invGammaPDFReal] using
     (hasDerivAt_sq_mul_invGammaPDFReal (a := 3) (b := 2) (x := 0) (by norm_num) le_rfl)

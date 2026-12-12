@@ -125,13 +125,15 @@ theorem equilibriumDensity_stationary {β σ : Population → ℝ} {γM γC s : 
     have hq : 0 < 2 * β j / σ j ^ 2 := div_pos (mul_pos two_pos (hβ j)) (sq_pos_of_pos (hσ j))
     have h := isAffineNoFluxEquilibrium_invGammaPDFReal (by linarith : 1 < 1 + 2 * β j / σ j ^ 2)
       hb d
-    simpa only [add_sub_cancel_left, ← hk, ← hc, (div_eq_iff hq.ne').mpr (hm.trans (mul_comm _ _))]
-      using h
+    simpa only [equilibriumDensity, add_sub_cancel_left, ← hk, ← hc,
+      (div_eq_iff hq.ne').mpr (hm.trans (mul_comm _ _))] using h
   dsimp only
   refine ⟨profile normal _ _ _ _ ?_ ?_ ?_ ?_, profile damaged _ _ _ _ ?_ ?_ ?_ ?_,
     profile macrophage _ _ _ _ ?_ ?_ ?_ ?_, profile cytotoxic _ _ _ _ ?_ ?_ ?_ ?_⟩
   all_goals dsimp [equilibriumScale, equilibriumMean]
-  all_goals first | positivity | field_simp [ne_of_gt bn, ne_of_gt bd, ne_of_gt bm, ne_of_gt bc,
-    ne_of_gt sn, ne_of_gt sd, ne_of_gt sm, ne_of_gt sc, ne_of_gt hC, ne_of_gt hu] <;> ring
+  all_goals first
+    | positivity
+    | field_simp [bn.ne', bd.ne', bm.ne', bc.ne', sn.ne', sd.ne', sm.ne', sc.ne', hC.ne', hu.ne']
+      all_goals ring
 
 end Biology.MuscularDystrophy
