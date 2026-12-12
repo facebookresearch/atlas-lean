@@ -10,7 +10,15 @@ Let $P$ be a finite set of distinct points in the plane and let $m\ge2$. Let $\a
 
 ## Proof depends on
 
-- [The six-cone Theta graph is a 2-spanner](../six-cone-theta-stretch-factor.md), for a path from $a$ to $a'$ of length at most $2|aa'|$.
+- The stretch bound $2$ for the six-cone Theta graph with ties broken, for every finite point set, which Bauer and Damian quote from Bonichon et al. as their Theorem 1, for a path from $a$ to $a'$ of length at most $2|aa'|$. [The six-cone Theta graph with every closest arc is a 2-spanner for non-degenerate point sets](../six-cone-theta-stretch-factor.md) is the settled special case.
+
+## Expansion
+
+A good expansion adds a page stating the stretch bound $2$ for the six-cone Theta graph with ties broken, for every finite point set, on a settling source.
+
+## Status
+
+As of 12 December 2026 the version of Bonichon et al. read states the stretch bound $2$ only for non-degenerate point sets and for the graph with every closest arc (issue #43915); for the graph with ties broken and every finite point set the bound is known here only as Bauer and Damian quote it.
 
 ## Sources
 

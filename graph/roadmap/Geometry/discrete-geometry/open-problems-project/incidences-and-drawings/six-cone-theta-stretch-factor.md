@@ -1,4 +1,4 @@
-# The six-cone Theta graph of a non-degenerate point set is a 2-spanner
+# The six-cone Theta graph with every closest arc is a 2-spanner for non-degenerate point sets
 
 Let $P$ be a finite set of distinct points in the plane. Take the cones $C_{\Theta j}(p)$ of the [six-cone Theta graph](six-cone-theta-graph.md), and let the arcs of the graph $\Theta_6^{\rm all}(P)$ be all arcs $(p,r)$ with $r\in P\cap C_{\Theta j}(p)$ at least as close to $p$, by the distance from $p$ to the orthogonal projection on the bisector of the cone, as every other point of $P$ in that cone. Its even half has the arcs $(p,r)$ with $r$ in an even cone $C_{\Theta2}(p)$, $C_{\Theta4}(p)$ or $C_{\Theta6}(p)$. The set $P$ is **degenerate** if two points $p,q$ have both $(p,q)$ and $(q,p)$ as arcs of the even half, and **non-degenerate** otherwise. If $P$ is non-degenerate, then for any two points $p,q\in P$ there is a path from $p$ to $q$ in the undirected graph $\Theta_6^{\rm all}(P)$ of length at most $2|pq|$.
 
