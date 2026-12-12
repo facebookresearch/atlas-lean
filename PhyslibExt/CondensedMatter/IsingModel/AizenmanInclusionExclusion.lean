@@ -93,21 +93,35 @@ lemma aie_noneConn_not_allConn (ends : ι → Sym2 V) (m : Finset ι) {o x y : V
     (h : aie_noneConn ends m o x y) : ¬ aie_allConn ends m o x y := by
   rintro ⟨h1, _, _⟩; exact h.1 h1
 
+/-- The backbone factor is `1` if `m` connects none of the pairs `{x, y}`, `{o, y}`, `{o, x}`,
+`-2` if it connects all three, and `0` otherwise: it equals `[none connected] - 2 · [all
+connected]`. -/
+private lemma aie_backboneFactor_eq_noneConn_sub_allConn (ends : ι → Sym2 V) (m : Finset ι)
+    (o x y : V) :
+    asd_ghsBackboneFactor ends m o x y
+      = (if aie_noneConn ends m o x y then 1 else 0)
+        - 2 * (if aie_allConn ends m o x y then (1 : ℝ) else 0) := by
+  unfold asd_ghsBackboneFactor aie_noneConn aie_allConn
+  by_cases hxy : connK ends m x y <;> by_cases hoy : connK ends m o y <;>
+    by_cases hox : connK ends m o x
+  · simp [hxy, hoy, hox]; norm_num
+  · exact absurd (aie_conn_trans_ox ends m hxy hoy) hox
+  · exact absurd (aie_conn_trans_oy ends m hxy hox) hoy
+  · simp [hxy, hoy, hox]
+  · exact absurd (aie_conn_trans_xy ends m hoy hox) hxy
+  · simp [hxy, hoy, hox]
+  · simp [hxy, hoy, hox]
+  · simp [hxy, hoy, hox]
+
 lemma aie_backbone_trichotomy (ends : ι → Sym2 V) (m : Finset ι) (o x y : V) :
     asd_ghsBackboneFactor ends m o x y = 1
     ∨ asd_ghsBackboneFactor ends m o x y = 0
     ∨ asd_ghsBackboneFactor ends m o x y = -2 := by
-  unfold asd_ghsBackboneFactor
-  by_cases hxy : connK ends m x y <;> by_cases hoy : connK ends m o y <;>
-    by_cases hox : connK ends m o x
-  · right; right; rw [ite_eq_left hxy, ite_eq_left hoy, ite_eq_left hox]; norm_num
-  · exact absurd (aie_conn_trans_ox ends m hxy hoy) hox
-  · exact absurd (aie_conn_trans_oy ends m hxy hox) hoy
-  · right; left; rw [ite_eq_left hxy, ite_eq_right hoy, ite_eq_right hox]; norm_num
-  · exact absurd (aie_conn_trans_xy ends m hoy hox) hxy
-  · right; left; rw [ite_eq_right hxy, ite_eq_left hoy, ite_eq_right hox]; norm_num
-  · right; left; rw [ite_eq_right hxy, ite_eq_right hoy, ite_eq_left hox]; norm_num
-  · left; rw [ite_eq_right hxy, ite_eq_right hoy, ite_eq_right hox]; norm_num
+  rw [aie_backboneFactor_eq_noneConn_sub_allConn]
+  by_cases hall : aie_allConn ends m o x y
+  · have hnotnone : ¬ aie_noneConn ends m o x y := fun h => aie_noneConn_not_allConn ends m h hall
+    simp [hall, hnotnone]
+  · by_cases hnone : aie_noneConn ends m o x y <;> simp [hall, hnone]
 
 omit [DecidableEq ι] [DecidableEq V] [Fintype V] [Fintype ι] in
 lemma aie_backbone_value_none (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
@@ -122,18 +136,7 @@ lemma aie_backbone_value_all (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
 lemma aie_backbone_value_one (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
     (hnotall : ¬ aie_allConn ends m o x y) (hnotnone : ¬ aie_noneConn ends m o x y) :
     asd_ghsBackboneFactor ends m o x y = 0 := by
-  unfold asd_ghsBackboneFactor
-  simp only [aie_allConn, aie_noneConn] at hnotall hnotnone
-  by_cases hxy : connK ends m x y <;> by_cases hoy : connK ends m o y <;>
-    by_cases hox : connK ends m o x
-  · exact absurd ⟨hxy, hoy, hox⟩ hnotall
-  · exact absurd (aie_conn_trans_ox ends m hxy hoy) hox
-  · exact absurd (aie_conn_trans_oy ends m hxy hox) hoy
-  · rw [ite_eq_left hxy, ite_eq_right hoy, ite_eq_right hox]; norm_num
-  · exact absurd (aie_conn_trans_xy ends m hoy hox) hxy
-  · rw [ite_eq_right hxy, ite_eq_left hoy, ite_eq_right hox]; norm_num
-  · rw [ite_eq_right hxy, ite_eq_right hoy, ite_eq_left hox]; norm_num
-  · exact absurd ⟨hxy, hoy, hox⟩ hnotnone
+  simp [aie_backboneFactor_eq_noneConn_sub_allConn, hnotall, hnotnone]
 
 lemma aie_backbone_factor_nonneg_not_all (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
     (hnotall : ¬ aie_allConn ends m o x y) : 0 ≤ asd_ghsBackboneFactor ends m o x y := by
@@ -211,6 +214,19 @@ lemma aie_inclusion_exclusion_split (ends : ι → Sym2 V) (M : Finset (Finset �
   unfold aie_gap
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib]
 
+/-- For a current `m` without self-loops and with sources `A`, distinct sites `o, x, y`, and a
+weight with `φ (K ∆ P) = φ K` for `K, P ⊆ m`, the gap is `[none connected] · mass(A) - 2 · [all
+connected] · mass(A)`: it is `mass(A)`, `-2 mass(A)` or `0`. -/
+private lemma aie_gap_eq_noneConn_sub_allConn (ends : ι → Sym2 V) (m : Finset ι)
+    (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag) (A : Finset V) (hm : sources ends m = A)
+    {o x y : V} (hox : o ≠ x) (hoy : o ≠ y) (hxy : x ≠ y) (φ : Finset ι → ℝ)
+    (hφ : ∀ K P, P ⊆ m → K ⊆ m → φ (K ∆ P) = φ K) :
+    aie_gap ends m φ A o x y
+      = (if aie_noneConn ends m o x y then aie_mass ends m φ A else 0)
+        - 2 * (if aie_allConn ends m o x y then aie_mass ends m φ A else 0) := by
+  rw [aie_gap_eq ends m hnd A hm hox hoy hxy φ hφ, aie_backboneFactor_eq_noneConn_sub_allConn]
+  split_ifs <;> ring
+
 lemma aie_inclusion_exclusion_decomp (ends : ι → Sym2 V) (M : Finset (Finset ι))
     (hnd : ∀ m ∈ M, ∀ i ∈ m, ¬ (ends i).IsDiag) (A : Finset V)
     (hm : ∀ m ∈ M, sources ends m = A)
@@ -219,50 +235,10 @@ lemma aie_inclusion_exclusion_decomp (ends : ι → Sym2 V) (M : Finset (Finset 
     ∑ m ∈ M, aie_gap ends m (Φ m) A o x y
       = (∑ m ∈ M.filter (fun m => aie_noneConn ends m o x y), aie_mass ends m (Φ m) A)
         - 2 * (∑ m ∈ M.filter (fun m => aie_allConn ends m o x y), aie_mass ends m (Φ m) A) := by
-
-  rw [← Finset.sum_filter_add_sum_filter_not M (fun m => aie_allConn ends m o x y)
-    (fun m => aie_gap ends m (Φ m) A o x y)]
-
-  have hall : ∑ m ∈ M.filter (fun m => aie_allConn ends m o x y),
-        aie_gap ends m (Φ m) A o x y
-      = -2 * ∑ m ∈ M.filter (fun m => aie_allConn ends m o x y), aie_mass ends m (Φ m) A := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun m hmem => ?_)
-    rw [Finset.mem_filter] at hmem
-    exact aie_gap_allConn ends m (hnd m hmem.1) A (hm m hmem.1) hox hoy hxy (Φ m)
-      (hΦ m hmem.1) hmem.2
-
-  have hrest : ∑ m ∈ M.filter (fun m => ¬ aie_allConn ends m o x y),
-        aie_gap ends m (Φ m) A o x y
-      = ∑ m ∈ M.filter (fun m => aie_noneConn ends m o x y), aie_mass ends m (Φ m) A := by
-    rw [← Finset.sum_filter_add_sum_filter_not (M.filter (fun m => ¬ aie_allConn ends m o x y))
-      (fun m => aie_noneConn ends m o x y) (fun m => aie_gap ends m (Φ m) A o x y)]
-
-    have hfilt : (M.filter (fun m => ¬ aie_allConn ends m o x y)).filter
-        (fun m => aie_noneConn ends m o x y) = M.filter (fun m => aie_noneConn ends m o x y) := by
-      ext m
-      simp only [Finset.mem_filter]
-      constructor
-      · rintro ⟨⟨hm0, _⟩, hn⟩; exact ⟨hm0, hn⟩
-      · rintro ⟨hm0, hn⟩
-        exact ⟨⟨hm0, aie_noneConn_not_allConn ends m hn⟩, hn⟩
-    have h1 : ∑ m ∈ (M.filter (fun m => ¬ aie_allConn ends m o x y)).filter
-          (fun m => aie_noneConn ends m o x y), aie_gap ends m (Φ m) A o x y
-        = ∑ m ∈ M.filter (fun m => aie_noneConn ends m o x y), aie_mass ends m (Φ m) A := by
-      rw [hfilt]
-      refine Finset.sum_congr rfl (fun m hmem => ?_)
-      rw [Finset.mem_filter] at hmem
-      exact aie_gap_noneConn ends m (hnd m hmem.1) A (hm m hmem.1) hox hoy hxy (Φ m)
-        (hΦ m hmem.1) hmem.2
-
-    have h2 : ∑ m ∈ (M.filter (fun m => ¬ aie_allConn ends m o x y)).filter
-          (fun m => ¬ aie_noneConn ends m o x y), aie_gap ends m (Φ m) A o x y = 0 := by
-      refine Finset.sum_eq_zero (fun m hmem => ?_)
-      simp only [Finset.mem_filter] at hmem
-      exact aie_gap_exactlyOne ends m (hnd m hmem.1.1) A (hm m hmem.1.1) hox hoy hxy (Φ m)
-        (hΦ m hmem.1.1) hmem.1.2 hmem.2
-    rw [h1, h2, add_zero]
-  rw [hall, hrest]; ring
+  rw [Finset.sum_filter, Finset.sum_filter, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl (fun m hmem => ?_)
+  exact aie_gap_eq_noneConn_sub_allConn ends m (hnd m hmem) A (hm m hmem) hox hoy hxy (Φ m)
+    (hΦ m hmem)
 
 /-! ## C. Inclusion–exclusion over currents -/
 
