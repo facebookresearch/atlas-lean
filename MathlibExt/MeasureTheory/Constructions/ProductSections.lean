@@ -36,7 +36,7 @@ every $b\in Y$ the section $E^b=\{x\in X:(x,b)\in E\}$ belongs to $\mathcal S$.
 Source: D. Penneys, Ohio State Math 6211, *Products and Differentiation*,
 https://people.math.osu.edu/penneys.2/archive/6211/ProductsAndDifferentiation.pdf (archived PDF
 of 10 December 2020), Proposition 3.9.3, p. 70. See also Sheldon Axler, *Measure, Integration &
-Real Analysis*, GTM 282, https://measure.axler.net/MIRA.pdf, §5A, 5.6, p. 119.
+Real Analysis*, GTM 282, https://measure.axler.net/MIRA.pdf, §5A, 5.6, p. 118.
 
 The proof composes the measurability of `E` with that of the two slice maps instead of the
 source's good-sets argument. -/

@@ -26,7 +26,7 @@ example : {y : ℝ | ((0 : ℝ), y) ∈ {p : ℝ × ℝ | p.1 < p.2}} = Ioi 0 �
     {x : ℝ | (x, (0 : ℝ)) ∈ {p : ℝ × ℝ | p.1 < p.2}} = Iio 0 := by
   constructor <;> ext <;> simp
 
--- Sections of the diagonal are singletons, on spaces with different σ-algebras per axis.
+-- Sections of the diagonal of `ℕ × ℕ` are singletons.
 example (a : ℕ) : MeasurableSet {y : ℕ | (a, y) ∈ {p : ℕ × ℕ | p.1 = p.2}} :=
   (measurableSet_eq_fun measurable_fst measurable_snd).sections.1 a
 
