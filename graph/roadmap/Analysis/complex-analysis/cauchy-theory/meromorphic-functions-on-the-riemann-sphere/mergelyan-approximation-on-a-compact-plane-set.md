@@ -18,7 +18,7 @@ No extension of $f$ to a neighborhood of $K$ is assumed. When $K$ has empty inte
 
 ## Expansion
 
-Attach the approximation step for data holomorphic only on the interior, together with the connected-complement polynomial approximation for data holomorphic on a neighborhood; Lebl states Theorem B.31 without proving it.
+Lebl states Theorem B.31 without proof (p. 213). Attach the Tietze extension theorem, the Cauchy–Green formula for compactly supported continuously differentiable functions, polynomial approximation on compact sets with connected complement for functions holomorphic on a neighbourhood (Runge's theorem with poles at infinity), and a proof of the theorem from these inputs.
 
 ## Related topics
 
