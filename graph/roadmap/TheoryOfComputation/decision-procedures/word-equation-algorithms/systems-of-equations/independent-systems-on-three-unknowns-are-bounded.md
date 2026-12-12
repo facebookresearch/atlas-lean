@@ -15,7 +15,7 @@ Let $\Xi = \{x, y, z\}$ and let $\Sigma$ be an alphabet. If a system of constant
 
 ## Remarks
 
-The source's claims beyond the statement above. Section 1 says, “if the system is not required to have a nonperiodic solution, then the size can be at most one larger,” so $\mathrm{IS}(3) \le 18$. Section 8 says, “Improving the bound 17 is an obvious open problem.”
+The source's claims beyond the statement above. Section 1 says, “if the system is not required to have a nonperiodic solution, then the size can be at most one larger.” Section 8 says, “Improving the bound 17 is an obvious open problem.”
 
 ## Sources
 
