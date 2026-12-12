@@ -28,8 +28,9 @@ The source's claims beyond the statement above.
 
 ## Proof depends on
 
-- [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed.md)
+- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 
-- É. André, D. Lime, N. Markey, "Language preservation problems in parametric timed automata", *Logical Methods in Computer Science* 16(1), article 5, 2020, doi:[10.23638/LMCS-16(1:5)2020](https://doi.org/10.23638/LMCS-16(1:5)2020). Numbering of the version read, arXiv:1807.07091v3: Theorem 3.6 (trace preservation), Propositions 3.7 and 3.8 (collapsing locations) and Theorem 3.9 (zero-delay cycles).
+- É. André, D. Lime, N. Markey, "Language preservation problems in parametric timed automata", *Logical Methods in Computer Science* 16(1), article 5, 2020, doi:[10.23638/LMCS-16(1:5)2020](https://doi.org/10.23638/LMCS-16(1:5)2020). Numbering of the version read, arXiv:1807.07091v3: Theorem 3.6 (trace preservation) with its second proof, Section 3.2.2, which avoids diagonal constraints, and Theorem 3.9 (zero-delay cycles).
