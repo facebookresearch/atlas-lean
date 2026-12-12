@@ -9,6 +9,8 @@ An ordinary line of a planar point set is a line through exactly two of its poin
 - [Two neighbours force a near-pencil](kelly-moser-two-neighbours.md)
 - [At least three neighbours outside a near-pencil](kelly-moser-three-neighbours.md)
 - [The ordinary-line index of a point](kelly-moser-ordinary-line-index.md)
+- [Lines through a point of a separated quadruple meet both segments](kelly-moser-order-zero-separation-step.md)
+- [A point is joined to each boundary point of its residence by a segment of the residence](kelly-moser-residence-segment.md)
 - [All neighbours of an order-zero point are ordinary](kelly-moser-order-zero-neighbours.md)
 - [Index at least three except at points of order two](kelly-moser-index-at-least-three.md)
 - [Incidences on a line neighbouring three points](kelly-moser-three-common-neighbours.md)

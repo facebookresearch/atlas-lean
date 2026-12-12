@@ -7,10 +7,11 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 - Ordinary lines of a real projective point set
 - [The ordinary-line index of a point](kelly-moser-ordinary-line-index.md)
 
-## Expansion
+## Proof depends on
 
-Link the projective separation argument in the proof of Theorem 3.1.
+- [Lines through a point of a separated quadruple meet both segments](kelly-moser-order-zero-separation-step.md)
+- [A point is joined to each boundary point of its residence by a segment of the residence](kelly-moser-residence-segment.md)
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §§2–3 and Theorem 3.1 (pp. 211–212).
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §§2–3 and Theorem 3.1 with its proof (pp. 211–212).
