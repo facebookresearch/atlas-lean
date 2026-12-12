@@ -7,6 +7,7 @@
 - [Eigenvalues of equal Hermitian matrices agree](eigenvalues-congr.md)
 - [Eigenvalues of a diagonal matrix with decreasing entries](eigenvalues-diagonal-of-antitone.md)
 - [Weyl's perturbation inequality](weyl-eigenvalue-perturbation-le.md)
+- [Operator-norm stability of the lower variational levels](norm-stability-of-lower-variational-levels.md)
 
 ## Related topics
 
