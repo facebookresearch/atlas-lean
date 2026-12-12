@@ -19,6 +19,7 @@ Trade between countries and the prices that link them: comparative advantage and
 - [Quality specialization and trade policy](quality-specialization-and-trade-policy/README.md)
 - [Quantitative trade models (Arkolakis–Costinot–Rodríguez-Clare)](quantitative-trade-models/README.md)
 - [Trade agreements as endogenously incomplete contracts](trade-agreements-as-incomplete-contracts/README.md)
+- [Classical Trade and Exchange-Rate Theorems](classical-trade-and-exchange-rate-theorems/README.md)
 - [Bibliography: international trade and spatial economics, 2001–2026](bibliography-2001-2026-trade.md)
 - [Trade policy uncertainty and export entry](trade-policy-uncertainty-and-entry/README.md)
 - [Trade with heterogeneous workers](trade-with-heterogeneous-workers/README.md)
