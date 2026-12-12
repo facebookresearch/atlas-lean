@@ -334,18 +334,21 @@ def IsDriftPerturbation (d d' : KolmogorovData) (δ : ℝ) : Prop :=
   d'.g = d.g ∧ d'.Γ = d.Γ ∧ ∀ i x, |d'.f i x - d.f i x| ≤ δ
 
 /-- **Persistence–exclusion dichotomy for three-species stochastic Kolmogorov systems.**
-Let `d` satisfy the standing regularity, dissipativity and nondegeneracy assumptions, and let `P`
-solve its Kolmogorov martingale problem on continuous trajectories. If the system is not
-rock–paper–scissors and every external invasion rate is nonzero, then strong stochastic
-persistence is equivalent to every ergodic boundary community having a positive invasion rate.
-Every persistent invariant probability attracts the transition laws in total variation from every
-interior state, and failure of strong persistence gives a decomposition into at most three
-boundary outcomes.
+Let `d` satisfy the standing local-Lipschitz, nondegeneracy, dissipativity and noise-growth
+assumptions. Let `P` be a Markov kernel of continuous-path laws that start at their input states,
+solve the Kolmogorov martingale problem, satisfy the Markov property, preserve coordinate faces
+and have Feller transition kernels.
 
-Independently of the non-rock–paper–scissors and nonzero-rate hypotheses, for every `δ > 0` there
+If the system is not rock–paper–scissors and every external invasion rate is nonzero, then all
+three conclusions hold: strong stochastic persistence is equivalent to every ergodic boundary
+community having a positive invasion rate; every persistent invariant probability attracts the
+transition laws in total variation from every interior state; and failure of strong persistence
+gives a decomposition into at most three boundary outcomes.
+
+Without requiring the non-rock–paper–scissors or nonzero-rate hypotheses, for every `δ > 0` there
 are drift-perturbed data `d'` and a kernel `P'` such that the noise is unchanged, the drift changes
-uniformly by at most `δ`, `d'` satisfies the standing assumptions, `P'` solves its Kolmogorov
-martingale problem, and every external invasion rate of the perturbed system is nonzero.
+uniformly by at most `δ`, `d'` satisfies the standing assumptions, `P'` has all the diffusion
+properties just listed, and every external invasion rate of the perturbed system is nonzero.
 
 Source: A. Hening, D. H. Nguyen, S. J. Schreiber, "A classification of the dynamics of
 three-dimensional stochastic ecological systems", *Annals of Applied Probability* 32 (2022),
