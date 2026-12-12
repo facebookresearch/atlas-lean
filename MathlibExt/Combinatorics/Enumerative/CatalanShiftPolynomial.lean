@@ -145,36 +145,30 @@ public theorem sum_catalan_succ_choose_one_sub_pow_symm (n : ℕ) (x : ℂ) :
     rw [show -z = -1 * z by ring, mul_pow, hparity (2 * k) hkn,
       pow_mul (-1 : ℂ) 2 k, neg_one_sq, one_pow, mul_one]
     ring
-  have hscale (k : ℕ) (hk : k ≤ n) :
-      (2 : ℂ) ^ n / 2 ^ (2 * k) = 2 ^ (n - k) / 2 ^ k := by
+  -- When `1 - u = 2 * w`, `poly u` is `2 ^ n` times the sum at `w` with denominators
+  -- `2 ^ (2 * k)`.
+  have rescalePoly (u w : ℂ) (hu : 1 - u = 2 * w) :
+      poly u = (2 : ℂ) ^ n * ∑ k ∈ range (n + 1),
+        (-1) ^ (n - k) / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) *
+          w ^ (n - k) := by
+    dsimp only [poly]
+    rw [hu, mul_sum]
+    refine sum_congr rfl fun k hk => ?_
     have hn : (2 : ℂ) ^ n = 2 ^ (n - k) * 2 ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk]
-    rw [hn, two_mul, pow_add]
-    exact mul_div_mul_right _ _ (pow_ne_zero k two_ne_zero)
+      rw [← pow_add, Nat.sub_add_cancel (Nat.le_of_lt_succ (mem_range.mp hk))]
+    rw [mul_pow, hn, two_mul, pow_add]
+    field_simp
   let z := 2 * x - 1
   have hl : poly z = (2 : ℂ) ^ n * (∑ k ∈ range (n + 1),
       (-1) ^ (n - k) / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) *
-        (1 - x) ^ (n - k)) := by
-    dsimp only [poly]
-    rw [mul_sum, show 1 - z = 2 * (1 - x) by dsimp only [z]; ring]
-    refine sum_congr rfl fun k hk => ?_
-    have hkn : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
-    rw [mul_pow]
-    calc
-      _ = ((2 : ℂ) ^ (n - k) / 2 ^ k) * (-1) ^ (n - k) * (n.choose k : ℂ) *
-          (catalan (k + 1) : ℂ) * (1 - x) ^ (n - k) := by ring
-      _ = _ := by rw [← hscale k hkn]; ring
+        (1 - x) ^ (n - k)) :=
+    rescalePoly z (1 - x) (by dsimp only [z]; ring)
   have hr : poly (-z) = (-1 : ℂ) ^ n * ((2 : ℂ) ^ n * (∑ k ∈ range (n + 1),
       (-1) ^ k / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) * x ^ (n - k))) := by
-    dsimp only [poly]
-    rw [mul_sum, mul_sum, show 1 - -z = 2 * x by dsimp only [z]; ring]
+    rw [rescalePoly (-z) x (by dsimp only [z]; ring), mul_sum, mul_sum, mul_sum]
     refine sum_congr rfl fun k hk => ?_
-    have hkn : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
-    rw [mul_pow, hparity k hkn]
-    calc
-      _ = ((2 : ℂ) ^ (n - k) / 2 ^ k) * (-1) ^ n * (-1) ^ k * (n.choose k : ℂ) *
-          (catalan (k + 1) : ℂ) * x ^ (n - k) := by ring
-      _ = _ := by rw [← hscale k hkn]; ring
+    rw [hparity k (Nat.le_of_lt_succ (mem_range.mp hk))]
+    ring
   have h := hreflect z
   rw [hl, hr] at h
   have h₂ : (2 : ℂ) ^ n ≠ 0 := pow_ne_zero _ two_ne_zero
