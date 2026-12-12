@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.Statistics.LikelihoodNewton
 public import MathlibExt.Probability.Distributions.ChiSquare
 public import Mathlib.Analysis.Calculus.FDeriv.Pi
 public import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -77,12 +78,12 @@ derivative in coordinate `a` ($0$ where `ℓ` is not differentiable). -/
 noncomputable def likelihoodScore {ι : Type*} [Fintype ι]
     (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ := by
   classical
-  exact fun a => fderiv ℝ ℓ θ (Pi.single a 1)
+  exact ProbabilityTheory.LikelihoodNewton.score ℓ θ
 
 noncomputable def likelihoodHessian {ι : Type*} [Fintype ι]
     (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : Matrix ι ι ℝ := by
   classical
-  exact fun a b => fderiv ℝ (fun η => likelihoodScore ℓ η a) θ (Pi.single b 1)
+  exact ProbabilityTheory.LikelihoodNewton.scoreHessian ℓ θ
 
 /-- The empirical regularization bias is minus score-transpose times inverse Hessian times score.
 Matrix inversion is totalized; the local information hypothesis ensures asymptotic
@@ -90,8 +91,7 @@ nonsingularity. -/
 noncomputable def regularizationBias {ι : Type*} [Fintype ι]
     (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ℝ := by
   classical
-  exact - dotProduct (likelihoodScore ℓ θ)
-      ((likelihoodHessian ℓ θ)⁻¹.mulVec (likelihoodScore ℓ θ))
+  exact -ProbabilityTheory.LikelihoodNewton.fitBias ℓ θ
 
 /-- For a specification `s` and a log-likelihood `ℓ`, the de-biased deviance difference
 $2(\ell(\theta_f) - \ell(\theta_r)) - B_r + B_f$ of a full-model parameter $\theta_f$ (`θf`) and a
