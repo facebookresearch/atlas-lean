@@ -20,11 +20,14 @@ Yu).
 ## Depends on
 
 - [Subword histories](subword-histories.md)
+- [Value of a subword history in a word](eval.md)
+- [Letter-restricted subword histories](is-letter-restricted.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Solvability of subword history equations is undecidable](solvability-of-subword-history-equations-is.md)
+- [Undecidability of subword history equation solvability](undecidability-of-subword-equations.md)
+- [Subword history equations over nine letters are undecidable](nine-letter-equations.md)
 
 ## Expansion
 
