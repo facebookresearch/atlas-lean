@@ -8,10 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
-/-! # The one-loop QCD beta coefficient for three colors -/
+/-!
+# The one-loop QCD beta coefficient for three colors
+
+`WantedExt.Physics.one_loop_beta_coefficient_three_colors` is
+`b₀ = (33 - 2 n_f) / (12 π)` for `n_f` quark flavors.
+
+## References
+
+Particle Data Group, *Quantum Chromodynamics* (2024), §9.1 and §9.1.1, Eq. (9.3),
+https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf
+-/
 
 namespace WantedExt.Physics
 
@@ -25,7 +34,8 @@ Eq. (9.3). For the alternative normalization, see A. Deur, S. J. Brodsky and G. 
 
 [pdg]: https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf
 [running]: https://slac.stanford.edu/pubs/slacpubs/16250/slac-pub-16448.pdf -/
-public def_wanted one_loop_beta_coefficient_three_colors (n_f : ℕ) :
-    { b₀ : ℝ // b₀ = (33 - 2 * (n_f : ℝ)) / (12 * Real.pi) }
+public noncomputable def one_loop_beta_coefficient_three_colors (n_f : ℕ) :
+    { b₀ : ℝ // b₀ = (33 - 2 * (n_f : ℝ)) / (12 * Real.pi) } :=
+  ⟨(33 - 2 * (n_f : ℝ)) / (12 * Real.pi), rfl⟩
 
 end WantedExt.Physics
