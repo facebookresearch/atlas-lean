@@ -3,7 +3,9 @@
 Each block of the order must be mapped onto itself, and a block is rigid exactly when its two parameters differ.
 
 **Theorem.** Let $p, q \in \mathbb{N}[x_1, \ldots, x_k]$ and let $L_{p,q}$ be [the order built from them](the-linear-order-built-from-two-polynomials.md). Every automorphism of $L_{p,q}$ maps every block onto itself, and the block $B(m, n)$ is rigid if and only if $m \ne n$. Hence
+
 $$L_{p,q} \text{ is rigid} \iff p(\bar x) \ne q(\bar x) \text{ for all } \bar x \in \mathbb{N}^k.$$
+
 Moreover $L_{p,q}$ is scattered, since $\delta$, $\omega$ and $\omega^*$ all are.
 
 ## Depends on

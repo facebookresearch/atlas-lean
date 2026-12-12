@@ -5,7 +5,9 @@ A scattered linear order assembled from two polynomials, one block for each tupl
 Write $\omega$ for the order type of the natural numbers, $\omega^*$ for its reverse, and $\delta = \omega \cdot \omega^*$ for the delimiter order the source fixes, an $\omega^*$-sequence of copies of $\omega$.
 
 **Definition.** For polynomials $p, q \in \mathbb{N}[x_1, \ldots, x_k]$ the linear order $L_{p,q}$ is the $(\mathbb{N}^k; \le_{\mathrm{lex}})$-indexed sum
+
 $$L_{p,q} = \sum_{\bar x \in (\mathbb{N}^k; \le_{\mathrm{lex}})} \bigl((p(\bar x) + \delta) \cdot \omega^* + (q(\bar x) + \delta) \cdot \omega\bigr),$$
+
 an $\omega$-sequence of *blocks* $B(m, n) = (m + \delta) \cdot \omega^* + (n + \delta) \cdot \omega$ with $m, n \in \mathbb{N}$.
 
 ## Depends on
