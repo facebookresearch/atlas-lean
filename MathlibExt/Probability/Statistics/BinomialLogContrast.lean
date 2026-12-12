@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.Distributions.BinomialMoments
 public import MathlibExt.Probability.DeMoivreLaplace
 public import MathlibExt.Probability.Statistics.DeltaMethod
+import MathlibExt.Analysis.SpecialFunctions.Bernstein.Voronovskaya
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
@@ -143,5 +144,123 @@ theorem tendsto_binomial_log_and_variance_ratio {Ω : Type*} [MeasurableSpace Ω
     simp only [r, binomialLogSE, sd, div_eq_mul_inv, mul_inv_rev, inv_inv]
     ring
   · simp
+
+/-- With `X` a binomial count of `n > 0` trials of success probability `p ∈ [0,1]`,
+the fourth central moment of the observed proportion `X/n` is at most `1/n²`.
+
+Sources: G. G. Lorentz, *Bernstein Polynomials*, 2nd ed., Chapter 1;
+`bernstein.fourth_moment_le` gives the bound for the Bernstein weights. -/
+theorem integral_binomial_proportion_sub_pow_four_le {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {X : Ω → ℕ} {p : I} {n : ℕ} (hn : 0 < n) (hX : HasLaw X Bin(n, p) P) :
+    (∫ ω, ((X ω : ℝ) / n - p) ^ 4 ∂P) ≤ 1 / (n : ℝ) ^ 2 := by
+  have h := hX.integral_comp (f := fun j : ℕ ↦ ((j : ℝ) / n - p) ^ 4) (by fun_prop)
+  rw [show (fun ω ↦ ((X ω : ℝ) / n - p) ^ 4) =
+    (fun j : ℕ ↦ ((j : ℝ) / n - p) ^ 4) ∘ X by rfl, h, integral_binomial,
+    ← Nat.range_succ_eq_Iic, Finset.sum_range]
+  convert! bernstein.fourth_moment_le hn.ne' p using 1
+  apply Finset.sum_congr rfl
+  intro j _
+  simp only [bernstein_apply, bernstein.z, smul_eq_mul]
+  ring
+
+/-- For `p > 0` there is a positive constant `C`, independent of the sample size, such that
+for `1 ≤ j ≤ n`, `q = j/n`, the first-order log remainder satisfies
+`|log q - log p - (q-p)/p| ≤ C (1+log n) (q-p)²`.
+
+Sources: derived here from `1 - 1/t ≤ log t ≤ t - 1` for `t > 0`;
+McGurk et al., supplemental methods §4.6, Eq. S9,
+<https://doi.org/10.1016/j.ajhg.2023.08.003>, motivates the binomial grid. -/
+theorem exists_log_proportion_remainder_bound {p : ℝ} (hp : 0 < p) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {n j : ℕ}, 0 < j → j ≤ n →
+      let q := (j : ℝ) / n
+      |Real.log q - Real.log p - (q - p) / p| ≤ C * (1 + Real.log n) * (q - p) ^ 2 := by
+  let C := 4 * (2 + |Real.log p|) / p ^ 2
+  refine ⟨C, by dsimp [C]; positivity, ?_⟩
+  intro n j hj hjn q
+  have hn : (1 : ℝ) ≤ n := by exact_mod_cast hj.trans_le hjn
+  have hn' : (0 : ℝ) < n := by linarith
+  have hj' : (1 : ℝ) ≤ j := by exact_mod_cast hj
+  have hq : 0 < q := div_pos (by positivity) hn'
+  have hq1 : q ≤ 1 := (div_le_one hn').mpr (by exact_mod_cast hjn)
+  have hln := Real.log_nonneg hn
+  have hp2 : 0 < p ^ 2 := sq_pos_of_pos hp
+  have hC : C * p ^ 2 = 4 * (2 + |Real.log p|) := div_mul_cancel₀ _ hp2.ne'
+  have hCpos : 0 < C := by dsimp [C]; positivity
+  have hlog : |Real.log q| ≤ Real.log n := by
+    rw [abs_of_nonpos (Real.log_nonpos hq.le hq1)]
+    have hh := Real.log_le_log (inv_pos.mpr hn')
+      (show (n : ℝ)⁻¹ ≤ q by dsimp [q]; rw [← one_div]; gcongr)
+    rw [Real.log_inv] at hh
+    linarith
+  by_cases hnear : p / 2 ≤ q
+  · let t := q / p
+    have ht : 0 < t := div_pos hq hp
+    have ht2 : 1 / 2 ≤ t := (le_div_iff₀ hp).mpr (by linarith)
+    have hlin : (q - p) / p = t - 1 := by dsimp [t]; field_simp
+    have htaylor : |Real.log t - (t - 1)| ≤ 2 * (t - 1) ^ 2 := by
+      rw [abs_of_nonpos (sub_nonpos.mpr (Real.log_le_sub_one_of_pos ht)), neg_sub]
+      calc t - 1 - Real.log t ≤ t - 1 - (1 - t⁻¹) := by linarith [Real.one_sub_inv_le_log_of_pos ht]
+        _ = (t - 1) ^ 2 / t := by field_simp; ring
+        _ ≤ 2 * (t - 1) ^ 2 := (div_le_iff₀ ht).mpr (by nlinarith [mul_nonneg
+          (sq_nonneg (t - 1)) (sub_nonneg.mpr ht2)])
+    rw [← Real.log_div hq.ne' hp.ne', hlin]
+    refine htaylor.trans ?_
+    rw [← hlin]
+    calc 2 * ((q - p) / p) ^ 2 = (2 / p ^ 2) * (q - p) ^ 2 := by rw [div_pow]; ring
+         _ ≤ _ := by
+           have hcoeff : 2 / p ^ 2 ≤ C := (div_le_iff₀ hp2).mpr (by nlinarith [abs_nonneg (Real.log p)])
+           have := mul_nonneg hCpos.le hln
+           gcongr
+           linarith
+  · have hd : p ^ 2 / 4 ≤ (q - p) ^ 2 := by nlinarith [sq_nonneg (q - p / 2),
+        mul_nonneg hp.le (sub_nonneg.mpr (le_of_not_ge hnear))]
+    have hc : 2 + |Real.log p| ≤ C * (q - p) ^ 2 := by
+      nlinarith [mul_nonneg hCpos.le (sub_nonneg.mpr hd)]
+    have hl : |(q - p) / p| ≤ 1 := by
+      rw [abs_le]; constructor <;> first | apply (le_div_iff₀ hp).mpr; linarith |
+        apply (div_le_iff₀ hp).mpr; linarith
+    calc |Real.log q - Real.log p - (q - p) / p| ≤ |Real.log q| + |Real.log p| + |(q - p) / p| :=
+          (abs_sub _ _).trans (add_le_add_right (abs_sub _ _) _)
+      _ ≤ (2 + |Real.log p|) * (1 + Real.log n) := by
+          nlinarith [mul_nonneg (abs_nonneg (Real.log p)) hln]
+      _ ≤ C * (1 + Real.log n) * (q - p) ^ 2 := by
+          calc _ ≤ (C * (q - p) ^ 2) * (1 + Real.log n) := by gcongr
+               _ = _ := by ring
+
+/-- If `Lₖ` and `Rₖ` are square integrable on a probability space, `Var Lₖ = vₖ > 0`
+and `E[Rₖ²]/vₖ → 0`, then `Var(Lₖ + Rₖ)/vₖ → 1`. No independence is assumed.
+
+Sources: derived here by the covariance form of Cauchy–Schwarz and variance additivity
+with the covariance term, for the delta approximation in McGurk et al., supplemental
+methods §4.6, Eq. S9, <https://doi.org/10.1016/j.ajhg.2023.08.003>. -/
+theorem tendsto_variance_ratio_of_mean_square_remainder {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] (L R : ℕ → Ω → ℝ) (v : ℕ → ℝ)
+    (hL : ∀ k, MemLp (L k) 2 P) (hR : ∀ k, MemLp (R k) 2 P) (hv : ∀ k, 0 < v k)
+    (hvar : ∀ k, Var[L k; P] = v k)
+    (hsmall : Tendsto (fun k ↦ (∫ ω, R k ω ^ 2 ∂P) / v k) atTop (𝓝 0)) :
+    Tendsto (fun k ↦ Var[L k + R k; P] / v k) atTop (𝓝 1) := by
+  have hr : Tendsto (fun k ↦ Var[R k; P] / v k) atTop (𝓝 0) :=
+    squeeze_zero (fun k ↦ div_nonneg (variance_nonneg ..) (hv k).le)
+      (fun k ↦ div_le_div_of_nonneg_right (variance_le_expectation_sq (hR k).aestronglyMeasurable)
+        (hv k).le) hsmall
+  let b := fun k ↦ cov[L k, R k; P] / v k
+  have hb (k) : b k ^ 2 ≤ Var[R k; P] / v k := by
+    have hn := variance_nonneg ((fun ω ↦ b k * L k ω) - R k) P
+    rw [variance_sub ((hL k).const_mul _) (hR k), variance_const_mul, covariance_const_mul_left,
+      hvar] at hn
+    have he : b k * v k = cov[L k, R k; P] := div_mul_cancel₀ _ (hv k).ne'
+    apply (le_div_iff₀ (hv k)).mpr
+    rw [← he] at hn
+    nlinarith
+  have hb2 := squeeze_zero (fun k ↦ sq_nonneg (b k)) hb hr
+  have hb0 : Tendsto b atTop (𝓝 0) := tendsto_zero_iff_norm_tendsto_zero.mpr
+    (by simpa only [Function.comp_def, Real.sqrt_sq_eq_abs, Real.sqrt_zero, Real.norm_eq_abs] using
+      (Real.continuous_sqrt.tendsto 0).comp hb2)
+  have h := ((tendsto_const_nhds (x := (1 : ℝ))).add (hb0.const_mul 2)).add hr
+  simp only [mul_zero, add_zero] at h
+  refine h.congr fun k ↦ ?_
+  rw [variance_add (hL k) (hR k), hvar]
+  dsimp [b]
+  field_simp [(hv k).ne']
 
 end ProbabilityTheory

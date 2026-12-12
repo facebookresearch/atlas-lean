@@ -152,7 +152,10 @@ All three sample sizes `nᵢₖ` are positive and tend to infinity, at possibly 
 Put `qᵢ = (∑ⱼ Xᵢⱼ)/nᵢₖ`. The probability that `p₀ p₁ / p₂` lies between
 `exp(log q₀ + log q₁ - log q₂ ± z √(∑ᵢ (1-qᵢ)/(nᵢₖ qᵢ)))` tends to the standard
 normal probability of `[-z,z]`. Thus a central normal critical value gives its nominal
-asymptotic coverage. At zero observed counts we use Lean's totalized log and division.
+asymptotic coverage. When `p₀`, `p₁` and `p₂` are disease prevalence `P(D)`, case carrier
+frequency `P(A | D)` and population carrier frequency `P(A)` from the same population,
+the target is the penetrance `P(D | A)` by `population_identity_and_bounds`.
+At zero observed counts we use Lean's totalized log and division.
 This is the first-order interval, not a finite-sample guarantee for the corrected interval.
 
 Sources: McGurk et al., supplemental methods §§4.2, 4.6, Eqs. S2 and S9,
