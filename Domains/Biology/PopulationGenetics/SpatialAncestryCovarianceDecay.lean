@@ -235,11 +235,11 @@ private lemma propagate {n p : ℕ} [NeZero n] (x : Fin p → Fin n → Fin 3)
     constructor <;> linarith [Real.sqrt_nonneg (grand K)]
 
 /-- **Simultaneous spatial covariance concentration.** For `n,p > 0`, let the measurable
-columns of diploid genotypes be independent across loci. Let `Kᵢⱼ = η(zᵢ-zⱼ)` be the positive
-semidefinite allele-frequency covariance matrix, with `η(0) ≤ 1`. The required sampling
-moments at locus `l` are `E[XᵢXⱼ/4] = μₗ²+Kᵢⱼ+1ᵢ₌ⱼ bₗ` and
-`E[(Xᵢ²-Xᵢ)/2] = μₗ²+η(0)`, with `|bₗ| ≤ 1`. These moment hypotheses allow different
-means at each locus and only require the diploid model's first two product moments. With
+columns of diploid genotypes be independent across loci. Let `μₗ` and `Kᵢⱼ = η(zᵢ-zⱼ)` be
+moment parameters, with `K` positive semidefinite and `η(0) ≤ 1`. At locus `l`, assume
+`E[XᵢXⱼ/4] = μₗ²+Kᵢⱼ+1ᵢ₌ⱼ bₗ` and `E[(Xᵢ²-Xᵢ)/2] = μₗ²+η(0)`, with `|bₗ| ≤ 1`.
+These identities do not require a latent allele-frequency field. The allele-frequency mean and
+covariance interpretation is given in `diploidCovarianceConcentration`. With
 `κ = (∑ᵢⱼ Kᵢⱼ)/n` (the all-ones quadratic form normalized by `n`), simultaneously all distinct
 pairs and the origin obey the bound `5√(2 log(n+1)/p) + 16√(κ/n) + 8/n`, except on a set of
 probability at most `(n+1)⁻²`.
@@ -322,7 +322,8 @@ theorem smoothLocalDistance {η : EuclideanSpace ℝ (Fin 2) → ℝ} (hc : Cont
     MathlibExt.Analysis.Calculus.quadraticLossAtMax hc hm
 
 /-- Conditional diploid genotype law for an allele frequency `q ∈ [0,1]`: `Binomial(2,q)`
-recorded in `Fin 3`. The map modulo three is injective on its support `{0,1,2}`.
+recorded in `Fin 3`. The binomial law is supported on `{0, 1, 2}`, where reduction modulo three
+is injective.
 
 Sources:
 - Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720,
