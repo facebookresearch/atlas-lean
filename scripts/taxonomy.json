@@ -26721,6 +26721,7 @@
   "WantedExt/Biology/SignChangingDiffusionWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "WantedExt/Biology/SignCriterionToricSteadyStatesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Disguised toric locus"},
   "WantedExt/Biology/SingleSwitchOptimalInterventionWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
+  "WantedExt/Biology/SingularDiffusionGrowthLimitWanted": {"to": "Biology/pattern-formation", "title": "Turing instability with cross-diffusion"},
   "WantedExt/Biology/SiteAlleleFrequencyWanted": {"to": "Biology/statistical-genetics", "title": "Genotype likelihoods from sequencing data"},
   "Domains/Biology/Phylogenetics/SiteModelJointLRT": {"to": "Biology/detecting-selection", "title": "Codon model tests for positive selection"},
   "WantedExt/Biology/SlowPromoterPoissonMixtureWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Intrinsic and extrinsic gene expression noise"},
