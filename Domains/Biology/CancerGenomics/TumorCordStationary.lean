@@ -30,18 +30,21 @@ cell volume ratio `φ` and the nutrient `c` is
 `−(F φ)'' = w² g(φ) Γ(c)`, `−c'' + α w² φ c = 0` on `(0, 1)`, with `φ' = 0`, `c = 1` at the vessel
 `x = 0` and `φ = φ₀`, `c' = 0` at the interface `x = 1`.
 
-This module formalizes the explicit solutions of the two equations when the coefficients are
-constant:
+This module formalizes two constant-coefficient kernels; they are separate, not one common
+constant-density solution of the coupled system:
 
 * `nutrient`: for constant cell density `φ`, the nutrient `c(x) = cosh(k(1 − x))/cosh k` with
-  `k = w √(α φ)`; `nutrient_ode` checks `−c'' + k² c = 0` with both derivatives,
+  `k = w √(α φ)`, the closed form the source prints as Eq. (43); `nutrient_ode` checks
+  `−c'' + k² c = 0` with both derivatives,
   `nutrient_zero` and `nutrient_deriv_one` the boundary conditions, `nutrient_strictAntiOn` the
   monotone decrease, `nutrient_pos_le_one` that `0 < c ≤ 1`, and `one_sub_nutrient_le` the
   depletion bound `1 − c(x) ≤ k²`, which for constant `φ` is the source's
   `‖1 − c‖∞ ≤ α w² ‖φ‖_{L²}`.
-* `stress`: for a constant source `w² h`, the generalized stress
+* `stress`: for a separately prescribed constant source `w² h`, the generalized stress
   `u(x) = F(φ₀) + w² h (1 − x²)/2`; `stress_ode` checks `−u'' = w² h` with both boundary
-  conditions, and `abs_stress_sub_le` the closeness bound `|u − F(φ₀)| ≤ w² |h|/2`.
+  conditions, and `abs_stress_sub_le` the bound `|u − F(φ₀)| ≤ w² |h|/2` on the generalized stress
+  (not the source's Theorem 6 bound on `φ − φ₀`). If `φ` is forced to be constant in the coupled
+  system its stress is constant and `h = 0`.
 
 The coupled problem with nonconstant `g(φ) Γ(c)`, the Schauder fixed point, the existence and
 closeness theorems for general data, and the free-boundary lower bound are not formalized here and
@@ -50,7 +53,9 @@ are not stated as theorems.
 ## References
 
 * A. Tosin, "Multiphase modeling and qualitative analysis of the growth of tumor cords",
-  arXiv:0906.5077 (2009), Section 2 and Section 5.
+  arXiv:0906.5077v1 (2009): Section 5, Eq. (32) (the coupled rescaled problem), Section 5.1,
+  Eqs. (34)–(35) (the nutrient and stress subproblems), Proposition 1, Theorem 5, Remark 4 and
+  Eqs. (42)–(43) (the constant-density nutrient), and Section 6, Eqs. (53)–(54).
 -/
 
 open Real
@@ -60,16 +65,17 @@ namespace Domains.Biology.CancerGenomics.TumorCordStationary
 /-- The nutrient `c(x) = cosh(k(1 − x))/cosh k` across the cord at constant cell density, with
 `k = w √(α φ)`.
 
-Derived here: the closed-form solution of the nutrient problem when `φ` is constant.
-
 Source: A. Tosin, "Multiphase modeling and qualitative analysis of the growth of tumor cords",
-arXiv:0906.5077 (2009), Section 5 (the nutrient problem `−c'' + α w² φ c = 0`, `c(0) = 1`,
-`c'(1) = 0`). -/
+arXiv:0906.5077v1 (2009), Section 5, Eq. (42) (the constant-density nutrient problem) and Eq. (43)
+(this closed form). -/
 noncomputable def nutrient (k x : ℝ) : ℝ := cosh (k * (1 - x)) / cosh k
 
 /-- The nutrient equals `1` at the vessel wall.
 
-Derived here. -/
+Derived here.
+
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Section 5.1, Eq. (34) and Eq. (42) (the boundary
+condition `c(0) = 1`). -/
 theorem nutrient_zero (k : ℝ) : nutrient k 0 = 1 := by
   unfold nutrient
   rw [sub_zero, mul_one, div_self (cosh_pos k).ne']
@@ -88,7 +94,10 @@ theorem hasDerivAt_nutrient (k x : ℝ) :
 
 /-- The nutrient has zero flux at the interface: `c'(1) = 0`.
 
-Derived here. -/
+Derived here.
+
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Section 5.1, Eq. (34) and Eq. (42) (the boundary
+condition `c'(1) = 0`). -/
 theorem nutrient_deriv_one (k : ℝ) : -(k * sinh (k * (1 - 1))) / cosh k = 0 := by
   simp
 
@@ -97,8 +106,8 @@ theorem nutrient_deriv_one (k : ℝ) : -(k * sinh (k * (1 - 1))) / cosh k = 0 :=
 
 Derived here.
 
-Source: A. Tosin, arXiv:0906.5077 (2009), Section 5 (the nutrient equation
-`−∂ₓ²c + α w² φ c = 0`). -/
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Section 5.1, Eq. (34) and Eq. (42) (the nutrient
+equation `−∂ₓ²c + α w² φ c = 0`). -/
 theorem nutrient_ode (k x : ℝ) :
     HasDerivAt (fun y => -(k * sinh (k * (1 - y))) / cosh k) (k ^ 2 * nutrient k x) x ∧
       -(k ^ 2 * nutrient k x) + k ^ 2 * nutrient k x = 0 := by
@@ -117,8 +126,8 @@ on `[0, 1]`, so its maximum `1` is at the vessel wall.
 
 Derived here.
 
-Source: A. Tosin, arXiv:0906.5077 (2009), Section 5 (the nutrient is monotonically decreasing with
-maximum `1` at the vessel wall). -/
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Proposition 1 (the nutrient is monotonically
+decreasing with maximum `1` at the vessel wall). -/
 theorem nutrient_strictAntiOn {k : ℝ} (hk : 0 < k) : StrictAntiOn (nutrient k) (Set.Icc 0 1) := by
   intro x hx y hy hxy
   unfold nutrient
@@ -132,7 +141,7 @@ theorem nutrient_strictAntiOn {k : ℝ} (hk : 0 < k) : StrictAntiOn (nutrient k)
 
 Derived here.
 
-Source: A. Tosin, arXiv:0906.5077 (2009), Section 5 (the nutrient solution lies in
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Proposition 1 (the nutrient solution lies in
 `U = {0 ≤ c ≤ 1}`). -/
 theorem nutrient_pos_le_one (k : ℝ) {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     0 < nutrient k x ∧ nutrient k x ≤ 1 := by
@@ -169,7 +178,7 @@ theorem one_sub_inv_cosh_le (k : ℝ) : 1 - 1 / cosh k ≤ k ^ 2 := by
 
 Derived here, in the constant-density case.
 
-Source: A. Tosin, arXiv:0906.5077 (2009), Section 5 (the estimate
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Theorem 5 (the estimate
 `‖1 − c‖∞ ≤ α w² ‖φ‖_{L²}`). -/
 theorem one_sub_nutrient_le (k x : ℝ) : 1 - nutrient k x ≤ k ^ 2 := by
   have h1 : 1 / cosh k ≤ nutrient k x := by
@@ -179,12 +188,14 @@ theorem one_sub_nutrient_le (k x : ℝ) : 1 - nutrient k x ≤ k ^ 2 := by
 
 /-! ### The stress profile for a constant source -/
 
-/-- The generalized stress `u(x) = F(φ₀) + w² h (1 − x²)/2` for a constant source `w² h`.
+/-- The generalized stress `u(x) = F(φ₀) + w² h (1 − x²)/2` for a separately prescribed constant
+source `w² h`.
 
 Derived here: the closed-form solution of the stress problem with a constant right-hand side.
 
-Source: A. Tosin, arXiv:0906.5077 (2009), Section 5 (the stress problem `−∂ₓ²F(φ) = w² g Γ`,
-`∂ₓφ(0) = 0`, `φ(1) = φ₀`). -/
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Section 5.1, Eq. (35) (the stress problem
+`−∂ₓ²F(φ) = w² g Γ`, `∂ₓφ(0) = 0`, `φ(1) = φ₀`), and Remark 4 and Eqs. (53)–(54) (the equivalent
+mixed conditions for `F(φ) − F(φ₀)`). -/
 noncomputable def stress (F₀ w h x : ℝ) : ℝ := F₀ + w ^ 2 * h * (1 - x ^ 2) / 2
 
 /-- **The stress equation.** `u' = −w² h x` and `u'' = −w² h`, so `−u'' = w² h`; and
@@ -192,7 +203,7 @@ noncomputable def stress (F₀ w h x : ℝ) : ℝ := F₀ + w ^ 2 * h * (1 - x ^
 
 Derived here.
 
-Source: A. Tosin, arXiv:0906.5077 (2009), Section 5 (the stress problem). -/
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Section 5.1, Eq. (35), and Eqs. (53)–(54). -/
 theorem stress_ode (F₀ w h x : ℝ) :
     HasDerivAt (stress F₀ w h) (-(w ^ 2 * h * x)) x ∧
       HasDerivAt (fun y => -(w ^ 2 * h * y)) (-(w ^ 2 * h)) x ∧
@@ -210,13 +221,14 @@ theorem stress_ode (F₀ w h x : ℝ) :
     refine HasDerivAt.congr_deriv hd ?_
     simp
 
-/-- **Closeness to the stress-free state.** Across the cord `|u(x) − F(φ₀)| ≤ w² |h|/2`, a
-`w²`-small deviation.
+/-- **The generalized stress stays near its stress-free value.** Across the cord
+`|u(x) − F(φ₀)| ≤ w² |h|/2`, a `w²`-small deviation of the generalized stress. This is a bound on
+`F(φ) − F(φ₀)`, not the source's Theorem 6 bound on `φ − φ₀`.
 
-Derived here, in the constant-source case.
+Derived here, for a prescribed constant source.
 
-Source: A. Tosin, arXiv:0906.5077 (2009), Section 5 (the closeness estimate, each integration
-producing a factor `w²`). -/
+Source: A. Tosin, arXiv:0906.5077v1 (2009), Section 5.1, Eq. (35), and Eqs. (53)–(54) (the stress
+problem whose solution is bounded here). -/
 theorem abs_stress_sub_le (F₀ w h : ℝ) {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     |stress F₀ w h x - F₀| ≤ w ^ 2 * |h| / 2 := by
   have e : stress F₀ w h x - F₀ = w ^ 2 * h * (1 - x ^ 2) / 2 := by unfold stress; ring

@@ -55,3 +55,21 @@ example : stress 7 1 2 1 = 7 := (stress_ode 7 1 2 1).2.2.2
 -- Closeness: `|stress − F₀| ≤ w² |h|/2 = 1`.
 example : |stress 0 1 2 (1 / 2) - 0| ≤ 1 ^ 2 * |(2 : ℝ)| / 2 :=
   abs_stress_sub_le 0 1 2 ⟨by norm_num, by norm_num⟩
+
+-- A non-unit width and a signed source: at `F₀ = 3/4`, `w = 2`, `h = −1/3`, `x = 1/2` the stress is
+-- `3/4 + 4 · (−1/3) · (3/4)/2 = 1/4`; replacing `w²` by `w` would give `1/2`.
+example : stress (3 / 4) 2 (-1 / 3) (1 / 2) = 1 / 4 := by
+  unfold stress; norm_num
+
+-- An interior nutrient value: at `k = log 4`, `x = 1/2`, `cosh(log 2)/cosh(log 4) = (5/4)/(17/8)
+-- = 10/17`.
+private theorem cosh_log_four : cosh (log 4) = 17 / 8 := by
+  rw [cosh_eq, exp_log (by norm_num), exp_neg, exp_log (by norm_num)]
+  norm_num
+
+example : nutrient (log 4) (1 / 2) = 10 / 17 := by
+  unfold nutrient
+  have h : log 4 * (1 - 1 / 2) = log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; push_cast; ring
+  rw [h, cosh_log_two, cosh_log_four]
+  norm_num
