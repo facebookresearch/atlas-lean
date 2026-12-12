@@ -266,7 +266,7 @@ theorem blockObjective_zero_lt_of_score_lt (D : Panel n p d) (i : Fin p) (lam β
     mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg n)) (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
   have expand := rss_add X r 0 v
   simp only [zero_add, mulVec_zero, sub_zero] at expand
-  have hf : lagFactor D.extra β M A t = M := if_pos htr
+  have hf : lagFactor D.extra β M A t = M := by simp [lagFactor, htr]
   have hzero : WeightedLasso.penalty w 0 = 0 := by simp [WeightedLasso.penalty]
   change c * rss X r 0 + (lam * _) * _ < c * rss X r v + (lam * _) * _
   rw [hf, hzero, mul_zero, add_zero, expand]
