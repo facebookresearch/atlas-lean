@@ -10,7 +10,8 @@ module
 import CSLibExt.Logics.Probabilistic.PCTL
 
 /-! Tests for PCTL: the threshold relations, the Boolean and path clauses, the bounded-until
-degenerate case and its monotonicity, and the uniqueness of the path measure. -/
+degenerate case and its monotonicity, the uniqueness of the path measure, and a concrete
+one-state model whose satisfaction is evaluated outright. -/
 
 namespace CslibTest.Logics.Probabilistic.PCTL
 
@@ -50,12 +51,114 @@ theorem measurable {s : S} (ψ : PathFormula AP) :
 
 /-- The zero-step cylinder is the whole path space. -/
 theorem cylinder_root_univ (s : S) : cylinder (M := M) s (root M s) = Set.univ :=
-  Cslib.Probabilistic.PCTL.cylinder_root s
+  Cslib.Probabilistic.MarkovDecisionProcessWanted.cylinder_root s
 
 /-- At most one measure is an adversary's path law from a given start. -/
 theorem path_measure_unique (σ : Adversary M) (s : S)
     {ν ν' : Measure (InfinitePath M s)}
     (h : IsPathMeasure M σ s ν) (h' : IsPathMeasure M σ s ν') : ν = ν' :=
   isPathMeasure_unique M σ s h h'
+
+/-! ### A concrete model
+
+The one-state, one-action MDP, where the semantics can be evaluated outright: the zero measure
+is rejected, the Dirac measure at the only path is accepted, and `P_{≥ 1}[X true]` comes out
+true while `P_{< 1}[X true]` comes out false.
+-/
+
+/-- The one-state, one-action MDP: the only run stays put forever. -/
+noncomputable def loop : MDP (Fin 1) (Fin 1) (Fin 1) where
+  initial := 0
+  transition := fun _ _ => some (PMF.pure 0)
+  label := fun _ => {0}
+  no_deadlocks := fun _ => ⟨0, PMF.pure 0, rfl⟩
+
+/-- The only infinite path of `loop`. -/
+def loopPath : InfinitePath loop 0 where
+  states := fun _ => 0
+  actions := fun _ => 0
+  starts := rfl
+  step_enabled := fun _ => ⟨PMF.pure 0, rfl⟩
+  step_pos := fun _ => by simp [weight, loop, PMF.pure_apply]
+
+/-- The only adversary of `loop`. -/
+noncomputable def loopAdv : Adversary loop where
+  actionLaw := fun _ => PMF.pure 0
+  admissible := fun _ _ _ => ⟨PMF.pure 0, rfl⟩
+
+/-- `loop` has exactly one infinite path from state `0`. -/
+instance : Subsingleton (InfinitePath loop 0) := by
+  constructor
+  rintro ⟨s1, a1, h1, -, -⟩ ⟨s2, a2, h2, -, -⟩
+  have hs : s1 = s2 := funext fun i => Subsingleton.elim _ _
+  have ha : a1 = a2 := funext fun i => Subsingleton.elim _ _
+  subst hs; subst ha; rfl
+
+/-- The zero measure is not a path measure: it is not a probability measure. -/
+theorem not_isPathMeasure_zero :
+    ¬ IsPathMeasure loop loopAdv 0 (0 : Measure (InfinitePath loop 0)) := by
+  rintro ⟨hp, -⟩
+  have := hp.measure_univ
+  simp at this
+
+/-- Every history of `loop` has probability one. -/
+theorem loop_history_probability (ρ : History loop) : ρ.probability loopAdv = 1 := by
+  rw [History.probability]
+  apply Finset.prod_eq_one
+  intro i _
+  have h1 : ((ρ.val).2.get i).1 = 0 := Subsingleton.elim _ _
+  have h2 : ((ρ.val).2.get i).2 = 0 := Subsingleton.elim _ _
+  simp [loopAdv, weight, loop, PMF.pure_apply, h1, h2]
+
+/-- The Dirac measure at the only path is the path measure of the only adversary. -/
+theorem isPathMeasure_dirac :
+    IsPathMeasure loop loopAdv 0 (Measure.dirac loopPath) := by
+  refine ⟨Measure.dirac.isProbabilityMeasure, fun ρ hρ => ?_⟩
+  rw [loop_history_probability]
+  have hmem : loopPath ∈ cylinder (M := loop) 0 ρ := by
+    change loopPath.trace (History.length ρ) = ρ.val
+    have h1 : (loopPath.trace (History.length ρ)).1 = ρ.val.1 := Subsingleton.elim _ _
+    have h2 : (loopPath.trace (History.length ρ)).2 = ρ.val.2 := by
+      apply List.ext_getElem
+      · simp [InfinitePath.trace, History.length]
+      · intro k _ _; exact Subsingleton.elim _ _
+    exact Prod.ext h1 h2
+  rw [Measure.dirac_apply_of_mem hmem]
+
+/-- The family of path measures of `loop`: the Dirac measure at the only path. -/
+noncomputable def loopMu : ∀ s : Fin 1, Adversary loop → Measure (InfinitePath loop s) :=
+  fun s _ => Measure.dirac (by have : s = 0 := Subsingleton.elim _ _; exact this ▸ loopPath)
+
+/-- Every path of `loop` satisfies `X true`, so that set is everything and has measure one. -/
+theorem satPaths_next_true :
+    satPaths loop loopMu Set.univ (s := 0) (.next .tru) = Set.univ := by
+  ext x
+  simp only [Set.mem_univ, iff_true]
+  change PathFormula.Sat loop loopMu Set.univ x (.next .tru)
+  rw [Sat_next_iff, StateFormula.Sat]
+  trivial
+
+/-- `P_{>= 1}[X true]` holds at the start. -/
+theorem sat_prob_ge_one :
+    StateFormula.Sat loop loopMu Set.univ 0
+      (.prob .ge ⟨1, le_rfl⟩ (.next .tru)) := by
+  rw [sat_prob]
+  intro σ _
+  rw [satPaths_next_true]
+  show (1 : ℝ≥0∞) ≤ _
+  rw [loopMu, Measure.dirac_apply_of_mem (Set.mem_univ _)]
+
+/-- `P_{< 1}[X true]` fails at the start. -/
+theorem not_sat_prob_lt_one :
+    ¬ StateFormula.Sat loop loopMu Set.univ 0
+      (.prob .lt ⟨1, le_rfl⟩ (.next .tru)) := by
+  rw [sat_prob]
+  intro hcon
+  have h := hcon loopAdv (Set.mem_univ _)
+  rw [satPaths_next_true] at h
+  have h2 : (loopMu 0 loopAdv) Set.univ < 1 := h
+  rw [loopMu, Measure.dirac_apply_of_mem (Set.mem_univ _)] at h2
+  exact lt_irrefl 1 h2
+
 
 end CslibTest.Logics.Probabilistic.PCTL

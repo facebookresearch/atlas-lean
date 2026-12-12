@@ -33,7 +33,8 @@ whose existence is the wanted `adversary_induced_chain_exists`.
   `Cslib.Probability.Cmp` in `CSLibExt/Probability/PCTLChecker.lean`, the rational-valued
   version used by the model checker).
 * `Threshold`: a probability threshold, an element of `[0, 1]`.
-* `IsPathMeasure`: the characterisation that pins the path measure down.
+* `pathMeasure_family_unique`: two families that are both the path laws agree, so `Sat` is
+  canonical. (`IsPathMeasure` and its uniqueness live in the MDP module.)
 * `StateFormula`, `PathFormula`: the syntax, as mutually recursive inductive types.
 * `PathFormula.Sat`: when an infinite path satisfies a path formula.
 * `StateFormula.Sat`: when a state satisfies a state formula, given a measure family and an
@@ -140,98 +141,6 @@ section Semantics
 
 variable {S A : Type*} [Fintype S] [Fintype A] {M : MDP S A AP}
 
-/-! ### The path measure
-
-`Sat` takes the family of path measures as a parameter. `IsPathMeasure` says that a measure is
-*the* path law of an adversary from a start state: a probability measure giving each cylinder
-the history's product probability. `isPathMeasure_unique` shows at most one measure does this,
-so `Sat` is PCTL's semantics — not merely a relation depending on an arbitrary parameter —
-whenever `μ s σ` satisfies `IsPathMeasure M σ s`.
-
-Existence is `MarkovDecisionProcessWanted.adversary_induced_chain_exists`; uniqueness is proved
-here, after `DTMC.pathMeasure_unique`, and needs none of it.
--/
-
-/-- **The path law of an adversary from a start state**: a probability measure giving every
-history from that state its product probability. `isPathMeasure_unique` shows at most one
-measure satisfies this, so it pins the path measure down. -/
-def IsPathMeasure (M : MDP S A AP) (σ : Adversary M) (s : S)
-    (ν : Measure (InfinitePath M s)) : Prop :=
-  IsProbabilityMeasure ν ∧
-    ∀ ρ : History M, ρ.origin = s → ν (cylinder s ρ) = ρ.probability σ
-
-theorem cylinder_root (s : S) : cylinder (M := M) s (root M s) = univ := by
-  ext x
-  constructor
-  · intro _; trivial
-  · intro _
-    change x.trace (History.length (root M s)) = (root M s).val
-    have hlen : History.length (root M s) = 0 := rfl
-    rw [hlen]
-    change (x.states 0, (List.ofFn (fun i : Fin 0 => (x.actions i, x.states (i+1))))) = (s, [])
-    simp [x.starts]
-
-theorem trace_take (s : S) (x : InfinitePath M s) {m n : ℕ} (h : m ≤ n) :
-    x.trace m = ((x.trace n).1, (x.trace n).2.take m) := by
-  simp only [InfinitePath.trace, Prod.mk.injEq, true_and]
-  apply List.ext_getElem
-  · simp; omega
-  · intro k h1 h2
-    simp
-
-theorem subset_of_mem (s : S) (ρ η : History M) (h : History.length ρ ≤ History.length η)
-    (x : InfinitePath M s) (hx : x ∈ cylinder (M := M) s η) :
-    (x ∈ cylinder (M := M) s ρ) ↔ ρ.val = (η.val.1, η.val.2.take (History.length ρ)) := by
-  have hη : x.trace (History.length η) = η.val := hx
-  constructor
-  · intro hρ
-    have : x.trace (History.length ρ) = ρ.val := hρ
-    rw [trace_take s x h, hη] at this
-    exact this.symm
-  · intro hv
-    change x.trace (History.length ρ) = ρ.val
-    rw [trace_take s x h, hη, hv]
-
-theorem isPiSystem_cylinders (s : S) :
-    IsPiSystem (range (cylinder (M := M) s)) := by
-  rintro _ ⟨ρ, rfl⟩ _ ⟨η, rfl⟩ hne
-  obtain ⟨x, hxρ, hxη⟩ := hne
-  rcases le_total (History.length ρ) (History.length η) with h | h
-  · have hsub : cylinder (M := M) s η ⊆ cylinder (M := M) s ρ := by
-      intro y hy
-      rw [subset_of_mem s ρ η h y hy]
-      exact (subset_of_mem s ρ η h x hxη).mp hxρ
-    rw [Set.inter_eq_self_of_subset_right hsub]
-    exact mem_range_self η
-  · have hsub : cylinder (M := M) s ρ ⊆ cylinder (M := M) s η := by
-      intro y hy
-      rw [subset_of_mem s η ρ h y hy]
-      exact (subset_of_mem s η ρ h x hxρ).mp hxη
-    rw [Set.inter_eq_self_of_subset_left hsub]
-    exact mem_range_self ρ
-
-theorem isPathMeasure_unique (M : MDP S A AP) (σ : Adversary M) (s : S)
-    {ν ν' : Measure (InfinitePath M s)}
-    (h : IsPathMeasure M σ s ν) (h' : IsPathMeasure M σ s ν') : ν = ν' := by
-  obtain ⟨hp, hc⟩ := h
-  obtain ⟨hp', hc'⟩ := h'
-  refine ext_of_generate_finite (range (cylinder (M := M) s)) rfl (isPiSystem_cylinders s) ?_ ?_
-  · rintro _ ⟨ρ, rfl⟩
-    by_cases ho : ρ.origin = s
-    · rw [hc ρ ho, hc' ρ ho]
-    · have hempty : cylinder (M := M) s ρ = ∅ := by
-        ext y
-        simp only [Set.mem_empty_iff_false, iff_false]
-        intro hy
-        have : y.trace (History.length ρ) = ρ.val := hy
-        apply ho
-        change ρ.val.1 = s
-        rw [← this]
-        simp [InfinitePath.trace, y.starts]
-      rw [hempty, measure_empty, measure_empty]
-  · rw [hp.measure_univ, hp'.measure_univ]
-
-
 /-! **The satisfaction relation**, state formulas and path formulas together.
 
 `μ` supplies, for each start state and adversary, the path measure of
@@ -242,7 +151,13 @@ Source: V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, SFM 2011, LNCS 6659,
 Definition 13. -/
 mutual
 
-/-- A state satisfies a state formula.
+/-- **A state satisfies a state formula.**
+
+`μ s σ` is the path measure of `σ` from `s`: under `∀ s σ, IsPathMeasure M σ s (μ s σ)`, which
+determines `μ` uniquely (`isPathMeasure_unique`), this is PCTL's satisfaction relation of
+Definition 13. `Adv` is the adversary class the probability operator quantifies over, usually
+all adversaries. Without that condition on `μ` the relation is not PCTL's: an arbitrary family
+can make `P_{≥ 1}[X true]` true or false at will.
 
 Source: V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, SFM 2011, LNCS 6659, Section 6.1,
 Definition 13. -/
@@ -257,7 +172,11 @@ def StateFormula.Sat (M : MDP S A AP)
       ∀ σ ∈ Adv, cmp.holds (μ s σ {x | PathFormula.Sat M μ Adv x ψ}) p.val
   termination_by _ φ => sizeOf φ
 
-/-- A path satisfies a path formula.
+/-- **A path satisfies a path formula.**
+
+`μ` and `Adv` are as in `StateFormula.Sat`, and are used only through the state formulas
+nested inside this one: under `∀ s σ, IsPathMeasure M σ s (μ s σ)` this is PCTL's path
+satisfaction of Definition 13.
 
 Source: V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, SFM 2011, LNCS 6659, Section 6.1,
 Definition 13. -/
@@ -282,6 +201,16 @@ variable (M) (μ : ∀ s : S, Adversary M → Measure (InfinitePath M s))
 operator compares with its threshold. -/
 def satPaths {s : S} (ψ : PathFormula AP) : Set (InfinitePath M s) :=
   {x | PathFormula.Sat M μ Adv x ψ}
+
+/-- **The satisfaction relation is canonical**: two measure families that are both the
+adversaries' path laws are equal, so they give the same `Sat`.
+
+Derived here, from `isPathMeasure_unique`. -/
+theorem pathMeasure_family_unique {μ' : ∀ s : S, Adversary M → Measure (InfinitePath M s)}
+    (h : ∀ s σ, IsPathMeasure M σ s (μ s σ)) (h' : ∀ s σ, IsPathMeasure M σ s (μ' s σ)) :
+    μ = μ' := by
+  funext s σ
+  exact isPathMeasure_unique M σ s (h s σ) (h' s σ)
 
 @[simp] theorem sat_true (s : S) : StateFormula.Sat M μ Adv s .tru := by
   rw [StateFormula.Sat]

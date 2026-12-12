@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Logics.Probabilistic.DiscreteTimeMarkovChain
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
 # Markov decision processes and adversaries
@@ -175,4 +175,103 @@ noncomputable def History.probability {S A AP : Type*} [Fintype S] [Fintype A]
   ∏ i : Fin ρ.length,
     σ.actionLaw (ρ.prefix i) (ρ.val.2.get i).1 *
       weight M (ρ.prefix i).last (ρ.val.2.get i).1 (ρ.val.2.get i).2
+
+section PathMeasure
+
+variable {S A AP : Type*} [Fintype S] [Fintype A] {M : MDP S A AP}
+
+/-! ### The path measure
+
+An adversary's path law is pinned down by its values on cylinders: `IsPathMeasure` says a
+measure is that law, and `isPathMeasure_unique` shows at most one measure is. Existence is the
+wanted `adversary_induced_chain_exists`; uniqueness here uses none of it, and follows
+`DTMC.pathMeasure_unique`.
+-/
+
+/-- **The path law of an adversary from a start state**: a probability measure giving every
+history from that state its product probability. `isPathMeasure_unique` shows at most one
+measure satisfies this, so it pins the path measure down. -/
+def IsPathMeasure (M : MDP S A AP) (σ : Adversary M) (s : S)
+    (ν : Measure (InfinitePath M s)) : Prop :=
+  IsProbabilityMeasure ν ∧
+    ∀ ρ : History M, ρ.origin = s → ν (cylinder s ρ) = ρ.probability σ
+
+theorem cylinder_root (s : S) : cylinder (M := M) s (root M s) = univ := by
+  ext x
+  constructor
+  · intro _; trivial
+  · intro _
+    change x.trace (History.length (root M s)) = (root M s).val
+    have hlen : History.length (root M s) = 0 := rfl
+    rw [hlen]
+    change (x.states 0, (List.ofFn (fun i : Fin 0 => (x.actions i, x.states (i+1))))) = (s, [])
+    simp [x.starts]
+
+theorem trace_take (s : S) (x : InfinitePath M s) {m n : ℕ} (h : m ≤ n) :
+    x.trace m = ((x.trace n).1, (x.trace n).2.take m) := by
+  simp only [InfinitePath.trace, Prod.mk.injEq, true_and]
+  apply List.ext_getElem
+  · simp; omega
+  · intro k h1 h2
+    simp
+
+/-- Among paths through a longer history, membership of a shorter history's cylinder does not
+depend on the path: it holds exactly when the shorter history is the longer one truncated. -/
+theorem mem_cylinder_iff_of_mem_cylinder (s : S) (ρ η : History M)
+    (h : History.length ρ ≤ History.length η)
+    (x : InfinitePath M s) (hx : x ∈ cylinder (M := M) s η) :
+    (x ∈ cylinder (M := M) s ρ) ↔ ρ.val = (η.val.1, η.val.2.take (History.length ρ)) := by
+  have hη : x.trace (History.length η) = η.val := hx
+  constructor
+  · intro hρ
+    have : x.trace (History.length ρ) = ρ.val := hρ
+    rw [trace_take s x h, hη] at this
+    exact this.symm
+  · intro hv
+    change x.trace (History.length ρ) = ρ.val
+    rw [trace_take s x h, hη, hv]
+
+theorem isPiSystem_cylinders (s : S) :
+    IsPiSystem (range (cylinder (M := M) s)) := by
+  rintro _ ⟨ρ, rfl⟩ _ ⟨η, rfl⟩ hne
+  obtain ⟨x, hxρ, hxη⟩ := hne
+  rcases le_total (History.length ρ) (History.length η) with h | h
+  · have hsub : cylinder (M := M) s η ⊆ cylinder (M := M) s ρ := by
+      intro y hy
+      rw [mem_cylinder_iff_of_mem_cylinder s ρ η h y hy]
+      exact (mem_cylinder_iff_of_mem_cylinder s ρ η h x hxη).mp hxρ
+    rw [Set.inter_eq_self_of_subset_right hsub]
+    exact mem_range_self η
+  · have hsub : cylinder (M := M) s ρ ⊆ cylinder (M := M) s η := by
+      intro y hy
+      rw [mem_cylinder_iff_of_mem_cylinder s η ρ h y hy]
+      exact (mem_cylinder_iff_of_mem_cylinder s η ρ h x hxρ).mp hxη
+    rw [Set.inter_eq_self_of_subset_left hsub]
+    exact mem_range_self ρ
+
+theorem isPathMeasure_unique (M : MDP S A AP) (σ : Adversary M) (s : S)
+    {ν ν' : Measure (InfinitePath M s)}
+    (h : IsPathMeasure M σ s ν) (h' : IsPathMeasure M σ s ν') : ν = ν' := by
+  obtain ⟨hp, hc⟩ := h
+  obtain ⟨hp', hc'⟩ := h'
+  refine ext_of_generate_finite (range (cylinder (M := M) s)) rfl (isPiSystem_cylinders s) ?_ ?_
+  · rintro _ ⟨ρ, rfl⟩
+    by_cases ho : ρ.origin = s
+    · rw [hc ρ ho, hc' ρ ho]
+    · have hempty : cylinder (M := M) s ρ = ∅ := by
+        ext y
+        simp only [Set.mem_empty_iff_false, iff_false]
+        intro hy
+        have : y.trace (History.length ρ) = ρ.val := hy
+        apply ho
+        change ρ.val.1 = s
+        rw [← this]
+        simp [InfinitePath.trace, y.starts]
+      rw [hempty, measure_empty, measure_empty]
+  · rw [hp.measure_univ, hp'.measure_univ]
+
+
+
+end PathMeasure
+
 end Cslib.Probabilistic.MarkovDecisionProcessWanted
