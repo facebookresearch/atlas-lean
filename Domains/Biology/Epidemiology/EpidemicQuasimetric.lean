@@ -22,6 +22,12 @@ and `y` is the number of contacts exposed if an epidemic started at `x` spreads 
 The *discrepancy* `δ(a, b) = R_eff(a, b) ε(a, b) / d_G(a, b)²` compares it with the effective
 resistance (`SimpleGraph.effectiveResistance`).
 
+The definitions are those of the source for a connected graph. The balls use the extended
+distance `SimpleGraph.edist`, which is `⊤` between vertices of different components, so that a
+ball contains only vertices reachable from its centre; `SimpleGraph.dist` is `0` between vertices
+of different components, so for such vertices `ε(x, y)` counts no edge and `δ(x, y) = 0`; and
+`δ(a, a) = 0` by the convention `x / 0 = 0`.
+
 ## Main definitions
 
 * `ballEdgeCount G x r`: the number of edges of `G` with both ends in the ball of radius `r` about
@@ -33,13 +39,14 @@ resistance (`SimpleGraph.effectiveResistance`).
 
 ## Main results
 
-* `epidemicDist_comm`: `ε` is symmetric.
+* `epidemicDist_comm`: `ε` is symmetric;
+* `epidemicDist_pos`: `ε(x, y) > 0` for distinct vertices in the same component.
 
 ## References
 
 * J. Ericson, P. Poggi-Corradini and H. Zhang, *Effective resistance on graphs and the Epidemic
   quasimetric*, Involve 7 (2014) 97–124, doi:10.2140/involve.2014.7.97 (arXiv:1210.1460),
-  Sections 3 and 7.
+  Sections 3 and 7; section and example numbers follow arXiv:1210.1460.
 -/
 
 @[expose] public section
@@ -50,15 +57,25 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 open Classical in
 /-- **The size of a ball.** `ballEdgeCount G x r = |Ω(x, r)|`: the number of edges of the subgraph
-of `G` induced by the vertices at graph distance at most `r` from `x`.
+of `G` induced by the vertices at graph distance at most `r` from `x` (the vertices of other
+components are at distance `⊤` and are excluded).
 
 Source: J. Ericson, P. Poggi-Corradini and H. Zhang, "Effective resistance on graphs and the
 Epidemic quasimetric", Involve 7 (2014) 97–124, Section 3 (doi:10.2140/involve.2014.7.97,
 arXiv:1210.1460). -/
 noncomputable def ballEdgeCount (x : V) (r : ℕ) : ℕ :=
-  (G.edgeFinset.filter fun e => ∀ v ∈ e, G.dist x v ≤ r).card
+  (G.edgeFinset.filter fun e => ∀ v ∈ e, G.edist x v ≤ r).card
 
-/-- **The epidemic quasimetric** `ε(x, y) = |Ω(x, d_G(x, y))| + |Ω(y, d_G(x, y))|`.
+/-- A ball contains no edge when every edge has an end farther than `r` from the centre. -/
+theorem ballEdgeCount_eq_zero {x : V} {r : ℕ}
+    (h : ∀ e ∈ G.edgeSet, ∃ v ∈ e, (r : ℕ∞) < G.edist x v) : ballEdgeCount G x r = 0 := by
+  unfold ballEdgeCount
+  refine Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun e he hall => ?_)
+  obtain ⟨v, hv, hlt⟩ := h e (SimpleGraph.mem_edgeFinset.1 he)
+  exact absurd (hall v hv) (not_le.2 hlt)
+
+/-- **The epidemic quasimetric** `ε(x, y) = |Ω(x, d_G(x, y))| + |Ω(y, d_G(x, y))|`, for vertices
+of a connected graph (for vertices of different components `d_G = 0` and `ε = 0`).
 
 Source: J. Ericson, P. Poggi-Corradini and H. Zhang, "Effective resistance on graphs and the
 Epidemic quasimetric", Involve 7 (2014) 97–124, Section 3 (doi:10.2140/involve.2014.7.97,
@@ -67,7 +84,8 @@ noncomputable def epidemicDist (x y : V) : ℕ :=
   ballEdgeCount G x (G.dist x y) + ballEdgeCount G y (G.dist x y)
 
 /-- **The discrepancy** `δ(a, b) = R_eff(a, b) ε(a, b) / d_G(a, b)²` between the epidemic
-quasimetric and the effective resistance.
+quasimetric and the effective resistance, for distinct vertices of a connected graph (`δ(a, a) = 0`
+by the convention `x / 0 = 0`, and `δ(a, b) = 0` for vertices of different components).
 
 Source: J. Ericson, P. Poggi-Corradini and H. Zhang, "Effective resistance on graphs and the
 Epidemic quasimetric", Involve 7 (2014) 97–124, Section 7 (doi:10.2140/involve.2014.7.97,
@@ -80,13 +98,33 @@ theorem epidemicDist_comm (x y : V) : epidemicDist G x y = epidemicDist G y x :=
   unfold epidemicDist
   rw [SimpleGraph.dist_comm, add_comm]
 
+/-- **The epidemic quasimetric is positive on distinct vertices of a component**: the first edge of
+a shortest path from `x` to `y` lies in `Ω(x, d_G(x, y))`. -/
+theorem epidemicDist_pos {x y : V} (hr : G.Reachable x y) (hxy : x ≠ y) :
+    0 < epidemicDist G x y := by
+  obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_dist
+  cases p with
+  | nil => exact absurd rfl hxy
+  | @cons _ w _ h q =>
+    have hd : 1 ≤ G.dist x y := by
+      rw [← hp]
+      simp
+    unfold epidemicDist ballEdgeCount
+    refine Nat.add_pos_left (Finset.card_pos.2 ⟨s(x, w), ?_⟩) _
+    rw [Finset.mem_filter, SimpleGraph.mem_edgeFinset]
+    refine ⟨h, fun v hv => ?_⟩
+    rcases Sym2.mem_iff.1 hv with rfl | rfl
+    · simp
+    · rw [SimpleGraph.edist_eq_one_iff_adj.2 h]
+      exact_mod_cast hd
+
 /-- **The complete graph on `n + 1` vertices with a pendant vertex.** The vertices are the
 `n + 1` vertices of the complete graph, `some i`, and a new vertex `none` adjacent only to
 `some 0`. -/
 def completeWithPendant (n : ℕ) : SimpleGraph (Option (Fin (n + 1))) :=
   SimpleGraph.fromRel fun x y => (x ≠ none ∧ y ≠ none) ∨ (x = none ∧ y = some 0)
 
-noncomputable instance (n : ℕ) : DecidableRel (completeWithPendant n).Adj :=
-  Classical.decRel _
+instance (n : ℕ) : DecidableRel (completeWithPendant n).Adj := fun x y =>
+  decidable_of_iff _ (SimpleGraph.fromRel_adj _ x y).symm
 
 end Domains.Biology.Epidemiology.EpidemicQuasimetric

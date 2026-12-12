@@ -11,18 +11,18 @@ module
 import MathlibExt.Combinatorics.SimpleGraph.EffectiveResistanceModulus
 
 /-!
-# Tests for effective resistance, capacity and modulus on a simple graph
+# Tests for effective resistance and modulus on a simple graph
 
 Witnesses for the definitions of `MathlibExt.Combinatorics.SimpleGraph.EffectiveResistanceModulus`
-on the graph with two vertices joined by one edge, where the effective resistance, the capacity
-and the modulus between the two vertices are all `1`:
+on the graph with two vertices joined by one edge, where the effective resistance, the effective
+conductance and the modulus between the two vertices are all `1`:
 
-* `![1, 0]` is a potential sending a unit current from `0` to `1`, so `R_eff(0, 1) = 1`;
-* the edge energy of a function with `U 0 = 0` and `U 1 = 1` is `1`, so `cap(0, 1) = 1`;
+* `![1, 0]` is a potential sending a unit current from `0` to `1`, so `R_eff(0, 1) = 1` and
+  `C_eff(0, 1) = 1`;
 * every density with every path of length at least `1` has energy at least `1`, and the density
   `1` attains it, so `Mod(0, 1) = 1`;
-* for a single vertex there is no admissible function and no admissible density, so the capacity
-  and the modulus are `0`, as is the effective resistance.
+
+and on the graph with one vertex, where `R_eff(0, 0) = 0` and `Mod(0, 0) = 0`.
 -/
 
 open Matrix
@@ -36,33 +36,24 @@ abbrev K2 : SimpleGraph (Fin 2) := ⊤
 
 theorem edgeFinset_K2 : K2.edgeFinset = {s(0, 1)} := by decide
 
-example : K2.IsUnitCurrentPotential 0 1 ![1, 0] := by
-  unfold IsUnitCurrentPotential
+theorem lapMatrix_mulVec_K2 :
+    K2.lapMatrix ℝ *ᵥ ![1, 0] = Pi.single 0 1 - Pi.single 1 1 := by
   ext i
   fin_cases i <;>
     simp [lapMatrix, degMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-example : K2.effectiveResistance 0 1 = 1 := by
-  have hu : K2.IsUnitCurrentPotential 0 1 ![1, 0] := by
-    unfold IsUnitCurrentPotential
-    ext i
-    fin_cases i <;>
-      simp [lapMatrix, degMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  rw [effectiveResistance_eq_of_potential K2 (by simp [connected_top]) hu]
+theorem effectiveResistance_K2 : K2.effectiveResistance 0 1 = 1 := by
+  have h := EndpointMapMultigraph.effectiveResistance_eq_sub_of_laplacian_mulVec
+    (fun d : K2.Dart => d.fst) (fun d => d.snd) (w := fun _ => (1 / 2 : ℝ))
+    (fun _ => by norm_num) (s := 0) (t := 1) (by decide) (v := ![1, 0])
+    (by rw [EndpointMapMultigraph.laplacian_dart_eq_lapMatrix]; exact lapMatrix_mulVec_K2)
+  unfold SimpleGraph.effectiveResistance
+  rw [h.1]
   simp
 
-example : K2.capacity 0 1 = 1 := by
-  have h : K2.edgeEnergy '' {U : Fin 2 → ℝ | U 0 = 0 ∧ U 1 = 1} = {1} := by
-    ext x
-    constructor
-    · rintro ⟨U, ⟨h0, h1⟩, rfl⟩
-      rw [edgeEnergy, edgeFinset_K2, Finset.sum_singleton]
-      simp [h0, h1]
-    · rintro rfl
-      refine ⟨![0, 1], ⟨by simp, by simp⟩, ?_⟩
-      rw [edgeEnergy, edgeFinset_K2, Finset.sum_singleton]
-      simp
-  rw [capacity, h, csInf_singleton]
+example : K2.effectiveConductance 0 1 = 1 := by
+  have h : (K2.effectiveConductance 0 1)⁻¹ = 1 := effectiveResistance_K2
+  exact inv_eq_one.1 h
 
 /-- The path with the single edge `0 1`. -/
 def edgePath : K2.Path 0 1 :=
@@ -98,21 +89,13 @@ example : K2.modulus 0 1 = 1 := by
 /-- The graph with one vertex. -/
 abbrev K1 : SimpleGraph (Fin 1) := ⊥
 
-example : K1.effectiveResistance 0 0 = 0 := by
-  have hu : K1.IsUnitCurrentPotential 0 0 0 := by
-    unfold IsUnitCurrentPotential
-    simp
-  have hc : K1.Connected :=
-    (connected_iff K1).2 ⟨fun u v => by rw [Subsingleton.elim u v], inferInstance⟩
-  rw [effectiveResistance_eq_of_potential K1 hc hu]
-  simp
+example : K1.effectiveResistance 0 0 = 0 := K1.effectiveResistance_self 0
 
-example : K1.capacity 0 0 = 0 := by
-  have h : {U : Fin 1 → ℝ | U 0 = 0 ∧ U 0 = 1} = ∅ := by
-    ext U
-    simp only [Set.mem_empty_iff_false, iff_false]
-    rintro ⟨h0, h1⟩
-    exact zero_ne_one (h0.symm.trans h1)
-  rw [capacity, h, Set.image_empty, Real.sInf_empty]
+example : K1.effectiveConductance 0 0 = 0 := K1.effectiveConductance_self 0
+
+example : K1.modulus 0 0 = 0 := K1.modulus_self 0
+
+example : K2.effectiveResistance 1 0 = 1 := by
+  rw [K2.effectiveResistance_comm, effectiveResistance_K2]
 
 end MathlibExtTest.GraphTheory.EffectiveResistanceModulus

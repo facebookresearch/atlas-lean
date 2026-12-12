@@ -8,48 +8,48 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
+public import MathlibExt.Combinatorics.EndpointMapMultigraph.DartLaplacian
+public import MathlibExt.Combinatorics.EndpointMapMultigraph.EffectiveResistance
 public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
-# Effective resistance, capacity and modulus on a finite simple graph
+# Effective resistance and the modulus of paths on a finite simple graph
 
-Give every edge of a finite simple graph `G` unit resistance. A *potential* is a function
-`u : V → ℝ`; by Ohm's law the current from `v` to a neighbour `w` is `u v - u w`, so the net
-current out of `v` is `(L u) v`, with `L = G.lapMatrix ℝ` the graph Laplacian. A potential
-`u` sends a unit current from `a` to `b` when `L u = δ_a - δ_b`, and the *effective resistance*
-`R_eff(a, b)` is the potential difference `u a - u b` of such a potential (it does not depend on
-the choice of `u` when `G` is connected, because two potentials differ by a function that is
-constant on connected components). The *effective conductance* is `C_eff = 1 / R_eff`.
+Give every edge of a finite simple graph `G` unit resistance. The effective conductance
+`C_eff(a, b)` and the effective resistance `R_eff(a, b) = 1 / C_eff(a, b)` are those of
+`MathlibExt.Combinatorics.EndpointMapMultigraph` for the multigraph of the darts of `G`, with
+conductance `1 / 2` on each dart (two opposite darts per edge), whose Laplacian is the graph
+Laplacian `G.lapMatrix ℝ` (`EndpointMapMultigraph.laplacian_dart_eq_lapMatrix`). The effective
+conductance is the minimum energy `∑_{uv ∈ E} (U u - U v)²` of a function `U` with `U a = 0` and
+`U b = 1` (the capacity of the source), and, by
+`EndpointMapMultigraph.effectiveResistance_eq_sub_of_laplacian_mulVec`, the effective resistance
+is the potential difference `u a - u b` of any potential `u` with `L u = δ_a - δ_b`.
 
-The *capacity* `cap(a, b)` is the infimum of the energy `∑_{uv ∈ E} (U u - U v)²` over the
-functions `U` with `U a = 0` and `U b = 1`. A *density* is a function `ρ` on the edges with
-values in `[0, ∞)`; its `ρ`-length along a path is the sum of its values on the edges of the
-path, and the *modulus* `Mod(a, b)` of the family of paths from `a` to `b` is the infimum of
-the energy `∑_e ρ(e)²` over the densities such that every path from `a` to `b` has `ρ`-length
-at least `1`.
+The *modulus* `Mod(a, b)` of the family of paths from `a` to `b` is the infimum of the energy
+`∑_e ρ(e)²` over the densities `ρ ≥ 0` on the edges such that every path from `a` to `b` has
+`ρ`-length (the sum of `ρ` over its edges) at least `1`. The source takes the family of connected
+subgraphs containing `a` and `b`; for nonnegative `ρ` this has the same admissible densities as
+the family of simple paths used here.
 
-`EndpointMapMultigraph.effectiveResistance` is, for a multigraph with edge weights, the reciprocal
-of the minimum energy, that is of the capacity; here the effective resistance is defined as the
-page defines it, as a potential difference, and `capacity` as the minimum energy.
-
-Values of the infima follow Lean's convention `sInf ∅ = 0`: for `a = b` no function `U` has
-`U a = 0` and `U a = 1`, and no density is admissible because the one-vertex path has length `0`,
-so `cap(a, a) = Mod(a, a) = 0`.
+Values of the infima follow Lean's convention `sInf ∅ = 0`. For `a = b` no function `U` has
+`U a = 0` and `U a = 1`, and no density is admissible because the one-vertex path has `ρ`-length
+`0`, so `C_eff(a, a) = Mod(a, a) = 0` (the source's modulus of a family containing a constant curve
+is infinite). For `a` and `b` in different components the family of paths is empty, every density
+is admissible and `Mod(a, b) = 0`.
 
 ## Main definitions
 
-* `SimpleGraph.IsUnitCurrentPotential`, `SimpleGraph.effectiveResistance`,
-  `SimpleGraph.effectiveConductance`: potentials sending a unit current, effective resistance and
-  conductance;
-* `SimpleGraph.edgeEnergy`, `SimpleGraph.capacity`: energy of a function and capacity;
+* `SimpleGraph.effectiveConductance`, `SimpleGraph.effectiveResistance`: the effective
+  conductance and resistance of a finite simple graph with unit resistances, as abbreviations for
+  those of its dart multigraph;
 * `SimpleGraph.modulus`: the modulus of the family of paths from `a` to `b`.
 
 ## Main results
 
-* `SimpleGraph.effectiveResistance_eq_of_potential`: in a connected graph, the effective
-  resistance is `u a - u b` for every potential `u` sending a unit current from `a` to `b`.
+* `SimpleGraph.effectiveResistance_self`, `SimpleGraph.effectiveConductance_comm`,
+  `SimpleGraph.effectiveResistance_comm`: `R_eff(a, a) = 0` and the symmetry of `C_eff` and
+  `R_eff`;
+* `SimpleGraph.modulus_self`: `Mod(a, a) = 0`.
 
 ## References
 
@@ -66,42 +66,27 @@ namespace SimpleGraph
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- **A potential sending a unit current from `a` to `b`**: `L u = δ_a - δ_b`, where `L` is the
-graph Laplacian and `(L u) v = ∑_{w ∼ v} (u v - u w)` is the net current out of `v` under Ohm's
-law with unit resistances. -/
-def IsUnitCurrentPotential (a b : V) (u : V → ℝ) : Prop :=
-  G.lapMatrix ℝ *ᵥ u = Pi.single a 1 - Pi.single b 1
+/-- **Effective conductance** `C_eff(a, b)` of a finite simple graph with unit resistances: the
+effective conductance of the multigraph of its darts with conductance `1 / 2` on each dart, that
+is the minimum of `∑_{uv ∈ E} (U u - U v)²` over the functions `U` with `U a = 0` and `U b = 1`
+(`0` for `a = b`). -/
+noncomputable abbrev effectiveConductance (a b : V) : ℝ :=
+  EndpointMapMultigraph.effectiveConductance (fun d : G.Dart => d.fst) (fun d => d.snd)
+    (fun _ => (1 / 2 : ℝ)) a b
 
-/-- **Effective resistance** `R_eff(a, b)`: the potential difference `u a - u b` needed to send a
-unit current from `a` to `b`, taken as the supremum of the set of those potential differences. In
-a connected graph the set has exactly one element (`effectiveResistance_eq_of_potential`).
-
-Source: J. Ericson, P. Poggi-Corradini and H. Zhang, "Effective resistance on graphs and the
-Epidemic quasimetric", Involve 7 (2014) 97–124, Section 5 (doi:10.2140/involve.2014.7.97,
-arXiv:1210.1460). -/
-noncomputable def effectiveResistance (a b : V) : ℝ :=
-  sSup {r | ∃ u : V → ℝ, G.IsUnitCurrentPotential a b u ∧ u a - u b = r}
-
-/-- **Effective conductance** `C_eff(a, b) = 1 / R_eff(a, b)`. -/
-noncomputable def effectiveConductance (a b : V) : ℝ :=
-  (G.effectiveResistance a b)⁻¹
-
-/-- **The energy** `∑_{uv ∈ E} (U u - U v)²` of a function `U : V → ℝ` on the vertices. -/
-noncomputable def edgeEnergy (U : V → ℝ) : ℝ :=
-  ∑ e ∈ G.edgeFinset, Sym2.lift ⟨fun u v => (U u - U v) ^ 2, fun u v => by ring⟩ e
-
-/-- **Capacity** `cap(a, b)`: the infimum of the energy of the functions `U` with `U a = 0` and
-`U b = 1`.
-
-Source: J. Ericson, P. Poggi-Corradini and H. Zhang, "Effective resistance on graphs and the
-Epidemic quasimetric", Involve 7 (2014) 97–124, Section 6.1 (doi:10.2140/involve.2014.7.97,
-arXiv:1210.1460). -/
-noncomputable def capacity (a b : V) : ℝ :=
-  sInf (G.edgeEnergy '' {U : V → ℝ | U a = 0 ∧ U b = 1})
+/-- **Effective resistance** `R_eff(a, b) = 1 / C_eff(a, b)` of a finite simple graph with unit
+resistances, the effective resistance of the multigraph of its darts with conductance `1 / 2` on
+each dart. For `a ≠ b` in the same component it is the potential difference `u a - u b` of any
+`u` with `G.lapMatrix ℝ *ᵥ u = Pi.single a 1 - Pi.single b 1`. -/
+noncomputable abbrev effectiveResistance (a b : V) : ℝ :=
+  EndpointMapMultigraph.effectiveResistance (fun d : G.Dart => d.fst) (fun d => d.snd)
+    (fun _ => (1 / 2 : ℝ)) a b
 
 /-- **Modulus** `Mod(a, b)` of the family of paths from `a` to `b`: the infimum of the energy
 `∑_e ρ(e)²` of the densities `ρ ≥ 0` on the edges for which every path from `a` to `b` has
-`ρ`-length at least `1`. The `ρ`-length of a path is the sum of `ρ` over its edges.
+`ρ`-length at least `1`. The `ρ`-length of a path is the sum of `ρ` over its edges. The infimum is
+`0` when no density is admissible (`a = b`) and when every density is (`a`, `b` in different
+components).
 
 Source: J. Ericson, P. Poggi-Corradini and H. Zhang, "Effective resistance on graphs and the
 Epidemic quasimetric", Involve 7 (2014) 97–124, Section 6.2 (doi:10.2140/involve.2014.7.97,
@@ -111,24 +96,63 @@ noncomputable def modulus (a b : V) : ℝ :=
     {ρ : Sym2 V → ℝ | (∀ e ∈ G.edgeSet, 0 ≤ ρ e) ∧
       ∀ p : G.Path a b, 1 ≤ (p.1.edges.map ρ).sum})
 
-/-- In a connected graph, the effective resistance is `u a - u b` for every potential `u`
-sending a unit current from `a` to `b`: two such potentials differ by a function in the kernel of
-the Laplacian, which is constant on the connected graph. -/
-theorem effectiveResistance_eq_of_potential (hG : G.Connected) {a b : V} {u : V → ℝ}
-    (hu : G.IsUnitCurrentPotential a b u) : G.effectiveResistance a b = u a - u b := by
-  have hset : {r | ∃ u' : V → ℝ, G.IsUnitCurrentPotential a b u' ∧ u' a - u' b = r} =
-      {u a - u b} := by
-    ext r
-    constructor
-    · rintro ⟨u', hu', rfl⟩
-      have h0 : G.lapMatrix ℝ *ᵥ (u - u') = 0 := by
-        rw [Matrix.mulVec_sub, hu, hu', sub_self]
-      have h := (lapMatrix_mulVec_eq_zero_iff_forall_reachable G).1 h0 a b (hG.preconnected a b)
-      simp only [Pi.sub_apply] at h
-      simp only [Set.mem_singleton_iff]
-      linarith
-    · rintro rfl
-      exact ⟨u, hu, rfl⟩
-  rw [effectiveResistance, hset, csSup_singleton]
+/-- The effective conductance of a vertex with itself is `0`: no function has `U a = 0` and
+`U a = 1`. -/
+theorem effectiveConductance_self (a : V) : G.effectiveConductance a a = 0 := by
+  have h : {q | ∃ x : V → ℝ, x a = 0 ∧ x a = 1 ∧ q = x ⬝ᵥ
+      (EndpointMapMultigraph.laplacian (fun d : G.Dart => d.fst) (fun d => d.snd)
+        (fun _ => (1 / 2 : ℝ)) *ᵥ x)} = ∅ := by
+    ext q
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨x, h0, h1, -⟩
+    exact zero_ne_one (h0.symm.trans h1)
+  unfold SimpleGraph.effectiveConductance EndpointMapMultigraph.effectiveConductance
+  rw [h, Real.sInf_empty]
+
+/-- The effective resistance of a vertex with itself is `0`. -/
+theorem effectiveResistance_self (a : V) : G.effectiveResistance a a = 0 := by
+  have h := G.effectiveConductance_self a
+  unfold SimpleGraph.effectiveConductance at h
+  unfold SimpleGraph.effectiveResistance EndpointMapMultigraph.effectiveResistance
+  rw [h, _root_.inv_zero]
+
+/-- **The effective conductance is symmetric**: `x ↦ 1 - x` exchanges the admissible functions
+for `(a, b)` and `(b, a)` and preserves the energy. -/
+theorem effectiveConductance_comm (a b : V) :
+    G.effectiveConductance a b = G.effectiveConductance b a := by
+  have key : ∀ a b : V, {q | ∃ x : V → ℝ, x a = 0 ∧ x b = 1 ∧ q = x ⬝ᵥ
+      (EndpointMapMultigraph.laplacian (fun d : G.Dart => d.fst) (fun d => d.snd)
+        (fun _ => (1 / 2 : ℝ)) *ᵥ x)} ⊆ {q | ∃ x : V → ℝ, x b = 0 ∧ x a = 1 ∧ q = x ⬝ᵥ
+      (EndpointMapMultigraph.laplacian (fun d : G.Dart => d.fst) (fun d => d.snd)
+        (fun _ => (1 / 2 : ℝ)) *ᵥ x)} := by
+    rintro a b q ⟨x, ha, hb, rfl⟩
+    refine ⟨fun v => 1 - x v, by simp [hb], by simp [ha], ?_⟩
+    rw [EndpointMapMultigraph.dotProduct_mulVec_laplacian,
+      EndpointMapMultigraph.dotProduct_mulVec_laplacian]
+    exact Finset.sum_congr rfl fun e _ => by ring
+  unfold SimpleGraph.effectiveConductance EndpointMapMultigraph.effectiveConductance
+  rw [Set.Subset.antisymm (key a b) (key b a)]
+
+/-- **The effective resistance is symmetric.** -/
+theorem effectiveResistance_comm (a b : V) :
+    G.effectiveResistance a b = G.effectiveResistance b a := by
+  have h := G.effectiveConductance_comm a b
+  unfold SimpleGraph.effectiveConductance at h
+  unfold SimpleGraph.effectiveResistance EndpointMapMultigraph.effectiveResistance
+  rw [h]
+
+omit [DecidableEq V] in
+/-- The modulus of a vertex with itself is `0`: no density is admissible, because the path with
+no edge has `ρ`-length `0`. -/
+theorem modulus_self (a : V) : G.modulus a a = 0 := by
+  have h : {ρ : Sym2 V → ℝ | (∀ e ∈ G.edgeSet, 0 ≤ ρ e) ∧
+      ∀ p : G.Path a a, 1 ≤ (p.1.edges.map ρ).sum} = ∅ := by
+    ext ρ
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+    intro _ h
+    have := h ⟨SimpleGraph.Walk.nil, SimpleGraph.Walk.IsPath.nil⟩
+    simp at this
+    linarith
+  rw [modulus, h, Set.image_empty, Real.sInf_empty]
 
 end SimpleGraph
