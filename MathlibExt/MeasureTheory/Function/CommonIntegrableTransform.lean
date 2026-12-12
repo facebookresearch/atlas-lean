@@ -70,10 +70,8 @@ with finite nonnegative values. There exists a continuous strictly increasing ma
 nonnegative half-line to itself, with $g(0)=0$ and $g(t)\to\infty$ as $t\to\infty$, such that
 every $g\circ f_i$ is integrable. No bound on the integrals uniform in $i$ is asserted.
 
-Source: derived here. The single-function question is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §6.2, Exercise 6.9, p. 56,
-https://bass.math.uconn.edu/. The hint on pp. 425–426 uses tail thresholds and linear
-interpolation; the simultaneous construction by a sum of capped linear functions is proved here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §6.2,
+Exercise 6.9, p. 56, hint pp. 425–426. -/
 theorem exists_common_integrable_increasing_transform {X : Type*} [MeasurableSpace X]
     {μ : Measure X} [IsFiniteMeasure μ] {f : ℕ → X → ℝ≥0} (hf : ∀ i, AEMeasurable (f i) μ) :
     ∃ g : ℝ≥0 → ℝ≥0, Continuous g ∧ StrictMono g ∧ g 0 = 0 ∧ Tendsto g atTop atTop ∧
@@ -154,10 +152,8 @@ A measure space has finite total mass if and only if for every measurable finite
 function $f$ there is a continuous, strictly increasing, unbounded self-map $g$ of the
 nonnegative half-line such that $g\circ f$ is integrable. The choice of $g$ may depend on $f$.
 
-Source: the forward direction is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §6.2, Exercise 6.9, p. 56, https://bass.math.uconn.edu/.
-The hint on pp. 425–426 interpolates between increasing thresholds with small tail masses.
-The converse is derived here by testing the constant one. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §6.2,
+Exercise 6.9, p. 56, hint pp. 425–426. -/
 theorem isFiniteMeasure_iff_integrable_increasing_transform {X : Type*} [MeasurableSpace X]
     (μ : Measure X) : IsFiniteMeasure μ ↔ ∀ f : X → ℝ≥0, Measurable f →
       ∃ g : ℝ≥0 → ℝ≥0, Continuous g ∧ StrictMono g ∧ Tendsto g atTop atTop ∧
