@@ -172,6 +172,23 @@ private theorem period_pos (params : LucasSequenceParams) (m : ℕ) (hm : 0 < m)
     exact Prod.ext (hq.mul_left_cancel (sub_right_inj.mp h₁)) h₂
   exact Function.minimalPeriod_pos_of_mem_periodicPts (hinj.mem_periodicPts (0, 1))
 
+/-- **Boundary terms over whole periods.** If the period $\pi_U(n)$ of the Lucas sequence
+$U(P, Q)$ modulo a natural number $n$ divides $r$, then every integer sequence $w$ with
+$w_{k+2} = P w_{k+1} - Q w_k$ for all $k$ satisfies $n \mid w_{r+1} - w_1 - Q (w_r - w_0)$. -/
+private theorem secondOrder_boundary_dvd_of_period_dvd (params : LucasSequenceParams) (n r : ℕ)
+    (hr : lucasUPeriod params n ∣ r) (w : ℕ → ℤ)
+    (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
+    (n : ℤ) ∣ w (r + 1) - w 1 - params.q * (w r - w 0) := by
+  let v (k : ℕ) : ZMod n := w k
+  have hv (k : ℕ) : v (k + 2) = params.p * v (k + 1) - params.q * v k := by
+    simp [v, hw k]
+  have hperiod := Function.isPeriodicPt_iff_minimalPeriod_dvd.mpr hr
+  have hreturn : (v r, v (r + 1)) = (v 0, v 1) := by
+    simpa using scaled_pair (c := 1) hperiod v hv
+  obtain ⟨h₀, h₁⟩ := Prod.mk.inj hreturn
+  simp [v] at h₀ h₁
+  simp [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_mul, h₀, h₁]
+
 end lucasUPeriod_isPeriod_of_secondOrder
 
 open lucasUPeriod_isPeriod_of_secondOrder in
@@ -314,19 +331,9 @@ theorem secondOrder_sum_dvd_of_period_dvd (params : LucasSequenceParams)
       (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 r, w i := by
   refine ⟨period_pos params n hn hcop.of_mul_right_left, ?_⟩
   intro r hr w hw
-  let v (k : ℕ) : ZMod n := w k
-  have hv (k : ℕ) : v (k + 2) = params.p * v (k + 1) - params.q * v k := by
-    simp [v, hw k]
-  have hperiod := Function.isPeriodicPt_iff_minimalPeriod_dvd.mpr hr
-  have hreturn : (v r, v (r + 1)) = (v 0, v 1) := by
-    simpa using scaled_pair (c := 1) hperiod v hv
-  obtain ⟨h₀, h₁⟩ := Prod.mk.inj hreturn
   apply hcop.of_mul_right_right.dvd_of_dvd_mul_left
   rw [mul_sum w hw]
-  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ n).mp
-  push_cast
-  change v (r + 1) - v 1 - params.q * (v r - v 0) = 0
-  simp [h₀, h₁]
+  exact secondOrder_boundary_dvd_of_period_dvd params n r hr w hw
 
 -- The discriminant hypothesis is retained from the source, but the identities do not need it.
 set_option linter.unusedVariables false in
@@ -365,19 +372,8 @@ public theorem secondOrder_sum_formula (params : LucasSequenceParams)
         (w 1 - w 0) * lucasU params (n + 1) - n * (w 1 - params.q * w 0) + w 0 - w 1) := by
   constructor
   · intro _
-    refine ⟨mul_sum w hw, ?_⟩
-    intro n r _ _ hr
-    let v (k : ℕ) : ZMod n := w k
-    have hv (k : ℕ) : v (k + 2) = params.p * v (k + 1) - params.q * v k := by
-      simp [v, hw k]
-    have hperiod := Function.isPeriodicPt_iff_minimalPeriod_dvd.mpr hr
-    have hreturn : (v r, v (r + 1)) = (v 0, v 1) := by
-      simpa using scaled_pair (c := 1) hperiod v hv
-    obtain ⟨h₀, h₁⟩ := Prod.mk.inj hreturn
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ n).mp
-    push_cast
-    change v (r + 1) - v 1 - params.q * (v r - v 0) = 0
-    simp [h₀, h₁]
+    exact ⟨mul_sum w hw, fun n r _ _ hr =>
+      secondOrder_boundary_dvd_of_period_dvd params n r hr w hw⟩
   · intro hab n
     have hu (k : ℕ) : lucasU params (k + 1) - params.q * lucasU params k = 1 := by
       have htel := mul_sum (lucasU params) (lucasU_add_two params) k

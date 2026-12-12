@@ -261,6 +261,26 @@ public theorem lucasV_kJacobsthal_mul_eq_integral (k ℓ n : ℕ) :
       rw [intervalIntegral.integral_const_mul, pow_succ]
       field_simp
 
+/-- **The companion integral representation at $\ell = 2$.** For natural numbers $k$, $n$ and
+integers $a, b$, substituting $J_{k,2} = k$ and $j_{k,2} = k^2 + 4$ into
+`companionKJacobsthal_mul_eq_integral` gives
+$$\mathcal{J}_{k,2n}(a, b) = \frac{1}{2^{n+1}} \int_{-1}^{1}
+\bigl(a(k^2 + 4) + (2b - ak)nk + a(n+1)k\Delta_k x\bigr)(k^2 + 4 + k \Delta_k x)^{n-1}\,dx,$$
+with $\Delta_k = \sqrt{k^2 + 8}$ and the integer exponent $n - 1$. -/
+private theorem companionKJacobsthal_two_mul_eq_integral (k n : ℕ) (a b : ℤ) :
+    (companionKJacobsthal k a b (2 * n) : ℝ) =
+      1 / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
+        (a * ((k : ℝ) ^ 2 + 4) + (2 * b - a * k) * n * k + a * (n + 1) * k * Δ[k] * x) *
+          ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1) := by
+  rw [companionKJacobsthal_mul_eq_integral, lucasU_kJacobsthalParams_two,
+    lucasV_kJacobsthalParams_two]
+  push_cast
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro x _
+  rw [mul_comm Δ[k] (k : ℝ)]
+  ring
+
 /-- **Integral representation of even- and odd-indexed k-Jacobsthal–Lucas numbers.** Let $k$ and
 $n$ be natural numbers, let $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal–Lucas numbers and let
 $\Delta_k = \sqrt{k^2 + 8}$. Then
@@ -283,8 +303,6 @@ public theorem lucasV_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
         k / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
           (n * ((k : ℝ) ^ 2 + 8) + k ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
             ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1) := by
-  have hJ : J[k, 2] = k := by exact_mod_cast lucasU_kJacobsthalParams_two k
-  have hV : jL[k, 2] = (k : ℝ) ^ 2 + 4 := by exact_mod_cast lucasV_kJacobsthalParams_two k
   have hShift (m : ℕ) :
       2 * jL[k, m + 1] = k * jL[k, m] + ((k : ℝ) ^ 2 + 8) * J[k, m] := by
     obtain ⟨hp, hq⟩ := kJacobsthalParams_p_q k
@@ -306,34 +324,14 @@ public theorem lucasV_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
     have h := hComp k ((k : ℤ) ^ 2 + 4) m
     push_cast at h
     linear_combination (h - hShift m) / 2
-  constructor
-  · calc
-      _ = 1 / (2 : ℝ) ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
-          2 * (((k : ℝ) ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
-            ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1)) := by
-        rw [← hEven, companionKJacobsthal_mul_eq_integral, hJ, hV]
-        push_cast
-        congr 1
-        apply intervalIntegral.integral_congr
-        intro x _
-        rw [mul_comm Δ[k] (k : ℝ)]
-        ring
-      _ = _ := by
-        rw [intervalIntegral.integral_const_mul, pow_succ]
-        simp only [div_eq_mul_inv, mul_inv_rev]
-        ring
-  · calc
-      _ = 1 / (2 : ℝ) ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
-          k * ((n * ((k : ℝ) ^ 2 + 8) + k ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
-            ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1)) := by
-        rw [← hOdd, companionKJacobsthal_mul_eq_integral, hJ, hV]
-        push_cast
-        congr 1
-        apply intervalIntegral.integral_congr
-        intro x _
-        rw [mul_comm Δ[k] (k : ℝ)]
-        ring
-      _ = _ := by rw [intervalIntegral.integral_const_mul]; ring
+  rw [← hEven, ← hOdd, companionKJacobsthal_two_mul_eq_integral,
+    companionKJacobsthal_two_mul_eq_integral]
+  constructor <;>
+  · rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro x _
+    push_cast
+    ring
 
 open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted in
 private theorem companionKJacobsthal_one_k_eq_succ (k m : ℕ) :
@@ -362,22 +360,13 @@ public theorem lucasU_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
         1 / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
           (n * (k : ℝ) ^ 2 + k ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
             ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1) := by
-  constructor
-  · rw [lucasU_kJacobsthal_mul_eq_integral, lucasU_kJacobsthalParams_two,
-      lucasV_kJacobsthalParams_two]
-    push_cast
-    congr 1
-    · ring
-    · apply intervalIntegral.integral_congr
-      intro x _
-      rw [mul_comm Δ[k] (k : ℝ)]
-  · rw [← companionKJacobsthal_one_k_eq_succ, companionKJacobsthal_mul_eq_integral,
-      lucasU_kJacobsthalParams_two, lucasV_kJacobsthalParams_two]
-    push_cast
-    congr 1
+  rw [← companionKJacobsthal_zero_one, ← companionKJacobsthal_one_k_eq_succ,
+    companionKJacobsthal_two_mul_eq_integral, companionKJacobsthal_two_mul_eq_integral]
+  constructor <;>
+  · rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
     intro x _
-    rw [mul_comm Δ[k] (k : ℝ)]
+    push_cast
     ring
 
 end MetaMathlibExt
