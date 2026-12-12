@@ -130,10 +130,11 @@ $$J = \begin{pmatrix} 1 - \sigma_0/\delta & 0 & 0 \\ -\beta\sigma_0/\delta & -\d
 Source: Z. Liu, J. Yu, L. S. Wang, L. Su, Y. Liang, Y. Du and J. Liu, "Computational oncology of
 chemotaxis-driven tumour–immune spatial patterning and stability", *Bioengineering* 13(8) (2026),
 952, Section 5 (the equilibrium equations (30)) and Section 5.1 (the equilibrium (31) and the
-linearization (32) at it, in the proof of Theorem 2), which are stated there for the model's
-nonnegative states and positive or nonnegative parameters; the statement for any real
-$\sigma_0, \sigma_1, \beta, \alpha, \gamma$ and nonzero $\delta, \ell$, and the differentiability,
-are derived here. -/
+linearization (32) at it, in the proof of Theorem 2), which are stated there for nonnegative states
+under the standing assumptions of Section 4 (positive diffusivities;
+$\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma \ge 0$; $\delta, \ell > 0$); the statement for any
+real $\sigma_0, \sigma_1, \beta, \alpha, \gamma$ and nonzero $\delta, \ell$, and the
+differentiability, are derived here. -/
 theorem hasFDerivAt_reaction_tumourFree {σ₀ σ₁ δ β α γ ℓ : ℝ} (hδ : δ ≠ 0) (hℓ : ℓ ≠ 0) :
     (∀ v w : ℝ, reaction σ₀ σ₁ δ β α γ ℓ ![0, v, w] = 0 ↔ v = σ₀ / δ ∧ w = 0) ∧
       HasFDerivAt (reaction σ₀ σ₁ δ β α γ ℓ)
@@ -266,10 +267,11 @@ chemotaxis-driven tumour–immune spatial patterning and stability", *Bioenginee
 952, Section 5.1 (Theorem 2, the tumour-free threshold, and its proof, with the linearization (32)
 and the modes of the Neumann Laplacian) and Section 6.2 (a mode is stable when every eigenvalue of
 its matrix lies in the open left half-plane), which are stated there for the Neumann eigenvalues of
-a bounded smooth domain, positive diffusivities and the model's parameter signs; the
-characteristic polynomial, the statement for any set of modes $S$ with
-$0 \in S \subseteq [0, \infty)$, nonnegative diffusivities and any real
-$\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma$, and the three equivalences, are derived here. -/
+a bounded smooth domain under the standing assumptions of Section 4 (positive diffusivities;
+$\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma \ge 0$; $\delta, \ell > 0$); the characteristic
+polynomial, the statement for any set of modes $S$ with $0 \in S \subseteq [0, \infty)$, nonnegative
+diffusivities and any real $\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma$, and the three
+equivalences, are derived here. -/
 theorem tumourFree_threshold {d₁ d₂ d₃ ξ σ₀ σ₁ δ β α γ ℓ : ℝ} (hd₁ : 0 ≤ d₁) (hd₂ : 0 ≤ d₂)
     (hd₃ : 0 ≤ d₃) (hδ : 0 < δ) (hℓ : 0 < ℓ) {S : Set ℝ} (hS₀ : 0 ∈ S)
     (hS : ∀ μ ∈ S, 0 ≤ μ) :
@@ -385,8 +387,9 @@ if and only if $0 < u < 1$, $v = 1 - u$, $w = w(u)$, $w(u) > 0$ and $F(u) = 0$.
 Source: Z. Liu, J. Yu, L. S. Wang, L. Su, Y. Liang, Y. Du and J. Liu, "Computational oncology of
 chemotaxis-driven tumour–immune spatial patterning and stability", *Bioengineering* 13(8) (2026),
 952, Section 5.2 (Eqs. (33)–(37) and the first part of Proposition 4, that every coexistence
-equilibrium has this form), which is stated there for the model's parameter signs; the converse,
-and the statement for any real parameters with $\ell \ne 0$, are derived here. -/
+equilibrium has this form), which is stated there under the standing assumptions of Section 4
+($\sigma_0, \sigma_1, \beta, \alpha, \gamma \ge 0$ and $\delta, \ell > 0$); the converse, and the
+statement for any real parameters with $\ell \ne 0$, are derived here. -/
 theorem coexistence_iff {σ₀ σ₁ δ β α γ ℓ : ℝ} (hℓ : ℓ ≠ 0) (u v w : ℝ) :
     (0 < u ∧ 0 < v ∧ 0 < w ∧ reaction σ₀ σ₁ δ β α γ ℓ ![u, v, w] = 0) ↔
       (0 < u ∧ u < 1 ∧ v = 1 - u ∧ w = chemokineLevel α γ ℓ u ∧ 0 < chemokineLevel α γ ℓ u ∧
@@ -430,18 +433,18 @@ with $w(u)/(1 + w(u))$ read as $0$ when $w(u) = -1$. Then:
 
 - if $\sigma_0 < \delta$ and $F(1) > 0$, there is $u^* \in (0, 1)$ with $F(u^*) = 0$,
   $R(u^*, 1 - u^*, w(u^*)) = 0$ and $w(u^*) \ge 0$, where $w(u^*) > 0$ if $\alpha > 0$ or
-  $\gamma > 0$, so that $(u^*, 1 - u^*, w(u^*))$ is then a coexistence equilibrium, with all three
-  components positive;
+  $\gamma > 0$ (then $(u^*, 1 - u^*, w(u^*))$ is a spatially homogeneous coexistence equilibrium:
+  a state with three positive components at which $R$ vanishes);
 - $F(1) = \sigma_0 + \sigma_1\alpha/(\alpha + \ell)$;
 - $F(1) > 0$ whenever $\sigma_0 > 0$ and $\sigma_1 \ge 0$.
 
 Source: Z. Liu, J. Yu, L. S. Wang, L. Su, Y. Liang, Y. Du and J. Liu, "Computational oncology of
 chemotaxis-driven tumour–immune spatial patterning and stability", *Bioengineering* 13(8) (2026),
-952, Section 5.2 (Proposition 4 and its proof by the intermediate value theorem, and the value
-$F(1)$), which is stated there for the model's parameter signs, with $\alpha > 0$ and $\gamma > 0$;
-the statement for any real $\sigma_0, \sigma_1, \delta, \beta$ and nonnegative $\alpha, \gamma$, the
-nonnegativity of $w(u^*)$ and its positivity when $\alpha > 0$ or $\gamma > 0$ are derived
-here. -/
+952, Section 5.2 (Proposition 4 and its proof by the intermediate value theorem, with the value
+$F(1)$), which is stated there under the standing assumptions of Section 4
+($\sigma_0, \sigma_1, \beta, \alpha, \gamma \ge 0$ and $\delta, \ell > 0$); the statement for any
+real $\sigma_0, \sigma_1, \delta, \beta$, the nonnegativity of $w(u^*)$ and its positivity when
+$\alpha > 0$ or $\gamma > 0$ are derived here. -/
 theorem exists_coexistence {σ₀ σ₁ δ β α γ ℓ : ℝ} (hα : 0 ≤ α) (hγ : 0 ≤ γ) (hℓ : 0 < ℓ) :
     (σ₀ < δ → 0 < coexistenceFunction σ₀ σ₁ δ β α γ ℓ 1 →
       ∃ u ∈ Ioo (0 : ℝ) 1, coexistenceFunction σ₀ σ₁ δ β α γ ℓ u = 0 ∧
