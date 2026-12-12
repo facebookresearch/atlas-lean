@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceRainbowFre
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceNotBothAPropertyOfCoprime
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceExistsRainbowPowDiffOfCoprimePairs
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceExistsCardColorClassLeDivMinFacOfRainbowFreePowDiff
+public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceRainbowNumberPowDiffOfEven
 
 /-! # Rainbow-free colorings for `x - y = z ^ k`
 
@@ -52,28 +53,6 @@ public theorem_wanted exists_rainbow_powDiff_of_upperDensity (k : ℕ) (hk : 2 �
         (((Finset.Icc 1 N).filter fun x => c x = i).card : ℝ) / N) :
     ∃ x y z : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧ x = y + z ^ k ∧
       c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z
-
-/-- **Rainbow number of the power-difference equation modulo a prime, even exponent.** Let $p$ be
-a prime and $k$ an even natural number. A coloring of $\mathbb{Z}/p\mathbb{Z}$ with $r$ colors is
-exact if it uses every color, and a solution of $x - y = z^k$ in $\mathbb{Z}/p\mathbb{Z}$ is
-rainbow if $x$, $y$ and $z$ receive pairwise distinct colors. Then the least $r \ge 3$ such that
-every exact coloring of $\mathbb{Z}/p\mathbb{Z}$ with $r$ colors has a rainbow solution of
-$x - y = z^k$ is $3$ if every prime factor of $p - 1$ divides $k$, and $4$ otherwise.
-
-The bound $r \ge 3$ is part of the definition: a rainbow solution needs three colors, and for
-$r = 0$ the condition would hold vacuously, as $\mathbb{Z}/p\mathbb{Z}$ has no coloring with no
-colors.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 7
-(`integers-2024-A105-thm-7`). -/
-public theorem_wanted rainbowNumber_powDiff_of_even (p k : ℕ) [Fact p.Prime] (hk : Even k) :
-    ((∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k) →
-      sInf {r : ℕ | 3 ≤ r ∧ ∀ c : ZMod p → Fin r, Function.Surjective c →
-        ∃ x y z : ZMod p, x - y = z ^ k ∧ c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z} = 3) ∧
-    (¬ (∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k) →
-      sInf {r : ℕ | 3 ≤ r ∧ ∀ c : ZMod p → Fin r, Function.Surjective c →
-        ∃ x y z : ZMod p, x - y = z ^ k ∧ c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z} = 4)
 
 end
 
