@@ -34,8 +34,6 @@ responsiveness, revenue, outcomes, and menus with their choice rules and optimal
   `WantedExt.Economics.SellingExperimentsToPrivatelyInformedBuyer`.
 * The helper definitions have no pages of their own, so they carry `--` comments and
   `@[nolint docBlame]`.
-* `sellingExperimentsToPrivatelyInformedBuyer` keeps the statement's binder `[NeZero I]`, which
-  its data do not use, so it carries `@[nolint unusedArguments]`.
 
 ## References
 
@@ -253,16 +251,16 @@ independence of the signal from the buyer's information given the state. Outcome
 supported real probability distributions. Revenues use the extended nonnegative Lebesgue integral;
 the supremum over an empty set of choice rules is zero. No existence of a maximizing choice rule
 or optimal menu is asserted. Nonnegativity of the value is a consequence of its formula, rather
-than a defining condition of this model.
+than a defining condition of this model. The construction does not use $I \ne 0$, which the
+statement keeps from the page.
 
 Source: generalising D. Bergemann, A. Bonatti and A. Smolin, "The design and price of
 information", *American Economic Review* 108(1) (2018), 1–48, §§I, II.A (6), II.B (8)–(10)
 and outcomes, https://doi.org/10.1257/aer.20161079, whose model assumes nonnegative payoffs
 $u_{ij} \ge 0$, at least as many actions as states ($I \le J$) and $u_{ii} > u_{ij}$ for all
 $j \ne i$ (§I, (1)). -/
-@[nolint unusedArguments]
 def sellingExperimentsToPrivatelyInformedBuyer
-    (I J : ℕ) [NeZero I] [NeZero J] (u : Fin I → Fin J → ℝ)
+    (I J : ℕ) [_hI : NeZero I] [NeZero J] (u : Fin I → Fin J → ℝ)
     (F : ProbabilityMeasure (Belief I)) :
     { d : SellingExperimentsData I J //
       d.fullyInformative = fullyInformative I ∧
