@@ -350,14 +350,17 @@ private theorem frequencyPrior_probability {n L : ℕ} {r : Fin L → ℕ}
   unfold frequencyPrior
   infer_instance
 
-private theorem dirichlet_moment (d : ℕ) (α : Fin (d + 1) → ℝ)
-    (hα : ∀ a, 0 < α a) (v : Fin (d + 1) → ℕ) :
-    (∫⁻ θ, ∏ a, ENNReal.ofReal (θ a) ^ v a ∂dirichletMeasure α) =
-      ENNReal.ofReal (multiBeta (fun a ↦ α a + v a) / multiBeta α) := by
-  have := isProbabilityMeasure_dirichletMeasure
-    (α := fun a ↦ α a + v a) (fun a ↦ add_pos_of_pos_of_nonneg (hα a) (Nat.cast_nonneg _))
-  have h := congrArg (fun μ : Measure (Fin (d + 1) → ℝ) ↦ μ Set.univ)
-    (withDensity_prod_pow_dirichletMeasure hα v)
+/-- For positive Dirichlet parameters `α` and counts `q`,
+`∫ ∏ₐ θₐ ^ qₐ dDir(α)(θ) = B(α + q) / B(α)`, where `B` is the multivariate Beta function
+`multiBeta`. -/
+theorem siteIntegral_eq_multiBeta {m : ℕ} (α : Fin (m + 1) → ℝ)
+    (q : Fin (m + 1) → ℕ) (hα : ∀ a, 0 < α a) :
+    (∫⁻ θ, ∏ a, ENNReal.ofReal (θ a) ^ q a ∂dirichletMeasure α) =
+      ENNReal.ofReal (multiBeta (fun a ↦ α a + q a) / multiBeta α) := by
+  have : IsProbabilityMeasure (dirichletMeasure (fun a ↦ α a + q a)) :=
+    isProbabilityMeasure_dirichletMeasure (fun a ↦ by have := hα a; positivity)
+  have h := congrArg (fun μ : Measure (Fin (m + 1) → ℝ) ↦ μ Set.univ)
+    (withDensity_prod_pow_dirichletMeasure hα q)
   simpa only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     smul_apply, measure_univ, smul_eq_mul, mul_one] using h
 
@@ -408,7 +411,7 @@ private theorem marginalLikelihood_eq {n L : ℕ} {r : Fin L → ℕ}
       (fun j ↦ dirichletMeasure (α j))
       (fun j θ ↦ ∏ a, ENNReal.ofReal (θ a) ^ variantCount x c.val j a)
       (fun j ↦ measurable_prod_ofReal_pow _)]
-    simp_rw [dirichlet_moment _ _ (hα _)]
+    simp_rw [siteIntegral_eq_multiBeta _ _ (hα _)]
   rw [lintegral_pi_product S.parts (fun _ ↦ (j : Fin L) → (Fin (r j + 1) → ℝ))
     (fun _ ↦ Measure.pi fun j ↦ dirichletMeasure (α j))
     (fun c θ ↦ ∏ j, ∏ a, ENNReal.ofReal (θ j a) ^ variantCount x c.val j a)
