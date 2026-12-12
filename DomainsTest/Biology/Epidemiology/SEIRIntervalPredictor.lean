@@ -69,28 +69,50 @@ example (t : ℕ) :
     try simp only [ρHi, State.le_def, State.const, traj, x₀, Function.iterate_zero_apply]
     norm_num
 
-/-- Rate bounds `b = 1`, `σ = γ = μ = 0` for the counterexample below. -/
-private def ρ₁ : Rates := ⟨1, 0, 0, 0⟩
+/-- Rates of the counterexample below, all positive: `b = 1 / 2`, `σ = γ = 1 / 10`,
+`μ = 1 / 100`. -/
+private noncomputable def ρ₁ : Rates := ⟨1 / 2, 1 / 10, 1 / 10, 1 / 100⟩
 
-/-- Initial state of the counterexample below. -/
+/-- Initial state of the counterexample below, with total population `1`. -/
 private noncomputable def y₀ : State := ⟨1 / 2, 0, 1 / 2, 0, 0⟩
 
-/-- The interval predictor of the counterexample below: exact rate bounds, contact bounds
-`pLo = 0`, `pHi = 10`, `rLo = rHi = 0`, no delays, and exact initial bounds. -/
+/-- The trajectory of the counterexample below: `N = 1`, `κ = 1 / 10`, rates `ρ₁` and contact
+numbers `p = r = 1 / 2`. -/
+private noncomputable def badTraj (t : ℕ) : State :=
+  (fun s => step 1 (1 / 10) ρ₁ (1 / 2) (1 / 2) s)^[t] y₀
+
+/-- The interval predictor of the counterexample below: delays `τp = τr = 1`, exact rate bounds
+`ρ₁`, contact bounds `pLo = rLo = rHi = 1 / 2` and `pHi = 20`, and exact initial bounds. -/
 private noncomputable def badPredictor : ℕ → State × State :=
-  predictor 1 0 0 0 ρ₁ ρ₁ (fun _ => 0) (fun _ => 10) (fun _ => 0) (fun _ => 0) y₀ y₀
+  predictor 1 (1 / 10) 1 1 ρ₁ ρ₁ (fun _ => 1 / 2) (fun _ => 20) (fun _ => 1 / 2) (fun _ => 1 / 2)
+    y₀ y₀
 
-/-- With contact numbers `p = r = 0` the trajectory from `y₀` stays at `y₀`. -/
-example : step 1 0 ρ₁ 0 0 y₀ = y₀ := by
-  simp only [step, ρ₁, y₀, State.mk.injEq]
-  norm_num
+/-- The data of the counterexample below satisfy conditions (10), the initial population is `1`,
+the trajectory follows the model, and the upper contact bounds are not ordered. -/
+example : 2 * ρ₁.b * (1 / 2) ≤ 1 ∧ ρ₁.σ ≤ 1 / (1 + 1 / 10) ∧ ρ₁.γ + ρ₁.μ ≤ 1 ∧
+    (badTraj 0).total = 1 ∧
+    (∀ t, badTraj (t + 1) = step 1 (1 / 10) ρ₁ (1 / 2) (1 / 2) (badTraj t)) ∧
+    ¬ (20 : ℝ) ≤ 1 / 2 := by
+  refine ⟨by norm_num [ρ₁], by norm_num [ρ₁], by norm_num [ρ₁], by
+    norm_num [badTraj, y₀, State.total], fun t => ?_, by norm_num⟩
+  rw [badTraj, Function.iterate_succ_apply', ← badTraj]
 
-/-- Without the ordering `pHi t ≤ rHi t` of the upper contact bounds, `predictor_encloses` fails,
-although every other hypothesis holds for `badPredictor` and the constant trajectory `y₀`: the
-actual contact numbers are `p = r = 0`, the rate bounds are exact, conditions (10) hold since
-`rHi = 0`, and only the upper bound `pHi = 10` is loose. The lower susceptible prediction is
-negative on day 1 and exceeds the actual `S = 1 / 2` on day 2. -/
-example : (badPredictor 1).1.S = -2 ∧ (badPredictor 2).1.S = 8 := by
-  norm_num [badPredictor, predictor, lowerStep, upperStep, ρ₁, y₀]
+/-- Without the ordering `pHi t ≤ rHi t` of the upper contact bounds, the conclusion of
+`predictor_encloses` fails, although every other hypothesis holds for `badPredictor` and
+`badTraj`: the rates are positive with exact bounds, `κ` and the delays are positive, the contact
+numbers satisfy `p = r = 1 / 2` with positive lower bounds, conditions (10) hold
+(`2 * (1 / 2) * (1 / 2) ≤ 1`, `1 / 10 ≤ 1 / (1 + 1 / 10)`, `1 / 10 + 1 / 100 ≤ 1`), and the initial
+bounds are exact in `[0, 1]`; only the upper bound `pHi = 20` exceeds `rHi = 1 / 2`. The lower
+susceptible prediction is negative on day 1 and exceeds the actual susceptible compartment on
+day 2. -/
+example : (badPredictor 1).1.S = -2 ∧ (badPredictor 2).1.S = 37 / 5 ∧
+    (badTraj 2).S < (badPredictor 2).1.S := by
+  have h₁ : (badPredictor 1).1.S = -2 := by
+    norm_num [badPredictor, predictor, lowerStep, ρ₁, y₀]
+  have h₂ : (badPredictor 2).1.S = 37 / 5 := by
+    norm_num [badPredictor, predictor, lowerStep, upperStep, ρ₁, y₀]
+  refine ⟨h₁, h₂, ?_⟩
+  rw [h₂]
+  norm_num [badTraj, step, ρ₁, y₀]
 
 end DomainsTest.Biology.Epidemiology.SEIRIntervalPredictor
