@@ -69,8 +69,8 @@ theorem front_residual {ε : ℝ} (hε : ε ≠ 0) (a ν κ s : ℝ) :
   ring
 
 /-- For nonzero `ε` and real speed `ν`, `u(t,s) = sigmoid ((ν t - s) / ε)` satisfies
-`∂ₜu = ∂ₛₛu + reaction(ε,ν,u)` at every `t,s`. This is the decreasing planar wave;
-reflection in the spatial coordinate gives the increasing orientation.
+`∂ₜu = ∂ₛₛu + reaction(ε,ν,u)` at every `t,s`. For `ε > 0`, the wave is decreasing in `s`;
+reflecting the spatial coordinate gives the increasing orientation.
 
 Sources: Etheridge, Gooding and Letter, arXiv:2204.00316v1, §1.1, equation (2), specialized
 to the scaling of (ACε). -/

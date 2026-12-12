@@ -79,8 +79,9 @@ def cap {n : ℕ} (Ω : Set (Space n)) (r : ℝ) : Set (Space n) :=
   {x | x ∈ Ω ∧ ‖x‖ = r ∧ x 0 < 0}
 
 /-- For any `Ω`, radius `r` and point `x`, the unsigned magnitude is the ambient Euclidean
-infimum distance to `Nᵣ` (zero for an empty cap in Lean). Its sign is negative exactly on the
-side `x₀ < 0`, `r < ‖x‖`, and is otherwise taken positive, allowing zero distance on the cap.
+infimum distance to `Nᵣ` (zero for an empty cap in Lean). The definition negates that distance
+when `x₀ < 0` and `r < ‖x‖` and leaves it unchanged otherwise; strict negativity also requires
+positive distance to the cap.
 
 Sources: Etheridge, Gooding and Letter, arXiv:2204.00316v1, Theorem 1.6 and §2.3, (24). -/
 def signedCapDistance {n : ℕ} (Ω : Set (Space n)) (r : ℝ) (x : Space n) : ℝ :=
@@ -130,8 +131,10 @@ theorem exists_subcritical_cap {n : ℕ} {ν r₀ R₀ : ℝ} (hν : 0 < ν) (h�
   exact ⟨r, h₁, hR, (lt_div_iff₀ (h₀.trans h₁)).mpr (by linarith [(lt_div_iff₀ hν).mp hc])⟩
 
 /-- For transverse dimension `n`, forcing `ν`, base radius `H`, and real profile `h`, this is
-the infimum over `z > 0` of `H + h(z) - (n/ν) h'(z)/sqrt(1 + h'(z)²)`. Real division and
-derivative use their totalized conventions; the criteria use `ν > 0` and `h` of class `C¹`.
+the real `sInf` over `z > 0` of `H + h(z) - (n/ν) h'(z)/sqrt(1 + h'(z)²)`. Division and
+`deriv` are totalized. Real `sInf` is zero for an empty or unbounded-below set; here the set is
+nonempty, and for `ν,H > 0` and positive `C¹` profile `h` it is bounded below by `H - n/ν`,
+so `sInf` is the genuine infimum.
 
 Sources: Etheridge, Gooding and Letter, arXiv:2204.00316v1, §1.1, (7) and (8). -/
 def openingMargin (n : ℕ) (ν H : ℝ) (h : ℝ → ℝ) : ℝ :=
