@@ -108,6 +108,7 @@ theorem objective_gap (hV : V.PosDef) (ha : a ≠ 0) (y : ι → ℝ) (b : ℝ) 
   dsimp only
   simp only [mulVec_sub, mulVec_smul, sub_dotProduct, dotProduct_sub, dotProduct_smul,
     smul_dotProduct, smul_eq_mul, swap hV.inv y a, weights_dot hV]
-  field_simp [(information_pos hV ha).ne'] <;> ring
+  field_simp [(information_pos hV ha).ne']
+  ring
 
 end MathlibExt.Probability.Statistics.ScalarGLS

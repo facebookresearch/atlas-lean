@@ -46,8 +46,8 @@ covariance matrix is `Ω - ωₜ ωₜᵀ / Ωₜₜ + Σ`, with `ωₜ` the `t`
 zero at a zero denominator. The probabilistic identity is proved in `covariance_residual`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”, efficient weight following (2). -/
-noncomputable def residualCov (Ω Σ : Matrix ι ι ℝ) (t : ι) : Matrix ι ι ℝ :=
-  of fun i j => Ω i j - Ω i t * Ω j t / Ω t t + Σ i j
+noncomputable def residualCov (Ω E : Matrix ι ι ℝ) (t : ι) : Matrix ι ι ℝ :=
+  of fun i j => Ω i j - Ω i t * Ω j t / Ω t t + E i j
 
 /-- For observations `y` on a finite trait set, genetic covariance `Ω`, error covariance `Σ`,
 and target `t`, the MTAG estimate is `wᵀy` with `a = ωₜ / Ωₜₜ`, `V = Ω - ωₜωₜᵀ / Ωₜₜ + Σ`,
@@ -55,16 +55,16 @@ and `w = V⁻¹ a / (aᵀ V⁻¹ a)`. Zero denominators and singular matrix inve
 as zero. The efficient GMM interpretation uses `Ωₜₜ ≠ 0` and positive definite `V`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Results,
 “MTAG Framework”, equation (1). -/
-noncomputable def estimator [Fintype ι] [DecidableEq ι] (Ω Σ : Matrix ι ι ℝ) (t : ι)
-    (y : ι → ℝ) : ℝ := weights (residualCov Ω Σ t) (loading Ω t) ⬝ᵥ y
+noncomputable def estimator [Fintype ι] [DecidableEq ι] (Ω E : Matrix ι ι ℝ) (t : ι)
+    (y : ι → ℝ) : ℝ := weights (residualCov Ω E t) (loading Ω t) ⬝ᵥ y
 
 /-- For `m` SNPs, with observed effects `yⱼ` and sampling-error covariances `Σⱼ`, the moment
 estimate of the genetic covariance has entry `∑ⱼ (yⱼᵢ yⱼₖ - Σⱼᵢₖ) / m`. It returns zero for an
 empty sample by total division; its statistical use requires at least one SNP.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”, sample-mean estimator of Ω. -/
-noncomputable def geneticCovEstimate {m : ℕ} (y : Fin m → ι → ℝ) (Σ : Fin m → Matrix ι ι ℝ) :
-    Matrix ι ι ℝ := of fun i k => (∑ j, (y j i * y j k - Σ j i k)) / m
+noncomputable def geneticCovEstimate {m : ℕ} (y : Fin m → ι → ℝ) (E : Fin m → Matrix ι ι ℝ) :
+    Matrix ι ι ℝ := of fun i k => (∑ j, (y j i * y j k - E j i k)) / m
 
 private theorem loading_ne_zero {Ω : Matrix ι ι ℝ} {t : ι} (ht : Ω t t ≠ 0) :
     loading Ω t ≠ 0 := by
@@ -73,18 +73,18 @@ private theorem loading_ne_zero {Ω : Matrix ι ι ℝ} {t : ι} (ht : Ω t t �
 
 section Finite
 
-variable [Fintype ι] [DecidableEq ι] {Ω Σ : Matrix ι ι ℝ} {t : ι}
+variable [Fintype ι] [DecidableEq ι] {Ω E : Matrix ι ι ℝ} {t : ι}
 
 /-- For a finite trait set, `Ωₜₜ ≠ 0`, positive definite residual covariance `V`, and observations
 `y`, MTAG uniquely minimizes `Q(b) = (y-ba)ᵀ V⁻¹ (y-ba)`, where `a = ωₜ / Ωₜₜ`:
 `Q(b) ≤ Q(MTAG)` holds exactly when `b = MTAG`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”, equation (2) and its solution. -/
-theorem objective_le_iff (ht : Ω t t ≠ 0) (hV : (residualCov Ω Σ t).PosDef) (y : ι → ℝ) (b : ℝ) :
+theorem objective_le_iff (ht : Ω t t ≠ 0) (hV : (residualCov Ω E t).PosDef) (y : ι → ℝ) (b : ℝ) :
     let a := loading Ω t
-    let W := (residualCov Ω Σ t)⁻¹
+    let W := (residualCov Ω E t)⁻¹
     let Q := fun s : ℝ => (y - s • a) ⬝ᵥ W *ᵥ (y - s • a)
-    Q b ≤ Q (estimator Ω Σ t y) ↔ b = estimator Ω Σ t y := by
+    Q b ≤ Q (estimator Ω E t y) ↔ b = estimator Ω E t y := by
   dsimp only
   have hgap := objective_gap hV (loading_ne_zero ht) y b
   have hp := information_pos hV (loading_ne_zero ht)
@@ -92,7 +92,7 @@ theorem objective_le_iff (ht : Ω t t ≠ 0) (hV : (residualCov Ω Σ t).PosDef)
   · intro h
     by_contra hn
     have hpos := mul_pos hp (sq_pos_of_ne_zero (sub_ne_zero.mpr hn))
-    change _ - _ = _ * (b - estimator Ω Σ t y) ^ 2 at hgap
+    change _ - _ = _ * (b - estimator Ω E t y) ^ 2 at hgap
     linarith
   · rintro rfl
     exact le_rfl
@@ -102,12 +102,12 @@ matrix are a common nonzero `g`, then for positive definite sampling covariance 
 `1ᵀ Σ⁻¹ y / (1ᵀ Σ⁻¹ 1)` for every target `t` and every observation `y`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Special Cases”, perfect genetic correlation and equal heritabilities. -/
-theorem estimator_sameTrait {g : ℝ} (hg : g ≠ 0) (hΣ : Σ.PosDef) (t : ι) (y : ι → ℝ) :
-    estimator (of fun _ _ : ι => g) Σ t y =
-      ((1 : ι → ℝ) ⬝ᵥ Σ⁻¹ *ᵥ y) / ((1 : ι → ℝ) ⬝ᵥ Σ⁻¹ *ᵥ 1) := by
+theorem estimator_sameTrait {g : ℝ} (hg : g ≠ 0) (hE : E.PosDef) (t : ι) (y : ι → ℝ) :
+    estimator (of fun _ _ : ι => g) E t y =
+      ((1 : ι → ℝ) ⬝ᵥ E⁻¹ *ᵥ y) / ((1 : ι → ℝ) ⬝ᵥ E⁻¹ *ᵥ 1) := by
   have ha : loading (of fun _ _ : ι => g) t = 1 := by ext; simp [loading, hg]
-  have hv : residualCov (of fun _ _ : ι => g) Σ t = Σ := by ext; simp [residualCov, hg]
-  rw [estimator, ha, hv, weights_dot hΣ]
+  have hv : residualCov (of fun _ _ : ι => g) E t = E := by ext; simp [residualCov, hg]
+  rw [estimator, ha, hv, weights_dot hE]
 
 /-- For one common nonzero genetic variance `g`, a finite set of same-trait observations `y`, and
 strictly positive diagonal sampling variances `vᵢ`, MTAG gives `∑ᵢ yᵢ/vᵢ / ∑ᵢ 1/vᵢ`.
@@ -116,13 +116,13 @@ Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4
 theorem estimator_sameTrait_diagonal {g : ℝ} (hg : g ≠ 0) (v : ι → ℝ) (hv : ∀ i, 0 < v i)
     (t : ι) (y : ι → ℝ) :
     estimator (of fun _ _ : ι => g) (diagonal v) t y = (∑ i, (v i)⁻¹ * y i) / ∑ i, (v i)⁻¹ := by
-  have hΣ := Matrix.posDef_diagonal_iff.mpr hv
-  have hu := Matrix.isUnit_diagonal.mp hΣ.isUnit
+  have hE := Matrix.posDef_diagonal_iff.mpr hv
+  have hu := Matrix.isUnit_diagonal.mp hE.isUnit
   have hi (i : ι) : (Ring.inverse v) i = (v i)⁻¹ := by
     have h := congrFun (Ring.inverse_mul_cancel v hu) i
     rw [← one_div, eq_div_iff (hv i).ne']
     exact h
-  rw [estimator_sameTrait hg hΣ, inv_diagonal]
+  rw [estimator_sameTrait hg hE, inv_diagonal]
   simp [one_dotProduct, mulVec_diagonal, hi]
 
 /-- For finite traits, diagonal genetic and sampling covariances with diagonals `p` and `s`,
@@ -135,7 +135,7 @@ theorem estimator_diagonal (p s y : ι → ℝ) (t : ι) (ht : p t ≠ 0)
     estimator (diagonal p) (diagonal s) t y = y t := by
   have ha : loading (diagonal p) t = Pi.single t 1 := by
     ext i
-    by_cases h : i = t <;> simp [loading, diagonal_apply, Pi.single_apply, h, ht]
+    by_cases h : i = t <;> simp [loading, h, ht]
   let d := fun i => residualCov (diagonal p) (diagonal s) t i i
   have hd : residualCov (diagonal p) (diagonal s) t = diagonal d := by
     ext i j
@@ -159,14 +159,14 @@ section Moments
 open MathlibExt.Probability.Finance.PortfolioVariance
 
 variable {S : Type*} [MeasurableSpace S] {μ : Measure S}
-variable {Ω Σ : Matrix ι ι ℝ} {β ε : ι → S → ℝ} {t : ι}
+variable {Ω E : Matrix ι ι ℝ} {β ε : ι → S → ℝ} {t : ι}
 
 /-- The second-moment assumptions for one SNP under a measure `μ`: each true effect `βᵢ` and
 error `εᵢ` is square integrable, their respective covariance matrices are `Ω` and `Σ`, and every
 true effect is uncorrelated with every error. This does not impose zero means or conditional laws.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”, random effects and estimation error. -/
-structure CovarianceModel (μ : Measure S) (Ω Σ : Matrix ι ι ℝ) (β ε : ι → S → ℝ) : Prop where
+structure CovarianceModel (μ : Measure S) (Ω E : Matrix ι ι ℝ) (β ε : ι → S → ℝ) : Prop where
   /-- Each true effect is square integrable under `μ`.
 Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
   effectL2 : ∀ i, MemLp (β i) 2 μ
@@ -178,7 +178,7 @@ Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory
   effectCov : ∀ i j, cov[β i, β j; μ] = Ω i j
   /-- `Σᵢⱼ` is the covariance of the GWAS estimation errors for traits `i` and `j` under `μ`.
 Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
-  errorCov : ∀ i j, cov[ε i, ε j; μ] = Σ i j
+  errorCov : ∀ i j, cov[ε i, ε j; μ] = E i j
   /-- Each true effect has zero covariance with each estimation error under `μ`.
 Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
   cross : ∀ i j, cov[β i, ε j; μ] = 0
@@ -204,7 +204,7 @@ theorem integral_residual (Ω : Matrix ι ι ℝ) (t i : ι) (hβ : ∀ j, Integ
 
 variable [IsProbabilityMeasure μ]
 
-private theorem residualL2 (H : CovarianceModel μ Ω Σ β ε) (t i : ι) :
+private theorem residualL2 (H : CovarianceModel μ Ω E β ε) (t i : ι) :
     MemLp (momentResidual Ω t β ε i) 2 μ :=
   ((H.effectL2 i).add (H.errorL2 i)).sub ((H.effectL2 t).const_mul _)
 
@@ -213,8 +213,8 @@ covariances `Ω, Σ` and nonzero target variance `Ωₜₜ`, the covariance of m
 is `Ωᵢⱼ - Ωᵢₜ Ωⱼₜ / Ωₜₜ + Σᵢⱼ`. No independence or joint normality is needed.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”, efficient weight following (2). -/
-theorem covariance_residual (H : CovarianceModel μ Ω Σ β ε) (ht : Ω t t ≠ 0) (i j : ι) :
-    cov[momentResidual Ω t β ε i, momentResidual Ω t β ε j; μ] = residualCov Ω Σ t i j := by
+theorem covariance_residual (H : CovarianceModel μ Ω E β ε) (ht : Ω t t ≠ 0) (i j : ι) :
+    cov[momentResidual Ω t β ε i, momentResidual Ω t β ε j; μ] = residualCov Ω E t i j := by
   have hrev (k l : ι) : cov[ε k, β l; μ] = 0 := (covariance_comm _ _).trans (H.cross l k)
   have hsym : Ω t j = Ω j t := by rw [← H.effectCov, covariance_comm, H.effectCov]
   rw [momentResidual, momentResidual, covariance_sub_sub ((H.effectL2 i).add (H.errorL2 i))
@@ -260,16 +260,16 @@ private theorem linearError_eq {c : ι → ℝ} (hc : c ⬝ᵥ loading Ω t = 1)
     simp [momentResidual, mul_comm]
   rw [he, dotProduct_sub, dotProduct_smul, hc, smul_eq_mul, mul_one, linearError]
 
-private theorem variance_error {c : ι → ℝ} (H : CovarianceModel μ Ω Σ β ε) (ht : Ω t t ≠ 0)
+private theorem variance_error {c : ι → ℝ} (H : CovarianceModel μ Ω E β ε) (ht : Ω t t ≠ 0)
     (hc : c ⬝ᵥ loading Ω t = 1) :
-    Var[linearError t c β ε; μ] = c ⬝ᵥ residualCov Ω Σ t *ᵥ c := by
+    Var[linearError t c β ε; μ] = c ⬝ᵥ residualCov Ω E t *ᵥ c := by
   have he := funext (linearError_eq (β := β) (ε := ε) hc)
-  have hcov : covMatrix μ (momentResidual Ω t β ε) = residualCov Ω Σ t :=
+  have hcov : covMatrix μ (momentResidual Ω t β ε) = residualCov Ω E t :=
     Matrix.ext fun i j => covariance_residual H ht i j
   rw [he, ← hcov]
   exact portfolio_variance_eq_dotProduct_mulVec (residualL2 H t)
 
-private theorem mse_eq_variance (H : CovarianceModel μ Ω Σ β ε) (t : ι) (c : ι → ℝ)
+private theorem mse_eq_variance (H : CovarianceModel μ Ω E β ε) (t : ι) (c : ι → ℝ)
     (mβ : ∀ i, ∫ s, β i s ∂μ = 0) (mε : ∀ i, ∫ s, ε i s ∂μ = 0) :
     (∫ s, linearError t c β ε s ^ 2 ∂μ) = Var[linearError t c β ε; μ] := by
   have hL : MemLp (linearError t c β ε) 2 μ :=
@@ -288,11 +288,11 @@ definite residual covariance. The variance of MTAG minus the random target effec
 `(aᵀ V⁻¹ a)⁻¹`, where `a = ωₜ / Ωₜₜ`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”, sampling variance following (2). -/
-theorem variance_estimator_error (H : CovarianceModel μ Ω Σ β ε) (ht : Ω t t ≠ 0)
-    (hV : (residualCov Ω Σ t).PosDef) :
-    Var[fun s => estimator Ω Σ t (fun i => β i s + ε i s) - β t s; μ] =
-      (loading Ω t ⬝ᵥ (residualCov Ω Σ t)⁻¹ *ᵥ loading Ω t)⁻¹ := by
-  let w := weights (residualCov Ω Σ t) (loading Ω t)
+theorem variance_estimator_error (H : CovarianceModel μ Ω E β ε) (ht : Ω t t ≠ 0)
+    (hV : (residualCov Ω E t).PosDef) :
+    Var[fun s => estimator Ω E t (fun i => β i s + ε i s) - β t s; μ] =
+      (loading Ω t ⬝ᵥ (residualCov Ω E t)⁻¹ *ᵥ loading Ω t)⁻¹ := by
+  let w := weights (residualCov Ω E t) (loading Ω t)
   have hw : w ⬝ᵥ loading Ω t = 1 := weights_dot_design hV (loading_ne_zero ht)
   change Var[linearError t w β ε; μ] = _
   rw [variance_error H ht hw]
@@ -305,13 +305,13 @@ positive definite `V = Ω - ωₜωₜᵀ / Ωₜₜ + Σ`. For every `c` with `
 the excess MSE over the MTAG MSE is exactly `(c-w)ᵀ V (c-w)` for the MTAG weights `w`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “MTAG’s Genome-Wide Mean Squared Error”; the excess identity is derived here. -/
-theorem mse_gap (H : CovarianceModel μ Ω Σ β ε) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
-    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) (ht : Ω t t ≠ 0) (hV : (residualCov Ω Σ t).PosDef)
+theorem mse_gap (H : CovarianceModel μ Ω E β ε) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
+    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) (ht : Ω t t ≠ 0) (hV : (residualCov Ω E t).PosDef)
     (c : ι → ℝ) (hc : c ⬝ᵥ loading Ω t = 1) :
-    let V := residualCov Ω Σ t
+    let V := residualCov Ω E t
     let w := weights V (loading Ω t)
     (∫ s, linearError t c β ε s ^ 2 ∂μ) -
-        (∫ s, (estimator Ω Σ t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) =
+        (∫ s, (estimator Ω E t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) =
       (c - w) ⬝ᵥ V *ᵥ (c - w) := by
   dsimp only
   rw [mse_eq_variance H t c mβ mε, mse_eq_variance H t (weights _ _) mβ mε,
@@ -324,16 +324,16 @@ definite residual covariance `V`, MTAG has MSE `(aᵀ V⁻¹ a)⁻¹ ≤ Σₜ�
 variance. No strict improvement is asserted.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “MTAG’s Genome-Wide Mean Squared Error”. -/
-theorem mse_le_singleTrait (H : CovarianceModel μ Ω Σ β ε) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
-    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) (ht : Ω t t ≠ 0) (hV : (residualCov Ω Σ t).PosDef) :
-    (∫ s, (estimator Ω Σ t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) =
-      (loading Ω t ⬝ᵥ (residualCov Ω Σ t)⁻¹ *ᵥ loading Ω t)⁻¹ ∧
-    (loading Ω t ⬝ᵥ (residualCov Ω Σ t)⁻¹ *ᵥ loading Ω t)⁻¹ ≤ Σ t t := by
+theorem mse_le_singleTrait (H : CovarianceModel μ Ω E β ε) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
+    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) (ht : Ω t t ≠ 0) (hV : (residualCov Ω E t).PosDef) :
+    (∫ s, (estimator Ω E t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) =
+      (loading Ω t ⬝ᵥ (residualCov Ω E t)⁻¹ *ᵥ loading Ω t)⁻¹ ∧
+    (loading Ω t ⬝ᵥ (residualCov Ω E t)⁻¹ *ᵥ loading Ω t)⁻¹ ≤ E t t := by
   constructor
   · exact (mse_eq_variance H t _ mβ mε).trans (variance_estimator_error H ht hV)
   · let e : ι → ℝ := Pi.single t 1
     have he : e ⬝ᵥ loading Ω t = 1 := by simp [e, loading, ht]
-    have hv : e ⬝ᵥ residualCov Ω Σ t *ᵥ e = Σ t t := by
+    have hv : e ⬝ᵥ residualCov Ω E t *ᵥ e = E t t := by
       simp [e, mulVec_single_one, residualCov, ht]
     have hgap := variance_gap hV (loading_ne_zero ht) he
     rw [← hv, ← sub_nonneg, hgap]
