@@ -26,6 +26,7 @@ None.
 
 ## Sources
 
+- Vadim A. Kaimanovich, *The Poisson formula for groups with hyperbolic properties*, Ann. of Math. (2) 152 (2000), no. 3, 659–692, [DOI 10.2307/2661351](https://doi.org/10.2307/2661351); [arXiv:math/9802132v2](https://arxiv.org/abs/math/9802132v2), Section 0 and Sections 1.1–1.5, pp. 663–666 (trajectory-space shift ergodic components, $\mathrm{bnd}$, stationary harmonic measure, and isometric Poisson integral representation).
+- Behrang Forghani and Giulio Tiozzo, *Shannon's theorem for locally compact groups*, [arXiv:1812.07292](https://arxiv.org/abs/1812.07292), Sections 1–2 (locally compact second countable groups and spread-out probability measures).
 - Uri Bader and Alex Furman, *Boundaries, rigidity of representations, and Lyapunov exponents*, Proceedings of the ICM 2014 Seoul, Vol. III, 71–96, [arXiv:1404.5107v1](https://arxiv.org/abs/1404.5107v1), Section 2, Theorem 2.7 and proof.
-- Vadim A. Kaimanovich, *Double ergodicity of the Poisson boundary and applications to bounded cohomology*, Geom. Funct. Anal. 13 (2003), 852–861, [DOI 10.1007/s00039-003-0433-8](https://doi.org/10.1007/s00039-003-0433-8).
 - Harry Furstenberg, *Boundary theory and stochastic processes on homogeneous spaces*, in *Harmonic Analysis on Homogeneous Spaces*, Proc. Sympos. Pure Math. 26, AMS (1973), 193–229, [DOI 10.1090/pspum/026/0352328](https://doi.org/10.1090/pspum/026/0352328).
