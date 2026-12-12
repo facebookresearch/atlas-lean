@@ -18,6 +18,8 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 * Inside a pulse of width `ε`, the release rate is the dose divided by `ε`; outside it vanishes.
 * `tendsto_pulse_solution` applies to `f = 0` and `g(p) = 1 - p`, the additive-release example:
   the release coordinate then maps `[0, 1)` onto `[0, ∞)`, and the pulse solutions converge.
+* All hypotheses hold at once for one release of dose `0`, where the constant `0` is a pulse
+  solution for every `ε`.
 -/
 
 open Filter Set
@@ -62,5 +64,22 @@ example {n : ℕ} (times doses : Fin n → ℝ) (htimes : ∀ i, 0 ≤ times i) 
       (contDiff_const.sub contDiff_id).contDiffOn (fun p hp => by linarith [hp.2]) le_rfl rfl
       (by norm_num) ⟨le_rfl, zero_lt_one⟩ htimes hmono hdoses pε hs
   exact ⟨hbij, Ginv, p, hp, hlim⟩
+
+/-- All hypotheses can hold at once: with one release of dose `0` at time `0`, `f = 0`,
+`g(p) = 1 - p` and `p₀ = 0`, the constant `0` is a pulse solution for every `ε`, and the impulsive
+limit holds with every hypothesis discharged. -/
+example : ∃ Ginv p : ℝ → ℝ,
+    IsImpulsiveSolution (fun _ => 0) (fun p => 1 - p) ![(0 : ℝ)] ![0] 0 Ginv p ∧
+      ∀ t ∈ Ici (0 : ℝ), Tendsto (fun _ : ℝ => (0 : ℝ)) (𝓝[>] 0) (𝓝 (p t)) := by
+  have hs : ∀ ε, 0 < ε → IsPulseSolution (fun _ => 0) (fun p => 1 - p) ![(0 : ℝ)] ![0] 0 ε
+      (fun _ => 0) := fun ε _ =>
+    ⟨fun t _ => ⟨le_rfl, zero_le_one⟩, fun t _ => by simp [pulseRate]⟩
+  obtain ⟨-, Ginv, p, -, -, hp, -, hlim, -⟩ :=
+    tendsto_pulse_solution (fun _ => 0) (fun p => 1 - p) ![(0 : ℝ)] ![0] 0 contDiffOn_const
+      (contDiff_const.sub contDiff_id).contDiffOn (fun p hp => by linarith [hp.2]) le_rfl rfl
+      (by norm_num) ⟨le_rfl, zero_lt_one⟩ (fun i => by simp)
+      (fun i j _ => le_of_eq (congrArg _ (Subsingleton.elim i j))) (fun i => by simp)
+      (fun _ _ => 0) hs
+  exact ⟨Ginv, p, hp, hlim⟩
 
 end DomainsTest.Biology.Epidemiology.ImpulsiveMosquitoReleases
