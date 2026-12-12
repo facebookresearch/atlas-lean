@@ -38,11 +38,13 @@ of `n - |S|` independent indicators, each of mean `2⁻|T|`. Hence for every `ε
 `Pr[|N(T)| ≥ |S| - |T| + (n - |S|) / 2^|T| + ε] ≤ exp (-2 ε² / (n - |S|))`, and
 `|N(T)| < |S| + 2n / 2^|T|` except with probability at most `exp (-2n / 4^|T|)`.
 Moreover the edges not touching `T` are independent of `N(T)`, so the graph induced on
-`N(T)` is a fresh planted-clique instance with planted set `S \ T`.
+`N(T)` is a fresh planted-clique instance with planted set `S \ T`; the planted set of the
+fresh instance is `U ∩ S`, which is `S \ T` for every value `U` of `N(T)` with positive
+probability.
 
 Source: Noga Alon, Michael Krivelevich and Benny Sudakov, *Finding a large hidden clique
 in a random graph*, Random Structures & Algorithms 13(3–4) (1998). -/
-theorem plantedSeedCommonNeighborhood_concentration (n : ℕ)
+public theorem plantedSeedCommonNeighborhood_concentration (n : ℕ)
     (S T : Finset (Fin n)) (hS : S.card < n) (hTS : T ⊆ S) :
     (∀ᵐ G ∂((plantedCliqueModel n).conditionalLaw S).toMeasure,
       S \ T ⊆ plantedCliqueModel_seedNeighborhood T G ∧
