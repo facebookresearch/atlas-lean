@@ -17,7 +17,8 @@ open scoped NNReal
 example {Ω : Type*} {m : MeasurableSpace Ω} (F : Filtration ℝ≥0 m) (μ : Measure Ω)
     [IsProbabilityMeasure μ] (x : ℝ) :
     SolvesRankOneMartingaleProblem (fun _ => 0) (fun _ => 0) F μ x (fun _ _ => x) := by
-  refine ⟨fun _ => rfl, fun _ => continuous_const, fun _ => stronglyMeasurable_const, ?_⟩
+  refine ⟨ae_of_all _ fun _ => rfl, ae_of_all _ fun _ => continuous_const,
+    fun _ => stronglyMeasurable_const, ?_⟩
   intro r _ f _
   constructor
   · intro T
