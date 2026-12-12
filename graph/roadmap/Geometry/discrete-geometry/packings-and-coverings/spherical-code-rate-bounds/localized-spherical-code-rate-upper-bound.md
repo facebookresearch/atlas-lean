@@ -11,7 +11,7 @@ The bound these results are compared with is Kabatianskii and Levenshtein's of 1
 
 ## Proof depends on
 
-- [Eventual spherical code bound from a feasible interlacing, as a statement](eventual-code-bound-from-a-feasible-interlacing.md)
+- [Eventual spherical code bound from a feasible interlacing, as a statement](eventual-code-bound-from-a-feasible-interlacing-statement.md)
 
 ## Sources
 
