@@ -9,6 +9,8 @@ module
 
 public import MathlibExt.Combinatorics.PeriodicTilingConjecture.Basic
 public import Mathlib.GroupTheory.Finiteness
+public import MathlibExt.Combinatorics.PeriodicTilingConjecture.Reductions.Tiling
+public import Mathlib.Tactic.Abel
 
 /-!
 # The language of functional equations
@@ -66,44 +68,177 @@ non-periodic. -/
 def IsAperiodicProperty (P : (G → H) → Prop) : Prop :=
   (∃ α, P α) ∧ ∀ α, P α → ¬ IsPeriodicFun α
 
+/-! ### Reindexing functional equations -/
+
+namespace FunEq
+
+/-- Pull a functional equation on functions `G → H₁` back along `φ : H →+ H₁` by taking
+preimages of its sets. -/
+def comap {H₁ : Type*} [AddCommGroup H₁] (e : FunEq G H₁) (φ : H →+ H₁) : FunEq G H :=
+  ⟨e.J, e.shift, fun j => φ ⁻¹' e.E j⟩
+
+/-- For surjective `φ`, `α` solves `e.comap φ` if and only if `φ ∘ α` solves `e`. -/
+theorem holds_comap {H₁ : Type*} [AddCommGroup H₁] (e : FunEq G H₁) (φ : H →+ H₁)
+    (hφ : Function.Surjective φ) (α : G → H) :
+    (e.comap φ).Holds α ↔ e.Holds (fun x => φ (α x)) := by
+  simp only [Holds, comap, Set.mem_preimage, map_sub]
+  constructor
+  · intro h x y
+    obtain ⟨y, rfl⟩ := hφ y
+    exact h x y
+  · intro h x y
+    exact h x (φ y)
+
+/-- Transport a functional equation on functions `G' → H` along `ι : G' →+ G` by mapping its
+shifts. -/
+def pull {G' : Type*} [AddCommGroup G'] (e : FunEq G' H) (ι : G' →+ G) : FunEq G H :=
+  ⟨e.J, fun j => ι (e.shift j), e.E⟩
+
+/-- `α` solves `e.pull ι` if and only if every restriction `x' ↦ α (x₀ + ι x')` solves `e`. -/
+theorem holds_pull {G' : Type*} [AddCommGroup G'] (e : FunEq G' H) (ι : G' →+ G) (α : G → H) :
+    (e.pull ι).Holds α ↔ ∀ x₀ : G, e.Holds (fun x' => α (x₀ + ι x')) := by
+  simp only [Holds, pull]
+  constructor
+  · intro h x₀ x' y
+    simpa only [map_add, add_assoc] using h (x₀ + ι x') y
+  · intro h x y
+    simpa only [zero_add, map_zero, add_zero] using h x 0 y
+
+/-- The functional equation `(α (x) + H') ⊎ (α (x + t) + (H \ H')) = H`. -/
+def pair (t : G) (H' : AddSubgroup H) : FunEq G H :=
+  ⟨2, ![0, t], ![(H' : Set H), (H' : Set H)ᶜ]⟩
+
+/-- `α` solves `pair t H'` if and only if `α x - α (x + t) ∈ H'` for every `x`
+(the equation in the proof of Proposition 5.3). -/
+theorem holds_pair (t : G) (H' : AddSubgroup H) (α : G → H) :
+    (pair t H').Holds α ↔ ∀ x, α x - α (x + t) ∈ H' := by
+  change (∀ x y, ∃! j : Fin 2, y - α (x + ![0, t] j) ∈ ![(H' : Set H), (H' : Set H)ᶜ] j) ↔ _
+  constructor
+  · intro h x
+    by_contra hx
+    obtain ⟨j, -, hj⟩ := h x (α x)
+    have h0 := hj 0 (by simp)
+    have h1 := hj 1 (by simpa using hx)
+    exact absurd (h0.trans h1.symm) (by decide)
+  · intro h x y
+    have key : y - α x ∈ H' ↔ y - α (x + t) ∈ H' := by
+      have : y - α (x + t) = (y - α x) + (α x - α (x + t)) := by abel
+      rw [this, H'.add_mem_cancel_right (h x)]
+    by_cases hy : y - α x ∈ H'
+    · refine ⟨0, by simpa using hy, fun j hj => ?_⟩
+      fin_cases j
+      · rfl
+      · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero,
+          Set.mem_compl_iff, SetLike.mem_coe] at hj
+        exact absurd (key.1 hy) hj
+    · refine ⟨1, by simpa using fun h' => hy (key.2 h'), fun j hj => ?_⟩
+      fin_cases j
+      · simp only [Fin.zero_eta, Matrix.cons_val_zero, SetLike.mem_coe, add_zero] at hj
+        exact absurd hj hy
+      · rfl
+
+end FunEq
+
+theorem Expressible.congr {P Q : (G → H) → Prop} (hP : Expressible P) (h : ∀ α, P α ↔ Q α) :
+    Expressible Q := by
+  obtain ⟨S, hS⟩ := hP
+  exact ⟨S, fun α => (h α).symm.trans (hS α)⟩
+
+/-- Composing an expressible property with a surjective homomorphism `φ : H →+ H₁` gives an
+expressible property (the expressible case of Lemma 4.22(i)). -/
+theorem Expressible.comp_surjective {H₁ : Type*} [AddCommGroup H₁] {P : (G → H₁) → Prop}
+    (hP : Expressible P) (φ : H →+ H₁) (hφ : Function.Surjective φ) :
+    Expressible (fun α : G → H => P (fun x => φ (α x))) := by
+  obtain ⟨S, hS⟩ := hP
+  refine ⟨S.map (fun e => e.comap φ), fun α => ?_⟩
+  dsimp only
+  rw [hS, List.forall_mem_map]
+  exact forall₂_congr fun e _ => (e.holds_comap φ hφ α).symm
+
+/-- **Pullback** of an expressible property along any homomorphism `ι : G' →+ G` (the expressible
+case of Lemma 4.22(ii)). -/
+theorem Expressible.pullback {G' : Type*} [AddCommGroup G'] {P : (G' → H) → Prop}
+    (hP : Expressible P) (ι : G' →+ G) :
+    Expressible (fun α : G → H => ∀ x₀ : G, P (fun x' => α (x₀ + ι x'))) := by
+  obtain ⟨S, hS⟩ := hP
+  refine ⟨S.map (fun e => e.pull ι), fun α => ?_⟩
+  rw [List.forall_mem_map]
+  simp only [hS, FunEq.holds_pull]
+  exact ⟨fun h e he x₀ => h x₀ e he, fun h x₀ e he => h e he x₀⟩
+
 /-! ### Closure properties (Lemma 4.22) -/
 
 theorem Expressible.weaklyExpressible {P : (G → H) → Prop} (hP : Expressible P) :
     WeaklyExpressible P := by
-  sorry
+  refine ⟨PUnit, inferInstance, inferInstance, fun γ => P (fun x => (γ x).1),
+    hP.comp_surjective (AddMonoidHom.fst H PUnit) Prod.fst_surjective, fun α => ?_⟩
+  exact ⟨fun h => ⟨0, h⟩, fun ⟨_, h⟩ => h⟩
 
 theorem Expressible.and {P Q : (G → H) → Prop} (hP : Expressible P) (hQ : Expressible Q) :
     Expressible (fun α => P α ∧ Q α) := by
-  sorry
+  obtain ⟨S, hS⟩ := hP
+  obtain ⟨T, hT⟩ := hQ
+  refine ⟨S ++ T, fun α => ?_⟩
+  dsimp only
+  rw [hS, hT, List.forall_mem_append]
 
 theorem WeaklyExpressible.and {P Q : (G → H) → Prop} (hP : WeaklyExpressible P)
     (hQ : WeaklyExpressible Q) : WeaklyExpressible (fun α => P α ∧ Q α) := by
-  sorry
+  obtain ⟨K₁, _, _, Q₁, hQ₁, hP⟩ := hP
+  obtain ⟨K₂, _, _, Q₂, hQ₂, hQ⟩ := hQ
+  refine ⟨K₁ × K₂, inferInstance, inferInstance,
+    fun γ => Q₁ (fun x => ((γ x).1, (γ x).2.1)) ∧ Q₂ (fun x => ((γ x).1, (γ x).2.2)), ?_, ?_⟩
+  · exact (hQ₁.comp_surjective ((AddMonoidHom.id H).prodMap (AddMonoidHom.fst K₁ K₂))
+      (Function.surjective_id.prodMap Prod.fst_surjective)).and
+      (hQ₂.comp_surjective ((AddMonoidHom.id H).prodMap (AddMonoidHom.snd K₁ K₂))
+      (Function.surjective_id.prodMap Prod.snd_surjective))
+  · intro α
+    dsimp only
+    rw [hP, hQ]
+    constructor
+    · rintro ⟨⟨β₁, h₁⟩, ⟨β₂, h₂⟩⟩
+      exact ⟨fun x => (β₁ x, β₂ x), h₁, h₂⟩
+    · rintro ⟨β, h₁, h₂⟩
+      exact ⟨⟨_, h₁⟩, ⟨_, h₂⟩⟩
 
 theorem WeaklyExpressible.congr {P Q : (G → H) → Prop} (hP : WeaklyExpressible P)
     (h : ∀ α, P α ↔ Q α) : WeaklyExpressible Q := by
-  sorry
+  obtain ⟨K, i₁, i₂, R, hR, hP⟩ := hP
+  exact ⟨K, i₁, i₂, R, hR, fun α => (h α).symm.trans (hP α)⟩
 
 /-- A single functional equation is expressible. -/
-theorem FunEq.expressible (e : FunEq G H) : Expressible e.Holds := by
-  sorry
+theorem FunEq.expressible (e : FunEq G H) : Expressible e.Holds :=
+  ⟨[e], fun α => by simp⟩
 
 /-- The property that always holds is expressible. -/
-theorem expressible_true : Expressible (fun _ : G → H => True) := by
-  sorry
+theorem expressible_true : Expressible (fun _ : G → H => True) :=
+  ⟨[], fun α => by simp⟩
 
 /-- **Lift and reindexing** (Lemma 4.22(i)): composing with a surjective homomorphism
 `φ : H →+ H₁` preserves weak expressibility. -/
 theorem WeaklyExpressible.comp_surjective {H₁ : Type*} [AddCommGroup H₁] {P : (G → H₁) → Prop}
     (hP : WeaklyExpressible P) (φ : H →+ H₁) (hφ : Function.Surjective φ) :
     WeaklyExpressible (fun α : G → H => P (fun x => φ (α x))) := by
-  sorry
+  obtain ⟨K, _, _, Q, hQ, hP⟩ := hP
+  refine ⟨K, inferInstance, inferInstance, fun γ => Q (fun x => (φ (γ x).1, (γ x).2)),
+    hQ.comp_surjective (φ.prodMap (AddMonoidHom.id K)) (hφ.prodMap Function.surjective_id),
+    fun α => hP _⟩
 
 /-- **Existential quantification** (Lemma 4.22(iv)). -/
 theorem WeaklyExpressible.exists_snd {K : Type} [AddCommGroup K] [Finite K]
     {P : (G → H × K) → Prop} (hP : WeaklyExpressible P) :
     WeaklyExpressible (fun α : G → H => ∃ β : G → K, P (fun x => (α x, β x))) := by
-  sorry
+  obtain ⟨K', _, _, Q, hQ, hP⟩ := hP
+  refine ⟨K × K', inferInstance, inferInstance,
+    fun γ => Q (fun x => (((γ x).1, (γ x).2.1), (γ x).2.2)),
+    hQ.comp_surjective (AddEquiv.prodAssoc (M := H) (N := K) (P := K')).symm.toAddMonoidHom
+      (AddEquiv.prodAssoc (M := H) (N := K) (P := K')).symm.surjective, fun α => ?_⟩
+  simp only [hP]
+  constructor
+  · rintro ⟨β, β', h⟩
+    exact ⟨fun x => (β x, β' x), h⟩
+  · rintro ⟨β, h⟩
+    exact ⟨fun x => (β x).1, fun x => (β x).2, h⟩
 
 /-- **Pullback** (Lemma 4.22(ii)): a property of functions on `G'` holding at every base point
 along a homomorphism `ι : G' →+ G`. -/
@@ -118,17 +253,46 @@ theorem WeaklyExpressible.pullback {G' : Type*} [AddCommGroup G'] {P : (G' → H
 in a single coset of `H'` is expressible. -/
 theorem expressible_mem_coset [AddGroup.FG G] (H' : AddSubgroup H) :
     Expressible (fun α : G → H => ∃ c : H, ∀ x, α x - c ∈ H') := by
-  sorry
+  obtain ⟨-, T, -, hT⟩ := AddGroup.fg_iff'.1 ‹AddGroup.FG G›
+  refine ⟨T.toList.map (fun t => FunEq.pair t H'), fun α => ?_⟩
+  rw [List.forall_mem_map]
+  simp only [Finset.mem_toList, FunEq.holds_pair]
+  constructor
+  · rintro ⟨c, hc⟩ t - x
+    have : α x - α (x + t) = (α x - c) - (α (x + t) - c) := by abel
+    rw [this]
+    exact H'.sub_mem (hc x) (hc (x + t))
+  · intro h
+    refine ⟨α 0, fun x => ?_⟩
+    let L : AddSubgroup G :=
+      { carrier := {g | ∀ y, α (y + g) - α y ∈ H'}
+        zero_mem' := fun y => by simp
+        add_mem' := fun {g₁ g₂} hg₁ hg₂ y => by
+          have := H'.add_mem (hg₂ (y + g₁)) (hg₁ y)
+          rwa [sub_add_sub_cancel, add_assoc] at this
+        neg_mem' := fun {g} hg y => by
+          have := H'.neg_mem (hg (y + -g))
+          rwa [neg_add_cancel_right, neg_sub] at this }
+    have hL : AddSubgroup.closure (T : Set G) ≤ L := (AddSubgroup.closure_le L).2 fun t ht y => by
+      have := H'.neg_mem (h t ht y)
+      rwa [neg_sub] at this
+    have hx : x ∈ L := hL (hT ▸ AddSubgroup.mem_top x)
+    simpa using hx 0
 
 /-- **Periodicity along a vector** (a case of Corollary 5.4). -/
-theorem expressible_periodic (v : G) : Expressible (fun α : G → H => ∀ x, α (x + v) = α x) := by
-  sorry
+theorem expressible_periodic (v : G) : Expressible (fun α : G → H => ∀ x, α (x + v) = α x) :=
+  ((FunEq.pair v (⊥ : AddSubgroup H)).expressible).congr fun α => by
+    rw [FunEq.holds_pair]
+    simp only [AddSubgroup.mem_bot, sub_eq_zero]
+    exact forall_congr' fun x => eq_comm
 
 /-- **Linear constraints up to a constant** (Corollary 5.5, in homomorphism form): for finitely
 generated `G` and a homomorphism `φ : H →+ C`, constancy of `φ ∘ α` is expressible. -/
 theorem expressible_const_comp [AddGroup.FG G] {C : Type*} [AddCommGroup C] (φ : H →+ C) :
-    Expressible (fun α : G → H => ∃ c : C, ∀ x, φ (α x) = c) := by
-  sorry
+    Expressible (fun α : G → H => ∃ c : C, ∀ x, φ (α x) = c) :=
+  (expressible_mem_coset φ.ker).congr fun α => by
+    simp only [AddMonoidHom.mem_ker, map_sub, sub_eq_zero]
+    exact ⟨fun ⟨c, hc⟩ => ⟨φ c, hc⟩, fun ⟨c, hc⟩ => ⟨α 0, fun x => (hc x).trans (hc 0).symm⟩⟩
 
 /-! ### From functional equations to tilings (Theorem 4.1) -/
 
