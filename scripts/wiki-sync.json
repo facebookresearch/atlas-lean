@@ -3500,6 +3500,7 @@
 "BooleanCube.card_boolCube": "30269f3b6a003114",
 "BooleanCube.card_influential_le": "b6c1426db63bd39b",
 "BooleanCube.card_le_fourierSupportDegree": "f532064fb006d851",
+"BooleanCube.count_linear_threshold_functions": "d902ef8c3eb97386",
 "BooleanCube.cubeBasis": "b8d65fdbcb6f9af8",
 "BooleanCube.cubeChi": "e8aa07e8ee459cd0",
 "BooleanCube.cubeChi_cubeMul": "acdcd7823c2aa606",
