@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.StatisticalGenetics.AdmixtureSelectionScan
+import Domains.Biology.StatisticalGenetics.RareVariantInference.GenomicControlInflationFactor
+import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
+import MathlibExt.Probability.Distributions.ChiSquareMedian
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the admixture-constrained likelihood-ratio test for selection -/
@@ -18,6 +21,7 @@ noncomputable section
 open MeasureTheory ProbabilityTheory
 open Domains.Biology.StatisticalGenetics.ReadGenotypeLikelihood
 open Domains.Biology.StatisticalGenetics.AdmixtureSelectionScan
+open Domains.Biology.StatisticalGenetics.GenomicControlInflationFactor (medianRatio)
 open scoped unitInterval
 
 namespace DomainsTest.Biology.StatisticalGenetics.AdmixtureSelectionScan
@@ -83,5 +87,20 @@ example (A : ℕ) (S : Finset ℕ) (Λ : ℕ → ℝ) (h : genomicControlFactor 
     (S.val.map fun s => Λ s / genomicControlFactor A S Λ).midpointMedian =
       cdfQuantile (chiSquareMeasure A) (1 / 2) :=
   midpointMedian_div_genomicControlFactor A S Λ h
+
+-- With one degree of freedom the factor is the median ratio of the `χ²₁` genomic control.
+example {ι : Type*} (S : Finset ι) (Λ : ι → ℝ) :
+    genomicControlFactor 1 S Λ = medianRatio S Λ := by
+  rw [genomicControlFactor, medianRatio,
+    isMedian_chiSquareMeasure_one_iff.1 (isMedian_chiSquareMeasure_cdfQuantile_half one_pos)]
+
+-- With two present-day populations the corrected p-value is `exp (-(Λ_s / λ) / 2)`.
+example {B : ℕ} (ε : I) (C : Matrix (Fin 2) (Fin B) ℝ) {ι : Type*}
+    (D : ι → (Fin B → SiteData) × (Fin 2 → SiteData)) (S : Finset ι) (s : ι)
+    (h : 0 ≤ admixtureLRTStatistic ε C (D s).1 (D s).2 /
+      genomicControlFactor 2 S fun s' => admixtureLRTStatistic ε C (D s').1 (D s').2) :
+    admixtureScanPValue ε C D S s = Real.exp (-((admixtureLRTStatistic ε C (D s).1 (D s).2 /
+      genomicControlFactor 2 S fun s' => admixtureLRTStatistic ε C (D s').1 (D s').2) / 2)) := by
+  rw [admixtureScanPValue, chiSquareSurvival_two h, ENNReal.toReal_ofReal (Real.exp_pos _).le]
 
 end DomainsTest.Biology.StatisticalGenetics.AdmixtureSelectionScan

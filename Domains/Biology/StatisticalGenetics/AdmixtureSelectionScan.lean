@@ -44,7 +44,8 @@ corrected statistics of `S` have median `m_A`; `admixtureScanPValue` is the corr
 ## Main definitions
 
 * `SiteData`, `SiteData.Feasible`: the data of one population at one SNP, and the condition
-  `X ≤ 2N`, `R_i ≤ T_i` under which they have positive probability.
+  `X ≤ 2N`, `R_i ≤ T_i` under which they have positive probability at some frequency (at
+  `p = 1/2`).
 * `siteLikelihood`, `siteLogLikelihood`, `jointLikelihood`, `jointLogLikelihood`: the likelihoods.
 * `admixtureNull C`: the frequencies of the null hypothesis `p_mod = C p_anc`.
 * `admixtureLRTStatistic`: the likelihood-ratio statistic `Λ`.
@@ -70,7 +71,11 @@ from the suprema of the joint likelihood `L(p̄; D̄) = ∏_j L(p_j; D_j)`, as
 `2 (log sup_{H₁} L - log sup_{H₀} L)`; `exists_admixtureLRTStatistic_eq` identifies it with the
 log-likelihood difference of the maximum-likelihood frequencies, and `jointLogLikelihood_eq_log`
 shows `ℓ(p̄; D̄) = log L(p̄; D̄)` where `L(p̄; D̄) > 0`. The median of the statistics is the
-midpoint median `Multiset.midpointMedian`, and `m_A` is the `1/2`-quantile of `χ²_A`.
+midpoint median `Multiset.midpointMedian`, and `m_A` is the `1/2`-quantile of `χ²_A`. With one
+degree of freedom, `genomicControlFactor 1` is the median ratio
+`GenomicControlInflationFactor.medianRatio` of the `χ²₁` genomic control, whose divisor
+`(Φ⁻¹(3/4))²` is the unique median of `χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`),
+and `midpointMedian_div_genomicControlFactor` extends `midpointMedian_div_medianRatio` to `χ²_A`.
 
 Supporting public lemmas: `siteLikelihood_nonneg`, `jointLikelihood_nonneg`,
 `continuous_jointLikelihood` and `isClosed_admixtureNull`, which give the maxima by compactness.
@@ -117,7 +122,11 @@ structure SiteData where
 /-- **Feasible population data.** The data `D` of a population at one SNP are feasible when the
 reference-allele count of the called individuals is at most the number of their chromosomes,
 `X ≤ 2N`, and every read-only individual has at most as many reference reads as reads,
-`R_i ≤ T_i`. -/
+`R_i ≤ T_i`.
+
+Source: derived here, for the data `D = {X, N, R̄, T̄}` of I. Mathieson, I. Lazaridis, N. Rohland
+et al., "Genome-wide patterns of selection in 230 ancient Eurasians", Nature 528 (2015), 499–503,
+Methods, "Genome-wide scan for selection", which states no such condition. -/
 def SiteData.Feasible (D : SiteData) : Prop :=
   D.refCount ≤ 2 * D.calls ∧ ∀ i, D.refReads i ≤ D.depth i
 
@@ -187,9 +196,7 @@ ancient and `Dmod` of `A` present-day populations at one SNP,
 `Λ = 2 (log sup_{H₁} L - log sup_{H₀} L)`, where `L` is the joint likelihood `jointLikelihood`,
 `H₁` is the set of all frequencies (unconstrained present-day frequencies) and `H₀` is
 `admixtureNull C`; the suprema are `sSup` in `ℝ`, and `log` is the natural logarithm with
-`log 0 = 0`. When the rows of `C` sum to `1` and the data are feasible, both suprema are attained,
-at maximum-likelihood frequencies `p̂₁` over all frequencies and `p̂₀` over `H₀`, and
-`Λ = 2 (ℓ(p̂₁) - ℓ(p̂₀))` for the joint log-likelihood `ℓ` (`exists_admixtureLRTStatistic_eq`).
+`log 0 = 0`.
 
 Source: I. Mathieson, I. Lazaridis, N. Rohland et al., "Genome-wide patterns of selection in 230
 ancient Eurasians", Nature 528 (2015), 499–503, Methods, "Genome-wide scan for selection" (twice
@@ -203,10 +210,7 @@ def admixtureLRTStatistic (ε : I) (C : Matrix (Fin A) (Fin B) ℝ) (Danc : Fin 
 of SNPs and statistics `Λ s`, `λ = median(Λ s : s ∈ S) / m_A`, where the median is the midpoint
 median `Multiset.midpointMedian` (the middle value for an odd number of SNPs, the average of the
 two middle values for an even number, and `0` for no SNPs) and `m_A` is the `1/2`-quantile
-`cdfQuantile (chiSquareMeasure A) (1 / 2)` of `χ²_A`, a median of `χ²_A` for `A > 0`
-(`ProbabilityTheory.isMedian_chiSquareMeasure_cdfQuantile_half`); Lean's `x / 0 = 0` applies.
-If `λ ≠ 0`, the statistics `Λ s / λ` of the SNPs of `S` have median `m_A`
-(`midpointMedian_div_genomicControlFactor`).
+`cdfQuantile (chiSquareMeasure A) (1 / 2)` of `χ²_A`; Lean's `x / 0 = 0` applies.
 
 Source: I. Mathieson, I. Lazaridis, N. Rohland et al., "Genome-wide patterns of selection in 230
 ancient Eurasians", Nature 528 (2015), 499–503, Methods, "Genome-wide scan for selection" (the
@@ -242,7 +246,9 @@ theorem jointLikelihood_nonneg (ε : I) (Danc : Fin B → SiteData) (Dmod : Fin 
 
 /-- **Infeasible data have likelihood zero.** If the data `D` of a population are not feasible
 (`X > 2N`, or `R_i > T_i` for some read-only individual), then `L(p; D) = 0` for every error
-probability `ε` and every frequency `p`. -/
+probability `ε` and every frequency `p`.
+
+Source: derived here. -/
 theorem siteLikelihood_eq_zero_of_not_feasible (ε : I) {D : SiteData} (hD : ¬D.Feasible)
     (p : I) : siteLikelihood ε D p = 0 := by
   rw [siteLikelihood, observedLaw_likelihood]
@@ -259,7 +265,7 @@ private theorem binomial_half_pos {t r : ℕ} (h : r ≤ t) : 0 < (binomial t ha
   rw [hh]
   exact mul_pos (mul_pos (by exact_mod_cast Nat.choose_pos h) (by positivity)) (by norm_num)
 
-/-- Feasible data have positive likelihood at the frequency `1/2`, for every error probability. -/
+-- Feasible data have positive likelihood at the frequency `1/2`, for every error probability.
 private theorem siteLikelihood_half_pos (ε : I) {D : SiteData} (hD : D.Feasible) :
     0 < siteLikelihood ε D half := by
   rw [siteLikelihood, observedLaw_likelihood]
@@ -279,7 +285,9 @@ private theorem jointLikelihood_half_pos (ε : I) {Danc : Fin B → SiteData}
     (prod_pos fun i _ => siteLikelihood_half_pos ε (hmod i))
 
 /-- **The joint log-likelihood is the logarithm of the joint likelihood** at all frequencies `p̄`
-where the joint likelihood is positive: `ℓ(p̄; D̄) = log L(p̄; D̄)`. -/
+where the joint likelihood is positive: `ℓ(p̄; D̄) = log L(p̄; D̄)`.
+
+Source: derived here. -/
 theorem jointLogLikelihood_eq_log {ε : I} {Danc : Fin B → SiteData} {Dmod : Fin A → SiteData}
     {q : (Fin B → I) × (Fin A → I)} (h : 0 < jointLikelihood ε Danc Dmod q) :
     jointLogLikelihood ε Danc Dmod q = Real.log (jointLikelihood ε Danc Dmod q) := by
@@ -308,7 +316,9 @@ theorem isClosed_admixtureNull (C : Matrix (Fin A) (Fin B) ℝ) : IsClosed (admi
 
 /-- **Equal frequencies satisfy the admixture null hypothesis.** If every row of the `A × B`
 matrix `C` sums to `1`, then the frequencies with every ancient and every present-day frequency
-equal to `1/2` lie in `H₀ = admixtureNull C`. -/
+equal to `1/2` lie in `H₀ = admixtureNull C`.
+
+Source: derived here. -/
 theorem half_mem_admixtureNull {C : Matrix (Fin A) (Fin B) ℝ} (hC : ∀ i, ∑ j, C i j = 1) :
     ((fun _ => half, fun _ => half) : (Fin B → I) × (Fin A → I)) ∈ admixtureNull C := by
   intro i
@@ -321,7 +331,12 @@ theorem half_mem_admixtureNull {C : Matrix (Fin A) (Fin B) ℝ} (hC : ∀ i, ∑
 rows of the `A × B` matrix `C` sum to `1` and let the data of all the ancient and present-day
 populations be feasible. Then there are frequencies `q₁` maximizing the joint likelihood over all
 frequencies and `q₀ ∈ H₀ = admixtureNull C` maximizing it over `H₀`, the maximum over `H₀` is
-positive, and `Λ = 2 (ℓ(q₁) - ℓ(q₀))` for the joint log-likelihood `ℓ`. -/
+positive, and `Λ = 2 (ℓ(q₁) - ℓ(q₀))` for the joint log-likelihood `ℓ`.
+
+Source: derived here, for the test of I. Mathieson, I. Lazaridis, N. Rohland et al.,
+"Genome-wide patterns of selection in 230 ancient Eurasians", Nature 528 (2015), 499–503,
+Methods, "Genome-wide scan for selection", which maximizes the likelihood in both models and
+takes twice the difference in log-likelihood. -/
 theorem exists_admixtureLRTStatistic_eq (ε : I) {C : Matrix (Fin A) (Fin B) ℝ}
     (hC : ∀ i, ∑ j, C i j = 1) {Danc : Fin B → SiteData} {Dmod : Fin A → SiteData}
     (hanc : ∀ j, (Danc j).Feasible) (hmod : ∀ i, (Dmod i).Feasible) :
@@ -353,8 +368,9 @@ theorem exists_admixtureLRTStatistic_eq (ε : I) {C : Matrix (Fin A) (Fin B) ℝ
     jointLogLikelihood_eq_log hpos]
 
 /-- **The likelihood-ratio statistic is nonnegative.** If the rows of the `A × B` matrix `C` sum
-to `1`, then `Λ ≥ 0` for every error probability and all population data: `H₀` lies inside the
-unconstrained model. -/
+to `1`, then `Λ ≥ 0` for every error probability and all population data.
+
+Source: derived here. -/
 theorem admixtureLRTStatistic_nonneg (ε : I) {C : Matrix (Fin A) (Fin B) ℝ}
     (hC : ∀ i, ∑ j, C i j = 1) (Danc : Fin B → SiteData) (Dmod : Fin A → SiteData) :
     0 ≤ admixtureLRTStatistic ε C Danc Dmod := by
@@ -379,7 +395,12 @@ theorem admixtureLRTStatistic_nonneg (ε : I) {C : Matrix (Fin A) (Fin B) ℝ}
 /-- **Genomic control matches the median of `χ²_A`.** For a finite set `S` of SNPs with
 statistics `Λ s` and the genomic-control factor `λ = genomicControlFactor A S Λ`, if `λ ≠ 0`,
 then the corrected statistics `Λ s / λ` of the SNPs of `S` have midpoint median `m_A`, the
-`1/2`-quantile of `χ²_A`. -/
+`1/2`-quantile of `χ²_A`.
+
+Source: derived here, for the genomic control of I. Mathieson, I. Lazaridis, N. Rohland et al.,
+"Genome-wide patterns of selection in 230 ancient Eurasians", Nature 528 (2015), 499–503,
+Methods, "Genome-wide scan for selection", which chooses `λ` so that the corrected statistics
+match the median of the null `χ²` law. -/
 theorem midpointMedian_div_genomicControlFactor (A : ℕ) {ι : Type*} (S : Finset ι) (Λ : ι → ℝ)
     (h : genomicControlFactor A S Λ ≠ 0) :
     (S.val.map fun s => Λ s / genomicControlFactor A S Λ).midpointMedian =

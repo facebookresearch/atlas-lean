@@ -135,7 +135,9 @@ theorem isMedian_chiSquareMeasure_one_iff {m : ℝ} :
 
 /-- **A median of a chi-square law.** For every natural number `p > 0`, the `1/2`-quantile
 `m = cdfQuantile (chiSquareMeasure p) (1 / 2)` of `χ²_p` is a median of `χ²_p`: each of
-`(-∞, m]` and `[m, ∞)` has probability at least `1/2`. -/
+`(-∞, m]` and `[m, ∞)` has probability at least `1/2`.
+
+Source: derived here. -/
 theorem isMedian_chiSquareMeasure_cdfQuantile_half {p : ℕ} (hp : 0 < p) :
     IsMedian (chiSquareMeasure p) (cdfQuantile (chiSquareMeasure p) (1 / 2)) := by
   have := isProbabilityMeasure_chiSquareMeasure hp
