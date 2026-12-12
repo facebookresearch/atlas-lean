@@ -56,8 +56,9 @@ condition `c = -κ U'(0)` then fixes the parameter `κ`.
 ## References
 
 * M. El-Hachem, S. W. McCue and M. J. Simpson, "Invading and receding sharp-fronted travelling
-  waves", Bulletin of Mathematical Biology 83 (2021), doi:10.1007/s11538-021-00862-y;
-  arXiv:2008.00662v3, Sections 2–3 and Appendix B.
+  waves", Bulletin of Mathematical Biology (2021), doi:10.1007/s11538-021-00862-y: the source of
+  the statement, with the locators given in the theorem's docstring. The proof above is derived
+  here from the repository's phase-plane results.
 -/
 
 @[expose] public section
