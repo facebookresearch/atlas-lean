@@ -187,18 +187,17 @@ $k \le k'$ and every slot $s$ of $b$, the contract assigned to $s$ in the comput
 $C_b(A^{k'+1}_b)$ and the one assigned to $s$ in the computation of $C_b(A^{k+1}_b)$ are equal,
 or $\Pi^s$ ranks the first strictly above the second.
 
-Here a step at which no agent can be selected leaves the offers unchanged, so $A^{k+1}_b$ is
+Here a step at which no agent can be selected leaves the offers unchanged, and $A^{k+1}_b$ is
 defined for every $k \ge 0$, with $A^1_b = \emptyset$.
 
-Source's version: Kominers and Sönmez state the improvement for steps $\ell < \ell'$ and derive it
-from their Lemma A.2, which compares two nested sets of contracts at $b$ in each of which every
-agent has at most one contract. The proof here, which removes the proposer's earlier offers to
-$b$, none of them assigned to a slot, and then adds its offers back, is derived here.
+Source's version: Kominers and Sönmez state the improvement for steps $k < k'$ and derive it from
+their Lemma A.2, which compares two nested sets of contracts at $b$ in each of which every agent
+has at most one contract. The proof is derived here.
 
 Source: S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*,
-Theoretical Economics 11 (2016), 683–710, Appendix, Lemma A.3 and Lemma A.2 in the proof of
-Theorem A.1 (pp. 703–704), which are stated there for a proposal order given by one ordering of
-the agents for each step. -/
+Theoretical Economics 11 (2016), 683–710, Appendix, Lemma A.3 in the proof of Theorem A.1
+(p. 704), which is stated there for a proposal order given by one ordering of the agents for each
+step. -/
 theorem slotAssignment_offerHistory_eq_or_lt_of_le (order : ProposalOrder I X) (b : B)
     (ℓ : Fin (q b)) {n n' : ℕ} (hn : n ≤ n') :
     slotAssignment agent branch q slotPrio
