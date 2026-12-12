@@ -432,7 +432,8 @@ theorem unit_rate_bound_total_counterexample :
     | zero => exact le_rfl
     | succ n => exact hu0 n
   · apply (hasSum_nat_add_iff' (f := b) 1).1
-    convert hs using 1 <;> norm_num [b]
+    convert hs using 1
+    norm_num [b]
   · simpa using (hu 0).symm
   · intro n
     change (1 + (1 + 1) * (n + 1 : ℝ)) * u (n + 1) =
@@ -506,7 +507,8 @@ theorem moment_recursions (h : Stationary l t ψ θ μ p u b) (s : ℕ) :
       simp only [Nat.cast_add, Nat.cast_one, pow_zero, pow_one, mul_one, add_neg_cancel_right]
       linear_combination -(n : ℝ) ^ s * level_balance h n)
     dsimp only [w]
-    linarith only [heq]
+    simp only [Nat.add_zero] at heq ⊢
+    linear_combination -heq
 
 /-- Fix the five real rates and a natural order `s`. There are four coefficients, independent
 of the stationary law and its unbound probability `p`, expressing `E[N^s 1_U]` and `E[N^s]`
@@ -541,7 +543,7 @@ theorem moments_affine (l t ψ θ μ : ℝ) (s : ℕ) :
     ring
   have main (m : ℕ) : U m ∈ L ∧ T m ∈ L := by
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       cases m with
       | zero =>
         have hu : U 0 = P := by

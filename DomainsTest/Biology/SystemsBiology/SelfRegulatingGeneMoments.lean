@@ -26,3 +26,18 @@ example : ∃ u b : ℕ → ℝ, Stationary 1 1 1 1 1 (1 / 2) u b ∧ b 0 = 0 �
   refine ⟨u, b, h, h.bound_zero, ?_⟩
   rw [(first_moments h).1]
   norm_num
+
+-- Computing the next order exercises both recursions and the bound row's index shift.
+example {u b : ℕ → ℝ} (h : Stationary 1 1 1 1 1 (1 / 2) u b) :
+    (∑' n : ℕ, (n : ℝ) ^ 2 * u n) = 1 ∧
+    (∑' n : ℕ, (n : ℝ) ^ 2 * (u n + b n)) = 7 / 2 := by
+  obtain ⟨hu, ht⟩ := (moment_recursions h 1).2
+  obtain ⟨hT, hU⟩ := first_moments h
+  obtain ⟨su, sb⟩ := (moment_recursions h 1).1
+  simp only [pow_one] at su sb
+  have hb : (∑' n : ℕ, (n : ℝ) * b n) = 1 := by
+    simp_rw [mul_add] at hT
+    rw [su.tsum_add sb] at hT
+    linarith only [hT, hU]
+  norm_num [h.mass.1.tsum_eq, h.mass.2.tsum_eq, hT, hU, hb] at hu ht
+  exact ⟨hu, ht⟩

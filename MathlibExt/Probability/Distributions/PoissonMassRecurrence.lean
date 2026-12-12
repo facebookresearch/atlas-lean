@@ -53,7 +53,8 @@ theorem eq_mul_poissonMeasure_real_singleton_iff (r : ℝ≥0) {f : ℕ → ℝ}
       linear_combination q 0 * hstep k - f 0 * hq + (r : ℝ) * ih
   have hs : HasSum (fun k => f 0 * q k) (a * q 0) :=
     (hf.mul_right (q 0)).congr_fun fun k => (scale k).symm
-  have hq : HasSum q 1 := by simpa only [q, poissonMeasure_real_singleton] using hasSum_one_poissonMeasure r
+  have hq : HasSum q 1 := by
+    simpa only [q, poissonMeasure_real_singleton] using hasSum_one_poissonMeasure r
   have hbase : a * q 0 = f 0 := by simpa using hs.unique (hq.mul_left (f 0))
   change f n = a * q n
   apply mul_right_cancel₀ h0.ne'
