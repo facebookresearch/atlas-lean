@@ -90,8 +90,8 @@ noncomputable def pcLoadings (x s : Fin J → ℝ) {ρ : Matrix (Fin J) (Fin J) 
 
 /-- Given symmetric `ρ`, exposure associations `x`, standard errors `s` and a cutoff `t`,
 choose the least `k ≤ J` for which the trace of `Wₖᵀ Ψ Wₖ` exceeds `t` times the trace of `Ψ`;
-use `J` if there is no such `k`. For positive total weighted variance, the trace ratio is the
-fraction explained by the first `k` eigenvalues. No cutoff is built into the estimator.
+use `J` if there is no such `k`. When `Ψ` is positive semidefinite with positive trace, the
+trace ratio is the fraction of weighted variance explained by the first `k` components.
 
 Sources:
 Burgess et al. (2017), §3.3 and Appendix A.1 (strict 99% cutoff example), DOI 10.1002/gepi.22077. -/
@@ -104,9 +104,10 @@ noncomputable def componentCount (x s : Fin J → ℝ) {ρ : Matrix (Fin J) (Fin
     t * A.trace < (Wᵀ * A * W).trace
   exact if hn : counts.Nonempty then counts.min' hn else Fin.last J
 
-/-- When the symmetric weighted matrix `Ψ` has positive trace and the target fraction is less
-than one, the selected count is the *least* `k` whose leading eigenvalues explain strictly more
-than the target fraction. In particular the fallback branch is not needed under these conditions.
+/-- For symmetric `Ψ` of positive trace and `t < 1`, the selected count is the least `k` with
+`tr(Wₖᵀ Ψ Wₖ) > t tr(Ψ)`, so the fallback is not used. The trace comparison itself does not
+require positive semidefiniteness. When `Ψ` is also positive semidefinite, the trace ratio
+is the fraction of weighted variance explained.
 
 Sources:
 Derived here from Burgess et al. (2017), §3.3 and Appendix A.1, DOI 10.1002/gepi.22077. -/
