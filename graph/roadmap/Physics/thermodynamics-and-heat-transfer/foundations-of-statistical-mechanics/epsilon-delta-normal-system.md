@@ -2,27 +2,20 @@
 
 A finite-dimensional quantum system with a fixed decomposition into macroscopic subspaces is ε-δ′-normal when, outside a set of times of upper density at most δ′, every macroscopic observable has expectation close to its microcanonical value, relative to the observable's microcanonical size.
 
-Let $\mathcal H$ be a complex Hilbert space of finite dimension $D \ge 1$, $H$ a self-adjoint operator on $\mathcal H$, and $\mathcal D = \{\mathcal H_\nu\}_{\nu = 1}^{n}$ an orthogonal decomposition of $\mathcal H$ into subspaces of dimensions $d_\nu \ge 1$ with orthogonal projections $P_\nu$. Let $\rho_{mc} = I/D$, let $\psi_0$ be a unit vector and $\psi_t = e^{-itH}\psi_0$. A macroscopic observable is a real-linear combination $A = \sum_\nu a_\nu P_\nu$, $a_\nu \in \mathbb R$; for $A \neq 0$, $\operatorname{tr}(\rho_{mc} A^2) = \sum_\nu a_\nu^2 d_\nu / D > 0$.
-
-For $\varepsilon, \delta' > 0$, the system $(\mathcal H, H, \mathcal D, \psi_0)$ is $\varepsilon$-$\delta'$-normal if the set $B$ of $t \ge 0$ at which
+Let $\mathcal H$ be a complex Hilbert space of finite dimension $D$, $H$ a self-adjoint operator on $\mathcal H$ without resonances (as in [the time-averaged deviation bound](time-averaged-macroscopic-deviation-without-resonances.md)) with eigenbasis $\varphi_\alpha$, and $\mathcal D = \{\mathcal H_\nu\}_{\nu = 1}^{n}$ an orthogonal decomposition of $\mathcal H$ into subspaces of dimensions $d_\nu \ge 1$ with projections $P_\nu$. Let $\rho_{mc} = I/D$ and $\psi_t = e^{-itH}\psi_0$. For $\varepsilon, \delta' > 0$ the system is $\varepsilon$-$\delta'$-normal if the set of $t \ge 0$ at which
 
 $$
-\big| \langle \psi_t, A \psi_t \rangle - \operatorname{tr}(\rho_{mc} A) \big| < \varepsilon \sqrt{\operatorname{tr}(\rho_{mc} A^2)} \quad \text{for every nonzero } A = \textstyle\sum_\nu a_\nu P_\nu
+\big| \langle \psi_t, A \psi_t \rangle - \operatorname{tr}(\rho_{mc} A) \big| < \varepsilon \sqrt{\operatorname{tr}(\rho_{mc} A^2)} \quad \text{for every nonzero } A = \textstyle\sum_\nu a_\nu P_\nu,\ a_\nu \in \mathbb{R},
 $$
 
-fails has upper density at most $\delta'$ in $[0, \infty)$:
+fails has upper density at most $\delta'$ in $[0, \infty)$. This is the interpretation here of “for $(1-\delta')$-most $t$” in Definition 1. Goldstein, Lebowitz, Tumulka and Zanghì state Eq. (73) for **every** real-linear combination $A$, including $A=0$. This page excludes $A=0$: both sides would vanish, giving the false strict inequality $0<0$. For $A \neq 0$, $\operatorname{tr}(\rho_{mc} A^2) = \sum_\nu a_\nu^2 d_\nu / D > 0$. Let $\varepsilon, \delta, \delta' > 0$.
 
-$$
-\limsup_{T \to \infty} \frac{\lambda\big(B \cap [0, T]\big)}{T} \le \delta',
-$$
-
-where $\lambda$ is Lebesgue measure.
-
-This is the reading here of "for $(1-\delta')$-most $t$" in Goldstein, Lebowitz, Tumulka and Zanghì's Definition 1. They state the inequality for every real-linear combination $A$, including $A = 0$. This page excludes $A = 0$: both sides would vanish, giving the false strict inequality $0 < 0$.
+Here $\psi_0$ is a unit vector, and the upper density of a measurable set $B \subseteq [0, \infty)$ is $\limsup_{T \to \infty} \lambda\big(B \cap [0, T]\big)/T$, with $\lambda$ Lebesgue measure.
 
 ## Depends on
 
 - [Time evolution by a Hermitian Hamiltonian is unitary](../../quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
+- [Time-averaged macroscopic deviation for a Hamiltonian without resonances](time-averaged-macroscopic-deviation-without-resonances.md)
 
 ## Proof depends on
 

@@ -23,6 +23,12 @@ Von Neumann's companion quantum H-theorem is a much weaker statement than Boltzm
 - [Schwarz bound for the deviation of a macroscopic observable](macroscopic-deviation-schwarz-bound.md)
 - [Markov's inequality](../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 
+## Remarks
+
+For a Hamiltonian without resonances on a finite-dimensional energy shell, and for most decompositions of the shell into large macroscopic subspaces, every initial wave function spends most of the long run with macroscopic probabilities close to their microcanonical values. Goldstein, Lebowitz, Tumulka and Zanghì call this normal typicality.
+
+Part 1 is close to ready: for $A = \sum_\nu a_\nu P_\nu$, Cauchy–Schwarz with weights $d_\nu / D$ gives, for every nonzero $A$, $|\langle \psi_t, A\psi_t \rangle - \operatorname{tr}(\rho_{mc} A)|^2 \le \operatorname{tr}(\rho_{mc} A^2) \sum_\nu (D/d_\nu) x_\nu(t)^2$ with $x_\nu(t) = \|P_\nu\psi_t\|^2 - d_\nu/D$. By [the time-averaged deviation bound](time-averaged-macroscopic-deviation-without-resonances.md) and the hypothesis, the long-time average of $\sum_\nu (D/d_\nu) x_\nu^2$ is below $\varepsilon^2 \delta'/n$, and Markov's inequality for the time average gives the density bound.
+
 ## Sources
 
 - S. Goldstein, J. L. Lebowitz, R. Tumulka and N. Zanghì, "Long-time behavior of macroscopic quantum systems", *The European Physical Journal H* 35 (2010), 173–200, [Appendix A of arXiv:1003.2129v2](https://arxiv.org/abs/1003.2129v2): the first assertion of Theorem 1, p. 27, with the hypothesis in Eq. (75). [doi:10.1140/epjh/e2010-00007-7](https://doi.org/10.1140/epjh/e2010-00007-7)

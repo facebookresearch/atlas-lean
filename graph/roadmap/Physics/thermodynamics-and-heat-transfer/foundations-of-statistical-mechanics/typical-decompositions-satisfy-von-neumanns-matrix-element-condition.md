@@ -29,7 +29,15 @@ The theorem concerns typical decompositions for a fixed Hamiltonian, equivalentl
 
 ## Expansion
 
-This node is to be broken down. Beyond [the moments of the matrix elements](von-neumann-quantum-ergodic-theorem-proof/moments-of-matrix-elements-of-a-haar-random-projection.md), a good expansion adds pages for: a tail bound for the diagonal elements $\langle \varphi_\alpha, P \varphi_\alpha \rangle$ of a Haar-random projection, from [the beta law of the partial mass](von-neumann-quantum-ergodic-theorem-proof/beta-law-of-partial-mass-on-the-complex-sphere.md), with a union bound over the $D$ basis vectors; a tail bound for the off-diagonal elements; and the union bound over $\nu$ that assembles them under the dimension condition. Von Neumann's estimates for these steps (Appendix A.4–A.5 of the translation) are carried out under the asymptotic assumptions $1 \ll d_\nu \ll D$ with Stirling approximations, so each step needs a settling source with explicit inequalities. The constant $C_1$ is universal but not explicit in the source.
+This node is to be broken down. Beyond [the moments of the matrix elements](von-neumann-quantum-ergodic-theorem-proof/moments-of-matrix-elements-of-a-haar-random-projection.md), a good expansion adds pages for: a tail bound for the diagonal elements $\langle \varphi_\alpha, P \varphi_\alpha \rangle$ of a Haar-random projection, from [the beta law of the partial mass](von-neumann-quantum-ergodic-theorem-proof/beta-law-of-partial-mass-on-the-complex-sphere.md), with a union bound over the $D$ basis vectors; a tail bound for the off-diagonal elements; and the union bound over $\nu$ that assembles them under the dimension condition. Von Neumann's estimates for these steps (Appendix A.4–A.5 of the translation) are carried out under the asymptotic assumptions $1 \ll d_\nu \ll D$ with Stirling approximations, so each step needs a settling source with explicit inequalities. A good expansion also adds a concentration inequality on the unitary group or the unit sphere strong enough to bound all $D^2$ matrix elements at once, which is where $\log D$ enters through a union bound; and the constant $C_1$, which is universal but not explicit in the source.
+
+## Remarks
+
+There is a universal constant $C_1$ such that, whenever $d_1 + \dots + d_n = D$ and for every $\nu$ $\max\!\left(C_1,\frac{10 n^2}{\varepsilon^2\delta'\delta}\right)\log D < d_\nu < \frac{D}{C_1}$, the decompositions with these dimensions satisfying the condition of part 1 have probability at least $1 - \delta$ under the unitarily invariant distribution (the image of Haar measure on $U(D)$).
+
+The theorem concerns typical decompositions for a fixed Hamiltonian, equivalently typical Hamiltonians with given spectrum for a fixed decomposition. It does not show that a given macroscopic decomposition of a given physical system satisfies the condition of part 1.
+
+Here part 1 is [normality from small energy-basis matrix elements](normality-from-small-energy-basis-matrix-elements.md).
 
 ## Sources
 
