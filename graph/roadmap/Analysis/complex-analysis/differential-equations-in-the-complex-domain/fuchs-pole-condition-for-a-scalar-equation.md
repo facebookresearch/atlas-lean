@@ -2,7 +2,9 @@
 
 Consider the equation $y''+p(z)y'+q(z)y=0$ at an isolated singular point, taken to be $z=0$. The point is of Fuchs type (regular singular) when $zp(z)$ and $z^2q(z)$ both extend holomorphically to $0$. Thus the permitted pole orders are at most one for $p$ and at most two for $q$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
 - [Classification of isolated singularities](../cauchy-theory/isolated-singularity-trichotomy.md)
