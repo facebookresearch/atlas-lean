@@ -18,7 +18,8 @@ Pointers to the OpenAI formalization: [Claimed statement: the boundedness and su
 
 ## Proof depends on
 
-- [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
+- [Complex Specht modules classify the irreducible representations of a symmetric group](specht-modules-classify-complex-irreducibles.md)
+- [The standard-polytabloid basis and Specht character degree](specht-standard-polytabloid-basis-and-degree.md)
 - [Inverse-power sum of symmetric-group character degrees](symmetric-group-inverse-character-degrees.md)
 
 ## Expansion

@@ -29,7 +29,8 @@ The source is an unrefereed preprint.
 ## Proof depends on
 
 - [Squared operator-norm bound from complementary coset caps](../operator-norm-bound-from-complementary-coset-caps.md)
-- [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
+- [Complex Specht modules classify the irreducible representations of a symmetric group](specht-modules-classify-complex-irreducibles.md)
+- [The standard-polytabloid basis and Specht character degree](specht-standard-polytabloid-basis-and-degree.md)
 - [Uniform bound on reciprocal Specht degree sums](uniform-reciprocal-specht-degree-bound.md)
 
 ## Expansion
