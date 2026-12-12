@@ -14,6 +14,8 @@ public import Mathlib.RingTheory.Derivation.MapCoeffs
 public import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Algebra.MvPolynomial.Derivation
 import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 public import Mathlib.RingTheory.Etale.Field
 
 /-!
@@ -99,10 +101,10 @@ theorem derivation_ext_of_etale_coordinates {k ι A M : Type*} [CommRing k] [Com
     apply Derivation.liftKaehlerDifferential_unique
     apply Derivation.ext
     intro r
-    simpa only [Derivation.coe_comp, Function.comp_apply, LinearMap.comp_apply,
-      LinearMap.restrictScalars_apply, KaehlerDifferential.map_D,
-      Derivation.liftKaehlerDifferential_comp_D] using
-      (show d (algebraMap R A r) = e (algebraMap R A r) from DFunLike.congr_fun hr r)
+    simp only [Derivation.coe_comp, Function.comp_apply, LinearMap.comp_apply,
+      LinearMap.restrictScalars_apply, Derivation.coeFn_coe, KaehlerDifferential.map_D,
+      Derivation.liftKaehlerDifferential_comp_D]
+    exact DFunLike.congr_fun hr r
   exact Derivation.ext fun a => by
     simpa using LinearMap.congr_fun hl (KaehlerDifferential.D k A a)
 
@@ -123,3 +125,32 @@ theorem exists_derivation_on_fraction_coordinates {k ι F : Type*} [Field k] [Fi
   exact exists_derivation_of_etale_coordinates v
 
 end MvPolynomial
+
+open scoped IntermediateField.algebraAdjoinAdjoin in
+/-- For a field extension `A/k` of characteristic zero with transcendence basis `x`, every
+assignment of velocities `vᵢ ∈ A` on that basis is realized by a `k`-derivation on `A`,
+including for an infinite transcendence basis.
+
+Sources: extension of derivations via formally étale base change for Kähler differentials in
+Mathlib; here applied to the rational function field of a transcendence basis and its separable
+algebraic extension. -/
+theorem IsTranscendenceBasis.exists_derivation_with_values {k ι A : Type*} [Field k]
+    [CharZero k] [Field A] [Algebra k A] {x : ι → A} (hx : IsTranscendenceBasis k x) (v : ι → A) :
+    ∃ d : Derivation k A A, ∀ i, d (x i) = v i := by
+  let R := MvPolynomial ι k
+  let G := Algebra.adjoin k (Set.range x)
+  let F := IntermediateField.adjoin k (Set.range x)
+  let e : R ≃ₐ[k] G := hx.1.aevalEquiv
+  let : Algebra R F := ((algebraMap G F).comp e.toRingEquiv.toRingHom).toAlgebra
+  let : Algebra R A := (MvPolynomial.aeval x).toRingHom.toAlgebra
+  have : IsFractionRing R F := IsFractionRing.of_ringEquiv_left e.toRingEquiv (fun _ => rfl)
+  have : IsScalarTower R F A := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower k R A := IsScalarTower.of_algebraMap_eq fun r =>
+    (MvPolynomial.aeval_C x r).symm
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap k F).injective
+  have : Algebra.IsAlgebraic F A := hx.isAlgebraic_field
+  have : Algebra.FormallyEtale R F := Algebra.FormallyEtale.of_isLocalization (nonZeroDivisors R)
+  have : Algebra.FormallyEtale F A := Algebra.FormallyEtale.of_isSeparable F A
+  have : Algebra.FormallyEtale R A := Algebra.FormallyEtale.comp R F A
+  obtain ⟨d, hd⟩ := MvPolynomial.exists_derivation_of_etale_coordinates (k := k) v
+  exact ⟨d, fun i => (congrArg d (MvPolynomial.aeval_X x i)).symm.trans (hd i)⟩
