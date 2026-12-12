@@ -35,7 +35,9 @@ namespace ErrorsInVariables
 /-- For real observations `x, y`, variance parameters `u, v` and slope `b`, the profiled
 log-likelihood contribution, up to an additive constant, is `-(y-b*x)²/(2*(u*b²+v))`.
 The Gaussian profiling interpretation requires `u,v > 0`; the formula is zero at a zero divisor.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.2),
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.2),
 https://doi.org/10.1214/19-AOS1866. -/
 noncomputable def profileLogTerm (x y u v b : ℝ) : ℝ :=
   -(1 / 2 : ℝ) * ((y - b * x) ^ 2 / (u * b ^ 2 + v))
@@ -43,7 +45,9 @@ noncomputable def profileLogTerm (x y u v b : ℝ) : ℝ :=
 /-- For real observations `x, y`, variance parameters `u, v` and slope `b`, the profile score
 contribution is `(y-b*x)*(u*b*y+v*x)/(u*b²+v)²`. It is zero at a zero divisor and is the
 slope derivative of the profiled log-likelihood wherever `u*b²+v ≠ 0`.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.2, displayed score
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.2, displayed score
 in (3.5), https://doi.org/10.1214/19-AOS1866. -/
 noncomputable def profileScoreTerm (x y u v b : ℝ) : ℝ :=
   (y - b * x) * (u * b * y + v * x) / (u * b ^ 2 + v) ^ 2
@@ -51,7 +55,9 @@ noncomputable def profileScoreTerm (x y u v b : ℝ) : ℝ :=
 /-- For real observations `x, y`, a real slope `b` and positive variances `u, v`, the greatest
 value over all real latent coordinates `g` of `-((x-g)²/u+(y-b*g)²/v)/2` is the profile
 log-likelihood contribution `-(y-b*x)²/(2*(u*b²+v))`. In particular the bound is attained.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.1)–(3.2),
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.1)–(3.2),
 https://doi.org/10.1214/19-AOS1866. -/
 theorem isGreatest_profileLogTerm (x y b : ℝ) {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     IsGreatest (Set.range fun g : ℝ => -(1 / 2 : ℝ) * ((x - g) ^ 2 / u + (y - b * g) ^ 2 / v))
@@ -61,7 +67,8 @@ theorem isGreatest_profileLogTerm (x y b : ℝ) {u v : ℝ} (hu : 0 < u) (hv : 0
       profileLogTerm x y u v b - ((u * b ^ 2 + v) * g - (v * x + u * b * y)) ^ 2 /
         (2 * u * v * (u * b ^ 2 + v)) := by
     unfold profileLogTerm
-    field_simp [hu.ne', hv.ne', hd.ne'] <;> ring
+    field_simp [hu.ne', hv.ne', hd.ne']
+    ring
   constructor
   · refine ⟨(v * x + u * b * y) / (u * b ^ 2 + v), ?_⟩
     dsimp only
@@ -74,22 +81,27 @@ theorem isGreatest_profileLogTerm (x y b : ℝ) {u v : ℝ} (hu : 0 < u) (hv : 0
 
 /-- For real `x, y, u, v, b` with `u*b²+v ≠ 0`, the slope derivative of the profiled
 log-likelihood contribution is the displayed score `(y-b*x)*(u*b*y+v*x)/(u*b²+v)²`.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), (3.2) and the rational
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), (3.2) and the rational
 expression in (3.5); derivative sign derived here, https://doi.org/10.1214/19-AOS1866. -/
 theorem hasDerivAt_profileLogTerm (x y u v b : ℝ) (hd : u * b ^ 2 + v ≠ 0) :
     HasDerivAt (profileLogTerm x y u v) (profileScoreTerm x y u v b) b := by
   have hr := ((hasDerivAt_id b).mul_const x).const_sub y
   have hq := (((hasDerivAt_id b).pow 2).const_mul u).add_const v
   apply (((hr.pow 2).fun_div hq hd).const_mul (-(1 / 2 : ℝ))).congr_deriv
-  simp [profileScoreTerm, id_eq] <;> ring
-
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X Y : Ω → ℝ}
+  simp [profileScoreTerm, id_eq]
+  ring
 
 /-- For square-integrable real observations `X, Y` on a measure space, the profile score
 contribution is integrable for all fixed real parameters `u, v, b`, even at a zero divisor.
-Sources: integrability for the score in Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48
+
+Sources:
+- integrability for the score in Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48
 (2020), (3.5), derived here by Hölder's inequality, https://doi.org/10.1214/19-AOS1866. -/
-theorem integrable_profileScoreTerm (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) (u v b : ℝ) :
+theorem integrable_profileScoreTerm {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    {X Y : Ω → ℝ}
+    (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) (u v b : ℝ) :
     Integrable (fun ω => profileScoreTerm (X ω) (Y ω) u v b) μ :=
   ((hY.sub (hX.const_smul b)).integrable_mul
     ((hY.const_smul (u * b)).add (hX.const_smul v))).div_const _
@@ -98,9 +110,13 @@ theorem integrable_profileScoreTerm (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) (u v
 with `E[Y] = b*E[X]`. With their actual variances as weights, the expectation of their
 profile score contribution at slope `b` vanishes. This includes zero variances under the
 convention `a/0 = 0` and does not require Gaussian observations.
-Sources: moment form derived here from the score in Zhao, Wang, Hemani, Bowden & Small,
+
+Sources:
+- moment form derived here from the score in Zhao, Wang, Hemani, Bowden & Small,
 Ann. Statist. 48 (2020), (3.5) and Appendix B.2, https://doi.org/10.1214/19-AOS1866. -/
-theorem integral_profileScoreTerm [IsProbabilityMeasure μ] (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ)
+theorem integral_profileScoreTerm {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    {X Y : Ω → ℝ}
+    [IsProbabilityMeasure μ] (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ)
     (b : ℝ) (hmean : μ[Y] = b * μ[X]) (hcov : cov[X, Y; μ] = 0) :
     ∫ ω, profileScoreTerm (X ω) (Y ω) Var[X; μ] Var[Y; μ] b ∂μ = 0 := by
   let R := Y - b • X

@@ -28,40 +28,50 @@ open MeasureTheory ProbabilityTheory ErrorsInVariables
 
 namespace MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
 
-variable {ι : Type*} [Fintype ι]
-
 /-- Given a finite family of real exposure and outcome estimates `x, y`, variance parameters
 `u, v` and slope `b`, the no-pleiotropy profile log-likelihood is `-½ ∑ (yⱼ-b*xⱼ)²/(uⱼ*b²+vⱼ)`
 up to an additive constant. Positive variances give the Gaussian model; an empty sum and any
 summand with zero denominator are zero.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), Model 1, (3.2),
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), Model 1, (3.2),
 https://doi.org/10.1214/19-AOS1866. -/
-noncomputable def profileLogLikelihood (x y u v : ι → ℝ) (b : ℝ) : ℝ :=
+noncomputable def profileLogLikelihood {ι : Type*} [Fintype ι]
+    (x y u v : ι → ℝ) (b : ℝ) : ℝ :=
   ∑ j, profileLogTerm (x j) (y j) (u j) (v j) b
 
 /-- A real `b` is a profile-likelihood estimate for a finite family of real observations
 `x, y` and variance parameters `u, v` if it globally maximizes `-½ ∑ (yⱼ-b*xⱼ)²/(uⱼ*b²+vⱼ)`
 among real slopes. Division by zero is zero; existence and uniqueness are not assumed.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1 after (3.2),
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1 after (3.2),
 https://doi.org/10.1214/19-AOS1866. -/
-def IsProfileLikelihoodEstimate (x y u v : ι → ℝ) (b : ℝ) : Prop :=
+def IsProfileLikelihoodEstimate {ι : Type*} [Fintype ι]
+    (x y u v : ι → ℝ) (b : ℝ) : Prop :=
   IsMaxOn (profileLogLikelihood x y u v) Set.univ b
 
 /-- For a finite family of real observations `x, y`, variance parameters `u, v` and slope `b`,
 the no-pleiotropy score is `∑ (yⱼ-b*xⱼ)*(uⱼ*b*yⱼ+vⱼ*xⱼ)/(uⱼ*b²+vⱼ)²`. The empty sum is zero
 and a zero denominator contributes zero. This is the one-parameter score, not a score for an
 unknown pleiotropic variance.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), Model 1, displayed score
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), Model 1, displayed score
 in (3.5), https://doi.org/10.1214/19-AOS1866. -/
-noncomputable def profileScore (x y u v : ι → ℝ) (b : ℝ) : ℝ :=
+noncomputable def profileScore {ι : Type*} [Fintype ι]
+    (x y u v : ι → ℝ) (b : ℝ) : ℝ :=
   ∑ j, profileScoreTerm (x j) (y j) (u j) (v j) b
 
 /-- For finite real observations `x, y`, strictly positive exposure and outcome variances
 `u, v`, and fixed real common slope `b`, the profile log-likelihood is the attained greatest
 value of `-½ ∑ ((xⱼ-gⱼ)²/uⱼ+(yⱼ-b*gⱼ)²/vⱼ)` over all nuisance association vectors `g`.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.1)–(3.2),
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.1)–(3.2),
 https://doi.org/10.1214/19-AOS1866. -/
-theorem isGreatest_profileLogLikelihood (x y u v : ι → ℝ) (b : ℝ)
+theorem isGreatest_profileLogLikelihood {ι : Type*} [Fintype ι]
+    (x y u v : ι → ℝ) (b : ℝ)
     (hu : ∀ j, 0 < u j) (hv : ∀ j, 0 < v j) :
     IsGreatest (Set.range fun g : ι → ℝ => ∑ j, -(1 / 2 : ℝ) *
       ((x j - g j) ^ 2 / u j + (y j - b * g j) ^ 2 / v j))
@@ -75,25 +85,31 @@ theorem isGreatest_profileLogLikelihood (x y u v : ι → ℝ) (b : ℝ)
 /-- For finite real data `x, y, u, v` with every observed exposure `xⱼ ≠ 0` and real slope `b`,
 the same profile is `-½ ∑ (yⱼ/xⱼ-b)²/(uⱼ*b²/xⱼ²+vⱼ/xⱼ²)`, in terms of the individual Wald
 ratios. A zero combined variance contributes zero on both sides.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), (3.2)–(3.3),
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), (3.2)–(3.3),
 https://doi.org/10.1214/19-AOS1866. -/
-theorem profileLogLikelihood_eq_ratio (x y u v : ι → ℝ) (b : ℝ) (hx : ∀ j, x j ≠ 0) :
+theorem profileLogLikelihood_eq_ratio {ι : Type*} [Fintype ι]
+    (x y u v : ι → ℝ) (b : ℝ) (hx : ∀ j, x j ≠ 0) :
     profileLogLikelihood x y u v b = -(1 / 2 : ℝ) * ∑ j,
       (ratioEstimate x y j - b) ^ 2 / (u j * b ^ 2 / x j ^ 2 + v j / x j ^ 2) := by
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   have hr : (ratioEstimate x y j - b) ^ 2 = (y j - b * x j) ^ 2 / x j ^ 2 := by
     unfold ratioEstimate
-    field_simp [hx j] <;> ring
+    field_simp [hx j]
   rw [hr, ← add_div, div_div_div_cancel_right₀ (pow_ne_zero 2 (hx j))]
   rfl
 
 /-- For finite real observations `x, y`, real variance parameters `u, v` and any real slope
 `b` where every `uⱼ*b²+vⱼ` is nonzero, the derivative of the profile log-likelihood equals the
 explicit one-parameter score.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), (3.2), (3.5); derivative
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), (3.2), (3.5); derivative
 of the displayed criterion derived here, https://doi.org/10.1214/19-AOS1866. -/
-theorem hasDerivAt_profileLogLikelihood (x y u v : ι → ℝ) (b : ℝ)
+theorem hasDerivAt_profileLogLikelihood {ι : Type*} [Fintype ι]
+    (x y u v : ι → ℝ) (b : ℝ)
     (hd : ∀ j, u j * b ^ 2 + v j ≠ 0) :
     HasDerivAt (profileLogLikelihood x y u v) (profileScore x y u v b) b :=
   HasDerivAt.fun_sum fun j _ => hasDerivAt_profileLogTerm (x j) (y j) (u j) (v j) b (hd j)
@@ -101,9 +117,12 @@ theorem hasDerivAt_profileLogLikelihood (x y u v : ι → ℝ) (b : ℝ)
 /-- For a finite family of real observations `x, y` and real variance parameters `u, v`, if
 `b` globally maximizes the profile log-likelihood over real slopes and every `uⱼ*b²+vⱼ ≠ 0`
 there, then the profile score at `b` is zero. No converse or existence assertion is made.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.2 after (3.5),
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.2 after (3.5),
 https://doi.org/10.1214/19-AOS1866. -/
-theorem profileScore_eq_zero_of_isEstimate {x y u v : ι → ℝ} {b : ℝ}
+theorem profileScore_eq_zero_of_isEstimate {ι : Type*} [Fintype ι]
+    {x y u v : ι → ℝ} {b : ℝ}
     (hb : IsProfileLikelihoodEstimate x y u v b) (hd : ∀ j, u j * b ^ 2 + v j ≠ 0) :
     profileScore x y u v b = 0 :=
   (IsMaxOn.isLocalMax hb Filter.univ_mem).hasDerivAt_eq_zero
@@ -114,10 +133,13 @@ estimates `Yⱼ` have Gaussian laws with respective means `γⱼ, b*γⱼ` and k
 variances `uⱼ, vⱼ`. If `Xⱼ` and `Yⱼ` are independent for each instrument, the expected
 profile score at `b` is zero. Across-instrument independence is unnecessary for the mean.
 The formula also covers zero variances using `a/0 = 0`.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), Model 1, (3.5) and
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), Model 1, (3.5) and
 Appendix B.2; the weaker independence requirement is derived here,
 https://doi.org/10.1214/19-AOS1866. -/
-theorem integral_profileScore {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+theorem integral_profileScore {ι : Type*} [Fintype ι]
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {X Y : ι → Ω → ℝ} (γ : ι → ℝ) (b : ℝ) (u v : ι → NNReal)
     (hX : ∀ j, HasLaw (X j) (gaussianReal (γ j) (u j)) μ)
     (hY : ∀ j, HasLaw (Y j) (gaussianReal (b * γ j) (v j)) μ)
@@ -134,11 +156,13 @@ theorem integral_profileScore {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Meas
   simpa only [(hX j).variance_eq, (hY j).variance_eq, variance_id_gaussianReal] using
     integral_profileScoreTerm (hx j) (hy j) b hm ((hI j).covariance_eq_zero (hx j) (hy j))
 
-private theorem profileLogLikelihood_zero (x y se : ι → ℝ) (b : ℝ) :
+private theorem profileLogLikelihood_zero {ι : Type*} [Fintype ι]
+    (x y se : ι → ℝ) (b : ℝ) :
     profileLogLikelihood x y 0 (fun j => se j ^ 2) b = -(1 / 2 : ℝ) * weightedSSR x y se b := by
   simp [profileLogLikelihood, profileLogTerm, weightedSSR, Finset.mul_sum]
 
-private theorem profileScore_zero (x y se : ι → ℝ) (b : ℝ) :
+private theorem profileScore_zero {ι : Type*} [Fintype ι]
+    (x y se : ι → ℝ) (b : ℝ) :
     profileScore x y 0 (fun j => se j ^ 2) b = (∑ j, x j * y j / se j ^ 2) -
       b * ∑ j, ivwWeight x se j := by
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -146,16 +170,19 @@ private theorem profileScore_zero (x y se : ι → ℝ) (b : ℝ) :
   by_cases h : se j = 0
   · simp [profileScoreTerm, ivwWeight, h]
   · simp only [profileScoreTerm, Pi.zero_apply, zero_mul, zero_add, ivwWeight]
-    field_simp [h] <;> ring
+    field_simp [h]
 
 /-- For finite real exposure and outcome estimates `x, y`, zero exposure variances and strictly
 positive outcome standard errors `se`, if some `xⱼ ≠ 0` then a real slope `b` maximizes the
 profile log-likelihood if and only if it equals the usual first-order inverse-variance weighted
 slope `∑ xⱼ*yⱼ/seⱼ² / ∑ xⱼ²/seⱼ²`. This is an exact boundary identity, not an approximation
 to the weak-instrument bias.
-Sources: Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.3, (3.10),
+
+Sources:
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.3, (3.10),
 https://doi.org/10.1214/19-AOS1866; heteroscedastic IVW form derived here from (3.2). -/
-theorem isProfileLikelihoodEstimate_zero_iff (x y se : ι → ℝ) (b : ℝ)
+theorem isProfileLikelihoodEstimate_zero_iff {ι : Type*} [Fintype ι]
+    (x y se : ι → ℝ) (b : ℝ)
     (hse : ∀ j, 0 < se j) (hx : ∃ j, x j ≠ 0) :
     IsProfileLikelihoodEstimate x y 0 (fun j => se j ^ 2) b ↔ b = ivw x y se := by
   constructor
