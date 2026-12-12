@@ -15,6 +15,7 @@ import Mathlib.Tactic.NormNum
 /-! Concrete single-cell energies and shared-junction counts for two adjacent squares. -/
 
 open EpithelialVertexModel Complex
+open scoped NNReal
 
 private def unitCell : Mesh 1 4 := ⟨fun _ => 1, fun _ => ⟨id⟩⟩
 private noncomputable def positions : Fin 4 → ℂ := ![0, 1, 1 + I, I]
@@ -28,6 +29,21 @@ private theorem perimeter_four (i : Fin 1) :
     (unitCell.cellPolygon positions i).cyclicPerimeter = 4 := by
   norm_num [Polygon.cyclicPerimeter, Mesh.cellPolygon, unitCell, positions, Fin.sum_univ_succ,
     finRotate_apply, Complex.dist_eq]
+
+-- The unit square, with its counterclockwise boundary, is a tiling of its closed convex hull.
+example : unitCell.IsTilingOf positions (convexHull ℝ (Set.range positions)) := by
+  refine ⟨fun i => ⟨?_, ?_, ?_⟩, ?_, fun i j h => (h (Subsingleton.elim i j)).elim⟩
+  · intro a b h
+    fin_cases a <;> fin_cases b <;>
+      norm_num [Mesh.cellPolygon, unitCell, positions, Complex.ext_iff] at *
+  · rw [area_one]
+    norm_num
+  · intro j k
+    change Fin 4 at j k
+    fin_cases j <;> fin_cases k <;>
+      norm_num [Mesh.cellPolygon, unitCell, positions, finRotate_apply, Complex.areaForm,
+        Complex.mul_im]
+  · simp [Mesh.cellPolygon, unitCell]
 
 -- An unmatched perimeter costs nothing when its modulus vanishes, but costs one at modulus two.
 example : unitCell.preferredEnergy (fun _ => material 0) (fun _ => 5) positions = 0 := by
@@ -60,5 +76,5 @@ example : (Finset.univ.filter fun s : strip.Side => strip.junction s = s(1, 4)).
 example : (Finset.univ.filter fun s : strip.Side => strip.junction s = s(0, 1)).card = 1 := by
   decide
 
-example : shapeIndex 1 4 = 4 ∧ shapeIndex 9 12 = 4 := by
-  norm_num [shapeIndex, Real.sqrt_eq_iff_eq_sq]
+example : shapeIndex ⟨1, by norm_num⟩ 4 = 4 ∧ shapeIndex ⟨9, by norm_num⟩ 12 = 4 := by
+  norm_num [shapeIndex]
