@@ -223,23 +223,6 @@ public theorem_wanted eq_scaled_zeroInterval_of_extremal
         (Nat.le_trans hh hk)) (Nat.sub_le k 1)⟩) (zeroInterval k)
 
 
-/-- **Lower bound for restricted signed 4-fold sumsets of positive integers.** Let $k \ge 5$,
-let $A$ be a set of $k$ positive integers, and write $4^{\wedge}_{\pm} A$ for the restricted
-signed 4-fold sumset of $A$. Then $|4^{\wedge}_{\pm} A| \ge 8k - 15$. Moreover,
-$|4^{\wedge}_{\pm} A| = 8k - 15$ if and only if $A = m \cdot \{1, 3, \dots, 2k - 1\}$, where
-$m = \min A$ and $m \cdot B = \{mb : b \in B\}$.
-
-The source states only that equality forces this form; the converse is included here.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 9. -/
-public theorem_wanted card_restrictedSignedSumset_four_ge
-    (k : ℕ) (A : Finset ℤ) (hk : 5 ≤ k) (hcard : A.card = k)
-    (hpos : ∀ a ∈ A, 0 < a) :
-    ((restrictedSignedSumset 4 A).card : ℤ) ≥ 8 * (k : ℤ) - 15 ∧
-    (((restrictedSignedSumset 4 A).card : ℤ) = 8 * (k : ℤ) - 15 ↔
-      ∃ m ∈ A, (∀ a ∈ A, m ≤ a) ∧ A = scaleFinset m (oddProgression k))
-
 /-- **Restricted signed 4-fold sumsets when exactly one gap differs from twice the minimum.**
 Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \dots, a_5\}$,
 and write $4^{\wedge}_{\pm} A$ for the restricted signed 4-fold sumset of $A$. If exactly one
