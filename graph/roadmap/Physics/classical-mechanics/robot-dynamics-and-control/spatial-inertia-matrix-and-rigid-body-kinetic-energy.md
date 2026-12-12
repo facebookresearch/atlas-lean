@@ -18,16 +18,6 @@ $$
 
 **Proof.** This is immediate because $\mathcal{I}_b \succ 0$ and $m I_3 \succ 0$ give a block-diagonal symmetric positive-definite matrix.
 
-## Depends on
-
-- [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
-- [Rigid body motion, angular momentum, and Euler's equations](../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
-
-## Proof depends on
-
-- [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
-- [Rigid body motion, angular momentum, and Euler's equations](../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
-
 ## Sources
 
 - K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017, [doi:10.1017/9781316661239](https://doi.org/10.1017/9781316661239), Section 8.2.2, Equations (8.32)–(8.33) (spatial inertia matrix and kinetic energy).

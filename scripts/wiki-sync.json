@@ -146490,6 +146490,7 @@
 "Mechanics.WinklerBeam.hasDerivAt_deflection_zero": "8721d17220070e20",
 "Mechanics.WinklerBeam.isPointLoadSolution_deflection": "575579d5fbf54a2b",
 "Mechanics.WinklerBeam.isPointLoadSolution_iff": "c3edefeabe6722f8",
+"Mechanics.spatialInertiaMatrix_spatialMomentum_kineticEnergy": "e4e689360b1fa243",
 "Meromorphic.finite_closedParallelogram_inter_order_ne_zero": "ec2af607b1daf947",
 "MeromorphicOn.argument_principle": "0a1be5d869c166c7",
 "MeromorphicOn.exists_polynomial_eventuallyEq_codiscrete_div": "9c4b9e11f67c8e17",
