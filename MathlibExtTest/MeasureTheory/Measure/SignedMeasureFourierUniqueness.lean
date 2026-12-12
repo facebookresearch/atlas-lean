@@ -13,6 +13,10 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 open MeasureTheory
 open scoped InnerProductSpace
 
+-- Doubling a finite measure doubles its characteristic function.
+example {μ : Measure ℝ} [IsFiniteMeasure μ] (u : ℝ) : charFun (μ + μ) u = 2 * charFun μ u := by
+  rw [SignedMeasureFourierUniqueness.charFun_add, two_mul]
+
 -- Euclidean Borel specialization.
 example {s t : SignedMeasure (EuclideanSpace ℝ (Fin 3))}
     (h : ∀ u, ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•s =
