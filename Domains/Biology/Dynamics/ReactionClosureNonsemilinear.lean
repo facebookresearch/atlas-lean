@@ -137,8 +137,10 @@ private theorem attain (n : ℕ) :
 /-- The five-species, four-reaction doubling network has a closure that is not a
 semilinear subset of the pair of count spaces (with ordinary componentwise addition).
 
-Sources: Hoessly, Wiuf and Xia, arXiv:2105.04353, Corollary 3.8. The upper bound and the
-attainable exponential sequence for their four-reaction subsystem are proved here directly. -/
+Sources: Hoessly, Wiuf and Xia, arXiv:2105.04353, Corollary 3.8. Its proof uses a nonsemilinear
+reachable set of the four-reaction subsystem and adds `S₅ → S₀ + S₂` to obtain a network with
+nonsemilinear closure. The stronger conclusion that the subsystem's own closure is nonsemilinear,
+without that fifth reaction, is derived here. -/
 theorem not_isSemilinearSet_doubling_closure :
     ¬ IsSemilinearSet {p : (Fin 5 → ℕ) × (Fin 5 → ℕ) | ⟨p.1, p.2⟩ ∈ closure doubling} := by
   intro hs
