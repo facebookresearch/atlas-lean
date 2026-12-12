@@ -39,8 +39,9 @@ separable topological space whose topology is induced by a complete metric — w
 σ-algebra `B_X`, and let `P(X)` be the probability measures on `B_X`. The universal
 σ-algebra is `U_X = ⋂ p ∈ P(X), B_X(p)`, where `B_X(p)` is the completion of `B_X` with
 respect to `p`: the sets of the form `B ∪ N` with `B ∈ B_X` and `N ⊆ M` for some
-`M ∈ B_X` with `p M = 0`. A set `E ∈ U_X` is called universally measurable. If `Y` is
-another Polish space, `D ∈ U_X` and `f : D → Y`, then `f` is universally measurable if
+`M ∈ B_X` with `p M = 0`. A set `E ∈ U_X` is called universally measurable. If `Y` is a
+separable topological space with Borel σ-algebra `B_Y`, `D ∈ U_X` and `f : D → Y`, then `f` is
+universally measurable if
 `f⁻¹(B) ∈ U_X` for every `B ∈ B_Y` (with `f⁻¹(B)` read as its image in `X`). The same
 definition applies to `[-∞, ∞]`-valued maps (with `Y` the extended reals and its Borel
 σ-algebra). (D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control: The Discrete
@@ -50,8 +51,7 @@ M. Nutz, *Arbitrage and duality in nondominated discrete-time models*, Ann. Appl
 def_wanted universalSigmaAlgebra (X Y : Type*) [TopologicalSpace X]
     [TopologicalSpace.SeparableSpace X] [TopologicalSpace.IsCompletelyMetrizableSpace X]
     [MeasurableSpace X] [BorelSpace X] [TopologicalSpace Y]
-    [TopologicalSpace.SeparableSpace Y] [TopologicalSpace.IsCompletelyMetrizableSpace Y]
-    [MeasurableSpace Y] [BorelSpace Y] :
+    [TopologicalSpace.SeparableSpace Y] [MeasurableSpace Y] [BorelSpace Y] :
     {q : Set (Set X) × ((D : Set X) → (D → Y) → Prop) //
       q.1 = {E | ∀ p : Measure X, IsProbabilityMeasure p → E ∈ completionSets X p} ∧
         ∀ (D : Set X) (f : D → Y),

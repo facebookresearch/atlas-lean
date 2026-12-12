@@ -6,7 +6,7 @@ $$\mathcal U_X = \bigcap_{p \in \mathcal P(X)} \mathcal B_X(p),$$
 
 and a set $E \in \mathcal U_X$ is called *universally measurable*.
 
-If $Y$ is another Polish space, $D \in \mathcal U_X$ and $f : D \to Y$, then $f$ is *universally measurable* if $f^{-1}(B) \in \mathcal U_X$ for every $B \in \mathcal B_Y$. The same definition applies to functions with values in $[-\infty, \infty]$, with the Borel σ-algebra of its order topology.
+If $Y$ is a separable topological space with its Borel σ-algebra $\mathcal B_Y$, $D \in \mathcal U_X$ and $f : D \to Y$, then $f$ is *universally measurable* if $f^{-1}(B) \in \mathcal U_X$ for every $B \in \mathcal B_Y$. The same definition applies to functions with values in $[-\infty, \infty]$, with the Borel σ-algebra of its order topology.
 
 ## Expansion
 
