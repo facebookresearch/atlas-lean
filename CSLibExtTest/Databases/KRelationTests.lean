@@ -19,6 +19,10 @@ import Mathlib.Data.ZMod.Defs
 Two different rows agree on their middle coordinate. Projection therefore adds their tags;
 joining on that coordinate multiplies tags only for a compatible pair. The headings use three
 names, while the value domain is all of `ℕ`.
+
+Changing coefficients along a semiring homomorphism (`mapK`) commutes with the operations: the
+nonzero test maps bag counts to truth values and reduction modulo 2 maps them to `ZMod 2`, while
+`min · 1` is no homomorphism and does not commute with union.
 -/
 
 namespace Cslib.Databases.KRelationTests
@@ -133,6 +137,51 @@ example (x y : Bool) : (ops Bool).join (Finsupp.single first x) (Finsupp.single 
 example : (ops Bool).project (show b ⊆ ab by decide)
     (Finsupp.single first true + Finsupp.single second true) key = true := two_to_one true true
 
+-- Nonzero-ness is a semiring homomorphism from bag counts to truth values.
+private def nonzero : ℕ →+* Bool where
+  toFun n := n != 0
+  map_one' := rfl
+  map_mul' a b := by
+    show (a * b != 0) = ((a != 0) && (b != 0))
+    rcases Nat.eq_zero_or_pos a with rfl | ha
+    · simp only [Nat.zero_mul, bne_self_eq_false, Bool.false_and]
+    rcases Nat.eq_zero_or_pos b with rfl | hb
+    · simp only [Nat.mul_zero, bne_self_eq_false, Bool.and_false]
+    simp only [bne_iff_ne.2 (Nat.mul_pos ha hb).ne', bne_iff_ne.2 ha.ne', bne_iff_ne.2 hb.ne',
+      Bool.and_self]
+  map_zero' := rfl
+  map_add' a b := by
+    show (a + b != 0) = ((a != 0) || (b != 0))
+    rcases Nat.eq_zero_or_pos a with rfl | ha
+    · simp only [Nat.zero_add, bne_self_eq_false, Bool.false_or]
+    rcases Nat.eq_zero_or_pos b with rfl | hb
+    · simp only [Nat.add_zero, bne_self_eq_false, Bool.or_false]
+    simp only [bne_iff_ne.2 (by omega : a + b ≠ 0), bne_iff_ne.2 ha.ne', bne_iff_ne.2 hb.ne',
+      Bool.or_self]
+
+-- The set semantics of a projection is the support of its bag semantics.
+example : mapK nonzero ((ops ℕ).project (show b ⊆ ab by decide)
+      (Finsupp.single first 2 + Finsupp.single second 5)) =
+    (ops Bool).project (show b ⊆ ab by decide)
+      (mapK nonzero (Finsupp.single first 2 + Finsupp.single second 5)) :=
+  mapK_project _ _ _
+
+example : mapK nonzero ((ops ℕ).project (show b ⊆ ab by decide)
+    (Finsupp.single first 2 + Finsupp.single second 5)) key = true := by
+  rw [mapK_apply, two_to_one]
+  rfl
+
+-- ... and likewise for a join, where the compatible pair gives `true`.
+example : mapK nonzero ((ops ℕ).join (Finsupp.single first 2) (Finsupp.single right 5)) =
+    (ops Bool).join (mapK nonzero (Finsupp.single first 2))
+      (mapK nonzero (Finsupp.single right 5)) :=
+  mapK_join _ _ _
+
+example : mapK nonzero ((ops ℕ).join (Finsupp.single first 2) (Finsupp.single right 5))
+    joined = true := by
+  rw [mapK_apply, matching]
+  rfl
+
 end Boolean
 
 -- Polynomial alternatives retain different variables; compatible inputs give their monomial.
@@ -150,6 +199,26 @@ example : (ops Tags).join (Finsupp.single first (MvPolynomial.X false))
 -- Cancellation and zero divisors give strict support bounds, unlike the Boolean example.
 example : (ops (ZMod 2)).project (show b ⊆ ab by decide)
     (Finsupp.single first 1 + Finsupp.single second 1) key = 0 := (two_to_one 1 1).trans (by decide)
+
+-- Reduction modulo 2 is a homomorphism, so it commutes with projection even though two rows cancel.
+example : mapK (Nat.castRingHom (ZMod 2)) ((ops ℕ).project (show b ⊆ ab by decide)
+      (Finsupp.single first 1 + Finsupp.single second 1)) =
+    (ops (ZMod 2)).project (show b ⊆ ab by decide)
+      (mapK (Nat.castRingHom (ZMod 2)) (Finsupp.single first 1 + Finsupp.single second 1)) :=
+  mapK_project _ _ _
+
+example : mapK (Nat.castRingHom (ZMod 2)) ((ops ℕ).project (show b ⊆ ab by decide)
+    (Finsupp.single first 1 + Finsupp.single second 1)) key = 0 := by
+  rw [mapK_apply, two_to_one]
+  decide
+
+-- `min · 1` keeps zero but is no homomorphism: it does not commute with union.
+example :
+    Finsupp.mapRange (fun n : ℕ => min n 1) (by simp)
+        ((ops ℕ).union (Finsupp.single first 1) (Finsupp.single first 1)) first ≠
+      (ops ℕ).union (Finsupp.mapRange (fun n : ℕ => min n 1) (by simp) (Finsupp.single first 1))
+        (Finsupp.mapRange (fun n : ℕ => min n 1) (by simp) (Finsupp.single first 1)) first := by
+  simp [ops]
 
 example : (ops (ZMod 6)).join (Finsupp.single first 2) (Finsupp.single right 3) joined = 0 :=
   (matching 2 3).trans (by decide)

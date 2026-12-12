@@ -26,6 +26,10 @@ coefficients to be nonzero. Selection and bijective renaming filter and transpor
 union, projection and join give support bounds instead. In particular, a join tuple is determined
 by two restrictions, one in each input support whenever their product is nonzero.
 
+Changing coefficients along a semiring homomorphism $h : K \to K'$ (`mapK`) commutes with all
+six operations (`mapK_empty`, `mapK_union`, `mapK_project`, `mapK_select`, `mapK_join`,
+`mapK_rename`).
+
 Reference: T. J. Green, G. Karvounarakis and V. Tannen, *Provenance Semirings*, PODS 2007,
 §3, Definitions 3.1–3.2 and Proposition 3.3; §4, Definition 4.1 and Figure 5 (polynomial tags).
 -/
@@ -200,6 +204,79 @@ theorem restrictions_mem_of_mem_join (r : KRelation D K S) (s : KRelation D K T)
 /-- A bijective renaming maps the input support exactly onto the output support. -/
 theorem support_rename (e : S ≃ T) (r : KRelation D K S) :
     ((positiveAlgebra A D K).rename e r).support = r.support.map (relabel e).toEmbedding := rfl
+
+/-! ### Changing coefficients along a semiring homomorphism -/
+
+section MapCoefficients
+
+variable {K' : Type*} [CommSemiring K']
+
+/-- Apply a semiring homomorphism $h : K \to K'$ to every coefficient of a $K$-relation. -/
+noncomputable def mapK (h : K →+* K') (r : KRelation D K S) : KRelation D K' S :=
+  Finsupp.mapRange h h.map_zero r
+
+omit [DecidableEq A] in
+/-- After changing coefficients along $h$, the coefficient at a tuple is $h$ of the old one. -/
+@[simp] theorem mapK_apply (h : K →+* K') (r : KRelation D K S) (t : Rows(D, S)) :
+    mapK h r t = h (r t) :=
+  Finsupp.mapRange_apply
+
+/-- Changing coefficients along a semiring homomorphism $h$ maps the empty $K$-relation to the
+empty $K'$-relation. Compare Green, Karvounarakis and Tannen, *Provenance Semirings*, PODS 2007,
+Proposition 3.5. -/
+theorem mapK_empty (h : K →+* K') :
+    mapK h ((positiveAlgebra A D K).empty : KRelation D K S) = (positiveAlgebra A D K').empty := by
+  ext t
+  simp
+
+/-- Changing coefficients along a semiring homomorphism $h$ commutes with union:
+$h(r \cup s) = h(r) \cup h(s)$. Compare Green, Karvounarakis and Tannen, *Provenance Semirings*,
+PODS 2007, Proposition 3.5. -/
+theorem mapK_union (h : K →+* K') (r s : KRelation D K S) :
+    mapK h ((positiveAlgebra A D K).union r s) =
+      (positiveAlgebra A D K').union (mapK h r) (mapK h s) := by
+  ext t
+  simp [map_add]
+
+/-- Changing coefficients along a semiring homomorphism $h$ commutes with projection to a
+subheading $T \subseteq S$: $h(\pi_T(r)) = \pi_T(h(r))$. Compare Green, Karvounarakis and Tannen,
+*Provenance Semirings*, PODS 2007, Proposition 3.5. -/
+theorem mapK_project (h : K →+* K') (hTS : T ⊆ S) (r : KRelation D K S) :
+    mapK h ((positiveAlgebra A D K).project hTS r) =
+      (positiveAlgebra A D K').project hTS (mapK h r) := by
+  change Finsupp.mapRange h h.map_zero (Finsupp.mapDomain (onSubheading hTS) r) =
+    Finsupp.mapDomain (onSubheading hTS) (Finsupp.mapRange h h.map_zero r)
+  exact (Finsupp.mapDomain_mapRange (f := onSubheading hTS) (v := r) (g := h)
+    (h0 := h.map_zero) (hadd := map_add h)).symm
+
+open scoped Classical in
+/-- Changing coefficients along a semiring homomorphism $h$ commutes with selection by any
+predicate $p$: $h(\sigma_p(r)) = \sigma_p(h(r))$. Compare Green, Karvounarakis and Tannen,
+*Provenance Semirings*, PODS 2007, Proposition 3.5; selection by an arbitrary predicate is
+derived here. -/
+theorem mapK_select (h : K →+* K') (p : Rows(D, S) → Prop) (r : KRelation D K S) :
+    mapK h ((positiveAlgebra A D K).select p r) = (positiveAlgebra A D K').select p (mapK h r) := by
+  ext t
+  by_cases hp : p t <;> simp [hp]
+
+/-- Changing coefficients along a semiring homomorphism $h$ commutes with join:
+$h(r \bowtie s) = h(r) \bowtie h(s)$. Compare Green, Karvounarakis and Tannen, *Provenance
+Semirings*, PODS 2007, Proposition 3.5. -/
+theorem mapK_join (h : K →+* K') (r : KRelation D K S) (s : KRelation D K T) :
+    mapK h ((positiveAlgebra A D K).join r s) =
+      (positiveAlgebra A D K').join (mapK h r) (mapK h s) := by
+  ext t
+  simp [map_mul]
+
+/-- Changing coefficients along a semiring homomorphism $h$ commutes with renaming along a
+bijection $e : S \simeq T$ of headings. Compare Green, Karvounarakis and Tannen, *Provenance
+Semirings*, PODS 2007, Proposition 3.5. -/
+theorem mapK_rename (h : K →+* K') (e : S ≃ T) (r : KRelation D K S) :
+    mapK h ((positiveAlgebra A D K).rename e r) = (positiveAlgebra A D K').rename e (mapK h r) := by
+  ext t
+  simp
+
+end MapCoefficients
 
 end KRelation
 
