@@ -6,7 +6,9 @@ obtained by evaluating its subformulas. The iteration takes $S$ as input; evalua
 announcements is outside this topic.
 
 - [Finite stages of the common-knowledge iteration](common-knowledge-stages.md)
-- [The iteration stabilizes within the number of worlds](common-knowledge-iteration-terminates.md)
+- [The common-knowledge stage operator is monotone](common-knowledge-stage-operator-is-monotone.md)
+- [The common-knowledge stages form a decreasing chain](common-knowledge-stages-decrease.md)
+- [The iteration stabilizes within the number of worlds](common-knowledge-iteration-stabilizes.md)
 
 The output is the first stage equal to its successor. Equivalently, apply the
 [finite greatest-fixed-point computation](../../../../Order/fixed-points-domain-theory/least-and-greatest-fixed-points-on-finite-sets/gfp-fin.md)
