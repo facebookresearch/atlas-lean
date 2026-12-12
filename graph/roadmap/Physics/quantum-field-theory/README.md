@@ -13,3 +13,5 @@ Quantum fields, gauge charges, their symmetries and explicitly specified models 
 - [Axiomatic and constructive quantum field theory](axiomatic-and-constructive-qft/README.md)
 - [Fusion and modular tensor categories](fusion-and-modular-tensor-categories/README.md)
 - [Module categories and Morita equivalence](module-categories-and-morita-equivalence/README.md)
+- [State-sum TQFTs and higher gauge theory](state-sum-tqfts-and-higher-gauge-theory/README.md)
+- [Lattice models of topological order](lattice-models-of-topological-order/README.md)
