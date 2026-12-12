@@ -59,7 +59,7 @@ Mathematical Biology* 78 (2019), 1821–1839, https://doi.org/10.1007/s00285-019
 Theorem 2 and its equations (15)–(17). -/
 theorem_wanted exists_sensitivity {μ : Measure X} {Ω : Set X} {k : X → X → ℝ} {A : ℝ}
     {K Wbar W₀ : X → ℝ} {T : ℕ} {rmax : ℝ} {r l W : ℕ → X → ℝ}
-    (hk : ∀ x y, 0 ≤ k x y) (hkmeas : Measurable (Function.uncurry k))
+    (hΩ : MeasurableSet Ω) (hk : ∀ x y, 0 ≤ k x y) (hkmeas : Measurable (Function.uncurry k))
     (hkint : ∀ x ∈ Ω, IntegrableOn (k x) Ω μ ∧ (∫ y in Ω, k x y ∂μ) ≤ 1)
     (hμ : IsFiniteMeasure (μ.restrict Ω))
     (hW₀ : Measurable W₀ ∧ (∀ x ∈ Ω, 0 < W₀ x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, W₀ x ≤ c)
@@ -100,7 +100,7 @@ drops the mating-fraction term of the adjoint and the factor `B²` of `d`; it do
 the corrected forms, which the page gives. -/
 theorem_wanted exists_adjoint_of_isOptimalControl {μ : Measure X} {Ω : Set X} {k : X → X → ℝ}
     {A : ℝ} {K Wbar W₀ : X → ℝ} {T : ℕ} {rmax : ℝ} {m n s : ℕ → ℝ} {r W : ℕ → X → ℝ}
-    (hk : ∀ x y, 0 ≤ k x y) (hkmeas : Measurable (Function.uncurry k))
+    (hΩ : MeasurableSet Ω) (hk : ∀ x y, 0 ≤ k x y) (hkmeas : Measurable (Function.uncurry k))
     (hkint : ∀ x ∈ Ω, IntegrableOn (k x) Ω μ ∧ (∫ y in Ω, k x y ∂μ) ≤ 1)
     (hμ : IsFiniteMeasure (μ.restrict Ω))
     (hW₀ : Measurable W₀ ∧ (∀ x ∈ Ω, 0 < W₀ x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, W₀ x ≤ c)
