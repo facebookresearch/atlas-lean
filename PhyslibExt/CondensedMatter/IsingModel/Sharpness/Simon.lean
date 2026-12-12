@@ -258,45 +258,39 @@ lemma bond_eq_spinProd_pair (s : ConfigSpace V) {x y : V} (hxy : x ≠ y) :
     bond s s(x, y) = spinProd {x, y} s := by
   rw [bond_mk, spinProd, Finset.prod_pair hxy]
 
+/-- For a finite vertex type with decidable equality, inserting an edge `s(x, y) ∉ E` with
+`x ≠ y` expands the unnormalized correlation of `σ_A`:
+`∑ σ_A w_{insert s(x,y) E} = cosh J_{xy} ∑ σ_A w_E + sinh J_{xy} ∑ σ_{A ∆ {x,y}} w_E`. -/
+private lemma sum_spinProd_wJ_insert (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
+    {x y : V} (hxy : x ≠ y) (he : s(x, y) ∉ E) (A : Finset V) :
+    ∑ s, spinProd A s * wJ (insert s(x, y) E) J hf s
+      = Real.cosh (J s(x, y)) * ∑ s, spinProd A s * wJ E J hf s
+        + Real.sinh (J s(x, y)) * ∑ s, spinProd (A ∆ {x, y}) s * wJ E J hf s := by
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro s _
+  rw [wJ_insert s(x, y) E he J hf s,
+    exp_mul_pm (J s(x, y)) (bond s s(x, y)) (bond_eq_pm s s(x, y)),
+    bond_eq_spinProd_pair s hxy, ← spinProd_mul_self A {x, y}]
+  ring
+
 lemma griffiths_mono_insert (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
     (hJ : ∀ e ∈ E, 0 ≤ J e) (hhf : ∀ x, 0 ≤ hf x)
     {x y : V} (hxy : x ≠ y) (he : s(x, y) ∉ E) (hJe : 0 ≤ J s(x, y))
     (A : Finset V) :
     expJ E J hf (spinProd A) ≤ expJ (insert s(x, y) E) J hf (spinProd A) := by
-  set c : ℝ := Real.cosh (J s(x, y)) with hc
-  set sh : ℝ := Real.sinh (J s(x, y)) with hsh
-  set Z₀ : ℝ := ∑ s, wJ E J hf s with hZ₀
-  set Z₁ : ℝ := ∑ s, spinProd {x, y} s * wJ E J hf s with hZ₁
-  set N₀ : ℝ := ∑ s, spinProd A s * wJ E J hf s with hN₀
-  set N₁ : ℝ := ∑ s, spinProd (A ∆ {x, y}) s * wJ E J hf s with hN₁
-  have hZ₀pos : 0 < Z₀ := ZJ_pos E J hf
-  have hZb : (∑ s, wJ (insert s(x, y) E) J hf s) = c * Z₀ + sh * Z₁ := by
-    rw [hZ₀, hZ₁, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro s _
-    rw [wJ_insert s(x, y) E he J hf s]
-    rw [exp_mul_pm (J s(x, y)) (bond s s(x, y)) (bond_eq_pm s s(x, y))]
-    rw [bond_eq_spinProd_pair s hxy]
-    ring
-  have hNb : (∑ s, spinProd A s * wJ (insert s(x, y) E) J hf s) = c * N₀ + sh * N₁ := by
-    rw [hN₀, hN₁, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro s _
-    rw [wJ_insert s(x, y) E he J hf s]
-    rw [exp_mul_pm (J s(x, y)) (bond s s(x, y)) (bond_eq_pm s s(x, y))]
-    rw [bond_eq_spinProd_pair s hxy]
-    rw [← spinProd_mul_self A {x, y}]
-    ring
-  have hZbpos : 0 < ZJ (insert s(x, y) E) J hf := ZJ_pos (insert s(x, y) E) J hf
-  have hgks : N₀ * Z₁ ≤ N₁ * Z₀ := by
-    have := unnorm_gks2_J E J hf hJ hhf A {x, y}
-    simpa [hN₀, hN₁, hZ₀, hZ₁] using this
-  rw [expJ, expJ]
+  rw [expJ, expJ, div_le_div_iff₀ (ZJ_pos E J hf) (ZJ_pos (insert s(x, y) E) J hf)]
+  set c : ℝ := Real.cosh (J s(x, y))
+  set sh : ℝ := Real.sinh (J s(x, y))
+  set Z₀ : ℝ := ZJ E J hf
+  set Z₁ : ℝ := ∑ s, spinProd {x, y} s * wJ E J hf s
+  set N₀ : ℝ := ∑ s, spinProd A s * wJ E J hf s
+  set N₁ : ℝ := ∑ s, spinProd (A ∆ {x, y}) s * wJ E J hf s
   have hZbeq : ZJ (insert s(x, y) E) J hf = c * Z₀ + sh * Z₁ := by
-    rw [ZJ]; exact hZb
-  have hZ₀eq : ZJ E J hf = Z₀ := rfl
-  rw [hZ₀eq, hNb, hZbeq]
-  rw [div_le_div_iff₀ hZ₀pos (by rw [← hZbeq]; exact hZbpos)]
+    have hempty : (∅ : Finset V) ∆ {x, y} = {x, y} := bot_symmDiff _
+    simpa [Z₀, ZJ, spinProd_empty, hempty] using sum_spinProd_wJ_insert E J hf hxy he ∅
+  have hgks : N₀ * Z₁ ≤ N₁ * Z₀ := unnorm_gks2_J E J hf hJ hhf A {x, y}
+  rw [sum_spinProd_wJ_insert E J hf hxy he A, hZbeq]
   have hshnn : 0 ≤ sh := Real.sinh_nonneg_iff.mpr hJe
   nlinarith [mul_nonneg hshnn (sub_nonneg.mpr hgks)]
 
