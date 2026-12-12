@@ -12,5 +12,4 @@
 - [Constant controls are admissible](const-mem-admissible-controls.md)
 - [Unit `L¹` norm of nonnegative states](integral-abs-eq-one-of-nonneg.md)
 - [Existence, uniqueness and nonnegativity of the state](exists-unique-state-solution.md)
-- [Existence of an optimal control](exists-optimal-control.md)
 - [Pontryagin minimum principle](hamiltonian-le-of-optimal.md)
