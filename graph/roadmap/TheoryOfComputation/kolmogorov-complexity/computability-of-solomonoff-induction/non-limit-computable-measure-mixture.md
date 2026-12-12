@@ -30,6 +30,7 @@ computable, contrary to the choice of $A$.
 
 - [A second-level arithmetical set that is not limit computable](pi02-separating-set.md)
 - [Encoding membership by the masses of two binary cylinders](paired-cylinder-mass-gap.md)
+- [Post's theorem: $\Delta_{n+1}$ sets and the jump](../../degrees-and-hierarchies/post-jump.md) (at $n=1$, a $\Delta^0_2$ cut is decidable with the halting oracle).
 
 ## Sources
 
