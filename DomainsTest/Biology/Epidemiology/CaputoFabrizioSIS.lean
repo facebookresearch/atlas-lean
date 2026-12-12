@@ -23,6 +23,8 @@ import Domains.Biology.Epidemiology.CaputoFabrizioSIS
 * **Strict increase of the total population can fail.** For `M = 1`, `α = 1/2`, `β = 2`,
   `γ = 1/2`, `S₀ = 1` and `I₀ = 1/100`, the standing assumptions hold, `β / γ > 1` and
   `I₀ < E_α`, but `(M - α) + (1 - α) (γ + β (I₀ - S₀) / (S₀ + I₀)) < 0`.
+* **The function `g` at order `1/2`.** For the equilibrium data `(1, 3)` above, `P(1, 3) = 5/2`
+  and `g(3) = 1`, the initial susceptible population.
 * **The case `α = 1`.** `g(x) = S₀ + I₀ - x`.
 -/
 
@@ -33,8 +35,8 @@ open MeasureTheory Set MetaMathlibExt
 
 /-- A constant function is absolutely continuous on every interval. -/
 theorem absolutelyContinuousOnInterval_const (c a b : ℝ) :
-    AbsolutelyContinuousOnInterval (fun _ : ℝ => c) a b := by
-  simp [AbsolutelyContinuousOnInterval, tendsto_const_nhds]
+    AbsolutelyContinuousOnInterval (fun _ : ℝ => c) a b :=
+  (LipschitzWith.const (α := ℝ) c).lipschitzOnWith.absolutelyContinuousOnInterval
 
 /-- The standing assumptions hold for `M = 1`, `α = 1/2`, `β = 2`, `γ = 1/2` and
 `(S₀, I₀) = (1, 3)`. -/
@@ -117,6 +119,17 @@ example : 1 < (2 : ℝ) / (1 / 2) ∧
       endemicLevel 1 (1 / 2) 2 (1 / 2) (conservedQuantity 1 (1 / 2) 2 (1 / 2) 1 (1 / 100)) ∧
     (1 : ℝ) - 1 / 2 + (1 - 1 / 2) * (1 / 2 + 2 * (1 / 100 - 1) / (1 + 1 / 100)) < 0 := by
   norm_num [endemicLevel, conservedQuantity]
+
+/-- At order `1/2`, for the equilibrium data `(1, 3)`, `P(1, 3) = 5/2` and
+`g(3) = (-27/8 + 5/4 + √(625/64)) / 1 = 1`. -/
+example : susceptibleOfInfected 1 (1 / 2) 2 (1 / 2)
+    (conservedQuantity 1 (1 / 2) 2 (1 / 2) 1 3) 3 = 1 := by
+  have hP : conservedQuantity 1 (1 / 2) 2 (1 / 2) 1 3 = 5 / 2 := by
+    norm_num [conservedQuantity]
+  have hs : √(625 / 64 : ℝ) = 25 / 8 := by
+    rw [show (625 / 64 : ℝ) = (25 / 8) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  rw [hP]
+  norm_num [susceptibleOfInfected, hs]
 
 /-- For `α = 1` and `M(1) = 1`, `g(x) = S₀ + I₀ - x`. -/
 example : susceptibleOfInfected 1 1 2 (1 / 2) (conservedQuantity 1 1 2 (1 / 2) 1 3) 5 = -1 := by

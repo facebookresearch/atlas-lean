@@ -28,8 +28,9 @@ for `S` gives `S = g(I)`, with `g` explicit, and leaves the scalar equation
 `I' = (β - γ - β I / (g(I) + I)) I`, whose equilibria are `0` and the endemic level
 `E = (β - γ) P / (α (β - γ) + M γ)`.
 
-This file defines the model, its solutions (absolutely continuous, with the equations holding
-almost everywhere) and these quantities, and proves the algebraic facts that need no dynamics.
+This file defines the model, its solutions (absolutely continuous; the fractional equation holds
+at every `t ≥ 0`, `t = 0` included, and the other equations at almost every `t ≥ 0`) and these
+quantities, and proves the algebraic facts that need no dynamics.
 
 ## Main definitions
 
@@ -43,7 +44,8 @@ almost everywhere) and these quantities, and proves the algebraic facts that nee
 * `Assumptions.endemicLevel_pos`: if `β / γ > 1`, the endemic level is positive.
 * `IsCaputoFabrizioSolution.netRate_mul_eq_zero`: a solution of the Caputo–Fabrizio system has
   `F(S₀, I₀) I₀ = 0`, since the Caputo–Fabrizio derivative vanishes at `t = 0`.
-* `susceptibleOfInfected_one`: for `α = 1` and `M(1) = 1`, `g(x) = S₀ + I₀ - x`.
+* `susceptibleOfInfected_one`: for `α = 1` and `M(1) = 1`, `g(x) = S₀ + I₀ - x` when
+  `S₀ + I₀ ≥ 0`.
 
 ## References
 
@@ -266,7 +268,8 @@ theorem endemicLevel_pos (h : Assumptions M α β γ S₀ I₀) (hR : 1 < β / �
 
 end Assumptions
 
-/-- **The limit of the susceptibles.** For `β ≠ γ`, `γ / (β - γ) · E = γ P / (α (β - γ) + M γ)`,
+/-- **An algebraic identity for the endemic level.** For `β ≠ γ`,
+`γ / (β - γ) · E = γ P / (α (β - γ) + M γ)`,
 where `E = (β - γ) P / (α (β - γ) + M γ)` is the endemic level; both sides are `0` when
 `α (β - γ) + M γ = 0`, by Lean's convention `x / 0 = 0`.
 
@@ -299,8 +302,9 @@ theorem susceptibleOfInfected_one (β γ : ℝ) {S₀ I₀ : ℝ} (hN : 0 ≤ S�
   ring
 
 /-- **The Caputo–Fabrizio system at `t = 0`.** Every solution of the Caputo–Fabrizio system has
-`F(S₀, I₀) I₀ = 0`, where `F(S, I) = β S / (S + I) - γ`: the Caputo–Fabrizio derivative vanishes
-at its lower terminal `t = 0`, so the fractional equation at `t = 0` reads `0 = -F(S₀, I₀) I₀`.
+`F(S₀, I₀) I₀ = 0`, where `F(S, I) = β S / (S + I) - γ` (`-γ` where `S + I = 0`, by Lean's
+convention `x / 0 = 0`): the Caputo–Fabrizio derivative vanishes at its lower terminal `t = 0`, so
+the fractional equation at `t = 0` reads `0 = -F(S₀, I₀) I₀`.
 
 Source: derived here from the definitions, for the system (12) of Balzotti, D'Ovidio, Lai and
 Loreti (2021), arXiv:2107.02877. -/

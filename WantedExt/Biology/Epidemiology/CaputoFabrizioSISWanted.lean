@@ -25,7 +25,8 @@ the Caputo–Fabrizio derivative of order `α`:
 with `β, γ > 0`, `S₀, I₀ ≥ 0`, `S₀ + I₀ > 0`, `γ < α / (1 - α)` and `M = M(α) ≥ α`. The model,
 its solutions and the quantities below are those of
 `Domains.Biology.Epidemiology.CaputoFabrizioSIS`; solutions are absolutely continuous on every
-`[0, T]`, with the differential equations holding almost everywhere.
+`[0, T]`, the fractional equation holds at every `t ≥ 0` (`t = 0` included, where it forces
+`F(S₀, I₀) I₀ = 0`), and the other differential equations hold almost everywhere.
 
 The statements below are the source's Theorem 2 and Propositions 1 and 2 as the page restates
 them (the first two items), with two further corrections made here (the last two items):
@@ -90,9 +91,9 @@ theorem_wanted conservedQuantity_eq_of_isFirstOrderSolution {M α β γ S₀ I�
     (ht : 0 ≤ t) :
     conservedQuantity M α β γ (S t) (I t) = conservedQuantity M α β γ S₀ I₀
 
-/-- **The function $g_\alpha$ is the nonnegative root of the conservation law.** Let $\alpha < 1$,
-$\beta, \gamma > 0$, $S_0, I_0 \ge 0$ with $S_0 + I_0 > 0$, $\gamma < \alpha/(1-\alpha)$ and
-$M \ge \alpha$, where $M$ is the value $M(\alpha)$ of the scaling factor. Let
+/-- **Nonnegative solutions of the conservation law.** Let $\alpha < 1$, $\beta, \gamma > 0$,
+$S_0, I_0 \ge 0$ with $S_0 + I_0 > 0$, $\gamma < \alpha/(1-\alpha)$ and $M \ge \alpha$, where $M$
+is the value $M(\alpha)$ of the scaling factor. Let
 $P_\alpha = M S_0 + \alpha I_0 + (1-\alpha)\big(\beta - \gamma - \beta I_0/(S_0+I_0)\big) I_0$. Let
 $B = (\alpha + M + (1-\alpha)(\beta-\gamma))/2$, $C = M(\alpha - (1-\alpha)\gamma)$ and
 
@@ -328,8 +329,10 @@ and the equations hold at almost every $t \ge 0$. Then the total population $N =
   $(M - \alpha) + (1-\alpha)\big(\gamma + \beta (I_0 - S_0)/(S_0 + I_0)\big) \ge 0$.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, Proposition 2, for the
-first-order system (18); the source claims that $N$ is strictly increasing on $[0, \infty)$ without
-the condition of the last clause. -/
+first-order system (18), which states the limit. The source does not prove the second and third
+clauses: it claims that $N$ is strictly increasing on $[0, \infty)$ without the condition of the
+last clause, and its proof rests on the claim $1 + g_\alpha'(I_0) > 0$, which fails for some
+admissible parameters. -/
 theorem_wanted totalPopulation_of_lt_endemicLevel {M α β γ S₀ I₀ : ℝ}
     (h : Assumptions M α β γ S₀ I₀) (hS₀ : 0 < S₀) (hI₀ : 0 < I₀) (hR : 1 < β / γ)
     (hE : I₀ < endemicLevel M α β γ (conservedQuantity M α β γ S₀ I₀)) {S I : ℝ → ℝ}
@@ -355,7 +358,9 @@ and the equations hold at almost every $t \ge 0$. Then the total population $N =
 decreasing on $[0, \infty)$ and converges to a real limit as $t \to \infty$.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, Proposition 2, for the
-first-order system (18). -/
+first-order system (18). The source also names the limit, as $P_\alpha/M$; that is the limit for
+$R \le 1$, but for $R > 1$ and $I_0 > E_\alpha$ the limit is $\frac{\beta}{\beta-\gamma} E_\alpha$,
+which differs from $P_\alpha/M$ unless $M = \alpha$, so the statement here does not name it. -/
 theorem_wanted strictAntiOn_totalPopulation {M α β γ S₀ I₀ : ℝ}
     (h : Assumptions M α β γ S₀ I₀) (hS₀ : 0 < S₀) (hI₀ : 0 < I₀)
     (hcase : (1 < β / γ ∧ endemicLevel M α β γ (conservedQuantity M α β γ S₀ I₀) < I₀) ∨
@@ -365,9 +370,10 @@ theorem_wanted strictAntiOn_totalPopulation {M α β γ S₀ I₀ : ℝ}
     StrictAntiOn (fun t => S t + I t) (Ici 0) ∧
       ∃ L : ℝ, Tendsto (fun t => S t + I t) atTop (𝓝 L)
 
-/-- **Recovering the fractional order** (corrected form). Let the scaling factor be identically $1$,
-so that its value at $\alpha$ is $M = 1$. Let $\alpha < 1$, $\beta, \gamma > 0$, $S_0, I_0 > 0$ and
-$\gamma < \alpha/(1-\alpha)$, and assume $R = \beta/\gamma > 1$. Let $N_0 = S_0 + I_0$,
+/-- **Recovering the fractional order** (corrected form). Let the value $M(\alpha)$ of the scaling
+factor be $M = 1$, as when the scaling factor is identically $1$. Let $\alpha < 1$,
+$\beta, \gamma > 0$, $S_0, I_0 > 0$ and $\gamma < \alpha/(1-\alpha)$, and assume
+$R = \beta/\gamma > 1$. Let $N_0 = S_0 + I_0$,
 $P_\alpha = S_0 + \alpha I_0 + (1-\alpha)\big(\beta - \gamma - \beta I_0/N_0\big) I_0$ and
 $E_\alpha = (\beta-\gamma) P_\alpha/(\alpha(\beta-\gamma) + \gamma)$, and assume $I_0 \ne E_\alpha$.
 Let $(S, I)$ be a pair of functions, nonnegative on $[0, \infty)$, that solves the first-order
