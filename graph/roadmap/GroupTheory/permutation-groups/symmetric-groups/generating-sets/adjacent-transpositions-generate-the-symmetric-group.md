@@ -14,7 +14,7 @@ Let $n \ge 2$. Then the symmetric group $S_n$ of $\{1, \dots, n\}$ is generated 
 
 ## Remarks
 
-Mathlib's [`Equiv.Perm.mclosure_swap_castSucc_succ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Sign.lean#L125 "Equiv.Perm.mclosure_swap_castSucc_succ") states a stronger form on $\{0, 1, \dots, n\}$ for every $n \ge 0$: every permutation of this set is a product of the transpositions $(i\ \ i + 1)$, $0 \le i < n$, without inverses, that is, they generate the whole symmetric group as a monoid.
+Mathlib's [`Equiv.Perm.mclosure_swap_castSucc_succ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Sign.lean#L125 "Equiv.Perm.mclosure_swap_castSucc_succ") states a stronger form on $\{0, 1, \dots, m\}$ for every $m \ge 0$: every permutation of this set is a product of the transpositions $(i\ \ i + 1)$, $0 \le i < m$, without inverses, that is, they generate the whole symmetric group as a monoid.
 
 ## Sources
 
