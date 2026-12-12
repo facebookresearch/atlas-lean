@@ -24,7 +24,7 @@ example (f : ℝ → ℝ) (hf : Integrable f) : ∀ᵐ x : ℝ,
     hf.abs (fun _ ↦ abs_nonneg _)
   exact h.mono fun _ hx ↦ hx.ne
 
--- The same integrable input can have a finite potential almost everywhere but not at every point.
+-- The same input can have a finite potential almost everywhere but not at every point.
 example : ∃ f : ℝ → ℝ, (∀ᵐ x : ℝ, (∫⁻ t : ℝ, ENNReal.ofReal
     (f (x - t) * |t| ^ (-(1 / 2 : ℝ)))) < ∞) ∧
     ¬∀ x : ℝ, (∫⁻ t : ℝ, ENNReal.ofReal (f (x - t) * |t| ^ (-(1 / 2 : ℝ)))) < ∞ := by

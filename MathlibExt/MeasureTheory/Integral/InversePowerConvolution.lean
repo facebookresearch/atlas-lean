@@ -18,9 +18,9 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Almost-everywhere finiteness for an inverse-power convolution
 
-The kernel is integrable near the origin and bounded away from it. Its value at zero has no
-effect on a Lebesgue integral. We express finiteness using an extended nonnegative integral,
-not merely the value of a totalized real integral.
+For every real $a<1$, the kernel $t\mapsto |t|^{-a}$ is integrable near the origin.
+We express finiteness using an extended nonnegative integral, not merely the value of a
+totalized real integral.
 -/
 
 public section
