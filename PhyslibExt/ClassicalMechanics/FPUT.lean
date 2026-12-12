@@ -183,7 +183,8 @@ theorem normal_harmonic_force {n : ℕ} (q : Fin n → ℝ) (k : Fin n) :
   change (∑ i, q i * (-frequency k ^ 2 * matrix n k i)) = _ at h
   simp_rw [mul_left_comm (q _) (-frequency k ^ 2), mul_comm (q _) (matrix n k _)] at h
   rw [← Finset.mul_sum] at h
-  simpa only [mul_comm (difference (matrix n k) _) (difference q _)] using h.symm
+  simpa only [normal, Matrix.mulVec_apply_eq_sum,
+    mul_comm (difference (matrix n k) _) (difference q _)] using h.symm
 
 /-- For all real `n`-site displacements and momenta, the sum of harmonic mode energies is
 the quadratic part of the Hamiltonian: kinetic energy plus half the sum of squared extensions
@@ -192,8 +193,9 @@ Sources: arXiv:nlin/0501053v2, §1, Eq. (2), harmonic part; derived here. -/
 theorem sum_modeEnergy {n : ℕ} (q p : Fin n → ℝ) : ∑ k, modeEnergy q p k = hamiltonian 0 0 q p := by
   have hk := normal_dot_normal p p
   have hv := normal_dot_normal q (force 0 0 q)
-  simp only [dotProduct, normal_harmonic_force, force, tension, zero_mul, add_zero,
-    sum_mul_divergence] at hv
+  simp only [dotProduct] at hv
+  simp_rw [normal_harmonic_force] at hv
+  simp only [force, tension, zero_mul, add_zero, sum_mul_divergence] at hv
   simp only [dotProduct, ← sq] at hk
   simp_rw [show ∀ k, normal q k * (-frequency k ^ 2 * normal q k) =
     -(frequency k ^ 2 * normal q k ^ 2) from fun k ↦ by ring] at hv
@@ -235,8 +237,11 @@ lemma hamiltonian_one (α β : ℝ) (q p : Fin 1 → ℝ) :
   have h₁ : difference q 1 = -q 0 := by
     change Fin.snoc (α := fun _ ↦ ℝ) q 0 (Fin.last 1) -
       Fin.cons (α := fun _ ↦ ℝ) 0 q (0 : Fin 1).succ = -q 0
-    simp
-  simp only [hamiltonian, Fin.sum_univ_one, Fin.sum_univ_two, h₀, h₁, potential]
+    rw [Fin.snoc_last, Fin.cons_succ, zero_sub]
+  unfold hamiltonian
+  rw [Fin.sum_univ_one, Fin.sum_univ_two (fun j : Fin 2 ↦ potential α β (difference q j))]
+  rw [h₀, h₁]
+  unfold potential
   ring
 
 end FPUT
