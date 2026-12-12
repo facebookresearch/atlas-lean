@@ -7,6 +7,7 @@ In characteristic $p>0$ the elementwise test asks whether a high enough $p$-powe
 - [Purely inseparable algebra](purely-inseparable-algebra.md)
 - [The elementwise power test for pure inseparability](power-test.md)
 - [Pure inseparability tested by the shape of every minimal polynomial](minimal-polynomial-test.md)
+- [Elementwise and uniform inseparability exponents](elementwise-and-uniform-inseparability-exponents/README.md)
 - [The purely inseparable elements form an intermediate field](relative-pure-closure.md)
 
 ## Intermediate fields and finite degree
