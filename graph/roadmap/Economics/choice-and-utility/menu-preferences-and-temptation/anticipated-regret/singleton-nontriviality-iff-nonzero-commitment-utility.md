@@ -18,11 +18,13 @@ The preference satisfies *singleton nontriviality* if $\{p\} \succ \{q\}$ for so
 
 **Lemma.** Let $(\mu, K)$ be a regret representation of $\succsim$. Then $\|v\| \ne 0$ if and only if $\succsim$ satisfies singleton nontriviality, and in that case $v/\|v\| \in \mathcal U$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites.
 
