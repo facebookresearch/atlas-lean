@@ -8,7 +8,7 @@ $$
 D:\mathbb R^2\simeq\mathcal N
 $$
 
-with the following coordinate formulas. A point $p=(a,b)$ is sent to the affine graph
+with the following coordinate formulas. Write $p^*=D(p)$ for the dual line of a point $p$, and $\ell^*=D^{-1}(\ell)$ for the dual point of a nonvertical line $\ell$. A point $p=(a,b)$ is sent to the affine graph
 
 $$
 D(p):\quad y=ax-b.
