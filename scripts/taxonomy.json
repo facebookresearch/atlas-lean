@@ -28656,6 +28656,7 @@
   "WantedExt/ComputerScience/AttentionNadarayaWatsonWanted": {"to": "ComputerScience/machine-learning/attention-and-low-rank-adaptation", "title": "In-context learning theory"},
   "WantedExt/ComputerScience/AuthenticatedEncryptionWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Symmetric Encryption Security Notions"},
   "WantedExt/ComputerScience/AuxiliaryVariablesOfParallelProgramWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
+  "WantedExt/ComputerScience/AvailableExpressionsAnalysisWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/BANLogicWanted": {"to": "ComputerScience/computer-security", "title": "Symbolic protocol analysis"},
   "WantedExt/ComputerScience/BM25TermWeightWanted": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "WantedExt/ComputerScience/BestResponseCalibrationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},
