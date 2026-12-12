@@ -16,6 +16,7 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.Combinatorics.Enumerative.AscentDescent123132
 public import MathlibExt.Combinatorics.Enumerative.AscentDescent132321
 public import MathlibExt.Combinatorics.Enumerative.AscentDescent213231
+public import MathlibExt.Combinatorics.Enumerative.PermutationStatisticsAvoiding123And132
 public import MathlibExt.Combinatorics.Enumerative.PermutationStatistics
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
@@ -118,75 +119,6 @@ public theorem permDoubleAscents_peaks_small :
       permPeaks (pattern3 ![0, 2, 1]) = 1 ∧ permValleys (pattern3 ![0, 2, 1]) = 0 ∧
       permPeaks (pattern3 ![1, 0, 2]) = 0 ∧ permValleys (pattern3 ![1, 0, 2]) = 1 := by
   decide
-
-/-- **Generating function of ten classical statistics over a pair of patterns.** For
-permutations $\tau$ and $\rho$ of $\{0, 1, 2\}$, let $S_n(\tau, \rho)$ be the set of permutations
-of $\{0, 1, \dots, n-1\}$ that contain neither $\tau$ nor $\rho$ as a classical pattern. The
-generating function $F_{(\tau, \rho)}$ is the formal power series
-$$F_{(\tau, \rho)} = \sum_{n \ge 0} \sum_{\sigma \in S_n(\tau, \rho)} x^n
-p^{\mathrm{asc}(\sigma)} q^{\mathrm{des}(\sigma)} u^{\mathrm{lrmax}(\sigma)}
-v^{\mathrm{rlmax}(\sigma)} s^{\mathrm{lrmin}(\sigma)} t^{\mathrm{rlmin}(\sigma)}
-y^{\mathrm{dasc}(\sigma)} z^{\mathrm{ddes}(\sigma)} \ell^{\mathrm{pk}(\sigma)}
-m^{\mathrm{vl}(\sigma)}$$
-in $x$ with coefficients in the polynomial ring $\mathbb{Q}[p, q, u, v, s, t, y, z, \ell, m]$.
-Here $\mathrm{asc}$ and $\mathrm{des}$ count ascents and descents, $\mathrm{lrmax}$ and
-$\mathrm{rlmax}$ left-to-right and right-to-left maxima, $\mathrm{lrmin}$ and $\mathrm{rlmin}$
-left-to-right and right-to-left minima, $\mathrm{dasc}$ and $\mathrm{ddes}$ double ascents and
-double descents, and $\mathrm{pk}$ and $\mathrm{vl}$ peaks and valleys. The empty permutation
-($n = 0$) contributes the constant term $1$.
-
-Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
-Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Section 1
-(the g.f. `F_(τ,ρ)`). -/
-public noncomputable def classicalStatGF (τ ρ : Equiv.Perm (Fin 3)) :
-    PowerSeries (MvPolynomial (Fin 10) ℚ) :=
-  PowerSeries.mk fun n => ∑ σ ∈ (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
-    ¬ HasPattern σ τ ∧ ¬ HasPattern σ ρ),
-      MvPolynomial.X 0 ^ permAscents σ * MvPolynomial.X 1 ^ permDescents σ *
-        MvPolynomial.X 2 ^ permLeftToRightMaxCount σ *
-        MvPolynomial.X 3 ^ permRightToLeftMaxCount σ *
-        MvPolynomial.X 4 ^ permLeftToRightMinCount σ *
-        MvPolynomial.X 5 ^ permRightToLeftMinCount σ *
-        MvPolynomial.X 6 ^ permDoubleAscents σ * MvPolynomial.X 7 ^ permDoubleDescents σ *
-        MvPolynomial.X 8 ^ permPeaks σ * MvPolynomial.X 9 ^ permValleys σ
-
-/-- **Ten classical statistics over permutations avoiding $123$ and $132$.** Let $F$ be the
-joint generating function of the ten classical statistics over the permutations avoiding both
-patterns $123$ and $132$: a formal power series in $x$ over
-$\mathbb{Q}[p, q, u, v, s, t, y, z, \ell, m]$ in which $x$ marks the length and
-$p, q, u, v, s, t, y, z, \ell, m$ mark the numbers of ascents, descents, left-to-right maxima,
-right-to-left maxima, left-to-right minima, right-to-left minima, double ascents, double
-descents, peaks and valleys, respectively. Then
-$$
-(1 - \ell m p q s v x^2 - q s x z - q s v x z + q^2 s^2 v x^2 z^2)\, F = 1 +
-s x \bigl(t u v + p t^2 u^2 v x - q(\ell m p v x + z + v z)\bigr) +
-q^2 s^3 t u v^2 x^3 \bigl(\ell p u x (m - z) + z(-1 - m p t u x + z + p t u x z)\bigr) +
-q s^2 v x^2 \bigl(q z^2 + p t^2 u x \bigl(m(u + v) - u(1 + v) z\bigr) +
-t u \bigl(-z - v(-1 + \ell p (m - u) x + z)\bigr)\bigr).
-$$
-
-Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
-Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Theorem 2
-(`integers-2026-A18-thm-2`). -/
-public theorem_wanted classicalStatGF_123_132 :
-    let x : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.X
-    let p : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 0)
-    let q : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 1)
-    let u : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 2)
-    let v : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 3)
-    let s : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 4)
-    let t : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 5)
-    let y : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 6)
-    let z : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 7)
-    let ℓ : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 8)
-    let m : PowerSeries (MvPolynomial (Fin 10) ℚ) := PowerSeries.C (MvPolynomial.X 9)
-    (1 - ℓ * m * p * q * s * v * x ^ 2 - q * s * x * z - q * s * v * x * z + q ^ 2 * s ^ 2 * v *
-        x ^ 2 * z ^ 2) *
-        classicalStatGF (pattern3 ![0, 1, 2]) (pattern3 ![0, 2, 1]) =
-      1 + s * x * (t * u * v + p * t ^ 2 * u ^ 2 * v * x - q * (ℓ * m * p * v * x + z + v * z))
-        + q ^ 2 * s ^ 3 * t * u * v ^ 2 * x ^ 3 * (ℓ * p * u * x * (m - z) + z * (-1 - m * p * t * u
-        * x + z + p * t * u * x * z)) + q * s ^ 2 * v * x ^ 2 * (q * z ^ 2 + p * t ^ 2 * u * x * (m
-        * (u + v) - u * (1 + v) * z) + t * u * (-z - v * (-1 + ℓ * p * (m - u) * x + z)))
 
 set_option maxHeartbeats 400000 in
 /-- **Ten classical statistics over permutations avoiding $132$ and $321$.** Let $F$ be the
