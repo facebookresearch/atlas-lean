@@ -1,12 +1,11 @@
 # Information-theoretic channels
 
 A *channel* is a triple $(\mathcal X, \mathcal Y, C)$ where $\mathcal X$ is a finite **nonempty** set of secret inputs, $\mathcal Y$ a finite set of observable outputs, and $C$ is a channel matrix: an
-$|\mathcal X| \times |\mathcal Y|$ matrix with entries in $[0, 1]$ whose rows each sum to $1$, $C[x, y]$ being the probability of output $y$ on input $x$; row normalization forces $\mathcal Y \ne \emptyset$. $C$ is
-*deterministic* if every entry is $0$ or $1$, so that each input $x$ produces a unique output $C(x)$.
+$|\mathcal X| \times |\mathcal Y|$ matrix with entries in $[0, 1]$ whose rows each sum to $1$, $C[x, y]$ being the probability of output $y$ on input $x$; row normalization forces $\mathcal Y \ne \emptyset$ (see [The output alphabet is nonempty](../min-entropy-leakage/information-theoretic-channels/nonempty-output.md)).
 
-A *prior* is a probability distribution $\pi$ on $\mathcal X$; the *uniform prior* is $\pi_u[x] = 1/|\mathcal X|$. Together, $\pi$ and $C$ give the joint distribution $p(x, y) = \pi[x]\, C[x, y]$ on $\mathcal X \times \mathcal Y$,
-the unique one with marginal $p(x) = \pi[x]$ and conditional $p(y \mid x) = C[x, y]$ when $\pi[x] > 0$. The *cascade* of channels $C_1$ from $\mathcal X$ to $\mathcal Y$ and
-$C_2$ from $\mathcal Y$ to $\mathcal Z$ is the channel $C_1 C_2$ from $\mathcal X$ to $\mathcal Z$ given by the matrix product.
+## Remarks
+
+The source's claims beyond the statement above. On deterministic channels: "Channel $C$ is deterministic if each entry of $C$ is either 0 or 1, implying that each row contains exactly one 1, which means that each input produces a unique output." On priors and joint distributions: "Given a prior distribution $\pi$ on $\mathcal X$, we can define a joint distribution $p$ on $\mathcal X \times \mathcal Y$ by $p(x, y) = \pi[x]C[x, y]$. [...] As shown in [19], $p$ is the unique joint distribution that recovers $\pi$ and $C$, in that $p(x) = \pi[x]$ and $p(y|x) = C[x, y]$ (if $p(x)$ is nonzero)." (Both Section II.) On cascades: "($C_2C_3$ denotes the cascade of $C_2$ and $C_3$, corresponding to multiplication of the channel matrices.)" (Section VI, after Theorem 6.1.)
 
 ## Sources
 
