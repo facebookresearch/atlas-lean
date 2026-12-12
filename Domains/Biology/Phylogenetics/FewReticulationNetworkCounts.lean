@@ -58,7 +58,14 @@ def EntranceSite {V : Type*} [Fintype V] [DecidableEq V] (G : Digraph V)
     ∀ a b, G.Adj a b → (Relation.ReflTransGen G.Adj u b ∨ Relation.ReflTransGen G.Adj v b) →
       (Relation.ReflTransGen G.Adj u a ∨ Relation.ReflTransGen G.Adj v a) ∨ b = u ∨ b = v
 
-private def children : Fin 15 → List (Fin 15) :=
+/-- The ordered child lists on the fifteen vertices of the counterexample: `0` branches
+into `1,2`, each branches into two tree vertices, and the latter each have a pendant leaf
+and one child leading to the common reticulation `9` and leaf `14`. The full incidence
+list is given below; the child order is not part of the digraph.
+
+Sources: construction here for Appendix A of Fuchs, Gittenberger and Mansouri,
+Australas. J. Combin. 81 (2021), https://ajc.maths.uq.edu.au/v81.p257. -/
+def fiveLeafChildren : Fin 15 → List (Fin 15) :=
   ![[1, 2], [3, 4], [5, 6], [7, 10], [7, 11], [8, 12], [8, 13], [9], [9], [14],
     [], [], [], [], []]
 
@@ -69,7 +76,7 @@ from `7` and `8` meet at `9`, whose child is leaf `14`.
 
 Sources: constructed here to test Theorem A.1 of Fuchs, Gittenberger and Mansouri,
 Australas. J. Combin. 81 (2021), p. 281, https://ajc.maths.uq.edu.au/v81.p257. -/
-def fiveLeafNetwork : Digraph (Fin 15) := Digraph.mk' fun u v => children u |>.contains v
+def fiveLeafNetwork : Digraph (Fin 15) := Digraph.mk' fun u v => (fiveLeafChildren u).contains v
 
 instance : DecidableRel fiveLeafNetwork.Adj := inferInstanceAs (DecidableRel (Digraph.mk' _).Adj)
 
@@ -115,16 +122,19 @@ private theorem example_binary : BinaryAt fiveLeafNetwork 0 := by
     | tail _ e ih => exact ih.trans (edge_increases _ _ e)
   exact Nat.lt_irrefl _ (inc cycle)
 
+private def closedAt (i j : Fin 15) : Bool :=
+  decide (∀ a b, fiveLeafNetwork.Adj a b → (b ∈ descendants i ∨ b ∈ descendants j) →
+    (a ∈ descendants i ∨ a ∈ descendants j) ∨ b = i ∨ b = j)
+
 private theorem entrance_subset {s : Finset (Fin 15)} (h : EntranceSite fiveLeafNetwork 0 s) :
     s ∈ ({{0}, {1, 2}} : Finset (Finset (Fin 15))) := by
   rcases h with rfl | ⟨u, v, hu, hv, rfl, h⟩
   · simp
   have certificate : ∀ i j : Fin 15, degrees fiveLeafNetwork i = (1, 2) →
-      degrees fiveLeafNetwork j = (1, 2) →
-      (∀ a b, fiveLeafNetwork.Adj a b → (b ∈ descendants i ∨ b ∈ descendants j) →
-        (a ∈ descendants i ∨ a ∈ descendants j) ∨ b = i ∨ b = j) →
+      degrees fiveLeafNetwork j = (1, 2) → closedAt i j = true →
       ({i,j} : Finset (Fin 15)) ∈ ({{0}, {1, 2}} : Finset (Finset (Fin 15))) := by decide
   apply certificate u v hu hv
+  apply decide_eq_true
   intro a b hab hb
   exact (h a b hab (hb.imp (reach_of_mem u b) (reach_of_mem v b))).imp
     (fun ha => ha.imp mem_of_reach mem_of_reach) id
@@ -136,7 +146,8 @@ private instance (p : Equiv.Perm (Fin 5)) : Decidable (paired p) :=
   inferInstanceAs (Decidable (∀ i j : Fin 5, i.val / 2 = j.val / 2 →
     (p i).val / 2 = (p j).val / 2))
 
-private def grandparent (u w : Fin 15) : Prop := ∃ v, fiveLeafNetwork.Adj u v ∧ fiveLeafNetwork.Adj v w
+private def grandparent (u w : Fin 15) : Prop :=
+  ∃ v, fiveLeafNetwork.Adj u v ∧ fiveLeafNetwork.Adj v w
 
 private instance (u w : Fin 15) : Decidable (grandparent u w) :=
   inferInstanceAs (Decidable (∃ v, fiveLeafNetwork.Adj u v ∧ fiveLeafNetwork.Adj v w))
@@ -170,6 +181,7 @@ private theorem lift_preserves : ∀ s a b,
 
 local instance : Fintype (Equiv.Perm (Fin 5)) := fintypePerm
 
+set_option maxRecDepth 4096 in
 private theorem induced_iff (p : Equiv.Perm (Fin 5)) :
     p ∈ Equiv.Perm.inducedOn fiveLeafNetwork.Adj fiveLeaves ↔ paired p := by
   refine ⟨paired_of_induced, fun h => ?_⟩
@@ -178,7 +190,9 @@ private theorem induced_iff (p : Equiv.Perm (Fin 5)) :
   obtain ⟨s, hs⟩ := exhaust p h
   exact ⟨lifts s, lift_preserves s, hs⟩
 
-private theorem card_induced : Nat.card (Equiv.Perm.inducedOn fiveLeafNetwork.Adj fiveLeaves) = 8 := by
+set_option maxRecDepth 4096 in
+private theorem card_induced :
+    Nat.card (Equiv.Perm.inducedOn fiveLeafNetwork.Adj fiveLeaves) = 8 := by
   rw [Nat.card_congr (Equiv.subtypeEquivRight induced_iff), Nat.card_eq_fintype_card]
   decide
 
@@ -201,8 +215,9 @@ theorem fiveLeaf_labelling_counterexample :
     Nat.card ((Equiv.Perm (Fin 5)) ⧸ Equiv.Perm.inducedOn fiveLeafNetwork.Adj fiveLeaves) = 15 ∧
     ∀ sites : Finset (Finset (Fin 15)), (∀ s ∈ sites, EntranceSite fiveLeafNetwork 0 s) →
       sites.card ≤ 2 ∧ (30 : ℚ) ≤ (Nat.factorial 5 : ℚ) / 2 ^ sites.card := by
-  refine ⟨example_binary, by decide, by intro i j h; exact Fin.ext (by simpa [fiveLeaves] using congrArg Fin.val h),
-    by decide, ?_, ?_⟩
+  refine ⟨example_binary, by decide, ?_, by decide, ?_, ?_⟩
+  · intro i j h
+    exact Fin.ext (by simpa [fiveLeaves] using congrArg Fin.val h)
   · have h := Equiv.Perm.card_labellings_mul_card_inducedOn fiveLeafNetwork.Adj fiveLeaves
     rw [card_induced] at h
     norm_num [Nat.factorial] at h
