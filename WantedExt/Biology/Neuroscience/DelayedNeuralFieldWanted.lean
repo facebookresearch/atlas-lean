@@ -120,12 +120,22 @@ end LinearizedField
 delayed connectivity read at `λ` on the exponential histories with compact and holomorphic
 values, the generator as the derivative on the histories that satisfy the equation at `0`, the
 semigroup it generates, and the semiflow of the nonlinear equation, stationary at `V_f`, whose
-linearization there is the semigroup. -/
+linearization there is the semigroup.
+
+Each leak rate is an eigenvalue of infinite multiplicity, as it is for the field equation of
+the source, where `E = L²(Ω, ℝ^p)` and `L₀` acts pointwise: without that, the leak spectrum is
+carried by the characteristic values and the first two parts of the theorem below fail.
+
+The remainder of the linearization is small uniformly over bounded times, which is what the
+variation-of-constants estimate of the source gives; the semiflow is otherwise free data here,
+and a remainder small only at each fixed time would not support the nonlinear conclusion. -/
 structure LinearizedField.Valid (F : LinearizedField E) : Prop where
   leak_pos : ∀ i, 0 < F.l i
   delay_pos : 0 < F.τm
   populations : 0 < F.p
   leak_spectrum : spectrum ℂ (-F.L₀) = (fun i => ((-F.l i : ℝ) : ℂ)) '' univ
+  leak_infinite : ∀ i, ¬ FiniteDimensional ℂ
+    (LinearMap.ker ((F.L₀ - (F.l i : ℂ) • (1 : E →L[ℂ] E)) : E →L[ℂ] E).toLinearMap)
   delayed : ∀ lam : ℂ, ∀ x : E, F.J lam x = F.L (expHistory F.τm lam x)
   compact : ∀ lam : ℂ, IsCompactOperator (F.J lam)
   analytic : ∀ x : E, AnalyticOn ℂ (fun lam => F.J lam x) univ
@@ -139,8 +149,8 @@ structure LinearizedField.Valid (F : LinearizedField E) : Prop where
   flow_zero : F.Φ 0 = id
   flow_add : ∀ s t : ℝ≥0, F.Φ (s + t) = F.Φ s ∘ F.Φ t
   stationary : ∀ t : ℝ≥0, F.Φ t F.Vf = F.Vf
-  linearization : ∀ t : ℝ≥0,
-    (fun φ => F.Φ t (F.Vf + φ) - F.Vf - F.T t φ) =o[𝓝 (0 : History F.τm E)] fun φ => φ
+  linearization : ∀ t₀ : ℝ≥0, ∀ ε > 0, ∃ δ > 0, ∀ t ≤ t₀, ∀ φ : History F.τm E,
+    ‖φ‖ < δ → ‖F.Φ t (F.Vf + φ) - F.Vf - F.T t φ‖ ≤ ε * ‖φ‖
 
 /-- **The spectrum of the generator of a delayed neural field** (Proposition 3.4 and
 Corollaries 3.5 and 3.7 of the source).
