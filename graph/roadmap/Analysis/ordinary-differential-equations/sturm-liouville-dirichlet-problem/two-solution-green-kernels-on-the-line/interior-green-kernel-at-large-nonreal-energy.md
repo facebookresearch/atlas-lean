@@ -1,0 +1,25 @@
+# Interior Green kernel at large nonreal energy
+
+Let $A$ be a separated self-adjoint realization of $-u''+qu$ in $L^2((a,b),dx)$ with real locally integrable potential $q$ and finite regular left endpoint $a$ ($q$ is integrable up to $a$). Let $G(z,x,y)$ be the canonical Green kernel of $(A-zI)^{-1}$, obtained from the left and right endpoint solutions. Fix $x,y\in(a,b)$ and $\varepsilon>0$. As $|z|\to\infty$ with $|\operatorname{Im}z|\ge\varepsilon|\operatorname{Re}z|$, set $\kappa=\sqrt{-z}$ with $\operatorname{Re}\kappa>0$. Then
+
+$$G(z,x,y)=\frac{e^{-\kappa|x-y|}}{2\kappa}\left(1+O(|z|^{-1/2})\right).$$
+
+The error is relative to the displayed kernel. On the diagonal the exponential is one. The estimate is at fixed interior points and does not claim uniformity up to an endpoint or along the positive real axis.
+
+## Depends on
+
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the shifted inverse uses the self-adjoint realization with separated endpoint data, not a coupling between endpoints.
+- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): the solutions and their first derivatives are locally absolutely continuous; the differential equation holds almost everywhere.
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): square integrability is with respect to ordinary Lebesgue measure because the Sturm–Liouville weight is one.
+
+## Proof depends on
+
+- [Wronskian](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): the two endpoint solutions give the canonical kernel divided by their constant Wronskian, with sign chosen for $(A-zI)^{-1}$. At the diagonal its value is the negative reciprocal of the sum of the two outward-oriented Weyl logarithmic derivatives. Their sector estimates give the factor $1/(2\kappa)$. Off diagonal the right-solution ratio supplies the exponential decay for $y\ge x$; the other order uses the interchanged variables.
+
+## Expansion
+
+Attach the canonical endpoint-product formula (Lemma 9.7, (9.28), pp. 224–225), the cut-point Weyl asymptotics of Lemma 9.19, (9.80), p. 239, and the right-solution comparison yielding the off-diagonal ratio in the proof of Corollary 9.20, p. 240.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=252), AMS Graduate Studies in Mathematics 157 (2014), §9.4, Corollary 9.20, (9.81), p. 240. The one-dimensional Schrödinger convention and square-root branch are fixed on p. 238; the cut-point Weyl estimate is Lemma 9.19, (9.80), p. 239. The kernel is the continuous endpoint-solution representative of Lemma 9.7, (9.28), pp. 224–225, not an arbitrary almost-everywhere representative.
