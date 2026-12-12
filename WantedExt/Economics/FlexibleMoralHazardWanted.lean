@@ -47,7 +47,7 @@ structure ContractModelData (X : Set ℝ≥0) where
   smoothCost : Prop
 
 /-- **Flexible moral hazard problem.** The agent chooses any Borel probability measure on
-a compact set of nonnegative outputs, at a nonnegative cost continuous for weak
+a nonempty compact set of nonnegative outputs, at a nonnegative cost continuous for weak
 convergence and convex under binary probability mixtures. Money utility is strictly
 increasing, continuous, unbounded above, and zero at zero; contracts are measurable bounded
 nonnegative wages. The defining equations specify U(μ, w) = ∫ u(w x) dμ − C μ, μ is w-IC
@@ -67,7 +67,7 @@ signed integral is a difference of integrals.
 
 Source: G. Georgiadis, D. Ravid and B. Szentes, “Flexible moral hazard problems”,
 Econometrica 92(2) (2024), 387–409, Section 2, https://doi.org/10.3982/ecta21383. -/
-def_wanted flexibleMoralHazard (X : Set ℝ≥0) (hX : IsCompact X)
+def_wanted flexibleMoralHazard (X : Set ℝ≥0) (hX : IsCompact X) (hXne : X.Nonempty)
     (C : ProbabilityMeasure X → ℝ≥0) (hCcontinuous : Continuous C)
     (hCconvex : ∀ (μ ν : ProbabilityMeasure X) (ε : unitInterval),
       (C (binaryMixture X μ ν ε) : ℝ) ≤

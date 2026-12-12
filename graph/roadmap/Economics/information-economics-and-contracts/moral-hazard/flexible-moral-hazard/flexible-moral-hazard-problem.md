@@ -1,6 +1,6 @@
 # Flexible moral hazard problem
 
-Let $X \subset \mathbb{R}_+$ be compact and let $\mathcal{M}$ be the set of Borel probability measures on $X$. An agent can produce any output distribution $\mu \in \mathcal{M}$ at cost $C(\mu)$, where $C : \mathcal{M} \to \mathbb{R}_+$ is weak\*-continuous and convex. His utility from money $u : \mathbb{R}_+ \to \mathbb{R}$ is strictly increasing, continuous and unbounded, with $u(0) = 0$. A *wage contract* is a measurable $w : X \to \mathbb{R}_+$ with $\sup w(X) < \infty$ (limited liability and boundedness); $\mathcal{W}$ is the set of contracts. Given $w$, choosing $\mu$ gives the agent
+Let $X \subset \mathbb{R}_+$ be a nonempty compact set and let $\mathcal{M}$ be the set of Borel probability measures on $X$. An agent can produce any output distribution $\mu \in \mathcal{M}$ at cost $C(\mu)$, where $C : \mathcal{M} \to \mathbb{R}_+$ is weak\*-continuous and convex. His utility from money $u : \mathbb{R}_+ \to \mathbb{R}$ is strictly increasing, continuous and unbounded, with $u(0) = 0$. A *wage contract* is a measurable $w : X \to \mathbb{R}_+$ with $\sup w(X) < \infty$ (limited liability and boundedness); $\mathcal{W}$ is the set of contracts. Given $w$, choosing $\mu$ gives the agent
 
 $$
 U(\mu, w) = \int_X u(w(x))\, \mu(dx) - C(\mu) .
@@ -17,9 +17,7 @@ $$
 \lim_{\epsilon \searrow 0} \frac{1}{\epsilon}\bigl(C(\mu + \epsilon(\mu' - \mu)) - C(\mu)\bigr) = \int_X c_\mu\, d(\mu' - \mu)
 $$
 
-for every $\mu' \in \mathcal{M}$. The derivative $c_\mu$ is determined up to an additive constant: if $c$ and $c'$ both qualify, then $\int_X (c - c')\, d(\mu' - \mu) = 0$ for all $\mu'$, and taking $\mu' = \delta_x$ shows that $c - c'$ is constant.
-
-Unlike the classical model, where effort moves output within a fixed parametric family, here the agent chooses the whole distribution, and the cost function encodes how hard each distribution is to produce.
+for every $\mu' \in \mathcal{M}$.
 
 ## Expansion
 
