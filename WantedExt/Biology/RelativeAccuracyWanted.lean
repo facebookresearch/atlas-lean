@@ -22,25 +22,59 @@ open scoped BigOperators
 
 noncomputable section
 
-/-- A minor-allele count on the population-specific standardized scale. -/
+/-- **Standardized genotype.** For a minor-allele frequency $p$ and a minor-allele count $x$, the
+value $(x - 2p)/\sqrt{2p(1-p)}$. When $2p(1-p) \le 0$, that is, when $p \notin (0, 1)$, the
+square root is taken to be $0$ and so is the quotient. -/
 def standardizedGenotype (p x : ℝ) : ℝ :=
   (x - 2 * p) / Real.sqrt (2 * p * (1 - p))
 
-/-- Covariance matrix of one pair of standardized causal effects.
-Population indices `0, 1` represent populations `1, 2` in the source. -/
+/-- **Covariance matrix of a pair of causal effects.** For a number $M_C$ of causal variants,
+reals $h_0, h_1$ and a real $\rho$, the $2 \times 2$ matrix whose entry $(l, m)$ is $h_l^2/M_C$
+when $l = m$ and $\rho\,h_l h_m/M_C$ when $l \ne m$. The indices $0, 1$ stand for the source's
+populations $1, 2$. When $M_C = 0$, every entry is $0$. -/
 def effectCovariance (MC : ℕ) (h : Fin 2 → ℝ) (ρ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   fun l m => (if l = m then h l ^ 2 else ρ * h l * h m) / MC
 
-/-- The LD and allele-frequency factor in the ratio of expected score–trait covariances. -/
+/-- **Tagging ratio.** For $M_C$ causal variants and $M_T$ score SNPs, minor-allele frequencies
+$p_{k,l}$ of the score SNPs and LD correlations $r_{jk,l}$ between causal variant $j$ and score
+SNP $k$ in population $l$, the quotient
+
+$$\frac{\sum_{k} \sqrt{p_{k,1}(1-p_{k,1}) / \bigl(p_{k,0}(1-p_{k,0})\bigr)}\;
+\sum_{j} r_{jk,0}\, r_{jk,1}}{\sum_{k} \sum_{j} r_{jk,0}^2},$$
+
+with $j$ ranging over the $M_C$ causal variants and $k$ over the $M_T$ score SNPs. The indices
+$0, 1$ stand for the source's populations $1, 2$. A quotient by $0$ is taken to be $0$, inside
+the square root as well as for the whole ratio, and the square root of a negative number is
+taken to be $0$. -/
 def taggingRatio (MC MT : ℕ) (p : Fin MT → Fin 2 → ℝ)
     (r : Fin MC → Fin MT → Fin 2 → ℝ) : ℝ :=
   (∑ k, Real.sqrt (p k 1 * (1 - p k 1) / (p k 0 * (1 - p k 0))) *
     (∑ j, r j k 0 * r j k 1)) / (∑ k, ∑ j, r j k 0 ^ 2)
 
-/-- The idealized additive model, with an effect law separate from the genotype laws.
-The shared causal index allows an effect to vanish in either population. `h l` is the
-nonnegative square root of heritability. Selection of score SNPs is treated as fixed context;
-score SNPs have exactly zero pairwise LD in this idealization. -/
+/-- **The two-population additive model.** For $M_C > 0$ causal variants and $M_T > 0$ score
+SNPs, populations indexed by $l \in \{0, 1\}$ (the source's populations $1, 2$), the data are:
+
+* a probability measure $\mu$ on a space $\Omega$ of effect draws and, for $j < M_C$, effects
+  $\beta_j = (\beta_{j,0}, \beta_{j,1}) \colon \Omega \to \mathbb{R}^2$ that are independent
+  across $j$, square integrable in each coordinate, and each with the centered bivariate normal
+  law whose covariance matrix (`effectCovariance`) has entries $h_l^2/M_C$ on the diagonal and
+  $\rho\,h_0 h_1/M_C$ off it, a matrix assumed positive semidefinite;
+* reals $h_0, h_1$ with $0 \le h_l$, $h_l^2 \le 1$ and $h_0 > 0$, and a real $\rho$ with
+  $-1 \le \rho \le 1$;
+* for each population $l$, a probability measure $\nu_l$ on a space $\Xi$ of individuals;
+* minor-allele frequencies $p_{k,l}$ of the score SNPs and $p^{(c)}_{j,l}$ of the causal
+  variants, each in $(0, 1/2]$;
+* minor-allele counts $x_{j,l} \colon \Xi \to \mathbb{R}$ of the causal variants and
+  $d_{k,l} \colon \Xi \to \mathbb{R}$ of the score SNPs that, under $\nu_l$, lie in
+  $\{0, 1, 2\}$ almost surely, are square integrable, and have means $2p^{(c)}_{j,l}$ and
+  $2p_{k,l}$ and variances $2p^{(c)}_{j,l}(1-p^{(c)}_{j,l})$ and $2p_{k,l}(1-p_{k,l})$;
+* residuals $e_l \colon \Xi \to \mathbb{R}$, square integrable under $\nu_l$, with covariance
+  $0$ with every $x_{j,l}$ and every $d_{k,l}$ and with variance $1 - h_l^2$;
+* LD correlations $r_{jk,l}$, each equal to the covariance under $\nu_l$ of the standardized
+  genotypes (`standardizedGenotype`) of causal variant $j$ and score SNP $k$;
+
+such that, in each population, the standardized genotypes of two distinct score SNPs have
+covariance $0$ under $\nu_l$, and $\sum_k \sum_j r_{jk,0}^2 > 0$. -/
 structure Model (Ω Ξ : Type*) [MeasurableSpace Ω] [MeasurableSpace Ξ] (MC MT : ℕ) where
   causalCount_pos : 0 < MC
   scoreCount_pos : 0 < MT
@@ -86,37 +120,54 @@ structure Model (Ω Ξ : Type*) [MeasurableSpace Ω] [MeasurableSpace Ξ] (MC MT
       (fun ξ => standardizedGenotype (p k' l) (dosage k' l ξ)) (ν l) = 0
   taggingDenominator_pos : 0 < ∑ k, ∑ j, r j k 0 ^ 2
 
-/-- Population-1 marginal effects per allele, using the phenotype's own causal effects. -/
+/-- **Score weights.** For an effect draw $\omega$ and a score SNP $k$, the weight
+$w_k(\omega) = \bigl(\sum_j r_{jk,0}\,\beta_{j,0}(\omega)\bigr) / \sqrt{2p_{k,0}(1-p_{k,0})}$,
+with $j$ ranging over the causal variants, computed in population $0$ (the source's
+population $1$). -/
 def Model.weight {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {MC MT : ℕ} (D : Model Ω Ξ MC MT) (ω : Ω) (k : Fin MT) : ℝ :=
   (∑ j, D.r j k 0 * D.beta j ω 0) / Real.sqrt (2 * D.p k 0 * (1 - D.p k 0))
 
-/-- The additive genetic value at an effect draw. -/
+/-- **Genetic value.** For a population $l$, an effect draw $\omega$ and an individual $\xi$,
+the sum $g_l(\omega, \xi) = \sum_j \beta_{j,l}(\omega)\, z_{j,l}(\xi)$ over the causal variants,
+where $z_{j,l}(\xi) = (x_{j,l}(\xi) - 2p^{(c)}_{j,l})/\sqrt{2p^{(c)}_{j,l}(1-p^{(c)}_{j,l})}$ is
+the standardized genotype (`standardizedGenotype`). -/
 def Model.geneticValue {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {MC MT : ℕ} (D : Model Ω Ξ MC MT) (l : Fin 2) (ω : Ω) (ξ : Ξ) : ℝ :=
   ∑ j, D.beta j ω l * standardizedGenotype (D.pc j l) (D.x j l ξ)
 
-/-- The additive phenotype, including the non-genetic residual. -/
+/-- **Phenotype.** For a population $l$, an effect draw $\omega$ and an individual $\xi$, the value
+$y_l(\omega, \xi) = g_l(\omega, \xi) + e_l(\xi)$: the genetic value plus the residual. -/
 def Model.phenotype {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {MC MT : ℕ} (D : Model Ω Ξ MC MT) (l : Fin 2) (ω : Ω) (ξ : Ξ) : ℝ :=
   D.geneticValue l ω ξ + D.residual l ξ
 
-/-- The same population-1 weights applied to allele counts in either population. -/
+/-- **Polygenic score.** For a population $l$, an effect draw $\omega$ and an individual $\xi$,
+the value $S_l(\omega, \xi) = \sum_k w_k(\omega)\, d_{k,l}(\xi)$ over the score SNPs: the
+weights $w_k$ of population $0$ applied to the minor-allele counts of population $l$. -/
 def Model.score {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {MC MT : ℕ} (D : Model Ω Ξ MC MT) (l : Fin 2) (ω : Ω) (ξ : Ξ) : ℝ :=
   ∑ k, D.weight ω k * D.dosage k l ξ
 
-/-- Conditional score–phenotype covariance, with the effect draw held fixed. -/
+/-- **Score–phenotype covariance at a draw.** For a population $l$ and an effect draw $\omega$,
+the covariance under $\nu_l$ of $S_l(\omega, \cdot)$ and $y_l(\omega, \cdot)$, with $\omega$
+held fixed; its integrals are taken to be $0$ for non-integrable integrands. -/
 def Model.scoreCovariance {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {MC MT : ℕ} (D : Model Ω Ξ MC MT) (l : Fin 2) (ω : Ω) : ℝ :=
   covariance (D.score l ω) (D.phenotype l ω) (D.ν l)
 
-/-- Conditional score variance, with the effect draw held fixed. -/
+/-- **Score variance at a draw.** For a population $l$ and an effect draw $\omega$, the variance
+under $\nu_l$ of $S_l(\omega, \cdot)$, with $\omega$ held fixed, taken to be $0$ when it is
+infinite. -/
 def Model.scoreVariance {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {MC MT : ℕ} (D : Model Ω Ξ MC MT) (l : Fin 2) (ω : Ω) : ℝ :=
   variance (D.score l ω) (D.ν l)
 
-/-- Squared score–phenotype correlation at an effect draw. -/
+/-- **Squared score–phenotype correlation at a draw.** For a population $l$ and an effect draw
+$\omega$, the quotient $\operatorname{cov}(S_l, y_l)^2 /
+\bigl(\operatorname{var}(S_l)\operatorname{var}(y_l)\bigr)$ of the covariance and variances
+under $\nu_l$ at that draw (`scoreCovariance` and `scoreVariance`), taken to be $0$ when the
+denominator is $0$. -/
 def Model.accuracySq {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {MC MT : ℕ} (D : Model Ω Ξ MC MT) (l : Fin 2) (ω : Ω) : ℝ :=
   D.scoreCovariance l ω ^ 2 /
@@ -129,13 +180,10 @@ variance `1 - h l ^ 2`. Conditional phenotype variance is not required to be one
 Gaussian effect draw. The exact realized accuracy identity applies to any draw with unit
 phenotype variances, positive score variances and nonzero baseline covariance.
 
-Here `C l` is the expectation over effects of the conditional score–phenotype covariance,
-`V l` is the expected conditional score variance, and `A l = (C l)^2 / V l` is an accuracy
-proxy for the normalized model. The covariance ratio and the four-factor formula for
-`A 1 / A 0` are exact. Replacing realized covariances by their expectations is the source's
-approximation for realized accuracy: no equality or error bound for that replacement is
-asserted. In particular `(C l)^2` is the square of an expected covariance, not the expectation
-of its square, and `A l` is not the expectation of `accuracySq l`.
+Here `C l` is the expectation over effects of the conditional score–phenotype covariance, and
+`V l` is the expected conditional score variance. The covariance ratio is exact. Replacing
+realized covariances by their expectations is the source's approximation for realized accuracy:
+no equality or error bound for that replacement is asserted.
 
 Genome-wide significance and SNP selection specify the chosen fixed score panel, rather than
 free p-value inputs. The candidate-causal-SNP replacement in Eq. (2) is a heuristic and is
@@ -150,7 +198,6 @@ public theorem_wanted relativeAccuracyAcrossAncestries
     (D : Model Ω Ξ MC MT) :
     let C : Fin 2 → ℝ := fun l => ∫ ω, D.scoreCovariance l ω ∂D.μ
     let V : Fin 2 → ℝ := fun l => ∫ ω, D.scoreVariance l ω ∂D.μ
-    let A : Fin 2 → ℝ := fun l => C l ^ 2 / V l
     (∀ k ω, D.weight ω k =
       covariance (D.dosage k 0) (D.phenotype 0 ω) (D.ν 0) /
         variance (D.dosage k 0) (D.ν 0)) ∧
@@ -162,9 +209,7 @@ public theorem_wanted relativeAccuracyAcrossAncestries
       D.accuracySq 1 ω / D.accuracySq 0 ω =
         (D.scoreCovariance 1 ω / D.scoreCovariance 0 ω) ^ 2 *
           (D.scoreVariance 0 ω / D.scoreVariance 1 ω)) ∧
-    C 1 / C 0 = D.ρ * (D.h 1 / D.h 0) * taggingRatio MC MT D.p D.r ∧
-    A 1 / A 0 = D.ρ ^ 2 * (D.h 1 ^ 2 / D.h 0 ^ 2) *
-      taggingRatio MC MT D.p D.r ^ 2 * (V 0 / V 1)
+    C 1 / C 0 = D.ρ * (D.h 1 / D.h 0) * taggingRatio MC MT D.p D.r
 
 end
 
