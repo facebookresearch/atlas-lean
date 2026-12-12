@@ -29,6 +29,7 @@ $\tilde T_{k,\ell}$ and $\tilde N_{k,\ell}$ the leaf-labelled ones with $\ell$ l
 
 ## Main definitions
 
+* `inDegree`, `outDegree`: the numbers of parents and of children of a vertex;
 * `IsNetwork`, `IsTreeChild`, `IsNormal`: the three classes of networks, on a vertex type whose
   elements are the labels;
 * `reticulationCount`, `leafCount`: the numbers of reticulations and of leaves;
@@ -61,10 +62,9 @@ library may import `WantedExt`.
 
 namespace Domains.Biology.Phylogenetics.FewReticulationNetworkCounts
 
-open Classical in
-/-- The number of parents of a vertex of a finite directed graph. -/
-noncomputable def inDegree {V : Type*} [Fintype V] (G : Digraph V) (v : V) : ℕ :=
-  (G.parentsOf v).card
+/-- The number of parents of a vertex of a directed graph. -/
+noncomputable def inDegree {V : Type*} (G : Digraph V) (v : V) : ℕ :=
+  Nat.card {u : V // G.Adj u v}
 
 /-- The number of children of a vertex of a directed graph. -/
 noncomputable def outDegree {V : Type*} (G : Digraph V) (v : V) : ℕ :=
@@ -79,7 +79,7 @@ Adjacency is a relation, so there are no double edges.
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1 (the definition of a binary phylogenetic network, items (a)–(d)). -/
-def IsNetwork {V : Type*} [Fintype V] (G : Digraph V) (r : V) : Prop :=
+def IsNetwork {V : Type*} (G : Digraph V) (r : V) : Prop :=
   G.IsAcyclic ∧ (∀ v, Relation.ReflTransGen G.Adj r v) ∧
     inDegree G r = 0 ∧ outDegree G r = 2 ∧
     ∀ v, v ≠ r →
@@ -91,7 +91,7 @@ def IsNetwork {V : Type*} [Fintype V] (G : Digraph V) (r : V) : Prop :=
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1, item (d). -/
-def IsReticulation {V : Type*} [Fintype V] (G : Digraph V) (v : V) : Prop :=
+def IsReticulation {V : Type*} (G : Digraph V) (v : V) : Prop :=
   inDegree G v = 2
 
 /-- **A tree-child network.** A phylogenetic network in which no reticulation vertex is the
@@ -101,7 +101,7 @@ vertex; equivalently, every vertex with a child has a child that is not a reticu
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1 (tree-child networks, after Cardona, Rosselló and Valiente). -/
-def IsTreeChild {V : Type*} [Fintype V] (G : Digraph V) (r : V) : Prop :=
+def IsTreeChild {V : Type*} (G : Digraph V) (r : V) : Prop :=
   IsNetwork G r ∧ ∀ v, outDegree G v ≠ 0 → ∃ w, G.Adj v w ∧ ¬ IsReticulation G w
 
 /-- **A normal network.** A tree-child network in which no edge joins two vertices that a
@@ -110,7 +110,7 @@ directed path of length at least $2$ already joins.
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1 (normal networks, after Willson). -/
-def IsNormal {V : Type*} [Fintype V] (G : Digraph V) (r : V) : Prop :=
+def IsNormal {V : Type*} (G : Digraph V) (r : V) : Prop :=
   IsTreeChild G r ∧ ∀ u v w, G.Adj u v → G.Adj u w → Relation.TransGen G.Adj w v → False
 
 /-- **The number of reticulation vertices.**
@@ -118,7 +118,7 @@ def IsNormal {V : Type*} [Fintype V] (G : Digraph V) (r : V) : Prop :=
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1 (the notation $k$). -/
-noncomputable def reticulationCount {V : Type*} [Fintype V] (G : Digraph V) : ℕ :=
+noncomputable def reticulationCount {V : Type*} (G : Digraph V) : ℕ :=
   Nat.card {v : V // IsReticulation G v}
 
 /-- **The number of leaves.** The vertices with no outgoing edge.

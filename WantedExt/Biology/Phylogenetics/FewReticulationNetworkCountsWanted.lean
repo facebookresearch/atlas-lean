@@ -48,8 +48,9 @@ is a power of two. The exponent is not identified with the source's $f$ here.
   networks with few reticulation vertices: exact enumeration and corrections", Australasian
   Journal of Combinatorics 81 (2021), 257–282, <https://ajc.maths.uq.edu.au/v81.p257>;
   arXiv:2006.15784, <https://doi.org/10.48550/arXiv.2006.15784>, whose numbering is used here:
-  Eqs. (1)–(4) and Theorems 1 and 2 (the generating functions), Section 2 with Theorems 3 and 4
-  (the coefficients), and the Appendix with its Theorem and Corollary (the labelling).
+  Eqs. (3) and (5) with Theorems 1 and 2 (the generating functions), Eqs. (4) and (6) with
+  Theorems 3 and 4 of Section 2 (the coefficients), and the Appendix with its Theorem and
+  Corollary (the labelling).
 -/
 
 @[expose] public section
@@ -207,7 +208,7 @@ $$\tilde T_{k,\ell} = \frac{\ell!}{(2\ell + 2k - 1)!}\,T_{k,\,2\ell + 2k - 1}, \
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1, the displays following Eq. (4) and Eq. (6). -/
-theorem_wanted leafLabelledCount_eq (k ℓ : ℕ) (hk : 1 ≤ k) (hℓ : 1 ≤ ℓ) :
+theorem_wanted leafLabelledCount_eq (k ℓ : ℕ) :
     (leafLabelledTreeChildCount k ℓ : ℚ) =
       (ℓ.factorial : ℚ) / ((2 * ℓ + 2 * k - 1).factorial : ℚ) *
         (vertexLabelledTreeChildCount k (2 * ℓ + 2 * k - 1) : ℚ) ∧
@@ -232,37 +233,49 @@ theorem_wanted leafLabelledTreeChildCount_one (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
         ((ℓ : ℚ) / 2 ^ ℓ * ((2 * ℓ).choose ℓ : ℚ) - 2 ^ (ℓ - 1)) ∧
       leafLabelledTreeChildCount 1 3 = 21
 
-/-! ### Labelling the leaves -/
+/-! ### Labelling the leaves
 
-/-- **The leaf labellings of a network** (Fuchs, Gittenberger and Mansouri, Appendix). For a
-network with $\ell$ labelled leaves, the number of leaf-labelled networks its relabellings give,
-times the number of permutations of the labels that leave it unchanged, is $\ell!$, and that
-second number is a power of two. The source states the two together as: a network with $\ell$
-leaves and $f$ independent vertices and independent pairs of vertices has exactly
-$\ell!\,2^{-f}$ distinct leaf labellings. Its $f$ counts symmetries of drawings of the network,
-which this module does not formalize, so the exponent here is only required to exist.
+The source's labelling theorem counts the leaf labellings of a network as $\ell!\,2^{-f}$,
+where $f$ is the number of its independent vertices and independent pairs of vertices, notions
+it defines through drawings of the network and reflection about a symmetry line. That reading
+of a drawing is not formalized here, so the two statements below are the steps of its proof
+that stand without it: the orbit–stabilizer identity the source gets from Burnside's lemma,
+and that the stabilizer has two-power order. Neither states the source's theorem, whose
+exponent is $f$.
+-/
+
+/-- **Labellings against label symmetries** (Fuchs, Gittenberger and Mansouri, Appendix, the
+Burnside step). For a network with $\ell$ labelled leaves, the number of leaf-labelled networks
+its relabellings give, times the number of permutations of the labels that leave it unchanged,
+is $\ell!$; that second number, the order of the stabilizer, is a power of two. This is not the
+source's theorem, which identifies the exponent with the number $f$ of independent vertices and
+independent pairs of vertices.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
-Appendix, the Burnside argument ($|P(N)| = \ell!/|F(\tilde N)|$) and its Theorem
-($|F(\tilde N)| = 2^f$). -/
-theorem_wanted relabellings_mul_labelSymmetries {m ℓ : ℕ} (p : LeafLabelled m ℓ)
-    (hp : IsNetwork p.val.1 p.val.2.1) :
+Appendix, the Burnside identity $|P(N)| = \ell!/|F(\tilde N)|$ and the Theorem's
+$|F(\tilde N)| = 2^f$, of which the two-power order alone is stated here; the source does not
+state these two steps separately. -/
+theorem_wanted relabellings_mul_labelSymmetries {m ℓ : ℕ} (p : LeafLabelled m ℓ) :
     relabellings p * labelSymmetries p = ℓ.factorial ∧
       ∃ f : ℕ, labelSymmetries p = 2 ^ f
 
 /-- **Counts of a label-closed class have a power of two as denominator** (Fuchs, Gittenberger
 and Mansouri, Appendix, Corollary). Let $\mathcal C$ be a finite set of leaf-labelled networks
-with $\ell$ labelled leaves that is closed under relabelling the leaves along a permutation.
-Then $|\mathcal C|/\ell!$ is a fraction whose denominator is a power of two.
+with $\ell$ labelled leaves, closed under relabelling the leaves along a permutation and under
+isomorphisms fixing the root and the labels. Then the number of its isomorphism classes,
+divided by $\ell!$, is a fraction whose denominator is a power of two.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Appendix, Corollary. -/
 theorem_wanted exists_card_div_factorial_eq {m ℓ : ℕ} (C : Finset (LeafLabelled m ℓ))
     (hC : ∀ p ∈ C, IsNetwork p.val.1 p.val.2.1)
+    (hiso : ∀ p ∈ C, ∀ q : LeafLabelled m ℓ, LeafLabelledIso p q → q ∈ C)
     (hclosed : ∀ p ∈ C, ∀ π : Equiv.Perm (Fin ℓ), ∀ q : LeafLabelled m ℓ,
       q.val.1 = p.val.1 → q.val.2.1 = p.val.2.1 → q.val.2.2 = p.val.2.2 ∘ π → q ∈ C) :
-    ∃ (a j : ℕ), (C.card : ℚ) / (ℓ.factorial : ℚ) = (a : ℚ) / 2 ^ j
+    ∃ (a j : ℕ),
+      (Nat.card (Quot fun x y : {p : LeafLabelled m ℓ // p ∈ C} =>
+          LeafLabelledIso x.val y.val) : ℚ) / (ℓ.factorial : ℚ) = (a : ℚ) / 2 ^ j
 
 end WantedExt.Biology.Phylogenetics.FewReticulationNetworkCountsWanted
