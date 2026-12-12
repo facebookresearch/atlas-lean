@@ -499,14 +499,17 @@ can be attained at every step simultaneously for any prescribed $t\ge\sqrt d$ fo
 $m/t^2$ is an integer: there is a full-column-rank matrix of the same size with $\kappa=t$
 and a unit initial error attaining equality.
 
-Source: T. Strohmer and R. Vershynin, *A randomized Kaczmarz algorithm with exponential
-convergence*, [J. Fourier Anal. Appl. 15 (2009),
-262–278](https://doi.org/10.1007/s00041-008-9030-4); read in
-[arXiv:math/0702226v1](https://arxiv.org/pdf/math/0702226v1). See §1, (3), p. 3, for the
-condition-number comparison; §2, Algorithm 1 and Theorem 2, (5)–(9), pp. 4–6, for the
-independent-draw mean-square rate; and §3.2, p. 9, for repeated-row sharpness examples. The
-explicit pseudoinverse formulation, padded-diagonal construction, almost-sure exclusion of zero
-rows and one-column conclusion are derived here. -/
+Source: A. Zouzias and N. M. Freris, *Randomized Extended Kaczmarz for Solving Least Squares*,
+SIAM Journal on Matrix Analysis and Applications 34 (2013), 773–793,
+[DOI](https://doi.org/10.1137/120889897), read in
+[arXiv:1205.5770v3](https://arxiv.org/pdf/1205.5770v3), §3, (2), p. 3, and §3.2, Algorithm 2
+and Theorem 4, (3), p. 6. They give the squared-row-norm sampling rule and mean-square bound
+for a consistent real system initialized in the row space, which is the whole space when the
+columns are independent. The complex case, the formulation for arbitrary independent draws
+with the stated marginals, the almost-sure zero-row exclusion, the condition-number comparison,
+the one-column conclusion and the stated sharpness examples are proved here.
+See also T. Strohmer and R. Vershynin, *A randomized Kaczmarz algorithm with exponential
+convergence*, Journal of Fourier Analysis and Applications 15 (2009), 262–278. -/
 theorem randomized_kaczmarz_converges_in_expectation {n r : ℕ}
     (A : Matrix (Fin (n + 1 + r)) (Fin (n + 1)) 𝕜) (hA : LinearIndependent 𝕜 A.col)
     (x x₀ : V (n + 1)) :
