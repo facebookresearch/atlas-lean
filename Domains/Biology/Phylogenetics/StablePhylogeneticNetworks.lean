@@ -877,7 +877,8 @@ def threePairNetwork : Network (Fin 8) (Fin 3) :=
   Network.flat (Branching.ofForwardRows labels rows (by decide)) 0
 
 /-- The three-pair network on three taxa is binary, compressed and stable, but not tree-sibling.
-Its tree vertices have distinct nonempty child sets and its three reticulations lack tree siblings.
+Its non-leaf tree vertices have pairwise distinct child sets and its three reticulations lack
+tree siblings.
 Sources: Independent witness for Huber et al. (2016), assertion after Corollary 1,
 https://doi.org/10.1007/s00285-016-0993-5. -/
 theorem threePairNetwork_stable_not_treeSibling : ∃ h : threePairNetwork.Binary,
