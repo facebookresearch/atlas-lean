@@ -4,6 +4,7 @@ Relabelling and product constructions on labelled objects, exponential generatin
 
 - [Weak and standard labels on a finite structure](labelled-object.md)
 - [Labelled combinatorial class](labelled-class.md)
+- [Labelled atomic class](labelled-atomic-class.md)
 - [Exponential generating function of a labelled class](exponential-generating-function.md)
 - [Order-preserving reduction of labels](label-reduction.md)
 - [Order-preserving expansion of labels](label-expansion.md)

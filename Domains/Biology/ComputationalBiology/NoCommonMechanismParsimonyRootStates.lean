@@ -18,13 +18,13 @@ import Mathlib.Tactic.Positivity
 /-!
 # Maximum-likelihood and maximum-parsimony root-state estimates
 
-This module defines, for a graph whose vertices carry the taxa, a character $\chi$ with $r$
-states and a vertex $\rho$: the likelihood of a state $\alpha$ at $\rho$ in the fully symmetric
-model, the maximum-likelihood estimate of the state at $\rho$ (the states whose likelihood,
-maximized over the parameter box, is largest) and the maximum-parsimony estimate (the states
-taken at $\rho$ by the extensions of $\chi$ with the fewest changes). It proves the root-state
-comparison of Tuffley and Steel: for $r \ge 2$, at the root of a rooted phylogenetic tree, a leaf
-root included, the two estimates agree.
+This module defines, for a graph whose vertices carry the taxa, a character $\chi$ with $r$ states
+and a vertex $\rho$: the likelihood of a state $\alpha$ at $\rho$ in the fully symmetric model, the
+maximum-likelihood estimate of the state at $\rho$ (the states whose likelihood, maximized over the
+parameter box, is largest) and the maximum-parsimony estimate (the states taken at $\rho$ by the
+extensions of $\chi$ with the fewest changes). It proves, following Tuffley and Steel (1997), that
+for $r \ge 2$, at the root of a rooted phylogenetic tree, a leaf root included, the two estimates
+agree.
 
 ## Main results
 

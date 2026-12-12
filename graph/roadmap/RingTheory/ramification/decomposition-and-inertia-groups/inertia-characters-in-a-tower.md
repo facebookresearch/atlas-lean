@@ -26,15 +26,6 @@ and $e'$ and $e$ are $e(L/K)$ and $e(M/K)$, as $\mathfrak{m}_K \mathcal{O}_L = \
 $\mathfrak{m}_K \mathcal{O}_M = \mathfrak{m}_M^{e(M/K)}$
 ([The extended maximal ideal is a power of the maximal ideal](../ramification-index-and-inertia-degree/map-maximal-ideal-eq-pow-ramification-id.md)).
 
-As in the Stacks Project, restriction maps $G_0$ into $G'_0$ as the two groups are the kernels of the actions on the
-residue fields $k_L \supseteq k_M$. Choose uniformizers $\pi_L$ of $L$ and $\pi_M$ of $M$; then
-$\pi_M = c\,\pi_L^{e(L/K)/e(M/K)}$ for some unit $c$ of $\mathcal{O}_L$. For $s \in G_0$ write $s(\pi_L) = u\,\pi_L$ for a
-unit $u$ of $\mathcal{O}_L$ and $s(\pi_M) = b\,\pi_M$ for a unit $b$ of $\mathcal{O}_M$. Then
-
-$$b\,\pi_M = s(\pi_M) = s(c)\,u^{e(L/K)/e(M/K)}\,\pi_L^{e(L/K)/e(M/K)} = \frac{s(c)}{c}\,u^{e(L/K)/e(M/K)}\,\pi_M,$$
-
-and as $s \in G_0$, $b$ and $u^{e(L/K)/e(M/K)}$ have the same image in the residue field.
-
 ## Depends on
 
 - [Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for the inertia subgroups $G_0$ and $G'_0$
@@ -43,9 +34,9 @@ and as $s \in G_0$, $b$ and $u^{e(L/K)/e(M/K)}$ have the same image in the resid
 
 ## Proof depends on
 
-- [Residue Galois group as the quotient by inertia](../ramification-groups-in-the-lower-numbering/residue-galois-group-as-the-quotient-by-inertia.md), for $G_0$ and $G'_0$ the kernels of the actions of $\operatorname{Gal}(L/K)$ on $k_L$ and of $\operatorname{Gal}(M/K)$ on $k_M$, so that restriction maps $G_0$ into $G'_0$ and $s(c)/c$ has residue $1$
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, so that $\theta_0^{L/K}$ and $\theta_0^{M/K}$ may be computed with $\pi_L$ and $\pi_M$
-- [Additive valuations scale by the ramification index](../ramification-index-and-inertia-degree/add-val-algebra-map-eq-ramification-idx.md), applied to $\mathcal{O}_K \to \mathcal{O}_M$, $\mathcal{O}_K \to \mathcal{O}_L$ and $\mathcal{O}_M \to \mathcal{O}_L$, for $v_L(\pi_M) = e(L/K)/e(M/K)$
+- [Residue Galois group as the quotient by inertia](../ramification-groups-in-the-lower-numbering/residue-galois-group-as-the-quotient-by-inertia.md), for $G_0$ and $G'_0$ the kernels of the actions of $\operatorname{Gal}(L/K)$ on $k_L$ and of $\operatorname{Gal}(M/K)$ on $k_M$, so that restriction maps $G_0$ into $G'_0$ and $\sigma'(c')/c'$ has residue $1$
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, so that $\theta_0^{L/K}$ and $\theta_0^{M/K}$ may be computed with $\pi_L$ and $\pi$
+- [Additive valuations scale by the ramification index](../ramification-index-and-inertia-degree/add-val-algebra-map-eq-ramification-idx.md), applied to $\mathcal{O}_K \to \mathcal{O}_M$, $\mathcal{O}_K \to \mathcal{O}_L$ and $\mathcal{O}_M \to \mathcal{O}_L$, for $v_L(\pi) = e(L/K)/e(M/K)$
 - [The extended maximal ideal is a power of the maximal ideal](../ramification-index-and-inertia-degree/map-maximal-ideal-eq-pow-ramification-id.md), for the source's ramification indices $e'$ and $e$ as $e(L/K)$ and $e(M/K)$
 
 ## Sources

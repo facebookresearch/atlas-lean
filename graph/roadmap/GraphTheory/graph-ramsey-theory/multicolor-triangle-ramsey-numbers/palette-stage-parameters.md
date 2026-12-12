@@ -1,6 +1,6 @@
 # Palette stage parameters
 
-These parameters are stated as defined in OpenAI's ten-proofs formal development at revision 94bc0feb, which is unrefereed. For an alphabet size $H\ge2$, put
+OpenAI's unrefereed formal development defines these parameters as follows. For an alphabet size $H\ge2$, put
 
 $$
 w=\lceil 2H\log H\rceil,\qquad s=w(w+1)+1,\qquad a=\max\{2,\lceil\log H\rceil\}.
@@ -20,4 +20,4 @@ The recursive construction also takes $a$ as a free natural parameter with $a\ge
 
 ## Sources
 
-- [Claimed statement: `paletteLogWidth` and `paletteColourCount`, with `saturatedMatrixWidth` and `saturatedMatrixRows`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean#L1852-L2245)
+- OpenAI's ten-proofs formal development at revision 94bc0feb, unrefereed.

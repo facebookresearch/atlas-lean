@@ -37,7 +37,9 @@ $\ell = p$. The groups are finite by the finiteness theorem below.
   Chapter I, Theorem 2.8 ($\chi(G, M) = (R : mR)^{-1}$) with Lemmas 2.9–2.12.
 - H. Darmon, F. Diamond, R. Taylor, "Fermat's Last Theorem", 1995,
   <https://www.math.mcgill.ca/darmon/pub/Articles/Expository/05.DDT/paper.pdf>: Theorem 2.17 (d).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the formula for finite $\mathbb{Z}/\ell^r\mathbb{Z}$-modules as
   `Formalism.GaloisCohomology.LocalEulerCharK` and `ReciprocityTheory.Gal.LocalEulerChar`.
