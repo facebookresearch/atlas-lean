@@ -54,7 +54,7 @@ namespace WantedExt.Biology.Epidemiology.AnthraxScavengersWanted
 open Domains.Biology.Epidemiology.AnthraxScavengers
 
 /-- **Equilibria and thresholds of the zebra–carcass–scavenger anthrax model.** Let all eight
-rates `r, K, μ, a, ρ, α, b, d` be positive (`Params.Positive`), and write `m = μ / r`,
+parameters `r, K, μ, a, ρ, α, b, d` be positive (`Params.Positive`), and write `m = μ / r`,
 `R_Z = a K (1 - m) / ρ`, `R_J = a d / (b μ)`, `D(E₁) = b μ K (1 - m) / (ρ d)` and
 `D(E₃) = (b r / (a d)) (1 - ρ / (a K))`. A state is nonnegative when all four of its coordinates
 `(z, u, c, j)` are, and an equilibrium is a zero of `field P`. The case `m = 1` is in neither

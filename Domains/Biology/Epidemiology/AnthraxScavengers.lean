@@ -14,7 +14,8 @@ public import Mathlib.Data.Fin.VecNotation
 # Zebra–carcass–scavenger anthrax model
 
 Mackey and Kribs (2021) model living zebras `z`, carcasses `u` of zebras that died naturally,
-anthrax carcasses `c` and obligate scavengers `j`, with positive rates `r, K, μ, a, ρ, α, b, d`:
+anthrax carcasses `c` and obligate scavengers `j`, with positive parameters
+`r, K, μ, a, ρ, α, b, d`:
 
   `z' = r z (1 - z / K) - μ z - a c z`,
   `u' = μ z - ρ u - α j u`,
@@ -27,7 +28,7 @@ decompose or are eaten by scavengers, and scavengers reproduce on carcasses of e
 ## Main definitions
 
 * `State`, `Params`, `Params.Positive`: the state space `ℝ⁴` in the coordinates `(z, u, c, j)`,
-  the eight rates, and the standing assumption that they are all positive.
+  the eight parameters, and the standing assumption that they are all positive.
 * `field`: the right-hand side of the model.
 * `m`, `RZ`, `RJ`, `DE1`, `DE3`: the zebra death-to-birth ratio `m = μ / r`, the anthrax
   reproduction numbers without and with scavengers, and the scavenger demographic reproduction
@@ -81,7 +82,7 @@ structure Params where
 
 namespace Params
 
-/-- **Positive parameters.** All eight rates `r, K, μ, a, ρ, α, b, d` are positive.
+/-- **Positive parameters.** All eight parameters `r, K, μ, a, ρ, α, b, d` are positive.
 
 Source: Mackey and Kribs (2021), Section 2. -/
 structure Positive (P : Params) : Prop where
