@@ -137,7 +137,8 @@ numbering of the edges and any choice of `k` of the `2k` vertices, the probabili
 parallel update carries the `p`-corrupted clique back to the clique tends to `1` as `k → ∞`, and
 the family of clique networks has robustness index at least `p`.
 
-Source: Hillar and Tran, Theorem 1 and its proof in Section 5. -/
+Source: Hillar and Tran, Section 3 (the paragraph before Theorem 2) and Section 5 (proofs of
+Theorems 1, 2). -/
 theorem_wanted parallel_update_restores_corrupted_clique
     (p : ℝ) (hp0 : 0 ≤ p) (hp : p < 1 / 2)
     (ι : ∀ k : ℕ, Edge (2 * k) ≃ Fin ((2 * k).choose 2))
@@ -154,7 +155,7 @@ theorem_wanted parallel_update_restores_corrupted_clique
 /-- **Maximal robustness** (Theorem 2 of the source). For `0 < δ < 1/2` and
 `p(k) = 1/2 - k^(δ - 1/2)`, the clique networks on `n = binom(2k, 2)` neurons with
 `x = (3 + 2p(k)) / (4k(1 + 2p(k)))`, `y = 0` and `z = 1` store all cliques of size `k` with
-robustness index `1/2`, the largest possible.
+robustness index at least `1/2`, hence exactly `1/2`, the largest possible.
 
 Source: Hillar and Tran, Theorem 2 and its proof in Section 5. -/
 theorem_wanted maximal_robustness_index_of_clique_networks
@@ -176,7 +177,7 @@ theorem_wanted central_binomial_capacity_asymptotic :
 
 /-- **The minimum probability flow objective is convex** in the weights and thresholds.
 
-Source: Hillar and Tran, Section 3 (Eq. (6) and the discussion after it). -/
+Source: Hillar and Tran, Background, after Eq. (5). -/
 theorem_wanted mpf_convexOn (n : ℕ) (X : Finset (Fin n → Bool)) :
     ConvexOn ℝ univ fun TU : (Fin n → Fin n → ℝ) × (Fin n → ℝ) => mpf X TU.1 TU.2
 
@@ -184,7 +185,7 @@ theorem_wanted mpf_convexOn (n : ℕ) (X : Finset (Fin n → Bool)) :
 of attractors of some symmetric network, in the page's sense that every single-neuron update
 fixes them, exactly when the objective can be made arbitrarily small over symmetric networks.
 
-Source: Hillar and Tran, Section 3 (Eq. (6) and the discussion after it). -/
+Source: Hillar and Tran, Background, after Eq. (5). -/
 theorem_wanted mpf_small_iff_attractors (n : ℕ) (X : Finset (Fin n → Bool)) :
     (∃ T : Fin n → Fin n → ℝ, ∃ U : Fin n → ℝ, Matrix.IsSymm (Matrix.of T) ∧
         ∀ w ∈ X, StableHT T U w) ↔
@@ -196,7 +197,8 @@ subfamily `(x, 0, z)` with `z > 0` fixed, the objective of the set of all `k`-cl
 unique minimizer `x = 2z / (3k - 5)`, and those networks store all `k`-cliques with robustness
 index `1/4`.
 
-Source: Hillar and Tran, Theorem 2 and Section 5 (Proposition 1 and Corollary 1). -/
+Source: Hillar and Tran, Section 3 (Eq. (7) and Theorem 1) and Section 5 (Corollary 1, proofs
+of Theorems 1, 2). -/
 theorem_wanted sparse_minimizer_and_quarter_index
     (z : ℝ) (hz : 0 < z) (ι : ∀ j : ℕ, Edge (2 * j - 2) ≃ Fin ((2 * j - 2).choose 2)) :
     (∀ k : ℕ, 3 ≤ k →
@@ -213,7 +215,8 @@ theorem_wanted sparse_minimizer_and_quarter_index
 vertices the objective comes arbitrarily close to `0` over the three parameters `(x, y, z)` and
 attains no minimum.
 
-Source: Hillar and Tran, Section 5 (Proposition 1). -/
+Derived here from Eq. (6); the source does not state it (its sentence before Eq. (7) holds only
+on the sparse subfamily `y = 0`). -/
 theorem_wanted mpf_infimum_zero_no_minimizer
     (k : ℕ) (hk : 3 ≤ k) (ι : Edge (2 * k - 2) ≃ Fin ((2 * k - 2).choose 2)) :
     (∀ ε > 0, ∃ a b c : ℝ, mpf (cliqueFinset ι k) (weights ι a b)
