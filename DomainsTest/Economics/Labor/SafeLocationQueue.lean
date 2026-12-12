@@ -40,11 +40,21 @@ example : queueLow 1 0 (1 / 2) (1 / 2) = exp (-1) := by
 example : 0 < queueLow 1 0 (1 / 2) (1 / 2) :=
   queueLow_pos one_pos le_rfl (by norm_num) (by norm_num)
 
--- The derivative formula instantiated at `v = 1`, `g₁ = 0`, `g₂ = 1/2`, `r = 1/2`.
-example : HasDerivAt (planOutput 1 0 (1 / 2))
-    (1 * (-h (queueLow 1 0 (1 / 2) (1 / 2)) +
-      h (queueHigh 1 (1 / 2) (1 / 2)) * (1 - exp (-queueLow 1 0 (1 / 2) (1 / 2))))) (1 / 2) :=
-  hasDerivAt_planOutput one_pos (by norm_num) (by norm_num)
+-- A scaled fixture `v = 2`, `g₁ = 0`, `g₂ = 1`, `r = 1/2`: `μ₂ = 1` and `μ₁ = a = e^{−1}`, so with
+-- `b = e^{−a}` the derivative is `2 (−h(a) + h(1)(1 − b)) = 2a(3b − 2)`; dropping the factor `v`
+-- or flipping a sign would change it.
+example : HasDerivAt (planOutput 2 0 1)
+    (2 * exp (-1) * (3 * exp (-exp (-1)) - 2)) (1 / 2) := by
+  have hd := hasDerivAt_planOutput (g₁ := 0) (by norm_num : (0 : ℝ) < 2) (by norm_num : (0 : ℝ) < 1)
+    (by norm_num : (1 / 2 : ℝ) ∈ Ioo 0 1)
+  have h2 : queueHigh 2 1 (1 / 2) = 1 := by norm_num [queueHigh]
+  have h1 : queueLow 2 0 1 (1 / 2) = exp (-1) := by
+    rw [queueLow_eq (by norm_num) (by norm_num) (by norm_num : (1 / 2 : ℝ) ∈ Ioo 0 1), h2]
+    ring
+  rw [h1, h2] at hd
+  convert hd using 1
+  simp only [h]
+  ring
 
 -- At a critical point the queues are ordered; the hypothesis is the critical point itself.
 example {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hc : HasDerivAt (planOutput 1 0 (1 / 2)) 0 r) :

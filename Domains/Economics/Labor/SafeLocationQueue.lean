@@ -33,14 +33,16 @@ firms sits at location 2, the high queue is `μ₂ = g₂ / (v r)`, the low queu
 * `queueLow_lt_queueHigh`, `queueLow_lt_queueHigh_of_isLocalMax`: at every interior critical
   point, and so at every interior local maximum, `h(μ₁) = h(μ₂)(1 − e^{−μ₁})` and `μ₁ < μ₂`.
 
-The definitions restate those of `MathlibExt.Economics.TwoLocationPlanningWanted` concretely; the
-profit expressions are taken as given, as on the page.
+The definitions restate those of `MathlibExt.Economics.TwoLocationPlanningWanted` concretely on
+interior splits; at `μ₂ = 0` the offer-probability quotient is Lean's totalized `0`, not the
+source's `1`, which never matters here since `μ₂ > 0` on interior splits. The profit expressions are
+taken as given, as on the page.
 
 ## References
 
 * P. Kircher, "Efficiency of simultaneous search", Journal of Political Economy 117 (2009),
-  861–913, equations (2)–(5) and (7), Section III after (8), and Section IV, Proposition 3 with
-  the profits (27) and (29).
+  861–913: Eqs. (2)–(5); §III, the objective (7) and its queue substitutions, pp. 873–874, and
+  Eq. (8) with fn. 12, p. 874; §IV, Proposition 3 with the profits (27) and (29), p. 887.
 -/
 
 open Real Set Filter
@@ -51,26 +53,32 @@ namespace Domains.Economics.Labor.SafeLocationQueue
 /-- The marginal match probability `h(μ) = 1 − e^{−μ} − μ e^{−μ}`.
 
 Source: P. Kircher, "Efficiency of simultaneous search", Journal of Political Economy 117 (2009),
-861–913, just after equation (8), p. 874. -/
+861–913, §III, just after Eq. (8), p. 874. -/
 noncomputable def h (μ : ℝ) : ℝ := 1 - exp (-μ) - μ * exp (-μ)
 
 /-- The high queue `μ₂(r) = g₂ / (v r)` at location 2.
 
-Source: P. Kircher, Journal of Political Economy 117 (2009), equations (2)–(5). -/
+Source: P. Kircher, Journal of Political Economy 117 (2009), Eqs. (2)–(5) and the queue
+substitutions in §III, pp. 873–874. -/
 noncomputable def queueHigh (v g₂ r : ℝ) : ℝ := g₂ / (v * r)
 
 /-- The low queue `μ₁(r) = (g₁ + g₂ − g₂ p₂) / (v (1 − r))` at location 1, with
-`p₂ = (1 − e^{−μ₂}) / μ₂`.
+`p₂ = (1 − e^{−μ₂}) / μ₂`. At `μ₂ = 0` the quotient is Lean's totalized `0` (the convention of
+`MathlibExt.Economics.TwoLocationPlanningWanted.offerProbHigh`), whereas Kircher's Eq. (4) sets the
+offer probability to `1` there; on interior splits `μ₂ > 0`, so this does not affect any theorem
+below. Outside `0 < r < 1` the expression is not part of the planning problem.
 
-Source: P. Kircher, Journal of Political Economy 117 (2009), equations (2)–(5). -/
+Source: P. Kircher, Journal of Political Economy 117 (2009), Eqs. (2)–(5) and the queue
+substitutions in §III, pp. 873–874. -/
 noncomputable def queueLow (v g₁ g₂ r : ℝ) : ℝ :=
   (g₁ + g₂ - g₂ * ((1 - exp (-queueHigh v g₂ r)) / queueHigh v g₂ r)) / (v * (1 - r))
 
 /-- The planner's output
 `M̃(r) = (1 − r) v (1 − e^{−μ₁(r)}) + r v (1 − e^{−μ₂(r)})`.
 
-Source: P. Kircher, Journal of Political Economy 117 (2009), the objective in (7), restricted to
-interior splits `0 < r < 1`. -/
+Source: P. Kircher, Journal of Political Economy 117 (2009), §III, the objective in (7) and its
+queue substitutions, pp. 873–874, restricted to interior splits `0 < r < 1`; off that interval
+the expression is not part of the planning problem. -/
 noncomputable def planOutput (v g₁ g₂ r : ℝ) : ℝ :=
   (1 - r) * v * (1 - exp (-queueLow v g₁ g₂ r)) + r * v * (1 - exp (-queueHigh v g₂ r))
 
@@ -147,7 +155,7 @@ theorem queueLow_pos {v g₁ g₂ r : ℝ} (hv : 0 < v) (hg₁ : 0 ≤ g₁) (hg
 Derived here, by differentiation.
 
 Source: P. Kircher, "Efficiency of simultaneous search", Journal of Political Economy 117 (2009),
-861–913, Section III, the derivative of the objective (7) and the discussion after (8). -/
+861–913, §III, Eq. (8) and fn. 12, p. 874 (the derivative of the objective (7)). -/
 theorem hasDerivAt_planOutput {v g₁ g₂ r : ℝ} (hv : 0 < v) (hg₂ : 0 < g₂)
     (hr : r ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (planOutput v g₁ g₂)
@@ -189,14 +197,14 @@ theorem hasDerivAt_planOutput {v g₁ g₂ r : ℝ} (hv : 0 < v) (hg₂ : 0 < g�
 
 /-- The profit `P₁ = h(μ₁)` of a firm at location 1 (single and low applications).
 
-Source: P. Kircher, Journal of Political Economy 117 (2009), Section IV, the profit (27) of
-low-wage firms, taken as given. -/
+Source: P. Kircher, Journal of Political Economy 117 (2009), §IV, the profit (27) of low-wage
+firms, p. 887, taken as given. -/
 noncomputable def profitLow (v g₁ g₂ r : ℝ) : ℝ := h (queueLow v g₁ g₂ r)
 
 /-- The profit `P₂ = h(μ₂)(1 − e^{−μ₁})` of a firm at location 2.
 
-Source: P. Kircher, Journal of Political Economy 117 (2009), Section IV, the profit (29) of
-high-wage firms, taken as given. -/
+Source: P. Kircher, Journal of Political Economy 117 (2009), §IV, the profit (29) of high-wage
+firms, p. 887, taken as given. -/
 noncomputable def profitHigh (v g₁ g₂ r : ℝ) : ℝ :=
   h (queueHigh v g₂ r) * (1 - exp (-queueLow v g₁ g₂ r))
 
@@ -206,8 +214,8 @@ critical point of `M̃` exactly when `h(μ₁) = h(μ₂)(1 − e^{−μ₁})`, 
 Derived here, from `hasDerivAt_planOutput`.
 
 Source: P. Kircher, "Efficiency of simultaneous search", Journal of Political Economy 117 (2009),
-861–913, Section III, the discussion after (8), and Section IV, Proposition 3 with the profits
-(27) and (29). -/
+861–913, §III, Eq. (8) and fn. 12, p. 874, and §IV, Proposition 3 with the profits (27) and
+(29), p. 887. -/
 theorem hasDerivAt_zero_iff {v g₁ g₂ r : ℝ} (hv : 0 < v) (hg₂ : 0 < g₂)
     (hr : r ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (planOutput v g₁ g₂) 0 r ↔ profitLow v g₁ g₂ r = profitHigh v g₁ g₂ r := by
@@ -234,8 +242,8 @@ theorem hasDerivAt_zero_iff {v g₁ g₂ r : ℝ} (hv : 0 < v) (hg₂ : 0 < g₂
 Derived here: `h` is strictly increasing, `h(μ₂) > 0` and `0 < 1 − e^{−μ₁} < 1`.
 
 Source: P. Kircher, "Efficiency of simultaneous search", Journal of Political Economy 117 (2009),
-861–913, Section III, the discussion after (8), and Section IV, Proposition 3 with the profits
-(27) and (29). -/
+861–913, §III, Eq. (8) and fn. 12, p. 874, and §IV, Proposition 3 with the profits (27) and
+(29), p. 887. -/
 theorem queueLow_lt_queueHigh {v g₁ g₂ r : ℝ} (hv : 0 < v) (hg₁ : 0 ≤ g₁) (hg₂ : 0 < g₂)
     (hr : r ∈ Ioo (0 : ℝ) 1) (hcrit : HasDerivAt (planOutput v g₁ g₂) 0 r) :
     h (queueLow v g₁ g₂ r) = h (queueHigh v g₂ r) * (1 - exp (-queueLow v g₁ g₂ r)) ∧
@@ -262,8 +270,8 @@ local maximum of `M̃`, then `h(μ₁) = h(μ₂)(1 − e^{−μ₁})` and `μ�
 Derived here, by Fermat's theorem.
 
 Source: P. Kircher, "Efficiency of simultaneous search", Journal of Political Economy 117 (2009),
-861–913, Section III, the discussion after (8), and Section IV, Proposition 3 with the profits
-(27) and (29). -/
+861–913, §III, Eq. (8) and fn. 12, p. 874, and §IV, Proposition 3 with the profits (27) and
+(29), p. 887. -/
 theorem queueLow_lt_queueHigh_of_isLocalMax {v g₁ g₂ r : ℝ} (hv : 0 < v) (hg₁ : 0 ≤ g₁)
     (hg₂ : 0 < g₂) (hr : r ∈ Ioo (0 : ℝ) 1) (hmax : IsLocalMax (planOutput v g₁ g₂) r) :
     h (queueLow v g₁ g₂ r) = h (queueHigh v g₂ r) * (1 - exp (-queueLow v g₁ g₂ r)) ∧
