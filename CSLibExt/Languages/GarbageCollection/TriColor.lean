@@ -118,7 +118,7 @@ Together with `OnFreeList`, this makes NIL and the graph-derived free nodes reac
 special roots. -/
 def WellFormed {Addr : Type*} (s : TriColorState Addr) : Prop :=
   s.heap.IsRoot s.nil ∧ s.nil ∉ s.freeRoots ∧
-    (∀ r, r ∈ s.freeRoots → s.heap.IsRoot r) ∧
+    (∀ r, r ∈ s.freeRoots → s.heap.IsRoot r) ∧ ReachableFromFreeRoot s s.nil ∧
     ∀ b, s.heap.PointsTo s.nil b ↔ b = s.nil
 
 /-- Every allocated cell is white. -/
@@ -209,9 +209,10 @@ def MutatorStep {Addr : Type*} (before after : TriColorState Addr)
     after.lastMutatorEdge = some (source, newTarget)
 
 /-- Appending a white allocated node to the graph-derived free list. The resulting state is
-well-formed, the node is free, and every node reached by a nonempty path from it is NIL or free.
-Edges out of ordinary live nodes are unchanged; only the appended node, existing free nodes, and
-free-list special roots may have their outgoing edges redirected to link the node into the list. -/
+well-formed, its free list is exactly the previous free list plus the node, and every node reached
+by a nonempty path from the appended node is NIL or free. Edges out of ordinary live nodes are
+unchanged; only the appended node, existing free nodes, and free-list special roots may have their
+outgoing edges redirected to link the node into the list. -/
 def AppendStep {Addr : Type*} (before after : TriColorState Addr) (node : Addr) : Prop :=
   WellFormed before ∧ WellFormed after ∧
     node ∈ before.heap.cells ∧ before.color node = .white ∧
@@ -219,6 +220,7 @@ def AppendStep {Addr : Type*} (before after : TriColorState Addr) (node : Addr) 
     after.freeRoots = before.freeRoots ∧ after.nil = before.nil ∧
     after.color = before.color ∧ after.lastMutatorEdge = before.lastMutatorEdge ∧
     OnFreeList after node ∧
+    (∀ a, OnFreeList after a ↔ OnFreeList before a ∨ a = node) ∧
     (∀ b, Relation.TransGen after.heap.PointsTo node b →
       b = after.nil ∨ OnFreeList after b) ∧
     ∀ a b, a ≠ node → ¬OnFreeList before a → a ∉ before.freeRoots →

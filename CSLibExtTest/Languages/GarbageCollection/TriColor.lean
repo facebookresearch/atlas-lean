@@ -298,11 +298,13 @@ private def appendBad : TriColorState Nat where
 
 private theorem appendBefore_wellFormed : WellFormed appendBefore := by
   refine ⟨(appendBefore_isRoot_iff 0).mpr (Or.inl rfl), by simp [appendBefore, freeRoots],
-    ?_, ?_⟩
+    ?_, ?_, ?_⟩
   · intro r hr
     have hr1 : r = 1 := by simpa [appendBefore, freeRoots] using hr
     subst r
     exact (appendBefore_isRoot_iff 1).mpr (Or.inr (Or.inl rfl))
+  · exact ⟨1, by simp [appendBefore, freeRoots],
+      .single ((appendBefore_pointsTo_iff 1 0).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)))⟩
   · intro b
     change appendBeforeHeap.PointsTo 0 b ↔ b = 0
     rw [appendBefore_pointsTo_iff]
@@ -310,22 +312,29 @@ private theorem appendBefore_wellFormed : WellFormed appendBefore := by
 
 private theorem appendAfter_wellFormed : WellFormed appendAfter := by
   refine ⟨(appendAfter_isRoot_iff 0).mpr (Or.inl rfl), by simp [appendAfter, freeRoots],
-    ?_, ?_⟩
+    ?_, ?_, ?_⟩
   · intro r hr
     have hr1 : r = 1 := by simpa [appendAfter, freeRoots] using hr
     subst r
     exact (appendAfter_isRoot_iff 1).mpr (Or.inr (Or.inl rfl))
+  · exact ⟨1, by simp [appendAfter, freeRoots],
+      (ReflTransGen.single ((appendAfter_pointsTo_iff 1 4).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)))).tail
+        ((appendAfter_pointsTo_iff 4 0).mpr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))⟩
   · intro b
     change appendAfterHeap.PointsTo 0 b ↔ b = 0
     rw [appendAfter_pointsTo_iff]
     aesop
 
 private theorem appendBad_wellFormed : WellFormed appendBad := by
-  refine ⟨(appendBad_isRoot_iff 0).mpr (Or.inl rfl), by simp [appendBad, freeRoots], ?_, ?_⟩
+  refine ⟨(appendBad_isRoot_iff 0).mpr (Or.inl rfl), by simp [appendBad, freeRoots],
+    ?_, ?_, ?_⟩
   · intro r hr
     have hr1 : r = 1 := by simpa [appendBad, freeRoots] using hr
     subst r
     exact (appendBad_isRoot_iff 1).mpr (Or.inr (Or.inl rfl))
+  · exact ⟨1, by simp [appendBad, freeRoots],
+      (ReflTransGen.single ((appendBad_pointsTo_iff 1 4).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)))).tail
+        ((appendBad_pointsTo_iff 4 0).mpr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))⟩
   · intro b
     change appendBadHeap.PointsTo 0 b ↔ b = 0
     rw [appendBad_pointsTo_iff]
@@ -384,6 +393,51 @@ private theorem appendBefore_two_not_free : ¬OnFreeList appendBefore 2 := by
   | tail _ edge =>
       rcases (appendBefore_pointsTo_iff _ 2).mp edge with h | h | h <;> omega
 
+private theorem appendBefore_freeReachable_cases (a : Nat)
+    (h : ReachableFromFreeRoot appendBefore a) : a = 1 ∨ a = 0 := by
+  obtain ⟨r, hr, path⟩ := h
+  have hr1 : r = 1 := by simpa [appendBefore, freeRoots] using hr
+  subst r
+  induction path with
+  | refl => exact Or.inl rfl
+  | tail path edge ih =>
+      rcases ih with rfl | rfl <;>
+        rcases (appendBefore_pointsTo_iff _ _).mp edge with h | h | h <;> omega
+
+private theorem appendAfter_freeReachable_cases (a : Nat)
+    (h : ReachableFromFreeRoot appendAfter a) : a = 1 ∨ a = 4 ∨ a = 0 := by
+  obtain ⟨r, hr, path⟩ := h
+  have hr1 : r = 1 := by simpa [appendAfter, freeRoots] using hr
+  subst r
+  induction path with
+  | refl => exact Or.inl rfl
+  | tail path edge ih =>
+      rcases ih with rfl | rfl | rfl <;>
+        rcases (appendAfter_pointsTo_iff _ _).mp edge with h | h | h | h <;> omega
+
+private theorem appendBefore_onFree_iff (a : Nat) : OnFreeList appendBefore a ↔ False := by
+  constructor
+  · rintro ⟨hreach, hnil, hroot⟩
+    rcases appendBefore_freeReachable_cases a hreach with rfl | rfl
+    · exact hroot (by simp [appendBefore, freeRoots])
+    · exact hnil rfl
+  · exact False.elim
+
+private theorem appendAfter_onFree_iff (a : Nat) : OnFreeList appendAfter a ↔ a = 4 := by
+  constructor
+  · rintro ⟨hreach, hnil, hroot⟩
+    rcases appendAfter_freeReachable_cases a hreach with rfl | rfl | rfl
+    · exact (hroot (by simp [appendAfter, freeRoots])).elim
+    · rfl
+    · exact (hnil rfl).elim
+  · rintro rfl
+    exact appendAfter_four_free
+
+private theorem append_free_delta (a : Nat) :
+    OnFreeList appendAfter a ↔ OnFreeList appendBefore a ∨ a = 4 := by
+  rw [appendAfter_onFree_iff, appendBefore_onFree_iff]
+  simp
+
 private theorem append_descendants (b : Nat)
     (path : Relation.TransGen appendAfter.heap.PointsTo 4 b) :
     b = appendAfter.nil ∨ OnFreeList appendAfter b := by
@@ -411,7 +465,7 @@ private theorem append_other_edges (a b : Nat) (ha4 : a ≠ 4) (haFree : ¬OnFre
 private theorem append_four : AppendStep appendBefore appendAfter 4 := by
   refine ⟨appendBefore_wellFormed, appendAfter_wellFormed, by decide, rfl,
     ⟨rfl, fun _ => Iff.rfl⟩, rfl, rfl, rfl, rfl, appendAfter_four_free,
-    append_descendants, append_other_edges⟩
+    append_free_delta, append_descendants, append_other_edges⟩
 
 /-- Appending the white garbage node `4` links it from the free root and leaves only NIL reachable
 from it. -/
@@ -423,13 +477,127 @@ example : OnFreeList appendAfter 4 := appendAfter_four_free
 /-- An alleged append that also rewires the ordinary live edge `2 → 3` is rejected. -/
 example : ¬AppendStep appendBefore appendBad 4 := by
   intro h
-  rcases h with ⟨-, -, -, -, -, -, -, -, -, -, -, hOther⟩
+  rcases h with ⟨-, -, -, -, -, -, -, -, -, -, -, -, hOther⟩
   have hKeep := hOther 2 3 (by decide) appendBefore_two_not_free (by
     simp [appendBefore, freeRoots])
   have h23 : appendBefore.heap.PointsTo 2 3 :=
     (appendBefore_pointsTo_iff 2 3).mpr (Or.inr (Or.inr ⟨rfl, rfl⟩))
   have hBad := hKeep.mpr h23
   rcases (appendBad_pointsTo_iff 2 3).mp hBad with h | h | h | h <;> omega
+
+/-! ### Free-list delta regressions -/
+
+private abbrev appendLinkEdge (a b : Nat) : Prop :=
+  appendAfterEdge a b ∨ (a = 1 ∧ b = 3)
+
+private def appendLinkHeap : HeapGraph Nat :=
+  ⟨appendCells, ⟨fun a b => appendLinkEdge a.val b.val⟩, {a | appendRoots a.val}⟩
+
+private theorem appendLink_pointsTo_iff (a b : Nat) :
+    appendLinkHeap.PointsTo a b ↔ appendLinkEdge a b := by
+  constructor
+  · rintro ⟨_, _, h⟩
+    exact h
+  · intro h
+    rcases h with h | ⟨rfl, rfl⟩
+    · rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact ⟨by decide, by decide, Or.inl (Or.inl ⟨rfl, rfl⟩)⟩
+      · exact ⟨by decide, by decide, Or.inl (Or.inr (Or.inl ⟨rfl, rfl⟩))⟩
+      · exact ⟨by decide, by decide, Or.inl (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))⟩
+      · exact ⟨by decide, by decide, Or.inl (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)))⟩
+    · exact ⟨by decide, by decide, Or.inr ⟨rfl, rfl⟩⟩
+
+private def appendLink : TriColorState Nat where
+  heap := appendLinkHeap
+  color := fun _ => .white
+  freeRoots := freeRoots
+  nil := 0
+  lastMutatorEdge := none
+
+private theorem appendLink_wellFormed : WellFormed appendLink := by
+  refine ⟨⟨by decide, Or.inl rfl⟩, by simp [appendLink, freeRoots], ?_, ?_, ?_⟩
+  · intro r hr
+    have hr1 : r = 1 := by simpa [appendLink, freeRoots] using hr
+    subst r
+    exact ⟨by decide, Or.inr (Or.inl rfl)⟩
+  · exact ⟨1, by simp [appendLink, freeRoots],
+      (ReflTransGen.single ((appendLink_pointsTo_iff 1 4).mpr
+        (Or.inl (Or.inr (Or.inl ⟨rfl, rfl⟩))))).tail
+        ((appendLink_pointsTo_iff 4 0).mpr
+          (Or.inl (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))))⟩
+  · intro b
+    change appendLinkHeap.PointsTo 0 b ↔ b = 0
+    rw [appendLink_pointsTo_iff]
+    aesop
+
+private theorem appendLink_three_free : OnFreeList appendLink 3 := by
+  refine ⟨⟨1, by simp [appendLink, freeRoots], ?_⟩, by decide,
+    by simp [appendLink, freeRoots]⟩
+  exact .single ((appendLink_pointsTo_iff 1 3).mpr (Or.inr ⟨rfl, rfl⟩))
+
+/-- An append that also links a live data node into the free list is rejected, even though the
+resulting state is well-formed. -/
+example : WellFormed appendLink ∧ ¬AppendStep appendBefore appendLink 4 := by
+  refine ⟨appendLink_wellFormed, ?_⟩
+  intro h
+  rcases h with ⟨-, -, -, -, -, -, -, -, -, -, hDelta, -, -⟩
+  rcases (hDelta 3).mp appendLink_three_free with hOld | hEq
+  · exact (appendBefore_onFree_iff 3).mp hOld
+  · omega
+
+private abbrev appendDropEdge (a b : Nat) : Prop :=
+  (a = 0 ∧ b = 0) ∨ (a = 1 ∧ b = 3) ∨ (a = 3 ∧ b = 0) ∨ (a = 2 ∧ b = 3)
+
+private def appendDropHeap : HeapGraph Nat :=
+  ⟨appendCells, ⟨fun a b => appendDropEdge a.val b.val⟩, {a | appendRoots a.val}⟩
+
+private theorem appendDrop_pointsTo_iff (a b : Nat) :
+    appendDropHeap.PointsTo a b ↔ appendDropEdge a b := by
+  constructor
+  · rintro ⟨_, _, h⟩
+    exact h
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact ⟨by decide, by decide, Or.inl ⟨rfl, rfl⟩⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))⟩
+
+private def appendDrop : TriColorState Nat where
+  heap := appendDropHeap
+  color := fun _ => .white
+  freeRoots := freeRoots
+  nil := 0
+  lastMutatorEdge := none
+
+private theorem appendDrop_wellFormed : WellFormed appendDrop := by
+  refine ⟨⟨by decide, Or.inl rfl⟩, by simp [appendDrop, freeRoots], ?_, ?_, ?_⟩
+  · intro r hr
+    have hr1 : r = 1 := by simpa [appendDrop, freeRoots] using hr
+    subst r
+    exact ⟨by decide, Or.inr (Or.inl rfl)⟩
+  · exact ⟨1, by simp [appendDrop, freeRoots],
+      (ReflTransGen.single ((appendDrop_pointsTo_iff 1 3).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)))).tail
+        ((appendDrop_pointsTo_iff 3 0).mpr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))⟩
+  · intro b
+    change appendDropHeap.PointsTo 0 b ↔ b = 0
+    rw [appendDrop_pointsTo_iff]
+    aesop
+
+private theorem appendDrop_four_not_free : ¬OnFreeList appendDrop 4 := by
+  rintro ⟨⟨r, hr, path⟩, -, -⟩
+  have hr1 : r = 1 := by simpa [appendDrop, freeRoots] using hr
+  subst r
+  cases path with
+  | tail _ edge =>
+      rcases (appendDrop_pointsTo_iff _ 4).mp edge with h | h | h | h <;> omega
+
+/-- An append that drops an existing free node is rejected, even though the resulting state is
+well-formed. -/
+example : WellFormed appendDrop ∧ ¬AppendStep appendAfter appendDrop 3 := by
+  refine ⟨appendDrop_wellFormed, ?_⟩
+  intro h
+  rcases h with ⟨-, -, -, -, -, -, -, -, -, -, hDelta, -, -⟩
+  exact appendDrop_four_not_free ((hDelta 4).mpr (Or.inl appendAfter_four_free))
 
 /-! ### A run satisfying CC1 and CC2 -/
 
