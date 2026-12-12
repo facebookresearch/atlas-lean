@@ -11,6 +11,16 @@ The proof rests on two ingredients along the *backbone* path $x_1=\ell_1,\dots,x
 
 ## Depends on
 
+- [Rates](rates.md)
+- [Ultrametric](ultrametric.md)
+- [Tree Law](tree-law.md)
+- [Observation](observation.md)
+- [Homologous](homologous.md)
+- [Alignment](alignment.md)
+- [True Alignment](true-alignment.md)
+
+## Proof depends on
+
 - [Two-state TKF91 insertion–deletion process on a tree](two-state-tkf91-indel-process-on-a-tree.md)
 
 ## Expansion
