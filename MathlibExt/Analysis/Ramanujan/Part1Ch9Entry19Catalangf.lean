@@ -119,104 +119,6 @@ private theorem Dpos_aux (k : ℕ) : (0 : ℝ) < ((((2 * k + 1 : ℕ)) : ℝ) ^ 
   apply Nat.cast_pos.mpr
   omega
 
-private theorem summable_central_aux {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 4) :
-    Summable (chapter9Entry19CentralTerm x) := by
-  have hcos := cos_pos_aux hx0 hx
-  have hsin_nn := sin_nonneg_aux hx0 hx
-  have hcos_le : Real.cos x ≤ 1 := Real.cos_le_one x
-  have hsin_le : Real.sin x ≤ 1 := Real.sin_le_one x
-  refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) summable_two_div_succ_sq
-  · unfold chapter9Entry19CentralTerm
-    apply div_nonneg
-    · apply mul_nonneg (Nat.cast_nonneg _)
-      apply add_nonneg <;> apply pow_nonneg
-      · exact le_of_lt hcos
-      · exact hsin_nn
-    · apply mul_nonneg
-      · apply pow_nonneg; norm_num
-      · apply pow_nonneg; exact Nat.cast_nonneg _
-  · have hchoose : ((Nat.choose (2 * k) k : ℕ) : ℝ) ≤ (2 : ℝ) ^ (2 * k) := by
-      have h := Nat.choose_le_two_pow (2 * k) k
-      have h2 : ((Nat.choose (2 * k) k : ℕ) : ℝ) ≤ ((((2 ^ (2 * k) : ℕ))) : ℝ) :=
-        Nat.cast_le.mpr h
-      rwa [Nat.cast_pow, Nat.cast_two] at h2
-    have hP : (0 : ℝ) < (2 : ℝ) ^ (2 * k) := by positivity
-    have hD := Dpos_aux k
-    have hcP : ((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k) ≤ 1 :=
-      div_le_one_of_le₀ hchoose (le_of_lt hP)
-    have hS2 : Real.cos x ^ (2 * k + 1) + Real.sin x ^ (2 * k + 1) ≤ 2 := by
-      have c1 : Real.cos x ^ (2 * k + 1) ≤ 1 :=
-        pow_le_one₀ (le_of_lt hcos) hcos_le
-      have c2 : Real.sin x ^ (2 * k + 1) ≤ 1 :=
-        pow_le_one₀ hsin_nn hsin_le
-      linarith
-    have hSD : (Real.cos x ^ (2 * k + 1) + Real.sin x ^ (2 * k + 1)) /
-        ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤ 2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      have he := sq_succ_le_aux k
-      have hepos : (0 : ℝ) < ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-        apply pow_pos
-        apply Nat.cast_pos.mpr
-        omega
-      have step1 : (Real.cos x ^ (2 * k + 1) + Real.sin x ^ (2 * k + 1)) /
-          ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤ 2 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-        div_le_div_of_nonneg_right hS2 (le_of_lt hD)
-      have step2 : (2 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-        rw [div_eq_mul_inv, div_eq_mul_inv]
-        apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 2)
-        rw [← one_div, ← one_div]
-        exact one_div_le_one_div_of_le hepos he
-      exact le_trans step1 step2
-    have hSDnn : (0 : ℝ) ≤ (Real.cos x ^ (2 * k + 1) + Real.sin x ^ (2 * k + 1)) /
-        ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-      apply div_nonneg _ (le_of_lt hD)
-      apply add_nonneg <;> apply pow_nonneg
-      · exact le_of_lt hcos
-      · exact hsin_nn
-    have hmul : (((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k)) *
-        ((Real.cos x ^ (2 * k + 1) + Real.sin x ^ (2 * k + 1)) /
-          ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)) ≤ 2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      have h := mul_le_mul hcP hSD hSDnn zero_le_one
-      rwa [one_mul] at h
-    unfold chapter9Entry19CentralTerm
-    rw [← div_mul_div_comm]
-    exact hmul
-
-private theorem summable_tan_aux {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 4) :
-    Summable (chapter9Entry19TanTerm x) := by
-  have htan_nn := tan_nonneg_aux hx0 hx
-  have htan_le := tan_le_one_aux hx0 hx
-  refine Summable.of_norm_bounded summable_two_div_succ_sq (fun k => ?_)
-  have habs : |Real.tan x| ≤ 1 := by rwa [abs_of_nonneg htan_nn]
-  have hD := Dpos_aux k
-  have he := sq_succ_le_aux k
-  have hepos : (0 : ℝ) < ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-    apply pow_pos
-    apply Nat.cast_pos.mpr
-    omega
-  have hpow : |Real.tan x| ^ (2 * k + 1) ≤ 1 :=
-    pow_le_one₀ (abs_nonneg (Real.tan x)) habs
-  have hle : |Real.tan x| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-      2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-    have step1 : |Real.tan x| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-        1 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-      div_le_div_of_nonneg_right hpow (le_of_lt hD)
-    have hinv : (1 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-        1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) :=
-      one_div_le_one_div_of_le hepos he
-    have h12 : (1 : ℝ) / ((((k + 1 : ℕ)) : ℝ) ^ 2) ≤
-        2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) :=
-      div_le_div_of_nonneg_right (by norm_num : (1 : ℝ) ≤ 2) (le_of_lt hepos)
-    exact le_trans step1 (le_trans hinv h12)
-  have hnorm : ‖chapter9Entry19TanTerm x k‖ =
-      |Real.tan x| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-    unfold chapter9Entry19TanTerm
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs]
-    rw [abs_mul, abs_pow, abs_pow, abs_neg, abs_one, one_pow, one_mul,
-      abs_of_pos hD]
-  rw [hnorm]
-  exact hle
-
 /-- The auxiliary series `S(u) = Σ_k c_k u^{2k+1} / (2k+1)²` with `c_k = C(2k,k)/4^k`. -/
 private def chap9S (u : ℝ) (k : ℕ) : ℝ :=
   (Nat.choose (2 * k) k : ℝ) * u ^ (2 * k + 1) /
@@ -231,55 +133,60 @@ private theorem central_split_aux (x : ℝ) (k : ℕ) : chapter9Entry19CentralTe
   unfold chapter9Entry19CentralTerm chap9S
   rw [mul_add, add_div]
 
+/-- For `|v| ≤ 1`, the `k`-th term `(-1)^k v^{2k+1}/(2k+1)²` of `T` has norm at most
+`2/(k+1)²`. -/
+private theorem norm_chap9T_le {v : ℝ} (hv : |v| ≤ 1) (k : ℕ) :
+    ‖chap9T v k‖ ≤ 2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
+  have hD := Dpos_aux k
+  have hepos : (0 : ℝ) < ((((k + 1 : ℕ)) : ℝ) ^ 2) := by positivity
+  have hpow : |v| ^ (2 * k + 1) ≤ 1 := pow_le_one₀ (abs_nonneg v) hv
+  have hnorm : ‖chap9T v k‖ = |v| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
+    unfold chap9T
+    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs]
+    rw [abs_mul, abs_pow, abs_pow, abs_neg, abs_one, one_pow, one_mul,
+      abs_of_pos hD]
+  calc ‖chap9T v k‖ = |v| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := hnorm
+    _ ≤ 1 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := div_le_div_of_nonneg_right hpow hD.le
+    _ ≤ 1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := one_div_le_one_div_of_le hepos (sq_succ_le_aux k)
+    _ ≤ 2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) :=
+      div_le_div_of_nonneg_right (by norm_num : (1 : ℝ) ≤ 2) hepos.le
+
+/-- For `|u| ≤ 1`, the `k`-th term `C(2k,k) u^{2k+1}/(4^k (2k+1)²)` of `S` has norm at most
+`2/(k+1)²`. -/
+private theorem norm_chap9S_le {u : ℝ} (hu : |u| ≤ 1) (k : ℕ) :
+    ‖chap9S u k‖ ≤ 2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
+  have hc : ((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k) ≤ 1 :=
+    div_le_one_of_le₀ (by exact_mod_cast Nat.choose_le_two_pow (2 * k) k) (by positivity)
+  have hnorm : ‖chap9S u k‖ =
+      ((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k) * ‖chap9T u k‖ := by
+    simp [chap9S, chap9T]
+    field_simp
+  rw [hnorm]
+  exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans (norm_chap9T_le hu k)
+
+private theorem summable_central_aux {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 4) :
+    Summable (chapter9Entry19CentralTerm x) := by
+  have hS : ∀ {u : ℝ}, |u| ≤ 1 → Summable (chap9S u) := fun hu =>
+    Summable.of_norm_bounded summable_two_div_succ_sq (norm_chap9S_le hu)
+  have hcos : |Real.cos x| ≤ 1 :=
+    (abs_of_nonneg (cos_pos_aux hx0 hx).le).trans_le (Real.cos_le_one x)
+  have hsin : |Real.sin x| ≤ 1 :=
+    (abs_of_nonneg (sin_nonneg_aux hx0 hx)).trans_le (Real.sin_le_one x)
+  have hsplit : chapter9Entry19CentralTerm x =
+      fun k => chap9S (Real.cos x) k + chap9S (Real.sin x) k := funext (central_split_aux x)
+  rw [hsplit]
+  exact (hS hcos).add (hS hsin)
+
+private theorem summable_tan_aux {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 4) :
+    Summable (chapter9Entry19TanTerm x) := by
+  have habs : |Real.tan x| ≤ 1 :=
+    abs_le.mpr ⟨by linarith [tan_nonneg_aux hx0 hx], tan_le_one_aux hx0 hx⟩
+  exact Summable.of_norm_bounded summable_two_div_succ_sq (fun k => norm_chap9T_le habs k)
+
 private theorem summable_chap9S_aux {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
-    Summable (chap9S u) := by
-  refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) summable_two_div_succ_sq
-  · unfold chap9S
-    apply div_nonneg
-    · apply mul_nonneg (Nat.cast_nonneg _)
-      exact pow_nonneg hu0 _
-    · apply mul_nonneg
-      · apply pow_nonneg; norm_num
-      · apply pow_nonneg; exact Nat.cast_nonneg _
-  · have hchoose : ((Nat.choose (2 * k) k : ℕ) : ℝ) ≤ (2 : ℝ) ^ (2 * k) := by
-      have h := Nat.choose_le_two_pow (2 * k) k
-      have h2 : ((Nat.choose (2 * k) k : ℕ) : ℝ) ≤ ((((2 ^ (2 * k) : ℕ))) : ℝ) :=
-        Nat.cast_le.mpr h
-      rwa [Nat.cast_pow, Nat.cast_two] at h2
-    have hP : (0 : ℝ) < (2 : ℝ) ^ (2 * k) := by positivity
-    have hD := Dpos_aux k
-    have hcP : ((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k) ≤ 1 :=
-      div_le_one_of_le₀ hchoose (le_of_lt hP)
-    have hS2 : u ^ (2 * k + 1) ≤ 2 := by
-      have h1 : u ^ (2 * k + 1) ≤ 1 := pow_le_one₀ hu0 hu1
-      linarith
-    have hSD : u ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-        2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      have he := sq_succ_le_aux k
-      have hepos : (0 : ℝ) < ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-        apply pow_pos
-        apply Nat.cast_pos.mpr
-        omega
-      have step1 : u ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          2 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-        div_le_div_of_nonneg_right hS2 (le_of_lt hD)
-      have step2 : (2 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-        rw [div_eq_mul_inv, div_eq_mul_inv]
-        apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 2)
-        rw [← one_div, ← one_div]
-        exact one_div_le_one_div_of_le hepos he
-      exact le_trans step1 step2
-    have hSDnn : (0 : ℝ) ≤ u ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-      div_nonneg (pow_nonneg hu0 _) (le_of_lt hD)
-    have hmul : (((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k)) *
-        (u ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)) ≤
-        2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      have h := mul_le_mul hcP hSD hSDnn zero_le_one
-      rwa [one_mul] at h
-    unfold chap9S
-    rw [← div_mul_div_comm]
-    exact hmul
+    Summable (chap9S u) :=
+  Summable.of_norm_bounded summable_two_div_succ_sq
+    (fun k => norm_chap9S_le (abs_le.mpr ⟨by linarith, hu1⟩) k)
 
 private theorem tsum_central_split_aux {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 4) :
     (∑' k : ℕ, chapter9Entry19CentralTerm x k) =
@@ -318,54 +225,7 @@ private theorem continuousOn_chap9S_tsum_aux :
       apply ne_of_gt
       apply mul_pos (by positivity)
       exact Dpos_aux k
-  · rw [Set.mem_Icc] at hu
-    have habs : |u| ≤ 1 := abs_le.mpr hu
-    have hchoose : ((Nat.choose (2 * k) k : ℕ) : ℝ) ≤ (2 : ℝ) ^ (2 * k) := by
-      have h := Nat.choose_le_two_pow (2 * k) k
-      have h2 : ((Nat.choose (2 * k) k : ℕ) : ℝ) ≤ ((((2 ^ (2 * k) : ℕ))) : ℝ) :=
-        Nat.cast_le.mpr h
-      rwa [Nat.cast_pow, Nat.cast_two] at h2
-    have hP : (0 : ℝ) < (2 : ℝ) ^ (2 * k) := by positivity
-    have hD := Dpos_aux k
-    have hPDnn : (0 : ℝ) ≤ (2 : ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-      mul_nonneg (le_of_lt hP) (le_of_lt hD)
-    have hcP : ((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k) ≤ 1 :=
-      div_le_one_of_le₀ hchoose (le_of_lt hP)
-    have he := sq_succ_le_aux k
-    have hepos : (0 : ℝ) < ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      apply pow_pos
-      apply Nat.cast_pos.mpr
-      omega
-    have hpow : |u| ^ (2 * k + 1) ≤ 1 :=
-      pow_le_one₀ (abs_nonneg u) habs
-    have hSD : |u| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-        2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      have step1 : |u| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          1 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-        div_le_div_of_nonneg_right hpow (le_of_lt hD)
-      have hinv : (1 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) :=
-        one_div_le_one_div_of_le hepos he
-      have h12 : (1 : ℝ) / ((((k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) :=
-        div_le_div_of_nonneg_right (by norm_num : (1 : ℝ) ≤ 2) (le_of_lt hepos)
-      exact le_trans step1 (le_trans hinv h12)
-    have hSDnn : (0 : ℝ) ≤ |u| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-      div_nonneg (pow_nonneg (abs_nonneg u) _) (le_of_lt hD)
-    have hmul : (((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k)) *
-        (|u| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)) ≤
-        2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      have h := mul_le_mul hcP hSD hSDnn zero_le_one
-      rwa [one_mul] at h
-    have hnorm : ‖chap9S u k‖ =
-        (((Nat.choose (2 * k) k : ℕ) : ℝ) / (2 : ℝ) ^ (2 * k)) *
-          (|u| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)) := by
-      unfold chap9S
-      rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_pow,
-        abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg hPDnn,
-        ← div_mul_div_comm]
-    rw [hnorm]
-    exact hmul
+  · exact norm_chap9S_le (abs_le.mpr hu) k
 
 private theorem continuousOn_chap9T_tsum_aux :
     ContinuousOn (fun v : ℝ => ∑' k : ℕ, chap9T v k) (Set.Icc (-1) 1) := by
@@ -377,36 +237,7 @@ private theorem continuousOn_chap9T_tsum_aux :
     · intro w _
       apply ne_of_gt
       exact Dpos_aux k
-  · rw [Set.mem_Icc] at hv
-    have habs : |v| ≤ 1 := abs_le.mpr hv
-    have hD := Dpos_aux k
-    have he := sq_succ_le_aux k
-    have hepos : (0 : ℝ) < ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      apply pow_pos
-      apply Nat.cast_pos.mpr
-      omega
-    have hpow : |v| ^ (2 * k + 1) ≤ 1 :=
-      pow_le_one₀ (abs_nonneg v) habs
-    have hle : |v| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-        2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      have step1 : |v| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          1 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) :=
-        div_le_div_of_nonneg_right hpow (le_of_lt hD)
-      have hinv : (1 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) :=
-        one_div_le_one_div_of_le hepos he
-      have h12 : (1 : ℝ) / ((((k + 1 : ℕ)) : ℝ) ^ 2) ≤
-          2 / ((((k + 1 : ℕ)) : ℝ) ^ 2) :=
-        div_le_div_of_nonneg_right (by norm_num : (1 : ℝ) ≤ 2) (le_of_lt hepos)
-      exact le_trans step1 (le_trans hinv h12)
-    have hnorm : ‖chap9T v k‖ =
-        |v| ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-      unfold chap9T
-      rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs]
-      rw [abs_mul, abs_pow, abs_pow, abs_neg, abs_one, one_pow, one_mul,
-        abs_of_pos hD]
-    rw [hnorm]
-    exact hle
+  · exact norm_chap9T_le (abs_le.mpr hv) k
 
 private theorem tan_at_zero_aux : (∑' k : ℕ, chapter9Entry19TanTerm 0 k) = 0 := by
   have h : (fun k : ℕ => chapter9Entry19TanTerm 0 k) = fun _ => (0 : ℝ) := by
