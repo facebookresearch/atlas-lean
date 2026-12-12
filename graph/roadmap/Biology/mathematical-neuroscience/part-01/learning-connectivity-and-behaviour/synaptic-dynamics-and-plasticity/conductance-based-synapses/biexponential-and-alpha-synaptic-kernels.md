@@ -34,19 +34,19 @@ The filter is the depot-to-central cascade of first-order oral absorption with b
 
 Statement prerequisites:
 
-- [Central amount at distinct absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount.md)
-- [Central amount at equal absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-equal.md)
+- [Central amount at distinct absorption and elimination rates](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-amount.md)
+- [Central amount at equal absorption and elimination rates](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-amount-equal.md)
 
 Proof prerequisites:
 
-- [Central amount at distinct absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount.md)
-- [Distinct-rate central equation](../../../../../pharmacokinetics/first-order-oral-absorption/central-deriv-distinct.md)
-- [A solution of the central equation from zero is the canonical amount](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-canonical-eq-of-forall-ha.md)
-- [At distinct rates the canonical central amount is the closed form](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-canonical-eq-distinct.md)
-- [Absorption AUC, distinct rates](../../../../../pharmacokinetics/first-order-oral-absorption/auc-distinct-amount.md)
-- [Central amount at equal absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-equal.md)
-- [Equal-rate central equation](../../../../../pharmacokinetics/first-order-oral-absorption/central-deriv-equal.md)
-- [Absorption AUC, equal rates](../../../../../pharmacokinetics/first-order-oral-absorption/auc-equal-amount.md)
+- [Central amount at distinct absorption and elimination rates](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-amount.md)
+- [Distinct-rate central equation](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-deriv-distinct.md)
+- [A solution of the central equation from zero is the canonical amount](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-amount-canonical-eq-of-forall-ha.md)
+- [At distinct rates the canonical central amount is the closed form](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-amount-canonical-eq-distinct.md)
+- [Absorption AUC, distinct rates](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/auc-distinct-amount.md)
+- [Central amount at equal absorption and elimination rates](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-amount-equal.md)
+- [Equal-rate central equation](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-deriv-equal.md)
+- [Absorption AUC, equal rates](../../../../../pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/auc-equal-amount.md)
 
 ## Sources
 

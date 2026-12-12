@@ -20,7 +20,7 @@ $$\dot P_q(t) = \Lambda\big(P_{q,\infty} - P_q(t)\big) - \sum_{d \in \mathcal{D}
 
 ## Depends on
 
-- [Concentration in the one-compartment model](../../../../../pharmacokinetics/one-compartment-linear-pharmacokinetics/concentration.md)
+- [Concentration in the one-compartment model](../../../../../pharmacokinetics/compartmental-models/one-compartment-linear-pharmacokinetics/concentration.md)
 
 ## Expansion
 

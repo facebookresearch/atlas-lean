@@ -31,7 +31,7 @@ where $A = -\nabla\cdot(k\nabla\,\cdot)$ with Dirichlet conditions, $f_1(s) = (s
 
 ## Depends on
 
-- [Concentration in the one-compartment model](../../../../../pharmacokinetics/one-compartment-linear-pharmacokinetics/concentration.md)
+- [Concentration in the one-compartment model](../../../../../pharmacokinetics/compartmental-models/one-compartment-linear-pharmacokinetics/concentration.md)
 
 ## Expansion
 
