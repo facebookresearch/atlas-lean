@@ -14,7 +14,19 @@ w_{0,x}\mathrel{\to_{T_x}^+}w_{0,x}
 \text{$(h_x,g_x)$ has a nonempty conjugate-PCP solution.}
 $$
 
-Before defining the morphisms, the source factors each unique restart rule through a fresh intermediate symbol $s$. In the normal phase it writes the last two rules as $t_{r-1}=(u,s)$ and $t_r=(s,w_{0,x})$, with the corresponding overlined pair in the other phase. Lemmas 4.3 and 4.4 encode and recover these two consecutive restart steps; their proof words explicitly pass through $u\to s\to w_{0,x}$ in each phase.
+Before defining the morphisms, the source factors both cross-phase restart rules through fresh intermediate symbols. Writing $\overline{w_{0,x}}$ for the overlined start word, the normal terminal word restarts into the overlined phase as
+
+$$
+u\to s\to\overline{w_{0,x}},
+$$
+
+and the overlined terminal word restarts into the normal phase as
+
+$$
+\overline{u}\to\overline{s}\to w_{0,x}.
+$$
+
+Lemmas 4.3 and 4.4 encode and recover these two cross-phase chains; their proof words explicitly pass through the intermediate restart symbol in each direction.
 
 The domain alphabet $X_x$ contains one letter for every rewriting rule of $T_x$, besides fixed control letters. Its size therefore varies with the input: the construction supplies no fixed bound on $|X_x|$, equivalently on the number of word pairs in the domino presentation. The page also claims no fixed bound on the target alphabet $Y_x$.
 
