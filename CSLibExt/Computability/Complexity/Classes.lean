@@ -851,6 +851,22 @@ number of its entries are true. -/
 def parityDec : MetaMathlibExt.ComplexityTheory.DecisionProblem :=
   fun x : List Bool => decide ((x.filter fun b => b).length % 2 = 1)
 
+/-- **The language $\mathrm{MOD}_m$.** For a natural number $m$, the decision problem
+$\mathrm{MOD}_m$ rejects a bitstring exactly when the number $k$ of its true entries is divisible
+by $m$, and accepts it otherwise, that is, exactly when $k \bmod m \ne 0$. So $\mathrm{MOD}_0$
+accepts exactly the bitstrings with a true entry, and $\mathrm{MOD}_1$ accepts none.
+
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of
+2007-01-08, Section 13.2, Definition 13.3 (modular gates). -/
+def modDec (m : ℕ) : MetaMathlibExt.ComplexityTheory.DecisionProblem :=
+  fun x : List Bool => decide ((x.filter fun b => b).length % m ≠ 0)
+
+/-- **$\mathrm{MOD}_2$ is parity.** The decision problem $\mathrm{MOD}_2$ is the parity language:
+both accept a bitstring exactly when an odd number of its entries are true. -/
+theorem modDec_two : modDec 2 = parityDec := by
+  funext x
+  simp [modDec, parityDec]
+
 /-- **The majority language.** The majority language is the decision problem that accepts a
 bitstring $x$ exactly when $x$ has more true bits than false bits, that is, when $2k > |x|$,
 where $k$ is the number of true bits of $x$ and $|x|$ is its length. -/
