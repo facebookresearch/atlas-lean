@@ -249,7 +249,8 @@ public theorem labels_apply {n : ℕ} (z : Ordered n) (i : Fin n) :
 /-- **A configuration of n distinct planar points gives exactly n possible marks.**
 
 Over every unordered configuration of $n$ distinct complex numbers, there are exactly $n$ marked
-configurations. At $n=0$ this says that there is no possible mark on the empty configuration.
+configurations. At $n=0$ there is no possible mark: labeling the fiber by the indices of the empty
+tuple gives a bijection with the empty set.
 
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
