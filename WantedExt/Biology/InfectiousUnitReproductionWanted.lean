@@ -10,35 +10,25 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.HouseholdReproductionNumber
+public import Domains.Biology.Epidemiology.InfectiousUnitReproduction
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
-public import Mathlib.Topology.Instances.Matrix
 
 /-!
-# The mean reproductive matrix of infectious units and `R₀` in structured populations
+# `R₀` of infectious units in structured populations: wanted statements
 
-A Markovian `SIR` or `SIS` epidemic spreads in a large population whose individuals are grouped
-into local units (households, partnerships, neighbourhoods on a circle). A unit containing at
-least one infective is an *infectious unit*, in one of finitely many states. An infective in a
-state-`i` unit next moves to a state-`j` unit with probability `P i j` (and recovers first with
-probability `1 - ∑ j, P i j`), and produces on average `Φ i j` new state-`j` infectives before it
-leaves state `i`. The mean reproductive matrix `M`, whose entry `M i j` is the expected number of
-state-`j` infectives produced over the whole infectious period of an infective starting in state
-`i`, satisfies `M = Φ + P M`, so `M = (1 - P)⁻¹ Φ = (∑ n, Pⁿ) Φ`, and `R₀` is its spectral radius.
-
-The statements below are those of P. Neal and T. Theparod, "The basic reproduction number, `R₀`,
-in structured populations", Mathematical Biosciences 315 (2019), 108224,
-<https://doi.org/10.1016/j.mbs.2019.108224>; locators refer to the arXiv version
-arXiv:1903.10353, <https://doi.org/10.48550/arXiv.1903.10353>.
+`Domains.Biology.Epidemiology.InfectiousUnitReproduction` defines the mean reproductive matrix
+`M = (1 - P)⁻¹ Φ` of infectious units and the basic reproduction number `R₀`, its spectral radius,
+and proves the renewal identity `M = Φ + P M` and the Neumann series `M = (∑ n, Pⁿ) Φ`. This file
+states `R₀` as the growth rate of the generations, and the three examples of P. Neal and
+T. Theparod, "The basic reproduction number, `R₀`, in structured populations", Mathematical
+Biosciences 315 (2019), 108224, <https://doi.org/10.1016/j.mbs.2019.108224>; locators refer to
+the arXiv version arXiv:1903.10353, <https://doi.org/10.48550/arXiv.1903.10353>.
 
 ## Main definitions
 
-* `meanReproductiveMatrix P Φ = (1 - P)⁻¹ * Φ` and `basicReproductionNumber P Φ`, its spectral
-  radius.
 * `householdP`, `householdPhi`, `householdGenerationMean`: the household `SIR` model.
 * `greatCircleP`, `greatCirclePhi`, `greatCircleClumpReproductionNumber`: the great circle model.
 * `partnershipP`, `partnershipPhi`, `partnershipEventP`, `partnershipEventPhi`: the `SIS` model of
@@ -52,54 +42,28 @@ namespace WantedExt.Biology.InfectiousUnitReproductionWanted
 open Filter Topology Matrix
 open WantedExt.Biology.Epidemiology.HouseholdReproductionNumberWanted
 open Domains.Biology.Epidemiology.HouseholdReproductionNumber
+open Domains.Biology.Epidemiology.InfectiousUnitReproduction
 
-/-! ### The construction -/
+/-! ### The generations -/
 
-section Construction
+section Generations
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The **mean reproductive matrix** `M = (1 - P)⁻¹ Φ` of infectious units: `P i j` is the
-probability that an infective in a state-`i` unit next moves to a state-`j` unit, and `Φ i j` the
-mean number of new state-`j` infectives it creates before leaving state `i`. Then `M i j` is the
-mean number of state-`j` infectives produced over the whole infectious period of an infective
-starting in state `i` (Neal and Theparod 2019, Section 2.3). -/
-noncomputable def meanReproductiveMatrix (P Φ : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
-  (1 - P)⁻¹ * Φ
-
-/-- The **basic reproduction number** `R₀ = ρ(M)` of infectious units: the spectral radius
-(largest modulus of a complex eigenvalue) of the mean reproductive matrix
-`meanReproductiveMatrix P Φ` (Neal and Theparod 2019, Section 2.2). -/
-noncomputable def basicReproductionNumber (P Φ : Matrix ι ι ℝ) : ℝ :=
-  (spectralRadius ℂ ((meanReproductiveMatrix P Φ).map (algebraMap ℝ ℂ))).toReal
-
-/-- The expected total size `∑ i, ∑ j, (Mⁿ) i j` of generation `n` of a multitype branching
-process with mean offspring matrix `M`, started from one ancestor of each type. -/
-noncomputable def expectedGenerationSize (M : Matrix ι ι ℝ) (n : ℕ) : ℝ :=
-  ∑ i, ∑ j, (M ^ n) i j
-
-/-- **The renewal identity and the Neumann series** (Neal and Theparod 2019, Section 2.3). Let `P`
-have nonnegative entries and every row sum `∑ j, P i j < 1`, so that from every state the infective
-recovers before its next change of state with positive probability. Then
-`M = meanReproductiveMatrix P Φ` satisfies `M = Φ + P M`, it is the only matrix that does, and
-`∑ n, Pⁿ Φ` converges to `M`. -/
-public theorem_wanted meanReproductiveMatrix_eq_add_mul (P Φ : Matrix ι ι ℝ)
-    (hP : ∀ i j, 0 ≤ P i j) (hrec : ∀ i, ∑ j, P i j < 1) :
-    meanReproductiveMatrix P Φ = Φ + P * meanReproductiveMatrix P Φ ∧
-      (∀ X : Matrix ι ι ℝ, X = Φ + P * X → X = meanReproductiveMatrix P Φ) ∧
-      HasSum (fun n : ℕ => P ^ n * Φ) (meanReproductiveMatrix P Φ)
-
 /-- **`R₀` as the growth rate of the generations.** Let `P` and `Φ` have nonnegative entries and
-every row sum of `P` be `< 1`. With `M` the mean reproductive matrix, the expected size
-`expectedGenerationSize M n` of generation `n` of the multitype branching approximation, started
-from one ancestor of each type, satisfies `(expectedGenerationSize M n) ^ (1 / n) → R₀` as `n → ∞`.
-Neal and Theparod (2019) derive this limit for the household model in Section 3.1. -/
+let the spectral radius of `P` be `< 1`, so that `M = meanReproductiveMatrix P Φ` is entrywise
+nonnegative. The expected size `expectedGenerationSize M n` of generation `n` of the multitype
+branching process with mean matrix `M`, started from one ancestor of each type, satisfies
+`(expectedGenerationSize M n) ^ (1 / n) → R₀` as `n → ∞`. The source does not prove this general
+statement: Neal and Theparod (2019, Section 3.1) derive the limit for the household model, from
+one initial infective in a household of state `(h - 1, 1)`. -/
 public theorem_wanted tendsto_expectedGenerationSize_rpow (P Φ : Matrix ι ι ℝ)
-    (hP : ∀ i j, 0 ≤ P i j) (hrec : ∀ i, ∑ j, P i j < 1) (hΦ : ∀ i j, 0 ≤ Φ i j) :
+    (hP : ∀ i j, 0 ≤ P i j) (hPρ : spectralRadius ℂ (P.map (algebraMap ℝ ℂ)) < 1)
+    (hΦ : ∀ i j, 0 ≤ Φ i j) :
     Tendsto (fun n : ℕ => expectedGenerationSize (meanReproductiveMatrix P Φ) n ^ (1 / n : ℝ))
       atTop (𝓝 (basicReproductionNumber P Φ))
 
-end Construction
+end Generations
 
 /-! ### Households -/
 
@@ -261,17 +225,23 @@ noncomputable def partnershipP (α δ β γ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ 
      δ / (δ + β + γ), 0, β / (δ + β + γ);
      δ / (δ + 2 * γ), γ / (δ + 2 * γ), 0]
 
-/-- The matrix `Φ` of the partnership `SIS` model (Neal and Theparod 2019, Section 3.2.2): besides
-infecting its partner, a single infective has casual contacts with singles at rate `ω σ` and with
-partnered individuals at rate `ρ ω σ`, and a partnered infective at rates `ρ ω σ` and `ρ² ω σ`; a
-casual contact with a single creates a single infective and one with a partnered individual creates
-an infective with a susceptible partner. -/
+/-- The matrix `Φ` of the partnership `SIS` model (Neal and Theparod 2019, Sections 3.2.1–3.2.2):
+besides infecting its partner, an infective seeks casual contacts at rate `ω` if single and `ρ ω`
+if partnered, with a uniformly chosen individual, single with probability `σ`; a contact with a
+partnered individual takes place with probability `ρ`. So a single infective has casual contacts
+with singles at rate `ω σ` and with partnered individuals at rate `ρ ω (1 - σ)`, and a partnered
+infective at rates `ρ ω σ` and `ρ² ω (1 - σ)`; a casual contact with a single creates a single
+infective and one with a partnered individual creates an infective with a susceptible partner.
+The source's table and matrices print `ρ ω σ` and `ρ² ω σ` for the contacts with partnered
+individuals; the model of its Section 3.2.1, and its own event-by-event matrix `Pᴱ`, whose
+casual-contact rate is `ω (1 - (1 - ρ) (1 - σ)) = ω σ + ρ ω (1 - σ)` for a single infective,
+need `1 - σ`, so the mean reproductive matrix differs from the one the source prints. -/
 noncomputable def partnershipPhi (α δ β γ ω ρ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let σ := singleFraction α δ
   let s := α * σ
-  !![ω * σ / (s + γ), ρ * ω * σ / (s + γ), 0;
-     ρ * ω * σ / (δ + β + γ), ρ ^ 2 * ω * σ / (δ + β + γ), β / (δ + β + γ);
-     ρ * ω * σ / (δ + 2 * γ), ρ ^ 2 * ω * σ / (δ + 2 * γ), 0]
+  !![ω * σ / (s + γ), ρ * ω * (1 - σ) / (s + γ), 0;
+     ρ * ω * σ / (δ + β + γ), ρ ^ 2 * ω * (1 - σ) / (δ + β + γ), β / (δ + β + γ);
+     ρ * ω * σ / (δ + 2 * γ), ρ ^ 2 * ω * (1 - σ) / (δ + 2 * γ), 0]
 
 /-- The matrix `Pᴱ` of the partnership `SIS` model computed event by event, casual contacts included
 as events that leave the type unchanged (Neal and Theparod 2019, Section 3.2.2), with
@@ -285,15 +255,18 @@ noncomputable def partnershipEventP (α δ β γ ω ρ : ℝ) : Matrix (Fin 3) (
      δ / (δ + ρ * c + 2 * γ), γ / (δ + ρ * c + 2 * γ), ρ * c / (δ + ρ * c + 2 * γ)]
 
 /-- The matrix `Φᴱ` of the partnership `SIS` model computed event by event (Neal and Theparod
-2019, Section 3.2.2), with `c = ω (1 - (1 - ρ) (1 - σ))`. -/
+2019, Section 3.2.2), with `c = ω (1 - (1 - ρ) (1 - σ))`: each casual contact creates one
+infective, so each row of casual contacts sums to the self-loop probability of `Pᴱ`. As in
+`partnershipPhi`, the contacts with partnered individuals use `1 - σ` where the source prints
+`σ`. -/
 noncomputable def partnershipEventPhi (α δ β γ ω ρ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let σ := singleFraction α δ
   let s := α * σ
   let c := ω * (1 - (1 - ρ) * (1 - σ))
-  !![ω * σ / (s + c + γ), ρ * ω * σ / (s + c + γ), 0;
-     ρ * ω * σ / (δ + ρ * c + β + γ), ρ ^ 2 * ω * σ / (δ + ρ * c + β + γ),
+  !![ω * σ / (s + c + γ), ρ * ω * (1 - σ) / (s + c + γ), 0;
+     ρ * ω * σ / (δ + ρ * c + β + γ), ρ ^ 2 * ω * (1 - σ) / (δ + ρ * c + β + γ),
        β / (δ + ρ * c + β + γ);
-     ρ * ω * σ / (δ + ρ * c + 2 * γ), ρ ^ 2 * ω * σ / (δ + ρ * c + 2 * γ), 0]
+     ρ * ω * σ / (δ + ρ * c + 2 * γ), ρ ^ 2 * ω * (1 - σ) / (δ + ρ * c + 2 * γ), 0]
 
 /-- **Event-by-event and sojourn constructions agree** in the partnership `SIS` model (Neal and
 Theparod 2019, Section 3.2.2): for `α, δ, β, γ > 0`, `ω ≥ 0` and `0 ≤ ρ ≤ 1`,
