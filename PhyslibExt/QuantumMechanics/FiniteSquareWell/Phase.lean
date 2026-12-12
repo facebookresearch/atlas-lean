@@ -232,4 +232,17 @@ public theorem levelPhase_parity (i : ℕ) {q : ℝ} (hq : 0 < q) :
       linarith [congrArg (· * π) ho'],
       sin_nat_mul_pi]
 
+/-- At a fixed positive depth phase, the level phases strictly increase with the index.
+
+Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38),
+https://davidtong.org/teaching/quantum-mechanics/; monotonicity follows from the phase equation. -/
+public theorem strictMono_levelPhase {q : ℝ} (hq : 0 < q) :
+    StrictMono (fun i => levelPhase i q) := by
+  intro i j hij
+  apply (phase_strictMono hq).lt_iff_lt.mp
+  change levelPhase i q + _ < levelPhase j q + _
+  rw [(levelPhase_spec i hq).2, (levelPhase_spec j hq).2]
+  have h : (i : ℝ) < (j : ℝ) := by exact_mod_cast hij
+  exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_right (by linarith) pi_pos) (by norm_num)
+
 end FiniteSquareWell
