@@ -6,7 +6,9 @@ $$\operatorname{Hom}_A(M,N)\simeq\prod_{i,j}\operatorname{Hom}_A(M_j,N_i).$$
 
 A block matrix acts by $(x_j)_j\mapsto(\sum_j u_{ij}(x_j))_i$. For the same decomposition in source and target, composition corresponds to matrix multiplication. In particular, $\operatorname{End}_A(M_0^{\oplus m})\simeq M_m(\operatorname{End}_A(M_0))$ as $F$-algebras.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Module over a semiring](../../module.md)
 - [Linear map](../../linear-map.md)
