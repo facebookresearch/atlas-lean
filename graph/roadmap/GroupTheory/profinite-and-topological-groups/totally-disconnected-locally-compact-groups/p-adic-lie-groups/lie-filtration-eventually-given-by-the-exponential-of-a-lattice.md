@@ -25,4 +25,6 @@ A good expansion states and links:
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.4.1, the proof of Proposition 1.91, p. 35 ("By (1.63), we can replace $G$ by $G(n_0)$ for some fixed $n_0$ and $G(n)$ by $G(n_0 + n)$. Thus we can suppose $G = \exp \mathcal{L}$, where $\mathcal{L}$ is an order in the Lie algebra $\operatorname{Lie}(G)$ such that $[\mathcal{L}, \mathcal{L}] \subset p^3\mathcal{L}$ and that $G(n) = \exp p^n\mathcal{L}$. Then $(G : G(n)) = p^{nd}$ for all $n$, and for $r \le n + 1$, there are isomorphisms" (1.65)); the proof of Theorem 1.92, p. 36 ("each $M_n$ and hence $M$ is stable under the adjoint action of $G$ on $\mathcal{L}$. Hence $\mathbb{Q}_p M$, as a subspace of $\operatorname{Lie}(G)$, is stable under the adjoint action of $G$, hence is an ideal of $\operatorname{Lie}(G) = \mathbb{Q}_p\mathcal{L}$. As a result, $I$ is an ideal in $\mathcal{L}$. Let $N = \exp I$ and $\bar G = G/N$. Then $\bar G$ is a $p$-adic Lie group filtered by $\bar G(n) = \exp p^n\bar{\mathcal{L}}$ where $\bar{\mathcal{L}} = \mathcal{L}/I$", and Lemma 1.94, "$\dim \bar G = 0$, i.e., $\bar G = 1$").
+  §1.4.1, the proof of Proposition 1.91, p. 35 (the reduction to $G = \exp\mathcal{L}$,
+  and (1.65)); the proof of Theorem 1.92, p. 36 (the ideal $I$, $N = \exp I$ and $G/N$);
+  and Lemma 1.94 (a filtered quotient of dimension $0$ is trivial).
