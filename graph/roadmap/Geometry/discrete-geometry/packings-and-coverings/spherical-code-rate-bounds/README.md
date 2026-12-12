@@ -4,6 +4,8 @@
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md)
 - [Sidelnikov localization of spherical code bounds](sidelnikov-localized-rates.md)
 - [Eventual spherical code bound from a feasible interlacing, as a statement](eventual-code-bound-from-a-feasible-interlacing.md)
+- [Next-level strict refinement from a positive final coordinate](exists-next-level-strict-refinement.md)
+- [Same-level strict opening from a zero final coordinate](exists-same-level-opening-strict-refinem.md)
 - [Strict refinement of a weakly feasible spherical-code tuple, as a statement](strict-refinement-of-a-weakly-feasible-tuple.md)
 - [Spherical code rate bounded by the closed hierarchy, as a statement](closed-hierarchy-upper-bound.md)
 - [Strict decrease of spherical code hierarchy levels, as a statement](strict-decrease-of-spherical-code-hierarchy-levels.md)

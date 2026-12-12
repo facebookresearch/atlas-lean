@@ -28995,6 +28995,7 @@
   "WantedExt/Geometry/SpherePackingDensityFourWanted": {"to": "Geometry/discrete-geometry/packings-and-coverings", "title": "Sphere packing in four dimensions"},
   "WantedExt/Geometry/SphereTheoremWanted": {"to": "Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry", "title": "Sphere theorem"},
   "WantedExt/Geometry/SphericalArmLemmaWanted": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Rigidity of convex polyhedra"},
+  "WantedExt/Geometry/SphericalCodeStrictRefinementWanted": {"to": "Geometry/discrete-geometry/packings-and-coverings", "title": "Spherical code rate bounds"},
   "WantedExt/Geometry/SteinerRatioWanted": {"to": "Geometry/discrete-geometry", "title": "Steiner ratio"},
   "WantedExt/Geometry/SymmetricMahlerVolumeBoundsWanted": {"to": "Geometry/convex-geometry", "title": "Mahler volume product"},
   "WantedExt/Geometry/SymplecticMonodromyWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Equimultiplicity of μ-constant families"},

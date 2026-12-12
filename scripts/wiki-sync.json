@@ -127022,6 +127022,8 @@
 "MathlibExt.Geometry.SphericalCodeHierarchy.Interlacing.weight_denominator_ne_zero": "3f2a3a7ea621120b",
 "MathlibExt.Geometry.SphericalCodeHierarchy.closedObjectives": "dac2ffbc7590bd7c",
 "MathlibExt.Geometry.SphericalCodeHierarchy.closedObjectives_nonempty": "52fbe4d68a2e0343",
+"MathlibExt.Geometry.SphericalCodeHierarchy.exists_nextLevel_strict_refinement": "c16362d4433b32d0",
+"MathlibExt.Geometry.SphericalCodeHierarchy.exists_sameLevel_opening_strict_refinement": "363495ed509b8ca4",
 "MathlibExt.Geometry.SphericalCodeHierarchy.gamma": "8588677689cade6b",
 "MathlibExt.Geometry.SphericalCodeHierarchy.interlacedRate": "2631432693f2b683",
 "MathlibExt.Geometry.SphericalCodeHierarchy.isGLB_interlacedRate_of_nat": "a0dadd252895dfb4",
