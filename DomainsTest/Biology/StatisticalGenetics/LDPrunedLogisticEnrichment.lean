@@ -13,6 +13,8 @@ import Mathlib.Tactic.NormNum
 
 /-! Boundary cases for GARFIELD's two LD filters, tied quantiles, and odds contrast. -/
 
+@[expose] public section
+
 open StatisticalGenetics.Garfield
 
 private def panel (gap : ℕ) : Study Bool where
@@ -42,7 +44,21 @@ example : ¬ (panel 500001).overlaps {true} false := by
 -- Tied proxy counts never split; the next quantile is taken on the remaining observations.
 example : (quantileBin 2 [0, 0, 0, 1, 2, 3] 0).val = 0 ∧
     (quantileBin 2 [0, 0, 0, 1, 2, 3] 2).val = 1 ∧
-    (quantileBin 2 [0, 0, 0, 1, 2, 3] 3).val = 2 := by decide
+    (quantileBin 2 [0, 0, 0, 1, 2, 3] 3).val = 2 := by
+  simp (disch := decide) [quantileBin, List.mergeSort_of_pairwise, List.filter_cons]
+
+-- Putting the less significant variant first in the input must not give it priority.
+example : (panel 500000).leads 500000 [true, false] = [false] := by
+  norm_num [Study.leads, panel, List.pwFilter, Study.Linked, Nat.dist]
+
+-- With one lead and T equal to its p-value, the label is false, not true.
+example (β : Column Unit → ℝ) :
+    let d := panel 0
+    d.logLikelihood 500000 [false] 0 (fun _ : Unit => ∅) ∅ β =
+      -Cslib.MachineLearning.LogisticRegression.logLoss false
+        (β ⬝ᵥ d.design [false] (fun _ : Unit => ∅) ∅ 0) := by
+  have hl : (panel 0).leads 500000 [false] = [false] := by simp [Study.leads, panel, List.pwFilter]
+  simp [Study.logLikelihood, hl, Cslib.MachineLearning.LogisticRegression.risk, panel]
 
 -- At a zero annotation coefficient the adjusted odds are equal, at any baseline odds.
 example (t : Fin 5) (c : Fin 15) (β : Column Unit → ℝ)

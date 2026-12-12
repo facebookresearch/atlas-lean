@@ -14,6 +14,8 @@ import Mathlib.Tactic.NormNum
 /-! The middle vertex of a three-vertex path is blocked by the right endpoint; the left
 endpoint is retained because it is compatible with that endpoint. -/
 
+@[expose] public section
+
 private def separated (x y : ℕ) : Prop := x + 1 < y ∨ y + 1 < x
 
 private instance instDecidableSeparated : DecidableRel separated := fun x y => inferInstanceAs
