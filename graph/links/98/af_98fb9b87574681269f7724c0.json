@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/upper-tangent.md"}], "id": "af_98fb9b87574681269f7724c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.upperTangent"}}]}
