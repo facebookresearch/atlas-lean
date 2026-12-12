@@ -28,11 +28,13 @@ $$
 
 For the stochastic limit, derive the master recurrence for $\mathbb{E}[N_k(t)]$ from the sequential attachment probabilities of $G_1^{(mt)}$ to show $\mathbb{E}[N_k(t)] = p_k t + O(1)$, then apply the Azuma–Hoeffding martingale concentration inequality to the Doob exposure martingale $M_s = \mathbb{E}[N_k(t) \mid G_1^{(s)}]$ ($0 \le s \le mt$), whose bounded increments $|M_s - M_{s-1}| \le 2$ give exponential concentration around the expectation uniformly up to $k \le t^{1/15}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Barabási–Albert preferential attachment model](barabasi-albert-preferential-attachment-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Barabási–Albert preferential attachment model](barabasi-albert-preferential-attachment-model.md)
 
