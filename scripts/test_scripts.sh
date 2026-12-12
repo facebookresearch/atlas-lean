@@ -133,6 +133,30 @@ printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted
 expect_clean "WantedExt module with a wanted statement"
 rm "$TMP_ROOT/repo/WantedExt/Forwarding.lean"
 
+# A WantedExt module with no wanted statement stays only if a module holding one imports it,
+# directly or through other WantedExt modules; otherwise it moves to a proved library.
+printf '%s\n' 'module' '' 'public section' '' 'def helper : Nat := 1' >"$TMP_ROOT/repo/WantedExt/Helper.lean"
+expect_report "WantedExt module that no wanted statement needs" 'no wanted statement needs them' \
+  'WantedExt/Helper.lean' 'report-only \[wanted modules\]: 1 finding'
+set_fail_closed True
+expect_failure "WantedExt module that no wanted statement needs, failing closed" \
+  'FAIL \[wanted modules\]: 1 WantedExt module(s) hold no wanted statement'
+set_fail_closed False
+printf '%s\n' 'module' '' 'public import WantedExt.Helper' '' 'public section' '' 'def chained : Nat := helper' \
+  >"$TMP_ROOT/repo/WantedExt/Chained.lean"
+expect_report "WantedExt module imported only by one that no wanted statement needs" 'WantedExt/Helper.lean' \
+  'WantedExt/Chained.lean'
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '-- public import WantedExt.Chained' '' \
+  'theorem_wanted target : 1 = 1' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_report "WantedExt module imported only in a comment" 'WantedExt/Chained.lean'
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' 'public import' '  «WantedExt».Chained' '' \
+  'theorem_wanted target : chained = 1' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_clean "WantedExt modules that a wanted statement needs through another one"
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' 'public import WantedExt.Other WantedExt.Chained' '' \
+  'theorem_wanted target : chained = 1' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_clean "WantedExt module named second on an import line"
+rm "$TMP_ROOT/repo/WantedExt/"{Forwarding,Chained,Helper}.lean
+
 # A theorem_wanted that a theorem outside WantedExt proves under the same full name is retired.
 wanted="$TMP_ROOT/repo/WantedExt/Target.lean"
 proved="$TMP_ROOT/repo/MathlibExt/Proved.lean"
@@ -164,6 +188,10 @@ rm "$wanted" "$proved"
 
 # Literals, names and comments that look like comment or quote marks hide no declaration.
 module="$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+# A module holding a wanted statement imports it, so that a wanted statement needs it.
+holder="$TMP_ROOT/repo/WantedExt/Holder.lean"
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' 'public import WantedExt.Forwarding' '' \
+  'theorem_wanted target : 1 = 1' >"$holder"
 printf '%s\n' 'module' '' "#check '\"'" 'theorem_wanted after_quote : 1 = 1' >"$module"
 expect_clean "WantedExt module with a declaration after a quote char literal"
 printf '%s\n' 'module' '' '#eval r#"a "quoted" -- b"#' 'theorem_wanted after_raw : 1 = 1' >"$module"
@@ -173,7 +201,7 @@ printf '%s\n' 'module' '' '#eval s!"x {"}" ++ "y"} z"' '/- outer /- inner -/ sti
 expect_clean "WantedExt module with a meta definition after an interpolated string and a nested comment"
 printf '%s\n' 'module' '' '#eval "unterminated' >"$module"
 expect_report "WantedExt module with an unterminated string" 'could not be read'
-rm "$module"
+rm "$module" "$holder"
 
 # The findings fail the check once FAIL_CLOSED is set; until then each is listed and the check passes.
 printf '%s\n' 'module' '' 'public import MathlibExt.Basic' >"$module"
@@ -1072,6 +1100,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.p
 if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_tau_ceti.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_statement_quality.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_readiness.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_remerge_bookkeeping.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
