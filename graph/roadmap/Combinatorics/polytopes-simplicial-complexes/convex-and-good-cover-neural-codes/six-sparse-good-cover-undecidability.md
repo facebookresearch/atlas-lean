@@ -1,6 +1,6 @@
 # Good-cover recognition is undecidable for 6-sparse codes
 
-No algorithm can take the number $n$ of neurons and a list of codewords $\mathcal C\subseteq 2^{[n]}$, each of size at most six, and always decide whether $\mathcal C$ has a good-cover realization. Equivalently, local goodness is undecidable on this class. The bound limits the size of each word, not the total number of neurons.
+No algorithm can take the number $n$ of neurons and a list of codewords $\mathcal C\subseteq 2^{[n]}$, each of size at most six, and always decide whether $\mathcal C$ has a [good-cover realization](realizes.md). Equivalently, local goodness is undecidable on this class. The bound limits the size of each word, not the total number of neurons.
 
 ## Proof sketch
 
@@ -14,7 +14,8 @@ For [3-sparse codes](three-sparse-good-cover-decidability.md), Proposition 4.4 g
 
 ## Depends on
 
-- [Neural codes and their realizations](neural-codes-and-their-realizations.md)
+- [Neural codes](neural-codes-and-their-realizations.md)
+- [Realization of a neural code](realizes.md)
 - [Sparse neural codes](sparse-neural-codes.md)
 - [Convex and good-cover neural codes](convex-and-good-cover-codes.md)
 - [Locally good neural codes](locally-good-codes.md)

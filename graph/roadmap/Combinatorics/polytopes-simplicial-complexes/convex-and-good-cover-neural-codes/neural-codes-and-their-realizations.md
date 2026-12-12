@@ -1,25 +1,17 @@
-# Neural codes and their realizations
+# Neural codes
 
-A neural code is a set of subsets of the neurons, read as the patterns of neurons active together; a collection of sets in a stimulus space realizes it when exactly these patterns occur as the regions the sets cut out.
-
-Let $[n] = \{1, \dots, n\}$. A *neural code* $\mathcal{C}$ on $n$ neurons is a subset of $2^{[n]}$; its elements are *codewords*, and the codewords maximal under inclusion are the *maximal codewords*. A collection $\mathcal{U} = \{U_1, \dots, U_n\}$ of sets in a stimulus space $X \subseteq \mathbb{R}^d$ *realizes* $\mathcal{C}$ if for every $\sigma \subseteq [n]$
+For $n\in\mathbb N$, let $[n]$ be a set of $n$ neuron labels. A **neural code** on these labels is an arbitrary set
 
 $$
-\sigma \in \mathcal{C} \iff \bigcap_{i \in \sigma} U_i \setminus \bigcup_{j \notin \sigma} U_j \neq \emptyset ,
+\mathcal C\subseteq 2^{[n]}.
 $$
 
-the empty intersection being $X$. So the empty set is a codeword exactly when some point of $X$ lies in none of the $U_j$.
+Its members are called codewords. A codeword $\sigma\in\mathcal C$ is maximal when no codeword strictly contains it. There is no downward-closure or nonemptiness requirement. Because $2^{[n]}$ is finite, every neural code can also be listed as a finite set of codewords.
 
-Every neural code can be realized by open sets, as the source recalls. A finite code is given by listing its codewords.
+## Remarks
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. [Realization of a neural code](realizes.md) is the source's Definition 2.1(2), while its Remark 2.2 gives the [pointwise realization criterion](realizes-iff.md). The source then states, “Every neural code can be realized by open sets” (p. 46); the [open-realization theorem](exists-open-realization.md) gives the stronger Lean form in every positive Euclidean dimension.
 
 ## Sources
 
-- Aaron Chen, Florian Frick and Anne Shiu, *Neural codes, decidability, and a new local obstruction to convexity*, SIAM Journal on Applied Algebra and Geometry 3 (2019), no. 1, 44–66, https://doi.org/10.1137/18M1186563; read as arXiv:1803.11516v2: Definition 2.1, Remark 2.5 (the empty codeword) and the remarks after Remark 2.2.
+- A. Chen, F. Frick and A. Shiu, "Neural codes, decidability, and a new local obstruction to convexity", *SIAM Journal on Applied Algebra and Geometry* 3 (2019), 44–66, doi:10.1137/18M1186563, Definition 2.1 and Remark 2.2.
