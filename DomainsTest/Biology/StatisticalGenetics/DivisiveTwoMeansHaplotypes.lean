@@ -56,7 +56,7 @@ example : divisiveConditioningHaplotypes window 4 (by decide) (by decide) 0 ∅ 
   let T := divisiveTable window univ 4 (by decide) (by decide)
   change conditioningSet window T 0 ∅ 1 = _
   have hfull (b : Bool) : (T.row (0, b)).2 = univ :=
-    eq_univ_of_card ((T.valid (0, b) (mem_univ _)).2.2.2.2.trans (by decide))
+    eq_univ_of_card _ ((T.valid (0, b) (mem_univ _)).2.2.2.2.trans (by decide))
   have he : candidates T 0 ∅ = {(1, false), (1, true)} := by
     unfold candidates
     rw [hfull, hfull]
