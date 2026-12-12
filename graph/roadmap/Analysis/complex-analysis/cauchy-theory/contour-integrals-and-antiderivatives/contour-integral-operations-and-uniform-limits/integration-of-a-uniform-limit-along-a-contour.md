@@ -29,5 +29,5 @@ Attach the arc-length estimate for the entire piecewise smooth path used to boun
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §7.3, Proposition 7.3.6, printed pp. 109–110, proof p. 110; §4.1, Proposition 4.1.8(a),(d), pp. 63–64; §1.4, Definition 1.4.11 and its footnote, pp. 13–14; §4.1, Definition 4.1.1, pp. 60–61.
 - Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §3.1, Definitions 3.1.1 and 3.1.3 and the paragraph after Definition 3.1.3, pp. 52–53 (regularity on each closed piece and the parameter integral over the pieces); summing over joined paths is posed as an exercise in Exercise 3.1.11, p. 59.
-- George Cain, *Complex Analysis* (1999), §8.1, pp. 8.1–8.2 (uniform convergence, continuity of the limit and passage to the limit on a fixed contour).
+- George Cain, [*Complex Analysis*](https://cain.math.gatech.edu/winter99/complex.html) (1999), §8.1, pp. 8.1–8.2 (uniform convergence, continuity of the limit and passage to the limit on a fixed contour).
 - Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §3.1.3, Proposition 3.1.8, pp. 57–58 (length bound on the whole piecewise smooth path).
