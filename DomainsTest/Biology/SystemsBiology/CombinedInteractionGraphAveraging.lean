@@ -13,6 +13,8 @@ import Mathlib.Tactic.NormNum
 
 /-! # Tests for the two closed switching classes -/
 
+@[expose] public section
+
 open CombinedInteractionGraph ProbabilityTheory
 open scoped Real
 

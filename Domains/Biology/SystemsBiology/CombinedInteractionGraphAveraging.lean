@@ -16,7 +16,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
@@ -68,38 +68,43 @@ theorem average_separable_velocity {I J : Type*} [Fintype I] [Fintype J]
   · rw [Fintype.sum_prod_type, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
+    change (∑ j, p (i, j) * (a * f i)) = _
     rw [← Finset.sum_mul]
     ring
   · rw [Fintype.sum_prod_type_right, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j _
+    change (∑ i, p (i, j) * (b * g j)) = _
     rw [← Finset.sum_mul]
     ring
 
 private theorem switching_cancels (ε : ℝ) (g : Bool → ℝ) :
     (fun i : Bool × Bool => g i.1) ᵥ* pairGenerator ε = 0 := by
   funext ⟨a, b⟩
-  cases a <;> cases b <;>
-    simp [vecMul, dotProduct, pairGenerator, Fintype.sum_prod_type, Fintype.sum_bool] <;> ring
+  cases a <;> cases b <;> simp [vecMul, dotProduct, pairGenerator, Fintype.sum_prod_type]
 
 private theorem cauchy_diff (z : ℝ) : DifferentiableAt ℝ (cauchyPDFReal 0 1) z := by
-  simp only [cauchyPDFReal, NNReal.coe_one, sub_zero, one_pow, mul_one]
+  unfold cauchyPDFReal
+  simp only [NNReal.coe_one, sub_zero, one_pow, mul_one]
   fun_prop (disch := positivity)
 
 private theorem transport (ε t x : ℝ) (i : Bool × Bool) :
-    deriv (fun s => pairDensity s x i) t + pairVelocity i * deriv (fun y => pairDensity t y i) x =
-      (pairDensity t x ᵥ* pairGenerator ε) i := by
+    DifferentiableAt ℝ (fun y => pairDensity t y i) x ∧
+    HasDerivAt (fun s => pairDensity s x i)
+      ((pairDensity t x ᵥ* pairGenerator ε) i -
+        pairVelocity i * deriv (fun y => pairDensity t y i) x) t := by
   have hs := congrFun (switching_cancels ε (fun a => pairDensity t x (a, false))) i
   change (pairDensity t x ᵥ* pairGenerator ε) i = 0 at hs
-  rw [hs]
   let v := pairVelocity i
   have hg := (cauchy_diff (x - v * t)).hasDerivAt
   have ht := (hg.comp t (((hasDerivAt_id t).const_mul v).const_sub x)).div_const 4
   have hx := (hg.comp x ((hasDerivAt_id x).sub_const (v * t))).div_const 4
-  change deriv (fun s => cauchyPDFReal 0 1 (x - v * s) / 4) t +
-    v * deriv (fun y => cauchyPDFReal 0 1 (y - v * t) / 4) x = 0
-  rw [ht.deriv, hx.deriv]
-  ring
+  have hsp : HasDerivAt (fun y => pairDensity t y i)
+      (deriv (cauchyPDFReal 0 1) (x - v * t) / 4) x := by
+    simpa only [Function.comp_apply, id_eq, mul_one, pairDensity, v] using hx
+  refine ⟨hsp.differentiableAt, ?_⟩
+  rw [hs, hsp.deriv, zero_sub]
+  convert ht using 1 <;> dsimp [v] <;> ring
 
 /-- **Fast switching need not give transport at the stationary mean velocity.** For every
 `ε > 0` the four-state two-pair matrix is a rate matrix, the uniform probability row is
@@ -114,19 +119,20 @@ theorem twoPair_switching_counterexample {ε : ℝ} (hε : 0 < ε) :
     (fun _ : Bool × Bool => (1 / 4 : ℝ)) ᵥ* pairGenerator ε = 0 ∧
     (∑ i : Bool × Bool, (1 / 4 : ℝ) * pairVelocity i) = 0 ∧
     (∀ x i, pairDensity 0 x i = cauchyPDFReal 0 1 x / 4) ∧
-    (∀ t x i, deriv (fun s => pairDensity s x i) t +
-      pairVelocity i * deriv (fun y => pairDensity t y i) x = (pairDensity t x ᵥ* pairGenerator ε) i) ∧
+    (∀ t x i, DifferentiableAt ℝ (fun y => pairDensity t y i) x ∧
+      HasDerivAt (fun s => pairDensity s x i) ((pairDensity t x ᵥ* pairGenerator ε) i -
+        pairVelocity i * deriv (fun y => pairDensity t y i) x) t) ∧
     (∑ i, pairDensity 1 0 i) = 1 / (2 * π) ∧ cauchyPDFReal 0 1 0 = 1 / π ∧
     (∑ i, pairDensity 1 0 i) < cauchyPDFReal 0 1 0 := by
   have hval : (∑ i, pairDensity 1 0 i) = 1 / (2 * π) := by
     norm_num [Fintype.sum_prod_type, Fintype.sum_bool, pairDensity, pairVelocity, cauchyPDFReal]
-    <;> ring
+    ring
   have hbase : cauchyPDFReal 0 1 0 = 1 / π := by simp [cauchyPDFReal, one_div]
   refine ⟨⟨?_, ?_⟩, switching_cancels ε (fun _ => 1 / 4), ?_, ?_, transport ε, hval, hbase, ?_⟩
   · rintro ⟨a, b⟩ ⟨c, d⟩ h
     cases a <;> cases b <;> cases c <;> cases d <;> simp_all [pairGenerator, inv_nonneg.mpr hε.le]
   · rintro ⟨a, b⟩
-    cases a <;> cases b <;> simp [Fintype.sum_prod_type, Fintype.sum_bool, pairGenerator]
+    cases a <;> cases b <;> simp [Fintype.sum_prod_type, pairGenerator]
   · norm_num [Fintype.sum_prod_type, Fintype.sum_bool, pairVelocity]
   · intro x i
     simp [pairDensity]

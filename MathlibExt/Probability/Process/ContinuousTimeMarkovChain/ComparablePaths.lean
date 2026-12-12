@@ -145,4 +145,22 @@ theorem existsUnique_stationary_of_comparable_paths [Nonempty ι] (hQ : IsRateMa
   simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum, hs, hq, mul_one] at ht
   simpa [ht] using h.symm
 
+/-- For finitely many stationary probability rows `p l` of a finite real matrix `Q`, any
+nonnegative mixing weights `w` summing to one yield another stationary probability row.
+This implication uses no sign condition on `Q` itself. Individual weights may be zero.
+Sources: Kirkilionis and Sbano, arXiv:0803.0635v3, Def. 2.4 and its two following properties. -/
+theorem stationary_probability_mixture {L : Type*} [Fintype L] {p : L → ι → ℝ} {w : L → ℝ}
+    (hw : ∀ l, 0 ≤ w l) (hw₁ : ∑ l, w l = 1) (hp : ∀ l i, 0 ≤ p l i)
+    (hp₁ : ∀ l, ∑ i, p l i = 1) (hs : ∀ l, p l ᵥ* Q = 0) :
+    let q := ∑ l, w l • p l
+    (∀ i, 0 ≤ q i) ∧ ∑ i, q i = 1 ∧ q ᵥ* Q = 0 := by
+  dsimp only
+  refine ⟨fun i => ?_, ?_, ?_⟩
+  · simp only [sum_apply, Pi.smul_apply, smul_eq_mul]
+    exact sum_nonneg fun l _ => mul_nonneg (hw l) (hp l i)
+  · simp only [sum_apply, Pi.smul_apply, smul_eq_mul]
+    rw [sum_comm]
+    simpa only [← mul_sum, hp₁, mul_one] using hw₁
+  · simp [sum_vecMul, smul_vecMul, hs]
+
 end ProbabilityTheory.IsRateMatrix
