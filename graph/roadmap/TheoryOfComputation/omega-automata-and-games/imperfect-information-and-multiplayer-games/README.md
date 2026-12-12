@@ -5,4 +5,4 @@ Games on finite graphs with more than two players or with players who see only p
 - [Nash equilibria in stochastic multiplayer games](nash-equilibria-in-stochastic-multiplayer-games/README.md)
 - [Partial-observation games](partial-observation-games/README.md)
 - [Team games with imperfect information](team-games-with-imperfect-information/README.md)
-- [Nash equilibria in symmetric game networks with partial observation are undecidable](nash-equilibria-in-symmetric-game-networks.md)
+- [Nash equilibria in symmetric game networks](symmetric-game-networks/README.md)
