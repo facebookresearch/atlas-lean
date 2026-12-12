@@ -18,3 +18,4 @@ Quantum models of atoms and molecules and their spectra: angular momentum, the r
 - [Photophysics of molecular emitters](photophysics-of-molecular-emitters/README.md)
 - [Quantum algorithms for electronic structure](quantum-algorithms-for-electronic-structure/README.md)
 - [Slater determinants and second quantization](slater-determinants-and-second-quantization/README.md)
+- [Electronic structure theory](electronic-structure-theory/README.md)
