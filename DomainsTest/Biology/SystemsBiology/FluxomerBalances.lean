@@ -35,6 +35,9 @@ example : exchange.incomingMatrix false id (fun _ => true) mixed = 1 ∧
     exchange.incomingMatrix true id (fun _ => true) mixed = 0 := by
   classical
   simp [Network.incomingMatrix, Network.productLabel, mixed, exchange, Function.comp_def]
+  refine ⟨rfl, fun h => ?_⟩
+  have h' : false = true := congrFun h 0
+  cases h'
 
 -- All-wildcard readout, no loss of rate; the opposite full-pattern selector above rejected it.
 example : exchange.incomingMatrix true (fun _ => ()) () mixed = 1 := by
@@ -72,6 +75,7 @@ private theorem cold_rates : exchange.fluxomer (fun _ => 12) coldFraction =
     Pi.single cold 12 := by
   classical
   funext ⟨⟨⟩, s, t⟩
+  change Label 1 at s t
   change 12 * (Source.pool (n := fun _ => 1) false (.refl _)).fraction coldFraction s *
     (Source.pool (n := fun _ => 1) true (.refl _)).fraction coldFraction t = _
   rw [read_id, read_id]

@@ -311,8 +311,8 @@ theorem balance_iff_isotopomer {I P : Type*} {n : P → ℕ} [Fintype I] (N : Ne
       apply div_nonneg _ (hout p).le
       refine Finset.sum_nonneg fun e _ => mul_nonneg ?_ (hx e)
       by_cases h : (N.productLabel p e).map id = some v
-      · simpa only [incomingMatrix, if_pos h] using (zero_le_one : (0 : ℝ) ≤ 1)
-      · simp only [incomingMatrix, if_neg h, le_refl]
+      · simpa only [incomingMatrix, ite_eq_left h] using (zero_le_one : (0 : ℝ) ≤ 1)
+      · simp only [incomingMatrix, ite_eq_right h, le_refl]
     · intro p
       simp only [abundance, div_eq_mul_inv, ← Finset.sum_mul, hmet, mul_inv_cancel₀ (hout p).ne']
     · intro p v
