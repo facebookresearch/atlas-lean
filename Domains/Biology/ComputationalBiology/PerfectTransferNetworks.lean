@@ -32,8 +32,10 @@ edges needed to complete the base tree into a PTN below by `max_c (A c − 1)` a
 
 This module formalizes only the arithmetic relating those two quantities, over a finite character
 index type. It defines `max_c (A c − 1)` and `∑_c (A c − 1)` and proves inequalities between them;
-it does not define the network optimum or construct a PTN, and it does not assume `A c ≥ 1`. For
-valid Fitch counts the cited network result places the optimum between these two quantities, which
+it does not define the network optimum or construct a PTN, and it does not assume `A c ≥ 1` (for an
+unmodeled count `A c = 0`, `0 − 1 = 0` by `ℕ` truncation, a totalized convention that does not say
+an absent character can be explained). For valid Fitch counts the cited network result places the
+optimum between these two quantities, which
 turns the second inequality below into the factor-`|C|` approximation guarantee; that reading is an
 application of the source, not something proved here.
 
@@ -82,7 +84,9 @@ def transferUpper (A : ι → ℕ) : ℕ := ∑ c, (A c - 1)
 /-- **The lower quantity does not exceed the upper quantity.** `max_c (A c − 1) ≤ ∑_c (A c − 1)`;
 derived arithmetic, for every `A : ι → ℕ`.
 
-Source: derived here; for valid Fitch counts it is the consistency of the two bounds of journal
+Derived here. For valid Fitch counts it is the consistency of the two bounds of the cited result.
+
+Source: A. López Sánchez and M. Lafond, Algorithms for Molecular Biology 19 (2024) 6, journal
 Proposition 12 (arXiv:2312.02962v1 Proposition 2). -/
 theorem transferLower_le_transferUpper (A : ι → ℕ) : transferLower A ≤ transferUpper A := by
   refine Finset.sup'_le _ _ fun c _ => ?_
@@ -93,8 +97,11 @@ lower quantity; derived arithmetic, for every `A : ι → ℕ`. For valid Fitch 
 between the two quantities, this is the source's statement that the minimum number of transfer edges
 is approximated within a factor `|C|`.
 
-Source: derived here; the approximation reading is journal Corollary 13 (arXiv:2312.02962v1
-Corollary 1). -/
+Derived here. For valid Fitch counts, with the optimum between the two quantities, this is the
+source's factor-`|C|` approximation.
+
+Source: A. López Sánchez and M. Lafond, Algorithms for Molecular Biology 19 (2024) 6, journal
+Corollary 13 (arXiv:2312.02962v1 Corollary 1). -/
 theorem transferUpper_le_card_nsmul_transferLower (A : ι → ℕ) :
     transferUpper A ≤ Fintype.card ι • transferLower A := by
   rw [transferUpper, ← Finset.card_univ]
@@ -104,8 +111,10 @@ theorem transferUpper_le_card_nsmul_transferLower (A : ι → ℕ) :
 /-- The two quantities agree up to the factor `|C|`: the lower lies below the upper, and the upper
 lies below `|C|` times the lower. Derived arithmetic.
 
-Source: derived here; the approximation reading is journal Corollary 13 (arXiv:2312.02962v1
-Corollary 1). -/
+Derived here.
+
+Source: A. López Sánchez and M. Lafond, Algorithms for Molecular Biology 19 (2024) 6, journal
+Corollary 13 (arXiv:2312.02962v1 Corollary 1). -/
 theorem transferLower_le_and_upper_le_card_nsmul (A : ι → ℕ) :
     transferLower A ≤ transferUpper A ∧ transferUpper A ≤ Fintype.card ι • transferLower A :=
   ⟨transferLower_le_transferUpper A, transferUpper_le_card_nsmul_transferLower A⟩
@@ -114,7 +123,10 @@ theorem transferLower_le_and_upper_le_card_nsmul (A : ι → ℕ) :
 `0`. For valid Fitch counts the source's existence result then gives a PTN with no transfer edge, so
 the optimum is `0`; here only the two quantities are shown to vanish.
 
-Source: derived here; the zero-transfer conclusion is the existence direction of journal
+Derived here. For valid Fitch counts the zero-transfer conclusion is the existence direction of the
+cited result.
+
+Source: A. López Sánchez and M. Lafond, Algorithms for Molecular Biology 19 (2024) 6, journal
 Proposition 12 (arXiv:2312.02962v1 Proposition 2). -/
 theorem transfer_bounds_eq_zero_of_single {A : ι → ℕ} (h : ∀ c, A c = 1) :
     transferLower A = 0 ∧ transferUpper A = 0 := by
