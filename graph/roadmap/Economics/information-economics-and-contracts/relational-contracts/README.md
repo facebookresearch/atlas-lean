@@ -4,3 +4,4 @@ Self-enforcing agreements sustained by the value of an ongoing relationship rath
 
 - [Relational contracts and asset ownership](relational-contracts-and-asset-ownership.md)
 - [Relational incentive contracts](relational-incentive-contracts/README.md)
+- [Moral hazard and dynamic agency theorems](moral-hazard-and-dynamic-agency-theorems/README.md)

@@ -4,3 +4,5 @@ Contracts that leave contingencies out and are renegotiated after the fact, incl
 
 - [Costly cognition and hold-up in contract design](cognition-and-hold-up.md)
 - [Mechanism design with renegotiation](mechanism-design-with-renegotiation/README.md)
+- [Screening and adverse selection theorems](screening-and-adverse-selection-theorems/README.md)
+- [Incomplete contracts and organizational authority](incomplete-contracts-and-authority/README.md)
