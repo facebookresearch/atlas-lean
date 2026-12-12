@@ -55,7 +55,10 @@ def IsGrowthRate (F : ℝ → ℝ → ℝ) : Prop :=
   (∃ M : ℝ, ∀ t ≥ (0 : ℝ), ∀ x ≥ (0 : ℝ), |F t x| ≤ M)
 
 /-- **Nonnegative solution from `(t₀, x₀)`.** `x t₀ = x₀`, `x` is nonnegative on `[t₀, ∞)`, and
-`x' = x F(t, x)` there (with the derivative taken within `[t₀, ∞)`). -/
+`x' = x F(t, x)` there (with the derivative taken within `[t₀, ∞)`).
+
+Source: U. Foryś, M. Bodnar and Y. Kogan, Journal of Mathematical Biology 73 (2016), 867–883,
+Eq. (1). -/
 def IsSolution (F : ℝ → ℝ → ℝ) (t₀ x₀ : ℝ) (x : ℝ → ℝ) : Prop :=
   x t₀ = x₀ ∧ (∀ t ≥ t₀, 0 ≤ x t) ∧
     ∀ t ≥ t₀, HasDerivWithinAt x (x t * F t (x t)) (Set.Ici t₀) t
@@ -85,7 +88,8 @@ noncomputable def periodicLimit (F G : ℝ → ℝ) (t : ℝ) : ℝ :=
 is `1`-periodic on `[t₀, ∞)` starts at `γ(t₀)`.
 
 Source: U. Foryś, M. Bodnar and Y. Kogan, Journal of Mathematical Biology 73 (2016), 867–883,
-Theorem 2. -/
+Theorem 2. The source does not prove that `γ` is the only positive periodic solution; it follows
+from the dichotomy. -/
 def IsThresholdPeriodic (F : ℝ → ℝ → ℝ) (γ : ℝ → ℝ) : Prop :=
   (∀ t ≥ (0 : ℝ), 0 < γ t ∧ γ (t + 1) = γ t) ∧
   ∀ t₀ ≥ (0 : ℝ), ∀ x₀ ≥ (0 : ℝ), ∀ x : ℝ → ℝ, IsSolution F t₀ x₀ x →
@@ -105,8 +109,10 @@ def IsThresholdPeriodic (F : ℝ → ℝ → ℝ) (γ : ℝ → ℝ) : Prop :=
   with `f(t) > 0` for `t ≥ 0`, there is a positive `1`-periodic `γ` such that solutions with
   `x₀ < γ(t₀)` converge to `0`, those with `x₀ > γ(t₀)` tend to `+∞`, the solution with
   `x₀ = γ(t₀)` is `γ`, and `γ` is the unique positive periodic solution
-  (`IsThresholdPeriodic`; the uniqueness is derived here from the dichotomy);
-* (linear periodic forcing) for continuous `1`-periodic `F` and `G` with `G > 0`, the solution
+  (`IsThresholdPeriodic`; the source does not prove that `γ` is the only positive periodic
+  solution; it follows from the dichotomy);
+* (linear periodic forcing) for `1`-periodic `F` and `G` with `G > 0`, continuous (continuity is
+  this statement's, so that the solution is classical), the solution
   of `x' = F(t) - G(t) x` with `x(0) = 0` satisfies `|x(t) - x*(t)| → 0` for the `1`-periodic
   `x* = periodicLimit F G`;
 * (tumour equation) for `g > 0` and a continuous `1`-periodic `H > 0` with
@@ -119,7 +125,8 @@ not stated here.
 
 Source: U. Foryś, M. Bodnar and Y. Kogan, *Asymptotic dynamics of some t-periodic
 one-dimensional model with application to prostate cancer immunotherapy*, Journal of
-Mathematical Biology 73 (2016), 867–883, Theorems 1–3 and Lemma 1. -/
+Mathematical Biology 73 (2016), 867–883, Remark 1 (well-posedness, stated there without proof),
+Theorems 1–3 and Lemma 1. -/
 theorem_wanted threshold_periodic_solution :
     (∀ F : ℝ → ℝ → ℝ, IsGrowthRate F → ∀ t₀ ≥ (0 : ℝ), ∀ x₀ ≥ (0 : ℝ),
       (∃ x : ℝ → ℝ, IsSolution F t₀ x₀ x) ∧
