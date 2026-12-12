@@ -19,8 +19,10 @@ open Finset Real
 open scoped BigOperators
 
 /-- **Log containment probabilities recover all independent union-shock rates.**
-Let $h(S)>0$ be a proposed probability that a random set of bits lies inside $S$, with
-$h([n])=1$. There is a unique real table $r$ whose subset sums are $\log h(S)-\log h(\varnothing)$.
+For a natural number $n$, write $[n]$ for the set of its $n$ coordinates. Let $h$ assign a
+positive real number to every subset of $[n]$, with $h([n])=1$. There is a real table $r$ on
+the subsets of $[n]$ such that $\sum_{T\subseteq S}r(T)=\log h(S)-\log h(\varnothing)$ for
+every $S\subseteq[n]$.
 It vanishes at the empty label. It is nonnegative exactly when the containment table can
 be obtained by activating each nonempty label $T$ independently with probability
 $1-\exp(-r(T))$ and taking the union. The rates in any such representation are unique.
