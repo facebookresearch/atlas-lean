@@ -1,34 +1,38 @@
 # Asymptotics of Kenyon's inverse Kasteleyn coupling function on Temperleyan domains
 
-On Temperleyan approximations $P_\varepsilon \subset \varepsilon\mathbb{Z}^2$ of a bounded Jordan domain $U \subset \mathbb{C}$, Kenyon's rescaled inverse Kasteleyn coupling function converges away from the diagonal to an explicit linear combination of analytic functions with simple pole $(\pi(z_2 - z_1))^{-1}$ and boundary values determined by $\partial U$.
+Let $U\subset\mathbb C$ be a bounded smooth Jordan domain with marked root point $b\in\partial U$. For fixed $z\in U$, let $F_0^U(z,w)$ and $F_1^U(z,w)$ be the unique functions holomorphic in $w\in U\setminus\{z\}$, each with principal part $1/[\pi(w-z)]$ at $w=z$, continuous up to the boundary and zero at $w=b$. The boundary values of $F_0^U(z,\cdot)$ have real part zero; those of $F_1^U(z,\cdot)$ have imaginary part zero. Write $\mathcal P_{jk}a=\operatorname{Re}a$ if $j=k$ and $\mathcal P_{jk}a=i\operatorname{Im}a$ if $j\ne k$.
 
-Let $U \subset \mathbb{C}$ be a bounded Jordan domain with smooth boundary, and for $\varepsilon \downarrow 0$ let $P_\varepsilon \subset \varepsilon\mathbb{Z}^2$ be a Temperleyan polyomino approximating $U$ (with its four parity sublattices $W_0, W_1, B_0, B_1$ indexed by coordinates modulo $2\varepsilon$ and a single boundary corner removed so that $|W| = |B|$). Equip $P_\varepsilon$ with Kenyon's complex Kasteleyn matrix $K_\varepsilon$ (horizontal weights $1$, vertical weights $i$, or the gauge-equivalent four-sublattice weighting of Kenyon 2000) and denote its inverse by $C_\varepsilon = K_\varepsilon^{-1}$.
+For the lattice limit, let $P_\varepsilon$ be [marked Temperleyan approximations](kenyon-temperleyan-polyomino-and-approximation.md) admitting domino tilings. Take the case where $\partial U$ is straight and horizontal or vertical in a fixed neighborhood of $b$ and the corresponding lattice boundary is straight with that orientation there, apart from the removed root square. Let $C_\varepsilon(v,w)$ be the coupling entry with white source $v\in W_j$ and black target $w\in B_k$ in the interior dual, in the [signed lattice gauge](kenyon-square-grid-kasteleyn-laplacian.md). Write $C_0$ for the unit-mesh whole-plane coupling function (the inverse-entry limit on squares of side $2n$ centered at the origin), and $C_{0,\varepsilon}(v,w)=C_0(0,(w-v)/\varepsilon)$ for its entry in mesh $\varepsilon$. Let $R_j^U(v,w)$ be the regular part $F_j^U(v,w)-1/[\pi(w-v)]$, extended to $w=v$ by removal of the pole.
 
-Then $C_\varepsilon(v_1, \cdot)$ is discrete analytic away from $v_1$ and, as $\varepsilon \downarrow 0$, for every pair of distinct points $z_1, z_2 \in U$ approximated by $v_1^\varepsilon \to z_1$ ($v_1^\varepsilon \in W_0$ or $W_1$) and $v_2^\varepsilon \to z_2$ ($v_2^\varepsilon \in B_0$ or $B_1$), the rescaled coupling function $\varepsilon^{-1} C_\varepsilon(v_1^\varepsilon, v_2^\varepsilon)$ converges uniformly on compact subsets of $(U \times U) \setminus \{(z, z) : z \in U\}$ to the real or imaginary parts of two canonical analytic functions $F_0(z_1, z_2)$ and $F_1(z_1, z_2)$ on $U \setminus \{z_1\}$. These limiting kernels are uniquely characterized by having a simple pole of residue $1/\pi$ at $z_2 = z_1$ (specifically $F_0(z_1, z_2) = \frac{1}{\pi(z_2 - z_1)} + O(1)$ and $F_1(z_1, z_2) = \frac{1}{\pi(z_2 - z_1)} + O(1)$, matching the whole-plane asymptotic $\operatorname{Re} C_0(0, w) = \frac{1}{\pi}\operatorname{Re}\frac{1}{w} + O(|w|^{-2})$ on $B_0$) together with Dirichlet/Neumann boundary conditions on $\partial U$ determined by the boundary tangent direction.
+For every fixed $\xi>0$, the whole-plane-subtracted estimate of Theorem 13 is
 
-## Expansion
+$$
+\varepsilon^{-1}\bigl(C_\varepsilon(v,w)-C_{0,\varepsilon}(v,w)\bigr)
+=\mathcal P_{jk}R_j^U(v,w)+o(1).
+$$
 
-Break this coupling-function scaling limit into intermediate results:
+The error tends to zero uniformly for lattice sites in the interior that are at least $\xi$ from the boundary of the lattice region. This estimate requires no fixed lower bound on $|w-v|$: it includes pairs approaching the same interior point. On compact subsets of the interior off-diagonal pair domain the theorem also gives the form without the whole-plane subtraction:
 
-1. **Four-sublattice decoupling of $K_\varepsilon$:** Show that $K_\varepsilon^* K_\varepsilon$ decouples into discrete Laplacians on the four parity sublattices $W_0, W_1, B_0, B_1$, with Dirichlet boundary conditions on two sublattices and Neumann boundary conditions on the other two along horizontal and vertical boundary segments of $P_\varepsilon$.
-2. **Whole-plane inverse Kasteleyn kernel:** Establish the exact Fourier integral for $C_0$ on $\mathbb{Z}^2$ and derive the asymptotic expansion $C_0(0, w) = \frac{1}{\pi}\operatorname{Re}(1/w) + O(|w|^{-2})$ for $w \in B_0(\mathbb{Z}^2)$ and $\frac{i}{\pi}\operatorname{Im}(1/w) + O(|w|^{-2})$ for $w \in B_1(\mathbb{Z}^2)$ (Kenyon 2000, Theorem 11).
-3. **Harmonic correction and boundary convergence:** Express $C_\varepsilon - C_0$ in terms of discrete Dirichlet and Neumann harmonic extensions on $P_\varepsilon$ and pass to the continuum limit via discrete Beurling and Harnack estimates.
-4. **Conformal covariance of the limiting kernel:** Verify that $F_0(z_1, z_2)$ and $F_1(z_1, z_2)$ transform covariantly under conformal bijections of $U$.
+$$
+\varepsilon^{-1}C_\varepsilon(v,w)=\mathcal P_{jk}F_j^U(v,w)+o(1).
+$$
 
 ## Depends on
 
-- [Kenyon's determinantal local-statistics theorem for planar bipartite dimers](kenyon-local-statistics-and-inverse-kasteleyn-formula.md)
-- [Harmonicity and uniform regularity of discrete holomorphic functions on isoradial graphs](../../percolation/discrete-complex-analysis-and-planar-ising/discrete-holomorphic-harmonicity-and-beurling-regularity.md)
-- [Planar Dirichlet inner product and Green's function](../gaussian-free-field/continuum-dirichlet-inner-product-and-green-function.md)
+- [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
+- [Discrete analyticity and boundary data of Kenyon’s coupling function](kenyon-discrete-coupling-boundary-data.md)
 
 ## Proof depends on
 
-- [Kenyon's determinantal local-statistics theorem for planar bipartite dimers](kenyon-local-statistics-and-inverse-kasteleyn-formula.md)
-- [Temperley's bijection between planar dimer coverings and spanning trees](temperley-bijection-between-dimers-and-spanning-trees.md)
-- [Harmonicity and uniform regularity of discrete holomorphic functions on isoradial graphs](../../percolation/discrete-complex-analysis-and-planar-ising/discrete-holomorphic-harmonicity-and-beurling-regularity.md)
+- [Discrete Dirichlet Green-function formula for Kenyon’s coupling function](kenyon-discrete-dirichlet-green-dipole.md)
+- [Large-distance asymptotics of the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-asymptotics.md)
 - [Planar Dirichlet inner product and Green's function](../gaussian-free-field/continuum-dirichlet-inner-product-and-green-function.md)
+
+## Expansion
+
+State the convergence of scaled lattice Dirichlet Green-function differences, and the corresponding local convergence and boundary normalization of their discrete harmonic conjugates. Track the Dirichlet Green-function normalization separately from the normalization of the analytic coupling kernel. For the remaining smooth marked Jordan-domain case, state the shrinking-flat regime of §5.3: the lattice boundary must be horizontal or vertical in a neighborhood of the removed mark of radius $\delta(\varepsilon)$ tending to zero sufficiently slowly. The proof at the end of Theorem 13 uses limiting domains that coincide with $U$ outside the $2\delta$ neighborhood and are flat within the $\delta$ neighborhood. State and link the normalized-map convergence to the identity and the kernel comparison via Proposition 15, Eqs. (7)–(8). This extension is a separate prerequisite from the fixed-flat estimate, not an assertion for arbitrary Temperleyan discretizations.
 
 ## Sources
 
-- R. Kenyon, *Conformal invariance of domino tiling*, Ann. Probab. 28 (2000), 759–795, [Project Euclid](https://doi.org/10.1214/aop/1019160260), Section 5 (Theorem 11, Theorem 13, and Theorem 14).
-- R. Kenyon, *Dominos and the Gaussian free field*, Ann. Probab. 29 (2001), 1128–1137, [Project Euclid](https://doi.org/10.1214/aop/1015345599), Section 2, Proposition 2.2.
+- R. Kenyon, [*Conformal invariance of domino tiling*](https://doi.org/10.1214/aop/1019160260), Ann. Probab. 28 (2000), 759–795, [author version, arXiv:math-ph/9910002v1](https://arxiv.org/pdf/math-ph/9910002v1), §5.3, pp. 14–16, Theorem 13 (the regular correction and four parity projections, the off-diagonal simplification, and the fixed-flat and simply connected cases); the last paragraph of its proof, p. 16, and Proposition 15, pp. 17–18 (the shrinking-flat extension); Theorem 11, pp. 12–13 (the large-distance whole-plane term); Lemma 17, pp. 19–20 (the Green-function differences).
+- R. Kenyon, [*Dominos and the Gaussian free field*](https://doi.org/10.1214/aop/1015345599), Ann. Probab. 29 (2001), 1128–1137, [author version, arXiv:math-ph/0002027v1](https://arxiv.org/pdf/math-ph/0002027v1), §2.2 for the normalized analytic Neumann Green-function formulation and §2.3, Eq. (4) and Proposition 2.2, pp. 4–5, for the use of the limiting kernels in the distinct-point height moments.
