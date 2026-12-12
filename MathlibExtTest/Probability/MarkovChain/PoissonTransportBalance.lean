@@ -20,3 +20,9 @@ example (w : (Unit → ℕ) → ℝ) : arrivalPredecessor w (fun _ => 0) () = 0 
 example (w : (Unit → ℕ) → ℝ) : arrivalPredecessor w (fun _ => 1) () = w (fun _ => 0) := by
   simp [arrivalPredecessor]
   congr 1
+
+-- Infinite singleton masses cannot masquerade as zero flux through conversion to real values.
+example (Q : MeasureTheory.Measure (Unit → ℕ)) (b d : Unit → ℝ) (T : Unit → Unit → ℝ)
+    (h : OpenTransportBalance b d T Q) (x : Unit → ℕ) : Q {x} ≠ ⊤ := by
+  let : MeasureTheory.IsFiniteMeasure Q := h.1
+  exact MeasureTheory.measure_ne_top _ _

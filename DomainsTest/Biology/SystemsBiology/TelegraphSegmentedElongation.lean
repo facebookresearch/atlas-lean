@@ -42,3 +42,21 @@ example : rates.jumpNoise 2 0 1 = 0 ∧ rates.jumpNoise 2 1 2 = -1 ∧
     rates.jumpNoise 2 2 3 = -(1 / 2) := by
   norm_num [Rates.jumpNoise, Rates.noiseAt, Rates.shot, Rates.profile, Rates.gain, Rates.loss,
     rates]
+
+private def noInput : Rates :=
+  { rates with sb := 0, r := 0, d := 0, sb_nonneg := le_rfl, r_nonneg := le_rfl,
+               d_nonneg := le_rfl }
+
+open MeasureTheory ProbabilityTheory
+
+-- With no initiation or detachment, forward transfer and mature clearance still drain the chain.
+example (Q : Measure (Fin 2 → ℕ)) [IsProbabilityMeasure Q]
+    (hQ : OpenTransportBalance (fun _ => 0) (fun i => if i.val < 1 then 0 else 1)
+      (fun i j => if i.val + 1 = j.val then 2 else 0) Q) :
+    Q.real {0} = 1 := by
+  have h := noInput.constitutive_stationary_law_unique (L := 1) (by decide) rfl Q (by
+    simpa [noInput, rates] using hQ)
+  rw [h]
+  calc _ = ∏ i : Fin 2, (poissonMeasure ((noInput.profile 1 (i.val + 1)).toNNReal)).real {0} := by
+          simp [measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod]
+       _ = 1 := by simp [poissonMeasure_real_singleton, Rates.profile, noInput, rates]
