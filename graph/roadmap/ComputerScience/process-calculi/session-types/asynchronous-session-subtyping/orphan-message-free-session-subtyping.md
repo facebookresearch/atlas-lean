@@ -30,6 +30,10 @@ The proof also uses Corollary 3.1 of the source.
 
 The core language embeds one-to-one into the types with carried types by letting every choice carry one fixed primitive type. On the image of the single-choice fragment $(T^{\mathsf{out}} \times T^{\mathsf{in}}) \cap (\mathit{NOINF} \times \mathit{NOINF})$ the extra condition of clause 2 is automatic, because types with input-guarded recursion never perform infinitely many consecutive outputs, so $\le_o$ coincides with the single-choice relation there; undecidability transfers.
 
+## Expansion
+
+For the proof of Corollary 4.3, the missing prerequisite page is the single-choice undecidability result invoked before embedding the core types into types with carried messages (Corollary 3.1). The empty-queue obstruction alone is not that prerequisite.
+
 ## Sources
 
 - Mario Bravetti, Marco Carbone and Gianluigi Zavattaro, "Undecidability of asynchronous session subtyping", *Information and Computation* 256, 300–320, 2017, <https://doi.org/10.1016/j.ic.2017.07.010>; read as arXiv:1611.05026v3, <https://arxiv.org/abs/1611.05026v3>: Definitions 4.3 (carried types) and 4.4 (orphan-message-free subtyping) and Corollary 4.3 of that version.

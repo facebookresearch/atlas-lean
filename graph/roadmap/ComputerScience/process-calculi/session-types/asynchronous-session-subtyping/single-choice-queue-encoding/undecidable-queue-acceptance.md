@@ -10,7 +10,8 @@ There is no algorithm that, given a finite description of a deterministic queue 
 ## Proof depends on
 
 - [Simulation of Turing-machine acceptance by a queue machine](queue-simulation.md)
-- [Undecidability of acceptance (partial recursive code formulation)](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-accepts.md)
+- [Undecidability of halting on input words for a single-tape Turing machine with finite supporting control](../../../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Restricting a single-tape machine to its supporting control preserves evaluation](../../../../../TheoryOfComputation/turing-machines/single-tape/restricting-a-single-tape-machine-to-a-supportin/eval-restrict.md)
 
 ## Sources
 
