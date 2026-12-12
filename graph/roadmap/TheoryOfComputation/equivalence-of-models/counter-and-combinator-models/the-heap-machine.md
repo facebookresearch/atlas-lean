@@ -37,5 +37,5 @@ Definitions only; no proof prerequisites.
 
 ## Sources
 
-- Yannick Forster, Fabian Kunze and Marc Roth, "The Weak Call-by-Value λ-Calculus Is Reasonable for Both Time and Space", Proceedings of the ACM on Programming Languages 4 (POPL), Article 27, 2020: Section 3.2 (the heap machine, its reduction rules and the size of a state). In
-  arXiv:1902.07515v1 this is Section 3.2 with Figure 2.
+- Yannick Forster, Fabian Kunze and Marc Roth, "The Weak Call-by-Value λ-Calculus Is Reasonable for Both Time and Space", Proceedings of the ACM on Programming Languages 4 (POPL), Article 27, 2020: Section 3.2 with Figure 2 (the heap machine, its reduction rules and the size of a
+  state). In arXiv:1902.07515v1 this is Section 3.2 with Figure 2.
