@@ -70,7 +70,12 @@ Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3. -/
 def pairing {n m : ℕ} (v v' : Point n m) : ℝ :=
   (∑ i, v.1 i * v'.1 i) + ∑ l, v.2 l * v'.2 l
 
-/-- The open model space `S_{n,m}`, the points whose degenerate coordinates are all positive.
+/-- The model space `S_{n,m}`, the points whose degenerate coordinates are all nonnegative.
+
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1. -/
+def space (n m : ℕ) : Set (Point n m) := {z | ∀ i, 0 ≤ z.1 i}
+
+/-- The open model space, the points whose degenerate coordinates are all positive.
 
 Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1. -/
 def openSpace (n m : ℕ) : Set (Point n m) := {z | ∀ i, 0 < z.1 i}
@@ -164,17 +169,19 @@ Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, equation (1.6). -/
 noncomputable def formOn (B : Set (Point n m)) (gu gv : Point n m → Point n m) : ℝ :=
   ∫ z in B, S.A z (gu z) (gv z) ∂S.measure
 
-/-- `ρ` is the intrinsic distance of the Dirichlet form: the supremum of `u z₁ - u z₂` over the
-continuous functions whose gradient is bounded by one in the symbol. Continuity is what the
-source's class of functions has, and without it the supremum does not exist, since a weak
-gradient does not see a null set.
+/-- `ρ` is the intrinsic distance of the Dirichlet form on the model space: at points of the
+space, the supremum of `u z₁ - u z₂` over the continuous functions whose gradient is bounded by
+one in the symbol. Continuity is what the source's class of functions has, and without it the
+supremum does not exist, since a weak gradient does not see a null set; outside the space the
+source defines no distance, and none is asked for here.
 
 Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, the intrinsic metric `ρᵢ` and the
 class `𝒰₁`. -/
 def IsIntrinsicDistance (ρ : Point n m → Point n m → ℝ) : Prop :=
-  ∀ z₁ z₂, IsLUB {d : ℝ | ∃ (u : Point n m → ℝ) (g : Point n m → Point n m),
-    Continuous u ∧ HasWeakGradient (openSpace n m) u g ∧ (∀ z, S.A z (g z) (g z) ≤ 1) ∧
-      d = u z₁ - u z₂} (ρ z₁ z₂)
+  ∀ z₁ ∈ space n m, ∀ z₂ ∈ space n m,
+    IsLUB {d : ℝ | ∃ (u : Point n m → ℝ) (g : Point n m → Point n m),
+      Continuous u ∧ HasWeakGradient (openSpace n m) u g ∧ (∀ z, S.A z (g z) (g z) ≤ 1) ∧
+        d = u z₁ - u z₂} (ρ z₁ z₂)
 
 /-- The mean of `u` over a set, for the weighted measure.
 
@@ -230,7 +237,7 @@ eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.
 Proposition 3.1. -/
 theorem_wanted Setting.exists_doubling {n m : ℕ} (S : Setting n m)
     (ρ : Point n m → Point n m → ℝ) (hρ : S.IsIntrinsicDistance ρ) :
-    ∃ D : ℝ, ∀ (z : Point n m) (r : ℝ), 0 < r →
+    ∃ D : ℝ, ∀ z ∈ space n m, ∀ (r : ℝ), 0 < r →
       S.measure (intrinsicBall ρ z (2 * r)) ≤
         ENNReal.ofReal (2 ^ D) * S.measure (intrinsicBall ρ z r)
 
@@ -246,7 +253,7 @@ eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.
 Theorem 3.1. -/
 theorem_wanted Setting.exists_poincare {n m : ℕ} (S : Setting n m)
     (ρ : Point n m → Point n m → ℝ) (hρ : S.IsIntrinsicDistance ρ) :
-    ∃ C : ℝ, ∀ (z : Point n m) (r : ℝ), 0 < r →
+    ∃ C : ℝ, ∀ z ∈ space n m, ∀ (r : ℝ), 0 < r →
       ∀ (u : Point n m → ℝ) (g : Point n m → Point n m),
         HasWeakGradient (intrinsicBall ρ z r) u g →
         IntegrableOn (fun z' => S.A z' (g z') (g z')) (intrinsicBall ρ z r) S.measure →
@@ -277,7 +284,7 @@ theorem_wanted Setting.exists_harnack {n m : ℕ} (S : Setting n m)
     (X : Point n m → Point n m) (hX : S.IsAdmissibleField X)
     (c : Point n m → ℝ) (hc : Measurable c) (hcb : ∃ M, ∀ z, |c z| ≤ M)
     (hcs : ∃ K : Set (Point n m), IsCompact K ∧ ∀ z ∉ K, c z = 0) :
-    ∃ C : ℝ, ∀ (r : ℝ), 0 < r → ∀ (z : Point n m) (t : ℝ),
+    ∃ C : ℝ, ∀ (r : ℝ), 0 < r → ∀ z ∈ space n m, ∀ t : ℝ,
       ∀ (u : ℝ → Point n m → ℝ) (g : ℝ → Point n m → Point n m),
         S.IsWeakSolution X c (Set.Ioo (t - 4 * r ^ 2) t ×ˢ intrinsicBall ρ z (2 * r)) u g →
         (∀ s z', 0 ≤ u s z') →
@@ -305,7 +312,7 @@ Corollary 4.1. -/
 theorem_wanted Setting.exists_holder {n m : ℕ} (S : Setting n m)
     (ρ : Point n m → Point n m → ℝ) (hρ : S.IsIntrinsicDistance ρ)
     (X : Point n m → Point n m) (hX : S.IsAdmissibleField X) :
-    ∃ γ C : ℝ, 0 < γ ∧ ∀ (r : ℝ), 0 < r → ∀ (z : Point n m) (t : ℝ),
+    ∃ γ C : ℝ, 0 < γ ∧ ∀ (r : ℝ), 0 < r → ∀ z ∈ space n m, ∀ t : ℝ,
       ∀ (u : ℝ → Point n m → ℝ) (g : ℝ → Point n m → Point n m),
         S.IsWeakSolution X 0 (Set.Ioo (t - 4 * r ^ 2) t ×ˢ intrinsicBall ρ z (2 * r)) u g →
         ∀ (M : ℝ), (∀ s ∈ Set.Ioo (t - 4 * r ^ 2) t,
