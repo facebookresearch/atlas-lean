@@ -112487,6 +112487,7 @@
 "MathlibExt.CategoryTheory.WittStructuralScalarBindings.ResidueScalarSource.structuralScalars": "c6561d81445a3c12",
 "MathlibExt.CategoryTheory.linear_leftAdjoint": "363f07daf95bc38b",
 "MathlibExt.Chemistry.ContractedGaussianBasisFunctionWanted.sphericalGaussian_schwartz": "d2b1f731b88326f4",
+"MathlibExt.Chemistry.ProcessMaterialBalances.OpenElementalBalance.open_elemental_balance": "8a7ea37d0110f513",
 "MathlibExt.Chemistry.exitAgeDistribution_steadyFlow": "68dba83508184ed1",
 "MathlibExt.Chemistry.functionalUnit_referenceFlow": "873b96d4e0db1b78",
 "MathlibExt.Chemistry.residenceTimeConversion_segregation": "36f3c3ae4ab13ddc",
