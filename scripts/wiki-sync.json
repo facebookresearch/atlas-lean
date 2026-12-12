@@ -115206,6 +115206,7 @@
 "MathlibExt.Complexity.forrelation": "262e37fd39f8d598",
 "MathlibExt.Complexity.forrelationPromise_iff": "565d6f1b6c3c01a4",
 "MathlibExt.Complexity.forrelation_eq_walsh_sum": "e623257d36e2f15c",
+"MathlibExt.Complexity.independent_affine_test_sum": "02d835b0cb53e79c",
 "MathlibExt.Computability.CommunicationComplexity.ApproxRankWanted.approxRank_of_private_coins": "097a4c8b911e6bc0",
 "MathlibExt.Computability.CommunicationComplexity.Discrepancy.Bits": "0379646954645f21",
 "MathlibExt.Computability.CommunicationComplexity.Discrepancy.bitSign": "39b30482197665be",
