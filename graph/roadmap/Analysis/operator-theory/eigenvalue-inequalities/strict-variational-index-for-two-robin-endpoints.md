@@ -18,8 +18,9 @@ For every positive integer $m$, $N_{\alpha,\beta}(t)\ge m$ if and only if there 
 
 ## Expansion
 
-Attach the regular interval Robin spectral expansion on the full form domain, identifying (4.A.24) with the eigenvalue-weighted squared coefficients; this is the variational input accepted without proof immediately before Theorem 4.A.2, p. 167.
+Attach the trial-space count for a self-adjoint operator bounded below (a subspace of the form domain of dimension $k$ on which the form is below $\lambda$ times the squared norm gives $\dim\operatorname{Ran}P_A((-\infty,\lambda))\ge k$; Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., Theorem 4.15(i), p. 141), the purely discrete spectrum and orthonormal eigenbasis of the regular interval Robin realization (Teschl, Theorem 9.10, p. 228), and the identification of its quadratic form with (4.A.24) on $H^1(0,L)$, which Ivrii accepts without proof as the special case of the general variational description, p. 167.
 
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=177), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 4.A, Theorems 4.A.1–4.A.2, (4.A.24)–(4.A.26), p. 167. The text accepts the variational characterization without proof and uses it to compare the two endpoint parameters; the Robin conditions are (4.2.27)–(4.2.28), p. 135.
+- Proof inputs only: Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=153), AMS Graduate Studies in Mathematics 157 (2014), §4.5, Theorem 4.15(i), (4.44)–(4.45), p. 141, for the lower bound on spectral projection rank; [§9.2, Theorem 9.10](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=240), (9.33), p. 228, for discreteness and the orthonormal eigenbasis in the separated regular interval problem.
