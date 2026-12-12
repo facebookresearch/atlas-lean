@@ -38,43 +38,12 @@ open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- A lower endpoint `λ* ∈ [-∞, 0)` for the exponentially discounted operators `Kλ`.
-
-Source: Diekmann, Heesterbeek and Metz (1990), discussion after Eq. (2.5); the explicit endpoint
-and limit hypotheses are the standard conditions stated on the planned ATLAS page. -/
-inductive GrowthLowerEndpoint where
-  /-- The family is defined for every real parameter. -/
-  | negInfinity
-  /-- The family is defined strictly to the right of this finite endpoint. -/
-  | finite (value : ℝ)
-
-namespace GrowthLowerEndpoint
-
-/-- The real parameters strictly above a lower endpoint, with every real number above `-∞`.
+/-- The real parameters strictly above a lower endpoint `λ* ∈ ℝ ∪ {-∞}`.
 
 Source: this packages the interval `(λ*, ∞)` from the real-time growth statement following
 Diekmann, Heesterbeek and Metz (1990), Eq. (2.5). -/
-def domain : GrowthLowerEndpoint → Set ℝ
-  | negInfinity => Set.univ
-  | finite a => Set.Ioi a
-
-/-- The filter for approaching the lower endpoint from the right; at `-∞` this is `atBot`.
-
-Source: this packages the limit `λ ↓ λ*` from the real-time growth statement following
-Diekmann, Heesterbeek and Metz (1990), Eq. (2.5). -/
-def atRight : GrowthLowerEndpoint → Filter ℝ
-  | negInfinity => atBot
-  | finite a => nhdsWithin a (Set.Ioi a)
-
-/-- The assertion that the lower endpoint lies in `[-∞, 0)`.
-
-Source: the real-time growth hypotheses following Diekmann, Heesterbeek and Metz (1990),
-Eq. (2.5), as stated explicitly on the planned ATLAS page. -/
-def IsNegative : GrowthLowerEndpoint → Prop
-  | negInfinity => True
-  | finite a => a < 0
-
-end GrowthLowerEndpoint
+def growthDomain (lambdaStar : WithBot ℝ) : Set ℝ :=
+  {lambda | lambdaStar < (lambda : WithBot ℝ)}
 
 /-- Embed a real `L¹` infective distribution into complex `L¹` pointwise.
 
@@ -113,7 +82,7 @@ def IsRankOneSpectralProjection (Kc : Lp ℂ 1 μ →L[ℂ] Lp ℂ 1 μ) (r : �
 
 /-- **Dominant eigenvalue and real-time growth for a heterogeneous population.**
 
-Let `K` be a bounded positive next-generation operator on real `L¹`, and let `Kc` be its compact
+Let `K` be a bounded positive next-generation operator on real `L¹`, and let `Kc` be its
 complexification. If `K` is compact and `R₀ = generationGrowth K` is positive, then `R₀` is an
 eigenvalue with a nonnegative nonzero eigenfunction. If this eigenvalue is algebraically simple and
 every other point of the complex spectrum has modulus less than `R₀`, normalized iterates converge
@@ -121,7 +90,8 @@ to the rank-one spectral projection onto that eigenfunction.
 
 Let `Kλ` be the exponentially discounted family from Eq. (2.5), with `K₀ = K`. Suppose the family
 is positive and compact on `(λ*, ∞)`, its reproduction ratio is continuous and strictly decreasing,
-and its limiting values are below one at `+∞` and above one as `λ ↓ λ*`, where
+its limit at `+∞` is below one, and it takes a value above one near the lower endpoint
+(equivalently, its monotone lower-end limit, possibly `+∞`, is above one), where
 `λ* ∈ [-∞, 0)`. Then there is a unique `λd > λ*` with `generationGrowth (Kλ λd) = 1`; it has a
 nonnegative nonzero eigenfunction with eigenvalue one, and its sign is determined by `R₀ - 1`.
 Thus `exp (λd t)` times this eigenfunction is the exponential mode of the real-time renewal
@@ -139,8 +109,8 @@ public theorem_wanted dominantEigenvalue_and_realTimeGrowth
     (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) (Kc : Lp ℂ 1 μ →L[ℂ] Lp ℂ 1 μ)
     (hKc : IsComplexification K Kc) (hpos : IsPositive K)
     (hcompact : IsCompactOperator K)
-    (Klambda : ℝ → Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) (lambdaStar : GrowthLowerEndpoint)
-    (hlambdaStar : lambdaStar.IsNegative) (hKzero : Klambda 0 = K) :
+    (Klambda : ℝ → Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) (lambdaStar : WithBot ℝ)
+    (hlambdaStar : lambdaStar < (0 : ℝ)) (hKzero : Klambda 0 = K) :
     (0 < generationGrowth K →
       ∃ phid : Lp ℝ 1 μ, 0 ≤ phid ∧ phid ≠ 0 ∧
         K phid = generationGrowth K • phid ∧
@@ -150,17 +120,16 @@ public theorem_wanted dominantEigenvalue_and_realTimeGrowth
             ∀ psi : Lp ℂ 1 μ,
               Tendsto (fun m : ℕ => (((generationGrowth K : ℂ)⁻¹) ^ m) • (Kc ^ m) psi)
                 atTop (𝓝 (P psi)))) ∧
-    ((∀ lambda ∈ lambdaStar.domain,
+    ((∀ lambda ∈ growthDomain lambdaStar,
         IsPositive (Klambda lambda) ∧ IsCompactOperator (Klambda lambda)) →
-      ContinuousOn (fun lambda => generationGrowth (Klambda lambda)) lambdaStar.domain →
-      StrictAntiOn (fun lambda => generationGrowth (Klambda lambda)) lambdaStar.domain →
+      ContinuousOn (fun lambda => generationGrowth (Klambda lambda)) (growthDomain lambdaStar) →
+      StrictAntiOn (fun lambda => generationGrowth (Klambda lambda)) (growthDomain lambdaStar) →
       (∃ rPlus : ℝ,
         Tendsto (fun lambda => generationGrowth (Klambda lambda)) atTop (𝓝 rPlus) ∧ rPlus < 1) →
-      (∃ rStar : ℝ,
-        Tendsto (fun lambda => generationGrowth (Klambda lambda)) lambdaStar.atRight (𝓝 rStar) ∧
-          1 < rStar) →
-      ∃ lambdaD : ℝ, lambdaD ∈ lambdaStar.domain ∧ generationGrowth (Klambda lambdaD) = 1 ∧
-        (∀ lambda ∈ lambdaStar.domain, generationGrowth (Klambda lambda) = 1 → lambda = lambdaD) ∧
+      (∃ lambda ∈ growthDomain lambdaStar, 1 < generationGrowth (Klambda lambda)) →
+      ∃ lambdaD : ℝ, lambdaD ∈ growthDomain lambdaStar ∧ generationGrowth (Klambda lambdaD) = 1 ∧
+        (∀ lambda ∈ growthDomain lambdaStar, generationGrowth (Klambda lambda) = 1 →
+          lambda = lambdaD) ∧
         (∃ psi : Lp ℝ 1 μ, 0 ≤ psi ∧ psi ≠ 0 ∧ Klambda lambdaD psi = psi) ∧
         (0 < lambdaD ↔ 1 < generationGrowth K) ∧
         (lambdaD < 0 ↔ generationGrowth K < 1))
