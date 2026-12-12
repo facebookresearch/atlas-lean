@@ -133,7 +133,12 @@ open Classical in
 private noncomputable def addedEdges {n : ℕ} (g t : Digraph (Fin n)) : Finset (Fin n × Fin n) :=
   Finset.univ.filter fun e => g.Adj e.1 e.2 ∧ ¬ t.Adj e.1 e.2
 
-private def restore {n : ℕ} (t : Digraph (Fin n)) (s : Finset (Fin n × Fin n)) :
+/-- Add a finite set of directed arcs to a digraph on `Fin n` by union of adjacency
+relations. Repeating an existing arc has no effect.
+
+Sources: Fuchs, Gittenberger and Mansouri, Australas. J. Combin. 81 (2021), §3,
+https://ajc.maths.uq.edu.au/v81.p257 (restoration of incoming edges). -/
+def restore {n : ℕ} (t : Digraph (Fin n)) (s : Finset (Fin n × Fin n)) :
     Digraph (Fin n) := ⟨fun u v => t.Adj u v ∨ (u,v) ∈ s⟩
 
 private theorem restore_added {n : ℕ} (g t : Digraph (Fin n)) (sub : t ≤ g) :
@@ -142,16 +147,20 @@ private theorem restore_added {n : ℕ} (g t : Digraph (Fin n)) (sub : t ≤ g) 
   ext u v
   change t.Adj u v ∨ (u,v) ∈ addedEdges g t ↔ g.Adj u v
   simp only [addedEdges, Finset.mem_filter, Finset.mem_univ, true_and]
-  exact ⟨fun h => h.elim (fun x => sub x) And.left, fun h => (em (t.Adj u v)).imp_right (h, ·)⟩
+  exact ⟨fun h => h.elim (fun x => sub x) And.left,
+    fun h => (em (t.Adj u v)).imp_right (And.intro h)⟩
 
 private theorem added_restore {n : ℕ} (t : Digraph (Fin n)) (s : Finset (Fin n × Fin n))
     (disj : ∀ e ∈ s, ¬ t.Adj e.1 e.2) : addedEdges (restore t s) t = s := by
   classical
-  ext ⟨u,v⟩
-  simp only [addedEdges, Finset.mem_filter, Finset.mem_univ, true_and, restore]
-  exact ⟨fun h => h.1.resolve_left h.2, fun h => ⟨Or.inr h, disj _ h⟩⟩
+  apply Finset.ext
+  rintro ⟨u,v⟩
+  rw [addedEdges, Finset.mem_filter]
+  change (u,v) ∈ Finset.univ ∧ (t.Adj u v ∨ (u,v) ∈ s) ∧ ¬t.Adj u v ↔ (u,v) ∈ s
+  exact ⟨fun h => h.2.1.resolve_left h.2.2, fun h => ⟨Finset.mem_univ _, Or.inr h, disj _ h⟩⟩
 
-private theorem card_added {n : ℕ} (g t : Digraph (Fin n)) [DecidableRel g.Adj] (r : Fin n)
+open Classical in
+private theorem card_added {n : ℕ} (g t : Digraph (Fin n)) (r : Fin n)
     (bg : BinaryAt g r) (ht : t.IsRootedTree r) (sub : t ≤ g) :
     (addedEdges g t).card = reticulations g r := by
   classical
@@ -186,6 +195,7 @@ private theorem card_added {n : ℕ} (g t : Digraph (Fin n)) [DecidableRel g.Adj
     rcases hv with h | h | h <;> rw [h] <;> decide
   rw [← Fintype.card_coe, Fintype.card_eq_nat_card, Nat.card_congr split, Nat.card_sigma]
   simp_rw [each]
+  rw [Finset.sum_ite]
   simp [reticulations]
 
 open Classical in
@@ -199,7 +209,7 @@ https://ajc.maths.uq.edu.au/v81.p257 (restoration of the deleted directed edges)
 noncomputable def restorationCount (normalOnly : Bool) (k : ℕ) {n : ℕ}
     (t : LabelledArborescences n) : ℕ :=
   Nat.card {s : Finset (Fin n × Fin n) // s.card = k ∧ (∀ e ∈ s, ¬t.val.2.Adj e.1 e.2) ∧
-    let g : Digraph (Fin n) := ⟨fun u v => t.val.2.Adj u v ∨ (u,v) ∈ s⟩
+    let g := restore t.val.2 s
     BinaryAt g t.val.1 ∧ TreeChild g ∧ (normalOnly = true → ShortcutFree g)}
 
 private theorem restoration_eq (b : Bool) (k n : ℕ) (t : LabelledArborescences n) :
@@ -246,7 +256,7 @@ theorem vertex_count_by_arc_restoration (normalOnly : Bool) (k n : ℕ) :
   classical
   simp_rw [restoration_eq]
   rw [← count_mul_pow_eq_skeleton_sum]
-  exact (Nat.mul_div_cancel _ (by positivity : 0 < 2^k)).symm
+  exact (Nat.mul_div_cancel _ (Nat.pow_pos (by decide : 0 < 2))).symm
 
 private theorem adj_of_induced_id {V : Type*} (G : Digraph V) (p : Equiv.Perm V)
     (hp : p ∈ Equiv.Perm.inducedOn G.Adj id) : ∀ a b, G.Adj (p a) (p b) ↔ G.Adj a b := by

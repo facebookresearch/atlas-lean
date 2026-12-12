@@ -148,18 +148,16 @@ theorem coeff_fewReticulationSeries_odd (normal : Bool) (j : Fin 3) (n : ℕ)
   have dpos : 2*(n:ℚ)-1 ≠ 0 := by linarith
   have dneg : 1-2*(n:ℚ) ≠ 0 := by linarith
   have cplus := coeff_one_half n hn
-  have h0 := lower_coeff (-(1/2)) (by norm_num) n 0
   have h1 := lower_coeff (-(1/2)) (by norm_num) n 1
   have h2 := lower_coeff (-(1/2)) (by norm_num) n 2
   have h3 := lower_coeff (-(1/2)) (by norm_num) n 3
   have h4 := lower_coeff (-(1/2)) (by norm_num) n 4
   have h5 := lower_coeff (-(1/2)) (by norm_num) n 5
-  have i0 := lower_coeff (-1) (by norm_num) n 0
   have i1 := lower_coeff (-1) (by norm_num) n 1
   have i2 := lower_coeff (-1) (by norm_num) n 2
   have i3 := lower_coeff (-1) (by norm_num) n 3
   have i4 := lower_coeff (-1) (by norm_num) n 4
-  norm_num [lowerFactor] at h0 h1 h2 h3 h4 h5 i0 i1 i2 i3 i4
+  norm_num [lowerFactor] at h1 h2 h3 h4 h5 i1 i2 i3 i4
   have cz : coeff n (twoBinomialPower 0) = 0 := by
     simp [twoBinomialPower, coeff_one]
     omega
