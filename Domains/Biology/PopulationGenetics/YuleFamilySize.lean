@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.PopulationGenetics.YuleImmigration
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
+import MathlibExt.Probability.Distributions.CompetingExponentialClocks
 import MathlibExt.Probability.Distributions.Hypoexponential
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Factorial.BigOperators
@@ -221,16 +222,6 @@ public theorem IsYuleImmigration.prob_familySize {Ω : Type*} [MeasurableSpace �
     rw [hz, ← hμ]
     linarith [measureReal_nonneg (μ := μ) (s := {0})]
 
-private lemma exp_tail {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
-    expMeasure r (Set.Ioi t) = ENNReal.ofReal (Real.exp (-(r * t))) := by
-  have := isProbabilityMeasure_expMeasure hr
-  apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) ENNReal.ofReal_ne_top).mp
-  rw [ENNReal.toReal_ofReal (Real.exp_pos _).le]
-  change (expMeasure r).real (Set.Ioi t) = _
-  rw [← Set.compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
-    cdf_expMeasure_eq hr, ite_eq_left ht]
-  ring
-
 private lemma extend_gap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {X Y : Ω → ℝ} {r a b : ℝ} (hr : 0 < r) (hab : a ≤ b) (hX : AEMeasurable X P)
     (hY : HasLaw Y (expMeasure r) P) (hind : IndepFun X Y P) :
@@ -246,10 +237,11 @@ private lemma extend_gap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsP
     (hp.measure_eq (p := fun z ↦ z ∈ A v) (hA v)).trans (Measure.prod_apply (hA v))
   have ht (v x : ℝ) (hx : x ≤ a) (hv : a ≤ v) :
       expMeasure r (Prod.mk x ⁻¹' A v) = ENNReal.ofReal (Real.exp (-(r * (v - x)))) := by
-    convert exp_tail hr (sub_nonneg.mpr (hx.trans hv)) using 2
-    ext y
-    change (x ≤ a ∧ v < x + y) ↔ v - x < y
-    simpa [hx] using (show (x ≤ a ∧ v < x + y) ↔ v - x < y by constructor <;> grind)
+    have hset : Prod.mk x ⁻¹' A v = Set.Ioi (v - x) := by
+      ext y
+      change (x ≤ a ∧ v < x + y) ↔ v - x < y
+      constructor <;> grind
+    rw [hset, ← expMeasure_real_Ioi_of_nonneg hr (sub_nonneg.mpr (hx.trans hv)), ofReal_measureReal]
   have hpt (x : ℝ) : expMeasure r (Prod.mk x ⁻¹' A b) =
       ENNReal.ofReal (Real.exp (-(r * (b - a)))) * expMeasure r (Prod.mk x ⁻¹' A a) := by
     by_cases hx : x ≤ a

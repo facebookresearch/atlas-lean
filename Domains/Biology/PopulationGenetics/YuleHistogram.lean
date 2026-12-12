@@ -113,9 +113,11 @@ private theorem hasLaw_pi_poisson_of_exp {ι Ω : Type*} [Fintype ι] [Measurabl
     Measure.map_map hrec hemb] at hh
   simpa only [Function.comp_def, X', hf, Measure.map_id'] using hh
 
-/-- Count the immigrants arriving by `t` whose pair `(arrival time, holding-time sequence)`
-lies in a specified mark set `A`. On outcomes with finitely many arrivals it counts exactly
-those families, with the founding immigrants numbered from zero.
+/-- Let `N = PoissonProcess.count T t ω`. Sum the indicator of `A` at the pair consisting of
+immigrant `k`'s arrival time and holding-time sequence over the prefix `0 ≤ k < N`. When the
+arrival times are ordered and only finitely many are at most `t`, this prefix consists exactly
+of the immigrants arriving by `t`, so the sum counts those whose pair lies in `A`. This holds
+almost surely under the Yule immigration model with positive immigration rate.
 
 Sources: da Silva, Jamshidpey and Tavaré, arXiv:2210.07307v2, §3 (marking families according
 to their observed birth histories). -/

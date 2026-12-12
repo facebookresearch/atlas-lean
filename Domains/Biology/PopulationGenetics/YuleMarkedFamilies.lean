@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.YuleBirthWindowKernel
+public import Domains.Biology.PopulationGenetics.YuleImmigration
 public import Mathlib.Probability.ProductMeasure
+import MathlibExt.Probability.ExponentialClockWindowKernel
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
 
@@ -153,7 +154,8 @@ public theorem IsYuleImmigration.lintegral_marked_arrivals {Ω : Type*} [Measura
       exact ((measurePreserving_eval_infinitePi (fun _ : ℕ ↦ familyHoldingLaw) k).lintegral_comp
         (hf k)).trans (havg _)
     · simp [F, G, hnx]
-  have hlin := lintegral_weighted_birth_gap (r := (θ : ℝ)) (δ := 0) (NNReal.coe_pos.mpr hθ)
+  have hlin := ExponentialClock.lintegral_weighted_birth_gap (r := (θ : ℝ)) (δ := 0)
+    (NNReal.coe_pos.mpr hθ)
     le_rfl (fun i ↦ by simpa using h.hasLaw_interarrival i) h.iIndepFun_interarrival hg hg0 hgi
     n 0 t ht
   change (∫⁻ ω, F (X ω,Y ω) ∂P) = _
@@ -181,10 +183,11 @@ private lemma count_gap {Ω : Type*} {T : ℕ → Ω → ℝ} (t : ℝ≥0) {ω 
     change count T ⟨_, ht0⟩ ω ≤ count T t ω at hu
     exact Nat.not_succ_le_self _ (hh.trans hu)
 
-/-- Integrating a product of mark weights over **all** immigrant families founded by time `t`
-exponentiates the integral of their single-family mean weight: if
-`g(x) = ∫ v(x,w) d familyHoldingLaw(w)` in nonnegative real arithmetic, the product expectation
-is `exp (θ (∫₀ᵗ g(x) dx - t))`. The horizon is finite; an empty product has value `1`.
+/-- For a Yule process with immigration rate `θ > 0`, let `v(x,w)` be a nonnegative, jointly
+measurable weight of the arrival time `x` and family history `w`. Suppose its single-family mean
+`g(x) = ∫ v(x,w) d familyHoldingLaw(w)` is finite, nonnegative, measurable, and integrable on
+every bounded interval. The expected product of these weights over all families founded by
+time `t` is `exp (θ (∫₀ᵗ g(x) dx - t))`, with the empty product equal to `1`.
 
 Sources: derived here from the independent marking used in da Silva, Jamshidpey and Tavaré,
 *Another view of sequential sampling in the birth process with immigration*, arXiv:2210.07307v2,

@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.YuleBirthWindowKernel
+public import MathlibExt.Probability.Process.PoissonProcess
+import MathlibExt.Probability.ExponentialClockWindowKernel
 import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -38,7 +39,7 @@ private lemma birth_gap_avoids {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
     exact (integrableOn_const (C := (1 : ℝ)) (s := Set.uIoc l u)
       (by simp : volume (Set.uIoc l u) ≠ ∞)).indicator hU.compl
   have hg (x : ℝ) : exp x * g x = Uᶜ.indicator exp x := by by_cases hx : x ∈ U <;> simp [g, hx]
-  have h := lintegral_weighted_birth_gap (r := 1) (δ := 1) zero_lt_one zero_le_one
+  have h := ExponentialClock.lintegral_weighted_birth_gap (r := 1) (δ := 1) zero_lt_one zero_le_one
     (fun i ↦ by simpa [add_comm] using hw i) hi hm h0 hInt n a b hab
   let A := {ω | (a + arrivalTime W n ω ≤ b ∧ b < a + arrivalTime W (n+1) ω) ∧
     ∀ j < n, a + arrivalTime W (j+1) ω ∉ U}

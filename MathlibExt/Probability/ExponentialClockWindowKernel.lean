@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.YuleImmigration
-import Mathlib.Probability.ProductMeasure
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import MathlibExt.Probability.Process.PoissonProcess
+import MathlibExt.Probability.Distributions.CompetingExponentialClocks
+import Mathlib.Probability.ProductMeasure
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -18,17 +19,18 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
-# Weighted birth histories up to an observation time
+# Weighted arrivals of independent exponential clocks
 
-Conditioning on the first holding time gives a recursion for the probability of seeing exactly
-`n` further births, with a factor at each birth. The integrals are over ordered birth times. The
-primitive of the weight evaluates them even for discontinuous weights such as window indicators.
+The successive holding times have rates `r + i δ`. Conditioning on the first holding time gives
+a recursion for the expected product of weights on the event that exactly `n` arrivals occur by
+the observation time. The integrals are over ordered arrival times; a primitive evaluates them
+even for discontinuous weights such as window indicators.
 -/
 
 open MeasureTheory ProbabilityTheory Set Real
 open scoped ENNReal
 
-namespace Domains.Biology.PopulationGenetics.YuleImmigration
+namespace ProbabilityTheory.ExponentialClock
 
 private lemma integral_weight_tail_pow {f : ℝ → ℝ} {a b : ℝ}
     (hf : IntervalIntegrable f volume a b) (n : ℕ) :
@@ -60,9 +62,9 @@ private lemma integral_weight_tail_pow {f : ℝ → ℝ} {a b : ℝ}
   change (∫ x in a..b, f x * F x ^ n) * _ = F a ^ (n + 1)
   linarith only [H]
 
-/-- The product of `g` over the next `n` birth times after `a`, with zero weight unless the
-`n`-th time is at most `b` and the next exceeds `b`. The entries of `v` are holding times.
-For `n = 0` the gap starts at `a`.
+/-- Write `S j` for the sum of the first `j` holding times in `v`. If `a + S n ≤ b < a + S (n+1)`,
+return the product of `ENNReal.ofReal (g (a + S j))` for `1 ≤ j ≤ n`; otherwise return zero.
+Each negative weight is truncated to zero. For `n = 0` the empty product is `1` on the gap.
 
 Sources: derived here from the exponential holding-time construction in da Silva, Jamshidpey
 and Tavaré, *Another view of sequential sampling in the birth process with immigration*,
@@ -142,16 +144,6 @@ private lemma prefix_step {g : ℝ → ℝ} (hg : Measurable g) {n : ℕ} (a b :
   apply lintegral_const_mul
   exact (measurable_prefixWeight hg n b).comp (measurable_const.prodMk measurable_id)
 
-private lemma exp_survival {r : ℝ} (hr : 0 < r) {d : ℝ} (hd : 0 ≤ d) :
-    expMeasure r (Ioi d) = ENNReal.ofReal (exp (-(r * d))) := by
-  have := isProbabilityMeasure_expMeasure hr
-  apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) ENNReal.ofReal_ne_top).mp
-  rw [ENNReal.toReal_ofReal (exp_pos _).le]
-  change (expMeasure r).real (Ioi d) = _
-  rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
-    cdf_expMeasure_eq hr, ite_eq_left hd]
-  ring
-
 private lemma prefix_zero (g : ℝ → ℝ) (a b r : ℝ) (hr : 0 < r) :
     (∫⁻ v, prefixWeight g 0 a b v ∂Measure.pi (fun _ : Fin 1 ↦ expMeasure r)) =
       ENNReal.ofReal (if a ≤ b then exp (r*a-r*b) else 0) := by
@@ -163,10 +155,9 @@ private lemma prefix_zero (g : ℝ → ℝ) (a b r : ℝ) (hr : 0 < r) :
       funext v
       simp [f, prefixWeight, Set.indicator, hab, sub_lt_iff_lt_add, add_comm]
     rw [he, (measurePreserving_eval (fun _ : Fin 1 ↦ expMeasure r) 0).lintegral_comp hm,
-      lintegral_indicator_one measurableSet_Ioi, exp_survival hr (sub_nonneg.mpr hab),
-      ite_eq_left hab]
-    congr 2
-    ring
+      lintegral_indicator_one measurableSet_Ioi, ite_eq_left hab,
+      show r*a-r*b = -(r*(b-a)) by ring,
+      ← expMeasure_real_Ioi_of_nonneg hr (sub_nonneg.mpr hab), ofReal_measureReal]
   · simp [prefixWeight, hab]
 
 /-- The expectation of `prefixWeight g n a b` for independent exponential holding times of rates
@@ -320,4 +311,4 @@ public theorem lintegral_weighted_birth_gap {Ω : Type*} [MeasurableSpace Ω] {P
       rw [hlaw.lintegral_comp hm.aemeasurable, lintegral_prefixWeight hg hg0 hgi δ hδ n r a b hr,
         ite_eq_left hab]
 
-end Domains.Biology.PopulationGenetics.YuleImmigration
+end ProbabilityTheory.ExponentialClock

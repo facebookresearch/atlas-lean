@@ -86,8 +86,8 @@ private lemma variance_pair_sum (p : ℕ) (hp : 2 ≤ p) (v : ℝ) :
   apply (div_eq_iff (mul_pos (Nat.cast_pos.mpr (by omega)) h1).ne').mpr
   linear_combination v * hc'
 
-/-- For `p ≥ 2` equal-sized windows, the expected sample variance of the observed counts is
-`θ log ((2m+θ)/(m+θ))` for each positive sample size `m`, and tends to `θ log 2` as `m → ∞`.
+/-- For `p ≥ 2` Fisher windows with equal sample size `m > 0`, the expected sample variance of
+the observed counts is `θ log ((2m+θ)/(m+θ))` and tends to `θ log 2` as `m → ∞`.
 The sample variance is the sum of all unordered squared differences divided by `p(p−1)`.
 
 Sources: da Silva, Jamshidpey and Tavaré, arXiv:2210.07307v2, §4.2, Corollary 3, and §4.3. -/
