@@ -1,18 +1,27 @@
 # Copy-number threshold for rescue by plasmid heterozygosity
 
-**Model.** Each bacterial cell carries $n$ plasmid copies, of which $i \in \{0,\dots,n\}$ carry a mutant allele. A cell of type $i$ divides at rate $\lambda_i = 1 + s_i$ and dies at rate $1$; before division its plasmids are replicated to $2n$ copies and split into two daughters with $n$ copies each, uniformly at random.
+**Model.** Each bacterial cell carries $n \ge 1$ plasmid copies, of which $i \in \{0,\dots,n\}$ carry a mutant allele. A cell of type $i$ divides at rate $\lambda_i = 1 + s_i$ and dies at rate $1$; before division its plasmids are replicated to $2n$ copies and split into two daughters with $n$ copies each, uniformly at random.
 - *Regular replication*: every copy is duplicated once, so the $2n$ copies contain $2i$ mutants, and a daughter receives $j$ mutants with hypergeometric probability $\binom{2i}{j}\binom{2n-2i}{n-j}\big/\binom{2n}{n}$.
 - *Random replication*: copies to be replicated are drawn one at a time uniformly from the current pool (a Pólya urn), then the $2n$ copies are split as above.
 
-Under the *dominant* fitness function (heterozygote advantage), both homozygotes have $s_0 = s_n = s_{\min} < 0$ and every heterozygote $1 \le i \le n-1$ has $s_i = s_{\max} > 0$, so a cell reproduces before dying with probability $\rho_{\rm hom} = (1+s_{\min})/(2+s_{\min})$ or $\rho_{\rm het} = (1+s_{\max})/(2+s_{\max})$.
+Under the *dominant* fitness function (heterozygote advantage), both homozygotes have $s_0 = s_n = s_{\min}$ and every heterozygote $1 \le i \le n-1$ has $s_i = s_{\max}$, with $-1 < s_{\min} < 0 < s_{\max}$. Lineages are followed in discrete generations: a cell reproduces before dying with probability $\rho_{\rm hom} = (1+s_{\min})/(2+s_{\min})$ or $\rho_{\rm het} = (1+s_{\max})/(2+s_{\max})$, and $Q_i$ is the extinction probability of the lineage of one type-$i$ cell. Let $s^* = 2/(2n-3)$ with regular replication and $s^* = 4n/(2n^2 - 3n - 1)$ with random replication.
 
-**Theorem.** A single heterozygous lineage has positive probability of establishment (and hence a declining wild-type population has positive rescue probability) if and only if $n \ge 2$ and
-- with regular replication: $\displaystyle s_{\max} > \frac{2}{2n-3}$;
-- with random replication: $\displaystyle s_{\max} > \frac{4n}{2n^2 - 3n - 1}$, and in the long run all heterozygote types are equally abundant among surviving cells.
+**Theorem.**
+1. For every heterozygous type $0 < i < n$, the lineage of one type-$i$ cell has positive probability of establishment, $1 - Q_i > 0$, if and only if $s_{\max} > s^*$.
+2. The establishment probability $P_{\rm est}$ of a new mutation arising at a cell division is positive if and only if $n \ge 2$ and $s_{\max} > s^*$. Here $P_{\rm est} = 1 - Q_1$ (a single-mutant cell, Eq. (4)) under regular replication, and $P_{\rm est}$ is given by Eq. (5) of Dewan and Uecker (2025) under random replication (accounting for replication and segregation of the novel mutant plasmid during its first generation).
+3. For a homozygous wild-type population of initial size $N_0 > 0$ declining at rate $|s_{\min}|$ and a per-copy mutation rate $u > 0$, the rescue probability $P_{\rm rescue} = 1 - \exp\big(-\int_0^\infty u\,n\,P_{\rm est}\,(1 + s_{\min})\,N_0 e^{s_{\min} t}\,dt\big)$ of independent rare mutations is
 
-Both thresholds decrease to $0$ as $n \to \infty$; for $n = 2$ they are $s_{\max} > 2$ and $s_{\max} > 8$. With a homozygous wild-type population of initial size $N_0$ declining at rate $|s_{\min}|$, per-copy mutation rate $u$, and $P_{\rm est}$ the establishment probability of a new mutation arising at a cell division — equal to $1 - Q_1$ (a single-mutant cell, Eq. (4)) under regular replication and given by Eq. (5) of Dewan and Uecker (2025) under random replication (accounting for replication and segregation of the novel mutant plasmid during its first generation) — independent rare mutations give
+$$P_{\rm rescue} = 1 - \exp\!\Big(-\,u\,n\,N_0\,\frac{1 + s_{\min}}{|s_{\min}|}\,P_{\rm est}\Big),$$
 
-$$P_{\rm rescue} = 1 - \exp\!\Big(-\,u\,n\,N_0\,\frac{1 + s_{\min}}{|s_{\min}|}\,P_{\rm est}\Big).$$
+   and it is positive if and only if $n \ge 2$ and $s_{\max} > s^*$.
+4. For $n = 2$ the thresholds are $s_{\max} > 2$ (regular) and $s_{\max} > 8$ (random); both decrease strictly in $n \ge 2$ and tend to $0$ as $n \to \infty$.
+5. Under random replication and for $n \ge 2$, all heterozygous types become equally abundant on average: for heterozygous $i$ and $j$, the share of type $j$ among the mean numbers of heterozygous cells in generation $k$ of the lineage of one type-$i$ cell tends to $1/(n-1)$ as $k \to \infty$.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- For random replication it states that "in the long term limit, the heterozygote types are all equally abundant" (Dewan and Uecker 2025, Section "Critical values of n and $s_{\max}$", Theorem 2), without restricting the claim to mean numbers.
 
 ## Expansion
 

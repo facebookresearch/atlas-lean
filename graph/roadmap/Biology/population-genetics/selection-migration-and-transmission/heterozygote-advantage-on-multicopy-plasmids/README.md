@@ -18,4 +18,3 @@ A bacterial cell carrying $n$ copies of a plasmid can hold two alleles at once, 
 - [Rescue Prob](rescue-prob.md)
 - [Segregation Eigenvalue](segregation-eigenvalue.md)
 - [Heterozygotes](heterozygotes.md)
-- [Copy-number threshold for rescue by plasmid heterozygosity](copy-number-threshold-rescue.md)
