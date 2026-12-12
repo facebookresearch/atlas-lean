@@ -33,4 +33,4 @@ for all sufficiently small $r$, with $C$ independent of $r$. This estimate conce
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=158), v4.5 (December 9, 2026), §5.1, Theorem 5.1.1 and the orientation convention, p. 157; the deletion of the ball in the proof and Exercise 5.1.1 on integrability, p. 158; the sphere remainder in the proof, [p. 159](https://www.jirka.org/scv/scv.pdf#page=159). The dyadic annuli verify the integrability invoked on p. 158; they are not a calculation printed in the exercise.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=158), v4.5 (December 9, 2026), §5.1, Theorem 5.1.1 and the orientation convention, p. 157; the shrinking-ball volume limit in the proof, p. 158; and the sphere remainder estimate in the proof, [p. 159](https://www.jirka.org/scv/scv.pdf#page=159). Proving absolute integrability of the singular volume term is posed as an exercise in Exercise 5.1.1, p. 158. The dyadic-annulus proof is supplied here.
