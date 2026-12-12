@@ -106,7 +106,8 @@ is the set of path components of the based loop space, not a positive-degree hom
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
 Chapter 8, §2, pp. 57–58, for loop-suspension adjunction in compactly generated spaces;
-Chapter 9, §1, p. 65, for the degree shift. -/
+Chapter 9, §1, p. 65, for the degree shift $\pi_n(X)=\pi_{n-1}(\Omega X)$, stated there for based
+compactly generated spaces. -/
 @[no_expose] noncomputable def loopDegreeEquiv (n : ℕ) (x : X) :
     π_ n (Path x x) (Path.refl x) ≃ π_ (n + 1) X x where
   toFun := Quotient.map evalLoopCube fun _ _ ↦ join_congr
@@ -135,7 +136,8 @@ $\pi_q(\Omega X,c_x)\cong\pi_{q+1}(X,x)$.
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
 Chapter 8, §2, pp. 57–58, for the adjunction and concatenation in compactly generated spaces;
-Chapter 9, §1, p. 65, for the degree shift. -/
+Chapter 9, §1, p. 65, for the degree shift $\pi_n(X)=\pi_{n-1}(\Omega X)$, stated there for based
+compactly generated spaces. -/
 noncomputable def loopDegreeMulEquiv (n : ℕ) (x : X) :
     π_ (n + 1) (Path x x) (Path.refl x) ≃* π_ (n + 2) X x where
   toEquiv := loopDegreeEquiv (n + 1) x
