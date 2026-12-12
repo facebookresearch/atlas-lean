@@ -483,8 +483,8 @@ theorem firstOrderBias_eq {S : OverlapSetting K} {P : Measure Ω} [IsProbability
 /-- The **relative bias** `s / E(F)`, the first-order bias under the null in units of `σ_XY / σ_X²`
 (`firstOrderBias_null_eq_relativeBias`), for the overlap fraction `s`. For `E(F) = 10`, it is `10%`
 with full overlap, `5%` with half overlap and `3%` with `30%` overlap, the figures of the source,
-where they are relative to the one-sample two-stage least squares bias; relative to the OLS bias the
-figure has the factor `1 / (1 − R²)` (`firstOrderBias_null_eq_ols`). -/
+which the source states relative to the OLS bias; the exact first-order figure relative to the OLS
+bias has the extra factor `1 / (1 − R²)` (`firstOrderBias_null_eq_ols`). -/
 noncomputable def relativeBias (s fParam : ℝ) : ℝ := s / fParam
 
 section Corollaries
@@ -571,7 +571,5 @@ theorem firstOrderBias_null_eq_relativeBias (hK : 0 < K) (h : OverlapErrors S P 
   ring
 
 end Corollaries
-
-
 
 end Domains.Biology.StatisticalGenetics.SampleOverlapBias
