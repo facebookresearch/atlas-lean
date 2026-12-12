@@ -254,14 +254,22 @@ structure IsValid : Prop where
   prop_largest : ∀ j : Fin H.nH, (j : ℕ) + 1 = H.nH → 0 < H.prop j
   /-- Each member of a household contacts each of the other members independently with one
   probability, drawn for that member from a law shared by the members and independent across
-  them, and no member is on its own list. In the source's model the individuals' infectivity
-  profiles are independent and identically distributed and, given a profile, all infectious
-  contacts are independent, each susceptible household member being contacted with the same
-  probability. The law of that probability is taken with finitely many values, which for one
-  household size is no restriction, since only finitely many of its moments enter the law of
-  the lists. -/
+  them, and no member is on its own list; in a household of the largest size that probability
+  is, with positive weight, neither zero nor one. In the source's model the individuals'
+  infectivity profiles are independent and identically distributed and, given a profile, all
+  infectious contacts are independent, each susceptible household member being contacted with
+  the same probability `1 - exp(-λ_H ∫ I)`, which lies strictly between zero and one whenever
+  the within-household contact rate is positive. The law of that probability is taken with
+  finitely many values, which for one household size is no restriction, since only finitely
+  many of its moments enter the law of the lists.
+
+  The last condition is what makes a member of a largest household reachable by two or more
+  chains, which the source's proof of the strictness of `R_V ≥ R₀` appeals to: a household whose
+  members each reach the others by a single chain has `μₖ(p) = (1 - p)^k μₖ`, and then
+  `R_V = R₀` however large the households are. It also gives `mu1_ne` when `nH ≥ 3`. -/
   epi_contacts : ∀ j : Fin H.nH, ∃ (m : ℕ) (w : Fin m → ℝ) (θ : Fin m → ℝ),
     (∀ t, 0 ≤ w t) ∧ ∑ t, w t = 1 ∧ (∀ t, θ t ∈ Set.Icc (0 : ℝ) 1) ∧
+      ((j : ℕ) + 1 = H.nH → ∃ t, 0 < w t ∧ θ t ∈ Set.Ioo (0 : ℝ) 1) ∧
       ∀ g : Lists (j : ℕ), H.epi j g =
         ∏ a : Fin ((j : ℕ) + 1), if g a a then 0 else
           ∑ t, w t * ∏ b ∈ univ.erase a, (if g a b then θ t else 1 - θ t)
@@ -269,7 +277,8 @@ structure IsValid : Prop where
   muG_pos : 0 < H.μG
   /-- A typical household epidemic has secondary cases. -/
   muH_pos : 0 < H.muH
-  /-- The highly locally infectious case is excluded when households can hold three members. -/
+  /-- The highly locally infectious case is excluded when households can hold three members.
+  This is the source's explicit standing assumption; `epi_contacts` already gives it. -/
   mu1_ne : 3 ≤ H.nH → H.meanGenPop 1 ≠ H.muH
 
 /-- `R₀` is the basic reproduction number of the households model, the asymptotic per-generation
