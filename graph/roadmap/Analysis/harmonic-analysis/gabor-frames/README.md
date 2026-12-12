@@ -13,6 +13,7 @@ Countable Hilbert-space frames and canonical duals bridging [frames in Hilbert s
 - [Ron–Shen duality principle](ron-shen-duality-principle.md)
 - [Necessary density condition for regular Gabor frames](gabor-frame-density-theorem.md)
 - [Zak transform and unitarity](zak-transform-and-unitarity.md)
+- [Fourier samples as coefficients of a quasiperiodic cell sum](fourier-samples-as-quasiperiodic-cell-coefficients.md)
 - [Mandatory zero of a continuous Zak transform](zak-transform-zero-theorem.md)
 - [Balian–Low uncertainty theorem](balian-low-theorem.md)
 - [Amalgam and Feichtinger-algebra Balian–Low theorem](amalgam-balian-low-theorem.md)
