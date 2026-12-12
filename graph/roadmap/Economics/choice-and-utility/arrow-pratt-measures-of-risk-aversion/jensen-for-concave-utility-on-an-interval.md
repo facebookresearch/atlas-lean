@@ -10,11 +10,6 @@ Thus a decision maker who ranks lotteries by expected utility weakly prefers the
 
 For the formulation on the whole real line, see [integral Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md).
 
-## Depends on
-
-- [Expected value of a random variable](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
 ## Sources
 
 - J. R. Norris, [*Probability and Measure*](https://www.statslab.cam.ac.uk/~jrn10/Lectures/pmall.pdf), University of Cambridge lecture notes, §4.3, Lemma 4.3.1 and Theorem 4.3.2 (proof for convex functions; apply it to $-u$).
