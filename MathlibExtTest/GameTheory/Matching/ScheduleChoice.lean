@@ -123,6 +123,45 @@ example : let a : Acceptable capChoice := ⟨cap, inf_idem cap⟩
   have hb : ∀ z : RealBox, z ≤ full := fun z => z.property.2
   exact ⟨inf_eq_right.mpr (hb cap), fun {_} _ => hb _⟩
 
+private noncomputable def mixed : RealBox :=
+  ⟨fun i => if i = 0 then 1 / 4 else 1 / 2, by
+    constructor <;> intro i <;> fin_cases i <;> norm_num⟩
+
+private noncomputable def mixedClosure : RealBox :=
+  ⟨fun i => if i = 0 then 1 / 4 else 1, by
+    constructor <;> intro i <;> fin_cases i <;> norm_num⟩
+
+private noncomputable def aMixed : Acceptable capChoice :=
+  ⟨mixed, inf_eq_left.mpr (by
+    intro i
+    fin_cases i
+    · change (1 / 4 : ℝ) ≤ 1 / 2
+      norm_num
+    · exact le_rfl)⟩
+
+-- The first coordinate is below cap and must stay at 1/4. The second
+-- coordinate is saturated, so the same choice is made from the full 1.
+example : closure (capChoice.real_hasClosures _ cap_continuous) aMixed = mixedClosure := by
+  apply (closure_isGreatest (capChoice.real_hasClosures _ cap_continuous) aMixed).unique
+  refine ⟨?_, ?_⟩
+  · change capChoice.choose mixedClosure = mixed
+    apply Subtype.ext
+    funext i
+    fin_cases i
+    · change min (1 / 4 : ℝ) (1 / 2) = 1 / 4
+      norm_num [min_def]
+    · change min (1 : ℝ) (1 / 2) = 1 / 2
+      norm_num [min_def]
+  · intro z hz i
+    fin_cases i
+    · have hchosen := congrArg (fun s : RealBox => (s : Fin 2 → ℝ) 0)
+        (show capChoice.choose z = mixed from hz)
+      change min ((z : Fin 2 → ℝ) 0) (1 / 2) = (1 / 4 : ℝ) at hchosen
+      change (z : Fin 2 → ℝ) 0 ≤ 1 / 4
+      by_contra! h
+      exact (ne_of_gt (lt_min h (by norm_num))) hchosen
+    · exact z.property.2 1
+
 private noncomputable def small : RealBox :=
   ⟨fun _ => 1 / 4, by constructor <;> intro i <;> norm_num⟩
 
