@@ -14,8 +14,10 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Lower bounds for a product of integrals
 
-When the pointwise product is at least one, Cauchy–Schwarz applied to the square roots gives
-a bound that also makes sense for infinite mass or infinite integrals.
+When the pointwise product of two almost everywhere measurable functions
+$f,g\colon X\to[0,\infty]$ is at least one almost everywhere, Cauchy–Schwarz applied to the square
+roots gives the bound $\mu(X)^2\le(\int f\,d\mu)(\int g\,d\mu)$, which also makes sense for
+infinite mass or infinite integrals.
 For integrable real functions on a probability space with $f\ge0$ and $fg\ge1$ almost everywhere,
 $(\int f\,d\mu)(\int g\,d\mu)=1$ exactly when $f=c$ and $g=1/c$ almost everywhere for some $c>0$.
 -/
