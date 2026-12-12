@@ -2,30 +2,24 @@
 
 Tree-adjoining grammars rewrite trees rather than strings. Their characteristic operation, adjoining, inserts an auxiliary tree into the middle of another tree. This lets a grammar state a dependency locally inside one elementary tree and stretch it over unbounded distances, for example the cross-serial dependencies of Dutch subordinate clauses.
 
-**Definition.** A *tree-adjoining grammar* is a quintuple $G = (\Sigma, NT, I, A, S)$, where:
+**Trees.** Fix a finite set $\Sigma$ of terminal symbols, a finite set $NT$ of nonterminal symbols and a set of names for auxiliary trees. The trees are finite and ordered. An interior node is labelled by a nonterminal, carries an adjoining constraint and has at least one child. A frontier node is a terminal, an empty-string leaf $\varepsilon$, a nonterminal *marked for substitution*, or a *foot*, which is labelled by a nonterminal and carries an adjoining constraint. An *adjoining constraint* is one of:
 
-1. $\Sigma$ is a finite set of terminal symbols and $NT$ a finite set of nonterminal symbols, with $\Sigma \cap NT = \emptyset$, and $S \in NT$ is the start symbol;
-2. $I$ is a finite set of finite *initial trees*. Their interior nodes are labelled by nonterminals. Their frontier nodes are labelled by terminals or by nonterminals, and every nonterminal frontier node is marked for substitution;
-3. $A$ is a finite set of finite *auxiliary trees*. Their interior nodes are labelled by nonterminals. Exactly one nonterminal frontier node, the *foot*, is not marked for substitution, and the foot carries the same label as the root. All other nonterminal frontier nodes are marked for substitution.
+- unrestricted: any auxiliary tree with the matching root label may be adjoined, optionally;
+- selective adjunction $SA(T)$: only auxiliary trees named in $T$ may be adjoined, optionally; null adjunction is $NA = SA(\emptyset)$;
+- obligatory adjunction $OA(T)$: an auxiliary tree named in $T$ must be adjoined.
 
-The trees of $I \cup A$ are the *elementary trees*. Trees are combined by two operations.
+**Definition.** A *tree-adjoining grammar* $G = (\Sigma, NT, I, A, S)$ consists of the alphabets above, a start symbol $S \in NT$, a finite set $I$ of *initial trees* and finitely many named *auxiliary trees* $A$, such that:
 
-- *Adjoining* $\beta \in A$ with root label $X$ at a node $\eta$ labelled $X$ of a tree $\gamma$, where $\eta$ is not marked for substitution: excise the subtree $t$ of $\gamma$ rooted at $\eta$, identify the root of $\beta$ with $\eta$, and attach $t$ at the foot of $\beta$.
-- *Substitution* at a frontier node marked for substitution replaces that node by a tree derived from an initial tree whose root carries the node's label. Substitution at such a node is mandatory.
+1. every initial tree has an interior root and no foot;
+2. every auxiliary tree has an interior root and exactly one foot, which carries the same label as the root;
+3. every constraint in an initial or auxiliary tree names only auxiliary trees of $G$.
 
-Each node of an elementary tree at which adjoining is allowed may carry one *adjoining constraint*: selective adjunction $SA(T)$, under which only trees of $T \subseteq A$ may be adjoined there and adjoining is optional; null adjunction $NA = SA(\emptyset)$; or obligatory adjunction $OA(T)$, under which a tree of $T$ must be adjoined there. When $\beta$ is adjoined at a node, the constraint of that node is replaced by the constraints of the root and of the foot of $\beta$. A tree is *completed* when no substitution node is left on its frontier and no node still carries an obligatory-adjunction constraint. The *tree set* $T(G)$ consists of the completed trees obtained from an $S$-rooted initial tree by zero or more derivation steps, and the *string language* $L(G)$ is the set of their yields. Without substitution and without constraints one recovers the original tree-adjoining grammars. Adding substitution does not change the class of string languages.
+The trees of $I \cup A$ are the *elementary trees*. A derivation step performs, at one node of a tree, one of two operations:
 
-**Example.** Let $\alpha$ be the initial tree $S(e)$, whose root carries no constraint. Let $\beta$ be the auxiliary tree whose root $S_{NA}$ has children $a$, $S$ and $d$, where the middle $S$ is unconstrained and has children $b$, $S^{*}_{NA}$ and $c$, and $S^{*}_{NA}$ is the foot. The tree $\alpha$ is itself completed and yields $e$. Adjoining $\beta$ at the root of $\alpha$ gives $abecd$, and adjoining again at the unconstrained inner $S$ gives $aabbeccdd$. The derived trees obtained by $k \ge 0$ adjunctions yield exactly the strings $a^k b^k e c^k d^k$, so $L(G) = \{a^n b^n e c^n d^n : n \ge 0\}$, a language that is not context-free.
+- *Substitution* replaces a frontier node marked for substitution with label $X$ by an initial tree whose root is labelled $X$.
+- *Adjoining* an auxiliary tree $\beta$ with root label $X$ at an interior node $\eta$ labelled $X$ whose constraint allows $\beta$: the subtree $t$ rooted at $\eta$ is excised, $\beta$ is put in its place, so that $\eta$ now carries the constraint of the root of $\beta$, and $t$ is reattached at the foot of $\beta$, its root now carrying the constraint of that foot.
 
-**Established properties.** The class of tree-adjoining languages (TALs) strictly contains the context-free languages and is strictly contained in the indexed languages. TALs are semilinear and form a full abstract family of languages. They satisfy a pumping lemma, are recognized exactly by embedded pushdown automata, and, for each fixed grammar, can be recognized in $O(n^6)$ time. The language $\{a^n b^n c^n d^n e^n : n \ge 1\}$ is not a TAL. The path set of $T(G)$ is a context-free language.
-
-## Depends on
-
-- [Context-free languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
-
-## Proof depends on
-
-None.
+A tree is *completed* when it has no frontier node marked for substitution, no foot, and no node carrying an obligatory-adjunction constraint. The *tree set* $T(G)$ consists of the completed trees derived by zero or more steps from an initial tree whose root is labelled $S$, and the *string language* $L(G)$ is the set of their yields, the terminals read from left to right, with $\varepsilon$-leaves contributing nothing.
 
 ## Sources
 
