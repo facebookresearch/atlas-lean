@@ -14,11 +14,12 @@ import Mathlib.Analysis.InnerProductSpace.Convex
 import MathlibExt.Analysis.FunctionalAnalysis.BanachSaks
 
 /-!
-# Bounded sequences in a Hilbert space have weakly convergent subsequences
+# Sequences in the closed unit ball of a Hilbert space: subsequences with convergent inner products
 
-A Hilbert space is uniformly convex, and viewed as a real Banach space every bounded sequence in
-it has a subsequence converging under every real continuous linear functional (the extraction in
-`BanachSaks`). Testing the real and imaginary parts of $\langle y,\cdot\rangle$ gives
+Let $(x_n)$ be a sequence in a Hilbert space with $\|x_n\|\le1$ for all $n$. A Hilbert space is
+uniformly convex, so, viewed as a real Banach space, it gives a subsequence $(x_{n_j})$ and a
+point $z$ such that $f(x_{n_j})\to f(z)$ for every real continuous linear functional $f$ (the
+extraction in `BanachSaks`). Testing the real and imaginary parts of $\langle y,\cdot\rangle$ gives
 $\langle y,x_{n_j}\rangle\to\langle y,z\rangle$ for every $y$; conjugating puts the moving vector in
 the first slot, and Cauchy–Schwarz at $y=z$ gives $\|z\|\le1$.
 -/
