@@ -79,9 +79,16 @@ variable {A B : Type u} [TopologicalSpace A] [TopologicalSpace B]
 private abbrev mk (a : A) (b : B) (z : A × B) :=
   Pointed.smash.mk (X := Pointed.of a) (Y := Pointed.of b) z.1 z.2
 
-private def Q (a : A) (b : B) := (Pointed.smash (Pointed.of a) (Pointed.of b)).X
+-- A type synonym for the existing pointed carrier, with the ordinary quotient topology.
+-- No topology instance is installed on bare pointed types.
+@[expose] public def SmashQuotient (a : A) (b : B) :=
+  (Pointed.smash (Pointed.of a) (Pointed.of b)).X
 
-private instance (a : A) (b : B) : TopologicalSpace (Q a b) := .coinduced (mk a b) inferInstance
+public instance (a : A) (b : B) : TopologicalSpace (SmashQuotient a b) :=
+  .coinduced (fun z : A × B ↦ Pointed.smash.mk (X := Pointed.of a) (Y := Pointed.of b) z.1 z.2)
+    inferInstance
+
+private abbrev Q (a : A) (b : B) := SmashQuotient a b
 
 private lemma qmap (a : A) (b : B) : IsQuotientMap (X := A × B) (Y := Q a b) (mk a b) :=
   ⟨⟨rfl⟩, Pointed.smash.mk_surjective⟩
@@ -165,17 +172,14 @@ Source: J. F. Davis and P. Kirk,
 here. -/
 public def compactificationHomeomorph [T2Space X] [LocallyCompactSpace X] [T2Space Y]
     [LocallyCompactSpace Y] :
-    @Homeomorph (Pointed.smash (Pointed.of (∞ : OnePoint X)) (Pointed.of (∞ : OnePoint Y))).X
-      (OnePoint (X × Y)) (.coinduced (fun z : OnePoint X × OnePoint Y ↦ Pointed.smash.mk
-        (X := Pointed.of (∞ : OnePoint X)) (Y := Pointed.of (∞ : OnePoint Y)) z.1 z.2)
-        inferInstance) inferInstance :=
+    SmashQuotient (∞ : OnePoint X) (∞ : OnePoint Y) ≃ₜ OnePoint (X × Y) :=
   homeo (Homeomorph.refl _) (Homeomorph.refl _) rfl rfl
 
 /-- **Finite pairs keep their coordinates in the compactified product.**
 
-The compactification comparison sends a pair of ordinary points to that same ordered pair
-in the finite part of the compactified product. In particular distinct finite pairs remain
-distinct, even when either original space is compact.
+For locally compact Hausdorff spaces, the comparison sends a pair of ordinary points to that
+same ordered pair in the finite part of the compactified product. Thus distinct finite pairs
+remain distinct, even when either original space is compact.
 
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
@@ -188,8 +192,9 @@ public theorem compactificationHomeomorph_mk [T2Space X] [LocallyCompactSpace X]
 
 /-- **The collapsed wedge is the point at infinity.**
 
-In the compactification comparison, the basepoint of the smash quotient corresponds to
-infinity in the compactification of the product, including when one original space is empty.
+For locally compact Hausdorff spaces, the basepoint of the smash of their one-point
+compactifications corresponds to infinity in the compactification of their product. This
+includes the case when one original space is empty.
 
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
@@ -247,10 +252,7 @@ three chosen pole charts is derived here. -/
 public def sphereHomeomorph {i j : ℕ} (a : sphere (0 : EuclideanSpace ℝ (Fin (i + 1))) 1)
     (b : sphere (0 : EuclideanSpace ℝ (Fin (j + 1))) 1)
     (c : sphere (0 : EuclideanSpace ℝ (Fin ((i + j) + 1))) 1) :
-    @Homeomorph (Pointed.smash (Pointed.of a) (Pointed.of b)).X
-      (sphere (0 : EuclideanSpace ℝ (Fin ((i + j) + 1))) 1)
-      (.coinduced (fun z : 𝕊(i) × 𝕊(j) ↦ Pointed.smash.mk (X := Pointed.of a)
-        (Y := Pointed.of b) z.1 z.2) inferInstance) inferInstance :=
+    SmashQuotient a b ≃ₜ 𝕊(i + j) :=
   ((homeo (poleChart a) (poleChart b) (poleChart_infty a) (poleChart_infty b)).trans
     (Fin.appendHomeomorph i j).onePointCongr).trans (poleChart c)
 
@@ -283,7 +285,8 @@ of dimension $i+j$. In particular, for $i=1$ this is the based reduced suspensio
 
 Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
-§6.10, Definition 6.34, Proposition 6.35 (suspension clause) and Corollary 6.36, printed p. 137. -/
+§6.10, Definition 6.34, Proposition 6.35 (suspension clause) and Corollary 6.36, printed p. 137.
+The normalization for independently prescribed marks is derived here. -/
 public theorem sphereHomeomorph_point {i j : ℕ} (a : 𝕊(i)) (b : 𝕊(j)) (c : 𝕊(i + j)) :
     sphereHomeomorph a b c (Pointed.smash (Pointed.of a) (Pointed.of b)).point = c := by
   have h := sphere_pair a b c ∞ ∞

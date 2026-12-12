@@ -62,3 +62,26 @@ example (a : S 1) (b : S 2) (c : S 3) :
   have he := OnePoint.coe_injective ((poleChart c).injective h)
   have h₀ := congrFun he (0 : Fin 3)
   exact (by norm_num : (7 : ℝ) ≠ 2) h₀
+
+-- An ordinary importing client can use the inverse and its continuity without supplying a
+-- topology. At the target pole the inverse returns the wedge class; off it, both blocks return.
+section Inverse
+
+variable {i j : ℕ} (a : S i) (b : S j) (c : S (i + j))
+
+example : Continuous (sphereHomeomorph a b c).symm := (sphereHomeomorph a b c).symm.continuous
+
+example : (sphereHomeomorph a b c).symm c = (Pointed.smash (Pointed.of a) (Pointed.of b)).point :=
+  (sphereHomeomorph a b c).symm_apply_eq.mpr (sphereHomeomorph_point a b c).symm
+
+example (x : Fin i → ℝ) (y : Fin j → ℝ) :
+    (sphereHomeomorph a b c).symm (poleChart c ↑(Fin.append x y)) =
+      Pointed.smash.mk (X := Pointed.of a) (Y := Pointed.of b) (poleChart a ↑x) (poleChart b ↑y) :=
+  (sphereHomeomorph a b c).symm_apply_eq.mpr (sphereHomeomorph_finite a b c x y).symm
+
+end Inverse
+
+example {X Y : Type} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X]
+    [TopologicalSpace Y] [T2Space Y] [LocallyCompactSpace Y] :
+    IsQuotientMap (compactificationHomeomorph (X := X) (Y := Y)).symm :=
+  (compactificationHomeomorph (X := X) (Y := Y)).symm.isQuotientMap
