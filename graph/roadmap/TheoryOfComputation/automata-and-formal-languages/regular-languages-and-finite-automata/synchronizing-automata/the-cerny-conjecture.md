@@ -21,6 +21,7 @@ The bound holds for these classes of synchronizing automata:
 - [Reset threshold of weakly acyclic automata](reset-threshold-of-weakly-acyclic-automata.md)
 - [Automata in which every long word is a reset word](reset-words-of-definite-automata.md)
 - [Reset threshold of automata with balanced transitions](reset-threshold-of-eulerian-automata.md)
+- [A quadratic reset bound for aperiodic automata](aperiodic-reset-bound.md)
 
 For all synchronizing automata the known bounds are cubic:
 [Cubic upper bounds on the reset threshold](cubic-upper-bounds-on-reset-thresholds.md).

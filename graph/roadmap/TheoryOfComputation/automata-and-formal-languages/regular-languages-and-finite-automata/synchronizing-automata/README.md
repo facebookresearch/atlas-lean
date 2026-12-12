@@ -15,6 +15,7 @@ best upper bounds known are cubic.
 - [Reset threshold of weakly acyclic automata](reset-threshold-of-weakly-acyclic-automata.md)
 - [Automata in which every long word is a reset word](reset-words-of-definite-automata.md)
 - [Reset threshold of automata with balanced transitions](reset-threshold-of-eulerian-automata.md)
+- [A quadratic reset bound for aperiodic automata](aperiodic-reset-bound.md)
 - [Synchronizability of deterministic one-counter automata is undecidable](synchronizability-of-deterministic-one-counter.md)
 - [Real-time deterministic one-counter automaton](real-time-deterministic-one-counter-automaton.md)
 - [Nonemptiness of the intersection of two deterministic one-counter languages is undecidable](intersection-of-one-counter-languages-is-undecidable.md)
