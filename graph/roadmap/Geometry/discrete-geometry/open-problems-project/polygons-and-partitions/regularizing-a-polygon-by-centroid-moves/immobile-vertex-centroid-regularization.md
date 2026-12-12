@@ -14,7 +14,7 @@ $$
 
 for some $\lambda\in\mathbb R$, following the straight segment between the two positions. Under the immobile convention, if $p_i=c_i(P)$ at the start, the move is the identity. A move is inward when $0<\lambda<1$ and outward when $\lambda>1$.
 
-Can a finite sequence of these moves take $P$ to a nondegenerate regular $n$-gon, with the labels in cyclic order, if and only if $P$ is not collinear?
+Can every noncollinear labeled configuration $P$ be taken by finitely many such moves to a nondegenerate regular $n$-gon with the labels in cyclic order?
 
 ## Depends on
 

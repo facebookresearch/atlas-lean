@@ -14,7 +14,7 @@ $$
 
 for some $\lambda>0$. It is inward when $0<\lambda<1$ and outward when $\lambda>1$.
 
-Is there a finite sequence of positive moves taking $P$ to a nondegenerate regular $n$-gon with the labels in cyclic order, while every intermediate configuration along every segment remains a simple polygon? The target must have the same orientation as $P$, since orientation cannot change along a path of simple polygons.
+Is there a finite sequence of positive moves taking $P$ to a nondegenerate regular $n$-gon with the labels in cyclic order, while every intermediate configuration along every segment remains a simple polygon?
 
 ## Depends on
 
@@ -27,7 +27,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Guan, arXiv:2607.22981v3, Section 1, Results, states: “For both centroids, orientation is the only obstruction to exact control between simple polygons and to shape control under one-sided motion.” Theorem 1 gives the positive, inward-only and outward-only formulations. The source is an unrefereed preprint.
+**The source's claims beyond the statement above.** Guan, arXiv:2607.22981v3, Section 1, Theorem 1, states: “Theorem 1 (Exact polygon control). Let $P$ and $Q$ be simple labeled $n$-gons. For the vertex-centroid system and for the area-centroid system, the following are equivalent: (i) $P$ and $Q$ have the same orientation. (ii) A finite execution through simple polygons takes $P$ exactly to $Q$; vertex-centroid moves are positive, and area-centroid flows may run in either direction. (iii) For each direction, inward or outward, a finite execution through simple polygons using only moves in that direction takes $P$ to $aQ+b\mathbf 1^{\mathsf T}$ for some $a>0$ and $b\in\mathbb R^2$.” The source is an unrefereed preprint.
 
 ## Sources
 
