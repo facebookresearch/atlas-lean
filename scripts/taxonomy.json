@@ -13571,6 +13571,7 @@
   "MathlibExt/Algebra/PatchingDatum": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Taylor–Wiles patching"},
   "MathlibExt/Algebra/PointDerivations": {"to": "RingTheory/algebras-and-differentials", "title": "Point derivations"},
   "MathlibExt/Algebra/Polynomial/AevalFrobenius": {"to": "FieldTheory/finite-fields", "title": "Frobenius endomorphism of finite fields"},
+  "MathlibExt/Algebra/Polynomial/ArithmeticProgressionAuxiliaryFloor": {"to": "Algebra/polynomials", "title": "Floors at powers of the positive arithmetic-progression auxiliary root"},
   "MathlibExt/Algebra/Polynomial/AevalLimitAtZero": {"to": "Algebra/polynomials/univariate-polynomial-arithmetic", "title": "Vanishing of a polynomial from a limit at zero"},
   "MathlibExt/Algebra/Polynomial/ArithmeticProgressionAuxiliaryFloorUpper": {"to": "Algebra/polynomials", "title": "Polynomials with coefficients in arithmetic progression"},
   "MathlibExt/Algebra/Polynomial/ArithmeticProgressionAuxiliaryRoot": {"to": "Algebra/polynomials", "title": "The positive root of the arithmetic-progression auxiliary equation"},
