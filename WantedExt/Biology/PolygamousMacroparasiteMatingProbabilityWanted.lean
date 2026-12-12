@@ -8,205 +8,131 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Moments.Variance
 public import MathlibExt.Probability.Distributions.NegativeBinomialSplitting
+public import MathlibExt.Probability.ProbabilityGeneratingFunction
 
 /-!
 # Mating probability of polygamous macroparasites
 
-A host carries a random number `W` of parasites with mass function `pₙ`, and each parasite is
-independently female with probability `α` and male with probability `β = 1 - α`. This module
-defines the joint and marginal laws of the female and male counts `F` and `M = W - F`, their
-moments, the mean number of fertilised females under polygamous mating (one male fertilises every
-female in its host) and the mating probability of a female, and states the formulas of Lopez and
-Aparicio for them, with the Poisson and negative-binomial examples.
+A host carries a random number `W` of parasites, and each parasite is independently female with
+probability `α` and male with probability `β = 1 - α`. The number `F` of females is the binomial
+thinning of `W`: given `W = n`, `F` has law `Bin(n, α)` (`IsBinomialThinning`), and `M = W - F` is
+the number of males. Mating is polygamous: one male fertilises every female in its host. This
+module defines the mean number of fertilised females and the mating probability of a female, and
+states the formulas of Lopez and Aparicio for them, with the moments of `F`, the independence of
+`F` and `M` for a Poisson burden, and the Poisson and negative-binomial examples. Generating
+functions are MathlibExt's `MathlibExt.Probability.pgf`.
 
 ## Main definitions
 
-* `jointSexPMF`, `femalePMF`, `malePMF`: the laws of `(F, M)`, `F` and `M`.
-* `fertilisedFemaleMean`, `matingProbability`: the mean number of fertilised females per host and
-  the mating probability `φ`.
+* `IsBinomialThinning`: `F` is the binomial thinning of `W` with retention probability `α`.
+* `fertilisedFemaleMean`, `matingProbability`.
 
 ## Main statements
 
-* `polygamousMacroparasite_matingProbability`: `G_F(s) = G(β + α s)`, the mean and variance of `F`,
-  independence of `F` and `M` exactly for a Poisson burden, and `φ = 1 - G'(α) / m`.
+* `polygamousMacroparasite_matingProbability`.
 
 ## References
 
 * G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile Egg
   Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-  https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Sections 2, 3 and 5.1--5.2.
+  https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Sections 2, 3 and 5.1–5.2.
 -/
 
 @[expose] public section
 
 namespace WantedExt.Biology.PolygamousMacroparasiteMatingProbabilityWanted
 
-open scoped BigOperators NNReal
-open ProbabilityTheory MeasureTheory
+open MeasureTheory ProbabilityTheory MathlibExt.Probability
+open scoped NNReal unitInterval
 
 noncomputable section
 
-/-- A probability mass function `(pₙ)` on `ℕ` for the number of parasites per host: nonnegative
-masses summing to `1`.
+variable {Ω : Type*} [MeasurableSpace Ω]
 
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2. -/
-def IsBurdenLaw (p : ℕ → ℝ) : Prop := (∀ n, 0 ≤ p n) ∧ HasSum p 1
-
-/-- The probability generating function `G(s) = ∑ₙ pₙ sⁿ` of a mass function on `ℕ`.
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2. -/
-def pgf (p : ℕ → ℝ) (s : ℝ) : ℝ := ∑' n, p n * s ^ n
-
-/-- The mean `m = ∑ₙ n pₙ` of a mass function on `ℕ`.
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2. -/
-def burdenMean (p : ℕ → ℝ) : ℝ := ∑' n : ℕ, (n : ℝ) * p n
-
-/-- The variance `σ_W² = ∑ₙ (n - m)² pₙ` of a mass function on `ℕ` with mean `m`.
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2, eq. (2). -/
-def burdenVariance (p : ℕ → ℝ) : ℝ :=
-  ∑' n : ℕ, ((n : ℝ) - burdenMean p) ^ 2 * p n
-
-/-- The derivative series `G'(s) = ∑ₙ n pₙ sⁿ⁻¹` of the generating function (the `n = 0` term is
-zero).
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 3.1. -/
-def pgfDeriv (p : ℕ → ℝ) (s : ℝ) : ℝ :=
-  ∑' n : ℕ, (n : ℝ) * p n * s ^ (n - 1)
-
-/-- The joint mass `P(F = f, M = m) = p_{f+m} C(f+m, f) αᶠ (1 - α)ᵐ` of the female and male counts
-when the total burden has law `p` and each parasite is independently female with probability `α`.
+/-- `F` is the **binomial thinning** of the parasite burden `W` with retention probability `α`:
+both are measurable, and `P(W = n, F = k) = P(W = n) · Bin(n, α)({k})` for all `n, k`, so that
+given `W = n` the number `F` of females has law `Bin(n, α)`. This is the stopped sum
+`F = ∑_{i=1}^{W} Y_i` of independent `Bernoulli(α)` sex marks, independent of `W`.
 
 Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
 Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
 https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2, eq. (1). -/
-def jointSexPMF (p : ℕ → ℝ) (alpha : ℝ) (f m : ℕ) : ℝ :=
-  p (f + m) * Nat.choose (f + m) f * alpha ^ f * (1 - alpha) ^ m
+def IsBinomialThinning (P : Measure Ω) (W F : Ω → ℕ) (α : I) : Prop :=
+  Measurable W ∧ Measurable F ∧
+    ∀ n k : ℕ, P.real {ω | W ω = n ∧ F ω = k} = P.real {ω | W ω = n} * (binomial n α).real {k}
 
-/-- The mass function `P(F = f) = ∑ₘ P(F = f, M = m)` of the number of female parasites.
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2, eq. (1). -/
-def femalePMF (p : ℕ → ℝ) (alpha : ℝ) (f : ℕ) : ℝ :=
-  ∑' m : ℕ, jointSexPMF p alpha f m
-
-/-- The mass function `P(M = m) = ∑_f P(F = f, M = m)` of the number of male parasites.
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2. -/
-def malePMF (p : ℕ → ℝ) (alpha : ℝ) (m : ℕ) : ℝ :=
-  ∑' f : ℕ, jointSexPMF p alpha f m
-
-/-- The mean `μ_F = ∑_f f P(F = f)` of the number of female parasites.
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2, eq. (2). -/
-def femaleMean (p : ℕ → ℝ) (alpha : ℝ) : ℝ :=
-  ∑' f : ℕ, (f : ℝ) * femalePMF p alpha f
-
-/-- The variance `σ_F² = ∑_f (f - μ_F)² P(F = f)` of the number of female parasites.
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2, eq. (2). -/
-def femaleVariance (p : ℕ → ℝ) (alpha : ℝ) : ℝ :=
-  ∑' f : ℕ, ((f : ℝ) - femaleMean p alpha) ^ 2 * femalePMF p alpha f
-
-/-- The mean number of fertilised females per host, `E[F 𝟙{M ≥ 1}]`. Mating is polygamous: the
-females of a host are all fertilised exactly when it holds at least one male.
+/-- The mean number of fertilised females per host, `E[F 𝟙{M ≥ 1}]` with `M = W - F`: under
+polygamous mating the females of a host are all fertilised exactly when it holds at least one
+male.
 
 Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
 Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
 https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 3.1, eq. (3). -/
-def fertilisedFemaleMean (p : ℕ → ℝ) (alpha : ℝ) : ℝ :=
-  ∑' f : ℕ, (f : ℝ) * ∑' m : ℕ, if m = 0 then 0 else jointSexPMF p alpha f m
+def fertilisedFemaleMean (P : Measure Ω) (W F : Ω → ℕ) : ℝ :=
+  ∫ ω, (if F ω < W ω then (F ω : ℝ) else 0) ∂P
 
-/-- The mating probability `φ` of a female: the mean number of fertilised females per host divided
-by the mean number of females per host.
+/-- The mating probability `φ` of a female: the mean number of fertilised females per host
+divided by the mean number `E[F]` of females per host.
 
 Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
 Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
 https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 3.2. -/
-def matingProbability (p : ℕ → ℝ) (alpha : ℝ) : ℝ :=
-  fertilisedFemaleMean p alpha / femaleMean p alpha
+def matingProbability (P : Measure Ω) (W F : Ω → ℕ) : ℝ :=
+  fertilisedFemaleMean P W F / ∫ ω, (F ω : ℝ) ∂P
 
-/-- The female and male counts are independent: their joint mass factorises,
-`P(F = f, M = m) = P(F = f) P(M = m)` for all `f, m`.
+/-- **Mating probability of polygamous macroparasites.** Let $W$ be the number of parasites per
+host on a probability space, with finite positive mean $m = E[W]$ and generating function
+$G = G_W$, and let $F$ be its binomial thinning with probability $\alpha \in (0, 1)$
+(`IsBinomialThinning`): each parasite is independently female with probability $\alpha$, and
+$M = W - F$ is the number of males, with $\beta = 1 - \alpha$. Then:
 
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2. -/
-def SexCountsIndependent (p : ℕ → ℝ) (alpha : ℝ) : Prop :=
-  ∀ f m, jointSexPMF p alpha f m = femalePMF p alpha f * malePMF p alpha m
+* $G_F(s) = G(\beta + \alpha s)$ for $|s| \le 1$, and $E[F] = \alpha m$;
+* if $W$ has a finite second moment, $\operatorname{Var} F = \alpha^2 \operatorname{Var} W +
+  \alpha\beta m$, hence $\operatorname{Var} F / E[F] = \alpha \operatorname{Var} W / m + \beta$;
+* $F$ and $M$ are independent exactly when $W$ is Poisson;
+* under polygamous mating the mean number of fertilised females per host is
+  $\alpha m - \alpha G'(\alpha)$, and the mating probability is $\phi = 1 - G'(\alpha)/m$;
+* a Poisson burden of mean $r$ gives $\phi = 1 - e^{-\beta r}$;
+* a negative-binomial burden of mean $m$ and aggregation $k > 0$, with masses
+  `negBinomialPMF k (k / (k + m))`, gives $\phi = 1 - (1 + \beta m/k)^{-(k+1)}$.
 
-/-- The negative binomial mass function with mean `m` and aggregation parameter `k`,
-`Γ(k + n) / (Γ(n + 1) Γ(k)) (k / (k + m))ᵏ (m / (k + m))ⁿ`, written with MathlibExt's
-`negBinomialPMF` at success probability `k / (k + m)`.
-
-Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
-Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
-https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 5.2, eq. (15). -/
-def negativeBinomialLaw (m k : ℝ) (n : ℕ) : ℝ :=
-  negBinomialPMF k (k / (k + m)) n
-
-/-- **Mating probability of polygamous macroparasites.** Let `pₙ` be the law of the parasite
-burden `W`, with finite positive mean `m` and generating function `G`, and mark each parasite
-independently female with probability `α ∈ (0, 1)`, writing `β = 1 - α`; `F` and `M = W - F` are
-the female and male counts. Then:
-
-* `G_F(s) = G(β + α s)` for `|s| ≤ 1`, and `μ_F = α m`;
-* if `W` has a finite second moment, `σ_F² = α² σ_W² + α β m`, hence
-  `σ_F² / μ_F = α σ_W² / m + β`;
-* `F` and `M` are independent exactly when the burden is Poisson;
-* polygamous mating gives the mean number of fertilised females `α m - α G'(α)` per host and the
-  mating probability `φ = 1 - G'(α) / m`;
-* a Poisson burden of mean `r` gives `φ = 1 - exp(-β r)`;
-* a negative-binomial burden of mean `m` and aggregation `k > 0` gives
-  `φ = 1 - (1 + β m / k)^{-(k+1)}`.
-
-The source asserts that `F` and `M` are dependent; the exception of a Poisson burden is the
-classical splitting property of the Poisson law.
+In arXiv:2202.11552v1 the source says only that $F$ and $M$ are dependent. That a Poisson burden
+gives independent counts is the classical splitting property of the Poisson law; the source does
+not prove the converse, that independence forces a Poisson burden.
 
 Source: G. M. Lopez and J. P. Aparicio, "Mathematical Modeling of Mating Probability and Fertile
 Egg Production in Helminth Parasites", *Bulletin of Mathematical Biology* 86 (2024), 131,
 https://doi.org/10.1007/s11538-024-01356-3; arXiv:2202.11552, Section 2 (eqs. (1)–(2)),
 Section 3 (eqs. (3)–(4)) and Sections 5.1–5.2. -/
-theorem_wanted polygamousMacroparasite_matingProbability (p : ℕ → ℝ) (alpha : ℝ)
-    (hp : IsBurdenLaw p) (halpha : 0 < alpha ∧ alpha < 1)
-    (hfirst : Summable fun n : ℕ => (n : ℝ) * p n) (hm : 0 < burdenMean p) :
-    (∀ s, |s| ≤ 1 → pgf (femalePMF p alpha) s = pgf p (1 - alpha + alpha * s)) ∧
-      femaleMean p alpha = alpha * burdenMean p ∧
-      ((Summable fun n : ℕ => (n : ℝ) ^ 2 * p n) →
-        femaleVariance p alpha =
-            alpha ^ 2 * burdenVariance p + alpha * (1 - alpha) * burdenMean p ∧
-          femaleVariance p alpha / femaleMean p alpha =
-            alpha * (burdenVariance p / burdenMean p) + (1 - alpha)) ∧
-      (SexCountsIndependent p alpha ↔ ∃ r : ℝ≥0, ∀ n, p n = (poissonMeasure r).real {n}) ∧
-      fertilisedFemaleMean p alpha =
-        alpha * burdenMean p - alpha * pgfDeriv p alpha ∧
-      matingProbability p alpha = 1 - pgfDeriv p alpha / burdenMean p ∧
-      (∀ r : ℝ≥0, (∀ n, p n = (poissonMeasure r).real {n}) →
-        matingProbability p alpha = 1 - Real.exp (-((1 - alpha) * r))) ∧
-      ∀ k, 0 < k → p = negativeBinomialLaw (burdenMean p) k →
-        matingProbability p alpha =
-          1 - Real.rpow (1 + (1 - alpha) * burdenMean p / k) (-(k + 1))
+theorem_wanted polygamousMacroparasite_matingProbability (P : Measure Ω)
+    [IsProbabilityMeasure P] (W F : Ω → ℕ) (α : I) (hα : 0 < (α : ℝ) ∧ (α : ℝ) < 1)
+    (hF : IsBinomialThinning P W F α) (hW : Integrable (fun ω ↦ (W ω : ℝ)) P)
+    (hm : 0 < ∫ ω, (W ω : ℝ) ∂P) :
+    (∀ s : ℝ, |s| ≤ 1 → pgf F P s = pgf W P (1 - α + α * s)) ∧
+      ∫ ω, (F ω : ℝ) ∂P = α * ∫ ω, (W ω : ℝ) ∂P ∧
+      (MemLp (fun ω ↦ (W ω : ℝ)) 2 P →
+        variance (fun ω ↦ (F ω : ℝ)) P =
+            α ^ 2 * variance (fun ω ↦ (W ω : ℝ)) P + α * (1 - α) * ∫ ω, (W ω : ℝ) ∂P ∧
+          variance (fun ω ↦ (F ω : ℝ)) P / ∫ ω, (F ω : ℝ) ∂P =
+            α * (variance (fun ω ↦ (W ω : ℝ)) P / ∫ ω, (W ω : ℝ) ∂P) + (1 - α)) ∧
+      (IndepFun F (fun ω ↦ W ω - F ω) P ↔ ∃ r : ℝ≥0, P.map W = poissonMeasure r) ∧
+      fertilisedFemaleMean P W F =
+        α * ∫ ω, (W ω : ℝ) ∂P - α * deriv (pgf W P) α ∧
+      matingProbability P W F = 1 - deriv (pgf W P) α / ∫ ω, (W ω : ℝ) ∂P ∧
+      (∀ r : ℝ≥0, P.map W = poissonMeasure r →
+        matingProbability P W F = 1 - Real.exp (-((1 - α) * r))) ∧
+      ∀ k : ℝ, 0 < k →
+        (∀ n, P.real (W ⁻¹' {n}) =
+          negBinomialPMF k (k / (k + ∫ ω, (W ω : ℝ) ∂P)) n) →
+        matingProbability P W F =
+          1 - Real.rpow (1 + (1 - α) * (∫ ω, (W ω : ℝ) ∂P) / k) (-(k + 1))
 
 end
 
