@@ -5,22 +5,55 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Logic.Relation
 public import Mathlib.SetTheory.Cardinal.NatCard
 public import PhyslibExt.CondensedMatter.IsingModel.Gibbs
 
-/-! # Pinned Ising conditionals and the contracted FK law -/
+/-!
+
+# Pinned Ising conditionals and the contracted FK law
+
+Pinned Ising conditional probabilities and the contracted zero-field FK law on a finite graph.
+
+## i. Overview
+
+For a finite labelled loopless edge family with couplings and fields,
+`WantedExt.StatisticalMechanics.pinnedIsing_contractedFK` records the Ising Gibbs weights, the
+conditional probabilities under partial spin prescriptions, and the FK weights and probabilities
+after deleting a common pinned set and contracting two terminal sets, in the record
+`PinnedIsingFKData`. The declarations keep the full names under which they were stated with the
+wanted definition, so their pages stay linked.
+
+## ii. Key results
+
+- `WantedExt.StatisticalMechanics.pinnedIsing_contractedFK` : the pinned Ising and contracted FK
+  quantities.
+
+## iii. Table of contents
+
+- A. Deletion, contraction and open connectivity
+- B. The pinned Ising and contracted FK record
+
+## iv. References
+
+- The ATLAS planned page *Pinned Ising conditionals and the contracted FK law*.
+
+-/
 
 @[expose] public section
 
 open scoped BigOperators
 
 namespace WantedExt.StatisticalMechanics
+
+/-!
+
+## A. Deletion, contraction and open connectivity
+
+-/
 
 /-- The vertices remaining after deletion of the common pins. -/
 abbrev UnpinnedVertex (V : Type*) (F : Finset V) := {v : V // v ∉ F}
@@ -62,6 +95,12 @@ def terminalsConnected {V E : Type*} (edge : E → V × V) (F I J : Finset V)
   ∃ x y : UnpinnedVertex V F, x.val ∈ I ∧ y.val ∈ J ∧
     openConnectivity edge F I J ω (Quotient.mk _ x) (Quotient.mk _ y)
 
+/-!
+
+## B. The pinned Ising and contracted FK record
+
+-/
+
 /-- A record of five quantities, which this structure leaves unconstrained: a weight `gibbsWeight`
 on spin configurations of `V`; a value `conditional` for each partial spin prescription
 `V → Option Bool` and each set of spin configurations; a weight `fkWeight` on configurations of
@@ -73,6 +112,10 @@ structure PinnedIsingFKData {V E : Type*} (edge : E → V × V) (F I J : Finset 
   fkWeight : StatMech.ConfigSpace (RetainedLabel edge F) → ℝ
   fkProbability : Set (StatMech.ConfigSpace (RetainedLabel edge F)) → ℝ
   terminalProbability : ℝ
+
+attribute [nolint docBlame] PinnedIsingFKData.gibbsWeight PinnedIsingFKData.conditional
+  PinnedIsingFKData.fkWeight PinnedIsingFKData.fkProbability
+  PinnedIsingFKData.terminalProbability
 
 /-- **Pinned Ising conditionals and the contracted FK law.** For a finite labelled loopless
 edge family, with edge couplings `K` and site fields `h`, record the Gibbs weights, finite
@@ -94,7 +137,8 @@ https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lea
 That file defines these quantities for nonnegative couplings only; there the only conditional
 law is that of the spins on `I` given the spins on `J` and `F`, and the only FK probability is
 the terminal connection probability. -/
-def_wanted pinnedIsing_contractedFK
+@[nolint unusedArguments defsWithUnderscore]
+noncomputable def pinnedIsing_contractedFK
     {V E : Type*} [Fintype V] [Fintype E]
     (edge : E → V × V) (loopless : ∀ e, (edge e).1 ≠ (edge e).2)
     (K : E → ℝ) (h : V → ℝ) (F I J : Finset V)
@@ -117,6 +161,25 @@ def_wanted pinnedIsing_contractedFK
       (∀ A, law.fkProbability A =
         (∑ ω ∈ Finset.univ.filter (fun ω => ω ∈ A), law.fkWeight ω) /
           ∑ ω, law.fkWeight ω) ∧
-      law.terminalProbability = law.fkProbability {ω | terminalsConnected edge F I J ω}}
+      law.terminalProbability = law.fkProbability {ω | terminalsConnected edge F I J ω}} :=
+  letI := Classical.propDecidable
+  let gibbsWeight := fun σ : StatMech.ConfigSpace V => Real.exp
+    ((∑ e, K e * StatMech.Ising.spin σ (edge e).1 *
+      StatMech.Ising.spin σ (edge e).2) + ∑ v, h v * StatMech.Ising.spin σ v)
+  let fkWeight := fun ω : StatMech.ConfigSpace (RetainedLabel edge F) =>
+    (2 : ℝ) ^ contractedComponentCount edge F I J ω *
+      (∏ e : RetainedLabel edge F, if ω e then 1 - Real.exp (-2 * K e.val) else 1) *
+      (∏ e : RetainedLabel edge F, if ω e then 1 else Real.exp (-2 * K e.val))
+  let fkProbability := fun A : Set (StatMech.ConfigSpace (RetainedLabel edge F)) =>
+    (∑ ω ∈ Finset.univ.filter (fun ω => ω ∈ A), fkWeight ω) / ∑ ω, fkWeight ω
+  ⟨{ gibbsWeight := gibbsWeight
+     conditional := fun pins A =>
+       let allowed := Finset.univ.filter fun σ : StatMech.ConfigSpace V =>
+         ∀ v b, pins v = some b → σ v = b
+       (∑ σ ∈ allowed.filter (fun σ => σ ∈ A), gibbsWeight σ) / ∑ σ ∈ allowed, gibbsWeight σ
+     fkWeight := fkWeight
+     fkProbability := fkProbability
+     terminalProbability := fkProbability {ω | terminalsConnected edge F I J ω} },
+    fun _ => rfl, fun _ _ => rfl, fun _ => rfl, fun _ => rfl, rfl⟩
 
 end WantedExt.StatisticalMechanics
