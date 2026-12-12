@@ -9,7 +9,7 @@ By the [growth–dimension theorem](growth-rate-equals-mso-interpretation-dimens
 ## Depends on
 
 - [Stack discipline for MSO pebble transducers](pebble-transducer-stack-discipline.md)
-- [Polyregular functions are exactly the string-to-string MSO interpretations](polyregular-functions-are-mso-interpretations.md)
+- [Polyregular functions are exactly the string-to-string MSO interpretations](polyregular-functions-are-string-to-string-mso-interpretations.md)
 - [Growth rate of a polyregular function equals its MSO interpretation dimension](growth-rate-equals-mso-interpretation-dimension.md)
 
 ## Proof depends on
