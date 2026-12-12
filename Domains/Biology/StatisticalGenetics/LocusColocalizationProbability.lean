@@ -31,14 +31,13 @@ namespace Biology.StatisticalGenetics.LocusColocalization
 
 open MathlibExt.Biology.StatisticalGenetics.FineMapping
 
-variable {ι : Type*} [Fintype ι]
-
 /-- The SNP colocalization probability is the joint posterior mass of `(some i, some i)`.
 The finite posterior has at most one causal SNP per trait; `none` means no signal in the locus.
 
 Sources: Hukku et al. (2022), “Variant-level colocalization analysis”,
 https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-def snpProbability (P : PriorWeights (Option ι × Option ι)) (i : ι) : ℝ :=
+def snpProbability {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι)) (i : ι) : ℝ :=
   P (some i, some i)
 
 /-- For a normalized posterior with at most one causal SNP per trait, the regional
@@ -46,7 +45,8 @@ colocalization probability of a finite set `s` is the sum of its disjoint shared
 
 Sources: Hukku et al. (2022), “Variant-level colocalization analysis”,
 https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-noncomputable def regionalProbability (P : PriorWeights (Option ι × Option ι)) (s : Finset ι) : ℝ :=
+noncomputable def regionalProbability {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι)) (s : Finset ι) : ℝ :=
   ∑ i ∈ s, snpProbability P i
 
 /-- **Locus-level colocalization probability**: for a normalized posterior on a finite locus
@@ -55,15 +55,17 @@ The molecular and GWAS SNPs need not coincide. For the whole intersected cluster
 
 Sources: Hukku et al. (2022), “Probabilistic colocalization analysis at the locus level”,
 Equations 2–3, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-noncomputable def locusProbability (P : PriorWeights (Option ι × Option ι)) (s : Finset ι) : ℝ :=
+noncomputable def locusProbability {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι)) (s : Finset ι) : ℝ :=
   ∑ i ∈ s, ∑ j ∈ s, P (some i, some j)
 
 /-- For a fixed normalized joint posterior with at most one causal SNP per trait, enlarging a
-region increases neither restriction: its RCP and LCP are both monotone under inclusion.
+region can only increase its RCP and LCP (weakly).
 
 Sources: derived here from the events in Hukku et al. (2022), Material and methods,
 https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-theorem monotone_region (P : PriorWeights (Option ι × Option ι)) :
+theorem monotone_region {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι)) :
     Monotone (regionalProbability P) ∧ Monotone (locusProbability P) := by
   constructor
   · intro s t h
@@ -80,7 +82,8 @@ theorem monotone_region (P : PriorWeights (Option ι × Option ι)) :
 
 Sources: Hukku et al. (2022), “Probabilistic colocalization analysis at the locus level”,
 https://doi.org/10.1016/j.ajhg.2022.04.005; the endpoint bounds are derived here. -/
-theorem probability_bounds (P : PriorWeights (Option ι × Option ι)) (s : Finset ι) :
+theorem probability_bounds {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι)) (s : Finset ι) :
     0 ≤ regionalProbability P s ∧ regionalProbability P s ≤ locusProbability P s ∧
       locusProbability P s ≤ 1 := by
   refine ⟨Finset.sum_nonneg (fun i _ ↦ P.weight_nonneg _),
@@ -99,7 +102,8 @@ both regional and locus colocalization reduce to that SNP's shared posterior mas
 
 Sources: derived here from Hukku et al. (2022), “Probabilistic colocalization analysis at the
 locus level”, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-theorem singleton_reduction (P : PriorWeights (Option ι × Option ι)) (i : ι) :
+theorem singleton_reduction {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι)) (i : ι) :
     regionalProbability P {i} = snpProbability P i ∧ locusProbability P {i} = snpProbability P i ∧
       snpProbability P i ∈ Set.Icc 0 1 := by
   classical
@@ -112,7 +116,8 @@ causal locations in that region has zero posterior mass, then LCP reduces to RCP
 
 Sources: derived here from the RCP and LCP events of Hukku et al. (2022),
 https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-theorem locusProbability_eq_regionalProbability (P : PriorWeights (Option ι × Option ι))
+theorem locusProbability_eq_regionalProbability {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι))
     (s : Finset ι) (h : ∀ i ∈ s, ∀ j ∈ s, j ≠ i → P (some i, some j) = 0) :
     locusProbability P s = regionalProbability P s := by
   classical
@@ -124,7 +129,8 @@ included in the evidence denominator. As in `pip`, division by zero gives zero; 
 require nonnegative likelihoods and positive evidence.
 
 Sources: Hukku et al. (2022), Equations 2, 4 and 9, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-noncomputable def signalPipSum (w : PriorWeights (Option ι)) (L : Option ι → ℝ) : ℝ :=
+noncomputable def signalPipSum {ι : Type*} [Fintype ι]
+    (w : PriorWeights (Option ι)) (L : Option ι → ℝ) : ℝ :=
   ∑ i, pip w L (some i)
 
 /-- With a normalized prior on the null and one-SNP states, nonnegative likelihoods and positive
@@ -132,7 +138,8 @@ total evidence, the sum of the SNP PIPs lies in `[0,1]` and equals one minus the
 This applies separately to the molecular study and the GWAS, without a cross-trait assumption.
 
 Sources: Hukku et al. (2022), Equations 2, 4 and 9, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-theorem signalPipSum_spec (w : PriorWeights (Option ι)) (L : Option ι → ℝ)
+theorem signalPipSum_spec {ι : Type*} [Fintype ι]
+    (w : PriorWeights (Option ι)) (L : Option ι → ℝ)
     (hL : ∀ j, 0 ≤ L j) (hZ : 0 < ∑ j, w j * L j) :
     signalPipSum w L ∈ Set.Icc 0 1 ∧ signalPipSum w L = 1 - pip w L none := by
   have hpos (j) : 0 ≤ pip w L j := div_nonneg (mul_nonneg (w.weight_nonneg j) (hL j)) hZ.le
@@ -158,7 +165,8 @@ restricting to these states are `pπ(1−π)^(p−1)` and `(1−π)^p`.
 
 Sources: Hukku et al. (2022), Equations 9–10, https://doi.org/10.1016/j.ajhg.2022.04.005;
 the exchangeable odds derivation uses the product-prior null weight. -/
-theorem locusBayesFactor_eq_likelihood_ratio [Nonempty ι] (w : PriorWeights (Option ι))
+theorem locusBayesFactor_eq_likelihood_ratio {ι : Type*} [Fintype ι]
+    [Nonempty ι] (w : PriorWeights (Option ι))
     (L : Option ι → ℝ) (π : ℝ) (hπ : 0 < π) (hπ' : π < 1) (h0 : 0 < w none)
     (hL : ∀ j, 0 ≤ L j) (hL0 : 0 < L none)
     (hprior : ∀ i, w (some i) = w none * (π / (1 - π))) :
@@ -176,7 +184,7 @@ theorem locusBayesFactor_eq_likelihood_ratio [Nonempty ι] (w : PriorWeights (Op
   simp_rw [hprior]
   rw [← Finset.mul_sum]
   have hc : 1 - π ≠ 0 := (sub_pos.mpr hπ').ne'
-  field_simp [hZ.ne', hc, hπ.ne', h0.ne', hL0.ne', hn.ne'] <;> ring
+  field_simp [hZ.ne', hc, hπ.ne', h0.ne', hL0.ne', hn.ne']
 
 /-- In any normalized posterior with at most one causal SNP per trait, sum the molecular PIPs
 (row marginals) to get the probability `E` of a molecular signal. If `E > 0`, the joint locus
@@ -185,7 +193,8 @@ block divided by the sum of the positive-positive and positive-null blocks.
 
 Sources: Hukku et al. (2022), Equations 2–4, https://doi.org/10.1016/j.ajhg.2022.04.005;
 this chain rule concerns one posterior, without assuming that marginalizing it removes data. -/
-theorem locusProbability_factorization (P : PriorWeights (Option ι × Option ι))
+theorem locusProbability_factorization {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι))
     (hE : 0 < ∑ i : ι, ∑ g : Option ι, P (some i, g)) :
     let E := ∑ i : ι, ∑ g : Option ι, P (some i, g)
     let L := locusProbability P Finset.univ
@@ -224,7 +233,7 @@ theorem informedPriorOdds_eq_weight_ratio (n : ℕ) {πe πne : ℝ}
   | zero => simp [informedPriorOdds]
   | succ n =>
     simp only [informedPriorOdds, Nat.succ_sub_one, pow_succ, Nat.cast_succ]
-    field_simp [ha, hb] <;> ring
+    field_simp [ha, hb]
 
 /-- The conditional probability of a GWAS signal given a molecular signal, from prior odds `O`
 and locus Bayes factor `B`, is `OB/(1+OB)`. These inputs are nonnegative in the model.
@@ -242,7 +251,7 @@ theorem conditionalSignalProbability_eq_posterior {a b L₁ L₀ : ℝ} (ha : 0 
   have hd : 0 < b * L₀ + a * L₁ := add_pos_of_pos_of_nonneg (mul_pos hb h₀) (mul_nonneg ha h₁)
   have hq : 0 < 1 + a / b * (L₁ / L₀) := by positivity
   unfold conditionalSignalProbability
-  field_simp [hd.ne', hq.ne', hb.ne', h₀.ne'] <;> ring
+  field_simp [hd.ne', hq.ne', hb.ne', h₀.ne']
 
 /-- For nonnegative informed prior odds and Bayes factor, the updated signal probability lies
 in `[0,1)`. It is monotone jointly in the two nonnegative inputs.
@@ -257,7 +266,8 @@ theorem conditionalSignalProbability_bounds_mono {O B : ℝ} (hO : 0 ≤ O) (hB 
   refine ⟨⟨div_nonneg (mul_nonneg hO hB) hd.le, (div_lt_one hd).2 (by linarith)⟩, ?_⟩
   intro O' B' hO' hB'
   have hprod := mul_le_mul hO' hB' hB (hO.trans hO')
-  apply (div_le_div_iff₀ hd (by positivity : 0 < 1 + O' * B')).2
+  apply (div_le_div_iff₀ hd (add_pos_of_pos_of_nonneg zero_lt_one
+    (mul_nonneg (hO.trans hO') (hB.trans hB')))).2
   linarith only [hprod]
 
 /-- At the neutral (cross-trait independent) prior `πe = πne = π`, updating the odds from one
@@ -277,7 +287,8 @@ theorem conditionalSignalProbability_neutral (n : ℕ) {π S : ℝ}
     simp only [informedPriorOdds, locusBayesFactor, Nat.cast_add, Nat.cast_one]
     field_simp [hπ0, hπ1, hS1, hn] <;> ring
   rw [conditionalSignalProbability, h]
-  have hd : 0 < 1 + S / (1 - S) := by have := hS.1; positivity
+  have hd : 0 < 1 + S / (1 - S) :=
+    add_pos_of_pos_of_nonneg zero_lt_one (div_nonneg hS.1 (sub_nonneg.mpr hS.2.le))
   apply (div_eq_iff hd.ne').2
   field_simp [hS1] <;> ring
 
@@ -289,7 +300,8 @@ The three block masses are `E*q`, `E*(1-q)`, and `1-E`, respectively.
 
 Sources: Hukku et al. (2022), Equations 2–4 and 11, https://doi.org/10.1016/j.ajhg.2022.04.005;
 the within-block laws make the two-stage factorization explicit. -/
-noncomputable def clusterPosterior (E q : Set.Icc (0 : ℝ) 1) (both : PriorWeights (ι × ι))
+noncomputable def clusterPosterior {ι : Type*} [Fintype ι]
+    (E q : Set.Icc (0 : ℝ) 1) (both : PriorWeights (ι × ι))
     (eOnly : PriorWeights ι) (noE : PriorWeights (Option ι)) :
     PriorWeights (Option ι × Option ι) where
   weight x := match x with
@@ -300,7 +312,8 @@ noncomputable def clusterPosterior (E q : Set.Icc (0 : ℝ) 1) (both : PriorWeig
     rintro ⟨_ | i, g⟩
     · exact mul_nonneg (sub_nonneg.mpr E.property.2) (noE.weight_nonneg g)
     · cases g with
-      | none => exact mul_nonneg (mul_nonneg E.property.1 (sub_nonneg.mpr q.property.2))
+      | none =>
+        exact mul_nonneg (mul_nonneg E.property.1 (sub_nonneg.mpr q.property.2))
           (eOnly.weight_nonneg i)
       | some j => exact mul_nonneg (mul_nonneg E.property.1 q.property.1) (both.weight_nonneg _)
   sum_weight := by
@@ -323,7 +336,8 @@ null event. Equations 4 and 9 compute each single-study signal mass as a PIP sum
 supplies `q` for the informative prior.
 
 Sources: Hukku et al. (2022), Equations 2–4, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-theorem locusProbability_clusterPosterior (E q : Set.Icc (0 : ℝ) 1) (both : PriorWeights (ι × ι))
+theorem locusProbability_clusterPosterior {ι : Type*} [Fintype ι]
+    (E q : Set.Icc (0 : ℝ) 1) (both : PriorWeights (ι × ι))
     (eOnly : PriorWeights ι) (noE : PriorWeights (Option ι)) :
     locusProbability (clusterPosterior E q both eOnly noE) Finset.univ = q.val * E.val := by
   change (∑ i, ∑ j, E.val * q.val * both (i, j)) = _
@@ -336,7 +350,8 @@ do not imply this factorization of the posterior.
 
 Sources: derived here from the locus and regional events of Hukku et al. (2022),
 https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-theorem probabilities_of_independent_locations (P : PriorWeights (Option ι × Option ι))
+theorem probabilities_of_independent_locations {ι : Type*} [Fintype ι]
+    (P : PriorWeights (Option ι × Option ι))
     (E G : PriorWeights (Option ι)) (s : Finset ι)
     (h : ∀ i ∈ s, ∀ j ∈ s, P (some i, some j) = E (some i) * G (some j)) :
     regionalProbability P s = ∑ i ∈ s, E (some i) * G (some i) ∧
@@ -353,7 +368,7 @@ causal SNP per trait; no independence assumption is made about those SNPs.
 
 Sources: derived here by comparing the shared-SNP events of Hukku et al. (2022) with the
 independent-event product in Equation 1, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
-theorem independenceApproximation_le_regionalProbability
+theorem independenceApproximation_le_regionalProbability {ι : Type*} [Fintype ι]
     (P : PriorWeights (Option ι × Option ι)) (s : Finset ι) :
     1 - ∏ i ∈ s, (1 - snpProbability P i) ≤ regionalProbability P s := by
   classical
@@ -377,12 +392,33 @@ across clusters; no such independence is asserted within a cluster.
 
 Sources: Hukku et al. (2022), Equations 1 and 12, https://doi.org/10.1016/j.ajhg.2022.04.005;
 the comparison for a common cluster index set is derived here. -/
-theorem geneRegional_le_geneLocus {κ : Type*} (t : Finset κ)
+theorem geneRegional_le_geneLocus {ι : Type*} [Fintype ι]
+    {κ : Type*} (t : Finset κ)
     (P : κ → PriorWeights (Option ι × Option ι)) (s : κ → Finset ι) :
     1 - ∏ k ∈ t, (1 - regionalProbability (P k) (s k)) ≤
       1 - ∏ k ∈ t, (1 - locusProbability (P k) (s k)) := by
   apply sub_le_sub_left
   exact Finset.prod_le_prod₀ (fun k _ ↦ sub_nonneg.mpr (probability_bounds (P k) (s k)).2.2)
     (fun k _ ↦ sub_le_sub_left (probability_bounds (P k) (s k)).2.1 1)
+
+/-- For a gene–tissue pair, the probability of at least one shared-variant signal (GRCP), and
+of at least one locus containing both traits' signals (GLCP), are the two failure-complement
+products. The finite signal and locus selections may differ. Each local marginal must agree
+with its normalized single-signal posterior table, the selected events must be measurable, and
+independence is required separately within each event family, not between the two families.
+
+Sources: Hukku et al. (2022), Equations 1 and 12, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
+theorem geneColocalizationProbabilities {Ω κ ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+    (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
+    (P : κ → PriorWeights (Option ι × Option ι)) (s : κ → Finset ι) (r l : Finset κ)
+    (R L : κ → Set Ω) (hr : ProbabilityTheory.iIndepSet R μ) (hl : ProbabilityTheory.iIndepSet L μ)
+    (hmr : ∀ k ∈ r, MeasurableSet (R k)) (hml : ∀ k ∈ l, MeasurableSet (L k))
+    (hR : ∀ k ∈ r, μ.real (R k) = regionalProbability (P k) (s k))
+    (hL : ∀ k ∈ l, μ.real (L k) = locusProbability (P k) (s k)) :
+    μ.real (⋃ k ∈ r, R k) = 1 - ∏ k ∈ r, (1 - regionalProbability (P k) (s k)) ∧
+      μ.real (⋃ k ∈ l, L k) = 1 - ∏ k ∈ l, (1 - locusProbability (P k) (s k)) := by
+  rw [hr.probReal_biUnion_eq_one_sub_prod r hmr, hl.probReal_biUnion_eq_one_sub_prod l hml]
+  exact ⟨congrArg (1 - ·) (Finset.prod_congr rfl fun k hk ↦ congrArg (1 - ·) (hR k hk)),
+    congrArg (1 - ·) (Finset.prod_congr rfl fun k hk ↦ congrArg (1 - ·) (hL k hk))⟩
 
 end Biology.StatisticalGenetics.LocusColocalization
