@@ -47,19 +47,7 @@ public noncomputable def quadraticGaussSum5 (k : ℤ) : ℂ :=
 
 private lemma exp_neg_nat (m : ℕ) :
     Complex.exp (-(((m : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I))) = 1 := by
-  have hpos :
-      Complex.exp (((m : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) = 1 :=
-    Complex.exp_nat_mul_two_pi_mul_I m
-  have hadd :
-      (-(((m : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I))) +
-        ((((m : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I))) = 0 := by
-    ring
-  have hmul :
-      Complex.exp (-(((m : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I))) *
-        Complex.exp (((m : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) = 1 := by
-    rw [←Complex.exp_add, hadd, Complex.exp_zero]
-  rw [hpos, mul_one] at hmul
-  exact hmul
+  rw [Complex.exp_neg, Complex.exp_nat_mul_two_pi_mul_I, inv_one]
 
 private lemma add_five (a : ℤ) :
     quadraticGaussSum5 (a + 5) = quadraticGaussSum5 a := by
@@ -82,22 +70,7 @@ private lemma add_five (a : ℤ) :
 
 private lemma sub_five (a : ℤ) :
     quadraticGaussSum5 (a - 5) = quadraticGaussSum5 a := by
-  unfold quadraticGaussSum5
-  apply Finset.sum_congr rfl
-  intro n hn
-  have harg :
-      2 * (Real.pi : ℂ) * Complex.I * ((a - 5 : ℤ) : ℂ) * (n : ℂ) ^ 2 / 5 =
-        2 * (Real.pi : ℂ) * Complex.I * (a : ℂ) * (n : ℂ) ^ 2 / 5 +
-          (-((n : ℂ) ^ 2 * (2 * (Real.pi : ℂ) * Complex.I))) := by
-    simp
-    ring
-  have hexp :
-      Complex.exp (-((n : ℂ) ^ 2 * (2 * (Real.pi : ℂ) * Complex.I))) = 1 := by
-    have h :
-        Complex.exp (-(((n ^ 2 : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I))) = 1 :=
-      exp_neg_nat (n ^ 2)
-    simpa [Nat.cast_pow] using h
-  rw [harg, Complex.exp_add, hexp, mul_one]
+  rw [← add_five (a - 5), sub_add_cancel]
 
 private lemma nat_add_lemma (r : ℤ) (m : ℕ) :
     quadraticGaussSum5 (r + 5 * (m : ℤ)) = quadraticGaussSum5 r := by
@@ -111,13 +84,7 @@ private lemma nat_add_lemma (r : ℤ) (m : ℕ) :
 
 private lemma nat_sub_lemma (r : ℤ) (m : ℕ) :
     quadraticGaussSum5 (r - 5 * (m : ℤ)) = quadraticGaussSum5 r := by
-  induction m with
-  | zero => simp
-  | succ n ih =>
-    have h : r - 5 * (((n + 1 : ℕ) : ℤ)) = (r - 5 * (n : ℤ)) - 5 := by
-      simp
-      ring
-    rw [h, sub_five, ih]
+  rw [← nat_add_lemma (r - 5 * m) m, sub_add_cancel]
 
 private lemma gauss_period_int (r q : ℤ) :
     quadraticGaussSum5 (r + 5 * q) = quadraticGaussSum5 r := by
@@ -192,78 +159,68 @@ private lemma hc2 : 1 + 4 * Real.cos (4 * Real.pi / 5) = -Real.sqrt 5 := by
 private lemma hcos84 :
     Real.cos (8 * Real.pi / 5) = Real.cos (2 * Real.pi / 5) := by
   have h : 8 * Real.pi / 5 = 2 * Real.pi - 2 * Real.pi / 5 := by ring
-  rw [h, Real.cos_sub, Real.cos_two_pi, Real.sin_two_pi]
-  simp
+  rw [h, Real.cos_two_pi_sub]
 
 private lemma hsin84 :
     Real.sin (8 * Real.pi / 5) = -Real.sin (2 * Real.pi / 5) := by
   have h : 8 * Real.pi / 5 = 2 * Real.pi - 2 * Real.pi / 5 := by ring
-  rw [h, Real.sin_sub, Real.cos_two_pi, Real.sin_two_pi]
-  simp
+  rw [h, Real.sin_two_pi_sub]
 
 private lemma hcos63 :
     Real.cos (6 * Real.pi / 5) = Real.cos (4 * Real.pi / 5) := by
   have h : 6 * Real.pi / 5 = 2 * Real.pi - 4 * Real.pi / 5 := by ring
-  rw [h, Real.cos_sub, Real.cos_two_pi, Real.sin_two_pi]
-  simp
+  rw [h, Real.cos_two_pi_sub]
 
 private lemma hsin63 :
     Real.sin (6 * Real.pi / 5) = -Real.sin (4 * Real.pi / 5) := by
   have h : 6 * Real.pi / 5 = 2 * Real.pi - 4 * Real.pi / 5 := by ring
-  rw [h, Real.sin_sub, Real.cos_two_pi, Real.sin_two_pi]
-  simp
+  rw [h, Real.sin_two_pi_sub]
 
 private lemma E0 : gaussFifthRoot 0 = 1 := by
   unfold gaussFifthRoot
   simp [Complex.exp_zero]
 
+/-- `gaussFifthRoot j = exp (2πi j / 5)` in Cartesian form: it equals
+`cos (2πj / 5) + sin (2πj / 5) * i`. -/
+private lemma gaussFifthRoot_eq_cos_add_sin_mul_I (j : ℕ) :
+    gaussFifthRoot j =
+      ((Real.cos (2 * Real.pi * j / 5) : ℝ) : ℂ) +
+        ((Real.sin (2 * Real.pi * j / 5) : ℝ) : ℂ) * Complex.I := by
+  have harg :
+      ((j : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I / 5) =
+        ((2 * Real.pi * j / 5 : ℝ) : ℂ) * Complex.I := by
+    push_cast
+    ring
+  unfold gaussFifthRoot
+  rw [harg, Complex.exp_ofReal_mul_I]
+
 private lemma E1 :
     gaussFifthRoot 1 =
       ((Real.cos (2 * Real.pi / 5) : ℝ) : ℂ) +
         ((Real.sin (2 * Real.pi / 5) : ℝ) : ℂ) * Complex.I := by
-  have harg :
-      ((1 : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I / 5) =
-        ((2 * Real.pi / 5 : ℝ) : ℂ) * Complex.I := by
-    simp
-    ring
-  unfold gaussFifthRoot
-  rw [harg, Complex.exp_ofReal_mul_I]
+  rw [gaussFifthRoot_eq_cos_add_sin_mul_I]
+  ring_nf
 
 private lemma E2 :
     gaussFifthRoot 2 =
       ((Real.cos (4 * Real.pi / 5) : ℝ) : ℂ) +
         ((Real.sin (4 * Real.pi / 5) : ℝ) : ℂ) * Complex.I := by
-  have harg :
-      ((2 : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I / 5) =
-        ((4 * Real.pi / 5 : ℝ) : ℂ) * Complex.I := by
-    simp
-    ring
-  unfold gaussFifthRoot
-  rw [harg, Complex.exp_ofReal_mul_I]
+  rw [gaussFifthRoot_eq_cos_add_sin_mul_I]
+  ring_nf
 
 private lemma E3 :
     gaussFifthRoot 3 =
       ((Real.cos (6 * Real.pi / 5) : ℝ) : ℂ) +
         ((Real.sin (6 * Real.pi / 5) : ℝ) : ℂ) * Complex.I := by
-  have harg :
-      ((3 : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I / 5) =
-        ((6 * Real.pi / 5 : ℝ) : ℂ) * Complex.I := by
-    simp
-    ring
-  unfold gaussFifthRoot
-  rw [harg, Complex.exp_ofReal_mul_I]
+  rw [gaussFifthRoot_eq_cos_add_sin_mul_I]
+  ring_nf
 
 private lemma E4 :
     gaussFifthRoot 4 =
       ((Real.cos (8 * Real.pi / 5) : ℝ) : ℂ) +
         ((Real.sin (8 * Real.pi / 5) : ℝ) : ℂ) * Complex.I := by
-  have harg :
-      ((4 : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I / 5) =
-        ((8 * Real.pi / 5 : ℝ) : ℂ) * Complex.I := by
-    simp
-    ring
-  unfold gaussFifthRoot
-  rw [harg, Complex.exp_ofReal_mul_I]
+  rw [gaussFifthRoot_eq_cos_add_sin_mul_I]
+  ring_nf
 
 private lemma E14 :
     gaussFifthRoot 1 + gaussFifthRoot 4 =
@@ -321,127 +278,30 @@ private lemma S2E :
       rw [hc2]
       simp
 
-private lemma sum1 : quadraticGaussSum5 1 = ((Real.sqrt 5 : ℝ) : ℂ) := by
-  have t0 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((1 : ℤ) : ℂ) *
-        ((0 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 0 := by
-    have h := term_nat 1 0
-    have hm : (1 * 0 ^ 2) % 5 = 0 := by decide
-    rw [hm] at h
-    simpa using h
-  have t1 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((1 : ℤ) : ℂ) *
-        ((1 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 1 := by
-    have h := term_nat 1 1
-    have hm : (1 * 1 ^ 2) % 5 = 1 := by decide
-    rw [hm] at h
-    simpa using h
-  have t2 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((1 : ℤ) : ℂ) *
-        ((2 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 4 := by
-    have h := term_nat 1 2
-    have hm : (1 * 2 ^ 2) % 5 = 4 := by decide
-    rw [hm] at h
-    simpa using h
-  have t3 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((1 : ℤ) : ℂ) *
-        ((3 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 4 := by
-    have h := term_nat 1 3
-    have hm : (1 * 3 ^ 2) % 5 = 4 := by decide
-    rw [hm] at h
-    simpa using h
-  have t4 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((1 : ℤ) : ℂ) *
-        ((4 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 1 := by
-    have h := term_nat 1 4
-    have hm : (1 * 4 ^ 2) % 5 = 1 := by decide
-    rw [hm] at h
-    simpa using h
+/-- For a natural number `k`, the Gauss sum is a sum of fifth roots of unity:
+`g(k; 5) = ∑_{n=0}^{4} gaussFifthRoot ((k * n ^ 2) % 5)`. -/
+private lemma quadraticGaussSum5_natCast (k : ℕ) :
+    quadraticGaussSum5 k = ∑ n ∈ Finset.range 5, gaussFifthRoot ((k * n ^ 2) % 5) := by
   unfold quadraticGaussSum5
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-  rw [t0, t1, t2, t3, t4]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  exact_mod_cast term_nat k n
+
+private lemma sum1 : quadraticGaussSum5 1 = ((Real.sqrt 5 : ℝ) : ℂ) := by
+  have h := quadraticGaussSum5_natCast 1
+  simp [Finset.sum_range_succ] at h
+  rw [h]
   exact S1E
 
 private lemma sum2 : quadraticGaussSum5 2 = -((Real.sqrt 5 : ℝ) : ℂ) := by
-  have t0 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((2 : ℤ) : ℂ) *
-        ((0 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 0 := by
-    have h := term_nat 2 0
-    have hm : (2 * 0 ^ 2) % 5 = 0 := by decide
-    rw [hm] at h
-    simpa using h
-  have t1 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((2 : ℤ) : ℂ) *
-        ((1 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 2 := by
-    have h := term_nat 2 1
-    have hm : (2 * 1 ^ 2) % 5 = 2 := by decide
-    rw [hm] at h
-    simpa using h
-  have t2 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((2 : ℤ) : ℂ) *
-        ((2 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 3 := by
-    have h := term_nat 2 2
-    have hm : (2 * 2 ^ 2) % 5 = 3 := by decide
-    rw [hm] at h
-    simpa using h
-  have t3 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((2 : ℤ) : ℂ) *
-        ((3 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 3 := by
-    have h := term_nat 2 3
-    have hm : (2 * 3 ^ 2) % 5 = 3 := by decide
-    rw [hm] at h
-    simpa using h
-  have t4 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((2 : ℤ) : ℂ) *
-        ((4 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 2 := by
-    have h := term_nat 2 4
-    have hm : (2 * 4 ^ 2) % 5 = 2 := by decide
-    rw [hm] at h
-    simpa using h
-  unfold quadraticGaussSum5
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-  rw [t0, t1, t2, t3, t4]
+  have h := quadraticGaussSum5_natCast 2
+  simp [Finset.sum_range_succ] at h
+  rw [h]
   exact S2E
 
 private lemma sum3 : quadraticGaussSum5 3 = -((Real.sqrt 5 : ℝ) : ℂ) := by
-  have t0 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((3 : ℤ) : ℂ) *
-        ((0 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 0 := by
-    have h := term_nat 3 0
-    have hm : (3 * 0 ^ 2) % 5 = 0 := by decide
-    rw [hm] at h
-    simpa using h
-  have t1 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((3 : ℤ) : ℂ) *
-        ((1 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 3 := by
-    have h := term_nat 3 1
-    have hm : (3 * 1 ^ 2) % 5 = 3 := by decide
-    rw [hm] at h
-    simpa using h
-  have t2 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((3 : ℤ) : ℂ) *
-        ((2 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 2 := by
-    have h := term_nat 3 2
-    have hm : (3 * 2 ^ 2) % 5 = 2 := by decide
-    rw [hm] at h
-    simpa using h
-  have t3 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((3 : ℤ) : ℂ) *
-        ((3 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 2 := by
-    have h := term_nat 3 3
-    have hm : (3 * 3 ^ 2) % 5 = 2 := by decide
-    rw [hm] at h
-    simpa using h
-  have t4 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((3 : ℤ) : ℂ) *
-        ((4 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 3 := by
-    have h := term_nat 3 4
-    have hm : (3 * 4 ^ 2) % 5 = 3 := by decide
-    rw [hm] at h
-    simpa using h
-  unfold quadraticGaussSum5
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-  rw [t0, t1, t2, t3, t4]
+  have h := quadraticGaussSum5_natCast 3
+  simp [Finset.sum_range_succ] at h
+  rw [h]
   calc ((((gaussFifthRoot 0 + gaussFifthRoot 3) + gaussFifthRoot 2) +
       gaussFifthRoot 2) + gaussFifthRoot 3) =
       ((((gaussFifthRoot 0 + gaussFifthRoot 2) + gaussFifthRoot 3) +
@@ -449,44 +309,9 @@ private lemma sum3 : quadraticGaussSum5 3 = -((Real.sqrt 5 : ℝ) : ℂ) := by
     _ = -((Real.sqrt 5 : ℝ) : ℂ) := S2E
 
 private lemma sum4 : quadraticGaussSum5 4 = ((Real.sqrt 5 : ℝ) : ℂ) := by
-  have t0 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((4 : ℤ) : ℂ) *
-        ((0 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 0 := by
-    have h := term_nat 4 0
-    have hm : (4 * 0 ^ 2) % 5 = 0 := by decide
-    rw [hm] at h
-    simpa using h
-  have t1 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((4 : ℤ) : ℂ) *
-        ((1 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 4 := by
-    have h := term_nat 4 1
-    have hm : (4 * 1 ^ 2) % 5 = 4 := by decide
-    rw [hm] at h
-    simpa using h
-  have t2 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((4 : ℤ) : ℂ) *
-        ((2 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 1 := by
-    have h := term_nat 4 2
-    have hm : (4 * 2 ^ 2) % 5 = 1 := by decide
-    rw [hm] at h
-    simpa using h
-  have t3 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((4 : ℤ) : ℂ) *
-        ((3 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 1 := by
-    have h := term_nat 4 3
-    have hm : (4 * 3 ^ 2) % 5 = 1 := by decide
-    rw [hm] at h
-    simpa using h
-  have t4 :
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((4 : ℤ) : ℂ) *
-        ((4 : ℕ) : ℂ) ^ 2 / 5) = gaussFifthRoot 4 := by
-    have h := term_nat 4 4
-    have hm : (4 * 4 ^ 2) % 5 = 4 := by decide
-    rw [hm] at h
-    simpa using h
-  unfold quadraticGaussSum5
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-  rw [t0, t1, t2, t3, t4]
+  have h := quadraticGaussSum5_natCast 4
+  simp [Finset.sum_range_succ] at h
+  rw [h]
   calc ((((gaussFifthRoot 0 + gaussFifthRoot 4) + gaussFifthRoot 1) +
       gaussFifthRoot 1) + gaussFifthRoot 4) =
       ((((gaussFifthRoot 0 + gaussFifthRoot 1) + gaussFifthRoot 4) +

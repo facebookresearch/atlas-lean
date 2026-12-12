@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.CliquesMinorFreeOpenGardenProblem37081Wanted
 /-!
 Source: Open Problem Garden, Number of Cliques in Minor-Closed Classes (node 37081; D. R. Wood),
 http://www.openproblemgarden.org/op/number_of_cliques_in_minor_closed_classes. UnsolvedMath record
-UM-00003107 (`OPG-37081`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00003107 (`OPG-37081`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A clique is a (not necessarily maximal) set of pairwise adjacent vertices, as the source says; the
 empty set is not counted (Lee and Oum count it, which only weakens the bound by `1`). Graphs are
@@ -38,8 +38,9 @@ Lee and Oum's Theorem 1.1. The constant `c` is a real number, uniform in `t` and
 
 open MetaMathlibExt
 
-/-- The number of nonempty cliques (sets of pairwise adjacent vertices, not necessarily maximal) of
-a graph on a finite vertex type. -/
+/-- The number of nonempty cliques (finite sets of pairwise adjacent vertices, not necessarily
+maximal) of `G`, as a `Nat.card`: it is `0` when `G` has infinitely many nonempty cliques, which
+happens on every infinite vertex type, since every singleton is a clique. -/
 noncomputable def numCliques {V : Type} (G : SimpleGraph V) : ℕ :=
   Nat.card {s : Finset V // s.Nonempty ∧ G.IsClique (s : Set V)}
 

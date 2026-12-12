@@ -20,7 +20,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -124,45 +124,32 @@ private noncomputable def comp_antipode (φ : A →ₐ[R] L) : A →ₐ[R] L :=
 private theorem comp_antipode_apply (φ : A →ₐ[R] L) (a : A) :
     comp_antipode φ a = φ (HopfAlgebra.antipode R a) := rfl
 
+/-- Let `R` be a commutative semiring, `A` a semiring with a Hopf algebra structure over `R`,
+and `L` a commutative `R`-algebra. Let `φ ψ χ : A →ₐ[R] L` and `f g : A →ₗ[R] A`. If the
+underlying linear maps of `ψ` and `χ` are `φ ∘ₗ f` and `φ ∘ₗ g`, and `f * g = 1` in the
+convolution algebra `A →ₗ[R] A`, then `ψ * χ = 1` in the convolution monoid on `A →ₐ[R] L`. -/
+private theorem convMul_eq_one_of_toLinearMap_eq_comp {φ ψ χ : A →ₐ[R] L} {f g : A →ₗ[R] A}
+    (hψ : ψ.toLinearMap = φ.toLinearMap ∘ₗ f) (hχ : χ.toLinearMap = φ.toLinearMap ∘ₗ g)
+    (h : WithConv.toConv f * WithConv.toConv g = 1) :
+    WithConv.toConv ψ * WithConv.toConv χ = 1 := by
+  -- Post-composition with `φ` is an algebra map, so it sends `f * g = 1` to
+  -- `toConv (φ ∘ₗ f) * toConv (φ ∘ₗ g) = 1`.
+  have hφ := congrArg (φ.convPostcomp (C := A)) h
+  rw [map_mul, map_one] at hφ
+  refine WithConv.ext (AlgHom.toLinearMap_injective (WithConv.toConv_injective ?_))
+  rw [AlgHom.toLinearMap_convMul, AlgHom.toLinearMap_convOne,
+    WithConv.ofConv_toConv, WithConv.ofConv_toConv, hψ, hχ]
+  exact hφ
+
 private theorem convMul_comp_antipode_right (φ : A →ₐ[R] L) :
-    WithConv.toConv φ * WithConv.toConv (comp_antipode φ) = 1 := by
-  refine WithConv.ext (AlgHom.ext fun a => ?_)
-  simp only [AlgHom.convMul_def, AlgHom.convOne_def, WithConv.ofConv_toConv,
-    AlgHom.coe_comp, Function.comp_apply,
-    Bialgebra.comulAlgHom_apply, Bialgebra.counitAlgHom_apply, Algebra.ofId_apply]
-  rw [← (Coalgebra.Repr.arbitrary R a).eq]
-  simp only [map_sum, Algebra.TensorProduct.map_tmul, Algebra.TensorProduct.lmul'_apply_tmul,
-    comp_antipode_apply]
-  calc ∑ i ∈ (Coalgebra.Repr.arbitrary R a).index,
-          φ ((Coalgebra.Repr.arbitrary R a).left i) *
-            φ (HopfAlgebra.antipode R ((Coalgebra.Repr.arbitrary R a).right i))
-      = φ (∑ i ∈ (Coalgebra.Repr.arbitrary R a).index,
-          (Coalgebra.Repr.arbitrary R a).left i *
-            HopfAlgebra.antipode R ((Coalgebra.Repr.arbitrary R a).right i)) := by
-        rw [map_sum]; exact Finset.sum_congr rfl fun i _ => (φ.map_mul _ _).symm
-    _ = φ (algebraMap R A (Coalgebra.counit (R := R) a)) := by
-        rw [HopfAlgebra.sum_mul_antipode_eq_algebraMap_counit (Coalgebra.Repr.arbitrary R a)]
-    _ = algebraMap R L (Coalgebra.counit (R := R) a) := φ.commutes _
+    WithConv.toConv φ * WithConv.toConv (comp_antipode φ) = 1 :=
+  convMul_eq_one_of_toLinearMap_eq_comp (φ.toLinearMap.comp_id).symm rfl
+    LinearMap.id_mul_antipode
 
 private theorem convMul_comp_antipode_left (φ : A →ₐ[R] L) :
-    WithConv.toConv (comp_antipode φ) * WithConv.toConv φ = 1 := by
-  refine WithConv.ext (AlgHom.ext fun a => ?_)
-  simp only [AlgHom.convMul_def, AlgHom.convOne_def, WithConv.ofConv_toConv,
-    AlgHom.coe_comp, Function.comp_apply,
-    Bialgebra.comulAlgHom_apply, Bialgebra.counitAlgHom_apply, Algebra.ofId_apply]
-  rw [← (Coalgebra.Repr.arbitrary R a).eq]
-  simp only [map_sum, Algebra.TensorProduct.map_tmul, Algebra.TensorProduct.lmul'_apply_tmul,
-    comp_antipode_apply]
-  calc ∑ i ∈ (Coalgebra.Repr.arbitrary R a).index,
-          φ (HopfAlgebra.antipode R ((Coalgebra.Repr.arbitrary R a).left i)) *
-            φ ((Coalgebra.Repr.arbitrary R a).right i)
-      = φ (∑ i ∈ (Coalgebra.Repr.arbitrary R a).index,
-          HopfAlgebra.antipode R ((Coalgebra.Repr.arbitrary R a).left i) *
-            (Coalgebra.Repr.arbitrary R a).right i) := by
-        rw [map_sum]; exact Finset.sum_congr rfl fun i _ => (φ.map_mul _ _).symm
-    _ = φ (algebraMap R A (Coalgebra.counit (R := R) a)) := by
-        rw [HopfAlgebra.sum_antipode_mul_eq_algebraMap_counit (Coalgebra.Repr.arbitrary R a)]
-    _ = algebraMap R L (Coalgebra.counit (R := R) a) := φ.commutes _
+    WithConv.toConv (comp_antipode φ) * WithConv.toConv φ = 1 :=
+  convMul_eq_one_of_toLinearMap_eq_comp rfl (φ.toLinearMap.comp_id).symm
+    LinearMap.antipode_mul_id
 
 end HopfAntipodeAux
 
