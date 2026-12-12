@@ -10,7 +10,7 @@ the number of adjacencies between the two families across genomes divided by $N$
 
 $$P(Z_1, \dots, Z_F) = W_\beta^{-1} \exp\!\Big(\sum_{i=1}^{F}\sum_{k=1}^{K} \pi_k\, \mathbf 1_{Z_i = k} + \beta\,\frac{F}{\sum_{i \sim i'} w_{i \sim i'}} \sum_{i \sim i'} w_{i \sim i'}\, \mathbf 1_{Z_i = Z_{i'}}\Big),$$
 
-with spatial-regularity parameter $\beta \ge 0$ and normalizing constant $W_\beta$ (a sum over all $K^F$ labelings, not computable in practice). Conditional on the labels, the presence/absence rows are independent with the [multivariate Bernoulli](multivariate-bernoulli-mixture-of-gene-presence-absence-patterns.md) laws of their partitions:
+with spatial-regularity parameter $\beta \ge 0$ and normalizing constant $W_\beta$ (a sum over all $K^F$ labelings, not computable in practice). Conditional on the labels, the presence/absence rows are independent with the [multivariate Bernoulli](../../../../../../Probability/distributions/discrete/bernoulli-and-two-point-distributions/centroid-bernoulli.md) laws of their partitions:
 
 $$P(X_1, \dots, X_F \mid Z) = \prod_{i=1}^{F}\prod_{j=1}^{N} \epsilon_{Z_i j}^{|x_{ij} - \mu_{Z_i j}|}(1 - \epsilon_{Z_i j})^{1 - |x_{ij} - \mu_{Z_i j}|}.$$
 
@@ -28,7 +28,9 @@ Parameters are estimated by the neighbourhood EM (NEM) algorithm, which replaces
 
 ## Depends on
 
-- [Multivariate Bernoulli mixture of gene presence/absence patterns](multivariate-bernoulli-mixture-of-gene-presence-absence-patterns.md)
+- [Presence/absence matrix of gene families](../../presence-absence.md)
+- [Centroid–dispersion multivariate Bernoulli law](../../../../../../Probability/distributions/discrete/bernoulli-and-two-point-distributions/centroid-bernoulli.md)
+- [Law of a presence/absence pattern](../../law.md)
 
 ## Expansion
 
