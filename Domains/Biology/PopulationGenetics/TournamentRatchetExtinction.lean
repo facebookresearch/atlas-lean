@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.MarkovChain.KilledBirthDeathPotential
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.PSeries
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -218,7 +219,7 @@ theorem polynomial_return_counterexample :
       Tendsto (fun N => meanVisits N (m N) (ρ N) N 1 / (1 / (m N * (1 - ρ N)))) atTop (𝓝 0) := by
   intro m ρ
   have hN := tendsto_natCast_atTop_atTop (R := ℝ)
-  have hs := Real.tendsto_sqrt_atTop.comp hN
+  have hs : Tendsto (fun N : ℕ => Real.sqrt (N : ℝ)) atTop atTop := Real.tendsto_sqrt_atTop.comp hN
   have hm : Tendsto m atTop (𝓝 0) := tendsto_inv_atTop_zero.comp hs
   have hp : ∀ᶠ N : ℕ in atTop, 0 < m N := by
     filter_upwards [eventually_ge_atTop 1] with N hn
@@ -352,5 +353,79 @@ theorem extinctionScale_le (N j : ℕ) {m ρ : ℝ} (hm : 0 < m) (hρ : 1 / 2 �
       have hne := hp.ne'
       field_simp [hne]
     _ ≤ _ := mul_le_mul_of_nonneg_left h₂ (mul_nonneg (by positivity) hf)
+
+/-- Fix an integer `k ≥ 2` and a real `C ≥ 0`. For all sufficiently large integers `M`, put
+`N = (kM)²`, `m = 1/k`, `ρ = 1−1/M`, `j = k`. Then `1/2 ≤ ρ < 1`, `Nm = kM²`,
+`Nm(1−ρ)² = k`, `j ≤ N`, and `Eⱼ[T₀] > C` times the proposed right side of (3.13).
+Taking `k → ∞` and choosing `M` sufficiently large at each `k` gives arbitrarily large
+violations in the exponential regime, with diverging but small initial counts.
+Sources: Derived here from the Green lower bound and the bound on (3.13) above. Compare
+Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3, Theorem 3.4(b). -/
+theorem exponential_small_start_obstruction {k : ℕ} (hk : 2 ≤ k) (C : ℝ) (hC : 0 ≤ C) :
+    ∀ᶠ M : ℕ in atTop, let N := (k * M) ^ 2
+                        let m : ℝ := 1 / k
+                        let ρ : ℝ := 1 - 1 / M
+                        ρ ∈ Set.Ico (1 / 2) 1 ∧ (N : ℝ) * m = k * (M : ℝ) ^ 2 ∧
+                          N * m * (1 - ρ) ^ 2 = k ∧ k ≤ N ∧
+                          C * extinctionScale N m ρ k < meanExtinctionTime N m ρ k := by
+  let B : ℝ := 2 * Real.sqrt Real.pi * Real.exp (4 * k)
+  let g (n : ℕ) := 1 / (n : ℝ)
+  have hsum : Tendsto (fun t => ∑ n ∈ range t, g n) atTop atTop :=
+    (not_summable_iff_tendsto_nat_atTop_of_nonneg (fun n => by dsimp [g]; positivity)).1
+      Real.not_summable_one_div_natCast
+  have htail := (hsum.comp (tendsto_add_atTop_nat 1)).eventually_gt_atTop
+    (C * B + ∑ n ∈ range k, g n)
+  filter_upwards [htail, eventually_ge_atTop k] with M htail hMk
+  dsimp only [Function.comp_apply] at htail
+  let N := (k * M) ^ 2
+  let m : ℝ := 1 / k
+  let ρ : ℝ := 1 - 1 / M
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hM' : (2 : ℝ) ≤ M := by exact_mod_cast (hk.trans hMk)
+  have hkpos : (0 : ℝ) < k := by linarith
+  have hMpos : (0 : ℝ) < M := by linarith
+  have hm : 0 < m := by dsimp [m]; positivity
+  have hm' : m ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hk'
+  have hρ : 1 / 2 ≤ ρ := by
+    have h := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) hM'
+    dsimp [ρ]; linarith
+  have hρ' : ρ < 1 := by
+    have hpos : 0 < 1 / (M : ℝ) := by positivity
+    dsimp [ρ]; linarith
+  have hgap : 1 - ρ = 1 / (M : ℝ) := by simp [ρ]
+  have hNm : (N : ℝ) * m = k * (M : ℝ) ^ 2 := by
+    dsimp [N, m]; push_cast; field_simp; ring
+  have hz : (N : ℝ) * m * (1 - ρ) ^ 2 = k := by rw [hNm, hgap]; field_simp
+  have hKM : M ≤ k * M := by simpa using Nat.mul_le_mul_right M (show 1 ≤ k by omega)
+  have hMN : M ≤ N := hKM.trans (by dsimp [N]; exact Nat.le_self_pow (by decide) _)
+  have hc : (M : ℝ) ≤ (1 - ρ) * N := by
+    rw [hgap, one_div_mul_eq_div, le_div_iff₀ hMpos]
+    dsimp [N]; push_cast
+    have h' : (M : ℝ) ≤ k * (M : ℝ) := by exact_mod_cast hKM
+    nlinarith [sq_nonneg ((k : ℝ) * M - M), mul_nonneg (sub_nonneg.mpr h') hMpos.le]
+  have harg := meanExtinctionTime_lower (by omega : 0 < k) hMk hMN hc hm hm' (by linarith : 0 < ρ)
+  have hsplit := sum_range_add_sum_Ico g (show k ≤ M + 1 by omega)
+  have hset : Ico k (M + 1) = Icc k M := by ext i; simp; omega
+  rw [hset] at hsplit
+  have hpartial : C * B < ∑ n ∈ Icc k M, g n := by linarith
+  have hroot : (M : ℝ) ≤ Real.sqrt ((k : ℝ) * M ^ 2) := by
+    apply (Real.sqrt_sq hMpos.le).ge.trans
+    apply Real.sqrt_le_sqrt
+    nlinarith [mul_nonneg (by linarith : 0 ≤ (k : ℝ) - 1) (sq_nonneg (M : ℝ))]
+  have hfac : Real.sqrt (Real.pi / (m * N)) / (1 - ρ) ≤ Real.sqrt Real.pi := by
+    rw [mul_comm m, hNm, hgap, div_div_eq_mul_div, div_one, Real.sqrt_div Real.pi_pos.le]
+    calc _ ≤ (Real.sqrt Real.pi / M) * M := mul_le_mul_of_nonneg_right
+           (div_le_div_of_nonneg_left (Real.sqrt_nonneg _) hMpos hroot) hMpos.le
+         _ = _ := div_mul_cancel₀ _ hMpos.ne'
+  have hU := extinctionScale_le N k hm hρ hρ'
+  have hfactor : 4 * (N : ℝ) * m * (1 - ρ) ^ 2 = 4 * k := by linarith only [hz]
+  rw [hfactor] at hU
+  have hu : extinctionScale N m ρ k ≤ k * B := hU.trans (by
+    calc _ ≤ 2 * (k : ℝ) * Real.sqrt Real.pi * Real.exp (4 * k) := by gcongr
+         _ = _ := by dsimp [B]; ring)
+  refine ⟨⟨hρ, hρ'⟩, hNm, hz, hMk.trans hMN, ?_⟩
+  calc C * extinctionScale N m ρ k ≤ C * (k * B) := mul_le_mul_of_nonneg_left hu hC
+       _ = (k : ℝ) * (C * B) := by ring
+       _ < _ := (mul_lt_mul_of_pos_left hpartial hkpos).trans_le harg
 
 end TournamentRatchet
