@@ -150,27 +150,16 @@ private theorem primrecPred_R : PrimrecPred fun q : ℕ × ℕ × ℕ ↦ R q.1 
   have c1 : PrimrecPred fun q : ℕ × ℕ × ℕ ↦ 2 * q.2.1 < q.1 :=
     Primrec.nat_lt.comp h2e hx
   have c2 : PrimrecPred fun q : ℕ × ℕ × ℕ ↦ T q.2.1 q.2.2 q.1 = true := hTt he hs hx
+  have hAvoid : PrimrecRel fun (y : ℕ) (es : ℕ × ℕ) ↦ 2 * es.1 < y → T es.1 es.2 y = false :=
+    PrimrecPred.of_eq (c1.not.or (hTf he hs hx)) fun q ↦ by simp [imp_iff_not_or]
+  have hAvoidAll := hAvoid.forall_mem_list
   have c3 : PrimrecPred fun q : ℕ × ℕ × ℕ ↦ ∀ y < q.1, 2 * q.2.1 < y → T q.2.1 q.2.2 y = false := by
-    refine primrecPred_forall_lt (p := fun q y ↦ 2 * q.2.1 < y → T q.2.1 q.2.2 y = false) ?_ hx
-    have hq : Primrec fun q : (ℕ × ℕ × ℕ) × ℕ ↦ q.2 := Primrec.snd
-    have hq1 : Primrec fun q : (ℕ × ℕ × ℕ) × ℕ ↦ q.1.2.1 := he.comp Primrec.fst
-    have hq2 : Primrec fun q : (ℕ × ℕ × ℕ) × ℕ ↦ q.1.2.2 := hs.comp Primrec.fst
-    refine PrimrecPred.of_eq ((PrimrecPred.not
-      (Primrec.nat_lt.comp (Primrec.nat_mul.comp (Primrec.const 2) hq1) hq)).or
-      (Primrec.eq.comp (primrec_T.comp (Primrec.pair hq1 (Primrec.pair hq2 hq)))
-        (Primrec.const false))) fun q ↦ by simp [imp_iff_not_or]
+    simpa only [List.mem_range] using
+      hAvoidAll.comp (Primrec.list_range.comp hx) (Primrec.pair he hs)
   have c4 : PrimrecPred fun q : ℕ × ℕ × ℕ ↦
       ∀ y < q.2.2, 2 * q.2.1 < y → T q.2.1 (q.2.2 - 1) y = false := by
-    refine primrecPred_forall_lt
-      (p := fun q y ↦ 2 * q.2.1 < y → T q.2.1 (q.2.2 - 1) y = false) ?_ hs
-    have hq : Primrec fun q : (ℕ × ℕ × ℕ) × ℕ ↦ q.2 := Primrec.snd
-    have hq1 : Primrec fun q : (ℕ × ℕ × ℕ) × ℕ ↦ q.1.2.1 := he.comp Primrec.fst
-    have hq2 : Primrec fun q : (ℕ × ℕ × ℕ) × ℕ ↦ q.1.2.2 - 1 :=
-      Primrec.nat_sub.comp (hs.comp Primrec.fst) (Primrec.const 1)
-    refine PrimrecPred.of_eq ((PrimrecPred.not
-      (Primrec.nat_lt.comp (Primrec.nat_mul.comp (Primrec.const 2) hq1) hq)).or
-      (Primrec.eq.comp (primrec_T.comp (Primrec.pair hq1 (Primrec.pair hq2 hq)))
-        (Primrec.const false))) fun q ↦ by simp [imp_iff_not_or]
+    simpa only [List.mem_range] using hAvoidAll.comp (Primrec.list_range.comp hs)
+      (Primrec.pair he (Primrec.nat_sub.comp hs (Primrec.const 1)))
   exact c1.and (c2.and (c3.and c4))
 
 /-- The set of chosen numbers. -/
