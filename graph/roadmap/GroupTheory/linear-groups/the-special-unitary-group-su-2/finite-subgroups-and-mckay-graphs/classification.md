@@ -28,6 +28,7 @@ Let $p:\mathrm{SU}(2)\to\mathrm{SO}(3)$ be the double cover with kernel $\{I,-I\
 
 ## Sources
 
+- M. Mecchia and A. Seppi, [*Fibered spherical 3-orbifolds*](https://ems.press/content/serial-article-files/38555), *Rev. Mat. Iberoam.* 31 (2015), no. 3, 811–840, §2, pp. 813–814, for the classification of finite subgroups up to conjugacy in the group of unit quaternions $\mathrm{SU}(2)$.
 - W. Rossmann, [*McKay’s correspondence and characters of finite subgroups of $\mathrm{SU}(2)$*](https://arxiv.org/pdf/math/0307121v1), published in *Noncommutative Harmonic Analysis*, pp. 441–458; locators in arXiv:math/0307121v1, §2, pp. 2–3: the list of rotation subgroups, the kernel and inverse images, and the diagram table and legend identifying $C_{2m}$ and the four noncyclic binary lifts.
 - S. Boissière and A. Sarti, *Contraction of excess fibres between the McKay correspondences in dimensions two and three*, Annales de l’Institut Fourier 57 (2007), §4, p. 1844; arXiv:math/0504360v1, §§4.1–4.2, pp. 6–7.
 - B. Kostant, [*The McKay correspondence, the Coxeter element and representation theory*](https://www.numdam.org/item/AST_1985__S131__209_0.pdf), *Astérisque*, hors série (1985), §2.9 and Theorem 2.10, p. 218; (2.10.1)–(2.10.2), Proposition 2.11 and §2.12, p. 219, for the rotation group types, the order of each full inverse image and the odd-order cyclic exception.
