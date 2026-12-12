@@ -26,7 +26,7 @@ where $\langle\cdot\rangle$ is the average over an orbital period and $\epsilon_
 
 ## Proof depends on
 
-- [Chirp mass of a binary](chirp-mass-of-a-binary.md): the identity $\mathcal{M}^{10/3} = \mu^2 M^{4/3}$
+- [Chirp Mass rpow ten thirds](chirp-mass-rpow-ten-thirds.md): the identity $\mathcal{M}^{10/3} = \mu^2 M^{4/3}$
 
 ## Expansion
 
