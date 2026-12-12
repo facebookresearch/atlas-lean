@@ -19,4 +19,4 @@ The two orthonormal families have the same index set but may be chosen independe
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=178), AMS Graduate Studies in Mathematics 157 (2014), §6.3, Lemma 6.12, coefficient formula (6.25) and its proof, p. 166. Singular values and singular systems: §6.2, Theorem 6.7, (6.7), p. 161; Schatten norm and membership: (6.21)–(6.22), p. 165. Finite tests recover the same supremum by truncating the nonnegative series.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=178), AMS Graduate Studies in Mathematics 157 (2014), §6.3, Lemma 6.12, coefficient formula (6.25) and its proof, p. 166. Singular values and singular systems: §6.2, Theorem 6.7, (6.7), p. 161; Schatten norm and membership: (6.21)–(6.22), p. 165. Finite tests recover the same supremum by truncating the nonnegative series (an independent observation, not stated in the lemma).
