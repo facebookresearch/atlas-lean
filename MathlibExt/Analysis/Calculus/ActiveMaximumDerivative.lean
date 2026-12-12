@@ -17,8 +17,9 @@ import Mathlib.Tactic.Linarith
 # First-order approximations for functions between bounds and for finite maxima
 
 A function squeezed between two functions with a common first-order approximation inherits it.
-At a tie in a finite maximum, the corresponding approximation need not be linear: it is the
-pointwise maximum of the derivatives of the functions attaining the maximum at the base point.
+For a nonempty finite family of real-valued functions, all differentiable at $p$, let $M$ be their
+pointwise maximum. The first-order approximation to $M$ at $p$ uses only the functions attaining
+$M(p)$. Taking the pointwise maximum of those derivatives gives a model that need not be linear.
 -/
 
 public section
