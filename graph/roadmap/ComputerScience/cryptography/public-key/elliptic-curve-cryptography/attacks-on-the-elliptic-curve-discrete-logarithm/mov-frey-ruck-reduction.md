@@ -20,7 +20,7 @@ Thus an ECDLP instance in $\langle P\rangle$ is solved by one discrete logarithm
 
 - [Elliptic-curve discrete logarithm problem](../elliptic-curve-discrete-logarithm-problem.md)
 - [Embedding degree](../../advanced-encryption-and-pairings/embedding-degree-and-pairing-attacks/embedding-degree.md)
-- [Tate–Lichtenbaum pairing](../../advanced-encryption-and-pairings/pairing-computation/tate-lichtenbaum-pairing.md)
+- [Tate–Lichtenbaum pairing of an elliptic curve over a finite field](../../advanced-encryption-and-pairings/pairing-computation/tate-lichtenbaum-pairing-of-an-elliptic-curve.md)
 - [Discrete-logarithm experiment](../../hardness-assumptions/dlog-game.md)
 - [Group homomorphisms](../../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
 
