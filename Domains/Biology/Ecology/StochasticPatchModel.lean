@@ -14,6 +14,7 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 
 /-!
 # Patch models with stochastic dispersal: the metapopulation growth rate
@@ -28,8 +29,8 @@ growth rate* (`HasGrowthRate`).
 
 ## Main definitions
 
-* `IsPrimitiveMatrix`, `spectralRadiusReal`, `matNorm`: a nonnegative matrix with a positive power,
-  the spectral radius of a real matrix and the entrywise `ℓ¹` norm.
+* `spectralRadiusReal`, `matNorm`: the spectral radius of a real matrix and the entrywise `ℓ¹`
+  norm (primitive matrices are Mathlib's `Matrix.IsPrimitive`).
 * `patchStep`, `IsPatchGrowth`: the deterministic model and the hypotheses of Theorem 2.1 on the
   growth functions; `bhGrowth`, `hassellGrowth`: the Beverton–Holt and Hassell responses.
 * `PatchEnv`, `envStep`, `patchTraj`, `linTraj`, `HasGrowthRate`: the random environment
@@ -43,7 +44,7 @@ growth rate* (`HasGrowthRate`).
 
 * A. Hening and S. Sabharwal, *Population size in stochastic multi-patch ecological models*,
   Journal of Mathematical Biology 92 (2026), 43, <https://doi.org/10.1007/s00285-026-02365-7>;
-  open copy arXiv:2511.19743, whose numbering is used: Section 2 (Theorem 2.1, Assumptions 2.1 to
+  open copy arXiv:2511.19743v1, whose numbering is used: Section 2 (Theorem 2.1, Assumptions 2.1 to
   2.4, Theorems 2.2 to 2.4, the subsection on slow and fast dispersal) and Appendices B and C.
 * M. Benaïm and S. J. Schreiber, *Persistence of structured populations in random environments*,
   Theoretical Population Biology 76 (2009), 19–34.
@@ -56,11 +57,6 @@ namespace Domains.Biology.Ecology.StochasticPatchModel
 open MeasureTheory ProbabilityTheory Filter Topology
 
 variable {n : ℕ}
-
-/-- A matrix is **primitive** if it is entrywise nonnegative and some power is entrywise positive.
--/
-def IsPrimitiveMatrix (D : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  (∀ i j, 0 ≤ D i j) ∧ ∃ k : ℕ, ∀ i j, 0 < (D ^ k) i j
 
 /-- The **spectral radius** of a real matrix, the largest modulus of its complex eigenvalues, as a
 real number. -/
@@ -172,7 +168,9 @@ def dispersal (e : PatchEnv n) : Matrix (Fin n) (Fin n) ℝ :=
 
 /-- **Assumption 2.3** on the environment of the Beverton–Holt model: `(ξ t)` is i.i.d.,
 `E ln⁺ (max_j r_j / κ_j + max_j r_j + 2 max_j r_j κ_j) < ∞`, and almost surely `r i > 0`,
-`κ i > 0`, `0 < d i j < 1` and `∑_j d i j = 1`.
+`κ i > 0`, `0 < d i j < 1` and `∑_j d i j = 1` (row sums `1`, as the source prints; its model (1)
+and its appendix proofs use column sums `1`, with `d i j` the fraction moving from `j` to `i`).
+The environment assumptions are unsatisfiable for one patch (`n = 1`: `0 < d < 1` and `d = 1`).
 
 Source: Hening–Sabharwal (2026), Assumption 2.3. -/
 structure IsBHEnvironment [NeZero n] (μ : Measure Ω) (ξ : ℕ → Ω → PatchEnv n) : Prop where
@@ -190,7 +188,8 @@ structure IsBHEnvironment [NeZero n] (μ : Measure Ω) (ξ : ℕ → Ω → Patc
 
 /-- **Assumption 2.4** on the environment of the Hassell model with the exponent `c`: `c ∈ (0, 1)`,
 `(ξ t)` is i.i.d., `E ln⁺ (max_j α_j / K_j ^ c + max_j α_j + max_j α_j K_j ^ 2) < ∞`, and almost
-surely `α i > 0`, `K i > 0`, `0 < d i j < 1` and `∑_j d i j = 1`.
+surely `α i > 0`, `K i > 0`, `0 < d i j < 1` and `∑_j d i j = 1` (row sums `1`, as in
+`IsBHEnvironment`; unsatisfiable for one patch).
 
 Source: Hening–Sabharwal (2026), Assumption 2.4. -/
 structure IsHassellEnvironment [NeZero n] (c : ℝ) (μ : Measure Ω) (ξ : ℕ → Ω → PatchEnv n) :
@@ -227,5 +226,98 @@ noncomputable def uniformDispersal (n : ℕ) (η : ℝ) : Matrix (Fin n) (Fin n)
 the dispersal matrix `uniformDispersal n η`, independent of the environment. -/
 noncomputable def uniformDisp (η : ℝ) : PatchEnv n → Matrix (Fin n) (Fin n) ℝ :=
   fun _ => uniformDispersal n η
+
+
+/-- **The Beverton–Holt response satisfies the hypotheses of Theorem 2.1:** `r / (1 + κ x)` with
+`r > 0` and `κ > 0` is `IsPatchGrowth`.
+
+Source: Hening–Sabharwal (2026), Remark 2.1 (derived here). -/
+theorem bhGrowth_isPatchGrowth (r κ : ℝ) (hr : 0 < r) (hκ : 0 < κ) :
+    IsPatchGrowth (bhGrowth r κ) where
+  pos x hx := by
+    unfold bhGrowth
+    have : 0 ≤ x := hx
+    positivity
+  continuousOn := by
+    unfold bhGrowth
+    refine continuousOn_const.div (continuousOn_const.add (continuousOn_const.mul continuousOn_id))
+      fun x hx => ?_
+    have : 0 ≤ x := hx
+    positivity
+  strictAnti a ha b hb hab := by
+    have ha' : 0 ≤ a := ha
+    unfold bhGrowth
+    exact div_lt_div_of_pos_left hr (by positivity) (by nlinarith)
+  limit_lt_one := by
+    refine ⟨0, zero_lt_one, ?_⟩
+    unfold bhGrowth
+    exact tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_left _ _
+      (tendsto_id.const_mul_atTop hκ))
+  strictMono_mul a ha b hb hab := by
+    have ha' : 0 ≤ a := ha
+    have hb' : 0 ≤ b := hb
+    unfold bhGrowth
+    simp only
+    rw [mul_div_assoc', mul_div_assoc', div_lt_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_pos hr hκ, mul_nonneg ha' hb']
+
+/-- **The Hassell response satisfies the hypotheses of Theorem 2.1:** `α / (1 + K x) ^ c` with
+`α > 0`, `K > 0` and `0 < c < 1` is `IsPatchGrowth`.
+
+Source: Hening–Sabharwal (2026), Remark 2.1 (derived here). -/
+theorem hassellGrowth_isPatchGrowth (c α K : ℝ) (hc : 0 < c ∧ c < 1) (hα : 0 < α) (hK : 0 < K) :
+    IsPatchGrowth (hassellGrowth c α K) where
+  pos x hx := by
+    unfold hassellGrowth
+    have : 0 ≤ x := hx
+    have : 0 < (1 + K * x) ^ c := Real.rpow_pos_of_pos (by positivity) c
+    positivity
+  continuousOn := by
+    unfold hassellGrowth
+    refine continuousOn_const.div ((continuousOn_const.add (continuousOn_const.mul
+      continuousOn_id)).rpow_const fun x hx => Or.inl ?_) fun x hx => ?_
+    · have : 0 ≤ x := hx
+      change 1 + K * x ≠ 0
+      positivity
+    · have : 0 ≤ x := hx
+      change (1 + K * x) ^ c ≠ 0
+      exact (Real.rpow_pos_of_pos (by positivity) c).ne'
+  strictAnti a ha b hb hab := by
+    have ha' : 0 ≤ a := ha
+    unfold hassellGrowth
+    have h1 : (1 + K * a) ^ c < (1 + K * b) ^ c :=
+      Real.rpow_lt_rpow (by positivity) (by nlinarith) hc.1
+    exact div_lt_div_of_pos_left hα (Real.rpow_pos_of_pos (by positivity) c) h1
+  limit_lt_one := by
+    refine ⟨0, zero_lt_one, ?_⟩
+    unfold hassellGrowth
+    exact tendsto_const_nhds.div_atTop ((tendsto_rpow_atTop hc.1).comp
+      (tendsto_atTop_add_const_left _ _ (tendsto_id.const_mul_atTop hK)))
+  strictMono_mul a ha b hb hab := by
+    have ha' : 0 ≤ a := ha
+    have hb' : 0 ≤ b := hb
+    unfold hassellGrowth
+    simp only
+    have hA : 0 < (1 + K * a) ^ c := Real.rpow_pos_of_pos (by positivity) c
+    have hB : 0 < (1 + K * b) ^ c := Real.rpow_pos_of_pos (by positivity) c
+    rw [mul_div_assoc', mul_div_assoc', div_lt_div_iff₀ hA hB]
+    have key : a * (1 + K * b) ^ c < b * (1 + K * a) ^ c := by
+      rcases ha'.eq_or_lt with h0 | hpos
+      · subst h0
+        simp only [zero_mul, mul_zero, add_zero, Real.one_rpow, mul_one]
+        linarith
+      · have hu : (1 + K * b) / (1 + K * a) < b / a := by
+          rw [div_lt_div_iff₀ (by positivity) hpos]
+          nlinarith [mul_pos hK hpos]
+        have hv : 1 < b / a := (one_lt_div hpos).mpr hab
+        have h1 : ((1 + K * b) / (1 + K * a)) ^ c < (b / a) ^ c :=
+          Real.rpow_lt_rpow (by positivity) hu hc.1
+        have h2 : (b / a) ^ c < b / a := by
+          have := Real.rpow_lt_rpow_of_exponent_lt hv hc.2
+          simpa using this
+        have h3 : ((1 + K * b) / (1 + K * a)) ^ c < b / a := h1.trans h2
+        rw [Real.div_rpow (by positivity) (by positivity), div_lt_div_iff₀ hA hpos] at h3
+        linarith
+    nlinarith [mul_pos hα hA, mul_pos hα hB, mul_lt_mul_of_pos_left key hα]
 
 end Domains.Biology.Ecology.StochasticPatchModel
