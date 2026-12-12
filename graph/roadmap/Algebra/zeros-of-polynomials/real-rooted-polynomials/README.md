@@ -6,6 +6,7 @@
 - [Real parts of roots are bounded by the largest one](root-re-le-max-real-root.md)
 - [The largest real part of a root is attained](exists-root-re-eq-max-real-root.md)
 - [Nonconstant complex polynomials have a root](roots-ne-zero-of-nat-degree-pos.md)
+- [Nuij pencils of real-rooted polynomials](nuij-pencils/README.md)
 - [For a real-rooted polynomial, the largest real part of a root is a root](coe-max-real-root-mem-roots.md)
 - [Monic real-rooted polynomials have positive real part right of the largest root](eval-re-pos-of-max-real-root-lt.md)
 - [Monic real-rooted polynomials have nonnegative real part from the largest root on](eval-re-nonneg-of-max-real-root-le.md)
