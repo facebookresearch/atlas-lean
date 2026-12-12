@@ -7,3 +7,7 @@
 ## Adjoin Root
 
 - [Base change of $K[X]/(f)$ along a factorization of $f$ over $K'$](tensor-product-alg-equiv-pi.md)
+
+## Universal factorizations
+
+- [Universal factorization rings](universal-factorization-rings/README.md)
