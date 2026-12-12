@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/MonochromaticSumsLinearErdosProblem484.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f5f495990314f27ba91ee448007053120e09f804e705a5a307cd5bf772daf2e1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: moved from WantedExt/Combinatorics/MonochromaticSumsLinearErdosProblem484Wanted.lean when the wanted statement was proved, preserving names, statements and docstrings. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

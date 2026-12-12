@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GeneralizedPeriodicTorsionFreeKourovka3Problem11Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "70dba0eb5a7c94c87deb553d1168d8f09b867c54fc958b8112e5f47455677ee9", "rationale": "Re-export the moved statement and proof of Kourovka Problem 3.11 from MathlibExt. Also: point the shim to the dedicated Problem 3.11 module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f5f9df36efbea32715220dc4ce56b71bac796f543390ecfad26259473ba1acc0"}
-  ]
-}

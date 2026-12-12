@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/SumsOfTwoSquarefullErdosProblem1081Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ab59910a4399baff09841903e49df08dd2a092e3e2051c3ba61997ca207eb097", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "92866a32a8282744d27476e3ef3651f73301636bd80e35286d6f5af60d2f1311"}
-  ]
-}

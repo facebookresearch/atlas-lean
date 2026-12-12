@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/AlmostPrimeIndexWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3cc2ce6a3fa3b0d0d7764f1188bd5adbc8ede641997ed2cf9680c17ada34c2f5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #983). Also: move the iterated reciprocal-sum limit and the index set API to MathlibExt when proving the limit. Also: Move the proved `summable_inv_almostPrimeIndexSet` to MathlibExt/NumberTheory/AlmostPrimeIndex.lean and re-export it here. Also: Import the definitions of WantedExt/NumberTheory/PrimeCounting/DusartMertensReciprocalSumWanted.lean from MathlibExt/NumberTheory/PrimeCounting/DusartMertensReciprocalSumDefs.lean. Also: Move the proved almostPrime_count_le_erdos_sarkozy to MathlibExt/NumberTheory/PrimeCounting/AlmostPrimeUniformUpperBound.lean and re-export it here. Also: Re-export the proved triple index sum estimate with the other almost-prime index results.", "upstream_sha256": "d4b2023bacf2a7779091acce0bb9dc1c68a37d4814118bd38571e84f6185e880"}
-  ]
-}
