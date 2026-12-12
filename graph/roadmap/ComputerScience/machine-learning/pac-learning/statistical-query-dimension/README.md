@@ -5,3 +5,4 @@
 - [Statistical query lower bound from almost uncorrelated concepts](sq-lower-bound-almost-orthogonal-family.md)
 - [Parities are not learnable from statistical queries](parities-not-sq-learnable.md)
 - [The statistical query dimension characterizes weak learning](sq-dimension-characterizes-weak-learning.md)
+- [Statistical query characterizations](statistical-query-characterizations/README.md)

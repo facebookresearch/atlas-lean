@@ -8,3 +8,4 @@
 - [Compression schemes for thresholds and intervals](compression-for-thresholds-and-intervals.md)
 - [Moran-Yehudayoff weak learning on subsamples via the minimax theorem](weak-learning-on-subsamples.md)
 - [Moran-Yehudayoff: every class of finite VC dimension has a finite compression scheme](moran-yehudayoff-compression-theorem.md)
+- [Unlabeled compression and teaching](unlabeled-compression-and-teaching/README.md)
