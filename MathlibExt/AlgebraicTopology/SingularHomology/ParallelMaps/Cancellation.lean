@@ -46,11 +46,13 @@ lemma exact_at_target (hk : Function.Exact (sides f g) k) :
     exact ⟨a, by simpa [e,sub_eq_add_neg] using h₁⟩
   · rintro ⟨a,rfl⟩; exact ⟨(a,-a), by simp [sides_apply,sub_eq_add_neg]⟩
 
-/-- **Cancelling the common cylinder summand preserves exactness at the union.** In an
-exact sequence of abelian groups suppose the maps on either side of the middle two maps
-have the form $(a,b)\mapsto(f(a)+g(b),-a-b)$ in the corresponding degrees. Restrict the
-incoming middle map to the target summand and project the outgoing middle map to the first
-overlap summand. The resulting pair is still exact at the middle group.
+/-- **Cancelling the common cylinder summand preserves exactness at the union.** Suppose the
+following sequence of abelian groups is exact at its three interior terms:
+$$A^2 \xrightarrow{P} B\times A \xrightarrow{k} C \xrightarrow{d} (A')^2
+\xrightarrow{P'} B'\times A'.$$
+Here $P(a,b)=(f(a)+g(b),-a-b)$ and $P'(u,v)=(f'(u)+g'(v),-u-v)$. Then the pair
+$B\to C\to A'$ given by $b\mapsto k(b,0)$ and $z\mapsto (d(z))_1$ is exact at $C$,
+where the subscript denotes the first coordinate.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §2.2, Example 2.48, printed p. 151, for the signed endpoint

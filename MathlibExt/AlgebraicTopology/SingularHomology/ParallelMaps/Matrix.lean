@@ -25,7 +25,7 @@ variable {X Y : TopCat.{u}} (f g : X ⟶ Y) (R : AddCommGrpCat.{u}) (n : ℤ)
 
 abbrev mvA := ((theory R).mayerVietorisToPiecesNatTrans n).app (cover f g)
 abbrev mvB := ((theory R).mayerVietorisToUnionNatTrans n).app (cover f g)
-abbrev mvD := ((theory R).mayerVietorisBoundaryNatTrans n).app (cover f g)
+abbrev mvD := (theory R).mayerVietorisBoundary n (cover f g)
 
 set_option backward.isDefEq.respectTransparency false in
 private lemma column (t : X ⟶ interFunctor.obj (cover f g)) (k : X ⟶ Y)

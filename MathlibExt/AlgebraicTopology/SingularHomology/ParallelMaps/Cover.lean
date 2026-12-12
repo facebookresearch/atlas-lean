@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Topology.Category.TopCat.Limits.Products
 public import MathlibExt.Topology.Homotopy.ParallelMaps.Overlap
 public import MathlibExt.Topology.Category.TopCat.OrderedTwoSetCover
 import Mathlib.Tactic
@@ -39,8 +40,8 @@ def cover : OrderedTwoSetCover.{u} where
     exact fun z _ => covers ..
 
 abbrev sumX (X : TopCat.{u}) := TopCat.of (X ⊕ X)
-abbrev in₀ (X : TopCat.{u}) : X ⟶ sumX X := TopCat.ofHom ⟨Sum.inl,continuous_inl⟩
-abbrev in₁ (X : TopCat.{u}) : X ⟶ sumX X := TopCat.ofHom ⟨Sum.inr,continuous_inr⟩
+abbrev in₀ (X : TopCat.{u}) : X ⟶ sumX X := (TopCat.binaryCofan X X).inl
+abbrev in₁ (X : TopCat.{u}) : X ⟶ sumX X := (TopCat.binaryCofan X X).inr
 abbrev j : Y ⟶ (cover f g).X := TopCat.ofHom (incl f.hom g.hom)
 abbrev yFrom := TopCat.ofHom (collarEquiv f.hom g.hom).toFun
 abbrev yInto := TopCat.ofHom (collarEquiv f.hom g.hom).invFun

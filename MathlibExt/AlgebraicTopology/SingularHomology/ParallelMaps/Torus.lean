@@ -58,7 +58,8 @@ at zero and $h$ at one. The time-one fiber becomes the target inclusion. The sel
 not be invertible.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Example 2.48, printed p. 151. -/
+author's online edition, §2.2, Example 2.48, printed p. 151, for the quotient relation and
+the homeomorphism. The explicit time reversal and time-one slice formula are derived here. -/
 @[no_expose] def torusHomeo : Torus h ≃ₜ Space (ContinuousMap.id X) h.hom where
   toFun := toEnds h
   invFun := fromEnds h
@@ -90,8 +91,8 @@ abbrev Btor := (H R n).obj (TopCat.of (Torus h))
 /-- **The mapping-torus sequence uses identity minus the induced map on homology.** For a
 continuous self-map $h$ and any abelian coefficient group the sequence from $H_n(X)$ to
 $H_n(X)$, then $H_n(T_h)$, then $H_{n-1}(X)$ and $H_{n-1}(X)$, is exact at every interior
-term. The two end maps are the identity minus the homomorphism induced by $h$. The middle
-inclusion comes from the time-one slice of the quotient cylinder.
+term. The two end maps are the identity minus the homomorphism induced by $h$. The map
+from $H_n(X)$ to $H_n(T_h)$ is induced by the inclusion of the time-one slice.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §2.2, Example 2.48, printed pp. 151–152, for the mapping-torus
