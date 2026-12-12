@@ -24,11 +24,13 @@ private noncomputable def singletonFit : ContaminationMixture Unit :=
 -- its standardized squared deviation is four, whereas the threshold is log 2.
 example : singletonFit.selected 0 () = true ∧ singletonFit.selected 2 () = false := by
   constructor
-  · rw [ContaminationMixture.selected_eq_true_iff]
-    simpa [singletonFit] using log_pos (by norm_num : (1 : ℝ) < 2)
-  · apply Bool.eq_false_iff.mpr
-    rw [ContaminationMixture.selected_eq_true_iff]
+  · apply (singletonFit.selected_eq_true_iff 0 ()).mpr
     norm_num [singletonFit]
+    exact log_pos (by norm_num)
+  · apply Bool.eq_false_iff.mpr
+    intro h
+    have hh := (singletonFit.selected_eq_true_iff 2 ()).mp h
+    norm_num [singletonFit] at hh
     linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
 
 -- The singleton ratio is a global maximizer, not just optimal among all-valid assignments.
@@ -53,14 +55,12 @@ example (D : ContaminationMixture (Fin 0)) : D.estimates = Set.univ := by
 
 -- A one-variant fit has no residual degree of freedom for estimating overdispersion.
 example (m : ℝ) : singletonFit.adjustedConfidenceSet m = none := by
-  unfold ContaminationMixture.adjustedConfidenceSet
-  split
-  · rename_i h
-    have hc := Finset.card_filter_le (s := (Finset.univ : Finset Unit))
-      (fun j => singletonFit.selected m j = true)
-    simp at hc
-    omega
-  · rfl
+  let s := (Finset.univ : Finset Unit).filter fun j => singletonFit.selected m j = true
+  have hc : s.card ≤ 1 := calc
+    s.card ≤ (Finset.univ : Finset Unit).card := Finset.card_filter_le _ _
+    _ = 1 := by simp
+  have h : ¬ 2 ≤ s.card := by omega
+  exact if_neg h
 
 -- An inflation factor less than one does not narrow the reference set.
 example {ι : Type*} [Fintype ι] (D : ContaminationMixture ι) (m : ℝ) :
