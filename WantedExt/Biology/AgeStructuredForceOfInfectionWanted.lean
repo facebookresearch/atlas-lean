@@ -37,7 +37,8 @@ structure Model (ι : Type*) where
   contacts : Matrix ι ι ℝ
   /-- Relative susceptibility of each recipient age group. -/
   susceptibility : ι → ℝ
-  /-- Probability of transmission per contact at unit susceptibility. -/
+  /-- Transmissibility parameter, interpreted by the cited models as transmission probability per
+  contact at unit susceptibility. -/
   transmissibility : ℝ
   /-- Expected infectious duration in each source age group. -/
   infectiousDuration : ι → ℝ
@@ -84,6 +85,19 @@ noncomputable def nextGenerationMatrix (m : Model ι) (S : ι → ℝ) : Matrix 
 noncomputable def reproductionNumber (m : Model ι) (S : ι → ℝ) : ℝ :=
   R0 (infectionMatrix m S) (transitionMatrix m)
 
+/-- Laplace-transformed next-generation matrix at calendar-time growth rate `r`. For
+exponentially distributed infectious durations, its entries discount transmission by
+`1 / (1 + r * infectiousDuration j)` in source group `j`. -/
+noncomputable def laplaceNextGenerationMatrix (m : Model ι) (S : ι → ℝ) (r : ℝ) :
+    Matrix ι ι ℝ :=
+  infectionMatrix m S * (transitionMatrix m + r • 1)⁻¹
+
+/-- Contact matrix acting from infectious source groups to susceptible recipient groups, after
+scaling recipient row `i` by the susceptible fraction `S i / population i`. -/
+noncomputable def contactProfileMatrix (m : Model ι) (S : ι → ℝ) (contacts : Matrix ι ι ℝ) :
+    Matrix ι ι ℝ :=
+  fun i j => contacts j i * (S i / m.population i)
+
 /-- New-infection matrix for an SEIR realization, in coordinates `exposed ⊕ infectious`.
 New infections enter the exposed group; only infectious groups transmit. -/
 noncomputable def seirInfectionMatrix (m : Model ι) (S : ι → ℝ) :
@@ -108,31 +122,34 @@ positive entry of some positive power. -/
 def IsIrreducible (K : Matrix ι ι ℝ) : Prop :=
   (∀ i j, 0 ≤ K i j) ∧ ∀ i j, ∃ n : ℕ, 0 < n ∧ 0 < (K ^ n) i j
 
-/-- **Age-structured force of infection and next-generation matrix.** Let age groups have
-positive population sizes `N`, nonnegative contact rates and susceptibilities, positive
-per-contact transmissibility `q`, and positive mean infectious durations `D`. Assume reciprocal
-contacts, `N i * c i j = N j * c j i`.
+/-- **Age-structured force of infection and next-generation matrix.** Let a nonempty finite set
+of age groups have positive population sizes `N`, nonnegative contact rates and susceptibilities,
+positive transmissibility parameter `q`, and positive mean infectious durations `D`. Assume
+reciprocal contacts, `N i * c i j = N j * c j i`.
 
 For infectious counts `I`, the force of infection on group `i` is
 `q σᵢ ∑ j, cᵢⱼ Iⱼ / Nⱼ`, and new infections occur at that force times `S i`. At full
 susceptibility, the next-generation entry is
 `K i j = q σᵢ cᵢⱼ (Nᵢ / Nⱼ) Dⱼ = q σᵢ cⱼᵢ Dⱼ`; its spectral radius is the basic reproduction
-number, and the linearized infected subsystem is Hurwitz exactly below one. A susceptible
-fraction scales the corresponding recipient row, so immunity `π i` scales row `i` by
-`1 - π i`.
+number. The linearized infected subsystem is Hurwitz exactly below one, both in the direct
+infectious-compartment realization and after adding positive-rate nontransmitting latent stages.
+A susceptible fraction scales the corresponding recipient row, so immunity `π i` scales row `i`
+by `1 - π i`.
 
-The result also records the source's consequences: transmissibility scales the reproduction
-number linearly and can be calibrated from a target value; with common susceptibility and
-infectious duration, `K` is similar to the contact matrix times `q σ D`; an irreducible `K` has
-a strictly positive Perron eigenvector; adding positive latent rates in an SEIR realization does
-not change the reproduction number; and the ratio under two contact matrices is independent of
-the common transmissibility. The Perron vector describes infections by generation. When
-infectious-period laws vary by group, calendar-time growth instead uses the corresponding
-Laplace-transformed next-generation kernel.
+The result also records the source's consequences: transmissibility and nonnegative scaling of
+the contact matrix scale the reproduction number linearly; transmissibility can be calibrated
+from a target value; with common susceptibility and infectious duration, `K` is similar to the
+contact matrix times `q σ D`, and the ratio under two reciprocal contact matrices depends only on
+the corresponding contact-profile matrices. An irreducible `K` has a strictly positive Perron
+mode. With common infectious duration this same mode gives the dominant calendar-time growth
+rate. With group-specific durations, a dominant mode of `F - V` induces a positive unit mode of
+the Laplace-transformed next-generation matrix at that growth rate. Positive latent rates do not
+change the reproduction number at any susceptible profile.
 
 Sources:
 * M. Baguelin et al., *Assessing optimal target populations for influenza vaccination
-  programmes*, PLoS Medicine 10 (2013), e1001527, Methods, Eqs. (3)--(4).
+  programmes*, PLoS Medicine 10 (2013), e1001527, Methods, Eqs. (3)--(4). Their symmetric
+  per-pair contacts are equivalently rescaled here to Eames's per-capita contact convention.
 * K. T. Eames et al., *Measured dynamic social contact patterns explain the spread of H1N1v
   influenza*, PLoS Computational Biology 8 (2012), e1002425, Methods, "Dynamic Disease Model".
 * P. van den Driessche and J. Watmough, *Reproduction numbers and sub-threshold endemic
@@ -140,7 +157,8 @@ Sources:
   (2002), 29--48, Theorem 2.
 * L. Di Domenico et al., *Impact of lockdown on COVID-19 epidemic in Île-de-France and possible
   exit strategies*, BMC Medicine 18 (2020), 240, Methods, "Mixing" and "Compartmental model and
-  transmission". -/
+  transmission", and Results, "Reproduction number, start of the epidemic, population infected".
+-/
 public theorem_wanted ageStructured_forceOfInfection_and_nextGenerationMatrix
     [Nonempty ι] (m : Model ι)
     (hN : ∀ i, 0 < m.population i)
@@ -155,12 +173,8 @@ public theorem_wanted ageStructured_forceOfInfection_and_nextGenerationMatrix
     let V := transitionMatrix m
     let K := nextGenerationMatrix m N
     let R₀ := reproductionNumber m N
-    (∀ (I : ι → ℝ) i,
-      forceOfInfection m I i = m.transmissibility * m.susceptibility i *
-        ∑ j, m.contacts i j * I j / N j) ∧
     (∀ (S I : ι → ℝ) i,
-      newInfectionRate m S I i = S i * forceOfInfection m I i ∧
-        (infectionMatrix m S *ᵥ I) i = newInfectionRate m S I i) ∧
+      (infectionMatrix m S *ᵥ I) i = newInfectionRate m S I i) ∧
     (∀ i j, K i j = m.transmissibility * m.susceptibility i * m.contacts i j *
         (N i / N j) * m.infectiousDuration j ∧
       K i j = m.transmissibility * m.susceptibility i * m.contacts j i *
@@ -182,14 +196,40 @@ public theorem_wanted ageStructured_forceOfInfection_and_nextGenerationMatrix
         (diagonal N * m.contacts * diagonal fun i => (N i)⁻¹) ∧
       R₀ = m.transmissibility * σ * D *
         (spectralRadius ℂ (m.contacts.map (algebraMap ℝ ℂ))).toReal) ∧
-    (IsIrreducible K → ∃ v : ι → ℝ, v ≠ 0 ∧ (∀ i, 0 < v i) ∧ K *ᵥ v = R₀ • v) ∧
+    (IsIrreducible K → ∃ v : ι → ℝ, (∀ i, 0 < v i) ∧ K *ᵥ v = R₀ • v) ∧
+    (∀ D : ℝ, (∀ i, m.infectiousDuration i = D) → IsIrreducible K →
+      ∃ v : ι → ℝ, (∀ i, 0 < v i) ∧ K *ᵥ v = R₀ • v ∧
+        (F - V) *ᵥ v = ((R₀ - 1) / D) • v ∧
+        ∀ μ ∈ spectrum ℂ ((F - V).map (algebraMap ℝ ℂ)), μ.re ≤ (R₀ - 1) / D) ∧
+    (IsIrreducible K →
+      ∃ r : ℝ, ∃ u w : ι → ℝ,
+        (∀ i, 0 < u i) ∧ (∀ i, 0 < w i) ∧
+        (F - V) *ᵥ u = r • u ∧
+        (∀ μ ∈ spectrum ℂ ((F - V).map (algebraMap ℝ ℂ)), μ.re ≤ r) ∧
+        laplaceNextGenerationMatrix m N r *ᵥ w = w ∧ w = F *ᵥ u) ∧
     (∀ latentRate : ι → ℝ, (∀ i, 0 < latentRate i) →
-      R0 (seirInfectionMatrix m N) (seirTransitionMatrix m latentRate) = R₀) ∧
+      (∀ S : ι → ℝ,
+        R0 (seirInfectionMatrix m S) (seirTransitionMatrix m latentRate) =
+          reproductionNumber m S) ∧
+      ((seirInfectionMatrix m N - seirTransitionMatrix m latentRate).IsHurwitz ↔ R₀ < 1)) ∧
+    (∀ (S : ι → ℝ) (c : Matrix ι ι ℝ) (t : ℝ), 0 ≤ t →
+      reproductionNumber (m.withContacts (t • c)) S =
+        t * reproductionNumber (m.withContacts c) S) ∧
     (∀ (S : ι → ℝ) (c₁ c₂ : Matrix ι ι ℝ),
       reproductionNumber (m.withContacts c₂) S ≠ 0 →
       reproductionNumber (m.withContacts c₁) S /
           reproductionNumber (m.withContacts c₂) S =
         reproductionNumber ((m.withContacts c₁).withTransmissibility 1) S /
-          reproductionNumber ((m.withContacts c₂).withTransmissibility 1) S)
+          reproductionNumber ((m.withContacts c₂).withTransmissibility 1) S) ∧
+    (∀ σ D : ℝ, (∀ i, m.susceptibility i = σ) →
+      (∀ i, m.infectiousDuration i = D) →
+      ∀ (S : ι → ℝ) (c₁ c₂ : Matrix ι ι ℝ),
+        (∀ i j, N i * c₁ i j = N j * c₁ j i) →
+        (∀ i j, N i * c₂ i j = N j * c₂ j i) →
+        reproductionNumber (m.withContacts c₂) S ≠ 0 →
+        reproductionNumber (m.withContacts c₁) S /
+            reproductionNumber (m.withContacts c₂) S =
+          (spectralRadius ℂ ((contactProfileMatrix m S c₁).map (algebraMap ℝ ℂ))).toReal /
+            (spectralRadius ℂ ((contactProfileMatrix m S c₂).map (algebraMap ℝ ℂ))).toReal)
 
 end WantedExt.Biology.AgeStructuredForceOfInfectionWanted
