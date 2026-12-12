@@ -28,7 +28,7 @@ example (g : I → ℝ) (hg : Integrable g) (h : ∀ f : I →ᵇ ℝ,
   exact sub_eq_zero.mpr hx
 
 -- On the interval, the indicator of the single endpoint 0 passes all the tests although its
--- values at the two endpoints differ. The exercise therefore cannot assert pointwise constancy.
+-- values at the two endpoints differ. Thus pointwise constancy does not follow.
 example : ∃ c : ℝ, (fun x : I ↦ if x = 0 then (1 : ℝ) else 0) =ᵐ[volume] fun _ ↦ c := by
   apply exists_ae_const_of_zero_mean_interval_tests
   · apply Measurable.aemeasurable

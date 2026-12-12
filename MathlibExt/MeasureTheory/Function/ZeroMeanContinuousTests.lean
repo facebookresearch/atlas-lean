@@ -55,11 +55,8 @@ indicator is a pointwise limit of $[0,1]$-valued continuous functions that appro
 above. Then $g$ equals its mean almost everywhere if and only if $\int fg=0$ for every bounded
 continuous real function $f$ with $\int f=0$.
 
-Source: The unit-interval case is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §8.3, Exercise 8.10, p. 76, https://bass.math.uconn.edu/. The
-hint on p. 431 centers the test and identifies the function with its mean by approximating
-indicators. The equivalence for integrable functions on the stated Borel probability spaces is
-derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.10, p. 76, hint p. 431. -/
 theorem ae_eq_mean_iff_zero_mean_continuous_tests [HasOuterApproxClosed X]
     {g : X → ℝ} (hg : Integrable g μ) :
     (g =ᵐ[μ] fun _ ↦ ∫ y, g y ∂μ) ↔
@@ -106,10 +103,8 @@ Suppose $g:[0,1]\to\mathbb R$ is bounded and Lebesgue measurable. If its product
 continuous real $f$ of integral zero has integral zero, then $g$ equals a constant almost
 everywhere for Lebesgue measure on the unit interval.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, §8.3, Exercise 8.10, p. 76, https://bass.math.uconn.edu/. The hint on p. 431 subtracts means
-and uses continuous approximations of indicators to show that the centered function vanishes
-almost everywhere. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.10, p. 76, hint p. 431. -/
 theorem exists_ae_const_of_zero_mean_interval_tests {g : I → ℝ} (hg : AEMeasurable g volume)
     (hb : ∃ B : ℝ, ∀ x, |g x| ≤ B)
     (h : ∀ f : I → ℝ, Continuous f → (∫ x, f x) = 0 → (∫ x, f x * g x) = 0) :
