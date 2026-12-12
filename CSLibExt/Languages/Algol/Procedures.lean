@@ -1,0 +1,246 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.ModelTheory.Complexity
+
+/-!
+# Algol-like programs with procedure parameters
+
+Clarke's language has first-order expressions, local variables, recursive local procedures, and
+calls that pass variable identifiers and procedure identifiers. We implement his fresh renaming
+of block-local identifiers with lexical bindings to fresh storage locations and to procedure
+closures. A closure retains the bindings at its declaration; a call resolves its actual
+parameters at the call site, then evaluates its body in the declaration's bindings extended by
+those actuals and its recursive self-binding. Thus a variable formal aliases the caller's
+location, not a copy of its value. A procedure formal aliases the actual procedure, including
+its lexical bindings.
+
+Source: Edmund M. Clarke, “Programming Language Constructs for Which It Is Impossible to
+Obtain Good Hoare Axiom Systems,” *J. ACM* 26(1), 1979, pp. 129–147,
+[§2, clauses (1)–(8) and Definitions 2.1–2.3](https://doi.org/10.1145/322108.322121).
+-/
+
+@[expose] public section
+
+namespace Cslib.Algol
+
+open FirstOrder FirstOrder.Language
+
+universe u v w
+
+/-- A quantifier-free formula over program identifiers, used as a conditional or loop guard. -/
+abbrev Guard (L : Language) := {b : L.Formula ℕ // b.IsQF}
+
+/-- **Algol-like programs with procedure parameters.** Over a first-order expression language,
+statements are assignments, conditionals, loops, compounds (built from empty and sequential
+blocks), blocks declaring a local variable or a recursive local procedure, and calls. A
+procedure declaration lists its variable and procedure formals separately. A call supplies
+lists of identifiers, not evaluated expressions. Clarke (1979), §2, pp. 131–132. -/
+inductive Stmt (L : Language) where
+  | skip
+  | seq (first second : Stmt L)
+  | assign (x : ℕ) (term : L.Term ℕ)
+  | ite (guard : Guard L) (yes no : Stmt L)
+  | while (guard : Guard L) (body : Stmt L)
+  | localVar (x : ℕ) (body : Stmt L)
+  | localProc (q : ℕ) (vars procs : List ℕ) (body scope : Stmt L)
+  | call (q : ℕ) (vars procs : List ℕ)
+
+/-- The names used as procedures or procedure actuals that are not bound in a statement. -/
+def Stmt.freeProcedures {L : Language} : Stmt L → List ℕ
+  | .skip | .assign .. => []
+  | .seq first second | .ite _ first second => first.freeProcedures ++ second.freeProcedures
+  | .while _ body | .localVar _ body => body.freeProcedures
+  | .localProc q _ procs body scope =>
+    body.freeProcedures.filter (fun r => r != q && !procs.contains r) ++
+      scope.freeProcedures.filter (· != q)
+  | .call q _ procs => q :: procs
+
+/-- A procedure declaration, with identifiers for its two kinds of formal parameters. -/
+structure Procedure (L : Language) where
+  vars : List ℕ
+  procs : List ℕ
+  body : Stmt L
+
+/-- A finite environment of named procedure declarations, with unique names. The declarations
+are all in force at the outermost scope of an execution. -/
+structure Environment (L : Language) where
+  declarations : List (ℕ × Procedure L)
+  uniqueNames : (declarations.map Prod.fst).Nodup
+
+/-- An ordered association list of variable identifiers and values. The first binding of an
+identifier gives its value. -/
+abbrev State (D : Type*) := List (ℕ × D)
+
+/-- Global identifiers and the fresh names allocated to block-local variables occupy disjoint
+address spaces. -/
+inductive Location where
+  | global (x : ℕ)
+  | local (slot : ℕ)
+  deriving DecidableEq, BEq
+
+/-- The captured variable and procedure bindings of a declaration, before the declaration's
+own name is added for recursion. -/
+inductive Closure (L : Language) where
+  | mk (name : ℕ) (declaration : Procedure L) (varBindings : List (ℕ × Location))
+      (procBindings : List (ℕ × Closure L))
+
+/-- The lexical bindings at the current point of execution. -/
+structure Bindings (L : Language) where
+  varBindings : List (ℕ × Location)
+  procBindings : List (ℕ × Closure L)
+
+/-- Resolve an identifier to a local location if bound, otherwise to its global location. -/
+def Bindings.variable {L : Language} (b : Bindings L) (x : ℕ) : Location :=
+  (b.varBindings.lookup x).getD (.global x)
+
+/-- Resolve a procedure using lexical bindings first, then the outermost declarations. -/
+def Bindings.procedure {L : Language} (b : Bindings L) (e : Environment L) (q : ℕ) :
+    Option (Closure L) :=
+  (b.procBindings.lookup q).orElse fun () =>
+    (e.declarations.lookup q).map fun d => .mk q d [] []
+
+/-- The live association list and the next fresh local name. -/
+structure Store (D : Type*) where
+  values : List (Location × D)
+  next : ℕ
+
+/-- Update a location by removing its first binding and prepending its new binding. -/
+def Store.write {D : Type*} (s : Store D) (x : Location) (d : D) : Store D :=
+  {s with values := (x, d) :: s.values.eraseP (fun p => p.1 == x)}
+
+/-- Remove the first binding of a location. -/
+def Store.drop {D : Type*} (s : Store D) (x : Location) : Store D :=
+  {s with values := s.values.eraseP (fun p => p.1 == x)}
+
+/-- Values of the identifiers read by an expression must be present in the store. -/
+def Store.Readable {L : Language} {D : Type*} (s : Store D) (b : Bindings L) (xs : Finset ℕ) :
+    Prop := ∀ x ∈ xs, (s.values.lookup (b.variable x)).isSome
+
+/-- Read the lexical environment as a first-order valuation. The fallback value is immaterial
+when the free variables of the term or formula are readable. -/
+def Store.valuation {L : Language} {D : Type*} (s : Store D) (b : Bindings L) (init : D) : ℕ → D :=
+  fun x => (s.values.lookup (b.variable x)).getD init
+
+variable {L : Language} {D : Type*} [L.Structure D]
+
+/-- Terminating big-step execution with Clarke's assignment, block, conditional, loop and call
+rules. Entering a variable block allocates a fresh location initialized to `init` and removes it
+on exit. Entering a procedure block captures the current bindings, with the new procedure in scope
+in the continuation and recursively in its own body. A call checks both arities, then binds the
+formals to the supplied variable locations and procedure closures. An execution that diverges or
+gets stuck has no output in this relation. -/
+inductive Exec (init : D) (e : Environment L) : Bindings L → Stmt L → Store D → Store D → Prop
+  | skip {b s} : Exec init e b .skip s s
+  | seq {b first second s t r} (h₁ : Exec init e b first s t)
+      (h₂ : Exec init e b second t r) : Exec init e b (.seq first second) s r
+  | assign {b x term s} (h : s.Readable b term.varFinset) :
+      Exec init e b (.assign x term) s (s.write (b.variable x) (term.realize (s.valuation b init)))
+  | iteTrue {b guard yes no s t} (hr : s.Readable b guard.1.freeVarFinset)
+      (hg : guard.1.Realize (s.valuation b init)) (h : Exec init e b yes s t) :
+      Exec init e b (.ite guard yes no) s t
+  | iteFalse {b guard yes no s t} (hr : s.Readable b guard.1.freeVarFinset)
+      (hg : ¬ guard.1.Realize (s.valuation b init)) (h : Exec init e b no s t) :
+      Exec init e b (.ite guard yes no) s t
+  | whileFalse {b guard body s} (hr : s.Readable b guard.1.freeVarFinset)
+      (hg : ¬ guard.1.Realize (s.valuation b init)) : Exec init e b (.while guard body) s s
+  | whileTrue {b guard body s t r} (hr : s.Readable b guard.1.freeVarFinset)
+      (hg : guard.1.Realize (s.valuation b init)) (h₁ : Exec init e b body s t)
+      (h₂ : Exec init e b (.while guard body) t r) : Exec init e b (.while guard body) s r
+  | localVar {b x body s t}
+      (h : Exec init e {b with varBindings := (x, .local s.next) :: b.varBindings} body
+        ⟨(.local s.next, init) :: s.values, s.next + 1⟩ t) :
+      Exec init e b (.localVar x body) s (t.drop (.local s.next))
+  | localProc {b q vars procs body scope s t}
+      (h : Exec init e {b with procBindings :=
+          (q, .mk q ⟨vars, procs, body⟩ b.varBindings b.procBindings) :: b.procBindings}
+        scope s t) : Exec init e b (.localProc q vars procs body scope) s t
+  | call {b q actualVars actualProcs s t self decl capturedVars capturedProcs values}
+      (hq : b.procedure e q = some (.mk self decl capturedVars capturedProcs))
+      (hv : actualVars.length = decl.vars.length) (hp : actualProcs.length = decl.procs.length)
+      (hdv : decl.vars.Nodup) (hdp : decl.procs.Nodup)
+      (ha : actualProcs.mapM (b.procedure e) = some values)
+      (h : Exec init e
+        ⟨decl.vars.zip (actualVars.map b.variable) ++ capturedVars,
+          decl.procs.zip values ++
+            ((self, .mk self decl capturedVars capturedProcs) :: capturedProcs)⟩
+        decl.body s t) : Exec init e b (.call q actualVars actualProcs) s t
+
+/-- The meaning relation of a statement on ordered states, starting with the given environment
+and no block-local bindings. Only global bindings are returned. Clarke (1979), §2, p. 132. -/
+def Terminates (init : D) (e : Environment L) (c : Stmt L) (s t : State D) : Prop :=
+  ∃ out, Exec init e ⟨[], []⟩ c ⟨s.map (fun (x, d) => (.global x, d)), 0⟩ out ∧
+    out.values.filterMap (fun (x, d) => match x with
+      | .global n => some (n, d)
+      | .local _ => none) = t
+
+/-- Every procedure global to the statement or to any in-force declaration has a declaration
+in the outermost environment. A declaration's own name and procedure formals are not free
+procedure references. -/
+def Environment.Covers (e : Environment L) (c : Stmt L) : Prop :=
+  (∀ q ∈ c.freeProcedures, (e.declarations.lookup q).isSome) ∧
+  ∀ (entry : ℕ × Procedure L), entry ∈ e.declarations →
+    ∀ q ∈ entry.2.body.freeProcedures, q ≠ entry.1 → q ∉ entry.2.procs →
+      (e.declarations.lookup q).isSome
+
+variable {A : Language} [A.Structure D]
+
+/-- The set of states satisfying an assertion in the given first-order interpretation. Its free
+variables have their first bindings in that state; quantifiers range over the interpretation's
+whole domain. -/
+def Holds (init : D) (P : A.Formula ℕ) (s : State D) : Prop :=
+  (∀ x ∈ P.freeVarFinset, (s.lookup x).isSome) ∧ P.Realize (fun x => (s.lookup x).getD init)
+
+/-- A Hoare assertion with an expression language `L`, an assertion language `A`, and an
+explicit environment for its program. -/
+structure Triple (L A : Language) where
+  pre : A.Formula ℕ
+  program : Stmt L
+  post : A.Formula ℕ
+  environment : Environment L
+
+/-- Partial correctness means every termination from a state satisfying the precondition ends
+in a state satisfying the postcondition, and the environment declares all global procedures.
+Clarke (1979), Definition 2.1. -/
+def Triple.Valid (init : D) (tr : Triple L A) : Prop :=
+  tr.environment.Covers tr.program ∧
+    ∀ s t, Holds init tr.pre s → Terminates init tr.environment tr.program s t →
+      Holds init tr.post t
+
+/-- Weakest precondition for partial correctness: either there is no final state or every
+final state satisfies the postcondition. Expressed as one universal implication. -/
+def WeakestPrecondition (init : D) (e : Environment L) (c : Stmt L) (Q : A.Formula ℕ) :
+    Set (State D) := {s | ∀ t, Terminates init e c s t → Holds init Q t}
+
+/-- Expressibility requires an assertion-language formula defining the weakest precondition of
+any program, environment and postcondition. Clarke (1979), Definition 2.2. -/
+def Expressive (L A : Language) {D : Type*} [L.Structure D] [A.Structure D] (init : D) : Prop :=
+  ∀ (c : Stmt L) (e : Environment L) (Q : A.Formula ℕ),
+    ∃ P : A.Formula ℕ, ∀ s, Holds init P s ↔ s ∈ WeakestPrecondition init e c Q
+
+/-- Derivability of partial-correctness assertions from an assertion theory `T`, parametrized by
+both first-order languages and their common interpretation. -/
+abbrev HoareSystem (L A : Language) (D : Type*) :=
+  (L →ᴸ A) → D → (A.Formula ℕ → Prop) → Triple L A → Prop
+
+/-- Cook soundness and relative completeness: in every interpretation where `A` extends `L`,
+`A` is expressive, and `T` derives exactly the true assertion formulas, derivability in `H`
+from `T` is equivalent to validity. This is the property of a derivability relation, not a
+claim that a calculus having the property exists. Clarke (1979), Definition 2.3. -/
+def CookSoundComplete
+    (H : ∀ {L A : Language.{u, v}} {D : Type w} [L.Structure D] [A.Structure D],
+      HoareSystem L A D) : Prop :=
+  ∀ {L A : Language.{u, v}} {D : Type w} [L.Structure D] [A.Structure D]
+    (inclusion : L →ᴸ A) (init : D) (T : A.Formula ℕ → Prop),
+    (∀ n, Function.Injective (inclusion.onFunction (n := n))) →
+    (∀ n, Function.Injective (inclusion.onRelation (n := n))) → inclusion.IsExpansionOn D →
+    Expressive L A init → (∀ P, T P ↔ ∀ valuation : ℕ → D, P.Realize valuation) →
+    ∀ tr, H inclusion init T tr ↔ tr.Valid init
+
+end Cslib.Algol
