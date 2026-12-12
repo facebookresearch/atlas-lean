@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 public import MathlibExt.Probability.Distributions.Multinomial
-public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 /-!
 # Mutation-additive multinomial logistic model of lineage growth
@@ -25,10 +24,15 @@ with region-specific intercepts `a r c` (introduction times and initial prevalen
 region-specific growth rates `b r c`. The growth rates are shrunk hierarchically toward the
 lineage-level growth rate `b c = ∑ k, X c k * β k`, where `β k` is the additive effect of
 substitution `k` on the exponential growth rate. The relative fitness of lineage `c` against
-`c'` is the growth-rate difference `b c - b c'`. The shrinkage is carried by a regularizing
-prior; the source does not fix its form, so the posterior below takes an arbitrary
-log-prior. Stochastic variational inference is an algorithm for this posterior and is not
-modelled here.
+`c'` is the growth-rate difference `b c - b c'`. The page fixes the hierarchical structure and
+calls the prior regularizing, without giving its form. The posterior below therefore keeps the
+structure: the log-prior adds a shrinkage penalty `ρ (b r c - ∑ k, X c k * β k)` for every
+region and lineage, with `ρ` an arbitrary penalty, to an arbitrary remaining log-prior. The
+source's supplement uses a Normal prior around the lineage-level rate (its model without
+substitution features is `b r c ~ Normal (b c, σ₄)`) and a Laplace prior on the substitution
+effects with a fixed scale; `gaussianLogPenalty` and `laplaceLogPenalty` are these penalties up
+to additive constants, and the weak priors on the scales are left to the remaining log-prior.
+Stochastic variational inference is an algorithm for this posterior and is not modelled here.
 
 ## Main definitions
 
@@ -36,16 +40,22 @@ modelled here.
   mutation content, of a lineage, and the growth-rate difference of two lineages.
 * `Params`, `Params.share`: region intercepts and growth rates, substitution effects, and the
   multinomial lineage shares.
-* `Params.observationLaw`, `logLikelihood`, `logPosterior`: the multinomial observation law
-  and the log-likelihood of a family of observed region/time count vectors.
+* `predictedGrowth`: the predicted growth rate of a not yet observed mutation content.
+* `Params.observationLaw`, `logLikelihood`, `hierarchicalLogPrior`, `logPosterior`: the
+  multinomial observation law, the log-likelihood of a family of observed region/time count
+  vectors, the shrinkage of the region-specific growth rates toward the additive lineage-level
+  rates, and the log-posterior.
 
 ## Main results
 
-* `Params.log_share_sub_log_share`: the log prevalence ratio of two lineages in one region is
+* `Params.log_share_div_share`: the log prevalence ratio of two lineages in one region is
   affine in time.
 * `Params.share_div_add_share`: the model reduces pairwise to logistic replacement.
-* `Params.share_add_trend`, `logLikelihood_add_trend`: a trend shared by all lineages of a
-  region cancels from the shares and from the likelihood.
+* `Params.softmax_score_add`, `Params.share_mul_factor`, `Params.share_add_trend`,
+  `logLikelihood_add_trend`: a trend shared by all lineages of a region cancels from the shares
+  and from the likelihood.
+* `hierarchicalLogPrior_eq_iff`: the shrinkage term is largest exactly when every region-specific
+  growth rate equals the additive lineage-level rate.
 * `mutationGrowth_update_true`: the growth effects of substitutions add.
 
 ## References
@@ -65,7 +75,7 @@ open Finset ProbabilityTheory
 /-- The additive growth rate of a mutation content `x : Sub → Bool` (`x k = true` if the
 substitution `k` is present) under substitution effects `β`: the sum of `β k` over the
 present substitutions. A lineage not yet observed with mutation content `x` has predicted growth
-rate `mutationGrowth x β̂`. There is no interaction between substitutions. -/
+rate `mutationGrowth x βhat`. There is no interaction between substitutions. -/
 def mutationGrowth {Sub : Type*} [Fintype Sub] (x : Sub → Bool) (β : Sub → ℝ) : ℝ :=
   ∑ k, if x k then β k else 0
 
@@ -74,6 +84,17 @@ whether the lineage carries substitution `k`. -/
 def lineageGrowth {Lin Sub : Type*} [Fintype Sub] (X : Lin → Sub → Bool) (β : Sub → ℝ)
     (c : Lin) : ℝ :=
   mutationGrowth (X c) β
+
+/-- The predicted growth rate of a lineage not yet observed, with mutation content `x`, from
+estimated substitution effects `βhat`: `∑ k, x k * βhat k`. For an observed lineage with content
+`X c` and the model's effects this is `lineageGrowth X β c`. -/
+def predictedGrowth {Sub : Type*} [Fintype Sub] (x : Sub → Bool) (βhat : Sub → ℝ) : ℝ :=
+  mutationGrowth x βhat
+
+/-- The predicted growth rate of an observed lineage is its lineage-level growth rate. -/
+theorem predictedGrowth_X {Lin Sub : Type*} [Fintype Sub] (X : Lin → Sub → Bool) (β : Sub → ℝ)
+    (c : Lin) : predictedGrowth (X c) β = lineageGrowth X β c :=
+  rfl
 
 /-- The relative fitness of lineage `c` against lineage `c'` is the difference of their
 lineage-level growth rates. -/
@@ -190,9 +211,26 @@ theorem share_div_add_share (c c' : Lin) :
   field_simp
 
 omit [Nonempty Lin] in
-/-- A growth trend shared by all lineages of a region cancels from the shares: adding the same
-`α r` to every intercept and the same `γ r` to every growth rate of region `r` leaves the shares
-unchanged, whatever the shared epidemic trend `exp (α r + γ r * t)`. -/
+/-- A common additive term in the scores of all lineages of a region, such as the log of a
+trend shared by all lineages, cancels from the shares, whatever its value. -/
+theorem softmax_score_add (g : ℝ) (c : Lin) :
+    Real.softmax (fun c' => θ.score r t c' + g) c = θ.share r t c :=
+  Real.softmax_add_const _ _ _
+
+omit [Nonempty Lin] in
+/-- A positive factor shared by all lineages, such as an arbitrary positive epidemic trend
+`T`, cancels from the normalized exponentials: the lineage incidences `exp (a + b * t) * T` have
+the same shares. -/
+theorem share_mul_factor {T : ℝ} (hT : 0 < T) (c : Lin) :
+    Real.exp (θ.score r t c) * T / ∑ c', Real.exp (θ.score r t c') * T = θ.share r t c := by
+  rw [← Finset.sum_mul]
+  exact mul_div_mul_right _ _ hT.ne'
+
+omit [Nonempty Lin] in
+/-- A log-affine growth trend shared by all lineages of a region cancels from the shares:
+adding the same `α r` to every intercept and the same `γ r` to every growth rate of region `r`
+leaves the shares unchanged. The shared trend `exp (α r + γ r * t)` is the log-affine case of
+`softmax_score_add` and `share_mul_factor`, and it keeps the form of the model. -/
 theorem share_add_trend (α γ : Reg → ℝ) (c : Lin) :
     ({ θ with
         intercept := fun r' c' => θ.intercept r' c' + α r',
@@ -210,12 +248,23 @@ multinomial law with total `N` and cell probabilities the lineage shares. -/
 def observationLaw [DecidableEq Lin] (N : ℕ) : PMF (Lin → ℕ) :=
   multinomial N (θ.share r t) (fun c => (θ.share_pos r t c).le) (θ.sum_share r t)
 
-/-- The probability that `N` sequenced genomes of region `r` at time `t` have lineage counts `y`
-is the multinomial mass `N! / ∏ c, y c ! * ∏ c, p c ^ y c` when `∑ c, y c = N`, and `0`
-otherwise. -/
+/-- The mass of the observation law at `y` is the real multinomial mass of `y`. -/
 theorem observationLaw_apply [DecidableEq Lin] (N : ℕ) (y : Lin → ℕ) :
     (θ.observationLaw r t N) y = ENNReal.ofReal (multinomialReal N (θ.share r t) y) :=
   multinomial_apply _ _ _
+
+/-- The probability that `N` sequenced genomes of region `r` at time `t` have lineage counts `y`
+with `∑ c, y c = N` is `N! / ∏ c, y c ! * ∏ c, p c ^ y c`. -/
+theorem observationLaw_apply_of_sum_eq [DecidableEq Lin] {N : ℕ} {y : Lin → ℕ}
+    (h : ∑ c, y c = N) :
+    (θ.observationLaw r t N) y = ENNReal.ofReal
+      ((N.factorial : ℝ) / (∏ c, ((y c).factorial : ℝ)) * ∏ c, θ.share r t c ^ y c) := by
+  rw [observationLaw_apply, multinomialReal_eq_factorial_div h]
+
+/-- Counts whose total is not `N` have probability zero. -/
+theorem observationLaw_apply_of_sum_ne [DecidableEq Lin] {N : ℕ} {y : Lin → ℕ}
+    (h : ∑ c, y c ≠ N) : (θ.observationLaw r t N) y = 0 := by
+  rw [observationLaw_apply, multinomialReal_of_sum_ne h, ENNReal.ofReal_zero]
 
 end Fintype
 
@@ -237,23 +286,95 @@ variable {ι : Type*}
 /-- The log-likelihood of a finite family of observations, each multinomial with its own total
 `n = ∑ c, y c` and the lineage shares of its region and time, the observations being
 independent given the parameters. -/
-def logLikelihood [Fintype ι] [Fintype Lin] [Nonempty Lin] (D : Data ι Reg Lin)
+def logLikelihood [Fintype ι] [Fintype Lin] (D : Data ι Reg Lin)
     (θ : Params Reg Lin Sub) : ℝ :=
   ∑ i, Real.log (multinomialReal (∑ c, D.counts i c) (θ.share (D.region i) (D.time i))
     (D.counts i))
-
-/-- The log-posterior under an arbitrary regularizing log-prior on the parameters, which is where
-the hierarchical shrinkage of the region-specific growth rates toward the additive lineage-level
-growth rates `∑ k, X c k * β k` is expressed. -/
-def logPosterior [Fintype ι] [Fintype Lin] [Nonempty Lin] (logPrior : Params Reg Lin Sub → ℝ)
-    (D : Data ι Reg Lin) (θ : Params Reg Lin Sub) : ℝ :=
-  logLikelihood D θ + logPrior θ
 
 /-- The deviation `b r c - ∑ k, X c k * β k` of the region-specific growth rate from the
 lineage-level growth rate, the quantity that the hierarchical prior shrinks toward zero. -/
 def Params.growthDeviation [Fintype Sub] (θ : Params Reg Lin Sub) (X : Lin → Sub → Bool)
     (r : Reg) (c : Lin) : ℝ :=
   θ.growth r c - lineageGrowth X θ.effect c
+
+/-- The log-prior term of the hierarchy: each region-specific growth rate is shrunk toward the
+additive lineage-level rate `∑ k, X c k * β k` by the penalty `ρ` of its deviation. -/
+def hierarchicalLogPrior [Fintype Reg] [Fintype Lin] [Fintype Sub] (X : Lin → Sub → Bool)
+    (ρ : ℝ → ℝ) (θ : Params Reg Lin Sub) : ℝ :=
+  ∑ r, ∑ c, ρ (θ.growthDeviation X r c)
+
+/-- The log-posterior: the log-likelihood, the hierarchical shrinkage of the region-specific
+growth rates toward the additive lineage-level rates, and an arbitrary remaining log-prior
+on the intercepts, the effects and anything else. The substitution effects `β` enter the
+posterior through the shrinkage term. -/
+def logPosterior [Fintype ι] [Fintype Reg] [Fintype Lin] [Fintype Sub] (X : Lin → Sub → Bool)
+    (ρ : ℝ → ℝ) (logPriorRest : Params Reg Lin Sub → ℝ) (D : Data ι Reg Lin)
+    (θ : Params Reg Lin Sub) : ℝ :=
+  logLikelihood D θ + hierarchicalLogPrior X ρ θ + logPriorRest θ
+
+/-- The Normal log-density penalty `-x ^ 2 / (2 σ ^ 2)` for a deviation `x` with scale `σ`, up to an
+additive constant. -/
+def gaussianLogPenalty (σ x : ℝ) : ℝ :=
+  -(x ^ 2) / (2 * σ ^ 2)
+
+/-- The Laplace log-density penalty `-|x| / s` with scale `s`, up to an additive constant. -/
+def laplaceLogPenalty (s x : ℝ) : ℝ :=
+  -|x| / s
+
+/-- A Laplace prior with scale `s` on the substitution effects, as the sparse regression
+prior of the source, up to an additive constant. -/
+def laplaceEffectLogPrior [Fintype Sub] (s : ℝ) (θ : Params Reg Lin Sub) : ℝ :=
+  ∑ k, laplaceLogPenalty s (θ.effect k)
+
+/-- A Normal penalty is largest, and equal to zero, only at zero deviation. -/
+theorem gaussianLogPenalty_lt {σ x : ℝ} (hσ : σ ≠ 0) (hx : x ≠ 0) :
+    gaussianLogPenalty σ x < gaussianLogPenalty σ 0 := by
+  unfold gaussianLogPenalty
+  have h1 : 0 < x ^ 2 := by positivity
+  have h2 : 0 < 2 * σ ^ 2 := by positivity
+  simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, neg_zero, zero_div]
+  exact div_neg_of_neg_of_pos (by linarith) h2
+
+/-- A Laplace penalty with positive scale is largest, and equal to zero, only at zero. -/
+theorem laplaceLogPenalty_lt {s x : ℝ} (hs : 0 < s) (hx : x ≠ 0) :
+    laplaceLogPenalty s x < laplaceLogPenalty s 0 := by
+  unfold laplaceLogPenalty
+  simp only [abs_zero, neg_zero, zero_div]
+  exact div_neg_of_neg_of_pos (by simpa using abs_pos.2 hx) hs
+
+/-- For a penalty `ρ` strictly maximal at zero, the shrinkage term attains its largest value
+`#Reg * (#Lin * ρ 0)` exactly when every region-specific growth rate equals the additive
+lineage-level rate `∑ k, X c k * β k`. -/
+theorem hierarchicalLogPrior_eq_iff [Fintype Reg] [Fintype Lin] [Fintype Sub]
+    (X : Lin → Sub → Bool) (ρ : ℝ → ℝ) (hρ : ∀ x, x ≠ 0 → ρ x < ρ 0)
+    (θ : Params Reg Lin Sub) :
+    hierarchicalLogPrior X ρ θ = Fintype.card Reg * (Fintype.card Lin * ρ 0) ↔
+      ∀ r c, θ.growth r c = lineageGrowth X θ.effect c := by
+  have hle : ∀ x, ρ x ≤ ρ 0 := fun x => by
+    by_cases hx : x = 0
+    · rw [hx]
+    · exact (hρ x hx).le
+  have hconst : (Fintype.card Reg : ℝ) * (Fintype.card Lin * ρ 0) =
+      ∑ r : Reg, ∑ c : Lin, ρ 0 := by
+    simp
+  unfold hierarchicalLogPrior
+  rw [hconst, Finset.sum_eq_sum_iff_of_le fun r _ =>
+    Finset.sum_le_sum fun c _ => hle _]
+  constructor
+  · intro h r c
+    have hr := h r (mem_univ r)
+    rw [Finset.sum_eq_sum_iff_of_le fun c _ => hle _] at hr
+    have hc := hr c (mem_univ c)
+    by_contra hne
+    have hne' : θ.growthDeviation X r c ≠ 0 := fun h0 => hne (sub_eq_zero.mp h0)
+    exact (hρ _ hne').ne hc
+  · intro h r _
+    rw [Finset.sum_eq_sum_iff_of_le fun c _ => hle _]
+    intro c _
+    have : θ.growthDeviation X r c = 0 := by
+      unfold Params.growthDeviation
+      rw [h r c, sub_self]
+    rw [this]
 
 /-- When the region-specific growth rates equal the lineage-level ones, the slope of the log
 prevalence ratio of two lineages in time is their relative fitness. -/
@@ -263,17 +384,15 @@ theorem Params.log_share_div_share_of_growthDeviation_eq_zero [Fintype Lin] [Non
     Real.log (θ.share r t c / θ.share r t c') =
       (θ.intercept r c - θ.intercept r c') + relativeFitness X θ.effect c c' * t := by
   rw [θ.log_share_div_share r t c c']
-  have h1 : θ.growth r c = lineageGrowth X θ.effect c := by
-    have := hc; unfold growthDeviation at this; linarith
-  have h2 : θ.growth r c' = lineageGrowth X θ.effect c' := by
-    have := hc'; unfold growthDeviation at this; linarith
+  have h1 : θ.growth r c = lineageGrowth X θ.effect c := sub_eq_zero.mp hc
+  have h2 : θ.growth r c' = lineageGrowth X θ.effect c' := sub_eq_zero.mp hc'
   rw [h1, h2]
   rfl
 
 /-- A trend shared by all lineages of a region cancels from the likelihood: shifting every
 intercept of a region by `α r` and every growth rate by `γ r` does not change the
 log-likelihood, so only differences between lineages are identified. -/
-theorem logLikelihood_add_trend [Fintype ι] [Fintype Lin] [Nonempty Lin] (D : Data ι Reg Lin)
+theorem logLikelihood_add_trend [Fintype ι] [Fintype Lin] (D : Data ι Reg Lin)
     (θ : Params Reg Lin Sub) (α γ : Reg → ℝ) :
     logLikelihood D
       ({ θ with
