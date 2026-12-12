@@ -91,7 +91,7 @@ def IsEdgeReversal {V E : Type*} (src tgt : E → V) (rev : E → E) : Prop :=
 
 /-- The edge rates `rate` sum to `W`: for `i ≠ j`, `W i j` is the sum of `rate e` over
 edges `e` from `i` to `j`. -/
-def IsSummedRates {V E : Type*} [Fintype E] [DecidableEq E] [DecidableEq V]
+def IsSummedRates {V E : Type*} [Fintype E] [DecidableEq V]
     (src tgt : E → V) (rate : E → ℝ) (W : V → V → ℝ) : Prop :=
   ∀ i j, i ≠ j → W i j = ∑ e ∈ Finset.univ.filter (fun e => src e = i ∧ tgt e = j), rate e
 
@@ -155,7 +155,13 @@ private theorem rate_rows {V : Type*} [Fintype V] [DecidableEq V]
     simp [Ne.symm (Finset.ne_of_mem_erase hj)]
   rw [h, neg_add_cancel]
 
-private theorem rate_valid {V : Type*} [Fintype V] [DecidableEq V]
+/-- For a finite vertex type with decidable equality and nonnegative real weights `W i j`,
+`rateMatrix W` has nonnegative off-diagonal entries and each row sums to zero. Its diagonal is
+minus the sum of outgoing off-diagonal weights; the input diagonal is ignored.
+
+Sources: Feliu and Wiuf (2012), §2, the transpose of the labelled graph Laplacian,
+https://doi.org/10.1137/110847305. -/
+theorem rate_valid {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (hW : ∀ i j, 0 ≤ W i j) :
     ProbabilityTheory.IsRateMatrix (rateMatrix W) := by
   exact ⟨fun {i j} hij => by rw [rate_off_diag W hij]; exact hW i j, rate_rows W⟩

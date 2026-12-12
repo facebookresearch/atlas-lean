@@ -35,13 +35,13 @@ open Finset Matrix MvPolynomial
 open MathlibExt.Biology.Dynamics.SystemsBiology
 open WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted (rateMatrix)
 
-/-- A block of the component Laplacian in equations (8.4)–(8.11). `weight i j` is the sum
+/-- A block of the labelled Laplacian for elimination. `weight i j` is the sum
 of mass-action labels on transitions from `i` to `j`, in the core variables `C` with rate
 constants in the coefficients. The vertex type `V` includes the auxiliary vertex in the open
 case. A cut uses a prescribed nonnegative total; an open block uses its auxiliary vertex as root.
 
-Sources: Feliu and Wiuf, SIAM J. Appl. Math. 72 (2012), §§8–9,
-https://doi.org/10.1137/110847305. -/
+Sources: Feliu and Wiuf, SIAM J. Appl. Math. 72 (2012), §8, equation (8.8) and Propositions 8.9
+and 8.11, https://doi.org/10.1137/110847305. -/
 structure Component (C V : Type*) where
   /-- Polynomial label from `i` to `j`; zero means there is no contributing edge.
 
@@ -57,7 +57,7 @@ Sources: Feliu and Wiuf (2012), §8, Propositions 8.9 and 8.11. -/
   root : V
   /-- `some T` prescribes the cut total `T ≥ 0`; `none` fixes the auxiliary activity at one.
 
-Sources: Feliu and Wiuf (2012), §8, equations (8.7)–(8.11). -/
+Sources: Feliu and Wiuf (2012), §8, equation (8.8) and Propositions 8.9 and 8.11. -/
   cutTotal : Option NNReal
 
 namespace Component
@@ -128,14 +128,8 @@ nonnegative off-diagonal entries and zero row sums.
 
 Sources: Feliu and Wiuf (2012), §8, Lemma 8.3 and the augmented Laplacian of Proposition 8.10. -/
 theorem rate_valid (B : Component C V) {y : C → ℝ} (hy : ∀ c, 0 < y c) :
-    ProbabilityTheory.IsRateMatrix (B.generator y) := by
-  refine ⟨fun {i j} hij => ?_, fun i => ?_⟩
-  · simpa [generator, rateMatrix, hij] using B.label_nonneg hy i j
-  · rw [← add_sum_erase _ _ (mem_univ i)]
-    simp only [generator, rateMatrix, ↓reduceIte, neg_add_eq_zero]
-    apply sum_congr rfl
-    intro j hj
-    simp [(ne_of_mem_erase hj).symm]
+    ProbabilityTheory.IsRateMatrix (B.generator y) :=
+  WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted.rate_valid _ (B.label_nonneg hy)
 
 omit [Fintype V] [DecidableEq V] in
 private theorem tree_step_ne {j : V} {t : V → V} (ht : IsInTree j t) {i : V} (hi : i ≠ j) :
@@ -298,8 +292,10 @@ polynomials `reduced e` in the core coordinates alone so that for every strictly
 the nonnegative full solutions are exactly the graph of the explicit tree-ratio lift over the
 zeros of `reduced`. In particular projection and that lift are mutually inverse on solutions.
 
-Sources: Feliu and Wiuf, SIAM J. Appl. Math. 72 (2012), §9, Theorem 9.1 and its proof,
-https://doi.org/10.1137/110847305. -/
+Sources: Feliu and Wiuf, SIAM J. Appl. Math. 72 (2012), Theorem 9.1 and its proof,
+https://doi.org/10.1137/110847305. This is the specialization in which every retained species
+has positive concentration. The paper requires positivity only on $C_\alpha^c$: by equation (8.1),
+those outside species that interact with or produce an eliminated species. -/
 theorem connectedComponentElimination {C I E : Type*} {V : I → Type*}
     [∀ b, Fintype (V b)] [∀ b, DecidableEq (V b)]
     (B : ∀ b, Component C (V b)) (ht : ∀ b, (B b).HasRootedTree)
@@ -345,8 +341,8 @@ open MathlibExt.Biology.Dynamics.ComplexBalanced
 /-- The three unit-rate reactions `A → B`, `B → A`, `B + X → X`, with `A,B,X` numbered
 `0,1,2`. The core species `X` is unchanged in every reaction.
 
-Sources: Example derived here to distinguish arbitrary partitions from the componentwise
-construction in Feliu and Wiuf (2012), proof of Theorem 9.1. -/
+Sources: Example derived here to test strict positivity when the connected components in
+Feliu and Wiuf (2012), Corollary 9.2, are replaced by arbitrary blocks. -/
 def splitNetwork : ReactionNetwork (Fin 3) (Fin 3) where
   src := ![![1,0,0], ![0,1,0], ![0,1,1]]
   prod := ![![0,1,0], ![1,0,0], ![0,0,1]]
@@ -356,12 +352,12 @@ in `splitNetwork` has one connected component (`A → B` and `B → A`). If part
 into singletons, each singleton has both a creation and a destruction reaction, hence both
 arrows to and from its auxiliary vertex: on each two-vertex augmented graph every vertex
 reaches every other. Here `false` denotes the auxiliary vertex and `true` the species. Yet the
-full steady-state equations hold exactly
-at `A = B = 0`. In particular a nonnegative steady state with positive core exists but no
-strictly positive one does at that same core value.
+full steady-state equations hold exactly at `A = B = 0`. Thus a nonnegative steady state with
+positive core exists, but no strictly positive one does at that same core value.
 
-Sources: Counterexample derived here to the arbitrary-partition reading of Feliu and Wiuf
-(2012), Theorem 9.1 and Corollary 9.2; the proof applies elimination by connected components. -/
+Sources: Counterexample derived here to the arbitrary-partition strict-positivity reading of
+Feliu and Wiuf (2012), Corollary 9.2. It does not refute the nonnegative bijection of Theorem 9.1
+or the corollary applied to the actual connected components. -/
 theorem arbitraryPartition_counterexample :
     (∀ r, splitNetwork.src r 0 + splitNetwork.src r 1 ≤ 1 ∧
       splitNetwork.prod r 0 + splitNetwork.prod r 1 ≤ 1) ∧
