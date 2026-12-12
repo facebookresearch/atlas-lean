@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ProOrderableCentralQuotientKourovka1Problem56Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "667287a0e070299bf65592946be2de7d2a6f9655a8416f32136897577b2eee89", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "85d2c670a551896a5e45dff08656a1fe1e988a711f272264c63b9d15fa57473f"}
-  ]
-}

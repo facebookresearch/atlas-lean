@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/UnitSquareInComplementErdosProblem214Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c2960e39873975447bd2c7a94d32afed43d137e8b1ef4fb05fd36721d7410fe", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "27c6e014ff7a111a590b760a564e7a069a7d32afc0272d40bbe2d785379682cf"}
-  ]
-}

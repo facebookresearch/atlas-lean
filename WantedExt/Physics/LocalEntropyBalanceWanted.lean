@@ -12,6 +12,8 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+@[expose] public section
+
 namespace WantedExt.Physics
 
 open scoped BigOperators

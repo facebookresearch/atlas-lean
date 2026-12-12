@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/UpperCompositionFactorsKourovka11Problem57.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83cddf221703f43812419aaef0b27a9726b8f360a2112a5da165140f822f583d", "rationale": "Moved from WantedExt/GroupTheory/UpperCompositionFactorsKourovka11Problem57Wanted.lean when the wanted statement was proved; same names and statements for IsCompositionFactor, IsUpperCompositionFactor, nonabelianUpperCompositionFactorsAnySet3 and nonabelianUpperCompositionFactorsAnySet3_holds, with the proof. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

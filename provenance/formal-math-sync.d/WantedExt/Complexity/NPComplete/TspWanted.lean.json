@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/NPComplete/TspWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "774af843a615261610c68d836e5f800ac7c7332a50d0fd02a7bc62701eff75b3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Align the module docstring with the split statement. Also: Move the definitions `TspInstance`, `TourLength`, `WellFormed`, `TspFeasible`, `tspDec` to CSLibExt/Complexity/NPComplete/TspDefs.lean and import them here.", "upstream_commit": "e55a011755a4dde16470fe165b3ed449ee80b300", "upstream_sha256": "6bdb2fab1784dda229724ff0725661ed1b7980005ff551e651d3607b4e04abad"}
-  ]
-}

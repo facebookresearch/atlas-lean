@@ -260,6 +260,26 @@ private theorem omissionBlock_bounds {x y c u : ℤ} {V : Finset ℤ} (hx : 0 < 
     obtain ⟨hyv, hvu⟩ := hV v hv
     omega
 
+/-- If `A.card = h + 1`, `x < y` are members of `A`, `P ⊆ A \ {x, y}`, and every `v ∈ V` is
+a member of `A` with `y ≤ v` and `v ∉ P`, then the omission block with offset
+`2 * ∑ P - ∑ (A.erase x)` lies in the restricted signed sumset `restrictedSignedSumset h A`. -/
+private theorem omissionBlock_subset {h : ℕ} {A P V : Finset ℤ} {x y : ℤ}
+    (hA : A.card = h + 1) (hx : x ∈ A) (hy : y ∈ A) (hxy : x < y)
+    (hP : P ⊆ (A.erase x).erase y) (hV : ∀ v ∈ V, v ∈ A ∧ y ≤ v ∧ v ∉ P) :
+    omissionBlock x y (2 * (∑ t ∈ P, t) - (∑ t ∈ A.erase x, t)) V ⊆
+      restrictedSignedSumset h A := by
+  obtain ⟨h₀, h₁, h₂⟩ := omissionTriplet hA hx hy hxy.ne hP
+  rw [omissionBlock]
+  refine union_subset ?_ (image_subset_iff.mpr ?_)
+  · exact insert_subset h₀ (insert_subset h₁ (singleton_subset_iff.mpr h₂))
+  · intro v hv
+    obtain ⟨hvA, hyv, hvP⟩ := hV v hv
+    have hvAx : v ∈ A.erase x := mem_erase.mpr ⟨(hxy.trans_le hyv).ne', hvA⟩
+    have hmem := signedOmit hA hx (insert_subset_iff.mpr ⟨hvAx, hP.trans (erase_subset _ _)⟩)
+    rw [sum_insert hvP] at hmem
+    convert hmem using 1
+    ring
+
 private theorem fibonacciStep {n : ℕ} (a : Fin (n + 5) → ℤ) (ha : StrictMono a)
     (hpos : ∀ i, 0 < a i)
     (hgrowth : a ⟨n + 2, by omega⟩ + a ⟨n + 3, by omega⟩ ≤ a (Fin.last (n + 4))) :
@@ -359,50 +379,21 @@ private theorem fibonacciStep {n : ℕ} (a : Fin (n + 5) → ℤ) (ha : StrictMo
       obtain ⟨_, hyv, _, hvb⟩ := midbounds (n + 1) hrH hv
       exact ⟨hyv, hvb (by omega)⟩) ht
   have hLo : L ⊆ restrictedSignedSumset (n + 4) A := by
-    intro t ht
-    rcases mem_union.mp ht with ht | ht
-    · obtain ⟨h₀, h₁, h₂⟩ := omissionTriplet hAcard (hmA j₀) (hmA j₁) hxy.ne (empty_subset _)
-      simp only [sum_empty, mul_zero, zero_sub] at h₀ h₁ h₂
-      simp only [mem_insert, mem_singleton] at ht
-      rcases ht with rfl | rfl | rfl
-      · exact h₀
-      · exact h₁
-      · exact h₂
-    · obtain ⟨v, hv, rfl⟩ := mem_image.mp ht
-      obtain ⟨hvA, hyv, _, _⟩ := midbounds (n + 2) le_rfl hv
-      have hmem := signedOmit hAcard (hmA j₀)
-        (singleton_subset_iff.mpr (mem_erase.mpr ⟨(hxy.trans_le hyv).ne', hvA⟩))
-      rw [sum_singleton] at hmem
-      convert hmem using 1
-      dsimp only [c]
-      ring
-  have hmAx : m ∈ A.erase x := mem_erase.mpr ⟨(hxy.trans (hyb.trans hbm)).ne', hmA j₃⟩
+    have hs := omissionBlock_subset (P := ∅) hAcard (hmA j₀) (hmA j₁) hxy (empty_subset _)
+      (fun v hv => by
+        obtain ⟨hvA, hyv, _, _⟩ := midbounds (n + 2) le_rfl hv
+        exact ⟨hvA, hyv, notMem_empty v⟩)
+    simpa only [sum_empty, mul_zero, zero_sub] using hs
   have hHi : H ⊆ restrictedSignedSumset (n + 4) A := by
-    intro t ht
-    rcases mem_union.mp ht with ht | ht
-    · have hmAxy : m ∈ (A.erase x).erase y := mem_erase.mpr ⟨(hyb.trans hbm).ne', hmAx⟩
-      obtain ⟨h₀, h₁, h₂⟩ := omissionTriplet hAcard (hmA j₀) (hmA j₁) hxy.ne
-        (singleton_subset_iff.mpr hmAxy)
-      simp only [sum_singleton] at h₀ h₁ h₂
-      have hbase : 2 * m - (∑ t ∈ A.erase x, t) = c + 2 * m := by
-        dsimp only [c]
-        ring
-      rw [hbase] at h₀ h₁ h₂
-      simp only [mem_insert, mem_singleton] at ht
-      rcases ht with rfl | rfl | rfl
-      · exact h₀
-      · exact h₁
-      · exact h₂
-    · obtain ⟨v, hv, rfl⟩ := mem_image.mp ht
-      obtain ⟨hvA, hyv, hvb, _⟩ := midbounds (n + 1) hrH hv
-      have hvm : v ≠ m := (hvb.trans_lt hbm).ne
-      have hvAx : v ∈ A.erase x := mem_erase.mpr ⟨(hxy.trans_le hyv).ne', hvA⟩
-      have hmem := signedOmit hAcard (hmA j₀) (insert_subset_iff.mpr
-        ⟨hvAx, singleton_subset_iff.mpr hmAx⟩)
-      rw [sum_insert (by simpa using hvm : v ∉ ({m} : Finset ℤ)), sum_singleton] at hmem
-      convert hmem using 1
-      dsimp only [c]
-      ring
+    have hmAxy : m ∈ (A.erase x).erase y := mem_erase.mpr ⟨(hyb.trans hbm).ne',
+      mem_erase.mpr ⟨(hxy.trans (hyb.trans hbm)).ne', hmA j₃⟩⟩
+    have hs := omissionBlock_subset hAcard (hmA j₀) (hmA j₁) hxy
+      (singleton_subset_iff.mpr hmAxy) (fun v hv => by
+        obtain ⟨hvA, hyv, hvb, _⟩ := midbounds (n + 1) hrH hv
+        exact ⟨hvA, hyv, notMem_singleton.mpr (hvb.trans_lt hbm).ne⟩)
+    convert hs using 2
+    rw [sum_singleton]
+    ring
   -- Both blocks lie strictly below the translate, even when `w = b + m`.
   have hLH : Disjoint L H := disjoint_left.mpr fun _ hl hh =>
     (not_lt_of_ge (hHbounds hh).1) (hLbounds hl).2

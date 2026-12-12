@@ -25,8 +25,7 @@ The statements are written from the textbook text recorded for targets 13 and 15
 `v1/Atlas/FourierAnalysis/targets.yaml` at commit `6191bf1ba03d204784385ef5be2472be88035b93`.
 The archived formalizations (`CesaroSummation.cesaro_L1_convergence` and
 `ApproxIdentityR.approxIdentity_tendsto_L1_norm`) rest on the sorried
-`approxIdentity_tendsto_Lp_norm`. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+`approxIdentity_tendsto_Lp_norm`.
 -/
 
 @[expose] public section

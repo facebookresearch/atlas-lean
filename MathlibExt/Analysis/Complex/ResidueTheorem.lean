@@ -58,9 +58,6 @@ Rubric-guided revision of v1 ComplexVariables target 19 (`residue_theorem` in
   `circleIntegral.integral_neg` in Mathlib's namespace and needed `maxHeartbeats 3200000`;
 * the proof depended on the false `sorry`ed lemma `diffContOnCl_piecewise_cauchy_extension`; the
   deformation to small circles is now Cauchy's theorem for cycles homologous to zero.
-
-The archived formalization and its original license/provenance remain in `v1/` (the original
-license text is `v1/LICENSE`).
 -/
 
 set_option autoImplicit false

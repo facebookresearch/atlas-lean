@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/OrderedFinitelyManyConvexLinearKourovka2Problem31.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cea0950f3d53999d6e35b28486a24ca634ca70f76119d365664e04fcc3b2fdba", "rationale": "Moved `orderableFinitelyManyConvexIsLinear` from WantedExt/GroupTheory/OrderedFinitelyManyConvexLinearKourovka2Problem31Wanted.lean when `orderableFinitelyManyConvexIsLinear_refuted` was proved, preserving their names, definitions and statements."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/SegmentVisibilityShared.lean", "disposition": "retired", "line_fingerprint": ["01415de11028", "0276bb9a718b", "08704b29bea8", "0cc324b00236", "126d8458d942", "1b60cd71feaa", "1c00cc0227fa", "21f29224bb65", "2429730e7e92", "333061d12ce0", "36f16ee59d5b", "38ef1f9abecf", "3dff840b8298", "3ed78edab8da", "3f21b0881136", "3f5dff0c43c7", "40c85dd52338", "461e47422e12", "4760236327a8", "478793b2a992", "4a81180711b5", "5188a18ba6ff", "58a97bc75ab9", "59413c5a92b4", "5c64fb226c93", "6297dd4a6236", "66fb30b825e4", "6db1e68a575f", "702949f1481a", "757dbd853845", "800fbb3610a5", "84a235aed4be", "88095e8c2dc3", "882ba4de758c", "9067bc508817", "96d5c477e7ff", "9a6c5f1876ab", "9a8756d2ef29", "a5ab7bb64d03", "ab75671b87b9", "b2c0cf5b6a69", "c718cd37645c", "cbb354b3be1a", "d922934110e5", "eede38bd326c", "f16b83036bc4", "f28184b95557", "fc44f1ee981a"], "published_sha256": "fcd34a30d823731f41c0473d91eb632a30a0db0e08e3449f198f7992652b222b", "upstream_sha256": "efdbd29a3c360d3f3101ab037ad628c1938352e661411da6d563c3574e11a713"}
-  ]
-}

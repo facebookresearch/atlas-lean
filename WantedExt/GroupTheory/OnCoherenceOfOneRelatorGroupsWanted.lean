@@ -21,21 +21,25 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-Attribution and modification notice (Apache License 2.0, Section 4):
-taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.GroupTheory.OnCoherenceOfOneRelatorGroups` — annals_on_coherence_of_one_relator_groups (manifest `manifests/problems/annals_on_coherence_of_one_relator_groups.toml`, rev 1, submitter Katerina Hristova, status active) —
-distributed under the Apache License, Version 2.0. lean-eval ships no
-`NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
-into a Batteries `theorem_wanted` (data/instance holes into
-`def_wanted`), replaced `EvalTools.Markers` with
-`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.GroupTheory.OnCoherenceOfOneRelatorGroupsWanted` namespace. Mathematical
-statements are unchanged. Source: A. Jaikin-Zapirain and M. Linton, `On the coherence of one-relator groups and their group algebras`, Annals of Math, 201 (3) 2025. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2025-201-3-OnCoherenceOfOneRelatorGroups.lean
+Attribution and modification notice (Apache License 2.0, Section 4): taken from leanprover/lean-eval
+at commit 38361be884302c7edce1908c4aef8296eb2cb27e, module
+`LeanEval.GroupTheory.OnCoherenceOfOneRelatorGroups` — annals_on_coherence_of_one_relator_groups
+(manifest `manifests/problems/annals_on_coherence_of_one_relator_groups.toml`, rev 1, submitter
+Katerina Hristova, status active) — distributed under the Apache License, Version 2.0. lean-eval
+ships no `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem into a Batteries
+`theorem_wanted` (data/instance holes into `def_wanted`), replaced `EvalTools.Markers` with
+`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules, and placed the declarations in
+the `MathlibExt.GroupTheory.OnCoherenceOfOneRelatorGroupsWanted` namespace. Mathematical statements
+are unchanged. Source: A. Jaikin-Zapirain and M. Linton, `On the coherence of one-relator groups and
+their group algebras`, Annals of Math, 201 (3) 2025. Statement taken from
+https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+AnnalsChallenge/AnnalsOfMathematics/2025-201-3-OnCoherenceOfOneRelatorGroups.lean
 -/
 module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.GroupTheory.OneRelatorGroup
 
 @[expose] public section
 
@@ -57,10 +61,6 @@ def Group.Coherent (G : Type*) [Group G] : Prop :=
 of $R$ is finitely presented as an $R$-module. -/
 def Ring.Coherent (R : Type*) [Semiring R] : Prop :=
   ∀ I : Ideal R, I.FG → Module.FinitePresentation R I
-
-/-- A group `G` is called one-relator if it has a presentation with a single relation. -/
-def Group.OneRelator.{u} (G : Type u) [Group G] : Prop :=
-  ∃ n : ℕ, ∃ rel : FreeGroup (Fin n), Nonempty (PresentedGroup {rel} ≃* G)
 
 namespace OnCoherenceOfOneRelatorGroups
 

@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.CrossProduct
 namespace WantedExt.Physics
 
 /-- Curl in the standard oriented coordinates of Euclidean three-space. -/
-public noncomputable def euclideanCurl
+@[expose] public noncomputable def euclideanCurl
     (f : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun i =>

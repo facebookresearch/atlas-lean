@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/SpherePackingDensityFourWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "edeae151418eabad8138110c9761efcee2eabeeb7c9ba878a41ac4b54b63bc42", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: Move the proved `lowerBound_dLOV2014_wanted` to MathlibExt/Geometry/SpherePackingDensityFourLowerBoundDLOV2014Wanted.lean and re-export it here.", "upstream_sha256": "e93a1c9bc9d7271152e086920ab6c99b9ef7a94cc9f203adb5ad47ea779286b6"}
-  ]
-}

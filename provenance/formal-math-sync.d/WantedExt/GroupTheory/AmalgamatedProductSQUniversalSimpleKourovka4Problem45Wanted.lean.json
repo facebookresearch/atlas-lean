@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AmalgamatedProductSQUniversalSimpleKourovka4Problem45Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd7387d4a7c3f35ff1bd8ee9fa824dc322b96d4fd554e3c94df4b91008ade634", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fa2f8d060961dd463e29572f8dd125875d27ab6fad34f1e1f1c3761c8c98b1d4"}
-  ]
-}

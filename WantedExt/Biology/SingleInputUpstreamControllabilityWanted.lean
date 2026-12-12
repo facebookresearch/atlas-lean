@@ -64,7 +64,7 @@ def nodalOutputRow {N : ℕ} {ddeg ndeg : Fin N → ℕ}
     (num : (i : Fin N) → Fin (ndeg i + 1) → ℝ)
     (i : Fin N) : Matrix (Fin 1) (Fin (ddeg i)) ℝ :=
   Matrix.of fun _ a =>
-    (if h : (a : ℕ) ≤ ndeg i then num i ⟨a, by omega⟩ else 0) -
+    (if h : (a : ℕ) ≤ ndeg i then num i ⟨a, Nat.lt_succ_of_le h⟩ else 0) -
       nodalFeedthrough ddeg ndeg num i * den i a
 
 /-- State matrix of node `i` in controller canonical form: ones on the superdiagonal

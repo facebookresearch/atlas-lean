@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/ConformalPreimageFiniteLengthWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f838a923085b797e0690822e955f697d1b7af6bdbd3f66973718f55597b25d38", "rationale": "ATLAS-side docstring edit not in formal-math: the IsRegularCurve docstring says that the curve is the image of a compact interval under a map continuous on it, so that the real line is not a regular curve in this encoding. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "83569cf14baa06735fd1530e94d8d9ace02244a12d387c6a04670d03fc8fee87"}
-  ]
-}

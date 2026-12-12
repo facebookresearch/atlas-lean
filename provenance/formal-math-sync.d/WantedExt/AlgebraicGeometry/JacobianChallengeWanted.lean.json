@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/AlgebraicGeometry/JacobianChallengeWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb14ac4e44d724b414fb2974fbd388f1ba67447dcb3429451d67603f1bb329c7", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0); docstrings restated to match the Lean statements (Atlas wiki audit, #992). Also: Re-export the cohomological genus of the smooth proper curve and use it in the Jacobian and uniformity statements.", "upstream_sha256": "0b11e40a725592e4fc8252b0a59e1083bb3794c8ca7b648fca5d5250058146ea"}
-  ]
-}

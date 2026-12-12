@@ -16,7 +16,7 @@ public import Mathlib.Geometry.Polygon.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Order.Lex
-public import WantedExt.ComputerScience.PlanarConvexHullWanted
+public import CSLibExt.Algorithms.Lean.Geometry.PlanarConvexHullShared
 
 @[expose] public section
 

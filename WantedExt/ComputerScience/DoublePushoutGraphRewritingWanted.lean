@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Digraph.LabeledDigraph
-public import WantedExt.Logic.AbstractReductionSystemWanted
+public import CSLibExt.AutomatedReasoning.AbstractReductionSystem
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 public import Mathlib.Data.Finset.Basic
 

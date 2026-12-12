@@ -39,7 +39,7 @@ namespace MathlibExt.NumberTheory.AbundantNonCoveringDivisorsErdosProblem277Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #277, https://www.erdosproblems.com/277.
-UnsolvedMath record UM-30006802 (`EP-277`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006802 (`EP-277`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A covering system with distinct moduli among the divisors `d > 1` of `n` exists exactly when some
 choice of one class `a d (mod d)` for every such `d` covers `ℤ` (extra congruences only help), so

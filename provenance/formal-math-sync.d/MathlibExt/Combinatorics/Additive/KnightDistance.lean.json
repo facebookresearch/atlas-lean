@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/KnightDistance.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c6125a8d49c30dcda432afc5157ddd78e0ff8a409c6df59533ed8d83b9da76d4", "rationale": "ATLAS moves the knight-distance definitions into MathlibExt, proves the preserved uniform box bound and exposes the bounded path witness. Also: prove the existing two-sector knight distance asymptotics using the bounded path witness, retaining the original declaration name and type. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

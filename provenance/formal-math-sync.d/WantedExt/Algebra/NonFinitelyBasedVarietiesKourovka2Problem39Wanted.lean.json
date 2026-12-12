@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/NonFinitelyBasedVarietiesKourovka2Problem39Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d143f8237e3fe68c242c85aa1b579abca2e7888ae2c88e15d0a5ca6878073c62", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/Algebra/VarietyIdentitiesShared.lean from MathlibExt/Algebra/VarietyIdentitiesSharedDefs.lean.", "upstream_sha256": "e411818f15b44c7c81d68f5251a51f80e75c3884d34c020faba259529e7aa31b"}
-  ]
-}

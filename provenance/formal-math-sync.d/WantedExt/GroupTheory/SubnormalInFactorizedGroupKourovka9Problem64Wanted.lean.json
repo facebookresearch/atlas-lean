@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SubnormalInFactorizedGroupKourovka9Problem64Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e72fac823d34d866143e87d63a382eee994ae35593d3c58a8aabebd0d2cb254d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "398c504be757749f6b1aeae2c2b4085e5523b201b94194cb59bc65e1eb89a5b8"}
-  ]
-}

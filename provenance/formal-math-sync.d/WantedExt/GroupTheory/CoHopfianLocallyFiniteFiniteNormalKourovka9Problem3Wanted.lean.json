@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CoHopfianLocallyFiniteFiniteNormalKourovka9Problem3Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "adc6fd7a61e2020073702669fd59409e24dea75592f4eb84f88ed6fd4b376edf", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "77912705d4d29331bfac3a9d2c01716aadfd80803722915959b67e105d96d65c"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/LineCompatibleSequencesErdosProblem733.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f9abb08b68ab7898da7166ece31e5ec465b237b44267a289bc2a569d0f23190", "rationale": "Moved from WantedExt/Combinatorics/LineCompatibleSequencesErdosProblem733Wanted.lean when the line-compatible sequence bound was proved, preserving the declaration names and statements. Also: The source-fidelity review on PR #8979 requested docstring edits to distinguish complete line-size profiles from the selected families in Erdős Problem 733. Also: Restore the docstring of lineCompatibleCountSubexponential_holds verbatim from the wanted file. Also: Akiezun's scope review requested that the module and declaration docstrings identify the all-determined-lines reading of Erdős Problem 733. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

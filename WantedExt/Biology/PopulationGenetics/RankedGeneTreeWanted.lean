@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeCost
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbabilityRoot
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIff
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeIntervalMassEqSpectral
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -61,18 +62,6 @@ theorem_wanted totalRate_strictAnti (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
     StrictAnti fun j : Fin (m + 1) => totalRate (epoch S e).1 G (q + j.val)
 
-/-- Let $e<n-2$ be a finite epoch with populations $P$ and
-duration $t=a_{e+1}-a_e$. Assume $q+m<n$ and every lineage block after $q+m$ prescribed
-mergers lies in some member of $P$. With $r_j=\operatorname{totalRate}(P,G,q+j)$, Theorem 3
-identifies the ordered waiting-time integral, including final survival, with the spectral sum:
-
-$$I_P(q,m,t)=\sum_{j=0}^m \frac{\exp(-r_jt)}{\prod_{0\le k\le m,\ k\ne j}(r_k-r_j)}.$$
-
-$m=0$ gives ordinary survival, with denominator one. -/
-theorem_wanted intervalMass_eq_spectral (S : DatedTree n) (G : RankedHistory n)
-    (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
-    intervalMass (epoch S e).1 G q m (epoch S e).2 = spectral (epoch S e).1 G q m (epoch S e).2
-
 /-- For a dated tree and prescribed history on the same $n\ge2$
 leaves, the sum of the final spectral-table entries divided by their root history counts equals
 $P(G\mid S)$, independently defined by the ordered waiting-time integrals. -/
@@ -92,7 +81,8 @@ the branchwise multispecies-coalescent probability of $U$ is
 $\sum_{G:H(G)=U}P(G\mid S)$, summing ranked path probabilities over histories that forget to
 exactly $U$ (Remark 6). An unrealized family has an empty sum. -/
 theorem_wanted unranked_eq_sum (S : DatedTree n) (hn : 2 ≤ n) (U : Finset (Finset (Fin n))) :
-    geneTreeProb (S.toSpeciesTree (by omega)) (· = U) = ∑ G ∈ rankings n U, rankedProbability S G
+    geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn)) (· = U) =
+      ∑ G ∈ rankings n U, rankedProbability S G
 
 /-- For `n ≥ 2` and `H = topology G`, the pair-merger histories whose clade set is `H`
 correspond bijectively to the linear extensions of its nonsingleton clades under inclusion.
@@ -122,6 +112,7 @@ theorem_wanted unranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C 
     ∀ (n : ℕ) (hn : 2 ≤ n) (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * (rankings n (topology G)).card * n ^ 5) 0 (Cost.input S G) =
         some mem ∧
-      mem 0 = geneTreeProb (S.toSpeciesTree (by omega)) (· = topology G)
+      mem 0 = geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn))
+        (· = topology G)
 
 end Domains.Biology.PopulationGenetics.RankedGeneTree

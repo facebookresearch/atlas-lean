@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/HarmonicBlockDenominatorDropErdosProblem290Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3e0b28dba9c981c892d6cf8e54e956caec11a44ff191c63d32885b64dc75b63", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "845f79111c525c8e81d5400fc7ef2213799af0319c392a2f38c4fbd4bceb4390"}
-  ]
-}

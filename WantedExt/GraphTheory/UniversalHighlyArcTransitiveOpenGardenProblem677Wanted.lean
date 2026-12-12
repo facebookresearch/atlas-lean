@@ -18,6 +18,7 @@ highly arc transitive digraph which is universal?
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Digraph.HighlyArcTransitive
 public import Mathlib.Algebra.Group.Nat.Even
 public import Mathlib.Combinatorics.Digraph.Basic
 
@@ -47,21 +48,6 @@ as reachability is an equivalence relation. Locally finite: finitely many out- a
 every vertex. As in DeVos-Mohar-Šámal, the digraph has no isolated vertices; together with `Nonempty
 V` this excludes the arcless digraphs, which would satisfy the other conditions vacuously.
 -/
-
-/-- `(x 0, …, x s)` is an `s`-arc of `D` (the source page's definition): `x i → x (i + 1)` is an
-arc for each `i < s`, and `x (i - 1) ≠ x (i + 1)` for each `1 ≤ i ≤ s - 1`. -/
-def IsSArc {V : Type} (D : Digraph V) (s : ℕ) (x : ℕ → V) : Prop :=
-  (∀ i < s, D.Adj (x i) (x (i + 1))) ∧ ∀ i, i + 2 ≤ s → x i ≠ x (i + 2)
-
-/-- `σ` is an automorphism of `D`. -/
-def IsAutomorphism {V : Type} (D : Digraph V) (σ : V ≃ V) : Prop :=
-  ∀ u v, D.Adj (σ u) (σ v) ↔ D.Adj u v
-
-/-- `D` is highly arc transitive: for every `s ≥ 0` its automorphism group acts transitively on its
-`s`-arcs (for `s = 0`: on its vertices). -/
-def IsHighlyArcTransitive {V : Type} (D : Digraph V) : Prop :=
-  ∀ (s : ℕ) (x y : ℕ → V), IsSArc D s x → IsSArc D s y →
-    ∃ σ : V ≃ V, IsAutomorphism D σ ∧ ∀ i ≤ s, σ (x i) = y i
 
 /-- The `j`-th arc used by the sequence `v` when arcs are traversed alternately forwards and
 backwards, starting forwards when `b = true`: `v j → v (j + 1)` if `j` is even and `b = true`, or

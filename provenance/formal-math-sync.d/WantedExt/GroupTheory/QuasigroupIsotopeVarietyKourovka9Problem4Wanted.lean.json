@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/QuasigroupIsotopeVarietyKourovka9Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "653ec8b0112a57ec85fa8d4ebf9c3c859eba0f34645a02bf46376cb2a131ed55", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "20fdd5ffeb126bb4407aaccfa90177e39b097b19f1329d1796775309405d7731"}
-  ]
-}

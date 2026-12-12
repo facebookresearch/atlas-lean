@@ -185,19 +185,8 @@ private theorem tendstoInMeasure_comp_prodMk_seq {E G F : Type*} [PseudoMetricSp
     [PseudoMetricSpace G] [PseudoMetricSpace F] {U : ι → Ω → E} {c : ι → G} {u₀ : E} {θ : G}
     {f : E × G → F} (hf : ContinuousAt f (u₀, θ)) (hU : TendstoInMeasure μ U l (fun _ ↦ u₀))
     (hc : Tendsto c l (𝓝 θ)) :
-    TendstoInMeasure μ (fun n ω ↦ f (U n ω, c n)) l (fun _ ↦ f (u₀, θ)) := by
-  rw [tendstoInMeasure_iff_dist] at hU ⊢
-  intro ε hε
-  obtain ⟨δ, hδ, hδε⟩ := Metric.continuousAt_iff.1 hf ε hε
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hU δ hδ)
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
-  filter_upwards [hc (Metric.ball_mem_nhds θ hδ)] with n hn
-  refine measure_mono fun ω hω ↦ ?_
-  simp only [Set.mem_ofPred_eq] at hω ⊢
-  by_contra h
-  refine (hδε ?_).not_ge hω
-  rw [Prod.dist_eq, max_lt_iff]
-  exact ⟨not_le.1 h, hn⟩
+    TendstoInMeasure μ (fun n ω ↦ f (U n ω, c n)) l (fun _ ↦ f (u₀, θ)) :=
+  (hU.prodMk_of_tendsto hc).comp_const_of_continuousAt hf
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [SecondCountableTopology E]
   [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]

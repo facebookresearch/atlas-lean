@@ -41,14 +41,20 @@ namespace MathlibExt.NumberTheory.ErdosProblem419Wanted
 `ErdosProblems/419.lean` (`theorem erdos_419`) and checked against
 erdosproblems.com/419. `σ` is Mathlib's divisor-sum notation;
 `MapClusterPt` is Mathlib's. The upstream answer wrapper is dropped.
-Status: resolved true (limit points are exactly `{1} ∪ {1 + 1/k}`,
-per erdosproblems.com/419; the formal proof is linked from the FC file). -/
+Status: the Erdős Problems record (page read 10 December 2026, in a stored copy of 28 November 2026)
+reports that $1$ and the numbers $1 + 1/k$ for $k \ge 1$ are the only limit points; see the
+docstring of `conjecture_holds`. -/
 
 /-- The factorial divisor-count ratio. -/
 noncomputable def factorialDivisorRatio (n : ℕ) : ℝ :=
   (σ 0 (n + 1).factorial : ℝ) / (σ 0 n.factorial : ℝ)
 
-/-- Attained ratio values. -/
+/-- The set $\{1\} \cup \{1 + 1/k : k \ge 1\}$. The Erdős Problems record for Problem 419 asks for
+"the set of limit points of $\frac{\tau((n+1)!)}{\tau(n!)}$" and records that Erdős and Graham noted
+these limit points, and that "Mehtaab Sawhney has shared the following simple argument that proves
+that the above limit points are in fact the only ones", adding that this "had already been proved,
+with essentially the same argument, by Erdős, Graham, Ivić, and Pomerance [EGIP96]"
+(erdosproblems.com/419, page read 10 December 2026, in a stored copy of 28 November 2026). -/
 def limitPointSet : Set ℝ :=
   {1} ∪ {x | ∃ k : ℕ, 1 ≤ k ∧ x = 1 + 1 / (k : ℝ)}
 
@@ -57,14 +63,16 @@ def conjecture : Prop :=
   {x : ℝ | MapClusterPt x atTop factorialDivisorRatio} = limitPointSet
 
 /--
-Resolved true: Holds. Erdos-Graham-Ivic-Pomerance (1996), with the same argument by Sawhney on
-the registry page, show the limit points of tau((n+1)!)/tau(n!) are exactly {1} together with
-{1+1/k : k>=1}. MapClusterPt over the sequence is the limit-point notion. 2 = 1+1/1 is attained
-at every prime n+1, and 1 is the limit of 1+1/k. Identical to upstream, which links a Lean
-proof. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. Source: Erdos Problems #419, https://www.erdosproblems.com/419; P. Erdos, S. W.
-Graham, A. Ivic, C. Pomerance, On the number of divisors of n! (1996), 337-355,
-https://www.erdosproblems.com/latex/419; formal-conjectures erdos_419,
+**Limit points of $\tau((n+1)!)/\tau(n!)$.**
+
+The statement that, with $\tau(n)$ the number of divisors of $n$, the limit points of
+$\tau((n+1)!)/\tau(n!)$ are exactly $1$ and the numbers $1 + 1/k$ for $k \ge 1$. The Erdős Problems
+record for Problem 419 records that "Mehtaab Sawhney has shared the following simple argument that
+proves that the above limit points are in fact the only ones", adding that this "had already been
+proved, with essentially the same argument, by Erdős, Graham, Ivić, and Pomerance [EGIP96]"
+(erdosproblems.com/419, page read 10 December 2026, in a stored copy of 28 November 2026).
+
+Source: Erdos Problems #419, https://www.erdosproblems.com/419; formal-conjectures erdos_419,
 https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/419.lean.
 Moved from `OpenConjectures/NumberTheory/ErdosProblem419`.
 -/

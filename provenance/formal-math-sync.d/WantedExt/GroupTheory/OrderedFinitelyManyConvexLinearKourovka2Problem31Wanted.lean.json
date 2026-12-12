@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/OrderedFinitelyManyConvexLinearKourovka2Problem31Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "90fff56e746a7d3b948e6317b8624b8444e08fb5d6934d621e27128dbe80d620", "rationale": "Docstrings restated to claim only what the Lean definitions and statements say (#10070); the Lean statements are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `orderableFinitelyManyConvexIsLinear_refuted` to MathlibExt/GroupTheory/OrderedFinitelyManyConvexLinearKourovka2Problem31.lean and re-export it here.", "upstream_sha256": "15f1b1db56ecfefd1e9dfcd95bcbfad997c15e3cf54e8ee335e9d9af17cecd85"}
-  ]
-}

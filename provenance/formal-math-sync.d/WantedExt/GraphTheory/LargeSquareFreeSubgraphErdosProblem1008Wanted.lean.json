@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/LargeSquareFreeSubgraphErdosProblem1008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "388b67fbffa7d974dbec0c525b49cc661e85a783df80effd93b98ab8d5e0a87f", "rationale": "Re-export the original predicate and the proved four-cycle-free subgraph theorem from MathlibExt.", "upstream_sha256": "44b79dcc48f2206696932af4c2621be8d49b8d45c153ce507803af8d62e604e6"}
-  ]
-}

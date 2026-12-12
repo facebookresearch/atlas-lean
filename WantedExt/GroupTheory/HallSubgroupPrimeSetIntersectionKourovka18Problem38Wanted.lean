@@ -17,6 +17,7 @@ E_{π₂} ⊆ E_{π₁ ∩ π₂}` hold for arbitrary sets of primes `π₁` and
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.GroupTheory.HallSubgroupPrimeSetIntersectionPiNumber
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.GroupTheory.Index
 
@@ -32,11 +33,6 @@ record UM-00701467 (`KOU-18.38`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 A Hall `π`-subgroup has order whose prime divisors lie in `π` and index with no prime divisor in
 `π`; sets of primes are subsets of `ℕ` (non-primes in them are ignored).
 -/
-
-/-- **π-numbers.** Let $\pi$ be a set of natural numbers. A natural number $n$ is a $\pi$-number
-when every prime divisor of $n$ lies in $\pi$. -/
-def IsPiNumber (π : Set ℕ) (n : ℕ) : Prop :=
-  ∀ p : ℕ, p.Prime → p ∣ n → p ∈ π
 
 /-- **Hall π-subgroups.** Let $\pi$ be a set of natural numbers and let $H$ be a subgroup of a
 group $G$. Then $H$ is a Hall $\pi$-subgroup when its order $|H|$ is a $\pi$-number and no prime

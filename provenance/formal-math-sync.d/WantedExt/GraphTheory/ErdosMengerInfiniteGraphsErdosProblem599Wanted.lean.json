@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/ErdosMengerInfiniteGraphsErdosProblem599Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3c4c7fd7079bb857a6a1de7752459db80a664ac94f7526e24bf0de6cbe002d7a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f6ce030846c651d334140fbd797891e8d89d21dd95ac4b2db14fd37ef588c433"}
-  ]
-}

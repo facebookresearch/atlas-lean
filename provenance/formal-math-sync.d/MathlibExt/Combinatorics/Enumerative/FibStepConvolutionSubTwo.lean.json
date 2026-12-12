@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionSubTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd42a43f977e203998ae7637948081888eb711d28892018fe620afeb8574ff55", "rationale": "Move and prove sum_fibStep_mul_sub_two from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean, preserving its statement and docstring and re-exporting it from the shim. Also: Use the standard product-coefficient expansion instead of reducing composition-product sums to pairs. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

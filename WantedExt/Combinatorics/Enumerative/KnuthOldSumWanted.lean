@@ -13,8 +13,10 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
+public import MathlibExt.Combinatorics.Enumerative.OddIndexGammaBinomial
 public import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPolynomial
 public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialConvolution
+public import MathlibExt.Combinatorics.Enumerative.AlternatingGammaBinomialConvolution
 public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.BinomialPolynomialRescale
 public import MathlibExt.Combinatorics.Enumerative.AlternatingWeightedCentralBinomialSum
@@ -38,6 +40,7 @@ public import MathlibExt.Combinatorics.Enumerative.KnuthTwoParameterGammaBinomia
 public import MathlibExt.Combinatorics.Enumerative.KnuthReciprocalGammaBinomialTransform
 public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformOddLeft
 public import MathlibExt.Combinatorics.Enumerative.ShiftedCentralBinomialTransform
+public import MathlibExt.Combinatorics.Enumerative.ReciprocalBinomialPolynomial
 
 /-!
 # Knuth's old sum, generalizations and related sums
@@ -76,32 +79,6 @@ public theorem gammaBinom_zero_right (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0
 /-! ## Knuth's old sum and its generalizations -/
 
 /-! ## Complements of Knuth's old sum -/
-
-/-- **Alternating convolution of generalized central binomial coefficients.** For every
-natural number $n$ and every real $v > -1$, the sum
-
-$$
-\sum_{k=0}^{n} (-1)^k \binom{n}{k} \binom{2k+v}{(2k+v)/2} \binom{2n-2k+v}{(2n-2k+v)/2}
-\binom{n+v}{(2k+v)/2}^{-1}
-$$
-
-equals $2^n \binom{n}{n/2} \binom{v}{v/2} \binom{(n+v)/2}{v/2}^{-1}$ when $n$ is even and $0$
-when $n$ is odd. Here $\binom{n}{k}$ and $\binom{n}{n/2}$ are ordinary binomial coefficients and
-otherwise $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex numbers $a, b$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 5 (`integers-2026-A19-thm-5`). -/
-public theorem_wanted sum_neg_one_pow_choose_gammaBinom_complement (n : ℕ) (v : ℝ)
-    (hv : -1 < v) :
-    ∑ k ∈ range (n + 1),
-        (-1 : ℂ) ^ k * (n.choose k : ℂ) * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-          gammaBinom (2 * n - 2 * k + v) ((2 * n - 2 * k + v) / 2) *
-          (gammaBinom (n + v) ((2 * k + v) / 2))⁻¹ =
-      if Even n then
-        2 ^ n * (n.choose (n / 2) : ℂ) * gammaBinom v (v / 2) *
-          (gammaBinom ((n + v) / 2) (v / 2))⁻¹
-      else 0
 
 /-! ## Identities attached to a polynomial identity
 `∑_{k=s}^n f(k) (1+t)^{p(k)} = ∑_{k=m}^r g(k) t^{q(k)}` (equation (28)) -/
@@ -142,30 +119,6 @@ public theorem_wanted sum_gammaBinom_shift_of_binomial_poly_identity' (s n m r :
             (gammaBinom (u + v) ((2 * p k + v) / 2))⁻¹
 
 /-! ## Polynomial identities -/
-
-/-- **Polynomial identity for reciprocal generalized binomial coefficients.** For every natural
-number $n$ and all complex numbers $u, v, x$ with $\operatorname{Re} u > -1$ and
-$\operatorname{Re} v > -1$,
-
-$$
-\sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k} \binom{k+u+v+1}{u+1}^{-1} (1-x)^{n-k}
-= \frac{u+1}{v+1} \sum_{k=0}^{n} (-1)^{k} \binom{n}{k} \binom{k+u+v+1}{v+1}^{-1} x^{n-k},
-$$
-
-where $\binom{n}{k}$ is the ordinary binomial coefficient and otherwise
-$\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex numbers $a, b$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 12 (`integers-2026-A19-thm-12`). -/
-public theorem_wanted sum_inv_gammaBinom_one_sub_pow (n : ℕ) (u v x : ℂ) (hu : -1 < u.re)
-    (hv : -1 < v.re) :
-    ∑ k ∈ range (n + 1),
-        (-1) ^ (n - k) * (n.choose k : ℂ) * (gammaBinom (k + u + v + 1) (u + 1))⁻¹ *
-          (1 - x) ^ (n - k) =
-      (u + 1) / (v + 1) *
-        ∑ k ∈ range (n + 1),
-          (-1) ^ k * (n.choose k : ℂ) * (gammaBinom (k + u + v + 1) (v + 1))⁻¹ * x ^ (n - k)
 
 /-- **A two-parameter polynomial identity for generalized central binomial coefficients.**
 Write $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ for the generalized binomial
@@ -262,32 +215,6 @@ public theorem_wanted sum_choose_two_mul_gammaBinom_even (n : ℕ) (v : ℝ) (hv
       ∑ k ∈ range (n / 2 + 1),
         (n.choose (2 * k) : ℂ) * 2 ^ (2 * n - 2 * k) * ((2 * k).choose k : ℂ) *
           gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom ((4 * k + v) / 2) k)⁻¹
-
-/-- **Odd-index identity for generalized central binomial coefficients.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
-For every natural number $n$ and every real $v > -1$,
-$$
-\sum_{k=1}^{n} \binom{2n}{2k-1} \binom{2(n-k+1)}{n-k+1} \binom{2k-1+v}{(2k-1+v)/2}
-\binom{(2n+v+1)/2}{n-k+1}^{-1}
-= \sum_{k=1}^{\lceil n/2 \rceil} \binom{n}{2k-1} 2^{2n+1-2k} \binom{2k}{k}
-\binom{2k-1+v}{(2k-1+v)/2} \binom{(4k+v-1)/2}{k}^{-1}.
-$$
-
-This is equation (57) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 19 (`integers-2026-A19-thm-19`). -/
-public theorem_wanted sum_choose_two_mul_sub_one_gammaBinom_odd (n : ℕ) (v : ℝ)
-    (hv : -1 < v) :
-    ∑ k ∈ Icc 1 n,
-        ((2 * n).choose (2 * k - 1) : ℂ) * ((2 * (n - k + 1)).choose (n - k + 1) : ℂ) *
-          gammaBinom (2 * k - 1 + v) ((2 * k - 1 + v) / 2) *
-          (gammaBinom ((2 * n + v + 1) / 2) ((n : ℂ) - k + 1))⁻¹ =
-      ∑ k ∈ Icc 1 ((n + 1) / 2),
-        (n.choose (2 * k - 1) : ℂ) * 2 ^ (2 * n + 1 - 2 * k) * ((2 * k).choose k : ℂ) *
-          gammaBinom (2 * k - 1 + v) ((2 * k - 1 + v) / 2) *
-          (gammaBinom ((4 * k + v - 1) / 2) k)⁻¹
 
 /-- **Waring-type sum of generalized central binomial coefficients.** Write
 $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ for the generalized binomial

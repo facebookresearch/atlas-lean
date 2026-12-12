@@ -98,6 +98,41 @@ lemma affineInt_mem_interval (a b : Int) (t : unitInterval) :
     have hbaR : (b : Real) <= a := by exact_mod_cast hba
     constructor <;> nlinarith [t.2.1, t.2.2]
 
+/-- If `t (b₀ - a₀) + a₀ = u (d₀ - c₀) + c₀` and `t (b₁ - a₁) + a₁ = u (d₁ - c₁) + c₁`
+for integers `aₖ, bₖ, cₖ, dₖ` and `t u ∈ [0, 1]`, then the integer intervals with endpoints
+`aₖ, bₖ` and `cₖ, dₖ` overlap for `k = 0, 1`, and so do those with endpoints `a₀ + a₁, b₀ + b₁`
+and `c₀ + c₁, d₀ + d₁`. -/
+private lemma affineInt_intervals_overlap (a0 a1 b0 b1 c0 c1 d0 d1 : Int) (t u : unitInterval)
+    (h0 : (t : Real) * ((b0 : Real) - (a0 : Real)) + (a0 : Real) =
+      (u : Real) * ((d0 : Real) - (c0 : Real)) + (c0 : Real))
+    (h1 : (t : Real) * ((b1 : Real) - (a1 : Real)) + (a1 : Real) =
+      (u : Real) * ((d1 : Real) - (c1 : Real)) + (c1 : Real)) :
+    min a0 b0 <= max c0 d0 ∧ min c0 d0 <= max a0 b0 ∧
+      min a1 b1 <= max c1 d1 ∧ min c1 d1 <= max a1 b1 ∧
+      min (a0 + a1) (b0 + b1) <= max (c0 + c1) (d0 + d1) ∧
+      min (c0 + c1) (d0 + d1) <= max (a0 + a1) (b0 + b1) := by
+  have overlap : ∀ a b c d : Int,
+      (t : Real) * ((b : Real) - (a : Real)) + (a : Real) =
+        (u : Real) * ((d : Real) - (c : Real)) + (c : Real) →
+      min a b <= max c d ∧ min c d <= max a b := by
+    intro a b c d h
+    have hab := affineInt_mem_interval a b t
+    have hcd := affineInt_mem_interval c d u
+    constructor
+    · exact_mod_cast hab.1.trans (h.trans_le hcd.2)
+    · exact_mod_cast hcd.1.trans (h.symm.trans_le hab.2)
+  have hseq :
+      (t : Real) * (((b0 + b1 : Int) : Real) - ((a0 + a1 : Int) : Real)) +
+          ((a0 + a1 : Int) : Real) =
+        (u : Real) * (((d0 + d1 : Int) : Real) - ((c0 + c1 : Int) : Real)) +
+          ((c0 + c1 : Int) : Real) := by
+    push_cast
+    linarith
+  exact ⟨(overlap a0 b0 c0 d0 h0).1, (overlap a0 b0 c0 d0 h0).2,
+    (overlap a1 b1 c1 d1 h1).1, (overlap a1 b1 c1 d1 h1).2,
+    (overlap (a0 + a1) (b0 + b1) (c0 + c1) (d0 + d1) hseq).1,
+    (overlap (a0 + a1) (b0 + b1) (c0 + c1) (d0 + d1) hseq).2⟩
+
 /-- Two canonical triangular segments `[x, x + triangularStep i]` and `[z, z + triangularStep j]`
 that share a point share an endpoint. -/
 lemma triangularCanonicalSegments_commonEndpoint
@@ -129,41 +164,8 @@ lemma triangularCanonicalSegments_commonEndpoint
     dsimp [y, w]
     simpa only [Pi.add_apply, Int.cast_add, add_sub_cancel_left,
       add_comm] using him
-  have hx0 := affineInt_mem_interval (x 0) (y 0) t
-  have hz0 := affineInt_mem_interval (z 0) (w 0) u
-  have hx1 := affineInt_mem_interval (x 1) (y 1) t
-  have hz1 := affineInt_mem_interval (z 1) (w 1) u
-  have hxs := affineInt_mem_interval (x 0 + x 1) (y 0 + y 1) t
-  have hzs := affineInt_mem_interval (z 0 + z 1) (w 0 + w 1) u
-  have hseq :
-      (t : Real) * (((y 0 + y 1 : Int) : Real) -
-          ((x 0 + x 1 : Int) : Real)) + ((x 0 + x 1 : Int) : Real) =
-        (u : Real) * (((w 0 + w 1 : Int) : Real) -
-          ((z 0 + z 1 : Int) : Real)) + ((z 0 + z 1 : Int) : Real) := by
-    push_cast
-    linarith
-  have h00R : ((min (x 0) (y 0) : Int) : Real) <=
-      ((max (z 0) (w 0) : Int) : Real) := hx0.1.trans (h0eq.trans_le hz0.2)
-  have h01R : ((min (z 0) (w 0) : Int) : Real) <=
-      ((max (x 0) (y 0) : Int) : Real) := hz0.1.trans (h0eq.symm.trans_le hx0.2)
-  have h10R : ((min (x 1) (y 1) : Int) : Real) <=
-      ((max (z 1) (w 1) : Int) : Real) := hx1.1.trans (h1eq.trans_le hz1.2)
-  have h11R : ((min (z 1) (w 1) : Int) : Real) <=
-      ((max (x 1) (y 1) : Int) : Real) := hz1.1.trans (h1eq.symm.trans_le hx1.2)
-  have hs0R : ((min (x 0 + x 1) (y 0 + y 1) : Int) : Real) <=
-      ((max (z 0 + z 1) (w 0 + w 1) : Int) : Real) :=
-    hxs.1.trans (hseq.trans_le hzs.2)
-  have hs1R : ((min (z 0 + z 1) (w 0 + w 1) : Int) : Real) <=
-      ((max (x 0 + x 1) (y 0 + y 1) : Int) : Real) :=
-    hzs.1.trans (hseq.symm.trans_le hxs.2)
-  have h00 : min (x 0) (y 0) <= max (z 0) (w 0) := by exact_mod_cast h00R
-  have h01 : min (z 0) (w 0) <= max (x 0) (y 0) := by exact_mod_cast h01R
-  have h10 : min (x 1) (y 1) <= max (z 1) (w 1) := by exact_mod_cast h10R
-  have h11 : min (z 1) (w 1) <= max (x 1) (y 1) := by exact_mod_cast h11R
-  have hs0 : min (x 0 + x 1) (y 0 + y 1) <=
-      max (z 0 + z 1) (w 0 + w 1) := by exact_mod_cast hs0R
-  have hs1 : min (z 0 + z 1) (w 0 + w 1) <=
-      max (x 0 + x 1) (y 0 + y 1) := by exact_mod_cast hs1R
+  obtain ⟨h00, h01, h10, h11, hs0, hs1⟩ :=
+    affineInt_intervals_overlap (x 0) (x 1) (y 0) (y 1) (z 0) (z 1) (w 0) (w 1) t u h0eq h1eq
   dsimp [y, w] at h00 h01 h10 h11 hs0 hs1
   have hxHead : Matrix.vecHead x = x 0 := rfl
   have hxTail : Matrix.vecHead (Matrix.vecTail x) = x 1 := rfl
@@ -249,6 +251,32 @@ lemma triangularNeighborSegments_inter_eq
     | linarith [him, show (u : Real) = 0 by simpa using congrArg Subtype.val hre]
     | linarith [hre, him, t.2.1, u.2.1]
 
+/-- Let `φ : V → ℂ`, `s(a, b) = s(x, y)`, and `s(c, d) = s(z, w)`. Suppose `p` lies on both
+`[φ x, φ y]` and `[φ z, φ w]`. If membership of this same `p` in both `[φ a, φ b]` and
+`[φ c, φ d]` implies that one of `a, b` equals one of `c, d`, then `s(x, y)` and `s(z, w)` share
+an endpoint. -/
+private lemma commonEndpoint_of_mem_reoriented_segments {V : Type*} (φ : V → Complex)
+    {a b c d x y z w : V} (hab : s(a, b) = s(x, y)) (hcd : s(c, d) = s(z, w)) {p : Complex}
+    (hp : p ∈ Set.range (Path.segment (φ x) (φ y)))
+    (hq : p ∈ Set.range (Path.segment (φ z) (φ w)))
+    (hcanon : p ∈ Set.range (Path.segment (φ a) (φ b)) →
+      p ∈ Set.range (Path.segment (φ c) (φ d)) → a = c ∨ a = d ∨ b = c ∨ b = d) :
+    ∃ v, (v = x ∨ v = y) ∧ (v = z ∨ v = w) := by
+  have reorient : ∀ {a b x y : V}, s(a, b) = s(x, y) →
+      p ∈ Set.range (Path.segment (φ x) (φ y)) → p ∈ Set.range (Path.segment (φ a) (φ b)) := by
+    intro a b x y h hp
+    rcases Sym2.eq_iff.mp h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact hp
+    · rw [Path.range_segment, segment_symm]
+      simpa only [Path.range_segment] using hp
+  have endpoint : ∀ {a b x y v : V}, s(a, b) = s(x, y) → (v = a ∨ v = b) → v = x ∨ v = y :=
+    fun h hv => Sym2.mem_iff.mp (h ▸ Sym2.mem_iff.mpr hv)
+  rcases hcanon (reorient hab hp) (reorient hcd hq) with h | h | h | h
+  · exact ⟨a, endpoint hab (Or.inl rfl), endpoint hcd (Or.inl h)⟩
+  · exact ⟨a, endpoint hab (Or.inl rfl), endpoint hcd (Or.inr h)⟩
+  · exact ⟨b, endpoint hab (Or.inr rfl), endpoint hcd (Or.inl h)⟩
+  · exact ⟨b, endpoint hab (Or.inr rfl), endpoint hcd (Or.inr h)⟩
+
 private lemma triangularEdges_commonEndpoint_of_intersection
     {x y z w : Site 2}
     (hxy : triangularGraph.Adj x y) (hzw : triangularGraph.Adj z w)
@@ -268,79 +296,9 @@ private lemma triangularEdges_commonEndpoint_of_intersection
     have h := congrArg Subtype.val
       (triangularEdgeChartEquiv.apply_symm_apply ezw)
     exact h
-  rw [triangularIndexedEdge, Sym2.eq_iff] at ha hb
-  have hp0 : p ∈ Set.range
-      (Path.segment (triangularPlaneVertex x) (triangularPlaneVertex y)) := hp
-  have hq0 : p ∈ Set.range
-      (Path.segment (triangularPlaneVertex z) (triangularPlaneVertex w)) := hq
-  rcases ha with ha | ha
-  · have hp' : p ∈ Set.range (Path.segment
-    (triangularPlaneVertex a.1)
-        (triangularPlaneVertex (a.1 + triangularStep a.2))) := by
-      rw [ha.2, ha.1]
-      exact hp0
-    rcases hb with hb | hb
-    · have hq' : p ∈ Set.range (Path.segment
-          (triangularPlaneVertex b.1)
-          (triangularPlaneVertex (b.1 + triangularStep b.2))) := by
-        rw [hb.2, hb.1]
-        exact hq0
-      rcases triangularCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq'
-        with h | h | h | h
-      · exact ⟨a.1, Or.inl ha.1, Or.inl (h.trans hb.1)⟩
-      · exact ⟨a.1, Or.inl ha.1, Or.inr (h.trans hb.2)⟩
-      · exact ⟨a.1 + triangularStep a.2, Or.inr ha.2,
-          Or.inl (h.trans hb.1)⟩
-      · exact ⟨a.1 + triangularStep a.2, Or.inr ha.2,
-          Or.inr (h.trans hb.2)⟩
-    · have hqRev := mem_range_triangularSegment_symm z w hq0
-      have hq' : p ∈ Set.range (Path.segment
-          (triangularPlaneVertex b.1)
-          (triangularPlaneVertex (b.1 + triangularStep b.2))) := by
-        rw [hb.2, hb.1]
-        exact hqRev
-      rcases triangularCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq'
-        with h | h | h | h
-      · exact ⟨a.1, Or.inl ha.1, Or.inr (h.trans hb.1)⟩
-      · exact ⟨a.1, Or.inl ha.1, Or.inl (h.trans hb.2)⟩
-      · exact ⟨a.1 + triangularStep a.2, Or.inr ha.2,
-          Or.inr (h.trans hb.1)⟩
-      · exact ⟨a.1 + triangularStep a.2, Or.inr ha.2,
-          Or.inl (h.trans hb.2)⟩
-  · have hpRev := mem_range_triangularSegment_symm x y hp0
-    have hp' : p ∈ Set.range (Path.segment
-        (triangularPlaneVertex a.1)
-        (triangularPlaneVertex (a.1 + triangularStep a.2))) := by
-      rw [ha.2, ha.1]
-      exact hpRev
-    rcases hb with hb | hb
-    · have hq' : p ∈ Set.range (Path.segment
-          (triangularPlaneVertex b.1)
-          (triangularPlaneVertex (b.1 + triangularStep b.2))) := by
-        rw [hb.2, hb.1]
-        exact hq0
-      rcases triangularCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq'
-        with h | h | h | h
-      · exact ⟨a.1, Or.inr ha.1, Or.inl (h.trans hb.1)⟩
-      · exact ⟨a.1, Or.inr ha.1, Or.inr (h.trans hb.2)⟩
-      · exact ⟨a.1 + triangularStep a.2, Or.inl ha.2,
-          Or.inl (h.trans hb.1)⟩
-      · exact ⟨a.1 + triangularStep a.2, Or.inl ha.2,
-          Or.inr (h.trans hb.2)⟩
-    · have hqRev := mem_range_triangularSegment_symm z w hq0
-      have hq' : p ∈ Set.range (Path.segment
-          (triangularPlaneVertex b.1)
-          (triangularPlaneVertex (b.1 + triangularStep b.2))) := by
-        rw [hb.2, hb.1]
-        exact hqRev
-      rcases triangularCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq'
-        with h | h | h | h
-      · exact ⟨a.1, Or.inr ha.1, Or.inr (h.trans hb.1)⟩
-      · exact ⟨a.1, Or.inr ha.1, Or.inl (h.trans hb.2)⟩
-      · exact ⟨a.1 + triangularStep a.2, Or.inl ha.2,
-          Or.inr (h.trans hb.1)⟩
-      · exact ⟨a.1 + triangularStep a.2, Or.inl ha.2,
-          Or.inl (h.trans hb.2)⟩
+  rw [triangularIndexedEdge] at ha hb
+  exact commonEndpoint_of_mem_reoriented_segments triangularPlaneVertex ha hb hp hq
+    (triangularCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p)
 
 /-- Two distinct straight triangular edges meet only at a common endpoint. -/
 lemma triangularStraightEdgeIntersection :
@@ -497,87 +455,11 @@ lemma hexagonalCanonicalSegments_commonEndpoint
           (hexagonalPlaneVertex d) u).im := by
         exact congrArg (fun r : Real => 3 * r) him
       _ = _ := hexagonalSegment_im_scaled c d u
-  have ha0 := affineInt_mem_interval
-    (hexagonalScaledCoordinate a 0) (hexagonalScaledCoordinate b 0) t
-  have hc0 := affineInt_mem_interval
-    (hexagonalScaledCoordinate c 0) (hexagonalScaledCoordinate d 0) u
-  have ha1 := affineInt_mem_interval
-    (hexagonalScaledCoordinate a 1) (hexagonalScaledCoordinate b 1) t
-  have hc1 := affineInt_mem_interval
-    (hexagonalScaledCoordinate c 1) (hexagonalScaledCoordinate d 1) u
-  have has := affineInt_mem_interval
-    (hexagonalScaledCoordinate a 0 + hexagonalScaledCoordinate a 1)
-    (hexagonalScaledCoordinate b 0 + hexagonalScaledCoordinate b 1) t
-  have hcs := affineInt_mem_interval
-    (hexagonalScaledCoordinate c 0 + hexagonalScaledCoordinate c 1)
-    (hexagonalScaledCoordinate d 0 + hexagonalScaledCoordinate d 1) u
-  have hseq :
-      (t : Real) *
-          (((hexagonalScaledCoordinate b 0 + hexagonalScaledCoordinate b 1 : Int) : Real) -
-            ((hexagonalScaledCoordinate a 0 + hexagonalScaledCoordinate a 1 : Int) : Real)) +
-          ((hexagonalScaledCoordinate a 0 + hexagonalScaledCoordinate a 1 : Int) : Real) =
-        (u : Real) *
-          (((hexagonalScaledCoordinate d 0 + hexagonalScaledCoordinate d 1 : Int) : Real) -
-            ((hexagonalScaledCoordinate c 0 + hexagonalScaledCoordinate c 1 : Int) : Real)) +
-          ((hexagonalScaledCoordinate c 0 + hexagonalScaledCoordinate c 1 : Int) : Real) := by
-    push_cast
-    linarith
-  have h00R : ((min (hexagonalScaledCoordinate a 0)
-      (hexagonalScaledCoordinate b 0) : Int) : Real) <=
-      ((max (hexagonalScaledCoordinate c 0)
-        (hexagonalScaledCoordinate d 0) : Int) : Real) :=
-    ha0.1.trans (h0eq.trans_le hc0.2)
-  have h01R : ((min (hexagonalScaledCoordinate c 0)
-      (hexagonalScaledCoordinate d 0) : Int) : Real) <=
-      ((max (hexagonalScaledCoordinate a 0)
-        (hexagonalScaledCoordinate b 0) : Int) : Real) :=
-    hc0.1.trans (h0eq.symm.trans_le ha0.2)
-  have h10R : ((min (hexagonalScaledCoordinate a 1)
-      (hexagonalScaledCoordinate b 1) : Int) : Real) <=
-      ((max (hexagonalScaledCoordinate c 1)
-        (hexagonalScaledCoordinate d 1) : Int) : Real) :=
-    ha1.1.trans (h1eq.trans_le hc1.2)
-  have h11R : ((min (hexagonalScaledCoordinate c 1)
-      (hexagonalScaledCoordinate d 1) : Int) : Real) <=
-      ((max (hexagonalScaledCoordinate a 1)
-        (hexagonalScaledCoordinate b 1) : Int) : Real) :=
-    hc1.1.trans (h1eq.symm.trans_le ha1.2)
-  have hs0R : ((min
-      (hexagonalScaledCoordinate a 0 + hexagonalScaledCoordinate a 1)
-      (hexagonalScaledCoordinate b 0 + hexagonalScaledCoordinate b 1) : Int) : Real) <=
-      ((max
-        (hexagonalScaledCoordinate c 0 + hexagonalScaledCoordinate c 1)
-        (hexagonalScaledCoordinate d 0 + hexagonalScaledCoordinate d 1) : Int) : Real) :=
-    has.1.trans (hseq.trans_le hcs.2)
-  have hs1R : ((min
-      (hexagonalScaledCoordinate c 0 + hexagonalScaledCoordinate c 1)
-      (hexagonalScaledCoordinate d 0 + hexagonalScaledCoordinate d 1) : Int) : Real) <=
-      ((max
-        (hexagonalScaledCoordinate a 0 + hexagonalScaledCoordinate a 1)
-        (hexagonalScaledCoordinate b 0 + hexagonalScaledCoordinate b 1) : Int) : Real) :=
-    hcs.1.trans (hseq.symm.trans_le has.2)
-  have h00 := (by exact_mod_cast h00R :
-    min (hexagonalScaledCoordinate a 0) (hexagonalScaledCoordinate b 0) <=
-      max (hexagonalScaledCoordinate c 0) (hexagonalScaledCoordinate d 0))
-  have h01 := (by exact_mod_cast h01R :
-    min (hexagonalScaledCoordinate c 0) (hexagonalScaledCoordinate d 0) <=
-      max (hexagonalScaledCoordinate a 0) (hexagonalScaledCoordinate b 0))
-  have h10 := (by exact_mod_cast h10R :
-    min (hexagonalScaledCoordinate a 1) (hexagonalScaledCoordinate b 1) <=
-      max (hexagonalScaledCoordinate c 1) (hexagonalScaledCoordinate d 1))
-  have h11 := (by exact_mod_cast h11R :
-    min (hexagonalScaledCoordinate c 1) (hexagonalScaledCoordinate d 1) <=
-      max (hexagonalScaledCoordinate a 1) (hexagonalScaledCoordinate b 1))
-  have hs0 := (by exact_mod_cast hs0R :
-    min (hexagonalScaledCoordinate a 0 + hexagonalScaledCoordinate a 1)
-        (hexagonalScaledCoordinate b 0 + hexagonalScaledCoordinate b 1) <=
-      max (hexagonalScaledCoordinate c 0 + hexagonalScaledCoordinate c 1)
-        (hexagonalScaledCoordinate d 0 + hexagonalScaledCoordinate d 1))
-  have hs1 := (by exact_mod_cast hs1R :
-    min (hexagonalScaledCoordinate c 0 + hexagonalScaledCoordinate c 1)
-        (hexagonalScaledCoordinate d 0 + hexagonalScaledCoordinate d 1) <=
-      max (hexagonalScaledCoordinate a 0 + hexagonalScaledCoordinate a 1)
-        (hexagonalScaledCoordinate b 0 + hexagonalScaledCoordinate b 1))
+  obtain ⟨h00, h01, h10, h11, hs0, hs1⟩ := affineInt_intervals_overlap
+    (hexagonalScaledCoordinate a 0) (hexagonalScaledCoordinate a 1)
+    (hexagonalScaledCoordinate b 0) (hexagonalScaledCoordinate b 1)
+    (hexagonalScaledCoordinate c 0) (hexagonalScaledCoordinate c 1)
+    (hexagonalScaledCoordinate d 0) (hexagonalScaledCoordinate d 1) t u h0eq h1eq
   dsimp [a, b, c, d] at h00 h01 h10 h11 hs0 hs1
   have hxHead : Matrix.vecHead x = x 0 := rfl
   have hxTail : Matrix.vecHead (Matrix.vecTail x) = x 1 := rfl
@@ -668,67 +550,11 @@ private lemma hexagonalEdges_commonEndpoint_of_intersection
     have h := congrArg Subtype.val
       (hexagonalEdgeChartEquiv.apply_symm_apply ezw)
     exact h
-  rw [hexagonalIndexedEdge, Sym2.eq_iff] at ha hb
-  have hp0 : p ∈ Set.range
-      (Path.segment (hexagonalPlaneVertex x) (hexagonalPlaneVertex y)) := hp
-  have hq0 : p ∈ Set.range
-      (Path.segment (hexagonalPlaneVertex z) (hexagonalPlaneVertex w)) := hq
-  rcases ha with ha | ha
-  · have hp' : p ∈ Set.range (Path.segment
-        (hexagonalPlaneVertex (a.1, false))
-        (hexagonalPlaneVertex (a.1 + hexagonalStep a.2, true))) := by
-      rw [ha.2, ha.1]
-      exact hp0
-    rcases hb with hb | hb
-    · have hq' : p ∈ Set.range (Path.segment
-          (hexagonalPlaneVertex (b.1, false))
-          (hexagonalPlaneVertex (b.1 + hexagonalStep b.2, true))) := by
-        rw [hb.2, hb.1]
-        exact hq0
-      rcases hexagonalCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq'
-        with h | h
-      · exact ⟨(a.1, false), Or.inl ha.1, Or.inl (h.trans hb.1)⟩
-      · exact ⟨(a.1 + hexagonalStep a.2, true), Or.inr ha.2,
-          Or.inr (h.trans hb.2)⟩
-    · have hqRev := mem_range_hexagonalSegment_symm z w hq0
-      have hq' : p ∈ Set.range (Path.segment
-          (hexagonalPlaneVertex (b.1, false))
-          (hexagonalPlaneVertex (b.1 + hexagonalStep b.2, true))) := by
-        rw [hb.2, hb.1]
-        exact hqRev
-      rcases hexagonalCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq'
-        with h | h
-      · exact ⟨(a.1, false), Or.inl ha.1, Or.inr (h.trans hb.1)⟩
-      · exact ⟨(a.1 + hexagonalStep a.2, true), Or.inr ha.2,
-          Or.inl (h.trans hb.2)⟩
-  · have hpRev := mem_range_hexagonalSegment_symm x y hp0
-    have hp' : p ∈ Set.range (Path.segment
-        (hexagonalPlaneVertex (a.1, false))
-        (hexagonalPlaneVertex (a.1 + hexagonalStep a.2, true))) := by
-      rw [ha.2, ha.1]
-      exact hpRev
-    rcases hb with hb | hb
-    · have hq' : p ∈ Set.range (Path.segment
-          (hexagonalPlaneVertex (b.1, false))
-          (hexagonalPlaneVertex (b.1 + hexagonalStep b.2, true))) := by
-        rw [hb.2, hb.1]
-        exact hq0
-      rcases hexagonalCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq'
-        with h | h
-      · exact ⟨(a.1, false), Or.inr ha.1, Or.inl (h.trans hb.1)⟩
-      · exact ⟨(a.1 + hexagonalStep a.2, true), Or.inl ha.2,
-          Or.inr (h.trans hb.2)⟩
-    · have hqRev := mem_range_hexagonalSegment_symm z w hq0
-      have hq' : p ∈ Set.range (Path.segment
-          (hexagonalPlaneVertex (b.1, false))
-          (hexagonalPlaneVertex (b.1 + hexagonalStep b.2, true))) := by
-        rw [hb.2, hb.1]
-        exact hqRev
-      rcases hexagonalCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq'
-        with h | h
-      · exact ⟨(a.1, false), Or.inr ha.1, Or.inr (h.trans hb.1)⟩
-      · exact ⟨(a.1 + hexagonalStep a.2, true), Or.inl ha.2,
-          Or.inl (h.trans hb.2)⟩
+  rw [hexagonalIndexedEdge] at ha hb
+  exact commonEndpoint_of_mem_reoriented_segments hexagonalPlaneVertex ha hb hp hq
+    fun hp' hq' =>
+      (hexagonalCanonicalSegments_commonEndpoint a.1 b.1 a.2 b.2 p hp' hq').imp_right
+        fun hbd => Or.inr (Or.inr hbd)
 
 /-- Two distinct straight hexagonal edges meet only at a common endpoint. -/
 lemma hexagonalStraightEdgeIntersection :

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/ModularSchurNumberFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9848ca877e8d49bdc09b7b2cd5f2e17ae6b712b0d7c9d27519cfe0637a7af3f9", "rationale": "Move and prove the statement modularSchurNumber_four from WantedExt/Combinatorics/Additive/ModularSchurNumbersWanted.lean, preserving its name, statement, and docstring."}
-  ]
-}

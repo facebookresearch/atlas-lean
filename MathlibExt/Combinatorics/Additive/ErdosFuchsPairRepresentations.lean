@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import MathlibExt.Combinatorics.Additive.RepresentationCount
 import Mathlib.Algebra.Group.Indicator
 import Mathlib.Analysis.Fourier.AddCircle
@@ -29,7 +31,8 @@ The cumulative number of ordered representations by a set of natural numbers can
 `c * N` with uniformly bounded error for any `c > 0`. We use the generating function of the
 indicator and Parseval on the circle. A finite geometric window supplies a lower bound from
 its nonnegative integer coefficients; a second window controls the normalized geometric
-kernel by Cauchy–Schwarz. The argument covers sets containing zero.
+kernel by Cauchy–Schwarz. The argument covers sets containing zero. The same window estimates
+also give a bounded-error obstruction for the cube of an indicator series.
 
 See P. Erdős and W. H. J. Fuchs, [*On a problem of additive number theory*](
 https://users.renyi.hu/~p_erdos/1956-07.pdf), J. London Math. Soc. 31 (1956), 67–73, Theorem 1,
@@ -108,32 +111,30 @@ private lemma sum_pairCoeff (A B : Set ℕ) (n : ℕ) :
   intro p _
   by_cases ha : p.1 ∈ A <;> by_cases hb : p.2 ∈ B <;> simp [indicatorCoeff, ha, hb]
 
-private lemma series_mul_indicator (A B : Set ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
-    series (indicatorCoeff A) z * series (indicatorCoeff B) z =
-      series (fun n ↦ (pairCount A B n : ℂ)) z := by
-  classical
-  unfold series
-  rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm
-    (summable_indicator A hz) (summable_indicator B hz)]
-  apply tsum_congr
-  intro n
-  change _ = (pairCount A B n : ℂ) * z ^ n
+/-- The `n`-th Cauchy-product coefficient of the indicator series of `A` and `B` at `z` is
+`pairCount A B n * z ^ n`. -/
+private lemma sum_antidiagonal_indicator_mul_pow (A B : Set ℕ) (z : ℂ) (n : ℕ) :
+    ∑ p ∈ antidiagonal n, indicatorCoeff A p.1 * z ^ p.1 * (indicatorCoeff B p.2 * z ^ p.2) =
+      (pairCount A B n : ℂ) * z ^ n := by
   rw [← sum_pairCoeff A B n, sum_mul]
   apply sum_congr rfl
   intro p hp
   simp only [← mem_antidiagonal.mp hp, pow_add]
   ring
 
+private lemma series_mul_indicator (A B : Set ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
+    series (indicatorCoeff A) z * series (indicatorCoeff B) z =
+      series (fun n ↦ (pairCount A B n : ℂ)) z := by
+  unfold series
+  rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm
+    (summable_indicator A hz) (summable_indicator B hz)]
+  exact tsum_congr (sum_antidiagonal_indicator_mul_pow A B z)
+
 private lemma summable_pair_series (A B : Set ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
     Summable (fun n ↦ ‖(pairCount A B n : ℂ) * z ^ n‖) := by
   have hs := summable_norm_sum_mul_antidiagonal_of_summable_norm
     (summable_indicator A hz) (summable_indicator B hz)
-  refine hs.congr (fun n ↦ congrArg norm ?_)
-  rw [← sum_pairCoeff A B n, sum_mul]
-  apply sum_congr rfl
-  intro p hp
-  simp only [← mem_antidiagonal.mp hp, pow_add]
-  ring
+  exact hs.congr fun n ↦ congrArg norm (sum_antidiagonal_indicator_mul_pow A B z n)
 
 private lemma pairCount_self (A : Set ℕ) (n : ℕ) :
     pairCount A A n = orderedRepresentationCount A n := by
@@ -159,7 +160,46 @@ private lemma series_geom {z : ℂ} (hz : ‖z‖ < 1) : series (fun _ ↦ 1) z 
   simp only [series, one_mul, tsum_geometric_of_norm_lt_one hz]
 
 /-- Dissolving the bounded prefix error into the first difference gives the generating identity;
-this formulation covers sets containing zero and makes the constant term explicit. -/
+this formulation makes the constant term explicit. -/
+private lemma prefix_series_identity (count : ℕ → ℕ) {c C : ℝ}
+    (h : ∀ n : ℕ, |(∑ j ∈ range (n + 1), (count j : ℝ)) - c * n| ≤ C)
+    {z : ℂ} (hz : ‖z‖ < 1) :
+    let error := fun n : ℕ ↦ (∑ j ∈ range (n + 1), (count j : ℝ)) - c * n
+    series (fun n ↦ (count n : ℂ)) z = (c : ℂ) * z * (1 - z)⁻¹ +
+      (1 - z) * series (fun n ↦ (error n : ℂ)) z := by
+  dsimp only
+  let e : ℕ → ℂ := fun n ↦ (((∑ j ∈ range (n + 1), (count j : ℝ)) - c * n : ℝ) : ℂ)
+  let q : ℕ → ℂ := fun n ↦ (count n : ℂ)
+  change series q z = (c : ℂ) * z * (1 - z)⁻¹ + (1 - z) * series e z
+  have h0 : q 0 = e 0 := by simp [q, e]
+  have hs (n : ℕ) : q (n + 1) = (c : ℂ) + e (n + 1) - e n := by
+    push_cast [q, e, Finset.sum_range_succ]
+    ring
+  have he : ∀ n, ‖e n‖ ≤ C := by
+    intro n
+    simpa only [e, Complex.norm_real, Real.norm_eq_abs] using h n
+  have hC : 0 ≤ C := (norm_nonneg _).trans (he 0)
+  have hqBound (n : ℕ) : ‖q n‖ ≤ ‖(c : ℂ)‖ + 2 * C := by
+    cases n with
+    | zero => rw [h0]; linarith only [he 0, hC, norm_nonneg (c : ℂ)]
+    | succ n =>
+      rw [hs]
+      linarith only [norm_sub_le ((c : ℂ) + e (n + 1)) (e n),
+        norm_add_le (c : ℂ) (e (n + 1)), he (n + 1), he n]
+  have he' : Summable (fun n ↦ e n * z ^ n) := Summable.of_norm (summable_weighted hz he)
+  have he1 : Summable (fun n ↦ e (n + 1) * z ^ n) :=
+    Summable.of_norm (summable_weighted hz (fun n ↦ he _))
+  have hq : Summable (fun n ↦ q n * z ^ n) := Summable.of_norm (summable_weighted hz hqBound)
+  have hg : Summable (fun n : ℕ ↦ (c : ℂ) * z ^ n) :=
+    (summable_geometric_of_norm_lt_one hz).mul_left _
+  have htail : series (fun n ↦ q (n + 1)) z =
+      (c : ℂ) * (1 - z)⁻¹ + series (fun n ↦ e (n + 1)) z - series e z := by
+    simp only [series, hs, sub_mul, add_mul]
+    rw [Summable.tsum_sub (hg.add he1) he', Summable.tsum_add hg he1, tsum_mul_left,
+      tsum_geometric_of_norm_lt_one hz]
+  rw [series_succ hq, h0, htail, series_succ he']
+  ring
+
 private lemma generating_identity (A : Set ℕ) {c C : ℝ}
     (h : ∀ n : ℕ,
       |(∑ j ∈ range (n + 1), (orderedRepresentationCount A j : ℝ)) - c * n| ≤ C)
@@ -169,37 +209,9 @@ private lemma generating_identity (A : Set ℕ) {c C : ℝ}
     (series (indicatorCoeff A) z) ^ 2 = (c : ℂ) * z * (1 - z)⁻¹ +
       (1 - z) * series (fun n ↦ (error n : ℂ)) z := by
   dsimp only
-  let e : ℕ → ℂ := fun n ↦
-    (((∑ j ∈ range (n + 1), (orderedRepresentationCount A j : ℝ)) - c * n : ℝ) : ℂ)
-  change (series (indicatorCoeff A) z) ^ 2 = (c : ℂ) * z * (1 - z)⁻¹ + (1 - z) * series e z
-  let q : ℕ → ℂ := fun n ↦ (orderedRepresentationCount A n : ℂ)
-  have h0 : q 0 = e 0 := by simp [q, e]
-  have hs (n : ℕ) : q (n + 1) = (c : ℂ) + e (n + 1) - e n := by
-    push_cast [q, e, Finset.sum_range_succ]
-    ring
-  have he : ∀ n, ‖e n‖ ≤ C := by
-    intro n
-    simpa only [e, Complex.norm_real, Real.norm_eq_abs] using h n
-  have he' : Summable (fun n ↦ e n * z ^ n) := Summable.of_norm (summable_weighted hz he)
-  have he1 : Summable (fun n ↦ e (n + 1) * z ^ n) :=
-    Summable.of_norm (summable_weighted hz (fun n ↦ he _))
-  have hq : Summable (fun n ↦ q n * z ^ n) := by
-    refine (Summable.of_norm (summable_pair_series A A hz)).congr ?_
-    intro n
-    simp only [q, pairCount_self]
-  have hg : Summable (fun n : ℕ ↦ (c : ℂ) * z ^ n) :=
-    (summable_geometric_of_norm_lt_one hz).mul_left _
-  have htail : series (fun n ↦ q (n + 1)) z =
-      (c : ℂ) * (1 - z)⁻¹ + series (fun n ↦ e (n + 1)) z - series e z := by
-    simp only [series, hs, sub_mul, add_mul]
-    rw [Summable.tsum_sub (hg.add he1) he', Summable.tsum_add hg he1, tsum_mul_left,
-      tsum_geometric_of_norm_lt_one hz]
-  calc
-    _ = series q z := by rw [pow_two, series_mul_indicator A A hz]; simp only [q, pairCount_self]
-    _ = e 0 + z * series (fun n ↦ q (n + 1)) z := by rw [series_succ hq, h0]
-    _ = _ := by
-      rw [htail, series_succ he']
-      ring
+  rw [pow_two, series_mul_indicator A A hz]
+  simp_rw [pairCount_self A]
+  exact prefix_series_identity _ h hz
 
 end EFDisk
 
@@ -364,12 +376,12 @@ private lemma normalized_kernel_bound (P G : C(X, ℂ)) {k δ : ℝ}
     _ = _ := by ring
 
 /-- Integrating the generating identity against a squared window. -/
-private lemma window_upper (F P G E : C(X, ℂ)) {m c C δ : ℝ}
+private lemma window_upper (F P G E : C(X, ℂ)) (k : ℕ) {m c C δ : ℝ}
     (hm : 0 ≤ m) (hC : 0 ≤ C) (hd : 0 < δ)
     (hp : (∫ t, ‖P t‖ ^ 2 ∂μ) ≤ m)
     (he : (∫ t, ‖E t‖ ^ 2 ∂μ) ≤ (C * δ⁻¹) ^ 2)
-    (h : ∀ t, ‖F t * P t‖ ^ 2 ≤ c * m ^ 2 * ‖G t‖ + 2 * (‖P t‖ * ‖E t‖)) :
-    δ * (∫ t, ‖F t * P t‖ ^ 2 ∂μ) ≤
+    (h : ∀ t, ‖F t‖ ^ k * ‖P t‖ ^ 2 ≤ c * m ^ 2 * ‖G t‖ + 2 * (‖P t‖ * ‖E t‖)) :
+    δ * (∫ t, ‖F t‖ ^ k * ‖P t‖ ^ 2 ∂μ) ≤
       c * m ^ 2 * (δ * (∫ t, ‖G t‖ ∂μ)) + 2 * C * Real.sqrt m := by
   let a : C(X, ℝ) := ⟨fun t ↦ ‖P t‖, P.continuous.norm⟩
   let b : C(X, ℝ) := ⟨fun t ↦ ‖E t‖, E.continuous.norm⟩
@@ -384,10 +396,10 @@ private lemma window_upper (F P G E : C(X, ℂ)) {m c C δ : ℝ}
   have hPE : Integrable (fun t ↦ 2 * (‖P t‖ * ‖E t‖)) μ :=
     (continuous_const.mul (P.continuous.norm.mul E.continuous.norm)).integrable_of_hasCompactSupport
       (.of_compactSpace _)
-  have hInt : (∫ t, ‖F t * P t‖ ^ 2 ∂μ) ≤
+  have hInt : (∫ t, ‖F t‖ ^ k * ‖P t‖ ^ 2 ∂μ) ≤
       ∫ t, c * m ^ 2 * ‖G t‖ + 2 * (‖P t‖ * ‖E t‖) ∂μ := by
     refine integral_mono ?_ (hG.add hPE) h
-    exact ((F.continuous.mul P.continuous).norm.pow 2).integrable_of_hasCompactSupport
+    exact ((F.continuous.norm.pow k).mul (P.continuous.norm.pow 2)).integrable_of_hasCompactSupport
       (.of_compactSpace _)
   rw [integral_add hG hPE, integral_const_mul, integral_const_mul] at hInt
   have hprod : 2 * (∫ t, ‖P t‖ * ‖E t‖ ∂μ) ≤ 2 * (Real.sqrt m * (C * δ⁻¹)) :=
@@ -397,6 +409,32 @@ private lemma window_upper (F P G E : C(X, ℂ)) {m c C δ : ℝ}
   calc
     _ = c * m ^ 2 * (δ * (∫ t, ‖G t‖ ∂μ)) + (2 * C * Real.sqrt m) * (δ * δ⁻¹) := by ring
     _ = _ := by rw [mul_inv_cancel₀ hd.ne', mul_one]
+
+/-- A quadratic integral bound with a squared window implies the corresponding cubic bound.
+The pointwise inequality is the tangent inequality for `s ↦ s ^ (3 / 2)` at `s = a ^ 2`. -/
+private lemma cube_window_lower (F P : C(X, ℂ)) {a : ℝ} (ha : 0 ≤ a)
+    (h : a ^ 2 * (∫ t, ‖P t‖ ^ 2 ∂μ) ≤ ∫ t, ‖F t * P t‖ ^ 2 ∂μ) :
+    a ^ 3 * (∫ t, ‖P t‖ ^ 2 ∂μ) ≤ ∫ t, ‖F t‖ ^ 3 * ‖P t‖ ^ 2 ∂μ := by
+  have hpoint (t : X) :
+      (3 * a / 2) * ‖F t * P t‖ ^ 2 - (a ^ 3 / 2) * ‖P t‖ ^ 2 ≤ ‖F t‖ ^ 3 * ‖P t‖ ^ 2 := by
+    rw [norm_mul, mul_pow]
+    have h₀ : 0 ≤ (‖F t‖ - a) ^ 2 * (‖F t‖ + a / 2) := by positivity
+    nlinarith only [mul_nonneg h₀ (sq_nonneg ‖P t‖)]
+  have hF : Integrable (fun t ↦ ‖F t * P t‖ ^ 2) μ :=
+    ((F.continuous.mul P.continuous).norm.pow 2).integrable_of_hasCompactSupport
+      (.of_compactSpace _)
+  have hP : Integrable (fun t ↦ ‖P t‖ ^ 2) μ :=
+    (P.continuous.norm.pow 2).integrable_of_hasCompactSupport (.of_compactSpace _)
+  have hCube : Integrable (fun t ↦ ‖F t‖ ^ 3 * ‖P t‖ ^ 2) μ :=
+    ((F.continuous.norm.pow 3).mul (P.continuous.norm.pow 2)).integrable_of_hasCompactSupport
+      (.of_compactSpace _)
+  have hIntegral : (∫ t, (3 * a / 2) * ‖F t * P t‖ ^ 2 - (a ^ 3 / 2) * ‖P t‖ ^ 2 ∂μ) ≤
+      ∫ t, ‖F t‖ ^ 3 * ‖P t‖ ^ 2 ∂μ :=
+    integral_mono ((hF.const_mul _).sub (hP.const_mul _)) hCube hpoint
+  rw [integral_sub (hF.const_mul _) (hP.const_mul _), integral_const_mul, integral_const_mul]
+    at hIntegral
+  have hScale := mul_le_mul_of_nonneg_left h (show 0 ≤ 3 * a / 2 by positivity)
+  nlinarith only [hIntegral, hScale]
 
 end EFBounds
 
@@ -523,42 +561,48 @@ private lemma radial_norm_sq (a : ℂ) {r : ℝ} (hr : 0 ≤ r) (n : ℕ) :
 private lemma real_radius_norm_lt {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) : ‖(r : ℂ)‖ < 1 := by
   rwa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr]
 
+/-- Parseval for a radial series: if `0 ≤ r` and `∑ ‖u n * r ^ n‖` converges, then the terms
+`‖u n‖ ^ 2 * (r ^ 2) ^ n` sum to the square integral of `radial u r` over the circle. -/
+private lemma radial_hasSum_sq {u : ℕ → ℂ} {r : ℝ} (hr : 0 ≤ r)
+    (h : Summable (fun n ↦ ‖u n * (r : ℂ) ^ n‖)) :
+    HasSum (fun n ↦ ‖u n‖ ^ 2 * (r ^ 2) ^ n) (∫ t, ‖radial u r t‖ ^ 2 ∂μ₁) := by
+  rw [radial]
+  simpa only [radial_norm_sq _ hr] using circleSeries_hasSum_sq h
+
 private lemma radial_square_le {u : ℕ → ℂ} {r M : ℝ} (hr : 0 ≤ r) (hr1 : r < 1)
     (hu : ∀ n, ‖u n‖ ≤ M) :
     (∫ t, ‖radial u r t‖ ^ 2 ∂μ₁) ≤ M ^ 2 * (1 - r ^ 2)⁻¹ := by
-  have hw := summable_weighted (real_radius_norm_lt hr hr1) hu
-  have hsq := circleSeries_hasSum_sq hw
+  have hsq := radial_hasSum_sq hr (summable_weighted (real_radius_norm_lt hr hr1) hu)
   have hr2 : r ^ 2 < 1 := by nlinarith only [mul_lt_mul_of_pos_left hr1 (by linarith : 0 < r + 1)]
-  have hh := summable_geometric_of_lt_one (sq_nonneg r) hr2
-  have hle (n) : ‖u n * (r : ℂ) ^ n‖ ^ 2 ≤ M ^ 2 * (r ^ 2) ^ n := by
-    rw [radial_norm_sq _ hr]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hu n) 2) (by positivity)
-  change (∫ t, ‖circleSeries (fun n ↦ u n * (r : ℂ) ^ n) t‖ ^ 2 ∂μ₁) ≤ _
-  rw [← hsq.tsum_eq, ← tsum_geometric_of_lt_one (sq_nonneg r) hr2, ← tsum_mul_left]
-  exact hsq.summable.tsum_le_tsum hle (hh.mul_left (M ^ 2))
+  refine hasSum_le (fun n ↦ ?_) hsq
+    ((hasSum_geometric_of_lt_one (sq_nonneg r) hr2).mul_left (M ^ 2))
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hu n) 2) (by positivity)
 
 private lemma radial_window_eval {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) (m : ℕ) (t : 𝕋₁) :
     radial (indicatorCoeff (Set.Iio m)) r t = window m (radiusPoint r t) := by
   rw [radial_eval (summable_indicator _ (real_radius_norm_lt hr hr1)), series_window]
 
-private lemma radial_window_square_le {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) (m : ℕ) :
-    (∫ t, ‖radial (indicatorCoeff (Set.Iio m)) r t‖ ^ 2 ∂μ₁) ≤ (m : ℝ) := by
-  have hw := summable_indicator (Set.Iio m) (real_radius_norm_lt hr hr1)
-  have h := circleSeries_hasSum_sq hw
-  change (∫ t, ‖circleSeries (fun n ↦ indicatorCoeff (Set.Iio m) n * (r : ℂ) ^ n) t‖ ^ 2 ∂μ₁) ≤ _
+private lemma radial_window_square {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) (m : ℕ) :
+    (∫ t, ‖radial (indicatorCoeff (Set.Iio m)) r t‖ ^ 2 ∂μ₁) = ∑ i ∈ range m, (r ^ 2) ^ i := by
+  have h := radial_hasSum_sq hr (summable_indicator (Set.Iio m) (real_radius_norm_lt hr hr1))
   rw [← h.tsum_eq]
   classical
   rw [tsum_eq_sum (s := range m)]
-  · calc
-      _ ≤ ∑ _ ∈ range m, (1 : ℝ) := sum_le_sum (fun n hn ↦ by
-        have hi : n ∈ Set.Iio m := mem_range.mp hn
-        rw [radial_norm_sq _ hr]
-        simpa [indicatorCoeff, hi] using pow_le_one₀ (sq_nonneg r)
-          (pow_le_one₀ hr hr1.le) (n := n))
-      _ = _ := by simp
+  · apply sum_congr rfl
+    intro n hn
+    have hi : n ∈ Set.Iio m := mem_range.mp hn
+    simp [indicatorCoeff, hi]
   · intro n hn
     have hi : n ∉ Set.Iio m := fun h ↦ hn (mem_range.mpr h)
     simp [indicatorCoeff, hi]
+
+private lemma radial_window_square_le {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) (m : ℕ) :
+    (∫ t, ‖radial (indicatorCoeff (Set.Iio m)) r t‖ ^ 2 ∂μ₁) ≤ (m : ℝ) := by
+  rw [radial_window_square hr hr1 m]
+  calc
+    _ ≤ ∑ _ ∈ range m, (1 : ℝ) := sum_le_sum (fun n _ ↦
+      pow_le_one₀ (sq_nonneg r) (pow_le_one₀ hr hr1.le) (n := n))
+    _ = _ := by simp
 
 private lemma window_norm_le {z : ℂ} (hz : ‖z‖ ≤ 1) (m : ℕ) : ‖window m z‖ ≤ (m : ℝ) := by
   unfold window
@@ -628,10 +672,10 @@ private lemma radial_kernel_bound {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) {k : �
     rw [radial_window_eval hr hr1, radial_geom_eval hr hr1]
     exact window_kernel_pointwise (by rwa [norm_radiusPoint hr]) k
 
-private lemma generating_window_pointwise {F G E P z : ℂ} {c : ℝ} (hc : 0 ≤ c)
+private lemma generating_window_pointwise {F G E P z : ℂ} {c : ℝ} {k : ℕ} (hc : 0 ≤ c)
     (hz : ‖z‖ ≤ 1) (m : ℕ) (hP : P = window m z)
-    (hf : F ^ 2 = (c : ℂ) * z * G + (1 - z) * E) :
-    ‖F * P‖ ^ 2 ≤ c * (m : ℝ) ^ 2 * ‖G‖ + 2 * (‖P‖ * ‖E‖) := by
+    (hf : F ^ k = (c : ℂ) * z * G + (1 - z) * E) :
+    ‖F‖ ^ k * ‖P‖ ^ 2 ≤ c * (m : ℝ) ^ 2 * ‖G‖ + 2 * (‖P‖ * ‖E‖) := by
   have hP' : ‖P‖ ≤ (m : ℝ) := hP ▸ window_norm_le hz m
   have hzP : ‖(1 - z) * P‖ ≤ 2 := hP ▸ window_norm_mul_sub hz m
   have hmain : ‖(c : ℂ) * z * G‖ * ‖P‖ ^ 2 ≤ c * (m : ℝ) ^ 2 * ‖G‖ := by
@@ -646,7 +690,7 @@ private lemma generating_window_pointwise {F G E P z : ℂ} {c : ℝ} (hc : 0 �
       _ = ‖(1 - z) * P‖ * (‖P‖ * ‖E‖) := by simp only [norm_mul]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_right hzP (by positivity)
   calc
-    _ = ‖F ^ 2‖ * ‖P‖ ^ 2 := by rw [norm_mul, mul_pow, norm_pow]
+    _ = ‖F ^ k‖ * ‖P‖ ^ 2 := by rw [norm_pow]
     _ ≤ ‖(c : ℂ) * z * G‖ * ‖P‖ ^ 2 + ‖(1 - z) * E‖ * ‖P‖ ^ 2 := by
       rw [hf, ← add_mul]; exact mul_le_mul_of_nonneg_right (norm_add_le _ _) (by positivity)
     _ ≤ _ := add_le_add hmain herr
@@ -713,15 +757,12 @@ private lemma windowed_parseval_lower (A : Set ℕ) {r : ℝ}
         funext (cast_realIndicator A), series_mul_indicator A _ (real_radius_norm_lt hq hq1)]
     simp [series, b, Complex.ofReal_tsum]
   simp_rw [hcont]
-  change _ ≤ ∫ t, ‖circleSeries (fun n ↦ u n * (r : ℂ) ^ n) t‖ ^ 2 ∂μ₁
-  rw [circleSeries_parseval hw, hb]
+  rw [hb]
   have hs : Summable (fun n ↦ (b n : ℝ) * q ^ n) := by
     simpa [u, b, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hq] using
       summable_pair_series A (Set.Iio m) (real_radius_norm_lt hq hq1)
-  apply hs.tsum_le_tsum _ (circleSeries_hasSum_sq hw).summable
-  intro n
-  rw [radial_norm_sq _ hr]
-  simp only [Complex.norm_natCast]
+  refine hasSum_le (fun n ↦ ?_) hs.hasSum (radial_hasSum_sq hr hw)
+  simp only [u, Complex.norm_natCast]
   apply mul_le_mul_of_nonneg_right _ (by positivity)
   change (b n : ℝ) ≤ (b n : ℝ) ^ 2
   cases b n with
@@ -792,7 +833,7 @@ private lemma bounded_prefix_error_impossible (A : Set ℕ) {c C : ℝ}
   have hE : (∫ t, ‖E t‖ ^ 2 ∂μ₁) ≤ (C * δ⁻¹) ^ 2 := by
     rw [mul_pow, hd']; exact radial_square_le hr.le hr1 he
   have hpoint (t : AddCircle (1 : ℝ)) :
-      ‖F t * P t‖ ^ 2 ≤ c * (m : ℝ) ^ 2 * ‖G t‖ + 2 * (‖P t‖ * ‖E t‖) := by
+      ‖F t‖ ^ 2 * ‖P t‖ ^ 2 ≤ c * (m : ℝ) ^ 2 * ‖G t‖ + 2 * (‖P t‖ * ‖E t‖) := by
     have hz : ‖radiusPoint r t‖ < 1 := by rwa [norm_radiusPoint hr.le]
     apply generating_window_pointwise hc.le hz.le m (radial_window_eval hr.le hr1 m t)
     change (radial (indicatorCoeff A) r t) ^ 2 =
@@ -801,7 +842,7 @@ private lemma bounded_prefix_error_impossible (A : Set ℕ) {c C : ℝ}
       radial_geom_eval hr.le hr1,
       radial_eval (summable_weighted (real_radius_norm_lt hr.le hr1) he)]
     exact generating_identity A h hz
-  have hu := window_upper (μ := μ₁) F P G E (Nat.cast_nonneg m) hC hd hp hE hpoint
+  have hu := window_upper (μ := μ₁) F P G E 2 (Nat.cast_nonneg m) hC hd hp hE hpoint
   have hG := radial_kernel_bound hr.le hr1 hk
   have hFin := normalized_indicator_value A hc (sq_nonneg r) hr2 hhalf hsmall h
   have hLo := windowed_parseval_lower A hr.le hr1 m
@@ -812,10 +853,122 @@ private lemma bounded_prefix_error_impossible (A : Set ℕ) {c C : ℝ}
           (∑ i ∈ range m, (r ^ 2) ^ i) :=
         mul_le_mul hFin hmhalf (by positivity) ((by positivity : 0 ≤ Real.sqrt c / 2).trans hFin)
       _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hLo hd.le
-  have hU : δ * (∫ t, ‖F t * P t‖ ^ 2 ∂μ₁) < (m : ℝ) * Real.sqrt c / 4 :=
+  have hU : δ * (∫ t, ‖F t * P t‖ ^ 2 ∂μ₁) < (m : ℝ) * Real.sqrt c / 4 := by
+    simpa only [norm_mul, mul_pow] using hu.trans_lt (add_le_add
+      (mul_le_mul_of_nonneg_left hG (by positivity : 0 ≤ c * (m : ℝ) ^ 2)) le_rfl |>.trans_lt
+      (hwin δ hdε))
+  exact (not_lt_of_ge hL) hU
+
+/-- **Bounded-error obstruction for a cubed indicator series.** Let $A \subseteq \mathbb N$ and
+$r : \mathbb N \to \mathbb N$. Suppose that for every complex $z$ with $|z| < 1$,
+
+$$
+\left(\sum_{n \ge 0} \mathbf 1_A(n) z^n\right)^3 = \sum_{n \ge 0} r(n) z^n .
+$$
+
+Then there are no real constants $c > 0$ and $C$ such that
+$\left|\sum_{i=0}^{n}r(i)-cn\right| \le C$ for every $n \in \mathbb N$.
+
+Derived here in the bounded-error setting by the Erdős–Fuchs window method.
+
+Source: P. Erdős and W. H. J. Fuchs, *On a problem of additive number theory*, Journal of the
+London Mathematical Society 31 (1956), 67–73, Theorem 1 (the two-fold case).
+
+Source: R. C. Vaughan, *On the addition of sequences of integers*, Journal of Number Theory 4
+(1972), 1–16 (the stronger three-fold result). -/
+public theorem _root_.AdditiveCombinatorics.ErdosFuchs.bounded_cube_prefix_error_impossible
+    (A : Set ℕ) (count : ℕ → ℕ) {c C : ℝ}
+    (hc : 0 < c) (h : ∀ n, |(∑ i ∈ range (n + 1), (count i : ℝ)) - c * n| ≤ C)
+    (hcount : ∀ z : ℂ, ‖z‖ < 1 →
+      (∑' n, A.indicator (1 : ℕ → ℂ) n * z ^ n) ^ 3 = ∑' n, (count n : ℂ) * z ^ n) :
+    False := by
+  let error : ℕ → ℝ := fun n ↦ (∑ i ∈ range (n + 1), (count i : ℝ)) - c * n
+  let e : ℕ → ℂ := fun n ↦ (error n : ℂ)
+  have he (n : ℕ) : ‖e n‖ ≤ C := by simpa only [e, Complex.norm_real, Real.norm_eq_abs] using h n
+  have hC : 0 ≤ C := (norm_nonneg _).trans (he 0)
+  have hgen {z : ℂ} (hz : ‖z‖ < 1) :
+      (series (indicatorCoeff A) z) ^ 3 = (c : ℂ) * z * (1 - z)⁻¹ + (1 - z) * series e z :=
+    (hcount z hz).trans (prefix_series_identity count h hz)
+  obtain ⟨m, k, hm, hk, ε, hε, hwin⟩ := EFParameters.choose_windows hc hC
+  obtain ⟨r, hr, hr1, hhalf, hsmall, hdε, hmhalf⟩ :=
+    EFParameters.choose_radius (C := C) hc hε hm
+  let q := r ^ 2
+  let δ := Real.sqrt (1 - q)
+  have hq0 : 0 ≤ q := sq_nonneg r
+  have hq1 : q < 1 := by
+    dsimp [q]
+    nlinarith only [mul_pos (sub_pos.mpr hr1) (by linarith : 0 < 1 + r)]
+  have hd : 0 < δ := Real.sqrt_pos.2 (sub_pos.2 hq1)
+  have hd' : (δ⁻¹) ^ 2 = (1 - q)⁻¹ := by rw [inv_pow, Real.sq_sqrt (sub_nonneg.mpr hq1.le)]
+  let F := radial (indicatorCoeff A) r
+  let P := radial (indicatorCoeff (Set.Iio m)) r
+  let G := radial (fun _ ↦ 1) r
+  let E := radial e r
+  have hp := radial_window_square_le hr.le hr1 m
+  have hE : (∫ t, ‖E t‖ ^ 2 ∂μ₁) ≤ (C * δ⁻¹) ^ 2 := by
+    rw [mul_pow, hd']; exact radial_square_le hr.le hr1 he
+  have hpoint (t : AddCircle (1 : ℝ)) :
+      ‖F t‖ ^ 3 * ‖P t‖ ^ 2 ≤ c * (m : ℝ) ^ 2 * ‖G t‖ + 2 * (‖P t‖ * ‖E t‖) := by
+    have hz : ‖radiusPoint r t‖ < 1 := by rwa [norm_radiusPoint hr.le]
+    apply generating_window_pointwise hc.le hz.le m (radial_window_eval hr.le hr1 m t)
+    change (radial (indicatorCoeff A) r t) ^ 3 =
+      (c : ℂ) * radiusPoint r t * radial (fun _ ↦ 1) r t + (1 - radiusPoint r t) * radial e r t
+    rw [radial_eval (summable_indicator _ (real_radius_norm_lt hr.le hr1)),
+      radial_geom_eval hr.le hr1,
+      radial_eval (summable_weighted (real_radius_norm_lt hr.le hr1) he)]
+    exact hgen hz
+  have hu := window_upper (μ := μ₁) F P G E 3 (Nat.cast_nonneg m) hC hd hp hE hpoint
+  have hG := radial_kernel_bound hr.le hr1 hk
+  have hU : δ * (∫ t, ‖F t‖ ^ 3 * ‖P t‖ ^ 2 ∂μ₁) < (m : ℝ) * Real.sqrt c / 4 :=
     hu.trans_lt ((add_le_add
       (mul_le_mul_of_nonneg_left hG (by positivity : 0 ≤ c * (m : ℝ) ^ 2)) le_rfl).trans_lt
       (hwin δ hdε))
+  let f := realDiskSum (A.indicator (1 : ℕ → ℝ)) q
+  let a := Real.sqrt f
+  have hf0 : 0 ≤ f := by
+    apply tsum_nonneg
+    intro n
+    classical
+    by_cases ha : n ∈ A <;> simp [Set.indicator, ha, pow_nonneg hq0]
+  have ha : 0 ≤ a := Real.sqrt_nonneg f
+  have ha2 : a ^ 2 = f := Real.sq_sqrt hf0
+  let Ereal := realDiskSum error q
+  have hf3 : f ^ 3 = c * q * (1 - q)⁻¹ + (1 - q) * Ereal := by
+    apply Complex.ofReal_injective
+    simp only [Complex.ofReal_pow, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_inv,
+      Complex.ofReal_sub, Complex.ofReal_one, f, Ereal, ofReal_realDiskSum, cast_realIndicator]
+    exact hgen (real_radius_norm_lt hq0 hq1)
+  have hpos : 0 < 1 - q := sub_pos.2 hq1
+  have hErr : -C ≤ (1 - q) * Ereal := by
+    have heLower : -(C * (1 - q)⁻¹) ≤ Ereal := (abs_le.mp (realDiskSum_norm_le hq0 hq1 h)).1
+    have hScale := mul_le_mul_of_nonneg_left heLower hpos.le
+    simpa [show (1 - q) * (-(C * (1 - q)⁻¹)) = -C by field_simp] using hScale
+  have hscaled : c / 4 ≤ (δ * a ^ 3) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt hpos.le, ← pow_mul, show 3 * 2 = 2 * 3 by decide, pow_mul, ha2,
+      hf3, mul_add]
+    rw [show (1 - q) * (c * q * (1 - q)⁻¹) = c * q by field_simp]
+    nlinarith only [mul_le_mul_of_nonneg_left hErr hpos.le,
+      mul_le_mul_of_nonneg_left hhalf hc.le, hsmall]
+  have hNormalized : Real.sqrt c / 2 ≤ δ * a ^ 3 := by
+    calc
+      Real.sqrt c / 2 = Real.sqrt ((Real.sqrt c / 2) ^ 2) :=
+        (Real.sqrt_sq (by positivity)).symm
+      _ ≤ Real.sqrt ((δ * a ^ 3) ^ 2) := by
+        apply Real.sqrt_le_sqrt
+        convert hscaled using 1
+        nlinarith only [Real.sq_sqrt hc.le]
+      _ = δ * a ^ 3 := Real.sqrt_sq (mul_nonneg hd.le (pow_nonneg ha 3))
+  have hpsq : (∫ t, ‖P t‖ ^ 2 ∂μ₁) = ∑ i ∈ range m, q ^ i := radial_window_square hr.le hr1 m
+  have hsq : a ^ 2 * (∫ t, ‖P t‖ ^ 2 ∂μ₁) ≤ ∫ t, ‖F t * P t‖ ^ 2 ∂μ₁ := by
+    rw [ha2, hpsq]
+    exact windowed_parseval_lower A hr.le hr1 m
+  have hCube := cube_window_lower (μ := μ₁) F P ha hsq
+  have hL : (m : ℝ) * Real.sqrt c / 4 ≤ δ * (∫ t, ‖F t‖ ^ 3 * ‖P t‖ ^ 2 ∂μ₁) := by
+    calc
+      _ = (Real.sqrt c / 2) * ((m : ℝ) / 2) := by ring
+      _ ≤ (δ * a ^ 3) * (∫ t, ‖P t‖ ^ 2 ∂μ₁) :=
+        mul_le_mul hNormalized (hpsq ▸ hmhalf) (by positivity) (mul_nonneg hd.le (pow_nonneg ha 3))
+      _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hCube hd.le
   exact (not_lt_of_ge hL) hU
 
 end EFRefutation

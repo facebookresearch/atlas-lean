@@ -19,7 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Digraph.TransitiveSubtournament
-public import WantedExt.GraphTheory.TournamentStrongConnectivityShared
+public import MathlibExt.GraphTheory.TournamentStrongConnectivityShared
 
 @[expose] public section
 

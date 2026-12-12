@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/WolstenholmePairedBinomialCongruence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8de981691757a644b01c16b0bdae951a7a2b5b082c44418a4704f2cdf8d460ac", "rationale": "Move the paired binomial product and inverse congruences from WantedExt/NumberTheory/WolstenholmeBinomialExtensionWanted.lean when proving them, preserving the name and statement. Also: Prove choose_mul_prime_prime_harmonic_congr using the reflected factors and the shared quadratic truncation. Also: Pair the factors with the public prod_Ico_pair and sum_Ico_pair, and compute the harmonic sums from the higherHarmonic zero and successor lemmas. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.StationaryCumulantsWanted
+public import Domains.Biology.PopulationGenetics.Classical.GeneticVariance
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Domains.Biology.PopulationGenetics.Classical.StationaryCumulants
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Independence.Integration
@@ -18,6 +20,8 @@ public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 
 /-!
 # Genetic variance under pure pleiotropy
+
+The definitions are in `Domains.Biology.PopulationGenetics.Classical.GeneticVariance`.
 -/
 
 @[expose] public section
@@ -27,43 +31,6 @@ namespace WantedExt.Biology.GeneticVarianceWanted
 open MeasureTheory ProbabilityTheory Filter
 open WantedExt.Biology.StationaryCumulantsWanted
 open scoped BigOperators NNReal ENNReal Topology BoundedContinuousFunction
-
-/-- For a mutation effect `(x, z)`, the selection coefficient `1 - exp(-x)` corresponding to its
-additive negative log-fitness `x`; it does not depend on the trait effect `z`. -/
-noncomputable def selectionCoefficient (p : ℝ × ℝ) : ℝ :=
-  1 - Real.exp (-p.1)
-
-/-- The extended second moment of a real random variable. -/
-noncomputable def secondMoment {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) (Z : Ω → ℝ) : ℝ≥0∞ :=
-  ∫⁻ ω, ENNReal.ofReal (Z ω ^ 2) ∂P
-
-/-- For a law `m` of mutation effects `(x, z)`, the persistence-weighted second moment
-`∫ z² / s dm ∈ [0, ∞]` of the trait effect, where `s = 1 - exp(-x)` is the selection coefficient and
-`1/s` the persistence; points with `s ≤ 0` (that is `x ≤ 0`) contribute `0`. -/
-noncomputable def weightedSecondMoment (m : Measure (ℝ × ℝ)) : ℝ≥0∞ :=
-  ∫⁻ p, ENNReal.ofReal (p.2 ^ 2 / selectionCoefficient p) ∂m
-
-/-- The harmonic mean `(∫ 1/s dm)⁻¹ ∈ [0, ∞]` of the selection coefficient `s = 1 - exp(-x)` under a
-law `m` of mutation effects `(x, z)`; points with `s ≤ 0` (that is `x ≤ 0`) contribute `0` to the
-inverse moment `∫ 1/s dm`, an infinite inverse moment gives `0` and a zero one gives `∞`. -/
-noncomputable def harmonicSelection (m : Measure (ℝ × ℝ)) : ℝ≥0∞ :=
-  (∫⁻ p, ENNReal.ofReal (1 / selectionCoefficient p) ∂m)⁻¹
-
-/-- The variance of the sum of two independent haplotypes with law `F`. -/
-noncomputable def diploidVariance (F : Measure (ℝ × ℝ)) : ℝ≥0∞ :=
-  evariance (fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.1.2 + p.2.2) (F.prod F)
-
-/-- The limiting genetic variance, defined as the supremum of twice the
-finite-generation haplotype variance, whether or not a weak limit law exists. -/
-noncomputable def geneticVariance (f : ℕ → Measure (ℝ × ℝ)) : ℝ≥0∞ :=
-  ⨆ τ : ℕ, 2 * evariance (fun p => p.2) (f τ)
-
-/-- The law of the sum of a Poisson number of independent mutation effects. -/
-noncomputable def compoundMutation (m : Measure (ℝ × ℝ)) (ν : ℝ≥0) :
-    Measure (ℝ × ℝ) :=
-  Measure.sum (fun j : ℕ => poissonMeasure ν {j} •
-    (Measure.pi (fun _ : Fin j => m)).map (fun q => ∑ i : Fin j, q i))
 
 /-- **Under pure pleiotropy the limiting genetic variance is 2 * ν * E_m[Z²/S].**
 Mutation effects `(X, Z)` have probability law `m`, with `X > 0` and symmetry

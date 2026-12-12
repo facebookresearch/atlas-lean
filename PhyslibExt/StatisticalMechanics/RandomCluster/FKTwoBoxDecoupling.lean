@@ -157,6 +157,29 @@ lemma ftb_iv_le_box_multiOpen_wired_eventually (s : Finset (Sym2 (Site d)))
 
 /-! ## B. Uniform approximation by one box -/
 
+/-- Let `O_T = fmu_multiOpen T`, and use real-valued masses (`Measure.real`). If the box products
+`(μbox m).real O_T * (μbox m).real O_{T'}` converge to `μ.real O_T * μ.real O_{T'}` as `m → ∞`
+for all finite edge sets `T, T'`, then for every finite family `P` and every `δ > 0` a single box
+index `m` makes these products `δ`-close for all `T, T' ∈ P`. -/
+private lemma ftb_exists_common_box_of_tendsto
+    {μbox : ℕ → Measure (ConfigSpace (Sym2 (Site d)))} {μ : Measure (ConfigSpace (Sym2 (Site d)))}
+    (htend : ∀ T T' : Finset (Sym2 (Site d)),
+      Tendsto (fun m => (μbox m).real (fmu_multiOpen T) * (μbox m).real (fmu_multiOpen T')) atTop
+        (𝓝 (μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T'))))
+    (P : Finset (Finset (Sym2 (Site d)))) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ m : ℕ, ∀ T ∈ P, ∀ T' ∈ P,
+      |(μbox m).real (fmu_multiOpen T) * (μbox m).real (fmu_multiOpen T')
+        - μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T')| < δ := by
+  have hbig : ∀ᶠ m in atTop, ∀ T ∈ P, ∀ T' ∈ P,
+      |(μbox m).real (fmu_multiOpen T) * (μbox m).real (fmu_multiOpen T')
+        - μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T')| < δ := by
+    rw [Filter.eventually_all_finset P]
+    intro T _
+    rw [Filter.eventually_all_finset P]
+    intro T' _
+    simpa only [Real.dist_eq] using Metric.tendsto_nhds.mp (htend T T') δ hδ
+  exact hbig.exists
+
 lemma ftb_exists_common_box_wired (P : Finset (Finset (Sym2 (Site d))))
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {δ : ℝ} (hδ : 0 < δ) :
     ∃ m : ℕ, ∀ T ∈ P, ∀ T' ∈ P,
@@ -168,37 +191,8 @@ lemma ftb_exists_common_box_wired (P : Finset (Finset (Sym2 (Site d))))
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
           * (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')| < δ := by
-  classical
-  have hev : ∀ T ∈ P, ∀ T' ∈ P, ∀ᶠ m in atTop,
-      |(wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-        * (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')
-        - (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')| < δ := by
-    intro T _ T' _
-    have htend := ftb_boxProd_multiOpen_tendsto_wired T T' hp hp1
-    have := htend.eventually (Metric.ball_mem_nhds _ hδ)
-    refine this.mono fun n hn => ?_
-    rw [Real.dist_eq] at hn
-    exact hn
-  have hbig : ∀ᶠ m in atTop, ∀ T ∈ P, ∀ T' ∈ P,
-      |(wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-        * (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')
-        - (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')| < δ := by
-    rw [Filter.eventually_all_finset P]
-    intro T hT
-    rw [Filter.eventually_all_finset P]
-    intro T' hT'
-    exact hev T hT T' hT'
-  exact hbig.exists
+  exact ftb_exists_common_box_of_tendsto
+    (fun T T' => ftb_boxProd_multiOpen_tendsto_wired T T' hp hp1) P hδ
 
 lemma ftb_exists_common_box_free (P : Finset (Finset (Sym2 (Site d))))
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {δ : ℝ} (hδ : 0 < δ) :
@@ -211,37 +205,8 @@ lemma ftb_exists_common_box_free (P : Finset (Finset (Sym2 (Site d))))
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
           * (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')| < δ := by
-  classical
-  have hev : ∀ T ∈ P, ∀ T' ∈ P, ∀ᶠ m in atTop,
-      |(freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-        * (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')
-        - (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')| < δ := by
-    intro T _ T' _
-    have htend := ftb_boxProd_multiOpen_tendsto_free T T' hp hp1
-    have := htend.eventually (Metric.ball_mem_nhds _ hδ)
-    refine this.mono fun n hn => ?_
-    rw [Real.dist_eq] at hn
-    exact hn
-  have hbig : ∀ᶠ m in atTop, ∀ T ∈ P, ∀ T' ∈ P,
-      |(freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-        * (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')
-        - (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')| < δ := by
-    rw [Filter.eventually_all_finset P]
-    intro T hT
-    rw [Filter.eventually_all_finset P]
-    intro T' hT'
-    exact hev T hT T' hT'
-  exact hbig.exists
+  exact ftb_exists_common_box_of_tendsto
+    (fun T T' => ftb_boxProd_multiOpen_tendsto_free T T' hp hp1) P hδ
 
 /-! ## C. Far-box product domination -/
 
@@ -319,6 +284,27 @@ lemma ftb_farBoxProductDom_of_finiteBox_wired {p : ℝ} (hp : 0 < p) (hp1 : p < 
           * (wiredFiniteMeasure d N hp hp1 (by norm_num : (0 : ℝ) < 2)
               : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ := by linarith
 
+/-- Let `0 < p < 1`, let `O_T = fmu_multiOpen T`, and use real-valued masses (`Measure.real`).
+If the box products `(μbox m).real O_T * (μbox m).real O_{T'}` converge to
+`μ.real O_T * μ.real O_{T'}` as `m → ∞` for all finite edge sets `T, T'`, and
+`ftb_FarBoxProductDom hp hp1 μbox μ` holds, then `μ` has upper decay of multi-open correlations
+(`fmu_UpperDecay`). -/
+private lemma ftb_upperDecay_of_tendsto_of_farBoxProductDom {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
+    {μbox : ℕ → Measure (ConfigSpace (Sym2 (Site d)))} {μ : Measure (ConfigSpace (Sym2 (Site d)))}
+    (hdom : ftb_FarBoxProductDom hp hp1 μbox μ)
+    (htend : ∀ T T' : Finset (Sym2 (Site d)),
+      Tendsto (fun m => (μbox m).real (fmu_multiOpen T) * (μbox m).real (fmu_multiOpen T')) atTop
+        (𝓝 (μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T')))) :
+    fmu_UpperDecay (G := Multiplicative (Site d)) μ := by
+  intro P δ hδ
+  obtain ⟨m, hm⟩ := ftb_exists_common_box_of_tendsto htend P (half_pos hδ)
+  obtain ⟨g, hg⟩ := hdom P m (δ / 2) (half_pos hδ)
+  refine ⟨g, ?_⟩
+  intro T hT T' hT'
+  have hgTT' := hg T hT T' hT'
+  have hboxle := (abs_lt.mp (hm T hT T' hT')).2
+  linarith
+
 lemma ftb_upperDecay_of_farBoxProductDom_wired {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (hdom : ftb_FarBoxProductDom hp hp1
       (fun m => (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
@@ -328,42 +314,8 @@ lemma ftb_upperDecay_of_farBoxProductDom_wired {p : ℝ} (hp : 0 < p) (hp1 : p <
     fmu_UpperDecay (G := Multiplicative (Site d))
       (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
         : Measure (ConfigSpace (Sym2 (Site d)))) := by
-  intro P δ hδ
-  obtain ⟨m, hm⟩ := ftb_exists_common_box_wired P hp hp1 (show (0 : ℝ) < δ / 2 by linarith)
-  obtain ⟨g, hg⟩ := hdom P m (δ / 2) (by linarith)
-  refine ⟨g, ?_⟩
-  intro T hT T' hT'
-  have hgTT' := hg T hT T' hT'
-  have hclose := hm T hT T' hT'
-  have hboxle :
-      (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-          : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-        * (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')
-      ≤ (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ / 2 := by
-    have := (abs_lt.mp hclose).2
-    linarith
-  calc (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-          : Measure (ConfigSpace (Sym2 (Site d)))).real
-          (fmu_multiOpen T ∩
-            (shift g : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d)))
-              ⁻¹' fmu_multiOpen T')
-      ≤ (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ / 2 := hgTT'
-    _ ≤ (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ / 2 + δ / 2 := by
-        linarith
-    _ = (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ := by ring
+  exact ftb_upperDecay_of_tendsto_of_farBoxProductDom hp hp1 hdom
+    (fun T T' => ftb_boxProd_multiOpen_tendsto_wired T T' hp hp1)
 
 lemma ftb_upperDecay_of_farBoxProductDom_free {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (hdom : ftb_FarBoxProductDom hp hp1
@@ -374,42 +326,8 @@ lemma ftb_upperDecay_of_farBoxProductDom_free {p : ℝ} (hp : 0 < p) (hp1 : p < 
     fmu_UpperDecay (G := Multiplicative (Site d))
       (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
         : Measure (ConfigSpace (Sym2 (Site d)))) := by
-  intro P δ hδ
-  obtain ⟨m, hm⟩ := ftb_exists_common_box_free P hp hp1 (show (0 : ℝ) < δ / 2 by linarith)
-  obtain ⟨g, hg⟩ := hdom P m (δ / 2) (by linarith)
-  refine ⟨g, ?_⟩
-  intro T hT T' hT'
-  have hgTT' := hg T hT T' hT'
-  have hclose := hm T hT T' hT'
-  have hboxle :
-      (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-          : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-        * (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T')
-      ≤ (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ / 2 := by
-    have := (abs_lt.mp hclose).2
-    linarith
-  calc (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-          : Measure (ConfigSpace (Sym2 (Site d)))).real
-          (fmu_multiOpen T ∩
-            (shift g : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d)))
-              ⁻¹' fmu_multiOpen T')
-      ≤ (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ / 2 := hgTT'
-    _ ≤ (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ / 2 + δ / 2 := by
-        linarith
-    _ = (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T)
-          * (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (fmu_multiOpen T') + δ := by ring
+  exact ftb_upperDecay_of_tendsto_of_farBoxProductDom hp hp1 hdom
+    (fun T T' => ftb_boxProd_multiOpen_tendsto_free T T' hp hp1)
 
 /-! ## D. Ergodicity -/
 
@@ -514,28 +432,7 @@ lemma ftb_farBoxProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
   intro P m δ hδ
   refine ⟨1, ?_⟩
   intro T hT T' hT'
-  have hmemT : (fun _ : Sym2 (Site d) => true) ∈ fmu_multiOpen T := fun e he => rfl
-  have hmemT' : (fun _ : Sym2 (Site d) => true) ∈ fmu_multiOpen T' := fun e he => rfl
-  have hmemI : (fun _ : Sym2 (Site d) => true) ∈ fmu_multiOpen T ∩
-      (shift (1 : Multiplicative (Site d))
-        : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d))) ⁻¹' fmu_multiOpen T' :=
-    fmu_dirac_mem 1 T T'
-  have hmeasT : MeasurableSet (fmu_multiOpen T) := fmu_multiOpen_measurable T
-  have hmeasT' : MeasurableSet (fmu_multiOpen T') := fmu_multiOpen_measurable T'
-  have hmeasI : MeasurableSet (fmu_multiOpen T ∩
-      (shift (1 : Multiplicative (Site d))
-        : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d))) ⁻¹' fmu_multiOpen T') :=
-    hmeasT.inter (hmeasT'.preimage (measurable_shift 1))
-  have e1 : (Measure.dirac (fun _ : Sym2 (Site d) => true)).real (fmu_multiOpen T) = 1 := by
-    rw [Measure.real, MeasureTheory.Measure.dirac_apply' _ hmeasT, Set.indicator_of_mem hmemT]; simp
-  have e2 : (Measure.dirac (fun _ : Sym2 (Site d) => true)).real (fmu_multiOpen T') = 1 := by
-    rw [Measure.real, MeasureTheory.Measure.dirac_apply' _ hmeasT', Set.indicator_of_mem hmemT']
-    simp
-  have eI : (Measure.dirac (fun _ : Sym2 (Site d) => true)).real (fmu_multiOpen T ∩
-      (shift (1 : Multiplicative (Site d))
-        : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d))) ⁻¹' fmu_multiOpen T') = 1 := by
-    rw [Measure.real, MeasureTheory.Measure.dirac_apply' _ hmeasI, Set.indicator_of_mem hmemI]; simp
-  rw [e1, e2, eI]; linarith
+  simp [Measure.real, fmu_multiOpen, hδ.le]
 
 lemma ftb_finiteBoxDisjointProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     [MeasurableSingletonClass (ConfigSpace (Sym2 (Site d)))] :
@@ -544,29 +441,7 @@ lemma ftb_finiteBoxDisjointProductDom_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
   intro P N
   refine ⟨1, Filter.Eventually.of_forall (fun m => ?_)⟩
   intro T hT T' hT'
-  have hmemT : (fun _ : Sym2 (Site d) => true) ∈ fmu_multiOpen T := fun e he => rfl
-  have hmemT' : (fun _ : Sym2 (Site d) => true) ∈ fmu_multiOpen T' := fun e he => rfl
-  have hmemI : (fun _ : Sym2 (Site d) => true) ∈ fmu_multiOpen T ∩
-      (shift (1 : Multiplicative (Site d))
-        : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d))) ⁻¹' fmu_multiOpen T' :=
-    fmu_dirac_mem 1 T T'
-  have hmeasT : MeasurableSet (fmu_multiOpen T) := fmu_multiOpen_measurable T
-  have hmeasT' : MeasurableSet (fmu_multiOpen T') := fmu_multiOpen_measurable T'
-  have hmeasI : MeasurableSet (fmu_multiOpen T ∩
-      (shift (1 : Multiplicative (Site d))
-        : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d))) ⁻¹' fmu_multiOpen T') :=
-    hmeasT.inter (hmeasT'.preimage (measurable_shift 1))
-  have e1 : (Measure.dirac (fun _ : Sym2 (Site d) => true)).real (fmu_multiOpen T) = 1 := by
-    rw [Measure.real, MeasureTheory.Measure.dirac_apply' _ hmeasT,
-      Set.indicator_of_mem hmemT]; simp
-  have e2 : (Measure.dirac (fun _ : Sym2 (Site d) => true)).real (fmu_multiOpen T') = 1 := by
-    rw [Measure.real, MeasureTheory.Measure.dirac_apply' _ hmeasT',
-      Set.indicator_of_mem hmemT']; simp
-  have eI : (Measure.dirac (fun _ : Sym2 (Site d) => true)).real (fmu_multiOpen T ∩
-      (shift (1 : Multiplicative (Site d))
-        : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d))) ⁻¹' fmu_multiOpen T') = 1 := by
-    rw [Measure.real, MeasureTheory.Measure.dirac_apply' _ hmeasI, Set.indicator_of_mem hmemI]; simp
-  rw [e1, e2, eI]; norm_num
+  simp [Measure.real, fmu_multiOpen]
 
 end FK
 

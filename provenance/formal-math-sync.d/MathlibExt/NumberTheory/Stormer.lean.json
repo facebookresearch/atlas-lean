@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Stormer.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d5881728066f0fd0e1249490f503dc10b987a51d87e26e2a2f0dd1bb3acc4580", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e98555eeeaff34940973d0745d4fb07f301a842b6ab21a61b27484fab61e3957"}
-  ]
-}

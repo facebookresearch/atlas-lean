@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/KPellLucasDominantRoot.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b200d821375d4840b2222657b78997ead49bcb88134d0b0d1b88e6f5cee6238", "rationale": "Moved from WantedExt/NumberTheory/KPellLucasCloseToPowerOfTwoWanted.lean when the wanted main-term estimate was proved, with the same declaration name, statement, and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/KPellLucasCloseToPowerOfTwoWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move the golden-ratio approximations (Lemma 2) here with their original statement and docstring, and prove them using the shared dominant-root residual and scale estimates. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

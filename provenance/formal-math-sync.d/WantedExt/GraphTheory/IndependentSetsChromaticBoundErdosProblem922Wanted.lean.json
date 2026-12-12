@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/IndependentSetsChromaticBoundErdosProblem922Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b19a09ad52b4eac1d9367199628b521325ba8b60d6b98b757911d8dc4b12fe5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a7ef7f090457dc40049dd2084fa340f6b04841673c1e5b53089950cb3c87baea"}
-  ]
-}

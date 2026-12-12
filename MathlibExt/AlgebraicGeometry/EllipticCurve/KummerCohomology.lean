@@ -165,22 +165,27 @@ theorem kummerMap_apply_eq_map_kummerMap (hm : m ≠ 0) (P : (W.toAffine⁄K).Po
               fun σ => Affine.Point.map_baseChange (AlgEquiv.toAlgHom σ) P⟩) :=
   DFunLike.congr_fun (W.kummerMap_eq_comp hm) P
 
+omit [DecidableEq K] [PerfectField K] [W.IsElliptic] in
+/-- Let `K` be a field with decidable equality on `AlgebraicClosure K`, let `W` be a Weierstrass
+curve over `K`, and let `m : ℕ`. The map on the underlying `ℤ`-modules of `H¹` induced by
+`W.galoisPointsTorsionByIso m` is bijective. -/
+private lemma bijective_map_galoisPointsTorsionByIso_hom (m : ℕ) :
+    Function.Bijective ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
+      (ContinuousCohomology.map (X := W.galoisPoints.torsionBy m) (.id _)
+        (W.galoisPointsTorsionByIso m).hom 1)).hom :=
+  ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).mapIso ((TopRep.homogeneousCochainsFunctor ℤ _ ⋙
+    HomologicalComplex.homologyFunctor _ _ 1).mapIso
+      (W.galoisPointsTorsionByIso m))).toLinearEquiv.bijective
+
 /-- Let `W` be an elliptic curve over a perfect field `K` and let `m ≠ 0` be a natural number.
 Then the kernel of the Kummer map `W.kummerMap hm` is `m • ⊤`, the subgroup of `m`-th multiples
 of points of `W` over `K`. -/
 theorem ker_kummerMap (hm : m ≠ 0) :
     (W.kummerMap hm).ker = m • (⊤ : AddSubgroup (W.toAffine⁄K).Point) := by
-  let E : continuousCohomology 1 (W.galoisPoints.torsionBy m) ≅
-      continuousCohomology 1 (W.galoisTorsion m) :=
-    (TopRep.homogeneousCochainsFunctor ℤ _ ⋙
-      HomologicalComplex.homologyFunctor _ _ 1).mapIso (W.galoisPointsTorsionByIso m)
-  have he : Function.Injective ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.hom).hom :=
-    ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).mapIso E).toLinearEquiv.injective
   ext P
-  have key : W.kummerMap hm P = ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.hom).hom
-      (W.galoisPoints.kummerMap (𝓜 := {m | m ≠ 0}) hm (W.pointsAddEquivInvariants P)) :=
-    DFunLike.congr_fun (W.kummerMap_eq_comp hm) P
-  rw [AddMonoidHom.mem_ker, key, map_eq_zero_iff _ he, ← AddMonoidHom.mem_ker,
+  rw [AddMonoidHom.mem_ker, W.kummerMap_eq_comp hm, AddMonoidHom.comp_apply,
+    AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
+    map_eq_zero_iff _ (W.bijective_map_galoisPointsTorsionByIso_hom m).1, ← AddMonoidHom.mem_ker,
     W.galoisPoints.ker_kummerMap hm, AddSubgroup.mem_smul_pointwise_iff_exists,
     AddSubgroup.mem_smul_pointwise_iff_exists]
   constructor
@@ -200,49 +205,19 @@ theorem range_kummerMap (hm : m ≠ 0) :
     (W.kummerMap hm).range = (LinearMap.ker ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
       (ContinuousCohomology.map (.id _)
         (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) 1)).hom).toAddSubgroup := by
-  let E : continuousCohomology 1 (W.galoisPoints.torsionBy m) ≅
-      continuousCohomology 1 (W.galoisTorsion m) :=
-    (TopRep.homogeneousCochainsFunctor ℤ _ ⋙
-      HomologicalComplex.homologyFunctor _ _ 1).mapIso (W.galoisPointsTorsionByIso m)
-  have h3 : E.hom ≫ ContinuousCohomology.map (.id _)
-      (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) 1 =
+  have h3 : ContinuousCohomology.map (X := W.galoisPoints.torsionBy m) (.id _)
+      (W.galoisPointsTorsionByIso m).hom 1 ≫
+      ContinuousCohomology.map (.id _) (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) 1 =
         ContinuousCohomology.map (.id _) (W.galoisPoints.torsionByι m) 1 := by
     rw [← W.galoisPointsTorsionByIso_hom_comp m]
     exact (ContinuousCohomology.map_comp (.id _) (.id _) _ _ 1).symm
-  have h4 : (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.inv ≫
-      (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
-        (ContinuousCohomology.map (.id _) (W.galoisPoints.torsionByι m) 1) =
-      (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map (ContinuousCohomology.map (.id _)
-        (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) 1) := by
-    rw [← Functor.map_comp, ← h3, Iso.inv_hom_id_assoc]
-  have hι' (c) : ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
-      (ContinuousCohomology.map (.id _) (W.galoisPoints.torsionByι m) 1)).hom
-        (((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.inv).hom c) =
-      ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map (ContinuousCohomology.map (.id _)
-        (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) 1)).hom c :=
-    congrArg (fun f => ModuleCat.Hom.hom f c) h4
-  have hι (x) : ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
-      (ContinuousCohomology.map (.id _) (W.galoisPoints.torsionByι m) 1)).hom x =
-      ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map (ContinuousCohomology.map (.id _)
-        (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) 1)).hom
-          (((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.hom).hom x) :=
-    (congrArg (fun f => ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map f).hom x) h3).symm
-  have hs (y) : ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.hom).hom
-      (((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.inv).hom y) = y :=
-    Iso.inv_hom_id_apply ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).mapIso E) y
-  have h := W.galoisPoints.range_kummerMap (𝓜 := {m | m ≠ 0}) hm
   ext c
-  rw [W.kummerMap_eq_comp hm, AddMonoidHom.mem_range]
-  constructor
-  · rintro ⟨P, rfl⟩
-    exact (hι _).symm.trans ((SetLike.ext_iff.1 h _).1 ⟨_, rfl⟩)
-  · intro hc
-    obtain ⟨v, hv⟩ := (SetLike.ext_iff.1 h
-      (((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.inv).hom c)).2 ((hι' c).trans hc)
-    exact ⟨W.pointsAddEquivInvariants.symm v,
-      (congrArg (fun z => ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.hom).hom
-          (W.galoisPoints.kummerMap (𝓜 := {m | m ≠ 0}) hm z))
-        (W.pointsAddEquivInvariants.apply_symm_apply v)).trans
-          ((congrArg ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.hom).hom hv).trans (hs c))⟩
+  obtain ⟨x, rfl⟩ := (W.bijective_map_galoisPointsTorsionByIso_hom m).2 c
+  rw [W.kummerMap_eq_comp hm, AddMonoidHom.mem_range, Submodule.mem_toAddSubgroup,
+    LinearMap.mem_ker, ← ModuleCat.comp_apply, ← Functor.map_comp, h3, ← LinearMap.mem_ker,
+    ← Submodule.mem_toAddSubgroup, ← W.galoisPoints.range_kummerMap (𝓜 := {m | m ≠ 0}) hm,
+    AddMonoidHom.mem_range]
+  simp [(W.bijective_map_galoisPointsTorsionByIso_hom m).1.eq_iff,
+    W.pointsAddEquivInvariants.surjective.exists]
 
 end WeierstrassCurve

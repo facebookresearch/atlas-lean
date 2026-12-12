@@ -73,7 +73,7 @@ public theorem_wanted pair_based_stdp_learning_window
     (∀ i : Fin schedule.length,
       weightAfter W wMax initial schedule (i.val + 1) =
         min wMax (max 0 (weightAfter W wMax initial schedule i.val +
-          W ((schedule[i.val]).2 - (schedule[i.val]).1)))) ∧
+          W ((schedule[i.val]'i.isLt).2 - (schedule[i.val]'i.isLt).1)))) ∧
     (∀ n : ℕ, n ≤ schedule.length →
       weightAfter W wMax initial schedule n ∈ Set.Icc 0 wMax) ∧
     (∀ t : ℝ, weightAt W wMax initial schedule t =

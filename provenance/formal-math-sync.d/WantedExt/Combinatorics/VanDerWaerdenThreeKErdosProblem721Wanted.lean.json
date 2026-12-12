@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/VanDerWaerdenThreeKErdosProblem721Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "19ab6e599d9d7d6d45c01a18ad4047407a6a6ebdf5cda4e75c2d4a6d15e2e217", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "35939861b9c5dd7b4bdccde7596aff078992b0f468ea9a2ea7335fda6b951973"}
-  ]
-}

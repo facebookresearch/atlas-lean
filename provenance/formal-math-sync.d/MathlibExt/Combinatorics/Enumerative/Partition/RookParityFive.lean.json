@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/RookParityFive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b90eb8a3f82e2d9274dbf2d584a5efa65c017bf49930b7097cd3b17094bf37d5", "rationale": "Moved the parity theorem for rook number five from WantedExt/Combinatorics/Enumerative/Partition/RookDecompositionWanted.lean when it was proved, preserving its name, statement, and docstring. Also: Move the transpose pairing and Durfee-arm construction to MathlibExt/Combinatorics/Enumerative/Partition/RookParity.lean and use their ordinary import in the rank-five proof."}
-  ]
-}
