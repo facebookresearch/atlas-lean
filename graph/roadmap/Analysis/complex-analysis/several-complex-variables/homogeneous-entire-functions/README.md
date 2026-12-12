@@ -10,3 +10,7 @@
 - [Homogeneous Entire Equiv apply](homogeneous-entire-equiv-apply.md)
 - [Eval homogeneous Entire Equiv symm apply](eval-homogeneous-entire-equiv-symm-apply.md)
 - [No homogeneous functions of negative degree](eq-zero-of-forall-smul-eq-zpow-mul-of-ne.md)
+
+## Homogeneous terms of iterates
+
+- [The first nonlinear homogeneous term under holomorphic iteration](the-first-nonlinear-homogeneous-term-under-holomorphic-iteration.md)
