@@ -8,7 +8,7 @@
 
 ## Depends on
 
-- [Luby–Rackoff theorem](../pseudorandom-constructions/lubyrackoff-theorem.md)
+- [Luby–Rackoff theorem](../pseudorandom-constructions/the-luby-rackoff-theorem.md)
 
 ## Sources
 
