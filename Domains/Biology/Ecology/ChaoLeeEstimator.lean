@@ -98,7 +98,7 @@ Then:
 - if $n_1 < n$, then for every real $T$ with $T\lambda + n \ne 0$,
   $\widehat U_\lambda(T) = \widehat U_{TG}$ if and only if $T = \widehat T_\lambda$; also
   $\widehat T_\lambda\lambda + n \ne 0$ if and only if $N\lambda + n \ne 0$ (as when $N \ge 0$),
-  and then $\widehat U_\lambda(\widehat T_\lambda) = \widehat U_{TG}$; and
+  and if $N\lambda + n \ne 0$, then $\widehat U_\lambda(\widehat T_\lambda) = \widehat U_{TG}$; and
   $\widehat T_\lambda = (N + n\widehat U_{TG}/\lambda)/(1 - \widehat U_{TG})
   = \widehat T_{CL}(1/\lambda)$ and $\widehat T_{CL}(0) = N/(1 - \widehat U_{TG})$;
 

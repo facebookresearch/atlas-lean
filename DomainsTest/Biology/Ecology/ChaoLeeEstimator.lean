@@ -40,12 +40,16 @@ theorem reconciled_example :
     rw [← hcl]
 
 /-- For $N = -1$, $n = 1$, $n_1 = 0$ and $\lambda = 1$, where $N\lambda + n = 0$, the reconciled
-value $\widehat T_\lambda = -1$ has $\widehat T_\lambda\lambda + n = 0$, so it is not a solution. -/
-theorem excluded_example :
-    ¬ ((1 : ℝ) * (-1 + 0 / 1) / (1 - 0) * 1 + 1 ≠ 0) := by
+value $\widehat T_\lambda = -1$ lies outside the domain $T\lambda + n \ne 0$: no $T$ in that domain
+makes the add-$\lambda$ estimate of the unseen mass equal to the Turing–Good estimate $0$. -/
+theorem excluded_example (T : ℝ) (hT : T + 1 ≠ 0) :
+    addLambdaUnseen (-1) 1 1 T ≠ turingGood 1 0 := by
   have h := (addLambdaUnseen_eq_turingGood_iff (N := -1) (n := 1) (n₁ := 0) (lam := 1)
     one_pos one_pos).1 one_pos
-  rw [h.2.1]
+  intro hU
+  have hT' := (h.1 T (by rwa [mul_one])).1 hU
+  apply hT
+  rw [hT']
   norm_num
 
 /-- For $N = n = n_1 = 5$ and $\lambda = 1$ (every observed species a singleton), no real $T$ makes
