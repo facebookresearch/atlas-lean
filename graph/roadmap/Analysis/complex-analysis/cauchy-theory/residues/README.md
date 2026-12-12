@@ -14,3 +14,4 @@
 
 - [The residue does not depend on the holomorphic coordinate](residue-comp-mul-deriv.md)
 - [Invariance of the residue under an analytic coordinate change](residue-comp-mul-deriv-of-analytic-at.md)
+- [The residue at infinity on an exterior circle](the-residue-at-infinity-on-an-exterior-circle.md)
