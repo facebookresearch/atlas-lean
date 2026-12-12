@@ -130,7 +130,8 @@ private theorem uniformMoments {y : ℝ} (hy : y ∈ Ioo 0 1) :
   · simpa [intervalIntegral.integral_const, smul_eq_mul, hy.1.ne'] using
       uniformMoment hy (fun _ ↦ 1)
   · rw [uniformMoment hy (fun x ↦ x), integral_id]
-    field_simp [hy.1.ne'] <;> ring
+    field_simp [hy.1.ne']
+    ring
 
 -- Every interior parent divides at unit rate. With W(y) = y the event integral is 1/2,
 -- so neither kernel-moment cancellation is being tested on a zero division operator.
