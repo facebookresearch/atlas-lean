@@ -13,23 +13,15 @@ Item 1 is the last assertion of Bhatt and Scholze's Lemma 4.2.12. Item 2 is the 
 Example 61.19.12, which writes $\epsilon$ for $\nu$ and gives as its reason that the constant sheaf
 is the pullback from the final topos.
 
-## Expansion
-
-This node is still to be broken down. Bhatt and Scholze obtain item 1 as a consequence of the rest
-of Lemma 4.2.12 without writing out the step, and the Stacks Project obtains item 2 in one
-sentence. A good expansion states and links:
-
-- the constant sheaf on a site as the sheafification of the constant presheaf, and the
-  identification of $\mathcal{F}_T$ with it for discrete $T$, through
-  [Continuous maps to a totally disconnected space factor through connected components](../continuous-maps-to-a-totally-disconnected-space.md)
-  on quasi-compact and quasi-separated objects;
-- the description of the inverse image along $\nu$ in the Stacks Project's Lemma 61.19.1 and its
-  value on constant sheaves, or the pullback of constant sheaves from the final topos.
-
 ## Depends on
 
 - [Continuous maps to a topological space form an fpqc sheaf on schemes](../continuous-maps-form-an-fpqc-sheaf.md),
   for the sheaf $U \mapsto C(U, T)$
+
+## Proof depends on
+
+- [Continuous maps to a totally disconnected space factor through connected components](../continuous-maps-to-a-totally-disconnected-space.md),
+  for the sections of $\mathcal{F}_T$ on quasi-compact and quasi-separated objects
 
 ## Sources
 
