@@ -22,12 +22,16 @@ noncomputable section
 
 abbrev RealProjectiveLine := Projectivization ℝ (Fin 2 → ℝ)
 
+/-- `finitePoint t` is the point $[t : 1]$ of the real projective line, represented by
+the nonzero vector $(t, 1)$. -/
 def finitePoint (t : ℝ) : RealProjectiveLine :=
   Projectivization.mk ℝ ![t, 1] (by
     intro h
     have := congrFun h 1
     simp at this)
 
+/-- `infinity` is the point $[1 : 0]$ of the real projective line, represented by
+the nonzero vector $(1, 0)$. -/
 def infinity : RealProjectiveLine :=
   Projectivization.mk ℝ ![1, 0] (by
     intro h
@@ -50,6 +54,8 @@ def hyperbolicFixedPoints (A : Subring ℝ) : Set RealProjectiveLine :=
   {p | ∃ m : Matrix.SpecialLinearGroup (Fin 2) A,
     2 < |(m 0 0 : ℝ) + (m 1 1 : ℝ)| ∧ projectiveMap A m p = p}
 
+/-- `detPair v w` is the determinant $v_0 w_1 - v_1 w_0$ of the two vectors
+`v`, `w : Fin 2 → ℝ`. -/
 def detPair (v w : Fin 2 → ℝ) : ℝ := v 0 * w 1 - v 1 * w 0
 
 /-- For points `x`, `y`, `z` of the real projective line `ℙ(ℝ²)` with chosen representatives
@@ -60,9 +66,13 @@ $\det(v, w) = v_0 w_1 - v_1 w_0$. -/
 def PositivelyOrdered (x y z : RealProjectiveLine) : Prop :=
   0 < detPair x.rep y.rep * detPair y.rep z.rep * detPair z.rep x.rep
 
+/-- `PreservesOrientation g` holds when, for every `x`, `y`, `z`,
+`PositivelyOrdered x y z` implies `PositivelyOrdered (g x) (g y) (g z)`. -/
 def PreservesOrientation (g : RealProjectiveLine ≃ₜ RealProjectiveLine) : Prop :=
   ∀ x y z, PositivelyOrdered x y z → PositivelyOrdered (g x) (g y) (g z)
 
+/-- `closedArc a b` is the set `{x | x = a ∨ x = b ∨ PositivelyOrdered a x b}`:
+the endpoints together with the points positively between them. -/
 def closedArc (a b : RealProjectiveLine) : Set RealProjectiveLine :=
   {x | x = a ∨ x = b ∨ PositivelyOrdered a x b}
 
@@ -110,6 +120,9 @@ def CompatibleAtInfinity (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
     ∃ (m : Matrix.SpecialLinearGroup (Fin 2) A) (R : ℝ), 0 < R ∧
       ∀ t, R < |t| → finitePoint (h t) = projectiveMap A m (finitePoint t)
 
+/-- `homeomorphToPerm` is the group homomorphism defined by
+`homeomorphToPerm g = g.toEquiv`; its underlying permutation satisfies
+`homeomorphToPerm g x = g x` for every `g` and `x`. -/
 def homeomorphToPerm :
     (RealProjectiveLine ≃ₜ RealProjectiveLine) →* Equiv.Perm RealProjectiveLine where
   toFun g := g.toEquiv
@@ -153,6 +166,8 @@ structure MonodGroups where
   mem_ambient : ∀ h : ℝ ≃ₜ ℝ,
     h ∈ H ⊤ ↔ StrictMono h ∧ RealPiecewise ⊤ h
 
+/-- `ambientH groups = groups.H ⊤` is the ambient group $H(ℝ)$ of strictly increasing
+real-line homeomorphisms `h` satisfying `RealPiecewise ⊤ h`. -/
 abbrev ambientH (groups : MonodGroups) : Subgroup (ℝ ≃ₜ ℝ) := groups.H ⊤
 
 /-- **Monod's groups of piecewise projective homeomorphisms.** For every unital subring
