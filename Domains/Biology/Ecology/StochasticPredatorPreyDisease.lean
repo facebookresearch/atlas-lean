@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.ItoIntegral
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Probability.Independence.Basic
 import Mathlib.Tactic.FieldSimp
 
 /-!
@@ -37,7 +38,8 @@ predators.
   diffusion coefficient, almost surely at every time.
 * `IsNonnegativeSolution`, `IsPositiveSolution`: solutions staying in the closed or the open
   positive octant.
-* `IsInvariantMeasure`: a Borel measure invariant for the solutions of the system.
+* `IsDriverTriple`: three independent Brownian drivers adapted to the filtration, with
+  increments independent of the past.
 
 ## Main results
 
@@ -213,6 +215,30 @@ end Hypotheses
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
+/-- **An admissible triple of drivers**: three real Brownian motions with continuous paths,
+adapted to the filtration, with increments independent of the past, and independent of one
+another — the source's independent Brownian motions.
+
+Source: Y. Gao, M. Banerjee and T. V. Ta, *Math. Comput. Simul.* 227 (2025), Section 2 (the
+system is driven by independent Brownian motions). -/
+structure IsDriverTriple (prob : Measure Ω) (F : Filtration ℝ≥0 mΩ)
+    (W₁ W₂ W₃ : ℝ≥0 → Ω → ℝ) : Prop where
+  /-- Each driver is a real Brownian motion. -/
+  brownian : IsBrownianReal W₁ prob ∧ IsBrownianReal W₂ prob ∧ IsBrownianReal W₃ prob
+  /-- Each driver has continuous paths. -/
+  continuous_paths : (∀ ω, Continuous fun t ↦ W₁ t ω) ∧ (∀ ω, Continuous fun t ↦ W₂ t ω) ∧
+    ∀ ω, Continuous fun t ↦ W₃ t ω
+  /-- Each driver is adapted to the filtration. -/
+  adapted : Adapted F W₁ ∧ Adapted F W₂ ∧ Adapted F W₃
+  /-- Each increment is independent of the past. -/
+  increments : ∀ s t : ℝ≥0, s ≤ t →
+    Indep (MeasurableSpace.comap (fun ω ↦ W₁ t ω - W₁ s ω) inferInstance) (F s) prob ∧
+      Indep (MeasurableSpace.comap (fun ω ↦ W₂ t ω - W₂ s ω) inferInstance) (F s) prob ∧
+      Indep (MeasurableSpace.comap (fun ω ↦ W₃ t ω - W₃ s ω) inferInstance) (F s) prob
+  /-- The three drivers are independent of one another. -/
+  independent : iIndepFun (fun i : Fin 3 => fun ω : Ω => fun t : ℝ≥0 =>
+    (![W₁, W₂, W₃] i) t ω) prob
+
 /-- **A strong solution of the stochastic system** on a filtered probability space: each
 coordinate is a progressively measurable process with continuous paths whose diffusion
 coefficient is Itô-approximable, and which equals its initial value plus the Lebesgue integral
@@ -258,18 +284,5 @@ def IsPositiveSolution (P : Parameters) (prob : Measure Ω) (F : Filtration ℝ�
     (W₁ W₂ W₃ : ℝ≥0 → Ω → ℝ) (x S I : ℝ≥0 → Ω → ℝ) : Prop :=
   IsSolution P prob F W₁ W₂ W₃ x S I ∧
     ∀ᵐ ω ∂prob, ∀ t : ℝ≥0, 0 < x t ω ∧ 0 < S t ω ∧ 0 < I t ω
-
-/-- **An invariant measure of the system**: a Borel probability measure on the closed positive
-octant that the law of the solution keeps, when the initial law is it.
-
-Source: Y. Gao, M. Banerjee and T. V. Ta, *Math. Comput. Simul.* 227 (2025), Section 5 (the
-Borel invariant measure of the transition semigroup). -/
-def IsInvariantMeasure (P : Parameters) (ν : Measure (ℝ × ℝ × ℝ)) : Prop :=
-  IsProbabilityMeasure ν ∧ ν (Ici 0 ×ˢ Ici 0 ×ˢ Ici 0)ᶜ = 0 ∧
-    ∀ {Ω : Type} {mΩ : MeasurableSpace Ω} (prob : Measure Ω) (F : Filtration ℝ≥0 mΩ)
-      (W₁ W₂ W₃ x S I : ℝ≥0 → Ω → ℝ),
-      IsNonnegativeSolution P prob F W₁ W₂ W₃ x S I →
-        prob.map (fun ω ↦ (x 0 ω, S 0 ω, I 0 ω)) = ν →
-          ∀ t : ℝ≥0, prob.map (fun ω ↦ (x t ω, S t ω, I t ω)) = ν
 
 end Domains.Biology.Ecology.StochasticPredatorPreyDisease

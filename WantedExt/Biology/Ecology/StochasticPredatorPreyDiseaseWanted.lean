@@ -48,34 +48,32 @@ every moment of the prey is bounded in time.
 Source: Y. Gao, M. Banerjee and T. V. Ta, "Dynamics of infectious diseases in predator–prey
 populations: A stochastic model, sustainability, and invariant measure", *Mathematics and
 Computers in Simulation* 227 (2025), 103–120,
-https://doi.org/10.1016/j.matcom.2024.07.031, Section 2, Theorems 2.1 and 2.2. -/
+https://doi.org/10.1016/j.matcom.2024.07.031, Section 2, Theorems 2.1 and 2.2 (numbering of
+arXiv:2306.08752v1). -/
 theorem_wanted exists_unique_nonnegativeSolution {P : Parameters} (hP : Hypotheses P)
     (prob : Measure Ω) [IsProbabilityMeasure prob] (F : Filtration ℝ≥0 mΩ)
-    {W₁ W₂ W₃ : ℝ≥0 → Ω → ℝ} (hW₁ : IsBrownianReal W₁ prob) (hW₂ : IsBrownianReal W₂ prob)
-    (hW₃ : IsBrownianReal W₃ prob) {x₀ S₀ I₀ : Ω → ℝ}
-    (hmeas : Measurable[F 0] x₀ ∧ Measurable[F 0] S₀ ∧ Measurable[F 0] I₀)
-    (hnonneg : ∀ ω, 0 ≤ x₀ ω ∧ 0 ≤ S₀ ω ∧ 0 ≤ I₀ ω) :
+    {W₁ W₂ W₃ : ℝ≥0 → Ω → ℝ} (hW : IsDriverTriple prob F W₁ W₂ W₃)
+    {x₀ S₀ I₀ : ℝ} (hnonneg : 0 ≤ x₀ ∧ 0 ≤ S₀ ∧ 0 ≤ I₀) :
     ∃ x S I : ℝ≥0 → Ω → ℝ,
       IsNonnegativeSolution P prob F W₁ W₂ W₃ x S I ∧
-      (∀ᵐ ω ∂prob, x 0 ω = x₀ ω ∧ S 0 ω = S₀ ω ∧ I 0 ω = I₀ ω) ∧
+      (∀ᵐ ω ∂prob, x 0 ω = x₀ ∧ S 0 ω = S₀ ∧ I 0 ω = I₀) ∧
       (∀ y T J : ℝ≥0 → Ω → ℝ, IsNonnegativeSolution P prob F W₁ W₂ W₃ y T J →
-        (∀ᵐ ω ∂prob, y 0 ω = x₀ ω ∧ T 0 ω = S₀ ω ∧ J 0 ω = I₀ ω) →
+        (∀ᵐ ω ∂prob, y 0 ω = x₀ ∧ T 0 ω = S₀ ∧ J 0 ω = I₀) →
         ∀ᵐ ω ∂prob, ∀ t : ℝ≥0, y t ω = x t ω ∧ T t ω = S t ω ∧ J t ω = I t ω) ∧
-      ((∀ ω, 0 < x₀ ω ∧ 0 < S₀ ω ∧ 0 < I₀ ω) →
-        IsPositiveSolution P prob F W₁ W₂ W₃ x S I) ∧
+      ((0 < x₀ ∧ 0 < S₀ ∧ 0 < I₀) → IsPositiveSolution P prob F W₁ W₂ W₃ x S I) ∧
       ∀ θ : ℝ, 1 ≤ θ → ∃ C : ℝ, ∀ t : ℝ≥0, (∫ ω, (x t ω) ^ θ ∂prob) ≤ C
 
-/-- **Predator decline.** When the noise-corrected growth rates of both predator classes fall
-below `1 / (2(σ₂⁻² + σ₃⁻²))`, both predator densities tend to `0` almost surely.
+/-- **Predator decline.** When `max {β* - α, a₂}` is below `1 / (2(σ₂⁻² + σ₃⁻²))`, both
+predator densities tend to `0` almost surely.
 
 Source: Y. Gao, M. Banerjee and T. V. Ta, "Dynamics of infectious diseases in predator–prey
 populations: A stochastic model, sustainability, and invariant measure", *Mathematics and
 Computers in Simulation* 227 (2025), 103–120,
-https://doi.org/10.1016/j.matcom.2024.07.031, Section 3 (decline of the predators). -/
+https://doi.org/10.1016/j.matcom.2024.07.031, Section 3, Theorem 3.1 (numbering of
+arXiv:2306.08752v1). -/
 theorem_wanted tendsto_predators_zero {P : Parameters} (hP : Hypotheses P)
     (prob : Measure Ω) [IsProbabilityMeasure prob] (F : Filtration ℝ≥0 mΩ)
-    {W₁ W₂ W₃ x S I : ℝ≥0 → Ω → ℝ} (hW₁ : IsBrownianReal W₁ prob)
-    (hW₂ : IsBrownianReal W₂ prob) (hW₃ : IsBrownianReal W₃ prob)
+    {W₁ W₂ W₃ x S I : ℝ≥0 → Ω → ℝ} (hW : IsDriverTriple prob F W₁ W₂ W₃)
     (hsol : IsNonnegativeSolution P prob F W₁ W₂ W₃ x S I)
     (hstart : ∀ᵐ ω ∂prob, 0 < x 0 ω ∧ 0 < S 0 ω + I 0 ω)
     (hthr : max (P.βstar - P.α) P.a₂ < 1 / (2 * ((P.σ₂ ^ 2)⁻¹ + (P.σ₃ ^ 2)⁻¹))) :
@@ -88,11 +86,11 @@ density tends to `0` almost surely.
 Source: Y. Gao, M. Banerjee and T. V. Ta, "Dynamics of infectious diseases in predator–prey
 populations: A stochastic model, sustainability, and invariant measure", *Mathematics and
 Computers in Simulation* 227 (2025), 103–120,
-https://doi.org/10.1016/j.matcom.2024.07.031, Section 3 (decline of the prey). -/
+https://doi.org/10.1016/j.matcom.2024.07.031, Section 3, Theorem 3.2 (numbering of
+arXiv:2306.08752v1). -/
 theorem_wanted tendsto_prey_zero {P : Parameters} (hP : Hypotheses P)
     (prob : Measure Ω) [IsProbabilityMeasure prob] (F : Filtration ℝ≥0 mΩ)
-    {W₁ W₂ W₃ x S I : ℝ≥0 → Ω → ℝ} (hW₁ : IsBrownianReal W₁ prob)
-    (hW₂ : IsBrownianReal W₂ prob) (hW₃ : IsBrownianReal W₃ prob)
+    {W₁ W₂ W₃ x S I : ℝ≥0 → Ω → ℝ} (hW : IsDriverTriple prob F W₁ W₂ W₃)
     (hsol : IsNonnegativeSolution P prob F W₁ W₂ W₃ x S I)
     (hstart : ∀ᵐ ω ∂prob, 0 < x 0 ω ∧ 0 < S 0 ω + I 0 ω)
     (hthr : P.a₁ - P.σ₁ ^ 2 / 2 < 0) :
@@ -105,7 +103,8 @@ stay above a positive level that does not depend on the initial state.
 Source: Y. Gao, M. Banerjee and T. V. Ta, "Dynamics of infectious diseases in predator–prey
 populations: A stochastic model, sustainability, and invariant measure", *Mathematics and
 Computers in Simulation* 227 (2025), 103–120,
-https://doi.org/10.1016/j.matcom.2024.07.031, Section 4 (sustainability). -/
+https://doi.org/10.1016/j.matcom.2024.07.031, Section 4, Theorem 4.1 (numbering of
+arXiv:2306.08752v1). -/
 theorem_wanted exists_persistence_of_sustainability {P : Parameters} (hP : Hypotheses P)
     (hprey : 0 < P.a₁ - P.a - P.σ₁ ^ 2 / 2)
     (hpred : 0 < P.a₂ - P.βstar - P.σ₂ ^ 2 / 2)
@@ -113,25 +112,11 @@ theorem_wanted exists_persistence_of_sustainability {P : Parameters} (hP : Hypot
     ∃ ε : ℝ, 0 < ε ∧
       ∀ {Ω : Type} {mΩ : MeasurableSpace Ω} (prob : Measure Ω) (_ : IsProbabilityMeasure prob)
         (F : Filtration ℝ≥0 mΩ) (W₁ W₂ W₃ x S I : ℝ≥0 → Ω → ℝ),
-        IsBrownianReal W₁ prob → IsBrownianReal W₂ prob → IsBrownianReal W₃ prob →
+        IsDriverTriple prob F W₁ W₂ W₃ →
         IsNonnegativeSolution P prob F W₁ W₂ W₃ x S I →
         (∀ᵐ ω ∂prob, 0 < x 0 ω ∧ 0 < S 0 ω + I 0 ω) →
         ∀ᵐ ω ∂prob, Tendsto (fun t : ℝ≥0 => I t ω) atTop (𝓝 0) ∧
           ε ≤ liminf (fun t : ℝ => (∫ u in (0 : ℝ)..t, x u.toNNReal ω) / t) atTop ∧
           ε ≤ liminf (fun t : ℝ => (∫ u in (0 : ℝ)..t, S u.toNNReal ω) / t) atTop
-
-/-- **A Borel invariant measure.** Under the sustainability conditions and `β* < α`, the
-system has an invariant probability measure carried by the closed positive octant.
-
-Source: Y. Gao, M. Banerjee and T. V. Ta, "Dynamics of infectious diseases in predator–prey
-populations: A stochastic model, sustainability, and invariant measure", *Mathematics and
-Computers in Simulation* 227 (2025), 103–120,
-https://doi.org/10.1016/j.matcom.2024.07.031, Section 5 (the Borel invariant measure); the
-moment bound it rests on needs `α > max {β*, γ}`, which the hypotheses here give. -/
-theorem_wanted exists_invariantMeasure {P : Parameters} (hP : Hypotheses P)
-    (hprey : 0 < P.a₁ - P.a - P.σ₁ ^ 2 / 2)
-    (hpred : 0 < P.a₂ - P.βstar - P.σ₂ ^ 2 / 2)
-    (hdis : P.βstar - P.α - P.σ₃ ^ 2 / 2 < 0) (hβα : P.βstar < P.α) :
-    ∃ ν : Measure (ℝ × ℝ × ℝ), IsInvariantMeasure P ν
 
 end WantedExt.Biology.Ecology.StochasticPredatorPreyDiseaseWanted
