@@ -21,7 +21,7 @@ A good expansion adds a page for the automaton with one absorbing accepting stat
 
 ## Sources
 
-- The result is derived here. A linearly ambiguous automaton of this kind, for binary expansions, is in N. Fijalkow, C. Riveros
-  and J. Worrell, "Probabilistic automata of bounded ambiguity", *Information and Computation* 282:104648, 2022,
-  doi:[10.1016/j.ic.2020.104648](https://doi.org/10.1016/j.ic.2020.104648), Section 3 in the numbering of arXiv:2205.08175v2 (not
-  read; unverified).
+- The result is derived here. For binary expansions, [a linearly ambiguous automaton of this kind](binary-fraction-automaton.md)
+  is in N. Fijalkow, C. Riveros and J. Worrell, "Probabilistic automata of bounded ambiguity", *Information and Computation*
+  282:104648, 2022, doi:[10.1016/j.ic.2020.104648](https://doi.org/10.1016/j.ic.2020.104648), Section 3, Figure 1 and the text
+  after it, in the numbering of arXiv:2205.08175v2.

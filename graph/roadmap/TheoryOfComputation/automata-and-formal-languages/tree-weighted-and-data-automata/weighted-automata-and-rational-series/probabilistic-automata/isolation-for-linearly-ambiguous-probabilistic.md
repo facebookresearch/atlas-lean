@@ -2,13 +2,14 @@
 
 No algorithm decides, given a probabilistic automaton whose number of accepting runs grows at most linearly with the word length and a threshold $c$, whether the acceptance probabilities of all words stay a fixed positive distance away from $c$.
 
-**Definitions.** Let $\mathcal{P}$ be a [probabilistic automaton](../part-01/probabilistic-automata-and-cut-point-languages.md) with transition probabilities $\Delta(q, a)(q')$. A *run* of $\mathcal{P}$ on $w = a_1 \cdots a_n$ is a sequence of states $q_0, q_1, \dots, q_n$, with probability $\prod_{\ell=1}^n \Delta(q_{\ell-1}, a_\ell)(q_\ell)$; it is *accepting* if its probability is positive, it starts in the initial state and it ends in an accepting state, and $\mathcal{P}(w)$ is the sum of the probabilities of the accepting runs on $w$. Write $\mathrm{Run}_{\mathcal{P}}(w)$ for the set of accepting runs on $w$. Then $\mathcal{P}$ is *linearly ambiguous* if there is a polynomial $p$ of degree at most one with $|\mathrm{Run}_{\mathcal{P}}(w)| \le p(|w|)$ for every word $w$. A threshold $c$ is *isolated* for $\mathcal{P}$ if there is $\varepsilon > 0$ such that $|\mathcal{P}(w) - c| > \varepsilon$ for all words $w$; the *isolation problem* asks, given $\mathcal{P}$ and $c$, whether $c$ is isolated.
+**Definitions.** Let $\mathcal{P}$ be a [probabilistic automaton](../part-01/probabilistic-automata-and-cut-point-languages.md) with transition probabilities $\Delta(q, a)(q')$. A *run* of $\mathcal{P}$ on $w = a_1 \cdots a_n$ is a sequence of states $q_0, q_1, \dots, q_n$, with probability $\prod_{\ell=1}^n \Delta(q_{\ell-1}, a_\ell)(q_\ell)$; it is *accepting* if its probability is positive, it starts in the initial state and it ends in an accepting state, and $\mathcal{P}(w)$ is the sum of the probabilities of the accepting runs on $w$. Write $\mathrm{Run}_{\mathcal{P}}(w)$ for the set of accepting runs on $w$. Then $\mathcal{P}$ is [*linearly ambiguous*](linear-ambiguity.md) if there is a polynomial $p$ of degree at most one with $|\mathrm{Run}_{\mathcal{P}}(w)| \le p(|w|)$ for every word $w$. A threshold $c$ is *isolated* for $\mathcal{P}$ if there is $\varepsilon > 0$ such that $|\mathcal{P}(w) - c| > \varepsilon$ for all words $w$; the *isolation problem* asks, given $\mathcal{P}$ and $c$, whether $c$ is isolated.
 
 **Theorem.** The isolation problem is undecidable for linearly ambiguous probabilistic automata with rational transition probabilities and a rational threshold, already for the threshold $c = \tfrac12$: the proof reduces the infinite Post correspondence problem to whether $\tfrac12$ is not isolated.
 
 ## Depends on
 
 - [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)
+- [Linear ambiguity of a probabilistic automaton](linear-ambiguity.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

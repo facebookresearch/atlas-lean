@@ -13,6 +13,8 @@ Probabilistic finite automata, labeled Markov chains and nondeterministic probab
 - [Acceptance of every word with probability one half is undecidable for uniform resolvers](uniform-resolvers-with-probability-one-half-are-undecidable.md)
 - [Resolvability with threshold one quarter can force the uniform resolver](nfa-with-forced-uniform-resolver.md)
 - [The isolation problem is undecidable for linearly ambiguous probabilistic automata](isolation-for-linearly-ambiguous-probabilistic.md)
+- [Linear ambiguity of a probabilistic automaton](linear-ambiguity.md)
+- [A linearly ambiguous automaton for binary fractions](binary-fraction-automaton.md)
 - [A linearly ambiguous probabilistic automaton for a difference of radix values](linearly-ambiguous-automaton-for-a-difference-of-radix-values.md)
 - [The strict threshold problem for total variation distance is undecidable](strict-threshold-for-total-variation-distance-is.md)
 - [The two-tier value-1 problem for probabilistic automata is undecidable](the-two-tier-value-1-problem-for-probabilistic-a.md)
