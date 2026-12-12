@@ -38,39 +38,47 @@ open scoped NNReal
 polygon with at least three corners. An epithelial realization uses counterclockwise convex
 cells with matching shared sides; the connectivity alone does not impose geometric conditions.
 
-Sources: Barton, Henkes, Weijer and Sknepnek, “Overview of the Vertex Model”,
+Sources:
+Barton, Henkes, Weijer and Sknepnek, “Overview of the Vertex Model”,
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 structure Mesh (n v : ℕ) where
   /-- Number of corners after the first three in each cell; triangles have zero extra corners.
 
-Sources: Barton et al., polygonal cell boundaries in Eqs. (3)–(4),
+Sources:
+Barton et al., polygonal cell boundaries in Eqs. (3)–(4),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
   extra : Fin n → ℕ
   /-- Cyclic list of `extra i + 3` vertex labels of cell `i`; different cells may share labels.
 
-Sources: Barton et al., Eqs. (3)–(4), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eqs. (3)–(4), https://doi.org/10.1371/journal.pcbi.1005569. -/
   boundary : (i : Fin n) → Polygon (Fin v) (extra i + 3)
 
 /-- A cell's reference area, strictly positive area modulus, and nonnegative perimeter modulus.
 The algebraic energy accepts any real reference area.
 
-Sources: Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
 structure Material where
   /-- The reference area $A_i^0$ in the area penalty, measured in units of area.
 
-Sources: Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
   referenceArea : ℝ
   /-- The real area modulus $K_i$, the weight before division by two.
 
-Sources: Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
   areaModulus : ℝ
   /-- The model assumes a strictly positive area modulus $K_i>0$.
 
-Sources: Barton et al., area elasticity in Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., area elasticity in Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
   areaModulus_pos : 0 < areaModulus
   /-- The nonnegative perimeter modulus $Γ_i$, which may vanish.
 
-Sources: Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
   perimeterModulus : ℝ≥0
 
 namespace Mesh
@@ -78,20 +86,23 @@ namespace Mesh
 /-- A cell-side occurrence is a cell and one of its cyclic corner indices. It represents the
 side from that corner to its successor, with the last index followed by zero.
 
-Sources: Barton et al., Eqs. (3)–(4), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eqs. (3)–(4), https://doi.org/10.1371/journal.pcbi.1005569. -/
 abbrev Side {n v : ℕ} (M : Mesh n v) := (i : Fin n) × Fin (M.extra i + 3)
 
 /-- The polygon of cell `i` at positions `r` has vertices `r` evaluated on its cyclic labels.
 Coordinates are complex numbers with the standard Euclidean metric and orientation.
 
-Sources: Barton et al., Eqs. (3)–(4), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eqs. (3)–(4), https://doi.org/10.1371/journal.pcbi.1005569. -/
 def cellPolygon {n v : ℕ} (M : Mesh n v) (r : Fin v → ℂ) (i : Fin n) :
     Polygon ℂ (M.extra i + 3) := ⟨fun j => r (M.boundary i j)⟩
 
 /-- The junction of a side is the unordered pair of successive boundary labels. Oppositely
 oriented occurrences in adjacent cells therefore give the same junction.
 
-Sources: Barton et al., Eq. (1) and the paragraph following it,
+Sources:
+Barton et al., Eq. (1) and the paragraph following it,
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 def junction {n v : ℕ} (M : Mesh n v) (s : M.Side) : Sym2 (Fin v) :=
   s(M.boundary s.1 s.2, M.boundary s.1 (finRotate _ s.2))
@@ -99,7 +110,8 @@ def junction {n v : ℕ} (M : Mesh n v) (s : M.Side) : Sym2 (Fin v) :=
 /-- The finite set of junctions is the image of all cell-side occurrences under the unordered
 endpoint map. A shared junction appears once in this set.
 
-Sources: Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
 def junctions {n v : ℕ} (M : Mesh n v) : Finset (Sym2 (Fin v)) := Finset.univ.image M.junction
 
 attribute [local instance] Complex.finrank_real_complex_fact
@@ -111,7 +123,8 @@ different cells meet in the empty set, one common labelled vertex, or one entire
 labelled side. This describes a finite tissue region without requiring a finite family of
 bounded polygons to cover the whole plane.
 
-Sources: Barton et al., “Overview of the Vertex Model”, polygonal partition before Eq. (1),
+Sources:
+Barton et al., “Overview of the Vertex Model”, polygonal partition before Eq. (1),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 def IsTilingOf {n v : ℕ} (M : Mesh n v) (r : Fin v → ℂ) (region : Set ℂ) : Prop :=
   let p := M.cellPolygon r
@@ -128,7 +141,8 @@ end Mesh
 /-- The length of an unordered junction with endpoints `u` and `w` is the Euclidean distance
 between their positions `r u` and `r w`, independent of endpoint order.
 
-Sources: Barton et al., Eqs. (1), (4), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Barton et al., Eqs. (1), (4), https://doi.org/10.1371/journal.pcbi.1005569. -/
 noncomputable def junctionLength {v : ℕ} (r : Fin v → ℂ) : Sym2 (Fin v) → ℝ :=
   Sym2.lift ⟨fun a b => dist (r a) (r b), fun _ _ => dist_comm _ _⟩
 
@@ -140,7 +154,8 @@ over cells and adds twice the sum of tension times Euclidean length over distinc
 $A_i$ is the signed shoelace area (ordinary area for counterclockwise convex cells), and $P_i$
 includes the closing side. Negative tension is allowed.
 
-Sources: Barton, Henkes, Weijer and Sknepnek, PLoS Comput. Biol. 13 (2017), e1005569,
+Sources:
+Barton, Henkes, Weijer and Sknepnek, PLoS Comput. Biol. 13 (2017), e1005569,
 Eqs. (1), (3)–(4), https://doi.org/10.1371/journal.pcbi.1005569. -/
 noncomputable def energy {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (tension : Sym2 (Fin v) → ℝ) (r : Fin v → ℂ) : ℝ :=
@@ -152,7 +167,8 @@ noncomputable def energy {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
 $Γ_i(P_i-P_i^0)^2/2$, with positive area moduli, nonnegative perimeter moduli and prescribed
 target perimeters `p₀`. It contains no separate junction term.
 
-Sources: Barton et al., paragraph after Eq. (1) and the homogeneous specialization Eq. (20),
+Sources:
+Barton et al., paragraph after Eq. (1) and the homogeneous specialization Eq. (20),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 noncomputable def preferredEnergy {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (p₀ : Fin n → ℝ) (r : Fin v → ℂ) : ℝ :=
@@ -162,7 +178,8 @@ noncomputable def preferredEnergy {n v : ℕ} (M : Mesh n v) (m : Fin n → Mate
 /-- If every junction in the mesh has nonnegative tension, the vertex energy is nonnegative
 at every position, with positive area moduli and nonnegative perimeter moduli.
 
-Sources: Derived here from Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
+Sources:
+Derived here from Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem energy_nonneg {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (tension : Sym2 (Fin v) → ℝ) (r : Fin v → ℂ) (ht : ∀ e ∈ M.junctions, 0 ≤ tension e) :
     0 ≤ M.energy m tension r := by
@@ -183,7 +200,8 @@ theorem energy_nonneg {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
 /-- For arbitrary real target perimeters and positions, positive area moduli and nonnegative
 perimeter moduli give nonnegative preferred-perimeter energy, without any tension hypothesis.
 
-Sources: Derived here from Barton et al., preferred-perimeter form following Eq. (1),
+Sources:
+Derived here from Barton et al., preferred-perimeter form following Eq. (1),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem preferredEnergy_nonneg {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (p₀ : Fin n → ℝ) (r : Fin v → ℂ) : 0 ≤ M.preferredEnergy m p₀ r := by
@@ -197,7 +215,8 @@ theorem preferredEnergy_nonneg {n v : ℕ} (M : Mesh n v) (m : Fin n → Materia
 with nonzero perimeter modulus attains its target perimeter. Area moduli are strictly positive;
 a zero perimeter modulus puts no constraint on that cell's perimeter.
 
-Sources: Derived here from Barton et al., preferred-perimeter form following Eq. (1),
+Sources:
+Derived here from Barton et al., preferred-perimeter form following Eq. (1),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem preferredEnergy_eq_zero_iff {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (p₀ : Fin n → ℝ) (r : Fin v → ℂ) : M.preferredEnergy m p₀ r = 0 ↔
@@ -216,7 +235,8 @@ theorem preferredEnergy_eq_zero_iff {n v : ℕ} (M : Mesh n v) (m : Fin n → Ma
 modulus is a global minimizer of the preferred energy over all vertex positions. This does not
 assert such a configuration exists. Area moduli are positive and perimeter moduli nonnegative.
 
-Sources: Derived here from Barton et al., discussion of compatibility after Eq. (20),
+Sources:
+Derived here from Barton et al., discussion of compatibility after Eq. (20),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem isMinOn_preferredEnergy_of_targets {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (p₀ : Fin n → ℝ) (r : Fin v → ℂ)
@@ -231,7 +251,8 @@ every side of cell `i` is $-Γ_iP_i^0$, the vertex energy equals the preferred e
 $\sum_i Γ_i(P_i^0)^2/2$, independently of the vertex positions. The counting hypothesis is
 needed at a free boundary. Area moduli are positive and perimeter moduli nonnegative.
 
-Sources: Barton et al., Eq. (1) and the following square completion,
+Sources:
+Barton et al., Eq. (1) and the following square completion,
 https://doi.org/10.1371/journal.pcbi.1005569; the incidence count is proved explicitly here. -/
 theorem energy_eq_preferredEnergy_sub {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (tension : Sym2 (Fin v) → ℝ) (p₀ : Fin n → ℝ) (r : Fin v → ℂ)
@@ -260,7 +281,8 @@ its velocity exists and the partial real gradient of the vertex energy is minus 
 that velocity. The partial gradient varies only this vertex and fixes all others.
 Area moduli are positive, perimeter moduli nonnegative, and tensions may have either sign.
 
-Sources: Barton et al., Eq. (2) with the force from Eq. (1),
+Sources:
+Barton et al., Eq. (2) with the force from Eq. (1),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 def IsOverdamped {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (tension : Sym2 (Fin v) → ℝ) (γ : ℝ) (r : ℝ → Fin v → ℂ) : Prop :=
@@ -273,14 +295,16 @@ end Mesh
 /-- The dimensionless target shape index is $P₀/\sqrt{A₀}$ for a strictly positive reference
 area `A₀` and real target perimeter `P₀`. The positive-area subtype excludes a zero denominator.
 
-Sources: Barton et al., “Activity driven fluidisation phase diagram”, after Eq. (20),
+Sources:
+Barton et al., “Activity driven fluidisation phase diagram”, after Eq. (20),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 noncomputable def shapeIndex (A₀ : {a : ℝ // 0 < a}) (P₀ : ℝ) : ℝ := P₀ / Real.sqrt A₀.val
 
 /-- Changing the length unit by a positive factor `c` sends positive reference area `A₀` to
 `c² A₀` and real target perimeter `P₀` to `c P₀` without changing the target shape index.
 
-Sources: Derived here from the shape factor following Barton et al., Eq. (20),
+Sources:
+Derived here from the shape factor following Barton et al., Eq. (20),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem shapeIndex_scale {c : ℝ} (hc : 0 < c) (A₀ : {a : ℝ // 0 < a}) (P₀ : ℝ) :
     shapeIndex ⟨c ^ 2 * A₀.val, mul_pos (sq_pos_of_pos hc) A₀.property⟩ (c * P₀) =

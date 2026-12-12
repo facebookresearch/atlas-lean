@@ -15,6 +15,8 @@ import Mathlib.Tactic.NormNum
 
 /-! Concrete single-cell energies and shared-junction counts for two adjacent squares. -/
 
+@[expose] public section
+
 open EpithelialVertexModel Complex
 open scoped NNReal
 
@@ -48,7 +50,10 @@ example : unitCell.IsTilingOf positions (convexHull ℝ (Set.range positions)) :
     fin_cases j <;> fin_cases k <;>
       norm_num [positions, finRotate_apply, Complex.areaForm, Complex.mul_im]
   · change (⋃ _ : Fin 1, convexHull ℝ (Set.range positions)) = _
-    simp
+    apply Set.ext
+    intro x
+    exact ⟨fun hx => (Set.mem_iUnion.1 hx).elim fun _ h => h,
+      fun hx => Set.mem_iUnion.2 ⟨(0 : Fin 1), hx⟩⟩
 
 -- An unmatched perimeter costs nothing when its modulus vanishes, but costs one at modulus two.
 example : unitCell.preferredEnergy (fun _ => material 0) (fun _ => 5) positions = 0 := by
