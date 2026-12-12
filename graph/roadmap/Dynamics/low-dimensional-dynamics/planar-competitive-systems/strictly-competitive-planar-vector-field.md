@@ -6,7 +6,9 @@ $$
 \partial_y f(x,y)<0,\qquad \partial_x g(x,y)<0\qquad ((x,y)\in M).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Euclidean plane](../poincar-bendixson-theorem/plane.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
