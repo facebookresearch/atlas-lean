@@ -7,14 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.ComputerScience.DataStructures.FunnelBound
+import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.FunnelBound
 
 /-! Tests for Wilber's funnel bound: the last-access lookup, the empty funnel at the first
 access, alternation counts on explicit side lists, and the bound on short sequences. -/
 
-namespace DomainsTest.ComputerScience.DataStructures.FunnelBound
+namespace CslibTest.Algorithms.Lean.BinarySearchTree.FunnelBound
 
-open Domains.ComputerScience.DataStructures.FunnelBound
+open Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
 
 /-- In `[0, 1, 0]` the last access of key `0` before time `2` is time `0`. -/
 theorem lastAccess_example :
@@ -90,4 +90,4 @@ theorem self_not_in_funnel (requests : List (Fin 3)) (t : ℕ) (x : Fin 3)
     (hx : requests[t]? = some x) : x ∉ funnel requests t :=
   notMem_funnel_self hx
 
-end DomainsTest.ComputerScience.DataStructures.FunnelBound
+end CslibTest.Algorithms.Lean.BinarySearchTree.FunnelBound

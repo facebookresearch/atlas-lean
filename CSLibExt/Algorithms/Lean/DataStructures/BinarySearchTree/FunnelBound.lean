@@ -21,8 +21,10 @@ keys `a ≠ x t` accessed before time `t` whose last access `τ a` before `t` is
 strictly between `τ a` and `t`. Equivalently, `(a, τ a)` is a point of the access point set
 whose closed rectangle with `(x t, t)` contains no other point of the set.
 
-Ordering the funnel by `τ a` and counting the alternations between keys below `x t` and keys
-above it gives `κ t`, and the funnel bound is `W2(X) = ∑ t, κ t`.
+Ordering the funnel by `τ a` and counting the **alternations** between keys below `x t` and
+keys above it gives `κ t`, and the funnel bound is `W2(X) = ∑ t, κ t`. This is the page's
+alternation form; Lecomte and Weinstein instead count blocks, which exceeds `κ t` by one on
+each nonempty funnel (see the references).
 
 Keys and times are the zero-based list indices here. The page's one-based picture is the
 `+ 1` embedding used by the access-point-set page, whose `pointSet` sends the access at time
@@ -46,6 +48,8 @@ here rather than taken from it.
   page's "equivalently".
 * `funnel_zero`: the first access has an empty funnel, so `κ 0 = 0`.
 * `notMem_funnel_self`: the accessed key is not in its own funnel.
+* `funnelOrder_nodup_and_toFinset`: the funnel order lists exactly the funnel, without
+  repetition — so it really is "the funnel in `τ` order".
 * `alternationCount_le`: `κ t` is at most one less than the funnel's size, and
   `alternationCount_eq_zero_of_const` gives `κ t = 0` when every funnel key is on one side.
 * `funnelBound_nil`, `funnelBound_singleton`: the bound vanishes on sequences too short to
@@ -53,17 +57,22 @@ here rather than taken from it.
 
 ## References
 
-* Robert Wilber, "Lower Bounds for Accessing Binary Search Trees with Rotations", *SIAM
-  Journal on Computing* 18(1) (1989); FOCS (1986).
 * Victor Lecomte and Omri Weinstein, "Settling the Relationship Between Wilber's Bounds for
-  Dynamic Optimality", ESA (2020), arXiv:1912.02858.
+  Dynamic Optimality", ESA (2020), arXiv:1912.02858, Definitions 7, 8, 13 and 14, pp. 6–8:
+  the funnel is their Definitions 12–13, and their Definition 14 counts the **blocks** of
+  consecutive funnel keys on one side (their `mixValue`, Definitions 7–8), which for a
+  nonempty funnel is `κ t + 1`; their `Funnel(X)` is therefore this `funnelBound` plus the
+  number of times with a nonempty funnel, the additive `O(m)` of their footnote 6.
+* Robert Wilber, "Lower Bounds for Accessing Binary Search Trees with Rotations", *SIAM
+  Journal on Computing* 18(1) (1989); FOCS (1986) — listed as the origin of the bound; not
+  consulted for this statement.
 -/
 
 open Finset List
 
 @[expose] public section
 
-namespace Domains.ComputerScience.DataStructures.FunnelBound
+namespace Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
 
 variable {n : ℕ}
 
@@ -117,8 +126,8 @@ range forces `s < i < t`, and on that range its key range is the closed key inte
 accesses at `i = s` and `i = t` are the rectangle's own corners, and no access strictly
 between `s` and `t` can be at `a` itself, since `s` is the last access of `a` before `t`.
 
-Source: R. Wilber, *SIAM J. Comput.* 18(1) (1989); V. Lecomte and O. Weinstein, ESA (2020),
-arXiv:1912.02858; the equivalence is the page's reformulation. -/
+Source: V. Lecomte and O. Weinstein, ESA (2020), arXiv:1912.02858, Definitions 12–13; the
+equivalence of the two descriptions is derived here. -/
 theorem isFunnelKey_iff_isRectFunnelKey (requests : List (Fin n)) (t : ℕ) (a : Fin n)
     (ht : t < requests.length) :
     IsFunnelKey requests t a ↔ IsRectFunnelKey requests t a := by
@@ -181,7 +190,9 @@ theorem isFunnelKey_iff_isRectFunnelKey (requests : List (Fin n)) (t : ℕ) (a :
       have h2 : (s : ℤ) ≤ (t : ℤ) := by exact_mod_cast hslt.le
       omega
 
-/-- **The funnel** of the access at time `t`, as a finite set of keys. -/
+/-- **The funnel** of the access at time `t`, as a finite set of keys. Meant for
+`t < requests.length`, where there is an access at time `t`; at larger `t` the "accessed key"
+conditions are vacuous. -/
 def funnel (requests : List (Fin n)) (t : ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun a => IsFunnelKey requests t a
 
@@ -264,6 +275,51 @@ theorem mem_funnel_of_mem_funnelOrder {requests : List (Fin n)} {t : ℕ} {a : F
 @[simp] theorem funnelOrder_zero (requests : List (Fin n)) : funnelOrder requests 0 = [] := by
   rw [funnelOrder]; simp
 
+
+/-- **The funnel order lists exactly the funnel, without repetition.** Each key appears at
+most once, since a key occurs only at its own last access before `t`, and every funnel key
+occurs, at that time. So `funnelOrder` really is "the funnel in `τ` order".
+
+Derived here. -/
+theorem funnelOrder_nodup_and_toFinset (requests : List (Fin n)) (t : ℕ) :
+    (funnelOrder requests t).Nodup ∧
+      (funnelOrder requests t).toFinset = funnel requests t := by
+  constructor
+  · -- a key occurs only at the index that is its last access, so indices determine keys
+    rw [funnelOrder]
+    apply List.Nodup.filterMap ?_ (List.nodup_range)
+    intro i j a hi hj
+    by_cases hri : requests[i]? = none
+    · simp [hri] at hi
+    by_cases hrj : requests[j]? = none
+    · simp [hrj] at hj
+    obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.mp hri
+    obtain ⟨c, hc⟩ := Option.ne_none_iff_exists'.mp hrj
+    by_cases hbc : lastAccessBefore requests b t = some i ∧ IsFunnelKey requests t b
+    · by_cases hcc : lastAccessBefore requests c t = some j ∧ IsFunnelKey requests t c
+      · have hab : a = b := by simpa [hb, hbc] using hi.symm
+        have hac : a = c := by simpa [hc, hcc] using hj.symm
+        have : lastAccessBefore requests a t = some i := hab ▸ hbc.1
+        have h2 : lastAccessBefore requests a t = some j := hac ▸ hcc.1
+        rw [this] at h2
+        exact (Option.some.inj h2).symm ▸ rfl
+      · simp [hc, hcc] at hj
+    · simp [hb, hbc] at hi
+  · ext a
+    rw [List.mem_toFinset]
+    constructor
+    · exact mem_funnel_of_mem_funnelOrder
+    · intro ha
+      have hfun : IsFunnelKey requests t a := by
+        rw [funnel, Finset.mem_filter] at ha; exact ha.2
+      obtain ⟨s, hsr, hs, hne, hint⟩ := hfun
+      rw [funnelOrder, List.mem_filterMap]
+      refine ⟨s, by simpa using hsr, ?_⟩
+      obtain ⟨-, hreq⟩ := lastAccessBefore_spec hs
+      have hcond : lastAccessBefore requests a t = some s ∧ IsFunnelKey requests t a :=
+        ⟨hs, ⟨s, hsr, hs, hne, hint⟩⟩
+      simp [hreq, hcond]
+
 /-- **The sides of the funnel keys** in that order: `true` for keys above the accessed key,
 `false` for keys below it. -/
 def funnelSides (requests : List (Fin n)) (t : ℕ) (x : Fin n) : List Bool :=
@@ -277,9 +333,9 @@ def funnelAlternations (requests : List (Fin n)) (t : ℕ) : ℕ :=
 
 /-- **Wilber's funnel bound** `W2(X) = ∑ₜ κ t`.
 
-Source: R. Wilber, "Lower Bounds for Accessing Binary Search Trees with Rotations", *SIAM J.
-Comput.* 18(1) (1989); the alternation form is the one of V. Lecomte and O. Weinstein, ESA
-(2020), arXiv:1912.02858. -/
+Source: the page's alternation form. Lecomte and Weinstein's `Funnel(X)` (ESA (2020),
+arXiv:1912.02858, Definition 14) counts blocks instead and so exceeds this by the number of
+times with a nonempty funnel. -/
 def funnelBound (requests : List (Fin n)) : ℕ :=
   ∑ t ∈ Finset.range requests.length, funnelAlternations requests t
 
@@ -297,14 +353,21 @@ alternate. -/
   | none => rfl
   | some x => simp [funnelSides]
 
-/-- **The alternation count is bounded by the funnel's size.** -/
+/-- **The alternation count is bounded by the funnel's size**: `κ t + 1 ≤ max 1 |funnel|`,
+since the funnel order lists the funnel without repetition
+(`funnelOrder_nodup_and_toFinset`).
+
+Derived here. -/
 theorem funnelAlternations_lt_card {requests : List (Fin n)} {t : ℕ} {x : Fin n}
     (hx : requests[t]? = some x) :
-    funnelAlternations requests t + 1 ≤ max 1 (funnelOrder requests t).length := by
+    funnelAlternations requests t + 1 ≤ max 1 (funnel requests t).card := by
   rw [funnelAlternations, hx]
   have h := alternationCount_le (funnelSides requests t x)
   have hlen : (funnelSides requests t x).length = (funnelOrder requests t).length := by
     simp [funnelSides]
-  rwa [hlen] at h
+  obtain ⟨hnd, hts⟩ := funnelOrder_nodup_and_toFinset requests t
+  have hcard : (funnelOrder requests t).length = (funnel requests t).card := by
+    rw [← hts, List.toFinset_card_of_nodup hnd]
+  rwa [hlen, hcard] at h
 
-end Domains.ComputerScience.DataStructures.FunnelBound
+end Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
