@@ -18,7 +18,7 @@ respectively). The source proves the analogous statement for the team formula ga
 
 ## Proof depends on
 
-- [The team DFA game is undecidable](the-team-dfa-game-is-undecidable.md)
+- [Undecidability of forcing an existential win in a team DFA game](team-dfa-forced-win-undecidability.md)
 
 ## Expansion
 
