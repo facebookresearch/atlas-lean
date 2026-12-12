@@ -54,21 +54,28 @@ most `n.choose 2` cherries, so the sum runs over every possible value. -/
 noncomputable def cherryMean (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range (n.choose 2 + 1), (k : ℝ) * uniformProb n (· = k)
 
-private theorem cherryCount_eq_of_iso {X : Type} {T T' : UnrootedBinaryTree X}
-    (h : T.Iso T') : cherryCount T = cherryCount T' := by
+private def cherryAt {X : Type} (T : UnrootedBinaryTree X) (s : Finset X) : Prop :=
+  ∃ v : T.V, ∀ x ∈ s, T.G.Adj (T.label x : T.V) v
+
+private theorem cherryAt_iso {X : Type} {T T' : UnrootedBinaryTree X}
+    (h : T.Iso T') (s : Finset X) : cherryAt T s ↔ cherryAt T' s := by
   obtain ⟨e, he⟩ := h
-  unfold cherryCount
-  apply Nat.card_congr
-  refine Equiv.subtypeEquivRight fun s => ?_
   constructor
-  · rintro ⟨hs, v, hv⟩
-    refine ⟨hs, e v, fun x hx => ?_⟩
-    rw [← he x]
+  · rintro ⟨v, hv⟩
+    refine ⟨e v, fun x hx => ?_⟩
+    rw [← he]
     exact e.map_adj_iff.mpr (hv x hx)
-  · rintro ⟨hs, v, hv⟩
-    refine ⟨hs, e.symm v, fun x hx => ?_⟩
+  · rintro ⟨v, hv⟩
+    refine ⟨e.symm v, fun x hx => ?_⟩
     apply e.map_adj_iff.mp
     simpa only [he, e.apply_symm_apply] using hv x hx
+
+private theorem cherryCount_eq_of_iso {X : Type} {T T' : UnrootedBinaryTree X}
+    (h : T.Iso T') : cherryCount T = cherryCount T' := by
+  change Nat.card {s : Finset X // s.card = 2 ∧ cherryAt T s} =
+    Nat.card {s : Finset X // s.card = 2 ∧ cherryAt T' s}
+  exact Nat.card_congr (Equiv.subtypeEquivRight fun s =>
+    and_congr_right fun _ => cherryAt_iso h s)
 
 private theorem cherryCount_le {X : Type} [Fintype X] (T : UnrootedBinaryTree X) :
     cherryCount T ≤ (Fintype.card X).choose 2 := by
@@ -190,19 +197,8 @@ private theorem contractHierarchy_valid {X : Type} [DecidableEq X]
     have key (E F : Finset X) (hE : E ∈ H) (hF : F ∈ H)
         (hef : Disjoint E F) (hefu : E ∪ F = C) : E.erase b ≠ ∅ := by
       intro he
-      have hs₁ : E = {b} := by
-        apply Finset.Subset.antisymm
-        · intro x hx
-          by_contra hxb
-          have hxb : x ≠ b := by simpa using hxb
-          have : x ∈ E.erase b := Finset.mem_erase.mpr ⟨hxb, hx⟩
-          simp [he] at this
-        · obtain ⟨x, hx⟩ := (hH.2.1 E hE).1
-          have hx' : x = b := by
-            by_contra hxb
-            have : x ∈ E.erase b := Finset.mem_erase.mpr ⟨hxb, hx⟩
-            simp [he] at this
-          simpa [hx'] using hx
+      have hs₁ : E = {b} :=
+        ((Finset.erase_eq_empty_iff E b).mp he).resolve_left (hH.2.1 E hE).1.ne_empty
       subst hs₁
       have hbC : b ∈ C := hefu ▸ Finset.mem_union_left F (Finset.mem_singleton_self b)
       have hcC : c ∈ C := (cluster_contains_pair hH hp hC hbC).resolve_left (by
@@ -211,16 +207,8 @@ private theorem contractHierarchy_valid {X : Type} [DecidableEq X]
         rw [← hefu, Finset.mem_union] at hcC
         exact hcC.resolve_left (by simp [hbc.symm])
       have hcb : b ∉ F := Finset.disjoint_left.mp hef (by simp)
-      have hFc : F = {c} := by
-        rcases hH.2.2.2.1 F hF {b, c} hp with h | h | h
-        · apply Finset.Subset.antisymm
-          · intro x hx
-            rcases Finset.mem_insert.mp (h hx) with he | he
-            · exact False.elim (hcb (he ▸ hx))
-            · exact he
-          · exact Finset.singleton_subset_iff.mpr hcF
-        · exact False.elim (hcb (h (by simp)))
-        · exact False.elim (Finset.disjoint_left.mp h hcF (by simp))
+      have hp' : {c, b} ∈ H := by simpa [Finset.pair_comm] using hp
+      have hFc : F = {c} := (cluster_contains_pair hH hp' hF hcF).resolve_right hcb
       rw [← hefu, hFc] at hcard
       simp [hbc] at hcard
     have hne₁ := key D₁ D₂ h₁ h₂ hd hu
@@ -405,13 +393,7 @@ private theorem expand_contract {X : Type} [DecidableEq X]
     simp only [contractHierarchy, Finset.mem_erase, Finset.mem_image]
     refine ⟨?_, D, hD, rfl⟩
     intro he
-    have : D ⊆ {b} := by
-      intro x hx
-      by_cases hxb : x = b
-      · simp [hxb]
-      · have hx' : x ∈ D.erase b := Finset.mem_erase.mpr ⟨hxb, hx⟩
-        simp [he] at hx'
-    exact hDb ((Finset.Nonempty.subset_singleton_iff (hH.2.1 D hD).1).mp this)
+    exact hDb (((Finset.erase_eq_empty_iff D b).mp he).resolve_left (hH.2.1 D hD).1.ne_empty)
 
 private noncomputable def hierarchyCherryEquiv {X : Type} [DecidableEq X]
     (S : Finset X) (b c : X) (hb : b ∈ S) (hc : c ∈ S) (hbc : b ≠ c) :
@@ -556,22 +538,6 @@ private theorem cherry_iff_cluster {X : Type} [Fintype X] [DecidableEq X]
     · exact ⟨v, hl.symm, hr.symm⟩
     · exact ⟨v, hr.symm, hl.symm⟩
     · exact False.elim (hlr rfl)
-
-private def cherryAt {X : Type} (T : UnrootedBinaryTree X) (s : Finset X) : Prop :=
-  ∃ v : T.V, ∀ x ∈ s, T.G.Adj (T.label x : T.V) v
-
-private theorem cherryAt_iso {X : Type} {T T' : UnrootedBinaryTree X}
-    (h : T.Iso T') (s : Finset X) : cherryAt T s ↔ cherryAt T' s := by
-  obtain ⟨e, he⟩ := h
-  constructor
-  · rintro ⟨v, hv⟩
-    refine ⟨e v, fun x hx => ?_⟩
-    rw [← he]
-    exact e.map_adj_iff.mpr (hv x hx)
-  · rintro ⟨v, hv⟩
-    refine ⟨e.symm v, fun x hx => ?_⟩
-    apply e.map_adj_iff.mp
-    simpa only [he, e.apply_symm_apply] using hv x hx
 
 private noncomputable def pairInClass (n : ℕ) (s : Finset (Fin n)) : TreeClass n → Prop :=
   Quot.lift (fun T => cherryAt T s) fun _ _ h => propext (cherryAt_iso h s)

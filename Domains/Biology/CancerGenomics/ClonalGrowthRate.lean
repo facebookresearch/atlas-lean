@@ -100,6 +100,13 @@ theorem twoPointRate_volume_invariant {c₁ c₂ A₁ A₂ V : ℝ} (hc₁ : 0 <
     Real.log_mul (mul_pos hc₂ hA₂).ne' hV.ne', Real.log_mul (mul_pos hc₁ hA₁).ne' hV.ne']
   ring
 
+/-- For `c, d, A, V > 0`, `log (c * A * V) - log (d * A * V) = log (c / d)`. -/
+private theorem log_cloneSize_sub_log_cloneSize {c d A V : ℝ} (hc : 0 < c) (hd : 0 < d)
+    (hA : 0 < A) (hV : 0 < V) :
+    Real.log (cloneSize c A V) - Real.log (cloneSize d A V) = Real.log (c / d) := by
+  rw [← Real.log_div (cloneSize_pos hc hA hV).ne' (cloneSize_pos hd hA hV).ne', cloneSize,
+    cloneSize, mul_div_mul_right _ _ hV.ne', mul_div_mul_right _ _ hA.ne']
+
 /-- For two clones with positive fractions `cᵢ, dᵢ`, common positive counts `Aᵢ` and common
 `V > 0`, the two-point rate of `cᵢ*Aᵢ*V` minus that of `dᵢ*Aᵢ*V` equals
 `(log (c₂/d₂) - log (c₁/d₁)) / (t₂ - t₁)` on any pair of visit times. -/
@@ -109,12 +116,8 @@ theorem twoPointRate_sub_eq_fractionRatio {c₁ c₂ d₁ d₂ A₁ A₂ V : ℝ
     twoPointRate t₁ t₂ (cloneSize c₁ A₁ V) (cloneSize c₂ A₂ V) -
       twoPointRate t₁ t₂ (cloneSize d₁ A₁ V) (cloneSize d₂ A₂ V) =
       twoPointRate t₁ t₂ (c₁ / d₁) (c₂ / d₂) := by
-  rw [twoPointRate_volume_invariant hc₁ hc₂ hA₁ hA₂ hV,
-    twoPointRate_volume_invariant hd₁ hd₂ hA₁ hA₂ hV]
-  simp only [twoPointRate, Real.log_mul hc₁.ne' hA₁.ne', Real.log_mul hc₂.ne' hA₂.ne',
-    Real.log_mul hd₁.ne' hA₁.ne', Real.log_mul hd₂.ne' hA₂.ne', Real.log_div hc₁.ne' hd₁.ne',
-    Real.log_div hc₂.ne' hd₂.ne']
-  ring
+  rw [twoPointRate, twoPointRate, twoPointRate, ← sub_div, sub_sub_sub_comm,
+    log_cloneSize_sub_log_cloneSize hc₂ hd₂ hA₂ hV, log_cloneSize_sub_log_cloneSize hc₁ hd₁ hA₁ hV]
 
 /-- OLS slope of `yᵢ = log nᵢ` on visit times `tᵢ`: `S_ty / S_tt`, with `S` the centered
 sum of products. A growth estimate requires every `nᵢ > 0` and two different times. When
@@ -178,14 +181,8 @@ theorem logLinearRate_sub_eq_fractionRatio {m : ℕ} (t : Fin m → ℝ) {c d A 
     logLinearRate t (fun i => cloneSize (c i) (A i) V) -
       logLinearRate t (fun i => cloneSize (d i) (A i) V) =
       logLinearRate t (fun i => c i / d i) := by
-  rw [logLinearRate_volume_invariant t hc hA hV, logLinearRate_volume_invariant t hd hA hV]
-  simp only [logLinearRate, olsSlope, ← sub_div]
-  congr 1
-  simp only [sxy_eq_sum_sub_mul, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Real.log_mul (hc i).ne' (hA i).ne', Real.log_mul (hd i).ne' (hA i).ne',
-    Real.log_div (hc i).ne' (hd i).ne']
-  ring
+  simp only [logLinearRate, olsSlope, ← sub_div, sxy_eq_sum_sub_mul,
+    ← Finset.sum_sub_distrib, ← mul_sub, log_cloneSize_sub_log_cloneSize (hc _) (hd _) (hA _) hV]
 
 /-- Carry the observed size `n` at time `t` back to time zero under constant rate `r`:
 `n * exp (-(r * t))`. The identity is defined for all reals; sizes in the log model are positive. -/

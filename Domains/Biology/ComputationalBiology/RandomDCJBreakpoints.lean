@@ -233,37 +233,51 @@ theorem dcjPartner_of_ne {v : V} (ha : v ≠ a) (hc : v ≠ c) (ha' : v ≠ G.pa
     (hc' : v ≠ G.partner c) : G.dcjPartner a c v = G.partner v := by
   simp [dcjPartner, ha, hc, ha', hc']
 
+/-- When `c` is neither `a` nor the partner `a'` of `a`, with `c'` the partner of `c`: either `v`
+is `a`, `c`, `a'` or `c'` and `dcjPartner a c` sends it to `c`, `a`, `c'` or `a'` respectively,
+or `v` is none of the four and `dcjPartner a c` sends it to its partner. -/
+private theorem dcjPartner_cases (h : c ≠ a ∧ c ≠ G.partner a) (v : V) :
+    (v = a ∧ G.dcjPartner a c v = c) ∨ (v = c ∧ G.dcjPartner a c v = a) ∨
+      (v = G.partner a ∧ G.dcjPartner a c v = G.partner c) ∨
+      (v = G.partner c ∧ G.dcjPartner a c v = G.partner a) ∨
+      (v ≠ a ∧ v ≠ c ∧ v ≠ G.partner a ∧ v ≠ G.partner c ∧
+        G.dcjPartner a c v = G.partner v) := by
+  by_cases ha : v = a
+  · exact Or.inl ⟨ha, by rw [ha, dcjPartner_left]⟩
+  by_cases hc : v = c
+  · exact Or.inr (Or.inl ⟨hc, by rw [hc, dcjPartner_right h.1]⟩)
+  by_cases ha' : v = G.partner a
+  · exact Or.inr (Or.inr (Or.inl ⟨ha', by rw [ha', dcjPartner_partner_left h]⟩))
+  by_cases hc' : v = G.partner c
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hc', by rw [hc', dcjPartner_partner_right h]⟩)))
+  exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ha, hc, ha', hc', dcjPartner_of_ne ha hc ha' hc'⟩)))
+
 theorem dcjPartner_dcjPartner (h : c ≠ a ∧ c ≠ G.partner a) (v : V) :
     G.dcjPartner a c (G.dcjPartner a c v) = v := by
-  by_cases ha : v = a
-  · rw [ha, dcjPartner_left, dcjPartner_right h.1]
-  by_cases hc : v = c
-  · rw [hc, dcjPartner_right h.1, dcjPartner_left]
-  by_cases ha' : v = G.partner a
-  · rw [ha', dcjPartner_partner_left h, dcjPartner_partner_right h]
-  by_cases hc' : v = G.partner c
-  · rw [hc', dcjPartner_partner_right h, dcjPartner_partner_left h]
-  rw [dcjPartner_of_ne ha hc ha' hc', dcjPartner_of_ne, G.partner_partner]
+  rcases dcjPartner_cases h v with
+    ⟨ha, e⟩ | ⟨hc, e⟩ | ⟨ha', e⟩ | ⟨hc', e⟩ | ⟨ha, hc, ha', hc', e⟩ <;> rw [e]
+  · rw [ha, dcjPartner_right h.1]
+  · rw [hc, dcjPartner_left]
+  · rw [ha', dcjPartner_partner_right h]
+  · rw [hc', dcjPartner_partner_left h]
+  rw [dcjPartner_of_ne, G.partner_partner]
   · exact fun e => ha' (by rw [← e, G.partner_partner])
   · exact fun e => hc' (by rw [← e, G.partner_partner])
   · exact fun e => ha (G.partner_injective e)
   · exact fun e => hc (G.partner_injective e)
 
 theorem dcjPartner_ne (h : c ≠ a ∧ c ≠ G.partner a) (v : V) : G.dcjPartner a c v ≠ v := by
-  by_cases ha : v = a
-  · rw [ha, dcjPartner_left]
+  rcases dcjPartner_cases h v with
+    ⟨ha, e⟩ | ⟨hc, e⟩ | ⟨ha', e⟩ | ⟨hc', e⟩ | ⟨-, -, -, -, e⟩ <;> rw [e]
+  · rw [ha]
     exact h.1
-  by_cases hc : v = c
-  · rw [hc, dcjPartner_right h.1]
+  · rw [hc]
     exact Ne.symm h.1
-  by_cases ha' : v = G.partner a
-  · rw [ha', dcjPartner_partner_left h]
+  · rw [ha']
     exact G.partner_injective.ne h.1
-  by_cases hc' : v = G.partner c
-  · rw [hc', dcjPartner_partner_right h]
+  · rw [hc']
     exact (G.partner_injective.ne h.1).symm
-  rw [dcjPartner_of_ne ha hc ha' hc']
-  exact G.partner_ne v
+  · exact G.partner_ne v
 
 variable (G) in
 -- The augmented genome after the DCJ on `G` that cuts the adjacencies `{a, a'}` and `{c, c'}`
@@ -307,15 +321,13 @@ theorem dcj_eq_of {H : AugmentedGenome V} {a c : V} (h : c ≠ a ∧ c ≠ G.par
       H.partner v = G.partner v) : G.dcj a c = H := by
   ext v
   rw [dcj_partner h]
-  by_cases ha : v = a
-  · rw [ha, dcjPartner_left, hac]
-  by_cases hc : v = c
-  · rw [hc, dcjPartner_right h.1, ← hac, H.partner_partner]
-  by_cases ha' : v = G.partner a
-  · rw [ha', dcjPartner_partner_left h, hac']
-  by_cases hc' : v = G.partner c
-  · rw [hc', dcjPartner_partner_right h, ← hac', H.partner_partner]
-  rw [dcjPartner_of_ne ha hc ha' hc', hrest v ha hc ha' hc']
+  rcases dcjPartner_cases h v with
+    ⟨ha, e⟩ | ⟨hc, e⟩ | ⟨ha', e⟩ | ⟨hc', e⟩ | ⟨ha, hc, ha', hc', e⟩ <;> rw [e]
+  · rw [ha, hac]
+  · rw [hc, ← hac, H.partner_partner]
+  · rw [ha', hac']
+  · rw [hc', ← hac', H.partner_partner]
+  · rw [hrest v ha hc ha' hc']
 
 theorem isDCJ_iff {H : AugmentedGenome V} :
     IsDCJ G H ↔ ∃ a c, c ≠ a ∧ c ≠ G.partner a ∧ G.dcj a c = H := by
@@ -364,20 +376,13 @@ theorem dcj_eq_dcj_iff {a c x y : V} (h : c ≠ a ∧ c ≠ G.partner a)
       rw [← he, dcj_partner hxy, dcjPartner_left]
     rw [dcj_partner h] at hy
     simp only [Prod.mk.injEq]
-    by_cases ha : x = a
-    · rw [ha, dcjPartner_left] at hy
-      exact Or.inl ⟨ha, hy.symm⟩
-    by_cases hc : x = c
-    · rw [hc, dcjPartner_right h.1] at hy
-      exact Or.inr (Or.inl ⟨hc, hy.symm⟩)
-    by_cases ha' : x = G.partner a
-    · rw [ha', dcjPartner_partner_left h] at hy
-      exact Or.inr (Or.inr (Or.inl ⟨ha', hy.symm⟩))
-    by_cases hc' : x = G.partner c
-    · rw [hc', dcjPartner_partner_right h] at hy
-      exact Or.inr (Or.inr (Or.inr ⟨hc', hy.symm⟩))
-    rw [dcjPartner_of_ne ha hc ha' hc'] at hy
-    exact absurd hy.symm hxy.2
+    rcases dcjPartner_cases h x with
+      ⟨ha, e⟩ | ⟨hc, e⟩ | ⟨ha', e⟩ | ⟨hc', e⟩ | ⟨-, -, -, -, e⟩ <;> rw [e] at hy
+    · exact Or.inl ⟨ha, hy.symm⟩
+    · exact Or.inr (Or.inl ⟨hc, hy.symm⟩)
+    · exact Or.inr (Or.inr (Or.inl ⟨ha', hy.symm⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨hc', hy.symm⟩))
+    · exact absurd hy.symm hxy.2
   · simp only [Prod.mk.injEq]
     rintro (⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩) <;> rw [hx, hy]
     · exact dcj_swap h
@@ -517,24 +522,17 @@ theorem dcj_partner_eq_iff_of_not_adj {u v a c : V} (huv : u ≠ v) (hnot : G.pa
   simp only [Prod.mk.injEq]
   constructor
   · intro he
-    by_cases ha : u = a
-    · rw [← ha, dcjPartner_left] at he
-      exact Or.inl ⟨ha.symm, he⟩
-    by_cases hc : u = c
-    · rw [← hc, dcjPartner_right ha] at he
-      exact Or.inr (Or.inl ⟨he, hc.symm⟩)
-    by_cases ha' : u = G.partner a
-    · rw [ha', dcjPartner_partner_left h] at he
-      refine Or.inr (Or.inr (Or.inl ⟨?_, ?_⟩))
+    rcases dcjPartner_cases h u with
+      ⟨ha, e⟩ | ⟨hc, e⟩ | ⟨ha', e⟩ | ⟨hc', e⟩ | ⟨-, -, -, -, e⟩ <;> rw [e] at he
+    · exact Or.inl ⟨ha.symm, he⟩
+    · exact Or.inr (Or.inl ⟨he, hc.symm⟩)
+    · refine Or.inr (Or.inr (Or.inl ⟨?_, ?_⟩))
       · rw [ha', G.partner_partner]
       · rw [← he, G.partner_partner]
-    by_cases hc' : u = G.partner c
-    · rw [hc', dcjPartner_partner_right h] at he
-      refine Or.inr (Or.inr (Or.inr ⟨?_, ?_⟩))
+    · refine Or.inr (Or.inr (Or.inr ⟨?_, ?_⟩))
       · rw [← he, G.partner_partner]
       · rw [hc', G.partner_partner]
-    rw [dcjPartner_of_ne ha hc ha' hc'] at he
-    exact absurd he hnot
+    · exact absurd he hnot
   · rintro (⟨ha, hc⟩ | ⟨ha, hc⟩ | ⟨ha, hc⟩ | ⟨ha, hc⟩)
     · rw [ha, hc, dcjPartner_left]
     · rw [ha, hc, dcjPartner_right huv]
@@ -602,32 +600,12 @@ theorem card_filter_moves_adj {n : ℕ} (hV : Fintype.card V = 2 * n) {u v : V}
 variable (G) in
 theorem card_filter_moves_not_adj {u v : V} (huv : u ≠ v) (hnot : G.partner u ≠ v) :
     (G.moves.filter fun p => (G.dcj p.1 p.2).partner u = v).card = 4 := by
-  have hvu : G.partner v ≠ u := fun e' => hnot ((G.partner_eq_comm).1 e')
-  have hinj : G.partner u ≠ G.partner v := G.partner_injective.ne huv
-  have e : (G.moves.filter fun p => (G.dcj p.1 p.2).partner u = v) =
-      {(u, v), (v, u), (G.partner u, G.partner v), (G.partner v, G.partner u)} := by
-    ext ⟨a, c⟩
-    simp only [mem_filter, mem_moves, mem_insert, mem_singleton]
-    constructor
-    · rintro ⟨h, he⟩
-      exact (dcj_partner_eq_iff_of_not_adj huv hnot h).1 he
-    · intro hq
-      have h : c ≠ a ∧ c ≠ G.partner a := by
-        simp only [Prod.mk.injEq] at hq
-        rcases hq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact ⟨Ne.symm huv, Ne.symm hnot⟩
-        · exact ⟨huv, Ne.symm hvu⟩
-        · exact ⟨Ne.symm hinj, by rw [G.partner_partner]; exact hvu⟩
-        · exact ⟨hinj, by rw [G.partner_partner]; exact hnot⟩
-      exact ⟨h, (dcj_partner_eq_iff_of_not_adj huv hnot h).2 hq⟩
-  rw [e, card_insert_of_notMem, card_insert_of_notMem, card_insert_of_notMem, card_singleton]
-  · simp only [mem_singleton, Prod.mk.injEq, not_and]
-    exact fun h _ => hinj h
-  · simp only [mem_insert, mem_singleton, Prod.mk.injEq, not_or, not_and]
-    exact ⟨fun h _ => hnot h.symm, fun h _ => (G.partner_ne v) h.symm⟩
-  · simp only [mem_insert, mem_singleton, Prod.mk.injEq, not_or, not_and]
-    exact ⟨fun h _ => huv h, fun h _ => (G.partner_ne u) h.symm,
-      fun h _ => hvu h.symm⟩
+  have hp : (u, v) ∈ G.moves := mem_moves.2 ⟨Ne.symm huv, Ne.symm hnot⟩
+  rw [← card_filter_dcj_eq hp]
+  congr 1
+  refine filter_congr fun q hq => ?_
+  rw [dcj_partner_eq_iff_of_not_adj huv hnot (mem_moves.1 hq),
+    dcj_eq_dcj_iff (mem_moves.1 hp) (mem_moves.1 hq)]
 
 end Counts
 
