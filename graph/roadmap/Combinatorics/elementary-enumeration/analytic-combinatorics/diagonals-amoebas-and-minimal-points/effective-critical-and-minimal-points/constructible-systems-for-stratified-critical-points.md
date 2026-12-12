@@ -6,7 +6,8 @@ On a component use the equations $f_a(z)=0$ and the $(c+1)$-minors obtained by a
 
 ## Depends on
 
-- [Algebraic Whitney filtrations of pole hypersurfaces](algebraic-whitney-filtration.md)
+- [Canonical filtration of a complex analytic space](canonical-whitney-stratification/canonical-whitney-filtration.md)
+- [Canonical Whitney stratification of a pole hypersurface](canonical-whitney-stratification/canonical-whitney-stratification-of-a-hypersurface.md)
 - [Stratified critical point of logarithmic height](stratified-critical-point-of-logarithmic-height.md)
 
 ## Proof depends on

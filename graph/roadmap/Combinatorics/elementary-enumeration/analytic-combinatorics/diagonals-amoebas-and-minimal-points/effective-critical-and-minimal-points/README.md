@@ -3,7 +3,7 @@
 Stratified critical equations, one-way certificates at the torus boundary, minimality tests for origin power series, and derivatives of local angular phases.
 
 - [Whitney stratification of a closed set](whitney-stratification-of-a-closed-set.md)
-- [Algebraic Whitney filtrations of pole hypersurfaces](algebraic-whitney-filtration.md)
+- [Canonical Whitney stratification](canonical-whitney-stratification/README.md)
 - [Unit-ideal test for a smooth pole variety](unit-ideal-test-for-smooth-pole-variety.md)
 - [Stratified critical point of logarithmic height](stratified-critical-point-of-logarithmic-height.md)
 - [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
