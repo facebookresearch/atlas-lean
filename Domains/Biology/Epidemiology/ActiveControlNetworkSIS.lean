@@ -191,9 +191,10 @@ theorem betaStar_mul_eq {v : Fin N → ℝ}
   simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h
   linarith
 
-/-- **A sign condition for `K₁`.** If `α_j'(0) ≤ 0` for every `j`, then `K₁ < 0` for positive
-right and left null vectors `v` and `w` of `-D + β̄* Ã`: the first term of each summand is
-nonpositive, and the second is negative because `β̄* α_i(0) (A v)_i = δ_i v_i > 0`.
+/-- **A sign condition for `K₁`.** If there is at least one population and `α_j'(0) ≤ 0` for every
+`j`, then `K₁ < 0` for every positive right null vector `v` of `-D + β̄* Ã` and every positive `w`
+(in particular the positive left null vector `w*`): the first term of each summand is nonpositive,
+and the second is negative because `β̄* α_i(0) (A v)_i = δ_i v_i > 0`.
 
 Source: A. Bizyaeva, M. Ordorica Arango, Y. Zhou, S. Levin and N. E. Leonard, "Active risk
 aversion in SIS epidemics on networks", 2024 American Control Conference, IEEE, 2024, 4428–4433,

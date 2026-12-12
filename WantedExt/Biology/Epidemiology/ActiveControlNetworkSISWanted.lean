@@ -104,10 +104,10 @@ theorem_wanted isUnstableInCube_origin_of_betaStar_lt {N : ℕ} [NeZero N] (P : 
 `ε₀ > 0`, transmission rates `b ε` and infected fractions `p ε` for `0 < ε < ε₀` such that
 `(p ε, Δ̂⁻¹ Â (p ε))` is an equilibrium with `p ε ≻ 0` at the transmission rate `b ε`, `b ε → β̄*`,
 `p ε → 0` and `ε⁻¹ p ε → v*` as `ε → 0⁺`, so that the branch is tangent to `(v*, Δ̂⁻¹ Â v*)`; the
-branch contains every equilibrium `(q, q_s)` with `q ≥ 0`, `q ≠ 0` at a transmission rate and
-within a distance of `(β̄*, 0)` smaller than some `r > 0`; if `K₁ < 0` the branch lies at
-`b ε > β̄*` and its equilibria are locally exponentially stable; if `K₁ > 0` it lies at
-`b ε < β̄*` and its equilibria are unstable.
+branch contains every equilibrium `(q, q_s)` with `q ≥ 0`, `q ≠ 0` at a transmission rate within
+`r` of `β̄*` and at distance less than `r` from the origin, for some `r > 0`; if `K₁ < 0` the
+branch lies at `b ε > β̄*` and its equilibria are locally exponentially stable; if `K₁ > 0` it
+lies at `b ε < β̄*` and its equilibria are unstable.
 
 Source: A. Bizyaeva, M. Ordorica Arango, Y. Zhou, S. Levin and N. E. Leonard, "Active risk
 aversion in SIS epidemics on networks", 2024 American Control Conference, IEEE, 2024, 4428–4433,
