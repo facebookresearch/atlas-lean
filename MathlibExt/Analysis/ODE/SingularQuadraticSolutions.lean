@@ -63,7 +63,7 @@ In particular the coefficients on the two sides are independently selectable: va
 derivative at zero both vanish regardless of that choice.
 
 Source: proved here. The same equation appears in Jiří Lebl, *Basic Analysis I*, v6.3, §6.3,
-Exercise 6.3.9, p. 253, https://www.jirka.org/ra/. Its parts (a)–(c) are formalized in #33625;
+Exercise 6.3.9, p. 253, https://www.jirka.org/ra/. Parts (a)–(c) are formalized separately;
 the classification here concerns solutions on the entire line. -/
 theorem singular_quadratic_ode_iff_piecewise (f : ℝ → ℝ) :
     (Differentiable ℝ f ∧ ∀ x, x * deriv f x = 2 * f x) ↔
@@ -105,8 +105,8 @@ differentiable at zero if and only if $f(-1)=f(1)$. This is exactly the conditio
 two half-line parabolas form one polynomial.
 
 Source: proved here. For the related first-order questions see Jiří Lebl, *Basic Analysis I*,
-v6.3, §6.3, Exercise 6.3.9, p. 253, https://www.jirka.org/ra/. Parts (a)–(c) are formalized
-in #33625; the criterion for a second derivative at zero is separate. -/
+v6.3, §6.3, Exercise 6.3.9, p. 253, https://www.jirka.org/ra/. The three parts are formalized
+separately; the criterion for a second derivative at zero is proved here. -/
 theorem singular_quadratic_ode_second_deriv_iff {f : ℝ → ℝ} (hd : Differentiable ℝ f)
     (he : ∀ x, x * deriv f x = 2 * f x) : DifferentiableAt ℝ (deriv f) 0 ↔ f (-1) = f 1 := by
   have h := (singular_quadratic_ode_iff_piecewise f).mp ⟨hd, he⟩
