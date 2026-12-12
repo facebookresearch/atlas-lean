@@ -264,8 +264,8 @@ private theorem control_constant {h H : ℝ → ℝ} {c : ℝ} {g : ℝ → ℂ}
     hiter n u (left_mem_Icc.mpr zero_le_one) hy hy.1)
   have hsq : (u * (g 0 - g y)).re ≤ 0 := by rwa [mul_sub, Complex.sub_re, sub_nonpos]
   dsimp only [u] at hsq
-  rw [Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re] at hsq
-  exact (sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (g 0 - g y)]))).symm
+  rw [← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re] at hsq
+  exact (sub_eq_zero.mp (Complex.normSq_eq_zero.mp (hsq.antisymm (Complex.normSq_nonneg _)))).symm
 
 private theorem eigenvalue_bound {c : ℝ} (hc : 0 ≤ c) {h H : ℝ → ℝ} (hH : Transfers h H)
     (hh : MonotoneOn (fun x => h x - x) I) (hm : MonotoneOn (fun x => c * h x + H x) I)
@@ -298,8 +298,8 @@ private theorem eigenvalue_bound {c : ℝ} (hc : 0 ≤ c) {h H : ℝ → ℝ} (h
     have hw : (((starRingEnd ℂ) w) * w).re = 0 := by
       simpa only [w, mul_sub, ← mul_assoc, Complex.sub_re, sub_eq_zero] using
         (htrans ((starRingEnd ℂ) w))
-    rw [Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re] at hw
-    have hzero : w = 0 := norm_eq_zero.mp (by nlinarith [norm_nonneg w])
+    rw [← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re] at hw
+    have hzero : w = 0 := Complex.normSq_eq_zero.mp hw
     have hp : (l - 1) * normalized f 0 = 0 := by simpa [w, sub_mul] using hzero
     exact (mul_eq_zero.mp hp).resolve_left (sub_ne_zero.mpr hl₁)
   have hreal (y : ℝ) (hy : y ∈ I) : f y = 0 := by
@@ -433,6 +433,16 @@ private theorem mixture_linear (L : Terms) (f g : ℝ → ℝ → ℝ) (r s x : 
     simp only [mixture_cons, ih]
     ring
 
+/-- A function `F` with derivative `F' x` at every `x ≥ 0`, where `F' x ≥ 0` for all
+`x ∈ (0, 1)`, is monotone on `[0, 1]`. -/
+private theorem monotoneOn_I_of_hasDerivAt {F F' : ℝ → ℝ}
+    (hF : ∀ x, 0 ≤ x → HasDerivAt F (F' x) x) (hF' : ∀ x ∈ Ioo (0 : ℝ) 1, 0 ≤ F' x) :
+    MonotoneOn F I := by
+  refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 1)
+    (fun x hx => (hF x hx.1).continuousAt.continuousWithinAt)
+    (fun x hx => (hF x (interior_subset hx).1).hasDerivWithinAt) ?_
+  rwa [interior_Icc]
+
 /-- **Mayer–Roepstorff bound for each holomorphic eigenvalue.** Every holomorphic eigenvalue
 $\lambda \ne 1$ of the Gauss–Kuzmin–Wirsing operator on the Mayer disk
 $\{z \in \mathbb{C} : |z - 1| < 3/2\}$ satisfies $|\lambda| \le 0.30366327$.
@@ -458,30 +468,14 @@ public theorem norm_le_of_isHolomorphicEigenvalue {l : ℂ} (hl : IsHolomorphicE
     (mixture_deriv (f' := imageSlope) (fun a ha => image_deriv ha hx) certificate).neg
   apply eigenvalue_bound (h := h) (H := H) (by norm_num) _ _ _ hl hl₁
   · simpa only [neg_one_mul] using transfers_mul (-1) (mixture_transfer certificate)
-  · apply monotoneOn_of_deriv_nonneg (convex_Icc 0 1)
-    · exact fun x hx => ((hd _ hx.1).sub (hasDerivAt_id x)).continuousAt.continuousWithinAt
-    · intro x hx
-      rw [interior_Icc] at hx
-      exact ((hd _ hx.1.le).sub (hasDerivAt_id x)).differentiableAt.differentiableWithinAt
-    · intro x hx
-      rw [interior_Icc] at hx
-      change 0 ≤ deriv (h - id) x
-      rw [((hd _ hx.1.le).sub (hasDerivAt_id x)).deriv]
-      exact sub_nonneg.mpr (certificate_increasing hx)
-  · have hder (x : ℝ) (hx : 0 ≤ x) := ((hd _ hx).const_mul c).add (hD _ hx)
-    apply monotoneOn_of_deriv_nonneg (convex_Icc 0 1)
-    · exact fun x hx => (hder _ hx.1).continuousAt.continuousWithinAt
-    · intro x hx
-      rw [interior_Icc] at hx
-      exact (hder _ hx.1.le).differentiableAt.differentiableWithinAt
-    · intro x hx
-      rw [interior_Icc] at hx
-      change 0 ≤ deriv ((fun z => c * h z) + H) x
-      rw [(hder _ hx.1.le).deriv]
-      have hres := certificate_residual hx
-      rw [mixture_linear] at hres
-      dsimp [c]
-      linarith only [hres]
+  · exact monotoneOn_I_of_hasDerivAt (fun x hx => (hd x hx).sub (hasDerivAt_id x))
+      (fun x hx => sub_nonneg.mpr (certificate_increasing hx))
+  · refine monotoneOn_I_of_hasDerivAt (fun x hx => ((hd x hx).const_mul c).add (hD x hx)) ?_
+    intro x hx
+    have hres := certificate_residual hx
+    rw [mixture_linear] at hres
+    dsimp [c]
+    linarith only [hres]
 
 end
 
