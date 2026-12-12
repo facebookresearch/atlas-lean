@@ -10,3 +10,4 @@ Earth science uses mathematical models to describe the Earth and its physical sy
 - [Hydrology and surface processes](hydrology-and-surface-processes/README.md)
 - [Geophysical data and inversion](geophysical-data-and-inversion/README.md)
 - [Not yet classified](not-yet-classified/README.md)
+- [Planetary orbital, tidal and disk dynamics](planetary-orbital-and-disk-dynamics/README.md)
