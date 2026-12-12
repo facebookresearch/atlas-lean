@@ -240,9 +240,6 @@ public theorem mean_unique_minimizer {Ω A S : Type*} [MeasurableSpace Ω] [Fint
     refine Finset.sum_congr rfl fun s' _ => ?_
     by_cases h : s' ∈ B <;> simp [h, hest]
 
--- The statement is kept as it was posed. Its proof, from `mean_unique_minimizer`, uses neither
--- `hdata`, the measurability of the observation event, nor the nonemptiness of `A` and `S`.
-set_option linter.unusedVariables false in
 /-- **The Bayesian estimate uniquely minimizes posterior expected missing information.**
 For finite nonempty state and action spaces, let `Θ` be a random controllable Markov
 kernel on a probability space with prior `prior`. Each row is a probability mass function.
@@ -256,17 +253,18 @@ The coordinatewise posterior mean is a valid kernel, uniquely minimizes the post
 expectation of the unweighted sum of row divergences in bits, and its rows are the posterior
 predictive next-state laws. In particular, its entries are the predictive singleton
 probabilities. The minimum is finite, including when some mean entries are zero.
+The hypotheses `_hdata`, `_hA` and `_hS`, the measurability of the observation event and the
+nonemptiness of `A` and `S`, restate the setting of the source; the proof does not use them.
 
 Source: D. Y. Little and F. T. Sommer, "Learning and exploration in action-perception loops",
 Frontiers in Neural Circuits 7 (2013), 37, Sections 2.1–2.3, Eqs. 2–5, Theorem 1 and
 Appendix A1, https://doi.org/10.3389/fncir.2013.00037. -/
-@[nolint unusedArguments]
 public theorem posteriorMean_unique_minimizer {Ω A S : Type*}
-    [MeasurableSpace Ω] [Fintype A] [Nonempty A] [Fintype S] [Nonempty S]
+    [MeasurableSpace Ω] [Fintype A] [_hA : Nonempty A] [Fintype S] [_hS : Nonempty S]
     [MeasurableSpace S] [MeasurableSingletonClass S]
     (prior : Measure Ω) [IsProbabilityMeasure prior] (Θ : Ω → A → S → PMF S)
     (observed : Ω → List (A × S × S)) (d : List (A × S × S))
-    (hdata : MeasurableSet {ω | observed ω = d})
+    (_hdata : MeasurableSet {ω | observed ω = d})
     (hevidence : prior {ω | observed ω = d} ≠ 0)
     (hΘ : ∀ a s, Measurable (fun ω => (Θ ω a s).toMeasure)) :
     let posterior := prior[|{ω | observed ω = d}]
