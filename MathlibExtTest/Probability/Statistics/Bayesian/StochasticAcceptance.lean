@@ -25,13 +25,14 @@ example (μ : Measure Bool) [IsProbabilityMeasure μ] :
     let A := {z : (Bool × Bool) × I | (z.2 : ℝ) ≤ (if z.1.1 = z.1.2 then 1 else 0) / 2}
     (P[|A]).fst.fst = μ := by
   let L : Bool × Bool → ℝ≥0 := fun x ↦ if x.1 = x.2 then 1 else 0
+  let κ : Kernel Bool Bool := Kernel.id
   have hL : Measurable L := Measurable.of_discrete
-  have hq (θ : Bool) : (∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂Kernel.id θ) = 1 := by
-    rw [Kernel.id_apply, lintegral_dirac]
+  have hq (θ : Bool) : (∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ) = 1 := by
+    rw [show κ θ = Measure.dirac θ from Kernel.id_apply θ, lintegral_dirac]
     simp [L]
-  have hZ : 0 < ∫⁻ θ, ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂Kernel.id θ ∂μ := by simp [hq]
+  have hZ : 0 < ∫⁻ θ, ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ ∂μ := by simp [hq]
   have hbound (x : Bool × Bool) : L x ≤ 2 := by dsimp [L]; split <;> norm_num
-  have h := (exact_noisy_abc μ Kernel.id L hL (c := 2) (by norm_num) hbound hZ).2
+  have h := (exact_noisy_abc μ κ L hL (c := 2) (by norm_num) hbound hZ).2
   simp only [hq] at h
   simpa [L, apply_ite] using h
 
@@ -47,7 +48,10 @@ example (μ : Measure Bool) [IsProbabilityMeasure μ] (κ : Kernel Bool Bool) [I
     calc
       _ = ∫⁻ y, ({θ} : Set Bool).indicator (fun _ ↦ (1 : ℝ≥0∞)) y ∂κ θ := by
         refine lintegral_congr fun y ↦ ?_
-        by_cases h : y = θ <;> simp [L, h, eq_comm]
+        by_cases h : y = θ
+        · subst y
+          simp [L]
+        · simp [L, h, Ne.symm h]
       _ = _ := by rw [lintegral_indicator (measurableSet_singleton θ), setLIntegral_const, one_mul]
   have hbound (x : Bool × Bool) : L x ≤ 1 := by dsimp [L]; split <;> norm_num
   have hZ : 0 < ∫⁻ θ, ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ ∂μ := by simpa only [hq] using he
