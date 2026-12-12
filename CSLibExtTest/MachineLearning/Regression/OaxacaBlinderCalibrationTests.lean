@@ -22,6 +22,8 @@ public import Mathlib.Tactic.NormNum
 * The zero logistic coefficients give propensity `1/2`, and with constant propensity `1/2` the
   inverse probability weighted estimator of outcomes `4` (treated) and `2` (control) is the
   difference in means `2`.
+* Three units, one treated, constant predictions: the logistic propensity fit is the intercept
+  `logit (1/3) = -log 2`, not `0`, and it gives every unit the propensity `1/3`.
 -/
 
 @[expose] public section
@@ -29,7 +31,7 @@ public import Mathlib.Tactic.NormNum
 namespace Cslib.MachineLearning.OaxacaBlinderCalibrationTests
 
 open Cslib.MachineLearning.OaxacaBlinderCalibration
-open Cslib.MachineLearning.LeastSquares (rss)
+open Cslib.MachineLearning.LeastSquares (rss rss_indicator)
 open MathlibExt.Probability.Causality MathlibExt.Probability.Causality.GeneralizedOaxacaBlinder
 open Matrix
 
@@ -109,13 +111,84 @@ example (i : Fin 2) : fittedPropensity x2 μid 0 i = 1 / 2 := by
 def y42 : Fin 2 → Fin 2 → ℝ := fun z i => if z = 1 then (if i = 0 then 4 else 0)
   else (if i = 1 then 2 else 0)
 
-/-- With the constant propensity `1/2 = n₁ / N`, inverse probability weighting gives
+/-- With the constant propensity `|S₀| / N = 1/2`, inverse probability weighting gives
 `(4 / (1/2) - 2 / (1/2)) / 2 = 2`, the difference in means. -/
-example : ipwEstimator y42 (fun _ => ((1 : ℕ) : ℝ) / (2 : ℕ)) S0 = 2 ∧
-    ipwEstimator y42 (fun _ => ((1 : ℕ) : ℝ) / (2 : ℕ)) S0 = diffInMeans (y42 0) (y42 1) S0 := by
-  refine ⟨?_, ipwEstimator_const y42 S0 (by simp [S0]) (by norm_num) (by norm_num)⟩
+example : ipwEstimator y42 (fun _ => (S0.card : ℝ) / 2) S0 = 2 ∧
+    ipwEstimator y42 (fun _ => (S0.card : ℝ) / 2) S0 = diffInMeans (y42 0) (y42 1) S0 := by
+  refine ⟨?_, by exact_mod_cast ipwEstimator_const y42 S0⟩
   have hc : ({0}ᶜ : Finset (Fin 2)) = {1} := by decide
-  simp only [ipwEstimator, S0, hc, Finset.sum_singleton, y42]
+  simp only [ipwEstimator, S0, hc, Finset.sum_singleton, Finset.card_singleton, y42]
+  norm_num
+
+/-! ### Logistic propensity fits -/
+
+/-- Three units, every covariate `0`. -/
+def x3 : Fin 3 → Fin 1 → ℝ := fun _ _ => 0
+
+/-- Constant prediction functions `0`. -/
+def μ0 : Fin 2 → (Fin 1 → ℝ) → ℝ := fun _ _ => 0
+
+/-- With constant pseudo-features and unit `0` treated, the logistic negative log-likelihood is
+`3 log (1 + exp a) - a` in the intercept `a`. -/
+theorem logisticNLL_x3 (γ : Fin 3 → ℝ) :
+    Cslib.MachineLearning.LogisticSVM.logisticNLL (calibrationDesign x3 μ0)
+      ((({0} : Finset (Fin 3)) : Set (Fin 3)).indicator 1) γ =
+      3 * Real.log (1 + Real.exp (γ 0)) - γ 0 := by
+  simp [Cslib.MachineLearning.LogisticSVM.logisticNLL, calibrationDesign, μ0, mulVec,
+    dotProduct, Fin.sum_univ_three, Set.indicator_apply]
+
+private theorem exp_neg_log_two : Real.exp (-Real.log 2) = 1 / 2 := by
+  rw [Real.exp_neg, Real.exp_log (by norm_num)]
+  norm_num
+
+private theorem log_three_halves : Real.log (1 + 1 / 2) = Real.log 3 - Real.log 2 := by
+  rw [show (1 : ℝ) + 1 / 2 = 3 / 2 by norm_num, Real.log_div (by norm_num) (by norm_num)]
+
+/-- One treated unit of three with constant predictions: the maximum-likelihood intercept is
+`logit (1/3) = -log 2`, so `(-log 2, 0, 0)` is a logistic propensity fit. -/
+example : IsPropensityFit x3 μ0 {0} ![-Real.log 2, 0, 0] := by
+  intro γ'
+  rw [logisticNLL_x3, logisticNLL_x3]
+  simp only [Matrix.cons_val_zero]
+  have hu := Real.exp_pos (γ' 0)
+  have key : 27 / 4 * Real.exp (γ' 0) ≤ (1 + Real.exp (γ' 0)) ^ 3 := by
+    nlinarith [mul_nonneg (sq_nonneg (2 * Real.exp (γ' 0) - 1)) hu.le,
+      sq_nonneg (2 * Real.exp (γ' 0) - 1)]
+  have hlog := Real.log_le_log (by positivity) key
+  rw [Real.log_mul (by norm_num) hu.ne', Real.log_exp, Real.log_pow] at hlog
+  have e1 : Real.log (27 / 4) = 3 * Real.log 3 - 2 * Real.log 2 := by
+    rw [Real.log_div (by norm_num) (by norm_num), show (27 : ℝ) = 3 ^ 3 by norm_num,
+      show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow, Real.log_pow]
+    push_cast
+    ring
+  rw [exp_neg_log_two, log_three_halves]
+  push_cast at hlog
+  linarith
+
+/-- The zero coefficients, propensity `1/2`, are not a logistic propensity fit there. -/
+example : ¬ IsPropensityFit x3 μ0 {0} 0 := by
+  intro h
+  have h' := h ![-Real.log 2, 0, 0]
+  rw [logisticNLL_x3, logisticNLL_x3] at h'
+  simp only [Pi.zero_apply, Real.exp_zero, Matrix.cons_val_zero, exp_neg_log_two,
+    log_three_halves] at h'
+  have e27 : Real.log 27 = 3 * Real.log 3 := by
+    rw [show (27 : ℝ) = 3 ^ 3 by norm_num, Real.log_pow]
+    push_cast
+    ring
+  have e32 : Real.log 32 = 5 * Real.log 2 := by
+    rw [show (32 : ℝ) = 2 ^ 5 by norm_num, Real.log_pow]
+    push_cast
+    ring
+  have hlt : Real.log 27 < Real.log 32 := Real.log_lt_log (by norm_num) (by norm_num)
+  norm_num at h'
+  linarith
+
+/-- The maximum-likelihood fit gives every unit the propensity `n₁ / N = 1/3`. -/
+example (i : Fin 3) : fittedPropensity x3 μ0 ![-Real.log 2, 0, 0] i = 1 / 3 := by
+  simp [fittedPropensity, calibrationDesign, μ0, mulVec, dotProduct, Fin.sum_univ_three,
+    Real.sigmoid_def]
+  rw [Real.exp_log (by norm_num)]
   norm_num
 
 end Cslib.MachineLearning.OaxacaBlinderCalibrationTests

@@ -29,6 +29,8 @@ norms.)
 * `rss_add`, `rss_eq_of_normal`: expansion of the residual sum of squares around any `θ₀`;
   if `θ₀` solves the normal equations `Xᵀ X θ₀ = Xᵀ y`, then
   `rss θ = rss θ₀ + (X (θ - θ₀)) ⬝ᵥ (X (θ - θ₀))` (Pythagoras).
+* `rss_indicator`: with the rows and responses outside a set of rows set to zero, the residual sum
+  of squares is the sum of squared residuals over the set;
 * `rss_le_iff_normal`: `θ₀` minimizes the residual sum of squares if and only if it solves the
   normal equations; `exists_normal`: the normal equations always have a solution (for any design,
   including rank-deficient ones), so a least-squares estimate exists. `normal_inv`: when `Xᵀ X` is
@@ -176,6 +178,36 @@ theorem exists_normal (X : Matrix (Fin m) ι ℝ) (y : Fin m → ℝ) :
 theorem exists_rss_le (X : Matrix (Fin m) ι ℝ) (y : Fin m → ℝ) :
     ∃ θ₀, ∀ θ, rss X y θ₀ ≤ rss X y θ :=
   (exists_normal X y).imp fun _ h => rss_le_of_normal h
+
+/-- **Residual sum of squares over a set of rows.** Let $X$ be a real design matrix with $m$ rows
+and columns indexed by a finite type $\iota$, let $y \in \mathbb{R}^m$ and let $T$ be a set of
+rows. With the rows of $X$ and the entries of $y$ outside $T$ set to zero (`Set.indicator`), the
+residual sum of squares is $\sum_{k \in T} (y_k - (X\theta)_k)^2$: a regression on the rows of
+$T$ alone, written over all rows.
+
+Source: derived here from `rss_eq_sum`. -/
+theorem rss_indicator (T : Finset (Fin m)) (X : Matrix (Fin m) ι ℝ) (y : Fin m → ℝ)
+    (θ : ι → ℝ) :
+    rss (Matrix.of ((T : Set (Fin m)).indicator fun i => X i)) ((T : Set (Fin m)).indicator y) θ =
+      ∑ i ∈ T, (y i - (X *ᵥ θ) i) ^ 2 := by
+  rw [rss_eq_sum, ← Finset.sum_filter_add_sum_filter_not Finset.univ (· ∈ T)]
+  have h1 : ∀ i ∈ Finset.univ.filter (· ∈ T),
+      ((T : Set (Fin m)).indicator y i -
+        (Matrix.of ((T : Set (Fin m)).indicator fun i => X i) *ᵥ θ) i) ^ 2 =
+        (y i - (X *ᵥ θ) i) ^ 2 := by
+    intro i hi
+    have hiT : i ∈ T := (Finset.mem_filter.1 hi).2
+    simp [Set.indicator_of_mem (Finset.mem_coe.2 hiT), mulVec, dotProduct]
+  have h2 : ∀ i ∈ Finset.univ.filter (· ∉ T),
+      ((T : Set (Fin m)).indicator y i -
+        (Matrix.of ((T : Set (Fin m)).indicator fun i => X i) *ᵥ θ) i) ^ 2 = 0 := by
+    intro i hi
+    have hiT : i ∉ T := (Finset.mem_filter.1 hi).2
+    simp [Set.indicator_of_notMem (mt Finset.mem_coe.1 hiT), mulVec, dotProduct]
+  rw [Finset.sum_congr rfl h1, Finset.sum_congr rfl h2, Finset.sum_const_zero, add_zero]
+  congr 1
+  ext i
+  simp
 
 variable [DecidableEq ι]
 

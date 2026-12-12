@@ -149,14 +149,19 @@ treatment effect. Under complete randomization:
 
 The asymptotic variance of an estimator is the variance of the Gaussian limit of its scaled
 error, which may be `0` (a point mass); each comparison asserts the Gaussian limit of the
-compared estimator as well. Calibration fits always exist (`exists_isCalibrationFit`,
-`exists_isSingleCalibrationFit`) but may not be unique; the statement holds for every choice.
+compared estimator as well. The source does not treat a zero limiting variance: it assumes
+positive definite limiting covariance matrices (Appendix B). Nor does it prove the central limit
+theorem of the singly calibrated estimator in this finite-population model; its Theorem 2
+presupposes it. Calibration fits always exist (`exists_isCalibrationFit`,
+`exists_isSingleCalibrationFit`) but may not be unique; the statement quantifies over every
+choice.
 
 Source: P. L. Cohen and C. B. Fogarty, "No-harm calibration for generalized Oaxaca–Blinder
 estimators", Biometrika (2024), https://doi.org/10.1093/biomet/asad036, read as
 arXiv:2012.09246v3: Theorems 1, 2 and 3 with Assumptions 1, 2, 4 and 5 of Section 2,
-equation (2) and the inverse probability weighted estimator of Section 4; the nondegeneracy
-of the pseudo-features is the implicit assumption of its Appendix B. -/
+equation (2) and the inverse probability weighted estimator of Section 4; design nondegeneracy
+is the positive definite limiting covariance that its Appendix B assumes, for `(μ̇₀, μ̇₁)`, as in
+the proof of its Lemma A.3. -/
 public theorem_wanted no_harm_linear_calibration
     (N n₁ : ℕ → ℕ) (k : ℕ)
     (x : (n : ℕ) → Fin (N n) → Fin k → ℝ)
