@@ -111,19 +111,31 @@ example : RankOne inc incAgain ∧ (∀ x, ¬ Steady inc incAgain 1 1 x) ∧
 private def toX : Reaction := ⟨(0, 1), (1, 0), by norm_num, by norm_num⟩
 private def toY : Reaction := ⟨(1, 1), (0, 3), by norm_num, by norm_num⟩
 
+private theorem tangent_three : TangentLine toX toY 6 2 .X 3 := by
+  refine ⟨by norm_num, ?_⟩
+  intro x _ hx
+  change x.1 = 3 at hx
+  norm_num [coordinate, field, monomial, vector, toX, toY, hx]
+  ring
+
 -- Independent vectors: the line X=3 is invariant, but its point (3,2) has
 -- positive Y drift. The corrected slope sum is +1; reversing it fails.
 example : (∀ x, ¬ Steady toX toY 6 2 x) ∧ TangentLine toX toY 6 2 .X 3 ∧
     field toX toY 6 2 (3, 2) = (0, 12) ∧
     slopeTerm .X toX toY + slopeTerm .X toY toX = 1 := by
   refine ⟨not_steady_of_independent (by norm_num) (by norm_num)
-    (by norm_num [determinant, vector, toX, toY]), ⟨by norm_num, ?_⟩, ?_, ?_⟩
-  · intro x _ hx
-    change x.1 = 3 at hx
-    norm_num [coordinate, field, monomial, vector, toX, toY, hx]
-    ring
+    (by norm_num [determinant, vector, toX, toY]), tangent_three, ?_, ?_⟩
   · norm_num [field, monomial, vector, toX, toY]
   · norm_num [slopeTerm, slope, coordinate, other, difference, vector, toX, toY]
+
+-- Apply the invariant-line criterion in the existence direction. Its
+-- uniqueness identifies the resulting witness with the explicit line X=3.
+example (a : ℝ) : TangentLine toX toY 6 2 .X a ↔ a = 3 := by
+  obtain ⟨b, _, hb⟩ := (unique_tangentLine_iff (r := toX) (s := toY)
+    (k := 6) (l := 2) (by norm_num) (by norm_num) .X).mpr (by
+      norm_num [coordinate, other, difference, vector, toX, toY])
+  exact ⟨fun ha => (hb a ha).trans (hb 3 tangent_three).symm,
+    fun ha => ha.symm ▸ tangent_three⟩
 
 -- At the tangent line, the rescaled transverse drift is +6, not −6 as
 -- given by the sign printed in Eq. (4.3).
