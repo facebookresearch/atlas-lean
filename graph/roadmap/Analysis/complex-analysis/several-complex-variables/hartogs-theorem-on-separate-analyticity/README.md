@@ -5,6 +5,7 @@
 - [Osgood's lemma for functions bounded on open sets](differentiable-at-uncurry-of-separately-2.md)
 - [Holomorphic dependence of Cauchy coefficients on a parameter](differentiable-on-cauchy-coefficient-of.md)
 - [Cauchy's estimate for Taylor coefficients](norm-cauchy-coefficient-le.md)
+- [The vector Cauchy estimate on the distinguished boundary of a polydisc](the-vector-cauchy-estimate-on-the-distinguished-boundary-of-a-polydisc.md)
 - [Iterated integral over a polydisc](hartogs-polydisc-integral.md)
 - [Sub-mean-value inequality on a polydisc](hartogs-polydisc-submean.md)
 - [Hartogs' lemma for sub-mean-value functions](hartogs-eventually-uniform-of-submean.md)
