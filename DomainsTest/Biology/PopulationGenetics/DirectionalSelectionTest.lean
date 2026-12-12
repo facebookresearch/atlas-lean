@@ -136,7 +136,8 @@ example : (interior.directionalSelectionTest 0 ![-Real.log 3, Real.log 3] 0 (fun
   rw [Transect.directionalSelectionTest, hf, hu, hV, hX]
   norm_num [hp, η, glsEstimator, glsMatrix, Matrix.inv_def, Matrix.adjugate_fin_two,
     Matrix.det_fin_two, Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
-    Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail] <;> ring
+    Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail]
+  ring
 
 -- Dropping below the MAF-specific floor must not silently produce a zero score.
 example : transect.directionalSelectionTest 0 0 0 (fun _ => 1) = none := by
