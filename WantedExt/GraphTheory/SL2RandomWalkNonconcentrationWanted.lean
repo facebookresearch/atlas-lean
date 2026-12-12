@@ -29,14 +29,16 @@ private def zariskiDense (Γ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) ℤ))
     ∀ g : Matrix.SpecialLinearGroup (Fin 2) ℚ,
       MvPolynomial.eval (fun ij : Fin 2 × Fin 2 => g.val ij.1 ij.2) P = 0
 
-/-- The uniform probability measure on the reduction of `S` modulo `p`. -/
+/-- The pushforward to `SL₂(𝔽_p)` of the uniform probability measure on `S`: the weight of `x` is
+`#{s ∈ S : s mod p = x} / |S|` (the zero function when `S` is empty). -/
 private noncomputable def walkMeasure (S : Finset (Matrix.SpecialLinearGroup (Fin 2) ℤ)) (p : ℕ) :
     Matrix.SpecialLinearGroup (Fin 2) (ZMod p) → ℝ :=
   fun x => ((S.filter (fun s => Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod p)) s =
     x)).card : ℝ) /
     (S.card : ℝ)
 
-/-- Convolution powers of a real-valued function on a finite group. -/
+/-- Convolution powers of a real-valued function `μ` on a finite group: `μ^{*0} = δ₁`, the
+indicator of the identity, and `μ^{*(k+1)}(x) = ∑_y μ^{*k}(y) μ(y⁻¹ x)`. -/
 private noncomputable def convPow {G : Type*} [Group G] [Fintype G] [DecidableEq G] (μ : G → ℝ) :
     ℕ → G → ℝ
   | 0 => fun x => if x = 1 then 1 else 0
@@ -48,7 +50,7 @@ private noncomputable def cosetMass {G : Type*} [Group G] [Fintype G] (μ : G �
     (H : Subgroup G) (g : G) : ℝ :=
   ∑ h : H, μ (g * h)
 
-/-- The `ℓ²`-norm of a real-valued function on a finite group. -/
+/-- The `ℓ²`-norm `‖μ‖₂ = √(∑_x μ(x)²)` of a real-valued function `μ` on a finite group. -/
 private noncomputable def l2norm {G : Type*} [Group G] [Fintype G] (μ : G → ℝ) : ℝ :=
   Real.sqrt (∑ x : G, μ x ^ 2)
 
