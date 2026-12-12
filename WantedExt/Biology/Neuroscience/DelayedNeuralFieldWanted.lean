@@ -165,6 +165,9 @@ For a linearized delayed neural field satisfying the hypotheses above:
 3. for every `ε > 0` only finitely many characteristic values have real part at least
    `-min_i l_i + ε`.
 
+The statement gives the eigenspace, the kernel of `λ - A` on the domain; the source's
+Proposition 3.4(4) also states that the generalized eigenspace is finite dimensional.
+
 The source states part 3 for the open half-plane `ℜλ > -min_i l_i` (Corollary 3.5), which does
 not hold there, as the page records; the margin form is the corrected one and is not proved by
 the source.
