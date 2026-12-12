@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Transport.OptimalVelocity
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
@@ -21,19 +22,6 @@ open Filter Set
 open scoped Topology
 
 namespace MathlibExt.Analysis.ODE.OptimalVelocityWanted
-
-noncomputable def ovField (N : ℕ) (α : ℝ) (V : ℝ → ℝ)
-    (z : (Fin N → ℝ) × (Fin N → ℝ)) : (Fin N → ℝ) × (Fin N → ℝ) :=
-  (fun i => z.2 (finRotate N i) - z.2 i,
-   fun i => α * (V (z.1 i) - z.2 i))
-
-def linearizedField {𝕜 : Type*} [CommRing 𝕜] (N : ℕ) (α β : 𝕜)
-    (z : (Fin N → 𝕜) × (Fin N → 𝕜)) : (Fin N → 𝕜) × (Fin N → 𝕜) :=
-  (fun i => z.2 (finRotate N i) - z.2 i,
-   fun i => α * (β * z.1 i - z.2 i))
-
-noncomputable def fourierMode (N k : ℕ) (j : Fin N) : ℂ :=
-  Complex.exp (((2 * Real.pi * (k : ℝ) * (j : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I)
 
 def modeRoot (N : ℕ) (α β : ℝ) (k : ℕ) (μ : ℂ) : Prop :=
   μ ^ 2 + (α : ℂ) * μ - (α : ℂ) * (β : ℂ) *

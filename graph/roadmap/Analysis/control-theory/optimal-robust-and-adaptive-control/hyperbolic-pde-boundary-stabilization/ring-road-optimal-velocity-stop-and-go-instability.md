@@ -38,18 +38,6 @@ In particular, the uniform ring-road equilibrium is linearly unstable to long-wa
 
 The threshold sequence `$\alpha/(2\cos^2(\pi/M))$` tends to `$\alpha/2$` as `$M\to\infty$`. For the fixed slope `$\beta=V'(h^*)>\alpha/2$`, the first mode and the ring linearization are unstable for all sufficiently large `$M\ge3$`; this comparison keeps `$h^*$` fixed and uses road lengths `$L_M=Mh^*$`. No nonlinear wave-existence claim or asymptotic-stability claim at threshold equality is made.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Local asymptotic stability of the origin for a vector field](../../nonlinear-controllability-and-stabilisation/is-locally-asymptotically-stable.md)
-- [Lyapunov's direct method and Lyapunov's instability theorem](../../../ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
-
-Proof prerequisites:
-
-- [Local asymptotic stability of the origin for a vector field](../../nonlinear-controllability-and-stabilisation/is-locally-asymptotically-stable.md)
-- [Lyapunov's direct method and Lyapunov's instability theorem](../../../ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
-
 ## Sources
 
 - [M. Bando, K. Hasebe, A. Nakayama, A. Shibata, and Y. Sugiyama, Dynamical model of traffic congestion and numerical simulation, *Phys. Rev. E* 51 (1995), 1035–1042](https://doi.org/10.1103/PhysRevE.51.1035), Sections II–III, eq. (3.7).
