@@ -174,93 +174,25 @@ theorem gram_mulVec_cellMeanCoefficients {ι : Type*} [Fintype ι] (d t : ι →
 invertible if and only if all four cells are populated. -/
 theorem isUnit_gram_twoByTwoDesign_iff {ι : Type*} [Fintype ι] (d t : ι → Bool) :
     IsUnit ((twoByTwoDesign d t)ᵀ * twoByTwoDesign d t) ↔ ∀ a b, ∃ i, d i = a ∧ t i = b := by
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, ne_eq,
+    ← Matrix.exists_mulVec_eq_zero_iff]
+  simp_rw [← Matrix.conjTranspose_eq_transpose_of_trivial (twoByTwoDesign d t),
+    Matrix.conjTranspose_mul_self_mulVec_eq_zero]
   constructor
   · intro hdet a b
     by_contra hnone
-    cases a <;> cases b
-    · refine hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨![1, -1, -1, (1 : ℝ)], ?_, ?_⟩)
-      · intro h
-        have h0 := congrFun h 0
-        simp at h0
-      · rw [← Matrix.mulVec_mulVec]
-        have hX : twoByTwoDesign d t *ᵥ ![1, -1, -1, (1 : ℝ)] = 0 := by
-          rw [twoByTwoDesign_mulVec]
-          funext i
-          cases hd : d i <;> cases ht : t i
-          · exact (hnone ⟨i, hd, ht⟩).elim
-          · simp
-          · simp
-          · simp
-        rw [hX, Matrix.mulVec_zero]
-    · refine hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨![0, 0, 1, (-1 : ℝ)], ?_, ?_⟩)
-      · intro h
-        have h0 := congrFun h 2
-        simp at h0
-      · rw [← Matrix.mulVec_mulVec]
-        have hX : twoByTwoDesign d t *ᵥ ![0, 0, 1, (-1 : ℝ)] = 0 := by
-          rw [twoByTwoDesign_mulVec]
-          funext i
-          cases hd : d i <;> cases ht : t i
-          · simp
-          · exact (hnone ⟨i, hd, ht⟩).elim
-          · simp
-          · simp
-        rw [hX, Matrix.mulVec_zero]
-    · refine hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨![0, 1, 0, (-1 : ℝ)], ?_, ?_⟩)
-      · intro h
-        have h0 := congrFun h 1
-        simp at h0
-      · rw [← Matrix.mulVec_mulVec]
-        have hX : twoByTwoDesign d t *ᵥ ![0, 1, 0, (-1 : ℝ)] = 0 := by
-          rw [twoByTwoDesign_mulVec]
-          funext i
-          cases hd : d i <;> cases ht : t i
-          · simp
-          · simp
-          · exact (hnone ⟨i, hd, ht⟩).elim
-          · simp
-        rw [hX, Matrix.mulVec_zero]
-    · refine hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨![0, 0, 0, (1 : ℝ)], ?_, ?_⟩)
-      · intro h
-        have h0 := congrFun h 3
-        simp at h0
-      · rw [← Matrix.mulVec_mulVec]
-        have hX : twoByTwoDesign d t *ᵥ ![0, 0, 0, (1 : ℝ)] = 0 := by
-          rw [twoByTwoDesign_mulVec]
-          funext i
-          cases hd : d i <;> cases ht : t i
-          · simp
-          · simp
-          · simp
-          · exact (hnone ⟨i, hd, ht⟩).elim
-        rw [hX, Matrix.mulVec_zero]
+    -- in each case, a nonzero coefficient vector whose fitted values vanish off the empty cell,
+    -- hence everywhere
+    cases a <;> cases b <;>
+      [refine hdet ⟨![1, -1, -1, 1], by simp, ?_⟩;
+        refine hdet ⟨![0, 0, 1, -1], by simp, ?_⟩;
+        refine hdet ⟨![0, 1, 0, -1], by simp, ?_⟩;
+        refine hdet ⟨![0, 0, 0, 1], by simp, ?_⟩] <;>
+    · rw [twoByTwoDesign_mulVec]
+      funext i
+      cases hd : d i <;> cases ht : t i <;> first | exact (hnone ⟨i, hd, ht⟩).elim | simp
   · intro hcell
-    by_contra hdet0
-    obtain ⟨v, hv0, hGv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet0
-    have hXv : twoByTwoDesign d t *ᵥ v = 0 := by
-      have hdot : (twoByTwoDesign d t *ᵥ v) ⬝ᵥ (twoByTwoDesign d t *ᵥ v) = 0 := by
-        have e1 : (twoByTwoDesign d t *ᵥ v) ⬝ᵥ (twoByTwoDesign d t *ᵥ v)
-            = ((twoByTwoDesign d t *ᵥ v) ᵥ* twoByTwoDesign d t) ⬝ᵥ v :=
-          Matrix.dotProduct_mulVec _ _ _
-        have e2 : ((twoByTwoDesign d t *ᵥ v) ᵥ* twoByTwoDesign d t)
-            = (twoByTwoDesign d t)ᵀ *ᵥ (twoByTwoDesign d t *ᵥ v) := by
-          have hvv := Matrix.vecMul_transpose (twoByTwoDesign d t)ᵀ
-            (twoByTwoDesign d t *ᵥ v)
-          rwa [Matrix.transpose_transpose] at hvv
-        rw [e1, e2, Matrix.mulVec_mulVec, hGv]
-        simp [dotProduct]
-      have hsq : ∑ i, ((twoByTwoDesign d t *ᵥ v) i) ^ 2 = 0 := by
-        have hdot' : (twoByTwoDesign d t *ᵥ v) ⬝ᵥ (twoByTwoDesign d t *ᵥ v)
-            = ∑ i, ((twoByTwoDesign d t *ᵥ v) i) ^ 2 := by
-          simp [dotProduct, pow_two]
-        rwa [hdot'] at hdot
-      have hall : ∀ i, (twoByTwoDesign d t *ᵥ v) i = 0 := by
-        have hall' : ∀ i ∈ Finset.univ, ((twoByTwoDesign d t *ᵥ v) i) ^ 2 = 0 :=
-          (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg _)).mp hsq
-        intro i
-        exact sq_eq_zero_iff.mp (hall' i (Finset.mem_univ i))
-      exact funext hall
+    rintro ⟨v, hv0, hXv⟩
     have hv00 : v = 0 := by
       rw [twoByTwoDesign_mulVec] at hXv
       obtain ⟨i00, h00d, h00t⟩ := hcell false false
