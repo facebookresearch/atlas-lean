@@ -16,6 +16,7 @@ of Jeandel and Rolin, who also claimed without proof that $35$ suffice.
 ## Proof depends on
 
 - [The tiling problem is undecidable](the-tiling-problem-is-undecidable.md)
+- [Twenty-nine Wang bars with four colors on their vertical sides](twenty-nine-wang-bars-with-four-vertical-colors.md)
 
 ## Expansion
 
