@@ -181,38 +181,46 @@ public theorem_wanted floquet_eigenvalue_convex_and_averaged
 
 /-- Death rates shifted in time by `φ`, birth rates unchanged: `dᵢ(t + φ, x)` and
 `Bⱼ→ᵢ(t, x)`, the rates when a periodic drug schedule that acts only on deaths starts at
-phase `φ`. -/
+phase `φ`.
+
+Source: Jean Clairambault, Stéphane Gaubert and Thomas Lepoutre,
+"Circadian rhythm and cell population growth", arXiv:1006.3459 (2010), Section 3.4,
+https://doi.org/10.48550/arXiv.1006.3459. -/
 def shiftDeath {I : ℕ} (φ : ℝ) (c : Coefficients I) : Coefficients I where
   death i t x := c.death i (t + φ) x
   birth := c.birth
 
 /-- Arithmetic time mean of the death rates over one period, birth rates unchanged:
 `T⁻¹ ∫₀^T dᵢ(t, x) dt` and `Bⱼ→ᵢ(t, x)`, the rates when the same dose per period of a drug
-that acts only on deaths is given by constant infusion. -/
+that acts only on deaths is given by constant infusion. The mean is read as `0` when
+`dᵢ(·, x)` is not integrable on `[0, T]`.
+
+Source: Jean Clairambault, Stéphane Gaubert and Thomas Lepoutre,
+"Circadian rhythm and cell population growth", arXiv:1006.3459 (2010), Section 3.4,
+https://doi.org/10.48550/arXiv.1006.3459. -/
 noncomputable def deathTimeAverage {I : ℕ} (T : ℝ) (c : Coefficients I) : Coefficients I where
   death i _ x := arithmeticMean T (fun t => c.death i t x)
   birth := c.birth
 
 /-- Phase-averaged chronotherapy inequality: constant infusion has at most the phase average
 of the growth values of the periodic schedules with the same dose. The model has finitely
-many phases and nonnegative ages, with nonnegative time-periodic coefficients in
+many phases and nonnegative ages, with nonnegative coefficients of period `T > 0` in time, in
 `∂ₜ nᵢ + ∂ₓ nᵢ + dᵢ nᵢ = 0`,
 `nᵢ(t, 0) = ∑ⱼ ∫₀^∞ Bⱼ→ᵢ(t, x) nⱼ(t, x) dx`,
 whose death rates are integrable over a period at each age. Write `λ(φ)` for the Floquet
-value of `shiftDeath φ c` (deaths `dᵢ(t + φ, x)`) and `λu` for that of `deathTimeAverage T c`
-(deaths `T⁻¹ ∫₀^T dᵢ(t, x) dt`); both keep the births `Bⱼ→ᵢ(t, x)`. If the level sets of
-these values are nonempty and bounded below for every phase `φ ∈ [0, T)` and for the averaged
-rates, and `φ ↦ λ(φ)` is integrable on `[0, T]`, then:
+value of the rates with deaths `dᵢ(t + φ, x)` and `λu` for that of the rates with deaths
+`T⁻¹ ∫₀^T dᵢ(t, x) dt`; both keep the births `Bⱼ→ᵢ(t, x)`. If the level sets of these values
+are nonempty and bounded below for every phase `φ ∈ [0, T)` and for the averaged rates, and
+`φ ↦ λ(φ)` is integrable on `[0, T]`, then:
 
 1. `λu ≤ T⁻¹ ∫₀^T λ(φ) dφ`;
 2. some phase `φ ∈ [0, T)` has `λu ≤ λ(φ)`;
 3. if the phases `φ ∈ [0, T)` with `λ(φ) < λu` form a set of positive Lebesgue measure, so do
    those with `λu < λ(φ)`.
 
-Floquet values are given by `floquetEigenvalue`, the source's relaxed infimum definition, as
-in `floquet_eigenvalue_convex_and_averaged`. The integrability of `λ` makes the phase average a
-genuine integral rather than Lean's value `0` for a non-integrable function. The source states
-the third clause for single phases rather than for sets of positive measure.
+Floquet values follow the source's relaxed definition: the infimum of the levels that admit
+a positive periodic classical adjoint sub-eigenfunction. The source states the third clause for
+single phases; it does not prove it for sets of positive measure.
 
 Source: Jean Clairambault, Stéphane Gaubert and Thomas Lepoutre,
 "Circadian rhythm and cell population growth", arXiv:1006.3459 (2010), Section 3.4,
