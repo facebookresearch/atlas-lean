@@ -1,38 +1,17 @@
-# Optimal radiotherapy control of a Fisher-KPP brain-tumour model
+# Optimal radiotherapy for a Fisher-KPP brain-tumour model: the model and its pages
 
-**Model.** On a bounded domain $\Omega\subset\mathbb{R}^d$ with smooth boundary, $d\in\{1,2,3\}$, the tumour cell density $u(x,t)$ (normalized by the carrying capacity) solves
+Where the pages of the Fisher-KPP brain-tumour model under radiotherapy are, and how they fit together. The model is Chugunova, Ji, Taranets and Vasylyeva's: on a bounded domain $\Omega\subset\mathbb{R}^d$ with smooth boundary, $d\in\{1,2,3\}$, the tumour cell density $u(x,t)$, normalized by the carrying capacity, solves
 
 $$u_t-\nabla\cdot\bigl(D(x)\nabla u\bigr)=a(x,t)\,u(1-u)\ \ \text{in }\Omega_T,\qquad \nabla u\cdot\mathbf{n}=0\ \ \text{on }\partial\Omega\times(0,T),\qquad u(\cdot,0)=u_0,$$
 
-with heterogeneous diffusivity $D\in L^\infty(\Omega)$, $D\ge d_0>0$ (grey versus white matter), and net growth rate $a(x,t)=\rho-R(x,t)$, where $\rho>0$ is the proliferation rate and $R\ge0$ the radiotherapy kill rate; $a$ may change sign.
+with heterogeneous diffusivity $D$ (grey versus white matter) and net growth rate $a=\rho-R$, for a proliferation rate $\rho>0$ and a radiotherapy kill rate $R\ge0$; $a$ may change sign.
 
-**Theorem (well-posedness).**
+**The model.** [Bounded domain with smooth boundary](../../is-smooth-bounded-domain.md), [admissible diffusivity](../../is-admissible-diffusivity.md), [weak solution](../../is-fisher-kppweak-solution.md) and the [constant weak solutions $0$ and $1$](../../is-fisher-kppweak-solution-const.md), with [finite log-entropy](../../log-entropy-finite.md) and [spatial weak gradients](../../is-spatial-weak-gradient.md) for the regularity the results use, and [space-time test functions](../../is-space-time-test-function.md) for the weak formulation.
 
-1. For nonnegative $u_0\in L^2(\Omega)$ and $a\in L^\infty$, there is a unique nonnegative weak solution on some interval $(0,T^*)$, with $T^*$ depending only on $\|u_0\|_{L^2}$, $\|a\|_{L^\infty}$, $|\Omega|$, $d$ and $d_0$.
-2. If moreover $u_0\in L^\infty(\Omega)$, the solution is bounded on some $(0,T^{**}]$ (Theorem 3.2). If $0\le u_0\le1$ and $\int_\Omega(|\ln u_0|+|\ln(1-u_0)|)\,dx<\infty$ (the source's (3.3)), then the solution of item 1 satisfies $0\le u\le1$ a.e. in $\Omega_{T^*}$, $\int_\Omega(|\ln u(x,t)|+|\ln(1-u(x,t))|)\,dx<\infty$ for $t\in[0,T^*]$, and $\ln u,\ln(1-u)\in L^2(0,T^*;H^1(\Omega))$ (Theorem 3.3); by Corollary 3.1 it is then a unique global weak solution, with $0\le u\le1$ and the log-integrability on every finite interval.
-3. If $a\ge0$ (i.e. $R\le\rho$), these local results hold on every finite interval $(0,T)$, and $0\le u_0\le1$ implies $0\le u\le1$: the biologically relevant set is invariant.
+**The dose.** The [survival fraction](../../survival-fraction.md) of the linear-quadratic model, which is [strictly decreasing in the dose](../../survival-fraction-strict-anti-on.md), gives the [radiotherapy kill rate](../../radiotherapy-kill.md), whose [bounds](../../radiotherapy-kill-mem-icc.md) are those of an [admissible dose](../../is-admissible-dose.md): a dose capped by $M$ whose total is a fixed budget $\Gamma$. Such doses [exist exactly when the budget fits](../../exists-is-admissible-dose-iff.md) and [form a convex set](../../convex-set-of-is-admissible-dose.md). The cost is the [cumulative tumour burden](../../tumour-burden.md), an [optimal dose](../../is-optimal-dose.md) minimizes it, and the first-order condition is written with the [adjoint state](../../is-adjoint-state-2.md) and the [switching function](../../switching-function-2.md), which is [nonpositive where the state lies in $[0,1]$ and the adjoint state is nonnegative](../../switching-function-bounds.md).
 
-**Theorem (optimal radiotherapy).** Fix a dose cap $M>0$ and a total dose $\Gamma>0$ with $0<\Gamma/M\le T|\Omega|$, and let
-
-$$\mathcal{U}=\Bigl\{R\in L^\infty(\Omega_T): 0\le R\le M,\ \int_0^T\!\!\int_\Omega R\,dx\,dt=\Gamma\Bigr\},\qquad J(R)=\int_0^T\!\!\int_\Omega u_R\,dx\,dt,$$
-
-the cumulative tumour burden. Assume the hypotheses of item 2, with $T\le T^{**}$ of item 2 unless $M\le\rho$ or $u_0$ satisfies $0\le u_0\le1$ and $\int_\Omega(|\ln u_0|+|\ln(1-u_0)|)\,dx<\infty$ (the source's (3.3)), in which case any $T>0$ is allowed. Then an optimal dose distribution $R^*\in\mathcal{U}$ minimizing $J$ exists. If $u^*$ is the optimal state and $\Phi\ge0$ the bounded weak solution of the backward adjoint problem
-
-$$\Phi_t+\nabla\cdot(D\nabla\Phi)+(\rho-R^*)(1-2u^*)\Phi=-1,\qquad \nabla\Phi\cdot\mathbf{n}=0,\qquad \Phi(\cdot,T)=0,$$
-
-then, with $g=\Phi\,u^*(u^*-1)$,
-
-$$\int_0^T\!\!\int_\Omega R^*g\,dx\,dt\ \le\ \int_0^T\!\!\int_\Omega R\,g\,dx\,dt\qquad\text{for all }R\in\mathcal{U}.$$
-
-So $R^*$ minimizes the linear functional $R\mapsto\int_0^T\!\int_\Omega Rg$ over $\mathcal U$, and hence there is a threshold $\lambda^*$ with $R^*=M$ almost everywhere on $\{g<\lambda^*\}$ and $R^*=0$ almost everywhere on $\{g>\lambda^*\}$. Since $g\le0$ where $0\le u^*\le1$, the dose is concentrated, at the maximal rate $M$, where $\Phi\,u^*(1-u^*)$ is largest, subject to the total-dose budget. It is bang-bang when the level set $\{g=\lambda^*\}$ has measure zero; on a level set of positive measure the condition leaves the dose free. For instance, if $u_0\equiv0$ then $u_R\equiv0$ and $J\equiv0$, so every $R\in\mathcal U$ is optimal.
-
-## Expansion
-
-1. Local existence uses a Faedo-Galerkin scheme with energy estimates; nonnegativity and uniqueness follow from energy estimates on the negative part and on the difference of two solutions.
-2. For $L^\infty$ data further a priori estimates give local boundedness; when $a\ge0$, the constants $0$ and $1$ act as sub- and supersolutions, which gives the invariant region and global existence.
-3. Existence of an optimal control: $J$ is bounded below, a minimizing sequence has a weak-$*$ limit in the convex, weak-$*$ closed set $\mathcal{U}$, and the states converge strongly by compactness, so the limit is optimal.
-4. The sensitivity $\psi=\lim_{\varepsilon\to0}(u_{R^*+\varepsilon r}-u^*)/\varepsilon$ solves a linearized equation with source $-r\,u^*(1-u^*)$; pairing it with $\Phi$ turns $\frac{d}{d\varepsilon}J\ge0$ into the stated inequality.
+**The results.** [Well-posedness and optimal radiotherapy control of a Fisher–KPP brain-tumour model](../../fisher-kpp-well-posed-and-optimal-radiot.md) states them: local well-posedness and local boundedness, global solutions for data of finite log-entropy, global solutions and the invariance of $0\le u\le1$ for a nonnegative growth rate, and, for the control problem, unique solvability under every admissible dose, existence of an optimal dose, the necessary condition through the adjoint state, and the threshold form of an optimal dose. That a dose minimizing a bounded linear functional over the admissible doses takes a [threshold form](../../exists-threshold-of-minimizes.md) is the step that turns the necessary condition into the threshold, and [bounds on the growth rate](../../growth-rate-bounds.md) relate the kill rate's cap to the sign of $a$.
 
 ## Sources
 
-- M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for brain tumors*, arXiv:2409.17903 (Section 3, local solvability, local regularity, higher regularity and global solvability theorems; Section 8, existence of the optimal control and the necessary optimality condition). <https://doi.org/10.48550/arXiv.2409.17903> Published version: Studies in Applied Mathematics 155 (2025) e70074, <https://doi.org/10.1111/sapm.70074>.
+- M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for brain tumors*, Studies in Applied Mathematics 155 (2025) e70074, <https://doi.org/10.1111/sapm.70074>; read as arXiv:2409.17903v1 (2024), <https://doi.org/10.48550/arXiv.2409.17903>, whose numbering the pages above use: (1.1)–(1.3) and Section 1 for the model and the kill rate, Section 3 for the weak formulation and the well-posedness theorems, and Section 8 for the control problem.

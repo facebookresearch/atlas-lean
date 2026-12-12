@@ -66,4 +66,4 @@ every admissible dose is optimal.
 
 ## Sources
 
-- M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for brain tumors*, arXiv:2409.17903v1 (2024), Definition 3.1, Theorems 3.1–3.4, Corollary 3.1, Remark 3.2, Section 4.2 and (2.4), (8.1)–(8.4), Theorems 8.1–8.3, Lemma 8.2, (8.13) and (8.14).
+- M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for brain tumors*, Studies in Applied Mathematics 155 (2025) e70074, <https://doi.org/10.1111/sapm.70074>; read as arXiv:2409.17903v1 (2024), whose numbering is used here: Definition 3.1, Theorems 3.1–3.4, Corollary 3.1, Remark 3.2, Section 4.2 and (2.4), (8.1)–(8.4), Theorems 8.1–8.3, Lemma 8.2, (8.13) and (8.14).
