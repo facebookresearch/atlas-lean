@@ -100,7 +100,8 @@ Source: introduced here, for the right side of equation (1) of C. Fraïsse and H
 rates of introgression and barriers to genetic exchange between hybridizing species: sex chromosomes
 vs autosomes*, Genetics 217 (2021) iyaa025, read in the version on PubMed Central (PMC8045713)
 (section "Autosomal introgression", equation (1)), which is stated there for $1 \le y \le L$, with
-the sex-averaged autosomal parameters $s_A$, $c_A$ and $m_A$ and for $sL, cL, m \ll 1$, and in the
+the sex-averaged autosomal parameters $s_A$, $c_A$ and $m_A$, for rare introgressed blocks (almost
+every individual carries at most one fragment of the block) and for $sL, cL, m \ll 1$, and in the
 same form, with the X-linked parameters, as equation (3a) (section "X-linked introgression"). -/
 def blockRate (L : ℕ) (s c m : ℝ) (P : ℕ → ℝ) (y : ℕ) : ℝ :=
   -(s * y + c * ((y : ℝ) - 1)) * P y + 2 * c * ∑ y' ∈ Ioc y L, P y' + if y = L then m else 0
@@ -120,8 +121,9 @@ Source: introduced here, for the dynamics of the block frequencies $P_A(y, t)$ o
 Sachdeva, *The rates of introgression and barriers to genetic exchange between hybridizing species:
 sex chromosomes vs autosomes*, Genetics 217 (2021) iyaa025, read in the version on PubMed Central
 (PMC8045713) (section "Autosomal introgression", equation (1)), which are stated there for the
-sex-averaged autosomal parameters, for $sL, cL, m \ll 1$, and in the same form for an X-linked block
-(equation (3a)). -/
+sex-averaged autosomal parameters, for rare introgressed blocks (almost every individual carries at
+most one fragment of the block) and for $sL, cL, m \ll 1$, and in the same form for an X-linked
+block (equation (3a)). -/
 def IsBlockSolution (L : ℕ) (s c m : ℝ) (P : ℝ → ℕ → ℝ) : Prop :=
   ∀ t : ℝ, ∀ y ∈ Icc 1 L, HasDerivAt (fun τ => P τ y) (blockRate L s c m (P t) y) t
 
@@ -139,8 +141,9 @@ Source: introduced here, for the equilibrium of equation (1) of C. Fraïsse and 
 rates of introgression and barriers to genetic exchange between hybridizing species: sex chromosomes
 vs autosomes*, Genetics 217 (2021) iyaa025, read in the version on PubMed Central (PMC8045713)
 (section "Autosomal introgression", the text after equation (1)), which is stated there for the
-sex-averaged autosomal parameters, for $sL, cL, m \ll 1$, and in the same form for an X-linked block
-(equation (3a)). -/
+sex-averaged autosomal parameters, for rare introgressed blocks (almost every individual carries at
+most one fragment of the block) and for $sL, cL, m \ll 1$, and in the same form for an X-linked
+block (equation (3a)). -/
 def IsBlockEquilibrium (L : ℕ) (s c m : ℝ) (P : ℕ → ℝ) : Prop :=
   ∀ y ∈ Icc 1 L, blockRate L s c m P y = 0
 
