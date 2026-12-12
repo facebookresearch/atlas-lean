@@ -88,18 +88,17 @@ structure Params where
 
 namespace Params
 
-/-- The parameter assumptions: every rate positive except the roguing rate `γ ≥ 0`, infected
-biomass at least as costly to maintain as healthy biomass (`m_h ≤ m_i`), vectors that can grow in
-a healthy crop (`α_v(0) = α > μ₁`), a crop that can grow free of vectors (`r_p(0) = r > k_p`),
-and a positive disease-free biomass `P* > 0`, that is `r_p(V*) > k_p`.
+/-- The parameter assumptions of the well-posedness result: every rate positive except the
+roguing rate `γ ≥ 0`, infected biomass at least as costly to maintain as healthy biomass
+(`m_h ≤ m_i`), vectors that can grow in a healthy crop (`α_v(0) = α > μ₁`) and a crop that can
+grow free of vectors (`r_p(0) = r > k_p`).
 
 Source: M. Chapwanya and Y. Dumont, "Application of Mathematical Epidemiology to crop vector-borne
-diseases. The cassava mosaic virus disease case", arXiv:1912.05370v1 (2019), Table 1, Theorem 3.1
-and Section 3.1. -/
+diseases. The cassava mosaic virus disease case", arXiv:1912.05370v1 (2019), Table 1 and
+Theorem 3.1. -/
 def Admissible (P : Params) : Prop :=
   0 < P.r ∧ 0 < P.φ ∧ 0 < P.mh ∧ P.mh ≤ P.mi ∧ 0 < P.βvp ∧ 0 ≤ P.γ ∧ 0 < P.α ∧ 0 < P.μ₁ ∧
-    0 < P.μ₂ ∧ 0 < P.βpv ∧ 0 < P.kp ∧ 0 < P.δ ∧ P.μ₁ < P.α ∧ P.kp < P.r ∧
-    P.kp < P.r / (1 + P.φ * ((P.α - P.μ₁) / P.μ₂))
+    0 < P.μ₂ ∧ 0 < P.βpv ∧ 0 < P.kp ∧ 0 < P.δ ∧ P.μ₁ < P.α ∧ P.kp < P.r
 
 /-- The biomass production rate `r_p(V) = r / (1 + φ V)`, decreasing in the vector load `V`.
 
@@ -260,17 +259,17 @@ def IsLocallyAsymptoticallyStable (P : Params) (e : Fin 4 → ℝ) : Prop :=
     ∃ η > 0, ∀ x : ℝ → Fin 4 → ℝ, IsIntegralCurveOn x (fun _ ↦ P.field) (Ici 0) →
       dist (x 0) e < η → Tendsto x atTop (𝓝 e)
 
-/-- Instability of an equilibrium `e`: for some `ε > 0`, every neighbourhood of `e` contains an
-initial point from which a solution segment on some interval `[0, T]` reaches distance `ε` from
-`e`.
+/-- Instability of an equilibrium `e` of the dynamical system on `Ω`: for some `ε > 0`, every
+neighbourhood of `e` contains an initial point of `Ω` from which a solution segment on some
+interval `[0, T]`, staying in `Ω`, reaches distance `ε` from `e`.
 
 Source: M. Chapwanya and Y. Dumont, "Application of Mathematical Epidemiology to crop vector-borne
 diseases. The cassava mosaic virus disease case", arXiv:1912.05370v1 (2019), Theorem 3.2 and
 Proposition 3.1. -/
 def IsUnstable (P : Params) (e : Fin 4 → ℝ) : Prop :=
-  ∃ ε > 0, ∀ η > 0, ∃ x₀ : Fin 4 → ℝ, ‖x₀ - e‖ < η ∧ ∃ T : ℝ, 0 ≤ T ∧
+  ∃ ε > 0, ∀ η > 0, ∃ x₀ ∈ P.Omega, ‖x₀ - e‖ < η ∧ ∃ T : ℝ, 0 ≤ T ∧
     ∃ x : ℝ → Fin 4 → ℝ, x 0 = x₀ ∧ (∀ t ∈ Icc 0 T, HasDerivAt x (P.field (x t)) t) ∧
-      ε ≤ ‖x T - e‖
+      (∀ t ∈ Icc 0 T, x t ∈ P.Omega) ∧ ε ≤ ‖x T - e‖
 
 end Params
 
@@ -278,21 +277,26 @@ open Params
 
 /-- **Reproduction number of a crop–whitefly mosaic model with vertical biomass transmission.**
 For admissible parameters (`Admissible`: positive rates, roguing $\gamma \ge 0$, $m_h \le m_i$,
-$\alpha_v(0) > \mu_1$, $r_p(0) > k_p$ and $P^* > 0$):
+$\alpha_v(0) > \mu_1$ and $r_p(0) > k_p$):
 
 * *Well-posedness.* From every point of
   $\Omega = \{H_p + I_p \le P^\dagger,\ S_v + I_v \le V^\dagger\} \cap \mathbb{R}^4_+$, with
   $P^\dagger = (r_p(0) - k_p)/m_h$ and $V^\dagger = (\alpha(1 + \delta) - \mu_1)/\mu_2$, there is a
   forward solution, it is unique on $[0, \infty)$, and every forward solution from $\Omega$ stays
   in $\Omega$.
+* The vector-free equilibrium $(P^\dagger, 0, 0, 0)$ is unstable in $\Omega$ (`IsUnstable`).
+
+For the remaining items assume moreover that the disease-free biomass is positive,
+$P^* = (r_p(V^*) - k_p)/m_h > 0$, that is $r_p(V^*) > k_p$, as Section 3.1 of the source does.
+
 * *Reproduction number.* $E_{DFE} = (P^*, 0, V^*, 0)$ is an equilibrium, and the next-generation
   reproduction number is $R_0 = \tfrac12\bigl(V_0 + \sqrt{V_0^2 + 4H_0}\bigr)$ with
   $V_0 = r_p(V^*)/((m_i - m_h)P^* + \gamma + r_p(V^*))$ and
   $H_0 = \beta_{pv}\beta_{vp}P^*V^*/(\alpha_v(0)[(m_i - m_h)P^* + \gamma + r_p(V^*)])$.
-  $E_{DFE}$ is locally asymptotically stable if $R_0 < 1$ and unstable if $R_0 > 1$.
+  $E_{DFE}$ is locally asymptotically stable if $R_0 < 1$ and unstable in $\Omega$ if $R_0 > 1$.
 * With no roguing and no extra maintenance cost of infection ($\gamma = 0$, $m_i = m_h$),
   $V_0 = 1$ and $R_0 > 1$.
-* The equilibria $(0, 0, V^*, 0)$ and $(P^\dagger, 0, 0, 0)$ are unstable.
+* The crop-free equilibrium $(0, 0, V^*, 0)$ is unstable in $\Omega$.
 * *Equivalent threshold.* With
   $J_0 = \beta_{pv}\beta_{vp}P^*V^*/(((m_i - m_h)P^* + \gamma)\alpha_v(0))$:
   $R_0 = 1 \iff H_0 = 1 - V_0 \iff J_0 = 1$; and when $(m_i - m_h)P^* + \gamma > 0$,
@@ -313,15 +317,16 @@ theorem_wanted cropWhiteflyMosaic_threshold (P : Params) (hP : P.Admissible) :
           EqOn x y (Ici 0)) ∧
       ∀ x : ℝ → Fin 4 → ℝ, IsIntegralCurveOn x (fun _ ↦ P.field) (Ici 0) → x 0 ∈ P.Omega →
         ∀ t, 0 ≤ t → x t ∈ P.Omega) ∧
-    P.field P.diseaseFree = 0 ∧ P.R0 = P.R0Formula ∧
-    (P.R0 < 1 → P.IsLocallyAsymptoticallyStable P.diseaseFree) ∧
-    (1 < P.R0 → P.IsUnstable P.diseaseFree) ∧
-    (P.γ = 0 → P.mi = P.mh → P.V0 = 1 ∧ 1 < P.R0) ∧
-    P.field P.cropFree = 0 ∧ P.IsUnstable P.cropFree ∧
     P.field P.vectorFree = 0 ∧ P.IsUnstable P.vectorFree ∧
-    (P.R0 = 1 ↔ P.H0 = 1 - P.V0) ∧ (P.H0 = 1 - P.V0 ↔ P.J0 = 1) ∧
-    (0 < P.extraRemoval →
-      (P.R0 < 1 ↔ P.J0 < 1) ∧ (0 < P.reducedJacobian.det ↔ P.J0 < 1))
+    (P.kp < P.rp P.Vstar →
+      P.field P.diseaseFree = 0 ∧ P.R0 = P.R0Formula ∧
+      (P.R0 < 1 → P.IsLocallyAsymptoticallyStable P.diseaseFree) ∧
+      (1 < P.R0 → P.IsUnstable P.diseaseFree) ∧
+      (P.γ = 0 → P.mi = P.mh → P.V0 = 1 ∧ 1 < P.R0) ∧
+      P.field P.cropFree = 0 ∧ P.IsUnstable P.cropFree ∧
+      (P.R0 = 1 ↔ P.H0 = 1 - P.V0) ∧ (P.H0 = 1 - P.V0 ↔ P.J0 = 1) ∧
+      (0 < P.extraRemoval →
+        (P.R0 < 1 ↔ P.J0 < 1) ∧ (0 < P.reducedJacobian.det ↔ P.J0 < 1)))
 
 end
 
