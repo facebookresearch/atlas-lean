@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.ProjectiveSpace.CellAttachment
 public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Analysis.Normed.Module.Ball.Action
 public import Mathlib.Topology.FiberBundle.Trivialization
 
 /-!
@@ -36,20 +37,17 @@ variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V]
 local notation "S" => sphere (0 : V) 1
 local notation "π" => CellAttachment.attaching V
 
-/- Circle multiplication on the unit sphere in a complex normed space. -/
-@[expose] def rotate (a : Circle) (u : S) : S :=
-  ⟨(a : ℂ) • u.val, mem_sphere_zero_iff_norm.mpr (by rw [norm_smul, Circle.norm_coe,
-    norm_eq_of_mem_sphere u, one_mul])⟩
+/- The standard sphere action, using the unit complex circle as its scalar sphere. -/
+abbrev rotate (a : Circle) (u : S) : S :=
+  (show sphere (0 : ℂ) 1 from a) • u
 
-@[simp] lemma rotate_one (u : S) : rotate 1 u = u := by
-  apply Subtype.ext; change (1 : ℂ) • u.val = u.val; rw [one_smul]
+@[simp] lemma rotate_one (u : S) : rotate 1 u = u := one_smul (sphere (0 : ℂ) 1) u
 
 lemma rotate_mul (a b : Circle) (u : S) : rotate (a * b) u = rotate a (rotate b u) :=
-  Subtype.ext (mul_smul _ _ _)
+  mul_smul (show sphere (0 : ℂ) 1 from a) (show sphere (0 : ℂ) 1 from b) u
 
 @[fun_prop] lemma continuous_rotate : Continuous (fun z : Circle × S => rotate z.1 z.2) :=
-  ((continuous_subtype_val.comp continuous_fst).smul (continuous_subtype_val.comp
-    continuous_snd)).subtype_mk _
+  (continuous_smul : Continuous fun z : sphere (0 : ℂ) 1 × S => z.1 • z.2)
 
 @[simp] lemma attaching_rotate (a : Circle) (u : S) : π (rotate a u) = π u :=
   (mk_eq_mk_iff' ℂ _ _ _ _).mpr ⟨a, rfl⟩
@@ -292,9 +290,10 @@ theorem transition_cocycle (h : V →L[ℂ] ℂ) :
     have nz : ratio f g p ≠ 0 := div_ne_zero hp.2 hp.1
     exact (continuousAt_phase nz).comp_continuousWithinAt (f := ratio f g)
       ((continuousOn_ratio f g p hp.1).mono inter_subset_left)
-  · intro p hp; obtain ⟨u, rfl⟩ := (isOpenQuotientMap_attaching (V := V)).surjective p
-    apply mul_right_cancel (b := phase (f u.val))
-    rw [mul_assoc, transition_mul f g u hp.1.1 hp.1.2, transition_mul g h u hp.1.2 hp.2,
-      transition_mul f h u hp.1.1 hp.2]
+  · intro p hp
+    have h := (trivialization f).coordChange_coordChange (trivialization g) (trivialization h)
+      hp.1.1 hp.1.2 (1 : Circle)
+    simpa only [coordChange_eq f g hp.1.1 hp.1.2, coordChange_eq g _ hp.1.2 hp.2,
+      coordChange_eq f _ hp.1.1 hp.2, mul_one] using h
 
 end Projectivization.HopfCircle
