@@ -6,14 +6,6 @@ $\langle gsb\rangle$ as a relation-changing diamond in addition to the basic mod
 connectives. The diamond performs deletion of an existing edge anywhere in the model and
 then stays at the current world.
 
-**Reduction.** The construction in §4 starts from
-[monomodal memory logic satisfiability](monomodal-memory-satisfiability-undecidable.md).
-It uses a fresh letter $s$ and checks for outgoing edges to $s$-worlds from unmarked worlds
-up to the modal depth of the input. In the intended encoding, remember deletes the outgoing
-marking edge without moving the evaluation world, and known is tested by $\neg\Diamond s$.
-The construction takes a memory formula in proper normal form, which tests whether the
-world is already known before applying remember (§3, Definition 6, p. 5).
-
 ## Depends on
 
 - [Relation-changing modal logics](relation-changing-modal-logics.md)
@@ -23,20 +15,26 @@ world is already known before applying remember (§3, Definition 6, p. 5).
 ## Proof depends on
 
 - [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
-- [Delete rel](delete-rel.md)
-- [Update valuation](update-valuation.md)
+- [Every memory-logic formula has an equivalent formula in proper normal form](memory-logic-proper-normal-form-equivalent.md)
+- [Memory satisfiability reduces to global sabotage satisfiability](global-sabotage-satisfiability-undecidable-proof/memory-satisfiability-reduces-to-global-sabotage-satisfiability.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+
+## Remarks
+
+**Reduction.** The construction in §4 starts from
+[monomodal memory logic satisfiability](monomodal-memory-satisfiability-undecidable.md).
+It uses a fresh letter $s$ and checks for outgoing edges to $s$-worlds from unmarked worlds
+up to the modal depth of the input. In the intended encoding, remember deletes the outgoing
+marking edge without moving the evaluation world, and known is tested by $\neg\Diamond s$.
+The construction takes a memory formula in proper normal form, which tests whether the
+world is already known before applying remember (§3, Definition 6, p. 5).
 
 ## Expansion
 
-State and link the uniqueness of the marking successor and the correctness of the monomodal
-reduction in both directions. For the remember step, check C. Areces, R. Fervari, G. Hoffmann
-and M. Martel, “Satisfiability for relation-changing logics,” *Journal of Logic and Computation*
-28(7):1443–1470, 2018, <https://doi.org/10.1093/logcom/exy022>, §4.2.1, “Global Sabotage,”
-Definition 26, Proposition 28 and the proof of Lemma 29 (pp. 18–20 in the
-[author-hosted 2018 copy](https://carlosareces.github.io/content/papers/files/jlc18.pdf),
-not the version of record). That copy strengthens the structural condition so that a single
-deletion removes the only marking successor at a relevant, as yet unremembered world.
+Show that the normal-form rewrite is effective, so that composing it with the reduction gives a computable
+reduction from monomodal memory logic satisfiability. The global bridge reduction names the same step,
+in item 2 of the Expansion of
+[Memory satisfiability reduces to global bridge satisfiability](global-bridge-satisfiability-undecidable-proof/memory-satisfiability-reduces-to-global-bridge-satisfiability.md).
 
 ## Sources
 
