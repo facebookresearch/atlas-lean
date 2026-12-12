@@ -152,7 +152,7 @@ theorem isFinalSize_zero_zero (R : ℝ) (σ : ℝ → ℝ) : IsFinalSize R σ 0 
 source's existence and uniqueness of the minimal final size rest on it being continuous with
 `E 0 = 0` and `E z ≥ z - R`.
 
-Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 6, Theorem 5.1 and
+Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 5, Theorem 5.1 and
 the paragraph after it (numbering as in arXiv:2409.17278). -/
 noncomputable def excess (R : ℝ) (σ : ℝ → ℝ) (z : ℝ) : ℝ := z - forceResponse R σ z
 

@@ -81,9 +81,8 @@ theorem_wanted exists_unique_smooth_finalSizeCurve {R : ℝ} (hR : 0 < R) {ν : 
       Tendsto (fun x => (1 - forceResponseDeriv R σ (z x))⁻¹) atTop (𝓝 1) ∧
       HasDerivWithinAt (fun x => (1 - forceResponseDeriv R σ (z x))⁻¹) (R * σ 0) (Ici 0) 0
 
-/-- **The jump.** If the slope of the force response exceeds one somewhere, no final-size
-curve is continuous: every solution of the relation has a discontinuity on the nonnegative
-half-line.
+/-- **The jump.** If the slope of the force response exceeds one somewhere, the final size
+curve has a discontinuity on the nonnegative half-line.
 
 Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 6, Theorem 6.5
 (the page's item 3) (numbering as in arXiv:2409.17278). -/
