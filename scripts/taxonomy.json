@@ -26490,6 +26490,7 @@
   "WantedExt/Biology/LogNormalDispersionShrinkageWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
   "WantedExt/Biology/LogisticMixedModelScoreWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO", "folder": "multi-locus-gwas-by-screening-and-em-bayesian-lasso"},
+  "WantedExt/Biology/LookaheadGameteWanted": {"to": "Biology/quantitative-genetics", "title": "Look-ahead selection in genomic breeding"},
   "WantedExt/Biology/LooplessFluxWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Thermodynamic loop law in constraint-based models", "folder": "thermodynamic-loop-law-in-constraint-based-models"},
   "WantedExt/Biology/LowestExposureVaccinationWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/LtiTransferIdentifiabilityWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
