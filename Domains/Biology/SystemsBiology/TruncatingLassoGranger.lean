@@ -205,7 +205,8 @@ theorem convexOn_blockObjective (D : Panel n p d) (i : Fin p) {lam M : ℝ} (β 
 
 /-- For a real pilot coefficient `a ≠ 0`, its finite adaptive weight is `max(1, 1/|a|)`.
 At `a = 0` this real formula evaluates to one by totalized inversion; the adaptive fit
-*excludes* such coordinates from its feasible set rather than using that value to admit them.
+*excludes* such coordinates from its feasible set; the finite value there is not a penalty for
+nonzero coefficients.
 
 Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, §2.1, following (3). -/
 noncomputable def adaptiveWeight (a : ℝ) : ℝ := max 1 |a|⁻¹
