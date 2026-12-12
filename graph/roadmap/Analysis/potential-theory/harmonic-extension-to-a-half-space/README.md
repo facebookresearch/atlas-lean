@@ -6,3 +6,5 @@
 - [Open lower half-space](open-lower-half-space.md)
 - [Appending a third coordinate](point3.md)
 - [Decay of bounded harmonic extensions of Schwartz data in a half-space](exists-abs-le-inv-one-add-abs-of-harmoni.md)
+- [Fourier transform of a horizontal Poisson kernel slice](fourier-transform-of-a-poisson-kernel-slice.md)
+- [Harmonic Poisson extension with an $L^p$ boundary trace](poisson-extension-of-integrable-power-data.md)
