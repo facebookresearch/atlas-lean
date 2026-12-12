@@ -11,8 +11,8 @@ $$
 with the following labels and data:
 
 - The letter projections of $\theta_1$ and $\theta_2$ are respectively the concatenations of the blocks $M_{\ell_j}u_{\ell_j}$ and $M_{\ell_j}v_{\ell_j}$, in order for $j=1,\ldots,m$.
-- The $j$-th marker carries the same datum $h_j$ on both sides. Count the non-marker letters independently of tile boundaries: the $p$-th letter on each side carries datum $p$, for $1\leq p\leq r$.
-- The data names $1,\ldots,r,d_1,d_2,h_1,\ldots,h_m$ are pairwise distinct. The middle word $z$ is constrained by $L(r_i)$, not by a pairing of its positions with the two sides.
+- The $j$-th marker carries the same datum $h_j$ on both sides. Count non-marker letters independently of tile boundaries: the $p$-th such letter on each side carries the same datum $c_p$.
+- The data $c_1,\ldots,c_r,d_1,d_2,h_1,\ldots,h_m$ are arbitrary pairwise-distinct values. Appendix A.3 writes $1,\ldots,r$ for the $c_p$: the numbers name these distinct position data up to renaming, not fixed numerical constants that a word must contain. The middle word $z$ is constrained by $L(r_i)$, not by a pairing of its positions with the two sides.
 
 ## Expansion
 

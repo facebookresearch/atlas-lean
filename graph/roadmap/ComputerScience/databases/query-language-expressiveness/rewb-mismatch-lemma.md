@@ -10,11 +10,7 @@ Let $\nu$ be a valuation of the free variables of $s$. For all data words $x,z$,
 
 ## Proof sketch
 
-The source inducts on $i$. A run in the acyclic $E_i$ control has few enough transitions that one transition reads at least $n$ whole blocks of the test word. At level one, the enclosed $F_0$ run can test its input only against the current valuation. One of the $n$ closing letters has a datum outside its range and can be changed. At higher levels, if a transition of the enclosed $F_{i-1}$ run reads an entire $u_{i-1,n}$, apply the induction hypothesis there. Otherwise, the opening and closing letters of each of the $n$ blocks are read separately. The source changes a datum outside the valuation consistently within the factor reading its closing letter, leaving that factor accepted and introducing a mismatch.
-
-## Expansion
-
-The last case requires showing that the changed transition factor remains accepted under the same valuation. Appendix A.2 indicates structural induction for this step; merely choosing a different closing datum does not establish it.
+Praveen and Srivathsan's argument (Appendix A.2, pp. 14–15) uses the language agreement claimed in their [Lemma A.1](rewb-level-automata.md) to pass from expression membership to a run and back. They induct on $i$. In the acyclic $E_i$ control, one transition reads at least $n$ whole blocks of the test word. At level one, the enclosed $F_0$ run tests its input only against the current valuation; one of the $n$ closing letters has a datum outside its range. At higher levels, if a transition of the enclosed $F_{i-1}$ run reads an entire $u_{i-1,n}$, the authors apply the induction hypothesis there. Otherwise the opening and closing letters of each block are read separately. The authors change a datum outside the valuation consistently within the factor reading its closing letter and appeal to structural induction to preserve acceptance of that factor.
 
 ## Depends on
 
@@ -24,7 +20,7 @@ The last case requires showing that the changed transition factor remains accept
 
 ## Proof depends on
 
-- [Acceptance by a level automaton agrees with the expression's language](rewb-level-automata.md)
+- [The language agreement claimed in Lemma A.1](rewb-level-automata.md)
 
 ## Sources
 

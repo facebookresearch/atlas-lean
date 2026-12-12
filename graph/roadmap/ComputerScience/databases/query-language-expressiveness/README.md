@@ -1,6 +1,6 @@
 # Query-language expressiveness
 
-[Praveen and Srivathsan](https://doi.org/10.4230/LIPIcs.ICALP.2016.117) ask whether the nesting depth of iterated bindings that a data language needs can be computed from an expression. Their proof idea adapts the construction used for undecidability of universality (acceptance of every data word); the reduction itself starts from Post correspondence (pp. 117:2, 117:7). For the strictness witnesses, they use growing alphabets and variable sets and remark that constant numbers suffice (p. 117:5).
+[Praveen and Srivathsan](https://doi.org/10.4230/LIPIcs.ICALP.2016.117) ask whether the nesting depth of iterated bindings that a data language needs can be computed from an expression. For undecidability of universality (acceptance of every data word), they cite Neven, Schwentick and Vianu [17] and Kostylev, Reutter and Vrgoč [12] (p. 117:2). Their proposed reduction from Post correspondence adapts ideas from universality (p. 117:7). For the strictness witnesses, they use growing alphabets and variable sets and remark that constant numbers suffice (p. 117:5).
 
 - [Connectivity is not first-order definable on finite graphs](connectivity-is-not-first-order-definable-on-finite-graphs.md)
 - [Satisfiability of relational calculus queries is undecidable](satisfiability-of-relational-calculus-queries-is-undecidable.md)

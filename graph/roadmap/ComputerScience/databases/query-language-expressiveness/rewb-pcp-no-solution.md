@@ -8,13 +8,11 @@ The error language omits just the encodings of solutions from the words with the
 
 ## Remarks
 
-The source's claims beyond the statement above. “The expression $\Delta$ has an equivalent expression in $F_i$ iff the given PCP instance has no solution.” (Praveen and Srivathsan, full version, Appendix A.3, Lemma A.2, p. 17.) Here $\Delta$ is the source's proposed [expression for the error language](rewb-pcp-error-language.md). The equivalence, unlike the no-solution case above, also makes a claim about every instance with a solution.
+The source's claims beyond the statement above. “The expression $\Delta$ has an equivalent expression in $F_i$ iff the given PCP instance has no solution.” (Praveen and Srivathsan, full version, Appendix A.3, Lemma A.2, p. 17.) Here $\Delta$ is the authors' proposed [expression for the error language](rewb-pcp-error-language.md).
 
-## Proof obligations for the converse
+## The source's proposed converse
 
-The appendix starts with a [solution encoding](rewb-pcp-encodings.md) with middle $u_{i,n}$. Changing the last datum on the right to a fresh one produces a non-encoding. The authors consider an [accepting run of the candidate expression](rewb-level-automata.md) on this word. If one transition reads the entire middle, the [mismatch lemma](rewb-mismatch-lemma.md) would let it accept a middle outside $L(r_i)$. Otherwise, the transition reading the last letter sees no part of the left side. The source argues that restoring the last datum then gives an automorphic copy of the last factor, so the same run would accept the original solution encoding.
-
-This argument needs $n$ to meet the mismatch lemma's bounds for all relevant subexpressions. It also needs to explain restoration under a compatible initial valuation for a candidate **with** free variables. The appendix carries out the argument assuming the candidate is closed. Neither obligation is a hypothesis of the no-solution statement above.
+In the proof of Lemma A.2 (full version, pp. 17–18), the authors assume the candidate $F_i$ expression has no free variables. They start with a [solution encoding](rewb-pcp-encodings.md) with middle $u_{i,n}$ and change the last datum on the right to a fresh one. They consider an [accepting run](rewb-level-automata.md) on the resulting non-encoding. For a transition reading the entire middle they invoke the [mismatch lemma](rewb-mismatch-lemma.md). Otherwise, they argue that the transition reading the last letter sees no part of the left side, and that restoring its datum gives an automorphic copy of its factor. They conclude that the same run would accept the original encoding.
 
 ## Depends on
 
