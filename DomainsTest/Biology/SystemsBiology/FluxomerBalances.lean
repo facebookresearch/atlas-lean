@@ -62,6 +62,30 @@ example : exchange.fluxomer (fun _ => 12) mix mixed = 2 := by
   rw [read_id, read_id]
   norm_num [mix]
 
+-- One positive steady state on this recycling network: every atom is unlabeled. The
+-- incoming selector sends a single occupied column to precisely one row in each pool.
+private def cold : exchange.Entry := ⟨(), (fun _ => false), (fun _ => false)⟩
+
+private def coldFraction (_p : Bool) (s : Label 1) : ℝ := if s = (fun _ => false) then 1 else 0
+
+private theorem cold_rates : exchange.fluxomer (fun _ => 12) coldFraction =
+    Pi.single cold 12 := by
+  classical
+  funext ⟨⟨⟩, s, t⟩
+  change 12 * (Source.pool (n := fun _ => 1) false (.refl _)).fraction coldFraction s *
+    (Source.pool (n := fun _ => 1) true (.refl _)).fraction coldFraction t = _
+  rw [read_id, read_id]
+  by_cases hs : s = (fun _ => false) <;> by_cases ht : t = (fun _ => false) <;>
+    simp [Pi.single_apply, cold, coldFraction, hs, ht]
+
+example : exchange.IsotopomerBalance (fun _ => 12) coldFraction := by
+  classical
+  intro p v
+  rw [cold_rates, Matrix.mulVec_single]
+  cases p <;> by_cases hv : v = (fun _ => false) <;>
+    simp [Network.incomingMatrix, Network.productLabel, Network.outflow, Source.origin,
+      exchange, cold, coldFraction, hv, Function.comp_def, eq_comm]
+
 -- A boundary fragment of width zero multiplies all rates by one, for any supplied mixture.
 example (w : Convexity.StdSimplex ℝ (Label 0)) (a : Bool → Label 1 → ℝ) (t : Label 0) :
     (Source.boundary (n := fun _ => 1) w).fraction a t = 1 := by
