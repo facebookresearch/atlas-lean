@@ -36,4 +36,4 @@ isometric isomorphism.
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>, read in arXiv:0907.1458v2,
   <https://arxiv.org/pdf/0907.1458v2>: §5.1, p. 16 (the good choice $(i_x)$ over $K$), and the
-  proof of Proposition 5.1, part (i), pp. 16–17.
+  proof of Proposition 5.1, part (i), pp. 16–17. (checked once; unverified)
