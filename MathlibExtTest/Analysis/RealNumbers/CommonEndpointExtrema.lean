@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.RealNumbers.CommonEndpointExtrema
+import Mathlib.Topology.Order.Rolle
 import Mathlib.Tactic.NormNum
 
 /-! # Missing extrema, an attained nonzero limit, and a constant function -/
@@ -18,6 +19,15 @@ open Real Set Filter Topology
 namespace CommonEndpointExtremaTest
 
 local notation "U" => Ioo (0 : ℝ) 1
+
+-- Lebl I v6.3, §3.3, Ex. 3.3.3, p. 136 is the real unit-interval instance
+-- of Mathlib’s topological Rolle theorem (an absolute extremum, not just a local one).
+example {f : ℝ → ℝ} (hf : ContinuousOn f U)
+    (h₀ : Tendsto f (𝓝[>] 0) (𝓝 0)) (h₁ : Tendsto f (𝓝[<] 1) (𝓝 0)) :
+    (∃ x ∈ U, IsMinOn f U x) ∨ ∃ x ∈ U, IsMaxOn f U x := by
+  obtain ⟨x, hx, hmin | hmax⟩ := exists_isExtrOn_Ioo_of_tendsto zero_lt_one hf h₀ h₁
+  · exact Or.inl ⟨x, hx, hmin⟩
+  · exact Or.inr ⟨x, hx, hmax⟩
 
 private noncomputable def cap (x : ℝ) := x * (1 - x)
 
@@ -35,8 +45,10 @@ example : (∃ x ∈ U, IsMaxOn cap U x) ∧ ¬ ∃ x ∈ U, IsMinOn cap U x := 
     obtain ⟨x, hx, hle⟩ := (extrema_Ioo_common_endpoint_iff zero_lt_one cap_cont.continuousOn
       cap_left cap_right).1.mp hm
     exact (cap_pos hx).not_ge hle
-  have h := exists_extremum_Ioo_zero_endpoint_limits cap_cont.continuousOn cap_left cap_right
-  exact ⟨h.resolve_left nh, nh⟩
+  refine ⟨?_, nh⟩
+  have hx : (1 / 2 : ℝ) ∈ U := by constructor <;> norm_num
+  exact (extrema_Ioo_common_endpoint_iff zero_lt_one cap_cont.continuousOn cap_left cap_right).2.mpr
+    ⟨_, hx, (cap_pos hx).le⟩
 
 -- Negating the parabola realizes the other alternative.
 example : (∃ x ∈ U, IsMinOn (-cap) U x) ∧ ¬ ∃ x ∈ U, IsMaxOn (-cap) U x := by
