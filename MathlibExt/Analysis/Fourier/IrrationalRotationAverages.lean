@@ -164,11 +164,9 @@ private theorem tendsto_avg_span {γ : ℝ} (hγ : Irrational (γ / (2 * Real.pi
 be continuous with $f(x+2\pi)=f(x)$, and let $\gamma/(2\pi)$ be irrational. Then
 $\frac1n\sum_{j=1}^nf(j\gamma)\to\frac1{2\pi}\int_0^{2\pi}f$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.9, p. 215, with a hint on pp. 452–453 (exponentials, geometric sums and uniform
-approximation), https://bass.math.uconn.edu/. The exercise assumes only that $\gamma$ is
-irrational, which is not enough (see `exists_irrational_not_tendsto`); the hypothesis on
-$\gamma/(2\pi)$ and the Lean proof are derived here. -/
+Source: proved here; irrationality of $\gamma$ alone is not enough (see
+`exists_irrational_not_tendsto`). See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0,
+Exercise 19.9, p. 215, hint pp. 452–453. -/
 theorem tendsto_average_periodic {f : ℝ → ℝ} (hf : Continuous f)
     (hper : Function.Periodic f (2 * Real.pi)) {γ : ℝ} (hγ : Irrational (γ / (2 * Real.pi))) :
     Tendsto (fun n : ℕ ↦ (1 / n : ℝ) * ∑ j ∈ Icc 1 n, f (j * γ)) atTop
@@ -251,9 +249,8 @@ theorem tendsto_average_periodic {f : ℝ → ℝ} (hf : Continuous f)
 the continuous $2\pi$-periodic function $\cos$, the averages $\frac1n\sum_{j=1}^n\cos(j\gamma)$ do
 not tend to $\frac1{2\pi}\int_0^{2\pi}\cos$.
 
-Source: a counterexample, derived here, to the statement of Exercise 19.9 in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, p. 215, https://bass.math.uconn.edu/, which
-assumes only that $\gamma$ is irrational. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+19.9, p. 215. -/
 theorem exists_irrational_not_tendsto :
     ∃ γ : ℝ, Irrational γ ∧
       ¬ Tendsto (fun n : ℕ ↦ (1 / n : ℝ) * ∑ j ∈ Icc 1 n, Real.cos (j * γ)) atTop

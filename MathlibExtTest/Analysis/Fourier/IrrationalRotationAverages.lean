@@ -22,7 +22,7 @@ example : Tendsto (fun n : ℕ ↦ (1 / n : ℝ) * ∑ j ∈ Icc 1 n, Real.cos (
     (fun x ↦ Real.cos_add_two_pi x) hγ
   rwa [integral_cos, Real.sin_two_pi, Real.sin_zero, sub_zero, mul_zero] at h
 
--- The exercise's literal hypothesis, irrationality of `γ` alone, does not suffice.
+-- Irrationality of `γ` alone does not suffice.
 example : ¬ ∀ f : ℝ → ℝ, Continuous f → Function.Periodic f (2 * Real.pi) → ∀ γ : ℝ,
     Irrational γ → Tendsto (fun n : ℕ ↦ (1 / n : ℝ) * ∑ j ∈ Icc 1 n, f (j * γ)) atTop
       (𝓝 ((1 / (2 * Real.pi)) * ∫ x in (0 : ℝ)..2 * Real.pi, f x)) := fun h ↦ by
