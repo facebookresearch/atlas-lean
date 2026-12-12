@@ -4,7 +4,7 @@ Let $f : D \to \{0,1\}$ with $D \subseteq \{0,1\}^N$, and let $\Gamma$ be a nonz
 
 $$\Big(\frac12 - \sqrt{\varepsilon(1-\varepsilon)}\Big)\,\frac{\|\Gamma\|}{\max_{i \in [N]} \|\Gamma_i\|}$$
 
-queries to the input through the [bit oracle](bit-oracle.md), where $\|\cdot\|$ is the operator norm; the denominator is positive because $\Gamma \ne 0$ and two inputs with different values differ in some bit. In particular, for a fixed error bound $\varepsilon < 1/2$ the number of queries is $\Omega(\|\Gamma\|/\max_i \|\Gamma_i\|)$.
+queries to the input through the [bit oracle](bit-oracle.md), where $\|\cdot\|$ is the operator norm. In particular, for a fixed error bound $\varepsilon < 1/2$ the number of queries is $\Omega(\|\Gamma\|/\max_i \|\Gamma_i\|)$.
 
 ## Proof
 
