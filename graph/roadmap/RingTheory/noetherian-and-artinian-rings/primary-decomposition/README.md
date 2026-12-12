@@ -36,6 +36,10 @@ is always $(x,y)$.
 - [Localizing a primary ideal](localizing-a-primary-ideal.md)
 - [Second uniqueness theorem for isolated primary components](second-uniqueness.md)
 
+## Laurent binomial ideals
+
+- [Primary decomposition of Laurent binomial ideals by partial characters](primary-decomposition-of-laurent-binomial-ideals/README.md)
+
 ## Associated primes of the quotient
 
 For a Noetherian ring $A$, the component radicals in a minimal decomposition of $I$ are the
