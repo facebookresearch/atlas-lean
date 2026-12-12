@@ -19,6 +19,7 @@ open ReliableActivation
 example : unitSmoothedRelu 0 = 1 := by norm_num [unitSmoothedRelu]
 
 example : HasDerivAt (fun _ : ℝ => (2 : ℝ)) (1 + (3 / 2) * 2 - 2 ^ 2) 0 := by
-  convert hasDerivAt_const (0 : ℝ) (2 : ℝ) using 1 <;> norm_num
+  rw [show 1 + (3 / 2 : ℝ) * 2 - 2 ^ 2 = 0 by norm_num]
+  exact hasDerivAt_const (0 : ℝ) (2 : ℝ)
 
 end
