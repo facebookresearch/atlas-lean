@@ -28,7 +28,11 @@
 - [TOPP 52](https://topp.openproblem.net/p52): [Planar graphs have bounded queue-number](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-bounded-queue-number-2.md).
 - TOPP 57: [Chromatic number of the unit-distance plane](chromatic-number-of-the-unit-distance-plane/README.md)
 - TOPP 58: [Avoiding monochromatic copies of a fixed triangle](avoiding-monochromatic-copies-of-a-fixed-triangle.md)
-- TOPP 61: [Counting unobstructed common tangents to four unit balls](counting-unobstructed-common-tangents-to-four-unit-balls.md)
+- TOPP 61: [Free lines and four-ball tangents among unit balls](free-lines-among-unit-balls.md)
+- TOPP 61: [Projected disks describe free lines in a fixed direction](fixed-direction-projections-for-free-lines.md)
+- TOPP 61: [A near-cubic upper bound for free four-ball tangents](nearcubic-bound-for-free-four-ball-tangents.md)
+- TOPP 61: [A quadratic lower bound for free unit-ball tangents](quadratic-lower-bound-for-free-unit-ball-tangents.md)
+- TOPP 61: [The sharp count of free four-ball tangents to unit balls](sharp-count-of-free-unit-ball-tangents.md)
 - TOPP 69: [Straight-line drawings with isosceles triangular faces](straight-line-drawings-with-isosceles-triangular-faces/README.md)
 - TOPP 65: [Murty's magic configurations](murty-s-magic-configurations/README.md)
 - TOPP 70: [Directed Yao graphs on planar points](directed-yao-graph.md)
