@@ -12,12 +12,14 @@ $$
 0\le u_t(i)\le (P_t f)(i)\le \|f\|_\infty .
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite-state rate matrices](../../markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [The finite-chain transition semigroup](../../markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The transition matrix is stochastic](../../markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-mem-row-stochastic.md)
 - [Maximal solutions of locally Lipschitz ODEs leave compact sets](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
