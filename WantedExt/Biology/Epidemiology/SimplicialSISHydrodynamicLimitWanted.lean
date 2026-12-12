@@ -52,21 +52,25 @@ noncomputable def infectionRate (N M : ℕ) (s : ℕ → ℝ) (k : ℕ) : ℝ :=
   ((N : ℝ) - k) * ∑ i ∈ Finset.Icc 1 M, (Nat.choose k i : ℝ) * s i / (N : ℝ) ^ i
 
 /-- **Law of the infected count of the simplicial SIS contagion.** `p t k` is the probability that
-exactly `k` of the `N` nodes are infected at time `t`: it is nonnegative, sums to one over `k ≤ N`,
-vanishes for `k > N`, and solves the forward Kolmogorov equations
-`ṗ_k = a_{k-1} p_{k-1} + γ (k + 1) p_{k+1} - (a_k + γ k) p_k`, where `a_k = infectionRate N M s k`
-and the gain term is read as `0` when `k = 0`.
+exactly `k` of the `N` nodes are infected at the time `t ≥ 0`: at every such time it is
+nonnegative, sums to one over `k ≤ N`, vanishes for `k > N`, and solves the forward Kolmogorov
+equations `ṗ_k = a_{k-1} p_{k-1} + γ (k + 1) p_{k+1} - (a_k + γ k) p_k`, where
+`a_k = infectionRate N M s k` and the gain term is read as `0` when `k = 0`. The chain runs
+forward from time `0`, so the derivative is taken within `[0, ∞)` and nothing is asked of `p` at a
+negative time.
 
 Source: introduced here, for the Kolmogorov equations of István Z. Kiss, Iacopo Iacopini,
 Péter L. Simon and Nicos Georgiou, "Insights from exact social contagion dynamics on networks with
 higher-order structures", *Journal of Complex Networks* 11 (2023), cnad044; numbering of
 arXiv:2309.12752, Equations (II.7) and (II.23), with the general pressures of (II.30). -/
 def IsInfectedLaw (N M : ℕ) (s : ℕ → ℝ) (γ : ℝ) (p : ℝ → ℕ → ℝ) : Prop :=
-  (∀ t k, 0 ≤ p t k) ∧ (∀ t, ∑ k ∈ Finset.range (N + 1), p t k = 1) ∧
-    (∀ t k, N < k → p t k = 0) ∧
-    ∀ t k, HasDerivAt (fun t => p t k)
+  (∀ t, 0 ≤ t → ∀ k, 0 ≤ p t k) ∧
+    (∀ t, 0 ≤ t → ∑ k ∈ Finset.range (N + 1), p t k = 1) ∧
+    (∀ t, 0 ≤ t → ∀ k, N < k → p t k = 0) ∧
+    ∀ t, 0 ≤ t → ∀ k, HasDerivWithinAt (fun t => p t k)
       ((if k = 0 then 0 else infectionRate N M s (k - 1) * p t (k - 1)) +
-        γ * ((k : ℝ) + 1) * p t (k + 1) - (infectionRate N M s k + γ * (k : ℝ)) * p t k) t
+        γ * ((k : ℝ) + 1) * p t (k + 1) - (infectionRate N M s k + γ * (k : ℝ)) * p t k)
+      (Set.Ici 0) t
 
 /-- **Mean number of infected nodes.** `m^N(t) = E(I^N_t) = ∑_{k ≤ N} k p_k(t)`.
 
@@ -133,14 +137,17 @@ noncomputable def discriminantPairRate (γ th x : ℝ) : ℝ :=
 /-- **Triangle-rate coordinate of the discriminant curve of the simplicial 3-complex.** The
 discriminant curve of the steady-state equation of a complete simplicial 3-complex with recovery
 rate `γ` and tetrahedron rate `θ`, parametrised by the double root `x`, has triangle-rate
-coordinate `μ(x) = 2γ / (1 - x)² - θ x / 3`.
+coordinate `μ(x) = 2γ / (1 - x)² - 2θ x / 3`.
 
-Source: introduced here, for the second component of the discriminant curve of István Z. Kiss,
-Iacopo Iacopini, Péter L. Simon and Nicos Georgiou, "Insights from exact social contagion dynamics
-on networks with higher-order structures", *Journal of Complex Networks* 11 (2023), cnad044;
-numbering of arXiv:2309.12752, Equation (III.14). -/
+Source: derived here from the source's parametric representation, its Equations (III.10)–(III.13)
+with (III.11), which give `μ = (f₀ f₁' - f₀' f₁) / (f₁ f₂' - f₁' f₂) = 2γ / (1 - x)² - 2θ x / 3`;
+the source's Equation (III.14) prints `θ x / 3` for the last term, which does not solve its own
+(III.10) and does not give its cusp condition (III.17), `θ (1 - x)³ = 6γ`, whereas the coordinate
+above does. István Z. Kiss, Iacopo Iacopini, Péter L. Simon and Nicos Georgiou, "Insights from
+exact social contagion dynamics on networks with higher-order structures", *Journal of Complex
+Networks* 11 (2023), cnad044; numbering of arXiv:2309.12752. -/
 noncomputable def discriminantTriangleRate (γ th x : ℝ) : ℝ :=
-  2 * γ / (1 - x) ^ 2 - th / 3 * x
+  2 * γ / (1 - x) ^ 2 - 2 * th / 3 * x
 
 /-- **Hydrodynamic limit of simplicial SIS contagion on complete simplicial complexes.** Fix an
 order `M ≥ 1`, nonnegative pressures `s`, a positive recovery rate `γ` and a time horizon `T > 0`,
@@ -175,7 +182,10 @@ order `M` of the hypotheses; they share only the recovery rate `γ`.
 Stability is stated as the sign of the derivative of the scalar vector field at the steady state.
 A cusp point is, as in the source, a parameter where both coordinate functions of the curve have
 vanishing derivative, and "convex arc" is read geometrically, as the branch lying on one side of
-each of its tangent lines, which is what the source's tangential property uses.
+each of its tangent lines, which is what the source's tangential property uses. The triangle-rate
+coordinate of the discriminant curve is the one derived from the source's parametric
+representation (III.10)–(III.13), which differs from its printed (III.14) in the factor of the
+last term; `discriminantTriangleRate` records why.
 
 The source states the convergence in law only for `M = 2` (its Theorem II.1); for a general order
 it gives the limiting equation (Theorems II.2 and II.3). The source writes its fluctuation
