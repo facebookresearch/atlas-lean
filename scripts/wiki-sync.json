@@ -102455,6 +102455,8 @@
 "MathlibExt.Analysis.InnerProductSpace.Opial.opial_liminf_sq": "9dcc2fa11379b287",
 "MathlibExt.Analysis.InnerProductSpace.Opial.tendsto_re_inner_sub_of_weakly_tendsto": "1de2687b4625a7bf",
 "MathlibExt.Analysis.InnerProductSpace.OrthogonalPolynomialHilbertBasisWanted.orthogonalPolynomial_hilbertBasis": "1c903ac9deea19e6",
+"MathlibExt.Analysis.InnerProductSpace.OrthonormalTriangularization.exists_orthonormalBasis_isUpperTriangular_iff": "4af657b98c380c8e",
+"MathlibExt.Analysis.InnerProductSpace.OrthonormalTriangularization.exists_orthonormalBasis_isUpperTriangular_of_complex": "cc32b1daec0d7f59",
 "MathlibExt.Analysis.InnerProductSpace.OrthonormalWeakConvergence.not_tendsto_atTop_zero": "4bfca23b326003c9",
 "MathlibExt.Analysis.InnerProductSpace.OrthonormalWeakConvergence.tendsto_apply_atTop_zero": "4b437811b7a9f528",
 "MathlibExt.Analysis.InnerProductSpace.OrthonormalWeakConvergence.tendsto_apply_cofinite_zero": "8e94bb07843b4dff",
