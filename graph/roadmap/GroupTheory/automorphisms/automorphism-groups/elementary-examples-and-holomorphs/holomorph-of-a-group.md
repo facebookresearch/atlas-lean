@@ -2,14 +2,12 @@
 
 For a group $G$, its *holomorph* is the semidirect product $\operatorname{Hol}(G)=G\rtimes\operatorname{Aut}(G)$ in which an automorphism $\alpha$ acts on $g\in G$ by $g\mapsto\alpha(g)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Automorphism group](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 - [Semidirect product of groups](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md), for the semidirect product with this action
-
-## Proof depends on
-
-None.
 
 ## Sources
 
