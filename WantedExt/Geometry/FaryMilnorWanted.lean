@@ -35,6 +35,7 @@ statements are unchanged. Source: I. Fáry, 'Sur la courbure totale d'une courbe
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.FaryMilnorShared
 public import Mathlib
 
 @[expose] public section
@@ -72,19 +73,9 @@ open Set
 open scoped Real
 open WithLp
 
-/-- **Euclidean 3-space for the Fáry–Milnor theorem.** Euclidean 3-space is the real vector
-space $\mathbb{R}^3$ with the Euclidean inner product and norm. -/
-abbrev Space := EuclideanSpace ℝ (Fin 3)
-
 /-- **Period of a parametrised knot.** The period used for parametrised knots is the real number
 $2\pi$. -/
 def period : ℝ := 2 * Real.pi
-
-/-- **Velocity of a space curve.** For a curve $r \colon \mathbb{R} \to \mathbb{R}^3$ and a real
-number $t$, the velocity of $r$ at $t$ is its derivative $r'(t)$, taken to be $0$ when $r$ is not
-differentiable at $t$. -/
-def velocity (r : ℝ → Space) (t : ℝ) : Space :=
-  deriv r t
 
 /-- **Acceleration of a space curve.** For a curve $r \colon \mathbb{R} \to \mathbb{R}^3$ and a real
 number $t$, the acceleration of $r$ at $t$ is the derivative at $t$ of its velocity

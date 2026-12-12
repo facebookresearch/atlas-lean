@@ -164,6 +164,13 @@ private theorem exists_avoiding_union {P S T : Set (ℝ × ℝ)} {m n : ℝ}
   simp only [Measure.real, measure_union hdisj hR.measurableSet, hLvol, hRvol,
     ENNReal.toReal_add (hfin S hSm) (hfin T hTn)]
 
+/-- **Area of an open avoiding set.** If an open set `S` is contained in `[0, n]²` and does not
+contain the pattern `P`, then its area is at most `opx n P`. -/
+private theorem volumeReal_le_opx {n : ℝ} {S P : Set (ℝ × ℝ)} (hS : IsOpen S)
+    (hSn : S ⊆ Icc 0 n ×ˢ Icc 0 n) (hP : ¬ PointSetContainsPattern S P) :
+    volume.real S ≤ opx n P :=
+  (opx_le_iff (opx_nonneg n P)).1 le_rfl hS hSn hP
+
 /-- **Superadditivity of the continuous Turán number.** For every set $P \subseteq \mathbb{R}^2$
 and all real numbers $m, n > 0$,
 $\operatorname{opx}(m, P) + \operatorname{opx}(n, P) \le \operatorname{opx}(m + n, P)$.
@@ -172,25 +179,16 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 (`integers-2024-A1-lem-2-5`). -/
 public theorem opx_superadditive (P : Set (ℝ × ℝ)) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
     opx m P + opx n P ≤ opx (m + n) P := by
-  rcases P.eq_empty_or_nonempty with rfl | hP
-  · simp [opx_empty]
-  let areas (a : ℝ) : Set ℝ := volume.real ''
-    {S | IsOpen S ∧ S ⊆ Icc 0 a ×ˢ Icc 0 a ∧ ¬ PointSetContainsPattern S P}
-  have hne (a : ℝ) : (areas a).Nonempty := by
-    refine ⟨volume.real ∅, ∅, ⟨isOpen_empty, empty_subset _, ?_⟩, rfl⟩
-    obtain ⟨p, hp⟩ := hP
-    rintro ⟨f, g, _, _, h⟩
-    exact h p hp
-  have hbounded (a : ℝ) : BddAbove (areas a) := by
-    refine ⟨volume.real (Icc 0 a ×ˢ Icc 0 a), ?_⟩
-    rintro _ ⟨S, ⟨_, hSm, _⟩, rfl⟩
-    exact measureReal_mono hSm (isCompact_Icc.prod isCompact_Icc).measure_ne_top
-  change sSup (areas m) + sSup (areas n) ≤ sSup (areas (m + n))
-  rw [← csSup_add (hne m) (hbounded m) (hne n) (hbounded n)]
-  apply csSup_le ((hne m).add (hne n))
-  rintro _ ⟨_, ⟨S, ⟨hS, hSm, hfreeS⟩, rfl⟩, _, ⟨T, ⟨hT, hTn, hfreeT⟩, rfl⟩, rfl⟩
+  -- Bound avoiding areas in `[0, m]²` by `opx (m + n) P - opx n P`, one supremum at a time.
+  rw [← le_sub_iff_add_le]
+  refine (opx_le_iff (sub_nonneg.2 (opx_mono_left P (by linarith)))).2 fun S hS hSm hfreeS => ?_
+  have hSle : volume.real S ≤ opx (m + n) P :=
+    (volumeReal_le_opx hS hSm hfreeS).trans (opx_mono_left P (by linarith))
+  rw [le_sub_comm]
+  refine (opx_le_iff (sub_nonneg.2 hSle)).2 fun T hT hTn hfreeT => ?_
   obtain ⟨U, hU, hbox, hfree, hvol⟩ := exists_avoiding_union hm hn hS hT hSm hTn hfreeS hfreeT
-  exact le_csSup (hbounded (m + n)) ⟨U, ⟨hU, hbox, hfree⟩, hvol⟩
+  rw [le_sub_iff_add_le', ← hvol]
+  exact volumeReal_le_opx hU hbox hfree
 
 end
 

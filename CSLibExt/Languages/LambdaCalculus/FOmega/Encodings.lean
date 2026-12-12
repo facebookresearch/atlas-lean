@@ -140,6 +140,15 @@ private theorem typing_lams {Δ : List Kind} {m : Nat} (Γ : Ctx Δ m) :
     rw [Record.lams, fnTy_snoc]
     exact typing_lams Γ (fun j : Fin k => ts j.castSucc) _ (Typing.lam hb)
 
+/-- The selector index `k - j` of field `j.castSucc` of `k + 1` fields is the successor of the
+selector index `k - 1 - j` of field `j` of `k` fields. -/
+private theorem sel_castSucc (m k : Nat) (j : Fin k) :
+    (⟨k + 1 - 1 - j.castSucc.val, by omega⟩ : Fin (m + (k + 1))) =
+      Fin.succ (⟨k - 1 - j.val, by omega⟩ : Fin (m + k)) := by
+  apply Fin.ext
+  simpa only [Fin.val_rev, Fin.val_castSucc, Fin.val_succ, Nat.sub_sub, Nat.add_comm 1 j.val]
+    using congrArg Fin.val (Fin.rev_castSucc j)
+
 /-- The selector variable of field `i` has the field's type in the body context. -/
 private theorem extCtx_sel {Δ : List Kind} {m : Nat} (Γ : Ctx Δ m) :
     ∀ {n : Nat} (ts : Fin n → Ty Δ .star) (i : Fin n),
@@ -148,18 +157,9 @@ private theorem extCtx_sel {Δ : List Kind} {m : Nat} (Γ : Ctx Δ m) :
   | k + 1, ts, i => by
     induction i using Fin.lastCases with
     | last =>
-      have h0 : (⟨k + 1 - 1 - (Fin.last k).val, by omega⟩ : Fin (m + (k + 1))) = 0 := by
-        ext
-        simp
-      rw [h0]
-      rfl
+      simp [extCtx]
     | cast j =>
-      have hs : (⟨k + 1 - 1 - j.castSucc.val, by omega⟩ : Fin (m + (k + 1))) =
-          Fin.succ (⟨k - 1 - j.val, by omega⟩ : Fin (m + k)) := by
-        ext
-        simp only [Fin.val_castSucc, Fin.val_succ]
-        omega
-      rw [hs]
+      rw [sel_castSucc]
       exact extCtx_sel Γ (fun j : Fin k => ts j.castSucc) j
 
 /-- **Typing of projections.** If `t` has the record type `Record.ty ts` in the context `Γ`, then
@@ -311,18 +311,9 @@ private theorem envSub_sel {Δ : List Kind} {m : Nat} :
   | k + 1, es, i => by
     induction i using Fin.lastCases with
     | last =>
-      have h0 : (⟨k + 1 - 1 - (Fin.last k).val, by omega⟩ : Fin (m + (k + 1))) = 0 := by
-        ext
-        simp
-      rw [h0]
-      rfl
+      simp [envSub]
     | cast j =>
-      have hs : (⟨k + 1 - 1 - j.castSucc.val, by omega⟩ : Fin (m + (k + 1))) =
-          Fin.succ (⟨k - 1 - j.val, by omega⟩ : Fin (m + k)) := by
-        ext
-        simp only [Fin.val_castSucc, Fin.val_succ]
-        omega
-      rw [hs]
+      rw [sel_castSucc]
       exact envSub_sel (fun j : Fin k => es j.castSucc) j
 
 /-- Projecting a tuple of values reduces to the projected field value. -/

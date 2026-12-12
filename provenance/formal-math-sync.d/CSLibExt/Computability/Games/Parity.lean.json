@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Games/Parity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eccbb9407c19c1a976ef92fad4d61db02ba1bf0624521830eda1370707b2ebcc", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: point to the proof of positional determinacy for games with finitely many positions (CSLibExt/Computability/Games/ParityDeterminacy.lean).", "upstream_sha256": "2d4940c500090e212cec4adfa9a0f31f9b2ff4da65c600215ff0f8b29455c79f"}
-  ]
-}

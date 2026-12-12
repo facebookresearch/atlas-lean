@@ -73,38 +73,26 @@ private theorem mem_offsets {p : Equiv.Perm (Fin d × Fin d)} {a : ℕ} :
 private theorem horizontal (i j k : Fin d) :
     (finProdFinEquiv (i, j + k) - finProdFinEquiv (i, j)).val =
       if d ≤ j.val + k.val then d * d + k.val - d else k.val := by
-  split_ifs with h
-  · rw [Fin.coe_sub_iff_lt.mpr, finProdFinEquiv_apply_val, finProdFinEquiv_apply_val]
-    · simp only [Fin.val_add_eq_ite, ite_eq_left h]
-      omega
-    · simp only [Fin.lt_def, finProdFinEquiv_apply_val, Fin.val_add_eq_ite, ite_eq_left h]
-      omega
-  · rw [Fin.coe_sub_iff_le.mpr, finProdFinEquiv_apply_val, finProdFinEquiv_apply_val]
-    · simp only [Fin.val_add_eq_ite, ite_eq_right h]
-      omega
-    · simp only [Fin.le_def, finProdFinEquiv_apply_val, Fin.val_add_eq_ite, ite_eq_right h]
-      omega
+  have hd := Nat.le_mul_self d
+  apply Int.ofNat_inj.mp
+  rw [Fin.intCast_val_sub_eq_sub_add_ite]
+  simp only [Fin.le_def, finProdFinEquiv_apply_val, Fin.val_add_eq_ite]
+  split_ifs <;> omega
 
 end
 
 private theorem vertical (i j k : Fin d) :
     (finProdFinEquiv (i + k, j) - finProdFinEquiv (i, j)).val = d * k.val := by
   have hk := Nat.mul_lt_mul_of_pos_left k.isLt (NeZero.pos d)
+  apply Int.ofNat_inj.mp
+  rw [Fin.intCast_val_sub_eq_sub_add_ite]
+  simp only [Fin.le_def, finProdFinEquiv_apply_val, Fin.val_add_eq_ite]
   by_cases h : d ≤ i.val + k.val
   · have hd := Nat.mul_le_mul_left d h
-    rw [Nat.mul_add] at hd
-    rw [Fin.coe_sub_iff_lt.mpr, finProdFinEquiv_apply_val, finProdFinEquiv_apply_val]
-    · simp only [Fin.val_add_eq_ite, ite_eq_left h, Nat.mul_sub, Nat.mul_add]
-      omega
-    · simp only [Fin.lt_def, finProdFinEquiv_apply_val, Fin.val_add_eq_ite, ite_eq_left h,
-        Nat.mul_sub, Nat.mul_add]
-      omega
-  · rw [Fin.coe_sub_iff_le.mpr, finProdFinEquiv_apply_val, finProdFinEquiv_apply_val]
-    · simp only [Fin.val_add_eq_ite, ite_eq_right h, Nat.mul_add]
-      omega
-    · simp only [Fin.le_def, finProdFinEquiv_apply_val, Fin.val_add_eq_ite, ite_eq_right h,
-        Nat.mul_add]
-      omega
+    simp only [h, ite_true, Nat.mul_sub, Nat.mul_add] at hd ⊢
+    split_ifs <;> omega
+  · simp only [h, ite_false, Nat.mul_add]
+    split_ifs <;> omega
 
 private theorem sigma_offset (i j : Fin d) :
     (finProdFinEquiv (sigmaIndex (i, j)) - finProdFinEquiv (i, j)).val =

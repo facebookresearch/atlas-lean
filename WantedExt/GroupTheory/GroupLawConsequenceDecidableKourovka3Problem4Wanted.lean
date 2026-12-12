@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.GroupLawConsequenceDecidableKourovka3Problem4Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.4 (L. A.
-Bokut'). UnsolvedMath record UM-00700158 (`KOU-3.4`), dataset ulamai/UnsolvedMath v1.8.0.
+Bokut'). UnsolvedMath record UM-00700158 (`KOU-3.4`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Consequence is meant for identities (laws), as in Kleiman's resolution: every group satisfying the
 laws `fᵢ = 1` satisfies `f = 1` (by Birkhoff's theorem the same as derivability). Words are lists of

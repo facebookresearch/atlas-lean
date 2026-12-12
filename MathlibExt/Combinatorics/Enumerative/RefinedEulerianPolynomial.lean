@@ -1616,80 +1616,35 @@ theorem refinedEulerianPolynomial_palindromic
       exact Fp_even_symm m p q
     · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m + 1 := ⟨n / 2, by omega⟩
       rw [ite_eq_right h, ite_eq_right h, one_mul, one_mul]
-      have hR2 : (Fin.revPerm : Equiv.Perm (Fin (2 * m + 1))) * Fin.revPerm = 1 := by
-        ext x
-        simp only [Equiv.Perm.mul_apply, Fin.revPerm_apply, Equiv.Perm.one_apply, Fin.rev_rev]
-      let R : Equiv.Perm (Fin (2 * m + 1)) := Fin.revPerm
-      have hRR : R * R = 1 := hR2
-      let e : Equiv.Perm (Fin (2 * m + 1)) ≃ Equiv.Perm (Fin (2 * m + 1)) :=
-        { toFun := fun σ => R * σ * R
-          invFun := fun σ => R * σ * R
-          left_inv := by
-            intro σ
-            change R * (R * σ * R) * R = σ
-            have hcalc : R * (R * σ * R) * R = (R * R) * σ * (R * R) := by group
-            rw [hcalc, hRR, one_mul, mul_one]
-          right_inv := by
-            intro σ
-            change R * (R * σ * R) * R = σ
-            have hcalc : R * (R * σ * R) * R = (R * R) * σ * (R * R) := by group
-            rw [hcalc, hRR, one_mul, mul_one] }
-      have hE : (∑ σ : Equiv.Perm (Fin (2 * m + 1)),
-            p ^ oddC (2 * m + 1) σ * q ^ evenC (2 * m + 1) σ)
-          = (∑ σ : Equiv.Perm (Fin (2 * m + 1)),
-            p ^ evenC (2 * m + 1) σ * q ^ oddC (2 * m + 1) σ) := by
-        refine Fintype.sum_equiv e _ _ (fun σ => ?_)
-        have h1 := (swap_of_rot_odd m σ).1
-        have h2 := (swap_of_rot_odd m σ).2
-        change p ^ oddC (2 * m + 1) σ * q ^ evenC (2 * m + 1) σ
-            = p ^ evenC (2 * m + 1) (R * σ * R) * q ^ oddC (2 * m + 1) (R * σ * R)
-        rw [h1, h2]
-      rw [hE]
-      apply Finset.sum_congr rfl
-      intro σ _
-      ring
+      exact Fp_odd_symm m p q
   · intro p q hp hq
     rw [hEval, hEval]
+    have hreidx : (∑ σ : Equiv.Perm (Fin n), (p⁻¹) ^ oddC n σ * (q⁻¹) ^ evenC n σ)
+        = ∑ σ : Equiv.Perm (Fin n),
+            (p⁻¹) ^ oddC n (Fin.revPerm * σ) * (q⁻¹) ^ evenC n (Fin.revPerm * σ) :=
+      (Fintype.sum_equiv (Equiv.mulLeft Fin.revPerm) _ _ (fun σ => rfl)).symm
     by_cases h : n % 2 = 0
     · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m := ⟨n / 2, by omega⟩
       have hM : (2 * m) / 2 = m := by omega
       have hK : (2 * m - 1) / 2 = m - 1 := by omega
       rw [ite_eq_left h, ite_eq_left h, hM]
-      let R : Equiv.Perm (Fin (2 * m)) := Fin.revPerm
-      have hreidx : (∑ σ : Equiv.Perm (Fin (2 * m)),
-            (p⁻¹) ^ oddC (2 * m) σ * (q⁻¹) ^ evenC (2 * m) σ)
-          = (∑ σ : Equiv.Perm (Fin (2 * m)),
-              (p⁻¹) ^ oddC (2 * m) (R * σ) * (q⁻¹) ^ evenC (2 * m) (R * σ)) :=
-        (Fintype.sum_equiv (Equiv.mulLeft R) _ _ (fun σ => rfl)).symm
       calc (1 + q) * (∑ σ : Equiv.Perm (Fin (2 * m)), p ^ oddC (2 * m) σ * q ^ evenC (2 * m) σ)
           = ∑ σ : Equiv.Perm (Fin (2 * m)),
               (p * q) ^ m * ((1 + q⁻¹) *
-                ((p⁻¹) ^ oddC (2 * m) (R * σ) * (q⁻¹) ^ evenC (2 * m) (R * σ))) := by
+                ((p⁻¹) ^ oddC (2 * m) (Fin.revPerm * σ) *
+                  (q⁻¹) ^ evenC (2 * m) (Fin.revPerm * σ))) := by
             rw [Finset.mul_sum]
             apply Finset.sum_congr rfl
             intro σ _
-            have hoC : oddC (2 * m) (R * σ) = m - oddC (2 * m) σ := by
-              rw [show R * σ = Fin.revPerm * σ from rfl, odd_compl (2 * m) σ, hM]
-            have heC : evenC (2 * m) (R * σ) = (m - 1) - evenC (2 * m) σ := by
-              rw [show R * σ = Fin.revPerm * σ from rfl, even_compl (2 * m) σ, hK]
-            rw [hoC, heC]
+            rw [odd_compl (2 * m) σ, even_compl (2 * m) σ, hM, hK]
             have hle_o : oddC (2 * m) σ ≤ m := by
               have hh := oddC_le (2 * m) σ
               omega
-            have hle_e : evenC (2 * m) σ + 1 ≤ m := by
+            have hle_e : 1 + evenC (2 * m) σ ≤ m := by
               have hh := evenC_le (2 * m) σ
               omega
-            have hpm : p ^ m = p ^ oddC (2 * m) σ * p ^ (m - oddC (2 * m) σ) := by
-              rw [← pow_add, Nat.add_sub_cancel' hle_o]
-            have hme : m - evenC (2 * m) σ = (m - 1 - evenC (2 * m) σ) + 1 := by omega
-            have hqm : q ^ m = q ^ evenC (2 * m) σ * q ^ (m - evenC (2 * m) σ) := by
-              have hle : evenC (2 * m) σ ≤ m := by omega
-              rw [← pow_add, Nat.add_sub_cancel' hle]
-            have hqm2 : q ^ (m - evenC (2 * m) σ) = q ^ (m - 1 - evenC (2 * m) σ) * q := by
-              rw [hme, pow_add, pow_one]
-            have hpo : p ^ (m - oddC (2 * m) σ) ≠ 0 := pow_ne_zero _ hp
-            have hqo : q ^ (m - 1 - evenC (2 * m) σ) ≠ 0 := pow_ne_zero _ hq
-            rw [mul_pow, inv_pow, inv_pow, hpm, hqm, hqm2]
+            rw [mul_pow, inv_pow, inv_pow, Nat.sub_sub, pow_sub₀ p hp hle_o,
+              pow_sub₀ q hq hle_e]
             field_simp
             ring
         _ = (p * q) ^ m * ((1 + q⁻¹) *
@@ -1700,33 +1655,17 @@ theorem refinedEulerianPolynomial_palindromic
       have hM : (2 * m + 1) / 2 = m := by omega
       have hK : (2 * m + 1 - 1) / 2 = m := by omega
       rw [ite_eq_right h, ite_eq_right h, one_mul, one_mul, hM]
-      let R : Equiv.Perm (Fin (2 * m + 1)) := Fin.revPerm
-      have hreidx : (∑ σ : Equiv.Perm (Fin (2 * m + 1)),
-            (p⁻¹) ^ oddC (2 * m + 1) σ * (q⁻¹) ^ evenC (2 * m + 1) σ)
-          = (∑ σ : Equiv.Perm (Fin (2 * m + 1)),
-              (p⁻¹) ^ oddC (2 * m + 1) (R * σ) * (q⁻¹) ^ evenC (2 * m + 1) (R * σ)) :=
-        (Fintype.sum_equiv (Equiv.mulLeft R) _ _ (fun σ => rfl)).symm
       rw [hreidx, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro σ _
-      have hoC : oddC (2 * m + 1) (R * σ) = m - oddC (2 * m + 1) σ := by
-        rw [show R * σ = Fin.revPerm * σ from rfl, odd_compl (2 * m + 1) σ, hM]
-      have heC : evenC (2 * m + 1) (R * σ) = m - evenC (2 * m + 1) σ := by
-        rw [show R * σ = Fin.revPerm * σ from rfl, even_compl (2 * m + 1) σ, hK]
-      rw [hoC, heC]
+      rw [odd_compl (2 * m + 1) σ, even_compl (2 * m + 1) σ, hM, hK]
       have hle_o : oddC (2 * m + 1) σ ≤ m := by
         have hh := oddC_le (2 * m + 1) σ
         omega
       have hle_e : evenC (2 * m + 1) σ ≤ m := by
         have hh := evenC_le (2 * m + 1) σ
         omega
-      have hpm : p ^ m = p ^ oddC (2 * m + 1) σ * p ^ (m - oddC (2 * m + 1) σ) := by
-        rw [← pow_add, Nat.add_sub_cancel' hle_o]
-      have hqm : q ^ m = q ^ evenC (2 * m + 1) σ * q ^ (m - evenC (2 * m + 1) σ) := by
-        rw [← pow_add, Nat.add_sub_cancel' hle_e]
-      have hpo : p ^ (m - oddC (2 * m + 1) σ) ≠ 0 := pow_ne_zero _ hp
-      have hqo : q ^ (m - evenC (2 * m + 1) σ) ≠ 0 := pow_ne_zero _ hq
-      rw [mul_pow, inv_pow, inv_pow, hpm, hqm]
+      rw [mul_pow, inv_pow, inv_pow, pow_sub₀ p hp hle_o, pow_sub₀ q hq hle_e]
       field_simp
 
 end MetaMathlibExt

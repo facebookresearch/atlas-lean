@@ -212,6 +212,55 @@ intended domain is off both primaries; with the convention `u / 0 = 0` it takes 
 noncomputable def effectivePotential (μ x y : ℝ) : ℝ :=
   (x ^ 2 + y ^ 2) / 2 + (1 - μ) / primaryDistOne μ x y + μ / primaryDistTwo μ x y
 
+/-- Chain rule for the effective potential along a path: if `x` and `y` have derivatives `x'` and
+`y'` at `t` and `(x t, y t)` is off both primaries, then `s ↦ Ω (x s, y s)` has derivative
+`Ω_x x' + Ω_y y'` at `t`, with `Ω_x = x - (1 - μ) (x + μ) / r₁³ - μ (x - 1 + μ) / r₂³` and
+`Ω_y = y - (1 - μ) y / r₁³ - μ y / r₂³` evaluated at `(x t, y t)`. -/
+private lemma hasDerivAt_effectivePotential_comp {μ t x' y' : ℝ} {x y : ℝ → ℝ}
+    (hx : HasDerivAt x x' t) (hy : HasDerivAt y y' t)
+    (h₁ : 0 < primaryDistOne μ (x t) (y t)) (h₂ : 0 < primaryDistTwo μ (x t) (y t)) :
+    HasDerivAt (fun s => effectivePotential μ (x s) (y s))
+      ((x t - (1 - μ) * (x t + μ) / primaryDistOne μ (x t) (y t) ^ 3 -
+          μ * (x t - (1 - μ)) / primaryDistTwo μ (x t) (y t) ^ 3) * x' +
+        (y t - (1 - μ) * y t / primaryDistOne μ (x t) (y t) ^ 3 -
+          μ * y t / primaryDistTwo μ (x t) (y t) ^ 3) * y') t := by
+  have hq1 : (x t + μ) ^ 2 + (y t) ^ 2 ≠ 0 := by
+    intro h
+    unfold primaryDistOne at h₁
+    rw [h, Real.sqrt_zero] at h₁
+    exact lt_irrefl 0 h₁
+  have hq2 : (x t - (1 - μ)) ^ 2 + (y t) ^ 2 ≠ 0 := by
+    intro h
+    unfold primaryDistTwo at h₂
+    rw [h, Real.sqrt_zero] at h₂
+    exact lt_irrefl 0 h₂
+  have hd1 : HasDerivAt (fun s => (x s + μ) ^ 2 + (y s) ^ 2)
+      (2 * (x t + μ) * x' + 2 * (y t) * y') t := by
+    have h := ((hx.add_const μ).pow 2).add (hy.pow 2)
+    convert h using 1; simp
+  have hd2 : HasDerivAt (fun s => (x s - (1 - μ)) ^ 2 + (y s) ^ 2)
+      (2 * (x t - (1 - μ)) * x' + 2 * (y t) * y') t := by
+    have h := ((hx.sub_const (1 - μ)).pow 2).add (hy.pow 2)
+    convert h using 1; simp
+  have hs1 : HasDerivAt (fun s => primaryDistOne μ (x s) (y s))
+      ((2 * (x t + μ) * x' + 2 * (y t) * y') / (2 * primaryDistOne μ (x t) (y t))) t :=
+    hd1.sqrt hq1
+  have hs2 : HasDerivAt (fun s => primaryDistTwo μ (x s) (y s))
+      ((2 * (x t - (1 - μ)) * x' + 2 * (y t) * y') / (2 * primaryDistTwo μ (x t) (y t))) t :=
+    hd2.sqrt hq2
+  have hp : HasDerivAt (fun s => ((x s) ^ 2 + (y s) ^ 2) / 2) ((x t) * x' + (y t) * y') t := by
+    have h := ((hx.pow 2).add (hy.pow 2)).div_const 2
+    convert h using 1
+    ring
+  have h := (hp.add ((hasDerivAt_const t (1 - μ)).div hs1 h₁.ne')).add
+    ((hasDerivAt_const t μ).div hs2 h₂.ne')
+  unfold effectivePotential
+  convert h using 1
+  have h₁' := h₁.ne'
+  have h₂' := h₂.ne'
+  field_simp
+  ring
+
 /-- The partial derivative `Ω_x = x - (1 - μ) (x + μ) / r₁³ - μ (x - 1 + μ) / r₂³` away from the
 primaries. -/
 lemma hasDerivAt_effectivePotential_fst {μ x y : ℝ} (h₁ : 0 < primaryDistOne μ x y)
@@ -219,35 +268,9 @@ lemma hasDerivAt_effectivePotential_fst {μ x y : ℝ} (h₁ : 0 < primaryDistOn
     HasDerivAt (fun ξ => effectivePotential μ ξ y)
       (x - (1 - μ) * (x + μ) / primaryDistOne μ x y ^ 3 -
         μ * (x - (1 - μ)) / primaryDistTwo μ x y ^ 3) x := by
-  have hq1 : (x + μ) ^ 2 + y ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistOne at h₁
-    rw [h, Real.sqrt_zero] at h₁
-    exact lt_irrefl 0 h₁
-  have hq2 : (x - (1 - μ)) ^ 2 + y ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistTwo at h₂
-    rw [h, Real.sqrt_zero] at h₂
-    exact lt_irrefl 0 h₂
-  have hd1 : HasDerivAt (fun ξ => (ξ + μ) ^ 2 + y ^ 2) (2 * (x + μ)) x := by
-    have := (((hasDerivAt_id x).add_const μ).pow 2).add_const (y ^ 2)
-    convert this using 1 <;> simp
-  have hd2 : HasDerivAt (fun ξ => (ξ - (1 - μ)) ^ 2 + y ^ 2) (2 * (x - (1 - μ))) x := by
-    have := (((hasDerivAt_id x).sub_const (1 - μ)).pow 2).add_const (y ^ 2)
-    convert this using 1 <;> simp
-  have hs1 : HasDerivAt (fun ξ => primaryDistOne μ ξ y)
-      (2 * (x + μ) / (2 * primaryDistOne μ x y)) x := hd1.sqrt hq1
-  have hs2 : HasDerivAt (fun ξ => primaryDistTwo μ ξ y)
-      (2 * (x - (1 - μ)) / (2 * primaryDistTwo μ x y)) x := hd2.sqrt hq2
-  have hp : HasDerivAt (fun ξ : ℝ => (ξ ^ 2 + y ^ 2) / 2) x x := by
-    have := ((hasDerivAt_pow 2 x).add_const (y ^ 2)).div_const 2
-    convert this using 1
-    ring
-  have h := (hp.add ((hasDerivAt_const x (1 - μ)).div hs1 h₁.ne')).add
-    ((hasDerivAt_const x μ).div hs2 h₂.ne')
-  unfold effectivePotential
+  have h := hasDerivAt_effectivePotential_comp (x := fun ξ => ξ) (y := fun _ => y)
+    (hasDerivAt_id' x) (hasDerivAt_const x y) h₁ h₂
   convert h using 1
-  field_simp
   ring
 
 /-- The partial derivative `Ω_y = y - (1 - μ) y / r₁³ - μ y / r₂³` away from the primaries. -/
@@ -255,37 +278,9 @@ lemma hasDerivAt_effectivePotential_snd {μ x y : ℝ} (h₁ : 0 < primaryDistOn
     (h₂ : 0 < primaryDistTwo μ x y) :
     HasDerivAt (fun η => effectivePotential μ x η)
       (y - (1 - μ) * y / primaryDistOne μ x y ^ 3 - μ * y / primaryDistTwo μ x y ^ 3) y := by
-  have hq1 : (x + μ) ^ 2 + y ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistOne at h₁
-    rw [h, Real.sqrt_zero] at h₁
-    exact lt_irrefl 0 h₁
-  have hq2 : (x - (1 - μ)) ^ 2 + y ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistTwo at h₂
-    rw [h, Real.sqrt_zero] at h₂
-    exact lt_irrefl 0 h₂
-  have hd1 : HasDerivAt (fun η => (x + μ) ^ 2 + η ^ 2) (2 * y) y := by
-    have := (hasDerivAt_pow 2 y).const_add ((x + μ) ^ 2)
-    convert this using 1
-    simp
-  have hd2 : HasDerivAt (fun η => (x - (1 - μ)) ^ 2 + η ^ 2) (2 * y) y := by
-    have := (hasDerivAt_pow 2 y).const_add ((x - (1 - μ)) ^ 2)
-    convert this using 1
-    simp
-  have hs1 : HasDerivAt (fun η => primaryDistOne μ x η)
-      (2 * y / (2 * primaryDistOne μ x y)) y := hd1.sqrt hq1
-  have hs2 : HasDerivAt (fun η => primaryDistTwo μ x η)
-      (2 * y / (2 * primaryDistTwo μ x y)) y := hd2.sqrt hq2
-  have hp : HasDerivAt (fun η : ℝ => (x ^ 2 + η ^ 2) / 2) y y := by
-    have := ((hasDerivAt_pow 2 y).const_add (x ^ 2)).div_const 2
-    convert this using 1
-    ring
-  have h := (hp.add ((hasDerivAt_const y (1 - μ)).div hs1 h₁.ne')).add
-    ((hasDerivAt_const y μ).div hs2 h₂.ne')
-  unfold effectivePotential
+  have h := hasDerivAt_effectivePotential_comp (x := fun _ => x) (y := fun η => η)
+    (hasDerivAt_const y x) (hasDerivAt_id' y) h₁ h₂
   convert h using 1
-  field_simp
   ring
 
 /-! ## B. The rotating equations -/
@@ -572,49 +567,12 @@ lemma hasDerivAt_jacobiConstant {μ t ax ay : ℝ} {x y : ℝ → ℝ} (hx : Con
     (hx.differentiable_deriv_two t).hasDerivAt
   have hy2 : HasDerivAt (deriv y) (deriv (deriv y) t) t :=
     (hy.differentiable_deriv_two t).hasDerivAt
-  have hq1 : (x t + μ) ^ 2 + (y t) ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistOne at h₁
-    rw [h, Real.sqrt_zero] at h₁
-    exact lt_irrefl 0 h₁
-  have hq2 : (x t - (1 - μ)) ^ 2 + (y t) ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistTwo at h₂
-    rw [h, Real.sqrt_zero] at h₂
-    exact lt_irrefl 0 h₂
   have hΩ : HasDerivAt (fun s => effectivePotential μ (x s) (y s))
       (deriv (fun ξ => effectivePotential μ ξ (y t)) (x t) * deriv x t +
         deriv (fun η => effectivePotential μ (x t) η) (y t) * deriv y t) t := by
-    have hd1 : HasDerivAt (fun s => (x s + μ) ^ 2 + (y s) ^ 2)
-        (2 * (x t + μ) * deriv x t + 2 * (y t) * deriv y t) t := by
-      have h := ((hx1.add_const μ).pow 2).add (hy1.pow 2)
-      convert h using 1; simp
-    have hd2 : HasDerivAt (fun s => (x s - (1 - μ)) ^ 2 + (y s) ^ 2)
-        (2 * (x t - (1 - μ)) * deriv x t + 2 * (y t) * deriv y t) t := by
-      have h := ((hx1.sub_const (1 - μ)).pow 2).add (hy1.pow 2)
-      convert h using 1; simp
-    have hs1 : HasDerivAt (fun s => primaryDistOne μ (x s) (y s))
-        ((2 * (x t + μ) * deriv x t + 2 * (y t) * deriv y t) /
-          (2 * primaryDistOne μ (x t) (y t))) t := hd1.sqrt hq1
-    have hs2 : HasDerivAt (fun s => primaryDistTwo μ (x s) (y s))
-        ((2 * (x t - (1 - μ)) * deriv x t + 2 * (y t) * deriv y t) /
-          (2 * primaryDistTwo μ (x t) (y t))) t := hd2.sqrt hq2
-    have hp : HasDerivAt (fun s => ((x s) ^ 2 + (y s) ^ 2) / 2)
-        ((x t) * deriv x t + (y t) * deriv y t) t := by
-      have h := ((hx1.pow 2).add (hy1.pow 2)).div_const 2
-      convert h using 1
-      ring
-    have h := (hp.add ((hasDerivAt_const t (1 - μ)).div hs1 h₁.ne')).add
-      ((hasDerivAt_const t μ).div hs2 h₂.ne')
-    have hOx := (hasDerivAt_effectivePotential_fst h₁ h₂).deriv
-    have hOy := (hasDerivAt_effectivePotential_snd h₁ h₂).deriv
-    rw [hOx, hOy]
-    unfold effectivePotential
-    convert h using 1
-    have h₁' := h₁.ne'
-    have h₂' := h₂.ne'
-    field_simp
-    ring
+    rw [(hasDerivAt_effectivePotential_fst h₁ h₂).deriv,
+      (hasDerivAt_effectivePotential_snd h₁ h₂).deriv]
+    exact hasDerivAt_effectivePotential_comp hx1 hy1 h₁ h₂
   have hv : HasDerivAt (fun s => (deriv x s) ^ 2 + (deriv y s) ^ 2)
       (2 * deriv x t * deriv (deriv x) t + 2 * deriv y t * deriv (deriv y) t) t := by
     have h := (hx2.pow 2).add (hy2.pow 2)

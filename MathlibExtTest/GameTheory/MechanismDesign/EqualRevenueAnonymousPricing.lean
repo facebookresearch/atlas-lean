@@ -255,9 +255,45 @@ example : ¬ StrictMonoOn (fun p => ∫ v, anonymousReceipt p v ∂Measure.pi
     dirac_Iio le_rfl two_pos] at hlt
   norm_num at hlt
 
+/-! ### The closed-form receipt with a special buyer -/
+
+private lemma tent21_lin :
+    ∀ q ∈ Icc (1 / 3 : ℝ) 1, tent 2 1 q = tent 2 1 (1 / 3) * (1 - q) / (1 - 1 / 3) := by
+  intro q hq
+  simp only [tent]
+  rw [min_eq_right (by linarith [hq.1]), min_eq_right (by norm_num)]
+  ring
+
+private lemma tent21_sell : sellQuantile (tent 2 1) 2 = 1 / 3 := by
+  rw [sellQuantile_of_linearTail (tent_cont 2 1) (by norm_num [tent]) (by norm_num) (by norm_num)
+    tent21_lin (by norm_num [tent]) two_pos (by norm_num [tent])]
+  norm_num [tent]
+
+/-- The special buyer of scale `1/2` (left CDF `2/(2 + 1/2)` at `2`) and the curve
+`min (2q) (1 - q)` (sold with probability `1/3` at `2`) earn `2 (1 - (4/5)(2/3)) = 14/15`. -/
+example : ∫ v, anonymousReceipt 2 v ∂Measure.pi
+    (Fin.cons (valueLaw fun q => (1 / 2 : ℝ) * (1 - q)) fun _ : Fin 1 => valueLaw (tent 2 1) :
+      Fin 2 → Measure ℝ) = 14 / 15 := by
+  rw [integral_anonymousReceipt_cons_valueLaw _ _ (fun _ => tent_concave 2 1)
+    (fun _ => tent_cont 2 1) (fun _ => by norm_num [tent]), Fin.prod_univ_one,
+    real_Iio_equalRevenue (by norm_num) two_pos, tent21_sell]
+  norm_num
+
+/-- An atom of the special law at the price: with the point mass at `2`, nothing lies strictly
+below `2`, so the receipt is `2`; the closed-CDF value `1` would give `2 (1 - 2/3) = 2/3`. -/
+example : ∫ v, anonymousReceipt 2 v ∂Measure.pi
+    (Fin.cons (Measure.dirac (2 : ℝ)) fun _ : Fin 1 => valueLaw (tent 2 1) :
+      Fin 2 → Measure ℝ) = 2 := by
+  rw [integral_anonymousReceipt_cons_valueLaw _ _ (fun _ => tent_concave 2 1)
+    (fun _ => tent_cont 2 1) (fun _ => by norm_num [tent]), measureReal_def,
+    Measure.dirac_apply' _ measurableSet_Iio,
+    Set.indicator_of_notMem (show (2 : ℝ) ∉ Iio 2 from lt_irrefl 2)]
+  simp
+
 #print axioms strictMonoOn_integral_anonymousReceipt_of_linearTail
 #print axioms strictMonoOn_integral_anonymousReceipt_cons_of_linearTail
 #print axioms strictMonoOn_integral_anonymousReceipt_of_real_Iio
 #print axioms real_Iio_valueLaw_of_linearTail
+#print axioms integral_anonymousReceipt_cons_valueLaw
 
 end MathlibExtTest.GameTheory.MechanismDesign.EqualRevenueAnonymousPricing

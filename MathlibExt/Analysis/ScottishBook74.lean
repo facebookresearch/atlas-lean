@@ -141,9 +141,13 @@ private lemma mixedDifference_evalPoly {n : ℕ} (a : (Fin n → ℕ) → ℝ)
         rw [Finset.prod_eq_zero (Finset.mem_univ i) (by
           simp [moment_eq_fwdDiff, fwdDiff_iter_pow_eq_zero_of_lt hi]), mul_zero]
 
-/-- **Scottish Book Problem 74: the coefficient bound holds.** A real homogeneous polynomial
+/-- **Scottish Book Problem 74, as a statement.** A real homogeneous polynomial
 of degree $n \ge 1$ in $n$ variables with $|P(t)| \le 1$ on the unit $\ell^1$ ball has
 $|a_k| \le n^n / \prod_i k_i!$ for every multi-index $k$ of total degree $n$.
+
+As of 7 December 2026, the Lean statement `scottishBook74_holds` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: S. Mazur and W. Orlicz, Problem 74 of the Scottish Book; typescript PDF p. 36
 (printed p. 33); see also R. D. Mauldin (ed.), *The Scottish Book*, 2nd ed. (2015).

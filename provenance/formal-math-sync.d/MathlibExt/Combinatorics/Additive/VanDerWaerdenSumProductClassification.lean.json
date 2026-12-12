@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/VanDerWaerdenSumProductClassification.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "259049eda96594508cc00af8564ddb5cb6f42d8cdf1009ab28aecd37f43665de", "rationale": "Moved from WantedExt/Combinatorics/Additive/VanDerWaerdenSymmetricFunctionsWanted.lean when the vanishing classification was proved, preserving its public name, statement, and docstring. Also: Prove nonvanishing of the sum-plus-product families for both signs modulo six, keeping the wanted name, statement and docstring. Share the period reduction and finite adjacent-block check, and credit the published source in the module references. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

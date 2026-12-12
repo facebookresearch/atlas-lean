@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PrimeCounting/LaplaceTheta.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0216419bc09843483392509284b9069662e3a835e4fdee4b942321329b246fac", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "623db58b9ad0da24f4fc9c66d5992edb80abe352fd957b2f0cb93efff656e728"}
-  ]
-}

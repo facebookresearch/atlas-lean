@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Abelian/AcyclicResolutionLinearCupSign.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00b0495487b5f245f6e98c68715eb2d539ae65674400f0d2224cdcc13909b996", "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Also export the full original ring-linear comparison over an arbitrary commutative ring with independent coefficient/input/output worlds, preserving every hypothesis and proof token.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "47c13a3b6be7bde9b70fe4779a52fba1fcefc2450fe8505cf38796363a8a8cc8"}
-  ]
-}

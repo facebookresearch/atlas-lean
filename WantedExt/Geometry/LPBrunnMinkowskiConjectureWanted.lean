@@ -6,6 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/LogBrunnMinkowski.lean` in openai/math,
+revision `3344da59991ed94f9ba711217b29c1d760badfa6`: the abbreviation `Space` (here `Ambient`);
+the definitions `IsConvexBody`, `OriginSymmetric`, `support` and `wulff` (here `IsConvexBody`,
+`IsOriginSymmetric`, `supportValue` and `wulffBody`); `logCombination` (here the `p = 0` case of
+`lpWulffData`, together with `lpCombination`); and the statement of the theorem `main`,
+generalised here as `statement`.
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (project attribution in `lean/formalization.yaml`).
+-/
+
 import Mathlib.Analysis.Convex.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -51,7 +65,10 @@ noncomputable def lpCombination {n : ℕ} (p t : ℝ)
     (K C : Set (Ambient n)) : Set (Ambient n) :=
   wulffBody (lpWulffData p t K C)
 
-/-- The origin-symmetric `L_p` Brunn--Minkowski conjecture for every dimension, `0 ≤ p < 1`, and `0 ≤ t ≤ 1`. -/
+/-- The origin-symmetric `L_p` Brunn--Minkowski conjecture for every dimension, `0 ≤ p < 1`, and `0 ≤ t ≤ 1`.
+Its case `p = 0` is
+[The logarithmic Brunn–Minkowski conjecture](../brunn-minkowski-and-pr-kopa-leindler-inequalitie/logarithmic-brunn-minkowski.md).
+-/
 def statement : Prop :=
   ∀ (n : ℕ) (p : ℝ), p ∈ Ico (0 : ℝ) 1 →
       ∀ K C : Set (Ambient n),
@@ -62,26 +79,26 @@ def statement : Prop :=
             ENNReal.rpow (volume K) (1 - t) * ENNReal.rpow (volume C) t
 
 /--
-Claimed to hold (unrefereed): Target: all n, 0<=p<1, origin-symmetric convex bodies, 0<=t<=1: |Wulff body of
-L_p data| >= |K|^(1-t)|C|^t (p=0 is the log combination). Lean proves the p=0 case for n>=1 with
-the identical Wulff/log-combination definition; for 0<p<1 the power mean of support values
-dominates the geometric mean, so the L_p body contains the log body (monotone implication
-recorded by Boroczky-Lutwak-Yang-Zhang); n=0 is trivial. Target is source-faithful; Lean proves
-the p=0 case with identical definitions, and for 0<p<1 the weighted power mean of positive
-support values dominates the geometric mean, so the L_p Wulff body contains the log body (n=0
-trivial). The existing target is claimed to hold. This records only the registered targets as externally
-resolved. Retained companion definitions are not promoted to proved or wanted assertions; no
-external proof was replayed or imported by this migration. Source: OpenAI, The logarithmic
-Brunn-Minkowski conjecture (preprint, Sep 23 2026; family 091),
-https://raw.githubusercontent.com/openai/math/main/preprints/The-logarithmic-Brunn-Minkowski-conjecture-September-23-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling, independent third party), independent replay
-of lean/ComparatorChallenges/LogBrunnMinkowski.json / LogBrunnMinkowski.lean,
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Joseph M. Reilly (Northeastern University), independent replay of LogBrunnMinkowski (in
-formalization.yaml); J. Reilly, Comparator and nanoda replay of the openai/math Lean corpus
-(Zenodo, Oct 2026), https://zenodo.org/records/23505836; Post-Cutoff family tracker (read 31 Oct
-2026), https://postcutoff.com/science/openai-math/. Moved from
-`OpenConjectures/Geometry/LPBrunnMinkowskiConjecture`.
+**The $L_p$ Brunn–Minkowski inequality for origin-symmetric convex bodies, $0 \le p < 1$ (claim).**
+`statement` in full, as a statement: for every `n`, every `p` with `0 ≤ p < 1`, all origin-symmetric
+convex bodies `K` and `C` in `Ambient n` (compact convex sets with nonempty interior) and every
+`t ∈ [0, 1]`, `volume (lpCombination p t K C) ≥ volume K ^ (1 - t) * volume C ^ t`. Here
+`lpCombination p t K C` is the Wulff body `{x | ⟪x, u⟫ ≤ f u for every unit vector u}` of
+`f u = ((1 - t) * h_K(u) ^ p + t * h_C(u) ^ p) ^ (1 / p)`, and of
+`f u = h_K(u) ^ (1 - t) * h_C(u) ^ t` when `p = 0`, where `h_K(u) = sSup {⟪x, u⟫ | x ∈ K}`.
+
+Source: E. Milman, Centro-affine differential geometry and the log-Minkowski problem,
+arXiv:2104.12408v5 (29 October 2026), §1 (states that the even log-Brunn–Minkowski conjecture,
+the case $p = 0$, remains open in general for $n \ge 3$); published version: J. Eur. Math. Soc.
+27(2) (2025), 709–772, https://doi.org/10.4171/JEMS/1386.
+
+Source: K. J. Böröczky, E. Lutwak, D. Yang and G. Zhang, The log-Brunn–Minkowski inequality,
+Adv. Math. 231(3-4) (2012), 1974–1997, https://doi.org/10.1016/j.aim.2012.07.015.
+
+Source: OpenAI, The logarithmic Brunn–Minkowski conjecture, preprint, listed as result 091 of the
+OpenAI Research Catalog (4 December 2026),
+<https://raw.githubusercontent.com/openai/math/refs/heads/main/overview.pdf> (claims a proof of
+the case $p = 0$ in every dimension; unrefereed).
 -/
 theorem_wanted statement_holds : statement
 

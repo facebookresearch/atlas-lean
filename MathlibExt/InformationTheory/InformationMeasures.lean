@@ -113,18 +113,18 @@ private theorem qaryEntropy_eq_mul_log_add_binEntropy (q : ℕ) (p : ℝ) :
   simp only [Real.negMulLog_def]
   ring
 
+/-- The real masses of a probability mass function on a finite type sum to `1`. -/
+private theorem sum_toReal_pmf {α : Type*} [Fintype α] (p : PMF α) : ∑ a, (p a).toReal = 1 := by
+  rw [← ENNReal.toReal_sum (fun a _ => p.apply_ne_top a),
+    ← tsum_fintype (L := .unconditional α), p.tsum_coe, ENNReal.toReal_one]
+
 /-- **Entropy of a law on two outcomes.** For a probability mass function $r$ on `Bool`, the
 Shannon entropy of $r$ in bits is $h(r(\mathrm{true})) / \ln 2$, where
 $h(t) = -t \ln t - (1 - t) \ln (1 - t)$ is Mathlib's binary entropy function in nats. -/
 theorem shannonEntropy_eq_binEntropy_div_log_two (r : PMF Bool) :
     shannonEntropy r = Real.binEntropy (r true).toReal / Real.log 2 := by
-  have hmass : (r true).toReal + (r false).toReal = 1 := by
-    have h := PMF.tsum_coe r
-    rw [tsum_fintype, Fintype.sum_bool] at h
-    have h2 := congrArg ENNReal.toReal h
-    rw [ENNReal.toReal_add (r.apply_ne_top _) (r.apply_ne_top _),
-      ENNReal.toReal_one] at h2
-    exact h2
+  have hmass := sum_toReal_pmf r
+  rw [Fintype.sum_bool] at hmass
   have hfalse : (r false).toReal = 1 - (r true).toReal := by linarith
   unfold shannonEntropy
   rw [Fintype.sum_bool, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, hfalse]
@@ -139,12 +139,7 @@ theorem shannonEntropy_eq_qaryEntropy_div_log_two {α : Type*} [Fintype α] (r :
     (h₁ : ∀ a, a ≠ a₀ → (r a).toReal = p / ((Fintype.card α : ℝ) - 1)) :
     shannonEntropy r = Real.qaryEntropy (Fintype.card α) p / Real.log 2 := by
   classical
-  have hmass : ∑ a, (r a).toReal = 1 := by
-    have h := PMF.tsum_coe r
-    rw [tsum_fintype] at h
-    have h2 := congrArg ENNReal.toReal h
-    rw [ENNReal.toReal_sum (fun a _ => r.apply_ne_top a), ENNReal.toReal_one] at h2
-    exact h2
+  have hmass := sum_toReal_pmf r
   by_cases hcard : Fintype.card α = 1
   · have hcard0 : (Finset.univ.erase a₀).card = 0 := by
       rw [Finset.card_erase_of_mem (Finset.mem_univ a₀), Finset.card_univ, hcard]
@@ -215,12 +210,7 @@ private theorem crossEntropy_uniformFintype {α : Type*} [Fintype α] [Nonempty 
     exact neg_neg _
   unfold crossEntropy
   simp only [PMF.uniformFintype_apply, hterm]
-  rw [← Finset.sum_mul]
-  have hmass : ∑ x, p x = 1 := by
-    have h := PMF.tsum_coe p
-    rw [tsum_fintype] at h
-    exact h
-  rw [hmass, one_mul]
+  rw [← Finset.sum_mul, ← tsum_fintype (L := .unconditional α), p.tsum_coe, one_mul]
 
 /-- **Entropy is at most the logarithm of the alphabet size.** For a probability mass function
 $p$ on a finite alphabet $\alpha$, $H(p) \le \log_2 |\alpha|$ in bits. -/
@@ -229,12 +219,8 @@ theorem shannonEntropy_le_logb_card {α : Type*} [Fintype α] (p : PMF α) :
   obtain ⟨a, -⟩ := p.support_nonempty
   have : Nonempty α := ⟨a⟩
   let : MeasurableSpace α := ⊤
-  have : MeasurableSingletonClass α := ⟨fun _ => trivial⟩
-  have h1le : (1:ℝ) ≤ (Fintype.card α : ℝ) := by
-    have hpos : 0 < Fintype.card α := Fintype.card_pos_iff.mpr inferInstance
-    have h1 : 1 ≤ Fintype.card α := hpos
-    exact_mod_cast h1
-  have hlogb : (0:ℝ) ≤ Real.logb 2 (Fintype.card α) := Real.logb_nonneg one_lt_two h1le
+  have hlogb : (0:ℝ) ≤ Real.logb 2 (Fintype.card α) :=
+    Real.logb_nonneg one_lt_two (Nat.one_le_cast.mpr Fintype.card_pos)
   have h : ENNReal.ofReal (shannonEntropy p) ≤ crossEntropy p (PMF.uniformFintype α) :=
     shannonEntropy_le_crossEntropy (p := p) (q := PMF.uniformFintype α)
   rw [crossEntropy_uniformFintype] at h
@@ -246,13 +232,9 @@ uniform law on $\alpha$. -/
 theorem shannonEntropy_eq_logb_card_iff {α : Type*} [Fintype α] [Nonempty α] (p : PMF α) :
     shannonEntropy p = Real.logb 2 (Fintype.card α) ↔ p = PMF.uniformFintype α := by
   let : MeasurableSpace α := ⊤
-  have : MeasurableSingletonClass α := ⟨fun _ => trivial⟩
-  have h1le : (1:ℝ) ≤ (Fintype.card α : ℝ) := by
-    have hpos : 0 < Fintype.card α := Fintype.card_pos_iff.mpr inferInstance
-    have h1 : 1 ≤ Fintype.card α := hpos
-    exact_mod_cast h1
-  have hlogb : (0:ℝ) ≤ Real.logb 2 (Fintype.card α) := Real.logb_nonneg one_lt_two h1le
   have hentropy : (0:ℝ) ≤ shannonEntropy p := shannonEntropy_nonneg (p := p)
+  have hlogb : (0:ℝ) ≤ Real.logb 2 (Fintype.card α) :=
+    hentropy.trans (shannonEntropy_le_logb_card p)
   constructor
   · intro h
     have hof : crossEntropy p (PMF.uniformFintype α) = ENNReal.ofReal (shannonEntropy p) := by

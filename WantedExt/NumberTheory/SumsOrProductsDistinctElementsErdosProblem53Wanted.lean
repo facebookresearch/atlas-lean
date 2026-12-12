@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.SumsOrProductsDistinctElementsErdosProblem53Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #53, https://www.erdosproblems.com/53 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006699 (`EP-53`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006699 (`EP-53`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sums and products are over nonempty subsets of `A`. Compared with the formal-conjectures statement
 `ErdosProblems/53.lean` (equivalent; no code imported).

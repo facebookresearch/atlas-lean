@@ -24,7 +24,7 @@ namespace MathlibExt.GraphTheory.DisjointPathsEdgeCountErdosProblem915Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #915, https://www.erdosproblems.com/915 (status
-SOLVED). UnsolvedMath record UM-30007086 (`EP-915`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007086 (`EP-915`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 erdosproblems.com notes that it is unclear whether disjoint means edge-disjoint or internally
 vertex-disjoint; both readings are settled, in opposite directions, and each has its own target. The

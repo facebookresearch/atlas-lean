@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.MinCentralizerHypercentralKourovka13Problem16Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.16 (F. O.
-Wagner). UnsolvedMath record UM-00700934 (`KOU-13.16`), dataset ulamai/UnsolvedMath v1.8.0.
+Wagner). UnsolvedMath record UM-00700934 (`KOU-13.16`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally nilpotent means that finitely generated subgroups are nilpotent. The minimal condition on
 centralizers is the descending chain condition on the subgroups `C_G(X)`, `X ⊆ G`. Hypercentral is

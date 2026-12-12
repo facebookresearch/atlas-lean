@@ -555,6 +555,14 @@ private lemma ratio_le_of_le {a a' u v : ℝ} (ha : 0 < a) (haa' : a < a') (hu :
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 
+/-- For counts `k` indexed by a finite type and any `u₀`, there is a `T ≥ u₀` that is at least
+the sample mean and every count. -/
+private lemma exists_upper_bound_for_mean_and_counts (k : ι → ℕ) (u₀ : ℝ) :
+    ∃ T : ℝ, u₀ ≤ T ∧ countMean k ≤ T ∧ ∀ i, (k i : ℝ) ≤ T := by
+  have hb : BddAbove (insert (countMean k) (Set.range fun i => (k i : ℝ))) :=
+    ((Set.finite_range fun i => (k i : ℝ)).insert (countMean k)).bddAbove
+  simpa only [Set.forall_mem_insert, Set.forall_mem_range] using hb.exists_ge u₀
+
 /-- **Single crossing (Levin and Reeds 1977, Theorem 2).** At an overdispersed sample
 (`0 < M < V`), once the profile shape score is `≤ 0` at some `a > 0`, it is `< 0` at every larger
 shape. The proof writes the score as `H(T) / (a + T)² + 2 ∫₀ᵀ H(u) / (a + u)³ du`
@@ -566,15 +574,7 @@ theorem profileShapeScore_neg_of_le [Nonempty ι] {k : ι → ℕ} (hMV : countM
     {a a' : ℝ} (ha : 0 < a) (haa' : a < a') (h : profileShapeScore a k ≤ 0) :
     profileShapeScore a' k < 0 := by
   have ha' : 0 < a' := ha.trans haa'
-  set T : ℝ := countMean k + ∑ i, (k i : ℝ)
-  have hM := countMean_nonneg k
-  have hTM : countMean k ≤ T := by
-    have : 0 ≤ ∑ i, (k i : ℝ) := sum_nonneg fun _ _ => by positivity
-    linarith
-  have hTk : ∀ i, (k i : ℝ) ≤ T := fun i => by
-    have := single_le_sum (f := fun i => (k i : ℝ)) (fun _ _ => by positivity) (mem_univ i)
-    linarith
-  have hT : 0 ≤ T := hM.trans hTM
+  obtain ⟨T, hT, hTM, hTk⟩ := exists_upper_bound_for_mean_and_counts k 0
   have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
   have hHT : smoothedDiscrepancy k T < 0 := by
     rw [smoothedDiscrepancy_eq_of_ge hTM hTk]
@@ -748,6 +748,23 @@ theorem hasDerivAt_profileLogLik {a : ℝ} (ha : 0 < a) {k : ι → ℕ} (hM : 0
   field_simp
   ring
 
+/-- **Profiling out the rate.** For a finite, nonempty sample `k` with mean `M > 0` and
+`σ, a, b > 0`, at a common size factor `σ`, `ℓ(a, b) ≤ ℓ(a, σ a / M)`,
+strictly unless `b = σ a / M`. -/
+private theorem logMarginalLik_le_rateRoot [Nonempty ι] {σ a b : ℝ} (hσ : 0 < σ) (ha : 0 < a)
+    (hb : 0 < b) {k : ι → ℕ} (hM : 0 < countMean k) :
+    logMarginalLik a b (fun _ => σ) k ≤ logMarginalLik a (σ * a / countMean k) (fun _ => σ) k ∧
+      (b ≠ σ * a / countMean k → logMarginalLik a b (fun _ => σ) k <
+        logMarginalLik a (σ * a / countMean k) (fun _ => σ) k) := by
+  have hlt : b ≠ σ * a / countMean k → logMarginalLik a b (fun _ => σ) k <
+      logMarginalLik a (σ * a / countMean k) (fun _ => σ) k := fun hne =>
+    logMarginalLik_lt_of_rateScore_eq_zero ha (by positivity) hb hne (fun _ => hσ)
+      (rateScore_const_eq_zero ha hσ hM)
+  refine ⟨?_, hlt⟩
+  by_cases hbe : b = σ * a / countMean k
+  · rw [hbe]
+  · exact (hlt hbe).le
+
 /-- **The joint score root is the strict global maximizer** of the log marginal likelihood over
 `(0, ∞)²`, at a common size factor `σ > 0` and an overdispersed sample. -/
 theorem logMarginalLik_lt_of_score_root [Nonempty ι] {σ : ℝ} (hσ : 0 < σ) {k : ι → ℕ}
@@ -759,17 +776,7 @@ theorem logMarginalLik_lt_of_score_root [Nonempty ι] {σ : ℝ} (hσ : 0 < σ) 
   obtain ⟨rfl, hP⟩ := (score_eq_zero_iff_const hahat hbhat hσ hM).1 hroot
   set M := countMean k
   -- step 1: profile out the rate
-  have hstep1 : logMarginalLik a b (fun _ => σ) k ≤ logMarginalLik a (σ * a / M) (fun _ => σ) k ∧
-      (b ≠ σ * a / M → logMarginalLik a b (fun _ => σ) k <
-        logMarginalLik a (σ * a / M) (fun _ => σ) k) := by
-    have hlt : b ≠ σ * a / M → logMarginalLik a b (fun _ => σ) k <
-        logMarginalLik a (σ * a / M) (fun _ => σ) k := fun hne =>
-      logMarginalLik_lt_of_rateScore_eq_zero ha (by positivity) hb hne (fun _ => hσ)
-        (rateScore_const_eq_zero ha hσ hM)
-    refine ⟨?_, hlt⟩
-    by_cases hbe : b = σ * a / M
-    · rw [hbe]
-    · exact (hlt hbe).le
+  have hstep1 := logMarginalLik_le_rateRoot hσ ha hb hM
   -- step 2: the profile likelihood peaks at `ahat`
   have hcont : ContinuousOn (fun x => profileLogLik x k) (Ioi 0) := fun x hx =>
     (hasDerivAt_profileLogLik hx hM.le).continuousAt.continuousWithinAt
@@ -843,14 +850,9 @@ theorem smoothedDiscrepancy_nonneg [Nonempty ι] {k : ι → ℕ} (hVM : countVa
     {u : ℝ} (hu : 0 ≤ u) : 0 ≤ smoothedDiscrepancy k u := by
   by_contra hneg
   push Not at hneg
-  set T : ℝ := max u (countMean k + ∑ i, (k i : ℝ))
-  have hs : 0 ≤ ∑ i, (k i : ℝ) := sum_nonneg fun _ _ => by positivity
-  have hTk : ∀ i, (k i : ℝ) ≤ T := fun i => by
-    have := single_le_sum (f := fun i => (k i : ℝ)) (fun _ _ => by positivity) (mem_univ i)
-    have := countMean_nonneg k
-    exact le_max_of_le_right (by linarith)
-  have hT := smoothedDiscrepancy_neg_of_le hu hneg (le_max_left _ _ : u ≤ T)
-  rw [smoothedDiscrepancy_eq_of_ge (le_max_of_le_right (by linarith)) hTk] at hT
+  obtain ⟨T, huT, hTM, hTk⟩ := exists_upper_bound_for_mean_and_counts k u
+  have hT := smoothedDiscrepancy_neg_of_le hu hneg huT
+  rw [smoothedDiscrepancy_eq_of_ge hTM hTk] at hT
   have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
   linarith [mul_nonneg hn.le (sub_nonneg.2 hVM)]
 
@@ -876,12 +878,7 @@ is `≥ 0` by `smoothedDiscrepancy_nonneg`, and `H > 0` just right of `0` makes 
 positive. -/
 theorem profileShapeScore_pos_of_le [Nonempty ι] {k : ι → ℕ} (hM : 0 < countMean k)
     (hVM : countVar k ≤ countMean k) {a : ℝ} (ha : 0 < a) : 0 < profileShapeScore a k := by
-  set T : ℝ := countMean k + ∑ i, (k i : ℝ)
-  have hs : 0 ≤ ∑ i, (k i : ℝ) := sum_nonneg fun _ _ => by positivity
-  have hTM : countMean k ≤ T := by linarith
-  have hTk : ∀ i, (k i : ℝ) ≤ T := fun i => by
-    have := single_le_sum (f := fun i => (k i : ℝ)) (fun _ _ => by positivity) (mem_univ i)
-    linarith
+  obtain ⟨T, -, hTM, hTk⟩ := exists_upper_bound_for_mean_and_counts k 0
   have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
   set ε : ℝ := min (countMean k) (1 / (2 * Fintype.card ι))
   have hε : 0 < ε := lt_min hM (by positivity)
@@ -944,12 +941,7 @@ theorem not_exists_isMaxOn_logMarginalLik [Nonempty ι] {σ : ℝ} (hσ : 0 < σ
       logMarginalLik q.1 q.2 (fun _ => σ) k ≤ logMarginalLik p.1 p.2 (fun _ => σ) k := by
   rintro ⟨⟨a, b⟩, ha, hb, hmax⟩
   dsimp only at ha hb hmax
-  have h1 : logMarginalLik a b (fun _ => σ) k ≤
-      logMarginalLik a (σ * a / countMean k) (fun _ => σ) k := by
-    by_cases hbe : b = σ * a / countMean k
-    · rw [hbe]
-    · exact (logMarginalLik_lt_of_rateScore_eq_zero ha (by positivity) hb hbe (fun _ => hσ)
-        (rateScore_const_eq_zero ha hσ hM)).le
+  have h1 := (logMarginalLik_le_rateRoot hσ ha hb hM).1
   have ha1 : (0 : ℝ) < a + 1 := by linarith
   have h2 := strictMonoOn_logMarginalLik_rateRoot hσ hM hVM (mem_Ioi.2 ha) (mem_Ioi.2 ha1)
     (lt_add_one a)

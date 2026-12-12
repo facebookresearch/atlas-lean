@@ -23,7 +23,8 @@ import Mathlib.RepresentationTheory.Maschke
 # Unbounded Fitting height under Monakhov's condition
 
 We prove the Fitting-height part of Alexander Moretó's Theorem B for Kourovka Notebook
-Problem 19.55(b), UnsolvedMath record UM-00701603 (`KOU-19.55`). The examples are built
+Problem 19.55(b), UnsolvedMath record UM-00701603 (`KOU-19.55`), dataset ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0. The examples are built
 by successive semidirect products with faithful irreducible elementary abelian kernels
 at fresh primes. Every proper subgroup of each example misses a prime divisor of the
 group order. Maschke's theorem supplies the modules from the regular representation.
@@ -375,10 +376,10 @@ end
 @[expose] public section
 
 /--
-**Moretó: soluble groups in Kourovka 19.55 have unbounded Fitting height.** For every natural
-number $h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in
-which every maximal subgroup $M$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the set
-of primes dividing the order of $X$.
+**Kourovka Problem 19.55(b) on unbounded Fitting height, as a statement.** For every natural number
+$h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in which every
+maximal subgroup $M$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the set of primes
+dividing the order of $X$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.55 (V. S.

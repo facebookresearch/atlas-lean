@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import MathlibExt.Combinatorics.Coding.CycleShannonBounds
+public import MathlibExt.Combinatorics.Coding.CycleFifteenProfileCode
 public import MathlibExt.Combinatorics.Coding.PolakSchrijver
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleElevenConstruction
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneConstruction
@@ -20,6 +21,7 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsLovasz1979UpperB
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsMathewOstergard2017LowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound
 
 /-!
@@ -37,7 +39,10 @@ nineteen-cycle construction `bpz2026CycleNineteenConstruction` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction`, and the
 nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined there; the nineteen-cycle
 lower bound `bpz2026CycleNineteenLowerBound` is proved in
-`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`.
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`. The
+Itty–Rosin–Carstensen–Reichman lower bound `ittyRosinCarstensenReichman2026LowerBound` is proved
+in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound`.
+`ittyRosinCarstensenReichman2026Construction` is proved in the same module.
 `bpz2026CycleSevenLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
 `bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
@@ -54,21 +59,6 @@ Approximate decimal displays are not asserted as equalities or rational bounds.
 namespace MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
 
 open MathlibExt.Combinatorics.Coding.CycleGraphCode
-
-/-- **Itty–Rosin–Carstensen–Reichman lower bound for the capacity of the 7-cycle.** The Shannon
-capacity of the $7$-cycle is at least $134753^{1/10}$, as an inequality in $[0, \infty]$.
-
-Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, exact tenth-root rate. -/
-theorem_wanted ittyRosinCarstensenReichman2026LowerBound :
-  ENNReal.rpow 134753 ((10 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
-
-/-- **Itty–Rosin–Carstensen–Reichman code of dimension 10 for the 7-cycle.** There is a finite
-set $A$ of words of length $10$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the
-$7$-cycle and has exactly $134753$ elements.
-
-Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, tenth-power construction. -/
-theorem_wanted ittyRosinCarstensenReichman2026Construction :
-  ∃ A : Finset (Fin 10 → ZMod 7), IsCycleCode 7 A ∧ A.card = 134753
 
 set_option linter.style.longLine false in
 /-- **Gao's code size in dimension 200.** $M_{40}$ is the natural number
@@ -195,24 +185,6 @@ This is the final profile of BPZ's thirteen-cycle construction.
 Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
 def bpzC13Pi72 : BPZProfile := bpzProfileSquareIter 3 bpzC13Pi9
 
-/-- **One-block BPZ profile of the fifteen-cycle.** The one-block BPZ profile of the
-fifteen-cycle is the BPZ profile with code coordinate $2842$, pairs coordinate $3$, auxiliary
-coordinate $2842$ and neutral coordinate $2833$.
-
-BPZ describe it as their one-block four-dimensional fifteen-cycle profile.
-
-Source: BPZ, arXiv:2607.29681, fifteen-cycle construction. -/
-def bpzC15Pi1 : BPZProfile := ⟨2842, 3, 2842, 2833⟩
-/-- **BPZ profile of the fifteen-cycle after ten squarings.** Let $\pi_1$ be the one-block BPZ
-profile of the fifteen-cycle, and let $\star$ be the BPZ profile product. Set $\sigma_0 = \pi_1$
-and $\sigma_{k+1} = \sigma_k \star \sigma_k$. This profile is $\sigma_{10}$, the result of
-squaring $\pi_1$ ten times.
-
-This is the final profile of BPZ's fifteen-cycle construction.
-
-Source: BPZ, arXiv:2607.29681, fifteen-cycle construction. -/
-def bpzC15Pi1024 : BPZProfile := bpzProfileSquareIter 10 bpzC15Pi1
-
 /-- **Buys–Polak–Zuiddam code for the 13-cycle in length 432.** Let $c$ be the code coordinate
 of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$. There is a
 finite set of words of length $432$ over $\mathbb{Z}/13\mathbb{Z}$ that is an independent code
@@ -222,15 +194,6 @@ Source: BPZ, arXiv:2607.29681, thirteen-cycle construction in dimension 432. -/
 theorem_wanted bpz2026CycleThirteenConstruction :
   ∃ A : Finset (Fin 432 → ZMod 13), IsCycleCode 13 A ∧ A.card = bpzC13Pi72.code.toNat
 
-/-- **Buys–Polak–Zuiddam code for the fifteen-cycle in dimension 4096.** Let $c$ be the code
-coordinate of the $1024$-block fifteen-cycle profile $\pi_{1024}$ of Buys–Polak–Zuiddam. There is
-a finite set of words of length $4096$ over $\mathbb{Z}/15\mathbb{Z}$ that is an independent code
-for the $15$-cycle and has exactly $\max(c, 0)$ elements.
-
-Source: BPZ, arXiv:2607.29681, fifteen-cycle construction in dimension 4096. -/
-theorem_wanted bpz2026CycleFifteenConstruction :
-  ∃ A : Finset (Fin 4096 → ZMod 15), IsCycleCode 15 A ∧ A.card = bpzC15Pi1024.code.toNat
-
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the 13-cycle.** Let $c$ be the code
 coordinate of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$.
 Then $M^{1/432}$ is at most the Shannon capacity of the $13$-cycle, as an inequality in
@@ -239,15 +202,5 @@ $[0, \infty]$.
 Source: BPZ, arXiv:2607.29681, exact thirteen-cycle root rate. -/
 theorem_wanted bpz2026CycleThirteenLowerBound :
   ENNReal.rpow (bpzC13Pi72.code.toNat : ENNReal) ((432 : ℝ)⁻¹) ≤ shannonCapacityCycle 13
-
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the fifteen-cycle.** Let $c$ be the
-code coordinate of the $1024$-block fifteen-cycle profile $\pi_{1024}$ of Buys–Polak–Zuiddam.
-Then $\max(c, 0)^{1/4096}$ is at most the Shannon capacity of the $15$-cycle, as an inequality
-in $[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, exact fifteen-cycle root rate. -/
-theorem_wanted bpz2026CycleFifteenLowerBound :
-  ENNReal.rpow (bpzC15Pi1024.code.toNat : ENNReal) ((4096 : ℝ)⁻¹) ≤ shannonCapacityCycle 15
-
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

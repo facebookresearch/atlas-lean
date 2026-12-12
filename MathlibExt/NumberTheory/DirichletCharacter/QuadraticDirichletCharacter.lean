@@ -118,65 +118,32 @@ private theorem caseA_identity (D : ℤ) (hD4 : D % 4 = 1) (n : ℕ) :
 
 private theorem jacobi_of_three_mod_four (m : ℤ) (hm4 : m % 4 = 3) (n : ℕ) (hn : Odd n) :
     jacobiSym m n = ZMod.χ₄ ((n : ℕ) : ZMod 4) * jacobiSym (n : ℤ) m.natAbs := by
-  have hModd : Odd m.natAbs := by
-    have hmo : Odd m := Int.odd_iff.mpr (by omega)
-    exact Odd.natAbs hmo
-  rcases le_total m 0 with hmneg | hmpos
-  · have hmM : m = -((m.natAbs : ℕ) : ℤ) := by
-      rw [Int.natCast_natAbs, abs_of_nonpos hmneg, neg_neg]
-    have hM4 : m.natAbs % 4 = 1 := by omega
-    conv_lhs => rw [hmM]
-    rw [jacobiSym.neg _ hn,
-      jacobiSym.quadratic_reciprocity_one_mod_four hM4 hn]
-  · have hmM : m = ((m.natAbs : ℕ) : ℤ) := by
-      rw [Int.natCast_natAbs, abs_of_nonneg hmpos]
-    have hM4 : m.natAbs % 4 = 3 := by omega
-    conv_lhs => rw [hmM]
-    have hrec := jacobiSym.quadratic_reciprocity hModd hn
-    have hpow : (-1 : ℤ) ^ (m.natAbs / 2 * (n / 2)) = ZMod.χ₄ ((n : ℕ) : ZMod 4) := by
-      have hM2odd : Odd (m.natAbs / 2) := by rw [Nat.odd_iff]; omega
-      rw [pow_mul, hM2odd.neg_one_pow, ZMod.χ₄_eq_neg_one_pow (Nat.odd_iff.mp hn)]
-    rw [hrec, hpow]
+  have hm4' : (-m) % 4 = 1 := by omega
+  conv_lhs => rw [← neg_neg m]
+  rw [jacobiSym.neg (-m) hn, jacobi_flip_of_one_mod_four (-m) hm4' n hn, Int.natAbs_neg]
+
+/-- For even `D`, the Kronecker symbol `kroneckerSym D n` vanishes at every even `n`
+(including `n = 0`). -/
+private theorem kroneckerSym_eq_zero_of_even (D : ℤ) (hD2 : D % 2 = 0) (n : ℕ)
+    (hn : Even n) : kroneckerSym D n = 0 := by
+  have hDne : D ≠ -1 := by omega
+  obtain ⟨k, hk⟩ := hn.two_dvd
+  rw [hk, kroneckerSym_mul D hDne 2 k, kroneckerSym_two]
+  simp [kroneckerAtTwo, hD2]
 
 private theorem caseB1_identity (D m : ℤ) (hDm : D = 4 * m) (hm4 : m % 4 = 3) (n : ℕ) :
     kroneckerSym D n =
       ZMod.χ₄ ((n : ℕ) : ZMod 4) * jacobiSym (n : ℤ) m.natAbs := by
-  have hDne : D ≠ -1 := by omega
   have hD2 : D % 2 = 0 := by omega
-  have hc0 : kroneckerAtTwo D = 0 := by simp [kroneckerAtTwo, hD2]
-  have hm0 : m ≠ 0 := by intro h; rw [h] at hm4; simp at hm4
-  have hM0 : m.natAbs ≠ 0 := by omega
-  have h4 : (4 : ℤ).natAbs = 4 := rfl
-  have hN : D.natAbs = 4 * m.natAbs := by rw [hDm, Int.natAbs_mul, h4]
-  have hN1 : D.natAbs ≠ 1 := by omega
-  by_cases hn0 : n = 0
-  · subst hn0
-    have hL : kroneckerSym D 0 = 0 := by simp [kroneckerSym, hN1]
-    have hchi0 : ZMod.χ₄ (((0 : ℕ)) : ZMod 4) = 0 := by decide
-    rw [hL, hchi0, zero_mul]
-  · rcases Nat.even_or_odd n with heven | hodd
-    · obtain ⟨e, t, ht2, hnt⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn0 2 (by decide)
-      have htodd : Odd t :=
-        Nat.not_even_iff_odd.mp (fun hev => ht2 (even_iff_two_dvd.mp hev))
-      have he : e ≠ 0 := by
-        intro h
-        subst h
-        simp only [pow_zero, one_mul] at hnt
-        have hevt : Even t := hnt ▸ heven
-        exact (Nat.not_even_iff_odd.mpr htodd) hevt
-      have hL : kroneckerSym D n = 0 := by
-        rw [hnt, kroneckerSym_mul D hDne (2 ^ e) t,
-          kroneckerSym_pow_two D hDne, hc0, zero_pow he, zero_mul]
-      have hR : ZMod.χ₄ ((n : ℕ) : ZMod 4) * jacobiSym (n : ℤ) m.natAbs = 0 := by
-        rw [chi4_eq_zero_of_even n heven, zero_mul]
-      rw [hL, hR]
-    · have hJ : kroneckerSym D n = jacobiSym D n :=
-        kroneckerSym_eq_jacobiSym_of_odd D n hodd
-      have hD4 : jacobiSym D n = jacobiSym (4 : ℤ) n * jacobiSym m n := by
-        conv_lhs => rw [hDm]
-        rw [jacobiSym.mul_left]
-      have hat4 : jacobiSym (4 : ℤ) n = 1 := jacobiSym.at_four hodd
-      rw [hJ, hD4, hat4, one_mul, jacobi_of_three_mod_four m hm4 n hodd]
+  rcases Nat.even_or_odd n with heven | hodd
+  · rw [kroneckerSym_eq_zero_of_even D hD2 n heven, chi4_eq_zero_of_even n heven, zero_mul]
+  · have hJ : kroneckerSym D n = jacobiSym D n :=
+      kroneckerSym_eq_jacobiSym_of_odd D n hodd
+    have hD4 : jacobiSym D n = jacobiSym (4 : ℤ) n * jacobiSym m n := by
+      conv_lhs => rw [hDm]
+      rw [jacobiSym.mul_left]
+    have hat4 : jacobiSym (4 : ℤ) n = 1 := jacobiSym.at_four hodd
+    rw [hJ, hD4, hat4, one_mul, jacobi_of_three_mod_four m hm4 n hodd]
 
 private theorem chi8_eq_zero_of_even (n : ℕ) (he : Even n) :
     ZMod.χ₈ ((n : ℕ) : ZMod 8) = 0 := by
@@ -212,169 +179,48 @@ private theorem bridge_chi8' (n : ℕ) :
   exact h
 
 private theorem jacobi_k_one (k : ℤ) (hk4 : k % 4 = 1) (n : ℕ) (hn : Odd n) :
-    jacobiSym k n = jacobiSym (n : ℤ) k.natAbs := by
-  have hKodd : Odd k.natAbs := by
-    have hko : Odd k := Int.odd_iff.mpr (by omega)
-    exact Odd.natAbs hko
-  rcases le_total k 0 with hkneg | hkpos
-  · have hkK : k = -((k.natAbs : ℕ) : ℤ) := by
-      rw [Int.natCast_natAbs, abs_of_nonpos hkneg, neg_neg]
-    have hK4 : k.natAbs % 4 = 3 := by omega
-    conv_lhs => rw [hkK]
-    rw [jacobiSym.neg _ hn]
-    have hrec := jacobiSym.quadratic_reciprocity hKodd hn
-    have hpow : (-1 : ℤ) ^ (k.natAbs / 2 * (n / 2)) = ZMod.χ₄ ((n : ℕ) : ZMod 4) := by
-      have hK2odd : Odd (k.natAbs / 2) := by rw [Nat.odd_iff]; omega
-      rw [pow_mul, hK2odd.neg_one_pow, ZMod.χ₄_eq_neg_one_pow (Nat.odd_iff.mp hn)]
-    rw [hrec, hpow, ← mul_assoc, ← sq, chi4_sq_of_odd n hn, one_mul]
-  · have hkK : k = ((k.natAbs : ℕ) : ℤ) := by
-      rw [Int.natCast_natAbs, abs_of_nonneg hkpos]
-    have hK4 : k.natAbs % 4 = 1 := by omega
-    conv_lhs => rw [hkK]
-    exact jacobiSym.quadratic_reciprocity_one_mod_four hK4 hn
+    jacobiSym k n = jacobiSym (n : ℤ) k.natAbs :=
+  jacobi_flip_of_one_mod_four k hk4 n hn
 
 private theorem caseB2a_identity (D k : ℤ) (hDk : D = 8 * k) (hk4 : k % 4 = 1) (n : ℕ) :
     kroneckerSym D n =
       ZMod.χ₈ ((n : ℕ) : ZMod 8) * jacobiSym (n : ℤ) k.natAbs := by
-  have hDne : D ≠ -1 := by omega
   have hD2 : D % 2 = 0 := by omega
-  have hc0 : kroneckerAtTwo D = 0 := by simp [kroneckerAtTwo, hD2]
-  have hk0 : k ≠ 0 := by
-    intro h
-    rw [h] at hk4
-    simp at hk4
-  have hK0 : k.natAbs ≠ 0 := by omega
-  have h4 : (8 : ℤ).natAbs = 8 := rfl
-  have hN : D.natAbs = 8 * k.natAbs := by rw [hDk, Int.natAbs_mul, h4]
-  have hN1 : D.natAbs ≠ 1 := by omega
-  by_cases hn0 : n = 0
-  · subst hn0
-    have hL : kroneckerSym D 0 = 0 := by simp [kroneckerSym, hN1]
-    have hchi0 : ZMod.χ₈ (((0 : ℕ)) : ZMod 8) = 0 := by decide
-    rw [hL, hchi0, zero_mul]
-  · rcases Nat.even_or_odd n with heven | hodd
-    · obtain ⟨e, t, ht2, hnt⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn0 2 (by decide)
-      have htodd : Odd t :=
-        Nat.not_even_iff_odd.mp (fun hev => ht2 (even_iff_two_dvd.mp hev))
-      have he : e ≠ 0 := by
-        intro h
-        subst h
-        simp only [pow_zero, one_mul] at hnt
-        have hevt : Even t := hnt ▸ heven
-        exact (Nat.not_even_iff_odd.mpr htodd) hevt
-      have hL : kroneckerSym D n = 0 := by
-        rw [hnt, kroneckerSym_mul D hDne (2 ^ e) t,
-          kroneckerSym_pow_two D hDne, hc0, zero_pow he, zero_mul]
-      have hR : ZMod.χ₈ ((n : ℕ) : ZMod 8) * jacobiSym (n : ℤ) k.natAbs = 0 := by
-        rw [chi8_eq_zero_of_even n heven, zero_mul]
-      rw [hL, hR]
-    · have hJ : kroneckerSym D n = jacobiSym D n :=
-        kroneckerSym_eq_jacobiSym_of_odd D n hodd
-      have hD8 : jacobiSym D n = jacobiSym (8 : ℤ) n * jacobiSym k n := by
-        conv_lhs => rw [hDk]
-        rw [jacobiSym.mul_left]
-      rw [hJ, hD8, jay8_eq n hodd, jacobi_k_one k hk4 n hodd]
+  rcases Nat.even_or_odd n with heven | hodd
+  · rw [kroneckerSym_eq_zero_of_even D hD2 n heven, chi8_eq_zero_of_even n heven, zero_mul]
+  · have hJ : kroneckerSym D n = jacobiSym D n :=
+      kroneckerSym_eq_jacobiSym_of_odd D n hodd
+    have hD8 : jacobiSym D n = jacobiSym (8 : ℤ) n * jacobiSym k n := by
+      conv_lhs => rw [hDk]
+      rw [jacobiSym.mul_left]
+    rw [hJ, hD8, jay8_eq n hodd, jacobi_k_one k hk4 n hodd]
 
 private theorem caseB2b_identity (D k : ℤ) (hDk : D = 8 * k) (hk4 : k % 4 = 3) (n : ℕ) :
     kroneckerSym D n =
       ZMod.χ₈' ((n : ℕ) : ZMod 8) * jacobiSym (n : ℤ) k.natAbs := by
-  have hDne : D ≠ -1 := by omega
   have hD2 : D % 2 = 0 := by omega
-  have hc0 : kroneckerAtTwo D = 0 := by simp [kroneckerAtTwo, hD2]
-  have hk0 : k ≠ 0 := by
-    intro h
-    rw [h] at hk4
-    simp at hk4
-  have hK0 : k.natAbs ≠ 0 := by omega
-  have h4 : (8 : ℤ).natAbs = 8 := rfl
-  have hN : D.natAbs = 8 * k.natAbs := by rw [hDk, Int.natAbs_mul, h4]
-  have hN1 : D.natAbs ≠ 1 := by omega
-  by_cases hn0 : n = 0
-  · subst hn0
-    have hL : kroneckerSym D 0 = 0 := by simp [kroneckerSym, hN1]
-    have hchi0 : ZMod.χ₈' (((0 : ℕ)) : ZMod 8) = 0 := by decide
-    rw [hL, hchi0, zero_mul]
-  · rcases Nat.even_or_odd n with heven | hodd
-    · obtain ⟨e, t, ht2, hnt⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn0 2 (by decide)
-      have htodd : Odd t :=
-        Nat.not_even_iff_odd.mp (fun hev => ht2 (even_iff_two_dvd.mp hev))
-      have he : e ≠ 0 := by
-        intro h
-        subst h
-        simp only [pow_zero, one_mul] at hnt
-        have hevt : Even t := hnt ▸ heven
-        exact (Nat.not_even_iff_odd.mpr htodd) hevt
-      have hL : kroneckerSym D n = 0 := by
-        rw [hnt, kroneckerSym_mul D hDne (2 ^ e) t,
-          kroneckerSym_pow_two D hDne, hc0, zero_pow he, zero_mul]
-      have hR : ZMod.χ₈' ((n : ℕ) : ZMod 8) * jacobiSym (n : ℤ) k.natAbs = 0 := by
-        rw [chi8'_eq_zero_of_even n heven, zero_mul]
-      rw [hL, hR]
-    · have hJ : kroneckerSym D n = jacobiSym D n :=
-        kroneckerSym_eq_jacobiSym_of_odd D n hodd
-      have hD8 : jacobiSym D n = jacobiSym (8 : ℤ) n * jacobiSym k n := by
-        conv_lhs => rw [hDk]
-        rw [jacobiSym.mul_left]
-      rw [hJ, hD8, jay8_eq n hodd, jacobi_of_three_mod_four k hk4 n hodd,
-        bridge_chi8']
-      ring
+  rcases Nat.even_or_odd n with heven | hodd
+  · rw [kroneckerSym_eq_zero_of_even D hD2 n heven, chi8'_eq_zero_of_even n heven, zero_mul]
+  · have hJ : kroneckerSym D n = jacobiSym D n :=
+      kroneckerSym_eq_jacobiSym_of_odd D n hodd
+    have hD8 : jacobiSym D n = jacobiSym (8 : ℤ) n * jacobiSym k n := by
+      conv_lhs => rw [hDk]
+      rw [jacobiSym.mul_left]
+    rw [hJ, hD8, jay8_eq n hodd, jacobi_of_three_mod_four k hk4 n hodd,
+      bridge_chi8']
+    ring
 
 private theorem chi4_zero_iff (n : ℕ) :
     ZMod.χ₄ ((n : ℕ) : ZMod 4) = 0 ↔ ¬ Nat.Coprime n 4 := by
-  rw [ZMod.χ₄_nat_eq_if_mod_four]
-  by_cases h2 : n % 2 = 0
-  · rw [ite_eq_left h2]
-    have hev : Even n := Nat.even_iff.mpr h2
-    have hnc : ¬ Nat.Coprime n 4 := by
-      rw [coprime_four_iff_odd n]
-      exact fun ho => (Nat.not_even_iff_odd.mpr ho) hev
-    exact iff_of_true rfl hnc
-  · have hodd : Odd n := by rw [Nat.odd_iff]; omega
-    have hcop : Nat.Coprime n 4 := Iff.mpr (coprime_four_iff_odd n) hodd
-    rw [ite_eq_right h2]
-    by_cases h4 : n % 4 = 1
-    · rw [ite_eq_left h4]
-      exact iff_of_false one_ne_zero (not_not.mpr hcop)
-    · rw [ite_eq_right h4]
-      exact iff_of_false (by decide) (not_not.mpr hcop)
+  rw [MulChar.apply_eq_zero_iff, ZMod.isUnit_iff_coprime]
 
 private theorem chi8_zero_iff (n : ℕ) :
     ZMod.χ₈ ((n : ℕ) : ZMod 8) = 0 ↔ ¬ Nat.Coprime n 8 := by
-  rw [ZMod.χ₈_nat_eq_if_mod_eight]
-  by_cases h2 : n % 2 = 0
-  · rw [ite_eq_left h2]
-    have hev : Even n := Nat.even_iff.mpr h2
-    have hnc : ¬ Nat.Coprime n 8 := by
-      rw [coprime_eight_iff_odd n]
-      exact fun ho => (Nat.not_even_iff_odd.mpr ho) hev
-    exact iff_of_true rfl hnc
-  · have hodd : Odd n := by rw [Nat.odd_iff]; omega
-    have hcop : Nat.Coprime n 8 := Iff.mpr (coprime_eight_iff_odd n) hodd
-    rw [ite_eq_right h2]
-    by_cases h8 : n % 8 = 1 ∨ n % 8 = 7
-    · rw [ite_eq_left h8]
-      exact iff_of_false one_ne_zero (not_not.mpr hcop)
-    · rw [ite_eq_right h8]
-      exact iff_of_false (by decide) (not_not.mpr hcop)
+  rw [MulChar.apply_eq_zero_iff, ZMod.isUnit_iff_coprime]
 
 private theorem chi8'_zero_iff (n : ℕ) :
     ZMod.χ₈' ((n : ℕ) : ZMod 8) = 0 ↔ ¬ Nat.Coprime n 8 := by
-  rw [ZMod.χ₈'_nat_eq_if_mod_eight]
-  by_cases h2 : n % 2 = 0
-  · rw [ite_eq_left h2]
-    have hev : Even n := Nat.even_iff.mpr h2
-    have hnc : ¬ Nat.Coprime n 8 := by
-      rw [coprime_eight_iff_odd n]
-      exact fun ho => (Nat.not_even_iff_odd.mpr ho) hev
-    exact iff_of_true rfl hnc
-  · have hodd : Odd n := by rw [Nat.odd_iff]; omega
-    have hcop : Nat.Coprime n 8 := Iff.mpr (coprime_eight_iff_odd n) hodd
-    rw [ite_eq_right h2]
-    by_cases h8 : n % 8 = 1 ∨ n % 8 = 3
-    · rw [ite_eq_left h8]
-      exact iff_of_false one_ne_zero (not_not.mpr hcop)
-    · rw [ite_eq_right h8]
-      exact iff_of_false (by decide) (not_not.mpr hcop)
+  rw [MulChar.apply_eq_zero_iff, ZMod.isUnit_iff_coprime]
 
 private theorem per_zero_of_factored (N tw M : ℕ) (hN : N ≠ 0) (htwM : N = tw * M)
     (E F : ℕ → ℤ)
@@ -480,64 +326,58 @@ private theorem existsUnique_of_kroneckerProps (N : ℕ) (hN : N ≠ 0) (F : ℕ
     have ea : ((a.val : ℕ) : ZMod N) = a := ZMod.natCast_zmod_val a
     rw [← ea, e1, e2, e3]
 
+/-- Let `D ≠ -1` with `|D| = tw * M`, where `tw ≠ 0` and `M ≠ 0`. Suppose that
+`kroneckerSym D n = E n * jacobiSym n M` for every natural `n`, where `E : ZMod tw → ℤ`
+satisfies `E n = 0` exactly when `n` is not coprime to `tw`. Then there is a unique Dirichlet
+character modulo `|D|` that agrees with `kroneckerSym D` at every natural `n`. -/
+private theorem existsUnique_of_factored (D : ℤ) (hDne : D ≠ -1) (tw M : ℕ) (htw : tw ≠ 0)
+    (hM0 : M ≠ 0) (hN : D.natAbs = tw * M) (E : ZMod tw → ℤ)
+    (hF : ∀ n : ℕ, kroneckerSym D n = E (n : ZMod tw) * jacobiSym (n : ℤ) M)
+    (hEzero : ∀ n : ℕ, E (n : ZMod tw) = 0 ↔ ¬ Nat.Coprime n tw) :
+    ∃! χ : DirichletCharacter ℤ D.natAbs,
+      ∀ n : ℕ, χ (n : ZMod D.natAbs) = kroneckerSym D n := by
+  have hN0 : D.natAbs ≠ 0 := by rw [hN]; exact mul_ne_zero htw hM0
+  have h1 : kroneckerSym D 1 = 1 := kroneckerSym_one D
+  have hmul : ∀ m n : ℕ,
+      kroneckerSym D (m * n) = kroneckerSym D m * kroneckerSym D n :=
+    kroneckerSym_mul D hDne
+  have hEper : ∀ a b : ℕ, (a : ZMod tw) = (b : ZMod tw) → E a = E b := by
+    intro a b h
+    rw [h]
+  obtain ⟨hper, hzero⟩ := per_zero_of_factored D.natAbs tw M hN0 hN
+    (fun n => E (n : ZMod tw)) (kroneckerSym D) hF hEper hEzero hM0
+  exact existsUnique_of_kroneckerProps D.natAbs hN0 (kroneckerSym D) h1 hmul hper hzero
+
 private theorem caseA_final (D : ℤ) (hD4 : D % 4 = 1) :
     ∃! χ : DirichletCharacter ℤ D.natAbs,
       ∀ n : ℕ, χ (n : ZMod D.natAbs) = kroneckerSym D n := by
   have hDne : D ≠ -1 := by omega
   have hD0 : D ≠ 0 := by intro h; rw [h] at hD4; simp at hD4
   have hN0 : D.natAbs ≠ 0 := by omega
-  have h1 : kroneckerSym D 1 = 1 := kroneckerSym_one D
-  have hmul : ∀ m n : ℕ,
-      kroneckerSym D (m * n) = kroneckerSym D m * kroneckerSym D n :=
-    kroneckerSym_mul D hDne
   have hF : ∀ n : ℕ,
-      kroneckerSym D n = (fun _ => (1 : ℤ)) n * jacobiSym (n : ℤ) D.natAbs := by
+      kroneckerSym D n = (fun _ => (1 : ℤ)) (n : ZMod 1) * jacobiSym (n : ℤ) D.natAbs := by
     intro n
     change kroneckerSym D n = 1 * _
     rw [one_mul]
     exact caseA_identity D hD4 n
-  have hEper : ∀ a b : ℕ, (a : ZMod 1) = (b : ZMod 1) →
-      (fun _ => (1 : ℤ)) a = (fun _ => (1 : ℤ)) b :=
-    fun _ _ _ => rfl
-  have hEzero : ∀ n : ℕ, (fun _ => (1 : ℤ)) n = 0 ↔ ¬ Nat.Coprime n 1 := by
+  have hEzero : ∀ n : ℕ, (fun _ => (1 : ℤ)) (n : ZMod 1) = 0 ↔ ¬ Nat.Coprime n 1 := by
     intro n
     change (1 : ℤ) = 0 ↔ _
     exact iff_of_false one_ne_zero (not_not.mpr (Nat.coprime_one_right n))
   have htwM : D.natAbs = 1 * D.natAbs := (one_mul _).symm
-  obtain ⟨hper, hzero⟩ := per_zero_of_factored D.natAbs 1 D.natAbs hN0 htwM
-    (fun _ => (1 : ℤ)) (kroneckerSym D) hF hEper hEzero hN0
-  exact existsUnique_of_kroneckerProps D.natAbs hN0 (kroneckerSym D) h1 hmul hper hzero
+  exact existsUnique_of_factored D hDne 1 D.natAbs one_ne_zero hN0 htwM
+    (fun _ => (1 : ℤ)) hF hEzero
 
 private theorem caseB1_final (D m : ℤ) (hDm : D = 4 * m) (hm4 : m % 4 = 3) :
     ∃! χ : DirichletCharacter ℤ D.natAbs,
       ∀ n : ℕ, χ (n : ZMod D.natAbs) = kroneckerSym D n := by
   have hDne : D ≠ -1 := by omega
   have hm0 : m ≠ 0 := by intro h; rw [h] at hm4; simp at hm4
-  have hD0 : D ≠ 0 := by rw [hDm]; exact mul_ne_zero (by decide) hm0
-  have hN0 : D.natAbs ≠ 0 := by omega
   have hM0 : m.natAbs ≠ 0 := by omega
   have h4 : (4 : ℤ).natAbs = 4 := rfl
   have hN : D.natAbs = 4 * m.natAbs := by rw [hDm, Int.natAbs_mul, h4]
-  have h1 : kroneckerSym D 1 = 1 := kroneckerSym_one D
-  have hmul : ∀ m' n : ℕ,
-      kroneckerSym D (m' * n) = kroneckerSym D m' * kroneckerSym D n :=
-    kroneckerSym_mul D hDne
-  have hF : ∀ n : ℕ, kroneckerSym D n =
-      (fun n => ZMod.χ₄ ((n : ℕ) : ZMod 4)) n * jacobiSym (n : ℤ) m.natAbs :=
-    caseB1_identity D m hDm hm4
-  have hEper : ∀ a b : ℕ, (a : ZMod 4) = (b : ZMod 4) →
-      (fun n => ZMod.χ₄ ((n : ℕ) : ZMod 4)) a
-        = (fun n => ZMod.χ₄ ((n : ℕ) : ZMod 4)) b := by
-    intro a b h
-    change ZMod.χ₄ _ = ZMod.χ₄ _
-    rw [h]
-  have hEzero : ∀ n : ℕ, (fun n => ZMod.χ₄ ((n : ℕ) : ZMod 4)) n = 0 ↔ ¬ Nat.Coprime n 4 := by
-    intro n
-    change ZMod.χ₄ _ = 0 ↔ _
-    exact chi4_zero_iff n
-  obtain ⟨hper, hzero⟩ := per_zero_of_factored D.natAbs 4 m.natAbs hN0 hN
-    (fun n => ZMod.χ₄ ((n : ℕ) : ZMod 4)) (kroneckerSym D) hF hEper hEzero hM0
-  exact existsUnique_of_kroneckerProps D.natAbs hN0 (kroneckerSym D) h1 hmul hper hzero
+  exact existsUnique_of_factored D hDne 4 m.natAbs four_ne_zero hM0 hN ZMod.χ₄
+    (caseB1_identity D m hDm hm4) chi4_zero_iff
 
 private theorem caseB2a_final (D k : ℤ) (hDk : D = 8 * k) (hk4 : k % 4 = 1) :
     ∃! χ : DirichletCharacter ℤ D.natAbs,
@@ -547,31 +387,11 @@ private theorem caseB2a_final (D k : ℤ) (hDk : D = 8 * k) (hk4 : k % 4 = 1) :
     intro h
     rw [h] at hk4
     simp at hk4
-  have hD0 : D ≠ 0 := by rw [hDk]; exact mul_ne_zero (by decide) hk0
-  have hN0 : D.natAbs ≠ 0 := by omega
   have hK0 : k.natAbs ≠ 0 := by omega
   have h4 : (8 : ℤ).natAbs = 8 := rfl
   have hN : D.natAbs = 8 * k.natAbs := by rw [hDk, Int.natAbs_mul, h4]
-  have h1 : kroneckerSym D 1 = 1 := kroneckerSym_one D
-  have hmul : ∀ m' n : ℕ,
-      kroneckerSym D (m' * n) = kroneckerSym D m' * kroneckerSym D n :=
-    kroneckerSym_mul D hDne
-  have hF : ∀ n : ℕ, kroneckerSym D n =
-      (fun n => ZMod.χ₈ ((n : ℕ) : ZMod 8)) n * jacobiSym (n : ℤ) k.natAbs :=
-    caseB2a_identity D k hDk hk4
-  have hEper : ∀ a b : ℕ, (a : ZMod 8) = (b : ZMod 8) →
-      (fun n => ZMod.χ₈ ((n : ℕ) : ZMod 8)) a
-        = (fun n => ZMod.χ₈ ((n : ℕ) : ZMod 8)) b := by
-    intro a b h
-    change ZMod.χ₈ _ = ZMod.χ₈ _
-    rw [h]
-  have hEzero : ∀ n : ℕ, (fun n => ZMod.χ₈ ((n : ℕ) : ZMod 8)) n = 0 ↔ ¬ Nat.Coprime n 8 := by
-    intro n
-    change ZMod.χ₈ _ = 0 ↔ _
-    exact chi8_zero_iff n
-  obtain ⟨hper, hzero⟩ := per_zero_of_factored D.natAbs 8 k.natAbs hN0 hN
-    (fun n => ZMod.χ₈ ((n : ℕ) : ZMod 8)) (kroneckerSym D) hF hEper hEzero hK0
-  exact existsUnique_of_kroneckerProps D.natAbs hN0 (kroneckerSym D) h1 hmul hper hzero
+  exact existsUnique_of_factored D hDne 8 k.natAbs (by norm_num) hK0 hN ZMod.χ₈
+    (caseB2a_identity D k hDk hk4) chi8_zero_iff
 
 private theorem caseB2b_final (D k : ℤ) (hDk : D = 8 * k) (hk4 : k % 4 = 3) :
     ∃! χ : DirichletCharacter ℤ D.natAbs,
@@ -581,31 +401,11 @@ private theorem caseB2b_final (D k : ℤ) (hDk : D = 8 * k) (hk4 : k % 4 = 3) :
     intro h
     rw [h] at hk4
     simp at hk4
-  have hD0 : D ≠ 0 := by rw [hDk]; exact mul_ne_zero (by decide) hk0
-  have hN0 : D.natAbs ≠ 0 := by omega
   have hK0 : k.natAbs ≠ 0 := by omega
   have h4 : (8 : ℤ).natAbs = 8 := rfl
   have hN : D.natAbs = 8 * k.natAbs := by rw [hDk, Int.natAbs_mul, h4]
-  have h1 : kroneckerSym D 1 = 1 := kroneckerSym_one D
-  have hmul : ∀ m' n : ℕ,
-      kroneckerSym D (m' * n) = kroneckerSym D m' * kroneckerSym D n :=
-    kroneckerSym_mul D hDne
-  have hF : ∀ n : ℕ, kroneckerSym D n =
-      (fun n => ZMod.χ₈' ((n : ℕ) : ZMod 8)) n * jacobiSym (n : ℤ) k.natAbs :=
-    caseB2b_identity D k hDk hk4
-  have hEper : ∀ a b : ℕ, (a : ZMod 8) = (b : ZMod 8) →
-      (fun n => ZMod.χ₈' ((n : ℕ) : ZMod 8)) a
-        = (fun n => ZMod.χ₈' ((n : ℕ) : ZMod 8)) b := by
-    intro a b h
-    change ZMod.χ₈' _ = ZMod.χ₈' _
-    rw [h]
-  have hEzero : ∀ n : ℕ, (fun n => ZMod.χ₈' ((n : ℕ) : ZMod 8)) n = 0 ↔ ¬ Nat.Coprime n 8 := by
-    intro n
-    change ZMod.χ₈' _ = 0 ↔ _
-    exact chi8'_zero_iff n
-  obtain ⟨hper, hzero⟩ := per_zero_of_factored D.natAbs 8 k.natAbs hN0 hN
-    (fun n => ZMod.χ₈' ((n : ℕ) : ZMod 8)) (kroneckerSym D) hF hEper hEzero hK0
-  exact existsUnique_of_kroneckerProps D.natAbs hN0 (kroneckerSym D) h1 hmul hper hzero
+  exact existsUnique_of_factored D hDne 8 k.natAbs (by norm_num) hK0 hN ZMod.χ₈'
+    (caseB2b_identity D k hDk hk4) chi8'_zero_iff
 
 /-- **Quadratic Dirichlet character of a fundamental discriminant.** Let $D$ be a fundamental
 discriminant. Then there is a unique integer-valued Dirichlet character $\chi$ modulo $|D|$ such

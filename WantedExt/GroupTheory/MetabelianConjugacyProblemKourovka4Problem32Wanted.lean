@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.MetabelianConjugacyProblemKourovka4Problem32Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.32 (M. I.
-Kargapolov). UnsolvedMath record UM-00700240 (`KOU-4.32`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700240 (`KOU-4.32`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The problem is read as the solvability of the conjugacy problem in finitely generated metabelian
 groups, the setting of Noskov's paper. A finitely generated metabelian group is finitely presented

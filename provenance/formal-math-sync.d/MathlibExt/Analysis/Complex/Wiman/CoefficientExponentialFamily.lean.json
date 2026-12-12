@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/Wiman/CoefficientExponentialFamily.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9c334252348c21d605f3b660e3f8b0835466e85b24c602f2e0b3d3aa3d543a69", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "29d8d50e673c4b83c272c9906e00396f95e2abee9d4945b50732f897380b9645"}
-  ]
-}

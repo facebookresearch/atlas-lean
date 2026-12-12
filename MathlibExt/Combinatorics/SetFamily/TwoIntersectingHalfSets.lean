@@ -28,7 +28,7 @@ gives a larger family. Applying the same argument to complements in reverse orde
 all sets meeting the first half in exactly half their elements.
 
 Source: T. F. Bloom, Erdős Problems, Problem #83, https://www.erdosproblems.com/83 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006715 (`EP-83`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006715 (`EP-83`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The bound is stated without division or truncated subtraction as `2 |F| + C(2n, n)² ≤ C(4n, 2n)`
 (`C(4n, 2n) - C(2n, n)²` is even). It is attained by the `2n`-sets with at least `n + 1` elements in

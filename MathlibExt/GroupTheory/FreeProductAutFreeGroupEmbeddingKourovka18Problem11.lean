@@ -30,7 +30,7 @@ makes its image detect every nonempty reduced word in the subgroup free product.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.11 (V. G. Bardakov). UnsolvedMath record
-UM-00701440 (`KOU-18.11`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701440 (`KOU-18.11`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Aut(Fₙ) = MulAut (FreeGroup (Fin n))` and the free product is Mathlib's `Monoid.Coprod`; no
 finiteness assumption is made on `G` and `H`.
@@ -311,8 +311,8 @@ private def ambientBasis (n : ℕ) :
   (FreeGroupBasis.coprodI parts).map (twoCoprod _ _).symm
 
 /--
-**Free products of subgroups of $\mathrm{Aut}(F_n)$ embed in some $\mathrm{Aut}(F_m)$.** For
-every natural number $n \ge 2$ and all subgroups $G$ and $H$ of the automorphism group
+**Bardakov's question on free products in $\mathrm{Aut}(F_n)$ (Kourovka 18.11), as a statement.**
+For every natural number $n \ge 2$ and all subgroups $G$ and $H$ of the automorphism group
 $\mathrm{Aut}(F_n)$ of the free group $F_n$ of rank $n$, there are a natural number $m$ and an
 injective group homomorphism from the free product $G \ast H$ to $\mathrm{Aut}(F_m)$.
 

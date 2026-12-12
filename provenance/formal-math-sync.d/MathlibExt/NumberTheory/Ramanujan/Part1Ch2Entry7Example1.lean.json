@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch2Entry7Example1.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1593a50b010e704a548bb46e55856fb162f815b2fc6ce61fa1cc8d2a20b440b2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "66b2a65cc322f9455996558588731b9a2ae4f2a3", "upstream_sha256": "783b2a31695e3961a0b4db24f88ea1db33b4ee8fd7c4f8218673b872353390e4"}
-  ]
-}

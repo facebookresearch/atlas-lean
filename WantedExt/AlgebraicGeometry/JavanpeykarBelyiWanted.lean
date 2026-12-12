@@ -119,9 +119,9 @@ public theorem_wanted javanpeykar_faltingsHeight_bound (K : Type u) [Field K] [N
     [GeometricallyIrreducible C.hom]
     (hB : ∃ d, HasBelyiMapOfDegree (overAlgebraicClosure K C) d)
     (J : AbelianScheme (Spec (CommRingCat.of K))) :
-    Nonempty (J.model ≅ ❰Jacobian❱ C) → 1 ≤ ❰genus❱ C →
-    -(❰genus❱ C : ℝ) * Real.log (2 * Real.pi) ≤ ❰faltingsHeight❱ K J ∧
+    Nonempty (J.model ≅ ❰Jacobian❱ C) → 1 ≤ genus C →
+    -(genus C : ℝ) * Real.log (2 * Real.pi) ≤ ❰faltingsHeight❱ K J ∧
       ❰faltingsHeight❱ K J ≤
-        13 * 10 ^ 6 * (❰genus❱ C : ℝ) * (belyiDegree (overAlgebraicClosure K C) : ℝ) ^ 5
+        13 * 10 ^ 6 * (genus C : ℝ) * (belyiDegree (overAlgebraicClosure K C) : ℝ) ^ 5
 
 end WantedExt.AlgebraicGeometry.JavanpeykarBelyi

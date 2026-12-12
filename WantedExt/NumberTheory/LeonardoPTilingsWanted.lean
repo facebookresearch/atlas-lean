@@ -43,7 +43,16 @@ public import MathlibExt.NumberTheory.LucasLeonardoPFromLucas
 public import MathlibExt.NumberTheory.LucasLeonardoPIdentity
 public import MathlibExt.NumberTheory.LucasLeonardoPPrefixSum
 public import MathlibExt.NumberTheory.LucasLeonardoPStrideSum
-public import WantedExt.NumberTheory.LeonardoPWanted
+public import MathlibExt.NumberTheory.LeonardoPAuxiliaryRelation
+public import MathlibExt.NumberTheory.LeonardoPAuxiliaryConvolution
+public import MathlibExt.NumberTheory.LeonardoPAuxiliarySums
+public import MathlibExt.NumberTheory.LeonardoP
+public import MathlibExt.NumberTheory.LeonardoPFibonacciSum
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Order.Interval.Finset.Nat
+public import MathlibExt.NumberTheory.LeonardoPCompanionQPowApply
+public import MathlibExt.NumberTheory.LeonardoPLeonardoPKHonsberger
+public import MathlibExt.NumberTheory.LeonardoPStrideSum
 public import MathlibExt.NumberTheory.LeonardoPTilingsCardLeonardoPTilings
 public import MathlibExt.NumberTheory.LucasLeonardoPHyperIncomplete
 public import MathlibExt.NumberTheory.LucasLeonardoBraceletCount

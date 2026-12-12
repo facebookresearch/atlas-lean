@@ -672,17 +672,28 @@ private theorem split_shift {ℓ m r : ℕ} (hr1 : ℓ + 1 ∉ zeckendorf r)
       dsimp [d] at *
       omega
 
+/-- Let `l` be a Zeckendorf representation, and let `p` and `q` be decidable predicates on
+indices. If every index of `l` satisfies `p` or `q`, and every index of `l` satisfying `p` is at
+least two more than every index of `l` satisfying `q`, then `l` is its `p`-part followed by its
+`q`-part. -/
+private theorem rep_filter_append {l : List ℕ} (hl : l.IsZeckendorfRep) {p q : ℕ → Prop}
+    [DecidablePred p] [DecidablePred q] (hcov : ∀ i ∈ l, p i ∨ q i)
+    (hsep : ∀ i ∈ l, ∀ j ∈ l, p i → q j → j + 2 ≤ i) :
+    l.filter (fun i => decide (p i)) ++ l.filter (fun i => decide (q i)) = l := by
+  refine rep_ext (rep_append (rep_filter hl _) (rep_filter hl _) fun i hi j hj => ?_) hl
+    fun i => ?_
+  · simp only [List.mem_filter, decide_eq_true_eq] at hi hj
+    exact hsep i hi.1 j hj.1 hi.2 hj.2
+  · simp only [List.mem_append, List.mem_filter, decide_eq_true_eq]
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
+    · intro h
+      exact (hcov i h).imp (And.intro h) (And.intro h)
+
 private theorem split_input {v d : ℕ} (hzero : ∀ i, d ≤ i → i < d + 4 → i ∉ zeckendorf v) :
-    highPart v d ++ ((zeckendorf v).filter (· < d)) = zeckendorf v := by
-  have hv := isZeckendorfRep_zeckendorf v
-  apply rep_ext (rep_append (rep_filter hv _) (rep_filter hv _) ?_) hv
-  · intro i
-    simp only [List.mem_append, List.mem_filter, decide_eq_true_eq]
-    grind only
-  · intro i hi j hj
-    have hi' : d + 4 ≤ i := of_decide_eq_true (List.mem_filter.mp hi).2
-    have hj' : j < d := of_decide_eq_true (List.mem_filter.mp hj).2
-    omega
+    highPart v d ++ ((zeckendorf v).filter (· < d)) = zeckendorf v :=
+  rep_filter_append (isZeckendorfRep_zeckendorf v) (fun i hi => by grind only)
+    (fun i _ j _ hi hj => by omega)
 
 private theorem upper_digits {l : List ℕ} (hl : l.IsZeckendorfRep) {d u : ℕ}
     (hb : ∀ i ∈ l, d + 4 ≤ i) (hu : u < fib (d + 3)) {k : ℕ} (hk : d + 3 ≤ k) :
@@ -838,23 +849,8 @@ private theorem low_add {v r ℓ : ℕ} (hℓ : 4 ≤ ℓ)
   let hv := (Nat.zeckendorf v).filter (ℓ + 2 ≤ ·)
   have hlvrep : lv.IsZeckendorfRep := rep_filter hvrep _
   have hhvrep : hv.IsZeckendorfRep := rep_filter hvrep _
-  have hsplit : hv ++ lv = Nat.zeckendorf v := by
-    refine rep_ext (rep_append hhvrep hlvrep fun a ha b hb => ?_) hvrep ?_
-    · have ha' : ℓ + 2 ≤ a := of_decide_eq_true (List.mem_filter.mp ha).2
-      have hb' : b < ℓ := of_decide_eq_true (List.mem_filter.mp hb).2
-      omega
-    · intro i
-      constructor
-      · intro h
-        rcases List.mem_append.mp h with h | h
-        · exact (List.mem_filter.mp h).1
-        · exact (List.mem_filter.mp h).1
-      · intro h
-        rcases hlow i h with hlt | hge'
-        · exact List.mem_append.mpr (Or.inr
-            (List.mem_filter.mpr ⟨h, by simp only [decide_eq_true_eq]; exact hlt⟩))
-        · exact List.mem_append.mpr (Or.inl
-            (List.mem_filter.mpr ⟨h, by simp only [decide_eq_true_eq]; exact hge'⟩))
+  have hsplit : hv ++ lv = Nat.zeckendorf v :=
+    rep_filter_append hvrep (fun i hi => (hlow i hi).symm) (fun a _ b _ ha hb => by omega)
   have hval : value hv + value lv = v := by
     have h := congrArg value hsplit
     simpa only [value, List.map_append, List.sum_append, sum_zeckendorf_fib] using h
@@ -880,6 +876,15 @@ private theorem low_add {v r ℓ : ℕ} (hℓ : 4 ≤ ℓ)
     omega
   rw [hvr, ← hval]
   exact hjoinR.trans hjoinV.symm
+
+/-- Let `x` be Zeckendorf-adic and `k + r < N`, and let `v` be the value of the digits of `x`
+at indices below `N`. Then digit `k` of `T^r(x)` is digit `k` of the natural number `v + r`. -/
+private theorem iterate_eq_digits {x : ℕ → Bool} (hx : x ∈ zeckAdic) (N r k : ℕ)
+    (h : k + r < N) : zeckOdometer^[r] x k = zeckAdicOfNat (value (digits x N) + r) k := by
+  rw [← ofNat_iterate]
+  refine iterate_local r k fun i hi => ?_
+  rw [zeckAdicOfNat_sum_fib (digits_rep hx N)]
+  exact Bool.eq_iff_iff.mpr (by simp [mem_digits, show i < N by omega])
 
 end zeckOdometer_stopping_block
 
@@ -924,15 +929,9 @@ public theorem zeckOdometer_stopping_block {x : ℕ → Bool} (hx : x ∈ zeckAd
   intro k
   let N := k + r + rt + S + 1
   let v := value (digits x N)
-  have hrep := digits_rep hx N
-  have hpre (i : ℕ) (hi : i < N) : zeckAdicOfNat v i = x i := by
-    change zeckAdicOfNat (value (digits x N)) i = x i
-    rw [zeckAdicOfNat_sum_fib hrep]
-    apply Bool.eq_iff_iff.mpr
-    simp [mem_digits, hi]
   have hzero (i : ℕ) (hi : d ≤ i) (hi' : i < d + 4) : i ∉ Nat.zeckendorf v := by
     change i ∉ Nat.zeckendorf (value (digits x N))
-    rw [Nat.zeckendorf_sum_fib hrep, mem_digits]
+    rw [Nat.zeckendorf_sum_fib (digits_rep hx N), mem_digits]
     have he : i = d ∨ i = d + 1 ∨ i = d + 2 ∨ i = d + 3 := by omega
     have hz := hx0 i (by rcases he with rfl | rfl | rfl | rfl <;> simp [d, Nat.add_assoc])
     simp [hz]
@@ -941,11 +940,11 @@ public theorem zeckOdometer_stopping_block {x : ℕ → Bool} (hx : x ∈ zeckAd
     zeckAdicOfNat (v + (rt + value (block ℓ (m + 2)))) j = zeckAdicOfNat (v + rt) j ∧
     zeckAdicOfNat (v + rt) j = zeckAdicOfNat v j) ∧ _ at hf
   rw [← hS] at hf
-  have hit (a : ℕ) (ha : k + a < N) : zeckOdometer^[a] x k = zeckAdicOfNat (v + a) k := by
-    rw [← ofNat_iterate]
-    exact iterate_local a k fun i hi => (hpre i (by omega)).symm
-  rw [hit (rt + S) (by dsimp [N]; omega), hit rt (by dsimp [N]; omega),
-    hit r (by dsimp [N]; omega), ← hpre k (by dsimp [N]; omega)]
+  have hk : x k = zeckAdicOfNat v k := by
+    simpa using iterate_eq_digits hx N 0 k (by dsimp [N]; omega)
+  rw [iterate_eq_digits hx N (rt + S) k (by dsimp [N]; omega),
+    iterate_eq_digits hx N rt k (by dsimp [N]; omega),
+    iterate_eq_digits hx N r k (by dsimp [N]; omega), hk]
   exact ⟨hf.1 k, hf.2 k⟩
 
 open zeckOdometer_stopping_block in
@@ -1061,27 +1060,14 @@ public theorem zeckOdometer_iterate_low_digits {x : ℕ → Bool} (hx : x ∈ ze
   have hℓ4 : 4 ≤ ℓ := by omega
   let N := n + r + ℓ + 3
   let v := value (digits x N)
-  have hrep := digits_rep hx N
-  have hpre (i : ℕ) (hi : i < N) : zeckAdicOfNat v i = x i := by
-    change zeckAdicOfNat (value (digits x N)) i = x i
-    rw [zeckAdicOfNat_sum_fib hrep]
-    apply Bool.eq_iff_iff.mpr
-    simp [mem_digits, hi]
-  have hℓ0 : ℓ ∉ Nat.zeckendorf v := by
-    have h := hpre ℓ (by dsimp [N]; omega)
-    rw [hx0] at h
-    exact of_decide_eq_false h
-  have hℓ1 : ℓ + 1 ∉ Nat.zeckendorf v := by
-    have h := hpre (ℓ + 1) (by dsimp [N]; omega)
-    rw [hx1] at h
-    exact of_decide_eq_false h
-  have hpre' : ∀ i ≤ n + r, x i = zeckAdicOfNat v i :=
-    fun i hi => (hpre i (by dsimp [N]; omega)).symm
-  calc zeckOdometer^[r] x n = zeckOdometer^[r] (zeckAdicOfNat v) n :=
-        iterate_local r n hpre'
-    _ = zeckAdicOfNat (v + r) n := by rw [ofNat_iterate]
-    _ = zeckAdicOfNat v n := low_add hℓ4 hℓ0 hℓ1 hr (by omega)
-    _ = x n := hpre n (by dsimp [N]; omega)
+  have hzero (i : ℕ) (hi : x i = false) : i ∉ Nat.zeckendorf v := by
+    change i ∉ Nat.zeckendorf (value (digits x N))
+    rw [Nat.zeckendorf_sum_fib (digits_rep hx N), mem_digits]
+    simp [hi]
+  calc zeckOdometer^[r] x n = zeckAdicOfNat (v + r) n :=
+        iterate_eq_digits hx N r n (by dsimp [N]; omega)
+    _ = zeckAdicOfNat v n := low_add hℓ4 (hzero ℓ hx0) (hzero (ℓ + 1) hx1) hr (by omega)
+    _ = x n := by simpa using (iterate_eq_digits hx N 0 n (by dsimp [N]; omega)).symm
 
 open zeckOdometer_stopping_block in
 /-- **The odometer adds on the natural numbers.** Let $T$ be the Zeckendorf odometer and, for
@@ -1116,18 +1102,12 @@ public theorem zeckOdometer_iterate_fib_eq_update {x : ℕ → Bool} (hx : x ∈
   have hhi' (i : ℕ) (h : i ∈ hi) : ℓ + 2 ≤ i := of_decide_eq_true (List.mem_filter.mp h).2
   have hlo' (i : ℕ) (h : i ∈ lo) : i + 2 ≤ ℓ := of_decide_eq_true (List.mem_filter.mp h).2
   have hpart : hi ++ lo = l := by
-    apply rep_ext (rep_append hhi hlo (fun i hi j hj =>
-      (hlo' j hj).trans (by have := hhi' i hi; omega))) hl
-    intro i
-    simp only [List.mem_append, List.mem_filter, decide_eq_true_eq]
-    constructor
-    · rintro (⟨h, _⟩ | ⟨h, _⟩) <;> exact h
-    · intro h
-      have hx' : x i = true := (mem_digits.mp h).2
-      have h₁ : i ≠ ℓ - 1 := fun e => by simp [e, hprev] at hx'
-      have h₂ : i ≠ ℓ := fun e => by simp [e, hmid] at hx'
-      have h₃ : i ≠ ℓ + 1 := fun e => by simp [e, hnext] at hx'
-      exact (show ℓ + 2 ≤ i ∨ i + 2 ≤ ℓ by omega).imp (And.intro h) (And.intro h)
+    refine rep_filter_append hl (fun i h => ?_) (fun a _ b _ ha hb => by omega)
+    have hx' : x i = true := (mem_digits.mp h).2
+    have h₁ : i ≠ ℓ - 1 := fun e => by simp [e, hprev] at hx'
+    have h₂ : i ≠ ℓ := fun e => by simp [e, hmid] at hx'
+    have h₃ : i ≠ ℓ + 1 := fun e => by simp [e, hnext] at hx'
+    omega
   have hrep : (hi ++ ℓ :: lo).IsZeckendorfRep :=
     rep_append hhi (rep_cons hℓ hlo hlo') (fun i hi j hj => by
       have hi' := hhi' i hi
@@ -1138,10 +1118,7 @@ public theorem zeckOdometer_iterate_fib_eq_update {x : ℕ → Bool} (hx : x ∈
   have hvalue : value (hi ++ ℓ :: lo) = value l + Nat.fib ℓ := by
     rw [← hpart]
     simp [value, add_assoc, add_comm]
-  have hprefix (i : ℕ) (h : i ≤ k + Nat.fib ℓ) : x i = zeckAdicOfNat (value l) i := by
-    rw [zeckAdicOfNat_sum_fib hl]
-    exact Bool.eq_iff_iff.mpr (by simp [mem_digits, n, show i < n by omega])
-  rw [iterate_local (Nat.fib ℓ) k hprefix, ofNat_iterate, ← hvalue, zeckAdicOfNat_sum_fib hrep]
+  rw [iterate_eq_digits hx n (Nat.fib ℓ) k (by omega), ← hvalue, zeckAdicOfNat_sum_fib hrep]
   by_cases he : k = ℓ
   · subst k
     simp

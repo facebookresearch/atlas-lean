@@ -309,6 +309,32 @@ private theorem lazyHyb_Q (G : S → S × S) (Q : ℕ) (A : R → OracleComp (Fi
   rw [Function.comp_apply, levelComp, run_reindex]
   rfl
 
+/-- Let `S`, `R` and `T` be finite nonempty types, let `ℓ` and `Q` be positive, let
+`G : S → S × S`, and let `A` be an oracle adversary with coins in `R`, queries in `Fin ℓ → Bool`,
+answers in `S` and Boolean output. Let `c : T → S × S`, `k : Fin Q → ℕ` and `e` an equivalence
+from `T` times the coins `(i, j, u, v, r)` of `ggmReduction G Q A` to `((i', j'), u', v', r')`
+times `T` such that, for every `(t, ω)`, on challenge `c t` and coins `ω` the reduction outputs
+what the lazy hybrid `(i', k j')` outputs on the coins `(u', v', r')` of `e (t, ω)`. Then the
+output distribution of the reduction on challenge `c t`, for uniform `t` and independent uniform
+coins of the reduction, equals the uniform average of `lazyHyb G Q A i (k j)` over `(i, j)`. -/
+private theorem bind_guess_ggmReduction_eq_bind_lazyHyb [NeZero ℓ] (G : S → S × S) (Q : ℕ)
+    [NeZero Q] (A : R → OracleComp (Fin ℓ → Bool) S Bool) {T : Type*} [Fintype T] [Nonempty T]
+    (c : T → S × S) (k : Fin Q → ℕ)
+    (e : T × (Fin ℓ × Fin Q × (Fin Q → S × S) × (Fin Q → S) × R) ≃
+      ((Fin ℓ × Fin Q) × (Fin Q → S × S) × (Fin Q → S) × R) × T)
+    (he : ∀ p, (ggmReduction G Q A).guess (c p.1) p.2 =
+      runLazy (tapeL G (k (e p).1.1.2) (e p).1.2.1 (e p).1.2.2.1) false 0 Table.empty
+        (levelComp G (e p).1.1.1 (A (e p).1.2.2.2))) :
+    ((U T).bind fun t => (U _).map ((ggmReduction G Q A).guess (c t))) =
+      (U (Fin ℓ × Fin Q)).bind fun ij => lazyHyb G Q A ij.1 (k ij.2) := by
+  let L : ((Fin ℓ × Fin Q) × (Fin Q → S × S) × (Fin Q → S) × R) → Bool := fun q =>
+    runLazy (tapeL G (k q.1.2) q.2.1 q.2.2.1) false 0 Table.empty (levelComp G q.1.1 (A q.2.2.2))
+  have hguess : (fun p : T × _ => (ggmReduction G Q A).guess (c p.1) p.2) =
+      (fun q => L q.1) ∘ e := funext he
+  rw [← uniformOfFintype_map_prod (fun p : T × _ => (ggmReduction G Q A).guess (c p.1) p.2),
+    hguess, map_equiv, uniformOfFintype_map_fst, uniformOfFintype_map_prod]
+  rfl
+
 /-- The real world of the PRG experiment against `ggmReduction` averages the lazy hybrids
 `(i, j)`. -/
 private theorem prgReal_ggmReduction [NeZero ℓ] (G : S → S × S) (Q : ℕ) [NeZero Q]
@@ -323,27 +349,15 @@ private theorem prgReal_ggmReduction [NeZero ℓ] (G : S → S × S) (Q : ℕ) [
         Function.update q.1.2.2.1 q.1.1.2 q.2, q.1.2.2.2)
       left_inv := fun p => by simp
       right_inv := fun q => by simp }
-  let L : ((Fin ℓ × Fin Q) × (Fin Q → S × S) × (Fin Q → S) × R) → Bool := fun q =>
-    runLazy (tapeL G q.1.2 q.2.1 q.2.2.1) false 0 Table.empty (levelComp G q.1.1 (A q.2.2.2))
-  have hguess : (fun p : S × (Fin ℓ × Fin Q × (Fin Q → S × S) × (Fin Q → S) × R) =>
-      (ggmReduction G Q A).guess (G p.1) p.2) = (fun q => L q.1) ∘ e := by
-    funext ⟨s, i, j, u, v, r⟩
-    simp only [ggmReduction, e, L, Function.comp_apply, Equiv.coe_fn_mk, levelComp]
-    congr 1
-    funext m
-    simp only [tapeL]
-    by_cases hm : m < j
-    · simp [hm, Fin.lt_def.mp hm]
-    · by_cases hmj : m = j
-      · subst hmj
-        simp
-      · simp [hm, hmj, Fin.lt_def.not.mp hm]
-  change ((U S).bind fun s => (U _).map ((ggmReduction G Q A).guess (G s))) = _
-  rw [← uniformOfFintype_map_prod
-      (fun p : S × (Fin ℓ × Fin Q × (Fin Q → S × S) × (Fin Q → S) × R) =>
-        (ggmReduction G Q A).guess (G p.1) p.2),
-    hguess, map_equiv, uniformOfFintype_map_fst, uniformOfFintype_map_prod]
-  rfl
+  refine bind_guess_ggmReduction_eq_bind_lazyHyb G Q A G (fun j => j) e ?_
+  rintro ⟨s, i, j, u, v, r⟩
+  simp only [ggmReduction, e, Equiv.coe_fn_mk, levelComp]
+  congr 1
+  funext m
+  simp only [tapeL]
+  rcases eq_or_ne m j with rfl | hmj
+  · simp
+  · simp [hmj]
 
 /-- The random world of the PRG experiment against `ggmReduction` averages the lazy hybrids
 `(i, j + 1)`. -/
@@ -359,33 +373,15 @@ private theorem prgRand_ggmReduction [NeZero ℓ] (G : S → S × S) (Q : ℕ) [
         Function.update q.1.2.1 q.1.1.2 q.2, q.1.2.2.1, q.1.2.2.2)
       left_inv := fun p => by simp
       right_inv := fun q => by simp }
-  let L : ((Fin ℓ × Fin Q) × (Fin Q → S × S) × (Fin Q → S) × R) → Bool := fun q =>
-    runLazy (tapeL G ((q.1.2 : ℕ) + 1) q.2.1 q.2.2.1) false 0 Table.empty
-      (levelComp G q.1.1 (A q.2.2.2))
-  have hguess : (fun p : (S × S) × (Fin ℓ × Fin Q × (Fin Q → S × S) × (Fin Q → S) × R) =>
-      (ggmReduction G Q A).guess p.1 p.2) = (fun q => L q.1) ∘ e := by
-    funext ⟨y, i, j, u, v, r⟩
-    simp only [ggmReduction, e, L, Function.comp_apply, Equiv.coe_fn_mk, levelComp]
-    congr 1
-    funext m
-    simp only [tapeL]
-    by_cases hm : m < j
-    · have hm' : (m : ℕ) < j + 1 := by have := Fin.lt_def.mp hm; omega
-      simp [hm, hm', Function.update_of_ne (ne_of_lt hm)]
-    · by_cases hmj : m = j
-      · subst hmj
-        simp
-      · have hm' : ¬ (m : ℕ) < j + 1 := by
-          have h1 := Fin.lt_def.not.mp hm
-          have h2 : (m : ℕ) ≠ j := fun h => hmj (Fin.ext h)
-          omega
-        simp [hm, hmj, hm']
-  change ((U (S × S)).bind fun y => (U _).map ((ggmReduction G Q A).guess y)) = _
-  rw [← uniformOfFintype_map_prod
-      (fun p : (S × S) × (Fin ℓ × Fin Q × (Fin Q → S × S) × (Fin Q → S) × R) =>
-        (ggmReduction G Q A).guess p.1 p.2),
-    hguess, map_equiv, uniformOfFintype_map_fst, uniformOfFintype_map_prod]
-  rfl
+  refine bind_guess_ggmReduction_eq_bind_lazyHyb G Q A id (fun j => (j : ℕ) + 1) e ?_
+  rintro ⟨y, i, j, u, v, r⟩
+  simp only [ggmReduction, e, Equiv.coe_fn_mk, levelComp]
+  congr 1
+  funext m
+  simp only [tapeL]
+  rcases eq_or_ne m j with rfl | hmj
+  · simp
+  · simp [hmj, hmj.le_iff_lt]
 
 /-- **The GGM construction: pseudorandom generators give pseudorandom functions.** Let $S$ and
 $R$ be finite nonempty sets, let $G : S \to S \times S$ be a length-doubling generator with
@@ -441,19 +437,18 @@ theorem prfAdvantage_ggm [NeZero ℓ] (G : S → S × S) (Q : ℕ) [NeZero Q]
           exact lt_irrefl _
         simp only [H, hk, ↓reduceDIte]
         exact eagerHyb_congr G A _ _ hiℓ.symm
-  have hunif : (U (Fin (ℓ * Q))) = (U (Fin ℓ × Fin Q)).map e :=
-    (Cslib.Probability.PMF.uniformOfFintype_map_equiv e).symm
+  have hbind : ∀ f : ℕ → PMF Bool,
+      ((U (Fin ℓ × Fin Q)).bind fun ij => f (e ij)) = (U (Fin (ℓ * Q))).bind fun k => f k := by
+    intro f
+    rw [← Cslib.Probability.PMF.uniformOfFintype_map_equiv e, PMF.bind_map]
+    rfl
   have hreal : PRG.prgReal G (ggmReduction G Q A) = (U (Fin (ℓ * Q))).bind fun k => H k := by
-    rw [prgReal_ggmReduction, hunif, PMF.bind_map]
-    congr 1
-    funext ij
-    exact (hH ij).symm
+    rw [prgReal_ggmReduction, ← hbind H]
+    simp only [hH]
   have hrand : PRG.prgRand (ggmReduction G Q A) =
       (U (Fin (ℓ * Q))).bind fun k => H (k + 1) := by
-    rw [prgRand_ggmReduction, hunif, PMF.bind_map]
-    congr 1
-    funext ij
-    exact (hH1 ij).symm
+    rw [prgRand_ggmReduction, ← hbind fun k => H (k + 1)]
+    simp only [hH1]
   have h0 : H 0 = PRF.prfReal (ggm G) A := by
     have hpos : 0 < ℓ * Q := Nat.mul_pos (NeZero.pos ℓ) (NeZero.pos Q)
     have h := hH (⟨0, NeZero.pos ℓ⟩, ⟨0, NeZero.pos Q⟩)

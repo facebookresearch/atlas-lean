@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Monad/CrossPowerTransport.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "84b0f7ae5e8214d23f3ae92d719c99dec8bbe21e7412d4cf3f9aacd78d42b157", "rationale": "Retain the finite monad-power comparison across an intertwining functor, object naturality, every unit-insertion law, original hypotheses and independent category worlds. Add the Atlas license notice and mathematical module/declaration documentation while retaining original author credit. Narrow the unused Coresolution import to Monad.Bar and remove the unused Limits open. Remove the unused generic threeCoordinateSquares wrapper and its overview claim; composition and reversal of such squares use native CommSq.vert_comp and CommSq.vert_inv. The surviving recursive monad-power construction and its maps are preserved.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a42b418dde838050e8db52fe309e1153687d5c9c829e0a0cc4051523737b007f"}
-  ]
-}

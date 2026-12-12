@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -40,61 +40,9 @@ open MeasureTheory Set Complex
 private theorem scaledGammaIntegral {a : ℂ} (ha : 0 < a.re) {r : ℝ} (hr : 0 < r) :
     ∫ t in Ioi (0 : ℝ), ((Real.exp (-(r * t)) : ℝ) : ℂ) * ((t : ℝ) : ℂ) ^ (a - 1)
       = ((r : ℝ) : ℂ) ^ (-a) * Complex.Gamma a := by
-  have hsub := integral_deriv_smul_comp_Ioi
-    (f := fun t : ℝ => r * t) (f' := fun _ : ℝ => r)
-    (g := fun u : ℝ => ((Real.exp (-u) : ℝ) : ℂ) * ((u : ℝ) : ℂ) ^ (a - 1)) (a := 0)
-    (by fun_prop)
-    (Filter.tendsto_id.const_mul_atTop hr)
-    (fun x _ => by simpa using ((hasDerivAt_id x).const_mul r).hasDerivWithinAt)
-    ?_ ?_ ?_
-  · simp only [Function.comp_def, mul_zero] at hsub
-    have hΓ : (∫ u in Ioi (0 : ℝ), ((Real.exp (-u) : ℝ) : ℂ) * ((u : ℝ) : ℂ) ^ (a - 1))
-        = Complex.Gamma a := (Complex.Gamma_eq_integral ha).symm
-    rw [hΓ] at hsub
-    have hpt : ∀ t ∈ Ioi (0 : ℝ),
-        (r : ℝ) • (((Real.exp (-(r * t)) : ℝ) : ℂ) * ((r * t : ℝ) : ℂ) ^ (a - 1))
-          = ((r : ℝ) : ℂ) ^ a *
-            (((Real.exp (-(r * t)) : ℝ) : ℂ) * ((t : ℝ) : ℂ) ^ (a - 1)) := by
-      intro t ht
-      rw [real_smul, Complex.ofReal_mul,
-        Complex.mul_cpow_ofReal_nonneg hr.le (le_of_lt ht)]
-      have hrne : ((r : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
-      rw [show ((r : ℝ) : ℂ) ^ (a - 1) = ((r : ℝ) : ℂ) ^ a / ((r : ℝ) : ℂ) ^ (1 : ℂ) from
-        Complex.cpow_sub _ _ hrne, Complex.cpow_one]
-      field_simp
-    rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul] at hsub
-    have hrpow : ((r : ℝ) : ℂ) ^ a ≠ 0 :=
-      Complex.cpow_ne_zero_iff.mpr (Or.inl (Complex.ofReal_ne_zero.mpr hr.ne'))
-    calc ∫ t in Ioi (0 : ℝ), ((Real.exp (-(r * t)) : ℝ) : ℂ) * ((t : ℝ) : ℂ) ^ (a - 1)
-        = (((r : ℝ) : ℂ) ^ a)⁻¹ * (((r : ℝ) : ℂ) ^ a *
-            ∫ t in Ioi (0 : ℝ), ((Real.exp (-(r * t)) : ℝ) : ℂ) * ((t : ℝ) : ℂ) ^ (a - 1)) := by
-          rw [← mul_assoc, inv_mul_cancel₀ hrpow, one_mul]
-      _ = (((r : ℝ) : ℂ) ^ a)⁻¹ * Complex.Gamma a := by rw [hsub]
-      _ = ((r : ℝ) : ℂ) ^ (-a) * Complex.Gamma a := by
-          rw [Complex.cpow_neg]
-  · have himg : (fun t : ℝ => r * t) '' Ioi 0 ⊆ Ioi (0 : ℝ) := by
-      rintro u ⟨t, ht, rfl⟩
-      exact mul_pos hr ht
-    refine ContinuousOn.mono ?_ himg
-    exact (Complex.continuous_ofReal.comp
-      (Real.continuous_exp.comp continuous_neg)).continuousOn.mul
-      (ContinuousOn.cpow_const (Complex.continuous_ofReal.continuousOn)
-        (fun u hu => Or.inl (by exact_mod_cast hu)))
-  · have hIci : IntegrableOn
-        (fun u : ℝ => ((Real.exp (-u) : ℝ) : ℂ) * ((u : ℝ) : ℂ) ^ (a - 1)) (Ici 0) := by
-      rw [integrableOn_Ici_iff_integrableOn_Ioi]
-      exact Complex.GammaIntegral_convergent ha
-    refine hIci.mono_set ?_
-    rintro u ⟨t, ht, rfl⟩
-    exact mul_nonneg hr.le ht
-  · rw [integrableOn_Ici_iff_integrableOn_Ioi]
-    have hcomp : IntegrableOn
-        (fun t : ℝ => ((Real.exp (-(r * t)) : ℝ) : ℂ) * ((r * t : ℝ) : ℂ) ^ (a - 1))
-        (Ioi 0) := by
-      exact (integrableOn_Ioi_comp_mul_left_iff
-        (fun u : ℝ => ((Real.exp (-u) : ℝ) : ℂ) * ((u : ℝ) : ℂ) ^ (a - 1)) 0 hr).mpr
-        (by simpa using Complex.GammaIntegral_convergent ha)
-    exact hcomp.smul r
+  rw [Complex.cpow_neg, ← Complex.inv_cpow_ofReal_nonneg hr.le, ← one_div]
+  simpa only [Complex.ofReal_exp, Complex.ofReal_neg, Complex.ofReal_mul, mul_comm] using
+    Complex.integral_cpow_mul_exp_neg_mul_Ioi ha hr
 
 private theorem cpow_neg_eq_gamma_inv_mul_integral {a : ℂ} (ha : 0 < a.re) (x : ℝ) :
     (((1 + x ^ 2 : ℝ)) : ℂ) ^ (-a)
@@ -108,30 +56,9 @@ private theorem cpow_neg_eq_gamma_inv_mul_integral {a : ℂ} (ha : 0 < a.re) (x 
 private theorem integrableOn_scaledGamma {a : ℂ} (ha : 0 < a.re) {r : ℝ} (hr : 0 < r) :
     IntegrableOn (fun t : ℝ => ((Real.exp (-(r * t)) : ℝ) : ℂ) * ((t : ℝ) : ℂ) ^ (a - 1))
       (Ioi 0) := by
-  have hbase : IntegrableOn
-      (fun t : ℝ => ((Real.exp (-(r * t)) : ℝ) : ℂ) * ((r * t : ℝ) : ℂ) ^ (a - 1))
-      (Ioi 0) :=
-    (integrableOn_Ioi_comp_mul_left_iff
-      (fun u : ℝ => ((Real.exp (-u) : ℝ) : ℂ) * ((u : ℝ) : ℂ) ^ (a - 1)) 0 hr).mpr
-      (by simpa using Complex.GammaIntegral_convergent ha)
-  refine IntegrableOn.congr_fun
-    (Integrable.const_mul hbase (((r : ℝ) : ℂ) ^ ((1 : ℂ) - a))) ?_ measurableSet_Ioi
-  intro t ht
-  have hrne : ((r : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
-  show ((r : ℝ) : ℂ) ^ ((1 : ℂ) - a)
-      * (((Real.exp (-(r * t)) : ℝ) : ℂ) * ((r * t : ℝ) : ℂ) ^ (a - 1))
-    = ((Real.exp (-(r * t)) : ℝ) : ℂ) * ((t : ℝ) : ℂ) ^ (a - 1)
-  have hsplit : ((r * t : ℝ) : ℂ) ^ (a - 1)
-      = ((r : ℝ) : ℂ) ^ (a - 1) * ((t : ℝ) : ℂ) ^ (a - 1) := by
-    rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg hr.le (le_of_lt ht)]
-  rw [hsplit,
-    show ((r : ℝ) : ℂ) ^ ((1 : ℂ) - a)
-        * (((Real.exp (-(r * t)) : ℝ) : ℂ)
-          * (((r : ℝ) : ℂ) ^ (a - 1) * ((t : ℝ) : ℂ) ^ (a - 1)))
-      = ((r : ℝ) : ℂ) ^ ((1 : ℂ) - a) * ((r : ℝ) : ℂ) ^ (a - 1)
-        * (((Real.exp (-(r * t)) : ℝ) : ℂ) * ((t : ℝ) : ℂ) ^ (a - 1)) by ring,
-    ← Complex.cpow_add _ _ hrne,
-    show ((1 : ℂ) - a) + (a - 1) = 0 by ring, Complex.cpow_zero, one_mul]
+  apply Integrable.of_integral_ne_zero
+  rw [scaledGammaIntegral ha hr]
+  exact mul_ne_zero (by simp [hr.ne']) (Complex.Gamma_ne_zero_of_re_pos ha)
 
 private theorem integrable_one_add_sq_rpow_neg {c : ℝ} (hc : 1 / 2 < c) :
     Integrable (fun x : ℝ => (1 + x ^ 2) ^ (-c)) := by

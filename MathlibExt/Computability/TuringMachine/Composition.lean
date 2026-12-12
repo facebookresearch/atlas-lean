@@ -371,14 +371,11 @@ theorem iter_sim {α β : Type} {f : α → Option α} {g : β → Option β} (e
       rw [h]
   | succ n ih =>
       intro c d h
-      rw [iterate_succ_apply] at h
-      change (flip bind f)^[n] (f c) = some d at h
-      cases hc : f c with
-      | none => rw [hc, TM2Program.iter_none] at h; cases h
-      | some c' =>
-          rw [hc] at h
-          rw [iter_step (H c c' hc)]
-          exact ih c' d h
+      rw [iterate_succ_apply'] at h
+      change Option.bind ((flip bind f)^[n] (some c)) f = some d at h
+      obtain ⟨c', hrun, hstep⟩ := Option.bind_eq_some_iff.mp h
+      rw [iterate_succ_apply', ih c c' hrun]
+      exact H c' d hstep
 
 /-! ### The copy loops -/
 
@@ -547,16 +544,13 @@ theorem length_iter (M : FinTM2) (k : M.K) :
       subst h; simp
   | succ n ih =>
       intro c d h
-      rw [iterate_succ_apply] at h
-      change (flip bind M.step)^[n] (M.step c) = some d at h
-      cases hc : M.step c with
-      | none => rw [hc, TM2Program.iter_none] at h; cases h
-      | some c' =>
-          rw [hc] at h
-          have h₁ := ih c' d h
-          have h₂ := length_step M k hc
-          rw [Nat.mul_succ]
-          omega
+      rw [iterate_succ_apply'] at h
+      change Option.bind ((flip bind M.step)^[n] (some c)) M.step = some d at h
+      obtain ⟨c', hrun, hstep⟩ := Option.bind_eq_some_iff.mp h
+      have h₁ := ih c c' hrun
+      have h₂ := length_step M k hstep
+      rw [Nat.mul_succ]
+      omega
 
 /-! ### Monotonicity of `Polynomial ℕ` evaluation -/
 

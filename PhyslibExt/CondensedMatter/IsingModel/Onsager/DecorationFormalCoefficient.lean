@@ -63,6 +63,25 @@ open BigOperators Finset SimpleGraph StatMech.Ising
 
 /-! ## A. Splittings of squarefree exponents -/
 
+/-- An exponent is squarefree if every variable occurs with exponent at most `1`. -/
+def ons_IsSquarefreeExponent {E : Type*} (m : E →₀ ℕ) : Prop :=
+  ∀ edge, m edge ≤ 1
+
+lemma ons_eq_finsetExponent_support_of_squarefree
+    {E : Type*} [DecidableEq E] (m : E →₀ ℕ)
+    (hm : ons_IsSquarefreeExponent m) :
+    m = ons_finsetExponent m.support := by
+  ext edge
+  rw [ons_finsetExponent_apply]
+  by_cases hedge : edge ∈ m.support
+  · rw [ite_eq_left hedge]
+    have hpos : 0 < m edge :=
+      Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hedge)
+    have hle := hm edge
+    omega
+  · rw [ite_eq_right hedge]
+    exact Finsupp.notMem_support_iff.mp hedge
+
 lemma ons_finsuppAntidiag_finsetExponent_le
     {I E : Type*} [DecidableEq I] [DecidableEq E]
     (T : Finset I) (S : Finset E) (g : I →₀ E →₀ ℕ)
@@ -83,19 +102,9 @@ lemma ons_finsuppAntidiag_finsetExponent_component
     (hg : g ∈ T.finsuppAntidiag (ons_finsetExponent S))
     {i : I} (hi : i ∈ T) :
     g i = ons_finsetExponent (g i).support := by
-  ext edge
-  rw [ons_finsetExponent_apply]
-  by_cases hedge : edge ∈ (g i).support
-  · rw [ite_eq_left hedge]
-    have hpos : 0 < g i edge := Finsupp.mem_support_iff.mp hedge |> Nat.pos_of_ne_zero
-    have hle := ons_finsuppAntidiag_finsetExponent_le T S g hg hi edge
-    by_cases hedgeS : edge ∈ S
-    · rw [ite_eq_left hedgeS] at hle
-      omega
-    · rw [ite_eq_right hedgeS] at hle
-      omega
-  · rw [ite_eq_right hedge]
-    exact Finsupp.notMem_support_iff.mp hedge
+  refine ons_eq_finsetExponent_support_of_squarefree (g i) (fun edge ↦ ?_)
+  have hle := ons_finsuppAntidiag_finsetExponent_le T S g hg hi edge
+  split at hle <;> omega
 
 lemma ons_finsuppAntidiag_finsetExponent_support_subset
     {I E : Type*} [DecidableEq I] [DecidableEq E]
@@ -110,6 +119,27 @@ lemma ons_finsuppAntidiag_finsetExponent_support_subset
   have hpos : 0 < g i edge := Finsupp.mem_support_iff.mp hedge |> Nat.pos_of_ne_zero
   omega
 
+/-- In a splitting `g` of the exponent of `S` over `T`, the exponents of the supports
+`(g k).support` for `k ∈ T` sum to the exponent of `S`. -/
+private lemma ons_finsuppAntidiag_sum_finsetExponent_support
+    {I E : Type*} [DecidableEq I] [DecidableEq E]
+    (T : Finset I) (S : Finset E) (g : I →₀ E →₀ ℕ)
+    (hg : g ∈ T.finsuppAntidiag (ons_finsetExponent S)) :
+    ∑ k ∈ T, ons_finsetExponent (g k).support = ons_finsetExponent S := by
+  rw [← (Finset.mem_finsuppAntidiag.mp hg).1]
+  exact Finset.sum_congr rfl fun k hk ↦
+    (ons_finsuppAntidiag_finsetExponent_component T S g hg hk).symm
+
+/-- If the exponents of the sets `s k` for `k ∈ T` sum to the exponent of `S`, then the number
+of `k ∈ T` with `edge ∈ s k` is `1` if `edge ∈ S` and `0` otherwise. -/
+private lemma ons_card_mem_eq_of_sum_finsetExponent_eq
+    {I E : Type*} [DecidableEq E]
+    (T : Finset I) (s : I → Finset E) (S : Finset E)
+    (hsum : ∑ k ∈ T, ons_finsetExponent (s k) = ons_finsetExponent S) (edge : E) :
+    #{k ∈ T | edge ∈ s k} = if edge ∈ S then 1 else 0 := by
+  have hedge := congrArg (fun m : E →₀ ℕ ↦ m edge) hsum
+  simpa [Finsupp.finsetSum_apply, ons_finsetExponent_apply, Finset.sum_boole] using hedge
+
 lemma ons_finsuppAntidiag_finsetExponent_support_disjoint
     {I E : Type*} [DecidableEq I] [DecidableEq E]
     (T : Finset I) (S : Finset E) (g : I →₀ E →₀ ℕ)
@@ -118,28 +148,12 @@ lemma ons_finsuppAntidiag_finsetExponent_support_disjoint
     Disjoint (g i).support (g j).support := by
   rw [Finset.disjoint_left]
   intro edge hei hej
-  have hsum := (Finset.mem_finsuppAntidiag.mp hg).1
-  have hiOne : g i edge = 1 := by
-    rw [ons_finsuppAntidiag_finsetExponent_component T S g hg hi,
-      ons_finsetExponent_apply, ite_eq_left hei]
-  have hjOne : g j edge = 1 := by
-    rw [ons_finsuppAntidiag_finsetExponent_component T S g hg hj,
-      ons_finsetExponent_apply, ite_eq_left hej]
-  have htwo : 2 ≤ (∑ k ∈ T, g k) edge := by
-    rw [Finsupp.finsetSum_apply]
-    calc
-      2 = g i edge + g j edge := by rw [hiOne, hjOne]
-      _ = ∑ k ∈ ({i, j} : Finset I), g k edge := by
-        simp [hij]
-      _ ≤ ∑ k ∈ T, g k edge :=
-        Finset.sum_le_sum_of_subset (by
-          intro k hk
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-          rcases hk with rfl | rfl
-          · exact hi
-          · exact hj)
-  rw [hsum, ons_finsetExponent_apply] at htwo
-  split at htwo <;> omega
+  have hcount := ons_card_mem_eq_of_sum_finsetExponent_eq T (fun k ↦ (g k).support) S
+    (ons_finsuppAntidiag_sum_finsetExponent_support T S g hg) edge
+  have hle : #{k ∈ T | edge ∈ (g k).support} ≤ 1 := by
+    split at hcount <;> omega
+  exact hij (Finset.card_le_one.mp hle i (Finset.mem_filter.mpr ⟨hi, hei⟩)
+    j (Finset.mem_filter.mpr ⟨hj, hej⟩))
 
 lemma ons_finsuppAntidiag_finsetExponent_support_cover
     {I E : Type*} [DecidableEq I] [DecidableEq E]
@@ -150,22 +164,13 @@ lemma ons_finsuppAntidiag_finsetExponent_support_cover
   intro edge
   constructor
   · intro hedge
-    rw [Finset.mem_biUnion]
-    have hsum := congrArg (fun m : E →₀ ℕ ↦ m edge)
-      (Finset.mem_finsuppAntidiag.mp hg).1
-    have hsum' : ∑ i ∈ T, g i edge = 1 := by
-      calc
-        (∑ i ∈ T, g i edge) = (∑ i ∈ T, g i) edge :=
-          (Finsupp.finsetSum_apply T (fun i ↦ g i) edge).symm
-        _ = ons_finsetExponent S edge := hsum
-        _ = 1 := by rw [ons_finsetExponent_apply, ite_eq_left hedge]
-    by_contra hnone
-    push Not at hnone
-    have hzero : ∑ i ∈ T, g i edge = 0 := by
-      apply Finset.sum_eq_zero
-      intro i hi
-      exact Finsupp.notMem_support_iff.mp (hnone i hi)
-    omega
+    have hcount := ons_card_mem_eq_of_sum_finsetExponent_eq T (fun k ↦ (g k).support) S
+      (ons_finsuppAntidiag_sum_finsetExponent_support T S g hg) edge
+    have hpos : 0 < #{k ∈ T | edge ∈ (g k).support} := by
+      rw [hcount, ite_eq_left hedge]
+      exact Nat.one_pos
+    obtain ⟨i, hi⟩ := Finset.card_pos.mp hpos
+    exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_filter.mp hi⟩
   · intro hedge
     rw [Finset.mem_biUnion] at hedge
     obtain ⟨i, hi, hedge⟩ := hedge
@@ -577,52 +582,29 @@ lemma ons_sum_finsetExponent_eq_iff_bijective
   classical
   constructor
   · intro hsum
+    have hcount (edge : E) := ons_card_mem_eq_of_sum_finsetExponent_eq Finset.univ
+      (fun k ↦ piece (f k)) S hsum edge
     constructor
     · intro x y hxy
-      by_contra hne
       obtain ⟨edge, hedge⟩ := hnonempty (f x)
-      have hedgeS : edge ∈ S := by
-        rw [hcover, Finset.mem_biUnion]
-        exact ⟨f x, Finset.mem_univ _, hedge⟩
-      have hxOne : ons_finsetExponent (piece (f x)) edge = 1 := by
-        rw [ons_finsetExponent_apply, ite_eq_left hedge]
-      have hyMem : edge ∈ piece (f y) := hxy ▸ hedge
-      have hyOne : ons_finsetExponent (piece (f y)) edge = 1 := by
-        rw [ons_finsetExponent_apply, ite_eq_left hyMem]
-      have htwo : 2 ≤ ∑ k, ons_finsetExponent (piece (f k)) edge := by
-        calc
-          2 = ons_finsetExponent (piece (f x)) edge +
-              ons_finsetExponent (piece (f y)) edge := by rw [hxOne, hyOne]
-          _ = ∑ k ∈ ({x, y} : Finset (Fin n)),
-              ons_finsetExponent (piece (f k)) edge := by
-            rw [Finset.sum_insert (by simpa using hne), Finset.sum_singleton]
-          _ ≤ ∑ k, ons_finsetExponent (piece (f k)) edge :=
-            Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-      have hsumEval := congrArg (fun m : E →₀ ℕ ↦ m edge) hsum
-      simp only [Finsupp.finsetSum_apply] at hsumEval
-      rw [hsumEval, ons_finsetExponent_apply, ite_eq_left hedgeS] at htwo
-      omega
+      have hle : #{k | edge ∈ piece (f k)} ≤ 1 := by
+        have hedgeCount := hcount edge
+        split at hedgeCount <;> omega
+      exact Finset.card_le_one.mp hle x (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hedge⟩)
+        y (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxy ▸ hedge⟩)
     · intro j
-      by_contra hj
-      have hmiss : ∀ k, f k ≠ j := by
-        intro k hkj
-        exact hj ⟨k, hkj⟩
       obtain ⟨edge, hedge⟩ := hnonempty j
       have hedgeS : edge ∈ S := by
         rw [hcover, Finset.mem_biUnion]
         exact ⟨j, Finset.mem_univ _, hedge⟩
-      have hzero : ∑ k, ons_finsetExponent (piece (f k)) edge = 0 := by
-        apply Finset.sum_eq_zero
-        intro k hk
-        rw [ons_finsetExponent_apply, ite_eq_right]
-        intro hedgeFk
-        exact (Finset.disjoint_left.mp
-          (hdisj (Finset.mem_univ _) (Finset.mem_univ _) (hmiss k)))
-          hedgeFk hedge
-      have hsumEval := congrArg (fun m : E →₀ ℕ ↦ m edge) hsum
-      simp only [Finsupp.finsetSum_apply] at hsumEval
-      rw [hzero, ons_finsetExponent_apply, ite_eq_left hedgeS] at hsumEval
-      omega
+      have hpos : 0 < #{k | edge ∈ piece (f k)} := by
+        rw [hcount edge, ite_eq_left hedgeS]
+        exact Nat.one_pos
+      obtain ⟨k, hk⟩ := Finset.card_pos.mp hpos
+      refine ⟨k, ?_⟩
+      by_contra hkj
+      exact Finset.disjoint_left.mp (hdisj (Finset.mem_univ _) (Finset.mem_univ _) hkj)
+        (Finset.mem_filter.mp hk).2 hedge
   · intro hf
     calc
       (∑ k, ons_finsetExponent (piece (f k))) =
@@ -977,25 +959,6 @@ lemma ons_decFormalRoot_coeff_finsetExponent
         L a b S hS]
 
 /-! ## F. Reduction to non-squarefree coefficients -/
-
-/-- An exponent is squarefree if every variable occurs with exponent at most `1`. -/
-def ons_IsSquarefreeExponent {E : Type*} (m : E →₀ ℕ) : Prop :=
-  ∀ edge, m edge ≤ 1
-
-lemma ons_eq_finsetExponent_support_of_squarefree
-    {E : Type*} [DecidableEq E] (m : E →₀ ℕ)
-    (hm : ons_IsSquarefreeExponent m) :
-    m = ons_finsetExponent m.support := by
-  ext edge
-  rw [ons_finsetExponent_apply]
-  by_cases hedge : edge ∈ m.support
-  · rw [ite_eq_left hedge]
-    have hpos : 0 < m edge :=
-      Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hedge)
-    have hle := hm edge
-    omega
-  · rw [ite_eq_right hedge]
-    exact Finsupp.notMem_support_iff.mp hedge
 
 lemma ons_decoratedSpinPolynomial_coeff_eq_zero_of_not_squarefree
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2)

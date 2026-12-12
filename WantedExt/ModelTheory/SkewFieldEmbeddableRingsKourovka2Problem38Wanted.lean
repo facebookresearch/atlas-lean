@@ -27,8 +27,9 @@ namespace MathlibExt.ModelTheory.SkewFieldEmbeddableRingsKourovka2Problem38Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.38 (A. I.
-Mal'cev; old problem). UnsolvedMath record UM-00700111 (`KOU-2.38`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Mal'cev; old problem). UnsolvedMath record UM-00700111 (`KOU-2.38`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Rings are associative with `1` (Cohn's setting) and embeddings are injective unital ring
 homomorphisms into a division ring. A class of rings is finitely axiomatizable when it is the class

@@ -171,33 +171,38 @@ private theorem pick_affineBasis_coord_succ (u v : Fin 2 → ℤ) (h : pickDet u
 private noncomputable def pickTriangle (u v : Fin 2 → ℤ) (h : pickDet u v ≠ 0) :
     Set (Fin 2 → ℝ) := convexHull ℝ (Set.range (pickAffineBasis u v h))
 
+/-- A predicate `Q` holds at all three barycentric coordinates of `x` with respect to
+`pickAffineBasis u v h` iff it holds at `1 - r₀ - r₁`, `r₀` and `r₁`, where `r₀` and `r₁` are
+the coordinates of `x` in `pickBasis u v h`. Assume `pickDet u v ≠ 0`. -/
+private theorem pick_forall_coord_iff (u v : Fin 2 → ℤ) (h : pickDet u v ≠ 0)
+    (x : Fin 2 → ℝ) (Q : ℝ → Prop) :
+    (∀ i, Q ((pickAffineBasis u v h).coord i x)) ↔
+      Q (1 - (pickBasis u v h).repr x 0 - (pickBasis u v h).repr x 1) ∧
+        Q ((pickBasis u v h).repr x 0) ∧ Q ((pickBasis u v h).repr x 1) := by
+  have hsum :
+      (pickAffineBasis u v h).coord 0 x +
+          ∑ i : Fin 2, (pickAffineBasis u v h).coord (Fin.succ i) x = 1 := by
+    simpa only [Fin.sum_univ_succ] using (pickAffineBasis u v h).sum_coord_apply_eq_one x
+  rw [Fin.sum_univ_two, pick_affineBasis_coord_succ, pick_affineBasis_coord_succ] at hsum
+  have hcoord0 : (pickAffineBasis u v h).coord 0 x =
+      1 - (pickBasis u v h).repr x 0 - (pickBasis u v h).repr x 1 := by
+    linarith
+  rw [Fin.forall_fin_succ, Fin.forall_fin_two, hcoord0, pick_affineBasis_coord_succ,
+    pick_affineBasis_coord_succ]
+
 private theorem pick_mem_triangle_iff (u v : Fin 2 → ℤ) (h : pickDet u v ≠ 0)
     (x : Fin 2 → ℝ) :
     x ∈ pickTriangle u v h ↔
       0 ≤ (pickBasis u v h).repr x 0 ∧
         0 ≤ (pickBasis u v h).repr x 1 ∧
           (pickBasis u v h).repr x 0 + (pickBasis u v h).repr x 1 ≤ 1 := by
-  rw [pickTriangle, (pickAffineBasis u v h).convexHull_eq_nonneg_coord]
-  have hsum :
-      (pickAffineBasis u v h).coord 0 x +
-          ∑ i : Fin 2, (pickAffineBasis u v h).coord (Fin.succ i) x = 1 := by
-    simpa only [Fin.sum_univ_succ] using (pickAffineBasis u v h).sum_coord_apply_eq_one x
-  have hsum' :
-      (pickAffineBasis u v h).coord 0 x + ∑ i : Fin 2, (pickBasis u v h).repr x i = 1 := by
-    simpa only [pick_affineBasis_coord_succ] using hsum
-  rw [Fin.sum_univ_two] at hsum'
+  rw [pickTriangle, (pickAffineBasis u v h).convexHull_eq_nonneg_coord, Set.mem_ofPred_eq,
+    pick_forall_coord_iff u v h x (0 ≤ ·)]
   constructor
-  · intro hx
-    refine ⟨?_, ?_, ?_⟩
-    · simpa only [← pick_affineBasis_coord_succ u v h 0 x] using hx (Fin.succ 0)
-    · simpa only [← pick_affineBasis_coord_succ u v h 1 x] using hx (Fin.succ 1)
-    · linarith [hx 0]
+  · rintro ⟨hc, h0, h1⟩
+    exact ⟨h0, h1, by linarith⟩
   · rintro ⟨h0, h1, hsumle⟩
-    refine Fin.cases (by linarith) (fun i ↦ ?_)
-    rw [pick_affineBasis_coord_succ]
-    fin_cases i
-    · exact h0
-    · exact h1
+    exact ⟨by linarith, h0, h1⟩
 
 private theorem pick_mem_interior_triangle_iff (u v : Fin 2 → ℤ)
     (h : pickDet u v ≠ 0) (x : Fin 2 → ℝ) :
@@ -205,27 +210,13 @@ private theorem pick_mem_interior_triangle_iff (u v : Fin 2 → ℤ)
       0 < (pickBasis u v h).repr x 0 ∧
         0 < (pickBasis u v h).repr x 1 ∧
           (pickBasis u v h).repr x 0 + (pickBasis u v h).repr x 1 < 1 := by
-  rw [pickTriangle, (pickAffineBasis u v h).interior_convexHull]
-  have hsum :
-      (pickAffineBasis u v h).coord 0 x +
-          ∑ i : Fin 2, (pickAffineBasis u v h).coord (Fin.succ i) x = 1 := by
-    simpa only [Fin.sum_univ_succ] using (pickAffineBasis u v h).sum_coord_apply_eq_one x
-  have hsum' :
-      (pickAffineBasis u v h).coord 0 x + ∑ i : Fin 2, (pickBasis u v h).repr x i = 1 := by
-    simpa only [pick_affineBasis_coord_succ] using hsum
-  rw [Fin.sum_univ_two] at hsum'
+  rw [pickTriangle, (pickAffineBasis u v h).interior_convexHull, Set.mem_ofPred_eq,
+    pick_forall_coord_iff u v h x (0 < ·)]
   constructor
-  · intro hx
-    refine ⟨?_, ?_, ?_⟩
-    · simpa only [← pick_affineBasis_coord_succ u v h 0 x] using hx (Fin.succ 0)
-    · simpa only [← pick_affineBasis_coord_succ u v h 1 x] using hx (Fin.succ 1)
-    · linarith [hx 0]
+  · rintro ⟨hc, h0, h1⟩
+    exact ⟨h0, h1, by linarith⟩
   · rintro ⟨h0, h1, hsumlt⟩
-    refine Fin.cases (by linarith) (fun i ↦ ?_)
-    rw [pick_affineBasis_coord_succ]
-    fin_cases i
-    · exact h0
-    · exact h1
+    exact ⟨by linarith, h0, h1⟩
 
 private noncomputable def pickReflect (u v : Fin 2 → ℤ) (h : pickDet u v ≠ 0)
     (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
@@ -746,6 +737,34 @@ private theorem pick_intReflect_bijOn (u v : Fin 2 → ℤ) (h : pickDet u v ≠
     apply (pick_intReflect_mem_interior_iff u v (pickIntReflect u v z) h).2
     simpa using hz
 
+private theorem pick_lattice_ncard_eq_interior_add_frontier {K : Set (Fin 2 → ℝ)}
+    (hK : IsCompact K) :
+    (pickLatticePoints K).ncard = (pickLatticePoints (interior K)).ncard +
+      (pickLatticePoints (frontier K)).ncard := by
+  have hL : (pickLatticePoints K).Finite := pick_lattice_preimage_finite hK
+  have hI : (pickLatticePoints (interior K)).Finite := by
+    apply hL.subset
+    intro z hz
+    change pickCast z ∈ K
+    exact interior_subset hz
+  have hB : (pickLatticePoints (frontier K)).Finite := by
+    apply hL.subset
+    intro z hz
+    change pickCast z ∈ K
+    exact hK.isClosed.frontier_subset hz
+  have hset : pickLatticePoints K =
+      pickLatticePoints (interior K) ∪ pickLatticePoints (frontier K) := by
+    change pickCast ⁻¹' K = pickCast ⁻¹' interior K ∪ pickCast ⁻¹' frontier K
+    rw [← Set.preimage_union]
+    congr 1
+    calc
+      K = closure K := hK.isClosed.closure_eq.symm
+      _ = interior K ∪ frontier K := closure_eq_interior_union_frontier K
+  rw [hset, Set.ncard_union_eq _ hI hB]
+  rw [Set.disjoint_left]
+  intro z hzI hzB
+  exact Set.disjoint_left.mp disjoint_interior_frontier hzI hzB
+
 private theorem pick_triangle_lattice_count (u v : Fin 2 → ℤ) (h : pickDet u v ≠ 0) :
     (pickDet u v).natAbs + 2 =
       2 * (pickLatticePoints (interior (pickTriangle u v h))).ncard +
@@ -756,16 +775,6 @@ private theorem pick_triangle_lattice_count (u v : Fin 2 → ℤ) (h : pickDet u
   let B := pickLatticePoints (frontier (pickTriangle u v h))
   have hF : F.Finite := pick_fundamentalLatticePoints_finite u v h
   have hL : L.Finite := pick_triangleLatticePoints_finite u v h
-  have hI : I.Finite := by
-    apply hL.subset
-    intro z hz
-    change pickCast z ∈ pickTriangle u v h
-    exact interior_subset hz
-  have hB : B.Finite := by
-    apply hL.subset
-    intro z hz
-    change pickCast z ∈ pickTriangle u v h
-    exact (pick_triangle_isCompact u v h).isClosed.frontier_subset hz
   have hsplitDisjoint : Disjoint (F ∩ L) (F \ L) := by
     rw [Set.disjoint_left]
     exact fun _ hx hy ↦ hy.2 hx.2
@@ -797,23 +806,8 @@ private theorem pick_triangle_lattice_count (u v : Fin 2 → ℤ) (h : pickDet u
           (L \ {u, v}).ncard + ({u, v} : Set (Fin 2 → ℤ)).ncard := by
         rw [Set.ncard_pair (pick_u_ne_v u v h)]
       _ = L.ncard := Set.ncard_sdiff_add_ncard_of_subset huvL hL
-  have hdecomp : L = I ∪ B := by
-    change pickCast ⁻¹' pickTriangle u v h =
-      pickCast ⁻¹' interior (pickTriangle u v h) ∪
-        pickCast ⁻¹' frontier (pickTriangle u v h)
-    rw [← Set.preimage_union]
-    congr 1
-    calc
-      pickTriangle u v h = closure (pickTriangle u v h) :=
-        (pick_triangle_isCompact u v h).isClosed.closure_eq.symm
-      _ = interior (pickTriangle u v h) ∪ frontier (pickTriangle u v h) :=
-        closure_eq_interior_union_frontier _
-  have hIBdisjoint : Disjoint I B := by
-    rw [Set.disjoint_left]
-    intro z hzI hzB
-    exact Set.disjoint_left.mp disjoint_interior_frontier hzI hzB
-  have hLB : L.ncard = I.ncard + B.ncard := by
-    rw [hdecomp, Set.ncard_union_eq hIBdisjoint hI hB]
+  have hLB : L.ncard = I.ncard + B.ncard :=
+    pick_lattice_ncard_eq_interior_add_frontier (pick_triangle_isCompact u v h)
   have hFcard : F.ncard = (pickDet u v).natAbs :=
     pick_fundamentalLatticePoints_ncard u v h
   dsimp only [F, L, I, B] at hsplit hreflect hinter hLB hFcard ⊢
@@ -1390,34 +1384,6 @@ private theorem pick_interior_cut {P : Set (Fin 2 → ℝ)} (hP : Convex ℝ P)
     · exact interior_mono Set.inter_subset_left hx
     · exact hopen hx
 
-private theorem pick_lattice_ncard_eq_interior_add_frontier {K : Set (Fin 2 → ℝ)}
-    (hK : IsCompact K) :
-    (pickLatticePoints K).ncard = (pickLatticePoints (interior K)).ncard +
-      (pickLatticePoints (frontier K)).ncard := by
-  have hL : (pickLatticePoints K).Finite := pick_lattice_preimage_finite hK
-  have hI : (pickLatticePoints (interior K)).Finite := by
-    apply hL.subset
-    intro z hz
-    change pickCast z ∈ K
-    exact interior_subset hz
-  have hB : (pickLatticePoints (frontier K)).Finite := by
-    apply hL.subset
-    intro z hz
-    change pickCast z ∈ K
-    exact hK.isClosed.frontier_subset hz
-  have hset : pickLatticePoints K =
-      pickLatticePoints (interior K) ∪ pickLatticePoints (frontier K) := by
-    change pickCast ⁻¹' K = pickCast ⁻¹' interior K ∪ pickCast ⁻¹' frontier K
-    rw [← Set.preimage_union]
-    congr 1
-    calc
-      K = closure K := hK.isClosed.closure_eq.symm
-      _ = interior K ∪ frontier K := closure_eq_interior_union_frontier K
-  rw [hset, Set.ncard_union_eq _ hI hB]
-  rw [Set.disjoint_left]
-  intro z hzI hzB
-  exact Set.disjoint_left.mp disjoint_interior_frontier hzI hzB
-
 private theorem pick_lattice_segment_ncard {A C : Fin 2 → ℤ} (hAC : A ≠ C) :
     (pickLatticePoints (segment ℝ (pickCast A) (pickCast C))).ncard =
       (pickLatticePoints (openSegment ℝ (pickCast A) (pickCast C))).ncard + 2 := by
@@ -1542,21 +1508,8 @@ private theorem pick_invariant_cut {P : Set (Fin 2 → ℝ)} (hP : Convex ℝ P)
   have hL : L.Finite := pick_lattice_preimage_finite hPcomp
   have hLp : Lp.Finite := pick_lattice_preimage_finite hPpcomp
   have hLm : Lm.Finite := pick_lattice_preimage_finite hPmcomp
-  have hIp : Ip.Finite := by
-    apply hLp.subset
-    intro z hz
-    change pickCast z ∈ Pp
-    exact interior_subset hz
-  have hIm : Im.Finite := by
-    apply hLm.subset
-    intro z hz
-    change pickCast z ∈ Pm
-    exact interior_subset hz
-  have hI : I.Finite := by
-    apply hL.subset
-    intro z hz
-    change pickCast z ∈ P
-    exact interior_subset hz
+  have hIp : Ip.Finite := hLp.subset (Set.preimage_mono interior_subset)
+  have hIm : Im.Finite := hLm.subset (Set.preimage_mono interior_subset)
   have hO : O.Finite := by
     apply hL.subset
     intro z hz

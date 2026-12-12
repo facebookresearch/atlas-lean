@@ -218,16 +218,10 @@ private theorem phi_prime_pow_even (φ : ArithmeticFunction ℤ)
     (hφ : ∀ n ≠ 0, ∑ d ∈ squareSplitDivisors n, φ d = n) (p b : ℕ) (hp : p.Prime)
     (hb : 1 ≤ b) :
     φ (p ^ (2 * b)) = ((p : ℤ) ^ 2 - 1) * (p : ℤ) ^ (2 * b - 2) := by
-  have hE1 := sum_range_even φ hφ p b hp
-  have hE0 := sum_range_even φ hφ p (b - 1) hp
-  have hexp : 2 * (b - 1) = 2 * b - 2 := by omega
-  rw [Nat.sub_add_cancel hb, hexp] at hE0
-  rw [Finset.sum_range_succ] at hE1
-  have hpow : (p : ℤ) ^ (2 * b) = (p : ℤ) ^ (2 * b - 2) * (p : ℤ) ^ 2 := by
-    conv_lhs => rw [show 2 * b = (2 * b - 2) + 2 from by omega]
-    rw [pow_add]
-  have hval : φ (p ^ (2 * b)) = (p : ℤ) ^ (2 * b) - (p : ℤ) ^ (2 * b - 2) := by omega
-  rw [hval, hpow]
+  obtain ⟨c, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
+  have h := Finset.sum_range_succ_sub_sum (fun j => φ (p ^ (2 * j))) (n := c + 1)
+  rw [sum_range_even φ hφ p (c + 1) hp, sum_range_even φ hφ p c hp] at h
+  rw [show 2 * (c + 1) - 2 = 2 * c by omega, ← h]
   ring
 
 -- The value at an odd prime power beyond the prime itself.
@@ -235,23 +229,14 @@ private theorem phi_prime_pow_odd (φ : ArithmeticFunction ℤ)
     (hφ : ∀ n ≠ 0, ∑ d ∈ squareSplitDivisors n, φ d = n) (p b : ℕ) (hp : p.Prime)
     (hb : 1 ≤ b) :
     φ (p ^ (2 * b + 1)) = ((p : ℤ) - 1) * ((p : ℤ) ^ 2 - 1) * (p : ℤ) ^ (2 * b - 2) := by
-  have hO1 := sum_range_odd φ hφ p b hp
-  have hO0 := sum_range_odd φ hφ p (b - 1) hp
-  have hexp : 2 * (b - 1) + 1 = 2 * b - 1 := by omega
-  rw [Nat.sub_add_cancel hb, hexp] at hO0
-  rw [Finset.sum_range_succ] at hO1
   have hE := phi_prime_pow_even φ hφ p b hp hb
-  have hval : φ (p ^ (2 * b + 1))
-      = (p : ℤ) ^ (2 * b + 1) - (p : ℤ) ^ (2 * b - 1)
-        - (((p : ℤ) ^ 2 - 1) * (p : ℤ) ^ (2 * b - 2)) := by
-    omega
-  have hpow1 : (p : ℤ) ^ (2 * b + 1) = (p : ℤ) ^ (2 * b - 2) * (p : ℤ) ^ 3 := by
-    conv_lhs => rw [show 2 * b + 1 = (2 * b - 2) + 3 from by omega]
-    rw [pow_add]
-  have hpow0 : (p : ℤ) ^ (2 * b - 1) = (p : ℤ) ^ (2 * b - 2) * (p : ℤ) := by
-    conv_lhs => rw [show 2 * b - 1 = (2 * b - 2) + 1 from by omega]
-    rw [pow_add, pow_one]
-  rw [hval, hpow1, hpow0]
+  obtain ⟨c, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
+  have h := Finset.sum_range_succ_sub_sum
+    (fun j => φ (p ^ (2 * j)) + φ (p ^ (2 * j + 1))) (n := c + 1)
+  rw [sum_range_odd φ hφ p (c + 1) hp, sum_range_odd φ hφ p c hp] at h
+  rw [show 2 * (c + 1) - 2 = 2 * c by omega] at hE ⊢
+  rw [hE, ← sub_eq_iff_eq_add'] at h
+  rw [← h]
   ring
 
 -- The squarefree part divides the number.

@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.OneRelatorMutualImagesKourovka3Problem33Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.33 (D. I.
-Moldavanskiĭ). UnsolvedMath record UM-00700183 (`KOU-3.33`), dataset ulamai/UnsolvedMath v1.8.0.
+Moldavanskiĭ). UnsolvedMath record UM-00700183 (`KOU-3.33`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Groups defined by a single relation are `PresentedGroup {r}` with `r ∈ FreeGroup (Fin n)`; the
 statement is about isomorphism types, so quantifying over the presentations loses nothing.

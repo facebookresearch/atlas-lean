@@ -32,7 +32,8 @@ of soluble saturation.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.7 (A. F.
-Vasil'ev). UnsolvedMath record UM-00700827 (`KOU-12.7`), dataset ulamai/UnsolvedMath v1.8.0.
+Vasil'ev). UnsolvedMath record UM-00700827 (`KOU-12.7`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Classes of finite groups are isomorphism-closed predicates on groups in `Type` (`GroupClass`, as in
 the `OpenConjectures` entries `Kourovka11Problem117` and `Kourovka12Problem35`); only their finite
@@ -658,8 +659,8 @@ private theorem class_not_composition : ¬ IsComposition (residualClass PSL₂) 
   exact cover_outside ((residualClass PSL₂).iso _ _ (MonoidHom.ofInjective hi).symm him)
 
 /--
-**Radical hereditary formations need not be composition formations.** It is not true that every
-radical hereditary formation of finite groups is a composition formation: some class of groups
+**Negation of Kourovka 12.7 on radical hereditary formations, as a statement.** It is not true that
+every radical hereditary formation of finite groups is a composition formation: some class of groups
 that is a formation, a radical class and a hereditary class is not solubly saturated.
 
 Source: E. I. Khukhro

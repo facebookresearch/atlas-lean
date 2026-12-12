@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/BrownSourceFunctor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "585180d2661ee4799727f651375147f958069abba6ce84b7930b8fc8d8ec99b6", "rationale": "Retain the original contravariant Brown proof and credit. Add the covariant fibrant-object dual used by the derived enriched Hom construction, and cite Brown's original reference.", "upstream_sha256": "80190f29c7bcae312983f9704004c59a4f25aa2fb632849fd33ad0685a8666de"}
-  ]
-}

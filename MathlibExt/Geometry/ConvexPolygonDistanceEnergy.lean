@@ -44,7 +44,7 @@ namespace MathlibExt.Geometry.ConvexPolygonDistanceEnergyErdosProblem94Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #94, https://www.erdosproblems.com/94 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006719 (`EP-94`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006719 (`EP-94`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Convex position as in Problem 93 (`ConvexIndependent ℝ`); the distances and their multiplicities are
 MathlibExt's `distanceSet` and `distanceMultiplicity` (unordered pairs, so `∑ f(u_i) = C(n, 2)`); `≪

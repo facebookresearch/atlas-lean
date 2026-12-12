@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.TwoConjugacyClassesFinitelyGeneratedKourovka9Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.10 (V. S.
-Guba). UnsolvedMath record UM-00700545 (`KOU-9.10`), dataset ulamai/UnsolvedMath v1.8.0.
+Guba). UnsolvedMath record UM-00700545 (`KOU-9.10`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Different from `ℤ/2ℤ`" is "not isomorphic to `ℤ/2ℤ`"; two conjugacy classes is `Nat.card
 (ConjClasses G) = 2`.
