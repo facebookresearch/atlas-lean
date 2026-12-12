@@ -7,6 +7,7 @@ Discrete valuation rings and general valuation rings, their completions and fini
 - [Henselian rings and Hensel's lemma](henselian-rings-and-hensel-s-lemma/README.md)
 - [Finite extensions of complete discrete valuation rings](finite-extensions-of-complete-discrete-valuation/README.md)
 - [Krull–Akizuki theorem](krull-akizuki-theorem/README.md)
+- [Valuations on rings and their support](valuations-on-rings-and-their-support/README.md)
 - [Residue fields of valuation rings](residue-fields-of-valuation-rings/README.md)
 - [Lifting a character of a split finite free algebra over a discrete valuation ring](exists-alg-hom-residue-eq.md)
 - [Localizations of discrete valuation rings](is-localization-away-of-irreducible.md)
