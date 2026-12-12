@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 The generator statement is adapted from `P2M/Sol/S_flt_regular.lean`,
 lines 3325–3408, anthropics/fermats-last-theorem commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC; Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Apache License, Version 2.0.
 That source ports the flt-regular project, copyright its authors:
 Alex J. Best, Christopher Birkbeck, Riccardo Brasca, Eric Rodriguez Boidi,
 Ruben Van de Velde, Andrew Yang; Apache License, Version 2.0.
