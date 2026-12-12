@@ -158,7 +158,9 @@ def FeedForward (N : Cascade w) : Prop := ∀ k i a, 0 ≤ a → ∃ b : ℝ,
 /-- Each node at each frozen nonnegative input `a` admits at least one global nonnegative
 trajectory tending to its proposed response. Reliability from every initial state implies this
 weaker condition, which suffices to identify the output in the feed-forward hypothesis.
-Sources: consequence of Anderson, Joshi and Deshpande, arXiv:2010.13290v3, Definition 4.7(1). -/
+Sources: Anderson, Joshi and Deshpande, arXiv:2010.13290v3, Definition 4.7(1), gives the witness
+when every input coordinate is strictly positive. If any coordinate is zero, the witness is an
+additional assumption here. -/
 def FrozenLimits (N : Cascade w) : Prop := ∀ k i a, 0 ≤ a → ∃ x : ℝ → ℝ,
   NodePath (N.drift k i) (fun _ => a) x ∧ Tendsto x atTop (𝓝 (N.response k a i))
 
