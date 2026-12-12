@@ -15,7 +15,12 @@ $\Pi^1_1$-hardness of inclusion.
 
 - [Timed regular languages are closed under union and intersection](timed-regular-languages-are-closed-under-union-and-intersection.md)
 - [Universality of timed automata is undecidable](universality-of-timed-automata-is-undecidable.md)
-- [Region abstraction decides reachability for timed automata](../../../Logic/temporal-logic/timed-and-infinite-state-verification/region-abstraction-decides-reachability-for.md)
+- [Region automaton of a timed automaton is finite](../../../Logic/temporal-logic/timed-and-infinite-state-verification/region-automaton-of-a-timed-automaton-is-finite.md)
+- [Runs of a timed automaton project to region runs](../../../Logic/temporal-logic/timed-and-infinite-state-verification/runs-of-a-timed-automaton-project-to-region-runs.md)
+- [Progressive region runs lift to timed runs](../../../Logic/temporal-logic/timed-and-infinite-state-verification/progressive-region-runs-lift-to-timed-runs.md)
+- [Region search decides timed Büchi emptiness](../../../Logic/temporal-logic/timed-and-infinite-state-verification/region-search-decides-timed-b-chi-emptiness.md)
+- [Timed Büchi emptiness is PSPACE-complete](../../../Logic/temporal-logic/timed-and-infinite-state-verification/timed-b-chi-emptiness-is-pspace-complete.md)
+- [Timed automaton reachability is in PSPACE](../../../Logic/temporal-logic/timed-and-infinite-state-verification/timed-automaton-reachability-is-in-pspace.md)
 
 ## Sources
 
