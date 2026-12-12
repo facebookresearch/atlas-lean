@@ -178,6 +178,19 @@ private theorem push_prefix {d : Bool} {r : ℕ → ℕ → Prop}
     have hp : (x :: st).Pairwise r := hs.sublist (List.sublist_append_right _ _)
     rw [run_push (good hp), ih _ hs]
 
+/-- If `a < b < s`, the cyclic machine started on the stack `[b, a]` pushes the whole block
+`s, s + 2, …, s + 2 (m - 1)` without popping, then outputs the stack. -/
+private theorem run_push_stride {a b s : ℕ} (hab : a < b) (hbs : b < s) (m : ℕ) :
+    run true (stride s m) [b, a] = (stride s m).reverse ++ [b, a] := by
+  have h := push_prefix cyclic_good (stride s m) [] [b, a] (by
+    simp only [List.pairwise_append, List.pairwise_reverse, List.mem_reverse]
+    refine ⟨List.pairwise_lt_range' 2, by simpa using hab, ?_⟩
+    intro y hy z hz
+    obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hy
+    simp at hz
+    omega)
+  simpa only [List.append_nil, restrictedStackSortAux] using h
+
 private theorem cycle_even (k : ℕ) :
     run true (xiPermutation (2 * (k + 2))) [] =
       (stride 3 (k + 1)).reverse ++ (stride 2 (k + 2)).reverse ++ [1] := by
@@ -196,18 +209,7 @@ private theorem cycle_even (k : ℕ) :
       intro y hy
       obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp (List.mem_reverse.mp hy)
       omega)
-  rw [hpop]
-  have hlast : run true (stride 4 (k + 1)) [2, 1] =
-      (stride 4 (k + 1)).reverse ++ [2, 1] := by
-    have h := push_prefix cyclic_good (stride 4 (k + 1)) [] [2, 1] (by
-      simp only [List.pairwise_append, List.pairwise_reverse, List.mem_reverse]
-      refine ⟨List.pairwise_lt_range' 2, by decide, ?_⟩
-      intro y hy z hz
-      obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hy
-      simp at hz
-      omega)
-    simpa only [List.append_nil, restrictedStackSortAux] using h
-  rw [hlast]
+  rw [hpop, run_push_stride (by decide : 1 < 2) (by decide : 2 < 4)]
   simp [List.reverse_cons, List.append_assoc]
 
 -- For odd length, `1` goes on top of the even block before `3` forces the pops.
@@ -238,18 +240,7 @@ private theorem cycle_odd (k : ℕ) :
       · decide
       · obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp (List.mem_reverse.mp hy)
         omega)
-  rw [hpop]
-  have hlast : run true (stride 5 (k + 1)) [3, 2] =
-      (stride 5 (k + 1)).reverse ++ [3, 2] := by
-    have h := push_prefix cyclic_good (stride 5 (k + 1)) [] [3, 2] (by
-      simp only [List.pairwise_append, List.pairwise_reverse, List.mem_reverse]
-      refine ⟨List.pairwise_lt_range' 2, by decide, ?_⟩
-      intro y hy z hz
-      obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hy
-      simp at hz
-      omega)
-    simpa only [List.append_nil, restrictedStackSortAux] using h
-  rw [hlast]
+  rw [hpop, run_push_stride (by decide : 2 < 3) (by decide : 3 < 5)]
   have h3 : stride 3 (k + 2) = 3 :: stride 5 (k + 1) := rfl
   simp [h3, List.reverse_cons, List.append_assoc]
 
@@ -280,24 +271,30 @@ private theorem expand_stride_above {a b : ℕ} (h : a < b) (m : ℕ) :
       simp [block, liftEntry, hp.ne', hp.not_gt]
     _ = _ := List.range'_succ_left.symm
 
-private theorem machine_xi_even (k : ℕ) :
-    machine (xiPermutation (2 * (k + 2))) = expand 1 false (xiPermutation (2 * (k + 1) + 1)) := by
-  change run false (run true _ []) [] = _
-  rw [cycle_even]
-  have hb : (1 :: stride 2 (k + 2)).Pairwise (· < ·) := by
+/-- West's machine, fed the reversed block `c + 2, c + 4, …, c + 2 (k + 1)` and then the reversed
+block `c, c + 1, c + 3, …, c + 2 k + 3`, outputs these two blocks in order, each increasing. -/
+private theorem west_stride_blocks (c k : ℕ) :
+    run false ((stride (c + 2) (k + 1)).reverse ++ ((stride (c + 1) (k + 2)).reverse ++ [c])) [] =
+      stride (c + 2) (k + 1) ++ c :: stride (c + 1) (k + 2) := by
+  have hb : (c :: stride (c + 1) (k + 2)).Pairwise (· < ·) := by
     refine List.pairwise_cons.mpr ⟨?_, List.pairwise_lt_range' 2⟩
     intro x hx
     obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hx
     omega
-  have hs : stride 2 (k + 2) = stride 2 (k + 1) ++ [2 + 2 * (k + 1)] := List.range'_concat
-  have hw := west_blocks (b := 1 :: stride 2 (k + 1)) (m := 2 + 2 * (k + 1))
-    (List.pairwise_lt_range' (s := 3) (n := k + 1) 2) (by simpa only [List.cons_append, ← hs]
+  have hs : stride (c + 1) (k + 2) = stride (c + 1) (k + 1) ++ [c + 1 + 2 * (k + 1)] :=
+    List.range'_concat
+  have hw := west_blocks (b := c :: stride (c + 1) (k + 1)) (m := c + 1 + 2 * (k + 1))
+    (List.pairwise_lt_range' (s := c + 2) (n := k + 1) 2) (by simpa only [List.cons_append, ← hs]
       using hb) (by
       intro x hx
       obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hx
       omega)
-  simp only [List.append_assoc, List.cons_append, ← hs, List.reverse_cons] at hw
-  rw [List.append_assoc, hw, xi_odd]
+  simpa only [List.append_assoc, List.cons_append, ← hs, List.reverse_cons] using hw
+
+private theorem machine_xi_even (k : ℕ) :
+    machine (xiPermutation (2 * (k + 2))) = expand 1 false (xiPermutation (2 * (k + 1) + 1)) := by
+  change run false (run true _ []) [] = _
+  rw [cycle_even, List.append_assoc, west_stride_blocks 1 k, xi_odd]
   change _ = (stride 2 (k + 1) ++ 1 :: stride 3 (k + 1)).flatMap (block 1 false)
   rw [List.flatMap_append, List.flatMap_cons]
   change _ = expand 1 false (stride 2 (k + 1)) ++
@@ -309,19 +306,6 @@ private theorem machine_xi_odd (k : ℕ) :
     machine (xiPermutation (2 * (k + 2) + 1)) = expand 2 false (xiPermutation (2 * (k + 2))) := by
   change run false (run true _ []) [] = _
   rw [cycle_odd]
-  have hb : (2 :: stride 3 (k + 2)).Pairwise (· < ·) := by
-    refine List.pairwise_cons.mpr ⟨?_, List.pairwise_lt_range' 2⟩
-    intro x hx
-    obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hx
-    omega
-  have hs : stride 3 (k + 2) = stride 3 (k + 1) ++ [3 + 2 * (k + 1)] := List.range'_concat
-  have hw := west_blocks (b := 2 :: stride 3 (k + 1)) (m := 3 + 2 * (k + 1))
-    (List.pairwise_lt_range' (s := 4) (n := k + 1) 2) (by simpa only [List.cons_append, ← hs]
-      using hb) (by
-      intro x hx
-      obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hx
-      omega)
-  simp only [List.append_assoc, List.cons_append, ← hs, List.reverse_cons] at hw
   have hfirst : (stride 4 (k + 1)).reverse = (4 + 2 * k) :: (stride 4 k).reverse := by
     rw [show stride 4 (k + 1) = stride 4 k ++ [4 + 2 * k] from List.range'_concat,
       List.reverse_append]
@@ -334,7 +318,7 @@ private theorem machine_xi_odd (k : ℕ) :
   change 1 :: run false rest [4 + 2 * k] = _
   rw [← run_push (bad_singleton false (4 + 2 * k))]
   dsimp only [rest]
-  rw [← List.cons_append, ← hfirst, hw, xi_even]
+  rw [← List.cons_append, ← hfirst, west_stride_blocks 2 k, xi_even]
   change _ = ((1 :: stride 3 (k + 1)) ++ 2 :: stride 4 (k + 1)).flatMap (block 2 false)
   rw [List.flatMap_append, List.flatMap_cons, List.flatMap_cons]
   change _ = (block 2 false 1 ++ expand 2 false (stride 3 (k + 1))) ++

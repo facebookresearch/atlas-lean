@@ -65,13 +65,17 @@ private theorem sum_line {n : ℕ} (l : Combinatorics.Line (Fin 4) (Fin n))
   cases hi : l.idxFun i <;> simp [hi]
 
 /--
-**Erdős Problem 658 is true.** For every real number $\delta > 0$ there is a natural number $N_0$
-such that for every $N \ge N_0$, every set $A \subseteq \{1, \dots, N\}^2$ of pairs of natural
+**Erdős Problem 658, as a statement.** For every real number $\delta > 0$ there is a natural number
+$N_0$ such that for every $N \ge N_0$, every set $A \subseteq \{1, \dots, N\}^2$ of pairs of natural
 numbers with $|A| \ge \delta N^2$ contains the four vertices $(a, b)$, $(a + d, b)$, $(a, b + d)$
 and $(a + d, b + d)$ of an axis-parallel square, for some natural numbers $a$, $b$ and $d \ge 1$.
 
 This follows from the density Hales–Jewett theorem of Furstenberg and Katznelson; Solymosi gave a
 quantitative proof.
+
+As of 7 December 2026, the Lean statement `denseGridContainsSquare_holds` is proved in this library
+(Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: T. F. Bloom, Erdős Problems, Problem #658,
 https://www.erdosproblems.com/658 (status PROVED (LEAN)); resolution: H. Furstenberg and Y.

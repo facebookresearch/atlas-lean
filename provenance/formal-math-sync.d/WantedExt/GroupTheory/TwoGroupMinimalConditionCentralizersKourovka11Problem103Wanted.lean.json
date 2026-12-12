@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TwoGroupMinimalConditionCentralizersKourovka11Problem103Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3910ee7fe8815f1f0518cde66b158842e7c6d0d4896861f36e325ec7d28c6f98", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree); Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "790a1ce1841f96c4cdd38692979a07551a55e24a37d70d22c8e0487a9c65507e"}
-  ]
-}

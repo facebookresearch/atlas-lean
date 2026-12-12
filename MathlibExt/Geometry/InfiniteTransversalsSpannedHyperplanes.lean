@@ -576,11 +576,10 @@ private theorem matching (hd : 1 ≤ d) (P : Set (Point d)) (hP : affineSpan ℝ
 termination_by #P
 
 /--
-**Spanning point sets have injective point-to-hyperplane matchings.** For every $d \ge 1$ and
+**The injective point-to-hyperplane matching question, as a statement.** For every $d \ge 1$ and
 every set $P \subseteq \mathbb{R}^d$ whose affine span is all of $\mathbb{R}^d$, let $\mathcal{H}$
-be the set of affine hyperplanes of $\mathbb{R}^d$ that equal the affine span of some subset of
-$P$. Then there is an injective map $f \colon P \to \mathcal{H}$ with $p \in f(p)$ for every
-$p \in P$.
+be the set of affine hyperplanes of $\mathbb{R}^d$ that equal the affine span of some subset of $P$.
+Then there is an injective map $f \colon P \to \mathcal{H}$ with $p \in f(p)$ for every $p \in P$.
 
 This answers the question of `OWR-1183-011` affirmatively. It follows from Farley's Theorem 11:
 every geometric lattice of finite rank greater than $1$, of any cardinality, has an injective

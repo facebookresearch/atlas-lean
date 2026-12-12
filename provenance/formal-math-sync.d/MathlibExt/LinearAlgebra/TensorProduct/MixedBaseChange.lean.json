@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/LinearAlgebra/TensorProduct/MixedBaseChange.lean", "published_sha256": "56f34434be58856d507e28e733616eab6311e00e204f33a1daec81f13a143236", "rationale": "Retain the mixed scalar-extension comparison through the integer tensor-ring pushout, with independent commutative-ring and module-carrier universes. Preserve both native tensor-ring inclusions, the unit-tensor and inverse formulas, and the existing cancellation proof without flatness or freeness assumptions.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4a5c1164b3d257ffe6875165010b190f85e1fe3037e62f727a42e2b1c37f8cc3"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/EngelElementLengthPolynomialKourovka11Problem88.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de7a7475f04c0aa7deadb459dd661382c9428df7a42122fd04c277522ff7ee1e", "rationale": "Moved from WantedExt/GroupTheory/EngelElementLengthPolynomialKourovka11Problem88Wanted.lean (retired row) when its theorem_wanted engelLengthPolynomialBound_refuted was proved: same declaration names and statements for kcomm, engelComm, IsEngel, engelLength, engelLengthPolynomialBound and engelLengthPolynomialBound_refuted, with the dihedral wreath-product proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

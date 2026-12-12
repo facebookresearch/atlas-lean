@@ -257,9 +257,9 @@ private theorem not_compact {u : Set.Icc (0 : ℝ) 1} (hu : 0 < u.1) :
     incl_trans hle hleJ
   exact not_incl_cutSet hsu hle'
 
-/-- **Non-algebraic complete lattices of formations exist.** There is a set $\Theta$ of classes of
-groups that is a complete lattice of formations of finite groups and is not algebraic; that is,
-Kourovka Problem 18.92(a) has a positive answer.
+/-- **Existence of a non-algebraic complete lattice of formations, as a statement.** There is a set
+$\Theta$ of classes of groups that is a complete lattice of formations of finite groups and is not
+algebraic; that is, Kourovka Problem 18.92(a) has a positive answer.
 
 The Kourovka Notebook (21st issue) answers 18.92(a) "Yes", by an AI-generated solution confirmed by
 A. N. Skiba (Kinyon–Urban, 2026): for a set $S$ of primes let $\mathfrak{F}_S$ be the class of

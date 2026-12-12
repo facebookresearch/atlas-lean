@@ -14,7 +14,7 @@ from Fermat's Last Theorem in Lean 4, revision
 Copyright 2026 Anthropic, PBC
 Apache License, Version 2.0.
 The published source names no individual author. Applications and boundary
-proofs here are new, not copied from another candidate or diagnostic reviewer.
+proofs here are new.
 -/
 module
 

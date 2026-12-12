@@ -17,7 +17,7 @@ pairwise distances are all at distance `≥ δ` from the nearest integer. Is `N(
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.NumberTheory.NearIntegerDistancePointsShared
+public import MathlibExt.NumberTheory.NearIntegerDistancePointsSharedDefs
 
 @[expose] public section
 
