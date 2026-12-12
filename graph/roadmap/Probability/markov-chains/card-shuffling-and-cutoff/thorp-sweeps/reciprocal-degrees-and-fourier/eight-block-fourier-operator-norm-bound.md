@@ -32,11 +32,17 @@ The source is an unrefereed preprint.
 - [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
 - [Uniform bound on reciprocal Specht degree sums](uniform-reciprocal-specht-degree-bound.md)
 
-## Expansion
+## Proof outline
 
-Derived here, not stated by the cited sources: record the comparison between the two constants using the regular-representation indexing. The source's proof of Proposition 6.1 (pp. 10–11) gives these steps, with the constant multiplied out here: record the specialization of the squared bound at $b=8$, $B=4$ and $u=1$, including the square-root step.
+The eight fibers of the identification with $[8]\times[2^{d-3}]$ partition the positions into $b=8$ nonempty blocks, with $H_i$ the block subgroup of the $i$th fiber, so the hypothesis is the left-coset cap with $B=4$: since $[G:H_i]=|G|/|H_i|$, the displayed bound $4|H_i|/|G|$ is $B/[G:H_i]$. The squared bound for complementary coset caps, specialized at $b=8$, $B=4$ and $u=1$, gives
+
+$$
+\left\|\sum_{g}\nu(g)\rho(g)\right\|_{\mathrm{op}}^2\le 8\cdot 4\cdot C(1)\,D^{-1+3/8}=32\,C(1)\,D^{-5/8},
+$$
+
+and taking square roots gives the stated bound with $\sqrt{32C(1)}$ and the exponent $-5/16$. Its constant $C(1)=\sup_{n\ge1}\sum_\lambda d_\lambda^{-1}$ indexes the complex irreducibles of $S_n$ by the isotypic components of the left regular representation, taking $d_\lambda$ to be the dimension of one simple summand; identifying those indices with the partitions of $n$ and their degrees with the tabloid Specht degrees $D_\lambda$ turns $C(1)$ into $C_1$, which is finite by the uniform bound on reciprocal Specht degree sums.
 
 ## Sources
 
-- [Accompanying manuscript: Optimal-order mixing of the Thorp shuffle](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf), September 26, 2026, Proposition 6.1, equation (6.3) (p. 10). The source is an unrefereed preprint.
+- [Accompanying manuscript: Optimal-order mixing of the Thorp shuffle](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf), September 26, 2026, Proposition 6.1, equation (6.3) (p. 10). The source is an unrefereed preprint. Its proof (pp. 10–11) gives the specialization and the square-root step of the outline above; the comparison of the two constants through the regular-representation indexing is derived here and is not stated by the cited sources.
 - [Comparator and kernel record for `ThorpFirstReciprocal`](https://github.com/carlostoledo1891/cert-machine/blob/9814e4c06281e34a113ce853d7d99ccce160b750/certs/openai-math-kernel.json#L15262)
