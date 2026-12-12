@@ -14,7 +14,7 @@ $$\kappa_{b,d}(s) = n\,e^{s/b}\Big(\frac{bs + d}{d}\Big)^{-(bs+d)/b^2}, \qquad \
 
 $$c_1 = \mu\big(B\,\mathrm{sgn}(\bar A) - D\big) - \tfrac12\kappa^{-1}_{\bar\beta,\Delta_1}(1), \qquad \bar s_1 = 2\underline\delta + 2c_1^-.$$
 
-**Theorem.** Let
+**Theorem.** Suppose that $\beta_i > 0$ and $\delta_i > 0$ for every $i$, that every $g_{ij}$ takes both values $0$ and $1$, that $\Delta_1 > 0$, and that the maximum below is attained, at a point $s^*$ of the stated interval. Let
 
 $$\tau_A = \max_{s \in (\kappa^{-1}_{\bar\beta,\Delta_1}(1),\,\bar s_1]}\left(-\frac{s + 2c_1\kappa_{\bar\beta,\Delta_1}(s)}{2\big(1 - \kappa_{\bar\beta,\Delta_1}(s)\big)}\right).$$
 
@@ -22,7 +22,7 @@ If
 
 $$\mu\big(B\bar A - D\big) < \tau_A,$$
 
-then the disease-free equilibrium of $\Sigma$ is almost surely exponentially stable, with decay rate at least $-\mu(B\bar A - D)\big(1 - \kappa(s^*)\big) - s^*/2 - c_1\kappa(s^*)$, where $s^*$ is the maximizer and $\kappa = \kappa_{\bar\beta,\Delta_1}$.
+then the disease-free equilibrium of $\Sigma$ is almost surely exponentially stable, with decay rate at least $-\mu(B\bar A - D)\big(1 - \kappa(s^*)\big) - s^*/2 - c_1\kappa(s^*)$, where $\kappa = \kappa_{\bar\beta,\Delta_1}$.
 
 The condition involves only $n\times n$ matrices, whereas the exact Itô-formula criterion requires the spectrum of a $2^m\times2^m$ generator over all $m$ arc states. Checking it costs $O(nm^2)$ operations for $m$ arcs instead of $O(nm^2 2^m)$, and it shows why thresholds computed from the static aggregated network $\bar A$ become more accurate for large networks.
 
