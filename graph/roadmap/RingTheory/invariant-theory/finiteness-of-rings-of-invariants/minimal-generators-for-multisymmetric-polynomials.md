@@ -20,6 +20,7 @@ These are alternatives: each family generates the ring on its own, and no member
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) and [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md), for the assumption that $d!\,1_A$ is invertible.
 - [Symmetric group: the group of permutations of a set](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md), acting on the $d$ row indices.
+- [Fixed points of an action](../../../GroupTheory/permutation-groups/group-actions/fixed-points-of-an-action.md), for $P^{S_d}$: the polynomials fixed by every simultaneous row permutation.
 - [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md), for generation over the coefficient ring $A$.
 
 ## Proof depends on
