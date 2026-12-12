@@ -20,11 +20,13 @@ $$
 \int_{\mathbb{R}} f(\lambda)\, d\nu(\lambda) = \frac{1}{\pi} \int_{\mathbb{R}} \int_0^\infty \operatorname{Re}\!\left[\bigl(i y f''(x)\chi(y) + i(f(x) + iy f'(x))\chi'(y)\bigr)\, m_\nu(x + iy)\right] dy\, dx.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Stieltjes transform of a probability measure](../spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Stieltjes transform of a probability measure](../spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
 
