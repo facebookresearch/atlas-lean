@@ -9,8 +9,9 @@ $$
 $$
 
 that is, $\hat y$ is almost the right answer for almost the right data. With $\Delta y = 0$ the condition is the backward
-one, $\hat y = f(x + \Delta x)$ with $\lVert \Delta x \rVert \le \delta \lVert x \rVert$. An algorithm is *numerically stable*, or mixed
-forward–backward stable, if for every input $x$ its computed value satisfies the condition for some small $\varepsilon$ and $\delta$.
+one, $\hat y = f(x + \Delta x)$ with $\lVert \Delta x \rVert \le \delta \lVert x \rVert$. Lim calls an algorithm numerically stable, or
+mixed forward–backward stable, when its computed values satisfy this condition for every input "for some 'small'
+$\delta$ and $\varepsilon$", without quantifying "small".
 
 ## Sources
 
