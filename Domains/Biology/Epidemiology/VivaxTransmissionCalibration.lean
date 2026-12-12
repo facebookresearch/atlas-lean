@@ -119,6 +119,7 @@ importation rate $\delta$. -/
 def force (lam δ : ℝ) (x : State) : ℝ := lam * x.infected + δ
 
 /-- The right-hand side of the model's equations, with $\Lambda = \lambda I + \delta$:
+
 $$\begin{aligned}
 \dot I_L &= (1 - \alpha)\Lambda (S_0 + S_L) + \Lambda I_0 + (1 - \alpha) f S_L
   - \gamma_L I_L - r I_L,\\
@@ -140,7 +141,7 @@ def field (θ : Params) (lam δ : ℝ) (x : State) : State where
     + θ.α * θ.β * θ.f * x.SL + θ.γL * x.SL + θ.r * x.I0
 
 /-- The model's equations conserve the total population: the four components of `field` sum
-to $0$. -/
+to $0$ (derived here; the source's Section 2.1 takes $I_L + I_0 + S_L + S_0 = 1$). -/
 theorem total_field (θ : Params) (lam δ : ℝ) (x : State) : (field θ lam δ x).total = 0 := by
   simp only [field, State.total]
   ring
@@ -185,8 +186,9 @@ structure IsCalibratedEquilibrium (θ : Params) (ρ h p lam δ : ℝ) (x : State
   observedIncidence_eq : observedIncidence θ ρ lam δ x = h
   imported_eq : p * h = ρ * δ * (1 - x.infected)
 
-/-- The cubic $P(\lambda)$ whose roots contain the transmission rate of every calibrated
-equilibrium, for the prevalence $I$ and the importation rate $\delta$:
+/-- The cubic $P(\lambda)$ of the source's Theorem 1, for the prevalence $I$ and the importation
+rate $\delta$:
+
 $$\begin{aligned}
 P(\lambda) ={}& \lambda^3 I^3 (1 - I)
   + \lambda^2 \Bigl[I^2 (1 - I)(3\delta + 2\gamma_L + r + f) - I^3 \frac{r}{1 - \alpha}\Bigr]\\
@@ -197,7 +199,10 @@ P(\lambda) ={}& \lambda^3 I^3 (1 - I)
   - \frac{r I}{1 - \alpha}\bigl(\delta + \gamma_L + (1 - \alpha(1 - \beta)) f\bigr)\Bigr)
   + f r (\delta + r) I.
 \end{aligned}$$
-Lean's division gives $r/(1 - \alpha) = 0$ when $\alpha = 1$.
+
+Lean's division gives $r/(1 - \alpha) = 0$ when $\alpha = 1$. By
+`IsEquilibrium.eval_calibrationPoly`, the transmission rate of an equilibrium is a root of the
+cubic built from its prevalence and importation rate.
 
 Source: Champagne et al. (2022), Eq. (17) and Theorem 1. -/
 noncomputable def calibrationPoly (θ : Params) (I δ : ℝ) : ℝ[X] :=
@@ -210,8 +215,9 @@ noncomputable def calibrationPoly (θ : Params) (I δ : ℝ) : ℝ[X] :=
           - θ.r * I / (1 - θ.α) * (δ + θ.γL + (1 - θ.α * (1 - θ.β)) * θ.f))
         + θ.f * θ.r * (δ + θ.r) * I)
 
-/-- For $\alpha \ne 1$, $P$ is the factored form of the source's Eq. (16), with
-$\Lambda = \lambda I + \delta$:
+/-- For $\alpha \ne 1$, $P(\lambda)$ is the right-hand side of the source's Eq. (16): with
+$\Lambda = \lambda I + \delta$,
+
 $$P(\lambda) = (\Lambda + \gamma_L + (1 - \alpha(1 - \beta)) f)(\Lambda + \gamma_L + r)
   \Bigl(\Lambda (1 - I) - \frac{r}{1 - \alpha} I\Bigr)
   + f\alpha(1 - \beta)\Lambda(1 - I)(\Lambda + \gamma_L + r) + f r I (\Lambda + r).$$
@@ -228,7 +234,9 @@ theorem eval_calibrationPoly (θ : Params) (I δ lam : ℝ) (hα : θ.α ≠ 1) 
   field_simp
   ring
 
-/-- If $I \ne 0$ and $I \ne 1$, then $P$ has degree $3$. -/
+/-- If $I \ne 0$ and $I \ne 1$, then $P$ has degree $3$.
+
+Source: Champagne et al. (2022), Eq. (17). -/
 theorem natDegree_calibrationPoly (θ : Params) {I : ℝ} (δ : ℝ) (hI0 : I ≠ 0) (hI1 : I ≠ 1) :
     (calibrationPoly θ I δ).natDegree = 3 :=
   natDegree_cubic (mul_ne_zero (pow_ne_zero 3 hI0) (sub_ne_zero.mpr (Ne.symm hI1)))
@@ -383,6 +391,7 @@ end IsCalibratedEquilibrium
 
 /-- The new-infection matrix $F$ of the next-generation method, without importation, on the
 compartments $(I_L, I_0, S_L)$ at the disease-free state $S_0 = 1$:
+
 $$F = \begin{pmatrix} \lambda(1 - \alpha) & \lambda(1 - \alpha) & 0\\ 0 & 0 & 0\\
   \lambda\alpha(1 - \beta) & \lambda\alpha(1 - \beta) & 0 \end{pmatrix}.$$
 
@@ -394,6 +403,7 @@ def nextGenF (θ : Params) (lam : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 
 /-- The transition matrix $V$ of the next-generation method on the compartments
 $(I_L, I_0, S_L)$ at the disease-free state:
+
 $$V = \begin{pmatrix} \gamma_L + r & 0 & -(1 - \alpha) f\\ -\gamma_L & r & 0\\
   -r & 0 & (1 - \alpha(1 - \beta)) f + \gamma_L \end{pmatrix}.$$
 
@@ -440,8 +450,10 @@ private theorem spectralRadius_vecMulVec (u v : Fin 3 → ℂ) :
 /-- For $\lambda \ge 0$, $\alpha \le 1$, $\gamma_L, f \ge 0$, $r > 0$ and
 $D = \gamma_L(f + \gamma_L + r) + \alpha f(\beta(r + \gamma_L) - \gamma_L) > 0$ (so that $V$ is
 invertible), the reproduction number under control is
+
 $$R_c = \frac{\lambda(1 - \alpha)(\gamma_L + r)(f + \gamma_L)}{r\,[\gamma_L(f + \gamma_L + r)
   + \alpha f(\beta(r + \gamma_L) - \gamma_L)]}.$$
+
 The next-generation matrix has rank at most one, with eigenvalues $0, 0$ and $R_c$.
 
 Source: Champagne et al. (2022), Eq. (5). -/
@@ -496,6 +508,7 @@ theorem reproductionNumberControl_eq (θ : Params) {lam : ℝ} (hlam : 0 ≤ lam
 
 /-- For $\lambda \ge 0$, $\gamma_L > 0$, $f \ge 0$ and $r > 0$, the basic reproduction number
 is
+
 $$R_0 = \frac{\lambda(\gamma_L + f)(\gamma_L + r)}{r\gamma_L(f + \gamma_L + r)}.$$
 
 Source: Champagne et al. (2022), Eq. (6), first form. -/

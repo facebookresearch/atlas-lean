@@ -26,19 +26,29 @@ $r > 0$, liver-stage clearance rate $\gamma_L \ge 0$, relapse frequency $f \ge 0
 $\alpha \in [0, 1)$ of new infections effectively treated and a proportion $\beta \ge 0$ of
 those also receiving radical cure. Let $h$ be the observed incidence, $\rho$ the observation
 rate and $p \ge 0$ the observed proportion of imported cases, with
-$$0 < h < \frac{\rho r}{1 - \alpha}$$
-(so $\rho > 0$). Let $I^* = h(1 - \alpha)/(\rho r)$, which lies in $(0, 1)$, let
-$\delta = ph/(\rho(1 - I^*)) \ge 0$, and let $P$ be the cubic of `calibrationPoly` built from
-$I^*$ and $\delta$ (the source's Eq. (17)). Then:
+
+$$0 < h < \frac{\rho r}{1 - \alpha},$$
+
+which forces $\rho > 0$. Let $I^* = h(1 - \alpha)/(\rho r)$, which lies in $(0, 1)$, and
+$\delta = ph/(\rho(1 - I^*)) \ge 0$. Let $P$ be the cubic of the source's Eq. (17)
+(`calibrationPoly`) built from $I^*$ and $\delta$: with $\Lambda = \lambda I^* + \delta$,
+
+$$P(\lambda) = (\Lambda + \gamma_L + (1 - \alpha(1 - \beta)) f)(\Lambda + \gamma_L + r)
+  \Bigl(\Lambda (1 - I^*) - \frac{r I^*}{1 - \alpha}\Bigr)
+  + f\alpha(1 - \beta)\Lambda(1 - I^*)(\Lambda + \gamma_L + r) + f r I^* (\Lambda + r),$$
+
+a polynomial of degree $3$ in $\lambda$ with leading coefficient $I^{*3}(1 - I^*) > 0$. Then:
 
 1. $P$ has at most one positive real root, counting multiplicity;
 2. if $P$ has at least two nonnegative real roots, counting multiplicity, then
    $\alpha\beta f = 0$, $\gamma_L = 0$ and $\delta = 0$;
-3. the transmission rate consistent with the observations is unique: if
-   $(\lambda_1, \delta_1, x_1)$ and $(\lambda_2, \delta_2, x_2)$ are calibrated equilibria
-   (`IsCalibratedEquilibrium`: equilibria of the model's Eqs. (1)–(4) whose proportions sum to
-   $1$, with observed incidence $h$ and $ph = \rho\delta_i(1 - I)$) with $\lambda_1 > 0$ and
-   $\lambda_2 > 0$, then $\lambda_1 = \lambda_2$. No sign condition is imposed on the states.
+3. the positive transmission rate consistent with the observations is unique: let, for
+   $i = 1, 2$, $x_i = (I_L, I_0, S_L, S_0)$ be a state whose proportions sum to $1$, at which
+   the right-hand sides of the model's Eqs. (1)–(4) with transmission rate $\lambda_i$ and
+   importation rate $\delta_i$ vanish, whose observed incidence
+   $\rho[(\lambda_i I + \delta_i)(1 - I) + f S_L]$ is $h$, and with $ph = \rho\delta_i(1 - I)$,
+   where $I = I_L + I_0$ (`IsCalibratedEquilibrium`); if $\lambda_1 > 0$ and $\lambda_2 > 0$,
+   then $\lambda_1 = \lambda_2$. No sign condition is imposed on the states.
 
 The bounds $\beta \le 1$ and $\rho \le 1$ of the source's Table 1, and $p \le 1$, are not
 needed: $P$ depends on $\beta$ only through $\alpha\beta$, and on $\rho$ and $p$ only through
