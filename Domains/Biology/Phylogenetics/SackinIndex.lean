@@ -40,6 +40,8 @@ structure RootedTreeRep where
   isTree : graph.IsTree
   noUnary : ∀ v, (children graph root v).card = 0 ∨ 2 ≤ (children graph root v).card
 
+attribute [nolint docBlame] RootedTreeRep.vertexCount RootedTreeRep.graph RootedTreeRep.root
+
 /-- The number of edges on the unique path from the root to a vertex. -/
 noncomputable def depth (T : RootedTreeRep) (v : Fin T.vertexCount) : ℕ :=
   T.graph.dist T.root v
