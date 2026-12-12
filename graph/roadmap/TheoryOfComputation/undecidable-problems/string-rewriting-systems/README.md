@@ -43,3 +43,5 @@
 
 - [The word problem of a Thue system](thue-wp.md)
 - [A three-rule semi-Thue system has an undecidable individual word problem](a-three-rule-semi-thue-system-has-undecidable.md)
+- [Termination of a semi-Thue system on a word](termination-of-a-semi-thue-system.md)
+- [A three-rule semi-Thue system has an undecidable termination problem](three-rule-semi-thue-undecidable-termination.md)
