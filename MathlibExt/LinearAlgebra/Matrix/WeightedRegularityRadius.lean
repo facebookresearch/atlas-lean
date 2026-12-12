@@ -258,8 +258,8 @@ Source: D. Hartman and M. Hladík, *Regularity radius: Properties, approximation
 priori exponential algorithm*, Electronic Journal of Linear Algebra 33 (2018), 122–136,
 [DOI](https://doi.org/10.13001/1081-3810.3749), read in
 [arXiv:1806.09988v1, (4), pp. 2–3](https://arxiv.org/pdf/1806.09988v1#page=2).
-They state the radius formula, crediting Poljak and Rohn [18] (not read). This witness follows
-here by factoring the matrix pencil at the reciprocal of a maximizing eigenvalue. -/
+They state the radius formula, crediting Poljak and Rohn [18] (not read). The witness is
+proved here. -/
 public theorem exists_signed_minimizer (A Δ : Matrix ι ι ℝ) (hA : A.det ≠ 0)
     (hΔ : ∀ i j, 0 ≤ Δ i j) (hM : 0 < maxSignedRadius A Δ) :
     ∃ (y z : ι → Bool) (μ : ℝ),
@@ -371,8 +371,8 @@ Source: D. Hartman and M. Hladík, *Regularity radius: Properties, approximation
 priori exponential algorithm*, Electronic Journal of Linear Algebra 33 (2018), 122–136,
 [DOI](https://doi.org/10.13001/1081-3810.3749), read in
 [arXiv:1806.09988v1, (4), pp. 2–3](https://arxiv.org/pdf/1806.09988v1#page=2).
-The authors state the formula there, crediting Poljak and Rohn [18] (not read). We derive
-it via row interpolation and a singular perturbation from a maximizing real eigenvalue.
+The authors state the formula there, crediting Poljak and Rohn [18] (not read). The proof is
+given here.
 For an empty index type the same formula gives infinity: no perturbation is singular. -/
 public theorem poljak_rohn (A Δ : Matrix ι ι ℝ) (hA : A.det ≠ 0) (hΔ : ∀ i j, 0 ≤ Δ i j) :
     let m := maxSignedRadius A Δ
