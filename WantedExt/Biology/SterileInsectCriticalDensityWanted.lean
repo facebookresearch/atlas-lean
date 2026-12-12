@@ -13,6 +13,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Geometry.Manifold.ChartedSpace
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Critical sterile-male density and bistability in the SIT/IIT mosquito model
@@ -47,8 +49,8 @@ open Filter Set Topology
 `μ_E`, female sex ratio `r`, male and female mortality `μ_M`, `μ_F`, egg carrying capacity `K`,
 mating parameter `β`, sterile competitiveness `γ` and the constant sterile-male density `Mᵢ`.
 
-Source: Strugarek, Bossin and Dumont (2018), the model of Section 2,
-<https://doi.org/10.48550/arXiv.1805.10150>. -/
+Source: Strugarek, Bossin and Dumont (2018), System (2), Section 1.2 (p. 4) and the constant
+`Mᵢ` in Section 2.1 (p. 6), <https://doi.org/10.48550/arXiv.1805.10150>. -/
 structure Params where
   /-- The egg-laying rate `b`. -/
   b : ℝ
@@ -73,9 +75,9 @@ structure Params where
 
 namespace Params
 
-/-- All rates are positive, `0 < r < 1` and `Mᵢ ≥ 0`.
+/-- All rates, `K`, `β` and `γ` are positive, `0 < r < 1` and `Mᵢ ≥ 0`.
 
-Source: Strugarek, Bossin and Dumont (2018), the model of Section 2,
+Source: Strugarek, Bossin and Dumont (2018), System (2), Section 1.2 (p. 4),
 <https://doi.org/10.48550/arXiv.1805.10150>. -/
 structure Admissible (P : Params) : Prop where
   b_pos : 0 < P.b
@@ -94,7 +96,7 @@ structure Admissible (P : Params) : Prop where
 `E' = b F (1 - E / K) - (ν_E + μ_E) E`, `M' = (1 - r) ν_E E - μ_M M`,
 `F' = r ν_E E (1 - exp (-β (M + γ Mᵢ))) M / (M + γ Mᵢ) - μ_F F`.
 
-Source: Strugarek, Bossin and Dumont (2018), the model of Section 2,
+Source: Strugarek, Bossin and Dumont (2018), System (2), Section 1.2 (p. 4),
 <https://doi.org/10.48550/arXiv.1805.10150>. -/
 noncomputable def field (P : Params) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![P.b * x 2 * (1 - x 0 / P.K) - (P.νE + P.μE) * x 0,
@@ -120,10 +122,11 @@ Source: Strugarek, Bossin and Dumont (2018), Section 2, <https://doi.org/10.4855
 -/
 noncomputable def psi (P : Params) : ℝ := P.lam / P.β
 
-/-- The scalar function `f(x, y) = x (1 - ψ x) (1 - exp (-(x + y))) - (x + y) / 𝒩` whose positive
-roots in `x = β M*` (with `y = β γ Mᵢ`) give the positive steady states.
+/-- The scalar function `f(x, y) = x (1 - ψ x) (1 - exp (-(x + y))) - (x + y) / 𝒩` of the source
+(the theorem relates its roots in `x = β M*`, with `y = β γ Mᵢ`, to the positive steady states).
 
-Source: Strugarek, Bossin and Dumont (2018), Appendix A (the function `f`),
+Source: Strugarek, Bossin and Dumont (2018), Equation (4), Section 2.1 (p. 6) (the function `f`,
+studied in Appendix A.1),
 <https://doi.org/10.48550/arXiv.1805.10150>. -/
 noncomputable def f (P : Params) (x y : ℝ) : ℝ :=
   x * (1 - P.psi * x) * (1 - Real.exp (-(x + y))) - (x + y) / P.N
@@ -131,18 +134,19 @@ noncomputable def f (P : Params) (x y : ℝ) : ℝ :=
 /-- The expression maximized in the critical density,
 `-log θ - (1 / (2 ψ)) (1 - √(1 + (4 ψ / 𝒩) log θ / (1 - θ)))`.
 
-Source: Strugarek, Bossin and Dumont (2018), Proposition 2.3 (the definition of `Mᵢ^crit`),
+Source: Strugarek, Bossin and Dumont (2018), Lemma 3 (p. 7) (the definition of `Mᵢ^crit`),
 <https://doi.org/10.48550/arXiv.1805.10150>. -/
 noncomputable def criticalIntegrand (P : Params) (θ : ℝ) : ℝ :=
   -Real.log θ - 1 / (2 * P.psi) *
     (1 - Real.sqrt (1 + 4 * P.psi / P.N * Real.log θ / (1 - θ)))
 
 /-- The critical sterile-male density `Mᵢ^crit = (1 / (γ β)) max_{θ ∈ [θ₀, 1]} g(θ)`, with `g` the
-function `criticalIntegrand`, for the solution `θ₀ ∈ (0, 1)` of
-`1 - θ₀ = -(4 ψ / 𝒩) log θ₀`. The maximum is taken as the supremum over `[θ₀, 1)`, which
-equals the maximum of the continuous extension to `θ = 1`.
+function `criticalIntegrand`. It is meant for the solution `θ₀ ∈ (0, 1)` of
+`1 - θ₀ = -(4 ψ / 𝒩) log θ₀` (the theorem uses it only there). The maximum is taken as the
+supremum over `[θ₀, 1)`, which equals the maximum of the continuous extension to `θ = 1`.
 
-Source: Strugarek, Bossin and Dumont (2018), Proposition 2.3, <https://doi.org/10.48550/arXiv.1805.10150>.
+Source: Strugarek, Bossin and Dumont (2018), Lemma 3 (p. 7),
+<https://doi.org/10.48550/arXiv.1805.10150>.
 -/
 noncomputable def critical (P : Params) (θ₀ : ℝ) : ℝ :=
   1 / (P.γ * P.β) * sSup (P.criticalIntegrand '' Ico θ₀ 1)
@@ -211,8 +215,9 @@ open Params
 /-- **Critical sterile-male density and bistability in the SIT/IIT mosquito model** (Strugarek,
 Bossin and Dumont). For admissible parameters with `Mᵢ ≥ 0`:
 
-0. The system is cooperative where it is differentiable, on `{0 ≤ E ≤ K, M, F ≥ 0}`, this set is
-   forward invariant, and every forward integral curve from the orthant enters it in finite time.
+0. The system is cooperative at the points of `{0 ≤ E ≤ K, M, F ≥ 0}` where `M + γ Mᵢ > 0`, this
+   set is forward invariant, and every forward integral curve from the orthant enters it in finite
+   time.
 1. If `𝒩 ≤ 4 ψ` there is no positive steady state and the origin is globally asymptotically
    stable.
 2. If `𝒩 > 4 ψ`, there is a unique `θ₀ ∈ (0, 1)` with `1 - θ₀ = -(4 ψ / 𝒩) log θ₀`, and, with
@@ -223,15 +228,16 @@ Bossin and Dumont). For admissible parameters with `Mᵢ ≥ 0`:
 3. (Bistability) For `0 ≤ Mᵢ < Mᵢ^crit` there is a set `Σ ∋ E₋` of pairwise order-unrelated
    points such that the orthant is the union of `Σ`, the points below `Σ` (the basin of the
    origin) and the points above `Σ` (the basin of `E₊`); in particular the basin of the origin
-   contains `{x ∈ ℝ³₊ | x ≤ E₋, x ≠ E₋}`. The page's assertion that `Σ` is two-dimensional is not
-   stated.
+   contains `{x ∈ ℝ³₊ | x ≤ E₋, x ≠ E₋}`. The separatrix `Σ` is a two-dimensional topological
+   manifold away from the boundary of the orthant: `Σ ∩ (0, ∞)³` has a (boundaryless) atlas
+   modelled on `ℝ²` (the source proves that it is the radial graph of a function over the open
+   simplex; the behaviour of `Σ` on the boundary faces is not stated, and `Σ` is not claimed to be
+   smooth or a stable manifold).
 4. The positive steady states are the points `(K λ M*, M*, K (ν_E + μ_E) λ M* / (b (1 - λ M*)))`
    with `M* > 0`, `λ M* < 1` and `f(β M*, β γ Mᵢ) = 0`.
 
-The page's remark that `Mᵢ^crit ≤ 𝒩 (1 - 1 / 𝒩)² / (4 λ γ)` when `β` is not small is not stated.
-
-Source: Strugarek, Bossin and Dumont (2018), Lemmas 2–3, Propositions 2.3 and 2.4, Remarks 2.1–2.2
-and Appendix A, <https://doi.org/10.48550/arXiv.1805.10150>. -/
+Source: Strugarek, Bossin and Dumont (2018), Lemmas 2–3, Propositions 2.3 and 2.4 and
+Appendix A.1, <https://doi.org/10.48550/arXiv.1805.10150>. -/
 theorem_wanted sit_iit_critical_density_and_bistability (P : Params) (hP : P.Admissible) :
     (∀ x ∈ {x : Fin 3 → ℝ | 0 ≤ x 0 ∧ x 0 ≤ P.K ∧ 0 ≤ x 1 ∧ 0 ≤ x 2}, 0 < x 1 + P.γ * P.Mi →
       ∀ i j, i ≠ j → 0 ≤ fderiv ℝ P.field x (Pi.single j 1) i) ∧
@@ -239,7 +245,7 @@ theorem_wanted sit_iit_critical_density_and_bistability (P : Params) (hP : P.Adm
       0 ≤ y 0 0 → y 0 0 ≤ P.K → 0 ≤ y 0 1 → 0 ≤ y 0 2 →
       ∀ t, 0 ≤ t → 0 ≤ y t 0 ∧ y t 0 ≤ P.K ∧ 0 ≤ y t 1 ∧ 0 ≤ y t 2) ∧
     (∀ y : ℝ → Fin 3 → ℝ, IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ Orthant →
-      ∃ T, 0 ≤ T ∧ y T 0 ≤ P.K) ∧
+      ∃ T, 0 ≤ T ∧ 0 ≤ y T 0 ∧ y T 0 ≤ P.K ∧ 0 ≤ y T 1 ∧ 0 ≤ y T 2) ∧
     (P.N ≤ 4 * P.psi →
       (∀ x, ¬ P.IsPositiveSteadyState x) ∧ P.IsGloballyAsymptoticallyStableOrigin) ∧
     (4 * P.psi < P.N →
@@ -256,11 +262,13 @@ theorem_wanted sit_iit_critical_density_and_bistability (P : Params) (hP : P.Adm
               P.IsUnstable xm ∧ P.IsLocallyAsymptoticallyStable xp ∧
               ∃ Sep : Set (Fin 3 → ℝ), xm ∈ Sep ∧ Sep ⊆ Orthant ∧
                 (∀ x ∈ Sep, ∀ y ∈ Sep, x ≠ y → ¬ x ≤ y) ∧
-                Orthant = {x | ∃ σ ∈ Sep, x ≤ σ ∧ x ∉ Sep} ∪ Sep ∪
-                  {x | ∃ σ ∈ Sep, σ ≤ x ∧ x ∉ Sep} ∧
-                {x | ∃ σ ∈ Sep, x ≤ σ ∧ x ∉ Sep} = P.basin 0 ∧
-                {x | ∃ σ ∈ Sep, σ ≤ x ∧ x ∉ Sep} = P.basin xp ∧
-                {x | x ∈ Orthant ∧ x ≤ xm ∧ x ≠ xm} ⊆ P.basin 0))) ∧
+                Orthant = {x | x ∈ Orthant ∧ ∃ σ ∈ Sep, x ≤ σ ∧ x ∉ Sep} ∪ Sep ∪
+                  {x | x ∈ Orthant ∧ ∃ σ ∈ Sep, σ ≤ x ∧ x ∉ Sep} ∧
+                {x | x ∈ Orthant ∧ ∃ σ ∈ Sep, x ≤ σ ∧ x ∉ Sep} = P.basin 0 ∧
+                {x | x ∈ Orthant ∧ ∃ σ ∈ Sep, σ ≤ x ∧ x ∉ Sep} = P.basin xp ∧
+                {x | x ∈ Orthant ∧ x ≤ xm ∧ x ≠ xm} ⊆ P.basin 0 ∧
+                Nonempty (ChartedSpace (EuclideanSpace ℝ (Fin 2))
+                  ↥(Sep ∩ {x : Fin 3 → ℝ | ∀ i, 0 < x i}))))) ∧
     (∀ x : Fin 3 → ℝ, P.IsPositiveSteadyState x ↔
       0 < x 1 ∧ P.lam * x 1 < 1 ∧ P.f (P.β * x 1) (P.β * P.γ * P.Mi) = 0 ∧
         x 0 = P.K * P.lam * x 1 ∧
