@@ -20,6 +20,7 @@ where $A \in \mathbb{Z}^{m \times n}$, $\boldsymbol{b} \in \mathbb{Z}^m$, $I$ is
 ## Proof depends on
 
 - [A fixed restricted LAVASS defines the power relation](fixed-restricted-lavass-for-the-power-relation.md)
+- [Closure properties of LAVASS languages](closure-properties-of-lavass-languages.md)
 - [Languages of restricted LAVASS are closed under union, intersection and projections](languages-of-restricted-lavass-are-closed-under-union-intersection-and-projections.md)
 
 ## Sources

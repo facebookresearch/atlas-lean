@@ -2,7 +2,7 @@
 
 The existential fragment of the theory of binary strings with regular-membership, length and string-to-number atoms, without concatenation, is decidable in EXPSPACE.
 
-Consider the [theory $T^{\mathrm{RE}}_{\mathrm{ln}}$ of binary strings with regular, length and string-to-number constraints](binary-string-theory-with-regular-length-and-string-to-number.md), and its existential fragment as defined there: the existential sentences of the whole signature, with string constants and mixed integer terms, not only those built from the four atomic forms listed there, with formulas sized as defined there. Satisfiability of such a formula is decidable in [EXPSPACE](../../complexity-classes/time-and-space-complexity-classes/expspace.md) in its size.
+Consider the [theory $T^{\mathrm{RE}}_{\mathrm{ln}}$ of binary strings with regular, length and string-to-number constraints](binary-string-theory-with-regular-length-and-string-to-number.md), and its existential fragment as defined there: the existential sentences of the whole signature, with string constants and mixed integer terms, not only those built from the four atomic forms listed there, with formulas sized as defined there. Truth of such a sentence is decidable in [EXPSPACE](../../complexity-classes/time-and-space-complexity-classes/expspace.md) in its size.
 
 ## Depends on
 
