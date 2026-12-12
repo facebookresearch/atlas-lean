@@ -117496,6 +117496,8 @@
 "MathlibExt.Economics.OneSidedUnsustainability.sustainableFloors": "6bd8b50b967d4344",
 "MathlibExt.Economics.OneSidedUnsustainability.utility_gt_maximum_sustainable_of_nonpositive": "fe9be790dd823aca",
 "MathlibExt.Economics.OneSidedUnsustainability.welfare": "3baac3c43082c55b",
+"MathlibExt.Economics.OptimalQuantileRetentionWanted.optimalQuantileRetention_characterization": "d7efee00a6c2f443",
+"MathlibExt.Economics.OptimalQuantileRetentionWanted.retentionSet": "b146da212b7e23a7",
 "MathlibExt.Economics.PLCUtility": "329b7f422654f5b0",
 "MathlibExt.Economics.PhaseOneInflationWanted.phaseOneInflation_nonneg": "8e4cfd8f98bbadd7",
 "MathlibExt.Economics.Pigouvian.isMaxOn_taxedSurplus_of_isLocalMax": "7a32bf6829ae7707",
