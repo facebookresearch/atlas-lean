@@ -28,11 +28,11 @@ exactly when the rows of `A` that vanish at `r` have rank `|D| - 1`
 (`hull_singleton_isFaceOf_dual_range_iff_rank`).
 
 Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
-new binary approach", BMC Bioinformatics 5 (2004), 175, Results, Eq. (4) (the cone `P(A)` and
-pointedness by `rank A = d`) and "The binary approach", Lemma 2, which states it as a well-known
-lemma, citing for example K. Fukuda and A. Prodon, "Double description method revisited",
-Combinatorics and Computer Science, Lecture Notes in Computer Science 1120 (1996), 91–111,
-https://doi.org/10.1186/1471-2105-5-175.
+new binary approach", BMC Bioinformatics 5 (2004), 175, https://doi.org/10.1186/1471-2105-5-175,
+Results, Eq. (4) (the cone `P(A)` and pointedness by `rank A = d`) and "The binary approach",
+Lemma 2, which states it as a well-known lemma, citing for example K. Fukuda and A. Prodon,
+"Double description method revisited", Combinatorics and Computer Science, Lecture Notes in
+Computer Science 1120 (1996), 91–111, https://doi.org/10.1007/3-540-61576-8_77.
 -/
 
 @[expose] public section
@@ -69,11 +69,12 @@ nonnegative multiples) is a face of `P(A)`, that is, `r` spans an extreme ray of
 if `A_{Z(r)}` has rank `|D| - 1`.
 
 Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
-new binary approach", BMC Bioinformatics 5 (2004), 175, Results, "The binary approach", Lemma 2,
-which takes the zero-set characterization of Definition 1 as its notion of extreme ray and states
-the lemma as well known, citing for example K. Fukuda and A. Prodon, "Double description method
-revisited", Lecture Notes in Computer Science 1120 (1996), 91–111,
-https://doi.org/10.1186/1471-2105-5-175; derived here: the proof, for extreme rays as faces. -/
+new binary approach", BMC Bioinformatics 5 (2004), 175, https://doi.org/10.1186/1471-2105-5-175,
+Results, "The binary approach", Lemma 2, which takes the zero-set characterization of
+Definition 1 as its notion of extreme ray and states the lemma as well known, citing for example
+K. Fukuda and A. Prodon, "Double description method revisited", Combinatorics and Computer
+Science, Lecture Notes in Computer Science 1120 (1996), 91–111,
+https://doi.org/10.1007/3-540-61576-8_77; derived here: the proof, for extreme rays as faces. -/
 theorem hull_singleton_isFaceOf_dual_range_iff_rank [Finite ι] (A : Matrix ι D ℝ)
     (hA : A.rank = Fintype.card D) {r : D → ℝ}
     (hr : r ∈ PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A)) (hr0 : r ≠ 0) :

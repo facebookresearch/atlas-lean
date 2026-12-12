@@ -23,8 +23,10 @@ Steady-state flux cones, support-minimal elementary modes, extreme-ray represent
 and the forward/backward splitting of reversible reactions. In a network of irreversible
 reactions, the support of an elementary mode determines it up to a positive factor, and an
 elementary mode involves at most `rank N + 1` reactions
-(`elementaryMode_determined_by_support`); the rank criterion for extreme rays of a general
-pointed polyhedral cone is `MetaMathlibExt.hull_singleton_isFaceOf_dual_range_iff_rank`.
+(`elementaryMode_determined_by_support`); reversible reactions are handled by splitting them into
+two irreversible ones (`elementaryModes_split_iff`). The rank criterion for extreme rays of a
+general pointed polyhedral cone, from which the source derives these facts, is
+`MetaMathlibExt.hull_singleton_isFaceOf_dual_range_iff_rank`.
 
 Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
 new binary approach", BMC Bioinformatics 5 (2004), 175, Results, Lemma 1 and Theorem 1
@@ -732,17 +734,12 @@ columns of `N` in `R(e)`. Then:
 * every elementary mode `e'` with the same support as `e` is `a • e` for some `a > 0`;
 * `|R(e)| ≤ rank N + 1 ≤ |M| + 1`.
 
-Reversible reactions are handled by splitting them into two irreversible ones
-(`elementaryModes_split_iff`); the rank criterion for extreme rays of a general pointed polyhedral
-cone, from which the source derives these facts, is
-`MetaMathlibExt.hull_singleton_isFaceOf_dual_range_iff_rank`.
-
 Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
-new binary approach", BMC Bioinformatics 5 (2004), 175, Results, "The binary approach", Eq. (14)
-and the consequence of Lemma 2 that follows it, and "Minimal number of zeros in extreme rays",
-Eq. (15) (`|R(e)| ≤ m + 1`), https://doi.org/10.1186/1471-2105-5-175; derived here: that the
-factor is positive, the bound `rank N + 1`, and the proofs, which use support-minimality directly
-instead of Lemma 2. -/
+new binary approach", BMC Bioinformatics 5 (2004), 175, Results, "The binary approach", the
+sentence before Lemma 2 (real values up to a positive scalar), Eq. (14) and the consequence of
+Lemma 2 that follows it, and "Minimal number of zeros in extreme rays", Eq. (15)
+(`|R(e)| ≤ m + 1`), https://doi.org/10.1186/1471-2105-5-175; derived here: the bound
+`rank N + 1`, and the proofs, which use support-minimality directly instead of Lemma 2. -/
 public theorem elementaryMode_determined_by_support {M R : Type*} [Fintype M] [Fintype R]
     (N : Matrix M R ℝ) {e : R → ℝ} (he : IsElementaryMode (fluxCone N Set.univ) e) :
     LinearMap.ker (N.submatrix id (Subtype.val : {i // e i ≠ 0} → R)).mulVecLin =
