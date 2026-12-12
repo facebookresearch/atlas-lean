@@ -13,7 +13,7 @@ the choice of the $s_i$ and is the image of $P$.
 
 ## Depends on
 
-- [Torsors and first cohomology](torsors-and-first-cohomology.md), for the bijection between
+- [Torsors and first cohomology](torsors-and-first-cohomology-h1.md), for the bijection between
   torsors and $H^1$
 - [Morphisms of torsors and trivial torsors](morphisms-of-torsors-and-trivial-torsors.md), for
   trivial torsors as torsors with a section
