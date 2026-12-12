@@ -43,12 +43,13 @@ measurable approximate norming selections exist (`exists_measurable_selection`).
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
 open Metric Set MeasureTheory
-open MathlibExt.GeometryOfNumbers (innerPolar)
+open MathlibExt.GeometryOfNumbers (innerPolar convex_innerPolar neg_mem_innerPolar
+  zero_mem_innerPolar isClosed_innerPolar ball_subset_innerPolar innerPolar_subset_closedBall)
 open scoped RealInnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -58,79 +59,14 @@ namespace IsSymmBody
 variable {K : Set E} (hK : IsSymmBody K)
 include hK
 
-omit hK in
-/-- The polar of any set is convex. -/
-theorem convex_innerPolar : Convex ℝ (innerPolar K) := by
-  intro x hx y hy a b ha hb hab z hz
-  rw [inner_add_right, real_inner_smul_right, real_inner_smul_right]
-  have h1 := hx z hz
-  have h2 := hy z hz
-  nlinarith
-
-/-- The polar of a symmetric set is symmetric. -/
-theorem neg_mem_innerPolar {y : E} (hy : y ∈ innerPolar K) : -y ∈ innerPolar K := by
-  intro z hz
-  rw [inner_neg_right, ← inner_neg_left]
-  exact hy _ (hK.symm z hz)
-
-omit hK in
-/-- The polar contains the origin. -/
-theorem zero_mem_innerPolar : (0 : E) ∈ innerPolar K := fun z _ ↦ by simp
-
-omit hK in
-/-- The polar of any set is closed. -/
-theorem isClosed_innerPolar : IsClosed (innerPolar K) := by
-  have : innerPolar K = ⋂ k ∈ K, {y : E | ⟪k, y⟫ ≤ 1} := by
-    ext y; simp [innerPolar]
-  rw [this]
-  exact isClosed_biInter fun k _ ↦ isClosed_le (by fun_prop) continuous_const
-
-omit hK in
-/-- If `K` lies in the closed ball of radius `R`, the ball of radius `R⁻¹` lies in the polar. -/
-theorem ball_subset_innerPolar {R : ℝ} (hR : 0 < R) (hsub : K ⊆ closedBall (0 : E) R) :
-    ball (0 : E) R⁻¹ ⊆ innerPolar K := by
-  intro y hy z hz
-  have hz' : ‖z‖ ≤ R := by simpa using hsub hz
-  have hy' : ‖y‖ < R⁻¹ := by simpa using hy
-  calc ⟪z, y⟫ ≤ ‖z‖ * ‖y‖ := real_inner_le_norm _ _
-    _ ≤ R * R⁻¹ := mul_le_mul hz' hy'.le (norm_nonneg _) hR.le
-    _ = 1 := mul_inv_cancel₀ hR.ne'
-
-omit hK in
-/-- If the ball of radius `r` lies in `K`, the polar lies in the closed ball of radius `r⁻¹`. -/
-theorem innerPolar_subset_closedBall {r : ℝ} (hr : 0 < r) (hball : ball (0 : E) r ⊆ K) :
-    innerPolar K ⊆ closedBall (0 : E) r⁻¹ := by
-  intro w hw
-  rw [mem_closedBall, dist_zero_right]
-  by_contra hcon
-  replace hcon := not_le.1 hcon
-  have hw0 : 0 < ‖w‖ := lt_trans (inv_pos.2 hr) hcon
-  have h1 : ‖w‖⁻¹ < r := (inv_lt_comm₀ hw0 hr).2 hcon
-  set s := (‖w‖⁻¹ + r) / 2 with hsdef
-  have hs1 : s < r := by linarith
-  have hs2 : ‖w‖⁻¹ < s := by linarith
-  have hspos : 0 < s := lt_trans (inv_pos.2 hw0) hs2
-  have hk : (s / ‖w‖) • w ∈ K := by
-    apply hball
-    rw [mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs,
-      abs_of_pos (div_pos hspos hw0), div_mul_cancel₀ _ hw0.ne']
-    exact hs1
-  have h2 := hw _ hk
-  rw [real_inner_smul_left, real_inner_self_eq_norm_sq] at h2
-  have e : s / ‖w‖ * ‖w‖ ^ 2 = s * ‖w‖ := by field_simp
-  have h3 : 1 < s * ‖w‖ := by
-    have := mul_lt_mul_of_pos_right hs2 hw0
-    rwa [inv_mul_cancel₀ hw0.ne'] at this
-  linarith
-
 variable [FiniteDimensional ℝ E]
 
 /-- The polar of a symmetric convex body is a symmetric convex body. -/
 theorem isSymmBody_innerPolar : IsSymmBody (innerPolar K) := by
   obtain ⟨r, hr, hball⟩ := hK.exists_ball_subset
   obtain ⟨R, hR, hsub⟩ := hK.exists_subset_closedBall
-  refine ⟨convex_innerPolar (K := K), ?_, fun y hy ↦ hK.neg_mem_innerPolar hy, ?_⟩
-  · exact Metric.isCompact_of_isClosed_isBounded isClosed_innerPolar
+  refine ⟨convex_innerPolar K, ?_, fun y hy ↦ neg_mem_innerPolar hK.symm hy, ?_⟩
+  · exact Metric.isCompact_of_isClosed_isBounded (isClosed_innerPolar K)
       ((isBounded_closedBall).subset (innerPolar_subset_closedBall hr hball))
   · exact mem_interior.2 ⟨ball 0 R⁻¹, ball_subset_innerPolar hR hsub, isOpen_ball,
       mem_ball_self (inv_pos.2 hR)⟩
@@ -186,7 +122,7 @@ theorem exists_mem_innerPolar_lt (x : E) {t : ℝ} (ht : t < gauge K x) :
     ∃ y ∈ innerPolar K, t < ⟪x, y⟫ := by
   set g := gauge K x
   rcases lt_or_ge t 0 with ht0 | ht0
-  · exact ⟨0, zero_mem_innerPolar, by simpa using ht0⟩
+  · exact ⟨0, zero_mem_innerPolar K, by simpa using ht0⟩
   have hg : 0 < g := lt_of_le_of_lt ht0 ht
   set t' := max t (g / 2) with ht'def
   have ht'0 : 0 < t' := lt_of_lt_of_le (by positivity) (le_max_right _ _)
@@ -197,7 +133,7 @@ theorem exists_mem_innerPolar_lt (x : E) {t : ℝ} (ht : t < gauge K x) :
   set p := t'⁻¹ • x with hpdef
   have hp : p ∉ K := by
     intro hpK
-    have h1 := IsSymmBody.gauge_le_one_of_mem hpK
+    have h1 := gauge_le_one_of_mem hpK
     rw [hpdef, gauge_smul_of_nonneg (inv_nonneg.2 ht'0.le), smul_eq_mul,
       inv_mul_le_iff₀ ht'0, mul_one] at h1
     linarith
@@ -235,7 +171,7 @@ noncomputable def posGauges (A : E ≃L[ℝ] E) : DualGauges E where
   N_le := by
     obtain ⟨r, hr, hball⟩ := hK.exists_ball_subset
     refine ⟨‖(A : E →L[ℝ] E)‖ / r, by positivity, fun x ↦ ?_⟩
-    calc gauge K (A x) ≤ ‖A x‖ / r := IsSymmBody.gauge_le_norm_div hr hball _
+    calc gauge K (A x) ≤ ‖A x‖ / r := gauge_le_norm_div hr hball _
       _ ≤ ‖(A : E →L[ℝ] E)‖ * ‖x‖ / r := by
           gcongr; exact (A : E →L[ℝ] E).le_opNorm x
       _ = ‖(A : E →L[ℝ] E)‖ / r * ‖x‖ := by ring
@@ -244,7 +180,7 @@ noncomputable def posGauges (A : E ≃L[ℝ] E) : DualGauges E where
     set B := ContinuousLinearMap.adjoint (A.symm : E →L[ℝ] E)
     refine ⟨‖B‖ / R⁻¹, by positivity, fun x ↦ ?_⟩
     calc gauge (innerPolar K) (B x) ≤ ‖B x‖ / R⁻¹ :=
-          IsSymmBody.gauge_le_norm_div (inv_pos.2 hR) (ball_subset_innerPolar hR hsub) _
+          gauge_le_norm_div (inv_pos.2 hR) (ball_subset_innerPolar hR hsub) _
       _ ≤ ‖B‖ * ‖x‖ / R⁻¹ := by gcongr; exact B.le_opNorm x
       _ = ‖B‖ / R⁻¹ * ‖x‖ := by ring
   inner_le x y := by
@@ -296,4 +232,4 @@ theorem exists_measurable_selection [FiniteDimensional ℝ E] [MeasurableSpace E
   refine ⟨fun x ↦ u (N x), (measurable_from_nat (f := u)).comp hN, fun x ↦ huU _,
     fun x ↦ Nat.find_spec (hex x)⟩
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

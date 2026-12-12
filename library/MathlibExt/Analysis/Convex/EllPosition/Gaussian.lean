@@ -44,7 +44,7 @@ This file collects the explicit integrals against the standard Gaussian measure
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -55,8 +55,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 /-- A continuous bounded function is integrable against the standard Gaussian measure. -/
-theorem integrable_stdGaussian_of_bounded {F : Type*} [NormedAddCommGroup F]
-    {f : E → F} (hf : Continuous f) (C : ℝ) (hC : ∀ x, ‖f x‖ ≤ C) :
+theorem _root_.ProbabilityTheory.integrable_stdGaussian_of_bounded {F : Type*}
+    [NormedAddCommGroup F] {f : E → F} (hf : Continuous f) (C : ℝ) (hC : ∀ x, ‖f x‖ ≤ C) :
     Integrable f (stdGaussian E) :=
   (integrable_const C).mono' hf.aestronglyMeasurable (ae_of_all _ hC)
 
@@ -304,4 +304,4 @@ theorem integrable_rotation_stdGaussian {ρ σ : ℝ} (h : ρ ^ 2 + σ ^ 2 = 1)
       (fun p : E × E ↦ ρ • p.1 + σ • p.2)) := by rw [hmap]; exact hf
   exact hf'.comp_measurable hmeas
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

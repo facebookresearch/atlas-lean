@@ -13,7 +13,6 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import MathlibExt.Analysis.Convex.EllPosition.Conversion
-public import MathlibExt.Analysis.Convex.EllPosition.Euclidean
 public import MathlibExt.Analysis.Convex.EllPosition.FTJ
 public import MathlibExt.Analysis.Convex.EllPosition.John
 public import MathlibExt.Analysis.Convex.EllPosition.PisierL2
@@ -29,9 +28,10 @@ import Mathlib.Tactic.Ring
 /-!
 # The `ℓ ℓ*` theorem
 
-For a symmetric convex body `K` in an `n`-dimensional real inner product space there is a
+**Theorem 4.8 of Regev–Stephens-Davidowitz** (`exists_ellNorm_mul_ellNorm_innerPolar_le`): for a
+symmetric convex body `K` in an `n`-dimensional real inner product space (`n ≥ 1`) there is a
 linear map `A` of determinant one with
-`ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ (5 / 9) n (log n + 2)`,
+`ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π`,
 where `ℓ_L(B) = (∫ gauge L (B x)² exp (-π ‖x‖²) dx)^{1/2}` (`ellNorm`).
 
 The proof combines
@@ -42,11 +42,15 @@ The proof combines
   dual gauge and `T` its Gaussian projection, `tr T = ∫ ⟪x, F x⟫ ≈ ‖H‖₂²` and
   `ℓ_K(A T) ≤ ‖P‖ ‖H‖₂`;
 * **Pisier's bound** (`DualGauges.gaussPair_le`) on the Gaussian projection `P`, with the
-  Euclidean structure at distance `n` given by Auerbach's theorem: `‖P‖ ≤ n^{(4/π) arctan r} / r`
-  for every `0 < r ≤ 1`, which is at most `(4 e / π) log n` for `n ≥ 3`.
+  Euclidean structure at distance `√n` given by John's theorem
+  (`DualGauges.exists_euclidean_sqrt`): `‖P‖ ≤ (√n)^{(4/π) arctan r} / r` for every
+  `0 < r ≤ 1`, which is at most `2 (log₂ n + 2)` for a suitable `r` (`exists_pisier_radius_sqrt`).
 
-In the normalization of `ellNorm` (Gaussian weight `exp (-π ‖x‖²)`), this gives
-`ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n ‖P‖ / (2π) ≤ (2 e / π²) n log n`, and `2 e / π² < 5 / 9`.
+`IsSymmBody.exists_ellGauss_mul_le` states the resulting bound `n d^{(4/π) arctan r} / r` for a
+Euclidean structure at any distance `d`, in the normalization of the standard Gaussian measure
+`γ`. The lemmas of `Lewis` and `Pisier` use that normalization (`ellGauss`), while `ellNorm` uses
+the weight `exp (-π ‖x‖²)`; the two differ by the factor `√(2π)` (`ellNorm_eq`), which turns
+`n · 2 (log₂ n + 2)` into `n (log₂ n + 2) / π`.
 
 ## References
 
@@ -63,19 +67,19 @@ In the normalization of `ellNorm` (Gaussian weight `exp (-π ‖x‖²)`), this 
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
 open MeasureTheory ProbabilityTheory Module Metric
-open MathlibExt.GeometryOfNumbers (innerPolar ellNorm)
+open MathlibExt.GeometryOfNumbers (innerPolar ellNorm innerPolar_subset_closedBall)
 open scoped RealInnerProductSpace Real
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
 /-- An elementary limit: if `(1 - δ)² X ≤ Y` for all `δ ∈ (0, 1)`, then `X ≤ Y`. -/
-theorem le_of_forall_one_sub_sq_mul_le {X Y : ℝ}
+private theorem le_of_forall_one_sub_sq_mul_le {X Y : ℝ}
     (h : ∀ δ : ℝ, 0 < δ → δ < 1 → (1 - δ) ^ 2 * X ≤ Y) : X ≤ Y := by
   by_contra hcon
   push Not at hcon
@@ -357,87 +361,6 @@ theorem exists_ellGauss_mul_le (hn : 1 ≤ finrank ℝ E) {d : ℝ} (hd : 1 ≤ 
 
 end IsSymmBody
 
-/-- The constant in Pisier's estimate: for `n ≥ 1` there is `0 < r ≤ 1` with
-`n^{(4/π) arctan r} / r ≤ (10 π / 9) (log n + 2)`. -/
-theorem exists_pisier_radius (n : ℕ) (hn : 1 ≤ n) :
-    ∃ r : ℝ, 0 < r ∧ r ≤ 1 ∧
-      (n : ℝ) ^ (4 / Real.pi * Real.arctan r) / r ≤ 10 * Real.pi / 9 * (Real.log n + 2) := by
-  have hpi := Real.pi_pos
-  have hpi3 : 3 < Real.pi := Real.pi_gt_three
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hlog0 : 0 ≤ Real.log n := Real.log_nonneg hn1
-  rcases le_or_gt n 2 with hn2 | hn3
-  · refine ⟨1, one_pos, le_rfl, ?_⟩
-    rw [Real.arctan_one, show 4 / Real.pi * (Real.pi / 4) = 1 by field_simp, Real.rpow_one,
-      div_one]
-    have : (n : ℝ) ≤ 2 := by exact_mod_cast hn2
-    nlinarith
-  · have hn3' : (3 : ℝ) ≤ n := by exact_mod_cast hn3
-    have hlog1 : 1 < Real.log n := by
-      rw [Real.lt_log_iff_exp_lt (by linarith)]
-      have := Real.exp_one_lt_d9
-      linarith
-    set r := Real.pi / (4 * Real.log n) with hr
-    have hr0 : 0 < r := by positivity
-    have hr1 : r ≤ 1 := by
-      rw [hr, div_le_one (by positivity)]; nlinarith [Real.pi_lt_four]
-    refine ⟨r, hr0, hr1, ?_⟩
-    have h1 : (n : ℝ) ^ (4 / Real.pi * Real.arctan r) ≤ (n : ℝ) ^ (4 / Real.pi * r) :=
-      Real.rpow_le_rpow_of_exponent_le hn1
-        (mul_le_mul_of_nonneg_left (Real.arctan_le_self hr0.le) (by positivity))
-    have h2 : (n : ℝ) ^ (4 / Real.pi * r) = Real.exp 1 := by
-      rw [Real.rpow_def_of_pos (by linarith), hr]
-      congr 1
-      field_simp
-    have he := Real.exp_one_lt_d9
-    have hpi2 : (3.14 : ℝ) < Real.pi := Real.pi_gt_d2
-    calc (n : ℝ) ^ (4 / Real.pi * Real.arctan r) / r ≤ Real.exp 1 / r := by
-          rw [← h2]; exact div_le_div_of_nonneg_right h1 hr0.le
-      _ = Real.exp 1 * (4 / Real.pi) * Real.log n := by
-          rw [hr]; field_simp
-      _ ≤ 10 * Real.pi / 9 * Real.log n := by
-          apply mul_le_mul_of_nonneg_right _ hlog0
-          rw [mul_div_assoc', div_le_div_iff₀ hpi (by norm_num)]
-          nlinarith
-      _ ≤ 10 * Real.pi / 9 * (Real.log n + 2) := by nlinarith
-
-/-- **The `ℓ ℓ*` theorem** (Figiel–Tomczak-Jaegermann, Lewis, Pisier), with the constant
-`5 / 9`: for a compact convex set `K` symmetric about the origin with `0` in its interior, in a
-real inner product space of dimension `n ≥ 1`, there is a linear map `A` of determinant one with
-`ellNorm K A * ellNorm K° ((A⁻¹)ᵀ) ≤ (5 / 9) n (log n + 2)`. -/
-theorem exists_ellNorm_mul_ellNorm_innerPolar_le' (K : Set E) (hconv : Convex ℝ K)
-    (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K)
-    (hn : 1 ≤ finrank ℝ E) :
-    ∃ A : E ≃L[ℝ] E, LinearMap.det (A : E →ₗ[ℝ] E) = 1 ∧
-      ellNorm K A * ellNorm (innerPolar K) ((A.symm : E →L[ℝ] E).adjoint) ≤
-        (5 / 9) * finrank ℝ E * (Real.log (finrank ℝ E) + 2) := by
-  have hK : IsSymmBody K := ⟨hconv, hcomp, hsymm, h0⟩
-  obtain ⟨r, hr0, hr1, hκ⟩ := exists_pisier_radius (finrank ℝ E) hn
-  obtain ⟨A, hA, hle⟩ := hK.exists_ellGauss_mul_le hn (d := finrank ℝ E)
-    (by exact_mod_cast hn) (fun D hpos _ _ ↦ D.exists_euclidean hpos) hr0 hr1
-  refine ⟨A, hA, ?_⟩
-  rw [ellNorm_eq, ellNorm_eq]
-  have hpi := Real.pi_pos
-  have hc : (√(2 * Real.pi))⁻¹ * (√(2 * Real.pi))⁻¹ = 1 / (2 * Real.pi) := by
-    rw [← mul_inv, Real.mul_self_sqrt (by positivity), one_div]
-  have hn1 : (1 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
-  calc (√(2 * Real.pi))⁻¹ * √(∫ z, gauge K (A z) ^ 2 ∂(stdGaussian E)) *
-        ((√(2 * Real.pi))⁻¹ * √(∫ z, gauge (innerPolar K)
-          (ContinuousLinearMap.adjoint (A.symm : E →L[ℝ] E) z) ^ 2 ∂(stdGaussian E)))
-      = 1 / (2 * Real.pi) * (√(∫ z, gauge K (A z) ^ 2 ∂(stdGaussian E)) *
-          √(∫ z, gauge (innerPolar K)
-            (ContinuousLinearMap.adjoint (A.symm : E →L[ℝ] E) z) ^ 2 ∂(stdGaussian E))) := by
-        rw [← hc]; ring
-    _ ≤ 1 / (2 * Real.pi) * (finrank ℝ E *
-          ((finrank ℝ E : ℝ) ^ (4 / Real.pi * Real.arctan r) / r)) :=
-        mul_le_mul_of_nonneg_left hle (by positivity)
-    _ ≤ 1 / (2 * Real.pi) * (finrank ℝ E *
-          (10 * Real.pi / 9 * (Real.log (finrank ℝ E) + 2))) := by
-        gcongr
-    _ = (5 / 9) * finrank ℝ E * (Real.log (finrank ℝ E) + 2) := by
-        field_simp
-        ring
-
 /-- The constant in Pisier's estimate for a Euclidean structure at distance `√n`: for `n ≥ 1`
 there is `0 < r ≤ 1` with `(√n)^{(4/π) arctan r} / r ≤ 2 (log₂ n + 2)`. -/
 theorem exists_pisier_radius_sqrt (n : ℕ) (hn : 1 ≤ n) :
@@ -510,8 +433,8 @@ theorem exists_ellNorm_mul_ellNorm_innerPolar_le (K : Set E) (hconv : Convex ℝ
           ∀ x, ‖S x‖ ≤ √(finrank ℝ E : ℝ) * D.N x := by
     intro D hpos hlow hnorm
     rcases lt_or_ge (finrank ℝ E) 2 with h1 | h2
-    · obtain ⟨S, hS1, hS2⟩ := D.exists_euclidean hpos
-      have h1' : finrank ℝ E = 1 := by omega
+    · have h1' : finrank ℝ E = 1 := by omega
+      obtain ⟨S, hS1, hS2⟩ := D.exists_euclidean_of_finrank_eq_one h1' hpos
       refine ⟨S, hS1, fun x ↦ (hS2 x).trans_eq ?_⟩
       rw [h1']
       simp
@@ -537,4 +460,4 @@ theorem exists_ellNorm_mul_ellNorm_innerPolar_le (K : Set E) (hconv : Convex ℝ
     _ = finrank ℝ E * (Real.logb 2 (finrank ℝ E) + 2) / π := by
         field_simp
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Function.L1Space.HasFiniteIntegral
 public import Mathlib.Topology.Algebra.ConstMulAction
 public import MathlibExt.Analysis.Convex.EllPosition.Lewis
 public import MathlibExt.NumberTheory.ReverseMinkowski.Defs
+import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Positivity
@@ -27,7 +28,7 @@ The measure `exp (-π ‖x‖²) dx` is the image of the standard Gaussian measu
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -37,16 +38,6 @@ open scoped RealInnerProductSpace NNReal ENNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
-
-/-- The Gaussian weight `x ↦ exp (-π ‖x‖²)` is integrable. -/
-theorem integrable_exp_neg_pi_norm_sq :
-    Integrable (fun x : E ↦ Real.exp (-Real.pi * ‖x‖ ^ 2)) := by
-  have h := (GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := E) (b := (Real.pi : ℂ))
-    (by simpa using Real.pi_pos) 0 0).norm
-  refine h.congr (ae_of_all _ fun x ↦ ?_)
-  simp only [zero_mul, add_zero, Complex.norm_exp]
-  congr 1
-  norm_cast
 
 /-- `exp (-π ‖x‖²) dx` is the image of the standard Gaussian measure under `z ↦ z / √(2π)`:
 `∫ f x exp (-π ‖x‖²) dx = ∫ f (z / √(2π)) dγ(z)` for every `f`. -/
@@ -62,7 +53,8 @@ theorem integral_mul_exp_neg_pi_eq (f : E → ℝ) :
     Real.exp (-Real.pi * ‖x‖ ^ 2)).measurable.real_toNNReal
   let ν : Measure E := volume.withDensity fun x ↦ (g x : ℝ≥0∞)
   have hfin : IsFiniteMeasure ν :=
-    isFiniteMeasure_withDensity_ofReal integrable_exp_neg_pi_norm_sq.2
+    isFiniteMeasure_withDensity_ofReal
+      (GeometryOfNumbers.integrable_exp_neg_mul_sq_norm (E := E) Real.pi_pos).2
   have hmeas : Measurable fun z : E ↦ c • z := by fun_prop
   have hfin' : IsProbabilityMeasure ((stdGaussian E).map fun z ↦ c • z) :=
     (Measure.isProbabilityMeasure_map_iff hmeas.aemeasurable).2 inferInstance
@@ -111,4 +103,4 @@ theorem ellNorm_eq (L : Set E) (B : E →L[ℝ] E) :
   simp_rw [h, integral_const_mul]
   rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hc]
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

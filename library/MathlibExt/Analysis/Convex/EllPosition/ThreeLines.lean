@@ -43,7 +43,7 @@ measure of the circle at `z` is `(2 / π) arg ((1 + z) / (1 - z)) ≤ (4 / π) a
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -55,7 +55,7 @@ the closed upper half disc. -/
 noncomputable def stripToDisc (ζ : ℂ) : ℂ := (cexp (I * ζ) - 1) / (cexp (I * ζ) + 1)
 
 /-- For `0 ≤ re ζ ≤ π / 2`, `re (exp (i ζ)) ≥ 0`. -/
-theorem re_cexp_I_mul_nonneg {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re ≤ Real.pi / 2) :
+private theorem re_cexp_I_mul_nonneg {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re ≤ Real.pi / 2) :
     0 ≤ (cexp (I * ζ)).re := by
   rw [Complex.exp_re]
   have e1 : (I * ζ).re = -ζ.im := by simp
@@ -65,14 +65,14 @@ theorem re_cexp_I_mul_nonneg {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re ≤ Real.
     (Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], h1⟩)
 
 /-- `w + 1 ≠ 0` when `re w ≥ 0`. -/
-theorem add_one_ne_zero_of_re_nonneg {w : ℂ} (hw : 0 ≤ w.re) : w + 1 ≠ 0 := by
+private theorem add_one_ne_zero_of_re_nonneg {w : ℂ} (hw : 0 ≤ w.re) : w + 1 ≠ 0 := by
   intro h
   have := congrArg Complex.re h
   simp at this
   linarith
 
 /-- `‖w - 1‖ ≤ ‖w + 1‖` when `re w ≥ 0`. -/
-theorem norm_sub_one_le_norm_add_one {w : ℂ} (hw : 0 ≤ w.re) : ‖w - 1‖ ≤ ‖w + 1‖ := by
+private theorem norm_sub_one_le_norm_add_one {w : ℂ} (hw : 0 ≤ w.re) : ‖w - 1‖ ≤ ‖w + 1‖ := by
   have h1 : ‖w - 1‖ ^ 2 ≤ ‖w + 1‖ ^ 2 := by
     rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
     simp only [sub_re, one_re, sub_im, one_im, sub_zero, add_re, add_im, add_zero]
@@ -246,4 +246,4 @@ theorem norm_deriv_zero_le_of_strip_bounds (f : ℂ → ℂ) (hf : Differentiabl
   have := norm_le_of_strip_bounds f hf hconj hm hd hreal hdisc (z := z) (by rw [hzr]; exact hr1)
   rwa [hzr] at this
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

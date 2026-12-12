@@ -31,7 +31,7 @@ gives two finite measures `g⁺ γ` and `g⁻ γ` with the same characteristic f
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -237,4 +237,4 @@ theorem dense_range_toL2 : Dense (Set.range (TrigPoly.toL2 (E := E))) := by
     (Submodule.topologicalClosure_eq_top_iff).2 trigSubmodule_orthogonal
   exact Submodule.dense_iff_topologicalClosure_eq_top.2 h
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry
