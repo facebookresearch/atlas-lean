@@ -1,0 +1,575 @@
+{
+  "schema": "atlas-go-source-port-1",
+  "author": {
+    "name": "jcguu95",
+    "email": "jcguu95@gmail.com"
+  },
+  "atlas_base_commit": "42536a26a6760a69ccd3c33ca720c444557c434a",
+  "atlas_toolchain": "leanprover/lean4:v4.36.0",
+  "atlas_mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "source_mathlib_commit": "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52",
+  "validation": "source-only: Lean 4.36 port not yet compiled; prior 4.37 evidence is not port acceptance",
+  "production": [
+    {
+      "source": "GoFormal/Board.lean",
+      "source_sha256": "bee0dd8b146ce35a8a77af4dc5394c83d735938088dc172097e35974c2dfe098",
+      "source_bytes": 6827,
+      "path": "Domains/Games/Go/Board.lean",
+      "sha256": "5e9c6b9323deb22935874136667c65fa91d922c9ae9a68b121a1bb88fa023184",
+      "bytes": 7065,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Spec.lean",
+      "source_sha256": "15bd35ffc23550f04b4f9c5990358959f6a513016c4abbfc4876a1bdf4162adf",
+      "source_bytes": 4239,
+      "path": "Domains/Games/Go/Spec.lean",
+      "sha256": "d60da2daad266e3a0f4c3af773a0bd56cf2bfd090fd0498765e93675f771fade",
+      "bytes": 4471,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Rules.lean",
+      "source_sha256": "95fe7cdeea286bb0fab88f0f6dd374acbf0048547e6381796795e3c661161c74",
+      "source_bytes": 3702,
+      "path": "Domains/Games/Go/Rules.lean",
+      "sha256": "0356a766b6afbb3e070cf1c84c8a7175c3541100bcf6763d98bcb14ce30b3222",
+      "bytes": 3934,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Scoring.lean",
+      "source_sha256": "810af25e56142e469ea86dbc571315fe5e6497724322f4e971bc34b216e627af",
+      "source_bytes": 2886,
+      "path": "Domains/Games/Go/Scoring.lean",
+      "sha256": "185c04d7d4d1e100281ee019b1c432e86414889ff5bd70e7403e71ff0d4c5acf",
+      "bytes": 3118,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Play.lean",
+      "source_sha256": "891d467973fb833a8021a8b0e2a3dc6f23b081b7350785d59096edb487ee4dfe",
+      "source_bytes": 8008,
+      "path": "Domains/Games/Go/Play.lean",
+      "sha256": "5fc2044fdac374646203975b7a5972e6d33e74f764fa7fa16e5eb3da717ed6dd",
+      "bytes": 8240,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Properties.lean",
+      "source_sha256": "9649ff7a923b8dc2cc7058712dc79152bb74a7a1d6dc968d3b4927ad243f9f7d",
+      "source_bytes": 1905,
+      "path": "Domains/Games/Go/Properties.lean",
+      "sha256": "4fb39531636c1391ca661da54048abae8d7081a4697146d42cac3da914b45975",
+      "bytes": 2137,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Protocol.lean",
+      "source_sha256": "2f1467b2ef71a9797e246dbed9061230e571a2f14e1e80a700c2e0f306a6fd1f",
+      "source_bytes": 2839,
+      "path": "Domains/Games/Go/Protocol.lean",
+      "sha256": "1e9e8a214bd8db71eb71250f6c952e862ffedcff114415c47380b7e4b4ce498f",
+      "bytes": 3086,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/CaptureProperties.lean",
+      "source_sha256": "e034e061aa15bca096dbccf9ec7d06edaa8176eed089694c362278930ee293c0",
+      "source_bytes": 5312,
+      "path": "Domains/Games/Go/CaptureProperties.lean",
+      "sha256": "7add57013c15005b0fb22951e2aa1f4cf764a148fd5b3955f2f5ee4b0e68ec8c",
+      "bytes": 5395,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/CaptureSafety.lean",
+      "source_sha256": "1ef5d06b7a730803779a314822af49c85c852b46a8ed3826bd1ef72ab477f1e4",
+      "source_bytes": 4438,
+      "path": "Domains/Games/Go/CaptureSafety.lean",
+      "sha256": "5019706047e7ccfa566a285bd9c8362bacc9c31d5c5adc6c6aff935434f4b1a8",
+      "bytes": 4611,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/HealthyRooms.lean",
+      "source_sha256": "96d5c09b985f6909d05b6360cd65449dcedf5f2d5c4b17d74f91cb5c59fc7793",
+      "source_bytes": 4401,
+      "path": "Domains/Games/Go/HealthyRooms.lean",
+      "sha256": "dbc535d9db7a3054bf481058a2c54ecbb735a8b6756f16c740d81a68bf57bdd3",
+      "bytes": 4546,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/StaticHistory.lean",
+      "source_sha256": "2ea7ff2f77616d6683a91a0083caf679c5b2b1a3d05a270338876fcccf54ce41",
+      "source_bytes": 3394,
+      "path": "Domains/Games/Go/StaticHistory.lean",
+      "sha256": "1ef8866ec6482d149e87d15b8e891397f320d6bfea10d682cec41fd4e5f5ca0a",
+      "bytes": 3534,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/CaptureInvariant.lean",
+      "source_sha256": "e98e758ad06c1ad858e94a28b229ddac372c9ee3a54e3ed79ded48221fdc77b2",
+      "source_bytes": 7091,
+      "path": "Domains/Games/Go/CaptureInvariant.lean",
+      "sha256": "e7074bb5382cec7e323edf4b2b09d1932677463897ed1eb69b7aa4b3120e061b",
+      "bytes": 7244,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/RoomReserve.lean",
+      "source_sha256": "366989533c8b322d68f278d902645a81126f94c5865c11485ca114f40654a5bc",
+      "source_bytes": 4554,
+      "path": "Domains/Games/Go/RoomReserve.lean",
+      "sha256": "9ad0323dc802078cc5ef3f54125ebfb04fa78425c6c2941ef9653fb9ea1c71f2",
+      "bytes": 4736,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Certificate.lean",
+      "source_sha256": "b8fdceeb73eb9452105936461b69aae38c851b22297589681e981aea923c4be0",
+      "source_bytes": 4616,
+      "path": "Domains/Games/Go/Certificate.lean",
+      "sha256": "e4575b6d1b3900a4586b29be4a8540c81dbf5a98ebd27d5e7ba9300111e8f9f7",
+      "bytes": 4848,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Executable.lean",
+      "source_sha256": "50770ce84754b585f9450062ec2eae1db5ea510f2a18028e5188b0036f6eab7b",
+      "source_bytes": 2381,
+      "path": "Domains/Games/Go/Executable.lean",
+      "sha256": "d64f923dff9581c9e43923c791c9dd4527aa93462b20fc7f942aa7e60af57c09",
+      "bytes": 2613,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/PlayoutBackend.lean",
+      "source_sha256": "534274f827160564e7f960dcefb67882cb38547c3048ae22074e8261de71dc34",
+      "source_bytes": 3012,
+      "path": "Domains/Games/Go/PlayoutBackend.lean",
+      "sha256": "97b9b416f8b3d4f375baa99f64836550b50a6ac73933ebed61954bceb6ffc41a",
+      "bytes": 3259,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/Termination.lean",
+      "source_sha256": "a26e56af8b0bbd2efd13901dcb3d07b5d0f2a3b91b6951d52245f16fc62f7e70",
+      "source_bytes": 8035,
+      "path": "Domains/Games/Go/Termination.lean",
+      "sha256": "e2f8032b5350e7c8988efca40d8a40922a0d0bc804b652fb55f0a80056b27261",
+      "bytes": 8112,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/BoardValidity.lean",
+      "source_sha256": "41b77421fe52b3eee5adba11ec900ace94dd1e32e96720a0cddbdd5c7a40fd1e",
+      "source_bytes": 11905,
+      "path": "Domains/Games/Go/BoardValidity.lean",
+      "sha256": "c84ac7cba6bcc4c217b5eb3f20f8d35655a369689f73430f9e3bb47e9be4cf7f",
+      "bytes": 11978,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/PureEyeFamily.lean",
+      "source_sha256": "70ca009d30cc64449279c09275835d19b565381e2e898126a83f87c614cd37ed",
+      "source_bytes": 6453,
+      "path": "Domains/Games/Go/PureEyeFamily.lean",
+      "sha256": "4ca545ca86016186f940256fee97165ff94b4c0e14d10570720b726602a65821",
+      "bytes": 6699,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/PureEyePreservation.lean",
+      "source_sha256": "48639f69bcdf2f9c57cd2d1e13d399ea4a98b2e40d3964d78c7eb8489f04e701",
+      "source_bytes": 7304,
+      "path": "Domains/Games/Go/PureEyePreservation.lean",
+      "sha256": "b3a8984d3321d30e86943e382b822980c6d8e2cc8053b516669121bcf888f4a6",
+      "bytes": 7453,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/ScoreBounds.lean",
+      "source_sha256": "bb6d2863fbbccf8fc9027121e425e42a73496987ddcd329aeabdf084e81bdc8d",
+      "source_bytes": 1255,
+      "path": "Domains/Games/Go/ScoreBounds.lean",
+      "sha256": "7d6e5ccd8648d196bcd13d9ed29dad8bd8e7c57719171200c55316066c1e0ab3",
+      "bytes": 1420,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/PureEyeScoring.lean",
+      "source_sha256": "0ea1ceaace70637e33af44e77ffed09992ea764b2b72a5e823a95cc3f7e76c71",
+      "source_bytes": 6826,
+      "path": "Domains/Games/Go/PureEyeScoring.lean",
+      "sha256": "68e9d57b6e50dc0410b893d40decc24d67c1641f0c5fd61138797df8f2fc0b3b",
+      "bytes": 6988,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/SankoTransitions.lean",
+      "source_sha256": "6bd5bb6f78eb1eed3ea42a85ecb93caa7b76a376822486fdac58053d8f5811a5",
+      "source_bytes": 4433,
+      "path": "Domains/Games/Go/SankoTransitions.lean",
+      "sha256": "a68d8a8d3d01fe08274423408db67b71bd5e8eb3cc6f3ac3d613d45d4d43435f",
+      "bytes": 4557,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/StaticPassSafety.lean",
+      "source_sha256": "4958affbf67d98652cf419cf9fc090c5a5a21739dbeeb6822fc1acd48e6f08e3",
+      "source_bytes": 2334,
+      "path": "Domains/Games/Go/StaticPassSafety.lean",
+      "sha256": "3dd412bae777675f199f403e3550243706188870b839a21f84179f96144c7bd2",
+      "bytes": 2475,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/CertificateBudget.lean",
+      "source_sha256": "ec2c8ca2ba4b8d449a78aa656019b429665960ff28b6c713755850ade2b00ce3",
+      "source_bytes": 966,
+      "path": "Domains/Games/Go/CertificateBudget.lean",
+      "sha256": "6ffe1327a97e677a38f53942a25e12e793309bd86d7505eda1a8520767f5f892",
+      "bytes": 1165,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/PureEyeStrategy.lean",
+      "source_sha256": "16b137e5728fbe7e30bf4616e93bb854ed759447a86f75906a28517d45ace09b",
+      "source_bytes": 9331,
+      "path": "Domains/Games/Go/PureEyeStrategy.lean",
+      "sha256": "ec359761998ee458bb80b8a32d48f1d2c58649f25ff979e3b135605c6e8e5e68",
+      "bytes": 9567,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/PureEyeLeaf.lean",
+      "source_sha256": "ccec4624cb447cb2458be4e9bdafd65d233de985033ff75ab1981808b222f8bb",
+      "source_bytes": 4623,
+      "path": "Domains/Games/Go/PureEyeLeaf.lean",
+      "sha256": "e41c50939d19480e7fe433c60a7ba561ae6eb9f192ce99f88fc22d0a18626bea",
+      "bytes": 4829,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/TwoEyes.lean",
+      "source_sha256": "74e0f1ded62fccf720e9de3fb6be9910205e0d99f6669b9faddcc0ba28a04e9e",
+      "source_bytes": 2982,
+      "path": "Domains/Games/Go/TwoEyes.lean",
+      "sha256": "4ce2a75cd4f4d0fe3c04029d87c66bf4057bdd5540e0bd53b98996dd1da16028",
+      "bytes": 3141,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/RuleProfiles.lean",
+      "source_sha256": "d47dad95868696da7c4b076c83c9beabbf4f64633d411818a994fa85f2194a69",
+      "source_bytes": 575,
+      "path": "Domains/Games/Go/RuleProfiles.lean",
+      "sha256": "8aaed2915b5715b7df013a98597524f4d159e4de5096900653c55525bbac51ce",
+      "bytes": 770,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/GoSemantics.lean",
+      "source_sha256": "17322ac3eabad825541360edda79967b67796a991cc4afcc1e17f44a7b0cb14d",
+      "source_bytes": 293,
+      "path": "Domains/Games/Go/GoSemantics.lean",
+      "sha256": "6b76589b3cdf1a057cd87ed78e14f34acbf8456f647a41c0312cef118dc00015",
+      "bytes": 552,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "source": "GoFormal/Tests.lean",
+      "source_sha256": "d292c1352caa0cd5f1ad43e98c6cf9704cb44c20a950480e2bb1d1773bb49664",
+      "path": "DomainsTest/Games/Go/RulesTests.lean",
+      "sha256": "b84e6b9e99cf9299d048b32ac1f964ecc75f26d91b9dcaad9eb245fe01064330",
+      "bytes": 4498
+    },
+    {
+      "source": "GoFormal/ExtensibilityTests.lean",
+      "source_sha256": "1e484910c6db5b389663181901b44ba6afe36720d4e35dab61d75ff897783d2d",
+      "path": "DomainsTest/Games/Go/ExtensibilityTests.lean",
+      "sha256": "76bb6e4a53636766733c2e6eafee04e6dd9c544479e4271fff5cb205f6048239",
+      "bytes": 4413
+    },
+    {
+      "source": "GoFormal/PureEyeLeafTests.lean",
+      "source_sha256": "fb161ab5d18500561c2d42c14c5f5d129f06b86c27f6905fe83e969e15834724",
+      "path": "DomainsTest/Games/Go/PureEyeLeafTests.lean",
+      "sha256": "9e72e56627f8e9c25129d5e3dfc4aaf313ac62951920552ae5ad710aa0a74f32",
+      "bytes": 1607
+    },
+    {
+      "source": "GoFormal/KomiExamples.lean",
+      "source_sha256": "3571a2d0a632fdb44207a804e38d4ed0dca068e6ac43b50a076cc8e28a6b54a8",
+      "path": "DomainsTest/Games/Go/KomiTests.lean",
+      "sha256": "ff2bee49638cc9ee08174fb472bffad839ae1e4c3af7db4764e6823467d8b0ee",
+      "bytes": 827
+    }
+  ],
+  "compiled_proof_audit": {
+    "path": "DomainsTest/Games/Go/ProofAudit.lean",
+    "sha256": "e092b960b40dd378cf7047f1016f745d597ec9f15cd481589b32d89213d3b36a",
+    "bytes": 1368
+  },
+  "compile_order": [
+    "Domains/Games/Go/Board.lean",
+    "Domains/Games/Go/Spec.lean",
+    "Domains/Games/Go/Rules.lean",
+    "Domains/Games/Go/Scoring.lean",
+    "Domains/Games/Go/Play.lean",
+    "Domains/Games/Go/Properties.lean",
+    "Domains/Games/Go/Protocol.lean",
+    "Domains/Games/Go/CaptureProperties.lean",
+    "Domains/Games/Go/CaptureSafety.lean",
+    "Domains/Games/Go/HealthyRooms.lean",
+    "Domains/Games/Go/StaticHistory.lean",
+    "Domains/Games/Go/CaptureInvariant.lean",
+    "Domains/Games/Go/RoomReserve.lean",
+    "Domains/Games/Go/Certificate.lean",
+    "Domains/Games/Go/Executable.lean",
+    "Domains/Games/Go/PlayoutBackend.lean",
+    "Domains/Games/Go/Termination.lean",
+    "Domains/Games/Go/BoardValidity.lean",
+    "Domains/Games/Go/PureEyeFamily.lean",
+    "Domains/Games/Go/PureEyePreservation.lean",
+    "Domains/Games/Go/ScoreBounds.lean",
+    "Domains/Games/Go/PureEyeScoring.lean",
+    "Domains/Games/Go/SankoTransitions.lean",
+    "Domains/Games/Go/StaticPassSafety.lean",
+    "Domains/Games/Go/CertificateBudget.lean",
+    "Domains/Games/Go/PureEyeStrategy.lean",
+    "Domains/Games/Go/PureEyeLeaf.lean",
+    "Domains/Games/Go/TwoEyes.lean",
+    "Domains/Games/Go/RuleProfiles.lean",
+    "Domains/Games/Go/GoSemantics.lean",
+    "DomainsTest/Games/Go/RulesTests.lean",
+    "DomainsTest/Games/Go/ExtensibilityTests.lean",
+    "DomainsTest/Games/Go/PureEyeLeafTests.lean",
+    "DomainsTest/Games/Go/KomiTests.lean",
+    "DomainsTest/Games/Go/ProofAudit.lean"
+  ],
+  "excluded": [
+    "game-tree data",
+    "native Rust region solver",
+    "local answer bank",
+    "generated root certificates",
+    "OD tooling/artifacts",
+    "empty 5x5 theorem"
+  ]
+}

@@ -2,6 +2,7 @@
 
 Use `Domains/<Subject>/` for a proved model whose definitions or hypotheses belong to a particular field. Pick the subject of the result, not the field that first needed it. A life table belongs in biology; a finite Markov-chain convergence theorem belongs in `MathlibExt`. Bioinformatics algorithms belong in `CSLibExt`, and physical models that extend Physlib belong in `PhyslibExt`.
 
+- [Games: Go semantics, configurable rules, and sufficient pure-eye strategies](Games/Go/)
 - [Biology: models and conventions](Biology/README.md)
 - [Economics, finance, and accounting](Economics/)
 - [Materials science: composition conventions](MaterialsScience/)
