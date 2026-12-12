@@ -11,6 +11,7 @@ The Schrödinger equation in position space: bound states of the square well, Eh
 - [Bound states of the finite square well](bound-states-of-the-finite-square-well.md)
 - [Ehrenfest relations for a particle on the line](ehrenfest-relations-for-a-particle-on-the-line.md)
 - [Time derivative at fixed position](time-partial.md)
+- [Nonzero frequencies prevent stabilization of interval Schrödinger flow](no-stabilization-of-nonzero-frequency-interval-modes.md)
 - [Spatial derivative along a coordinate axis at fixed time](spatial-partial.md)
 - [Expanded square of the minimally coupled momentum](kinetic-operator.md)
 - [Probability density of a wavefunction](density.md)
