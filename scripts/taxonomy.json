@@ -2772,6 +2772,7 @@
   "WantedExt/Physics/RankineHugoniotWanted": {"to": "Physics/fluid-mechanics", "title": "Oblique shock waves"},
   "WantedExt/Physics/ReferencedConductorSystemWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/RefractiveIndexDiluteMediumWanted": {"to": "Physics/waves-and-acoustics", "title": "Radiation, scattering and refraction"},
+  "WantedExt/Physics/RelativisticCompositionOfVelocitiesWanted": {"to": "Physics/classical-mechanics", "title": "Special relativity"},
   "WantedExt/Physics/RelaxationTimeDriftWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Kinetic theory, fluctuations and transport"},
   "WantedExt/Physics/RindlerCoordinatesWanted": {"to": "Physics/classical-mechanics", "title": "Special relativity"},
   "WantedExt/Physics/RobotForwardDynamicsWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
