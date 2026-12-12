@@ -19,4 +19,7 @@ example {Ω : Type*} {m : MeasurableSpace Ω} (F : Filtration ℝ≥0 m) (μ : M
     SolvesRankOneMartingaleProblem (fun _ => 0) (fun _ => 0) F μ x (fun _ _ => x) := by
   refine ⟨fun _ => rfl, fun _ => continuous_const, fun _ => stronglyMeasurable_const, ?_⟩
   intro r _ f _
-  simpa [rankOneDiffusionGenerator] using (martingale_const F μ (f x))
+  constructor
+  · intro T
+    exact ae_of_all _ fun ω => by simp [rankOneDiffusionGenerator]
+  · simpa [rankOneDiffusionGenerator] using (martingale_const F μ (f x))

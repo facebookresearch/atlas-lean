@@ -145,8 +145,15 @@ theorem polytopic_stableInProbabilityAtZero {κ Ω : Type*} {m : MeasurableSpace
     simp only [map_sub, _root_.sub_apply] at hp
     linarith
   have hder (z : ι → ℝ) : ℓ (fderiv ℝ b z x) + k (fderiv ℝ σ z x) ≤ B (σ x) (σ x) := by
-    have hc := (convex_Iic (𝕜 := ℝ) (B (σ x) (σ x))).linear_preimage L.toLinearMap
-    exact convexHull_min (by rintro _ ⟨i, rfl⟩; exact hvertex i) hc (hJ z)
+    let S := range fun i => ((N i).mulVecLin.toContinuousLinearMap,
+      (M i).mulVecLin.toContinuousLinearMap)
+    let H := L ⁻¹' Iic (B (σ x) (σ x))
+    have hc : Convex ℝ H := (convex_Iic _).linear_preimage L.toLinearMap
+    have hsub : S ⊆ H := by
+      rintro _ ⟨i, rfl⟩
+      exact hvertex i
+    have hm : (fderiv ℝ b z, fderiv ℝ σ z) ∈ H := (convexHull_min hsub hc) (hJ z)
+    exact hm
   let g (t : ℝ) := ℓ (b (t • x)) + k (σ (t • x))
   let g' (t : ℝ) := ℓ (fderiv ℝ b (t • x) x) + k (fderiv ℝ σ (t • x) x)
   have hg (t : ℝ) : HasDerivAt g (g' t) t := by
