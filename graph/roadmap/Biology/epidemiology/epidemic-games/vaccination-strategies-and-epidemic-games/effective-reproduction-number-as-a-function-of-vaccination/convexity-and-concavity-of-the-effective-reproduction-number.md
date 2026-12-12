@@ -6,16 +6,16 @@ $$R_e(\eta) = \rho\big(K\,\mathrm{Diag}(\eta)\big) = \rho\big(\mathrm{Diag}(\eta
 
 Basic properties: $R_e(0) = 0$, $R_e(\mathbf{1}) = R_0$, $R_e$ is non-decreasing and positively homogeneous, $R_e(\lambda\eta) = \lambda R_e(\eta)$ for $\lambda \in [0,1]$. A matrix is **diagonally symmetrizable** if $d_iK_{ij} = d_jK_{ji}$ for some positive $d_1,\dots,d_N$ (equivalently $\mathrm{Diag}(d)K$ is symmetric); then its spectrum is real.
 
-**Theorem.** Let $K \ge 0$ be diagonally symmetrizable with eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_N$ (so $\lambda_1 = R_0$).
+**Theorem.** Let $K \ge 0$ be diagonally symmetrizable with eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_N$ (so $\lambda_1 = R_0$, by Perron-Frobenius theory).
 
 1. If $\lambda_N \ge 0$ (all eigenvalues non-negative), then $R_e$ is convex on $[0,1]^N$.
-2. If $\lambda_2 \le 0$ (i.e. $R_0$ is a simple eigenvalue and all others are non-positive), then $R_e$ is concave on $[0,1]^N$.
+2. If $\lambda_2 \le 0$, then $R_e$ is concave on $[0,1]^N$.
 
-This is the finite-dimensional case of the [convexity and concavity of $R_e$ for compact operators](convexity-and-concavity-of-the-effective-reproduction-number-for-compact-operators.md); see also [spectrum-preserving transformations and reducibility of $R_e$](spectrum-preserving-transformations-and-reducibility-of-re.md).
+This is the finite-dimensional case of the [convexity and concavity of $R_e$ for compact operators](convexity-and-concavity-of-the-effective-reproduction-number-for-compact-operators.md); see also [spectrum-preserving transformations of $R_e$](spectrum-preserving-transformations-of-re.md).
 
 ## Expansion
 
-If $\mathrm{Diag}(d)K = S$ is symmetric, then $\mathrm{Diag}(\eta)K$ is similar to the symmetric matrix $\mathrm{Diag}(\sqrt{\eta/d})\,S\,\mathrm{Diag}(\sqrt{\eta/d})$, so $R_e(\eta)$ is its largest eigenvalue and has a Rayleigh-quotient representation. When $S$ is positive semidefinite this representation becomes a supremum of functions that are linear in $\eta$, giving convexity; when $S$ has exactly one positive eigenvalue, a dual (inverse) variational formula applies and gives concavity. Convexity or concavity of $R_e$ is what decides the shape of optimal vaccine allocations under a dose budget, the question that motivates the result.
+If $\mathrm{Diag}(d)K = S$ is symmetric, then $\mathrm{Diag}(\eta)K$ is similar to the symmetric matrix $\mathrm{Diag}(\sqrt{\eta/d})\,S\,\mathrm{Diag}(\sqrt{\eta/d})$, so $R_e(\eta)$ is its largest eigenvalue. When $S$ is positive semidefinite, the Courant–Fischer–Weyl min-max principle gives $R_e(\eta)$ as a supremum of functions linear in $\eta$, hence convex, as in the proof of the compact-operator theorem's convex case. When $S$ has exactly one positive eigenvalue, the matrix analogue of that theorem's concave case applies: along a segment of strictly positive strategies, the top eigenvalue of $\mathrm{Diag}(\eta)K$ stays simple and depends analytically on the segment's parameter, and its second derivative is nonpositive, giving concavity. Convexity or concavity of $R_e$ is what decides the shape of optimal vaccine allocations under a dose budget, the question that motivates the result.
 
 ## Sources
 
