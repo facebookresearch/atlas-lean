@@ -94,4 +94,5 @@
 - [The infinite Post correspondence problem is undecidable for instances of size 9](the-infinite-post-correspondence-problem-is-unde.md)
 - [The infinite Post correspondence problem is Π⁰₁-complete](infinite-pcp-is-pi01-complete.md)
 - [The Post correspondence problem is undecidable for five pairs of words](the-post-correspondence-problem-is-undecidable-f.md)
+- [The Post correspondence problem is undecidable for five pairs with a forced start and end](pcp-five-pairs-with-forced-start-and-end.md)
 - [The Post correspondence problem is undecidable for Claus instances of size 7](pcp-is-undecidable-for-claus-instances-of-size-7.md)

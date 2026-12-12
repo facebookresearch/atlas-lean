@@ -15,7 +15,7 @@ The same paper shows that NPAs are strictly more expressive than deterministic p
 
 ## Proof depends on
 
-- [Probabilistic automaton emptiness is undecidable for a fixed automaton](probabilistic-automaton-emptiness-is-undecidable.md)
+- [Probabilistic automaton emptiness is undecidable for seven states, two letters or fixed matrices](emptiness-undecidable-seven-states-two-letters.md)
 
 ## Expansion
 
