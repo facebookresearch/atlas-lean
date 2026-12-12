@@ -14,3 +14,4 @@ The product formula compares the sum of the principal arguments of the two facto
 - [When the principal logarithm inverts the exponential](principal-logarithm-of-an-exponential.md)
 - [Derivative of a logarithm branch](derivative-of-a-logarithm-branch.md)
 - [Principal value of a complex power](principal-value-of-a-complex-power.md)
+- [Herglotz measures of the principal logarithm and square root](herglotz-measures-of-the-logarithm-and-square-root.md)
