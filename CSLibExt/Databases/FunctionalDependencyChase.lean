@@ -264,13 +264,6 @@ theorem result_eq_outcome
 /-! ### Termination -/
 
 omit [LinearOrder V] in
-/-- **Atom sets have a finite active domain.** The terms occurring in some row of some relation
-of an atom set form a finite set. -/
-theorem AtomSet.finite_activeDomain (I : AtomSet S C V) :
-    (RelationalSchema.Instance.activeDomain (S := S) I.val).Finite :=
-  (RelationalSchema.Instance.isFinite_iff_finite_activeDomain I.val).1 I.property
-
-omit [LinearOrder V] in
 private theorem mem_activeDomain {I : AtomSet S C V} {R : S.Name} {t : S.Attr R → C ⊕ V}
     (ht : t ∈ I.val R) (a : S.Attr R) :
     t a ∈ RelationalSchema.Instance.activeDomain (S := S) I.val :=
@@ -361,21 +354,22 @@ constants and several relations, is derived here. -/
 theorem not_infiniteRun (states : ℕ → AtomSet S C V) (replacements : ℕ → V × (C ⊕ V)) :
     ¬ InfiniteRun deps I states replacements := by
   intro h
-  have hlt : ∀ n, (states (n + 1)).finite_activeDomain.toFinset.card <
-      (states n).finite_activeDomain.toFinset.card := by
+  have hfin : ∀ n, (RelationalSchema.Instance.activeDomain (S := S) (states n).val).Finite :=
+    fun n => (RelationalSchema.Instance.isFinite_iff_finite_activeDomain _).1
+      (states n).property
+  have hlt : ∀ n, (hfin (n + 1)).toFinset.card < (hfin n).toFinset.card := by
     intro n
     have hs := (h.step n).activeDomain_ssubset
     rw [← (h.2 n).2] at hs
     exact Finset.card_lt_card (Set.Finite.toFinset_ssubset_toFinset.mpr hs)
-  have hle : ∀ n, (states n).finite_activeDomain.toFinset.card + n ≤
-      (states 0).finite_activeDomain.toFinset.card := by
+  have hle : ∀ n, (hfin n).toFinset.card + n ≤ (hfin 0).toFinset.card := by
     intro n
     induction n with
     | zero => exact le_rfl
     | succ n ih =>
       have := hlt n
       omega
-  have := hle ((states 0).finite_activeDomain.toFinset.card + 1)
+  have := hle ((hfin 0).toFinset.card + 1)
   omega
 
 end Cslib.Databases.FDChase
