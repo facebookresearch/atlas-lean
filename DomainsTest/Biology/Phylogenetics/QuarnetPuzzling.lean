@@ -308,6 +308,74 @@ example : ¬ permitsRoot ({1, 2, 3, 4} : Finset (Fin 5)) {0} (.edge {1, 2, 3, 4}
   unfold permitsRoot
   decide
 
+private def top₆ : Finset (Fin 6) := {1, 2, 3, 4, 5}
+
+private def right₆ : Finset (Fin 6) := {3, 4, 5}
+
+private def twoBlobs : BlobTree 5 where
+  splits := {right₆}
+  thick B hB := by rw [Finset.mem_singleton.mp hB]; unfold IsThick; decide
+  compatible B hB C hC := by
+    rw [Finset.mem_singleton.mp hB, Finset.mem_singleton.mp hC]
+    unfold Compatible
+    decide
+
+private def leftCycle₆ : Decoration 5 :=
+  ⟨cyclicPairs [{0}, {1}, {2}, right₆], right₆⟩
+
+private def rightCycle₆ (below : Finset (Fin 6)) : Decoration 5 :=
+  ⟨cyclicPairs [{3}, {4}, {5}, right₆ᶜ], below⟩
+
+private def bothCycles (below C : Finset (Fin 6)) : Option (Decoration 5) :=
+  if C = top₆ then some leftCycle₆ else if C = right₆ then some (rightCycle₆ below) else none
+
+-- Both marks point across the connecting edge. Neither cycle nor any edge
+-- is in the region allowed by both reticulations.
+example : ¬ IsRootable twoBlobs (bothCycles right₆ᶜ) := by
+  rintro ⟨site, hSite, hRoot⟩
+  have hne : right₆ ≠ top₆ := by decide
+  have hL := hRoot top₆ leftCycle₆ (by simp [bothCycles])
+  have hR := hRoot right₆ (rightCycle₆ right₆ᶜ) (by simp [bothCycles, hne])
+  cases site with
+  | edge E =>
+    have h₁ : ¬ E ⊆ right₆ := by
+      simpa [leftCycle₆, permitsRoot, show right₆ ≠ top₆ᶜ by decide] using hL
+    have h₂ : E ⊂ right₆ := by simpa [rightCycle₆, permitsRoot] using hR
+    exact h₁ h₂.le
+  | cycle C =>
+    change (bothCycles _ C).isSome at hSite
+    by_cases hC : C = top₆
+    · subst C
+      exact (show ¬ permitsRoot right₆ (rightCycle₆ right₆ᶜ).below (.cycle top₆) by
+        unfold rightCycle₆ permitsRoot
+        decide) hR
+    · have hr : C = right₆ := by
+        by_contra hcr
+        simp [bothCycles, hC, hcr] at hSite
+      subst C
+      exact (show ¬ permitsRoot top₆ leftCycle₆.below (.cycle right₆) by
+        unfold leftCycle₆ permitsRoot
+        decide) hL
+
+-- Moving the second mark to its pendant branch at taxon 3 allows a single
+-- root on the edge leading to taxon 1.
+example : IsRootable twoBlobs (bothCycles {3}) := by
+  refine ⟨.edge {1}, by unfold clusters twoBlobs; decide, ?_⟩
+  intro C D hD
+  by_cases hC : C = top₆
+  · subst C
+    have hd : leftCycle₆ = D := by simpa [bothCycles] using hD
+    subst D
+    unfold leftCycle₆ permitsRoot
+    decide
+  · by_cases hr : C = right₆
+    · subst C
+      have hd : rightCycle₆ {3} = D := by simpa [bothCycles, hC] using hD
+      subst D
+      unfold rightCycle₆ permitsRoot
+      decide
+    · simp [bothCycles, hC, hr] at hD
+
 example : twiceSunletDistance 5 1 2 = 6 ∧ twiceSunletDistance 5 1 3 = 10 := by
   norm_num [twiceSunletDistance]
 

@@ -15,7 +15,9 @@ import Mathlib.Tactic.Ring
 /-! # The support-ordered contraction and sunlet tour identities
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Eq. (4),
-Supplementary Section A, Lemmas A.3 and A.5 and proof of Theorem 1.
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Appendix A,
+Lemmas A.3 and A.5 and proof of Theorem 1.
 -/
 
 @[expose] public section
@@ -64,7 +66,9 @@ or conflicting quartet gives support strictly less than one.
 Derived here by comparing the cardinalities in the split-support ratio.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step A3, Eq. (4)
-and Supplementary Section A (proof of Theorem 1). -/
+and open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A (proof of Theorem 1). -/
 theorem unit_support_unanimity {n : ℕ} (Q : DenseInput (Taxon n))
     {A : Finset (Taxon n)} (hA : IsThick n A) :
     (IsUnanimous Q A → splitSupport Q.unitWeights A = 1) ∧
@@ -130,7 +134,9 @@ Derived here by splitting the sorted list into the prefix of nonconsensus edges
 and the suffix of consensus edges.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step A3
-and Supplementary Section A (proof of Theorem 1). -/
+and open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A (proof of Theorem 1). -/
 theorem consensus_mem_candidateTrees {n : ℕ} (Q : WeightedInput (Taxon n))
     (T₀ T₁ : BlobTree n) (ranked : List (Finset (Taxon n))) (href : T₀.splits ⊆ T₁.splits)
     (horder : IsSupportOrder Q T₁ ranked)
@@ -170,7 +176,9 @@ Derived here: a consensus split has support one and every added split has strict
 smaller support, so the sorted prefix contracts exactly the added splits.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step A3
-and Supplementary Section A (proof of Theorem 1). -/
+and open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A (proof of Theorem 1). -/
 theorem unit_consensus_mem_candidateTrees {n : ℕ} (Q : DenseInput (Taxon n))
     (T₀ T₁ : BlobTree n) (ranked : List (Finset (Taxon n))) (h₀ : IsConsensus Q T₀)
     (href : IsBinaryRefinement T₀ T₁) (hrank : IsSupportOrder Q.unitWeights T₁ ranked) :
@@ -186,7 +194,9 @@ theorem unit_consensus_mem_candidateTrees {n : ℕ} (Q : DenseInput (Taxon n))
 with the leaf below the reticulation at position one. The case `j ≤ i` is not
 used to evaluate the polynomial.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Lemma A.3. -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Eq. (5);
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Lemma A.3. -/
 noncomputable def twiceSunletDistance (m i j : ℝ) : ℝ :=
   if i = 1 then m ^ 2 - 9 * m - 2 * j ^ 2 + (2 * m + 4) * j + 6
   else m ^ 2 - 11 * m - i ^ 2 - j ^ 2 + (2 * m + 1) * j + 3 * i + 10
@@ -197,8 +207,10 @@ is strict; the second is strict when the first label is below the reticulation.
 Derived here: when `i=1`, the first gap is `(k-j)(2m+1-j-k)`, not the different
 factorization printed in the public preprint; the corrected factor remains positive.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Lemmas A.3 and A.5;
-<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Appendix A. -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, consistency discussion;
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A, Lemmas A.3 and A.5. -/
 theorem twiceSunletDistance_kalmanson {m i j k l : ℕ}
     (hi : 1 ≤ i) (hij : i < j) (hjk : j < k) (hkl : k < l) (hl : l ≤ m) :
     twiceSunletDistance m i j + twiceSunletDistance m k l <

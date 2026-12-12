@@ -54,9 +54,9 @@ def Shape.ValidOn {X : Type*} [DecidableEq X] (L : Finset X) : Shape X → Prop
   | .cycle pairs r => ∃ order : List X,
       order.Nodup ∧ order.length = 4 ∧ order.toFinset = L ∧ pairs = cyclicPairs order ∧ r ∈ L
 
-/-- A label-preserving dense quarnet input gives exactly one shape on each four-set.
+/-- A four-element subset of taxa, the index for one entry of a dense input.
 
-Derived here: the types of the indices encode the dense-input requirement.
+Derived here: the cardinality constraint is stored in the index type.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, “Squirrel: Main Algorithm.” -/
 abbrev FourSet (X : Type*) := {L : Finset X // L.card = 4}

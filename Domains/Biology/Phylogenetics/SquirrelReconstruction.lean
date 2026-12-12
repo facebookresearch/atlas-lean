@@ -19,7 +19,9 @@ contract, a binary refinement of the consensus, because the consistency argument
 uses only that contract. This is not an implementation of Quartetjoining.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Algorithms 1–3
-and Supplementary Section A (proof of Theorem 1).
+and open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A (proof of Theorem 1).
 -/
 
 @[expose] public section
@@ -33,7 +35,9 @@ open WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted (IsThick
 A cycle is not a vote for either quartet split.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>,
-Supplementary Section A before Lemma A.2 (Berry–Gascuel characterization). -/
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A before Lemma A.2 (Berry–Gascuel characterization). -/
 def IsUnanimous {n : ℕ} (Q : DenseInput (Taxon n)) (A : Finset (Taxon n)) : Prop :=
   ∀ L : FourSet (Taxon n), TwoTwo A L.val →
     Q.shape L = .quartet (restrictedSides A L.val)
@@ -41,7 +45,9 @@ def IsUnanimous {n : ℕ} (Q : DenseInput (Taxon n)) (A : Finset (Taxon n)) : Pr
 /-- The Berry–Gascuel consensus has exactly the unanimous nontrivial splits.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step A1
-and Supplementary Section A before Lemma A.2. -/
+and open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A before Lemma A.2. -/
 def IsConsensus {n : ℕ} (Q : DenseInput (Taxon n)) (T : BlobTree n) : Prop :=
   ∀ A, A ∈ T.splits ↔ IsThick n A ∧ IsUnanimous Q A
 
@@ -49,7 +55,9 @@ def IsConsensus {n : ℕ} (Q : DenseInput (Taxon n)) (T : BlobTree n) : Prop :=
 For `n+1` labels a fully resolved tree has `n-2` internal edges.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step A2
-and Supplementary Section A (proof of Theorem 1). -/
+and open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A (proof of Theorem 1). -/
 def IsBinaryRefinement {n : ℕ} (T U : BlobTree n) : Prop :=
   T.splits ⊆ U.splits ∧ U.splits.card = n - 2
 
@@ -103,7 +111,9 @@ def IsRepresentative {X Y : Type*} [DecidableEq X] [DecidableEq Y] [Finite X]
 /-- A Hamiltonian tour lists each block once and minimizes the closed tour sum
 for the representative distances among all such lists.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step B2 and Lemma A.5. -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step B2;
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Lemma A.5. -/
 def IsExactTour {Y : Type*} [DecidableEq Y] [Fintype Y]
     (R : WeightedInput Y) (order : List Y) : Prop :=
   order.Nodup ∧ order.toFinset = Finset.univ ∧
@@ -176,7 +186,9 @@ Derived here using all prefixes (including the star) and the output contract of
 Step A2, which is the only property of Quartetjoining used in the consistency proof.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Algorithms 1–3
-and Supplementary Section A (proof of Theorem 1). -/
+and open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A (proof of Theorem 1). -/
 def IsSquirrelResult {n : ℕ} (Q : WeightedInput (Taxon n)) (N : Network n) : Prop :=
   ∃ (T₀ T₁ : BlobTree n) (ordered : List (Finset (Taxon n)))
       (candidates : List (Network n × DenseInput (Taxon n))),

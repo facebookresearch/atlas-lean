@@ -18,8 +18,8 @@ exact travelling-salesman tours. It concerns noiseless, unweighted quarnets, not
 statistical consistency of the upstream alignment-to-quarnet methods.
 
 Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Theorem 1
-and Supplementary Section A;
-<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>.
+and open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Appendix A.
 -/
 
 @[expose] public section
@@ -41,8 +41,9 @@ theorem_wanted existsUnique_induced_shape {n : ℕ} (N : Network n) (L : FourSet
 blobtree. This uses all agreeing quartets for each edge, not merely the absence of
 an observed contradiction.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Supplementary Lemma A.2;
-<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Appendix A. -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step A1;
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Lemma A.2. -/
 theorem_wanted consensus_is_blobtree {n : ℕ} (N : Network n) (Q : DenseInput (Taxon n))
     (hQ : N.HasProfile Q) (T : BlobTree n) : IsConsensus Q T ↔ T = N.tree
 
@@ -52,8 +53,10 @@ network has that split. Every other thick split has strictly lower support.
 Derived here from the unanimous-split characterization and the existence of
 at least one two-by-two four-set for a thick split.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Eq. (4), Lemma A.2
-and Supplementary Section A (proof of Theorem 1). -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Eq. (4);
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Lemma A.2 and proof of Theorem 1. -/
 theorem_wanted unit_support_of_induced {n : ℕ} (N : Network n) (Q : DenseInput (Taxon n))
     (hQ : N.HasProfile Q) (A : Finset (Taxon n)) (hA : IsThick n A) :
     (A ∈ N.tree.splits → splitSupport Q.unitWeights A = 1) ∧
@@ -65,7 +68,10 @@ A presentation starts with the leaf below that cycle's reticulation.
 Derived here: the star's branch blocks are singletons, converting label orders
 to the decoration representation without changing their incidence.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Lemma A.3 and Fig. A.13. -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step B2;
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Lemma A.3 and Fig. A.13. -/
 def IsSunletOrder {n : ℕ} (N : Network n) (order : List (Taxon n)) : Prop :=
   N.tree = Domains.Biology.Phylogenetics.QuarnetPuzzling.star n ∧
     order.Nodup ∧ order.toFinset = Finset.univ ∧
@@ -76,8 +82,9 @@ def IsSunletOrder {n : ℕ} (N : Network n) (order : List (Taxon n)) : Prop :=
 one-based order starting at the reticulation leaf, each value equals half the
 polynomial of Lemma A.3. The indices here start at zero and are shifted by one.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Lemma A.3;
-<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Appendix A. -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Eq. (5);
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Lemma A.3. -/
 theorem_wanted sunlet_distance_formula {n : ℕ} (hn : 3 ≤ n) (N : Network n)
     (Q : DenseInput (Taxon n)) (hQ : N.HasProfile Q) (order : List (Taxon n))
     (horder : IsSunletOrder N order) :
@@ -90,8 +97,9 @@ theorem_wanted sunlet_distance_formula {n : ℕ} (hn : 3 ≤ n) (N : Network n)
 /-- The optimal tours of a sunlet distance are precisely the original circular
 order up to change of starting point and direction.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Lemma A.5;
-<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Appendix A. -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Step B2;
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Lemma A.5. -/
 theorem_wanted sunlet_exact_tours {n : ℕ} (hn : 3 ≤ n) (N : Network n)
     (Q : DenseInput (Taxon n)) (hQ : N.HasProfile Q) (order : List (Taxon n))
     (horder : IsSunletOrder N order) (tour : List (Taxon n)) :
@@ -101,8 +109,10 @@ theorem_wanted sunlet_exact_tours {n : ℕ} (hn : 3 ≤ n) (N : Network n)
 /-- For the true blobtree, exact cycle expansion recovers the original network.
 This includes the four-block marking rule and rootability fallback.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Algorithm 3
- and Supplementary Section A (proof of Theorem 1). -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Algorithm 3;
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+Appendix A (proof of Theorem 1). -/
 theorem_wanted expand_true_blobtree {n : ℕ} (hn : 3 ≤ n) (N : Network n)
     (Q : DenseInput (Taxon n)) (hQ : N.HasProfile Q) (M : Network n) :
     IsExpansion Q.unitWeights N.tree M ↔ M = N
@@ -110,18 +120,24 @@ theorem_wanted expand_true_blobtree {n : ℕ} (hn : 3 ≤ n) (N : Network n)
 /-- Two triangle-free level-1 networks with the same dense induced quarnet profile
 are equal in the label-preserving branch representation.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Supplementary Section A
-(proof of Theorem 1, citing Frohn et al.). -/
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Theorem 1;
+open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>,
+proof of Theorem 1 (citing Frohn et al.). -/
 theorem_wanted tf_profile_determines_network {n : ℕ} (hn : 3 ≤ n)
     (N M : Network n) (Q : DenseInput (Taxon n)) (hN : N.HasProfile Q) (hM : M.HasProfile Q) : N = M
 
-/-- The corrected candidate sequence and exact cycle tours return the generating
-network on the unit-weight induced profile. The result does not depend on ties,
-including which binary refinement of the consensus is used. Existence of an output
-is part of the claim; it is not a uniqueness statement conditional on termination.
+/-- On the unit-weight induced profile, at least one complete run of the corrected
+candidate sequence with exact tours returns the generating network, and every
+completed run returns that same network. This does not assert a completion for
+every possible choice of refinement or tie sequence.
 
-Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Theorem 1
-and Supplementary Section A; see Algorithm 2 for the corrected star endpoint. -/
+Derived here: the roadmap's all-prefix sequence includes the star, which the
+candidate range printed in Algorithm 2 omits.
+
+Source: Holtgrefe et al., <https://doi.org/10.1093/molbev/msaf067>, Theorem 1 and
+Algorithm 2; open UEA author manuscript,
+<https://ueaeprints.uea.ac.uk/id/eprint/98904/1/Squirrel_manuscript_biorxiv2.pdf>, Appendix A. -/
 theorem_wanted squirrel_combinatorial_consistency {n : ℕ} (hn : 3 ≤ n)
     (N : Network n) (Q : DenseInput (Taxon n)) (hQ : N.HasProfile Q) :
     ∀ M : Network n, IsSquirrelResult Q.unitWeights M ↔ M = N
