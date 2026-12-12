@@ -10,7 +10,7 @@ This is the correlation of $g$ with the Fourier transform of $f$. A Boolean outp
 
 ## Remarks
 
-The source's claims beyond the statement above. Aaronson and Ambainis (Section 1.1.1) write the quantity as the double sum $\Phi_{f,g} := \frac{1}{2^{3n/2}} \sum_{x, y \in \{0,1\}^n} f(x)(-1)^{x \cdot y} g(y)$, which it [equals](forrelation-eq-walsh-sum.md), and state: "It is not hard to see that $|\Phi_{f,g}| \le 1$ for all $f, g$" ([proved here](abs-forrelation-le-one.md)). "The problem is to decide, say, whether $|\Phi_{f,g}| \le \frac{1}{100}$ or $\Phi_{f,g} \ge \frac35$, promised that one of these is the case." For that promise, [the two thresholds are disjoint and the answer is true exactly when the upper one holds](forrelation-promise-iff.md).
+The source's claims beyond the statement above. Aaronson and Ambainis (Section 1.1.1) give the [double-sum form](forrelation-eq-walsh-sum.md) and the [bound on the absolute value](abs-forrelation-le-one.md). In the Forrelation problem one has [oracle access to $f$ and $g$](one-query-quantum-algorithm-for-forrelation.md) and must distinguish $|\Phi(f,g)|\le 1/100$ from $\Phi(f,g)\ge 3/5$, [promised that one holds](forrelation-promise-iff.md).
 
 ## Sources
 
