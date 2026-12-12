@@ -23,7 +23,7 @@ where every occurrence of $z$ in both terms is replaced by the literal letter $\
 
 ## Proof depends on
 
-None.
+The proof uses the non-flat-to-butterfly direction of Fact 1 in the cited MFCS paper: from non-flatness of $L_z$ it obtains words $p,s,u,v$ with $p\{u,v\}^*s\subseteq L_z$ and $u,v$ not powers of a common word. Neither checked source proves or cites Fact 1, so this reliance is recorded as an unsettled source dependency rather than linked as a settled prerequisite.
 
 ## Sources
 

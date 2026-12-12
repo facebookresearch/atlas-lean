@@ -22,6 +22,7 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Pre-images of regular languages under prioritized streaming string transducers](pre-images-under-prioritized-streaming-string-transducers.md)
 - [Chain-free string constraints](chain-free-string-constraints.md)
 - [Chain-free string constraints are decidable](chain-free-string-constraints-are-decidable.md)
+- [Chain-free equation solutions reduce to regular memberships](chain-free-equation-solutions-reduce-to-regular-memberships.md)
 - [Negated string containment constraints](negated-containment-constraints.md)
 - [Flat regular languages for negated containment](negated-containment-flat-regular-languages.md)
 - [Negated containment constraints normalize to decomposed languages](negated-containment-normalization.md)
