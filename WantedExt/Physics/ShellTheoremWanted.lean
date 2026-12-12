@@ -18,8 +18,9 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-! # Newton's shell theorem
 
 A thin uniform spherical shell attracts an outside point like a point mass at its centre and
-exerts no force inside. The shell is the uniform probability measure on a sphere of Euclidean
-three-space, built from Mathlib's surface measure `Measure.toSphere` on the unit sphere.
+exerts no force inside, and a ball whose density depends only on the radius acts outside it like
+a point mass. The shell is the uniform probability measure on a sphere of Euclidean three-space,
+built from Mathlib's surface measure `Measure.toSphere` on the unit sphere.
 -/
 
 open MeasureTheory Metric
@@ -41,11 +42,12 @@ mass and carried to radius `R` by `u ↦ R • u`. The shell potential is
   `-(G * M / ‖x‖ ^ 3) • x`, that of the point-mass potential `-G * M / ‖x‖`; for `‖x‖ < R` the
   gradient, and so the field, is `0`;
 * superposition over radii: for every `R₀ > 0` and every `ρ : ℝ → ℝ` such that `y ↦ ρ ‖y‖` is
-  integrable on the closed ball `‖y‖ ≤ R₀`, the potential
+  integrable on the closed ball `‖y‖ ≤ R₀` for Lebesgue measure on `E`, the potential
   `Ψ x = -G * ∫ y in closedBall 0 R₀, ρ ‖y‖ / ‖x - y‖` of the ball with radial density `ρ`
   satisfies, at every `x` with `‖x‖ > R₀`, `Ψ x = -G * m / ‖x‖` and has gradient
-  `(G * m / ‖x‖ ^ 3) • x`, where `m = ∫ y in closedBall 0 R₀, ρ ‖y‖` is the mass of the ball:
-  outside, the ball acts like a point mass `m` at its centre.
+  `(G * m / ‖x‖ ^ 3) • x`, where `m = ∫ y in closedBall 0 R₀, ρ ‖y‖` is the mass of the ball
+  (both integrals for Lebesgue measure on `E`): outside, the ball acts like a point mass `m` at
+  its centre.
 
 Lean's `1 / 0 = 0` sets the kernel to `0` at `y = x`, a point of `σ_R`-measure zero. The signs of
 `G` and `M` are the physical setting of the source; the identities do not need them, so these
@@ -55,7 +57,9 @@ Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Phy
 New Millennium Edition (Basic Books, 2010), Sec. 13-4 (the potential of a thin spherical shell
 outside and inside it, and a solid ball as a set of shells),
 https://www.feynmanlectures.caltech.edu/I_13.html. The source does not prove the integrability of
-the kernel or the value of `Φ` at points of the shell itself (`‖x‖ = R`). -/
+the kernel, the value of `Φ` at points of the shell itself (`‖x‖ = R`), the properties of `σ_R`
+in the first item, or the ball clause beyond superposing the shells of a physical ball (for a
+merely integrable or signed density). -/
 public theorem_wanted newton_shell_theorem {G M R : ℝ} (_hG : 0 < G) (_hM : 0 ≤ M)
     (hR : 0 < R) :
     let σ : Measure (EuclideanSpace ℝ (Fin 3)) :=
