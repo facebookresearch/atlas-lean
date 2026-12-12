@@ -75,8 +75,8 @@ theorem dense_atomic_cdf_strictMono_flat {d : ℕ → ℝ} (hd : DenseRange d) {
 
 /-- **A strictly increasing real function can have derivative zero almost everywhere.**
 There exists a real function on the line which is strictly increasing, takes values in
-$[0,1]$, and has derivative zero Lebesgue almost everywhere. In particular it is not
-constant on any nonempty open interval. The witness is discontinuous precisely at the rationals.
+$[0,1]$, and has derivative zero Lebesgue almost everywhere. The witness is discontinuous
+precisely at the rationals.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §14.6,
 Exercise 14.10, p. 139, hint p. 439. -/
