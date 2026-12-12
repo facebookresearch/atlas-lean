@@ -26,7 +26,7 @@ basic invariance properties of the determinant.
 * `latticeDet_pos`, `latticeDet_bot`: the determinant of a lattice is positive, and the trivial
   lattice has determinant `1`;
 * `latticeDet_span`: the `ℤ`-span of a finite `ℝ`-linearly independent family `v` is a lattice of
-  determinant `√(det (Gram v))`;
+  determinant `√(det (Gram v))`, and `latticeDet_span_singleton`: `det (ℤ y) = ‖y‖` for `y ≠ 0`;
 * `latticeDet_map_linearIsometry`, `latticeDet_map_linearIsometryEquiv`,
   `latticeDet_comap_subtype`: invariance under linear isometries and under moving a lattice into
   a subspace containing it;
@@ -238,7 +238,8 @@ theorem latticeDet_pos (L : Submodule ℤ E) [DiscreteTopology L] : 0 < latticeD
   rw [latticeDet_eq_sqrt_det_gram]
   exact Real.sqrt_pos.2 (det_gram_pos_of_basis L _)
 
-/-- The determinant is nonnegative (it is `0` exactly for the non-discrete junk case). -/
+/-- The determinant is nonnegative; a `ℤ`-submodule that is not discrete has the junk value `0`.
+-/
 theorem latticeDet_nonneg (L : Submodule ℤ E) : 0 ≤ latticeDet L := by
   unfold latticeDet
   split_ifs <;> positivity
@@ -262,6 +263,21 @@ theorem latticeDet_span {ι : Type*} [Fintype ι] [DecidableEq ι] {v : ι → E
   have hvZ : LinearIndependent ℤ v := hv.restrict_scalars' ℤ
   rw [latticeDet_eq_of_basis _ (Basis.span hvZ)]
   simp [Basis.span_apply]
+
+/-- The lattice `ℤ y` spanned by a nonzero vector `y` has determinant `‖y‖`. -/
+theorem latticeDet_span_singleton {y : E} (hy : y ≠ 0) [DiscreteTopology (span ℤ {y})] :
+    latticeDet (span ℤ {y}) = ‖y‖ := by
+  classical
+  have hli : LinearIndependent ℤ (fun _ : Fin 1 ↦ y) :=
+    (linearIndependent_unique_iff.2 hy : LinearIndependent ℝ (fun _ : Fin 1 ↦ y)).restrict_scalars'
+      ℤ
+  have hrange : span ℤ (Set.range fun _ : Fin 1 ↦ y) = span ℤ {y} := by
+    rw [Set.range_const]
+  let b : Basis (Fin 1) ℤ (span ℤ {y}) := (Basis.span hli).map (LinearEquiv.ofEq _ _ hrange)
+  have hb : ∀ i, (b i : E) = y := fun i ↦ by
+    simp [b, Basis.span_apply]
+  rw [latticeDet_eq_of_basis _ b, Matrix.det_unique]
+  simp [Matrix.gram, hb]
 
 section Map
 
