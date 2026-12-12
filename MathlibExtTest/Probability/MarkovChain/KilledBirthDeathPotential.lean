@@ -25,3 +25,11 @@ example : potential 2 (fun i => if i = 1 then 2 else 0) (fun _ => 1) (fun _ => 1
 example : potential 2 (fun i => if i = 1 then 2 else 0) (fun _ => 1)
     (fun i => if i = 2 then 3 else 0) 1 = 6 := by
   norm_num [potential, Finset.sum_range_succ, edgeCost]
+
+-- An outward rate at the top is not a jump; births at zero do not restart a stopped chain.
+example :
+    let P := jumpChain (N := 2) (b := fun _ => 4) (d := fun _ => 1)
+      (fun _ _ => by norm_num) (fun _ _ _ => by norm_num)
+    P.prob 2 1 = 1 ∧ P.prob 2 2 = 0 ∧ P.prob 0 0 = 1 := by
+  norm_num [jumpChain, ProbabilityTheory.ctmcJumpMatrix, generator, state, Function.update,
+    Fin.ext_iff]

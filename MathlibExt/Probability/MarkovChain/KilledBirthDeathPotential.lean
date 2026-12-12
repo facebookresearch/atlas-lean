@@ -41,8 +41,9 @@ noncomputable def edgeCost (b d f : ℕ → ℝ) : ℕ → ℕ → ℝ
 
 /-- For arbitrary real rates and costs, the downward edge cost with `k` states above `i` is
 `∑_{l=0}^k (∏_{r=0}^{l-1} b(i+r)/d(i+r)) f(i+l)/d(i+l)`. Empty products are one and
-real division by zero gives zero. For positive down-rates this is the product form of the
-Green kernel, before summing over the edges below the initial state.
+real division by zero gives zero. On a finite chain with nonnegative birth rates, zero top
+birth rate and positive down-rates on positive states, this is the product form of the Green
+kernel before summing over the edges below the initial state.
 Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
 Lemma 4.1, (4.3), with a running cost inserted by linearity. -/
 theorem edgeCost_eq_sum (b d f : ℕ → ℝ) (k i : ℕ) : edgeCost b d f k i =
@@ -264,35 +265,63 @@ theorem mean_hittingTime_zero {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0
   simp only [e, hid] at heval
   rw [← heval, ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hfin j))]
 
-/-- The embedded jump chain stopped at zero. From a positive state `i ≤ N` it chooses its
-upward or downward neighbor with weights `b i` and `d i`, normalized by their sum; neighbors
-are clamped at the boundary. All `b i` must be nonnegative and all positive states must have
-`d i > 0`. State zero stays at zero.
+/-- The embedded jump chain of the generator stopped at zero: both rates at zero are set to
+zero and `ctmcJumpMatrix` normalizes the off-diagonal rates. Assume `b i ≥ 0` on `0,…,N` and
+`d i > 0` on `1,…,N`. From `0 < i < N` the up and down probabilities are proportional to
+`b i` and `d i`. From `N > 0` the next state is `N−1` with probability one, even if `b N ≠ 0`:
+the outward rate cancels in the generator and is not a jump. Zero stays at zero.
 Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3, §4.5,
-proof of Lemma 4.1. -/
+proof of Lemma 4.1; Norris, *Markov Chains*, §2.6. -/
 noncomputable def jumpChain {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i)
-    (hd : ∀ i, 0 < i → i ≤ N → 0 < d i) : StochasticMatrix N where
-  prob i j := if i = 0 then (if j = 0 then 1 else 0) else
-    ((if j = state N (i.val + 1) then b i else 0) +
-      (if j = state N (i.val - 1) then d i else 0)) / (b i + d i)
-  nonneg i j := by
-    by_cases h : i = 0
-    · simp [h]; split_ifs <;> norm_num
-    · have h₁ := hb i (by omega)
-      have h₂ := hd i (Nat.pos_of_ne_zero (fun h₀ => h (Fin.ext h₀))) (by omega)
-      simp only [ite_eq_right h]; split_ifs <;> positivity
-  row_sum i := by
-    by_cases h : i = 0
-    · simp [h]
-    · have hpos := add_pos_of_nonneg_of_pos (hb i (by omega))
-          (hd i (Nat.pos_of_ne_zero (fun h₀ => h (Fin.ext h₀))) (by omega))
-      simp [h, ← sum_div, sum_add_distrib, hpos.ne']
+    (hd : ∀ i, 0 < i → i ≤ N → 0 < d i) : StochasticMatrix N :=
+  let Q := generator N (Function.update b 0 0) (Function.update d 0 0)
+  have hQ : IsRateMatrix Q := isRateMatrix
+    (fun i hi => by by_cases h : i = 0 <;> simp [Function.update, h, hb i hi])
+    (fun i hi => by
+      rcases Nat.eq_zero_or_pos i with rfl | h
+      · simp
+      · simpa [Function.update, h.ne'] using (hd i h hi).le)
+  { prob := ctmcJumpMatrix Q, nonneg := hQ.ctmcJumpMatrix_nonneg, row_sum := hQ.sum_ctmcJumpMatrix }
+
+private theorem jump_zero {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i)
+    (hd : ∀ i, 0 < i → i ≤ N → 0 < d i) (j : Fin (N + 1)) :
+    (jumpChain hb hd).prob 0 j = if j = 0 then 1 else 0 := by
+  simp [jumpChain, ctmcJumpMatrix, generator, eq_comm]
+
+private theorem jump_prob {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i)
+    (hd : ∀ i, 0 < i → i ≤ N → 0 < d i) (hbN : b N = 0) {i : Fin (N + 1)}
+    (hi : i ≠ 0) (j : Fin (N + 1)) : (jumpChain hb hd).prob i j =
+      ((if j = state N (i.val + 1) then b i else 0) +
+        (if j = state N (i.val - 1) then d i else 0)) / (b i + d i) := by
+  have hval : i.val ≠ 0 := fun h => hi (Fin.ext h)
+  have hdown : i ≠ state N (i.val - 1) := by
+    intro h
+    have he := congrArg Fin.val h
+    change i.val = min (i.val - 1) N at he
+    omega
+  have hup : (if i = state N (i.val + 1) then b i else 0) = 0 := by
+    split_ifs with h
+    · have he := congrArg Fin.val h
+      change i.val = min (i.val + 1) N at he
+      exact (congrArg b (by omega : i.val = N)).trans hbN
+    · rfl
+  have hpos := add_pos_of_nonneg_of_pos (hb i (by omega))
+    (hd i (Nat.pos_of_ne_zero hval) (by omega))
+  let Q := generator N (Function.update b 0 0) (Function.update d 0 0)
+  have hdiag : Q i i = -(b i + d i) := by
+    simp [Q, generator, Function.update, hval, hdown, hup]
+  change ctmcJumpMatrix Q i j = _
+  unfold ctmcJumpMatrix
+  rw [hdiag, ite_eq_right (neg_ne_zero.mpr hpos.ne'), neg_neg]
+  by_cases hij : i = j
+  · subst j; simp [hup, hdown]
+  · simp [Q, generator, Function.update, hval, hij, Ne.symm hij]
 
 private theorem jump_apply {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i)
-    (hd : ∀ i, 0 < i → i ≤ N → 0 < d i) (u : Fin (N + 1) → ℝ) {i : Fin (N + 1)} (hi : i ≠ 0) :
-    ∑ j, (jumpChain hb hd).prob i j * u j =
+    (hd : ∀ i, 0 < i → i ≤ N → 0 < d i) (hbN : b N = 0) (u : Fin (N + 1) → ℝ)
+    {i : Fin (N + 1)} (hi : i ≠ 0) : ∑ j, (jumpChain hb hd).prob i j * u j =
       (b i * u (state N (i.val + 1)) + d i * u (state N (i.val - 1))) / (b i + d i) := by
-  simp [jumpChain, hi, div_mul_eq_mul_div, ← sum_div, add_mul, ite_mul, sum_add_distrib]
+  simp [jump_prob hb hd hbN hi, div_mul_eq_mul_div, ← sum_div, add_mul, ite_mul, sum_add_distrib]
 
 private theorem edge_zero (b d : ℕ → ℝ) (k i : ℕ) : edgeCost b d (fun _ => 0) k i = 0 := by
   induction k generalizing i with
@@ -305,7 +334,7 @@ private theorem tendsto_absorption {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤
   let P := jumpChain hb hd
   have hP : P.toMatrix ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) :=
     Matrix.mem_rowStochastic_iff_sum.2 ⟨P.nonneg, P.row_sum⟩
-  have h00 : P.toMatrix 0 0 = 1 := by simp [P, StochasticMatrix.toMatrix, jumpChain]
+  have h00 : P.toMatrix 0 0 = 1 := by simp [P, StochasticMatrix.toMatrix, jump_zero]
   let v (i : Fin (N + 1)) := limUnder atTop (fun t : ℕ => (P.toMatrix ^ t) i 0)
   let u (i : ℕ) := v (state N i) - 1
   have hu0 : u 0 = 0 := by
@@ -317,7 +346,7 @@ private theorem tendsto_absorption {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤
     have hne : state N i ≠ 0 := fun h => (Nat.ne_of_gt hi) (hs.symm.trans (congrArg Fin.val h))
     have h := Matrix.limUnder_pow_apply_eq_sum_of_absorbing hP h00 (state N i)
     change v (state N i) = ∑ k, (jumpChain hb hd).prob (state N i) k * v k at h
-    rw [jump_apply hb hd v hne, hs] at h
+    rw [jump_apply hb hd hbN v hne, hs] at h
     have he := (eq_div_iff (add_pos_of_nonneg_of_pos (hb i hN) (hd i hi hN)).ne').1 h
     dsimp only [u]; linarith
   have hval := unique hu0 hbN hd hdiff (j := j.val) (by omega)
@@ -343,14 +372,14 @@ theorem hasSum_visits {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i
   have hz : u 0 = 0 := by simp [u, potential]
   have heq (i : Fin (N + 1)) : u i = f i + ∑ k, P.prob i k * u k := by
     by_cases h : i = 0
-    · subst i; simp [P, jumpChain, f, Nat.ne_of_lt hn, hz]
+    · subst i; simp [P, jump_zero, f, Nat.ne_of_lt hn, hz]
     have hi := Nat.pos_of_ne_zero (fun h₀ : i.val = 0 => h (Fin.ext h₀))
     have hN : i.val ≤ N := by omega
     have hpos := add_pos_of_nonneg_of_pos (hb i hN) (hd i hi hN)
     have hdif := backward (f := fun k => if k = n then b k + d k else 0) hbN hd hi hN
     change d i * (u i - u (i.val - 1)) = _ + b i * (u (i.val + 1) - u i) at hdif
     change u i = f i + ∑ k, (jumpChain hb hd).prob i k * u k
-    rw [jump_apply hb hd _ h, ← sub_eq_iff_eq_add', eq_div_iff hpos.ne']
+    rw [jump_apply hb hd hbN _ h, ← sub_eq_iff_eq_add', eq_div_iff hpos.ne']
     simp only [state, min_eq_left (by omega : i.val - 1 ≤ N)]
     by_cases ht : i.val = N
     · rw [ht, hbN] at hdif ⊢; simp only [f]; split_ifs at * <;> linarith
@@ -375,7 +404,8 @@ theorem hasSum_visits {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i
 
 /-- At target `1` the finite visit potential from every `1 ≤ j ≤ N` is
 `(b 1 + d 1) / d 1`, when the top up-rate vanishes and down-rates are positive on `1,…,N`.
-This is one over the chance of stepping directly to the absorbing state from `1`.
+The identity is algebraic. If birth rates on `0,…,N` are also nonnegative, its right side is
+the reciprocal of the probability of jumping from `1` to the absorbing state `0`.
 Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
 Lemma 4.1 and (4.31)–(4.35) at state one. -/
 theorem visits_one {N j : ℕ} {b d : ℕ → ℝ} (hd : ∀ i, 0 < i → i ≤ N → 0 < d i)
