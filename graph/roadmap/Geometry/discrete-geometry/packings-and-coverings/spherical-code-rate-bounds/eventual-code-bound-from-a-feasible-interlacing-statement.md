@@ -10,7 +10,8 @@ This is the statement that the following holds. Fix $0<s<1$. For every level $r$
 ## Proof depends on
 
 - [Asymptotic code bound from a feasible interlacing, as a statement](asymptotic-code-bound-from-a-feasible-interlacing.md)
-- For $B>\Phi_r(a,b)$, the $o(1)$ of that bound is below $B-\Phi_r(a,b)$ from some dimension on, which turns it into the strict bound $|C|<2^{Bn}$ for every code $C$ with cutoff $s$ in those dimensions.
+- For $B>\Phi(a,b)$ the sequence $\varepsilon_n$ of that bound is below $B-\Phi(a,b)$ from some dimension on, so $2^{(\Phi(a,b)+\varepsilon_n)n}<2^{Bn}$ there, strictly because $n\ge1$.
+- [Spherical code cardinality supremum](spherical-code-maximum.md), since $|C|\le M(n,s)$ for every code $C$ with cutoff $s$, which carries the bound from the supremum to each code.
 
 ## Sources
 
