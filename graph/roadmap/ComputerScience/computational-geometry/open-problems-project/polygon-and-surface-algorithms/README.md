@@ -1,7 +1,7 @@
 # Polygon and surface algorithms
 
 - TOPP 1: [Minimum-weight triangulations](minimum-weight-triangulations.md)
-- TOPP 10: [A simpler linear-time polygon triangulation](a-simpler-linear-time-polygon-triangulation.md)
+- [Simpler deterministic linear-time polygon triangulation](simpler-deterministic-linear-time-polygon-triangulation.md) (TOPP 10)
 - [Simple polygonalizations of a planar point set](simple-polygonalizations-of-a-planar-point-set.md) (TOPP 16)
 - [Counting simple polygonalizations in polynomial time](counting-simple-polygonalizations-in-polynomial-time.md) (TOPP 16)
 - TOPP 17: [Recognizing visibility graphs with a given boundary](recognizing-visibility-graphs-with-a-given-boundary.md)
