@@ -321,8 +321,9 @@ Sources:
 - R. van der Hofstad, *Random Graphs and Complex Networks, Volume 1*, Cambridge University
   Press, 2017, §8.2, Eq. (8.2.1).
 - A.-L. Barabási and R. Albert, [*Emergence of scaling in random networks*](https://doi.org/10.1126/science.286.5439.509),
-  *Science* 286 (1999), 509–512, for the idea of preferential attachment; the precise
-  construction above, with loops and sequential attachment, is defined here. -/
+  *Science* 286 (1999), 509–512, for the idea of preferential attachment (not read;
+  unverified); the precise construction above, with loops and sequential attachment, is
+  defined here. -/
 noncomputable def barabasiAlbert (m : ℕ) (hm : 1 ≤ m) :
     { P : (t : ℕ) → PMF (PASnapshot m (t + 1)) //
       P 0 = PMF.pure (fun _ => 0, fun _ => 0) ∧
