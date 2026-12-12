@@ -22,6 +22,8 @@ The pointwise estimate is algebraic. Passing to an integrated energy gain also n
 balance law for the quadratic storage. The two measures in the integrated theorem can be
 the path law at the endpoints and the occupation measure over a finite time interval.
 No stochastic calculus for a particular process is implicit in the balance hypothesis.
+In Chen and Ho's Eq. (18), the correction matrix is `C = λ₂ ∑ k, Aₖᵀ P Aₖ`.
+A process with persistent changes to its drift need not have this quadratic storage rate.
 -/
 
 @[expose] public section

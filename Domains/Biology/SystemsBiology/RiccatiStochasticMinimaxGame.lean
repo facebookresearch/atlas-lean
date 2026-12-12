@@ -134,7 +134,8 @@ theorem proposed_disturbance_not_worst_case :
     norm_num
   refine ⟨by norm_num, by norm_num, by norm_num, rfl, by norm_num, fun _ => by norm_num,
     fun t => ?_, fun t => ?_, ?_, ?_, h₁, h₂, ?_⟩
-  · convert hasDerivAt_const t (1 : ℝ) using 1 <;> norm_num
+  · convert hasDerivAt_const t (1 : ℝ) using 1
+    norm_num
   · have h : HasDerivAt (fun s : ℝ => 1 - s / 2) (-(1 / 2)) t :=
       ((hasDerivAt_id t).div_const 2).const_sub 1
     convert h using 1

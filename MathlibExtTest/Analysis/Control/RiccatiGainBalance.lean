@@ -20,3 +20,18 @@ example {n : Type*} [Fintype n] [DecidableEq n] (x v : n → ℝ) :
   have h := riccati_supply_le (0 : Matrix n n ℝ) 1 0 0 1 (e := 1) zero_lt_one
     (by simp) (by simpa using (PosSemidef.zero : (0 : Matrix n n ℝ).PosSemidef)) x v
   simpa using h
+
+-- A one-point path law and one unit of observation time: a nonzero constant state
+-- is maintained by the identical input, with unit feedback and no state penalty.
+example {n : Type*} [Fintype n] [DecidableEq n] (w : n → ℝ) (hw : 0 < w ⬝ᵥ w) :
+    (w ⬝ᵥ w) / (w ⬝ᵥ w + w ⬝ᵥ w) ≤ 1 := by
+  let μ := MeasureTheory.Measure.dirac ()
+  have h := gain_le_of_riccati_balance μ μ (0 : Matrix n n ℝ) 1 0 0 1 (e := 1) zero_lt_one
+    PosSemidef.one (by simpa using (PosSemidef.zero : (0 : Matrix n n ℝ).PosSemidef))
+    (by simpa using (PosSemidef.zero : (0 : Matrix n n ℝ).PosSemidef))
+    (fun _ => w) (fun _ => w) (fun _ => w) (fun _ => w)
+    (MeasureTheory.integrable_const _) (MeasureTheory.integrable_const _)
+    (MeasureTheory.integrable_const _) (MeasureTheory.integrable_const _)
+    (MeasureTheory.integrable_const _) (by simp [μ, feedbackStorageRate])
+    (by simpa [μ] using add_pos hw hw)
+  simpa [μ] using h
