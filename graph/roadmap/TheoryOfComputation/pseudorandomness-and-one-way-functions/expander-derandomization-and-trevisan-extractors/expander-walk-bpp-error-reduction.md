@@ -1,29 +1,6 @@
 # Randomness-efficient $\mathrm{BPP}$ error reduction via expander walks
 
-Taking a length-$O(k)$ random walk on an explicit power-of-two-degree spectral expander on $2^r$ vertices reduces $\mathrm{BPP}$ two-sided error from $1/3$ to $2^{-k}$ using $r + O(k)$ random bits instead of $O(k r)$.
-
-## Statement
-
-Let $L$ be a language decided by a randomized algorithm $A(x; \omega)$ using $r = r(|x|) \ge 1$ random bits with two-sided error at most $1/3$ on every input $x$. Given an explicit family of $(2^{r'}, D, \lambda)$-expanders on vertex set $\{0,1\}^{r'}$ with $r \le r' \le r + O(1)$, power-of-two constant degree $D = 2^b$ ($b \ge 1$) and constant $\lambda \le 1/10$, there is a constant $c > 0$ such that for every integer $k \ge 1$, the majority vote of $A(x; v_1), \dots, A(x; v_t)$ along a uniformly random walk $(v_1, \dots, v_t)$ of length $t = \lceil c k \rceil$ decides $L$ with error at most $2^{-k}$ using $r' + (t - 1) b = r + O(k)$ uniform random bits.
-
-## Proof
-
-Fix an input $x$ and let $B \subseteq \{0,1\}^r$ be the set of bad coin strings on which $A(x; \omega)$ errs, so $\mu = |B| / 2^r \le 1/3$. The majority vote errs only if at least $t/2$ vertices of the random walk $(v_1, \dots, v_t)$ fall into $B$. Applying the expander-walk Chernoff bound with deviation $\gamma = 1/2 - \mu \ge 1/6$ and $\lambda \le 1/10$,
-
-$$
-\Pr\!\left[\frac{1}{t} \sum_{j=1}^{t} \mathbf{1}_B(v_j) \ge \frac{1}{2}\right] \le \exp\bigl(-\Omega((1 - \lambda) \gamma^2 t)\bigr) \le 2^{-k}
-$$
-
-for $t = \lceil c k \rceil$ with a sufficiently large absolute constant $c > 0$. Choosing the initial vertex $v_1$ uses $r$ uniform bits and each of the $t - 1$ steps samples a uniform neighbor in $[2^b]$ using $b = \log_2 D = O(1)$ bits, for $r + O(k)$ random bits in total.
-
-## Depends on
-
-- [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
-
-## Proof depends on
-
-- [Chernoff bound for expander walks](../../../GraphTheory/graph-families-and-operations/expander-graphs/chernoff-bound-expander-walk.md)
-- [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
+**Majority on a spectral walk reduces the error from one third to an inverse power of two.** There is a positive integer `c` such that for all nonnegative integers `b,r` and every rotation map on `r`-bit vertices with `b`-bit edge labels and normalized nontrivial spectral norm at most `1/10`, the following holds. Let `X` be an input type, `L` a Boolean function on `X`, and `A(x;u)` a Boolean function of the input and an `r`-bit seed. Suppose that on every input at most one third of the `r`-bit seeds give an answer different from `L(x)`. For every input `x` and nonnegative integer `k`, at most a `2⁻ᵏ` fraction of the `r + b(c k)`-bit seeds give a majority different from `L(x)` on the `c k + 1` visits, counting repeated visits and resolving ties to true. The initial `r` bits select the first vertex and the remaining `c k` blocks select successive edge labels.
 
 ## Background
 
