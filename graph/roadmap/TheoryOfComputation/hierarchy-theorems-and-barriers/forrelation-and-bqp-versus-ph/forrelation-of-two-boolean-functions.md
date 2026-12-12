@@ -1,12 +1,16 @@
 # Forrelation of two Boolean functions
 
-For $f, g : \{0,1\}^n \to \{\pm 1\}$ and $N = 2^n$, the *forrelation* is
+For $f, g : \{0,1\}^n \to \{\pm 1\}$, with $n \ge 0$ and $N = 2^n$, the *forrelation* is
 
 $$
-\Phi(f, g) = \frac{1}{N^{3/2}} \sum_{x, y \in \{0,1\}^n} f(x) (-1)^{x \cdot y} g(y) = \frac{1}{\sqrt N}\sum_{y} \hat f(y)\, g(y),
+\Phi(f, g) = \frac{1}{\sqrt N}\sum_{y \in \{0,1\}^n} \hat f(y)\, g(y), \qquad \hat f(y) = \frac{1}{N}\sum_{x \in \{0,1\}^n} f(x)(-1)^{x\cdot y} .
 $$
 
-where $\hat f(y) = N^{-1}\sum_x f(x)(-1)^{x\cdot y}$; it measures the correlation of $g$ with the Fourier transform of $f$ and satisfies $|\Phi(f,g)| \le 1$. The *Forrelation problem* is the promise problem of deciding whether $|\Phi(f,g)| \le 1/100$ or $\Phi(f,g) \ge 3/5$, given oracle access to $f$ and $g$.
+This is the correlation of $g$ with the Fourier transform of $f$. A Boolean output is read as $+1$ for true and $-1$ for false, and for $n = 0$ the only input is the empty string.
+
+## Remarks
+
+The source's claims beyond the statement above. Aaronson and Ambainis (Section 1.1.1) write the quantity as the double sum $\Phi_{f,g} := \frac{1}{2^{3n/2}} \sum_{x, y \in \{0,1\}^n} f(x)(-1)^{x \cdot y} g(y)$, which it [equals](forrelation-eq-walsh-sum.md), and state: "It is not hard to see that $|\Phi_{f,g}| \le 1$ for all $f, g$" ([proved here](abs-forrelation-le-one.md)). "The problem is to decide, say, whether $|\Phi_{f,g}| \le \frac{1}{100}$ or $\Phi_{f,g} \ge \frac35$, promised that one of these is the case." For that promise, [the two thresholds are disjoint and the answer is true exactly when the upper one holds](forrelation-promise-iff.md).
 
 ## Sources
 
