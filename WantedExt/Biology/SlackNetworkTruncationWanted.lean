@@ -38,8 +38,8 @@ The source's Lyapunov criterion (its Theorem 5.4) fails as stated, in three ways
 item of the statement below is a repaired form of it.
 
 - Without finite sublevel sets of `V` it fails: for the walk `∅ → A` at rate `2` and `A → ∅` at
-  rate `1` (when `A ≥ 1`), the constant `V = 1` with `C = D = 1` satisfies its conditions, but
-  the chain is transient and has no stationary distribution.
+  rate `1` (when `A ≥ 1`) with `w = u = 1`, the constant `V = 1` with `C = D = 1` satisfies its
+  conditions, but the chain is transient and has no stationary distribution.
 - A set `K` that meets the state space need not meet the first slack state spaces, and then no
   integrable function bounds `P(τ_N > t) = 1` for those `N`: for `∅ → A` at rate `1` and `A → ∅`
   at rate `x` with `w = u = 1`, `x₀ = 0`, `V = x + 1`, `C = 1`, `D = 2` and `K = {2}`, the source's
@@ -48,10 +48,11 @@ item of the statement below is a repaired form of it.
 - Its condition that `V` does not decrease from `𝕊_N` to `𝕊_{N+1} \ 𝕊_N` does not make `V` a
   Lyapunov function of the slack chains, since a switched-off reaction can lead back into `𝕊_N`.
   For `∅ → 2A` at rate `1`, `A → ∅` at rate `3x` and `2A → A` at rate `2^{-x²}` with `w = 1`,
-  `u = 2` and `V = x + 1`, the slack chain can leave the state `N` only through `2A → A`, so its
-  stationary distribution charges `N` with mass tending to `1` and does not converge to the
-  original one. The statement assumes instead that every reaction switched off at a state of
-  `𝕊_N` does not decrease `V`, which is what the source's argument uses.
+  `u = 2`, `V = x + 1`, `C = 1` and `D = 3`, the source's conditions hold, but the slack chain can
+  leave the state `N` only through `2A → A`, so its stationary distribution charges `N` with mass
+  tending to `1` and does not converge to the original one. The statement assumes instead that
+  every reaction switched off at a state of `𝕊_N` does not decrease `V`, which is what the
+  source's argument uses.
 
 ## Main definitions
 
@@ -74,6 +75,8 @@ item of the statement below is a repaired form of it.
   Section 3.2 and Theorems 5.1–5.4.
 - J. R. Norris, *Markov Chains*, Cambridge University Press, 1997, §§2.7, 2.8, 3.2, 3.3 and 3.5,
   for the chain notions.
+- A. G. Hart and R. L. Tweedie, "Convergence of invariant measures of truncation approximations
+  to Markov processes", *Applied Mathematics* 3 (2012), 2205–2215, doi:10.4236/am.2012.312A301.
 - S. P. Meyn and R. L. Tweedie, "Stability of Markovian processes III: Foster–Lyapunov criteria
   for continuous-time processes", *Advances in Applied Probability* 25 (1993), 518–548.
 -/
@@ -175,7 +178,8 @@ noncomputable def firstPassage [Fintype ρ] (M : StochasticCRN S ρ) (x₀ : S �
     (K : Set (S → ℕ)) (ω : ℕ → ((S → ℕ) → (S → ℕ)) × ℝ) : ℝ≥0∞ :=
   ⨅ (t : ℝ) (_ : 0 ≤ t ∧ M.path x₀ ω t ∈ K), ENNReal.ofReal t
 
-/-- The **survival probability** `P(τ > t)` of the first passage time of `M` from `x₀` to `K`.
+/-- The **survival probability** `P(τ > t)` of the first passage time `τ` of `M` from `x₀` to
+`K`, for `t ≥ 0`; at a time `t < 0` it is `P(τ > 0)`, since `ENNReal.ofReal t = 0`.
 
 Source: J. Kim, J. Dark, G. Enciso and S. Sindi, J. Chem. Phys. 153 (2020), 054117;
 arXiv:2005.05503, Theorem 5.3. -/
@@ -237,8 +241,9 @@ source does not prove item 4 in this form: its Theorem 5.4 assumes neither that 
 sets of `V` are finite nor the condition on switched-off reactions, which it replaces by
 `V(y) ≤ V(x)` for `y ∈ 𝕊_N` and `x ∈ 𝕊_{N+1} \ 𝕊_N`, and it concludes the domination for all
 `N`. Its proof applies Foster–Lyapunov criteria: Theorem 3.2 of A. G. Hart and R. L. Tweedie,
-"Convergence of invariant measures of truncation approximations to Markov processes" (2012), and
-Theorem 6.1 of S. P. Meyn and R. L. Tweedie, Adv. Appl. Probab. 25 (1993), 518–548. -/
+"Convergence of invariant measures of truncation approximations to Markov processes", Applied
+Mathematics 3 (2012), 2205–2215, and Theorem 6.1 of S. P. Meyn and R. L. Tweedie, Adv. Appl.
+Probab. 25 (1993), 518–548. -/
 theorem_wanted convergence_of_slack_network_truncations [Fintype S] [Fintype ρ]
     (M : StochasticCRN S ρ) (w : S → ℕ) (u : ℕ) (_hu : 0 < u)
     (_hD : ∀ r, w ⬝ᵥ M.network.src r ≤ u ∧ w ⬝ᵥ M.network.prod r ≤ u) (x₀ : S → ℕ)
