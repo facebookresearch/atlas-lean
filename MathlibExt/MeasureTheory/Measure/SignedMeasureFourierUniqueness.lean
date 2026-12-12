@@ -21,8 +21,9 @@ difference of the characteristic functions of the two parts of its Jordan decomp
 finite measures $\mu_1,\mu_2,\nu_1,\nu_2$ on $E$ satisfy
 $\varphi_{\mu_1}-\varphi_{\mu_2}=\varphi_{\nu_1}-\varphi_{\nu_2}$, where
 $\varphi_\mu(u)=\int e^{i\langle u,x\rangle}\,d\mu(x)$ is the characteristic function, then the
-finite measures $\mu_1+\nu_2$ and $\nu_1+\mu_2$ have the same characteristic function, so they are
-equal by Mathlib's uniqueness theorem `Measure.ext_of_charFun`.
+finite measures $\mu_1+\nu_2$ and $\nu_1+\mu_2$ have the same characteristic function, since the
+characteristic function is additive in the measure (`charFun_add`), so they are equal by Mathlib's
+uniqueness theorem `Measure.ext_of_charFun`.
 -/
 
 public section
@@ -36,7 +37,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
   [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
 
 omit [CompleteSpace E] [SecondCountableTopology E] in
-private theorem charFun_add (μ ν : Measure E) [IsFiniteMeasure μ] [IsFiniteMeasure ν] (u : E) :
+/-- **The characteristic function is additive in the measure.** Let $\mu,\nu$ be finite Borel
+measures on a real inner product space. Then $\varphi_{\mu+\nu}(u)=\varphi_\mu(u)+\varphi_\nu(u)$
+for every $u$, where $\varphi_\mu(u)=\int e^{i\langle u,x\rangle}\,d\mu(x)$ is the characteristic
+function.
+
+Source: proved here. -/
+theorem charFun_add (μ ν : Measure E) [IsFiniteMeasure μ] [IsFiniteMeasure ν] (u : E) :
     charFun (μ + ν) u = charFun μ u + charFun ν u := by
   simp only [charFun_eq_integral_innerProbChar]
   exact integral_add_measure (BoundedContinuousFunction.integrable _ _)
