@@ -10,6 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
 
 @[expose] public section
@@ -32,13 +33,16 @@ Matrices are indexed from `0` in Lean, so the page's entry `x_{ij}` is `X (i - 1
 
 ## References
 
-* L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95,
-  Section 3.
-* G. Pataki, "Strong duality in conic linear programming: facial reduction and extended duals",
-  in Computational and Analytical Mathematics, Springer (2013), Section 2.
 * M. Liu and G. Pataki, "Exact duals and short certificates of infeasibility and weak
   infeasibility in conic linear programming", Mathematical Programming 167 (2018), 435–480,
-  Example 1.
+  Example 1, (1.1)–(1.4), read in arXiv:1507.00290 (version of March 26, 2022): the `2 × 2`
+  example, with right-hand side `(0, −1)`; the sign here differs by conjugation with
+  `diag(1, −1)`.
+* L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95, §3.1,
+  the first example after (33), p. 65: the `3 × 3` gap, in other coordinates.
+* G. Pataki, "Strong duality in conic linear programming: facial reduction and extended duals",
+  in Computational and Analytical Mathematics, Springer (2013): background on constraint
+  qualifications; its §2 example has a zero gap with an unattained dual infimum, not this one.
 -/
 
 open Matrix Set Filter
@@ -46,35 +50,27 @@ open scoped Topology
 
 namespace MathlibExt.Analysis.Convex.SDPPathology
 
-/-- A real `2 × 2` positive semidefinite matrix with `x₁₁ = 0` has `x₁₂ = 0`.
+/-- In a real positive semidefinite matrix, a zero diagonal entry `A j j = 0` forces the whole
+column `j` to vanish: `A i j = 0` for every `i`.
 
-Derived here, from `x^T X x ≥ 0` at `x = (t, 1)`. -/
-theorem offDiag_eq_zero_of_psd_two {X : Matrix (Fin 2) (Fin 2) ℝ} (hX : X.PosSemidef)
-    (h00 : X 0 0 = 0) : X 0 1 = 0 := by
-  have hsym : X 1 0 = X 0 1 := by simpa using hX.1.apply 0 1
-  have hq : ∀ t : ℝ, 0 ≤ 2 * X 0 1 * t + X 1 1 := fun t => by
-    have := hX.dotProduct_mulVec_nonneg ![t, 1]
-    simp [dotProduct, mulVec, Fin.sum_univ_two, h00, hsym] at this
-    linarith
-  by_contra hne
-  have := hq (-(X 1 1 + 1) / (2 * X 0 1))
-  field_simp at this
-  linarith
+Derived here, from `Matrix.PosSemidef.dotProduct_mulVec_zero_iff` at the basis vector `e_j`. -/
+theorem apply_eq_zero_of_diag_eq_zero {n : Type*} [Finite n]
+    {A : Matrix n n ℝ} (hA : A.PosSemidef) {j : n} (hjj : A j j = 0) (i : n) : A i j = 0 := by
+  classical
+  have := Fintype.ofFinite n
+  have h0 : star (Pi.single j 1 : n → ℝ) ⬝ᵥ A *ᵥ Pi.single j 1 = 0 := by
+    simp [mulVec_single, hjj]
+  have := congrFun (hA.dotProduct_mulVec_zero_iff.mp h0) i
+  simpa [mulVec_single] using this
 
-/-- A real `2 × 2` positive semidefinite matrix with `x₂₂ = 0` has `x₁₂ = 0`.
+/-- In a real positive semidefinite matrix, a zero diagonal entry `A j j = 0` forces the whole
+row `j` to vanish.
 
-Derived here, from `x^T X x ≥ 0` at `x = (1, t)`. -/
-theorem offDiag_eq_zero_of_psd_two' {X : Matrix (Fin 2) (Fin 2) ℝ} (hX : X.PosSemidef)
-    (h11 : X 1 1 = 0) : X 0 1 = 0 := by
-  have hsym : X 1 0 = X 0 1 := by simpa using hX.1.apply 0 1
-  have hq : ∀ t : ℝ, 0 ≤ X 0 0 + 2 * X 0 1 * t := fun t => by
-    have := hX.dotProduct_mulVec_nonneg ![1, t]
-    simp [dotProduct, mulVec, Fin.sum_univ_two, h11, hsym] at this
-    linarith
-  by_contra hne
-  have := hq (-(X 0 0 + 1) / (2 * X 0 1))
-  field_simp at this
-  linarith
+Derived here, from `apply_eq_zero_of_diag_eq_zero` and symmetry. -/
+theorem apply_eq_zero_of_diag_eq_zero' {n : Type*} [Finite n]
+    {A : Matrix n n ℝ} (hA : A.PosSemidef) {j : n} (hjj : A j j = 0) (i : n) : A j i = 0 := by
+  have hsym : A j i = A i j := by simpa using (hA.1.apply j i).symm
+  rw [hsym]; exact apply_eq_zero_of_diag_eq_zero hA hjj i
 
 /-! ### The weakly infeasible `2 × 2` system -/
 
@@ -82,12 +78,18 @@ theorem offDiag_eq_zero_of_psd_two' {X : Matrix (Fin 2) (Fin 2) ℝ} (hX : X.Pos
 
 Source: M. Liu and G. Pataki, "Exact duals and short certificates of infeasibility and weak
 infeasibility in conic linear programming", Mathematical Programming 167 (2018), 435–480,
-Example 1. -/
+Example 1, (1.1) with `α = 0` (read in arXiv:1507.00290, version of March 26, 2022), which has
+right-hand side `(0, −1)`; conjugating by `diag(1, −1)` flips the off-diagonal sign and gives
+this system. -/
 def constraintMap (X : Matrix (Fin 2) (Fin 2) ℝ) : ℝ × ℝ := (X 0 0, 2 * X 0 1)
 
 /-- The adjoint `𝒜^* y = [[y₁, y₂], [y₂, 0]]` of `constraintMap` for the trace inner product.
 
-Source: M. Liu and G. Pataki, Mathematical Programming 167 (2018), Example 1. -/
+Source: M. Liu and G. Pataki, "Exact duals and short certificates of infeasibility and weak
+infeasibility in conic linear programming", Mathematical Programming 167 (2018), 435–480,
+Example 1, (1.1) with `α = 0` (read in arXiv:1507.00290, version of March 26, 2022), which has
+right-hand side `(0, −1)`; conjugating by `diag(1, −1)` flips the off-diagonal sign and gives
+this system. -/
 def adjointMap (y : ℝ × ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![y.1, y.2; y.2, 0]
 
 /-- `𝒜^*` is the adjoint of `𝒜` for the trace inner product on symmetric matrices:
@@ -105,18 +107,21 @@ theorem inner_constraintMap {X : Matrix (Fin 2) (Fin 2) ℝ} (hX : X.IsSymm) (y 
 
 Derived here: `x₁₁ = 0` forces `x₁₂ = 0`.
 
-Source: L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95,
-Section 3; M. Liu and G. Pataki, Mathematical Programming 167 (2018), Example 1. -/
+Source: M. Liu and G. Pataki, "Exact duals and short certificates of infeasibility and weak
+infeasibility in conic linear programming", Mathematical Programming 167 (2018), 435–480,
+Example 1, (1.1) with `α = 0` (read in arXiv:1507.00290, version of March 26, 2022), which has
+right-hand side `(0, −1)`; conjugating by `diag(1, −1)` flips the off-diagonal sign and gives
+this system. -/
 theorem not_exists_feasible :
     ¬ ∃ X : Matrix (Fin 2) (Fin 2) ℝ, X.PosSemidef ∧ constraintMap X = (0, 1) := by
   rintro ⟨X, hX, hA⟩
   simp only [constraintMap, Prod.mk.injEq] at hA
-  have := offDiag_eq_zero_of_psd_two hX hA.1
+  have := apply_eq_zero_of_diag_eq_zero' hX hA.1 1
   linarith [hA.2]
 
 /-- The approximately feasible matrices `X_ε = [[ε, 1/2], [1/2, 1/(4ε)]]`.
 
-Source: L. Vandenberghe and S. Boyd, SIAM Review 38 (1996), Section 3. -/
+Derived here for this sign convention (the rank-one matrices approaching the system). -/
 noncomputable def approxFeasible (ε : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![ε, 1 / 2; 1 / 2, 1 / (4 * ε)]
 
@@ -140,8 +145,11 @@ theorem approxFeasible_spec {ε : ℝ} (hε : 0 < ε) :
 
 Derived here: `𝒜(X_ε) = (ε, 1) → (0, 1)` as `ε → 0⁺`.
 
-Source: L. Vandenberghe and S. Boyd, SIAM Review 38 (1996), Section 3; M. Liu and G. Pataki,
-Mathematical Programming 167 (2018), Example 1. -/
+Source: M. Liu and G. Pataki, "Exact duals and short certificates of infeasibility and weak
+infeasibility in conic linear programming", Mathematical Programming 167 (2018), 435–480,
+Example 1, (1.1) with `α = 0` (read in arXiv:1507.00290, version of March 26, 2022), which has
+right-hand side `(0, −1)`; conjugating by `diag(1, −1)` flips the off-diagonal sign and gives
+this system. -/
 theorem mem_closure_not_mem_image :
     ((0 : ℝ), (1 : ℝ)) ∈ closure (constraintMap '' {X | X.PosSemidef}) ∧
       ((0 : ℝ), (1 : ℝ)) ∉ constraintMap '' {X | X.PosSemidef} := by
@@ -158,11 +166,14 @@ theorem mem_closure_not_mem_image :
 
 Derived here: the `(2, 2)` entry of `−𝒜^* y` is `0`, forcing its off-diagonal entry `−y₂` to vanish.
 
-Source: L. Vandenberghe and S. Boyd, SIAM Review 38 (1996), Section 3; M. Liu and G. Pataki,
-Mathematical Programming 167 (2018), Example 1. -/
+Source: M. Liu and G. Pataki, "Exact duals and short certificates of infeasibility and weak
+infeasibility in conic linear programming", Mathematical Programming 167 (2018), 435–480,
+Example 1, (1.1) with `α = 0` (read in arXiv:1507.00290, version of March 26, 2022), which has
+right-hand side `(0, −1)`; conjugating by `diag(1, −1)` flips the off-diagonal sign and gives
+this system. -/
 theorem farkas_value_eq_zero {y : ℝ × ℝ} (hy : (-adjointMap y).PosSemidef) :
     0 * y.1 + 1 * y.2 = 0 := by
-  have := offDiag_eq_zero_of_psd_two' hy (by simp [adjointMap])
+  have := apply_eq_zero_of_diag_eq_zero hy (j := 1) (by simp [adjointMap]) 0
   simp [adjointMap] at this
   simp [this]
 
@@ -170,7 +181,11 @@ theorem farkas_value_eq_zero {y : ℝ × ℝ} (hy : (-adjointMap y).PosSemidef) 
 
 Derived here, from `farkas_value_eq_zero`.
 
-Source: L. Vandenberghe and S. Boyd, SIAM Review 38 (1996), Section 3. -/
+Source: M. Liu and G. Pataki, "Exact duals and short certificates of infeasibility and weak
+infeasibility in conic linear programming", Mathematical Programming 167 (2018), 435–480,
+Example 1, (1.1) with `α = 0` (read in arXiv:1507.00290, version of March 26, 2022), which has
+right-hand side `(0, −1)`; conjugating by `diag(1, −1)` flips the off-diagonal sign and gives
+this system. -/
 theorem not_exists_farkas :
     ¬ ∃ y : ℝ × ℝ, (-adjointMap y).PosSemidef ∧ 0 < 0 * y.1 + 1 * y.2 := by
   rintro ⟨y, hy, hpos⟩
@@ -179,41 +194,13 @@ theorem not_exists_farkas :
 
 /-! ### The `3 × 3` program with a nonzero duality gap -/
 
-/-- A real `3 × 3` positive semidefinite matrix with `x₁₁ = 0` has `x₁₃ = 0`.
-
-Derived here, from `x^T X x ≥ 0` at `x = (t, 0, 1)`. -/
-theorem entry02_eq_zero_of_psd_three {X : Matrix (Fin 3) (Fin 3) ℝ} (hX : X.PosSemidef)
-    (h00 : X 0 0 = 0) : X 0 2 = 0 := by
-  have hsym : X 2 0 = X 0 2 := by simpa using hX.1.apply 0 2
-  have hq : ∀ t : ℝ, 0 ≤ 2 * X 0 2 * t + X 2 2 := fun t => by
-    have := hX.dotProduct_mulVec_nonneg ![t, 0, 1]
-    simp [dotProduct, mulVec, Fin.sum_univ_three, h00, hsym] at this
-    linarith
-  by_contra hne
-  have := hq (-(X 2 2 + 1) / (2 * X 0 2))
-  field_simp at this
-  linarith
-
-/-- A real `3 × 3` positive semidefinite matrix with `x₃₃ = 0` has `x₁₃ = 0`.
-
-Derived here, from `x^T X x ≥ 0` at `x = (1, 0, t)`. -/
-theorem entry02_eq_zero_of_psd_three' {X : Matrix (Fin 3) (Fin 3) ℝ} (hX : X.PosSemidef)
-    (h22 : X 2 2 = 0) : X 0 2 = 0 := by
-  have hsym : X 2 0 = X 0 2 := by simpa using hX.1.apply 0 2
-  have hq : ∀ t : ℝ, 0 ≤ X 0 0 + 2 * X 0 2 * t := fun t => by
-    have := hX.dotProduct_mulVec_nonneg ![1, 0, t]
-    simp [dotProduct, mulVec, Fin.sum_univ_three, h22, hsym] at this
-    linarith
-  by_contra hne
-  have := hq (-(X 0 0 + 1) / (2 * X 0 2))
-  field_simp at this
-  linarith
-
 /-- The primal feasible set: `X ⪰ 0`, `X₁₁ = 0` and `X₂₂ + 2 X₁₃ = 1`.
 
 Source: L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95,
-Section 3; G. Pataki, "Strong duality in conic linear programming: facial reduction and extended
-duals", in Computational and Analytical Mathematics, Springer (2013), Section 2. -/
+§3.1, the first example after (33), p. 65, which minimizes `x₁` subject to
+`[[0, x₁, 0], [x₁, x₂, 0], [0, 0, 1 + x₁]] ⪰ 0` with `p* = 0`, `d* = −1`; permuting the coordinates
+to `(2, 3, 1)` and writing `y₁ = −x₂`, `y₂ = −x₁` turns it into the slack problem here, with the
+primal and dual roles exchanged and the same gap. -/
 def PrimalFeasible (X : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   X.PosSemidef ∧ X 0 0 = 0 ∧ X 1 1 + 2 * X 0 2 = 1
 
@@ -221,8 +208,10 @@ def PrimalFeasible (X : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
 the objective `C = E₂₂` and the constraints `A₁ = E₁₁`, `A₂ = E₂₂ + E₁₃ + E₃₁`.
 
 Source: L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95,
-Section 3; G. Pataki, "Strong duality in conic linear programming: facial reduction and extended
-duals", in Computational and Analytical Mathematics, Springer (2013), Section 2. -/
+§3.1, the first example after (33), p. 65, which minimizes `x₁` subject to
+`[[0, x₁, 0], [x₁, x₂, 0], [0, 0, 1 + x₁]] ⪰ 0` with `p* = 0`, `d* = −1`; permuting the coordinates
+to `(2, 3, 1)` and writing `y₁ = −x₂`, `y₂ = −x₁` turns it into the slack problem here, with the
+primal and dual roles exchanged and the same gap. -/
 def dualSlack (y : ℝ × ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![-y.1, 0, -y.2; 0, 1 - y.2, 0; -y.2, 0, 0]
 
@@ -252,8 +241,10 @@ feasible; so the primal optimal value `p* = 1` is attained.
 Derived here: `X₁₁ = 0` forces `X₁₃ = 0`.
 
 Source: L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95,
-Section 3; G. Pataki, "Strong duality in conic linear programming: facial reduction and extended
-duals", in Computational and Analytical Mathematics, Springer (2013), Section 2. -/
+§3.1, the first example after (33), p. 65, which minimizes `x₁` subject to
+`[[0, x₁, 0], [x₁, x₂, 0], [0, 0, 1 + x₁]] ⪰ 0` with `p* = 0`, `d* = −1`; permuting the coordinates
+to `(2, 3, 1)` and writing `y₁ = −x₂`, `y₂ = −x₁` turns it into the slack problem here, with the
+primal and dual roles exchanged and the same gap. -/
 theorem primal_isLeast :
     IsLeast {v : ℝ | ∃ X, PrimalFeasible X ∧ X 1 1 = v} 1 := by
   refine ⟨⟨!![0, 0, 0; 0, 1, 0; 0, 0, 0], ⟨?_, by simp, by simp⟩, by simp⟩, ?_⟩
@@ -263,7 +254,7 @@ theorem primal_isLeast :
         simp [dotProduct, mulVec, Fin.sum_univ_three]
       rw [e]; exact mul_self_nonneg _
   · rintro v ⟨X, ⟨hX, h00, h1⟩, rfl⟩
-    have := entry02_eq_zero_of_psd_three hX h00
+    have := apply_eq_zero_of_diag_eq_zero' hX h00 2
     linarith
 
 /-- **The dual value is zero.** Every `y` with `S(y) ⪰ 0` has `y₂ = 0`, and `y = (0, 0)` is
@@ -272,8 +263,10 @@ feasible; so the dual optimal value `d* = 0` is attained.
 Derived here: `S(y)₃₃ = 0` forces `S(y)₁₃ = −y₂ = 0`.
 
 Source: L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95,
-Section 3; G. Pataki, "Strong duality in conic linear programming: facial reduction and extended
-duals", in Computational and Analytical Mathematics, Springer (2013), Section 2. -/
+§3.1, the first example after (33), p. 65, which minimizes `x₁` subject to
+`[[0, x₁, 0], [x₁, x₂, 0], [0, 0, 1 + x₁]] ⪰ 0` with `p* = 0`, `d* = −1`; permuting the coordinates
+to `(2, 3, 1)` and writing `y₁ = −x₂`, `y₂ = −x₁` turns it into the slack problem here, with the
+primal and dual roles exchanged and the same gap. -/
 theorem dual_isGreatest :
     IsGreatest {v : ℝ | ∃ y : ℝ × ℝ, (dualSlack y).PosSemidef ∧ y.2 = v} 0 := by
   refine ⟨⟨(0, 0), ?_, rfl⟩, ?_⟩
@@ -283,7 +276,7 @@ theorem dual_isGreatest :
         simp [dualSlack, dotProduct, mulVec, Fin.sum_univ_three]
       rw [e]; exact mul_self_nonneg _
   · rintro v ⟨y, hy, rfl⟩
-    have := entry02_eq_zero_of_psd_three' hy (by simp [dualSlack])
+    have := apply_eq_zero_of_diag_eq_zero hy (j := 2) (by simp [dualSlack]) 0
     simp [dualSlack] at this
     linarith
 
@@ -293,8 +286,10 @@ optimal values `p* = 1` and `d* = 0`, so `d* < p*`.
 Derived here, from `primal_isLeast` and `dual_isGreatest`.
 
 Source: L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95,
-Section 3; G. Pataki, "Strong duality in conic linear programming: facial reduction and extended
-duals", in Computational and Analytical Mathematics, Springer (2013), Section 2. -/
+§3.1, the first example after (33), p. 65, which minimizes `x₁` subject to
+`[[0, x₁, 0], [x₁, x₂, 0], [0, 0, 1 + x₁]] ⪰ 0` with `p* = 0`, `d* = −1`; permuting the coordinates
+to `(2, 3, 1)` and writing `y₁ = −x₂`, `y₂ = −x₁` turns it into the slack problem here, with the
+primal and dual roles exchanged and the same gap. -/
 theorem duality_gap :
     IsLeast {v : ℝ | ∃ X, PrimalFeasible X ∧ X 1 1 = v} 1 ∧
       IsGreatest {v : ℝ | ∃ y : ℝ × ℝ, (dualSlack y).PosSemidef ∧ y.2 = v} 0 ∧ (0 : ℝ) < 1 :=
@@ -305,8 +300,10 @@ theorem duality_gap :
 Derived here.
 
 Source: L. Vandenberghe and S. Boyd, "Semidefinite programming", SIAM Review 38 (1996), 49–95,
-Section 3; G. Pataki, "Strong duality in conic linear programming: facial reduction and extended
-duals", in Computational and Analytical Mathematics, Springer (2013), Section 2. -/
+§3.1, the first example after (33), p. 65, which minimizes `x₁` subject to
+`[[0, x₁, 0], [x₁, x₂, 0], [0, 0, 1 + x₁]] ⪰ 0` with `p* = 0`, `d* = −1`; permuting the coordinates
+to `(2, 3, 1)` and writing `y₁ = −x₂`, `y₂ = −x₁` turns it into the slack problem here, with the
+primal and dual roles exchanged and the same gap. -/
 theorem not_posDef_of_primalFeasible {X : Matrix (Fin 3) (Fin 3) ℝ} (hX : PrimalFeasible X) :
     ¬ X.PosDef := fun h => by
   have := h.diag_pos (i := 0)

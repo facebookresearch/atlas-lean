@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.Convex.SDPPathology
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
 
 /-!
@@ -57,3 +58,13 @@ example : ¬ (dualSlack (0, 1 / 2)).PosSemidef := fun h => by
 example (X : Matrix (Fin 3) (Fin 3) ℝ) (hX : PrimalFeasible X) : X 1 1 ≠ 1 / 2 := fun h => by
   have := primal_isLeast.2 ⟨X, hX, h⟩
   norm_num at this
+
+-- A noncoincident `ε = 1/4`: `X_ε = [[1/4, 1/2], [1/2, 1]]`, so the reciprocal diagonal entry
+-- `1/(4ε) = 1` differs from the other entries.
+example : approxFeasible (1 / 4) = !![1 / 4, 1 / 2; 1 / 2, 1] := by
+  ext i j; fin_cases i <;> fin_cases j <;> norm_num [approxFeasible]
+
+-- The kernel lemma on a concrete matrix: `diag(0, 1)` has zero first row and column.
+example : (diagonal ![(0 : ℝ), 1]) 1 0 = 0 :=
+  apply_eq_zero_of_diag_eq_zero (PosSemidef.diagonal (fun i => by fin_cases i <;> norm_num))
+    (by simp) 1
