@@ -1,9 +1,17 @@
 # Where wave data on a parabolic arc determine the solution
 
-Consider all real $C^2$ solutions of $u_{tt}=u_{xx}$ on the plane that satisfy
-$$u(s,s^2/2)=s^3,\qquad u_t(s,s^2/2)=2s\qquad (-1\le s\le1),$$
-where the first coordinate is position. They agree exactly on the closed parallelogram
-$$-\tfrac12\le x+t\le\tfrac32,\qquad -\tfrac32\le x-t\le\tfrac12.$$
+Consider all real $C^2$ solutions of $u_{tt}=u_{xx}$ on the plane that satisfy the following data, with the first coordinate denoting position:
+
+$$
+u(s,s^2/2)=s^3,\qquad u_t(s,s^2/2)=2s\qquad (-1\le s\le1).
+$$
+
+They agree exactly on the closed parallelogram
+
+$$
+-\tfrac12\le x+t\le\tfrac32,\qquad -\tfrac32\le x-t\le\tfrac12.
+$$
+
 There the common value is $u(x,t)=2xt$. This polynomial is a solution on the whole plane, but at **each** point outside the parallelogram another global smooth solution with the same data takes a different value.
 
 ## Depends on
