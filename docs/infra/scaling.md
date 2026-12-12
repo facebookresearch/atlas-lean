@@ -23,8 +23,8 @@ flowchart TD
   end
   subgraph sg1["Worker mode, scripts/worker --loop"]
     person["Person<br/>runs scripts/worker --loop"]
-    wloop["AutoformBot worker loop<br/>.autoform/work.toml<br/>proof tasks only, claims and posts,<br/>preflight read-only, never lands"]
-    wagents["Worker agents<br/>.autoform/worker.md<br/>write proofs and review text only"]
+    wloop["AutoformBot worker loop<br/>.agents/worker/work.toml<br/>proof tasks only, claims and posts,<br/>preflight read-only, never lands"]
+    wagents["Worker agents<br/>.agents/worker/worker.md<br/>write proofs and review text only"]
     maint["Maintainer<br/>lands fully approved fork heads"]
   end
   owner -->|"asks"| orch
@@ -55,8 +55,8 @@ The fleet's rules are in the
 [atlas-orchestrate-fleet](../../.agents/skills/atlas-orchestrate-fleet/SKILL.md)
 and [atlas-manage-machine](../../.agents/skills/atlas-manage-machine/SKILL.md)
 skills. The worker loop (`scripts/worker --loop`) is configured by
-[`.autoform/work.toml`](../../.autoform/work.toml) and
-[`.autoform/worker.md`](../../.autoform/worker.md): it takes proof tasks only,
+[`.agents/worker/work.toml`](../../.agents/worker/work.toml) and
+[`.agents/worker/worker.md`](../../.agents/worker/worker.md): it takes proof tasks only,
 its agents write only proofs, pull request descriptions and review text, it
 posts what they write, and it asks a maintainer to land a fork's head once it
 has all its required approvals.

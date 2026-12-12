@@ -3103,8 +3103,9 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
             # part of why, which trail_problem reports alone.
             raise BatchError(f"{link} is a trailing merge across the move: it merges {onto}, whose wiki is in "
                              f"{graph_folder.at(onto, run=git)}/, into {ours}, whose wiki is in "
-                             f"{graph_folder.at(ours, run=git)}/; refresh the batch onto main instead (`python3 "
-                             "scripts/graph/graph_batch.py refresh`), which writes it in main's folder")
+                             f"{graph_folder.at(ours, run=git)}/; replace that trailing merge with a refresh of the "
+                             "batch onto main (`python3 scripts/graph/graph_batch.py refresh`), which writes it in "
+                             "main's folder")
         _, tree, conflicted = merge_tree(ours, onto)
         if others := [path for path in conflicted if not TRAIL_PATHS.fullmatch(path)]:
             raise BatchError(f"git cannot merge {listed(others)} when {link} merges {onto} into {ours}, which a "
