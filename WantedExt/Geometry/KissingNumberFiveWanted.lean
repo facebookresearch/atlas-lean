@@ -46,17 +46,15 @@ public theorem_wanted sphericalCodeMaximum_five_half_le_fortyFour :
     sphericalCodeMaximum 5 (1 / 2) ≤ 44
 
 /-- **Conjectural five-dimensional kissing number.** Let $A(5, 1/2)$ be the supremum, in the
-extended natural numbers, of the sizes of finite sets of unit vectors in `ℝ⁵` whose distinct
-vectors have inner product at most `1/2`. The conjecture is that $A(5, 1/2) = 40$.
+extended natural numbers, of the sizes of finite sets of unit vectors in $\mathbb{R}^5$ whose
+distinct vectors have inner product at most $1/2$. The conjecture is that $A(5, 1/2) = 40$.
 
-This remains open: `forty_le_sphericalCodeMaximum_five_half` proves only the lower bound, while
-`sphericalCodeMaximum_five_half_le_fortyFour` records the published upper bound of forty-four.
-
-Source: H. Cohn and I. Rajagopal, *Variations on Five-Dimensional Sphere Packings*, Discrete &
-Computational Geometry 76 (2026), Section 2 ("The kissing number in five dimensions appears to
-be 40, although the best upper bound that has been proved is 44"). See also D. Davis,
-P. Ivanisvili, T. Tao and contributors, *Optimization Constants in Mathematics*, constant 29,
-revision `2d4c0317dcb1170f17f5eb1577bf8dbefbeccf50`. -/
+This is an open conjecture. H. Cohn and I. Rajagopal, *Variations on Five-Dimensional Sphere
+Packings*, Discrete & Computational Geometry **76**(3) (2026), Section 2, p. 1662, write that the
+five-dimensional kissing number "appears to be 40". D. Davis, P. Ivanisvili, T. Tao and
+contributors, *Optimization Constants in Mathematics*, constant 29 at revision
+`2d4c0317dcb1170f17f5eb1577bf8dbefbeccf50`, say that this equality is widely believed but has
+not been proved. -/
 public theorem_wanted sphericalCodeMaximum_five_half_eq_forty :
     sphericalCodeMaximum 5 (1 / 2) = 40
 
