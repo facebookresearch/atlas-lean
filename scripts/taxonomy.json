@@ -26055,6 +26055,7 @@
   "WantedExt/Analysis/NonDiagonalizablePureStateAIMFunctionalAnalysisProblem33Wanted": {"to": "Analysis/operator-algebras", "title": "Kadison–Singer problem"},
   "WantedExt/Analysis/NonRungeFatouBieberbachAMR119Problem0060Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Long ℂ² and Fatou–Bieberbach domains"},
   "WantedExt/Analysis/NorlundSeriesWanted": {"to": "Analysis/sequences-and-series/trigonometric-and-harmonic-series", "title": "Series from Nörlund's digamma identity"},
+  "WantedExt/Analysis/OptimalVelocityWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
   "WantedExt/Analysis/Optimization/FletcherReevesWanted": {"to": "Analysis/numerical-analysis", "title": "Nonlinear conjugate gradient methods"},
   "WantedExt/Analysis/PDE/EllipticRegularityWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of elliptic equations"},
   "WantedExt/Analysis/PDE/FriedrichsSymmetricHyperbolicWanted": {"to": "Analysis/partial-differential-equations", "title": "Riemann problem for hyperbolic systems"},

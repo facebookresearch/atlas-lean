@@ -103843,6 +103843,7 @@
 "MathlibExt.Analysis.ODE.OneStepMethod.isStable_of_lipschitzWith": "80632e7e23d93ca6",
 "MathlibExt.Analysis.ODE.OneStepMethod.le_exp_mul_of_le_one_add_mul": "703ce460229dab8f",
 "MathlibExt.Analysis.ODE.OneStepMethod.norm_iterate_sub_le_of_defect": "47da30673aabf2a3",
+"MathlibExt.Analysis.ODE.OptimalVelocityWanted.ring_road_optimal_velocity_instability": "9daad3bf4a25f79b",
 "MathlibExt.Analysis.ODE.PWMPrimitiveBound.abs_pwmPrimitive_cycle_le": "ac40ac5e5fcc087b",
 "MathlibExt.Analysis.ODE.PWMPrimitiveBound.abs_pwmPrimitive_le": "5ea82d593ec7b92a",
 "MathlibExt.Analysis.ODE.PWMPrimitiveBound.abs_pwmPrimitive_le_of_const": "99bf3ccc05cace83",
