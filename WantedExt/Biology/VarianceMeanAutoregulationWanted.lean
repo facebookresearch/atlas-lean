@@ -122,8 +122,8 @@ the expression levels `n ∈ ℕ^m`; the series is taken to be `0` when it does 
 absolutely.
 
 Source: Y. Wang and S. He, "Inference on autoregulation in gene expression with
-variance-to-mean ratio", Journal of Mathematical Biology (2023), Proposition 2, whose
-variance-to-mean ratio of gene `Vₖ` is that of this law,
+variance-to-mean ratio", Journal of Mathematical Biology (2023), Proposition 2, which bounds
+the variance-to-mean ratio of this law for a stationary distribution `π`,
 https://doi.org/10.1007/s00285-023-01924-6, PMCID PMC10154285. -/
 noncomputable def marginalLaw {m : ℕ} (π : (Fin m → ℕ) → ℝ) (k : Fin m) (a : ℕ) : ℝ :=
   ∑' n : Fin m → ℕ, if n k = a then π n else 0
