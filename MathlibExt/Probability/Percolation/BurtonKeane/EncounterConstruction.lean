@@ -22,8 +22,10 @@ inside the box connects these branches through a single encounter point. Finite-
 continuity then gives positive encounter probability whenever infinitely many clusters have
 positive probability.
 
-The finite tree construction follows `GeneralTrifurcationPattern`, `FiniteTreeTripod`, and
-`TrifurcationPatternMeasure` in the archived ATLAS statistical mechanics development.
+The finite tree construction follows `Code/Percolation/GeneralTrifurcationPattern.lean`,
+`Code/Percolation/FiniteTreeTripod.lean` and `Code/Percolation/TrifurcationPatternMeasure.lean` in
+the ATLAS statistical mechanics development `Atlas/StatisticalMechanics`, archived at revision
+`b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`.
 -/
 
 namespace MathlibExt.Probability.Percolation.BurtonKeaneWanted
@@ -107,18 +109,9 @@ theorem infinite_count_subset_iUnion_threeMeetBox :
 theorem exists_threeMeetBox_pos
     (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     (hpos : 0 < μ {ω | numInfiniteClusters d ω = ⊤}) :
-    ∃ n : ℕ, 0 < μ (threeMeetBox d n) := by
-  by_contra hcon
-  simp only [not_exists, not_lt, nonpos_iff_eq_zero] at hcon
-  have hunion0 : μ (⋃ n, threeMeetBox d n) = 0 := by
-    refine le_antisymm ?_ bot_le
-    calc μ (⋃ n, threeMeetBox d n) ≤ ∑' n, μ (threeMeetBox d n) := measure_iUnion_le _
-      _ = 0 := by simp [hcon]
-  have hle : μ {ω : ConfigSpace (Sym2 (Site d)) | numInfiniteClusters d ω = ⊤}
-      ≤ μ (⋃ n, threeMeetBox d n) :=
-    measure_mono infinite_count_subset_iUnion_threeMeetBox
-  rw [hunion0] at hle
-  exact absurd (le_antisymm hle bot_le) (ne_of_gt hpos)
+    ∃ n : ℕ, 0 < μ (threeMeetBox d n) :=
+  exists_measure_pos_of_not_measure_iUnion_null fun h =>
+    hpos.ne' (measure_mono_null infinite_count_subset_iUnion_threeMeetBox h)
 
 end
 
@@ -133,17 +126,8 @@ variable {d : ℕ}
 theorem exists_pos_of_cover {ι : Type*} [Countable ι]
     (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     {A : Set (ConfigSpace (Sym2 (Site d)))} {B : ι → Set (ConfigSpace (Sym2 (Site d)))}
-    (hsub : A ⊆ ⋃ i, B i) (hApos : 0 < μ A) : ∃ i, 0 < μ (B i) := by
-  by_contra hcon
-  simp only [not_exists, not_lt, nonpos_iff_eq_zero] at hcon
-  have hunion0 : μ (⋃ i, B i) = 0 := by
-    refine le_antisymm ?_ bot_le
-    have hsum : μ (⋃ i, B i) ≤ ∑' i, μ (B i) := measure_iUnion_le B
-    have hz : ∑' i, μ (B i) = 0 := by simp [hcon]
-    rw [hz] at hsum; exact hsum
-  have hle : μ A ≤ μ (⋃ i, B i) := measure_mono hsub
-  rw [hunion0] at hle
-  exact absurd (le_antisymm hle bot_le) (ne_of_gt hApos)
+    (hsub : A ⊆ ⋃ i, B i) (hApos : 0 < μ A) : ∃ i, 0 < μ (B i) :=
+  exists_measure_pos_of_not_measure_iUnion_null fun h => hApos.ne' (measure_mono_null hsub h)
 
 end
 
@@ -473,6 +457,24 @@ theorem neighbors_separated {V : Type*} (G : SimpleGraph V) (hG : G.IsAcyclic)
   rw [huniq] at hp_notin
   exact hp_notin hq_in
 
+/-- Let `H` be an acyclic graph on a finite vertex type, with decidable adjacency and decidable
+reachability from `v`. Then the subgraph induced on the set of vertices reachable from `v` is a
+tree, and every vertex of this set has the same degree there as in `H`. -/
+private theorem isTree_induce_reachable {V : Type*} [Fintype V] (H : SimpleGraph V)
+    [DecidableRel H.Adj] (v : V) [DecidablePred (H.Reachable v)] (hH : H.IsAcyclic) :
+    (H.induce {x | H.Reachable v x}).IsTree ∧
+      ∀ x : {x | H.Reachable v x}, (H.induce {x | H.Reachable v x}).degree x = H.degree x.1 := by
+  have hsupp : (H.connectedComponentMk v).supp = {x | H.Reachable v x} := by
+    ext x
+    rw [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq, reachable_comm]
+    rfl
+  refine ⟨?_, fun x => ?_⟩
+  · rw [← hsupp]
+    exact hH.isTree_connectedComponent (H.connectedComponentMk v)
+  · apply SimpleGraph.degree_induce_of_neighborSet_subset
+    intro y hy
+    exact x.2.trans (SimpleGraph.mem_neighborSet H x.1 y |>.mp hy).reachable
+
 theorem leaf_in_neighbor_branch {V : Type*} [Fintype V]
     (T : SimpleGraph V) [DecidableRel T.Adj] (hT : T.IsTree) {u v : V}
     (huv : T.Adj u v) :
@@ -489,30 +491,8 @@ theorem leaf_in_neighbor_branch {V : Type*} [Fintype V]
     have hiso : ∀ z, ¬ H.Adj u z :=
       fun z h => (deleteIncidenceSet_adj.mp h).2.1 rfl
     exact (not_mem_support_of_isolated hiso p hvu) (by simp)
-  have hKconn : K.Connected := by
-    rw [connected_iff]
-    refine ⟨?_, ⟨v, Reachable.refl v⟩⟩
-    intro a b
-    have hav : H.Reachable v a := a.2
-    have hbv : H.Reachable v b := b.2
-    obtain ⟨pa⟩ := hav
-    obtain ⟨pb⟩ := hbv
-    let q := pa.reverse.append pb
-    have hqC : ∀ x ∈ q.support, x ∈ C := by
-      intro x hx
-      exact ⟨pa.append (q.takeUntil x hx)⟩
-    exact ⟨q.induce C hqC⟩
-  have hKacyc : K.IsAcyclic :=
-    (hT.isAcyclic.anti (T.deleteIncidenceSet_le u)).induce C
-  have hKtree : K.IsTree := ⟨hKconn, hKacyc⟩
-  have hCclosed : ∀ {x y : V}, H.Adj x y → x ∈ C → y ∈ C := by
-    intro x y hxy hx
-    exact hx.trans hxy.reachable
-  have hKdegree (x : C) : K.degree x = H.degree x.1 := by
-    change (H.induce C).degree x = H.degree x.1
-    apply SimpleGraph.degree_induce_of_neighborSet_subset
-    intro y hy
-    exact hCclosed (SimpleGraph.mem_neighborSet H x.1 y |>.mp hy) x.2
+  obtain ⟨hKtree, hKdegree⟩ : K.IsTree ∧ ∀ x : C, K.degree x = H.degree x.1 :=
+    isTree_induce_reachable H v (hT.isAcyclic.anti (T.deleteIncidenceSet_le u))
   by_cases hcard : Fintype.card C = 1
   · refine ⟨v, ?_, Reachable.refl v⟩
     rw [degree_eq_one_iff_existsUnique_adj]
@@ -740,35 +720,33 @@ open Set SimpleGraph Finset
 
 theorem degree_pos_of_two_vertices {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G.Connected)
-    {x y : V} (hxy : x ≠ y) : 1 ≤ G.degree x := by
-  have hr := hG.preconnected x y
-  have hex : ∃ z, G.Adj x z := by
-    obtain ⟨w⟩ := hr
-    cases w with
-    | nil => exact absurd rfl hxy
-    | cons h _ => exact ⟨_, h⟩
-  rw [Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero, G.degree_pos_iff_exists_adj]
-  exact hex
+    {x y : V} (hxy : x ≠ y) : 1 ≤ G.degree x :=
+  SimpleGraph.Reachable.degree_pos_left hxy (hG.preconnected x y)
 
 theorem degree_pos_of_reachable_ne {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {x y : V}
-    (hr : G.Reachable x y) (hxy : x ≠ y) : 1 ≤ G.degree x := by
-  have hex : ∃ z, G.Adj x z := by
-    obtain ⟨w⟩ := hr
-    cases w with
-    | nil => exact absurd rfl hxy
-    | cons h _ => exact ⟨_, h⟩
-  rw [Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero, G.degree_pos_iff_exists_adj]
-  exact hex
+    (hr : G.Reachable x y) (hxy : x ≠ y) : 1 ≤ G.degree x :=
+  SimpleGraph.Reachable.degree_pos_left hxy hr
 
 theorem degree_le_of_subgraph {V : Type*} [Fintype V]
     {F G : SimpleGraph V} [DecidableRel F.Adj] [DecidableRel G.Adj]
-    (hFG : F ≤ G) (x : V) : F.degree x ≤ G.degree x := by
-  rw [← F.card_neighborFinset_eq_degree, ← G.card_neighborFinset_eq_degree]
-  apply Finset.card_le_card
-  intro y hy
-  rw [SimpleGraph.mem_neighborFinset] at hy ⊢
-  exact hFG hy
+    (hFG : F ≤ G) (x : V) : F.degree x ≤ G.degree x :=
+  SimpleGraph.degree_le_of_le hFG
+
+/-- Let `F ≤ G` be graphs on a finite vertex type, both with decidable adjacency, and let
+`p : Fin 3 → V` be injective with `G.degree (p i) = 1` for every `i`. If `F.Reachable (p i) (p j)`
+for all `i j`, then `F.degree (p i) = 1` for every `i`. -/
+private theorem degree_eq_one_of_le_of_reachable {V : Type*} [Fintype V]
+    {F G : SimpleGraph V} [DecidableRel F.Adj] [DecidableRel G.Adj] (hFG : F ≤ G)
+    {p : Fin 3 → V} (hpinj : Function.Injective p) (hpdeg : ∀ i, G.degree (p i) = 1)
+    (hreach : ∀ i j, F.Reachable (p i) (p j)) (i : Fin 3) : F.degree (p i) = 1 := by
+  obtain ⟨j, hji⟩ := exists_ne i
+  have hpne : p i ≠ p j := fun h => hji (hpinj h).symm
+  have hlo : 1 ≤ F.degree (p i) := degree_pos_of_reachable_ne F (hreach i j) hpne
+  have hhi : F.degree (p i) ≤ 1 := by
+    rw [← hpdeg i]
+    exact degree_le_of_subgraph hFG (p i)
+  omega
 
 theorem three_pendant_vertices_have_tripod {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G.Connected)
@@ -789,21 +767,9 @@ theorem three_pendant_vertices_have_tripod {V : Type*} [Fintype V]
   classical
   obtain ⟨S, hSG, hStree⟩ := hG.exists_isTree_le
   let : DecidableRel S.Adj := Classical.decRel _
-  have hpSdeg : ∀ i, S.degree (p i) = 1 := by
-    intro i
-    have hj : ∃ j : Fin 3, i ≠ j := by
-      fin_cases i
-      · exact ⟨1, by decide⟩
-      · exact ⟨0, by decide⟩
-      · exact ⟨0, by decide⟩
-    obtain ⟨j, hij⟩ := hj
-    have hpne : p i ≠ p j := fun h => hij (hpinj h)
-    have hlo : 1 ≤ S.degree (p i) :=
-      degree_pos_of_two_vertices S hStree.connected hpne
-    have hhi : S.degree (p i) ≤ 1 := by
-      rw [← hpdeg i]
-      exact degree_le_of_subgraph hSG (p i)
-    omega
+  have hpSdeg : ∀ i, S.degree (p i) = 1 :=
+    degree_eq_one_of_le_of_reachable hSG hpinj hpdeg
+      (fun i j => hStree.connected.preconnected (p i) (p j))
   let B : V → Prop := fun v => ∃ i, p i = v
   let : DecidablePred B := Classical.decPred _
   obtain ⟨F, hFdec, hFS, hFac, hFleaf, hFpres⟩ :=
@@ -813,44 +779,13 @@ theorem three_pendant_vertices_have_tripod {V : Type*} [Fintype V]
     intro i j
     apply hFpres (p i) (p j) ⟨i, rfl⟩ ⟨j, rfl⟩
     exact hStree.connected.preconnected _ _
-  have hpFdeg : ∀ i, F.degree (p i) = 1 := by
-    intro i
-    obtain ⟨j, hij⟩ : ∃ j : Fin 3, i ≠ j := by
-      fin_cases i
-      · exact ⟨1, by decide⟩
-      · exact ⟨0, by decide⟩
-      · exact ⟨0, by decide⟩
-    have hpne : p i ≠ p j := fun h => hij (hpinj h)
-    have hlo : 1 ≤ F.degree (p i) :=
-      degree_pos_of_reachable_ne F (hpFreach i j) hpne
-    have hhi : F.degree (p i) ≤ 1 := by
-      rw [← hpSdeg i]
-      exact degree_le_of_subgraph hFS (p i)
-    omega
+  have hpFdeg : ∀ i, F.degree (p i) = 1 :=
+    degree_eq_one_of_le_of_reachable hFS hpinj hpSdeg hpFreach
   let C : Set V := {v | F.Reachable (p 0) v}
   let T : SimpleGraph C := F.induce C
   have hpC : ∀ i, p i ∈ C := fun i => hpFreach 0 i
-  have hCclosed : ∀ {x y : V}, F.Adj x y → x ∈ C → y ∈ C := by
-    intro x y hxy hx
-    exact hx.trans hxy.reachable
-  have hTconn : T.Connected := by
-    rw [connected_iff]
-    refine ⟨?_, ⟨p 0, hpC 0⟩⟩
-    intro a b
-    obtain ⟨pa⟩ := a.2
-    obtain ⟨pb⟩ := b.2
-    let q := pa.reverse.append pb
-    have hqC : ∀ x ∈ q.support, x ∈ C := by
-      intro x hx
-      exact ⟨pa.append (q.takeUntil x hx)⟩
-    exact ⟨q.induce C hqC⟩
-  have hTac : T.IsAcyclic := hFac.induce C
-  have hTtree : T.IsTree := ⟨hTconn, hTac⟩
-  have hTdegree (x : C) : T.degree x = F.degree x.1 := by
-    change (F.induce C).degree x = F.degree x.1
-    apply SimpleGraph.degree_induce_of_neighborSet_subset
-    intro y hy
-    exact hCclosed (SimpleGraph.mem_neighborSet F x.1 y |>.mp hy) x.2
+  obtain ⟨hTtree, hTdegree⟩ : T.IsTree ∧ ∀ x : C, T.degree x = F.degree x.1 :=
+    isTree_induce_reachable F (p 0) hFac
   let pc : Fin 3 → C := fun i => ⟨p i, hpC i⟩
   have hpcinj : Function.Injective pc := fun i j h =>
     hpinj (congrArg Subtype.val h)

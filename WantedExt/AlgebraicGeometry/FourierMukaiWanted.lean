@@ -56,6 +56,30 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
+/-- **Composition of Fourier–Mukai functors, flat case.** Let $f : X \to S$, $g : Y \to S$
+and $h : Z \to S$ be quasi-compact, quasi-separated, flat morphisms of schemes, and let
+$K \in D(X \times_S Y)$ and $K' \in D(Y \times_S Z)$ have quasi-coherent cohomology sheaves.
+Then there is an isomorphism $\Phi_{K'}(\Phi_K(M)) \cong \Phi_{K \star K'}(M)$, natural in the
+complexes $M \in D(X)$ with quasi-coherent cohomology sheaves, where $\Phi$ is the Fourier–Mukai
+functor `fourierMukai` and
+$K \star K' = R\mathrm{pr}_{13,*}(L\mathrm{pr}_{12}^* K \otimes^L L\mathrm{pr}_{23}^* K')$ is the
+convolution `convolution` on $X \times_S Z$. Here $D$ is the unbounded derived category of sheaves
+of modules, and derived pullback, pushforward and tensor product are the total derived functors,
+assumed to exist (`HasDerivedPullbacks`, `HasDerivedPushforwards`, `HasDerivedTensors`).
+
+Source: Stacks 0FYS (flat case), 08IB and 08EU. -/
+public theorem_wanted fourierMukai_comp_of_flat {S X Y Z : Scheme.{u}}
+    (f : X ⟶ S) (g : Y ⟶ S) (h : Z ⟶ S)
+    [QuasiCompact f] [QuasiSeparated f] [QuasiCompact g] [QuasiSeparated g]
+    [QuasiCompact h] [QuasiSeparated h] [Flat f] [Flat g] [Flat h]
+    (K : D (pullback f g)) (K' : D (pullback g h))
+    (hK : quasicoherent (pullback f g) K)
+    (hK' : quasicoherent (pullback g h) K')
+    [HasDerivedPullbacks.{u}] [HasDerivedPushforwards.{u}] [HasDerivedTensors.{u}] :
+    Nonempty
+      ((quasicoherent X).ι ⋙ fourierMukai f g K ⋙ fourierMukai g h K' ≅
+        (quasicoherent X).ι ⋙ fourierMukai f h (convolution f g h K K'))
+
 /-- Existence of the actual left derived module-sheaf pullbacks. Source:
 Stacks 06YJ; their cochain sources are fixed in the proved core. -/
 public instance_wanted derivedPullbacks_exists : HasDerivedPullbacks.{u}
@@ -67,26 +91,5 @@ public instance_wanted derivedPushforwards_exists : HasDerivedPushforwards.{u}
 /-- Existence of the left derived total cochain tensor along `Q × Q`,
 deriving both variables. Source: Stacks 06YU. -/
 public instance_wanted derivedTensors_exists : HasDerivedTensors.{u}
-
-/-- Composition of Fourier–Mukai functors on source complexes with
-quasi-coherent cohomology, in the flat special case of Stacks 0FYS.
-
-The tensor, pullback and pushforward operators are the conditional
-implementations in the proved core. Missing geometric comparison proofs must
-establish this natural isomorphism; it is not an assumed law of the
-existence classes.
-
-Source: Stacks 0FYS, 08IB and 08EU; AxiomMath/Stacks
-`FourierMukai/CompositionIso.lean`, `quasiCoherentFourierMukaiCompNatIso`. -/
-public theorem_wanted fourierMukai_comp_of_flat {S X Y Z : Scheme.{u}}
-    (f : X ⟶ S) (g : Y ⟶ S) (h : Z ⟶ S)
-    [QuasiCompact f] [QuasiSeparated f] [QuasiCompact g] [QuasiSeparated g]
-    [QuasiCompact h] [QuasiSeparated h] [Flat f] [Flat g] [Flat h]
-    (K : D (pullback f g)) (K' : D (pullback g h))
-    (hK : quasicoherent (pullback f g) K)
-    (hK' : quasicoherent (pullback g h) K') :
-    Nonempty
-      ((quasicoherent X).ι ⋙ fourierMukai f g K ⋙ fourierMukai g h K' ≅
-        (quasicoherent X).ι ⋙ fourierMukai f h (convolution f g h K K'))
 
 end WantedExt.AlgebraicGeometry.FourierMukaiWanted

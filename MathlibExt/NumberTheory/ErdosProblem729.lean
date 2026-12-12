@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/729.lean` (Formal Conjectures):
-Copyright The Formal Conjectures Authors.
+Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors.
 Adapted portions: the definition of `conjecture` and the statement of `conjecture_holds`.
@@ -402,12 +402,16 @@ private lemma witnesses (L B : ℕ) (hL : 0 < L) :
       simpa [hits, Nat.factorization_factorial_eq_zero_of_lt (Nat.lt_of_not_ge hpJ)] using hsum
 
 /--
-**Erdős Problem 729 holds.** For every real number $C > 0$ there is a natural number $K \ge 3$
-such that there are infinitely many triples $(a, b, n)$ of positive integers with
+**Erdős Problem 729, as a statement.** For every real number $C > 0$ there is a natural number
+$K \ge 3$ such that there are infinitely many triples $(a, b, n)$ of positive integers with
 $a + b > n + C \log n$ for which no prime $p > K$ divides the denominator of the rational number
 $n! / (a! \, b!)$ in lowest terms.
 
 The statement was resolved in the affirmative by Barreto and Leeham.
+
+As of 7 December 2026, the Lean statement `conjecture_holds` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: External Lean proof
 of Erdős Problem 729,

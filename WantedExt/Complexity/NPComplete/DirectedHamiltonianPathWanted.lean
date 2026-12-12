@@ -21,11 +21,9 @@ doi:10.1007/978-1-4684-2001-2_9.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.HamPath
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleDirectedWanted
+public import CSLibExt.Complexity.NPComplete.DirectedHamiltonianPathDefs
 
 @[expose] public section
 
@@ -60,33 +58,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some list of the vertices is a directed Hamiltonian path of the digraph, between some start
-vertex `s` and some end vertex `t` (`Cslib.Complexity.Karp.IsHamPath`). -/
-def DirectedHamiltonianPathFeasible (i : HamiltonianCycleDirectedInstance) : Prop :=
-  ∃ s t : ℕ, ∃ p : List ℕ, Cslib.Complexity.Karp.IsHamPath i.1 i.2 s t p
+/-- **DIRECTED HAMILTONIAN PATH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted directedHamiltonianPath_mem_NP :
+    directedHamiltonianPathDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- DIRECTED HAMILTONIAN PATH as a decision problem over bitstrings. -/
-noncomputable def directedHamiltonianPathDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleDirectedInstance) x with
-  | some i => decide (WellFormed i ∧ DirectedHamiltonianPathFeasible i)
-  | none => false
+/-- **SAT reduces to DIRECTED HAMILTONIAN PATH.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- **DIRECTED HAMILTONIAN PATH is NP-complete.** Source: Garey and Johnson (1979), [GT39] and
-Section 3.1.4; Karp (1972). -/
-public theorem_wanted directedHamiltonianPath_npComplete :
-    directedHamiltonianPathDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L directedHamiltonianPathDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT39] and Section 3.1.4; Karp
+(1972). -/
+public theorem_wanted satDec_polyManyOneRed_directedHamiltonianPath :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec directedHamiltonianPathDec
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedHamiltonianPath

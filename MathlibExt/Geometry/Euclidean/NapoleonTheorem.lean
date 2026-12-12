@@ -141,6 +141,51 @@ private lemma napoleon_side_sq (ax ay bx byy cx cyy a2x a2y b2x b2y g1x g1y g2x 
   linear_combination (r ^ 2 * ((2 * cx - ax - bx) ^ 2 + (2 * cyy - ay - byy) ^ 2) / 36) * hs
     + (((2 * cx - ax - bx) ^ 2 + (2 * cyy - ay - byy) ^ 2) / 36) * hr
 
+/-- Let $A$, $B$, $C$, $P$ be points of the Euclidean plane $\mathbb{R}^2$ with $B \ne C$ and
+$|BP| = |CP| = |BC|$, such that $A$ and $P$ lie strictly on opposite sides of the line $BC$,
+expressed as $((C - B) \times (A - B)) \, ((C - B) \times (P - B)) < 0$. Then there is a sign
+$s$ with $s^2 = 1$ such that
+$P = \frac{1}{2}(B + C) + s \frac{\sqrt{3}}{2} (-(C_y - B_y), C_x - B_x)$ and
+$s \, ((C - B) \times (A - B)) < 0$. -/
+private lemma outward_apex (A B C P : EuclideanSpace ℝ (Fin 2)) (hBC : B ≠ C)
+    (hBP : dist B P = dist B C) (hCP : dist C P = dist B C)
+    (hout : ((C.ofLp 0 - B.ofLp 0) * (A.ofLp 1 - B.ofLp 1) -
+          (C.ofLp 1 - B.ofLp 1) * (A.ofLp 0 - B.ofLp 0)) *
+        ((C.ofLp 0 - B.ofLp 0) * (P.ofLp 1 - B.ofLp 1) -
+          (C.ofLp 1 - B.ofLp 1) * (P.ofLp 0 - B.ofLp 0)) < 0) :
+    ∃ s : ℝ, s ^ 2 = 1 ∧
+      P.ofLp 0 = (B.ofLp 0 + C.ofLp 0) / 2 - s * (Real.sqrt 3 / 2) * (C.ofLp 1 - B.ofLp 1) ∧
+      P.ofLp 1 = (B.ofLp 1 + C.ofLp 1) / 2 + s * (Real.sqrt 3 / 2) * (C.ofLp 0 - B.ofLp 0) ∧
+      s * ((C.ofLp 0 - B.ofLp 0) * (A.ofLp 1 - B.ofLp 1) -
+          (C.ofLp 1 - B.ofLp 1) * (A.ofLp 0 - B.ofLp 0)) < 0 := by
+  set bx := B.ofLp 0
+  set byy := B.ofLp 1
+  set cx := C.ofLp 0
+  set cyy := C.ofLp 1
+  set px := P.ofLp 0
+  set py := P.ofLp 1
+  set W' := (cx - bx) * (A.ofLp 1 - byy) - (cyy - byy) * (A.ofLp 0 - bx)
+  have eBC : dist B C ^ 2 = (bx - cx) ^ 2 + (byy - cyy) ^ 2 := dist_sq_coord B C
+  have eBP : dist B P ^ 2 = (bx - px) ^ 2 + (byy - py) ^ 2 := dist_sq_coord B P
+  have eCP : dist C P ^ 2 = (cx - px) ^ 2 + (cyy - py) ^ 2 := dist_sq_coord C P
+  have q1 : (px - bx) ^ 2 + (py - byy) ^ 2 = (bx - cx) ^ 2 + (byy - cyy) ^ 2 := by
+    linear_combination eBC - eBP + (dist B P + dist B C) * hBP
+  have q2 : (px - cx) ^ 2 + (py - cyy) ^ 2 = (bx - cx) ^ 2 + (byy - cyy) ^ 2 := by
+    linear_combination eBC - eCP + (dist C P + dist B C) * hCP
+  have hS : 0 < (cx - bx) ^ 2 + (cyy - byy) ^ 2 := by
+    have h : (cx - bx) ^ 2 + (cyy - byy) ^ 2 = dist B C ^ 2 := by rw [eBC]; ring
+    rw [h]; exact pow_pos (dist_pos.mpr hBC) 2
+  obtain ⟨s, hs, hpx, hpy⟩ := apex_formula bx byy cx cyy px py q1 q2 hS.ne'
+  have ecross : (cx - bx) * (py - byy) - (cyy - byy) * (px - bx)
+      = s * (Real.sqrt 3 / 2) * ((cx - bx) ^ 2 + (cyy - byy) ^ 2) := by
+    linear_combination (cx - bx) * hpy - (cyy - byy) * hpx
+  rw [ecross] at hout
+  have hk : 0 < (Real.sqrt 3 / 2) * ((cx - bx) ^ 2 + (cyy - byy) ^ 2) :=
+    mul_pos (div_pos (Real.sqrt_pos.mpr (by norm_num)) (by norm_num)) hS
+  have hneg : (s * W') * ((Real.sqrt 3 / 2) * ((cx - bx) ^ 2 + (cyy - byy) ^ 2)) < 0 := by
+    linear_combination hout
+  exact ⟨s, hs, hpx, hpy, neg_of_mul_neg_left hneg hk.le⟩
+
 /-- **Napoleon's theorem, general form.** Let $A$, $B$, $C$, $A_2$, $B_2$, $C_2$ be points of the
 Euclidean plane $\mathbb{R}^2$ with $|BA_2| = |CA_2| = |BC|$, $|CB_2| = |AB_2| = |CA|$ and
 $|AC_2| = |BC_2| = |AB|$, such that $A_2$ and $A$ lie strictly on opposite sides of the line
@@ -178,6 +223,9 @@ theorem napoleon_theorem_general (A B C A2 B2 C2 G1 G2 G3 : EuclideanSpace ℝ (
   have hAB : A ≠ B := by rintro rfl; exact hW (by ring)
   have hBC : B ≠ C := by rintro rfl; exact hW (by ring)
   have hCA : C ≠ A := by rintro rfl; exact hW (by ring)
+  obtain ⟨s1, hs1, ha2x, ha2y, hsW1⟩ := outward_apex A B C A2 hBC hBA2 hCA2 hout1
+  obtain ⟨s2, hs2, hB2x, hB2y, hsW2⟩ := outward_apex B C A B2 hCA hCB2 hAB2 hout2
+  obtain ⟨s3, hs3, hC2x, hC2y, hsW3⟩ := outward_apex C A B C2 hAB hAC2 hBC2 hout3
   set Ax := A.ofLp 0
   set Ay := A.ofLp 1
   set Bx := B.ofLp 0
@@ -197,106 +245,10 @@ theorem napoleon_theorem_general (A B C A2 B2 C2 G1 G2 G3 : EuclideanSpace ℝ (
   set G3x := G3.ofLp 0
   set G3y := G3.ofLp 1
   set W := (Bx - Ax) * (Cyy - Ay) - (Byy - Ay) * (Cx - Ax) with hWdef
-  have eBC : dist B C ^ 2 = (Bx - Cx) ^ 2 + (Byy - Cyy) ^ 2 := dist_sq_coord B C
-  have eCA : dist C A ^ 2 = (Cx - Ax) ^ 2 + (Cyy - Ay) ^ 2 := dist_sq_coord C A
-  have eAB : dist A B ^ 2 = (Ax - Bx) ^ 2 + (Ay - Byy) ^ 2 := dist_sq_coord A B
-  have hBCpos : 0 < (Bx - Cx) ^ 2 + (Byy - Cyy) ^ 2 := by
-    rw [← eBC]; exact pow_pos (dist_pos.mpr hBC) 2
-  have hCApos : 0 < (Cx - Ax) ^ 2 + (Cyy - Ay) ^ 2 := by
-    rw [← eCA]; exact pow_pos (dist_pos.mpr hCA) 2
-  have hABpos : 0 < (Ax - Bx) ^ 2 + (Ay - Byy) ^ 2 := by
-    rw [← eAB]; exact pow_pos (dist_pos.mpr hAB) 2
-  have hS1 : (Cx - Bx) ^ 2 + (Cyy - Byy) ^ 2 ≠ 0 := by
-    have h : (Cx - Bx) ^ 2 + (Cyy - Byy) ^ 2 = (Bx - Cx) ^ 2 + (Byy - Cyy) ^ 2 := by ring
-    rw [h]; exact ne_of_gt hBCpos
-  have hS2 : (Ax - Cx) ^ 2 + (Ay - Cyy) ^ 2 ≠ 0 := by
-    have h : (Ax - Cx) ^ 2 + (Ay - Cyy) ^ 2 = (Cx - Ax) ^ 2 + (Cyy - Ay) ^ 2 := by ring
-    rw [h]; exact ne_of_gt hCApos
-  have hS3 : (Bx - Ax) ^ 2 + (Byy - Ay) ^ 2 ≠ 0 := by
-    have h : (Bx - Ax) ^ 2 + (Byy - Ay) ^ 2 = (Ax - Bx) ^ 2 + (Ay - Byy) ^ 2 := by ring
-    rw [h]; exact ne_of_gt hABpos
-  have eBA2 : dist B A2 ^ 2 = (Bx - A2x) ^ 2 + (Byy - A2y) ^ 2 := dist_sq_coord B A2
-  have eCA2 : dist C A2 ^ 2 = (Cx - A2x) ^ 2 + (Cyy - A2y) ^ 2 := dist_sq_coord C A2
-  have eCB2 : dist C B2 ^ 2 = (Cx - B2x) ^ 2 + (Cyy - B2y) ^ 2 := dist_sq_coord C B2
-  have eAB2 : dist A B2 ^ 2 = (Ax - B2x) ^ 2 + (Ay - B2y) ^ 2 := dist_sq_coord A B2
-  have eAC2 : dist A C2 ^ 2 = (Ax - C2x) ^ 2 + (Ay - C2y) ^ 2 := dist_sq_coord A C2
-  have eBC2 : dist B C2 ^ 2 = (Bx - C2x) ^ 2 + (Byy - C2y) ^ 2 := dist_sq_coord B C2
-  have qA1 : (A2x - Bx) ^ 2 + (A2y - Byy) ^ 2 = (Bx - Cx) ^ 2 + (Byy - Cyy) ^ 2 := by
-    have h : dist B A2 ^ 2 = dist B C ^ 2 := by rw [hBA2]
-    rw [eBA2, eBC] at h
-    linear_combination h
-  have qA2 : (A2x - Cx) ^ 2 + (A2y - Cyy) ^ 2 = (Bx - Cx) ^ 2 + (Byy - Cyy) ^ 2 := by
-    have h : dist C A2 ^ 2 = dist B C ^ 2 := by rw [hCA2]
-    rw [eCA2, eBC] at h
-    linear_combination h
-  have qB1 : (B2x - Cx) ^ 2 + (B2y - Cyy) ^ 2 = (Cx - Ax) ^ 2 + (Cyy - Ay) ^ 2 := by
-    have h : dist C B2 ^ 2 = dist C A ^ 2 := by rw [hCB2]
-    rw [eCB2, eCA] at h
-    linear_combination h
-  have qB2 : (B2x - Ax) ^ 2 + (B2y - Ay) ^ 2 = (Cx - Ax) ^ 2 + (Cyy - Ay) ^ 2 := by
-    have h : dist A B2 ^ 2 = dist C A ^ 2 := by rw [hAB2]
-    rw [eAB2, eCA] at h
-    linear_combination h
-  have qC1 : (C2x - Ax) ^ 2 + (C2y - Ay) ^ 2 = (Ax - Bx) ^ 2 + (Ay - Byy) ^ 2 := by
-    have h : dist A C2 ^ 2 = dist A B ^ 2 := by rw [hAC2]
-    rw [eAC2, eAB] at h
-    linear_combination h
-  have qC2 : (C2x - Bx) ^ 2 + (C2y - Byy) ^ 2 = (Ax - Bx) ^ 2 + (Ay - Byy) ^ 2 := by
-    have h : dist B C2 ^ 2 = dist A B ^ 2 := by rw [hBC2]
-    rw [eBC2, eAB] at h
-    linear_combination h
-  obtain ⟨s1, hs1, ha2x, ha2y⟩ := apex_formula Bx Byy Cx Cyy A2x A2y qA1 qA2 hS1
-  obtain ⟨s2, hs2, hB2x, hB2y⟩ := apex_formula Cx Cyy Ax Ay B2x B2y qB1 qB2 hS2
-  obtain ⟨s3, hs3, hC2x, hC2y⟩ := apex_formula Ax Ay Bx Byy C2x C2y qC1 qC2 hS3
-  have hsqrt : 0 < Real.sqrt 3 / 2 :=
-    div_pos (Real.sqrt_pos.mpr (show (0:ℝ) < 3 by norm_num)) (show (0:ℝ) < 2 by norm_num)
-  have hS1pos : 0 < (Cx - Bx) ^ 2 + (Cyy - Byy) ^ 2 := by
-    have h : (Cx - Bx) ^ 2 + (Cyy - Byy) ^ 2 = (Bx - Cx) ^ 2 + (Byy - Cyy) ^ 2 := by ring
-    rw [h]; exact hBCpos
-  have hS2pos : 0 < (Ax - Cx) ^ 2 + (Ay - Cyy) ^ 2 := by
-    have h : (Ax - Cx) ^ 2 + (Ay - Cyy) ^ 2 = (Cx - Ax) ^ 2 + (Cyy - Ay) ^ 2 := by ring
-    rw [h]; exact hCApos
-  have hS3pos : 0 < (Bx - Ax) ^ 2 + (Byy - Ay) ^ 2 := by
-    have h : (Bx - Ax) ^ 2 + (Byy - Ay) ^ 2 = (Ax - Bx) ^ 2 + (Ay - Byy) ^ 2 := by ring
-    rw [h]; exact hABpos
   have eW1 : (Cx - Bx) * (Ay - Byy) - (Cyy - Byy) * (Ax - Bx) = W := by rw [hWdef]; ring
   have eW2 : (Ax - Cx) * (Byy - Cyy) - (Ay - Cyy) * (Bx - Cx) = W := by rw [hWdef]; ring
-  have ecross1 : (Cx - Bx) * (A2y - Byy) - (Cyy - Byy) * (A2x - Bx)
-      = s1 * (Real.sqrt 3 / 2) * ((Cx - Bx) ^ 2 + (Cyy - Byy) ^ 2) := by
-    linear_combination (Cx - Bx) * ha2y - (Cyy - Byy) * ha2x
-  have ecross2 : (Ax - Cx) * (B2y - Cyy) - (Ay - Cyy) * (B2x - Cx)
-      = s2 * (Real.sqrt 3 / 2) * ((Ax - Cx) ^ 2 + (Ay - Cyy) ^ 2) := by
-    linear_combination (Ax - Cx) * hB2y - (Ay - Cyy) * hB2x
-  have ecross3 : (Bx - Ax) * (C2y - Ay) - (Byy - Ay) * (C2x - Ax)
-      = s3 * (Real.sqrt 3 / 2) * ((Bx - Ax) ^ 2 + (Byy - Ay) ^ 2) := by
-    linear_combination (Bx - Ax) * hC2y - (Byy - Ay) * hC2x
-  rw [eW1, ecross1] at hout1
-  rw [eW2, ecross2] at hout2
-  rw [ecross3] at hout3
-  have hsW1 : s1 * W < 0 := by
-    by_contra hcon
-    have hcon' : 0 ≤ s1 * W := not_lt.mp hcon
-    have hnn : 0 ≤ (s1 * W) * ((Real.sqrt 3 / 2) * ((Cx - Bx) ^ 2 + (Cyy - Byy) ^ 2)) :=
-      mul_nonneg hcon' (le_of_lt (mul_pos hsqrt hS1pos))
-    have hneg : (s1 * W) * ((Real.sqrt 3 / 2) * ((Cx - Bx) ^ 2 + (Cyy - Byy) ^ 2)) < 0 := by
-      linear_combination hout1
-    linarith
-  have hsW2 : s2 * W < 0 := by
-    by_contra hcon
-    have hcon' : 0 ≤ s2 * W := not_lt.mp hcon
-    have hnn : 0 ≤ (s2 * W) * ((Real.sqrt 3 / 2) * ((Ax - Cx) ^ 2 + (Ay - Cyy) ^ 2)) :=
-      mul_nonneg hcon' (le_of_lt (mul_pos hsqrt hS2pos))
-    have hneg : (s2 * W) * ((Real.sqrt 3 / 2) * ((Ax - Cx) ^ 2 + (Ay - Cyy) ^ 2)) < 0 := by
-      linear_combination hout2
-    linarith
-  have hsW3 : s3 * W < 0 := by
-    by_contra hcon
-    have hcon' : 0 ≤ s3 * W := not_lt.mp hcon
-    have hnn : 0 ≤ (s3 * W) * ((Real.sqrt 3 / 2) * ((Bx - Ax) ^ 2 + (Byy - Ay) ^ 2)) :=
-      mul_nonneg hcon' (le_of_lt (mul_pos hsqrt hS3pos))
-    have hneg : (s3 * W) * ((Real.sqrt 3 / 2) * ((Bx - Ax) ^ 2 + (Byy - Ay) ^ 2)) < 0 := by
-      linear_combination hout3
-    linarith
+  rw [eW1] at hsW1
+  rw [eW2] at hsW2
   have hs12 : s1 = s2 := signs_equal s1 s2 W hs1 hs2 hsW1 hsW2
   have hs23 : s2 = s3 := signs_equal s2 s3 W hs2 hs3 hsW2 hsW3
   rw [← hs12] at hB2x hB2y

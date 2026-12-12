@@ -282,50 +282,29 @@ private theorem pipeline_at_zero (L : ℕ) (initPipe : Fin L → NNReal) (order 
       = initPipe (⟨0 + j.val, hj⟩ : Fin L) := e
     _ = initPipe j := by rw [hjej]
 
+/-- The pipeline total at `H` is the sum of the receipts scheduled at `H + k`
+for `k < L`. -/
+private theorem pipelineTotal_eq_sum_range (L : ℕ) (initPipe : Fin L → NNReal)
+    (order : ℕ → NNReal) (H : ℕ) :
+    pipelineTotal L initPipe order H
+      = ∑ k ∈ Finset.range L, (receipt L initPipe order (H + k) : ℝ) := by
+  rw [Finset.sum_range (fun k => (receipt L initPipe order (H + k) : ℝ))]
+  rfl
+
 /-- Pipeline-total one-step shift: the next total drops the current receipt
 and adds the current order. -/
 private theorem pipelineTotal_succ (L : ℕ) (initPipe : Fin L → NNReal)
     (order : ℕ → NNReal) (H : ℕ) :
     pipelineTotal L initPipe order (H + 1)
       = pipelineTotal L initPipe order H - (receipt L initPipe order H : ℝ) + (order H : ℝ) := by
-  cases L with
-  | zero =>
-    simp [pipelineTotal_zero, receipt_zero_lead]
-  | succ n =>
-    have hLHS : pipelineTotal (n + 1) initPipe order (H + 1)
-        = ∑ j : Fin (n + 1), (receipt (n + 1) initPipe order ((H + 1) + j.val) : ℝ) := by
-      unfold pipelineTotal
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [pipeline_apply]
-    have hRHS : pipelineTotal (n + 1) initPipe order H
-        = ∑ j : Fin (n + 1), (receipt (n + 1) initPipe order (H + j.val) : ℝ) := by
-      unfold pipelineTotal
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [pipeline_apply]
-    rw [hLHS, hRHS, Fin.sum_univ_castSucc, Fin.sum_univ_succ]
-    have hmid : (∑ i : Fin n, (receipt (n + 1) initPipe order ((H + 1) + (i.castSucc).val) : ℝ))
-        = ∑ i : Fin n, (receipt (n + 1) initPipe order (H + (i.succ).val) : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      have e1 : (i.castSucc).val = i.val := Fin.val_castSucc i
-      have e2 : (i.succ).val = i.val + 1 := Fin.val_succ i
-      have hidx : (H + 1) + (i.castSucc).val = H + (i.succ).val := by omega
-      rw [hidx]
-    have hendLast : (receipt (n + 1) initPipe order ((H + 1) + (Fin.last n).val) : ℝ)
-        = (order H : ℝ) := by
-      have hv : (Fin.last n).val = n := Fin.val_last n
-      have hr : receipt (n + 1) initPipe order (H + (n + 1)) = order H :=
-        receipt_add_lead (n + 1) initPipe order H
-      have hidx : (H + 1) + (Fin.last n).val = H + (n + 1) := by omega
-      rw [hidx, hr]
-    have hendZero : (receipt (n + 1) initPipe order (H + (0 : Fin (n + 1)).val) : ℝ)
-        = (receipt (n + 1) initPipe order H : ℝ) := by
-      have hidx : H + (0 : Fin (n + 1)).val = H := by simp
-      rw [hidx]
-    rw [hmid, hendLast, hendZero]
-    ring
+  rw [pipelineTotal_eq_sum_range, pipelineTotal_eq_sum_range]
+  -- Sum the receipts at `H + k`, `k ≤ L`, in two ways: split off `k = 0` (the
+  -- receipt at `H`) or `k = L` (the order placed at `H`).
+  have hshift := Finset.sum_range_succ' (fun k => (receipt L initPipe order (H + k) : ℝ)) L
+  have hidx : ∀ k ∈ Finset.range L, (receipt L initPipe order (H + (k + 1)) : ℝ)
+      = (receipt L initPipe order (H + 1 + k) : ℝ) := fun k _ => by congr 2; omega
+  rw [Finset.sum_range_succ, receipt_add_lead, add_zero, Finset.sum_congr rfl hidx] at hshift
+  linarith
 
 /-- C5: stock-plus-pipeline conservation at every `H`, retaining every terminal
 outstanding order. Single universal family covering `H = 0`, `H < L`, `H = L`
@@ -359,85 +338,50 @@ theorem pipelineTotal_closedForm (L : ℕ) (initPipe : Fin L → NNReal) (order 
           (fun j : Fin L => (initPipe j : ℝ))
         + Finset.sum (Finset.filter (fun t : ℕ => H - L ≤ t) (Finset.range H))
           (fun t : ℕ => (order t : ℝ)) := by
-  have hsplit := Finset.sum_filter_add_sum_filter_not (Finset.univ : Finset (Fin L))
-    (fun j : Fin L => H + j.val < L) (fun j : Fin L => (pipeline L initPipe order H j : ℝ))
-  have hLHS : pipelineTotal L initPipe order H
-      = Finset.sum (Finset.filter (fun j : Fin L => H + j.val < L) Finset.univ)
-          (fun j : Fin L => (pipeline L initPipe order H j : ℝ))
-      + Finset.sum (Finset.filter (fun j : Fin L => ¬ H + j.val < L) Finset.univ)
-          (fun j : Fin L => (pipeline L initPipe order H j : ℝ)) := by
-    unfold pipelineTotal
-    exact hsplit.symm
-  rw [hLHS]
-  have hA : Finset.sum (Finset.filter (fun j : Fin L => H + j.val < L) Finset.univ)
-        (fun j : Fin L => (pipeline L initPipe order H j : ℝ))
+  rw [pipelineTotal_eq_sum_range,
+    ← Finset.sum_filter_add_sum_filter_not (Finset.range L) (fun k : ℕ => H + k < L)]
+  -- Receipts at `H + k < L` are the remaining initial coordinates `j = H + k`.
+  have hA : ∑ k ∈ Finset.filter (fun k : ℕ => H + k < L) (Finset.range L),
+        (receipt L initPipe order (H + k) : ℝ)
       = Finset.sum (Finset.filter (fun j : Fin L => H ≤ j.val) Finset.univ)
         (fun j : Fin L => (initPipe j : ℝ)) := by
-    refine Finset.sum_bij
-      (fun a ha => (⟨H + a.val, (Finset.mem_filter.mp ha).2⟩ : Fin L)) ?_ ?_ ?_ ?_
-    · intro a ha
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact Nat.le_add_right H a.val
-    · intro a₁ ha₁ a₂ ha₂ heq
-      have hval : H + a₁.val = H + a₂.val := Fin.ext_iff.mp heq
-      have hveq : a₁.val = a₂.val := by omega
-      exact Fin.ext hveq
-    · intro b hb
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
-      have hbL := b.isLt
-      have ha_mem : (⟨b.val - H, by omega⟩ : Fin L)
-          ∈ Finset.filter (fun j : Fin L => H + j.val < L) Finset.univ := by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        show H + (b.val - H) < L
-        omega
-      refine ⟨⟨b.val - H, by omega⟩, ha_mem, ?_⟩
-      apply Fin.ext
-      change H + (b.val - H) = b.val
+    refine Finset.sum_bij' (fun k hk => (⟨H + k, (Finset.mem_filter.mp hk).2⟩ : Fin L))
+      (fun j _ => j.val - H) ?_ ?_ ?_ ?_ ?_
+    · intro k _
+      simp
+    · intro j hj
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+      simp only [Finset.mem_filter, Finset.mem_range]
       omega
-    · intro a ha
-      have hmem : H + a.val < L := (Finset.mem_filter.mp ha).2
-      have e1 : pipeline L initPipe order H a = receipt L initPipe order (H + a.val) :=
-        pipeline_apply L initPipe order H a
-      have e2 : receipt L initPipe order (H + a.val) = initPipe (⟨H + a.val, hmem⟩ : Fin L) :=
-        receipt_of_lt L initPipe order (H + a.val) hmem
-      rw [e1, e2]
-  have hB : Finset.sum (Finset.filter (fun j : Fin L => ¬ H + j.val < L) Finset.univ)
-        (fun j : Fin L => (pipeline L initPipe order H j : ℝ))
+    · intro k _
+      simp
+    · intro j hj
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+      apply Fin.ext
+      change H + (j.val - H) = j.val
+      omega
+    · intro k hk
+      rw [receipt_of_lt L initPipe order (H + k) (Finset.mem_filter.mp hk).2]
+  -- Receipts at `H + k ≥ L` are the orders `t = H + k - L`.
+  have hB : ∑ k ∈ Finset.filter (fun k : ℕ => ¬ H + k < L) (Finset.range L),
+        (receipt L initPipe order (H + k) : ℝ)
       = Finset.sum (Finset.filter (fun t : ℕ => H - L ≤ t) (Finset.range H))
         (fun t : ℕ => (order t : ℝ)) := by
-    refine Finset.sum_bij (fun a ha => H + a.val - L) ?_ ?_ ?_ ?_
-    · intro a ha
-      have ha' : ¬ H + a.val < L := (Finset.mem_filter.mp ha).2
-      have haL := a.isLt
-      simp only [Finset.mem_filter, Finset.mem_range]
-      change H + a.val - L < H ∧ H - L ≤ H + a.val - L
-      constructor
-      · omega
-      · omega
-    · intro a₁ ha₁ a₂ ha₂ heq
-      have ha₁' : ¬ H + a₁.val < L := (Finset.mem_filter.mp ha₁).2
-      have ha₂' : ¬ H + a₂.val < L := (Finset.mem_filter.mp ha₂).2
-      have heq' : H + a₁.val - L = H + a₂.val - L := heq
-      have hval : H + a₁.val = H + a₂.val := by omega
-      have hveq : a₁.val = a₂.val := by omega
-      exact Fin.ext hveq
-    · intro b hb
-      simp only [Finset.mem_filter, Finset.mem_range] at hb
-      obtain ⟨hbH, hbL⟩ := hb
-      have ha_mem : (⟨b + L - H, by omega⟩ : Fin L)
-          ∈ Finset.filter (fun j : Fin L => ¬ H + j.val < L) Finset.univ := by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        show ¬ H + (b + L - H) < L
-        omega
-      refine ⟨⟨b + L - H, by omega⟩, ha_mem, ?_⟩
-      change H + (b + L - H) - L = b
+    refine Finset.sum_nbij' (fun k => H + k - L) (fun t => t + L - H) ?_ ?_ ?_ ?_ ?_
+    · intro k hk
+      simp only [Finset.mem_filter, Finset.mem_range] at hk ⊢
       omega
-    · intro a ha
-      have hmem : ¬ H + a.val < L := (Finset.mem_filter.mp ha).2
-      calc ((pipeline L initPipe order H a : ℝ))
-          = ((receipt L initPipe order (H + a.val) : ℝ)) := by rw [pipeline_apply]
-        _ = ((order (H + a.val - L) : ℝ)) := by
-            rw [receipt_of_not_lt L initPipe order (H + a.val) hmem]
+    · intro t ht
+      simp only [Finset.mem_filter, Finset.mem_range] at ht ⊢
+      omega
+    · intro k hk
+      simp only [Finset.mem_filter, Finset.mem_range] at hk
+      omega
+    · intro t ht
+      simp only [Finset.mem_filter, Finset.mem_range] at ht
+      omega
+    · intro k hk
+      rw [receipt_of_not_lt L initPipe order (H + k) (Finset.mem_filter.mp hk).2]
   rw [hA, hB]
 
 /-- C6: deterministic backlogging transition on `(net stock, length-L pipeline)`

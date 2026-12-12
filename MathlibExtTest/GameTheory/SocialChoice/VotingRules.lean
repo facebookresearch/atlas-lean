@@ -1440,39 +1440,6 @@ private theorem t12_dist_swapP : profileDist cycP swapP = 1 := by
   show kendallTau b0 b0 + kendallTau b1 b1swap + kendallTau b2 b2 = 1
   rw [kendallTau_self b0, kendallTau_self b2, t12_kendall_b1swap]
 
-private theorem t12_kendallTau_agree {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
-    (u v : MathlibExt.Order.StrictTotalOrder Alt) (h : kendallTau u v = 0)
-    (x y : Alt) : u.lt x y ↔ v.lt x y := by
-  have hempty : ((Finset.univ ×ˢ Finset.univ).filter
-      fun p : Alt × Alt => u.lt p.1 p.2 ∧ v.lt p.2 p.1) = ∅ := by
-    simp only [kendallTau] at h
-    exact Finset.card_eq_zero.mp h
-  constructor
-  · intro huxy
-    by_contra hnvy
-    have hne : x ≠ y := by
-      rintro rfl
-      exact u.irrefl _ huxy
-    have hvyx : v.lt y x := (v.total hne).resolve_left hnvy
-    have hmem : (x, y) ∈ ((Finset.univ ×ˢ Finset.univ).filter
-        fun p : Alt × Alt => u.lt p.1 p.2 ∧ v.lt p.2 p.1) := by
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and]
-      exact ⟨huxy, hvyx⟩
-    rw [hempty] at hmem
-    simp at hmem
-  · intro hvxy
-    by_contra hnuxy
-    have hne : x ≠ y := by
-      rintro rfl
-      exact v.irrefl _ hvxy
-    have huyx : u.lt y x := (u.total hne).resolve_left hnuxy
-    have hmem : (y, x) ∈ ((Finset.univ ×ˢ Finset.univ).filter
-        fun p : Alt × Alt => u.lt p.1 p.2 ∧ v.lt p.2 p.1) := by
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and]
-      exact ⟨huyx, hvxy⟩
-    rw [hempty] at hmem
-    simp at hmem
-
 private theorem t12_bddBelow_range (P : Profile (Fin 3) (Fin 3)) :
     BddBelow (Set.range fun Q : {Q : Profile (Fin 3) (Fin 3) //
       IsCondorcetWinner Q (0 : Fin 3)} => profileDist P Q.1) := by
@@ -1504,12 +1471,12 @@ private theorem t12_dodg_cyc : dodgsonScore cycP 0 = 1 := by
           Finset.univ.filter (fun i : Fin 3 => (cycP i).lt 0 2) := by
         ext i
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact (t12_kendallTau_agree _ _ (hk i (Finset.mem_univ i)) 0 2).symm
+        rw [kendallTau_eq_zero_iff.mp (hk i (Finset.mem_univ i))]
       have hf2 : Finset.univ.filter (fun i : Fin 3 => (Q.1 i).lt 2 0) =
           Finset.univ.filter (fun i : Fin 3 => (cycP i).lt 2 0) := by
         ext i
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact (t12_kendallTau_agree _ _ (hk i (Finset.mem_univ i)) 2 0).symm
+        rw [kendallTau_eq_zero_iff.mp (hk i (Finset.mem_univ i))]
       rw [hf1, hf2]
     have hpos := Q.2 2 (by decide : (2 : Fin 3) ≠ (0 : Fin 3))
     rw [majorityPrefers_iff_netPreference_pos] at hpos

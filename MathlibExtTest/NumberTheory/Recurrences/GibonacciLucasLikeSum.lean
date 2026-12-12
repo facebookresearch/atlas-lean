@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.Recurrences.GibonacciLucasLikeSum
+import MathlibExt.NumberTheory.Recurrences.FibonacciFunctionIdentitiesComplete
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum.NatFib
 

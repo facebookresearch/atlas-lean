@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.SparseRamseyCompleteSetErdosProblem54Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #54, https://www.erdosproblems.com/54 (status SOLVED).
-UnsolvedMath record UM-30006700 (`EP-54`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006700 (`EP-54`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The resolution improved the upper bound to the optimal order, and that improvement is the target.
 Ramsey completeness is Conlon, Fox and Pham's definition (§1.1.1, after Burr and Erdős): whenever

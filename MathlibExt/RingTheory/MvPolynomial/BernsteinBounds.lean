@@ -165,7 +165,7 @@ theorem degreeOf_boxPullback_le (a b : ι → ℝ) (p : MvPolynomial ι ℝ) (i 
     _ = d i := by simp [Pi.single_apply, eq_comm]
     _ ≤ p.degreeOf i := le_degreeOf_of_mem_support i hd
 
-private theorem exists_unit_parameter {a b x : ℝ} (hab : a ≤ b) (hx : x ∈ Set.Icc a b) :
+theorem exists_unit_parameter {a b x : ℝ} (hab : a ≤ b) (hx : x ∈ Set.Icc a b) :
     ∃ t ∈ Set.Icc (0 : ℝ) 1, a + (b - a) * t = x := by
   by_cases h : a = b
   · refine ⟨0, by norm_num, ?_⟩
@@ -228,10 +228,7 @@ theorem eval_pos_of_bernsteinCoeff_box {n : ι → ℕ} {p : MvPolynomial ι ℝ
     (hc : ∀ k : (i : ι) → Fin (n i + 1),
       0 < bernsteinCoeff n (boxPullback a b p) (fun i => k i)) : 0 < eval x p := by
   classical
-  choose t ht heq using fun i => exists_unit_parameter (hab i) (hx i)
-  have h := eval_pos_of_bernsteinCoeff
-    (fun i => (degreeOf_boxPullback_le a b p i).trans (hp i)) ht hc
-  rw [eval_boxPullback] at h
-  simpa only [heq] using h
+  exact lt_of_lt_of_le ((lt_inf'_iff ..).mpr (fun k _ => hc k))
+    (eval_mem_Icc_bernsteinCoeff_box hp hab hx).1
 
 end MvPolynomial
