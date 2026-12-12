@@ -2,6 +2,7 @@
 
 - [Harmonicity of the real and imaginary parts of a holomorphic function](harmonicity-of-real-and-imaginary-parts.md)
 - [Harmonic conjugate](harmonic-conjugate.md)
+- [The logarithm of the modulus has no global harmonic conjugate](the-logarithm-of-the-modulus-has-no-global-harmonic-conjugate.md)
 - [Integral formula for a harmonic conjugate on the plane](integral-formula-for-a-harmonic-conjugate.md)
 - [Circle averages of harmonic functions on an annulus](exists-circle-average-eq-mul-log-add.md)
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
