@@ -14,4 +14,6 @@
 
 - [Local-linear regression adjustment in approximate Bayesian computation](abc-local-linear-regression-adjustment-beaumont.md)
 - [Concentration and asymptotic normality of rejection ABC in the Gaussian location model](abc-posterior-concentration-in-the-gaussian-loca.md)
-- [ABC with discrete summaries: exactness at small tolerance and a model-choice counterexample](abc-with-discrete-summaries-exact-limit-and-a-mo.md)
+- [Rejection ABC with an integer summary targets a mixture of posteriors](abc-integer-summary-mixture-of-posteriors.md)
+- [Rejection ABC with an integer summary is exact below the gap](abc-integer-summary-exact-below-the-gap.md)
+- [Poisson versus geometric: the Bayes factor based on the sum](poisson-geometric-summary-bayes-factor-gap.md)
