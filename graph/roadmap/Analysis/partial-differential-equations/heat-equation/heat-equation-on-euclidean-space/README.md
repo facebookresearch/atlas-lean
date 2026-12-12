@@ -6,6 +6,7 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Short-time heat convolution for data of Gaussian growth](short-time-heat-convolution-for-gaussian-growth-data.md)
 - [Initial trace of heat convolution for data of Gaussian growth](initial-trace-for-gaussian-growth-data.md)
 - [Duhamel formula for the forced heat equation on Euclidean space](duhamel-formula-for-the-forced-heat-equation.md)
+- [Finite-mass similarity profiles for diffusion with a power-law coefficient](finite-mass-similarity-for-power-law-diffusion.md)
 - [Heat-kernel representation on a bounded cylinder](heat-representation-on-a-bounded-cylinder.md)
 - [Whole-space maximum principle under a one-sided Gaussian bound](whole-space-maximum-principle-under-gaussian-growth.md)
 - [Uniqueness for the heat equation under a Gaussian growth bound](uniqueness-under-gaussian-growth.md)
