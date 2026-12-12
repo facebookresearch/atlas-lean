@@ -28,10 +28,15 @@ A quadratic stochastic operator on the simplex is a map `x'_k = ∑_{i,j} P_{ij,
 `P_{ij,k} = P_{ji,k} ≥ 0` and `∑_k P_{ij,k} = 1` (`IsQuadraticStochasticOperator`); it is regular if
 `lim_{n → ∞} F^n(λ)` exists for every starting point `λ` of the simplex (`IsRegular`).
 
+The step size of the explicit Euler scheme is `1`: this is how the discrete-time model is read here,
+not the source's wording.
+
 Source: U. A. Rozikov and S. K. Shoyimardonov, "An application of discrete-time SEIR model to the
-COVID-19 spread", arXiv:2105.00238 (2021), Definition 1, Propositions 1 (invariance) and 2
-(regularity), Proposition 3 and Lemma 1 (fixed points), Lemmas 2–3 and Theorem 1 (limits of
-trajectories), <https://doi.org/10.48550/arXiv.2105.00238>.
+COVID-19 spread", arXiv:2105.00238v1 (2021), Definition 1, Propositions 1 (invariance) and 2
+(regularity), Proposition 3 (fixed points, display (11)) and Lemma 1, Lemmas 2–3, Theorem 1 and
+Proposition 4 (limits of trajectories), <https://doi.org/10.48550/arXiv.2105.00238>; refereed
+version, Journal of Applied Nonlinear Dynamics (2023), <https://doi.org/10.5890/jand.2023.06.010>
+(numbering as in arXiv v1, not checked against the refereed version).
 -/
 
 @[expose] public section
@@ -55,8 +60,8 @@ def step (a b β q : ℝ) (z : Fin 4 → ℝ) : Fin 4 → ℝ :=
 /-- The point `Λ(α) = (α, 0, 0, 1 - α)` of the edge `{y = u = 0}`. -/
 def edgePoint (α : ℝ) : Fin 4 → ℝ := ![α, 0, 0, 1 - α]
 
-/-- The threshold `a b / (β (a + b q))` for the susceptible fraction: the fraction at which the
-effective reproduction number `β x (1 / b + q / a)` equals `1`. -/
+/-- The threshold `a b / (β (a + b q))` for the susceptible fraction, Lemma 1 and Theorem 1 of
+Rozikov and Shoyimardonov. -/
 noncomputable def threshold (a b β q : ℝ) : ℝ := a * b / (β * (a + b * q))
 
 /-- The transverse block `[[1 - a + β α q, β α], [a, 1 - b]]` of the linearization at `Λ(α)`. -/
@@ -81,17 +86,23 @@ Shoyimardonov). Let `a, b > 0`, `β, q ≥ 0`.
 1. (Invariance) `V` maps the simplex into itself if and only if `a, b, β ≤ 1` and `β q ≤ 1`.
 2. Under these conditions `V` is a quadratic stochastic operator and is regular.
 3. (Fixed points) The fixed points in the simplex are exactly the points `Λ(α)`, `α ∈ [0, 1]`.
-4. (Linearization at `Λ(α)`, for `β > 0`) The Jacobian has eigenvalue `1` (along the edge), and its
-   other eigenvalues are the two real eigenvalues `μ₁ ≤ μ₂` of the transverse block. The smaller
-   has modulus at most `1`, and less than `1` unless `a = b = β = α = 1` and `q = 0`; the larger has
-   modulus less than, equal to or greater than `1` according as `α` is less than, equal to or
-   greater than the threshold `a b / (β (a + b q))`.
+4. (Linearization at `Λ(α)`) The Jacobian has the eigenvalue `1` (Proposition 3: the fixed points
+   are non-hyperbolic), and its other eigenvalues are the two real eigenvalues `μ₁ ≤ μ₂` of the
+   transverse block. The smaller has modulus at most `1`, and less than `1` unless
+   `a = b = β = α = 1` and `q = 0`. The source's Lemma 1 states `|μ₁| < 1` for every `α`; that is
+   false at this corner, where the transverse eigenvalues are `±1`, and the source does not prove
+   the exception stated here. For `β > 0`, the larger has modulus less than, equal to or greater
+   than `1` according as `α` is less than, equal to or greater than the threshold
+   `a b / (β (a + b q))`.
 5. (Epidemic burn-out) Every trajectory that does not start at a fixed point converges to a point
-   `(xs, 0, 0, 1 - xs)` of the edge, where `xs` is below the threshold for `β > 0`, and
-   `xs = x⁰` when `β = 0`.
+   `(x̄, 0, 0, 1 - x̄)` of the edge (Theorem 1), with `x̄` below the threshold for `β > 0`; for
+   `β = 0` the limit is `x̄ = x⁰` (Proposition 4).
 
-Source: Rozikov and Shoyimardonov (2021), Definition 1, Propositions 1–3, Lemmas 1–3 and
-Theorem 1, <https://doi.org/10.48550/arXiv.2105.00238>. -/
+Source: Rozikov and Shoyimardonov (2021), Definition 1, Propositions 1–4, Lemmas 1–3 and
+Theorem 1, <https://doi.org/10.48550/arXiv.2105.00238>; the exception to Lemma 1 is not in the
+source. No definition of a quadratic stochastic operator on the simplex exists in the repository
+(`MathlibExt.Probability.CentredQuadraticStochasticOperator` concerns a different operator on
+probability measures). -/
 theorem_wanted seir_regular_quadratic_stochastic_operator {a b β q : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hβ : 0 ≤ β) (hq : 0 ≤ q) :
     ((∀ z ∈ simplex, step a b β q z ∈ simplex) ↔
@@ -100,7 +111,7 @@ theorem_wanted seir_regular_quadratic_stochastic_operator {a b β q : ℝ} (ha :
       IsQuadraticStochasticOperator (step a b β q) ∧ IsRegular (step a b β q) ∧
       (∀ z ∈ simplex,
         step a b β q z = z ↔ ∃ α ∈ Set.Icc (0 : ℝ) 1, z = edgePoint α) ∧
-      (0 < β → ∀ α ∈ Set.Icc (0 : ℝ) 1,
+      (∀ α ∈ Set.Icc (0 : ℝ) 1,
         ∃ μ₁ μ₂ : ℝ, μ₁ ≤ μ₂ ∧
           (transverseBlock a b β q α).charpoly = (X - C μ₁) * (X - C μ₂) ∧
           Module.End.HasEigenvalue (fderiv ℝ (step a b β q) (edgePoint α)).toLinearMap 1 ∧
@@ -110,8 +121,8 @@ theorem_wanted seir_regular_quadratic_stochastic_operator {a b β q : ℝ} (ha :
             (fderiv ℝ (step a b β q) (edgePoint α)).toLinearMap c → c = 1 ∨ c = μ₁ ∨ c = μ₂) ∧
           |μ₁| ≤ 1 ∧
           (a = 1 ∧ b = 1 ∧ β = 1 ∧ α = 1 ∧ q = 0 ∨ |μ₁| < 1) ∧
-          (|μ₂| < 1 ↔ α < threshold a b β q) ∧ (|μ₂| = 1 ↔ α = threshold a b β q) ∧
-          (1 < |μ₂| ↔ threshold a b β q < α)) ∧
+          (0 < β → (|μ₂| < 1 ↔ α < threshold a b β q) ∧ (|μ₂| = 1 ↔ α = threshold a b β q) ∧
+            (1 < |μ₂| ↔ threshold a b β q < α))) ∧
       (∀ z ∈ simplex, step a b β q z ≠ z →
         ∃ xs : ℝ, Tendsto (fun n : ℕ => (step a b β q)^[n] z) atTop (𝓝 (edgePoint xs)) ∧
           (0 < β → xs < threshold a b β q) ∧ (β = 0 → xs = z 0)))
