@@ -48,8 +48,7 @@ example : acceptanceFraction id 1 (fun i : Fin 2 ↦ if i = 0 then 2 else 1) = 1
 -- Conditioning on model zero retains its 1:3 parameter weights, not the model marginal.
 example : parameterPosterior move.weight move.parameter 0 {1} = 3 / 4 := by
   norm_num [parameterPosterior, move, Fin.sum_univ_succ]
-  change Pi.single (1 : Fin 2) (3 : ℝ≥0) 1 = 3
-  simp
+  simp [show (0 : Fin 1).succ = (1 : Fin 2) from rfl]
 
 -- Equal posterior odds, unequal prior odds: this distinguishes the factor from raw odds.
 example : bayesFactorEstimate move.weight prior 0 1 = some 2 := by
