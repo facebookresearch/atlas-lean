@@ -37,7 +37,7 @@ open MetaMathlibExt.Complexity.NPComplete.DCJMedian (IsGenome)
 open WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
   (IsCycleComponent IsOddPathComponent numCycles numOddPaths)
 
-/-- A finite cutoff is indexed by `r`, meaning `k = 2 * (r + 1)`. The unbounded cutoff
+/-- A finite cutoff is indexed by $r$, meaning $k = 2(r + 1)$. The unbounded cutoff
 is the double-cut-and-join case. -/
 inductive Cutoff
   | finite (r : ℕ)
@@ -51,8 +51,8 @@ inductive Layout
   | unrestricted
 
 /-- The family count in unary, then the undirected adjacency lists of the singular and the
-duplicated genome. Family `g` has extremities `2*g` and `2*g+1`; the duplicated alphabet
-uses gene indices `2*g` and `2*g+1` for its two copies. -/
+duplicated genome. Family $g$ has extremities $2g$ and $2g+1$; the duplicated alphabet
+uses gene indices $2g$ and $2g+1$ for its two copies. -/
 abbrev InstanceData := List Bool × List (ℕ × ℕ) × List (ℕ × ℕ)
 
 /-- The number of families in the singular genome, including genes with no adjacencies. -/
@@ -131,8 +131,8 @@ def Cutoff.allowsCycle (k : Cutoff) (length : ℕ) : Prop :=
   | .finite r => length ≤ 2 * (r + 1)
   | .unbounded => True
 
-/-- The length bound on paths already known to have even edge count. At finite `k`,
-the longest admitted path has length `k-2`. -/
+/-- The length bound on paths already known to have even edge count. At finite $k$,
+the longest admitted path has length $k-2$. -/
 def Cutoff.allowsPath (k : Cutoff) (length : ℕ) : Prop :=
   match k with
   | .finite r => length ≤ 2 * r
@@ -165,7 +165,8 @@ def IsOptimum (k : Cutoff) (i : InstanceData) (d : ℤ) : Prop :=
   (∃ choose, resolutionCost k i choose = d) ∧ ∀ choose, d ≤ resolutionCost k i choose
 
 /-- Minimizing the doubled distance is equivalent to maximizing the score of a square
-resolution. The respective optima sum to four times the number of gene families.
+resolution. The optimal doubled distance and twice the maximal score sum to four times
+the number of gene families.
 Source: Cunha et al., arXiv:2411.01691, Section 3.2; the equivalence here follows by
 subtracting the score from the fixed number of extremities. -/
 theorem isOptimum_iff_maxScore (k : Cutoff) (i : InstanceData) (d : ℤ) :
@@ -180,10 +181,10 @@ theorem isOptimum_iff_maxScore (k : Cutoff) (i : InstanceData) (d : ℤ) :
 
 open Classical in
 /-- Twice the breakpoint double-distance formula: subtract twice the common adjacency
-multiplicity and the common telomere multiplicity from `4*n`. The original adjacency
-of the singular input has multiplicity two; the duplicated input is counted after
-forgetting labels. Each labeled telomere of the latter contributes exactly when its
-unlabeled extremity is a telomere of the singular input. -/
+multiplicity and the common telomere multiplicity from $4n$, where $n$ is the number of
+families. The original adjacency of the singular input has multiplicity two; the
+duplicated input is counted after forgetting labels. Each labeled telomere of the latter
+contributes exactly when its unlabeled extremity is a telomere of the singular input. -/
 noncomputable def twiceBreakpointFormula (i : InstanceData) : ℤ :=
   let unlabel (e : ℕ × ℕ) :=
     let a := forgetCopyIndex e.1
@@ -232,10 +233,11 @@ def ramInput (i : InstanceData) : InputField → ℕ → ℕ → ℕ :=
     | .allele => endpoint b j p
 
 open Cslib.Computability.Machines.MECWordRAM in
-/-- A fixed word-RAM program computes the optimal doubled distance in `O(n+1)` steps on
-valid inputs with `n` families, using `⌊log₂(4n+1)⌋ + c`-bit words and random access to the
-two adjacency arrays. The output is register zero, and the program must halt. This is
-not a linear-time assertion on the bit-level encoding of the decision problem. -/
+/-- A fixed word-RAM program computes the optimal doubled distance in $O(n+1)$ steps on
+valid inputs with $n$ families, using words of $\lfloor \log_2(4n+1) \rfloor + c$ bits and
+random access to the two adjacency arrays. The output is register zero, and the program
+must halt. This is not a linear-time assertion on the bit-level encoding of the decision
+problem. -/
 def HasLinearTimeAlgorithm (k : Cutoff) : Prop :=
   ∃ (program : List Instruction) (c C : ℕ), ∀ i, WellFormed .unrestricted i →
     let n := familyCount i
