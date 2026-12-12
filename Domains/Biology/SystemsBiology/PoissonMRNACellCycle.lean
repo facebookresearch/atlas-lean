@@ -298,7 +298,7 @@ private theorem same_increment {f g f' : ℝ → ℝ} {s : ℝ} (hs : 0 ≤ s)
       HasDerivWithinAt (fun t => f t - g t) 0 (Icc 0 s) t := by
     exact ((hf t ht).sub (hg t ht)).congr_deriv (sub_self _)
   have h := norm_image_sub_le_of_norm_deriv_le_segment' hh
-    (fun t _ => (norm_zero : ‖(0:ℝ)‖ = 0).le) s (right_mem_Icc.mpr hs)
+    (fun t _ => (norm_zero : ‖(0 : ℝ)‖ = 0).le) s (right_mem_Icc.mpr hs)
   simp only [zero_mul, norm_le_zero_iff, sub_eq_zero] at h
   linarith
 
@@ -333,13 +333,13 @@ private theorem protein_balances {k g b x₀ s : ℝ} (hg : 0 < g) (hs : 0 ≤ s
   have heq (t : ℝ) (ht : t ∈ Icc 0 s) : C t = B t := by
     have hder (u : ℝ) (hu : u ∈ Icc 0 t) :
         HasDerivWithinAt (fun v => (C v - B v) / q v) 0 (Icc 0 t) u := by
-      have hsub : Icc (0:ℝ) t ⊆ Icc 0 s := Icc_subset_Icc_right ht.2
+      have hsub : Icc (0 : ℝ) t ⊆ Icc 0 s := Icc_subset_Icc_right ht.2
       refine ((((hC u (hsub hu)).mono hsub).sub (hB u).hasDerivWithinAt).div
         (hq u).hasDerivWithinAt (exp_ne_zero _)).congr_deriv ?_
       simp only [Pi.sub_apply]
       ring
-    have hh := same_increment (g := fun _ => (0:ℝ)) ht.1 hder
-      (fun u _ => (hasDerivAt_const u (0:ℝ)).hasDerivWithinAt)
+    have hh := same_increment (g := fun _ => (0 : ℝ)) ht.1 hder
+      (fun u _ => (hasDerivAt_const u (0 : ℝ)).hasDerivWithinAt)
     apply sub_eq_zero.mp
     simpa [B, q, d] using hh
   let H (t : ℝ) := A t + 2 * k * (C 0 * d t +
@@ -387,9 +387,9 @@ Here `λ,k ≥ 0` and `σ > 0` are the transcription, translation and degradatio
 Sources: derived from the three reactions of Cloez et al., §4.1, arXiv:1706.09163v1. -/
 theorem translationGenerator_integrals (c : ReplicatingCellCycle) (k : ℝ≥0)
     (J : Measure (ℕ × ℕ)) [IsProbabilityMeasure J] (hM : MemLp Mᵣ 2 J) (hP : MemLp Pᵣ 2 J) :
-    J[c.translationGenerator k Pᵣ] = (k : ℝ)*J[Mᵣ] ∧
-    J[c.translationGenerator k (Mᵣ*Pᵣ)] = (c.transcription : ℝ)*J[Pᵣ] - c.degradation*J[Mᵣ*Pᵣ] +
-      k*J[Mᵣ^2] ∧ J[c.translationGenerator k (Pᵣ^2)] = (k : ℝ)*(2*J[Mᵣ*Pᵣ] + J[Mᵣ]) := by
+    J[c.translationGenerator k Pᵣ] = (k : ℝ) * J[Mᵣ] ∧
+    J[c.translationGenerator k (Mᵣ * Pᵣ)] = (c.transcription : ℝ) * J[Pᵣ] - c.degradation * J[Mᵣ * Pᵣ] +
+      k * J[Mᵣ ^ 2] ∧ J[c.translationGenerator k (Pᵣ ^ 2)] = (k : ℝ) * (2 * J[Mᵣ * Pᵣ] + J[Mᵣ]) := by
   refine ⟨?_, ?_, ?_⟩
   · have hF : c.translationGenerator k Pᵣ = fun z => (k : ℝ) * Mᵣ z := by
       funext z; simp [translationGenerator]
@@ -477,9 +477,9 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
   have hp (t : ℝ) (ht : t ∈ Icc 0 s) :=
     (hgen Pᵣ (by simp) t ht).congr_deriv (hgI t ht).1
   have hmp (t : ℝ) (ht : t ∈ Icc 0 s) :=
-    (hgen (Mᵣ*Pᵣ) (by simp) t ht).congr_deriv (hgI t ht).2.1
+    (hgen (Mᵣ * Pᵣ) (by simp) t ht).congr_deriv (hgI t ht).2.1
   have hpp (t : ℝ) (ht : t ∈ Icc 0 s) :=
-    (hgen (Pᵣ^2) (by simp) t ht).congr_deriv (hgI t ht).2.2
+    (hgen (Pᵣ ^ 2) (by simp) t ht).congr_deriv (hgI t ht).2.2
   have dx (t : ℝ) : HasDerivAt x (c.transcription - c.degradation * x t) t := by
     refine (((((hasDerivAt_id t).mul_const (c.degradation : ℝ)).neg.exp).const_mul
       (c.mrnaMean 0 - b)).const_add b).congr_deriv ?_
