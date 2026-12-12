@@ -2,7 +2,7 @@
 
 Constraints on sequences of variables defined by context-free grammars, automata and sliding windows, propagated through CYK tables, network flows and decision diagrams.
 
-Linear languages lie strictly between regular and context-free languages. For linear grammars, [Katsirelos, Maneth, Narodytska and Walsh](https://doi.org/10.1007/978-3-642-04244-7_40) (§4) compare the running time of propagation with quadratic-time word membership. After Theorem 3 they also discuss propagation for weighted linear grammars and linear-time propagation for fixed-growth grammars. In the latter class every continuing rule adds the same fixed numbers of terminals on the left and right; regular grammars with one-letter growth on one side are a special case.
+Linear languages lie strictly between regular and context-free languages. For linear grammars, [Katsirelos, Maneth, Narodytska and Walsh](https://doi.org/10.1007/978-3-642-04244-7_40) (§4) compare the running time of propagation with quadratic-time word membership. After Theorem 3, the authors state that the weighted linear-grammar propagator has the same asymptotic time and space complexity as the unweighted one. They also describe linear-time propagation for fixed-growth grammars: every continuing rule adds a fixed $\ell$ terminals on the left and a fixed $r$ on the right, with $\ell+r\ge 1$. Regular grammars with one-letter growth on one side are a special case.
 
 - [Partial DFA](partial-dfa.md)
 - [Eval From](eval-from.md)
