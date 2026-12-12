@@ -74,14 +74,13 @@ Sources: Araujo and Liotta, doi:10.1038/s41467-018-04151-6, Supplementary Note 2
 
 namespace EquilibriumBranch
 
-variable {n : ℕ} {i : Fin (n + 1)} {U : Set ℝ}
-
 /-- On a single-input equilibrium branch, the state Jacobian at stimulus `s` is the matrix
 of the joint rate derivative at `(state s, s)` restricted to directions `(v, 0)`, with
 rate rows and state columns. Outside the range this uses the totalized `fderiv`.
 
 Sources: Araujo and Liotta, doi:10.1038/s41467-018-04151-6, Methods, (1)–(2). -/
-def jacobian (b : EquilibriumBranch i U) (s : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+def jacobian {n : ℕ} {i : Fin (n + 1)} {U : Set ℝ}
+    (b : EquilibriumBranch i U) (s : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   LinearMap.toMatrix' ((fderiv ℝ b.rates (b.state s, s)).toLinearMap.comp
     (LinearMap.inl ℝ (Fin (n + 1) → ℝ) ℝ))
 
@@ -90,10 +89,12 @@ component of the joint rate derivative at `(state s, s)` in direction `(0, 1)`.
 Outside the range this uses the totalized `fderiv`.
 
 Sources: Araujo and Liotta, doi:10.1038/s41467-018-04151-6, Supplementary Note 2.1, (2). -/
-def inputGain (b : EquilibriumBranch i U) (s : ℝ) : ℝ :=
+def inputGain {n : ℕ} {i : Fin (n + 1)} {U : Set ℝ}
+    (b : EquilibriumBranch i U) (s : ℝ) : ℝ :=
   fderiv ℝ b.rates (b.state s, s) (0, 1) i
 
-private theorem det_mul_outputDeriv (b : EquilibriumBranch i U) (o : Fin (n + 1))
+private theorem det_mul_outputDeriv {n : ℕ} {i : Fin (n + 1)} {U : Set ℝ}
+    (b : EquilibriumBranch i U) (o : Fin (n + 1))
     {s : ℝ} (hs : s ∈ U) :
     (b.jacobian s).det * deriv (fun t => b.state t o) s =
       ((-1) ^ (i.val + o.val) * ((b.jacobian s).submatrix i.succAbove o.succAbove).det) *
@@ -102,9 +103,10 @@ private theorem det_mul_outputDeriv (b : EquilibriumBranch i U) (o : Fin (n + 1)
   let v := deriv b.state s
   have hπ := (b.stateDiff s hs).hasDerivAt
   have hcurve := hπ.prodMk (hasDerivAt_id' s)
-  have hcomp := (b.ratesDiff s hs).hasFDerivAt.comp_hasDerivAt s hcurve
-  have hsteady : (fun t => b.rates (b.state t, t)) =ᶠ[𝓝 s] fun _ => 0 :=
-    (b.isOpen.mem_nhds hs).mono fun t ht => b.steady t ht
+  have hcomp := (b.ratesDiff s hs).hasFDerivAt.comp_hasDerivAt
+    (f := fun t : ℝ => (b.state t, t)) s hcurve
+  have hsteady : (fun t => b.rates (b.state t, t)) =ᶠ[𝓝 s] fun _ => 0 := by
+    filter_upwards [b.isOpen.mem_nhds hs] with t ht using b.steady t ht
   have hz : D (v, 1) = 0 := hcomp.unique ((hasDerivAt_const s 0).congr_of_eventuallyEq hsteady)
   have hsplit : D (v, 0) + D (0, 1) = 0 := by simpa only [← map_add, Prod.mk_add_mk,
     add_zero, zero_add] using hz
@@ -126,7 +128,8 @@ input row `i` and output column `o`, including when the two indices coincide.
 
 Sources: Araujo and Liotta, doi:10.1038/s41467-018-04151-6, Supplementary Note 2.1, (2)–(3);
 the cofactor sign is explicit for the ordinary, unsigned minor determinant. -/
-theorem outputSensitivity (b : EquilibriumBranch i U) (o : Fin (n + 1)) {s : ℝ} (hs : s ∈ U)
+theorem outputSensitivity {n : ℕ} {i : Fin (n + 1)} {U : Set ℝ}
+    (b : EquilibriumBranch i U) (o : Fin (n + 1)) {s : ℝ} (hs : s ∈ U)
     (hreg : (b.jacobian s).det ≠ 0) :
     deriv (fun t => b.state t o) s = -b.inputGain s *
       ((-1) ^ (i.val + o.val) * ((b.jacobian s).submatrix i.succAbove o.succAbove).det) /
@@ -140,10 +143,12 @@ in that range where the input gain is nonzero. The Jacobian need not be invertib
 
 Sources: Araujo and Liotta, doi:10.1038/s41467-018-04151-6, Methods, (1); the version
 without nonsingularity is derived here from the division-free cofactor identity. -/
-theorem minor_zero_of_constant (b : EquilibriumBranch i U) (o : Fin (n + 1))
+theorem minor_zero_of_constant {n : ℕ} {i : Fin (n + 1)} {U : Set ℝ}
+    (b : EquilibriumBranch i U) (o : Fin (n + 1))
     {s : ℝ} (hs : s ∈ U) (hg : b.inputGain s ≠ 0) {c : ℝ} (hc : ∀ t ∈ U, b.state t o = c) :
     ((b.jacobian s).submatrix i.succAbove o.succAbove).det = 0 := by
-  have he : (fun t => b.state t o) =ᶠ[𝓝 s] fun _ => c := (b.isOpen.mem_nhds hs).mono hc
+  have he : (fun t => b.state t o) =ᶠ[𝓝 s] fun _ => c := by
+    filter_upwards [b.isOpen.mem_nhds hs] with t ht using hc t ht
   have hd := ((hasDerivAt_const s c).congr_of_eventuallyEq he).deriv
   have h := b.det_mul_outputDeriv o hs
   simpa [hd, hg] using h.symm
@@ -155,7 +160,8 @@ minor vanishes throughout the range. The set point belongs to this particular br
 
 Sources: Araujo and Liotta, doi:10.1038/s41467-018-04151-6, Methods, (1)–(2), and
 Supplementary Note 2.1, (3)–(5); constancy on a connected range is derived here. -/
-theorem output_constant_iff_minor_eq_zero (b : EquilibriumBranch i U) (o : Fin (n + 1))
+theorem output_constant_iff_minor_eq_zero {n : ℕ} {i : Fin (n + 1)} {U : Set ℝ}
+    (b : EquilibriumBranch i U) (o : Fin (n + 1))
     (hU : IsPreconnected U) (hg : ∀ s ∈ U, b.inputGain s ≠ 0)
     (hreg : ∀ s ∈ U, (b.jacobian s).det ≠ 0) :
     (∃ c : ℝ, ∀ s ∈ U, b.state s o = c) ↔
@@ -182,7 +188,8 @@ the full Jacobian determinant is nonzero. The nodes need not be distinct.
 Sources: Araujo and Liotta, *The topological requirements for robust perfect adaptation in
 networks of any size*, doi:10.1038/s41467-018-04151-6, Methods, (1)–(2);
 Supplementary Note 2.1, (4)–(5), and Note 8 (linear stability). -/
-theorem rpa_equation {P : Type*} (b : P → EquilibriumBranch i U) (o : Fin (n + 1))
+theorem rpa_equation {P : Type*} {n : ℕ} {i : Fin (n + 1)} {U : Set ℝ}
+    (b : P → EquilibriumBranch i U) (o : Fin (n + 1))
     (hg : ∀ p s, s ∈ U → (b p).inputGain s ≠ 0)
     (hstable : ∀ p s, s ∈ U → ((b p).jacobian s).IsHurwitz)
     (hadapt : ∀ p, ∃ c : ℝ, ∀ s ∈ U, (b p).state s o = c) :

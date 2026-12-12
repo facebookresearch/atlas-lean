@@ -48,7 +48,7 @@ def completeMinorPerm {n : ℕ} (i o : Fin (n + 1)) (σ : Equiv.Perm (Fin n)) :
   ((finSuccEquiv' o).trans σ.optionCongr).trans (finSuccEquiv' i).symm
 
 /-- For any matrix `A` of size `n + 1` over a commutative ring and row `i` and column `o`,
-the determinant after deleting `i,o` is a signed sum over permutations of `Fin n`.
+the determinant after deleting `i,o` is a signed sum over the `n!` permutations of `Fin n`.
 Complete each permutation by the edge `o → i`. The other edges in that cycle give the path
 from `i` to `o` (empty if `i = o`); off-path moved vertices contribute one product per
 nontrivial cycle, and off-path fixed points contribute diagonal entries. No nonvanishing

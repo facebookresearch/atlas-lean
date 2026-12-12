@@ -10,7 +10,7 @@ module
 
 import MathlibExt.LinearAlgebra.Matrix.SingleInputCofactor
 import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.FinCases
+import Mathlib.Data.Fintype.Perm
 import Mathlib.Tactic.NormNum
 
 /-! # Tests of the input-row/output-column convention -/
@@ -18,17 +18,26 @@ import Mathlib.Tactic.NormNum
 open Matrix
 
 -- A nonsymmetric matrix and odd row-plus-column parity: transposing would give -3, not -5.
-example : (-(1 : ℤ)) * (-5) = ((-1 : ℤ) ^ (0 + 1) *
-    ((!![2, 3; 5, 7] : Matrix (Fin 2) (Fin 2) ℤ).submatrix
-      (0 : Fin 2).succAbove (1 : Fin 2).succAbove).det) * (-1) := by
-  have h : (!![2, 3; 5, 7] : Matrix (Fin 2) (Fin 2) ℤ) *ᵥ ![7, -5] =
-      Pi.single 0 (-1) := by
-    ext k; fin_cases k <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply]
-  simpa [Matrix.det_fin_two] using Matrix.det_mul_apply_of_mulVec_eq_single (1 : Fin 2) h
+example (v : Fin 2 → ℤ) (h : (!![2, 3; 5, 7] : Matrix (Fin 2) (Fin 2) ℤ) *ᵥ v =
+    Pi.single 0 (-1)) : v 1 = -5 := by
+  have hc := Matrix.det_mul_apply_of_mulVec_eq_single (1 : Fin 2) h
+  have hm : ((!![2, 3; 5, 7] : Matrix (Fin 2) (Fin 2) ℤ).submatrix
+      (0 : Fin 2).succAbove (1 : Fin 2).succAbove).det = 5 := by rw [Matrix.det_fin_one]; rfl
+  rw [hm] at hc
+  norm_num [Matrix.det_fin_two] at hc
+  omega
 
 -- Closing an off-diagonal path adds the edge from the omitted column to the omitted row.
 example : Matrix.completeMinorPerm (0 : Fin 3) 2 1 2 = 0 ∧
     Matrix.completeMinorPerm (0 : Fin 3) 2 1 0 = 1 := by decide
+
+-- The number of potentially nonzero permutation products is bounded by the minor size factorial.
+example {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) (i o : Fin (n + 1)) :
+    (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
+      (∏ k, A (i.succAbove (σ k)) (o.succAbove k)) ≠ 0).card ≤ n.factorial := by
+  simpa only [Finset.card_univ, Fintype.card_perm, Fintype.card_fin] using
+    Finset.card_filter_le Finset.univ (fun σ : Equiv.Perm (Fin n) =>
+      (∏ k, A (i.succAbove (σ k)) (o.succAbove k)) ≠ 0)
 
 -- For one node the input and output coincide; the empty minor has determinant one.
 example (A : Matrix (Fin 1) (Fin 1) ℤ) :
