@@ -13,29 +13,28 @@ import Batteries.Tactic.Lint
 /-! Tests of the rank-one frame action on the full affine parameter line. -/
 
 open CategoryTheory AlgebraicGeometry CategoryTheory.CartesianMonoidalCategory
-open scoped CategoryTheory.MonObj
 open MathlibExt.AlgebraicGeometry PerverseSheaves GeneralLinearFrameSchemes HodgeModuliSchemes
 open WantedExt.AlgebraicGeometry.AdmissibleRelativeLambdaFamiliesWanted
 
 noncomputable section
 
-attribute [local instance] scalingParameterTheory
+variable (F : FrameTheory 1)
 
-variable [FrameTheory 1]
+local notation "U₁" => (@scalingParameterTheory F).units
+local notation "σ₁" => (@scalingParameterTheory F).action.smul
 
 -- The inverse point dictionary realizes any prescribed unit in the actual matrix entry.
 example (S : ComplexScheme) (u : Γ(S.left, ⊤)ˣ) :
-    ((ScalingParameterTheory.units S).symm u).left.appTop.hom (coordinate 1 0 0) = u.val := by
-  rw [ScalingParameterTheory.coordinate, Equiv.apply_symm_apply]
+    ((U₁ S).symm u).left.appTop.hom (coordinate 1 0 0) = u.val := by
+  rw [(@scalingParameterTheory F).coordinate, Equiv.apply_symm_apply]
 
 -- Scaling by a unit and then its inverse recovers the original parameter section.
 example (S : ComplexScheme) (u : Γ(S.left, ⊤)ˣ) (t : S ⟶ parameterLine) :
-    (lift ((ScalingParameterTheory.units S).symm u⁻¹)
-      (lift ((ScalingParameterTheory.units S).symm u) t ≫ γ[frameScheme 1,parameterLine]) ≫
-        γ[frameScheme 1,parameterLine]).left.appTop.hom parameterCoordinate =
-      t.left.appTop.hom parameterCoordinate := by
-  rw [ScalingParameterTheory.multiply, ScalingParameterTheory.multiply]
-  simp [← _root_.mul_assoc]
+    (lift ((U₁ S).symm u⁻¹) (lift ((U₁ S).symm u) t ≫ σ₁) ≫ σ₁).left.appTop.hom
+      parameterCoordinate = t.left.appTop.hom parameterCoordinate := by
+  rw [(@scalingParameterTheory F).multiply, (@scalingParameterTheory F).multiply,
+    Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  simp [← mul_assoc]
 
 #print axioms scalingParameterTheory
 #lint only unusedArguments in MathlibExt.AlgebraicGeometry.ScalingParameterTheory
