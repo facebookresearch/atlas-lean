@@ -36,9 +36,9 @@ convergence (the positive part increases to `∞` on `(0, ∞)`, which has posit
 gives a solution.
 
 Source: A. B. Bernard, S. J. Redding and P. K. Schott, "Comparative advantage and heterogeneous
-firms", Review of Economic Studies 74 (2007), Section 2.2, equation (13) (the cutoff is pinned
-down by free entry; the integrability assumption is the one under which the left side is finite,
-which the source leaves implicit). -/
+firms", CEP Discussion Paper 643 (2004), equation (13) and Appendix A1 (the
+cutoff is pinned down by free entry, and the existence argument; the integrability assumption is
+the one under which the left side is finite, which the source leaves implicit). -/
 theorem_wanted exists_cutoff (μ : Measure ℝ) {f δ σ fe : ℝ} (hf : 0 < f) (hδ : 0 < δ)
     (hσ : 1 < σ) (hfe : 0 < fe) (hmass : μ (Ioi 0) ≠ 0)
     (hint : IntegrableOn (fun φ => φ ^ (σ - 1)) (Ioi 0) μ) :

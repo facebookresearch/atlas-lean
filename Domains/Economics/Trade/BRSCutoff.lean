@@ -22,30 +22,40 @@ import Mathlib.Tactic.Ring
 # Free entry pins down the cutoff in the Bernard–Redding–Schott model
 
 In the Bernard–Redding–Schott model, a firm of productivity `φ` in industry `i` earns, once the
-zero-profit cutoff `φ*` is imposed, profit `w f ((φ/φ*)^(σ−1) − 1)` for the industry's factor cost
-`w`. Free entry then says that the expected discounted profit of an entrant equals the entry cost
-`w f_e`; dividing by `w`, the cutoff solves
-`(f/δ) ∫_{φ*}^∞ ((φ/φ*)^(σ−1) − 1) dG(φ) = f_e`, which involves no factor rewards.
+zero-profit cutoff `φ*` is imposed, profit `w f ((φ/φ*)^(σ−1) − 1)`, where `w` is the industry's
+cost index. Because the source assumes that entry and production use factors with the same
+intensity, the same `w` scales the entry cost: free entry says that the expected discounted profit
+of an entrant equals `w f_e`. Dividing by `w`, the cutoff solves
+`(f/δ) ∫_{φ*}^∞ ((φ/φ*)^(σ−1) − 1) dG(φ) = f_e`, which involves no factor rewards. With the model
+parameters and the productivity law unchanged, an active industry under autarky and under costless
+free trade gives this same equation; this is not an invariance to costly trade, to changed
+parameters, or to different factor intensities of entry and production.
 
 This module formalizes, for an arbitrary productivity measure `μ` on `ℝ` with
 `∫_{(0,∞)} φ^(σ−1) dμ < ∞` and `σ > 1`:
 
 * `profit_eq`: the zero-profit normalization turns profit into `w f ((φ/φ*)^(σ−1) − 1)`.
-* `freeEntry_iff`: free entry, `(1/δ) ∫_{(φ*,∞)} profit dμ = w f_e` with `w > 0`, is equivalent to
-  `entryValue μ f δ σ φ* = f_e`, which does not involve `w`.
+* `freeEntry_iff`: free entry, `(1/δ) ∫_{(φ*,∞)} profit dμ = w f_e` with `w ≠ 0` (economically
+  `w > 0`), is equivalent to `entryValue μ f δ σ φ* = f_e`, which does not involve `w`.
 * `entryValue_lt`: the entry value `(f/δ) ∫_{(c,∞)} ((φ/c)^(σ−1) − 1) dμ` is strictly decreasing in
   `c > 0` wherever it is positive.
 * `cutoff_unique`: hence the free-entry equation has at most one positive solution for `f_e > 0`,
-  so the cutoff depends only on `f`, `f_e`, `δ`, `σ` and the productivity law — neither on factor
-  rewards nor on the trade regime.
+  so any cutoff solving it depends only on `f`, `f_e`, `δ`, `σ` and the productivity law.
 
-That a solution exists (continuity of the entry value and its limits at `0` and `∞`) is stated as
-a wanted theorem in `WantedExt.Economics.BRSCutoffWanted`, not proved here.
+The theorems cancel the cost index and compare solutions of the common equation; they do not
+establish that either trade regime has an equilibrium. That a solution exists (continuity of the
+entry value and its limits at `0` and `∞`) is stated as a wanted theorem in
+`WantedExt.Economics.BRSCutoffWanted`, not proved here.
 
 ## References
 
 * A. B. Bernard, S. J. Redding and P. K. Schott, "Comparative advantage and heterogeneous firms",
-  Review of Economic Studies 74 (2007), 31–66, Section 2.2, equations (8) and (11)–(13).
+  CEP Discussion Paper 643 (2004), https://cep.lse.ac.uk/pubs/download/dp0643.pdf: equations
+  (11)–(13) and the paragraph after (13) (equal factor intensity of entry and production),
+  Appendix A1 (equation (8) as the zero-profit condition, and the existence argument), and
+  Appendix A4 with Proposition 4(a) (the cutoff is unchanged from autarky to costless free trade).
+  Published in Review of Economic Studies 74(1) (2007), 31–66, whose subsection numbering was not
+  checked here.
 -/
 
 open MeasureTheory Set Real
@@ -58,8 +68,8 @@ profit, `r*/σ = w f`, then profit `r/σ − w f` is `w f ((φ/φ*)^(σ−1) −
 Derived here.
 
 Source: A. B. Bernard, S. J. Redding and P. K. Schott, "Comparative advantage and heterogeneous
-firms", Review of Economic Studies 74 (2007), Section 2.2, equation (8) (the zero-profit cutoff
-condition). -/
+firms", CEP Discussion Paper 643 (2004), Appendix A1, equation (8) (the
+zero-profit cutoff condition). -/
 theorem profit_eq {σ w f rstar : ℝ} (hzero : rstar / σ = w * f) (φ c : ℝ) :
     rstar * (φ / c) ^ (σ - 1) / σ - w * f = w * f * ((φ / c) ^ (σ - 1) - 1) := by
   rw [mul_div_right_comm, hzero]
@@ -67,19 +77,27 @@ theorem profit_eq {σ w f rstar : ℝ} (hzero : rstar / σ = w * f) (φ c : ℝ)
 
 /-- The entry value `(f/δ) ∫_{(c,∞)} ((φ/c)^(σ−1) − 1) dμ` of a productivity cutoff `c`.
 
-Source: A. B. Bernard, S. J. Redding and P. K. Schott, Review of Economic Studies 74 (2007),
-Section 2.2, equation (13) (the free-entry condition in terms of the cutoff). -/
+Under the module's assumptions (`σ > 1`, `c > 0`, `φ^(σ−1)` integrable on `(0, ∞)`) the integrand
+is integrable on `(c, ∞)`. Outside them the Bochner integral of a nonintegrable integrand is
+totalized to `0`, which is not an economic expectation.
+
+Source: A. B. Bernard, S. J. Redding and P. K. Schott, "Comparative advantage and heterogeneous
+firms", CEP Discussion Paper 643 (2004), equation (13) (the free-entry
+condition in terms of the cutoff). -/
 noncomputable def entryValue (μ : Measure ℝ) (f δ σ c : ℝ) : ℝ :=
   f / δ * ∫ φ in Ioi c, ((φ / c) ^ (σ - 1) - 1) ∂μ
 
-/-- **Free entry removes factor rewards.** For `w > 0`, the free-entry condition
+/-- **Free entry removes factor rewards.** For `w ≠ 0`, the free-entry condition
 `(1/δ) ∫_{(c,∞)} w f ((φ/c)^(σ−1) − 1) dμ = w f_e` holds exactly when `entryValue μ f δ σ c = f_e`.
+Its economic use is a positive cost index `w` that scales both production and entry costs, as under
+the source's equal factor intensity of entry and production.
 
 Derived here.
 
-Source: A. B. Bernard, S. J. Redding and P. K. Schott, Review of Economic Studies 74 (2007),
-Section 2.2, equations (11)–(13) (free entry, and the remark that (13) pins the cutoff down
-independently of factor rewards). -/
+Source: A. B. Bernard, S. J. Redding and P. K. Schott, "Comparative advantage and heterogeneous
+firms", CEP Discussion Paper 643 (2004), equations (11)–(13) and the
+paragraph after (13) (free entry; with equal factor intensity of entry and production, (13) pins
+the cutoff down independently of factor rewards). -/
 theorem freeEntry_iff (μ : Measure ℝ) {w : ℝ} (hw : w ≠ 0) (f δ σ fe c : ℝ) :
     1 / δ * ∫ φ in Ioi c, w * f * ((φ / c) ^ (σ - 1) - 1) ∂μ = w * fe ↔
       entryValue μ f δ σ c = fe := by
@@ -154,8 +172,8 @@ Derived here: the positive part of the integrand decreases in the cutoff, strict
 which has positive mass because the entry value at `c₂` is positive.
 
 Source: A. B. Bernard, S. J. Redding and P. K. Schott, "Comparative advantage and heterogeneous
-firms", Review of Economic Studies 74 (2007), Section 2.2 (the remark that the left side of (13)
-is monotonically decreasing in the cutoff). -/
+firms", CEP Discussion Paper 643 (2004), equation (13) and Appendix A1 (the left
+side of (13) is monotonically decreasing in the cutoff). -/
 theorem entryValue_lt (μ : Measure ℝ) {f δ σ : ℝ} (hf : 0 < f) (hδ : 0 < δ) (hσ : 1 < σ)
     (hint : IntegrableOn (fun φ => φ ^ (σ - 1)) (Ioi 0) μ) {c₁ c₂ : ℝ} (h₁ : 0 < c₁)
     (h₁₂ : c₁ < c₂) (hpos : 0 < entryValue μ f δ σ c₂) :
@@ -208,14 +226,18 @@ theorem entryValue_lt (μ : Measure ℝ) {f δ σ : ℝ} (hf : 0 < f) (hδ : 0 <
         measure_mono hsub
 
 /-- **The cutoff is unique.** For `f, δ, f_e > 0`, `σ > 1` and integrable `φ^(σ−1)` on `(0, ∞)`,
-the free-entry equation `entryValue μ f δ σ c = f_e` has at most one solution `c > 0`. The
-equation involves neither factor rewards nor the trade regime, so neither does the cutoff.
+the free-entry equation `entryValue μ f δ σ c = f_e` has at most one solution `c > 0`. With the
+model parameters and productivity law unchanged, an active industry under autarky and under
+costless free trade solves this same equation, so the two cutoffs coincide whenever both exist.
+This compares solutions of the common equation; it does not establish that either regime has an
+equilibrium, and it is not an invariance to costly trade or to changed parameters.
 
 Derived here, from `entryValue_lt`.
 
 Source: A. B. Bernard, S. J. Redding and P. K. Schott, "Comparative advantage and heterogeneous
-firms", Review of Economic Studies 74 (2007), Section 2.2, equation (13) and the remark that it
-pins down the cutoff independently of factor rewards, under autarky and costless free trade. -/
+firms", CEP Discussion Paper 643 (2004), equation (13) and the
+paragraph after it, and Appendix A4 with Proposition 4(a) (the cutoff is unchanged from autarky to
+costless free trade). -/
 theorem cutoff_unique (μ : Measure ℝ) {f δ σ fe : ℝ} (hf : 0 < f) (hδ : 0 < δ) (hσ : 1 < σ)
     (hfe : 0 < fe) (hint : IntegrableOn (fun φ => φ ^ (σ - 1)) (Ioi 0) μ) {c₁ c₂ : ℝ}
     (h₁ : 0 < c₁) (h₂ : 0 < c₂) (e₁ : entryValue μ f δ σ c₁ = fe)

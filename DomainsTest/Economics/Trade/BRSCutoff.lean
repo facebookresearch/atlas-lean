@@ -35,6 +35,13 @@ example : entryValue (Measure.dirac (2 : ℝ)) 1 1 3 3 = 0 := by
   simp only [setIntegral_dirac, mem_Ioi]
   norm_num
 
+-- Nonunit costs exercise both `f` and `δ`: with `f = 3`, `δ = 2`, `σ = 3` and `c = 3/2`, the
+-- entry value is `(3/2)((2/(3/2))² − 1) = (3/2)(16/9 − 1) = 7/6`.
+example : entryValue (Measure.dirac (2 : ℝ)) 3 2 3 (3 / 2) = 7 / 6 := by
+  unfold entryValue
+  simp only [setIntegral_dirac, mem_Ioi]
+  norm_num
+
 -- The integrability hypothesis holds for the point mass.
 private theorem dirac_int : IntegrableOn (fun φ : ℝ => φ ^ ((3 : ℝ) - 1)) (Ioi 0)
     (Measure.dirac (2 : ℝ)) :=
@@ -55,6 +62,15 @@ example {c : ℝ} (hc : 0 < c) (h : entryValue (Measure.dirac (2 : ℝ)) 1 1 3 c
     simp only [setIntegral_dirac, mem_Ioi]
     norm_num
   exact cutoff_unique _ one_pos one_pos (by norm_num) (by norm_num) dirac_int hc one_pos h e₁
+
+-- Free entry with a wage `w = 5` and nonunit costs `f = 3`, `δ = 2` is the same condition as
+-- `entryValue = f_e`; at `c = 3/2` it holds exactly for `f_e = 7/6`.
+example : 1 / 2 * ∫ φ in Ioi (3 / 2 : ℝ), 5 * 3 * ((φ / (3 / 2)) ^ ((3 : ℝ) - 1) - 1)
+      ∂(Measure.dirac (2 : ℝ)) = 5 * (7 / 6) := by
+  rw [freeEntry_iff _ (by norm_num : (5 : ℝ) ≠ 0) 3 2 3 (7 / 6) (3 / 2)]
+  unfold entryValue
+  simp only [setIntegral_dirac, mem_Ioi]
+  norm_num
 
 -- Free entry with a wage `w = 5` is the same condition as `entryValue = f_e`.
 example (fe c : ℝ) :
