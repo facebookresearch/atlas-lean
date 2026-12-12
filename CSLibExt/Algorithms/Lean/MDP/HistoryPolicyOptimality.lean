@@ -285,20 +285,18 @@ deterministic stationary policy `σ : S → A` is greedy for `V*` when
 `qValue M γ V* s a ≤ qValue M γ V* s (σ s)` for all `s` and `a`, and the policy that plays it is
 `ofStationary σ`. The set of states may be empty.
 
-The source, by Agarwal, Brantley, Jiang, Kakade and Sun, works with a finite or countably infinite
-set of states, a finite set of actions, rewards $r(s, a)$ in $[0, 1]$ and $0 \le \gamma < 1$
-(Section 1.1, p. 3). Its Theorem 1.7 (Section 1.1.3, p. 6) defines the optimal value $V^\star(s)$
-and the optimal action value $Q^\star(s, a)$ as the suprema of $V^\pi(s)$ and of the action value
-$Q^\pi(s, a)$, the discounted value of $\pi$ from $s$ when the first action is $a$, over all
-policies $\pi$, history-dependent and randomized ones included; these suprema are finite, as every
-$V^\pi(s)$ and every $Q^\pi(s, a)$ lies between $0$ and $1/(1 - \gamma)$. The theorem states that a
-single deterministic stationary policy $\pi$ has $V^\pi(s) = V^\star(s)$ and
-$Q^\pi(s, a) = Q^\star(s, a)$ for every state $s$ and every action $a$. Its proof (p. 7) picks, in
-each state $s$, any action $\tilde\pi(s)$ that maximizes over the actions $a$ the expectation of
-$r(s, a) + \gamma V^\star(s')$ for a next state $s'$ drawn with probabilities $P(s, a, s')$, and
-shows that the deterministic stationary policy $\tilde\pi$ so defined has
-$V^{\tilde\pi}(s) = V^\star(s)$ for every state $s$. The statement above identifies the supremum
-$V^\star$ with the fixed point of the Bellman optimality operator.
+The source works with rewards in $[0, 1]$ and defines the optimal value as a supremum: "Let $\Pi$
+be the set of all (possibly non-stationary and randomized) policies. Define
+$V^\star(s) := \sup_{\pi \in \Pi} V^\pi(s)$, $Q^\star(s, a) := \sup_{\pi \in \Pi} Q^\pi(s, a)$.
+These quantities are finite since $V^\pi(s)$ and $Q^\pi(s, a)$ are bounded between $0$ and
+$1/(1 - \gamma)$. There exists a stationary and deterministic policy $\pi$ such that for all
+$s \in \mathcal S$ and $a \in \mathcal A$, $V^\pi(s) = V^\star(s)$, $Q^\pi(s, a) = Q^\star(s, a)$."
+(Theorem 1.7, Section 1.1.3, p. 6). Its proof continues: "We now define a stationary deterministic
+policy $\tilde\pi$ by choosing, for each state $s$, any maximizer of the one-step lookahead
+objective: $\tilde\pi(s) \in \operatorname{argmax}_{a \in \mathcal A} \mathbb{E}[r(s, a) +
+\gamma V^\star(S_1) \mid S_0 = s, A_0 = a]$. We claim that $V^{\tilde\pi}(s) = V^\star(s)$ for
+all $s$." (p. 7). The statement above identifies the supremum $V^\star$ with the fixed point of the
+Bellman optimality operator.
 
 Source: A. Agarwal, K. Brantley, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning:
 Theory and Algorithms*, working draft of June 27, 2026, Section 1.1.1 and Theorem 1.7

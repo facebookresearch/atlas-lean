@@ -1,0 +1,80 @@
+# Moderate deviations principle for multiscale interacting particle systems
+
+Between the law of large numbers and the large deviations regime, centered empirical fluctuations of a one-dimensional fully coupled slow–fast weakly interacting particle system satisfy a moderate deviations principle in a weighted negative Sobolev path space at speed $a(N)^{-2}$.
+
+Let $T > 0$, let $\delta = \delta(N) \downarrow 0$ as $N \to \infty$, and let $W^i, B^i$ ($i = 1, \dots, N$) be independent standard one-dimensional Brownian motions. Let $b, c, \sigma, f, g, \tau_1, \tau_2 : \mathbb{R} \times \mathbb{R} \times \mathcal{P}_2(\mathbb{R}) \to \mathbb{R}$, where $\mathcal{P}_2(\mathbb{R})$ carries the $2$-Wasserstein metric, and consider the fully coupled slow–fast weakly interacting particle system
+
+$$
+\begin{aligned}
+dX^{i,\delta,N}_t &= \Bigl[\tfrac{1}{\delta}\, b(\Xi^i_t) + c(\Xi^i_t)\Bigr] dt + \sigma(\Xi^i_t)\, dW^i_t, \\
+dY^{i,\delta,N}_t &= \tfrac{1}{\delta}\Bigl[\tfrac{1}{\delta}\, f(\Xi^i_t) + g(\Xi^i_t)\Bigr] dt + \tfrac{1}{\delta}\bigl[\tau_1(\Xi^i_t)\, dW^i_t + \tau_2(\Xi^i_t)\, dB^i_t\bigr],
+\end{aligned}
+$$
+
+with $\Xi^i_t := (X^{i,\delta,N}_t, Y^{i,\delta,N}_t, \mu^{\delta,N}_t)$, $(X^{i,\delta,N}_0, Y^{i,\delta,N}_0) = (\eta^x, \eta^y) \in \mathbb{R}^2$, and $\mu^{\delta,N}_t = \frac{1}{N}\sum_{i=1}^N \delta_{X^{i,\delta,N}_t}$. For $x \in \mathbb{R}$ and $\mu \in \mathcal{P}_2(\mathbb{R})$ let $\pi(dy; x, \mu)$ be the unique invariant probability measure of $\mathcal{L}_{x,\mu}\varphi(y) = f(x, y, \mu)\varphi'(y) + \frac{1}{2}(\tau_1^2 + \tau_2^2)(x, y, \mu)\varphi''(y)$, let $\Phi$ solve $\mathcal{L}_{x,\mu}\Phi(x, \cdot, \mu) = -b(x, \cdot, \mu)$ with $\int_{\mathbb{R}} \Phi(x, y, \mu)\,\pi(dy; x, \mu) = 0$, and set
+
+$$
+\bar{\gamma}(x, \mu) = \int_{\mathbb{R}} \bigl[b\,\partial_x \Phi + g\,\partial_y \Phi + \sigma \tau_1\,\partial_x \partial_y \Phi + c\bigr](x, y, \mu)\,\pi(dy; x, \mu), \qquad \bar{D}(x, \mu) = \int_{\mathbb{R}} \bigl[b\,\Phi + \sigma \tau_1\,\partial_y \Phi + \tfrac{1}{2}\sigma^2\bigr](x, y, \mu)\,\pi(dy; x, \mu).
+$$
+
+Let $\bar{\mu}_t = \mathcal{L}(\bar{X}_t)$, where $d\bar{X}_t = \bar{\gamma}(\bar{X}_t, \mathcal{L}(\bar{X}_t))\,dt + \sqrt{2\bar{D}(\bar{X}_t, \mathcal{L}(\bar{X}_t))}\,d\bar{W}_t$, $\bar{X}_0 = \eta^x$, for a standard Brownian motion $\bar{W}$. Let $(a(N))_{N \ge 1}$ be a positive moderate-deviation scaling sequence satisfying
+
+$$
+a(N) \to 0, \qquad a(N)\sqrt{N} \to \infty, \qquad \text{and } \exists\, \rho \in (0, 1),\; \lambda \in (0, \infty] \text{ such that } a(N)\sqrt{N}\,\delta(N)^\rho \to \lambda
+$$
+
+as $N \to \infty$. For $n \in \mathbb{N}$ let $\mathcal{S}_n$ be the completion of the space $\mathcal{S}$ of smooth $\varphi : \mathbb{R} \to \mathbb{R}$ with $|x|^j \varphi^{(k)}(x) \to 0$ as $|x| \to \infty$ for all $j, k \in \mathbb{N}$, under the norm $\|\varphi\|_n^2 = \sum_{k=0}^n \int_{\mathbb{R}} (1 + x^2)^{2n} |\varphi^{(k)}(x)|^2\,dx$, and let $\mathcal{S}_{-n}$ be its dual. Fix $m > 7$ such that the embedding $\mathcal{S}_{-7} \hookrightarrow \mathcal{S}_{-m}$ is Hilbert–Schmidt, $w > 9$ such that $\mathcal{S}_{-m-2} \hookrightarrow \mathcal{S}_{-w}$ is Hilbert–Schmidt, and $r > 11$ such that $\mathcal{S}_{-w-2} \hookrightarrow \mathcal{S}_{-r}$ is Hilbert–Schmidt, and define the signed distribution-valued fluctuation process
+
+$$
+Z^N_t := a(N)\sqrt{N}\bigl(\mu^{\delta, N}_t - \bar{\mu}_t\bigr), \qquad t \in [0, T],
+$$
+
+taking values in $C([0, T], \mathcal{S}_{-r})$. For $\nu \in \mathcal{P}_2(\mathbb{R})$ and $\varphi \in C^\infty_c(\mathbb{R})$ let
+
+$$
+\bar{L}_\nu \varphi(x) = \bar{\gamma}(x, \nu)\varphi'(x) + \bar{D}(x, \nu)\varphi''(x) + \int_{\mathbb{R}} \Bigl[\frac{\delta \bar{\gamma}}{\delta m}(z, \nu)[x]\,\varphi'(z) + \frac{\delta \bar{D}}{\delta m}(z, \nu)[x]\,\varphi''(z)\Bigr]\,\nu(dz),
+$$
+
+where $\frac{\delta}{\delta m}$ is the linear functional derivative. For $Z \in C([0, T], \mathcal{S}_{-r})$, let $\mathcal{P}^*(Z)$ be the set of measures $Q$ on $\mathbb{R} \times \mathbb{R} \times \mathbb{R}^2 \times [0, T]$ such that (i) for all $t \in [0, T]$ and $\varphi \in C^\infty_c(\mathbb{R})$,
+
+$$
+\langle Z_t, \varphi \rangle = \int_0^t \langle Z_s, \bar{L}_{\bar{\mu}_s} \varphi \rangle\, ds + \int_{\mathbb{R} \times \mathbb{R} \times \mathbb{R}^2 \times [0, t]} \Bigl(\sigma z_1 + \bigl[\tau_1 z_1 + \tau_2 z_2\bigr]\, \partial_y \Phi\Bigr)(x, y, \bar{\mu}_s)\, \varphi'(x)\, Q(dx\,dy\,dz\,ds),
+$$
+
+(ii) $\int (z_1^2 + z_2^2)\, Q(dx\,dy\,dz\,ds) < \infty$, and (iii) $Q(dx\,dy\,dz\,ds) = \kappa(dz; x, y, s)\, \pi(dy; x, \bar{\mu}_s)\, \bar{\mu}_s(dx)\, ds$ for a stochastic kernel $\kappa$.
+
+**Theorem (Bezemek–Spiliopoulos multiscale MDP).** Assume (A1)–(A12) and (A′13) of Bezemek–Spiliopoulos (Sections 2–3): uniform ellipticity of the fast noise, $0 < \lambda_- \le \tau_1^2 + \tau_2^2 \le \lambda_+$, with $\tau_1, \tau_2$ having two bounded $y$-derivatives (A1); near-Ornstein–Uhlenbeck dissipativity of the fast drift (A2); centering, $\int_{\mathbb{R}} b(x, y, \mu)\, \pi(dy; x, \mu) = 0$ (A3); strong well-posedness of the particle system, of the slow–fast McKean–Vlasov system, and of the equation for $\bar{X}$ (A4); boundedness of $g$ and $\sigma$, linear growth of $b$ and $c$ in $y$, and joint continuity (A5); existence, regularity, and growth of the solutions of the Poisson equations, the doubled corrector included (A6)–(A8), (A11); Lipschitz continuity (A9); and regularity in the measure argument of the coefficients and of $\bar{\gamma}$, $\bar{D}$ (A10), (A12), (A′13). Then $(Z^N)_{N \ge 1}$ satisfies the large deviation principle in $C([0, T], \mathcal{S}_{-r})$ at speed $a(N)^{-2}$ with good rate function
+
+$$
+I_{\mathrm{MDP}}(Z) = \inf_{Q \in \mathcal{P}^*(Z)} \frac{1}{2} \int_{\mathbb{R} \times \mathbb{R} \times \mathbb{R}^2 \times [0, T]} (z_1^2 + z_2^2)\, Q(dx\,dy\,dz\,dt),
+$$
+
+with $\inf \emptyset = +\infty$ and $I_{\mathrm{MDP}}(Z) := +\infty$ for $Z \in C([0, T], \mathcal{S}_{-r}) \setminus C([0, T], \mathcal{S}_{-w})$ (Theorem 3.2). If in addition $\bar{D}(x, \mu) > 0$ for all $x \in \mathbb{R}$ and $\mu \in \mathcal{P}_2(\mathbb{R})$, then
+
+$$
+I_{\mathrm{MDP}}(Z) = \frac{1}{2} \int_0^T \sup_{\varphi} \frac{\langle \dot{Z}_t - \bar{L}^*_{\bar{\mu}_t} Z_t, \varphi \rangle^2}{\mathbb{E}\bigl[\bar{D}(\bar{X}_t, \bar{\mu}_t)\, |\varphi'(\bar{X}_t)|^2\bigr]}\, dt,
+$$
+
+the supremum over $\varphi \in C^\infty_c(\mathbb{R})$ with $\mathbb{E}[\bar{D}(\bar{X}_t, \bar{\mu}_t)|\varphi'(\bar{X}_t)|^2] \ne 0$, when $Z_0 = 0$, $Z$ is absolutely continuous in the sense of Dawson–Gärtner (Definition 4.1 of the source), and $Z \in C([0, T], \mathcal{S}_{-w})$, and $I_{\mathrm{MDP}}(Z) = +\infty$ otherwise; here $\dot{Z}$ is the time derivative of $Z$ in the sense of distributions and $\bar{L}^*_\nu : \mathcal{S}_{-w} \to \mathcal{S}_{-(w+2)}$ is the adjoint of $\bar{L}_\nu$ (Proposition 4.3, Equation (39)).
+
+## Depends on
+
+- [Large deviation principle for weakly interacting multiscale particle systems](multiscale-ldp-for-weakly-interacting-particle-systems.md)
+- [Large deviation principle at speed $a_N$](../../large-deviation-principle/satisfies-ldpat-speed.md)
+
+## Proof depends on
+
+- [Large deviation principle for weakly interacting multiscale particle systems](multiscale-ldp-for-weakly-interacting-particle-systems.md)
+- [Large deviation principle at speed $a_N$](../../large-deviation-principle/satisfies-ldpat-speed.md)
+
+## Expansion
+
+Decompose the Bezemek–Spiliopoulos multiscale MDP into four concrete modules:
+1. **Weighted dual Sobolev topology $\mathcal{S}_{-r}$:** formalize the Hilbert–Schmidt embeddings $\mathcal{S}_{-7} \hookrightarrow \mathcal{S}_{-m} \hookrightarrow \mathcal{S}_{-w} \hookrightarrow \mathcal{S}_{-r}$ needed because signed measures are not completely metrizable in weak convergence (Section 2).
+2. **Doubled-corrector Poisson equations with Lions measure derivatives:** establish existence, polynomial growth in $y$, and regularity in $(x, \mu)$ of the auxiliary Poisson equations including $\partial_\mu \Phi$ (Section 6 and Appendix 3).
+3. **Controlled coupling to auxiliary i.i.d. slow–fast McKean–Vlasov SDEs:** prove tightness of $Z^N$ in $C([0, T], \mathcal{S}_{-r})$ under $a(N)\sqrt{N}\delta(N)^\rho \to \lambda \in (0, \infty]$ via coupling to an intermediate i.i.d. slow–fast McKean–Vlasov system (Section 7).
+4. **Laplace lower/upper bounds and negative-Sobolev equivalence:** prove Theorems 3.1–3.2 via the weak-convergence method and establish the Dawson–Gärtner negative-Sobolev representation in Section 4, Proposition 4.3.
+
+## Sources
+
+- Z. W. Bezemek and K. Spiliopoulos, *Moderate deviations for fully coupled multiscale weakly interacting particle systems*, Stoch. Partial Differ. Equ. Anal. Comput. 12 (2024), 1265–1373, Section 1, Theorem 3.1, Theorem 3.2, and Section 4 (Proposition 4.3), [Springer](https://doi.org/10.1007/s40072-023-00301-0), [NSF PAR](https://par.nsf.gov/servlets/purl/10621349).

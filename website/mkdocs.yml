@@ -1,6 +1,6 @@
 site_name: "ATLAS"
 
-# `autoform render` writes this directory from blueprint/. The vault stays the
+# `autoform render` writes this directory from graph/. The vault stays the
 # source of truth; everything here is regenerated. MkDocs reads these two paths,
 # like the hooks and custom_dir below, relative to this file: both directories
 # are at the repository's root.
@@ -16,7 +16,7 @@ hooks:
   # and every page loses the indentation the theme writes.
   - hooks/trim_pages.py
   # Each card's folder page shows the card, and every address the card move
-  # ledger retired keeps leading to its page (docs/cards.md#reading), with the
+  # ledger retired keeps leading to its page (docs/graph/cards.md#reading), with the
   # ledger check's receipt of the commit being built. Without card data of that
   # commit, it shows no card but still keeps those addresses.
   - hooks/card_pages.py
@@ -27,10 +27,10 @@ hooks:
 theme:
   name: material
   custom_dir: theme
-  # `autoform render` writes this mark into the site source on every build, so
-  # it is always present and never has to be committed to the project.
+  # `autoform render` writes the header mark into the site source on every
+  # build. The tab icon is ATLAS's own, served from theme/assets/.
   logo: assets/autoform.svg
-  favicon: assets/autoform.svg
+  favicon: assets/favicon.svg
   font:
     text: Plus Jakarta Sans
     code: JetBrains Mono

@@ -96,14 +96,7 @@ lemma tfh_twoFold_hall_root {V : Type*} [DecidableEq V] (T : Finset V)
   set t : ι → Finset V := fun p => p.elim rootEnds (fun q => armEnds q.1.1 q.2) with ht
   have hHall : ∀ s : Finset ι, s.card ≤ (s.biUnion t).card := by
     intro s
-    rw [Finset.card_biUnion]
-    · calc s.card = ∑ _p ∈ s, 1 := by rw [Finset.sum_const, smul_eq_mul, mul_one]
-        _ ≤ ∑ p ∈ s, (t p).card := by
-            apply Finset.sum_le_sum
-            intro p _
-            cases p with
-            | none => exact Finset.Nonempty.card_pos hrne
-            | some q => exact Finset.Nonempty.card_pos (hne q.1.1 q.1.2 q.2)
+    apply Finset.card_le_card_biUnion
     · intro p _ q _ hpq
       cases p with
       | none =>
@@ -119,6 +112,10 @@ lemma tfh_twoFold_hall_root {V : Type*} [DecidableEq V] (T : Finset V)
           apply hpq
           rw [Prod.mk.injEq] at hcontra
           exact congrArg some (Prod.ext (Subtype.ext hcontra.1) hcontra.2)
+    · intro p _
+      cases p with
+      | none => exact hrne
+      | some q => exact hne q.1.1 q.1.2 q.2
   obtain ⟨f, hinj, hmem⟩ :=
     (Finset.all_card_le_biUnion_card_iff_exists_injective t).mp hHall
   refine ⟨f none, fun x i => if hx : x ∈ T then f (some (⟨x, hx⟩, i)) else x, ?_, ?_, ?_, ?_⟩

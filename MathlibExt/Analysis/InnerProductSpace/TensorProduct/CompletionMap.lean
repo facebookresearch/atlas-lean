@@ -102,6 +102,14 @@ theorem norm_mapLCompletion_le (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F
   simpa only [mapLCompletion_coe, Completion.norm_coe] using
     (mapL f g).le_of_opNorm_le (norm_mapL_le f g) u
 
+/-- Let `𝕜` be an RCLike field, let `E₁` and `F₁` be inner product spaces over `𝕜`, and let
+`G` be a normed space over `𝕜`. Two continuous `𝕜`-linear maps from
+`Completion (E₁ ⊗[𝕜] F₁)` to `G` are equal if they agree on the image of every
+`u : E₁ ⊗[𝕜] F₁` under the canonical inclusion into the completion. -/
+private theorem ext_completion_coe {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+    {A B : Completion (E₁ ⊗[𝕜] F₁) →L[𝕜] G} (h : ∀ u : E₁ ⊗[𝕜] F₁, A u = B u) : A = B :=
+  ContinuousLinearMap.coeFn_injective (Completion.ext A.continuous B.continuous h)
+
 variable (𝕜 E₁ F₁) in
 /-- **Identity maps on the tensor completion.**
 
@@ -111,11 +119,9 @@ completion. Then mapLCompletion id_E id_F=id_(E⊗̂F).
 @[simp]
 theorem mapLCompletion_id_id :
     mapLCompletion (ContinuousLinearMap.id 𝕜 E₁) (ContinuousLinearMap.id 𝕜 F₁) =
-      ContinuousLinearMap.id 𝕜 (Completion (E₁ ⊗[𝕜] F₁)) := by
-  ext z
-  refine Completion.induction_on z (isClosed_eq (by fun_prop) (by fun_prop)) ?_
-  intro u
-  simp only [mapLCompletion_coe, mapL_id_id, ContinuousLinearMap.id_apply]
+      ContinuousLinearMap.id 𝕜 (Completion (E₁ ⊗[𝕜] F₁)) :=
+  ext_completion_coe fun u => by
+    simp only [mapLCompletion_coe, mapL_id_id, ContinuousLinearMap.id_apply]
 
 /-- **Zero in the first completed operator tensor factor.**
 
@@ -126,12 +132,10 @@ to f(x)⊗g(y). For g:F₁→F₂, mapLCompletion (0:E₁→E₂) g=0.
 -/
 @[simp]
 theorem mapLCompletion_zero_left (g : F₁ →L[𝕜] F₂) :
-    mapLCompletion (0 : E₁ →L[𝕜] E₂) g = 0 := by
-  ext z
-  refine Completion.induction_on z (isClosed_eq (by fun_prop) (by fun_prop)) ?_
-  intro u
-  simp only [mapLCompletion_coe, mapL_zero_left, zero_apply,
-    Completion.coe_zero]
+    mapLCompletion (0 : E₁ →L[𝕜] E₂) g = 0 :=
+  ext_completion_coe fun u => by
+    simp only [mapLCompletion_coe, mapL_zero_left, zero_apply,
+      Completion.coe_zero]
 
 /-- **Zero in the second completed operator tensor factor.**
 
@@ -142,12 +146,10 @@ to f(x)⊗g(y). For f:E₁→E₂, mapLCompletion f (0:F₁→F₂)=0.
 -/
 @[simp]
 theorem mapLCompletion_zero_right (f : E₁ →L[𝕜] E₂) :
-    mapLCompletion f (0 : F₁ →L[𝕜] F₂) = 0 := by
-  ext z
-  refine Completion.induction_on z (isClosed_eq (by fun_prop) (by fun_prop)) ?_
-  intro u
-  simp only [mapLCompletion_coe, mapL_zero_right, zero_apply,
-    Completion.coe_zero]
+    mapLCompletion f (0 : F₁ →L[𝕜] F₂) = 0 :=
+  ext_completion_coe fun u => by
+    simp only [mapLCompletion_coe, mapL_zero_right, zero_apply,
+      Completion.coe_zero]
 
 /-- **Additivity in the first completed operator tensor factor.**
 
@@ -157,12 +159,10 @@ For bounded 𝕜-linear f:E₁→E₂ and g:F₁→F₂, write f⊗̂g for the c
 to f(x)⊗g(y). For bounded f₁,f₂:E₁→E₂, (f₁+f₂)⊗̂g=f₁⊗̂g+f₂⊗̂g.
 -/
 theorem mapLCompletion_add_left (f₁ f₂ : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
-    mapLCompletion (f₁ + f₂) g = mapLCompletion f₁ g + mapLCompletion f₂ g := by
-  ext z
-  refine Completion.induction_on z (isClosed_eq (by fun_prop) (by fun_prop)) ?_
-  intro u
-  simp only [mapLCompletion_coe, mapL_add_left, add_apply,
-    Completion.coe_add]
+    mapLCompletion (f₁ + f₂) g = mapLCompletion f₁ g + mapLCompletion f₂ g :=
+  ext_completion_coe fun u => by
+    simp only [mapLCompletion_coe, mapL_add_left, add_apply,
+      Completion.coe_add]
 
 /-- **Additivity in the second completed operator tensor factor.**
 
@@ -172,12 +172,10 @@ For bounded 𝕜-linear f:E₁→E₂ and g:F₁→F₂, write f⊗̂g for the c
 to f(x)⊗g(y). For bounded g₁,g₂:F₁→F₂, f⊗̂(g₁+g₂)=f⊗̂g₁+f⊗̂g₂.
 -/
 theorem mapLCompletion_add_right (f : E₁ →L[𝕜] E₂) (g₁ g₂ : F₁ →L[𝕜] F₂) :
-    mapLCompletion f (g₁ + g₂) = mapLCompletion f g₁ + mapLCompletion f g₂ := by
-  ext z
-  refine Completion.induction_on z (isClosed_eq (by fun_prop) (by fun_prop)) ?_
-  intro u
-  simp only [mapLCompletion_coe, mapL_add_right, add_apply,
-    Completion.coe_add]
+    mapLCompletion f (g₁ + g₂) = mapLCompletion f g₁ + mapLCompletion f g₂ :=
+  ext_completion_coe fun u => by
+    simp only [mapLCompletion_coe, mapL_add_right, add_apply,
+      Completion.coe_add]
 
 /-- **Scalar linearity in the first completed operator tensor factor.**
 
@@ -187,16 +185,9 @@ For bounded 𝕜-linear f:E₁→E₂ and g:F₁→F₂, write f⊗̂g for the c
 to f(x)⊗g(y). For c∈𝕜, (c•f)⊗̂g=c•(f⊗̂g).
 -/
 theorem mapLCompletion_smul_left (c : 𝕜) (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
-    mapLCompletion (c • f) g = c • mapLCompletion f g := by
-  change (mapL (c • f) g).completion = c • (mapL f g).completion
-  rw [mapL_smul_left]
-  apply ContinuousLinearMap.coeFn_injective
-  funext z
-  change Completion.map (fun u : E₁ ⊗[𝕜] F₁ => c • mapL f g u) z =
-    c • Completion.map (mapL f g) z
-  rw [Completion.smul_def]
-  exact (congr_fun (Completion.map_comp
-    (uniformContinuous_const_smul c) (mapL f g).uniformContinuous) z).symm
+    mapLCompletion (c • f) g = c • mapLCompletion f g :=
+  ext_completion_coe fun u => by
+    simp only [mapLCompletion_coe, mapL_smul_left, smul_apply, Completion.coe_smul]
 
 /-- **Scalar linearity in the second completed operator tensor factor.**
 
@@ -206,16 +197,9 @@ For bounded 𝕜-linear f:E₁→E₂ and g:F₁→F₂, write f⊗̂g for the c
 to f(x)⊗g(y). For c∈𝕜, f⊗̂(c•g)=c•(f⊗̂g).
 -/
 theorem mapLCompletion_smul_right (c : 𝕜) (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
-    mapLCompletion f (c • g) = c • mapLCompletion f g := by
-  change (mapL f (c • g)).completion = c • (mapL f g).completion
-  rw [mapL_smul_right]
-  apply ContinuousLinearMap.coeFn_injective
-  funext z
-  change Completion.map (fun u : E₁ ⊗[𝕜] F₁ => c • mapL f g u) z =
-    c • Completion.map (mapL f g) z
-  rw [Completion.smul_def]
-  exact (congr_fun (Completion.map_comp
-    (uniformContinuous_const_smul c) (mapL f g).uniformContinuous) z).symm
+    mapLCompletion f (c • g) = c • mapLCompletion f g :=
+  ext_completion_coe fun u => by
+    simp only [mapLCompletion_coe, mapL_smul_right, smul_apply, Completion.coe_smul]
 
 section Composition
 
@@ -231,11 +215,9 @@ For bounded linear maps f₁:E₁→E₂, f₂:E₂→E₃, g₁:F₁→F₂ and
 theorem mapLCompletion_comp (f₂ : E₂ →L[𝕜] E₃) (f₁ : E₁ →L[𝕜] E₂)
     (g₂ : F₂ →L[𝕜] F₃) (g₁ : F₁ →L[𝕜] F₂) :
     mapLCompletion (f₂.comp f₁) (g₂.comp g₁) =
-      (mapLCompletion f₂ g₂).comp (mapLCompletion f₁ g₁) := by
-  ext z
-  refine Completion.induction_on z (isClosed_eq (by fun_prop) (by fun_prop)) ?_
-  intro u
-  simp only [mapLCompletion_coe, mapL_comp, ContinuousLinearMap.comp_apply]
+      (mapLCompletion f₂ g₂).comp (mapLCompletion f₁ g₁) :=
+  ext_completion_coe fun u => by
+    simp only [mapLCompletion_coe, mapL_comp, ContinuousLinearMap.comp_apply]
 
 end Composition
 

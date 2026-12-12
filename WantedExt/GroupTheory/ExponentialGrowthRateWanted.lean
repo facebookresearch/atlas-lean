@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.GroupGrowthGenerators
 public import MathlibExt.GroupTheory.GrowthComparison
-public import WantedExt.GroupTheory.JustInfiniteIntermediateGrowthBranchKourovka15Problem17Wanted
+public import MathlibExt.GroupTheory.GeneratorsGrowthRate
 
 @[expose] public section
 
