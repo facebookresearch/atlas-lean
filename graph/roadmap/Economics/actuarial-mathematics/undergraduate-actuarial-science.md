@@ -14,7 +14,7 @@ For a contract still in force, the insurer's [prospective reserve](multiple-stat
 
 ## 3. Change the denominator: from one life to a book of policies
 
-Read [earned exposure and observed claim ratios](earned-exposure-and-claim-ratios.md), then work the [capstone: reconciling a portfolio's loss cost](pooled-frequency-severity-and-loss-cost.md). A frequency in claims per policy-year is not a probability: one policy can produce several claims. Observe the coverage time, count and loss amounts on a consistent basis. Use a statistical model only when the question changes from **what happened** to **what should we expect**.
+Read [earned exposure and observed claim ratios](claim-frequency-severity-and-loss-cost/earned-exposure-and-claim-ratios.md), then work the [capstone: reconciling a portfolio's loss cost](claim-frequency-severity-and-loss-cost/pooled-frequency-severity-and-loss-cost.md). A frequency in claims per policy-year is not a probability: one policy can produce several claims. Observe the coverage time, count and loss amounts on a consistent basis. Use a statistical model only when the question changes from **what happened** to **what should we expect**.
 
 The [compound-sum moments](variance-of-a-compound-sum.md) describe a *random* aggregate: under the page's independent count and i.i.d. severity assumptions with finite second moments, variation comes both from how many claims arrive and from their sizes. Those assumptions are unnecessary for the historical reconciliation. The [stop-loss transform](capped-loss-layers/stop-loss-transform.md) asks a different question about the same aggregate: how much is expected above a retention? Frequency and mean severity alone do not give the tail.
 
