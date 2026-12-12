@@ -218,8 +218,12 @@ private instance unbounded_augmentation_isIso {Y : C} (R : InjectiveResolution Y
   dsimp only [unbounded, Functor.comp_map]
   infer_instance
 
-/-- First cohomology of an unbounded right derived Hom functor on Y[0] is Ext¹_C(X,Y).
-The supplied injective resolution is K-injective, so its unbounded unit computes this reader. -/
+/-- Let `C` be an abelian category with enough injectives in which every cochain complex admits
+a quasi-isomorphism to a K-injective complex (`hC`), and let `RF` be a right derived functor of
+`(homFunctor X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along
+`DerivedCategory.Qh` for quasi-isomorphisms, with unit `α`, where `homFunctor X` is the Hom
+functor Hom_C(X,-) with values in abelian groups. For an injective resolution `R` of `Y`, this
+is an isomorphism from the first cohomology of `RF` at Y[0] to Ext¹_C(X,Y). -/
 def unboundedIso {Y : C} (R : InjectiveResolution Y) :
     H.obj ((unbounded RF).obj (single Y)) ≅ AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) := by
   letI := unbounded_model_unit_isIso X hC RF α R
@@ -316,9 +320,11 @@ private theorem termwise_single_one_eq_zero (X Y : C)
   change e.hom.hom x = e.hom.hom 0
   rw [hv, map_zero]
 
-/-- If Ext¹_C(X,Y) has a nonzero class, the termwise-to-bounded unit at Y[0]
-is not invertible. Its source has zero first cohomology, while its target has the
-specified nonzero Ext class. -/
+/-- Let `C` be an abelian category with enough injectives, let `R` be an injective resolution
+of `Y`, and let `e` be a nonzero class in Ext¹_C(X,Y). Then the component at Y[0] of the unit
+`(homFunctor X).rightDerivedFunctorPlusUnit`, which goes from the termwise image of Y[0] under
+the Hom functor Hom_C(X,-) to the bounded-below right derived functor of Hom_C(X,-) at Y[0],
+is not invertible. -/
 theorem not_isIso_boundedUnit_of_ext_one_ne_zero (X : C) {Y : C}
     (R : InjectiveResolution Y) (e : Abelian.Ext.{v} X Y 1) (he : e ≠ 0) :
     ¬ IsIso ((homFunctor X).rightDerivedFunctorPlusUnit.app (single Y)) := by

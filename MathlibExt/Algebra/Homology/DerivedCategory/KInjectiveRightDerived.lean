@@ -85,9 +85,10 @@ private theorem pointwiseAtKInjective
     (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).Q _]
   exact ⟨_, colimitOfDiagramTerminal (terminalKInjectiveIndex _ I) _⟩
 
-/-- If every cochain complex admits a quasi-isomorphism to a K-injective complex,
-every functor on the homotopy category has a pointwise right derived functor with
-respect to quasi-isomorphisms. -/
+/-- Let `C` be an abelian category. If every `ℤ`-indexed cochain complex in `C` admits a
+quasi-isomorphism to a K-injective complex, then every functor from the homotopy category of
+`ℤ`-indexed cochain complexes in `C` has a pointwise right derived functor with respect to
+quasi-isomorphisms. -/
 theorem hasPointwiseRightDerivedFunctor_of_exists_kInjective_resolutions
     {C : Type uC} [Category.{vC} C] [Abelian C]
     {H : Type uH} [Category.{vH} H]
@@ -104,9 +105,11 @@ theorem hasPointwiseRightDerivedFunctor_of_exists_kInjective_resolutions
     (by rwa [HomotopyCategory.quotient_map_mem_quasiIso_iff])]
   exact pointwiseAtKInjective F I
 
-/-- For a functor with pointwise right derivation, its universal unit is invertible
-at a K-injective complex. That complex is a terminal computing index for the
-pointwise Kan extension. -/
+/-- Let `C` be an abelian category, and let `F` be a functor from the homotopy category of
+`ℤ`-indexed cochain complexes in `C` that has a pointwise right derived functor with respect to
+quasi-isomorphisms. If `L` is a localization functor for quasi-isomorphisms and `RF` is a right
+derived functor of `F` along `L` with unit `α`, then the component of `α` at the image in the
+homotopy category of any K-injective cochain complex is invertible. -/
 theorem isIso_rightDerivedUnit_app_of_isKInjective
     {C : Type uC} [Category.{vC} C] [Abelian C]
     {D : Type uD} [Category.{vD} D] {H : Type uH} [Category.{vH} H]

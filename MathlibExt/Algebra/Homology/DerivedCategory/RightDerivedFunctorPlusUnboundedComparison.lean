@@ -144,10 +144,13 @@ private theorem isKInjective_bounded_injective (I : HomotopyCategory.Plus C)
   letI : CochainComplex.IsStrictlyGE I.obj.as n := hn
   exact CochainComplex.isKInjective_of_injective I.obj.as n
 
-/-- If every cochain complex in C admits a quasi-isomorphism to a K-injective
-complex (`hC`), restricting the unbounded right derived functor `RF` gives a right
-derived functor on bounded-below complexes. Bounded-below complexes of injectives
-are K-injective. -/
+/-- Let `C` have enough injectives. If every cochain complex in `C` admits a quasi-isomorphism
+to a K-injective complex (`hC`), and `RF` is a right derived functor of
+`F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`, then `DerivedCategory.Plus.ι ⋙ RF`, with the unit
+`F.rightDerivedFunctorRestrictionUnit RF α`, is a right derived functor of the restriction of
+`F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` to the bounded-below homotopy
+category, along `DerivedCategory.Plus.Qh` and with respect to quasi-isomorphisms. -/
 theorem rightDerivedFunctorRestriction_isRightDerivedFunctor
     (hC : ∀ K : CochainComplex C ℤ, ∃ (I : CochainComplex C ℤ) (q : K ⟶ I),
       I.IsKInjective ∧ QuasiIso q)
@@ -171,10 +174,12 @@ theorem rightDerivedFunctorRestriction_isRightDerivedFunctor
     T.isIso_rightDerivedUnit_app_of_isKInjective DerivedCategory.Qh RF α K.obj.as
   simpa only [rightDerivedFunctorRestrictionUnit_app] using h
 
-/-- If every cochain complex in C admits a quasi-isomorphism to a K-injective
-complex (`hC`), `F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι` and
-`DerivedCategory.Plus.ι ⋙ RF` agree. Their universal units determine this natural
-isomorphism. -/
+/-- Let C have enough injectives. If every cochain complex in C admits a
+quasi-isomorphism to a K-injective complex (`hC`), and `RF` is a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along
+`DerivedCategory.Qh` for quasi-isomorphisms, with unit `α`, then
+`F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι` and `DerivedCategory.Plus.ι ⋙ RF`
+are naturally isomorphic. Their universal units determine this natural isomorphism. -/
 def rightDerivedFunctorPlusUnboundedIso
     (hC : ∀ K : CochainComplex C ℤ, ∃ (I : CochainComplex C ℤ) (q : K ⟶ I),
       I.IsKInjective ∧ QuasiIso q)
@@ -266,8 +271,12 @@ theorem rightDerivedFunctorPlusUnboundedIso_hom_unique
     F.rightDerivedFunctorPlusInclusionUnit (HomotopyCategory.Plus.quasiIso C) _ γ _
     (hγ.trans (F.rightDerivedFunctorPlusUnboundedIso_unit hC RF α).symm)
 
-/-- Every integer-degree homology of the bounded model agrees naturally with the
-homology of the unbounded right-derived model. -/
+/-- Let `C` have enough injectives. If every cochain complex in `C` admits a quasi-isomorphism
+to a K-injective complex (`hC`), and `RF` is a right derived functor of
+`F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`, then for every integer `n` the degree-`n` homology of
+`F.rightDerivedFunctorPlus` is naturally isomorphic to the degree-`n` homology of
+`DerivedCategory.Plus.ι ⋙ RF`. -/
 def rightDerivedFunctorPlusUnboundedHomologyIso (n : ℤ) :
     F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D n ≅
       DerivedCategory.Plus.ι ⋙ RF ⋙ DerivedCategory.homologyFunctor D n :=
