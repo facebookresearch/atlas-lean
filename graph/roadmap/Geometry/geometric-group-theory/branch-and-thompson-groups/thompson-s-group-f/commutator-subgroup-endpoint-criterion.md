@@ -4,7 +4,7 @@ Let $f$ be an element of Thompson's group $F$ in its piecewise-linear action on 
 
 Sources:
 
-- As stated in Gili Golan Polak, *The Generation Problem in Thompson Group F*, [§2.5, first paragraph, p. 14, using the closed support defined in §2.4 on the same page](https://arxiv.org/pdf/1608.02572v2#page=14).
+- As stated in Gili Golan Polak, *The Generation Problem in Thompson Group F*, [§2.5, first paragraph, p. 14, using the closed support defined in §2.4 on the same page](https://arxiv.org/pdf/1608.02572v1#page=14).
 - As stated in José Burillo, *Introduction to Thompson's group F* (2016 notes), §3.2, Theorem 3.2.2, p. 41.
 - As stated in James M. Belk, *Thompson's Group F* (Cornell PhD thesis, 2004), §1.4, Corollary 1.4.3, p. 15.
 
