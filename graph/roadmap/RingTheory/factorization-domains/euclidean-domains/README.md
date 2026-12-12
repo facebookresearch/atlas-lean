@@ -19,6 +19,10 @@ into irreducibles are unique up to order and unit factors.
 - [The greatest common divisor generates the two-element ideal](gcd-generates-pair.md)
 - [Bézout’s identity for a greatest common divisor](bezout.md)
 
+## Decompositions in matrix rings
+
+- [Nil-clean matrix rings over a principal ideal domain](nil-clean-matrices-over-a-pid.md)
+
 ## Primes and factorization
 
 - [When irreducible elements are exactly the primes](prime-and-irreducible.md)
