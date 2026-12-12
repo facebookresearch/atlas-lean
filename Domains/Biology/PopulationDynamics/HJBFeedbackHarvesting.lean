@@ -34,7 +34,8 @@ HJB expression is the profit `pqex - c₁e - c₂e²` minus `δV`, plus the gene
 `(f(x)x - qex)Vₓ + σ²x²Vₓₓ/2`. The expression uses Lean's total spatial derivative,
 which is zero where the corresponding derivative does not exist.
 
-Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
+Sources: The ATLAS page “HJB feedback harvesting effort under multiplicative environmental noise”
+cites Pramanik and Johora, §2.4,
 (7), <https://doi.org/10.3390/joi1010004>. -/
 noncomputable def hjbIntegrand (V : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (p q c₁ c₂ σ δ t x e : ℝ) : ℝ :=
   p * q * e * x - c₁ * e - c₂ * e ^ 2 - δ * V t x +
@@ -46,7 +47,8 @@ noncomputable def hjbIntegrand (V : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (p q 
 `Vₓ` is the total spatial derivative and division by zero is totalized to zero. The
 maximization result requires `c₂ > 0`.
 
-Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
+Sources: The ATLAS page “HJB feedback harvesting effort under multiplicative environmental noise”
+cites Pramanik and Johora, §2.4,
 (9), <https://doi.org/10.3390/joi1010004>. -/
 noncomputable def feedbackEffort (V : ℝ → ℝ → ℝ) (p q c₁ c₂ : ℝ) {u : ℝ} (hu : 0 ≤ u)
     (t x : ℝ) : Icc 0 u :=
@@ -57,7 +59,8 @@ quadratic cost `c₂ > 0` and cap `u ≥ 0`, put `a = pqx - c₁ - qx Vₓ(t,x)`
 stock derivative. Effort is zero for `a ≤ 0`, equals `a/(2c₂)` for `0 < a < 2c₂u`, and is
 `u` otherwise. In particular the upper threshold itself gives saturated effort.
 
-Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
+Sources: The ATLAS page “HJB feedback harvesting effort under multiplicative environmental noise”
+cites Pramanik and Johora, §2.4,
 (9), <https://doi.org/10.3390/joi1010004>. -/
 theorem feedbackEffort_eq_cases (V : ℝ → ℝ → ℝ) (p q c₁ t x : ℝ) {c₂ u : ℝ}
     (hc : 0 < c₂) (hu : 0 ≤ u) :
@@ -89,7 +92,8 @@ if and only if it equals the feedback effort: the projection of `(pqx - c₁ - q
 This pointwise algebraic characterization uses the total spatial derivative, and needs no
 sign assumptions on the coefficients other than `c₂` and the cap.
 
-Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
+Sources: The ATLAS page “HJB feedback harvesting effort under multiplicative environmental noise”
+cites Pramanik and Johora, §2.4,
 (7)–(9), <https://doi.org/10.3390/joi1010004>. -/
 theorem isMaxOn_iff_eq_feedback (V : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (p q c₁ σ δ t x : ℝ)
     {c₂ u e : ℝ} (hc : 0 < c₂) (hu : 0 ≤ u) (he : e ∈ Icc 0 u) :
@@ -119,7 +123,8 @@ is equivalent to `-vt = f(x)x vx + σ²x² vxx/2 - δV + h(pqx - c₁ - qx vx)`.
 is zero if `a ≤ 0`, is `a²/(4c₂)` if `0 < a < 2c₂u`, and is `au - c₂u²` otherwise.
 This is a pointwise equivalence, not an existence claim for a solution of either PDE.
 
-Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
+Sources: The ATLAS page “HJB feedback harvesting effort under multiplicative environmental noise”
+cites Pramanik and Johora, §2.4,
 (7) and (10), <https://doi.org/10.3390/joi1010004>. -/
 theorem hjb_iff_reduced {V : ℝ → ℝ → ℝ} (f : ℝ → ℝ) (p q c₁ σ δ : ℝ)
     {c₂ u t x vt vx vxx : ℝ} (hc : 0 < c₂) (hu : 0 ≤ u)

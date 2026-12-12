@@ -31,8 +31,9 @@ open Set
 projection of `a / (2c)` onto `[l,u]`. Every `e ∈ [l,u]` different from `k` satisfies
 `ae - ce² < ak - ck²`. This also allows a singleton interval.
 
-Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
-<https://doi.org/10.3390/joi1010004>; the arbitrary lower endpoint and field are derived here. -/
+Sources: The ATLAS page “HJB feedback harvesting effort under multiplicative environmental noise”
+cites Pramanik and Johora, §2.4, <https://doi.org/10.3390/joi1010004>, for the real harvesting model.
+The arbitrary lower endpoint and ordered-field result are derived here. -/
 theorem lt_at_projIcc {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {a c l u e : K} (hc : 0 < c) (hlu : l ≤ u) (he : e ∈ Icc l u)
     (hne : e ≠ (projIcc l u hlu (a / (2 * c)) : K)) :
@@ -68,8 +69,9 @@ theorem lt_at_projIcc {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing
 if `a ≤ 0`, is `a²/(4c)` if `0 < a < 2cu`, and is `au - cu²` otherwise. It gives the
 maximum of `ae - ce²` on `[0,u]` when `c > 0` and `u ≥ 0`.
 
-Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
-constrained Hamiltonian before (10), <https://doi.org/10.3390/joi1010004>. -/
+Sources: The ATLAS harvesting page cites Pramanik and Johora, §2.4, for the constrained
+Hamiltonian before (10), <https://doi.org/10.3390/joi1010004>. The ordered-field version is
+derived here. -/
 def boundedValue {K : Type*} [Field K] [LinearOrder K] (a c u : K) : K :=
   if a ≤ 0 then 0 else if a < 2 * c * u then a ^ 2 / (4 * c) else a * u - c * u ^ 2
 
@@ -99,8 +101,9 @@ private theorem eval_projIcc {K : Type*} [Field K] [LinearOrder K] [IsStrictOrde
 `[0,u]` under `e ↦ ae - ce²` has greatest element `boundedValue a c u`: zero if `a ≤ 0`,
 `a²/(4c)` if `0 < a < 2cu`, and `au - cu²` in the remaining saturation regime.
 
-Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
-constrained Hamiltonian before (10), <https://doi.org/10.3390/joi1010004>. -/
+Sources: The ATLAS harvesting page cites Pramanik and Johora, §2.4, for the constrained
+Hamiltonian before (10), <https://doi.org/10.3390/joi1010004>. The ordered-field version is
+derived here. -/
 theorem isGreatest_image {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {a c u : K} (hc : 0 < c) (hu : 0 ≤ u) :
     IsGreatest ((fun e ↦ a * e - c * e ^ 2) '' Icc 0 u) (boundedValue a c u) := by
