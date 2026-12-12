@@ -1,6 +1,6 @@
 # Dickson polynomials
 
-A kind fixes the initial constant of a Dickson sequence; a ring element fixes the coefficient in its recurrence. At parameter one the first kind turns addition of an inverse pair into addition of their powers. Composition in this family multiplies indices. The Chebyshev rescaling formulas below use an inverse of two; the composition and prime-characteristic identities do not.
+A kind fixes the initial constant of a Dickson sequence; a ring element fixes the coefficient in its recurrence. At parameter one the first kind turns addition of an inverse pair into addition of their powers. At parameter one, composing first-kind polynomials multiplies their indices. The Chebyshev rescaling formulas below use an inverse of two; the composition and prime-characteristic identities do not.
 
 ## The family over a ring
 
@@ -15,6 +15,13 @@ A kind fixes the initial constant of a Dickson sequence; a ring element fixes th
 - [Rescaling the second-kind Chebyshev polynomial gives the second-kind Dickson polynomial](second-kind-rescaling.md)
 - [Composition multiplies the indices at parameter one](composition.md)
 - [The first-kind Dickson polynomial of prime index in matching characteristic](prime-characteristic.md)
+
+## Applications over fields
+
+- [The value set of a first-kind Dickson polynomial at parameter one](image-at-parameter-one.md)
+- [When a first-kind Dickson polynomial permutes a finite field](permutation-criterion.md)
+- [Frobenius powers from multiplying a Dickson index](frobenius-multiples-of-the-index.md)
+- [Paired Chebyshev factorizations from Dickson rescaling](paired-chebyshev-factorizations.md)
 
 ## Related articles
 
