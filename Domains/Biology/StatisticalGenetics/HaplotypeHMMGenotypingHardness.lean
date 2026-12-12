@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.Sequence.BinaryPrefix
+public import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 public import CSLibExt.MachineLearning.Sequence.CliqueWord
 public import CSLibExt.MachineLearning.Sequence.ForwardBackward
 public import Mathlib.Logic.Equiv.Fin.Basic
@@ -115,7 +116,7 @@ private theorem readMass_eq {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : �
     encodeWord]
   ring_nf
   simp only [Fin.isValue, one_div]
-  rw [← Finset.mul_sum]
+  rw [← Finset.sum_mul]
   ring
 
 /-- **Multilocus genotype posterior for the two-marker-read instance.** Start the two
@@ -351,6 +352,52 @@ theorem sitePosterior_le_call {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (F
     (r : ℕ → Fin 3 → ℝ) (t k : ℕ) (d : Fin 3) :
     sitePosterior M N r t k d ≤ sitePosterior M N r t k (posteriorCall M N r t k) := by
   simp only [sitePosterior_eq_tables, posteriorCall]
-  exact le_argmaxFin _ d
+  exact le_argmaxFin (fun i : Fin 3 =>
+    tableEvidence M N (restrictSite r t i) t k / tableEvidence M N r t k) d
+
+open Cslib.Complexity.Karp
+
+/-- **Posterior threshold in the graph-parameterized subfamily.** Parse the standard unary
+threshold and vertex count and one bit per unordered pair. For positive vertex count those
+bits specify the fair-emission neighbors, hence the identical parental clique models. Accept
+if a genotype reaches the threshold numerator divided by the model normalizer. Malformed
+strings are rejected; for the empty graph the only accepted threshold numerator is zero.
+This is a compact encoding of the constructed subfamily, not a general HMM table encoding.
+
+Sources: Duitama et al., Theorem 1 and Corollary 2, https://doi.org/10.1186/1471-2105-12-S1-S53;
+Lyngsø and Pedersen, https://doi.org/10.1016/S0022-0000(02)00009-0; encoding derived here. -/
+noncomputable def encodedGenotypeThreshold : Cslib.Complexity.DecisionProblem := by
+  classical
+  exact kgDec fun n k => match n with
+    | 0 => fun _ => k = 0
+    | t + 1 => fun G => ∃ g, (k : ℝ) / normalizer G ≤ genotypePosterior (cliqueHMM G) t g
+
+/-- **NP-hardness of the graph-parameterized genotype threshold language.** Every binary
+language in NP has a polynomial-time many-one reduction to the identical-parent genotype
+decision problem encoded by a unary threshold numerator, unary vertex count, and a symmetric
+fair-emission mask stored by unordered pairs. Malformed strings reject; with no vertices the
+threshold is attainable exactly for numerator zero. The identity on these parameter strings
+preserves the answer to CLIQUE. This does not assert a time bound for expanding a compact
+parameter string into a different serialization of full rational tables.
+
+Sources: Duitama et al., Corollary 2, https://doi.org/10.1186/1471-2105-12-S1-S53; Karp,
+Reducibility among combinatorial problems (1972); the compact encoding is derived here. -/
+theorem encodedGenotypeThreshold_npHard : Cslib.Complexity.NPHard encodedGenotypeThreshold := by
+  classical
+  have eqn : encodedGenotypeThreshold = cliqueDec := by
+    unfold encodedGenotypeThreshold cliqueDec
+    apply congrArg kgDec
+    funext n k G
+    apply propext
+    cases n with
+    | zero =>
+      constructor
+      · rintro rfl; exact ⟨∅, by simp⟩
+      · rintro ⟨s, hs⟩
+        have he : s = ∅ := Finset.eq_empty_of_forall_notMem fun v => Fin.elim0 v
+        simpa [he] using hs.2.symm
+    | succ t => exact (clique_iff_posterior G k).symm
+  rw [eqn]
+  exact cliqueDec_npHard
 
 end Domains.Biology.StatisticalGenetics.HaplotypeGenotyping
