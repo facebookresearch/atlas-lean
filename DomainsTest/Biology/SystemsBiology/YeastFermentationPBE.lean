@@ -26,8 +26,15 @@ example (q : Parameters) (T N S m : ℝ) : q.growth 0 T N S 0 m = 0 ∧
 -- At positive concentrations the two growth rates are distinct, and ethanol inhibits production.
 example (q : Parameters) :
     let k : Ioi (0 : ℝ) := ⟨1, zero_lt_one⟩
-    let r := { q with mu := (2, 0), alcohol := (1, 0), inhibition := (1, 5),
-      kN := k, kS₁ := k, kO := k, kS := k, epsilon := k }
+    let r := { q with
+      mu := (2, 0)
+      alcohol := (1, 0)
+      inhibition := (1, 5)
+      kN := k
+      kS₁ := k
+      kO := k
+      kS := k
+      epsilon := k }
     r.growth r.epsilon 3 1 1 1 4 = 9 ∧ r.growth 0 3 1 1 1 4 = 3 ∧
       r.ethanolRate 3 1 2 4 = 3 ∧ r.ethanolRate 3 1 0 4 = 6 := by
   norm_num [Parameters.growth, Parameters.ethanolRate, mmRate]
