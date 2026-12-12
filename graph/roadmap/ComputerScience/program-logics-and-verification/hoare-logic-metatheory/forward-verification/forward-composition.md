@@ -12,6 +12,8 @@ $$
 
 Written as formulas, as in the source, the union is a disjunction and $P\cap B$ is $B\land P$. Choice takes a **union** of possible outputs, not the conjunction of backward proof obligations: for example, over integer stores and from any nonempty $P$, `(x := 1) ∪ (x := 2)` reaches stores with $x=1$ and stores with $x=2$, although the two images are disjoint. A false test discards its path; there is no separate assertion-failure outcome in this relational model.
 
+*Formalization note.* The declaration states the three forward rules for arbitrary relations on an arbitrary type of states; it does not state the example over integer stores with (x := 1) ∪ (x := 2), or the remark that a false test discards its path with no separate failure outcome.
+
 ## Expansion
 
 Statement prerequisites:
