@@ -8,10 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.EarthScience.WaterEquivalentDepth
 
-/-! # Measuring surface balance at a stake -/
+import Mathlib.Tactic.Ring
+
+/-!
+# Measuring surface balance at a stake
+
+The point surface balance over one interval and its one-material stake estimate from the change
+in stake-top-to-surface distance, converted to water equivalent.
+-/
 
 namespace WantedExt.EarthScience
 
@@ -39,13 +45,16 @@ https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=
 https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=31
 USGS, *Gulkana Glacier, 1996 balance year*, table 7, p. 15.
 https://pubs.usgs.gov/wri/wri034095/pdf/wrir.03-4095.pdf#page=25 -/
-public def_wanted pointSurfaceBalance
+@[expose] public noncomputable def pointSurfaceBalance
     (c a ρ zTop z₀ z₁ d₀ d₁ : ℝ)
     (hc : 0 ≤ c) (ha : a ≤ 0) (hρ : 0 < ρ)
     (hd₀ : d₀ = zTop - z₀) (hd₁ : d₁ = zTop - z₁) :
     {balance : ℝ × ℝ //
       balance.1 = c + a ∧
         balance.2 = (ρ / waterDensity) * (d₀ - d₁) ∧
-        balance.2 = waterEquivalentDepth (some (d₀ - d₁, ρ))}
+        balance.2 = waterEquivalentDepth (some (d₀ - d₁, ρ))} :=
+  ⟨(c + a, (ρ / waterDensity) * (d₀ - d₁)), rfl, rfl, by
+    change ρ / waterDensity * (d₀ - d₁) = ρ * (d₀ - d₁) / waterDensity
+    ring⟩
 
 end WantedExt.EarthScience
