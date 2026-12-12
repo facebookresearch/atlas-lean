@@ -36,9 +36,9 @@ namespace WantedExt.AlgebraicGeometry.FlatDescent
 
 /-- **Fpqc descent of affine and quasi-affine morphisms.** Let `f : X ⟶ Y` be a morphism of
 schemes and let `𝒰` be an fpqc covering of `Y`: a family of flat morphisms
-`𝒰.f i : 𝒰.X i ⟶ Y` such that every affine open of `Y` is covered by the images of finitely
-many quasi-compact opens of the `𝒰.X i`. Write `f_i : X ×_Y 𝒰.X i ⟶ 𝒰.X i` for the base
-change of `f` along `𝒰.f i`. Then
+`𝒰.f i : 𝒰.X i ⟶ Y` such that every affine open of `Y` is the union of the images of
+quasi-compact opens of finitely many of the `𝒰.X i`. Write `f_i : X ×_Y 𝒰.X i ⟶ 𝒰.X i` for
+the base change of `f` along `𝒰.f i`. Then
 
 1. `f` is affine if and only if every `f_i` is affine, and
 2. `f` is quasi-affine if and only if every `f_i` is quasi-affine.
