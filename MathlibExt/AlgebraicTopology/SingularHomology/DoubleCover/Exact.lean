@@ -56,20 +56,17 @@ theorem projection_shortExact : (ShortComplex.kernelSequence (projectChains V p)
     (ModuleCat.epi_iff_surjective _).mpr (c.project_surj V n)
   exact ShortComplex.kernelSequence_shortExact _
 
-include c in
 private lemma incl_inj (n : ℕ) : Function.Injective ((inclusion V p).f n) :=
-  (ModuleCat.mono_iff_injective _).mp
-    (((shortExact_iff_degreewise_shortExact _).mp (c.projection_shortExact V) n).mono_f)
+  (ModuleCat.mono_iff_injective _).mp inferInstance
 
 private lemma incl_pr (n : ℕ) (z : (signed V p).X n) :
     (projectChains V p).f n ((inclusion V p).f n z) = 0 :=
   ConcreteCategory.congr_hom (congr_hom (kernel.condition (projectChains V p)) n) z
 
 private lemma swap_proj : c.swapChains V ≫ projectChains V p = projectChains V p := by
-  apply HomologicalComplex.Hom.ext; funext n; apply SSet.chainComplex_hom_ext; intro t
-  change _ ≫ ((c.swapChains V).f n ≫ (projectChains V p).f n) = _
-  rw [← Category.assoc, SSet.ι_chainComplexMap_f, SSet.ι_chainComplexMap_f,
-    SSet.ι_chainComplexMap_f]; exact congrArg _ (c.project_mate t)
+  let F := (AlgebraicTopology.singularChainComplexFunctor.{u} (ModuleCat.{u} R)).obj V
+  have h : c.exchangeMap ≫ p = p := by ext x; exact deck.proj_smul c.swap x
+  exact (F.map_comp _ _).symm.trans (congrArg F.map h)
 
 /-- **Taking the signed difference of the two sheets.** For the deck exchange $\tau$ of
 a double cover, $z-\tau z$ projects to zero. The difference therefore defines a chain map
@@ -88,7 +85,7 @@ lemma difference_apply (n : ℕ) (z : (chains V E).X n) :
 
 private lemma diff_zero (n : ℕ) (z : (chains V E).X n) :
     (c.difference V).f n z = 0 ↔ (c.swapChains V).f n z = z := by
-  rw [← (c.incl_inj V n).eq_iff, difference_apply, map_zero, sub_eq_zero, eq_comm]
+  rw [← (incl_inj (p := p) V n).eq_iff, difference_apply, map_zero, sub_eq_zero, eq_comm]
 
 private lemma lift_diff : c.invariantLift V ≫ c.difference V = 0 := by
   apply HomologicalComplex.Hom.ext; funext n
@@ -102,7 +99,7 @@ private lemma diff_surj (n : ℕ) : Function.Surjective ((c.difference V).f n) :
   let y := (inclusion V p).f n z
   let e := c.paired V n
   let x := e.symm ((e y).1, 0)
-  refine ⟨x, c.incl_inj V n (e.injective ?_)⟩
+  refine ⟨x, incl_inj (p := p) V n (e.injective ?_)⟩
   rw [c.difference_apply, map_sub, c.paired_swap]
   change e x - (e x).swap = e y
   have hx : e x = ((e y).1, 0) := e.apply_symm_apply _
@@ -127,7 +124,7 @@ theorem difference_shortExact : (c.differenceSequence V).ShortExact := by
   · exact (c.invariants V n).1
   · exact c.diff_surj V n
 
-/-- **Signed relations on integral lifts.** Impose on upstairs chains the relations
+/-- **Signed relations on lifted chains.** Impose on upstairs chains the relations
 $z+\tau z=0$, so that reversing the sheet negates a coefficient. The resulting quotient
 complex is canonically isomorphic to the anti-invariant subcomplex. The isomorphism sends
 the class of $z$ to the difference $z-\tau z$; it works without inverting two.
@@ -156,7 +153,7 @@ lemma signQuotientIso_π : cokernel.π (𝟙 (chains V E) + c.swapChains V) ≫
 
 lemma difference_swap (n : ℕ) (z : (chains V E).X n) :
     (c.difference V).f n ((c.swapChains V).f n z) = -(c.difference V).f n z := by
-  apply c.incl_inj V n
+  apply incl_inj (p := p) V n
   rw [difference_apply, map_neg, difference_apply, neg_sub]
   congr 1; apply (c.paired V n).injective; rw [paired_swap, paired_swap, Prod.swap_swap]
 
@@ -189,7 +186,7 @@ def signedCoordinate (n : ℕ) : (signed V p).X n ≃ₗ[R] (chains V X).X n :=
   let f := (LinearMap.fst R _ _).comp (e.toLinearMap.comp ((inclusion V p).f n).hom)
   LinearEquiv.ofBijective f ⟨by
     intro x y h
-    apply c.incl_inj V n; apply e.injective; refine Prod.ext h ?_
+    apply incl_inj (p := p) V n; apply e.injective; refine Prod.ext h ?_
     exact (c.pair_signed V n x).trans ((congrArg Neg.neg h).trans (c.pair_signed V n y).symm), by
     intro a
     let z := e.symm (a, 0)

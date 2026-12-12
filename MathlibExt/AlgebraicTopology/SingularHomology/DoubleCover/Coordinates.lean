@@ -92,13 +92,16 @@ private lemma lift_project (n : ℕ) : c.liftMap V n ≫ (projectChains V p).f n
   rw [← Category.assoc, i_lift, i_project, pr_chosen, Category.comp_id]
 
 private lemma swap_swap_f (n : ℕ) : (c.swapChains V).f n ≫ (c.swapChains V).f n = 𝟙 _ := by
-  apply SSet.chainComplex_hom_ext; intro t
-  rw [← Category.assoc, i_swap, i_swap, mate_mate, Category.comp_id]
+  let F := (AlgebraicTopology.singularChainComplexFunctor.{u} (ModuleCat.{u} R)).obj V
+  have h : c.exchangeMap ≫ c.exchangeMap = 𝟙 _ := by ext x; exact c.swap_swap x
+  exact HomologicalComplex.congr_hom ((F.map_comp _ _).symm.trans ((congrArg F.map h).trans
+    (F.map_id _))) n
 
 private lemma swap_project (n : ℕ) : (c.swapChains V).f n ≫ (projectChains V p).f n =
     (projectChains V p).f n := by
-  apply SSet.chainComplex_hom_ext; intro t
-  rw [← Category.assoc, i_swap, i_project, i_project, project_mate]
+  let F := (AlgebraicTopology.singularChainComplexFunctor.{u} (ModuleCat.{u} R)).obj V
+  have h : c.exchangeMap ≫ p = p := by ext x; exact deck.proj_smul c.swap x
+  exact HomologicalComplex.congr_hom ((F.map_comp _ _).symm.trans (congrArg F.map h)) n
 
 private lemma rebuild (n : ℕ) : c.readMap V n ≫ c.liftMap V n +
     (c.swapChains V).f n ≫ c.readMap V n ≫ c.liftMap V n ≫ (c.swapChains V).f n = 𝟙 _ := by

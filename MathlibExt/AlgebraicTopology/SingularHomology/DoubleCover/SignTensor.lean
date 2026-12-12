@@ -14,10 +14,11 @@ import Mathlib.Data.Int.Order.Units
 import MathlibExt.Algebra.Homology.CyclicModuleHomology
 
 /-!
-# Tensoring the singular chains of a double cover with the integral sign line
+# Tensoring the singular chains of a double cover with the sign line
 
-The coefficient tensor is the coinvariant tensor: on an upstairs chain tensored with an
-integer, the nontrivial group element exchanges sheets and negates that integer.
+For a commutative ring $R$ and an $R$-module $V$, form the coinvariants of
+$C_*(E;V)\otimes_R R_{\rm sign}$. On a pure tensor the nonidentity element of
+$\mathbb Z^\times$ exchanges the sheets of the chain and negates the scalar on the sign line.
 
 ## References
 
@@ -59,14 +60,15 @@ private abbrev quotientMap (n : ℕ) := Coinvariants.mk (c.diagonal V n)
 abbrev pureClass (n : ℕ) (z : (chains V E).X n) (a : R) : c.signTerm V n :=
   Coinvariants.mk (c.diagonal V n) (z ⊗ₜ[R] a)
 
-/-- **A lifted simplex with a signed coefficient.** Tensor upstairs singular chains with
-the integer sign line and pass to coinvariants for the simultaneous action. Sending $z$ to
-the class of $z\otimes 1$ maps ordinary upstairs chains onto this group; replacing $z$ by
-its sheet exchange negates its image.
+/-- **A lifted simplex with a signed coefficient.**
+Let $E\to X$ be a double cover, $R$ a commutative ring and $V$ an $R$-module. A chain
+$z\in C_n(E;V)$ maps to $[z\otimes 1]$ in the coinvariants of
+$C_n(E;V)\otimes_R R_{\rm sign}$. This map is surjective. The sheet exchange acts on the
+sign line by $a\mapsto-a$, so exchanging $z$ negates its class.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for the sign coefficient
-and the quotient of singular chains. The scalar extension of the sign line is derived here. -/
+author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for the integral calculation
+$R=V=\mathbb Z$. The statement with general $R$ and $V$ is derived here. -/
 def signClass (n : ℕ) : (chains V E).X n →ₗ[R] c.signTerm V n :=
   c.quotientMap V n ∘ₗ (TensorProduct.rid R _).symm.toLinearMap
 
@@ -117,17 +119,18 @@ private lemma comparison_bijective (n : ℕ) : Function.Bijective (c.comparison 
   · intro y; obtain ⟨z, rfl⟩ := c.difference_surjective V n y
     exact ⟨_, c.comparison_class V n z⟩
 
-private def tensorBoundary (i j : ℕ) : (c.diagonal V i).IntertwiningMap (c.diagonal V j) where
-  toLinearMap := TensorProduct.map ((chains V E).d i j).hom LinearMap.id
-  isIntertwining' g := by
-    rcases Int.units_eq_one_or g with rfl | rfl
-    · rw [map_one, map_one]; rfl
-    · apply TensorProduct.ext; apply LinearMap.ext; intro z; apply LinearMap.ext; intro a
-      change TensorProduct.map _ _ (c.diagonal V i (-1) (z ⊗ₜ[R] a)) = _
-      rw [generator_action, TensorProduct.map_tmul]
-      change _ = c.diagonal V j (-1) (((chains V E).d i j z) ⊗ₜ[R] a)
-      rw [generator_action]
-      exact congrArg (· ⊗ₜ[R] (-a)) (ConcreteCategory.congr_hom ((c.swapChains V).comm i j) z)
+private def tensorBoundary (i j : ℕ) : (c.diagonal V i).IntertwiningMap (c.diagonal V j) :=
+  let d : (c.deckAction V i).IntertwiningMap (c.deckAction V j) := {
+    toLinearMap := ((chains V E).d i j).hom
+    isIntertwining' g := by
+      rcases Int.units_eq_one_or g with rfl | rfl
+      · rw [map_one, map_one]; rfl
+      · apply LinearMap.ext; intro z
+        change ((chains V E).d i j).hom ((c.deckAction V i (-1)) z) =
+          (c.deckAction V j (-1)) (((chains V E).d i j).hom z)
+        simp only [deckAction, MonoidHom.coe_mk, OneHom.coe_mk, neg_units_ne_self, ↓reduceIte]
+        exact ConcreteCategory.congr_hom ((c.swapChains V).comm i j) z }
+  d.rTensor (signLine R)
 
 def bd (i j : ℕ) : ModuleCat.of R (c.signTerm V i) ⟶ ModuleCat.of R (c.signTerm V j) :=
   ModuleCat.ofHom (Coinvariants.map _ _ (c.tensorBoundary V i j))
@@ -137,16 +140,15 @@ private lemma bd_class (i j : ℕ) (z : (chains V E).X i) :
   rw [signClass_tmul, signClass_tmul]
   apply Coinvariants.map_mk
 
-/-- **Sign coefficients as a complex of tensor coinvariants.** For a double cover $E\to X$,
-tensor its upstairs singular chains with the integral sign representation of the sheet group.
-Take coinvariants of the diagonal action: the nonidentity element applies the deck exchange
-to the chain and negates the integer. The boundary on a class $[z\otimes a]$ is
-$[\partial z\otimes a]$. This complex imposes the sign relations before taking homology.
+/-- **Sign coefficients as a complex of tensor coinvariants.**
+Let $E\to X$ be a double cover, $R$ a commutative ring and $V$ an $R$-module. Tensor
+$C_*(E;V)$ over $R$ with the sign line $R_{\rm sign}$ and take coinvariants. The nonidentity
+sheet element acts by exchanging the chain and negating $a\in R$ on the sign line. The
+boundary sends $[z\otimes a]$ to $[\partial z\otimes a]$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for integral singular
-chains tensoring with the sign module over the double-cover group. Extension of the sign line
-to a commutative coefficient ring is derived here. -/
+author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for the integral calculation
+$R=V=\mathbb Z$. The statement with general $R$ and $V$ is derived here. -/
 @[expose]
 def signComplex : ChainComplex (ModuleCat.{u} R) ℕ where
   X n := ModuleCat.of R (c.signTerm V n)
@@ -161,14 +163,21 @@ def signComplex : ChainComplex (ModuleCat.{u} R) ℕ where
       ConcreteCategory.congr_hom ((chains V E).d_comp_d i j k) z
     rw [bd_class, bd_class, h, map_zero])
 
-/-- **The sign tensor complex is the anti-invariant complex.** For a double cover, sending
-$[z\otimes a]$ to $a(z-\tau z)$ identifies the complex of singular chains with the integer
-sign line with the anti-invariant subcomplex of ordinary chains upstairs. This is a chain
-isomorphism, so the induced map identifies their homology in every degree.
+theorem signComplex_d_pureClass (i j : ℕ) (z : (chains V E).X i) (a : R) :
+    (c.signComplex V).d i j (c.pureClass V i z a) = c.pureClass V j ((chains V E).d i j z) a :=
+  by
+    change Coinvariants.map _ _ _ (Coinvariants.mk _ _) = Coinvariants.mk _ _
+    rw [Coinvariants.map_mk]; rfl
+
+/-- **The sign tensor complex is the anti-invariant complex.**
+For a double cover $E\to X$ with sheet exchange $\tau$, let $R$ be a commutative ring and
+$V$ an $R$-module. The coinvariants of $C_*(E;V)\otimes_R R_{\rm sign}$ are isomorphic as a
+chain complex to the anti-invariant subcomplex of $C_*(E;V)$. The isomorphism sends
+$[z\otimes a]$ to $a(z-\tau z)$, where $a\in R$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for integral chains.
-The assertion over a commutative coefficient ring is derived here. -/
+author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for the integral calculation
+$R=V=\mathbb Z$. The statement with general $R$ and $V$ is derived here. -/
 def signIso : c.signComplex V ≅ signed V p := HomologicalComplex.Hom.isoOfComponents
   (fun n => (LinearEquiv.ofBijective (c.comparison V n) (c.comparison_bijective V n)).toModuleIso)
   (fun i j _ => ModuleCat.hom_ext (LinearMap.ext fun x => by
@@ -198,26 +207,28 @@ private lemma signSequence_exact : (c.signSequence V).ShortExact := by
     simp
   · change 𝟙 _ ≫ projectChains V p = projectChains V p ≫ 𝟙 _; simp
 
-/-- **Connecting homomorphism to sign homology.** For a double covering $p:E\to X$, the
-projection on ordinary singular chains gives a connecting map from $H_{n+1}(X)$ to
-$H_n(X;\mathbb Z_{\rm sign})$, using tensor coinvariants on lifted singular chains for the
-sign coefficients. The anti-invariant inclusion sends its image to zero upstairs.
+/-- **Connecting homomorphism to sign homology.**
+For a double cover $E\to X$, a commutative ring $R$ and an $R$-module $V$, the covering
+projection gives a connecting map from $H_{n+1}(X;V)$ to the degree-$n$ homology of the
+coinvariants of $C_*(E;V)\otimes_R R_{\rm sign}$. Its image maps to zero in $H_n(E;V)$
+under the signed-difference inclusion.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for integral coefficients.
-The scalar extension of the sign line and coefficient module is derived here. -/
+author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for the integral calculation
+$R=V=\mathbb Z$. The statement with general $R$ and $V$ is derived here. -/
 def connecting (n : ℕ) : (chains V X).homology (n + 1) ⟶ (c.signComplex V).homology n :=
   (c.signSequence_exact V).δ (n + 1) n rfl
 
-/-- **The double-cover homology sequence with sign coefficients.** For a two-sheeted cover
-$E\to X$, with integral sign coefficients given by its sheet exchange, the consecutive
-maps from $H_{n+1}(E)$ to $H_{n+1}(X)$ to $H_n(X;\mathbb Z_{\rm sign})$ to $H_n(E)$ to
-$H_n(X)$ are exact at all three interior groups. Both ordinary maps are induced by the
-covering projection. The map out of sign homology is induced by taking signed differences.
+/-- **The double-cover homology sequence with sign coefficients.**
+Let $E\to X$ be a double cover, $R$ a commutative ring and $V$ an $R$-module. Write $S_*$
+for the coinvariants of $C_*(E;V)\otimes_R R_{\rm sign}$ under simultaneous sheet exchange
+and negation on the sign line. The sequence from $H_{n+1}(E;V)$ to $H_{n+1}(X;V)$ to
+$H_n(S_*)$ to $H_n(E;V)$ to $H_n(X;V)$ is exact at the three interior groups. The outside
+maps are induced by the covering projection; the map out of $H_n(S_*)$ takes signed differences.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.H, Example 3H.3, printed p. 330, for ordinary integral singular
-chains. The assertion for modules with the scalar-extended sign line is derived here. -/
+author's online edition, §3.H, Example 3H.3, printed p. 330, for the integral calculation
+$R=V=\mathbb Z$. The statement with general $R$ and $V$ is derived here. -/
 theorem sign_homology_exact (n : ℕ) :
     Function.Exact (homologyMap (projectChains V p) (n + 1)) (c.connecting V n) ∧
     Function.Exact (c.connecting V n) (homologyMap (c.signInclusion V) n) ∧
@@ -227,14 +238,16 @@ theorem sign_homology_exact (n : ℕ) :
     (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp (h.homology_exact₁ ..),
     (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp (h.homology_exact₂ n)⟩
 
-/-- **Reading the connecting class from the boundary of a lift.** Given an ordinary base
-cycle of degree $n+1$, lift its underlying chain to any upstairs chain. The boundary of
-that lift is the image of a unique sign cycle of degree $n$. The connecting map takes the
-base class to the class of that sign cycle, with the boundary sign unchanged.
+/-- **Reading the connecting class from the boundary of a lift.**
+For a double cover $E\to X$, fix an $R$-module $V$ over a commutative ring $R$. Lift a base
+cycle of degree $n+1$ with coefficients in $V$ to any chain in $C_{n+1}(E;V)$. Its boundary
+is the signed image of a unique degree-$n$ cycle in the coinvariants of
+$C_*(E;V)\otimes_R R_{\rm sign}$. The connecting map takes the base class to the class of
+this cycle, with unchanged boundary sign.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.H, Example 3H.3, printed p. 330, for the exact sequence. The
-representative formula with the sign tensor complex is derived here. -/
+author's online edition, §3.H, Example 3H.3, printed p. 330, for the exact sequence with
+$R=V=\mathbb Z$. The statement with general $R$ and $V$ is derived here. -/
 theorem connecting_lift (n : ℕ) (z : (chains V X).cycles (n + 1)) (x : (chains V E).X (n + 1))
     (hx : (projectChains V p).f (n + 1) x = (chains V X).iCycles (n + 1) z) :
     ∃! w : (c.signComplex V).cycles n,
@@ -255,15 +268,14 @@ theorem connecting_lift (n : ℕ) (z : (chains V X).cycles (n + 1)) (x : (chains
   exact (c.signComplex V).moduleCat_iCycles_injective n (hd.moduleCat_injective_f
     (hw'₂.1.trans hw'.symm))
 
-/-- **Signed homology is upstairs homology between two vanishing base groups.** If both
-ordinary base homology groups in degrees $n$ and $n+1$ are zero, the signed-difference
-map induces an isomorphism from sign homology in degree $n$ to the ordinary homology of
-the double cover in that degree.
+/-- **Signed homology is upstairs homology between two vanishing base groups.**
+Let $E\to X$ be a double cover and $V$ an $R$-module over a commutative ring $R$. If
+$H_n(X;V)$ and $H_{n+1}(X;V)$ both vanish, the signed-difference inclusion identifies the
+degree-$n$ homology of the coinvariants of $C_*(E;V)\otimes_R R_{\rm sign}$ with $H_n(E;V)$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.H, Example 3H.3, printed p. 330, for the application to the
-top degree of a closed connected nonorientable manifold. The vanishing criterion alone is
-derived here; no manifold orientability or dimension theorem is assumed in its proof. -/
+author's online edition, §3.H, Example 3H.3, printed p. 330, for the manifold application with
+$R=V=\mathbb Z$. The statement with general $R$ and $V$ is derived here. -/
 theorem isIso_signInclusion (n : ℕ) (hprev : IsZero ((chains V X).homology (n + 1)))
     (hnext : IsZero ((chains V X).homology n)) : IsIso (homologyMap (c.signInclusion V) n) := by
   let h := c.signSequence_exact V
