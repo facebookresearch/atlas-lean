@@ -11,12 +11,6 @@ module
 public import MathlibExt.Probability.HistoryMatchingNullspace
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import MathlibExt.LinearAlgebra.FlowsheetObservability
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.MeasureTheory.MeasurableSpace.Constructions
-import Mathlib.MeasureTheory.Measure.Map
 
 /-!
 # Tests for nullspace ambiguity in history matching
