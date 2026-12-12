@@ -2,19 +2,19 @@
 
 The hypothesis here is **power-saving Weak ETH**: there do not exist a real $0<\nu<1$, naturals $C,d$, and one finite deterministic multitape machine that correctly decides width-at-most-three CNFs on every $v$ variables, with a halting-time bound $2^{C v^{1-\nu}}(1+v+L)^d$ on each formula of encoded bit length $L$. Clauses and formulas are finite sets and the bit encoding uses unary variable count, sorted literal codes and sorted clauses with nested list framing. A literal at index $i$ with sign bit $b$ is encoded via $2i+b$. The decision machine has finite tape, alphabet and state sets, the input word on one tape and other tapes blank, and simultaneous local writes and unit head moves.
 
-For each fixed finite multitape machine whose choice set is finite and nonempty, suppose the choice at a step selects a deterministic local write/move or halt rule based only on scanned symbols and control. Use distinct bit, separator and blank symbols. Its two $n$-bit inputs are most-significant first, either separated on one tape with the standard blank initialization or inserted into two disjoint intervals of an input-independent length-dependent background configuration. The designated output interval on one tape can depend on length. A timely accepting run consumes up to $T$ transitions and uses a choice at the halting test; a schedule specifies $T+1$ choices. Its output is read on the designated interval, not necessarily blank outside it. The target is the lowest $n$ bits of the product in most-significant-first order.
+For each fixed finite multitape machine whose choice set is finite and nonempty, suppose the choice at a step selects a deterministic local write/move or halt rule based only on scanned symbols and control. Use distinct bit, separator and blank symbols. Its two $n$-bit inputs are most-significant first, either separated on one tape with the standard blank initialization or inserted into two disjoint intervals of an input-independent length-dependent background configuration. The designated output interval on one tape can depend on length. A timely accepting run consumes up to $T$ transitions and uses a choice at the halting test; a schedule specifies $T+1$ choices. Its output is read on the designated interval, not necessarily blank outside it: the run writes the $n$-bit output word $z$ when the $n$ cells of that interval hold the bit symbols of $z$ in order. The target is the lowest $n$ bits of the product in most-significant-first order.
 
 Assume power-saving Weak ETH. Fix one such machine with the following soundness condition: for every $n,T$, schedule, input pair and output word, if that schedule yields a timely accepting run writing that output, the output is the exact low product word. No approximation allowance is made on accepting outputs.
 
-There are a real $c>0$ and natural $n_0$ such that for every $n\ge n_0$ and deadline $T$, if the fraction of the $2^{2n}$ input pairs having **some** timely accepting schedule is at least $2^{-n/100}$, then $T\ge c n\sqrt{\log_2 n}$. The choice witness may depend on the input. The constants need not equal those in the randomized clause.
+There are a real $c>0$ and natural $n_0$ such that for every $n\ge n_0$ and deadline $T$, if the fraction of the $2^{2n}$ input pairs having **some** timely accepting schedule whose accepting configuration writes an $n$-bit output word on the designated interval is at least $2^{-n/100}$, then $T\ge c n\sqrt{\log_2 n}$. The choice witness may depend on the input. The constants need not equal those in the randomized clause.
 
 ## Depends on
 
-- The power-saving Weak ETH hypothesis and local tape/schedule semantics above.
+None.
 
 ## Proof depends on
 
-- [Successful low-product tape runs compress into small block relation networks](low-product-tape-runs-compress-to-relation-networks.md), in its second case: soundness supplies a unique output for each input pair that has a timely accepting schedule, which may depend on the pair.
+- [Successful low-product tape runs compress into small block relation networks](low-product-tape-runs-compress-to-relation-networks.md), in its second case: soundness supplies a unique output for each input pair that has such a schedule, which may depend on the pair.
 - [Weak ETH implies a size lower bound for block relation networks of the low product bits](weak-eth-relation-network-size-lower-bound.md)
 
 ## Proof outline

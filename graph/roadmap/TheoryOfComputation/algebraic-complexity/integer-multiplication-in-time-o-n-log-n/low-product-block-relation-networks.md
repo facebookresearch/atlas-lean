@@ -1,6 +1,6 @@
 # Block relation networks for the low product bits
 
-Fix positive integers $n$ and $b$ and write $m=\lceil n/b\rceil$. An $n$-bit word is read most significant bit first, at positions $0,\dots,n-1$; position $i$ lies in block $\lfloor (n-1-i)/b\rfloor$, so block $0$ holds the $b$ least significant bits and there are $m$ blocks. The *low product word* of two $n$-bit words $x,y$ is the word of the lowest $n$ bits of the product of the numbers they denote, most significant bit first.
+Fix a natural $n$ and a positive integer $b$ and write $m=\lceil n/b\rceil$. An $n$-bit word is read most significant bit first, at positions $0,\dots,n-1$; position $i$ lies in block $\lfloor (n-1-i)/b\rfloor$, so block $0$ holds the $b$ least significant bits and there are $m$ blocks. The *low product word* of two $n$-bit words $x,y$ is the word of the lowest $n$ bits of the product of the numbers they denote, most significant bit first.
 
 A *block relation network* $G$ for $(n,b)$ consists of a finite set $V$ of vertices, a finite set of directed edges, each with a source and a target in $V$ (loops allowed) and a width $w(e)\in\mathbb N$, and two injective maps $\mathrm{in},\mathrm{out}:\{0,\dots,m-1\}\to V$, the input and output terminals of the blocks. The degree of a vertex is the number of edges leaving it plus the number of edges entering it, so a loop counts twice. For a natural $D$, the network is *$D$-bounded* if every vertex has degree at most $D$ and every edge has width at most $Db$.
 
