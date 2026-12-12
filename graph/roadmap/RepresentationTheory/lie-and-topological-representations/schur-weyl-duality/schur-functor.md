@@ -1,14 +1,10 @@
 # The Schur functor attached to a symmetric-group representation
 
-Let $n$ be a nonnegative integer and $\pi$ a representation of $S_n$ over a field $k$. The **Schur functor** associated to $\pi$ is the functor from $k$-vector spaces to $k$-vector spaces given by
+Let $n$ be a nonnegative integer and $\pi$ a representation of $S_n$ over a field $k$. The **Schur functor** associated to $\pi$ is the functor from $k$-vector spaces to $k$-vector spaces given by $$V\longmapsto \operatorname{Hom}_{S_n}(\pi,V^{\otimes n}).$$ The Hom space consists of the $k$-linear maps intertwining the given action on $\pi$ with permutation of the tensor factors. A linear map $f : V \to W$ goes to the map $\operatorname{Hom}_{S_n}(\pi,V^{\otimes n}) \to \operatorname{Hom}_{S_n}(\pi,W^{\otimes n})$ given by $\varphi \mapsto f^{\otimes n} \circ \varphi$.
 
-$$
-V\longmapsto \operatorname{Hom}_{S_n}(\pi,V^{\otimes n}).
-$$
+## Expansion
 
-The Hom space consists of the $k$-linear maps intertwining the given action on $\pi$ with permutation of the tensor factors.
-
-## Depends on
+Statement prerequisites:
 
 - [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
