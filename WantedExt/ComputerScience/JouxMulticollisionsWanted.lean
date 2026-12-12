@@ -56,7 +56,8 @@ message `(b 0, …, b (t-1))`.
 Source: A. Joux, "Multicollisions in Iterated Hash Functions. Application to Cascaded
 Constructions", Advances in Cryptology (CRYPTO 2004), Lecture Notes in Computer Science 3152,
 Springer, 2004; D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version
-0.6, 2023. The sources' further claims are not stated here: that the `t` collisions are found
+0.6, 2023, Section 8.4.1 ("Joux's attack"). The sources' further claims are not stated
+here: that the `t` collisions are found
 by birthday searches costing `O(t * 2 ^ (n / 2))` compression evaluations for `n`-bit chaining
 values, and that a collision of the concatenation of two such hashes then costs
 `O(n * 2 ^ (n / 2))` evaluations. For the first, the cost of one search is
