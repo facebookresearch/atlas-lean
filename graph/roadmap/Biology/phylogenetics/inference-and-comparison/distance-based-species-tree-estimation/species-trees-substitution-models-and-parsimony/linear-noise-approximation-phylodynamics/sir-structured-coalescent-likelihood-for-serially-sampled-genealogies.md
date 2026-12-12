@@ -6,7 +6,7 @@ Under the structured-coalescent approximation for an SIR epidemic, a serially sa
 
 **Theorem.** Take a family of trajectories $S, I$ (counts) and rates $\beta, \gamma$ such that, for every $t \in [c_1, c_n]$, $S(t) + I(t) \le N$, $I(t) > 0$, $\beta(t) \ge 0$ and $\gamma(t) \ge 0$, and $S, I, \beta, \gamma$ are constant on each cell $[t_j, t_{j+1})$. For each $2 \le k \le n$, let $q_k$ be the [no-event survival](is-pure-death-survival.md) on $[c_{k-1}, c_k]$: $q_k$ is continuous there, $\lambda q_k$ is integrable, and $q_k(t) = 1 - \int_{c_{k-1}}^{t} \lambda(u) q_k(u)\, du$. Suppose the genealogy density is $C \prod_{k=2}^{n} \lambda(c_{k-1})\, q_k(c_k)$ (the [pure-death likelihood](pure-death-likelihood.md)) for one constant $C > 0$ that does not depend on the trajectory. Then:
 
-1. for every $t \in [c_1, c_n]$, $\lambda(t) = \binom{l(t)}{2}\, 2\beta(t) S(t)/I(t)$;
+1. for every $t \in [c_1, c_n]$, the infection and removal intensities at $(S(t), I(t))$ are $\beta(t)S(t)I(t)$ and $\gamma(t)I(t)$, and $\lambda(t) = \binom{l(t)}{2}\, 2\beta(t) S(t)/I(t)$;
 2. for one constant $C' > 0$ that does not depend on the trajectory,
 
     $$ \Pr(\mathbf{g} \mid X, \theta) = C' \prod_{k=2}^{n} \binom{l(c_{k-1})}{2}\frac{2\beta(c_{k-1})S(c_{k-1})}{I(c_{k-1})}\, \exp\Big(-\sum_{i=0}^{i_k - 1} \int_{\mathcal{I}_{i,k}} \binom{l_{i,k}}{2}\frac{2\beta(u)S(u)}{I(u)}\, du\Big) ; $$
