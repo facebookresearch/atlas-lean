@@ -93,8 +93,8 @@ every $k$-bit key $K$ and every $\ell$-bit input $x$.
 2. The PRP advantage against $E$ of a distinguisher $A$ with oracle access is
    $\lvert \Pr[A^{E_K} = 1] - \Pr[A^{\pi} = 1] \rvert$, for a uniform key $K$ and a uniformly
    random permutation $\pi$ of $\{0,1\}^\ell$. The distinguisher $A$ that queries its oracle $g$
-   once, at $0^\ell$, and returns $1$ exactly when $g(0^\ell) = 0^\ell$ has PRP advantage
-   $1 - 2^{-\ell}$ against $E$.
+   once, at the all-zero block $0^\ell$, and returns $1$ exactly when $g(0^\ell) = 0^\ell$ has PRP
+   advantage $1 - 2^{-\ell}$ against $E$.
 
 Source: derived here, for Example 4.15 of M. Bellare and P. Rogaway, *Introduction to Modern
 Cryptography*, May 11, 2005, as posted by P. Rogaway (the version read): Example 4.15 (p. 77),
