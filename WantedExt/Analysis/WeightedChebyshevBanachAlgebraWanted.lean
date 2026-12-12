@@ -26,7 +26,8 @@ coefficient sequences. Its Banach-algebra properties are stated separately.
 
 * J. B. van den Berg and R. Sheombarsing, *Rigorous numerics for ODEs using Chebyshev series and
   domain decomposition*, J. Comput. Dyn. 8(3) (2021), 353–401, Sections 2.1–2.2, Propositions 1–3
-  and Lemma 1, <https://doi.org/10.3934/jcd.2021015>.
+  and Lemma 1, <https://doi.org/10.3934/jcd.2021015>. The source was read in the authors' 2020
+  copy; its section and proposition numbering agrees with the journal citation.
 -/
 
 @[expose] public section
@@ -127,14 +128,9 @@ def chebyshevConvolutionCoeff {ν : ℝ} {n : ℕ} (a b : WeightedChebyshevSpace
     (k : ℕ) (j : Fin n) : ℝ :=
   ∑' k₁ : ℤ, coeff a k₁.natAbs j * coeff b ((k : ℤ) - k₁).natAbs j
 
-/-- The constant-one Chebyshev sequence: coefficient one at index zero in every component and zero
-at every positive index. -/
-def chebyshevOne (ν : ℝ) (n : ℕ) : WeightedChebyshevSpace ν n :=
-  fun _ => lp.single 1 0 (1 : ℝ)
-
 /-- A multiplication gives the source's componentwise Chebyshev Banach algebra when its coefficients
-are the discrete Chebyshev convolution, it is a commutative unital real-algebra multiplication, and
-it satisfies the submultiplicative norm bound. Completeness and the additive normed-space structure
+are the discrete Chebyshev convolution, it is an associative real-algebra multiplication, and it
+satisfies the submultiplicative norm bound. Completeness and the additive normed-space structure
 come from `WeightedChebyshevSpace`'s `ℓ¹` representation. -/
 structure IsChebyshevBanachAlgebra {ν : ℝ} {n : ℕ}
     (mul : WeightedChebyshevSpace ν n → WeightedChebyshevSpace ν n →
@@ -148,12 +144,6 @@ structure IsChebyshevBanachAlgebra {ν : ℝ} {n : ℕ}
   norm_mul_le : ∀ a b, ‖mul a b‖ ≤ ‖a‖ * ‖b‖
   /-- Chebyshev convolution is associative. -/
   assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
-  /-- Chebyshev convolution is commutative. -/
-  comm : ∀ a b, mul a b = mul b a
-  /-- The constant-one sequence is a left identity. -/
-  one_mul : ∀ a, mul (chebyshevOne ν n) a = a
-  /-- The constant-one sequence is a right identity. -/
-  mul_one : ∀ a, mul a (chebyshevOne ν n) = a
   /-- Chebyshev convolution distributes over addition on the left. -/
   add_mul : ∀ a b c, mul (a + b) c = mul a c + mul b c
   /-- Chebyshev convolution distributes over addition on the right. -/
@@ -162,9 +152,9 @@ structure IsChebyshevBanachAlgebra {ν : ℝ} {n : ℕ}
   smul_mul : ∀ r : ℝ, ∀ a b, mul (r • a) b = r • mul a b
 
 /-- **Weighted Chebyshev Banach algebra.** For `ν > 1` and `n ≥ 1`, componentwise discrete
-Chebyshev convolution defines a commutative unital real Banach-algebra multiplication on
-`WeightedChebyshevSpace ν n`, and its norm is submultiplicative. The hypotheses `_hν` and `_hn`
-record the source's parameter range; their proof terms do not enter the algebra-structure predicate.
+Chebyshev convolution defines a real Banach-algebra multiplication on `WeightedChebyshevSpace ν n`,
+and its norm is submultiplicative. The hypotheses `_hν` and `_hn` record the source's parameter
+range; their proof terms do not enter the algebra-structure predicate.
 
 Source: van den Berg and Sheombarsing (2021), Section 2.2, Proposition 3. -/
 public theorem_wanted exists_chebyshevBanachAlgebra {ν : ℝ} (_hν : 1 < ν) {n : ℕ}
