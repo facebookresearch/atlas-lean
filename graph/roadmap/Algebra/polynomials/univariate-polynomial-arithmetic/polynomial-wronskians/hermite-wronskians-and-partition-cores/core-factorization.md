@@ -29,6 +29,7 @@ Thus the order at the origin is exactly $|\kappa|$; in particular, an empty core
 
 - Bonneux–Dunning–Stevens, (3.1) and the staircase case in the proof of Theorem 3.1 (v1, pp. 8–9), for the domino-removal recurrence and the starting polynomial $x^{|\kappa|}$.
 - Equation (3.4) and the parity of the Hermite Wronskian (v1, p. 9): the recurrence at zero gives the lower bound on vanishing order, and the parity determines the form of the remaining powers of $x$.
+- [Generalized factorial matrices: decomposition, determinant and inverse](../../../../../LinearAlgebra/determinants-and-matrix-identities/generalized-factorial-matrices/pan-vandermonde-general.md), with step $1$ and nodes $n_i$, gives the signed Vandermonde leading coefficient before division in (1.1), so $\mathrm{He}_\lambda$ is monic of degree $|\lambda|$ as used in the proof of Theorem 3.1 (v1, p. 9).
 - [Number of standard Young tableaux](../../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count.md) and the [Hook length formula](../../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count-mul-prod-hook-length.md): the proof uses the predecessor sums in Young's lattice and the hook product identities (2.1), (2.8) to evaluate (3.5), giving the nonzero constant term (v1, pp. 5, 7, 9).
 
 ## Expansion
