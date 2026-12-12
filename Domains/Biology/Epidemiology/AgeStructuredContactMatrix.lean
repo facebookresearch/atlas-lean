@@ -20,8 +20,9 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 This module formalizes the age-structured SEIR model with a contact matrix and its
 next-generation matrix. Age group `i` has population `Nᵢ`, relative susceptibility `σᵢ`, contact
 rates `cᵢⱼ` with group `j` and expected infectious duration `Dᵢ`; exposed individuals become
-infectious at rate `ν`, and `q` is the transmissibility. With `Sᵢ`, `Eᵢ`, `Iᵢ` susceptible, exposed
-and infectious individuals and the force of infection `λᵢ = q σᵢ ∑ j, cᵢⱼ Iⱼ / Nⱼ`, the model is
+infectious at a common rate `ν`, and `q` is the transmissibility. With `Sᵢ`, `Eᵢ`, `Iᵢ`
+susceptible, exposed and infectious individuals and the force of infection
+`λᵢ = q σᵢ ∑ j, cᵢⱼ Iⱼ / Nⱼ`, the model is
 
   `Sᵢ' = -λᵢ Sᵢ`,   `Eᵢ' = λᵢ Sᵢ - ν Eᵢ`,   `Iᵢ' = ν Eᵢ - Iᵢ / Dᵢ`.
 
@@ -161,7 +162,7 @@ end SpectralRadius
 
 /-- **An age-structured SEIR contact model.** Its data are, for a type `ι` of age groups, the
 population `Nᵢ`, contact rates `cᵢⱼ`, relative susceptibilities `σᵢ`, expected infectious
-durations `Dᵢ`, and the rate `ν` at which exposed individuals become infectious. -/
+durations `Dᵢ`, and the common rate `ν` at which exposed individuals become infectious. -/
 structure Model (ι : Type*) where
   /-- Population size `Nᵢ` of age group `i`. -/
   population : ι → ℝ
@@ -205,7 +206,8 @@ noncomputable def Model.forceOfInfection [Fintype ι] (q : ℝ) (I : ι → ℝ)
 `x (Sum.inl (Sum.inl i))`, `x (Sum.inl (Sum.inr i))` and `x (Sum.inr i)` are the exposed,
 infectious and susceptible numbers `Eᵢ`, `Iᵢ` and `Sᵢ` of group `i`, with the force of infection
 `λᵢ = q σᵢ ∑ j, cᵢⱼ Iⱼ / Nⱼ` (`forceOfInfection`), the field is `Eᵢ' = λᵢ Sᵢ - ν Eᵢ`,
-`Iᵢ' = ν Eᵢ - Iᵢ / Dᵢ` and `Sᵢ' = -λᵢ Sᵢ`. -/
+`Iᵢ' = ν Eᵢ - Iᵢ / Dᵢ` and `Sᵢ' = -λᵢ Sᵢ`. The recovered compartment is omitted because it does
+not feed back into these equations. -/
 noncomputable def Model.field [Fintype ι] (q : ℝ) (x : (ι ⊕ ι) ⊕ ι → ℝ) :
     (ι ⊕ ι) ⊕ ι → ℝ :=
   Sum.elim
@@ -337,7 +339,9 @@ lemma Model.nextGenerationMatrix_apply (q : ℝ) (i j : ι) :
       (m.population i / m.population j) * m.infectiousDuration j := rfl
 
 /-- Under contact reciprocity (`Nᵢ cᵢⱼ = Nⱼ cⱼᵢ`) and nonzero populations,
-`Kᵢⱼ = q σᵢ cⱼᵢ Dⱼ`: a group-`j` infective meets group `i` at rate `cⱼᵢ`. -/
+`Kᵢⱼ = q σᵢ cⱼᵢ Dⱼ`: a group-`j` infective meets group `i` at rate `cⱼᵢ`. With
+`q σᵢ = τ` and `Dⱼ = 1 / g`, this is the next-generation entry
+`Mᵢⱼ = (τ / g) cⱼᵢ` of Eames et al. (2012), Methods, “Dynamic Disease Model”. -/
 lemma Model.nextGenerationMatrix_eq_of_reciprocal (hN : ∀ i, m.population i ≠ 0)
     (hrec : m.IsReciprocal) (q : ℝ) (i j : ι) :
     m.nextGenerationMatrix q i j =
@@ -373,6 +377,19 @@ lemma Model.nextGenerationMatrix_smul (q : ℝ) :
   ext i j
   simp [Model.nextGenerationMatrix]
   ring
+
+/-- **Pre-existing immunity scales the susceptible rows.** If every population `Nᵢ` is nonzero,
+then replacing susceptibility `σᵢ` by `σᵢ (1 - πᵢ)` for an immune fraction `πᵢ` gives the same
+next-generation matrix as multiplying row `i` by `(1 - πᵢ) Nᵢ / Nᵢ`. -/
+lemma Model.nextGenerationMatrix_preexistingImmunity [Fintype ι] [DecidableEq ι]
+    (hN : ∀ i, m.population i ≠ 0) (q : ℝ) (π : ι → ℝ) :
+    diagonal (fun i => (1 - π i) * m.population i / m.population i) *
+        m.nextGenerationMatrix q =
+      ({ m with susceptibility := fun i => m.susceptibility i * (1 - π i) }).nextGenerationMatrix
+        q := by
+  ext i j
+  simp only [diagonal_mul, Model.nextGenerationMatrix]
+  field_simp [hN i]
 
 /-- If every group has susceptibility `σ` and infectious duration `D`, and every population `Nᵢ`
 is nonzero, then `K = diag(N) (q σ D C) diag(N)⁻¹`; hence `K` is similar to the scalar multiple
@@ -416,9 +433,7 @@ lemma Model.infectionRate_eq_diagonal_mul [Fintype ι] [DecidableEq ι]
 
 /-- **Susceptible numbers scale the rows of `K`.** If every population `Nᵢ` is nonzero, then for
 every transmissibility `q` and susceptible numbers `S`, `B diag(D) = diag(S / N) K`, where
-`B = infectionRate q S` has entries `q σᵢ cᵢⱼ Sᵢ / Nⱼ`. Under reciprocity, with `q σᵢ = τ` and
-`Dⱼ = 1 / g`, the entries `(Sᵢ / Nᵢ) Kᵢⱼ = (τ / g) cⱼᵢ Sᵢ / Nᵢ` are those of the next-generation
-matrix `M` of Eames et al. (2012), Methods, “Dynamic Disease Model”. -/
+`B = infectionRate q S` has entries `q σᵢ cᵢⱼ Sᵢ / Nⱼ`. -/
 lemma Model.infectionRate_mul_diagonal [Fintype ι] [DecidableEq ι]
     (hN : ∀ i, m.population i ≠ 0) (q : ℝ) (S : ι → ℝ) :
     m.infectionRate q S * diagonal m.infectiousDuration =
@@ -547,6 +562,31 @@ theorem Model.reproductionNumber_eq_mul [Fintype ι] [DecidableEq ι] {q : ℝ} 
     spectralRadius_smul_map, ENNReal.toReal_mul]
   simp [abs_of_nonneg hq]
 
+/-- **`R₀` is linear in contact intensity.** If `0 ≤ q` and `0 ≤ s`, multiplying every contact
+rate by `s` multiplies the reproduction number by `s`. The common latent rate `ν` is unchanged and
+does not enter this scaling. -/
+theorem Model.reproductionNumber_smul_contact [Fintype ι] [DecidableEq ι] {q s : ℝ}
+    (hq : 0 ≤ q) (hs : 0 ≤ s) :
+    ({ m with contact := s • m.contact }).reproductionNumber q = s * m.reproductionNumber q := by
+  have hF : ({ m with contact := s • m.contact }).newInfectionMatrix q m.population =
+      m.newInfectionMatrix (s * q) m.population := by
+    have hB : ({ m with contact := s • m.contact }).infectionRate q m.population =
+        m.infectionRate (s * q) m.population := by
+      ext i j
+      simp only [Model.infectionRate, Matrix.smul_apply, smul_eq_mul]
+      ring
+    rw [Model.newInfectionMatrix, Model.newInfectionMatrix, hB]
+  calc
+    ({ m with contact := s • m.contact }).reproductionNumber q =
+        m.reproductionNumber (s * q) := by
+      unfold Model.reproductionNumber
+      rw [hF]
+      rfl
+    _ = (s * q) * m.reproductionNumber 1 :=
+      m.reproductionNumber_eq_mul (mul_nonneg hs hq)
+    _ = s * (q * m.reproductionNumber 1) := by ring
+    _ = s * m.reproductionNumber q := by rw [m.reproductionNumber_eq_mul hq]
+
 /-- **`R₀` for uniform susceptibility and infectious duration.** If the latent rate `ν` is
 nonzero, every population `Nᵢ` is nonzero, every group has susceptibility `σ` and infectious
 duration `D`, and `0 ≤ q`, `0 ≤ σ` and `0 < D`, then `R₀ = q σ D ρ(C)` for the contact matrix
@@ -581,6 +621,10 @@ data be admissible (`Nᵢ > 0`, `cᵢⱼ ≥ 0`, `σᵢ ≥ 0`, `Dᵢ > 0`, `ν 
   `F_S = newInfectionMatrix q S`, `F_S V⁻¹ = [[diag(S / N) K, diag(S / N) K], [0, 0]]`, and
   `F_S - V` is Hurwitz iff `ρ(diag(S / N) K) < 1`;
 * `R₀(q) = q R₀(1)`;
+* for pre-existing immune fractions `πᵢ`, replacing `σᵢ` by `σᵢ (1 - πᵢ)` is the same as
+  scaling row `i` of `K` by `(1 - πᵢ) Nᵢ / Nᵢ`;
+* multiplying every contact rate by `s ≥ 0` multiplies `R₀` by `s`; the common latent rate `ν` does
+  not enter the next-generation matrix;
 * if every group has susceptibility `σ` and infectious duration `D`, then `R₀ = q σ D ρ(C)` for
   the contact matrix `C`.
 
@@ -613,6 +657,13 @@ theorem age_structured_force_of_infection_and_next_generation_matrix [Fintype ι
         (spectralRadius ℂ ((diagonal (fun i => S i / m.population i) *
           m.nextGenerationMatrix q).map (algebraMap ℝ ℂ))).toReal < 1)) ∧
     m.reproductionNumber q = q * m.reproductionNumber 1 ∧
+    (∀ π : ι → ℝ,
+      diagonal (fun i => (1 - π i) * m.population i / m.population i) *
+          m.nextGenerationMatrix q =
+        ({ m with susceptibility := fun i => m.susceptibility i * (1 - π i) }).nextGenerationMatrix
+          q) ∧
+    (∀ s : ℝ, 0 ≤ s →
+      ({ m with contact := s • m.contact }).reproductionNumber q = s * m.reproductionNumber q) ∧
     ∀ σ D : ℝ, m.susceptibility = (fun _ => σ) → m.infectiousDuration = (fun _ => D) →
       m.reproductionNumber q =
         q * σ * D * (spectralRadius ℂ (m.contact.map (algebraMap ℝ ℂ))).toReal := by
@@ -627,7 +678,8 @@ theorem age_structured_force_of_infection_and_next_generation_matrix [Fintype ι
     fun i j => m.nextGenerationMatrix_eq_of_reciprocal hN hrec q i j,
     fun S hS => ⟨m.field_diseaseFreeState q S, m.hasFDerivAt_field_diseaseFreeState q S, ?_,
       m.isHurwitz_sub_iff_spectralRadius_lt_one hq hm hS⟩,
-    m.reproductionNumber_eq_mul hq, fun σ D hσ hDc => ?_⟩
+    m.reproductionNumber_eq_mul hq, m.nextGenerationMatrix_preexistingImmunity hN q,
+    fun s hs => m.reproductionNumber_smul_contact hq hs, fun σ D hσ hDc => ?_⟩
   · rw [m.newInfectionMatrix_mul_inv_transitionMatrix hν hD,
       m.infectionRate_population_mul_diagonal]
   · rw [m.newInfectionMatrix_mul_inv_transitionMatrix hν hD, m.infectionRate_mul_diagonal hN]

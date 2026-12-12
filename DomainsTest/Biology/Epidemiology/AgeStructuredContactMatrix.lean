@@ -162,6 +162,15 @@ example : (twoGroup.newInfectionMatrix 1 ![1 / 2, 2] - twoGroup.transitionMatrix
 example : twoGroup.reproductionNumber 3 = 3 * twoGroup.reproductionNumber 1 :=
   twoGroup.reproductionNumber_eq_mul (by norm_num)
 
+/-- Pre-existing immunity scales susceptible rows exactly as reducing susceptibility by `1 - πᵢ`. -/
+example (π : Fin 2 → ℝ) :
+    diagonal (fun i => (1 - π i) * twoGroup.population i / twoGroup.population i) *
+        twoGroup.nextGenerationMatrix 1 =
+      Model.nextGenerationMatrix
+        ({ twoGroup with susceptibility := fun i => twoGroup.susceptibility i * (1 - π i) }) 1 :=
+  twoGroup.nextGenerationMatrix_preexistingImmunity
+    (by intro i; fin_cases i <;> norm_num [twoGroup]) 1 π
+
 /-! ### Uniform susceptibility and infectious duration -/
 
 /-- Populations `N = (1, 3)`, contacts `c = [[0, 1], [2, 0]]` (not reciprocal), susceptibility
