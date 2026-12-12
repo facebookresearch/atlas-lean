@@ -10,7 +10,7 @@ $$\lVert \theta \rVert(\tau, z) = \det(Y)^{1/4} \exp\bigl( -\pi \, {}^t y \, Y^{
 |\vartheta(z; \tau)|$$
 
 be the norm of the
-[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
 $\vartheta(z; \tau)$ (Pazuki's $\theta(\tau, z)$). Then for every $\tau \in \mathfrak{F}_g$ and every
 $z \in \mathbb{C}^g$,
 
@@ -43,7 +43,7 @@ lower bound of the consequence.
 
 ## Depends on
 
-- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
+- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md),
   for the Riemann theta function in $\lVert \theta \rVert$
 
 ## Sources

@@ -1,12 +1,12 @@
 # Bound for the Arakelov form of a Belyi cover in the hyperbolic metric
 
 This node is still to be broken down. Let $\pi \colon Y \to X(2)$ be a
-[Belyi cover](belyi-cover-of-x2.md) with $Y$ of positive genus $g$. The topological fundamental
+[Belyi cover](../belyi-cover-of-x2.md) with $Y$ of positive genus $g$. The topological fundamental
 group of $Y(2)$ is $\Gamma(2)/\{\pm 1\}$, so $\pi^{-1}(Y(2)) = \Gamma' \backslash \mathbb{H}$ for a
 subgroup $\Gamma' \subset \Gamma(2)/\{\pm 1\}$ of finite index; let $\Gamma \subset \Gamma(2)$ be
 its inverse image, a cofinite Fuchsian group without elliptic elements. Let $\mu_{\mathrm{hyp}} =
 \frac{i}{2} \frac{1}{\Im(\tau)^2} \, d\tau \, d\overline{\tau}$ be the hyperbolic metric and $\mu$
-the [Arakelov $(1,1)$-form](../arakelov-invariants-of-curves/arakelov-green-function.md) of $Y$, and let $F_\Gamma \colon
+the [Arakelov $(1,1)$-form](../../arakelov-invariants-of-curves/arakelov-green-function.md) of $Y$, and let $F_\Gamma \colon
 Y \to [0, \infty)$ be the unique smooth function vanishing at the cusps such that $\mu =
 \frac{1}{g} F_\Gamma \, \mu_{\mathrm{hyp}}$. Then
 
@@ -16,8 +16,8 @@ where $e_y$ is the ramification index of $y$ over $X(2)$.
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](belyi-cover-of-x2.md)
-- [Arakelov $(1,1)$-form and Arakelov–Green function](../arakelov-invariants-of-curves/arakelov-green-function.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Arakelov $(1,1)$-form and Arakelov–Green function](../../arakelov-invariants-of-curves/arakelov-green-function.md)
 
 ## Proof depends on
 

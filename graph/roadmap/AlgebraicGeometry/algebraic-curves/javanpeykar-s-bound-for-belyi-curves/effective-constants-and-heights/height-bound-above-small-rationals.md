@@ -5,24 +5,24 @@ integers and $q > 0$, let $h_{\mathrm{naive}}(a) = \log \max(\lvert p \rvert, \l
 Let $Y$ be a smooth projective connected curve over $\overline{\mathbb{Q}}$ of genus $g \ge 1$ and
 $\pi \colon Y \to \mathbb{P}^1_{\overline{\mathbb{Q}}}$ a finite morphism of degree $d$ that is
 unramified over $\mathbb{P}^1_{\overline{\mathbb{Q}}} \setminus \{0, 1, \infty\}$ (a
-[Belyi map](is-belyi-map.md)). Then for every rational number $0 < a \le \frac23$ and every $b
+[Belyi map](../is-belyi-map.md)). Then for every rational number $0 < a \le \frac23$ and every $b
 \in Y(\overline{\mathbb{Q}})$ lying over $a$, the
-[height](../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) of $b$ satisfies
+[height](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) of $b$ satisfies
 
 $$h(b) \le 3 \, h_{\mathrm{naive}}(a) \, d^2 + 6378031 \, \frac{d^5}{g}.$$
 
 ## Depends on
 
-- [Belyi map](is-belyi-map.md)
-- [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md), for the
+- [Belyi map](../is-belyi-map.md)
+- [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md), for the
   height of a point
 
 ## Proof depends on
 
-- [Models of covers of the projective line with small vertical branch locus](wild-models-of-covers.md)
-- [Lenstra's bound for the different](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/bounds-for-the-different/lenstra-s-bound-for-the-different.md)
-- [Bound for the Arakelov–Green function of a Belyi cover](green-function-bound-for-belyi-covers.md)
-- [Belyi covers of the modular curve $X(2)$](belyi-cover-of-x2.md), to view $\lambda^{-1} \circ
+- [Models of covers of the projective line with small vertical branch locus](../belyi-covers-and-their-models/wild-models-of-covers.md)
+- [Lenstra's bound for the different](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/bounds-for-the-different/lenstra-s-bound-for-the-different.md)
+- [Bound for the Arakelov–Green function of a Belyi cover](../green-functions-and-the-jorgenson-kramer-bound/green-function-bound-for-belyi-covers.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md), to view $\lambda^{-1} \circ
   \pi_\sigma$ as a Belyi cover
 
 The other inputs are listed under Expansion.

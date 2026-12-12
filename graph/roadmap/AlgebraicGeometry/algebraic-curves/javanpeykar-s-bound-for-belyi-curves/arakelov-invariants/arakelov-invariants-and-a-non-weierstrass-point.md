@@ -2,7 +2,7 @@
 
 This node is still to be broken down. Let $X$ be a smooth projective connected curve over
 $\overline{\mathbb{Q}}$ of genus $g \ge 1$, with
-[Arakelov invariants](../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) $e(X)$, $\Delta(X)$ and
+[Arakelov invariants](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) $e(X)$, $\Delta(X)$ and
 $\delta_{\mathrm{Fal}}(X)$, Faltings height $h_{\mathrm{Fal}}(X)$, height function $h$ and Arakelov
 norm of the Wronskian differential $\lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}$. Let $b \in
 X(\overline{\mathbb{Q}})$. Then
@@ -22,16 +22,16 @@ g^3.$$
 
 ## Depends on
 
-- [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md)
+- [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md)
 
 ## Proof depends on
 
-- [Faltings' bounds for the self-intersection of the dualizing sheaf](../arakelov-invariants-of-curves/faltings-self-intersection-bounds.md)
-- [Noether's formula for curves over $\overline{\mathbb{Q}}$](../arakelov-invariants-of-curves/noether-formula.md)
-- [Bost's lower bound for the Faltings height](../../abelian-varieties/stable-faltings-height/bost-lower-bound.md),
+- [Faltings' bounds for the self-intersection of the dualizing sheaf](../../arakelov-invariants-of-curves/faltings-self-intersection-bounds.md)
+- [Noether's formula for curves over $\overline{\mathbb{Q}}$](../../arakelov-invariants-of-curves/noether-formula.md)
+- [Bost's lower bound for the Faltings height](../../../abelian-varieties/stable-faltings-height/bost-lower-bound.md),
   applied to the Jacobian: $h_{\mathrm{Fal}}(X) \ge -\frac{g}{2} \log(2\pi^2) \ge -g \log(2\pi)$
   (Lemma 2.4.4)
-- [The Jacobian has dimension equal to the genus](../jacobians-of-curves/smooth-of-relative-dimension-genus.md),
+- [The Jacobian has dimension equal to the genus](../../jacobians-of-curves/smooth-of-relative-dimension-genus.md),
   so that Bost's bound applies with dimension $g$
 
 The other inputs are listed under Expansion.

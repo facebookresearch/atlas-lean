@@ -3,7 +3,7 @@
 Let $T$ be a finite subset of $\mathbb{P}^1(\mathbb{Q}) = \mathbb{Q} \cup \{\infty\}$. Then there
 is a rational function $q \in \mathbb{Q}(z)$ with $q(T) \subset \{0, 1, \infty\}$ that is a
 composite of fractional linear transformations $z \mapsto \frac{az + b}{cz + d}$ with $a, b, c, d
-\in \mathbb{Q}$ and $ad - bc \ne 0$, and of [polynomials](../belyi-polynomial.md) $q_1 =
+\in \mathbb{Q}$ and $ad - bc \ne 0$, and of [polynomials](../belyi-s-theorem-polynomials-and-projective-line/belyi-polynomial.md) $q_1 =
 c_{m,n} \, z^m (1 - z)^n$ with $m, n \ge 1$ and $c_{m,n} = \frac{(m+n)^{m+n}}{m^m n^n}$.
 
 This is the first conclusion of Köck's Lemma 3.6, which he states for a morphism
