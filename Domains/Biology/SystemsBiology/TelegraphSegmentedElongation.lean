@@ -238,19 +238,23 @@ Sources: Filatova, Popović and Grima (2021), Proposition 2, Eqs. (4a–f) and A
 noncomputable def covProfile (L i j : ℕ) : ℝ :=
   shot (P.profile L) i j + P.extra L i j
 
-/-- **Jump-noise entries at the stationary profile.** On the diagonal the promoter contributes
-the sum of the two switching intensities; for every other coordinate, add its inward and
-outward fluxes. A transfer between neighboring nonpromoter species contributes its negative
-flux to both off-diagonal entries. Initiation does not remove the promoter, so contributes
-no off-diagonal entry. The physical indices are zero through `L+1`, with `L ≥ 1`.
+/-- **Instantaneous jump cross-variation.** At a vector `m` of counts (or mean counts),
+add the incoming and outgoing rates at an equal pair of indices and subtract each shared
+transfer flux at adjacent nonpromoter coordinates. At zero use the two switching rates.
+For physical counts the promoter is binary, and downstream coordinates are nonnegative counts.
 
-Sources: Filatova, Popović and Grima (2021), §2.1 and §2.2, Eqs. (1), (5), (7). -/
-noncomputable def jumpNoise (L i j : ℕ) : ℝ :=
-  let m := P.profile L
+Sources: Filatova, Popović and Grima (2021), Eqs. (1), (5) and (7). -/
+noncomputable def noiseAt (L : ℕ) (m : ℕ → ℝ) (i j : ℕ) : ℝ :=
   (if i = j then
     if i = 0 then P.sb * m 0 + P.su * (1 - m 0)
     else P.gain i * m (i - 1) + P.loss L i * m i
   else 0) - P.gain i * shot m (i - 1) j - P.gain j * shot m i (j - 1)
+
+/-- **Jump-noise matrix at equilibrium.** Evaluate the instantaneous jump cross-variation
+at the stationary profile for `L` segments, including promoter and mature species.
+
+Sources: Filatova, Popović and Grima (2021), Eq. (7). -/
+noncomputable def jumpNoise (L i j : ℕ) : ℝ := P.noiseAt L (P.profile L) i j
 
 private theorem extra_balance {L : ℕ} (hL : 0 < L) (i j : ℕ) (hi : i ≤ L + 1)
     (hj : j ≤ L + 1) :
@@ -267,7 +271,8 @@ private theorem extra_balance {L : ℕ} (hL : 0 < L) (i j : ℕ) (hi : i ≤ L +
     | zero =>
       have hs := (add_pos_of_pos_of_nonneg P.su_pos P.sb_nonneg).ne'
       simp [extra, weight, gain, profile, loss]
-      field_simp [hs, P.su_pos.ne'] <;> ring
+      field_simp [hs, P.su_pos.ne']
+      ring
     | succ j =>
       have f := P.feed_profile hL j (by omega)
       simp [extra, hz, weight, cancel _ _ _ _ (hn 0 (j + 1))]
@@ -291,19 +296,17 @@ private theorem cov_balance {L : ℕ} (hL : 0 < L) (i j : ℕ) (hi : i ≤ L + 1
       P.gain i * P.covProfile L (i - 1) j + P.gain j * P.covProfile L i (j - 1) +
         P.jumpNoise L i j := by
   have e := P.extra_balance hL i j hi hj
-  unfold covProfile jumpNoise
-  dsimp only
+  unfold covProfile jumpNoise noiseAt
   by_cases h : i = j
   · subst j
     cases i with
     | zero => simpa [shot, gain] using e
     | succ i =>
       have f := P.feed_profile hL i (by omega)
-      simp only [shot, if_pos rfl, Nat.succ_ne_zero, not_false_eq_true, and_self,
-        if_true, if_false, false_and, add_zero, Nat.succ_sub_one] at e ⊢
+      simp [shot] at e ⊢
       linear_combination e - f
   · have h' : ¬(i = 0 ∧ j = 0) := fun k => h (k.1.trans k.2.symm)
-    simp only [shot, h, false_and, if_false, zero_add, h', add_zero] at e ⊢
+    simp only [shot, h, false_and, ite_false, zero_add, h', add_zero] at e ⊢
     linear_combination e
 
 /-- **Unique solution of the entrywise Lyapunov equation.** With `L ≥ 1` segments, an array
@@ -365,6 +368,118 @@ theorem promoter_weights (L : ℕ) :
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
+/-- **Coordinate drift of the jump model.** At a vector of counts `x`, the net drift is the
+constant activation input `su` at zero (zero elsewhere), plus `gain i` times the previous
+count, minus `loss i` times the current count. At zero, the previous-count coefficient is zero.
+
+Sources: Filatova, Popović and Grima (2021), Eqs. (1), (3), (6). -/
+noncomputable def drift (L : ℕ) (x : ℕ → ℝ) (i : ℕ) : ℝ :=
+  (if i = 0 then P.su else 0) + P.gain i * x (i - 1) - P.loss L i * x i
+
+private theorem mean_noise {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
+    (L : ℕ) (X : ℕ → Ω → ℝ) (hx : ∀ i, Integrable (X i) Q) (i j : ℕ) :
+    Integrable (fun w => P.noiseAt L (fun t => X t w) i j) Q ∧
+      ∫ w, P.noiseAt L (fun t => X t w) i j ∂Q = P.noiseAt L (fun t => ∫ w, X t w ∂Q) i j := by
+  have ht (a b : ℕ) : Integrable (fun w => shot (fun t => X t w) a b) Q ∧
+      ∫ w, shot (fun t => X t w) a b ∂Q = shot (fun t => ∫ w, X t w ∂Q) a b := by
+    by_cases h : a = b ∧ a ≠ 0 <;> simp [shot, h, hx]
+  let D (x : ℕ → ℝ) := if i = j then
+    if i = 0 then P.sb * x 0 + P.su * (1 - x 0) else P.gain i * x (i - 1) + P.loss L i * x i
+    else 0
+  have hD : Integrable (fun w => D (fun t => X t w)) Q ∧
+      ∫ w, D (fun t => X t w) ∂Q = D (fun t => ∫ w, X t w ∂Q) := by
+    dsimp only [D]
+    split_ifs
+    · refine ⟨((hx 0).const_mul _).add (((integrable_const _).sub (hx 0)).const_mul _), ?_⟩
+      rw [integral_add, integral_const_mul, integral_const_mul, integral_sub, integral_const]
+      · simp
+      · exact integrable_const _
+      · exact hx 0
+      · exact (hx 0).const_mul _
+      · exact ((integrable_const _).sub (hx 0)).const_mul _
+    · refine ⟨((hx _).const_mul _).add ((hx _).const_mul _), ?_⟩
+      rw [integral_add, integral_const_mul, integral_const_mul]
+      · exact (hx _).const_mul _
+      · exact (hx _).const_mul _
+    · simp
+  change Integrable (fun w => D (fun t => X t w) - _ - _) Q ∧ _
+  refine ⟨(hD.1.sub ((ht _ _).1.const_mul _)).sub ((ht _ _).1.const_mul _), ?_⟩
+  change ∫ w, D (fun t => X t w) - _ - _ ∂Q = D _ - _ - _
+  rw [integral_sub, integral_sub, integral_const_mul, integral_const_mul, hD.2,
+    (ht (i - 1) j).2, (ht i (j - 1)).2]
+  · exact hD.1
+  · exact (ht _ _).1.const_mul _
+  · exact hD.1.sub ((ht _ _).1.const_mul _)
+  · exact (ht _ _).1.const_mul _
+
+/-- **Exact stationary first and second moments.** Let `L ≥ 1` and take square-integrable
+coordinates on a probability space. Assume weak stationarity for the coordinate tests and for
+the products of centered coordinates: the integrals of their jump generators vanish. The
+product generator has two drift terms and the instantaneous jump cross-variation. Then the
+integrals of all physical coordinates equal the stationary profile and their actual pairwise
+covariances equal the covariance profile. This needs no approximation or independence of the
+coordinates. Indices beyond `L+1` can be extended by zero.
+
+Sources: Filatova, Popović and Grima (2021), §2.2, Propositions 1 and 2, Eqs. (2)–(7). -/
+theorem stationary_moments {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
+    {L : ℕ} (hL : 0 < L) (X : ℕ → Ω → ℝ) (hX : ∀ i, MemLp (X i) 2 Q)
+    (hfirst : ∀ i ≤ L + 1, ∫ w, P.drift L (fun t => X t w) i ∂Q = 0)
+    (hsecond : ∀ i j, i ≤ L + 1 → j ≤ L + 1 → ∫ w,
+      (X j w - ∫ z, X j z ∂Q) * P.drift L (fun t => X t w) i +
+      (X i w - ∫ z, X i z ∂Q) * P.drift L (fun t => X t w) j +
+        P.noiseAt L (fun t => X t w) i j ∂Q = 0) :
+    (∀ i ≤ L + 1, ∫ w, X i w ∂Q = P.profile L i) ∧
+      ∀ i j, i ≤ L + 1 → j ≤ L + 1 → covariance (X i) (X j) Q = P.covProfile L i j := by
+  let m (i : ℕ) := ∫ w, X i w ∂Q
+  let F (i : ℕ) := fun w => P.drift L (fun t => X t w) i
+  let c (i : ℕ) : ℝ := if i = 0 then P.su else 0
+  have hx (i : ℕ) := (hX i).integrable (by simp)
+  have hA (i : ℕ) := (hX (i - 1)).const_mul (P.gain i)
+  have hB (i : ℕ) := (hX i).const_mul (P.loss L i)
+  have hF (i : ℕ) : MemLp (F i) 2 Q := ((memLp_const (c i)).add (hA i)).sub (hB i)
+  have hf (i : ℕ) (hi : i ≤ L + 1) : P.drift L m i = 0 := by
+    have h := hfirst i hi
+    unfold drift at h ⊢
+    rw [integral_sub, integral_add, integral_const, integral_const_mul, integral_const_mul] at h
+    · simpa [m] using h
+    · exact integrable_const _
+    · exact (hA i).integrable (by simp)
+    · exact (integrable_const _).add ((hA i).integrable (by simp))
+    · exact (hB i).integrable (by simp)
+  have hm : ∀ i ≤ L + 1, m i = P.profile L i := by
+    apply P.eq_profile_of_balance hL
+    · have h := hf 0 (by omega)
+      simp [drift, gain, loss] at h
+      linarith only [h]
+    · intro i hi
+      have h := hf (i + 1) (by omega)
+      simpa [drift, sub_eq_zero] using h
+  refine ⟨hm, (P.balance_iff_covProfile hL (fun i j => covariance (X i) (X j) Q)).1 ?_⟩
+  have hcross (i j : ℕ) :
+      ∫ w, (X j w - m j) * F i w ∂Q = P.gain i * covariance (X j) (X (i - 1)) Q -
+        P.loss L i * covariance (X j) (X i) Q := by
+    rw [show (∫ w, (X j w - m j) * F i w ∂Q) = covariance (X j) (F i) Q from
+      integral_centered_mul_eq_covariance (hX j) (hF i)]
+    unfold F drift
+    rw [covariance_fun_sub_right (hX j) ((memLp_const (c i)).add (hA i)) (hB i),
+      covariance_const_add_right ((hA i).integrable (by simp))]
+    simp [covariance_const_mul_right]
+  have hprod (i j : ℕ) : Integrable (fun w => (X j w - m j) * F i w) Q :=
+    ((hX j).sub (memLp_const _)).integrable_mul (hF i)
+  intro i j hi hj
+  have e := hsecond i j hi hj
+  change ∫ w, (X j w - m j) * F i w + (X i w - m i) * F j w + _ ∂Q = 0 at e
+  rw [integral_add, integral_add, hcross i j, hcross j i, (P.mean_noise Q L X hx i j).2] at e
+  · have hn : P.noiseAt L m i j = P.jumpNoise L i j := by
+      simp [jumpNoise, noiseAt, shot, hm 0 (by omega), hm i hi, hm (i - 1) (by omega)]
+    change _ + P.noiseAt L m i j = 0 at e
+    rw [hn, covariance_comm (X j) (X (i - 1)), covariance_comm (X j) (X i)] at e
+    linarith only [e]
+  · exact hprod i j
+  · exact hprod j i
+  · exact (hprod i j).add (hprod j i)
+  · exact (P.mean_noise Q L X hx i j).1
+
 /-- **Defective law of the completion time.** For `n+1` segments, take one exponential holding
 time of rate `k+d` per segment. At each exit a forward jump is selected with probability
 `k/(k+d)` independently of the holding time. An unsuccessful path contributes no mass. Thus
@@ -384,12 +499,12 @@ Sources: Filatova, Popović and Grima (2021), §2.1 and Appendix A, non-pausing 
 theorem completionLaw_eq (n : ℕ) : P.completionLaw n =
     (ENNReal.ofReal (P.k / (P.k + P.d))) ^ (n + 1) • gammaMeasure (n + 1) (P.k + P.d) := by
   have ha := add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg
-  letI := isProbabilityMeasure_expMeasure ha
+  let := isProbabilityMeasure_expMeasure ha
   induction n with
   | zero => simp [completionLaw, expMeasure]
   | succ n ih =>
-    rw [completionLaw, ih, Measure.conv_smul_left, gammaMeasure_natCast_add_one_conv_expMeasure n ha,
-      smul_smul, pow_succ' _ (n + 1)]
+    rw [completionLaw, ih, Measure.conv_smul_left,
+      gammaMeasure_natCast_add_one_conv_expMeasure n ha, smul_smul, pow_succ' _ (n + 1)]
     push_cast
     ring_nf
 
@@ -411,7 +526,7 @@ theorem elongation_statistics (n : ℕ) :
   let L : ℝ := n + 1
   have ha : 0 < a := add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg
   have hL : 0 < L := by dsimp [L]; positivity
-  letI := isProbabilityMeasure_gammaMeasure hL ha
+  let := isProbabilityMeasure_gammaMeasure hL ha
   have hmass : P.completionLaw n Set.univ = b := by
     rw [P.completionLaw_eq]
     change b * gammaMeasure L a Set.univ = b

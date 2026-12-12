@@ -27,7 +27,12 @@ open MeasureTheory Matrix
 
 namespace ProbabilityTheory
 
-private lemma integral_centered_mul {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+/-- **A centered factor computes covariance.** If `A` and `B` are square-integrable on a
+probability space, the integral of `(A - E[A]) B` equals their covariance; centering `B` again
+is unnecessary.
+
+Sources: derived from Mathlib's `ProbabilityTheory.covariance_eq_sub` by linearity. -/
+lemma integral_centered_mul_eq_covariance {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {A B : Ω → ℝ} (hA : MemLp A 2 P) (hB : MemLp B 2 P) :
     ∫ w, (A w - ∫ z, A z ∂P) * B w ∂P = covariance A B P := by
   simp_rw [sub_mul]
@@ -95,8 +100,8 @@ theorem covariance_balance_of_affine_jumps {Ω I R : Type*} [MeasurableSpace Ω]
           intro p _
           unfold F
           rw [integral_add, integral_add]
-          · simp only [integral_const_mul, Z, integral_centered_mul (hX j) (ha p),
-              integral_centered_mul (hX i) (ha p), covariance_comm (a p)]
+          · simp only [integral_const_mul, Z, integral_centered_mul_eq_covariance (hX j) (ha p),
+              integral_centered_mul_eq_covariance (hX i) (ha p), covariance_comm (a p)]
             ring
           · exact ((hZ j).integrable_mul (ha p)).const_mul _
           · exact ((hZ i).integrable_mul (ha p)).const_mul _

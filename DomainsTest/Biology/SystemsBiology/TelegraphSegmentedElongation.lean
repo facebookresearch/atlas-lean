@@ -31,3 +31,13 @@ private def rates : Rates where
 
 example : rates.profile 2 1 = 1 / 2 ∧ rates.profile 2 2 = 1 / 4 ∧
     rates.profile 2 3 = 1 / 2 := by norm_num [Rates.profile, rates]
+
+example : rates.covProfile 2 0 0 = 1 / 4 ∧ rates.covProfile 2 0 1 = 1 / 6 ∧
+    rates.covProfile 2 0 3 = 1 / 27 := by
+  norm_num [Rates.covProfile, Rates.shot, Rates.extra, Rates.profile, Rates.weight,
+    Rates.loss, rates]
+
+example : rates.jumpNoise 2 0 1 = 0 ∧ rates.jumpNoise 2 1 2 = -1 ∧
+    rates.jumpNoise 2 2 3 = -(1 / 2) := by
+  norm_num [Rates.jumpNoise, Rates.noiseAt, Rates.shot, Rates.profile, Rates.gain, Rates.loss,
+    rates]
