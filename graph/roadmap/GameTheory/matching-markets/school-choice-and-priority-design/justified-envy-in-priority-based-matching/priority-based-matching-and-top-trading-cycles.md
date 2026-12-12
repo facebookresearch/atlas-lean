@@ -12,11 +12,13 @@ for all problems, agents $i$ and preferences $P'_i$.
 
 *Top trading cycles* (TTC) computes a matching in steps. Initially every agent and object is available. In each step every available agent with an acceptable available object points to her most preferred available object; an available agent with none is assigned to herself and becomes unavailable; every available object points to the available agent with the highest priority for it. Each agent in a cycle $s_1 \to i_1 \to s_2 \to \dots \to i_K \to s_1$ of this pointing receives the object she points to, and the agents and objects of the cycles become unavailable. The algorithm stops when no agent can be assigned; $\mathrm{TTC}(P, \succ)$ is the resulting matching.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets and strict orders.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof. That some cycle exists while an available agent points to an object is part of the source's description of the algorithm.
 
