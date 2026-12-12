@@ -57,9 +57,9 @@ private theorem slice_eq (hf : ContinuousOn f.uncurry (Box.Icc R ×ˢ Box.Icc S)
 
 /-- **Continuity of a Riemann box integral in the other coordinates.**
 Let $R,S$ be boxes in finite real coordinate spaces with positive side lengths, and let
-$\bar R,\bar S$ denote their closures. Let $f$ be real-valued and continuous on $\bar R\times\bar S$. Then $x\mapsto\int_S f(x,y)\,dy$ is
-continuous on $\bar R$. The integral is a tagged Riemann box integral with tags in closed cells,
-Lebesgue volume weights and uniformly shrinking mesh.
+$\bar R,\bar S$ denote their closures. Let $f$ be real-valued and continuous on $\bar R\times\bar
+S$. Then $x\mapsto\int_S f(x,y)\,dy$ is continuous on $\bar R$. The integral is a tagged Riemann
+box integral with tags in closed cells, Lebesgue volume weights and uniformly shrinking mesh.
 
 Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §7.5, Proposition
 7.5.12, p. 292, for the case of two intervals. The version for finite coordinate blocks is
@@ -99,9 +99,10 @@ private theorem outer_eq_iterated (hf : ContinuousOn f.uncurry (Box.Icc R ×ˢ B
 Let $R,S$ be boxes with finitely many real coordinates and positive side lengths, and let
 $\bar R,\bar S$ be their closures. The product box pairs a point of $R$ with a point of $S$ in
 two disjoint coordinate blocks. If $f$ is real-valued and continuous on $\bar R\times\bar S$,
-the tagged Riemann integral over the product box equals both iterated tagged Riemann integrals: first integrate over $S$ and then $R$, or over $R$ and then
-$S$. The product input is split into its two coordinate blocks. All integrals use Lebesgue volume
-weights, closed-cell tags, and uniformly shrinking mesh.
+the tagged Riemann integral over the product box equals both iterated tagged Riemann integrals:
+first integrate over $S$ and then $R$, or over $R$ and then $S$. The product input is split into
+its two coordinate blocks. All integrals use Lebesgue volume weights, closed-cell tags, and
+uniformly shrinking mesh.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.2, Theorems
 10.2.2–10.2.3 and the continuous-integrand formula following Theorem 10.2.3, pp. 104–106. The
