@@ -5,11 +5,11 @@ Let $\Sigma$ be an alphabet and $\epsilon$ a padding symbol outside it, and let 
 - *given* a word $w = s_1 t_1 s_2 t_2 \cdots s_n t_n$ with $s_i, t_i \in \Sigma \cup \{\epsilon\}$,
 - *decide* whether $h(s_1 s_2 \cdots s_n) = h(t_1 t_2 \cdots t_n)$.
 
-It is the restriction of shuffled regular-expression equivalence to expressions that use only letters of $\Sigma$, the symbol $\epsilon$ and concatenation, so brackets are unnecessary. It lies in the complexity class L, as two pointers decide it deterministically.
+It is the restriction of shuffled regular-expression equivalence to expressions that use only letters of $\Sigma$, the symbol $\epsilon$ and concatenation, so brackets are unnecessary. It lies in the complexity class L, as two pointers decide it deterministically. The source does not say whether $n = 0$ is allowed.
 
 ## Depends on
 
-Words over an alphabet with a padding symbol, and the homomorphism that erases it.
+Finite words over an alphabet with a padding symbol outside it, and the homomorphism that erases that symbol.
 
 ## Proof depends on
 

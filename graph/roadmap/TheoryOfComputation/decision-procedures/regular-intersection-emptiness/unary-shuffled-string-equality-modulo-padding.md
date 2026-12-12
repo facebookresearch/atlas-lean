@@ -10,6 +10,10 @@ The unary case of shuffled string equality modulo padding: $|\Sigma| = 1$, and t
 
 None.
 
+## Remarks
+
+The source's Definition 8 writes the first word of the question as $h(s_1 s_1 s_1 \cdots s_1)$. It is read here as $h(s_1 s_2 \cdots s_n)$, as its Definition 7 writes the same question in the general case.
+
 ## Sources
 
 - Petra Wolf, "From decidability to undecidability by considering regular sets of instances", *Theoretical Computer Science* 899, 2022, pp. 25–38, doi:[10.1016/j.tcs.2021.11.006](https://doi.org/10.1016/j.tcs.2021.11.006); read in arXiv:1906.08027v2 ([arXiv](https://arxiv.org/abs/1906.08027v2)), whose numbering is used (separate counters for definitions, theorems and corollaries): Definition 8, and the proof of Theorem 5 (the counting reading).

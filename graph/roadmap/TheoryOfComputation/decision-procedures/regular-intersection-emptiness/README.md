@@ -9,7 +9,6 @@ Whether a regular set of encoded instances, given by a finite automaton, contain
 - [Shuffled string equality modulo padding](shuffled-string-equality-modulo-padding.md)
 - [Unary shuffled string equality modulo padding](unary-shuffled-string-equality-modulo-padding.md)
 - [Sequential string equality modulo padding](sequential-string-equality-modulo-padding.md)
-- [The block language of a correspondence instance](block-language-of-a-correspondence-instance.md)
 - [Regular intersection emptiness of shuffled regular-expression equivalence is undecidable](shuffled-regular-expression-equivalence-is-undecidable.md)
 - [Regular intersection emptiness of shuffled string equality modulo padding is undecidable](shuffled-string-equality-is-undecidable.md)
 - [Regular intersection emptiness of unary shuffled string equality is decidable](unary-shuffled-string-equality-is-decidable.md)

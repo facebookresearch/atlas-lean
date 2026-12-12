@@ -5,11 +5,11 @@ Let $\Sigma$ be an alphabet, $\epsilon$ a padding symbol outside it and $\diamon
 - *given* a word $w = s_1 s_2 \cdots s_n \diamond t_1 t_2 \cdots t_{n'}$ with $s_i, t_i \in \Sigma \cup \{\epsilon\}$,
 - *decide* whether $h(s_1 s_2 \cdots s_n) = h(t_1 t_2 \cdots t_{n'})$, where $h : (\Sigma \cup \{\epsilon, \diamond\})^* \to (\Sigma \cup \{\diamond\})^*$ fixes every letter of $\Sigma \cup \{\diamond\}$ and deletes $\epsilon$.
 
-It asks the same question as the shuffled problem, with the two words written one after the other instead of interleaved.
+It asks whether two words over $\Sigma \cup \{\epsilon\}$ agree after the padding is erased, with the two written one after the other rather than interleaved. The source does not say whether $n$ or $n'$ may be $0$.
 
 ## Depends on
 
-- [Shuffled string equality modulo padding](shuffled-string-equality-modulo-padding.md)
+Finite words over an alphabet with a padding symbol outside it, and the homomorphism that erases that symbol.
 
 ## Proof depends on
 

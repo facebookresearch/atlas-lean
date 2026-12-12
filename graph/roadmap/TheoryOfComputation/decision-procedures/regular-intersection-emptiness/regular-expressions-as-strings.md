@@ -1,6 +1,6 @@
 # Regular expressions as strings
 
-A regular expression over an alphabet $\Sigma$ is written as a string over $\Sigma \cup \{\emptyset, \epsilon, (, ), \mid, *\}$, using alternation, concatenation and the Kleene star, with concatenation implicit and alternation written $\mid$. The symbol $\epsilon$ is the one-symbol expression denoting $\{\varepsilon\}$ and $\emptyset$ the one denoting the empty language, so both are letters of the string, not the languages themselves. $L(E)$ is the language the expression $E$ denotes.
+A regular expression over an alphabet $\Sigma$ is written as a string over $\Sigma \cup \{\emptyset, \epsilon, (, ), \mid, *\}$, using alternation, concatenation and the Kleene star, with concatenation implicit and alternation written $\mid$. The symbol $\epsilon$ is the one-symbol expression denoting $\{\varepsilon\}$ and $\emptyset$ the one denoting the empty language, so both are letters of the string, not the languages themselves. $L(E)$ is the language the expression $E$ denotes. The source does not say whether the empty string counts as a regular expression.
 
 Writing expressions as strings lets a set of expressions be a formal language, and lets one expression be padded with $\epsilon$ or $\emptyset$ symbols so that two expressions have the same length.
 

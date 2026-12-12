@@ -8,6 +8,7 @@ Its positive instances form a context-free language, since a deterministic pushd
 
 - [Unary shuffled string equality modulo padding](unary-shuffled-string-equality-modulo-padding.md)
 - [The regular intersection emptiness problem](the-regular-intersection-emptiness-problem.md)
+- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
