@@ -43,6 +43,66 @@ example : ∃ t ∈ mesBreakpoints cappedBallots cappedBalances (), t < 3 / 4 �
   simpa only [cappedBallots, Finset.mem_singleton, and_true, true_and] using
     capped_price.exists_breakpoint hb
 
+private noncomputable def plateauBalances (i : Fin 2) : ℝ := if i = 0 then 1 / 4 else 3 / 4
+
+-- The total balance is exactly one. Using the least cap itself as the
+-- breakpoint would incorrectly count both supporters as exhausted.
+example :
+    (∀ r : ℝ, 3 / 4 ≤ r →
+      (∑ i, min (plateauBalances i) r) = 1) ∧
+    IsMESPrice cappedBallots plateauBalances () (3 / 4) ∧
+    IsGreatest {t : ℝ | t ∈ mesBreakpoints cappedBallots plateauBalances () ∧ t < 3 / 4} (1 / 4) ∧
+    ∃ t ∈ mesBreakpoints cappedBallots plateauBalances (),
+      t = 1 / 4 ∧ (Finset.univ.filter (fun i : Fin 2 => t < plateauBalances i)).card = 1 := by
+  classical
+  have hflat (r : ℝ) (hr : 3 / 4 ≤ r) : ∑ i, min (plateauBalances i) r = 1 := by
+    have hsmall : 1 / 4 ≤ r := by linarith
+    norm_num [plateauBalances, Fin.sum_univ_two, min_eq_left hr, min_eq_left hsmall]
+  have hprice : IsMESPrice cappedBallots plateauBalances () (3 / 4) := by
+    refine ⟨⟨by norm_num, ?_⟩, ?_⟩
+    · simpa only [cappedBallots, Finset.mem_singleton, ite_true] using hflat (3 / 4) le_rfl
+    · intro r hr
+      have hs := hr.2
+      norm_num [cappedBallots, plateauBalances, Fin.sum_univ_two] at hs
+      linarith only [hs, min_le_left (1 / 4 : ℝ) r, min_le_right (3 / 4 : ℝ) r]
+  have hb (i : Fin 2) : 0 ≤ plateauBalances i := by
+    fin_cases i <;> norm_num [plateauBalances]
+  have hcases {t : ℝ} (ht : t ∈ mesBreakpoints cappedBallots plateauBalances ()) (hlt : t < 3 / 4) :
+      t = 0 ∨ t = 1 / 4 := by
+    rw [mesBreakpoints] at ht
+    rcases Finset.mem_insert.mp ht with h0 | ht
+    · exact .inl h0
+    · obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ht
+      fin_cases i
+      · right
+        norm_num [plateauBalances]
+      · norm_num [plateauBalances] at hlt
+  obtain ⟨t, ht, hlt, _, hformula⟩ := hprice.exists_breakpoint hb
+  have hquarter : t = 1 / 4 := by
+    rcases hcases ht hlt with h0 | hq
+    · subst t
+      have hL : (Finset.univ.filter (fun i : Fin 2 => () ∈ cappedBallots i ∧
+          plateauBalances i ≤ 0)) = ∅ := by
+        ext i
+        fin_cases i <;> norm_num [cappedBallots, plateauBalances]
+      have hU : (Finset.univ.filter (fun i : Fin 2 => () ∈ cappedBallots i ∧
+          0 < plateauBalances i)) = Finset.univ := by
+        ext i
+        fin_cases i <;> norm_num [cappedBallots, plateauBalances]
+      rw [hL, hU] at hformula
+      norm_num at hformula
+    · exact hq
+  have hcount : (Finset.univ.filter (fun i : Fin 2 => t < plateauBalances i)).card = 1 := by
+    have he : (Finset.univ.filter (fun i : Fin 2 => t < plateauBalances i)) = {1} := by
+      ext i
+      fin_cases i <;> norm_num [hquarter, plateauBalances]
+    simp [he]
+  refine ⟨hflat, hprice, ⟨⟨hquarter ▸ ht, by norm_num⟩, ?_⟩, t, ht, hquarter, hcount⟩
+  intro u hu
+  rcases hcases hu.1 hu.2 with h0 | hq
+  · norm_num [h0]
+  · rw [hq]
+
 private def ballots (i : Fin 3) : Finset (Fin 4) := if i = 2 then ∅ else {0, 1}
 private noncomputable def middle (i : Fin 3) : ℝ := if i = 2 then 1 else 1 / 2
 private noncomputable def last (i : Fin 3) : ℝ := if i = 2 then 1 else 0
