@@ -30,13 +30,10 @@ having multiplicity `1`. The two forms agree except at `K = 0` on at least two g
 `R_e` is identically `0` and both conclusions hold trivially (Theorem 1.1's `λ₂ = 0 ≤ 0` holds
 although `R₀ = λ₁` is not simple there).
 
-The page `graph/roadmap/Biology/epidemiology/epidemic-games/vaccination-strategies-and-
-epidemic-games/effective-reproduction-number-as-a-function-of-vaccination/convexity-and-
-concavity-of-the-effective-reproduction-number.md` also records the source's operator-
-theoretic generalization (Theorem 1.2/4.10) and its invariance/reducibility results (Section 3)
-as remarks beyond its main statement (page problem
-[#40564](https://github.com/facebookresearch/atlas-lean/issues/40564)); neither is stated
-here.
+The source's operator-theoretic generalization (Theorem 1.2/4.10) and its invariance and
+reducibility results (Lemma 3.1, Corollary 5.4) are not stated here; the page they and the
+matrix theorem above share needs splitting first
+([#40564](https://github.com/facebookresearch/atlas-lean/issues/40564)).
 
 Source: Jean-François Delmas, Dylan Dronnier and Pierre-André Zitt, "The effective
 reproduction number: convexity, concavity and invariance", arXiv:2211.11862 (2022),
