@@ -892,7 +892,8 @@ theorem fourTaxonTwins_treeSibling_not_stable : ∃ h : fourTaxonTwins.SemiResol
     have clash := sep 5 6 (by decide) (by decide) rfl rfl
       ((N.sameChildren_compressed hc 5 6).2 (fun _ => Iff.rfl))
     exact (by decide : (5 : Fin 11) ≠ 6) clash
-  exact ⟨h, hc, sib, unstable, fun hb => unstable (N.stable_of_binary_compressed_treeSibling hb hc sib)⟩
+  exact ⟨h, hc, sib, unstable,
+    fun hb => unstable (N.stable_of_binary_compressed_treeSibling hb hc sib)⟩
 
 /-- A three-taxon network: three tree vertices `2,3,4` enter the three distinct pairs of
 reticulations above leaves `5,6,7`. Each reticulation has two parents, whose other children
@@ -930,5 +931,98 @@ theorem threePairNetwork_stable_not_treeSibling : ∃ h : threePairNetwork.Binar
     exact distinct v w lv lw ((N.sameChildren_compressed hc v w).1 hit)
   refine ⟨binary, hc, (N.stable_characterization hs).2.mpr ⟨hc, sep⟩, ?_⟩
   rw [sibling_rows N hc]; simp only [term]; decide
+
+/-- A three-taxon binary network with a stack above taxon `c` (vertex `6`). In the reduced
+rows `0 → 1,c`, `1 → 2,c`, `2 → 3,c`, `3 → a,b`, routes from `1,2` to `c` enter the upper
+reticulation; the root routes directly to the lower one. The upper feeds the lower, which feeds
+`c`. This independently specified witness illustrates the compression hypothesis.
+Sources: Derived here from Huber et al. (2016), Theorem 1 and Corollary 1,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+def serialHybridNetwork : Network (Fin 7) (Fin 3) where
+  dag := Branching.ofForwardRows ![none, none, none, none, some 0, some 1, some 2]
+    ![{1, 6}, {2, 6}, {3, 6}, {4, 5}, 0, 0, 0] (by decide)
+  root := 0
+  stack t := PLift (t = 6)
+  down _ _ := none
+  entry u t _ := if h : t = 6 ∧ u ≠ 0 then some ⟨h.1⟩ else none
+
+private def firstSlot {V X : Type*} (N : Network V X) (u t : V) (h : t ∈ N.dag.next u) :
+    Fin (multiplicity N.dag u t) := by classical exact ⟨0, Multiset.count_pos.mpr h⟩
+
+private theorem serial_resolved : serialHybridNetwork.SemiResolved := by
+  let N := serialHybridNetwork
+  have hr := rooted_of_numbering N (by decide)
+  have sx : N.IsXNetwork := by
+    refine ⟨inferInstance, hr, by decide, by decide, by decide, by decide,
+      by unfold ExistsUnique; decide, inferInstance, ?_, ?_, ?_, ?_⟩
+    · intro t; exact inferInstanceAs (Finite (PLift (t = 6)))
+    · intro t; exact ⟨fun a => .intro a fun b h => nomatch h⟩
+    · rintro t ⟨rfl⟩
+      let a : N.Incoming 6 (some ⟨rfl⟩) := .inl ⟨1, ⟨firstSlot N 1 6 (by decide), rfl⟩⟩
+      let b : N.Incoming 6 (some ⟨rfl⟩) := .inl ⟨2, ⟨firstSlot N 2 6 (by decide), rfl⟩⟩
+      exact ⟨⟨a, b, fun he => (by decide : (1 : Fin 7) ≠ 2) (congrArg Sigma.fst (Sum.inl.inj he))⟩⟩
+    · rintro t ⟨⟨rfl⟩⟩
+      let a : N.Incoming 6 none := .inl ⟨0, ⟨firstSlot N 0 6 (by decide), rfl⟩⟩
+      let b : N.Incoming 6 none := .inr ⟨⟨rfl⟩, rfl⟩
+      exact ⟨⟨a, b, fun he => nomatch he⟩⟩
+  exact ⟨⟨sx, simple_of_rows N (by decide)⟩, by unfold Network.HasSemiResolvedDegrees; decide⟩
+
+/-- The serial-hybrid network is binary and tree-sibling but is neither compressed nor stable.
+The upper reticulation has parents `1,2`; the lower has parents the root and the upper
+reticulation. Tree vertices `2` and `1`, respectively, witness the tree-sibling condition.
+Sources: Independent witness derived here for the role of compression in Huber et al. (2016),
+Theorem 1 and Corollary 1, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem serialHybridNetwork_treeSibling_not_stable : ∃ h : serialHybridNetwork.Binary,
+    serialHybridNetwork.TreeSibling ∧ ¬serialHybridNetwork.Compressed ∧
+    ¬serialHybridNetwork.Stable h.toSemiResolved := by
+  let N := serialHybridNetwork
+  have inhab (t : Fin 7) : Nonempty (N.stack t) ↔ t = 6 :=
+    ⟨fun ⟨h⟩ => h.down, fun e => ⟨⟨e⟩⟩⟩
+  have term : ∀ t, N.HasTerminal t ↔ t = 6 := by
+    simp only [Network.HasTerminal, inhab]; decide
+  let low : {t // N.HasTerminal t} ⊕ (Σ t, N.stack t) := .inl ⟨6, (term 6).2 rfl⟩
+  let high : {t // N.HasTerminal t} ⊕ (Σ t, N.stack t) := .inr ⟨6, ⟨rfl⟩⟩
+  have cover (k) : k = low ∨ k = high := by
+    rcases k with ⟨t, ht⟩ | ⟨t, ⟨e⟩⟩
+    · obtain rfl := (term t).1 ht; exact Or.inl rfl
+    · subst t; exact Or.inr rfl
+  have port : N.portVertex ⟨6, none⟩ = .inr low := by simp [Network.portVertex, (term 6).2 rfl, low]
+  let route (u : Fin 7) : Option (N.stack 6) := if u = 0 then none else some ⟨rfl⟩
+  have entry (u : Fin 7) (i) : N.entry u 6 i = route u := by
+    by_cases e : u = 0 <;> simp [N, serialHybridNetwork, route, e]
+  have dest : ∀ u : Fin 7, 6 ∈ N.dag.next u ↔ u = 0 ∨ u = 1 ∨ u = 2 := by decide
+  have above (p : N.Vertex) : N.Adj p (.inr high) ↔ p = .inl 1 ∨ p = .inl 2 := by
+    rcases p with u | k
+    · change N.Adj (.inl u) (N.portVertex ⟨6, some ⟨rfl⟩⟩) ↔ _
+      rw [port_membership N u 6 (route u) _ (entry u), dest]
+      by_cases e : u = 0 <;> simp [route, e] <;> tauto
+    · rcases cover k with rfl | rfl
+      · simp [Network.Adj, low, high]
+      · change (.inr high : N.Vertex) = N.portVertex ⟨6, none⟩ ↔ _
+        rw [port]; simp [low, high]
+  have below (p : N.Vertex) : N.Adj p (.inr low) ↔ p = .inl 0 ∨ p = .inr high := by
+    rcases p with u | k
+    · rw [← port, port_membership N u 6 (route u) _ (entry u), dest]
+      by_cases e : u = 0 <;> simp [route, e] <;> tauto
+    · rcases cover k with rfl | rfl
+      · simp [Network.Adj, low, high]
+      · change (.inr low : N.Vertex) = N.portVertex ⟨6, none⟩ ↔ _
+        rw [port]; simp
+  have h : N.Binary := by
+    refine ⟨serial_resolved, by decide, fun k => ?_⟩
+    rcases cover k with rfl | rfl
+    · exact ⟨.inl 0, .inr high, by simp, below⟩
+    · exact ⟨.inl 1, .inl 2, by simp, above⟩
+  have sib : N.TreeSibling := by
+    intro k
+    rcases cover k with rfl | rfl
+    · refine ⟨.inl 0, 1, (below _).2 (Or.inl rfl), 1, firstSlot N 0 1 (by decide), ?_⟩
+      change N.portVertex ⟨1, none⟩ = .inl 1
+      simp [Network.portVertex, term]
+    · refine ⟨.inl 1, 2, (above _).2 (Or.inl rfl), 2, firstSlot N 1 2 (by decide), ?_⟩
+      change N.portVertex ⟨2, none⟩ = .inl 2
+      simp [Network.portVertex, term]
+  have nc : ¬N.Compressed := fun hc => (hc 6).false ⟨rfl⟩
+  exact ⟨h, sib, nc, fun st => nc ((N.stable_iff_compressed_irreducible h.toSemiResolved).1 st).1⟩
 
 end StablePhylogenetics

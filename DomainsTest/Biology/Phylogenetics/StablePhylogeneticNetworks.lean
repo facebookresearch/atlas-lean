@@ -59,7 +59,8 @@ private noncomputable def twinTree : BinaryMUL Bool where
 
 -- These are different occurrences at a common parent. Folding produces parallel arcs.
 example : (fold twinTree.toResolvedMUL).IsXNetwork ∧
-    (fold twinTree.toResolvedMUL).HasSemiResolvedDegrees ∧ ¬(fold twinTree.toResolvedMUL).Simple := by
+    (fold twinTree.toResolvedMUL).HasSemiResolvedDegrees ∧
+    ¬(fold twinTree.toResolvedMUL).Simple := by
   have ⟨xnet, degrees⟩ := fold_isXNetwork_and_degrees twinTree.toResolvedMUL
   refine ⟨xnet, degrees, fun simple => ?_⟩
   have h : (fold twinTree.toResolvedMUL).IsPhylogenetic := ⟨xnet, simple⟩
