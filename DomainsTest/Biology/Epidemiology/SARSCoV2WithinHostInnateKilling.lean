@@ -37,12 +37,12 @@ example {β π γ δ k m r φ ω q δE : ℝ} {S I V M₁ M₂ E : ℝ → ℝ}
 /-- Above the threshold there is a growing mode. -/
 example : ∃ ρ : ℝ, 0 < ρ ∧ ∃ v : Fin 2 → ℝ, v ≠ 0 ∧
     !![-(1 : ℝ), 1 * 4; 1, -1] *ᵥ v = ρ • v :=
-  (exists_pos_eigenvector_iff one_pos one_pos).2 (by norm_num)
+  (exists_pos_eigenvalue_iff one_pos one_pos).2 (by norm_num)
 
 /-- At the threshold value `β π S₀ / (γ δ) = 1` there is no growing mode. -/
 example : ¬ ∃ ρ : ℝ, 0 < ρ ∧ ∃ v : Fin 2 → ℝ, v ≠ 0 ∧
     !![-(1 : ℝ), 1 * 1; 1, -1] *ᵥ v = ρ • v := by
-  rw [exists_pos_eigenvector_iff one_pos one_pos]
+  rw [exists_pos_eigenvalue_iff one_pos one_pos]
   norm_num
 
 /-- With `k > 0` the per-cell innate killing rate increases with the infected-cell density. -/

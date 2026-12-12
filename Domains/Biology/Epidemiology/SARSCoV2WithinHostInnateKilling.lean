@@ -37,7 +37,7 @@ compartments `M₁`, `M₂` and virus-specific effector cells `E`, with an innat
   target-cell-limited model.
 * `nonneg_of_hasDerivWithinAt`, `IsSolution.nonneg`: solutions starting in the nonnegative
   orthant stay there, and `S` is nonincreasing.
-* `exists_pos_eigenvector_iff`: in the target-cell-limited model with the target cells frozen at
+* `exists_pos_eigenvalue_iff`: in the target-cell-limited model with the target cells frozen at
   `S₀`, the linear system of the infected compartments has a positive eigenvalue exactly when
   `β π S₀ / (γ δ) > 1`.
 * `strictMonoOn_innateKillingRate`: for `k > 0` the per-cell innate killing rate `δ I^k`
@@ -80,7 +80,8 @@ $$
 $$
 
 The powers are real powers (`Real.rpow`); for a negative base they follow Lean's convention,
-which only matters off the nonnegative orthant, and a quotient by `0` is `0`. The source writes
+which only matters off the nonnegative orthant. Also `0 ^ x = 0` for `x ≠ 0`, which matters only
+for a negative exponent (the source fixes `r = 10`), and a quotient by `0` is `0`. The source writes
 `c` for the clearance rate `γ` in the initial condition `V(0) = π I(0) / c`.
 
 Source: A. Goyal, D. B. Reeves, E. F. Cardozo-Ojeda, J. T. Schiffer and B. T. Mayer, "Viral load
@@ -325,7 +326,7 @@ number `β π S₀ / (γ δ)` exceeds `1`. This is the reading here of "infectio
 inoculum".
 
 Source: derived here; the source states the model, not this property. -/
-theorem exists_pos_eigenvector_iff {β π γ δ S₀ : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) :
+theorem exists_pos_eigenvalue_iff {β π γ δ S₀ : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) :
     (∃ ρ : ℝ, 0 < ρ ∧ ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ !![-δ, β * S₀; π, -γ] *ᵥ v = ρ • v) ↔
       1 < β * π * S₀ / (γ * δ) := by
   rw [one_lt_div (mul_pos hγ hδ)]
