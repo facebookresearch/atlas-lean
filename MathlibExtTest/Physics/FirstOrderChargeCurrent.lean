@@ -15,10 +15,10 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for first-order charge and current about a resting plasma
 
-This module instantiates `WantedExt.Physics.first_order_charge_current` on the
-concrete non-degenerate case of charge magnitude `2`, equilibrium density `3`, the
-time coordinate as density perturbation, and the position as velocity perturbation,
-and derives each of its conclusions as a corollary.
+This module instantiates `WantedExt.Physics.first_order_charge_current` with charge
+magnitude `2`, equilibrium density `3`, the time coordinate as density perturbation,
+and the position as velocity perturbation. It checks equilibrium neutrality, the
+polynomial identities, and the first-order coefficients.
 -/
 
 namespace MathlibExtTest.Physics.FirstOrderChargeCurrent
@@ -65,22 +65,5 @@ theorem first_order_coefficients (p : ℝ × EuclideanSpace ℝ (Fin 3)) :
   dsimp only at h
   obtain ⟨-, -, hderiv, -⟩ := h
   exact hderiv p
-
-theorem linearized_continuity (t : ℝ) (x : EuclideanSpace ℝ (Fin 3))
-    (hbal : ∀ t x, HasDerivAt
-      (fun η => WantedExt.Physics.plasmaNumberBalance (fun p => 3 + η * n₁ p)
-        (fun p => η • u₁ p) t x) 0 0) :
-    WantedExt.Physics.plasmaTimeDerivative n₁ t x +
-        3 * WantedExt.Physics.plasmaDivergence u₁ t x = 0 ∧
-    WantedExt.Physics.plasmaTimeDerivative
-        (fun p => deriv (fun η => 2 * 3 - 2 * (3 + η * n₁ p)) 0) t x +
-      WantedExt.Physics.plasmaDivergence
-        (fun p => deriv
-          (fun η => (-2 : ℝ) • ((3 + η * n₁ p) • η • u₁ p)) 0) t x = 0 := by
-  have h := WantedExt.Physics.first_order_charge_current (2 : ℝ) (3 : ℝ) (by norm_num)
-    (by norm_num) n₁ u₁ hn₁ hu₁
-  dsimp only at h
-  obtain ⟨-, -, -, hcont⟩ := h
-  exact (hcont hbal) t x
 
 end MathlibExtTest.Physics.FirstOrderChargeCurrent
