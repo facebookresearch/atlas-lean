@@ -53,7 +53,7 @@ atomless depth marginal admits horizontal probability layers after CDF rescaling
 joint law is the composition-product of uniform Lebesgue levels and a Markov kernel.
 
 Sources: Kim, Pass and Schneider, *Optimal transport and barycenters for dendritic measures*,
-Definitions 2.1–2.2, https://doi.org/10.2140/paa.2020.2.581. The atomless version is derived here. -/
+Definitions 2.1–2.2, https://doi.org/10.2140/paa.2020.2.581. The atomless case is derived here. -/
 theorem exists_horizontalLayers {X : Type*} [MeasurableSpace X] [StandardBorelSpace X]
     [Nonempty X] (μ : ProbabilityMeasure (ℝ × X)) [NullSingletonClass (μ : Measure (ℝ × X)).fst] :
     ∃ κ : Kernel ℝ X, IsMarkovKernel κ ∧
@@ -157,8 +157,8 @@ theorem unitRectangle_layerwiseEnergy_eq_top (μ : AtomlessDepthLaw ℝ) :
 /-- For finitely many input probability laws of atomless real depth on a nonempty standard
 Borel pseudo-extended metric horizontal space, compare two candidates. Suppose the first has
 no larger weighted quadratic transport cost in depth and, at almost every uniform rank, no
-larger weighted quadratic horizontal cost. For finite nonnegative weights and measurable
-horizontal cost functions for both candidates, its weighted layerwise cost is no larger.
+larger weighted quadratic horizontal cost. For finite nonnegative weights and almost-everywhere
+measurable horizontal cost functions for both candidates, its weighted layerwise cost is no larger.
 In particular minimizers of the component costs minimize the total cost.
 
 Sources: Kim, Pass and Schneider, Proposition 2.5 (sufficiency, finite input family),
@@ -166,9 +166,11 @@ https://doi.org/10.2140/paa.2020.2.581. -/
 theorem layerwiseCost_sum_le_of_components {X ι : Type*} [PseudoEMetricSpace X] [MeasurableSpace X]
     [StandardBorelSpace X] [Nonempty X] [Fintype ι] (w : ι → ℝ≥0) (ν : ι → AtomlessDepthLaw X)
     (μ η : AtomlessDepthLaw X)
-    (hm : ∀ i, AEMeasurable (fun l ↦ transportCost 2 (horizontalLayer μ l) (horizontalLayer (ν i) l))
+    (hm : ∀ i, AEMeasurable
+      (fun l ↦ transportCost 2 (horizontalLayer μ l) (horizontalLayer (ν i) l))
       (volume.restrict (Icc (0 : ℝ) 1)))
-    (he : ∀ i, AEMeasurable (fun l ↦ transportCost 2 (horizontalLayer η l) (horizontalLayer (ν i) l))
+    (he : ∀ i, AEMeasurable
+      (fun l ↦ transportCost 2 (horizontalLayer η l) (horizontalLayer (ν i) l))
       (volume.restrict (Icc (0 : ℝ) 1)))
     (hd : ∑ i, (w i : ℝ≥0∞) * transportCost 2 (μ.1.map Prod.fst) ((ν i).1.map Prod.fst) ≤
       ∑ i, (w i : ℝ≥0∞) * transportCost 2 (η.1.map Prod.fst) ((ν i).1.map Prod.fst))

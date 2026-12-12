@@ -29,9 +29,10 @@ namespace RootSystemMeasure
 Sources: single-limb model from Definitions 3.1–3.3 of Kim, Pass and Schneider,
 https://doi.org/10.2140/paa.2020.2.581; this explicit family is derived here. -/
 noncomputable def uniformStem {E : Type*} [MeasurableSpace E] (a : E) : AtomlessDepthLaw E :=
-  ⟨(unitSlab 0).prod ⟨Measure.dirac a, inferInstance⟩, by
-    rw [ProbabilityMeasure.toMeasure_prod, Measure.fst_prod]
-    change NullSingletonClass (volume.restrict _)
+  ⟨(unitSlab 0).prod (Measure.dirac a).toProbabilityMeasure, by
+    change NullSingletonClass (((unitSlab 0 : Measure ℝ).prod (Measure.dirac a)).fst)
+    rw [Measure.fst_prod]
+    change NullSingletonClass (volume.restrict (Icc (0 : ℝ) (0 + 1)))
     infer_instance⟩
 
 private theorem stemDepth {E : Type*} [MeasurableSpace E] (a : E) :
@@ -44,7 +45,9 @@ private theorem layer_uniformStem {E : Type*} [MeasurableSpace E] [StandardBorel
   let U : Measure ℝ := volume.restrict (Icc 0 1)
   have hη : (η : Measure ℝ) = U := by simp [η, unitSlab, U]
   let ρ := (uniformStem a).1
-  have hv : (ρ : Measure (ℝ × E)).fst = η := Measure.fst_prod
+  have hv : (ρ : Measure (ℝ × E)).fst = η := by
+    change ((η : Measure ℝ).prod (Measure.dirac a)).fst = η
+    exact Measure.fst_prod
   have : NullSingletonClass (η : Measure ℝ) := by rw [hη]; infer_instance
   have hr : depthRescale ρ = U ⊗ₘ Kernel.const ℝ (Measure.dirac a) := by
     change (ρ : Measure (ℝ × E)).map (fun z ↦ (cdf (ρ : Measure (ℝ × E)).fst z.1, z.2)) = _
@@ -107,7 +110,10 @@ theorem uniformStem_barycenter {ι E : Type*} [Fintype ι] [NormedAddCommGroup E
       (fun i ↦ measurableCostToStem _ _) (fun i ↦ measurableCostToStem _ _)
     · have h0 := wasserstein_self (by norm_num : (0 : ℝ) < 2) (unitSlab 0)
       have hz : transportCost 2 (unitSlab 0) (unitSlab 0) = 0 := by
-        simpa [wasserstein, ENNReal.rpow_eq_zero_iff] using h0
+        change transportCost 2 (unitSlab 0) (unitSlab 0) ^ (1 / 2 : ℝ) = 0 at h0
+        rcases ENNReal.rpow_eq_zero_iff.mp h0 with h | h
+        · exact h.1
+        · linarith [h.2]
       simp only [stemDepth, hz, mul_zero, Finset.sum_const_zero, zero_le]
     · filter_upwards [layer_uniformStem b, ae_all_iff.mpr (fun i ↦ layer_uniformStem (x i))]
         with l hb hi
