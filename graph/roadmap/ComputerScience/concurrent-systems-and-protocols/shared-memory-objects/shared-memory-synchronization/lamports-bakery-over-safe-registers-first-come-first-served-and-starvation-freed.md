@@ -1,17 +1,11 @@
 # Lamport's bakery over safe registers: first-come-first-served and starvation freedom
 
-Lamport's bakery algorithm remains correct when the single-writer registers $\mathit{choosing}[i]$ and $\mathit{number}[i]$ are merely safe (reads overlapping a write may return any value) and processes may fail and recover: it guarantees mutual exclusion, and it is first-come-first-served, in that a process that completes its doorway before another starts its doorway enters the critical section before the later requester enters, unless the earlier process fails first. Under weak per-process fairness and a finite bound on the number of failures, every trying process that does not fail eventually enters the critical section.
+Consider Lamport's bakery algorithm for $N$ processes whose single-writer registers $\mathit{choosing}[i]$ and $\mathit{number}[i]$ are safe, so a read overlapping a write of the same register may return any value, and whose processes may fail and recover. It has all three of the following properties.
 
-## Proof sketch
-
-A process finishing its doorway before another starts makes the latter read a larger ticket, giving first-come-first-served. Once failures stop, tickets of processes behind a waiting process increase, so the waiting process eventually holds the minimum (ticket, identifier) pair among those trying.
-
-## Depends on
-
-- [Mutual exclusion for the bakery algorithm](../../bakery-algorithm/mutual-exclusion.md)
-- [The bakery algorithm as a labelled transition system](../../bakery-algorithm/lts.md)
-- [Weak and strong fairness](../../distributed-execution-models/weak-and-strong-fairness.md)
+1. **Mutual exclusion.** In every reachable state, two processes in their critical sections are the same process.
+2. **First come, first served.** In a finite execution from the initial state, suppose process $i$ is waiting in its L2–L3 loop at time $t_1$, having completed its doorway, and process $k$ is in its noncritical section at a time $t_2\ge t_1$. If $k$ is in its critical section at time $t_3\ge t_2$, then at some time in $(t_1,t_3]$ process $i$ is in its critical section or has failed.
+3. **Starvation freedom.** In an infinite execution from the initial state that is weakly fair for each process's steps other than leaving its noncritical section and failing, and that has only finitely many failures, every process that is trying at some time and does not fail afterwards enters its critical section at a later time.
 
 ## Sources
 
-- Leslie Lamport, "A New Solution of Dijkstra's Concurrent Programming Problem", Communications of the ACM, 1974.
+- Leslie Lamport, ["A New Solution of Dijkstra's Concurrent Programming Problem"](https://lamport.azurewebsites.net/pubs/bakery.pdf), *Communications of the ACM* 17(8):453–455, 1974, p. 454 for the failure model and first-come-first-served property, and Assertions 1–3 with the following paragraph on pp. 454–455.
