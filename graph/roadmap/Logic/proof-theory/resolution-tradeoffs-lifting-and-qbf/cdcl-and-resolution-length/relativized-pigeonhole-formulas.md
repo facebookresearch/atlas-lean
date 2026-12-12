@@ -2,7 +2,7 @@
 
 The relativized pigeonhole formula with $k$ pigeons, $n$ resting places and $k-1$ holes claims that $k$ pigeons can be sent injectively to $n$ resting places and from the occupied ones injectively into $k-1$ holes; its 3-CNF version has narrow but long refutations.
 
-Let $k \ge 2$ and $n \ge k$. The formula $\mathrm{RPHP}^k_{n,k-1}$ has variables $p_{u,v}$ ($u \in [k]$, $v \in [n]$) encoding a map $p : [k] \to [n]$, variables $q_{v,w}$ ($v \in [n]$, $w \in [k-1]$) encoding a map $q : [n] \to [k-1]$, and variables $r_v$ ($v \in [n]$) encoding a superset of the range of $p$. Its clauses are
+Let $k$ and $n$ be natural numbers; the intended range is $2 \le k \le n$, and $k-1$ is read as $0$ when $k = 0$. The formula $\mathrm{RPHP}^k_{n,k-1}$ has variables $p_{u,v}$ ($u \in [k]$, $v \in [n]$) encoding a map $p : [k] \to [n]$, variables $q_{v,w}$ ($v \in [n]$, $w \in [k-1]$) encoding a map $q : [n] \to [k-1]$, and variables $r_v$ ($v \in [n]$) encoding a superset of the range of $p$. Its clauses are
 
 $$
 \begin{aligned}
@@ -45,21 +45,13 @@ $$
 \end{aligned}
 $$
 
-Each chain resolves back to the wide clause it replaces, so $F_{n,k}$ is unsatisfiable. The source splits only the wide clauses; the chains above need $n \ge 4$ and $k \ge 4$ to be well formed, since for smaller values they would use the variables $y_{u,1}$, $z_{v,0}$ or $q_{v,0}$, or leave two different extension variables unlinked.
+Each chain resolves back to the wide clause it replaces, so $F_{n,k}$ is [unsatisfiable](../relativized-pigeonhole-principle-formulas/narrow-unsatisfiable.md). The source splits only the wide clauses; the chains above need $n \ge 4$ and $k \ge 4$ to be well formed, since for smaller values they would use the variables $y_{u,1}$, $z_{v,0}$ or $q_{v,0}$, or leave two different extension variables unlinked.
 
-It has $O(n^2)$ variables and $O(k n^2)$ clauses.
+It has $O(n^2)$ [variables](../relativized-pigeonhole-principle-formulas/narrow-card-vars-le.md) and $O(k n^2)$ [clauses](../relativized-pigeonhole-principle-formulas/narrow-length-le.md).
 
 ## Expansion
 
 The formula is unsatisfiable because any assignment satisfying the first three families marks at least $k$ resting places with $r_v = 1$, and the last two families then give an injection of these $k$ places into $k - 1$ holes. Only $k$ out of $n$ resting places matter, which is what makes width $O(k)$ suffice while length must be $n^{\Omega(k)}$.
-
-## Depends on
-
-- [CNF formula](../../../propositional-logic/conjunctive-normal-form/cnf.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
