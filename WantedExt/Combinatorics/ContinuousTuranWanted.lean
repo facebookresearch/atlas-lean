@@ -19,6 +19,7 @@ of `[0, n]²`.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.ContinuousTuranOpenPatterns
 public import MathlibExt.Combinatorics.ContinuousTuranGrid
 public import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -279,23 +280,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   rcases A.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
-
-/-- **Nonempty open patterns in dimension at least two.** Let $d \ge 2$, let
-$P \subseteq \mathbb{R}^d$ be a nonempty open set, and let $Q_P$ be the set of points of $P$ all
-of whose coordinates are rational. Then, as the real number $n \to \infty$,
-$\mathrm{opx}(n, P, d) = \Theta(n^d)$ and $\mathrm{opx}(n, Q_P, d) = \Theta(n^d)$.
-
-The paper states this without the hypotheses $P \neq \emptyset$ and $d \ge 2$; both are needed:
-$\mathrm{opx}(n, \emptyset, d) = 0$, and for $d = 1$ the interval $P = (0, 1)$ has
-$\mathrm{opx}(n, P, 1) \le 1$, since a $P$-free open set $S$ has Lebesgue measure at most $1$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.8
-(`integers-2024-A1-cor-5-8`). -/
-public theorem_wanted opxD_open_isTheta {d : ℕ} (hd : 2 ≤ d) {P : Set (Fin d → ℝ)}
-    (hP : IsOpen P) (hne : P.Nonempty) :
-    (fun n : ℝ => opxD d n P) =Θ[Filter.atTop] (fun n : ℝ => n ^ d) ∧
-      (fun n : ℝ => opxD d n {p ∈ P | ∀ i, ∃ q : ℚ, p i = q}) =Θ[Filter.atTop]
-        (fun n : ℝ => n ^ d)
 
 /-- **Higher-dimensional continuous Turán numbers versus extremal functions.** Let $d$ be a
 natural number and let $P \subseteq \mathbb{R}^d$ be finite. Then the $d$-dimensional continuous
