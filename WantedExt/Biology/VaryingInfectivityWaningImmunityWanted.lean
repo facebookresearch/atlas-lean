@@ -242,8 +242,8 @@ structure EndemicAssumptions (M : MemoryEpidemicModel d) : Prop extends BaseAssu
   infectivity_mul_susceptibility : ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet,
     M.infectivity a θ * M.susceptibility a θ = 0
   ordered_supports : ∀ θ ∈ M.traitSet,
-    sSup {a : ℝ | 0 ≤ a ∧ 0 < M.infectivity a θ} ≤
-      sInf {a : ℝ | 0 ≤ a ∧ 0 < M.susceptibility a θ}
+    ∀ s, 0 ≤ s → ∀ t, 0 ≤ t →
+      0 < M.susceptibility s θ → 0 < M.infectivity t θ → t ≤ s
   meanSusceptibility_measurable : Measurable (fun θ : M.traitSet =>
     M.meanSusceptibility θ.1)
   meanSusceptibility_mem_Ioc : ∀ θ ∈ M.traitSet,
@@ -261,8 +261,10 @@ structure EndemicAssumptions (M : MemoryEpidemicModel d) : Prop extends BaseAssu
   kernelColumnSup_lintegral_lt_top :
     (∫⁻ θ, M.kernelColumnSup θ ∂M.traitMeasure) < ∞
 
-/-- A bounded `C¹` test function in time and infection age, with the displayed partial
-derivatives, as used in the weak measure-valued equation. -/
+/-- A bounded test function that is continuously differentiable in time and infection age,
+with bounded displayed partial derivatives, as used in the weak measure-valued equation. Continuity
+is required in the first two variables for each trait; all three functions remain jointly measurable
+in time, age, and trait. -/
 def IsWeakTestFunction (M : MemoryEpidemicModel d)
     (f ft fa : ℝ → ℝ → Trait d → ℝ) : Prop :=
   Measurable (fun p : (Ici (0 : ℝ) × Ici (0 : ℝ)) × M.traitSet =>
@@ -271,7 +273,11 @@ def IsWeakTestFunction (M : MemoryEpidemicModel d)
     ft p.1.1.1 p.1.2.1 p.2.1) ∧
   Measurable (fun p : (Ici (0 : ℝ) × Ici (0 : ℝ)) × M.traitSet =>
     fa p.1.1.1 p.1.2.1 p.2.1) ∧
-  (∃ C : ℝ, ∀ t, 0 ≤ t → ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet, |f t a θ| ≤ C) ∧
+  (∀ θ ∈ M.traitSet,
+    ContinuousOn (fun p : ℝ × ℝ => ft p.1 p.2 θ) (Ici 0 ×ˢ Ici 0) ∧
+    ContinuousOn (fun p : ℝ × ℝ => fa p.1 p.2 θ) (Ici 0 ×ˢ Ici 0)) ∧
+  (∃ C : ℝ, ∀ t, 0 ≤ t → ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet,
+    |f t a θ| ≤ C ∧ |ft t a θ| ≤ C ∧ |fa t a θ| ≤ C) ∧
   (∀ t, 0 ≤ t → ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet,
     HasDerivWithinAt (fun s => f s a θ) (ft t a θ) (Ici 0) t) ∧
   ∀ t, 0 ≤ t → ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet,
@@ -461,7 +467,7 @@ noncomputable def endemicityIndex (M : MemoryEpidemicModel d) (S : Trait d → �
 
 /-- Susceptibility is at least its running mean, condition (3.11). -/
 def SusceptibilityAboveRunningMean (M : MemoryEpidemicModel d) : Prop :=
-  ∀ a : ℝ, 0 < a → ∀ᵐ θ ∂M.traitMeasure,
+  ∀ᵐ θ ∂M.traitMeasure, ∀ a : ℝ, 0 < a →
     (1 / a) * ∫ s in (0 : ℝ)..a, M.susceptibility s θ ≤ M.susceptibility a θ
 
 /-- The end of the positive support of infectivity, the infectious period `T_I(θ)`. -/
@@ -476,8 +482,8 @@ noncomputable def infectedProportion (M : MemoryEpidemicModel d)
 
 /-- The conclusions of the endemic-equilibrium theorem: the normalized positive stationary trait
 profile is unique; below the threshold an endemic equilibrium exists and has the stated infected
-proportion; the running-mean condition makes it unique; and above the threshold every equilibrium
-is disease-free. -/
+proportion; the running-mean condition makes it unique; and above the threshold no endemic
+equilibrium exists. -/
 def HasEndemicEquilibria (M : MemoryEpidemicModel d) : Prop :=
   ∃ Sstar : Trait d → ℝ,
     M.IsStationaryTraitProfile Sstar ∧
@@ -491,12 +497,13 @@ def HasEndemicEquilibria (M : MemoryEpidemicModel d) : Prop :=
         (M.SusceptibilityAboveRunningMean →
           ∀ E', M.IsEndemicEquilibrium E' → M.SameEquilibrium E' E)) ∧
     (M.SusceptibilityAboveRunningMean → 1 < M.endemicityIndex Sstar →
-      ∀ E, M.IsEquilibrium E → E.force = 0)
+      ¬ ∃ E, M.IsEndemicEquilibrium E)
 
 end MemoryEpidemicModel
 
 /-- **Law of large numbers and endemic equilibria for a varying-infectivity epidemic with memory
-of the last infection.** Let `Θ ⊆ ℝᵈ`, `d ≥ 1`, carry a nonnegative σ-finite measure `ν`. At each
+of the last infection.** Let `Θ ⊆ ℝᵈ`, `d ≥ 1`, be a Borel subset with its Borel σ-algebra
+and carry a nonnegative σ-finite measure `ν`. At each
 infection, age resets to zero and the new trait has density `K(old, new)` with respect to `ν`.
 Infectivity is `λ(a, θ)` and susceptibility is `γ(a, θ)`.
 
@@ -509,8 +516,8 @@ Under all of A2 as well, there is a unique positive normalized `S* ∈ L¹(ν)` 
 `S*(θ) = ∫ K(old, θ) S*(old) ν(d old)` and `∫ λ(a, θ) S*(θ) da ν(dθ) = 1`. If
 `∫ S*/γ* dν < 1`, an endemic equilibrium exists and its infected proportion is
 `I* = F* ∫ T_I(θ) S*(θ) ν(dθ)`. If susceptibility is at least its running mean, that endemic
-equilibrium is unique; under the same condition, if `∫ S*/γ* dν > 1`, every equilibrium is
-disease-free.
+equilibrium is unique; under the same condition, if `∫ S*/γ* dν > 1`, no endemic equilibrium
+exists.
 
 Source: H. Guérin and A. B. Zotsa-Ngoufack, "A stochastic epidemic model with memory of the last
 infection and waning immunity", SIAM Journal on Applied Mathematics 86(5) (2026), 2615–2647,
