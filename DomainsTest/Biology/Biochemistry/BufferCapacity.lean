@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.BufferCapacity
+import Domains.Biology.Biochemistry.BufferCapacity
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-! # Tests for the buffer capacity of one acid–base pair -/
 
-namespace DomainsTest.Biology.BufferCapacity
+namespace DomainsTest.Biology.Biochemistry.BufferCapacity
 
 open WantedExt.Biology.BufferCapacityWanted
 
@@ -70,4 +70,4 @@ example {Ka HA A C pKa : ℝ} (hKa : 0 < Ka) (hpKa : pKa = -Real.logb 10 Ka)
     (heq : Ka * A = Ka * HA) (hC : HA + A = C) (hC₀ : 0 < C) : HA = A :=
   (buffer_capacity_one_pair hKa hKa hpKa hpKa heq hC hC₀).2.2.2.2 rfl
 
-end DomainsTest.Biology.BufferCapacity
+end DomainsTest.Biology.Biochemistry.BufferCapacity
