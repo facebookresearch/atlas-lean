@@ -38,7 +38,7 @@ $$
 
 ## Proof depends on
 
-- [Chakrabarti–Regev lower bound for Gap-Hamming Distance](gap-hamming-distance-communication-lower-bound.md)
+- [Chakrabarti–Regev lower bound for Gap-Hamming Distance](the-chakrabarti-regev-lower-bound-for-gap-hamming-distance.md)
 - [Randomized one-way complexity $R_\varepsilon^{\to}(f, D)$](one-way-rand-complexity.md)
 - [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
 
