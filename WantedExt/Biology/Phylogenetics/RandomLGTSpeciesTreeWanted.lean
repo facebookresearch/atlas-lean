@@ -34,10 +34,10 @@ gene topologies are observed. Failure counts ties against recovery of the unroot
 
 Sources: S. Roch and S. Snir, arXiv:1206.3520, Definitions 3–4, Theorem 1 and its proof
 (https://arxiv.org/abs/1206.3520). -/
-theorem_wanted boundedRates_recovery (p : I) (hp : 0 < p) (rλ rτ D : ℝ≥0)
-    (hrλ : rλ ∈ Set.Ioo 0 1) (hrτ : rτ ∈ Set.Ioo 0 1) (hD : 0 < D) :
+theorem_wanted boundedRates_recovery (p : I) (hp : 0 < p) (rRate rτ D : ℝ≥0)
+    (hrRate : rRate ∈ Set.Ioo 0 1) (hrτ : rτ ∈ Set.Ioo 0 1) (hD : 0 < D) :
     ∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,
-      ∀ (m N : ℕ) (T : SpeciesTree n m) (L : ℝ≥0), T.BoundedRates rλ rτ L D →
+      ∀ (m N : ℕ) (T : SpeciesTree n m) (L : ℝ≥0), T.BoundedRates rRate rτ L D →
         (T.spanWeight (range n) : ℝ) ≤ a * n / Real.log n → b * Real.log n ≤ N →
         T.failure N none p ≤ ENNReal.ofReal ε
 
@@ -52,9 +52,9 @@ least one quarter. The choice of the two trees does not depend on the estimator.
 Sources: Roch and Snir, arXiv:1206.3520, Theorem 2 and §3.5, coupling of two complete trees
 (the one-quarter error follows by taking the coupling disagreement at most one half). -/
 theorem_wanted boundedRates_nonrecovery (p : I) (hp : 0 < p) (B : ℝ) (hB : 0 < B) :
-    ∃ rλ ∈ Set.Ioo (0 : ℝ≥0) 1, ∃ rτ ∈ Set.Ioo (0 : ℝ≥0) 1, ∃ D > (0 : ℝ≥0),
+    ∃ rRate ∈ Set.Ioo (0 : ℝ≥0) 1, ∃ rτ ∈ Set.Ioo (0 : ℝ≥0) 1, ∃ D > (0 : ℝ≥0),
     ∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ M : ℕ, ∃ n ≥ M, ∃ L : ℝ≥0,
-    ∃ T U : SpeciesTree n 0, T.BoundedRates rλ rτ L D ∧ U.BoundedRates rλ rτ L D ∧
+    ∃ T U : SpeciesTree n 0, T.BoundedRates rRate rτ L D ∧ U.BoundedRates rRate rτ L D ∧
       T.extantTopology ≠ U.extantTopology ∧
       (∀ V ∈ [T, U], (V.spanWeight (range n) : ℝ) ∈
         Set.Icc (a * n * Real.log (Real.log n)) (b * n * Real.log (Real.log n))) ∧
@@ -69,10 +69,10 @@ quartet procedure's failure probability tends uniformly to zero. The number of e
 is arbitrary and `L` is allowed to vary with `n`.
 
 Sources: Roch and Snir, arXiv:1206.3520, Theorem 4 and §3.4. -/
-theorem_wanted boundedRates_preferential_recovery (p : I) (hp : 0 < p) (rλ rτ D : ℝ≥0)
-    (hrλ : rλ ∈ Set.Ioo 0 1) (hrτ : rτ ∈ Set.Ioo 0 1) (hD : 0 < D) :
+theorem_wanted boundedRates_preferential_recovery (p : I) (hp : 0 < p) (rRate rτ D : ℝ≥0)
+    (hrRate : rRate ∈ Set.Ioo 0 1) (hrτ : rτ ∈ Set.Ioo 0 1) (hD : 0 < D) :
     ∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,
-      ∀ (m N : ℕ) (T : SpeciesTree n m) (L r : ℝ≥0), T.BoundedRates rλ rτ L D →
+      ∀ (m N : ℕ) (T : SpeciesTree n m) (L r : ℝ≥0), T.BoundedRates rRate rτ L D →
         0 < r → (r : ℝ) < Real.log n → (T.spanWeight (range n) : ℝ) ≤ a * n / r →
         b * Real.log n ≤ N → T.failure N (some r) p ≤ ENNReal.ofReal ε
 
@@ -86,12 +86,12 @@ Only transfer rates, not Yule branch durations, are bounded between a fixed rati
 upper rate and that upper rate. All `n` tips are extant.
 
 Sources: Roch and Snir, arXiv:1206.3520, §2.2, Theorems 3 and 4, Lemma 4 and §3.4. -/
-theorem_wanted yule_recovery (p : I) (hp : 0 < p) (ν rλ : ℝ≥0) (hν : 0 < ν)
-    (hrλ : rλ ∈ Set.Ioo 0 1) (δ : ℝ) (hδ : 0 < δ) :
+theorem_wanted yule_recovery (p : I) (hp : 0 < p) (ν rRate : ℝ≥0) (hν : 0 < ν)
+    (hrRate : rRate ∈ Set.Ioo 0 1) (δ : ℝ) (hδ : 0 < δ) :
     ∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,
       ∀ N : ℕ, b * Real.log n ≤ N →
-        ENNReal.ofReal (1 - δ) ≤ yuleGoodProbability n N ν rλ none p (a * n / Real.log n) ε ∧
+        ENNReal.ofReal (1 - δ) ≤ yuleGoodProbability n N ν rRate none p (a * n / Real.log n) ε ∧
         ∀ r : ℝ≥0, 0 < r → (r : ℝ) < Real.log n →
-          ENNReal.ofReal (1 - δ) ≤ yuleGoodProbability n N ν rλ (some r) p (a * n / r) ε
+          ENNReal.ofReal (1 - δ) ≤ yuleGoodProbability n N ν rRate (some r) p (a * n / r) ε
 
 end WantedExt.Biology.Phylogenetics.RandomLGT

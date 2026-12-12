@@ -112,6 +112,19 @@ Sources: Roch and Snir, arXiv:1206.3520, §2.1, tree restriction. -/
 def span (T : SpeciesTree n m) (X : Finset ℕ) :=
   T.edges.filter fun C => (X ∩ C).Nonempty ∧ ¬ X ⊆ C
 
+/-- For any original edge, its start time is strictly less than the elapsed time at its
+child clade. This uses the strict chronological order on nested distinct clades.
+
+Sources: Roch and Snir, arXiv:1206.3520, Definition 1. -/
+theorem start_lt_end (T : SpeciesTree n m) {C : Finset ℕ} (hC : C ∈ T.edges) :
+    T.start C < T.time C := by
+  obtain ⟨hne, hc⟩ := mem_erase.mp hC
+  have hsub := ssubset_of_subset_of_ne (T.binary.2.1 C hc).2 hne
+  have hpos := T.increasing C hc _ T.binary.1 hsub
+  rw [T.root_time] at hpos
+  exact (Finset.sup_lt_iff hpos).mpr fun D hD =>
+    T.increasing C hc D (mem_filter.mp hD).1 (mem_filter.mp hD).2
+
 /-- Weight of the minimal subtree joining a set `X` of taxa: sum of the rate times the
 original duration on precisely the edges having members of `X` on both sides. For the empty
 set or a singleton the sum is zero; for all extant labels this is the extant transfer weight.
@@ -133,8 +146,7 @@ theorem probability_no_recipient_on_span (T : SpeciesTree n m) (X : Finset ℕ) 
   classical
   let s := (T.span X).subtype (· ∈ T.edges)
   have hS : (s.map (Function.Embedding.subtype (· ∈ T.edges))) = T.span X := by
-    ext e
-    simp [s, span, and_assoc]
+    exact Finset.subtype_map_of_mem (fun _ h => (mem_filter.mp h).1)
   have he : (∑ e ∈ s, ((T.rate e * T.duration e : ℝ≥0) : ℝ)) = T.spanWeight X := by
     unfold spanWeight
     push_cast
@@ -145,15 +157,15 @@ theorem probability_no_recipient_on_span (T : SpeciesTree n m) (X : Finset ℕ) 
   ext k
   simp [s]
 
-/-- The bounded-rates conditions with parameters `rλ,rτ,L,D`: each ratio is strictly between
+/-- The bounded-rates conditions with parameters `rRate,rτ,L,D`: each ratio is strictly between
 zero and one; the two upper bounds are positive. On all original edges the rate lies in
-`[rλ L,L]`. For every nonempty proper extant clade the sum of durations on edges projecting
+`[rRate L,L]`. For every nonempty proper extant clade the sum of durations on edges projecting
 to it lies in `[rτ D,D]`: the lengths are bounded *after* suppressing degree-two vertices.
 
 Sources: Roch and Snir, arXiv:1206.3520, Definition 4. -/
-def BoundedRates (T : SpeciesTree n m) (rλ rτ L D : ℝ≥0) : Prop :=
-  0 < rλ ∧ rλ < 1 ∧ 0 < rτ ∧ rτ < 1 ∧ 0 < L ∧ 0 < D ∧
-    (∀ C ∈ T.edges, rλ * L ≤ T.rate C ∧ T.rate C ≤ L) ∧
+def BoundedRates (T : SpeciesTree n m) (rRate rτ L D : ℝ≥0) : Prop :=
+  0 < rRate ∧ rRate < 1 ∧ 0 < rτ ∧ rτ < 1 ∧ 0 < L ∧ 0 < D ∧
+    (∀ C ∈ T.edges, rRate * L ≤ T.rate C ∧ T.rate C ≤ L) ∧
     ∀ A ∈ (T.span (range n)).image (fun C => range n ∩ C),
       let d := ∑ C ∈ T.edges.filter (fun C => range n ∩ C = A), T.duration C
       rτ * D ≤ d ∧ d ≤ D
@@ -178,28 +190,80 @@ def SpeciesTree.seedLaw (T : SpeciesTree n m) : Measure (GeneSeeds T) :=
     ((Measure.infinitePi fun _ : T.edges × ℕ × Bool => (volume : Measure I)).prod
       (Measure.pi fun _ : Fin n => (volume : Measure I)))
 
-private abbrev Jump := ℝ≥0 × Finset ℕ × Finset ℕ
+/-- For any four extant labels `X`, the probability of retaining all four and having zero
+recipient counts on every edge of their span is `p⁴ exp(−Λ_X)` under the one-gene product law.
+Marks choosing positions and donors are unrestricted. Includes zero and unit sampling effort.
 
-private def SpeciesTree.donors (T : SpeciesTree n m) (R : Option ℝ≥0) (t : ℝ≥0)
+Sources: Roch and Snir, arXiv:1206.3520, Definition 3, Lemma 1 and proof of Theorem 1. -/
+theorem SpeciesTree.probability_sampled_quartet_miss (T : SpeciesTree n m)
+    (X : Finset (Fin n)) (hX : X.card = 4) (p : I) :
+    T.seedLaw ({k | ∀ e : T.edges, e.val ∈ T.span (X.image Fin.val) → k e = 0} ×ˢ
+      (Set.univ ×ˢ (X : Set (Fin n)).pi (fun _ => Set.Iio p))) =
+      ENNReal.ofReal (Real.exp (-(T.spanWeight (X.image Fin.val) : ℝ))) *
+        ENNReal.ofReal (p : ℝ) ^ 4 := by
+  rw [SpeciesTree.seedLaw, Measure.prod_prod, Measure.prod_prod, measure_univ, one_mul,
+    Measure.pi_pi_finset, T.probability_no_recipient_on_span]
+  simp only [unitInterval.volume_Iio, Finset.prod_const, hX]
+
+/-- A dated directed transfer, recorded as elapsed time, recipient clade, donor clade.
+
+Sources: Roch and Snir, arXiv:1206.3520, Definition 3. -/
+abbrev Jump := ℝ≥0 × Finset ℕ × Finset ℕ
+
+open Classical in
+/-- At time `t` on recipient edge `A`, eligible donors are the contemporaneous branches.
+For `R = some r` the two branches must also share an ancestor dated at least `t−r`.
+Branch endpoints are excluded; under the model these have recipient probability zero.
+
+Sources: Roch and Snir, arXiv:1206.3520, §2.1, set of contemporaneous donor locations. -/
+def SpeciesTree.donors (T : SpeciesTree n m) (R : Option ℝ≥0) (t : ℝ≥0)
     (A : Finset ℕ) :=
   T.edges.filter fun B => T.start B < t ∧ t < T.time B ∧
     match R with
     | none => True
     | some r => ∃ C ∈ T.nodes, A ⊆ C ∧ B ⊆ C ∧ t ≤ T.time C + r
 
-private def SpeciesTree.jumps (T : SpeciesTree n m) (R : Option ℝ≥0) (z : GeneSeeds T) :
+/-- Transfer list from the edge counts and marks, sorted youngest first. The first mark
+interpolates along the edge; the second uniformly indexes the eligible donors for the given
+radius. A donor-index endpoint outside the list defaults to the recipient, a null case.
+
+Sources: Roch and Snir, arXiv:1206.3520, Definition 3. -/
+def SpeciesTree.jumps (T : SpeciesTree n m) (R : Option ℝ≥0) (z : GeneSeeds T) :
     List Jump :=
   let events : List Jump := T.edges.attach.toList.flatMap fun e =>
     (List.range (z.1 e)).map fun j =>
-      let t := T.start e + T.duration e * (z.2.1 (e, j, false)).toNNReal
+      let u := z.2.1 (e, j, false)
+      let t := T.start e + T.duration e * ⟨(u : ℝ), u.2.1⟩
       let choices := T.donors R t e
       let i := ⌊(choices.card : ℝ) * (z.2.1 (e, j, true) : ℝ)⌋₊
       (t, e.val, choices.toList[i]?.getD e.val)
   events.mergeSort (fun a b => decide (b.1 ≤ a.1))
 
--- Looking backwards, any descendant label of the donor names the same ancestral lineage
--- at all older times. The order of the list is from the youngest transfer to the oldest.
-private def ancestor (t : ℝ≥0) (x : ℕ) (events : List Jump) : ℕ :=
+/-- Every generated jump has a recipient on an original edge with a positive realized
+count, and its elapsed time is no greater than the end of that edge. This is independent
+of the donor-radius restriction and also holds at the endpoints of the uniform marks.
+
+Sources: Roch and Snir, arXiv:1206.3520, Definition 3, recipient locations. -/
+theorem SpeciesTree.recipient_of_jump (T : SpeciesTree n m) (R : Option ℝ≥0) (z : GeneSeeds T)
+    (j : Jump) (hj : j ∈ T.jumps R z) :
+    ∃ e : T.edges, j.2.1 = e.val ∧ j.1 ≤ T.time e ∧ 0 < z.1 e := by
+  simp only [SpeciesTree.jumps, List.mem_mergeSort, List.mem_flatMap, List.mem_map,
+    List.mem_range] at hj
+  obtain ⟨e, _, k, hk, rfl⟩ := hj
+  refine ⟨e, rfl, ?_, Nat.zero_lt_of_lt hk⟩
+  have hu : (⟨(z.2.1 (e, k, false) : ℝ), (z.2.1 (e, k, false)).2.1⟩ : ℝ≥0) ≤ 1 :=
+    (z.2.1 (e, k, false)).2.2
+  calc _ ≤ T.start e + T.duration e * 1 :=
+          add_le_add_right (mul_le_mul_of_nonneg_left hu (zero_le _)) _
+       _ = T.time e := by rw [mul_one, SpeciesTree.duration,
+            add_tsub_cancel_of_le (T.start_lt_end e.property).le]
+
+/-- Trace a label `x` back to time `t` through a youngest-first transfer list. At each later
+transfer on the current lineage take a representative label of the donor clade; otherwise
+keep the current label. The representative is used only to identify ancestral branches.
+
+Sources: Roch and Snir, arXiv:1206.3520, Definition 3 (backward ancestry coordinates). -/
+def ancestor (t : ℝ≥0) (x : ℕ) (events : List Jump) : ℕ :=
   events.foldl (fun a j =>
     if t < j.1 ∧ a ∈ j.2.1 then j.2.2.toList.headD a else a) x
 
@@ -218,7 +282,11 @@ branch lengths and extinct labels are not part of the data.
 Sources: Roch and Snir, arXiv:1206.3520, Definitions 2–3. -/
 abbrev Observation := Finset ℕ × Finset (Finset ℕ)
 
-private def splitObservation (S : Finset ℕ) (clades : Finset (Finset ℕ)) : Observation :=
+/-- Restrict every clade to the sampled labels `S`, discard the empty and full restrictions,
+and include both each remaining side and its complement relative to `S`.
+
+Sources: Roch and Snir, arXiv:1206.3520, Definitions 1–2 (split coordinates). -/
+def splitObservation (S : Finset ℕ) (clades : Finset (Finset ℕ)) : Observation :=
   let sides := (clades.image (S ∩ ·)).filter fun C => C.Nonempty ∧ C ≠ S
   (S, sides ∪ sides.image (S \ ·))
 
@@ -272,7 +340,11 @@ theorem cut_on_span_of_miss (T : SpeciesTree n m) (X S C : Finset ℕ) (hXS : X 
   · simp [hx]
 
 open Classical in
-private def observed (T : SpeciesTree n m) (S : Finset ℕ) (events : List Jump) : Observation :=
+/-- For sampled labels `S` and a youngest-first history of transfers, take every cut inside
+an original species edge, then retain the distinct unoriented splits on `S`.
+
+Sources: Roch and Snir, arXiv:1206.3520, Definitions 2–3 (ancestral cut coordinates). -/
+def observed (T : SpeciesTree n m) (S : Finset ℕ) (events : List Jump) : Observation :=
   splitObservation S (S.powerset.filter fun B => ∃ C ∈ T.edges, ∃ t : ℝ≥0,
     T.start C < t ∧ t < T.time C ∧ B = cut S events C t)
 
@@ -290,6 +362,62 @@ def SpeciesTree.gene (T : SpeciesTree n m) (R : Option ℝ≥0) (p : I) (z : Gen
     Observation :=
   let S := (univ.filter fun i : Fin n => z.2.2 i < p).image Fin.val
   observed T S (T.jumps R z)
+
+/-- Take any edge `C` separating the labels in `X`. If all of `X` are sampled and every
+recipient count on their span is zero, the generated gene displays a split with exactly the
+same trace on `X` as `C`. Transfers above all of `X` or entirely outside it are allowed, and
+the donor radius is arbitrary. In particular a two-versus-two trace stays resolved.
+
+Sources: Roch and Snir, arXiv:1206.3520, proof of Lemma 1. -/
+theorem SpeciesTree.split_survives_of_miss (T : SpeciesTree n m) (R : Option ℝ≥0) (p : I)
+    (z : GeneSeeds T) {X C : Finset ℕ} (hC : C ∈ T.span X) (hX : X ⊆ (T.gene R p z).1)
+    (miss : ∀ e : T.edges, e.val ∈ T.span X → z.1 e = 0) :
+    ∃ B ∈ (T.gene R p z).2, X ∩ B = X ∩ C := by
+  classical
+  let S := (univ.filter fun i : Fin n => z.2.2 i < p).image Fin.val
+  change X ⊆ S at hX
+  obtain ⟨hc, hnon, hnot⟩ := mem_filter.mp hC
+  obtain ⟨t, ht, ht'⟩ := exists_between (T.start_lt_end hc)
+  let B := cut S (T.jumps R z) C t
+  have agree : X ∩ B = X ∩ C := cut_on_span_of_miss T X S C hX hC t ht.le _ (by
+    intro j hj
+    obtain ⟨e, he, htime, positive⟩ := T.recipient_of_jump R z j hj
+    exact ⟨he ▸ e.property, he ▸ htime, fun hs => positive.ne' (miss e (he ▸ hs))⟩)
+  have bsub : B ⊆ S := filter_subset _ _
+  have bnon : B.Nonempty := (agree ▸ hnon : (X ∩ B).Nonempty).mono inter_subset_right
+  have bproper : B ≠ S := by
+    rintro eq
+    apply hnot
+    rw [eq, inter_eq_left.mpr hX] at agree
+    exact inter_eq_left.mp agree.symm
+  let clades := S.powerset.filter fun D => ∃ E ∈ T.edges, ∃ u : ℝ≥0,
+    T.start E < u ∧ u < T.time E ∧ D = cut S (T.jumps R z) E u
+  have hb : B ∈ clades := mem_filter.mpr ⟨mem_powerset.mpr bsub, C, hc, t, ht, ht', rfl⟩
+  refine ⟨B, ?_, agree⟩
+  change B ∈ (splitObservation S clades).2
+  exact mem_union_left _ (mem_filter.mpr ⟨mem_image.mpr ⟨B, hb, inter_eq_right.mpr bsub⟩,
+    bnon, bproper⟩)
+
+/-- For an edge `C` separating a quartet `X` of extant labels, the probability that `X` is
+sampled and its gene displays the trace of `C` is at least `p⁴ exp(−Λ_X)`. In particular,
+for an edge inducing the species resolution this bounds the joint probability of observing
+that resolution. This finite bound does not require bounded branch rates or a Yule tree.
+
+Sources: Roch and Snir, arXiv:1206.3520, Lemma 1 and §3.3.1. -/
+theorem SpeciesTree.probability_sampled_split_ge (T : SpeciesTree n m) (R : Option ℝ≥0)
+    (p : I) (q : Finset (Fin n)) (hq : q.card = 4) {C : Finset ℕ}
+    (hC : C ∈ T.span (q.image Fin.val)) :
+    ENNReal.ofReal (Real.exp (-(T.spanWeight (q.image Fin.val) : ℝ))) *
+        ENNReal.ofReal (p : ℝ) ^ 4 ≤ T.seedLaw {z | q.image Fin.val ⊆ (T.gene R p z).1 ∧
+          ∃ B ∈ (T.gene R p z).2, q.image Fin.val ∩ B = q.image Fin.val ∩ C} := by
+  rw [← T.probability_sampled_quartet_miss q hq p]
+  apply measure_mono
+  intro z hz
+  have cover : q.image Fin.val ⊆ (T.gene R p z).1 := by
+    rintro x hx
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hx
+    exact mem_image.mpr ⟨i, mem_filter.mpr ⟨mem_univ _, hz.2.2 i hi⟩, rfl⟩
+  exact ⟨cover, T.split_survives_of_miss R p z hC cover hz.1⟩
 
 /-- An observed split displays a proposed resolution on `X` when its trace on `X` is one
 of the sides in the resolution. For a quartet use a four-element subset of the retained taxa
@@ -319,7 +447,7 @@ Sources: Roch and Snir, arXiv:1206.3520, §3.1, Figure 2 and proof of Theorem 1.
 def SpeciesTree.failure (T : SpeciesTree n m) (N : ℕ) (R : Option ℝ≥0) (p : I) : ℝ≥0∞ :=
   (Measure.pi fun _ : Fin N => T.seedLaw) {z | ∃ X ∈ (range n).powersetCard 4,
     ∃ ρ ∈ resolutions X, ¬ displays T.extantTopology X ρ ∧
-      ∀ σ ∈ resolutions X, quartetFrequency (fun i => T.gene R p (z i)) X σ ≤
+      ∀ alt ∈ resolutions X, quartetFrequency (fun i => T.gene R p (z i)) X alt ≤
         quartetFrequency (fun i => T.gene R p (z i)) X ρ}
 
 /-- Failure probability of an estimator given only the `N` independent, unrooted gene
@@ -332,9 +460,17 @@ def SpeciesTree.estimationError (T : SpeciesTree n m) {N : ℕ} (p : I)
   (Measure.pi fun _ : Fin N => T.seedLaw) {z |
     estimate (fun i => T.gene none p (z i)) ≠ T.extantTopology}
 
-private def pickIndex (k : ℕ) (u : I) := min (k - 1) ⌊(k : ℝ) * (u : ℝ)⌋₊
+/-- With `k > 0` choices, subdivide the unit interval into `k` equal pieces and return the
+index of the piece containing `u`; the right endpoint is assigned to the last piece.
 
-private def waitTime (ν : ℝ≥0) (k : ℕ) (u : I) : ℝ≥0 :=
+Sources: Roch and Snir, arXiv:1206.3520, §2.2, uniform lineage choice; encoding derived here. -/
+def pickIndex (k : ℕ) (u : I) := min (k - 1) ⌊(k : ℝ) * (u : ℝ)⌋₊
+
+/-- For positive birth rate `ν`, `k > 0` lineages and uniform `u`, the exponential waiting
+time is `−log u/(kν)` for `u > 0`; the null input `u = 0` is assigned zero.
+
+Sources: Roch and Snir, arXiv:1206.3520, proof of Lemma 4; inverse-transform encoding. -/
+def waitTime (ν : ℝ≥0) (k : ℕ) (u : I) : ℝ≥0 :=
   (-Real.log (u : ℝ) / (k * (ν : ℝ))).toNNReal
 
 /-- Forward pure-birth geometry at `n ≥ 2` extant species. Starting with two lineages at
@@ -356,25 +492,25 @@ def yuleGeometry (n : ℕ) (ν : ℝ≥0) (u : ℕ → I) : List (Finset ℕ × 
     (t, (({j, k} : Finset ℕ), t) :: acc.2.map (fun a =>
       (if j ∈ a.1 then insert k a.1 else a.1, a.2)))) init
   let stop := state.1 + waitTime ν n (u (3 * (n - 2)))
-  let π := (List.range n).foldl (fun (σ : ℕ ≃ ℕ) i =>
-    σ.trans (Equiv.swap i (pickIndex (i + 1) (u (3 * i + 2))))) (Equiv.refl ℕ)
+  let π := (List.range n).foldl (fun (alt : ℕ ≃ ℕ) i =>
+    alt.trans (Equiv.swap i (pickIndex (i + 1) (u (3 * i + 2))))) (Equiv.refl ℕ)
   (state.2 ++ (List.range n).map (fun i => (({i} : Finset ℕ), stop))).map
     (fun a => (a.1.image π, a.2))
 
 /-- The probability (over a Yule species tree with positive birth rate `ν`) of geometries
 that admit a dated species tree, and on which *every* assignment of transfer rates between
-`rλ L` and `L`, for some `L > 0`, satisfying the extant weight budget `b`, has conditional
+`rRate L` and `L`, for some `L > 0`, satisfying the extant weight budget `b`, has conditional
 QuartetPlurality failure probability at most `ε` for `N` genes, radius `R` and sampling `p`.
 There are no extinct lineages; the probability over genes is inside the one over trees.
 
 Sources: Roch and Snir, arXiv:1206.3520, §2.2, Theorems 3–4. -/
-def yuleGoodProbability (n N : ℕ) (ν rλ : ℝ≥0) (R : Option ℝ≥0) (p : I) (b ε : ℝ) : ℝ≥0∞ :=
+def yuleGoodProbability (n N : ℕ) (ν rRate : ℝ≥0) (R : Option ℝ≥0) (p : I) (b ε : ℝ) : ℝ≥0∞ :=
   (Measure.infinitePi fun _ : ℕ => (volume : Measure I)) {u |
     let g := yuleGeometry n ν u
     let matches := fun (T : SpeciesTree n 0) =>
       T.nodes = (g.map Prod.fst).toFinset ∧ ∀ a ∈ g, T.time a.1 = a.2
     (∃ T, matches T) ∧ ∀ (T : SpeciesTree n 0), matches T →
-      (∃ L : ℝ≥0, 0 < L ∧ ∀ C ∈ T.edges, rλ * L ≤ T.rate C ∧ T.rate C ≤ L) →
+      (∃ L : ℝ≥0, 0 < L ∧ ∀ C ∈ T.edges, rRate * L ≤ T.rate C ∧ T.rate C ≤ L) →
       (T.spanWeight (range n) : ℝ) ≤ b → T.failure N R p ≤ ENNReal.ofReal ε}
 
 /-- On a nonempty finite taxon type, suppose each chosen quartet resolution maximizes its
