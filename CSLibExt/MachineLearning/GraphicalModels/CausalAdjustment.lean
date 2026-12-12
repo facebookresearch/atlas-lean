@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.GraphicalModels.GlobalMarkov
-import Mathlib.Data.Finset.Update
+public import Mathlib.Data.Finset.Update
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
@@ -60,9 +60,16 @@ open Function (updateFinset)
 
 variable {α : Type*}
 
-/-- Splitting a sum against `P` by the values `t` of the variables in `T` (disjoint from the
-fixed set `S`), for a weight `g` depending only on the variables in `T ∪ S`. -/
-private lemma sum_filter_mul_eq_sum_marginal {n : ℕ} [Fintype α] [DecidableEq α]
+/-- **Splitting a sum by the values on a set of nodes.** Let `α` be a finite type with decidable
+equality, and let `P` and `g` be real-valued functions on the configurations `Fin n → α`.
+If `T` and `S` are disjoint and `g` is constant on configurations that agree on `T ∪ S`,
+then for every `x'` the sum of `P x * g x` over configurations agreeing with `x'` on `S`
+equals the following sum over assignments `t` on `T`: overwrite `x'` with `t` to obtain `y`,
+and multiply `g y` by the total weight of configurations agreeing with `y` on `T ∪ S`.
+Neither positivity nor normalization of `P` is required.
+
+Sources: ATLAS, “Splitting a sum by the values on a set of nodes.” -/
+lemma sum_filter_mul_eq_sum_marginal {n : ℕ} [instFintype : Fintype α] [instDecEq : DecidableEq α]
     (P : (Fin n → α) → ℝ) {S T : Finset (Fin n)} (hTS : Disjoint T S) (x' : Fin n → α)
     (g : (Fin n → α) → ℝ) (hg : ∀ x y, (∀ i ∈ T ∪ S, x i = y i) → g x = g y) :
     ∑ x with ∀ i ∈ S, x i = x' i, P x * g x =
