@@ -16,6 +16,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 - [A finite-module test for integral dependence over an ideal](module-test.md)
 - [Reductions in a chain of three ideals](chains.md)
 - [Reductions of a finitely generated ideal and integral dependence](finite-ideal.md)
+- [The core of an equigenerated monomial ideal in two variables](core-of-an-equigenerated-monomial-ideal-in-two-variables.md)
 
 ## Closure and local tests
 
