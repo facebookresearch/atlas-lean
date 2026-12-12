@@ -17,3 +17,5 @@ Its complex dimension is $q+1$.
 ## Sources
 
 - P. Etingof et al., *Introduction to representation theory*, §5.25.3, before Theorem 5.25.2, pp. 138–139.
+- E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, §4.6.4, p. 175, before (4.47); Remark 4.6.12(2), p. 181, extends the calculation to arbitrary finite fields.
+- A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), §2.3, (2.2), p. 8, the definition preceding Proposition 2.6, p. 9, and the index computation in the proof of Theorem 2.8, p. 10.
