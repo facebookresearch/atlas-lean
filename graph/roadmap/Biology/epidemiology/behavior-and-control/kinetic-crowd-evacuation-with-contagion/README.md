@@ -19,7 +19,6 @@ Kinetic models of pedestrian evacuation in which the microscopic state of each w
 - [Interactions with the environment](env-term.md)
 - [Interactions between walkers](encounter-term.md)
 - [Interaction term of the balance equation](interaction.md)
-- [Classical solution of the kinetic crowd model](is-solution.md)
 - [Density as a sum of class densities](density-eq-sum-class-density.md)
 - [Population as a sum of compartment totals](population-eq-sum-compartment-total.md)
 - [Flux along the walking direction](flux-eq.md)
