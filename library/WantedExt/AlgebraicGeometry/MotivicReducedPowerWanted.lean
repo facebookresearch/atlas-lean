@@ -117,10 +117,6 @@ def_wanted canonicalPowerOperations [PerfectField k] (hchar : (ell : k) ≠ 0)
       (t := t) (delta := delta) (c := c) hchar //
       MotivicPowerOperationLaws.PowerOperationLaws source σ}
 
-/-- The product diagonal is fixed on every original simplex and classifying-space coordinate. -/
-def_wanted classifyingPowerDiagonal (X Y : PointedSpaces (k := k)) :
-    ClassifyingPowerDiagonal (geometricClassifyingSpace G) X Y
-
 /-- Equation 8.1 retains the sign (-1)^p of the first input cohomological degree. -/
 theorem_wanted beta_Cartan (X Y : PointedSpaces (k := k)) (p q r s : ℤ)
     (betaQ : CoefficientConeSource B (modSequence ell) q)
