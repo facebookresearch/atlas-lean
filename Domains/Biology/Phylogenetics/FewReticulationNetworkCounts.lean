@@ -70,11 +70,12 @@ noncomputable def inDegree {V : Type*} (G : Digraph V) (v : V) : ℕ :=
 noncomputable def outDegree {V : Type*} (G : Digraph V) (v : V) : ℕ :=
   Nat.card {w : V // G.Adj v w}
 
-/-- **A binary phylogenetic network with a given root.** A directed acyclic graph on a finite
-vertex type in which every vertex is reachable from the root `r`, the root has in-degree $0$ and
+/-- **A binary phylogenetic network with a given root.** A directed acyclic graph in which
+every vertex is reachable from the root `r`, the root has in-degree $0$ and
 out-degree $2$, and every other vertex is a leaf (in-degree $1$, out-degree $0$), a tree vertex
 (in-degree $1$, out-degree $2$) or a reticulation vertex (in-degree $2$, out-degree $1$).
-Adjacency is a relation, so there are no double edges.
+Adjacency is a relation, so there are no double edges. Finiteness is not asked for here; the
+counts below take their networks on `Fin n`.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
