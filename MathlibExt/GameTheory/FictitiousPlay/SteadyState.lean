@@ -45,8 +45,10 @@ best replies to their own current assessments; ties may be resolved arbitrarily.
 assessment counts the initial weights together with one unit for each observed opponent action.
 The two payoff matrices need not define a zero-sum game.
 
-Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](http://www.masfoundations.org/mas.pdf),
-authors’ revision 1.1 (2010), §7.2, pp. 206–207 (best replies, prior counts and the update rule). -/
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
+authors’ revision 1.1 (2010), §7.2, pp. 206–207, describes best replies to normalized counts,
+positive total prior counts, unit updates, and choices at ties. Here each prior is represented by a
+distribution and a positive real mass; the score omits the common positive denominator. -/
 structure Run (A B : I → J → ℝ) where
   row : ℕ → I
   col : ℕ → J
@@ -64,8 +66,9 @@ structure Run (A B : I → J → ℝ) where
 at every date at which the pair is played, it is played again at the next date. This condition
 alone does not assert that the pair is ever played.
 
-Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](http://www.masfoundations.org/mas.pdf),
-authors’ revision 1.1 (2010), p. 208, Definition 7.2.1. -/
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
+authors’ revision 1.1 (2010), Definition 7.2.1, p. 208, defines a steady state by next-round
+repetition after an occurrence. The predicate here quantifies that condition over the runs above. -/
 def Absorbing (A B : I → J → ℝ) (i : I) (j : J) : Prop :=
   ∀ (s : Run A B) t, s.row t = i → s.col t = j → s.row (t + 1) = i ∧ s.col (t + 1) = j
 
@@ -74,8 +77,10 @@ two-player stage game. If every change of row at $(i,j)$ strictly hurts the row 
 change of column strictly hurts the column player, then once $(i,j)$ is played it must recur
 one round later, for every choice of initial assessments and tie-breaking rule.
 
-Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](http://www.masfoundations.org/mas.pdf),
-authors’ revision 1.1 (2010), p. 208, Theorem 7.2.2. -/
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
+authors’ revision 1.1 (2010), Theorem 7.2.2, p. 208, gives absorption for a strict pure stage
+equilibrium. The proof here works for every positive initial count mass and every selection
+among tied best replies allowed by the two-player run definition. -/
 theorem absorbing_of_strictNash {A B : I → J → ℝ} {i : I} {j : J}
     (hr : ∀ k ≠ i, A k j < A i j) (hc : ∀ l ≠ j, B i l < B i j) : Absorbing A B i j := by
   intro s t hi hj
