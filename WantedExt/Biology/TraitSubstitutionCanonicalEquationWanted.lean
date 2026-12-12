@@ -128,7 +128,7 @@ derivative of the invasion fitness `invasionFitness b d α y x` in the mutant tr
 (`fitnessGradient` with the resident first).
 
 Source: N. Champagnat, R. Ferrière and S. Méléard, Theoretical Population Biology 69 (2006),
-297–321, Section 5.2. -/
+297–321, Section 5.2, Eq. (5.7) with the fitness of (5.5), using `f(x; x) = 0`. -/
 noncomputable def canonicalDrift (b d μm : ℝ → ℝ) (α m : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
   μm x * equilibrium b d α x *
     ∫ h, h * max (h * fitnessGradient
@@ -168,13 +168,17 @@ be a probability density supported in `X - x` with `m(x, h) ≤ m̄(h)` for an i
   `m_ε(x, h) = ε⁻¹ m(x, h / ε)`; then for every
   `T > 0` and `η > 0`, the probability that `|Z^ε_{t / ε²} - x(t)| > η` for some `t ≤ T` tends to
   `0` as `ε → 0`.
-* (symmetric kernels) If `m(x, ·)` is symmetric for every `x ∈ X`, then
-  `canonicalDrift(x) = ½ μ(x) σ²(x) n̄(x) ∂₁f(x; x)` with `σ²(x) = ∫ h² m(x, h) dh`, and the rest
-  points of the canonical equation in `X` are exactly the traits where the fitness gradient
-  `∂₁f(x; x)` vanishes, the evolutionarily singular strategies.
+* (symmetric kernels) At every trait `x ∈ X` where `m(x, ·)` is symmetric,
+  `canonicalDrift(x) = ½ μ(x) σ²(x) n̄(x) ∂₁f(x; x)` with `σ²(x) = ∫ h² m(x, h) dh`, and `x` is
+  a rest point of the canonical equation exactly when the fitness gradient `∂₁f(x; x)` vanishes,
+  that is, at the evolutionarily singular strategies. Since `m(x, ·)` is supported in `X - x`,
+  it can be symmetric only at interior traits.
 
 The source's Theorem 1 asks only that `b`, `d`, `α` be measurable and bounded; smoothness is the
-page's assumption. Convergence in law of the rescaled trait substitution sequences on `[0, T]`
+page's assumption. Champagnat, Ferrière and Méléard state the convergence to the canonical
+equation under unspecified regularity assumptions on the fitness and the mutation law and do not
+prove it; the Lipschitz assumptions, the invariance of `X` and uniqueness among solutions in `X`
+are this statement's. Convergence in law of the rescaled trait substitution sequences on `[0, T]`
 to the continuous deterministic solution, as in the source's Section 5.2, is stated here as
 uniform convergence in probability on `[0, T]`. Event probabilities use the outer-measure
 convention.
@@ -245,8 +249,7 @@ theorem_wanted trait_substitution_and_canonical_equation
             Tendsto (fun ε : ℝ => Q ε {w | ∃ s : ℝ≥0, s ≤ T ∧
                 η < |Z ε (s / Real.toNNReal (ε ^ 2)) w - x s|})
               (𝓝[>] 0) (𝓝 0)) ∧
-    ((∀ x ∈ Set.Icc lo hi, ∀ h, m x (-h) = m x h) →
-      ∀ x ∈ Set.Icc lo hi,
+    (∀ x ∈ Set.Icc lo hi, (∀ h, m x (-h) = m x h) →
         canonicalDrift b d μm α m x = 1 / 2 * μm x * (∫ h, h ^ 2 * m x h) *
           equilibrium b d α x *
             fitnessGradient (fun resident mutant => invasionFitness b d α mutant resident) x ∧
