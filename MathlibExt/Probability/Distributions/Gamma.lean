@@ -90,180 +90,6 @@ theorem integrableOn_rpow_mul_exp_neg_mul_Ioi {a s : ℝ} (ha : 0 < a)
   refine hconst.congr_fun (fun x hx => ?_) measurableSet_Ioi
   exact (hfactor x hx).symm
 
-/-- **Exponential moments of the gamma distribution.** Let $a > 0$ and $r > 0$. For every real
-$t < r$, the function $x \mapsto e^{tx}$ is integrable with respect to the gamma distribution with
-shape $a$ and rate $r$. -/
-theorem integrable_exp_mul_gammaMeasure {a r t : ℝ} (ha : 0 < a) (hr : 0 < r)
-    (ht : t < r) :
-    Integrable (fun x : ℝ => Real.exp (t * x)) (gammaMeasure a r) := by
-  rw [integrable_gammaMeasure_iff]
-  have htoReal : ∀ x : ℝ, (gammaPDF a r x).toReal = gammaPDFReal a r x :=
-    fun x => toReal_gammaPDF ha hr x
-  simp_rw [htoReal, smul_eq_mul]
-  have hfun : (fun x : ℝ => gammaPDFReal a r x * Real.exp (t * x))
-      = fun x => if 0 ≤ x then
-        (r ^ a / Real.Gamma a) * (x ^ (a - 1) * Real.exp (-((r - t) * x)))
-        else 0 := by
-    funext x
-    unfold gammaPDFReal
-    by_cases hx : 0 ≤ x
-    · simp only [hx, ite_true]
-      have hexp : Real.exp (-(r * x)) * Real.exp (t * x)
-          = Real.exp (-((r - t) * x)) := by
-        rw [← Real.exp_add]
-        congr 1
-        ring
-      calc r ^ a / Real.Gamma a * x ^ (a - 1) * Real.exp (-(r * x)) * Real.exp (t * x)
-          = (r ^ a / Real.Gamma a) *
-            (x ^ (a - 1) * (Real.exp (-(r * x)) * Real.exp (t * x))) := by ring
-        _ = (r ^ a / Real.Gamma a) *
-            (x ^ (a - 1) * Real.exp (-((r - t) * x))) := by rw [hexp]
-    · simp [hx]
-  rw [hfun]
-  rw [← integrableOn_univ]
-  rw [← Iio_union_Ici (a := (0 : ℝ)), integrableOn_union]
-  constructor
-  · have hzero : EqOn (0 : ℝ → ℝ)
-        (fun x => if 0 ≤ x then (r ^ a / Real.Gamma a) *
-          (x ^ (a - 1) * Real.exp (-((r - t) * x))) else 0) (Iio 0) := by
-      intro x hx
-      simp only [mem_Iio] at hx
-      simp only [Pi.zero_apply]
-      rw [ite_eq_right (by linarith : ¬ (0 : ℝ) ≤ x)]
-    exact integrableOn_zero.congr_fun hzero measurableSet_Iio
-  · have hs : 0 < r - t := sub_pos.mpr ht
-    have hIoi := integrableOn_rpow_mul_exp_neg_mul_Ioi (a := a) (s := r - t) ha hs
-    have hmul := hIoi.const_mul (r ^ a / Real.Gamma a)
-    have hcongr : EqOn
-        (fun x : ℝ => (r ^ a / Real.Gamma a) *
-          (x ^ (a - 1) * Real.exp (-((r - t) * x))))
-        (fun x => if 0 ≤ x then (r ^ a / Real.Gamma a) *
-            (x ^ (a - 1) * Real.exp (-((r - t) * x))) else 0) (Ici 0) := by
-      intro x hx
-      simp only [mem_Ici] at hx
-      dsimp only
-      rw [ite_eq_left hx]
-    have hIci : IntegrableOn
-        (fun x : ℝ => (r ^ a / Real.Gamma a) *
-          (x ^ (a - 1) * Real.exp (-((r - t) * x)))) (Ici 0) := by
-      rw [integrableOn_Ici_iff_integrableOn_Ioi]
-      exact hmul
-    exact hIci.congr_fun hcongr measurableSet_Ici
-
-/-- **Moment generating function of the gamma distribution.** Let $a > 0$ and $r > 0$, and let
-$X$ have the gamma distribution with shape $a$ and rate $r$. For every real $t < r$, the moment
-generating function of $X$ at $t$ is $\mathbb{E}[e^{tX}] = \left(\frac{r}{r - t}\right)^a$. -/
-theorem mgf_gammaMeasure_of_lt {a r t : ℝ} (ha : 0 < a) (hr : 0 < r)
-    (ht : t < r) :
-    mgf id (gammaMeasure a r) t = (r / (r - t)) ^ a := by
-  have hInt : Integrable (fun x : ℝ => Real.exp (t * x)) (gammaMeasure a r) :=
-    integrable_exp_mul_gammaMeasure ha hr ht
-  rw [mgf, integral_gammaMeasure_eq_integral_smul]
-  have htoReal : ∀ x : ℝ, (gammaPDF a r x).toReal = gammaPDFReal a r x :=
-    fun x => toReal_gammaPDF ha hr x
-  simp_rw [htoReal, smul_eq_mul, id_eq]
-  have hfun : (fun x : ℝ => gammaPDFReal a r x * Real.exp (t * x))
-      = fun x => if 0 ≤ x then
-        (r ^ a / Real.Gamma a) * (x ^ (a - 1) * Real.exp (-((r - t) * x)))
-        else 0 := by
-    funext x
-    unfold gammaPDFReal
-    by_cases hx : 0 ≤ x
-    · simp only [hx, ite_true]
-      have hexp : Real.exp (-(r * x)) * Real.exp (t * x)
-          = Real.exp (-((r - t) * x)) := by
-        rw [← Real.exp_add]
-        congr 1
-        ring
-      calc r ^ a / Real.Gamma a * x ^ (a - 1) * Real.exp (-(r * x)) * Real.exp (t * x)
-          = (r ^ a / Real.Gamma a) *
-            (x ^ (a - 1) * (Real.exp (-(r * x)) * Real.exp (t * x))) := by ring
-        _ = (r ^ a / Real.Gamma a) *
-            (x ^ (a - 1) * Real.exp (-((r - t) * x))) := by rw [hexp]
-    · simp [hx]
-  rw [hfun]
-  set f : ℝ → ℝ := fun x => if 0 ≤ x then
-    (r ^ a / Real.Gamma a) * (x ^ (a - 1) * Real.exp (-((r - t) * x))) else 0 with hf
-  have hIntF : Integrable f volume := by
-    have h := (integrable_gammaMeasure_iff (a := a) (r := r)
-      (g := fun x : ℝ => Real.exp (t * x))).mp hInt
-    simp_rw [htoReal, smul_eq_mul] at h
-    rwa [hfun] at h
-  have hIio : IntegrableOn f (Iio 0) := hIntF.integrableOn
-  have hIci : IntegrableOn f (Ici 0) := hIntF.integrableOn
-  have hsplit := intervalIntegral.integral_Iio_add_Ici hIio hIci
-  have hIio_zero : ∫ x in Iio (0 : ℝ), f x = 0 := by
-    apply setIntegral_eq_zero_of_ae_eq_zero
-    filter_upwards with x hx
-    simp only [mem_Iio] at hx
-    simp [hf, ite_eq_right (by linarith : ¬ (0 : ℝ) ≤ x)]
-  have hIci_eq : ∫ x in Ici (0 : ℝ), f x
-      = ∫ x in Ioi (0 : ℝ), (r ^ a / Real.Gamma a) *
-        (x ^ (a - 1) * Real.exp (-((r - t) * x))) := by
-    rw [integral_Ici_eq_integral_Ioi]
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro x hx
-    simp only [mem_Ioi] at hx
-    simp [hf, ite_eq_left hx.le]
-  have hIoi_val : ∫ x in Ioi (0 : ℝ), (r ^ a / Real.Gamma a) *
-        (x ^ (a - 1) * Real.exp (-((r - t) * x)))
-      = (r / (r - t)) ^ a := by
-    have hs : 0 < r - t := sub_pos.mpr ht
-    rw [integral_const_mul,
-      Real.integral_rpow_mul_exp_neg_mul_Ioi ha hs]
-    have hG : Real.Gamma a ≠ 0 := (Real.Gamma_pos_of_pos ha).ne'
-    have hr0 : (0 : ℝ) ≤ r := hr.le
-    have hs0 : (0 : ℝ) ≤ (r - t)⁻¹ := (inv_pos.mpr hs).le
-    have hmul : r ^ a * ((r - t)⁻¹) ^ a = (r / (r - t)) ^ a := by
-      rw [div_eq_mul_inv, ← Real.mul_rpow hr0 hs0]
-    have h12 : (1 / (r - t)) ^ a = ((r - t)⁻¹) ^ a := by
-      rw [one_div]
-    calc r ^ a / Real.Gamma a * ((1 / (r - t)) ^ a * Real.Gamma a)
-        = (r ^ a * ((r - t)⁻¹) ^ a) * (Real.Gamma a / Real.Gamma a) := by
-          rw [h12]
-          ring
-      _ = (r / (r - t)) ^ a := by
-          rw [div_self hG, mul_one]
-          exact hmul
-  calc ∫ x, f x
-      = (∫ x in Iio (0 : ℝ), f x) + ∫ x in Ici (0 : ℝ), f x := hsplit.symm
-    _ = ∫ x in Ioi (0 : ℝ), (r ^ a / Real.Gamma a) *
-          (x ^ (a - 1) * Real.exp (-((r - t) * x))) := by
-        rw [hIio_zero, zero_add, hIci_eq]
-    _ = (r / (r - t)) ^ a := hIoi_val
-
-/-- **Half-line of exponential integrability for the gamma distribution.** Let $a > 0$ and
-$r > 0$, and let $S$ be the set of real $t$ such that $x \mapsto e^{tx}$ is integrable with respect
-to the gamma distribution with shape $a$ and rate $r$. Then the half-line $(-\infty, r)$ is
-contained in $S$. -/
-theorem Iio_subset_integrableExpSet_gammaMeasure {a r : ℝ} (ha : 0 < a)
-    (hr : 0 < r) :
-    Iio r ⊆ integrableExpSet id (gammaMeasure a r) := by
-  intro t ht
-  simp only [mem_Iio] at ht
-  simp only [integrableExpSet, mem_ofPred_eq, id_eq]
-  exact integrable_exp_mul_gammaMeasure ha hr ht
-
-/-- **A neighbourhood of zero of exponential integrability for the gamma distribution.** Let
-$a > 0$, $r > 0$ and $0 < \varepsilon < r$, and let $S$ be the set of real $t$ such that
-$x \mapsto e^{tx}$ is integrable with respect to the gamma distribution with shape $a$ and rate
-$r$. Then the interval $(-\varepsilon, \varepsilon)$ is contained in the interior of $S$.
-
-This is the form of hypothesis used to identify a distribution from its moment generating
-function on such an interval. -/
-theorem Ioo_subset_interior_integrableExpSet_gammaMeasure {a r ε : ℝ}
-    (ha : 0 < a) (hr : 0 < r) (hε : 0 < ε) (hεr : ε < r) :
-    Ioo (-ε) ε ⊆ interior (integrableExpSet id (gammaMeasure a r)) := by
-  have _ : 0 < ε := hε
-  have hIio := isOpen_Iio.subset_interior_iff.mpr
-    (Iio_subset_integrableExpSet_gammaMeasure ha hr (r := r))
-  intro t ht
-  simp only [mem_Ioo] at ht
-  apply hIio
-  simp only [mem_Iio]
-  linarith
-
-
 /- Generic Gamma moments and integrals (moved here from the negative
 binomial development, which uses them for the Gamma–Poisson mixture). -/
 
@@ -342,6 +168,58 @@ theorem integral_pow_mul_exp_neg_mul_gammaMeasure {a b c : ℝ} (ha : 0 < a) (hb
   have hG : Real.Gamma a ≠ 0 := (Real.Gamma_pos_of_pos ha).ne'
   have : (b + c) ^ (a + k) ≠ 0 := (Real.rpow_pos_of_pos hbc _).ne'
   field_simp
+
+/-- **Exponential moments of the gamma distribution.** Let $a > 0$ and $r > 0$. For every real
+$t < r$, the function $x \mapsto e^{tx}$ is integrable with respect to the gamma distribution with
+shape $a$ and rate $r$. -/
+theorem integrable_exp_mul_gammaMeasure {a r t : ℝ} (ha : 0 < a) (hr : 0 < r)
+    (ht : t < r) :
+    Integrable (fun x : ℝ => Real.exp (t * x)) (gammaMeasure a r) := by
+  have h := integrable_pow_mul_exp_neg_mul_gammaMeasure (c := -t) ha hr (by linarith) 0
+  simpa only [pow_zero, one_mul, neg_mul, neg_neg] using h
+
+/-- **Moment generating function of the gamma distribution.** Let $a > 0$ and $r > 0$, and let
+$X$ have the gamma distribution with shape $a$ and rate $r$. For every real $t < r$, the moment
+generating function of $X$ at $t$ is $\mathbb{E}[e^{tX}] = \left(\frac{r}{r - t}\right)^a$. -/
+theorem mgf_gammaMeasure_of_lt {a r t : ℝ} (ha : 0 < a) (hr : 0 < r)
+    (ht : t < r) :
+    mgf id (gammaMeasure a r) t = (r / (r - t)) ^ a := by
+  have h := integral_pow_mul_exp_neg_mul_gammaMeasure (c := -t) ha hr (by linarith) 0
+  simp only [pow_zero, one_mul, neg_mul, neg_neg, ascPochhammer_zero, Polynomial.eval_one,
+    Nat.cast_zero, add_zero] at h
+  rw [mgf, Real.div_rpow hr.le (sub_pos.mpr ht).le, sub_eq_add_neg]
+  exact h
+
+/-- **Half-line of exponential integrability for the gamma distribution.** Let $a > 0$ and
+$r > 0$, and let $S$ be the set of real $t$ such that $x \mapsto e^{tx}$ is integrable with respect
+to the gamma distribution with shape $a$ and rate $r$. Then the half-line $(-\infty, r)$ is
+contained in $S$. -/
+theorem Iio_subset_integrableExpSet_gammaMeasure {a r : ℝ} (ha : 0 < a)
+    (hr : 0 < r) :
+    Iio r ⊆ integrableExpSet id (gammaMeasure a r) := by
+  intro t ht
+  simp only [mem_Iio] at ht
+  simp only [integrableExpSet, mem_ofPred_eq, id_eq]
+  exact integrable_exp_mul_gammaMeasure ha hr ht
+
+/-- **A neighbourhood of zero of exponential integrability for the gamma distribution.** Let
+$a > 0$, $r > 0$ and $0 < \varepsilon < r$, and let $S$ be the set of real $t$ such that
+$x \mapsto e^{tx}$ is integrable with respect to the gamma distribution with shape $a$ and rate
+$r$. Then the interval $(-\varepsilon, \varepsilon)$ is contained in the interior of $S$.
+
+This is the form of hypothesis used to identify a distribution from its moment generating
+function on such an interval. -/
+theorem Ioo_subset_interior_integrableExpSet_gammaMeasure {a r ε : ℝ}
+    (ha : 0 < a) (hr : 0 < r) (hε : 0 < ε) (hεr : ε < r) :
+    Ioo (-ε) ε ⊆ interior (integrableExpSet id (gammaMeasure a r)) := by
+  have _ : 0 < ε := hε
+  have hIio := isOpen_Iio.subset_interior_iff.mpr
+    (Iio_subset_integrableExpSet_gammaMeasure ha hr (r := r))
+  intro t ht
+  simp only [mem_Ioo] at ht
+  apply hIio
+  simp only [mem_Iio]
+  linarith
 
 -- The mean and second moment of `Gamma(a, b)` follow from the general
 -- integral theorem `integral_pow_mul_exp_neg_mul_gammaMeasure` at `c = 0`;

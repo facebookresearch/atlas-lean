@@ -52,9 +52,10 @@ open Finset Convexity
 
 open MeasureTheory ProbabilityTheory
 
-/-- A kernel causal Bayesian network on nodes `Fin n` in topological order
-(Forré TCI Def 5.15, without input nodes): each node has parents among the
-earlier nodes and a Markov kernel from its parents' values. -/
+/-- **Kernel causal Bayesian network.** A kernel causal Bayesian network on nodes `Fin n` in
+topological order (Forré TCI Def 5.15, without input nodes), node `k` taking values in a standard
+Borel space `Ω k`: each node has parents among the earlier nodes and a Markov kernel from its
+parents' values. -/
 structure KernelCBN (n : ℕ) (Ω : Fin n → Type*) [∀ i, MeasurableSpace (Ω i)]
     [∀ i, StandardBorelSpace (Ω i)] where
   /-- The parents of node `k`, among `0, …, k - 1`. -/
@@ -71,7 +72,9 @@ variable {n : ℕ} {Ω : Fin n → Type*} [∀ i, MeasurableSpace (Ω i)]
 
 instance (k : Fin n) : IsMarkovKernel (c.kernel k) := c.isMarkovKernel k
 
-/-- The values of the parents of `⟨m, h⟩` read off a prefix assignment. -/
+/-- **Parent values read off a prefix assignment.** For a node `⟨m, h⟩` of the network (so
+`h : m < n`) and an assignment `x` of values to the nodes `0, …, m - 1`, the values of the parents
+of `⟨m, h⟩` read off `x`: each parent `j` gets the value `x j`. -/
 def parentValues (m : ℕ) (h : m < n) (x : (i : Fin m) → Ω (Fin.castLE h.le i)) :
     (j : c.pa ⟨m, h⟩) → Ω (Fin.castLE (⟨m, h⟩ : Fin n).2.le j) :=
   fun j => x ⟨j.1.1, j.1.2⟩
@@ -297,7 +300,11 @@ theorem BayesNet.toKernelCBN_kernel_apply (b : BayesNet α n) (k : Fin n)
     (z : (j : (b.toKernelCBN).pa k) → α) :
     (b.toKernelCBN.kernel k) z = stdSimplexMeasure (b.cpt k z) := rfl
 
-/-- The chain conditional of the network at a node is its table. -/
+/-- **Chain conditional of a network at a node is its table.** For a Bayesian network $b$ on the
+nodes $0, \dots, n - 1$ with values in a finite nonempty type $\alpha$, a node $k < n$ and values
+$y = (y_0, \dots, y_{k-1}) \in \alpha^k$ of the earlier nodes, the conditional distribution of node
+$k$ given $y$ in the chain of $b$ is the conditional probability table of $k$ evaluated at the
+values $y_j$ of its parents $j$. -/
 theorem BayesNet.toChain_cond_of_lt (b : BayesNet α n) {k : ℕ} (hk : k < n)
     (y : Fin k → α) :
     b.toChain.cond k y = b.cpt ⟨k, hk⟩ fun j => y j := by

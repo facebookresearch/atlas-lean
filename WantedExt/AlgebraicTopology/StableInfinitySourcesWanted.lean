@@ -52,10 +52,6 @@ universe u
 theorem_wanted native_mapping_space_kan (C : SSet.{u}) [SSet.Quasicategory C]
     (x y : C _⦋0⦌) : SSet.KanComplex (mappingSpace C x y)
 
-/-- Full native functor objects into a quasicategory remain quasicategories. -/
-theorem_wanted native_functor_category_quasi (X Y : SSet.{u}) [SSet.Quasicategory Y] :
-  SSet.Quasicategory (mapping X Y)
-
 /-- The full actual coherent cone fibres are quasicategories. -/
 theorem_wanted native_coherent_left_cones (I : Type) [Category.{0} I]
     (C : SSet.{u}) [SSet.Quasicategory C] (d : indexNerve I ⟶ C) :

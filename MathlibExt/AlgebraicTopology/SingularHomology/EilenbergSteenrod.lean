@@ -201,28 +201,19 @@ noncomputable opaque relativeSingularChainMapHomotopy (R : C)
   have hfac : ∀ i j, ((singularPairShortComplexFunctor C R).obj X).g.f i ≫ descHom i j
       = htpy₂ i j ≫ ((singularPairShortComplexFunctor C R).obj Y).g.f j := by
     intro i j
-    have hπ : ((singularPairShortComplexFunctor C R).obj X).g.f i ≫ (evalCokerIso i).hom =
-        cokernel.π (((singularPairShortComplexFunctor C R).obj X).f.f i) := by
-      change ((singularPairShortComplexFunctor C R).obj X).g.f i ≫
-          (PreservesCokernel.iso (HomologicalComplex.eval C (ComplexShape.down ℕ) i)
-            (((singularChainComplexFunctor C).obj R).map X.map)).hom = _
-      exact PreservesCokernel.π_iso_hom (HomologicalComplex.eval C (ComplexShape.down ℕ) i)
-        (((singularChainComplexFunctor C).obj R).map X.map)
-    change ((singularPairShortComplexFunctor C R).obj X).g.f i ≫
-        ((evalCokerIso i).hom ≫
-          cokernel.desc (((singularPairShortComplexFunctor C R).obj X).f.f i)
-            (htpy₂ i j ≫ ((singularPairShortComplexFunctor C R).obj Y).g.f j) (hdesc i j)) =
-      htpy₂ i j ≫ ((singularPairShortComplexFunctor C R).obj Y).g.f j
-    rw [← Category.assoc, hπ, cokernel.π_desc]
+    calc ((singularPairShortComplexFunctor C R).obj X).g.f i ≫ descHom i j
+        = cokernel.π (((singularPairShortComplexFunctor C R).obj X).f.f i) ≫
+            cokernel.desc (((singularPairShortComplexFunctor C R).obj X).f.f i)
+              (htpy₂ i j ≫ ((singularPairShortComplexFunctor C R).obj Y).g.f j) (hdesc i j) :=
+          PreservesCokernel.π_iso_hom_assoc (HomologicalComplex.eval C (ComplexShape.down ℕ) i)
+            (((singularChainComplexFunctor C).obj R).map X.map) _
+      _ = htpy₂ i j ≫ ((singularPairShortComplexFunctor C R).obj Y).g.f j :=
+          cokernel.π_desc _ _ _
+  haveI hepi : Epi ((singularPairShortComplexFunctor C R).obj X).g := by
+    change Epi (cokernel.π (((singularChainComplexFunctor C).obj R).map X.map))
+    exact coequalizer.π_epi
   have hzero : ∀ i j, ¬ (ComplexShape.down ℕ).Rel j i → descHom i j = 0 := by
     intro i j hij
-    have hepi : Epi (((singularPairShortComplexFunctor C R).obj X).g.f i) := by
-      refine (epi_comp_iff_of_isIso _
-        (PreservesCokernel.iso (HomologicalComplex.eval _ _ i)
-          (((singularChainComplexFunctor C).obj R).map X.map)).hom).mp ?_
-      erw [PreservesCokernel.π_iso_hom (HomologicalComplex.eval _ _ i)
-          (((singularChainComplexFunctor C).obj R).map X.map)]
-      exact coequalizer.π_epi
     rw [← cancel_epi (((singularPairShortComplexFunctor C R).obj X).g.f i), hfac, comp_zero]
     have h0 : htpy₂ i j = 0 := by
       change (F.fst.singularChainComplexFunctorObjMap R).hom i j = 0
@@ -231,9 +222,6 @@ noncomputable opaque relativeSingularChainMapHomotopy (R : C)
   have hnull : Homotopy.nullHomotopicMap descHom
       = ((singularPairShortComplexFunctor C R).map f).τ₃
         - ((singularPairShortComplexFunctor C R).map g).τ₃ := by
-    have hepi : Epi ((singularPairShortComplexFunctor C R).obj X).g := by
-      change Epi (cokernel.π (((singularChainComplexFunctor C).obj R).map X.map))
-      exact coequalizer.π_epi
     let af : ((singularPairShortComplexFunctor C R).obj X).X₂ ⟶
         ((singularPairShortComplexFunctor C R).obj Y).X₃ :=
       ((singularChainComplexFunctor C).obj R).map (TopPair.Hom.fst f) ≫

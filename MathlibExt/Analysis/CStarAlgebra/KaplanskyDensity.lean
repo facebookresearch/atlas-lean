@@ -316,45 +316,45 @@ section KapConvex
 
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+omit [CompleteSpace H] in
+/-- On the strong-operator-topology space of operators on a complex inner product space `H`:
+if `φ` maps `C` into a real-convex set `K`, and `p ↦ re (f (φ p))` is continuous for every
+continuous complex-linear functional `f`, then `φ` maps the closure of `C` into the closure
+of `K`. The proof writes `closure K` as the intersection of the closed real half-spaces
+`{x | re (f x) ≤ c}` containing it. -/
+private theorem kapMap_mem_closure_of_convex {C K : Set (H →Lₚₜ[ℂ] H)} (hK : Convex ℝ K)
+    {φ : (H →Lₚₜ[ℂ] H) → (H →Lₚₜ[ℂ] H)} (hφ : ∀ p ∈ C, φ p ∈ K)
+    (hcont : ∀ f : StrongDual ℂ (H →Lₚₜ[ℂ] H), Continuous fun p => Complex.re (f (φ p)))
+    {q : H →Lₚₜ[ℂ] H} (hq : q ∈ closure C) :
+    φ q ∈ closure K := by
+  let : ContinuousSMul ℂ (H →Lₚₜ[ℂ] H) :=
+    WithSeminorms.continuousSMul (PointwiseConvergenceCLM.withSeminorms :
+      WithSeminorms (PointwiseConvergenceCLM.seminormFamily (RingHom.id ℂ) H H))
+  rw [← RCLike.iInter_halfSpaces_eq' (𝕜 := ℂ) hK.closure isClosed_closure]
+  simp only [Set.mem_iInter, Set.mem_ofPred_eq]
+  intro f c hc
+  have hclosed : IsClosed {p : H →Lₚₜ[ℂ] H | RCLike.re (f (φ p)) ≤ c} :=
+    isClosed_le (hcont f) continuous_const
+  exact closure_minimal (fun p hp => hc _ (subset_closure (hφ p hp))) hclosed hq
+
 /-- The SOT-closure of a convex `kapStar`-invariant set is `kapStar`-invariant. -/
 private theorem kapStar_mem_closure_of_convex {C : Set (H →Lₚₜ[ℂ] H)}
     (hconv : Convex ℝ C) (hstar : ∀ p ∈ C, kapStar p ∈ C)
     {q : H →Lₚₜ[ℂ] H} (hq : q ∈ closure C) :
-    kapStar q ∈ closure C := by
-  by_contra hmem
-  let : ContinuousSMul ℂ (H →Lₚₜ[ℂ] H) :=
-    WithSeminorms.continuousSMul (PointwiseConvergenceCLM.withSeminorms :
-      WithSeminorms (PointwiseConvergenceCLM.seminormFamily (RingHom.id ℂ) H H))
-  obtain ⟨f, u, hlt, hgt⟩ := RCLike.geometric_hahn_banach_point_closed (𝕜 := ℂ)
-    hconv.closure isClosed_closure hmem
-  have hle : ∀ p ∈ C, u ≤ RCLike.re (f (kapStar p)) := by
-    intro p hp
-    exact le_of_lt (hgt _ (subset_closure (hstar p hp)))
-  have hcont : Continuous fun p : H →Lₚₜ[ℂ] H => RCLike.re (f (kapStar p)) := by
-    simpa only [RCLike.re_to_complex] using kapContinuous_re_starApply f
-  have hclosed : IsClosed {p : H →Lₚₜ[ℂ] H | u ≤ RCLike.re (f (kapStar p))} :=
-    isClosed_le continuous_const hcont
-  have hqle : u ≤ RCLike.re (f (kapStar q)) :=
-    closure_minimal (fun p hp => hle p hp) hclosed hq
-  exact (not_le.mpr hlt) hqle
+    kapStar q ∈ closure C :=
+  kapMap_mem_closure_of_convex hconv hstar kapContinuous_re_starApply hq
 
 /-- Fixed points of `kapStar` in the closure are limits of fixed points. -/
 private theorem kapMem_closure_fixed_of_convex {C : Set (H →Lₚₜ[ℂ] H)}
     (hconv : Convex ℝ C) (hstar : ∀ p ∈ C, kapStar p ∈ C)
     {y : H →Lₚₜ[ℂ] H} (hy : y ∈ closure C) (hyy : kapStar y = y) :
     y ∈ closure {p : H →Lₚₜ[ℂ] H | p ∈ C ∧ kapStar p = p} := by
-  by_contra hmem
-  let : ContinuousSMul ℂ (H →Lₚₜ[ℂ] H) :=
-    WithSeminorms.continuousSMul (PointwiseConvergenceCLM.withSeminorms :
-      WithSeminorms (PointwiseConvergenceCLM.seminormFamily (RingHom.id ℂ) H H))
   have hconv_sa : Convex ℝ {p : H →Lₚₜ[ℂ] H | p ∈ C ∧ kapStar p = p} := by
     intro p hp q hq a b ha hb hab
     obtain ⟨hpp, hppstar⟩ := hp
     obtain ⟨hqq, hqqstar⟩ := hq
     refine ⟨hconv hpp hqq ha hb hab, ?_⟩
     rw [kapStar_add, kapStar_real_smul, kapStar_real_smul, hppstar, hqqstar]
-  obtain ⟨f, u, hlt, hgt⟩ := RCLike.geometric_hahn_banach_point_closed (𝕜 := ℂ)
-    hconv_sa.closure isClosed_closure hmem
   have hmem_sa : ∀ p ∈ C, ((1/2 : ℝ) • (p + kapStar p))
       ∈ {p : H →Lₚₜ[ℂ] H | p ∈ C ∧ kapStar p = p} := by
     intro p hp
@@ -364,40 +364,25 @@ private theorem kapMem_closure_fixed_of_convex {C : Set (H →Lₚₜ[ℂ] H)}
       rw [h1]
       exact hconv hp (hstar p hp) (by norm_num) (by norm_num) (by norm_num)
     · rw [kapStar_real_smul, kapStar_add, kapStar_kapStar, add_comm (kapStar p) p]
-  have hval : ∀ p : H →Lₚₜ[ℂ] H, RCLike.re (f ((1/2 : ℝ) • (p + kapStar p)))
-      = (1/2 : ℝ) * (RCLike.re (f p) + RCLike.re (f (kapStar p))) := by
-    intro p
-    have eC : Complex.re (f ((1/2 : ℝ) • (p + kapStar p)))
+  have hval : ∀ (f : StrongDual ℂ (H →Lₚₜ[ℂ] H)) (p : H →Lₚₜ[ℂ] H),
+      Complex.re (f ((1/2 : ℝ) • (p + kapStar p)))
         = (1/2 : ℝ) * (Complex.re (f p) + Complex.re (f (kapStar p))) := by
-      have e : f ((1/2 : ℝ) • (p + kapStar p))
-          = (((1/2 : ℝ) : ℂ)) * (f p + f (kapStar p)) := by
-        rw [kapReal_smul_sot, map_smul, map_add, smul_eq_mul]
-      rw [e, Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im]
-      ring
-    simpa only [RCLike.re_to_complex] using eC
-  have hle : ∀ p ∈ C,
-      u ≤ (1/2 : ℝ) * (RCLike.re (f p) + RCLike.re (f (kapStar p))) := by
-    intro p hp
-    have h2 := hgt _ (subset_closure (hmem_sa p hp))
-    rw [hval] at h2
-    exact le_of_lt h2
-  have hcont : Continuous fun p : H →Lₚₜ[ℂ] H =>
-      (1/2 : ℝ) * (RCLike.re (f p) + RCLike.re (f (kapStar p))) := by
-    have h2 : Continuous fun p : H →Lₚₜ[ℂ] H =>
-        (1/2 : ℝ) * (Complex.re (f p) + Complex.re (f (kapStar p))) :=
-      continuous_const.mul (kapContinuous_re_add f)
-    simpa only [← RCLike.re_to_complex] using h2
-  have hclosed : IsClosed {p : H →Lₚₜ[ℂ] H |
-      u ≤ (1/2 : ℝ) * (RCLike.re (f p) + RCLike.re (f (kapStar p)))} :=
-    isClosed_le continuous_const hcont
-  have hy_le : u ≤ (1/2 : ℝ) * (RCLike.re (f y) + RCLike.re (f (kapStar y))) :=
-    closure_minimal (fun p hp => hle p hp) hclosed hy
-  rw [hyy] at hy_le
-  have hhalf : (1/2 : ℝ) * (RCLike.re (f y) + RCLike.re (f y))
-      = RCLike.re (f y) := by
+    intro f p
+    have e : f ((1/2 : ℝ) • (p + kapStar p))
+        = (((1/2 : ℝ) : ℂ)) * (f p + f (kapStar p)) := by
+      rw [kapReal_smul_sot, map_smul, map_add, smul_eq_mul]
+    rw [e, Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im]
     ring
-  rw [hhalf] at hy_le
-  exact (not_le.mpr hlt) hy_le
+  have hcont : ∀ f : StrongDual ℂ (H →Lₚₜ[ℂ] H),
+      Continuous fun p => Complex.re (f ((1/2 : ℝ) • (p + kapStar p))) := by
+    intro f
+    simp only [hval f]
+    exact continuous_const.mul (kapContinuous_re_add f)
+  have hfix : (1/2 : ℝ) • (y + kapStar y) = y := by
+    rw [hyy, ← two_smul ℝ y, smul_smul]
+    norm_num
+  have h := kapMap_mem_closure_of_convex hconv_sa hmem_sa hcont hy
+  rwa [hfix] at h
 
 end KapConvex
 
@@ -1181,27 +1166,11 @@ private theorem kapAdjoint_inr :
 
 private theorem kapAdjoint_fst :
     ContinuousLinearMap.adjoint (kapFst : WithLp 2 (H × H) →L[ℂ] H) = kapInl := by
-  have h : kapInl
-      = ContinuousLinearMap.adjoint (kapFst : WithLp 2 (H × H) →L[ℂ] H) := by
-    rw [ContinuousLinearMap.eq_adjoint_iff]
-    intro x v
-    rw [WithLp.prod_inner_apply, kapInl_ofLp, kapFst_ofLp]
-    have e1 : ((x, (0 : H)).1) = x := rfl
-    have e2 : ((x, (0 : H)).2) = 0 := rfl
-    rw [e1, e2, inner_zero_left, add_zero]
-  exact h.symm
+  rw [← kapAdjoint_inl, ContinuousLinearMap.adjoint_adjoint]
 
 private theorem kapAdjoint_snd :
     ContinuousLinearMap.adjoint (kapSnd : WithLp 2 (H × H) →L[ℂ] H) = kapInr := by
-  have h : kapInr
-      = ContinuousLinearMap.adjoint (kapSnd : WithLp 2 (H × H) →L[ℂ] H) := by
-    rw [ContinuousLinearMap.eq_adjoint_iff]
-    intro x v
-    rw [WithLp.prod_inner_apply, kapInr_ofLp, kapSnd_ofLp]
-    have e1 : (((0 : H), x).1) = 0 := rfl
-    have e2 : (((0 : H), x).2) = x := rfl
-    rw [e1, e2, inner_zero_left, zero_add]
-  exact h.symm
+  rw [← kapAdjoint_inr, ContinuousLinearMap.adjoint_adjoint]
 
 omit [CompleteSpace H] in
 private theorem kapNorm_sq (v : WithLp 2 (H × H)) :

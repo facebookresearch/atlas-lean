@@ -20,7 +20,12 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCir
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRCyclePermEGFEq
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInvolutionExcedanceCycleSum
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpEulerianEGFPrimitive
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
 
 namespace MetaMathlibExt
 
@@ -131,29 +136,6 @@ public theorem_wanted exp_circularRPlusPermEGF_eq {R : Type*} [CommRing R] [Alge
               PowerSeries.X ^ (i + 1)))
           (PowerSeries.exp R)
 
-/-- **Exponential generating function of permutations with cycle lengths at most $r$.** Let $R$
-be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r \ge 2$ be a natural number. For a
-permutation $\sigma$ of $\{0, \dots, n-1\}$ write $e(\sigma)$ for its number of excedances
-(indices $i$ with $\sigma(i) > i$), and let $A_j(x) = \sum_{\sigma \in S_j} x^{e(\sigma)}$. Let
-$A^{r-}(x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} u^n/n! \in R[[u]]$, the inner sum over
-the permutations $\sigma$ of $\{0, \dots, n-1\}$ all of whose cycles, fixed points included, have
-at most $r$ elements. Then
-$$A^{r-}(x,u) = \exp\left(u + x \sum_{j=1}^{r-1} \frac{A_j(x)\, u^{j+1}}{(j+1)!}\right),$$
-where $\exp$ of a series with zero constant term is its substitution into the exponential series.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 11 (`jis-2025-25.5.7-thm-11`). -/
-public theorem_wanted rMinusAssociatedPermEGF_eq_exp {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (r : ℕ) (hr : 2 ≤ r) :
-    permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1 =
-      PowerSeries.subst
-        (PowerSeries.X + ∑ j ∈ Finset.Icc 1 (r - 1),
-          PowerSeries.C ((((j + 1).factorial : ℚ)⁻¹) •
-            (x * ∑ σ : Equiv.Perm (Fin j), x ^ excedanceCount j σ)) *
-            PowerSeries.X ^ (j + 1))
-        (PowerSeries.exp R)
-
 /-- **Logarithm of the generating function of permutations with short cycles.** Let $R$ be a
 commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$ an integer, and work with formal power
 series in $u$ over $R$. For a permutation $\sigma$ write $e(\sigma)$ for its number of excedances
@@ -173,27 +155,6 @@ public theorem_wanted exp_circularRMinusPermEGF_eq_rMinusAssociatedPermEGF {R : 
         (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1)
         (PowerSeries.exp R) =
       permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1
-
-/-- **Primitive of the Eulerian generating function.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra and $x \in R$, and work with formal power series in $u$ over $R$. For a
-permutation $\sigma$ write $e(\sigma)$ for its number of excedances (points $i$ with
-$\sigma(i) > i$), let $S_n$ be the set of permutations of $\{0, \dots, n-1\}$, and let
-$A(x,u) = \sum_{n \ge 0} \sum_{\sigma \in S_n} x^{e(\sigma)} u^n/n!$. If $P(u)$ is a formal power
-series in $u$ over $R$ with zero constant term whose derivative is $A(x,u)$, then
-$\exp\bigl(x P(u) - (x-1)u\bigr) = A(x,u)$.
-
-This is the paper's $P(x,u) = (\ln A(x,u) + u(x-1))/x$ with the division by $x$ cleared and the
-logarithm exponentiated.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 13 (`jis-2025-25.5.7-cor-13`). -/
-public theorem_wanted exp_eulerianEGF_primitive {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (P : PowerSeries R) (hP0 : PowerSeries.constantCoeff P = 0)
-    (hP : PowerSeries.derivative (R := R) P = permExcedanceCycleEGF (fun _ _ => True) x 1) :
-    PowerSeries.subst (PowerSeries.C x * P - PowerSeries.C (x - 1) * PowerSeries.X)
-        (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1
 
 /-- **Generating function of permutations with cycle lengths at most $r$ and $k$ cycles.** Let
 $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r, k$ be natural numbers with
@@ -514,22 +475,6 @@ public theorem_wanted involutionEGF_q_eq_exp {R : Type*} [CommRing R] [Algebra �
         (PowerSeries.C q * (PowerSeries.X + PowerSeries.C ((2 : ℚ)⁻¹ • x) * PowerSeries.X ^ 2))
         (PowerSeries.exp R)
 
-/-- **Excedance generating function of fixed-point-free involutions.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra and $x, q \in R$. For a permutation $\sigma$ write $e(\sigma)$ for the number
-of $i$ with $\sigma(i) > i$ and $c(\sigma)$ for its number of cycles, fixed points included.
-Summing over the permutations $\sigma$ of $\{0, \dots, n-1\}$ all of whose cycles have length
-exactly $2$, the following identity of formal power series in $u$ over $R$ holds:
-$$\sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)} \frac{u^n}{n!} = \exp(q x u^2/2).$$
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 41 (`jis-2025-25.5.7-cor-41`). -/
-public theorem_wanted fixedPointFreeInvolutionEGF_q_eq_exp {R : Type*} [CommRing R]
-    [Algebra ℚ R] (x q : R) :
-    permExcedanceCycleEGF (IsRCyclePerm 2) x q =
-      PowerSeries.subst (PowerSeries.C ((2 : ℚ)⁻¹ • (q * x)) * PowerSeries.X ^ 2)
-        (PowerSeries.exp R)
-
 /-- **Brenti's excedance and cycle generating function.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra and $x, q \in R$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let
 $e(\sigma)$ be the number of $i$ with $\sigma(i) > i$ and $c(\sigma)$ the number of cycles of
@@ -556,24 +501,6 @@ whose first `s` points (`0, …, s-1` in `Fin n`) lie in distinct cycles, and
 `∂^s [F]_s/∂u^s` is the `s`-th iterated `u`-derivative, written
 `(PowerSeries.derivative (R := R))^[s]`. Logarithms and `q`-th powers are read as in the
 section above. -/
-
-/-- **First points in distinct cycles.** For natural numbers $s$ and $n$, a permutation $\sigma$
-of $\{0, 1, \dots, n-1\}$ has its first $s$ points in distinct cycles when any two points
-$i, j < s$ that lie in the same cycle of $\sigma$ are equal. When $n < s$, only the points below
-$n$ are constrained.
-
-This is the side condition of the paper's $(r^-,k,s)$-, $(r^+,\star,s)$-, $((r),k,s)$-cycle and
-$s$-fixed-points permutations.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Section 1 (definitions of `(r^-,k,s)`-cycle and
-`s`-fixed-points permutations). -/
-public def FirstPointsInDistinctCycles (s n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=
-  ∀ i j : Fin n, (i : ℕ) < s → (j : ℕ) < s → σ.SameCycle i j → i = j
-
-public instance (s n : ℕ) : DecidablePred (FirstPointsInDistinctCycles s n) :=
-  fun σ => by unfold FirstPointsInDistinctCycles; infer_instance
 
 /-- **The first-points condition for $s = 0$.** For every $n \ge 0$ and every permutation
 $\sigma$ of $\{0, \dots, n-1\}$, the first $0$ points of $\sigma$ lie in pairwise distinct
@@ -906,36 +833,6 @@ public theorem_wanted rAssociatedPermEGF_firstPoints_q_iterate_derivative {R : T
             ∑ σ : Equiv.Perm (Fin n), x ^ excedanceCount n σ) * PowerSeries.X ^ n) ^ s *
         PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R)
 
-/-- **Excedances and cycles of involutions.** Let $R$ be a commutative $\mathbb{Q}$-algebra,
-$x, q \in R$ and $n \ge 0$. For a permutation $\sigma$ write $e(\sigma)$ for the number of $i$ with
-$\sigma(i) > i$ and $c(\sigma)$ for its number of cycles, fixed points included. For each $m$ let
-$W(m) = \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)}$, summed over the involutions $\sigma$ of
-$\{0, \dots, m-1\}$ (permutations all of whose cycles have length at most $2$). Then
-$$W(2n) = \sum_{k=0}^{n} \frac{(2n)!}{2^{n-k} (2k)! (n-k)!} q^{n+k} x^{n-k}$$
-and
-$$W(2n+1) = \sum_{k=0}^{n} \frac{(2n+1)!}{2^{n-k} (2k+1)! (n-k)!} q^{n+k+1} x^{n-k}.$$
-
-The paper prints the summation index as $j$ while the summands use $k$; the sums are read over
-$k$, as forced by Corollary 39: an involution of $2n$ (resp. $2n+1$) points with $n - k$
-two-cycles has $2k$ (resp. $2k+1$) fixed points.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 40 (`jis-2025-25.5.7-cor-40`). -/
-public theorem_wanted involution_excedance_cycle_sum {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x q : R) (n : ℕ) :
-    (∑ σ ∈ Finset.univ.filter (IsRMinusAssociatedCyclePerm 2 (2 * n)),
-        x ^ excedanceCount (2 * n) σ * q ^ cycleQuotientCount σ =
-      ∑ k ∈ Finset.range (n + 1),
-        (((2 * n).factorial : ℚ) / (2 ^ (n - k) * (2 * k).factorial * (n - k).factorial)) •
-          (q ^ (n + k) * x ^ (n - k))) ∧
-    ∑ σ ∈ Finset.univ.filter (IsRMinusAssociatedCyclePerm 2 (2 * n + 1)),
-        x ^ excedanceCount (2 * n + 1) σ * q ^ cycleQuotientCount σ =
-      ∑ k ∈ Finset.range (n + 1),
-        (((2 * n + 1).factorial : ℚ) /
-            (2 ^ (n - k) * (2 * k + 1).factorial * (n - k).factorial)) •
-          (q ^ (n + k + 1) * x ^ (n - k))
-
 /-- **Derivative formula for permutations whose first $s$ points lie in distinct cycles.** Let
 $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $s \in \mathbb{N}$. For a permutation
 $\sigma$ of $\{0, \dots, n-1\}$ let $e(\sigma)$ be the number of $i$ with $\sigma(i) > i$. Let
@@ -1026,25 +923,6 @@ public theorem_wanted firstPoints_excedance_cycle_sum_neg {R : Type*} [CommRing 
     ∑ σ ∈ Finset.univ.filter (FirstPointsInDistinctCycles s (n + s)),
         x ^ excedanceCount (n + s) σ * (-(s : R)) ^ cycleQuotientCount σ =
       (-1) ^ s * (s : R) ^ (n + s) * (x - 1) ^ n
-
-/-- **Signed excedance sum with weight $-(s+1)$ over permutations with separated first points.**
-Let $R$ be a commutative ring, $x \in R$ and $n \ge 1$, $s \ge 0$ integers. For a permutation
-$\sigma$ write $e(\sigma)$ for its number of excedances (points $i$ with $\sigma(i) > i$) and
-$c(\sigma)$ for its number of cycles, fixed points included. Summing over the permutations
-$\sigma$ of $\{0, \dots, n+s-1\}$ in which the points $0, \dots, s-1$ lie in pairwise distinct
-cycles,
-$\sum_{\sigma} x^{e(\sigma)} (-(s+1))^{c(\sigma)} = (-1)^s (s+1)^s (x s^n - (s+1)^n) (x-1)^{n-1}$.
-
-The hypothesis $n \ge 1$ makes $(x-1)^{n-1}$ a polynomial.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 49 (`jis-2025-25.5.7-cor-49`). -/
-public theorem_wanted firstPoints_excedance_cycle_sum_neg_succ {R : Type*} [CommRing R]
-    (x : R) (n s : ℕ) (hn : 1 ≤ n) :
-    ∑ σ ∈ Finset.univ.filter (FirstPointsInDistinctCycles s (n + s)),
-        x ^ excedanceCount (n + s) σ * (-((s : R) + 1)) ^ cycleQuotientCount σ =
-      (-1) ^ s * ((s : R) + 1) ^ s * (x * (s : R) ^ n - ((s : R) + 1) ^ n) * (x - 1) ^ (n - 1)
 
 /-- **Derangements whose first $s$ points lie in distinct cycles.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra, $x, q \in R$ and $s \ge 0$. For a permutation $\sigma$ let $e(\sigma)$ be

@@ -28,18 +28,14 @@ namespace MetaMathlibExt
 private def oddProduct (a k : ℕ) : ℕ :=
   ∏ i ∈ Finset.range k, (2 * a + (2 * i + 1))
 
--- Specialize the prime-index product formula and clear its odd denominator.
+-- Specialize the cleared prime-index product formula to `p = 2`, where each block
+-- `(c * 2 + 1).ascFactorial 1` is the single odd factor `c * 2 + 1`.
 private theorem choose_mul_oddProduct (a k : ℕ) (hk : 0 < k) :
     (2 * (a + k)).choose (2 * k) * oddProduct 0 k = (a + k).choose k * oddProduct a k := by
-  have h := (choose_mul_prime_eq_prod_div_prod 2 k (a + k) Nat.prime_two hk
-    (Nat.le_add_left k a)).1
-  have oddIndex (i : ℕ) : (i + 1) * 2 - 1 = 2 * i + 1 := by omega
-  simp only [Nat.add_sub_cancel, Nat.reduceSub, oddIndex, Nat.choose_one_right] at h
-  have hd : (∏ j ∈ Finset.range k, ((2 * j + 1 : ℕ) : ℚ)) ≠ 0 := by positivity
-  have hnat := (eq_div_iff hd).mp h
-  norm_cast at hnat
-  simpa only [oddProduct, mul_zero, zero_add, Nat.mul_add, Nat.add_assoc,
-    Nat.mul_comm 2 (a + k), Nat.mul_comm 2 k] using hnat
+  have h := choose_mul_prod_ascFactorial 2 a k Nat.prime_two hk
+  simp only [Nat.reduceSub, Nat.ascFactorial_succ, Nat.ascFactorial_zero, add_zero, mul_one] at h
+  rw [Nat.mul_comm 2 (a + k), Nat.mul_comm 2 k]
+  convert h using 2 <;> exact Finset.prod_congr rfl fun i _ => by ring
 
 -- Each numerator factor differs from its denominator factor by 2a.
 private theorem choose_two_mul_modEq_add (a k : ℕ) (hk : 0 < k) :

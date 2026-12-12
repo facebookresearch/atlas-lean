@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch8Entry9Qgamma.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2285631381bbceb41a137e6ed14634e09f8a28da6a7e2c7dda981d120ee19778", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "462ceee358b29a9754fbd276b20b1af8c5391a811a6ba1c4488fcecd89a807ce"}
-  ]
-}

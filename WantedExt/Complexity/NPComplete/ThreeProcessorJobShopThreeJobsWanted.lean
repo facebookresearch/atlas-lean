@@ -24,15 +24,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobs
-
-open MetaMathlibExt.Complexity.NPComplete.JobShopScheduling
 
 /-!
 # THREE-PROCESSOR JOB-SHOP SCHEDULING with three jobs (J3|n=3|Cmax) is NP-complete
@@ -58,21 +54,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance of the restriction: the instance is a well-formed JOB-SHOP
-SCHEDULING instance, `m = 3`, and there are exactly three jobs. -/
-def RestrictedWellFormed (i : JobShopSchedulingInstance) : Prop :=
-  WellFormed i ∧ i.1 = 3 ∧ i.2.1.length = 3
-
-open Classical in
-/-- THREE-PROCESSOR JOB-SHOP SCHEDULING with three jobs, as a decision problem over
-bitstrings. -/
-noncomputable def threeProcessorJobShopThreeJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopSchedulingInstance) x with
-  | some i => decide (RestrictedWellFormed i ∧ JobShopSchedulingFeasible i)
-  | none => false
 
 /-- **JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors and three jobs (`J3|n=3|C_max`).**
 A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
