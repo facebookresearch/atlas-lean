@@ -29542,6 +29542,7 @@
   "WantedExt/NumberTheory/HyperLeonardoWanted": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Hyper-Leonardo numbers"},
   "WantedExt/NumberTheory/HyperharmonicEulerSumsWanted": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Hyperharmonic Euler sums"},
   "WantedExt/NumberTheory/HyperharmonicPrimeSumsWanted": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Hyperharmonic numbers and sums over primes"},
+  "WantedExt/NumberTheory/ImaginaryQuadraticPartialZetaWanted": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Partial zeta functions of an imaginary quadratic field as Epstein zeta functions"},
   "WantedExt/NumberTheory/IncompleteExponentialSumWanted": {"to": "NumberTheory/exponential-sums", "title": "Incomplete exponential sums"},
   "WantedExt/NumberTheory/IrrationalTernaryFormSmallValueErdosProblem496Wanted": {"to": "NumberTheory/quadratic-forms-sums-of-squares", "title": "Oppenheim conjecture"},
   "WantedExt/NumberTheory/IrrationalityMeasureExponentialIntLinearFormsWanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality criteria and denominator control", "folder": "irrationality-criteria-and-denominators"},
