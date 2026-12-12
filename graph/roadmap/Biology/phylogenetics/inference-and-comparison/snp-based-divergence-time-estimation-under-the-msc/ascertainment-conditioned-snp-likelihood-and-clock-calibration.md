@@ -1,14 +1,29 @@
 # Ascertainment-conditioned SNP likelihood and strict-clock calibration
 
-Let a model with parameters $\psi$ (species tree with divergence times, population-size parameters $\theta$, mutation model) assign probabilities $P(x \mid \psi)$ to the site patterns $x$ of unlinked biallelic markers, and let $\mathcal{C}$ be the set of patterns that are constant across all sampled individuals. If constant sites have been removed from the data, each retained site has the conditional likelihood
+When constant sites are removed from biallelic SNP data, each retained site's probability is divided by the probability that a site is variable. Under a strict clock with the scale-invariant prior $1/\kappa$, one exactly dated internal node fixes the clock rate, and with it absolute ages and effective population sizes.
 
-$$P(x \mid \psi, \text{variable}) = \frac{P(x \mid \psi)}{1 - \sum_{c \in \mathcal{C}} P(c \mid \psi)},$$
+**Setting.** Let $n$ species and $m \ge 2$ sampled lineages be given. The [model parameters](snpparameters.md) $\psi$ consist of:
 
-and the likelihood of $S$ independent SNPs is $\prod_{s=1}^{S} P(x_s \mid \psi)\, \bigl(1 - \sum_{c \in \mathcal{C}} P(c \mid \psi)\bigr)^{-S}$. To estimate absolute divergence times, the branch lengths in expected substitutions are divided by a strict-clock rate $\kappa$ whose prior is the improper scale-invariant density $p(\kappa) \propto 1/\kappa$, and $\kappa$ is identified by an age constraint on one node of the species tree. Given the per-generation mutation rate $\mu_g$ (clock rate divided by generations per unit time), the effective population size is recovered as $N_e = \theta / (4 \mu_g)$.
+- a species tree on the $n$ species, with nonnegative lengths, each species labelling one leaf ([distinct taxa](distinct-taxa.md));
+- the species of each sampled lineage;
+- a height in expected substitutions and a population-size parameter $\theta > 0$ at each [vertex](tree-node.md);
+- a mutation model.
 
-## Depends on
+The heights are nonnegative and do not increase from a parent vertex to its child along a [branch](is-branch.md). A model assigns to the [site patterns](site-pattern.md) $x \in \{0,1\}^m$ of an unlinked biallelic marker a law $P(x \mid \psi)$. Let $\mathcal{C}$ be the [constant patterns](constant-patterns.md), those constant across all sampled lineages, with the [variable patterns](variable-patterns.md) the rest. The [retention probability](retention-probability.md) $r(\psi) = 1 - \sum_{c \in \mathcal{C}} P(c \mid \psi)$ is assumed positive. The patterns of $S$ sites are independent, each with law $P(\cdot \mid \psi)$.
 
-- [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent/species-tree.md)
+For a strict-clock rate $\kappa > 0$, the [absolute age](absolute-age.md) of a vertex is its height divided by $\kappa$. The [clock prior](clock-prior.md) has density $c/\kappa$ on $\kappa > 0$, for a constant $c > 0$. With $g > 0$ generations per unit of absolute time, the [per-generation mutation rate](per-generation-rate.md) is $\mu_g = \kappa/g$, and the [effective population size](effective-population-size.md) at a vertex is $N_e = \theta/(4\mu_g)$.
+
+**Theorem.**
+
+1. A site is variable with probability $r(\psi)$, and conditioned on being variable it has pattern $x$ with probability
+
+    $$P(x \mid \psi, \text{variable}) = \frac{P(x \mid \psi)}{1 - \sum_{c \in \mathcal{C}} P(c \mid \psi)}.$$
+
+2. Conditioned on all $S$ sites being variable, variable patterns $x_1, \dots, x_S$ have probability $\prod_{s=1}^{S} P(x_s \mid \psi)\, \bigl(1 - \sum_{c \in \mathcal{C}} P(c \mid \psi)\bigr)^{-S}$.
+3. The duration of each branch, the difference of the absolute ages of its parent and child, is nonnegative and equals their height difference divided by $\kappa$.
+4. The clock prior has infinite mass and is invariant under every rescaling $\kappa \mapsto a\kappa$ with $a > 0$.
+5. If an internal vertex $v_0$, one with at least two species below it, has exact absolute age $A > 0$, then $\kappa$ is its height divided by $A$, and $\kappa$ is the only positive rate that gives $v_0$ the age $A$.
+6. $\mu_g = \kappa/g > 0$, and at every vertex $N_e = \theta/(4\mu_g) = \theta g/(4\kappa) > 0$.
 
 ## Expansion
 
