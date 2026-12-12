@@ -101,7 +101,7 @@ For unit weights, λ = 1, β = 1/2, M = 10, let `u = (1/2)^k`. Sweep `k` sends
 private def jumpPanel : Panel 2 1 2 where
   sample_pos := by decide
   extra := 0
-  data := fun time k _ => if time = 0 then 1 else if time = 1 then (if k = 0 then 1 else 0)
+  data := fun time k _ => if time.val = 0 then 1 else if time.val = 1 then (if k = 0 then 1 else 0)
     else if k = 0 then 3 else 2
 
 private def state (a b : ℝ) : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ :=
@@ -112,10 +112,9 @@ private abbrev DataState := Fin 2 → Matrix (Fin 1) (Fin 1) ℝ
 private noncomputable def loss (S : DataState) (t : Fin 2) (v : Fin 1 → ℝ) : ℝ :=
   blockObjective jumpPanel 0 1 (1 / 2) 10 (fun _ => 1) S t v
 
-private lemma oldColumn (k : Fin 2) : jumpPanel.data 0 k 0 = 1 := rfl
-
-private lemma recentColumn (k : Fin 2) :
-    jumpPanel.data 1 k 0 = if k = 0 then 1 else 0 := rfl
+private lemma observation (t : Fin 3) (k : Fin 2) :
+    jumpPanel.data t k 0 = if t.val = 0 then 1 else if t.val = 1 then (if k = 0 then 1 else 0)
+      else if k = 0 then 3 else 2 := rfl
 
 private lemma firstLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 0 v =
     (1 / 2) * ((3 - S 1 0 0 - v 0) ^ 2 + (2 - S 1 0 0) ^ 2) + |v 0| := by
@@ -123,7 +122,7 @@ private lemma firstLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 0 v =
   norm_num [loss, blockObjective, partialResponse, he, Panel.response, Panel.design,
     Cslib.MachineLearning.LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct,
     WeightedLasso.penalty, Fin.sum_univ_two, Fin.sum_univ_one, lagFactor, SparsePredecessor,
-    jumpPanel, oldColumn, recentColumn, Fin.last]
+    jumpPanel, observation, Fin.last]
 
 private lemma secondLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 1 v =
     (1 / 2) * ((3 - S 0 0 0 - v 0) ^ 2 + (2 - v 0) ^ 2) +
@@ -137,7 +136,7 @@ private lemma secondLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 1 v =
     norm_num [loss, blockObjective, partialResponse, he, Panel.response, Panel.design,
       Cslib.MachineLearning.LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct,
       WeightedLasso.penalty, Fin.sum_univ_two, Fin.sum_univ_one, lagFactor, SparsePredecessor,
-      jumpPanel, oldColumn, recentColumn, Fin.last, hc, h]
+      jumpPanel, observation, Fin.last, hc, h]
 
 private abbrev sweep := IsSweep jumpPanel 1 (1 / 2) 10 (fun _ _ _ => 1) (fun _ _ => Set.univ)
 
