@@ -2,7 +2,11 @@
 
 The timed words in which some two occurrences of one letter are separated by exactly one time unit: a timed regular language whose complement no timed automaton accepts.
 
-**Definition and theorem.** Let $\Sigma$ be a finite alphabet and $a \in \Sigma$. Let $A$ be the set of finite timed words $t_1.a\,t_2.a \cdots t_n.a$ with each $t_i \in \mathbb{R}$ for which there are indices $i < j$ in $[1, n]$ with $t_{i+1} + t_{i+2} + \cdots + t_j = 1$, that is, the timed words over the single letter $a$ in which some pair of occurrences of $a$ is separated by time distance $1$. A one-clock [timed automaton](timed-automata-over-finite-timed-words.md) accepts $A$, while no timed automaton accepts its complement: the complement contains the timed words in which no pair of occurrences of $a$ is separated by exactly one time unit, and since no bound limits the number of occurrences in a unit-duration interval, an automaton for it would need an unbounded number of clocks to keep track of the times of all the occurrences within the past time unit.
+**Definition and theorem.** Let $\Sigma$ be a finite alphabet and $a \in \Sigma$. Let $A \subseteq (\mathcal{R} \times \{a\})^\star$, read as a language over $\Sigma$, be the set of finite timed words $t_1.a\,t_2.a \cdots t_n.a$ with each $t_i \in \mathcal{R}$, the positive reals, for which there are indices $i < j$ in $[1, n]$ with $t_{i+1} + t_{i+2} + \cdots + t_j = 1$, that is, the timed words over the single letter $a$ in which some pair of occurrences of $a$ is separated by time distance $1$. A one-clock [timed automaton](timed-automata-over-finite-timed-words.md) accepts $A$, while no timed automaton accepts its complement, which contains the timed words in which no pair of occurrences of $a$ is separated by exactly one time unit.
+
+## Remarks
+
+The sources' reasoning beyond the statement above. "Intuitively, since there is no bound on the number of $a$'s that can occur in any unit-duration time interval, any timed automaton capturing the complement of $L(A)$ would require an unbounded number of clocks to keep track of the times of all the $a$'s within the past one time unit." (Ouaknine and Worrell, Section 3, which attributes the formal proof to Herrmann). Finkel gives the same reason for the finite-word case, citing Alur and Dill, whose Example 5.7 states it for infinite timed words.
 
 ## Depends on
 

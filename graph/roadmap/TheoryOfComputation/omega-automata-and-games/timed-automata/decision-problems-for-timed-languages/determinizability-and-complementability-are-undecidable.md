@@ -21,10 +21,11 @@ For timed Büchi automata on infinite timed words the analogous problems are [Π
 
 - [Universality of timed automata over finite timed words is undecidable](universality-over-finite-timed-words-is-undecidable.md)
 - [The timed language of two events one time unit apart](timed-words-with-two-events-one-unit-apart.md)
+- That the languages of deterministic timed automata are closed under complementation, which the second case uses to pass from "the complement is not timed regular" to "the language is not deterministic". The folder's [definition page](timed-automata-over-finite-timed-words.md) records it as a remark; it has no page of its own.
 
 ## Expansion
 
-Two steps of the proof have no page yet. The closure of deterministic timed languages under complement, which is what turns "the complement is not timed regular" into "the language is not deterministic", is stated in the graph only for deterministic timed Muller automata on infinite words; the finite-word form deserves its own page. And the source's bounded-resource versions, that for given $\mathcal{A}$ and integers $n, K \ge 0$ it is undecidable whether some automaton with $n$ clocks and constants at most $K$ has complement or language equal to $L(\mathcal{A})$, follow from the same construction, since the witnesses of the first case use no clocks at all; they too deserve a page, with the relation to Tripakis's problems that the source records.
+The closure of deterministic timed languages under complement, which the second case uses, appears in the graph only as a remark on the folder's definition page and as a theorem for deterministic timed Muller automata on infinite words; the finite-word form deserves a page of its own. The source's bounded-resource versions, that for given $\mathcal{A}$ and integers $n, K \ge 0$ it is undecidable whether some automaton with $n$ clocks and constants at most $K$ has complement or language equal to $L(\mathcal{A})$, follow from the same construction, since the witnesses of the first case use no clocks at all; they too deserve a page, with the relation to Tripakis's problems that the source records.
 
 ## Sources
 

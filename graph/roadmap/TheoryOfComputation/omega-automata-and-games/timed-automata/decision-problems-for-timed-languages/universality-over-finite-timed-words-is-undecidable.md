@@ -2,7 +2,7 @@
 
 No algorithm decides whether a timed automaton accepts every finite timed word over its alphabet.
 
-**Theorem.** It is undecidable, given a [timed automaton](timed-automata-over-finite-timed-words.md) $\mathcal{A}$ over an alphabet $\Sigma$, whether $L(\mathcal{A})$ is the set of all finite timed words over $\Sigma$. The question remains undecidable when $\mathcal{A}$ has two clocks and a one-event alphabet, and when $\mathcal{A}$ has two clocks and uses a single nonzero constant.
+**Theorem.** It is undecidable, given a [timed automaton](timed-automata-over-finite-timed-words.md) $\mathcal{A}$ over an alphabet $\Sigma$, whether $L(\mathcal{A}) = (\mathcal{R} \times \Sigma)^\star$, the set of all finite timed words over $\Sigma$, where $\mathcal{R}$ is the set of positive real numbers. The question remains undecidable when $\mathcal{A}$ has two clocks and a one-event alphabet, and when $\mathcal{A}$ has two clocks and uses a single nonzero constant.
 
 Over infinite timed words the corresponding question for timed Büchi automata is [Π¹₁-hard](../universality-of-timed-automata-is-undecidable.md).
 
