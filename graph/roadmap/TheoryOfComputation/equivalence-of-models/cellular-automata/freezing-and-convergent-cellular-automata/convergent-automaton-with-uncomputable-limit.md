@@ -4,7 +4,7 @@ A convergent cellular automaton in dimension one can converge, from a computable
 
 **Theorem (Ollinger and Theyssier).** There are a one-dimensional [convergent](convergent-cellular-automata.md) cellular automaton $F$ on $Q^{\mathbb Z}$ and a computable configuration $c\in Q^{\mathbb Z}$ such that the limit configuration $F^\omega(c)$ is not computable.
 
-The proof takes the [convergent automaton that marks the halting set](convergent-marking-of-the-halting-set.md): if $F^\omega(c)$ were computable, reading it at the computable positions $p(i)$ would decide which Turing machines halt on the empty input. In dimension one this needs an automaton that is not bounded-change, since [bounded-change automata have computable limits](one-dimensional-bounded-change-limits-computable.md) from computable configurations.
+The proof takes the [convergent automaton that marks the halting set](convergent-marking-of-the-halting-set.md): if $F^\omega(c)$ were computable, reading it at the computable positions $p(n)$ would decide the halting set. In dimension one this needs an automaton that is not bounded-change, since [bounded-change automata have computable limits](one-dimensional-bounded-change-limits-computable.md) from computable configurations.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ The proof takes the [convergent automaton that marks the halting set](convergent
 ## Proof depends on
 
 - [A convergent automaton that marks the halting set in its limit](convergent-marking-of-the-halting-set.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The halting problem is undecidable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 
 ## Sources
 

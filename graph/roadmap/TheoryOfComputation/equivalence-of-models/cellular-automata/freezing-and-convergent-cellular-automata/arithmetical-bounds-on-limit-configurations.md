@@ -19,11 +19,14 @@ The proof writes the set both as $\{z:\exists t_0\,\forall t\ge t_0\;F^t(c)_z=q\
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Co-recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
-- [Arithmetical class $\Delta_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
+- [The class Δₙ of the arithmetical hierarchy](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
 
 ## Proof depends on
 
 - [Σ₁ is the class of recursively enumerable predicates](../../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Multi-stack recognizable predicates are exactly the r.e. predicates](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
+- [Multi-stack co-recognizable predicates are exactly the co-r.e. predicates](../../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable-iff-re-pred-not.md)
 
 ## Sources
 
