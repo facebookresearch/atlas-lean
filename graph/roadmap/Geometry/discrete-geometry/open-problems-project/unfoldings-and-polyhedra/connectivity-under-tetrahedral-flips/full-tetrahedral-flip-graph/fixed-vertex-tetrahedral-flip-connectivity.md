@@ -17,9 +17,9 @@ Partial result: "We prove that every configuration of four through eight points 
 
 The connectivity question does not assume an answer.
 
-## Expansion
+## Remarks
 
-Distinguish the full graph from the [subgraph on regular triangulations](../fixed-vertex-flip-connectivity-for-regular-triangulations.md). A positive result for only a restricted class of inputs or tetrahedralizations should state that restriction. A disconnected example need not contain an [isolated tetrahedralization](isolated-fixed-vertex-tetrahedralizations.md).
+Connectivity of the full flip graph is stronger than [connectivity of the subgraph on regular triangulations](../fixed-vertex-flip-connectivity-for-regular-triangulations.md). A positive theorem for only a restricted class of point sets or tetrahedralizations does not answer the full question. Likewise, the existence of a disconnected flip graph does not by itself imply an [isolated tetrahedralization](isolated-fixed-vertex-tetrahedralizations.md).
 
 ## Sources
 
