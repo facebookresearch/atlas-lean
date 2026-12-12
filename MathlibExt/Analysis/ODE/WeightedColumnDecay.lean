@@ -37,7 +37,8 @@ private def sgnBit (b : Bool) : ℝ := if b then 1 else -1
 private theorem signed_le (b : Bool) (u : ℝ) : sgnBit b * u ≤ |u| := by
   cases b <;> simp [sgnBit, le_abs_self, neg_le_abs]
 
-private theorem sup_signed_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (w x : ι → ℝ) (hw : ∀ i, 0 ≤ w i) :
+private theorem sup_signed_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (w x : ι → ℝ)
+    (hw : ∀ i, 0 ≤ w i) :
     Finset.univ.sup' Finset.univ_nonempty (fun s : ι → Bool => ∑ i, w i * (sgnBit (s i) * x i)) =
       ∑ i, w i * |x i| := by
   classical

@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.RectangularInvariant
+public import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import MathlibExt.Analysis.ODE.WeightedColumnDecay
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -31,6 +34,8 @@ open Set
 open scoped BigOperators NNReal
 
 noncomputable section
+
+open Filter Topology
 
 namespace MFALK
 
@@ -210,7 +215,8 @@ private theorem transfer_nonneg (r : Rates n) {x y : Fin n → ℝ}
   have hxi : x i ≤ 1 := hx.2 i
   have hyi : y i ≤ 1 := hy.2 i
   exact add_nonneg (mul_nonneg (r.hop_nonneg _ _) (by linarith))
-    (mul_nonneg (r.hop_nonneg _ _) (by linarith [show 0 ≤ x i from hx.1 i, show 0 ≤ y i from hy.1 i]))
+    (mul_nonneg (r.hop_nonneg _ _) (by
+      linarith [show 0 ≤ x i from hx.1 i, show 0 ≤ y i from hy.1 i]))
 
 private theorem secant_apply (r : Rates n) (x y : Fin n → ℝ) (i : Fin n) :
     r.field x i - r.field y i = ∑ j, r.secant x y i j * (x j - y j) := by
@@ -222,11 +228,11 @@ private theorem secant_apply (r : Rates n) (x y : Fin n → ℝ) (i : Fin n) :
   have hpair (j) : H x j - H y j =
       r.transfer x y i j * (x j - y j) - r.transfer x y j i * (x i - y i) := by
     dsimp [H, transfer]; ring
-  have hsum := Finset.sum_congr (s := Finset.univ) rfl (fun j _ => hpair j)
+  have hsum := Finset.sum_congr (s₁ := Finset.univ) rfl (fun j _ => hpair j)
   simp only [Finset.sum_sub_distrib, ← Finset.sum_mul] at hsum
   rw [hf, hf]
   simp only [secant, sub_mul, Finset.sum_sub_distrib, ite_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   linarith only [hsum]
 
 private theorem secant_column (r : Rates n) (x y w : Fin n → ℝ) (j : Fin n) :
@@ -256,7 +262,7 @@ private theorem weighted_estimate (r : Rates n) {w : Fin n → ℝ} (hw : ∀ i,
     rw [← r.secant_apply]
     exact (hasDerivAt_pi.mp (hx u hu) i).sub (hasDerivAt_pi.mp (hy u hu) i)
   · intro u hu i j hij
-    simpa only [secant, if_neg hij, sub_zero] using r.transfer_nonneg (hxC u hu) (hyC u hu) i j
+    simpa [secant, hij] using r.transfer_nonneg (hxC u hu) (hyC u hu) i j
   · intro u hu j
     rw [r.secant_column]
     exact hcol u hu j
@@ -287,8 +293,130 @@ theorem l1_contraction {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m + 1) 
       (fun u hu => hx u hu.1) (fun u hu => hy u hu.1)
       (fun _ hu => r.cube_at hx ha hu.1) (fun _ hu => r.cube_at hy hb hu.1) (by
         intro u hu j
-        simpa using Finset.le_sup' (fun i => -(r.supply i + r.loss i)) (Finset.mem_univ j))
+        simpa only [sub_self, zero_mul, Finset.sum_const_zero, one_mul, zero_sub, mul_one, eta]
+          using Finset.le_sup' (fun i => -(r.supply i + r.loss i)) (Finset.mem_univ j))
     simpa using h
+
+private def dual (r : Rates n) : Rates n := ⟨r.backward, r.forward, r.detach, r.attach⟩
+
+private theorem dual_hop (r : Rates n) (i j : Fin n) : r.dual.hop i j = r.hop j i := by
+  unfold hop dual
+  split_ifs with a b c
+  all_goals first | rfl | (congr 2; apply Fin.ext; simp; omega) | omega
+
+private theorem dual_field (r : Rates n) (x : Fin n → ℝ) (i : Fin n) :
+    r.dual.field (1 - x) i = -r.field x i := by
+  simp only [field, inflow, outflow, Pi.sub_apply, Pi.one_apply, sub_sub_cancel,
+    dual_hop, show r.dual.supply i = r.loss i from rfl,
+    show r.dual.loss i = r.supply i from rfl]
+  ring
+
+private def leftEnabled (r : Rates n) : Prop :=
+  (∀ i : Fin n, 0 < (r.forward i.castSucc : ℝ) + r.attach i) ∧ 0 < r.forward (Fin.last n)
+
+private def allForward (r : Rates n) : Prop := ∀ j, 0 < r.forward j
+
+/-- **Two-sided persistence hypothesis.** All rates are nonnegative. Either both
+`λᵢ + βᵢ₊₁ > 0` and `γᵢ + αᵢ₊₁ > 0` hold at every bond `0 ≤ i ≤ n`, using zero for the two
+site rates at `n+1`, or all forward rates are positive, or all backward rates are positive.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 1,
+Eqs. (4)–(6); the two-sided sufficient hypothesis is a correction, not the printed disjunction.
+-/
+def PersistentRates (r : Rates n) : Prop :=
+  (r.leftEnabled ∧ r.dual.leftEnabled) ∨ r.allForward ∨ r.dual.allForward
+
+private theorem forward_left (r : Rates n) (h : r.allForward) : r.leftEnabled :=
+  ⟨fun i => add_pos_of_pos_of_nonneg (show 0 < (r.forward i.castSucc : ℝ) from h _) (r.attach i).2,
+    h _⟩
+
+private theorem persistent_dual (r : Rates n) (h : r.PersistentRates) : r.dual.PersistentRates := by
+  rcases h with h | h | h
+  · exact Or.inl ⟨h.2, h.1⟩
+  · exact Or.inr (Or.inr h)
+  · exact Or.inr (Or.inl h)
+
+private theorem interior_test {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
+    {x : Fin (m + 1) → ℝ} (hx : x ∈ Icc 0 1)
+    (hz : ∀ i, x i = 0 → r.field x i = 0) : ∀ i, 0 < x i := by
+  have hI (i) (h : x i = 0) : r.inflow x i = 0 := by simpa [field, h] using hz i h
+  have hseed (i) (h : 0 < r.supply i) : 0 < x i := by
+    by_contra! hneg
+    have he := hI i (le_antisymm hneg (hx.1 i))
+    have hsum := Finset.sum_nonneg (s := Finset.univ) (fun j _ =>
+      mul_nonneg (r.hop_nonneg j i) (show 0 ≤ x j from hx.1 j))
+    dsimp [inflow] at he
+    linarith
+  have hmove (i j) (hi : 0 < x i) (hij : 0 < r.hop i j) : 0 < x j := by
+    by_contra! hn
+    have he := hI j (le_antisymm hn (hx.1 j))
+    have hterm := Finset.single_le_sum (f := fun k => r.hop k j * x k)
+      (fun k _ => mul_nonneg (r.hop_nonneg _ _) (hx.1 k)) (Finset.mem_univ i)
+    dsimp [inflow] at he
+    linarith [r.supply_nonneg j, mul_pos hij hi]
+  have hatt (i) (h : 0 < (r.attach i : ℝ)) : 0 < x i := by
+    apply hseed; unfold supply; split_ifs <;> positivity
+  have hleft (h : r.leftEnabled) : ∀ i, 0 < x i := by
+    apply Fin.induction
+    · apply hseed
+      have h0 := h.1 0
+      unfold supply
+      simp only [Fin.val_zero, ite_true]
+      split_ifs <;> linarith [(r.backward (0 : Fin (m + 1)).succ).2]
+    · intro j ih
+      have ha := h.1 j.succ
+      by_cases hb : 0 < (r.attach j.succ : ℝ)
+      · exact hatt _ hb
+      · apply hmove j.castSucc j.succ ih
+        simp only [hop, Fin.val_castSucc, Fin.val_succ, ite_true]
+        change 0 < (r.forward j.succ.castSucc : ℝ)
+        linarith
+  rcases hP with h | h | h
+  · exact hleft h.1
+  · exact hleft (r.forward_left h)
+  · apply Fin.reverseInduction
+    · apply hseed
+      have he : 0 < (r.backward (Fin.last m).succ : ℝ) := h _
+      unfold supply
+      simp only [Fin.val_last, ite_true]
+      split_ifs <;> positivity
+    · intro j ih
+      apply hmove j.succ j.castSucc ih
+      have hh : j.val + 1 + 1 ≠ j.val := by omega
+      simpa [hop, hh] using (show 0 < (r.backward j.succ.castSucc : ℝ) from h _)
+
+private theorem interior_faces {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
+    {x : Fin (m + 1) → ℝ} (hx : x ∈ Icc 0 1)
+    (hz : ∀ i, x i = 0 → r.field x i = 0) (ho : ∀ i, x i = 1 → r.field x i = 0) :
+    ∀ i, x i ∈ Ioo (0 : ℝ) 1 := by
+  have hv : (1 - x) ∈ Icc (0 : Fin (m + 1) → ℝ) 1 := by
+    constructor <;> intro i <;> change _ ≤ _
+    · exact sub_nonneg.mpr (hx.2 i)
+    · exact sub_le_self _ (hx.1 i)
+  have hu := r.dual.interior_test (r.persistent_dual hP) hv (by
+    intro i hi
+    have hi' : x i = 1 := by change 1 - x i = 0 at hi; linarith
+    rw [r.dual_field, ho i hi', neg_zero])
+  exact fun i => ⟨r.interior_test hP hx hz i, sub_pos.mp (hu i)⟩
+
+private theorem interior_at {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
+    {x : ℝ → Fin (m + 1) → ℝ} (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t)
+    (ha : x 0 ∈ Icc 0 1) {t : ℝ} (ht : 0 < t) : ∀ i, x t i ∈ Ioo (0 : ℝ) 1 := by
+  apply r.interior_faces hP (r.cube_at hx ha ht.le)
+  · intro i hi
+    have hmin : IsLocalMin (fun u => x u i) t := by
+      filter_upwards [lt_mem_nhds ht] with u hu
+      change x t i ≤ x u i
+      rw [hi]
+      exact (r.cube_at hx ha (le_of_lt hu)).1 i
+    exact hmin.hasDerivAt_eq_zero (hasDerivAt_pi.mp (hx t ht.le) i)
+  · intro i hi
+    have hmax : IsLocalMax (fun u => x u i) t := by
+      filter_upwards [lt_mem_nhds ht] with u hu
+      change x u i ≤ x t i
+      rw [hi]
+      exact (r.cube_at hx ha (le_of_lt hu)).2 i
+    exact hmax.hasDerivAt_eq_zero (hasDerivAt_pi.mp (hx t ht.le) i)
 
 end Rates
 end MFALK
