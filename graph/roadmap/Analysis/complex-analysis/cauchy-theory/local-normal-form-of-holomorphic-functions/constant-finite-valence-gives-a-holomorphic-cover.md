@@ -20,5 +20,5 @@ Then $f'$ is nowhere zero on $U$, and $f$ is a holomorphic covering map. More ex
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=226), v1.10 (November 5, 2026), §10.2.2, Definition 10.2.7 and Example 10.2.10, printed p. 226. The example states both conclusions; Exercises 5.6.4 (p. 147) and 10.2.10 (p. 227) ask for proofs.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=226), v1.10 (November 5, 2026), §10.2.2, Definition 10.2.7 and Example 10.2.10, printed p. 226. The example states both conclusions; their proofs are posed as exercises in Exercise 5.6.4 (p. 147) and Exercise 10.2.10 (p. 227).
 - Pinned Mathlib: [polynomial evaluation is a topological covering away from critical values](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/CoveringMap.lean#L58-L67).
