@@ -161,7 +161,8 @@ private theorem exponential_split {g : ℝ} (hg : 0 < g) (t : ℝ≥0) (y : ℝ)
     (f : ℝ → ℝ) (hf : Continuous f) :
     let F := fun l : ℝ => if (t : ℝ) < l then y else f (min t l.toNNReal : ℝ≥0)
     Integrable F (expMeasure g) ∧
-      (∫ l, F l ∂expMeasure g) = exp (-(g * t)) * y + ∫ r in 0..(t : ℝ), g * exp (-(g * r)) * f r := by
+      (∫ l, F l ∂expMeasure g) = exp (-(g * t)) * y +
+        ∫ r in 0..(t : ℝ), g * exp (-(g * r)) * f r := by
   intro F
   let := isProbabilityMeasure_expMeasure hg
   have h0 : expMeasure g (Iic 0) = 0 := by
@@ -210,7 +211,8 @@ private noncomputable def packetRaw (g k a b t : ℝ) : ℝ :=
   exp (-(g * t)) * (b ^ 2 * (k * t) + (a + b * (k * t)) ^ 2) +
     ∫ r in 0..t, g * exp (-(g * r)) * (b ^ 2 * (k * r) + (b * (k * r)) ^ 2)
 
-private theorem poisson_stats (r : ℝ≥0) : HasCountMoments (poissonMeasure r) (fun n => (n : ℝ)) r r :=
+private theorem poisson_stats (r : ℝ≥0) :
+    HasCountMoments (poissonMeasure r) (fun n => (n : ℝ)) r r :=
   ⟨(memLp_two_iff_integrable_sq (by fun_prop)).2 (integrable_natCast_sq_poissonMeasure r),
     integral_natCast_poissonMeasure r, integral_natCast_sq_poissonMeasure r⟩
 
@@ -257,7 +259,8 @@ private theorem transcript_stats (c : SystemsBiology.ReplicatingCellCycle) (k t 
     · simp [M, r, h]
   have eq₂ (l : ℝ) : V l + M l ^ 2 = if (t : ℝ) < l then
       b ^ 2 * (k * t : ℝ) + (a + b * (k * t : ℝ)) ^ 2 else
-      b ^ 2 * ((k : ℝ) * (min t l.toNNReal : ℝ≥0)) + (b * ((k : ℝ) * (min t l.toNNReal : ℝ≥0))) ^ 2 := by
+      b ^ 2 * ((k : ℝ) * (min t l.toNNReal : ℝ≥0)) +
+        (b * ((k : ℝ) * (min t l.toNNReal : ℝ≥0))) ^ 2 := by
     rw [eq₁]
     by_cases h : (t : ℝ) < l
     · have hle : t ≤ l.toNNReal := by
@@ -316,7 +319,8 @@ private theorem immigrant_stats (c : SystemsBiology.ReplicatingCellCycle) (k t :
     transcript_stats c k (T u) a b
   apply HasCountMoments.mixture (volume : Measure I) K (measurable_of_countable _) h
   · simp only [sub_add_cancel]
-    have hc : Continuous (fun u : I => R (T u)) := (cont_packetRaw _ _ a b).comp (by dsimp [T]; fun_prop)
+    have hc : Continuous (fun u : I => R (T u)) :=
+      (cont_packetRaw _ _ a b).comp (by dsimp [T]; fun_prop)
     exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   · rfl
   · simp only [sub_add_cancel]; rfl
@@ -359,7 +363,8 @@ private theorem joint_stats (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ
     change (c.transcription : ℝ) * (t : ℝ) * _ = _
     rw [mul_assoc, scale_ageAvg t R]
   let f := projection a b
-  have hi : HasCountMoments (packetSumKernel (c.immigrantMarkLaw k t) ∘ₘ poissonMeasure N) f u w := by
+  have hi : HasCountMoments
+      (packetSumKernel (c.immigrantMarkLaw k t) ∘ₘ poissonMeasure N) f u w := by
     simpa only [sub_add_cancel] using compound_stats _ N f (immigrant_stats c k t a b)
   let m (z : ℕ × ℕ) := b * P₁ z + (M₁ z * A t + u)
   let v (z : ℕ × ℕ) := M₁ z * (R t - (A t) ^ 2) + w
@@ -373,7 +378,8 @@ private theorem joint_stats (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ
   have hG : MemLp G 2 B := (hM.const_mul (A t)).add (hP.const_mul b)
   have hE : B[G] = A t * x + b * y := by
     change (∫ z, A t * M₁ z + b * P₁ z ∂B) = _
-    rw [integral_add ((hM.integrable one_le_two).const_mul _) ((hP.integrable one_le_two).const_mul _),
+    rw [integral_add ((hM.integrable one_le_two).const_mul _)
+      ((hP.integrable one_le_two).const_mul _),
       integral_const_mul, integral_const_mul]
   have hm : HasCountMoments B m (b * y + x * A t + u) (variance G B) := by
     have hh := (HasCountMoments.of_mem hG).affine 1 u
@@ -385,8 +391,8 @@ private theorem joint_stats (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ
   have hv : Integrable v B := ((hM.integrable one_le_two).mul_const _).add (integrable_const _)
   have hEV : B[v] = x * (R t - (A t) ^ 2) + w := by
     rw [show v = fun z => M₁ z * (R t - (A t) ^ 2) + w from rfl,
-      integral_add ((hM.integrable one_le_two).mul_const _) (integrable_const _), integral_mul_const,
-      integral_const]; simp [x]
+      integral_add ((hM.integrable one_le_two).mul_const _) (integrable_const _),
+      integral_mul_const, integral_const]; simp [x]
   have hh := HasCountMoments.totalVariance B (c.translationKernel k t) (measurable_of_countable _)
     hc hm hv hEV
   rw [Ai, Ri] at hh
@@ -429,7 +435,8 @@ private theorem primitive {F f : ℝ → ℝ} (h : ∀ r, HasDerivAt F (f r) r) 
     h0, sub_zero]
 
 private noncomputable def Smean (g k a b t : ℝ) := a * surv g t + b * k * d₁ g t
-private noncomputable def Sraw (g k a b t : ℝ) := a ^ 2 * surv g t + 2 * a * b * k * (t * surv g t) +
+private noncomputable def Sraw (g k a b t : ℝ) :=
+  a ^ 2 * surv g t + 2 * a * b * k * (t * surv g t) +
   b ^ 2 * (k * d₁ g t + 2 * k ^ 2 * d₂ g t)
 private noncomputable def Imean (g k a b t : ℝ) := a * d₁ g t + b * k * i₁ g t
 private noncomputable def Iraw (g k a b t : ℝ) := a ^ 2 * d₁ g t + 2 * a * b * k * d₂ g t +
@@ -498,10 +505,12 @@ private theorem projected (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ�
   dsimp only at hh
   rw [integral_packet_mean hg, integral_packet_raw hg, hG] at hh
   simp only [packet_mean_eq hg, packet_raw_eq hg] at hh
-  convert hh using 1 <;> dsimp only [g, L, x, y, C, V, mx, py, cp, vp, Smean, Sraw, Imean, Iraw] <;> ring
+  convert hh using 1 <;>
+    dsimp only [g, L, x, y, C, V, mx, py, cp, vp, Smean, Sraw, Imean, Iraw] <;> ring
 
 private theorem read_projections (J : Measure (ℕ × ℕ)) [IsProbabilityMeasure J] (m p C V : ℝ)
-    (h : ∀ a b : ℝ, HasCountMoments J (projection a b) (a * m + b * p) (a ^ 2 * m + 2 * a * b * C + b ^ 2 * V)) :
+    (h : ∀ a b : ℝ, HasCountMoments J (projection a b) (a * m + b * p)
+      (a ^ 2 * m + 2 * a * b * C + b ^ 2 * V)) :
     MemLp M₁ 2 J ∧ MemLp P₁ 2 J ∧ J[M₁] = m ∧ J[P₁] = p ∧ J[M₁ ^ 2] = m + m ^ 2 ∧
       J[P₁ ^ 2] = V + p ^ 2 ∧ J[M₁ * P₁] = C + m * p := by
   have hm : HasCountMoments J M₁ m m := by simpa [projection, M₁] using h 1 0
@@ -538,7 +547,8 @@ private theorem birth_moments (c : SystemsBiology.ReplicatingCellCycle) (B : Mea
     [IsProbabilityMeasure B] (hB : c.daughterLaw (B.map Prod.fst) = B.map Prod.fst) :
     MemLp M₁ 2 B ∧ B[M₁] = c.mrnaMean 0 ∧ variance M₁ B = B[M₁] := by
   obtain ⟨hn, hL⟩ := c.invariant_birth_mrna (B.map Prod.fst) hB
-  have hOld : HasCountMoments (B.map Prod.fst) (fun n : ℕ => (n : ℝ)) (c.mrnaMean 0) (c.mrnaMean 0) := by
+  have hOld : HasCountMoments (B.map Prod.fst) (fun n : ℕ => (n : ℝ))
+      (c.mrnaMean 0) (c.mrnaMean 0) := by
     rw [hL]; simpa [Real.coe_toNNReal _ hn] using poisson_stats (c.mrnaMean 0).toNNReal
   have hm : MemLp M₁ 2 B := hOld.mem.comp_of_map measurable_fst.aemeasurable
   have h (f : ℕ → ℝ) : (∫ z, f z.1 ∂B) = (B.map Prod.fst)[f] :=
@@ -596,7 +606,7 @@ theorem joint_translation_before_replication (c : SystemsBiology.ReplicatingCell
   let p := py g L k x y
   let z := cp g L k x C
   let v := vp g L k x C V
-  have hg : g ≠ 0 := by exact_mod_cast c.degradation_pos.ne'
+  have hg : g ≠ 0 := by dsimp [g]; exact_mod_cast c.degradation_pos.ne'
   have vals (t : ℝ) (ht : t ∈ Icc 0 T) :=
     read_projections (J t) (m t) (p t) (z t) (v t) (fun a b => by
       have hh := projected c k t.toNNReal B hM hP hvar a b

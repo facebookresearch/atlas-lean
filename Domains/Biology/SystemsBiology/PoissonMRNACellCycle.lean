@@ -388,8 +388,9 @@ Sources: derived from the three reactions of Cloez et al., §4.1, arXiv:1706.091
 theorem translationGenerator_integrals (c : ReplicatingCellCycle) (k : ℝ≥0)
     (J : Measure (ℕ × ℕ)) [IsProbabilityMeasure J] (hM : MemLp Mᵣ 2 J) (hP : MemLp Pᵣ 2 J) :
     J[c.translationGenerator k Pᵣ] = (k : ℝ) * J[Mᵣ] ∧
-    J[c.translationGenerator k (Mᵣ * Pᵣ)] = (c.transcription : ℝ) * J[Pᵣ] - c.degradation * J[Mᵣ * Pᵣ] +
-      k * J[Mᵣ ^ 2] ∧ J[c.translationGenerator k (Pᵣ ^ 2)] = (k : ℝ) * (2 * J[Mᵣ * Pᵣ] + J[Mᵣ]) := by
+    J[c.translationGenerator k (Mᵣ * Pᵣ)] = (c.transcription : ℝ) * J[Pᵣ] -
+      c.degradation * J[Mᵣ * Pᵣ] + k * J[Mᵣ ^ 2] ∧
+    J[c.translationGenerator k (Pᵣ ^ 2)] = (k : ℝ) * (2 * J[Mᵣ * Pᵣ] + J[Mᵣ]) := by
   refine ⟨?_, ?_, ?_⟩
   · have hF : c.translationGenerator k Pᵣ = fun z => (k : ℝ) * Mᵣ z := by
       funext z; simp [translationGenerator]
