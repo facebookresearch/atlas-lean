@@ -45,10 +45,14 @@ namespace MetaMathlibExt
 
 open Set
 
-/-- Taylor's theorem with Lagrange remainder, second order, in the form used below:
-`f (x + h) = f x + h * f' x + (h² / 2) * f'' ξ` for some `ξ` strictly between
-`x` and `x + h`. -/
-private lemma taylor_two {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (x h : ℝ) (hh : h ≠ 0) :
+/-- **One-sided Taylor expansion with a second derivative remainder.** For a $C^2$ real function
+and a nonzero signed step $h$, there is a point $u$ strictly between $x$ and $x+h$ such that
+$f(x+h)=f(x)+h f'(x)+h^2 f''(u)/2$.
+
+Source: D. Levy, *Introduction to Numerical Analysis* (2021),
+[§5.1, (5.2), p. 89](https://www.math.umd.edu/~dlevy/resources/notes.pdf#page=93), for a positive
+step. Reflection gives the negative-step version. -/
+theorem exists_taylor_eq_add_second_deriv {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (x h : ℝ) (hh : h ≠ 0) :
     ∃ ξ ∈ uIoo x (x + h),
       f (x + h) = f x + h * deriv f x + (h ^ 2 / 2) * deriv (deriv f) ξ := by
   obtain ⟨ξ, hξ, heq⟩ :=
@@ -76,8 +80,8 @@ private lemma taylor_two {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (x h : ℝ) (
 private lemma two_sided_bound {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {M₀ M₂ : ℝ}
     (hM₀ : ∀ x, |f x| ≤ M₀) (hM₂ : ∀ x, |deriv (deriv f) x| ≤ M₂)
     (x : ℝ) {h : ℝ} (hh : 0 < h) : 2 * h * |deriv f x| ≤ 2 * M₀ + h ^ 2 * M₂ := by
-  obtain ⟨xiP, -, hP⟩ := taylor_two hf x h (ne_of_gt hh)
-  obtain ⟨xiM, -, hM⟩ := taylor_two hf x (-h) (neg_ne_zero.mpr (ne_of_gt hh))
+  obtain ⟨xiP, -, hP⟩ := exists_taylor_eq_add_second_deriv hf x h (ne_of_gt hh)
+  obtain ⟨xiM, -, hM⟩ := exists_taylor_eq_add_second_deriv hf x (-h) (neg_ne_zero.mpr (ne_of_gt hh))
   have hcomb : 2 * h * deriv f x =
       (f (x + h) - f (x - h)) - (h ^ 2 / 2) * (deriv (deriv f) xiP - deriv (deriv f) xiM) := by
     have h₁ : x + -h = x - h := by ring
