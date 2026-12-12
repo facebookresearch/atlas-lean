@@ -1,6 +1,6 @@
 # Oriented angles and orthogonal projection
 
-In an oriented Euclidean affine plane, let $H$ be the perpendicular projection of a point $X$ onto an affine subspace $S$ whose direction admits orthogonal projection. If $X\notin S$ and $Y\in S$ differs from $H$, the turn from $HX$ to $HY$ is either $+\pi/2$ or $-\pi/2$ modulo $2\pi$.
+In an oriented Euclidean affine plane, let $S$ be an affine subspace whose direction admits orthogonal projection. Take points $X\notin S$ and $Y\in S$, and let $H$ be the perpendicular projection of $X$ onto $S$. If $Y\ne H$, the turn from $HX$ to $HY$ is either $+\pi/2$ or $-\pi/2$ modulo $2\pi$.
 
 ## Idea
 
