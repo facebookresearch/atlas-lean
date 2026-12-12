@@ -1,6 +1,6 @@
 # Joint analyticity in the independent variable, initial value and parameters
 
-Suppose $f:\Omega\times\Lambda\to\mathbb C$ is analytic on its complex domain and $(a,b,\lambda_0)\in\Omega\times\Lambda$. Keep $a$ fixed. In a neighborhood of $(a,b,\lambda_0)$ the solution $W$ of
+Suppose $f:\Omega\times\Lambda\to\mathbb C$ is analytic (complex differentiable as a function of $(z,w,\lambda)$) on its complex domain and $(a,b,\lambda_0)\in\Omega\times\Lambda$. Keep $a$ fixed. In a neighborhood of $(a,b,\lambda_0)$ the solution $W$ of
 
 $$
 \partial_z W(z,v,\lambda)=f(z,W(z,v,\lambda),\lambda),\qquad W(a,v,\lambda)=v
@@ -21,7 +21,6 @@ The steps of the proof are in [Picard iteration in the complex domain](complex-p
 - [The complex Picard operator with parameters is jointly analytic](complex-picard-iteration/picard-operator-with-parameters-is-jointly-analytic.md)
 - [Picard estimates uniform in the initial value and parameters](complex-picard-iteration/picard-estimates-uniform-in-initial-value-and-parameters.md)
 - [Weierstrass convergence theorem in several variables](../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
-- [Hartogs' theorem on separate analyticity on an open set](../several-complex-variables/hartogs-theorem-on-separate-analyticity/separate-analyticity-on-an-open-set.md): a function analytic in each variable is complex differentiable in all of them.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Taylor coefficient recursion for a scalar analytic differential equation
 
-Let $w$ solve $w'=f(z,w)$ with $w(a)=b$, where $f$ is scalar-valued and analytic on a domain containing $(a,b)$. Starting with $F_1(z,v_0)=f(z,v_0)$, define $F_{j+1}$ for $j\ge1$ by
+Let $w$ solve $w'=f(z,w)$ with $w(a)=b$, where $f$ is scalar-valued and analytic (complex differentiable as a function of $(z,w)$) on a domain containing $(a,b)$. Starting with $F_1(z,v_0)=f(z,v_0)$, define $F_{j+1}$ for $j\ge1$ by
 
 $$
 F_{j+1}(z,v_0,\ldots,v_j)=\partial_z F_j(z,v_0,\ldots,v_{j-1})+
@@ -22,7 +22,6 @@ In the pinned Mathlib, `Complex.taylorSeries_eq_on_ball` writes a function holom
 
 - [Existence disc for a scalar analytic initial-value problem](existence-disc-for-an-analytic-initial-value-problem.md)
 - [Derivatives of a solution along its jet](derivatives-of-a-solution-along-its-jet.md)
-- [Hartogs' theorem on separate analyticity on an open set](../several-complex-variables/hartogs-theorem-on-separate-analyticity/separate-analyticity-on-an-open-set.md): a function analytic in each variable is complex differentiable in all of them.
 
 ## Sources
 
