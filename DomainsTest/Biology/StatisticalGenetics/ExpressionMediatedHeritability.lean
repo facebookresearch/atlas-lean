@@ -39,7 +39,14 @@ example : causalMediatedHeritability μ (Finset.univ : Finset (Fin 2)) genotype
   norm_num [meanCisHeritability, cisHeritability, mediatedEffect, average, Fin.sum_univ_two,
     genotype, geneEffect, Fin.isValue]
 
--- Restricting the same model to a single gene removes the cross term.
+-- With one constant gene effect and one centered sign, the cross moment really is zero.
+-- Both cis effects equal one, and this time the gene-count formula gives the variance: two.
+example : causalMediatedHeritability μ (Finset.univ : Finset (Fin 2)) genotype
+    (fun _ _ _ => 1) (fun i ω => if i = 0 then 1 else geneEffect ω) = 2 := by
+  rw [causalMediatedHeritability, variance_eq_integral (Measurable.of_discrete.aemeasurable)]
+  norm_num [mediatedEffect, average, Fin.sum_univ_two, genotype, geneEffect, Fin.isValue]
+
+-- Restricting the same correlated-gene model to a single gene removes the cross term.
 example : causalMediatedHeritability μ ({0} : Finset (Fin 2)) genotype
     (fun _ _ _ => 1) (fun _ => geneEffect) = 1 := by
   rw [causalMediatedHeritability, variance_eq_integral (Measurable.of_discrete.aemeasurable)]

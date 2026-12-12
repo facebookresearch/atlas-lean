@@ -31,6 +31,7 @@ example {Ω : Type*} [m : MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMe
 -- With one factor, a nonzero conditional mean cannot simply be dropped in a variance formula.
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] :
     Var[fun _ : Ω => (2 : ℝ); μ] ≠ ∫ _ : Ω, (2 : ℝ) ^ 2 ∂μ := by
-  simp
+  rw [variance_eq_integral measurable_const.aemeasurable]
+  norm_num
 
 end ConditionalLinearCombinationTest
