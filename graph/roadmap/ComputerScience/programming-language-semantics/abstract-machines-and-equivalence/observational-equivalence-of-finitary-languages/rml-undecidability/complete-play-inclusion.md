@@ -20,7 +20,11 @@ The inclusion compares plays in the same component and in the same direction as 
 
 ## Proof depends on
 
-The full-abstraction result for the call-by-value game model cited in Murawski's Theorem 19.
+Soundness of evaluation in the game model, computational adequacy at $\mathsf{unit}$, and definability of finite testing strategies.
+
+## Expansion
+
+Separate the two directions relating termination of a closed command to its game interpretation. State separately how a finite test distinguishing a nonempty complete play in one component is realized by a closing RML context.
 
 ## Sources
 
