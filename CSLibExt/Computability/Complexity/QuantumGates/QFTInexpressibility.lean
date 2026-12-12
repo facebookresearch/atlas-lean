@@ -718,7 +718,8 @@ private theorem qBit_arith_high {n k Y Q : ℕ} (hk : n ≤ k) (hY : Y < 2 ^ n) 
     rw [h1, Nat.div_eq_of_lt hY, zero_add]
   rw [hdiv]
 
-private theorem qBit_qubitSplit (n a : ℕ) (y : Fin (2 ^ n)) (q : Fin (2 ^ a)) (k : ℕ) :
+-- Public for `DraperAdder`, which reads the qubits of a register split by `qubitSplit`.
+theorem qBit_qubitSplit (n a : ℕ) (y : Fin (2 ^ n)) (q : Fin (2 ^ a)) (k : ℕ) :
     qBit k (qubitSplit n a (y, q)).val = if k < n then qBit k y.val else qBit (k - n) q.val := by
   have hval : (qubitSplit n a (y, q)).val = y.val + 2 ^ n * q.val :=
     qubitSplit_apply_val n a y q
