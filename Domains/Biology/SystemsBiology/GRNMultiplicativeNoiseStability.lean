@@ -90,6 +90,32 @@ private lemma stable_of_quadratic {Ω : Type*} {m : MeasurableSpace Ω}
   · intro x
     exact (generator_energy P b σ x).le.trans (h x)
 
+/-- Let `b` and `σ` be the drift and single intrinsic-noise vector field on the finite space
+of equilibrium-centered concentrations. If both vanish at zero, and a `C²` real function `V`
+vanishes at zero, is positive elsewhere, and satisfies `DV[b] + D²V[σ,σ]/2 ≤ 0` everywhere,
+the constant zero path solves the stopped martingale problem under the probability law `μ`
+and filtration `F`, and the equilibrium is stable in probability: for every `r, ε > 0`, all
+solutions from sufficiently small deterministic initial states have probability at most `ε`
+of ever reaching radius `r` in the maximum norm.
+
+Sources: B.-S. Chen and Y.-C. Wang, *BMC Bioinformatics* 7 (2006), 52, Theorem 2,
+Eqs. (4), (8) and (A3), <https://doi.org/10.1186/1471-2105-7-52>. -/
+theorem nonlinear_equilibrium_stableInProbability {Ω : Type*} {m : MeasurableSpace Ω}
+    (F : Filtration ℝ≥0 m) (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {b σ : (ι → ℝ) → ι → ℝ} (hb : b 0 = 0) (hσ : σ 0 = 0)
+    {V : (ι → ℝ) → ℝ} (hV : ContDiff ℝ 2 V) (hV0 : V 0 = 0)
+    (hp : ∀ x ≠ 0, 0 < V x) (hL : ∀ x, rankOneDiffusionGenerator b σ V x ≤ 0) :
+    SolvesRankOneMartingaleProblem b σ F μ 0 (fun _ _ => 0) ∧
+      StableInProbabilityAtZero μ (SolvesRankOneMartingaleProblem b σ F μ) := by
+  refine ⟨?_, stableInProbabilityAtZero_of_generator_nonpos F μ hV hV0 hp hL⟩
+  refine ⟨ae_of_all _ fun _ => rfl, ae_of_all _ fun _ => continuous_const,
+    fun _ => stronglyMeasurable_const, ?_⟩
+  intro r _ f _
+  constructor
+  · intro T
+    exact ae_of_all _ fun ω => by simp [rankOneDiffusionGenerator, hb, hσ]
+  · simpa [rankOneDiffusionGenerator, hb, hσ] using (martingale_const F μ (f 0))
+
 /-- Suppose the real interaction matrix `N` and fluctuation matrix `M` act on concentrations
 indexed by a finite set, with drift `Nx` and one scalar-noise vector `Mx`. Let `μ` be a
 probability measure and `F` a filtration. If a positive definite (hence symmetric) real matrix
