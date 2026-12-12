@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationDynamics.SpatialDeathBirthReplicator
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
+public import MathlibExt.Probability.Process.ContinuousPathCoupling
 public import Mathlib.MeasureTheory.Measure.DiracProba
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Def
 
@@ -34,21 +34,6 @@ noncomputable section
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 variable {size : ℕ → ℕ} {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
-
-/-- Coupling criterion for a continuous path limit: for each `n`, a joint probability has as
-marginals the original law and the proposed continuous path law. For every finite horizon and
-positive tolerance the probability of exceeding the tolerance in sup distance tends to zero.
-For càdlàg inputs and a continuous limit this expresses process convergence in distribution,
-not just convergence at fixed times.
-Sources: P. Billingsley, *Convergence of Probability Measures*, 2nd ed., Theorem 6.7 and §12;
-Yu-Ting Chen, arXiv:2010.06025v3, Theorem 2.2. -/
-def ContinuousLimit {V : Type*} [MetricSpace V]
-    (law : (n : ℕ) → ProbabilityMeasure (Ω n)) (Y : (n : ℕ) → ℝ≥0 → Ω n → V)
-    (ν : ProbabilityMeasure C(ℝ≥0, V)) : Prop :=
-  ∃ J : (n : ℕ) → ProbabilityMeasure (Ω n × C(ℝ≥0, V)),
-    (∀ n, (J n).map Prod.fst = law n ∧ (J n).map Prod.snd = ν) ∧
-    ∀ (T : ℝ≥0) (ε : ℝ), 0 < ε → Tendsto (fun n => (J n : Measure (Ω n × C(ℝ≥0, V)))
-      {z | ∃ t ≤ T, ε < dist (Y n t z.1) (z.2 t)}) atTop (𝓝 0)
 
 /-- The density law of large numbers. Assume at least two finite strategies, growing nonempty
 finite irreducible reversible loopless habitats, stationary masses comparable to `1/N`, and
@@ -74,7 +59,7 @@ theorem_wanted density_replicator_limit
       (∀ᵐ X ∂(ν : Measure C(ℝ≥0, S → ℝ)), ∀ (t : ℝ≥0) i,
         HasDerivWithinAt (fun s : ℝ => X s.toNNReal i)
           (replicatorDrift P a b c wLim μLim (X t) i) (Set.Ici 0) t) ∧
-      ContinuousLimit law (fun n t ω => density (G n).π (ξ n ((θ n).toNNReal * t) ω)) ν
+      HasContinuousPathLimit law (fun n t ω => density (G n).π (ξ n ((θ n).toNNReal * t) ω)) ν
 
 /-- Two-strategy donation game: under the same expanding-habitat, stationarity, intermediate
 scaling, mutation, selection, lineage-limit, càdlàg game-law and initial weak-convergence
@@ -99,7 +84,7 @@ theorem_wanted donation_replicator_limit
     ∃ ν : ProbabilityMeasure C(ℝ≥0, ℝ), ν.map (fun X => X 0) = ρ ∧
       (∀ᵐ X ∂(ν : Measure C(ℝ≥0, ℝ)), ∀ t : ℝ≥0, HasDerivWithinAt (fun s : ℝ => X s.toNNReal)
         (wLim * (b*r-c) * X t * (1-X t) + μLim true * (1-X t) - μLim false * X t) (Set.Ici 0) t) ∧
-      ContinuousLimit law (fun n t ω => density (G n).π (ξ n ((θ n).toNNReal * t) ω) true) ν
+      HasContinuousPathLimit law (fun n t ω => density (G n).π (ξ n ((θ n).toNNReal * t) ω) true) ν
 
 /-- Suppose the hypotheses of the density limit hold with deterministic limiting initial state
 `p₀`, and additionally `γν(1)/θ → 0`. Let `X` be a continuous solution of the limiting ODE
@@ -130,11 +115,12 @@ theorem_wanted deterministicInitial_fluctuation_limit
         ∀ i j, Martingale (fun t (Z : C(ℝ≥0, S → ℝ)) => Z t i * Z t j -
           ∫ s in (0 : ℝ)..(t : ℝ), X s.toNNReal i * ((if i = j then 1 else 0) - X s.toNNReal j))
           ℋ ν.toMeasure) ∧
-      ContinuousLimit law (fun n t ω i =>
+      HasContinuousPathLimit law (fun n t ω i =>
         let u := (θ n).toNNReal * t
         Real.sqrt ((G n).meetingScale / θ n) * (density (G n).π (ξ n u ω) i -
           density (G n).π (ξ n 0 ω) i - ∫ s in (0 : ℝ)..(u : ℝ),
-            gameGenerator (G n).q P (w n) (μ n) (fun η => density (G n).π η i) (ξ n s.toNNReal ω))) ν
+            gameGenerator (G n).q P (w n) (μ n) (fun η => density (G n).π η i)
+              (ξ n s.toNNReal ω))) ν
 
 end
 

@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 public import MathlibExt.Probability.MarkovChain.FiniteJumpObservables
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -146,6 +147,31 @@ theorem gameGenerator_density [DecidableEq E] [DecidableEq S] (q : E → E → �
       rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hπ, one_mul]
       simp [f, density]
 
+/-- For a finite game, the product defect `L(pᵢpⱼ)-pᵢ Lpⱼ-pⱼ Lpᵢ` is the finite bracket rate:
+for each copy or mutation add its rate times `π(x)²` times the product of the two indicator
+increments at the updated site. This covers both diagonal and cross terms, without assuming
+independence of densities or a sign for the payoffs.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.3)–(2.5), (3.17)–(3.19); jump-product form. -/
+theorem density_bracket_rate [DecidableEq E] [DecidableEq S] (q : E → E → ℝ)
+    (P : S → S → ℝ) (w : ℝ) (μ : S → ℝ) (π : E → ℝ) (ξ : E → S) (i j : S) :
+    let d := fun (x : E) (s k : S) => (if s = k then 1 else 0 : ℝ) - (if ξ x = k then 1 else 0)
+    let L := fun H => gameGenerator q P w μ H ξ
+    L (fun η => density π η i * density π η j) - density π ξ i * L (fun η => density π η j) -
+      density π ξ j * L (fun η => density π η i) =
+      (∑ x, ∑ y, parentRate q P w ξ x y * π x ^ 2 * d x (ξ y) i * d x (ξ y) j) +
+      ∑ x, ∑ s, μ s * π x ^ 2 * d x s i * d x s j := by
+  intro d L
+  have upd (x : E) (s k : S) : density π (Function.update ξ x s) k =
+      density π ξ k + π x * d x s k := by
+    have h := FiniteJump.weighted_sum_update π (fun u => if u = k then 1 else 0 : ℝ) ξ x s
+    change density π (Function.update ξ x s) k - density π ξ k = π x * d x s k at h
+    linarith
+  dsimp only [L, gameGenerator]
+  simp_rw [upd]
+  simp only [mul_add, Finset.mul_sum, add_sub_add_comm, ← Finset.sum_sub_distrib]
+  congr 1 <;> apply Finset.sum_congr rfl <;> intro x _ <;>
+    apply Finset.sum_congr rfl <;> intro y _ <;> ring
+
 /-- Spatially corrected payoff in (1.5): for three real lineage coefficients and any finite
 strategy set, add the centered diagonal payoff times `k₂₃-k₃` and the mean antisymmetric payoff
 times `k₀₃-k₃`. The frequency vector is allowed to be arbitrary real data.
@@ -208,6 +234,68 @@ theorem sum_replicatorDrift (P : S → S → ℝ) (a b c w : ℝ) (μ p : S → 
   dsimp [m]
   ring
 
+/-- On any finite real unit-mass frequency vector, the limiting selection drift obtained
+from a triple-pattern polynomial splits into the two corrected payoffs of (2.13). Here the
+extended polynomial at indices `i,j,k` has a diagonal `j=k` term of weight `a-c`, a diagonal
+`i=k` term of weight `b-c`, and a three-distinct-lineage term of weight `c`. Inputs and
+payoffs need not be positive. The terms with equal first two indices cancel in the difference.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (5.4), (5.49) and the calculation following (5.49). -/
+theorem closed_pattern_drift [DecidableEq S] (P : S → S → ℝ) (a b c : ℝ) (p : S → ℝ)
+    (hp : ∑ j, p j = 1) (i : S) :
+    let Q := fun i j k : S => p i * p j *
+      ((if k = j then a-c else 0) + (if k = i then b-c else 0) + c * p k)
+    (∑ j, ∑ k, P i k * Q j i k) - (∑ j, ∑ k, P j k * Q i j k) =
+      p i * (basePayoff P c p i + correction P a b c p i - ∑ j, basePayoff P c p j * p j) := by
+  intro Q
+  have row (r x y : S) : (∑ k, P r k * Q x y k) =
+      p x * p y * ((a-c) * P r y + (b-c) * P r x + basePayoff P c p r) := by
+    calc (∑ k, P r k * Q x y k) = (p x * p y) * ∑ k,
+        ((if k = y then (a-c) * P r y else 0) + (if k = x then (b-c) * P r x else 0) +
+          c * (P r k * p k)) := by
+            rw [Finset.mul_sum]
+            apply Finset.sum_congr rfl
+            intro k _
+            by_cases hy : k = y <;> by_cases hx : k = x <;> simp [Q, hy, hx] <;> ring
+      _ = _ := by simp [Finset.sum_add_distrib, ← Finset.mul_sum, basePayoff]
+  simp_rw [row]
+  have hr (j : S) : p j * p i * ((a-c) * P i i + (b-c) * P i j + basePayoff P c p i) -
+      p i * p j * ((a-c) * P j j + (b-c) * P j i + basePayoff P c p j) =
+      p i * (((a-c) * P i i + basePayoff P c p i) * p j - (a-c) * (P j j * p j) +
+        (b-c) * ((P i j-P j i) * p j) - basePayoff P c p j * p j) := by ring
+  rw [← Finset.sum_sub_distrib]
+  simp_rw [hr]
+  rw [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+    ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, hp]
+  unfold correction
+  ring
+
+/-- For fixed coefficients on a finite strategy set, the extended field is continuously
+differentiable on the whole real coordinate space, without a normalization or sign condition.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (1.4)–(1.5), (2.13); regularity derived here. -/
+theorem contDiff_replicatorDrift (P : S → S → ℝ) (a b c w : ℝ) (μ : S → ℝ) :
+    ContDiff ℝ 1 (replicatorDrift P a b c w μ) := by
+  unfold replicatorDrift basePayoff correction
+  fun_prop
+
+/-- On a finite horizon, two continuous trajectories in the frequency cube with the same
+initial vector and right derivatives equal to the extended replicator–mutator field coincide.
+It suffices for the cube and right-derivative conditions to hold before the right endpoint;
+all real payoffs, spatial coefficients, selection and mutation coefficients are allowed.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §5.2, (5.48); uniqueness derived here. -/
+theorem replicator_solution_unique (P : S → S → ℝ) (a b c w : ℝ) (μ : S → ℝ)
+    (X Y : ℝ → S → ℝ) (T : ℝ) (hX : ContinuousOn X (Set.Icc 0 T))
+    (hY : ContinuousOn Y (Set.Icc 0 T)) (h₀ : X 0 = Y 0)
+    (hx : ∀ t ∈ Set.Ico 0 T, X t ∈ Set.Icc (0 : S → ℝ) 1)
+    (hy : ∀ t ∈ Set.Ico 0 T, Y t ∈ Set.Icc (0 : S → ℝ) 1)
+    (hdX : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt X (replicatorDrift P a b c w μ (X t)) (Set.Ici t) t)
+    (hdY : ∀ t ∈ Set.Ico 0 T,
+      HasDerivWithinAt Y (replicatorDrift P a b c w μ (Y t)) (Set.Ici t) t) :
+    Set.EqOn X Y (Set.Icc 0 T) := by
+  obtain ⟨K, hK⟩ := (contDiff_replicatorDrift P a b c w μ).contDiffOn.exists_lipschitzOnWith
+    one_ne_zero (convex_Icc (0 : S → ℝ) 1) isCompact_Icc
+  exact ODE_solution_unique_of_mem_Icc_right (K := K) (v := fun _ => replicatorDrift P a b c w μ)
+    (s := fun _ => Set.Icc (0 : S → ℝ) 1) (fun _ _ => hK) hX hdX hx hY hdY hy h₀
+
 /-- The donation-game matrix on two strategies (`true` denotes cooperation): an opponent's
 cooperation gives benefit `b`; a player's own cooperation costs `c`, for arbitrary real `b,c`.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.15). -/
@@ -232,6 +320,15 @@ theorem donation_selection_pos_iff (b c r : ℝ) {w u : ℝ} (hw : 0 < w) (hu : 
     (hu' : u < 1) : 0 < w * (b * r - c) * u * (1-u) ↔ c < b * r := by
   rw [mul_pos_iff_of_pos_right (sub_pos.mpr hu'), mul_pos_iff_of_pos_right hu,
     mul_pos_iff_of_pos_left hw, sub_pos]
+
+/-- For positive cost, positive degree `k`, positive selection intensity and interior cooperator
+frequency, the selection term with return probability `1/k` is positive iff `b/c > k`.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.17) and the regular-graph discussion below it. -/
+theorem regular_donation_selection_pos_iff {b c k w u : ℝ} (hc : 0 < c) (hk : 0 < k)
+    (hw : 0 < w) (hu : 0 < u) (hu' : u < 1) :
+    0 < w * (b * (1/k) - c) * u * (1-u) ↔ k < b/c := by
+  rw [donation_selection_pos_iff _ _ _ hw hu hu', one_div, ← div_eq_mul_inv, lt_div_iff₀ hk,
+    lt_div_iff₀ hc, mul_comm c k]
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped ENNReal NNReal Topology
@@ -269,6 +366,43 @@ Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
   balance : ∀ x y, π x * q x y = π y * q y x
 
 variable {N : ℕ}
+
+/-- At zero selection the copying drift of every weighted density vanishes by detailed
+balance; only `μᵢ-(∑ μ)pᵢ` remains. This holds for every finite reversible habitat, finite
+strategy set, payoff matrix, real mutation weights, configuration and strategy.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.2)–(2.5) and §3 preceding (3.21). -/
+theorem neutral_density_drift [DecidableEq S] (G : Habitat N) (P : S → S → ℝ) (μ : S → ℝ)
+    (ξ : Fin N → S) (i : S) : gameGenerator G.q P 0 μ (fun η => density G.π η i) ξ =
+      μ i - (∑ j, μ j) * density G.π ξ i := by
+  let f : Fin N → ℝ := fun x => if ξ x = i then 1 else 0
+  have flip (x y : Fin N) : G.q x y * (G.π x * (f y-f x)) =
+      G.π y * G.q y x * f y - G.π x * G.q x y * f x := by
+    rw [← G.balance x y]
+    ring
+  rw [gameGenerator_density _ _ _ _ _ G.mass]
+  suffices h : (∑ x, ∑ y, G.q x y * (G.π x * (f y-f x))) = 0 by
+    simp_rw [fun x y => parentRate_zero G.q P ξ x y (G.row x)]
+    exact (congrArg (fun z => z + (μ i - (∑ j, μ j) * density G.π ξ i)) h).trans (zero_add _)
+  simp_rw [flip, Finset.sum_sub_distrib]
+  exact sub_eq_zero.mpr Finset.sum_comm
+
+/-- With normalized kernel rows, let `B(y)=1-∑ q(y,z)Π(ξy,ξz)` and `A(x)=∑ q(x,y)B(y)`.
+At any intensity with `1-w A(x)≠0`, the perturbed parent rate is exactly the neutral rate plus
+`w q(x,y)(A(x)-B(y))` and the explicit rational second-order remainder.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.2), (3.8). -/
+theorem parentRate_expansion (G : Habitat N) (P : S → S → ℝ) (ξ : Fin N → S) (w : ℝ)
+    (x y : Fin N) : let B := fun y => 1 - ∑ z, G.q y z * P (ξ y) (ξ z)
+    let A := ∑ z, G.q x z * B z
+    1 - w * A ≠ 0 → parentRate G.q P w ξ x y = G.q x y + w * G.q x y * (A-B y) +
+      w^2 * G.q x y * A * (A-B y) / (1-w*A) := by
+  intro B A h
+  have hf (z) : fitness G.q P w ξ z = 1 - w * B z := by unfold fitness; dsimp [B]; ring
+  have hden : (∑ z, G.q x z * fitness G.q P w ξ z) = 1 - w * A := by
+    calc (∑ z, G.q x z * fitness G.q P w ξ z) = ∑ z, (G.q x z - w * (G.q x z * B z)) :=
+          Finset.sum_congr rfl fun z _ => by rw [hf]; ring
+      _ = _ := by rw [Finset.sum_sub_distrib, ← Finset.mul_sum, G.row]
+  rw [parentRate, hden, hf]
+  exact FiniteJump.tilted_ratio_expansion _ _ _ _ h
 
 /-- For a finite habitat, `ν(1)` is the sum of the squared stationary masses.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.6). -/
@@ -333,8 +467,8 @@ def SlowScale {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)) (s : ℕ
     atTop (𝓝 0) ∨ Tendsto (fun n => (G n).mixingTime / s n *
       (1 + Real.log (max ((G n).meetingScale / (G n).mixingTime) 1))) atTop (𝓝 0))
 
-/-- For a finite game, `ξ` solves the generator martingale problem if it is adapted, has càdlàg paths
-a.s. and for every real configuration observable `H`, `H(ξ_t) - ∫₀ᵗ LH(ξₛ) ds` is a martingale
+/-- For a finite game, `ξ` solves the generator martingale problem if it is adapted, is càdlàg a.s.,
+and for every real configuration observable `H`, `H(ξ_t) - ∫₀ᵗ LH(ξₛ) ds` is a martingale
 under the specified probability law and filtration. `L` is the full copying and mutation
 generator, not a proposed generator on densities. The strategy space has the discrete topology.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.2)–(2.5). -/
@@ -349,7 +483,7 @@ def IsGameLaw {Ω : Type*} [m : MeasurableSpace Ω]
 
 /-- Under the finite game's full generator martingale problem, the weighted density minus its
 integrated drift is a martingale for each strategy. The drift is the copied-indicator difference
-weighted by `π qʷ`, plus `μᵢ-(∑ μ)pᵢ`. Selection and mutation rates enter through the stated generator.
+weighted by `π qʷ`, plus `μᵢ-(∑ μ)pᵢ`.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.4)–(2.5), (3.4). -/
 theorem density_compensated_martingale {Ω : Type*} [m : MeasurableSpace Ω] [DecidableEq S]
     (G : Habitat N) (P : S → S → ℝ) (w : ℝ)
