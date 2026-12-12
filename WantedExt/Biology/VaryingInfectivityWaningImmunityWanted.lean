@@ -406,6 +406,12 @@ noncomputable def ageTraitMeasure (M : MemoryEpidemicModel d) :
     Measure (IndividualState d) :=
   (volume.restrict (Ici (0 : ℝ))).prod M.traitMeasure
 
+/-- The endemic analysis is nondegenerate when infectivity is not zero almost everywhere
+with respect to the age-trait reference measure. -/
+def HasNontrivialInfectivity (M : MemoryEpidemicModel d) : Prop :=
+  ¬ (fun p : IndividualState d => M.infectivity p.1 p.2) =ᵐ[M.ageTraitMeasure]
+    (fun _ => 0)
+
 /-- A stationary solution of the age-structured transport system, represented by its force of
 infection, trait-specific boundary susceptibility, and age-trait density. -/
 structure Equilibrium (d : ℕ) where
@@ -517,7 +523,9 @@ Under all of A2 as well, there is a unique positive normalized `S* ∈ L¹(ν)` 
 `∫ S*/γ* dν < 1`, an endemic equilibrium exists and its infected proportion is
 `I* = F* ∫ T_I(θ) S*(θ) ν(dθ)`. If susceptibility is at least its running mean, that endemic
 equilibrium is unique; under the same condition, if `∫ S*/γ* dν > 1`, no endemic equilibrium
-exists.
+exists. The endemic conclusion also assumes that `λ` is not zero almost everywhere under the
+age-trait reference measure. The source leaves this non-degeneracy implicit, although its
+normalization `∫ λ(a, θ) S*(θ) da ν(dθ) = 1` presupposes it.
 
 Source: H. Guérin and A. B. Zotsa-Ngoufack, "A stochastic epidemic model with memory of the last
 infection and waning immunity", SIAM Journal on Applied Mathematics 86(5) (2026), 2615–2647,
@@ -527,6 +535,7 @@ the formal definitions themselves also make sense for the empty coordinate type 
 theorem_wanted endemic_equilibria_with_infection_memory {d : ℕ} (_hd : 0 < d)
     (M : MemoryEpidemicModel d) :
     M.BaseAssumptions →
-      M.LawOfLargeNumbers ∧ (M.EndemicAssumptions → M.HasEndemicEquilibria)
+      M.LawOfLargeNumbers ∧
+        (M.EndemicAssumptions → M.HasNontrivialInfectivity → M.HasEndemicEquilibria)
 
 end WantedExt.Biology.VaryingInfectivityWaningImmunityWanted
