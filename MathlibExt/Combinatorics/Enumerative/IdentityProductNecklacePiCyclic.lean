@@ -62,31 +62,6 @@ public theorem card_pow_eq_one_zmod (a b : ℕ) [NeZero a] :
 
 namespace identityProductNecklace_count_pi_cyclic
 
-/-- Rotating the indices `m` times by `finRotate n` adds `m` to them, modulo `n`. -/
-private theorem finRotate_pow_apply_val {n : ℕ} (m : ℕ) (i : Fin n) :
-    (((finRotate n) ^ m) i : ℕ) = (i.val + m) % n := by
-  induction m with
-  | zero => simp [Nat.mod_eq_of_lt i.isLt]
-  | succ m ih =>
-    have := i.neZero
-    rw [pow_succ', Equiv.Perm.mul_apply, finRotate_apply, Fin.val_add, ih, Fin.val_one',
-      Nat.mod_add_mod, Nat.add_mod_mod, Nat.add_assoc]
-
-/-- The rotation orbit of a tuple is the set of its shifts by `m < n` positions, written as in
-`MetaMathlibExt.identity_product_necklace_count`. -/
-private theorem tupleRotationOrbit_eq_shifts {α : Type*} {n : ℕ} (hn : 0 < n) (x : Fin n → α) :
-    tupleRotationOrbit x =
-      {y | ∃ m : ℕ, m < n ∧ ∀ i : Fin n, y i = x ⟨(i.val + m) % n, Nat.mod_lt _ hn⟩} := by
-  ext y
-  constructor
-  · rintro ⟨m, rfl⟩
-    refine ⟨m % n, Nat.mod_lt _ hn, fun i => congrArg x (Fin.ext ?_)⟩
-    rw [finRotate_pow_apply_val]
-    exact (Nat.add_mod_mod _ _ _).symm
-  · rintro ⟨m, -, hm⟩
-    exact ⟨m, funext fun i =>
-      (hm i).trans (congrArg x (Fin.ext (finRotate_pow_apply_val m i).symm))⟩
-
 /-- In `C_{k_1} × ⋯ × C_{k_m}`, the equation `g ^ e = 1` has `∏ i, gcd(k_i, e)` solutions. -/
 private theorem card_pow_eq_one_pi {m : ℕ} (k : Fin m → ℕ) [∀ i, NeZero (k i)] (e : ℕ) :
     Nat.card {g : ∀ i, Multiplicative (ZMod (k i)) // g ^ e = 1} = ∏ i, Nat.gcd (k i) e := by

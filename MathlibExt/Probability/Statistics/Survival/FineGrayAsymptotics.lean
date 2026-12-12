@@ -166,7 +166,7 @@ theorem fgWeight_nonneg {G : ℝ → ℝ} (hG : ∀ t, 0 ≤ G t) (l i : Fin n) 
 
 variable {G}
 
-/-- `S_0(b, i) ≥ exp (b zᵢ) > 0` for a nonnegative `G`. -/
+/-- `S_0(b, i) > 0` for a nonnegative `G`. -/
 theorem fgWeightedSum_zero_pos (hG : ∀ t, 0 ≤ G t) (b : ℝ) (i : Fin n) :
     0 < fgWeightedSum X ε c G z 0 b i := by
   refine lt_of_lt_of_le (exp_pos (b * z i)) ?_
@@ -187,21 +187,15 @@ theorem hasDerivAt_fgWeightedSum (k : ℕ) (b : ℝ) (i : Fin n) :
 /-- The weighted variance is nonnegative. -/
 theorem fgVar_nonneg (hG : ∀ t, 0 ≤ G t) (b : ℝ) (i : Fin n) : 0 ≤ fgVar X ε c G z b i := by
   have hW := fgWeightedSum_zero_pos X ε c z hG b i
-  set m := fgMean X ε c G z b i with hm
-  have key : fgVar X ε c G z b i =
-      (∑ l, fgWeight X ε c G l i * exp (b * z l) * (z l - m) ^ 2) /
-        fgWeightedSum X ε c G z 0 b i := by
-    have hexp : ∑ l, fgWeight X ε c G l i * exp (b * z l) * (z l - m) ^ 2 =
-        fgWeightedSum X ε c G z 2 b i - 2 * m * fgWeightedSum X ε c G z 1 b i +
-          m ^ 2 * fgWeightedSum X ε c G z 0 b i := by
-      simp only [fgWeightedSum, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
-      exact sum_congr rfl fun l _ => by ring
-    rw [hexp, fgVar, hm, fgMean]
-    field_simp
-    ring
-  rw [key]
-  exact div_nonneg (sum_nonneg fun l _ => mul_nonneg
-    (mul_nonneg (fgWeight_nonneg X ε c hG l i) (exp_pos _).le) (sq_nonneg _)) hW.le
+  -- Cauchy–Schwarz: `S_1² ≤ S_2 S_0`.
+  have hCS : fgWeightedSum X ε c G z 1 b i ^ 2 ≤
+      fgWeightedSum X ε c G z 2 b i * fgWeightedSum X ε c G z 0 b i :=
+    sum_sq_le_sum_mul_sum_of_sq_le_mul univ
+      (fun l _ => mul_nonneg (fgWeight_nonneg X ε c hG l i) (by positivity))
+      (fun l _ => mul_nonneg (fgWeight_nonneg X ε c hG l i) (by positivity))
+      fun l _ => le_of_eq (by ring)
+  rw [fgVar, fgMean, div_pow, sub_nonneg, div_le_div_iff₀ (by positivity) hW]
+  linarith [mul_le_mul_of_nonneg_right hCS hW.le]
 
 /-- The Fine–Gray information is nonnegative. -/
 theorem fgInformation_nonneg (hG : ∀ t, 0 ≤ G t) (b : ℝ) : 0 ≤ fgInformation X ε c G z b :=

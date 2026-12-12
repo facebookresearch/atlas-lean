@@ -24,6 +24,7 @@ Source [AMR-030-0078]: Chung/Diaconis/Graham as cited in Cooper,
 Combinatorial Problems I Like (2020 snapshot), Words and Codes,
 source-order bullet 78.
 Source URL: https://people.math.sc.edu/cooper/combprob.html
+UnsolvedMath record `AMR-030-0078`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Clause list from the source:
 * for each `k`;
