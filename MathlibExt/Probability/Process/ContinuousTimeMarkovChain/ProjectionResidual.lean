@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -46,8 +46,8 @@ action on `f` is the sum over exiting edges of `w e * (f (b e) - f l)`, using th
 destinations `b e`. The equality needs neither nonnegativity nor distinct destinations.
 Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, (3.14), (3.31)–(3.32); derived here. -/
 theorem residual_eq_exit_sum (f : α → ℝ)
-    (h : currentAction E (fun e ↦ a e) (fun e ↦ if b e ∈ S then b e else ↑l) w f = 0) :
-    currentAction E (fun e ↦ a e) b w f =
+    (h : currentAction E (fun e ↦ (a e : α)) (fun e ↦ if b e ∈ S then b e else ↑l) w f = 0) :
+    currentAction E (fun e ↦ (a e : α)) b w f =
       ∑ e ∈ E, if b e ∈ S then 0 else w e * (f (b e) - f l) := by
   unfold currentAction at h ⊢
   rw [← sub_zero (∑ e ∈ E, w e * (f (b e) - f (a e))), ← h, ← sum_sub_distrib]
@@ -62,10 +62,10 @@ that sum, so this is exactly the weighted norm of the residual, also for zero ou
 Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, (3.31)–(3.32); sharp bound derived here. -/
 theorem sharp_destination_residual (hw : ∀ e ∈ E, 0 ≤ w e) (V : α → ℝ) (hV : ∀ x, 0 ≤ V x)
     (h : ∀ f : α → ℝ,
-      currentAction E (fun e ↦ a e) (fun e ↦ if b e ∈ S then b e else ↑l) w f = 0) :
+      currentAction E (fun e ↦ (a e : α)) (fun e ↦ if b e ∈ S then b e else ↑l) w f = 0) :
     let B := ∑ e ∈ E, if b e ∈ S then 0 else w e * (V (b e) + V l)
-    (∀ f : α → ℝ, (∀ x, |f x| ≤ V x) → |currentAction E (fun e ↦ a e) b w f| ≤ B) ∧
-      ∃ f : α → ℝ, (∀ x, |f x| ≤ V x) ∧ currentAction E (fun e ↦ a e) b w f = B := by
+    (∀ f : α → ℝ, (∀ x, |f x| ≤ V x) → |currentAction E (fun e ↦ (a e : α)) b w f| ≤ B) ∧
+      ∃ f : α → ℝ, (∀ x, |f x| ≤ V x) ∧ currentAction E (fun e ↦ (a e : α)) b w f = B := by
   dsimp only
   constructor
   · intro f hf
@@ -73,7 +73,7 @@ theorem sharp_destination_residual (hw : ∀ e ∈ E, 0 ≤ w e) (V : α → ℝ
     refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun e he ↦ ?_)
     by_cases hb : b e ∈ S
     · simp [hb]
-    · simp only [hb, if_false, abs_mul, abs_of_nonneg (hw e he)]
+    · simp only [hb, ite_false, abs_mul, abs_of_nonneg (hw e he)]
       apply mul_le_mul_of_nonneg_left _ (hw e he)
       calc |f (b e) - f l| ≤ |f (b e)| + |-(f l)| := by
             simpa only [sub_eq_add_neg] using abs_add_le (f (b e)) (-(f l))

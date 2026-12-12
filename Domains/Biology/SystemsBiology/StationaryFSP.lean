@@ -12,6 +12,7 @@ public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -113,7 +114,7 @@ private theorem weight_pos (k : ℕ) : 0 < weight k := by
 
 private theorem weight_step (k : ℕ) : weight k * birthRate k = weight (k + 1) := by
   simp only [weight, birthRate, pow_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
-  ring
+  field_simp [(fact_pos k).ne'] <;> ring
 
 /-- The stationary candidate at `k` is the singleton mass of the Poisson law of mean `1/4`,
 i.e. `exp(-1/4) (1/4)^k / k!`.
@@ -135,12 +136,16 @@ theorem stationary_detailed_balance :
   have db (k : ℕ) : stationaryMass k * birthRate k = stationaryMass (k + 1) := by
     rw [mass_eq, mul_assoc, weight_step, mass_eq]
   refine ⟨?_, fun k ↦ (mass_eq k).symm ▸ mul_pos (Real.exp_pos _) (weight_pos k), db, ?_⟩
-  · simpa only [stationaryMass, poissonMeasure_real_singleton] using hasSum_one_poissonMeasure (1 / 4)
+  · change HasSum (fun k : ℕ ↦ (poissonMeasure (1 / 4)).real {k}) 1
+    simp_rw [poissonMeasure_real_singleton]
+    exact hasSum_one_poissonMeasure _
   · intro k
     rw [mul_add, mul_one, db k, db (k + 1)]
 
--- With unit outflow at the top, run the cut-current recurrence backwards for `m` more levels.
-private def visitWeight : ℕ → ℕ → ℝ
+/-- Unnormalized stationary mass at `k`, with `m` further levels retained above it and unit
+outflow from the top: `a(0,k) = 1/b(k)`, `a(m+1,k) = (a(m,k+1)+1)/b(k)`.
+Sources: Derived here from the cut equations for the projection (arXiv:1704.07259, (3.14)). -/
+def visitWeight : ℕ → ℕ → ℝ
   | 0, k => 1 / birthRate k
   | m + 1, k => (visitWeight m (k + 1) + 1) / birthRate k
 
@@ -149,7 +154,10 @@ private theorem visit_pos (m k : ℕ) : 0 < visitWeight m k := by
   | zero => exact div_pos zero_lt_one (birth_pos k)
   | succ m ih => exact div_pos (by linarith [ih (k + 1)]) (birth_pos k)
 
-private def total (n : ℕ) : ℝ := ∑ k ∈ range (n + 1), visitWeight (n - k) k
+/-- For `[0,n]`, the normalization constant is the sum of the unit-outflow weights
+`visitWeight (n-k) k` over the retained populations `k = 0,…,n`.
+Sources: Derived here from the normalization of (1.1), Gupta et al., arXiv:1704.07259. -/
+def total (n : ℕ) : ℝ := ∑ k ∈ range (n + 1), visitWeight (n - k) k
 
 private theorem total_pos (n : ℕ) : 0 < total n :=
   (visit_pos (n - 0) 0).trans_le (single_le_sum (f := fun k ↦ visitWeight (n - k) k)
@@ -163,7 +171,7 @@ def projectedMass (n k : ℕ) : ℝ :=
   if k ≤ n then visitWeight (n - k) k / total n else 0
 
 private theorem p_pos {n k : ℕ} (h : k ≤ n) : 0 < projectedMass n k := by
-  rw [projectedMass, if_pos h]
+  simp only [projectedMass, h, ↓reduceIte]
   exact div_pos (visit_pos _ _) (total_pos n)
 
 private theorem p_nonneg (n k : ℕ) : 0 ≤ projectedMass n k := by
@@ -180,12 +188,12 @@ private theorem normalization (n : ℕ) : ∑ k ∈ range (n + 1), projectedMass
     _ = 1 := by rw [← sum_div]; exact div_self (total_pos n).ne'
 
 private theorem top_current (n : ℕ) : projectedMass n n * birthRate n = 1 / total n := by
-  simp only [projectedMass, le_refl, if_true, Nat.sub_self, visitWeight]
+  simp only [projectedMass, le_refl, ite_true, Nat.sub_self, visitWeight]
   rw [div_mul_eq_mul_div, div_mul_cancel₀ _ (birth_pos n).ne']
 
 private theorem cut_current {n k : ℕ} (h : k < n) :
     projectedMass n k * birthRate k = projectedMass n (k + 1) + 1 / total n := by
-  simp only [projectedMass, if_pos h.le, if_pos (Nat.succ_le_of_lt h)]
+  simp only [projectedMass, h.le, Nat.succ_le_of_lt h, ↓reduceIte]
   rw [show n - k = (n - (k + 1)) + 1 by omega, visitWeight, div_mul_eq_mul_div,
     div_mul_cancel₀ _ (birth_pos k).ne', add_div]
 
@@ -200,7 +208,7 @@ theorem projected_stationary (n : ℕ) :
       (birthRate k * (f (if k = n then 0 else k + 1) - f k) + (f (k - 1) - f k))) = 0 := by
   refine ⟨fun _ h ↦ p_pos h, fun k h ↦ by simp [projectedMass, h.not_ge], normalization n, ?_⟩
   intro f
-  have prefix (m : ℕ) (hm : m ≤ n) :
+  have partialSum (m : ℕ) (hm : m ≤ n) :
       (∑ k ∈ range m, projectedMass n k * generator f k) =
         projectedMass n m * (f m - f (m - 1)) + (1 / total n) * (f m - f 0) := by
     induction m with
@@ -216,7 +224,8 @@ theorem projected_stationary (n : ℕ) :
     apply sum_congr rfl
     intro k hk
     simp [generator, (mem_range.mp hk).ne]
-  rw [hi, prefix n le_rfl, if_pos rfl]
+  rw [hi, partialSum n le_rfl]
+  simp only [↓reduceIte]
   linear_combination (f 0 - f n) * top_current n
 
 private theorem p_le (n k : ℕ) : projectedMass n k ≤ weight k := by
@@ -261,13 +270,13 @@ private theorem weighted_summable (n : ℕ) :
   calc
     _ ≤ (stationaryMass k + weight k) * k.factorial :=
       mul_le_mul_of_nonneg_right (abs_le.mpr ⟨by linarith, by linarith⟩) (fact_pos k).le
-    _ = _ := by rw [mass_eq]; unfold weight; field_simp [(fact_pos k).ne']; ring
+    _ = _ := by rw [mass_eq]; unfold weight; field_simp [(fact_pos k).ne']
 
 private theorem exterior_atom_le (n : ℕ) :
     Real.exp (-(1 / 4)) * weight (n + 1) * (n + 1).factorial ≤ weightedError n := by
   have h := (weighted_summable n).le_tsum (n + 1) (fun k _ ↦
     mul_nonneg (abs_nonneg _) (fact_pos k).le)
-  simpa only [projectedMass, Nat.not_succ_le_self, if_false, sub_zero, mass_eq,
+  simpa only [projectedMass, Nat.not_succ_le_self, ite_false, sub_zero, mass_eq,
     abs_of_pos (mul_pos (Real.exp_pos _) (weight_pos _)), weightedError] using h
 
 private theorem factor_pos (n : ℕ) : 0 < originFactor n :=
