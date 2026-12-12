@@ -29,9 +29,9 @@ analogue for its points of order $n$, with $n$ nonzero in the residue field.
 
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.0 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>:
   Chapter IV, Theorem 3.5 ($v$ a finite prime of $K$ and $\ell$ a prime distinct from the characteristic of $k(v)$) and
-  its proof, p. 141, where Milne writes that the statement for abelian varieties "is best called the Néron criterion":
-  "For any prime $\ell \neq \mathrm{char}(k(v))$, the reduction map $A(K_v)_{\ell^n} \to A_0(k)_{\ell^n}$ is a bijection. The
-  algebraic group $A_0$ doesn't change when $K_v$ is replaced by an unramified extension"; "Now suppose that $A$ has good
-  reduction, so that $A_0 = B$. For all $n$, $A(K_v^{\mathrm{un}})_{\ell^n} = A_0(k^{\mathrm{al}})_{\ell^n}$ has
-  $\ell^{2n \dim A}$ elements, and so $A(K_v^{\mathrm{un}})_{\ell^n} = A(K_v^{\mathrm{al}})_{\ell^n}$"; Chapter I, §17,
+  its proof, p. 141, where Milne names the statement for abelian varieties the Néron criterion. The proof uses that,
+  for every prime $\ell \neq \mathrm{char}(k(v))$, reduction maps $A(K_v)_{\ell^n}$ bijectively onto $A_0(k)_{\ell^n}$, and that
+  the algebraic group $A_0$ stays the same when $K_v$ is replaced by an unramified extension; when $A$ has good reduction
+  ($A_0 = B$ there), it concludes that for every $n$ the group $A(K_v^{\mathrm{un}})_{\ell^n} = A_0(k^{\mathrm{al}})_{\ell^n}$ has
+  $\ell^{2n \dim A}$ elements, hence $A(K_v^{\mathrm{un}})_{\ell^n} = A(K_v^{\mathrm{al}})_{\ell^n}$; Chapter I, §17,
   pp. 70–71, for the Néron model, its special fibre $A_0$ and good reduction (Remark 17.2 and case (a)).
