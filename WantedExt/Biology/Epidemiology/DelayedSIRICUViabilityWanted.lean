@@ -21,6 +21,7 @@ The susceptible and infected fractions `(s, i)` of the controlled delayed SIR mo
 
 with recovery rate `γ > 0`, delay `h > 0` and a measurable transmission rate
 `b(t) ∈ [β_⋆, β]`, `0 < β_⋆ < β`, start from a continuous history on `[-h, 0]` (`IsSolution`).
+The source assumes `γ < 1` and `β < 1`; the statement here takes all such rates.
 An ICU capacity `0 < i_M ≤ 1` imposes `i(t) ≤ i_M`; `C = {(s, i) ∈ T | i ≤ i_M}`
 (`feasibleSet`) is the feasible part of the triangle `T` (`SIRICUViability.triangle`).
 
@@ -231,7 +232,8 @@ constraint** (Breda, Della Rossa and Freddi). Let `γ > 0`, `0 < β_⋆ < β`, `
 Source: D. Breda, M. Della Rossa and L. Freddi, *Viability and control of a delayed SIR epidemic
 with an ICU state constraint*, ESAIM: COCV 31 (2025), article 9; preprint arXiv:2401.12907,
 Theorem 4.2 (items 1 and 2) and Theorem 4.7 (1), with the greedy rate of Lemma 4.6 as corrected
-in `greedyRate` (item 3). -/
+in `greedyRate` (item 3). The source assumes `γ < 1` and `β < 1` and does not prove the other
+rates, for which the statement follows by rescaling time. -/
 theorem_wanted maximal_forwardInvariant_and_viable_sets {γ β βstar h iM : ℝ} (hγ : 0 < γ)
     (hβstar : 0 < βstar) (hβ : βstar < β) (hh : 0 < h) (hiM : 0 < iM) (hiM₁ : iM ≤ 1) :
     IsGreatest {K | K ⊆ feasibleSet iM ∧ IsForwardInvariant γ β βstar h iM K}
