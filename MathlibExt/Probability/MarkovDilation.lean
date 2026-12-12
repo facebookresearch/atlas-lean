@@ -30,6 +30,10 @@ the reversed order of integrals of continuous concave functions, and it forces e
 * `convexOrderGE_iff_and_integral_eq`: the concave form of the convex order, and equal
   barycenters.
 
+See also `Choquet.ChoquetLE` in PhyslibAlpha, the same order on a compact convex set, and
+`Choquet.ChoquetLE.isRepresentingMeasure`, its counterpart of equal barycenters; `MathlibExt`
+cannot import it, so no bridge is stated here.
+
 ## References
 
 * P. Cartier, J. M. G. Fell and P.-A. Meyer, *Comparaison des mesures portées par un ensemble
@@ -77,16 +81,16 @@ Borel probability measures $\mu$ and $\nu$ on $K$:
    $\int_K \phi \, d\mu \ge \int_K \phi \, d\nu$ for every continuous convex function
    $\phi \colon K \to \mathbb{R}$.
 
-The three notions do not use that $k \ge 1$ or that $K$ is nonempty, compact or convex, which
-belong to the setting of the definition.
+Compactness of $K$ makes every integral above finite; the conditions $k \ge 1$ and that $K$ is
+nonempty and convex belong to the setting of the definition and are not used by it.
 
 Source: P. Cartier, J. M. G. Fell and P.-A. Meyer, *Comparaison des mesures portées par un
 ensemble convexe compact*, Bull. Soc. Math. France 92 (1964), 435–445, in the publisher's
 posting on Numdam, the version read: barycenters in Section 1 (p. 437), the order by continuous
 convex functions in Theorem 1 (p. 437) and Section 3 (p. 441), and dilations in Section 4
-(p. 442), which are stated there for positive Radon measures on a compact convex subset of a
-locally convex space, with the dilated measure written $\nu = T\mu$ and the order written
-$\mu \prec \nu$. -/
+(p. 442); these are stated there for positive Radon measures on a compact convex subset of a
+locally convex space, metrizable in Section 4, with the dilated measure written $\nu = T\mu$
+and the order written $\mu \prec \nu$. -/
 noncomputable def dilationNotions (K : Set (EuclideanSpace ℝ (Fin k))) (_hk : 1 ≤ k)
     (_hK : Convex ℝ K) (_hKc : IsCompact K) (_hKn : K.Nonempty) : DilationNotions K :=
   let markov (D : Kernel K K) : Prop :=
