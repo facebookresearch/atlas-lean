@@ -10,3 +10,4 @@ Fundamental results on CDCL and resolution, space and time-space trade-offs via 
 - [Relativized pigeonhole principle formulas](relativized-pigeonhole-principle-formulas/README.md)
 - [Variable and total space of resolution refutations](variable-and-total-space-of-resolution-refutatio/README.md)
 - [The pebbling prices are minima](is-least-bw-pebbling-price-and-black-peb.md)
+- [Open conjectures](open-conjectures/README.md)

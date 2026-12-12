@@ -9,3 +9,4 @@ Strong propositional proof systems beyond Frege, clausal redundancy systems, opt
 - [Deep inference](deep-inference/README.md)
 - [Bounded Arithmetic Foundations, Collapse Theorems and Two-Sorted Theories](bounded-arithmetic-foundations/README.md)
 - [CDCL SAT Solving, 1-UIP Learning and Certified Clausal Proofs](cdcl-and-certified-clausal-proofs/README.md)
+- [Open conjectures](open-conjectures/README.md)
