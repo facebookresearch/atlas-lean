@@ -1,6 +1,6 @@
 # Continuous Pareto power-law maximum likelihood estimator
 
-Given $n \ge 1$ observations $x_i \ge x_{\min} > 0$ from the continuous Pareto density $p_\alpha(x) = \frac{\alpha - 1}{x_{\min}}(x / x_{\min})^{-\alpha}$ ($\alpha > 1$) with $\max_i x_i > x_{\min}$, the log-likelihood is strictly concave on $(1, \infty)$ and maximized uniquely by the Hill–Pareto MLE $\hat{\alpha} = 1 + n / S_n$.
+Given `$n \ge 1$` real observations `$x_i \ge x_{\min} > 0$`, indexed by `$i \in \{0,\ldots,n-1\}$`, from the continuous Pareto density `$p_\alpha(x) = \frac{\alpha - 1}{x_{\min}}(x / x_{\min})^{-\alpha}$` (`$\alpha > 1$`) with `$\max_i x_i > x_{\min}$`, the log-likelihood `$\ell(\alpha) = \sum_{i=0}^{n-1}\log p_\alpha(x_i)$` is strictly concave on `$(1, \infty)$` and maximized uniquely within that domain by the Hill–Pareto MLE `$\hat{\alpha} = 1 + n / S_n \in (1,\infty)$`, where `$S_n = \sum_{i=0}^{n-1}\log(x_i/x_{\min})$`.
 
 ## Statement
 
@@ -29,14 +29,6 @@ Put $S_n = \sum_{i=1}^n \ln(x_i / x_{\min}) \ge 0$.
 ## Proof idea
 
 Differentiating $\ell(\alpha)$ twice on $(1, \infty)$ gives $\ell'(\alpha) = \frac{n}{\alpha - 1} - S_n$ and $\ell''(\alpha) = -\frac{n}{(\alpha - 1)^2} < 0$. Thus $\ell$ is strictly concave on $(1, \infty)$. When $S_n > 0$, the unique stationary point $\ell'(\hat{\alpha}) = 0$ solves $\hat{\alpha} - 1 = n / S_n > 0$, giving the unique global maximizer $\hat{\alpha} = 1 + n / S_n$. When $S_n = 0$, $\ell'(\alpha) = n / (\alpha - 1) > 0$ everywhere on $(1, \infty)$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

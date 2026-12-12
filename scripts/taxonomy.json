@@ -28877,6 +28877,7 @@
   "WantedExt/Dynamics/MultStructureRecurrenceWanted": {"to": "Dynamics/ergodic-theory", "title": "Multiplicative recurrence along Pythagorean pairs"},
   "WantedExt/Dynamics/NoWanderingDomainsRationalMapsAMR22Problem2062Wanted": {"to": "Dynamics/complex-dynamics", "title": "Fatou components of rational maps"},
   "WantedExt/Dynamics/NowhereDenseJuliaSetPositiveAreaAMR52Problem0041Wanted": {"to": "Dynamics/complex-dynamics", "title": "Julia sets of positive area"},
+  "WantedExt/Dynamics/ParetoPowerLawMLEWanted": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Self-organized criticality and multiscale emergence", "folder": "self-organized-criticality-and-emergence"},
   "WantedExt/Dynamics/PointwiseErgodicTheoremsWanted": {"to": "Dynamics/ergodic-theory", "title": "Bilinear polynomial ergodic averages"},
   "WantedExt/Dynamics/PrimeFractionalPowerRecurrenceAMR47Problem0027Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},
   "WantedExt/Dynamics/RationalKroneckerCharacteristicFactorsAMR47Problem0016Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},
