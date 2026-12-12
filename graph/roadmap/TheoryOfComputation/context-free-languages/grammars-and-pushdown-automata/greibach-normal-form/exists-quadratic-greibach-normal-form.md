@@ -16,7 +16,8 @@ context-free grammar in quadratic Greibach normal form.
 ## Proof depends on
 
 - [Chomsky normal form theorem](../chomsky-normal-form/exists-chomsky-normal-form.md)
-- [Existence of reduced grammars](../elimination-of-empty-and-unit-productions/exists-reduced-grammar.md)
+- [The $\varepsilon$-eliminated grammar generates the nonempty words](../elimination-of-empty-and-unit-productions/eps-grammar-language.md)
+- [Productions of the $\varepsilon$-eliminated grammar come from productions of the original grammar](../elimination-of-empty-and-unit-productions/cases-of-mem-eps-grammar-rules.md)
 
 ## Sources
 
