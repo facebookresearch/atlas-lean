@@ -14,7 +14,7 @@ The pieces come from a common polygonal dissection of the family. For each targe
 - [A common refinement of tree-like hinged figures with the same pieces](common-refinement-of-hinged-figures.md)
 - [Transitivity of refinement of hinged figures](transitivity-of-hinged-refinement.md)
 - [The configuration induced by a refinement](configuration-induced-by-a-refinement.md)
-- The Lowry–Wallace–Bolyai–Gerwien theorem, that polygons of equal area have a common dissection into finitely many polygons, used by the source for a finite family; no page of the graph states it yet.
+- The Lowry–Wallace–Bolyai–Gerwien theorem: polygons of equal area have a common dissection into finitely many polygons, each placed in every $P_i$ by an orientation-preserving congruence. The source uses it for a finite family; no page of the graph states it yet.
 
 ## Sources
 

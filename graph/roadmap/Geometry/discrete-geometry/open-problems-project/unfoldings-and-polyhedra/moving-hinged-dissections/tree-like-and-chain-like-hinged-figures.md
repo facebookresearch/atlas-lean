@@ -4,7 +4,7 @@ A hinged figure is **tree-like** when its incidence graph is a tree and **chain-
 
 Two hinged figures are **equivalent** when they differ only in the addition or removal of $180^\circ$ vertices of pieces and of hinges incident with only one vertex.
 
-The **boundary** $\partial A$ of a hinged figure $A$ is the collection of oriented cycles obtained by traversing all edges of all pieces in Euler-tour order: from a counterclockwise-oriented edge of a piece one proceeds around the hinges as the cyclic lists prescribe. For a tree-like figure the boundary is a single cycle through every edge of every piece.
+The **boundary** $\partial A$ of a hinged figure $A$ is the collection of oriented cycles obtained by traversing all edges of all pieces in Euler-tour order: from a counterclockwise-oriented edge of a piece one proceeds around the hinges as the cyclic lists prescribe. The boundary traces each hinge point several times, and these occurrences count as distinct boundary points.
 
 ## Depends on
 
