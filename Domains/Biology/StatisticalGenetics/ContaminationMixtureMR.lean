@@ -42,7 +42,9 @@ structure ContaminationMixture (ι : Type*) where
 
 Sources: Burgess et al. (2020), Methods, Eqs. (1), (5). -/
   ratio : ι → ℝ
-  /-- The fixed, known standard errors of the ratio estimates, not of the outcome associations.
+  /-- The fixed, known standard errors of the ratio estimates. For the first-order association
+  regression interpretation, `se j = seY j / |βX j|`, with nonzero exposure association `βX j`
+  and positive outcome-association standard error `seY j`.
 
 Sources: Burgess et al. (2020), Methods, Eqs. (2), (5). -/
   se : ι → ℝ≥0
@@ -344,8 +346,11 @@ noncomputable def confidenceSet (m φ : ℝ) : Set ℝ :=
 
 /-- For a reference fit `m`, positive standard errors and dispersion, refit the IVW regression
  on just the variants selected at `m`. If their number `k` is at least two, return the nominal
- confidence set with residual standard error `sqrt(weighted SSR / (k-1))` from this regression.
- Otherwise return `none`: there is no positive residual degree of freedom for this estimate.
+ confidence set with residual standard error `sqrt(weighted SSR / (k-1))` from this ratio-scale
+ regression. It agrees with regression of the outcome associations on the exposure
+ associations when `ratio j = βY j / βX j` and the first-order `se j = seY j / |βX j|` for
+ nonzero `βX j` and positive `seY j` on the selected variants.
+ If `k < 2`, return `none`: there is no positive residual degree of freedom for this estimate.
  The adjusted cutoff does not refit the profile or reclassify variants.
 
 Sources: Burgess et al. (2020), Methods, Eq. (4) and the overdispersion adjustment after Eq. (9);
