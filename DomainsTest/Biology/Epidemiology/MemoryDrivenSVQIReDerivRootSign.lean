@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Tests for the crossing direction of purely imaginary roots
 
 Concrete checks of
-`Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign.re_deriv_root_sign` at `w = 1`,
+`WantedExt.Biology.Epidemiology.MemoryDrivenSVQIWanted.re_deriv_root_sign` at `w = 1`,
 `L = π`, where `1 - e^(-i π) = 2`:
 
 * `cPos` (all `A` zero, `B₀ = π / 2`): the nondegeneracy hypothesis holds, `K(1) = 0` and
@@ -37,7 +37,7 @@ namespace DomainsTest.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign
 open Set Filter
 open scoped Topology Real
 open Domains.Biology.Epidemiology.MemoryDrivenSVQI
-open Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign
+open WantedExt.Biology.Epidemiology.MemoryDrivenSVQIWanted
 
 /-- **Coefficients with positive crossing derivative.** All `A` zero, `B₀ = π / 2`,
 `B₁ = B₂ = 0`.
