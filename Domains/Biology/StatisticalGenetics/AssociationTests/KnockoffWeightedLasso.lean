@@ -16,9 +16,11 @@ import Mathlib.Tactic.Ring
 Coefficients indexed by `false` belong to the originals; coefficients
 indexed by `true` belong to the knockoffs. Minimizer equivariance as a set
 is separate from equivariance of a selected fit when minimizers are not unique.
+The article fits a sparse GLM with tuned effective pair penalties; here the
+loss is squared and tuning is not formalized.
 
 Source: Li, Ren, Sabatti and Sesia, <https://doi.org/10.1007/s13571-022-00297-y>,
-Section 2.2, Propositions 2.2–2.3.
+Section 2.4, Propositions 2.2–2.3.
 -/
 
 @[expose] public section
@@ -34,7 +36,7 @@ variable {n p : ℕ}
 /-- The target phenotype and the paired design columns. The Boolean index
 labels an original column (`false`) or its knockoff (`true`).
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2. -/
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Sections 2.1 and 2.4. -/
 structure PairedDesign (n p : ℕ) where
   y : Fin n → ℝ
   x : Fin p → Bool → Fin n → ℝ
@@ -42,13 +44,13 @@ structure PairedDesign (n p : ℕ) where
 /-- Simultaneous swap of the two design columns of each selected variable.
 The phenotype is unchanged.
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.2. -/
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.4. -/
 def swapDesign (S : Finset (Fin p)) (d : PairedDesign n p) : PairedDesign n p :=
   ⟨d.y, fun j k => d.x j (if j ∈ S then !k else k)⟩
 
 /-- Exchange original/knockoff coefficients in exactly the swapped pairs.
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.2. -/
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.4. -/
 def swapCoefficients (S : Finset (Fin p)) (b : Fin p → Bool → ℝ) : Fin p → Bool → ℝ :=
   fun j k => b j (if j ∈ S then !k else k)
 
@@ -64,14 +66,18 @@ theorem swapCoefficients_twice (S : Finset (Fin p)) (b : Fin p → Bool → ℝ)
 
 /-- The target-design prediction from both coefficients at each pair.
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.2. -/
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.4. -/
 noncomputable def predict (d : PairedDesign n p) (b : Fin p → Bool → ℝ) (i : Fin n) : ℝ :=
   ∑ j, (d.x j false i * b j false + d.x j true i * b j true)
 
-/-- A single penalty weight per pair implements the equality of original
-and knockoff weights. In the article the prior weights are strictly positive.
+/-- Squared loss with a common `lam` and one shared weight per pair. The
+article uses a sparse GLM with effective penalties `(1−γ)λ+γϕⱼ`; a fixed
+positive effective penalty can be encoded here as `phi` with `lam = 1`.
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Proposition 2.2. -/
+Derived here as the squared-loss, fixed-penalty specialization; this does not
+specify cross-validation or a general GLM fit.
+
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.4, Proposition 2.2. -/
 noncomputable def pairedLassoObjective (lam : ℝ) (phi : Fin p → ℝ) (d : PairedDesign n p)
     (b : Fin p → Bool → ℝ) : ℝ :=
   (∑ i, (d.y i - predict d b i) ^ 2) / 2 +
@@ -108,7 +114,7 @@ theorem pairedLassoObjective_swap (lam : ℝ) (phi : Fin p → ℝ) (S : Finset 
   unfold pairedLassoObjective
   simp only [predict_swap, show (swapDesign S d).y = d.y from rfl, hPenalty]
 
-/-- A minimizing fit for the target weighted lasso, with no uniqueness assumption.
+/-- A minimizing fit for the paired squared-loss objective, with no uniqueness assumption.
 
 Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Proposition 2.2. -/
 def IsPairedFit (lam : ℝ) (phi : Fin p → ℝ) (d : PairedDesign n p)
@@ -151,7 +157,7 @@ theorem coefficientStatistic_swap (S : Finset (Fin p)) (b : Fin p → Bool → �
 /-- The paper's reciprocal prior-weight example for a pooled fit, with
 `0.05 = 1/20` and the same weight used on each side of the pair.
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.2. -/
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.4. -/
 noncomputable def reciprocalPrior (b : Fin p → Bool → ℝ) : Fin p → ℝ :=
   fun j => 1 / (1 / 20 + |b j false| + |b j true|)
 

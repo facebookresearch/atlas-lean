@@ -202,12 +202,20 @@ private theorem measurable_coefficientStatistic {Ω : Type*} [MeasurableSpace Ω
   measurable_pi_iff.2 fun j =>
     (measurable_abs_real (hm j false)).sub (measurable_abs_real (hm j true))
 
-/-- A paired weighted-lasso rule on a raw-data space. The choice is measurable
-and swap-equivariant even if minimizers are nonunique. Prior weights may be
-random, but positive weights are shared by each pair and do not change
-under the null swaps of the raw-data space.
+/-- A paired squared-loss lasso rule on a raw-data space. It uses a fixed
+common `lambda` and positive pair weights invariant under the raw null swaps.
+A tuned effective penalty can instead be stored in `prior` with `lambda = 1`,
+but the resulting penalty must still be invariant; pairing alone does not
+justify target-based tuning. This is not a general GLM or cross-validation
+algorithm. The rule specifies an equivariant coefficient choice, which
+suffices when minimizers are nonunique. Measurability is required separately
+for the probability statements, and equivariance of the final statistic
+alone suffices for the general null-flip transfer.
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Propositions 2.2–2.3. -/
+Derived here as a squared-loss specialization of the prior-informed procedure.
+
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.4, Propositions 2.2–2.3.
+-/
 structure WeightedLassoRule (Ω : Type*) (n p : ℕ) (H : Finset (Fin p))
     (swap : Finset (Fin p) → Ω → Ω) where
   design : Ω → PairedDesign n p
@@ -291,9 +299,10 @@ theorem targetSwap_prod_preserving {Ω E : Type*} [MeasurableSpace Ω] [Measurab
   change (μ.prod ν).map (Prod.map swap id) = μ.prod ν
   rw [← Measure.map_prod_map μ ν h.measurable measurable_id, h.map_eq, Measure.map_id]
 
-/-- The paired-lasso filter with independent external data and a target-only
-swap controls ordinary FDR at level `q`. In particular an external-only prior
-satisfies the invariance requirement of the rule without using the target.
+/-- The paired squared-loss filter on an independent product space with a
+target-only swap controls ordinary FDR at level `q`. The prior can be any
+invariant function on the product space satisfying the rule; an external-only
+prior is a sufficient special case.
 
 Derived here by lifting the target model-X law to the product experiment.
 
@@ -310,9 +319,10 @@ theorem externalLasso_fdr {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E
   weightedLasso_fdr (μ.prod ν) H _ rule hm
     (fun S hS => targetSwap_prod_preserving μ ν (hSwap S hS)) q hq
 
-/-- The pooled weighted-lasso result, with independently distributed
-raw environments, common target nulls, and a prior invariant under their
-simultaneous swaps. Only the target design is used for the final fit.
+/-- The pooled squared-loss result, with independently distributed raw
+environments, common target nulls, and a prior invariant under their
+simultaneous swaps. The rule can use the target design for the final fit
+as in the article; the statement permits any equivariant design map.
 
 Derived here by combining the product swap with the target-fit sign contrast.
 

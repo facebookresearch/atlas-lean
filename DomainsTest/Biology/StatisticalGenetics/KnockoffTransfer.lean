@@ -108,4 +108,12 @@ example : reciprocalPrior fit 0 = 20 / 61 ∧
     reciprocalPrior (0 : Fin 2 → Bool → ℝ) 1 = 20 := by
   norm_num [reciprocalPrior, fit]
 
+-- The unequal absolute coefficients 2 and 1 must both contribute to the
+-- shared pooled weight. A swap leaves the positive weight exactly 20/61.
+example : reciprocalPrior (swapCoefficients {0} fit) 0 = 20 / 61 ∧
+    0 < reciprocalPrior (swapCoefficients {0} fit) 0 := by
+  obtain ⟨he, hp⟩ := reciprocalPrior_swap {0} fit
+  rw [he]
+  exact ⟨by norm_num [reciprocalPrior, fit], hp 0⟩
+
 end DomainsTest.Biology.StatisticalGenetics.KnockoffTransfer

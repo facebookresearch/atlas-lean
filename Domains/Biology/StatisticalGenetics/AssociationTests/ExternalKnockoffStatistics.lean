@@ -20,7 +20,7 @@ statistic. The filter uses the observed nonzero magnitude knots, not an
 infimum over all real thresholds.
 
 Source: Li, Ren, Sabatti and Sesia, <https://doi.org/10.1007/s13571-022-00297-y>,
-Section 2 and Proposition 2.1.
+Section 2.2, Eqs. (5)–(6), Proposition 2.1.
 -/
 
 @[expose] public section
@@ -52,7 +52,7 @@ theorem statisticSign_neg (x : ℝ) : statisticSign (-x) = -statisticSign x := b
 
 Derived here since positive multiplication preserves strict signs and zero.
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.1 (sign preservation). -/
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.2 (sign preservation). -/
 theorem statisticSign_pos_mul (a x : ℝ) (ha : 0 < a) : statisticSign (a * x) = statisticSign x := by
   rcases lt_trichotomy x 0 with h | rfl | h
   · have h' := mul_neg_of_pos_of_neg ha h
@@ -65,7 +65,7 @@ prior weight uses its reciprocal as multiplier.
 
 Derived here as a sign-equivariant variant of external reordering.
 
-Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.1. -/
+Source: Li et al., <https://doi.org/10.1007/s13571-022-00297-y>, Section 2.2. -/
 noncomputable def scaleStatistics (a w : Fin p → ℝ) : Fin p → ℝ := fun j => a j * w j
 
 /-- Holding the weights fixed commutes with every sign flip. Positivity is
