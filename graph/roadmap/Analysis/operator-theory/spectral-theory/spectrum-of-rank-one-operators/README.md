@@ -5,6 +5,7 @@
 - [$f(y)$ is an eigenvalue of $x \mapsto f(x)\,y$](has-eigenvalue-smul-right.md)
 - [$f(y)$ lies in the spectrum of $x \mapsto f(x)\,y$](mem-spectrum-smul-right.md)
 - [$0$ is an eigenvalue of $x \mapsto f(x)\,y$ when $f$ has a nontrivial kernel](has-eigenvalue-zero-smul-right.md)
+- [The pseudospectral disk of a square-zero rank-one operator](pseudospectral-disk-of-a-square-zero-rank-one-map.md)
 - [$0$ lies in the spectrum of $x \mapsto f(x)\,y$ when $f$ has a nontrivial kernel](mem-spectrum-smul-right-zero.md)
 - [Spectrum of the operator $x \mapsto f(x)\,y$](spectrum-smul-right.md)
 - [Spectrum of $x \mapsto f(x)\,y$ when $f(y) = 0$](spectrum-smul-right-of-apply-eq-zero.md)
