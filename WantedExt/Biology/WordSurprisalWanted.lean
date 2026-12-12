@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.InformationTheory.FiniteEntropy
-public import Domains.Biology.WordSurprisal
+public import Domains.Biology.Neuroscience.WordSurprisal
+public import Domains.Biology.Neuroscience.WordSurprisalWordSurprisalSpec
 
 /-! # Surprisal of a word in its context -/

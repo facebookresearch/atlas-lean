@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/RestrictedCombinationsWellBased.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "329132755924cffe0f920e9627ed20d2a9f22faa26362e726c746df4ed2fc241", "rationale": "Move and prove the bivariate generating function for well-based forbidden differences from WantedExt/Combinatorics/Enumerative/RestrictedCombinationsWanted.lean without changing its name, statement, or docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

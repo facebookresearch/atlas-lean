@@ -69,6 +69,17 @@ namespace KripkeModel
 
 variable {World : Type v}
 
+/-- With decidable atom equality, updating `p` by predicates agreeing on an `M.rel`-closed set `U`
+gives every formula the same truth value throughout `U`. -/
+private theorem satisfies_updateAtom_congr [DecidableEq Atom] (M : KripkeModel World Atom)
+    (p : Atom) {S S' : World → Prop} (U : Set World) (hU : ∀ v ∈ U, ∀ u, M.rel v u → u ∈ U)
+    (hS : ∀ v ∈ U, (S v ↔ S' v)) (phi : Formula Atom) :
+    ∀ v ∈ U, ((M.updateAtom p S).Satisfies v phi ↔ (M.updateAtom p S').Satisfies v phi) := by
+  refine satisfies_congr (M.updateAtom p S) (M.updateAtom p S') rfl U hU phi (fun v hv q _ ↦ ?_)
+  rcases eq_or_ne q p with rfl | h
+  · simpa using hS v hv
+  · simp [updateAtom_valuation_ne h]
+
 /-- **A modalised atom is read only at visible worlds.** If `p` occurs in `φ` only under boxes,
 and `S` and `S'` agree on a relation-closed set `U` containing every world seen from `w`, then
 reinterpreting `p` as `S` or as `S'` gives `φ` the same truth value at `w`. -/
@@ -77,13 +88,6 @@ theorem satisfies_updateAtom_congr_of_modalised [DecidableEq Atom] (M : KripkeMo
     (U : Set World) (hU : ∀ v ∈ U, ∀ u, M.rel v u → u ∈ U) (w : World)
     (hw : ∀ u, M.rel w u → u ∈ U) (hS : ∀ v ∈ U, (S v ↔ S' v)) :
     (M.updateAtom p S).Satisfies w phi ↔ (M.updateAtom p S').Satisfies w phi := by
-  have hval : ∀ (theta : Formula Atom), ∀ v ∈ U, ∀ q ∈ theta.atoms,
-      ((M.updateAtom p S).valuation v q ↔ (M.updateAtom p S').valuation v q) := by
-    intro _ v hv q _
-    by_cases h : q = p
-    · simp only [updateAtom, h, ↓reduceIte]
-      exact hS v hv
-    · simp only [updateAtom, h, ↓reduceIte]
   induction phi with
   | atom q =>
     simp only [Formula.Modalised] at hphi
@@ -95,7 +99,7 @@ theorem satisfies_updateAtom_congr_of_modalised [DecidableEq Atom] (M : KripkeMo
   | box phi _ =>
     simp only [satisfies_box]
     exact forall_congr' fun u ↦ imp_congr_right fun hwu ↦
-      satisfies_congr (M.updateAtom p S) (M.updateAtom p S') rfl U hU phi (hval phi) u (hw u hwu)
+      satisfies_updateAtom_congr M p U hU hS phi u (hw u hwu)
 
 end KripkeModel
 
@@ -168,26 +172,18 @@ private theorem fixedPoint_semantic {World : Type v} (M : KripkeModel World Atom
         M.Satisfies s (B.subst r .top)) := by
     intro t ht s hs
     rw [satisfies_subst, satisfies_subst]
-    refine satisfies_congr (M.updateAtom r _) (M.updateAtom r _) (by rfl) _ (cone_closed t) B
-      (fun v hv q _ ↦ ?_) s hs
-    by_cases hq : q = r
-    · simp only [updateAtom, hq, ↓reduceIte, satisfies_top, iff_true]
-      rcases hv with rfl | hv
-      · exact ht
-      · exact fun x hx ↦ ht x (trans hv hx)
-    · simp only [updateAtom, hq, ↓reduceIte]
+    refine satisfies_updateAtom_congr M r _ (cone_closed t) (fun v hv ↦ ?_) B s hs
+    simp only [satisfies_top, iff_true]
+    rcases hv with rfl | hv
+    · exact ht
+    · exact fun x hx ↦ ht x (trans hv hx)
   -- Hence `C(H)` agrees with `C(B(⊤))` there.
   have ha' : ∀ t, M.Satisfies t (.box (C.subst p (B.subst r .top))) →
       (M.Satisfies t (C.subst p (B.subst r (.box (C.subst p (B.subst r .top))))) ↔
         M.Satisfies t (C.subst p (B.subst r .top))) := by
     intro t ht
     rw [satisfies_subst, satisfies_subst]
-    refine satisfies_congr (M.updateAtom p _) (M.updateAtom p _) (by rfl) _ (cone_closed t) C
-      (fun v hv q _ ↦ ?_) t (Or.inl rfl)
-    by_cases hq : q = p
-    · simp only [updateAtom, hq, ↓reduceIte]
-      exact ha t ht v hv
-    · simp only [updateAtom, hq, ↓reduceIte]
+    exact satisfies_updateAtom_congr M p _ (cone_closed t) (ha t ht) C t (Or.inl rfl)
   -- Key claim: `□C(H) ↔ □C(B(⊤))` on the cone of `w` (Löb's axiom gives `→`).
   have hK : ∀ u, (u = w ∨ M.rel w u) →
       (M.Satisfies u (.box (C.subst p (B.subst r (.box (C.subst p (B.subst r .top)))))) ↔

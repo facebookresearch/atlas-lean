@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Graph/BreadthFirstSearch.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0a3cbfc08ca0c176b530ada7bf9aa4032fb6b67dc8216ab86992f2f4552a371b", "rationale": "Record the ATLAS-side changes already merged in fe958fe9484462f202f86e975aaff8dd18a5d407 (CSLibExt/Algorithms: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f59eb671435a0119bf62d5cb6a45b7d6c9d73164a138fff9d5f47795eaa5ca7c"}
-  ]
-}

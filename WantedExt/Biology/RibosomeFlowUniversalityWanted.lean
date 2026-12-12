@@ -47,7 +47,7 @@ Perron eigenvalue `σ`. -/
 noncomputable def ribosomePerronRoot (lam : ℕ → ℝ) (n : ℕ) : ℝ := by
   classical
   exact if h : (ribosomeMatrix lam n).IsHermitian then
-    Finset.univ.sup' ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ (fun i => h.eigenvalues i)
+    Finset.univ.sup' ⟨⟨0, Nat.zero_lt_succ (n + 1)⟩, Finset.mem_univ _⟩ (fun i => h.eigenvalues i)
   else 0
 
 /-- The steady-state protein production rate `Rₙ = σₙ⁻²` through the spectral

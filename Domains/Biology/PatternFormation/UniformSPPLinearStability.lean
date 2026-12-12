@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.StrongTetherObstacleDensity
+public import Domains.Biology.PatternFormation.StrongTetherObstacleDensity
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Order.Bounds.Basic

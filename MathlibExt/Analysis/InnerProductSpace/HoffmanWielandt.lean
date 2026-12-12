@@ -180,13 +180,8 @@ private lemma sum_normSq_row_of_unitary {n : ℕ} {W : Matrix (Fin n) (Fin n) �
 private lemma sum_normSq_col_of_unitary {n : ℕ} {W : Matrix (Fin n) (Fin n) ℂ}
     (hW : W ∈ Matrix.unitaryGroup (Fin n) ℂ) (j : Fin n) :
     ∑ i, Complex.normSq (W i j) = 1 := by
-  have h := congrFun (congrFun (Matrix.mem_unitaryGroup_iff'.mp hW) j) j
-  simp only [Matrix.mul_apply, Matrix.star_apply, Matrix.one_apply_eq] at h
-  have e : ∀ i, star (W i j) * W i j = ((Complex.normSq (W i j) : ℝ) : ℂ) := by
-    intro i
-    rw [← starRingEnd_apply (W i j), ← Complex.normSq_eq_conj_mul_self]
-  simp only [e, ← Complex.ofReal_sum] at h
-  exact_mod_cast h
+  have h := sum_normSq_row_of_unitary (star_mem_unitary hW) j
+  simpa [Matrix.star_apply, Complex.star_def, Complex.normSq_conj] using h
 
 /-- Entries of `D_λ * W - W * D_μ`. -/
 private lemma entry_diag_mul_sub {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ)

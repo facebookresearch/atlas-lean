@@ -78,7 +78,8 @@ public theorem_wanted cumulative_cases_parallel_trends_failure :
             (fun ω => (D ω, stateHistory F (t - 1) ω)) inferInstance] =ᵐ[μ] 0)
         (hshock_indep : ∀ t (ht : 2 ≤ t) (htT : t ≤ T),
           CondIndepFun (MeasurableSpace.comap (F (t - 1)) inferInstance)
-            (hF (t - 1) (by omega) (by omega)).comap_le
+            (hF (t - 1) (Nat.le_sub_of_add_le (ht : 1 + 1 ≤ t))
+              (Nat.le_trans (Nat.sub_le t 1) htT)).comap_le
             (u t) (fun ω => (D ω, stateHistory F (t - 2) ω)) μ)
         (p : (Fin 4 → ℝ) → ℝ) (hp : Measurable p)
         (hpropensity : (fun ω => p (Fpre ω)) =ᵐ[μ]
@@ -138,7 +139,8 @@ public theorem_wanted cumulative_cases_parallel_trends_failure :
             (fun ω => (D ω, stateHistory F (t - 1) ω)) inferInstance] =ᵐ[ν] 0)
         (_hshock_indep : ∀ t (ht : 2 ≤ t) (htT : t ≤ T),
           CondIndepFun (MeasurableSpace.comap (F (t - 1)) inferInstance)
-            (hF (t - 1) (by omega) (by omega)).comap_le
+            (hF (t - 1) (Nat.le_sub_of_add_le (ht : 1 + 1 ≤ t))
+              (Nat.le_trans (Nat.sub_le t 1) htT)).comap_le
             (u t) (fun ω => (D ω, stateHistory F (t - 2) ω)) ν)
         (p : (Fin 4 → ℝ) → ℝ) (_hp : Measurable p)
         (_hpropensity : (fun ω => p (Fpre ω)) =ᵐ[ν]
