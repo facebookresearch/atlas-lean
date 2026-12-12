@@ -6,11 +6,11 @@ $$\dot S = -\tilde\beta\,S\big(1 + \rho - S + \tilde{\mathcal R}^{-1}\log S\big)
 
 with $\tilde\beta = \mu\beta$, $\tilde\gamma = \beta + \gamma$ and the network reproduction number $\tilde{\mathcal R} = \tilde\beta/\tilde\gamma = \mu\beta/(\beta + \gamma)$.
 
-The classical SIR model with initial infected fraction $d$, infection rate $b$ and recovery rate $c$ has the same structure,
+The classical SIR model $\dot S = -bSI$, $\dot I = bSI - cI$, $\dot R = cI$ with $S(0) = 1$, $I(0) = d$, $R(0) = 0$ satisfies
 
 $$\dot S = -b\,S\big(1 + d - S + \mathcal{R}_0^{-1}\log S\big), \qquad \dot I = -\dot S - cI, \qquad \mathcal{R}_0 = b/c .$$
 
-**Proposition.** The epidemic-curve equations (hence the $S$-curves) of the Poisson network model and of the classical SIR model coincide iff $b = \tilde\beta$, $d = \rho$ and $c = \tilde\gamma$; then $\mathcal R_0 = \tilde{\mathcal R}$. In that case, if $\mathcal R_0 < \mu$, the network model's infection curve satisfies
+**Proposition.** Let $b, c, \beta, \gamma > 0$ and $\mu > 0$. The epidemic-curve equations (hence the $S$-curves) of the Poisson network model and of the classical SIR model coincide iff $b = \tilde\beta$, $d = \rho$ and $c = \tilde\gamma$; then $\mathcal R_0 = \tilde{\mathcal R} < \mu$, and the network model's infection curve satisfies
 
 $$\dot I = -\dot S - c\Big(1 - \frac{\mathcal R_0}{\mu}\Big)I.$$
 
