@@ -15,7 +15,7 @@ Equivalently, $H^{0,1}_{\bar\partial}(U)=0$: every smooth form $g\,d\bar z$ is c
 
 ## Expansion
 
-Attach the global existence step of Exercise 4.4.19: local solutions must be made compatible on an exhaustion of an arbitrary plane domain, rather than only on a smaller disc.
+Lebl poses the global proof as an exercise in Exercise 4.4.19 (p. 145). Attach the bounded-domain solution of Lemma 4.4.6 (p. 141), Runge's theorem with poles in a prescribed set (Theorem B.30, p. 213), a compact exhaustion of the domain in which every component of the complement of each compact set in the Riemann sphere meets the complement of the domain (Lebl, *Guide to Cultivating Complex Analysis*, Lemma 9.2.5, p. 213), and a proof of the theorem from these inputs.
 
 ## Related topics
 
@@ -24,4 +24,4 @@ Attach the global existence step of Exercise 4.4.19: local solutions must be mad
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=141), v4.5 (December 9, 2026), §4.4, prose following Lemma 4.4.6, printed p. 141. The vanishing and scalar formulation are stated there; the global vanishing is posed for proof in [Exercise 4.4.19, p. 145](https://www.jirka.org/scv/scv.pdf#page=145). For smooth forms and bidegrees see [Definition 4.4.1, p. 138](https://www.jirka.org/scv/scv.pdf#page=138).
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=141), v4.5 (December 9, 2026), §4.4, prose following Lemma 4.4.6, printed p. 141. The vanishing and scalar formulation are stated there; its proof is posed as an exercise in [Exercise 4.4.19, p. 145](https://www.jirka.org/scv/scv.pdf#page=145). For smooth forms and bidegrees see [Definition 4.4.1, p. 138](https://www.jirka.org/scv/scv.pdf#page=138).
