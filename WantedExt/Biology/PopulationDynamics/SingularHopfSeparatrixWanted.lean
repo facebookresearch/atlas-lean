@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Order.Monotone.Basic
@@ -36,7 +37,8 @@ A planar orbit from `(0, v_λ)` with `v_λ > 0` is a graph `v = q(u)` until `u'`
 critical threshold `v*_α(λ) = sup {v_λ > 0 : q'' < 0 on the first arc}`, whose orbit is the
 separatrix between the two. In three dimensions, `IsTypeIIOscillation` says that the
 trajectory leaves the region `Omega` and crosses the inflection surface `inflectionSurface`
-outwards, the surface's outward direction being that of increasing `v`.
+outwards, the outward direction being that of increasing `v - v_-^w(u)`, whose gradient is the
+surface's normal.
 
 ## Main statements
 
@@ -54,9 +56,10 @@ separatrix closes into a periodic orbit — so the statement asserts their exist
 naming them, as the source's own formulation does.
 
 Source: Susmita Sadhu, "Analysis of long-term transients and detection of early warning signs
-of major population changes in a two-timescale ecosystem", arXiv:2105.09411 (2021), Section 2,
-Theorem 3.1, Section 3.3, Lemmas 3.1 and 3.2 and Theorem 3.3,
-https://doi.org/10.48550/arXiv.2105.09411.
+of major population changes in a two-timescale ecosystem", Journal of Mathematical Biology 85
+(2022), https://doi.org/10.1007/s00285-022-01805-4; preprint arXiv:2105.09411 (2021),
+https://doi.org/10.48550/arXiv.2105.09411, Section 2, Theorem 3.1, Section 3.3, Lemmas 3.1 and
+3.2 and Theorem 3.3, whose numbering these statements follow.
 -/
 
 @[expose] public section
@@ -84,6 +87,16 @@ noncomputable def vMinus (α F13 F111 δ lam u : ℝ) : ℝ :=
   (-2 * planarF α F13 F111 δ lam u + u * planarFDeriv α F13 F111 δ lam u -
       √(u ^ 2 * (planarFDeriv α F13 F111 δ lam u ^ 2 - 4))) / 2
 
+/-- The frozen planar fast system at level `λ`: `u' = v + f_{λ,δ}(u)`, `v' = -u`. -/
+noncomputable def planarField (α F13 F111 δ lam : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+  (p.2 + planarF α F13 F111 δ lam p.1, -p.1)
+
+/-- `v > 0` is a crossing of the positive `v`-axis by a periodic orbit of the frozen planar
+system at level `λ`: the orbit through `(0, v)` returns to that point after a positive time. -/
+def IsFrozenCycleCrossing (α F13 F111 δ lam v : ℝ) : Prop :=
+  0 < v ∧ ∃ (T : ℝ) (z : ℝ → ℝ × ℝ), 0 < T ∧ z 0 = (0, v) ∧ z T = (0, v) ∧
+    IsIntegralCurveOn z (fun _ => planarField α F13 F111 δ lam) (Icc 0 T)
+
 /-- The vector field of the three-dimensional normal form at `(u, v, w)`:
 `(v + u²/2 + δ(αu + F₁₃uw + F₁₁₁u³/6), -u, δ(H₃w + H₁₁u²/2))`. -/
 noncomputable def normalField (α F13 F111 H3 H11 δ : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
@@ -93,9 +106,11 @@ noncomputable def normalField (α F13 F111 H3 H11 δ : ℝ) (p : ℝ × ℝ × �
 
 /-- The first arc of the planar orbit from `(0, vlam)`: `q` runs from `q 0 = vlam` to the
 first `u = U > 0` at which `u' = q + f_{λ,δ}` vanishes, solving the orbital equation
-`q' = -u/(q + f_{λ,δ})` in between. -/
+`q' = -u/(q + f_{λ,δ})` in between. The continuity on `[0, U]` is what ties `q` to the orbit
+through `(0, vlam)`: the orbital equation alone, on the open interval, is met by every orbit
+segment over it. -/
 def IsFirstArc (α F13 F111 δ lam vlam U : ℝ) (q : ℝ → ℝ) : Prop :=
-  0 < vlam ∧ 0 < U ∧ q 0 = vlam ∧
+  0 < vlam ∧ 0 < U ∧ q 0 = vlam ∧ ContinuousOn q (Icc 0 U) ∧
     (∀ u ∈ Ico 0 U, 0 < q u + planarF α F13 F111 δ lam u) ∧
     q U + planarF α F13 F111 δ lam U = 0 ∧
     ∀ u ∈ Ioo 0 U, HasDerivAt q (-u / (q u + planarF α F13 F111 δ lam u)) u
@@ -165,25 +180,34 @@ theorem_wanted vStar_strictAntiOn (F13 F111 : ℝ) (hF13 : 0 < F13) (hF111 : F11
         StrictAntiOn (fun α => vStar α F13 F111 δ lam) {α | 0 < α ∧ lamH α F13 < lam}
 
 /-- **The early-warning criterion** (Sadhu, Theorem 3.3). Let `F₁₃ > 0`, `F₁₁₁ < 0`, `H₃ < 0`
-and `H₁₁ < 0`. There are thresholds `α_c < α_s` and a level `λ_c(α)` — the largest unfolding
-value whose planar orbits miss the singular canard, the bound below which the Hopf cycle stays
-the unique attractor, and the level at which the separatrix closes into a periodic orbit —
-such that for every small enough `δ > 0` — the thresholds depend on `δ`, as the source's
-`λ_c(α) = λ̃_δ(α) + O(δ²)` does — for every `α ∈ (α_c, α_s]` and every solution of the
-three-dimensional normal form whose `u(0)` and `v(0)` are nonzero and small enough and whose
-`w(0)` exceeds `λ_c(α)`, the solution makes a Type II oscillation if and only if at some time
-`τ⁺ > 0` it crosses the half-plane `u = 0` with `v(τ⁺) > v*_α(w(τ⁺))` and `w(τ⁺) > λ_c(α)`.
+and `H₁₁ < 0`. For every small enough `δ > 0` — the thresholds depend on `δ`, as the source's
+`λ_c(α) = λ̃_δ(α) + O(δ²)` does — there are `0 < α_c < α_s` and a level `λ_c(α)` in
+`(λ_H(α), 0]` at which the separatrix closes into a periodic orbit, that is at which the
+critical threshold `v*_α(λ_c(α))` is a crossing of the positive `v`-axis by a periodic orbit
+of the frozen planar system, such that for every `α ∈ (α_c, α_s]` and every forward solution
+of the three-dimensional normal form whose `u(0)` and `v(0)` are nonzero and small enough and
+whose `w(0)` lies in `(λ_c(α), 0)`, the solution makes a Type II oscillation if and only if at
+some time `τ⁺ > 0` it crosses the half-plane `u = 0` at a level `w(τ⁺) ∈ (λ_c(α), 0)` with
+`v(τ⁺) > v*_α(w(τ⁺))`.
+
+The level `λ_c(α)` is pinned by that defining property. The two bounds on `α` are not: the
+page describes `α_c` as the largest unfolding value whose planar orbits miss the singular
+canard and `α_s` as the bound below which the Hopf cycle of the three-dimensional system stays
+the unique attractor, neither of which this module defines, so the statement asserts their
+existence, with `α_c < α_s` keeping the range of `α` nonempty.
 
 Source: Sadhu (2021), Theorem 3.3. -/
 theorem_wanted isTypeIIOscillation_iff (F13 F111 H3 H11 : ℝ) (hF13 : 0 < F13)
     (hF111 : F111 < 0) (hH3 : H3 < 0) (hH11 : H11 < 0) :
     ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ αc αs : ℝ, 0 < αc ∧ αc < αs ∧ ∃ lamC : ℝ → ℝ,
+      (∀ α ∈ Ioc αc αs, lamH α F13 < lamC α ∧ lamC α ≤ 0 ∧
+        IsFrozenCycleCrossing α F13 F111 δ (lamC α) (vStar α F13 F111 δ (lamC α))) ∧
       ∀ α ∈ Ioc αc αs, ∃ ρ > 0, ∀ γ : ℝ → ℝ × ℝ × ℝ,
-        (∀ t, HasDerivAt γ (normalField α F13 F111 H3 H11 δ (γ t)) t) →
+        IsIntegralCurveOn γ (fun _ => normalField α F13 F111 H3 H11 δ) (Ici 0) →
         (γ 0).1 ≠ 0 → |(γ 0).1| < ρ → (γ 0).2.1 ≠ 0 → |(γ 0).2.1| < ρ →
-        lamC α < (γ 0).2.2 →
+        lamC α < (γ 0).2.2 → (γ 0).2.2 < 0 →
         (IsTypeIIOscillation α F13 F111 δ γ ↔
-          ∃ τ > 0, (γ τ).1 = 0 ∧ vStar α F13 F111 δ (γ τ).2.2 < (γ τ).2.1 ∧
-            lamC α < (γ τ).2.2)
+          ∃ τ > 0, (γ τ).1 = 0 ∧ (γ τ).2.2 < 0 ∧ lamC α < (γ τ).2.2 ∧
+            vStar α F13 F111 δ (γ τ).2.2 < (γ τ).2.1)
 
 end WantedExt.Biology.PopulationDynamics.SingularHopfSeparatrixWanted
