@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.BondarevaShapley
+import MathlibExt.GameTheory.ShapleyRandomOrder
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Basic
 import Mathlib.Data.Finset.Card
@@ -42,121 +43,60 @@ open MathlibExt.GameTheory.BondarevaShapleyWanted
 
 namespace MathlibExt.GameTheory.MarginalVectorsCoreConvexWanted
 
-/-- Players strictly before position `k` in the arrival order `σ`. -/
-private def initSeg {Player : Type*} [Fintype Player]
-    (σ : Fin (Fintype.card Player) ≃ Player) (k : ℕ) : Finset Player :=
-  Finset.univ.filter (fun j => (σ.symm j).val < k)
+/-- Each summand of the core hypothesis is the marginal contribution `marginalVector v σ i`:
+the set of players before `i` is `predecessors σ i`. -/
+private theorem marg_eq_marginalVector {Player : Type*} [Fintype Player] [DecidableEq Player]
+    (σ : Fin (Fintype.card Player) ≃ Player) (v : CoopGame Player) (i : Player) :
+    v.charFun (insert i {j | σ.symm j < σ.symm i}) - v.charFun {j | σ.symm j < σ.symm i}
+      = marginalVector v σ i := by
+  have h : (↑(predecessors σ i) : Set Player) = {j | σ.symm j < σ.symm i} := by
+    ext j
+    simp [mem_predecessors]
+  rw [marginalVector, Finset.coe_insert, h]
 
-/-- No player arrives before position `0`. -/
-private theorem initSeg_zero {Player : Type*} [Fintype Player]
-    (σ : Fin (Fintype.card Player) ≃ Player) : initSeg σ 0 = ∅ := by
-  ext j
-  simp [initSeg]
-
-/-- Players before position `k + 1` are the player at `k` plus those before `k`. -/
-private theorem initSeg_succ {Player : Type*} [Fintype Player] [DecidableEq Player]
-    (σ : Fin (Fintype.card Player) ≃ Player) (k : ℕ) (hk : k < Fintype.card Player) :
-    initSeg σ (k + 1) = insert (σ ⟨k, hk⟩) (initSeg σ k) := by
-  ext j
-  simp only [initSeg, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-  constructor
-  · intro hlt
-    have hcases : (σ.symm j).val < k ∨ (σ.symm j).val = k := by omega
-    cases hcases with
-    | inl h => exact Or.inr h
-    | inr h =>
-      left
-      have h2 : σ.symm j = ⟨k, hk⟩ := Fin.ext_iff.mpr h
-      calc j = σ (σ.symm j) := (Equiv.apply_symm_apply σ j).symm
-        _ = σ ⟨k, hk⟩ := by rw [h2]
-  · rintro (rfl | hlt)
-    · rw [Equiv.symm_apply_apply]
-      change k < k + 1
-      omega
-    · omega
-
-/-- The player at position `k` does not arrive before `k`. -/
-private theorem initSeg_notmem {Player : Type*} [Fintype Player]
-    (σ : Fin (Fintype.card Player) ≃ Player) (k : ℕ) (hk : k < Fintype.card Player) :
-    σ ⟨k, hk⟩ ∉ initSeg σ k := by
-  intro h
-  simp only [initSeg, Finset.mem_filter, Finset.mem_univ, true_and,
-    Equiv.symm_apply_apply] at h
-  exact Nat.lt_irrefl k h
-
-/-- Predecessors of the player at `k` are exactly the players before `k`. -/
-private theorem pred_initSeg {Player : Type*} [Fintype Player]
-    (σ : Fin (Fintype.card Player) ≃ Player) (k : ℕ) (hk : k < Fintype.card Player) :
-    {j : Player | σ.symm j < σ.symm (σ ⟨k, hk⟩)} = ↑(initSeg σ k) := by
-  rw [Equiv.symm_apply_apply]
-  ext j
-  simp [initSeg, Fin.lt_def]
-
-/-- Marginal contributions telescope over initial segments of the arrival order. -/
-private theorem sum_marg_initSeg {Player : Type*} [Fintype Player]
+/-- Marginal contributions telescope over prefixes of the arrival order: the existing
+`sum_marginalVector_orderPrefix` for `k ≤ Fintype.card Player`, and `sum_marginalVector` above
+that bound, where `orderPrefix_of_card_le` makes the prefix all players. -/
+private theorem sum_marg_orderPrefix {Player : Type*} [Fintype Player]
     (σ : Fin (Fintype.card Player) ≃ Player) (v : CoopGame Player) (k : ℕ) :
-    ∑ i ∈ initSeg σ k, (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
+    ∑ i ∈ orderPrefix σ k, (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
       v.charFun {j | σ.symm j < σ.symm i})
-      = v.charFun ↑(initSeg σ k) - v.charFun ∅ := by
+      = v.charFun ↑(orderPrefix σ k) - v.charFun ∅ := by
   classical
-  induction k with
-  | zero =>
-    have h0 : initSeg σ 0 = ∅ := initSeg_zero σ
-    rw [h0, Finset.sum_empty, Finset.coe_empty, v.empty, sub_self]
-  | succ k ih =>
-    by_cases hkn : k < Fintype.card Player
-    · have hins := initSeg_succ σ k hkn
-      have hnotin := initSeg_notmem σ k hkn
-      have hP : {j : Player | σ.symm j < σ.symm (σ ⟨k, hkn⟩)} = ↑(initSeg σ k) :=
-        pred_initSeg σ k hkn
-      have hinsSet : insert (σ ⟨k, hkn⟩) (↑(initSeg σ k) : Set Player)
-          = ↑(initSeg σ (k + 1)) := by
-        rw [hins, Finset.coe_insert]
-      have hterm : v.charFun (insert (σ ⟨k, hkn⟩)
-            {j : Player | σ.symm j < σ.symm (σ ⟨k, hkn⟩)}) -
-          v.charFun {j : Player | σ.symm j < σ.symm (σ ⟨k, hkn⟩)}
-          = v.charFun ↑(initSeg σ (k + 1)) - v.charFun ↑(initSeg σ k) := by
-        rw [hP, hinsSet]
-      conv_lhs => rw [hins, Finset.sum_insert hnotin, ih]
-      change (v.charFun (insert (σ ⟨k, hkn⟩)
-          {j : Player | σ.symm j < σ.symm (σ ⟨k, hkn⟩)}) -
-        v.charFun {j : Player | σ.symm j < σ.symm (σ ⟨k, hkn⟩)}) +
-        (v.charFun ↑(initSeg σ k) - v.charFun ∅)
-        = v.charFun ↑(initSeg σ (k + 1)) - v.charFun ∅
-      rw [hterm]
-      ring
-    · have heq : initSeg σ (k + 1) = initSeg σ k := by
-        ext j
-        simp only [initSeg, Finset.mem_filter, Finset.mem_univ, true_and]
-        have hj := (σ.symm j).isLt
-        constructor <;> intro h <;> omega
-      rw [heq]
-      exact ih
+  have hsum : ∑ i ∈ orderPrefix σ k, (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
+      v.charFun {j | σ.symm j < σ.symm i}) = ∑ i ∈ orderPrefix σ k, marginalVector v σ i :=
+    Finset.sum_congr rfl fun i _ => marg_eq_marginalVector σ v i
+  rw [hsum, v.empty, sub_zero]
+  rcases le_or_gt k (Fintype.card Player) with hk | hk
+  · exact sum_marginalVector_orderPrefix v σ hk
+  · rw [orderPrefix_of_card_le σ hk.le, Finset.coe_univ]
+    exact sum_marginalVector v σ
 
-/-- Initial segments grow with the position bound. -/
-private theorem initSeg_mono {Player : Type*} [Fintype Player]
+/-- Prefixes grow with the position bound. -/
+private theorem orderPrefix_mono {Player : Type*} [Fintype Player]
     (σ : Fin (Fintype.card Player) ≃ Player) {a b : ℕ} (h : a ≤ b) :
-    initSeg σ a ⊆ initSeg σ b := by
+    orderPrefix σ a ⊆ orderPrefix σ b := by
   intro j hj
-  simp only [initSeg, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+  rw [mem_orderPrefix] at hj ⊢
   exact Nat.lt_of_lt_of_le hj h
 
 /-- Marginal contributions over a block between two positions give the worth difference. -/
 private theorem sum_marg_sdiff {Player : Type*} [Fintype Player] [DecidableEq Player]
     (σ : Fin (Fintype.card Player) ≃ Player) (v : CoopGame Player) (a b : ℕ) (h : a ≤ b) :
-    ∑ i ∈ (initSeg σ b) \ (initSeg σ a), (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
-      v.charFun {j | σ.symm j < σ.symm i})
-      = v.charFun ↑(initSeg σ b) - v.charFun ↑(initSeg σ a) := by
-  have hsub : initSeg σ a ⊆ initSeg σ b := initSeg_mono σ h
-  have hsd : ∑ i ∈ (initSeg σ b) \ (initSeg σ a), (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
-      v.charFun {j | σ.symm j < σ.symm i}) + ∑ i ∈ initSeg σ a,
+    ∑ i ∈ (orderPrefix σ b) \ (orderPrefix σ a),
+      (v.charFun (insert i {j | σ.symm j < σ.symm i}) - v.charFun {j | σ.symm j < σ.symm i})
+      = v.charFun ↑(orderPrefix σ b) - v.charFun ↑(orderPrefix σ a) := by
+  have hsub : orderPrefix σ a ⊆ orderPrefix σ b := orderPrefix_mono σ h
+  have hsd : ∑ i ∈ (orderPrefix σ b) \ (orderPrefix σ a),
+      (v.charFun (insert i {j | σ.symm j < σ.symm i}) - v.charFun {j | σ.symm j < σ.symm i}) +
+      ∑ i ∈ orderPrefix σ a,
       (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
         v.charFun {j | σ.symm j < σ.symm i})
-      = ∑ i ∈ initSeg σ b, (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
+      = ∑ i ∈ orderPrefix σ b, (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
         v.charFun {j | σ.symm j < σ.symm i}) :=
     Finset.sum_sdiff hsub
-  have ha := sum_marg_initSeg σ v a
-  have hb := sum_marg_initSeg σ v b
+  have ha := sum_marg_orderPrefix σ v a
+  have hb := sum_marg_orderPrefix σ v b
   linarith
 
 /-- Sorting a player into the first of four blocks containing them. -/
@@ -569,26 +509,26 @@ public theorem convex_of_marginal_vectors_mem_core
   have hcoeS : (↑(S.toFinset) : Set Player) = S := Set.coe_toFinset _
   obtain ⟨σ, hiffA, hiffAB, hiffABC⟩ :=
     exists_arrival_order A B C D hAB hAC hAD hBC hBD hCD hunion
-  have hAeq : initSeg σ A.card = A := by
+  have hAeq : orderPrefix σ A.card = A := by
     ext j
-    simp only [initSeg, Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [mem_orderPrefix]
     exact hiffA j
-  have hABeq : initSeg σ (A.card + B.card) = A ∪ B := by
+  have hABeq : orderPrefix σ (A.card + B.card) = A ∪ B := by
     ext j
-    simp only [initSeg, Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [mem_orderPrefix]
     exact hiffAB j
-  have hABCeq : initSeg σ (A.card + B.card + C.card) = A ∪ B ∪ C := by
+  have hABCeq : orderPrefix σ (A.card + B.card + C.card) = A ∪ B ∪ C := by
     ext j
-    simp only [initSeg, Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [mem_orderPrefix]
     exact hiffABC j
   have hsumA : ∑ i ∈ A, (v.charFun (insert i {j | σ.symm j < σ.symm i}) -
       v.charFun {j | σ.symm j < σ.symm i})
       = v.charFun (S ∩ T) - v.charFun ∅ := by
-    have h := sum_marg_initSeg σ v A.card
+    have h := sum_marg_orderPrefix σ v A.card
     rw [hAeq, hcoeA] at h
     exact h
   have hCdiff : C
-      = initSeg σ (A.card + B.card + C.card) \ initSeg σ (A.card + B.card) := by
+      = orderPrefix σ (A.card + B.card + C.card) \ orderPrefix σ (A.card + B.card) := by
     rw [hABCeq, hABeq, ← hSTAB, ← hTAB]
     ext j
     simp only [Finset.mem_sdiff, Set.mem_toFinset, memC, Set.mem_union]
