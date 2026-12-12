@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Topology.Order.Basic
 
 /-!
 # Gaussian self-similar reduction of the heterogeneous SIR model
@@ -27,7 +28,8 @@ solve a closed ODE system.
 
 namespace WantedExt.Biology.HeterogeneousSIRSelfSimilarWanted
 
-open MeasureTheory
+open MeasureTheory Filter
+open scoped Topology
 
 /-- The self-similar profile `φ(A) = √(2/π) e^{-A²/2}`. -/
 noncomputable def gaussProfile (A : ℝ) : ℝ :=
@@ -129,5 +131,63 @@ public theorem_wanted gaussian_self_similar_reduction
           - 2 * μ₀ t * (meanTransmission β₀ β₁ lam t - β₀) + 2 * D t * β₁) t) ∧
       ((β₁ = 0 ∨ (meanTransmission β₀ β₁ lam 0 = β₀ ∧ ∀ t, 0 ≤ t → D t = 0)) →
         MathlibExt.Biology.Epidemiology.SIR.IsSolution β₀ γ N S I R)
+
+/-- **Long-time behavior of the reduced heterogeneous SIR model.** Take the reduced model
+`IsSelfSimilarODE` with population size `N = 1`, constant drift rate `μ₀ ≥ 0` and constant
+diffusion coefficient `D ≥ 0`, baseline transmission `β₀ ≥ 0` (a transmission rate; the final
+susceptible fraction of the homogeneous SIR model with rate `β₀` is used below), heterogeneity
+coefficient `β₁ > 0` and removal rate `γ > 0`, with `λ > 0` on `[0, ∞)` (as in the reduction),
+initial values `S 0 > 0`, `I 0 > 0`, `R 0 = 0`, `S 0 + I 0 = 1`, and average transmission rate
+`β̄ = meanTransmission β₀ β₁ lam = β₀ + β₁ λ²`. The hypothesis `β̄ 0 ≥ β₀` is part of the source's
+setting and is implied by `β₁ > 0`, so it is named `_hmean0`. Then:
+
+1. `β̄ t ≥ β₀` for all `t ≥ 0`, and `(S, I, R) → (S∞, 0, R∞)` with `S∞ ∈ [0, 1)`, `R∞ ∈ (0, 1]` and
+   `S∞ + R∞ = 1`.
+2. If `μ₀ > 0`, then `β̄` stays bounded and converges to `β̄∞ = β₀ + D β₁ / μ₀`, and
+   `β̄∞ S∞ ≤ γ`.
+3. If `μ₀ = 0` and `D > 0`, then `β̄ t → +∞`, `S∞ = 0` and `R∞ = 1`.
+4. If `μ₀ > 0` and `D = 0`, then `β̄` is nonincreasing on `[0, ∞)` and converges to `β₀`; if
+   moreover `β̄ 0 * S 0 > γ`, then `I` has a unique maximum on `[0, ∞)`; and, for every solution
+   `(S^a, I^a, R^a)` of the classical SIR system (`MathlibExt.Biology.Epidemiology.SIR.IsSolution`
+   with `N = 1`) with the same `γ`, initial values `S 0`, `I 0`, `R = 0` and transmission rate
+   `β̄ 0`, and every solution `(S^b, I^b, R^b)` with the same data and transmission rate `β₀`,
+   whose susceptible components converge to `S∞^a` and `S∞^b` (the final susceptible fractions
+   `S_∞^{SIR, β̄(0)}` and `S_∞^{SIR, β₀}`), one has `S∞^a ≤ S∞ ≤ S∞^b`.
+
+The limits in parts 2–4 are those `S∞`, `R∞` of part 1. Time derivatives are in the sense of
+`HasDerivAt` on `t ≥ 0`, as in `IsSelfSimilarODE`.
+
+Source: H. Berestycki, B. Desjardins, J. S. Weitz and J.-M. Oury, "Epidemic modeling with
+heterogeneity and social diffusion", Journal of Mathematical Biology 86 (2023), article 60,
+section 5.1, Propositions 1–5, https://doi.org/10.1007/s00285-022-01861-w. -/
+public theorem_wanted reduced_heterogeneous_sir_long_time
+    {β₀ β₁ γ μ₀ D : ℝ} {S lam I R : ℝ → ℝ}
+    (hβ₀ : 0 ≤ β₀) (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hμ₀ : 0 ≤ μ₀) (hD : 0 ≤ D)
+    (hlam : ∀ t, 0 ≤ t → 0 < lam t)
+    (hS0 : 0 < S 0) (hI0 : 0 < I 0) (hR0 : R 0 = 0) (hSI : S 0 + I 0 = 1)
+    (_hmean0 : β₀ ≤ meanTransmission β₀ β₁ lam 0)
+    (h : IsSelfSimilarODE β₀ β₁ γ 1 (fun _ => μ₀) (fun _ => D) S lam I R) :
+    (∀ t, 0 ≤ t → β₀ ≤ meanTransmission β₀ β₁ lam t) ∧
+    ∃ Sinf Rinf : ℝ,
+      Tendsto S atTop (𝓝 Sinf) ∧ Tendsto I atTop (𝓝 0) ∧ Tendsto R atTop (𝓝 Rinf) ∧
+      Sinf ∈ Set.Ico (0 : ℝ) 1 ∧ Rinf ∈ Set.Ioc (0 : ℝ) 1 ∧ Sinf + Rinf = 1 ∧
+      (0 < μ₀ →
+        (∃ M : ℝ, ∀ t, 0 ≤ t → meanTransmission β₀ β₁ lam t ≤ M) ∧
+        Tendsto (meanTransmission β₀ β₁ lam) atTop (𝓝 (β₀ + D * β₁ / μ₀)) ∧
+        (β₀ + D * β₁ / μ₀) * Sinf ≤ γ) ∧
+      (μ₀ = 0 → 0 < D →
+        Tendsto (meanTransmission β₀ β₁ lam) atTop atTop ∧ Sinf = 0 ∧ Rinf = 1) ∧
+      (0 < μ₀ → D = 0 →
+        AntitoneOn (meanTransmission β₀ β₁ lam) (Set.Ici 0) ∧
+        Tendsto (meanTransmission β₀ β₁ lam) atTop (𝓝 β₀) ∧
+        (γ < meanTransmission β₀ β₁ lam 0 * S 0 →
+          ∃! t : ℝ, 0 ≤ t ∧ IsMaxOn I (Set.Ici 0) t) ∧
+        ∀ (Sa Ia Ra Sb Ib Rb : ℝ → ℝ) (Ta Tb : ℝ),
+          MathlibExt.Biology.Epidemiology.SIR.IsSolution (meanTransmission β₀ β₁ lam 0) γ 1
+            Sa Ia Ra →
+          Sa 0 = S 0 → Ia 0 = I 0 → Ra 0 = 0 → Tendsto Sa atTop (𝓝 Ta) →
+          MathlibExt.Biology.Epidemiology.SIR.IsSolution β₀ γ 1 Sb Ib Rb →
+          Sb 0 = S 0 → Ib 0 = I 0 → Rb 0 = 0 → Tendsto Sb atTop (𝓝 Tb) →
+          Ta ≤ Sinf ∧ Sinf ≤ Tb)
 
 end WantedExt.Biology.HeterogeneousSIRSelfSimilarWanted
