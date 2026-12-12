@@ -26387,6 +26387,7 @@
   "WantedExt/Biology/FixedHorizonEventStatusWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/FloquetEigenvalueConvexityWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/FluctuatingCatalyticRateWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
+  "WantedExt/Biology/FluctuationDissipationChainWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Neurons, channels and neural coding"},
   "WantedExt/Biology/FluxCouplingWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Flux coupling analysis"},
   "WantedExt/Biology/FluxFractionGrowthBalanceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Growth balance analysis"},
   "WantedExt/Biology/FluxLimitedChemotaxisHalftimeWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains", "folder": "chemotaxis-alignment-and-wavetrains"},
