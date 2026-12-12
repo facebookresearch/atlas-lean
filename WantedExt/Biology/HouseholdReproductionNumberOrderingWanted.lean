@@ -25,11 +25,11 @@ A population is partitioned into households of sizes `1, …, nH`, the largest s
 A single-household epidemic started by one case is described by the lists of whom each member
 would infect: `Lists j` is such a list system in a household of size `j + 1`, `ball` grows the
 set of cases reachable from the initial case while avoiding the vaccinated members, and
-`generation` splits the cases by rank generation. The law of a household's lists is a product
-over its members and does not change when they are relabelled, as in the source's model.
-Averaging over that law gives the mean generation sizes `μ⁽ⁿ⁾ₖ`, and averaging those over the
-size-biased household size distribution `πₙ` gives the `μₖ` from which every reproduction number
-here is built.
+`generation` splits the cases by rank generation. A household's lists come from the source's
+contact model: each member contacts each of the others independently with one probability drawn
+for that member, independently across members, from a law the members share. Averaging over that
+law gives the mean generation sizes `μ⁽ⁿ⁾ₖ`, and averaging those over the size-biased household
+size distribution `πₙ` gives the `μₖ` from which every reproduction number here is built.
 
 `R*` and `R₀` are those of `Domains.Biology.Epidemiology.HouseholdReproductionNumber` for the
 weights `μₖ`: `R*` is `householdR`, and `R₀` is the unique positive root of the characteristic
@@ -230,17 +230,18 @@ noncomputable def g2 (lam : ℝ) : ℝ :=
     H.sizeBias j * H.mu1OfSize j / (lam - H.bOfSize j))
 
 /-- The model's standing assumptions: the proportions are a probability distribution, the largest
-household size is attained, the infection lists have a law that is a product over independent and
-exchangeable members, there are global contacts and secondary cases, and the highly locally
+household size is attained, a household's infection lists come from independent contacts with a
+common probability, there are global contacts and secondary cases, and the highly locally
 infectious case `μ₁ = μ_H` is excluded once households can hold at least three members.
 
-The independence and exchangeability of the members are what carries the source's comparison of
-the later generations with a fresh household epidemic, which its proof of `R₀ > R_HI` and
-`R₂ > R_HI` rests on; without them a law that concentrates the household's cases in one late
-generation puts `R_HI` above both.
+The contact model is what carries the source's comparison of the later within-household
+generations with a fresh household epidemic, which its proofs of `R₀ > R_HI`, `R₂ > R_HI` and of
+the strictness of `R_V ≥ R₀` rest on.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Sections 2.1 and 3, where these are the
-standing assumptions of Theorem 1, and Section 8.1 for the role of the symmetry. -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1 and Section 3 for the standing
+assumptions of Theorem 1, Section 2.8 for the independent and identically distributed infectivity
+profiles and the independence of the infectious contacts, and Section 7.1 for the role they play
+in the proof. -/
 structure IsValid : Prop where
   /-- The largest household holds at least two members. -/
   two_le_nH : 2 ≤ H.nH
@@ -251,21 +252,19 @@ structure IsValid : Prop where
   /-- Households of the largest size `nH` are present, so that `nH` is the largest size and not
   merely a bound on it. -/
   prop_largest : ∀ j : Fin H.nH, (j : ℕ) + 1 = H.nH → 0 < H.prop j
-  /-- The infection lists of each household size have a nonnegative law. -/
-  epi_nonneg : ∀ (j : Fin H.nH) (g : Lists (j : ℕ)), 0 ≤ H.epi j g
-  /-- The law of the infection lists of each household size is a probability distribution. -/
-  epi_sum : ∀ j : Fin H.nH, ∑ g : Lists (j : ℕ), H.epi j g = 1
-  /-- The lists of distinct members are independent, so the law of a household's list system is
-  a product over its members. In the source's model the individuals' infectivity profiles are
-  independent and identically distributed and all infectious contacts are independent, which
-  makes the lists of distinct members independent. -/
-  epi_indep : ∀ j : Fin H.nH, ∃ q : Fin ((j : ℕ) + 1) → (Fin ((j : ℕ) + 1) → Bool) → ℝ,
-    ∀ g : Lists (j : ℕ), H.epi j g = ∏ a, q a (g a)
-  /-- Relabelling the members of a household leaves the law of its list system unchanged: the
-  members of a household of a given size are exchangeable in the source's model, where they
-  share one infectivity law and one within-household contact rate. -/
-  epi_symm : ∀ (j : Fin H.nH) (σ : Equiv.Perm (Fin ((j : ℕ) + 1))) (g : Lists (j : ℕ)),
-    H.epi j (fun a b => g (σ a) (σ b)) = H.epi j g
+  /-- Each member of a household contacts each of the other members independently with one
+  probability, drawn for that member from a law shared by the members and independent across
+  them, and no member is on its own list. In the source's model the individuals' infectivity
+  profiles are independent and identically distributed and, given a profile, all infectious
+  contacts are independent, each susceptible household member being contacted with the same
+  probability. The law of that probability is taken with finitely many values, which for one
+  household size is no restriction, since only finitely many of its moments enter the law of
+  the lists. -/
+  epi_contacts : ∀ j : Fin H.nH, ∃ (m : ℕ) (w : Fin m → ℝ) (θ : Fin m → ℝ),
+    (∀ t, 0 ≤ w t) ∧ ∑ t, w t = 1 ∧ (∀ t, θ t ∈ Set.Icc (0 : ℝ) 1) ∧
+      ∀ g : Lists (j : ℕ), H.epi j g =
+        ∏ a : Fin ((j : ℕ) + 1), if g a a then 0 else
+          ∑ t, w t * ∏ b ∈ univ.erase a, (if g a b then θ t else 1 - θ t)
   /-- Infectives make global contacts. -/
   muG_pos : 0 < H.μG
   /-- A typical household epidemic has secondary cases. -/
@@ -343,24 +342,17 @@ theorem_wanted Households.threshold (H : Households) (hH : H.IsValid)
 /-- **Ordering of the household reproduction numbers in a growing epidemic.** When `R* > 1`,
 `R* > R_I ≥ R_V ≥ R₀ > R_HI > 1` and `R_I ≥ R₂ > R_HI > 1`. The inequalities `R_I ≥ R_V` and
 `R_I ≥ R₂` are strict exactly when the largest household holds more than two members, and
-`R_V > R₀` happens only when it holds more than three.
-
-The source states that `R_V ≥ R₀` is strict exactly when the largest household holds more than
-three members, but its argument for that converse appeals to a member reachable from the initial
-case by two or more chains, which not every law of the infection lists provides: a population
-whose households each give every member exactly one chain from the initial case has
-`μₖ(p) = (1 - p)^k μₖ` and hence `R_V = R₀` however large the households are. Only the direction
-that holds for every law is stated here.
+`R_V ≥ R₀` is strict exactly when it holds more than three.
 
 Source: Ball, Pellis and Trapman, "Reproduction numbers for epidemic models with households and
 other social structures II: comparisons and implications for vaccination", arXiv:1410.4469v2,
 published as Mathematical Biosciences 274 (2016), 108–139,
-https://doi.org/10.1016/j.mbs.2016.01.006; Section 3, Theorem 1 (b), and Section 7.1. -/
+https://doi.org/10.1016/j.mbs.2016.01.006; Section 3, Theorem 1 (b), proved in Section 7.1. -/
 theorem_wanted Households.ordering_of_growing (H : Households) (hH : H.IsValid)
     (R0 RI RHI R2 RV : ℝ) (hR0 : H.IsR0 R0) (hRI : H.IsRI RI) (hRHI : H.IsRHI RHI)
     (hR2 : H.IsR2 R2) (hRV : H.IsRV RV) (hgrow : 1 < H.Rstar) :
     RI < H.Rstar ∧ RV ≤ RI ∧ R0 ≤ RV ∧ RHI < R0 ∧ 1 < RHI ∧ R2 ≤ RI ∧ RHI < R2 ∧
-      (RV < RI ↔ 2 < H.nH) ∧ (R2 < RI ↔ 2 < H.nH) ∧ (R0 < RV → 3 < H.nH)
+      (RV < RI ↔ 2 < H.nH) ∧ (R2 < RI ↔ 2 < H.nH) ∧ (R0 < RV ↔ 3 < H.nH)
 
 /-- **Ordering of the household reproduction numbers in a declining epidemic.** When `R* < 1`,
 `R* < R_I ≤ R₀ < R_HI < 1` and `R_I ≤ R₂ < R_HI < 1`. The inequalities `R_I ≤ R₀` and
