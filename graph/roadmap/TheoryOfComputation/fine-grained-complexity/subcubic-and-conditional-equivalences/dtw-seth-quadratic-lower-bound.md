@@ -22,7 +22,7 @@ Following Bringmann–Künnemann's alignment-gadget framework from Orthogonal Ve
 
 ## Background
 
-- [No strongly subquadratic Fréchet algorithm under the strong exponential time hypothesis](../../../ComputerScience/computational-geometry/curve-similarity/no-strongly-subquadratic-frechet-algorithm-under-the-strong-exponential.md): Analogous SETH quadratic lower bound for discrete and continuous Fréchet distance.
+- [Lower bound for exact Fréchet distance](../../../ComputerScience/computational-geometry/curve-similarity/frechet-sat-lower-bound/exact-lower-bound.md): Analogous SETH quadratic lower bound for discrete and continuous Fréchet distance.
 - [SETH quadratic lower bound for Longest Common Subsequence](lcs-seth-quadratic-lower-bound.md): SETH quadratic lower bound for Longest Common Subsequence.
 
 ## Sources
