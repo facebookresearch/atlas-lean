@@ -162,7 +162,7 @@ theorem tendsto_logInterval_coverage {Ω : Fin 3 → Type*} [∀ i, MeasurableSp
     (hp : ∀ i, 0 < (p i : ℝ)) (h1 : ∀ i, (p i : ℝ) < 1)
     (X : (i : Fin 3) → ℕ → Ω i → ℝ) (hind : ∀ i, iIndepFun (X i) (P i))
     (hX : ∀ i j, HasLaw (X i j) Ber(1, 0, p i) (P i)) (n : Fin 3 → ℕ → ℕ)
-    (hn : ∀ i k, 0 < n i k) (hn∞ : ∀ i, Tendsto (n i) atTop atTop) (z : ℝ) :
+    (hn : ∀ i k, 0 < n i k) (hnlim : ∀ i, Tendsto (n i) atTop atTop) (z : ℝ) :
     let q i k ω := (∑ j ∈ Finset.range (n i k), X i j ω) / (n i k : ℝ)
     Tendsto (fun k ↦ (Measure.pi P).real {ω | estimate (p 0) (p 1) (p 2) ∈
       logInterval (fun i ↦ q i k (ω i)) (fun i ↦ n i k) z}) atTop
@@ -186,7 +186,7 @@ theorem tendsto_logInterval_coverage {Ω : Fin 3 → Type*} [∀ i, MeasurableSp
   let T := fun i k (ω : Ω i) ↦ ((Real.log (q i k ω) - Real.log (p i)) / s i k,
     ((1 - q i k ω) / q i k ω) / ((1 - (p i : ℝ)) / p i))
   have hT (i) := (tendsto_binomial_log_and_variance_ratio (P i) (hp i) (h1 i)
-    (X i) (hind i) (hX i)).comp_tendsto (hn∞ i)
+    (X i) (hind i) (hX i)).comp_tendsto (hnlim i)
   have hband := tendsto_weighted_normal_band P T w hw hT z
   refine hband.congr fun k ↦ ?_
   congr 1; ext ω

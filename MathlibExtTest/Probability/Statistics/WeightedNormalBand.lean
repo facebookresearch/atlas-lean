@@ -22,6 +22,7 @@ example (z : ℝ) :
   apply tendsto_weighted_normal_band (fun _ : Fin 2 ↦ gaussianReal 0 1)
     (fun _ _ x ↦ (x, (1 : ℝ)))
   · intro k
-    rcases Nat.mod_two_eq_zero_or_one k with h | h <;> simp [Fin.sum_univ_two, h]
+    rw [Fin.sum_univ_two]
+    rcases Nat.mod_two_eq_zero_or_one k with h | h <;> norm_num [h]
   · intro i
     exact tendstoInDistribution_const (by fun_prop)

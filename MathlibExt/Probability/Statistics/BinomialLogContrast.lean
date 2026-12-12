@@ -108,7 +108,8 @@ theorem tendsto_binomial_log_and_variance_ratio {Ω : Type*} [MeasurableSpace Ω
   have hb (j : ℕ) : ∀ᵐ ω ∂P, X j ω = 0 ∨ X j ω = 1 := by
     apply ((hX j).ae_iff (p := fun t : ℝ ↦ t = 0 ∨ t = 1) (by measurability)).mpr
     rw [ae_iff]
-    apply bernoulliMeasure_apply_of_notMem_of_notMem <;> simp <;> measurability
+    apply bernoulliMeasure_apply_of_notMem_of_notMem <;> simp
+    measurability
   have hmean (j : ℕ) : P[X j] = (p : ℝ) := by
     rw [(hX j).integral_eq, integral_bernoulliMeasure]
     simp
