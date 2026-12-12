@@ -25,7 +25,9 @@ rotating frame), that `|α| < 1` is preserved (Eq. (9)), and that for the Lorent
 density `g_L(ω) = (Δ / π) / ((ω - ω₀)² + Δ²)` the self-consistency condition `r̄ = ∫ α g_L dω`
 closes at the pole `ω₀ - iΔ` when `α(·, t)` extends boundedly and holomorphically to the lower
 half-plane: then `r̄(t) = α(ω₀ - iΔ, t)` obeys the two-real-dimensional equation (14), which for
-`Λ = 0`, `Ω = ω₀` is Eq. (10), `ρ' = -(1 - K/2) ρ - (K/2) ρ³` for `ρ = |r|`. The invariance of the
+`Λ = 0`, `Ω = ω₀` is Eq. (10), `ρ' = -(1 - K/2) ρ - (K/2) ρ³` for `ρ = |r|`. The closing of the
+Lorentzian integral at the pole (`integral_mul_lorentzian`) is proved in
+`Domains.Biology.Neuroscience.OttAntonsenIntegralMulLorentzian`. The invariance of the
 Lorentzian manifold is stated for the strict-real-boundary subclass `Admissible` of their invariant
 manifold, whose functions have modulus `< 1` on the real axis; the manifold itself (Section III)
 asks only `|α(ω, t)| ≤ 1` for real `ω` and contains their example `k e^{-iωc}` with `k = c = 1`,
@@ -54,6 +56,7 @@ public import Mathlib.Probability.Distributions.Cauchy
 public import Domains.Biology.Neuroscience.OttAntonsenDensity
 public import Domains.Biology.Neuroscience.OttAntonsenOrder
 public import Domains.Biology.Neuroscience.OttAntonsenAnsatz
+public import Domains.Biology.Neuroscience.OttAntonsenIntegralMulLorentzian
 
 @[expose] public section
 
@@ -75,17 +78,6 @@ structure Admissible (β : ℂ → ℂ) : Prop where
   norm_lt_one_real : ∀ x : ℝ, ‖β x‖ < 1
   tendsto_zero : Tendsto β (comap im atBot ⊓ 𝓟 {w | w.im ≤ 0}) (𝓝 0)
 
-/-- **Lorentzian evaluation** (Ott and Antonsen 2008, Section III, the closure at the pole). Let
-`ω₀` be real and `Δ > 0`, and let `β` be bounded by `1` and continuous on the closed lower
-half-plane and holomorphic on the open lower half-plane. Then
-`∫ β(ω) g_L(ω) dω = β(ω₀ - iΔ)`, where `g_L(ω) = Δ / (π ((ω - ω₀)² + Δ²))` is the Lorentzian
-(Cauchy) density `cauchyPDFReal ω₀ Δ` of location `ω₀` and scale `Δ`.
-
-Source: Ott and Antonsen (2008), Section III. -/
-theorem_wanted integral_mul_lorentzian (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β : ℂ → ℂ)
-    (hβ1 : ∀ w : ℂ, w.im ≤ 0 → ‖β w‖ ≤ 1) (hβc : ContinuousOn β {w | w.im ≤ 0})
-    (hβd : DifferentiableOn ℂ β {w | w.im < 0}) :
-    ∫ ω : ℝ, β ω * (cauchyPDFReal ω₀ Δ ω : ℂ) = β (ω₀ - (Δ : ℝ) * I)
 
 /-- **The Lorentzian ansatz manifold is invariant and closes on the order parameter** (Ott and
 Antonsen 2008, Sections III and IV.b and Eq. (14)). Let `K, Λ, Ω, ω₀` be real and let `α₀` lie in
