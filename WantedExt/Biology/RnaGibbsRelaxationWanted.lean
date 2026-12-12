@@ -70,7 +70,10 @@ theorem gibbs_pos (α β : ℝ) (m : ℕ) (x : Path m) : 0 < gibbs α β m x :=
   div_pos (Real.exp_pos _) (partitionFunction_pos α β m)
 
 theorem gibbs_sum (α β : ℝ) (m : ℕ) : ∑ x, gibbs α β m x = 1 := by
-  simp only [gibbs, ← Finset.sum_div]
+  have h : ∑ x, gibbs α β m x = (∑ x, Real.exp (-energy α β x)) / partitionFunction α β m :=
+    (Finset.sum_div Finset.univ (fun x => Real.exp (-energy α β x))
+      (partitionFunction α β m)).symm
+  rw [h]
   exact div_self (partitionFunction_pos α β m).ne'
 
 def letterAt {m : ℕ} (w : Word m) (i : ℕ) : Letter :=

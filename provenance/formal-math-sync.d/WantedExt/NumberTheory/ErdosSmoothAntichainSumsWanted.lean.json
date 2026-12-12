@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ErdosSmoothAntichainSumsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff438d26e62ad64f2e7dba426a18aa1fb08cbb49ce2f4176de2bcc63d10bcfa4", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "9007385f37299db80651c1e486d733ed219386f0a8a83ea43ea16c215b3575a5"}
-  ]
-}
