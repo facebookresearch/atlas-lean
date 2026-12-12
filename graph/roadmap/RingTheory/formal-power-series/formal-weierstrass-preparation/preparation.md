@@ -1,0 +1,18 @@
+# Formal Weierstrass preparation over a complete local ring
+
+Let $(A,\mathfrak m)$ be a commutative local ring with identity, complete and separated
+in its $\mathfrak m$-adic topology. Let $g\in A[[X]]$ have nonzero image in
+$(A/\mathfrak m)[[X]]$. There are a polynomial $P\in A[X]$ and an invertible series
+$u\in A[[X]]$ such that
+
+$$ g=P u, $$
+
+where $P$ is monic and every coefficient below its leading coefficient belongs to
+$\mathfrak m$. A monic constant is allowed. The coefficient ring need not be a
+domain or Noetherian.
+
+## Sources
+
+- Jesse Elliott, [*Factoring formal power series over principal ideal domains*](https://arxiv.org/pdf/1107.4860v4), arXiv:1107.4860v4 (2012), Theorem 1.3, p. 3, applied to a local ring and its maximal-ideal filtration; the source also treats other filtrations.
+- Marcel Mohyla, [*The Iwasawa Algebra*](https://math.uni.lu/~wiese/teaching/Iwasawa-files/IwasawaAlgebra.pdf), seminar notes of May 14, 2008, Corollary 4.4, p. 2, for the ring of $p$-adic integers.
+- Pinned formal statement: [PowerSeries.exists_isWeierstrassFactorization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L808 "PowerSeries.exists_isWeierstrassFactorization").
