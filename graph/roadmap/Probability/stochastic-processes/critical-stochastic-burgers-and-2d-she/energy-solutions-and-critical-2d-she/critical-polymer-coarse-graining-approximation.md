@@ -149,7 +149,7 @@ g_{(i_j-i'_{j-1})/2}(a_j-a'_{j-1})
 \end{aligned}
 $$
 
-For general $t$, $\mathcal{Z}^{\mathrm{cg}}_{\varepsilon,t}$ uses the same definition with $\lfloor t/\varepsilon\rfloor$ replacing $\lfloor\varepsilon^{-1}\rfloor$ in the terminal constraints and heat kernel. In Theorem 4.7 take $\Theta=\Theta^{\mathrm{cg}}_{N,\varepsilon}$.
+For general $t$, $\mathcal{Z}^{\mathrm{cg}}_{\varepsilon,t}$ uses the same definition with $\frac12g_{t/2}(\varphi,\psi)$ replacing $\frac12g_{1/2}(\varphi,\psi)$ and $\lfloor t/\varepsilon\rfloor$ replacing $\lfloor\varepsilon^{-1}\rfloor$ in the terminal constraints and heat kernel. In Theorem 4.7 take $\Theta=\Theta^{\mathrm{cg}}_{N,\varepsilon}$.
 
 For every $T>0$ there is $C=C(T)<\infty$ such that, for all sufficiently small $\varepsilon$,
 
@@ -182,4 +182,4 @@ Expand the source's three-step $L^2$ proof in Section 5: Lemma 5.1 imposes the n
 
 ## Sources
 
-- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 4.7, Definitions 4.1–4.6, equations (4.1)–(4.12), and Sections 5.1–5.3. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.
+- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 4.7, Remark 4.5, Definitions 4.1–4.6, equations (4.1)–(4.12), and Sections 5.1–5.3. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.

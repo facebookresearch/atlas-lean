@@ -31,7 +31,14 @@ The law of $\mathscr{Z}^{\vartheta}$ is universal: it depends on the independent
 ## Proof depends on
 
 - [One-point uniqueness of the critical partition-function limit](critical-partition-function-one-point-uniqueness.md)
+- [Coarse-graining approximation for critical 2D polymer partition functions](critical-polymer-coarse-graining-approximation.md)
+- [Higher-moment control for critical 2D polymer partition functions](critical-polymer-higher-moment-control.md)
+- [Lindeberg principle for locally dependent multilinear polynomials](locally-dependent-multilinear-lindeberg-principle.md)
+
+## Expansion
+
+Expand Theorem 9.1's joint finite-dimensional-distribution proof from Remark 9.5: approximate every component by Theorem 4.7 using the same coarse-grained disorder family, apply Remark A.5's vector Lindeberg principle, and supply the fourth-moment derivative bounds from Lemma 7.2 and Theorem 8.1.
 
 ## Sources
 
-- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 1.1 and Theorem 9.1. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.
+- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 1.1, Theorem 9.1, and Remark 9.5. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.

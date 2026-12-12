@@ -7,7 +7,7 @@ $$
 :=\iint \varphi(x)\psi(y)\,\mathcal{Z}^{(N)}_{0,1}(dx,dy).
 $$
 
-Then $\mathcal{Z}_N(\varphi,\psi)$ converges in distribution as $N\to\infty$, and the limiting distribution is unique. Equivalently, for every bounded $C^3$ function $f:\mathbb{R}\to\mathbb{R}$ whose first three derivatives are bounded, the sequence
+Then $\mathcal{Z}_N(\varphi,\psi)$ converges in distribution as $N\to\infty$ through $N\in2\mathbb{N}$, and the limiting distribution is unique. Equivalently, for every bounded function $f:\mathbb{R}\to\mathbb{R}$ with bounded first three derivatives, the sequence
 
 $$
 \mathbb{E}[f(\mathcal{Z}_N(\varphi,\psi))]

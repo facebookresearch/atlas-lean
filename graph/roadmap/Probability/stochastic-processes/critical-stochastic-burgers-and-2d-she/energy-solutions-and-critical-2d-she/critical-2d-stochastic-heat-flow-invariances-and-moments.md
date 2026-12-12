@@ -42,7 +42,8 @@ $$
 
 - [Universal Critical 2D Stochastic Heat Flow limit](critical-2d-stochastic-heat-flow-limit.md)
 - [First and second moment limits in the critical window](critical-polymer-first-second-moment-limits.md)
+- [Higher-moment control for critical 2D polymer partition functions](critical-polymer-higher-moment-control.md)
 
 ## Sources
 
-- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 1.2 and equations (1.12)–(1.13). Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.
+- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 1.2, equations (1.12)–(1.13), Theorem 6.1, and Section 9.2. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.
