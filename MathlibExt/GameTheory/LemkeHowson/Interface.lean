@@ -271,55 +271,85 @@ private theorem dropped_mem_right {K V₁ V₂ : Type*} [Fintype K] [DecidableEq
   | inl h => exact h
   | inr h => exact absurd h hj'
 
+/-- If every label other than `k` lies in `A ∪ B`, the label `i` is `k` or lies in `B`, and
+`A' ∩ A = A.erase i`, then every label other than `k` lies in `A' ∪ B`. -/
+private theorem erase_subset_union_of_inter_eq_erase {K : Type*} [Fintype K] [DecidableEq K]
+    {k i : K} {A A' B : Finset K} (hAB : univ.erase k ⊆ A ∪ B) (h : i = k ∨ i ∈ B)
+    (hinter : A' ∩ A = A.erase i) :
+    univ.erase k ⊆ A' ∪ B := by
+  intro t ht
+  have hmem : t ∈ A ∪ B := hAB ht
+  rw [Finset.mem_union] at hmem ⊢
+  cases hmem with
+  | inr htB => exact Or.inr htB
+  | inl htA =>
+    by_cases hti : t = i
+    · subst hti
+      cases h with
+      | inl hkk => exact absurd hkk (Finset.ne_of_mem_erase ht)
+      | inr hB => exact Or.inr hB
+    · have hsub : A.erase i ⊆ A' := by
+        rw [← hinter]
+        exact Finset.inter_subset_left
+      exact Or.inl (hsub (Finset.mem_erase.mpr ⟨hti, htA⟩))
+
 private theorem pivot_config_left {K V₁ V₂ : Type*} [Fintype K] [DecidableEq K] {m n : ℕ}
     (P : LabeledGraphPair K V₁ V₂ m n) {k : K} {x : V₁} {y : V₂}
     (hconf : P.IsAlmostCompletelyLabeled k (x, y))
     (i : K) (hi : i ∈ P.left.label x) (h : i = k ∨ i ∈ P.right.label y) :
-    P.IsAlmostCompletelyLabeled k (pivot P.left x i hi, y) := by
-  intro t ht
-  rw [Finset.mem_erase] at ht
-  obtain ⟨htk, -⟩ := ht
-  have hmem : t ∈ P.left.label x ∪ P.right.label y :=
-    hconf (Finset.mem_erase.mpr ⟨htk, Finset.mem_univ t⟩)
-  rw [Finset.mem_union] at hmem ⊢
-  cases hmem with
-  | inr h => exact Or.inr h
-  | inl h =>
-    by_cases hti : t = i
-    · subst hti
-      cases h with
-      | inl hkk => exact absurd hkk htk
-      | inr hly => exact Or.inr hly
-    · have hsub : (P.left.label x).erase i ⊆ P.left.label (pivot P.left x i hi) := by
-        have hinter := (pivot_spec P.left x i hi).2
-        rw [← hinter]
-        exact Finset.inter_subset_left
-      exact Or.inl (hsub (Finset.mem_erase.mpr ⟨hti, h⟩))
+    P.IsAlmostCompletelyLabeled k (pivot P.left x i hi, y) :=
+  erase_subset_union_of_inter_eq_erase hconf h (pivot_spec P.left x i hi).2
 
 private theorem pivot_config_right {K V₁ V₂ : Type*} [Fintype K] [DecidableEq K] {m n : ℕ}
     (P : LabeledGraphPair K V₁ V₂ m n) {k : K} {x : V₁} {y : V₂}
     (hconf : P.IsAlmostCompletelyLabeled k (x, y))
     (j : K) (hj : j ∈ P.right.label y) (h : j = k ∨ j ∈ P.left.label x) :
     P.IsAlmostCompletelyLabeled k (x, pivot P.right y j hj) := by
-  intro t ht
-  rw [Finset.mem_erase] at ht
-  obtain ⟨htk, -⟩ := ht
-  have hmem : t ∈ P.left.label x ∪ P.right.label y :=
-    hconf (Finset.mem_erase.mpr ⟨htk, Finset.mem_univ t⟩)
-  rw [Finset.mem_union] at hmem ⊢
-  cases hmem with
-  | inl h => exact Or.inl h
-  | inr h =>
-    by_cases htj : t = j
-    · subst htj
-      cases h with
-      | inl hkk => exact absurd hkk htk
-      | inr hlx => exact Or.inl hlx
-    · have hsub : (P.right.label y).erase j ⊆ P.right.label (pivot P.right y j hj) := by
-        have hinter := (pivot_spec P.right y j hj).2
-        rw [← hinter]
-        exact Finset.inter_subset_left
-      exact Or.inr (hsub (Finset.mem_erase.mpr ⟨htj, h⟩))
+  unfold IsAlmostCompletelyLabeled at hconf ⊢
+  rw [Finset.union_comm] at hconf ⊢
+  exact erase_subset_union_of_inter_eq_erase hconf h (pivot_spec P.right y j hj).2
+
+/-- **Neighbours of a configuration.** Configurations `c = (x, y)` and `d` for the missing label
+`k` are adjacent in the configuration graph if and only if either `d = (x', y)`, where `x'` is the
+pivot of `x` on a label `i` of `x` with `i = k` or `i` a label of `y`, or `d = (x, y')`, where `y'`
+is the pivot of `y` on a label `j` of `y` with `j = k` or `j` a label of `x`. -/
+private theorem adj_configGraph_iff_pivot {K V₁ V₂ : Type*} [Fintype K] [DecidableEq K]
+    {m n : ℕ} (P : LabeledGraphPair K V₁ V₂ m n) (k : K) (c d : P.configurations k) :
+    (P.configGraph k).Adj c d ↔
+      (∃ i hi, (i = k ∨ i ∈ P.right.label (c : V₁ × V₂).2) ∧
+        (d : V₁ × V₂) = (pivot P.left (c : V₁ × V₂).1 i hi, (c : V₁ × V₂).2)) ∨
+      (∃ j hj, (j = k ∨ j ∈ P.left.label (c : V₁ × V₂).1) ∧
+        (d : V₁ × V₂) = ((c : V₁ × V₂).1, pivot P.right (c : V₁ × V₂).2 j hj)) := by
+  rw [adj_configGraph, SimpleGraph.boxProd_adj]
+  constructor
+  · rintro (⟨hadjL, heq⟩ | ⟨hadjR, heq⟩)
+    · obtain ⟨i, hi, hpx⟩ := exists_pivot_of_adj P.left _ _ hadjL
+      have hdval : (d : V₁ × V₂) = (pivot P.left (c : V₁ × V₂).1 i hi, (c : V₁ × V₂).2) :=
+        Prod.ext hpx heq.symm
+      refine Or.inl ⟨i, hi, ?_, hdval⟩
+      by_cases hik : i = k
+      · exact Or.inl hik
+      · have hconf : P.IsAlmostCompletelyLabeled k
+            (pivot P.left (c : V₁ × V₂).1 i hi, (c : V₁ × V₂).2) := by
+          rw [← hdval]
+          exact d.2
+        exact Or.inr (dropped_mem_left P hi (pivot_spec P.left _ i hi).2 hconf hik)
+    · obtain ⟨j, hj, hpy⟩ := exists_pivot_of_adj P.right _ _ hadjR
+      have hdval : (d : V₁ × V₂) = ((c : V₁ × V₂).1, pivot P.right (c : V₁ × V₂).2 j hj) :=
+        Prod.ext heq.symm hpy
+      refine Or.inr ⟨j, hj, ?_, hdval⟩
+      by_cases hjk : j = k
+      · exact Or.inl hjk
+      · have hconf : P.IsAlmostCompletelyLabeled k
+            ((c : V₁ × V₂).1, pivot P.right (c : V₁ × V₂).2 j hj) := by
+          rw [← hdval]
+          exact d.2
+        exact Or.inr (dropped_mem_right P hj (pivot_spec P.right _ j hj).2 hconf hjk)
+  · rintro (⟨i, hi, -, hd⟩ | ⟨j, hj, -, hd⟩)
+    · rw [hd]
+      exact Or.inl ⟨(pivot_spec P.left (c : V₁ × V₂).1 i hi).1, rfl⟩
+    · rw [hd]
+      exact Or.inr ⟨(pivot_spec P.right (c : V₁ × V₂).2 j hj).1, rfl⟩
 
 private theorem degree_eq_one_of_isCompletelyLabeled {K V₁ V₂ : Type*} [Fintype K]
     [DecidableEq K] {m n : ℕ} (P : LabeledGraphPair K V₁ V₂ m n) (k : K)
@@ -340,51 +370,16 @@ private theorem degree_eq_one_of_isCompletelyLabeled {K V₁ V₂ : Type*} [Fint
         {⟨(pivot P.left (c : V₁ × V₂).1 k hkL, (c : V₁ × V₂).2),
           pivot_config_left P c.2 k hkL (Or.inl rfl)⟩} := by
       ext d
+      rw [SimpleGraph.mem_neighborSet, adj_configGraph_iff_pivot, Set.mem_singleton_iff]
       constructor
-      · intro hd
-        have hadj : (P.left.graph □ P.right.graph).Adj (c : V₁ × V₂) (d : V₁ × V₂) :=
-          (adj_configGraph P k c d).mp hd
-        rw [SimpleGraph.boxProd_adj] at hadj
-        rw [Set.mem_singleton_iff]
-        cases hadj with
-        | inl hleft =>
-          obtain ⟨hadjL, heq⟩ := hleft
-          obtain ⟨i, hi, hpx⟩ := exists_pivot_of_adj P.left _ _ hadjL
-          have hdval : (d : V₁ × V₂) = ((d : V₁ × V₂).1, (c : V₁ × V₂).2) := by
-            rw [heq]
-          have hconf : P.IsAlmostCompletelyLabeled k ((d : V₁ × V₂).1, (c : V₁ × V₂).2) := by
-            rw [← hdval]
-            exact d.2
-          have hi_eq : i = k := by
-            by_cases h' : i = k
-            · exact h'
-            · exfalso
-              have hmemR := dropped_mem_left P hi
-                (by rw [hpx]; exact (pivot_spec P.left _ i hi).2) hconf h'
-              exact Finset.disjoint_left.mp hdisj hi hmemR
-          subst hi_eq
-          apply Subtype.ext
-          rw [hdval, hpx]
-        | inr hright =>
-          obtain ⟨hadjR, heq⟩ := hright
-          obtain ⟨j, hj, hpx⟩ := exists_pivot_of_adj P.right _ _ hadjR
-          have hdval : (d : V₁ × V₂) = ((c : V₁ × V₂).1, (d : V₁ × V₂).2) := by
-            rw [heq]
-          have hconf : P.IsAlmostCompletelyLabeled k ((c : V₁ × V₂).1, (d : V₁ × V₂).2) := by
-            rw [← hdval]
-            exact d.2
-          exfalso
-          by_cases h' : j = k
-          · subst h'
-            exact hkR hj
-          · have hmemL := dropped_mem_right P hj
-              (by rw [hpx]; exact (pivot_spec P.right _ j hj).2) hconf h'
-            exact Finset.disjoint_right.mp hdisj hj hmemL
-      · intro hd
-        rw [Set.mem_singleton_iff] at hd
-        subst hd
-        rw [SimpleGraph.mem_neighborSet, adj_configGraph, SimpleGraph.boxProd_adj]
-        exact Or.inl ⟨(pivot_spec P.left (c : V₁ × V₂).1 k hkL).1, rfl⟩
+      · rintro (⟨i, hi, hik, hd⟩ | ⟨j, hj, hjk, -⟩)
+        · obtain rfl : i = k := hik.resolve_right (Finset.disjoint_left.mp hdisj hi)
+          exact Subtype.ext hd
+        · rcases hjk with rfl | hjL
+          · exact absurd hj hkR
+          · exact absurd hjL (Finset.disjoint_right.mp hdisj hj)
+      · rintro rfl
+        exact Or.inl ⟨k, hkL, Or.inl rfl, rfl⟩
     rw [← SimpleGraph.ncard_neighborSet, hset]
     exact Set.ncard_singleton _
   | inr hkR =>
@@ -394,51 +389,16 @@ private theorem degree_eq_one_of_isCompletelyLabeled {K V₁ V₂ : Type*} [Fint
         {⟨((c : V₁ × V₂).1, pivot P.right (c : V₁ × V₂).2 k hkR),
           pivot_config_right P c.2 k hkR (Or.inl rfl)⟩} := by
       ext d
+      rw [SimpleGraph.mem_neighborSet, adj_configGraph_iff_pivot, Set.mem_singleton_iff]
       constructor
-      · intro hd
-        have hadj : (P.left.graph □ P.right.graph).Adj (c : V₁ × V₂) (d : V₁ × V₂) :=
-          (adj_configGraph P k c d).mp hd
-        rw [SimpleGraph.boxProd_adj] at hadj
-        rw [Set.mem_singleton_iff]
-        cases hadj with
-        | inl hleft =>
-          obtain ⟨hadjL, heq⟩ := hleft
-          obtain ⟨i, hi, hpx⟩ := exists_pivot_of_adj P.left _ _ hadjL
-          have hdval : (d : V₁ × V₂) = ((d : V₁ × V₂).1, (c : V₁ × V₂).2) := by
-            rw [heq]
-          have hconf : P.IsAlmostCompletelyLabeled k ((d : V₁ × V₂).1, (c : V₁ × V₂).2) := by
-            rw [← hdval]
-            exact d.2
-          exfalso
-          by_cases h' : i = k
-          · subst h'
-            exact hkL hi
-          · have hmemR := dropped_mem_left P hi
-              (by rw [hpx]; exact (pivot_spec P.left _ i hi).2) hconf h'
-            exact Finset.disjoint_left.mp hdisj hi hmemR
-        | inr hright =>
-          obtain ⟨hadjR, heq⟩ := hright
-          obtain ⟨j, hj, hpx⟩ := exists_pivot_of_adj P.right _ _ hadjR
-          have hdval : (d : V₁ × V₂) = ((c : V₁ × V₂).1, (d : V₁ × V₂).2) := by
-            rw [heq]
-          have hconf : P.IsAlmostCompletelyLabeled k ((c : V₁ × V₂).1, (d : V₁ × V₂).2) := by
-            rw [← hdval]
-            exact d.2
-          have hj_eq : j = k := by
-            by_cases h' : j = k
-            · exact h'
-            · exfalso
-              have hmemL := dropped_mem_right P hj
-                (by rw [hpx]; exact (pivot_spec P.right _ j hj).2) hconf h'
-              exact Finset.disjoint_right.mp hdisj hj hmemL
-          subst hj_eq
-          apply Subtype.ext
-          rw [hdval, hpx]
-      · intro hd
-        rw [Set.mem_singleton_iff] at hd
-        subst hd
-        rw [SimpleGraph.mem_neighborSet, adj_configGraph, SimpleGraph.boxProd_adj]
-        exact Or.inr ⟨(pivot_spec P.right (c : V₁ × V₂).2 k hkR).1, rfl⟩
+      · rintro (⟨i, hi, hik, -⟩ | ⟨j, hj, hjk, hd⟩)
+        · rcases hik with rfl | hiR
+          · exact absurd hi hkL
+          · exact absurd hiR (Finset.disjoint_left.mp hdisj hi)
+        · obtain rfl : j = k := hjk.resolve_right (Finset.disjoint_right.mp hdisj hj)
+          exact Subtype.ext hd
+      · rintro rfl
+        exact Or.inr ⟨k, hkR, Or.inl rfl, rfl⟩
     rw [← SimpleGraph.ncard_neighborSet, hset]
     exact Set.ncard_singleton _
 
@@ -487,66 +447,31 @@ private theorem degree_eq_two_of_not_isCompletelyLabeled {K V₁ V₂ : Type*} [
         ⟨((c : V₁ × V₂).1, pivot P.right (c : V₁ × V₂).2 j₀ hjR),
           pivot_config_right P c.2 j₀ hjR (Or.inr hjL)⟩} := by
     ext d
+    rw [SimpleGraph.mem_neighborSet, adj_configGraph_iff_pivot, Set.mem_insert_iff,
+      Set.mem_singleton_iff]
     constructor
-    · intro hd
-      have hadj : (P.left.graph □ P.right.graph).Adj (c : V₁ × V₂) (d : V₁ × V₂) :=
-        (adj_configGraph P k c d).mp hd
-      rw [SimpleGraph.boxProd_adj] at hadj
-      rw [Set.mem_insert_iff, Set.mem_singleton_iff]
-      cases hadj with
-      | inl hleft =>
-        obtain ⟨hadjL, heq⟩ := hleft
-        obtain ⟨i, hi, hpx⟩ := exists_pivot_of_adj P.left _ _ hadjL
-        have hdval : (d : V₁ × V₂) = ((d : V₁ × V₂).1, (c : V₁ × V₂).2) := by
-          rw [heq]
-        have hconf : P.IsAlmostCompletelyLabeled k ((d : V₁ × V₂).1, (c : V₁ × V₂).2) := by
-          rw [← hdval]
-          exact d.2
-        have hi_eq : i = j₀ := by
-          have hik : i ≠ k := by
-            intro hcon
-            subst hcon
-            exact hkL hi
-          have hmemR := dropped_mem_left P hi
-            (by rw [hpx]; exact (pivot_spec P.left _ i hi).2) hconf hik
-          have hmemI : i ∈ P.left.label (c : V₁ × V₂).1 ∩ P.right.label (c : V₁ × V₂).2 :=
-            Finset.mem_inter.mpr ⟨hi, hmemR⟩
-          rw [hj₀] at hmemI
-          exact Finset.mem_singleton.mp hmemI
-        subst hi_eq
-        exact Or.inl (Subtype.ext (by rw [hdval, hpx]))
-      | inr hright =>
-        obtain ⟨hadjR, heq⟩ := hright
-        obtain ⟨j, hj, hpx⟩ := exists_pivot_of_adj P.right _ _ hadjR
-        have hdval : (d : V₁ × V₂) = ((c : V₁ × V₂).1, (d : V₁ × V₂).2) := by
-          rw [heq]
-        have hconf : P.IsAlmostCompletelyLabeled k ((c : V₁ × V₂).1, (d : V₁ × V₂).2) := by
-          rw [← hdval]
-          exact d.2
-        have hj_eq : j = j₀ := by
-          have hjk : j ≠ k := by
-            intro hcon
-            subst hcon
-            exact hkR hj
-          have hmemL := dropped_mem_right P hj
-            (by rw [hpx]; exact (pivot_spec P.right _ j hj).2) hconf hjk
-          have hmemI : j ∈ P.left.label (c : V₁ × V₂).1 ∩ P.right.label (c : V₁ × V₂).2 :=
-            Finset.mem_inter.mpr ⟨hmemL, hj⟩
-          rw [hj₀] at hmemI
-          exact Finset.mem_singleton.mp hmemI
-        subst hj_eq
-        exact Or.inr (Subtype.ext (by rw [hdval, hpx]))
-    · intro hd
-      rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hd
-      cases hd with
-      | inl h =>
-        subst h
-        rw [SimpleGraph.mem_neighborSet, adj_configGraph, SimpleGraph.boxProd_adj]
-        exact Or.inl ⟨(pivot_spec P.left (c : V₁ × V₂).1 j₀ hjL).1, rfl⟩
-      | inr h =>
-        subst h
-        rw [SimpleGraph.mem_neighborSet, adj_configGraph, SimpleGraph.boxProd_adj]
-        exact Or.inr ⟨(pivot_spec P.right (c : V₁ × V₂).2 j₀ hjR).1, rfl⟩
+    · rintro (⟨i, hi, hik, hd⟩ | ⟨j, hj, hjk, hd⟩)
+      · have hiR : i ∈ P.right.label (c : V₁ × V₂).2 := by
+          refine hik.resolve_left ?_
+          rintro rfl
+          exact hkL hi
+        have hmemI : i ∈ P.left.label (c : V₁ × V₂).1 ∩ P.right.label (c : V₁ × V₂).2 :=
+          Finset.mem_inter.mpr ⟨hi, hiR⟩
+        rw [hj₀, Finset.mem_singleton] at hmemI
+        subst hmemI
+        exact Or.inl (Subtype.ext hd)
+      · have hjL : j ∈ P.left.label (c : V₁ × V₂).1 := by
+          refine hjk.resolve_left ?_
+          rintro rfl
+          exact hkR hj
+        have hmemI : j ∈ P.left.label (c : V₁ × V₂).1 ∩ P.right.label (c : V₁ × V₂).2 :=
+          Finset.mem_inter.mpr ⟨hjL, hj⟩
+        rw [hj₀, Finset.mem_singleton] at hmemI
+        subst hmemI
+        exact Or.inr (Subtype.ext hd)
+    · rintro (rfl | rfl)
+      · exact Or.inl ⟨j₀, hjL, Or.inr hjR, rfl⟩
+      · exact Or.inr ⟨j₀, hjR, Or.inr hjL, rfl⟩
   rw [← SimpleGraph.ncard_neighborSet, hset]
   exact Set.ncard_pair hne
 
