@@ -1,8 +1,8 @@
-# Synchronizability of weighted automata over ℕ is undecidable
+# Iván's claim that synchronizability of weighted automata over ℕ is undecidable
 
-No algorithm decides, given finitely many square matrices over the natural numbers, whether some nonempty product of them has exactly one nonzero column with all entries of that column equal. The same holds over every semiring in which $1$ has infinite additive order.
+S. Iván claims that no algorithm decides, given finitely many square matrices over the natural numbers, whether some nonempty product of them has exactly one nonzero column with all entries of that column equal, and that the same holds over every semiring in which $1$ has infinite additive order. The proof given there is incomplete (see the Expansion).
 
-**Theorem.** The problem $\mathbb{N}$-$\mathbf{Sync}$, which asks, given $n > 0$ and a finite set $\mathcal{M}$ of $n \times n$ matrices over the semiring $(\mathbb{N}, +, \cdot, 0, 1)$, whether $\mathcal{M}$ is [synchronizable](synchronizing-matrices-over-a-semiring.md), is undecidable. Consequently, if $\mathbb{N}$ embeds into a semiring $\mathbb{K}$, that is, if $1$ has infinite order in $(K, +, 0)$, then $\mathbb{K}$-$\mathbf{Sync}$ is undecidable.
+**Claim.** Iván (arXiv:1403.5729v3, Theorem 2) claims that the problem $\mathbb{N}$-$\mathbf{Sync}$, which asks, given $n > 0$ and a finite set $\mathcal{M}$ of $n \times n$ matrices over the semiring $(\mathbb{N}, +, \cdot, 0, 1)$, whether $\mathcal{M}$ is [synchronizable](synchronizing-matrices-over-a-semiring.md), is undecidable, and consequently that, if $\mathbb{N}$ embeds into a semiring $\mathbb{K}$, that is, if $1$ has infinite order in $(K, +, 0)$, then $\mathbb{K}$-$\mathbf{Sync}$ is undecidable. The proof given there is incomplete (see the Expansion).
 
 By contrast, location synchronizability over $\mathbb{N}$ is in $\mathbf{PSPACE}$, because $\mathbb{N}$ is a positive semiring. Over $\mathbb{Z}$ both synchronizability problems are undecidable, by a reduction from the mortality problem for integer matrices (Proposition 6 of the source).
 

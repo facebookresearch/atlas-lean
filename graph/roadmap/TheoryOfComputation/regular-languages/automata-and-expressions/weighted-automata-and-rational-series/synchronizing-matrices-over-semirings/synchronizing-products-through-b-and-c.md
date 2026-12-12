@@ -1,6 +1,6 @@
 # A synchronizable set of the six-by-six matrices has a synchronizing product beginning with B and ending with C
 
-If the six-by-six matrices of a fixed-first-pair instance generate a synchronizing matrix at all, then they generate one of the form $B A_{i_2} \cdots A_{i_t} C$: it begins with $B$, continues with diagonal matrices only, and ends with its only factor $C$.
+If the six-by-six matrices of a fixed-first-pair instance generate a synchronizing matrix at all, then they generate one of the form $B A_{i_2} \cdots A_{i_t} C$: it begins with $B$, continues with matrices $A_i$ only, which are block-diagonal with lower-triangular blocks, and ends with its only factor $C$.
 
 **Theorem.** Let $P = ((u_1, v_1), \dots, (u_k, v_k))$ be a list of $k \ge 1$ dominoes over $\{0, 1\}$ with nonempty words, and let $\mathcal{M}_P = \{A_1, \dots, A_k, B, C\}$ be its set of $6 \times 6$ matrices over $\mathbb{N}$, as in [the six-by-six matrices of a fixed-first-pair instance](six-by-six-matrices-of-a-fixed-first-pair-instance.md). If $\mathcal{M}_P$ is [synchronizable](synchronizing-matrices-over-a-semiring.md), that is, some nonempty product of its members is synchronizing, then there are $t \ge 1$ and indices $i_2, \dots, i_t \in \{1, \dots, k\}$ such that
 

@@ -1,6 +1,6 @@
 # The ternary word matrices multiply like the words
 
-The $2 \times 2$ matrices that record the length of a binary word and its ternary value multiply as the words concatenate, so products of the diagonal matrices of a correspondence instance accumulate the words of the chosen pairs.
+The $2 \times 2$ matrices that record the length of a binary word and its ternary value multiply as the words concatenate, so products of the matrices of a correspondence instance, which are block-diagonal with lower-triangular blocks, accumulate the words of the chosen pairs.
 
 **Theorem.** Let $\mathrm{int}$, $M$ and, for a list $P = ((u_1, v_1), \dots, (u_k, v_k))$ of dominoes over $\{0, 1\}$ with nonempty words, the matrices $A_1, \dots, A_k$ be as in [the six-by-six matrices of a fixed-first-pair instance](six-by-six-matrices-of-a-fixed-first-pair-instance.md). For all words $u, v$ over $\{0, 1\}$,
 
