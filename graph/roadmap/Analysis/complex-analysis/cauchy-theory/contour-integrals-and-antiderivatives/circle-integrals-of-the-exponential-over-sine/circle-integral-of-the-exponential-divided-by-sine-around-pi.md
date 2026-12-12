@@ -16,15 +16,14 @@ Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)
 ## Proof depends on
 
 - [Laurent coefficients from a log-modulus fibre](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md): use the one-variable coefficient of degree $-1$ on the unit circle in $w=z-\pi$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivatives evaluated in the Taylor expansion of Example 8.1.7 all have value $e^\pi$ at its center.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivatives in the Taylor expansion at $\pi$ all have value $e^\pi$ at its center.
 
 ## Expansion
 
-Attach the exponential Taylor expansion at $\pi$, the Laurent expansion of reciprocal sine at zero, and the sine shift by $\pi$ used in Example 8.3.10 (§8.1, Example 8.1.7, pp. 122–123; §8.3, Examples 8.3.4 and 8.3.10, pp. 129 and 132).
+Attach the exponential Taylor expansion at $\pi$, the Laurent expansion of reciprocal sine at zero, and the sine shift by $\pi$. Lebl’s Theorem 4.4.2 gives the circle integral formula for a Laurent coefficient, but not the coefficient of $(z-\pi)^{-1}$ for $\exp(z)/\sin(z)$. An independent source for the evaluation on $|z-\pi|=1$ is still needed.
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/complex.html), edition 1.6 (August 2025), [§8.3, Example 8.3.10, printed p. 132](https://matthbeck.github.io/papers/complex.pdf#page=142).
-- The same text, [§4.4, p. 71](https://matthbeck.github.io/papers/complex.pdf#page=81), fixes the counterclockwise orientation of the circles; [§4.1, Definition 4.1.1, p. 60](https://matthbeck.github.io/papers/complex.pdf#page=70) gives the path integral.
-- The same text, [§8.1, Example 8.1.7, pp. 122–123](https://matthbeck.github.io/papers/complex.pdf#page=132) and [§8.3, Example 8.3.10, p. 132](https://matthbeck.github.io/papers/complex.pdf#page=142), expands the factors about $\pi$.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.1, Definition 4.1.1, p. 60; §4.4, p. 71; §8.1, Example 8.1.7, pp. 122–123; §8.3, Examples 8.3.4 and 8.3.10, pp. 129 and 132.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), version 1.10, §1.2.1, p. 15 (sine in terms of exponentials and the exponential addition law); Proposition 2.4.6, pp. 48–49 (exponential series at zero and derivative); Definition 3.1.3, p. 53, and Remark 3.1.6, p. 56 (path integral and counterclockwise circle parametrization); Theorem 4.4.2, p. 104 (circle integral formula for Laurent coefficients).
 - Pinned Mathlib references: [Complex exponential](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62 "Complex.exp"), [Complex sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L28 "Complex.sin"), [Circle integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/CircleIntegral.lean#L433 "circleIntegral"), [Sine shifted by π](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L1072 "Complex.sin_sub_pi").
