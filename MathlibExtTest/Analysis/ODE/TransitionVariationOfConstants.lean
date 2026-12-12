@@ -11,12 +11,14 @@ module
 import MathlibExt.Analysis.ODE.TransitionVariationOfConstants
 
 open ControlTheory MathlibExt.Analysis.ODE.TimeVaryingVariationOfConstants
+open scoped Matrix.Norms.Operator
 
 namespace MathlibExtTest.Analysis.ODE.TransitionVariationOfConstants
 
 private theorem hX (t : ℝ) :
     HasDerivAt (fun _ : ℝ => (1 : Matrix (Fin 2) (Fin 2) ℝ)) (0 * 1) t := by
-  simpa using hasDerivAt_const t (1 : Matrix (Fin 2) (Fin 2) ℝ)
+  rw [zero_mul]
+  exact hasDerivAt_const t _
 
 private theorem hXdet (t : ℝ) : IsUnit ((fun _ : ℝ => (1 : Matrix (Fin 2) (Fin 2) ℝ)) t).det := by
   simp
