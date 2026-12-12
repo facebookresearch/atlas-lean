@@ -54,6 +54,18 @@ private lemma mvExactNegG {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z)
     (by simp [S, T]) (by simp [S, T, mvNegIso])
   exact ShortComplex.exact_of_iso e h
 
+/-- For an exact theory valued in an abelian category and a pair map `f : P ⟶ Q`
+such that `(E.Hₚ n).map f` is an isomorphism, the composite
+`(toRelative n Q ≫ inv ((E.Hₚ n).map f)) ≫ (boundary n P ≫ (E.H (n - 1)).map f.snd)`
+vanishes. -/
+private lemma mvToRelative_inv_comp_boundary_map
+    (E : HomologyTheoryData.{w} C) [E.IsExact] (n : ℤ) {P Q : TopPair.{w}}
+    (f : P ⟶ Q) [IsIso ((E.Hₚ n).map f)] :
+    (E.toRelative n Q ≫ inv ((E.Hₚ n).map f)) ≫
+      (E.boundary n P ≫ (E.H (n - 1)).map (TopPair.Hom.snd f)) = 0 := by
+  rw [Category.assoc, (IsIso.inv_comp_eq _).2 (E.boundary_naturality n f).symm,
+    IsExact.toRelative_comp_boundary E n Q]
+
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def mayerVietorisExactBraid
     (E : HomologyTheoryData.{w} C) [E.IsExact] [E.IsExcisive]
@@ -69,6 +81,12 @@ private noncomputable def mayerVietorisExactBraid
   letI : IsIso eD :=
     HomologyTheoryData.IsExcisive.isIso_map_excision
       (k - 1) U.X U.left U.right U.interior_cover
+  let subspaceToRelative := ShortComplex.mk (E.subspaceMap (k - 1) tgt)
+    (E.toRelative (k - 1) tgt)
+    (IsExact.subspaceMap_comp_toRelative E (k - 1) tgt)
+  let zero_xR_rA :
+      E.subspaceMap (k - 1) tgt ≫ (E.toRelative (k - 1) tgt ≫ inv eD) = 0 := by
+    simpa only [zero_comp] using subspaceToRelative.zero_assoc (inv eD)
   refine
     { A := (E.Hₚ k).obj tgt
       X := (E.H (k - 1)).obj tgt.snd
@@ -110,32 +128,8 @@ private noncomputable def mayerVietorisExactBraid
       z_ax_xR := IsExact.boundary_comp_subspaceMap E k tgt
       z_bA_aP₁ := IsExact.toRelative_comp_boundary E (k - 1) src
       z_qB_bX := by simp
-      z_xR_rA := by
-        calc
-          E.subspaceMap (k - 1) tgt ≫
-                (E.toRelative (k - 1) tgt ≫ inv eD) =
-              (E.subspaceMap (k - 1) tgt ≫
-                E.toRelative (k - 1) tgt) ≫ inv eD := by
-                  rw [Category.assoc]
-          _ = 0 := by
-            rw [IsExact.subspaceMap_comp_toRelative E (k - 1) tgt,
-              zero_comp]
-      z_rA_aX := by
-        have hn := (E.δ (k - 1) ((k - 1) - 1)).naturality h
-        change eD ≫ E.boundary (k - 1) tgt =
-          E.boundary (k - 1) src ≫
-            (E.H ((k - 1) - 1)).map (TopPair.Hom.snd h) at hn
-        calc
-          (E.toRelative (k - 1) tgt ≫ inv eD) ≫
-                (E.boundary (k - 1) src ≫
-                  (E.H ((k - 1) - 1)).map (TopPair.Hom.snd h)) =
-              E.toRelative (k - 1) tgt ≫
-                (inv eD ≫ (eD ≫ E.boundary (k - 1) tgt)) := by
-                  rw [← hn]
-                  simp only [Category.assoc]
-          _ = 0 := by
-            rw [IsIso.inv_hom_id_assoc,
-              IsExact.toRelative_comp_boundary E (k - 1) tgt]
+      z_xR_rA := zero_xR_rA
+      z_rA_aX := mvToRelative_inv_comp_boundary_map E (k - 1) h
       z_aP₁_pB₂ := by
         rw [Preadditive.comp_neg,
           IsExact.boundary_comp_subspaceMap E (k - 1) src, neg_zero]
@@ -153,46 +147,26 @@ private noncomputable def mayerVietorisExactBraid
         apply (ShortComplex.exact_iff_epi _ rfl).2
         infer_instance
       hXAR := by
-        let S := ShortComplex.mk (E.subspaceMap (k - 1) tgt)
-          (E.toRelative (k - 1) tgt)
-          (IsExact.subspaceMap_comp_toRelative E (k - 1) tgt)
         let T := ShortComplex.mk (E.subspaceMap (k - 1) tgt)
-          (E.toRelative (k - 1) tgt ≫ inv eD)
-          (by rw [← Category.assoc,
-            IsExact.subspaceMap_comp_toRelative E (k - 1) tgt, zero_comp])
-        let e : S ≅ T := ShortComplex.isoMk (Iso.refl _) (Iso.refl _)
-          (asIso eD).symm (by simp [S, T]) (by simp [S, T])
+          (E.toRelative (k - 1) tgt ≫ inv eD) zero_xR_rA
+        let e : subspaceToRelative ≅ T := ShortComplex.isoMk (Iso.refl _)
+          (Iso.refl _) (asIso eD).symm (by simp [subspaceToRelative, T])
+          (by simp [subspaceToRelative, T])
         exact ShortComplex.exact_of_iso e
           (IsExact.exact_subspaceMap_toRelative E (k - 1) tgt)
       hXAA := by
-        have hn := (E.δ (k - 1) ((k - 1) - 1)).naturality h
-        change eD ≫ E.boundary (k - 1) tgt =
-          E.boundary (k - 1) src ≫
-            (E.H ((k - 1) - 1)).map (TopPair.Hom.snd h) at hn
         let S := ShortComplex.mk (E.toRelative (k - 1) tgt)
           (E.boundary (k - 1) tgt)
           (IsExact.toRelative_comp_boundary E (k - 1) tgt)
         let T := ShortComplex.mk (E.toRelative (k - 1) tgt ≫ inv eD)
           (E.boundary (k - 1) src ≫
             (E.H ((k - 1) - 1)).map (TopPair.Hom.snd h))
-          (by
-            calc
-              (E.toRelative (k - 1) tgt ≫ inv eD) ≫
-                    (E.boundary (k - 1) src ≫
-                      (E.H ((k - 1) - 1)).map (TopPair.Hom.snd h)) =
-                  E.toRelative (k - 1) tgt ≫
-                    (inv eD ≫ (eD ≫ E.boundary (k - 1) tgt)) := by
-                      rw [← hn]
-                      simp only [Category.assoc]
-              _ = 0 := by
-                rw [IsIso.inv_hom_id_assoc,
-                  IsExact.toRelative_comp_boundary E (k - 1) tgt])
+          (mvToRelative_inv_comp_boundary_map E (k - 1) h)
         let e : S ≅ T := ShortComplex.isoMk (Iso.refl _) (asIso eD).symm
           (Iso.refl _) (by simp [S, T]) (by
             dsimp [S, T]
-            simpa only [Category.assoc, IsIso.inv_hom_id_assoc,
-              Category.comp_id] using
-              congrArg (fun q => inv eD ≫ q) hn.symm)
+            simpa only [Category.comp_id] using
+              (IsIso.inv_comp_eq eD).2 (E.boundary_naturality (k - 1) h).symm)
         exact ShortComplex.exact_of_iso e
           (IsExact.exact_toRelative_boundary E (k - 1) tgt)
       hABP₁ := by
@@ -204,9 +178,7 @@ private noncomputable def mayerVietorisExactBraid
         apply (ShortComplex.exact_iff_mono _ rfl).2
         infer_instance
       comm_aP := by
-        have hn := (E.δ k (k - 1)).naturality h
-        change eK ≫ E.boundary k tgt =
-          E.boundary k src ≫ (E.H (k - 1)).map (TopPair.Hom.snd h) at hn
+        have hn := E.boundary_naturality k h
         apply biprod.hom_ext
         · simp only [Category.assoc, biprod.lift_fst, biprod.inl_fst,
             Category.comp_id]
@@ -224,8 +196,7 @@ private noncomputable def mayerVietorisExactBraid
           E.toRelative (k - 1) src ≫ eD at hn
         apply biprod.hom_ext'
         · simp only [biprod.inl_desc_assoc, biprod.inl_snd_assoc, zero_comp]
-          rw [← Category.assoc,
-            IsExact.subspaceMap_comp_toRelative E (k - 1) tgt, zero_comp]
+          exact zero_xR_rA
         · simp only [biprod.inr_desc_assoc, biprod.inr_snd_assoc]
           rw [← Category.assoc, hn, Category.assoc,
             IsIso.hom_inv_id, Category.comp_id]

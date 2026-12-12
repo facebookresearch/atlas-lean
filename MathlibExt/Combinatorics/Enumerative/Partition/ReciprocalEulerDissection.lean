@@ -12,7 +12,7 @@ public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
-import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -198,11 +198,11 @@ open UpperHalfPlane Function
 
 local notation "𝕢" => Periodic.qParam 1
 
-/-- A complex function represented by an integer power series on the punctured unit disk. -/
-private def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
+-- A complex function represented by an integer power series on the punctured unit disk.
+public def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
   ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
 
-private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
+public lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g) :
     Represents (F * G) (fun q ↦ f q * g q) := by
   intro τ
@@ -213,29 +213,29 @@ private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
       (by simpa [coeff_map, ι, Represents] using hf)
       (by simpa [coeff_map, ι, Represents] using hg) τ
 
-private lemma Represents.add {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
+public lemma Represents.add {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g) :
     Represents (F + G) (fun q ↦ f q + g q) := by
   intro τ
   simpa [add_mul] using (hf τ).add (hg τ)
 
-private lemma represents_const (c : ℤ) : Represents (C c) (fun _ ↦ (c : ℂ)) := by
+public lemma represents_const (c : ℤ) : Represents (C c) (fun _ ↦ (c : ℂ)) := by
   intro τ
   refine (hasSum_ite_eq (0 : ℕ) (c : ℂ)).congr_fun fun n ↦ ?_
   rw [coeff_C]
   split_ifs with h <;> simp_all
 
-private lemma represents_X : Represents X id := by
+public lemma represents_X : Represents X id := by
   intro τ
   simpa +contextual [coeff_X, apply_ite, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
 
-private lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents F f) (n : ℕ) :
+public lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents F f) (n : ℕ) :
     Represents (F ^ n) (fun q ↦ f q ^ n) := by
   induction n with
   | zero => simpa using represents_const 1
   | succ n ih => simpa only [pow_succ] using ih.mul hf
 
-private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
+public lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
     Represents (qEulerProduct k) (fun q ↦ eulerFunction (q ^ k)) := by
   rw [qEulerProduct_eq_expand k hk]
   intro τ
@@ -256,7 +256,7 @@ private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
     have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
     simp [coeff_expand_of_not_dvd _ _ _ hd]
 
-private lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
+public lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g)
     (heq : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → f q = g q) : F = G := by
   have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by

@@ -19,7 +19,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.Homotopy.Equiv
-public import WantedExt.Analysis.SeveralComplexVariablesShared
+public import MathlibExt.Analysis.SeveralComplexVariablesShared
 
 @[expose] public section
 

@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 For every `ℓ ≥ 1`, for all sufficiently large `n`, every threshold-sized
 `A ⊆ {1, …, n}` has `G(A)` containing a complete tripartite graph with
 part sizes `(1, ℓ, ℓ)`.
+UnsolvedMath record `EP-883`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.ErdosProblem883Question2Wanted
