@@ -282,7 +282,9 @@ homomorphism with connected domain and $K$ is abelian, then $H$ is abelian too.
 
 Source: S. A. Grigorian and R. N. Gumerov, [*On the structure of finite-sheeted
 coverings of compact connected groups*](https://arxiv.org/pdf/math/0403329v1), §3,
-p. 12, classical covering group theorem; here applied to the given group law. -/
+p. 12, classical covering group theorem, for a path-connected cover of a connected,
+locally path-connected group. The version for a preconnected domain with no local
+hypotheses, applied to the given group law, is derived here. -/
 theorem commutative_of_base [IsMulCommutative K] : IsMulCommutative H := by
   apply isMulCommutative_iff.mpr; intro a b
   have h := hP.eq_of_comp_eq (g₁ := fun z : H × H ↦ z.1 * z.2) (g₂ := fun z ↦ z.2 * z.1)
