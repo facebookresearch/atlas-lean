@@ -24,11 +24,9 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import CSLibExt.Complexity.NPComplete.CliqueBOneVPGDefs
 
 @[expose] public section
 
@@ -66,70 +64,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev CliqueBOneVPGInstance := ℕ × List (ℕ × ℕ) × ℕ
+/-- **CLIQUE on `B₁-VPG` graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cliqueBOneVPG_mem_NP :
+    cliqueBOneVPGDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : CliqueBOneVPGInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+/-- **SAT reduces to CLIQUE on `B₁-VPG` graphs.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- A grid path with at most one bend, given by its endpoints `a`, `b` and its corner `c`
-(legs `a`-`c` and `c`-`b`). -/
-abbrev BendPath := (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)
-
-/-- The grid points between `p` and `q` in both coordinates; for an axis-parallel leg from `p`
-to `q`, the lattice points of the leg. -/
-def legPoints (p q : ℕ × ℕ) : Set (ℕ × ℕ) :=
-  {r | min p.1 q.1 ≤ r.1 ∧ r.1 ≤ max p.1 q.1 ∧ min p.2 q.2 ≤ r.2 ∧ r.2 ≤ max p.2 q.2}
-
-/-- The grid points of a path: those of its two legs. -/
-def pathPoints (P : BendPath) : Set (ℕ × ℕ) :=
-  legPoints P.1 P.2.1 ∪ legPoints P.2.1 P.2.2
-
-/-- Both legs of the path are horizontal or vertical. -/
-def IsBendPath (P : BendPath) : Prop :=
-  (P.1.1 = P.2.1.1 ∨ P.1.2 = P.2.1.2) ∧ (P.2.1.1 = P.2.2.1 ∨ P.2.1.2 = P.2.2.2)
-
-/-- `G` is a `B₁-VPG` graph: there are grid paths with at most one bend, one per vertex and
-pairwise distinct as point sets, such that two distinct vertices are adjacent exactly when their
-paths share a grid point. -/
-def IsBOneVPG {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ P : Fin n → BendPath, (∀ v, IsBendPath (P v)) ∧ Function.Injective (fun v => pathPoints (P v)) ∧
-    ∀ u v, u ≠ v → (G.Adj u v ↔ (pathPoints (P u) ∩ pathPoints (P v)).Nonempty)
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), `0 < K ≤ n`, and the
-graph is a `B₁-VPG` graph. -/
-def WellFormed (i : CliqueBOneVPGInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ IsBOneVPG (Graph i)
-
-/-- The graph has a clique of size `K` or more. -/
-def CliqueBOneVPGFeasible (i : CliqueBOneVPGInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), i.2.2 ≤ S.card ∧ (Graph i).IsClique (S : Set (Fin i.1))
-
-open Classical in
-/-- CLIQUE on `B₁-VPG` graphs as a decision problem over bitstrings. -/
-noncomputable def cliqueBOneVPGDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := CliqueBOneVPGInstance) x with
-  | some i => decide (WellFormed i ∧ CliqueBOneVPGFeasible i)
-  | none => false
-
-/-- **CLIQUE on `B₁-VPG` graphs is NP-complete.** Source: Middendorf and Pfeiffer (1992), as
-recorded by Felsner, Knauer, Mertzios and Ueckerdt (2016); Asinowski et al. (2012) (the class);
-Garey and Johnson (1979), [GT19]. -/
-public theorem_wanted cliqueBOneVPG_npComplete :
-    cliqueBOneVPGDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueBOneVPGDec
+For the underlying NP-hardness result: Middendorf and Pfeiffer (1992), as recorded by Felsner,
+Knauer, Mertzios and Ueckerdt (2016); Asinowski et al. (2012) (the class); Garey and Johnson
+(1979), [GT19]. -/
+public theorem_wanted satDec_polyManyOneRed_cliqueBOneVPG :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueBOneVPGDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueBOneVPG

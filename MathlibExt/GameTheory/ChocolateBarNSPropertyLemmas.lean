@@ -1,0 +1,90 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Order.Lattice.Nat
+public import MathlibExt.Data.Nat.DyadicBlock
+public import MathlibExt.GameTheory.ChocolateBarFloorQuotient
+public import MathlibExt.GameTheory.ChocolateBarNSProperty
+public import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtXor
+public import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtFoldlXor
+public import MathlibExt.GameTheory.ChocolateBarNSPropertyImageXorEq
+public import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtXorXor
+public import MathlibExt.GameTheory.ChocolateBarNSPropertyImageXorXorEq
+public import MathlibExt.GameTheory.ChocolateBarNSPropertyGrundy
+public import MathlibExt.GameTheory.NimPassIndicator
+public import MathlibExt.GameTheory.NimPassGrundy
+
+/-! # The NS property of chocolate-bar games (Miyadera, Manabe, Singh)
+
+Arithmetic lemmas on the `NS` property and nim-sums from R. Miyadera, H. Manabe and
+A. Singh, *Generalizations of Two-Dimensional and Three-Dimensional Chocolate Bar Games*,
+INTEGERS 25 (2025), Article G3. The definition of the `NS` property is taken from the
+arXiv version (arXiv:2207.09134v1, Section 2); nim-sum `⊕` is `Nat.xor` (`^^^`) and
+`Z≥0` is `ℕ`.
+
+The game theorems use the published move sets: `chocolateBarGrundy` is the Grundy number of the
+bar `CB(f₁, …, f_s, x₁, …, x_s, z)` of Definitions 2, 9, 10 and Section 4 (the column at width
+`w` has extent `min (f t w) (x t) + 1` along axis `t`), and `heightChocolateBarGrundy` is the
+Grundy number of the bar `CB(F, x₁, …, x_s, y)` of Definitions 13, 15 and 17 (the column at
+`(u₁, …, u_s)` has height `min (F u) y + 1`). Both are defined on all coordinate tuples by the
+mex recursion over the paper's move sets; the theorems quantify over the actual bars, i.e. the
+positions with `x t ≤ f t z`, respectively `y ≤ F x`, a set closed under moves. A P-position is
+a position of Grundy number `0` (Theorem 1 (i), the classical Sprague-Grundy theorem).
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **The single bitter square has Grundy number zero.** For all functions
+$f_1, \dots, f_s : \mathbb{N} \to \mathbb{N}$, the chocolate bar
+$\mathrm{CB}(f_1, \dots, f_s, 0, \dots, 0, 0)$, whose coordinates and width are all $0$, has
+Grundy number $0$: it is a single bitter square and has no move.
+
+Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
+Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
+Article G3, Definitions 9 and 10. -/
+public theorem chocolateBarGrundy_zero {s : ℕ} (f : Fin s → ℕ → ℕ) :
+    chocolateBarGrundy f (fun _ ↦ 0) 0 = 0 := by
+  rw [chocolateBarGrundy_eq]
+  exact Nat.sInf_eq_zero.mpr (Or.inl ⟨fun _ u hu ↦ absurd hu (Nat.not_lt_zero u),
+    fun w hw ↦ absurd hw (Nat.not_lt_zero w)⟩)
+
+/-- **The single bitter cube has Grundy number zero.** For every $s \in \mathbb{N}$ and every
+$F : \mathbb{N}^s \to \mathbb{N}$, the chocolate bar $\mathrm{CB}(F, 0, \dots, 0, 0)$ has no move,
+so its Grundy number is $0$.
+
+Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
+Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
+Article G3, Definition 17. -/
+public theorem heightChocolateBarGrundy_zero {s : ℕ} (F : (Fin s → ℕ) → ℕ) :
+    heightChocolateBarGrundy F (fun _ ↦ 0) 0 = 0 := by
+  rw [heightChocolateBarGrundy_eq]
+  exact Nat.sInf_eq_zero.mpr (Or.inl ⟨fun _ u hu ↦ absurd hu (Nat.not_lt_zero u),
+    fun v hv ↦ absurd hv (Nat.not_lt_zero v)⟩)
+
+/-- **The pass is unavailable from the empty position.** Let $s \in \mathbb{N}$ and
+$m \in \mathbb{N}^s$ with $m_i > 0$ for every $i < s$. Then the pass indicator of $m$ takes the
+value $0$ at the zero tuple $(0, \dots, 0)$.
+
+Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
+Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
+Article G3, Lemma 10 (the function `F`). -/
+public theorem nimPassIndicator_zero {s : ℕ} {m : Fin s → ℕ} (hm : ∀ i, 0 < m i) :
+    nimPassIndicator m (fun _ ↦ 0) = 0 := by
+  rw [nimPassIndicator, ite_eq_right_iff]
+  rintro ⟨j, hj⟩
+  exact absurd hj (Nat.not_le.mpr (hm j))
+
+end
+
+end MetaMathlibExt

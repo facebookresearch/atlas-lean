@@ -1,0 +1,13 @@
+# Tight-binding lattice models
+
+Periodic honeycomb and kagome one-particle operators, their band eigenvalues and local Dirac behavior, with the lattice and boundary conventions stated by each model.
+
+- [Honeycomb Bravais](honeycomb-bravais.md)
+- [Honeycomb Bond](honeycomb-bond.md)
+- [Honeycomb Sites](honeycomb-sites.md)
+- [Honeycomb Graph](honeycomb-graph.md)
+- [Honeycomb nearest-neighbour tight-binding model](honeycomb-nearest-neighbour-tight-binding-model.md)
+- [Honeycomb tight-binding bands](honeycomb-tight-binding-bands.md)
+- [Dirac points of the honeycomb lattice](dirac-points-of-the-honeycomb-lattice.md)
+- [Kagome nearest-neighbour tight-binding model](kagome-nearest-neighbour-tight-binding-model.md)
+- [Kagome flat band](kagome-flat-band.md)
