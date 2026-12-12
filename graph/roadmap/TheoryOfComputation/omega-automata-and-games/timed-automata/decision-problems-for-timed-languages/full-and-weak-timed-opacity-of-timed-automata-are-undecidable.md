@@ -17,11 +17,12 @@ For one-clock timed automata without $\varepsilon$-transitions both problems are
 
 ## Proof depends on
 
-None.
+- [Universality of timed automata with two clocks or a single location is undecidable](universality-with-two-clocks-or-a-single-location.md)
+- [Universality of one-clock timed automata with silent transitions or Büchi acceptance is undecidable](universality-of-one-clock-timed-automata-with-si.md)
 
-## Expansion
+## Proof sketch
 
-All cases reduce universality of timed automata, whether a timed automaton accepts every finite timed word, which is undecidable for one-action automata (Ouaknine and Worrell), for one-clock automata with $\varepsilon$-transitions (Abdulla, Deneux, Ouaknine, Quaas and Worrell) and for automata with two or more clocks. For a one-action automaton $\mathcal A$, build $\mathcal B$ with a new initial location left urgently by two $a$-transitions: one enters a private location and then $\mathcal A$; the other reaches, after a second urgent $a$, a public location from which every timed word over $\{a\}$ can be read; both branches end with a final $a$. Then $\mathrm{Tr}_{\mathrm{priv}}(\mathcal B)$ encodes $\mathrm{Tr}(\mathcal A)$ and $\mathrm{Tr}_{\mathrm{pub}}(\mathcal B)$ encodes all timed words, so $\mathcal B$ is fully opaque iff $\mathcal A$ is universal. Full and weak opacity are inter-reducible (Theorem 4.5), by swapping the roles of private and public runs in a copy of the automaton. A good expansion adds and links pages for the undecidability of universality over finite timed words for one-action timed automata, for one-clock timed automata with $\varepsilon$-transitions and for timed automata with two clocks (Ouaknine and Worrell; Abdulla, Deneux, Ouaknine, Quaas and Worrell).
+All cases reduce universality of timed automata, whether a timed automaton accepts every finite timed word, which is undecidable for one-action automata (Ouaknine and Worrell), for one-clock automata with $\varepsilon$-transitions (Abdulla, Deneux, Ouaknine, Quaas and Worrell) and for automata with two or more clocks. For a one-action automaton $\mathcal A$, build $\mathcal B$ with a new initial location left urgently by two $a$-transitions: one enters a private location and then $\mathcal A$; the other reaches, after a second urgent $a$, a public location from which every timed word over $\{a\}$ can be read; both branches end with a final $a$. Then $\mathrm{Tr}_{\mathrm{priv}}(\mathcal B)$ encodes $\mathrm{Tr}(\mathcal A)$ and $\mathrm{Tr}_{\mathrm{pub}}(\mathcal B)$ encodes all timed words, so $\mathcal B$ is fully opaque iff $\mathcal A$ is universal. Full and weak opacity are inter-reducible (Theorem 4.5), by swapping the roles of private and public runs in a copy of the automaton.
 
 ## Sources
 
