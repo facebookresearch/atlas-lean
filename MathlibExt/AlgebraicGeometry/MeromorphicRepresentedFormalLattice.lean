@@ -41,7 +41,7 @@ open MeromorphicTorsorCompletion MeromorphicPeriodPositionMaps AlgebraicGroupPoi
 open MathlibExt.LinearAlgebra.LocalizedLattices
 open scoped TensorProduct
 
-private theorem chartNoetherian (p : ℕ) [Fact p.Prime] (P : TatePair p)
+private theorem chartNoetherian (p : ℕ) (P : TatePair p)
     (hP : IsStronglyNoetherian p P) : IsNoetherianRing P.ring := by
   obtain ⟨S, hS, hN⟩ := hP 0
   let := hN
@@ -51,7 +51,7 @@ private theorem chartNoetherian (p : ℕ) [Fact p.Prime] (P : TatePair p)
   · simp [Filter.cofinite_eq_bot]
   · exact MvPowerSeries.constantCoeff_C (σ := Fin 0) a
 
-private theorem formalInclusion_injective (p : ℕ) [Fact p.Prime] (E : Type) [Field E]
+private theorem formalInclusion_injective (p : ℕ) (E : Type) [Field E]
     {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d) (Q : PoleChart p E d U)
     (hQ : IsStronglyNoetherian p (wholePoleChart p E d U Q).pair) :
     Function.Injective (algebraMap (FormalRing p E d U Q) (GenericRing p E d U Q)) := by
@@ -157,9 +157,10 @@ lattice $\widehat{\mathcal{O}}^n$ under the matrix of $\rho$ at the framed eleme
 lattice (finite projective, of full rank $n$ and bounded) in $\widehat{\mathcal{O}}[1/t]^n$, where
 $\widehat{\mathcal{O}}$ is the completion of the chart's coefficient ring along the divisor and $t$
 its formal parameter. -/
-public def representedFormalLattice (p : ℕ) [Fact p.Prime]
+public def representedFormalLattice (p : ℕ) [_hp : Fact p.Prime]
     (E : Type) [Field E] (G : Over (Spec (.of E))) [GrpObj G]
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E)) G]
+    -- Keep primality and reductivity to match the MeromorphicPeriodPositionsWanted signature.
+    [_hRed : ReductiveGroupSchemeModels.IsReductive (Spec (.of E)) G]
     (H : ∀ W : ESpace p E, GroupDescent p E G W)
     (P : PullbackPreservation p E G H)
     {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
