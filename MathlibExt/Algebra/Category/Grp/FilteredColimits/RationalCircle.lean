@@ -12,6 +12,8 @@ public import Mathlib.Algebra.Category.Grp.Colimits
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.Topology.Instances.AddCircle.Defs
 import Mathlib.Algebra.Category.Grp.FilteredColimits
+import MathlibExt.GroupTheory.FiniteAbelian.RatCircleDual
+import Mathlib.GroupTheory.Exponent
 import Mathlib.CategoryTheory.CofilteredSystem
 import Mathlib.CategoryTheory.Limits.Creates
 
@@ -208,28 +210,16 @@ This order-set description of the parameters is derived here. -/
 private lemma ordersProfile (S : AddSubgroup C) : IsOrderSet (orderSet S) := by
   refine ⟨⟨0, S.zero_mem, addOrderOf_zero⟩, fun n ⟨x, _, h⟩ ↦ h ▸ order_pos x, ?_, ?_⟩
   · rintro m n hd ⟨x, hx, rfl⟩
-    have hm := Nat.pos_of_dvd_of_pos hd (order_pos x)
-    refine ⟨gen m, ?_, order_gen hm⟩
-    apply zmultiples_le.mpr hx
-    rw [cyclic_eq_cell]
-    exact (mem_cell (order_pos x) _).mpr (by rwa [order_gen hm])
+    have hp := order_pos x
+    have hm := Nat.pos_of_dvd_of_pos hd hp
+    have hq := Nat.div_pos (Nat.le_of_dvd hp hd) hm
+    refine ⟨(addOrderOf x / m) • x, S.nsmul_mem hx _, ?_⟩
+    rw [addOrderOf_nsmul_of_dvd hq.ne' (Nat.div_dvd_of_dvd hd), Nat.div_div_self hd hp.ne']
   · rintro m ⟨x, hx, rfl⟩ n ⟨y, hy, rfl⟩
-    let j := max (addOrderOf x) (addOrderOf y)
-    have h₁ : (⟨x, hx⟩ : S) ∈ factorialStage S j :=
-      stage_le S (le_max_left ..) (stage_cover S ⟨x, hx⟩)
-    have h₂ : (⟨y, hy⟩ : S) ∈ factorialStage S j :=
-      stage_le S (le_max_right ..) (stage_cover S ⟨y, hy⟩)
-    have := (factorialStage_finite_cyclic S j).1
-    obtain ⟨z, hz⟩ := isAddCyclic_iff_exists_addOrderOf_eq_natCard.mp
-      (factorialStage_finite_cyclic S j).2
-    let f := S.subtype.comp (factorialStage S j).subtype
-    have hf : Function.Injective f := Subtype.val_injective.comp Subtype.val_injective
-    refine ⟨Nat.card (factorialStage S j), ⟨z.val.val, z.val.property,
-      (addOrderOf_injective f hf z).trans hz⟩, ?_, ?_⟩
-    · exact addOrderOf_injective f hf ⟨_, h₁⟩ ▸
-        _root_.addOrderOf_dvd_natCard (⟨_, h₁⟩ : factorialStage S j)
-    · exact addOrderOf_injective f hf ⟨_, h₂⟩ ▸
-        _root_.addOrderOf_dvd_natCard (⟨_, h₂⟩ : factorialStage S j)
+    obtain ⟨z, hz, ho⟩ := (AddCommute.all x y).exists_addOrderOf_eq_lcm
+    have sub : AddSubmonoid.closure {x, y} ≤ S.toAddSubmonoid :=
+      AddSubmonoid.closure_le.mpr (Set.insert_subset hx (Set.singleton_subset_iff.mpr hy))
+    exact ⟨_, ⟨z, sub hz, ho⟩, Nat.dvd_lcm_left _ _, Nat.dvd_lcm_right _ _⟩
 
 private def fromProfile (D : Set ℕ) (h : IsOrderSet D) : AddSubgroup C where
   carrier := {x | addOrderOf x ∈ D}
@@ -247,8 +237,9 @@ private def fromProfile (D : Set ℕ) (h : IsOrderSet D) : AddSubgroup C where
 /-- **Classification of the additive subgroups of the rational circle.**
 
 Sending a subgroup of $\mathbb Q/\mathbb Z$ to its set of element orders is an order
-isomorphism onto the admissible sets of positive integers, both ordered by inclusion.
-Thus each such set determines an actual subgroup, not only an isomorphism class.
+isomorphism onto the sets of positive integers that contain one and are closed under divisors
+and least common multiples. Both sides are ordered by inclusion. Each such set determines
+an actual subgroup, not only an isomorphism class.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §3.F, Example 3F.2, printed p. 311, on determining all subgroups.
@@ -300,16 +291,6 @@ private def chars : Jᵒᵖ ⥤ Type where
     rw [unop_comp, F.map_comp]
     rfl
 
-private lemma char_finite (A : AddCommGrpCat.{0}) [Finite A] : Finite (faithfulChars A) := by
-  let n := Nat.card A
-  have hn : 0 < n := Nat.card_pos
-  have : Finite (cell n) := Nat.finite_of_card_ne_zero ((cell_card hn).trans_ne hn.ne')
-  let t (χ : faithfulChars A) (x : A) : cell n := ⟨χ.val x, (mem_cell hn _).mpr (by
-    rw [addOrderOf_injective χ.val χ.property]
-    exact _root_.addOrderOf_dvd_natCard x)⟩
-  exact Finite.of_injective t fun a b h ↦
-    Subtype.ext (AddMonoidHom.ext fun x ↦ congrArg Subtype.val (congrFun h x))
-
 private lemma char_exists (A : AddCommGrpCat.{0}) [Finite A] [IsAddCyclic A] :
     Nonempty (faithfulChars A) := by
   have hn : 0 < Nat.card A := Nat.card_pos
@@ -321,7 +302,8 @@ variable [∀ i, Finite (F.obj i)] [∀ i, IsAddCyclic (F.obj i)]
 include hi in
 private lemma compatible : ∃ τ : F ⟶ (Functor.const J).obj (of C),
     ∀ i, Function.Injective (τ.app i) := by
-  have (j : Jᵒᵖ) : Finite ((chars F hi).obj j) := char_finite _
+  have (j : Jᵒᵖ) : Finite ((chars F hi).obj j) :=
+    inferInstanceAs (Finite (faithfulChars (F.obj j.unop)))
   have (j : Jᵒᵖ) : Nonempty ((chars F hi).obj j) := char_exists _
   obtain ⟨s, hs⟩ := nonempty_sections_of_finite_cofiltered_system (chars F hi)
   refine ⟨{ app := fun i ↦ ofHom (s (.op i)).val, naturality := ?_ }, fun i ↦ (s (.op i)).property⟩
