@@ -23,7 +23,7 @@ If $s(x,\mu)$ does not depend on $x$, then $\eta = \beta_{\delta,\bar s}$ where 
 
 ## Expansion
 
-Couple two copies of the chain with the same $U$ and the same coin for the parental type. Both update maps $x \mapsto x + (1-x)\delta U$ and $x \mapsto x(1-\delta U)$ contract distances by the factor $1 - \delta U$, whose mean is $1 - \delta/2$; this gives a $W_1$ contraction and hence the unique invariant law. In the non-linear chain, the coins of the two copies can disagree with probability at most $L_1|x-y| + L_2W_1(\mu,\nu)$, and a disagreement moves the copies by at most $\delta U$, which costs at most $\delta(L_1 + L_2)/2$ of the contraction. Under a diffusive scaling in which $\delta_N \to 0$ and the reproduction bias vanishes at a matching rate, with time sped up by $N$, the chains converge to Wright–Fisher diffusions with drift and, in the non-linear case, to a McKean–Vlasov Wright–Fisher diffusion, with propagation of chaos for the corresponding $M$-host systems.
+Under a diffusive scaling in which $\delta_N \to 0$ and the reproduction bias vanishes at a matching rate, with time sped up by $N$, the chains converge to Wright–Fisher diffusions with drift and, in the non-linear case, to a McKean–Vlasov Wright–Fisher diffusion, with propagation of chaos for the corresponding $M$-host systems.
 
 ## Sources
 

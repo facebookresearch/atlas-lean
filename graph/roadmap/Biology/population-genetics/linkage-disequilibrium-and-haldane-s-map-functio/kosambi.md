@@ -1,8 +1,10 @@
 # Kosambi's map function
 
-For a map distance $d \ge 0$ in Morgans, Kosambi's map function is
+For a real number $d$,
 
 $$r_K(d) = \tfrac12\tanh(2d).$$
+
+For a map distance $d \ge 0$ in Morgans, $r_K$ is Kosambi's map function.
 
 ## Remarks
 

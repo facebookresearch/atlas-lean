@@ -19,7 +19,7 @@
 - [Hilbert–Schmidt bound from complementary coset caps](hilbert-schmidt-bound-from-complementary-coset-caps.md)
 - [Squared operator-norm bound from complementary coset caps](operator-norm-bound-from-complementary-coset-caps.md)
 - [All-copy row–column overlap on an occupied board](occupied-board-copy-overlap.md)
-- [Reciprocal Specht degrees and the eight-block Fourier bound](reciprocal-degrees-and-eight-block-fourier.md)
+- [Reciprocal Specht degrees and Fourier bounds](reciprocal-degrees-and-fourier/README.md)
 - [Uniform regular Fourier trace bound for Thorp sweeps](regular-fourier-trace-bound-for-thorp-sweeps.md)
 - [Uniform total-variation bound for Thorp sweeps, as a statement](uniform-total-variation-bound-for-thorp-sweeps.md)
 - [Signed-occurrence moment bounds](signed-moment-bounds/README.md)

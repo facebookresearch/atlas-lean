@@ -5,6 +5,7 @@ autoform check. Run with a Python that has Autoform installed."""
 
 from __future__ import annotations
 
+import io
 import json
 from datetime import datetime, timedelta, timezone
 import os
@@ -3065,6 +3066,25 @@ class LinksSignalsAndLedger(unittest.TestCase):
         result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "first-3.md", "--title",
                               "Nested", "--plan-only")
         self.assertNotIn("more than 24", result.stdout)
+
+
+class CheckoutFirst(unittest.TestCase):
+    """The regroup moves the wiki's pages, so it checks the checkout first (graph_folder.consistent)."""
+
+    def test_a_checkout_with_neither_roadmap_is_refused_before_anything_is_written(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "README.md").write_text("A checkout with no wiki folder.\n")
+            for argv in (["add", "-A"], ["commit", "-q", "-m", "No wiki"]):
+                subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *argv], check=True)
+            with unittest.mock.patch.object(regroup.wiki, "ROOT", root), \
+                    unittest.mock.patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                status = regroup.main(["parts", "Some/Folder", "--dry-run", "--base", "HEAD"])
+            self.assertEqual(status, 2)
+            self.assertIn(f"the checkout {root} has neither graph/roadmap nor blueprint/roadmap (nothing written)",
+                          stderr.getvalue())
+            self.assertEqual(sorted(path.name for path in root.iterdir()), [".git", "README.md"])
 
 
 if __name__ == "__main__":
