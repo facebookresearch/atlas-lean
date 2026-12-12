@@ -103,7 +103,14 @@ private theorem tendsto_cdfQuantile_of_continuousAt
       (cdfQuantile_le_iff (ν n) hu).mpr (le_of_lt hn)
     exact lt_of_le_of_lt hnQ htb
 
-private theorem ae_tendsto_cdfQuantile
+/-- **Almost-everywhere convergence of real quantiles.** Suppose the distribution functions
+of probability measures $\nu_n$ on $\mathbb R$ converge to that of $\nu$ at every point where
+$\nu$ has no atom. Their quantiles then converge to the quantile of $\nu$ at Lebesgue-almost
+every level in $[0,1]$.
+
+Source: Durrett, *Probability: Theory and Examples*, 5th ed., §3.2, proof of Theorem 3.2.8,
+[pp. 118–119](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=126). -/
+theorem _root_.ProbabilityTheory.ae_tendsto_cdfQuantile
     (ν : ℕ → Measure ℝ) (ν₀ : Measure ℝ)
     [∀ n, IsProbabilityMeasure (ν n)] [IsProbabilityMeasure ν₀]
     (hconv : ∀ t : ℝ, ν₀ {t} = 0 →
