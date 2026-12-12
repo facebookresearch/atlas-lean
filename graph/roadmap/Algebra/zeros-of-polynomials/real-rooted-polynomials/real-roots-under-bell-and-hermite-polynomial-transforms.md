@@ -18,7 +18,7 @@ Using the coefficients of $g$ in the monomial basis, form the two polynomials $\
 ## Proof depends on
 
 - [Nonconstant complex polynomials have a root](roots-ne-zero-of-nat-degree-pos.md), to factor a real-rooted input into real linear factors up to a constant.
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md), for the meaning of splitting into linear factors.
+- Mihoubi–Taharbouchet, Theorem 1 (p. 59), with $a_k=0$, gives the real-rootedness step for factors $t+b_k$: it allows $b_k\ge 0$ in the Bell case and arbitrary $b_k\in\mathbb R$ in the Hermite case.
 
 ## Expansion
 
