@@ -2,6 +2,8 @@
 
 Rings of invariants of finite groups acting on commutative rings: finiteness of invariant rings and Hilbert–Poincaré series of modular invariant rings of polynomial algebras.
 
+- [Polynomials fixed by a scalar dilation over a finite field](polynomials-fixed-by-a-scalar-dilation/README.md)
+
 - [Finiteness of rings of invariants](finiteness-of-rings-of-invariants/README.md)
 - [Invariants of tensor spaces](invariants-of-tensor-spaces/README.md)
 - [Laplacian algebras of polynomials](laplacian-algebras-of-polynomials/README.md)
