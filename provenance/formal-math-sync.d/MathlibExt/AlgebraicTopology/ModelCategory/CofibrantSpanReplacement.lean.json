@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantSpanReplacement.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "fa4ef5142dd3ab19a4dd9fc2739aa44e71fb7c5448334fec4c7401382075b088",
+      "rationale": "Document the original replacement span, its complete counit, and the induced colimit comparison. All original field types, data, proofs, model assumptions and clients are unchanged.",
+      "upstream_sha256": "ee037b8b3e7896cc8a7bf1eb39c6ef2ac7ffaef93cc85e07d740f4de5f2f08d8",
+      "upstream_commit": "290ce6981c6a215c5892666d549a63ed130bd178"
+    }
+  ]
+}
