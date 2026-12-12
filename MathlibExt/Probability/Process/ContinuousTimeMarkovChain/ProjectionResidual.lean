@@ -49,11 +49,16 @@ theorem residual_eq_exit_sum (f : α → ℝ)
     (h : currentAction E (fun e ↦ (a e : α)) (fun e ↦ if b e ∈ S then b e else ↑l) w f = 0) :
     currentAction E (fun e ↦ (a e : α)) b w f =
       ∑ e ∈ E, if b e ∈ S then 0 else w e * (f (b e) - f l) := by
-  unfold currentAction at h ⊢
-  rw [← sub_zero (∑ e ∈ E, w e * (f (b e) - f (a e))), ← h, ← sum_sub_distrib]
-  apply sum_congr rfl
-  intro e _
-  split_ifs <;> ring
+  calc
+    _ = currentAction E (fun e ↦ (a e : α)) b w f -
+        currentAction E (fun e ↦ (a e : α)) (fun e ↦ if b e ∈ S then b e else ↑l) w f := by
+      rw [h, sub_zero]
+    _ = _ := by
+      unfold currentAction
+      rw [← sum_sub_distrib]
+      apply sum_congr rfl
+      intro e _
+      by_cases he : b e ∈ S <;> simp [he] <;> ring
 
 /-- For nonnegative edge currents on `E` from the finite set `S`, stationary on all real tests
 after redirection to `l ∈ S`, let `V ≥ 0`. On all tests with `|f| ≤ V`, the original action

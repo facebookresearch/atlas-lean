@@ -114,7 +114,7 @@ private theorem weight_pos (k : ℕ) : 0 < weight k := by
 
 private theorem weight_step (k : ℕ) : weight k * birthRate k = weight (k + 1) := by
   simp only [weight, birthRate, pow_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
-  field_simp [(fact_pos k).ne'] <;> ring
+  field_simp [(fact_pos k).ne']
 
 /-- The stationary candidate at `k` is the singleton mass of the Poisson law of mean `1/4`,
 i.e. `exp(-1/4) (1/4)^k / k!`.
