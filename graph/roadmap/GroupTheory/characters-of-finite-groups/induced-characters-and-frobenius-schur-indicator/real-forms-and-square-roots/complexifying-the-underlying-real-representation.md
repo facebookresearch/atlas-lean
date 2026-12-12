@@ -17,6 +17,6 @@ Attach the scalar-extension decomposition with the conjugate representation in C
 
 ## Sources
 
-Source: J. W. Robbin, [*Real, Complex, and Quarternionic Representations*](https://people.math.wisc.edu/~jwrobbin/angelic/RCH-G.pdf), 10 March 2006, §1, no. 2, p. 1, and §2, Lemma 7, p. 4: the complexification of a restriction of scalars is the sum of the original representation and its complex dual. The notes treat compact groups, including finite groups.
+Source: J. W. Robbin, [*Real, Complex, and Quarternionic Representations*](https://people.math.wisc.edu/~jwrobbin/angelic/RCH-G.pdf), 10 March 2006, §1, nos. 1–2, p. 1, and §2, Lemma 7, p. 4: the complexification of a restriction of scalars is the sum of the original representation and its complex dual. The notes assume a compact group; the page uses the finite-group case.
 
 Source: B. Conrad, [*Frobenius-Schur indicator*](https://math.stanford.edu/~conrad/210BPage/handouts/realrep.pdf), Math 210B, §2, proof of Theorem 2.1(i), p. 3, for the decomposition with the conjugate representation.
