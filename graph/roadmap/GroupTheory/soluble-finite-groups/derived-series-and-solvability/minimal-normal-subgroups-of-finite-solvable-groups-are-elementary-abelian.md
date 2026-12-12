@@ -22,5 +22,5 @@ Let $G$ be a nontrivial finite [solvable group](../solvable-group.md), and let $
 ## Sources
 
 - P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.1.3, pp. 44–45: the direct-product description on p. 44 and Proposition 2.1.6 with the paragraph following its proof on p. 45.
-- M. Kompatscher, *Notes on extended equation solvability and identity checking for groups*, Acta Math. Hungar. 159 (2019), [author’s version](https://arxiv.org/pdf/1808.07776v1), §3, p. 5, opening sentence of the proof of Lemma 7, for the assertion about all minimal normal subgroups of finite solvable groups.
+- M. Kompatscher, *Some notes on extended equation solvability and identity checking for groups*, [arXiv:1808.07776v1](https://arxiv.org/pdf/1808.07776v1), §3, p. 5, opening sentence of the proof of Lemma 7, for the assertion about all minimal normal subgroups of finite solvable groups.
 - K. Conrad, *Subgroup series II*, Theorem 2.4(1), pp. 2–3.
