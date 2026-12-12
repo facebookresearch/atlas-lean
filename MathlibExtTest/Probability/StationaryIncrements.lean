@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.StationaryIncrements
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 @[expose] public section
 

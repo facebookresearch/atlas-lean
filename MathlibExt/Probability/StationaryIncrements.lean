@@ -50,7 +50,8 @@ theorem integral_sub_eq_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} 
     hint.abs (fun n => ae_of_all _ fun w => by
       rw [Real.norm_eq_abs]
       simp only [cut, max_comm (-(n : ℝ))]
-      exact (abs_max_sub_max_le_abs ..).trans (by simpa using abs_min_sub_min_le_max (X w) n (Y w) n))
+      apply (abs_max_sub_max_le_abs ..).trans
+      simpa using abs_min_sub_min_le_max (X w) n (Y w) n)
     (ae_of_all _ fun w => by
       obtain ⟨N, hN⟩ := exists_nat_ge (max |X w| |Y w|)
       apply tendsto_const_nhds.congr'

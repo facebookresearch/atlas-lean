@@ -35,7 +35,7 @@ example : (∀ z : Bool, ∃ i, 0 < invasionRate growth (Measure.dirac z) i) ∧
   · intro z
     exact ⟨z, by simp [invasionRate, growth]⟩
   · intro i
-    have hf (b : Bool) : Integrable (growth i) (Measure.dirac b) := integrable_dirac
+    have hf (b : Bool) : Integrable (growth i) (Measure.dirac b) := integrable_dirac (by simp)
     rw [invasionRate, integral_add_measure ((hf false).smul_measure_nnreal)
       ((hf true).smul_measure_nnreal), integral_smul_nnreal_measure, integral_smul_nnreal_measure]
     cases i <;> norm_num [growth, NNReal.smul_def]

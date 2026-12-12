@@ -124,7 +124,8 @@ theorem meanLogFitness_eq_zero_of_stationary {Z Ξ : Type*} [MeasurableSpace Z] 
     (∫ z, ∫ ξ, Real.log (F (z, ξ)) ∂Q ∂μ) = 0 := by
   have hfst : MeasurePreserving Prod.fst (μ.prod Q) μ := measurePreserving_fst
   have h := (hT.hasLaw.identDistrib hfst.hasLaw).comp (Real.measurable_log.comp hx)
-  have heq : (fun p => Real.log (x (T p)) - Real.log (x p.1)) =ᵐ[μ.prod Q] fun p => Real.log (F p) := by
+  have heq : (fun p => Real.log (x (T p)) - Real.log (x p.1)) =ᵐ[μ.prod Q]
+      fun p => Real.log (F p) := by
     filter_upwards [hfst.quasiMeasurePreserving.tendsto_ae hr, hf, hstep] with p hp hF hs
     rw [hs, Real.log_mul hp.ne' hF.ne', add_sub_cancel_left]
   rw [← integral_prod _ hint, ← integral_congr_ae heq]
