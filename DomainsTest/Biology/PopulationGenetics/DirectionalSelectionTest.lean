@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.PopulationGenetics.DirectionalSelectionTest
 import Batteries.Tactic.Lint
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Tests of the single-variant time-transect statistic -/
 
@@ -347,13 +348,185 @@ example : gwasTailEnrichment (Finset.univ : Finset (Fin 2)) ![1, -3] ![1 / 4, 1 
   norm_num [gwasTailEnrichment, Finset.univ_fin2, Finset.filter_singleton, Finset.filter_insert,
     h₀, h₁, hs]
 
-example (r : VariantTest transect 1 (fun _ => 0)) (h : r.z = -8.23) : r.significant := by
-  rw [r.significant_iff, h]
+example : exceedsStudyCutoff (-8.23) := by norm_num [exceedsStudyCutoff]
+
+example : ¬ exceedsStudyCutoff 8.2295 := by norm_num [exceedsStudyCutoff]
+
+section FlatDrift
+
+/-- Consecutive blocks of 64 diploid individuals form the four clusters.
+
+Sources: Synthetic regression for Akbari et al., Methods, Eqs. (1), (3)–(4). -/
+private def groupOf (i : Fin 256) : Fin 4 := ⟨i.val / 64, by omega⟩
+
+/-- The single reference marker has dosage zero in the first two groups and two in the last two.
+
+Sources: Synthetic regression for Akbari et al., Methods, Eq. (4). -/
+private def refCall (m : Fin 4) : Fin 3 := if m.val < 2 then 0 else 2
+
+/-- The centered reference dosage `v = (−1,−1,1,1)`, collinear with intercept and date.
+
+Sources: Synthetic regression for Akbari et al., Methods, Eqs. (1), (3)–(4). -/
+private def v (m : Fin 4) : ℝ := ((refCall m : ℕ) : ℝ) - 1
+
+/-- Four clusters at dates `(−1,−1,0,0)` with tested counts `(32,32,96,96)` out of 128 each.
+The two markers are on distinct chromosomes, and each has pooled allele frequency one half.
+
+Sources: Synthetic regression for Akbari et al., Methods, Eqs. (1), (3)–(4). -/
+private def flat : Transect 256 2 4 where
+  genotype i j := if j = 0 then
+    if (groupOf i).val < 2 then (if i.val % 64 < 32 then 1 else 0)
+    else (if i.val % 64 < 32 then 2 else 1)
+    else refCall (groupOf i)
+  chromosome := ![1, 2]
+  cluster := groupOf
+  occupied m := by fin_cases m <;> decide +kernel
+  date := ![⟨-1, by norm_num⟩, ⟨-1, by norm_num⟩, ⟨0, le_rfl⟩, ⟨0, le_rfl⟩]
+  individualDate i := if (groupOf i).val < 2 then ⟨-1, by norm_num⟩ else ⟨0, le_rfl⟩
+
+private theorem flatSize (m : Fin 4) : clusterSize flat.cluster m = 64 := by
+  fin_cases m <;> decide +kernel
+
+private theorem flatCount (m : Fin 4) :
+    flat.observedCount 0 m = (![32, 32, 96, 96] : Fin 4 → ℕ) m := by
+  fin_cases m <;> decide +kernel
+
+private theorem flatFreq (j : Fin 2) : flat.sampleFrequency j = 1 / 2 := by
+  have h : ∑ i : Fin 256, (flat.genotype i j : ℕ) = 256 := by fin_cases j <;> decide +kernel
+  unfold Transect.sampleFrequency alleleFreq colMean
+  rw [← Nat.cast_sum, h]
   norm_num
 
-example (r : VariantTest transect 1 (fun _ => 0)) (h : r.z = 8.2295) : ¬ r.significant := by
-  rw [r.significant_iff, h]
-  norm_num
+private theorem flatPanel : flat.referenceMarkers 0 = {1} := by
+  ext k
+  simp only [Transect.referenceMarkers, Finset.mem_filter, Finset.mem_univ, true_and, flatFreq,
+    Finset.mem_singleton]
+  fin_cases k <;> norm_num [flat]
+
+private theorem flatK : flat.locoRelationship 0 = fun m n => 2 * v m * v n := by
+  rw [loco_on_panel flat 0 _ flatPanel]
+  trans clusterRelationship flat.cluster (fun i k => 2 * v (flat.cluster i) * v (flat.cluster k))
+  · apply congrArg (clusterRelationship flat.cluster)
+    ext i k
+    change genotypeRelationship (fun (a : Fin 256) (l : Fin 1) =>
+      ((flat.genotype a (({1} : Finset (Fin 2)).orderEmbOfFin (by decide) l) : ℕ) : ℝ))
+      (fun l => flat.sampleFrequency (({1} : Finset (Fin 2)).orderEmbOfFin (by decide) l)) i k = _
+    have href (a : Fin 256) : flat.genotype a 1 = refCall (flat.cluster a) := rfl
+    simp only [genotypeRelationship, Finset.orderEmbOfFin_singleton, flatFreq, Fin.sum_univ_one,
+      href, v]
+    ring
+  · ext m n
+    let s (a : Fin 4) := Finset.univ.filter fun i => flat.cluster i = a
+    have hsum : (∑ i ∈ s m, ∑ k ∈ s n, 2 * v (flat.cluster i) * v (flat.cluster k)) =
+        ∑ _i ∈ s m, ∑ _k ∈ s n, 2 * v m * v n := by
+      refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun k hk => ?_
+      rw [(Finset.mem_filter.mp hi).2, (Finset.mem_filter.mp hk).2]
+    change 1 / ((clusterSize flat.cluster m : ℝ) * clusterSize flat.cluster n) *
+      (∑ i ∈ s m, ∑ k ∈ s n, 2 * v (flat.cluster i) * v (flat.cluster k)) = _
+    rw [hsum]
+    simp only [Finset.sum_const, nsmul_eq_mul]
+    change 1 / ((clusterSize flat.cluster m : ℝ) * clusterSize flat.cluster n) *
+      ((clusterSize flat.cluster m : ℝ) * ((clusterSize flat.cluster n : ℝ) * _)) = _
+    rw [flatSize, flatSize]
+    ring
+
+private theorem flatDesign : flat.timeDesign = !![1, -1; 1, -1; 1, 0; 1, 0] := by
+  ext i k
+  fin_cases i <;> fin_cases k <;> rfl
+
+private theorem flatGramUnit (η : Fin 4 → ℝ) (τ : ℝ≥0) :
+    IsUnit (flat.timeDesignᵀ * (flat.workingCovariance 0 η τ)⁻¹ * flat.timeDesign) := by
+  have ht : flat.date 0 ≠ flat.date 2 := by
+    intro he
+    have h := congrArg Subtype.val he
+    change (-1 : ℝ) = 0 at h
+    norm_num at h
+  have hv := flat.slopeVariance_pos ht 0 η τ
+  by_contra hn
+  rw [Matrix.nonsing_inv_apply_not_isUnit _ (mt (Matrix.isUnit_iff_isUnit_det _).mpr hn)] at hv
+  exact (lt_irrefl (0 : ℝ)) hv
+
+-- This is not a zero GRM: its columns lie in the span of (intercept, date), so PK = 0 for
+-- every working covariance in this experiment, not just at one numerically chosen iterate.
+private theorem flatPK (η : Fin 4 → ℝ) (τ : ℝ≥0) :
+    precision flat.timeDesign (flat.workingCovariance 0 η τ) * flat.locoRelationship 0 = 0 := by
+  let X := flat.timeDesign
+  let V := flat.workingCovariance 0 η τ
+  let B : Matrix (Fin 2) (Fin 4) ℝ := fun i n => (![2, 4] : Fin 2 → ℝ) i * v n
+  have hK : flat.locoRelationship 0 = X * B := by
+    rw [flatK]
+    ext i k
+    rw [Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases k <;> norm_num [X, flatDesign, B, v, refCall]
+  have hform : precision X V = V⁻¹ - (V⁻¹ * X) * glsMatrix X V := by
+    simp only [precision, glsMatrix, Matrix.mul_assoc]
+  have hPX : precision X V * X = 0 := by
+    rw [hform, Matrix.sub_mul, Matrix.mul_assoc (V⁻¹ * X),
+      MathlibExt.Probability.Statistics.GeneralizedLeastSquares.glsMatrix_mul_self
+        (flatGramUnit η τ), Matrix.mul_one, sub_self]
+  change precision X V * _ = _
+  rw [hK, ← Matrix.mul_assoc, hPX, Matrix.zero_mul]
+
+-- The floor still returns a fitted score; the previously admissible positive drift returns none.
+example : let η := ![-Real.log 3, -Real.log 3, Real.log 3, Real.log 3]
+    (flat.directionalSelectionTest 0 η 0 (fun _ => 0)).map VariantTest.z =
+      some (2 * Real.log 3 / √(1 / 24)) ∧
+    flat.directionalSelectionTest 0 η 1 (fun _ => 0) = none := by
+  dsimp only
+  let η := ![-Real.log 3, -Real.log 3, Real.log 3, Real.log 3]
+  let b := ![Real.log 3, 2 * Real.log 3]
+  have hs : Real.sigmoid (Real.log 3) = 3 / 4 := by
+    rw [Real.sigmoid_def, Real.exp_neg, Real.exp_log (by norm_num)]
+    norm_num
+  have hw (i : Fin 4) : flat.workingWeight η i = 24 := by
+    rw [Transect.workingWeight, flatSize]
+    fin_cases i <;> norm_num [η, Real.sigmoid_neg, hs]
+  have hu : flat.workingResponse 0 η = η := by
+    funext i
+    rw [Transect.workingResponse, flatCount, flatSize, hw]
+    fin_cases i <;> norm_num [η, Real.sigmoid_neg, hs]
+  have hx : flat.timeDesign *ᵥ b = η := by
+    rw [flatDesign]
+    funext i
+    fin_cases i <;> norm_num [b, η, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+  have hb : flat.workingCoefficients 0 η 0 = b := by
+    unfold Transect.workingCoefficients glsEstimator
+    rw [hu]
+    calc _ = glsMatrix flat.timeDesign (flat.workingCovariance 0 η 0) *ᵥ (flat.timeDesign *ᵥ b) :=
+          congrArg _ hx.symm
+      _ = b := by rw [Matrix.mulVec_mulVec,
+                    MathlibExt.Probability.Statistics.GeneralizedLeastSquares.glsMatrix_mul_self
+                      (flatGramUnit η 0), Matrix.one_mulVec]
+  have hfix : flat.workingLogitUpdate 0 η 0 = η := by
+    simp [Transect.workingLogitUpdate, hb, hx]
+  have hW : (flat.workingCovariance 0 η 0)⁻¹ = diagonal (fun _ => 24) := by
+    apply Matrix.inv_eq_right_inv
+    simp [Transect.workingCovariance, hw, Matrix.diagonal_mul_diagonal]
+  have hvar : flat.slopeVariance 0 η 0 = 1 / 24 := by
+    rw [Transect.slopeVariance, hW, flatDesign]
+    norm_num [Matrix.inv_def, Matrix.det_fin_two, Matrix.adjugate_fin_two, Matrix.mul_apply,
+      Matrix.diagonal, Fin.sum_univ_four, Matrix.transpose_apply, Matrix.vecHead, Matrix.vecTail]
+  have hscore : flat.driftScore 0 η 0 = 0 := by simp [Transect.driftScore, flatPK]
+  have hfit : flat.IsStationaryFit 0 η 0 (fun _ => 0) := by
+    norm_num [Transect.IsStationaryFit, flatFreq, flatPanel, hvar, hfix, hscore]
+  have hnot : ¬ flat.IsStationaryFit 0 η 1 (fun _ => 0) := by
+    intro h
+    have impossible := h.drift_eq_floor_of_flat (flatPK η 1)
+    norm_num at impossible
+  change (flat.directionalSelectionTest 0 η 0 _).map _ = _ ∧
+    flat.directionalSelectionTest 0 η 1 _ = none
+  simp [Transect.directionalSelectionTest, hfit, hnot, VariantTest.z, hb, hvar, b]
+
+-- The score actually returned at the floor crosses the source’s scalar cutoff.
+example : exceedsStudyCutoff (2 * Real.log 3 / √(1 / 24)) := by
+  have hlog : 1 < Real.log 3 := (Real.lt_log_iff_exp_lt (by norm_num)).mpr Real.exp_one_lt_three
+  have hs : √(1 / 24 : ℝ) < 0.21 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have hp : 0 < Real.log 3 := by linarith
+  rw [exceedsStudyCutoff, abs_of_pos (by positivity), lt_div_iff₀ (by norm_num),
+    lt_div_iff₀ (by positivity)]
+  linarith
+
+end FlatDrift
 
 #lint only unusedArguments in Domains.Biology.PopulationGenetics.DirectionalSelectionTest
 

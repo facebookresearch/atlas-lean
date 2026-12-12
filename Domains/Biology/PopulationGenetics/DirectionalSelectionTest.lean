@@ -22,7 +22,8 @@ public import Mathlib.Data.Finset.Sort
 The same diploid sample supplies the clustered counts, dates, and leave-one-chromosome-out GRM.
 A `VariantTest` certifies a fixed point of the binomial working-logit update and first-order
 stationarity of the working restricted likelihood for the drift, subject to its MAF-specific
-floor. A single working regression is not a fitted test. These are exact estimating equations,
+floor. When the residual contrasts contain no drift information, the certificate uses the floor
+as an explicit tie-break. A single working regression is not a fitted test. These are conditions,
 not an assertion of uniqueness, global optimality or convergence of a numerical algorithm.
 `Transect.individualTrendShare` uses a separate fit on singleton clusters with the original
 individual dates, as in Methods Eq. (2), not coefficients or repeated dates from the clustered fit.
@@ -234,7 +235,7 @@ pseudo-data and weights fixed: `(uᵀ P K P u − tr(P K))/2`. The covariance de
 variant's leave-one-chromosome-out `K`. This is the unscaled covariance parameterization.
 
 Sources: S. Zhu, “Computing log-likelihood and its derivatives for restricted maximum likelihood”,
-§3.2, Theorem 3.2, Eq. (18) with unit residual scale; Sun et al., §2 (AI fitting step). -/
+§3.2, Theorem 2, Eq. (18) with unit residual scale; Sun et al., §2 (AI fitting step). -/
 noncomputable def driftScore (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) : ℝ :=
   let P := precision d.timeDesign (d.workingCovariance j η τ)
   let K := d.locoRelationship j
@@ -245,16 +246,32 @@ noncomputable def driftScore (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) : �
 panel is nonempty, the drift is feasible, and the working slope variance is positive. The logits
 must equal the fixed-plus-random working update. The working REML drift score is zero in the
 interior and nonpositive at the lower bound (the only feasible direction there is upwards).
-These are first-order conditions, not a claim of a unique or global optimum.
+When `P K = 0`, the working score cannot distinguish drift values; our additional convention
+selects the MAF-specific floor rather than letting an arbitrary drift change the reported Z.
+No general uniqueness or global optimality is asserted.
 
 Sources: Akbari et al., Methods, “Testing for selection while correcting for population
-structure” and Supplementary Information §8; Sun et al., §2; Zhu, §3.2, Eq. (18). -/
+structure” and Supplementary Information §8; Sun et al., §2; Zhu, §3.2, Eq. (18). The tie-break
+for an unidentified drift is a convention of this definition, not an empirical claim. -/
 def IsStationaryFit (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) (floor : ℝ → ℝ≥0) : Prop :=
   let f := d.sampleFrequency j
   let maf := min f (1 - f)
   0 < maf ∧ (d.referenceMarkers j).Nonempty ∧ floor maf ≤ τ ∧ 0 < d.slopeVariance j η τ ∧
     d.workingLogitUpdate j η τ = η ∧ d.driftScore j η τ ≤ 0 ∧
-      (floor maf < τ → d.driftScore j η τ = 0)
+      (floor maf < τ → d.driftScore j η τ = 0) ∧
+      (precision d.timeDesign (d.workingCovariance j η τ) * d.locoRelationship j = 0 →
+        τ = floor maf)
+
+/-- If the residual precision annihilates the relationship matrix, every certified fit uses the
+specified lower bound. In particular two such fits at the same marker cannot use different drifts.
+
+Sources: Consequence of the flat-drift convention in `IsStationaryFit` and the drift floor in
+Akbari et al., Methods, “Testing for selection while correcting for population structure”. -/
+theorem IsStationaryFit.drift_eq_floor_of_flat {d : Transect N M C} {j : Fin M}
+    {η : Fin C → ℝ} {τ : ℝ≥0} {floor : ℝ → ℝ≥0} (h : d.IsStationaryFit j η τ floor)
+    (hflat : precision d.timeDesign (d.workingCovariance j η τ) * d.locoRelationship j = 0) :
+    τ = floor (min (d.sampleFrequency j) (1 - d.sampleFrequency j)) :=
+  h.2.2.2.2.2.2.2 hflat
 
 end Transect
 
@@ -292,7 +309,7 @@ noncomputable def Transect.directionalSelectionTest {N M C : ℕ} (d : Transect 
   exact if h : d.IsStationaryFit j η τ floor then some ⟨η, τ, h⟩ else none
 
 /-- A candidate produces a test result exactly when it satisfies the variant-specific feasibility,
-logit fixed-point and constrained drift stationarity conditions.
+logit fixed-point and constrained drift stationarity conditions, including the flat-drift tie-break.
 
 Sources: Derived here from Akbari et al., Methods, Eq. (1), and the working PQL fit. -/
 theorem Transect.test_isSome_iff {N M C : ℕ} (d : Transect N M C) (j : Fin M) (η : Fin C → ℝ)
@@ -300,6 +317,13 @@ theorem Transect.test_isSome_iff {N M C : ℕ} (d : Transect N M C) (j : Fin M) 
     (d.directionalSelectionTest j η τ floor).isSome ↔ d.IsStationaryFit j η τ floor := by
   unfold directionalSelectionTest
   split <;> simp_all
+
+/-- The empirical cutoff as a scalar rule: the absolute value of the nominal Z divided by 1.51
+must strictly exceed 5.45. This predicate does not assume that Z came from any particular fit.
+
+Sources: Akbari et al., “Test of selection on single variants”, Fig. 1a and Supplementary
+Information §3. -/
+def exceedsStudyCutoff (z : ℝ) : Prop := 5.45 < |z / 1.51|
 
 namespace VariantTest
 
@@ -340,13 +364,14 @@ reported rounded calibration constants, not a universal normal-tail threshold.
 
 Sources: Akbari et al., “Test of selection on single variants”, Fig. 1a and Supplementary
 Information §3, “Statistical criterion for genome-wide significance”. -/
-def significant (r : VariantTest d j floor) : Prop := 5.45 < |r.z / 1.51|
+def significant (r : VariantTest d j floor) : Prop := exceedsStudyCutoff r.z
 
 /-- At the published precision the two-sided decision is equivalent to `|Z| > 8.2295`.
 
 Sources: Derived here from Akbari et al., “Test of selection on single variants”, Fig. 1a. -/
 theorem significant_iff (r : VariantTest d j floor) : r.significant ↔ 8.2295 < |r.z| := by
-  rw [significant, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1.51), lt_div_iff₀ (by norm_num)]
+  rw [significant, exceedsStudyCutoff, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1.51),
+    lt_div_iff₀ (by norm_num)]
   norm_num
 
 end VariantTest
