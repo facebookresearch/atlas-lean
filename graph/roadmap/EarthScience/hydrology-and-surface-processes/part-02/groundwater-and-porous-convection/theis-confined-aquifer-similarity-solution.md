@@ -1,0 +1,40 @@
+# Theis Confined-Aquifer Similarity Solution
+
+The drawdown around a well pumping at constant rate from an infinite confined aquifer is the exponential-integral similarity solution in the variable $r^2S/(4Tt)$.
+
+Let a homogeneous isotropic confined aquifer of infinite horizontal extent have transmissivity $T>0$ and storativity $S>0$. A fully penetrating well of vanishing radius at $r=0$ pumps at constant rate $Q>0$ from time $t=0$. The drawdown $s(r,t)$ satisfies
+
+$$S\,\partial_t s=T\left(\partial_r^2s+\frac{1}{r}\partial_r s\right),\qquad r>0,\ t>0,$$
+
+$$s(r,0)=0,\qquad \lim_{r\to\infty}s(r,t)=0,\qquad \lim_{r\to0}2\pi Tr\,\partial_r s(r,t)=-Q.$$
+
+The theorem has three parts.
+
+1. The function
+
+$$s(r,t)=\frac{Q}{4\pi T}W(u),\qquad u=\frac{r^2S}{4Tt},\qquad W(u)=\int_u^{\infty}\frac{e^{-y}}{y}\,dy,$$
+
+is $C^{\infty}$ on $r>0,t>0$ and satisfies the equation together with all three conditions. The initial and far-field conditions hold as limits as $t\to0^+$ for fixed $r>0$ and as $r\to\infty$ for fixed $t>0$.
+
+2. It is the unique solution of the form $s=F(u)$ with $F\in{C^2(0,\infty)}$ and $F(u)\to0$ as $u\to\infty$. The substitution reduces the equation to $uF''+(1+u)F'=0$, so $F'=Ce^{-u}/u$, and the well condition forces $C=-Q/(4\pi T)$.
+
+3. The well function has the convergent expansion
+
+$$W(u)=-\gamma-\ln u-\sum_{k=1}^{\infty}\frac{(-u)^k}{k\,k!},$$
+
+where $\gamma$ is the Euler–Mascheroni constant. Hence $s=\frac{Q}{4\pi T}\left(\ln\frac{4Tt}{r^2S}-\gamma\right)+O(u)$ as $u\to0$, which is the Cooper–Jacob approximation.
+
+## Depends on
+
+- [Radial Darcy head solves](../radial-flow-to-wells-well-sources-and-fractional/radial-darcy-head-solves.md)
+- [Darcy law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+
+## Proof depends on
+
+- [Radial Darcy head solves](../radial-flow-to-wells-well-sources-and-fractional/radial-darcy-head-solves.md)
+
+## Sources
+
+- C. V. Theis, The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage, Transactions, American Geophysical Union 16 (1935).
+- H. H. Cooper and C. E. Jacob, A generalized graphical method for evaluating formation constants and summarizing well-field history, Transactions, American Geophysical Union 27 (1946).
+- J. Bear, Dynamics of Fluids in Porous Media, American Elsevier (1972).

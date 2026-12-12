@@ -23,6 +23,7 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Agricultural water and nutrient budgets](part-01/agricultural-water-and-nutrient-budgets/README.md)
 - [Highway runoff monitoring](part-01/highway-runoff-monitoring/README.md)
 - [Limnology and freshwater monitoring](part-01/limnology-and-freshwater-monitoring/README.md)
+- [Cryosphere and mathematical glaciology](part-01/cryosphere-and-glaciology/README.md)
 
 ## [Groundwater, solute transport and soil mechanics](part-02/README.md)
 
@@ -46,3 +47,4 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Multispecies reactive transport conservation](part-02/multispecies-reactive-transport-conservation/README.md)
 - [Unsaturated flow](part-02/unsaturated-flow/README.md)
 - [Reactive transport](part-02/reactive-transport/README.md)
+- [Groundwater free-boundary flow and porous convection](part-02/groundwater-and-porous-convection/README.md)

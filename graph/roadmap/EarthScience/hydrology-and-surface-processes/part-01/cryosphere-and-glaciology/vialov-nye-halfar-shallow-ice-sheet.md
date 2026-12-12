@@ -1,0 +1,47 @@
+# Vialov–Nye–Halfar Exact Shallow-Ice Sheet Profiles
+
+The isothermal shallow-ice equation on a flat bed admits an explicit steady profile under uniform accumulation, a parabolic perfectly plastic limit, and an explicit self-similar spreading solution without accumulation.
+
+Let $H(x,t)\geq0$ be the ice thickness over a flat bed, with $x\in\mathbb{R}^d$ and $d\in\{1,2\}$. Let $\rho$ be the ice density, $g$ gravity, $A>0$ the Glen rate factor and $n\geq1$ the flow exponent. The shallow-ice equation with accumulation $M$ is
+
+$$\partial_t H=\nabla\cdot\left(\Gamma H^{n+2}|\nabla H|^{n-1}\nabla H\right)+M,\qquad \Gamma=\frac{2A(\rho g)^n}{n+2}.$$
+
+The theorem has three parts.
+
+1. **Vialov steady profile.** Let $d=1$, let $M>0$ be constant and let $L>0$. The function
+
+$$H(x)=\left(\frac{2^nM}{\Gamma}\right)^{\frac{1}{2n+2}}L^{1/2}\left(1-\left(\frac{|x|}{L}\right)^{\frac{n+1}{n}}\right)^{\frac{n}{2n+2}},\qquad |x|\leq{L},$$
+
+is the unique even function that is continuous on $[-L,L]$, $C^1$ on $(-L,L)$, satisfies $H(\pm{L})=0$ and has steady flux equal to the accumulation integrated from the divide:
+
+$$-\Gamma H^{n+2}|H'|^{n-1}H'=Mx,\qquad |x|<L.$$
+
+2. **Nye plastic profile.** If ice is perfectly plastic with yield stress $\tau_0>0$, so that $\rho gH|H'|=\tau_0$ on $0<|x|<L$ with $H(\pm{L})=0$, then
+
+$$H(x)=\sqrt{\frac{2\tau_0(L-|x|)}{\rho g}}.$$
+
+3. **Halfar similarity solution.** Let $M=0$, let $H_0,R_0>0$, and set $\beta=\frac{1}{(2n+1)d+n+1}$, $\alpha=d\beta$ and
+
+$$t_0=\frac{\beta}{\Gamma}\left(\frac{2n+1}{n+1}\right)^n\frac{R_0^{n+1}}{H_0^{2n+1}}.$$
+
+Then the function
+
+$$H(x,t)=H_0\left(\frac{t_0}{t}\right)^{\alpha}\left[1-\left(\left(\frac{t_0}{t}\right)^{\beta}\frac{|x|}{R_0}\right)^{\frac{n+1}{n}}\right]_+^{\frac{n}{2n+1}},\qquad t>0,$$
+
+is a weak solution on $\mathbb{R}^d\times(0,\infty)$. It conserves the volume $\int H\,dx$, has margin radius $R(t)=R_0(t/t_0)^{\beta}$, has zero flux at the margin, and satisfies $H(0,t_0)=H_0$. For $d=2$ and $n=3$ the exponents are $\alpha=1/9$ and $\beta=1/18$.
+
+## Depends on
+
+- [Glacier mass budget](../glaciology/glacier-mass-budget.md)
+
+## Proof depends on
+
+- [Glacier mass budget](../glaciology/glacier-mass-budget.md)
+
+## Sources
+
+- J. F. Nye, A method of calculating the thicknesses of the ice-sheets, Nature 169 (1952).
+- S. S. Vialov, Regularities of glacial shields movement and the theory of plastic viscous flow, International Association of Scientific Hydrology Publication 47 (1958).
+- P. Halfar, On the dynamics of the ice sheets, Journal of Geophysical Research 86 (1981).
+- E. Bueler, C. S. Lingle, J. A. Kallen-Brown, D. N. Covey and L. N. Bowman, Exact solutions and verification of numerical models for isothermal ice sheets, Journal of Glaciology 51 (2005).
+- R. Greve and H. Blatter, Dynamics of Ice Sheets and Glaciers, Springer (2009).
