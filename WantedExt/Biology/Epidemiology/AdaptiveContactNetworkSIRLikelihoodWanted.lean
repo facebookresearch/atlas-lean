@@ -28,7 +28,7 @@ https://doi.org/10.48550/arXiv.1910.04221.
 
 @[expose] public section
 
-open MathlibExt.Biology.Omics.HierarchicalCount ProbabilityTheory
+open ProbabilityTheory
 open scoped BigOperators
 
 namespace WantedExt.Biology.Epidemiology.AdaptiveContactNetworkSIRLikelihoodWanted
@@ -53,7 +53,9 @@ instance (x : DiseaseState) : Decidable x.Healthy :=
 
 /-- A disease labeling and simple contact graph for a closed population of `N` people. -/
 structure State (N : ℕ) where
+  /-- The current SIR label of each person. -/
   disease : Fin N → DiseaseState
+  /-- The current undirected contact network. -/
   network : SimpleGraph (Fin N)
 
 /-- The three link types whose activation and termination rates depend on endpoint health. -/
@@ -92,7 +94,7 @@ noncomputable def State.healthyCount {N : ℕ} (s : State N) : ℕ := by
   exact (Finset.univ.filter fun p => (s.disease p).Healthy).card
 
 /-- The number of infectious neighbors of person `p`. This is the multiplicity in the infection
-hazard of Bu et al., Eq. (SIR-comp-lik). -/
+hazard of Bu et al., Eq. (14). -/
 noncomputable def State.infectiousNeighborCount {N : ℕ} (s : State N) (p : Fin N) : ℕ := by
   classical
   exact (Finset.univ.filter fun q => s.network.Adj p q ∧ s.disease q = .infectious).card
@@ -143,7 +145,7 @@ def Parameter.termination : LinkKind → Parameter
   | .infectiousInfectious => .terminationII
 
 /-- The number of eligible people or links governed by parameter `q` in state `s`. These are the
-terms `SI`, `I`, `M_max - M`, and `M` in Bu et al., Eq. (SIR-comp-lik). -/
+terms `SI`, `I`, `M_max - M`, and `M` in Bu et al., Eq. (14). -/
 noncomputable def State.eligible {N : ℕ} (s : State N) : Parameter → ℕ
   | .infection => s.susceptibleInfectiousLinks
   | .recovery => s.infectiousCount
@@ -191,9 +193,11 @@ def Event.parameter {N : ℕ} (e : Event N) (s : State N) : Parameter :=
   | .activation p q => .activation (s.linkKind p q)
   | .termination p q => .termination (s.linkKind p q)
 
-/-- The parameter-independent multiplicity in an observed event rate. It is the infectious-neighbor
-count for an infection, one for a recovery, and the number of eligible links for a network event,
-as in Bu et al., Eq. (SIR-comp-lik). -/
+/-- The parameter-independent multiplicity in Bu et al.'s likelihood. It is the
+infectious-neighbor count for an infection, one for a recovery, and the number of eligible links
+for a network event, as in Eq. (14). Because a `TimedEvent` names the changed pair, the network
+multiplicity makes the source's likelihood proportional, rather than equal, to the labeled
+continuous-time Markov-chain path density. -/
 noncomputable def Event.multiplicity {N : ℕ} (e : Event N) (s : State N) : ℕ :=
   match e with
   | .infection p => s.infectiousNeighborCount p
@@ -201,14 +205,19 @@ noncomputable def Event.multiplicity {N : ℕ} (e : Event N) (s : State N) : ℕ
   | .activation p q => s.eligible (.activation (s.linkKind p q))
   | .termination p q => s.eligible (.termination (s.linkKind p q))
 
-/-- The observed-event rate in a pre-jump state. -/
-noncomputable def Event.rate {N : ℕ} (θ : Parameter → ℝ) (e : Event N) (s : State N) : ℝ :=
+/-- The observed-event factor in Bu et al., Eq. (14): the governing rate parameter times the
+source's parameter-independent event multiplicity. -/
+noncomputable def Event.likelihoodFactor {N : ℕ} (θ : Parameter → ℝ) (e : Event N)
+    (s : State N) : ℝ :=
   θ (e.parameter s) * e.multiplicity s
 
 /-- An observed jump after a strictly positive waiting time. -/
 structure TimedEvent (N : ℕ) where
+  /-- Time elapsed since the preceding observed jump. -/
   wait : ℝ
+  /-- Consecutive observed jumps occur at strictly increasing times. -/
   wait_pos : 0 < wait
+  /-- The observed epidemic or network jump. -/
   event : Event N
 
 /-- Every event in a history is valid in the state obtained by applying its predecessors. -/
@@ -221,13 +230,21 @@ every other person is susceptible. `finalWait` is the event-free interval from t
 observation horizon. Thus infections counted in `steps` exclude the index case, matching
 `n_E - 1` in Bu et al. -/
 structure CompleteHistory (N : ℕ) where
+  /-- Disease labels and contact graph at time zero. -/
   initial : State N
+  /-- The person infectious at time zero. -/
   indexCase : Fin N
+  /-- The index case is infectious in the initial state. -/
   index_infectious : initial.disease indexCase = .infectious
+  /-- Every person other than the index case is initially susceptible. -/
   others_susceptible : ∀ p, p ≠ indexCase → initial.disease p = .susceptible
+  /-- All subsequent observed jumps, in chronological order. -/
   steps : List (TimedEvent N)
+  /-- Every jump is valid after applying all of its predecessors. -/
   valid : ValidSteps initial steps
+  /-- Time from the final jump to the observation horizon. -/
   finalWait : ℝ
+  /-- The final event-free interval has nonnegative length. -/
   finalWait_nonneg : 0 ≤ finalWait
 
 /-- The number of events governed by `q`, derived from the valid history and its pre-jump states. -/
@@ -251,18 +268,20 @@ noncomputable def eventFactorFrom {N : ℕ} (s : State N) : List (TimedEvent N) 
       eventFactorFrom (step.event.apply s) rest
 
 /-- The total jump rate in state `s`. This is the integrand in the exponential term of Bu et al.,
-Eq. (SIR-comp-lik). -/
+Eq. (14). -/
 noncomputable def totalRate {N : ℕ} (θ : Parameter → ℝ) (s : State N) : ℝ :=
   ∑ q, θ q * s.eligible q
 
-/-- The continuous-time Markov-chain path density: each observed jump contributes its event rate,
-and each dwell contributes `exp (-totalRate * wait)`. This is Bu et al., Eq. (SIR-comp-lik). -/
-noncomputable def pathDensityFrom {N : ℕ} (θ : Parameter → ℝ) (finalWait : ℝ) :
+/-- Bu et al.'s complete-data likelihood, Eq. (14): each observed jump contributes the
+source's event factor, and each dwell contributes `exp (-totalRate * wait)`. For network jumps this
+is proportional to the labeled continuous-time Markov-chain path density by the positive,
+parameter-independent product of eligible-pair counts. -/
+noncomputable def sourceLikelihoodFrom {N : ℕ} (θ : Parameter → ℝ) (finalWait : ℝ) :
     State N → List (TimedEvent N) → ℝ
   | s, [] => Real.exp (-(totalRate θ s * finalWait))
   | s, step :: rest =>
-      step.event.rate θ s * Real.exp (-(totalRate θ s * step.wait)) *
-        pathDensityFrom θ finalWait (step.event.apply s) rest
+      step.event.likelihoodFactor θ s * Real.exp (-(totalRate θ s * step.wait)) *
+        sourceLikelihoodFrom θ finalWait (step.event.apply s) rest
 
 /-- The event count for one rate in a complete history. -/
 def CompleteHistory.eventCount {N : ℕ} (H : CompleteHistory N) (q : Parameter) : ℕ :=
@@ -273,7 +292,8 @@ noncomputable def CompleteHistory.exposure {N : ℕ} (H : CompleteHistory N)
     (q : Parameter) : ℝ :=
   exposureFrom H.finalWait H.initial H.steps q
 
-/-- The count-over-exposure maximum-likelihood estimator for one rate. -/
+/-- The count-over-exposure maximum-likelihood estimator for one rate. For a valid history,
+zero exposure forces zero count, and Lean's `0 / 0 = 0` gives the boundary estimator. -/
 noncomputable def CompleteHistory.mle {N : ℕ} (H : CompleteHistory N) (q : Parameter) : ℝ :=
   H.eventCount q / H.exposure q
 
@@ -281,10 +301,11 @@ noncomputable def CompleteHistory.mle {N : ℕ} (H : CompleteHistory N) (q : Par
 noncomputable def CompleteHistory.eventFactor {N : ℕ} (H : CompleteHistory N) : ℝ :=
   eventFactorFrom H.initial H.steps
 
-/-- The complete-history path density under the eight rate parameters. -/
-noncomputable def CompleteHistory.pathDensity {N : ℕ} (H : CompleteHistory N)
+/-- Bu et al.'s complete-data likelihood under the eight rate parameters. It is proportional to
+the labeled continuous-time Markov-chain path density as `sourceLikelihoodFrom` describes. -/
+noncomputable def CompleteHistory.sourceLikelihood {N : ℕ} (H : CompleteHistory N)
     (θ : Parameter → ℝ) : ℝ :=
-  pathDensityFrom θ H.finalWait H.initial H.steps
+  sourceLikelihoodFrom θ H.finalWait H.initial H.steps
 
 /-- The joint density of independent Gamma priors for the eight rate parameters. -/
 noncomputable def priorDensity (a b θ : Parameter → ℝ) : ℝ :=
@@ -293,26 +314,29 @@ noncomputable def priorDensity (a b θ : Parameter → ℝ) : ℝ :=
 /-- **Complete-data likelihood and inference for an SIR epidemic on an adaptive contact network.**
 For a valid complete history in a closed population starting from one infectious index case:
 
-* the continuous-time Markov-chain path density factors into the observed-event multiplicities and
-  eight terms `θ^count * exp (-θ * exposure)`;
-* when every exposure is positive, count divided by exposure jointly maximizes this actual path
-  density over all nonnegative rate vectors; and
+* Bu et al.'s likelihood factors into the observed-event multiplicities and eight terms
+  `θ^count * exp (-θ * exposure)`;
+* count divided by exposure jointly maximizes that likelihood over all nonnegative rate vectors;
+  zero exposure forces zero count, whose estimator is `0 / 0 = 0`; and
 * with independent Gamma priors of positive shape `a` and rate `b`, normalizing prior density times
-  the path density gives independent Gamma posteriors with shape `a + count` and rate
-  `b + exposure`.
+  the likelihood gives independent Gamma posteriors with shape `a + count` and rate `b + exposure`.
 
-This is Eq. (SIR-comp-lik) and Theorems 3.1 and 3.2 of Bu et al. The infection count excludes the
-index case because it is part of the initial condition. -/
+Equation (14) and Theorems 3.1 and 3.2 of Bu et al. supply these results with the following explicit
+conventions. Exposure integrates through `finalWait` to the observation horizon, as Eq. (14)'s
+integral over `[0, T_max]` does; the displayed sums in Theorem 3.1 are the `finalWait = 0` case. The
+posterior rate `b + exposure` extends the source's `b + count / mle` notation to zero counts. The
+source shares one prior pair across the three activation rates and another across the three
+termination rates; the vectors `a` and `b` allow separate positive pairs and contain that case. The
+infection count excludes the index case because it is part of the initial condition. -/
 theorem_wanted completeDataInference {N : ℕ} (H : CompleteHistory N)
-    (hexposure : ∀ q, 0 < H.exposure q) (a b : Parameter → ℝ)
-    (ha : ∀ q, 0 < a q) (hb : ∀ q, 0 < b q) :
+    (a b : Parameter → ℝ) (ha : ∀ q, 0 < a q) (hb : ∀ q, 0 < b q) :
     (∀ θ : Parameter → ℝ,
-      H.pathDensity θ = H.eventFactor *
+      H.sourceLikelihood θ = H.eventFactor *
         ∏ q, θ q ^ H.eventCount q * Real.exp (-(θ q * H.exposure q))) ∧
       (∀ q, 0 ≤ H.mle q) ∧
-      (∀ θ : Parameter → ℝ, (∀ q, 0 ≤ θ q) → H.pathDensity θ ≤ H.pathDensity H.mle) ∧
+      (∀ θ : Parameter → ℝ, (∀ q, 0 ≤ θ q) → H.sourceLikelihood θ ≤ H.sourceLikelihood H.mle) ∧
       ∃ z : ℝ, 0 < z ∧ ∀ θ : Parameter → ℝ,
-        H.pathDensity θ * priorDensity a b θ / z =
+        H.sourceLikelihood θ * priorDensity a b θ / z =
           ∏ q, gammaPDFReal (a q + H.eventCount q) (b q + H.exposure q) (θ q)
 
 end WantedExt.Biology.Epidemiology.AdaptiveContactNetworkSIRLikelihoodWanted
