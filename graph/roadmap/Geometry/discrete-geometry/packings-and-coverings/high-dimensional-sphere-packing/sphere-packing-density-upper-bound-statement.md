@@ -15,7 +15,10 @@ Afkhami-Jeddi, Cohn, Hartman, de Laat and Tajdini write that their extrapolation
 ## Proof depends on
 
 - [Full Cohn–Elkies linear-programming bound](full-cohn-elkies-linear-program.md)
+- [The Gorbachev–Cohn–Elkies density bound](gorbachev-cohn-elkies-density-bound.md)
 - [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound.md)
+- Combining the two gives $\limsup_d\Delta_d^{1/d}\le\sqrt{e/(2\pi)}$; the form for every positive $d$ follows by enlarging the error sequence over the finitely many remaining dimensions, where the density is at most one.
+- [Upper density le one](upper-density-le-one.md), with [Euclidean packing density le iff](euclidean-packing-density-le-iff.md), for that last bound.
 
 ## Sources
 
