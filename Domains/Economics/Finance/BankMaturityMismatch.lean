@@ -43,8 +43,8 @@ date 1.
 
 The gross interest rate is one from date 0 to date 1. From date 1 to date 2 it is one without a
 crisis and `R ≤ 1` in a crisis. The probability `α` lies in `[0, 1]`, the safe cash-flow rate `π`
-is nonnegative, and the crisis gross rate `R` is positive. The source's parameter restrictions are
-`ρ₁ > 1 - π + 1 - α` and `α + π < 1`.
+is nonnegative, the pledgeable return satisfies `0 ≤ ρ₀ ≤ ρ₁`, and the crisis gross rate `R` is
+positive. The source's parameter restrictions are `ρ₁ > 1 - π + 1 - α` and `α + π < 1`.
 
 For a financing plan, short-term debt due at date 1 is `π i` without a crisis and `d i` in a
 crisis, where `d ≤ π`; its liquidity ratio is `π - d`. In a crisis the continuation scale satisfies
@@ -75,14 +75,18 @@ structure BankMaturityMismatchModel where
   α_le_one : α ≤ 1
   /-- The safe cash-flow rate is nonnegative. -/
   π_nonneg : 0 ≤ π
+  /-- The pledgeable return is nonnegative. -/
+  ρ₀_nonneg : 0 ≤ ρ₀
+  /-- The pledgeable return is at most the total return. -/
+  ρ₀_le_ρ₁ : ρ₀ ≤ ρ₁
   /-- The crisis gross interest rate is positive. -/
   R_pos : 0 < R
   /-- The crisis gross interest rate is at most one. -/
   R_le_one : R ≤ 1
   /-- Assumption 1: the project return exceeds `1 - π + 1 - α`. -/
-  return_gt : 1 - π + (1 - α) < ρ₁
+  high_return : 1 - π + (1 - α) < ρ₁
   /-- Assumption 2: `α + π < 1`. -/
-  probability_add_cashFlow_lt_one : α + π < 1
+  demand_for_liquidity : α + π < 1
 
 namespace BankMaturityMismatchModel
 
@@ -94,12 +98,13 @@ def liquidityRatio (m : BankMaturityMismatchModel) (d : ℝ) : ℝ :=
 short-term debt rate `d`, and crisis continuation scale `j`, a financing plan has nonnegative
 scales, `d ≤ π`, and `j ≤ i`. Refinancing in a crisis is feasible against retained safe cash and
 pledgeable date-2 income,
-`j ≤ (π - d) i + ρ₀ j / R`. Date-0 outside lending equals the investment net of wealth and the
-expected pledgeable repayment,
+`j ≤ (π - d) i + ρ₀ j / R`. Date-0 outside lending, the investment net of wealth, equals
+investors' expected repayment,
 `i - A = α (π i + ρ₀ i) + (1 - α) d i`.
 
 Source: E. Farhi and J. Tirole, *American Economic Review* 102(1):60–93, 2012,
-https://doi.org/10.1257/aer.102.1.60, Section I.A, equations (1) and (2). -/
+https://doi.org/10.1257/aer.102.1.60, Section I.A, the refinancing constraint and borrowing-capacity
+formula. -/
 def IsFinancingPlan (m : BankMaturityMismatchModel) (i d j : ℝ) : Prop :=
   0 ≤ i ∧ 0 ≤ j ∧ d ≤ m.π ∧ j ≤ i ∧
     j ≤ (m.π - d) * i + m.ρ₀ * j / m.R ∧
