@@ -12,6 +12,8 @@ import Batteries.Tactic.Lint
 
 /-! # Degree and coefficient tests for the native residue vertex -/
 
+open CategoryTheory
+open MathlibExt.Algebra.Homology
 open MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams
 open MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry
 open MathlibExt.AlgebraicGeometry.DerivedPrestackMapping
@@ -35,7 +37,9 @@ example (P : ResiduePaths F n) : ∃ v : ClosedForm F (n - 1),
 example (P : ResiduePaths F n) (h : residueTerm P = 0) :
     residueVertexCoefficient F n (native_residue_closed_vertex P).vertex = 0 := by
   rw [(native_residue_closed_vertex P).normalized]
-  simp only [residueNCcochain, h, map_zero]
+  let coeff := (DoldKanNormalizedCoefficients.coefficientMap ((ncComplex F)⟦n - 2⟧) 1).hom
+  let shift := ((ncComplex F).shiftFunctorObjXIso (n - 2) (-1) (n - 3) (by omega)).hom.hom
+  exact (congrArg (shift.comp coeff) h).trans (shift.comp coeff).map_zero
 
 #lint only unusedArguments in MathlibExt.AlgebraicGeometry.NativeResidueClosedVertex
 #print axioms native_residue_closed_vertex
