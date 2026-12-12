@@ -74,7 +74,7 @@ noncomputable def fluctuationNorm (μ : Measure ℤ) : ℝ :=
   ((1 - criticalFitness μ) * (posMean μ).toReal)⁻¹
 
 /-- The function `g(f) = (1 / ((1 - f_c) E I₊)) √(f (1 - f) E I₊ + ((1 - f) / (1 - f_c))² σ₂²)`,
-where `σ₂` is `incrementSigma μ` and `E I₊` is read as a real number.
+where `σ₂` is `incrementSigma μ`, `E I₊` is read as a real number, and `√x = 0` for `x < 0`.
 
 Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
 arXiv:1210.1112 (2012), formula for `g(f)` after Theorem 2, which has the prefactor `1 / E I₊`
@@ -94,11 +94,12 @@ noncomputable def scaledDeviation {Ω : Type*} (I : ℕ → Ω → ℤ) (U : ℕ
 
 /-- The process built from paths `w₁`, `w₃` and the critical fitness `c`,
 `W̃₁(t) = ((1 - c) w₁(c t) - c (t (w₁(1) - w₁(c)) + √(1 - c) (w₃(t) - t w₃(1)))) / √(c (1 - c))`,
-with `W̃₁ = 0` when `c = 0`.
+with `W̃₁ = 0` when `c = 0`, and with `√x = 0` for `x < 0` and `0⁻¹ = 0`.
 
 Source: introduced here, for the process `W̃₁` of Iddo Ben-Ari, "An Empirical Process
 Interpretation of a Model of Species Survival", arXiv:1210.1112 (2012), Section 1, which builds
-`W̃₁` from `w₁` alone and the uniformly rotated blocks `([0, t] + U) mod 1`. -/
+`W̃₁` from `w₁` and the uniformly rotated blocks `([0, t] + U) mod 1` of an independent uniform
+`U`, with no second Brownian motion. -/
 noncomputable def coupledBrownian (w₁ w₃ : ℝ≥0 → ℝ) (c t : ℝ) : ℝ :=
   if c = 0 then 0
   else (√(c * (1 - c)))⁻¹ * ((1 - c) * w₁ (c * t).toNNReal -
