@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/MeasureTheory/Measure/VitaliNonmeasurable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a66f7b2a84094f0d11437b1517add306611783bb05bd384b53d9fb46acb8dd9", "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "038d04847a7ecd60dae50aaf57376e8d211e67f393e4a7a7c5ec86220efdf0e0"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ExactlyOneDivisorDensityErdosProblem692Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ef8339c32c4e894790b26183641ea42e8b14fd79f2989d3318c09b6818d88028", "rationale": "Move the proved monotonicity theorem and the definitions it uses to MathlibExt/NumberTheory/ExactlyOneDivisorDensity.lean and re-export them here; leave the refutation target in WantedExt. Also: Correct the module overview to describe the proved and re-exported n = 1 case and the positive-integer periodicity convention. Also: Re-export the proved non-unimodality statement and its definitions through the existing density import. Also: Describe the re-exported results and remove the unused ProofWanted import and empty section and namespace. Also: Remove the Erdős Problems status parenthetical from the module overview's source line. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e797edc7377d56e58a0ff9b3db7f536eb0b0aa33fd82b2afead8f38ca938d558"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/CoveringSystemNonDividingModuliErdosProblem586Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee77c3c3cabb9e63302b66db1522eafc92a4e5358867e75af9af2d2ac1e2096b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "66ae9e9e14ed692380404c337e11a1683dae6a8e9c1e522ebbe31704578351cb"}
-  ]
-}

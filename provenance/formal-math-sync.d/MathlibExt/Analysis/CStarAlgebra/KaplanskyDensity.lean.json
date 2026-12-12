@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/CStarAlgebra/KaplanskyDensity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69792b5df625198fa6b2744c0c0920138b7a0179f22e547ca0717cf7274ccd38", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 1d7526bbb (Analysis/{CStarAlgebra,Convex,Series,SpecialFunctions}: retire theorems Mathlib already proves (pilot for #1083)); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "59a7a3fd445c0732d77b91fb18529555a9542e86f97e93c7ee97f40c7a8d49f0"}
-  ]
-}

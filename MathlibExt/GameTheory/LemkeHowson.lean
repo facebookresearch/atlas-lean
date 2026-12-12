@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Analysis.Convex.StdSimplex
 public import Mathlib.Data.Set.Card
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
@@ -47,6 +48,10 @@ bimatrix game is the two-player case of Nash's theorem, proved from Brouwer's th
 * `isBimatrixNash_iff_forall_pure_deviation_le`: pure deviations suffice to check equilibrium.
 * `bestResponses₁`, `bestResponses₂`, `IsNondegenerate`: pure best responses and
   nondegenerate games.
+* `isCompletelyLabelled_correspondence`: with positive payoffs, the completely labelled pairs of
+  the best response regions other than `(0, 0)` normalise to the Nash equilibria, every
+  equilibrium arises in this way, and in a nondegenerate game every completely labelled pair is
+  a pair of vertices.
 * `odd_ncard_isBimatrixNash`: a nondegenerate bimatrix game with nonempty strategy sets has
   finitely many Nash equilibria, and an odd number of them.
 
@@ -78,8 +83,9 @@ The pivoting and counting auxiliaries are private to this file.
   413–423.
 * B. von Stengel, "Equilibrium computation for two-player games in strategic and extensive
   form", Chapter 3 of *Algorithmic Game Theory* (Nisan, Roughgarden, Tardos, Vazirani eds.),
-  Cambridge University Press 2007: Definition 3.2 (nondegenerate game), Algorithm 3.6
-  (Lemke–Howson), Corollary 3.7 (odd number of equilibria).
+  Cambridge University Press 2007: Definition 3.2 (nondegenerate game), Section 3.3 (best
+  response polytopes and completely labelled pairs), Algorithm 3.6 (Lemke–Howson), Corollary 3.7
+  (odd number of equilibria).
 * C. H. Papadimitriou, "The complexity of finding Nash equilibria", Chapter 2 of the same book,
   Sections 2.3–2.4.
 -/
@@ -525,6 +531,74 @@ private lemma eq_of_lab_eq (hrec : ∀ w : ι → ℝ, w ≠ 0 → ∃ l, slackL
   have := eq_zero_of_forall_lab hrec hnd hx hcard (w := x' - x) fun l hl => by
     rw [← slack_sub_slack, mem_tightLabels.1 hl, mem_tightLabels.1 (h ▸ hl), sub_zero]
   exact (sub_eq_zero.1 this).symm
+
+omit [Fintype κ] in
+/-- The slack of a convex combination of two points is the same combination of their slacks. -/
+private lemma slack_add_smul_smul (C : ι → κ → ℝ) (x₁ x₂ : ι → ℝ) {a b : ℝ} (hab : a + b = 1)
+    (l : ι ⊕ κ) : slack C (a • x₁ + b • x₂) l = a * slack C x₁ l + b * slack C x₂ l := by
+  cases l with
+  | inl i => simp [slack]
+  | inr k =>
+    have hsum : ∑ i, (a • x₁ + b • x₂) i * C i k =
+        a * ∑ i, x₁ i * C i k + b * ∑ i, x₂ i * C i k := by
+      rw [mul_sum, mul_sum, ← sum_add_distrib]
+      exact sum_congr rfl fun i _ => by
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        ring
+    simp only [slack, Sum.elim_inr, hsum]
+    linear_combination -hab
+
+/-- A point of the polytope with at least `card ι` labels, in a polytope none of whose points has
+more, is an extreme point. The points of a segment through it keep its labels, and the ratio test
+along the segment, in the direction that decreases the slack of a coordinate the segment moves,
+would give a point with one label more. Unlike `eq_zero_of_forall_lab`, this needs no
+boundedness, since both directions of the segment are available. -/
+private lemma mem_extremePoints_of_card_le
+    (hnd : ∀ x, InPoly C x → (tightLabels C x).card ≤ Fintype.card ι) {x : ι → ℝ}
+    (hx : InPoly C x) (hcard : Fintype.card ι ≤ (tightLabels C x).card) :
+    x ∈ (bestResponsePolytope C).extremePoints ℝ := by
+  classical
+  -- a direction keeping every label of `x` is zero
+  have hzero : ∀ w : ι → ℝ, (∀ l ∈ tightLabels C x, slackLin C w l = 0) → w = 0 := by
+    intro w hw
+    by_contra hw0
+    obtain ⟨i, hi⟩ := Function.ne_iff.1 hw0
+    obtain ⟨w', hw', hdec⟩ : ∃ w' : ι → ℝ, (∀ l ∈ tightLabels C x, slackLin C w' l = 0) ∧
+        slackLin C w' (Sum.inl i) < 0 := by
+      rcases (show w i ≠ 0 from hi).lt_or_gt with h | h
+      · exact ⟨w, hw, by simpa [slackLin_apply] using h⟩
+      · refine ⟨-w, fun l hl => by rw [map_neg, Pi.neg_apply, hw l hl, neg_zero], ?_⟩
+        simpa [slackLin_apply] using h
+    obtain ⟨t, -, ⟨l₀, hl₀, htight⟩, hin, -⟩ := exists_ratio hx ⟨_, hdec⟩
+    have hl₀lab : l₀ ∉ tightLabels C x := fun h => by linarith [hw' l₀ h]
+    have hsub : insert l₀ (tightLabels C x) ⊆ tightLabels C (x + t • w') := by
+      intro l hl
+      rw [mem_insert] at hl
+      rw [mem_tightLabels, slack_add_smul]
+      rcases hl with rfl | hl
+      · exact htight
+      · rw [mem_tightLabels.1 hl, hw' l hl]
+        ring
+    have h1 := card_le_card hsub
+    rw [card_insert_of_notMem hl₀lab] at h1
+    have h2 := hnd _ hin
+    omega
+  -- a point of the polytope whose slacks vanish at the labels of `x` is `x`
+  have heq : ∀ x', (∀ l ∈ tightLabels C x, slack C x' l = 0) → x' = x := fun x' h' =>
+    sub_eq_zero.1 (hzero (x' - x) fun l hl => by
+      rw [← slack_sub_slack, h' l hl, mem_tightLabels.1 hl, sub_zero])
+  rw [mem_extremePoints]
+  refine ⟨hx, fun x₁ hx₁ x₂ hx₂ ⟨a, b, ha, hb, hab, hxab⟩ => ?_⟩
+  -- every label of `x` is a label of both ends of the segment
+  have hends : ∀ l ∈ tightLabels C x, slack C x₁ l = 0 ∧ slack C x₂ l = 0 := by
+    intro l hl
+    have h := mem_tightLabels.1 hl
+    rw [← hxab, slack_add_smul_smul C x₁ x₂ hab] at h
+    have h₁ : 0 ≤ a * slack C x₁ l := mul_nonneg ha.le (hx₁ l)
+    have h₂ : 0 ≤ b * slack C x₂ l := mul_nonneg hb.le (hx₂ l)
+    exact ⟨(mul_eq_zero.1 (by linarith : a * slack C x₁ l = 0)).resolve_left ha.ne',
+      (mul_eq_zero.1 (by linarith : b * slack C x₂ l = 0)).resolve_left hb.ne'⟩
+  exact ⟨heq x₁ fun l hl => (hends l hl).1, heq x₂ fun l hl => (hends l hl).2⟩
 
 /-- **Pivoting.** Dropping a label `c` of a vertex `x` leads along an edge of the polytope to
 exactly one other vertex keeping the other labels of `x`. -/
@@ -990,6 +1064,211 @@ This includes the origin pair; it does not require either vector to be a probabi
 def IsCompletelyLabelled (A B : M → N → ℝ) (x : M → ℝ) (y : N → ℝ) : Prop :=
   x ∈ bestResponsePolytope B ∧ y ∈ bestResponsePolytope (Function.swap A) ∧
     ∀ l, l ∈ tightLabels B x ∨ l ∈ columnTightLabels A y
+
+omit [Fintype M] in
+private lemma exists_weights_pos [Finite M] (x : StdSimplex ℝ M) : ∃ i, 0 < x.weights i := by
+  have := Fintype.ofFinite M
+  by_contra h
+  simp only [not_exists, not_lt] at h
+  have h0 : ∀ i, x.weights i = 0 := fun i => le_antisymm (h i) (x.weights_nonneg i)
+  have := x.total_of_fintype
+  simp [h0] at this
+
+/-- If every pure strategy used by `x` maximises `p`, the average of `p` under `x` is the maximum
+of `p`: it bounds every value of `p` and equals `p` at every maximiser. -/
+private lemma le_sum_weights_mul_and_eq (p : M → ℝ) (x : StdSimplex ℝ M)
+    (h : ∀ i, x.weights i ≠ 0 → ∀ i', p i' ≤ p i) :
+    (∀ i', p i' ≤ ∑ i, x.weights i * p i) ∧
+      ∀ i, (∀ i', p i' ≤ p i) → p i = ∑ k, x.weights k * p k := by
+  obtain ⟨i₀, hi₀⟩ := exists_weights_pos x
+  have hsum : ∑ i, x.weights i * p i = p i₀ := by
+    calc ∑ i, x.weights i * p i = ∑ i, x.weights i * p i₀ := sum_congr rfl fun i _ => by
+          rcases eq_or_ne (x.weights i) 0 with h0 | h0
+          · rw [h0, zero_mul, zero_mul]
+          · rw [le_antisymm (h i₀ hi₀.ne' i) (h i h0 i₀)]
+      _ = p i₀ := by rw [← sum_mul, x.total_of_fintype, one_mul]
+  rw [hsum]
+  exact ⟨h i₀ hi₀.ne', fun i hi => le_antisymm (h i₀ hi₀.ne' i) (hi i₀)⟩
+
+/-- With positive payoffs, the expected payoff at every pair of mixed strategies is positive. -/
+private lemma bilinPayoff_pos {C : M → N → ℝ} (hC : ∀ i j, 0 < C i j) (x : StdSimplex ℝ M)
+    (y : StdSimplex ℝ N) : 0 < bilinPayoff C x y := by
+  obtain ⟨i₀, hi₀⟩ := exists_weights_pos x
+  obtain ⟨j₀, hj₀⟩ := exists_weights_pos y
+  have hterm : ∀ i j, 0 ≤ x.weights i * C i j * y.weights j := fun i j =>
+    mul_nonneg (mul_nonneg (x.weights_nonneg i) (hC i j).le) (y.weights_nonneg j)
+  refine sum_pos' (fun i _ => sum_nonneg fun j _ => hterm i j) ⟨i₀, mem_univ _, ?_⟩
+  exact sum_pos' (fun j _ => hterm i₀ j) ⟨j₀, mem_univ _, mul_pos (mul_pos hi₀ (hC i₀ j₀)) hj₀⟩
+
+/-- **Nash equilibria as completely labelled pairs of best response regions.** Let $(A, B)$ be
+a bimatrix game with finite sets $M$ and $N$ of pure strategies for the row and the column player
+and with all payoffs positive. Its best response regions are
+$P = \{x \in \mathbb{R}^M : x \ge 0,\ B^\top x \le \mathbf 1\}$ and
+$Q = \{y \in \mathbb{R}^N : A y \le \mathbf 1,\ y \ge 0\}$. A point $x \in P$ has the label
+$i \in M$ if $x_i = 0$ and the label $j \in N$ if $(B^\top x)_j = 1$; a point $y \in Q$ has the
+label $i \in M$ if $(A y)_i = 1$ and the label $j \in N$ if $y_j = 0$; a pair
+$(x, y) \in P \times Q$ is completely labelled if every element of $M \sqcup N$ is a label of
+$x$ or of $y$.
+
+1. If $(x, y) \in P \times Q$ is completely labelled and $(x, y) \ne (0, 0)$, then
+   $x / \sum_i x_i$ and $y / \sum_j y_j$ are mixed strategies and form a Nash equilibrium.
+2. If $(\bar x, \bar y)$ is a Nash equilibrium, with payoffs $u = \bar x^\top A \bar y$ to the
+   row player and $v = \bar x^\top B \bar y$ to the column player, then
+   $(\bar x / v, \bar y / u)$ is completely labelled and different from $(0, 0)$, and the
+   normalisation of part 1 takes it to $(\bar x, \bar y)$.
+3. If the game is nondegenerate, that is, no mixed strategy with support of size $k$ has more
+   than $k$ pure best responses, then for every completely labelled pair $(x, y)$, $x$ is a
+   vertex (an extreme point) of $P$ and $y$ is a vertex of $Q$.
+
+Source: B. von Stengel, "Equilibrium computation for two-player games in strategic and
+extensive form", Chapter 3 of *Algorithmic Game Theory* (N. Nisan, T. Roughgarden, É. Tardos and
+V. V. Vazirani, eds.), Cambridge University Press, 2007, Section 3.3, read in the author's copy:
+the polytopes (3.6) and their labels; the correspondence between the Nash equilibria and the
+completely labelled pairs other than $(0, 0)$, through the rescalings by the coordinate sums and
+by the payoffs; and, for nondegenerate games (Definition 3.2), that no point of $P$ has more than
+$|M|$ labels and no point of $Q$ more than $|N|$, and that only vertices reach these numbers. When
+both strategy sets are nonempty, entrywise positivity implies condition (3.5), so these regions are
+polytopes. The theorem also allows empty strategy sets; a region can then be unbounded. The proof
+reads the best response condition (Proposition 3.1) through
+the labels, as the source does; that every completely labelled pair of a nondegenerate game is a
+pair of vertices is derived here from those label counts. -/
+theorem isCompletelyLabelled_correspondence (A B : M → N → ℝ) (hA : ∀ i j, 0 < A i j)
+    (hB : ∀ i j, 0 < B i j) :
+    (∀ (x : M → ℝ) (y : N → ℝ), IsCompletelyLabelled A B x y → (x, y) ≠ (0, 0) →
+      ∃ (x' : StdSimplex ℝ M) (y' : StdSimplex ℝ N), (∀ i, x'.weights i = x i / ∑ k, x k) ∧
+        (∀ j, y'.weights j = y j / ∑ k, y k) ∧ IsBimatrixNash A B x' y') ∧
+    (∀ (x' : StdSimplex ℝ M) (y' : StdSimplex ℝ N), IsBimatrixNash A B x' y' →
+      let x : M → ℝ := fun i => x'.weights i / bilinPayoff B x' y'
+      let y : N → ℝ := fun j => y'.weights j / bilinPayoff A x' y'
+      IsCompletelyLabelled A B x y ∧ (x, y) ≠ (0, 0) ∧ (∀ i, x'.weights i = x i / ∑ k, x k) ∧
+        ∀ j, y'.weights j = y j / ∑ k, y k) ∧
+    (IsNondegenerate A B → ∀ (x : M → ℝ) (y : N → ℝ), IsCompletelyLabelled A B x y →
+      x ∈ (bestResponsePolytope B).extremePoints ℝ ∧
+        y ∈ (bestResponsePolytope (Function.swap A)).extremePoints ℝ) := by
+  classical
+  refine ⟨fun x y hcl hne => ?_, fun x' y' hN => ?_, fun hnd x y hcl => ?_⟩
+  · -- a completely labelled pair other than `(0, 0)` normalises to an equilibrium
+    obtain ⟨hxP, hyQ, hlab⟩ := hcl
+    have hx0 : x ≠ 0 := by
+      rintro rfl
+      refine hne (Prod.ext rfl (funext fun j => ?_))
+      rcases hlab (Sum.inr j) with h | h
+      · simp [tightLabels] at h
+      · simpa using h
+    have hy0 : y ≠ 0 := by
+      rintro rfl
+      refine hx0 (funext fun i => ?_)
+      rcases hlab (Sum.inl i) with h | h
+      · simpa [tightLabels] using h
+      · simp at h
+    rw [mem_bestResponsePolytope_iff] at hxP hyQ
+    have hsx : 0 < ∑ k, x k := by
+      obtain ⟨i, hi⟩ := Function.ne_iff.1 hx0
+      exact sum_pos' (fun k _ => hxP.1 k) ⟨i, mem_univ i, lt_of_le_of_ne (hxP.1 i) (Ne.symm hi)⟩
+    have hsy : 0 < ∑ k, y k := by
+      obtain ⟨j, hj⟩ := Function.ne_iff.1 hy0
+      exact sum_pos' (fun k _ => hyQ.1 k) ⟨j, mem_univ j, lt_of_le_of_ne (hyQ.1 j) (Ne.symm hj)⟩
+    have hx' := toSimplex_weights (mem_bestResponsePolytope_iff.2 hxP) hsx
+    have hy' := toSimplex_weights (C := Function.swap A) (mem_bestResponsePolytope_iff.2 hyQ) hsy
+    refine ⟨_, _, hx', hy', (isBimatrixNash_iff A B _ _).2 ⟨fun i hi => ?_, fun j hj => ?_⟩⟩
+    · -- a row that `x` uses has its label at `y`, so it is a best response
+      have hxi : x i ≠ 0 := fun h => hi (by rw [hx', h, zero_div])
+      have hl : ∑ j, y j * A i j = 1 := by
+        rcases hlab (Sum.inl i) with h | h
+        · exact absurd (by simpa [tightLabels] using h) hxi
+        · simpa using h
+      simp only [bestResponses₁, mem_filter, mem_univ, true_and]
+      intro i'
+      simp only [hy', mul_div_assoc', ← sum_div]
+      refine div_le_div_of_nonneg_right ?_ hsy.le
+      calc ∑ j, A i' j * y j = ∑ j, y j * Function.swap A j i' :=
+            sum_congr rfl fun j _ => mul_comm _ _
+        _ ≤ 1 := hyQ.2 i'
+        _ = ∑ j, A i j * y j := by rw [← hl]; exact sum_congr rfl fun j _ => mul_comm _ _
+    · -- a column that `y` uses has its label at `x`, so it is a best response
+      have hyj : y j ≠ 0 := fun h => hj (by rw [hy', h, zero_div])
+      have hl : ∑ i, x i * B i j = 1 := by
+        rcases hlab (Sum.inr j) with h | h
+        · simpa [tightLabels] using h
+        · exact absurd (by simpa using h) hyj
+      simp only [bestResponses₂, mem_filter, mem_univ, true_and]
+      intro j'
+      simp only [hx', div_mul_eq_mul_div, ← sum_div]
+      exact div_le_div_of_nonneg_right ((hxP.2 j').trans hl.ge) hsx.le
+  · -- an equilibrium rescaled by the payoffs is completely labelled
+    intro x y
+    obtain ⟨hrow, hcol⟩ := (isBimatrixNash_iff A B x' y').1 hN
+    have hu : 0 < bilinPayoff A x' y' := bilinPayoff_pos hA x' y'
+    have hv : 0 < bilinPayoff B x' y' := bilinPayoff_pos hB x' y'
+    -- each payoff is the best pure payoff against the other strategy, attained where it is used
+    obtain ⟨hvle, hveq⟩ := le_sum_weights_mul_and_eq (fun j => ∑ i, x'.weights i * B i j) y'
+      fun j hj j' => by
+        have := hcol j hj
+        simp only [bestResponses₂, mem_filter, mem_univ, true_and] at this
+        exact this j'
+    obtain ⟨hule, hueq⟩ := le_sum_weights_mul_and_eq (fun i => ∑ j, A i j * y'.weights j) x'
+      fun i hi i' => by
+        have := hrow i hi
+        simp only [bestResponses₁, mem_filter, mem_univ, true_and] at this
+        exact this i'
+    rw [← bilinPayoff_eq_right] at hvle hveq
+    rw [← bilinPayoff_eq_left] at hule hueq
+    have hxB : ∀ j, ∑ i, x i * B i j = (∑ i, x'.weights i * B i j) / bilinPayoff B x' y' := by
+      intro j
+      simp only [x, div_mul_eq_mul_div, ← sum_div]
+    have hyA : ∀ i, ∑ j, y j * A i j = (∑ j, A i j * y'.weights j) / bilinPayoff A x' y' := by
+      intro i
+      simp only [y, div_mul_eq_mul_div, ← sum_div]
+      exact congrArg (· / _) (sum_congr rfl fun j _ => mul_comm _ _)
+    refine ⟨⟨mem_bestResponsePolytope_iff.2 ⟨fun i => div_nonneg (x'.weights_nonneg i) hv.le,
+        fun j => by rw [hxB, div_le_one hv]; exact hvle j⟩,
+      mem_bestResponsePolytope_iff.2 ⟨fun j => div_nonneg (y'.weights_nonneg j) hu.le,
+        fun i => by rw [show ∑ j, y j * Function.swap A j i = ∑ j, y j * A i j from rfl, hyA,
+          div_le_one hu]; exact hule i⟩, ?_⟩, ?_, fun i => ?_, fun j => ?_⟩
+    · rintro (i | j)
+      · rcases eq_or_ne (x'.weights i) 0 with h | h
+        · left
+          simp [tightLabels, x, h]
+        · right
+          rw [inl_mem_columnTightLabels, hyA, hueq i ?_, div_self hu.ne']
+          have := hrow i h
+          simp only [bestResponses₁, mem_filter, mem_univ, true_and] at this
+          exact this
+      · rcases eq_or_ne (y'.weights j) 0 with h | h
+        · right
+          simp [y, h]
+        · left
+          have hj : Sum.inr j ∈ tightLabels B x ↔ ∑ i, x i * B i j = 1 := by
+            simp [tightLabels]
+          rw [hj, hxB, hveq j ?_, div_self hv.ne']
+          have := hcol j h
+          simp only [bestResponses₂, mem_filter, mem_univ, true_and] at this
+          exact this
+    · obtain ⟨i₀, hi₀⟩ := exists_weights_pos x'
+      intro h
+      have h0 : x i₀ = 0 := congrFun (congrArg Prod.fst h) i₀
+      exact (div_pos hi₀ hv).ne' h0
+    · simp only [x, ← sum_div, x'.total_of_fintype]
+      field_simp
+    · simp only [y, ← sum_div, y'.total_of_fintype]
+      field_simp
+  · -- in a nondegenerate game the label counts are exactly the dimensions
+    obtain ⟨hxP, hyQ, hlab⟩ := hcl
+    have hndB : ∀ x, InPoly B x → (tightLabels B x).card ≤ Fintype.card M := fun x hx =>
+      card_lab_le hnd.1 hx
+    have hndA : ∀ y, InPoly (Function.swap A) y →
+        (tightLabels (Function.swap A) y).card ≤ Fintype.card N :=
+      fun y hy => card_lab_le (fun y => (bestResponses₂_swap A y).symm ▸ hnd.2 y) hy
+    have h1 := card_le_card (s := univ) (t := tightLabels B x ∪ columnTightLabels A y)
+      fun l _ => mem_union.2 (hlab l)
+    have h2 := card_union_le (tightLabels B x) (columnTightLabels A y)
+    have h3 : (columnTightLabels A y).card = (tightLabels (Function.swap A) y).card := by
+      rw [columnTightLabels, card_map]
+    rw [card_univ, Fintype.card_sum] at h1
+    have h4 := hndB x hxP
+    have h5 := hndA y hyQ
+    exact ⟨mem_extremePoints_of_card_le hndB hxP (by omega),
+      mem_extremePoints_of_card_le hndA hyQ (by omega)⟩
 
 variable [Nonempty M] [Nonempty N]
 
