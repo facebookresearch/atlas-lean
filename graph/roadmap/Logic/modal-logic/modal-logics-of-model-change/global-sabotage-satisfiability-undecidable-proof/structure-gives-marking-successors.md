@@ -3,8 +3,8 @@
 Let $\varphi$ be a formula of the [monomodal memory logic](../monomodal-memory-logic.md) and let
 $\mathrm{Struct}(\varphi)$ be the structure part of its
 [translation into global sabotage logic](global-sabotage-translation.md). If $\mathrm{Struct}(\varphi)$ holds at a world
-$w$ of a model $(W,R,V)$, then every world $x\in W$ that can be reached from $w$ in at most
-$\mathrm{md}(\varphi)$ steps of $R$ has an $R$-successor at which $s$ holds.
+$w$ of a model $(W,R,V)$, then every world $x\in W$ at which $s$ does not hold and that can be reached from $w$ in at
+most $\mathrm{md}(\varphi)$ steps of $R$ has an $R$-successor at which $s$ holds.
 
 ## Depends on
 
