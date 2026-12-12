@@ -23,7 +23,7 @@ $T(n) = \Omega(1)$ are undecidable: no algorithm decides whether a Turing machin
 - [Transfer of multi-stack decidability along many-one reductions](../halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Closure of multi-stack decidability under complement](../../decidable-and-recognizable-predicates/not.md)
 - [The multi-tape reduction for a fixed bound $T(n) \ge n+1$ at every length](multi-tape-linear-step-reduction.md)
-- [The one-tape reduction for a fixed bound $T(n) \ge n+1$ at every length with $T(n) = \Omega(n\log n)$](verifying-an-n-log-n-time-bound-for-one-tape.md)
+- [The one-tape reduction for a fixed bound $T(n) \ge n+1$ at every length with $T(n) = \Omega(n\log n)$](one-tape-halting-reduction-for-n-log-n-time-bounds.md)
 
 ## Expansion
 
