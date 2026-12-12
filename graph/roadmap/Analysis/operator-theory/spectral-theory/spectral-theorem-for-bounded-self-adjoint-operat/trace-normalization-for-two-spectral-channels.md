@@ -6,7 +6,7 @@ $$
 W=C^*\operatorname{diag}(r_1,r_2)C,\qquad h=\operatorname{tr} W.
 $$
 
-To keep the same quadratic integrals while giving the matrix density trace one, the scalar measure must be **multiplied** by $h$:
+To keep the same quadratic integrals while giving the matrix density trace one, the scalar measure is multiplied by $h$:
 
 $$
 d\mu=h\,d\nu,\qquad R=W/h,\qquad R\,d\mu=W\,d\nu.
@@ -26,4 +26,4 @@ This factorization is unique among positive trace-one matrix densities and posit
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=257), AMS Graduate Studies in Mathematics 157 (2014), §9.6, proof of Lemma 9.28, printed pp. 245–246, after (9.101). This is the change-of-coordinates step of the proof, not the existence theorem for Sturm–Liouville spectral transforms. The final line on p. 245 prints the reciprocal trace factor in the scalar measure as well as in the matrix. The scalar factor must instead be the trace to preserve the inner product (9.100). The argument here gives that correction and treats measurable complex changes of coordinates.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=257), AMS Graduate Studies in Mathematics 157 (2014), §9.6, proof of Lemma 9.28, printed pp. 245–246, after (9.101). This is the change-of-coordinates step of the proof, not the existence theorem for Sturm–Liouville spectral transforms. The trace normalization, its uniqueness, and the treatment of measurable complex changes of coordinates are deductions here.
