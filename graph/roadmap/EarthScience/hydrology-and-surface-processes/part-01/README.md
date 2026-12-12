@@ -19,3 +19,4 @@
 - [Agricultural water and nutrient budgets](agricultural-water-and-nutrient-budgets/README.md)
 - [Highway runoff monitoring](highway-runoff-monitoring/README.md)
 - [Limnology and freshwater monitoring](limnology-and-freshwater-monitoring/README.md)
+- [Cryosphere and mathematical glaciology](cryosphere-and-glaciology/README.md)

@@ -20,3 +20,4 @@
 - [Multispecies reactive transport conservation](multispecies-reactive-transport-conservation/README.md)
 - [Unsaturated flow](unsaturated-flow/README.md)
 - [Reactive transport](reactive-transport/README.md)
+- [Groundwater free-boundary flow and porous convection](groundwater-and-porous-convection/README.md)
