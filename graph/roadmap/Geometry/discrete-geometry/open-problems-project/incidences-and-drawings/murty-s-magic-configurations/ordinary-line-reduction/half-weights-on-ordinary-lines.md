@@ -9,7 +9,7 @@ Let $P\subseteq\mathbb{R}^2$ be a set of $n\ge 2$ points with a magic weighting 
 
 ## Proof depends on
 
-- [An ordinary line avoiding a prescribed point](ordinary-line-avoiding-a-point.md): as in §1, an endpoint with weight greater than $1/2$ can be joined to an endpoint of an avoiding ordinary line whose weight is at least $1/2$, contradicting the required line sum.
+- [An ordinary line avoiding a prescribed point](ordinary-line-avoiding-a-point-in-a-magic-configuration.md): as in §1, an endpoint with weight greater than $1/2$ can be joined to an endpoint of an avoiding ordinary line whose weight is at least $1/2$, contradicting the required line sum.
 
 ## Sources
 
