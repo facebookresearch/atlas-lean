@@ -10,7 +10,7 @@ Here $\operatorname{wenc}$ is the parity-dependent modal word test. The dual com
 
 ## Proof sketch
 
-Translate the input word $\alpha$ of the cellular reachability problem to the finite state $S_\alpha$. Each repetition of the same action simulates a synchronous cellular step. The fixed goal searches the resulting chain for the halting word, so a decision procedure for plans from $S_\alpha$ would decide the fixed-pattern problem.
+Translate the input word $\alpha$ of the cellular reachability problem to the finite state $S_\alpha$. For a nonempty action sequence, the simulation must first account for the update from this prescribed input, then for the subsequent synchronous cellular steps. For an empty sequence the goal is tested directly in $S_\alpha$. The fixed goal searches the chain for the halting word, so a decision procedure for plans from $S_\alpha$ would decide the fixed-pattern problem.
 
 ## Depends on
 
@@ -24,6 +24,7 @@ Translate the input word $\alpha$ of the cellular reachability problem to the fi
 ## Proof depends on
 
 - [Undecidability of Smith's fixed-pattern reachability problem](smith-pattern-reachability.md)
+- [The first cellular update from the prescribed input state](first-update-from-the-prescribed-input.md)
 - [One product update simulates one cellular step](one-step-cellular-simulation.md)
 - [Recognizing the fixed halting word on the encoded chain](halting-word-on-a-finite-chain.md)
 

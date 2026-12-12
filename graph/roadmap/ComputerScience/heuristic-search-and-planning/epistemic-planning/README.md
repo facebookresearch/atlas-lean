@@ -9,6 +9,7 @@ Planning in dynamic epistemic logic, where states are pointed Kripke models, act
 - [A modal formula for a cell word](modal-cell-word-formula.md)
 - [Recognizing Smith's halting word on a finite chain](halting-word-on-a-finite-chain.md)
 - [An epistemic action for a cellular transition rule](cellular-transition-action.md)
+- [The first cellular update from the prescribed input state](first-update-from-the-prescribed-input.md)
 - [One product update simulates one cellular step](one-step-cellular-simulation.md)
 - [Fixed-action reachability on finite linear epistemic states is undecidable](finite-linear-fixed-action-reachability.md)
 - [One fixed action suffices for undecidable planning over finite S5 models](one-action-finite-s5-undecidability.md)
