@@ -11,3 +11,5 @@ Single markets in isolation: supply and demand, existence of partial equilibrium
 - [Samuelson condition for public goods](samuelson-condition-for-public-goods/README.md)
 - [Supply, demand and partial equilibrium](supply-demand-and-partial-equilibrium/README.md)
 - [Tax incidence](tax-incidence/README.md)
+- [Optimal Taxation Theory](optimal-taxation-theory/README.md)
+- [Prices versus Quantities](prices-versus-quantities/README.md)

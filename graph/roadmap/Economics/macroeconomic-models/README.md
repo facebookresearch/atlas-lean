@@ -17,3 +17,5 @@ Models of the aggregate economy: Solow growth, the golden rule and growth accoun
 - [Solow growth model](solow-growth-model/README.md)
 - [Stability of linear policy models](stability-of-linear-policy-models/README.md)
 - [Two-period consumption and the Euler equation](two-period-consumption-and-the-euler-equation/README.md)
+- [Overlapping Generations Optimality](overlapping-generations-optimality/README.md)
+- [Optimal Growth and Turnpike Theory](optimal-growth-and-turnpike-theory/README.md)
