@@ -80,7 +80,7 @@ the completed coefficient map of $r$: a natural isomorphism between restricting 
 of `Q` to its generic part and then pulling back to the generic part of `Q'`, and reindexing it to
 `Q'` and then restricting, whose underlying sheaf maps are the canonical pullback-composition
 isomorphisms (`restrictionSheafSquare`). -/
-public noncomputable def nativeRestrictionSquare (p : ℕ) [Fact p.Prime]
+public noncomputable def nativeRestrictionSquare (p : ℕ) [_hp : Fact p.Prime]
     (E : Type) [Field E] {X D : ESpace p E}
     (d : D ⟶ X) (U : Puncture p E d) (Q Q' : PoleChart p E d U)
     (r : PoleRefinement p E d U Q Q') (R : CoefficientRefinement p E d U Q Q' r)
