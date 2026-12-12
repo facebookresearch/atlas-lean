@@ -37,10 +37,10 @@ number of distinct eligible sources in `S` with an incoming pair in `citationPai
 supporting rows give one unit-weight pair. Sources may lie outside `P`; distinct works by the same
 creator remain eligible. A target with no observed eligible incoming pair has count zero.
 
-As local reporting guidance, defined here and not a consequence of the count definition: when
-reporting `P`, `S`, and the admitted rows, specify database coverage, document types, snapshot,
-and citing-publication window. Zero describes absence of observed eligible citations under that
-policy, without asserting absence of citations elsewhere or complete database coverage.
+When reporting `P`, `S`, and the admitted rows, specify database coverage, document types,
+snapshot, and citing-publication window. Zero describes absence of observed eligible citations
+under that policy (by `Finset.card_eq_zero` and `Finset.filter_eq_empty_iff`), without asserting
+absence of citations elsewhere or complete database coverage.
 Finiteness of `P` and `S` and exclusion of self-links are the counting policy of this definition.
 
 Source: *The OpenCitations Index: description of a database providing open citation data*,
