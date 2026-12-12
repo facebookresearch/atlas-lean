@@ -9,8 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Configuration.ConfigSpace
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import MathlibExt.Analysis.SpecialFunctions.Softplus
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -100,7 +101,7 @@ theorem partitionFunction_eq {N m : ℕ} (hN : 0 < N) (hm : 0 < m) (k : Fin N �
   simp_rw [term]
   rw [← mul_sum, ← Fintype.prod_sum (κ := fun _ : Fin N => Bool) w]
   congr 1
-  exact prod_congr rfl fun i _ => by simp [w, Fintype.sum_bool, add_comm]
+  exact prod_congr rfl fun i _ => by simp [w, add_comm]
 
 /-- **Gibbs mean of the active fraction.** At the trial value `M`, weight each zero-one
 configuration by `exp(−β H(s))/Z` and average its active count `∑ᵢ sᵢ` per site. The formula
@@ -149,7 +150,8 @@ private theorem logPartition_deriv_sites {N m : ℕ} (hN : 0 < N) (hm : 0 < m) (
   intro i _
   have hd := (hasDerivAt_softplus (β * (h + J * M * k i))).comp h
     (((hasDerivAt_id h).add_const (J * M * k i)).const_mul β)
-  simpa only [Function.comp_def, id_eq, mul_one, mul_comm β] using hd
+  rw [mul_comm β (sigmoid _)]
+  simpa only [Function.comp_def, id_eq, mul_one] using hd
 
 /-- **Expected active fraction for a prescribed trial activity.** For positive site and attachment
 counts `N,m`, natural degrees with `∑ᵢ kᵢ = 2mN`, positive inverse temperature `β` and real
