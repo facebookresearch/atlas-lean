@@ -11,4 +11,4 @@ Let $(B,w)$ be a combinatorial class with finitely many objects, listed as $\bet
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem I.1, proof, "Powerset construction", p. 28, equation (21) (the class of finite subsets of a finite class is isomorphic to the product of the classes $\{\epsilon\}+\{\beta\}$ over its objects $\beta$, with a neutral structure of size $0$)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem I.1, proof, "Powerset construction", p. 28, equation (21) (the class of finite subsets of a finite class is isomorphic to the product of the classes $\{\epsilon\}+\{\beta\}$ over its objects $\beta$, with a neutral structure of size $0$)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
