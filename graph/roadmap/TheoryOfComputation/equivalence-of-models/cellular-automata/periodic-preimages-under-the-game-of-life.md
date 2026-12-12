@@ -23,14 +23,18 @@ The problem is in $\Sigma^0_1$ because a periodic preimage is a finite object th
 ## Proof depends on
 
 - [Every subshift of finite type is a split factor of the preimages of a periodic Game of Life configuration](split-factors-of-game-of-life-preimages.md)
-- [The periodic domino problem is Σ⁰₁-hard on tile sets that tile the plane](periodic-domino-problem-is-sigma-01-hard.md)
+- [The periodic domino problem is undecidable on tile sets that tile the plane](periodic-domino-problem-is-undecidable.md)
 - [Σ₁ is the class of recursively enumerable predicates](../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 
 ## Expansion
 
-Given a two-dimensional subshift of finite type $Y$, the [split-factor theorem](split-factors-of-game-of-life-preimages.md) computes an $m \times n$-periodic configuration $x$, a block map $h$ from the preimage set $g^{-1}(x)$, under translations by $m\mathbb{Z} \times n\mathbb{Z}$, onto $Y$, and a block-map section $\chi$ of $h$. If $Y$ is nonempty, $x$ has a $g$-preimage. A periodic point of $Y$ is sent by $\chi$ to a periodic preimage of $x$, and a periodic preimage of $x$ is sent by $h$ to a periodic point of $Y$; so $x$ has a periodic preimage exactly when $Y$ has a periodic point. Hence $Y \mapsto x$ reduces the question whether a nonempty subshift of finite type has a totally periodic point, which is [$\Sigma^0_1$-hard](periodic-domino-problem-is-sigma-01-hard.md), to the question of claim 1, and the same hardness gives the lower bound of claim 2. The upper bound holds because the set of periodic configurations with a periodic preimage is recursively enumerable: search through the periodic configurations $y$ and check $g(y) = x$ on a common period block.
+Given a two-dimensional subshift of finite type $Y$, the [split-factor theorem](split-factors-of-game-of-life-preimages.md) computes an $m \times n$-periodic configuration $x$, a block map $h$ from the preimage set $g^{-1}(x)$, under translations by $m\mathbb{Z} \times n\mathbb{Z}$, onto $Y$, and a block-map section $\chi$ of $h$. If $Y$ is nonempty, $x$ has a $g$-preimage. A periodic point of $Y$ is sent by $\chi$ to a periodic preimage of $x$, and a periodic preimage of $x$ is sent by $h$ to a periodic point of $Y$; so $x$ has a periodic preimage exactly when $Y$ has a periodic point. Hence $Y \mapsto x$ reduces the question whether a nonempty subshift of finite type has a totally periodic point, which is [undecidable](periodic-domino-problem-is-undecidable.md), to the question of claim 1. For the lower bound of claim 2 the source uses that this question is $\Sigma^0_1$-hard, citing Theorem 5 of Jeandel's "The periodic domino problem revisited". The upper bound holds because the set of periodic configurations with a periodic preimage is recursively enumerable: search through the periodic configurations $y$ and check $g(y) = x$ on a common period block.
 
 Weak universality alone would not suffice: the section is what transports periodic points. The source notes that for an aperiodic subshift of finite type $X$, the block map $(x', y) \mapsto g(y)$ on $X \times \{0,1\}^{\mathbb{Z}^2}$ is weakly universal, but no configuration has a totally periodic preimage under it.
+
+This page becomes ready once:
+
+- The $\Sigma^0_1$-hardness of whether a nonempty two-dimensional subshift of finite type has a totally periodic point, with a source that settles it; for instance, the reduction of the [periodic domino page](periodic-domino-problem-is-undecidable.md) together with a settled statement that halting of a Turing machine on the empty input is complete for the recursively enumerable sets under many-one reductions (proof prerequisite; not yet stated)
 
 ## Remarks
 

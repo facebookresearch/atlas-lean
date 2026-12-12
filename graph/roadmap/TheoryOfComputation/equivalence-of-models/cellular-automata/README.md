@@ -39,7 +39,7 @@ The group conventions specialize to the lattice model below.
 - [Equality of stochastic cellular automata is undecidable in dimension two and higher](equality-of-stochastic-cellular-automata.md)
 - [Freezing and convergent cellular automata](freezing-and-convergent-cellular-automata/README.md)
 - [Every subshift of finite type is a split factor of the preimages of a periodic Game of Life configuration](split-factors-of-game-of-life-preimages.md)
-- [The periodic domino problem is Σ⁰₁-hard on tile sets that tile the plane](periodic-domino-problem-is-sigma-01-hard.md)
+- [The periodic domino problem is undecidable on tile sets that tile the plane](periodic-domino-problem-is-undecidable.md)
 - [Whether a periodic configuration has a periodic preimage under the Game of Life is Σ⁰₁-complete](periodic-preimages-under-the-game-of-life.md)
 - [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md)
 - [Cellular automata on finite graphs](cellular-automata-on-finite-graphs/README.md)
