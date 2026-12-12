@@ -2,9 +2,11 @@
 
 **Particle model.** A population of $m$ groups of $n$ individuals contains two types; let $X^i_t$ be the number of type-$C$ individuals (for instance cooperators) in group $i$ and $\mu^{m;n}_t = \frac1m\sum_i \delta_{X^i_t/n}$ the empirical distribution of group compositions. Within groups (rate $w_I$), Moran-type replacement events occur with type $C$ disadvantaged by a selective cost $s>0$; between groups (rate $w_G$), a group of composition $j/n$ replaces a uniformly chosen group at rate proportional to $1 + r(j/n)$, where $r$ is the group-level fitness of composition $x$.
 
-**Large-population limit.** If $w_I/n \to \omega_I$ and $n\,s \to \sigma$ as $n,m\to\infty$ with $w_G$, $r$ fixed and i.i.d. initial groups with law converging to $\mu_0$, then $\mu^{m;n}$ converges weakly to the unique solution of
+**Large-population limit.** If $w_I/n \to \omega_I$ and $n\,s \to \sigma$ as $n,m\to\infty$ with $w_G$ fixed, $r$ a fixed continuous fitness with $r\ge-1$, and i.i.d. initial groups with law converging to $\mu_0$, then $\mu^{m;n}$ converges weakly to the unique solution of
 
 $$\partial_t\langle\mu_t,f\rangle = \omega_I\big\langle\mu_t,\,x(1-x)\big(f''(x)-\sigma f'(x)\big)\big\rangle + w_G\big(\langle\mu_t, rf\rangle - \langle\mu_t,f\rangle\langle\mu_t,r\rangle\big).$$
+
+The source's Theorem 2.1 does not ask for continuity of $r$; in that broader form the claim fails. The indicator $r$ of the irrationals vanishes at every grid point $j/n$, so the particle model has no group-level selection. But for $\mu_0=\tfrac12(\delta_0+\delta_a)$ with $a$ irrational and $f(x)=x$, the last term of the equation at time $0$ is $w_G$ times the covariance $a/4$ of $r$ with the coordinate.
 
 Write $\bar s=\omega_I\sigma$, $\bar\sigma=\sqrt{2\omega_I}$ and $\bar r=w_Gr$. Then this is
 
