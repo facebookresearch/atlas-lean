@@ -65,7 +65,8 @@ theorem front_residual {ε : ℝ} (hε : ε ≠ 0) (a ν κ s : ℝ) :
   simp only [Pi.neg_apply, Pi.mul_apply, Pi.sub_apply] at hh
   rw [front_deriv, hh]
   unfold reaction
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-- For nonzero `ε` and real speed `ν`, `u(t,s) = sigmoid ((ν t - s) / ε)` satisfies
 `∂ₜu = ∂ₛₛu + reaction(ε,ν,u)` at every `t,s`. This is the decreasing planar wave;
@@ -82,7 +83,7 @@ theorem traveling_front {ε : ℝ} (hε : ε ≠ 0) (ν t s : ℝ) :
   have h := (((hasDerivAt_const_mul ν (x := t)).sub (hasDerivAt_const t s)).div_const ε)
   apply ((Real.hasDerivAt_sigmoid ((ν * t - s) / ε)).comp t h).congr_deriv
   unfold front
-  simp only [Pi.sub_apply, sub_zero]
+  simp only [sub_zero]
   ring
 
 /-- For positive width `ε` and real `a, ν, κ, s`, the stationary residual of

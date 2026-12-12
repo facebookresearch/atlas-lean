@@ -97,14 +97,14 @@ theorem signedCapDistance_left {n : ℕ} {r R₀ : ℝ} (r₀ : ℝ) {x : Space 
   have hn := norm_pos_iff.mpr hx'
   let y := (r / ‖x‖) • x
   have hy : ‖y‖ = r := by
-    simp [y, norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hr hn), hn.ne']
+    simp only [y, norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hr hn), div_mul_cancel₀ _ hn.ne']
   have hy0 : y 0 < 0 := mul_neg_of_pos_of_neg (div_pos hr hn) hx
   have hcap : y ∈ cap (isthmus n r₀ R₀) r := by
     refine ⟨?_, hy, hy0⟩
     change transverseRadius y < if y 0 < 0 then R₀ else r₀
-    rw [if_pos hy0]
-    exact (transverseRadius_le_norm y).trans_lt (hy.trans_lt hR)
-  have hd := EuclideanGeometry.infDist_of_radialProjection_mem hx' (fun _ h => h.2.1) hcap
+    simpa [hy0] using (transverseRadius_le_norm y).trans_lt (hy.trans_lt hR)
+  have hd := EuclideanGeometry.infDist_of_radialProjection_mem (S := cap (isthmus n r₀ R₀) r)
+    (r := r) hx' (fun _ h => h.2.1) hcap
   rw [signedCapDistance, hd]
   by_cases hh : r < ‖x‖
   · simp [hx, hh, abs_of_pos (sub_pos.mpr hh)]
@@ -147,8 +147,8 @@ theorem exists_tilted_barrier {n : ℕ} {ν H : ℝ} {h : ℝ → ℝ} (hν : 0 
     (hh : ∀ z, 0 < h z) (hm : openingMargin n ν H h < 0) :
     ∃ z > 0, ∃ r > 0, r < n / ν ∧ 0 < deriv h z ∧
       H + h z < r * (deriv h z / Real.sqrt (1 + deriv h z ^ 2)) := by
-  obtain ⟨_, ⟨z, hz, rfl⟩, hneg⟩ := exists_lt_of_csInf_lt
-    ((Set.nonempty_Ioi (0 : ℝ)).image _) hm
+  have hnonempty : (Ioi (0 : ℝ)).Nonempty := Set.nonempty_Ioi
+  obtain ⟨_, ⟨z, hz, rfl⟩, hneg⟩ := exists_lt_of_csInf_lt (hnonempty.image _) hm
   let s := deriv h z / Real.sqrt (1 + deriv h z ^ 2)
   have hw := add_pos hH (hh z)
   have hgap : H + h z < (n / ν) * s := by simpa [s, sub_neg] using hneg
