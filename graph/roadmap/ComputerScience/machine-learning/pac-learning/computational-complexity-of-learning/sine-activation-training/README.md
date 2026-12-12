@@ -7,9 +7,8 @@ Can a choice of real weights and biases make a given feedforward network meet a 
 - [Existential real arithmetic with additional functions](extended-existential-real-arithmetic.md)
 - [Feasibility of flat real constraints](flat-real-constraints.md)
 - [Zero total cost characterizes exact training-data fit](zero-cost-exact-fit.md)
-- [Training encodes normalized flat sine constraints](flat-sine-constraints-to-training.md)
 
-The paper states that for any set $\tau$ of unary real functions, training with activations from $\tau$ and the identity is $\exists\mathbb R_\tau$-complete under polynomial-time many-one reductions (Theorem 18). Its route to hardness goes through flat constraint feasibility (Lemma 17). An edge weight represents a variable, and a network output tests a constraint. The construction fixes all biases to zero and requires exact fit. For the logistic sigmoid $\sigma(x)=1/(1+e^{-x})$, the authors state completeness for existential real arithmetic with exponentiation (Corollary 19), and relate decidability to Tarski's exponential function problem.
+The paper states that for any set $\tau$ of unary real functions, training with activations from $\tau$ and the identity is $\exists\mathbb R_\tau$-complete under polynomial-time many-one reductions (Theorem 18). Its route to hardness goes through flat constraint feasibility (Lemma 17). In the proof of Theorem 18 the authors claim that three binary data points suffice to encode the normalized constraints: a variable is represented by an edge weight, and each constraint has its own output. They fix all biases to zero and require exact fit. For the logistic sigmoid $\sigma(x)=1/(1+e^{-x})$, the authors state completeness for existential real arithmetic with exponentiation (Corollary 19), and relate decidability to Tarski's exponential function problem.
 
 ## Where the hierarchy bounds come from
 

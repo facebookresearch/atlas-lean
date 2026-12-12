@@ -20,6 +20,7 @@ Theorem 7 uses the effective continuity of the term functions and compactness of
 - [Effective continuity by rational interval enclosures](effective-continuity.md)
 - [A quartic equation for an existential real formula](quartic-equation-normal-form.md)
 - [Strict existential real arithmetic has enumerable rational solutions](strict-rational-solutions.md)
+- [Heine–Borel: closed bounded sets in Euclidean space are compact](../../../../../Topology/metric-spaces/heine-borel.md)
 - [Compactness and sequential compactness in metric spaces](../../../../../Topology/topological-spaces/compact-iff-sequentially-compact.md)
 - [Closure under computable precomposition](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/comp-closure.md)
 
