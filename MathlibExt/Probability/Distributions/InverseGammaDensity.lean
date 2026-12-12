@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import MathlibExt.Probability.Distributions.GammaMoments
 import MathlibExt.Probability.Distributions.Gamma
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
@@ -116,7 +117,7 @@ theorem hasDerivAt_sq_mul_invGammaPDFReal {a b x : ℝ} (hb : 0 < b) (hx : 0 ≤
       simp only [Function.comp_apply, slope, vsub_eq_sub, sub_zero, smul_eq_mul, ite_eq_left hy,
         lt_irrefl, ite_false, mul_zero, ← rpow_neg_eq_inv_rpow, rpow_sub_one hy.ne',
         div_eq_mul_inv, neg_mul]
-      field_simp [hy.ne'] <;> ring
+      field_simp [hy.ne']
   · have hd := (((Real.hasDerivAt_rpow_const (p := 1 - a) (Or.inl hx.ne')).const_mul
         (b ^ a / Gamma a)).mul (((hasDerivAt_const x (-b)).fun_div (hasDerivAt_id x) hx.ne').exp))
     have he : (fun y => y ^ 2 * invGammaPDFReal a b y) =ᶠ[𝓝 x]
@@ -126,7 +127,8 @@ theorem hasDerivAt_sq_mul_invGammaPDFReal {a b x : ℝ} (hb : 0 < b) (hx : 0 ≤
     simp only [id_eq, zero_mul, mul_one, zero_sub, neg_neg,
       invGammaPDFReal, ite_eq_left hx, rpow_sub_one hx.ne' (1 - a)]
     rw [show 1 - a = (-a - 1) + (2 : ℝ) by ring, rpow_add hx, rpow_two]
-    field_simp [hx.ne'] <;> ring
+    field_simp [hx.ne']
+    ring
 
 /-- On the positive half-line `f` is a stationary probability density with mean `m` for affine
 current `(k x - c) f + d (x² f)'` if it is everywhere nonnegative, has mass one and first moment
@@ -154,5 +156,44 @@ theorem isAffineNoFluxEquilibrium_invGammaPDFReal {a b : ℝ} (ha : 1 < a) (hb :
   · simpa only [id_eq, mul_comm] using ((integral_invGammaMeasure_eq_integral_pdf ha' hb
       (h := fun x => x) measurable_id).symm.trans (integral_id_invGammaMeasure ha hb))
   · exact ⟨_, hasDerivAt_sq_mul_invGammaPDFReal hb hx, by ring⟩
+
+/-- If `f` and `g` are stationary unit-mass profiles with the same affine current coefficients
+`k,c,d` and respective means `m,n`, `d ≠ 0`, and `g` is strictly positive on `(0,∞)`, then the
+profiles agree on `(0,∞)`. No value at a single boundary point is inferred from the unit mass.
+
+Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, §3.1, (31)–(35); the
+uniqueness argument for general affine currents is derived here. -/
+theorem IsAffineNoFluxEquilibrium.eqOn {f g : ℝ → ℝ} {m n k c d : ℝ}
+    (hf : IsAffineNoFluxEquilibrium f m k c d) (hg : IsAffineNoFluxEquilibrium g n k c d)
+    (hd : d ≠ 0) (hpos : ∀ x, 0 < x → 0 < g x) : EqOn f g (Ioi 0) := by
+  let F := fun x : ℝ => x ^ 2 * f x
+  let G := fun x : ℝ => x ^ 2 * g x
+  have hratio (x : ℝ) (hx : 0 < x) : HasDerivAt (fun y => F y / G y) 0 x := by
+    obtain ⟨u, hu, hflux⟩ := hf.2.2.2 x hx.le
+    obtain ⟨v, hv, hflux'⟩ := hg.2.2.2 x hx.le
+    have hcross : d * (u * g x - f x * v) = 0 := by
+      linear_combination g x * hflux - f x * hflux'
+    have hz := (mul_eq_zero.mp hcross).resolve_left hd
+    have hG : G x ≠ 0 := mul_ne_zero (pow_ne_zero _ hx.ne') (hpos x hx).ne'
+    have hu' : HasDerivAt F u x := hu
+    have hv' : HasDerivAt G v x := hv
+    convert hu'.fun_div hv' hG using 1
+    dsimp [F, G]
+    rw [show u * (x ^ 2 * g x) - x ^ 2 * f x * v = x ^ 2 * (u * g x - f x * v) by ring, hz]
+    simp
+  obtain ⟨K, hK⟩ := isOpen_Ioi.exists_is_const_of_deriv_eq_zero isPreconnected_Ioi
+    (fun x hx => (hratio x hx).differentiableAt.differentiableWithinAt) (fun x hx =>
+      (hratio x hx).deriv)
+  have hfg : EqOn f (fun x => K * g x) (Ioi 0) := by
+    intro x hx
+    have hxn : x ^ 2 ≠ 0 := pow_ne_zero 2 (ne_of_gt hx)
+    have he := (div_eq_iff (mul_ne_zero hxn (hpos x hx).ne')).mp (hK x hx)
+    apply mul_left_cancel₀ hxn
+    simpa [F, G, mul_left_comm, mul_assoc, mul_comm] using he
+  have hone : K = 1 := by
+    have h := setIntegral_congr_fun measurableSet_Ioi hfg
+    rw [hf.2.1, integral_const_mul, hg.2.1, mul_one] at h
+    exact h.symm
+  simpa [hone] using hfg
 
 end ProbabilityTheory
