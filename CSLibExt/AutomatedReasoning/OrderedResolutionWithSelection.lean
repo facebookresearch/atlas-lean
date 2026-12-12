@@ -53,23 +53,24 @@ inductive Literal (L : FirstOrder.Language.{u, v}) where
 
 namespace Literal
 
-/-- The atom of a literal. -/
+/-- **The atom of a literal.** The atom `A` of the literal `A` or `¬A`. -/
 def atom : Literal L → Atom L
   | pos A => A
   | neg A => A
 
-/-- A literal is negative when it has the form `¬A`. -/
+/-- **Negative literals.** A literal is negative when it has the form `¬A`. -/
 def IsNegative : Literal L → Prop
   | pos _ => False
   | neg _ => True
 
-/-- Applying a substitution to a literal applies it to its atom. -/
+/-- **Substitution into a literal.** Applying a substitution to a literal applies it to its
+atom. -/
 def subst (l : Literal L) (σ : Substitution L) : Literal L :=
   match l with
   | pos A => pos (A.subst σ)
   | neg A => neg (A.subst σ)
 
-/-- Renaming the variables of a literal renames those of its atom. -/
+/-- **Renaming a literal.** Renaming the variables of a literal renames those of its atom. -/
 def relabel (l : Literal L) (ρ : Equiv.Perm ℕ) : Literal L :=
   match l with
   | pos A => pos (A.relabel ρ)
@@ -83,13 +84,15 @@ abbrev Clause (L : FirstOrder.Language.{u, v}) := Multiset (Literal L)
 
 namespace Clause
 
-/-- Applying a substitution to a clause applies it to each literal occurrence. -/
+/-- **Substitution into a clause.** Applying a substitution to a clause applies it to each
+literal occurrence. -/
 def subst (C : Clause L) (σ : Substitution L) : Clause L := C.map fun l ↦ l.subst σ
 
-/-- Renaming the variables of a clause renames them in each literal occurrence. -/
+/-- **Renaming a clause.** Renaming the variables of a clause renames them in each literal
+occurrence. -/
 def relabel (C : Clause L) (ρ : Equiv.Perm ℕ) : Clause L := C.map fun l ↦ l.relabel ρ
 
-/-- The variables occurring in a clause. -/
+/-- **Variables of a clause.** The variables occurring in the atoms of a clause's literals. -/
 def vars (C : Clause L) : Set ℕ := {x | ∃ l ∈ C, x ∈ l.atom.vars}
 
 end Clause
@@ -130,7 +133,7 @@ inductive LitGt : Literal L → Literal L → Prop
   /-- `¬A ≻ A`. -/
   | neg_self (A : Atom L) : LitGt (.neg A) (.pos A)
 
-/-- The reflexive closure `⪰` of the literal ordering. -/
+/-- **The reflexive literal ordering.** `l ⪰ m` when `l = m` or `l ≻ m`. -/
 def LitGe (l m : Literal L) : Prop := l = m ∨ ord.LitGt l m
 
 /-- **The clause ordering.** The multiset extension of the literal ordering: `M ≻ N` when
@@ -139,7 +142,7 @@ def LitGe (l m : Literal L) : Prop := l = m ∨ ord.LitGt l m
 def ClauseGt (M N : Clause L) : Prop :=
   ∃ X Y Z : Clause L, X ≠ 0 ∧ M = Z + X ∧ N = Z + Y ∧ ∀ y ∈ Y, ∃ x ∈ X, ord.LitGt x y
 
-/-- The reflexive closure `⪰` of the clause ordering. -/
+/-- **The reflexive clause ordering.** `M ⪰ N` when `M = N` or `M ≻ N`. -/
 def ClauseGe (M N : Clause L) : Prop := M = N ∨ ord.ClauseGt M N
 
 end AtomOrdering
@@ -154,7 +157,7 @@ structure SelectionFunction (L : FirstOrder.Language.{u, v}) where
   /-- Only negative literals are selected. -/
   sel_negative : ∀ C, ∀ l ∈ sel C, l.IsNegative
 
-/-- **Ordered resolution with selection.** From `D ∨ B` and `C ∨ ¬A`, the second renamed apart
+/-- **Ordered resolvents.** From `D ∨ B` and `C ∨ ¬A`, the second renamed apart
 by `ρ`, derive `(D ∨ Cρ)σ`, where `σ` is a most general unifier of `Aρ` and `B`, `Bσ ⋠ Lσ` for
 every literal `L` of `D`, nothing is selected in `D ∨ B`, and either `¬A` is selected in
 `C ∨ ¬A`, or nothing is selected there and `¬Aρσ ⊀ Lρσ` for every literal `L` of `C`. Selection
@@ -172,7 +175,7 @@ def IsOrderedResolvent (ord : AtomOrdering L) (sel : SelectionFunction L)
         ∀ l ∈ C, ¬ ord.LitGt ((l.relabel ρ).subst σ) (Literal.neg ((A.relabel ρ).subst σ)))) ∧
     R = Clause.subst (D + Clause.relabel C ρ) σ
 
-/-- **Ordered factorization with selection.** From `C ∨ A ∨ B` derive `(C ∨ A)σ`, where `σ` is
+/-- **Ordered factors.** From `C ∨ A ∨ B` derive `(C ∨ A)σ`, where `σ` is
 a most general unifier of `A` and `B`, `Aσ ⊀ Lσ` for every literal `L` of `C`, and nothing is
 selected in `C ∨ A ∨ B`. -/
 def IsOrderedFactor (ord : AtomOrdering L) (sel : SelectionFunction L) (P R : Clause L) :
@@ -197,8 +200,8 @@ structure ResolutionCalculus (L : FirstOrder.Language.{u, v}) where
   /-- Saturated clause sets. -/
   Saturated : Set (Clause L) → Prop
 
-/-- **The conclusions `Res^≻_sel(N)`.** The conclusions of ordered resolution and ordered
-factorization with selection whose premises lie in `N`. -/
+/-- **Conclusions of ordered resolution with selection.** The set `Res^≻_sel(N)` of conclusions
+of ordered resolution and ordered factorization with selection whose premises lie in `N`. -/
 def resSelConclusions (ord : AtomOrdering L) (sel : SelectionFunction L) (N : Set (Clause L)) :
     Set (Clause L) :=
   {R | (∃ P₁ ∈ N, ∃ P₂ ∈ N, IsOrderedResolvent ord sel P₁ P₂ R) ∨
