@@ -95,8 +95,9 @@ theorem integral_cumulative_increment (μ : Measure ℝ) [IsFiniteMeasure μ] (c
   ring
 
 /-- **The absolute integral of a cumulative increment records the magnitude of the shift.**
-For a finite Borel measure $\mu$ with cumulative mass $F(x)=\mu(({-\infty},x])$, the
-Lebesgue integral of $|F(x+c)-F(x)|$ over $x\in\mathbb R$ equals $|c|\mu(\mathbb R)$.
+For a finite Borel measure $\mu$ with cumulative mass $F(x)=\mu(({-\infty},x])$, the integral of
+$|F(x+c)-F(x)|$ over $x\in\mathbb R$ with respect to Lebesgue measure (Mathlib's Bochner integral)
+equals $|c|\mu(\mathbb R)$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
 Exercise 11.13, p. 99. -/
