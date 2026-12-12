@@ -78,7 +78,8 @@ private lemma solveOnBall {A : ℂ → E →L[ℂ] E} {b : ℂ → E} {c : ℂ} 
   have he : deriv y z = A z (y z) + b z := by simpa [y, (hd 0 z hz).deriv, v] using hval
   exact he ▸ (hy.differentiableAt (isOpen_ball.mem_nhds hz)).hasDerivAt
 
-/-- A holomorphic family of bounded linear operators `A` and a holomorphic forcing term `b`
+/-- Let `E` be a complex Banach space.
+A holomorphic family of bounded linear operators `A` and a holomorphic forcing term `b`
 on an open set have a local solution to `y' = A y + b` on a disk about each of its points.
 
 Sources: E. Hille, *Ordinary Differential Equations in the Complex Domain*, Chapter 2
