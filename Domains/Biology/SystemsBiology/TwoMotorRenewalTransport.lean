@@ -248,16 +248,17 @@ theorem cycle_time_moments (p : unitInterval) {d r₁ r₂ : ℝ}
     Var[fun z ↦ z.1 + z.2; residenceLaw p d r₁ r₂] = d⁻¹ ^ 2 + p / r₁ ^ 2 +
       (1 - (p : ℝ)) / r₂ ^ 2 + p * (1 - (p : ℝ)) * (r₁⁻¹ - r₂⁻¹) ^ 2 := by
   let S := mix p (expMeasure r₁) (expMeasure r₂)
-  letI := isProbabilityMeasure_expMeasure hd
-  letI := isProbabilityMeasure_expMeasure h₁
-  letI := isProbabilityMeasure_expMeasure h₂
-  haveI : IsProbabilityMeasure S := by unfold S mix; infer_instance
+  let _ := isProbabilityMeasure_expMeasure hd
+  let _ := isProbabilityMeasure_expMeasure h₁
+  let _ := isProbabilityMeasure_expMeasure h₂
+  have : IsProbabilityMeasure S := by unfold S mix; infer_instance
   have hL {r : ℝ} (hr : 0 < r) : MemLp (fun x : ℝ ↦ x) 2 (expMeasure r) :=
     (memLp_two_iff_integrable_sq aestronglyMeasurable_id).2 (integrable_pow_expMeasure hr 2)
   have sL : MemLp (fun x : ℝ ↦ x) 2 S :=
     (hL h₁).smul_measure_nnreal.add_measure (hL h₂).smul_measure_nnreal
   have sm : (∫ x, x ∂S) = p * r₁⁻¹ + (1 - (p : ℝ)) * r₂⁻¹ := by
-    rw [integral_mix p (integrable_id_expMeasure h₁) (integrable_id_expMeasure h₂)]
+    rw [integral_mix (f := fun x : ℝ ↦ x) p (integrable_id_expMeasure h₁)
+      (integrable_id_expMeasure h₂)]
     simp only [integral_id_expMeasure h₁, integral_id_expMeasure h₂]
   have sm₂ : (∫ x, x ^ 2 ∂S) = p * (2 / r₁ ^ 2) + (1 - (p : ℝ)) * (2 / r₂ ^ 2) := by
     rw [integral_mix p (integrable_pow_expMeasure h₁ 2) (integrable_pow_expMeasure h₂ 2),

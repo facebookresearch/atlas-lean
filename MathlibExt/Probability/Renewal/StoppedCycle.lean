@@ -169,6 +169,50 @@ theorem ae_censored_sample_ratios {Ω A : Type*} [MeasurableSpace Ω] [Measurabl
     (hf.indicator hs) (hg.indicator hs) ((hX 0).integrable_comp (hi.indicator hs))
     ((hX 0).integrable_comp (hj.indicator hs)) (by rw [calcInt g hj]; exact hn k)
   rw [calcInt f hi, calcInt g hj] at h
-  simpa only [s, Set.indicator_apply, Set.mem_setOf_eq] using h
+  simpa only [s, Set.indicator_apply, Set.mem_ofPred_eq] using h
+
+/-- For identically distributed pairwise independent sampled runs `X i = (duration, displacement)`
+on a probability space, assume both coordinates have finite second moments and the mean duration
+is positive. Almost surely the pooled displacement/time ratio converges to the ratio `v` of
+the means. The pooled squared residuals about this same `v`, divided by twice the total time,
+converge to `(v² Var(T) + Var(M) - 2v Cov(T,M))/(2 E[T])`, with moments of a single run.
+
+Sources:
+- Klobusicky, Fricks and Kramer, [§5.2, (72)–(73), (76)–(77)](https://arxiv.org/abs/2007.02169). -/
+theorem ae_pooled_transport {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (X : ℕ → Ω → ℝ × ℝ) (hI : ∀ i j, i ≠ j → IndepFun (X i) (X j) μ)
+    (hD : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+    (ht : MemLp (fun ω ↦ (X 0 ω).1) 2 μ) (hm : MemLp (fun ω ↦ (X 0 ω).2) 2 μ)
+    (hp : 0 < ∫ ω, (X 0 ω).1 ∂μ) :
+    let T := fun i ω ↦ (X i ω).1
+    let M := fun i ω ↦ (X i ω).2
+    let v := μ[M 0] / μ[T 0]
+    ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (∑ i ∈ Finset.range n, M i ω) /
+        ∑ i ∈ Finset.range n, T i ω) atTop (𝓝 v) ∧
+      Tendsto (fun n : ℕ ↦ (∑ i ∈ Finset.range n, (M i ω - v * T i ω) ^ 2) /
+        (2 * ∑ i ∈ Finset.range n, T i ω)) atTop
+        (𝓝 ((v ^ 2 * Var[T 0; μ] + Var[M 0; μ] - 2 * v * cov[T 0, M 0; μ]) / (2 * μ[T 0]))) := by
+  intro T M v
+  let R := fun z : ℝ × ℝ ↦ z.2 - v * z.1
+  have it : Integrable (T 0) μ := ht.integrable (by norm_num)
+  have im : Integrable (M 0) μ := hm.integrable (by norm_num)
+  have hr : MemLp (R ∘ X 0) 2 μ := hm.sub (ht.const_mul v)
+  have hzero : μ[R ∘ X 0] = 0 := by
+    change (∫ ω, M 0 ω - v * T 0 ω ∂μ) = 0
+    rw [integral_sub im (it.const_mul v), integral_const_mul]
+    exact sub_eq_zero.mpr (div_mul_cancel₀ _ hp.ne').symm
+  have hexp : (∫ ω, R (X 0 ω) ^ 2 ∂μ) =
+      v ^ 2 * Var[T 0; μ] + Var[M 0; μ] - 2 * v * cov[T 0, M 0; μ] :=
+    (variance_of_integral_eq_zero hr.aemeasurable hzero).symm.trans (variance_residual ht hm v)
+  have hv := ae_tendsto_sum_ratio X hI hD measurable_snd measurable_fst im it hp.ne'
+  have hsq : Measurable (fun z ↦ R z ^ 2) := (measurable_snd.sub
+    (measurable_const.mul measurable_fst)).pow_const 2
+  have hd := ae_tendsto_sum_ratio X hI hD hsq measurable_fst hr.integrable_sq it hp.ne'
+  filter_upwards [hv, hd] with ω h₁ h₂
+  refine ⟨h₁, ?_⟩
+  have H := h₂.div_const 2
+  change Tendsto (fun n : ℕ ↦ ((∑ i ∈ Finset.range n, R (X i ω) ^ 2) /
+    (∑ i ∈ Finset.range n, T i ω)) / 2) atTop (𝓝 (((∫ ω, R (X 0 ω) ^ 2 ∂μ) / μ[T 0]) / 2)) at H
+  simpa only [hexp, div_div, mul_comm (μ[T 0]) 2, mul_comm _ (2 : ℝ)] using H
 
 end ProbabilityTheory.StoppedCycle
