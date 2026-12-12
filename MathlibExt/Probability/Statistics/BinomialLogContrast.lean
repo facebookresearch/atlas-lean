@@ -53,6 +53,7 @@ theorem variance_binomial_log_contrast_linearization {ι Ω : Type*} [Fintype ι
   intro i _
   rw [variance_const_mul, variance_of_hasLaw_binomial (hlaw i)]
   have hn' : (n i : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hn i).ne'
+  dsimp only [c]
   field_simp [hn', (hp i).ne'] <;> ring
 
 end ProbabilityTheory

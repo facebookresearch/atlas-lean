@@ -95,4 +95,47 @@ theorem mem_exp_interval_iff {π : ℝ} (hπ : 0 < π) (m r : ℝ) :
   rw [Set.mem_Icc, ← Real.le_log_iff_exp_le hπ, ← Real.log_le_iff_le_exp hπ, abs_le]
   constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
 
+/-- The log-scale interval of S9, given three proportions `q` and effective sample sizes `n`
+in the order prevalence, case carriers, population carriers. The endpoints exponentiate the
+log estimate plus or minus `z` times the square root of `∑ᵢ (1-qᵢ)/(nᵢ qᵢ)`.
+The statistical formula is for positive proportions and sizes and a nonnegative normal
+critical value. Outside this domain division, logarithm and square root are totalized in Lean.
+
+Sources: McGurk et al., supplemental methods §4.6, Eq. S9,
+<https://doi.org/10.1016/j.ajhg.2023.08.003>. -/
+noncomputable def logInterval (q n : Fin 3 → ℝ) (z : ℝ) : Set ℝ :=
+  let m := Real.log (estimate (q 0) (q 1) (q 2))
+  let r := z * Real.sqrt (∑ i, (1 - q i) / (n i * q i))
+  Set.Icc (Real.exp (m - r)) (Real.exp (m + r))
+
+/-- The reported lower and upper limits from nonnegative counts `x i ≤ n i`, for real
+critical value `z`, in prevalence, case and population order. Use the S10 correction:
+`qᵢ=(xᵢ+½)/(nᵢ+½)`, `vᵢ=(1-qᵢ)/((nᵢ+½)qᵢ)`, `m=log(q₀q₁/q₂)-(v₀+v₁-v₂)/2`,
+then exponentiate `m ± z √(v₀+v₁+v₂)` and clip both ends to `[0,1]`.
+
+Sources: McGurk et al., supplemental methods §§4.6, 4.8, Eq. S10 and clipping rule,
+<https://doi.org/10.1016/j.ajhg.2023.08.003>. -/
+noncomputable def adjustedLimits (n : Fin 3 → ℕ) (x : (i : Fin 3) → Fin (n i + 1))
+    (z : ℝ) : ℝ × ℝ :=
+  let q i := ((x i : ℕ) + 1 / 2 : ℝ) / ((n i : ℝ) + 1 / 2)
+  let v i := (1 - q i) / (((n i : ℝ) + 1 / 2) * q i)
+  let m := Real.log (estimate (q 0) (q 1) (q 2)) - (v 0 + v 1 - v 2) / 2
+  let r := z * Real.sqrt (v 0 + v 1 + v 2)
+  (min 1 (Real.exp (m - r)), min 1 (Real.exp (m + r)))
+
+/-- For three sample sizes `n`, success counts `x i ≤ n i` and `z ≥ 0`, the adjusted lower
+limit is positive, is no greater than the upper limit, and the upper limit is at most one.
+This concerns the endpoints, not the probability that the interval covers penetrance.
+
+Sources: McGurk et al., supplemental methods §§4.6, 4.8, Eq. S10,
+<https://doi.org/10.1016/j.ajhg.2023.08.003>. The inequalities are derived here. -/
+theorem adjustedLimits_bounds (n : Fin 3 → ℕ) (x : (i : Fin 3) → Fin (n i + 1))
+    {z : ℝ} (hz : 0 ≤ z) :
+    0 < (adjustedLimits n x z).1 ∧ (adjustedLimits n x z).1 ≤ (adjustedLimits n x z).2 ∧
+      (adjustedLimits n x z).2 ≤ 1 := by
+  dsimp only [adjustedLimits]
+  refine ⟨lt_min zero_lt_one (Real.exp_pos _), min_le_min_left 1 (Real.exp_le_exp.mpr ?_),
+    min_le_left ..⟩
+  exact sub_le_add_of_nonneg_right (mul_nonneg hz (Real.sqrt_nonneg _))
+
 end StatisticalGenetics.Penetrance
