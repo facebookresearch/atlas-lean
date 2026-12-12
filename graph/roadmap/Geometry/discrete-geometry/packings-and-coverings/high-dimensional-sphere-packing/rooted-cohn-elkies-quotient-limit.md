@@ -10,6 +10,7 @@ This is the statement that, for positive integer $d$ and $A_d=\inf_f Q(f)^{1/d}$
 
 - [Lower side of the rooted Cohn–Elkies limit, as a statement](lower-side-of-the-rooted-quotient-limit.md)
 - [Sign-change radius of the constructed Fourier pair, as a statement](sign-change-radius-of-the-constructed-fourier-pair.md)
+- The rescaling $F(x)=f_-(Rx)$ of the pair of Theorem 4.1 is admissible with $Q(F)=R^d$ (§4, p. 10).
 
 ## Sources
 

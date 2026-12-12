@@ -8,7 +8,7 @@ and moreover
 
 $$\lim_{\epsilon\downarrow0}\lim_{d\to\infty}\frac{R_{\epsilon,d}}{\sqrt d}=\frac1{\pi}.$$
 
-It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 1, as Theorem 4.1. The source is a preprint; no published version is listed.
+The Fourier transform is the one of the [full Cohn–Elkies bound](full-cohn-elkies-linear-program.md), with kernel $e^{-2\pi i x\cdot\xi}$. It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 1, as Theorem 4.1. The source is a preprint; no published version is listed.
 
 ## Depends on
 
