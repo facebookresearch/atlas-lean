@@ -1,10 +1,10 @@
 # Coreset for directional width
 
-Let $P$ be a finite nonempty set of points in $\mathbb{R}^d$. For a unit vector $u$, the *directional width* of $P$ in direction $u$ is
+Let $d \ge 0$ and let $P$ be a finite set of points in $\mathbb{R}^d$, with the Euclidean inner product $p \cdot u$. For a nonempty finite set $Q$ and a vector $u$, the *directional width* of $Q$ in direction $u$ is
 
-$$W_P(u) = \max_{p \in P} (p \cdot u) - \min_{p \in P} (p \cdot u),$$
+$$W_Q(u) = \max_{q \in Q} (q \cdot u) - \min_{q \in Q} (q \cdot u);$$
 
-the distance between the two hyperplanes orthogonal to $u$ that sandwich $P$. For $0 < \varepsilon < 1$, a nonempty subset $C \subseteq P$ is an *$\varepsilon$-coreset for directional width* if $W_C(u) \ge (1 - \varepsilon) W_P(u)$ for every unit vector $u$.
+for a unit vector $u$ it is the distance between the two hyperplanes orthogonal to $u$ that sandwich $Q$. For a real number $\varepsilon$, a subset $C \subseteq P$ is an *$\varepsilon$-coreset for directional width* of $P$ if $0 < \varepsilon < 1$, $C$ is nonempty (so $P$ is nonempty too) and $W_C(u) \ge (1 - \varepsilon) W_P(u)$ for every unit vector $u$. For $d = 0$ there is no unit vector, and the last condition holds vacuously.
 
 ## Sources
 
