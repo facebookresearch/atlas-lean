@@ -182,6 +182,21 @@ theorem ksc_saturated_diagBridge {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
     rw [mci_interiorKingGraph, SimpleGraph.induce_adj] at h2; exact h2
   exact hsat _ _ helbT hdiag hadj2
 
+/-- Let `Vc` be a closed walk in the square lattice. If `T ⊆ jil_offSupportInterior Vc` is
+king-saturated, `p ∈ T`, `q` is an interior site outside `T`, and `p, m, q` are joined by lattice
+edges `p ~ m` and `m ~ q`, then `m` lies on the walk. -/
+private theorem ksc_separated_midOnSupport_of_adj {a : Site 2}
+    (Vc : (hypercubicLattice 2).Walk a a)
+    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T) (hTsub : T ⊆ jil_offSupportInterior Vc)
+    {p m q : Site 2} (hpm : (hypercubicLattice 2).Adj p m) (hmq : (hypercubicLattice 2).Adj m q)
+    (hp : p ∈ T) (hq : q ∈ jil_offSupportInterior Vc) (hqnT : q ∉ T) :
+    m ∈ Vc.support := by
+  by_contra hmid
+  have hmI : m ∈ jil_offSupportInterior Vc :=
+    mci_offSupport_neighbor_interior Vc (hTsub hp) hpm hmid
+  have hmT : m ∈ T := ksc_saturated_axial Vc hsat hp hmI hpm
+  exact hqnT (ksc_saturated_axial Vc hsat hmT hq hmq)
+
 /-- If `T` is king-saturated, `(x - 1, y) ∈ T`, and `(x + 1, y)` is an interior site outside `T`,
 then `(x, y)` lies on the walk. -/
 theorem ksc_separated_midOnSupport_horiz {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
@@ -190,16 +205,11 @@ theorem ksc_separated_midOnSupport_horiz {a : Site 2} (Vc : (hypercubicLattice 2
     (hR : (![x + 1, y] : Site 2) ∈ jil_offSupportInterior Vc)
     (hRnT : (![x + 1, y] : Site 2) ∉ T) :
     (![x, y] : Site 2) ∈ Vc.support := by
-  by_contra hmid
-  have hLI : (![x - 1, y] : Site 2) ∈ jil_offSupportInterior Vc := hTsub hL
   have hadjLM : (hypercubicLattice 2).Adj (![x - 1, y] : Site 2) (![x, y] : Site 2) := by
     rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-  have hmidI : (![x, y] : Site 2) ∈ jil_offSupportInterior Vc :=
-    mci_offSupport_neighbor_interior Vc hLI hadjLM hmid
-  have hmidT : (![x, y] : Site 2) ∈ T := ksc_saturated_axial Vc hsat hL hmidI hadjLM
   have hadjMR : (hypercubicLattice 2).Adj (![x, y] : Site 2) (![x + 1, y] : Site 2) := by
     rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-  exact hRnT (ksc_saturated_axial Vc hsat hmidT hR hadjMR)
+  exact ksc_separated_midOnSupport_of_adj Vc hsat hTsub hadjLM hadjMR hL hR hRnT
 
 /-- If `T` is king-saturated, `(x, y - 1) ∈ T`, and `(x, y + 1)` is an interior site outside `T`,
 then `(x, y)` lies on the walk. -/
@@ -209,16 +219,11 @@ theorem ksc_separated_midOnSupport_vert {a : Site 2} (Vc : (hypercubicLattice 2)
     (hU : (![x, y + 1] : Site 2) ∈ jil_offSupportInterior Vc)
     (hUnT : (![x, y + 1] : Site 2) ∉ T) :
     (![x, y] : Site 2) ∈ Vc.support := by
-  by_contra hmid
-  have hDI : (![x, y - 1] : Site 2) ∈ jil_offSupportInterior Vc := hTsub hD
   have hadjDM : (hypercubicLattice 2).Adj (![x, y - 1] : Site 2) (![x, y] : Site 2) := by
     rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-  have hmidI : (![x, y] : Site 2) ∈ jil_offSupportInterior Vc :=
-    mci_offSupport_neighbor_interior Vc hDI hadjDM hmid
-  have hmidT : (![x, y] : Site 2) ∈ T := ksc_saturated_axial Vc hsat hD hmidI hadjDM
   have hadjMU : (hypercubicLattice 2).Adj (![x, y] : Site 2) (![x, y + 1] : Site 2) := by
     rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-  exact hUnT (ksc_saturated_axial Vc hsat hmidT hU hadjMU)
+  exact ksc_separated_midOnSupport_of_adj Vc hsat hTsub hadjDM hadjMU hD hU hUnT
 
 /-- A king walk all of whose sites are interior gives reachability in the interior king graph. -/
 theorem ksc_interiorKing_reachable_of_kingWalk {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) :
@@ -226,18 +231,8 @@ theorem ksc_interiorKing_reachable_of_kingWalk {a : Site 2} (Vc : (hypercubicLat
       (_hp : ∀ w ∈ p.support, w ∈ jil_offSupportInterior Vc)
       (hzI : z ∈ jil_offSupportInterior Vc) (hseedI : seed ∈ jil_offSupportInterior Vc),
         (mci_interiorKingGraph Vc).Reachable ⟨z, hzI⟩ ⟨seed, hseedI⟩ := by
-  intro z seed p
-  induction p with
-  | nil => intro _ _ _; exact Reachable.refl _
-  | @cons u v t hadj r ih =>
-    intro hp hzI hseedI
-    have hvI : v ∈ jil_offSupportInterior Vc := hp v (by
-      rw [SimpleGraph.Walk.support_cons]; right; exact r.start_mem_support)
-    have htail : ∀ w ∈ r.support, w ∈ jil_offSupportInterior Vc := fun w hw =>
-      hp w (by rw [SimpleGraph.Walk.support_cons]; exact List.mem_cons_of_mem _ hw)
-    have hstep : (mci_interiorKingGraph Vc).Adj ⟨u, hzI⟩ ⟨v, hvI⟩ := by
-      rw [mci_interiorKingGraph, SimpleGraph.induce_adj]; exact hadj
-    exact (hstep.reachable).trans (ih htail hvI hseedI)
+  intro z seed p hp hzI hseedI
+  exact (p.induce (jil_offSupportInterior Vc) hp).reachable
 
 /-- If the interior is king row-linked to the seed, there is no king separation. -/
 theorem ksc_noKingSeparation_of_kingRowLinked {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
@@ -363,17 +358,11 @@ theorem ksc_saturated_absorbs_kingWalk {a : Site 2} (Vc : (hypercubicLattice 2).
     {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T) :
     ∀ {x y : Site 2} (q : mci_kingGraph.Walk x y),
       (∀ w ∈ q.support, w ∈ jil_offSupportInterior Vc) → x ∈ T → y ∈ T := by
-  intro x y q
-  induction q with
-  | nil => intro _ hx; exact hx
-  | @cons u v t hadj r ih =>
-    intro hq hu
-    have hvI : v ∈ jil_offSupportInterior Vc := hq v (by
-      rw [SimpleGraph.Walk.support_cons]; right; exact r.start_mem_support)
-    have hvT : v ∈ T := hsat u v hu hvI hadj
-    have htail : ∀ w ∈ r.support, w ∈ jil_offSupportInterior Vc := fun w hw =>
-      hq w (by rw [SimpleGraph.Walk.support_cons]; exact List.mem_cons_of_mem _ hw)
-    exact ih htail hvT
+  intro x y q hq hx
+  have hxI : x ∈ jil_offSupportInterior Vc := hq x q.start_mem_support
+  have hyI : y ∈ jil_offSupportInterior Vc := hq y q.end_mem_support
+  obtain ⟨w⟩ := ksc_interiorKing_reachable_of_kingWalk Vc q hq hxI hyI
+  exact ksc_saturated_absorbs_walk Vc hsat (s := ⟨x, hxI⟩) (t := ⟨y, hyI⟩) hx w
 
 /-- The fjord interior is not king row-linked to `(5, 1)`. -/
 theorem ksc_fjord_kingRowLinked_false :
