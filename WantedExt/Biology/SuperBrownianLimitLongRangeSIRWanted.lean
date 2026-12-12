@@ -29,15 +29,18 @@ the series formula (1.5) for the constant `b_d`.
 The epidemic runs on the range-`R` graph on `ℤ^d` (two sites adjacent when every coordinate of
 their difference has absolute value at most `R`, as in
 `WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.rangeGraph`), indexed directly by its range
-`R : ℕ`, with the scaling parameter `Nr R` given by the real solution of `(1.1)` tied to `R`. We
-specify the epidemic, and its rescaled empirical measure, through the martingale problem for its
-generator, restricted to bounded cylinder test functions (`IsCylinderTestFunction`), rather than
-through an explicit pathwise construction, and require its paths to be piecewise constant with
-finitely many jumps on every bounded time interval (`hcadlag`), which is what "càdlàg" means for a
-process valued in a discrete space. The limit is likewise specified through its own martingale
-problem (a continuous martingale with the stated quadratic variation, encoded as the squared
-martingale minus that variation being itself a martingale), rather than through a general theory
-of superprocesses, which this repository does not yet have.
+`R : ℕ`, with the scaling parameter `Nr R` given by the real solution of `(1.1)` tied to `R`. Time
+runs over `ℝ≥0`, as in the source's `[0, ∞)`: both martingale problems below are stated for
+nonnegative time only, since a martingale indexed by all of `ℝ` and vanishing at `0` would, by the
+martingale property alone, have to vanish identically. We specify the epidemic, and its rescaled
+empirical measure, through the martingale problem for its generator, restricted to bounded cylinder
+test functions (`IsCylinderTestFunction`), rather than through an explicit pathwise construction,
+and require its paths to be piecewise constant with finitely many jumps on every bounded time
+interval (`hcadlag`), which is what "càdlàg" means for a process valued in a discrete space. The
+limit is likewise specified through its own martingale problem (a continuous martingale with the
+stated quadratic variation, encoded as the squared martingale minus that variation being itself a
+martingale), rather than through a general theory of superprocesses, which this repository does
+not yet have.
 
 Weak convergence of the rescaled empirical-measure process, in the sense of the Skorokhod space of
 càdlàg paths valued in the finite measures `M_F(ℝ^d)` with the weak topology, is encoded through
@@ -136,16 +139,16 @@ interval `[0, T]`, as a real number in `[0, 1]` (each term is clamped to `1` bef
 supremum, so the value is well-defined and bounded even though the Lévy-Prokhorov distance itself
 is only bounded by the larger of the two measures' total masses). -/
 noncomputable def pathSupDist {E : Type*} [MeasurableSpace E] [PseudoMetricSpace E]
-    [OpensMeasurableSpace E] (f g : ℝ → FiniteMeasure E) (T : ℝ) : ℝ :=
-  ⨆ t ∈ Set.Icc (0 : ℝ) T,
+    [OpensMeasurableSpace E] (f g : ℝ≥0 → FiniteMeasure E) (T : ℝ≥0) : ℝ :=
+  ⨆ t ∈ Set.Icc (0 : ℝ≥0) T,
     min 1 (dist (LevyProkhorov.ofMeasure (f t)) (LevyProkhorov.ofMeasure (g t)))
 
 /-- A pseudodistance on paths of finite measures metrizing uniform convergence on every compact
 time interval `[0, n]`, `n : ℕ`, via the usual countable combination
 `∑ 2^{-(n+1)} min(1, sup-distance on [0,n])`. -/
 noncomputable def pathDist {E : Type*} [MeasurableSpace E] [PseudoMetricSpace E]
-    [OpensMeasurableSpace E] (f g : ℝ → FiniteMeasure E) : ℝ :=
-  ∑' n : ℕ, (2 : ℝ) ^ (-(n : ℝ) - 1) * min 1 (pathSupDist f g n)
+    [OpensMeasurableSpace E] (f g : ℝ≥0 → FiniteMeasure E) : ℝ :=
+  ∑' n : ℕ, (2 : ℝ) ^ (-(n : ℝ) - 1) * min 1 (pathSupDist f g (n : ℝ≥0))
 
 /-- `XN` converges in law to `Xlim`, in the sense of the bounded-Lipschitz characterization of
 weak convergence for the pseudodistance `pathDist`: for every bounded, measurable (for the
@@ -155,9 +158,9 @@ expectation of `Φ Xlim`. Since the limit `Xlim` has continuous paths, this is e
 convergence in the Skorokhod space of càdlàg `M_F(E)`-valued paths; see the module docstring. -/
 def TendstoInLaw {E Ω Ω' : Type*} [MeasurableSpace E] [PseudoMetricSpace E]
     [OpensMeasurableSpace E] [MeasurableSpace Ω] [MeasurableSpace Ω']
-    (P : ℕ → Measure Ω) (XN : ℕ → Ω → ℝ → FiniteMeasure E)
-    (P' : Measure Ω') (Xlim : Ω' → ℝ → FiniteMeasure E) : Prop :=
-  ∀ (Φ : (ℝ → FiniteMeasure E) → ℝ) (C K : ℝ), Measurable Φ →
+    (P : ℕ → Measure Ω) (XN : ℕ → Ω → ℝ≥0 → FiniteMeasure E)
+    (P' : Measure Ω') (Xlim : Ω' → ℝ≥0 → FiniteMeasure E) : Prop :=
+  ∀ (Φ : (ℝ≥0 → FiniteMeasure E) → ℝ) (C K : ℝ), Measurable Φ →
     (∀ f, |Φ f| ≤ C) → (∀ f g, |Φ f - Φ g| ≤ K * pathDist f g) →
     Tendsto (fun n => ∫ ω, Φ (XN n ω) ∂(P n)) atTop (𝓝 (∫ ω, Φ (Xlim ω) ∂P'))
 
@@ -177,45 +180,46 @@ noncomputable def bdSeries (d : ℕ) {Ω : Type*} [MeasurableSpace Ω] (P : Meas
 /-- **Super-Brownian limit of long-range SIR epidemics in four or more dimensions.** Fix `d ≥ 4`
 and `θ : ℝ`. The epidemic is indexed directly by its range `R : ℕ`; `Nr R` is the positive real
 scaling parameter solving `(R)^d = Nr R * log (Nr R)` when `d = 4` and `(R)^d = Nr R` when `d ≥ 5`
-(for `R > 0`), and `β R = 1 + θ/(Nr R)`. `η R : ℝ → Ω → SIRConfig d` is the spatial SIR epidemic
-on the range-`R` graph with recovery rate `1` and infection rate `β R`: its martingale problem
-holds for every bounded cylinder test function (`hgenerator`), its paths are piecewise constant
-with finitely many jumps on every bounded interval (`hcadlag`), no site is recovered at time `0`
-(`hNoRecoveredAt0`), and at every time, `infected`/`hinfected` gives the finite set of currently
-infected sites. `XN R t = (1/Nr R) ∑_{x infected at time (Nr R)·t} δ_{x/(R√(Nr R))}` is the
-empirical measure of infected sites at time `(Nr R)·t`, rescaled into `ℝ^d` by `1/(R√(Nr R))`.
-The epidemic starts, for every `R`, from the deterministic configuration `η0 R`
-(`hη0`/`infected0`/`hinfected0`).
+(for `R > 0`), and `β R = 1 + θ/(Nr R)`. Time runs over `ℝ≥0`. `η R : ℝ≥0 → Ω → SIRConfig d` is
+the spatial SIR epidemic on the range-`R` graph with recovery rate `1` and infection rate `β R`:
+its martingale problem holds for every bounded cylinder test function (`hgenerator`), its paths
+are piecewise constant with finitely many jumps on every bounded interval (`hcadlag`), no site is
+recovered at time `0` (`hNoRecoveredAt0`), and at every time, `infected`/`hinfected` gives the
+finite set of currently infected sites. `XN R t = (1/Nr R) ∑_{x infected at time (Nr R)·t}
+δ_{x/(R√(Nr R))}` is the empirical measure of infected sites at time `(Nr R)·t`, rescaled into
+`ℝ^d` by `1/(R√(Nr R))`. The epidemic starts, for every `R`, from the deterministic configuration
+`η0 R` (`hη0`/`infected0`/`hinfected0`).
 
 If the deterministic initial empirical measures converge to an atomless finite measure `X0`
 (`hinit`) then `XN` converges in law (`TendstoInLaw`) to a process `X` with continuous paths,
 `X 0 = X0` almost surely, and, for every `φ : ℝ^d → ℝ` that is `C^2` with `φ`, its derivative and
 its second derivative all bounded (so that `φ ∈ C_b^2`), the process
-`t ↦ pairing (X t) φ - pairing (X 0) φ - ∫ (σ₀²/2) (Δ φ) + θ₀ φ ∂(X s) ds` is a continuous
-martingale whose square minus `γ₀ * ∫ pairing (X s) (φ^2) ds` is also a martingale, where
-`γ₀ = 2`, `σ₀² = 1/3` and `θ₀ = θ - b_d`, with `b_4 = 9/(2π²)` and, for `d ≥ 5`, `b_d` given by the
-series `bdSeries` above for some (equivalently, by independence and the common law, any) witnessing
-i.i.d. increments `Y`, partial sums `V` and independent `W0` as in `bdSeries`. -/
+`t ↦ pairing (X t) φ - pairing (X 0) φ - ∫₀ᵗ (σ₀²/2) (Δ φ) + θ₀ φ ∂(X s) ds` is a continuous
+martingale, for `t ≥ 0`, whose square minus `γ₀ * ∫₀ᵗ pairing (X s) (φ^2) ds` is also a martingale,
+where `γ₀ = 2`, `σ₀² = 1/3` and `θ₀ = θ - b_d`, with `b_4 = 9/(2π²)` and, for `d ≥ 5`, `b_d` given
+by the series `bdSeries` above for some (equivalently, by independence and the common law, any)
+witnessing i.i.d. increments `Y`, partial sums `V` and independent `W0` as in `bdSeries`. -/
 theorem_wanted superBrownianLimit
     (d : ℕ) (hd : 4 ≤ d) (θ : ℝ)
     (Nr : ℕ → ℝ) (hNr : ∀ R, 0 < R →
       0 < Nr R ∧ (R : ℝ) ^ d = if d = 4 then Nr R * Real.log (Nr R) else Nr R)
     {Ω ΩY : Type*} [MeasurableSpace Ω] [MeasurableSpace ΩY]
     (P : ℕ → Measure Ω) (hP : ∀ R, IsProbabilityMeasure (P R))
-    (η : ℕ → ℝ → Ω → SIRConfig d) (hηmeas : ∀ R t, StronglyMeasurable (η R t))
-    (hcadlag : ∀ R ω, ∃ jumps : ℕ → ℝ, Monotone jumps ∧ jumps 0 = 0 ∧
+    (η : ℕ → ℝ≥0 → Ω → SIRConfig d) (hηmeas : ∀ R t, StronglyMeasurable (η R t))
+    (hcadlag : ∀ R ω, ∃ jumps : ℕ → ℝ≥0, Monotone jumps ∧ jumps 0 = 0 ∧
       Tendsto jumps atTop atTop ∧
       ∀ k t, t ∈ Set.Ico (jumps k) (jumps (k + 1)) → η R t ω = η R (jumps k) ω)
-    (infected : ℕ → ℝ → Ω → Finset (Site d))
+    (infected : ℕ → ℝ≥0 → Ω → Finset (Site d))
     (hinfected : ∀ R t ω x, x ∈ infected R t ω ↔ η R t ω x = 1)
     (hNoRecoveredAt0 : ∀ R ω x, η R 0 ω x ≠ 2)
     (hgenerator : ∀ R (hR : 0 < R) (f : SIRConfig d → ℝ), IsCylinderTestFunction f →
-      Martingale (fun t ω => f (η R t ω) - f (η R 0 ω) -
-          ∫ s in (0 : ℝ)..t, sirGenerator d R (1 + θ / Nr R) f (η R s ω))
+      Martingale (fun (t : ℝ≥0) ω => f (η R t ω) - f (η R 0 ω) -
+          ∫ s in (0 : ℝ)..(t : ℝ), sirGenerator d R (1 + θ / Nr R) f (η R s.toNNReal ω))
         (Filtration.natural (η R) (hηmeas R)) (P R))
-    (XN : ℕ → Ω → ℝ → FiniteMeasure (EuclideanSpace ℝ (Fin d)))
-    (hXN : ∀ R ω t, XN R ω t =
-      (Real.toNNReal (Nr R))⁻¹ • ∑ x ∈ infected R (Nr R * t) ω, diracFM (rescaleSite d R (Nr R) x))
+    (XN : ℕ → Ω → ℝ≥0 → FiniteMeasure (EuclideanSpace ℝ (Fin d)))
+    (hXN : ∀ R ω (t : ℝ≥0), XN R ω t =
+      (Real.toNNReal (Nr R))⁻¹ •
+        ∑ x ∈ infected R (Real.toNNReal (Nr R * (t : ℝ))) ω, diracFM (rescaleSite d R (Nr R) x))
     (η0 : ℕ → SIRConfig d) (hη0 : ∀ R ω, η R 0 ω = η0 R)
     (infected0 : ℕ → Finset (Site d)) (hinfected0 : ∀ R x, x ∈ infected0 R ↔ η0 R x = 1)
     (X0 : FiniteMeasure (EuclideanSpace ℝ (Fin d))) (hX0 : NoAtoms X0)
@@ -236,8 +240,8 @@ theorem_wanted superBrownianLimit
     (hW0indep : IndepFun W0 (fun ω n => Y n ω) PY)
     (hbdge5 : 5 ≤ d → bd d = bdSeries d PY V W0) :
     ∃ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (P' : Measure Ω')
-      (X : Ω' → ℝ → FiniteMeasure (EuclideanSpace ℝ (Fin d)))
-      (hXmeas : ∀ t, Measurable (X · t)) (ℱ : Filtration ℝ mΩ'),
+      (X : Ω' → ℝ≥0 → FiniteMeasure (EuclideanSpace ℝ (Fin d)))
+      (hXmeas : ∀ t : ℝ≥0, Measurable (X · t)) (ℱ : Filtration ℝ≥0 mΩ'),
       IsProbabilityMeasure P' ∧
       (∀ ω, Continuous (X ω)) ∧
       (X · 0) =ᵐ[P'] (fun _ => X0) ∧
@@ -247,15 +251,15 @@ theorem_wanted superBrownianLimit
         Bornology.IsBounded (Set.range (fderiv ℝ φ)) →
         Bornology.IsBounded (Set.range (iteratedFDeriv ℝ 2 φ)) →
         Martingale
-          (fun t ω => pairing (X ω t) φ - pairing (X ω 0) φ -
-            ∫ s in (0 : ℝ)..t,
-              pairing (X ω s) (fun x => (1 / 3 / 2) * Δ φ x + (θ - bd d) * φ x))
+          (fun (t : ℝ≥0) ω => pairing (X ω t) φ - pairing (X ω 0) φ -
+            ∫ s in (0 : ℝ)..(t : ℝ),
+              pairing (X ω s.toNNReal) (fun x => (1 / 3 / 2) * Δ φ x + (θ - bd d) * φ x))
           ℱ P' ∧
         Martingale
-          (fun t ω => (pairing (X ω t) φ - pairing (X ω 0) φ -
-              ∫ s in (0 : ℝ)..t,
-                pairing (X ω s) (fun x => (1 / 3 / 2) * Δ φ x + (θ - bd d) * φ x)) ^ 2 -
-            2 * ∫ s in (0 : ℝ)..t, pairing (X ω s) (fun x => φ x ^ 2))
+          (fun (t : ℝ≥0) ω => (pairing (X ω t) φ - pairing (X ω 0) φ -
+              ∫ s in (0 : ℝ)..(t : ℝ),
+                pairing (X ω s.toNNReal) (fun x => (1 / 3 / 2) * Δ φ x + (θ - bd d) * φ x)) ^ 2 -
+            2 * ∫ s in (0 : ℝ)..(t : ℝ), pairing (X ω s.toNNReal) (fun x => φ x ^ 2))
           ℱ P')
 
 end WantedExt.Biology.SuperBrownianLimitLongRangeSIRWanted
