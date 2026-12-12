@@ -14,7 +14,7 @@ Let $(k, |\cdot|)$ be a complete nontrivially valued non-Archimedean field and l
 ## Proof depends on
 
 - [Semistable model of a smooth algebraic curve](semistable-model-of-a-curve.md)
-- [Semistable reduction theorem for abelian varieties](../../abelian-varieties/semistable-reduction-theorem.md)
+- [Semistable reduction theorem for abelian varieties](../../abelian-varieties/semistable-reduction/semistable-reduction-theorem.md)
 
 ## Sources
 

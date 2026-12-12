@@ -16,7 +16,7 @@ reduction theorem (Remark 3.3).
 
 This node is still to be broken down. A good expansion states and links:
 
-- the [semistable reduction theorem](../../semistable-reduction-theorem.md), which gives a finite
+- the [semistable reduction theorem](../../semistable-reduction/semistable-reduction-theorem.md), which gives a finite
   extension over which $A$ has semi-abelian reduction everywhere (Pazuki's Remark 3.3 cites
   Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), Theorem 3.5, p. 58);
 - the proof, for which Pazuki, in the proof of his Theorem 3.4, refers to J.-B. Bost, *Intrinsic
@@ -29,7 +29,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for
+- [Semistable reduction theorem for abelian varieties](../../semistable-reduction/semistable-reduction-theorem.md), for
   the semi-stable group scheme of the model (Remark 3.3)
 
 ## Sources

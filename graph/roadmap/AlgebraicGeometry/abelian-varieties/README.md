@@ -16,7 +16,7 @@ Abelian varieties over fields: duals and polarizations, Zarhin's trick, the Nér
 - [Line bundles on abelian varieties](line-bundles-on-abelian-varieties.md)
 - [Zarhin's trick](zarhin-trick.md)
 - [Néron model of an abelian variety](neron-model.md)
-- [Semistable reduction theorem for abelian varieties](semistable-reduction-theorem.md)
+- [Semistable reduction](semistable-reduction/README.md)
 - [Deformations and p-divisible groups](deformations-and-p-divisible-groups/README.md)
 - [Moduli of abelian varieties and their compactifications](moduli-and-compactifications/README.md)
 - [Stable Faltings height](stable-faltings-height/README.md)

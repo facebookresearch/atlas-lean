@@ -13968,6 +13968,7 @@
   "MathlibExt/AlgebraicGeometry/SchemeModulesEpi": {"to": "Algebra/categories-of-algebraic-structures/sheaves-of-modules", "title": "Presheaves and sheaves of modules on schemes"},
   "MathlibExt/AlgebraicGeometry/SchemeModulesIsFrameOn": {"to": "Algebra/categories-of-algebraic-structures/sheaves-of-modules", "title": "Scheme Modules Is Frame On"},
   "MathlibExt/AlgebraicGeometry/Sections": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Points and sections of schemes"},
+  "MathlibExt/AlgebraicGeometry/SemistableReduction": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Semistable reduction"},
   "MathlibExt/AlgebraicGeometry/SeparatedOpenCover": {"to": "AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms", "title": "Separatedness from an open cover"},
   "MathlibExt/AlgebraicGeometry/SeparatedPullbackDetection": {"to": "AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms", "title": "Equality of morphisms through pullbacks along separated maps"},
   "MathlibExt/AlgebraicGeometry/SeshadriConstant": {"to": "AlgebraicGeometry/birational-geometry", "title": "Seshadri constants of points in the plane"},
