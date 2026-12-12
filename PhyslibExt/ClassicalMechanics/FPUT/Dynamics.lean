@@ -11,6 +11,7 @@ public import PhyslibExt.ClassicalMechanics.FPUT
 import MathlibExt.Analysis.ODE.CompactSupportGlobal
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.GCongr
@@ -214,16 +215,21 @@ private lemma state_derivative {n : ℕ} {α β : ℝ} {I : Set ℝ} {q p : ℝ 
     HasDerivAt (fun t ↦ (q t, p t)) (field α β (q t, p t)) t :=
   (hasDerivAt_pi.mpr (h.2 t ht).1).prodMk (hasDerivAt_pi.mpr (h.2 t ht).2)
 
-/-- Any solution on a connected open time set containing zero extends to a solution on all
+/-- Any solution on a connected open time set containing an initial time `t₀` extends to one on all
 of `ℝ` when the real coefficients satisfy `β > 0` or `α = β = 0`. Extension means agreement
 of both the displacements and the momenta at every time of the original solution.
 Sources: derived here by uniqueness and the energy bound for arXiv:nlin/0501053v2, Eq. (1),
 with the quartic term from LA-1940, Eq. (2). -/
 theorem IsSolutionOn.exists_extension {n : ℕ} {α β : ℝ} {I : Set ℝ} {q p : ℝ → Fin n → ℝ}
     (h : IsSolutionOn α β I q p) (hb : 0 < β ∨ (α = 0 ∧ β = 0)) (ho : IsOpen I)
-    (hc : IsPreconnected I) (h0 : 0 ∈ I) :
+    (hc : IsPreconnected I) {t₀ : ℝ} (h0 : t₀ ∈ I) :
     ∃ Q P, IsSolutionOn α β univ Q P ∧ EqOn q Q I ∧ EqOn p P I := by
-  obtain ⟨Q, P, hQ, hP, sol⟩ := exists_global_solution h.1 hb (q 0) (p 0)
+  obtain ⟨Q₀, P₀, hQ, hP, sol₀⟩ := exists_global_solution h.1 hb (q t₀) (p t₀)
+  let Q := fun t ↦ Q₀ (t - t₀)
+  let P := fun t ↦ P₀ (t - t₀)
+  have sol : IsSolutionOn α β univ Q P := ⟨h.1, fun t _ ↦
+    ⟨fun i ↦ ((sol₀.2 (t - t₀) (mem_univ _)).1 i).comp_sub_const t t₀,
+     fun i ↦ ((sol₀.2 (t - t₀) (mem_univ _)).2 i).comp_sub_const t t₀⟩⟩
   let u := fun t ↦ (q t, p t)
   let v := fun t ↦ (Q t, P t)
   have hu (t) (ht : t ∈ I) : HasDerivAt u (field α β (u t)) t := state_derivative h ht
@@ -242,7 +248,7 @@ theorem IsSolutionOn.exists_extension {n : ℕ} {α β : ℝ} {I : Set ℝ} {q p
       filter_upwards [eqv.filter_mono nhdsWithin_le_nhds] with t ht using iff_of_true he ht
     · have hne := ((hu x hx).continuousAt.ne_iff_eventually_ne (hv x).continuousAt).mp he
       filter_upwards [hne.filter_mono nhdsWithin_le_nhds] with t ht using iff_of_false he ht
-  have hzero : u 0 = v 0 := Prod.ext hQ.symm hP.symm
+  have hzero : u t₀ = v t₀ := by simpa only [u, v, Q, P, sub_self] using Prod.ext hQ.symm hP.symm
   have same (t : ℝ) (ht : t ∈ I) : u t = v t :=
     (hc.induction₂ (fun s t ↦ (u s = v s ↔ u t = v t)) near
       (fun _ _ _ _ _ _ ↦ Iff.trans) (fun _ _ _ _ ↦ Iff.symm) h0 ht).mp hzero
@@ -301,7 +307,7 @@ theorem exists_modeEnergy_ne {n : ℕ} (hn : 2 ≤ n) {α β : ℝ} (h : α ≠ 
   have bad := hd.unique hd₀
   rw [hp, hq] at bad
   simp only [dotProduct, p₀, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
-    if_true, atWall, tension] at bad
+    ite_true, atWall, tension] at bad
   exact ha (by linarith)
 
 end FPUT

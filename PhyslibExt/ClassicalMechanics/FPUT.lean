@@ -93,6 +93,16 @@ def IsSolutionOn {n : ℕ} (α β : ℝ) (I : Set ℝ) (q p : ℝ → Fin n → 
   0 < n ∧ ∀ t ∈ I, (∀ i, HasDerivAt (fun s ↦ q s i) (p t i) t) ∧
     ∀ i, HasDerivAt (fun s ↦ p s i) (force α β (q t) i) t
 
+/-- At each time of an open solution domain, the second derivative of site `i` equals
+`V′(qᵢ₊₁ − qᵢ) − V′(qᵢ − qᵢ₋₁)` with fixed walls and arbitrary real `α, β`.
+Sources: LA-1940, p. 4, Eqs. (1)–(2); the combined force is derived here. -/
+theorem IsSolutionOn.acceleration {n : ℕ} {α β : ℝ} {I : Set ℝ} {q p : ℝ → Fin n → ℝ}
+    (h : IsSolutionOn α β I q p) (ho : IsOpen I) {t : ℝ} (ht : t ∈ I) (i : Fin n) :
+    deriv (deriv (fun s ↦ q s i)) t = force α β (q t) i := by
+  apply HasDerivAt.deriv
+  apply ((h.2 t ht).2 i).congr_of_eventuallyEq
+  filter_upwards [ho.mem_nhds ht] with s hs using ((h.2 s hs).1 i).deriv
+
 private lemma bond_derivative {n : ℕ} {q : ℝ → Fin n → ℝ} {u : Fin n → ℝ} {t : ℝ}
     (hq : ∀ i, HasDerivAt (fun s ↦ q s i) (u i) t) (j : Fin (n + 1)) :
     HasDerivAt (fun s ↦ difference (q s) j) (difference u j) t := by
@@ -243,5 +253,17 @@ lemma hamiltonian_one (α β : ℝ) (q p : Fin 1 → ℝ) :
   rw [h₀, h₁]
   unfold potential
   ring
+
+/-- For one moving mass and arbitrary real `α, β`, the harmonic energy of the only mode is
+`p²/2 + q²`, the full Hamiltonian minus `βq⁴/2`.
+Sources: derived here from the harmonic energy in arXiv:nlin/0501053v2, Eq. (2), and the
+opposite fixed-end bond extensions in LA-1940, Eqs. (1)–(2). -/
+lemma modeEnergy_one (α β : ℝ) (q p : Fin 1 → ℝ) :
+    modeEnergy q p 0 = p 0 ^ 2 / 2 + q 0 ^ 2 ∧
+      modeEnergy q p 0 = hamiltonian α β q p - β * q 0 ^ 4 / 2 := by
+  have h := sum_modeEnergy q p
+  rw [Fin.sum_univ_one, hamiltonian_one] at h
+  simp only [zero_mul, zero_div, add_zero] at h
+  exact ⟨h, by rw [h, hamiltonian_one]; ring⟩
 
 end FPUT
