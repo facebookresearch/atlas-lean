@@ -41,21 +41,22 @@ open MeasureTheory Metric
 
 namespace MathlibExt.Geometry.SpherePacking.Leech
 
-/-- **Separation of `Λ₂₄`.** Distinct points of the Leech lattice are at distance at least `2`. -/
+/-- **Separation of $\Lambda_{24}$.** Any two distinct points $x, y$ of the Leech lattice
+$\Lambda_{24}$ (`leechLattice`) satisfy $\operatorname{dist}(x, y) \ge 2$. -/
 theorem pairwise_two_le_dist :
     (leechLattice : Set (EuclideanSpace ℝ (Fin 24))).Pairwise fun x y => 2 ≤ dist x y := by
   intro x hx y hy hxy
   rw [dist_eq_norm]
   exact two_le_norm (sub_mem hx hy) (sub_ne_zero.2 hxy)
 
-/-- **The Leech lattice packs unit balls.** The open balls of radius `1` centered at the points
-of the Leech lattice are pairwise disjoint. -/
+/-- **The Leech lattice packs unit balls.** The open balls of radius $1$ centered at any two
+distinct points of the Leech lattice $\Lambda_{24}$ (`leechLattice`) are disjoint. -/
 theorem isPacking_leechLattice :
     KeplerPackingComparison.IsPacking (leechLattice : Set (EuclideanSpace ℝ (Fin 24))) :=
   KeplerPackingComparison.isPacking_iff_pairwise_dist_two.2 pairwise_two_le_dist
 
-/-- **Volume of the unit ball in `ℝ²⁴`.** Every open ball of radius `1` in
-`EuclideanSpace ℝ (Fin 24)` has Lebesgue volume `π¹²/12!`. -/
+/-- **Volume of the unit ball in $\mathbb{R}^{24}$.** For every $x$ in the Euclidean space
+$\mathbb{R}^{24}$, the open ball of radius $1$ about $x$ has Lebesgue measure $\pi^{12} / 12!$. -/
 theorem volume_ball_one (x : EuclideanSpace ℝ (Fin 24)) :
     volume (ball x 1) = ENNReal.ofReal (Real.pi ^ 12 / (Nat.factorial 12 : ℝ)) := by
   rw [InnerProductSpace.volume_ball_of_dim_even (k := 12) (by simp) x 1]

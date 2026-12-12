@@ -35,3 +35,18 @@ example {c : Fin 24 → ZMod 2} (hc : c ∈ golayCode) (h : hammingNorm c = 4) :
   by_contra h0
   have := eight_le_hammingNorm hc h0
   omega
+
+-- The sum of the first two rows is a codeword of weight `8`.
+example : generatorMatrix 0 + generatorMatrix 1 ∈ golayCode :=
+  add_mem (Submodule.subset_span ⟨0, rfl⟩) (Submodule.subset_span ⟨1, rfl⟩)
+
+example : hammingNorm (generatorMatrix 0 + generatorMatrix 1) = 8 := by
+  decide
+
+-- Every codeword is a combination of the twelve rows, which are linearly independent.
+example {c : Fin 24 → ZMod 2} (hc : c ∈ golayCode) :
+    ∃ a : Fin 12 → ZMod 2, ∑ j, a j • generatorMatrix j = c :=
+  mem_golayCode_iff.1 hc
+
+example : LinearIndependent (ZMod 2) fun j => generatorMatrix j :=
+  linearIndependent_generatorMatrix

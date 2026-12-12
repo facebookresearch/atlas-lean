@@ -63,22 +63,28 @@ open MathlibExt.Combinatorics.Coding.GolayCode
 
 /-! ### The integer lattice `√8 Λ₂₄` -/
 
-/-- **Golay part of an integer vector.** For an integer `m` and `x ∈ ℤ²⁴`, the word of `𝔽₂²⁴`
-whose coordinate `i` is `(xᵢ - m) / 2` reduced modulo `2` (integer division, exact when
-`xᵢ ≡ m (mod 2)`). -/
+/-- **Golay part of an integer vector.** For $m \in \mathbb{Z}$ and $x \in \mathbb{Z}^{24}$, the
+word of $\mathbb{F}_2^{24}$ whose coordinate $i$ is $\lfloor (x_i - m)/2 \rfloor$ reduced modulo
+$2$; when $x_i \equiv m \pmod 2$, this is $(x_i - m)/2$ reduced modulo $2$. -/
 def golayPart (m : ℤ) (x : Fin 24 → ℤ) : Fin 24 → ZMod 2 :=
   fun i => (((x i - m) / 2 : ℤ) : ZMod 2)
 
-/-- **Conway–Sloane conditions for the Leech lattice.** An integer vector `x ∈ ℤ²⁴` satisfies the
-conditions with parity `m ∈ ℤ` when every `xᵢ ≡ m (mod 2)`, the word `((xᵢ - m) / 2 mod 2)ᵢ` lies
-in the extended binary Golay code `golayCode`, and `∑ᵢ xᵢ ≡ 4m (mod 8)`. Source: Conway–Sloane,
-*Sphere Packings, Lattices and Groups*, Ch. 4, §11, with the cyclic Golay code `golayCode` in
-place of the code in Conway–Sloane's MOG coordinates. -/
+/-- **Conway–Sloane conditions for the Leech lattice.** For $m \in \mathbb{Z}$, an integer vector
+$x \in \mathbb{Z}^{24}$ satisfies the conditions with parity $m$ when $x_i \equiv m \pmod 2$ for
+every $i$, the word whose coordinate $i$ is $\lfloor (x_i - m)/2 \rfloor$ reduced modulo $2$ lies in
+the extended binary Golay code $\mathcal{G}_{24}$ (`golayCode`), and $\sum_i x_i \equiv 4m \pmod 8$.
+
+Source: J. H. Conway and N. J. A. Sloane, *Sphere Packings, Lattices and Groups*, 3rd ed., Springer,
+1999, Ch. 4, §11, which uses the Golay code in its own (MOG) coordinates; here the code is
+`golayCode`. -/
 def IsLeechVector (m : ℤ) (x : Fin 24 → ℤ) : Prop :=
   (∀ i, 2 ∣ x i - m) ∧ golayPart m x ∈ golayCode ∧ 8 ∣ ∑ i, x i - 4 * m
 
-/-- The Golay part is additive: if `xᵢ ≡ m` and `yᵢ ≡ m' (mod 2)` for all `i`, then the Golay
-part of `x + y` with parity `m + m'` is the sum of the Golay parts. -/
+/-- **The Golay part is additive.** Let $m, m' \in \mathbb{Z}$ and $x, y \in \mathbb{Z}^{24}$ with
+$x_i \equiv m \pmod 2$ and $y_i \equiv m' \pmod 2$ for every $i$. Then
+$\gamma_{m + m'}(x + y) = \gamma_m(x) + \gamma_{m'}(y)$, where $\gamma_m(x) \in \mathbb{F}_2^{24}$
+(`golayPart m x`) is the word whose coordinate $i$ is $\lfloor (x_i - m)/2 \rfloor$ reduced modulo
+$2$. -/
 lemma golayPart_add {m m' : ℤ} {x y : Fin 24 → ℤ} (hx : ∀ i, 2 ∣ x i - m)
     (hy : ∀ i, 2 ∣ y i - m') : golayPart (m + m') (x + y) = golayPart m x + golayPart m' y := by
   funext i
@@ -87,8 +93,11 @@ lemma golayPart_add {m m' : ℤ} {x y : Fin 24 → ℤ} (hx : ∀ i, 2 ∣ x i -
   simp only [golayPart, Pi.add_apply]
   rw [show (x i + y i - (m + m')) / 2 = (x i - m) / 2 + (y i - m') / 2 by omega, Int.cast_add]
 
-/-- The Golay part commutes with integer scaling: if `xᵢ ≡ m (mod 2)` for all `i`, then the
-Golay part of `n • x` with parity `n * m` is `n` (reduced modulo `2`) times that of `x`. -/
+/-- **The Golay part and integer scaling.** Let $m, n \in \mathbb{Z}$ and $x \in \mathbb{Z}^{24}$
+with $x_i \equiv m \pmod 2$ for every $i$. Then $\gamma_{nm}(n x) = \bar n\, \gamma_m(x)$, where
+$\bar n \in \mathbb{F}_2$ is $n$ reduced modulo $2$ and $\gamma_m(x) \in \mathbb{F}_2^{24}$
+(`golayPart m x`) is the word whose coordinate $i$ is $\lfloor (x_i - m)/2 \rfloor$ reduced modulo
+$2$. -/
 lemma golayPart_smul {m : ℤ} {x : Fin 24 → ℤ} (n : ℤ) (hx : ∀ i, 2 ∣ x i - m) :
     golayPart (n * m) (n • x) = (n : ZMod 2) • golayPart m x := by
   funext i
@@ -99,8 +108,9 @@ lemma golayPart_smul {m : ℤ} {x : Fin 24 → ℤ} (n : ℤ) (hx : ∀ i, 2 ∣
   have e₂ : (x i - m) / 2 = t := by rw [ht]; simp
   simp only [golayPart, Pi.smul_apply, smul_eq_mul, e₁, e₂, Int.cast_mul]
 
-/-- Only the parity of `m` matters: the Conway–Sloane conditions with parity `m` imply them with
-parity `m + 2k`, because the all-ones word lies in the Golay code. -/
+/-- **Only the parity of $m$ matters.** If $x \in \mathbb{Z}^{24}$ satisfies the Conway–Sloane
+conditions (`IsLeechVector`) with parity $m$, then it satisfies them with parity $m + 2k$ for every
+$k \in \mathbb{Z}$. -/
 lemma IsLeechVector.add_two_mul {m : ℤ} {x : Fin 24 → ℤ} (h : IsLeechVector m x) (k : ℤ) :
     IsLeechVector (m + 2 * k) x := by
   obtain ⟨h₁, h₂, h₃⟩ := h
@@ -113,9 +123,16 @@ lemma IsLeechVector.add_two_mul {m : ℤ} {x : Fin 24 → ℤ} (h : IsLeechVecto
   rw [e]
   exact sub_mem h₂ (Submodule.smul_mem _ _ one_mem_golayCode)
 
-/-- **The Leech lattice in integer coordinates.** The `ℤ`-submodule of `ℤ²⁴` of vectors `x` that
-satisfy the Conway–Sloane conditions (`IsLeechVector`) for some parity `m ∈ ℤ`; it is
-`√8 Λ₂₄`. Source: Conway–Sloane, *Sphere Packings, Lattices and Groups*, Ch. 4, §11. -/
+/-- **The Leech lattice in integer coordinates.** The $\mathbb{Z}$-submodule of $\mathbb{Z}^{24}$ of
+the vectors $x$ that satisfy the Conway–Sloane conditions (`IsLeechVector`) for some
+$m \in \mathbb{Z}$: $x_i \equiv m \pmod 2$ for every $i$, the word whose coordinate $i$ is
+$(x_i - m)/2$ reduced modulo $2$ lies in the extended binary Golay code $\mathcal{G}_{24}$
+(`golayCode`), and $\sum_i x_i \equiv 4m \pmod 8$. Its image under $x \mapsto x / \sqrt 8$ is the
+Leech lattice `leechLattice`.
+
+Source: J. H. Conway and N. J. A. Sloane, *Sphere Packings, Lattices and Groups*, 3rd ed., Springer,
+1999, Ch. 4, §11, which uses the Golay code in its own (MOG) coordinates; here the code is
+`golayCode`. -/
 def leechIntegral : Submodule ℤ (Fin 24 → ℤ) where
   carrier := {x | ∃ m, IsLeechVector m x}
   add_mem' := by
@@ -147,11 +164,13 @@ def leechIntegral : Submodule ℤ (Fin 24 → ℤ) where
       rw [show n * ∑ i, x i - 4 * (n * m) = n * (∑ i, x i - 4 * m) by ring, ht]
       ring
 
-/-- Membership in `leechIntegral` is the Conway–Sloane conditions for some parity. -/
+/-- A vector $x \in \mathbb{Z}^{24}$ lies in `leechIntegral` if and only if it satisfies the
+Conway–Sloane conditions (`IsLeechVector`) with parity $m$ for some $m \in \mathbb{Z}$. -/
 lemma mem_leechIntegral {x : Fin 24 → ℤ} : x ∈ leechIntegral ↔ ∃ m, IsLeechVector m x :=
   Iff.rfl
 
-/-- Every vector of `leechIntegral` satisfies the conditions with parity `0` or with parity `1`. -/
+/-- Every vector of `leechIntegral` satisfies the Conway–Sloane conditions (`IsLeechVector`) with
+parity $0$ or with parity $1$. -/
 lemma isLeechVector_zero_or_one {x : Fin 24 → ℤ} (hx : x ∈ leechIntegral) :
     IsLeechVector 0 x ∨ IsLeechVector 1 x := by
   obtain ⟨m, hm⟩ := hx
@@ -174,8 +193,8 @@ private lemma four_dvd_sq_sub (u : ℤ) :
     simp only [ne_eq, this, not_false_eq_true, ↓reduceIte]
     exact ⟨s ^ 2 + s, by ring⟩
 
-/-- **`√8 Λ₂₄` is doubly even after scaling.** The squared Euclidean norm `∑ᵢ xᵢ²` of every
-vector `x` of `leechIntegral` is divisible by `16`. -/
+/-- **Squared norms in $\sqrt 8\, \Lambda_{24}$.** For every vector $x$ of `leechIntegral`, $16$
+divides $\sum_i x_i^2$. -/
 theorem sixteen_dvd_sum_sq {x : Fin 24 → ℤ} (hx : x ∈ leechIntegral) : 16 ∣ ∑ i, x i ^ 2 := by
   obtain ⟨m, h₁, h₂, h₃⟩ := hx
   choose u hu using h₁
@@ -216,8 +235,8 @@ theorem sixteen_dvd_sum_sq {x : Fin 24 → ℤ} (hx : x ∈ leechIntegral) : 16 
   obtain ⟨b, hb⟩ := hQ
   exact ⟨a * m - m ^ 2 + b, by linear_combination hsq + 2 * m * ha + 4 * hb⟩
 
-/-- **No short vectors in `√8 Λ₂₄`.** Every nonzero vector `x` of `leechIntegral` has squared
-Euclidean norm `∑ᵢ xᵢ² ≥ 32`. -/
+/-- **No short vectors in $\sqrt 8\, \Lambda_{24}$.** Every nonzero vector $x$ of `leechIntegral`
+has $\sum_i x_i^2 \ge 32$. -/
 theorem thirtyTwo_le_sum_sq {x : Fin 24 → ℤ} (hx : x ∈ leechIntegral) (hx0 : x ≠ 0) :
     32 ≤ ∑ i, x i ^ 2 := by
   have h16 := sixteen_dvd_sum_sq hx
@@ -274,8 +293,8 @@ theorem thirtyTwo_le_sum_sq {x : Fin 24 → ℤ} (hx : x ∈ leechIntegral) (hx0
         _ ≤ ∑ i, x i ^ 2 := Finset.sum_le_sum fun i _ => hodd i
     omega
 
-/-- **Inner products in `√8 Λ₂₄`.** For vectors `x, y` of `leechIntegral`, the dot product
-`∑ᵢ xᵢ yᵢ` is divisible by `8`. -/
+/-- **Inner products in $\sqrt 8\, \Lambda_{24}$.** For all vectors $x, y$ of `leechIntegral`, $8$
+divides $\sum_i x_i y_i$. -/
 theorem eight_dvd_sum_mul {x y : Fin 24 → ℤ} (hx : x ∈ leechIntegral) (hy : y ∈ leechIntegral) :
     8 ∣ ∑ i, x i * y i := by
   have h₁ := sixteen_dvd_sum_sq hx
@@ -288,11 +307,11 @@ theorem eight_dvd_sum_mul {x y : Fin 24 → ℤ} (hx : x ∈ leechIntegral) (hy 
 
 /-! ### An explicit basis -/
 
-/-- **Basis matrix of `√8 Λ₂₄`.** The upper triangular integer matrix whose rows are
-`(1, …, 1, -3)`; for `1 ≤ j ≤ 11`, twice row `j` of the Golay generator matrix
-(`MathlibExt.Combinatorics.Coding.GolayCode.generatorMatrix`) read as a `0`/`1` vector; for
-`12 ≤ k ≤ 22`, `4 (eₖ + e₂₃)`; and `8 e₂₃`. Its diagonal is `1`, eleven `2`s, eleven `4`s and
-`8`. -/
+/-- **Basis matrix of $\sqrt 8\, \Lambda_{24}$.** The $24 \times 24$ integer matrix whose row $0$ is
+$(1, \dots, 1, -3)$, whose row $k$ for $1 \le k \le 11$ is twice row $k$ of the Golay generator
+matrix (`MathlibExt.Combinatorics.Coding.GolayCode.generatorMatrix`) read as a vector with entries
+$0$ and $1$, whose row $k$ for $12 \le k \le 22$ is $4(e_k + e_{23})$, and whose row $23$ is
+$8 e_{23}$, where $e_0, \dots, e_{23}$ is the standard basis of $\mathbb{Z}^{24}$. -/
 def basisMatrix : Matrix (Fin 24) (Fin 24) ℤ := !![
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -3;
     0, 2, 0, 2, 0, 2, 2, 2, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2;
@@ -415,7 +434,8 @@ private lemma basisMatrix_golayPart :
 private lemma basisMatrix_sum : ∀ k : Fin 24, 8 ∣ ∑ i, basisRow k i - 4 * rowParity k := by
   decide +kernel
 
-/-- **The rows of `basisMatrix` lie in `√8 Λ₂₄`.** -/
+/-- **The rows of `basisMatrix` lie in $\sqrt 8\, \Lambda_{24}$.** For every
+$k \in \{0, \dots, 23\}$, row $k$ of `basisMatrix` lies in `leechIntegral`. -/
 theorem basisMatrix_mem (k : Fin 24) : basisMatrix k ∈ leechIntegral := by
   refine ⟨rowParity k, basisMatrix_parity k, ?_, basisMatrix_sum k⟩
   have e : golayPart (rowParity k) (basisMatrix k) = rowGolay k := funext (basisMatrix_golayPart k)
@@ -424,19 +444,21 @@ theorem basisMatrix_mem (k : Fin 24) : basisMatrix k ∈ leechIntegral := by
   · exact Submodule.subset_span ⟨_, rfl⟩
   · exact zero_mem _
 
-/-- **`basisMatrix` is upper triangular.** -/
+/-- **`basisMatrix` is upper triangular.** The entry of `basisMatrix` in row $k$ and column $i$ is
+$0$ whenever $i < k$. -/
 theorem basisMatrix_isUpperTriangular : basisMatrix.IsUpperTriangular := by
   have h : ∀ i j : Fin 24, j < i → basisRow i j - 0 = 0 := by decide +kernel
   exact fun i j hij => by simpa [basisRow] using h i j hij
 
-/-- **Determinant of `basisMatrix`.** `det basisMatrix = 2³⁶ = 8¹²`. -/
+/-- **Determinant of `basisMatrix`.** The integer matrix `basisMatrix` has determinant
+$2^{36} = 8^{12}$. -/
 theorem det_basisMatrix : basisMatrix.det = 2 ^ 36 := by
   rw [Matrix.det_of_isUpperTriangular basisMatrix_isUpperTriangular]
   have h : ∏ i, basisRow i i = 2 ^ 36 := by decide +kernel
   exact h
 
-/-- **The rows of `basisMatrix` span `√8 Λ₂₄`.** The `ℤ`-span of the rows of `basisMatrix` is
-`leechIntegral`. -/
+/-- **The rows of `basisMatrix` span $\sqrt 8\, \Lambda_{24}$.** The $\mathbb{Z}$-span of the rows
+of `basisMatrix` is `leechIntegral`. -/
 theorem span_basisMatrix : Submodule.span ℤ (Set.range basisMatrix) = leechIntegral := by
   refine le_antisymm (Submodule.span_le.2 (Set.range_subset_iff.2 basisMatrix_mem)) fun y hy => ?_
   have hdiv (k : Fin 24) : 8 ∣ (y ᵥ* basisMatrixᵀ) k := by
@@ -458,8 +480,8 @@ theorem span_basisMatrix : Submodule.span ℤ (Set.range basisMatrix) = leechInt
 
 /-! ### The Leech lattice in `ℝ²⁴` -/
 
-/-- **Scaling into `ℝ²⁴`.** The `ℤ`-linear map `ℤ²⁴ → EuclideanSpace ℝ (Fin 24)`,
-`x ↦ x / √8`. -/
+/-- **Scaling into $\mathbb{R}^{24}$.** The $\mathbb{Z}$-linear map from $\mathbb{Z}^{24}$ to the
+Euclidean space $\mathbb{R}^{24}$ given by $x \mapsto x / \sqrt 8$. -/
 def scaleMap : (Fin 24 → ℤ) →ₗ[ℤ] EuclideanSpace ℝ (Fin 24) where
   toFun x := WithLp.toLp 2 fun i => (x i : ℝ) / √8
   map_add' x y := by
@@ -469,26 +491,32 @@ def scaleMap : (Fin 24 → ℤ) →ₗ[ℤ] EuclideanSpace ℝ (Fin 24) where
     ext i
     simp [mul_div_assoc]
 
-/-- Coordinate `i` of `scaleMap x` is `xᵢ / √8`. -/
+/-- For $x \in \mathbb{Z}^{24}$ and $i \in \{0, \dots, 23\}$, coordinate $i$ of `scaleMap x` is
+$x_i / \sqrt 8$. -/
 lemma scaleMap_apply (x : Fin 24 → ℤ) (i : Fin 24) : scaleMap x i = (x i : ℝ) / √8 := rfl
 
-/-- The squared norm of `scaleMap x` is `(∑ᵢ xᵢ²) / 8`. -/
+/-- For $x \in \mathbb{Z}^{24}$, the vector $x / \sqrt 8$ (`scaleMap x`) of the Euclidean space
+$\mathbb{R}^{24}$ has $\lVert x / \sqrt 8 \rVert^2 = \frac18 \sum_i x_i^2$. -/
 lemma norm_sq_scaleMap (x : Fin 24 → ℤ) : ‖scaleMap x‖ ^ 2 = ((∑ i, x i ^ 2 : ℤ) : ℝ) / 8 := by
   rw [EuclideanSpace.real_norm_sq_eq]
   simp only [scaleMap_apply, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 8), ← Finset.sum_div]
   push_cast
   rfl
 
-/-- **The Leech lattice `Λ₂₄`.** The `ℤ`-submodule of `EuclideanSpace ℝ (Fin 24)` of vectors
-`x / √8` with `x ∈ leechIntegral`, that is, with `x ∈ ℤ²⁴` satisfying the Conway–Sloane conditions
-for some parity `m`. With this scaling its minimal squared norm is `4` and its covolume is `1`.
-Source: Conway–Sloane, *Sphere Packings, Lattices and Groups*, Ch. 4, §11. It is built on the
-cyclic Golay code `golayCode`, so it is the image of Conway–Sloane's lattice in MOG coordinates
-under a permutation of coordinates. -/
+/-- **The Leech lattice $\Lambda_{24}$.** The $\mathbb{Z}$-submodule $\{x / \sqrt 8 : x \in L\}$ of
+the Euclidean space $\mathbb{R}^{24}$, where $L$ (`leechIntegral`) is the set of
+$x \in \mathbb{Z}^{24}$ such that, for some $m \in \mathbb{Z}$: $x_i \equiv m \pmod 2$ for every
+$i$, the word whose coordinate $i$ is $(x_i - m)/2$ reduced modulo $2$ lies in the extended binary
+Golay code $\mathcal{G}_{24}$ (`golayCode`), and $\sum_i x_i \equiv 4m \pmod 8$.
+
+Source: J. H. Conway and N. J. A. Sloane, *Sphere Packings, Lattices and Groups*, 3rd ed., Springer,
+1999, Ch. 4, §11, which uses the Golay code in its own (MOG) coordinates; here the code is
+`golayCode`. -/
 def leechLattice : Submodule ℤ (EuclideanSpace ℝ (Fin 24)) :=
   leechIntegral.map scaleMap
 
-/-- **`Λ₂₄` is even.** Every vector of the Leech lattice has squared norm an even integer. -/
+/-- **$\Lambda_{24}$ is even.** For every vector $v$ of the Leech lattice $\Lambda_{24}$
+(`leechLattice`), $\lVert v \rVert^2 = 2n$ for some integer $n$. -/
 theorem even_norm_sq {v : EuclideanSpace ℝ (Fin 24)} (hv : v ∈ leechLattice) :
     ∃ n : ℤ, ‖v‖ ^ 2 = 2 * n := by
   obtain ⟨x, hx, rfl⟩ := hv
@@ -498,8 +526,8 @@ theorem even_norm_sq {v : EuclideanSpace ℝ (Fin 24)} (hv : v ∈ leechLattice)
   push_cast
   ring
 
-/-- **`Λ₂₄` has no roots.** Every nonzero vector of the Leech lattice has squared norm at
-least `4`. -/
+/-- **$\Lambda_{24}$ has no roots.** Every nonzero vector $v$ of the Leech lattice $\Lambda_{24}$
+(`leechLattice`) has $\lVert v \rVert^2 \ge 4$. -/
 theorem four_le_norm_sq {v : EuclideanSpace ℝ (Fin 24)} (hv : v ∈ leechLattice) (hv0 : v ≠ 0) :
     4 ≤ ‖v‖ ^ 2 := by
   obtain ⟨x, hx, rfl⟩ := hv
@@ -509,21 +537,23 @@ theorem four_le_norm_sq {v : EuclideanSpace ℝ (Fin 24)} (hv : v ∈ leechLatti
   have : (32 : ℝ) ≤ ((∑ i, x i ^ 2 : ℤ) : ℝ) := by exact_mod_cast h
   linarith
 
-/-- **Minimal distance in `Λ₂₄`.** Every nonzero vector of the Leech lattice has norm at
-least `2`. -/
+/-- **Minimal distance in $\Lambda_{24}$.** Every nonzero vector $v$ of the Leech lattice
+$\Lambda_{24}$ (`leechLattice`) has $\lVert v \rVert \ge 2$. -/
 theorem two_le_norm {v : EuclideanSpace ℝ (Fin 24)} (hv : v ∈ leechLattice) (hv0 : v ≠ 0) :
     2 ≤ ‖v‖ := by
   have h := four_le_norm_sq hv hv0
   nlinarith [norm_nonneg v]
 
-/-- The images in `ℝ²⁴` of the rows of `basisMatrix`, divided by `√8`. -/
+/-- For $k \in \{0, \dots, 23\}$, the vector $b_k / \sqrt 8$ of the Euclidean space
+$\mathbb{R}^{24}$, where $b_k$ is row $k$ of `basisMatrix`. -/
 def basisVec (k : Fin 24) : EuclideanSpace ℝ (Fin 24) := scaleMap (basisMatrix k)
 
 private lemma sqrt_eight_pow : (√8 : ℝ) ^ 24 = 2 ^ 36 := by
   rw [show (24 : ℕ) = 2 * 12 by rfl, pow_mul, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 8)]
   norm_num
 
-/-- The vectors `basisVec` have determinant `1` in the standard basis of `ℝ²⁴`. -/
+/-- The $24$ vectors $b_k / \sqrt 8$ (`basisVec k`), where $b_k$ is row $k$ of `basisMatrix`, have
+determinant $1$ with respect to the standard basis of $\mathbb{R}^{24}$. -/
 lemma det_basisVec :
     (EuclideanSpace.basisFun (Fin 24) ℝ).toBasis.det basisVec = 1 := by
   rw [Module.Basis.det_apply]
@@ -538,22 +568,26 @@ lemma det_basisVec :
   push_cast
   norm_num
 
-/-- The vectors `basisVec` form a basis of `ℝ²⁴`. -/
+/-- The $24$ vectors $b_k / \sqrt 8$ (`basisVec k`), where $b_k$ is row $k$ of `basisMatrix`, are
+linearly independent over $\mathbb{R}$ and span $\mathbb{R}^{24}$. -/
 lemma basisVec_isBasis :
     LinearIndependent ℝ basisVec ∧ Submodule.span ℝ (Set.range basisVec) = ⊤ := by
   rw [Module.Basis.is_basis_iff_det (EuclideanSpace.basisFun (Fin 24) ℝ).toBasis, det_basisVec]
   exact isUnit_one
 
-/-- **A real basis from `Λ₂₄`.** The basis of `EuclideanSpace ℝ (Fin 24)` whose vectors are the
-rows of `basisMatrix` divided by `√8`. -/
+/-- **A real basis from $\Lambda_{24}$.** The basis of the Euclidean space $\mathbb{R}^{24}$ over
+$\mathbb{R}$ whose vector $k$ is $b_k / \sqrt 8$, where $b_k$ is row $k$ of `basisMatrix`. -/
 def realBasis : Basis (Fin 24) ℝ (EuclideanSpace ℝ (Fin 24)) :=
   Basis.mk basisVec_isBasis.1 basisVec_isBasis.2.ge
 
-/-- Vector `k` of `realBasis` is row `k` of `basisMatrix` divided by `√8`. -/
+/-- For $k \in \{0, \dots, 23\}$, vector $k$ of `realBasis` is $b_k / \sqrt 8$, where $b_k$ is row
+$k$ of `basisMatrix`. -/
 lemma realBasis_apply (k : Fin 24) : realBasis k = scaleMap (basisMatrix k) := by
   simp [realBasis, basisVec]
 
-/-- **`Λ₂₄` is the `ℤ`-span of `realBasis`.** -/
+/-- **$\Lambda_{24}$ is the $\mathbb{Z}$-span of `realBasis`.** The Leech lattice $\Lambda_{24}$
+(`leechLattice`) is the $\mathbb{Z}$-span of the vectors $b_k / \sqrt 8$, $k \in \{0, \dots, 23\}$,
+where $b_k$ is row $k$ of `basisMatrix`. -/
 theorem leechLattice_eq_span : leechLattice = Submodule.span ℤ (Set.range realBasis) := by
   rw [leechLattice, ← span_basisMatrix, Submodule.map_span]
   congr 1
@@ -565,29 +599,33 @@ theorem leechLattice_eq_span : leechLattice = Submodule.span ℤ (Set.range real
   · rintro ⟨k, rfl⟩
     exact ⟨_, ⟨k, rfl⟩, rfl⟩
 
-/-- **`Λ₂₄` is discrete.** -/
+/-- **$\Lambda_{24}$ is discrete.** The Leech lattice $\Lambda_{24}$ (`leechLattice`) is discrete in
+the Euclidean space $\mathbb{R}^{24}$. -/
 instance instDiscreteTopologyLeechLattice : DiscreteTopology leechLattice := by
   rw [leechLattice_eq_span]
   infer_instance
 
-/-- **`Λ₂₄` is a full-rank lattice.** The Leech lattice spans `ℝ²⁴` over `ℝ`. -/
+/-- **$\Lambda_{24}$ is a full-rank lattice.** The Leech lattice $\Lambda_{24}$ (`leechLattice`)
+spans the Euclidean space $\mathbb{R}^{24}$ over $\mathbb{R}$. -/
 instance instIsZLatticeLeechLattice : IsZLattice ℝ leechLattice where
   span_top := by
     rw [leechLattice_eq_span]
     exact ZSpan.span_top realBasis
 
-/-- **A `ℤ`-basis of `Λ₂₄`.** The vectors of `realBasis`, the rows of `basisMatrix` divided by
-`√8`, form a `ℤ`-basis of the Leech lattice. -/
+/-- **A $\mathbb{Z}$-basis of $\Lambda_{24}$.** The $\mathbb{Z}$-basis of the Leech lattice
+$\Lambda_{24}$ (`leechLattice`) whose vector $k$ is $b_k / \sqrt 8$, where $b_k$ is row $k$ of
+`basisMatrix`. -/
 def leechBasis : Basis (Fin 24) ℤ leechLattice :=
   (realBasis.restrictScalars ℤ).map (LinearEquiv.ofEq _ _ leechLattice_eq_span.symm)
 
-/-- Vector `k` of `leechBasis` is row `k` of `basisMatrix` divided by `√8`. -/
+/-- For $k \in \{0, \dots, 23\}$, vector $k$ of `leechBasis`, as a vector of $\mathbb{R}^{24}$, is
+$b_k / \sqrt 8$, where $b_k$ is row $k$ of `basisMatrix`. -/
 lemma leechBasis_apply (k : Fin 24) : (leechBasis k : EuclideanSpace ℝ (Fin 24)) =
     scaleMap (basisMatrix k) := by
   simp [leechBasis, Module.Basis.restrictScalars_apply, realBasis_apply]
 
-/-- **Covolume of `Λ₂₄`.** The covolume of the Leech lattice, the volume of a fundamental
-domain, is `1`. -/
+/-- **Covolume of $\Lambda_{24}$.** The Leech lattice $\Lambda_{24}$ (`leechLattice`) has covolume
+$1$ for Lebesgue measure on the Euclidean space $\mathbb{R}^{24}$. -/
 theorem covolume_leechLattice : ZLattice.covolume leechLattice = 1 := by
   rw [ZLattice.covolume_eq_det_mul_measureReal leechLattice volume leechBasis
     (EuclideanSpace.basisFun (Fin 24) ℝ).toBasis]

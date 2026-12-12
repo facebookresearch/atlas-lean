@@ -41,14 +41,18 @@ open MeasureTheory Metric
 
 namespace MathlibExt.Geometry.SpherePacking.Leech
 
-/-- **The Leech lattice packing.** The periodic packing of `ℝ²⁴` whose centers and lattice of
-periods are the Leech lattice `Λ₂₄` and whose separation is `2`, the minimal length of a nonzero
-vector of `Λ₂₄` (`two_le_norm`; minimal norm `4` in Conway and Sloane's convention). -/
+/-- **The Leech lattice packing.** The periodic packing in $\mathbb{R}^{24}$ whose set of centers
+and lattice of periods are the Leech lattice $\Lambda_{24}$ (`leechLattice`) and whose separation is
+$2$, a lower bound on the norms of the nonzero vectors of $\Lambda_{24}$ (`two_le_norm`). -/
 def leechLatticePacking : PeriodicPacking 24 :=
   latticePacking leechLattice two_pos fun _ hv hv0 ↦ two_le_norm hv hv0
 
-/-- **Density of the Leech lattice packing.** The packing of `ℝ²⁴` by open unit balls centered at
-the points of the Leech lattice has density `π¹²/12!`. Source: Conway–Sloane, Ch. 1, §2.5. -/
+/-- **Density of the Leech lattice packing.** The periodic packing of $\mathbb{R}^{24}$ by the open
+unit balls centered at the points of the Leech lattice $\Lambda_{24}$ (`leechLatticePacking`) has
+upper density $\pi^{12} / 12!$.
+
+Source: J. H. Conway and N. J. A. Sloane, *Sphere Packings, Lattices and Groups*, 3rd ed., Springer,
+1999, Ch. 1, §2.5. -/
 theorem upperDensity_leechLatticePacking :
     leechLatticePacking.upperDensity =
       ENNReal.ofReal (Real.pi ^ 12 / (Nat.factorial 12 : ℝ)) := by
@@ -56,8 +60,8 @@ theorem upperDensity_leechLatticePacking :
     covolume_leechLattice, ENNReal.ofReal_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
     volume_ball_one]
 
-/-- **Lower bound in dimension 24.** The sphere-packing constant `euclideanPackingDensity 24` is
-at least `π¹²/12!`. -/
+/-- **Lower bound in dimension 24.** The sphere-packing constant of $\mathbb{R}^{24}$
+(`euclideanPackingDensity 24`) is at least $\pi^{12} / 12!$. -/
 theorem ofReal_le_euclideanPackingDensity_twentyFour :
     ENNReal.ofReal (Real.pi ^ 12 / (Nat.factorial 12 : ℝ)) ≤ euclideanPackingDensity 24 :=
   upperDensity_leechLatticePacking ▸
