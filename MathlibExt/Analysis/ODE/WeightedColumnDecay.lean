@@ -165,7 +165,8 @@ theorem exists_chain_weights {m : ℕ} {c : Fin (m + 1) → ℝ} (hc : ∀ j, 0 
     refine Fin.cases (sub_neg.mpr hsmall) (fun i => ?_) j
     exact mul_neg_of_pos_of_neg (mul_pos hh (pow_pos hq _)) (sub_neg.mpr hqM)
   let k := Finset.univ.sup' Finset.univ_nonempty (fun j => B j / w j)
-  refine ⟨w, hw, k, (Finset.sup'_lt_iff _).mpr (fun i _ => div_neg_of_neg_of_pos (hB i) (hw₀ i)), ?_⟩
+  refine ⟨w, hw, k, (Finset.sup'_lt_iff _).mpr
+    (fun i _ => div_neg_of_neg_of_pos (hB i) (hw₀ i)), ?_⟩
   intro Q hQ hsum hstep j
   have hratio : B j ≤ k * w j := (div_le_iff₀ (hw₀ j)).mp
     (Finset.le_sup' (fun i => B i / w i) (Finset.mem_univ j))
