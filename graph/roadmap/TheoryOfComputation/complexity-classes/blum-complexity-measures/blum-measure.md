@@ -8,3 +8,4 @@ $\Phi_c(n) = m$ between $c$, $n$ and $m$ is decidable.
 ## Sources
 
 - M. Blum, "A machine-independent theory of the complexity of recursive functions", *Journal of the ACM* 14 (1967), 322–336, Definition 1.
+  The cost structure and its two conditions are defined here for the chosen program encoding.
