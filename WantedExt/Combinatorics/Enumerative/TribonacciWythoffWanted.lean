@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.TribonacciWordDigits
 public import MathlibExt.Combinatorics.Enumerative.TrithoffPrecolumns
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
+public import MathlibExt.Combinatorics.Enumerative.TrithoffColumnGaps
 public import MathlibExt.Combinatorics.InfiniteWord.Tribonacci
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.Combinatorics.Enumerative.ExtraTribFiniteInversion
@@ -168,28 +169,6 @@ public theorem_wanted trithoff_wall_seed_preseed (R : ℕ → List ℕ)
       if m ≠ 0 ∧ InfiniteWord.tribonacciWord (m - 1) = .a then 2 else 1) ∧
     (preseed 0 = 0 ∧ Monotone preseed ∧ ∀ m : ℕ, {r | preseed r = m}.ncard =
       if m ≠ 0 ∧ InfiniteWord.tribonacciWord (m - 1) ≠ .c then 3 else 2)
-
-/-- **Gaps in the first column of the Trithoff array.** Let $f_1 < f_2 < \cdots$ be the positive
-integers whose Tribonacci representation ends in the digit $1$ (OEIS A003265, the first column
-of the Trithoff array). For every $j \ge 1$ the difference $f_{j+1} - f_j$ is $2$ or $3$, and
-$f_{j+1} - f_j = 3$ exactly when $j = p_a(k) + p_b(k)$ for some $k \ge 1$, where $p_a(k)$ and
-$p_b(k)$ are the positions, counted from $1$, of the $k$-th occurrences of the letters $a$ and
-$b$ in the infinite Tribonacci word.
-
-The paper identifies these sums $p_a(k) + p_b(k)$, that is A003144 + A003145, with A305373.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 11 (`jis-2025-25.5.4-prop-11`). -/
-public theorem_wanted trithoff_first_column_sub (i : ℕ) :
-    (Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) (i + 1) =
-        Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) i + 2 ∨
-      Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) (i + 1) =
-          Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) i + 3) ∧
-    (Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) (i + 1) =
-        Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) i + 3 ↔
-      ∃ k, i + 1 = (Nat.nth (fun m => InfiniteWord.tribonacciWord m = .a) k + 1) +
-        (Nat.nth (fun m => InfiniteWord.tribonacciWord m = .b) k + 1))
 
 /-! ## ExtraTribs -/
 
