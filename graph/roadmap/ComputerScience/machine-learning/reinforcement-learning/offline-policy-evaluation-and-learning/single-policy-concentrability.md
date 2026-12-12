@@ -10,20 +10,20 @@ $$
 
 for the chain started from $s_0 \sim \rho$ and following $\pi$.
 
-**Definition (Rashidinejad, Zhu, Ma, Jiao and Russell, Definition 1).** The single-policy concentrability coefficient is
+**Definition.** The single-policy concentrability coefficient is
 
 $$
 C^\pi=\max_{(s,a)\in S\times A}\frac{d^\pi(s,a)}{\mu(s,a)}\in[0,+\infty],
 $$
 
-where a ratio with $\mu(s,a)=0$ is $0$ when $d^\pi(s,a)=0$ and $+\infty$ otherwise. Equivalently, $C^\pi$ is the smallest $C \in [0, +\infty]$ with $d^\pi(s,a)/\mu(s,a)\le C$ for all $s \in S$ and $a \in A$.
+where a ratio with $\mu(s,a)=0$ is $0$ when $d^\pi(s,a)=0$ and $+\infty$ otherwise; the source leaves pairs with $\mu(s,a)=0$ open, so these conventions are this definition's. Equivalently, $C^\pi$ is the smallest $C \in [0, +\infty]$ with $d^\pi(s,a)/\mu(s,a)\le C$ for all $s \in S$ and $a \in A$.
 
 ## Remarks
 
 The source's claims beyond the statement above.
 
 - The source introduces $C^\pi$ as "the smallest constant that satisfies $\frac{d^\pi(s,a)}{\mu(s,a)} \le C^\pi$, $\forall s\in S, a\in A$" (Definition 1), and continues: "For a stationary deterministic optimal policy, $C^\star := C^{\pi^\star}$ is the 'best' concentrability coefficient definition which is often much smaller than the widely-used uniform concentrability coefficient $C := \max_\pi C^\pi$ which takes the maximum over all policies $\pi$. A small $C^\pi$ implies that data distribution covers $(s, a)$ pairs visited by policy $\pi$, whereas a small $C$ requires the coverage of $(s, a)$ visited by all policies" (§2.3).
-- "The case with $C^\star = 1$ recovers the setting with expert data" (§1). For any such $\pi$, [$C^\pi = 1$ exactly when $\mu = d^\pi$](single-policy-concentrability-eq-one-iff.md); [a finite $C$ bounds $C^\pi$ exactly when $d^\pi \le C\mu$ pointwise](single-policy-concentrability-le-iff.md); and [$C^\pi$ is finite exactly when every pair with $\mu(s,a)=0$ has $d^\pi(s,a)=0$](single-policy-concentrability-lt-top-iff.md).
+- "The case with $C^\star = 1$ recovers the setting with expert data" (§1). For every stationary deterministic $\pi$, [$C^\pi = 1$ exactly when $\mu = d^\pi$](single-policy-concentrability-eq-one-iff.md); [a finite $C$ bounds $C^\pi$ exactly when $d^\pi \le C\mu$ pointwise](single-policy-concentrability-le-iff.md); and [$C^\pi$ is finite exactly when every pair with $\mu(s,a)=0$ has $d^\pi(s,a)=0$](single-policy-concentrability-lt-top-iff.md).
 - At the normalized discounted occupancy of a deterministic policy from a fixed initial state, the coefficient $C^\pi$ bounds the Bellman-consistent distribution-shift coefficient: [single-policy concentrability bounds the Bellman-consistent coefficient at the occupancy](bellman-consistent-distribution-shift-oc.md).
 
 ## Related topics
