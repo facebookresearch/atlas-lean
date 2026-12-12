@@ -32,6 +32,8 @@ The negative real root solves the field equations; a wrong wavenumber does not.
 - Feynman, Leighton and Sands, *The Feynman Lectures on Physics*, Vol. II, §§7-3 and 32-6–7.
 -/
 
+@[expose] public section
+
 open PhyslibExt.Electromagnetism.FreeElectronPlasma Complex
 
 /-! ## A. Nonzero transverse fields and boundary cases -/
@@ -66,9 +68,8 @@ example : ¬ TransverseSolution gas light 5 1 pol := by
   norm_num [light]
 
 example (k : ℂ) : TransverseSolution gas light 3 k pol ↔ k = 0 := by
-  rw [transverseSolution_iff gas light (by norm_num) _ pol_ne,
-    propagating_roots gas light (ν := 3) (by rw [plasma]) k, plasma]
-  norm_num
+  rw [transverseSolution_iff gas light (by norm_num) _ pol_ne]
+  simpa [plasma] using propagating_roots gas light (ν := 3) (by rw [plasma]) k
 
 example : wave 2 (-I) 1 0 1 = Real.exp (-1) := by
   simpa [wave] using imaginary_wave 2 (-1) 1 0 1
