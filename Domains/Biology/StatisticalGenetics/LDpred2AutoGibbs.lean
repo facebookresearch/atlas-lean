@@ -69,7 +69,8 @@ theorem original_slabVariance (M : ℕ) (p h² S : ℝ≥0) :
 /-- For `M` markers, marginal summaries `b`, current standardized effects `β`, and the LD
 correlation matrix `R`, the single-marker residual is `bⱼ - ∑_{k ≠ j} βₖ Rₖⱼ`.
 The expression also makes sense for arbitrary real matrices.
-Sources: Privé, Arbel and Vilhjálmsson (2020), §3.5, eq. (5), doi:10.1093/bioinformatics/btaa1029. -/
+Sources: Privé, Arbel and Vilhjálmsson (2020), §3.5, eq. (5),
+doi:10.1093/bioinformatics/btaa1029. -/
 noncomputable def residual {M : ℕ} (R : Matrix (Fin M) (Fin M) ℝ) (b β : Fin M → ℝ)
     (j : Fin M) : ℝ := b j - ∑ k ∈ Finset.univ.erase j, β k * R k j
 
@@ -95,7 +96,8 @@ theorem coordinateLaw_probability {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (a v 
 weighting the prior by the likelihood `φ(z; θ,v)` gives the marginal density at `z` times the
 coordinate update as measures. Thus the update normalizes Bayes' rule on *all* measurable sets,
 including the atom at zero, rather than just completing the square on the slab.
-Sources: derived from Privé et al. (2020), §3.5, eqs. (6)–(7), doi:10.1093/bioinformatics/btaa1029. -/
+Sources: derived from Privé et al. (2020), §3.5, eqs. (6)–(7),
+doi:10.1093/bioinformatics/btaa1029. -/
 theorem coordinateLaw_bayes {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) {a v : ℝ≥0}
     (ha : a ≠ 0) (hv : v ≠ 0) (z : ℝ) :
     (SpikeSlab.mixture p 0 (gaussianReal 0 a)).withDensity (fun θ => gaussianPDF θ v z) =
@@ -127,13 +129,14 @@ noncomputable def siteUpdate {M : ℕ} (R : Matrix (Fin M) (Fin M) ℝ) (b β : 
 /-- If `0 ≤ p ≤ 1`, the prior slab variance `a` and noise variance `v` are positive, and `z` is
 real, the probability of a nonzero effect under the update equals the Gaussian inclusion weight;
 the continuous posterior slab contributes no atom at zero.
-Sources: derived from Privé et al. (2020), §3.5, eqs. (6)–(7), doi:10.1093/bioinformatics/btaa1029. -/
+Sources: derived from Privé et al. (2020), §3.5, eqs. (6)–(7),
+doi:10.1093/bioinformatics/btaa1029. -/
 theorem coordinateLaw_nonzero {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) {a v : ℝ≥0}
     (ha : a ≠ 0) (hv : v ≠ 0) (z : ℝ) :
     (coordinateLaw p a v z).real ({0}ᶜ : Set ℝ) = SpikeSlab.inclusion p a v z := by
   letI : NullSingletonClass (gaussianReal (normalPostMean 0 a v z) (normalPostVar a v)) :=
     nullSingletonClass_gaussianReal (normalPostVar_ne_zero ha hv)
-  simp [Measure.real, coordinateLaw, SpikeSlab.mixture, Measure.smul_apply,
+  simp [Measure.real, coordinateLaw, SpikeSlab.mixture, smul_apply,
     measure_compl (measurableSet_singleton (0 : ℝ)), ENNReal.toReal_ofReal
       (SpikeSlab.inclusion_mem_Icc hp hp' a v z).1]
 
@@ -221,7 +224,8 @@ the product of the centered Gaussian densities of the drawn allele effects `β�
 variances `σ² (Sⱼ²)^α`. Repetitions contribute separate factors. This defines the conditional
 optimization problem, not a claim that a fit is unique. Positive `S` and `old` are encoded in the
 inputs; with no active index the empty product equals one.
-Sources: Privé et al. (2023), Methods, paragraph following eq. (2), doi:10.1016/j.ajhg.2023.10.010. -/
+Sources: Privé et al. (2023), Methods, paragraph following eq. (2),
+doi:10.1016/j.ajhg.2023.10.010. -/
 noncomputable def IsArchitectureFit {M : ℕ} (β : Fin M → ℝ) (S : Fin M → {s : ℝ≥0 // 0 < s})
     (old : {s : ℝ≥0 // 0 < s}) (draw : {j // β j ≠ 0} → {j // β j ≠ 0})
     (fit : ℝ × ℝ≥0) : Prop :=

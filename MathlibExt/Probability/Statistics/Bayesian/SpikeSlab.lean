@@ -42,7 +42,7 @@ theorem isProbabilityMeasure_mixture {α : Type*} [MeasurableSpace α] {p : ℝ}
     (ν : Measure α) [IsProbabilityMeasure ν] (hp : 0 ≤ p) (hp' : p ≤ 1) :
     IsProbabilityMeasure (mixture p s ν) := by
   constructor
-  simp only [mixture, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [mixture, add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add hp (sub_nonneg.mpr hp')]
   simp
 
@@ -70,6 +70,7 @@ theorem withDensity_mixture {α : Type*} [MeasurableSpace α] [MeasurableSinglet
   unfold mixture
   rw [withDensity_add_measure, withDensity_smul_measure, withDensity_smul_measure,
     dirac_withDensity, hslab, hspike, smul_add]
+  dsimp [d] at hs hz
   simp only [smul_smul, ← ENNReal.ofReal_mul hp, ← ENNReal.ofReal_mul (sub_nonneg.mpr hp'),
     ← ENNReal.ofReal_mul hd.le, hs, hz]
 
@@ -85,7 +86,8 @@ noncomputable def inclusion (p : ℝ) (a v : ℝ≥0) (z : ℝ) : ℝ :=
 
 /-- For `0 ≤ p ≤ 1`, any nonnegative slab and noise variances and any real observation `z`,
 the density-ratio inclusion weight lies in `[0,1]`, even with totalized division.
-Sources: derived here from Privé et al. (2020), §3.5, eq. (6), doi:10.1093/bioinformatics/btaa1029. -/
+Sources: derived here from Privé et al. (2020), §3.5, eq. (6),
+doi:10.1093/bioinformatics/btaa1029. -/
 theorem inclusion_mem_Icc {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (a v : ℝ≥0) (z : ℝ) :
     inclusion p a v z ∈ Set.Icc (0 : ℝ) 1 := by
   have h₁ := mul_nonneg hp (gaussianPDFReal_nonneg 0 (a + v) z)
@@ -123,6 +125,5 @@ theorem inclusion_eq_inv_one_add_odds {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) (a 
     add_pos_of_pos_of_nonneg (mul_pos hp hφ) (mul_nonneg (sub_nonneg.mpr hp') hψ.le)
   rw [eq_comm, inv_eq_iff_eq_inv, inv_div]
   field_simp
-  <;> ring
 
 end ProbabilityTheory.SpikeSlab

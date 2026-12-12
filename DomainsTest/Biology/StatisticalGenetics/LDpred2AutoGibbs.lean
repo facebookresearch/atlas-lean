@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.StatisticalGenetics.LDpred2AutoGibbs
-import Mathlib.Data.Matrix.Notation
-import Mathlib.Tactic.FinCases
+import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-! # Tests: LD correction, the two scales of effects, and draws of the architecture statistics -/
 
