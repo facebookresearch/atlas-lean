@@ -28,4 +28,7 @@ An abelian sandpile on $\mathbb{Z}^3$ that starts from a periodic configuration 
 - [Local Halting Prediction](local-halting-prediction.md)
 - [Vertex prediction for periodic-plus-finite sandpiles on ℤ³ is undecidable](sandpile-vertex-prediction-is-undecidable.md)
 - [Global halting of periodic-plus-finite sandpiles on ℤ³ is undecidable](sandpile-global-halting-is-undecidable.md)
-- [Local halting of periodic-plus-finite sandpiles on ℤ³ is undecidable](sandpile-local-halting-is-undecidable.md)
+- [Local halting of periodic-plus-finite sandpiles on ℤ³ is undecidable](sandpile-local-halting-undecidable.md)
+- [Bomb lemma for sandpiles on ℤ³](sandpile-bomb-lemma.md)
+- [An odometer that is everywhere at least one is infinite](everywhere-toppling-odometer-is-infinite.md)
+- [A sandpile on ℤ³ that simulates a Turing machine over a bomb background](bomb-background-turing-machine-sandpile.md)
