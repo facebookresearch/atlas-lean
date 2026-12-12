@@ -1,5 +1,6 @@
 # Removable lines for holomorphic functions
 
+- [Reflection across real-analytic arcs and the unit circle](reflection-across-arcs-and-circles/README.md)
 - [Real axis](real-axis.md)
 - [Imaginary axis](imag-axis.md)
 - [Coordinate axes](coord-axes.md)
