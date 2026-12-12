@@ -8,11 +8,11 @@ For a [sandpile configuration on ℤ³](periodic-plus-finite-abelian-sandpiles-o
 
 ## Proof depends on
 
-None.
+- [Least action principle for sandpiles on ℤ³](least-action-principle-for-sandpiles-on-z3.md)
 
 ## Proof sketch
 
-By the least action principle (Lemma 8 of the source), if the odometer is finite it is the smallest nonnegative integer function $f$ with $S_0(v) + \nabla^2 f(v) < 6$ for every $v$, where $\nabla^2 f(v) = \sum_{w \sim v} (f(w) - f(v))$, and it satisfies this inequality itself; if no such $f$ exists, $N \equiv \infty$. If $N$ were finite with $N \ge 1$, then $f = N - 1 \ge 0$ would satisfy the same inequality, since the Laplacian of a constant is $0$, contradicting minimality.
+By the [least action principle](least-action-principle-for-sandpiles-on-z3.md), if the odometer is finite it is the smallest nonnegative integer function $f$ with $S_0(v) + \nabla^2 f(v) < 6$ for every $v$, where $\nabla^2 f(v) = \sum_{w \sim v} (f(w) - f(v))$, and it satisfies this inequality itself; if no such $f$ exists, $N \equiv \infty$. If $N$ were finite with $N \ge 1$, then $f = N - 1 \ge 0$ would satisfy the same inequality, since the Laplacian of a constant is $0$, contradicting minimality.
 
 ## Sources
 

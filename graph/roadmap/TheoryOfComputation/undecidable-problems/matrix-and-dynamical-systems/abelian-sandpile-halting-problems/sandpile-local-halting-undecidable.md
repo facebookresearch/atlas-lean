@@ -22,7 +22,7 @@ Given a machine and a tape, build the sandpile of the [bomb-background construct
 
 ## Remarks
 
-The source's claims beyond the statement above. After Theorem 4 the source notes that p+f vertex prediction and global halting are reducible to the halting problem, and asks: "Is p+f local halting reducible to the halting problem for Turing machines? A priori, we only know that it's reducible to $\Pi^0_2$ in the arithmetical hierarchy" (the open problem after Theorem 4).
+The source's claims beyond the statement above. After Theorem 4 the source writes: "A Turing machine can directly simulate the sandpile, and halt if the origin topples or if the sandpile globally halts, so p+f vertex and global halting problems are reducible to the halting problem for Turing machines." It then asks: "Is p+f local halting reducible to the halting problem for Turing machines? A priori, we only know that it's reducible to $\Pi^0_2$ in the arithmetical hierarchy" (the open problem after Theorem 4).
 
 ## Sources
 
