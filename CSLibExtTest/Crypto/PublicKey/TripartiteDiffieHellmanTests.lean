@@ -59,7 +59,11 @@ example : partyKey pairing (2 : ZMod 5) (B 3) (B 4) = Multiplicative.ofAdd 4 ∧
 
 -- The same key with the exponent product taken modulo `5`.
 example : partyKey pairing (2 : ZMod 5) (B 3) (B 4) = gpow (pairing g g) (4 : ZMod 5) := by
-  rw [keys_eq_of_card card_G]
+  rw [(keys_eq_of_card card_G pairing g g 2 3 4).1]
+  decide
+
+-- A party pairs the first point of the first broadcast with the second point of the second.
+example : partyKey pairing (1 : ZMod 5) (g, 1) (1, g) = Multiplicative.ofAdd 1 := by
   decide
 
 -- `e(1, 1)` generates the target group.
