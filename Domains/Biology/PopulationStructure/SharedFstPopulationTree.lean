@@ -172,8 +172,8 @@ private theorem withinCorrelation_eq (path : List DriftBranch) (p : I) (hp : het
   rw [variance_eq_sub (freqLp _), hm] at hv
   exact (div_eq_iff hp).2 hv
 
-local notation "firstFreq" => (fun z : I × I ↦ freq z.1)
-local notation "secondFreq" => (fun z : I × I ↦ freq z.2)
+local notation "firstFreq" => (fun z : I × I ↦ freq (Prod.fst z))
+local notation "secondFreq" => (fun z : I × I ↦ freq (Prod.snd z))
 
 private theorem coordinateLp (μ : Measure (I × I)) [IsFiniteMeasure μ] :
     MemLp firstFreq 2 μ ∧ MemLp secondFreq 2 μ :=
@@ -215,6 +215,7 @@ theorem betweenMismatch_eq (s l r : List DriftBranch) (J : Kernel I (I × I)) [I
   apply integral_congr_ae
   apply Filter.Eventually.of_forall
   intro m
+  change (∫ z, freq z.1 * (1 - freq z.2) + freq z.2 * (1 - freq z.1) ∂J m) = 2 * het m
   have ⟨hf, hg⟩ := coordinateLp (J m)
   have ⟨hmf, hmg⟩ := coordinateMeans l r J hl hr m
   have hx := hc m

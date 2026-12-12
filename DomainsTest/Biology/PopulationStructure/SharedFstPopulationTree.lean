@@ -15,6 +15,18 @@ import Domains.Biology.PopulationStructure.SharedFstPopulationTree
 open MeasureTheory ProbabilityTheory PopulationTree
 open scoped unitInterval
 
+-- A deterministic copy is a genuine zero-drift branch, not just a consistent scalar recurrence.
+private noncomputable def copyBranch : DriftBranch where
+  drift := 0
+  transition := Kernel.id
+  markov := inferInstance
+  mean x := by simp [Kernel.id_apply]
+  var_eq x := by simp [Kernel.id_apply, variance_dirac]
+
+example (p : I) : withinMismatch [copyBranch, copyBranch] p = 2 * ((p : ℝ) * (1 - p)) := by
+  rw [withinMismatch, (path_moments _ _).2.1]
+  simp [survival, copyBranch]
+
 -- With no drift the survival is one and a pair of root draws from p = 1/2 mismatches half the time.
 example : withinMismatch [] (⟨1/2, by constructor <;> norm_num⟩ : I) = 1/2 := by
   rw [withinMismatch, (path_moments [] _).2.1]
