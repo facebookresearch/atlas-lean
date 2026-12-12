@@ -27,9 +27,9 @@ identifier, before and after the challenge. An inadmissible transcript returns `
 
 This is the game-based definition of Boneh, Sahai and Waters,
 *Functional Encryption: Definitions and Challenges* (TCC 2011), Sections 2 and 4, in a
-concrete discrete-probability model. The framework measures adaptive oracle queries but imposes
-no running-time bound; `SemanticallySecure` therefore quantifies over all adversaries of the chosen
-coin type and uses an explicit real error bound.
+concrete discrete-probability model. The experiment uses adaptive oracle computations but does not
+attach the framework's running-time or asymptotic admissibility predicates. This file therefore
+defines the experiment and its advantage, not a claim of security against every adversary.
 -/
 
 @[expose] public section
@@ -94,8 +94,10 @@ before it guesses. Both query transcripts are logged. The experiment returns `fa
 inadmissible pair, as required by the page's convention; otherwise it returns the adversary's guess.
 
 This is the natural game of Boneh, Sahai and Waters, Section 4, with both pre- and post-challenge
-key queries subject to their condition (1). -/
-noncomputable def semanticExp [DecidableEq Y]
+key queries subject to their condition (1). Their presentation gives the adversary only the public
+parameters; this formalization follows the page by also supplying the empty-key secret key and by
+separately enforcing equality of the functionality at the empty key. -/
+noncomputable def semanticExp
     (S : FunctionalEncryption K M Y MPK MSK SK C F)
     (A : Adversary K M MPK SK C R) (b : Bool) : PMF Bool := by
   classical
@@ -111,19 +113,13 @@ noncomputable def semanticExp [DecidableEq Y]
               let queries := (pre.2 ++ post.2).map Prod.fst
               if S.Admissible m₀ m₁ queries then post.1 else false
 
-/-- The distinguishing advantage between the fixed-zero and fixed-one adaptive semantic-security
-experiments. -/
-noncomputable def semanticAdvantage [DecidableEq Y]
+/-- The distinguishing advantage between the fixed-zero and fixed-one adaptive
+semantic-security experiments. A computational security statement additionally restricts the
+adversary by a running-time or asymptotic admissibility predicate. -/
+noncomputable def semanticAdvantage
     (S : FunctionalEncryption K M Y MPK MSK SK C F)
     (A : Adversary K M MPK SK C R) : ℝ :=
   advantage (S.semanticExp A false) (S.semanticExp A true)
-
-/-- **Concrete semantic security for functional encryption.** For a fixed nonempty adversary
-coin type, every adaptive adversary has semantic distinguishing advantage at most `ε`. This model is
-concrete and query-adaptive but has no computational running-time restriction. -/
-def SemanticallySecure [DecidableEq Y]
-    (S : FunctionalEncryption K M Y MPK MSK SK C F) (R : Type*) [Nonempty R] (ε : ℝ) : Prop :=
-  ∀ A : Adversary K M MPK SK C R, S.semanticAdvantage A ≤ ε
 
 end FunctionalEncryption
 
