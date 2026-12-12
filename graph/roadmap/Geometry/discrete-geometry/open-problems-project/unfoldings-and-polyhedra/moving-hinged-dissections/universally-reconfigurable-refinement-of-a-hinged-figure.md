@@ -2,15 +2,20 @@
 
 Every hinged figure with simple oriented polygonal pieces has an open-chain refinement such that any two planar configurations of the refinement are joined by a continuous motion through legal planar configurations. This refinement has at most three times as many pieces as the total number of vertices counted over the pieces of the original figure. Every legal placement of the original figure induces a legal placement of the refinement in the same region. The theorem does not assert a motion of the original, unrefined figure.
 
-The chain refinement supplies an open chain of strictly obtuse triangles hinged at their acute vertices. Each triangle is then a strictly slender adornment of the segment between those vertices, and the source's proof applies the straightening theorem for open chains of strictly slender adornments — Theorem 4 of Abbott, Demaine and Gassend, quoted by the source as its Theorem 11 — to straighten one configuration and reverse the straightening of the other, joining the two through a common straight placement, with every hinge kept as an identification of piece vertices throughout. Only the polygonal case of that theorem, where the adornments are triangles, is needed. No refereed version of that result was found, so no page of the graph states it and this page stays marked as still to break down until one does.
+The chain refinement supplies an open chain of strictly obtuse triangles hinged at their acute vertices. Each triangle is then a strictly slender adornment of the segment between those vertices, and the source's proof applies the straightening theorem for open chains of strictly slender adornments to straighten one configuration and reverse the straightening of the other, joining the two through a common straight placement, with every hinge kept as an identification of piece vertices throughout. Only the case in which every adornment is a triangle is needed.
+
+A good expansion adds a page stating that straightening theorem for open chains of strictly slender triangles, resting on a refereed source.
+
+Status (arXiv listing and Crossref read 12 December 2026): the straightening theorem appears only in the preprint arXiv:0901.1322v1, Theorem 4.
 
 ## Depends on
 
-- [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations of a hinged figure](../planar-configurations-of-a-hinged-figure.md): no overlap of piece interiors and no topological crossing at coincident hinges, with legal boundary contact allowed; a refining map carries placements along.
+- [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations of a hinged figure](../planar-configurations-of-a-hinged-figure.md): no overlap of piece interiors and no topological crossing at coincident hinges, with legal boundary contact allowed; a refining map is surjective onto the coarser figure, isometric and orientation-preserving on each piece, with the interiors of the pieces not overlapping in their images, preserving the cyclic order at each hinge and creating no topological crossing (Abbott et al., §2.2), and it carries planar configurations along (Lemma 2).
 
 ## Proof depends on
 
 - [Refining a hinged figure into an open chain of obtuse triangles](hinged-figure-chain-refinement.md), with the acute vertices of each triangle as the base endpoints
+- The straightening theorem for open polygonal chains adorned with strictly slender adornments (Abbott et al., §4.1, Theorem 11, quoting Abbott, Demaine and Gassend, Theorem 4)
 - [Slender and strictly slender adornments](slender-and-strictly-slender-adornments.md)
 
 ## Sources
