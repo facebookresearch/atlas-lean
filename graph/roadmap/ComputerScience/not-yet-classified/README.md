@@ -45,7 +45,6 @@ Topics added since this subject's fields were last revised.
 - [Vertical Decomposition Walls](vertical-decomposition-walls/README.md)
 - [Vertical Query Reduction](vertical-query-reduction/README.md)
 - [Wildcard](wildcard/README.md)
-- [Probabilistic programs with a run-time model](probabilistic-program.md)
 - [Symm Diff Lp Metric](rpow-card-sdiff-add-rpow-card-sdiff-rpow.md)
 - [Inter List Card Bound](sum-card-inter-le-card-foldl-inter-add.md)
 - [Rotate Periodic](exists-rotate-eq-self-iff-eq-flatten-rep.md)
