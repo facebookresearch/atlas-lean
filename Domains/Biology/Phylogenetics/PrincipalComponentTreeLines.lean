@@ -1142,7 +1142,8 @@ any common starting subtree may be used. At component `k ≥ 1`, after the previ
 sequential distance-minimizing components, principal-component paths are exactly the admissible
 support paths maximizing frequency weight, with previously selected nodes given weight zero.
 Projection is onto unions of independently selected stages. Ties are permitted, as is an empty
-path when no improvement remains.
+path when no improvement remains. The hypotheses `0 < n`, `1 ≤ k` and `previous.length = k - 1`
+restate the source's setting; the proof does not use them.
 
 The displayed bottom-up algorithm returns such a component, visits each support node once in
 postorder, and uses at most fourteen unit-cost operations per support node. This is the usual
@@ -1157,12 +1158,12 @@ component analysis for trees", arXiv:0810.0944 (2008), Theorem 2.1 (Section 2.2)
 second part: it states that the principal components are computed in linear time, but displays no
 algorithm or operation bound. -/
 public theorem principalComponent_iff_maximumWeight_and_linearPass
-    {α : Type} [DecidableEq α] (n : ℕ) (hn : 0 < n)
+    {α : Type} [DecidableEq α] (n : ℕ) (_hn : 0 < n)
     (S : SupportTree α) (hlabels : S.postorder.Nodup)
     (T : Fin n → Finset α) (hsupport : S.nodes = support T)
     (hT : ∀ i, IsTree S (T i)) (base : Finset α) (hbase : IsTree S base)
-    (hcommon : ∀ i, base ⊆ T i) (k : ℕ) (hk : 1 ≤ k)
-    (previous : List (List α)) (hcount : previous.length = k - 1)
+    (hcommon : ∀ i, base ⊆ T i) (k : ℕ) (_hk : 1 ≤ k)
+    (previous : List (List α)) (_hcount : previous.length = k - 1)
     (hprevious : Sequential S T base previous) :
     (∀ p : List α,
       IsPrincipal S T base previous p ↔
@@ -1176,8 +1177,6 @@ public theorem principalComponent_iff_maximumWeight_and_linearPass
         run.value.best.score = pathWeight (componentWeight T previous) run.value.best.path ∧
         run.trace.filterMap visited = S.postorder ∧
         run.trace.length ≤ 14 * (support T).card) := by
-  -- `n > 0`, `k ≥ 1` and the number of earlier components are not needed in the proof.
-  have _unused : 0 < n ∧ 1 ≤ k ∧ previous.length = k - 1 := ⟨hn, hk, hcount⟩
   have hB : ∀ v x, S.Child v x → x ∈ base → v ∈ base := hbase.2.2
   have hprev : ∀ q ∈ previous, q.IsChain S.Child := by
     intro q hq
