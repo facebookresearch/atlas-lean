@@ -153,7 +153,7 @@ theorem measureReal_norm_hadamard_gaussian_ge [Nonempty (Fin m ⊕ Fin n)]
     exact hg.csSup_eq.symm
   have hsub : {ω | x ≤ ‖noiseMatrix C ω‖} ⊆ {ω | x ≤ (hY ω).lambdaMax} := by
     intro ω h
-    simp only [Set.mem_setOf_eq] at h ⊢
+    simp only [Set.mem_ofPred_eq] at h ⊢
     have he := (hY ω).lambdaMax_congr (isHermitian_dilation _) (series_eq_dilation C ω)
     rw [he]
     exact (h.trans (real_opNorm_le_dilation _)).trans (norm_dilation_le_lambdaMax _)
@@ -184,12 +184,15 @@ theorem measureReal_singularValues_add_hadamard_gaussian_ge [Nonempty (Fin m ⊕
   have hsub : {ω | x ≤ (M + noiseMatrix C ω).toEuclideanLin.singularValues k} ⊆
       {ω | x ≤ ‖noiseMatrix C ω‖} := by
     intro ω h
-    simp only [Set.mem_setOf_eq] at h ⊢
+    simp only [Set.mem_ofPred_eq] at h ⊢
     apply h.trans
     rw [map_add]
-    simpa only [hz, zero_add] using
+    change _ ≤ ‖(noiseMatrix C ω).toEuclideanLin.toContinuousLinearMap‖
+    have hbound :=
       MathlibExt.Analysis.InnerProductSpace.SingularValuePerturbation.singularValues_add_le
         M.toEuclideanLin (noiseMatrix C ω).toEuclideanLin k
+    rw [hz, zero_add] at hbound
+    exact hbound
   exact (measureReal_mono (μ := Measure.pi fun _ : Fin (m * n) => gaussianReal 0 1) hsub).trans
     (measureReal_norm_hadamard_gaussian_ge C hx)
 
