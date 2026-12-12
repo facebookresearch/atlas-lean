@@ -36,11 +36,8 @@ open Cslib.Bioinformatics.Indexing.SuffixArraySearch (take_le_take)
 
 variable {M : ℕ}
 
-private def rowsRev : List (Fin M → Bool) → List (Fin M)
-  | [] => List.finRange M
-  | c :: cs =>
-    let old := rowsRev cs
-    old.filter (fun a => !c a) ++ old.filter c
+private abbrev rowsRev (cols : List (Fin M → Bool)) : List (Fin M) :=
+  cols.foldr (fun c old => old.filter (fun a => !c a) ++ old.filter c) (List.finRange M)
 
 private theorem rowsRev_perm (cs : List (Fin M → Bool)) : (rowsRev cs).Perm (List.finRange M) := by
   induction cs with
@@ -66,13 +63,14 @@ private theorem rowsRev_sorted (cs : List (Fin M → Bool)) :
       have hx : c a = false := by simpa using (List.mem_filter.mp ha).2
       have hy : c b = true := (List.mem_filter.mp hb).2
       simp only [List.map_cons, hx, hy]
-      exact List.cons_le_cons_iff.mpr (.inl (by decide))
+      exact List.cons_le_cons_iff.mpr (.inl (show false < true by decide))
 
 /-- For a chronological list of binary sites on `M` haplotypes, the PBWT row list starts in
 label order and, on each new site, stably puts the zero rows before the one rows.
 
 Sources: R. Durbin, §2.1, Algorithm 1, https://doi.org/10.1093/bioinformatics/btu014. -/
-def prefixRows (sites : List (Fin M → Bool)) : List (Fin M) := rowsRev sites.reverse
+def prefixRows (sites : List (Fin M → Bool)) : List (Fin M) :=
+  sites.reverse.foldr (fun c old => old.filter (fun a => !c a) ++ old.filter c) (List.finRange M)
 
 /-- Appending one binary site `c` to any panel prefix gives the old rows carrying zero at `c`,
 in old order, followed by those carrying one at `c`, also in old order.
@@ -81,9 +79,12 @@ Sources: R. Durbin, §2.1, Algorithm 1, https://doi.org/10.1093/bioinformatics/b
 theorem prefixRows_append_site (sites : List (Fin M → Bool)) (c : Fin M → Bool) :
     prefixRows (sites ++ [c]) =
       (prefixRows sites).filter (fun a => !c a) ++ (prefixRows sites).filter c := by
-  simp [prefixRows, rowsRev]
+  simp [prefixRows]
 
-private theorem rows_perm (sites : List (Fin M → Bool)) :
+/-- For every binary panel prefix, the list of PBWT row labels is a permutation of all `M` labels.
+
+Sources: R. Durbin, §2.1, Algorithm 1, https://doi.org/10.1093/bioinformatics/btu014. -/
+theorem prefixRows_perm (sites : List (Fin M → Bool)) :
     (prefixRows sites).Perm (List.finRange M) := rowsRev_perm _
 
 /-- For a chronological binary panel prefix, the prefix array is the bijection from the `M` row
@@ -92,7 +93,7 @@ ranks to their haplotype labels in stable reversed-prefix order. Its inverse sen
 Sources: R. Durbin, §2.1, Algorithm 1, https://doi.org/10.1093/bioinformatics/btu014;
 O. Delaneau et al., Methods, “Haplotype selection”, https://doi.org/10.1038/s41467-019-13225-y. -/
 def prefixArray (sites : List (Fin M → Bool)) : Equiv.Perm (Fin M) :=
-  let hp := rows_perm sites
+  let hp := prefixRows_perm sites
   let len : (prefixRows sites).length = M := hp.length_eq.trans List.length_finRange
   (finCongr len.symm).trans (List.Nodup.getEquivOfForallMemList (prefixRows sites)
     (hp.nodup_iff.mpr (List.nodup_finRange M)) (fun a => hp.mem_iff.mpr (List.mem_finRange a)))
@@ -111,9 +112,10 @@ theorem monotone_reversePrefix (sites : List (Fin M → Bool)) :
     Monotone (fun r => reversePrefix sites (prefixArray sites r)) := by
   intro i j h
   rcases h.lt_or_eq with hlt | rfl
-  · have len : (prefixRows sites).length = M := (rows_perm _).length_eq.trans List.length_finRange
-    have hi : i.val < (prefixRows sites).length := len ▸ i.isLt
-    have hj : j.val < (prefixRows sites).length := len ▸ j.isLt
+  · have len : (prefixRows sites).length = M :=
+      (prefixRows_perm sites).length_eq.trans List.length_finRange
+    have hi : i.val < (prefixRows sites).length := by simpa only [len] using i.isLt
+    have hj : j.val < (prefixRows sites).length := by simpa only [len] using j.isLt
     have hsorted := List.pairwise_iff_getElem.mp (rowsRev_sorted sites.reverse)
     simpa only [List.map_reverse] using hsorted i.val j.val hi hj hlt
   · exact le_rfl
@@ -156,7 +158,7 @@ private def prev (r : Fin M) : Fin M := ⟨r.val - 1, by omega⟩
 Sources: R. Durbin, §2.1, Algorithm 2, https://doi.org/10.1093/bioinformatics/btu014. -/
 def divergence (sites : List (Fin M → Bool)) (r : Fin M) : ℕ :=
   if r.val = 0 then sites.length else
-    matchStart sites (prefixArray sites (prev r)) (prefixArray sites r)
+    matchStart sites (prefixArray sites ⟨r.val - 1, by omega⟩) (prefixArray sites r)
 
 /-- For any positive PBWT rank `r`, its divergence is the least site boundary at which the suffixes
 of rows `r-1` and `r` agree through the end of the prefix. The last boundary always qualifies.
@@ -166,7 +168,7 @@ theorem divergence_isLeast (sites : List (Fin M → Bool)) (r : Fin M) (hr : 0 <
     IsLeast {t : ℕ | t ≤ sites.length ∧
       (sites.drop t).map (· (prefixArray sites (⟨r.val - 1, by omega⟩))) =
       (sites.drop t).map (· (prefixArray sites r))} (divergence sites r) := by
-  simp only [divergence, Nat.ne_of_gt hr, if_false]
+  simp only [divergence, Nat.ne_of_gt hr, ite_false]
   have hb : matchStart sites (prefixArray sites (prev r)) (prefixArray sites r) ≤ sites.length :=
     Nat.sub_le _ _
   exact ⟨⟨hb, (matchStart_le_iff _ _ _ hb).mp le_rfl⟩,
@@ -187,7 +189,7 @@ theorem matchStart_eq_intervalMax (sites : List (Fin M → Bool)) {i j : Fin M} 
     (fun a b t => matchStart_le_iff_take sites _ _ t) hij
   refine h.trans (Finset.sup_congr rfl fun r hr => ?_)
   have hpos : 0 < r.val := by have := (Finset.mem_Ioc.mp hr).1; omega
-  simp [divergence, Nat.ne_of_gt hpos, prev]
+  simp [divergence, Nat.ne_of_gt hpos]
 
 /-- In a binary panel prefix, for any ranks `i ≤ a ≤ b ≤ j`, the rows at the inner ranks
 start matching no later than the outer rows. In particular, moving toward a focal row on
@@ -217,15 +219,25 @@ theorem matchStart_append_site (sites : List (Fin M → Bool)) (c : Fin M → Bo
   by_cases h : c (prefixArray sites i) = c (prefixArray sites j) <;>
     simp [matchStart, reversePrefix, lcp, h]
 
-private def eligible (focus mate : Fin M) := (Finset.univ.erase focus).erase mate
+private abbrev eligible (focus mate : Fin M) := (Finset.univ.erase focus).erase mate
 
-private def donorKey (sites : List (Fin M → Bool)) (focus donor : Fin M) : List ℕ :=
+/-- For a binary panel prefix and two labels, the ascending selection key consists of their match
+start followed by the absolute difference of their inverse PBWT ranks.
+
+Sources: O. Delaneau et al., Methods, “Haplotype selection”,
+https://doi.org/10.1038/s41467-019-13225-y; the secondary rank-distance key is fixed here. -/
+def donorKey (sites : List (Fin M → Bool)) (focus donor : Fin M) : List ℕ :=
   let rank := (prefixArray sites).symm
   [matchStart sites focus donor,
     (rank focus).val - (rank donor).val + ((rank donor).val - (rank focus).val)]
 
-private def donorOrder (sites : List (Fin M → Bool)) (focus mate : Fin M) : List (Fin M) :=
-  ((eligible focus mate).sort (· ≤ ·)).mergeSort fun a b =>
+/-- For a binary panel prefix, list all labels except the focal haplotype and its mate, sorted by
+match start with the focal label, then rank distance, then increasing original label.
+
+Sources: O. Delaneau et al., Methods, “Haplotype selection”,
+https://doi.org/10.1038/s41467-019-13225-y; the deterministic tie convention is fixed here. -/
+def donorOrder (sites : List (Fin M → Bool)) (focus mate : Fin M) : List (Fin M) :=
+  (((Finset.univ.erase focus).erase mate).sort (· ≤ ·)).mergeSort fun a b =>
     decide (donorKey sites focus a ≤ donorKey sites focus b)
 
 /-- For a binary panel prefix, focal label and mate, take up to `P` other labels with smallest
@@ -238,7 +250,7 @@ def longMatchDonors (sites : List (Fin M → Bool)) (focus mate : Fin M) (P : �
   ((donorOrder sites focus mate).take P).toFinset
 
 private theorem donorOrder_mem (sites : List (Fin M → Bool)) (focus mate a : Fin M) :
-    a ∈ donorOrder sites focus mate ↔ a ≠ mate ∧ a ≠ focus := by simp [donorOrder, eligible]
+    a ∈ donorOrder sites focus mate ↔ a ≠ mate ∧ a ≠ focus := by simp [donorOrder]
 
 /-- For distinct focal and mate labels in a binary panel of `M` haplotypes, selecting up to `P`
 longest-match donors returns exactly `min P (M-2)` labels, including when `P` is zero.
@@ -253,7 +265,7 @@ theorem card_longMatchDonors (sites : List (Fin M → Bool)) {focus mate : Fin M
   have he : mate ∈ (Finset.univ : Finset (Fin M)).erase focus := by simp [hm.symm]
   rw [longMatchDonors, List.toFinset_card_of_nodup (hn.sublist (List.take_sublist _ _)),
     List.length_take]
-  simp [donorOrder, eligible, Finset.card_erase_of_mem he]
+  simp [donorOrder, Finset.card_erase_of_mem he]
 
 /-- For a binary panel prefix, any selected donor has a match at least as long as any unselected
 eligible donor: if `a` belongs to the focal haplotype's `P` donors and `b` does not, and `b`
@@ -280,7 +292,10 @@ theorem matchStart_le_of_mem_donors (sites : List (Fin M → Bool)) {focus mate 
   have h := List.pairwise_iff_getElem.mp sorted _ _ (List.idxOf_lt_length_of_mem hax)
     (List.idxOf_lt_length_of_mem hbx) (by omega)
   rw [List.getElem_idxOf, List.getElem_idxOf] at h
-  exact List.left_le_left_of_cons_le_cons h
+  unfold donorKey at h
+  rcases List.cons_le_cons_iff.mp h with hlt | ⟨heq, _⟩
+  · exact hlt.le
+  · exact heq.le
 
 /-- Given a chronological binary panel and a finite set of stored boundaries from `0` through
 its length, form the union of the up-to-`P` longest-match donor labels for each member of the
