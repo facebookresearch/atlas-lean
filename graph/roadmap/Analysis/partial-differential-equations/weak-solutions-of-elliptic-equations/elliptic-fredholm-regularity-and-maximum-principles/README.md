@@ -7,6 +7,7 @@ Linear and nonlinear second-order uniformly elliptic PDEs: Gårding's energy ine
 - [Nondivergence-form second-order operator](is-nondivergence-form.md)
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md)
 - [Weak maximum principle for nondivergence-form uniformly elliptic operators](weak-maximum-principle-for-nondivergence-elliptic.md)
+- [Neumann tent data on a modified Helmholtz strip](neumann-tent-data-on-a-modified-helmholtz-strip.md)
 - [Hopf's boundary-point lemma](hopf-boundary-point-lemma.md)
 - [Strong maximum principle for uniformly elliptic operators](strong-maximum-principle-for-elliptic-operators.md)
 - [Weak maximum principle for weak solutions of divergence-form elliptic equations](weak-maximum-principle-for-weak-elliptic-solutions.md)
