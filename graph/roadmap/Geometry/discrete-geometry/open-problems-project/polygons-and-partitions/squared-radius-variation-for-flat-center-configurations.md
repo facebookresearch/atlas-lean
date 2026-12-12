@@ -11,11 +11,13 @@ $$
 
 It is a common increment of the **squared** radii, not of the radii themselves.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Euclidean volume](../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md) in the flat subspace and in the ambient space.
 
-## Proof depends on
+Proof prerequisites:
 
 Slice the balls at a fixed displacement $y$ in the two orthogonal coordinates. All slices are concentric with their original centers in the flat coordinates, and their squared radii are $r_i^2+s-\|y\|^2$; take the slice of a ball to be empty if its squared radius is negative. Slicing commutes with both union and intersection. Polar integration in the two orthogonal coordinates gives $2\pi\rho\,d\rho$, where $\rho=\|y\|$. With $u=s-\rho^2$, the ambient volume is $\pi$ times the integral of the corresponding flat slice volume up to $u=s$. Its lower limit can be taken below $-\max_i r_i^2$, where all slices are empty. Continuity of the flat volume at $u=s$ gives the derivative.
 
