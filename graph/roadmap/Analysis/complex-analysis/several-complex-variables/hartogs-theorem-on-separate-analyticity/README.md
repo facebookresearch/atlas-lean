@@ -3,6 +3,7 @@
 - [Sub-mean-value inequality for the positive logarithm of a holomorphic function](hartogs-pos-log-norm-le-circle-average.md)
 - [Osgood's lemma at the origin](differentiable-at-uncurry-of-separately.md)
 - [Osgood's lemma for functions bounded on open sets](differentiable-at-uncurry-of-separately-2.md)
+- [Removal of a closed set with countable vertical sections](removal-of-a-closed-set-with-countable-vertical-sections.md)
 - [Holomorphic dependence of Cauchy coefficients on a parameter](differentiable-on-cauchy-coefficient-of.md)
 - [Cauchy's estimate for Taylor coefficients](norm-cauchy-coefficient-le.md)
 - [Iterated integral over a polydisc](hartogs-polydisc-integral.md)
