@@ -16,4 +16,4 @@ Compare the [class inner product](class-inner-product.md), which pairs $f_1(g)$ 
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>, §3.5, p. 37.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §3.5, p. 37.
