@@ -5,13 +5,19 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Combinatorics.SimpleGraph.MatrixTree
+
+/-! # Abelian sandpile model on a finite graph with sink
+
+The toppling rule `MathlibExt.Dynamics.AbelianSandpileWanted.abelianSandpile` of the abelian
+sandpile model on a finite graph with sink, bundled with its defining equation through the
+reduced Laplacian. The declarations keep the full names under which they were stated with the
+wanted definition, so their pages stay linked.
+-/
 
 @[expose] public section
 
@@ -24,6 +30,10 @@ def IsUnstable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (s : V) (c : SandpileConfig s)
     (v : { v : V // v ≠ s }) : Prop :=
   G.degree (v : V) ≤ c v
+
+attribute [nolint docBlame] SandpileConfig
+
+attribute [nolint docBlame unusedArguments] IsUnstable
 
 /-- **Abelian sandpile model on a finite graph with sink.** On a finite connected simple graph
 $G = (V, E)$ with $|V| \ge 2$ and sink $s \in V$, writing $\tilde{V} = V \setminus \{s\}$ for the
@@ -40,7 +50,8 @@ _The Mathematics of Chip-Firing_, CRC Press, 2018, Chapter 2, Sections 2.1–2.2
 (https://doi.org/10.1201/9781315206899); R. Cori and D. Rossin, "On the sandpile group of dual
 graphs", _European Journal of Combinatorics_ 21 (2000), no. 4, 447–459, Section 2
 (https://doi.org/10.1006/eujc.1999.0366). -/
-public def_wanted abelianSandpile {V : Type*} [Fintype V] [DecidableEq V]
+@[nolint unusedArguments]
+def abelianSandpile {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (s : V)
     (hconn : G.Connected) (hcard : 2 ≤ Fintype.card V) :
     { topple : (c : SandpileConfig s) →
@@ -50,6 +61,21 @@ public def_wanted abelianSandpile {V : Type*} [Fintype V] [DecidableEq V]
         (u : { v : V // v ≠ s }),
         (topple c v u : ℤ) =
           (c u : ℤ) - MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.reducedLaplacian
-            G s (v : { v : V // v ≠ s }) u }
+            G s (v : { v : V // v ≠ s }) u } :=
+  ⟨fun c v u => Int.toNat ((c u : ℤ) -
+      MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.reducedLaplacian
+        G s (v : { v : V // v ≠ s }) u),
+    fun c v u => by
+      refine Int.toNat_of_nonneg ?_
+      obtain ⟨⟨v, hv⟩, hvu⟩ := v
+      obtain ⟨u, hu⟩ := u
+      simp only [MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.reducedLaplacian,
+        MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.laplacianInt, Matrix.of_apply]
+      split_ifs with h1 h2
+      · subst h1
+        have hle : G.degree v ≤ c ⟨v, hu⟩ := hvu
+        omega
+      · omega
+      · omega⟩
 
 end MathlibExt.Dynamics.AbelianSandpileWanted
