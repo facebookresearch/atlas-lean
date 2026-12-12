@@ -1,6 +1,6 @@
 # Deme-network model of drug resistance and robust strain coexistence
 
-Generalize the [two-deme model](two-deme-reproductive-numbers-and-coexistence.md) to $M$ equal demes connected by a symmetric adjacency matrix $\Delta$ ($\Delta_{ij} = 1$ if infected individuals in deme $i$ can infect individuals in deme $j$; the graph is connected). Each deme is either treated ($T_i = 1$) or untreated ($T_i = 0$). With within-deme rate $\kappa$, between-deme rate $\beta \le \kappa$, recovery rate $g$, treatment efficacy $\epsilon$ against the sensitive strain and resistance cost $c$, the proportions $w_i, r_i$ of deme $i$ infected with the sensitive and resistant strains satisfy
+Generalize the [two-deme model](reproductive-numbers-of-two-strains-in-two-demes.md) to $M$ equal demes connected by a symmetric adjacency matrix $\Delta$ ($\Delta_{ij} = 1$ if infected individuals in deme $i$ can infect individuals in deme $j$; the graph is connected). Each deme is either treated ($T_i = 1$) or untreated ($T_i = 0$). With within-deme rate $\kappa$, between-deme rate $\beta \le \kappa$, recovery rate $g$, treatment efficacy $\epsilon$ against the sensitive strain and resistance cost $c$, the proportions $w_i, r_i$ of deme $i$ infected with the sensitive and resistant strains satisfy
 
 $$\dot w_i = \Big(\kappa (1 - \epsilon T_i) w_i + \beta \sum_j \Delta_{ji} (1 - \epsilon T_j) w_j\Big)(1 - w_i - r_i) - g w_i,$$
 
@@ -14,7 +14,8 @@ where $\rho$ is the spectral radius; on a $d$-regular deme graph $\rho(\Delta) =
 
 ## Depends on
 
-- [Two-deme model of drug resistance: strain reproductive numbers and coexistence](two-deme-reproductive-numbers-and-coexistence.md)
+- [Reproductive numbers of two strains in two demes](reproductive-numbers-of-two-strains-in-two-demes.md)
+- [Stable coexistence of both strains in two demes](stable-coexistence-of-both-strains-in-two-demes.md)
 - [Competitive exclusion of drug-sensitive and resistant strains under partial treatment](competitive-exclusion-under-partial-treatment.md)
 - [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
