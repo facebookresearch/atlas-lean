@@ -61,3 +61,24 @@ example : gammaNum (-Real.exp) 0 1 2 univ (fun _ : Fin 2 => (1 / 2 : ℝ)) ![-1,
   gammaNum_nonpos_of_concave convexOn_exp.neg 0 (by norm_num) (by norm_num) _ _ _ _ _ _
     (fun _ _ => by norm_num) (by simp [Fin.sum_univ_two]) (fun _ _ => by norm_num)
     (by simp [Fin.sum_univ_two])
+
+-- Unequal weights and nonunit scales: `G ∈ {−1, 2}` with weights `(2/3, 1/3)`, `E ∈ {−1, 3}` with
+-- weights `(3/4, 1/4)`, `φ(y) = y²`, `μ = 2`, `α = 1`, `β = 2`. The moments are
+-- `(alphaNum, betaNum, gammaNum) = (18, 24, 24)`; with `Var E = 3`, `Var G = 2` the projections
+-- are `(6, 12, 4)`. Swapping the two laws or using uniform weights changes these values.
+example : alphaNum (fun y => y ^ 2) 2 1 2 univ ![2 / 3, 1 / 3] ![-1, 2] univ ![3 / 4, 1 / 4]
+    ![-1, 3] = 18 := by
+  simp [alphaNum, Fin.sum_univ_two]; norm_num
+
+example : betaNum (fun y => y ^ 2) 2 1 2 univ ![2 / 3, 1 / 3] ![-1, 2] univ ![3 / 4, 1 / 4]
+    ![-1, 3] = 24 := by
+  simp [betaNum, Fin.sum_univ_two]; norm_num
+
+example : gammaNum (fun y => y ^ 2) 2 1 2 univ ![2 / 3, 1 / 3] ![-1, 2] univ ![3 / 4, 1 / 4]
+    ![-1, 3] = 24 := by
+  simp [gammaNum, Fin.sum_univ_two]; norm_num
+
+-- The weak inequality can be an equality: for the (convex, strictly increasing) identity the
+-- interaction vanishes while the main effect is positive.
+example : cTwo (fun y => y) 0 1 1 = 0 ∧ aTwo (fun y => y) 0 1 1 = 1 := by
+  unfold cTwo aTwo; constructor <;> norm_num

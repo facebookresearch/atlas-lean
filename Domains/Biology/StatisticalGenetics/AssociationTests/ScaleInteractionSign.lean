@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Convex.Function
+import Mathlib.Analysis.Convex.Slope
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -23,34 +24,42 @@ import Mathlib.Tactic.Ring
 # Sign-consistent interactions under monotone convex transformations
 
 Sadowski, Dahl, Zaitlen and Border show that a convex transformation `φ` of an additive phenotype
-`Y = μ + α E + β G` creates a gene–environment interaction whose sign is that of `φ'' α β`. This
-module formalizes Part 1 for finitely supported, independent, mean-centred `G` and `E` and a
-noise-free additive phenotype.
+`Y = μ + α E + β G` creates a gene–environment interaction whose sign is that of `φ'' α β` (their
+Theorem 1, stated with transformed-scale main effects and independent mean-zero residuals). This
+module formalizes the noise-free case (the degenerate homoskedastic case with zero residual) for
+finitely supported, independent, mean-centred `G` and `E`. Its proof is an exact centred-association
+argument, not the source's Taylor expansion.
 
-* `centred_monotone_sum_nonneg`: for a centred finite law and a monotone `f`,
+* `centred_monotone_sum_nonneg`: for a centred finite law and a nondecreasing `f`,
   `∑ p_i f(x_i) x_i ≥ 0` (subtract `f 0` from every term).
 * `gammaNum`, `alphaNum`, `betaNum`: `E[φ(Y) G E]`, `E[φ(Y) E]` and `E[φ(Y) G]` under the product
-  law; `products_orthogonal` checks that `G E` is orthogonal to `1`, `E` and `G`, so the
-  least-squares interaction coefficient is `gammaNum/(Var G · Var E)` and the main-effect
-  coefficients are `alphaNum/Var E` and `betaNum/Var G`.
-* `gammaNum_nonneg`: for convex `φ` and `α, β ≥ 0`, `E[φ(Y) G E] ≥ 0`; with `gammaNum_neg_alpha`
-  and `gammaNum_neg_beta` (negating either effect flips the sign) and `gammaNum_neg_phi` (concave
-  `φ`), this is the sign rule `sgn γ^φ = sgn φ'' · sgn α · sgn β` in non-strict form.
-* `alphaNum_nonneg` and `betaNum_nonneg`: for monotone `φ` the transformed main effects keep the
-  signs of `α` and `β`.
+  law. `products_orthogonal` proves the cross-moment identities: `G E` has zero product moment with
+  `1`, `E` and `G`, and `E` with `G`. Together with probability-normalized weights, `E[G E] = 0`,
+  `E[(G E)²] = Var G · Var E` and positive predictor variances, the normal equations then give the
+  least-squares coefficients `alphaNum/Var E`, `betaNum/Var G` and `gammaNum/(Var G · Var E)`;
+  without positive variances a predictor can vanish and its coefficient is not identified.
+* `gammaNum_nonneg`: for convex `φ` and `α, β ≥ 0`, `E[φ(Y) G E] ≥ 0`; `gammaNum_neg_alpha`,
+  `gammaNum_neg_beta` (negating either effect flips the sign) and `gammaNum_nonpos_of_concave`
+  give the other weak directional inequalities. These are weak inequalities, not an equality of
+  signs: a convex, strictly increasing `φ` that is affine on the observed support gives `γ^φ = 0`
+  with both transformed main effects positive.
+* `alphaNum_nonneg` and `betaNum_nonneg`: for nondecreasing `φ` the transformed main effects are
+  weakly of the signs of `α` and `β` (they may vanish).
 * The saturated two-point model `G, E ∈ {−1, 1}` (independent, equiprobable): `twoPoint_fit` shows
   the four coefficients `mTwo`, `aTwo`, `bTwo`, `cTwo` fit `φ(Y)` exactly in all four cells, and
   `cTwo_pos`, `aTwo_pos`, `bTwo_pos` and `twoPoint_sign_rule` give the strict sign rule
-  `0 < γ^φ ↔ 0 < α^φ β^φ` for strictly convex, strictly monotone `φ` and nonzero `α`, `β`.
+  `0 < γ^φ ↔ 0 < α^φ β^φ` for strictly increasing, strictly convex `φ` and nonzero `α`, `β`.
 
-Noise, diploid genotypes under Hardy–Weinberg equilibrium (Part 2) and correlated `G` and `E`
-(Part 3) are not formalized here and are not stated as theorems.
+Nonzero residual noise, general laws, strict signs for general laws, the diploid corollary under
+Hardy–Weinberg equilibrium and correlated `G` and `E` are not formalized here and are not stated as
+theorems.
 
 ## References
 
 * M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, "The geometry of G × E: how scaling and
   endogenous treatment effects shape interaction direction", PLOS Genetics (2026), Results,
-  Theorem 1 and Corollary 1, with proofs in S1 Appendix.
+  Theorem 1, Eq. (1), and Corollary 1; S1 Appendix §1 (assumptions A1–A6), §1.1, Eqs. (1)–(2)
+  (the projection), §1.2, Eq. (8) (Theorem 1) and §1.4 (Corollary 1).
 -/
 
 open Finset
@@ -77,39 +86,25 @@ theorem centred_monotone_sum_nonneg (s : Finset ι) (p x : ι → ℝ) {f : ℝ 
   · exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr (hf h)) h
 
 /-- A convex function lies below its chord: for `x < w` and `z ∈ [x, w]`,
-`φ(z)(w − x) ≤ (w − z) φ(x) + (z − x) φ(w)`.
-
-Derived here. -/
-theorem convex_chord {φ : ℝ → ℝ} (hφ : ConvexOn ℝ Set.univ φ) {x z w : ℝ} (hxw : x < w)
+`φ(z)(w − x) ≤ (w − z) φ(x) + (z − x) φ(w)`; an adapter for `ConvexOn.secant_mono_aux1` that also
+covers the endpoints. -/
+private theorem convex_chord {φ : ℝ → ℝ} (hφ : ConvexOn ℝ Set.univ φ) {x z w : ℝ} (hxw : x < w)
     (hxz : x ≤ z) (hzw : z ≤ w) :
     φ z * (w - x) ≤ (w - z) * φ x + (z - x) * φ w := by
-  have hL : 0 < w - x := sub_pos.mpr hxw
-  have h := hφ.2 (Set.mem_univ x) (Set.mem_univ w) (div_nonneg (sub_nonneg.mpr hzw) hL.le)
-    (div_nonneg (sub_nonneg.mpr hxz) hL.le) (by field_simp; ring)
-  have hz : ((w - z) / (w - x)) • x + ((z - x) / (w - x)) • w = z := by
-    simp only [smul_eq_mul]; field_simp; ring
-  rw [hz] at h
-  simp only [smul_eq_mul] at h
-  have := mul_le_mul_of_nonneg_right h hL.le
-  calc φ z * (w - x) ≤ ((w - z) / (w - x) * φ x + (z - x) / (w - x) * φ w) * (w - x) := this
-    _ = (w - z) * φ x + (z - x) * φ w := by field_simp
+  rcases eq_or_lt_of_le hxz with rfl | hxz'
+  · linarith
+  rcases eq_or_lt_of_le hzw with rfl | hzw'
+  · linarith
+  have := hφ.secant_mono_aux1 (Set.mem_univ x) (Set.mem_univ w) hxz' hzw'
+  linarith
 
-/-- A strictly convex function lies strictly below its chord in the interior.
-
-Derived here. -/
-theorem strictConvex_chord {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ Set.univ φ) {x z w : ℝ}
+/-- A strictly convex function lies strictly below its chord in the interior; an adapter for
+`StrictConvexOn.secant_strict_mono_aux1`. -/
+private theorem strictConvex_chord {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ Set.univ φ) {x z w : ℝ}
     (hxz : x < z) (hzw : z < w) :
     φ z * (w - x) < (w - z) * φ x + (z - x) * φ w := by
-  have hL : 0 < w - x := by linarith
-  have h := hφ.2 (Set.mem_univ x) (Set.mem_univ w) (by linarith : x ≠ w)
-    (div_pos (sub_pos.mpr hzw) hL) (div_pos (sub_pos.mpr hxz) hL) (by field_simp; ring)
-  have hz : ((w - z) / (w - x)) • x + ((z - x) / (w - x)) • w = z := by
-    simp only [smul_eq_mul]; field_simp; ring
-  rw [hz] at h
-  simp only [smul_eq_mul] at h
-  have := mul_lt_mul_of_pos_right h hL
-  calc φ z * (w - x) < ((w - z) / (w - x) * φ x + (z - x) / (w - x) * φ w) * (w - x) := this
-    _ = (w - z) * φ x + (z - x) * φ w := by field_simp
+  have := hφ.secant_strict_mono_aux1 (Set.mem_univ x) (Set.mem_univ w) hxz hzw
+  linarith
 
 /-- **Increments of a convex function grow.** For `d ≥ 0` and `x ≤ y`,
 `φ(x + d) − φ(x) ≤ φ(y + d) − φ(y)`.
@@ -158,12 +153,16 @@ noncomputable def betaNum (φ : ℝ → ℝ) (μ α β : ℝ) (s : Finset ι) (p
     (q e : κ → ℝ) : ℝ :=
   ∑ j ∈ t, ∑ i ∈ s, q j * p i * φ (μ + α * e j + β * g i) * g i
 
-/-- **The regressors are orthogonal.** For independent centred `G` and `E`, `G E` has zero product
-moment with `1`, `E` and `G`, and `E` with `G`; so the least-squares coefficients of `φ(Y)` on
-`1, E, G, G E` are the separate projections `alphaNum/E[E²]`, `betaNum/E[G²]` and
-`gammaNum/(E[G²] E[E²])`.
+/-- **The cross moments vanish.** For independent centred `G` and `E`, `G E` has zero product
+moment with `1`, `E` and `G`, and `E` with `G`. This is the algebraic part of the regression
+interpretation: with probability-normalized weights and positive predictor variances, the normal
+equations then give the least-squares coefficients of `φ(Y)` on `1, E, G, G E` as
+`alphaNum/E[E²]`, `betaNum/E[G²]` and `gammaNum/(E[G²] E[E²])`.
 
-Derived here. -/
+Derived here.
+
+Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), S1 Appendix,
+§1.1, Eqs. (1)–(2) (the projection under independent centred predictors). -/
 theorem products_orthogonal (s : Finset ι) (p g : ι → ℝ) (t : Finset κ) (q e : κ → ℝ)
     (hg : ∑ i ∈ s, p i * g i = 0) (he : ∑ j ∈ t, q j * e j = 0) :
     ∑ j ∈ t, ∑ i ∈ s, q j * p i * (g i * e j) = 0 ∧
@@ -207,14 +206,16 @@ theorem innerG_monotone {φ : ℝ → ℝ} (hφ : ConvexOn ℝ Set.univ φ) {β 
   simp only
   linarith
 
-/-- **The interaction sign.** For convex `φ`, `α ≥ 0` and `β ≥ 0`, and independent centred finite
-`G` and `E`, `E[φ(Y) G E] ≥ 0`: a convex rescaling of an additive phenotype induces a nonnegative
-interaction when the two main effects are nonnegative.
+/-- **The interaction sign, weakly.** For convex `φ`, `α ≥ 0` and `β ≥ 0`, and independent centred
+finite `G` and `E`, `E[φ(Y) G E] ≥ 0`: a convex rescaling of a noise-free additive phenotype induces
+a nonnegative interaction when the two effects are nonnegative. This is a weak inequality; the
+interaction can vanish (for instance when `φ` is affine on the observed support).
 
-Derived here, from two centred association steps (first in `G`, then in `E`).
+Derived here, from two centred association steps (first in `G`, then in `E`); the source argues by
+a Taylor expansion instead.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (`sgn γ^φ = sgn φ'' · sgn α^φ · sgn β^φ`), with proof in S1 Appendix. -/
+Theorem 1, Eq. (1) (`sgn γ^φ = sgn φ'' · sgn α^φ · sgn β^φ`), and S1 Appendix, §1.2, Eq. (8). -/
 theorem gammaNum_nonneg {φ : ℝ → ℝ} (hφ : ConvexOn ℝ Set.univ φ) (μ : ℝ) {α β : ℝ} (hα : 0 ≤ α)
     (hβ : 0 ≤ β) (s : Finset ι) (p g : ι → ℝ) (t : Finset κ) (q e : κ → ℝ)
     (hp : ∀ i ∈ s, 0 ≤ p i) (hg : ∑ i ∈ s, p i * g i = 0) (hq : ∀ j ∈ t, 0 ≤ q j)
@@ -280,12 +281,13 @@ theorem gammaNum_nonpos_of_concave {φ : ℝ → ℝ} (hφ : ConcaveOn ℝ Set.u
     simp only [Pi.neg_apply]; ring
   linarith
 
-/-- **The main effects keep their signs.** For monotone `φ` and `α ≥ 0`, `E[φ(Y) E] ≥ 0`.
+/-- **The main effects keep their signs, weakly.** For nondecreasing `φ` and `α ≥ 0`,
+`E[φ(Y) E] ≥ 0`; the moment may vanish.
 
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (monotonicity preserves the signs of the main effects). -/
+Theorem 1 (a monotone transformation preserves the signs of the main effects). -/
 theorem alphaNum_nonneg {φ : ℝ → ℝ} (hφ : Monotone φ) (μ : ℝ) {α : ℝ} (hα : 0 ≤ α) (β : ℝ)
     (s : Finset ι) (p g : ι → ℝ) (t : Finset κ) (q e : κ → ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)
     (hq : ∀ j ∈ t, 0 ≤ q j) (he : ∑ j ∈ t, q j * e j = 0) :
@@ -303,12 +305,12 @@ theorem alphaNum_nonneg {φ : ℝ → ℝ} (hφ : Monotone φ) (μ : ℝ) {α : 
     exact sum_congr rfl fun i _ => by ring
   rw [eq]; exact h
 
-/-- For monotone `φ` and `β ≥ 0`, `E[φ(Y) G] ≥ 0`.
+/-- For nondecreasing `φ` and `β ≥ 0`, `E[φ(Y) G] ≥ 0`; the moment may vanish.
 
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (monotonicity preserves the signs of the main effects). -/
+Theorem 1 (a monotone transformation preserves the signs of the main effects). -/
 theorem betaNum_nonneg {φ : ℝ → ℝ} (hφ : Monotone φ) (μ α : ℝ) {β : ℝ} (hβ : 0 ≤ β)
     (s : Finset ι) (p g : ι → ℝ) (t : Finset κ) (q e : κ → ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)
     (hg : ∑ i ∈ s, p i * g i = 0) (hq : ∀ j ∈ t, 0 ≤ q j) :
@@ -398,12 +400,12 @@ theorem cTwo_pos {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ Set.univ φ) (μ :
   unfold cTwo
   linarith
 
-/-- For strictly monotone `φ` and `α > 0`, `α^φ > 0`.
+/-- For strictly increasing `φ` and `α > 0`, `α^φ > 0`.
 
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (monotonicity preserves the signs of the main effects). -/
+Theorem 1 (a monotone transformation preserves the signs of the main effects). -/
 theorem aTwo_pos {φ : ℝ → ℝ} (hφ : StrictMono φ) (μ : ℝ) {α : ℝ} (hα : 0 < α) (β : ℝ) :
     0 < aTwo φ μ α β := by
   have h1 := hφ (by linarith : μ - α + β < μ + α + β)
@@ -411,12 +413,12 @@ theorem aTwo_pos {φ : ℝ → ℝ} (hφ : StrictMono φ) (μ : ℝ) {α : ℝ} 
   unfold aTwo
   linarith
 
-/-- For strictly monotone `φ` and `β > 0`, `β^φ > 0`.
+/-- For strictly increasing `φ` and `β > 0`, `β^φ > 0`.
 
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (monotonicity preserves the signs of the main effects). -/
+Theorem 1 (a monotone transformation preserves the signs of the main effects). -/
 theorem bTwo_pos {φ : ℝ → ℝ} (hφ : StrictMono φ) (μ α : ℝ) {β : ℝ} (hβ : 0 < β) :
     0 < bTwo φ μ α β := by
   have h1 := hφ (by linarith : μ + α - β < μ + α + β)
@@ -456,13 +458,14 @@ theorem bTwo_neg_beta (φ : ℝ → ℝ) (μ α β : ℝ) : bTwo φ μ α (-β) 
   simp only [sub_neg_eq_add, ← sub_eq_add_neg]
   ring
 
-/-- **The strict sign rule.** For strictly convex, strictly monotone `φ` and nonzero `α`, `β`,
-`γ^φ > 0` exactly when `α^φ β^φ > 0`: `sgn γ^φ = sgn α^φ · sgn β^φ`.
+/-- **The strict sign rule in the two-point model.** For strictly convex, strictly increasing `φ`
+and nonzero `α`, `β`, `γ^φ > 0` exactly when `α^φ β^φ > 0`; all three coefficients are then
+nonzero, so `sgn γ^φ = sgn α^φ · sgn β^φ`.
 
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (`sgn γ^φ = sgn φ'' · sgn α^φ · sgn β^φ`). -/
+Theorem 1, Eq. (1) (`sgn γ^φ = sgn φ'' · sgn α^φ · sgn β^φ`), and S1 Appendix, §1.2, Eq. (8). -/
 theorem twoPoint_sign_rule {φ : ℝ → ℝ} (hc : StrictConvexOn ℝ Set.univ φ) (hm : StrictMono φ)
     (μ : ℝ) {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) :
     0 < cTwo φ μ α β ↔ 0 < aTwo φ μ α β * bTwo φ μ α β := by
