@@ -875,6 +875,35 @@ theorem constitutive_product_law {L : ℕ} (hL : 0 < L) (hb : P.sb = 0) :
     rw [col]
     simpa [hm, gain] using f
 
+/-- **The constitutive stationary law is unique.** For `L ≥ 1` and zero promoter inactivation,
+any stationary probability on the `L` segment counts and the mature count is the product of
+Poisson laws with the means of Proposition 1. Stationarity is pointwise master-equation balance
+for immigration into the first segment at `r`, forward transfer at `k`, premature removal at `d`
+and mature removal at `dm`. This includes `d = 0` and `r = 0`: every particle can still move
+forward to clearance. No moment bound on the competing stationary probability is needed.
+
+Sources: Filatova, Popović and Grima (2021), §2.2, constitutive limit following Eq. (9),
+https://doi.org/10.1007/s11538-020-00827-7; uniqueness is derived here using drainage. -/
+theorem constitutive_stationary_law_unique {L : ℕ} (hL : 0 < L) (hb : P.sb = 0)
+    (Q : Measure (Fin (L + 1) → ℕ)) [IsProbabilityMeasure Q]
+    (hQ : OpenTransportBalance (fun j => if j.val = 0 then P.r else 0)
+      (fun i => if i.val < L then P.d else P.dm)
+      (fun i j => if i.val + 1 = j.val then P.k else 0) Q) :
+    Q = Measure.pi fun j => poissonMeasure (P.profile L (j.val + 1)).toNNReal := by
+  apply eq_poisson_pi_of_transport_balance _ _ _ _ _ _ _ _ (P.constitutive_product_law hL hb) Q hQ
+  · intro i
+    split_ifs <;> first | exact P.r_nonneg | rfl
+  · intro i
+    split_ifs <;> first | exact P.d_nonneg | exact P.dm_pos.le
+  · intro i j
+    split_ifs <;> first | exact P.k_pos.le | rfl
+  · intro i
+    refine ⟨Fin.last L, ?_, by simpa using P.dm_pos⟩
+    induction i using Fin.reverseInduction with
+    | last => exact .refl
+    | cast i ih => exact ih.head (show 0 < (if i.castSucc.val + 1 = i.succ.val then P.k else 0) by
+        simpa using P.k_pos)
+
 end Rates
 
 end TelegraphElongation

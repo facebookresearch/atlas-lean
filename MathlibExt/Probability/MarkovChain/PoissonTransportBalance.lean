@@ -139,7 +139,7 @@ theorem poisson_pi_transport_balance {I : Type*} [Fintype I] [DecidableEq I] (c 
 
 section Uniqueness
 
-variable {I : Type*} [Fintype I] [DecidableEq I]
+variable {I : Type*} [DecidableEq I]
 
 private abbrev Counts (I : Type*) := I → ℕ
 
@@ -181,7 +181,10 @@ private theorem hasSum_depart {w : Counts I → ℝ} {v : ℝ} (j : I)
     by_cases hz : x j = 0
     · simp [hz]
     · exact (hx ⟨lower j x, bump_lower j x hz⟩).elim)).mpr h
-  simpa [comp_def, departure, bump] using hc
+  change HasSum (fun x => ((x j + 1 : ℕ) : ℝ) * w (bump j x)) v
+  simpa only [comp_def, bump, update_self] using hc
+
+variable [Fintype I]
 
 private noncomputable def influx (b d : I → ℝ) (T : I → I → ℝ) (w : Counts I → ℝ) (x : Counts I) :=
   ∑ j, (b j * arrivalPredecessor w x j +
@@ -201,14 +204,19 @@ private theorem bal_of_measure {b d : I → ℝ} {T : I → I → ℝ} {Q : Meas
 private theorem influx_mono {b d : I → ℝ} {T : I → I → ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d)
     (ht : ∀ i j, 0 ≤ T i j) {w v : Counts I → ℝ} (hw : w ≤ v) (x : Counts I) :
     influx b d T w x ≤ influx b d T v x := by
+  have hp {f g : Counts I → ℝ} (hfg : f ≤ g) (j : I) :
+      arrivalPredecessor f x j ≤ arrivalPredecessor g x j := by
+    unfold arrivalPredecessor
+    split_ifs
+    · rfl
+    · exact hfg _
+  have hdep (i : I) (y : Counts I) : departure w i y ≤ departure v i y :=
+    mul_le_mul_of_nonneg_left (hw _) (Nat.cast_nonneg _)
   apply sum_le_sum
   intro j _
-  unfold arrivalPredecessor departure
-  split_ifs <;> gcongr <;> first | exact hw _ | exact hb _ | exact hd _ | exact ht _ _ | positivity
-
-private theorem influx_zero (b d : I → ℝ) (T : I → I → ℝ) (x : Counts I) :
-    influx b d T (fun _ => 0) x = 0 := by
-  simp [influx, arrivalPredecessor, departure]
+  exact add_le_add (add_le_add (mul_le_mul_of_nonneg_left (hp hw j) (hb j))
+    (hp (fun y => sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hdep i y) (ht i j)) j))
+    (mul_le_mul_of_nonneg_left (hdep j x) (hd j))
 
 private theorem bal_scale {b d : I → ℝ} {T : I → I → ℝ} {w : Counts I → ℝ} (h : Bal b d T w)
     (a : ℝ) : Bal b d T (fun x => a * w x) := by
@@ -289,7 +297,163 @@ private theorem min_balance {b d : I → ℝ} {T : I → I → ℝ} (hb : 0 ≤ 
   apply le_antisymm (hpoint x)
   by_contra! h
   have hlt := Summable.tsum_lt_tsum hpoint h hin.summable hout.summable
-  exact (lt_irrefl t) (hin.tsum_eq ▸ hout.tsum_eq ▸ hlt)
+  rw [hin.tsum_eq, hout.tsum_eq] at hlt
+  exact (lt_irrefl t) hlt
+
+private theorem of_zero_and_bumps {D : Counts I → Prop} (hz : D 0)
+    (hnext : ∀ x, D x → ∀ j, D (bump j x)) (x : Counts I) : D x := by
+  suffices aux : ∀ n y, (∑ i, y i) = n → D y from aux _ x rfl
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro y hy
+    by_cases he : y = 0
+    · rwa [he]
+    · obtain ⟨i, hi⟩ : ∃ i, y i ≠ 0 := by
+        by_contra! hn
+        exact he (funext hn)
+      let z := lower i y
+      have hu : bump i z = y := bump_lower i y hi
+      have count (w : Counts I) : ∑ j, bump i w j = (∑ j, w j) + 1 := by
+        have h := sum_update_of_mem (mem_univ i) w (w i)
+        rw [update_eq_self] at h
+        rw [h, bump, sum_update_of_mem (mem_univ i)]
+        omega
+      have hh := count z
+      rw [hu, hy] at hh
+      exact hu ▸ hnext z (ih (∑ i, z i) (by omega) z rfl) i
+
+private theorem zero_of_drainage {b d : I → ℝ} {T : I → I → ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d)
+    (ht : ∀ i j, 0 ≤ T i j) (path : ∀ i, ∃ j, Relation.ReflTransGen (fun u v => 0 < T u v) i j ∧
+      0 < d j) {w : Counts I → ℝ} (hw : 0 ≤ w) (h : Bal b d T w) (h0 : w 0 = 0) :
+    ∀ x, w x = 0 := by
+  have hdep (x : Counts I) (j : I) : 0 ≤ departure w j x := mul_nonneg (Nat.cast_nonneg _) (hw _)
+  have hpred (x : Counts I) (j : I) (f : Counts I → ℝ) (hf : 0 ≤ f) :
+      0 ≤ arrivalPredecessor f x j := by
+    unfold arrivalPredecessor
+    split_ifs
+    · rfl
+    · exact hf _
+  let transfers (j : I) (y : Counts I) := ∑ i, T i j * departure w i y
+  have htr (j : I) (y : Counts I) : 0 ≤ transfers j y :=
+    sum_nonneg (fun i _ => mul_nonneg (ht i j) (hdep y i))
+  let flux (x : Counts I) (j : I) := b j * arrivalPredecessor w x j +
+    arrivalPredecessor (transfers j) x j + d j * departure w j x
+  have h1 (x : Counts I) (j : I) := mul_nonneg (hb j) (hpred x j w hw)
+  have h2 (x : Counts I) (j : I) := hpred x j (transfers j) (htr j)
+  have h3 (x : Counts I) (j : I) := mul_nonneg (hd j) (hdep x j)
+  have hf (x : Counts I) (j : I) : 0 ≤ flux x j := add_nonneg (add_nonneg (h1 x j) (h2 x j))
+    (h3 x j)
+  have both (x : Counts I) (hz : w x = 0) (j : I) :
+      arrivalPredecessor (transfers j) x j = 0 ∧ d j * departure w j x = 0 := by
+    have H : (∑ j, flux x j) = 0 := (h x).trans (by rw [hz, mul_zero])
+    have hh := single_le_sum (s := univ) (fun i _ => hf x i) (mem_univ j)
+    rw [H] at hh
+    dsimp only [flux] at hh
+    constructor <;> linarith only [hh, h1 x j, h2 x j, h3 x j]
+  intro x
+  apply of_zero_and_bumps (D := fun z => w z = 0) h0 _ x
+  intro y hy i
+  obtain ⟨j, hij, hdj⟩ := path i
+  have empty (a : I) (he : departure w a y = 0) : w (bump a y) = 0 :=
+    (mul_eq_zero.mp he).resolve_left (by positivity)
+  induction hij using Relation.ReflTransGen.head_induction_on with
+  | refl => exact empty j ((mul_eq_zero.mp (both y hy j).2).resolve_left hdj.ne')
+  | head edge _ ih =>
+    rename_i a m
+    have hz := (both (bump m y) ih m).1
+    rw [pred_bump] at hz
+    have hh := single_le_sum (s := univ) (fun t _ => mul_nonneg (ht t m) (hdep y t)) (mem_univ a)
+    change T a m * departure w a y ≤ transfers m y at hh
+    rw [hz] at hh
+    exact empty a ((mul_eq_zero.mp (le_antisymm hh (mul_nonneg edge.le (hdep y a)))).resolve_left
+      edge.ne')
+
+private theorem singleton_total {A : Type*} [Countable A] [MeasurableSpace A]
+    [MeasurableSingletonClass A] (Q : Measure A) [IsProbabilityMeasure Q] :
+    HasSum (fun x => Q.real {x}) 1 := by
+  have h : ∑' x : A, Q {x} = 1 := by
+    rw [← measure_iUnion (fun i j hij => Set.disjoint_singleton.mpr hij) (fun x => measurableSet_singleton x)]
+    simp
+  have ht : (∑' x : A, Q {x}) ≠ ⊤ := by rw [h]; exact ENNReal.one_ne_top
+  simpa only [h, ENNReal.toReal_one, measureReal_def] using ENNReal.hasSum_toReal ht
+
+private theorem measure_ext_singletons {A : Type*} [Countable A] [MeasurableSpace A]
+    [MeasurableSingletonClass A] {Q P : Measure A} [IsFiniteMeasure Q] [IsFiniteMeasure P]
+    (h : ∀ x : A, Q.real {x} = P.real {x}) : Q = P := by
+  ext s _
+  have hs : (⋃ x : s, ({x.val} : Set A)) = s := by ext x; simp
+  have disj : Pairwise (fun a b : s => Disjoint ({a.val} : Set A) {b.val}) :=
+    fun _ _ hab => Set.disjoint_singleton.mpr (fun e => hab (Subtype.ext e))
+  calc Q s = ∑' x : s, Q {x.val} := by
+         rw [← measure_iUnion disj (fun x => measurableSet_singleton x.val), hs]
+       _ = ∑' x : s, P {x.val} := tsum_congr fun x => measureReal_eq_measureReal_iff.mp (h x.val)
+       _ = P s := by rw [← measure_iUnion disj (fun x => measurableSet_singleton x.val), hs]
+
+/-- **Uniqueness of the stationary Poisson product in a draining transport network.** On a
+finite set of sites, assume all immigration, death and transfer rates are nonnegative and that
+every site has a (possibly empty) directed path of strictly positive transfer rates to a site
+with strictly positive death rate. If the product of Poisson laws with nonnegative intensities
+`c` satisfies the stationary master equation, every probability measure satisfying that same
+equation equals this product. Neither strict positivity of the intensities nor finite first
+moments of the competing probability measure are assumed.
+
+Sources: derived here by comparing the coordinatewise minimum of two scaled stationary weights;
+the product law is the constitutive law discussed by Filatova, Popović and Grima (2021), §2.2,
+following Eq. (9), https://doi.org/10.1007/s11538-020-00827-7. -/
+theorem eq_poisson_pi_of_transport_balance (c : I → ℝ≥0) (b d : I → ℝ) (T : I → I → ℝ)
+    (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : ∀ i j, 0 ≤ T i j)
+    (path : ∀ i, ∃ j, Relation.ReflTransGen (fun u v => 0 < T u v) i j ∧ 0 < d j)
+    (hP : OpenTransportBalance b d T (Measure.pi fun i => poissonMeasure (c i)))
+    (Q : Measure (I → ℕ)) [IsProbabilityMeasure Q] (hQ : OpenTransportBalance b d T Q) :
+    Q = Measure.pi fun i => poissonMeasure (c i) := by
+  classical
+  let P := Measure.pi fun i => poissonMeasure (c i)
+  let p (x : Counts I) := P.real {x}
+  let q (x : Counts I) := Q.real {x}
+  have hp : 0 ≤ p := fun _ => measureReal_nonneg
+  have hq : 0 ≤ q := fun _ => measureReal_nonneg
+  have sp : HasSum p 1 := singleton_total P
+  have sq : HasSum q 1 := singleton_total Q
+  have hpos : 0 < p 0 := by
+    simp only [p, P, measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod,
+      ← measureReal_def, Pi.zero_apply, poissonMeasure_real_singleton, pow_zero, mul_one,
+      Nat.factorial_zero, Nat.cast_one, div_one]
+    exact prod_pos fun i _ => Real.exp_pos _
+  have hm (j : I) : Summable (fun x => (x j : ℝ) * p x) := by
+    have h := (hasSum_arrive j sp).summable.mul_left (c j : ℝ)
+    apply h.congr
+    intro x
+    by_cases hz : x j = 0
+    · simp [arrivalPredecessor, hz]
+    · have e := poisson_product_succ c (lower j x) j
+      change (((lower j x j + 1 : ℕ) : ℝ) * p (bump j (lower j x))) = c j * p (lower j x) at e
+      rw [bump_lower j x hz] at e
+      simpa [arrivalPredecessor, hz, lower, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hz)] using e.symm
+  let u (x : Counts I) := p 0 * q x
+  let v (x : Counts I) := q 0 * p x
+  let m (x : Counts I) := min (u x) (v x)
+  have hu : Bal b d T u := bal_scale (bal_of_measure hQ) _
+  have hv : Bal b d T v := bal_scale (bal_of_measure hP) _
+  have hu' : 0 ≤ u := fun x => mul_nonneg hpos.le (hq x)
+  have hv' : 0 ≤ v := fun x => mul_nonneg (hq 0) (hp x)
+  have hm' : Bal b d T m := min_balance hb hd ht hu hv hu' hv' (sp.summable.mul_left _) (fun i => by
+    simpa only [v, mul_left_comm (q 0)] using (hm i).mul_left (q 0))
+  have he : u 0 = v 0 := mul_comm ..
+  have hu0 := zero_of_drainage hb hd ht path (w := fun x => u x - m x)
+    (fun x => sub_nonneg.mpr (min_le_left ..)) (bal_sub hu hm') (by simp [m, he])
+  have hv0 := zero_of_drainage hb hd ht path (w := fun x => v x - m x)
+    (fun x => sub_nonneg.mpr (min_le_right ..)) (bal_sub hv hm') (by simp [m, he])
+  have same (x : Counts I) : u x = v x := (sub_eq_zero.mp (hu0 x)).trans (sub_eq_zero.mp (hv0 x)).symm
+  have sumU : HasSum u (p 0) := by simpa only [mul_one] using sq.mul_left (p 0)
+  have sumV : HasSum v (q 0) := by simpa only [mul_one] using sp.mul_left (q 0)
+  have roots : p 0 = q 0 := (sumU.congr_fun (fun x => (same x).symm)).unique sumV
+  apply measure_ext_singletons
+  intro x
+  have h := same x
+  change p 0 * q x = q 0 * p x at h
+  rw [← roots] at h
+  exact mul_left_cancel₀ hpos.ne' h
 
 end Uniqueness
 
