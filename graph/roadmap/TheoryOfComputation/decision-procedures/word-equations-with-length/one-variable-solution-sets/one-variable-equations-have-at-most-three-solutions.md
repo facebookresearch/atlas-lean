@@ -4,16 +4,10 @@ Let $\Gamma$ be an alphabet of constants and $X$ a variable. A one-variable word
 
 If a one-variable word equation has only finitely many solutions, then it has at most three solutions. The empty word counts as a possible value of the variable.
 
-The bound is attained: over $\Gamma = \{a, b\}$ the equation
-
-$$XaXbXaabbabaXbabaabbab = abaabbabaXbabaabbXaXbX$$
-
-has exactly the three solutions $[\varepsilon]$, $[ab]$ and $[abaabbab]$. Infinitely many solutions occur already with one occurrence of the variable on each side: $(Xab, abX)$ has the solutions $[(ab)^i]$ for $i \ge 0$.
-
 ## Depends on
 
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on
 
@@ -29,7 +23,20 @@ has exactly the three solutions $[\varepsilon]$, $[ab]$ and $[abaabbab]$. Infini
 - [A logarithmic bound on finite solution sets, and the form of infinite ones](finite-and-infinite-solution-sets-of-one-variable-equations.md)
 - [Solutions inside a periodic set](solutions-inside-a-periodic-set.md)
 - [Zero-sum words form a free monoid](zero-sum-words-form-a-free-monoid.md)
+- [Sums, heights and areas of products](sums-heights-and-areas-of-products.md)
+- [Prefix sum word](prefix-sum-word.md)
+- [A shorter solution word is a prefix and a suffix of a longer one](shorter-solutions-are-prefixes-and-suffixes.md)
+
+## Remarks
+
+The bound is attained. Over $\Gamma = \{a, b\}$ the equation
+
+$$XaXbXaabbabaXbabaabbab = abaabbabaXbabaabbXaXbX$$
+
+has exactly the three solutions $[\varepsilon]$, $[ab]$ and $[abaabbab]$ (Example 5 of the conference version, Example 2.8 of the extended version, with the verification in the authors' earlier paper). Infinitely many solutions occur already with one occurrence of the variable on each side: $(Xab, abX)$ has the solutions $[(ab)^i]$ for $i \ge 0$.
 
 ## Sources
 
-- Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", 45th International Colloquium on Automata, Languages, and Programming (ICALP 2018), LIPIcs 107, Article 136, pp. 136:1–136:13, 2018, <https://doi.org/10.4230/LIPIcs.ICALP.2018.136>, Theorem 25, with Example 5 for the two equations; preprint arXiv:1805.09535v1.
+- Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", 45th International Colloquium on Automata, Languages, and Programming (ICALP 2018), LIPIcs 107, Article 136, pp. 136:1–136:13, 2018, <https://doi.org/10.4230/LIPIcs.ICALP.2018.136>, Theorem 25.
+- Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", *SIAM Journal on Computing* 51(1):1–18, 2022, <https://doi.org/10.1137/20M1310448>, Theorem 7.1, whose proof also uses its Corollary 2.11. This is the extended version of the conference paper above, and it carries the proofs.
+- Dirk Nowotka and Aleksi Saarela, "One-Variable Word Equations and Three-Variable Constant-Free Word Equations", *International Journal of Foundations of Computer Science* 29(5):935–950, 2018, <https://doi.org/10.1142/S0129054118420121>, for the three-solution example.
