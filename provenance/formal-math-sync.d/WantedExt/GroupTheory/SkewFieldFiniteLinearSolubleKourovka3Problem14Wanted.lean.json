@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SkewFieldFiniteLinearSolubleKourovka3Problem14Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c8e14cfbf1bc346b0e1da090918506c478cdbb02af96c978d5320aeb6a8d8cc", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6190db16112cf70f80778bc3fbfce1970b79df6d4ad56e32e6b02e6185474641"}
-  ]
-}

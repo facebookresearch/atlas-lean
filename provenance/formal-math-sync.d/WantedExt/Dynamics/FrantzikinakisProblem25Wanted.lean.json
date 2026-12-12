@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/FrantzikinakisProblem25Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d1729a5f61fd0f56569634ab2af6774e9cb270fc146a987c1f19addf0ee29eac", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "2ef609dd9f0d23262cac8a1f96a13532188968304c64456e3e8ebee13d4ff31a"}
-  ]
-}

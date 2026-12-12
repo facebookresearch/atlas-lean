@@ -182,6 +182,14 @@ theorem solow_fixedPoint {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ : 
         rw [key]
     _ = solowSteadyState a b α := by ring
 
+/-- For `a > 0`, `0 ≤ b < 1` and `0 < α < 1`, the steady state satisfies
+`k* ^ (alpha - 1) = (1 - b) / a`. -/
+private theorem solow_steadyState_rpow_sub_one_eq {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b)
+    (hb₁ : b < 1) (hα₀ : 0 < α) (hα₁ : α < 1) :
+    solowSteadyState a b α ^ (α - 1) = (1 - b) / a :=
+  solow_rpow_sub_one_eq ha hb₁ (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).1
+    (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).2
+
 /-- For `a > 0`, `0 ≤ b < 1`, `0 < α < 1` and `k > 0`, `a * k ^ (alpha - 1) < 1 - b` exactly
 when `k` is above the steady state. -/
 theorem solow_key_lt {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ : b < 1)
@@ -189,21 +197,9 @@ theorem solow_key_lt {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ : b < 
     a * k ^ (α - 1) < 1 - b ↔ solowSteadyState a b α < k := by
   have hstar_pos : 0 < solowSteadyState a b α :=
     (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).1
-  have hstar_fix : solowMap a b α (solowSteadyState a b α)
-      = solowSteadyState a b α :=
-    (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).2
-  have hstar_eq : (solowSteadyState a b α) ^ (α - 1) = (1 - b) / a :=
-    solow_rpow_sub_one_eq ha hb₁ hstar_pos hstar_fix
   have hexp_neg : α - 1 < 0 := by linarith
-  have hiff : k ^ (α - 1) < (solowSteadyState a b α) ^ (α - 1)
-      ↔ solowSteadyState a b α < k :=
-    Real.rpow_lt_rpow_iff_of_neg hk hstar_pos hexp_neg
-  have hdiv : a * k ^ (α - 1) < 1 - b ↔ k ^ (α - 1) < (1 - b) / a := by
-    rw [lt_div_iff₀ ha]
-    have hcomm : a * k ^ (α - 1) = k ^ (α - 1) * a := by ring
-    rw [hcomm]
-  rw [hdiv, ← hstar_eq]
-  exact hiff
+  rw [← lt_div_iff₀' ha, ← solow_steadyState_rpow_sub_one_eq ha hb₀ hb₁ hα₀ hα₁]
+  exact Real.rpow_lt_rpow_iff_of_neg hk hstar_pos hexp_neg
 
 /-- For `a > 0`, `0 ≤ b < 1`, `0 < α < 1` and `k > 0`, `1 - b < a * k ^ (alpha - 1)` exactly
 when `k` is below the steady state. -/
@@ -212,21 +208,9 @@ theorem solow_key_gt {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ : b < 
     1 - b < a * k ^ (α - 1) ↔ k < solowSteadyState a b α := by
   have hstar_pos : 0 < solowSteadyState a b α :=
     (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).1
-  have hstar_fix : solowMap a b α (solowSteadyState a b α)
-      = solowSteadyState a b α :=
-    (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).2
-  have hstar_eq : (solowSteadyState a b α) ^ (α - 1) = (1 - b) / a :=
-    solow_rpow_sub_one_eq ha hb₁ hstar_pos hstar_fix
   have hexp_neg : α - 1 < 0 := by linarith
-  have hiff : (solowSteadyState a b α) ^ (α - 1) < k ^ (α - 1)
-      ↔ k < solowSteadyState a b α :=
-    Real.rpow_lt_rpow_iff_of_neg hstar_pos hk hexp_neg
-  have hdiv : 1 - b < a * k ^ (α - 1) ↔ (1 - b) / a < k ^ (α - 1) := by
-    rw [div_lt_iff₀ ha]
-    have hcomm : a * k ^ (α - 1) = k ^ (α - 1) * a := by ring
-    rw [hcomm]
-  rw [hdiv, ← hstar_eq]
-  exact hiff
+  rw [← div_lt_iff₀' ha, ← solow_steadyState_rpow_sub_one_eq ha hb₀ hb₁ hα₀ hα₁]
+  exact Real.rpow_lt_rpow_iff_of_neg hstar_pos hk hexp_neg
 
 /-- For `k > 0`, the displacement `phi(k) - k` factors as
 `k * (a * k ^ (alpha - 1) - (1 - b))`. -/
@@ -293,13 +277,10 @@ theorem solow_unique {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ : b < 
     k = solowSteadyState a b α := by
   have hstar_pos : 0 < solowSteadyState a b α :=
     (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).1
-  have hstar_fix : solowMap a b α (solowSteadyState a b α)
-      = solowSteadyState a b α :=
-    (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).2
   have hk_eq : k ^ (α - 1) = (1 - b) / a :=
     solow_rpow_sub_one_eq ha hb₁ hk hfix
   have hstar_eq : (solowSteadyState a b α) ^ (α - 1) = (1 - b) / a :=
-    solow_rpow_sub_one_eq ha hb₁ hstar_pos hstar_fix
+    solow_steadyState_rpow_sub_one_eq ha hb₀ hb₁ hα₀ hα₁
   have heq : k ^ (α - 1) = (solowSteadyState a b α) ^ (α - 1) := by
     rw [hk_eq, hstar_eq]
   have hne : α - 1 ≠ 0 := by
@@ -338,6 +319,15 @@ theorem solow_limit_fixed {a b α : ℝ} {k : ℕ → ℝ} {L : ℝ} (hL : L ≠
   rw [hsame] at hshift
   exact (tendsto_nhds_unique hshift hmap).symm
 
+/-- For `a > 0`, `0 ≤ b < 1` and `0 < α < 1`, a positive limit of a Solow path
+`k (t + 1) = φ (k t)` is the steady state. -/
+private theorem solow_limit_eq_steadyState {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b)
+    (hb₁ : b < 1) (hα₀ : 0 < α) (hα₁ : α < 1) {k : ℕ → ℝ} {L : ℝ} (hL : 0 < L)
+    (hlim : Filter.Tendsto k Filter.atTop (nhds L))
+    (hrec : ∀ t, k (t + 1) = solowMap a b α (k t)) :
+    L = solowSteadyState a b α :=
+  solow_unique ha hb₀ hb₁ hα₀ hα₁ hL (solow_limit_fixed hL.ne' hlim hrec)
+
 /-- **Convergence:** for `a > 0`, `0 ≤ b < 1` and `0 < α < 1`, from any positive starting
 capital, the invariant-domain
 path `k(t+1) = φ(k(t))` converges to the unique positive steady state. The
@@ -354,7 +344,7 @@ theorem solow_tendsto {a b α k₀ : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ 
       = solowSteadyState a b α :=
     (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).2
   have hpos : ∀ t, 0 < k t := solow_path_pos ha hb₀ hk₀ h0 hrec
-  have hmono_phi := solow_strictMonoOn ha hb₀ hα₀
+  have hmono_phi := (solow_strictMonoOn ha hb₀ hα₀).monotoneOn
   rcases le_total k₀ (solowSteadyState a b α) with hcase | hcase
   · have hle : ∀ t, k t ≤ solowSteadyState a b α := by
       intro t
@@ -363,19 +353,15 @@ theorem solow_tendsto {a b α k₀ : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ 
       | succ t ih =>
         rw [hrec t]
         calc solowMap a b α (k t)
-            ≤ solowMap a b α (solowSteadyState a b α) := by
-              rcases eq_or_lt_of_le ih with heq | hlt
-              · rw [heq]
-              · exact le_of_lt (hmono_phi (Set.mem_Ici.mpr (hpos t).le)
-                  (Set.mem_Ici.mpr hstar_pos.le) hlt)
+            ≤ solowMap a b α (solowSteadyState a b α) :=
+              hmono_phi (Set.mem_Ici.mpr (hpos t).le) (Set.mem_Ici.mpr hstar_pos.le) ih
           _ = solowSteadyState a b α := hstar_fix
     have hstep : ∀ t, k t ≤ k (t + 1) := by
       intro t
       rw [hrec t]
-      rcases eq_or_lt_of_le (hle t) with heq | hlt
-      · rw [heq, hstar_fix]
-      · exact le_of_lt
-          ((solow_self_lt_map_iff ha hb₀ hb₁ hα₀ hα₁ (hpos t)).mpr hlt)
+      have hiff : k t ≤ solowMap a b α (k t) ↔ k t ≤ solowSteadyState a b α :=
+        le_iff_le_iff_lt_iff_lt.mpr (solow_map_lt_self_iff ha hb₀ hb₁ hα₀ hα₁ (hpos t))
+      exact hiff.mpr (hle t)
     have hmon : Monotone k := monotone_nat_of_le_succ hstep
     have hbdd : BddAbove (Set.range k) := by
       refine ⟨solowSteadyState a b α, fun y hy => ?_⟩
@@ -387,10 +373,8 @@ theorem solow_tendsto {a b α k₀ : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ 
       have h := le_ciSup hbdd 0
       rw [h0] at h
       exact lt_of_lt_of_le hk₀ h
-    have hfixL : solowMap a b α (⨆ i, k i) = ⨆ i, k i :=
-      solow_limit_fixed (ne_of_gt hLpos) hlim hrec
     have hLeq : (⨆ i, k i) = solowSteadyState a b α :=
-      solow_unique ha hb₀ hb₁ hα₀ hα₁ hLpos hfixL
+      solow_limit_eq_steadyState ha hb₀ hb₁ hα₀ hα₁ hLpos hlim hrec
     rw [hLeq] at hlim
     exact hlim
   · have hge : ∀ t, solowSteadyState a b α ≤ k t := by
@@ -401,18 +385,14 @@ theorem solow_tendsto {a b α k₀ : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ 
         rw [hrec t]
         calc solowSteadyState a b α
             = solowMap a b α (solowSteadyState a b α) := hstar_fix.symm
-          _ ≤ solowMap a b α (k t) := by
-              rcases eq_or_lt_of_le ih with heq | hlt
-              · rw [heq]
-              · exact le_of_lt (hmono_phi (Set.mem_Ici.mpr hstar_pos.le)
-                  (Set.mem_Ici.mpr (hpos t).le) hlt)
+          _ ≤ solowMap a b α (k t) :=
+              hmono_phi (Set.mem_Ici.mpr hstar_pos.le) (Set.mem_Ici.mpr (hpos t).le) ih
     have hstep : ∀ t, k (t + 1) ≤ k t := by
       intro t
       rw [hrec t]
-      rcases eq_or_lt_of_le (hge t) with heq | hlt
-      · rw [← heq, hstar_fix]
-      · exact le_of_lt
-          ((solow_map_lt_self_iff ha hb₀ hb₁ hα₀ hα₁ (hpos t)).mpr hlt)
+      have hiff : solowMap a b α (k t) ≤ k t ↔ solowSteadyState a b α ≤ k t :=
+        le_iff_le_iff_lt_iff_lt.mpr (solow_self_lt_map_iff ha hb₀ hb₁ hα₀ hα₁ (hpos t))
+      exact hiff.mpr (hge t)
     have hanti : Antitone k := antitone_nat_of_succ_le hstep
     have hbdd : BddBelow (Set.range k) := by
       refine ⟨solowSteadyState a b α, fun y hy => ?_⟩
@@ -423,10 +403,8 @@ theorem solow_tendsto {a b α k₀ : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ 
     have hLpos : 0 < ⨅ i, k i := by
       have h : solowSteadyState a b α ≤ ⨅ i, k i := le_ciInf hge
       exact lt_of_lt_of_le hstar_pos h
-    have hfixL : solowMap a b α (⨅ i, k i) = ⨅ i, k i :=
-      solow_limit_fixed (ne_of_gt hLpos) hlim hrec
     have hLeq : (⨅ i, k i) = solowSteadyState a b α :=
-      solow_unique ha hb₀ hb₁ hα₀ hα₁ hLpos hfixL
+      solow_limit_eq_steadyState ha hb₀ hb₁ hα₀ hα₁ hLpos hlim hrec
     rw [hLeq] at hlim
     exact hlim
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/TriangleRamseyFreeIndependenceErdosProblem925Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f6c78626c08e8c3a59d2db40b8884a9d246a38d6f39f3a0fd2d3d65c4b04b542", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e8ebf122f8bc0be45721ed0f78d5f42541a612cb5f8cde6cf1f019a61e911377"}
-  ]
-}

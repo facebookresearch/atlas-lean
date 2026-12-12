@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/PthPowersSubgroupPowerfulKourovka21Problem137.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "34d8bb6c581d85ec8690036ee30c50f89a1e54e12672d49d7b609e0a943b276d", "rationale": "Move the odd-prime proposition and its refutation from WantedExt/GroupTheory/PthPowersSubgroupPowerfulKourovka21Problem137Wanted.lean after proving the refutation, preserving both names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PthPowersSubgroupPowerfulKourovka21Problem137Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
-  ]
-}

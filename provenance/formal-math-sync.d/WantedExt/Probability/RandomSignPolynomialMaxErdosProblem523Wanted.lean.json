@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/RandomSignPolynomialMaxErdosProblem523Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbd8d781f294e337d8446b6a0951bff574ab2eca97f286b9c0c9728bfb1b0bab", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a3b5a1f28f34ec432da18532b67aeeee6146e2c37b66496f5a18be850482e098"}
-  ]
-}

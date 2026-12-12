@@ -112,6 +112,16 @@ noncomputable def deltaAddEquivOfAcyclicMiddle (hS : S.ShortExact) {n : ℕ} (hn
     Sheaf.H S.X₃ n ≃+ Sheaf.H S.X₁ (n + 1) :=
   AddEquiv.ofBijective _ (delta_bijective_of_acyclic_middle hS hn hA)
 
+/-- **Dimension shifting.** Let `X₁ ⟶ X₂ ⟶ X₃` be a short exact sequence of abelian sheaves on a
+site with `HasSheafify` and `HasExt` for abelian sheaves. If `X₂` is acyclic in every positive
+degree and `Hⁿ⁺¹(X₃)` is trivial for `n : ℕ`, then `Hⁿ⁺²(X₁)` is trivial. -/
+private theorem subsingleton_sheafH_add_two_of_acyclic_middle (hS : S.ShortExact) (n : ℕ)
+    (hA : ∀ k : ℕ, Subsingleton (Sheaf.H S.X₂ (k + 1)))
+    (h₃ : Subsingleton (Sheaf.H S.X₃ (n + 1))) :
+    Subsingleton (Sheaf.H S.X₁ (n + 1 + 1)) :=
+  let e := deltaAddEquivOfAcyclicMiddle hS (show 1 ≤ n + 1 by omega) hA
+  e.symm.injective.subsingleton
+
 variable {T : C}
 
 /-- The degree-zero connecting map: the sections of `X₃` over a terminal object `T`, identified with
@@ -442,15 +452,8 @@ theorem subsingleton_sheafH_succ_of_isFlasque :
     have : TopCat.Sheaf.IsFlasque S.X₂ := injective_isFlasque S.X₂
     have : TopCat.Sheaf.IsFlasque S.X₃ := TopCat.Sheaf.IsFlasque.of_shortExact_of_isFlasque₁₂ hS
     have hIH : Subsingleton (CategoryTheory.Sheaf.H S.X₃ (n + 1)) := ih S.X₃
-    let e := deltaAddEquivOfAcyclicMiddle (S := S) hS
-      (show 1 ≤ n + 1 by omega) (fun k => inferInstance)
-    have hGoal : Subsingleton (CategoryTheory.Sheaf.H S.X₁ (n + 1 + 1)) := by
-      apply subsingleton_of_forall_eq (0 : CategoryTheory.Sheaf.H S.X₁ (n + 1 + 1))
-      intro y
-      have h0 : e.symm y = (0 : CategoryTheory.Sheaf.H S.X₃ (n + 1)) := Subsingleton.elim _ _
-      have hy : y = e (e.symm y) := (AddEquiv.apply_symm_apply e y).symm
-      rw [hy, h0, map_zero]
-    exact hGoal
+    exact subsingleton_sheafH_add_two_of_acyclic_middle (S := S) hS n
+      (fun k => inferInstance) hIH
 
 /-- A *flasque shift resolution* of `F`: a sequence of short exact sequences starting at `F`, each
 with flasque middle term and surjective on global sections, with the cokernel of one step the
@@ -485,16 +488,8 @@ theorem subsingleton_sheafH_of_flasqueShiftResolution :
       ⟨fun n => S (n + 1), fun n => hExact (n + 1), hLink 0, fun n => hLink (n + 1),
         fun n => hFlasque (n + 1), fun n => hSurj (n + 1)⟩
     have hIH : Subsingleton (CategoryTheory.Sheaf.H (S 0).X₃ (k + 1)) := ih (S 0).X₃ hTail
-    let e := deltaAddEquivOfAcyclicMiddle (S := S 0)
-      (hExact 0) (show 1 ≤ k + 1 by omega)
-      (fun j => subsingleton_sheafH_succ_of_isFlasque j (S 0).X₂)
-    have hGoal : Subsingleton (CategoryTheory.Sheaf.H (S 0).X₁ (k + 1 + 1)) := by
-      apply subsingleton_of_forall_eq (0 : CategoryTheory.Sheaf.H (S 0).X₁ (k + 1 + 1))
-      intro y
-      have h0' : e.symm y = (0 : CategoryTheory.Sheaf.H (S 0).X₃ (k + 1)) :=
-        Subsingleton.elim _ _
-      have hy : y = e (e.symm y) := (AddEquiv.apply_symm_apply e y).symm
-      rw [hy, h0', map_zero]
+    have hGoal := subsingleton_sheafH_add_two_of_acyclic_middle (S := S 0) (hExact 0) k
+      (fun j => subsingleton_sheafH_succ_of_isFlasque j (S 0).X₂) hIH
     rwa [h0] at hGoal
 
 end AbstractFlasque

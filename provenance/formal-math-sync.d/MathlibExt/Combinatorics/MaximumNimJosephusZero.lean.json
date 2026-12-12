@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/MaximumNimJosephusZero.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "66f488e0e2f06eedb000898395fecd410c4e1618fe5e2c99b860d2c151efaf55", "rationale": "Preserve the statement and docstring of josephus_eq_mul_sub_iterate_maximumNimH_zero from WantedExt/Combinatorics/MaximumNimJosephusWanted.lean and prove it directly from the Euler recurrence."}
-  ]
-}

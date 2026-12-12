@@ -296,15 +296,18 @@ private theorem density_le_density_parent (hW : ∀ i j, W i j = W j i) (hW1 : �
     rw [show density W (U.erase u) = 1 by simp [density, hone]]
     exact density_le_one hW hW1 U
 
+/-- A module whose density is at least a positive threshold `θ` is nonempty. -/
+private theorem nonempty_of_le_density {θ : ℝ} (hθ : 0 < θ) {U : Finset V}
+    (hU : θ ≤ density W U) : U.Nonempty := by
+  rw [Finset.nonempty_iff_ne_empty]
+  rintro rfl
+  simp [density] at hU
+  linarith
+
 /-- A module that meets a positive threshold and has parent `U` is `insert u U` for some `u ∉ U`. -/
 private theorem exists_insert_eq_of_parent_eq {θ : ℝ} (hθ : 0 < θ) {U C : Finset V}
     (hC : parent W C = U) (hCθ : θ ≤ density W C) : ∃ u ∉ U, insert u U = C := by
-  have hCne : C.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    rintro rfl
-    simp [density] at hCθ
-    linarith
-  obtain ⟨u, hu, hpar, -⟩ := exists_parent_eq_erase (W := W) hCne
+  obtain ⟨u, hu, hpar, -⟩ := exists_parent_eq_erase (W := W) (nonempty_of_le_density hθ hCθ)
   rw [hpar] at hC
   subst hC
   exact ⟨u, Finset.notMem_erase u C, Finset.insert_erase hu⟩
@@ -456,18 +459,9 @@ private theorem ret_candidateTest (U : Finset V) (v : V) :
       weightedDegree W (insert v U) v < weightedDegree W (insert v U) u ∨
         weightedDegree W (insert v U) v = weightedDegree W (insert v U) u ∧ v < u) ∧
       θ ≤ density W (insert v U) := by
-  have hdeg : ∀ x, List.foldl (fun (s : ℝ) y => s + W x y) 0
-      (((insert v U).erase x).sort (· ≤ ·)) = weightedDegree W (insert v U) x := by
-    intro x
-    rw [foldl_add_eq, zero_add, sum_map_sort]
-    rfl
-  have hpair : ∀ i, List.foldl (fun (t : ℝ) j => t + W i j) 0
-      (((insert v U).filter (i < ·)).sort (· ≤ ·)) = ∑ j ∈ insert v U with i < j, W i j := by
-    intro i
-    rw [foldl_add_eq, zero_add, sum_map_sort]
-  simp only [candidateTest, TimeM.ret_bind, TimeM.ret_pure, ret_foldlM, hdeg, hpair]
+  simp only [candidateTest, TimeM.ret_bind, TimeM.ret_pure, ret_foldlM]
   simp only [foldl_and_eq, foldl_add_eq, zero_add, sum_map_sort]
-  simp [density, List.all_eq_true]
+  simp [density, weightedDegree, List.all_eq_true]
 
 /-- The candidate test decides whether `insert v U` is a child of `U` that meets the threshold. -/
 private theorem ret_candidateTest_eq_true {U : Finset V} {v : V} (hv : v ∉ U) :
@@ -475,22 +469,24 @@ private theorem ret_candidateTest_eq_true {U : Finset V} {v : V} (hv : v ∉ U) 
       parent W (insert v U) = U ∧ θ ≤ density W (insert v U) := by
   rw [ret_candidateTest, parent_insert_eq_iff hv]
 
+/-- Summing `g` over the sorted list of the nodes of `s`, with one tick per node, takes at most
+`#s` operations. -/
+private theorem time_foldlM_tick_sort_le (s : Finset V) (g : V → ℝ) :
+    ((s.sort (· ≤ ·)).foldlM
+      (fun (a : ℝ) y => (do TimeM.tick 1; pure (a + g y) : TimeM ℕ ℝ)) 0).time ≤ #s := by
+  refine (time_foldlM_le _ _ _ 1 fun b y _ => by simp).trans ?_
+  rw [one_mul, Finset.length_sort]
+
 /-- The candidate test performs at most `3 (|S| + 1)^2` operations, `S = insert v U`. -/
 private theorem time_candidateTest_le (U : Finset V) (v : V) :
     (candidateTest W θ U v).time ≤ 3 * (#(insert v U) + 1) ^ 2 := by
   set k := #(insert v U)
   have hdeg : ∀ x, ((((insert v U).erase x).sort (· ≤ ·)).foldlM
-      (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W x y) : TimeM ℕ ℝ)) 0).time ≤ k := by
-    intro x
-    refine (time_foldlM_le _ _ _ 1 fun b y _ => by simp).trans ?_
-    rw [one_mul, Finset.length_sort]
-    exact Finset.card_erase_le
+      (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W x y) : TimeM ℕ ℝ)) 0).time ≤ k :=
+    fun x => (time_foldlM_tick_sort_le _ (W x)).trans Finset.card_erase_le
   have hpair : ∀ i, ((((insert v U).filter (i < ·)).sort (· ≤ ·)).foldlM
-      (fun (t : ℝ) j => (do TimeM.tick 1; pure (t + W i j) : TimeM ℕ ℝ)) 0).time ≤ k := by
-    intro i
-    refine (time_foldlM_le _ _ _ 1 fun b y _ => by simp).trans ?_
-    rw [one_mul, Finset.length_sort]
-    exact Finset.card_filter_le _ _
+      (fun (t : ℝ) j => (do TimeM.tick 1; pure (t + W i j) : TimeM ℕ ℝ)) 0).time ≤ k :=
+    fun i => (time_foldlM_tick_sort_le _ (W i)).trans (Finset.card_filter_le _ _)
   have hU : #U ≤ k := Finset.card_le_card (Finset.subset_insert v U)
   have hchild : ∀ (d : ℝ), ((U.sort (· ≤ ·)).foldlM (fun (b : Bool) u => (do
       let du ← ((((insert v U).erase u).sort (· ≤ ·)).foldlM
@@ -804,12 +800,7 @@ theorem reverse_search_tree_monotone_density (W : V → V → ℝ) (hW : ∀ i j
       obtain ⟨k, -, hdense⟩ := exists_iterate_of_mem hU
       exact hdense 0 (Nat.zero_le k)
     · intro hU
-      have hUne : U.Nonempty := by
-        rw [Finset.nonempty_iff_ne_empty]
-        rintro rfl
-        simp [density] at hU
-        linarith
-      have hcard : 0 < #U := Finset.card_pos.2 hUne
+      have hcard : 0 < #U := Finset.card_pos.2 (nonempty_of_le_density hθ hU)
       refine mem_of_iterate hθ (#U - 1) ?_ fun i hi => ?_
       · rw [Nat.sub_add_cancel hcard]
         exact iterate_parent_card U

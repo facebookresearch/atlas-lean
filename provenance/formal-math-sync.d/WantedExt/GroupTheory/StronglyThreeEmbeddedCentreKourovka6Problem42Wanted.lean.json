@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/StronglyThreeEmbeddedCentreKourovka6Problem42Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "a7cd0ca22d48298634ed88bd5d98dde8175d723eb9e9b323642339bec0567fb9", "rationale": "Import the Hall π-subgroup definitions from their proved MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3f16637fb21aff007dbc20907ce70d04c4d38edf30c6e78a8e8f0212c9355ed8"}
-  ]
-}

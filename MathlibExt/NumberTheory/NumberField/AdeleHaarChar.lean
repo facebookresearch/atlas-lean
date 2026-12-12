@@ -212,26 +212,16 @@ private theorem map_mul_left_volume_complex {c : ℂ} (hc : c ≠ 0) :
 
 private theorem volume_image_mul_left_real {c : ℝ} (hc : c ≠ 0) {S : Set ℝ} (hS : MeasurableSet S) :
     volume ((fun x => c * x) '' S) = ‖c‖ₑ * volume S := by
-  have himg : (fun x => c * x) '' S = (fun x => c⁻¹ * x) ⁻¹' S := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      simpa [inv_mul_cancel_left₀ hc] using hx
-    · intro hy
-      exact ⟨c⁻¹ * y, hy, by field_simp⟩
+  have himg : (fun x => c * x) '' S = (fun x => c⁻¹ * x) ⁻¹' S :=
+    (Equiv.mulLeft₀ c hc).image_eq_preimage_symm S
   rw [himg, ← Measure.map_apply (measurable_const_mul _) hS,
     map_mul_left_volume_real (inv_ne_zero hc)]
   simp [_root_.smul_apply, smul_eq_mul, eNorm_inv, hc]
 
 private theorem volume_image_mul_left_complex {c : ℂ} (hc : c ≠ 0) {S : Set ℂ}
     (hS : MeasurableSet S) : volume ((fun x => c * x) '' S) = ‖c‖ₑ ^ 2 * volume S := by
-  have himg : (fun x => c * x) '' S = (fun x => c⁻¹ * x) ⁻¹' S := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      simpa [inv_mul_cancel_left₀ hc] using hx
-    · intro hy
-      exact ⟨c⁻¹ * y, hy, by field_simp⟩
+  have himg : (fun x => c * x) '' S = (fun x => c⁻¹ * x) ⁻¹' S :=
+    (Equiv.mulLeft₀ c hc).image_eq_preimage_symm S
   rw [himg, ← Measure.map_apply (measurable_const_mul _) hS,
     map_mul_left_volume_complex (inv_ne_zero hc)]
   simp only [_root_.smul_apply, smul_eq_mul]
@@ -283,69 +273,55 @@ scoped instance isAddHaarMeasure_placeMeasureComplex {w : InfinitePlace F} (hw :
     (Completion.isometryEquivComplexOfIsComplex hw).symm.continuous
     (Completion.isometryEquivComplexOfIsComplex hw).continuous
 
+/-- Let `e : K ≃+* E` be an isometric ring isomorphism between normed fields with Borel
+σ-algebras, and let `μ` be a measure on `E` with `μ ((c * ·) '' T) = ‖c‖ₑ ^ n * μ T` for every
+`c ≠ 0` and every measurable `T`. Then `μ.map e.symm` on `K` obeys the same law:
+`μ.map e.symm ((a * ·) '' S) = ‖a‖ₑ ^ n * μ.map e.symm S` for `a ≠ 0` and measurable `S`. -/
+private theorem map_symm_image_mul {K E : Type*} [NormedField K] [MeasurableSpace K]
+    [BorelSpace K] [NormedField E] [MeasurableSpace E] [BorelSpace E] (e : K ≃+* E)
+    (he : Isometry e) (μ : Measure E) (n : ℕ)
+    (hscale : ∀ {c : E}, c ≠ 0 → ∀ {T : Set E}, MeasurableSet T →
+      μ ((fun x => c * x) '' T) = ‖c‖ₑ ^ n * μ T)
+    {a : K} (ha : a ≠ 0) {S : Set K} (hS : MeasurableSet S) :
+    μ.map e.symm ((fun x => a * x) '' S) = ‖a‖ₑ ^ n * μ.map e.symm S := by
+  have hea : e a ≠ 0 := fun h => ha (by simpa using congrArg e.symm h)
+  have hmeas_symm : Measurable (⇑e.symm) :=
+    (IsometryEquiv.mk e.toEquiv he).symm.continuous.measurable
+  have himgS : MeasurableSet ((fun x => a * x) '' S) := by
+    have heq : (fun x => a * x) '' S = (Homeomorph.mulLeft₀ a ha).toMeasurableEquiv '' S := rfl
+    rw [heq, MeasurableEquiv.measurableSet_image]
+    exact hS
+  have hpre : ⇑e.symm ⁻¹' ((fun x => a * x) '' S) = (fun r => e a * r) '' (⇑e.symm ⁻¹' S) := by
+    ext r
+    constructor
+    · rintro ⟨s, hs, hsr⟩
+      refine ⟨e s, by simpa using hs, ?_⟩
+      have := congrArg e hsr
+      simpa [map_mul] using this
+    · rintro ⟨t, ht, rfl⟩
+      exact ⟨e.symm t, ht, by simp [map_mul]⟩
+  have hnorm : ‖e a‖ = ‖a‖ := he.norm_map_of_map_zero (map_zero e) a
+  have henorm : ‖e a‖ₑ = ‖a‖ₑ := by
+    rw [← ofReal_norm, ← ofReal_norm, hnorm]
+  rw [Measure.map_apply hmeas_symm himgS, Measure.map_apply hmeas_symm hS, hpre,
+    hscale hea (hmeas_symm hS), henorm]
+
 omit [NumberField F] in
 private theorem placeMeasureReal_image_mul {w : InfinitePlace F} (hw : w.IsReal)
     {a : w.Completion} (ha : a ≠ 0) {S : Set (w.Completion)} (hS : MeasurableSet S) :
     placeMeasureReal hw ((fun x => a * x) '' S) = ‖a‖ₑ * placeMeasureReal hw S := by
-  set e := Completion.ringEquivRealOfIsReal hw with he
-  have hea : e a ≠ 0 := fun h => ha (by simpa using congrArg e.symm h)
-  have hmeas_symm : Measurable (⇑e.symm) :=
-    (Completion.isometryEquivRealOfIsReal hw).symm.continuous.measurable
-  have himgS : MeasurableSet ((fun x => a * x) '' S) := by
-    have heq : (fun x => a * x) '' S = (Homeomorph.mulLeft₀ a ha).toMeasurableEquiv '' S := rfl
-    rw [heq, MeasurableEquiv.measurableSet_image]
-    exact hS
-  have hpre : ⇑e.symm ⁻¹' ((fun x => a * x) '' S) = (fun r => e a * r) '' (⇑e.symm ⁻¹' S) := by
-    ext r
-    constructor
-    · rintro ⟨s, hs, hsr⟩
-      refine ⟨e s, by simpa using hs, ?_⟩
-      have := congrArg e hsr
-      simpa [map_mul] using this
-    · rintro ⟨t, ht, rfl⟩
-      exact ⟨e.symm t, ht, by simp [map_mul]⟩
-  have hnorm : ‖e a‖ = ‖a‖ := by
-    have h0 : e (0 : w.Completion) = 0 := map_zero e
-    calc ‖e a‖ = dist (e a) (e 0) := by rw [h0, dist_zero_right]
-      _ = dist a 0 := (Completion.isometry_extensionEmbeddingOfIsReal hw).dist_eq a 0
-      _ = ‖a‖ := dist_zero_right a
-  have henorm : ‖e a‖ₑ = ‖a‖ₑ := by
-    rw [← ofReal_norm, ← ofReal_norm, hnorm]
-  unfold placeMeasureReal
-  rw [Measure.map_apply hmeas_symm himgS, Measure.map_apply hmeas_symm hS, hpre,
-    volume_image_mul_left_real hea (hmeas_symm hS), henorm]
+  have h := map_symm_image_mul (Completion.ringEquivRealOfIsReal hw)
+    (Completion.isometry_extensionEmbeddingOfIsReal hw) volume 1
+    (fun hc _ hT => by rw [pow_one]; exact volume_image_mul_left_real hc hT) ha hS
+  rwa [pow_one] at h
 
 omit [NumberField F] in
 private theorem placeMeasureComplex_image_mul {w : InfinitePlace F} (hw : w.IsComplex)
     {a : w.Completion} (ha : a ≠ 0) {S : Set (w.Completion)} (hS : MeasurableSet S) :
-    placeMeasureComplex hw ((fun x => a * x) '' S) = ‖a‖ₑ ^ 2 * placeMeasureComplex hw S := by
-  set e := Completion.ringEquivComplexOfIsComplex hw with he
-  have hea : e a ≠ 0 := fun h => ha (by simpa using congrArg e.symm h)
-  have hmeas_symm : Measurable (⇑e.symm) :=
-    (Completion.isometryEquivComplexOfIsComplex hw).symm.continuous.measurable
-  have himgS : MeasurableSet ((fun x => a * x) '' S) := by
-    have heq : (fun x => a * x) '' S = (Homeomorph.mulLeft₀ a ha).toMeasurableEquiv '' S := rfl
-    rw [heq, MeasurableEquiv.measurableSet_image]
-    exact hS
-  have hpre : ⇑e.symm ⁻¹' ((fun x => a * x) '' S) = (fun r => e a * r) '' (⇑e.symm ⁻¹' S) := by
-    ext r
-    constructor
-    · rintro ⟨s, hs, hsr⟩
-      refine ⟨e s, by simpa using hs, ?_⟩
-      have := congrArg e hsr
-      simpa [map_mul] using this
-    · rintro ⟨t, ht, rfl⟩
-      exact ⟨e.symm t, ht, by simp [map_mul]⟩
-  have hnorm : ‖e a‖ = ‖a‖ := by
-    have h0 : e (0 : w.Completion) = 0 := map_zero e
-    calc ‖e a‖ = dist (e a) (e 0) := by rw [h0, dist_zero_right]
-      _ = dist a 0 := (Completion.isometry_extensionEmbedding w).dist_eq a 0
-      _ = ‖a‖ := dist_zero_right a
-  have henorm : ‖e a‖ₑ = ‖a‖ₑ := by
-    rw [← ofReal_norm, ← ofReal_norm, hnorm]
-  unfold placeMeasureComplex
-  rw [Measure.map_apply hmeas_symm himgS, Measure.map_apply hmeas_symm hS, hpre,
-    volume_image_mul_left_complex hea (hmeas_symm hS), henorm]
+    placeMeasureComplex hw ((fun x => a * x) '' S) = ‖a‖ₑ ^ 2 * placeMeasureComplex hw S :=
+  map_symm_image_mul (Completion.ringEquivComplexOfIsComplex hw)
+    (Completion.isometry_extensionEmbedding w) volume 2
+    (fun hc _ hT => volume_image_mul_left_complex hc hT) ha hS
 
 omit [NumberField F] in
 private theorem placeMeasure_image_mul (w : InfinitePlace F) {a : w.Completion} (ha : a ≠ 0)
