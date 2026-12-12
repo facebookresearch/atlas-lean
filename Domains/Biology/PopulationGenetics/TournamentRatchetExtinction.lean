@@ -45,7 +45,7 @@ theorem equilibrium_bestClass {m s : ℝ} {p : ℕ → ℝ} (h : IsEquilibrium m
     (hs : 0 < s) (hp : 0 < p 0) : p 0 = 1 - m / s ∧ m / s < 1 := by
   have h0 := h.2.2 0
   simp only [ite_true, sub_zero, sum_range_zero, mul_zero] at h0
-  have hm : m = s * (1 - p 0) := (mul_right_cancel₀ hp.ne') (by linarith [h0] :
+  have hm : m = s * (1 - p 0) := (mul_right_cancel₀ hp.ne') (by nlinarith [h0] :
     m * p 0 = (s * (1 - p 0)) * p 0)
   have hdiv := (div_eq_iff hs.ne').2 (hm.trans (mul_comm _ _))
   rw [hdiv]; constructor <;> linarith
@@ -80,12 +80,18 @@ private theorem fraction_le_one {N i : ℕ} (hi : i ≤ N) : (i : ℝ) / N ≤ 1
   · simp
   · exact (div_le_one (by exact_mod_cast hN)).2 (by exact_mod_cast hi)
 
-private theorem birth_nonneg {N : ℕ} {m ρ : ℝ} (hm : 0 ≤ m) (hρ : 0 ≤ ρ) (i : ℕ) (hi : i ≤ N) :
+/-- With nonnegative `m` and `ρ`, the upward rate is nonnegative at every `i ≤ N`, including
+the totalized value when `ρ = 0`.
+Sources: Derived from Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+(3.2). -/
+theorem birth_nonneg {N : ℕ} {m ρ : ℝ} (hm : 0 ≤ m) (hρ : 0 ≤ ρ) (i : ℕ) (hi : i ≤ N) :
     0 ≤ birth N m ρ i := by
   exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (add_nonneg (by norm_num) (div_nonneg hm hρ)))
     (sub_nonneg.mpr (fraction_le_one hi))
 
-private theorem death_pos {N : ℕ} {m : ℝ} (hm : 0 < m) (i : ℕ) (hi : 0 < i) (hN : i ≤ N) :
+/-- With positive mutation rate, the downward rate is positive at every count `0 < i ≤ N`.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3, (3.1). -/
+theorem death_pos {N : ℕ} {m : ℝ} (hm : 0 < m) (i : ℕ) (hi : 0 < i) (hN : i ≤ N) :
     0 < death N m i := by
   exact mul_pos (by exact_mod_cast hi) (add_pos_of_nonneg_of_pos
     (div_nonneg (sub_nonneg.mpr (fraction_le_one hN)) (by norm_num)) hm)
@@ -110,9 +116,10 @@ Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v
 theorem meanExtinctionTime_eq {N : ℕ} {m ρ : ℝ} (hm : 0 < m) (hρ : 0 < ρ) (j : Fin (N + 1)) :
     let Q := KilledBirthDeath.generator N (birth N m ρ) (death N m)
     let hQ : IsRateMatrix Q := KilledBirthDeath.isRateMatrix (birth_nonneg hm.le hρ.le)
-      (fun i hi => by rcases Nat.eq_zero_or_pos i with rfl | h
-                      · simp [death]
-                      · exact (death_pos hm i h hi).le)
+      (fun i hi => by
+        rcases Nat.eq_zero_or_pos i with rfl | h
+        · simp [death]
+        · exact (death_pos hm i h hi).le)
     (∫⁻ ω, ctmcHittingTime Q j {0} ω ∂ctmcInputMeasure hQ) =
       ENNReal.ofReal (meanExtinctionTime N m ρ j) :=
   KilledBirthDeath.mean_hittingTime_zero (birth_nonneg hm.le hρ.le) (by simp [death])
@@ -158,14 +165,14 @@ at `N`. The ratio of the expected visits to the proposed scale `1/(mₙ(1−ρ�
 zero, not one. Initial values `N < 2` do not affect the limit.
 Sources: Derived here from the preceding finite identity; compare the return-count clause
 of Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3, Theorem 3.4(a). -/
-theorem equilibrium_one_ratio_tendsto_zero {m : ℕ → ℝ} (hm : ∀ N, 0 < m N)
+theorem equilibrium_one_ratio_tendsto_zero {m : ℕ → ℝ} (hm : ∀ᶠ N in atTop, 0 < m N)
     (hlim : Tendsto m atTop (𝓝 0)) :
     Tendsto (fun N : ℕ => meanVisits N (m N) (1 - 1 / N) N 1 /
       (1 / (m N * (1 - (1 - 1 / (N : ℝ)))))) atTop (𝓝 0) := by
   have h := hlim.mul (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
   apply Tendsto.congr' (f₁ := fun N : ℕ => 2 * (m N * (N : ℝ)⁻¹)) _ (by simpa using h.const_mul 2)
-  filter_upwards [eventually_ge_atTop 2] with N hN
-  rw [meanVisits_equilibrium_one hN (hm N) (by omega) le_rfl]
+  filter_upwards [eventually_ge_atTop 2, hm] with N hN hmN
+  rw [meanVisits_equilibrium_one hN hmN (by omega) le_rfl]
   simp [div_eq_mul_inv]
 
 /-- The exponent correction `η(m,ρ)` is minus `1/(2m)` times the sum of
@@ -178,6 +185,56 @@ noncomputable def eta (m ρ : ℝ) : ℝ :=
   -(Real.log ((1 + 2 * m) / (1 + 2 * m / ρ)) / (1 - ρ) +
     ∑' k : ℕ, (1 - 1 / (1 + 2 * m) ^ (k + 1)) * (1 - ρ) ^ k /
       (((k : ℝ) + 1) * (k + 2))) / (2 * m)
+
+/-- The series in `η` converges absolutely for `m > 0`, `0 < ρ < 1`. Here `k` starts at zero,
+so that its term is the paper's term with index `l = k+1`.
+Sources: Derived by geometric comparison from Igelbrink, González Casanova, Smadi and
+Wakolbinger, arXiv:2306.00471v3, Theorem 3.4(b), (3.14). -/
+theorem eta_summable {m ρ : ℝ} (hm : 0 < m) (hρ : 0 < ρ) (hρ' : ρ < 1) :
+    Summable (fun k : ℕ => (1 - 1 / (1 + 2 * m) ^ (k + 1)) * (1 - ρ) ^ k /
+      (((k : ℝ) + 1) * (k + 2))) := by
+  apply Summable.of_nonneg_of_le (g := fun k : ℕ => (1 - ρ) ^ k)
+  · intro k
+    have hpow : 1 ≤ (1 + 2 * m) ^ (k + 1) := one_le_pow₀ (by linarith)
+    have h₁ : 0 ≤ 1 - 1 / (1 + 2 * m) ^ (k + 1) := sub_nonneg.mpr ((div_le_one (by positivity)).2 hpow)
+    have h₂ : 0 ≤ 1 - ρ := by linarith
+    positivity
+  · intro k
+    have hpow : 0 ≤ (1 - ρ) ^ k := pow_nonneg (by linarith) _
+    have hfac : 1 - 1 / (1 + 2 * m) ^ (k + 1) ≤ 1 := by
+      have : 0 ≤ 1 / (1 + 2 * m) ^ (k + 1) := by positivity
+      linarith
+    have hden : 1 ≤ ((k : ℝ) + 1) * (k + 2) := by nlinarith [Nat.cast_nonneg (α := ℝ) k]
+    apply (div_le_iff₀ (by positivity)).2
+    calc _ ≤ 1 * (1 - ρ) ^ k := mul_le_mul_of_nonneg_right hfac hpow
+         _ ≤ _ := by simpa using mul_le_mul_of_nonneg_left hden hpow
+  · exact summable_geometric_of_lt_one (by linarith) (by linarith)
+
+/-- For `m > 0` and `0 < ρ < 1`, the exponent correction satisfies `η(m,ρ) ≤ 1/ρ`.
+Sources: Derived here from Igelbrink, González Casanova, Smadi and Wakolbinger,
+arXiv:2306.00471v3, (3.14), using `log x ≤ x − 1` and the nonnegative series. -/
+theorem eta_le_inv {m ρ : ℝ} (hm : 0 < m) (hρ : 0 < ρ) (hρ' : ρ < 1) : eta m ρ ≤ 1 / ρ := by
+  have ha : 0 < 1 + 2 * m := by positivity
+  have hb : 0 < 1 + 2 * m / ρ := by positivity
+  have hc : 0 < 1 - ρ := by linarith
+  have hs : 0 ≤ ∑' k : ℕ, (1 - 1 / (1 + 2 * m) ^ (k + 1)) * (1 - ρ) ^ k /
+      (((k : ℝ) + 1) * (k + 2)) := by
+    apply tsum_nonneg; intro k
+    have hp : 1 ≤ (1 + 2 * m) ^ (k + 1) := one_le_pow₀ (by linarith)
+    have hn : 0 ≤ 1 - 1 / (1 + 2 * m) ^ (k + 1) := by
+      apply sub_nonneg.mpr; exact (div_le_one (by positivity)).2 hp
+    positivity
+  have hlog := Real.log_le_sub_one_of_pos (div_pos hb ha)
+  rw [Real.log_div hb.ne' ha.ne'] at hlog
+  have hrat : (1 + 2 * m / ρ) / (1 + 2 * m) - 1 ≤ (2 * m * (1 - ρ)) / ρ := by
+    field_simp
+    nlinarith [mul_nonneg (sq_nonneg m) hc.le]
+  have hl : -(Real.log ((1 + 2 * m) / (1 + 2 * m / ρ)) / (1 - ρ)) ≤ (2 * m) / ρ := by
+    rw [← neg_div, div_le_iff₀ hc, Real.log_div ha.ne' hb.ne']
+    linarith [hlog.trans hrat]
+  unfold eta
+  apply (div_le_iff₀ (by positivity)).2
+  linarith
 
 /-- The scale `vₙ` of (3.14) is `exp(2Nm(1−ρ)² η(m,ρ))/(m(1/ρ−1))` for population size
 `N`, positive `m` and `0 < ρ < 1`; division is totalized to zero at a zero denominator.

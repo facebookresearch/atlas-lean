@@ -52,9 +52,9 @@ theorem edgeCost_eq_sum (b d f : ℕ → ℝ) (k i : ℕ) : edgeCost b d f k i =
   | succ k ih =>
     rw [edgeCost, ih, sum_range_succ' _ (k + 1)]
     simp only [prod_range_succ', Nat.add_zero, prod_range_zero, one_mul]
-    simp only [Nat.add_right_comm i _ 1, Nat.add_assoc, Nat.add_comm 1] at *
-    simp only [add_div, mul_div_assoc, div_eq_mul_inv, mul_sum, sum_mul]
-    rw [add_comm]
+    simp only [Nat.add_assoc, Nat.add_comm 1]
+    simp only [div_eq_mul_inv, add_mul, mul_sum, sum_mul]
+    rw [add_comm (f i * _)]
     congr 1
     apply sum_congr rfl
     intro l _
@@ -80,9 +80,10 @@ private theorem backward {N : ℕ} {b d f : ℕ → ℝ} (hbN : b N = 0)
   rw [Nat.sub_add_cancel hi] at h
   rw [h, difference]
   rcases eq_or_lt_of_le hiN with rfl | hlt
-  · simp [edgeCost, hbN, (hd i hi le_rfl).ne']
+  · simp [edgeCost, hbN]
+    field_simp [(hd i hi le_rfl).ne']
   · rw [show N - i = (N - (i + 1)) + 1 by omega, edgeCost]
-    field_simp
+    field_simp [(hd i hi hiN).ne']
 
 private theorem unique {N : ℕ} {b d f u : ℕ → ℝ} (h0 : u 0 = 0) (hbN : b N = 0)
     (hd : ∀ i, 0 < i → i ≤ N → 0 < d i)
@@ -126,7 +127,10 @@ private theorem potential_nonneg {N : ℕ} {b d f : ℕ → ℝ} (hb : ∀ i ≤
   have := mem_range.mp hk
   exact edge_nonneg hb hd hf _ _ (by omega) (by omega)
 
-private def state (N k : ℕ) : Fin (N + 1) := ⟨min k N, by omega⟩
+/-- The count `k` clipped to the state space `{0,…,N}` is `min k N`.
+Sources: Finite state indexing for Igelbrink, González Casanova, Smadi and Wakolbinger,
+arXiv:2306.00471v3, §4.1. -/
+def state (N k : ℕ) : Fin (N + 1) := ⟨min k N, by omega⟩
 
 /-- On `{0,…,N}`, the generator puts rates `b i`, `d i` at the upward and downward neighbors
 (clamped at the endpoints) and subtracts `b i + d i` on the diagonal. At an endpoint an
@@ -145,9 +149,10 @@ theorem isRateMatrix {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i)
   constructor
   · intro i j hij
     have hi : i.val ≤ N := by omega
-    simp only [generator, if_neg (Ne.symm hij), sub_zero]
-    exact add_nonneg (ite_nonneg (fun _ => hb i hi) (fun _ => le_rfl))
-      (ite_nonneg (fun _ => hd i hi) (fun _ => le_rfl))
+    have h₁ := hb i hi
+    have h₂ := hd i hi
+    simp only [generator, ite_eq_right (Ne.symm hij), sub_zero]
+    split_ifs <;> positivity
   · intro i
     simp [generator, sum_sub_distrib, sum_add_distrib]
 
@@ -167,9 +172,10 @@ Lemma 4.1 and (4.5); Norris, *Markov Chains*, §3.3 (backward equation). -/
 theorem mean_hittingTime_zero {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i)
     (hd₀ : 0 ≤ d 0) (hd : ∀ i, 0 < i → i ≤ N → 0 < d i) (hbN : b N = 0)
     (j : Fin (N + 1)) :
-    let hQ := isRateMatrix hb (fun i hi => by rcases Nat.eq_zero_or_pos i with rfl | h
-                                             · exact hd₀
-                                             · exact (hd i h hi).le)
+    let hQ := isRateMatrix (d := d) hb (fun i hi => by
+      rcases Nat.eq_zero_or_pos i with rfl | h
+      · exact hd₀
+      · exact (hd i h hi).le)
     (∫⁻ ω, ctmcHittingTime (generator N b d) j {0} ω ∂ctmcInputMeasure hQ) =
       ENNReal.ofReal (potential N b d (fun _ => 1) j) := by
   intro hQ
@@ -292,7 +298,7 @@ theorem hasSum_visits {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 ≤ b i
     have hdif := backward (f := fun k => if k = n then b k + d k else 0) hbN hd hi hN
     change d i * (u i - u (i.val - 1)) = _ + b i * (u (i.val + 1) - u i) at hdif
     change u i = f i + ∑ k, (jumpChain hb hd).prob i k * u k
-    rw [jump_apply hb hd, ← sub_eq_iff_eq_add', eq_div_iff hpos.ne']
+    rw [jump_apply hb hd _ h, ← sub_eq_iff_eq_add', eq_div_iff hpos.ne']
     simp only [state, min_eq_left (by omega : i.val - 1 ≤ N)]
     by_cases ht : i.val = N
     · rw [ht, hbN] at hdif ⊢; simp only [f]; split_ifs at * <;> linarith
@@ -328,7 +334,7 @@ theorem visits_one {N j : ℕ} {b d : ℕ → ℝ} (hd : ∀ i, 0 < i → i ≤ 
     (by simp [u]) hbN hd (fun i hi hiN => ?_) hN
   · simpa [u, hj.ne'] using h.symm
   · by_cases h : i = 1
-    · subst i; simp [u, (hd 1 (by decide) hiN).ne']
+    · subst i; simp [u]; field_simp [(hd 1 (by decide) hiN).ne']
     · have hpred : i - 1 ≠ 0 := by omega
       simp [u, h, hi.ne', hpred]
 
