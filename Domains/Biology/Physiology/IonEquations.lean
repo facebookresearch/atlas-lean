@@ -8,10 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Biophysics.MembraneCable
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+
+/-!
+# Ion equations of a pump–leak model of neuronal chloride homeostasis
+
+The solution predicate of the single-compartment sodium, potassium and chloride equations with a
+sodium–potassium pump, a potassium–chloride cotransporter and a prescribed cell volume.
+-/
 
 @[expose] public section
 
@@ -70,7 +76,8 @@ Source: K. M. Düsterwald et al., "Biophysical models reveal the relative import
 proteins and impermeant anions in chloride homeostasis", eLife 7, e39575 (2018),
 https://doi.org/10.7554/eLife.39575; published edition deposited as PMC6200395,
 Materials and methods, single-compartment model, equations (1)–(6). -/
-public def_wanted ion_equations
+@[nolint unusedArguments defsWithUnderscore]
+public def ion_equations
     (Na_o K_o Cl_o C_m F R T P gNa gK gCl gKCC2 z : ℝ)
     (w A_m X_i : ℝ → ℝ) (t₀ : ℝ)
     (hw : ContDiff ℝ 1 w) (hw_pos : ∀ t, 0 < w t)
@@ -90,6 +97,7 @@ public def_wanted ion_equations
             w A_m X_i t (Na t) (K t) (Cl t)
           HasDerivWithinAt Na rates.1 (Set.Ici t₀) t ∧
             HasDerivWithinAt K rates.2.1 (Set.Ici t₀) t ∧
-            HasDerivWithinAt Cl rates.2.2 (Set.Ici t₀) t }
+            HasDerivWithinAt Cl rates.2.2 (Set.Ici t₀) t } :=
+  ⟨_, fun _ _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.IonEquationsWanted
