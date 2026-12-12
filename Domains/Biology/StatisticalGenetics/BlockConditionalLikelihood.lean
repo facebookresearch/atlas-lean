@@ -149,9 +149,12 @@ theorem block_conditional_moments {Ω : Type*} [MeasurableSpace Ω] (P : Measure
     apply (condExp_prod_ae_eq_integral_condDistrib hZ hR (hSm i).stronglyMeasurable (hS i)).trans
     filter_upwards [hf, hQ] with ω h q
     simp only [S, score_split, Pi.add_apply]
-    rw [integral_add (integrable_const _) ?_, integral_const, probReal_univ, one_smul, h.1,
-      add_zero]
-    exact integrable_finsetSum _ fun k _ => ((q.1 k).integrable (by norm_num)).const_mul _
+    have hi : Integrable (fun r => blockScore (Matrix.of (Z ω).1) r i)
+        (condDistrib R Z P (Z ω)) :=
+      integrable_finsetSum Finset.univ (f := fun k (r : Fin n → ℝ) =>
+        (n : ℝ)⁻¹ * (Z ω).1 k i * r k) fun k _ => ((q.1 k).integrable (by norm_num)).const_mul _
+    rw [integral_add (integrable_const _) hi, integral_const, probReal_univ, one_smul, h.1,
+      add_zero] <;> rfl
   · intro i j
     have hv : Measurable (fun v : BlockData p p => (1 - H) / n * v.1 i j) := by fun_prop
     apply descend hm hZ.comap_le (hv.comp hV).stronglyMeasurable
@@ -162,7 +165,7 @@ theorem block_conditional_moments {Ω : Type*} [MeasurableSpace Ω] (P : Measure
 
 namespace OrthogonalBlocks
 
-local notation "sgn" => (fun b : Bool => if b then (1 : ℝ) else -1)
+local notation "sgn" => (fun b : Bool => cond b (1 : ℝ) (-1))
 
 local notation "coin" => bernoulliMeasure true false (⟨1 / 2, by constructor <;> norm_num⟩)
 
@@ -178,7 +181,7 @@ columns `s(1,1,−1,−1)` and `t(1,−1,1,−1)`. Each column forms its own one
 
 Sources: Counterexample derived here for Hu et al. (2017), Methods, “Calculation of posterior
 effect sizes”, https://doi.org/10.1371/journal.pcbi.1005589. -/
-def desgn (w : Fin 4 → Bool) : Matrix (Fin 4) (Fin 2) ℝ :=
+def design (w : Fin 4 → Bool) : Matrix (Fin 4) (Fin 2) ℝ :=
   !![sgn (w 0), sgn (w 1); sgn (w 0), -sgn (w 1);
     -sgn (w 0), sgn (w 1); -sgn (w 0), -sgn (w 1)]
 
@@ -231,15 +234,18 @@ theorem conditional_variance_counterexample :
   dsimp only
   have hmean (c : ℝ) (i : Fin 4) : (∫ w, c * sgn (w i) ∂law) = 0 := by
     unfold law
-    rw [integral_comp_eval (X := fun _ : Fin 4 => Bool) (f := fun b => c * sgn b)
+    rw [integral_comp_eval (X := fun _ : Fin 4 => Bool) (μ := fun _ => coin) (i := i)
+      (f := fun b => c * sgn b)
       (measurable_of_finite _).aestronglyMeasurable]
     simp [integral_bernoulliMeasure, smul_eq_mul]
     ring
   have hm (j : Fin 2) : (∫ w, effects w j ∂law) = 0 := by
-    fin_cases j <;> apply hmean
+    fin_cases j
+    · exact hmean _ 2
+    · exact hmean _ 3
   have hv : Var[fun w => effects w 0; law] = 9 / 25 := by
     rw [variance_eq_integral (measurable_of_finite _).aemeasurable, hm]
-    have hsq (w : Fin 4 → Bool) : (effects w 0 - 0) ^ 2 = 9 / 25 := by
+    have hsq (w : Fin 4 → Bool) : effects w 0 ^ 2 = 9 / 25 := by
       cases h : w 2 <;> norm_num [effects, h]
     simp [hsq]
   refine ⟨iIndepFun_pi (X := fun _ => id) (fun _ => measurable_id.aemeasurable), hm,
