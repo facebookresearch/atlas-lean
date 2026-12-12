@@ -9,7 +9,10 @@ module
 
 public import CSLibExt.MachineLearning.Sequence.BinaryPrefix
 public import CSLibExt.MachineLearning.Sequence.CliqueWord
+public import CSLibExt.MachineLearning.Sequence.ForwardBackward
+public import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -111,7 +114,7 @@ private theorem readMass_eq {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : �
   simp [readMass, Fintype.sum_option, chromosome_none, chromosome_some, diploid, readPair,
     encodeWord]
   ring_nf
-  simp [mul_comm]
+  simp only [Fin.isValue, one_div]
   rw [← Finset.mul_sum]
   ring
 
@@ -231,5 +234,123 @@ theorem decode_approximate_genotype {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [D
     exact h
   · rw [hoff g he, mul_zero, div_le_iff₀ (normalizer_pos G), zero_mul] at h
     exact h.trans (mul_nonneg (by linarith) (Nat.cast_nonneg _))
+
+/-- **Exact maximum genotype probability in the reduced instance.** For a graph on `n+1`
+vertices with decidable adjacency, the greatest posterior among all `n+2`-locus calls equals
+the clique number divided by `Z=∑ᵥ 2^deg(v)`. The value is attained by the marker followed by
+the indicator of a maximum clique. This also transfers approximations that return only a value.
+
+Sources: Duitama et al., Theorem 1, equation (7), https://doi.org/10.1186/1471-2105-12-S1-S53;
+Lyngsø and Pedersen, https://doi.org/10.1016/S0022-0000(02)00009-0; the value formula is
+derived here for the subcube-weighted instance. -/
+theorem maximum_genotype_probability {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj] :
+    IsGreatest (Set.range (genotypePosterior (cliqueHMM G) n))
+      ((G.cliqueNum : ℝ) / normalizer G) := by
+  obtain ⟨hon, hoff⟩ := posterior_fairPrefix (normalized_cliqueHMM G) n
+  constructor
+  · obtain ⟨D, hD⟩ := G.exists_isNClique_cliqueNum
+    refine ⟨encodeWord (fun j => decide (j ∈ D)), ?_⟩
+    rw [hon, likelihood_cliqueHMM, compatible_indicator G D hD.1, hD.2]
+  · rintro y ⟨g, rfl⟩
+    by_cases he : ∃ w, encodeWord w = g
+    · obtain ⟨w, rfl⟩ := he
+      rw [hon, likelihood_cliqueHMM, div_le_div_iff_of_pos_right (normalizer_pos G)]
+      exact_mod_cast (isClique_compatible G w).card_le_cliqueNum
+    · rw [hoff g he]; positivity
+
+/-- **Independent parental founder-pair chain with read weights.** Given binary HMMs with
+`K` maternal and `L` paternal states and real weights, identify the pairs with `Fin (K*L)`.
+Multiply the parental initial and transition weights. At a pair `(i,j)`, the weight of a
+read-likelihood vector `r` is `∑ₐ∑ᵦ eᵢ(a)eⱼ(b)r(a+b)` for binary alleles `a,b`.
+The observation is a vector of likelihoods, not a probability distribution over vectors.
+
+Sources: Duitama et al., equations (5), (8)–(10) and Posterior decoding algorithm,
+https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+noncomputable def founderPairs {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (Fin L) Bool ℝ) :
+    HMM (Fin (K * L)) (Fin 3 → ℝ) ℝ where
+  init s := M.init (finProdFinEquiv.symm s).1 * N.init (finProdFinEquiv.symm s).2
+  trans s u := M.trans (finProdFinEquiv.symm s).1 (finProdFinEquiv.symm u).1 *
+    N.trans (finProdFinEquiv.symm s).2 (finProdFinEquiv.symm u).2
+  emit s r := ∑ a : Bool, ∑ b : Bool,
+    M.emit (finProdFinEquiv.symm s).1 a * N.emit (finProdFinEquiv.symm s).2 b * r (dosage a b)
+
+/-- **Restricting the dosage at a single site.** For an arbitrary stream of real read
+likelihoods, a natural site `i` and dosage `d`, keep each likelihood except at `i`,
+where every dosage different from `d` receives weight zero.
+
+Sources: Duitama et al., Posterior decoding algorithm, Step 1,
+https://doi.org/10.1186/1471-2105-12-S1-S53; likelihood mask derived here. -/
+def restrictSite (r : ℕ → Fin 3 → ℝ) (i : ℕ) (d : Fin 3) : ℕ → Fin 3 → ℝ :=
+  fun j e => if j = i ∧ e ≠ d then 0 else r j e
+
+/-- **One-site genotype posterior.** Given two finite binary parental HMMs, site `t`, `k`
+further loci, read-likelihood vectors `r`, and dosage `d`, divide the founder-pair likelihood
+with `d` imposed at `t` by the unrestricted likelihood, both through site `t+k`. With
+normalized models, genuine read likelihoods, and positive evidence, this is the conditional
+probability that the dosage at `t` is `d`. As a real expression it is zero at zero evidence.
+
+Sources: Duitama et al., Posterior decoding algorithm, Step 1,
+https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+noncomputable def sitePosterior {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (Fin L) Bool ℝ)
+    (r : ℕ → Fin 3 → ℝ) (t k : ℕ) (d : Fin 3) : ℝ :=
+  likelihood (founderPairs M N) (restrictSite r t d) (t + k) /
+    likelihood (founderPairs M N) r (t + k)
+
+/-- **Read weight by founder-pair tables.** For finite parental chains with real weights,
+read-likelihood vectors `r`, site `t` and `k` further sites, form the forward and backward
+tables at `t` and sum their entrywise products over the `K*L` founder pairs. Each table is
+constructed once, outside the sum; no genotype strings are enumerated.
+
+Sources: Duitama et al., Posterior decoding algorithm, equations (8)–(15),
+https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+noncomputable def tableEvidence {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (Fin L) Bool ℝ)
+    (r : ℕ → Fin 3 → ℝ) (t k : ℕ) : ℝ :=
+  let a := forwardTab r (founderPairs M N) t
+  let b := backwardTab r (founderPairs M N) k t
+  ∑ s : Fin (K * L), a[s] * b[s]
+
+private theorem tableEvidence_eq {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (Fin L) Bool ℝ)
+    (r : ℕ → Fin 3 → ℝ) (t k : ℕ) :
+    tableEvidence M N r t k = likelihood (founderPairs M N) r (t + k) := by
+  rw [likelihood_eq_sum_forward_mul_backward]
+  simp only [tableEvidence, forwardTab_get, backwardTab_get]
+
+/-- **Single-site posterior decoding by forward–backward tables.** For finite binary parental
+HMMs, arbitrary real read-likelihood vectors, a site `t`, `k` further sites and dosage `d`,
+the site posterior is the ratio of restricted and unrestricted table sums. This tabulates the
+ordinary dense founder-pair recursion; it does not require positive parameters. For a
+probability interpretation the parental models are normalized, the read weights are their
+conditional likelihoods, and the unrestricted evidence is positive.
+
+Sources: Duitama et al., Posterior decoding algorithm, equations (8)–(15),
+https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+theorem sitePosterior_eq_tables {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (Fin L) Bool ℝ)
+    (r : ℕ → Fin 3 → ℝ) (t k : ℕ) (d : Fin 3) :
+    sitePosterior M N r t k d = tableEvidence M N (restrictSite r t d) t k /
+      tableEvidence M N r t k := by
+  simp only [sitePosterior, tableEvidence_eq]
+
+/-- **Posterior-decoded site.** For finite binary parental HMMs, read likelihoods through
+site `t+k`, and query site `t`, choose the first of the three dosages maximizing its
+forward–backward table ratio. At zero total evidence all three totalized ratios are zero.
+
+Sources: Duitama et al., Posterior decoding algorithm, Steps 1–2,
+https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+noncomputable def posteriorCall {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (Fin L) Bool ℝ)
+    (r : ℕ → Fin 3 → ℝ) (t k : ℕ) : Fin 3 :=
+  argmaxFin fun d => tableEvidence M N (restrictSite r t d) t k / tableEvidence M N r t k
+
+/-- **The decoded dosage maximizes its single-site posterior.** For any finite binary parental
+models, read likelihoods, site `t`, and `k` further loci, no dosage has a larger totalized
+single-site posterior than the dosage returned by the table decoder. This makes no joint-MAP
+claim about calls at different sites.
+
+Sources: Duitama et al., Posterior decoding algorithm, Steps 1–2,
+https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+theorem sitePosterior_le_call {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (Fin L) Bool ℝ)
+    (r : ℕ → Fin 3 → ℝ) (t k : ℕ) (d : Fin 3) :
+    sitePosterior M N r t k d ≤ sitePosterior M N r t k (posteriorCall M N r t k) := by
+  simp only [sitePosterior_eq_tables, posteriorCall]
+  exact le_argmaxFin _ d
 
 end Domains.Biology.StatisticalGenetics.HaplotypeGenotyping
