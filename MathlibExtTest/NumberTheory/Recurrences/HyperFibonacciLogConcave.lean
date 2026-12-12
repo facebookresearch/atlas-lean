@@ -126,3 +126,21 @@ example : (Matrix.of fun i j : Fin 4 =>
     generalizedHyperFibonacci (-2) (-1) 0 2 (0 + i + j)).det = 0 := by
   rw [generalizedHyperFibonacci_hankel_det (p := -2) (a := -1) (b := 0) (r := 2) (n := 0)]
   norm_num
+
+-- Test both discriminant signs at the smallest admitted hyper-order.
+example : ∃ N : ℕ, ∀ n ≥ N,
+    Matrix.HasPositiveMinors (Matrix.of fun i j : Fin 3 =>
+      (generalizedHyperFibonacci 1 0 1 1 (2 * n + 1 + i - j) : ℝ)) :=
+  (generalizedHyperFibonacci_toeplitz_hasPositiveMinors 1 0 1 (by decide) (by decide) (by decide)
+    1 (by decide)).2 (by decide)
+
+example : ∃ N : ℕ, ∀ n ≥ N,
+    Matrix.HasPositiveMinors (Matrix.of fun i j : Fin 3 =>
+      (generalizedHyperFibonacci 1 2 1 1 (2 * n + i - j) : ℝ)) :=
+  (generalizedHyperFibonacci_toeplitz_hasPositiveMinors 1 2 1 (by decide) (by decide) (by decide)
+    1 (by decide)).1 (by decide)
+
+-- Parity is necessary: the adjacent even shift gives a negative full determinant.
+example : (Matrix.of fun i j : Fin 3 =>
+    generalizedHyperFibonacci 1 0 1 1 (2 + i - j)).det = -1 := by
+  rw [Matrix.det_fin_three]; decide +kernel
