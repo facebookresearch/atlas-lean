@@ -18,5 +18,6 @@ as representations of $S_n$.
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; read in the authors' copy, https://math.mit.edu/~etingof/reprbook.pdf (PDF of 3 June 2024), whose numbering and printed page numbers are used: §5.24, Problem 5.24.1(b), last sentence, p. 135; the sign representation $\mathbb{C}_-$ is introduced in §4.3, p. 65.
-- The same statement is Problem 4.68(b), p. 68, of the earlier lecture-notes version, arXiv:0901.0827v5.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; authors’ PDF (reprbook.pdf), §5.24, Problem 5.24.1(b), last sentence, p. 135; §4.3, p. 65.
+- P. Etingof et al., *Introduction to Representation Theory*, arXiv:0901.0827v5, Problem 4.68(b), p. 68.
+- M. Wildon, [*A Combinatorial Introduction to the Representation Theory of $S_n$*](https://www.ma.rhul.ac.uk/~uvah099/Maths/SymComb.pdf), January 2001, §5, p. 22, paragraph on the sign involution (the isomorphism in characteristic zero).
