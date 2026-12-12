@@ -38,15 +38,17 @@ not a clinical dosing protocol.
   The [projected step identity](../../proj-doses-sub-ae-eq.md) uses the
   [scalar box projection](../../clip.md), [scalar tangent projection](../../tangent-proj.md),
   their pointwise lifts [to doses](../../proj-doses.md) and
-  [to directions](../../proj-tangent.md), and the [pointwise sign cone](../../sign-cone.md).
+  [to directions](../../proj-tangent.md).
   The nearest-point results are separate: [dose projection](../../e-lp-norm-sub-proj-doses-le.md)
-  and [sign-cone projection](../../e-lp-norm-sub-proj-tangent-le.md).
+  and [projection onto the sign cone](../../e-lp-norm-sub-proj-tangent-le.md)
+  ([sign cone](../../sign-cone.md)).
 - **Bang-bang condition:** see the [ensemble pointwise minimum statement](../../ae-minimum-of-is-min-on-ensemble-cost.md)
-  and the [proved implication from the directional derivative](../../ae-minimum-of-is-min-on.md).
+  and [the implication from the directional derivative](../../ae-minimum-of-is-min-on.md).
   The [scalar linear minimization result](../../bang-bang-of-minimum.md) gives
-  the two endpoint choices. These use **minimization** with the switching
-  function defined by the displayed cost gradient; arXiv v3 Remark 4,
-  Eq. (2.10), prints the opposite optimization sign.
+  the two endpoint choices. These use **minimization** with $\psi=\nabla\mathcal J$
+  as on the [ensemble derivative statement](../../has-deriv-at-ensemble-cost.md)
+  (the source's Eq. (2.23)); arXiv v3 Remark 4, Eq. (2.10), prints the opposite
+  optimization sign.
 
 ## Remarks
 
@@ -75,4 +77,4 @@ The source's claims beyond the statements linked above:
 ## Sources
 
 - A. Scagliotti, F. Scagliotti, L. D. Locati, and F. Sottotetti, “Ensemble Optimal Control for Managing Drug Resistance in Cancer Therapies”, *Bulletin of Mathematical Biology* 88 (2026), 92, <https://doi.org/10.1007/s11538-026-01661-z>.
-- The authors' [arXiv:2503.08927v3](https://arxiv.org/abs/2503.08927v3): §2, Eqs. (2.1)–(2.8), Lemma 2.1, Theorem 2.2, Remarks 3–4, Proposition 2.5, Corollary 2.6, Lemma 2.7, and Proposition 2.8; §3.3 for the simulation discussion.
+- The authors' [arXiv:2503.08927v3](https://arxiv.org/abs/2503.08927v3): §1, p. 5; §2, Eqs. (2.1)–(2.8), Lemma 2.1, Theorem 2.2, Remarks 3–4, Proposition 2.5, Corollary 2.6, Lemma 2.7, and Proposition 2.8; §3.3 for the simulation discussion.
