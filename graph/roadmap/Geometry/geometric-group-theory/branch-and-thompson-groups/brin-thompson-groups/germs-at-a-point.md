@@ -6,7 +6,9 @@ Let $r$ count the coordinates of $x$ whose binary sequence is eventually periodi
 
 Source: C. Bleak and D. Lanoue, [*A family of non-isomorphism results*](https://arxiv.org/pdf/0807.4955v1), *Geometriae Dedicata* 146 (2010), §§2.1–2.2 of the linked version for germs and rational coordinates, and §3.1, Lemma 3 for the isomorphism in finite dimension.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Brin–Thompson group nV](brin-thompson-group.md)
 - [Cantor space](../../../../Dynamics/topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)
