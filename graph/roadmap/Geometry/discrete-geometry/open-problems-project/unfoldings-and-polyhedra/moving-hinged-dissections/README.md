@@ -4,8 +4,11 @@
 
 - [A moving chain for equal-area polygons](moving-chain-for-equal-area-polygons-theorem.md)
 - [A common static hinged dissection of equal-area polygons](common-static-hinged-dissection-of-equal-area-polygons.md)
-- [A common polygonal dissection of equal-area polygons](lowry-wallace-bolyai-gerwien-common-dissection.md)
-- [A common refinement of hinged figures with the same pieces](common-refinement-of-hinged-figures.md)
+- [Refinement of hinged figures](refinement-of-hinged-figures.md)
+- [Tree-like and chain-like hinged figures, and their boundary](tree-like-and-chain-like-hinged-figures.md)
+- [Rooted subtrees and rooted subtree movements](rooted-subtrees-and-subtree-movements.md)
+- [The configuration induced by a refinement](configuration-induced-by-a-refinement.md)
+- [A common refinement of tree-like hinged figures with the same pieces](common-refinement-of-hinged-figures.md)
 - [Transitivity of refinement of hinged figures](transitivity-of-hinged-refinement.md)
 - [Rooted subtree movements rearrange a tree-like hinged figure](rooted-subtree-movements-rearrange-hinged-figures.md)
 - [Simulating a rooted subtree movement by refinement](simulating-a-subtree-movement-by-refinement.md)

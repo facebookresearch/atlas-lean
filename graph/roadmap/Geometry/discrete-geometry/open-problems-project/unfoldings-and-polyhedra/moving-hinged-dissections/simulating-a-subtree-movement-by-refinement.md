@@ -6,9 +6,9 @@ Taking a refinement $G$ of $F$ rather than $F$ itself is what lets the statement
 
 ## Depends on
 
-- [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations](../planar-configurations-of-a-hinged-figure.md).
-- [Rooted subtree movements rearrange a tree-like hinged figure](rooted-subtree-movements-rearrange-hinged-figures.md), for the movement itself.
+- [Refinement of hinged figures](refinement-of-hinged-figures.md)
+- [Rooted subtrees and rooted subtree movements](rooted-subtrees-and-subtree-movements.md)
 
 ## Sources
 
-- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), no. 1, 150–186, <https://doi.org/10.1007/s00454-010-9305-9>, read in the authors' version linked from that page, whose numbering these locators follow: §3.2, Lemma 5, with the motivation of §3.3 and the proof of §3.4.
+- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), no. 1, 150–186, <https://doi.org/10.1007/s00454-010-9305-9>, read in the authors' version linked from that page, whose numbering these locators follow and whose published numbering and text were not checked: §3.2, Lemma 5, with the motivation of §3.3 and the proof of §3.4.

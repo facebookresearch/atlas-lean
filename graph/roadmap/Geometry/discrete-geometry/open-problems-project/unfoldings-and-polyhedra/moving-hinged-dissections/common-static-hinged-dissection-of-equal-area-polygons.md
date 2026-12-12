@@ -7,14 +7,15 @@ The pieces come from a common polygonal dissection of the family. For each targe
 ## Depends on
 
 - [Simple polygons](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md).
-- [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations](../planar-configurations-of-a-hinged-figure.md).
+- [Refinement of hinged figures](refinement-of-hinged-figures.md)
 
 ## Proof depends on
 
-- [A common polygonal dissection of equal-area polygons](lowry-wallace-bolyai-gerwien-common-dissection.md)
-- [A common refinement of hinged figures with the same pieces](common-refinement-of-hinged-figures.md)
+- [A common refinement of tree-like hinged figures with the same pieces](common-refinement-of-hinged-figures.md)
 - [Transitivity of refinement of hinged figures](transitivity-of-hinged-refinement.md)
+- [The configuration induced by a refinement](configuration-induced-by-a-refinement.md)
+- The Lowry–Wallace–Bolyai–Gerwien theorem, that polygons of equal area have a common dissection into finitely many polygons, used by the source for a finite family; no page of the graph states it yet.
 
 ## Sources
 
-- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), no. 1, 150–186, <https://doi.org/10.1007/s00454-010-9305-9>, read in the authors' version linked from that page, whose numbering these locators follow: §3.2, Corollary 7 and its proof.
+- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), no. 1, 150–186, <https://doi.org/10.1007/s00454-010-9305-9>, read in the authors' version linked from that page, whose numbering these locators follow and whose published numbering and text were not checked: §3.2, Corollary 7 and its proof, which uses the common dissection theorem, Theorem 6 and Lemma 3.
