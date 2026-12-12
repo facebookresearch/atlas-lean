@@ -11,7 +11,8 @@ $$
 ## Depends on
 
 - [Elliptic-curve discrete logarithm problem](../elliptic-curve-discrete-logarithm-problem.md)
-- [Torsion Cardinality](../../../../../AlgebraicGeometry/not-yet-classified/smul-some-eq-zero-iff.md)
+- [Elliptic divisibility sequence associated to a point](sequence-associated-to-a-point.md)
+- [Vanishing of a division polynomial at a torsion point](../../../../../AlgebraicGeometry/not-yet-classified/smul-some-eq-zero-iff.md)
 
 ## Proof depends on
 
@@ -19,7 +20,7 @@ None.
 
 ## Expansion
 
-In characteristic $2$ every element of $K^\times$ is a square, so the question is trivial there. The answer is a single bit about $k$; Lauter and Stange relate it to the ECDLP for points of odd order under further conditions on $P$. Prerequisite still to add to this graph: a page for the integer-indexed division polynomials $\psi_n$ of a Weierstrass curve.
+In characteristic $2$ every element of $K^\times$ is a square, so the question is trivial there. The answer is a single bit about $k$; Lauter and Stange relate it to the ECDLP for points of odd order under further conditions on $P$. The terms use the [division polynomials of the fixed Weierstrass equation](weierstrass-division-polynomials.md), evaluated as in the [sequence associated to a point](sequence-associated-to-a-point.md). The residue decision in Problem 3 and its relation to the ECDLP under the additional hypotheses of §7 are separate targets for expansion.
 
 ## Sources
 
