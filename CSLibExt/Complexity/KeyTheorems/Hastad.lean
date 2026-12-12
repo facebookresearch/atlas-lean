@@ -25,15 +25,16 @@ Håstad's theorem: MAX-3SAT cannot be approximated in polynomial time within a f
 `7 / 8 + ε` for any `ε > 0`, unless `P = NP`. The factor `7 / 8` is optimal: a random assignment
 satisfies `7 / 8` of the clauses in expectation for valid instances, so the `7 / 8` approximation
 is achievable and no better constant is possible (assuming `P ≠ NP`). The value function
-(`hastadVal`, in `CSLibExt.Complexity.Hastad.Max3SATValue`) is the MAX-3SAT value of the MAXSNP
-file: the number of satisfied clauses, `0` on malformed inputs. Valid instances have exactly three
-nondegenerate literals per clause: every clause has length exactly `3`, its three variable indices
+(`hastadVal`, in `CSLibExt.Complexity.Hastad.Max3SATValue`) is the MAX-3SAT value of
+`WantedExt.Complexity.KeyTheorems.MaxThreeSATMAXSNPCompleteWanted`: the number of satisfied
+clauses, `0` on malformed inputs. Valid instances have exactly three nondegenerate literals per
+clause: every clause has length exactly `3`, its three variable indices
 are pairwise distinct, and no clause contains both a variable and its negation. Such degeneracies
 make the random-assignment satisfaction probability differ from `7 / 8`: a repeated variable lowers
 it, e.g. `(x ∨ x ∨ y)` is satisfied with probability `3 / 4` and `(x ∨ x ∨ x)` with probability
 `1 / 2`, while a complementary pair makes the clause a tautology, satisfied with probability `1`.
 Only with all three literals distinct and non-complementary is the probability exactly `7 / 8`. As
-in the MAXSNP file, the variable count is given in unary (a bitstring of length `n`), so an
+in that module, the variable count is given in unary (a bitstring of length `n`), so an
 assignment of length `|x|` has at least `n` bits.
 
 ## Proof

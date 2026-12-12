@@ -28,8 +28,9 @@ For a sign table `f` on `I → Bool`, with Walsh coefficients `f̂(S)` as in
 
 * Parseval's identity: `∑_S f̂(S)² = 1` (`sum_coefficient_sq`);
 * folded tables (`f (¬x) = ¬f x`) have `f̂(∅) = 0` (`coefficient_empty_of_folded`);
-* the decoding weights `P(a) = ∑_{S ∋ a} f̂(S)² / |S|` of a folded table sum to `1`
-  (`sum_decodeWeight`), so they form a probability distribution on labels;
+* the decoding weights `P(a) = ∑_{S ∋ a} f̂(S)² / |S|` sum to `∑_S f̂(S)² - f̂(∅)²`
+  (`sum_decodeWeight`), hence to `1` for a folded table by the two facts above, so they then
+  form a probability distribution on labels;
 * for tables `f` on `I → Bool` and `g` on `J → Bool` with `ĝ(∅) = 0` and a map `h : I → J`, the
   probability that labels drawn from the decoding weights `P` of `f` and `Q` of `g` agree under `h`
   satisfies `∑_a P(a) Q(h a) ≥ 4ρ X²` when `X = ∑_{S ≠ ∅} (1 - 2ρ)^|S| f̂(S)² ĝ(h₂(S)) ≥ 0` and
