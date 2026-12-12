@@ -1,10 +1,17 @@
-# Proper-clause streams, survival and first failure
+# Survival of a proper-clause prefix
 
-A clause is a chosen $k$-element subset of variables with a Boolean sign defined on that subset. Give the finite set of clauses its uniform law and the full clause sequence the infinite product law. Given a finite set $S$ of assignments, survival of the first $g$ clauses means some $a\in S$ satisfies each clause before $g$; the block-kill probability is the probability of the complementary event. The clause-step operator on functions of assignment sets takes the finite average of the value after restricting $S$ to the assignments satisfying the drawn clause. At time zero use the nonempty-set indicator. Its $m$th iterate defines the survival value, and the lifetime is the totalized real sum of those values over $m\ge0$.
+Fix $n,k\in\mathbb N$. Let $S$ be a finite set of Boolean assignments on $n$ variables, let $\omega=(\omega_j)_{j\ge0}$ be a stream of proper $k$-clauses, and let $g\in\mathbb N$. The set $S$ **survives the prefix of length $g$** when there is one assignment $a\in S$ such that
 
-For the first-failure model take $S$ to be all assignments. The first failing prefix order is the infimum in extended naturals of the failing prefix lengths, with infinity if there is none. Apply clipping at the natural floor of $Bn$ before conversion to the reals when clipping is specified; the unbounded model uses the natural projection of the extended order. The variance is the real projection of the extended nonnegative variance.
+$$
+a\text{ satisfies }\omega_j\qquad\text{for every }j<g.
+$$
+
+The same assignment must satisfy every clause in the prefix. In particular, the prefix of length zero survives exactly when $S$ is nonempty.
+
+## Remarks
+
+The source's claims beyond the statement above. Proper clauses carry a uniform law and streams carry the corresponding infinite product law. The complement of prefix survival defines a block-kill probability. Iterating the finite clause-averaging operator defines survival values and their totalized lifetime, while the first failing prefix is an extended-natural infimum. Separate pages record the [common-witness characterization](prefix-survives-iff.md), [one-step survival](survival-value-succ.md), [lower bounds on first failure](le-first-failure-iff.md), and the clipping identities.
 
 ## Sources
 
-- [Pinned model definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SATSharpness.lean#L13-L56)
-- [Pinned model definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SATVariance.lean#L11-L52)
+- OpenAI, `SATSharpness.lean`, lines 13–56, and `SATVariance.lean`, lines 11–52, in `openai/math` at commit `3344da59991ed94f9ba711217b29c1d760badfa6`.
