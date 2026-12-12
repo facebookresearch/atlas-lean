@@ -14782,6 +14782,7 @@
   "MathlibExt/Analysis/ODE/ExplicitEuler": {"to": "Analysis/numerical-analysis", "title": "Euler method"},
   "MathlibExt/Analysis/ODE/ExplicitEulerStability": {"to": "Analysis/numerical-analysis", "title": "Euler method"},
   "MathlibExt/Analysis/ODE/ExplicitRungeKuttaIncrement": {"to": "Analysis/numerical-analysis", "title": "Runge–Kutta methods"},
+  "MathlibExt/Analysis/ODE/ExplicitRungeKuttaIncrementLipschitz": {"to": "Analysis/numerical-analysis", "title": "Runge–Kutta methods"},
   "MathlibExt/Analysis/ODE/FiniteElement1D": {"to": "Analysis/numerical-analysis", "title": "Finite element method in one dimension"},
   "MathlibExt/Analysis/ODE/FiniteIntervalSublevel": {"to": "Analysis/ordinary-differential-equations", "title": "Lyapunov's direct method"},
   "MathlibExt/Analysis/ODE/FiniteMaxBarrier": {"to": "Dynamics/smooth-dynamics", "title": "Stability of equilibria"},
