@@ -46,9 +46,9 @@ and `bilinPP τ` is `B` for the doubly parabolic one, whose chemoattractant grad
   `τ ↘ 0`; and, for `𝓛 = L¹`, the uniform-in-time `L¹` bound on each solution and the
   convergence in `L¹`, uniformly in time.
 
-The data here are functions on the plane, a special case of the source's `E ⊂ 𝒮'`, which also
-holds the Dirac mass; `heatFlow` is a Bochner integral, so it is `0` where the integrand is not
-integrable.
+The data here are the functions on the plane whose heat integrals converge, `HasHeatFlow`, so
+that `heatFlow u₀` is `e^{tΔ}u₀` and not the `0` a Bochner integral returns off its domain:
+a special case of the source's `E ⊂ 𝒮'`, which also holds the Dirac mass.
 
 Part 3 of the page also allows `𝓛` to be a shift-invariant Banach space of local measures, and
 part 4 states that complex-valued solutions of the doubly parabolic system with a large
@@ -77,6 +77,14 @@ abbrev Plane := EuclideanSpace ℝ (Fin 2)
 Only `t > 0` is meaningful, and every statement below uses it there. -/
 noncomputable def heatFlow (f : Plane → ℝ) (t : ℝ) (x : Plane) : ℝ :=
   ∫ y, MathlibExt.Analysis.PDE.HeatKernel.heatKernel Plane t (x - y) * f y
+
+/-- The data this module admits: those whose heat integrals converge, so that `heatFlow u₀` is
+the heat semigroup applied to `u₀` rather than the `0` a Bochner integral returns off its
+domain. Every function of the source's data space with `|u₀(y)| ≲ (1 + ‖y‖²)⁻¹` has it, and so
+does every integrable datum. -/
+def HasHeatFlow (u₀ : Plane → ℝ) : Prop :=
+  ∀ t > 0, ∀ x : Plane,
+    Integrable fun y => MathlibExt.Analysis.PDE.HeatKernel.heatKernel Plane t (x - y) * u₀ y
 
 /-- The gradient `∇Φ(t, x) = -(x / (2t)) Φ(t, x)` of the heat kernel in its space variable. -/
 noncomputable def heatKernelGrad (t : ℝ) (x : Plane) : Plane :=
@@ -147,24 +155,27 @@ none of them depending on the datum or on `τ`, such that the following four cla
    `β₁ ε₁`, each of `u` and of the `u^τ` is bounded in `L¹` uniformly in time, and
    `u^τ - u` tends to `0` in `L¹`, uniformly in time, as `τ ↘ 0` (Theorem 4.2 for `𝓛 = L¹`).
 
-The `L¹` bounds are those of the source: uniform in time, for each solution separately, and
-the source states no bound uniform in `τ`.
+Every datum is one whose heat integrals converge, so that `heatFlow u₀` is the heat semigroup
+applied to it; in clause 4 the integrability of `u₀` already gives that. The `L¹` bounds are
+those of the source: uniform in time, for each solution separately, and the source states no
+bound uniform in `τ`.
 
 Source: Biler and Brandolese, Studia Mathematica 193 (2009), no. 3, 241-261 (preprint
 arXiv:0804.1000), Theorems 2.1, 3.1, 4.1 and 4.2. -/
 theorem_wanted mild_solutions_and_parabolicElliptic_limit :
     ∃ ε β ε' β' ε'' ε₁ β₁ : ℝ,
       0 < ε ∧ 0 < β ∧ 0 < ε' ∧ 0 < β' ∧ 0 < ε'' ∧ 0 < ε₁ ∧ 0 < β₁ ∧
-      (∀ u₀ : Plane → ℝ, normE u₀ < ENNReal.ofReal ε →
+      (∀ u₀ : Plane → ℝ, HasHeatFlow u₀ → normE u₀ < ENNReal.ofReal ε →
         ∃ u : Plane → ℝ → ℝ, IsMildPE u₀ u ∧ normX u ≤ ENNReal.ofReal (ε * β) ∧
           ∀ v : Plane → ℝ → ℝ, IsMildPE u₀ v → normX v ≤ ENNReal.ofReal (ε * β) →
             normX (fun x t => v x t - u x t) = 0) ∧
-      (∀ u₀ : Plane → ℝ, normE u₀ < ENNReal.ofReal ε' → ∀ τ > 0,
+      (∀ u₀ : Plane → ℝ, HasHeatFlow u₀ → normE u₀ < ENNReal.ofReal ε' → ∀ τ > 0,
         ∃ u : Plane → ℝ → ℝ, IsMildPP τ u₀ u ∧ normX u ≤ ENNReal.ofReal (ε' * β') ∧
           ∀ v : Plane → ℝ → ℝ, IsMildPP τ u₀ v → normX v ≤ ENNReal.ofReal (ε' * β') →
             normX (fun x t => v x t - u x t) = 0) ∧
       (∀ (u₀ : Plane → ℝ) (u : Plane → ℝ → ℝ) (uτ : ℝ → Plane → ℝ → ℝ),
-        normE u₀ < ENNReal.ofReal ε'' → IsMildPE u₀ u → normX u ≤ ENNReal.ofReal (ε * β) →
+        HasHeatFlow u₀ → normE u₀ < ENNReal.ofReal ε'' → IsMildPE u₀ u →
+        normX u ≤ ENNReal.ofReal (ε * β) →
         (∀ τ > 0, IsMildPP τ u₀ (uτ τ) ∧ normX (uτ τ) ≤ ENNReal.ofReal (ε' * β')) →
         Tendsto (fun τ => normX fun x t => uτ τ x t - u x t) (𝓝[>] 0) (𝓝 0)) ∧
       ∀ (u₀ : Plane → ℝ) (u : Plane → ℝ → ℝ) (uτ : ℝ → Plane → ℝ → ℝ),
