@@ -17,7 +17,7 @@ is a one-dimensional complex character extending $x$.
 
 ## Sources
 
-- T. Ceccherini-Silberstein, F. Scarabotti and F. Tolli, [*Homogeneous spaces of semidirect products and finite Gelfand pairs*](https://arxiv.org/pdf/2405.08371v1), §4, p. 9 of the authors’ version, equation (4.1) and the extension immediately following it ([journal publication](https://doi.org/10.1007/s11139-025-01220-5)).
+- T. Ceccherini-Silberstein, F. Scarabotti and F. Tolli, [*Homogeneous spaces of semidirect products and finite Gelfand pairs*](https://arxiv.org/pdf/2405.08371v1), arXiv:2405.08371v1, §4, p. 9, equation (4.1) and the extension immediately following it ([journal publication](https://doi.org/10.1007/s11139-025-01220-5)).
 
-- G. Venkataraman, [*On irreducibility of induced modules and an adaptation of the Wigner–Mackey method of little groups*](https://arxiv.org/pdf/0908.0026v1), §4, p. 8, construction before Theorem 4.1 (extension trivial on $H_x$).
+- G. Venkataraman, [*On irreducibility of induced modules and an adaptation of the Wigner–Mackey method of little groups*](https://arxiv.org/pdf/0908.0026v1), arXiv:0908.0026v1, §4, p. 8, construction before Theorem 4.1 (extension trivial on $H_x$).
 - A. Singh, *Representation Theory of Finite Groups*, arXiv:1001.0462v2, Chapter 21, p. 97, before Theorem 21.3.
