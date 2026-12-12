@@ -4,6 +4,7 @@
 - [Stable quadratic critical orbits](stable-quadratic-critical-orbits/README.md)
 - [Counting dynamically irreducible families](counting-dynamically-irreducible-families/README.md)
 - [Finitely many critical values](finite-set-of-critical-value.md)
+- [A dual mean value bound for polynomials](dual-mean-value-bound/README.md)
 - [Translates by non-critical values are separable](separable-sub-c-of-forall-eval-derivativ.md)
 
 ## Values of irreducible factors on a critical orbit
