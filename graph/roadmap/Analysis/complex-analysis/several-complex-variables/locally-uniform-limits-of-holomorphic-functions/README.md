@@ -4,3 +4,7 @@
 - [Weierstrass convergence theorem for derivatives](tendsto-locally-uniformly-on-fderiv.md)
 - [Analytic On Nhd of tendsto Locally Uniformly On](analytic-on-nhd-of-tendsto-locally-unifo.md)
 - [Cont Diff On of tendsto Locally Uniformly On](cont-diff-on-of-tendsto-locally-uniforml.md)
+
+## Gaussian estimates for approximation
+
+- [A uniform lower bound for the Gaussian phase on the cutoff annulus](a-uniform-lower-bound-for-the-gaussian-phase-on-the-cutoff-annulus.md)
