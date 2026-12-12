@@ -32,7 +32,7 @@ The source's claims beyond the statement above. For i.i.d. per-locus scores with
 
 $$\zeta \approx \Phi\!\left(\frac{-\Delta\mu\sqrt m + \sqrt{\tfrac{1}{\pi}(\sigma_2^2 - \sigma_{23})}}{\sqrt{\sigma_1^2 - 2\sigma_{12} + \sigma_2^2 - \tfrac1\pi(\sigma_2^2 - \sigma_{23})}}\right) \equiv \zeta_N(m, \Delta\mu, \sigma_1^2, \sigma_2^2, \sigma_{12}, \sigma_{23}),$$
 
-where $\Phi$ is the cumulative distribution function (CDF) for the normal distribution $N(0, 1)$", with $\sigma_1^2 = \sigma_{11}$ and $\sigma_2^2 = \sigma_{22}$, and they add: "For practical calculations for finite $m$ in this paper, equation (6) is more accurate (see Appendix A) and will be used later." The statement above does not use this approximation.
+where $\Phi$ is the cumulative distribution function (CDF) for the normal distribution $N(0, 1)$", with $\sigma_1^2 = \sigma_{11}$ and $\sigma_2^2 = \sigma_{22}$, and they add: "For practical calculations for finite $m$ in this paper, equation (6) is more accurate (see Appendix A) and will be used later." The statement above does not use this approximation. For the bounds of item 1, the source states (Appendix A, after (A15)): "Note that the bounds apply to all $a > 0$ and $b > 0$." Item 1 also covers $a = 0$, which goes beyond the source. For item 3, the source states after Theorem 1 that "the bounds $\Phi(-h) \le \zeta < 2\Phi(-h)$ suggest that when $m \to \infty$, the probit transform of the species-tree error probability, $\Phi^{-1}(\zeta)$, where $\Phi^{-1}$ is the inverse CDF of $\mathbb N(0, 1)$, decreases linearly with $\sqrt m$." The limit in item 3 goes beyond what the source proves.
 
 ## Expansion
 
