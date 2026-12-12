@@ -2,6 +2,7 @@
 
 ## Complex
 
+- [Joukowsky map and the slit plane](joukowsky-map-and-the-slit-plane/README.md)
 - [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md)
 - [An injective holomorphic map has nonvanishing derivative](deriv-ne-zero-of-inj-on.md)
 - [The derivative of the inverse of an injective holomorphic map](has-deriv-at-inv-fun-on.md)
