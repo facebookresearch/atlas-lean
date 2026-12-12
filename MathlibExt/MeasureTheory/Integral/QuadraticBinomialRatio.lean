@@ -51,9 +51,8 @@ same integrable function. Multiplying $g_n$ by $(1+nq)/(1+q)^n$ differs in $L^1$
 restriction by the indicator of $\{q=0\}$ by a quantity tending to zero. The tests themselves
 need not converge.
 
-Source: derived here. A particular quadratic weight with logarithmic cosine tests is posed as
-an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §7.5,
-Exercise 7.15, p. 65, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.15, p. 65. -/
 theorem binomial_ratio_zero_set_l1 {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {q : X → ℝ} (hq : Measurable q) (h0 : ∀ x, 0 ≤ q x) {g : ℕ → X → ℝ} {G : X → ℝ}
     (hg : ∀ n, AEMeasurable (g n) μ) (hG : Integrable G μ) (hb : ∀ n, ∀ᵐ x ∂μ, |g n x| ≤ G x) :
@@ -96,10 +95,8 @@ theorem binomial_ratio_zero_set_l1 {X : Type*} [MeasurableSpace X] {μ : Measure
 For each positive integer $n$, integrate $(1+nx^2)(1+x^2)^{-n}\log(2+\cos(x/n))$ from zero
 to one. The resulting real numbers converge to zero as $n$ tends to infinity.
 
-Source: the limit is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §7.5, Exercise 7.15, p. 65, https://bass.math.uconn.edu/. The value
-is proved here. The entry headed Exercise 7.15 on p. 426 concerns the exponential integrand
-from Exercise 7.16 instead. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.15, p. 65; Exercise 7.16; hint headed Exercise 7.15, p. 426. -/
 theorem quadratic_binomial_ratio_log_cos_tendsto_zero :
     Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, (1 + n * x ^ 2) / (1 + x ^ 2) ^ n *
       log (2 + cos (x / n))) atTop (𝓝 0) := by
