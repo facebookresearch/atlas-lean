@@ -46,6 +46,16 @@ example : Function.Injective (fun q : (ℝ × ℝ) × (ℝ × ℝ) =>
   apply (scaffoldRows_injective_iff (fun i : Bool => if i then 2 else 1)).2
   exact ⟨false, true, by norm_num⟩
 
+-- With one middle reference at coordinate one, even strictly interior physical fits can collide.
+-- Both edge lengths are four and the connecting segment has length two.
+example : let p : ℝ × ℝ × ℝ × ℝ := (1 / 2, 1, 1, 1)
+    let q : ℝ × ℝ × ℝ × ℝ := (3 / 4, 1 / 3, 3, 1)
+    let obs := scaffoldObservations 2 (fun _ : Unit => 1)
+    p ∈ admissibleFits 4 4 ∧ q ∈ admissibleFits 4 4 ∧ p ≠ q ∧
+      obs p = ((1, 1), fun _ => 2) ∧ obs q = ((1, 1), fun _ => 2) := by
+  norm_num [admissibleFits, scaffoldObservations, fitCoefficients, ScaffoldSite.row,
+    Set.mem_Icc, Set.mem_Ioo]
+
 -- With the reference and both split points at the root, only the three private edges remain.
 -- This checks the statistic itself on the existing finite probability-space witness.
 open MathlibExtTest.Biology.PopulationGenetics.TreeFStatistics in
