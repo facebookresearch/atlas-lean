@@ -12,16 +12,6 @@ $$
 
 equivalently $dT_t = -\gamma\,T_t\,dt + (\sigma/C)\,dW_t$, which is the [pathwise Langevin equation](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/ou-path-solution-integral-eq.md) of an Ornstein–Uhlenbeck process with mean-reversion rate $\gamma = \lambda/C$ and noise amplitude $\sigma/C$. With Gaussian initial condition $T_0 \sim \mathcal{N}(0, \sigma^2/(2 C \lambda))$ independent of $W$, $(T_t)_{t \ge 0}$ is a [stationary Ornstein–Uhlenbeck process](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/is-stationary-ornstein-uhlenbeck-ou-path.md).
 
-## Depends on
-
-- [Explicit relaxation solution of the one-box energy balance](../two-box-climate-response/scalar-relaxation.md)
-- [Pathwise Langevin equation](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/ou-path-solution-integral-eq.md)
-- [Stationary start of the pathwise Langevin solution](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/is-stationary-ornstein-uhlenbeck-ou-path.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - K. Hasselmann, *Stochastic climate models Part I. Theory*, Tellus 28(6) (1976), 473–485, [DOI:10.3402/tellusa.v28i6.11316](https://doi.org/10.3402/tellusa.v28i6.11316).
