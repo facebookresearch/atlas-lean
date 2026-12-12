@@ -26,4 +26,4 @@ The symmetric group $S_3$ has exactly three isomorphism classes of simple finite
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>, §3.8, p. 40 (with the representations of §3.3, p. 35).
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §3.8, p. 40; §3.3, p. 35.
