@@ -22,7 +22,7 @@ undecidable, by results of Ruohonen and of Gire (Theorem 3.2, p. 7), as is the f
 (Theorem 4.2, p. 10), that
 [the existence of a continuity point of an ω-rational function is Σ¹₁-complete](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/infinitary-rational-relations/existence-of-a-continuity-point-of-an-omega.md)
 (Theorem 4.6, p. 12) and that
-[regularity of the continuity set of an ω-rational function is Π¹₁-complete](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/infinitary-rational-relations/regularity-of-the-continuity-set-of-an-omega.md)
+[regularity of the continuity set of an ω-rational function is Π¹₁-complete](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/infinitary-rational-relations/omega-rational-continuity-regularity-complete.md)
 (Theorem 4.9, p. 16).
 
 ## Depends on
