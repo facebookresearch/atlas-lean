@@ -167,11 +167,18 @@ example : ConeDecrease reactants (stoichiometry reactants products) (polyValue s
     rw [hv]
     linarith
 
--- The common-kernel identity holds for the positive equilibrium flux of the reversible pair.
-example : PositiveFlux (stoichiometry reactants products) := by
+private def reactantsWithUnused : Matrix (Fin 3) (Fin 2) ℕ := ![![1, 0], ![0, 1], ![0, 0]]
+private def productsWithUnused : Matrix (Fin 3) (Fin 2) ℕ := ![![0, 1], ![1, 0], ![0, 0]]
+
+-- The third species is not a reactant. A positive steady flux lets the theorem
+-- infer agreement of the two kernels for arbitrary rates, not just at that flux.
+example (r : Fin 2 → ℝ) :
+    let Γ := stoichiometry reactantsWithUnused productsWithUnused
+    (∀ j i, 0 < reactantsWithUnused i j → generator Γ j i *ᵥ r = 0) ↔ Γ *ᵥ r = 0 := by
+  apply jointKernel_iff_of_positiveFlux
   refine ⟨![1, 1], ?_, ?_⟩
-  · intro i
-    fin_cases i <;> norm_num
+  · intro j
+    fin_cases j <;> norm_num
   · funext i
     fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two, stoichiometry,
-      reactants, products]
+      reactantsWithUnused, productsWithUnused]
