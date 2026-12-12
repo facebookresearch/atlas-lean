@@ -19,7 +19,7 @@ The connectivity question does not assume an answer.
 
 ## Remarks
 
-Connectivity of the full flip graph is stronger than [connectivity of the subgraph on regular triangulations](../fixed-vertex-flip-connectivity-for-regular-triangulations.md). A positive theorem for only a restricted class of point sets or tetrahedralizations does not answer the full question. Likewise, the existence of a disconnected flip graph does not by itself imply an [isolated tetrahedralization](isolated-fixed-vertex-tetrahedralizations.md).
+The [fixed-vertex flip connectivity theorem for regular triangulations](../fixed-vertex-flip-connectivity-for-regular-triangulations.md) joins regular triangulations by paths through regular triangulations only; it does not answer this question, whose graph also contains tetrahedralizations that are not regular. A positive theorem for only a restricted class of point sets or tetrahedralizations does not answer the full question. Likewise, the existence of a disconnected flip graph does not by itself imply an [isolated tetrahedralization](isolated-fixed-vertex-tetrahedralizations.md).
 
 ## Sources
 
