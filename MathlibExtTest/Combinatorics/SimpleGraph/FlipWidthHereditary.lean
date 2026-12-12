@@ -15,14 +15,15 @@ open SimpleGraph MetaMathlibExt
 private abbrev twoVertexComplete := (⊤ : SimpleGraph Bool)
 private abbrev host := pathGraph 3
 
--- A copy of K₂ induced by vertices 0 and 1 of P₃; the missing vertex is 2.
+-- Defined here: embed the two-vertex edge onto vertices 0 and 1 of the three-vertex path.
 private def embed : twoVertexComplete ↪g host where
   toFun b := if b then 1 else 0
   inj' := by decide
   map_rel_iff' := by decide
 
--- At vertex 0 of P₃, every one-part flip leaves an escape edge: to 1 if the pair of
--- parts is not toggled, to 2 if it is. Thus staying put evades any number of rounds.
+-- Proved here: every one-label flip of the path leaves an edge incident to vertex 0.
+-- Staying there prevents a one-label win at any radius.
+
 private lemma neighbor_at_zero {next : SimpleGraph (Fin 3)} (h : host.IsKFlip next 1) :
     ∃ z, next.Adj 0 z := by
   obtain ⟨part, t, _, ht⟩ := h
@@ -49,8 +50,8 @@ private lemma edge_width (r : ℕ∞) : twoVertexComplete.flipWidth r = 1 := by
     (twoVertexComplete.flipWidth_isLeast r).1.1
   rintro _ _ ⟨_, h⟩; exact h.elim
 
--- The theorem is an inequality, not an equality: this proper induced copy witnesses a
--- strict drop at every radius, including zero and infinity.
+-- Proved here: at every radius the embedded edge has strictly smaller flip-width than the path.
+
 example (r : ℕ∞) : twoVertexComplete.flipWidth r < host.flipWidth r := by
   refine lt_of_le_of_ne (embed.flipWidth_le r) ?_
   intro heq
@@ -60,7 +61,8 @@ example (r : ℕ∞) : twoVertexComplete.flipWidth r < host.flipWidth r := by
 private def singleEdge : FinGraph := ⟨Bool, twoVertexComplete⟩
 private def threePath : FinGraph := ⟨Fin 3, host⟩
 
--- The closure admits induced copies on other vertex types, not only literal subtypes.
+-- Proved here: the edge belongs to the hereditary closure of the singleton path class,
+-- and that closure has bounded flip-width.
 example : singleEdge ∈ FinGraph.hereditaryClosure {threePath} :=
   ⟨threePath, rfl, ⟨embed⟩⟩
 

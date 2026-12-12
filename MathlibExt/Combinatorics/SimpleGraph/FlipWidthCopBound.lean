@@ -16,34 +16,37 @@ import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.Pi
 
 /-!
-# Simulating helicopter cops by partition flips
+# Flip-width from cop budgets
 
-A partition can be specified by labels: only nonempty label fibers count as parts. To isolate a
-set, give each member a singleton part and group other vertices by their neighborhoods in the set.
-Each winning cop strategy then gives a winning flip strategy. The game predicates are inductive:
-a strategy may depend on every move so far, but cannot count an infinite evasion as a win.
+Defined here: adjacency toggles by vertex labels, two inductive winning-position relations,
+and their minimum budgets. The cop minimum may be zero; the flip minimum must be positive.
+Proved here: isolating a set of at most `k` vertices gives a flip with budget `k + 2 ^ k`.
+Applying this move to each cop destination gives the bound on flip-width at the same radius.
 -/
 
 namespace SimpleGraph
 
 variable {V : Type*}
 
-/-- **Partition flip.** Given a labelling of the vertices, choose a symmetric set of pairs of
-labels, including pairs of equal labels. A flip toggles adjacency for distinct vertices exactly
-when their label pair is chosen. The nonempty fibers of the labelling form the partition.
+/-- **Partition flip.**
+Let $G$ and $H$ be simple graphs on the same vertices and let $p$ assign a label to each vertex.
+There is a symmetric relation on labels such that, for distinct $x,y$, adjacency in $H$ is the
+exclusive-or of adjacency in $G$ and the relation on $p(x),p(y)$.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§5, before Remark 5.1, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Sources:
+- Defined here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 @[expose] public def IsPartitionFlip (G H : SimpleGraph V) {P : Type*} (part : V → P) : Prop :=
   ∃ t : P → P → Prop, Std.Symm t ∧ ∀ x y,
     H.Adj x y ↔ x ≠ y ∧ ¬(G.Adj x y ↔ t (part x) (part y))
 
-/-- **Flip using at most a given number of parts.** A $k$-flip of $G$ toggles adjacency between
-chosen unordered pairs of parts of a partition into at most $k$ parts. Within a chosen diagonal
-pair, only adjacency between distinct vertices is toggled.
+/-- **Flip with a label budget.**
+A graph $H$ is a $k$-flip of $G$ if there is a map from their common vertex set to
+$\{0,\ldots,k-1\}$ for which $H$ is a partition flip of $G$. Labels need not all occur.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§5, before Remark 5.1, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Sources:
+- Defined here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 @[expose] public def IsKFlip (G H : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ part : V → Fin k, G.IsPartitionFlip H part
 
@@ -57,7 +60,7 @@ private lemma of_partition {G H : SimpleGraph V} {P : Type*} [Fintype P] (part :
   have h' (a b) : t' (e a) (e b) ↔ t a b := by simp [t', e.injective.eq_iff]
   intro x y; simpa only [Function.comp_apply, h'] using hf x y
 
--- Delete the vertices and then view the result as a spanning graph, retaining them as isolates.
+-- Defined here: a spanning graph in which all vertices of S are isolated.
 private abbrev isolated (G : SimpleGraph V) (S : Finset V) :=
   ((⊤ : G.Subgraph).induce (↑S : Set V)ᶜ).spanningCoe
 
@@ -85,12 +88,13 @@ private lemma isolate_finset (G : SimpleGraph V) (S : Finset V) {k : ℕ} (hk : 
     · simp [hx, hy, part, toggle, G.adj_comm y x]
     · simpa [hx, hy, part, toggle] using (fun h : G.Adj x y => h.ne)
 
-/-- **Isolating vertices by a flip.** For a finite simple graph $G$ and a set $S$ of at most $k$
-vertices, removing precisely the edges incident to $S$, on the original vertex set, produces a
-$(k+2^k)$-flip of $G$.
+/-- **Isolating a vertex set.**
+In a finite simple graph, let $S$ have at most $k$ vertices. Keeping exactly the edges with both
+endpoints outside $S$, on the original vertex set, gives a $(k+2^k)$-flip.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[proof of Lemma 5.5, p. 20](https://arxiv.org/pdf/2302.00352v3#page=21). -/
+Sources:
+- Proved here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 public theorem isKFlip_isolate [Finite V] (G : SimpleGraph V) (S : Set V) {k : ℕ}
     (hk : S.ncard ≤ k) : G.IsKFlip ((⊤ : G.Subgraph).induce Sᶜ).spanningCoe (k + 2 ^ k) := by
   classical
@@ -98,26 +102,32 @@ public theorem isKFlip_isolate [Finite V] (G : SimpleGraph V) (S : Set V) {k : �
   have hk' : S.toFinset.card ≤ k := by rwa [← Set.ncard_coe_finset, Set.coe_toFinset]
   simpa only [isolated, Set.coe_toFinset] using isolate_finset G S.toFinset hk'
 
-/-- **Winning helicopter-cop position.** The state specifies the grounded cops and the robber's
-vertex. A winning move announces at most $k$ destinations; every robber path of length at most
-$r$ avoiding the cops stationary in both sets must end in capture or another winning position.
-Staying put is allowed; infinite radius allows paths of any finite length.
+/-- **Winning cop positions.**
+For a radius $r\in\mathbb N\cup\{\infty\}$ and budget $k$, a position consists of an
+old finite set $A$ and a vertex $v$. The winning positions form the least relation with the
+following rule. Choose a destination set $B$ of at most $k$ vertices. For every path in $G$ from
+$v$ of length at most $r$ that avoids $A\cap B$, each endpoint $w$ outside $B$ must give a winning
+position $(B,w)$. Such a choice makes $(A,v)$ winning.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§4, Definition 4.1 and preceding paragraph, p. 16](https://arxiv.org/pdf/2302.00352v3#page=17). -/
+Sources:
+- Defined here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 public inductive CopWinning (G : SimpleGraph V) (r : ℕ∞) (k : ℕ) : Finset V → V → Prop where
   | move {old : Finset V} {v : V} (dest : Finset V) (budget : dest.card ≤ k)
       (answer : ∀ w, (∃ p : G.Walk v w, p.IsPath ∧ (p.length : ℕ∞) ≤ r ∧
         ∀ u ∈ p.support, u ∉ old ∨ u ∉ dest) → w ∉ dest → CopWinning G r k dest w) :
       CopWinning G r k old v
 
-/-- **Winning flipper position.** From the current graph and runner position, announce a
-$k$-flip of the original graph. After seeing it, the runner may move up to distance $r$ in the
-current graph, including staying put. Every reply must end at an isolated vertex in the new
-graph or leave another winning position. Infinite radius permits paths of any finite length.
+/-- **Winning flip positions.**
+For a base graph $G$, radius $r\in\mathbb N\cup\{\infty\}$ and budget $k$, a position consists
+of a current graph $H$ and a vertex $v$. The winning positions form the least relation with the
+following rule. Choose a $k$-flip $K$ of $G$. Each endpoint $w$ of a path from $v$ of length at
+most $r$ in $H$ that has a neighbor in $K$ must give a winning position $(K,w)$. Such a choice
+makes $(H,v)$ winning.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[§5, game preceding Definition 5.2, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Sources:
+- Defined here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 public inductive FlipWinning (G : SimpleGraph V) (r : ℕ∞) (k : ℕ) : SimpleGraph V → V → Prop where
   | move {old : SimpleGraph V} {v : V} (next : SimpleGraph V) (legal : G.IsKFlip next k)
       (answer : ∀ w, (∃ p : old.Walk v w, p.IsPath ∧ (p.length : ℕ∞) ≤ r) →
@@ -140,8 +150,6 @@ private lemma simulate {G : SimpleGraph V} {r : ℕ∞} {k : ℕ} {S : Finset V}
     refine .move (isolated G dest) (isolate_finset G dest budget) ?_
     intro w ⟨p, hpath, hp⟩ ⟨z, hz⟩
     have hw := ((isolated_adj ..).mp hz).1
-    -- A surviving runner endpoint is outside the new cop set. Its entire route avoids
-    -- the old set, hence in particular the cops stationary in both sets.
     obtain ⟨q, hlen, hsupp, hq⟩ := lift_isolated_walk G _ p hv
     have hpath' : q.IsPath := Walk.IsPath.mk' (hsupp ▸ hpath.support_nodup)
     exact ih w ⟨q, hpath', hlen ▸ hp, fun u hu => Or.inl (hq u hu)⟩ hw hw
@@ -164,59 +172,72 @@ private lemma flips_can_win [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
   obtain ⟨k, h⟩ := cops_can_win G r
   exact ⟨k + 2 ^ k, by have := Nat.two_pow_pos k; omega, simulate_start h⟩
 
-/-- **Cop-width at a specified radius.** For a finite graph, this is the least number of
-helicopter cops that can catch the robber from any starting vertex, initially with no cops on
-the ground. The robber has the stated radius, possibly infinite.
+/-- **Cop-width at a radius.**
+For a finite simple graph and radius $r\in\mathbb N\cup\{\infty\}$, this is the least natural
+budget for which every starting vertex gives a winning cop position with empty old set.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 4.1, p. 16](https://arxiv.org/pdf/2302.00352v3#page=17). -/
+Sources:
+- Defined here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 public noncomputable def copWidth [Finite V] (G : SimpleGraph V) (r : ℕ∞) : ℕ :=
   by classical exact Nat.find (cops_can_win G r)
 
-/-- **Flip-width at a specified radius.** For a finite graph this is the least positive number
-of parts with which the flipper can win from every starting vertex. In the first round the
-runner moves on the original graph; each later move uses the preceding flip.
+/-- **Flip-width at a radius.**
+For a finite simple graph $G$ and radius $r\in\mathbb N\cup\{\infty\}$, this is the least
+positive budget for which every starting vertex gives a winning flip position with current graph
+$G$ and base graph $G$.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 5.2, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Sources:
+- Defined here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 public noncomputable def flipWidth [Finite V] (G : SimpleGraph V) (r : ℕ∞) : ℕ :=
   by classical exact Nat.find (flips_can_win G r)
 
-/-- **Winning budget for helicopter cops.** On a finite simple graph the cop-width at radius $r$
-is a winning budget from every initial robber position and is no larger than any other such budget.
+/-- **Least winning cop budget.**
+For a finite simple graph at radius $r\in\mathbb N\cup\{\infty\}$, its cop-width is itself a
+winning budget from the empty old set at every vertex. It is no greater than any such budget.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 4.1, p. 16](https://arxiv.org/pdf/2302.00352v3#page=17). -/
+Sources:
+- Proved here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 public theorem copWidth_isLeast [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
     IsLeast {k : ℕ | ∀ v, G.CopWinning r k ∅ v} (G.copWidth r) := by
   classical exact ⟨Nat.find_spec (cops_can_win G r), fun _ => Nat.find_min' (cops_can_win G r)⟩
 
-/-- **Winning part budget for flips.** On a finite simple graph the flip-width at radius $r$ is
-the least positive part budget at which the flipper wins from every initial runner position.
+/-- **Least positive winning flip budget.**
+For a finite simple graph $G$ at radius $r\in\mathbb N\cup\{\infty\}$, its flip-width is
+positive and wins from current graph $G$ at every vertex. It is no greater than any positive
+budget with that property.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 5.2, p. 19](https://arxiv.org/pdf/2302.00352v3#page=20). -/
+Sources:
+- Proved here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 public theorem flipWidth_isLeast [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
     IsLeast {k : ℕ | 1 ≤ k ∧ ∀ v, G.FlipWinning r k G v} (G.flipWidth r) := by
   classical exact ⟨Nat.find_spec (flips_can_win G r), fun _ => Nat.find_min' (flips_can_win G r)⟩
 
 attribute [local instance] MetaMathlibExt.FinGraph.fin
 
-/-- **Bounded flip-width of a graph class.** At every finite radius $r$, the radius-$r$
-flip-widths of the finite graphs in the class admit a common bound depending only on $r$.
+/-- **Bounded flip-width of a class.**
+For each finite natural radius $r$, a single natural bound $k$ must satisfy
+$\operatorname{flipWidth}(G,r)\le k$ for every finite graph $G$ in the class. The bound may
+depend on $r$.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Definition 5.3, p. 20](https://arxiv.org/pdf/2302.00352v3#page=21). -/
+Sources:
+- Defined here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 @[expose] public def _root_.MetaMathlibExt.FinGraph.BoundedFlipWidth
     (C : Set MetaMathlibExt.FinGraph) : Prop :=
   ∀ r : ℕ, ∃ k : ℕ, ∀ G ∈ C, G.G.flipWidth r ≤ k
 
-/-- **Cop-width bounds flip-width.** Let $G$ be a finite simple graph. At every radius $r$,
-including zero and infinity, if $k$ helicopter cops can win then $\mathrm{fw}_r(G)\le k+2^k$.
-In particular the same bound holds with $k=\operatorname{copwidth}_r(G)$.
+/-- **Flip-width from a winning cop budget.**
+For a finite simple graph at radius $r\in\mathbb N\cup\{\infty\}$, if budget $k$ wins from the
+empty cop set at every vertex, its flip-width is at most $k+2^k$. In particular, with $c$ its
+cop-width at $r$, its flip-width at $r$ is at most $c+2^c$.
 
-Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*,
-[Lemma 5.5, inequality (3), p. 20](https://arxiv.org/pdf/2302.00352v3#page=21). -/
+Sources:
+- Proved here.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302.00352 -/
 public theorem flipWidth_le_copWidth_add_pow [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
     (∀ k : ℕ, (∀ v, G.CopWinning r k ∅ v) → G.flipWidth r ≤ k + 2 ^ k) ∧
       G.flipWidth r ≤ G.copWidth r + 2 ^ G.copWidth r := by
