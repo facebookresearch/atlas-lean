@@ -1,5 +1,6 @@
 # Etale morphisms
 
+- [Étale morphisms are the flat, formally unramified morphisms locally of finite presentation](etale-iff-flat-and-formally-unramified.md)
 - [Respects Iso](respects-iso.md)
 - [Formally Etale stalk Map iff](formally-etale-stalk-map-iff.md)
 - [Is Open etale Locus](is-open-etale-locus.md)

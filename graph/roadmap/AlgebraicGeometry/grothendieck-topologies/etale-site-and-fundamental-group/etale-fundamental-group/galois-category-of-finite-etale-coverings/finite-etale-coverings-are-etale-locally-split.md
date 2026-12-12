@@ -22,11 +22,19 @@ disjoint union of copies of the base. The family may be empty if $X$ is empty.
 
 ## Proof depends on
 
+- [Étale morphisms are the flat, formally unramified morphisms locally of finite presentation](../../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphisms/etale-iff-flat-and-formally-unramified.md),
+  for $f$ being unramified
 - [Étale-local decomposition of finite unramified morphisms](finite-unramified-morphisms-as-closed-immersions.md), for closed immersions all meeting the marked fibre
 - [Openness of closed immersions flat over the base of an étale map](../../../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/closed-and-open-immersions/of-is-closed-immersion-of-flat-comp-of-e.md), with the identity of the base as that map: each étale closed immersion is an open immersion
 - [Finite coproducts of finite étale coverings](finite-coproducts-of-finite-etale-coverings.md), for disjoint unions of copies of the base, including the empty union
 
 ## Expansion
+
+As $f$ is étale it is unramified, so the decomposition of finite unramified morphisms gives an
+étale neighbourhood over which $Y \times_X U$ is a finite disjoint union of closed immersions
+$V_j \to U$ whose images all contain $u$ (no $V_j$ at all if the fibre is empty). Each $V_j \to U$
+is also étale, hence an open immersion, and after shrinking $U$ to the intersection of their images
+each $V_j \to U$ is an isomorphism.
 
 The remaining neighbourhood comparison concerns a finite family of open immersions
 whose images all contain $u$: a single restriction to their common image must work
