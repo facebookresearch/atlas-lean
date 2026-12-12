@@ -14,11 +14,12 @@ The construction has a pentagon at each corner and four hexagons along each side
 
 ## Proof depends on
 
-The construction gives the boundary layout and its convex subdivision of the interior. An upper bound needs an inscribed disk and an enclosing disk for every piece type, with the same ratio threshold.
+- [A closed ball in supporting halfspaces](square-partition-certificates/closed-ball-in-supporting-halfspaces.md)
+- [Enclosing a finite convex hull by a disk](square-partition-certificates/enclosing-disk-of-a-finite-convex-hull.md)
 
 ## Expansion
 
-Record the vertices of the construction and the equalities identifying copies under square symmetries. Separate the verification that the pieces are convex and tile the square from the disk-containment and radius estimates across the piece types. Verify the strict threshold without treating rounded construction parameters as exact coordinates.
+An exact certificate for this threshold needs a subdivision with an inscribed disk and an enclosing disk for every piece, with a strict ratio below $13/10$. The drawing provides a layout, not the original analytic coordinates. The separate [rational subdivision extracted from Figure 16](square-partition-certificates/rational-square-subdivision-from-figure-16.md) has a [certificate below 1.304](square-partition-certificates/circularity-certificate-for-normalized-figure-16.md), not below $13/10$. That realization is not a proof prerequisite for this threshold. A checked realization below $13/10$, or the original construction with rigorous coordinate and disk bounds, is still needed. Verify convexity, coverage, and the two disk inequalities for each piece, without assuming exact symmetries of the drawing.
 
 ## Sources
 
