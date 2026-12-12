@@ -26,6 +26,8 @@ namespace Module.Basis
 of a subspace $U$ of a real or complex inner product space. For any ambient vector $x$, its
 orthogonal projection onto $U$ is $\sum_i (\langle b_i,x\rangle/\|b_i\|^2)b_i$, using the
 inner product linear in the second argument. The $b_i$ need not be unit vectors.
+The hypothesis `U.HasOrthogonalProjection` is automatic: the finite basis makes $U$
+finite-dimensional and hence complete.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), §6C, 6.57(i), p. 215
 (https://linear.axler.net/LADR4e.pdf#page=229), gives the projection formula for an orthonormal
