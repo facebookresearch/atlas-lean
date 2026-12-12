@@ -21,4 +21,4 @@ Thus the *unclosed* product equals $A$ exactly when $D(A)\subseteq D(f(T))$, for
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=151), AMS Graduate Studies in Mathematics 157 (2014), §4.3, Theorem 4.10, Corollary 4.11, and Problem 4.9, printed p. 139. The Borel factorization is posed as an exercise in Problem 4.9. The natural-domain and closure qualifications here are deductions using the product-domain rule in §3.1, Theorem 3.2, (3.33), p. 104; the unqualified equality in the exercise need not hold for the unclosed composition.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=151), AMS Graduate Studies in Mathematics 157 (2014), §4.3, Theorem 4.10, Corollary 4.11, and Problem 4.9, printed p. 139. The Borel factorization is posed as an exercise in Problem 4.9. The natural-domain and closure qualifications here are deductions using the product-domain rule in §3.1, Theorem 3.2, (3.33), p. 104.
