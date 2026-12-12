@@ -50,4 +50,22 @@ example (M : BinaryIndependenceModel (Fin 2)) (b docLen avgLen : ℝ) :
   rw [hrsv] at hlim
   exact hlim
 
+/-- The strict saturation theorem applies at common parameter values `k1 = 6/5` and `b = 3/4`,
+with document length `10`, average length `20` and weight `2`: the score is nonnegative and
+strictly below `(6/5 + 1) * 2` for `tf ≥ 0`, and tends to it as `tf → ∞`. -/
+example :
+    (∀ tf : ℝ, 0 ≤ tf →
+      0 ≤ bm25TermScore 2 tf (6 / 5) (3 / 4) 10 20 ∧
+        bm25TermScore 2 tf (6 / 5) (3 / 4) 10 20 < (6 / 5 + 1) * 2) ∧
+      Tendsto (fun tf : ℝ => bm25TermScore 2 tf (6 / 5) (3 / 4) 10 20) atTop
+        (𝓝 ((6 / 5 + 1) * 2)) :=
+  bm25TermScore_strict_saturation_and_tendsto (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num [bm25LengthNorm]) (by norm_num)
+
+/-- The positivity hypothesis on the length normalization excludes `b = 1` with document
+length `0`, where the factor vanishes and the total formula reaches `(6/5 + 1) * 2` at
+`tf = 1`, so the strict bound fails there. -/
+example : bm25LengthNorm 1 0 20 = 0 ∧ bm25TermScore 2 1 (6 / 5) 1 0 20 = (6 / 5 + 1) * 2 := by
+  norm_num [bm25LengthNorm, bm25TermScore]
+
 end CSLibExtTest.InformationRetrieval.BM25Properties

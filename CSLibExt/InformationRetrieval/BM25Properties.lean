@@ -25,6 +25,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.GroupWithZero
 import Mathlib.Topology.Algebra.Monoid
+import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Topology.Basic
 import Mathlib.Topology.Neighborhoods
 import Mathlib.Topology.NhdsWithin
@@ -38,7 +39,10 @@ frequency on nonnegative frequencies, and, under the stated parameter
 hypotheses, it is nonincreasing in document length: longer documents score no
 higher, strictly lower when every factor is active, and the score is flat in
 document length when the coefficient or the term frequency is zero or length
-normalization is off.
+normalization is off. On the standard BM25 domain described in `Scoring`, with
+positive coefficient `w`, the score is nonnegative and strictly below
+`(k1 + 1) * w` at every nonnegative term frequency, and tends to that value as
+term frequency tends to infinity.
 
 As the saturation parameter `k` tends to `0` from above, one term score with
 positive term frequency `0 < tf` tends to its coefficient (of any sign); at
@@ -51,8 +55,8 @@ model's posterior under the hypotheses of
 retrieval status value come from the companion file with its fixed
 half-smoothed RSJ convention and natural-logarithm base.
 
-The limit theorems apply the total formula `bm25TermScore` to real
-coefficients of any sign, outside the nonnegative-IDF convention of
+The binary-limit theorems (`k → 0⁺`) apply the total formula `bm25TermScore` to
+real coefficients of any sign, outside the nonnegative-IDF convention of
 `Scoring`. The half-smoothed RSJ weight is such a coefficient
 (`rsj_eq_bimWeight`): it is negative for terms in more than half of the
 documents (`rsj_neg_iff`), as the book notes for Eq. (11.31) in §11.4.3. The
@@ -62,6 +66,8 @@ the coefficient.
 ## Main declarations
 
 * `bm25TermScore_concaveOn`: concavity in term frequency.
+* `bm25TermScore_strict_saturation_and_tendsto`: strict saturation bound and
+  limit as term frequency tends to infinity.
 * `bm25TermScore_le_of_docLen_le`, `bm25TermScore_lt_of_docLen_lt`,
   `bm25TermScore_docLen_eq`: document-length effects.
 * `tendsto_bm25TermScore_nhdsGT_zero`: one-term binary limit.
@@ -76,7 +82,8 @@ the coefficient.
   model derivation and the retrieval status value behind the limit.
 * Stephen Robertson and Hugo Zaragoza, "The Probabilistic Relevance
   Framework: BM25 and Beyond" (2009), for the probabilistic relevance
-  framework at topic level.
+  framework at topic level, and §§3.4.2, 3.4.4–3.4.5 and 3.5.1 for the
+  saturation of the term weight in term frequency.
 
 The Lean definitions and proofs are original; the book is cited for the model
 they formalize, and no code is adapted from another project.
@@ -145,6 +152,54 @@ theorem bm25TermScore_concaveOn {w k b docLen avgLen : ℝ} (hw : 0 ≤ w) (hk :
     · apply mul_nonneg hdx.le
       exact mul_nonneg hdy.le hdz.le
   linarith
+
+/-! ### Saturation in term frequency -/
+
+/-- With positive saturation parameter `k1`, `0 ≤ b ≤ 1`, nonnegative document
+length, positive average length, positive length normalization, and positive
+term weight `w`, the BM25 term score is nonnegative and strictly below
+`(k1 + 1) * w` at every nonnegative real term frequency, and tends to that
+value as term frequency tends to infinity.
+
+The bounds on `b` and the assumptions on document and average length specify the standard BM25
+domain. The proof does not use those four assumptions once positivity of the
+length-normalization factor is given.
+
+The strict bound and limit are derived here for the `(k1 + 1)` variant of Robertson and
+Zaragoza, *The Probabilistic Relevance Framework: BM25 and Beyond* (2009), §§3.4.2,
+3.4.4–3.4.5 and 3.5.1. The positive-weight assumption excludes negative IDF; see Manning,
+Raghavan and Schütze, *Introduction to Information Retrieval* (2008), §11.4.3, after Eq. (85)
+in the online edition. -/
+theorem bm25TermScore_strict_saturation_and_tendsto
+    {w k1 b docLen avgLen : ℝ} (hk1 : 0 < k1)
+    (_hb_nonneg : 0 ≤ b) (_hb_le_one : b ≤ 1) (_hdocLen : 0 ≤ docLen)
+    (_havgLen : 0 < avgLen) (hnorm : 0 < bm25LengthNorm b docLen avgLen)
+    (hw : 0 < w) :
+    (∀ tf : ℝ, 0 ≤ tf →
+      0 ≤ bm25TermScore w tf k1 b docLen avgLen ∧
+        bm25TermScore w tf k1 b docLen avgLen < (k1 + 1) * w) ∧
+      Filter.Tendsto (fun tf : ℝ => bm25TermScore w tf k1 b docLen avgLen)
+        Filter.atTop (𝓝 ((k1 + 1) * w)) := by
+  have hC : 0 < k1 * bm25LengthNorm b docLen avgLen := mul_pos hk1 hnorm
+  refine ⟨fun tf htf => ⟨(bm25TermScore_nonneg_le_saturation hw.le htf hk1 hnorm).1, ?_⟩, ?_⟩
+  · have hden : 0 < tf + k1 * bm25LengthNorm b docLen avgLen := add_pos_of_nonneg_of_pos htf hC
+    unfold bm25TermScore
+    rw [mul_comm (k1 + 1) w]
+    apply mul_lt_mul_of_pos_left _ hw
+    rw [div_lt_iff₀ hden]
+    nlinarith
+  · have hinv : Tendsto (fun tf : ℝ => k1 * bm25LengthNorm b docLen avgLen / tf) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have hlim : Tendsto
+        (fun tf : ℝ => w * ((k1 + 1) / (1 + k1 * bm25LengthNorm b docLen avgLen / tf))) atTop
+        (𝓝 (w * ((k1 + 1) / (1 + 0)))) :=
+      (tendsto_const_nhds.div (tendsto_const_nhds.add hinv) (by norm_num)).const_mul w
+    rw [add_zero, div_one, mul_comm w] at hlim
+    refine hlim.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with tf htf
+    unfold bm25TermScore
+    congr 1
+    field_simp
 
 /-! ### Document length -/
 
