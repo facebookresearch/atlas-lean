@@ -50,6 +50,13 @@ private lemma pol_ne : pol ≠ 0 := by
   intro h
   simpa [pol] using congrFun h 0
 
+example {s E : ℝ → ℝ} (hs : Differentiable ℝ s) (hE : Differentiable ℝ E)
+    (hs₀ : s 0 = 0) (hE₀ : E 0 = 0) (h : ∀ x, 2 * deriv E x = 12 * deriv s x) (x : ℝ) :
+    E x = 6 * s x := by
+  have eq := slab_field_of_gauss gas hs hE hs₀ hE₀ (by norm_num [gas]; exact h) x
+  calc E x = 4 * 3 * s x / 2 := eq
+       _ = 6 * s x := by ring
+
 example : TransverseSolution gas light 5 (-2) pol := by
   rw [transverseSolution_iff gas light (by norm_num) _ pol_ne, plasma]
   norm_num [light]

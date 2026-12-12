@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Solution.Uniqueness
-public import Physlib.Relativity.SpeedOfLight
+public import PhyslibExt.Electromagnetism.SeparableVacuumMaxwell
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -30,7 +30,9 @@ and transverse spatial derivatives vanish, so both divergence equations hold ide
 
 ## ii. Key results
 
+- `slab_field_of_gauss` integrates the linearized charge density with zero exterior data.
 - `longitudinal_oscillation` gives the restoring field and trajectory from Gauss and Newton laws.
+- `transverse_wave_operators` computes divergence, curl and time derivatives in three dimensions.
 - `transverseSolution_iff` characterizes solutions of the first-order equations.
 - `propagating_roots`, `evanescent_roots`, and `bounded_evanescent_branch` distinguish the cutoff
   and the sign selected by a gas occupying the positive half-space.
@@ -98,6 +100,24 @@ private lemma frequency_sq (G : Gas) :
     G.slab.ω ^ 2 = G.density.val * G.charge.val ^ 2 / (G.permittivity.val * G.mass.val) := by
   rw [G.slab.ω_sq]
   simp only [Gas.slab, div_div]
+
+/-- At a fixed time, let `s(x)` be the differentiable displacement profile and `E(x)` the
+one-dimensional differentiable electric field of a gas with positive parameters `N,q,m,ε`.
+If both vanish at an exterior point `x₀`, and Gauss's law with linearized charge density gives
+`ε E' = N q s'` everywhere, then `E(x) = N q s(x)/ε` for every `x`.
+Sources: Feynman, Leighton and Sands, Vol. II, §7-3; the spatial integration is derived here. -/
+lemma slab_field_of_gauss (G : Gas) {s E : ℝ → ℝ} (hs : Differentiable ℝ s)
+    (hE : Differentiable ℝ E) {x₀ : ℝ} (hs₀ : s x₀ = 0) (hE₀ : E x₀ = 0)
+    (hρ : ∀ x, G.permittivity.val * deriv E x = (G.density.val * G.charge.val) * deriv s x)
+    (x : ℝ) : E x = G.density.val * G.charge.val * s x / G.permittivity.val := by
+  let residual := fun y => G.permittivity.val * E y - (G.density.val * G.charge.val) * s y
+  have h y : HasDerivAt residual 0 y := by
+    have d := ((hE y).hasDerivAt.const_mul G.permittivity.val).sub
+      ((hs y).hasDerivAt.const_mul (G.density.val * G.charge.val))
+    simpa only [hρ, sub_self] using d
+  have eq := is_const_of_deriv_eq_zero (fun y => (h y).differentiableAt) (fun y => (h y).deriv) x x₀
+  apply (eq_div_iff G.permittivity.property.ne').2
+  simpa [residual, hE₀, hs₀, sub_eq_zero, mul_comm] using eq
 
 open scoped ContDiff in
 private lemma smooth_slab {s : Time → EuclideanSpace ℝ (Fin 1)} {a : ℝ}
@@ -173,7 +193,26 @@ private lemma dz_wave (ν : ℝ) (k a : ℂ) (t z : ℝ) :
     deriv (wave ν k a t) z = wave ν k ((-I * k) * a) t z := by
   have hp := ((hasDerivAt_id (z : ℂ)).const_mul (-I * k)).const_add (I * ν * t)
   have h := (hp.cexp.const_mul a).real_of_complex
-  simpa [wave, mul_assoc, mul_comm, mul_left_comm] using h.deriv
+  unfold wave
+  simpa [mul_assoc, mul_comm, mul_left_comm] using h.deriv
+
+/-- For any real frequency and complex wavenumber and transverse amplitudes `a,b`, take the
+three-dimensional real field `(wave a, wave b, 0)`, independent of `x,y`. At every spacetime
+point its divergence is zero. Its curl is the quarter-turn of the transverse components with
+amplitudes multiplied by `-ik`, and its time derivative multiplies both amplitudes by `iω`.
+Sources: Feynman, Leighton and Sands, Vol. II, §§32-6–7; component derivatives derived here. -/
+lemma transverse_wave_operators (ν : ℝ) (k a b : ℂ) (t x y z : ℝ) :
+    let F := fun (u _ _ w : ℝ) => ![wave ν k a u w, wave ν k b u w, 0]
+    SeparableVacuumMaxwell.spaceDivergence F t x y z = 0 ∧
+    SeparableVacuumMaxwell.spaceCurl F t x y z =
+      ![-wave ν k (-I * k * b) t z, wave ν k (-I * k * a) t z, 0] ∧
+    SeparableVacuumMaxwell.timeDerivativeComponent F t x y z =
+      ![wave ν k (I * ν * a) t z, wave ν k (I * ν * b) t z, 0] := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [SeparableVacuumMaxwell.spaceDivergence]
+  · simp [SeparableVacuumMaxwell.spaceCurl, dz_wave]
+  · funext i
+    fin_cases i <;> simp [SeparableVacuumMaxwell.timeDerivativeComponent, dt_wave]
 
 private lemma wave_scale (r : ℝ) (ν : ℝ) (k a : ℂ) (t z : ℝ) :
     r * wave ν k a t z = wave ν k (r * a) t z := by
@@ -190,8 +229,10 @@ private lemma wave_eq_iff {ν : ℝ} (hω : 0 < ν) (k a b : ℂ) :
   have hd := congrArg (fun f : ℝ → ℝ => deriv f 0) (funext (fun t => h t 0))
   change deriv (fun t => wave ν k a t 0) 0 = deriv (fun t => wave ν k b t 0) 0 at hd
   rw [dt_wave, dt_wave] at hd
-  simp [wave, Complex.mul_re, Complex.mul_im] at hr hd
-  exact Complex.ext hr (hd.resolve_right hω.ne')
+  apply Complex.ext
+  · simpa [wave] using hr
+  · have him : a.im = b.im ∨ ν = 0 := by simpa [wave, Complex.mul_re, Complex.mul_im] using hd
+    exact him.resolve_right hω.ne'
 
 /-- The transverse real-field equations for positive gas parameters, positive vacuum speed `c`,
 real `ω` and complex `k`, with electric polarization `A : Fin 2 → ℂ` and zero longitudinal fields.
@@ -226,16 +267,19 @@ theorem transverseSolution_iff (G : Gas) (c : SpeedOfLight) {ν : ℝ} (hω : 0 
   simp only [dt_wave, dz_wave, wave_scale, wave_add, wave_eq_iff hω]
   push_cast
   have faraday (a : ℂ) : -I * k * a = -1 * (I * ν * (k / ν * a)) := by
-    field_simp [hw] <;> ring
+    field_simp [hw]
   have newton (a : ℂ) : (G.mass.val : ℂ) * (I * ν * (I * G.charge.val /
       (G.mass.val * ν) * a)) = -G.charge.val * a := by
-    field_simp [hw, hm] <;> ring_nf <;> simp [I_sq]
+    field_simp [hw, hm]
+    ring_nf
+    simp [I_sq]
   have amp (a : ℂ) : (-(c.val : ℂ) ^ 2) * (-I * k * (k / ν * a)) -
       ((-G.density.val * G.charge.val / G.permittivity.val : ℂ) *
         (I * G.charge.val / (G.mass.val * ν) * a) + I * ν * a) =
       I / ν * a * ((c.val : ℂ) ^ 2 * k ^ 2 - ((ν : ℂ) ^ 2 - (G.slab.ω : ℂ) ^ 2)) := by
     rw [hp]
-    field_simp [hw, hm, he] <;> ring
+    field_simp [hw, hm, he]
+    ring
   constructor
   · intro h
     obtain ⟨i, hi⟩ : ∃ i, A i ≠ 0 := by
@@ -298,9 +342,9 @@ lemma imaginary_wave (ν b : ℝ) (a : ℂ) (t z : ℝ) :
   have hi : -I * (I * (b : ℂ)) = b := by rw [neg_mul, ← mul_assoc, I_mul_I]; simp
   have hz : exp ((b : ℂ) * z) = (Real.exp (b * z) : ℂ) := by
     rw [← Complex.ofReal_mul, ← Complex.ofReal_exp]
-  simp only [wave, hi, mul_zero, add_zero, Complex.exp_add, hz, ← mul_assoc,
-    Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
-  ring
+  simp only [wave, hi, mul_zero, add_zero]
+  rw [Complex.exp_add, hz, ← mul_assoc, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+    mul_zero, sub_zero, mul_comm]
 
 private lemma origin_bound (ν : ℝ) (a : ℂ) (t : ℝ) : |wave ν 0 a t 0| ≤ ‖a‖ := by
   apply (Complex.abs_re_le_norm _).trans
@@ -376,7 +420,7 @@ theorem propagating_velocities (G : Gas) (c : SpeedOfLight) {ν k : ℝ} (hω : 
   have hk' : HasDerivAt (fun l : ℝ => l ^ 2) (2 * k) k := by
     simpa using hasDerivAt_pow 2 k
   have hd' := (hk'.const_mul (c.val ^ 2)).const_add (G.slab.ω ^ 2)
-  have hs' := hd'.sqrt (by change G.slab.ω ^ 2 + c.val ^ 2 * k ^ 2 ≠ 0; rw [hrad]; positivity)
+  have hs' := hd'.sqrt (by rw [hrad]; positivity)
   have hlt : c.val * |k| < ν := by
     have hsq : (c.val * k) ^ 2 < ν ^ 2 := by nlinarith [sq_pos_of_pos G.slab.ω_pos]
     simpa [abs_mul, abs_of_pos c.pos, abs_of_pos hω] using sq_lt_sq.mp hsq
@@ -390,6 +434,7 @@ theorem propagating_velocities (G : Gas) (c : SpeedOfLight) {ν k : ℝ} (hω : 
     nlinarith [mul_lt_mul_of_pos_left hlt c.pos]
   · rwa [div_mul_cancel₀ _ hk]
   · have hpos := div_pos (mul_pos (sq_pos_of_pos c.pos) (sq_pos_of_ne_zero hk)) hω
-    convert hpos using 1 <;> ring
+    convert hpos using 1
+    ring
 
 end PhyslibExt.Electromagnetism.FreeElectronPlasma
