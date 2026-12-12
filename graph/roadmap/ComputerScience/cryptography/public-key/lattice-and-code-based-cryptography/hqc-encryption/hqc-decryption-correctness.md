@@ -9,7 +9,7 @@ Substitute $s = x + hy$ and $u = r_1 + h r_2$: the terms $h y r_2$ cancel in $v 
 ## Depends on
 
 - [HQC public-key encryption](hqc-public-key-encryption.md)
-- [Public-key encryption with explicit coins, $\delta$-correctness and $\gamma$-spreadness](../../chosen-ciphertext-security/fujisaki-okamoto-kem-transforms/pke-with-explicit-coins.md)
+- [Public-key encryption with explicit coins](../../chosen-ciphertext-security/fujisaki-okamoto-kem-transforms/pke-with-explicit-coins.md)
 
 ## Sources
 
