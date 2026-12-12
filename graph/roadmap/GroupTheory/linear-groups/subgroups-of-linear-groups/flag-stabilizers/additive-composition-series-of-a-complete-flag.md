@@ -9,10 +9,6 @@ Let $p$ be prime. For any complete flag $0=V_0\subset V_1\subset\cdots\subset V_
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
 - [Quotient group by a normal subgroup](../../../group-basics/quotient-group.md)
 
-## Proof depends on
-
-Milne gives Example 6.1(c) without a separate proof.
-
 ## Sources
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), v4.01 (2025), Chapter 6, Example 6.1(c), p. 88; Chapter 5, Example 5.10, p. 81, for the flag convention.
+Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), v4.01 (2025), Chapter 6, Example 6.1(c), p. 88 (statement without a separate proof); Chapter 5, Example 5.10, p. 81, for the flag convention.
