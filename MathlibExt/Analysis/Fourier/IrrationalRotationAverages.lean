@@ -24,8 +24,10 @@ irrational. For a trigonometric monomial $e^{ikx}$ with $k\ne0$ the averages are
 geometric progression with ratio $e^{ik\gamma}\ne1$, so they tend to $0$; the general case follows
 by uniform approximation by trigonometric polynomials.
 
-The hypothesis is on $\gamma/(2\pi)$ and not on $\gamma$: for $\gamma=2\pi$, which is irrational,
-and $f=\cos$, every average equals $1$ while the mean of $\cos$ is $0$.
+The hypothesis is on $\gamma/(2\pi)$ and not on $\gamma$: for $\gamma=2\pi$, which is irrational
+(by `irrational_pi` and `Irrational.natCast_mul`), and $f=\cos$, every average of at least one
+term equals $1$ (by `Real.cos_int_mul_two_pi`) while the mean of $\cos$ is $0$ (by
+`integral_cos`, `Real.sin_two_pi` and `Real.sin_zero`).
 -/
 
 public section
