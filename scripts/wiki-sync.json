@@ -131334,6 +131334,7 @@
 "MathlibExt.KCenterObjective.radius_empty_demands": "3851cc4368f7d3d0",
 "MathlibExt.KCenterObjective.radius_eq": "5f08400e1bb9782f",
 "MathlibExt.KCenterObjective.radius_le_iff": "0fb1537f060178d8",
+"MathlibExt.Kreiss.kreiss_matrix_theorem": "b58ca629cb7f86e0",
 "MathlibExt.Kreiss.matrix_pow_le_of_resolvent_bound": "c02ebe2ca1acd191",
 "MathlibExt.Kreiss.matrix_resolvent_le_of_power_bounded": "e2b30c66668de2c6",
 "MathlibExt.Kreiss.norm_le_of_mem_pseudospectrum": "c0a1095bc2180d49",
