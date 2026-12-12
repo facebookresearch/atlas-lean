@@ -11,6 +11,7 @@
 - [Cauchy estimates on a ball](norm-iterated-fderiv-le-of-forall-mem-cl.md)
 - [Cauchy estimates for Taylor coefficients](norm-iterated-fderiv-div-factorial-le.md)
 - [The Taylor series of a holomorphic map converges to it](has-fpower-series-on-ball-of-differentia.md)
+- [Total order of a holomorphic germ from its partial derivatives](total-order-of-a-holomorphic-germ-from-its-partial-derivatives.md)
 - [Analytic At of differentiable On of mem nhds](analytic-at-of-differentiable-on-of-mem.md)
 - [Analytic At of differentiable On](analytic-at-of-differentiable-on.md)
 - [Holomorphic maps of several complex variables are analytic](analytic-on-nhd-of-differentiable-on.md)
