@@ -32,7 +32,7 @@ $f:X\to[0,\infty]$, and a finite collection $P$ of subsets of $X$, the lower sum
 $\sum_{A\in P}(\inf_{x\in A}f(x))\,\mu(A)$. An empty cell has infimum $\infty$ and contributes
 zero. For a cell not assumed measurable, $\mu(A)$ denotes its outer measure.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def lowerLebesgueSum (μ : Measure X) (f : X → ℝ≥0∞) (P : Finset (Set X)) : ℝ≥0∞ :=
   ∑ s ∈ P, (⨅ x ∈ s, f x) * μ s
 
@@ -41,7 +41,7 @@ $X$, let $E_i$ be measurable for every $i$ in a finite index set $J$ and let $c_
 The integral of $\sum_{i\in J} c_i\mathbf 1_{E_i}$ is $\sum_{i\in J}c_i\mu(E_i)$, with zero
 times infinity taken as zero.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_sum_indicator_const {ι : Type*} (J : Finset ι) (E : ι → Set X)
     (c : ι → ℝ≥0∞) (hm : ∀ i ∈ J, MeasurableSet (E i)) :
     ∫⁻ x, (∑ i ∈ J, (E i).indicator (fun _ ↦ c i) x) ∂μ = ∑ i ∈ J, c i * μ (E i) := by
@@ -69,7 +69,7 @@ a measure space and a finite collection $P$ of pairwise disjoint measurable cell
 sum is at most $\int_X f\,d\mu$, interpreted as the lower Lebesgue integral. The cells need
 not cover $X$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lowerLebesgueSum_le_lintegral (f : X → ℝ≥0∞) {P : Finset (Set X)}
     (hm : ∀ s ∈ P, MeasurableSet s) (hd : (P : Set (Set X)).PairwiseDisjoint id) :
     lowerLebesgueSum μ f P ≤ ∫⁻ x, f x ∂μ := by
@@ -83,11 +83,12 @@ theorem lowerLebesgueSum_le_lintegral (f : X → ℝ≥0∞) {P : Finset (Set X)
   · push Not at hx
     exact (Finset.sum_eq_zero fun s hs ↦ indicator_of_notMem (hx s hs) _).trans_le zero_le
 
-/-- **Refinement increases the lower sum.** Let $P$ and $Q$ be finite partitions of a measure
-space $X$ into disjoint measurable cells. If each cell of $Q$ lies in a cell of $P$, the
-lower sum for $P$ is at most the lower sum for $Q$ for every $f:X\to[0,\infty]$.
+/-- **Refinement increases the lower sum.** Let $P$ and $Q$ be finite families of pairwise
+disjoint measurable cells in a measure space $X$, with $Q$ covering $X$. If every cell of
+$Q$ lies in a cell of $P$, then $P$ also covers $X$, and its lower sum is at most that for
+$Q$ for every $f:X\to[0,\infty]$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lowerLebesgueSum_mono_refinement (f : X → ℝ≥0∞) {P Q : Finset (Set X)}
     (hP : ∀ s ∈ P, MeasurableSet s) (dP : (P : Set (Set X)).PairwiseDisjoint id)
     (hQ : ∀ s ∈ Q, MeasurableSet s) (dQ : (Q : Set (Set X)).PairwiseDisjoint id)
@@ -106,7 +107,7 @@ theorem lowerLebesgueSum_mono_refinement (f : X → ℝ≥0∞) {P Q : Finset (S
 $f:X\to[0,\infty]$, the lower Lebesgue integral equals the supremum of the lower sums over
 finite collections of pairwise disjoint measurable sets covering $X$. Empty cells are allowed.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_eq_iSup_lowerLebesgueSum (μ : Measure X) (f : X → ℝ≥0∞) :
     ∫⁻ x, f x ∂μ = ⨆ (P : Finset (Set X)) (_ : ∀ s ∈ P, MeasurableSet s)
       (_ : (P : Set (Set X)).PairwiseDisjoint id) (_ : ⋃ s ∈ P, s = univ),
