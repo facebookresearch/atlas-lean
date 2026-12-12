@@ -142,6 +142,11 @@ See [potential outcomes and the local average treatment effect](../../../Probabi
 - [Sample-overlap bias in two-sample Mendelian randomization](sample-overlap-bias-in-two-sample-mendelian-randomization.md)
 - [SIMEX correction of the MR-Egger slope](simex-correction-of-mr-egger.md)
 - [Summarized-data allele score estimator](summarized-data-allele-score-estimator.md)
+- [The instrumental-variable estimate of an allele score from per-variant associations](covariance-div-covariance-score.md)
+- [Exactness of the summarized-data estimate under proportional variances](covariance-div-covariance-score-eq-allel.md)
+- [Leading-order variance of the summarized-data allele score estimate](variance-allele-score-estimate.md)
+- [With weights $\hat\beta_{Xk}$, the estimate is the inverse-variance weighted estimate](allele-score-estimate-self.md)
+- [Equal weights and proportional precisions give a ratio of two meta-analyses](allele-score-estimate-one-of-inv-sq-eq.md)
 
 ## Fast covariance inversion for the group-wise eQTL latent model
 

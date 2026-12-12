@@ -54,12 +54,13 @@ section); a `_defaults.json` that differs from this checkout's; a changed page o
 than 20,000 characters or with more than 3,000 links, which it does not read, nor such a page that may link to what
 the change removes; and, for each declaration a row of the base credits whose statement (a theorem's type; any other
 declaration's whole text, value, fields or constructors included, but for the proofs in it, a def's or an abbrev's
-value built by a tactic block aside, and names compared up to their namespaces; an alias's, what it names) or
-docstring the change edits in a Lean file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the
-change leaves the page as it was ("linked page not updated": check that the page still states what the declaration
-states, and if not fix it as docs/contributing/working.md's "Say how a pull request touches the graph" says). Only those
-Lean files are read, at both commits, with Autoform's source index of a folder holding just them; a removed name, or the
-target of an alias, is looked for in the head's other Lean files before it counts as removed or as unknown.
+value built by a tactic block aside, and names compared up to their namespaces; an alias's, what it names) or, when the
+row feeds its page from it (`from: docstring`) at the base or the head, docstring the change edits in a Lean file of
+MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the change leaves the page as it was ("linked page
+not updated": check that the page still states what the declaration states, and if not fix it as
+docs/contributing/working.md's "Say how a pull request touches the graph" says). Only those Lean files are read, at both
+commits, with Autoform's source index of a folder holding just them; a removed name, or the target of an alias, is
+looked for in the head's other Lean files before it counts as removed or as unknown.
 
 It prints the first 100 findings, errors first, then the time it took and what it checked; --report FILE writes them
 all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits 1 when it finds an error, 0
@@ -1678,12 +1679,20 @@ class Check:
                     self.error("lean", row.where, f"{what} {name}, which the change removes or renames ({path}): "
                                f"update or remove the {entry} in the same pull request; one that names a declaration "
                                "the Lean lacks stops every graph-sync batch", pages=(page,) if page else ())
+        fed_at_head = {self.head.page_of(r)
+                       for rows in self.credited_by(self.head, {n for n, w, _ in edited if w == ["docstring"]}).values()
+                       for r, how in rows if how == "credit" and own_extension(r.data).get("from") == "docstring"}
         for name, what, where in edited:
             for row, how in credited.get(name, []):
                 page = self.base.page_of(row)
                 if how != "credit" or not page:
                     continue
                 if page in self.changed_pages or page in self.removed_pages:
+                    continue
+                if what == ["docstring"] and own_extension(row.data).get("from") != "docstring" \
+                        and page not in fed_at_head:
+                    # A page linked by hand, at the base and the head, does not render its declaration's docstring:
+                    # an edit of the docstring alone cannot leave the page stating something else.
                     continue
                 self.warning("lean", page, f"linked page not updated: it credits {name}, whose "
                              f"{' and '.join(what)} the change edits ({where}); check that the page still states "
