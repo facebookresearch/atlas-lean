@@ -61,15 +61,21 @@ example : Recovers signDesign ![1, -1, 0] ∧ ¬ Recovers signDesign ![1, 1, 0] 
 
 private def duplicates : Matrix (Fin 1) (Fin 2) ℝ := fun _ _ => 1
 
--- Equal feasible objective values violate unique recovery even when there is no improvement.
+-- A nonzero null direction with zero slope violates the strict recovery criterion.
 example : ¬ Recovers duplicates ![1, 0] := by
-  intro h
-  have he := h ![0, 1] (by
+  intro hr
+  let h : Fin 2 → ℝ := ![-1, 1]
+  have hnull : duplicates *ᵥ h = 0 := by
     funext i
-    norm_num [duplicates, Matrix.mulVec, dotProduct, Fin.sum_univ_two])
-    (by norm_num [Fin.sum_univ_two])
-  have h₀ := congrFun he (0 : Fin 2)
-  norm_num at h₀
+    norm_num [h, duplicates, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hne : h ≠ 0 := by
+    intro he
+    have h₀ := congrFun he (0 : Fin 2)
+    norm_num [h] at h₀
+  have hs : l1Slope ![1, 0] h = 0 := by
+    norm_num [h, l1Slope, absSlope, signOf, Fin.sum_univ_two]
+  have hpos := (recovers_iff_slope_pos duplicates ![1, 0]).mp hr h hnull hne
+  exact (ne_of_gt hpos) hs
 
 -- Basis pursuit at zero data still picks the zero signal uniquely in this rank-deficient design.
 example : Recovers duplicates 0 := recovers_zero duplicates

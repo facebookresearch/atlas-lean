@@ -111,7 +111,7 @@ theorem coneTrial_zero (s : ℝ) : coneTrial s 0 = 1 := by
   rw [htail, mul_one]
   ring
 
-/-- A dense fixed signal has normalized statistical dimension one. The proportional
+/-- At full sparsity fraction, the proxy in Eq. (4.5) equals one. The proportional
 transition statement concerns strictly interior sparsity; this is a boundary check
 of the formula, not a separate probability statement.
 

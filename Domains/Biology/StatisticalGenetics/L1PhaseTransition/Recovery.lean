@@ -15,7 +15,13 @@ import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! # Pointwise versus uniform recovery in basis pursuit -/
+/-! # Pointwise versus uniform recovery in basis pursuit
+
+For uniform recovery over a support, use the existing theorem
+`MathlibExt.Probability.Statistics.BasisPursuit.basisPursuit_unique_iff_restrictedNullspace`.
+It applies to all signals supported there. The signed slope criterion below instead
+characterizes recovery of one fixed signal.
+-/
 
 open Filter Matrix Set
 open scoped Topology
@@ -37,18 +43,6 @@ basis pursuit. Another feasible vector with equal norm already violates recovery
 Source: Vattikuti et al., [PMC4078394, Proposition 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4078394/). -/
 def Recovers {n p : ℕ} (A : Matrix (Fin n) (Fin p) ℝ) (x : Fin p → ℝ) : Prop :=
   ∀ z, A *ᵥ z = A *ᵥ x → (∑ j, |z j|) ≤ (∑ j, |x j|) → z = x
-
-/-- The existing restricted nullspace criterion is uniform over vectors supported on `S`.
-It is not an equivalence for a single fixed vector with a prescribed sign pattern.
-
-Source: Wainwright, *High-Dimensional Statistics* (2019), §7.2.2; Hastie, Tibshirani and Wainwright,
-*Statistical Learning with Sparsity* (2015), Exercise 10.4.
-
-This specializes the existing basis-pursuit equivalence to finite marker coordinates. -/
-theorem uniform_recovery_iff {n p : ℕ} (A : Matrix (Fin n) (Fin p) ℝ) (S : Finset (Fin p)) :
-    (∀ x, (∀ j ∉ S, x j = 0) → Recovers A x) ↔
-      MathlibExt.Probability.Statistics.BasisPursuit.RestrictedNullspace A S :=
-  MathlibExt.Probability.Statistics.BasisPursuit.basisPursuit_unique_iff_restrictedNullspace A S
 
 /-- Real sign, with zero assigned sign zero rather than a choice of subgradient.
 
@@ -158,7 +152,8 @@ theorem recovers_iff_slope_pos {n p : ℕ} (A : Matrix (Fin n) (Fin p) ℝ) (x :
     linarith
 
 /-- The zero signal is always the unique basis-pursuit minimizer at zero data, even
-for a rank-deficient design. The relative prediction error is not needed at this signal.
+for a rank-deficient design. The relative coefficient-reconstruction error is undefined
+for this signal.
 
 Source: Vattikuti et al., [PMC4078394, Proposition 1 and the normalized error definition](https://pmc.ncbi.nlm.nih.gov/articles/PMC4078394/).
 
