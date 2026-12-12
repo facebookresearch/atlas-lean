@@ -20,11 +20,12 @@ Let $f:U\to\mathbb C$ be a nonconstant holomorphic function on an open connected
 
 ## Expansion
 
-Attach the positive-real-part result for a holomorphic function vanishing at the centre of a disc (§8.4, Exercise 8.4.35, p. 136) and the continuity and scalar normalization used in the proof of Theorem 8.2.4 (§2.2, Proposition 2.2.5, p. 27).
+Attach the positive-real-part result for a holomorphic function vanishing at the centre of a disc (Lebl, proof of Theorem 7.1.11, p. 170) and the continuity and scalar normalization (Lebl, Proposition 2.1.3, p. 27, and Proposition 2.2.4(ii), p. 31).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, Theorem 8.2.4, p. 127, with proof on pp. 127–128.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Theorem 8.2.4, pp. 127–128; §8.4, Exercise 8.4.35, p. 136; §2.2, Proposition 2.2.5, p. 27.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Theorem 3.3.6 and proof, p. 77 (a local maximum forces constancy); proof of Theorem 7.1.11, p. 170 (a nonconstant holomorphic map cannot have its real part maximized at the centre of a disc).
 
 ## Related topics
 

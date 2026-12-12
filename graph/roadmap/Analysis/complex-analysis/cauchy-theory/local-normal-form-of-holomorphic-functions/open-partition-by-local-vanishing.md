@@ -21,8 +21,10 @@ Both sets are open, they are disjoint, and their union is $U$.
 
 ## Expansion
 
-Attach continuity at points of complex differentiability (§2.2, Proposition 2.2.5(e), p. 27).
+Attach continuity at points of complex differentiability (Lebl, proof of Proposition 2.2.2, p. 30).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, proof of Theorem 8.2.2, pp. 126–127, where the openness of both sets is asserted and its proof is posed as an exercise in §8.4, Exercise 8.4.11, pp. 133–134.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, proof of Theorem 8.2.2, pp. 126–127; §8.4, Exercise 8.4.11, pp. 133–134; §2.2, Proposition 2.2.5(e), p. 27.
+- David R. Wilkins, Course 214 (second semester 2008), [*Basic Properties of Holomorphic Functions*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S7_0708.pdf), §7.6, proof of Theorem 7.9, p. 78 (the locally vanishing set and its complement, characterized by punctured discs without zeros, form a disjoint open cover).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, proof of Theorem 2.4.7, p. 50, and Corollary 3.3.2, p. 73 (the nonisolated zeros are the interior of the zero set and form a relatively closed set).

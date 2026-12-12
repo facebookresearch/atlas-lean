@@ -22,11 +22,12 @@ The multiplicity of $a$ is the least index $j$ for which $b_j\ne 0$.
 
 ## Expansion
 
-Attach the holomorphy and coefficient uniqueness used for the shifted series in the proof of Theorem 8.2.1 (p. 126; §8.1, Theorem 8.1.1, p. 120, and Corollary 8.1.6, p. 122).
+Attach the holomorphy and coefficient uniqueness used for the shifted series (Lebl, Proposition 2.4.2 and Corollary 2.4.3, pp. 46–47).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, proof of Theorem 8.2.1, p. 126.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, proof of Theorem 8.2.1, p. 126; §8.1, Theorem 8.1.1, p. 120, and Corollary 8.1.6, p. 122.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Definition 5.1.2, p. 122, and proof of Lemma 5.1.1, p. 123 (multiplicity and the first nonzero coefficient in the expansion at the zero).
 
 ## Related topics
 
