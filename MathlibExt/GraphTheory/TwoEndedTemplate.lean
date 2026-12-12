@@ -25,6 +25,7 @@ and a negative tail. These tails give precisely the two compatible sections defi
 
 Source: M. DeVos, B. Mohar and R. Šámal, *Highly arc-transitive digraphs – structure and
 counterexamples*, [arXiv:1110.2945v2, §3, pp. 6–9](https://arxiv.org/pdf/1110.2945v2#page=6).
+The two-ends argument (the positive and negative tails giving the two ends) is proved here.
 -/
 
 @[expose] public section
