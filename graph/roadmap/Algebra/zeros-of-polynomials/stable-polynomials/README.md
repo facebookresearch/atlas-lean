@@ -9,6 +9,10 @@
 - [Evaluating a univariate specialization](eval-univariate-specialization.md)
 - [Univariate specialization at real values preserves real coefficients](map-star-univariate-specialization.md)
 
+## Linear maps preserving stability
+
+- [Algebraic symbols for linear maps preserving stability](algebraic-symbols-for-stability-preservers/README.md)
+
 ## Mv Polynomial Stable
 
 - [Roots of specializations of stable polynomials lie in the closed lower half-plane](roots-im-nonpos-univariate-specializatio.md)
