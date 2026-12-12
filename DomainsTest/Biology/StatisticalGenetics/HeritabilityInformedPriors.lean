@@ -59,12 +59,17 @@ theorem gcta (v c : ℝ) (j l : Fin 2) :
     ridgeVariance v (fun _ => c) j = ridgeVariance v (fun _ => c) l := by
   rw [ridgeVariance_const, ridgeVariance_const]
 
-/-- The Bolt prior as a measure has second moment `e j` at each SNP. -/
+/-- The Bolt prior, as main's `mixturePrior`, has second moment `e j` at each SNP. -/
 theorem bolt_measure (j : Fin 2) (σ0 σ1 : NNReal)
     (h0 : (σ0 : ℝ) = boltVariances (1 / 10) (1 / 5) e j 0)
     (h1 : (σ1 : ℝ) = boltVariances (1 / 10) (1 / 5) e j 1) :
-    ∫ x : ℝ, x ^ 2 ∂(boltPrior (1 / 10) σ0 σ1) = e j :=
-  boltPrior_variance (by norm_num) (by norm_num) (by norm_num) (by norm_num) e j σ0 σ1 h0 h1
+    ∫ x : ℝ, x ^ 2 ∂(MathlibExt.Biology.StatisticalGenetics.BOLTLMMVariational.mixturePrior
+      (1 / 10) σ0 σ1) = e j :=
+  boltPrior_variance (by norm_num) (by norm_num) e j (1 / 10) σ0 σ1 (by norm_num) h0 h1
+    (by
+      have : ((1 : NNReal) / 10) ≤ 1 := by
+        rw [div_le_one (by norm_num)]; norm_num
+      exact this)
 
 /-- Relative shrinkage follows the expected heritabilities: here `2 : 1`. -/
 theorem shrinkage_ratio (v : ℝ) :

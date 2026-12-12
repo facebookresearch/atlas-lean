@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.StatisticalGenetics.SumHer
+public import Domains.Biology.StatisticalGenetics.BOLTLMMVariational
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Moments.Variance
 import Mathlib.Tactic.FieldSimp
@@ -53,8 +54,10 @@ on the page.
 * `bolt_secondMoment`: the Bolt mixture has `E[β j²] = e j`.
 * `bayesR_secondMoment`: the BayesR mixture has `E[β j²] = e j`.
 * `bolt_half_eq_ridge`: the ridge prior is the Bolt prior at `p = f² = 1/2`.
-* `relativeShrinkage`: all three variances scale linearly in `e j`, so their ratios between
-  SNPs are the ratios of the `e j`.
+* `relativeShrinkage`: the ridge variances of two SNPs are in the ratio of their expected
+  heritabilities.
+* `ridgeVariance_perSnpHeritability`: the page's `e j` instantiated with SumHer's
+  annotation-based estimate.
 * `ridgePrior_variance`, `boltPrior_variance`, `bayesRPrior_variance`: the three priors, as
   actual measures, have second moment `e j` — the Gaussian second moment is its variance and
   the mixtures integrate componentwise.
@@ -67,11 +70,14 @@ above records.
 
 * Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, "Improved genetic prediction of complex
   traits from individual-level data or summary statistics", *Nature Communications* 12
-  (2021), 4192, Methods ("New prediction tools"), equations (1) and (4),
+  (2021), 4192, Methods ("New prediction tools"; the prior families are given inline there, not in
+  equations (1) and (4), which are the SumHer predictor and the Bolt variational update),
   <https://doi.org/10.1038/s41467-021-24485-y>.
 -/
 
 open Finset
+open MathlibExt.Biology.StatisticalGenetics.BOLTLMMVariational
+open scoped ENNReal NNReal
 
 @[expose] public section
 
@@ -84,7 +90,8 @@ Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2
 Methods ("New prediction tools"). -/
 noncomputable def residualVariance {m : ℕ} (e : Fin m → ℝ) : ℝ := 1 - ∑ j, e j
 
-/-- **The lasso rate** `λ / √(e j)` of the double-exponential prior on SNP `j`.
+/-- **The lasso rate** `λ / √(e j)` of the double-exponential prior on SNP `j`, for
+`e j > 0`; at `e j = 0` the expression is `λ / 0 = 0` in Lean and carries no meaning.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
 Methods ("New prediction tools"). -/
@@ -132,7 +139,8 @@ noncomputable def bayesRVariances {m : ℕ} (π : Fin 4 → ℝ) (e : Fin m → 
     Fin 4 → ℝ :=
   ![0, bayesRScale π * e j / 100, bayesRScale π * e j / 10, bayesRScale π * e j]
 
-/-- **The individual-level ridge prior has `E[β j²] = e j`**, since `v = 1` there.
+/-- **The ridge variance at `v = 1` is `e j`**, which is what makes the individual-level
+ridge prior's second moment the expected heritability (`ridgePrior_variance`).
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
 Methods ("New prediction tools"). -/
@@ -140,11 +148,15 @@ theorem ridge_secondMoment {m : ℕ} (e : Fin m → ℝ) (j : Fin m) :
     ridgeVariance 1 e j = e j := by
   rw [ridgeVariance, one_mul]
 
-/-- **The Bolt prior has `E[β j²] = e j`**: `p · ((1 − f²)/p) e j + (1 − p) · (f²/(1 − p)) e j
-= e j`, which is how the normalising constants are chosen.
+/-- **The Bolt weights and variances have mixture second moment `e j`**:
+`p · ((1 − f²)/p) e j + (1 − p) · (f²/(1 − p)) e j = e j`. The corresponding statement about
+the measure is `boltPrior_variance`.
+
+The normalisation itself is derived here: the source gives the weights and variances, and the
+identity `E[β_j²] = e_j` follows from them.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools") and the remark that the weights normalise the variance. -/
+Methods ("New prediction tools"). -/
 theorem bolt_secondMoment {m : ℕ} {p f2 : ℝ} (hp : p ≠ 0) (hp1 : p ≠ 1) (e : Fin m → ℝ)
     (j : Fin m) :
     mixtureSecondMoment (boltWeights p) (boltVariances p f2 e j) = e j := by
@@ -154,11 +166,14 @@ theorem bolt_secondMoment {m : ℕ} {p f2 : ℝ} (hp : p ≠ 0) (hp1 : p ≠ 1) 
   field_simp
   ring
 
-/-- **The BayesR prior has `E[β j²] = e j`**: with `s = (π₂/100 + π₃/10 + π₄)⁻¹`, the
-mixture's second moment `s(π₂/100 + π₃/10 + π₄) e j` is `e j`.
+/-- **The BayesR weights and variances have mixture second moment `e j`**: with
+`s = (π₂/100 + π₃/10 + π₄)⁻¹` the sum `s(π₂/100 + π₃/10 + π₄) e j` is `e j`. The statement
+about the measure is `bayesRPrior_variance`.
+
+The normalisation is derived here, as for the Bolt prior.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools") and the remark that the scale normalises the variance. -/
+Methods ("New prediction tools"). -/
 theorem bayesR_secondMoment {m : ℕ} {π : Fin 4 → ℝ}
     (hπ : π 1 / 100 + π 2 / 10 + π 3 ≠ 0) (e : Fin m → ℝ) (j : Fin m) :
     mixtureSecondMoment (bayesRWeights π) (bayesRVariances π e j) = e j := by
@@ -172,8 +187,9 @@ theorem bayesR_secondMoment {m : ℕ} {π : Fin 4 → ℝ}
       + π 3 * (S⁻¹ * e j) = (S⁻¹ * S) * e j := by rw [hS]; ring
   rw [hgoal, hmul, one_mul]
 
-/-- **The ridge prior is the Bolt prior at `p = f² = 1/2`**: both components then have
-variance `e j`, so the mixture is the single Gaussian `N(0, e j)`.
+/-- **The Bolt component variances at `p = f² = 1/2` are both the ridge variance `e j`**; the
+measure-level consequence, that the mixture is then `N(0, e j)` itself, is
+`mixturePrior_half_eq_gaussian`.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
 Methods ("New prediction tools"), the remark that the ridge case is the Bolt prior at
@@ -182,13 +198,15 @@ theorem bolt_half_eq_ridge {m : ℕ} (e : Fin m → ℝ) (j : Fin m) (i : Fin 2)
     boltVariances (1 / 2) (1 / 2) e j i = ridgeVariance 1 e j := by
   fin_cases i <;> · rw [boltVariances, ridgeVariance]; norm_num
 
-/-- **The relative shrinkage of two SNPs follows their expected heritabilities.** Each prior
-variance is a fixed multiple of `e j`, so the ratio between SNPs `j` and `l` is the ratio of
-`e j` to `e l`; here stated as the cross-multiplied identity, which needs no nonvanishing
-hypothesis.
+/-- **The ridge variances of two SNPs are in the ratio of their expected heritabilities**,
+stated as the cross-multiplied identity `v e_j · e_l = v e_l · e_j`, which needs no
+nonvanishing hypothesis. The Bolt and BayesR variances are fixed multiples of `e j` too, by
+their definitions.
+
+Derived here; the source states the prior families, not this consequence.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools"), the remark that relative shrinkage follows `e_j`. -/
+Methods ("New prediction tools"). -/
 theorem relativeShrinkage {m : ℕ} (v : ℝ) (e : Fin m → ℝ) (j l : Fin m) :
     ridgeVariance v e j * e l = ridgeVariance v e l * e j := by
   rw [ridgeVariance, ridgeVariance]; ring
@@ -197,11 +215,27 @@ theorem relativeShrinkage {m : ℕ} (v : ℝ) (e : Fin m → ℝ) (j l : Fin m) 
 same expected heritability `c` (the GCTA Model), the ridge prior variance is the constant
 `v c`, independent of the SNP.
 
+Derived here; the source states the prior families, not this consequence.
+
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools"), the remark that the GCTA Model recovers the standard
-tools. -/
+Methods ("New prediction tools"). -/
 theorem ridgeVariance_const {m : ℕ} (v c : ℝ) (j : Fin m) :
     ridgeVariance v (fun _ => c) j = v * c := rfl
+
+
+/-- **The SumHer instantiation.** The page's `e_j` is the expected per-SNP heritability of a
+heritability model; taking SumHer's annotation-based estimate
+`perSnpHeritability a τ` for it, the ridge prior's variance at SNP `j` is
+`v ∑ k, a j k * τ k`, and the normalisations above apply verbatim.
+
+Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
+Methods ("New prediction tools"), which takes `e_j` from a heritability model such as
+SumHer. -/
+theorem ridgeVariance_perSnpHeritability {m K : ℕ} (v : ℝ) (a : Fin m → Fin K → ℝ)
+    (τ : Fin K → ℝ) (j : Fin m) :
+    ridgeVariance v (WantedExt.Biology.SumHerWanted.perSnpHeritability a τ) j
+      = v * ∑ k, a j k * τ k := by
+  rw [ridgeVariance, WantedExt.Biology.SumHerWanted.perSnpHeritability]
 
 /-! ### The priors as laws -/
 
@@ -227,49 +261,69 @@ private theorem integrable_sq_gaussianReal (v : NNReal) :
 `ridgeVariance v e j`.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools"), equation (1). -/
+Methods ("New prediction tools"). -/
 theorem ridgePrior_variance {m : ℕ} {v : ℝ} (e : Fin m → ℝ) (j : Fin m) (σ2 : NNReal)
     (hσ2 : (σ2 : ℝ) = ridgeVariance v e j) :
     ∫ x : ℝ, x ^ 2 ∂(ProbabilityTheory.gaussianReal 0 σ2) = ridgeVariance v e j := by
   rw [integral_sq_gaussianReal, hσ2]
 
-/-- **The Bolt prior**: the two-Gaussian mixture with weights `p`, `1 − p` and the component
-variances of `boltVariances`.
+/-- **The Bolt prior** is main's `mixturePrior p σ₀ σ₁` — the two-Gaussian mixture
+`p N(0, σ₀²) + (1 − p) N(0, σ₁²)` of
+`Domains.Biology.StatisticalGenetics.BOLTLMMVariational`, the module of the linked
+mixture-prior page — with the component variances of `boltVariances`.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools"), equation (1). -/
-noncomputable def boltPrior (p : ℝ) (σ0 σ1 : NNReal) : MeasureTheory.Measure ℝ :=
-  (ENNReal.ofReal p) • ProbabilityTheory.gaussianReal 0 σ0 +
-    (ENNReal.ofReal (1 - p)) • ProbabilityTheory.gaussianReal 0 σ1
-
-/-- **The Bolt prior's second moment is `e j`**: it is the mixture second moment the
-weights and variances give, which `bolt_secondMoment` computes.
-
-Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools"), equation (1). -/
-theorem boltPrior_variance {m : ℕ} {p f2 : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hpne : p ≠ 0)
-    (hp1ne : p ≠ 1) (e : Fin m → ℝ) (j : Fin m) (σ0 σ1 : NNReal)
+Methods ("New prediction tools"). -/
+theorem boltPrior_variance {m : ℕ} {p f2 : ℝ} (hpne : p ≠ 0) (hp1ne : p ≠ 1)
+    (e : Fin m → ℝ) (j : Fin m) (pn σ0 σ1 : NNReal) (hpn : (pn : ℝ) = p)
     (hσ0 : (σ0 : ℝ) = boltVariances p f2 e j 0)
-    (hσ1 : (σ1 : ℝ) = boltVariances p f2 e j 1) :
-    ∫ x : ℝ, x ^ 2 ∂(boltPrior p σ0 σ1) = e j := by
-  have h1p : (0 : ℝ) ≤ 1 - p := by linarith
+    (hσ1 : (σ1 : ℝ) = boltVariances p f2 e j 1) (hple : pn ≤ 1) :
+    ∫ x : ℝ, x ^ 2 ∂(mixturePrior pn σ0 σ1) = e j := by
+  have h1p : ((1 - pn : NNReal) : ℝ) = 1 - p := by
+    rw [NNReal.coe_sub hple, hpn]; simp
   have hs0 := (integrable_sq_gaussianReal σ0).smul_measure
-    (show ENNReal.ofReal p ≠ ⊤ by simp)
+    (show ((pn : ENNReal)) ≠ ⊤ by simp)
   have hs1 := (integrable_sq_gaussianReal σ1).smul_measure
-    (show ENNReal.ofReal (1 - p) ≠ ⊤ by simp)
-  rw [boltPrior, MeasureTheory.integral_add_measure hs0 hs1,
+    (show (((1 - pn : NNReal) : ENNReal)) ≠ ⊤ by simp)
+  rw [mixturePrior, MeasureTheory.integral_add_measure hs0 hs1,
     MeasureTheory.integral_smul_measure, MeasureTheory.integral_smul_measure,
     integral_sq_gaussianReal, integral_sq_gaussianReal, smul_eq_mul, smul_eq_mul,
-    ENNReal.toReal_ofReal hp0, ENNReal.toReal_ofReal h1p, hσ0, hσ1]
+    ENNReal.coe_toReal, ENNReal.coe_toReal, hpn, h1p, hσ0, hσ1]
   have hmix := bolt_secondMoment (p := p) (f2 := f2) hpne hp1ne e j
   rw [mixtureSecondMoment, boltWeights, Fin.sum_univ_two] at hmix
   simpa using hmix
+
+/-- **The Bolt prior is a probability measure**, by main's
+`isProbabilityMeasure_mixturePrior`. -/
+theorem isProbabilityMeasure_boltPrior {pn : NNReal} (hple : pn ≤ 1) (σ0 σ1 : NNReal) :
+    MeasureTheory.IsProbabilityMeasure (mixturePrior pn σ0 σ1) :=
+  isProbabilityMeasure_mixturePrior hple σ0 σ1
+
+/-- **The ridge prior is the Bolt prior at `p = f² = 1/2` as measures**: both components of
+`mixturePrior` then have variance `e j`, so the mixture is `N(0, e j)` itself.
+
+Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
+Methods ("New prediction tools"), the remark that the ridge case is the Bolt prior at
+`p = f² = 1/2`. -/
+theorem mixturePrior_half_eq_gaussian (σ : NNReal) :
+    mixturePrior (1 / 2) σ σ = ProbabilityTheory.gaussianReal 0 σ := by
+  rw [mixturePrior]
+  have h : ((1 : NNReal) - 1 / 2) = 1 / 2 := by
+    have : ((1 : NNReal) - 1 / 2) + 1 / 2 = 1 / 2 + 1 / 2 := by
+      rw [tsub_add_cancel_of_le (by norm_num : (1 / 2 : NNReal) ≤ 1)]
+      norm_num
+    exact add_right_cancel this
+  rw [h, ← add_smul]
+  have h2 : ((1 / 2 : NNReal) : ENNReal) + ((1 / 2 : NNReal) : ENNReal) = 1 := by
+    rw [← ENNReal.coe_add]
+    norm_num
+  rw [h2, one_smul]
 
 /-- **The BayesR prior**: the four-component mixture of a point mass at `0` and three centred
 Gaussians, with weights `π`.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools"), equation (4). -/
+Methods ("New prediction tools"). -/
 noncomputable def bayesRPrior (π : Fin 4 → ℝ) (σ1 σ2 σ3 : NNReal) :
     MeasureTheory.Measure ℝ :=
   (ENNReal.ofReal (π 0)) • MeasureTheory.Measure.dirac 0 +
@@ -281,7 +335,7 @@ noncomputable def bayesRPrior (π : Fin 4 → ℝ) (σ1 σ2 σ3 : NNReal) :
 the point mass contributes nothing and the three Gaussians contribute their variances.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
-Methods ("New prediction tools"), equation (4). -/
+Methods ("New prediction tools"). -/
 theorem bayesRPrior_variance {m : ℕ} {π : Fin 4 → ℝ} (hπ0 : ∀ i, 0 ≤ π i)
     (hπ : π 1 / 100 + π 2 / 10 + π 3 ≠ 0) (e : Fin m → ℝ) (j : Fin m)
     (σ1 σ2 σ3 : NNReal)
