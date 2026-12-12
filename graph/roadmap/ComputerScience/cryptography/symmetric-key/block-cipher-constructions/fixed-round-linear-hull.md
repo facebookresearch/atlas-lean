@@ -10,11 +10,13 @@ $$
 
 For $r=1$ the internal sequence is empty and there is one term, not an empty sum. The contributions need not be nonnegative; replacing them by absolute values or keeping only the largest is a different quantity.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
 - [Composition of signed mask-correlation matrices](correlation-matrix-composition.md)
