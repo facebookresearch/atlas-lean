@@ -6,7 +6,9 @@ $$
 |X|=\sum_{i=1}^m [G:G_{x_i}].
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
@@ -14,7 +16,7 @@ $$
 - [Stabilizer of a point under a group action](../../permutation-groups/group-actions/stabilizer-group-action.md)
 - [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Orbit sizes add up to the size of a finite set](../../../Geometry/discrete-geometry/part-02/bravais-lattices-and-lattice-relabeling/sum-card-orbit-eq-card.md)
 - [An orbit is in bijection with the cosets of the stabilizer](../../permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
