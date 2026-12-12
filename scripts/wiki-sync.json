@@ -40750,6 +40750,7 @@
 "Cslib.Complexity.Classes.accWeight": "8b112bb4be80ad89",
 "Cslib.Complexity.Classes.acceptProb": "04ca173bd0f9b485",
 "Cslib.Complexity.Classes.acceptProb_scaled_eq_accWeight": "dfb39ed9a52d090f",
+"Cslib.Complexity.Classes.altQuant_prepend_ignored_universal": "949e7617ce36c104",
 "Cslib.Complexity.Classes.ampNum": "3eacf138544bc23d",
 "Cslib.Complexity.Classes.ampNum_eq_ampSum_mul": "381a7cfd2d6378c7",
 "Cslib.Complexity.Classes.ampNum_eq_sum_pathNum": "097f61a2626f925f",

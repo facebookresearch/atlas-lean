@@ -27263,6 +27263,7 @@
   "CSLibExt/Complexity/KeyTheorems/OWFImpliesPNeNP": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "One-way functions and P versus NP"},
   "WantedExt/Complexity/KeyTheorems/PCPTheoremWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP theorem"},
   "WantedExt/Complexity/KeyTheorems/PHSubsetPSPACEWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Polynomial hierarchy"},
+  "WantedExt/Complexity/KeyTheorems/PolynomialHierarchyPaddingWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Polynomial hierarchy"},
   "WantedExt/Complexity/KeyTheorems/PPSubsetPSPACEWanted": {"to": "TheoryOfComputation/counting-complexity", "title": "Unbounded-error probabilistic time (PP)"},
   "WantedExt/Complexity/KeyTheorems/PSPACELWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Space hierarchy theorem"},
   "WantedExt/Complexity/KeyTheorems/ParameterizedWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Parameterized complexity"},
