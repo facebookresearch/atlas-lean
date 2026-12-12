@@ -25,4 +25,8 @@ Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman
 
 Source: J. W. Robbin, [*Real, Complex, and Quarternionic Representations*](https://people.math.wisc.edu/~jwrobbin/angelic/RCH-G.pdf), 10 March 2006, §2, Definition 4 and Corollaries 6 and 8, pp. 4–5, for the types corresponding to real forms and distinct dual pairs.
 
+Source: Mathlib, [`Representation.IsIrreducible.finrank_eq_one_of_isMulCommutative`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Irreducible.lean#L90 "Representation.IsIrreducible.finrank_eq_one_of_isMulCommutative"): a finite-dimensional irreducible representation of a commutative monoid over an algebraically closed field has dimension one.
+
+Source: J. Davighi, B. Gripaios and N. Lohitsiri, [*Anomalies of non-Abelian finite groups via cobordism*](https://arxiv.org/pdf/2207.10700v2), §4.1, p. 11, between (4.6) and (4.7), for the cyclic characters, and §2.1, (2.6), p. 7, for the indicator test. For even $n$, specializing their character formula to $q=n/2$ gives $[m]\mapsto(-1)^m$, with indicator $+1$.
+
 The full classification combines Basu and Ghosh, §3.1, opening display and its explanation, pp. 7–8, with Robbin, §2, Definition 4 and Corollary 8, pp. 4–5, and Teleman, §2.5, Proposition 2.6, p. 4; no single source states it.
