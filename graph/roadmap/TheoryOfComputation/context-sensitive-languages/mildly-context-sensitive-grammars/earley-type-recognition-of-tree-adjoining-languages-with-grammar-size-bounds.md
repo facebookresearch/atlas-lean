@@ -8,7 +8,7 @@ $$O\big(|A| \cdot |A \cup I| \cdot N \cdot n^{6}\big)$$
 
 and space $O\big(|A \cup I| \cdot N \cdot n^{4}\big)$. Predicting and completing substitution at marked frontier nodes does not increase these worst-case bounds. Adding pointers to the items turns it into a parser.
 
-In the Earley-type recognizer the $n^6$ factor comes from the adjoining step. Its items record, for a dotted node, the input positions to the left and to the right of the foot, and combining an auxiliary-tree item with an item for the node where it adjoins ranges over six input positions. The grammar factor $|A| \cdot |A \cup I| \cdot N$ bounds the number of pairs of dotted trees that this step combines. The first published implementation of an Earley-type recognizer for tree-adjoining grammars had worst-case time $O(|G|^2 n^9)$ and space $O(|G| n^6)$, where $|G|$ is the size of the grammar; the bounds in item 2 are those of the algorithm in its later handbook form.
+In the Earley-type recognizer the $n^6$ factor comes from the adjoining step. Its items record, for a dotted node, the input positions to the left and to the right of the foot, and combining an auxiliary-tree item with an item for the node where it adjoins ranges over six input positions. The grammar factor $|A| \cdot |A \cup I| \cdot N$ bounds the number of pairs of dotted trees that this step combines. The first published implementation of an Earley-type recognizer for tree-adjoining grammars had worst-case time $O(|G|^2 n^9)$ and space $O(|G| n^6)$, where $|G|$ is the size of the grammar; the bounds above are those of the algorithm in its later handbook form.
 
 ## Depends on
 
