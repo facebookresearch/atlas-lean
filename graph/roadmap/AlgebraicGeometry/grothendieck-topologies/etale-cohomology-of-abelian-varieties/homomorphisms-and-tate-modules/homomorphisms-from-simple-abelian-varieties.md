@@ -14,17 +14,17 @@ Milne uses 1 in the proof of his Lemma I.10.6, and 2 is his remark on the endomo
 abelian variety; for a field that is not perfect, he notes that the geometric reducedness of the
 component of the kernel used below needs an argument.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- that the reduced connected component through $0$ of the kernel of a homomorphism of abelian
-  varieties over an algebraically closed field is an abelian subvariety;
-- that a closed subgroup scheme of finite type over $k$ with infinitely many $k$-points has a
-  component of positive dimension, hence so does the connected component through $0$, all components
-  being translates of it; by simplicity that component is $A'$, so $\beta$ vanishes on $A'$;
-- for 2, that a homomorphism with finite kernel from $A'$ to itself has image of dimension
-  $\dim A'$, hence is surjective.
+The proof follows the shape of Milne's proof of Lemma 10.6 (*Abelian Varieties*, v2.0, p. 45): a
+kernel that is not finite forces the homomorphism to vanish on the simple abelian variety. For 1, let
+$G = \ker \beta$, a closed subgroup scheme of $A'$, of finite type over $k$. If $G$ had dimension $0$,
+then by the result on schemes of dimension zero it would be affine and a disjoint union of spectra of
+local Artinian $k$-algebras, hence a finite disjoint union of one-point spaces, with only finitely
+many points; so $\dim G > 0$. As $G$ is equidimensional, the irreducible component of $G$ through $0$
+has dimension $\dim G > 0$, and it lies in the connected component $G^0$ through $0$, so
+$\dim G^0 > 0$. As $k$ is perfect, the reduced subscheme $(G^0)_{\mathrm{red}}$ is an abelian
+subvariety of $A'$ of dimension $\dim G^0 > 0$, so it is $A'$ by simplicity; hence $\beta$ vanishes on
+$A'$. For 2, a nonzero endomorphism of $A'$ has finite kernel by 1; its source and target have the
+same dimension, so it is surjective and an isogeny.
 
 ## Depends on
 
@@ -34,6 +34,19 @@ This node is still to be broken down. A good expansion states and links:
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
   homomorphisms
 - [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for isogenies
+
+## Proof depends on
+
+- [Schemes of finite type over a field of dimension zero are finite](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/dimension-zero-algebraic-scheme-is-finite.md),
+  for the finiteness of a kernel of dimension $0$
+- [Group schemes locally of finite type over a field are equidimensional](../../../schemes-and-morphisms/group-schemes-over-a-field/locally-algebraic-group-scheme-is-equidimensional.md),
+  for the dimension of the component of the kernel through $0$
+- [Irreducible component through the identity](../../../schemes-and-morphisms/group-schemes-over-a-field/exists-unique-minimal-primes-stalk-and-i.md),
+  for the unique irreducible component of the kernel through $0$
+- [Reduced identity component of a closed subgroup of an abelian variety](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/reduced-identity-component-of-a-subgroup.md),
+  for the abelian subvariety $(G^0)_{\mathrm{red}}$ and its dimension
+- [Characterizations of isogenies of abelian varieties](../../../abelian-varieties/isogenies-over-a-field/characterizations-of-isogenies.md),
+  for 2: equal dimensions and a finite kernel make an isogeny
 
 ## Sources
 
