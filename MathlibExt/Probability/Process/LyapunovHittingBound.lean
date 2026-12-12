@@ -51,7 +51,7 @@ theorem mul_measureReal_ever_hits_le_of_stopped_majorant
       have hc : IsCompact (Icc 0 T ∩ (fun s => X s ω) ⁻¹' S) :=
         isCompact_Icc.inter_right (hS.preimage (hX ω))
       have hhit : X (hittingBtwn X S 0 T ω) ω ∈ S := by
-        rw [hittingBtwn, if_pos ⟨t, ht, hmem⟩]
+        rw [hittingBtwn, ite_eq_left ⟨t, ht, hmem⟩]
         exact (hc.sInf_mem hne).2
       exact (hlevel _ hhit).trans (hdom T ω)
     exact (mul_le_mul_of_nonneg_left (measureReal_mono hsub) ha.le).trans
@@ -66,7 +66,7 @@ theorem mul_measureReal_ever_hits_le_of_stopped_majorant
       obtain ⟨_, t, _, ht⟩ := mem_iUnion.mp h
       exact ⟨t, ht⟩
     · rintro ⟨t, ht⟩
-      exact mem_iUnion.mpr ⟨t, t, ⟨zero_le _, le_rfl⟩, ht⟩
+      exact mem_iUnion.mpr ⟨t, t, ⟨bot_le, le_rfl⟩, ht⟩
   have hlim : Tendsto (fun T => μ.real (A T)) atTop (𝓝 (μ.real (⋃ T, A T))) :=
     (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp (tendsto_measure_iUnion_atTop hmono)
   rw [← hU]
