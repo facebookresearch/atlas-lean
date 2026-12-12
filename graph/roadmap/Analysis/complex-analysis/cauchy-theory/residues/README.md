@@ -1,5 +1,7 @@
 # Residues
 
+- [Contour integrals with exponential numerators](contour-integrals-with-exponential-numerators/README.md)
+
 ## Linearity and basic values
 
 - [The residue is additive](residue-add.md)
