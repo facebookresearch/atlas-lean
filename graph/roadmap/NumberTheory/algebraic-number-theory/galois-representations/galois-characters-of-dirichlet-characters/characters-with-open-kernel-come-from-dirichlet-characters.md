@@ -25,8 +25,8 @@ reduced modulo $m$.
 ## Sources
 
 - J. S. Milne, *Fields and Galois Theory*, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>:
-  Theorem 7.13, p. 98 ("(b) a closed subgroup $H$ of $G$ is open if and only if $\Omega^H$ has finite degree over $F$, in
-  which case $(G : H) = [\Omega^H : F]$"; "(d) a closed subgroup $H$ of $G$ is normal if and only if $\Omega^H$ is Galois
-  over $F$, in which case $\operatorname{Gal}(\Omega^H/F) \simeq G/H$").
+  Theorem 7.13(b), p. 98: a closed subgroup $H$ of $G$ is open if and only if $\Omega^H$ is of finite degree over $F$, and
+  then $(G : H) = [\Omega^H : F]$; Theorem 7.13(d), p. 98: a closed subgroup $H$ of $G$ is normal if and only if $\Omega^H$ is
+  Galois over $F$, and then $\operatorname{Gal}(\Omega^H/F) \simeq G/H$.
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
-  Theorem I.4.16, p. 49 ("Every abelian extension of Q is contained in a cyclotomic extension").
+  Theorem I.4.16, p. 49: each abelian extension of $\mathbb{Q}$ lies in a cyclotomic extension.

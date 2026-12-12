@@ -13,11 +13,10 @@ field automorphisms of $K$.
 
 - Mathlib, [`IsCyclotomicExtension.Rat.galEquivZMod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Cyclotomic/Galois.lean#L59 "IsCyclotomicExtension.Rat.galEquivZMod"), at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - J. S. Milne, *Fields and Galois Theory*, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>:
-  Proposition 5.8(c), p. 64 ("for each $\sigma \in \operatorname{Gal}(E/F)$, there is an $i \in (\mathbb{Z}/n\mathbb{Z})^\times$ such that
-  $\sigma\zeta = \zeta^i$ for all $\zeta$ with $\zeta^n = 1$; the map $\sigma \mapsto [i]$ is an injective homomorphism
-  $\operatorname{Gal}(E/F) \to (\mathbb{Z}/n\mathbb{Z})^\times$"); Lemma 5.9, p. 65 ("the homomorphism
-  $\operatorname{Gal}(F[\zeta]/F) \to (\mathbb{Z}/n\mathbb{Z})^\times$ is an isomorphism", equivalent to "the $n$th cyclotomic
-  polynomial $\Phi_n$ is irreducible"); Theorem 5.10, p. 66 ("The $n$th cyclotomic polynomial $\Phi_n$ is irreducible in
-  $\mathbb{Q}[X]$").
+  Proposition 5.8(c), p. 64: each $\sigma \in \operatorname{Gal}(E/F)$ acts on the $n$-th roots of unity as $\zeta \mapsto \zeta^i$
+  for some $i \in (\mathbb{Z}/n\mathbb{Z})^\times$, and $\sigma \mapsto [i]$ is an injective homomorphism
+  $\operatorname{Gal}(E/F) \to (\mathbb{Z}/n\mathbb{Z})^\times$; Lemma 5.9, p. 65: this homomorphism, for
+  $\operatorname{Gal}(F[\zeta]/F)$, is an isomorphism if and only if the $n$-th cyclotomic polynomial $\Phi_n$ is irreducible;
+  Theorem 5.10, p. 66: $\Phi_n$ is irreducible in $\mathbb{Q}[X]$.
 - J. S. Milne, *Algebraic Number Theory*, version 3.08 (2020), <https://www.jmilne.org/math/CourseNotes/ANT.pdf>:
-  Theorem 6.4(a), p. 99 ("The field $\mathbb{Q}[\zeta]$ is of degree $\varphi(n)$ over $\mathbb{Q}$").
+  Theorem 6.4(a), p. 99: $\mathbb{Q}[\zeta]$ has degree $\varphi(n)$ over $\mathbb{Q}$.
