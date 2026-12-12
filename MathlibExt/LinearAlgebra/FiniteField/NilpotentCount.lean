@@ -438,12 +438,11 @@ has dimension $n$ over $K$, exactly $q^{n(n-1)}$ endomorphisms of $V$ are nilpot
 a count of individual maps, not of Jordan types or similarity classes. At $n=0$ the unique map
 is zero and the count is one.
 
-Source: T. Leinster, *The Probability That an Operator Is Nilpotent*, Amer. Math. Monthly 128
-(2021), no. 4, 371–375, [DOI](https://doi.org/10.1080/00029890.2021.1868384), read in
-[arXiv:1912.12562v2, §1, p. 1](https://arxiv.org/pdf/1912.12562v2#page=1) and
-[§3, Theorem 5, p. 4](https://arxiv.org/pdf/1912.12562v2#page=4). Leinster credits the first
-published proof to Fine and Herstein (1958), whose paper was not read. The proof here counts
-Fitting decompositions and compares successive dimensions rather than using marked vectors. -/
+Source: T. Leinster, *The Probability That an Operator Is Nilpotent*,
+[arXiv:1912.12562v2, §1, p. 1](https://arxiv.org/pdf/1912.12562v2#page=1), states the count
+and credits the first published proof to Fine and Herstein (1958), whose paper was not read.
+[§3, Theorem 5, p. 4](https://arxiv.org/pdf/1912.12562v2#page=4) is Leinster’s marked-vector
+bijection. The proof is given here. -/
 public theorem natCard_isNilpotent (K V : Type*) [Field K] [Finite K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] : Nat.card {T : End K V // IsNilpotent T} =
       Nat.card K ^ (finrank K V * (finrank K V - 1)) := by
@@ -459,10 +458,11 @@ namespace Matrix
 of size $n$ over a field with $q$ elements, exactly $q^{n(n-1)}$ have a power equal to zero.
 The formula includes the empty matrix.
 
-Source: T. Leinster, *The Probability That an Operator Is Nilpotent*, Amer. Math. Monthly 128
-(2021), no. 4, 371–375, [DOI](https://doi.org/10.1080/00029890.2021.1868384), read in
-[arXiv:1912.12562v2, §1, p. 1](https://arxiv.org/pdf/1912.12562v2#page=1). Leinster attributes
-the first published proof to Fine and Herstein (1958); their paper was not read. -/
+Source: T. Leinster, *The Probability That an Operator Is Nilpotent*,
+[arXiv:1912.12562v2, §1, p. 1](https://arxiv.org/pdf/1912.12562v2#page=1), states the count
+for nilpotent operators on an n-dimensional space and attributes the first published proof to
+Fine and Herstein (1958); their paper was not read. The matrix form is derived here through
+`Matrix.toLinAlgEquiv'`. -/
 public theorem natCard_isNilpotent (K : Type*) [Field K] [Finite K] (n : ℕ) :
     Nat.card {A : Matrix (Fin n) (Fin n) K // IsNilpotent A} = Nat.card K ^ (n * (n - 1)) := by
   let e := Matrix.toLinAlgEquiv' (R := K) (n := Fin n)
