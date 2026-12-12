@@ -140,7 +140,7 @@ theorem massAction_eq_generator [Fintype C] [Fintype V] [Fintype R] (T : R → T
   have flip (v : V) : (if j = v then 1 else 0 : ℕ) = (if v = j then 1 else 0) := by
     by_cases h : v = j
     · subst v; rfl
-    · rw [if_neg (Ne.symm h), if_neg h]
+    · simp [h, Ne.symm h]
   simp only [flip]
   by_cases hs : (T r).src = j <;> by_cases hd : (T r).dst = j <;>
     simp [hs, hd, q] <;> ring
