@@ -4,4 +4,4 @@ The vertices of every planar graph with $n$ vertices can be partitioned into thr
 
 ## Sources
 
-- R. J. Lipton and R. E. Tarjan, [“A Separator Theorem for Planar Graphs”](https://doi.org/10.1137/0136016), *SIAM Journal on Applied Mathematics* 36(2) (1979), 177–189: abstract and Theorem 2 (the $2n/3$ balance, $2\sqrt{2n}$ separator, and linear-time construction).
+- R. J. Lipton and R. E. Tarjan, [“A Separator Theorem for Planar Graphs”](https://doi.org/10.1137/0136016), *SIAM Journal on Applied Mathematics* 36(2) (1979), 177–189: abstract; Theorem 4 and Corollary 2, pp. 182–183 (the separator bound); §3, pp. 184–188 (the linear-time construction).
