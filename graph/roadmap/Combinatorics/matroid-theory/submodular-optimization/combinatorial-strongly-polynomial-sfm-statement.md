@@ -18,7 +18,7 @@ An arbitrary submodular function can be minimised in strongly polynomial time by
 
 ## Remarks
 
-Schrijver's notes record, on p. 354: "Simultaneously with us, Iwata, Fleischer, and Fujishige [9] also found a nonellipsoidal algorithm to minimize a submodular function." Those two routes, and Cunningham's earlier framework, are collected on [Scaling and exchange-capacity routes to submodular minimization](iff-scaling-and-cunningham-framework.md), which carries no locators because neither source was readable here.
+The source's claims beyond the statement above. "Simultaneously with us, Iwata, Fleischer, and Fujishige [9] also found a nonellipsoidal algorithm to minimize a submodular function." (p. 354) That algorithm and Cunningham's framework are the node [Scaling and exchange-capacity routes to submodular minimization](iff-scaling-and-cunningham-framework.md).
 
 ## Sources
 
