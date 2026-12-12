@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.RingTheory.Polynomial.Bernstein
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
@@ -188,14 +188,15 @@ structure Coeffs where
   /-- The entries, vanishing outside `{0, …, dim}`. -/
   coeff : ℕ → ℝ
 
-/-- **The Bernstein vector** `B_n(y) = (C(n,i) y^i (1-y)^{n-i})_{i=0}^n`.
+/-- **The Bernstein vector** `B_n(y) = (C(n,i) y^i (1-y)^{n-i})_{i=0}^n`, the values of
+Mathlib's `bernsteinPolynomial`.
 
 Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
 Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
 156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
 arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 noncomputable def bernsteinVec (n : ℕ) (y : ℝ) (i : ℕ) : ℝ :=
-  (n.choose i : ℝ) * y ^ i * (1 - y) ^ (n - i)
+  (bernsteinPolynomial ℝ n i).eval y
 
 /-- **The pairing** `⟨u, v⟩ = ∑_{i=0}^{n} u_i v_i` of two coefficient families in degree `n`.
 
@@ -281,15 +282,9 @@ arXiv:2306.03539v3, Theorem 3 (the Bernstein polynomials of degree `n`
 are a partition of unity). -/
 theorem sum_bernsteinVec (n : ℕ) (y : ℝ) :
     ∑ i ∈ Finset.range (n + 1), bernsteinVec n y i = 1 := by
-  classical
-  simp only [bernsteinVec]
-  have hsum : ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * y ^ i * (1 - y) ^ (n - i) =
-      (y + (1 - y)) ^ n := by
-    rw [add_pow]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    ring
-  rw [hsum]
-  simp
+  have h := bernsteinPolynomial.sum ℝ n
+  have h2 := congrArg (fun p : Polynomial ℝ => Polynomial.evalRingHom y p) h
+  simpa [bernsteinVec, map_sum] using h2
 
 /-- **Pairing a Bernstein vector with a constant vector** returns that constant.
 

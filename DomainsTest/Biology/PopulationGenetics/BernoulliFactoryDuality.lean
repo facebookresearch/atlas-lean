@@ -64,7 +64,9 @@ theorem isAdmissible_idFactory : idFactory.IsAdmissible := by
 theorem bernsteinVec_two_half :
     bernsteinVec 2 (1 / 2) 0 = 1 / 4 ∧ bernsteinVec 2 (1 / 2) 1 = 1 / 2 ∧
       bernsteinVec 2 (1 / 2) 2 = 1 / 4 := by
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [bernsteinVec]
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [bernsteinVec, bernsteinPolynomial, Polynomial.eval_mul,
+      Polynomial.eval_pow]
 
 /-- It sums to `1`, as `sum_bernsteinVec` gives in general. -/
 theorem sum_bernsteinVec_two_half :
