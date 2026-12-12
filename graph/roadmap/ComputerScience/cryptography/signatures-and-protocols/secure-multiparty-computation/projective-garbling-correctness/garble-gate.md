@@ -1,7 +1,8 @@
 # Point-and-permute gate construction
 
-In the row addressed by the pointers for clear
-bits $a,b$, encrypt the output label for $f(a,b)$ with the corresponding two input keys.
+Let $f$ be a binary Boolean gate function. For each
+pair of clear input bits $a$ and $b$, use the keys in their input labels to encrypt the output
+label for $f(a,b)$ and store the ciphertext in the row selected by their input pointers.
 
 ## Sources
 

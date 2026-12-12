@@ -174,8 +174,9 @@ structure Table (C : Type*) where
 
 variable (E : RowCipher K C)
 
-/-- **Point-and-permute gate construction.** In the row addressed by the pointers for clear
-bits $a,b$, encrypt the output label for $f(a,b)$ with the corresponding two input keys.
+/-- **Point-and-permute gate construction.** Let $f$ be a binary Boolean gate function. For each
+pair of clear input bits $a$ and $b$, use the keys in their input labels to encrypt the output
+label for $f(a,b)$ and store the ciphertext in the row selected by their input pointers.
 
 Source: D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
 Computation*, [version of 11 June 2022](https://securecomputation.org/docs/pragmaticmpc.pdf),
@@ -201,9 +202,11 @@ def evalGate (dec : K → K → C → K × Bool) : Interpretation (binaryBasis (
                else (if v.2 then t.row01 else t.row00)
     dec u.1 v.1 row
 
-/-- **Selected-row correctness.** At the active labels for $a,b$, decrypting the single row
-addressed by their pointers returns the complete active output label for $f(a,b)$. This holds
-for every choice of wire coins and every row cipher satisfying right-key decryption.
+/-- **Selected-row correctness.** Let $f$ be a binary Boolean gate function with clear input bits
+$a$ and $b$. In the table obtained by garbling $f$, the pointers of the active labels for $a$
+and $b$ select one row. Decrypting that row with the keys in those labels returns the complete
+output label for $f(a,b)$. This holds for every choice of wire coins and every row cipher that
+recovers the encrypted label when given the same two keys.
 
 Source: derived here. -/
 theorem evalGate_garbleGate (f : Bool → Bool → Bool) (u v w : WireCoins K)

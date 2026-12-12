@@ -1,8 +1,10 @@
 # Selected-row correctness
 
-At the active labels for $a,b$, decrypting the single row
-addressed by their pointers returns the complete active output label for $f(a,b)$. This holds
-for every choice of wire coins and every row cipher satisfying right-key decryption.
+Let $f$ be a binary Boolean gate function with clear input bits
+$a$ and $b$. In the table obtained by garbling $f$, the pointers of the active labels for $a$
+and $b$ select one row. Decrypting that row with the keys in those labels returns the complete
+output label for $f(a,b)$. This holds for every choice of wire coins and every row cipher that
+recovers the encrypted label when given the same two keys.
 
 ## Sources
 
