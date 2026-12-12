@@ -5,6 +5,7 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [Trace form of a representation of a Lie algebra](trace-form.md)
 - [Semisimple Lie algebra](semisimple-lie-algebra.md)
 - [Cartan's trace criterion for a Lie algebra of endomorphisms](trace-criterion-for-linear-lie-algebras.md)
+- [Cartan's criterion for solvability](cartan-criterion-for-solvability.md)
 - [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md)
 - [The Killing form of an ideal is the restriction of the Killing form](killing-form-of-an-ideal.md)
 - [Decomposition of a semisimple Lie algebra into its minimal ideals](minimal-ideals-of-a-semisimple-lie-algebra.md)
@@ -15,3 +16,4 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [The Casimir element of a nondegenerate invariant form](casimir-element.md)
 - [The Casimir operator of a faithful representation](casimir-operator.md)
 - [A semisimple Lie algebra acts by zero on a line](one-dimensional-representations-are-trivial.md)
+- [Jordan decomposition in a semisimple Lie algebra](jordan-decomposition-in-a-semisimple-lie-algebra.md)
