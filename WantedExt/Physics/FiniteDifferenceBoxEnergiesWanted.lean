@@ -32,8 +32,6 @@ For each `1 ≤ k ≤ N`, the vector with coordinate `sin(k * (j.val + 1) * π /
 These `N` energies are distinct and exhaust the eigenvalues. Each is positive and strictly
 below `boxEnergy k L m ħ`, with relative error at most `(k * π) ^ 2 / (12 * (N + 1) ^ 2)`.
 For every fixed positive `k`, `E N k` tends to `boxEnergy k L m ħ` as `N` tends to infinity.
-Positivity of `ħ` is assumed although the page only states `m, L > 0`: at `ħ = 0` both the
-discrete and the exact energies vanish, so `0 < E` would be false.
 
 Sources: G. Strang, MIT OpenCourseWare, 18.085 Computational Science and Engineering I,
 Fall 2008, Lecture 26 transcript (sine eigenvectors of the second-difference matrix);
