@@ -9,6 +9,7 @@ variables.
 
 - [Gröbner basis](is-groebner-basis.md)
 - [Ideal membership by remainder zero](mem-iff-remainder-eq-zero.md)
+- [Monomials modulo a binomial ideal](monomials-modulo-a-binomial-ideal/README.md)
 - [A Gröbner basis generates its ideal](span-eq.md)
 - [S-polynomials of a Gröbner basis reduce to zero](s-polynomial-remainder-eq-zero.md)
 - [Buchberger's criterion](is-groebner-basis-of-s-polynomial.md)
