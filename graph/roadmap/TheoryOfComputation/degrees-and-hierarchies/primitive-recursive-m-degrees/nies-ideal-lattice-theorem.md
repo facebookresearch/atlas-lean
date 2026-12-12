@@ -4,11 +4,11 @@ Let $n\geq 1$ and let $B$ be an effectively dense $\Sigma^0_n$-Boolean algebra w
 
 ## Proof sketch
 
-Nies first treats a computably enumerable presentation. A separating ideal and the definability of larger ideals give an interpretation of the inclusion order of $\Sigma^0_3$ sets in the two-sorted structure of the algebra and its computably enumerable ideals. In the ideal lattice, principal ideals represent the elements of the algebra. Nies applies transfer and relativizes the argument to an oracle.
+Nies first treats a computably enumerable presentation. A computably enumerable separating ideal $I_0$ and a definition with parameters of each $\Sigma^0_3$-ideal containing $I_0$ give an interpretation of the inclusion order of $\Sigma^0_3$ sets in the two-sorted structure of the algebra and its computably enumerable ideals. In the ideal lattice, principal ideals represent the elements of the algebra. Nies applies transfer and relativizes the argument to an oracle.
 
 ## Expansion
 
-The relativized proof has two inputs to separate: hereditary undecidability of the inclusion structure of the arithmetical sets used as the source of the interpretation, and the interpretation itself. For the latter, Nies constructs a separating ideal with infinite quotient (Lemma 2.2), defines the larger ideals that contain it (Lemma 2.3), and interprets the inclusion order of the $\Sigma^0_3$ sets in the two-sorted structure (Lemma 2.4) before relativizing.
+The relativized proof has two inputs to separate: hereditary undecidability of the inclusion structure of the arithmetical sets used as the source of the interpretation, and the interpretation itself. For the latter, Nies constructs a separating ideal with infinite quotient (Lemma 2.2), defines each $\Sigma^0_3$-ideal containing that separating ideal (Lemma 2.3), and interprets the inclusion order of the $\Sigma^0_3$ sets in the two-sorted structure (Lemma 2.4) before relativizing.
 
 ## Depends on
 

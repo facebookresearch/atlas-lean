@@ -1,6 +1,6 @@
 # Coding ideals by degrees below the sparse degree
 
-Let $A$ be super pr-sparse via $f$, with degree $a$. For $x\leq a$, write $I_x=\{z\in B(a):z\leq x\}$, where $B(a)$ is the complemented part of the lower cone of $a$. Use the presentation sought in the comparison with primitive recursive slices of $A$: the complexity of an ideal refers to its index set in this presentation. The coding step is to represent each such $\Sigma^0_2$-ideal $I$ by some degree $c_I\leq a$ satisfying
+Let $A$ be super pr-sparse via $f$, with degree $a$. For $x\leq a$, write $I_x=\{z\in B(a):z\leq x\}$, where $B(a)$ is the complemented part of the lower cone of $a$. Use the presentation sought in the comparison with primitive recursive slices of $A$: the complexity of an ideal refers to its index set in this presentation. Lemma 4.1 states that for every such $\Sigma^0_2$-ideal $I$ there is a degree $c_I\leq a$ satisfying
 
 $$
 \forall z\in B(a),\qquad z\in I\ \Longleftrightarrow\ z\leq c_I.

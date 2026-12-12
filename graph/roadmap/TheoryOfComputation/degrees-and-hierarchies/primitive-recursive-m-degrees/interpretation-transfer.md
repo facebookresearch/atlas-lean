@@ -1,6 +1,6 @@
 # Transfer of hereditary undecidability through an interpretation with parameters
 
-Let $M$ and $N$ be structures for first-order languages with effective sentence codings. Suppose $M$ is first-order interpretable in $N$ with parameters: after naming a finite tuple from $N$, formulas give a domain, an equality relation on that domain, and the interpreted structure on the quotient. If $\operatorname{Th}(M)$ is hereditarily undecidable, then $\operatorname{Th}(N)$ in the **original** language of $N$ is hereditarily undecidable.
+Let $M$ and $N$ be first-order structures in finite signatures, with effective codings of their sentences. Suppose $M$ is first-order interpretable in $N$ with parameters: after naming a finite tuple from $N$, formulas give a domain, an equality relation on that domain, and the interpreted structure on the quotient. If $\operatorname{Th}(M)$ is hereditarily undecidable, then $\operatorname{Th}(N)$ in the **original** language of $N$ is hereditarily undecidable.
 
 For a theory $T$ in its language $L$, hereditary undecidability means that every set of $L$-sentences containing the valid sentences and contained in $T$ is undecidable. It is not restricted to deductively closed intermediate sets.
 
