@@ -56,7 +56,8 @@ under them, the adaptation time `t*` (the midpoint of the transition) and the tr
 
 The final susceptible fraction under an intervention that never raises the reproduction number
 above `R₀` is at least the one of the constant-`R₀` epidemic; that comparison is
-`WantedExt.Biology.Epidemiology.SEIRTanhReproductionWanted.final_susceptible_ge_of_le`.
+`final_susceptible_ge_of_reproductionNumber_le` of
+`WantedExt.Biology.Epidemiology.SEIRTanhReproductionWanted`.
 
 The source's constrained equilibrium treats the reproduction number as constant and equal to
 `Rₜ` from the time `t* + T / 2` on and applies the final-size relation
@@ -94,8 +95,7 @@ noncomputable def reproductionNumber (R₀ Rt tStar T t : ℝ) : ℝ :=
 `R`, with latency rate `σ`, removal rate `γ` and population size `N`, at all times `t ≥ 0`:
 `S' = -R(t) γ S I / N`, `E' = R(t) γ S I / N - σ E`, `I' = σ E - γ I`, `𝓡' = γ I`. Each
 compartment has a two-sided derivative at every `t ≥ 0`. This is the closed SEIR model with the
-time-varying contact rate `β(t) = R(t) γ`; for a constant `R` it is literally
-`MathlibExt.Biology.Epidemiology.SEIR.IsSolution` with `β = R γ` (`isSolution_const_iff`). The
+time-varying contact rate `β(t) = R(t) γ`; the constant case is `isSolution_const_iff`. The
 parameters are arbitrary reals; with the convention `a / 0 = 0` the quotient by `N` is `0` when
 `N = 0`. No initial condition is imposed, and `N` need not equal `S + E + I + 𝓡`; the
 epidemiological domain is `R ≥ 0`, `σ, γ, N > 0`, with nonnegative compartments summing to `N`.
@@ -120,7 +120,9 @@ private theorem reproductionNumber_def (R₀ Rt tStar T : ℝ) :
     reproductionNumber R₀ Rt tStar T =
       fun t : ℝ => R₀ - (1 + tanh ((t - tStar) / T)) / 2 * (R₀ - Rt) := rfl
 
-/-- The ansatz is continuous. -/
+/-- The ansatz is continuous.
+
+Source: derived here, from the ansatz of Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
 theorem continuous_reproductionNumber (R₀ Rt tStar T : ℝ) :
     Continuous (reproductionNumber R₀ Rt tStar T) := by
   have htanh : Continuous fun t : ℝ => tanh ((t - tStar) / T) :=
@@ -131,7 +133,7 @@ theorem continuous_reproductionNumber (R₀ Rt tStar T : ℝ) :
 /-- **The reproduction number at the adaptation time** is the midpoint of the two values:
 `R(t*) = (R₀ + Rₜ) / 2`.
 
-Source: Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
+Source: derived here, from the ansatz of Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
 theorem reproductionNumber_tStar (R₀ Rt tStar T : ℝ) :
     reproductionNumber R₀ Rt tStar T tStar = (R₀ + Rt) / 2 := by
   simp only [reproductionNumber, sub_self, zero_div, tanh_zero, add_zero]
@@ -140,7 +142,7 @@ theorem reproductionNumber_tStar (R₀ Rt tStar T : ℝ) :
 /-- **The ansatz starts at the basic reproduction number**: for `T > 0`, `R(t) → R₀` as
 `t → -∞`.
 
-Source: Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
+Source: derived here, from the ansatz of Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
 theorem tendsto_reproductionNumber_atBot (hT : 0 < T) :
     Tendsto (reproductionNumber R₀ Rt tStar T) atBot (𝓝 R₀) := by
   have harg : Tendsto (fun t : ℝ => (t - tStar) / T) atBot atBot :=
@@ -155,7 +157,7 @@ theorem tendsto_reproductionNumber_atBot (hT : 0 < T) :
 /-- **The ansatz ends at the reproduction number under the interventions**: for `T > 0`,
 `R(t) → Rₜ` as `t → +∞`.
 
-Source: Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
+Source: derived here, from the ansatz of Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
 theorem tendsto_reproductionNumber_atTop (hT : 0 < T) :
     Tendsto (reproductionNumber R₀ Rt tStar T) atTop (𝓝 Rt) := by
   have harg : Tendsto (fun t : ℝ => (t - tStar) / T) atTop atTop :=
@@ -170,7 +172,7 @@ theorem tendsto_reproductionNumber_atTop (hT : 0 < T) :
 /-- **Derivative of the ansatz.** `R'(t) = -((1 - tanh ((t - t*) / T) ^ 2) / (2 T)) (R₀ - Rₜ)`.
 With the convention `a / 0 = 0` this also covers `T = 0`, where the ansatz is constant.
 
-Source: Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
+Source: derived here, from the ansatz of Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
 theorem hasDerivAt_reproductionNumber (R₀ Rt tStar T t : ℝ) :
     HasDerivAt (reproductionNumber R₀ Rt tStar T)
       (-((1 - tanh ((t - tStar) / T) ^ 2) / (2 * T) * (R₀ - Rt))) t := by
@@ -188,7 +190,7 @@ theorem hasDerivAt_reproductionNumber (R₀ Rt tStar T t : ℝ) :
 /-- **The slope at the adaptation time.** `R'(t*) = -(R₀ - Rₜ) / (2 T)`: the transition time `T`
 sets the steepness of the intervention.
 
-Source: Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
+Source: derived here, from the ansatz of Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
 theorem deriv_reproductionNumber_tStar (R₀ Rt tStar T : ℝ) :
     deriv (reproductionNumber R₀ Rt tStar T) tStar = -((R₀ - Rt) / (2 * T)) := by
   rw [(hasDerivAt_reproductionNumber R₀ Rt tStar T tStar).deriv]
@@ -198,7 +200,7 @@ theorem deriv_reproductionNumber_tStar (R₀ Rt tStar T : ℝ) :
 /-- **The ansatz stays between the two reproduction numbers.** For `Rₜ ≤ R₀`,
 `R(t) ∈ [Rₜ, R₀]` at every time.
 
-Source: Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
+Source: derived here, from the ansatz of Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
 theorem reproductionNumber_mem_Icc (h : Rt ≤ R₀) (t : ℝ) :
     reproductionNumber R₀ Rt tStar T t ∈ Icc Rt R₀ := by
   have h1 := Real.neg_one_lt_tanh ((t - tStar) / T)
@@ -208,7 +210,7 @@ theorem reproductionNumber_mem_Icc (h : Rt ≤ R₀) (t : ℝ) :
 /-- **The ansatz decreases strictly.** For a transition time `T > 0` and `Rₜ < R₀`, the
 reproduction number is a strictly decreasing function of time.
 
-Source: Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
+Source: derived here, from the ansatz of Linka, Peirlinck and Kuhl (2020), Eq. (21). -/
 theorem strictAnti_reproductionNumber (hT : 0 < T) (h : Rt < R₀) :
     StrictAnti (reproductionNumber R₀ Rt tStar T) := by
   intro a b hab
@@ -225,7 +227,10 @@ variable {R : ℝ → ℝ} {σ γ N : ℝ} {S E I Rec : ℝ → ℝ}
 
 /-- **A constant reproduction number is the closed SEIR model.** Driving the SEIR system by the
 constant reproduction number `c` is the same as the closed SEIR model with transmission rate
-`c γ`. -/
+`c γ`.
+
+Source: derived here, from Linka, Peirlinck and Kuhl (2020), Eqs. (18)–(21), whose contact rate
+is the effective reproduction number times the removal rate, `β(t) = R(t) γ`. -/
 theorem isSolution_const_iff {c : ℝ} :
     IsSolution (fun _ => c) σ γ N S E I Rec ↔
       MathlibExt.Biology.Epidemiology.SEIR.IsSolution (c * γ) σ γ N S E I Rec :=
@@ -237,7 +242,10 @@ theorem isSolution_const_iff {c : ℝ} :
 namespace IsSolution
 
 /-- **Conservation of the population.** Along a solution, `S + E + I + 𝓡` is constant on
-`[0, ∞)`, whatever the driving reproduction number is. -/
+`[0, ∞)`, whatever the driving reproduction number is.
+
+Source: derived here: the right-hand sides of the SEIR system of Linka, Peirlinck and Kuhl
+(2020), Eqs. (18)–(20), sum to zero. -/
 theorem total_eq (h : IsSolution R σ γ N S E I Rec) {t : ℝ} (ht : 0 ≤ t) :
     S t + E t + I t + Rec t = S 0 + E 0 + I 0 + Rec 0 := by
   have hF : ∀ s, 0 ≤ s → HasDerivAt (fun u => S u + E u + I u + Rec u) 0 s := fun s hs => by
@@ -251,7 +259,11 @@ theorem total_eq (h : IsSolution R σ γ N S E I Rec) {t : ℝ} (ht : 0 ≤ t) :
 /-- **Susceptibles, integrated form.** For a continuous driving reproduction number,
 `S(t) = S(0) exp(-(∫₀ᵗ R 𝓡') / N)` on `[0, ∞)`, where `𝓡' = γ I` is the rate at which
 individuals are removed: integrating `S' / S = -R 𝓡' / N`. With the convention `a / 0 = 0` the
-exponent is `0` when `N = 0`, and then `S(t) = S(0)`. -/
+exponent is `0` when `N = 0`, and then `S(t) = S(0)`.
+
+Source: derived here, by integrating the first equation of Linka, Peirlinck and Kuhl (2020),
+Eqs. (18)–(20), which the source integrates in its Appendix for a constant reproduction
+number. -/
 theorem susceptible_eq_mul_exp (h : IsSolution R σ γ N S E I Rec) (hR : Continuous R)
     {t : ℝ} (ht : 0 ≤ t) :
     S t = S 0 * exp (-((∫ u in (0 : ℝ)..t, R u * (γ * I u)) / N)) := by
