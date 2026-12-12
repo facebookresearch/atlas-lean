@@ -16,7 +16,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-- In [convex position](plane-partition-number-in-convex-position.md), the minimum is exactly $\lceil n/2\rceil$ for $n\ge4$. This gives a lower bound for the maximum, not an upper bound for an arbitrary drawing. The [crossing-family argument](convex-crossing-family-lower-bound.md) gives the direct lower bound $\lfloor n/2\rfloor$.
+- In [convex position](plane-partition-number-in-convex-position.md) with an even number $n\ge4$ of points, the minimum is exactly $n/2$. This gives a lower bound for the maximum, not an upper bound for an arbitrary drawing. The [crossing-family argument](convex-crossing-family-lower-bound.md) gives the direct lower bound $\lfloor n/2\rfloor$.
 - For arbitrary point sets, [the sublinear-saving bound](sublinear-saving-for-plane-edge-partitions.md) applies without a density hypothesis. The [fixed-proportion bound](plane-partitions-for-dense-point-sets/dense-plane-partition-theorem.md) assumes a dense point set.
 - Status (2026-12-11): the TOPP entry, last revised 1 April 2010, lists the question as open, records the Bose–Hurtado–Rivera-Campo–Wood bound $n-\sqrt{n/12}$, and reports the conjectured upper bound $(1-\epsilon)n$ for some absolute $\epsilon>0$. Bose et al. ask for such a constant in Problem 16; Dumitrescu and Pach answer the related question for dense point sets. The bounds cited here do not settle the unrestricted question.
 
