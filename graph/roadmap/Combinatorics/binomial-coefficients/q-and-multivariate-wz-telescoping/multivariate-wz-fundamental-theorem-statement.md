@@ -6,7 +6,7 @@ $$
 a_0(n) F(n, \mathbf{k}) + \dots + a_J(n) F(n - J, \mathbf{k}) = \sum_{i=1}^{r} \Delta_i G_i(n, \mathbf{k})
 $$
 
-at every $(n, \mathbf{k}) \in \mathbb{N}^{r+1}$ where $F \ne 0$ and $F$ is well defined at all of the arguments appearing in the $k$-free recurrence. When $F$ is admissible, the multisum $f(n) = \sum_{\mathbf{k} \in \mathcal{S}(n)} F(n, \mathbf{k})$ satisfies, for $n > n_0$, a nontrivial linear homogeneous recurrence of order $J$ with polynomial coefficients, so those multisums are P-recursive. The certificate identity and the recurrence for the sums are separate statements: the first is about the summand, the second follows from the $k$-free recurrence under the admissibility conditions.
+at every $(n, \mathbf{k}) \in \mathbb{N}^{r+1}$ where $F \ne 0$ and $F$ is well defined at all of the arguments appearing in the $k$-free recurrence. When $F$ is admissible, the multisum $f(n) = \sum_{\mathbf{k} \in \mathcal{S}(n)} F(n, \mathbf{k})$ satisfies, for $n > n_0$, a nontrivial linear homogeneous recurrence of order $J$, the order of that $k$-free recurrence, with polynomial coefficients, so those multisums are P-recursive. The certificate identity and the recurrence for the sums are separate statements: the first is about the summand, the second follows from the $k$-free recurrence under the admissibility conditions.
 
 A **proper hypergeometric term** in $r$ summation variables is a function of $(n, \mathbf{k})$, $\mathbf{k} = (k_1, \dots, k_r) \in \mathbb{Z}^r$, of the form
 

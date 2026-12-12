@@ -20,7 +20,7 @@ $F$ is **admissible** if, for all $n > n_0$: H1, $\mathcal{S}(n)$ is compact and
 
 For an admissible term the **hypergeometric polynomials** $f_n(\mathbf{x}) = \sum_{\mathbf{k} \in \mathcal{S}(n)} F(n, \mathbf{k}) \mathbf{x}^{\mathbf{k}}$ satisfy, for $n > n_0$, a nontrivial recurrence $\sum_{j=0}^{J} \alpha_j(n, \mathbf{x}) f_{n-j}(\mathbf{x}) = 0$ whose coefficients $\alpha_j(n, \mathbf{x}) = \sum_{\mathbf{0} \le \mathbf{i} \le \mathbf{I}} \alpha(\mathbf{i}, j, n) \mathbf{x}^{\mathbf{i}}$ are polynomials in $n$ and $x_1, \dots, x_r$.
 
-Consequently the multisum $f(n) = \sum_{\mathbf{k} \in \mathcal{S}(n)} F(n, \mathbf{k})$, for $n > n_0$, satisfies a nontrivial linear homogeneous recurrence **of order $J$** whose coefficients are polynomials in $n$.
+Consequently the multisum $f(n) = \sum_{\mathbf{k} \in \mathcal{S}(n)} F(n, \mathbf{k})$, for $n > n_0$, satisfies a nontrivial linear homogeneous recurrence **of order $J$**, the order of the $k$-free recurrence it is admissible for, whose coefficients are polynomials in $n$.
 
 ## Depends on
 

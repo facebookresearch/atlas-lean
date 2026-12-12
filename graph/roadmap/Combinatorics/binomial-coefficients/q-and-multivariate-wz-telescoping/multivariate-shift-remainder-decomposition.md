@@ -1,12 +1,12 @@
 # Telescoping certificates from the shift-operator remainder
 
-Let $F(n, \mathbf{k})$ be a proper hypergeometric term in $r$ summation variables. Then there are a positive integer $J$, polynomials $a_0(n), \dots, a_J(n)$ and functions $G_1, \dots, G_r$, each of the form $G_i = R_i F$ with $R_i$ rational, such that
+Let $F(n, \mathbf{k})$ be a proper hypergeometric term in $r$ summation variables. Then there are a positive integer $J$, polynomials $a_0(n), \dots, a_J(n)$, not all zero, and functions $G_1, \dots, G_r$, each of the form $G_i = R_i F$ with $R_i$ rational, such that
 
 $$
 a_0(n) F(n, \mathbf{k}) + \dots + a_J(n) F(n - J, \mathbf{k}) = \sum_{i=1}^{r} \Delta_i G_i(n, \mathbf{k})
 $$
 
-for every $(n, \mathbf{k}) \in \mathbb{N}^{r+1}$ at which $F \ne 0$ and $F$ is well defined at all of the arguments appearing in its $k$-free recurrence; $\Delta_i$ is the forward difference in the $i$th summation variable. This identity is a certificate for the summand; it is not itself the recurrence satisfied by the sums.
+for every $(n, \mathbf{k}) \in \mathbb{N}^{r+1}$ at which $F \ne 0$ and $F$ is well defined at all of the arguments appearing in its $k$-free recurrence; $\Delta_i$ is the forward difference in the $i$th summation variable. The recurrence is nontrivial, and this identity is a certificate for the summand; it is not itself the recurrence satisfied by the sums.
 
 A **proper hypergeometric term** in $r$ summation variables is a function of $(n, \mathbf{k})$, $\mathbf{k} = (k_1, \dots, k_r) \in \mathbb{Z}^r$, of the form
 

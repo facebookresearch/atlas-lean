@@ -6,12 +6,6 @@ $$
 \beta = \sum_{s=1}^{p} \sum_{t=1}^{r} |(\mathbf{b}_s)_t| + \sum_{s=1}^{q} \sum_{t=1}^{r} |(\mathbf{v}_s)_t| .
 $$
 
-A single term of the recurrence, put over the common denominator, contributes to the numerator a polynomial in $\mathbf{k}$ of degree at most $\beta I + \gamma J + \deg P$, where
-
-$$
-\gamma = \sum_{s=1}^{p} a_s^{+} + \left( - \sum_{s=1}^{p} a_s \right)^{+} + \left( \sum_{s=1}^{q} u_s \right)^{+} + \sum_{s=1}^{q} (-u_s)^{+}, \qquad x^{+} = \max(x, 0).
-$$
-
 A **proper hypergeometric term** in $r$ summation variables is a function of $(n, \mathbf{k})$, $\mathbf{k} = (k_1, \dots, k_r) \in \mathbb{Z}^r$, of the form
 
 $$
@@ -36,7 +30,9 @@ The proof is not broken down here.
 
 ## Expansion
 
-Record the counting argument as its own pages: the degree bound above, obtained from the numerator and denominator degrees of a single term; that a polynomial of degree $\beta I + \gamma J + \deg P$ in $r$ variables has $C(r + \beta I + \gamma J + \deg P,\, r)$ monomials, every coefficient of which must vanish; that the available coefficients $\alpha(\mathbf{i}, j, n)$ number $(J+1)(I+1)^r$; and that $(J+1)(I+1)^r$ exceeds the number of conditions for all large $I$ once $J > \beta^r / r! - 1$, which gives the stated order.
+Record the counting argument as its own pages. A single term of the recurrence, put over the common denominator, contributes to the numerator a polynomial in $\mathbf{k}$ of degree at most $\beta I + \gamma J + \deg P$, where $$
+\gamma = \sum_{s=1}^{p} a_s^{+} + \left( - \sum_{s=1}^{p} a_s \right)^{+} + \left( \sum_{s=1}^{q} u_s \right)^{+} + \sum_{s=1}^{q} (-u_s)^{+}, \qquad x^{+} = \max(x, 0).
+$$ That bound comes from the numerator and denominator degrees of a single term; that a polynomial of degree $\beta I + \gamma J + \deg P$ in $r$ variables has $C(r + \beta I + \gamma J + \deg P,\, r)$ monomials, every coefficient of which must vanish; that the available coefficients $\alpha(\mathbf{i}, j, n)$ number $(J+1)(I+1)^r$; and that $(J+1)(I+1)^r$ exceeds the number of conditions for all large $I$ once $J > \beta^r / r! - 1$, which gives the stated order.
 
 ## Sources
 
