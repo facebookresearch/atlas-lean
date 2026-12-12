@@ -10,18 +10,19 @@ module
 
 public import Mathlib.Computability.Partrec
 public import Mathlib.Computability.TuringMachine.Tape
+public import Mathlib.Data.Rat.Denumerable
 public import Mathlib.Geometry.Manifold.IntegralCurve.Transform
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
-public import Mathlib.Topology.Bases
 
 /-!
 # Turing-complete vector fields
 
 A finite computation with a prescribed output window is reduced to the question whether a
 positive trajectory enters an open set. Both the point and the open set are produced uniformly
-from the finite data. To interpret computability on a manifold, fix a numbering of a topological
-basis: a point name enumerates its basic neighborhoods, and an open name enumerates a union of
-basic opens. A silent enumeration stage is permitted. No test for *nonmembership* is assumed.
+from the finite data. Fix coordinates in the real model space and a numbered subatlas of the
+manifold's charts. Its chart domains and changes of charts are effective in rational balls. A
+point name gives a chart and rational vectors approximating its coordinates to error `2⁻ⁿ`;
+an open name enumerates rational chart balls. No test for *nonmembership* is assumed.
 
 The machine writes and moves in one step. Its tape is Mathlib's two-sided `Turing.Tape` with
 finite nonblank support; `Dir.right` moves the head right, i.e. shifts the tape to the left.
@@ -171,31 +172,120 @@ theorem positiveHit_smul_iff {a : ℝ} (ha : 0 < a) (X : (x : M) → TangentSpac
   refine ⟨fun h => ?_, positiveHit_smul_of_pos ha⟩
   simpa [smul_smul, ha.ne'] using positiveHit_smul_of_pos (inv_pos.mpr ha) h
 
+/-- A rational ball code in dimension `d` consists of a rational coordinate vector and natural
+numbers `u, v` giving radius `u / (v + 1)`. Radius zero codes the empty ball.
+
+Sources: rational-ball representation in Weihrauch, *Computable Analysis*. -/
+abbrev RationalBallCode (d : ℕ) := (Fin d → ℚ) × ℕ × ℕ
+
+/-- A code `(c,u,v)` denotes the open sup-norm ball about the coordinatewise cast of `c` in
+real `d`-space, of radius `u / (v + 1)` (empty when `u = 0`).
+
+Sources: rational-ball representation in Weihrauch, *Computable Analysis*. -/
+noncomputable def RationalBallCode.ball {d : ℕ} (b : RationalBallCode d) : Set (Fin d → ℝ) :=
+  Metric.ball (fun j => (b.1 j : ℝ)) ((b.2.1 : ℝ) / (b.2.2 + 1))
+
+/-- In a chart `e` with model map `I` and fixed real coordinate axes, a rational chart ball
+consists of the points in the chart source whose coordinates belong to the coded rational ball.
+
+Sources: rational-ball representation in Weihrauch, *Computable Analysis*. -/
+noncomputable def chartBall {d : ℕ} (axes : E ≃L[ℝ] (Fin d → ℝ)) (e : OpenPartialHomeomorph M H)
+    (I : ModelWithCorners ℝ E H) (b : RationalBallCode d) : Set M :=
+  e.source ∩ e ⁻¹' ((axes ∘ I) ⁻¹' b.ball)
+
+omit instCharts in
+/-- A rational chart ball is open, for any chart, model with corners, linear coordinate frame,
+center and nonnegative rational radius, including radius zero.
+
+Sources: derived here from continuity on the open chart source. -/
+theorem isOpen_chartBall {d : ℕ} (axes : E ≃L[ℝ] (Fin d → ℝ)) (e : OpenPartialHomeomorph M H)
+    (I : ModelWithCorners ℝ E H) (b : RationalBallCode d) : IsOpen (chartBall axes e I b) :=
+  e.isOpen_inter_preimage (Metric.isOpen_ball.preimage (axes.continuous.comp I.continuous))
+
+/-- An effective presentation of a manifold modelled on `I` fixes real coordinate axes and a
+cover by charts of its given atlas with primcodable indices. In these coordinates each chart
+target is uniformly effectively open relative to the model image. On every overlap, the pullback
+of each rational ball in the destination chart is uniformly a union of rational source-chart
+balls. Computability on an abstract manifold is relative to the specified presentation.
+
+Sources: Weihrauch, *Computable Analysis*; coordinate conventions specified here. -/
+structure EffectiveAtlas (I : ModelWithCorners ℝ E H) (M : Type*) [instTop : TopologicalSpace M]
+    [instChart : ChartedSpace H M] (ι : Type*) [instIndex : Primcodable ι] (d : ℕ) where
+  /-- The fixed linear coordinate frame of the real model space in dimension `d`.
+
+Sources: coordinate convention for finite-dimensional real charts. -/
+  axes : E ≃L[ℝ] (Fin d → ℝ)
+  /-- The chart labeled by each index in the primcodable type `ι`.
+
+Sources: numbered charts for the rational-ball presentation. -/
+  chart : ι → OpenPartialHomeomorph M H
+  /-- Every numbered chart belongs to the manifold's given atlas.
+
+Sources: compatibility with the specified charted space. -/
+  chart_mem : ∀ i, chart i ∈ atlas H M
+  /-- Every manifold point belongs to the source of some numbered chart.
+
+Sources: chart-cover condition. -/
+  covers : ∀ x : M, ∃ i, x ∈ (chart i).source
+  /-- A single computable enumeration of rational balls for each chart describes its target in
+  coordinates, intersected with the model image so that boundary charts are allowed.
+
+Sources: effective openness in coordinates, Weihrauch, *Computable Analysis*. -/
+  targets : ∃ f : ι → ℕ → RationalBallCode d, Computable₂ f ∧ ∀ i,
+    (axes ∘ I) '' (chart i).target = range (axes ∘ I) ∩ ⋃ n, (f i n).ball
+  /-- Uniformly in the source chart, destination chart and rational ball, its pullback on the
+  overlap is an enumerable union of rational balls in the source chart.
+
+Sources: computability by inverse images of basic opens, Weihrauch, *Computable Analysis*. -/
+  overlaps : ∃ f : ((ι × ι) × RationalBallCode d) → ℕ → RationalBallCode d, Computable₂ f ∧
+    ∀ i j b, (chart i).source ∩ chartBall axes (chart j) I b =
+      ⋃ n, chartBall axes (chart i) I (f ((i, j), b) n)
+
+variable {ι : Type*} [instIndex : Primcodable ι] {d : ℕ}
+
+/-- A rational sequence names `x` in chart `i` of an effective atlas if `x` belongs to that
+chart and its `n`th rational vector lies within `2⁻ⁿ` in sup norm of its chart coordinates.
+
+Sources: fast Cauchy names in Weihrauch, *Computable Analysis*; precision convention here. -/
+def EffectiveAtlas.NamesPoint (A : EffectiveAtlas I M ι d) (i : ι) (v : ℕ → Fin d → ℚ)
+    (x : M) : Prop :=
+  x ∈ (A.chart i).source ∧ ∀ n, dist (fun j => (v n j : ℝ)) (A.axes (I (A.chart i x))) ≤
+    (1 / 2 : ℝ) ^ n
+
+/-- A point name in chart `i` approximates each real coordinate of its point at precision `n`
+with absolute error at most `2⁻ⁿ`, for every coordinate index.
+
+Sources: derived here from the sup-norm error bound. -/
+theorem EffectiveAtlas.NamesPoint.coordinate_error {A : EffectiveAtlas I M ι d} {i : ι}
+    {v : ℕ → Fin d → ℚ} {x : M} (h : A.NamesPoint i v x) (n : ℕ) (j : Fin d) :
+    |(v n j : ℝ) - A.axes (I (A.chart i x)) j| ≤ (1 / 2 : ℝ) ^ n := by
+  rw [← Real.dist_eq]
+  exact (dist_le_pi_dist (fun l => (v n l : ℝ)) (A.axes (I (A.chart i x))) j).trans (h.2 n)
+
 variable [instManifold : IsManifold I ∞ M]
 
-/-- Relative to a numbered topological basis `B`, a smooth vector field is Turing complete if
-two uniform computable enumerators, given any finite machine, input tape and output window,
-name a point and an open set whose positive-trajectory hit is equivalent to the machine
-halting with that window. The point enumerator lists *all* basic neighborhoods of its point;
-the open enumerator lists basic opens whose union is the target. Either name may depend on the
-entire query, and `none` marks a silent enumeration stage.
+/-- A smooth vector field on an effectively presented manifold is Turing complete when, uniformly
+from each finite machine, input tape and output window, algorithms produce a chart index, rational
+point coordinates to error `2⁻ⁿ` at every precision, and an enumeration of rational chart balls.
+The positive trajectory through that point hits their union exactly when the machine halts with
+the prescribed window. Both outputs may depend on the whole query; a radius-zero ball is silent.
 
 Sources: Cardona–Miranda–Peralta-Salas, Definition 7; Weihrauch, *Computable Analysis*. -/
-def IsTuringComplete (B : ℕ → Set M) (X : Cₛ^∞⟮I; E, fun x : M => TangentSpace I x⟯) : Prop :=
-  TopologicalSpace.IsTopologicalBasis (range B) ∧
-    ∃ point target : ℕ → ℕ → Option ℕ, Computable₂ point ∧ Computable₂ target ∧
-      ∀ q : WindowQuery, ∃ x : M, (∀ i, x ∈ B i ↔ ∃ n, point q.code n = some i) ∧
-        ((∃ n, q.matchesAt n = true) ↔
-          PositiveHit X x (⋃ i, ⋃ (_ : ∃ n, target q.code n = some i), B i))
+def IsTuringComplete (A : EffectiveAtlas I M ι d)
+    (X : Cₛ^∞⟮I; E, fun x : M => TangentSpace I x⟯) : Prop :=
+  ∃ loc : ℕ → ι, ∃ approx : ℕ → ℕ → Fin d → ℚ, ∃ target : ℕ → ℕ → ι × RationalBallCode d,
+    Computable loc ∧ Computable₂ approx ∧ Computable₂ target ∧
+      ∀ q : WindowQuery, ∃ x : M, A.NamesPoint (loc q.code) (approx q.code) x ∧
+        ((∃ n, q.matchesAt n = true) ↔ PositiveHit X x
+          (⋃ n, chartBall A.axes (A.chart (target q.code n).1) I (target q.code n).2))
 
-/-- For any numbering of basic sets on a smooth manifold, multiplying a smooth vector field by
-a positive constant preserves Turing completeness for that same numbering, with the same point
-and open-set algorithms.
+/-- For a fixed effective atlas, multiplying a smooth vector field by a positive constant
+preserves Turing completeness with exactly the same point and open-set algorithms.
 
 Sources: derived here by positive time rescaling, using Definition 7. -/
-theorem isTuringComplete_smul_iff {a : ℝ} (ha : 0 < a) (B : ℕ → Set M)
+theorem isTuringComplete_smul_iff {a : ℝ} (ha : 0 < a) (A : EffectiveAtlas I M ι d)
     (X : Cₛ^∞⟮I; E, fun x : M => TangentSpace I x⟯) :
-    IsTuringComplete B (a • X) ↔ IsTuringComplete B X := by
+    IsTuringComplete A (a • X) ↔ IsTuringComplete A X := by
   simp only [IsTuringComplete, ContMDiffSection.coe_smul, positiveHit_smul_iff ha]
 
 end Geometry

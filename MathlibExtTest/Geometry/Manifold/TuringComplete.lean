@@ -29,6 +29,47 @@ open scoped Manifold
 
 namespace TuringFlowTest
 
+-- The identity chart gives the standard Euclidean presentation in every finite dimension.
+private noncomputable def usualAtlas (d : ℕ) :
+    EffectiveAtlas 𝓘(ℝ, Fin d → ℝ) (Fin d → ℝ) Unit d where
+  axes := ContinuousLinearEquiv.refl ℝ _
+  chart _ := OpenPartialHomeomorph.refl _
+  chart_mem _ := chartedSpaceSelf_atlas.mpr rfl
+  covers x := ⟨(), mem_univ x⟩
+  targets := by
+    let f (_ : Unit) (n : ℕ) : RationalBallCode d := (0, n, 0)
+    refine ⟨f, ((Computable.const (0 : Fin d → ℚ)).pair
+      (Computable.snd.pair (Computable.const 0))).to₂, ?_⟩
+    intro i
+    ext x
+    have hx : ∃ n, x ∈ (f i n).ball := by
+      obtain ⟨n, hn⟩ := exists_nat_gt (dist x (fun _ : Fin d => (0 : ℝ)))
+      exact ⟨n, by simpa [f, RationalBallCode.ball, Metric.mem_ball] using hn⟩
+    change x ∈ id '' (univ : Set (Fin d → ℝ)) ↔ x ∈ range id ∩ ⋃ n, (f i n).ball
+    simpa using hx
+  overlaps := by
+    refine ⟨fun a _ => a.2, (Computable.snd.comp Computable.fst).to₂, ?_⟩
+    intro i j b
+    ext x
+    constructor
+    · intro hx
+      exact mem_iUnion.mpr ⟨0, hx.2⟩
+    · intro hx
+      obtain ⟨n, hn⟩ := mem_iUnion.mp hx
+      exact ⟨mem_univ _, hn⟩
+
+example {d : ℕ} (r : Fin d → ℚ) :
+    (usualAtlas d).NamesPoint () (fun _ => r) (fun j => (r j : ℝ)) := by
+  refine ⟨mem_univ _, fun n => ?_⟩
+  change dist (fun j => (r j : ℝ)) (fun j => (r j : ℝ)) ≤ _
+  simp
+
+-- A zero approximation cannot name the point translated by one in standard coordinates.
+example : ¬ (usualAtlas 1).NamesPoint () (fun _ _ => 0) (fun _ => 1) := by
+  intro h
+  have e := h.coordinate_error 1 0
+  norm_num [usualAtlas] at e
+
 private def shiftQuery : WindowQuery where
   states := 1
   letters := 0
@@ -52,6 +93,17 @@ example : ({ shiftQuery with
     transition := fun _ _ => (1, 1, none)
     radius := 0
     word := fun _ => 1 } : WindowQuery).matchesAt 1 = true := by decide
+
+-- After writing zero and moving right, positions -1, 0, 1 contain 0, 1, 1 in that order.
+private def asymmetric : WindowQuery := { shiftQuery with
+  transition := fun _ _ => (1, 0, some .right)
+  right := [0, 1, 1]
+  word := ![0, 1, 1] }
+
+example : asymmetric.matchesAt 1 = true := by decide
+example : ({ asymmetric with word := ![1, 1, 0] } : WindowQuery).matchesAt 1 = false := by decide
+example : ({ asymmetric with word := ![1, 1, 1] } : WindowQuery).matchesAt 1 = false := by decide
+example : ({ asymmetric with word := ![0, 1, 0] } : WindowQuery).matchesAt 1 = false := by decide
 
 -- `none` denotes the dyadic zero, `some k` denotes 2^(-(k+1)).
 private def firstHit (b : ℕ → Bool) (n : ℕ) : Option ℕ :=
@@ -169,6 +221,9 @@ private theorem universal_halting_stationary :
     obtain ⟨k, hk⟩ := Nat.Partrec.Code.evaln_complete.mp hv
     exact ⟨k, Option.isSome_iff_exists.mpr ⟨v, hk⟩⟩
 
+#print axioms usualAtlas
+#print axioms TuringFlow.EffectiveAtlas.NamesPoint.coordinate_error
+#print axioms TuringFlow.isOpen_chartBall
 #print axioms universal_halting_stationary
 #print axioms TuringFlow.WindowQuery.matchesAt_add
 #print axioms TuringFlow.isTuringComplete_smul_iff
