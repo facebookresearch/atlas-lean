@@ -49,7 +49,7 @@ taken in that norm as `t` rises to the blow-up time.
   dominant eigenvalue. Part 2's closing clause, that this limit is generically not balanced,
   is not stated: it quantifies over a generic set of data that the page does not name.
 * `isSolutionB_skew_conserved_and_blowUp`: part 3, model B — the skew part is conserved, and a
-  solution whose skew part is nonzero blows up in finite time.
+  solution whose skew part is nonzero cannot be continued for all forward time.
 
 Part 3's second half, that the normalised matrix tends to a symmetric rank-one limit for a
 dense set of initial conditions, needs the explicit integration of the symmetric Riccati flow
@@ -59,8 +59,9 @@ than stated with a set of this module's choosing. The page therefore states more
 declarations do, and stays planned until the remaining half is stated.
 
 Source: V. A. Traag, P. Van Dooren and P. De Leenheer, "Dynamical models explaining social
-balance and evolution of cooperation", PLoS ONE 8 (2013), e60063, Eqs. 1-8 and Supporting Text
-S1, Theorems 2, 3 and 5, https://doi.org/10.1371/journal.pone.0060063.
+balance and evolution of cooperation", PLoS ONE 8 (2013), e60063, the main text's Eqs. 1-8 and
+Supporting Text S1, Theorems 1 to 3 and the model B subsection,
+https://doi.org/10.1371/journal.pone.0060063.
 -/
 
 @[expose] public section
@@ -73,27 +74,42 @@ open scoped Matrix Matrix.Norms.Frobenius
 variable {n : ℕ}
 
 /-- The reputation network `X` is **balanced**: the individuals split into at most two
-factions, with friendship exactly within a faction. -/
+factions, with friendship exactly within a faction.
+
+Source: Traag, Van Dooren and De Leenheer (2013), the structure of a balanced network,
+Supporting Text S1, Theorem 1. -/
 def IsBalanced (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∃ σ : Fin n → Bool, ∀ i j, (σ i = σ j → 0 < X i j) ∧ (σ i ≠ σ j → X i j < 0)
 
-/-- `X` normalised by its Frobenius norm. -/
+/-- `X` normalised by its Frobenius norm, in which the source compares reputation matrices.
+
+Source: Traag, Van Dooren and De Leenheer (2013), the normalised matrix `X/|X|_F`. -/
 noncomputable def normalize (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   ‖X‖⁻¹ • X
 
-/-- A solution of model A, `Ẋ = X²`, on the interval `s`. -/
+/-- A solution of model A, `Ẋ = X²`, on the interval `s`.
+
+Source: Traag, Van Dooren and De Leenheer (2013), the main text's model A. -/
 def IsSolutionA (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt X (X t * X t) t
 
-/-- A solution of model B, `Ẋ = XXᵀ`, on the interval `s`. -/
+/-- A solution of model B, `Ẋ = XXᵀ`, on the interval `s`.
+
+Source: Traag, Van Dooren and De Leenheer (2013), the main text's model B. -/
 def IsSolutionB (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt X (X t * (X t)ᵀ) t
 
-/-- The symmetric part `(X + Xᵀ)/2` of `X`. -/
+/-- The symmetric part `(X + Xᵀ)/2` of `X`.
+
+Source: Traag, Van Dooren and De Leenheer (2013), the decomposition `X = S + A` of Supporting
+Text S1. -/
 noncomputable def symPart (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   (2 : ℝ)⁻¹ • (X + Xᵀ)
 
-/-- The skew part `(X - Xᵀ)/2` of `X`. -/
+/-- The skew part `(X - Xᵀ)/2` of `X`.
+
+Source: Traag, Van Dooren and De Leenheer (2013), the decomposition `X = S + A` of Supporting
+Text S1. -/
 noncomputable def skewPart (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   (2 : ℝ)⁻¹ • (X - Xᵀ)
 
@@ -108,24 +124,25 @@ theorem_wanted isBalanced_vecMulVec (w : Fin n → ℝ) (hw : ∀ i, w i ≠ 0) 
       ∀ i j, i ≠ j → (0 < vecMulVec w w i j ↔ (0 < w i ↔ 0 < w j))
 
 /-- **Model A from normal data** (Traag, Van Dooren and De Leenheer, Supporting Text S1,
-Theorem 2). Let `X` solve `Ẋ = X²` from a normal initial matrix `X 0` whose spectrum contains
+Theorem 2). Let `X₀` be a normal matrix whose spectrum contains
 a positive real eigenvalue `lam` with eigenvector `u` of Euclidean norm one, every other real
 eigenvalue being smaller and the eigenspace at `lam` being the line through `u`, which is what
-makes `lam` simple for a normal matrix. Then the flow from `X 0` reaches `t* = 1/lam`, and a
-solution on `[0, t*)` has Frobenius norm tending to infinity at `t*` and normalised matrix
-tending to `u uᵀ` there; so the normalised network is balanced once `u` has no zero entry.
+makes `lam` simple for a normal matrix. Then `Ẋ = X²` has a solution from `X₀` on the whole
+of `[0, t*)`, `t* = 1/lam`, and every such solution has Frobenius norm tending to infinity at
+`t*` and normalised matrix tending to `u uᵀ` there; so the normalised network is balanced once
+`u` has no zero entry.
 
 Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 2. -/
-theorem_wanted blowUp_and_tendsto_of_isSolutionA_normal (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
+theorem_wanted blowUp_and_tendsto_of_isSolutionA_normal (X₀ : Matrix (Fin n) (Fin n) ℝ)
     (lam : ℝ) (u : Fin n → ℝ)
-    (hnormal : (X 0) * (X 0)ᵀ = (X 0)ᵀ * (X 0)) (hlam : 0 < lam) (hu : ∑ i, u i ^ 2 = 1)
-    (heig : (X 0) *ᵥ u = lam • u)
-    (hdim : ∀ y : Fin n → ℝ, (X 0) *ᵥ y = lam • y → ∃ c : ℝ, y = c • u)
-    (hsimple : ∀ (μ : ℝ) (v : Fin n → ℝ), v ≠ 0 → (X 0) *ᵥ v = μ • v → μ ≠ lam → μ < lam)
-    (hsol : IsSolutionA X (Set.Ico 0 (1 / lam))) :
-    (∃ Y : ℝ → Matrix (Fin n) (Fin n) ℝ, Y 0 = X 0 ∧ IsSolutionA Y (Set.Ico 0 (1 / lam))) ∧
-      Tendsto (fun t => ‖X t‖) (𝓝[<] (1 / lam)) atTop ∧
-      Tendsto (fun t => normalize (X t)) (𝓝[<] (1 / lam)) (𝓝 (vecMulVec u u)) ∧
+    (hnormal : X₀ * X₀ᵀ = X₀ᵀ * X₀) (hlam : 0 < lam) (hu : ∑ i, u i ^ 2 = 1)
+    (heig : X₀ *ᵥ u = lam • u)
+    (hdim : ∀ y : Fin n → ℝ, X₀ *ᵥ y = lam • y → ∃ c : ℝ, y = c • u)
+    (hsimple : ∀ (μ : ℝ) (v : Fin n → ℝ), v ≠ 0 → X₀ *ᵥ v = μ • v → μ ≠ lam → μ < lam) :
+    (∃ Y : ℝ → Matrix (Fin n) (Fin n) ℝ, Y 0 = X₀ ∧ IsSolutionA Y (Set.Ico 0 (1 / lam))) ∧
+      (∀ X : ℝ → Matrix (Fin n) (Fin n) ℝ, X 0 = X₀ → IsSolutionA X (Set.Ico 0 (1 / lam)) →
+        Tendsto (fun t => ‖X t‖) (𝓝[<] (1 / lam)) atTop ∧
+          Tendsto (fun t => normalize (X t)) (𝓝[<] (1 / lam)) (𝓝 (vecMulVec u u))) ∧
       ((∀ i, u i ≠ 0) → IsBalanced (vecMulVec u u))
 
 /-- **Blow-up of model A from symmetric data** (Traag, Van Dooren and De Leenheer, Supporting
@@ -164,11 +181,12 @@ Supporting Text S1, Theorem 5). Along a solution of `Ẋ = XXᵀ`, the skew part
 since `d(X - Xᵀ)/dt = XXᵀ - XXᵀ = 0`. If the skew part of the initial matrix is nonzero, the
 solution cannot be continued for all forward time: there is none on `[0, ∞)`.
 
-The source's Supporting Text S1 proves the blow-up under its Assumption A, which it then shows
-to be generic; the unconditional form stated here is the main text's, and the page's.
+Supporting Text S1 proves its blow-up under an assumption on the data, which it then shows to
+be generic; the unconditional form stated here is the main text's, and the page's.
 
-Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 5, and the main
-text's Eqs. 1-8. -/
+Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, the model B subsection
+before its genericity assumption, for the conserved skew part, and the main text's "if A₀ ≠ 0,
+then X(t) always blows up in finite time". -/
 theorem_wanted isSolutionB_skew_conserved_and_blowUp (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (T : ℝ) (hsol : IsSolutionB X (Set.Ico 0 T)) :
     (∀ t ∈ Set.Ico 0 T, skewPart (X t) = skewPart (X 0)) ∧
