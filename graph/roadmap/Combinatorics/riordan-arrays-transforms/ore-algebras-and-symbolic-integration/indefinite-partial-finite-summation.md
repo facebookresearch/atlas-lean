@@ -1,14 +1,12 @@
-# Indefinite summation and integration of a ∂-finite function
+# Antiderivatives of a ∂-finite function inside its own module
 
-Given a $\partial$-finite function and an operator applied to it, decide whether that applied operator is an exact difference or derivative, and produce the antidifference inside the same module.
+Computing every antiderivative of a $\partial$-finite function that lies in the module the function generates, or deciding that there is none.
 
-**Setting.** Let $\mathbb{O} = F(x)\langle \partial; \sigma, \delta \rangle$ be a rational Ore algebra over a field $F$ of characteristic $0$, acting on a left module of functions, and let $f$ be [$\partial$-finite](partial-finite-ore-ideal-closure.md): the quotient $\mathbb{O} / \operatorname{Ann} f$ is a finite-dimensional $F(x)$-vector space, with the basis $U$ that a left Gröbner basis $G$ of $\operatorname{Ann} f$ determines.
+**Setting.** Let $\mathbb{O} = F[\partial; \sigma, \delta]$ be an Ore algebra over a field $F$, let $\partial$ be any of its operators, and let $\mathcal{F}$ be a left $\mathbb{O}$-module of functions. A function $G \in \mathcal{F}$ is an *antiderivative* of $f$ when $\partial \cdot G = f$. Let $f$ be [$\partial$-finite](partial-finite-ore-ideal-closure.md), so that $\mathbb{O} / \operatorname{Ann} f$ is a finite-dimensional $F$-vector space with the basis a left Gröbner basis of $\operatorname{Ann} f$ determines.
 
-**Problem (indefinite case).** Given $H \in \mathbb{O}$, find $Q \in \mathbb{O}$ with $H \cdot f = \partial \cdot (Q \cdot f)$, or decide that none exists.
+**Theorem.** Suppose $\sigma$ is invertible and $F$ admits a decision algorithm giving all solutions $\eta \in F$ of linear equations $L \cdot \eta = 0$ with $L \in F[\partial; \sigma, \delta]$. Then the source's Algorithm 1 is a decision algorithm computing a basis of all antiderivatives of $f$ lying in $\mathbb{O} \cdot f$, returning a distinguished symbol when there is none.
 
-**Reduction.** Writing $Q \cdot f = \sum_i q_i\, u_i \cdot f$ in the basis $U$ with unknown $q_i \in F(x)$, and reducing $\partial \cdot (Q \cdot f)$ modulo $G$ into the same basis, the equation becomes a first-order linear system for the vector $\mathbf{q}$ of unknown coefficients, whose matrix is the matrix of $\partial$ on $\mathbb{O}/\operatorname{Ann} f$ in the basis $U$. The source's Algorithm 1 solves that system.
-
-**Theorem.** Let $\mathbb{O} = F(x)\langle \partial; \sigma, \delta \rangle$ be an Ore algebra in which $\sigma$ is invertible, and suppose $F(x)$ admits a decision algorithm for the solutions in $F(x)$ of linear equations $L \cdot \eta = 0$ with $L \in F(x)\langle \partial; \sigma, \delta \rangle$. Then Algorithm 1 decides the problem above and returns such a $Q$ when one exists.
+Neither $\partial$-finiteness nor holonomy guarantees that an antiderivative lies in $\mathbb{O} \cdot f$: the source gives $1/x$ and the sequence $1/n$ as holonomic functions with none.
 
 ## Depends on
 
@@ -20,10 +18,14 @@ Given a $\partial$-finite function and an operator applied to it, decide whether
 
 None.
 
+## Remarks
+
+The source's claims beyond the statement above. On a more general right-hand side: the algorithm computes $Q$ with $\partial \cdot (Q \cdot f) = H \cdot f$ for a given $H$, the theorem's case being $H = 1$ (Section 2, Eq. (4), p. 122). On weaker input: "the algorithm also terminates on any $\partial$-finite subideal of $\operatorname{Ann} f$; however, it may fail to find some anti-derivatives" (Section 2.1, p. 121).
+
 ## Expansion
 
-The source states the reduction to a first-order linear system and defers the solving to algorithms for rational solutions of such systems, which it cites rather than develops; a page for that solving step would complete the breakdown.
+The algorithm reduces the problem to a first-order linear system over $F$ for the coefficients of $Q$ in the basis of the quotient, and then solves that system; the uncoupling of the system, where the invertibility of $\sigma$ is used, is the step the source takes from Abramov and Zima (pp. 121–122) rather than developing, and a page for it would complete this breakdown. Rational solving of the resulting scalar equations is a hypothesis of the theorem, not a gap.
 
 ## Sources
 
-- F. Chyzak, "An extension of Zeilberger's fast algorithm to general holonomic functions", *Discrete Mathematics* 217 (2000), 115–134, doi:[10.1016/S0012-365X(99)00259-9](https://doi.org/10.1016/S0012-365X(99)00259-9); read in the author's own copy at [specfun.inria.fr](https://specfun.inria.fr/chyzak/Publications/Chyzak-2000-EZF.pdf), which carries the journal's pagination 115–134, the publisher's page being inaccessible: Section 2, Algorithm 1 and the theorem stating its correctness.
+- F. Chyzak, "An extension of Zeilberger's fast algorithm to general holonomic functions", *Discrete Mathematics* 217 (2000), 115–134, doi:[10.1016/S0012-365X(99)00259-9](https://doi.org/10.1016/S0012-365X(99)00259-9); the published article was read, in the author's copy of the publisher's typeset version at [specfun.inria.fr](https://specfun.inria.fr/chyzak/Publications/Chyzak-2000-EZF.pdf): Section 2, Algorithm 1 (p. 120) and the theorem of Section 2.1 (p. 121), with Eq. (4) (p. 122) for the general right-hand side and pp. 121–122 for the uncoupling.
