@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 
@@ -112,6 +112,29 @@ theorem blood_balance_iff {g p₈ p₉ bv : ℝ} (hg : g ≠ 0) (h₈ : p₈ ≠
     apply mul_left_cancel₀ hv
     rw [mul_zero]
     linear_combination hx + x₁ * hc
+
+/-- Suppose `p₁, p₅, p₈ > 0`, `p₂, p₃, p₉, bv ≠ 0`, the apoptosis rate `p₄` exceeds `p₁`,
+`p₆ > p₇ ĝ` at the threshold `ĝ`, and the functioning cell mass `b` is nonzero. If the three
+cell-cycle and two blood velocities vanish, glucose equals `ĝ`, insulin is positive and equals
+`(p₆ - p₇ ĝ) / (p₈ ĝ)`, the releasable pool is `bv p₁₀ i / p₉`, and the other two phase
+populations are `p₄ b / p₂` and `p₄ b / p₃`. The remaining quantities are real. No existence
+of a steady state of the storage equations is assumed or concluded.
+
+Sources: Gallenberger, zu Castell, Hense and Kuttler (2012), doi:10.1186/1742-4682-9-46,
+Eqs. (1)–(3), (12), (16); the assertion of positive insulin follows from the two inequalities. -/
+theorem nonzero_cell_steady_coordinates {p₁ p₂ p₃ p₄ p₅ p₆ p₇ p₈ p₉ p₁₀ bv g b s m i x₁ : ℝ}
+    (h₁ : 0 < p₁) (h₂ : p₂ ≠ 0) (h₃ : p₃ ≠ 0) (h₄ : p₁ < p₄) (h₅ : 0 < p₅)
+    (h₆ : p₇ * threshold p₁ p₄ p₅ < p₆) (h₈ : 0 < p₈) (h₉ : p₉ ≠ 0) (hv : bv ≠ 0)
+    (hb : b ≠ 0) (hc : IsCycleEquilibrium p₁ p₂ p₃ p₄ p₅ g b s m)
+    (hG : p₆ - (p₇ + p₈ * i) * g = 0) (hI : p₉ / bv * x₁ - p₁₀ * i = 0) :
+    g = threshold p₁ p₄ p₅ ∧ 0 < i ∧ i = (p₆ - p₇ * g) / (p₈ * g) ∧
+      x₁ = bv * p₁₀ * i / p₉ ∧ s = p₄ * b / p₂ ∧ m = p₄ * b / p₃ := by
+  rcases (isCycleEquilibrium_iff h₁ h₂ h₃ h₅ p₄ g b s m).mp hc with hz | ⟨hg, hs, hm⟩
+  · exact (hb hz.1).elim
+  · subst g
+    have hpos : 0 < threshold p₁ p₄ p₅ := div_pos (sub_pos.mpr h₄) (mul_pos h₁ h₅)
+    obtain ⟨hi, hx⟩ := (blood_balance_iff hpos.ne' h₈.ne' h₉ hv p₆ p₇ p₁₀ i x₁).mp ⟨hG, hI⟩
+    exact ⟨rfl, hi.symm ▸ div_pos (sub_pos.mpr h₆) (mul_pos h₈ hpos), hi, hx, hs, hm⟩
 
 /-- At zero glucose velocity, fix real transition and provision coefficients `u₁, u₂, u₃, u₄`
 with `u₂ ≠ 0`, secretion `p₉`, nonzero relaxation rate `p₁₁`, functioning mass `b`, two pools

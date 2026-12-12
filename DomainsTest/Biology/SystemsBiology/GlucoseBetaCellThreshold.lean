@@ -36,6 +36,14 @@ example : ((2 : ℝ) - (1 + 1 * 1) * 1 = 0 ∧ (1 / 4 : ℝ) / 1 * 4 - 1 * 1 = 0
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) 2 1 1 1 4).2
   norm_num
 
+-- An actual positive solution to the three stationary storage equations: total provision
+-- balances secretion, and the second balance determines the reserve pool from the first.
+example : (-(1 + 3 : ℝ) * 2 + 2 * 3 + 1 * 2 * 1 = 0 ∧
+    (1 : ℝ) * 2 - 2 * 3 + 2 * 2 * 1 = 0 ∧ (4 : ℝ) * (1 - 1) = 0) := by
+  apply (storage_balance_iff (u₂ := 2) (p₁₁ := 4) (by norm_num) (by norm_num)
+    1 1 2 3 2 2 3 1 1).2
+  norm_num
+
 -- Specialize C = h = k = 1 in the appendix; this formula is used only at positive glucose.
 private noncomputable def rateDen (f p₉ p₀ g : ℝ) : ℝ :=
   (f * g * (1 + 1 / g) - p₉ * (p₀ + g)) * (1 + g)
