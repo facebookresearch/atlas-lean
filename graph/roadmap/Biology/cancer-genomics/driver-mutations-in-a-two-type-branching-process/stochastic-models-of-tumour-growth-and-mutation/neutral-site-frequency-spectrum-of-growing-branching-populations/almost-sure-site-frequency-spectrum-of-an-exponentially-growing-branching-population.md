@@ -1,18 +1,54 @@
 # Almost-sure limits of the site frequency spectrum at a fixed time and at a fixed size
 
-Let `a > 0` be the rate of the exponential lifetimes, `ν > 0` the mutation rate and `u` an
-offspring law with mean `m = offspringMean u > 1` and finite third moment (`∑_k k³ u_k`
-summable), and let `λ = growthRate a u = a (m - 1)`. Then for `noiseLaw u`-almost every `ω`
-that survives (`Survives a ω`):
+**Model.** Let $(Z(t))_{t\ge0}$ be a continuous-time Galton–Watson process starting from one
+individual. Each individual lives for an exponential time of rate $a>0$ and then has $k$ offspring
+with probability $u_k$. Assume the offspring mean
 
-1. `e^{-λ t} Z(t)` converges to `Y = martingaleLimit a u ω` as `t → ∞`;
-2. for every `j ≥ 1`, `e^{-λ t} S_j(t) → ν Y c_j` as `t → ∞`, where
-   `c_j = ∫_0^∞ e^{-λ s} p_j(s) ds` (`sfsConstant λ (sizeProb a u) j`);
-3. for every `j ≥ 1`, `S_j(τ_N) / N → ν c_j` as `N → ∞`;
-4. `e^{-λ t} M(t) → ν Y c_M` with `c_M = ∫_0^∞ e^{-λ s} (1 - p_0(s)) ds`
-   (`burdenConstant λ (sizeProb a u)`);
-5. `M(τ_N) / N → ν c_M`.
+$$
+m=\sum_{k\ge0}ku_k>1
+$$
+
+and the finite-third-moment condition $\sum_{k\ge0}k^3u_k<\infty$. The population growth rate is
+$\lambda=a(m-1)$. Under the neutral infinite-sites model, mutations occur independently on each
+lineage at rate $\nu>0$.
+
+For a realization $\omega$, let $Z(t)$ be the population size, $S_j(t)$ the number of mutation
+sites carried by exactly $j$ individuals alive at time $t$, and $M(t)=\sum_{j\ge1}S_j(t)$ the total
+number of mutation sites present. Let
+
+$$
+\tau_N=\inf\{t\ge0:Z(t)\ge N\},
+\qquad
+p_j(s)=\mathbb P(Z(s)=j\mid Z(0)=1),
+$$
+
+and let $Y$ be the martingale limit of $e^{-\lambda t}Z(t)$.
+
+**Theorem.** For almost every surviving realization $\omega$:
+
+1. $e^{-\lambda t}Z(t)\to Y$ as $t\to\infty$;
+2. for every $j\ge1$,
+   $$
+   e^{-\lambda t}S_j(t)\longrightarrow \nu Yc_j,
+   \qquad
+   c_j=\int_0^\infty e^{-\lambda s}p_j(s)\,ds;
+   $$
+3. for every $j\ge1$,
+   $$
+   \frac{S_j(\tau_N)}{N}\longrightarrow\nu c_j
+   \qquad\text{as }N\to\infty;
+   $$
+4. writing
+   $$
+   c_M=\int_0^\infty e^{-\lambda s}\bigl(1-p_0(s)\bigr)\,ds,
+   $$
+   one has $e^{-\lambda t}M(t)\to\nu Yc_M$ as $t\to\infty$;
+5. $M(\tau_N)/N\to\nu c_M$ as $N\to\infty$.
 
 ## Sources
 
-- E. B. Gunnarsson, K. Leder and X. Zhang, Stoch. Process. Appl. 182 (2025) 104565, arXiv:2307.03346, Section 2.3 (the limit `Y`), Theorem 1, Eqs. (5) and (7), and Proposition 2, Eqs. (9) and (10).
+- Einar Bjarki Gunnarsson, Kevin Leder and Xuanming Zhang, "Limit theorems for the site frequency
+  spectrum of neutral mutations in an exponentially growing population", *Stochastic Processes
+  and their Applications* 182 (2025), 104565, <https://doi.org/10.1016/j.spa.2025.104565>;
+  numbering as in arXiv:2307.03346: Section 2.3 (the limit $Y$), Theorem 1, Eqs. (5) and (7), and
+  Proposition 2, Eqs. (9) and (10).
