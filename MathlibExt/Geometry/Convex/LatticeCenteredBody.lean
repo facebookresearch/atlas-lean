@@ -6,6 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`ComparatorChallenges/F_EhrhartVolumeInequality.lean`, lines 30–39 (OpenAI, `openai/ten-proofs` at
+`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
+Adapted portions: `interiorLatticePoints` and `IsLatticeCenteredBody` (the five fields of
+`CenteredBody`, with the barycenter re-expressed as a set average `⨍`).
+-/
+
 module
 
 public import Mathlib.Analysis.Convex.Basic

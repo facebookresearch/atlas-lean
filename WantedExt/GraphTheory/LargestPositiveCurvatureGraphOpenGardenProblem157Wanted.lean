@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.LargestPositiveCurvatureGraphOpenGardenProblem1
 /-!
 Source: Open Problem Garden, What is the largest graph of positive curvature? (node 157; M. DeVos
 and B. Mohar), http://www.openproblemgarden.org/op/what_is_the_largest_graph_of_positive_curvature.
-UnsolvedMath record UM-00003328 (`OPG-157`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003328 (`OPG-157`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A graph embedded in the sphere is a finite simple connected graph `G` with a rotation system `ρ` (a
 cyclic order of the darts at each vertex) of Euler characteristic `2`, `|V| - |E| + |F| = 2`; by the

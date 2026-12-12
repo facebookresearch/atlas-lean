@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.EntireAsymptoticPathLengthErdosProblem1115Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1115, https://www.erdosproblems.com/1115 (status
-SOLVED). UnsolvedMath record UM-30007165 (`EP-1115`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007165 (`EP-1115`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only the yes/no question is formalized. `f` is non-constant, since a constant has no path with `f →
 ∞`. Finite order is `log M(r) = O(r^ρ)`. A rectifiable path to `∞`, parametrized by arc length, is a

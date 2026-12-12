@@ -99,9 +99,14 @@ private theorem bernoulli_coprimePart_one : bernoulliDiffDenominatorCoprimePart 
   have h := congrArg (fun xs : List ℕ => xs.headD 0) bernoulliDiffDenominatorCoprimePart_small
   simpa only [List.headD_cons] using h
 
-/-- **Factorization of a Bernoulli polynomial denominator.** For $n \ge 1$, the denominator
-of $B_{n-1}(x)$ is the coprime part $\mathbb{D}_n^\perp$ times the radical of $n$.
-See Kellner (2024), Section 2, equation (14), including $\mathfrak{D}_0 = 1$. -/
+/-- **Factorization of a Bernoulli polynomial denominator.** Let $n \ge 1$, write $s_p(n)$ for
+the sum of the base-$p$ digits of $n$, and let $\mathbb{D}^\perp_n$ be the product of the primes
+$p$ with $p \nmid n$ and $s_p(n) \ge p$. Then the denominator of the Bernoulli polynomial
+$B_{n-1}(x)$ is $\mathbb{D}^\perp_n \cdot \operatorname{rad}(n)$; for $n = 1$ both sides are $1$.
+
+Source: Bernd C. Kellner, *On the Finiteness of Bernoulli Polynomials Whose Derivative Has Only
+Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, Section 2,
+equation (14) and the remark that follows it. -/
 public theorem denom_bernoulli_eq_coprime_mul_radical (n : ℕ) (hn : 1 ≤ n) :
     polynomialDenominator (Polynomial.bernoulli (n - 1)) =
       bernoulliDiffDenominatorCoprimePart n * radical n := by
@@ -114,8 +119,9 @@ public theorem denom_bernoulli_eq_coprime_mul_radical (n : ℕ) (hn : 1 ≤ n) :
       ← bernoulliDiffDenominatorCoprimePart_eq_prod, mul_assoc, prod_dvd_merge,
       prod_dvd_eq_radical n hn]
 
-/-- **Coprimality of the coprime part.** For every natural number $n$, the product
-$\mathbb{D}_n^\perp$ is coprime to $n$. -/
+/-- **Coprimality of the coprime part.** For every natural number $n$, write $s_p(n)$ for the sum
+of the base-$p$ digits of $n$. The product $\mathbb{D}^\perp_n$ of the primes $p$ with $p \nmid n$
+and $s_p(n) \ge p$ is coprime to $n$. -/
 public theorem coprime_bernoulliDiffDenominatorCoprimePart_self (n : ℕ) :
     Nat.Coprime (bernoulliDiffDenominatorCoprimePart n) n := by
   exact Nat.coprime_of_dvd fun _ hp hpd =>

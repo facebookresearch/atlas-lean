@@ -18,6 +18,7 @@ This module gives the sum-free predicate for finite subsets of the natural numbe
 abbreviation of `MetaMathlibExt.IsSumFreeSet` for the underlying set, so `IsSumFree s` is
 `MetaMathlibExt.IsSumFreeSet (s : Set ℕ)` by definition and every result about that predicate
 applies.
+UnsolvedMath record `GREEN-001`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

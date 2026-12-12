@@ -22,6 +22,9 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
   outputting `0` on the coin `3`: they agree outside `{3}`, the lemma applies, and for the event
   `{3}` its bound `1/4` is attained; with the empty bad event the bound fails.
 * Identical experiments: the empty bad event suffices.
+* Two probability mass functions on `Fin 3`, uniform on `{0, 1}` and on `{0, 2}`: they agree
+  outside `{1, 2}`, give that set the same probability `1/2`, and the event `{1}` attains the
+  two-distribution bound.
 -/
 
 @[expose] public section
@@ -132,8 +135,47 @@ example {Ω α : Type*} (μ : PMF Ω) (X : Ω → α) (E : Set α) :
       (μ.toOuterMeasure ∅).toReal :=
   PMF.abs_toReal_toOuterMeasure_map_sub_le_of_eqOn_compl μ (fun _ _ => rfl) E
 
+/-- The distribution giving `0` and `1` in `Fin 3` probability `1/2` each. -/
+noncomputable def unif01 : PMF (Fin 3) :=
+  (PMF.uniformFintype Bool).map fun b => if b then 1 else 0
+
+/-- The distribution giving `0` and `2` in `Fin 3` probability `1/2` each. -/
+noncomputable def unif02 : PMF (Fin 3) :=
+  (PMF.uniformFintype Bool).map fun b => if b then 2 else 0
+
+private theorem eqOn_unif01_unif02 : Set.EqOn unif01 unif02 ({1, 2} : Set (Fin 3))ᶜ := by
+  intro z hz
+  fin_cases z <;> simp_all [unif01, unif02, PMF.map_apply, tsum_fintype]
+
+private theorem toOuterMeasure_unif01_bad : unif01.toOuterMeasure {1, 2} = 1 / 2 := by
+  simp [unif01, PMF.toOuterMeasure_apply_fintype, Set.indicator, Fin.sum_univ_three,
+    PMF.map_apply, tsum_fintype]
+
+/-- The two distributions give `{1, 2}` the same probability, namely `1/2`. -/
+example : unif02.toOuterMeasure {1, 2} = 1 / 2 := by
+  rw [← PMF.toOuterMeasure_eq_of_eqOn_compl eqOn_unif01_unif02]
+  exact toOuterMeasure_unif01_bad
+
+/-- For the event `{1}` the two-distribution bound is attained: the probabilities are `1/2`
+and `0`, and the common bad probability is `1/2`. -/
+example : |(unif01.toOuterMeasure {1}).toReal - (unif02.toOuterMeasure {1}).toReal| ≤
+      (unif01.toOuterMeasure {1, 2}).toReal ∧
+    |(unif01.toOuterMeasure {1}).toReal - (unif02.toOuterMeasure {1}).toReal| = 1 / 2 ∧
+    (unif01.toOuterMeasure {1, 2}).toReal = 1 / 2 := by
+  have h₁ : unif01.toOuterMeasure {1} = 1 / 2 := by
+    simp [unif01, PMF.toOuterMeasure_apply_fintype, Set.indicator, PMF.map_apply, tsum_fintype]
+  have h₂ : unif02.toOuterMeasure {1} = 0 := by
+    simp [unif02, PMF.toOuterMeasure_apply_fintype, Set.indicator, PMF.map_apply, tsum_fintype]
+  refine ⟨PMF.abs_toReal_toOuterMeasure_sub_le_of_eqOn_compl eqOn_unif01_unif02 {1}, ?_, ?_⟩
+  · rw [h₁, h₂]
+    norm_num
+  · rw [toOuterMeasure_unif01_bad]
+    norm_num
+
 #print axioms PMF.toOuterMeasure_le_add_of_sdiff_eq
 #print axioms PMF.abs_toReal_toOuterMeasure_sub_le_of_sdiff_eq
 #print axioms PMF.abs_toReal_toOuterMeasure_map_sub_le_of_eqOn_compl
+#print axioms PMF.toOuterMeasure_eq_of_eqOn_compl
+#print axioms PMF.abs_toReal_toOuterMeasure_sub_le_of_eqOn_compl
 
 end MathlibExtTest.Probability.ProbabilityMassFunction.DifferenceLemma

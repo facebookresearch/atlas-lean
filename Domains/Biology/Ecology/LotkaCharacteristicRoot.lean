@@ -89,7 +89,9 @@ private theorem tilt_antitone (hφ : IsNetMaternity φ) {s t : ℝ} (hst : s ≤
       (Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_right hst (le_of_not_gt ha))))
       (hφ.nonneg a)
 
-private theorem charFun_strictAnti (hφ : IsNetMaternity φ) : StrictAnti (charFun φ) := by
+/-- For a net maternity function `φ`, the characteristic function `charFun φ` is strictly
+decreasing. -/
+theorem charFun_strictAnti (hφ : IsNetMaternity φ) : StrictAnti (charFun φ) := by
   intro s t hst
   have hle := ae_of_all volume (tilt_antitone hφ hst.le)
   apply lt_of_le_of_ne (integral_mono_ae (hφ.integrable_exp t) (hφ.integrable_exp s) hle)
@@ -103,7 +105,8 @@ private theorem charFun_strictAnti (hφ : IsNetMaternity φ) : StrictAnti (charF
     (lt_of_le_of_ne (hφ.nonneg a) (Ne.symm hne))
   exact hlt.ne ha
 
-private theorem continuous_charFun (hφ : IsNetMaternity φ) : Continuous (charFun φ) := by
+/-- For a net maternity function `φ`, the characteristic function `charFun φ` is continuous. -/
+theorem continuous_charFun (hφ : IsNetMaternity φ) : Continuous (charFun φ) := by
   apply continuous_iff_continuousAt.mpr
   intro s
   refine continuousAt_of_dominated (bound := fun a => exp (-((s - 1) * a)) * φ a)
@@ -115,7 +118,8 @@ private theorem continuous_charFun (hφ : IsNetMaternity φ) : Continuous (charF
       exact tilt_antitone hφ ht.le a
   · exact (((continuous_id.mul continuous_const).neg.rexp).mul continuous_const).continuousAt
 
-private theorem tendsto_charFun_atTop (hφ : IsNetMaternity φ) :
+/-- For a net maternity function `φ`, `charFun φ s → 0` as `s → ∞`. -/
+theorem tendsto_charFun_atTop (hφ : IsNetMaternity φ) :
     Tendsto (charFun φ) atTop (𝓝 0) := by
   have h₀ : Integrable φ := by simpa using hφ.integrable_exp 0
   have h := tendsto_integral_filter_of_dominated_convergence (l := atTop)
@@ -137,7 +141,8 @@ private theorem tendsto_charFun_atTop (hφ : IsNetMaternity φ) :
   change Tendsto (fun s : ℝ => ∫ a, exp (-(s * a)) * φ a) atTop (𝓝 0)
   simpa only [integral_zero] using h
 
-private theorem tendsto_charFun_atBot (hφ : IsNetMaternity φ) :
+/-- For a net maternity function `φ`, `charFun φ s → ∞` as `s → -∞`. -/
+theorem tendsto_charFun_atBot (hφ : IsNetMaternity φ) :
     Tendsto (charFun φ) atBot atTop := by
   have hnonneg (a : ℝ) : 0 ≤ a * φ a := by
     by_cases ha : a < 0

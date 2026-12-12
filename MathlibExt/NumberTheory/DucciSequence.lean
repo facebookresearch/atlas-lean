@@ -16,9 +16,11 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Algebra.Polynomial.Expand
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Data.Nat.GCD.BigOperators
+import Mathlib.Data.Nat.Multiplicity
 import Mathlib.Dynamics.PeriodicPts.Lemmas
 import Mathlib.LinearAlgebra.Pi
-import Mathlib.Data.Nat.Multiplicity
 
 /-!
 # Binomial congruences and Ducci sequences
@@ -39,7 +41,10 @@ of `X ^ n - 1` at `X = -1` over the two Chinese remainder factors of `ZMod m`.
 * Mark L. Lewis and Shannon M. Tefft, *The Maximum Length for Ducci Sequences on
   ℤₘⁿ when n Is Even*,
   [INTEGERS 26 (2026), Article A17](https://math.colgate.edu/~integers/aa17/aa17.pdf),
-  Theorem 1(2) (p. 2, proof beginning on p. 11), and Theorem 2 and Lemmas 1–2.
+  Theorem 1(2) (p. 2, proof beginning on p. 11), Theorem 1(4) (p. 2, proof on p. 19),
+  and Theorem 2 and Lemmas 1–2.
+* F. Breuer, *Ducci Sequences over Abelian groups*, Communications in Algebra 27(12) (1999),
+  pp. 5999–6013, Lemma 1, which identifies the basic tuple as a maximizer of the length.
 -/
 
 @[expose] public section
@@ -484,5 +489,144 @@ theorem ducciMaxLength_eq_prime_pow (m n p k n₁ m₁ : ℕ) [NeZero m] [NeZero
   exact le_of_X_add_one_pow_dvd_return hβ ((dvd_mul_right _ _).trans hdvd)
 
 end Length
+
+section PrimePowerFactors
+
+open Function Finset Polynomial
+
+variable {m n : ℕ} [NeZero n]
+
+private theorem ducciMaxLength_spec [NeZero m] :
+    ∃ β, 0 < β ∧ IsPeriodicPt (ducciMap m n) β
+      ((ducciMap m n)^[ducciMaxLength m n] (ducciBasic m n)) := by
+  let f := ducciMap m n
+  let u := ducciBasic m n
+  have h : ∃ a b, 1 ≤ b ∧ f^[a + b] u = f^[a] u := by
+    obtain ⟨a, b, hab, heq⟩ := Finite.exists_ne_map_eq_of_infinite (fun r : ℕ => f^[r] u)
+    rcases lt_or_gt_of_ne hab with hlt | hlt
+    · exact ⟨a, b - a, by omega, by simpa [Nat.add_sub_of_le hlt.le] using heq.symm⟩
+    · exact ⟨b, a - b, by omega, by simpa [Nat.add_sub_of_le hlt.le] using heq⟩
+  obtain ⟨a, b, hb, hr⟩ := h
+  have hne : {a | ∃ b, 1 ≤ b ∧ f^[a + b] u = f^[a] u}.Nonempty := ⟨a, b, hb, hr⟩
+  obtain ⟨β, hβ, hret⟩ := Nat.sInf_mem hne
+  change f^[ducciMaxLength m n + β] u = f^[ducciMaxLength m n] u at hret
+  rw [Nat.add_comm, iterate_add_apply] at hret
+  exact ⟨β, hβ, hret⟩
+
+private theorem ducciMaxLength_pos [NeZero m] (hn : Even n) (hm : 1 < m) :
+    0 < ducciMaxLength m n := by
+  by_contra! h
+  have hz : ducciMaxLength m n = 0 := Nat.eq_zero_of_le_zero h
+  obtain ⟨β, hβ, hp⟩ := ducciMaxLength_spec (m := m) (n := n)
+  rw [hz, iterate_zero_apply] at hp
+  obtain ⟨y, hy⟩ := periodicPts_subset_range (mem_periodicPts.mpr ⟨β, hβ, hp⟩)
+  have hs := (ducci_pred_iff m n hn _).mp
+    ⟨y, fun i => (ducciMap_apply m n y i).symm.trans (congrFun hy i)⟩
+  let j : Fin n := ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.zero_lt_one⟩
+  rw [Finset.sum_eq_single j] at hs
+  · have : Nontrivial (ZMod m) := ZMod.nontrivial_iff.mpr hm.ne'
+    have hunit : IsUnit ((-1 : ZMod m) ^ j.val) := isUnit_one.neg.pow _
+    exact hunit.ne_zero (by simpa only [ducciBasic_apply, j, ite_eq_left, mul_one] using hs)
+  · intro i _ hi
+    rw [ducciBasic_apply, ite_eq_right (fun he => hi (Fin.ext he)), mul_zero]
+  · simp
+
+-- Repeatedly apply the existing two-factor Chinese remainder criterion.
+private theorem ducci_iterate_eq_prod_mul_iff {ι : Type*} (s : Finset ι) (q : ι → ℕ)
+    (d : ℕ) (hq : Pairwise fun i j => (q i).Coprime (q j))
+    (hd : ∀ i, (q i).Coprime d) {a b : ℕ} :
+    (ducciMap ((∏ i ∈ s, q i) * d) n)^[a] (ducciBasic ((∏ i ∈ s, q i) * d) n) =
+        (ducciMap ((∏ i ∈ s, q i) * d) n)^[b] (ducciBasic ((∏ i ∈ s, q i) * d) n) ↔
+      (∀ i ∈ s, (ducciMap (q i) n)^[a] (ducciBasic (q i) n) =
+        (ducciMap (q i) n)^[b] (ducciBasic (q i) n)) ∧
+      (ducciMap d n)^[a] (ducciBasic d n) = (ducciMap d n)^[b] (ducciBasic d n) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    rw [Finset.prod_empty, Nat.one_mul]
+    simp
+  | insert i s hi ih =>
+    have hc : (q i).Coprime ((∏ j ∈ s, q j) * d) :=
+      (Nat.coprime_prod_right_iff.mpr fun j hj =>
+        hq (show i ≠ j from fun e => hi (e.symm ▸ hj))).mul_right (hd i)
+    rw [Finset.prod_insert hi, Nat.mul_assoc, ducci_iterate_eq_mul_iff hc, ih]
+    simp only [Finset.forall_mem_insert, and_assoc]
+
+/-- **Theorem 1 (4)**: for even `n = ∏ p_i^{k_i} n₁` and
+`m = ∏ p_i^{l_i} m₁` with primes `p_1 < ⋯ < p_t`
+(`t ≥ 1`), `k_i, l_i ≥ 1`, `gcd(n₁, m₁) = 1` and
+`p_i ∤ n₁, m₁`, `L_m(n) = max_i L_{p_i^{l_i}}(n)`.
+
+Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
+Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
+INTEGERS 26 (2026), Article A17, Theorem 1, part 4 (`integers-2026-A17-thm-1`). The
+exponents are taken positive as in parts 2 and 3; `t ≥ 1`
+is needed for the maximum (for `t = 0` and `m ≥ 2`, part 1
+gives `L_m(n) = 1`; for `m = 1` the length is `0`). -/
+theorem ducciMaxLength_eq_sup (m n t n₁ m₁ : ℕ) [NeZero m] [NeZero n] (hn : Even n)
+    (ht : 1 ≤ t) (p k l : Fin t → ℕ) (hp : ∀ i, (p i).Prime) (hmono : StrictMono p)
+    (hk : ∀ i, 1 ≤ k i) (hl : ∀ i, 1 ≤ l i)
+    (hn₁ : n = (∏ i, p i ^ k i) * n₁) (hm₁ : m = (∏ i, p i ^ l i) * m₁)
+    (hcop : Nat.Coprime n₁ m₁) (hpn : ∀ i, ¬ p i ∣ n₁) (hpm : ∀ i, ¬ p i ∣ m₁) :
+    ducciMaxLength m n = Finset.univ.sup fun i =>
+      haveI : NeZero (p i ^ l i) := ⟨pow_ne_zero _ (hp i).ne_zero⟩
+      ducciMaxLength (p i ^ l i) n := by
+  -- These hypotheses specify the source's factorization of n; the argument only needs
+  -- that the remaining modulus m₁ is coprime to n.
+  have _ := hk
+  have _ := hpn
+  let q (i : Fin t) := p i ^ l i
+  let (i : Fin t) : NeZero (q i) := ⟨pow_ne_zero _ (hp i).ne_zero⟩
+  let len (i : Fin t) := ducciMaxLength (q i) n
+  let S := Finset.univ.sup len
+  have : NeZero m₁ := ⟨fun h => NeZero.ne m (by simp [hm₁, h])⟩
+  have hq : Pairwise fun i j => (q i).Coprime (q j) := fun i j hij =>
+    Nat.coprime_pow_primes _ _ (hp i) (hp j) (hmono.injective.ne hij)
+  have hpm' (i : Fin t) : (p i).Coprime m₁ := (hp i).coprime_iff_not_dvd.mpr (hpm i)
+  have hd : ∀ i, (q i).Coprime m₁ := fun i => (hpm' i).pow_left _
+  have hc : n.Coprime m₁ := by
+    rw [hn₁]
+    exact (Nat.coprime_fintype_prod_left_iff.mpr fun i => (hpm' i).pow_left _).mul_left hcop
+  have hsplit {a b : ℕ} :
+      (ducciMap m n)^[a] (ducciBasic m n) = (ducciMap m n)^[b] (ducciBasic m n) ↔
+        (∀ i, (ducciMap (q i) n)^[a] (ducciBasic (q i) n) =
+          (ducciMap (q i) n)^[b] (ducciBasic (q i) n)) ∧
+        (ducciMap m₁ n)^[a] (ducciBasic m₁ n) = (ducciMap m₁ n)^[b] (ducciBasic m₁ n) := by
+    rw [hm₁]
+    simpa only [Finset.mem_univ, true_implies, q] using
+      (ducci_iterate_eq_prod_mul_iff (n := n) Finset.univ q m₁ hq hd (a := a) (b := b))
+  have hle (i : Fin t) : len i ≤ S := Finset.le_sup (Finset.mem_univ i)
+  change ducciMaxLength m n = S
+  apply le_antisymm
+  · -- All prime-power coordinates, and the coprime coordinate, return at time S.
+    let i₀ : Fin t := ⟨0, ht⟩
+    have hS : 1 ≤ S := (ducciMaxLength_pos hn
+      ((hp i₀).one_lt.trans_le (Nat.le_self_pow (Nat.ne_of_gt (hl i₀)) (p i₀)))).trans_le (hle i₀)
+    obtain ⟨B, hB, hBu⟩ := factor_X_pow_sub_one n (hn.neg_one_pow : (-1 : ZMod m₁) ^ n = 1)
+      ((ZMod.isUnit_iff_coprime n m₁).mpr hc)
+    obtain ⟨b, hb, hper⟩ := ducci_period_of_factor (e := 1)
+      (by simpa only [pow_one] using hB) hBu
+    choose β hβ hperiod using fun i : Fin t => ducciMaxLength_spec (m := q i) (n := n)
+    let P := ∏ i, β i
+    have hP : 0 < P := Finset.prod_pos fun i _ => hβ i
+    refine ducciMaxLength_le (Nat.mul_pos hP hb) (hsplit.mpr ⟨?_, ?_⟩)
+    · intro i
+      have hi := (hperiod i).apply_iterate (S - len i)
+      rw [← iterate_add_apply, Nat.sub_add_cancel (hle i)] at hi
+      have hdiv : β i ∣ P * b := dvd_mul_of_dvd_left
+        (Finset.dvd_prod_of_mem β (Finset.mem_univ i)) b
+      rw [Nat.add_comm S, iterate_add_apply]
+      exact hi.trans_dvd hdiv
+    · have h := hper.apply_iterate (S - 1)
+      rw [← iterate_add_apply, Nat.sub_add_cancel hS] at h
+      rw [Nat.add_comm S, iterate_add_apply]
+      exact h.const_mul P
+  · -- A return modulo m is a return in each prime-power coordinate.
+    obtain ⟨β, hβ, hret⟩ := ducciMaxLength_spec (m := m) (n := n)
+    refine Finset.sup_le_iff.mpr fun i _ => ducciMaxLength_le hβ ((hsplit.mp ?_).1 i)
+    rw [Nat.add_comm (ducciMaxLength m n), iterate_add_apply]
+    exact hret
+
+end PrimePowerFactors
 
 end MathlibExt.NumberTheory.DucciWanted

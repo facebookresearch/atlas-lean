@@ -33,6 +33,8 @@ module
 public import Mathlib.Computability.RE
 public import Mathlib.GroupTheory.FreeGroup.Reduce
 
+import Mathlib.Basic.Finite.Prod
+
 /-!
 # Solvable word problem for a group presentation
 
@@ -51,6 +53,9 @@ The maximal reduction of words on `Fin n` is primitive recursive in the standard
 
 namespace MathlibExt.GroupTheory.WordProblemSolvableShared
 
+/-- A signed word on `n` generators, with `true` for a generator and `false` for its inverse. -/
+abbrev Word (n : ℕ) := List (Fin n × Bool)
+
 /-- **Solvable word problem.** Let $G$ be a group, $n$ a natural number and $\varphi$ a
 homomorphism from the free group on $n$ generators to $G$. The word problem is solvable for
 $\varphi$ when the predicate on words $w$ (finite lists of letters, each a generator together
@@ -63,6 +68,35 @@ def WordProblemSolvable {G : Type*} [Group G] {n : ℕ}
     (φ : FreeGroup (Fin n) →* G) : Prop :=
   ComputablePred (fun w : List (Fin n × Bool) => φ (FreeGroup.mk w) = 1)
 
+/-- A signed word evaluated by `φ` can be translated computably to a word with the same value
+under a surjective evaluation `ψ`. Only the target alphabet needs to generate the group: choose
+one representative of each source generator and substitute its reversed inverse for a negative
+letter. -/
+theorem exists_computable_word_translation {G : Type*} [Group G] {m n : ℕ}
+    (φ : FreeGroup (Fin m) →* G) {ψ : FreeGroup (Fin n) →* G}
+    (hψ : Function.Surjective ψ) :
+    ∃ f : Word m → Word n, Computable f ∧ ∀ w, ψ (FreeGroup.mk (f w)) = φ (FreeGroup.mk w) := by
+  classical
+  have repr (i : Fin m) : ∃ w : Word n, ψ (FreeGroup.mk w) = φ (FreeGroup.of i) := by
+    obtain ⟨v, hv⟩ := hψ (φ (FreeGroup.of i))
+    exact ⟨v.toWord, by rw [FreeGroup.mk_toWord, hv]⟩
+  choose images himages using repr
+  let letter (a : Fin m × Bool) : Word n :=
+    if a.2 then images a.1 else FreeGroup.invRev (images a.1)
+  refine ⟨List.flatMap letter, (Primrec.list_flatMap Primrec.id
+    ((Primrec.dom_finite letter).comp₂ Primrec₂.right)).to_comp, ?_⟩
+  have he (a : Fin m × Bool) : ψ (FreeGroup.mk (letter a)) = φ (FreeGroup.mk [a]) := by
+    obtain ⟨i, b⟩ := a
+    cases b
+    · simp [letter, ← FreeGroup.inv_mk, FreeGroup.mk_eq_inv_of, himages]
+    · simp [letter, FreeGroup.mk_eq_of, himages]
+  intro w
+  induction w with
+  | nil => simp [← FreeGroup.one_eq_mk]
+  | cons a w ih =>
+    change ψ (FreeGroup.mk (letter a ++ w.flatMap letter)) = φ (FreeGroup.mk ([a] ++ w))
+    rw [← FreeGroup.mul_mk, ← FreeGroup.mul_mk, map_mul, map_mul, he, ih]
+
 end MathlibExt.GroupTheory.WordProblemSolvableShared
 
 end
@@ -70,8 +104,7 @@ end
 namespace MetaMathlibExt
 
 open FreeGroup
-
-private abbrev Word (n : ℕ) := List (Fin n × Bool)
+open MathlibExt.GroupTheory.WordProblemSolvableShared (Word)
 
 /-- **Primitive recursiveness of free-group word reduction.** For every natural number `n`,
 the maximal reduction of a finite list of generators from `Fin n` paired with Boolean signs

@@ -25,7 +25,7 @@ namespace MathlibExt.ModelTheory.DefinableEndomorphismOrderedAbelianKourovka18Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.16 (O. V. Belegradek). UnsolvedMath
-record UM-00701445 (`KOU-18.16`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701445 (`KOU-18.16`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Definable means definable with parameters in the pure language of ordered abelian groups, as in the
 resolving paper; the language here has `0`, `-`, `+` and `≤`. Since ordered abelian groups are

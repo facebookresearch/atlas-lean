@@ -24,13 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Sum
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.GraphColoringTwoKTwoNetFreeDefs
 
 @[expose] public section
 
@@ -70,28 +64,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `2K₂`: two disjoint edges. -/
-abbrev twoKTwo : SimpleGraph (Fin 2 ⊕ Fin 2) :=
-  SimpleGraph.pathGraph 2 ⊕g SimpleGraph.pathGraph 2
-
-/-- The net: the triangle `0, 1, 2` with the pendant vertices `3, 4, 5` attached to `0, 1, 2`. -/
-def net : SimpleGraph (Fin 6) :=
-  Cslib.Complexity.Karp.edgeGraph 6 [(0, 1), (1, 2), (0, 2), (0, 3), (1, 4), (2, 5)]
-
-/-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance with
-`0 < K ≤ |V|` whose graph has no induced `2K₂` and no induced net. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ (0 < i.2.2 ∧ i.2.2 ≤ i.1) ∧ ¬ twoKTwo.IsIndContained (Graph i) ∧
-    ¬ net.IsIndContained (Graph i)
-
-open Classical in
-/-- GRAPH K-COLORABILITY ON (2K₂, NET)-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def graphColoringTwoKTwoNetFreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **GRAPH K-COLORABILITY ON (2K₂, NET)-FREE GRAPHS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

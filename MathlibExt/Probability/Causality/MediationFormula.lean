@@ -45,11 +45,10 @@ mean and observed mediator probability.
 
 @[expose] public section
 
--- Keep the original declaration names: they are the targets of the existing article links.
+-- The definitions keep their original names: they are the targets of the existing article links.
 namespace WantedExt.Probability.Statistics.MediationFormulaWanted
 
 open MeasureTheory ProbabilityTheory
-open MathlibExt.Probability.Causality (integral_cond_eq_inv_mul integral_eq_sum_preimage)
 
 variable {Ω 𝒳 ℳ 𝒵 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
   [Fintype ℳ] [MeasurableSpace ℳ] [Fintype 𝒵] [MeasurableSpace 𝒵]
@@ -80,6 +79,15 @@ noncomputable def condProbMediator (μ : Measure Ω) (X : Ω → 𝒳) (Mpot : �
     (Z : Ω → 𝒵) (m : ℳ) (x : 𝒳) (z : 𝒵) : ℝ :=
   μ.real (observedMediator X Mpot ⁻¹' {m} ∩ X ⁻¹' {x} ∩ Z ⁻¹' {z}) /
     μ.real (X ⁻¹' {x} ∩ Z ⁻¹' {z})
+
+end WantedExt.Probability.Statistics.MediationFormulaWanted
+
+namespace MathlibExt.Probability.Causality
+
+open MeasureTheory ProbabilityTheory WantedExt.Probability.Statistics.MediationFormulaWanted
+
+variable {Ω 𝒳 ℳ 𝒵 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
+  [Fintype ℳ] [MeasurableSpace ℳ] [Fintype 𝒵] [MeasurableSpace 𝒵]
 
 private theorem setIntegral_preimage_eq_mul {α : Type*} [MeasurableSpace α]
     [MeasurableSingletonClass α] {ν : Measure Ω} {f : Ω → ℝ} {V : Ω → α}
@@ -266,4 +274,4 @@ theorem mediation_formula [MeasurableSingletonClass 𝒳] [MeasurableSingletonCl
     refine Finset.sum_congr rfl fun m _ => ?_
     ring
 
-end WantedExt.Probability.Statistics.MediationFormulaWanted
+end MathlibExt.Probability.Causality

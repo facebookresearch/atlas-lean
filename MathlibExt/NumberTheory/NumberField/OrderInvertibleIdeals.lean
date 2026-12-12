@@ -188,22 +188,14 @@ omit [NumberField K] in
 private theorem spanSingleton_mul_le_iff [IsFractionRing O K] {b : Ideal O} {x : K} :
     FractionalIdeal.spanSingleton O⁰ x * (b : FractionalIdeal O⁰ K) ≤ b ↔
       ∀ y ∈ b, ∃ z ∈ b, (z : K) = x * y := by
+  rw [FractionalIdeal.spanSingleton_mul_le_iff]
   constructor
   · intro h y hy
-    have hmem := h (FractionalIdeal.mul_mem_mul (FractionalIdeal.mem_spanSingleton_self _ x)
-      ((FractionalIdeal.mem_coeIdeal _).mpr ⟨y, hy, rfl⟩))
-    obtain ⟨z, hz, hzx⟩ := (FractionalIdeal.mem_coeIdeal _).mp hmem
-    exact ⟨z, hz, hzx⟩
-  · intro h
-    rw [FractionalIdeal.mul_le]
-    intro i hi j hj
-    obtain ⟨a, rfl⟩ := (FractionalIdeal.mem_spanSingleton _).mp hi
-    obtain ⟨y, hy, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).mp hj
-    obtain ⟨z, hz, hzx⟩ := h y hy
-    refine (FractionalIdeal.mem_coeIdeal _).mpr ⟨a * z, b.mul_mem_left a hz, ?_⟩
-    change ((a * z : O) : K) = a • x * (y : K)
-    rw [Subalgebra.coe_mul, hzx, Algebra.smul_def, mul_assoc]
-    rfl
+    exact (FractionalIdeal.mem_coeIdeal _).mp
+      (h (y : K) ((FractionalIdeal.mem_coeIdeal _).mpr ⟨y, hy, rfl⟩))
+  · intro h _ hyb
+    obtain ⟨y, hy, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).mp hyb
+    exact (FractionalIdeal.mem_coeIdeal _).mpr (h y hy)
 
 /-- **Invertibility of a prime ideal of an order.** Let $K$ be a number field, $O$ an order in
 $K$ (`NumberField.IsOrder`), and $\mathfrak{p}$ a nonzero prime ideal of $O$. Then $\mathfrak{p}$
@@ -244,14 +236,9 @@ theorem isUnit_coeIdeal_iff_setOf_mul_mem_eq (hO : NumberField.IsOrder K O) {p :
     have hmax : p.IsMaximal := hO.isMaximal_of_isPrime hp0
     obtain ⟨y, hyO, hy⟩ := hO.exists_notMem_mul_mem hp0 hp.ne_top
     have hyp : FractionalIdeal.spanSingleton O⁰ y * (p : FractionalIdeal O⁰ K) ≤ 1 := by
-      rw [FractionalIdeal.mul_le]
-      intro i hi j hj
-      obtain ⟨a, rfl⟩ := (FractionalIdeal.mem_spanSingleton _).mp hi
-      obtain ⟨z, hz, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).mp hj
-      refine (FractionalIdeal.mem_one_iff _).mpr ⟨a * ⟨_, hy z hz⟩, ?_⟩
-      change ((a : K) * (y * (z : K))) = a • y * (z : K)
-      rw [Algebra.smul_def, mul_assoc]
-      rfl
+      refine FractionalIdeal.spanSingleton_mul_le_iff.mpr fun _ hzp => ?_
+      obtain ⟨z, hz, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).mp hzp
+      exact (FractionalIdeal.mem_one_iff _).mpr ⟨⟨_, hy z hz⟩, rfl⟩
     have hF : (1 + FractionalIdeal.spanSingleton O⁰ y) * (p : FractionalIdeal O⁰ K) =
         (p : FractionalIdeal O⁰ K) ⊔ FractionalIdeal.spanSingleton O⁰ y * p := by
       rw [add_mul, one_mul, FractionalIdeal.sup_eq_add]

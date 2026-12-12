@@ -114,6 +114,17 @@ theorem stochQValue_sub_stochQValue_eq [DecidableEq A] (hr : M.reward = M'.rewar
   simp_rw [hC, hD, Finset.sum_sub_distrib]
   ring
 
+/-- The `ℓ¹`–`ℓ^∞` bound for a finite sum: if `∑ i, |w i| ≤ c`, and `|v i| ≤ B` for all `i` with
+`0 ≤ B`, then `|∑ i, w i * v i| ≤ c * B`. -/
+private theorem abs_sum_mul_le_of_sum_abs_le {ι : Type*} [Fintype ι] (w v : ι → ℝ) {B c : ℝ}
+    (hB0 : 0 ≤ B) (hB : ∀ i, |v i| ≤ B) (hc : ∑ i, |w i| ≤ c) : |∑ i, w i * v i| ≤ c * B :=
+  calc |∑ i, w i * v i| ≤ ∑ i, |w i * v i| := Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ i, |w i| * |v i| := by simp only [abs_mul]
+    _ ≤ ∑ i, |w i| * B :=
+        Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hB i) (abs_nonneg _)
+    _ = (∑ i, |w i|) * B := by rw [Finset.sum_mul]
+    _ ≤ c * B := mul_le_mul_of_nonneg_right hc hB0
+
 /-- **Model accuracy gives action-value accuracy** (AJKS Lemmas 2.2 and 2.3, as in the proof of
 Proposition 2.1): if `M` and `M'` have the same rewards, all in `[0, 1]`, and
 `∑ s', |P(s, a, s') - P'(s, a, s')| ≤ ε` for all `s, a`, then for every stationary stochastic
@@ -161,55 +172,23 @@ theorem abs_stochQValue_sub_stochQValue_le (hr : M.reward = M'.reward)
     simp_rw [hfg]
     rw [Finset.sum_sub_distrib]
   rw [hdecomp]
-  have htri : |∑ s', M.prob s a s' * (stochValue M γ hM hγ0 hγ1 π s' -
-      stochValue M' γ hM' hγ0 hγ1 π s') +
-      ∑ s', (M.prob s a s' - M'.prob s a s') *
-        stochValue M' γ hM' hγ0 hγ1 π s'| ≤
-      (∑ s', |M.prob s a s' * (stochValue M γ hM hγ0 hγ1 π s' -
-        stochValue M' γ hM' hγ0 hγ1 π s')|) +
-        (∑ s', |(M.prob s a s' - M'.prob s a s') *
-          stochValue M' γ hM' hγ0 hγ1 π s'|) :=
-    le_trans (abs_add_le _ _)
-      (add_le_add (Finset.abs_sum_le_sum_abs _ _)
-        (Finset.abs_sum_le_sum_abs _ _))
-  have hsum1 : ∑ s', |M.prob s a s' * (stochValue M γ hM hγ0 hγ1 π s' -
+  have hsum1 : |∑ s', M.prob s a s' * (stochValue M γ hM hγ0 hγ1 π s' -
       stochValue M' γ hM' hγ0 hγ1 π s')| ≤ γ * ε / (1 - γ) ^ 2 := by
-    calc ∑ s', |M.prob s a s' * (stochValue M γ hM hγ0 hγ1 π s' -
-          stochValue M' γ hM' hγ0 hγ1 π s')|
-        = ∑ s', M.prob s a s' * |stochValue M γ hM hγ0 hγ1 π s' -
-            stochValue M' γ hM' hγ0 hγ1 π s'| := by
-          apply Finset.sum_congr rfl
-          intro s' _
-          rw [abs_mul, abs_of_nonneg (hM.1 s a s')]
-      _ ≤ ∑ s', M.prob s a s' * (γ * ε / (1 - γ) ^ 2) := by
-          apply Finset.sum_le_sum
-          intro s' _
-          exact mul_le_mul_of_nonneg_left (hV s') (hM.1 s a s')
-      _ = γ * ε / (1 - γ) ^ 2 := by
-          rw [← Finset.sum_mul, hM.2 s a, one_mul]
-  have hsum2 : ∑ s', |(M.prob s a s' - M'.prob s a s') *
-      stochValue M' γ hM' hγ0 hγ1 π s'| ≤ ε * (1 / (1 - γ)) := by
-    calc ∑ s', |(M.prob s a s' - M'.prob s a s') *
-          stochValue M' γ hM' hγ0 hγ1 π s'|
-        = ∑ s', |M.prob s a s' - M'.prob s a s'| *
-            |stochValue M' γ hM' hγ0 hγ1 π s'| := by
-          apply Finset.sum_congr rfl
-          intro s' _
-          rw [abs_mul]
-      _ ≤ ∑ s', |M.prob s a s' - M'.prob s a s'| * (1 / (1 - γ)) := by
-          apply Finset.sum_le_sum
-          intro s' _
-          exact mul_le_mul_of_nonneg_left (hV' s') (abs_nonneg _)
-      _ = (∑ s', |M.prob s a s' - M'.prob s a s'|) * (1 / (1 - γ)) := by
-          rw [Finset.sum_mul]
-      _ ≤ ε * (1 / (1 - γ)) :=
-          mul_le_mul_of_nonneg_right (hε s a) hC
+    have hP : ∑ s', |M.prob s a s'| ≤ 1 := by
+      rw [Finset.sum_congr rfl fun s' _ => abs_of_nonneg (hM.1 s a s'), hM.2 s a]
+    simpa only [one_mul] using abs_sum_mul_le_of_sum_abs_le (fun s' => M.prob s a s')
+      (fun s' => stochValue M γ hM hγ0 hγ1 π s' - stochValue M' γ hM' hγ0 hγ1 π s')
+      ((abs_nonneg _).trans (hV s)) hV hP
+  have hsum2 : |∑ s', (M.prob s a s' - M'.prob s a s') *
+      stochValue M' γ hM' hγ0 hγ1 π s'| ≤ ε * (1 / (1 - γ)) :=
+    abs_sum_mul_le_of_sum_abs_le (fun s' => M.prob s a s' - M'.prob s a s')
+      (fun s' => stochValue M' γ hM' hγ0 hγ1 π s') hC hV' (hε s a)
   have hXY : |∑ s', M.prob s a s' * (stochValue M γ hM hγ0 hγ1 π s' -
       stochValue M' γ hM' hγ0 hγ1 π s') +
       ∑ s', (M.prob s a s' - M'.prob s a s') *
         stochValue M' γ hM' hγ0 hγ1 π s'| ≤
       γ * ε / (1 - γ) ^ 2 + ε * (1 / (1 - γ)) :=
-    le_trans htri (add_le_add hsum1 hsum2)
+    le_trans (abs_add_le _ _) (add_le_add hsum1 hsum2)
   calc γ * |∑ s', M.prob s a s' * (stochValue M γ hM hγ0 hγ1 π s' -
         stochValue M' γ hM' hγ0 hγ1 π s') +
         ∑ s', (M.prob s a s' - M'.prob s a s') *
