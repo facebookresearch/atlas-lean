@@ -30,7 +30,7 @@ Let $H$ be an $N \times N$ real symmetric ($\beta = 1$) or complex Hermitian ($\
 
 - [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md)
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](isotropic-eigenvector-delocalization.md)
-- [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-maximum-principle-and-finite-speed-propagation.md)
+- [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-relaxation-statement.md)
 - [Asymptotic Gaussianity of eigenvector entries of generalized Wigner matrices](asymptotic-gaussianity-of-wigner-eigenvectors.md)
 
 ## Expansion
