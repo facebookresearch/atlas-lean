@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -161,6 +161,11 @@ private theorem rem_lt (d a : ℕ) : rem d a < (top d a).choose d := by
   rw [Nat.choose_succ_succ'] at h
   unfold rem; have := choose_top_le d a; omega
 
+/-- The remainder `rem (d + 1) a` is less than `C((top (d + 1) a - 1) + 1, d + 1)`. -/
+private theorem rem_lt_choose_pred (d a : ℕ) :
+    rem (d + 1) a < (top (d + 1) a - 1 + 1).choose (d + 1) := by
+  rw [Nat.sub_add_cancel (by have := d_le_top (d + 1) a; omega)]; exact rem_lt (d + 1) a
+
 private theorem macaulayPow_lt_choose : ∀ (d m r : ℕ), r < m.choose d →
     macaulayPow d r < (m + 1).choose (d + 1)
   | 0, m, r, _ => by simp [macaulayPow]
@@ -274,9 +279,8 @@ private theorem low_lt_choose : ∀ (d m r : ℕ), r < (m + 1).choose (d + 1) �
           zero_add]
         exact Nat.choose_pos (by omega)
       · have hT' : d + 1 < top (d + 1) r := d_lt_top_of_pos _ _ hr
-        have hRlt : rem (d + 1) r < (top (d + 1) r - 1 + 1).choose (d + 1) := by
-          rw [Nat.sub_add_cancel (by omega)]; exact rem_lt (d + 1) r
-        have ih := low_lt_choose d (top (d + 1) r - 1) (rem (d + 1) r) hRlt (by omega)
+        have ih := low_lt_choose d (top (d + 1) r - 1) (rem (d + 1) r)
+          (rem_lt_choose_pred d r) (by omega)
         have h1 : (top (d + 1) r - 1).choose (d + 2) + (top (d + 1) r - 1).choose (d + 1) =
             (top (d + 1) r).choose (d + 2) := choose_pred_add (top (d + 1) r) (d + 1) (by omega)
         have h2 : (top (d + 1) r).choose (d + 2) ≤ m.choose (d + 2) := Nat.choose_le_choose _ hT
@@ -312,9 +316,7 @@ private theorem macaulayPow_low_add : ∀ (d a : ℕ),
             Nat.choose_self]
           rw [hT2, Nat.choose_self] at hRa
           omega
-        · have hlow : low (d + 1) R < (T - 1).choose (d + 1) :=
-            low_lt_choose d (T - 1) R (by rw [Nat.sub_add_cancel (by omega)]; exact hRlt)
-              (by omega)
+        · have hlow := low_lt_choose d (T - 1) R (rem_lt_choose_pred d a) (by omega)
           have hpasc : (T - 1).choose (d + 2) + (T - 1).choose (d + 1) = T.choose (d + 2) :=
             choose_pred_add T (d + 1) (by omega)
           have hpasc' : T.choose (d + 3) + T.choose (d + 2) = (T + 1).choose (d + 3) := by
@@ -345,9 +347,7 @@ private theorem le_choose_add_low :
         Nat.lt_succ_iff.1 (top_lt_of_lt_choose (d + 1) r (m + 1) h)
       have hT1 : 1 ≤ top (d + 1) r := by have := d_le_top (d + 1) r; omega
       have hRa : rem (d + 1) r + (top (d + 1) r).choose (d + 2) = r := rem_add_choose (d + 1) r
-      have hRlt : rem (d + 1) r < (top (d + 1) r - 1 + 1).choose (d + 1) := by
-        rw [Nat.sub_add_cancel hT1]; exact rem_lt (d + 1) r
-      have ih := le_choose_add_low d (top (d + 1) r - 1) (rem (d + 1) r) hRlt
+      have ih := le_choose_add_low d (top (d + 1) r - 1) (rem (d + 1) r) (rem_lt_choose_pred d r)
       have h1 : (top (d + 1) r - 1).choose (d + 2) + (top (d + 1) r - 1).choose (d + 1) =
           (top (d + 1) r).choose (d + 2) := choose_pred_add (top (d + 1) r) (d + 1) hT1
       have h2 := choose_pred_add (top (d + 1) r) d hT1
@@ -363,7 +363,6 @@ private theorem le_add_low : ∀ (d a s : ℕ), a ≤ macaulayPow d s → a ≤ 
       set R := rem (d + 1) a with hR
       have hTd : d + 1 < T := d_lt_top_of_pos _ _ ha
       have hRa : R + T.choose (d + 2) = a := rem_add_choose (d + 1) a
-      have hRlt : R < T.choose (d + 1) := rem_lt (d + 1) a
       set T' := top d s with hT'
       have hs : rem d s + T'.choose (d + 1) = s := rem_add_choose d s
       have hlt : macaulayPow (d + 1) s < (T' + 1 + 1).choose (d + 1 + 1) :=
@@ -376,8 +375,7 @@ private theorem le_add_low : ∀ (d a s : ℕ), a ≤ macaulayPow d s → a ≤ 
         choose_pred_add T (d + 1) (by omega)
       rcases (show T ≤ T' ∨ T = T' + 1 by omega) with hle | heq
       · have h1 : T.choose (d + 1) ≤ T'.choose (d + 1) := Nat.choose_le_choose _ hle
-        have h2 : R ≤ (T - 1).choose d + low (d + 1) R :=
-          le_choose_add_low d (T - 1) R (by rw [Nat.sub_add_cancel (by omega)]; exact hRlt)
+        have h2 := le_choose_add_low d (T - 1) R (rem_lt_choose_pred d a)
         have h3 := choose_pred_add T d (by omega)
         omega
       · have hμ : macaulayPow (d + 1) s = (T' + 1).choose (d + 2) + macaulayPow d (rem d s) :=

@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-16.20`
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `KOU-16.20`),
+CC BY 4.0.
 # Modular non-distributive lattices of dominions in quasivarieties
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 16.20 (A. I. Budkin).

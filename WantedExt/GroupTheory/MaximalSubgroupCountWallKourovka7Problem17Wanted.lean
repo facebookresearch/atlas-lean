@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.MaximalSubgroupCountWallKourovka7Problem17Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.17 (R.
-Griess). UnsolvedMath record UM-00700418 (`KOU-7.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Griess). UnsolvedMath record UM-00700418 (`KOU-7.17`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Maximal subgroups are the coatoms of the subgroup lattice (`IsCoatom`); the trivial group has none,
 so the bound `|G| - 1` in natural-number subtraction is the same as "fewer than `|G|`" (G. E. Wall's
