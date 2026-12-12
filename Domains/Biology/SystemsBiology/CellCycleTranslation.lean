@@ -401,7 +401,9 @@ private noncomputable def i₁ (g t : ℝ) := (t-d₁ g t)/g
 private noncomputable def i₂ (g t : ℝ) := (i₁ g t-d₂ g t)/g
 
 private theorem dsurv (g t : ℝ) : HasDerivAt (surv g) (-g*surv g t) t := by
-  convert (((hasDerivAt_id t).const_mul g).neg.exp) using 1 <;> simp [surv] <;> ring
+  change HasDerivAt (fun u : ℝ => exp (-(g*u))) _ t
+  refine (((hasDerivAt_id t).const_mul g).neg.exp).congr_deriv ?_
+  simp only [Pi.neg_apply, id_eq, surv]; ring
 
 private theorem dd₁ {g : ℝ} (hg : g ≠ 0) (t : ℝ) : HasDerivAt (d₁ g) (surv g t) t := by
   refine (((dsurv g t).const_sub 1).div_const g).congr_deriv ?_; field_simp
@@ -466,5 +468,85 @@ private theorem integral_packet_raw {g : ℝ} (hg : g ≠ 0) (k a b t : ℝ) :
   rw [packet_raw_eq hg, Sraw]
   exact (((dd₁ hg r).const_mul (a^2)).add ((dd₂ hg r).const_mul _)).add
     ((((di₁ hg r).const_mul k).add ((di₂ hg r).const_mul _)).const_mul (b^2))
+
+private noncomputable def mx (g L x t : ℝ) := x*surv g t + L*d₁ g t
+private noncomputable def py (g L k x y t : ℝ) := y + k*(x*d₁ g t + L*i₁ g t)
+private noncomputable def cp (g L k x C t : ℝ) := C*surv g t + k*(x*t*surv g t + L*d₂ g t)
+private noncomputable def vp (g L k x C V t : ℝ) := V + 2*k*d₁ g t*C +
+  k*(x*d₁ g t + L*i₁ g t) + 2*k^2*(x*d₂ g t + L*i₂ g t)
+
+private theorem projected (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ≥0)
+    (B : Measure (ℕ × ℕ)) [IsProbabilityMeasure B] (hM : MemLp M₁ 2 B) (hP : MemLp P₁ 2 B)
+    (hVar : variance M₁ B = B[M₁]) (a b : ℝ) :
+    let g := (c.degradation : ℝ)
+    let L := (c.transcription : ℝ)
+    let x := B[M₁]
+    let y := B[P₁]
+    let C := covariance M₁ P₁ B
+    let V := variance P₁ B
+    HasCountMoments (c.translationLaw k t B) (projection a b)
+      (a*mx g L x t + b*py g L k x y t)
+      (a^2*mx g L x t + 2*a*b*cp g L k x C t + b^2*vp g L k x C V t) := by
+  intro g L x y C V
+  have hg : (c.degradation : ℝ) ≠ 0 := by exact_mod_cast c.degradation_pos.ne'
+  have hG (A : ℝ) : variance (projection A b) B = A^2*x + 2*A*b*C + b^2*V := by
+    change variance ((fun z => A*M₁ z) + fun z => b*P₁ z) B = _
+    rw [variance_add (hM.const_mul _) (hP.const_mul _), variance_const_mul, variance_const_mul,
+      covariance_const_mul_left, covariance_const_mul_right, hVar]
+    dsimp only [x,C,V]; ring
+  have hh := joint_stats c k t B hM hP a b
+  dsimp only at hh
+  rw [integral_packet_mean hg, integral_packet_raw hg, hG] at hh
+  simp only [packet_mean_eq hg, packet_raw_eq hg] at hh
+  convert hh using 1 <;> dsimp only [g,L,x,y,C,V,mx,py,cp,vp,Smean,Sraw,Imean,Iraw] <;> ring
+
+private theorem read_projections (J : Measure (ℕ × ℕ)) [IsProbabilityMeasure J] (m p C V : ℝ)
+    (h : ∀ a b : ℝ, HasCountMoments J (projection a b) (a*m+b*p) (a^2*m+2*a*b*C+b^2*V)) :
+    MemLp M₁ 2 J ∧ MemLp P₁ 2 J ∧ J[M₁] = m ∧ J[P₁] = p ∧ J[M₁^2] = m+m^2 ∧
+      J[P₁^2] = V+p^2 ∧ J[M₁*P₁] = C+m*p := by
+  have hm : HasCountMoments J M₁ m m := by simpa [projection,M₁] using h 1 0
+  have hp : HasCountMoments J P₁ p V := by simpa [projection,P₁] using h 0 1
+  have hv : variance (M₁+P₁) J = m+2*C+V := by
+    simpa [projection, M₁, P₁, Pi.add_def] using (h 1 1).variance_eq
+  rw [variance_add hm.mem hp.mem, hm.variance_eq, hp.variance_eq,
+    covariance_eq_sub hm.mem hp.mem, hm.mean_eq, hp.mean_eq] at hv
+  exact ⟨hm.mem, hp.mem, hm.mean_eq, hp.mean_eq, hm.second_eq, hp.second_eq, by linarith⟩
+
+private theorem dmx {g : ℝ} (hg : g ≠ 0) (L x t : ℝ) :
+    HasDerivAt (mx g L x) (L - g*mx g L x t) t := by
+  refine (((dsurv g t).const_mul x).add ((dd₁ hg t).const_mul L)).congr_deriv ?_
+  dsimp [mx,d₁]; field_simp; ring
+
+private theorem dpy {g : ℝ} (hg : g ≠ 0) (L k x y t : ℝ) :
+    HasDerivAt (py g L k x y) (k*mx g L x t) t := by
+  exact (((((dd₁ hg t).const_mul x).add ((di₁ hg t).const_mul L)).const_mul k).const_add y)
+
+private theorem dcp {g : ℝ} (hg : g ≠ 0) (L k x C t : ℝ) :
+    HasDerivAt (cp g L k x C) (k*mx g L x t - g*cp g L k x C t) t := by
+  refine (((dsurv g t).const_mul C).add (((((hasDerivAt_id t).const_mul x).mul (dsurv g t)).add
+    ((dd₂ hg t).const_mul L)).const_mul k)).congr_deriv ?_
+  simp only [id_eq, mx, cp, d₂]; field_simp; ring
+
+private theorem dvp {g : ℝ} (hg : g ≠ 0) (L k x C V t : ℝ) :
+    HasDerivAt (vp g L k x C V) (k*mx g L x t + 2*k*cp g L k x C t) t := by
+  refine (((((((dd₁ hg t).const_mul (2*k)).mul_const C).const_add V).add
+    ((((dd₁ hg t).const_mul x).add ((di₁ hg t).const_mul L)).const_mul k)).add
+    ((((dd₂ hg t).const_mul x).add ((di₂ hg t).const_mul L)).const_mul (2*k^2)))).congr_deriv ?_
+  simp only [mx,cp]; ring
+
+private theorem birth_moments (c : SystemsBiology.ReplicatingCellCycle) (B : Measure (ℕ × ℕ))
+    [IsProbabilityMeasure B] (hB : c.daughterLaw (B.map Prod.fst) = B.map Prod.fst) :
+    MemLp M₁ 2 B ∧ B[M₁] = c.mrnaMean 0 ∧ variance M₁ B = B[M₁] := by
+  obtain ⟨hn,hL⟩ := c.invariant_birth_mrna (B.map Prod.fst) hB
+  have hOld : HasCountMoments (B.map Prod.fst) (fun n : ℕ => (n:ℝ)) (c.mrnaMean 0) (c.mrnaMean 0) := by
+    rw [hL]; simpa [Real.coe_toNNReal _ hn] using poisson_stats (c.mrnaMean 0).toNNReal
+  have hm := hOld.mem.comp_of_map measurable_fst.aemeasurable
+  have h (f : ℕ → ℝ) : (∫ z, f z.1 ∂B) = (B.map Prod.fst)[f] :=
+    (integral_map measurable_fst.aemeasurable measurable_from_nat.aestronglyMeasurable).symm
+  have hmean : B[M₁] = c.mrnaMean 0 := (h _).trans hOld.mean_eq
+  refine ⟨hm, hmean, ?_⟩
+  rw [variance_eq_sub hm, hmean]
+  change (∫ z, M₁ z ^ 2 ∂B) - _ = _
+  rw [h (fun n => (n:ℝ)^2), hOld.second_eq, add_sub_cancel_right]
 
 end SystemsBiology.ReplicatingCellCycle

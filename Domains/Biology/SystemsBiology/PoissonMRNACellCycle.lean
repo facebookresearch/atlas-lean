@@ -261,6 +261,20 @@ theorem equilibrium_mrna (c : ReplicatingCellCycle) :
     rw [he, integral_natCast_poissonMeasure, Real.toNNReal_of_nonneg hn]
     exact ⟨hn, rfl, rfl⟩
 
+/-- Every invariant newborn probability law is Poisson with the nonnegative age-zero mean of
+Proposition 4.1. The cell has per-copy transcription `λ ≥ 0`, independent degradation `σ > 0`,
+replicates at `0 < R < D` and assigns each predivision mRNA to the followed daughter with
+probability one half. Invariance does not assume any moment bound on the newborn count.
+
+Sources: Cloez et al., §4.1, Proposition 4.1, arXiv:1706.09163v1. -/
+theorem invariant_birth_mrna (c : ReplicatingCellCycle) (μ : Measure ℕ) [IsProbabilityMeasure μ]
+    (hμ : c.daughterLaw μ = μ) : 0 ≤ c.mrnaMean 0 ∧ μ = poissonMeasure (c.mrnaMean 0).toNNReal := by
+  have h := parameter_eq c 0
+  have hz : (newborn c : ℝ) = c.mrnaMean 0 := by
+    simpa [survival, arrivals, recruits, unitInterval.coe_symm_eq] using h
+  rw [← hz, Real.toNNReal_coe]
+  exact ⟨(newborn c).2, (newborn_fixed c μ).1 hμ⟩
+
 private theorem mean_before (c : ReplicatingCellCycle) {t : ℝ} (ht : 0 ≤ t)
     (htR : t < c.replication) : c.mrnaMean t.toNNReal =
       c.transcription / (c.degradation : ℝ) +
@@ -365,6 +379,39 @@ noncomputable def translationGenerator (c : ReplicatingCellCycle) (k : ℝ≥0)
 local notation "Mᵣ" => (fun z : ℕ × ℕ => ((Prod.fst z : ℕ) : ℝ))
 local notation "Pᵣ" => (fun z : ℕ × ℕ => ((Prod.snd z : ℕ) : ℝ))
 
+/-- For any joint probability law with square-integrable coordinate counts `M,P`, the one-copy
+reaction generator with rates `λ,σM,kM` has expectations `k E[M]` on `P`,
+`λ E[P]-σ E[MP]+k E[M²]` on `MP`, and `k(2 E[MP]+E[M])` on `P²`.
+Here `λ,k ≥ 0` and `σ > 0` are the transcription, translation and degradation rate constants.
+
+Sources: derived from the three reactions of Cloez et al., §4.1, arXiv:1706.09163v1. -/
+theorem translationGenerator_integrals (c : ReplicatingCellCycle) (k : ℝ≥0)
+    (J : Measure (ℕ × ℕ)) [IsProbabilityMeasure J] (hM : MemLp Mᵣ 2 J) (hP : MemLp Pᵣ 2 J) :
+    J[c.translationGenerator k Pᵣ] = (k : ℝ)*J[Mᵣ] ∧
+    J[c.translationGenerator k (Mᵣ*Pᵣ)] = (c.transcription : ℝ)*J[Pᵣ] - c.degradation*J[Mᵣ*Pᵣ] +
+      k*J[Mᵣ^2] ∧ J[c.translationGenerator k (Pᵣ^2)] = (k : ℝ)*(2*J[Mᵣ*Pᵣ] + J[Mᵣ]) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have hF : c.translationGenerator k Pᵣ = fun z => (k : ℝ) * Mᵣ z := by
+      funext z; simp [translationGenerator]
+    rw [hF, integral_const_mul]
+  · have hF : c.translationGenerator k (Mᵣ * Pᵣ) = fun z =>
+        c.transcription * Pᵣ z - c.degradation * (Mᵣ * Pᵣ) z + k * (Mᵣ ^ 2) z := by
+      funext ⟨m, n⟩
+      cases m <;> simp [translationGenerator]
+      ring
+    have h1 := (hP.integrable (by norm_num : (1 : ENNReal) ≤ 2)).const_mul (c.transcription : ℝ)
+    have h2 := (hM.integrable_mul hP).const_mul (c.degradation : ℝ)
+    have h3 := hM.integrable_sq.const_mul (k : ℝ)
+    rw [hF]
+    calc
+      _ = _ + _ := integral_add (h1.sub h2) h3
+      _ = _ := by simp only [Pi.sub_apply, integral_sub h1 h2, integral_const_mul, Pi.pow_apply]
+  · have hF : c.translationGenerator k (Pᵣ ^ 2) = fun z =>
+        k * (2 * (Mᵣ * Pᵣ) z + Mᵣ z) := by
+      funext ⟨m, n⟩; simp [translationGenerator]; ring
+    rw [hF, integral_const_mul, integral_add ((hM.integrable_mul hP).const_mul 2)
+      (hM.integrable (by norm_num)), integral_const_mul]
+
 /-- **Protein moments before replication.** Let `λ ≥ 0`, `σ > 0`, `0 < R < D`, and `0 ≤ s < R`.
 Let the joint count laws on `[0,s]` have finite protein second moments and mRNA marginals given
 by the cycle from an invariant birth probability law. Suppose their first protein moment, mixed
@@ -424,41 +471,15 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
       hmem.comp_of_map measurable_fst.aemeasurable⟩
     · rw [integral_natCast_poissonMeasure, Real.coe_toNNReal _ hx]
     · rw [integral_natCast_sq_poissonMeasure, Real.coe_toNNReal _ hx]
-  have hp (t : ℝ) (ht : t ∈ Icc 0 s) :
-      HasDerivWithinAt p ((k : ℝ) * (J t)[Mᵣ]) (Icc 0 s) t := by
-    apply (hgen Pᵣ (by simp) t ht).congr_deriv
-    have hF : c.translationGenerator k Pᵣ = fun z => (k : ℝ) * Mᵣ z := by
-      funext z; simp [translationGenerator]
-    rw [hF, integral_const_mul]
-  have hmp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt (fun u => (J u)[Mᵣ * Pᵣ])
-      ((c.transcription : ℝ) * (J t)[Pᵣ] - c.degradation * (J t)[Mᵣ * Pᵣ] +
-        k * (J t)[Mᵣ ^ 2]) (Icc 0 s) t := by
+  have hgI (t : ℝ) (ht : t ∈ Icc 0 s) :=
     let := hprob t ht
-    apply (hgen (Mᵣ * Pᵣ) (by simp) t ht).congr_deriv
-    have hF : c.translationGenerator k (Mᵣ * Pᵣ) = fun z =>
-        c.transcription * Pᵣ z - c.degradation * (Mᵣ * Pᵣ) z + k * (Mᵣ ^ 2) z := by
-      funext ⟨m, n⟩
-      cases m <;> simp [translationGenerator]
-      ring
-    have hM := (moment t ht).2.2
-    have hP := h₂ t ht
-    have h1 := (hP.integrable (by norm_num : (1 : ENNReal) ≤ 2)).const_mul (c.transcription : ℝ)
-    have h2 := (hM.integrable_mul hP).const_mul (c.degradation : ℝ)
-    have h3 := hM.integrable_sq.const_mul (k : ℝ)
-    rw [hF]
-    calc
-      _ = _ + _ := integral_add (h1.sub h2) h3
-      _ = _ := by simp only [Pi.sub_apply, integral_sub h1 h2, integral_const_mul, Pi.pow_apply]
-  have hpp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt (fun u => (J u)[Pᵣ ^ 2])
-      ((k : ℝ) * (2 * (J t)[Mᵣ * Pᵣ] + (J t)[Mᵣ])) (Icc 0 s) t := by
-    let := hprob t ht
-    apply (hgen (Pᵣ ^ 2) (by simp) t ht).congr_deriv
-    have hF : c.translationGenerator k (Pᵣ ^ 2) = fun z =>
-        k * (2 * (Mᵣ * Pᵣ) z + Mᵣ z) := by
-      funext ⟨m, n⟩; simp [translationGenerator]; ring
-    have hM := (moment t ht).2.2
-    rw [hF, integral_const_mul, integral_add ((hM.integrable_mul (h₂ t ht)).const_mul 2)
-      (hM.integrable (by norm_num)), integral_const_mul]
+    c.translationGenerator_integrals k (J t) (moment t ht).2.2 (h₂ t ht)
+  have hp (t : ℝ) (ht : t ∈ Icc 0 s) :=
+    (hgen Pᵣ (by simp) t ht).congr_deriv (hgI t ht).1
+  have hmp (t : ℝ) (ht : t ∈ Icc 0 s) :=
+    (hgen (Mᵣ*Pᵣ) (by simp) t ht).congr_deriv (hgI t ht).2.1
+  have hpp (t : ℝ) (ht : t ∈ Icc 0 s) :=
+    (hgen (Pᵣ^2) (by simp) t ht).congr_deriv (hgI t ht).2.2
   have dx (t : ℝ) : HasDerivAt x (c.transcription - c.degradation * x t) t := by
     refine (((((hasDerivAt_id t).mul_const (c.degradation : ℝ)).neg.exp).const_mul
       (c.mrnaMean 0 - b)).const_add b).congr_deriv ?_
