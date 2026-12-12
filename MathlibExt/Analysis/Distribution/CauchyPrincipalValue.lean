@@ -38,24 +38,21 @@ private theorem integrableOn_div_of_le_abs {f : ℝ → ℝ} (hf : Integrable f)
   rw [norm_div, Real.norm_eq_abs x, mul_comm, ← div_eq_mul_inv]
   exact div_le_div_of_nonneg_left (norm_nonneg _) ha (hbound x hx)
 
-/--
-**Existence of the Cauchy principal value of $\varphi(x)/x$.** For every real-valued Schwartz
-function $\varphi$ on $\mathbb{R}$ there is a real number $L$ such that
-$\int_{\{x \in \mathbb{R} \,:\, |x| \ge \varepsilon\}} \varphi(x)/x \, dx \to L$ as
-$\varepsilon \to 0^+$, the integrals being taken with respect to Lebesgue measure.
+/-- **Cauchy principal value for differentiable integrable functions.**
+For every differentiable integrable $\varphi:\mathbb R\to\mathbb R$ there is a real
+number $L$ such that $\int_{\{x \,:\, |x| \ge \varepsilon\}} \varphi(x)/x \, dx \to L$ as
+$\varepsilon \to 0^+$.
 
-Sources: Mathlib `docs/undergrad.yaml`, section "Distribution calculus" /
-"Distributions on R^d" / entry "Cauchy principal values";
-F. Friedlander and M. Joshi, *Introduction to the Theory of Distributions*, Ch. 2.
--/
-public theorem cauchyPrincipalValue_exists (φ : 𝓢(ℝ, ℝ)) :
+Source: proved here. -/
+public theorem cauchyPrincipalValue_exists_of_differentiable {φ : ℝ → ℝ}
+    (hφd : Differentiable ℝ φ) (hφ : Integrable φ) :
     ∃ L : ℝ, Filter.Tendsto (fun ε : ℝ => ∫ x in {x : ℝ | ε ≤ |x|}, φ x / x ∂volume)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds L) := by
   -- Reflect the negative half-line and extend the paired quotient across zero.
   let numerator : ℝ → ℝ := fun x => φ x - φ (-x)
   let paired := dslope numerator 0
   have hd : Differentiable ℝ numerator :=
-    φ.differentiable.sub (φ.differentiable.comp differentiable_neg)
+    hφd.sub (hφd.comp differentiable_neg)
   have hc : Continuous paired := by
     rw [continuous_iff_continuousAt]
     intro x
@@ -67,7 +64,6 @@ public theorem cauchyPrincipalValue_exists (φ : 𝓢(ℝ, ℝ)) :
     change dslope numerator 0 x = _
     rw [dslope_of_ne _ hx, slope, ← sub_div]
     simp [numerator, div_eq_inv_mul, smul_eq_mul]
-  have hφ : Integrable (φ : ℝ → ℝ) := φ.integrable
   have hreflect : Integrable (fun x => φ (-x)) :=
     (Measure.measurePreserving_neg volume).integrable_comp_of_integrable hφ
   have hpos {ε : ℝ} (hε : 0 < ε) :
@@ -120,5 +116,20 @@ public theorem cauchyPrincipalValue_exists (φ : 𝓢(ℝ, ℝ)) :
   rw [htrunc, ← intervalIntegral.integral_Ici_sub_Ici' hwhole
     (hwhole.mono_set (Ici_subset_Ici.mpr hεpos.le))]
   exact sub_sub_cancel _ _
+
+/--
+**Existence of the Cauchy principal value of $\varphi(x)/x$.** For every real-valued Schwartz
+function $\varphi$ on $\mathbb{R}$ there is a real number $L$ such that
+$\int_{\{x \in \mathbb{R} \,:\, |x| \ge \varepsilon\}} \varphi(x)/x \, dx \to L$ as
+$\varepsilon \to 0^+$, the integrals being taken with respect to Lebesgue measure.
+
+Sources: Mathlib `docs/undergrad.yaml`, section "Distribution calculus" /
+"Distributions on R^d" / entry "Cauchy principal values";
+F. Friedlander and M. Joshi, *Introduction to the Theory of Distributions*, Ch. 2.
+-/
+public theorem cauchyPrincipalValue_exists (φ : 𝓢(ℝ, ℝ)) :
+    ∃ L : ℝ, Filter.Tendsto (fun ε : ℝ => ∫ x in {x : ℝ | ε ≤ |x|}, φ x / x ∂volume)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds L) :=
+  cauchyPrincipalValue_exists_of_differentiable φ.differentiable φ.integrable
 
 end MathlibExt.Analysis.Distribution.CauchyPrincipalValueWanted
