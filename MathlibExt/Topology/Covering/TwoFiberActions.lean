@@ -18,7 +18,7 @@ import Mathlib.GroupTheory.Exponent
 /-!
 # The two loop actions on a universal-cover fiber
 
-The terminal-to-initial transport around a loop is not the restriction of the deck
+The terminal-to-initial transport around a loop need not be the restriction of the deck
 transformation which takes the marked sheet to the *forward* endpoint. We use the
 opposite of categorical loop multiplication for the common domain: this is the order
 of traversal of loops. Inversion of sheet labels intertwines the two actions, although
@@ -42,7 +42,8 @@ in order of traversal this assignment is a homomorphism to the permutations of t
 fiber. It does not require a chosen point of the fiber.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, p. 69 and Exercise 27, p. 82. -/
+author's online edition, §1.3, p. 69 (backward transport); Exercise 27, p. 82, poses
+the comparison. -/
 def backward (hp : IsCoveringMap p) (x : X) : (FundamentalGroup X x)ᵐᵒᵖ →*
     Equiv.Perm (p ⁻¹' {x}) := (hp.monodromyPerm x).comp (MulEquiv.inv' _).symm.toMonoidHom
 
@@ -55,10 +56,9 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 author's online edition, §1.3, Proposition 1.39, pp. 71–72 and Exercise 27, p. 82,
 for the deck action of a universal cover. This quotient-cover version is derived here. -/
 def marked (hq : IsQuotientCoveringMap p G) (e : p ⁻¹' {x}) : (FundamentalGroup X x)ᵐᵒᵖ →*
-    Equiv.Perm (p ⁻¹' {x}) where
-  toFun a := hq.toPermFiber x (hq.fundamentalGroupToMulOpposite e a.unop).unop
-  map_one' := by simp
-  map_mul' a b := by simp
+    Equiv.Perm (p ⁻¹' {x}) :=
+  (hq.toPermFiber x).comp ((MulEquiv.opOp G).symm.toMonoidHom.comp
+    (MonoidHom.op (hq.fundamentalGroupToMulOpposite e)))
 
 variable (hq : IsQuotientCoveringMap p G) (e : p ⁻¹' {x})
 
@@ -126,12 +126,13 @@ theorem coincidence (a : (FundamentalGroup X x)ᵐᵒᵖ) :
       g * hq.fiberEquivGroup e v = hq.fiberEquivGroup e v * g⁻¹ := by
     rw [← (hq.fiberEquivGroup e).injective.eq_iff, (coordinates hq e a v).1,
       (coordinates hq e a v).2]
-  refine ⟨eq, ?_⟩; rw [isConj_iff]; constructor
-  · rintro ⟨v, h⟩; let k := hq.fiberEquivGroup e v; refine ⟨k⁻¹, ?_⟩
-    change k⁻¹ * g * (k⁻¹)⁻¹ = g⁻¹
-    rw [inv_inv, mul_assoc, show g * k = k * g⁻¹ from (eq v).mp h, inv_mul_cancel_left]
-  · rintro ⟨c, h⟩; obtain ⟨v, hv⟩ := (hq.fiberEquivGroup e).surjective c⁻¹
-    refine ⟨v, (eq v).mpr ?_⟩; rw [hv, ← h, ← mul_assoc, inv_mul_cancel_left]
+  refine ⟨eq, ?_⟩; simp_rw [eq]; rw [isConj_comm]
+  constructor
+  · rintro ⟨v,h⟩
+    exact ⟨(toUnits (hq.fiberEquivGroup e v)),h.symm⟩
+  · rintro ⟨u,hu⟩
+    obtain ⟨v,hv⟩ := (hq.fiberEquivGroup e).surjective u.val
+    exact ⟨v,hv ▸ hu.eq.symm⟩
 
 /-- **Which loops agree on every sheet.** For a marked quotient covering, the two
 permutations assigned to a loop are equal if and only if its forward endpoint label
@@ -245,12 +246,8 @@ theorem universal_iff :
   let q := hp.isQuotientCoveringMap_deck_of_simplyConnectedSpace hs
   let φ := hp.fundamentalGroupMulEquivDeck hs e
   rw [show marked q e = backward hp x ↔ ∀ d : deck p, d ^ 2 = 1 from actions_eq_iff q e]
-  constructor
-  · intro h a; apply φ.injective; rw [map_pow, map_one]
-    exact unop_injective (by simpa using h (φ a).unop)
-  · intro h d; obtain ⟨a, he⟩ := φ.surjective (op d)
-    have H := congrArg φ (h a); rw [map_pow, map_one, he] at H
-    simpa using congrArg unop H
+  simp only [← Monoid.exponent_dvd_iff_forall_pow_eq_one]
+  rw [Monoid.exponent_eq_of_mulEquiv φ, MulOpposite.exponent]
 end Universal
 
 section UniversalComparison
