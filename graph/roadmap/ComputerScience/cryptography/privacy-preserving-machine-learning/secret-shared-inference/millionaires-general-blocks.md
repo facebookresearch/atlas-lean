@@ -2,7 +2,7 @@
 
 For positive bit length $\ell$ and block width $m$, CrypTFlow2 splits each unsigned input into $q=\lceil\ell/m\rceil$ blocks. The low $q-1$ blocks have width $m$. The high block has width $r=\ell\bmod m$ if $m$ does not divide $\ell$, and $r=m$ otherwise. For each block of width $w$, the two leaf transfers in the [comparison protocol](millionaires-comparison-tree.md) are [one-out-of-$2^w$ transfers](block-choice-oblivious-transfer.md) of bits. In particular, the high block uses a table of length $2^r$.
 
-If $q$ is not a power of two, the paper groups the leaves into maximal perfect binary subtrees. It takes a perfect subtree of $2^\alpha$ leaves, where $2^\alpha<q<2^{\alpha+1}$, recurses on the remaining $q-2^\alpha$ leaves, and combines the two roots using the [high/low comparison rule](concatenated-block-comparison.md). At a join the less significant part is compared only if the more significant parts are equal. The parties output the less-than shares at the final root.
+If $q$ is not a power of two, the paper groups the leaves into maximal perfect binary subtrees. It takes a perfect subtree of $2^\alpha$ leaves, where $2^\alpha<q<2^{\alpha+1}$, recurses on the remaining $q-2^\alpha$ leaves, and combines the two roots using the [high/low comparison rule](concatenated-block-comparison.md). At a join the low child's less-than bit affects the parent’s comparison only when the high parts are equal. The parties output the less-than shares at the final root.
 
 ## Expansion
 
