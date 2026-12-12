@@ -142,7 +142,9 @@ structure IsWildSolution (p : Params) (L P MW FW FWW : ℝ → ℝ) : Prop where
 /-- The nine equations shared by the continuous and the impulsive model: the wild and mated
 classes, given the sterile males `MS`. The shares of wild and sterile matings are
 `M_W/(M_W + γ M_S)` and `γ M_S/(M_W + γ M_S)`, with `γ₁` at the first mating and `γ₂` at the
-second. -/
+second. The derivative at `t` is taken within `dset t`: `Ici 0` for continuous releases, so
+two-sided inside the half-line, and `Ici t`, the right derivative, for impulsive ones, whose
+sterile level jumps at the release times. -/
 structure IsPopulationSolution (p : Params) (dset : ℝ → Set ℝ)
     (L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ) : Prop where
   hL : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt L
@@ -310,8 +312,9 @@ every solution of the impulsive system; and with `Λ_crit` the critical rate of 
 releases, if `0 < τ Λ_per ≤ (1 - e^{-μ_S τ})/μ_S · Λ_crit` the impulsive system has a positive
 `τ`-periodic solution.
 
-The source's `Λ_U` is the critical rate of its auxiliary autonomous system (U), which is not
-written out here; of the periodic critical rate itself the source writes only that it exists
+With `Λ_U` existentially quantified, the first part says that extinction attracts every
+solution once the release rate is large enough. The source's `Λ_U` is the critical rate of its
+auxiliary autonomous system (U), which is not written out here; of the periodic critical rate itself the source writes only that it exists
 and that `(1 - e^{-μ_S τ})/(τ μ_S) Λ_crit ≤ Λ_per^crit ≤ (e^{μ_S τ} - 1)/(τ μ_S) Λ_crit`, a
 deduction it does not prove.
 
