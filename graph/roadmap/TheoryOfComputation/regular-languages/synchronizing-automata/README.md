@@ -8,6 +8,8 @@ best upper bounds known are cubic.
 - [The Černý automata reach reset threshold $(n-1)^2$](the-cerny-automata.md)
 - [Cubic upper bounds on the reset threshold](cubic-upper-bounds-on-reset-thresholds.md)
 - [The Černý conjecture](the-cerny-conjecture.md)
+- [Real-time deterministic pushdown and one-counter automata](real-time-deterministic-pushdown-automata.md)
+- [Synchronizing words of real-time deterministic pushdown automata](synchronizing-words-of-pushdown-automata.md)
 - [Synchronizability of deterministic one-counter automata is undecidable](synchronizability-of-deterministic-one-counter.md)
 - [Is Sync Trace iff exists forall mtr eq](is-sync-trace-iff-exists-forall-mtr-eq.md)
 - [Is Least reset Threshold](is-least-reset-threshold.md)
