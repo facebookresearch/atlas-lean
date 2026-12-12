@@ -28,7 +28,8 @@ open scoped NNReal Topology
 namespace MeasureTheory
 
 /-- Let `X` have almost surely continuous paths in a topological space, `S` be closed, and `μ`
-be a finite measure. Let the real energy `V` be at least `a > 0` on `S`. For each nonnegative real time `T`,
+be a finite measure. Let the real energy `V` be at least `a > 0` on `S`. For each nonnegative
+real time `T`,
 suppose an integrable random variable `Y T` is nonnegative almost everywhere, majorizes the
 energy at the first hit of `S` in `[0,T]` (or at `T` if there is no hit), and has integral at
 most `b`. Then `a` times the outer measure of ever hitting `S` is at most `b`.
