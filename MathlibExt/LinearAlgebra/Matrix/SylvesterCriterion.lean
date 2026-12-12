@@ -147,10 +147,10 @@ size $n$ is positive definite if and only if the determinants of its upper-left 
 of sizes $1$ through $n$ are positive real numbers.
 
 Source: S. Binder and Z. Jiang, *Two Theorems on Hermitian Matrices*, Archive of Formal Proofs,
-[25 November 2024 release](https://isa-afp.org/entries/Two_Hermitian_Results.html),
-`Sylvester_Criterion.thy`, theorem `sylvester_criterion`, lines 407–411. Their definition on
-lines 8–9 tests sizes zero through $n$. The size-zero determinant is one, so omitting it yields
-the formulation here, including the empty matrix.
+`Sylvester_Criterion.thy`, definition and theorem `sylvester_criterion`
+(https://www.isa-afp.org/browser_info/current/AFP/Two_Hermitian_Results/Sylvester_Criterion.html).
+The definition tests sizes zero through $n$. Omitting the size-zero determinant, which equals
+one, gives the formulation here, including the empty matrix.
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §4.1. -/
 theorem IsHermitian.posDef_iff_leadingPrincipalMinors_pos {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.IsHermitian) :

@@ -15,8 +15,9 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Weighted partitions of Gram matrices and the mixed characteristic polynomial
 
-Independently assign each column index a label. The selected Gram columns live in mutually
-orthogonal blocks, so the smaller Gram matrix splits according to the label fibres. This gives
+Give each column index real label weights summing to one; negative weights are allowed. For
+nonnegative weights, the product of the weights describes independent label choices. The
+selected Gram columns lie in orthogonal blocks, so the Gram matrix splits by label. This gives
 a finite partition formula for a mixed characteristic polynomial, with an explicit power of the
 variable accounting for the difference between the two matrix dimensions.
 -/
@@ -140,9 +141,8 @@ let the real weights $p_{ja}$ sum to one. The mixed characteristic polynomial of
 $\sum_a p_{ja}u_{ja}u_{ja}^*$ equals $X^{qd-m}$ times the weighted partition polynomial of the
 Gram matrices $F_a^* F_a$. The exponent is determined by the dimensions, not by the ranks.
 
-Proved here by expanding the label choices and comparing the characteristic polynomials of the
-selected column matrix times its adjoint and its adjoint times the matrix. The argument applies
-to signed normalized weights and gives the stated exponent for rectangular factors.
+Source: The identity for signed normalized weights, including the exponent for rectangular
+factors, is proved here.
 
 See also M. Ravichandran and N. Srivastava, *Asymptotically Optimal Multi-Paving*,
 International Mathematics Research Notices 2021, no. 14, 10908–10940. -/
