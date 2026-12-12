@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Analysis.Matrix.PosDef
 public import MathlibExt.Probability.HoeffdingBounded
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
@@ -27,8 +28,17 @@ namespace SpatialAncestry
 
 noncomputable section
 
-private abbrev halfDose (x : Fin 3) : ℝ := (x.val : ℝ) / 2
-private abbrev factorialDose (x : Fin 3) : ℝ := ((x.val : ℝ) ^ 2 - x.val) / 2
+/-- Half the observed diploid allele count, taking values `0`, `1/2`, or `1`.
+
+Sources:
+- Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720, equation (12). -/
+abbrev halfDose (x : Fin 3) : ℝ := (x.val : ℝ) / 2
+
+/-- The second factorial moment observation `(x²-x)/2` for a diploid count `x ∈ {0,1,2}`.
+
+Sources:
+- Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720, equation (13). -/
+abbrev factorialDose (x : Fin 3) : ℝ := ((x.val : ℝ) ^ 2 - x.val) / 2
 
 /-- For a column of diploid genotypes taking values in `{0,1,2}`, the estimated allele frequency
 is the average half-dosage. The empty-column convention is zero.
@@ -55,7 +65,7 @@ Sources:
 - Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720,
   Supplementary Theorem 1, equation (13). -/
 def originEstimate {n p : ℕ} (x : Fin p → Fin n → Fin 3) : ℝ :=
-  𝔼 l, (𝔼 i, factorialDose (x l i)) - alleleMean (x l) ^ 2
+  𝔼 l, ((𝔼 i, factorialDose (x l i)) - alleleMean (x l) ^ 2)
 
 private abbrev MomentIndex (n : ℕ) := (Fin n × Fin n) ⊕ Fin n
 
@@ -67,7 +77,8 @@ private lemma raw_mem {n : ℕ} (a : MomentIndex n) (x : Fin n → Fin 3) : raw 
     obtain ⟨k, hk⟩ := x i
     interval_cases k <;> norm_num [halfDose, Set.mem_Icc]
   cases a with
-  | inl ij => exact ⟨mul_nonneg (hy _).1 (hy _).1, mul_le_one₀ (hy _).2 (hy _).1 (hy _).2⟩
+  | inl ij => exact ⟨mul_nonneg (hy _).1 (hy _).1,
+      (mul_le_of_le_one_right (hy _).1 (hy _).2).trans (hy _).2⟩
   | inr i =>
     change factorialDose (x i) ∈ Set.Icc 0 1
     obtain ⟨k, hk⟩ := x i
@@ -103,8 +114,12 @@ private lemma raw_failure_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
         Real.exp_nat_mul, Real.exp_log hN]
     have ha := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr he) (by norm_num : (0 : ℝ) ≤ 2)
     rw [hexp] at ha
-    simpa [bad, Fintype.expect_eq_sum_div_card, div_eq_inv_mul, Function.comp_def, mul_comm] using
-      h.trans (by simpa [div_eq_mul_inv] using ha)
+    have h' : P.real (bad a) ≤ 2 * Real.exp (-2 * (p : ℝ) * (5 / 4 * t) ^ 2) := by
+      simpa only [bad, Fintype.expect_eq_sum_div_card, Fintype.card_fin, div_eq_inv_mul,
+        one_div, inv_one, one_mul, mul_one, sub_zero, one_pow, div_one, Function.comp_apply] using h
+    calc _ ≤ _ := h'
+         _ ≤ 2 * (((n : ℝ) + 1) ^ 5)⁻¹ := ha
+         _ = _ := (div_eq_mul_inv ..).symm
   calc P.real (⋃ a, bad a) ≤ ∑ a, P.real (bad a) := measureReal_iUnion_fintype_le _
     _ ≤ ∑ _a : MomentIndex n, 2 / ((n : ℝ) + 1) ^ 5 := sum_le_sum fun a _ ↦ htail a
     _ ≤ 1 / ((n : ℝ) + 1) ^ 2 := by
@@ -114,6 +129,166 @@ private lemma raw_failure_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       nlinarith [pow_nonneg (show (0 : ℝ) ≤ n by positivity) 3,
         pow_nonneg (show (0 : ℝ) ≤ n by positivity) 4,
         pow_nonneg (show (0 : ℝ) ≤ n by positivity) 5]
+
+private abbrev row {n : ℕ} (A : Fin n → Fin n → ℝ) (i : Fin n) := 𝔼 j, A i j
+private abbrev grand {n : ℕ} (A : Fin n → Fin n → ℝ) := 𝔼 i, row A i
+
+private lemma avg_error {k : ℕ} [NeZero k] {f g : Fin k → ℝ} {s : ℝ}
+    (h : ∀ i, |f i - g i| ≤ s) : |(𝔼 i, f i) - (𝔼 i, g i)| ≤ s := by
+  rw [← expect_sub_distrib]
+  exact (abs_expect_le _ _).trans (expect_le univ_nonempty fun i _ ↦ h i)
+
+private lemma covariance_row_bound {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
+    (hK : K.PosSemidef) (hd : ∀ i, K i i ≤ 1) (i : Fin n) : |row K i| ≤ √(grand K) := by
+  letI := K.toSeminormedAddCommGroup hK
+  letI := K.toInnerProductSpace hK
+  let u : Fin n → ℝ := fun _ ↦ (n : ℝ)⁻¹
+  let e : Fin n → ℝ := Pi.single i 1
+  have huu : inner ℝ u u = grand K := by
+    change (K.mulVec u) ⬝ᵥ star u = _
+    simp only [star_trivial, row, grand, Fintype.expect_eq_sum_div_card, Fintype.card_fin,
+      Matrix.mulVec, dotProduct, u, ← Finset.sum_mul, div_eq_mul_inv]
+  have heu : inner ℝ e u = row K i := by
+    change (K.mulVec u) ⬝ᵥ star e = _
+    simp only [star_trivial, e, dotProduct_single_one, Matrix.mulVec, dotProduct, u, row,
+      Fintype.expect_eq_sum_div_card, Fintype.card_fin, ← Finset.sum_mul, div_eq_mul_inv]
+  have hee : inner ℝ e e = K i i := by
+    change (K.mulVec e) ⬝ᵥ star e = _
+    simp only [star_trivial, e, dotProduct_single_one, Matrix.mulVec]
+  have hn : ‖e‖ ≤ 1 := by rw [real_inner_self_eq_norm_sq] at hee; nlinarith [hd i]
+  rw [← heu, ← huu, real_inner_self_eq_norm_sq, Real.sqrt_sq (norm_nonneg u)]
+  exact (abs_real_inner_le_norm e u).trans (mul_le_of_le_one_left (norm_nonneg u) hn)
+
+private def products {n p : ℕ} (x : Fin p → Fin n → Fin 3) (i j : Fin n) :=
+  𝔼 l, halfDose (x l i) * halfDose (x l j)
+
+private lemma estimator_forms {n p : ℕ} (x : Fin p → Fin n → Fin 3) :
+    (∀ i j, pairEstimate x i j = products x i j - row (products x) i - row (products x) j +
+      grand (products x)) ∧
+    originEstimate x = (𝔼 i, 𝔼 l, factorialDose (x l i)) - grand (products x) := by
+  have hr (i : Fin n) : row (products x) i = 𝔼 l, halfDose (x l i) * alleleMean (x l) := by
+    unfold row products
+    rw [expect_comm]
+    simp only [alleleMean, mul_expect]
+  have hg : grand (products x) = 𝔼 l, alleleMean (x l) ^ 2 := by
+    simp only [grand, hr]
+    rw [expect_comm]
+    simp only [← expect_mul, ← alleleMean, sq]
+  refine ⟨fun i j ↦ ?_, ?_⟩
+  · simp only [pairEstimate, products, hr, hg, ← expect_sub_distrib, ← expect_add_distrib]
+    apply expect_congr rfl
+    intros
+    ring
+  · rw [originEstimate, expect_sub_distrib, expect_comm, hg]
+
+-- Propagate componentwise raw-moment error through double centering. The rank-one average of
+-- the covariance controls every row mean, even when the covariance matrix is singular.
+private lemma propagate {n p : ℕ} [NeZero n] (x : Fin p → Fin n → Fin 3)
+    (K : Matrix (Fin n) (Fin n) ℝ) (hK : K.PosSemidef) {d m b s : ℝ}
+    (hd : ∀ i, K i i = d) (hd' : d ≤ 1) (hb : |b| ≤ 1) (hs : 0 ≤ s)
+    (hA : ∀ i j, |products x i j - (m + K i j + if i = j then b else 0)| ≤ s)
+    (hB : ∀ i, |(𝔼 l, factorialDose (x l i)) - (m + d)| ≤ s) :
+    (∀ i j, i ≠ j → |pairEstimate x i j - K i j| ≤ 4*s + 3*√(grand K) + 1/n) ∧
+      |originEstimate x - d| ≤ 4*s + 3*√(grand K) + 1/n := by
+  have hn : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne n))
+  have hr (i : Fin n) : |row (products x) i - (m + row K i + b/n)| ≤ s := by
+    have he := avg_error (hA i)
+    have hb' : (𝔼 j : Fin n, if i = j then b else 0) = b/n := by
+      rw [Fintype.expect_eq_sum_div_card]; simp
+    simpa only [expect_add_distrib, Fintype.expect_const, hb', row] using he
+  have hg : |grand (products x) - (m + grand K + b/n)| ≤ s := by
+    simpa only [grand, expect_add_distrib, Fintype.expect_const] using avg_error hr
+  have hB' : |(𝔼 i, 𝔼 l, factorialDose (x l i)) - (m + d)| ≤ s := by
+    simpa only [Fintype.expect_const] using avg_error hB
+  have hc := covariance_row_bound K hK (fun i ↦ (hd i).trans_le hd')
+  have hgc : |grand K| ≤ √(grand K) := (abs_expect_le _ _).trans
+    (expect_le univ_nonempty fun i _ ↦ hc i)
+  have hbc : |b / (n : ℝ)| ≤ 1/n := by rw [abs_div, abs_of_pos hn]; gcongr
+  have forms := estimator_forms x
+  constructor
+  · intro i j hij
+    have h := hA i j
+    rw [if_neg hij, add_zero] at h
+    rw [forms.1, abs_le]
+    have ri := abs_le.mp (hr i); have rj := abs_le.mp (hr j)
+    have ci := abs_le.mp (hc i); have cj := abs_le.mp (hc j)
+    have g := abs_le.mp hg; have c := abs_le.mp hgc; have b' := abs_le.mp hbc
+    obtain ⟨h₁,h₂⟩ := abs_le.mp h
+    constructor <;> linarith
+  · rw [forms.2, abs_le]
+    have g := abs_le.mp hg; have c := abs_le.mp hgc; have b' := abs_le.mp hbc
+    obtain ⟨h₁,h₂⟩ := abs_le.mp hB'
+    constructor <;> linarith [Real.sqrt_nonneg (grand K)]
+
+/-- **Simultaneous spatial covariance concentration.** For `n,p > 0`, let the measurable
+columns of diploid genotypes be independent across loci. Let `Kᵢⱼ = η(zᵢ-zⱼ)` be the positive
+semidefinite allele-frequency covariance matrix, with `η(0) ≤ 1`. The required sampling
+moments at locus `l` are `E[XᵢXⱼ/4] = μₗ²+Kᵢⱼ+1ᵢ₌ⱼ bₗ` and
+`E[(Xᵢ²-Xᵢ)/2] = μₗ²+η(0)`, with `|bₗ| ≤ 1`. These moment hypotheses allow different
+means at each locus and only require the diploid model's first two product moments. With
+`κ = (∑ᵢⱼ Kᵢⱼ)/n` (the all-ones quadratic form normalized by `n`), simultaneously all distinct
+pairs and the origin obey the bound `5√(2 log(n+1)/p) + 16√(κ/n) + 8/n`, except on a set of
+probability at most `(n+1)⁻²`.
+
+Sources:
+- Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720,
+  Supplementary Theorem 1, equations (11)–(15). The raw-moment proof is derived here. -/
+theorem covarianceConcentration {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] {n p : ℕ} (hn : 0 < n) (hp : 0 < p)
+    (z : Fin n → ℝ × ℝ) (η : ℝ × ℝ → ℝ) (μ b : Fin p → ℝ)
+    (X : Fin p → Ω → Fin n → Fin 3) (hm : ∀ l, Measurable (X l)) (hi : iIndepFun X P)
+    (hk : (Matrix.of fun i j ↦ η (z i - z j)).PosSemidef) (hv : η 0 ≤ 1)
+    (hb : ∀ l, |b l| ≤ 1)
+    (hpair : ∀ l i j, (∫ w, halfDose (X l w i) * halfDose (X l w j) ∂P) =
+      μ l ^ 2 + η (z i - z j) + if i = j then b l else 0)
+    (hfac : ∀ l i, (∫ w, factorialDose (X l w i) ∂P) = μ l ^ 2 + η 0) :
+    let κ := (∑ i, ∑ j, η (z i - z j)) / n
+    let r := 5 * Real.sqrt (2 * Real.log (n + 1) / p) + 16 * Real.sqrt (κ / n) + 8 / n
+    1 - 1 / ((n : ℝ) + 1) ^ 2 ≤ P.real {w |
+      (∀ i j, i ≠ j → |pairEstimate (fun l ↦ X l w) i j - η (z i - z j)| ≤ r) ∧
+      |originEstimate (fun l ↦ X l w) - η 0| ≤ r} := by
+  intro κ r
+  letI : NeZero n := ⟨hn.ne'⟩
+  letI : NeZero p := ⟨hp.ne'⟩
+  let K := Matrix.of fun i j ↦ η (z i - z j)
+  let t := Real.sqrt (2 * Real.log (n + 1) / p)
+  let s := 5 / 4 * t
+  let bad (a : MomentIndex n) := {ω | s ≤
+      |(𝔼 l, raw a (X l ω)) - (𝔼 l, ∫ w, raw a (X l w) ∂P)|}
+  have hbad := raw_failure_le hp hn hi hm
+  change P.real (⋃ a, bad a) ≤ _ at hbad
+  let good := {w | (∀ i j, i ≠ j → |pairEstimate (fun l ↦ X l w) i j - η (z i - z j)| ≤ r) ∧
+      |originEstimate (fun l ↦ X l w) - η 0| ≤ r}
+  have hκ : grand K = κ/n := by
+    simp only [grand, row, Fintype.expect_eq_sum_div_card, Fintype.card_fin, K, Matrix.of_apply, κ,
+      ← Finset.sum_div]
+  have hsub : Set.univ ⊆ good ∪ ⋃ a, bad a := by
+    intro w _
+    by_cases h : w ∈ ⋃ a, bad a
+    · exact Or.inr h
+    left
+    have he (a : MomentIndex n) :
+        |(𝔼 l, raw a (X l w)) - (𝔼 l, ∫ u, raw a (X l u) ∂P)| ≤ s := by
+      exact le_of_lt (lt_of_not_ge fun hh ↦ h (Set.mem_iUnion.mpr ⟨a,hh⟩))
+    have hp' (i j : Fin n) := he (Sum.inl (i,j))
+    have hf' (i : Fin n) := he (Sum.inr i)
+    simp only [raw, Sum.elim_inl, hpair, expect_add_distrib, Fintype.expect_const] at hp'
+    simp only [raw, Sum.elim_inr, hfac, expect_add_distrib, Fintype.expect_const] at hf'
+    have hA (i j : Fin n) : |products (fun l ↦ X l w) i j -
+        ((𝔼 l, μ l ^ 2) + K i j + if i = j then (𝔼 l, b l) else 0)| ≤ s := by
+      have hh := hp' i j
+      split_ifs with hij <;> simpa [products, K, hij] using hh
+    have hb' : |𝔼 l, b l| ≤ 1 := (abs_expect_le _ _).trans
+      (expect_le univ_nonempty fun l _ ↦ hb l)
+    have H := propagate (fun l ↦ X l w) K hk (fun i ↦ by simp [K]) hv hb'
+      (by dsimp [s,t]; positivity) hA hf'
+    have hr : 4*s + 3*√(grand K) + 1/n ≤ r := by
+      rw [hκ]; dsimp [r,s,t]; linarith [Real.sqrt_nonneg (κ/n), (by positivity : (0:ℝ) ≤ 1/n)]
+    exact ⟨fun i j hij ↦ (H.1 i j hij).trans hr, H.2.trans hr⟩
+  have hp₁ := (measureReal_mono (μ := P) hsub).trans (measureReal_union_le _ _)
+  rw [measureReal_univ_eq_one] at hp₁
+  change _ ≤ P.real good
+  linarith
 
 end
 
