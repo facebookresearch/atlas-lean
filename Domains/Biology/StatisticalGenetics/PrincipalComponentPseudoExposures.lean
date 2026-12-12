@@ -33,7 +33,7 @@ namespace MendelianRandomization.TimeVarying
 for restricted Lebesgue measure. For `T ≤ 0` that measure is zero.
 
 Sources: H. Tian, A. Patel and S. Burgess, https://doi.org/10.1002/sim.10222, §§2–3.2.1. -/
-abbrev ExposureCurve (T : ℝ) := Lp ℝ 2 (volume.restrict (Set.Icc 0 T))
+noncomputable abbrev ExposureCurve (T : ℝ) : Type := Lp ℝ 2 (volume.restrict (Set.Icc 0 T))
 
 variable {T : ℝ} {K L : Type*}
 
@@ -57,13 +57,14 @@ theorem pseudoExposure_eq_integral (φ : K → ExposureCurve T) (m x : ExposureC
   filter_upwards [Lp.coeFn_sub x m] with t ht
   rw [Real.inner_apply, ht, Pi.sub_apply]
 
-/-- For a probability law on real `L²[0,T]` with finite second moment, center the trajectories at
+/-- For a Borel probability law on real `L²[0,T]` with finite second moment, center the curves at
 its mean. If `φ` is orthonormal and its `i`-th function is a centered covariance eigenfunction
 with eigenvalue `eig`, the mean product of pseudo-exposures `i,j` is `eig` on the diagonal and
 zero off it. No assumption of independence of the scores is needed.
 
 Sources: H. Tian, A. Patel and S. Burgess, https://doi.org/10.1002/sim.10222, §3.2.1. -/
-theorem pseudoExposure_secondMoment [DecidableEq K] {P : Measure (ExposureCurve T)}
+theorem pseudoExposure_secondMoment [DecidableEq K] [MeasurableSpace (ExposureCurve T)]
+    [BorelSpace (ExposureCurve T)] {P : Measure (ExposureCurve T)}
     [IsProbabilityMeasure P] (hP : MemLp id 2 P) {φ : K → ExposureCurve T}
     (hφ : Orthonormal ℝ φ) (i j : K) {eig : ℝ}
     (hi : continuousLinearMapOfBilin (covarianceBilin P) (φ i) = eig • φ i) :
@@ -105,7 +106,8 @@ theorem structuralOutcome_shift (a u : ℝ) (β x d : ExposureCurve T) :
     structuralOutcome a u β (x + d) - structuralOutcome a u β x =
       ∫ t in Set.Icc 0 T, β t * d t := by
   simp only [structuralOutcome, inner_add_right]
-  rw [show (∫ t in Set.Icc 0 T, β t * d t) = ⟪β, d⟫_ℝ by simp [L2.inner_def, Real.inner_apply]]
+  rw [show (∫ t in Set.Icc 0 T, β t * d t) = ⟪β, d⟫_ℝ by
+    simp only [L2.inner_def, Real.inner_apply]]
   ring
 
 /-- For finitely many real `L²[0,T]` directions, mean `m`, trajectory `x`, effect `β`, intercept
@@ -189,8 +191,8 @@ theorem instrumentSlope_eq_scoreSlopes [Fintype K] {Ω : Type*} [MeasurableSpace
       (∑ k, v k * (covariance Z (ξ k) P / variance Z P)) + covariance Z e P / variance Z P := by
   let s := fun ω => ∑ k, v k * ξ k ω
   have hs : MemLp s 2 P := memLp_finsetSum _ fun k _ => (hξ k).const_mul (v k)
+  change covariance Z (fun ω => m + (s + e) ω) P / variance Z P = _
   rw [covariance_const_add_right ((hs.add he).integrable (by simp))]
-  change covariance Z (s + e) P / _ = _
   rw [covariance_add_right hZ hs he, add_div]
   congr 1
   rw [show covariance Z s P = ∑ k, v k * covariance Z (ξ k) P by

@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 open MeasureTheory MendelianRandomization.TimeVarying
 open scoped InnerProductSpace
 
-private abbrev unitTime := volume.restrict (Set.Icc (0 : ℝ) 1)
+private noncomputable abbrev unitTime := volume.restrict (Set.Icc (0 : ℝ) 1)
 
 private noncomputable def flat (c : ℝ) : ExposureCurve 1 :=
   (memLp_const (μ := unitTime) (p := 2) c).toLp _
