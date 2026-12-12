@@ -19,10 +19,8 @@ import MathlibExt.MeasureTheory.Function.SimpleFuncUniformApprox
 Approximate the magnitude from below by finite-valued simple functions and restore its sign.
 We use the increasing rational approximations of the magnitude rather than a dyadic grid.
 
-Source: the signed construction and its convergence properties are developed here. For increasing
-simple approximation of a nonnegative measurable function, see Richard F. Bass, *Real Analysis for
-Graduate Students*, v5.0,
-Proposition 5.14, pp. 47–48.
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Proposition
+5.14, pp. 47–48.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
