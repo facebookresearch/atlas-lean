@@ -1,0 +1,255 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Domains.Biology.PopulationGenetics.Diffusion.WrightFisher
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import MathlibExt.Probability.Kernel.ConditionedStep
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+
+/-!
+# Feynman–Kac selection between groups with Wright–Fisher dynamics
+
+The individual-level parameters and the limiting diffusion parameters use different clocks.
+The donor-replacement sum gives a covariance, while dividing the weighted path law by its mass
+produces the same subtraction in the forward equation. Boundary populations then compete by
+exponential reweighting alone. No claim about an interior spectral gap is needed for this algebra.
+-/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory Real Set
+open scoped NNReal ENNReal unitInterval Topology
+
+namespace TwoLevelSelection
+
+noncomputable section
+
+/-- In the scaling `wI / n → ω`, `n * s → σ`, the within-group backward operator is
+`2ω L_{-σ/2}` where `L` is the unit-variance Wright–Fisher generator.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2, (3), (5)–(7); coefficient convention
+from arXiv:1903.10161v3, (1.4), Theorem 1.1. -/
+def withinGenerator (ω σ : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+  2 * ω * MathlibExt.Biology.PopulationGenetics.Diffusion.generator (-σ / 2) f x
+
+/-- At nonnegative within-group clock `ω`, the rescaled operator has drift
+`-ωσ x(1-x)` and variance `sqrt(2ω)^2 x(1-x)` on real test functions. The formula
+uses total derivatives; for `C²` tests they are the ordinary derivatives.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2, (3), (6)–(7); rescaling derived here. -/
+theorem withinGenerator_eq (ω σ : ℝ) (hω : 0 ≤ ω) (f : ℝ → ℝ) (x : ℝ) :
+    withinGenerator ω σ f x = -(ω * σ) * x * (1 - x) * deriv f x +
+      (√(2 * ω)) ^ 2 / 2 * x * (1 - x) * deriv (deriv f) x := by
+  rw [Real.sq_sqrt (mul_nonneg (by norm_num) hω)]
+  unfold withinGenerator MathlibExt.Biology.PopulationGenetics.Diffusion.generator
+  ring
+
+/-- For finite composition classes with real weights summing to one, the replacement sum
+with donor multiplier `1 + r j` is exactly the fitness–observable covariance.
+It is a population drift when the weights and replacement rates are nonnegative.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2, (4)–(5); finite-sum identity derived here. -/
+theorem groupReplacement_eq_covariance {ι : Type*} [Fintype ι] (p r f : ι → ℝ)
+    (hp : ∑ i, p i = 1) :
+    (∑ i, ∑ j, p i * p j * (1 + r j) * (f j - f i)) =
+      (∑ j, p j * r j * f j) - (∑ i, p i * f i) * ∑ j, p j * r j := by
+  have inner (i : ι) : (∑ j, p i * p j * (1 + r j) * (f j - f i)) =
+      p i * (∑ j, p j * (1 + r j) * f j) - p i * f i * ∑ j, p j * (1 + r j) := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  simp_rw [inner]
+  rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.sum_mul, hp, one_mul]
+  simp only [mul_add, mul_one, add_mul, Finset.sum_add_distrib, hp]
+  ring
+
+/-- On `m` groups of `n` individuals (`m,n > 0`), a group with count `k` jumps up at rate
+`wI k(1-k/n)` and down at `(1+s)` times that rate. Donor `i` replaces recipient `j` at rate
+`wG(1+r(kᵢ))/m`, with `r` indexed by grid count. These are jump rates when nonnegative. Boundary
+jump terms have zero coefficient. The operator sums each rate times the change in the observable `F`.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2, individual reproduction rule and (3)–(4). -/
+noncomputable def nestedMoranGenerator (m n : ℕ+) (wI s wG : ℝ) (r : Fin ((n : ℕ) + 1) → ℝ)
+    (F : (Fin (m : ℕ) → Fin ((n : ℕ) + 1)) → ℝ) (x : Fin (m : ℕ) → Fin ((n : ℕ) + 1)) : ℝ :=
+  (∑ i : Fin (m : ℕ),
+    let k := (x i).val
+    let a := wI * k * (1 - (k : ℝ) / (n : ℝ))
+    a * (F (Function.update x i (Fin.ofNat ((n : ℕ) + 1) (k + 1))) - F x) +
+      (1 + s) * a * (F (Function.update x i (Fin.ofNat ((n : ℕ) + 1) (k - 1))) - F x)) +
+  ∑ i : Fin (m : ℕ), ∑ j : Fin (m : ℕ),
+    wG * (1 + r (x i)) / (m : ℝ) * (F (Function.update x j (x i)) - F x)
+
+/-- The right derivative of each `C²` observable under the curve `ν` of
+probabilities equals its within-group generator mean plus `wG` times its covariance with
+`r`. The within-group operator is `ω x(1-x)(f''-σ f')`. The curve starts at `ν₀`.
+
+Sources: A. Velleret, arXiv:1912.00921v2, Theorem 2.1, (5)–(6); for rescaled coefficients see
+arXiv:1903.10161v3, Theorem 1.1 and (1.4)–(1.5). -/
+def SolvesSelectionEquation (ω σ wG : ℝ) (r : unitInterval → ℝ)
+    (ν₀ : ProbabilityMeasure unitInterval) (ν : ℝ≥0 → ProbabilityMeasure unitInterval) : Prop :=
+  ν 0 = ν₀ ∧ ∀ (f : ℝ → ℝ), ContDiffOn ℝ 2 f (Icc 0 1) → ∀ t : ℝ≥0,
+    let μ : Measure unitInterval := ν t
+    HasDerivWithinAt
+      (fun u : ℝ => ∫ x : unitInterval, f (x : ℝ) ∂(ν u.toNNReal : Measure unitInterval))
+      ((∫ x : unitInterval, withinGenerator ω σ f (x : ℝ) ∂μ) + wG *
+        ((∫ x, r x * f (x : ℝ) ∂μ) - (∫ x : unitInterval, f (x : ℝ) ∂μ) * ∫ x, r x ∂μ))
+      (Ici (t : ℝ)) t
+
+/-- For a group-composition path `X` in `[0,1]`, fitness `r`, and a nonnegative time `t`, the
+path potential is the time integral of `r(Xᵤ)` from zero to `t`. As an interval integral it is
+zero if the integrand is not interval-integrable.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2.1, preceding Proposition 2.1.1. -/
+def pathPotential {Ω : Type*} (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval)
+    (t : ℝ≥0) (a : Ω) : ℝ := ∫ u in (0 : ℝ)..(t : ℝ), r (X u.toNNReal a)
+
+/-- Along a fixed path whose fitness is integrable on both adjacent intervals `[0,s]` and
+`[s,t]`, the exponential weight up to `t` is the product of the weights over the two intervals.
+The oriented-interval identity also holds without an ordering assumption on `s,t`.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2.1, multiplicative weight; derived here. -/
+theorem weight_split {Ω : Type*} (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval)
+    (a : Ω) (s t : ℝ≥0) (hs : IntervalIntegrable (fun u : ℝ => r (X u.toNNReal a)) volume 0 s)
+    (ht : IntervalIntegrable (fun u : ℝ => r (X u.toNNReal a)) volume s t) :
+    exp (pathPotential r X t a) = exp (pathPotential r X s a) *
+      exp (∫ u in (s : ℝ)..(t : ℝ), r (X u.toNNReal a)) := by
+  unfold pathPotential
+  rw [← exp_add, intervalIntegral.integral_add_adjacent_intervals hs ht]
+
+/-- Tilt the path measure by the exponential of the accumulated group fitness and push it
+forward by evaluation at `t`. It is a probability law for a probability input, integrable
+exponential weight, and measurable evaluation. The underlying tilt is zero for a nonintegrable
+weight and only measurable evaluations are interpreted as marginals.
+
+Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.1.1. -/
+def selectedLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (r : unitInterval → ℝ)
+    (X : ℝ≥0 → Ω → unitInterval) (t : ℝ≥0) : Measure unitInterval :=
+  (P.tilted (pathPotential r X t)).map (X t)
+
+/-- For measurable evaluation and a measurable real observable, integration against the
+selected law is the weighted numerator divided by the expected exponential weight. The
+identity uses Lean's total integrals and division, even for a vanishing denominator.
+
+Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.1.1. -/
+theorem integral_selectedLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval) (t : ℝ≥0)
+    (hX : Measurable (X t)) (f : unitInterval → ℝ) (hf : Measurable f) :
+    ∫ x, f x ∂selectedLaw P r X t = (∫ a, f (X t a) * exp (pathPotential r X t a) ∂P) /
+      ∫ a, exp (pathPotential r X t a) ∂P := by
+  rw [selectedLaw, integral_map hX.aemeasurable hf.aestronglyMeasurable, integral_tilted,
+    ← integral_div]
+  apply integral_congr_ae
+  filter_upwards with a
+  simp only [smul_eq_mul]
+  ring
+
+/-- With a probability input and integrable exponential path weight,
+the selected law has mass one (the evaluation represents a marginal when measurable).
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2.1, Proposition 2.1.1. -/
+theorem selectedLaw_isProbability {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval) (t : ℝ≥0)
+    (hZ : Integrable (fun a => exp (pathPotential r X t a)) P) :
+    IsProbabilityMeasure (selectedLaw P r X t) := by
+  letI := isProbabilityMeasure_tilted hZ
+  unfold selectedLaw
+  infer_instance
+
+/-- On a probability path space, subtracting the same constant from every group's fitness
+leaves the selected law unchanged when each path's fitness is integrable up to `t`.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2.1, after Proposition 2.1.1. -/
+theorem selectedLaw_sub_const {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval) (t : ℝ≥0)
+    (c : ℝ) (hint : ∀ a, IntervalIntegrable (fun u : ℝ => r (X u.toNNReal a)) volume 0 t) :
+    selectedLaw P (fun x => r x - c) X t = selectedLaw P r X t := by
+  have heq : pathPotential (fun x => r x - c) X t =
+      (fun _ => -((t : ℝ) * c)) + pathPotential r X t := by
+    funext a
+    simp only [pathPotential, intervalIntegral.integral_sub (hint a) intervalIntegrable_const,
+      intervalIntegral.integral_const, sub_zero, smul_eq_mul, Pi.add_apply]
+    ring
+  unfold selectedLaw
+  rw [heq, ← tilted_tilted (integrable_const (exp (-((t : ℝ) * c)))), tilted_const]
+
+/-- If the unnormalized observable has derivative `l + v`, and its normalizing mass has
+derivative `b` on a set of times, then at every time there with nonzero mass the normalized
+derivative is `l/Z + v/Z - (N/Z)(b/Z)`. In the forward equation these three unnormalized
+terms are the generator, fitness-times-observable, and fitness integrals respectively.
+
+Sources: A. Velleret, arXiv:1912.00921v2, (5) and Proposition 2.1.1; quotient step derived here. -/
+theorem normalized_forward_derivative {N Z : ℝ → ℝ} {l v b t : ℝ} {S : Set ℝ}
+    (hN : HasDerivWithinAt N (l + v) S t) (hZ : HasDerivWithinAt Z b S t) (hne : Z t ≠ 0) :
+    HasDerivWithinAt (fun u => N u / Z u)
+      (l / Z t + v / Z t - (N t / Z t) * (b / Z t)) S t := by
+  convert hN.fun_div hZ hne using 1 <;> field_simp <;> ring
+
+/-- If the initial mass of the all-defector groups is `p` and the two absorbing endpoints
+have death rates `ρ₀,ρ₁`, the surviving mass fraction at zero is its unnormalized exponential
+mass divided by the sum. This is a probability share for `0 ≤ p ≤ 1` and nonnegative time.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2.2 and Proposition 2.2.2. -/
+def boundaryZeroShare (p ρ₀ ρ₁ t : ℝ) : ℝ :=
+  p * exp (-ρ₀ * t) / (p * exp (-ρ₀ * t) + (1 - p) * exp (-ρ₁ * t))
+
+/-- When the two endpoint death rates are equal, every initial endpoint mixture keeps
+its mass fraction `p`; the algebra holds for all real `p,ρ,t`.
+
+Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.2.2, endpoint case. -/
+theorem boundaryZeroShare_same_rate (p ρ t : ℝ) : boundaryZeroShare p ρ ρ t = p := by
+  unfold boundaryZeroShare
+  rw [show p * exp (-ρ * t) + (1 - p) * exp (-ρ * t) = exp (-ρ * t) by ring]
+  exact mul_div_cancel_right₀ _ (exp_ne_zero _)
+
+/-- If `0 ≤ p < 1`, the surviving fraction at zero is at most the initial odds times
+`exp(-(ρ₀-ρ₁)t)`. In particular this is an exponential decay bound when `ρ₁ < ρ₀`.
+
+Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.2.2, endpoint convergence. -/
+theorem boundaryZeroShare_le (p ρ₀ ρ₁ t : ℝ) (hp : 0 ≤ p) (h1 : p < 1) :
+    boundaryZeroShare p ρ₀ ρ₁ t ≤ p / (1 - p) * exp (-(ρ₀ - ρ₁) * t) := by
+  have hb : 0 < (1 - p) * exp (-ρ₁ * t) := mul_pos (sub_pos.mpr h1) (exp_pos _)
+  have ha : 0 ≤ p * exp (-ρ₀ * t) := mul_nonneg hp (exp_pos _).le
+  calc
+    _ ≤ (p * exp (-ρ₀ * t)) / ((1 - p) * exp (-ρ₁ * t)) :=
+      div_le_div_of_nonneg_left ha hb (le_add_of_nonneg_left ha)
+    _ = _ := by
+      rw [show -(ρ₀ - ρ₁) * t = -ρ₀ * t - -ρ₁ * t by ring, exp_sub]
+      ring
+
+/-- Suppose a killed transition at a fixed time multiplies each monomorphic atom by its
+survival factor `d₀` or `d₁`, and sends the interior measure `α` to `c α` plus endpoint
+influxes `b₀ δ₀ + b₁ δ₁`. If the two endpoint mass balance equations hold, the full mixture
+with weights `y,y₀,y₁` is an eigenmeasure with the same multiplier `c`. All coefficients
+are extended nonnegative reals; normalization to a QSD additionally requires a probability
+mixture and positive finite surviving mass.
+
+Sources: A. Velleret, arXiv:1903.10161v3, §4.8, (4.30), and arXiv:1912.00921v2,
+Proposition 2.2.2; the mass-balance implication is derived here. -/
+theorem mixed_eigenmeasure (K : Kernel unitInterval unitInterval) (α : Measure unitInterval)
+    (y y₀ y₁ c d₀ d₁ b₀ b₁ : ℝ≥0∞)
+    (h₀ : K 0 = d₀ • Measure.dirac 0) (h₁ : K 1 = d₁ • Measure.dirac 1)
+    (hi : K ∘ₘ α = c • α + b₀ • Measure.dirac 0 + b₁ • Measure.dirac 1)
+    (hz : y₀ * d₀ + y * b₀ = c * y₀) (ho : y₁ * d₁ + y * b₁ = c * y₁) :
+    K ∘ₘ (y • α + y₀ • Measure.dirac 0 + y₁ • Measure.dirac 1) =
+      c • (y • α + y₀ • Measure.dirac 0 + y₁ • Measure.dirac 1) := by
+  have atom (x : unitInterval) : K ∘ₘ Measure.dirac x = K x := Measure.dirac_bind K.measurable x
+  calc
+    _ = (y * c) • α + (y₀ * d₀ + y * b₀) • Measure.dirac 0 +
+        (y₁ * d₁ + y * b₁) • Measure.dirac 1 := by
+      simp only [Measure.comp_add, Measure.comp_smul, atom, hi, h₀, h₁, smul_add, smul_smul,
+        add_smul]
+      ac_rfl
+    _ = _ := by rw [hz, ho, mul_comm y c]; simp only [smul_add, smul_smul]
+
+end
+
+end TwoLevelSelection
