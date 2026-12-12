@@ -1,0 +1,18 @@
+# Lists, stacks, queues and dynamic arrays
+
+Sequential containers and their amortized costs: linked lists, stacks with multipop, queues, deques, dynamic tables, binary counters, ropes and LRU caches.
+
+- [Binary counter](binary-counter/README.md)
+- [Braun-tree arrays](braun-tree-arrays/README.md)
+- [Double-ended queue](double-ended-queue/README.md)
+- [Doubly linked list](doubly-linked-list/README.md)
+- [Dynamic table](dynamic-table/README.md)
+- [Join list (catenable heap)](join-list-catenable-heap/README.md)
+- [Least-recently-used cache](least-recently-used-cache/README.md)
+- [List operations](list-operations/README.md)
+- [Online List Labeling](online-list-labeling/README.md)
+- [Ropes](ropes/README.md)
+- [Singly linked list](singly-linked-list/README.md)
+- [Stack with multipop](stack-with-multipop/README.md)
+- [To Chunks Uniform](to-chunks-uniform/README.md)
+- [Two-list queue](two-list-queue/README.md)

@@ -157,38 +157,39 @@ private lemma railClamp_mono (vmin vmax x y : ℝ) (h : x ≤ y) :
   unfold railClamp
   exact max_le_max le_rfl (min_le_min le_rfl h)
 
+/-- For `0 < A`, `0 < beta` and `vmin ≤ vmax`, the linear candidate clamped to the rails is a
+fixed point of the rail-limited map. The proof is a case analysis on whether the candidate lies
+below, inside or above the closed rail interval. -/
+private lemma railClamp_linearCandidate_fixed (A beta vmin vmax vi : ℝ) (hA : 0 < A)
+    (hbeta : 0 < beta) (hrail : vmin ≤ vmax) :
+    railClamp vmin vmax (linearCandidate A beta vi)
+      = railLimitedMap A beta vmin vmax vi (railClamp vmin vmax (linearCandidate A beta vi)) := by
+  have hk : 0 < A * beta := mul_pos hA hbeta
+  unfold railLimitedMap
+  rw [feedback_key A beta vi _ hA hbeta]
+  by_cases hlow : linearCandidate A beta vi < vmin
+  · rw [railClamp_eq_vmin_of_le vmin vmax _ hlow.le]
+    have hneg : A * beta * (linearCandidate A beta vi - vmin) < 0 :=
+      mul_neg_of_pos_of_neg hk (by linarith)
+    exact (railClamp_eq_vmin_of_le vmin vmax _ (by linarith)).symm
+  · by_cases hhigh : vmax < linearCandidate A beta vi
+    · rw [railClamp_eq_vmax_of_le vmin vmax _ hrail hhigh.le]
+      have hpos : 0 < A * beta * (linearCandidate A beta vi - vmax) :=
+        mul_pos hk (by linarith)
+      exact (railClamp_eq_vmax_of_le vmin vmax _ hrail (by linarith)).symm
+    · have hmem : linearCandidate A beta vi ∈ Set.Icc vmin vmax :=
+        Set.mem_Icc.mpr ⟨le_of_not_gt hlow, le_of_not_gt hhigh⟩
+      rw [railClamp_eq_self_of_mem vmin vmax _ hmem, sub_self, mul_zero, add_zero]
+      exact (railClamp_eq_self_of_mem vmin vmax _ hmem).symm
+
 /-- Existence: for `0 < A`, `0 < beta` and `vmin < vmax`, the rail-limited map has at least one
 fixed point, which lies in the rails. The proof is an explicit three-regime case analysis on
 the position of the linear candidate relative to the rails, not a contraction argument. -/
 lemma exists_fixedPoint (A beta vmin vmax vi : ℝ) (hA : 0 < A)
     (hbeta : 0 < beta) (hrail : vmin < vmax) :
-    ∃ vo : ℝ, vo = railLimitedMap A beta vmin vmax vi vo := by
-  have hk : 0 < A * beta := mul_pos hA hbeta
-  by_cases hlow : linearCandidate A beta vi < vmin
-  · refine ⟨vmin, ?_⟩
-    have harg : A * (vi - beta * vmin) ≤ vmin := by
-      rw [feedback_key A beta vi vmin hA hbeta]
-      have hneg : A * beta * (linearCandidate A beta vi - vmin) < 0 :=
-        mul_neg_of_pos_of_neg hk (by linarith)
-      linarith
-    unfold railLimitedMap
-    exact (railClamp_eq_vmin_of_le vmin vmax _ harg).symm
-  · by_cases hhigh : vmax < linearCandidate A beta vi
-    · refine ⟨vmax, ?_⟩
-      have harg : vmax ≤ A * (vi - beta * vmax) := by
-        rw [feedback_key A beta vi vmax hA hbeta]
-        have hpos : 0 < A * beta * (linearCandidate A beta vi - vmax) :=
-          mul_pos hk (by linarith)
-        linarith
-      unfold railLimitedMap
-      exact (railClamp_eq_vmax_of_le vmin vmax _ (le_of_lt hrail) harg).symm
-    · refine ⟨linearCandidate A beta vi, ?_⟩
-      have hmem : linearCandidate A beta vi ∈ Set.Icc vmin vmax :=
-        Set.mem_Icc.mpr ⟨le_of_not_gt hlow, le_of_not_gt hhigh⟩
-      have hc := linearCandidate_satisfies A beta vi hA hbeta
-      unfold railLimitedMap
-      rw [← hc]
-      exact (railClamp_eq_self_of_mem vmin vmax _ hmem).symm
+    ∃ vo : ℝ, vo = railLimitedMap A beta vmin vmax vi vo :=
+  ⟨railClamp vmin vmax (linearCandidate A beta vi),
+    railClamp_linearCandidate_fixed A beta vmin vmax vi hA hbeta hrail.le⟩
 
 /-- Uniqueness: for `0 < A`, `0 < beta` and `vmin < vmax`, the rail-limited map has at most
 one fixed point, because `vo ↦ F(vo) - vo` is strictly decreasing (the clamped
@@ -201,34 +202,14 @@ lemma fixedPoint_unique (A beta vmin vmax vi : ℝ) (hA : 0 < A)
     (h' : vo' = railLimitedMap A beta vmin vmax vi vo') :
     vo = vo' := by
   have _ := hrail
-  by_contra hne
-  have inner_strict : ∀ a b : ℝ, a < b →
-      A * (vi - beta * b) < A * (vi - beta * a) := by
-    intro a b hab
-    have hbb : beta * a < beta * b := mul_lt_mul_of_pos_left hab hbeta
-    have hsub : vi - beta * b < vi - beta * a := by linarith
-    exact mul_lt_mul_of_pos_left hsub hA
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have hu : A * (vi - beta * vo') ≤ A * (vi - beta * vo) :=
-      le_of_lt (inner_strict vo vo' hlt)
-    have hF : railLimitedMap A beta vmin vmax vi vo'
-        ≤ railLimitedMap A beta vmin vmax vi vo :=
-      railClamp_mono vmin vmax _ _ hu
-    have hcon : railLimitedMap A beta vmin vmax vi vo' - vo'
-        < railLimitedMap A beta vmin vmax vi vo - vo := by linarith
-    rw [← h, ← h'] at hcon
-    have hfalse : (0:ℝ) < 0 := by linarith
-    exact lt_irrefl 0 hfalse
-  · have hu : A * (vi - beta * vo) ≤ A * (vi - beta * vo') :=
-      le_of_lt (inner_strict vo' vo hlt)
-    have hF : railLimitedMap A beta vmin vmax vi vo
-        ≤ railLimitedMap A beta vmin vmax vi vo' :=
-      railClamp_mono vmin vmax _ _ hu
-    have hcon : railLimitedMap A beta vmin vmax vi vo - vo
-        < railLimitedMap A beta vmin vmax vi vo' - vo' := by linarith
-    rw [← h, ← h'] at hcon
-    have hfalse : (0:ℝ) < 0 := by linarith
-    exact lt_irrefl 0 hfalse
+  have hF : Antitone (railLimitedMap A beta vmin vmax vi) := fun a b hab =>
+    railClamp_mono vmin vmax _ _ (mul_le_mul_of_nonneg_left
+      (sub_le_sub_left (mul_le_mul_of_nonneg_left hab hbeta.le) vi) hA.le)
+  have hsub : StrictAnti (fun x : ℝ => railLimitedMap A beta vmin vmax vi x - x) := by
+    simp only [sub_eq_add_neg]
+    exact hF.add_strictAnti (fun _ _ hab => neg_lt_neg hab)
+  apply hsub.injective
+  simp only [← h, ← h', sub_self]
 
 /-- Headline existence-and-uniqueness: for `A, beta > 0` and
 `vmin < vmax`, the map `vo = clamp(vmin, vmax, A * (vi - beta * vo))`
@@ -248,13 +229,9 @@ lemma eq_linearCandidate_of_mem (A beta vmin vmax vi vo : ℝ)
     (hfix : vo = railLimitedMap A beta vmin vmax vi vo)
     (hmem : linearCandidate A beta vi ∈ Set.Icc vmin vmax) :
     vo = linearCandidate A beta vi := by
-  have hc := linearCandidate_satisfies A beta vi hA hbeta
-  have hFc : linearCandidate A beta vi
-      = railLimitedMap A beta vmin vmax vi (linearCandidate A beta vi) := by
-    unfold railLimitedMap
-    rw [← hc]
-    exact (railClamp_eq_self_of_mem vmin vmax _ hmem).symm
-  exact fixedPoint_unique A beta vmin vmax vi hA hbeta hrail vo _ hfix hFc
+  rw [fixedPoint_unique A beta vmin vmax vi hA hbeta hrail vo _ hfix
+    (railClamp_linearCandidate_fixed A beta vmin vmax vi hA hbeta hrail.le)]
+  exact railClamp_eq_self_of_mem vmin vmax _ hmem
 
 /-- Linear-region characterization, reverse direction: for `vmin ≤ vmax`, if a fixed
 point equals the linear candidate, then that candidate lies in the
@@ -287,16 +264,9 @@ lemma fixedPoint_eq_vmin_of_candidate_lt (A beta vmin vmax vi vo : ℝ)
     (hA : 0 < A) (hbeta : 0 < beta) (hrail : vmin < vmax)
     (hfix : vo = railLimitedMap A beta vmin vmax vi vo)
     (hlt : linearCandidate A beta vi < vmin) : vo = vmin := by
-  have hk : 0 < A * beta := mul_pos hA hbeta
-  have harg : A * (vi - beta * vmin) ≤ vmin := by
-    rw [feedback_key A beta vi vmin hA hbeta]
-    have hneg : A * beta * (linearCandidate A beta vi - vmin) < 0 :=
-      mul_neg_of_pos_of_neg hk (by linarith)
-    linarith
-  have hFv : vmin = railLimitedMap A beta vmin vmax vi vmin := by
-    unfold railLimitedMap
-    exact (railClamp_eq_vmin_of_le vmin vmax _ harg).symm
-  exact fixedPoint_unique A beta vmin vmax vi hA hbeta hrail vo vmin hfix hFv
+  rw [fixedPoint_unique A beta vmin vmax vi hA hbeta hrail vo _ hfix
+    (railClamp_linearCandidate_fixed A beta vmin vmax vi hA hbeta hrail.le)]
+  exact railClamp_eq_vmin_of_le vmin vmax _ hlt.le
 
 /-- Upper saturation: for `0 < A`, `0 < beta` and `vmin < vmax`, if the linear candidate is
 strictly above the upper rail, the unique fixed point sits exactly on the upper rail. -/
@@ -305,15 +275,8 @@ lemma fixedPoint_eq_vmax_of_vmax_lt_candidate
     (hrail : vmin < vmax)
     (hfix : vo = railLimitedMap A beta vmin vmax vi vo)
     (hlt : vmax < linearCandidate A beta vi) : vo = vmax := by
-  have hk : 0 < A * beta := mul_pos hA hbeta
-  have harg : vmax ≤ A * (vi - beta * vmax) := by
-    rw [feedback_key A beta vi vmax hA hbeta]
-    have hpos : 0 < A * beta * (linearCandidate A beta vi - vmax) :=
-      mul_pos hk (by linarith)
-    linarith
-  have hFv : vmax = railLimitedMap A beta vmin vmax vi vmax := by
-    unfold railLimitedMap
-    exact (railClamp_eq_vmax_of_le vmin vmax _ (le_of_lt hrail) harg).symm
-  exact fixedPoint_unique A beta vmin vmax vi hA hbeta hrail vo vmax hfix hFv
+  rw [fixedPoint_unique A beta vmin vmax vi hA hbeta hrail vo _ hfix
+    (railClamp_linearCandidate_fixed A beta vmin vmax vi hA hbeta hrail.le)]
+  exact railClamp_eq_vmax_of_le vmin vmax _ hrail.le hlt.le
 
 end PhyslibExt.Electronics.RailLimitedFeedback

@@ -176,4 +176,50 @@ theorem deriv_zeroPointOscillatorEnergy {h ν k T : ℝ}
   have hz := hd.hasDerivAt.add_const (h * ν / 2)
   exact ⟨hd, hz.differentiableAt, hz.deriv⟩
 
+/-- **High-temperature limit of an oscillator with zero-point energy.**
+Fix positive Planck constant $h$, frequency $\nu$, and Boltzmann constant $k$. At temperature
+$T\gt 0$, write $x=h\nu/(kT)$, $P(T)=h\nu/(e^x-1)$ for the Planck energy, and
+$Z(T)=P(T)+h\nu/2$ for the energy including the zero-point term. Then
+$Z(T)=(h\nu/2)\coth(x/2)$ and $P(T)\lt kT\lt Z(T)$. As $T\to+\infty$,
+$P(T)=kT-h\nu/2+(h\nu)^2/(12kT)+O(T^{-3})$ and $Z(T)=kT+(h\nu)^2/(12kT)+O(T^{-3})$.
+In particular, $P(T)-kT\to-h\nu/2$, whereas $Z(T)-kT\to0$. At every positive temperature both
+energies are differentiable and $P'(T)=Z'(T)$, so the zero-point shift does not change the heat
+capacity at fixed frequency. The energy formulas use total real division; only positive
+temperatures are interpreted physically.
+
+Formula sources: the oscillator partition function and mean energy with zero-point energy are
+P. Ellgen, Thermodynamics and Chemical Equilibrium, LibreTexts, §22.6 (per-mode energies; divide
+the crystal energy by `3 * N`); the `1 / 12` coefficient comes from the Bernoulli generating
+function, NIST DLMF §24.2 equation 24.2.1 and Table 24.2.1. The combined statement is assembled
+from the lemmas of this file. -/
+theorem zeroPointOscillatorEnergy_high_temperature
+    (h ν k : ℝ) (hh : 0 < h) (hν : 0 < ν) (hk : 0 < k) :
+    (∀ T : ℝ, 0 < T →
+      zeroPointOscillatorEnergy h ν k T = h * ν / 2 *
+        (Real.cosh (h * ν / (k * T) / 2) / Real.sinh (h * ν / (k * T) / 2))) ∧
+    (∀ T : ℝ, 0 < T →
+      planckOscillatorEnergy h ν k T < k * T ∧
+        k * T < zeroPointOscillatorEnergy h ν k T) ∧
+    ((fun T => planckOscillatorEnergy h ν k T -
+        (k * T - h * ν / 2 + (h * ν) ^ 2 / (12 * k * T)))
+      =O[atTop] (fun T : ℝ => (T ^ 3)⁻¹)) ∧
+    ((fun T => zeroPointOscillatorEnergy h ν k T -
+        (k * T + (h * ν) ^ 2 / (12 * k * T)))
+      =O[atTop] (fun T : ℝ => (T ^ 3)⁻¹)) ∧
+    Tendsto (fun T => zeroPointOscillatorEnergy h ν k T - k * T) atTop (𝓝 0) ∧
+    Tendsto (fun T => planckOscillatorEnergy h ν k T - k * T)
+      atTop (𝓝 (-(h * ν / 2))) ∧
+    (∀ T : ℝ, 0 < T →
+      DifferentiableAt ℝ (planckOscillatorEnergy h ν k) T ∧
+      DifferentiableAt ℝ (zeroPointOscillatorEnergy h ν k) T ∧
+      deriv (zeroPointOscillatorEnergy h ν k) T =
+        deriv (planckOscillatorEnergy h ν k) T) :=
+  ⟨fun _ hT => zeroPointOscillatorEnergy_eq_coth hh hν hk hT,
+    fun _ hT => oscillatorEnergy_bracketing hh hν hk hT,
+    planckOscillatorEnergy_expansion hh hν hk,
+    zeroPointOscillatorEnergy_expansion hh hν hk,
+    tendsto_zeroPointOscillatorEnergy_sub_classical hh hν hk,
+    tendsto_planckOscillatorEnergy_sub_classical hh hν hk,
+    fun _ hT => deriv_zeroPointOscillatorEnergy hh hν hk hT⟩
+
 end Domains.Chemistry.Thermodynamics.QuantumOscillatorHighTemp

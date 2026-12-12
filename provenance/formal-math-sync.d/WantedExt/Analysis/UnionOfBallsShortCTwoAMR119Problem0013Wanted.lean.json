@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/UnionOfBallsShortCTwoAMR119Problem0013Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2815c3a7f80d308cc03f0a7ece7d61ac23614b92befc8994c835ad90f74226f0", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: ATLAS-side docstring edit not in formal-math: the docstrings cite the problem by the list's own number, Problem 4.3.2 of the Several Complex Variables Problem List, instead of Problem 13 (and the long C^2 module's problem as Problem 4.3.3). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ed1b55e4e53a7c58842a9155029ab962980c23e172c78cec20d0b78268b8861f"}
-  ]
-}

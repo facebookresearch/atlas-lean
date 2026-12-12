@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/EntropyPowerSupermodularityAIMConvexGeometryProblem25Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3af16e2a7a5d096bcae5614143b53c00f79f460c6808045fd29404ac510282b5", "rationale": "ATLAS-side docstring edit not in formal-math: the entropy docstring states the totalised pushforward, the Radon-Nikodym and toReal conventions it uses without a density and the value 0 when f log f is not integrable; both docstrings name the extended-valued pdf as the density under HasPDF, its real projection as a density when pdf is finite almost everywhere (for instance for finite P), and finite differential entropy only for a probability measure with HasFiniteEntropyDensity. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1fb40f755fdfb6daf343693a99cb467026b7bd73f8689afe84c22e28ea40f18a"}
-  ]
-}

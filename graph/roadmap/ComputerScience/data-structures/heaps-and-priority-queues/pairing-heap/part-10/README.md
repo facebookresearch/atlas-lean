@@ -1,0 +1,12 @@
+# Pairing heap (part 10 of 10)
+
+- [Tlink eq zero](tlink-eq-zero.md)
+- [Tlink](tlink.md)
+- [Tmerge eq zero](tmerge-eq-zero.md)
+- [Tmerge](tmerge.md)
+- [Tpass1](tpass1.md)
+- [Tpass2 pass1 add Tpass1](tpass2-pass1-add-tpass1-2.md)
+- [Tpass2 pass1 add Tpass1](tpass2-pass1-add-tpass1.md)
+- [Tpass2](tpass2.md)
+- [UOp](uop.md)
+- [UTree](utree.md)

@@ -405,119 +405,79 @@ private theorem ratResidue_pow (p t : ℕ) (hp : p.Prime) (x : ℚ)
     have hmul := ratResidue_mul p t hp (x ^ k) x hx_pow_nonneg hx
     rw [pow_succ, hmul, ih, pow_succ]
 
+/-- For a prime `p`, a natural number `B` with `p ∤ B` and `s ≤ t`, the natural-number
+representative `((B : ZMod (p ^ t))⁻¹).val` of the inverse of `B` modulo `p ^ t` is, modulo
+`p ^ s`, the inverse of `B` modulo `p ^ s`. -/
+private theorem natCast_val_inv_eq_inv (p s t B : ℕ) (hp : p.Prime) (hst : s ≤ t)
+    (hB : ¬ p ∣ B) :
+    ((((B : ZMod (p ^ t))⁻¹).val : ℕ) : ZMod (p ^ s)) = (B : ZMod (p ^ s))⁻¹ := by
+  have : NeZero (p ^ t) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have hBC : (B : ZMod (p ^ t)) * ((((B : ZMod (p ^ t))⁻¹).val : ℕ) : ZMod (p ^ t)) = 1 := by
+    rw [ZMod.natCast_zmod_val]
+    exact ZMod.mul_inv_of_unit _ (isUnit_den p B t hp hB)
+  -- reduce the identity `B * C = 1` from modulus `p ^ t` to modulus `p ^ s`
+  have h := congrArg (ZMod.castHom (pow_dvd_pow p hst) (ZMod (p ^ s))) hBC
+  rw [map_mul, map_natCast, map_natCast, map_one] at h
+  exact (ZMod.inv_eq_of_mul_eq_one _ _ _ h).symm
+
 -- Key lemma: val mod p^v vanishes iff p^v divides numerator
 private theorem val_mod_pow_dvd_iff (p t v A B : ℕ) (hp : p.Prime) (hvt : v ≤ t)
     (hB : ¬ p ∣ B) :
     (((A : ZMod (p ^ t)) * (B : ZMod (p ^ t))⁻¹).val % p ^ v = 0 ↔ p ^ v ∣ A) := by
-  rcases eq_or_ne t 0 with rfl | ht0
-  · -- modulus 1: both sides true since v = 0
-    have hv0 : v = 0 := by omega
-    subst hv0
-    simp [Nat.mod_one]
-  · have hm_ne : p ^ t ≠ 0 := pow_ne_zero _ hp.ne_zero
-    have : NeZero (p ^ t) := ⟨hm_ne⟩
-    have hB_unit : IsUnit (B : ZMod (p ^ t)) := isUnit_den p B t hp hB
-    -- C is the val of B⁻¹
-    set C := ((B : ZMod (p ^ t))⁻¹).val with hC
-    have hB_inv_eq : (B : ZMod (p ^ t))⁻¹ = (C : ZMod (p ^ t)) :=
-      (ZMod.natCast_zmod_val _).symm
-    have hy_eq : (A : ZMod (p ^ t)) * (B : ZMod (p ^ t))⁻¹
-        = ((A * C : ℕ) : ZMod (p ^ t)) := by
-      rw [hB_inv_eq, ← Nat.cast_mul]
-    have hy_val : ((A : ZMod (p ^ t)) * (B : ZMod (p ^ t))⁻¹).val
-        = (A * C) % p ^ t := by
-      rw [hy_eq, ZMod.val_natCast]
-    rw [hy_val]
-    have hmod : (A * C) % p ^ t % p ^ v = (A * C) % p ^ v :=
-      Nat.mod_mod_of_dvd _ (pow_dvd_pow p hvt)
-    rw [hmod]
-    rw [Nat.dvd_iff_mod_eq_zero]
-    -- now goal: p^v ∣ A*C ↔ p^v ∣ A, using Coprime C (p^v)
-    -- show ¬ p ∣ C
-    have hC_not_dvd : ¬ p ∣ C := by
-      intro hCp
-      -- B * C ≡ 1 mod p^t, so mod p gives 0 ≡ 1, contradiction (t > 0)
-      have hBC1 : (B : ZMod (p ^ t)) * (C : ZMod (p ^ t)) = 1 := by
-        rw [← hB_inv_eq]
-        exact ZMod.mul_inv_of_unit _ hB_unit
-      have hBC_nat : ((B * C : ℕ) : ZMod (p ^ t)) = ((1 : ℕ) : ZMod (p ^ t)) := by
-        rw [Nat.cast_mul]
-        simpa [Nat.cast_one] using hBC1
-      rw [ZMod.natCast_eq_natCast_iff'] at hBC_nat
-      -- hBC_nat : (B*C) % p^t = 1 % p^t
-      have hp_dvd_m : p ∣ p ^ t := dvd_pow_self p ht0
-      -- reduce mod p
-      have h1 : (B * C) % p = 1 % p := by
-        have h1a : (B * C) % p ^ t % p = (1 % p ^ t) % p := by rw [hBC_nat]
-        rw [Nat.mod_mod_of_dvd _ hp_dvd_m, Nat.mod_mod_of_dvd _ hp_dvd_m] at h1a
-        exact h1a
-      have hBC_dvd : p ∣ B * C := Dvd.dvd.mul_left hCp B
-      rw [Nat.dvd_iff_mod_eq_zero] at hBC_dvd
-      rw [hBC_dvd] at h1
-      have h1p : 1 % p = 1 := Nat.mod_eq_of_lt hp.one_lt
-      rw [h1p] at h1
-      omega
-    have hcop : C.Coprime (p ^ v) := by
-      have hcop_p : C.Coprime p := by
-        rw [Nat.coprime_comm]
-        exact (hp.coprime_iff_not_dvd).mpr hC_not_dvd
-      exact hcop_p.pow_right v
-    constructor
-    · intro hdiv
-      have h_dvd : p ^ v ∣ A * C := Nat.dvd_of_mod_eq_zero hdiv
-      have h_A : p ^ v ∣ A := hcop.symm.dvd_of_dvd_mul_right h_dvd
-      exact Nat.mod_eq_zero_of_dvd h_A
-    · intro hdiv
-      have h_A : p ^ v ∣ A := Nat.dvd_of_mod_eq_zero hdiv
-      have h_AC : p ^ v ∣ A * C := h_A.trans (dvd_mul_right A C)
-      exact Nat.mod_eq_zero_of_dvd h_AC
+  have hm_ne : p ^ t ≠ 0 := pow_ne_zero _ hp.ne_zero
+  have : NeZero (p ^ t) := ⟨hm_ne⟩
+  -- C is the val of B⁻¹
+  set C := ((B : ZMod (p ^ t))⁻¹).val with hC
+  have hB_inv_eq : (B : ZMod (p ^ t))⁻¹ = (C : ZMod (p ^ t)) :=
+    (ZMod.natCast_zmod_val _).symm
+  have hy_eq : (A : ZMod (p ^ t)) * (B : ZMod (p ^ t))⁻¹
+      = ((A * C : ℕ) : ZMod (p ^ t)) := by
+    rw [hB_inv_eq, ← Nat.cast_mul]
+  have hy_val : ((A : ZMod (p ^ t)) * (B : ZMod (p ^ t))⁻¹).val
+      = (A * C) % p ^ t := by
+    rw [hy_eq, ZMod.val_natCast]
+  rw [hy_val]
+  have hmod : (A * C) % p ^ t % p ^ v = (A * C) % p ^ v :=
+    Nat.mod_mod_of_dvd _ (pow_dvd_pow p hvt)
+  rw [hmod]
+  -- C is a unit modulo p^v, being the inverse of B there
+  have hC_unit : IsUnit (C : ZMod (p ^ v)) := by
+    rw [hC, natCast_val_inv_eq_inv p v t B hp hvt hB]
+    exact IsUnit.of_mul_eq_one_right _ (ZMod.mul_inv_of_unit _ (isUnit_den p B v hp hB))
+  -- now goal: p^v ∣ A*C ↔ p^v ∣ A, read in ZMod (p^v)
+  rw [← Nat.dvd_iff_mod_eq_zero, ← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_eq_zero_iff,
+    Nat.cast_mul, hC_unit.mul_left_eq_zero]
+
+/-- For a prime `p` and a nonzero rational `S` with `0 ≤ padicValRat p S`, the power `p ^ v`
+divides the absolute value of the numerator of `S` if and only if `v ≤ padicValRat p S`. -/
+private theorem pow_dvd_num_natAbs_iff (p v : ℕ) (hp : p.Prime) (S : ℚ) (hS : S ≠ 0)
+    (hS_nonneg : 0 ≤ padicValRat p S) :
+    p ^ v ∣ S.num.natAbs ↔ (v : ℤ) ≤ padicValRat p S := by
+  have hA_ne : S.num.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr (Rat.num_ne_zero.mpr hS)
+  -- den multiplicity is zero
+  have hden_mult : multiplicity p S.den = 0 :=
+    Nat.multiplicity_eq_zero_iff.mpr (Or.inr (Or.inr (den_not_dvd_of_nonneg p hp S hS_nonneg)))
+  -- valuation equals multiplicity of |num|
+  have hval_eq : padicValRat p S = (multiplicity p S.num.natAbs : ℤ) := by
+    have hdef : padicValRat p S = padicValInt p S.num - multiplicity p S.den := by
+      rfl
+    rw [hden_mult, Nat.cast_zero, sub_zero] at hdef
+    exact hdef
+  rw [Nat.pow_dvd_iff_le_multiplicity hp.ne_one hA_ne, hval_eq, Nat.cast_le]
 
 -- Helper: residue val divisibility corresponds to valuation bound
 private theorem residue_val_mod_eq_zero_iff (p t v : ℕ) (hp : p.Prime) (hvt : v ≤ t)
     (S : ℚ) (hS_pos : 0 < S) (hS_nonneg : 0 ≤ padicValRat p S) :
     ((ratResidue (p ^ t) S).val % p ^ v = 0 ↔ (v : ℤ) ≤ padicValRat p S) := by
-  have hnum_pos : 0 < S.num := Rat.num_pos.mpr hS_pos
-  have hnum_ne : S.num ≠ 0 := ne_of_gt hnum_pos
-  have hnum_nonneg : 0 ≤ S.num := le_of_lt hnum_pos
-  -- A is natAbs of num
-  set A := S.num.natAbs with hA
-  have hA_ne : A ≠ 0 := by
-    rw [hA]
-    exact Int.natAbs_ne_zero.mpr hnum_ne
-  have hA_eq : ((A : ℕ) : ℤ) = S.num := Int.natAbs_of_nonneg hnum_nonneg
-  -- den multiplicity is zero
-  have hden_mult : multiplicity p S.den = 0 := by
-    rcases Rat.num_or_den_zero_padicVal S hp with hnum0 | hden0
-    · have hdef : padicValRat p S = padicValInt p S.num - multiplicity p S.den := by
-        rfl
-      rw [hnum0] at hdef
-      omega
-    · exact hden0
   have hden_not_dvd : ¬ p ∣ S.den := den_not_dvd_of_nonneg p hp S hS_nonneg
-  -- valuation equals num valuation
-  have hval_eq : padicValRat p S = (padicValInt p S.num : ℤ) := by
-    have hdef : padicValRat p S = padicValInt p S.num - multiplicity p S.den := by
-      rfl
-    rw [hden_mult] at hdef
-    simpa using hdef
-  -- padicValInt = multiplicity of A
-  have hval_int : padicValInt p S.num = multiplicity p A := by
-    rw [hA]
-    rfl
-  -- ratResidue in terms of A
+  -- ratResidue in terms of |num|
   have hres_eq : ratResidue (p ^ t) S
-      = (A : ZMod (p ^ t)) * ((S.den : ℕ) : ZMod (p ^ t))⁻¹ := by
-    unfold ratResidue
-    have hcast : (S.num : ZMod (p ^ t)) = (A : ZMod (p ^ t)) := by
-      conv_lhs => rw [← hA_eq]
-      rw [Int.cast_natCast]
-    rw [hcast]
+      = (S.num.natAbs : ZMod (p ^ t)) * ((S.den : ℕ) : ZMod (p ^ t))⁻¹ := by
+    rw [ratResidue, Nat.cast_natAbs, abs_of_nonneg (Rat.num_pos.mpr hS_pos).le]
   rw [hres_eq]
-  rw [val_mod_pow_dvd_iff p t v A S.den hp hvt hden_not_dvd]
-  -- now: p^v ∣ A ↔ (v:ℤ) ≤ v(S)
-  rw [Nat.pow_dvd_iff_le_multiplicity hp.ne_one hA_ne]
-  rw [hval_eq, hval_int]
-  norm_cast
+  rw [val_mod_pow_dvd_iff p t v S.num.natAbs S.den hp hvt hden_not_dvd]
+  -- now: p^v ∣ |num| ↔ (v:ℤ) ≤ v(S)
+  exact pow_dvd_num_natAbs_iff p v hp S hS_pos.ne' hS_nonneg
 
 private theorem gobelResidue_eq_none_iff_aux (k l p r : ℕ) (hk : 1 ≤ k) (hl : 1 ≤ l)
     (hp : p.Prime) (n : ℕ) (hn : 1 ≤ n) :
@@ -724,34 +684,10 @@ private theorem gobelResidue_eq_none_iff_aux (k l p r : ℕ) (hk : 1 ≤ k) (hl 
           omega
         -- A, B, and p^v ∣ A
         set A : ℕ := S.num.natAbs with hA_def
-        have hA_ne : A ≠ 0 := by
-          have hnum_ne : S.num ≠ 0 := ne_of_gt (Rat.num_pos.mpr hS_pos)
-          rw [hA_def]
-          exact Int.natAbs_ne_zero.mpr hnum_ne
         have hA_eq : ((A : ℕ) : ℤ) = S.num :=
           Int.natAbs_of_nonneg (le_of_lt (Rat.num_pos.mpr hS_pos))
-        have hden_mult : multiplicity p S.den = 0 := by
-          rcases Rat.num_or_den_zero_padicVal S hp with hnum0 | hden0
-          · have hdef : padicValRat p S = padicValInt p S.num - multiplicity p S.den := by
-              rfl
-            rw [hnum0] at hdef
-            omega
-          · exact hden0
-        have hval_eq_S : padicValRat p S = (padicValInt p S.num : ℤ) := by
-          have hdef : padicValRat p S = padicValInt p S.num - multiplicity p S.den := by
-            rfl
-          rw [hden_mult] at hdef
-          simpa using hdef
-        have hval_int_A : padicValInt p S.num = multiplicity p A := by
-          rw [hA_def]
-          rfl
-        have hv_le_mult : v ≤ multiplicity p A := by
-          have h1 : (v : ℤ) ≤ (multiplicity p A : ℤ) := by
-            rw [← hval_int_A, ← hval_eq_S]
-            exact hSv
-          exact Nat.cast_le.mp h1
         have hpow_dvd_A : p ^ v ∣ A :=
-          (Nat.pow_dvd_iff_le_multiplicity hp.ne_one hA_ne).mpr hv_le_mult
+          (pow_dvd_num_natAbs_iff p v hp S hS_ne hS_nonneg).mpr hSv
         set A' : ℕ := A / p ^ v with hA'_def
         have hA_eq' : p ^ v * A' = A := Nat.mul_div_cancel' hpow_dvd_A
         set u : ℕ := (m0 + 1 + 1) / p ^ v with hu_def
@@ -771,16 +707,10 @@ private theorem gobelResidue_eq_none_iff_aux (k l p r : ℕ) (hk : 1 ≤ k) (hl 
         -- ratResidue S in terms of A, B
         have hres_eq : ratResidue (p ^ t) S
             = (A : ZMod (p ^ t)) * ((S.den : ℕ) : ZMod (p ^ t))⁻¹ := by
-          unfold ratResidue
-          have hcast : (S.num : ZMod (p ^ t)) = (A : ZMod (p ^ t)) := by
-            conv_lhs => rw [← hA_eq]
-            rw [Int.cast_natCast]
-          rw [hcast]
+          rw [hA_def, ratResidue, Nat.cast_natAbs, abs_of_nonneg (Rat.num_pos.mpr hS_pos).le]
         -- C is inverse val mod m
         have hm_ne : p ^ t ≠ 0 := pow_ne_zero _ hp.ne_zero
         have : NeZero (p ^ t) := ⟨hm_ne⟩
-        have hB_unit : IsUnit ((S.den : ℕ) : ZMod (p ^ t)) :=
-          isUnit_den p S.den t hp (den_not_dvd_of_nonneg p hp S hS_nonneg)
         set C : ℕ := (((S.den : ℕ) : ZMod (p ^ t))⁻¹).val with hC_def
         have hB_inv_eq : ((S.den : ℕ) : ZMod (p ^ t))⁻¹ = (C : ZMod (p ^ t)) :=
           (ZMod.natCast_zmod_val _).symm
@@ -803,29 +733,10 @@ private theorem gobelResidue_eq_none_iff_aux (k l p r : ℕ) (hk : 1 ≤ k) (hl 
             = (A' * C) % p ^ (t - v) :=
           Nat.div_eq_of_eq_mul_right (pow_pos hp.pos v) hN_explicit
         -- (C mod m') = (B mod m')⁻¹
-        have hBC1_m : ((S.den : ℕ) : ZMod (p ^ t)) * (C : ZMod (p ^ t)) = 1 := by
-          rw [← hB_inv_eq]
-          exact ZMod.mul_inv_of_unit _ hB_unit
-        have hBC_mod : (S.den * C) % p ^ t = 1 % p ^ t := by
-          have h1 : (((S.den * C : ℕ)) : ZMod (p ^ t)) = ((1 : ℕ) : ZMod (p ^ t)) := by
-            rw [Nat.cast_mul]
-            simpa [Nat.cast_one] using hBC1_m
-          exact (ZMod.natCast_eq_natCast_iff' _ _ _).mp h1
-        have hm_dvd : p ^ (t - v) ∣ p ^ t := pow_dvd_pow p (Nat.sub_le t v)
-        have hBC_mod' : (S.den * C) % p ^ (t - v) = 1 % p ^ (t - v) := by
-          have h1a : (S.den * C) % p ^ t % p ^ (t - v) = (1 % p ^ t) % p ^ (t - v) := by
-            rw [hBC_mod]
-          rw [Nat.mod_mod_of_dvd _ hm_dvd, Nat.mod_mod_of_dvd _ hm_dvd] at h1a
-          exact h1a
-        have hBC1_m' : ((S.den : ℕ) : ZMod (p ^ (t - v))) * (C : ZMod (p ^ (t - v))) = 1 := by
-          have h1 : (((S.den * C : ℕ)) : ZMod (p ^ (t - v))) = ((1 : ℕ) : ZMod (p ^ (t - v))) :=
-            (ZMod.natCast_eq_natCast_iff' _ _ _).mpr hBC_mod'
-          rw [Nat.cast_mul] at h1
-          simpa [Nat.cast_one] using h1
         have hC_eq_inv : (C : ZMod (p ^ (t - v)))
-            = (((S.den : ℕ) : ZMod (p ^ (t - v))))⁻¹ := by
-          apply Eq.symm
-          exact ZMod.inv_eq_of_mul_eq_one _ _ _ hBC1_m'
+            = (((S.den : ℕ) : ZMod (p ^ (t - v))))⁻¹ :=
+          natCast_val_inv_eq_inv p (t - v) t S.den hp (Nat.sub_le t v)
+            (den_not_dvd_of_nonneg p hp S hS_nonneg)
         -- (N/p^v : ZMod m') = A' * B⁻¹
         have hm'_ne : p ^ (t - v) ≠ 0 := pow_ne_zero _ hp.ne_zero
         have : NeZero (p ^ (t - v)) := ⟨hm'_ne⟩

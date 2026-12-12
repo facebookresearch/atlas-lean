@@ -140,24 +140,8 @@ theorem wordsOfLength_length (n : ℕ) :
   induction n with
   | zero => simp [wordsOfLength]
   | succ n ih =>
-    have hterm : ∀ w : List α,
-        ((Finset.univ : Finset α).toList.map (fun a => w ++ [a])).length
-          = Fintype.card α := by
-      intro w
-      simp [List.length_map, Finset.length_toList]
-    have hmap : (wordsOfLength (α := α) n).map
-        (fun w => ((Finset.univ : Finset α).toList.map (fun a => w ++ [a])).length)
-        = (wordsOfLength (α := α) n).map (fun _ => Fintype.card α) := by
-      congr 1
-      funext w
-      exact hterm w
-    have hsum : ((wordsOfLength (α := α) n).map
-        (fun w => ((Finset.univ : Finset α).toList.map
-          (fun a => w ++ [a])).length)).sum
-        = (Fintype.card α) ^ n * Fintype.card α := by
-      rw [hmap]
-      simpa using congrArg (fun k => k * Fintype.card α) ih
-    rw [wordsOfLength, List.length_flatMap, hsum, pow_succ]
+    rw [wordsOfLength, List.length_flatMap]
+    simp [Finset.length_toList, ih, pow_succ]
 
 /-- The number of words of length at most `B`: `∑_{n ≤ B} |Σ| ^ n`. -/
 noncomputable def wordsUpToCount (B : ℕ) : ℕ :=
@@ -320,24 +304,8 @@ theorem assignLists_length (vs : List V) (B : ℕ) :
   induction vs with
   | nil => simp [assignLists]
   | cons i vs ih =>
-    have hterm : ∀ l : List (V × List α),
-        ((wordsUpTo (α := α) B).map (fun w => (i, w) :: l)).length
-          = wordsUpToCount (α := α) B := by
-      intro l
-      rw [List.length_map, wordsUpTo_length]
-    have hmap : (assignLists (α := α) vs B).map
-        (fun l => ((wordsUpTo (α := α) B).map (fun w => (i, w) :: l)).length)
-        = (assignLists (α := α) vs B).map (fun _ => wordsUpToCount (α := α) B) := by
-      congr 1
-      funext l
-      exact hterm l
-    have hsum : ((assignLists (α := α) vs B).map
-        (fun l => ((wordsUpTo (α := α) B).map (fun w => (i, w) :: l)).length)).sum
-        = (wordsUpToCount (α := α) B) ^ vs.length
-          * (wordsUpToCount (α := α) B) := by
-      rw [hmap, sum_map_const, ih]
-    rw [assignLists, List.length_flatMap, hsum]
-    simp only [List.length_cons, pow_succ]
+    rw [assignLists, List.length_flatMap]
+    simp [wordsUpTo_length, ih, pow_succ]
 
 end Assignments
 
