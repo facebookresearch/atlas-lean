@@ -7,7 +7,7 @@ Some fixed choice of colors and forbidden adjacent pairs makes origin-constraine
 ## Depends on
 
 - [Origin-constrained infinite tiling of the quadrant](fixed-origin-constrained-quadrant-tiling.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -2,16 +2,16 @@
 
 Open-world query answering over one transitive relation is undecidable for a fixed set of disjunctive inclusion dependencies and a fixed union of conjunctive queries, even when every relation has arity at most two.
 
-**Theorem.** There are an arity-two signature $\sigma = \sigma_B \sqcup \sigma_D$, in which $\sigma_D$ consists of one distinguished binary relation $S^+$ required to be transitive, a fixed set $\Sigma$ of [disjunctive inclusion dependencies](disjunctive-inclusion-dependencies.md), and a fixed UCQ $Q$ over $\sigma_B$ such that the following problem is undecidable: given a finite set of facts $F_0$, decide $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$, that is, whether every possibly infinite set of facts $F \supseteq F_0$ that satisfies $\Sigma$ and interprets $S^+$ transitively also satisfies $Q$.
+**Theorem.** There are an arity-two signature $\sigma = \sigma_B \sqcup \sigma_D$, in which $\sigma_D$ consists of one distinguished binary relation $S^+$ required to be transitive, a fixed set $\Sigma$ of [disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md), and a fixed UCQ $Q$ over $\sigma_B$ such that the following problem is undecidable: given a finite set of facts $F_0$, decide $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$, that is, whether every possibly infinite set of facts $F \supseteq F_0$ that satisfies $\Sigma$ and interprets $S^+$ transitively also satisfies $Q$.
 
 Some dependencies in $\Sigma$ have the distinguished relation in their body and are therefore not base-guarded.
 
 ## Depends on
 
-- [Disjunctive inclusion dependencies](disjunctive-inclusion-dependencies.md)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Query answering with transitive relations, transitive closure and linear orders](query-answering-over-transitive-and-ordered-data.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md)
+- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Query answering with transitive relations, transitive closure and linear orders](../query-answering-over-transitive-and-ordered-data.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

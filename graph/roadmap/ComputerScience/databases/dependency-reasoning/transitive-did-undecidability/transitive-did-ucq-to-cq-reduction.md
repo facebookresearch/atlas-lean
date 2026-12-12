@@ -15,9 +15,9 @@ The translation leaves the distinguished relation $S^+$ and the color relations 
 ## Depends on
 
 - [The transitive-DID encoding is equivalent to origin-constrained quadrant tiling](transitive-did-tiling-reduction.md)
-- [Disjunctive inclusion dependencies](disjunctive-inclusion-dependencies.md)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Query answering with transitive relations, transitive closure and linear orders](query-answering-over-transitive-and-ordered-data.md)
+- [Disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md)
+- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Query answering with transitive relations, transitive closure and linear orders](../query-answering-over-transitive-and-ordered-data.md)
 
 ## Proof depends on
 
