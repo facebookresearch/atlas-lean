@@ -26,8 +26,8 @@ open Finset
 /-- **Squarefree-free intervals beyond every cutoff.** For every length $L$ and lower bound
 $B$, some $M\ge B$ has no squarefree integer in $[M,M+L)$.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, exercise 2.20(ii), p. 79 (CRT hint). -/
+Source: posed as an exercise in A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531
+lecture notes, version 2013.01.07, exercise 2.20(ii), p. 79; the proof is derived here. -/
 public theorem exists_interval_not_squarefree (L B : ℕ) :
     ∃ M ≥ B, ∀ i < L, ¬ Squarefree (M + i) := by
   let p := Nat.nth Nat.Prime
@@ -55,8 +55,9 @@ public theorem exists_interval_not_squarefree (L B : ℕ) :
 $i$ such that the $(i+1)$st and $i$th entries of the increasing zero-based squarefree
 enumeration differ by at least $L$.
 
-Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
-2013.01.07, exercise 2.20(ii), p. 79. -/
+Source: posed as an exercise in A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531
+lecture notes, version 2013.01.07, exercise 2.20(ii), p. 79; the gap formulation and its proof
+are derived here. -/
 public theorem exists_squarefree_gap_ge (L : ℕ) :
     ∃ i, L ≤ nth Squarefree (i+1) - nth Squarefree i := by
   classical

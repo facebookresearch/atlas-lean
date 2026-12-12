@@ -29,8 +29,8 @@ Let $a_n$ be real coefficients. If $|a_n|=c$ for all sufficiently large $n$, for
 $c>0$, then the radius of convergence of $\sum_{n\ge 0}a_n x^n$ is one.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.8, p. 111, asks for cancellation examples; this criterion for their factors is
-derived here. -/
+Exercise 2.6.8 (posed as an exercise), p. 111, asks for cancellation examples; this criterion for
+their factors is derived here. -/
 theorem radius_one_of_eventually_abs_eq {a : ℕ → ℝ} {c : ℝ} (hc : 0 < c)
     (ha : ∀ᶠ n in atTop, |a n| = c) : (ofScalars ℝ a).radius = 1 := by
   refine (ofScalars_radius_eq_of_tendsto ℝ a (r := 1) one_ne_zero ?_).trans ENNReal.coe_one
@@ -43,8 +43,9 @@ theorem radius_one_of_eventually_abs_eq {a : ℕ → ℝ} {c : ℝ} (hc : 0 < c)
 There exist real power series $\sum a_n x^n$ and $\sum b_n x^n$, each of radius one, whose
 termwise sum $\sum(a_n+b_n)x^n$ has infinite radius of convergence.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.8(a), p. 111. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6, Exercise 2.6.8(a), p. 111. The particular
+cancelling coefficients are derived here. -/
 theorem exists_radius_one_add_radius_top :
     ∃ a b : ℕ → ℝ, (ofScalars ℝ a).radius = 1 ∧ (ofScalars ℝ b).radius = 1 ∧
       (ofScalars ℝ (fun n => a n + b n)).radius = ⊤ := by
@@ -78,8 +79,9 @@ There exist real power series $\sum a_n x^n$ and $\sum b_n x^n$, each of radius 
 Cauchy product has infinite radius of convergence. Its coefficient of $x^n$ is
 $\sum_{i=0}^n a_i b_{n-i}$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
-Exercise 2.6.8(b), p. 111. -/
+Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6, Exercise 2.6.8(b), p. 111. The particular
+factors whose Cauchy product is one are derived here. -/
 theorem exists_radius_one_sumConv_radius_top :
     ∃ f g : ℕ → ℝ, (ofScalars ℝ f).radius = 1 ∧ (ofScalars ℝ g).radius = 1 ∧
       (ofScalars ℝ (sumConv f g)).radius = ⊤ := by

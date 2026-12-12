@@ -240,12 +240,14 @@ throughout $[t_0,t_0r]$ and $p(L)$ the probability that $X$ stays nonnegative th
 For any finite real $\theta$, $p(L)=\exp((-\theta+o(1))L)$ as $L\to\infty$ if and only if
 $Q(r)=r^{-\theta+o(1)}$ as $r\to\infty$.
 
-Source: Kilian, *Persistence problems for fractional processes*,
-[§2.2, (2.2)–(2.3), p. 23](https://tuprints.ulb.tu-darmstadt.de/server/api/core/bitstreams/2d23720a-9850-4dbc-b58f-038e13b57022/content#page=33).
-Kilian uses nonpositive paths starting at time $1$ in the original clock and considers a positive
-finite exponent; (2.2)–(2.3) do not state this equivalence. Here the sign convention is reversed
-by negating the process, and stationarity allows any $t_0>0$. The equivalence keeps the barrier
-zero and does not assert that a rate exists.
+Source: Kilian, *Persistence problems for fractional processes*, §2.2,
+[paragraph after Proposition 2.2, p. 26](https://tuprints.ulb.tu-darmstadt.de/server/api/core/bitstreams/2d23720a-9850-4dbc-b58f-038e13b57022/content#page=36),
+for the direction from the exponential rate of the Lamperti transform $X$ to the algebraic rate,
+for separable self-similar centred Gaussian processes with a nonnegative covariance function and
+the event that the path stays nonpositive throughout $[1,r]$ (that is, $t_0=1$). The converse
+direction, self-similar processes with almost surely continuous paths that need not be Gaussian,
+the event that the path stays nonnegative, and arbitrary $t_0>0$ are derived here. The
+equivalence keeps the barrier zero and does not assert that a rate exists.
 -/
 public theorem persistence_rate [IsProbabilityMeasure P] (H : Ioi (0 : ℝ))
     {Y : Ioi (0 : ℝ) → Ω → ℝ} (hY : SelfSimilar H Y P) (hc : ∀ᵐ ω ∂P, Continuous fun s ↦ Y s ω)
