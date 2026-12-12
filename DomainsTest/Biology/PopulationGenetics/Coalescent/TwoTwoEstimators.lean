@@ -55,9 +55,17 @@ example (μ a b N t ν s κ : ℝ) (p : Pattern) :
       μ * (TwoTwoParams.scaled 1 a b N t ν s κ).prob p := by
   cases p <;> simp only [TwoTwoParams.scaled, TwoTwoParams.prob] <;> ring
 
--- The zero parameter vector is admissible.
-example : (⟨0, 0, 0, 0, 0, 0, 0⟩ : TwoTwoParams).Admissible := by
-  simp [TwoTwoParams.Admissible, TwoTwoParams.prob, univ_pattern]
+-- The zero parameter vector has probabilities forming a probability vector.
+example : (⟨0, 0, 0, 0, 0, 0, 0⟩ : TwoTwoParams).IsProbabilityVector := by
+  refine ⟨fun p => ?_, ?_⟩
+  · cases p <;> norm_num [TwoTwoParams.prob]
+  · simp [TwoTwoParams.prob, univ_pattern]
+
+-- A survival probability above one can give a negative probability.
+example : ¬ (⟨2, 0, 0, 0, 1, 0, 0⟩ : TwoTwoParams).IsProbabilityVector := by
+  intro h
+  have := h.1 .p10
+  norm_num [TwoTwoParams.prob] at this
 
 -- The composite likelihood of zero sites is one.
 example (q : TwoTwoParams) : twoTwoCompositeLikelihood (fun _ => 0) 0 q = 1 := by

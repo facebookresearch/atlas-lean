@@ -35,7 +35,7 @@ population 2 do not coalesce before their split; `θ = μ N_A` where `N_A` is th
 chromosomes; `T₁ = μ t₁` and `T₂ = μ t₂` are the split times of the two branches in units of
 `1/μ` generations, and `V₁ = μ ν₁` and `V₂ = μ ν₂` the expected coalescence times within each
 daughter branch, given that the pair coalesces, in the same units. The structure carries no
-constraint; `TwoTwoParams.Admissible` states the ranges of the model.
+constraint on the parameters.
 
 Source: P. Sjödin, J. McKenna and M. Jakobsson, “Estimating divergence times from DNA
 sequences”, *Genetics* 217 (2021), iyab008, section “Assuming a constant ancestral population
@@ -58,8 +58,8 @@ structure TwoTwoParams where
 
 /-- The model's parameters from per-generation data and a mutation rate `μ`: `α₁ α₂` survival
 probabilities, `N` the constant ancestral size `N_A` in chromosomes, `t₁ t₂` the split times and
-`ν₁ ν₂` the mean coalescence times within the daughter branches, all in generations. The
-parameters are `θ = μ N`, `T₁ = μ t₁`, `T₂ = μ t₂`, `V₁ = μ ν₁` and `V₂ = μ ν₂`.
+`ν₁ ν₂` the mean coalescence times within the daughter branches, given that the pair coalesces, all
+in generations. The parameters are `θ = μ N`, `T₁ = μ t₁`, `T₂ = μ t₂`, `V₁ = μ ν₁` and `V₂ = μ ν₂`.
 
 Source: Sjödin, McKenna and Jakobsson, *Genetics* 217 (2021), iyab008, section “Assuming a
 constant ancestral population size (“TT”)”, where `θ = μ N_A` and `T₁ = μ t₁`, `T₂ = μ t₂`,
@@ -87,19 +87,16 @@ noncomputable def TwoTwoParams.prob (q : TwoTwoParams) : Pattern → ℝ
   | .p21 => (2 - q.α₁) * q.α₂ * q.θ / 3
   | .p12 => (2 - q.α₂) * q.α₁ * q.θ / 3
 
-/-- The ranges of the model's parameters: `α₁, α₂ ∈ [0,1]` are probabilities, `θ = μ N_A ≥ 0`,
-the within-branch coalescence times satisfy `0 ≤ V₁ ≤ T₁` and `0 ≤ V₂ ≤ T₂` (a coalescence age
-lies between zero and the split time), and the seven polymorphic probabilities `prob` add up to
-at most one, so that `1 − ∑ prob`, the probability of the two monomorphic configurations
-`O₀,₀` and `O₂,₂` together, is nonnegative. The source does not list these ranges; this is the
-natural reading of the model's parameters, used where a likelihood is maximized.
+/-- The seven first-order probabilities `prob` of the parameters `q` are nonnegative and add up to
+at most one, so that `1 − ∑ prob`, the probability of the two monomorphic configurations `O₀,₀`
+and `O₂,₂` together, is also nonnegative: `prob` and the residual form a probability distribution
+on the seven polymorphic configurations and the monomorphic ones. No range of the parameters
+themselves is imposed.
 
-Source: Sjödin, McKenna and Jakobsson, *Genetics* 217 (2021), iyab008, section “Assuming a
-constant ancestral population size (“TT”)”, for the parameters; the ranges are not from the
-source. -/
-def TwoTwoParams.Admissible (q : TwoTwoParams) : Prop :=
-  0 ≤ q.α₁ ∧ q.α₁ ≤ 1 ∧ 0 ≤ q.α₂ ∧ q.α₂ ≤ 1 ∧ 0 ≤ q.θ ∧ 0 ≤ q.V₁ ∧ q.V₁ ≤ q.T₁ ∧ 0 ≤ q.V₂ ∧
-    q.V₂ ≤ q.T₂ ∧ ∑ p, q.prob p ≤ 1
+Source: Sjödin, McKenna and Jakobsson, *Genetics* 217 (2021), iyab008, section “Theory”, equation
+(2), which gives `p₀,₀ + p₂,₂ = 1 − ∑ pᵢ,ⱼ` over the seven polymorphic configurations. -/
+def TwoTwoParams.IsProbabilityVector (q : TwoTwoParams) : Prop :=
+  (∀ p, 0 ≤ q.prob p) ∧ ∑ p, q.prob p ≤ 1
 
 /-- The Two-Two estimators from observed site counts. Here `m p` is the number `mᵢ,ⱼ` of sites in
 the configuration `Oᵢ,ⱼ` and `mtot` the total number of sites `m_tot`. The formulas are
@@ -107,9 +104,9 @@ the configuration `Oᵢ,ⱼ` and `mtot` the total number of sites `m_tot`. The f
 `θ̂ = (3/(8 m_tot)) (2m₂,₁ + m₁,₁)(2m₁,₂ + m₁,₁)/m₁,₁`,
 `T̂₁ = (m₁,₀/2 + m₂,₀ − (2m₂,₁ + m₁,₁)(6m₁,₂ + m₁,₁)/(8m₁,₁))/m_tot`,
 `V̂₁ = ((m₁,₀ + m₁,₂)/2 − m₁,₁(2m₂,₀ − m₁,₂)/(2m₂,₁ − m₁,₁))/m_tot`, and `T̂₂, V̂₂` by exchanging
-the two index positions in `T̂₁, V̂₁`. Division in `ℝ` is total, so the values at zero
-denominators (`m₁,₁ = 0`, `2m₂,₁ = m₁,₁` or `2m₁,₂ = m₁,₁`) are not estimates; the statements about
-these estimators assume the denominators are nonzero.
+the two index positions in `T̂₁, V̂₁`. Division in `ℝ` is total (`x / 0 = 0`), so where a
+denominator vanishes (`m₁,₁ = 0`, `2m₂,₁ = m₁,₁`, `2m₁,₂ = m₁,₁` or `m_tot = 0`) the formulas
+still give values, which are not estimates.
 
 Source: Sjödin, McKenna and Jakobsson, *Genetics* 217 (2021), iyab008, section “Assuming a
 constant ancestral population size (“TT”)”, equation (3). -/
@@ -130,10 +127,9 @@ treated as independent, each site contributes the probability of its configurati
 `1 − ∑ prob`. The multinomial coefficient, constant in `q`, is omitted. The natural-number
 subtraction is the number of residual sites when `∑ m p ≤ mtot`.
 
-Source: Sjödin, McKenna and Jakobsson, *Genetics* 217 (2021), iyab008, section “Assuming a
-constant ancestral population size (“TT”)”, which equates the observed configuration frequencies
-with the probabilities `p₁,₀, …, p₁,₂` and the identity `p₀,₀ + p₂,₂ = 1 − ∑ pᵢ,ⱼ` of the
-preceding model equations. -/
+Source: Sjödin, McKenna and Jakobsson, *Genetics* 217 (2021), iyab008, section “Theory”, equation
+(2), which gives the probabilities `p₁,₀, …, p₁,₂` and the identity `p₀,₀ + p₂,₂ = 1 − ∑ pᵢ,ⱼ`, and
+the composite likelihood of independent sites built from them. -/
 noncomputable def twoTwoCompositeLikelihood (m : Pattern → ℕ) (mtot : ℕ) (q : TwoTwoParams) :
     ℝ :=
   (∏ p, q.prob p ^ m p) * (1 - ∑ p, q.prob p) ^ (mtot - ∑ p, m p)

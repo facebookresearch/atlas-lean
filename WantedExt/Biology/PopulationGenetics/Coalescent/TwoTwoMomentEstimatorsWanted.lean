@@ -46,11 +46,10 @@ coalescence ages (the integrals of the daughter ages), so the parameters are `θ
 configuration probabilities, not their exact finite-rate values. No positivity of `N` is assumed:
 the holding times are nonnegative, which forces `N ≥ 0`.
 
-Source claims: in the section “Assuming a constant ancestral population size (“TT”)”, “Then the
-probabilities in equations (2) simplify as:”, followed by the displayed formulas for
-`p₁,₀, p₀,₁, p₂,₀, p₀,₂, p₁,₁, p₂,₁, p₁,₂`. The source prints the constants as `τ₂ = θ, τ₃ = θ/3`
-and `θ = τ₄/6`; the last is read as `τ₄ = θ/6`, which is what `E[T₄₄] = N/6` gives and what the
-displayed formulas use. -/
+Source: P. Sjödin, J. McKenna and M. Jakobsson, “Estimating divergence times from DNA
+sequences”, *Genetics* 217 (2021), iyab008, section “Assuming a constant ancestral population
+size (“TT”)”, the displayed formulas after “Then the probabilities in equations (2) simplify as:”;
+the source prints `θ = τ₄/6` where `E[T₄₄] = N/6` and the formulas give `τ₄ = θ/6`. -/
 theorem_wanted observed_eq_prob_add_littleO {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : ℝ → Scoring Ω) {N : ℝ}
     (hN : ∀ k ∈ Finset.Icc 2 4, ∫ ω, e.T k ω ∂P = 2 * N / ((k : ℝ) * ((k : ℝ) - 1)))
@@ -67,32 +66,34 @@ satisfy the seven equations `q.prob p = m p / mtot`, one for each of the seven c
 exactly when `q` is `TwoTwoParams.ofCounts m mtot`: the equations have the unique solution
 `α̂₁ = 2m₁,₁/(2m₂,₁ + m₁,₁)`, `α̂₂ = 2m₁,₁/(2m₁,₂ + m₁,₁)`,
 `θ̂ = (3/(8m_tot))(2m₂,₁ + m₁,₁)(2m₁,₂ + m₁,₁)/m₁,₁`, `T̂₁, V̂₁, T̂₂, V̂₂` as defined there. No
-constraint on the range of the parameters `q` is imposed.
+constraint on the parameters `q` is imposed.
 
-Source claims: “We set … and solve for the parameters” (section “Assuming a constant ancestral
-population size (“TT”)”, before equation (3)), where the omitted formula equates `mᵢ,ⱼ/m_tot` with
-`pᵢ,ⱼ`; the solution is equation (3). -/
+Source: P. Sjödin, J. McKenna and M. Jakobsson, “Estimating divergence times from DNA
+sequences”, *Genetics* 217 (2021), iyab008, section “Assuming a constant ancestral population
+size (“TT”)”, equation (3) and the sentence before it, which sets `mᵢ,ⱼ/m_tot = pᵢ,ⱼ`. -/
 theorem_wanted prob_eq_div_iff_eq_ofCounts {m : Pattern → ℕ} {mtot : ℕ}
     (hsum : ∑ p, m p ≤ mtot) (h11 : m .p11 ≠ 0) (h21 : 2 * m .p21 ≠ m .p11)
     (h12 : 2 * m .p12 ≠ m .p11) (q : TwoTwoParams) :
     (∀ p, q.prob p = m p / mtot) ↔ q = TwoTwoParams.ofCounts m mtot
 
-/-- Under the hypotheses of `prob_eq_div_iff_eq_ofCounts`, suppose the solution
-`TwoTwoParams.ofCounts m mtot` lies in the model's parameter ranges (`TwoTwoParams.Admissible`).
-Then it is the maximum composite-likelihood estimate: it maximizes
-`twoTwoCompositeLikelihood m mtot` over all admissible parameters, and no other admissible
-parameter attains the maximum. The page's reason, that the model is saturated by these
-equations, is not an assumption here. The hypothesis that the solution is admissible is needed:
-the solution may have, for example, a negative `T̂₁`.
+/-- Under the hypotheses of `prob_eq_div_iff_eq_ofCounts`, the solution
+`TwoTwoParams.ofCounts m mtot` has probabilities that form a probability vector
+(`TwoTwoParams.IsProbabilityVector`), its composite likelihood `twoTwoCompositeLikelihood m mtot`
+is at least that of every parameter whose probabilities form a probability vector, and no other
+such parameter attains it. So the solution is the unique maximum composite-likelihood estimate.
+No range of the parameters themselves is imposed.
 
-Source claims: “this guarantees that they are also maximum likelihood estimates” (section
-“Assuming a constant ancestral population size (“TT”)”, before equation (3)). The source says
-maximum likelihood estimates; the composite likelihood is that of independent sites. -/
+Source: P. Sjödin, J. McKenna and M. Jakobsson, “Estimating divergence times from DNA
+sequences”, *Genetics* 217 (2021), iyab008, section “Assuming a constant ancestral population
+size (“TT”)”, the sentence before equation (3) (“this guarantees that they are also maximum
+likelihood estimates”), for the composite likelihood of independent sites of section “Theory”. -/
 theorem_wanted ofCounts_isMaxOn_compositeLikelihood {m : Pattern → ℕ} {mtot : ℕ}
     (hsum : ∑ p, m p ≤ mtot) (h11 : m .p11 ≠ 0) (h21 : 2 * m .p21 ≠ m .p11)
-    (h12 : 2 * m .p12 ≠ m .p11) (hadm : (TwoTwoParams.ofCounts m mtot).Admissible) :
-    IsMaxOn (twoTwoCompositeLikelihood m mtot) {q | q.Admissible} (TwoTwoParams.ofCounts m mtot) ∧
-      ∀ q : TwoTwoParams, q.Admissible →
+    (h12 : 2 * m .p12 ≠ m .p11) :
+    (TwoTwoParams.ofCounts m mtot).IsProbabilityVector ∧
+      IsMaxOn (twoTwoCompositeLikelihood m mtot) {q | q.IsProbabilityVector}
+        (TwoTwoParams.ofCounts m mtot) ∧
+      ∀ q : TwoTwoParams, q.IsProbabilityVector →
         twoTwoCompositeLikelihood m mtot q = twoTwoCompositeLikelihood m mtot
           (TwoTwoParams.ofCounts m mtot) → q = TwoTwoParams.ofCounts m mtot
 
