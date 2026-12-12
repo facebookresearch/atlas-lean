@@ -165,7 +165,7 @@ theorem Parameters.partition_reflect (q : Parameters) {x y : ℝ} (hx : 0 < x) (
     q.partition x y = q.partition (y - x) y := by
   by_cases ht : (q.transition : ℝ) < y
   · have hyx : y - x < y := by linarith
-    simp only [Parameters.partition, hxy, hyx, ht, and_self, if_true]
+    simp only [Parameters.partition, hxy, hyx, ht, and_self, ite_true]
     rw [show (y - x - (q.transition : ℝ)) ^ 2 = (x - y + q.transition) ^ 2 by ring,
       show (y - x - y + (q.transition : ℝ)) ^ 2 = (x - q.transition) ^ 2 by ring, add_comm]
   · simp [Parameters.partition, ht]
@@ -184,7 +184,7 @@ theorem Parameters.growth_mono (q : Parameters) {e T m N S O N' S' O' : ℝ}
   exact mul_le_mul_of_nonneg_right (mul_le_mul
     (mul_le_mul (mul_le_mul_of_nonneg_left (mono q.kN hN hn) hμ) (mono q.kS₁ hS hs)
       (pos q.kS₁ hS) (mul_nonneg hμ (pos q.kN (hN.trans hn))))
-    (add_le_add_right (mono q.kO hO ho) e) (add_nonneg (pos q.kO hO) he)
+    (add_le_add (mono q.kO hO ho) (le_refl e)) (add_nonneg (pos q.kO hO) he)
     (mul_nonneg (mul_nonneg hμ (pos q.kN (hN.trans hn))) (pos q.kS₁ (hS.trans hs)))) hm
 
 /-- The unknowns are number density `W(t,m)` and the four concentration trajectories
@@ -299,7 +299,8 @@ theorem IsSolution.hasDerivAt_moment {q : Parameters} {X : State} {T W₀ : ℝ 
       ((∫ x in (q.lo : ℝ)..q.hi, w' x * q.flux X T t x) +
         2 * (∫ y in (q.lo : ℝ)..q.hi, (∫ x in (q.lo : ℝ)..q.hi, w x * q.partition x y) *
           q.divisions X t y) - (∫ x in (q.lo : ℝ)..q.hi, w x * q.divisions X t x) -
-          (q.ethanolDeath (X.E t) + q.naturalDeath) * ∫ x in (q.lo : ℝ)..q.hi, w x * X.W t x) t := by
+          (q.ethanolDeath (X.E t) + q.naturalDeath) *
+            ∫ x in (q.lo : ℝ)..q.hi, w x * X.W t x) t := by
   obtain ⟨ha, hb⟩ := sol.no_flux t ⟨ht.1.le, ht.2.le⟩
   simpa only [ha, hb, mul_zero, sub_zero, zero_add] using
     GrowthFragmentation.hasDerivAt_moment (show (q.lo : ℝ) ≤ q.hi from q.lt_mass.le) reg
@@ -361,7 +362,9 @@ theorem IsSolution.hasDerivAt_totalBiomass {q : Parameters} {X : State} {T W₀ 
     intro y hy
     by_cases hΓ : q.divisionRate y = 0
     · simp [Parameters.divisions, hΓ]
-    · rw [← mul_assoc, hm y hy hΓ]
+    · change 2 * ((∫ x in (q.lo : ℝ)..q.hi, x * q.partition x y) * q.divisions X t y) =
+        y * q.divisions X t y
+      rw [← mul_assoc, hm y hy hΓ]
   rw [eq]
   ring
 

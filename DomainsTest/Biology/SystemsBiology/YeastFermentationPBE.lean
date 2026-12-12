@@ -24,7 +24,8 @@ example (q : Parameters) (T N S m : ℝ) : q.growth 0 T N S 0 m = 0 ∧
 -- At the two breakpoints the division rate takes the outer branch values.
 example (q : Parameters) : q.divisionRate q.transition = 0 ∧
     q.divisionRate q.division = q.gamma := by
-  simp [Parameters.divisionRate, not_le.mpr (show (q.transition : ℝ) < q.division from q.lt_division)]
+  have h : (q.transition : ℝ) < q.division := q.lt_division
+  simp [Parameters.divisionRate, not_le.mpr h]
 
 -- No lower cutoff is needed to make ethanol mortality vanish exactly at tolerance.
 example (q : Parameters) : q.ethanolDeath q.tolerance = 0 := by simp [Parameters.ethanolDeath]

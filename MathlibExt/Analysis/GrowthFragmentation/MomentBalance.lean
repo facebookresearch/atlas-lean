@@ -107,7 +107,8 @@ theorem hasDerivAt_moment {a b d t : ℝ} {F B w w' : ℝ → ℝ} {p W : ℝ �
   have hA := h.flux_deriv_int.continuousOn_mul hw
   have hneg : IntervalIntegrable (fun x ↦ -(w x * deriv F x)) volume a b := hA.neg
   have hAB := hneg.add (hG.const_mul 2)
-  have hv : IntervalIntegrable v volume a b := (hAB.sub h.division_int).sub (h.density_int.const_mul d)
+  have hv : IntervalIntegrable v volume a b :=
+    (hAB.sub h.division_int).sub (h.density_int.const_mul d)
   obtain ⟨U, hU, L, hL, hlip⟩ := h.time_lip
   have hdiff : ∀ᵐ x ∂volume, x ∈ uIoc a b →
       HasDerivAt (fun s ↦ w x * W s x) (v x) t := by

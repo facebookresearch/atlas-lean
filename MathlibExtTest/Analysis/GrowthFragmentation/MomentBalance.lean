@@ -32,9 +32,9 @@ example (t : ℝ) : HasDerivAt (fun s : ℝ ↦ ∫ _x in (0 : ℝ)..1, s) 1 t :
     · exact .of_forall fun _ ↦ aestronglyMeasurable_const
     · refine ⟨univ, univ_mem, fun _ ↦ 1, intervalIntegrable_const, ?_⟩
       filter_upwards with x _
-      simpa using (LipschitzWith.id.lipschitzOnWith (s := (univ : Set ℝ)))
+      simpa [id_def] using (LipschitzWith.id.lipschitzOnWith (s := (univ : Set ℝ)))
   have h := hasDerivAt_moment (d := 0) (w' := fun _ ↦ 0) zero_le_one hr
     (fun x _ ↦ (hF x).differentiableAt) continuousOn_const
     (fun x _ ↦ hasDerivAt_const x 1) intervalIntegrable_const (fun x _ ↦ by
-      simpa [balanceRate, (hF x).deriv] using hasDerivAt_id t)
+      simpa [balanceRate, (hF x).deriv] using hasDerivAt_id' t)
   simpa [F] using h
