@@ -45,21 +45,16 @@ expectations well defined; bounded measurable predictors and auditors satisfy
 this condition. For a subpopulation indicator, the bound is on the unnormalized
 residual, weighted by the probability of that subpopulation.
 Here $X$ is a measurable space of individuals and $D$ is a probability law on
-$X \times \mathrm{Bool}$, pairs of an individual and its label. That $D$ is a probability law,
-the bounds on the values of $p$ and of the auditors and the integrability of the residuals are
-part of the setting; the characterization holds without them, with the integral of a
-non-integrable residual taken to be $0$.
+$X \times \mathrm{Bool}$, pairs of an individual and its label. The probability-law instance is
+required to form the predicate. Its stated characterization assumes the bounds on the predictor
+and auditors and the integrability of each weighted residual. The proof is reflexivity because
+the predicate is defined by that bound. Lean assigns integral $0$ to a non-integrable weighted
+residual.
 
-Source: introduced here, for the multiaccuracy of M. P. Kim, A. Ghorbani and J. Zou,
-"Multiaccuracy: Black-Box Post-Processing for Fairness in Classification", AIES (2019),
-arXiv:1805.12317v2 (the version read), Section 2.1, p. 4, which is stated there one-sided: a
-hypothesis $f : X \to [0,1]$ is $(C, \alpha)$-multiaccurate when
-$\mathbb{E}_{x \sim D}[c(x)(f(x) - y(x))] \le \alpha$ for every $c \in C$, where the label
-$y(x)$ is a function of the individual $x$ and $\alpha \ge 0$. They adapt it from
-U. Hébert-Johnson, M. P. Kim, O. Reingold and G. N. Rothblum, "Multicalibration: Calibration for
-the (Computationally-Identifiable) Masses", ICML (2018), arXiv:1711.08513v2 (the version read),
-Definitions 2.1 and 2.7, pp. 14 and 17, which bound by $\alpha$, for every set of a collection,
-the absolute value of the average over that set of the prediction minus the true probability. -/
+Sources: Hebert-Johnson, Kim, Reingold and Rothblum, *Multicalibration: Calibration
+for the (Computationally-Identifiable) Masses*, ICML (2018), arXiv:1711.08513;
+Kim, Ghorbani and Zou, *Multiaccuracy: Black-Box Post-Processing for Fairness in
+Classification*, AIES (2019), arXiv:1805.12317. -/
 @[expose] public def multiaccuracyPredicate {X : Type*} [MeasurableSpace X]
     (D : Measure (X × Bool)) [_hD : IsProbabilityMeasure D] :
     {Multiaccurate : (X → ℝ) → Set (X → ℝ) → ℝ → Prop //
