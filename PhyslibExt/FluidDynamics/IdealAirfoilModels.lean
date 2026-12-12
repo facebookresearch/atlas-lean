@@ -324,6 +324,40 @@ theorem differentiableAt_farFieldZeta {a : ℝ} (ha : 0 < a) {z : ℂ}
   unfold farFieldZeta
   exact hleft.fun_mul hright
 
+/-- Kutta condition at the trailing edge `ζ = a`, for `0 < a`: the circle-plane numerator
+`U * (exp (-α * I) - a^2 * exp (α * I) / ζ^2) + Γ / (2 * π * I * ζ)` vanishes at `ζ = a`
+if and only if `Γ = -4 * π * a * U * sin α`. -/
+private lemma kutta_numerator_eq_zero_iff {a U Γ α : ℝ} (ha : 0 < a) :
+    (U : ℂ) * (Complex.exp (-α * Complex.I) -
+        a ^ 2 * Complex.exp (α * Complex.I) / (a : ℂ) ^ 2) +
+      (Γ : ℂ) / (2 * Real.pi * Complex.I * a) = 0 ↔
+    (Γ : ℂ) = (-4 * Real.pi * a * U * Real.sin α : ℝ) := by
+  have ha0 : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt ha)
+  have ha20 : (a : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 ha0
+  have hsin := Complex.two_sin ((α : ℝ) : ℂ)
+  have hD : (Complex.exp ((-(α : ℂ)) * Complex.I) - Complex.exp ((α : ℂ) * Complex.I))
+      = -(2 * Complex.sin (α : ℂ) * Complex.I) := by
+    have h1 := congrArg (· * Complex.I) hsin.symm
+    simp only [mul_assoc, Complex.I_mul_I] at h1
+    linear_combination -h1
+  have h2 : ((2 : ℂ)) ≠ 0 := by norm_num
+  have hpi : ((Real.pi : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hM : (2 * Real.pi * Complex.I * (a : ℂ) : ℂ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero h2 hpi) Complex.I_ne_zero) ha0
+  have hcast : ((-4 * Real.pi * a * U * Real.sin α : ℝ) : ℂ)
+      = -4 * (Real.pi : ℂ) * (a : ℂ) * (U : ℂ) * ((Real.sin α) : ℂ) := by
+    push_cast
+    ring
+  have hK : -((U : ℂ) * (-(2 * ((Real.sin α : ℝ) : ℂ) * Complex.I))) *
+        (2 * Real.pi * Complex.I * (a : ℂ))
+      = ((-4 * Real.pi * a * U * Real.sin α : ℝ) : ℂ) := by
+    rw [hcast]
+    linear_combination (4 * (U : ℂ) * ((Real.sin α) : ℂ) * (Real.pi : ℂ) * (a : ℂ)) *
+      Complex.I_mul_I
+  rw [mul_div_cancel_left₀ _ ha20, hD, ← Complex.ofReal_sin, add_eq_zero_iff_neg_eq,
+    eq_div_iff hM, hK, eq_comm]
+
 /-- Kutta cancellation at the trailing edge `ζ = a`: if the
 circle-plane numerator
 `U * (exp (-α * I) - a^2 * exp (α * I) / ζ^2) + Γ / (2 * π * I * ζ)`
@@ -333,34 +367,7 @@ theorem kutta_cancellation {a U Γ α : ℝ} (ha : 0 < a) :
         a ^ 2 * Complex.exp (α * Complex.I) / (a : ℂ) ^ 2) +
       (Γ : ℂ) / (2 * Real.pi * Complex.I * a) = 0 →
     (Γ : ℂ) = (-4 * Real.pi * a * U * Real.sin α : ℝ) := by
-  intro h
-  have ha0 : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt ha)
-  have ha20 : (a : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 ha0
-  rw [mul_div_cancel_left₀ _ ha20] at h
-  have hsin := Complex.two_sin ((α : ℝ) : ℂ)
-  have hD : (Complex.exp ((-(α : ℂ)) * Complex.I) - Complex.exp ((α : ℂ) * Complex.I))
-      = -(2 * Complex.sin (α : ℂ) * Complex.I) := by
-    have h1 := congrArg (· * Complex.I) hsin.symm
-    simp only [mul_assoc, Complex.I_mul_I] at h1
-    linear_combination -h1
-  rw [hD, ← Complex.ofReal_sin] at h
-  have h2 : ((2 : ℂ)) ≠ 0 := by norm_num
-  have hpi : ((Real.pi : ℝ) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hM : (2 * Real.pi * Complex.I * (a : ℂ) : ℂ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero h2 hpi) Complex.I_ne_zero) ha0
-  have hlin : (Γ : ℂ) / (2 * Real.pi * Complex.I * (a : ℂ))
-      = -((U : ℂ) * (-(2 * ((Real.sin α : ℝ) : ℂ) * Complex.I))) := by
-    linear_combination h
-  rw [div_eq_iff hM] at hlin
-  rw [hlin]
-  have hcast : ((-4 * Real.pi * a * U * Real.sin α : ℝ) : ℂ)
-      = -4 * (Real.pi : ℂ) * (a : ℂ) * (U : ℂ) * ((Real.sin α) : ℂ) := by
-    push_cast
-    ring
-  rw [hcast]
-  linear_combination (4 * (U : ℂ) * ((Real.sin α) : ℂ) * (Real.pi : ℂ) * (a : ℂ)) *
-    Complex.I_mul_I
+  exact (kutta_numerator_eq_zero_iff ha).mp
 
 
 private theorem norm_ratio (a : ℝ) (ζ : ℂ) :
@@ -408,33 +415,8 @@ noncomputable def physicalVelocity (a U Γ α : ℝ) (z : ℂ) : ℂ :=
 vanishes at `ζ = a`. -/
 lemma circleVelocity_kutta_trailingEdge {a U α : ℝ} (ha : 0 < a) :
     circleVelocity a U (-4 * Real.pi * a * U * Real.sin α) α (a : ℂ) = 0 := by
-  have ha0 : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt ha)
-  have ha20 : (a : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 ha0
-  have hsin := Complex.two_sin ((α : ℝ) : ℂ)
-  have hD : (Complex.exp ((-(α : ℂ)) * Complex.I) - Complex.exp ((α : ℂ) * Complex.I))
-      = -(2 * Complex.sin (α : ℂ) * Complex.I) := by
-    have h1 := congrArg (· * Complex.I) hsin.symm
-    simp only [mul_assoc, Complex.I_mul_I] at h1
-    linear_combination -h1
-  have h2 : ((2 : ℂ)) ≠ 0 := by norm_num
-  have hpi : ((Real.pi : ℝ) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hM : (2 * Real.pi * Complex.I * (a : ℂ) : ℂ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero h2 hpi) Complex.I_ne_zero) ha0
-  have hcast : ((-4 * Real.pi * a * U * Real.sin α : ℝ) : ℂ)
-      = -4 * (Real.pi : ℂ) * (a : ℂ) * (U : ℂ) * ((Real.sin α) : ℂ) := by
-    push_cast
-    ring
-  have hΓ : ((-4 * Real.pi * a * U * Real.sin α : ℝ) : ℂ)
-        / (2 * Real.pi * Complex.I * (a : ℂ))
-      = -((U : ℂ) * (-(2 * ((Real.sin α : ℝ) : ℂ) * Complex.I))) := by
-    rw [div_eq_iff hM, hcast]
-    linear_combination
-      (-(4 * (U : ℂ) * ((Real.sin α : ℝ) : ℂ) * (Real.pi : ℂ) * (a : ℂ))) *
-        Complex.I_mul_I
   unfold circleVelocity
-  rw [mul_div_cancel_left₀ _ ha20, hD, ← Complex.ofReal_sin, hΓ]
-  exact add_neg_cancel _
+  exact (kutta_numerator_eq_zero_iff ha).mpr rfl
 
 /-- Route step: for `4 * a ≤ ‖z‖` the conformal denominator is bounded
 away from zero, `3 / 4 ≤ ‖1 - a^2 / ζ(z)^2‖`. -/
@@ -456,6 +438,24 @@ lemma norm_denominator_ge {a : ℝ} (ha : 0 < a) {z : ℂ}
   rw [norm_one] at h1
   linarith [h1, hw]
 
+/-- The circle-plane velocity `circleVelocity a U Γ α` is complex-differentiable at every
+nonzero point `ζ`. -/
+private lemma differentiableAt_circleVelocity (a U Γ α : ℝ) {ζ : ℂ} (hζ : ζ ≠ 0) :
+    DifferentiableAt ℂ (circleVelocity a U Γ α) ζ := by
+  have h2πI : (2 * Real.pi * Complex.I : ℂ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero (by exact_mod_cast Real.pi_ne_zero))
+      Complex.I_ne_zero
+  have hfirst : DifferentiableAt ℂ
+      (fun ζ : ℂ => (U : ℂ) * (Complex.exp (-α * Complex.I) -
+        (a : ℂ) ^ 2 * Complex.exp (α * Complex.I) / ζ ^ 2)) ζ :=
+    (((differentiableAt_const ((a : ℂ) ^ 2 * Complex.exp (α * Complex.I))).fun_div
+      (differentiableAt_pow 2) (pow_ne_zero 2 hζ)).const_sub _).const_mul _
+  have hsecond : DifferentiableAt ℂ
+      (fun ζ : ℂ => (Γ : ℂ) / (2 * Real.pi * Complex.I * ζ)) ζ :=
+    (differentiableAt_const (Γ : ℂ)).fun_div (differentiableAt_id.const_mul _)
+      (mul_ne_zero h2πI hζ)
+  exact hfirst.fun_add hsecond
+
 /-- Holomorphy: the physical complex velocity is complex-differentiable on
 the whole far-field exterior `2 * a < ‖z‖`. -/
 lemma differentiableOn_physicalVelocity {a : ℝ} (ha : 0 < a) (U Γ α : ℝ) :
@@ -473,28 +473,8 @@ lemma differentiableOn_physicalVelocity {a : ℝ} (ha : 0 < a) (U Γ α : ℝ) :
     differentiableAt_farFieldZeta ha hz2a
   have hζ2diff : DifferentiableAt ℂ (fun z : ℂ => (farFieldZeta a z) ^ 2) z :=
     hζdiff.fun_pow 2
-  have h2πI0 : (2 * Real.pi * Complex.I : ℂ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero))
-      Complex.I_ne_zero
-  have hpow2 : DifferentiableAt ℂ (fun ζ : ℂ => ζ ^ 2) (farFieldZeta a z) :=
-    differentiableAt_pow 2
-  have hsub : DifferentiableAt ℂ
-      (fun ζ : ℂ => Complex.exp (-α * Complex.I) -
-        (a : ℂ) ^ 2 * Complex.exp (α * Complex.I) / ζ ^ 2) (farFieldZeta a z) :=
-    ((differentiableAt_const ((a : ℂ) ^ 2 * Complex.exp (α * Complex.I))).fun_div
-      hpow2 hζ2).const_sub _
-  have hfirst : DifferentiableAt ℂ
-      (fun ζ : ℂ => (U : ℂ) * (Complex.exp (-α * Complex.I) -
-        (a : ℂ) ^ 2 * Complex.exp (α * Complex.I) / ζ ^ 2)) (farFieldZeta a z) :=
-    hsub.const_mul _
-  have hlin : DifferentiableAt ℂ
-      (fun ζ : ℂ => 2 * Real.pi * Complex.I * ζ) (farFieldZeta a z) :=
-    differentiableAt_id.const_mul _
-  have hsecond : DifferentiableAt ℂ
-      (fun ζ : ℂ => (Γ : ℂ) / (2 * Real.pi * Complex.I * ζ)) (farFieldZeta a z) :=
-    (differentiableAt_const (Γ : ℂ)).fun_div hlin (mul_ne_zero h2πI0 hζ0)
   have hN : DifferentiableAt ℂ (circleVelocity a U Γ α) (farFieldZeta a z) :=
-    hfirst.fun_add hsecond
+    differentiableAt_circleVelocity a U Γ α hζ0
   have hNcomp : DifferentiableAt ℂ
       (fun z : ℂ => circleVelocity a U Γ α (farFieldZeta a z)) z :=
     hN.comp z hζdiff
@@ -1558,30 +1538,13 @@ lemma blasiusForce_circleVelocity_zero {ρ a U Γ R : ℝ} (hρ : 0 < ρ) (ha : 
     (hU : 0 < U) (hR : a ≤ R) :
     BlasiusForce.blasiusForce ρ (JoukowskiBranch.circleVelocity a U Γ 0) R =
       Complex.I * ρ * U * Γ := by
-  have hpi : ((Real.pi : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  have h2πI : (2 * Real.pi * Complex.I : ℂ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero two_ne_zero hpi) Complex.I_ne_zero
   have hne : ∀ z : ℂ, a / 2 < ‖z‖ → z ≠ 0 := by
     intro z hz h
     rw [h, norm_zero] at hz
     linarith
   have hW : DifferentiableOn ℂ (JoukowskiBranch.circleVelocity a U Γ 0)
-      {z : ℂ | a / 2 < ‖z‖} := by
-    intro z hz
-    have hz0 : z ≠ 0 := hne z hz
-    have hpow2 : DifferentiableAt ℂ (fun ζ : ℂ => ζ ^ 2) z := differentiableAt_pow 2
-    have hsub : DifferentiableAt ℂ
-        (fun ζ : ℂ => Complex.exp (-((0 : ℝ) : ℂ) * Complex.I) -
-          (a : ℂ) ^ 2 * Complex.exp (((0 : ℝ) : ℂ) * Complex.I) / ζ ^ 2) z :=
-      ((differentiableAt_const ((a : ℂ) ^ 2 * Complex.exp (((0 : ℝ) : ℂ) * Complex.I))).fun_div
-        hpow2 (pow_ne_zero 2 hz0)).const_sub _
-    have hfirst := hsub.const_mul (U : ℂ)
-    have hlin : DifferentiableAt ℂ (fun ζ : ℂ => 2 * Real.pi * Complex.I * ζ) z :=
-      differentiableAt_id.const_mul _
-    have hsecond : DifferentiableAt ℂ
-        (fun ζ : ℂ => (Γ : ℂ) / (2 * Real.pi * Complex.I * ζ)) z :=
-      (differentiableAt_const (Γ : ℂ)).fun_div hlin (mul_ne_zero h2πI hz0)
-    exact (hfirst.fun_add hsecond).differentiableWithinAt
+      {z : ℂ | a / 2 < ‖z‖} := fun z hz =>
+    (JoukowskiBranch.differentiableAt_circleVelocity a U Γ 0 (hne z hz)).differentiableWithinAt
   have h := BlasiusForce.blasiusForce_eq (ρ := ρ) (U := U) (Γ := Γ) (α := 0) (R0 := a / 2)
     (R1 := a) (K := U * a ^ 2) (W := JoukowskiBranch.circleVelocity a U Γ 0)
     (e := fun z => -((U : ℂ) * (a : ℂ) ^ 2 / z ^ 2)) hρ hU (by positivity) (by linarith) hW
