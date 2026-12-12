@@ -410,4 +410,253 @@ theorem edgeColorable_typeA2 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.ca
   exact h96 V rfl (H \ X) hHf2 hlow (univ \ I).card (fun v => by
       have := hUC3 v; rw [card_univ_sdiff_fin]; omega) ⟨w₁, hw₁'⟩ hspread hcount
 
+/-! ### Type B -/
+
+set_option maxHeartbeats 2000000 in
+-- one application of Steps 3-9 with all its hypotheses, then Lemma 9.2
+/-- **Theorem 1.1 in Type $B$.** If $\varphi$ is a Type B colouring of the medium and large
+edges, then $H$ is $n$-edge-colourable: $|U| \le 2\delta n$ (Claim 1.3), no colour class is
+difficult, the reservoir is $R_{\mathrm{abs}}$ (Proposition 10.3), $S = U$, and
+$H_{\mathrm{final}}$ is coloured by keeping $\varphi$ on the medium and large edges and
+colouring the reservoir edges by Lemma 9.2. -/
+theorem edgeColorable_typeB (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.card V))
+    (H : Finset (Finset V)) (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
+    (φ : Finset V → Fin (Fintype.card V))
+    (hBc : IsTypeBColoring (largerEdges H K.r₁) K.r₁ K.r₀ K.β K.γ₁ K.δ K.γ₂ φ) :
+    EdgeColorable H (Fintype.card V) := by
+  classical
+  obtain ⟨hμβξ, hμρ⟩ := K.μ_le hK
+  obtain ⟨-, -, hgB, hr₁3, hξ0, hβ0, -, -, -, -, -, -, -, h3ρ, hδ0, h28δ, h8δ, hδε, hγδ, hβδ,
+    hδr₀, hδγ₂, -⟩ := hK
+  obtain ⟨-, -, -, hIB, -, h106B, -, h712, -, -, h103B, -, h22, hμ⟩ := hI
+  have hgB' := hgB
+  obtain ⟨hρa0, hρaρ, hρ1, hε0, hε1, hγ0, hgε, hgρ, hgξ, hξγ, hβγ, hr₁β, hr₀ρε⟩ := hgB'
+  simp only [Consts.typeB] at hρa0 hρaρ hρ1 hε0 hε1 hγ0 hgε hgρ hgξ hξγ hβγ hr₁β hr₀ρε
+  have hn0 : (0 : ℝ) ≤ Fintype.card V := Nat.cast_nonneg _
+  have hμn : K.μ * Fintype.card V ≤ K.β * K.γ₂ * Fintype.card V := by
+    have := mul_le_mul_of_nonneg_right hμβξ hn0
+    have h' : K.β * K.ξ * Fintype.card V ≤ K.β * K.γ₂ * Fintype.card V :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) hβ0.le) hn0
+    linarith
+  have hn : (10 : ℝ) ^ 6 ≤ K.β * K.γ₂ * Fintype.card V := hμ.trans hμn
+  have hρn : (10 : ℝ) ^ 6 ≤ K.ρ₁ * Fintype.card V :=
+    hμ.trans (mul_le_mul_of_nonneg_right hμρ hn0)
+  have hn6 : (10 : ℝ) ^ 6 ≤ Fintype.card V := by
+    have hβγ1 : K.β * K.γ₂ ≤ 1 := by
+      have hγ21 : K.γ₂ ≤ 1 := by
+        have := Real.sq_sqrt hγ0.le
+        nlinarith [Real.sqrt_nonneg K.γ₂]
+      have := mul_le_mul (show K.β ≤ 1 by linarith) hγ21 hγ0.le zero_le_one
+      linarith
+    have := mul_le_mul_of_nonneg_right hβγ1 hn0
+    linarith
+  have hn8 : 8 ≤ Fintype.card V := by
+    have : (8 : ℝ) ≤ Fintype.card V := by linarith
+    exact_mod_cast this
+  have hVne : Nonempty V := Fintype.card_pos_iff.1 (by omega)
+  set HL := largerEdges H K.r₁ with hHL
+  set U := nearFullVerts id H K.ε₂ with hU
+  set G' := nearFullGraph id H K.ε₂ with hG'
+  set 𝒱 := famV H HL φ K.ε₂ with h𝒱
+  obtain ⟨hvol, hprop, hhugecov, Cmed, hCmc, hmed, hmedcov, hrest⟩ := hBc
+  have hHLlin : IsLinear HL := hH.mono largerEdges_subset
+  have hHLbig : ∀ e ∈ HL, K.r₁ < e.card := fun e he => (Finset.mem_filter.1 he).2
+  -- Claim 1.3
+  have hUδ : (U.card : ℝ) ≤ 2 * K.δ * Fintype.card V :=
+    hH.card_nearFullVerts_le_of_vol (X := extremalEdges HL K.δ)
+      (extremalEdges_subset.trans largerEdges_subset)
+      (fun e he => hr₁3.trans (hHLbig e (extremalEdges_subset he)).le) hδ0.le (by linarith) hvol
+      (by omega)
+  have hUsmall : (U.card : ℝ) ≤ (1 - 10 * K.ε₂) * Fintype.card V := by
+    have : 2 * K.δ * Fintype.card V ≤ (1 - 10 * K.ε₂) * Fintype.card V :=
+      mul_le_mul_of_nonneg_right (by linarith) hn0
+    linarith
+  have hδn : K.δ * Fintype.card V ≤ K.ε₂ * Fintype.card V := mul_le_mul_of_nonneg_right hδε hn0
+  have hhugeU : ∀ e ∈ hugeEdges HL K.β,
+      ((covered id (colorClass HL φ (φ e)) ∩ U).card : ℝ) ≤ K.ε₂ * Fintype.card V := by
+    intro e he
+    have h1 : (covered id (colorClass HL φ (φ e)) ∩ U).card ≤
+        (covered id (colorClass HL φ (φ e))).card := Finset.card_le_card Finset.inter_subset_left
+    have h1' : ((covered id (colorClass HL φ (φ e)) ∩ U).card : ℝ) ≤
+        (covered id (colorClass HL φ (φ e))).card := by exact_mod_cast h1
+    linarith [hhugecov e he]
+  have hnodiff : ∀ e ∈ hugeEdges HL K.β,
+      ¬ IsDifficult id H K.ε₂ (colorClass HL φ (φ e)) := fun e he =>
+    not_isDifficult_of_card_covered_le hUδ h8δ (hhugecov e he)
+  have hγ₁₂ : K.γ₁ * Fintype.card V ≤ K.γ₂ * Fintype.card V :=
+    mul_le_mul_of_nonneg_right (by linarith) hn0
+  obtain ⟨Rrnd, hRsub, habsR, -, -⟩ := h103B V rfl H hH 𝒱 (card_famV_le_rpow H HL φ K.ε₂ hn8)
+  set Rres := Rrnd ∩ G' with hRres
+  have hRresG : Rres ⊆ twoEdges id H := Finset.inter_subset_left.trans hRsub
+  have hRres2 : ∀ e ∈ Rres, e.card = 2 := fun e he => card_of_mem_twoEdges e (hRresG he)
+  obtain ⟨s', hs', hs'1, hs'2⟩ := h106B V rfl H hH 𝒱 (univ_mem_famV _ _ _ _) Rres hRresG
+    (Or.inr (Or.inr ⟨habsR, h3ρ⟩))
+  have hRup : ∀ w ∉ U, (degree Rres w : ℝ) ≤
+      K.ρ₂ * (1 - K.ε₂) * Fintype.card V + K.ξ * Fintype.card V := by
+    intro w hw
+    have h1 := (abs_le.1 (habsR.2.1 univ (univ_mem_famV _ _ _ _) w).1).2
+    rw [Finset.inter_univ, Finset.inter_univ] at h1
+    have h2 : degree Rres w = (nbr Rres w).card := degree_eq_card_nbr hRres2 w
+    have h3 : (nbr G' w).card ≤ degree (twoEdges id H) w := by
+      rw [degree_eq_card_nbr card_of_mem_twoEdges]
+      refine Finset.card_le_card fun u hu => ?_
+      simp only [nbr, Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
+      exact (Finset.mem_filter.1 hu).1
+    have h4 : (degree (twoEdges id H) w : ℝ) < (1 - K.ε₂) * Fintype.card V :=
+      not_le.1 fun h => hw (mem_highDeg.2 h)
+    have h3' : ((nbr G' w).card : ℝ) ≤ degree (twoEdges id H) w := by exact_mod_cast h3
+    have h5 := mul_le_mul_of_nonneg_left (h3'.trans h4.le) hρa0.le
+    rw [h2]
+    linarith
+  rcases exists_final K K.typeB hgB hr₁3 hξ0 hβ0 hIB h712 h22 hn H hH h2 φ hprop Cmed hCmc
+    hmed (fun c hc => (hmedcov c hc).trans hγ₁₂) hrest hhugeU
+    (fun e he hd => absurd hd (hnodiff e he)) (fun e he _ _ hd _ => absurd hd (hnodiff e he))
+    Rres Rres hRresG subset_rfl habsR hRup s' hs' hs'1 hs'2 U subset_rfl
+    (fun h => absurd h (not_lt.2 hUsmall)) with h | ⟨I, M, hm, hcolM, hF3, -, -, hUC4, -, hT2, -,
+      hF1, -⟩
+  · exact h
+  set X := I.biUnion M with hX
+  have hdeg := hUC4 (Or.inr hUsmall)
+  set Cf := univ \ I with hCf
+  have hCfc : Cf.card = Fintype.card V - I.card := card_univ_sdiff_fin I
+  have hIn : I.card + 1 ≤ Fintype.card V := by
+    obtain ⟨w⟩ := hVne
+    have := hdeg w
+    omega
+  set Gf := Rres \ X with hGf
+  set HLf := HL.filter fun e => φ e ∈ Cf with hHLf
+  have hRresH : Rres ⊆ H := fun e he => by
+    obtain ⟨i, hi, -, rfl⟩ := mem_twoEdges.1 (hRresG he)
+    exact hi
+  have hGf2 : ∀ e ∈ Gf, e.card = 2 := fun e he => hRres2 e (Finset.mem_sdiff.1 he).1
+  have hGfHf : Gf ⊆ H \ X := fun e he =>
+    Finset.mem_sdiff.2 ⟨hRresH (Finset.mem_sdiff.1 he).1, (Finset.mem_sdiff.1 he).2⟩
+  have hHLfHf : HLf ⊆ H \ X := by
+    intro e he
+    obtain ⟨heHL, heC⟩ := Finset.mem_filter.1 he
+    refine Finset.mem_sdiff.2 ⟨largerEdges_subset heHL, fun heX => ?_⟩
+    obtain ⟨c, hc, hec⟩ := Finset.mem_biUnion.1 heX
+    rw [hcolM c hc e hec heHL] at heC
+    exact (Finset.mem_sdiff.1 heC).2 hc
+  have hdisj : Disjoint Gf HLf := by
+    rw [Finset.disjoint_left]
+    intro e he he'
+    have := hGf2 e he
+    have := hHLbig e (Finset.mem_filter.1 he').1
+    omega
+  have hHLflarge : HLf ⊆ largeEdges HL K.r₀ := by
+    intro e he
+    obtain ⟨heHL, heC⟩ := Finset.mem_filter.1 he
+    exact (Finset.mem_sdiff.1 ((hT2 (φ e) (Finset.mem_sdiff.1 heC).2).1
+      (mem_colorClass.2 ⟨heHL, rfl⟩))).1
+  obtain ⟨Cw, hCw⟩ : ∃ Cw : V → Finset (Fin (Fintype.card V)),
+      Cw = fun w => Cf.filter fun c => w ∈ covered id (colorClass HL φ c) := ⟨_, rfl⟩
+  have hCwdeg : ∀ w, (Cw w).card ≤ degree HLf w := by
+    intro w
+    have hsub : Cw w ⊆ (HLf.filter fun e => w ∈ e).image φ := by
+      intro c hc
+      rw [hCw] at hc
+      obtain ⟨hcC, hwc⟩ := Finset.mem_filter.1 hc
+      obtain ⟨e, he, hwe⟩ := mem_covered.1 hwc
+      obtain ⟨heHL, rfl⟩ := mem_colorClass.1 he
+      exact Finset.mem_image.2 ⟨e, Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨heHL, hcC⟩, hwe⟩,
+        rfl⟩
+    exact (Finset.card_le_card hsub).trans Finset.card_image_le
+  have hsq0 : 0 ≤ Real.sqrt K.γ₂ := Real.sqrt_nonneg _
+  have hC : 7 * (2 * K.δ) * Fintype.card V ≤ (Cf.card : ℝ) := by
+    have h1 : (Cf.card : ℝ) = Fintype.card V - I.card := by
+      rw [hCfc, Nat.cast_sub (by omega)]
+    have h2 : 14 * K.δ * Fintype.card V + 12 * Real.sqrt K.γ₂ * Fintype.card V ≤
+        K.ρ₂ * Fintype.card V := by
+      have := mul_le_mul_of_nonneg_right (show 14 * K.δ + 12 * Real.sqrt K.γ₂ ≤ K.ρ₂ by linarith)
+        hn0
+      linarith
+    have hF1' : (I.card : ℝ) ≤ (1 - K.ρ₂ + 12 * Real.sqrt K.γ₂) * Fintype.card V := hF1
+    rw [h1]
+    linarith
+  have h1 : ∀ w, degree Gf w + (Cw w).card ≤ Cf.card := by
+    intro w
+    have hu : degree Gf w + degree HLf w ≤ degree (H \ X) w := by
+      have := degree_union_of_disjoint hdisj w
+      rw [← this]
+      exact degree_mono (Finset.union_subset hGfHf hHLfHf) w
+    have := hCwdeg w
+    have := hdeg w
+    omega
+  have hnr₀ : (Fintype.card V : ℝ) / K.r₀ ≤ K.δ * Fintype.card V := by
+    have hr₀ : (0 : ℝ) < K.r₀ := by nlinarith
+    rw [div_le_iff₀ hr₀]
+    have := mul_le_mul_of_nonneg_right hδr₀ hn0
+    linarith
+  have hr₀pos : 0 < K.r₀ := by
+    have : (0 : ℝ) < K.r₀ := by nlinarith
+    exact_mod_cast this
+  have h3 : ∀ w, ((Cw w).card : ℝ) ≤ 2 * K.δ * Fintype.card V := by
+    intro w
+    have ha : (Cw w).card ≤ degree (largeEdges HL K.r₀) w :=
+      (hCwdeg w).trans (degree_mono hHLflarge w)
+    have hb := hHLlin.degree_largeEdges_le hr₀pos w
+    have ha' : ((Cw w).card : ℝ) ≤ degree (largeEdges HL K.r₀) w := by exact_mod_cast ha
+    have hδ1 : 0 ≤ K.δ * Fintype.card V := by positivity
+    linarith
+  have hβn : K.β * Fintype.card V ≤ K.δ * Fintype.card V := mul_le_mul_of_nonneg_right hβδ hn0
+  have h4 : ∀ c, ((univ.filter fun w => c ∈ Cw w).card : ℝ) ≤ 2 * K.δ * Fintype.card V := by
+    intro c
+    have hδ1 : 0 ≤ K.δ * Fintype.card V := by positivity
+    by_cases hc : c ∈ Cf
+    · have hsub : (univ.filter fun w => c ∈ Cw w) ⊆ covered id (colorClass HL φ c) := by
+        intro w hw
+        rw [Finset.mem_filter, hCw] at hw
+        exact (Finset.mem_filter.1 hw.2).2
+      have := (hT2 c (Finset.mem_sdiff.1 hc).2).2
+      have h' : ((univ.filter fun w => c ∈ Cw w).card : ℝ) ≤
+          (covered id (colorClass HL φ c)).card := by exact_mod_cast Finset.card_le_card hsub
+      linarith
+    · have hemp : (univ.filter fun w => c ∈ Cw w) = ∅ := by
+        refine Finset.filter_eq_empty_iff.2 fun w _ hw => hc ?_
+        rw [hCw] at hw
+        exact (Finset.mem_filter.1 hw).1
+      rw [hemp, Finset.card_empty, Nat.cast_zero]
+      linarith
+  have hcov : ∀ e ∈ Gf, (e ∩ U).Nonempty := fun e he =>
+    (Finset.mem_filter.1 (Finset.inter_subset_right (Finset.mem_sdiff.1 he).1)).2
+  obtain ⟨ψ, hψ, hψC⟩ := exists_isProperEdgeColoring_avoiding_lists (2 * K.δ) Gf hGf2 Cf hC Cw h1
+    U hUδ hcov h3 h4
+  -- the final colouring
+  have hHLcol : ∀ e ∈ H \ X, e ∈ HL → φ e ∈ Cf := by
+    intro e he heHL
+    rcases hF3 e he with h | ⟨-, h⟩
+    · have := hRres2 e h
+      have := hHLbig e heHL
+      omega
+    · exact Finset.mem_sdiff.2 ⟨Finset.mem_univ _, h⟩
+  have hGfmem : ∀ e ∈ H \ X, e ∉ HL → e ∈ Gf := by
+    intro e he heHL
+    rcases hF3 e he with h | ⟨h, -⟩
+    · exact Finset.mem_sdiff.2 ⟨h, (Finset.mem_sdiff.1 he).2⟩
+    · exact absurd h heHL
+  refine edgeColorable_of_matchings H I M hm (fun e => if e ∈ HL then φ e else ψ e) ?_ ?_
+  · intro e he f hf hef hint hχ
+    obtain ⟨w, hw⟩ := hint
+    rw [Finset.mem_inter] at hw
+    by_cases heL : e ∈ HL <;> by_cases hfL : f ∈ HL <;> simp only [heL, hfL, ↓reduceIte] at hχ
+    · exact hprop e heL f hfL hef ⟨w, Finset.mem_inter.2 hw⟩ hχ
+    · have hfG := hGfmem f hf hfL
+      refine (hψC f hfG).2 w hw.2 ?_
+      rw [← hχ, hCw]
+      exact Finset.mem_filter.2 ⟨hHLcol e he heL,
+        mem_covered.2 ⟨e, mem_colorClass.2 ⟨heL, rfl⟩, hw.1⟩⟩
+    · have heG := hGfmem e he heL
+      refine (hψC e heG).2 w hw.1 ?_
+      rw [hχ, hCw]
+      exact Finset.mem_filter.2 ⟨hHLcol f hf hfL,
+        mem_covered.2 ⟨f, mem_colorClass.2 ⟨hfL, rfl⟩, hw.2⟩⟩
+    · exact hψ e (hGfmem e he heL) f (hGfmem f hf hfL) hef ⟨w, Finset.mem_inter.2 hw⟩ hχ
+  · intro e he
+    by_cases heL : e ∈ HL
+    · simp only [heL, ↓reduceIte]
+      exact (Finset.mem_sdiff.1 (hHLcol e he heL)).2
+    · simp only [heL, ↓reduceIte]
+      exact (Finset.mem_sdiff.1 (hψC e (hGfmem e he heL)).1).2
+
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
