@@ -10,7 +10,11 @@ module
 public import Mathlib.Algebra.Order.Chebyshev
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Data.Finset.Max
+import Mathlib.Tactic.Ring
 
 /-!
 # Derandomizing independent labelings
@@ -18,8 +22,9 @@ import Mathlib.Tactic
 If every vertex `i < N` of one side draws its label from a distribution `P i` and every vertex
 `k < K` of the other side from `Q k`, independently, the expected value of a sum of edge
 payoffs `∑_e F_e (σ (vi e)) (τ (vk e))` is `∑_e ∑_{a,b} P (vi e) a · Q (vk e) b · F_e a b`, so some
-deterministic labelings reach it. We also record the list form of the Cauchy–Schwarz inequality
-`(∑ x)² ≤ n ∑ x²`.
+deterministic labelings reach it. We also record, in the `List` namespace, the list form of the
+Cauchy–Schwarz inequality `(∑ x)² ≤ n ∑ x²` and two list-sum identities that pinned Mathlib does
+not state for lists.
 
 Source: N. Alon and J. H. Spencer, *The Probabilistic Method*, 4th ed., Wiley 2016, §1.1 (the
 first-moment principle) and §2.1 (linearity of expectation).
@@ -113,27 +118,32 @@ theorem exists_labeling_ge_expectation {α β γ : Type*} [Fintype α] [Fintype 
         sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (hst x (mem_univ _)) (hWt0 x)
     _ = Φ st := by rw [← sum_mul, hWt1, one_mul]
 
+end Cslib.Complexity.Hastad.LongCode
+
+namespace List
+
 /-- **Cauchy–Schwarz over a list.** `(∑_{e ∈ l} f e)² ≤ |l| · ∑_{e ∈ l} (f e)²`. -/
-theorem list_sum_sq_le {γ : Type*} (l : List γ) (f : γ → ℝ) :
+theorem sq_sum_map_le_length_mul_sum_map_sq {γ : Type*} (l : List γ) (f : γ → ℝ) :
     (l.map f).sum ^ 2 ≤ l.length * (l.map fun e => f e ^ 2).sum := by
-  have := sq_sum_le_card_mul_sum_sq (s := (univ : Finset (Fin l.length))) (f := fun i => f l[i])
+  have := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin l.length)))
+    (f := fun i => f l[i])
   have e1 : ∀ g : γ → ℝ, (l.map g).sum = ∑ i : Fin l.length, g l[i] := by
     intro g; rw [← List.sum_ofFn]; congr 1; simp [List.ofFn_getElem_eq_map]
   rw [e1, e1]; simpa using this
 
 /-- **Counting by indicators.** `|l.filter P| = ∑_{e ∈ l} [P e]` in `ℝ`. -/
-theorem list_filter_length_eq_sum {γ : Type*} (l : List γ) (P : γ → Bool) :
+theorem length_filter_eq_sum_map_ite {γ : Type*} (l : List γ) (P : γ → Bool) :
     ((l.filter P).length : ℝ) = (l.map fun e => if P e then (1 : ℝ) else 0).sum := by
   induction l with
   | nil => simp
   | cons e l ih => by_cases h : P e <;> simp [h, ih]; ring
 
 /-- **Sum of shifted values over a list.** `∑_{e ∈ l} (f e - c) = ∑_{e ∈ l} f e - |l| · c`. -/
-theorem list_sum_sub_const {γ : Type*} (l : List γ) (f : γ → ℝ) (c : ℝ) :
+theorem sum_map_sub_const {γ : Type*} (l : List γ) (f : γ → ℝ) (c : ℝ) :
     (l.map fun e => f e - c).sum = (l.map f).sum - l.length * c := by
   induction l with
   | nil => simp
   | cons e l ih =>
     simp only [List.map_cons, List.sum_cons, ih, List.length_cons]; push_cast; ring
 
-end Cslib.Complexity.Hastad.LongCode
+end List

@@ -10,7 +10,14 @@ module
 public import CSLibExt.Complexity.Hastad.LocalTests
 public import MathlibExt.Analysis.Fourier.ProjectedThreeQuery
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Set
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Counting the local equations of Håstad's test

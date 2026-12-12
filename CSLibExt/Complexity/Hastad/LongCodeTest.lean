@@ -9,7 +9,11 @@ module
 
 public import CSLibExt.Complexity.Hastad.Pipeline
 import CSLibExt.Complexity.Hastad.LongCode.System
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Set
 
 /-!
 # Håstad's long-code test: completeness and soundness
@@ -147,7 +151,7 @@ theorem hastad_test_gap (δ : ℝ) (hδ : 0 < δ) :
         rw [hWdef, hρdef]; ring
       rw [this]; exact h4
     have hsum := List.sum_le_sum step
-    rw [list_sum_sub_const, ← hlen, ← hEdef] at hsum
+    rw [List.sum_map_sub_const, ← hlen, ← hEdef] at hsum
     exact compl_arith hδ₀pos hρδ hδ₀le hδ₀q hWpos hEpos hDW hlenlo hsum
   · intro hval a
     by_contra hcon
@@ -164,6 +168,5 @@ theorem hastad_test_gap (δ : ℝ) (hδ : 0 < δ) :
     rw [← hEdef] at hστ hv
     have : 0 < ρ * δ₀ ^ 2 * E := by positivity
     linarith
-
 
 end Cslib.Complexity.Hastad

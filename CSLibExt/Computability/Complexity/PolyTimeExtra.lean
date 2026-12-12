@@ -10,24 +10,27 @@ module
 public import CSLibExt.Computability.Complexity.PolyTimeLib
 
 /-!
-# Polynomial-time combinators for Håstad's reduction
+# More polynomial-time combinators
 
-Generic facts used to show that Håstad's reduction runs in polynomial time:
+Generic additions to `Cslib.Complexity.PolyTimeLib`, built by composition of its combinators:
 
 * `isPolyTime_ite_mem`: a function that is arbitrary on a fixed finite list of inputs and constant
   elsewhere is polynomial-time;
-* `isPolyTime_flatMap`: flat-mapping a polynomial-time function over a list is polynomial-time;
-* `isPolyTime_bitEncode_prod`, `isPolyTime_bitEncode_list`: the canonical bitstring encoding of a
-  pair or a list, viewed as a value of type `List Bool`, is polynomial-time computable when the
+* `isPolyTime_flatMap`, `isPolyTime_cons_of`: flat-mapping a polynomial-time function over a list,
+  and prepending a polynomial-time value to a polynomial-time list, are polynomial-time;
+* `isPolyTime_delimit`: the self-delimiting form of a bitstring is polynomial-time;
+* `isPolyTime_bitEncode_bool`, `isPolyTime_bitEncode_nat`, `isPolyTime_bitEncode_prod`,
+  `isPolyTime_bitEncode_list`: the canonical bitstring encoding of a Boolean, a natural number,
+  a pair or a list, viewed as a value of type `List Bool`, is polynomial-time computable when the
   encodings of the components are.
 -/
 
 @[expose] public section
 
-namespace Cslib.Complexity.Hastad
+namespace Cslib.Complexity.PolyTimeLib
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
-  Cslib.Complexity.PolyTimeCore Cslib.Complexity.PolyTimeLib
+  Cslib.Complexity.PolyTimeCore
 
 /-- **Finite lookup tables are polynomial-time.** For a fixed list `S`, a function `F` and a
 default value `d`, the map `a ↦ if a ∈ S then F a else d` is polynomial-time: it compares its
@@ -106,4 +109,4 @@ theorem isPolyTime_bitEncode_list {α : Type} [BitstringEncoding α] [Inhabited 
       change ((l.map _).flatten) = ((l.map bitEncode).map delimit).flatten
       rw [List.map_map]
 
-end Cslib.Complexity.Hastad
+end Cslib.Complexity.PolyTimeLib

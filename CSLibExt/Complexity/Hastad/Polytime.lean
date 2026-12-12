@@ -9,7 +9,7 @@ module
 
 public import CSLibExt.Complexity.Hastad.Pipeline
 public import CSLibExt.Computability.Complexity.PolyTimeLib
-public import CSLibExt.Complexity.Hastad.Polytime.Combinators
+public import CSLibExt.Computability.Complexity.PolyTimeExtra
 public import CSLibExt.Complexity.Hastad.Polytime.Encoded
 public import CSLibExt.Complexity.PCPTheorem.PolyTimeSteps
 

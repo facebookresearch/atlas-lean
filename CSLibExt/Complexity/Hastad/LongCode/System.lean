@@ -11,7 +11,11 @@ public import CSLibExt.Complexity.Hastad.Pipeline
 public import CSLibExt.Complexity.Hastad.LongCode.Count
 public import MathlibExt.Analysis.Fourier.ProjectedThreeQueryDecoding
 public import CSLibExt.Complexity.Hastad.LongCode.Labeling
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Set
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Håstad's system of equations on a projection game
@@ -226,7 +230,7 @@ theorem soundness_core (G : IGame) (hG : G.WellFormed) (hE : 0 < G.edges.length)
   refine ⟨σ, τ, ?_⟩
   have hpc : (G.passCount σ τ : ℝ) =
       (G.edges.map fun e => if e.2.2 (σ e.1) = τ e.2.1 then (1 : ℝ) else 0).sum := by
-    unfold IGame.passCount; rw [list_filter_length_eq_sum]; simp [IGame.passes]
+    unfold IGame.passCount; rw [List.length_filter_eq_sum_map_ite]; simp [IGame.passes]
   let X : ℕ × ℕ × (Fin G.LA → Fin G.LB) → ℝ := fun e =>
     ∑ S ∈ (univ : Finset (Finset (Fin G.LA))).erase ∅, (1 - 2 * ρ) ^ S.card *
       coefficient ℝ (foldTable (tableB G a e.1)) S ^ 2 *
@@ -256,7 +260,7 @@ theorem soundness_core (G : IGame) (hG : G.WellFormed) (hE : 0 < G.edges.length)
           E / 2) := by
       rw [list_sum_affine, hEdef]; ring
     rw [t2] at t1; nlinarith
-  have s3 := list_sum_sq_le G.edges fun e => max (X e) 0
+  have s3 := List.sq_sum_map_le_length_mul_sum_map_sq G.edges fun e => max (X e) 0
   rw [← hEdef] at s3
   have s4 : (2 * κ * E) ^ 2 ≤ (G.edges.map fun e => max (X e) 0).sum ^ 2 :=
     pow_le_pow_left₀ (by positivity) s2.le 2
