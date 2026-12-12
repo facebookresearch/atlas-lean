@@ -4,7 +4,6 @@
 
 - [Comp Prod prod congr](comp-prod-prod-congr.md)
 - [Comp Prod prod marginals congr](comp-prod-prod-marginals-congr.md)
-- [Conditional Mutual Information](conditional-mutual-information.md)
 - [Conditional Mutual Information of is Empty](conditional-mutual-information-of-is-emp.md)
 - [Conditional Mutual Information eq kl Div](conditional-mutual-information-eq-kl-div.md)
 - [Conditional Mutual Information eq kl Div of ae eq](conditional-mutual-information-eq-kl-div-2.md)

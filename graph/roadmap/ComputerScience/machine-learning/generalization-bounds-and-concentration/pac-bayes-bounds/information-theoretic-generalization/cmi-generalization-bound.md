@@ -20,13 +20,13 @@ observes that conditioned on $\tilde{Z}$ and fixed $w$ each summand is symmetric
 
 ## Depends on
 
-- [Conditional Mutual Information](../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md)
+- [Conditional information from marginal kernels](../../../../../Probability/high-dimensional-probability/noiseless-gaussian-regression/conditional-information-from-marginal-kernels.md)
 - [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
 - [Conditional mutual information (CMI) of a learning algorithm](conditional-mutual-information-of-algorithm.md)
 
 ## Proof depends on
 
-- [Conditional Mutual Information](../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md)
+- [Conditional information from marginal kernels](../../../../../Probability/high-dimensional-probability/noiseless-gaussian-regression/conditional-information-from-marginal-kernels.md)
 - [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
 - [Conditional mutual information (CMI) of a learning algorithm](conditional-mutual-information-of-algorithm.md)
 - [Information-theoretic decoupling lemma via Donsker–Varadhan](decoupling-lemma-via-donsker-varadhan.md)
