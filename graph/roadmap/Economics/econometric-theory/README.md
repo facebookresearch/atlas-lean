@@ -19,4 +19,8 @@ For canonical LATE identification, Hahn's ATE variance bound, and fixed-effects 
 - [Panel data](panel-data/README.md)
 - [Networks, demand and matching markets](networks-and-demand/README.md)
 
+- [Simultaneous Equations and Specification](simultaneous-equations-and-specification/README.md)
+- [HAC and Time-Series Asymptotics](hac-and-time-series-asymptotics/README.md)
+- [Discrete Choice Econometrics](discrete-choice-econometrics/README.md)
+- [Structural Auction Identification](structural-auction-identification/README.md)
 - [Bibliography: mathematical econometric theory, 2001–2026](bibliography-2001-2026-econometrics.md)
